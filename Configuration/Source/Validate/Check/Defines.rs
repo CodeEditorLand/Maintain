@@ -319,8 +319,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			};
 
 			Report.Check(
-				"ResolveDefines passes __LAND_DEFINES__ through verbatim via JSON.parse",
-				Flags.Env_Land_Defines && Flags.JSON_Parse_Raw,
+				"ResolveDefines passes __LAND_DEFINES__ through verbatim via DecodeBoundaryJSON",
+
+				Flags.Env_Land_Defines && Flags.Decode_Boundary_Raw,
+
 				"",
 			);
 

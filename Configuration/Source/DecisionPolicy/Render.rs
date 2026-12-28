@@ -153,6 +153,7 @@ pub fn Rust(Output:&Output) -> String {
 /// Build the two typed projection artifacts under `Input.Root`.
 pub fn Artifacts(
 	Input:&Input,
+
 	Output:&Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
 	vec![

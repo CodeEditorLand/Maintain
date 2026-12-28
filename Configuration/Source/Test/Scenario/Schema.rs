@@ -397,74 +397,74 @@ pub fn JSON() -> String {
 	let Actions:Vec<&str> = ALL_ACTIONS.iter().map(Action::Label).collect();
 
 	let Schema = serde_json::json!({
-		"$schema": "https://json-schema.org/draft/2020-12/schema",
 		"$id": SCHEMA_ARTIFACT,
-		"title": "Land scenario definition",
-		"description": "Declarative TOML scenario consumed by Maintain Test --Scenario.",
-		"type": "object",
+		"$schema": "https://json-schema.org/draft/2020-12/schema",
 		"additionalProperties": false,
-		"required": ["ID", "Steps"],
+		"description": "Declarative TOML scenario consumed by Maintain Test --Scenario.",
 		"properties": {
-			"Schema": {
-				"type": "string",
-				"const": SCENARIO_SCHEMA
-			},
-			"ID": {
-				"type": "string",
-				"minLength": 1
-			},
-			"Title": {
-				"type": "string"
-			},
 			"Adapter": {
-				"type": "string",
-				"minLength": 1
+				"minLength": 1,
+				"type": "string"
 			},
 			"Description": {
 				"type": "string"
 			},
+			"ID": {
+				"minLength": 1,
+				"type": "string"
+			},
 			"Metadata": {
-				"type": "object",
 				"additionalProperties": {
 					"type": "string"
-				}
+				},
+				"type": "object"
+			},
+			"Schema": {
+				"const": SCENARIO_SCHEMA,
+				"type": "string"
 			},
 			"Steps": {
-				"type": "array",
-				"minItems": 1,
 				"items": {
-					"type": "object",
 					"additionalProperties": false,
-					"required": ["ID"],
 					"properties": {
-						"ID": {
-							"type": "string",
-							"minLength": 1
+						"Action": {
+							"enum": Actions,
+							"type": "string"
 						},
 						"Area": {
 							"type": "string"
 						},
-						"Title": {
-							"type": "string"
-						},
-						"Action": {
-							"type": "string",
-							"enum": Actions
-						},
 						"Arguments": {
-							"type": "object",
 							"additionalProperties": {
 								"type": "string"
-							}
+							},
+							"type": "object"
 						},
 						"Expect": {
-							"type": "string",
-							"enum": ["pass", "fail", "skip"]
+							"enum": ["pass", "fail", "skip"],
+							"type": "string"
+						},
+						"ID": {
+							"minLength": 1,
+							"type": "string"
+						},
+						"Title": {
+							"type": "string"
 						}
-					}
-				}
+					},
+					"required": ["ID"],
+					"type": "object"
+				},
+				"minItems": 1,
+				"type": "array"
+			},
+			"Title": {
+				"type": "string"
 			}
-		}
+		},
+		"required": ["ID", "Steps"],
+		"title": "Land scenario definition",
+		"type": "object"
 	});
 
 	let mut Text = serde_json::to_string_pretty(&Schema)

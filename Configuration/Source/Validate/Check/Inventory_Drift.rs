@@ -232,6 +232,7 @@ fn Check_Relay(
 			if Table.Legacy.contains_key(&Entry.Key) {
 				Problems.push(format!(
 					"stale legacy MainThreadProtocol row {}: the method is now declared in the typed protocol rows; remove it from the legacy policy",
+
 					Entry.Key
 				));
 			}
@@ -244,12 +245,15 @@ fn Check_Relay(
 
 			Some(Wire) => Problems.push(format!(
 				"legacy MainThreadProtocol row {}: wire {} disagrees with MainThreadLegacyWireRows {Wire}",
+
 				Entry.Key, Entry.Wire
 			)),
 
 			None => Problems.push(format!(
 				"stale MainThreadProtocol row {}: {} is not in the typed protocol rows and is not an explicit MainThreadLegacyWireRows row",
+
 				Entry.Key,
+
 				if Canonical.Shapes.contains_key(&Entry.Shape) {
 					"method"
 				} else {
@@ -267,6 +271,7 @@ fn Check_Relay(
 
 			Some(Entry) if Entry.Wire != *Wire => Problems.push(format!(
 				"legacy wire mismatch {Key}: MainThreadLegacyWireRows {Wire}, MainThreadMethodTable {}",
+
 				Entry.Wire
 			)),
 
@@ -334,6 +339,7 @@ fn Check_Relay(
 	if !Uncovered.is_empty() {
 		Problems.push(format!(
 			"unclassified ambiguous methods (shared stripped name, no explicit MainThreadMethodTable row, not in MainThreadAmbiguousNames): {}",
+
 			Uncovered.join(", ")
 		));
 	}
@@ -344,13 +350,21 @@ fn Check_Relay(
 
 			&format!(
 				"{} canonical shapes / {} methods match the generated MainThreadProtocol inventory ({} shapes with methods, {} method rows); {} MainThreadMethodTable rows ({} explicit legacy), {} SCMSurfaces and {} ambiguous names resolve",
+
 				Canonical.Shapes.len(),
+
 				Canonical.Shapes.values().map(|Methods| Methods.len()).sum::<usize>(),
+
 				Context.Shapes.len(),
+
 				Context.Methods,
+
 				Table.Entry.len(),
+
 				Table.Legacy.len(),
+
 				Table.SCMSurfaces.len(),
+
 				Table.Ambiguous.len()
 			),
 		);
@@ -375,6 +389,7 @@ fn Check_Relay(
 
 			&format!(
 				"MainThreadAmbiguousNames entries not shared by two canonical shapes (retained as explicit fallback policy for undeclared methods; every canonical method has an explicit generated row): {}",
+
 				Stale_Ambiguous.join(", ")
 			),
 		);
@@ -565,8 +580,10 @@ fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
 	if Problems.is_empty() {
 		Out.Pass(
 			"scm-history",
+
 			&format!(
 				"{} SCM history payload decoders derive wires/proxies that match generated ExtHostSCM request route facts",
+
 				Proxies.len()
 			),
 		);
@@ -742,7 +759,9 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 
 			&format!(
 				"{} Mountain rules are justified by Common Route::Swallow; Wind SwallowRules.ts matches all {} declared rows",
+
 				Mountain_Rules.len(),
+
 				Common_Rows.len()
 			),
 		);
@@ -773,6 +792,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 
 			&format!(
 				"Common Route::Swallow rows not covered by Mountain Shim::SwallowMap::Rules or a typed MountainException::Enum::Omit: {}; declare each intentional omission as a typed exception with a reason or generate the Rust table from the single declaration",
+
 				Uncovered.join(", ")
 			),
 		);
@@ -887,6 +907,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 
 			&format!(
 				"generated EffectClaims.rs and EffectClaimCount pin match all {} EffectClaim rows",
+
 				Fact_Rows.len()
 			),
 		);
@@ -1027,7 +1048,9 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 			&format!(
 				"Asset/Tables.rs matches {} MIME rows and Themes.ts matches {} contribution theme rows",
+
 				Source_MIME.len(),
+
 				Fact_Themes.len()
 			),
 		);

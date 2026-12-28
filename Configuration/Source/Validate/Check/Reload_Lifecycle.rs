@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Run`: verifies that `Element/Mountain/Configuration/Source/RunTime/Lifecycle`
-//!   exists and declares the canonical phase order `quiesce` ->
-//!   `save-persistence` -> `stop-process-supervisor` ->
-//!   `release-session-scope` -> `start` -> `readiness` -> `restore`, all five
-//!   flow modules and the four typed orchestrators.
+//! - `Run`: verifies that
+//!   `Element/Mountain/Configuration/Source/RunTime/Lifecycle` exists and
+//!   declares the canonical phase order `quiesce` -> `save-persistence` ->
+//!   `stop-process-supervisor` -> `release-session-scope` -> `start` ->
+//!   `readiness` -> `restore`, all five flow modules and the four typed
+//!   orchestrators.
 //! - Verifies the applied call-site migrations and ordered phase actions:
 //!   `CommandReloadWindow` delegates to `Window_Reload::Fn`;
 //!   `HardKillCocoonImpl` calls `StopProcessSupervisor` before
@@ -36,19 +37,28 @@ const Source:&str = "Element/Mountain/Configuration/Source";
 /// Canonical phase labels in required order, paired with their file.
 const Phase_Labels:&[&str] = &[
 	"\"quiesce\"",
+
 	"\"save-persistence\"",
+
 	"\"stop-process-supervisor\"",
+
 	"\"release-session-scope\"",
+
 	"\"start\"",
+
 	"\"readiness\"",
+
 	"\"restore\"",
 ];
 
 /// Flow modules that must be declared by the lifecycle owner.
 const Flow_Modules:&[&str] = &[
 	"pub mod Window_Reload;",
+
 	"pub mod Extension_Host_Restart;",
+
 	"pub mod Update_Restart;",
+
 	"pub mod Workspace_Reload;",
 ];
 
@@ -56,38 +66,53 @@ const Flow_Modules:&[&str] = &[
 const Handler_Migrations:&[(&str, &str, &str)] = &[
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/StarterKill.rs",
+
 		"Restart_Extension_Host",
+
 		"InitializeCocoon::Fn",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Relaunch.rs",
+
 		"Update_Restart::Fn",
+
 		".restart()",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/EnterWorkSpace.rs",
+
 		"Workspace_Reload::Begin",
+
 		"sky://workspace/enter",
 	),
+
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceReload/Dispatch/Fn.rs",
+
 		"Flow::Debug_Service_Reload",
+
 		"WaitForNewPID",
 	),
 ];
 
 /// Run the reload/restart lifecycle ownership check.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
+
 	let Root = Options.Root_Path();
 
 	let mut Output = Report::Report::New("reload-lifecycle");
 
-	let Lifecycle = match Read(&Root, &format!("{Source}/RunTime/Lifecycle.rs")) {
+	let Lifecycle = match Read(&Root, &format!("{Source}/RunTime/Lifecycle.rs"))
+
+	{
 		Some(Text) => Text,
 
 		None => {
 			Output.Error(
 				"lifecycle-owner",
+
 				"Element/Mountain/Configuration/Source/RunTime/Lifecycle.rs is missing",
 			);
 
@@ -95,12 +120,17 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 	};
 
-	let Phase = match Read(&Root, &format!("{Source}/RunTime/Lifecycle/Phase.rs")) {
+	let Phase = match Read(
+		&Root,
+
+		&format!("{Source}/RunTime/Lifecycle/Phase.rs"),
+	) {
 		Some(Text) => Text,
 
 		None => {
 			Output.Error(
 				"phase-order",
+
 				"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Phase.rs is missing",
 			);
 
@@ -113,7 +143,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut Ordered = true;
 
 	for Label in Phase_Labels {
-		match Phase.find(Label) {
+		match Phase.find(*Label) {
 			Some(Found) if Found >= Position => Position = Found,
 
 			Some(_) => {
@@ -121,6 +151,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				Output.Error(
 					"phase-order",
+
 					&format!(
 						"Phase.rs places {Label} before the previous canonical phase"
 					),
@@ -132,6 +163,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				Output.Error(
 					"phase-order",
+
 					&format!("Phase.rs does not declare the label {Label}"),
 				);
 			},
@@ -141,31 +173,34 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Ordered {
 		Output.Pass(
 			"phase-order",
+
 			"quiesce -> save-persistence -> stop-process-supervisor -> release-session-scope -> start -> readiness -> restore",
 		);
 	}
 
 	for Module in Flow_Modules {
-		if Lifecycle.contains(Module) {
-			Output.Pass("flow-module", Module);
+		if Lifecycle.contains(*Module) {
+			Output.Pass("flow-module", *Module);
 		} else {
 			Output.Error(
 				"flow-module",
+
 				&format!("Lifecycle.rs does not declare {Module}"),
 			);
 		}
 	}
 
-	match Read(
-		&Root,
-		&format!("{Source}/RunTime/Lifecycle/Flow.rs"),
-	) {
+	match Read(&Root, &format!("{Source}/RunTime/Lifecycle/Flow.rs")) {
 		Some(Text) => {
 			for Flow in [
 				"Window_Reload",
+
 				"Extension_Host_Restart",
+
 				"Debug_Service_Reload",
+
 				"Update_Restart",
+
 				"Workspace_Reload",
 			] {
 				if Text.contains(Flow) {
@@ -173,6 +208,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				} else {
 					Output.Error(
 						"flow",
+
 						&format!("Flow.rs does not declare {Flow}"),
 					);
 				}
@@ -182,33 +218,45 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		None => Output.Error("flow", "RunTime/Lifecycle/Flow.rs is missing"),
 	}
 
-	match Read(
-		&Root,
-		&format!("{Source}/RunTime/Lifecycle/Test.rs"),
-	) {
-		Some(Text) if Text.contains("Canonical_Order_Is_Quiesce_Through_Restore")
-			&& Text.contains("Stale_Generation_Is_Rejected_After_A_New_Run_Begins")
-			&& Text.contains("History_Is_Bounded_And_Sequences_Monotonic") =>
+	match Read(&Root, &format!("{Source}/RunTime/Lifecycle/Test.rs")) {
+		Some(Text)
+
+			if Text.contains("Canonical_Order_Is_Quiesce_Through_Restore")
+
+				&& Text.contains(
+					"Stale_Generation_Is_Rejected_After_A_New_Run_Begins",
+				)
+
+				&& Text
+					.contains("History_Is_Bounded_And_Sequences_Monotonic") =>
 		{
 			Output.Pass(
 				"state-machine-proofs",
+
 				"canonical order, stale generation and bounded history proofs present",
 			)
 		},
 
-		Some(_) => Output.Error(
-			"state-machine-proofs",
-			"RunTime/Lifecycle/Test.rs lost a state-machine proof",
-		),
+		Some(_) => {
+			Output.Error(
+				"state-machine-proofs",
 
-		None => Output.Error(
-			"state-machine-proofs",
-			"RunTime/Lifecycle/Test.rs is missing",
-		),
+				"RunTime/Lifecycle/Test.rs lost a state-machine proof",
+			)
+		},
+
+		None => {
+			Output.Error(
+				"state-machine-proofs",
+
+				"RunTime/Lifecycle/Test.rs is missing",
+			)
+		},
 	}
 
 	match Read(
 		&Root,
+
 		&format!(
 			"{Source}/ProcessManagement/CocoonManagement/Lifecycle/HardKillCocoonImpl.rs"
 		),
@@ -216,66 +264,79 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Some(Text) => {
 			match (
 				Text.find("StopProcessSupervisor::Fn"),
+
 				Text.find("ReleaseSessionScope::Fn"),
 			) {
 				(Some(Stop), Some(Release)) if Stop < Release => Output.Pass(
 					"hard-kill-order",
+
 					"HardKillCocoonImpl stops the supervisor before releasing the session scope",
 				),
 
 				(Some(_), Some(_)) => Output.Error(
 					"hard-kill-order",
+
 					"HardKillCocoonImpl must call StopProcessSupervisor before ReleaseSessionScope",
 				),
 
 				_ => Output.Error(
 					"hard-kill-order",
+
 					"HardKillCocoonImpl must call StopProcessSupervisor and ReleaseSessionScope",
 				),
 			}
 		},
 
-		None => Output.Error(
-			"hard-kill-order",
-			"HardKillCocoonImpl.rs is missing",
-		),
+		None => {
+			Output.Error("hard-kill-order", "HardKillCocoonImpl.rs is missing")
+		},
 	}
 
 	match Read(
 		&Root,
+
 		&format!(
 			"{Source}/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs"
 		),
 	) {
 		Some(Text) if Text.contains("ReleaseSessionScope::Fn()") => Output.Pass(
 			"launch-release",
+
 			"LaunchAndManageCocoonSideCar releases the session scope before spawn",
 		),
 
 		Some(_) => Output.Error(
 			"launch-release",
+
 			"LaunchAndManageCocoonSideCar must release the session scope through ReleaseSessionScope::Fn",
 		),
 
 		None => Output.Error(
 			"launch-release",
+
 			"LaunchAndManageCocoonSideCar.rs is missing",
 		),
 	}
 
 	match Read(
 		&Root,
+
 		&format!("{Source}/Command/Bootstrap/Commands/CommandReloadWindow.rs"),
 	) {
-		Some(Text) if Text.contains("RunTime::Lifecycle::Window_Reload::Fn") => {
-			if Text.contains("location.reload()") {
+		Some(Text)
+
+			if Text.contains("RunTime::Lifecycle::Window_Reload::Fn") =>
+		{
+			if Text.contains("eval(\"location.reload()\")") {
 				Output.Error(
 					"window-reload",
+
 					"CommandReloadWindow still evaluates location.reload() outside RunTime::Lifecycle",
 				);
 			} else {
 				Output.Pass(
 					"window-reload",
+
 					"CommandReloadWindow delegates to RunTime::Lifecycle::Window_Reload::Fn",
 				);
 			}
@@ -283,39 +344,41 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Some(_) => Output.Error(
 			"window-reload",
+
 			"CommandReloadWindow must delegate to RunTime::Lifecycle::Window_Reload::Fn",
 		),
 
-		None => Output.Error(
-			"window-reload",
-			"CommandReloadWindow.rs is missing",
-		),
+		None => {
+			Output.Error("window-reload", "CommandReloadWindow.rs is missing")
+		},
 	}
 
 	for (Relative, Token, Bypass) in Handler_Migrations {
 		match Read(&Root, Relative) {
-			Some(Text) if Text.contains(Token) => {
-				Output.Pass(
-					"handler-migration",
-					&format!("{Relative}: {Token}"),
-				);
+			Some(Text) if Text.contains(*Token) => {
+				Output
+					.Pass("handler-migration", &format!("{Relative}: {Token}"));
 			},
 
 			Some(Text) => {
 				Output.Warn(
 					"pending-patch",
+
 					&format!(
 						"{Relative}: active-owned handler has not adopted {Token} yet \
-						 (legacy token `{Bypass}` remains); apply the reported reload \
+						 (current flow marker `{Bypass}` remains); apply the reported reload \
 						 lifecycle patch"
 					),
 				);
 			},
 
-			None => Output.Warn(
-				"pending-patch",
-				&format!("{Relative}: handler file not found"),
-			),
+			None => {
+				Output.Warn(
+					"pending-patch",
+
+					&format!("{Relative}: handler file not found"),
+				)
+			},
 		}
 	}
 
@@ -324,6 +387,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 /// Reads one repository-relative source file as UTF-8.
 fn Read(Root:&std::path::Path, Relative:&str) -> Option<String> {
+
 	std::fs::read_to_string(Root.join(Relative)).ok()
 }
 

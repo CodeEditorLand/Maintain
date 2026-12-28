@@ -180,6 +180,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 	let Fact = Store::Upstream::Contribution::Read(&Store_Path).map_err(|Why| {
 		format!(
 			"language-association input {} is missing or unreadable: {Why}; run `Rest Fact` to publish the contribution rows",
+
 			Store_Path.display()
 		)
 	})?;

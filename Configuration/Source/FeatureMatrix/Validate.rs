@@ -344,7 +344,9 @@ pub fn Fn(
 
 	Invariants.push(Check(
 		"derived-features-merged",
+
 		Problems,
+
 		"every tier/flag-derived feature is merged into its profile's CargoFeatures"
 			.to_string(),
 	));

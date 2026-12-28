@@ -14,8 +14,8 @@
 //!   `Element/Wind/Source/Transport/Generated/DispatchGraph.ts`.
 //! - `MUST` refuse an unclassified dispatch route: the projection errors on an
 //!   entry id outside the five classified families, so the build and the
-//!   `Codegen Transport --Check` gate fail instead of emitting a row without
-//!   an origin (mechanism: `Project::DispatchGraph::Fn`).
+//!   `Codegen Transport --Check` gate fail instead of emitting a row without an
+//!   origin (mechanism: `Project::DispatchGraph::Fn`).
 //! - `MUST` derive the rows, never read the committed manifest as input
 //!   (mechanism: `Derive::Transport::Fn` reads only the source tables).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`

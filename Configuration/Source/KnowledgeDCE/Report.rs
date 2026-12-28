@@ -43,7 +43,9 @@ pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
 	let Artifacts = Object(vec![
 		(
 			"Plan",
-			Value::String("Target/Knowledge.redb#DerivedKnowledgeDCEPlan".to_string()),
+			Value::String(
+				"Target/Knowledge.redb#DerivedKnowledgeDCEPlan".to_string(),
+			),
 		),
 		(
 			"Certificate",
@@ -51,7 +53,9 @@ pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
 		),
 		(
 			"State",
-			Value::String("Target/Knowledge.redb#DerivedKnowledgeDCEState".to_string()),
+			Value::String(
+				"Target/Knowledge.redb#DerivedKnowledgeDCEState".to_string(),
+			),
 		),
 		("RouteDispatch", Value::String(RouteDispatchGenerated.to_string())),
 	]);

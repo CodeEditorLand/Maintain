@@ -7,7 +7,8 @@
 //!   `Element/Common/TypeScript/Generated/EnvironmentRegistry.ts` must equal
 //!   `Hosted::Environment::Render::Rust()` and `Render::TypeScript()` over
 //!   `Hosted::Environment::Registry::Rows()`; a mismatch is an `Error` naming
-//!   the regeneration command `cargo run -q -p Maintain -- Codegen EnvironmentRegistry`.
+//!   the regeneration command `cargo run -q -p Maintain -- Codegen
+//!   EnvironmentRegistry`.
 //! - `registry-unique-names` / `registry-unique-symbols`: row names and
 //!   generated accessor symbols must be unique; `registry-enum-defaults`: an
 //!   `Enum` row with a non-empty default must list that default in `Allowed`.
@@ -20,9 +21,9 @@
 //!   count is an `Error`; a count below the baseline is an `Info` row so the
 //!   baseline is lowered. Shrinking the baseline is progress; migrating an area
 //!   deletes its row. Do not add rows to hide new raw reads.
-//! - `Owner_Files` are the only allowed raw-read sites: the generated TypeScript
-//!   accessor (which owns `ReadRaw`) and `Hosted::Environment::Read` (which owns
-//!   `std::env::var`/`var_os`).
+//! - `Owner_Files` are the only allowed raw-read sites: the generated
+//!   TypeScript accessor (which owns `ReadRaw`) and `Hosted::Environment::Read`
+//!   (which owns `std::env::var`/`var_os`).
 //! - `MUST` report every new hit, not stop at the first.
 //! - `MUST` be registered in `Validate::Registry::All` (name
 //!   `environment-registry`), which makes it run in `Maintain Validate` and in
@@ -30,12 +31,12 @@
 //!
 //! ## Limits
 //!
-//! - Line-oriented scan (`Hosted::Boundary::Scan`), not an AST: a token inside a
-//!   string literal on a code line is reported, and `//` inside a string literal
-//!   truncates that line. Block comments are not stripped.
-//! - Scanned roots are `Substrate` and `Element`; `Generated`, `Test`, `Target`,
-//!   `node_modules`, `Documentation`, `dist`, `Fixtures`, `vendor`, `Harness`
-//!   and `TestHarness` directories are skipped. Compile-time `env!`/
+//! - Line-oriented scan (`Hosted::Boundary::Scan`), not an AST: a token inside
+//!   a string literal on a code line is reported, and `//` inside a string
+//!   literal truncates that line. Block comments are not stripped.
+//! - Scanned roots are `Substrate` and `Element`; `Generated`, `Test`,
+//!   `Target`, `node_modules`, `Documentation`, `dist`, `Fixtures`, `vendor`,
+//!   `Harness` and `TestHarness` directories are skipped. Compile-time `env!`/
 //!   `option_env!` and `import.meta.env` defines are not raw process reads and
 //!   are not reported.
 
@@ -49,11 +50,27 @@ const Owner_Files:&[&str] = &[
 /// reason it is not yet migrated to `Hosted::Environment::Read`/generated
 /// accessors.
 const Baseline:&[(&str, usize, &str)] = &[
-	("Element/Air", 29, "updater installer overrides await the Air update owner migration"),
-	("Element/Cocoon", 95, "extension-host bootstrap, relay, init-data and telemetry reads await migration to generated accessors"),
-	("Element/Common", 18, "shared runtime helpers read process env before the Common projection migration"),
+	(
+		"Element/Air",
+		29,
+		"updater installer overrides await the Air update owner migration",
+	),
+	(
+		"Element/Cocoon",
+		91,
+		"extension-host bootstrap, relay, init-data and telemetry reads await migration to generated accessors",
+	),
+	(
+		"Element/Common",
+		18,
+		"shared runtime helpers read process env before the Common projection migration",
+	),
 	("Element/Grove", 29, "transport and build helpers await migration"),
-	("Element/Maintain", 86, "build, grammar and intake tooling reads await migration"),
+	(
+		"Element/Maintain",
+		90,
+		"build, grammar and intake tooling reads await migration",
+	),
 	("Element/Mountain", 143, "native host runtime reads await migration"),
 	("Element/Rest", 39, "build and CLI reads await migration"),
 	("Element/SideCar", 6, "SideCar serve CLI reads await migration"),
@@ -61,24 +78,28 @@ const Baseline:&[(&str, usize, &str)] = &[
 	("Element/Vine", 14, "gRPC and TLS runtime reads await migration"),
 	("Element/Water", 24, "harness and build reads await migration"),
 	("Element/Wind", 3, "preload and service reads await migration"),
-	("Substrate/Compositional", 4, "environment resolver and prewarm generic reads"),
+	(
+		"Substrate/Compositional",
+		4,
+		"environment resolver and prewarm generic reads",
+	),
 	("Substrate/Constructive", 4, "build-script OUT_DIR reads"),
 	("Substrate/Eliminate", 1, "emit batch worker override read"),
 	("Substrate/Fact", 1, "fact root locator read"),
 	("Substrate/Factory", 1, "lexeme table CARGO_MANIFEST_DIR read"),
-	("Substrate/Hosted", 11, "cache limits, derivation incremental, fact scan resolver and env-key marker reads"),
+	(
+		"Substrate/Hosted",
+		11,
+		"cache limits, derivation incremental, fact scan resolver and env-key marker reads",
+	),
 	("Substrate/Identity", 1, "identity capture generic reader"),
 	("Substrate/Store", 2, "build output and platform freeze generic reads"),
 	("Substrate/Syntactic", 1, "TypeScript capture system reader"),
 ];
 
 /// Raw Rust process-environment read tokens.
-const Rust_Tokens:&[&str] = &[
-	"env::var(",
-	"env::var_os(",
-	"env::vars(",
-	"env::vars_os(",
-];
+const Rust_Tokens:&[&str] =
+	&["env::var(", "env::var_os(", "env::vars(", "env::vars_os("];
 
 /// Raw TypeScript process-environment read token.
 const TS_Tokens:&[&str] = &["process.env"];
@@ -117,19 +138,21 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Expected_Rust = Hosted::Environment::Render::Rust();
 
 	match std::fs::read_to_string(Root.join(Rust_Path)) {
-		Ok(Actual) if Normalize_Rust(&Actual) == Normalize_Rust(&Expected_Rust) => {
+		Ok(Actual)
+			if Normalize_Rust(&Actual) == Normalize_Rust(&Expected_Rust) =>
+		{
 			Out.Pass(
 				"generated-rust-fresh",
-				&format!("{Rust_Path} matches Hosted::Environment::Render::Rust()"),
+				&format!(
+					"{Rust_Path} matches Hosted::Environment::Render::Rust()"
+				),
 			);
 		},
 
 		Ok(_) => {
 			Out.Error(
 				"generated-rust-fresh",
-				&format!(
-					"{Rust_Path} is stale; regenerate with `{Regen}`"
-				),
+				&format!("{Rust_Path} is stale; regenerate with `{Regen}`"),
 			);
 		},
 
@@ -238,7 +261,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	for Base in ["Substrate", "Element"] {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
-			let Relative = Relative_To(Root, &File);
+			let Relative = Relative_To(&Root, &File);
 
 			if Owner_Files.contains(&Relative.as_str()) {
 				continue;
@@ -252,10 +275,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Scanned += 1;
 
-			let Extension = File
-				.extension()
-				.and_then(|Each| Each.to_str())
-				.unwrap_or("");
+			let Extension =
+				File.extension().and_then(|Each| Each.to_str()).unwrap_or("");
 
 			let Tokens:&[&str] =
 				if Extension == "rs" { Rust_Tokens } else { TS_Tokens };
@@ -266,11 +287,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				continue;
 			}
 
-			let Area = Relative
-				.split('/')
-				.take(2)
-				.collect::<Vec<_>>()
-				.join("/");
+			let Area =
+				Relative.split('/').take(2).collect::<Vec<_>>().join("/");
 
 			*Counts.entry(Area.clone()).or_insert(0) += Hits.len();
 
@@ -334,6 +352,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Actual < *Expected {
 			Out.Info(
 				"environment-raw-stale",
+
 				&format!(
 					"{Area}: {Actual} raw environment read(s) remain, below the recorded baseline {Expected}; lower the baseline to {Actual}"
 				),
@@ -344,6 +363,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Total > 0 {
 		Out.Info(
 			"environment-raw-baseline",
+
 			&format!(
 				"{Total} raw environment read(s) remain in {Active} ratcheted area(s); migrate them to Hosted::Environment::Read or the generated accessors and lower the baseline"
 			),

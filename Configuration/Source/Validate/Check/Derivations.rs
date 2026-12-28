@@ -822,14 +822,20 @@ pub fn Run_With(
 			Ok(Facts) => {
 				Report.Check(
 					"every fact table is published as typed store rows with a fact snapshot row",
+
 					Facts.Missing.is_empty()
 						&& Facts.Malformed.is_empty()
 						&& Facts.Present > 0,
+
 					&format!(
 						"generatorTables={} typedSnapshotPresent={} missing=[{}] malformed=[{}]",
+
 						Facts.Expected.len(),
+
 						Facts.Present,
+
 						Sample(&Facts.Missing, 8),
+
 						Sample(&Facts.Malformed, 4)
 					),
 				);

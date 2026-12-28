@@ -1,4 +1,5 @@
 use super::*;
+
 use crate::Derive::Editor::Extract::Import::{
 	Binding::Struct as BindingRecord,
 	Kind::Enum as BindingKind,
@@ -8,6 +9,7 @@ use crate::Derive::Editor::Extract::Import::{
 /// Every import form is reported with its binding kind.
 #[test]
 fn ReadsNamedDefaultAndNamespaceBindings() {
+
 	assert_eq!(
 		ReadBindings::Fn(
 			r#"
@@ -19,6 +21,7 @@ fn ReadsNamedDefaultAndNamespaceBindings() {
 			"src/a.ts"
 		)
 		.expect("parses"),
+
 		vec![
 			BindingRecord {
 				From:"./position.js".to_string(),
@@ -27,6 +30,7 @@ fn ReadsNamedDefaultAndNamespaceBindings() {
 
 				Kind:BindingKind::Named,
 			},
+
 			BindingRecord {
 				From:"./default.js".to_string(),
 
@@ -34,6 +38,7 @@ fn ReadsNamedDefaultAndNamespaceBindings() {
 
 				Kind:BindingKind::Default,
 			},
+
 			BindingRecord {
 				From:"./namespace.js".to_string(),
 
@@ -41,6 +46,7 @@ fn ReadsNamedDefaultAndNamespaceBindings() {
 
 				Kind:BindingKind::Namespace,
 			},
+
 			BindingRecord {
 				From:"vs/base/common/a.js".to_string(),
 
@@ -55,6 +61,7 @@ fn ReadsNamedDefaultAndNamespaceBindings() {
 /// Declared, local-exported, default and re-exported types are all reported.
 #[test]
 fn ReadsDeclaredDefaultAndReexportedTypes() {
+
 	let Exports = ReadExports::Fn(
 		r#"
 		export class Direct {}
@@ -71,6 +78,7 @@ fn ReadsDeclaredDefaultAndReexportedTypes() {
 
 	assert_eq!(
 		Exports.Class,
+
 		vec!["Direct".to_string(), "Mode".to_string(), "Local".to_string()]
 	);
 
@@ -78,6 +86,7 @@ fn ReadsDeclaredDefaultAndReexportedTypes() {
 
 	assert_eq!(
 		Exports.Named,
+
 		vec![
 			ReexportRecord {
 				Exported:"A".to_string(),
@@ -86,6 +95,7 @@ fn ReadsDeclaredDefaultAndReexportedTypes() {
 
 				From:Some("./other.js".to_string()),
 			},
+
 			ReexportRecord {
 				Exported:"C".to_string(),
 
@@ -102,6 +112,7 @@ fn ReadsDeclaredDefaultAndReexportedTypes() {
 /// An out-of-line default export names a locally declared class.
 #[test]
 fn ReadsOutOfLineDefaultIdentifier() {
+
 	let Exports =
 		ReadExports::Fn("class Local {}\nexport default Local;\n", "src/a.ts")
 			.expect("parses");
@@ -114,13 +125,16 @@ fn ReadsOutOfLineDefaultIdentifier() {
 /// A default export of a value names no projectable type.
 #[test]
 fn IgnoresNonTypeDefaultExport() {
+
 	assert_eq!(
 		ReadExports::Fn(
 			"const Value = { A: 1 };\nexport default Value;\n",
+
 			"src/a.ts"
 		)
 		.expect("parses")
 		.Default,
+
 		None
 	);
 }
@@ -128,6 +142,7 @@ fn IgnoresNonTypeDefaultExport() {
 /// Namespace members are read in both value and type positions, sorted.
 #[test]
 fn ReadsNamespaceMembersInValueAndTypePositions() {
+
 	let Text = r#"
 		import * as ns from './m.js';
 		class Uses {
@@ -138,6 +153,7 @@ fn ReadsNamespaceMembersInValueAndTypePositions() {
 
 	assert_eq!(
 		Usage::Fn(Text, "src/a.ts", "ns").expect("parses"),
+
 		vec!["Other".to_string(), "Thing".to_string()]
 	);
 

@@ -601,12 +601,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						.With_Outputs(
 							<crate::Derivation::DTO::Domain as Hosted::Derivation::Domain>::Artifacts(
 								&Input,
+
 								&Outcome.Value,
 							),
 						)
 						.With_Scopes(&[
 							"Element/Sky/Source/Generated/DTO",
+
 							"Element/Common/TypeScript/Generated/Contract",
+
 							"Element/Common/Configuration/Source/Generated/Contract",
 						])
 						.With_Findings(&Outcome.Findings)

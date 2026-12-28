@@ -177,6 +177,7 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 	}
 
 	Findings.sort();
+
 	Findings.dedup();
 
 	Map.Findings = Findings;
@@ -598,6 +599,7 @@ fn Is_Read_Line(Line:&str) -> bool {
 /// Every undeclared consumer read edge: `(artifact, consumer, file, line)`.
 fn Read_Edges(
 	Root:&Path,
+
 	Map:&super::Model::Map,
 ) -> Vec<(String, String, String, usize)> {
 	let mut Edges:BTreeSet<(String, String)> = BTreeSet::new();

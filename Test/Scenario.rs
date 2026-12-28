@@ -254,12 +254,12 @@ fn Evaluates_Typed_Assertion_Rules() {
 	use LibraryMaintain::Test::Scenario::Assertion;
 
 	let Actual = serde_json::json!({
-		"id": "prettier.status",
 		"count": 1,
 		"entries": [
-			{"id": "prettier.status", "ariaLabel": "check  Prettier"},
-			{"id": "git.status", "ariaLabel": "Git"}
-		]
+			{"ariaLabel": "check  Prettier", "id": "prettier.status"},
+			{"ariaLabel": "Git", "id": "git.status"}
+		],
+		"id": "prettier.status"
 	});
 
 	let Rules = Assertion::Parse_List(
@@ -476,10 +476,11 @@ fn Evaluates_Conformance_Invariants() {
 
 	Observations.insert(
 		String::from("statusbar"),
+
 		json!({
 			"entries": [
-				{"id": "esbenp.prettier-vscode.prettier.status", "text": "Prettier", "ariaLabel": "check  Prettier", "ariaLabelNormalized": "check Prettier", "title": null, "visible": true, "codiconClasses": ["codicon", "codicon-check"]},
-				{"id": "status.problems", "text": "0 0", "ariaLabel": "0 Errors", "ariaLabelNormalized": "0 Errors", "title": "Problems", "visible": true, "codiconClasses": ["codicon", "codicon-error"]}
+				{"ariaLabel": "check  Prettier", "ariaLabelNormalized": "check Prettier", "codiconClasses": ["codicon", "codicon-check"], "id": "esbenp.prettier-vscode.prettier.status", "text": "Prettier", "title": null, "visible": true},
+				{"ariaLabel": "0 Errors", "ariaLabelNormalized": "0 Errors", "codiconClasses": ["codicon", "codicon-error"], "id": "status.problems", "text": "0 0", "title": "Problems", "visible": true}
 			]
 		}),
 	);
@@ -499,14 +500,20 @@ fn Evaluates_Conformance_Invariants() {
 		"statusbar",
 	);
 
-	assert_eq!(Statusbar.Verdict, "PASS", "{}", Conformance::Summary_Text(&Statusbar));
+	assert_eq!(
+		Statusbar.Verdict,
+		"PASS",
+		"{}",
+		Conformance::Summary_Text(&Statusbar)
+	);
 
 	Observations.insert(
 		String::from("statusbar"),
+
 		json!({
 			"entries": [
-				{"id": "prettier.status", "text": "Prettier", "ariaLabel": "check  Prettier", "ariaLabelNormalized": "check Prettier", "title": "Prettier", "visible": true, "codiconClasses": ["codicon-check"]},
-				{"id": "prettier.status", "text": "Prettier", "ariaLabel": "check  Prettier", "ariaLabelNormalized": "check Prettier", "title": "Prettier", "visible": true, "codiconClasses": ["codicon-check"]}
+				{"ariaLabel": "check  Prettier", "ariaLabelNormalized": "check Prettier", "codiconClasses": ["codicon-check"], "id": "prettier.status", "text": "Prettier", "title": "Prettier", "visible": true},
+				{"ariaLabel": "check  Prettier", "ariaLabelNormalized": "check Prettier", "codiconClasses": ["codicon-check"], "id": "prettier.status", "text": "Prettier", "title": "Prettier", "visible": true}
 			]
 		}),
 	);
@@ -525,32 +532,34 @@ fn Evaluates_Conformance_Invariants() {
 	// SCM provider uniqueness + exact Git porcelain row multiset.
 	Observations.insert(
 		String::from("git"),
+
 		json!({
 			"porcelain": [
-				{"path": "src/app.js", "indexStatus": " ", "worktreeStatus": "M"},
-				{"path": "notes/untracked-note.txt", "indexStatus": "?", "worktreeStatus": "?"}
+				{"indexStatus": " ", "path": "src/app.js", "worktreeStatus": "M"},
+				{"indexStatus": "?", "path": "notes/untracked-note.txt", "worktreeStatus": "?"}
 			]
 		}),
 	);
 
 	Observations.insert(
 		String::from("scm"),
+
 		json!({
-			"servicePresent": true,
-			"providerCount": 1,
-			"providerCountContextKey": 1,
-			"repositoryCount": 1,
-			"repositories": [{"id": "scm0", "rootURI": "file:///D:/repo", "handle": "scm0"}],
-			"handleKeys": ["scm0"],
-			"domHandleIds": ["scm0"],
 			"document": {
 				"providerRows": 1,
 				"rows": [
-					{"text": "Changes 2", "groupLike": true, "name": "Changes", "hasResource": false},
-					{"text": "app.js M src", "groupLike": false, "name": "app.js", "tooltip": "Modified", "ariaLabel": "app.js, Modified, src/app.js", "hasResource": true},
-					{"text": "untracked-note.txt U notes", "groupLike": false, "name": "untracked-note.txt", "tooltip": "Untracked", "ariaLabel": "untracked-note.txt, Untracked", "hasResource": true}
+					{"groupLike": true, "hasResource": false, "name": "Changes", "text": "Changes 2"},
+					{"ariaLabel": "app.js, Modified, src/app.js", "groupLike": false, "hasResource": true, "name": "app.js", "text": "app.js M src", "tooltip": "Modified"},
+					{"ariaLabel": "untracked-note.txt, Untracked", "groupLike": false, "hasResource": true, "name": "untracked-note.txt", "text": "untracked-note.txt U notes", "tooltip": "Untracked"}
 				]
-			}
+			},
+			"domHandleIds": ["scm0"],
+			"handleKeys": ["scm0"],
+			"providerCount": 1,
+			"providerCountContextKey": 1,
+			"repositories": [{"handle": "scm0", "id": "scm0", "rootURI": "file:///D:/repo"}],
+			"repositoryCount": 1,
+			"servicePresent": true
 		}),
 	);
 
@@ -562,33 +571,36 @@ fn Evaluates_Conformance_Invariants() {
 	)
 	.expect("scm invariants parse");
 
-	let Scm = Conformance::Evaluate_Outcome(&Observations, &Scm_Rules, "test", "scm");
+	let Scm =
+		Conformance::Evaluate_Outcome(&Observations, &Scm_Rules, "test", "scm");
 
 	assert_eq!(Scm.Verdict, "PASS", "{}", Conformance::Summary_Text(&Scm));
 
 	Observations.insert(
 		String::from("scm"),
+
 		json!({
-			"servicePresent": true,
-			"providerCount": 2,
-			"providerCountContextKey": 1,
-			"repositoryCount": 1,
-			"repositories": [{"id": "scm0", "rootURI": "file:///D:/repo", "handle": "scm0"}],
-			"handleKeys": ["scm0"],
-			"domHandleIds": ["scm0", "scm9"],
 			"document": {
 				"providerRows": 1,
 				"rows": [
-					{"text": "Changes 2", "groupLike": true, "name": "Changes", "hasResource": false},
-					{"text": "app.js M src", "groupLike": false, "name": "app.js", "tooltip": "Modified", "ariaLabel": "app.js, Modified, src/app.js", "hasResource": true},
-					{"text": "app.js M src", "groupLike": false, "name": "app.js", "tooltip": "Modified", "ariaLabel": "app.js, Modified, src/app.js", "hasResource": true},
-					{"text": "untracked-note.txt U notes", "groupLike": false, "name": "untracked-note.txt", "tooltip": "Untracked", "ariaLabel": "untracked-note.txt, Untracked", "hasResource": true}
+					{"groupLike": true, "hasResource": false, "name": "Changes", "text": "Changes 2"},
+					{"ariaLabel": "app.js, Modified, src/app.js", "groupLike": false, "hasResource": true, "name": "app.js", "text": "app.js M src", "tooltip": "Modified"},
+					{"ariaLabel": "app.js, Modified, src/app.js", "groupLike": false, "hasResource": true, "name": "app.js", "text": "app.js M src", "tooltip": "Modified"},
+					{"ariaLabel": "untracked-note.txt, Untracked", "groupLike": false, "hasResource": true, "name": "untracked-note.txt", "text": "untracked-note.txt U notes", "tooltip": "Untracked"}
 				]
-			}
+			},
+			"domHandleIds": ["scm0", "scm9"],
+			"handleKeys": ["scm0"],
+			"providerCount": 2,
+			"providerCountContextKey": 1,
+			"repositories": [{"handle": "scm0", "id": "scm0", "rootURI": "file:///D:/repo"}],
+			"repositoryCount": 1,
+			"servicePresent": true
 		}),
 	);
 
-	let Bad_Scm = Conformance::Evaluate_Outcome(&Observations, &Scm_Rules, "test", "scm");
+	let Bad_Scm =
+		Conformance::Evaluate_Outcome(&Observations, &Scm_Rules, "test", "scm");
 
 	assert_eq!(Bad_Scm.Verdict, "FAIL");
 
@@ -598,12 +610,12 @@ fn Evaluates_Conformance_Invariants() {
 	Observations.insert(
 		String::from("actual"),
 		json!({
-			"beforeText": "base\n",
 			"afterText": "MARKbase\n",
-			"settledText": "MARKbase\n",
-			"marker": "MARK",
-			"beforeVersionId": 1,
 			"afterVersionId": 2,
+			"beforeText": "base\n",
+			"beforeVersionId": 1,
+			"marker": "MARK",
+			"settledText": "MARKbase\n",
 			"settledVersionId": 2
 		}),
 	);
@@ -614,38 +626,50 @@ fn Evaluates_Conformance_Invariants() {
 	.expect("edit invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Edit_Rules, "test", "edit").Verdict,
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Edit_Rules,
+			"test",
+			"edit"
+		)
+		.Verdict,
 		"PASS"
 	);
 
 	Observations.insert(
 		String::from("actual"),
 		json!({
-			"beforeText": "base\n",
 			"afterText": "MARKMARKbase\n",
-			"settledText": "MARKMARKbase\n",
-			"marker": "MARK",
-			"beforeVersionId": 1,
 			"afterVersionId": 3,
+			"beforeText": "base\n",
+			"beforeVersionId": 1,
+			"marker": "MARK",
+			"settledText": "MARKMARKbase\n",
 			"settledVersionId": 3
 		}),
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Edit_Rules, "test", "edit").Verdict,
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Edit_Rules,
+			"test",
+			"edit"
+		)
+		.Verdict,
 		"FAIL"
 	);
 
 	Observations.insert(
 		String::from("actual"),
 		json!({
-			"beforeText": "const  value=1\n",
-			"formattedText": "const value = 1;\n",
-			"secondFormattedText": "const value = 1;\n",
-			"beforeVersionId": 4,
 			"afterVersionId": 5,
+			"beforeText": "const  value=1\n",
+			"beforeVersionId": 4,
+			"formattedText": "const value = 1;\n",
+			"prettierStatusItemCount": 1,
 			"secondAfterVersionId": 5,
-			"prettierStatusItemCount": 1
+			"secondFormattedText": "const value = 1;\n"
 		}),
 	);
 
@@ -655,42 +679,57 @@ fn Evaluates_Conformance_Invariants() {
 	.expect("format invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Format_Rules, "test", "format").Verdict,
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Format_Rules,
+			"test",
+			"format"
+		)
+		.Verdict,
 		"PASS"
 	);
 
 	Observations.insert(
 		String::from("actual"),
 		json!({
-			"beforeText": "const  value=1\n",
-			"formattedText": "const value = 1;\n",
-			"secondFormattedText": "const value = 1;\n",
-			"beforeVersionId": 4,
 			"afterVersionId": 5,
+			"beforeText": "const  value=1\n",
+			"beforeVersionId": 4,
+			"formattedText": "const value = 1;\n",
+			"prettierStatusItemCount": 2,
 			"secondAfterVersionId": 6,
-			"prettierStatusItemCount": 2
+			"secondFormattedText": "const value = 1;\n"
 		}),
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Format_Rules, "test", "format").Verdict,
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Format_Rules,
+			"test",
+			"format"
+		)
+		.Verdict,
 		"FAIL"
 	);
 
 	// One toast / dialog / command per request.
 	Observations.insert(
 		String::from("notifications"),
-		json!({"toasts": [{"text": "LAND_CONFORMANCE_TOAST done"}], "ledger": [{"requestId": "r1", "message": "LAND_CONFORMANCE_TOAST"}]}),
+
+		json!({"ledger": [{"message": "LAND_CONFORMANCE_TOAST", "requestId": "r1"}], "toasts": [{"text": "LAND_CONFORMANCE_TOAST done"}]}),
 	);
 
 	Observations.insert(
 		String::from("dialogs"),
-		json!({"dialogCount": 1, "dialogs": [{"title": "LAND_CONFORMANCE_DIALOG", "text": "LAND_CONFORMANCE_DIALOG"}], "ledger": {"count": 1}}),
+
+		json!({"dialogCount": 1, "dialogs": [{"text": "LAND_CONFORMANCE_DIALOG", "title": "LAND_CONFORMANCE_DIALOG"}], "ledger": {"count": 1}}),
 	);
 
 	Observations.insert(
 		String::from("commands"),
-		json!({"registeredCommands": ["land.conformance.record"], "ledger": [{"command": "land.conformance.record"}]}),
+
+		json!({"ledger": [{"command": "land.conformance.record"}], "registeredCommands": ["land.conformance.record"]}),
 	);
 
 	let Once_Rules = Conformance::Parse_List(
@@ -703,33 +742,48 @@ fn Evaluates_Conformance_Invariants() {
 	.expect("once invariants parse");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Once_Rules, "test", "once").Verdict,
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Once_Rules,
+			"test",
+			"once"
+		)
+		.Verdict,
 		"PASS"
 	);
 
 	Observations.insert(
 		String::from("notifications"),
-		json!({"toasts": [{"text": "LAND_CONFORMANCE_TOAST one"}, {"text": "LAND_CONFORMANCE_TOAST two"}], "ledger": [{"requestId": "r1"}, {"requestId": "r2"}]}),
+
+		json!({"ledger": [{"requestId": "r1"}, {"requestId": "r2"}], "toasts": [{"text": "LAND_CONFORMANCE_TOAST one"}, {"text": "LAND_CONFORMANCE_TOAST two"}]}),
 	);
 
 	Observations.insert(
 		String::from("dialogs"),
+
 		json!({"dialogCount": 2, "dialogs": [{"title": "LAND_CONFORMANCE_DIALOG"}, {"title": "LAND_CONFORMANCE_DIALOG"}], "ledger": {"count": 2}}),
 	);
 
 	Observations.insert(
 		String::from("commands"),
-		json!({"registeredCommands": ["land.conformance.record"], "ledger": [{"command": "land.conformance.record"}, {"command": "land.conformance.record"}]}),
+
+		json!({"ledger": [{"command": "land.conformance.record"}, {"command": "land.conformance.record"}], "registeredCommands": ["land.conformance.record"]}),
 	);
 
-	let Bad_Once = Conformance::Evaluate_Outcome(&Observations, &Once_Rules, "test", "once");
+	let Bad_Once = Conformance::Evaluate_Outcome(
+		&Observations,
+		&Once_Rules,
+		"test",
+		"once",
+	);
 
 	assert_eq!(Bad_Once.Verdict, "FAIL");
 
 	assert!(Bad_Once.Results.iter().all(|Item| !Item.Pass));
 
 	// Language provider registries: unique keys/tuples and one wildcard.
-	let mut Registries:serde_json::Map<String, serde_json::Value> = serde_json::Map::new();
+	let mut Registries:serde_json::Map<String, serde_json::Value> =
+		serde_json::Map::new();
 
 	for Name in [
 		"hoverProvider",
@@ -743,9 +797,10 @@ fn Evaluates_Conformance_Invariants() {
 	] {
 		Registries.insert(
 			String::from(Name),
+
 			json!({
+				"entries": [{"methods": ["provide"], "providerKey": "h1", "selector": "{\"language\":\"*\"}", "selectorMethodKey": "s|provide"}],
 				"present": true,
-				"entries": [{"providerKey": "h1", "selector": "{\"language\":\"*\"}", "methods": ["provide"], "selectorMethodKey": "s|provide"}],
 				"providerKeys": ["h1"],
 				"selectorMethodKeys": ["s|provide"]
 			}),
@@ -763,15 +818,22 @@ fn Evaluates_Conformance_Invariants() {
 	.expect("language invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Language_Rules, "test", "language").Verdict,
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Language_Rules,
+			"test",
+			"language"
+		)
+		.Verdict,
 		"PASS"
 	);
 
 	Registries.insert(
 		String::from("hoverProvider"),
+
 		json!({
-			"present": true,
 			"entries": [{"providerKey": "h1", "selector": "{\"language\":\"*\"}"}, {"providerKey": "h1", "selector": "{\"language\":\"*\"}"}],
+			"present": true,
 			"providerKeys": ["h1", "h1"],
 			"selectorMethodKeys": ["s|provide", "s|provide"]
 		}),
@@ -783,26 +845,33 @@ fn Evaluates_Conformance_Invariants() {
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Language_Rules, "test", "language").Verdict,
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Language_Rules,
+			"test",
+			"language"
+		)
+		.Verdict,
 		"FAIL"
 	);
 
-	// Extension-host log summary: all failure counts zero and Prettier activated.
+	// Extension-host log summary: all failure counts zero and Prettier
+	// activated.
 	Observations.insert(
 		String::from("log"),
 		json!({
-			"present": true,
-			"segmentFound": true,
+			"analyzerErrorLineCount": 0,
+			"documentRetrievalFailureCount": 0,
+			"duplicateRegistrationCount": 0,
 			"failedActivationCount": 0,
 			"gitErrorLineCount": 0,
+			"present": true,
+			"prettierActivated": true,
 			"prettierErrorLineCount": 0,
 			"proposalViolationCount": 0,
-			"duplicateRegistrationCount": 0,
-			"analyzerErrorLineCount": 0,
-			"relayTimeoutCount": 0,
-			"documentRetrievalFailureCount": 0,
 			"providerFailedCount": 0,
-			"prettierActivated": true
+			"relayTimeoutCount": 0,
+			"segmentFound": true
 		}),
 	);
 
@@ -812,42 +881,46 @@ fn Evaluates_Conformance_Invariants() {
 	.expect("log invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Log_Rules, "test", "log").Verdict,
+		Conformance::Evaluate_Outcome(&Observations, &Log_Rules, "test", "log")
+			.Verdict,
 		"PASS"
 	);
 
 	Observations.insert(
 		String::from("log"),
 		json!({
-			"present": true,
-			"segmentFound": true,
+			"analyzerErrorLineCount": 0,
+			"documentRetrievalFailureCount": 0,
+			"duplicateRegistrationCount": 0,
 			"failedActivationCount": 1,
 			"gitErrorLineCount": 0,
+			"present": true,
+			"prettierActivated": true,
 			"prettierErrorLineCount": 0,
 			"proposalViolationCount": 0,
-			"duplicateRegistrationCount": 0,
-			"analyzerErrorLineCount": 0,
-			"relayTimeoutCount": 0,
-			"documentRetrievalFailureCount": 0,
 			"providerFailedCount": 0,
-			"prettierActivated": true
+			"relayTimeoutCount": 0,
+			"segmentFound": true
 		}),
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Log_Rules, "test", "log").Verdict,
+		Conformance::Evaluate_Outcome(&Observations, &Log_Rules, "test", "log")
+			.Verdict,
 		"FAIL"
 	);
 
 	// Git Stage/Unstage round trip against real index observations.
 	Observations.insert(
 		String::from("stage"),
-		json!({"cachedPaths": ["src/app.js"], "porcelain": [{"path": "src/app.js", "indexStatus": "M", "worktreeStatus": " "}]}),
+
+		json!({"cachedPaths": ["src/app.js"], "porcelain": [{"indexStatus": "M", "path": "src/app.js", "worktreeStatus": " "}]}),
 	);
 
 	Observations.insert(
 		String::from("unstage"),
-		json!({"cachedPaths": [], "porcelain": [{"path": "src/app.js", "indexStatus": " ", "worktreeStatus": "M"}]}),
+
+		json!({"cachedPaths": [], "porcelain": [{"indexStatus": " ", "path": "src/app.js", "worktreeStatus": "M"}]}),
 	);
 
 	let Round_Trip = Conformance::Parse_List(
@@ -856,34 +929,49 @@ fn Evaluates_Conformance_Invariants() {
 	.expect("round-trip invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Round_Trip, "test", "git").Verdict,
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Round_Trip,
+			"test",
+			"git"
+		)
+		.Verdict,
 		"PASS"
 	);
 
 	Observations.insert(
 		String::from("unstage"),
-		json!({"cachedPaths": ["src/app.js"], "porcelain": [{"path": "src/app.js", "indexStatus": "M", "worktreeStatus": " "}]}),
+
+		json!({"cachedPaths": ["src/app.js"], "porcelain": [{"indexStatus": "M", "path": "src/app.js", "worktreeStatus": " "}]}),
 	);
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Round_Trip, "test", "git").Verdict,
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Round_Trip,
+			"test",
+			"git"
+		)
+		.Verdict,
 		"FAIL"
 	);
 
 	// Package binding invariant.
 	Observations.insert(
 		String::from("package"),
+
 		json!({
+			"build": {"declaredExecutableSHA256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"},
 			"executableExists": true,
 			"executableSHA256": "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
-			"build": {"declaredExecutableSHA256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"},
 			"launchExecuted": false
 		}),
 	);
 
 	Observations.insert(
 		String::from("extension"),
-		json!({"exists": true, "prettierExtensionValid": true, "prettierExtensionPresent": true, "prettierExtensionVersion": "12.4.0", "directory": "C:\\run\\profile-snapshot\\extensions"}),
+
+		json!({"directory": "C:\\run\\profile-snapshot\\extensions", "exists": true, "prettierExtensionPresent": true, "prettierExtensionValid": true, "prettierExtensionVersion": "12.4.0"}),
 	);
 
 	Observations.insert(
@@ -897,7 +985,13 @@ fn Evaluates_Conformance_Invariants() {
 	.expect("binding invariant parses");
 
 	assert_eq!(
-		Conformance::Evaluate_Outcome(&Observations, &Binding_Rules, "test", "binding").Verdict,
+		Conformance::Evaluate_Outcome(
+			&Observations,
+			&Binding_Rules,
+			"test",
+			"binding"
+		)
+		.Verdict,
 		"PASS"
 	);
 
@@ -906,8 +1000,12 @@ fn Evaluates_Conformance_Invariants() {
 	)
 	.expect("bad binding invariant parses");
 
-	let Bad_Binding =
-		Conformance::Evaluate_Outcome(&Observations, &Bad_Binding_Rules, "test", "binding");
+	let Bad_Binding = Conformance::Evaluate_Outcome(
+		&Observations,
+		&Bad_Binding_Rules,
+		"test",
+		"binding",
+	);
 
 	assert_eq!(Bad_Binding.Verdict, "FAIL");
 
@@ -926,29 +1024,31 @@ fn Evaluates_ProductionParity_Binding() {
 	use serde_json::json;
 
 	let Package = json!({
+		"build": {"declaredExecutableSHA256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"},
 		"executableExists": true,
 		"executableSHA256": "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
-		"build": {"declaredExecutableSHA256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"},
 		"launchExecuted": false
 	});
 
 	let Extensions = json!({
+		"directory": "C:\\extensions",
 		"exists": true,
 		"prettierExtensionValid": true,
-		"prettierExtensionVersion": "12.4.0",
-		"directory": "C:\\extensions"
+		"prettierExtensionVersion": "12.4.0"
 	});
 
 	let Good = Binding::Evaluate(
 		&Package,
 		&Extensions,
 		&Binding::Request {
-			Expected_SHA256: Some(String::from("ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789")),
-			Expected_PID: Some(42),
-			Expected_Extension_Root: Some(String::from("c:/extensions")),
-			Require_Prettier: true,
-			Require_Launch: false,
-			Process_ID: Some(42),
+			Expected_SHA256:Some(String::from(
+				"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
+			)),
+			Expected_PID:Some(42),
+			Expected_Extension_Root:Some(String::from("c:/extensions")),
+			Require_Prettier:true,
+			Require_Launch:false,
+			Process_ID:Some(42),
 		},
 	);
 
@@ -960,12 +1060,12 @@ fn Evaluates_ProductionParity_Binding() {
 		&Package,
 		&Extensions,
 		&Binding::Request {
-			Expected_SHA256: Some(String::from("FFFF")),
-			Expected_PID: Some(43),
-			Expected_Extension_Root: Some(String::from("C:\\other")),
-			Require_Prettier: true,
-			Require_Launch: true,
-			Process_ID: Some(42),
+			Expected_SHA256:Some(String::from("FFFF")),
+			Expected_PID:Some(43),
+			Expected_Extension_Root:Some(String::from("C:\\other")),
+			Require_Prettier:true,
+			Require_Launch:true,
+			Process_ID:Some(42),
 		},
 	);
 
@@ -977,23 +1077,24 @@ fn Evaluates_ProductionParity_Binding() {
 
 	assert!(Bad.Failed.contains(&String::from("processIDMatchesExpected")));
 
-	assert!(Bad.Failed.contains(&String::from("effectiveExtensionRootMatches")));
+	assert!(
+		Bad.Failed.contains(&String::from("effectiveExtensionRootMatches"))
+	);
 }
 
 #[test]
 fn Resolves_Versioned_Prettier_Manifest() {
 	use LibraryMaintain::Test::Scenario::ProductionParity::Read_Extension_Directory;
 
-	let Root = std::env::temp_dir().join(format!(
-		"land-parity-extensions-{}",
-		std::process::id()
-	));
+	let Root = std::env::temp_dir()
+		.join(format!("land-parity-extensions-{}", std::process::id()));
 
 	let _ = std::fs::remove_dir_all(&Root);
 
 	let Versioned = Root.join("esbenp.prettier-vscode-12.4.0");
 
-	std::fs::create_dir_all(&Versioned).expect("create versioned extension dir");
+	std::fs::create_dir_all(&Versioned)
+		.expect("create versioned extension dir");
 
 	std::fs::write(
 		Versioned.join("package.json"),

@@ -137,6 +137,7 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 		for Producer in &Producers {
 			if Producer.ID == Row.Producer {
 				Consumers.insert(Producer.Owner.clone());
+
 				Consumers.insert(Producer.ID.clone());
 			}
 
@@ -146,6 +147,7 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 				.any(|Input| Input_Matches(Input, &Row.Path))
 			{
 				Consumers.insert(Producer.ID.clone());
+
 				Consumers.insert(Producer.Owner.clone());
 			}
 		}
@@ -157,9 +159,13 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 
 	let mut Map = super::Model::Map {
 		Schema:super::Contract::Schema.to_string(),
+
 		Generator:super::Contract::Generator.to_string(),
+
 		Producers,
+
 		Artifacts:Artifacts.into_values().collect(),
+
 		Findings:Vec::new(),
 	};
 
@@ -224,7 +230,9 @@ fn Collect_Producers(
 /// Expand one producer's declared outputs into artifact rows.
 fn Collect_Declared(
 	Root:&Path,
+
 	Producer:&super::Model::Producer,
+
 	Artifacts:&mut BTreeMap<String, super::Model::Artifact>,
 ) {
 	let mut Seen:BTreeSet<String> = BTreeSet::new();
@@ -255,7 +263,9 @@ fn Collect_Declared(
 
 			if let Some(Row) = Artifacts.get_mut(&Relative) {
 				Row.Format = String::from("Binary");
+
 				Row.Freshness = String::from("redb");
+
 				Row.Gate = String::from("derived-store");
 			}
 
@@ -317,9 +327,13 @@ fn Collect_Declared(
 /// Insert one declared artifact row, keeping the first producer on a collision.
 fn Insert_Declared(
 	Artifacts:&mut BTreeMap<String, super::Model::Artifact>,
+
 	Relative:&str,
+
 	Producer:&super::Model::Producer,
+
 	Kind:&str,
+
 	Exists:bool,
 ) {
 	if Artifacts.contains_key(Relative) {
@@ -368,6 +382,7 @@ fn Insert_Declared(
 /// Add one runtime redb row per `Store::Derived::Kind`.
 fn Collect_Runtime(
 	Root:&Path,
+
 	Artifacts:&mut BTreeMap<String, super::Model::Artifact>,
 ) {
 	let Store_Exists = Root.join("Target").join("Knowledge.redb").is_file();
@@ -519,8 +534,11 @@ pub fn Relative_Path(Root:&Path, At:&Path) -> String {
 
 fn Walk_Generated(
 	Directory:&Path,
+
 	Root:&Path,
+
 	Out:&mut Vec<String>,
+
 	Skip_Test:bool,
 ) {
 	let Ok(Entries) = std::fs::read_dir(Directory) else {

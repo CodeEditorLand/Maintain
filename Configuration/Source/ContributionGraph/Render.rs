@@ -4,22 +4,22 @@
 //!
 //! - `Artifacts(&Input, &Graph) -> Vec<Artifact>`: five deterministic
 //!   write-if-changed artifacts:
-//!   `Element/Maintain/Configuration/Generated/ContributionGraph.rs` (typed row
-//!   tables, ID constants, profile gates),
-//!   `Element/Maintain/Configuration/Generated/ContributionGraph.ts` (typed
-//!   readonly tables and gate functions),
+//!   `Element/Maintain/Configuration/Generated/ContributionGraph.rs` (folded
+//!   digest, counts and `Counts` type only),
+//!   `Element/Maintain/Configuration/Generated/ContributionGraph.ts` (row type
+//!   declarations, digest and counts only),
 //!   `Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts`
 //!   (compact per-profile liveness: profiles, gates, digest and counts only,
 //!   consumable without importing the full row tables),
 //!   `Element/Rest/Configuration/Generated/ContributionLiveness.rs` (the typed
 //!   High workbench-module liveness table compiled into Rest's opt-in
 //!   `Disable::Liveness` guard; see `DCE`) and
-//!   `.config/land/generated/contribution-graph/Certificate.json`
-//!   (input/output SHA-256 provenance).
-//! - `Rows(&Graph) -> Vec<Row::Type>` projects the structured report into
-//!   typed `Derived::ContributionGraphReport` rows; `Publish_To` /
-//!   `Publish` store them in `Target/Knowledge.redb`. No JSON report is
-//!   emitted.
+//!   `.config/land/generated/contribution-graph/Certificate.json` (input/output
+//!   SHA-256 provenance).
+//! - `Rows(&Graph) -> Vec<Row::Type>` projects every per-entity graph row, the
+//!   structured report and the liveness rows into typed
+//!   `Derived::ContributionGraphReport` rows; `Publish_To` / `Publish` store
+//!   them in `Target/Knowledge.redb`. No JSON report is emitted.
 //! - `MUST` emit identical text for identical `Graph` values; tables are
 //!   already sorted by `Compute` (mechanism: deterministic rendering).
 //! - Refuses nothing: an empty table renders `&[]` / `[]`; a serialization
@@ -27,13 +27,13 @@
 //!
 //! ## Limits
 //!
-//! - The Rust projection is data + gate functions; it does not embed the
-//!   free-form report.
+//! - The compile-time Rust/TypeScript projections carry only the folded digest,
+//!   counts and types; the row data lives in `Target/Knowledge.redb`.
 //! - Output hashes in the certificate cover the sibling generated artifacts
 //!   (Rust, TypeScript, compact liveness TypeScript and Rest liveness table),
 //!   not the certificate itself (no self-reference).
 
-use std::{collections::BTreeSet, fmt::Write as _, path::Path};
+use std::{fmt::Write as _, path::Path};
 
 use super::{Derive::Input, Model::*};
 
@@ -47,8 +47,7 @@ pub const Domain_Version:&str = "contribution-graph/1";
 pub const Generator_ID:&str = "Maintain ContributionGraph";
 
 /// Exact regeneration command recorded in the certificate and ledger.
-pub const Regen:&str =
-	"cargo run -q -p Maintain -- ContributionGraph Emit";
+pub const Regen:&str = "cargo run -q -p Maintain -- ContributionGraph Emit";
 
 /// The shared provenance identity of this generator.
 pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
@@ -82,80 +81,15 @@ pub const DCE_Rust_Path:&str =
 pub const Certificate_Path:&str =
 	".config/land/generated/contribution-graph/Certificate.json";
 
-fn Rust_Str(Text:&str) -> String { format!("{:?}", Text) }
-
 fn Ts_Value<T:serde::Serialize>(Value:&T) -> String {
 	serde_json::to_string(Value).unwrap_or_else(|_| String::from("null"))
 }
 
 fn SHA(Text:&str) -> String { Hosted::Digest::Bytes::Fn(Text.as_bytes()) }
 
-fn Const_Name(ID:&str, Used:&mut BTreeSet<String>) -> String {
-	let mut Out = String::new();
-
-	for Character in ID.chars() {
-		if Character.is_ascii_alphanumeric() || Character == '_' {
-			Out.push(Character);
-		} else {
-			Out.push('_');
-		}
-	}
-
-	if Out.is_empty() {
-		Out.push('_');
-	}
-
-	if Out.as_bytes()[0].is_ascii_digit() {
-		Out.insert(0, '_');
-	}
-
-	const Keywords:&[&str] = &[
-		"as", "async", "await", "break", "const", "continue", "crate", "dyn",
-		"else", "enum", "extern", "false", "fn", "for", "if", "impl", "in",
-		"let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return",
-		"self", "Self", "static", "struct", "super", "trait", "true", "type",
-		"unsafe", "use", "where", "while", "abstract", "become", "box", "do",
-		"final", "macro", "override", "priv", "typeof", "unsized", "virtual",
-		"yield", "try", "union",
-	];
-
-	if Keywords.contains(&Out.as_str()) {
-		Out.insert(0, '_');
-	}
-
-	let Base = Out.clone();
-
-	let mut Suffix = 2usize;
-
-	while !Used.insert(Out.to_ascii_lowercase()) {
-		Out = format!("{Base}_{Suffix}");
-
-		Suffix += 1;
-	}
-
-	Out
-}
-
-fn IDs_Module(Name:&str, Rows:&[(String, String)]) -> String {
-	let mut Out = format!("pub mod {Name} {{\n");
-
-	let mut Used:BTreeSet<String> = BTreeSet::new();
-
-	for (ID, Value) in Rows {
-		let Const = Const_Name(ID, &mut Used);
-
-		Out.push_str(&format!(
-			"\tpub const {Const}:&str = {};\n",
-			Rust_Str(Value)
-		));
-	}
-
-	Out.push_str("}\n\n");
-
-	Out
-}
-
-/// Render the generated Rust projection.
+/// Render the generated Rust projection: the digest, counts and row types only;
+/// every per-entity row is published as a typed
+/// `Derived::ContributionGraphReport` row in `Target/Knowledge.redb`.
 pub fn Rust(Graph:&Graph) -> String {
 	let mut Counts = String::new();
 
@@ -205,464 +139,36 @@ pub fn Rust(Graph:&Graph) -> String {
 
 	let _ = writeln!(Counts, "\tProfiles:{},", Each.Profiles);
 
-	let mut Commands = String::new();
-
-	for Row in &Graph.Commands {
-		let _ = writeln!(
-			Commands,
-			"\tCommandRow {{ ID:{}, Side:{}, Modules:{}, Owners:{}, MenuRefs:{}, KeybindingRefs:{}, ActivationRefs:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Side),
-			Rust_Str(&Row.Modules.join(",")),
-			Rust_Str(&Row.Owners.join(",")),
-			Row.MenuRefs,
-			Row.KeybindingRefs,
-			Row.ActivationRefs,
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Menus = String::new();
-
-	for Row in &Graph.Menus {
-		let _ = writeln!(
-			Menus,
-			"\tMenuRow {{ ID:{}, Command:{}, Menu:{}, When:{}, Group:{}, Module:{}, Source:{}, CommandKnown:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Command),
-			Rust_Str(&Row.Menu),
-			Rust_Str(&Row.When),
-			Rust_Str(&Row.Group),
-			Rust_Str(&Row.Module),
-			Rust_Str(&Row.Source),
-			Row.CommandKnown,
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Keybindings = String::new();
-
-	for Row in &Graph.Keybindings {
-		let _ = writeln!(
-			Keybindings,
-			"\tKeybindingRow {{ ID:{}, Command:{}, Key:{}, When:{}, Platform:{}, Module:{}, Source:{}, CommandKnown:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Command),
-			Rust_Str(&Row.Key),
-			Rust_Str(&Row.When),
-			Rust_Str(&Row.Platform),
-			Rust_Str(&Row.Module),
-			Rust_Str(&Row.Source),
-			Row.CommandKnown,
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Extension_Points = String::new();
-
-	for Row in &Graph.ExtensionPoints {
-		let _ = writeln!(
-			Extension_Points,
-			"\tExtensionPointRow {{ ID:{}, Owner:{}, Module:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Owner),
-			Rust_Str(&Row.Module),
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Configurations = String::new();
-
-	for Row in &Graph.Configurations {
-		let _ = writeln!(
-			Configurations,
-			"\tConfigurationRow {{ Key:{}, Type:{}, Source:{}, Module:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.Key),
-			Rust_Str(&Row.Type),
-			Rust_Str(&Row.Source),
-			Rust_Str(&Row.Module),
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Views = String::new();
-
-	for Row in &Graph.Views {
-		let _ = writeln!(
-			Views,
-			"\tViewRow {{ ID:{}, Container:{}, Name:{}, When:{}, Source:{}, Module:{}, ContainerKnown:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Container),
-			Rust_Str(&Row.Name),
-			Rust_Str(&Row.When),
-			Rust_Str(&Row.Source),
-			Rust_Str(&Row.Module),
-			Row.ContainerKnown,
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut View_Containers = String::new();
-
-	for Row in &Graph.ViewContainers {
-		let _ = writeln!(
-			View_Containers,
-			"\tViewContainerRow {{ ID:{}, Location:{}, Title:{}, Source:{}, Module:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Location),
-			Rust_Str(&Row.Title),
-			Rust_Str(&Row.Source),
-			Rust_Str(&Row.Module),
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Context_Keys = String::new();
-
-	for Row in &Graph.ContextKeys {
-		let _ = writeln!(
-			Context_Keys,
-			"\tContextKeyRow {{ ID:{}, Module:{}, Referenced:{}, References:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Module),
-			Row.Referenced,
-			Row.References,
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut API_Proposals = String::new();
-
-	for Row in &Graph.APIProposals {
-		let _ = writeln!(
-			API_Proposals,
-			"\tAPIProposalRow {{ ID:{}, Proposal:{}, EnabledBy:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Proposal),
-			Rust_Str(&Row.EnabledBy.join(",")),
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Activation_Events = String::new();
-
-	for Row in &Graph.ActivationEvents {
-		let _ = writeln!(
-			Activation_Events,
-			"\tActivationEventRow {{ ID:{}, Event:{}, Extension:{}, Declared:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Event),
-			Rust_Str(&Row.Extension),
-			Row.Declared,
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Extension_Dependencies = String::new();
-
-	for Row in &Graph.ExtensionDependencies {
-		let _ = writeln!(
-			Extension_Dependencies,
-			"\tExtensionDependencyRow {{ ID:{}, From:{}, To:{}, Kind:{}, Resolved:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.From),
-			Rust_Str(&Row.To),
-			Rust_Str(&Row.Kind),
-			Row.Resolved,
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Languages = String::new();
-
-	for Row in &Graph.Languages {
-		let _ = writeln!(
-			Languages,
-			"\tLanguageRow {{ ID:{}, Owners:{}, FileExtensions:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Owners.join(",")),
-			Rust_Str(&Row.FileExtensions.join(",")),
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Grammars = String::new();
-
-	for Row in &Graph.Grammars {
-		let _ = writeln!(
-			Grammars,
-			"\tGrammarRow {{ ID:{}, Language:{}, ScopeName:{}, Path:{}, Owner:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Language),
-			Rust_Str(&Row.ScopeName),
-			Rust_Str(&Row.Path),
-			Rust_Str(&Row.Owner),
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Themes = String::new();
-
-	for Row in &Graph.Themes {
-		let _ = writeln!(
-			Themes,
-			"\tThemeRow {{ ID:{}, Kind:{}, Label:{}, UITheme:{}, Path:{}, Owner:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Kind),
-			Rust_Str(&Row.Label),
-			Rust_Str(&Row.UITheme),
-			Rust_Str(&Row.Path),
-			Rust_Str(&Row.Owner),
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Extensions = String::new();
-
-	for Row in &Graph.Extensions {
-		let _ = writeln!(
-			Extensions,
-			"\tExtensionRow {{ ID:{}, Directory:{}, Version:{}, Main:{}, Browser:{}, LiveProfiles:{} }},",
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Directory),
-			Rust_Str(&Row.Version),
-			Rust_Str(&Row.Main),
-			Rust_Str(&Row.Browser),
-			Row.LiveProfiles
-		);
-	}
-
-	let mut Modules = String::new();
-
-	for Row in &Graph.WorkbenchModules {
-		let _ = writeln!(
-			Modules,
-			"\tModuleRow {{ Module:{}, ReachableIn:{}, FactRefs:{}, LiveProfiles:{}, Orphan:{} }},",
-			Rust_Str(&Row.Module),
-			Rust_Str(&Row.ReachableIn.join(",")),
-			Row.FactRefs,
-			Row.LiveProfiles,
-			Row.Orphan
-		);
-	}
-
-	let mut Orphans = String::new();
-
-	for Row in &Graph.Orphans {
-		let _ = writeln!(
-			Orphans,
-			"\tOrphanRow {{ Kind:{}, ID:{}, Reason:{} }},",
-			Rust_Str(&Row.Kind),
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Reason)
-		);
-	}
-
-	let mut Prune_Candidates = String::new();
-
-	for Row in &Graph.PruneCandidates {
-		let _ = writeln!(
-			Prune_Candidates,
-			"\tPruneRow {{ Kind:{}, ID:{}, Reason:{}, Confidence:{} }},",
-			Rust_Str(&Row.Kind),
-			Rust_Str(&Row.ID),
-			Rust_Str(&Row.Reason),
-			Rust_Str(&Row.Confidence)
-		);
-	}
-
-	let mut Profiles = String::new();
-
-	for Row in &Graph.Liveness {
-		let _ = writeln!(
-			Profiles,
-			"\tProfileRow {{ Name:{}, Shell:{}, Workbench:{}, ExtensionHost:{}, Product:{}, Variant:{}, Features:{}, ReachableSides:{}, LiveEntries:{} }},",
-			Rust_Str(&Row.Profile),
-			Rust_Str(&Row.Shell),
-			Rust_Str(&Row.Workbench),
-			Rust_Str(&Row.ExtensionHost),
-			Rust_Str(&Row.Product),
-			Rust_Str(&Row.Variant),
-			Rust_Str(&Row.Features.join(",")),
-			Rust_Str(&Row.ReachableSides.join(",")),
-			Rust_Str(&Row.LiveEntries.join(","))
-		);
-	}
-
-	let mut IDs = String::new();
-
-	IDs.push_str(&IDs_Module(
-		"Configurations",
-		&Graph
-			.Configurations
-			.iter()
-			.map(|Each| (Each.Key.clone(), Each.Key.clone()))
-			.collect::<Vec<_>>(),
-	));
-
-	IDs.push_str(&IDs_Module(
-		"ContextKeys",
-		&Graph
-			.ContextKeys
-			.iter()
-			.map(|Each| (Each.ID.clone(), Each.ID.clone()))
-			.collect::<Vec<_>>(),
-	));
-
-	IDs.push_str(&IDs_Module(
-		"APIProposals",
-		&Graph
-			.APIProposals
-			.iter()
-			.map(|Each| (Each.ID.clone(), Each.ID.clone()))
-			.collect::<Vec<_>>(),
-	));
-
-	IDs.push_str(&IDs_Module(
-		"Views",
-		&Graph
-			.Views
-			.iter()
-			.map(|Each| (Each.ID.clone(), Each.ID.clone()))
-			.collect::<Vec<_>>(),
-	));
-
-	IDs.push_str(&IDs_Module(
-		"Languages",
-		&Graph
-			.Languages
-			.iter()
-			.map(|Each| (Each.ID.clone(), Each.ID.clone()))
-			.collect::<Vec<_>>(),
-	));
-
-	let Digest = Rust_Str(&Graph.Digest);
+	let Digest = format!("{:?}", Graph.Digest);
 
 	crate::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
-		&[
-			("DIGEST", Digest.as_str()),
-			("COUNTS", Counts.as_str()),
-			("COMMANDS", Commands.as_str()),
-			("MENUS", Menus.as_str()),
-			("KEYBINDINGS", Keybindings.as_str()),
-			("EXTENSION_POINTS", Extension_Points.as_str()),
-			("CONFIGURATIONS", Configurations.as_str()),
-			("VIEWS", Views.as_str()),
-			("VIEW_CONTAINERS", View_Containers.as_str()),
-			("CONTEXT_KEYS", Context_Keys.as_str()),
-			("API_PROPOSALS", API_Proposals.as_str()),
-			("ACTIVATION_EVENTS", Activation_Events.as_str()),
-			("EXTENSION_DEPENDENCIES", Extension_Dependencies.as_str()),
-			("LANGUAGES", Languages.as_str()),
-			("GRAMMARS", Grammars.as_str()),
-			("THEMES", Themes.as_str()),
-			("EXTENSIONS", Extensions.as_str()),
-			("MODULES", Modules.as_str()),
-			("ORPHANS", Orphans.as_str()),
-			("PRUNE_CANDIDATES", Prune_Candidates.as_str()),
-			("PROFILES", Profiles.as_str()),
-			("IDS", IDs.as_str()),
-		],
+		&[("DIGEST", Digest.as_str()), ("COUNTS", Counts.as_str())],
 	)
 }
 
-/// Render the generated TypeScript projection.
+/// Render the generated TypeScript projection: the row type declarations,
+/// digest and counts only; the per-entity rows live in `Target/Knowledge.redb`
+/// and the compact per-profile liveness projection stays in
+/// `ContributionGraphLiveness.ts`.
 pub fn TypeScript(Graph:&Graph) -> String {
 	let Digest = Ts_Value(&Graph.Digest);
 
 	let Counts = Ts_Value(&Graph.Counts);
 
-	let Commands = Ts_Value(&Graph.Commands);
-
-	let Menus = Ts_Value(&Graph.Menus);
-
-	let Keybindings = Ts_Value(&Graph.Keybindings);
-
-	let Extension_Points = Ts_Value(&Graph.ExtensionPoints);
-
-	let Configurations = Ts_Value(&Graph.Configurations);
-
-	let Views = Ts_Value(&Graph.Views);
-
-	let View_Containers = Ts_Value(&Graph.ViewContainers);
-
-	let Context_Keys = Ts_Value(&Graph.ContextKeys);
-
-	let API_Proposals = Ts_Value(&Graph.APIProposals);
-
-	let Activation_Events = Ts_Value(&Graph.ActivationEvents);
-
-	let Extension_Dependencies = Ts_Value(&Graph.ExtensionDependencies);
-
-	let Languages = Ts_Value(&Graph.Languages);
-
-	let Grammars = Ts_Value(&Graph.Grammars);
-
-	let Themes = Ts_Value(&Graph.Themes);
-
-	let Extensions = Ts_Value(&Graph.Extensions);
-
-	let Modules = Ts_Value(&Graph.WorkbenchModules);
-
-	let Orphans = Ts_Value(&Graph.Orphans);
-
-	let Prune_Candidates = Ts_Value(&Graph.PruneCandidates);
-
-	let Profiles = Ts_Value(&Graph.Liveness);
-
-	let Gates = Ts_Value(&Graph.Gates);
-
 	crate::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
-		&[
-			("DIGEST", Digest.as_str()),
-			("COUNTS", Counts.as_str()),
-			("COMMANDS", Commands.as_str()),
-			("MENUS", Menus.as_str()),
-			("KEYBINDINGS", Keybindings.as_str()),
-			("EXTENSION_POINTS", Extension_Points.as_str()),
-			("CONFIGURATIONS", Configurations.as_str()),
-			("VIEWS", Views.as_str()),
-			("VIEW_CONTAINERS", View_Containers.as_str()),
-			("CONTEXT_KEYS", Context_Keys.as_str()),
-			("API_PROPOSALS", API_Proposals.as_str()),
-			("ACTIVATION_EVENTS", Activation_Events.as_str()),
-			("EXTENSION_DEPENDENCIES", Extension_Dependencies.as_str()),
-			("LANGUAGES", Languages.as_str()),
-			("GRAMMARS", Grammars.as_str()),
-			("THEMES", Themes.as_str()),
-			("EXTENSIONS", Extensions.as_str()),
-			("MODULES", Modules.as_str()),
-			("ORPHANS", Orphans.as_str()),
-			("PRUNE_CANDIDATES", Prune_Candidates.as_str()),
-			("PROFILES", Profiles.as_str()),
-			("GATES", Gates.as_str()),
-		],
+		&[("DIGEST", Digest.as_str()), ("COUNTS", Counts.as_str())],
 	)
 }
 
 /// Render the compact per-profile liveness TypeScript projection.
 ///
 /// Carries only the profile rows, gate expressions, digest and counts plus the
-/// three profile-only gate helpers; the large command/module/extension row
-/// tables stay in `TypeScript(Graph)`, so a build-time or runtime consumer
-/// that only needs profile liveness imports a small module instead of the
-/// multi-megabyte full projection.
+/// three profile-only gate helpers; the command/module/extension row tables
+/// live in `Target/Knowledge.redb` as `Derived::ContributionGraphReport` rows,
+/// so a build-time or runtime consumer that only needs profile liveness imports
+/// a small module.
 pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 	let Digest = Ts_Value(&Graph.Digest);
 
@@ -685,6 +191,7 @@ pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 
 fn Column(
 	Name:&str,
+
 	Value:Store::Derived::Value::Enum,
 ) -> Store::Derived::Column::Type {
 	Store::Derived::Column::Type { Name:Name.to_string(), Value }
@@ -698,15 +205,22 @@ fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::Type {
 	Column(Name, Store::Derived::Value::Enum::Unsigned(Value as u64))
 }
 
+fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::Type {
+	Column(Name, Store::Derived::Value::Enum::Flag(Value))
+}
+
 fn Strings(Name:&str, Value:&[String]) -> Store::Derived::Column::Type {
 	Column(Name, Store::Derived::Value::Enum::TextList(Value.to_vec()))
 }
 
 /// Build the typed `Derived::ContributionGraphReport` rows for the store.
 ///
-/// One `Report` row carries the schema, digest and counts; every liveness,
-/// orphan, prune-candidate, gate, finding and input row is keyed by its stable
-/// section identity. No JSON is emitted.
+/// One `Report` row carries the schema, digest and counts; every command, menu,
+/// keybinding, extension point, configuration, view, view container, context
+/// key, API proposal, activation event, extension dependency, language,
+/// grammar, theme, extension, workbench module, edge, liveness, orphan,
+/// prune-candidate, gate, finding and input row is keyed by its section
+/// identity. No JSON is emitted.
 pub fn Rows(Graph:&Graph) -> Vec<Store::Derived::Row::Type> {
 	let Provenance = "Maintain.ContributionGraph@contribution-graph/1";
 
@@ -715,9 +229,13 @@ pub fn Rows(Graph:&Graph) -> Vec<Store::Derived::Row::Type> {
 	let Row = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
 		Store::Derived::Row::Type {
 			Kind:Store::Derived::Kind::Enum::ContributionGraphReport,
+
 			Key,
+
 			Values,
+
 			Provenance:Provenance.to_string(),
+
 			Source_Digest:Source_Digest.to_string(),
 		}
 	};
@@ -840,9 +358,265 @@ pub fn Rows(Graph:&Graph) -> Vec<Store::Derived::Row::Type> {
 	for Each in &Graph.Inputs {
 		Out.push(Row(
 			format!("Input/{}", Each.Path),
+			vec![Text("Path", &Each.Path), Text("SHA256", &Each.SHA256)],
+		));
+	}
+
+	for (Index, Each) in Graph.Commands.iter().enumerate() {
+		Out.push(Row(
+			format!("Command/{Index:05}"),
 			vec![
+				Text("ID", &Each.ID),
+				Text("Side", &Each.Side),
+				Strings("Owners", &Each.Owners),
+				Strings("Modules", &Each.Modules),
+				Unsigned("MenuRefs", Each.MenuRefs),
+				Unsigned("KeybindingRefs", Each.KeybindingRefs),
+				Unsigned("ActivationRefs", Each.ActivationRefs),
+				Unsigned("ExtensionRefs", Each.ExtensionRefs),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Menus.iter().enumerate() {
+		Out.push(Row(
+			format!("Menu/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Command", &Each.Command),
+				Text("Menu", &Each.Menu),
+				Text("When", &Each.When),
+				Text("Group", &Each.Group),
+				Text("Module", &Each.Module),
+				Unsigned("Line", Each.Line as usize),
+				Text("Source", &Each.Source),
+				Flag("CommandKnown", Each.CommandKnown),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Keybindings.iter().enumerate() {
+		Out.push(Row(
+			format!("Keybinding/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Command", &Each.Command),
+				Text("Key", &Each.Key),
+				Text("When", &Each.When),
+				Text("Platform", &Each.Platform),
+				Text("Module", &Each.Module),
+				Unsigned("Line", Each.Line as usize),
+				Text("Source", &Each.Source),
+				Flag("CommandKnown", Each.CommandKnown),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.ExtensionPoints.iter().enumerate() {
+		Out.push(Row(
+			format!("ExtensionPoint/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Owner", &Each.Owner),
+				Text("Module", &Each.Module),
+				Unsigned("Line", Each.Line as usize),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Configurations.iter().enumerate() {
+		Out.push(Row(
+			format!("Configuration/{Index:05}"),
+			vec![
+				Text("Key", &Each.Key),
+				Text("Type", &Each.Type),
+				Text("Source", &Each.Source),
+				Text("Module", &Each.Module),
+				Unsigned("Line", Each.Line as usize),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Views.iter().enumerate() {
+		Out.push(Row(
+			format!("View/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Container", &Each.Container),
+				Text("Name", &Each.Name),
+				Text("When", &Each.When),
+				Text("Source", &Each.Source),
+				Text("Module", &Each.Module),
+				Unsigned("Line", Each.Line as usize),
+				Flag("ContainerKnown", Each.ContainerKnown),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.ViewContainers.iter().enumerate() {
+		Out.push(Row(
+			format!("ViewContainer/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Location", &Each.Location),
+				Text("Title", &Each.Title),
+				Text("Source", &Each.Source),
+				Text("Module", &Each.Module),
+				Unsigned("Line", Each.Line as usize),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.ContextKeys.iter().enumerate() {
+		Out.push(Row(
+			format!("ContextKey/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Module", &Each.Module),
+				Unsigned("Line", Each.Line as usize),
+				Flag("Referenced", Each.Referenced),
+				Unsigned("References", Each.References),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.APIProposals.iter().enumerate() {
+		Out.push(Row(
+			format!("APIProposal/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Proposal", &Each.Proposal),
+				Strings("EnabledBy", &Each.EnabledBy),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.ActivationEvents.iter().enumerate() {
+		Out.push(Row(
+			format!("ActivationEvent/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Event", &Each.Event),
+				Text("Extension", &Each.Extension),
+				Flag("Declared", Each.Declared),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.ExtensionDependencies.iter().enumerate() {
+		Out.push(Row(
+			format!("ExtensionDependency/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("From", &Each.From),
+				Text("To", &Each.To),
+				Text("Kind", &Each.Kind),
+				Flag("Resolved", Each.Resolved),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Languages.iter().enumerate() {
+		Out.push(Row(
+			format!("Language/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Strings("Owners", &Each.Owners),
+				Strings("FileExtensions", &Each.FileExtensions),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Grammars.iter().enumerate() {
+		Out.push(Row(
+			format!("Grammar/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Language", &Each.Language),
+				Text("ScopeName", &Each.ScopeName),
 				Text("Path", &Each.Path),
-				Text("SHA256", &Each.SHA256),
+				Text("Owner", &Each.Owner),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Themes.iter().enumerate() {
+		Out.push(Row(
+			format!("Theme/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Kind", &Each.Kind),
+				Text("Label", &Each.Label),
+				Text("UITheme", &Each.UITheme),
+				Text("Path", &Each.Path),
+				Text("Owner", &Each.Owner),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Extensions.iter().enumerate() {
+		Out.push(Row(
+			format!("Extension/{Index:05}"),
+			vec![
+				Text("ID", &Each.ID),
+				Text("Directory", &Each.Directory),
+				Text("Version", &Each.Version),
+				Text("Main", &Each.Main),
+				Text("Browser", &Each.Browser),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.WorkbenchModules.iter().enumerate() {
+		Out.push(Row(
+			format!("Module/{Index:05}"),
+			vec![
+				Text("Module", &Each.Module),
+				Strings("ReachableIn", &Each.ReachableIn),
+				Strings("ImportedBy", &Each.ImportedBy),
+				Unsigned("FactRefs", Each.FactRefs),
+				Unsigned("LiveProfiles", Each.LiveProfiles),
+				Flag("Orphan", Each.Orphan),
+			],
+		));
+	}
+
+	for (Index, Each) in Graph.Edges.iter().enumerate() {
+		Out.push(Row(
+			format!("Edge/{Index:05}"),
+			vec![
+				Text("From", &Each.From),
+				Text("To", &Each.To),
+				Text("Kind", &Each.Kind),
 			],
 		));
 	}
@@ -851,13 +625,13 @@ pub fn Rows(Graph:&Graph) -> Vec<Store::Derived::Row::Type> {
 }
 
 /// Publish the typed contribution graph report rows into one store path.
-pub fn Publish_To(
-	Store_Path:&Path,
-	Graph:&Graph,
-) -> Result<usize, String> {
+pub fn Publish_To(Store_Path:&Path, Graph:&Graph) -> Result<usize, String> {
 	if let Some(Parent) = Store_Path.parent() {
 		std::fs::create_dir_all(Parent).map_err(|Why| {
-			format!("create derived store directory {}: {Why}", Parent.display())
+			format!(
+				"create derived store directory {}: {Why}",
+				Parent.display()
+			)
 		})?;
 	}
 
@@ -869,10 +643,7 @@ pub fn Publish_To(
 pub fn Publish(Root:&Path) -> Result<usize, String> {
 	let Outcome = super::Derive::Derive(Root).map_err(|Why| Why.to_string())?;
 
-	Publish_To(
-		&Root.join("Target").join("Knowledge.redb"),
-		&Outcome.Value,
-	)
+	Publish_To(&Root.join("Target").join("Knowledge.redb"), &Outcome.Value)
 }
 
 /// Fill the canonical certificate provenance fields from the typed graph.

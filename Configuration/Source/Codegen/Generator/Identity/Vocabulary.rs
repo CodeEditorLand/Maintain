@@ -7,7 +7,9 @@
 //!   and the authored language supplemental manifest, render the folded Rust
 //!   module (the `LanguageID` enum plus the typed `Vocabulary` enum and
 //!   re-exported `Entry`/`View` read model), write it under Common's generated
-//!   Rust tree through `Codegen::Engine::Emit::Write` (write-if-changed), and
+//!   Rust tree through `Codegen::Engine::Emit::Write` (write-if-changed), write
+//!   the shared Rust and TypeScript `ContextKey` catalog modules (the 1,281
+//!   generated context keys) through the same write-if-changed stage, and
 //!   publish the remaining nine vocabularies as typed
 //!   `Derived::Kind::Enum::IdentifierVocabulary` rows in
 //!   `Target/Knowledge.redb` through `Publish::Fn`. Returns whether any output
@@ -28,9 +30,12 @@
 //!   `Codegen::Engine::Emit::Write`, which compares without writing when
 //!   `DryRun` is true; `Publish::Fn` compares the stored rows and never writes
 //!   when `DryRun` is true.
-//! - `MUST NOT` emit a TypeScript vocabulary module: the identifiers are
-//!   consumed through the typed Rust/store surface only (mechanism: no
-//!   `Render::TypeScript`, no `Constants::TypeScript`).
+//! - `MUST` emit the shared `ContextKey` catalog to both Rust and TypeScript
+//!   from the one `ContextKey` vocabulary (`Render::ContextKey_Rust`,
+//!   `Render::ContextKey_TypeScript`, `Constants::ContextKey_Rust`,
+//!   `Constants::ContextKey_TypeScript`) so Rust and TS consume one generated
+//!   key set; `MUST NOT` emit TypeScript for the other vocabularies, which are
+//!   consumed through the typed Rust/store surface only.
 //!
 //! ## Limits
 //!
@@ -70,6 +75,22 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	Emits.push(Emit::Write::Fn(
 		&LandRoot.join(Constants::Rust),
 		&Rust,
+		Constants::Producer,
+		DryRun,
+		None,
+	)?);
+
+	Emits.push(Emit::Write::Fn(
+		&LandRoot.join(Constants::ContextKey_Rust),
+		&Render::ContextKey_Rust(&Categories),
+		Constants::Producer,
+		DryRun,
+		None,
+	)?);
+
+	Emits.push(Emit::Write::Fn(
+		&LandRoot.join(Constants::ContextKey_TypeScript),
+		&Render::ContextKey_TypeScript(&Categories),
 		Constants::Producer,
 		DryRun,
 		None,

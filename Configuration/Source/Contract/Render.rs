@@ -5,7 +5,10 @@
 //! - `TypeScript(&Output)`: renders
 //!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts` — the
 //!   generated interfaces/tuple types plus strict runtime `encode`/`decode`
-//!   codecs for every authored type.
+//!   codecs for every authored type. The runtime helpers and `JsonValue` are
+//!   imported from the shared Common Boundary owner
+//!   (`Element/Common/TypeScript/Function/Boundary.ts`) instead of being
+//!   inlined into the generated module.
 //! - `Rust(&Output)`: renders
 //!   `Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs`
 //!   — serde structs/tuple structs with camelCase wire names, snake_case Rust
@@ -131,65 +134,25 @@ fn Is_Json(Type:&Type_Expr) -> bool {
 	matches!(Type, Type_Expr::Primitive(Name) if Name == "json")
 }
 
-/// Shared runtime helpers emitted once at the top of the TS module.
-const TypeScript_Runtime:&str = r#"/** Any JSON wire value (opaque to these contracts). */
-export type JsonValue = null | boolean | number | string | JsonValue[] | { [Key: string]: JsonValue };
+/// Shared runtime helpers imported from the Common Boundary owner and emitted
+/// once at the top of the TS module.
+const TypeScript_Runtime:&str = r#"import {
+	ExpectArray,
+	ExpectBoolean,
+	ExpectJSON,
+	ExpectNumber,
+	ExpectRecord,
+	ExpectString,
+	FailBoundary,
+	type JsonValue,
+} from "../../Function/Boundary.js";
+
+export type { JsonValue };
 
 /** Runtime codec: encode validates and emits canonical wire JSON; decode validates and rejects drift. */
 export interface Codec<T> {
 	encode(Value: T): JsonValue;
 	decode(Wire: unknown): T;
-}
-
-function Fail(Path: string, Message: string): never {
-	throw new Error(`${Path}: ${Message}`);
-}
-
-function IsRecord(Value: unknown): Value is Record<string, unknown> {
-	return typeof Value === "object" && Value !== null && !Array.isArray(Value);
-}
-
-function ExpectRecord(Value: unknown, Path: string): Record<string, unknown> {
-	if (!IsRecord(Value)) Fail(Path, "expected an object");
-	return Value;
-}
-
-function ExpectArray(Value: unknown, Path: string): unknown[] {
-	if (!Array.isArray(Value)) Fail(Path, "expected an array");
-	return Value;
-}
-
-function ExpectString(Value: unknown, Path: string): string {
-	if (typeof Value !== "string") Fail(Path, "expected a string");
-	return Value;
-}
-
-function ExpectNumber(Value: unknown, Path: string): number {
-	if (typeof Value !== "number" || !Number.isFinite(Value)) Fail(Path, "expected a finite number");
-	return Value;
-}
-
-function ExpectBoolean(Value: unknown, Path: string): boolean {
-	if (typeof Value !== "boolean") Fail(Path, "expected a boolean");
-	return Value;
-}
-
-function ExpectJSON(Value: unknown, Path: string): JsonValue {
-	if (Value === null || typeof Value === "string" || typeof Value === "boolean") return Value;
-	if (typeof Value === "number") {
-		if (!Number.isFinite(Value)) Fail(Path, "expected a finite JSON number");
-		return Value;
-	}
-	if (Array.isArray(Value)) return Value.map((Item, Index) => ExpectJSON(Item, `${Path}[${Index}]`));
-	if (IsRecord(Value)) {
-		const Out: Record<string, JsonValue> = {};
-		for (const [Key, Item] of Object.entries(Value)) {
-			if (Item === undefined) Fail(`${Path}.${Key}`, "undefined is not a JSON value");
-			Out[Key] = ExpectJSON(Item, `${Path}.${Key}`);
-		}
-		return Out;
-	}
-	return Fail(Path, "expected a JSON value");
 }
 
 "#;
@@ -356,7 +319,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 	Line(
 		Out,
 		&format!(
-			"\t\t\tif (!Known.has(Key)) Fail(`{}.${{Key}}`, \"unknown field\");",
+			"\t\t\tif (!Known.has(Key)) FailBoundary(`{}.${{Key}}`, \"unknown field\", \"UnknownField\");",
 			Type.Name
 		),
 	);
@@ -396,7 +359,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 			Line(
 				Out,
 				&format!(
-					"\t\t\tif (Raw === null) Fail({Path_Expr}, \"null is not allowed\");"
+					"\t\t\tif (Raw === null) FailBoundary({Path_Expr}, \"null is not allowed\", \"NullNotAllowed\");"
 				),
 			);
 
@@ -408,7 +371,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 			Line(
 				Out,
 				&format!(
-					"\t\t\tif (Raw === undefined) Fail({Path_Expr}, \"missing required field\");"
+					"\t\t\tif (Raw === undefined) FailBoundary({Path_Expr}, \"missing required field\", \"MissingField\");"
 				),
 			);
 
@@ -425,14 +388,14 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 			Line(
 				Out,
 				&format!(
-					"\t\t\tif (Raw === undefined) Fail({Path_Expr}, \"missing required field\");"
+					"\t\t\tif (Raw === undefined) FailBoundary({Path_Expr}, \"missing required field\", \"MissingField\");"
 				),
 			);
 
 			Line(
 				Out,
 				&format!(
-					"\t\t\telse if (Raw === null) Fail({Path_Expr}, \"null is not allowed\");"
+					"\t\t\telse if (Raw === null) FailBoundary({Path_Expr}, \"null is not allowed\", \"NullNotAllowed\");"
 				),
 			);
 
@@ -474,7 +437,7 @@ fn Render_Ts_Tuple(Out:&mut String, Type:&Type_Def) {
 	Line(
 		Out,
 		&format!(
-			"\t\tif (Items.length !== {}) Fail(\"{}\", `expected {} slots, received ${{Items.length}}`);",
+			"\t\tif (Items.length !== {}) FailBoundary(\"{}\", `expected {} slots, received ${{Items.length}}`);",
 			Type.Items.len(),
 			Type.Name,
 			Type.Items.len()
@@ -506,7 +469,7 @@ fn Render_Ts_Tuple(Out:&mut String, Type:&Type_Def) {
 	Line(
 		Out,
 		&format!(
-			"\t\tif (Items.length !== {}) Fail(\"{}\", `expected {} slots, received ${{Items.length}}`);",
+			"\t\tif (Items.length !== {}) FailBoundary(\"{}\", `expected {} slots, received ${{Items.length}}`);",
 			Type.Items.len(),
 			Type.Name,
 			Type.Items.len()

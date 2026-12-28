@@ -14,13 +14,11 @@
 /// Panics when no Tauri `Host_Entry` places `extensions.manifest.json` or when
 /// the manifest file does not exist at its resolved path.
 pub(crate) fn Fn() {
-	let Entries = Store::Interface::Host::Declaration::Entry::Defaults();
+	let Rows = Rest::Bundle::ResourceTable::Collect::From_Host("Tauri").Rows;
 
-	let Entry = M!(Let_Some(
-		Entries.iter().find(|Each| {
-			Each.Host == "Tauri" && Each.To == "extensions.manifest.json"
-		}),
-		Entry,
+	let Row = M!(Let_Some(
+		Rows.iter().find(|Each| Each.Destination == "extensions.manifest.json"),
+		Row,
 		{
 			panic!(
 				"no Tauri Host_Entry places extensions.manifest.json in the \
@@ -30,7 +28,7 @@ pub(crate) fn Fn() {
 	));
 
 	let Manifest = std::path::PathBuf::from(
-		crate::Build::Resolution::Host::Resource_Key::Fn(&Entry.From),
+		crate::Build::Resolution::Host::Resource_Key::Fn(&Row.Source),
 	);
 
 	if !Manifest.exists() {

@@ -422,7 +422,7 @@ pub static Producers:&[Producer] = &[
 		Regen:"cargo run -q -p Maintain -- Codegen Identity",
 		Policy:"Mixed",
 		Inputs:&["Element/Sky/Public/product.json"],
-		Outputs:&["Element/Common/TypeScript/Generated/ProductIdentity.ts", "Element/Common/Configuration/Source/Generated/ProductIdentity.rs", "Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs", "Target/Knowledge.redb#DerivedIdentifierVocabulary", "Element/Mountain/Target/release/product.json", "Element/Mountain/Target/debug/product.json", "Element/Sky/Target/product.json", "Target/release/product.json", "Target/debug/product.json"],
+		Outputs:&["Element/Common/TypeScript/Generated/ProductIdentity.ts", "Element/Common/Configuration/Source/Generated/ProductIdentity.rs", "Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs", "Element/Common/Configuration/Source/Generated/ContextKey.rs", "Element/Common/TypeScript/Generated/ContextKey.ts", "Target/Knowledge.redb#DerivedIdentifierVocabulary", "Element/Mountain/Target/release/product.json", "Element/Mountain/Target/debug/product.json", "Element/Sky/Target/product.json", "Target/release/product.json", "Target/debug/product.json"],
 	},
 	Producer {
 		ID:"Maintain.Codegen.MainThreadProtocol",

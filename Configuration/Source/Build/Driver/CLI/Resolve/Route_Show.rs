@@ -5,7 +5,9 @@
 /// variations.
 pub(crate) fn Fn(
 	Name:&str,
+
 	Config:&Configuration::Struct,
+
 	Overrides:&[(String, String)],
 ) -> Type<()> {
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
@@ -48,8 +50,11 @@ pub(crate) fn Fn(
 /// requested output format.
 pub(crate) fn Resolve(
 	Name:&str,
+
 	Config:&Configuration::Struct,
+
 	Overrides:&[(String, String)],
+
 	Format:&crate::Configuration::Output::Format::Enum,
 ) -> Type<()> {
 	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
@@ -89,8 +94,11 @@ pub(crate) fn Resolve(
 /// environment and declared features) from the resolved profile entry.
 fn Print_Declared(
 	Entry:&Profile,
+
 	Config:&Configuration::Struct,
+
 	Indent:&str,
+
 	Workbench_Details:bool,
 ) {
 	if let Some(Description) = &Entry.Description {

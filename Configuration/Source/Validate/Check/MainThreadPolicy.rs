@@ -79,15 +79,24 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Output.Pass(
 				"policy inference",
+
 				&format!(
 					"wire inferred={} authored={} payload inferred={} authored={} legacy aliases={} ambiguity={} scm={} ownership authored={}",
+
 					Result.InferredWireCount,
+
 					Result.AuthoredWireCount,
+
 					Result.InferredPayloadCount,
+
 					Result.AuthoredPayloadCount,
+
 					Result.LegacyAliasCount,
+
 					Result.AmbiguousNames.len(),
+
 					Result.SCMSurfaces.len(),
+
 					Result.AuthoredOwnershipCount
 				),
 			);

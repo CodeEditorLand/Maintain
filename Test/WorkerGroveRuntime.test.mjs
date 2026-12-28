@@ -679,11 +679,16 @@ test("browser host smoke pins the worker closure and rewrite checks", () => {
 		);
 	}
 	const Serve = Read(
-		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Browser/Serve.mjs",
+		"Element/Maintain/Configuration/Source/Serve/MapPath.rs",
 	);
 	assert.match(
 		Serve,
-		/Static\/Application\/vs\//,
+		/Static\/Application\//,
 		"static browser host maps the compiled worker tree",
+	);
+	assert.match(
+		Serve,
+		/out\/\{Rest\}/,
+		"static browser host maps the compiled worker tree under out/",
 	);
 });

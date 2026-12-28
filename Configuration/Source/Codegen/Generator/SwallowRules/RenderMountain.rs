@@ -62,7 +62,9 @@ pub fn Fn(
 
 			super::MountainException::Enum::Redirect {
 				Pattern,
+
 				Target,
+
 				Reason,
 			} => {
 				Out.push_str(&format!(
@@ -92,6 +94,7 @@ pub fn Fn(
 
 				super::MountainException::Enum::Redirect {
 					Pattern: Exception_Pattern,
+
 					Target: Exception_Target,
 					..
 				} => {

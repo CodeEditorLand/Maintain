@@ -12,8 +12,8 @@
 //!   observation (`ProductionParity::Read_Extension_Directory`) and the
 //!   request, returning `Pass`, the failed check names in check order, every
 //!   check outcome and a JSON value suitable for the parity report.
-//! - `MUST` never launch, stop or modify a process; it is pure data
-//!   validation over observations already captured by the runner.
+//! - `MUST` never launch, stop or modify a process; it is pure data validation
+//!   over observations already captured by the runner.
 //!
 //! ## Limits
 //!
@@ -61,23 +61,21 @@ pub struct Gate {
 
 /// Normalizes one path for binding comparison.
 fn Normalize_Path(Text:&str) -> String {
-	Text.trim()
-		.replace('\\', "/")
-		.trim_end_matches('/')
-		.to_ascii_lowercase()
+	Text.trim().replace('\\', "/").trim_end_matches('/').to_ascii_lowercase()
 }
 
 /// Whether two hashes are non-empty and equal ignoring case.
 fn Same_Hash(Left:&str, Right:&str) -> bool {
-	!Left.is_empty()
-		&& !Right.is_empty()
-		&& Left.eq_ignore_ascii_case(Right)
+	!Left.is_empty() && !Right.is_empty() && Left.eq_ignore_ascii_case(Right)
 }
 
 fn Record(
 	Name:&str,
+
 	Pass:bool,
+
 	Checks:&mut Vec<(String, bool)>,
+
 	Failed:&mut Vec<String>,
 ) {
 	Checks.push((Name.to_string(), Pass));
@@ -88,11 +86,7 @@ fn Record(
 }
 
 /// Evaluates the package/process/extension binding gate.
-pub fn Evaluate(
-	Package:&Value,
-	Extensions:&Value,
-	Request:&Request,
-) -> Gate {
+pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	let mut Checks:Vec<(String, bool)> = Vec::new();
 
 	let mut Failed:Vec<String> = Vec::new();
@@ -102,12 +96,7 @@ pub fn Evaluate(
 		.and_then(Value::as_bool)
 		.unwrap_or(false);
 
-	Record(
-		"executableExists",
-		Executable_Exists,
-		&mut Checks,
-		&mut Failed,
-	);
+	Record("executableExists", Executable_Exists, &mut Checks, &mut Failed);
 
 	let Executable_SHA = Package
 		.get("executableSHA256")
@@ -153,12 +142,7 @@ pub fn Evaluate(
 			.and_then(Value::as_bool)
 			.unwrap_or(false);
 
-		Record(
-			"launchExecuted",
-			Launched,
-			&mut Checks,
-			&mut Failed,
-		);
+		Record("launchExecuted", Launched, &mut Checks, &mut Failed);
 	}
 
 	let Observed_Process_ID = Request.Process_ID.or_else(|| {
@@ -184,18 +168,11 @@ pub fn Evaluate(
 			&mut Failed,
 		);
 	} else if let Some(Observed) = Observed_Process_ID {
-		Record(
-			"processIDRecorded",
-			Observed > 0,
-			&mut Checks,
-			&mut Failed,
-		);
+		Record("processIDRecorded", Observed > 0, &mut Checks, &mut Failed);
 	}
 
-	let Extension_Exists = Extensions
-		.get("exists")
-		.and_then(Value::as_bool)
-		.unwrap_or(false);
+	let Extension_Exists =
+		Extensions.get("exists").and_then(Value::as_bool).unwrap_or(false);
 
 	Record(
 		"extensionDirectoryExists",
@@ -219,10 +196,8 @@ pub fn Evaluate(
 	}
 
 	if let Some(Expected_Root) = &Request.Expected_Extension_Root {
-		let Directory = Extensions
-			.get("directory")
-			.and_then(Value::as_str)
-			.unwrap_or("");
+		let Directory =
+			Extensions.get("directory").and_then(Value::as_str).unwrap_or("");
 
 		Record(
 			"effectiveExtensionRootMatches",
@@ -237,27 +212,24 @@ pub fn Evaluate(
 	let Check_Map:serde_json::Map<String, Value> = Checks
 		.iter()
 		.map(|(Name, Passed)| {
-			(
-				Name.clone(),
-				serde_json::json!({"pass": Passed}),
-			)
+			(Name.clone(), serde_json::json!({"pass": Passed}))
 		})
 		.collect();
 
 	let Value = serde_json::json!({
-		"pass": Pass,
-		"failed": Failed,
 		"checks": Check_Map,
-		"executableSHA256": if Executable_SHA.is_empty() { Value::Null } else { Value::String(Executable_SHA.clone()) },
 		"declaredExecutableSHA256": if Declared.is_empty() { Value::Null } else { Value::String(Declared.clone()) },
-		"expectedSHA256": Request.Expected_SHA256,
-		"expectedPID": Request.Expected_PID,
-		"processID": Observed_Process_ID,
 		"effectiveExtensionRoot": Extensions.get("directory").cloned().unwrap_or(Value::Null),
+		"executableSHA256": if Executable_SHA.is_empty() { Value::Null } else { Value::String(Executable_SHA.clone()) },
+		"expectedPID": Request.Expected_PID,
+		"expectedSHA256": Request.Expected_SHA256,
+		"failed": Failed,
+		"pass": Pass,
 		"prettierExtensionValid": Prettier_Valid,
 		"prettierExtensionVersion": Extensions.get("prettierExtensionVersion").cloned().unwrap_or(Value::Null),
-		"requirePrettier": Request.Require_Prettier,
+		"processID": Observed_Process_ID,
 		"requireLaunch": Request.Require_Launch,
+		"requirePrettier": Request.Require_Prettier,
 	});
 
 	Gate { Pass, Failed, Checks, Value }

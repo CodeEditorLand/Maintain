@@ -62,9 +62,13 @@ fn Quoted(Items:&[&str]) -> String {
 
 fn Generator(
 	Owner:&str,
+
 	ID:&str,
+
 	Source:&str,
+
 	Inputs:&[&str],
+
 	Outputs:&[&str],
 ) -> String {
 	format!(

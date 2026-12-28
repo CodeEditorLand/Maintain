@@ -282,10 +282,15 @@ fn Check_Certificate_Catalog(
 	// bytes through `Hosted::Provenance::Emit::JSON`.
 	let Generator = Hosted::Provenance::Emit::Generator {
 		ID:Certificate.Generator.clone(),
+
 		Version:Certificate.Version.clone(),
+
 		Domain:Certificate.Domain.clone(),
+
 		Schema:Certificate.Schema.clone(),
+
 		Regen:Regen.clone(),
+
 		Policy:Certificate.Policy.clone(),
 	};
 

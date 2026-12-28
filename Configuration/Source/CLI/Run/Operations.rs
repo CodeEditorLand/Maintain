@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the operations handlers: `Integration`, `Repository`, `Release`,
-//!   `Run`, `Script`, `Test`, `Transfer`, `Update` and `Watch`.
+//!   `Run`, `Script`, `Serve`, `Test`, `Transfer`, `Update` and `Watch`.
 //!
 //! ## Limits
 //!
@@ -19,6 +19,8 @@ pub mod Release;
 pub mod Run;
 
 pub mod Script;
+
+pub mod Serve;
 
 pub mod Test;
 

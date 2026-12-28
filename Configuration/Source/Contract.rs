@@ -9,7 +9,9 @@
 //!   Chat and Testing. It lives in typed Rust, not an internal JSON file.
 //! - `Render` emits two typed projections from that schema:
 //!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts`
-//!   (interfaces plus strict runtime `encode`/`decode` codecs) and
+//!   (interfaces plus strict runtime `encode`/`decode` codecs that import
+//!   `Expect*`/`FailBoundary`/`JsonValue` from the shared Common Boundary
+//!   owner) and
 //!   `Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs`
 //!   (serde DTOs with camelCase wire names, snake_case fields, aliases and a
 //!   round-trip test module).

@@ -40,9 +40,7 @@
 				"Element/Sky/Public/product.json",
 				"Product* environment variables"
 			],
-			"Outputs": [
-				"Element/Sky/Public/product.json"
-			],
+			"Outputs": ["Element/Sky/Public/product.json"],
 			"Renderer": "JSON",
 			"Effect": "Merge the resolved Product* variables into product.json when the bytes differ",
 			"Gate": "CodegenCheck"
@@ -60,13 +58,13 @@
 			"Policy": "Mixed",
 			"Status": "Legacy",
 			"Model": "Codegen::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums and derived-store identifier rows",
-			"Inputs": [
-				"Element/Sky/Public/product.json"
-			],
+			"Inputs": ["Element/Sky/Public/product.json"],
 			"Outputs": [
 				"Element/Common/TypeScript/Generated/ProductIdentity.ts",
 				"Element/Common/Configuration/Source/Generated/ProductIdentity.rs",
 				"Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs",
+				"Element/Common/Configuration/Source/Generated/ContextKey.rs",
+				"Element/Common/TypeScript/Generated/ContextKey.ts",
 				"Target/Knowledge.redb#DerivedIdentifierVocabulary",
 				"Element/Mountain/Target/release/product.json",
 				"Element/Mountain/Target/debug/product.json",
@@ -151,12 +149,8 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Codegen::Output::Tier::Capability rows (name, allowed values, default)",
-			"Inputs": [
-				"Element/Maintain/Configuration/Source/Codegen/Tier.ts"
-			],
-			"Outputs": [
-				"Element/Wind/Source/Utility/Tier.ts"
-			],
+			"Inputs": ["Element/Maintain/Configuration/Source/Codegen/Tier.ts"],
+			"Outputs": ["Element/Wind/Source/Utility/Tier.ts"],
 			"Renderer": "tsrs",
 			"Effect": "Emit the Wind tier mirror from the capability table",
 			"Gate": "CodegenCheck"
@@ -386,11 +380,8 @@
 			"Policy": "DirectiveOnly",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Emit_Cfg_Flags over the active rails in Knowledge.redb",
-			"Inputs": [
-				"Target/Knowledge.redb (rails and capabilities)"
-			],
-			"Outputs": [
-			],
+			"Inputs": ["Target/Knowledge.redb (rails and capabilities)"],
+			"Outputs": [],
 			"Renderer": "Raw",
 			"Effect": "Fold the cfg and check-cfg directives into the build record",
 			"Gate": "MountainSourceGeneratedCheck"
@@ -408,9 +399,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::Agent::Directory::Row joined with Common::Agent::Directory policy",
-			"Inputs": [
-				"Target/Knowledge.redb"
-			],
+			"Inputs": ["Target/Knowledge.redb"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs"
 			],
@@ -431,9 +420,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Rest::Fact::Constants::Row projected to the selected Rust consts",
-			"Inputs": [
-				"Target/Knowledge.redb"
-			],
+			"Inputs": ["Target/Knowledge.redb"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Constants.rs"
 			],
@@ -454,9 +441,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::TauriConfig::Row projected to the selected Rust consts",
-			"Inputs": [
-				"Target/Knowledge.redb"
-			],
+			"Inputs": ["Target/Knowledge.redb"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/TauriConfig.rs"
 			],
@@ -477,9 +462,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Common::LifecyclePhase::Row projected to u8 consts",
-			"Inputs": [
-				"Target/Knowledge.redb"
-			],
+			"Inputs": ["Target/Knowledge.redb"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Lifecycle.rs"
 			],
@@ -500,9 +483,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Rest::Fact::EffectClaims::Row rows",
-			"Inputs": [
-				"Target/Knowledge.redb"
-			],
+			"Inputs": ["Target/Knowledge.redb"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs"
 			],
@@ -523,9 +504,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Expanded_Registries (Command and Terminal tables)",
-			"Inputs": [
-				"Target/Knowledge.redb (commands and terminals)"
-			],
+			"Inputs": ["Target/Knowledge.redb (commands and terminals)"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Terminals.rs"
@@ -550,8 +529,7 @@
 			"Inputs": [
 				"Target/Knowledge.redb (routes, capabilities and rails)"
 			],
-			"Outputs": [
-			],
+			"Outputs": [],
 			"Renderer": "Raw",
 			"Effect": "Write the route registration table",
 			"Gate": "MountainSourceGeneratedCheck"
@@ -569,9 +547,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
 			"Model": "Constructive::Emit::Registries settled registry set",
-			"Inputs": [
-				"Target/Knowledge.redb (all registry families)"
-			],
+			"Inputs": ["Target/Knowledge.redb (all registry families)"],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Rest/Events.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Conditions.rs",
@@ -666,9 +642,7 @@
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts"
 			],
-			"Outputs": [
-				"Element/Maintain/Model/ImplementationState.json"
-			],
+			"Outputs": ["Element/Maintain/Model/ImplementationState.json"],
 			"Renderer": "JSON",
 			"Effect": "Write the static implementation-state snapshot through Tabular::JSON::Tabbed and Eliminate::Emit::Write",
 			"Gate": "ImplementationStateCheck"
@@ -775,8 +749,7 @@
 				"Element/Water/Target/UI.json",
 				"Element/Water/Target/Protocol.json"
 			],
-			"Outputs": [
-			],
+			"Outputs": [],
 			"Renderer": "tsrs",
 			"Effect": "Write per-Element typed surface tables through Write_Element when an Element is declared; Elements() is empty at HEAD, so no outputs are registered",
 			"Gate": "WaterEmitCheck"
@@ -985,9 +958,7 @@
 			"Policy": "CheckedIn",
 			"Status": "Registered",
 			"Model": "Hosted::Diagnostic::CodeRegistry authored rows rendered to TypeScript",
-			"Inputs": [
-				"Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs"
-			],
+			"Inputs": ["Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs"],
 			"Outputs": [
 				"Element/Common/TypeScript/Function/DiagnosticRegistry.ts"
 			],
@@ -1018,6 +989,32 @@
 			],
 			"Renderer": "Raw",
 			"Effect": "Emit the typed Rust and TypeScript environment accessor projections from the Hosted registry when their bytes differ",
+			"Gate": "CodegenCheck"
+		},
+		{
+			"ID": "Maintain.Codegen.URISchemeRegistry",
+			"Owner": "Maintain",
+			"Producer": "Maintain Codegen URISchemeRegistry",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/URISchemeRegistry.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.URISchemeRegistry/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Regen": "cargo run -q -p Maintain -- Codegen URISchemeRegistry",
+			"Policy": "CheckedIn",
+			"Status": "Registered",
+			"Model": "Common::URI::Scheme::Table::Rows validated by Common::URI::Scheme::Validate::Table",
+			"Inputs": [
+				"Element/Common/Configuration/Source/URI/Scheme/Table.rs",
+				"Element/Common/Configuration/Source/URI/Scheme/Row.rs",
+				"Element/Common/Configuration/Source/URI/Scheme/Validate.rs"
+			],
+			"Outputs": [
+				"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",
+				"Element/Common/TypeScript/Generated/URISchemeRegistry.ts"
+			],
+			"Renderer": "Raw",
+			"Effect": "Emit the Rust and TypeScript URI-scheme registry projections from the Common scheme table when their bytes differ",
 			"Gate": "CodegenCheck"
 		}
 	],
@@ -1235,12 +1232,8 @@
 			"Schema": "Rest.Fact.TauriConfig/1",
 			"Certificate": "",
 			"CertificatePolicy": "GateOnly",
-			"Inputs": [
-				"Element/Mountain/tauri.conf.json"
-			],
-			"Outputs": [
-				"Target/Knowledge.redb"
-			],
+			"Inputs": ["Element/Mountain/tauri.conf.json"],
+			"Outputs": ["Target/Knowledge.redb"],
 			"Regen": "cargo run -q -p Maintain -- Facts",
 			"Gate": "derivations",
 			"Policy": "BuildOnly"
@@ -1254,9 +1247,7 @@
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/contribution-graph/Certificate.json",
 			"CertificatePolicy": "Canonical",
-			"Inputs": [
-				"Target/Knowledge.redb"
-			],
+			"Inputs": ["Target/Knowledge.redb"],
 			"Outputs": [
 				"Element/Maintain/Configuration/Generated/ContributionGraph.rs",
 				"Element/Maintain/Configuration/Generated/ContributionGraph.ts",
@@ -1693,9 +1684,7 @@
 			"Schema": "Land.Common.Generated/1",
 			"Certificate": "",
 			"CertificatePolicy": "GateOnly",
-			"Inputs": [
-				"Element/Common/Configuration/Source/Generated.rs"
-			],
+			"Inputs": ["Element/Common/Configuration/Source/Generated.rs"],
 			"Outputs": [
 				"Element/Common/Configuration/Source/Generated/Contract.rs",
 				"Element/Common/Configuration/Source/Generated/NLS.rs"
@@ -1872,9 +1861,7 @@
 			"Schema": "Land.Rest.Server.Generated/1",
 			"Certificate": "",
 			"CertificatePolicy": "GateOnly",
-			"Inputs": [
-				"Element/Rest/Configuration/Source/Server.rs"
-			],
+			"Inputs": ["Element/Rest/Configuration/Source/Server.rs"],
 			"Outputs": [
 				"Element/Rest/Configuration/Source/Server/Generated/Agent_Host_Crypto.rs",
 				"Element/Rest/Configuration/Source/Server/Generated/Serialize_Data.rs",
@@ -1973,8 +1960,7 @@
 				"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
 				"Element/Mountain/Configuration/Generated/IPC/CommandWire.rs"
 			],
-			"Outputs": [
-			],
+			"Outputs": [],
 			"Regen": "cargo build -p Mountain",
 			"Gate": "ownership",
 			"Policy": "DirectiveOnly"
@@ -1992,8 +1978,7 @@
 				"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Commands.rs"
 			],
-			"Outputs": [
-			],
+			"Outputs": [],
 			"Regen": "cargo build -p Mountain",
 			"Gate": "ownership",
 			"Policy": "DirectiveOnly"
@@ -2011,8 +1996,7 @@
 				"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
 				"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs"
 			],
-			"Outputs": [
-			],
+			"Outputs": [],
 			"Regen": "cargo build -p Mountain",
 			"Gate": "ownership",
 			"Policy": "DirectiveOnly"

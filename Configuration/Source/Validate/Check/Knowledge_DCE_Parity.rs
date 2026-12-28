@@ -72,6 +72,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Is_File(&Certificate_Path) && Plan_Rows.is_none() {
 		Report.Info(
 			"knowledge-DCE artifacts",
+
 			&format!(
 				"{Base_Relative}/Certificate.json and Target/Knowledge.redb DerivedKnowledgeDCEPlan rows not present yet; skipped"
 			),
@@ -83,6 +84,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Is_File(&Certificate_Path) || Plan_Rows.is_none() {
 		Report.Error(
 			"knowledge-DCE artifacts complete",
+
 			&format!(
 				"{Base_Relative}/Certificate.json and Derived::KnowledgeDCEPlan rows must both exist"
 			),

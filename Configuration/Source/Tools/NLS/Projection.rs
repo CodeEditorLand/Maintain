@@ -189,18 +189,22 @@ pub fn Derive(Root:&Path) -> Result<Output, String> {
 	Derived.Files = vec![
 		OutputFile {
 			Path:String::from(RUST_PACKAGE_BUNDLES),
+
 			Text:Render_Rust_Package_Bundles(&Derived),
 		},
 		OutputFile {
 			Path:String::from(RUST_LOCALES),
+
 			Text:Render_Rust_Locales(&Derived),
 		},
 		OutputFile {
 			Path:String::from(TS_PACKAGE_BUNDLES),
+
 			Text:Render_TypeScript_Package_Bundles(&Derived),
 		},
 		OutputFile {
 			Path:String::from(TS_LOCALES),
+
 			Text:Render_TypeScript_Locales(&Derived),
 		},
 	];

@@ -19,10 +19,10 @@
 //!   that call the Rest/Maintain binary or to Rust subcommands. This gate keeps
 //!   new `.mjs`/`.js`/`.cjs` generators, wrappers and runtime entries from
 //!   being added under `Element/**`.
-//! - Two explicit allowlists name the entries that may stay until their Rust
+//! - One explicit allowlist names the entries that may stay until their Rust
 //!   owner exists: `Test_Entrypoints` (thin test entrypoints that stay for the
-//!   Node runtime lane) and `Embedded_Runtime` (source embedded into a built
-//!   artifact by `include_str!`, not executed from the source tree).
+//!   Node runtime lane). Embedded runtime sources are no longer exempt: the
+//!   former `Stage/Browser/Serve.mjs` host is the Rust `Maintain Serve` verb.
 //!
 //! ## Limits
 //!
@@ -70,9 +70,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			continue;
 		}
 
-		if Test_Entrypoints.contains(&Relative.as_str())
-			|| Embedded_Runtime.contains(&Relative.as_str())
-		{
+		if Test_Entrypoints.contains(&Relative.as_str()) {
 			continue;
 		}
 
@@ -122,7 +120,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		for Each in &Generators {
 			Out.Check(
 				"no-maintained-generator-scripts",
+
 				false,
+
 				&format!(
 					"{Each}: move this generator/drift check into its Rust owner (Maintain Codegen or Maintain Validate)"
 				),
@@ -133,14 +133,18 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Wrappers.is_empty() {
 		Out.Check(
 			"no-maintained-script-wrappers",
+
 			true,
+
 			"no maintained .mjs/.js/.cjs wrapper or runtime-entry scripts outside test harnesses under Element",
 		);
 	} else {
 		for Each in &Wrappers {
 			Out.Check(
 				"no-maintained-script-wrappers",
+
 				false,
+
 				&format!(
 					"{Each}: move this launcher/runtime entry into its Rust owner (a package bin entry calling the Rest/Maintain binary or a Rust subcommand)"
 				),
@@ -158,12 +162,6 @@ const Exec_Markers:&[&str] =
 /// Thin test entrypoints that stay JavaScript until the Node runtime lane moves
 /// them onto the shared scenario runner.
 const Test_Entrypoints:&[&str] = &["Element/Cocoon/Source/Smoke.mjs"];
-
-/// Source embedded into a built artifact with `include_str!`; it is not a
-/// launcher executed from the source tree. Migrates to a Rust `Serve` verb.
-const Embedded_Runtime:&[&str] = &[
-	"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Browser/Serve.mjs",
-];
 
 /// Directory names never scanned: build outputs, vendored code, docs and tests.
 const Ignore_Dirs:&[&str] = &[

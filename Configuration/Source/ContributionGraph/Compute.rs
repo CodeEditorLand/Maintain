@@ -1577,6 +1577,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 			Code:String::from("manifest-skipped"),
 			Message:format!(
 				"{} built-in extension directory/directories carry no readable package.json manifest{Skipped_Names}",
+
 				Facts.Contributions.Skipped,
 			),
 			Subject:None,

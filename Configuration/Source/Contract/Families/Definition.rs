@@ -60,10 +60,15 @@ fn Array_Of(Inner:Type_Expr) -> Type_Expr {
 fn Field_(Name:&str, Type:Type_Expr) -> Field {
 	Field {
 		Name:Name.to_string(),
+
 		Type,
+
 		Optional:false,
+
 		Nullable:false,
+
 		Alias:Vec::new(),
+
 		Doc:String::new(),
 	}
 }
@@ -103,8 +108,11 @@ fn Optional_Strings(Name:&str) -> Field {
 fn Pin_Upstream(File:&str, Name:&str) -> Pin {
 	Pin {
 		Kind:String::from("upstream-type"),
+
 		File:File.to_string(),
+
 		Name:Name.to_string(),
+
 		Anchor:String::new(),
 	}
 }
@@ -112,26 +120,39 @@ fn Pin_Upstream(File:&str, Name:&str) -> Pin {
 fn Pin_Rust_DTO(File:&str) -> Pin {
 	Pin {
 		Kind:String::from("rust-dto"),
+
 		File:File.to_string(),
+
 		Name:String::new(),
+
 		Anchor:String::new(),
 	}
 }
 
 fn Struct_Def(
 	Name:&str,
+
 	Contract:&str,
+
 	Doc:&str,
+
 	Pins:Vec<Pin>,
+
 	Fields:Vec<Field>,
 ) -> Type_Def {
 	Type_Def {
 		Name:Name.to_string(),
+
 		Contract:Contract.to_string(),
+
 		Kind:String::from("struct"),
+
 		Doc:Doc.to_string(),
+
 		Pins,
+
 		Fields,
+
 		Items:Vec::new(),
 	}
 }

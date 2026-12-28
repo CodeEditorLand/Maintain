@@ -107,11 +107,14 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	// Browser-shell profiles (`Shell=Browser`, `Product=Static`) are packaged
 	// from the Rest tree and have no Tauri shell to embed the Sky pages. Stage
-	// the Sky output and the Worker runtime under `<Rest tree>/Host/` and write
-	// the static host entry `<Rest tree>/serve.js`, so the packaged tree serves
-	// `/`, `/RestBundle/<variant>/`, `/Static/Bundled/...` and the compiled
-	// `/Static/Application/` aliases. Server-product profiles keep their own
-	// `serve.js` (`out/server-main.js`) and are left untouched.
+	// the Sky output and the Worker runtime under `<Rest tree>/Host/`, then let
+	// the Rust `Maintain Serve` owner stage the packaged host entry: the
+	// Maintain binary is copied into the non-served `<Rest tree>/Serve/`
+	// directory and `<Rest tree>/serve.js` is a thin launcher that runs
+	// `Maintain Serve --Root <Rest tree> -- <arguments>`, so the packaged tree
+	// serves `/`, `/RestBundle/<variant>/`, `/Static/Bundled/...` and the
+	// compiled `/Static/Application/` aliases. Server-product profiles keep
+	// their own `serve.js` (`out/server-main.js`) and are left untouched.
 	let Browser_Shell =
 		Environment.get("LandBundleVariant").map(String::as_str)
 			== Some("browser")
@@ -163,7 +166,7 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 			Constructive::Requirement::Binary::Fn("Store", &Root, Release);
 
 		Browser_Environment
-			.insert(String::from("MaintainBinary"), MaintainBinary);
+			.insert(String::from("MaintainBinary"), MaintainBinary.clone());
 
 		Browser_Environment.insert(String::from("StoreBinary"), StoreBinary);
 
@@ -220,9 +223,13 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 			}
 		}
 
-		let Serve = RestTree.join("serve.js");
-
-		std::fs::write(&Serve, include_str!("Browser/Serve.mjs"))?;
+		let Serve = crate::Serve::Launcher::Stage(
+			&RestTree,
+			Path::new(&MaintainBinary),
+		)
+		.map_err(|Cause| {
+			Enum::Command(format!("Browser host for {Name}: {Cause}"))
+		})?;
 
 		println!("Browser host: {}", Serve.display());
 	}

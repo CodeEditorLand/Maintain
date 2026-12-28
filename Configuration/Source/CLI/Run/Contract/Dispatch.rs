@@ -294,6 +294,10 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::Watch { Port, Variant }) => Watch::Fn(Port, Variant),
 
+		Some(Enum::Serve { Root, Host, Port, Arguments }) => {
+			Serve::Fn(Root, Host, Port, Arguments)
+		},
+
 		Some(Enum::Eliminate { Argument }) => Eliminate::Fn(Argument),
 
 		Some(Enum::Container { Operation }) => Container::Fn(Operation),
@@ -486,6 +490,7 @@ use crate::{
 				Repository,
 				Run,
 				Script,
+				Serve,
 				Test,
 				Transfer,
 				Update,

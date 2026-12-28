@@ -35,7 +35,7 @@ ID = "array-equal-order-fails"
 Area = "assertion"
 Title = "Ordered array equality rejects reordering"
 Action = "assert"
-Arguments = { actual = '[1,2,3]', assertions = '[{"kind":"array-equal","expected":[3,2,1]}]' }
+Arguments = { actual = "[1,2,3]", assertions = '[{"kind":"array-equal","expected":[3,2,1]}]' }
 Expect = "fail"
 
 [[Steps]]
@@ -43,14 +43,14 @@ ID = "multiset-equal-passes"
 Area = "assertion"
 Title = "Unordered multiset equality ignores order"
 Action = "assert"
-Arguments = { actual = '[1,2,2]', assertions = '[{"kind":"multiset-equal","expected":[2,1,2]}]' }
+Arguments = { actual = "[1,2,2]", assertions = '[{"kind":"multiset-equal","expected":[2,1,2]}]' }
 
 [[Steps]]
 ID = "multiset-equal-duplicate-count-fails"
 Area = "assertion"
 Title = "Multiset equality honors duplicate counts"
 Action = "assert"
-Arguments = { actual = '[1,2,2]', assertions = '[{"kind":"multiset-equal","expected":[1,1,2]}]' }
+Arguments = { actual = "[1,2,2]", assertions = '[{"kind":"multiset-equal","expected":[1,1,2]}]' }
 Expect = "fail"
 
 [[Steps]]

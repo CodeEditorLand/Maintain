@@ -77,128 +77,191 @@ pub struct Rule {
 pub const Rules:&[Rule] = &[
 	Rule {
 		Pattern:"Element/Maintain/Configuration/Validate/**/*.json",
+
 		Class:Class::Fixture,
+
 		Owner:"Maintain.Validate",
+
 		Justification:"Validator harness configuration (Derivations.json), golden snapshot (Golden/GeneratedArtifacts.json) and ratchet baselines (Baseline/*.json); read only by Maintain Validate, never a derivation hand-off.",
 	},
 	Rule {
 		Pattern:"**/BUILD.json",
+
 		Class:Class::External,
+
 		Owner:"build package",
+
 		Justification:"Build/export manifest at the package boundary: an allowed external manifest.",
 	},
 	Rule {
 		Pattern:"**/package.json",
+
 		Class:Class::External,
+
 		Owner:"upstream package",
+
 		Justification:"Upstream/package manifest input: an external wire boundary.",
 	},
 	Rule {
 		Pattern:".config/land/generated/feature-core/Certificate.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.FeatureCore",
+
 		Justification:"Canonical Land.Certificate/1 provenance document only; the feature/capability/profile rows are typed Rust/TS projections (Mountain Manifest.rs, Sky Defines.ts, Maintain Profile_Descriptors.rs) and LibraryStore::Derived::FeatureGraph rows, no JSON matrix or per-profile snapshots are emitted.",
 	},
 	Rule {
 		Pattern:".config/land/generated/feature-matrix/Certificate.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.FeatureMatrix",
+
 		Justification:"Canonical Land.Certificate/1 provenance document only; the feature-gate/knowledge view is a typed in-memory view over the FeatureCore graph, no JSON matrix is emitted.",
 	},
 	Rule {
 		Pattern:".config/land/generated/feature-conformance/Certificate.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.FeatureConformance",
+
 		Justification:"Canonical Land.Certificate/1 provenance document only; the conformance matrix is a typed view over the FeatureCore graph with a human-readable Report.md, no JSON matrix is emitted.",
 	},
 	Rule {
 		Pattern:".config/land/generated/knowledge-dce/Certificate.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.KnowledgeDCE",
+
 		Justification:"Canonical Land.Certificate/1 provenance document only; the plan and state are typed Derived::KnowledgeDCEPlan and Derived::KnowledgeDCEState rows in Target/Knowledge.redb (KnowledgeDCE::Rows), no JSON plan/state artifact is emitted.",
 	},
 	Rule {
 		Pattern:".config/land/generated/contribution-graph/Certificate.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.ContributionGraph",
+
 		Justification:"Canonical Land.Certificate/1 provenance document only; the contribution graph report is typed Derived::ContributionGraphReport rows in Target/Knowledge.redb (Render::Rows/Publish), no JSON report is emitted.",
 	},
 	Rule {
 		Pattern:".config/land/generated/platform-freeze/*.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.PlatformFreeze",
+
 		Justification:"Platform-freeze certificate; keep provenance with the typed output.",
 	},
 	Rule {
 		Pattern:"Element/Cocoon/Configuration/Generated/*.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Water.Emit",
+
 		Justification:".Water_Emit.json incremental emit state manifest; keep emit state in a typed in-memory BTreeMap or the store, not a JSON hand-off.",
 	},
 	Rule {
 		Pattern:"Element/Vine/Configuration/Generated/*.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Water.Emit",
+
 		Justification:".Water_Emit.json incremental emit state manifest; keep emit state in a typed in-memory BTreeMap or the store, not a JSON hand-off.",
 	},
 	Rule {
 		Pattern:"Element/Mountain/Configuration/Generated/Water/*.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Water.Emit",
+
 		Justification:"Generated language-feature surface lookup (ILanguageFeaturesService.json) and emit state manifest; emit a typed Rust/TS table instead of JSON.",
 	},
 	Rule {
 		Pattern:"Element/Water/Generated/**/*.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Water.Emit",
+
 		Justification:"Generated language-feature surface lookup; emit a typed Rust/TS table instead of JSON.",
 	},
 	Rule {
 		Pattern:"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.Tools.TauriSurface",
+
 		Justification:"Derivation certificate for generated Tauri artifacts.",
 	},
 	Rule {
 		Pattern:"Element/**/Generated/**/*.certificate.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.Derivation",
+
 		Justification:"Per-domain Land.Certificate/1 documents (Asset, Fact, IPC, ReactorConformance); provenance for outputs that move to typed projections or redb rows.",
 	},
 	Rule {
 		Pattern:"Element/Mountain/Configuration/Source/IPC/Generated/*.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Mountain.IPC",
+
 		Justification:"Handler registry and discard vocabulary; emit typed Rust tables and keep the registry in memory or the store.",
 	},
 	Rule {
 		Pattern:"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/*.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.Derivation.Conformance",
+
 		Justification:"Reactor conformance certificate manifest and certificate; publish rows to redb or emit typed projections.",
 	},
 	Rule {
 		Pattern:"Element/Exchange/Configuration/Generated/*.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Exchange.Catalog",
+
 		Justification:"Exchange catalog summary and generation summary; the typed Rust Catalog model already exists, so emit a typed projection or redb rows.",
 	},
 	Rule {
 		Pattern:"Element/Sky/Source/Generated/**/*.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.DTO",
+
 		Justification:"DTO derivation certificate alongside the generated typed DTO projections.",
 	},
 	Rule {
 		Pattern:"Element/Maintain/Model/Generation.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.Codegen",
+
 		Justification:"Generation ledger registry (producer/source/outputs); fold rows into typed Rust tables or redb instead of a JSON registry.",
 	},
 	Rule {
 		Pattern:"Element/Maintain/Model/ImplementationState.json",
+
 		Class:Class::Legacy,
+
 		Owner:"Maintain.Implementation",
+
 		Justification:"1.7 MB generated implementation ledger compared by Implementation_State_Check; publish rows to the redb store or emit a typed projection.",
 	},
 ];
@@ -327,10 +390,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if New_Files.is_empty() {
 		Out.Pass(
 			"no-new-internal-json",
+
 			&format!(
 				"{} JSON artifact(s) under internal scopes classified; 0 new internal derivation artifacts ({} external/fixture allowed, {} legacy ratcheted)",
+
 				Json_Files.len(),
+
 				Allowed,
+
 				Legacy.values().map(|Each| Each.0).sum::<usize>(),
 			),
 		);
@@ -338,6 +405,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		for Relative in &New_Files {
 			Out.Error(
 				"no-new-internal-json",
+
 				&format!(
 					"{Relative}: new internal JSON artifact; publish rows through the redb store (LibraryStore::Derived::Publish) or emit a typed Rust/TS projection. Add a justified rule in Validate/Check/JSON_Boundary.rs only for an external boundary or a fixture"
 				),
@@ -352,6 +420,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Legacy_Files > 0 {
 		Out.Warn(
 			"legacy-internal-json",
+
 			&format!(
 				"{Legacy_Files} legacy internal derivation/cache/handoff JSON artifact(s), {Legacy_Bytes} bytes, remain; migrate them to redb tables (LibraryStore::Derived) or typed Rust/TS projections and delete the JSON writer, reader and file together"
 			),
@@ -397,6 +466,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		for Script in &Scripts {
 			Out.Error(
 				"no-maintained-config-script",
+
 				&format!(
 					"{Script}: maintained .mjs/.js script under .config/land; move this generator or drift check into its Rust owner (Maintain <Generator> or Maintain Validate)"
 				),

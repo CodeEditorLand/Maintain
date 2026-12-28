@@ -262,8 +262,8 @@ pub struct Resolve_Flags {
 	/// `Env["__LAND_DEFINES__"]` appears.
 	pub Env_Land_Defines:bool,
 
-	/// `JSON.parse(Raw)` appears.
-	pub JSON_Parse_Raw:bool,
+	/// `DecodeBoundaryJSON(Raw)` appears.
+	pub Decode_Boundary_Raw:bool,
 
 	/// `for (const Row of DefineTable)` appears.
 	pub Iterates_Table:bool,
@@ -2393,10 +2393,10 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 	}
 
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-		if Is_Member(&It.callee, "JSON", "parse") {
+		if Is_Ident(&It.callee, "DecodeBoundaryJSON") {
 			if let Some(Argument::Identifier(Ident)) = It.arguments.first() {
 				if Ident.name.as_str() == "Raw" {
-					self.Flags.JSON_Parse_Raw = true;
+					self.Flags.Decode_Boundary_Raw = true;
 				}
 			}
 		}

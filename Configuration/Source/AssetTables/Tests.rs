@@ -412,10 +412,15 @@ fn Detects_Missing_And_Unconsumed_Assets() {
 
 	let mut Changed = InputFacts {
 		Contributions:Mutated.Contributions,
+
 		NLS:Mutated.NLS,
+
 		Absent_Optional_Inputs:Mutated.Absent_Optional_Inputs,
+
 		Assets:Mutated.Assets,
+
 		Gallery:Mutated.Gallery,
+
 		Inputs:Vec::new(),
 	};
 
@@ -497,9 +502,9 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 		let Text = if Relative == Facts::Gallery_Product_Path {
 			serde_json::json!({
 				"extensionsGallery": {
-					"serviceUrl":"https://example.invalid/gallery",
 					"itemUrl":"https://example.invalid/item",
 					"resourceUrlTemplate":"https://example.invalid/file",
+					"serviceUrl":"https://example.invalid/gallery",
 				}
 			})
 			.to_string()

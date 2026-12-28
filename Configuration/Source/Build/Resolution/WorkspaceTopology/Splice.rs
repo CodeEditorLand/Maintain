@@ -56,6 +56,7 @@ pub fn Relative_Path(From_Directory:&str, Target:&str) -> String {
 /// Locate the byte span of one nested JSON object member value.
 pub fn Find_Member(
 	Text:&str,
+
 	Path:&[&str],
 ) -> Result<Option<(usize, usize)>, String> {
 	if Path.is_empty() {
@@ -80,7 +81,9 @@ pub fn Find_Member(
 /// Replace one existing JSON object member value with rendered text.
 pub fn Replace_Member(
 	Text:&str,
+
 	Path:&[&str],
+
 	Value_Text:&str,
 ) -> Result<String, String> {
 	match Find_Member(Text, Path)? {
@@ -110,9 +113,13 @@ pub fn Replace_Member(
 /// Insert one member into an existing JSON object member.
 pub fn Insert_Member(
 	Text:&str,
+
 	Object_Path:&[&str],
+
 	Key:&str,
+
 	Value_Text:&str,
+
 	Indent:usize,
 ) -> Result<String, String> {
 	let Bytes = Text.as_bytes();
@@ -172,7 +179,9 @@ pub fn Insert_Member(
 /// Read the interior of a marked generated block, or `None` when absent.
 pub fn Extract_Block(
 	Text:&str,
+
 	Begin:&str,
+
 	End:&str,
 ) -> Result<Option<String>, String> {
 	match Block_Span(Text, Begin, End)? {
@@ -185,8 +194,11 @@ pub fn Extract_Block(
 /// Replace the interior of a marked generated block, or `None` when absent.
 pub fn Replace_Block(
 	Text:&str,
+
 	Begin:&str,
+
 	End:&str,
+
 	Block:&str,
 ) -> Result<Option<String>, String> {
 	match Block_Span(Text, Begin, End)? {
@@ -210,7 +222,9 @@ pub fn Replace_Block(
 
 fn Block_Span(
 	Text:&str,
+
 	Begin:&str,
+
 	End:&str,
 ) -> Result<Option<(usize, usize)>, String> {
 	let mut Start:Option<usize> = None;
@@ -240,8 +254,11 @@ fn Block_Span(
 
 fn Find_In_Object(
 	Text:&str,
+
 	Bytes:&[u8],
+
 	Object_Start:usize,
+
 	Path:&[&str],
 ) -> Result<Option<(usize, usize)>, String> {
 	let mut Index = Object_Start + 1;

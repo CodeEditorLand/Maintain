@@ -83,9 +83,13 @@ pub fn Exports_JSON(
 			Out.push_str(&JSON_Quote(&Rule.Default)?);
 		} else {
 			Out.push_str("{\"types\":");
+
 			Out.push_str(&JSON_Quote(&Rule.Types)?);
+
 			Out.push_str(",\"default\":");
+
 			Out.push_str(&JSON_Quote(&Rule.Default)?);
+
 			Out.push('}');
 		}
 	}
@@ -123,6 +127,7 @@ pub fn Paths_JSON(Pairs:&[(&str, &str)]) -> Result<String, String> {
 /// Render the `exports` member value text at the given base indentation.
 pub fn Exports_Text(
 	Rules:&[&super::Model::Export_Rule],
+
 	Base_Indent:usize,
 ) -> Result<String, String> {
 	let Outer = "\t".repeat(Base_Indent);
@@ -145,8 +150,11 @@ pub fn Exports_Text(
 		} else {
 			Out.push_str(&format!(
 				"{Inner}{}: {{\n{Deep}\"types\": {},\n{Deep}\"default\": {}\n{Inner}}}{Comma}\n",
+
 				JSON_Quote(&Rule.Subpath)?,
+
 				JSON_Quote(&Rule.Types)?,
+
 				JSON_Quote(&Rule.Default)?
 			));
 		}
@@ -163,6 +171,7 @@ pub fn Exports_Text(
 /// indentation.
 pub fn Paths_Text(
 	Pairs:&[(&str, &str)],
+
 	Base_Indent:usize,
 ) -> Result<String, String> {
 	let Outer = "\t".repeat(Base_Indent);

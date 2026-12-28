@@ -1,0 +1,1750 @@
+//! # VerificationMatrix::Registry: the authored invariant, gate, test, probe, evidence and negative-control table
+//!
+//! ## Contract
+//!
+//! - `Rows()`: the single authored verification matrix. It maps every
+//!   registered `Validate::Registry::Validators` row (including the
+//!   `verification-matrix` validator itself) to an ownership invariant,
+//!   contract invariant or bug-class rule, and maps every packaged
+//!   conformance/probe scenario to its evidence and negative control.
+//! - `Gaps()`: known bug-class rules whose validator module exists but is not
+//!   registered yet, or whose validator does not exist yet. These are reported
+//!   as missing-check findings by the validator and are not claimed as covered
+//!   matrix rows.
+//! - `MUST` name only real owners: `Validate::Registry` validators, `Gate::Fn`
+//!   gates, built-in scenarios in `Test::Scenario::Builtin`, test anchors that
+//!   exist on disk, and evidence artifacts that exist or are output templates
+//!   written by `Maintain Test --Scenario`.
+//!
+//! ## Limits
+//!
+//! - Static authored rows only; the gate validates references against the tree.
+//!   Adding a validator or packaged conformance scenario without adding its row
+//!   makes `VerificationMatrix::Gate::Check` fail.
+
+const fn Validator(Name:&'static str) -> Gate_Reference {
+	Gate_Reference { Kind:Gate_Kind::Validator, Name }
+}
+
+const fn Gate(Name:&'static str) -> Gate_Reference {
+	Gate_Reference { Kind:Gate_Kind::Gate, Name }
+}
+
+const fn Test(Path:&'static str, Name:&'static str) -> Test_Reference {
+	Test_Reference { Path, Name }
+}
+
+const fn Scenario_Control(Reference:&'static str) -> Negative_Control {
+	Negative_Control { Kind:Control_Kind::Scenario, Reference }
+}
+
+const fn Unit_Control(Reference:&'static str) -> Negative_Control {
+	Negative_Control { Kind:Control_Kind::Unit_Test, Reference }
+}
+
+const fn Vitest_Control(Reference:&'static str) -> Negative_Control {
+	Negative_Control { Kind:Control_Kind::Vitest_Test, Reference }
+}
+
+const fn Evidence(
+	Schema:&'static str,
+
+	Path:&'static str,
+) -> Evidence_Reference {
+	Evidence_Reference { Schema, Path }
+}
+
+const fn Probe(
+	Scenario:&'static str,
+
+	Token:&'static str,
+
+	Evidence:&'static [Evidence_Reference],
+
+	Negative_Controls:&'static [Negative_Control],
+) -> Probe_Reference {
+	Probe_Reference { Scenario, Token, Evidence, Negative_Controls }
+}
+
+const OWNERSHIP_EVIDENCE:&[Evidence_Reference] = &[
+	Evidence(
+		"Land.Ownership/1",
+		"Element/Maintain/Configuration/Generated/Ownership/Ownership.rs",
+	),
+	Evidence(
+		"Land.Ownership/1",
+		"Element/Common/TypeScript/Generated/Ownership/Ownership.ts",
+	),
+	Evidence(
+		"Land.Ownership/1",
+		".config/land/generated/ownership/Ownership.toml",
+	),
+];
+
+const PROBE_EVIDENCE:&[Evidence_Reference] = &[
+	Evidence("land.verification.outcome/1", "<Output stem>.outcomes.json"),
+	Evidence("land.scenario-runner.report/1", "<Output>"),
+];
+
+const REPORT_EVIDENCE:&[Evidence_Reference] =
+	&[Evidence("land.scenario-runner.report/1", "<Output>")];
+
+const PLAN_EVIDENCE:&[Evidence_Reference] = &[
+	Evidence("land.scenario-runner.report/1", "<Output>"),
+	Evidence("land.production-parity.report/1", "<Output stem>.parity.json"),
+];
+
+const RUNNER_NEGATIVE:&[Negative_Control] =
+	&[Scenario_Control("runner-negative-control")];
+
+const CONFORMANCE_NEGATIVE:&[Negative_Control] = &[
+	Scenario_Control("runner-negative-control"),
+	Unit_Control(
+		"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants",
+	),
+];
+
+const ASSERTION_NEGATIVE:&[Negative_Control] = &[
+	Scenario_Control("runner-negative-control"),
+	Unit_Control(
+		"Element/Maintain/Test/Scenario.rs#Evaluates_Typed_Assertion_Rules",
+	),
+];
+
+const PROBE_STATUS_ITEM:&[Probe_Reference] = &[Probe(
+	"conformance-statusbar-prettier",
+	"status-item-once",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_STATUSBAR_DUPLICATES:&[Probe_Reference] = &[Probe(
+	"conformance-statusbar-prettier",
+	"statusbar-duplicates-absent",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_DOM_IDS:&[Probe_Reference] = &[Probe(
+	"conformance-dom-identity",
+	"dom.ids.unique",
+	PROBE_EVIDENCE,
+	ASSERTION_NEGATIVE,
+)];
+
+const PROBE_SCM_PROVIDER:&[Probe_Reference] = &[Probe(
+	"conformance-scm-git-changes",
+	"scm-provider-once",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_SCM_ROWS:&[Probe_Reference] = &[Probe(
+	"conformance-scm-git-changes",
+	"scm-rows-match-git",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_GIT_ROUND_TRIP:&[Probe_Reference] = &[Probe(
+	"conformance-scm-git-changes",
+	"git-action-round-trip",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_EDIT_ONCE:&[Probe_Reference] = &[Probe(
+	"conformance-extension-roundtrip",
+	"edit.marker.once",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_FORMAT_ONCE:&[Probe_Reference] = &[Probe(
+	"conformance-prettier-format-once",
+	"editors.format.exact-text",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_TOAST_ONCE:&[Probe_Reference] = &[Probe(
+	"conformance-extension-roundtrip",
+	"toast-once-per-request",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_DIALOG_ONCE:&[Probe_Reference] = &[Probe(
+	"conformance-extension-roundtrip",
+	"dialog-once-per-request",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_COMMAND_ONCE:&[Probe_Reference] = &[Probe(
+	"conformance-extension-roundtrip",
+	"command-executed-once",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_LANGUAGE_PROVIDERS:&[Probe_Reference] = &[Probe(
+	"conformance-language-providers",
+	"language-providers-unique",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_EXTENSION_HOST_CLEAN:&[Probe_Reference] = &[Probe(
+	"conformance-extension-host-log",
+	"extension-host-clean",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
+const PROBE_TERMINAL:&[Probe_Reference] = &[Probe(
+	"conformance-terminal",
+	"terminal.marker.once",
+	PROBE_EVIDENCE,
+	ASSERTION_NEGATIVE,
+)];
+
+const PROBE_RUNTIME_ATTACH:&[Probe_Reference] = &[Probe(
+	"runtime-probe-attach",
+	"repl-ready",
+	REPORT_EVIDENCE,
+	RUNNER_NEGATIVE,
+)];
+
+const PROBE_PRODUCTION_PARITY:&[Probe_Reference] = &[Probe(
+	"production-parity-plan",
+	"parity-package",
+	PLAN_EVIDENCE,
+	RUNNER_NEGATIVE,
+)];
+
+const SCENARIO_TESTS:&[Test_Reference] = &[
+	Test(
+		"Element/Maintain/Test/Scenario.rs",
+		"Evaluates_Conformance_Invariants",
+	),
+	Test(
+		"Element/Maintain/Test/Scenario.rs",
+		"Runs_The_Typed_Assertion_Negative_Control",
+	),
+];
+
+const SCENARIO_PARSE_TESTS:&[Test_Reference] = &[
+	Test("Element/Maintain/Test/Scenario.rs", "Parses_Every_Builtin_Scenario"),
+	Test(
+		"Element/Maintain/Test/Scenario.rs",
+		"Parses_The_Conformance_Scenarios",
+	),
+];
+
+const OWNERSHIP_TESTS:&str =
+	"Element/Maintain/Configuration/Source/Ownership/Tests.rs";
+
+const VALIDATE_TESTS:&str = "Element/Maintain/Test/Validate.rs";
+
+const PROVENANCE_TESTS:&str = "Element/Maintain/Test/Provenance.rs";
+
+const SCENARIO_TESTS_FILE:&str = "Element/Maintain/Test/Scenario.rs";
+
+const MATRIX_TESTS:&str =
+	"Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs";
+
+/// The authored verification matrix rows.
+pub fn Rows() -> &'static [Row] {
+	static ROWS:&[Row] = &[
+		Row {
+			ID:"ownership.artifact-producer",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"Every generated artifact has an owner and producer row in the generation ledger.",
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Artifact_Without_Producer",
+
+			Structural_Gates:&[Validator("ownership")],
+
+			Unit_Tests:&[Test(
+				OWNERSHIP_TESTS,
+				"Check_Refuses_Artifact_Without_Producer",
+			)],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:OWNERSHIP_EVIDENCE,
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer",
+			)],
+		},
+		Row {
+			ID:"ownership.missing-artifact",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"Every declared checked-in generated output exists on disk.",
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Missing_Artifact",
+
+			Structural_Gates:&[Validator("ownership")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:OWNERSHIP_EVIDENCE,
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"ownership.write-outside-owned-path",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"A producer source references only its declared generated outputs and declared inputs.",
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Write_Outside_Owned_Path",
+
+			Structural_Gates:&[Validator("ownership")],
+
+			Unit_Tests:&[
+				Test(OWNERSHIP_TESTS, "Check_Refuses_Write_Outside_Owned_Path"),
+				Test(
+					OWNERSHIP_TESTS,
+					"Write_Reference_Refuses_Source_Relative_Literal_Outside_Owned_Paths",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:OWNERSHIP_EVIDENCE,
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Write_Outside_Owned_Path",
+			)],
+		},
+		Row {
+			ID:"ownership.consumer-read-undeclared",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"A consumer reads only artifacts declared for it as producer inputs or declared consumers.",
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Consumer_Read_Undeclared",
+
+			Structural_Gates:&[Validator("ownership")],
+
+			Unit_Tests:&[Test(
+				OWNERSHIP_TESTS,
+				"Check_Refuses_Consumer_Read_Undeclared",
+			)],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:OWNERSHIP_EVIDENCE,
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Consumer_Read_Undeclared",
+			)],
+		},
+		Row {
+			ID:"ownership.internal-json",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"No new internal JSON artifact exists under an owned generated path; legacy JSON stays ratcheted.",
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Contract.rs#Finding_Internal_JSON",
+
+			Structural_Gates:&[
+				Validator("ownership"),
+				Validator("json-boundary"),
+			],
+
+			Unit_Tests:&[Test(OWNERSHIP_TESTS, "Check_Refuses_Internal_JSON")],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:OWNERSHIP_EVIDENCE,
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Internal_JSON",
+			)],
+		},
+		Row {
+			ID:"ownership.ratchet-shrink-only",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"The ownership ratchet accepts only recorded legacy findings, stays sorted and unique, and blocks every new finding.",
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Ratchet.rs",
+
+			Structural_Gates:&[Validator("ownership")],
+
+			Unit_Tests:&[
+				Test(
+					OWNERSHIP_TESTS,
+					"Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones",
+				),
+				Test(
+					OWNERSHIP_TESTS,
+					"Ratchet_Is_Sorted_Unique_And_Shrink_Only",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:OWNERSHIP_EVIDENCE,
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones",
+			)],
+		},
+		Row {
+			ID:"ownership.map-projection",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"The ownership map, its Rust/TS projections and its TOML artifact are deterministic and fresh.",
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Render.rs",
+
+			Structural_Gates:&[Validator("ownership"), Validator("provenance")],
+
+			Unit_Tests:&[
+				Test(OWNERSHIP_TESTS, "Render_Is_Deterministic_And_Typed"),
+				Test(OWNERSHIP_TESTS, "Emit_Writes_Only_Changed_Projections"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:OWNERSHIP_EVIDENCE,
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer",
+			)],
+		},
+		Row {
+			ID:"ownership.build-order",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"The producer/stage build-order graph is acyclic and declares every generated input.",
+
+			Source:"Element/Maintain/Configuration/Source/Build/Order.rs",
+
+			Structural_Gates:&[Validator("build-order")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"ownership.workspace-topology",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"Workspace package exports, dependencies, tsconfig paths, source aliases and Cargo members agree with the generated topology.",
+
+			Source:"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology.rs",
+
+			Structural_Gates:&[Validator("workspace-topology")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"ownership.service-graph",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"The static workbench DI, service bag and Tauri state graph resolve with no unowned registration.",
+
+			Source:"Element/Maintain/Configuration/Source/ServiceGraph/Check.rs",
+
+			Structural_Gates:&[Validator("service-graph")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"ownership.dependency-graph",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"Dependency graph policy and layering hold, with only recorded legacy debt.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Graph.rs",
+
+			Structural_Gates:&[Validator("dependency-graph")],
+
+			Unit_Tests:&[Test(
+				VALIDATE_TESTS,
+				"dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt",
+			)],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#dependency_graph_reports_unused_test_only_feature_workspace_and_legacy_debt",
+			)],
+		},
+		Row {
+			ID:"ownership.generator-scripts",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"No maintained generator or thin wrapper script lives under Element.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Generator_Scripts.rs",
+
+			Structural_Gates:&[Validator("generator-scripts")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.golden",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Generated artifacts match the reviewed golden digest snapshot.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Golden.rs",
+
+			Structural_Gates:&[Validator("golden")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.feature-matrix",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Profile descriptors, pairings, aliases, runtime defines and bundle DCE decisions agree with their authored owners.",
+
+			Source:"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
+
+			Structural_Gates:&[
+				Validator("profiles"),
+				Validator("defines"),
+				Validator("bundle-dce"),
+			],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.tauri-surface",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Tauri commands, ACL, CSP, MIME, embedded scripts, lazy global API, vendored patches and config agree with generated facts.",
+
+			Source:"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+
+			Structural_Gates:&[
+				Validator("tauri-config"),
+				Validator("tauri-surface"),
+				Validator("tauri-scripts"),
+				Validator("tauri-global-api"),
+				Validator("tauri-patch-boundary"),
+			],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.build-config",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Cargo and Tauri build configuration invariants hold.",
+
+			Source:"Element/Maintain/Configuration/Source/Tools/BuildConfig.rs",
+
+			Structural_Gates:&[Validator("build-config")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.facts",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The Rest fact snapshot exists, is fresh, and its derived fact key tables agree with protocol facts and Route.rs.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
+
+			Structural_Gates:&[Validator("facts"), Validator("fact-keys")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.knowledge-dce",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Knowledge DCE plan, certificate, state and route dispatch agree with their owners.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Knowledge_DCE_Parity.rs",
+
+			Structural_Gates:&[Validator("knowledge-dce")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.shared-framework",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Shared-framework hard rules and ratchet baselines hold.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs",
+
+			Structural_Gates:&[Validator("shared-framework")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.derivations",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Derivation catalog metadata, certificates and profile/feature matrix agree with the committed derivations.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Derivations.rs",
+
+			Structural_Gates:&[Validator("derivations")],
+
+			Unit_Tests:&[Test(
+				"Element/Maintain/Test/Derivation/Registration.rs",
+				"RegistryDrivesValidatorsGatesAndCliVerbs",
+			)],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.provenance",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Generated-artifact provenance manifest digests and certificate coverage are fresh.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Provenance.rs",
+
+			Structural_Gates:&[Validator("provenance")],
+
+			Unit_Tests:&[
+				Test(PROVENANCE_TESTS, "LedgerRowsAreCertificateOrGateCovered"),
+				Test(
+					PROVENANCE_TESTS,
+					"CertificateCoveredRowCountsAsCertificateCovered",
+				),
+				Test(
+					PROVENANCE_TESTS,
+					"CheckReportsTypedCoverageAndCertificateKinds",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
+			)],
+		},
+		Row {
+			ID:"contract.dto-contracts",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"DTO wire names, aliases, optionality and certificate contracts agree with the generated contracts.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/DTO_Contracts.rs",
+
+			Structural_Gates:&[Validator("dto-contracts")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.runtime-typescript",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Generated runtime TypeScript parses and matches its owners.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Runtime_Ts.rs",
+
+			Structural_Gates:&[Validator("runtime-ts")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.nls",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"NLS localization artifacts and typed projections are current.",
+
+			Source:"Element/Maintain/Configuration/Source/Tools/NLS.rs",
+
+			Structural_Gates:&[Validator("nls")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.coverage-matrix",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Derived coverage summary tables match the authoritative coverage matrix.",
+
+			Source:"Element/Maintain/Configuration/Source/Tools/CoverageMatrix.rs",
+
+			Structural_Gates:&[Validator("coverage-matrix")],
+
+			Unit_Tests:&[Test(
+				"Element/Maintain/Configuration/Source/Tools/CoverageMatrix/Tests.rs",
+				"RepositoryCoverageMatrixIsConsistent",
+			)],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.oxc-facade",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"OXC parser facade boundaries hold; no Element bypasses the shared parser owner.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Oxc_Facade.rs",
+
+			Structural_Gates:&[Validator("oxc-facade")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.acronym-naming",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"First-party names use canonical acronym casing and only ratcheted legacy violations remain.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Acronym_Naming.rs",
+
+			Structural_Gates:&[Validator("acronym-naming")],
+
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"acronym_naming_scan_skips_comments_strings_and_environment_names",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
+			)],
+		},
+		Row {
+			ID:"contract.test-applicability",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The upstream test applicability overlay and its owners are structurally valid.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Test_Applicability.rs",
+
+			Structural_Gates:&[Validator("test-applicability")],
+
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"test_applicability_accepts_the_authored_profile",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"test_applicability_rejects_structural_violations",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#test_applicability_rejects_structural_violations",
+			)],
+		},
+		Row {
+			ID:"contract.inventory-drift",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Authored inventories do not drift from their owners.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Inventory_Drift.rs",
+
+			Structural_Gates:&[Validator("inventory-drift")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.main-thread-policy",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Every upstream MainThread method has an explicit contract; raw relay and Mountain forwarding are mutually exclusive and reply routes come from the generated contract.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs",
+
+			Structural_Gates:&[Validator("main-thread-policy")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[
+				Test(
+					"Element/Cocoon/Test/MainThreadOwnership.test.ts",
+					"counts the explicit contract and classifies all 35 language registrations as StockRenderer",
+				),
+				Test(
+					"Element/Cocoon/Test/MainThreadOwnership.test.ts",
+					"keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
+				),
+				Test(
+					"Element/Cocoon/Test/MainThreadOwnership.test.ts",
+					"resolves reply routes only from the explicit generated contract",
+				),
+			],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Vitest_Control(
+				"Element/Cocoon/Test/MainThreadOwnership.test.ts#keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
+			)],
+		},
+		Row {
+			ID:"contract.environment-registry",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Generated environment accessors are fresh and raw environment reads stay ratcheted outside Hosted::Environment::Read.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
+
+			Structural_Gates:&[Validator("environment-registry")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.dependency-pins",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The typed dependency manifest agrees with every Cargo, package, pnpm, gitlink and upstream pin target.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Dependency_Pins.rs",
+
+			Structural_Gates:&[Validator("dependency-pins")],
+
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Dependency/Drift.rs",
+					"a_cargo_version_mismatch_and_an_extra_pin_are_reported",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Dependency/Project.rs",
+					"an_exact_pin_is_stripped",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Dependency/Project.rs",
+					"a_package_manager_is_split",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Dependency/Project.rs",
+					"the_pnpm_workspace_pins_are_read",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/Dependency/Drift.rs#a_cargo_version_mismatch_and_an_extra_pin_are_reported",
+			)],
+		},
+		Row {
+			ID:"bugclass.json-boundary",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"JSON is used only at wire, fixture or report boundaries; internal derivation artifacts stay in redb or typed projections.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
+
+			Structural_Gates:&[Validator("json-boundary")],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"bugclass.boundary-tokens",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"Protocol handlers decode JSON through the shared boundary runtime instead of raw JSON.parse or serde_json.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Boundary_Tokens.rs",
+
+			Structural_Gates:&[Validator("boundary-tokens")],
+
+			Unit_Tests:&[Test(
+				VALIDATE_TESTS,
+				"boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files",
+			)],
+
+			Vitest_Tests:&[Test(
+				"Element/Wind/Test/BoundaryCodec.test.ts",
+				"DecodeJSON rejects malformed, forbidden and over-depth payloads",
+			)],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files",
+				),
+				Vitest_Control(
+					"Element/Wind/Test/BoundaryCodec.test.ts#DecodeJSON rejects malformed, forbidden and over-depth payloads",
+				),
+			],
+		},
+		Row {
+			ID:"bugclass.certificate-literals",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"Certificates are built and rendered through Hosted::Provenance::Emit, not literal builders.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs",
+
+			Structural_Gates:&[Validator("certificate-literals")],
+
+			Unit_Tests:&[
+				Test(
+					PROVENANCE_TESTS,
+					"CoverageClassifiesCertificateGateAndDirectiveRows",
+				),
+				Test(
+					PROVENANCE_TESTS,
+					"CoverageRequiresExplicitCertificatePolicy",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
+			)],
+		},
+		Row {
+			ID:"bugclass.silent-failure",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"No swallowed failures in first-party source; new silent-failure fingerprints fail and the baseline is explicit.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+
+			Structural_Gates:&[Validator("silent-failure")],
+
+			Unit_Tests:&[Test(
+				VALIDATE_TESTS,
+				"silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline",
+			)],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline",
+			)],
+		},
+		Row {
+			ID:"bugclass.duplicate-dom-provider-identities",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"DOM ids, SCM providers, language providers and bridge listeners are unique; one owner and one effect per request.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:&[Test(
+				SCENARIO_TESTS_FILE,
+				"Evaluates_Conformance_Invariants",
+			)],
+
+			Vitest_Tests:&[
+				Test(
+					"Element/Sky/Test/BridgeOwnership.test.ts",
+					"Bridge registers one listener per channel",
+				),
+				Test(
+					"Element/Sky/Test/LanguageFeatures.test.ts",
+					"makes stock MainThreadLanguageFeatures the single owner of every provider and refresh event",
+				),
+				Test(
+					"Element/Sky/Test/NativeExtensionHostRPC.test.ts",
+					"splits sky://command/execute ownership so round-trip replies are answered once",
+				),
+				Test(
+					"Element/Sky/Test/StatusbarBridge.test.ts",
+					"leaves extension entries to stock MainThreadStatusBar",
+				),
+			],
+
+			Packaged_Probes:&[
+				Probe(
+					"conformance-dom-identity",
+					"dom.ids.unique",
+					PROBE_EVIDENCE,
+					ASSERTION_NEGATIVE,
+				),
+				Probe(
+					"conformance-scm-git-changes",
+					"scm-provider-once",
+					PROBE_EVIDENCE,
+					CONFORMANCE_NEGATIVE,
+				),
+				Probe(
+					"conformance-language-providers",
+					"language-providers-unique",
+					PROBE_EVIDENCE,
+					CONFORMANCE_NEGATIVE,
+				),
+			],
+
+			Evidence:&[],
+
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Scenario.rs#Evaluates_Conformance_Invariants",
+				),
+				Scenario_Control("runner-negative-control"),
+			],
+		},
+		Row {
+			ID:"probe.runtime-attach",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The attach-only runtime probe reaches DebugREPL, the mounted workbench, CDP and the extension-host log without launching a process.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Definition/RuntimeProbe.toml",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_PARSE_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_RUNTIME_ATTACH,
+
+			Evidence:&[],
+
+			Negative_Controls:RUNNER_NEGATIVE,
+		},
+		Row {
+			ID:"probe.production-parity-plan",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The production-parity plan inspects the package, extension directory, launch environment and log pointer and reports without launching.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Definition/ProductionParityPlan.toml",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:&[Test(
+				SCENARIO_TESTS_FILE,
+				"Builds_And_Validates_The_Parity_Environment",
+			)],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_PRODUCTION_PARITY,
+
+			Evidence:&[],
+
+			Negative_Controls:RUNNER_NEGATIVE,
+		},
+		Row {
+			ID:"ui.status-item-once",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Exactly one status item has the canonical id, visible text, accessible name and codicon.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#StatusItemOnce",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_STATUS_ITEM,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.statusbar-duplicates-absent",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"No duplicate non-empty aria label, title, text or id exists across status items.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#StatusbarDuplicatesAbsent",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_STATUSBAR_DUPLICATES,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.dom-ids-unique",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Workbench DOM ids are present and unique, and required workbench part ids appear exactly once.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#DomIDsUnique",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_DOM_IDS,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.scm-provider-once",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Exactly one SCM provider is observed across service counts, context key, repository rows, handles and DOM rows.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#ScmProviderOnce",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_SCM_PROVIDER,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.scm-rows-match-git",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"SCM resource rows match the real Git porcelain status multiset.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#ScmRowsMatchGit",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_SCM_ROWS,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.git-action-round-trip",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"SCM Stage and Unstage round-trip against the real Git index.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#GitActionRoundTrip",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_GIT_ROUND_TRIP,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.edit-once",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"An extension edit is applied exactly once, with the expected marker, text and version delta.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#EditOnce",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[Test(
+				"Element/Sky/Test/EditorStateSingleWriter.test.ts",
+				"skips legacy active/visible/tab forwarders but still applies text edits",
+			)],
+
+			Packaged_Probes:PROBE_EDIT_ONCE,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.format-once",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Formatting applies exactly once: exact formatted text, no leftover unformatted spelling, one status item and unique DOM ids.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#FormatOnce",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_FORMAT_ONCE,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.toast-once-per-request",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Exactly one toast per request is shown and exactly one ledger record exists.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#ToastOncePerRequest",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_TOAST_ONCE,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.dialog-once-per-request",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Exactly one dialog per request is shown and exactly one ledger record exists.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#DialogOncePerRequest",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_DIALOG_ONCE,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.command-executed-once",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"A registered command is executed exactly once per request.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#CommandExecutedOnce",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[Test(
+				"Element/Sky/Test/CommandsBridge.test.ts",
+				"executes round-trip payloads and resolves the command result",
+			)],
+
+			Packaged_Probes:PROBE_COMMAND_ONCE,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.language-providers-unique",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Every language provider registry has unique provider handles, unique selector+method tuples and no anonymous providers.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#LanguageProvidersUnique",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[Test(
+				"Element/Sky/Test/LanguageFeatures.test.ts",
+				"makes stock MainThreadLanguageFeatures the single owner of every provider and refresh event",
+			)],
+
+			Packaged_Probes:PROBE_LANGUAGE_PROVIDERS,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.extension-host-clean",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The extension-host log is present, run-scoped and clean, with zero failed activations, errors and duplicate registrations.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#ExtensionHostClean",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_EXTENSION_HOST_CLEAN,
+
+			Evidence:&[],
+
+			Negative_Controls:CONFORMANCE_NEGATIVE,
+		},
+		Row {
+			ID:"ui.package-binding",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The packaged executable hash, declared build hash, process id and effective extension root match the launch evidence.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#PackageBinding",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:&[
+				Test(SCENARIO_TESTS_FILE, "Evaluates_Conformance_Invariants"),
+				Test(SCENARIO_TESTS_FILE, "Evaluates_ProductionParity_Binding"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Scenario.rs#Evaluates_ProductionParity_Binding",
+			)],
+		},
+		Row {
+			ID:"ui.terminal-output",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Exactly one terminal instance exists and the expected output marker appears exactly once in its text and lines.",
+
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Definition/ConformanceTerminal.toml",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:SCENARIO_PARSE_TESTS,
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:PROBE_TERMINAL,
+
+			Evidence:&[],
+
+			Negative_Controls:ASSERTION_NEGATIVE,
+		},
+		Row {
+			ID:"bugclass.session-scope",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"Two restarts leave no stale handles, providers or terminal owners from either earlier session.",
+
+			Source:"Element/Common/tests/SessionScope.test.ts",
+
+			Structural_Gates:&[],
+
+			Unit_Tests:&[],
+
+			Vitest_Tests:&[Test(
+				"Element/Common/tests/SessionScope.test.ts",
+				"two restarts leave no stale handles, providers or terminal owners",
+			)],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Vitest_Control(
+				"Element/Common/tests/SessionScope.test.ts#two restarts leave no stale handles, providers or terminal owners",
+			)],
+		},
+		Row {
+			ID:"meta.verification-matrix",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The verification matrix schema, coverage and references are self-consistent and the gate is reachable from Gate::Fn and Validate::Registry.",
+
+			Source:"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
+
+			Structural_Gates:&[
+				Validator("verification-matrix"),
+				Gate("VerificationMatrixCheck"),
+			],
+
+			Unit_Tests:&[
+				Test(MATRIX_TESTS, "Every_Declared_Row_Has_A_Check"),
+				Test(MATRIX_TESTS, "Registry_Maps_Every_Registered_Validator"),
+				Test(MATRIX_TESTS, "Probe_Without_Negative_Control_Fails"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs#Probe_Without_Negative_Control_Fails",
+			)],
+		},
+	];
+
+	ROWS
+}
+
+/// Known bug-class rules with no effective registered check yet.
+pub fn Gaps() -> &'static [Gap] {
+	static GAPS:&[Gap] = &[
+		Gap {
+			ID:"bugclass.readiness-literals",
+
+			Statement:"Readiness timeout and retry literals resolve from the authored policy owners instead of raw timers.",
+
+			Module:"Element/Maintain/Configuration/Source/Validate/Check/Readiness_Literals.rs",
+
+			Reason:"Validator module exists but is not declared in Validate/Check.rs and not registered in Registry::Validators.",
+		},
+		Gap {
+			ID:"bugclass.port-channel-literals",
+
+			Statement:"Fixed ports and canonical channel wires come from generated owners instead of literals.",
+
+			Module:"Element/Maintain/Configuration/Source/Validate/Check/Port_Channel_Literals.rs",
+
+			Reason:"Validator module exists but is not declared in Validate/Check.rs and not registered in Registry::Validators.",
+		},
+		Gap {
+			ID:"bugclass.session-scope-gate",
+
+			Statement:"The session-scope validator is registered so module-level bridge and relay maps require registered session state and reset across restarts.",
+
+			Module:"Element/Maintain/Configuration/Source/Validate/Check/Session_Scope.rs",
+
+			Reason:"Validator module exists but is not registered; the Common SessionScope vitest is the only current check.",
+		},
+		Gap {
+			ID:"bugclass.execution-spawn",
+
+			Statement:"Raw spawn, runtime, pool and process construction live in Hosted::Execution, not per-Element sites.",
+
+			Module:"Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs",
+
+			Reason:"Validator module exists but is not declared in Validate/Check.rs and not registered in Registry::Validators.",
+		},
+		Gap {
+			ID:"bugclass.reload-lifecycle",
+
+			Statement:"Reload and restart flows use the ordered lifecycle owner phases.",
+
+			Module:"Element/Maintain/Configuration/Source/Validate/Check/Reload_Lifecycle.rs",
+
+			Reason:"Validator module exists but is not registered; the Mountain Lifecycle tests cover the owner, not the flow ratchet.",
+		},
+		Gap {
+			ID:"bugclass.generated-doc-links",
+
+			Statement:"Generated documentation paths and links resolve to existing owned artifacts.",
+
+			Module:"",
+
+			Reason:"No validator or unit test exists yet; tracked by the pending generated doc link/path validator task.",
+		},
+	];
+
+	GAPS
+}
+
+use super::Model::{
+	Control_Kind,
+	Evidence_Reference,
+	Gap,
+	Gate_Kind,
+	Gate_Reference,
+	Invariant_Kind,
+	Negative_Control,
+	Probe_Reference,
+	Row,
+	Test_Reference,
+};

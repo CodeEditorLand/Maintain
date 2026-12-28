@@ -36,6 +36,7 @@ pub fn Fn(Target:&super::Target::Struct) -> String {
 
 	Out.push_str(&format!(
 		"//! # {}\n//!\n//! ## Contract\n//!\n//! - `Const`: names projected from `Runtime::Walk::Skip`; do not edit.\n//!\n//! ## Limits\n//!\n//! - Thin projection of the shared fence; no per-owner names.\n\n",
+
 		Target.Header
 	));
 

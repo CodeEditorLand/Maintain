@@ -571,8 +571,8 @@ impl Client {
 		let Response = self.Send(
 			"Runtime.evaluate",
 			serde_json::json!({
-				"expression": Expression,
 				"awaitPromise": true,
+				"expression": Expression,
 				"returnByValue": true,
 				"timeout": Timeout.as_millis() as u64,
 			}),

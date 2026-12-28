@@ -21,6 +21,13 @@
 //! - `Rust::Fn(Input) -> String`: one Rust module with the typed `Vocabulary`
 //!   enum, the re-exported `Entry`/`View` read model and one folded enum with
 //!   `All`, `As_Str` and `Parse` (`LanguageID`); no file-level `use` block.
+//! - `ContextKey_Rust::Fn(Input) -> String`: the shared Rust context-key
+//!   catalog over the `ContextKey` vocabulary (count, sorted `CONTEXT_KEYS`
+//!   table and `Contains` binary search); no file-level `use` block.
+//! - `ContextKey_TypeScript::Fn(Input) -> String`: the matching shared
+//!   TypeScript catalog (count, sorted `ContextKeys` table and
+//!   `ContainsContextKey` binary search) so Rust and TS consume one generated
+//!   key set.
 //! - Deterministic: the same categories yield identical text and rows; no
 //!   timestamps.
 //!
@@ -28,8 +35,8 @@
 //!
 //! - Does not write the module or the store; `Vocabulary::Emit` owns both
 //!   through `Codegen::Engine::Emit::Write` and `Publish::Fn`.
-//! - Emits no TypeScript: the identifiers are consumed through the typed
-//!   Rust/store surface only.
+//! - Emits TypeScript only for the `ContextKey` catalog; the other identifier
+//!   vocabularies are consumed through the typed Rust/store surface only.
 
 /// One vocabulary passed to the renderers.
 pub struct Category<'a> {
@@ -270,6 +277,61 @@ pub mod Rust {
 	use super::super::Facts;
 }
 
+/// Render the shared Rust context-key catalog.
+pub fn ContextKey_Rust(Input:&Facts::Categories) -> String {
+	let mut Keys:Vec<&str> =
+		Input.ContextKey.iter().map(String::as_str).collect();
+
+	Keys.sort_unstable();
+
+	let mut Out = String::from(
+		"//! # ContextKey: generated shared context-key catalog for pinned upstream VS Code\n//!\n//! One sorted table of every context key declared by pinned upstream VS Code\n//! (`new RawContextKey('id', ...)`), projected from `Target/Knowledge.redb`\n//! `Upstream.ContributionContextKey` rows by `Maintain Codegen Identity`.\n//! Do not edit by hand.\n//!\n//! ## Contract\n//!\n//! - `CONTEXT_KEYS`: every declared context key id, sorted by exact string.\n//! - `Contains`: whether pinned upstream VS Code declares the context key id.\n\n",
+	);
+
+	Out.push_str(&format!(
+		"/// Number of context keys declared by pinned upstream VS Code.\npub const CONTEXT_KEY_COUNT:usize = {};\n\n/// Every declared context key id, sorted by exact string.\npub const CONTEXT_KEYS:&[&str] = &[\n",
+		Keys.len()
+	));
+
+	for Raw in &Keys {
+		Out.push_str(&format!("\t{Raw:?},\n"));
+	}
+
+	Out.push_str("];\n\n/// Whether pinned upstream VS Code declares the context key id.\npub fn Contains(ID:&str) -> bool {\n\tCONTEXT_KEYS.binary_search(&ID).is_ok()\n}\n");
+
+	Out
+}
+
+/// Render the shared TypeScript context-key catalog.
+pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
+	let mut Keys:Vec<&str> =
+		Input.ContextKey.iter().map(String::as_str).collect();
+
+	Keys.sort_unstable();
+
+	let mut Out = String::from(
+		"/**\n * # ContextKey: generated shared context-key catalog for pinned upstream VS Code\n *\n * One sorted table of every context key declared by pinned upstream VS Code\n * (`new RawContextKey('id', ...)`), projected from `Target/Knowledge.redb`\n * `Upstream.ContributionContextKey` rows by `Maintain Codegen Identity`.\n * Do not edit by hand.\n */\n\n",
+	);
+
+	Out.push_str(&format!(
+		"export const ContextKeyCount = {} as const;\n\n",
+		Keys.len()
+	));
+
+	Out.push_str("export const ContextKeys: readonly string[] = [\n");
+
+	for Raw in &Keys {
+		Out.push_str(&format!(
+			"\t{},\n",
+			serde_json::to_string(Raw).unwrap_or_else(|_| String::from("\"\""))
+		));
+	}
+
+	Out.push_str("];\n\n/** Whether pinned upstream VS Code declares the context key id. */\nexport function ContainsContextKey(ID: string): boolean {\n\tlet Low = 0;\n\tlet High = ContextKeys.length - 1;\n\twhile (Low <= High) {\n\t\tconst Middle = (Low + High) >>> 1;\n\t\tconst Value = ContextKeys[Middle];\n\t\tif (Value === undefined) return false;\n\t\tif (Value === ID) return true;\n\t\tif (Value < ID) Low = Middle + 1;\n\t\telse High = Middle - 1;\n\t}\n\treturn false;\n}\n");
+
+	Out
+}
+
 /// The typed `Vocabulary` enum, its accessors and the read-model re-export.
 fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	let Stored = Stored(Input);
@@ -438,6 +500,45 @@ mod Test {
 		assert!(Text.ends_with(
 			"pub use crate::Vocabulary::{Entry::Entry, View::View};\n"
 		));
+	}
+
+	#[test]
+	fn ContextKey_Catalog_Is_Sorted_And_Shared() {
+		let Input = Facts::Categories {
+			ContextKey:vec![
+				"zeta".to_string(),
+				"alpha".to_string(),
+				"alpha ".to_string(),
+			],
+
+			..Facts::Categories::default()
+		};
+
+		let Rust_Text = ContextKey_Rust(&Input);
+
+		let TypeScript_Text = ContextKey_TypeScript(&Input);
+
+		assert!(Rust_Text.contains("pub const CONTEXT_KEY_COUNT:usize = 3;"));
+
+		assert!(Rust_Text.contains("pub fn Contains(ID:&str) -> bool"));
+
+		assert!(
+			Rust_Text.contains("\t\"alpha\",\n\t\"alpha \",\n\t\"zeta\",\n")
+		);
+
+		assert!(
+			TypeScript_Text
+				.contains("export const ContextKeyCount = 3 as const;")
+		);
+
+		assert!(TypeScript_Text.contains(
+			"export function ContainsContextKey(ID: string): boolean"
+		));
+
+		assert!(
+			TypeScript_Text
+				.contains("\t\"alpha\",\n\t\"alpha \",\n\t\"zeta\",\n")
+		);
 	}
 }
 

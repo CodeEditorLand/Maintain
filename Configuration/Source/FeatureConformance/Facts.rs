@@ -169,6 +169,7 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 /// snapshot row disagrees with the registry or the fork scan fails.
 pub fn From_Core(
 	Core:&crate::FeatureCore::Model::Core,
+
 	Root:&Path,
 ) -> Result<Struct, String> {
 	let Features:Vec<Feature> = Core

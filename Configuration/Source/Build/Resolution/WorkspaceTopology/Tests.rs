@@ -60,12 +60,16 @@ fn Splice_Replaces_Nested_Json_Member_And_Keeps_External_Entries() {
 	.expect("replace nested member");
 
 	assert!(Replaced.contains("\"external\": \"1.2.3\""), "{Replaced}");
+
 	assert!(
 		Replaced.contains("\"@codeeditorland/common\": \"0.0.1\""),
 		"{Replaced}"
 	);
+
 	assert!(Replaced.contains("\"strict\": true"), "{Replaced}");
+
 	assert!(Replaced.contains("\"@New/*\": [\"./New/*\"]"), "{Replaced}");
+
 	assert!(!Replaced.contains("@Old/*"), "{Replaced}");
 
 	let Parsed:serde_json::Value =
@@ -127,11 +131,14 @@ fn Splice_Extracts_And_Replaces_Marked_Alias_Block() {
 	.expect("marked block present");
 
 	assert!(Replaced.contains("\"@New\": New,"), "{Replaced}");
+
 	assert!(!Replaced.contains("@Old"), "{Replaced}");
+
 	assert!(
 		Replaced.contains("// <workspace-topology:alias:begin>"),
 		"{Replaced}"
 	);
+
 	assert!(
 		Replaced.contains("// <workspace-topology:alias:end>"),
 		"{Replaced}"

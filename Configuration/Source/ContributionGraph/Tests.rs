@@ -490,9 +490,24 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 
 	let Full = super::Render::TypeScript(&Graph);
 
-	assert!(Full.contains("export const MODULES"));
+	assert!(Full.contains("export const DIGEST"));
 
-	assert!(Full.len() > Compact.len());
+	assert!(Full.contains("export const COUNTS"));
+
+	assert!(Full.contains("export interface CommandRow"));
+
+	for Table in [
+		"export const COMMANDS",
+		"export const MODULES",
+		"export const EXTENSIONS",
+		"export const ORPHANS",
+		"export function IsLive(",
+	] {
+		assert!(
+			!Full.contains(Table),
+			"full projection must not compile in row table `{Table}`"
+		);
+	}
 }
 
 fn Candidate(Kind:&str, ID:&str, Confidence:&str) -> PruneCandidate {

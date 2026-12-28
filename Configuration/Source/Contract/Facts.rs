@@ -53,10 +53,15 @@ fn Array_Of(Inner:Type_Expr) -> Type_Expr {
 fn Field_(Name:&str, Type:Type_Expr) -> Field {
 	Field {
 		Name:Name.to_string(),
+
 		Type,
+
 		Optional:false,
+
 		Nullable:false,
+
 		Alias:Vec::new(),
+
 		Doc:String::new(),
 	}
 }
@@ -84,8 +89,11 @@ fn Alias_(mut Field:Field, Aliases:&[&str]) -> Field {
 fn Pin_Of(Kind:&str, File:&str, Name:&str, Anchor:&str) -> Pin {
 	Pin {
 		Kind:Kind.to_string(),
+
 		File:File.to_string(),
+
 		Name:Name.to_string(),
+
 		Anchor:Anchor.to_string(),
 	}
 }
@@ -113,31 +121,42 @@ pub fn Types() -> Vec<Type_Def> {
 	let mut Types = vec![
 		Type_Def {
 			Name:String::from("AccessibilityInformation"),
+
 			Contract:String::from("StatusBar"),
+
 			Kind:String::from("struct"),
+
 			Doc:String::from(
 				"Upstream IAccessibilityInformation carried by a status bar entry.",
 			),
+
 			Pins:vec![Pin_Of(
 				"upstream-type",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
 				"IAccessibilityInformation",
 				"",
 			)],
+
 			Fields:vec![
 				Field_("label", Primitive("string")),
 				Optional_("role", Primitive("string")),
 			],
+
 			Items:Vec::new(),
 		},
 		Type_Def {
 			Name:String::from("StatusBarItemDTO"),
+
 			Contract:String::from("StatusBar"),
+
 			Kind:String::from("struct"),
+
 			Doc:String::from(
 				"Upstream StatusBarItemDto: one static status bar entry sent from the extension host.",
 			),
+
 			Pins:vec![Upstream_Pin("StatusBarItemDto")],
+
 			Fields:vec![
 				Field_("entryId", Primitive("string")),
 				Field_("alignLeft", Primitive("boolean")),
@@ -151,21 +170,27 @@ pub fn Types() -> Vec<Type_Def> {
 					Reference("AccessibilityInformation"),
 				),
 			],
+
 			Items:Vec::new(),
 		},
 		Type_Def {
 			Name:String::from("StatusBarEntryPayload"),
+
 			Contract:String::from("StatusBar"),
+
 			Kind:String::from("struct"),
+
 			Doc:String::from(
 				"sky://statusbar/set-entry payload emitted by Mountain and read by Sky Bridge/InstallStatusbar. The id has three historical wire spellings; id is canonical and handle/entryID are decode-only aliases.",
 			),
+
 			Pins:vec![Pin_Of(
 				"emit-keys",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
 				"",
 				"\"sky://statusbar/set-entry\",",
 			)],
+
 			Fields:vec![
 				Alias_(
 					Documented(
@@ -193,31 +218,44 @@ pub fn Types() -> Vec<Type_Def> {
 				Optional_("backgroundColor", Primitive("json")),
 				Optional_("accessibilityInformation", Primitive("json")),
 			],
+
 			Items:Vec::new(),
 		},
 		Type_Def {
 			Name:String::from("SCMGroupFeatures"),
+
 			Contract:String::from("SourceControl"),
+
 			Kind:String::from("struct"),
+
 			Doc:String::from(
 				"Upstream SCMGroupFeatures: optional feature flags of one source control resource group.",
 			),
+
 			Pins:vec![Upstream_Pin("SCMGroupFeatures")],
+
 			Fields:vec![
 				Optional_("hideWhenEmpty", Primitive("boolean")),
 				Optional_("contextValue", Primitive("string")),
 			],
+
 			Items:Vec::new(),
 		},
 		Type_Def {
 			Name:String::from("SCMRawResource"),
+
 			Contract:String::from("SourceControl"),
+
 			Kind:String::from("tuple"),
+
 			Doc:String::from(
 				"Upstream SCMRawResource: the 10-slot positional resource tuple carried by $registerGroups and $spliceResourceStates. Slot names come from the upstream comments; UriComponents, ThemeIcon, ICommandDto and IMarkdownString are opaque JSON owned by other codecs.",
 			),
+
 			Pins:vec![Upstream_Tuple_Pin("SCMRawResource")],
+
 			Fields:Vec::new(),
+
 			Items:vec![
 				Field_("handle", Primitive("number")),
 				Field_("resourceUri", Primitive("json")),
@@ -236,13 +274,19 @@ pub fn Types() -> Vec<Type_Def> {
 		},
 		Type_Def {
 			Name:String::from("SCMRawResourceSplice"),
+
 			Contract:String::from("SourceControl"),
+
 			Kind:String::from("tuple"),
+
 			Doc:String::from(
 				"Upstream SCMRawResourceSplice: [start, deleteCount, resources].",
 			),
+
 			Pins:vec![Upstream_Tuple_Pin("SCMRawResourceSplice")],
+
 			Fields:Vec::new(),
+
 			Items:vec![
 				Field_("start", Primitive("number")),
 				Field_("deleteCount", Primitive("number")),
@@ -251,13 +295,19 @@ pub fn Types() -> Vec<Type_Def> {
 		},
 		Type_Def {
 			Name:String::from("SCMRawResourceSplices"),
+
 			Contract:String::from("SourceControl"),
+
 			Kind:String::from("tuple"),
+
 			Doc:String::from(
 				"Upstream SCMRawResourceSplices: [handle, splices].",
 			),
+
 			Pins:vec![Upstream_Tuple_Pin("SCMRawResourceSplices")],
+
 			Fields:Vec::new(),
+
 			Items:vec![
 				Field_("handle", Primitive("number")),
 				Field_("splices", Array_Of(Reference("SCMRawResourceSplice"))),
@@ -265,13 +315,19 @@ pub fn Types() -> Vec<Type_Def> {
 		},
 		Type_Def {
 			Name:String::from("SCMGroupRegistration"),
+
 			Contract:String::from("SourceControl"),
+
 			Kind:String::from("tuple"),
+
 			Doc:String::from(
 				"One group entry of the upstream MainThreadSCMShape.$registerGroups groups tuple: [handle, id, label, SCMGroupFeatures, multiDiffEditorEnableViewChanges].",
 			),
+
 			Pins:Vec::new(),
+
 			Fields:Vec::new(),
+
 			Items:vec![
 				Field_("handle", Primitive("number")),
 				Field_("id", Primitive("string")),
@@ -285,17 +341,22 @@ pub fn Types() -> Vec<Type_Def> {
 		},
 		Type_Def {
 			Name:String::from("SCMResourceGroupPayload"),
+
 			Contract:String::from("SourceControl"),
+
 			Kind:String::from("struct"),
+
 			Doc:String::from(
 				"sky://scm/updateGroup payload emitted by Mountain (Cocoon UpdateSCMGroup and Dispatch Sky replay). resourceStates holds legacy resource-state objects (resourceUri/decorations/...), not SCMRawResource tuples; tuple splices travel on the ext-host RPC.",
 			),
+
 			Pins:vec![Pin_Of(
 				"emit-keys",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
 				"",
 				"\"groupHandle\": format!(\"{}/{}\", ProviderHandle, GroupID),",
 			)],
+
 			Fields:vec![
 				Field_("groupHandle", Primitive("string")),
 				Field_("groupId", Primitive("string")),
@@ -303,44 +364,57 @@ pub fn Types() -> Vec<Type_Def> {
 				Field_("resourceStates", Array_Of(Primitive("json"))),
 				Nullable_("scmHandle", Primitive("number")),
 			],
+
 			Items:Vec::new(),
 		},
 		Type_Def {
 			Name:String::from("StorageEntryDTO"),
+
 			Contract:String::from("Storage"),
+
 			Kind:String::from("struct"),
+
 			Doc:String::from(
 				"One stored key/value pair (Common Storage::DTO::StorageEntry::Struct, camelCase wire). value is arbitrary JSON (the Memento payload).",
 			),
+
 			Pins:vec![Pin_Of(
 				"rust-dto",
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
 				"",
 				"",
 			)],
+
 			Fields:vec![
 				Field_("key", Primitive("string")),
 				Field_("value", Primitive("json")),
 			],
+
 			Items:Vec::new(),
 		},
 		Type_Def {
 			Name:String::from("StorageChangeEventDTO"),
+
 			Contract:String::from("Storage"),
+
 			Kind:String::from("struct"),
+
 			Doc:String::from(
 				"Keys changed in one storage scope (Common Storage::DTO::StorageChangeEvent::Struct, camelCase wire).",
 			),
+
 			Pins:vec![Pin_Of(
 				"rust-dto",
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
 				"",
 				"",
 			)],
+
 			Fields:vec![
 				Field_("isGlobalScope", Primitive("boolean")),
 				Field_("keys", Array_Of(Primitive("string"))),
 			],
+
 			Items:Vec::new(),
 		},
 	];
@@ -411,8 +485,11 @@ pub fn Schema_Digest(Types:&[Type_Def]) -> String {
 
 fn Check_Type_Expr(
 	Owner:&str,
+
 	Type:&Type_Expr,
+
 	Names:&[&str],
+
 	Problems:&mut Vec<String>,
 ) {
 	match Type {
@@ -582,8 +659,11 @@ fn Strip_Block_Comments(Text:&str) -> String {
 
 fn Balanced(
 	Text:&str,
+
 	Open_Index:usize,
+
 	Open:u8,
+
 	Close:u8,
 ) -> Result<String, String> {
 	let Bytes = Text.as_bytes();
@@ -962,7 +1042,9 @@ fn Extract_Attr_String(Attr:&str, Key:&str) -> Option<String> {
 
 fn Rust_Wire_Name(
 	Name:&str,
+
 	Rename_All:Option<&str>,
+
 	Rename:Option<&str>,
 ) -> String {
 	if let Some(Explicit) = Rename {

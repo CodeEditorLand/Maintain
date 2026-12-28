@@ -2319,7 +2319,8 @@ fn acronym_owner_fn_is_byte_identical_and_validator_mappings_match() {
 }
 
 #[test]
-fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline() {
+fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline()
+ {
 	use Check::Silent_Failure::{Baseline_Relative, Run};
 
 	let Fixture = Scratch("silent-failure");

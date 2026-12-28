@@ -635,7 +635,9 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 	let mut Seen_Paths:BTreeSet<String> = BTreeSet::new();
 
 	let Push_Entry = |Existing:&mut Vec<Log_Entry>,
+
 	                  Seen_Paths:&mut BTreeSet<String>,
+
 	                  Entry:Option<Log_Entry>| {
 		if let Some(Entry) = Entry {
 			let Key = Resolve(&Entry.Path).to_ascii_lowercase();

@@ -15,8 +15,8 @@
 //!   `Store::Derived::Publish::Fn`; `Publish(Root)` derives read-only and
 //!   publishes.
 //! - `Read_Plan` / `Read_State` rebuild the typed `serde_json::Value` from the
-//!   stored rows (containers, arrays in index order, object keys unescaped);
-//!   an absent store or absent kind yields `None`.
+//!   stored rows (containers, arrays in index order, object keys unescaped); an
+//!   absent store or absent kind yields `None`.
 //! - `Value_From_Rows` is pure and shared by both readers and by the parity
 //!   checks.
 //!
@@ -42,6 +42,7 @@ pub fn Store_Path(Root:&Path) -> PathBuf {
 
 fn Column(
 	Name:&str,
+
 	Value:Store::Derived::Value::Enum,
 ) -> Store::Derived::Column::Type {
 	Store::Derived::Column::Type { Name:Name.to_string(), Value }
@@ -61,26 +62,35 @@ fn Unescape(Segment:&str) -> String {
 
 fn Flatten(
 	Kind:Store::Derived::Kind::Enum,
+
 	Provenance:&str,
+
 	Source_Digest:&str,
+
 	Section:&str,
+
 	Path:&str,
+
 	Value:&Value,
+
 	Out:&mut Vec<Store::Derived::Row::Type>,
 ) {
 	let Row = |Values:Vec<Store::Derived::Column::Type>| {
 		Store::Derived::Row::Type {
 			Kind,
+
 			Key:Path.to_string(),
+
 			Values,
+
 			Provenance:Provenance.to_string(),
+
 			Source_Digest:Source_Digest.to_string(),
 		}
 	};
 
-	let Base = || {
-		vec![Text_Column("Section", Section), Text_Column("Path", Path)]
-	};
+	let Base =
+		|| vec![Text_Column("Section", Section), Text_Column("Path", Path)];
 
 	match Value {
 		Value::Object(Map_Value) => {
@@ -142,7 +152,8 @@ fn Flatten(
 
 			Values.push(Text_Column("Kind", "Flag"));
 
-			Values.push(Column("Flag", Store::Derived::Value::Enum::Flag(*Flag)));
+			Values
+				.push(Column("Flag", Store::Derived::Value::Enum::Flag(*Flag)));
 
 			Out.push(Row(Values));
 		},
@@ -182,21 +193,16 @@ fn Flatten(
 
 fn Rows_Of(
 	Kind:Store::Derived::Kind::Enum,
+
 	Provenance:&str,
+
 	Source_Digest:&str,
+
 	Root_Value:&Value,
 ) -> Vec<Store::Derived::Row::Type> {
 	let mut Out:Vec<Store::Derived::Row::Type> = Vec::new();
 
-	Flatten(
-		Kind,
-		Provenance,
-		Source_Digest,
-		"Root",
-		"$",
-		Root_Value,
-		&mut Out,
-	);
+	Flatten(Kind, Provenance, Source_Digest, "Root", "$", Root_Value, &mut Out);
 
 	Out
 }
@@ -204,6 +210,7 @@ fn Rows_Of(
 /// Typed rows of the derived DCE plan.
 pub fn Plan_Rows(
 	Plan:&Value,
+
 	Plan_Digest:&str,
 ) -> Vec<Store::Derived::Row::Type> {
 	Rows_Of(
@@ -217,6 +224,7 @@ pub fn Plan_Rows(
 /// Typed rows of the derived DCE state.
 pub fn State_Rows(
 	State:&Value,
+
 	Plan_Digest:&str,
 ) -> Vec<Store::Derived::Row::Type> {
 	Rows_Of(
@@ -229,10 +237,7 @@ pub fn State_Rows(
 
 fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 	let Get = |Name:&str| -> Option<&Store::Derived::Value::Enum> {
-		Row.Values
-			.iter()
-			.find(|Each| Each.Name == Name)
-			.map(|Each| &Each.Value)
+		Row.Values.iter().find(|Each| Each.Name == Name).map(|Each| &Each.Value)
 	};
 
 	let Kind = match Get("Kind") {
@@ -242,43 +247,53 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 	};
 
 	match Kind {
-		"Text" => match Get("Text") {
-			Some(Store::Derived::Value::Enum::Text(Text)) => {
-				Some(Value::String(Text.clone()))
-			},
+		"Text" => {
+			match Get("Text") {
+				Some(Store::Derived::Value::Enum::Text(Text)) => {
+					Some(Value::String(Text.clone()))
+				},
 
-			_ => None,
+				_ => None,
+			}
 		},
 
-		"Flag" => match Get("Flag") {
-			Some(Store::Derived::Value::Enum::Flag(Flag)) => {
-				Some(Value::Bool(*Flag))
-			},
+		"Flag" => {
+			match Get("Flag") {
+				Some(Store::Derived::Value::Enum::Flag(Flag)) => {
+					Some(Value::Bool(*Flag))
+				},
 
-			_ => None,
+				_ => None,
+			}
 		},
 
-		"Number" => match Get("Number") {
-			Some(Store::Derived::Value::Enum::Unsigned(Number_Value)) => {
-				Some(Value::Number(Number::from(*Number_Value)))
-			},
+		"Number" => {
+			match Get("Number") {
+				Some(Store::Derived::Value::Enum::Unsigned(Number_Value)) => {
+					Some(Value::Number(Number::from(*Number_Value)))
+				},
 
-			_ => None,
+				_ => None,
+			}
 		},
 
-		"NumberText" => match Get("Text") {
-			Some(Store::Derived::Value::Enum::Text(Text)) => {
-				Text.parse::<i64>()
-					.ok()
-					.map(|Number_Value| Value::Number(Number::from(Number_Value)))
-					.or_else(|| {
-						Text.parse::<f64>().ok().and_then(|Float| {
-							Number::from_f64(Float).map(Value::Number)
+		"NumberText" => {
+			match Get("Text") {
+				Some(Store::Derived::Value::Enum::Text(Text)) => {
+					Text.parse::<i64>()
+						.ok()
+						.map(|Number_Value| {
+							Value::Number(Number::from(Number_Value))
 						})
-					})
-			},
+						.or_else(|| {
+							Text.parse::<f64>().ok().and_then(|Float| {
+								Number::from_f64(Float).map(Value::Number)
+							})
+						})
+				},
 
-			_ => None,
+				_ => None,
+			}
 		},
 
 		"Null" => Some(Value::Null),
@@ -300,17 +315,18 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 	let mut Nodes:BTreeMap<String, Node> = BTreeMap::new();
 
 	for Row in Rows {
-		let Kind = Row
-			.Values
-			.iter()
-			.find(|Each| Each.Name == "Kind")
-			.and_then(|Each| {
-				match &Each.Value {
-					Store::Derived::Value::Enum::Text(Text) => Some(Text.as_str()),
+		let Kind =
+			Row.Values.iter().find(|Each| Each.Name == "Kind").and_then(
+				|Each| {
+					match &Each.Value {
+						Store::Derived::Value::Enum::Text(Text) => {
+							Some(Text.as_str())
+						},
 
-					_ => None,
-				}
-			})?;
+						_ => None,
+					}
+				},
+			)?;
 
 		let Node_Value = match Kind {
 			"Object" => Node::Object(BTreeMap::new()),
@@ -331,7 +347,9 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 		}
 
 		let (Parent, Segment) = match Key.rsplit_once('/') {
-			Some((Parent, Segment)) => (Parent.to_string(), Segment.to_string()),
+			Some((Parent, Segment)) => {
+				(Parent.to_string(), Segment.to_string())
+			},
 
 			None => continue,
 		};
@@ -345,7 +363,9 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 
 	fn Build(
 		Path:&str,
+
 		Nodes:&BTreeMap<String, Node>,
+
 		Children:&BTreeMap<String, Vec<(String, String)>>,
 	) -> Option<Value> {
 		let Children_Of = |At:&str| -> Vec<(String, String)> {
@@ -371,10 +391,7 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 				for (Segment, Child_Path) in Children_Of(Path) {
 					let Key = Unescape(&Segment);
 
-					Map_Value.insert(
-						Key,
-						Build(&Child_Path, Nodes, Children)?,
-					);
+					Map_Value.insert(Key, Build(&Child_Path, Nodes, Children)?);
 				}
 
 				Some(Value::Object(Map_Value))
@@ -389,6 +406,7 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 /// or the kind is absent.
 pub fn Read_Kind(
 	Root:&Path,
+
 	Kind:Store::Derived::Kind::Enum,
 ) -> Result<Option<Vec<Store::Derived::Row::Type>>, String> {
 	let Store_Path = Store_Path(Root);
@@ -441,8 +459,11 @@ pub fn Read_State(Root:&Path) -> Result<Option<Value>, String> {
 /// Publish plan and state rows into one store path.
 pub fn Publish_To(
 	Store_Path:&Path,
+
 	Plan:&Value,
+
 	State:&Value,
+
 	Plan_Digest:&str,
 ) -> Result<usize, String> {
 	let mut Rows = Plan_Rows(Plan, Plan_Digest);
@@ -451,7 +472,10 @@ pub fn Publish_To(
 
 	if let Some(Parent) = Store_Path.parent() {
 		std::fs::create_dir_all(Parent).map_err(|Why| {
-			format!("create derived store directory {}: {Why}", Parent.display())
+			format!(
+				"create derived store directory {}: {Why}",
+				Parent.display()
+			)
 		})?;
 	}
 
@@ -461,8 +485,11 @@ pub fn Publish_To(
 /// Publish plan and state rows into `Target/Knowledge.redb` below `Root`.
 pub fn Publish_Derived(
 	Root:&Path,
+
 	Plan:&Value,
+
 	State:&Value,
+
 	Plan_Digest:&str,
 ) -> Result<usize, String> {
 	Publish_To(&Store_Path(Root), Plan, State, Plan_Digest)

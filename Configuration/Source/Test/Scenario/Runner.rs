@@ -502,6 +502,7 @@ fn Is_Ready(Value:&Value) -> bool {
 /// created on first use.
 fn Log_Directory(
 	State:&mut State,
+
 	Context:&Context,
 ) -> Result<PathBuf, String> {
 	if let Some(Directory) = &State.Log_Directory {
@@ -776,7 +777,9 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			if let Some(Output) =
 				Arg(Step, Context, "output").filter(|Value| !Value.is_empty())
 			{
-				if let Err(Error_Text) = Write_Outcome(&Outcome, Path::new(&Output)) {
+				if let Err(Error_Text) =
+					Write_Outcome(&Outcome, Path::new(&Output))
+				{
 					return Error(Error_Text);
 				}
 			}
@@ -948,11 +951,11 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 					);
 
 					let Observation = serde_json::json!({
+						"elapsedMilliseconds": Reply.Elapsed_Milliseconds,
+						"error": &Reply.Error,
 						"ok": Reply.OK,
 						"raw": &Reply.Raw,
 						"value": &Reply.Value,
-						"error": &Reply.Error,
-						"elapsedMilliseconds": Reply.Elapsed_Milliseconds,
 					});
 
 					let Name = Arg_Or(Step, Context, "name", &Step.ID);
@@ -1036,10 +1039,10 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 					);
 
 					let Observation = serde_json::json!({
-						"ok": Reply.OK,
-						"value": &Reply.Value,
-						"raw": &Reply.Raw,
 						"error": &Reply.Error,
+						"ok": Reply.OK,
+						"raw": &Reply.Raw,
+						"value": &Reply.Value,
 					});
 
 					let Name = Arg_Or(Step, Context, "name", &Step.ID);
@@ -1133,10 +1136,10 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 					};
 
 					let Observation = serde_json::json!({
-						"ok": Evaluation.OK,
-						"value": &Evaluation.Value,
-						"type": &Evaluation.Type,
 						"error": &Evaluation.Error,
+						"ok": Evaluation.OK,
+						"type": &Evaluation.Type,
+						"value": &Evaluation.Value,
 					});
 
 					let Name = Arg_Or(Step, Context, "name", &Step.ID);
@@ -1190,10 +1193,10 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 					);
 
 					let Observation = serde_json::json!({
-						"status": Fetched.Status,
-						"ok": Fetched.OK,
 						"body": &Fetched.Body,
 						"json": &Fetched.JSON,
+						"ok": Fetched.OK,
+						"status": Fetched.Status,
 					});
 
 					let Name = Arg_Or(Step, Context, "name", &Step.ID);
@@ -1717,25 +1720,25 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 					.collect();
 
 				Recent.push(serde_json::json!({
-					"timestampMillis": Record.TimestampMillis,
-					"severity": Record.Severity.As_Str(),
 					"code": Record.Code.As_Str(),
-					"message": Record.Message,
 					"correlation": {
-						"sessionID": Record.Correlation.SessionID,
-						"runID": Record.Correlation.RunID,
 						"requestID": Record.Correlation.RequestID,
+						"runID": Record.Correlation.RunID,
+						"sessionID": Record.Correlation.SessionID,
 					},
 					"fields": Value::Object(Fields),
+					"message": Record.Message,
+					"severity": Record.Severity.As_Str(),
+					"timestampMillis": Record.TimestampMillis,
 				}));
 			}
 
 			let Observation = serde_json::json!({
-				"total": Snapshot.Total,
-				"dropped": Snapshot.Dropped,
-				"distinct": Snapshot.Distinct,
 				"counters": Value::Object(Counters),
+				"distinct": Snapshot.Distinct,
+				"dropped": Snapshot.Dropped,
 				"recent": Recent,
+				"total": Snapshot.Total,
 			});
 
 			let Observation_Name =
@@ -1798,8 +1801,8 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 					let Detail = serde_json::to_string(&serde_json::json!({
 						"environment": Environment,
-						"pass": Gate.Pass,
 						"failed": Gate.Failed,
+						"pass": Gate.Pass,
 					}))
 					.unwrap_or_else(|_| String::from("{}"));
 
@@ -1812,8 +1815,8 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 						Observation_Name,
 						serde_json::json!({
 							"environment": &Environment,
-							"pass": Gate.Pass,
 							"failed": &Gate.Failed,
+							"pass": Gate.Pass,
 						}),
 					);
 
@@ -1838,9 +1841,9 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				ProductionParity::Inspect_Package(Path::new(&Directory));
 
 			let Detail = serde_json::to_string(&serde_json::json!({
+				"builtinGitPresent": Package.get("builtinGitPresent"),
 				"directory": Package.get("directory"),
 				"executableExists": Package.get("executableExists"),
-				"builtinGitPresent": Package.get("builtinGitPresent"),
 			}))
 			.unwrap_or_else(|_| String::from("{}"));
 
@@ -1938,15 +1941,15 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				.unwrap_or_else(|| Untracked.clone());
 
 			let Planned = serde_json::json!({
-				"runDirectory": Run_Dir.display().to_string(),
-				"workspacePath": Workspace.display().to_string(),
 				"activeFilePath": Active.display().to_string(),
-				"modifiedFile": Modified,
-				"untrackedFile": Untracked,
-				"expectedChangedFiles": [Modified_Name, Untracked_Name],
 				"effectiveExtensionRoot": Effective,
+				"expectedChangedFiles": [Modified_Name, Untracked_Name],
 				"extensionMode": Mode,
 				"extensionSnapshotRequired": Snapshot,
+				"modifiedFile": Modified,
+				"runDirectory": Run_Dir.display().to_string(),
+				"untrackedFile": Untracked,
+				"workspacePath": Workspace.display().to_string(),
 			});
 
 			let Detail = Planned.to_string();
@@ -1985,8 +1988,8 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 						None => {
 							serde_json::json!({
-								"path": Located.Candidates.first(),
 								"exists": false,
+								"path": Located.Candidates.first(),
 							})
 						},
 					}
@@ -2004,14 +2007,16 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Expected_PID = match Arg(Step, Context, "expect_pid")
 				.filter(|Value| !Value.trim().is_empty())
 			{
-				Some(Text) => match Text.trim().parse::<u32>() {
-					Ok(Value) => Some(Value),
+				Some(Text) => {
+					match Text.trim().parse::<u32>() {
+						Ok(Value) => Some(Value),
 
-					Err(_) => {
-						return Error(format!(
-							"parity-report expect_pid `{Text}` is not a process id"
-						));
-					},
+						Err(_) => {
+							return Error(format!(
+								"parity-report expect_pid `{Text}` is not a process id"
+							));
+						},
+					}
 				},
 
 				None => None,
@@ -2023,14 +2028,16 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Process_ID = match Arg(Step, Context, "process_id")
 				.filter(|Value| !Value.trim().is_empty())
 			{
-				Some(Text) => match Text.trim().parse::<u32>() {
-					Ok(Value) => Some(Value),
+				Some(Text) => {
+					match Text.trim().parse::<u32>() {
+						Ok(Value) => Some(Value),
 
-					Err(_) => {
-						return Error(format!(
-							"parity-report process_id `{Text}` is not a process id"
-						));
-					},
+						Err(_) => {
+							return Error(format!(
+								"parity-report process_id `{Text}` is not a process id"
+							));
+						},
+					}
 				},
 
 				None => None,
@@ -2066,23 +2073,23 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Binding_Pass = Binding_Gate.Pass;
 
 			let Report_Value = serde_json::json!({
-				"schema": ProductionParity::SCHEMA,
-				"lane": ProductionParity::LANE,
-				"mode": "plan",
-				"generatedAt": Generated_At,
-				"launchExecuted": false,
-				"package": Package_Value,
+				"extensionHostLog": Extension_Host_Log,
 				"extensionSource": Extension_Value,
-				"plannedRun": State.Planned_Run.clone().unwrap_or(Value::Null),
+				"gate": {
+					"note": "Plan only: no Mountain.exe was launched, no user state was touched, and no gate was evaluated. Run --launch for a real gate report.",
+					"pass": Value::Null,
+				},
+				"generatedAt": Generated_At,
+				"lane": ProductionParity::LANE,
 				"launchEnvironment": Environment,
 				"launchEnvironmentValidation": Validation,
-				"extensionHostLog": Extension_Host_Log,
-				"packageBinding": Binding_Gate.Value,
-				"gate": {
-					"pass": Value::Null,
-					"note": "Plan only: no Mountain.exe was launched, no user state was touched, and no gate was evaluated. Run --launch for a real gate report.",
-				},
+				"launchExecuted": false,
 				"limitations": ProductionParity::Limitations(),
+				"mode": "plan",
+				"package": Package_Value,
+				"packageBinding": Binding_Gate.Value,
+				"plannedRun": State.Planned_Run.clone().unwrap_or(Value::Null),
+				"schema": ProductionParity::SCHEMA,
 			});
 
 			State

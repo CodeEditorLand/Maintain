@@ -360,14 +360,14 @@ impl Repository {
 		}
 
 		Ok(json!({
-			"name": self.Name,
-			"workspaceRoot": self.Path.display().to_string(),
+			"cachedPaths": Cached,
 			"headOid": Head,
+			"name": self.Name,
 			"porcelain": Porcelain,
 			"porcelainLines": Porcelain_Lines,
-			"cachedPaths": Cached,
 			"unstagedPaths": Unstaged,
 			"untrackedPaths": Untracked,
+			"workspaceRoot": self.Path.display().to_string(),
 			"worktreeExists": Worktree_Exists,
 		}))
 	}

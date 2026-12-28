@@ -1,4 +1,4 @@
-# Packaged conformance: real Git SCM provider ownership and stage/unstage round trip.
+# Packaged conformance: real Git SCM provider ownership, open/diff and stage/unstage round trip.
 #
 # Creates an isolated Git repository fixture through Fixture::Git
 # (Adapter::Process::Run -> Hosted::Process, verbatim args after `--`), reads
@@ -13,9 +13,9 @@
 
 Schema = "land.scenario-runner.scenario/1"
 ID = "conformance-scm-git-changes"
-Title = "Real packaged Git SCM ownership and stage/unstage outcomes"
+Title = "Real packaged Git SCM ownership, open/diff and stage/unstage outcomes"
 Adapter = "packaged-tauri-cdp"
-Description = "One git provider handle/id, real modified and untracked rows, and a real git stage/unstage round trip verified against Git porcelain."
+Description = "One git provider handle/id, real modified and untracked rows, real file open and diff editor outcomes, and a real git stage/unstage round trip verified against Git porcelain."
 
 [Metadata]
 lane = "conformance"
@@ -51,6 +51,20 @@ Area = "scm"
 Title = "Shared provider-once and exact Git porcelain row multiset invariants are hard gates"
 Action = "conformance-assert"
 Arguments = { invariants = '[{"id":"scm.provider.once","kind":"scm-provider-once","observation":"scm"},{"id":"scm.rows.match-git","kind":"scm-rows-match-git","observation":"scm","gitObservation":"git"}]' }
+
+[[Steps]]
+ID = "open-file"
+Area = "scm"
+Title = "Clicking the untracked Git resource row opens the real file editor"
+Action = "cdp-evaluate"
+Arguments = { name = "open-file", timeout_ms = "15000", expression = '(async()=>{const rows=[...document.querySelectorAll(".scm-view .monaco-list-row")];const row=rows.find((r)=>!/group/i.test(String(r.className||""))&&(r.textContent||"").includes("untracked-note.txt"));if(!row)return {rowFound:false,opened:false,activeTab:""};const label=row.querySelector(".label-name")||row;const rect=label.getBoundingClientRect();const opts={bubbles:true,cancelable:true,view:window,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2};label.dispatchEvent(new MouseEvent("mousedown",opts));label.dispatchEvent(new MouseEvent("mouseup",opts));label.dispatchEvent(new MouseEvent("click",opts));const start=Date.now();while(Date.now()-start<8000){const tab=document.querySelector(".tabs-container .tab.active .label-name");const text=(tab&&tab.textContent)||"";if(text.includes("untracked-note.txt"))return {rowFound:true,opened:true,activeTab:text};await new Promise((resolve)=>setTimeout(resolve,250));}const tab=document.querySelector(".tabs-container .tab.active .label-name");return {rowFound:true,opened:false,activeTab:(tab&&tab.textContent)||""};})()', assertions = '[{"id":"scm.open.file.opened","kind":"equal","path":"value.opened","expected":true},{"id":"scm.open.file.active-tab","kind":"predicate","path":"value.activeTab","operator":"contains","operand":"untracked-note.txt"}]' }
+
+[[Steps]]
+ID = "open-diff"
+Area = "scm"
+Title = "Clicking the modified Git resource row opens a real diff editor"
+Action = "cdp-evaluate"
+Arguments = { name = "open-diff", timeout_ms = "15000", expression = '(async()=>{const rows=[...document.querySelectorAll(".scm-view .monaco-list-row")];const row=rows.find((r)=>!/group/i.test(String(r.className||""))&&(r.textContent||"").includes("src/app.js"));if(!row)return {rowFound:false,present:false,visible:false,original:false,modified:false};const label=row.querySelector(".label-name")||row;const rect=label.getBoundingClientRect();const opts={bubbles:true,cancelable:true,view:window,clientX:rect.left+rect.width/2,clientY:rect.top+rect.height/2};label.dispatchEvent(new MouseEvent("mousedown",opts));label.dispatchEvent(new MouseEvent("mouseup",opts));label.dispatchEvent(new MouseEvent("click",opts));const start=Date.now();while(Date.now()-start<8000){const diff=document.querySelector(".monaco-diff-editor");const r=diff?diff.getBoundingClientRect():null;if(diff&&r&&r.width>0&&r.height>0&&diff.offsetParent!==null&&diff.querySelector(".editor.original .monaco-editor")&&diff.querySelector(".editor.modified .monaco-editor"))return {rowFound:true,present:true,visible:true,original:true,modified:true};await new Promise((resolve)=>setTimeout(resolve,250));}const diff=document.querySelector(".monaco-diff-editor");const r=diff?diff.getBoundingClientRect():null;return {rowFound:true,present:!!diff,visible:!!diff&&!!r&&r.width>0&&r.height>0&&diff.offsetParent!==null,original:!!diff&&!!diff.querySelector(".editor.original .monaco-editor"),modified:!!diff&&!!diff.querySelector(".editor.modified .monaco-editor")};})()', assertions = '[{"id":"scm.open.diff.editor","kind":"equal","path":"value.present","expected":true},{"id":"scm.open.diff.visible","kind":"equal","path":"value.visible","expected":true},{"id":"scm.open.diff.original","kind":"equal","path":"value.original","expected":true},{"id":"scm.open.diff.modified","kind":"equal","path":"value.modified","expected":true}]' }
 
 [[Steps]]
 ID = "stage"

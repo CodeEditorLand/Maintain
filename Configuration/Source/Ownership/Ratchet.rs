@@ -42,86 +42,128 @@ pub struct Entry {
 pub static Accepted:&[Entry] = &[
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Cocoon/Configuration/Generated/.Water_Emit.json",
+
 		Producer:"Water.Emit.Cocoon",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Exchange/Configuration/Generated/Catalog.json",
+
 		Producer:"Exchange.Catalog",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Exchange/Configuration/Generated/Generation.json",
+
 		Producer:"Exchange.Generation",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Maintain/Model/ImplementationState.json",
+
 		Producer:"Maintain.Derive.Implementation",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Mountain/Configuration/Generated/Water/.Water_Emit.json",
+
 		Producer:"Water.Emit.Emit",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Mountain/Configuration/Generated/Water/ILanguageFeaturesService.json",
+
 		Producer:"Water.Emit.Emit",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json",
+
 		Producer:"Maintain.Codegen.Sync",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+
 		Producer:"Maintain.Codegen.Sync",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
+
 		Producer:"Mountain.ReactorConformance",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Vine/Configuration/Generated/.Water_Emit.json",
+
 		Producer:"Water.Emit.Vine",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Water/Generated/Water/ILanguageFeaturesService.json",
+
 		Producer:"Water.Surface",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"InternalJSONArtifact",
+
 		Path:"Element/Water/Summary.json",
+
 		Producer:"Water.Emit.Summary",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"MissingArtifact",
+
 		Path:"Element/Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts",
+
 		Producer:"Maintain.DecisionPolicy",
+
 		Consumer:"",
 	},
 	Entry {
 		Kind:"MissingArtifact",
+
 		Path:"Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.rs",
+
 		Producer:"Maintain.DecisionPolicy",
+
 		Consumer:"",
 	},
 ];

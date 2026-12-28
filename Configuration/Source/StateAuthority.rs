@@ -742,8 +742,6 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	let Diagnostics =
 		Read(Root, &format!("{BridgeDirectory}/InstallDiagnostics.ts"))?;
 
-	let Scm = Read(Root, &format!("{BridgeDirectory}/InstallSCM.ts"))?;
-
 	let Decorations = Read(
 		Root,
 		&format!("{BridgeDirectory}/InstallTasksAndDecorations.ts"),
@@ -773,14 +771,9 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	let DiagnosticsRegistrations =
 		NormalizeChannels(ScanRegistrations(&Diagnostics), &EventByChannel);
 
-	let ScmRegistrations =
-		NormalizeChannels(ScanRegistrations(&Scm), &EventByChannel);
-
 	let StatusbarChannels = DeriveChannels(&StatusbarRegistrations);
 
 	let DiagnosticsChannels = DeriveChannels(&DiagnosticsRegistrations);
-
-	let ScmChannels = DeriveChannels(&ScmRegistrations);
 
 	let StatusbarEntryChannels = [
 		"sky://statusbar/update",
@@ -846,11 +839,15 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		NativeRPC:true,
 	};
 
-	let LanguageGate =
-		GateFactOf(&LanguageFeatures, "NativeExtensionHostOwnsLanguageFeatures");
+	let LanguageGate = GateFactOf(
+		&LanguageFeatures,
+		"NativeExtensionHostOwnsLanguageFeatures",
+	);
 
-	let InlineGate =
-		GateFactOf(&InlineCompletions, "NativeExtensionHostOwnsInlineCompletions");
+	let InlineGate = GateFactOf(
+		&InlineCompletions,
+		"NativeExtensionHostOwnsInlineCompletions",
+	);
 
 	let mut Domains:Vec<DomainRow> = Vec::new();
 
@@ -895,82 +892,6 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	});
 
 	Domains.push(DomainRow {
-		Domain:"scm.repositories".to_string(),
-
-		Authority:"stock-renderer:MainThreadSCM (native RPC)".to_string(),
-
-		Services:ServiceFacts(&Services, &["SCM"]),
-
-		CocoonOwnership:None,
-
-		Projections:vec![Projection {
-			Component:"Sky".to_string(),
-
-			Path:format!("{BridgeDirectory}/InstallSCM.ts"),
-
-			Role:"diagnostic cel:scm:* DOM relay only; ISCMService provider registration is disabled".to_string(),
-
-			Gate:GateFact {
-				Symbol:"SkySCMAdapter.NativeProviderOwnsRepository".to_string(),
-
-				Expression:Some("SkySCMAdapter.NativeProviderOwnsRepository".to_string()),
-
-				Present:true,
-
-				NativeRPC:true,
-			},
-
-			TaskOwnerPredicate:None,
-		}],
-
-		Channels:ScmChannels.clone(),
-
-		DomMirrors:DomMirrorsFor(&ScmChannels, &EventByChannel, &DomMirrors),
-
-		RemovedSymbols:Vec::new(),
-
-		Mirrors:vec![
-			Mirror(&format!("{BridgeDirectory}/InstallSCM.ts"), "ISCMService.registerSCMProvider shim", "disabled (SkySCMAdapter.NativeProviderOwnsRepository; dead body pruned; diagnostic relay only)"),
-
-			Mirror(&format!("{BridgeDirectory}/InstallSCM.ts"), "SCMShimRegistry/SCMShimByHandle/SCMShimByRepository maps", "removed (dead body pruned; diagnostic relay only)"),
-		],
-
-		InstallSites:Vec::new(),
-	});
-
-	Domains.push(DomainRow {
-		Domain:"scm.quickDiff".to_string(),
-
-		Authority:"stock-renderer:MainThreadQuickDiff (native RPC)".to_string(),
-
-		Services:ServiceFacts(&Services, &["QuickDiff"]),
-
-		CocoonOwnership:None,
-
-		Projections:vec![Projection {
-			Component:"Sky".to_string(),
-
-			Path:format!("{BridgeDirectory}/InstallSCM.ts"),
-
-			Role:"cel:scm:quickDiff:* DOM relay; IQuickDiffService registration skipped under native RPC".to_string(),
-
-			Gate:GateFactOf(&Scm, "NativeExtensionHostOwnsQuickDiff"),
-
-			TaskOwnerPredicate:None,
-		}],
-
-		Channels:Vec::new(),
-
-		DomMirrors:Vec::new(),
-
-		RemovedSymbols:Vec::new(),
-
-		Mirrors:vec![Mirror(&format!("{BridgeDirectory}/InstallSCM.ts"), "IQuickDiffService.addQuickDiffProvider registration (primary/secondary/contributed)", "gated by NativeExtensionHostOwnsQuickDiff")],
-
-		InstallSites:Vec::new(),
-	});
-
-	Domains.push(DomainRow {
 		Domain:"diagnostics.markers".to_string(),
 
 		Authority:"stock-renderer:MainThreadDiagnostics for ext-host owners (native RPC); Mountain-native task owners ($) retained".to_string(),
@@ -979,7 +900,9 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 		CocoonOwnership:Some(CocoonFact(
 			"MainThreadDiagnosticsShape",
+
 			"StockRendererDiagnosticsMethods",
+
 			DiagnosticsMethods.clone(),
 		)),
 
@@ -1015,7 +938,9 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 		CocoonOwnership:Some(CocoonFact(
 			"MainThreadDecorationsShape",
+
 			"StockRendererDecorationsMethods",
+
 			DecorationMethods.clone(),
 		)),
 
@@ -1051,7 +976,9 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 		CocoonOwnership:Some(CocoonFact(
 			"MainThreadLanguageFeaturesShape",
+
 			"StockRendererLanguageMethods",
+
 			LanguageMethods.clone(),
 		)),
 
@@ -1100,6 +1027,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 				Symbol:"InstallLanguageFeatures".to_string(),
 
 				NativeGatePresent:LanguageFeatures.contains("IsNativeExtensionHostRPC")
+
 					|| LanguageFeatures.contains("NativeExtensionHostOwns()"),
 			},
 
@@ -1109,6 +1037,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 				Symbol:"InstallInlineCompletions".to_string(),
 
 				NativeGatePresent:InlineCompletions.contains("IsNativeExtensionHostRPC")
+
 					|| InlineCompletions.contains("NativeExtensionHostOwns()"),
 			},
 		],
@@ -1201,7 +1130,6 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		SkyEventPath.to_string(),
 		format!("{BridgeDirectory}/InstallStatusbar.ts"),
 		format!("{BridgeDirectory}/InstallDiagnostics.ts"),
-		format!("{BridgeDirectory}/InstallSCM.ts"),
 		format!("{BridgeDirectory}/InstallTasksAndDecorations.ts"),
 		format!("{BridgeDirectory}/InstallProgressTerminalWorkSpace.ts"),
 		format!("{BridgeDirectory}/InstallLanguageFeatures.ts"),
@@ -1318,6 +1246,7 @@ pub fn TypeScript(Output:&Output) -> String {
 /// Build the generated artifact under `Input.Root`.
 pub fn Artifacts(
 	Input:&Input,
+
 	Output:&Output,
 ) -> Vec<Hosted::Derivation::Artifact> {
 	vec![Hosted::Derivation::Artifact::New(
@@ -1329,6 +1258,7 @@ pub fn Artifacts(
 /// One typed column for a derived StateAuthority row.
 fn Column(
 	Name:&str,
+
 	Value:Store::Derived::Value::Enum,
 ) -> Store::Derived::Column::Type {
 	Store::Derived::Column::Type { Name:Name.to_string(), Value }
@@ -1372,8 +1302,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"UpstreamServices",
 					Store::Derived::Value::Enum::TextList(
-						Each
-							.Services
+						Each.Services
 							.iter()
 							.filter_map(|Service| {
 								Service.Upstream.as_ref().map(|Upstream| {
@@ -1389,8 +1318,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"Projections",
 					Store::Derived::Value::Enum::TextList(
-						Each
-							.Projections
+						Each.Projections
 							.iter()
 							.map(|Projection| {
 								format!(
@@ -1418,8 +1346,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"DomMirrors",
 					Store::Derived::Value::Enum::TextList(
-						Each
-							.DomMirrors
+						Each.DomMirrors
 							.iter()
 							.filter_map(|Mirror| {
 								Mirror.DomEvent.as_ref().map(|Event| {
@@ -1432,8 +1359,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"RemovedSymbols",
 					Store::Derived::Value::Enum::TextList(
-						Each
-							.RemovedSymbols
+						Each.RemovedSymbols
 							.iter()
 							.map(|Symbol| Symbol.Symbol.clone())
 							.collect(),
@@ -1442,8 +1368,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"Mirrors",
 					Store::Derived::Value::Enum::TextList(
-						Each
-							.Mirrors
+						Each.Mirrors
 							.iter()
 							.map(|Mirror| {
 								format!("{}={}", Mirror.Symbol, Mirror.Status)
@@ -1454,8 +1379,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"InstallSites",
 					Store::Derived::Value::Enum::TextList(
-						Each
-							.InstallSites
+						Each.InstallSites
 							.iter()
 							.map(|Site| {
 								format!(
@@ -1507,6 +1431,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 /// Publish typed StateAuthority rows to an explicit store path.
 pub fn Publish_To(
 	StorePath:&std::path::Path,
+
 	Output:&Output,
 ) -> Result<usize, String> {
 	let Rows = Rows(Output);
@@ -1560,7 +1485,6 @@ impl Hosted::Derivation::Domain for Domain {
 			SkyEventPath,
 			"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
 			"Element/Sky/Source/Function/Sky/Bridge/InstallDiagnostics.ts",
-			"Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts",
 			"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
 			"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
 			"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
@@ -1594,6 +1518,7 @@ impl Hosted::Derivation::Domain for Domain {
 
 	fn Artifacts(
 		Input:&Self::Input,
+
 		Output:&Self::Output,
 	) -> Vec<Hosted::Derivation::Artifact> {
 		Artifacts(Input, Output)

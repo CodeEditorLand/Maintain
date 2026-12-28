@@ -40,6 +40,7 @@ pub fn Projection_Texts(
 /// Build every owned file's expected text.
 pub fn Projected_Texts(
 	Root:&Path,
+
 	Map:&super::Model::Map,
 ) -> Result<Vec<(String, String)>, String> {
 	let mut Texts:Vec<(String, String)> = Vec::new();

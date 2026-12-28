@@ -46,6 +46,7 @@ fn Projection_Key(Key:&str) -> String { format!("Projection/{Key}") }
 fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
 	Store::Derived::Column::Type {
 		Name:Name.to_string(),
+
 		Value:Store::Derived::Value::Enum::Text(Value.to_string()),
 	}
 }
@@ -53,6 +54,7 @@ fn Text(Name:&str, Value:&str) -> Store::Derived::Column::Type {
 fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::Type {
 	Store::Derived::Column::Type {
 		Name:Name.to_string(),
+
 		Value:Store::Derived::Value::Enum::Flag(Value),
 	}
 }
@@ -60,21 +62,29 @@ fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::Type {
 fn List(Name:&str, Values:Vec<String>) -> Store::Derived::Column::Type {
 	Store::Derived::Column::Type {
 		Name:Name.to_string(),
+
 		Value:Store::Derived::Value::Enum::TextList(Values),
 	}
 }
 
 fn Row(
 	Key:String,
+
 	Values:Vec<Store::Derived::Column::Type>,
+
 	Provenance:&str,
+
 	Digest:&str,
 ) -> Store::Derived::Row::Type {
 	Store::Derived::Row::Type {
 		Kind:Store::Derived::Kind::Enum::FeatureGraph,
+
 		Key,
+
 		Values,
+
 		Provenance:Provenance.to_string(),
+
 		Source_Digest:Digest.to_string(),
 	}
 }
@@ -416,6 +426,7 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::Type> {
 
 fn Column_Text<'a>(
 	Row:&'a Store::Derived::Row::Type,
+
 	Name:&str,
 ) -> Option<&'a str> {
 	Row.Values.iter().find(|Each| Each.Name.as_str() == Name).and_then(|Each| {
@@ -677,7 +688,9 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 
 	InvariantRow {
 		ID:"graph-complete".to_string(),
+
 		Ok:Problems.is_empty(),
+
 		Detail:match Problems.is_empty() {
 			true => {
 				format!(
@@ -729,7 +742,9 @@ pub fn Profile_Cargo_Features(Core:&Core, Name:&str) -> Option<Vec<String>> {
 /// The strategy key of one feature row in the graph, or `None` when unknown.
 pub fn Feature_Strategy(
 	Core:&Core,
+
 	Owner:&str,
+
 	ID:&str,
 ) -> Option<&'static str> {
 	Core.Features

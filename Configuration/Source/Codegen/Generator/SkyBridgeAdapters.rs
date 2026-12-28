@@ -269,8 +269,11 @@ fn Parameters(
 
 fn Methods_For_Shape(
 	Shape:&str,
+
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+
 	ProtocolRows:&BTreeMap<String, (String, String, Option<bool>)>,
+
 	Errors:&mut Vec<String>,
 ) -> Vec<Method_Row> {
 	if !Facts.Shapes.iter().any(|Each| Each.Name == Shape) {
@@ -336,9 +339,13 @@ fn Render_Parameters(Parameters:&[Parameter_Row], Indent:&str) -> String {
 		.map(|Parameter| {
 			format!(
 				"{Indent}\t{{ \"Name\": {}, \"Type\": {}, \"Optional\": {}, \"Rest\": {} }}",
+
 				Quote(&Parameter.Name),
+
 				Quote(&Parameter.Type),
+
 				Parameter.Optional,
+
 				Parameter.Rest,
 			)
 		})
@@ -495,7 +502,9 @@ fn Annotation(Type_Kind:&str) -> &'static str {
 
 fn Render_Decoder(
 	Family:&str,
+
 	Payload:&Value,
+
 	Errors:&mut Vec<String>,
 ) -> String {
 	let Name = Str(Payload, "Name");
@@ -597,8 +606,11 @@ export const {Decoder} = {Function};",
 
 fn Render_Family(
 	Family:&str,
+
 	Family_Policy:&Value,
+
 	Rows:&[Method_Row],
+
 	Errors:&mut Vec<String>,
 ) -> String {
 	let Shape = Str(Family_Policy, "Shape");
@@ -655,6 +667,7 @@ fn Render_Family(
 
 	Out.push_str(&format!(
 		"export const Sky{Family}Channels: readonly SkyBridgeChannelRow[] = [\n{}\n];\n\n",
+
 		Channel_Lines.join(",\n"),
 	));
 
@@ -748,6 +761,7 @@ export interface SkyLanguageFeatureProviderRow {{\n\
 }}\n\n\
 export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProviderRow[] = [\n{}\n];\n\n",
 			Keys.join(" | "),
+
 			Provider_Lines.join(",\n"),
 		));
 	}
@@ -812,6 +826,7 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 
 		Properties.push(format!(
 			"\tDecodeHandle: (Value: unknown): number | undefined => DecodeBridgeHandle(Value, [{}])",
+
 			Handle_Keys.join(", ")
 		));
 	}
@@ -839,7 +854,9 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 
 fn Render(
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+
 	Policy:&Value,
+
 	ProtocolRows:&BTreeMap<String, (String, String, Option<bool>)>,
 ) -> Result<String, String> {
 	if Policy.get("Schema").and_then(Value::as_str)
@@ -947,14 +964,23 @@ fn Render(
 // rows; the authored policy only names Sky channels, DOM relays, registry keys\n\
 // and payload field paths. Do not add hand rows here.\n\n",
 		Constants::Producer,
+
 		Constants::Producer,
+
 		Constants::Producer,
+
 		Constants::Facts,
+
 		Constants::Protocol,
+
 		Constants::Policy,
+
 		Constants::Schema,
+
 		Family_Shapes.join(", "),
+
 		Methods.len(),
+
 		Methods.iter().filter(|Row| Row.Registration()).count(),
 	));
 
@@ -1019,6 +1045,7 @@ export interface SkyBridgeAdaptersProvenance {\n\
 
 	Out.push_str(&format!(
 		"export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> = {{\n{}\n}};\n\n",
+
 		Method_Lines.join(",\n"),
 	));
 
@@ -1030,6 +1057,7 @@ export interface SkyBridgeAdaptersProvenance {\n\
 
 	Out.push_str(&format!(
 		"export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [\n{}\n];\n\n",
+
 		Registration_Lines.join(",\n"),
 	));
 

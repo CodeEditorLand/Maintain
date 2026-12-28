@@ -143,8 +143,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if New_Hits.is_empty() {
 		Out.Pass(
 			"no-raw-json-in-protocol-handlers",
+
 			&format!(
 				"{Scanned} protocol handler file(s) scanned; 0 new raw JSON parse tokens ({Legacy_Hits} legacy ratcheted in {} file(s))",
+
 				Active_Legacy_Files
 			),
 		);
@@ -157,8 +159,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Legacy_Hits > 0 {
 		Out.Info(
 			"legacy-raw-json",
+
 			&format!(
 				"{Legacy_Hits} raw JSON parse token(s) remain in {} legacy protocol file(s); migrate through the shared boundary runtime and delete the Legacy_Files row",
+
 				Active_Legacy_Files
 			),
 		);
@@ -170,6 +174,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Actual < *Expected {
 			Out.Info(
 				"legacy-raw-json-stale",
+
 				&format!(
 					"{Path}: {Actual} raw JSON parse token(s) remain, below the recorded ratchet {Expected}; lower the recorded count to {Actual}"
 				),
@@ -183,11 +188,17 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 /// Scan one family of handler roots for raw parse tokens.
 fn Collect(
 	Root:&std::path::Path,
+
 	Roots:&[&str],
+
 	Extensions:&[&str],
+
 	Tokens:&[&str],
+
 	New_Hits:&mut Vec<String>,
+
 	Legacy_Counts:&mut Vec<usize>,
+
 	Scanned:&mut usize,
 ) {
 	let Walk_Options = Walk_Options {
@@ -229,6 +240,7 @@ fn Collect(
 				for Hit in Hits.iter().skip(Expected) {
 					New_Hits.push(format!(
 						"{Relative}:{}: raw `{}` exceeds the recorded legacy ratchet of {Expected} hit(s) for this file; migrate through the shared boundary runtime",
+
 						Hit.Line, Hit.Token
 					));
 				}
@@ -239,6 +251,7 @@ fn Collect(
 			for Hit in Hits {
 				New_Hits.push(format!(
 					"{Relative}:{}: raw `{}` in a protocol handler; decode through the shared boundary runtime (or mark an intentional third-party bridge line `boundary-runtime`)",
+
 					Hit.Line, Hit.Token
 				));
 			}

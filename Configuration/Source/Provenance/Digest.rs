@@ -79,6 +79,7 @@ pub fn Resolve_Certificate_Row(
 	Root:&Path,
 ) -> impl Fn(
 	&Hosted::Certificate::DigestRow,
+
 	&Path,
 ) -> Option<Result<(String, u64), String>>
 + Sync

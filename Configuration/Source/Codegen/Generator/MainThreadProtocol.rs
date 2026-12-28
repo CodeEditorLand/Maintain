@@ -176,6 +176,7 @@ fn Bare_Method(Method:&str) -> &str {
 
 fn Is_Event_Like(
 	Method:&str,
+
 	Fact:&Store::Upstream::VSCodeProtocolMethod::Type,
 ) -> bool {
 	Fact.Event || Method.starts_with("$emit")
@@ -183,8 +184,11 @@ fn Is_Event_Like(
 
 fn Word_Parts(Text:&str) -> Vec<String> {
 	let mut Parts:Vec<String> = Vec::new();
+
 	let mut Current = String::new();
+
 	let Characters:Vec<char> = Text.chars().collect();
+
 	for (Position, Character) in Characters.iter().enumerate() {
 		if Character.is_ascii_uppercase()
 			&& Position > 0
@@ -193,50 +197,64 @@ fn Word_Parts(Text:&str) -> Vec<String> {
 		{
 			if !Current.is_empty() {
 				Parts.push(Current.clone());
+
 				Current.clear();
 			}
 		}
+
 		if Character.is_ascii_alphanumeric() {
 			Current.push(Character.to_ascii_lowercase());
 		}
 	}
+
 	if !Current.is_empty() {
 		Parts.push(Current);
 	}
+
 	Parts
 }
 
 fn Shape_Core(Shape:&str) -> String {
 	let Without_Prefix = Shape.strip_prefix("MainThread").unwrap_or(Shape);
+
 	let Without_Digits = Without_Prefix
 		.trim_end_matches(|Character:char| Character.is_ascii_digit());
+
 	Without_Digits.strip_suffix("Shape").unwrap_or(Without_Digits).to_string()
 }
 
 fn Object_Key(Shape:&str) -> String {
 	let Core = Shape_Core(Shape);
+
 	let Parts = Word_Parts(&Core);
+
 	if Parts.is_empty() { Core.to_ascii_lowercase() } else { Parts.join(".") }
 }
 
 fn Side_Effect_Of(
 	Method:&str,
+
 	Fact:&Store::Upstream::VSCodeProtocolMethod::Type,
+
 	Owner:&str,
 ) -> String {
 	if Owner == "Split" {
 		return "NonOverlapping".to_string();
 	}
+
 	if Is_Event_Like(Method, Fact) {
 		return "None".to_string();
 	}
+
 	let Lower = Bare_Method(Method).to_ascii_lowercase();
+
 	let Query = [
 		"get", "list", "search", "resolve", "compute", "count", "fetch",
 		"stat", "read", "check", "is", "has", "find", "query", "select",
 		"report", "provide", "tokens", "fileis", "as", "custom", "validate",
 		"trystart", "load", "lookup",
 	];
+
 	let Effect = [
 		"register",
 		"unregister",
@@ -305,11 +323,15 @@ fn Side_Effect_Of(
 		"split",
 		"join",
 	];
+
 	let Is_Query = Query.iter().any(|Prefix| Lower.starts_with(Prefix));
+
 	let Is_Effect = Effect.iter().any(|Prefix| Lower.starts_with(Prefix));
+
 	if Is_Query && !Is_Effect {
 		return "None".to_string();
 	}
+
 	if Owner == "Mountain" {
 		"MountainOnly".to_string()
 	} else {
@@ -319,15 +341,19 @@ fn Side_Effect_Of(
 
 fn Event_Forwarding_Of(
 	Event_Like:bool,
+
 	Owner:&str,
+
 	Has_Refresh:bool,
 ) -> String {
 	if !Event_Like {
 		return "None".to_string();
 	}
+
 	if Has_Refresh {
 		return "RefreshRoute".to_string();
 	}
+
 	if Owner == "StockRenderer" {
 		"RawOnly".to_string()
 	} else {
@@ -369,8 +395,10 @@ fn Validate_Refresh_Route(Key:&str, Route:&Value, Errors:&mut Vec<String>) {
 		Errors.push(format!(
 			"Ownership.RefreshRoutes.{Key}: Refresh must be an object with Feature, SkyChannel and MountainEffect"
 		));
+
 		return;
 	}
+
 	for Field in ["Feature", "SkyChannel", "MountainEffect"] {
 		if Str(Route, Field).is_empty() {
 			Errors.push(format!(
@@ -382,61 +410,82 @@ fn Validate_Refresh_Route(Key:&str, Route:&Value, Errors:&mut Vec<String>) {
 
 fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 	let Owner = Str(Row, "Owner");
+
 	let RawRelay =
 		Row.get("RawRelay").and_then(Value::as_bool).unwrap_or(false);
+
 	let MountainForward =
 		Row.get("MountainForward").and_then(Value::as_bool).unwrap_or(false);
+
 	let StockReply = Str(Row, "StockReply");
+
 	let MountainReply = Str(Row, "MountainReply");
+
 	let RequiresReplyRouting = Row
 		.get("RequiresReplyRouting")
 		.and_then(Value::as_bool)
 		.unwrap_or(false);
+
 	let SideEffect = Str(Row, "SideEffect");
+
 	let EventForwarding = Str(Row, "EventForwarding");
+
 	let Origin = Str(Row, "Origin");
+
 	let ObjectKey = Str(Row, "ObjectKey");
+
 	let Returns_Value = Str(Row, "ReturnType") != "void";
+
 	let EventLike = Row.get("Event").and_then(Value::as_bool).unwrap_or(false)
 		|| Str(Row, "Method").starts_with("$emit");
+
 	let Register =
 		Row.get("Register").and_then(Value::as_bool).unwrap_or(false);
+
 	if !IsOwner(&Owner) {
 		Errors.push(format!("contract for {Key}: invalid Owner {Owner}"));
 	}
+
 	if !matches!(StockReply.as_str(), "None" | "AwaitRenderer") {
 		Errors.push(format!(
 			"contract for {Key}: invalid StockReply {StockReply}"
 		));
 	}
+
 	if !matches!(MountainReply.as_str(), "None" | "RelayResult") {
 		Errors.push(format!(
 			"contract for {Key}: invalid MountainReply {MountainReply}"
 		));
 	}
+
 	if !Is_Valid_Side_Effect(&SideEffect) {
 		Errors.push(format!(
 			"contract for {Key}: invalid SideEffect {SideEffect}"
 		));
 	}
+
 	if !Is_Valid_Event_Forwarding(&EventForwarding) {
 		Errors.push(format!(
 			"contract for {Key}: invalid EventForwarding {EventForwarding}"
 		));
 	}
+
 	if !Is_Valid_Origin(&Origin) {
 		Errors.push(format!("contract for {Key}: invalid Origin {Origin}"));
 	}
+
 	if RawRelay != (Owner != "Mountain") {
 		Errors.push(format!(
 			"contract for {Key}: RawRelay must be true iff Owner is not Mountain"
 		));
 	}
+
 	if MountainForward != (Owner == "Mountain" || Owner == "Split") {
 		Errors.push(format!(
 			"contract for {Key}: MountainForward must be true iff Owner is Mountain or Split"
 		));
 	}
+
 	if StockReply == "AwaitRenderer"
 		&& !(Owner == "StockRenderer" && Returns_Value)
 	{
@@ -444,6 +493,7 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 			"contract for {Key}: StockReply AwaitRenderer requires a non-void ReturnType StockRenderer row"
 		));
 	}
+
 	if MountainReply == "RelayResult"
 		&& !(Owner == "Mountain" || Owner == "Split")
 	{
@@ -451,6 +501,7 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 			"contract for {Key}: MountainReply RelayResult requires a Mountain or Split row"
 		));
 	}
+
 	if RequiresReplyRouting
 		!= (StockReply == "AwaitRenderer"
 			|| (MountainReply == "RelayResult" && Returns_Value))
@@ -459,6 +510,7 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 			"contract for {Key}: RequiresReplyRouting disagrees with StockReply/MountainReply"
 		));
 	}
+
 	if RawRelay
 		&& MountainForward
 		&& !(Owner == "Split" && SideEffect == "NonOverlapping")
@@ -467,6 +519,7 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 			"contract for {Key}: RawRelay and MountainForward are both true without an explicit non-overlapping side-effect contract (Owner=Split, SideEffect=NonOverlapping)"
 		));
 	}
+
 	if Owner == "Split"
 		&& !(RawRelay && MountainForward && SideEffect == "NonOverlapping")
 	{
@@ -474,6 +527,7 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 			"contract for {Key}: Split requires RawRelay, MountainForward and SideEffect NonOverlapping"
 		));
 	}
+
 	if Owner == "StockRenderer"
 		&& !matches!(SideEffect.as_str(), "None" | "StockOnly")
 	{
@@ -481,6 +535,7 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 			"contract for {Key}: StockRenderer requires SideEffect None or StockOnly"
 		));
 	}
+
 	if Owner == "Mountain"
 		&& !matches!(SideEffect.as_str(), "None" | "MountainOnly")
 	{
@@ -488,35 +543,43 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 			"contract for {Key}: Mountain requires SideEffect None or MountainOnly"
 		));
 	}
+
 	if EventLike && EventForwarding == "None" {
 		Errors.push(format!(
 			"contract for {Key}: event/emit row requires an EventForwarding decision"
 		));
 	}
+
 	if !EventLike && EventForwarding != "None" {
 		Errors.push(format!(
 			"contract for {Key}: non-event row must have EventForwarding None"
 		));
 	}
+
 	let Has_Refresh =
 		Row.get("Refresh").map(|Each| !Each.is_null()).unwrap_or(false);
+
 	if (EventForwarding == "RefreshRoute") != Has_Refresh {
 		Errors.push(format!(
 			"contract for {Key}: Refresh must be present exactly when EventForwarding is RefreshRoute"
 		));
 	}
+
 	if EventForwarding == "RefreshRoute" {
 		if let Some(Route) = Row.get("Refresh") {
 			Validate_Refresh_Route(Key, Route, Errors);
 		}
 	}
+
 	let Has_Provider =
 		Row.get("ProviderIdOwner").map(|Each| !Each.is_null()).unwrap_or(false);
+
 	if Register != Has_Provider {
 		Errors.push(format!(
 			"contract for {Key}: ProviderIdOwner must be present exactly for Register rows"
 		));
 	}
+
 	if Has_Provider {
 		if let Some(Provider) = Row.get("ProviderIdOwner") {
 			if Str(Provider, "Namespace").is_empty()
@@ -526,6 +589,7 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 					"contract for {Key}: ProviderIdOwner needs Namespace and Key"
 				));
 			}
+
 			if !matches!(
 				Str(Provider, "MintedBy").as_str(),
 				"Stock" | "Mountain" | "Sky"
@@ -536,10 +600,13 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 			}
 		}
 	}
+
 	if ObjectKey.is_empty() {
 		Errors.push(format!("contract for {Key}: ObjectKey must be non-empty"));
 	}
+
 	let Guard = Row.get("Guard").cloned().unwrap_or(Value::Null);
+
 	if Owner == "Split" {
 		if !Guard.is_null() {
 			Errors.push(format!(
@@ -552,7 +619,9 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 		));
 	} else {
 		let Condition = Str(&Guard, "Condition");
+
 		let YieldTo = Str(&Guard, "YieldTo");
+
 		if !matches!(
 			Condition.as_str(),
 			"NativeExtensionHostRPC" | "OriginExtHost"
@@ -561,6 +630,7 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 				"contract for {Key}: Guard.Condition invalid {Condition}"
 			));
 		}
+
 		if !matches!(YieldTo.as_str(), "Stock" | "Mountain") {
 			Errors.push(format!(
 				"contract for {Key}: Guard.YieldTo invalid {YieldTo}"
@@ -575,9 +645,9 @@ fn Params(Fact:&Store::Upstream::VSCodeProtocolMethod::Type) -> Vec<Value> {
 		.map(|Param| {
 			json!({
 				"Name": Param.Name,
-				"Type": Param.Type,
 				"Optional": Param.Optional,
 				"Rest": Param.Rest,
+				"Type": Param.Type,
 			})
 		})
 		.collect()
@@ -585,8 +655,11 @@ fn Params(Fact:&Store::Upstream::VSCodeProtocolMethod::Type) -> Vec<Value> {
 
 fn ValidatePayload(
 	Key:&str,
+
 	Mapping:&Value,
+
 	Parameters:&[Value],
+
 	Errors:&mut Vec<String>,
 ) -> Option<Value> {
 	let Kind = Str(Mapping, "Kind");
@@ -614,6 +687,7 @@ fn ValidatePayload(
 					{
 						Errors.push(format!(
 							"PayloadShapes.{Key}: field {Field} references argument {Index}, but upstream has {} parameter(s); fix the mapping or set AllowOutOfRangeArguments with a documented reason",
+
 							Parameters.len()
 						));
 					}
@@ -622,7 +696,7 @@ fn ValidatePayload(
 				}
 			}
 
-			Some(json!({ "Kind": "Object", "Fields": Value::Object(Fields) }))
+			Some(json!({ "Fields": Value::Object(Fields), "Kind": "Object" }))
 		},
 
 		"ChatBuffers" => {
@@ -634,11 +708,12 @@ fn ValidatePayload(
 			if Index as usize >= Parameters.len() {
 				Errors.push(format!(
 					"PayloadShapes.{Key}: ChatBuffers ArgumentIndex {Index} is outside {} upstream parameter(s)",
+
 					Parameters.len()
 				));
 			}
 
-			Some(json!({ "Kind": "ChatBuffers", "ArgumentIndex": Index }))
+			Some(json!({ "ArgumentIndex": Index, "Kind": "ChatBuffers" }))
 		},
 
 		"ShowTextDocument" => {
@@ -663,8 +738,11 @@ fn ValidatePayload(
 
 fn Render(
 	LandRoot:&Path,
+
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+
 	Policy:&Value,
+
 	Source_Digest:&str,
 ) -> Result<(String, Vec<Store::Derived::Row::Type>), String> {
 	let mut Errors:Vec<String> = Vec::new();
@@ -794,6 +872,7 @@ fn Render(
 				));
 			}
 		}
+
 		Section.clone()
 	} else {
 		return Err(
@@ -817,20 +896,26 @@ fn Render(
 				Errors.push(format!(
 					"Ownership.Exceptions.{Key}: stale exception; no upstream MainThread method matches"
 				));
+
 				continue;
 			}
+
 			let Reason = Str(Row, "Reason");
+
 			if Reason.is_empty() {
 				Errors.push(format!(
 					"Ownership.Exceptions.{Key}: exception needs a Reason"
 				));
 			}
+
 			let Owner = Row.get("Owner").and_then(Value::as_str).unwrap_or("");
+
 			if !IsOwner(Owner) {
 				Errors.push(format!(
 					"Ownership.Exceptions.{Key}: Owner must be StockRenderer, Mountain or Split"
 				));
 			}
+
 			if Owner == "Split"
 				&& Row.get("SideEffect").and_then(Value::as_str)
 					!= Some("NonOverlapping")
@@ -839,6 +924,7 @@ fn Render(
 					"Ownership.Exceptions.{Key}: Split requires SideEffect NonOverlapping and a documented non-overlapping side-effect contract"
 				));
 			}
+
 			if let Some(SideEffect) =
 				Row.get("SideEffect").and_then(Value::as_str)
 			{
@@ -848,6 +934,7 @@ fn Render(
 					));
 				}
 			}
+
 			if let Some(Origin) = Row.get("Origin").and_then(Value::as_str) {
 				if !Is_Valid_Origin(Origin) {
 					Errors.push(format!(
@@ -855,10 +942,13 @@ fn Render(
 					));
 				}
 			}
+
 			if let Some(Guard) = Row.get("Guard") {
 				if !Guard.is_null() {
 					let Condition = Str(Guard, "Condition");
+
 					let YieldTo = Str(Guard, "YieldTo");
+
 					if !matches!(
 						Condition.as_str(),
 						"NativeExtensionHostRPC" | "OriginExtHost"
@@ -870,6 +960,7 @@ fn Render(
 					}
 				}
 			}
+
 			if let Some(Provider) = Row.get("ProviderIdOwner") {
 				if !Provider.is_null()
 					&& (Str(Provider, "Namespace").is_empty()
@@ -892,71 +983,89 @@ fn Render(
 				Errors.push(format!(
 					"Ownership.RefreshRoutes.{Key}: stale route; no upstream MainThread method matches"
 				));
+
 				continue;
 			}
+
 			let Some((_, Method, Fact)) = Upstream.get(Key) else {
 				continue;
 			};
+
 			if !Is_Event_Like(Method, Fact) {
 				Errors.push(format!(
 					"Ownership.RefreshRoutes.{Key}: Refresh route is only valid for Event=true or $emit* rows"
 				));
 			}
+
 			if Str(Route, "Reason").is_empty() {
 				Errors.push(format!(
 					"Ownership.RefreshRoutes.{Key}: route needs a Reason"
 				));
 			}
+
 			Validate_Refresh_Route(Key, Route, &mut Errors);
 		}
 	}
 
 	if let Some(Contracts) = Raw_Method_Contracts {
 		let mut Bare_Methods:BTreeSet<String> = BTreeSet::new();
+
 		for (_, Method, _) in Upstream.values() {
 			Bare_Methods.insert(Bare_Method(Method).to_string());
 		}
+
 		for (Name, Contract) in Contracts {
 			if !Bare_Methods.contains(Name) {
 				Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: stale contract; no upstream MainThread method has that bare name"
 				));
+
 				continue;
 			}
+
 			let Reason = Str(Contract, "Reason");
+
 			if Reason.is_empty() {
 				Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: contract needs a Reason"
 				));
 			}
+
 			let Owner =
 				Contract.get("Owner").and_then(Value::as_str).unwrap_or("");
+
 			if !IsOwner(Owner) {
 				Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: Owner must be StockRenderer, Mountain or Split"
 				));
 			}
+
 			let RawRelay = Contract
 				.get("RawRelay")
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
+
 			let MountainForward = Contract
 				.get("MountainForward")
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
+
 			let SideEffect = Contract
 				.get("SideEffect")
 				.and_then(Value::as_str)
 				.unwrap_or("None");
+
 			let RequiresReplyRouting = Contract
 				.get("RequiresReplyRouting")
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
+
 			if !Is_Valid_Side_Effect(SideEffect) {
 				Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: invalid SideEffect {SideEffect}"
 				));
 			}
+
 			if RawRelay
 				&& MountainForward
 				&& !RequiresReplyRouting
@@ -966,6 +1075,7 @@ fn Render(
 					"Ownership.RawMethodContracts.{Name}: raw relay and Mountain forwarding both true without RequiresReplyRouting or explicit NonOverlapping side-effect contract"
 				));
 			}
+
 			if Owner == "Split"
 				&& !(RawRelay
 					&& MountainForward
@@ -1052,6 +1162,7 @@ fn Render(
 			if Targets.len() > 1 {
 				Errors.push(format!(
 					"PayloadShapes.{Key}: ambiguous bare method matches {}; use a shape-qualified key",
+
 					Targets.join(", ")
 				));
 
@@ -1132,6 +1243,7 @@ fn Render(
 		if Override_Owner == Some("StockRenderer") && Customer.is_none() {
 			Errors.push(format!(
 				"ownership for {Key}: StockRenderer exception requires a stock MainThread customer under {}",
+
 				Constants::StockRoot
 			));
 		}
@@ -1179,8 +1291,8 @@ fn Render(
 			Refresh_Routes.and_then(|Routes| Routes.get(Key)).map(|Route| {
 				json!({
 					"Feature": Str(Route, "Feature"),
-					"SkyChannel": Str(Route, "SkyChannel"),
 					"MountainEffect": Str(Route, "MountainEffect"),
+					"SkyChannel": Str(Route, "SkyChannel"),
 				})
 			});
 
@@ -1204,12 +1316,13 @@ fn Render(
 				Errors.push(format!(
 					"ownership for {Key}: Split registration requires an authored ProviderIdOwner exception"
 				));
+
 				None
 			} else {
 				Some(json!({
-					"Namespace": Object_Key(Shape),
-					"MintedBy": if Owner == "Mountain" { "Mountain" } else { "Stock" },
 					"Key": Key,
+					"MintedBy": if Owner == "Mountain" { "Mountain" } else { "Stock" },
+					"Namespace": Object_Key(Shape),
 				}))
 			}
 		} else {
@@ -1235,11 +1348,13 @@ fn Render(
 
 		let Reason = if let Some(Exception) = Exception {
 			let Text = Str(Exception, "Reason");
+
 			if Text.is_empty() {
 				Errors.push(format!(
 					"ownership for {Key}: exception Reason must be non-empty"
 				));
 			}
+
 			Text
 		} else if let Some(Customer) = Customer {
 			if !Returns_Value {
@@ -1292,30 +1407,30 @@ fn Render(
 		let Wire = MethodTable.get(Key).cloned().unwrap_or_default();
 
 		let Row = json!({
-			"Shape": Shape,
+			"Event": Fact.Event,
+			"EventForwarding": EventForwarding,
+			"Guard": Guard,
 			"Method": Method,
-			"Wire": Wire,
+			"MountainForward": MountainForward,
+			"MountainReply": MountainReply,
+			"ObjectKey": ObjectKey,
+			"Origin": Origin,
 			"Owner": &Owner,
-			"Reason": &Reason,
 			"Parameters": Parameters,
-			"TypeNames": json!(Fact.ParamTypes.clone()),
+			"Payload": Payload,
+			"ProviderIdOwner": ProviderIdOwner,
+			"RawRelay": RawRelay,
+			"Reason": &Reason,
+			"Refresh": Refresh,
+			"Register": Register,
+			"RequiresReplyRouting": RequiresReplyRouting,
 			"ReturnType": Fact.Return.clone(),
 			"ReturnVoid": ReturnVoid,
-			"Event": Fact.Event,
-			"Register": Register,
-			"Payload": Payload,
-			"RawRelay": RawRelay,
-			"MountainForward": MountainForward,
-			"StockReply": StockReply,
-			"MountainReply": MountainReply,
-			"RequiresReplyRouting": RequiresReplyRouting,
-			"EventForwarding": EventForwarding,
-			"Refresh": Refresh,
+			"Shape": Shape,
 			"SideEffect": SideEffect,
-			"ProviderIdOwner": ProviderIdOwner,
-			"ObjectKey": ObjectKey,
-			"Guard": Guard,
-			"Origin": Origin,
+			"StockReply": StockReply,
+			"TypeNames": json!(Fact.ParamTypes.clone()),
+			"Wire": Wire,
 		});
 
 		Validate_Contract(Key, &Row, &mut Errors);
@@ -1339,8 +1454,10 @@ fn Render(
 
 	// --- explicit raw-method contracts (shape-less raw ext-host lookup) ---
 	let mut Raw_Method_Rows:BTreeMap<String, Vec<&Value>> = BTreeMap::new();
+
 	for Row in Rows.values() {
 		let Name = Bare_Method(&Str(Row, "Method")).to_string();
+
 		Raw_Method_Rows.entry(Name).or_default().push(Row);
 	}
 
@@ -1359,10 +1476,14 @@ fn Render(
 	for (Name, Method_Rows) in &Raw_Method_Rows {
 		let Owners:BTreeSet<String> =
 			Method_Rows.iter().map(|Row| Str(Row, "Owner")).collect();
+
 		let Shapes:BTreeSet<String> =
 			Method_Rows.iter().map(|Row| Str(Row, "Shape")).collect();
+
 		let Ambiguous = Method_Rows.len() > 1;
+
 		let Policy_Row = Raw_Method_Contracts.and_then(|Rows| Rows.get(Name));
+
 		let (
 			Owner,
 			RawRelay,
@@ -1377,65 +1498,80 @@ fn Render(
 			Reason,
 		) = if let Some(Policy_Row) = Policy_Row {
 			let Owner = Str(Policy_Row, "Owner");
+
 			let RawRelay = Policy_Row
 				.get("RawRelay")
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
+
 			let MountainForward = Policy_Row
 				.get("MountainForward")
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
+
 			let StockReply = Policy_Row
 				.get("StockReply")
 				.and_then(Value::as_str)
 				.unwrap_or("None")
 				.to_string();
+
 			let MountainReply = Policy_Row
 				.get("MountainReply")
 				.and_then(Value::as_str)
 				.unwrap_or("None")
 				.to_string();
+
 			let RequiresReplyRouting = Policy_Row
 				.get("RequiresReplyRouting")
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
+
 			let EventForwarding = Policy_Row
 				.get("EventForwarding")
 				.and_then(Value::as_str)
 				.unwrap_or("None")
 				.to_string();
+
 			let SideEffect = Policy_Row
 				.get("SideEffect")
 				.and_then(Value::as_str)
 				.unwrap_or("None")
 				.to_string();
+
 			let Guard = Policy_Row.get("Guard").cloned().unwrap_or(Value::Null);
+
 			let Origin = Policy_Row
 				.get("Origin")
 				.and_then(Value::as_str)
 				.unwrap_or("ExtHost")
 				.to_string();
+
 			let Reason = Str(Policy_Row, "Reason");
+
 			if Owners.len() > 1 && Owner != "Split" {
 				Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: rows across shapes disagree on Owner; an explicit Split NonOverlapping raw contract is required"
 				));
 			}
+
 			if !Is_Valid_Side_Effect(&SideEffect) {
 				Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: invalid SideEffect {SideEffect}"
 				));
 			}
+
 			if !Is_Valid_Event_Forwarding(&EventForwarding) {
 				Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: invalid EventForwarding {EventForwarding}"
 				));
 			}
+
 			if !Is_Valid_Origin(&Origin) {
 				Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: invalid Origin {Origin}"
 				));
 			}
+
 			if RawRelay
 				&& MountainForward
 				&& !RequiresReplyRouting
@@ -1445,6 +1581,7 @@ fn Render(
 					"Ownership.RawMethodContracts.{Name}: raw relay and Mountain forwarding both true without RequiresReplyRouting or explicit NonOverlapping side-effect contract"
 				));
 			}
+
 			(
 				Owner,
 				RawRelay,
@@ -1462,19 +1599,25 @@ fn Render(
 			if Owners.len() > 1 {
 				Errors.push(format!(
 					"raw method contract for {Name}: rows across shapes disagree on Owner ({}); add an explicit Ownership.RawMethodContracts.{Name} exception",
+
 					Owners.iter().cloned().collect::<Vec<String>>().join(", ")
 				));
+
 				continue;
 			}
+
 			let Owner = Owners.iter().next().cloned().unwrap_or_default();
+
 			let RawRelay = Method_Rows.iter().any(|Row| {
 				Row.get("RawRelay").and_then(Value::as_bool).unwrap_or(false)
 			});
+
 			let MountainForward = Method_Rows.iter().any(|Row| {
 				Row.get("MountainForward")
 					.and_then(Value::as_bool)
 					.unwrap_or(false)
 			});
+
 			let StockReply = if Method_Rows
 				.iter()
 				.any(|Row| Str(Row, "StockReply") == "AwaitRenderer")
@@ -1483,6 +1626,7 @@ fn Render(
 			} else {
 				"None".to_string()
 			};
+
 			let MountainReply = if Method_Rows
 				.iter()
 				.any(|Row| Str(Row, "MountainReply") == "RelayResult")
@@ -1491,16 +1635,19 @@ fn Render(
 			} else {
 				"None".to_string()
 			};
+
 			let RequiresReplyRouting = Method_Rows.iter().any(|Row| {
 				Row.get("RequiresReplyRouting")
 					.and_then(Value::as_bool)
 					.unwrap_or(false)
 			});
+
 			let Event_Set:BTreeSet<String> = Method_Rows
 				.iter()
 				.map(|Row| Str(Row, "EventForwarding"))
 				.filter(|Each| Each != "None")
 				.collect();
+
 			let EventForwarding = if Event_Set.is_empty() {
 				"None".to_string()
 			} else if Event_Set.len() == 1 {
@@ -1512,22 +1659,30 @@ fn Render(
 			} else {
 				"RawOnly".to_string()
 			};
+
 			let Side_Set:BTreeSet<String> =
 				Method_Rows.iter().map(|Row| Str(Row, "SideEffect")).collect();
+
 			if Side_Set.len() > 1 {
 				Errors.push(format!(
 					"raw method contract for {Name}: rows across shapes disagree on SideEffect ({}); add an explicit Ownership.RawMethodContracts.{Name} exception",
+
 					Side_Set.iter().cloned().collect::<Vec<String>>().join(", ")
 				));
+
 				continue;
 			}
+
 			let SideEffect = Side_Set
 				.iter()
 				.next()
 				.cloned()
 				.unwrap_or_else(|| "None".to_string());
+
 			let Guard = Guard_Of(&Owner);
+
 			let Origin = "ExtHost".to_string();
+
 			let Reason = if Method_Rows.len() == 1 {
 				Str(Method_Rows[0], "Reason")
 			} else {
@@ -1536,6 +1691,7 @@ fn Render(
 					Shapes.len()
 				)
 			};
+
 			(
 				Owner,
 				RawRelay,
@@ -1564,33 +1720,37 @@ fn Render(
 		Raw_Method_Table.insert(
 			Name.clone(),
 			json!({
-				"Owner": Owner,
-				"Shapes": Shapes.iter().cloned().collect::<Vec<String>>(),
 				"Ambiguous": Ambiguous,
-				"RawRelay": RawRelay,
-				"MountainForward": MountainForward,
-				"StockReply": StockReply,
-				"MountainReply": MountainReply,
-				"RequiresReplyRouting": RequiresReplyRouting,
 				"EventForwarding": EventForwarding,
-				"SideEffect": SideEffect,
 				"Guard": Guard,
+				"MountainForward": MountainForward,
+				"MountainReply": MountainReply,
 				"Origin": Origin,
+				"Owner": Owner,
+				"RawRelay": RawRelay,
 				"Reason": Reason,
+				"RequiresReplyRouting": RequiresReplyRouting,
+				"Shapes": Shapes.iter().cloned().collect::<Vec<String>>(),
+				"SideEffect": SideEffect,
+				"StockReply": StockReply,
 			}),
 		);
 	}
 
 	// --- object coherence and provider namespace uniqueness --------------
 	let mut Object_Owners:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+
 	for Row in Rows.values() {
 		let ObjectKey = Str(Row, "ObjectKey");
+
 		Object_Owners.entry(ObjectKey).or_default().insert(Str(Row, "Owner"));
 	}
+
 	for (ObjectKey, Owners) in &Object_Owners {
 		if Owners.len() > 1 {
 			Errors.push(format!(
 				"object coherence for {ObjectKey}: methods resolve to multiple owners ({}); declare an explicit Ownership exception with a documented state/effect split",
+
 				Owners.iter().cloned().collect::<Vec<String>>().join(", ")
 			));
 		}
@@ -1598,6 +1758,7 @@ fn Render(
 
 	let mut Namespace_Minters:BTreeMap<String, BTreeSet<String>> =
 		BTreeMap::new();
+
 	for Row in Rows.values() {
 		if let Some(Provider) = Row.get("ProviderIdOwner") {
 			if !Provider.is_null() {
@@ -1608,10 +1769,12 @@ fn Render(
 			}
 		}
 	}
+
 	for (Namespace, Minters) in &Namespace_Minters {
 		if Minters.len() > 1 {
 			Errors.push(format!(
 				"provider id owner for {Namespace}: multiple minting owners ({}); one provider family must have exactly one id owner",
+
 				Minters.iter().cloned().collect::<Vec<String>>().join(", ")
 			));
 		}
@@ -1634,62 +1797,75 @@ fn Render(
 		.unwrap_or_default();
 
 	let mut StockCount = 0usize;
+
 	let mut MountainCount = 0usize;
+
 	let mut SplitCount = 0usize;
+
 	let mut AwaitRendererCount = 0usize;
+
 	let mut ReplyRoutingCount = 0usize;
+
 	for Row in Rows.values() {
 		match Row.get("Owner").and_then(Value::as_str) {
 			Some("StockRenderer") => StockCount += 1,
+
 			Some("Mountain") => MountainCount += 1,
+
 			Some("Split") => SplitCount += 1,
+
 			_ => {},
 		}
+
 		if Str(Row, "StockReply") == "AwaitRenderer" {
 			AwaitRendererCount += 1;
 		}
+
 		if Row.get("RequiresReplyRouting").and_then(Value::as_bool)
 			== Some(true)
 		{
 			ReplyRoutingCount += 1;
 		}
 	}
+
 	let Ambiguous_Raw_Count = Raw_Method_Table
 		.values()
 		.filter(|Row| {
 			Row.get("Ambiguous").and_then(Value::as_bool) == Some(true)
 		})
 		.count();
+
 	let Authored_Ownership_Count =
 		Ownership_Exceptions.map(|Rows| Rows.len()).unwrap_or(0)
 			+ Refresh_Routes.map(|Rows| Rows.len()).unwrap_or(0)
 			+ Raw_Method_Contracts.map(|Rows| Rows.len()).unwrap_or(0);
 
 	let Provenance = json!({
-		"Schema": "Land.MainThreadProtocolTable/1",
-		"ContractSchema": "Land.MainThreadOwnershipContract/1",
-		"FactsPath": Constants::Facts,
-		"PolicyPath": Constants::Policy,
-		"ShapeCount": Upstream.values().map(|(Shape, _, _)| Shape.clone()).collect::<BTreeSet<String>>().len(),
-		"MethodCount": Upstream.len(),
-		"LegacyWireRowCount": LegacyWireTable.len(),
-		"PayloadRowCount": PayloadByMethod.len(),
-		"DriftPayloadRowCount": PayloadPolicy.map(|Rows| Rows.values().filter(|Row| Row.get("AllowOutOfRangeArguments").and_then(Value::as_bool) == Some(true)).count()).unwrap_or(0),
-		"StockOnlyRowCount": StockCount,
-		"MountainOwnedRowCount": MountainCount,
-		"ExplicitSplitRowCount": SplitCount,
-		"AwaitRendererReplyCount": AwaitRendererCount,
-		"ReplyRoutingRequiredCount": ReplyRoutingCount,
-		"AuthoredOwnershipExceptionCount": Authored_Ownership_Count,
-		"RefreshRouteCount": Refresh_Routes.map(|Rows| Rows.len()).unwrap_or(0),
-		"RawMethodContractCount": Raw_Method_Table.len(),
 		"AmbiguousRawMethodCount": Ambiguous_Raw_Count,
+		"AuthoredOwnershipExceptionCount": Authored_Ownership_Count,
+		"AwaitRendererReplyCount": AwaitRendererCount,
+		"ContractSchema": "Land.MainThreadOwnershipContract/1",
+		"DriftPayloadRowCount": PayloadPolicy.map(|Rows| Rows.values().filter(|Row| Row.get("AllowOutOfRangeArguments").and_then(Value::as_bool) == Some(true)).count()).unwrap_or(0),
+		"ExplicitSplitRowCount": SplitCount,
+		"FactsPath": Constants::Facts,
+		"LegacyWireRowCount": LegacyWireTable.len(),
+		"MethodCount": Upstream.len(),
+		"MountainOwnedRowCount": MountainCount,
+		"PayloadRowCount": PayloadByMethod.len(),
+		"PolicyPath": Constants::Policy,
+		"RawMethodContractCount": Raw_Method_Table.len(),
+		"RefreshRouteCount": Refresh_Routes.map(|Rows| Rows.len()).unwrap_or(0),
+		"ReplyRoutingRequiredCount": ReplyRoutingCount,
+		"Schema": "Land.MainThreadProtocolTable/1",
+		"ShapeCount": Upstream.values().map(|(Shape, _, _)| Shape.clone()).collect::<BTreeSet<String>>().len(),
+		"StockOnlyRowCount": StockCount,
 	});
 
 	let ProvenanceLine = format!(
 		"export const MainThreadProtocolProvenance: MainThreadProtocolProvenance = {};",
 		Json(&Provenance)
 	);
+
 	let RowsLine = format!(
 		"export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = {};",
 		Json(&Value::Object(
@@ -1698,6 +1874,7 @@ fn Render(
 				.collect()
 		))
 	);
+
 	let RawContractsLine = format!(
 		"export const MainThreadRawMethodContracts: Readonly<Record<string, MainThreadRawMethodContract>> = {};",
 		Json(&Value::Object(
@@ -1707,6 +1884,7 @@ fn Render(
 				.collect()
 		))
 	);
+
 	let MethodTableLine = format!(
 		"export const MainThreadMethodTable: Readonly<Record<string, string>> = {};",
 		Json(&Value::Object(
@@ -1716,24 +1894,29 @@ fn Render(
 				.collect()
 		))
 	);
+
 	let ParameterShapesLine = format!(
 		"export const MainThreadParameterShapes: Readonly<Record<string, readonly MainThreadParameterShape[]>> = {};",
 		Json(&Value::Object(ParameterShapes.into_iter().collect()))
 	);
+
 	let PayloadLine = format!(
 		"export const MainThreadPayloadByMethod: Readonly<Record<string, MainThreadPayloadMapping>> = {};",
 		Json(&Value::Object(PayloadByMethod.into_iter().collect()))
 	);
+
 	let LegacyLine = format!(
 		"export const MainThreadLegacyWireRows: Readonly<Record<string, string>> = {};",
 		Json(&Value::Object(LegacyWireTable))
 	);
+
 	let SCMLine = format!(
 		"export const MainThreadSCMSurfaces: readonly string[] = {};",
 		Json(&Value::Array(
 			SCMSurfaces.into_iter().map(Value::String).collect()
 		))
 	);
+
 	let AmbiguousLine = format!(
 		"export const MainThreadAmbiguousNames: readonly string[] = {};",
 		Json(&Value::Array(
@@ -1889,6 +2072,7 @@ fn Render(
 
 fn Column(
 	Name:&str,
+
 	Value:Store::Derived::Value::Enum,
 ) -> Store::Derived::Column::Type {
 	Store::Derived::Column::Type { Name:Name.to_string(), Value }
@@ -1963,15 +2147,25 @@ fn Payload_Text(Payload:&Value) -> String {
 /// Build one typed `Derived::MainThreadProtocol` row for a derived method.
 pub fn Derived_Row(
 	Key:&str,
+
 	Shape:&str,
+
 	Method:&str,
+
 	Fact:&Store::Upstream::VSCodeProtocolMethod::Type,
+
 	Wire:&str,
+
 	Owner:&str,
+
 	Reason:&str,
+
 	Parameters:&[Value],
+
 	Payload:&Value,
+
 	Contract:&Value,
+
 	Source_Digest:&str,
 ) -> Store::Derived::Row::Type {
 	let ParameterShape:Vec<String> = Parameters
@@ -2169,6 +2363,7 @@ fn Guard_Text(Guard:Option<&Value>) -> String {
 /// Publish typed MainThreadProtocol rows to an explicit store path.
 pub fn Publish_To(
 	StorePath:&Path,
+
 	Rows:&[Store::Derived::Row::Type],
 ) -> Result<usize, String> {
 	Store::Derived::Publish::Fn(StorePath, Rows)
@@ -2177,6 +2372,7 @@ pub fn Publish_To(
 /// Publish typed MainThreadProtocol rows to the shared derived store.
 pub fn Publish(
 	StorePath:&Path,
+
 	Rows:&[Store::Derived::Row::Type],
 ) -> Result<usize, String> {
 	Publish_To(StorePath, Rows)
@@ -2185,31 +2381,39 @@ pub fn Publish(
 #[derive(Clone, Debug)]
 struct StockCustomer {
 	File:String,
+
 	Class:String,
+
 	Methods:BTreeSet<String>,
 }
 
 fn MatchBrace(Text:&str, Start:usize) -> Option<usize> {
 	let mut Depth = 0usize;
+
 	for (Offset, Character) in Text[Start..].char_indices() {
 		if Character == '{' {
 			Depth += 1;
 		} else if Character == '}' {
 			Depth -= 1;
+
 			if Depth == 0 {
 				return Some(Start + Offset);
 			}
 		}
 	}
+
 	None
 }
 
 fn ExtractClassMethods(Body:&str) -> BTreeSet<String> {
 	let mut Methods = BTreeSet::new();
+
 	for RawLine in Body.lines() {
 		let mut Line = RawLine.trim_start();
+
 		loop {
 			let mut Stripped = false;
+
 			for Modifier in [
 				"public",
 				"private",
@@ -2229,18 +2433,23 @@ fn ExtractClassMethods(Body:&str) -> BTreeSet<String> {
 						.unwrap_or(false)
 					{
 						Line = Rest.trim_start();
+
 						Stripped = true;
+
 						break;
 					}
 				}
 			}
+
 			if !Stripped {
 				break;
 			}
 		}
+
 		if !Line.starts_with('$') {
 			continue;
 		}
+
 		let End = Line
 			.find(|Character:char| {
 				!(Character.is_alphanumeric()
@@ -2248,44 +2457,57 @@ fn ExtractClassMethods(Body:&str) -> BTreeSet<String> {
 					|| Character == '$')
 			})
 			.unwrap_or(Line.len());
+
 		let Name = &Line[..End];
+
 		let Rest = Line[End..].trim_start();
+
 		if Rest.starts_with('(') || Rest.starts_with('<') {
 			Methods.insert(Name.to_string());
 		}
 	}
+
 	Methods
 }
 
 fn InferStockCustomers(
 	LandRoot:&Path,
+
 	Upstream:&BTreeMap<
 		String,
 		(String, String, Store::Upstream::VSCodeProtocolMethod::Type),
 	>,
 ) -> Result<BTreeMap<String, Vec<StockCustomer>>, String> {
 	let Directory = LandRoot.join(Constants::StockRoot);
+
 	let Entries = std::fs::read_dir(&Directory).map_err(|Why| {
 		format!(
 			"main-thread protocol: stock customer directory {} not readable: {Why}",
 			Constants::StockRoot
 		)
 	})?;
+
 	let mut Files:Vec<std::path::PathBuf> = Vec::new();
+
 	for Entry in Entries {
 		let Path = Entry
 			.map_err(|Why| {
 				format!("main-thread protocol: stock entry error: {Why}")
 			})?
 			.path();
+
 		let Name =
 			Path.file_name().and_then(|Name| Name.to_str()).unwrap_or("");
+
 		if Name.starts_with("mainThread") && Name.ends_with(".ts") {
 			Files.push(Path);
 		}
 	}
+
 	Files.sort();
+
 	let mut ByShape:BTreeMap<String, Vec<StockCustomer>> = BTreeMap::new();
+
 	for Path in Files {
 		let Text = std::fs::read_to_string(&Path).map_err(|Why| {
 			format!(
@@ -2293,15 +2515,20 @@ fn InferStockCustomers(
 				Path.display()
 			)
 		})?;
+
 		let File = Path
 			.file_name()
 			.and_then(|Name| Name.to_str())
 			.unwrap_or("")
 			.to_string();
+
 		let mut Search = 0usize;
+
 		while let Some(Relative) = Text[Search..].find("class ") {
 			let Start = Search + Relative + "class ".len();
+
 			let Rest = &Text[Start..];
+
 			let ClassLength = Rest
 				.char_indices()
 				.take_while(|(_, Character)| {
@@ -2312,28 +2539,41 @@ fn InferStockCustomers(
 				.map(|(Index, Character)| Index + Character.len_utf8())
 				.last()
 				.unwrap_or(0);
+
 			if ClassLength == 0 {
 				Search = Start;
+
 				continue;
 			}
+
 			let Class = Rest[..ClassLength].to_string();
+
 			let After = Start + ClassLength;
+
 			let Some(BraceRelative) = Text[After..].find('{') else {
 				break;
 			};
+
 			let Declaration = &Text[After..After + BraceRelative];
+
 			let Brace = After + BraceRelative;
+
 			let Some(End) = MatchBrace(&Text, Brace) else {
 				break;
 			};
+
 			if let Some(ImplementsPosition) = Declaration.find("implements") {
 				let Implements =
 					&Declaration[ImplementsPosition + "implements".len()..];
+
 				let mut ShapeTokens:Vec<String> = Vec::new();
+
 				for Part in Implements.split(',') {
 					let Trimmed = Part.trim();
+
 					let Token =
 						Trimmed.rsplit('.').next().unwrap_or(Trimmed).trim();
+
 					if Token.starts_with("MainThread")
 						&& Token.contains("Shape")
 						&& Token.chars().all(|Character| {
@@ -2342,8 +2582,10 @@ fn InferStockCustomers(
 						ShapeTokens.push(Token.to_string());
 					}
 				}
+
 				if !ShapeTokens.is_empty() {
 					let Methods = ExtractClassMethods(&Text[Brace + 1..End]);
+
 					for Shape in ShapeTokens {
 						ByShape.entry(Shape).or_default().push(StockCustomer {
 							File:File.clone(),
@@ -2353,14 +2595,17 @@ fn InferStockCustomers(
 					}
 				}
 			}
+
 			Search = End + 1;
 		}
 	}
 
 	let mut ShapeMethods:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+
 	for (Shape, Method, _) in Upstream.values() {
 		ShapeMethods.entry(Shape.clone()).or_default().insert(Method.clone());
 	}
+
 	for (Shape, Methods) in ShapeMethods {
 		if let Some(Customers) = ByShape.get(&Shape) {
 			for Method in Methods {
@@ -2375,6 +2620,7 @@ fn InferStockCustomers(
 						})
 						.collect::<Vec<String>>()
 						.join(", ");
+
 					return Err(format!(
 						"main-thread protocol: stock customer for {Shape} found ({Found}) but method {Method} was not found; parser drift or inherited method"
 					));
@@ -2382,6 +2628,7 @@ fn InferStockCustomers(
 			}
 		}
 	}
+
 	Ok(ByShape)
 }
 
@@ -2407,30 +2654,48 @@ mod Tests {
 	fn Sample_Fact() -> Store::Upstream::VSCodeProtocolMethod::Type {
 		Store::Upstream::VSCodeProtocolMethod::Type {
 			Owner:"MainThreadSampleShape".to_string(),
+
 			OwnerKind:"Shape".to_string(),
+
 			Method:"$sample".to_string(),
+
 			Channel:"MainThreadSample".to_string(),
+
 			Params:vec![
 				Store::Upstream::VSCodeProtocolMethod::VSCodeProtocolParam {
 					Name:"values".to_string(),
+
 					Type:"string[]".to_string(),
+
 					Optional:false,
+
 					Rest:true,
 				},
 				Store::Upstream::VSCodeProtocolMethod::VSCodeProtocolParam {
 					Name:"count".to_string(),
+
 					Type:"number".to_string(),
+
 					Optional:true,
+
 					Rest:false,
 				},
 			],
+
 			ParamTypes:vec!["SampleType".to_string()],
+
 			Return:"Promise<number>".to_string(),
+
 			ReturnNames:vec!["Promise".to_string()],
+
 			ReturnOptionalThenable:true,
+
 			ReturnVoid:false,
+
 			TypeParams:Vec::new(),
+
 			Event:false,
+
 			Register:false,
 		}
 	}
@@ -2484,18 +2749,18 @@ mod Tests {
 		let Parameters = Params(&Fact);
 
 		let Contract = json!({
-			"RawRelay": true,
-			"MountainForward": false,
-			"StockReply": "AwaitRenderer",
-			"MountainReply": "None",
-			"RequiresReplyRouting": true,
 			"EventForwarding": "None",
-			"Refresh": null,
-			"SideEffect": "None",
-			"ProviderIdOwner": null,
-			"ObjectKey": "sample",
 			"Guard": {"Condition": "NativeExtensionHostRPC", "YieldTo": "Stock"},
+			"MountainForward": false,
+			"MountainReply": "None",
+			"ObjectKey": "sample",
 			"Origin": "ExtHost",
+			"ProviderIdOwner": null,
+			"RawRelay": true,
+			"Refresh": null,
+			"RequiresReplyRouting": true,
+			"SideEffect": "None",
+			"StockReply": "AwaitRenderer",
 		});
 
 		let Row = Derived_Row(
@@ -2507,7 +2772,7 @@ mod Tests {
 			"StockRenderer",
 			"stock renderer owns the method; renderer-reply-only wait required",
 			&Parameters,
-			&json!({"Kind": "Object", "Fields": {"Count": 1}}),
+			&json!({"Fields": {"Count": 1}, "Kind": "Object"}),
 			&Contract,
 			"0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
 		);
@@ -2617,29 +2882,33 @@ mod Tests {
 	#[test]
 	fn Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split() {
 		let mut Errors = Vec::new();
+
 		let Row = json!({
-			"Owner": "StockRenderer",
-			"Method": "$sample",
-			"ReturnVoid": false,
 			"Event": false,
-			"Register": false,
-			"RawRelay": true,
-			"MountainForward": true,
-			"StockReply": "AwaitRenderer",
-			"MountainReply": "RelayResult",
-			"RequiresReplyRouting": true,
 			"EventForwarding": "None",
-			"Refresh": null,
-			"SideEffect": "StockOnly",
-			"ProviderIdOwner": null,
-			"ObjectKey": "sample",
 			"Guard": {"Condition": "NativeExtensionHostRPC", "YieldTo": "Stock"},
+			"Method": "$sample",
+			"MountainForward": true,
+			"MountainReply": "RelayResult",
+			"ObjectKey": "sample",
 			"Origin": "ExtHost",
+			"Owner": "StockRenderer",
+			"ProviderIdOwner": null,
+			"RawRelay": true,
+			"Refresh": null,
+			"Register": false,
+			"RequiresReplyRouting": true,
+			"ReturnVoid": false,
+			"SideEffect": "StockOnly",
+			"StockReply": "AwaitRenderer",
 		});
+
 		Validate_Contract("MainThreadSampleShape/$sample", &Row, &mut Errors);
+
 		assert!(Errors.iter().any(|Each| Each.contains(
 			"RawRelay and MountainForward are both true without an explicit non-overlapping side-effect contract"
 		)));
+
 		assert!(Errors.iter().any(|Each| {
 			Each.contains(
 				"MountainForward must be true iff Owner is Mountain or Split",
@@ -2650,26 +2919,29 @@ mod Tests {
 	#[test]
 	fn Contract_Rejects_Split_Without_Non_Overlapping_Side_Effect() {
 		let mut Errors = Vec::new();
+
 		let Row = json!({
-			"Owner": "Split",
-			"Method": "$sample",
-			"ReturnVoid": false,
 			"Event": false,
-			"Register": false,
-			"RawRelay": true,
-			"MountainForward": true,
-			"StockReply": "None",
-			"MountainReply": "RelayResult",
-			"RequiresReplyRouting": true,
 			"EventForwarding": "None",
-			"Refresh": null,
-			"SideEffect": "StockOnly",
-			"ProviderIdOwner": null,
-			"ObjectKey": "sample",
 			"Guard": null,
+			"Method": "$sample",
+			"MountainForward": true,
+			"MountainReply": "RelayResult",
+			"ObjectKey": "sample",
 			"Origin": "ExtHost",
+			"Owner": "Split",
+			"ProviderIdOwner": null,
+			"RawRelay": true,
+			"Refresh": null,
+			"Register": false,
+			"RequiresReplyRouting": true,
+			"ReturnVoid": false,
+			"SideEffect": "StockOnly",
+			"StockReply": "None",
 		});
+
 		Validate_Contract("MainThreadSampleShape/$sample", &Row, &mut Errors);
+
 		assert!(Errors.iter().any(|Each| {
 			Each.contains(
 				"Split requires RawRelay, MountainForward and SideEffect NonOverlapping",
@@ -2680,33 +2952,43 @@ mod Tests {
 	#[test]
 	fn Contract_Helpers_Derive_Explicit_Stock_Contract() {
 		let Fact = Sample_Fact();
+
 		assert_eq!(
 			Side_Effect_Of("$sample", &Fact, "StockRenderer"),
 			"StockOnly"
 		);
+
 		assert_eq!(
 			Side_Effect_Of("$getTunnels", &Fact, "StockRenderer"),
 			"None"
 		);
+
 		assert_eq!(
 			Object_Key("MainThreadLanguageFeaturesShape"),
 			"language.features"
 		);
+
 		assert_eq!(Object_Key("MainThreadSCMShape"), "scm");
+
 		assert_eq!(Object_Key("MainThreadChatAgentsShape2"), "chat.agents");
+
 		assert_eq!(Event_Forwarding_Of(false, "StockRenderer", false), "None");
+
 		assert_eq!(
 			Event_Forwarding_Of(true, "StockRenderer", false),
 			"RawOnly"
 		);
+
 		assert_eq!(
 			Guard_Of("StockRenderer"),
 			json!({"Condition": "NativeExtensionHostRPC", "YieldTo": "Stock"})
 		);
+
 		assert_eq!(
 			Guard_Of("Mountain"),
 			json!({"Condition": "OriginExtHost", "YieldTo": "Mountain"})
 		);
+
 		assert!(Guard_Of("Split").is_null());
 	}
 

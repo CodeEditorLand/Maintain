@@ -89,12 +89,19 @@ pub fn Rust(Output:&Output) -> String {
 
 	let Counts {
 		MIME,
+
 		Themes,
+
 		ThemeExtensions,
+
 		Cacheable,
+
 		AssetRequest,
+
 		Icons,
+
 		Assets,
+
 		Gallery,
 	} = Output.Counts;
 

@@ -170,6 +170,7 @@ pub fn Fn(
 							if !Capability.Values.contains(&Value) {
 								Problems.push(format!(
 									"{}: tier requirement `{Requirement}` names no allowed value of `{Name}`",
+
 									Row.ID
 								));
 							}
@@ -249,9 +250,12 @@ pub fn Fn(
 
 	Invariants.push(Checked(
 		"capabilities-known",
+
 		Problems,
+
 		format!(
 			"every capability reference resolves to one of {} declared capabilities and an allowed value",
+
 			Capabilities.len()
 		),
 	));

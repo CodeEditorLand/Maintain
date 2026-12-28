@@ -237,6 +237,7 @@ pub fn Write_Ledger(Out:&Path, Projection:&Ledger) -> Result<(), String> {
 
 fn Collect_Package_Roots(
 	At:&Path,
+
 	Out:&mut Vec<PathBuf>,
 ) -> Result<(), String> {
 	if At.join(Manifest_File).is_file() {

@@ -78,6 +78,8 @@ pub mod Debug;
 
 pub mod DecisionPolicy;
 
+pub mod Dependency;
+
 pub mod Derive;
 
 pub mod Derivation;
@@ -147,6 +149,8 @@ pub mod Runtime;
 
 pub mod Script;
 
+pub mod Serve;
+
 pub mod ServiceGraph;
 
 pub mod StateAuthority;
@@ -164,6 +168,8 @@ pub mod Transfer;
 pub mod Update;
 
 pub mod Validate;
+
+pub mod VerificationMatrix;
 
 pub mod Verify;
 

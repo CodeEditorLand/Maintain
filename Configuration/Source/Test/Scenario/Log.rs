@@ -179,8 +179,6 @@ pub fn Summarize(Located:&Locate::Located) -> Summary {
 		Prettier_Activated:Segment
 			.Activation_Extension_IDs
 			.iter()
-			.any(|Identifier| {
-				Identifier.starts_with("esbenp.prettier-vscode")
-			}),
+			.any(|Identifier| Identifier.starts_with("esbenp.prettier-vscode")),
 	}
 }

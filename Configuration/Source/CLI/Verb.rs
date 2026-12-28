@@ -1042,6 +1042,27 @@ pub enum Enum {
 		Variant:Option<String>,
 	},
 
+	/// Serve a browser-shell Rest tree as a read-only static HTTP host.
+	#[command(name = "Serve")]
+	Serve {
+		/// The Rest tree root to serve; defaults to the current directory.
+		#[arg(long = "Root", alias = "root")]
+		Root:Option<std::path::PathBuf>,
+
+		/// The interface to listen on; defaults to `127.0.0.1`.
+		#[arg(long = "Host", alias = "host")]
+		Host:Option<String>,
+
+		/// The TCP port to listen on; defaults to `3000`.
+		#[arg(long = "Port", alias = "port")]
+		Port:Option<u16>,
+
+		/// Launcher arguments parsed for `--host` and `--port`; every word
+		/// after `--`.
+		#[arg(last = true)]
+		Arguments:Vec<String>,
+	},
+
 	/// Inline single-use Rust `let` bindings across a tree.
 	#[command(name = "Eliminate")]
 	Eliminate {

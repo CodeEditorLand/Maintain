@@ -327,9 +327,13 @@ impl Assertion {
 
 			Self::NumericBounds {
 				Path,
+
 				Minimum,
+
 				Maximum,
+
 				Exclusive_Minimum,
+
 				Exclusive_Maximum,
 				..
 			} => {
@@ -767,7 +771,7 @@ fn Evaluate_Rule(
 
 					let Expected_Value = match Expected {
 						Some(Count) => {
-							json!({"unique": true, "expected": Count})
+							json!({"expected": Count, "unique": true})
 						},
 
 						None => json!({"unique": true}),
@@ -881,10 +885,10 @@ fn Evaluate_Rule(
 							.unwrap_or(true);
 
 					let Expected_Value = json!({
-						"unique": true,
-						"key": Key,
 						"allowMissing": Allow_Missing,
 						"expected": Expected,
+						"key": Key,
+						"unique": true,
 					});
 
 					let Observed_Value = json!({
@@ -916,7 +920,7 @@ fn Evaluate_Rule(
 
 				Some(Other) => {
 					(
-						json!({"unique": true, "key": Key}),
+						json!({"key": Key, "unique": true}),
 						Other.clone(),
 						false,
 						format!("path `{Path}` is not an array"),
@@ -925,7 +929,7 @@ fn Evaluate_Rule(
 
 				None => {
 					(
-						json!({"unique": true, "key": Key}),
+						json!({"key": Key, "unique": true}),
 						Value::Null,
 						false,
 						format!("path `{Path}` not resolved"),
@@ -1084,8 +1088,8 @@ fn Evaluate_Rule(
 
 		Assertion::Predicate { Path, Operator, Operand, .. } => {
 			let Expected_Value = json!({
-				"operator": Operator,
 				"operand": Operand,
+				"operator": Operator,
 			});
 
 			let Observed = Resolve_Optional(Actual, Path.as_deref());
@@ -1729,118 +1733,115 @@ fn Require_Path(Kind:&str, Path:&str) -> Result<(), String> {
 pub fn Schema_Value() -> Value {
 	json!({
 		"$id": ASSERTION_SCHEMA,
-		"title": "Land typed verification assertion",
 		"oneOf": [
 			{
-				"type": "object",
 				"additionalProperties": false,
-				"required": ["kind", "expected"],
 				"properties": {
+					"expected": {},
+					"id": {"type": "string"},
 					"kind": {"const": "equal"},
-					"id": {"type": "string"},
-					"path": {"type": "string"},
-					"expected": {}
-				}
+					"path": {"type": "string"}
+				},
+				"required": ["kind", "expected"],
+				"type": "object"
 			},
 			{
-				"type": "object",
 				"additionalProperties": false,
-				"required": ["kind", "expected"],
 				"properties": {
+					"expected": {"type": "array"},
+					"id": {"type": "string"},
 					"kind": {"const": "array-equal"},
-					"id": {"type": "string"},
-					"path": {"type": "string"},
-					"expected": {"type": "array"}
-				}
-			},
-			{
-				"type": "object",
-				"additionalProperties": false,
+					"path": {"type": "string"}
+				},
 				"required": ["kind", "expected"],
+				"type": "object"
+			},
+			{
+				"additionalProperties": false,
 				"properties": {
+					"expected": {"type": "array"},
+					"id": {"type": "string"},
 					"kind": {"const": "multiset-equal"},
-					"id": {"type": "string"},
-					"path": {"type": "string"},
-					"expected": {"type": "array"}
-				}
+					"path": {"type": "string"}
+				},
+				"required": ["kind", "expected"],
+				"type": "object"
 			},
 			{
-				"type": "object",
 				"additionalProperties": false,
-				"required": ["kind", "path", "expected"],
 				"properties": {
+					"expected": {"minimum": 0, "type": "integer"},
+					"id": {"type": "string"},
 					"kind": {"const": "count"},
-					"id": {"type": "string"},
-					"path": {"type": "string"},
-					"expected": {"type": "integer", "minimum": 0}
-				}
+					"path": {"type": "string"}
+				},
+				"required": ["kind", "path", "expected"],
+				"type": "object"
 			},
 			{
-				"type": "object",
 				"additionalProperties": false,
-				"required": ["kind", "path"],
 				"properties": {
+					"expected": {"minimum": 0, "type": "integer"},
+					"id": {"type": "string"},
 					"kind": {"const": "unique"},
-					"id": {"type": "string"},
-					"path": {"type": "string"},
-					"expected": {"type": "integer", "minimum": 0}
-				}
+					"path": {"type": "string"}
+				},
+				"required": ["kind", "path"],
+				"type": "object"
 			},
 			{
-				"type": "object",
 				"additionalProperties": false,
-				"required": ["kind", "path", "key"],
 				"properties": {
-					"kind": {"const": "unique-by-key"},
+					"allowMissing": {"type": "boolean"},
+					"expected": {"minimum": 0, "type": "integer"},
 					"id": {"type": "string"},
-					"path": {"type": "string"},
 					"key": {"type": "string"},
-					"expected": {"type": "integer", "minimum": 0},
-					"allowMissing": {"type": "boolean"}
-				}
+					"kind": {"const": "unique-by-key"},
+					"path": {"type": "string"}
+				},
+				"required": ["kind", "path", "key"],
+				"type": "object"
 			},
 			{
-				"type": "object",
 				"additionalProperties": false,
-				"required": ["kind", "path"],
 				"properties": {
+					"id": {"type": "string"},
 					"kind": {"const": "exists"},
-					"id": {"type": "string"},
 					"path": {"type": "string"}
-				}
+				},
+				"required": ["kind", "path"],
+				"type": "object"
 			},
 			{
-				"type": "object",
 				"additionalProperties": false,
-				"required": ["kind", "path"],
 				"properties": {
+					"id": {"type": "string"},
 					"kind": {"const": "absent"},
-					"id": {"type": "string"},
 					"path": {"type": "string"}
-				}
-			},
-			{
-				"type": "object",
-				"additionalProperties": false,
+				},
 				"required": ["kind", "path"],
-				"properties": {
-					"kind": {"const": "numeric-bounds"},
-					"id": {"type": "string"},
-					"path": {"type": "string"},
-					"minimum": {"type": "number"},
-					"maximum": {"type": "number"},
-					"exclusiveMinimum": {"type": "number"},
-					"exclusiveMaximum": {"type": "number"}
-				}
+				"type": "object"
 			},
 			{
-				"type": "object",
 				"additionalProperties": false,
-				"required": ["kind", "operator"],
 				"properties": {
-					"kind": {"const": "predicate"},
+					"exclusiveMaximum": {"type": "number"},
+					"exclusiveMinimum": {"type": "number"},
 					"id": {"type": "string"},
-					"path": {"type": "string"},
+					"kind": {"const": "numeric-bounds"},
+					"maximum": {"type": "number"},
+					"minimum": {"type": "number"},
+					"path": {"type": "string"}
+				},
+				"required": ["kind", "path"],
+				"type": "object"
+			},
+			{
+				"additionalProperties": false,
+				"properties": {
+					"id": {"type": "string"},
+					"kind": {"const": "predicate"},
+					"operand": {},
 					"operator": {
 						"enum": [
 							"equals",
@@ -1865,10 +1866,13 @@ pub fn Schema_Value() -> Value {
 							"lacks-key"
 						]
 					},
-					"operand": {}
-				}
+					"path": {"type": "string"}
+				},
+				"required": ["kind", "operator"],
+				"type": "object"
 			}
-		]
+		],
+		"title": "Land typed verification assertion"
 	})
 }
 
@@ -1876,9 +1880,49 @@ pub fn Schema_Value() -> Value {
 pub fn Outcome_Schema_Value() -> Value {
 	json!({
 		"$id": OUTCOME_SCHEMA,
-		"title": "Land verification outcome",
-		"type": "object",
 		"additionalProperties": false,
+		"properties": {
+			"generatedAt": {"type": "string"},
+			"observation": {"type": "string"},
+			"results": {
+				"items": {
+					"additionalProperties": false,
+					"properties": {
+						"actual": {},
+						"expected": {},
+						"id": {"type": "string"},
+						"kind": {"type": "string"},
+						"message": {"type": "string"},
+						"pass": {"type": "boolean"},
+						"path": {"type": "string"}
+					},
+					"required": [
+						"id",
+						"kind",
+						"expected",
+						"actual",
+						"pass",
+						"message"
+					],
+					"type": "object"
+				},
+				"type": "array"
+			},
+			"scenarioId": {"type": "string"},
+			"schema": {"const": OUTCOME_SCHEMA},
+			"stepId": {"type": "string"},
+			"summary": {
+				"additionalProperties": false,
+				"properties": {
+					"failed": {"minimum": 0, "type": "integer"},
+					"passed": {"minimum": 0, "type": "integer"},
+					"total": {"minimum": 0, "type": "integer"}
+				},
+				"required": ["total", "passed", "failed"],
+				"type": "object"
+			},
+			"verdict": {"enum": ["PASS", "FAIL"]}
+		},
 		"required": [
 			"schema",
 			"scenarioId",
@@ -1888,63 +1932,23 @@ pub fn Outcome_Schema_Value() -> Value {
 			"summary",
 			"verdict"
 		],
-		"properties": {
-			"schema": {"const": OUTCOME_SCHEMA},
-			"scenarioId": {"type": "string"},
-			"stepId": {"type": "string"},
-			"observation": {"type": "string"},
-			"generatedAt": {"type": "string"},
-			"results": {
-				"type": "array",
-				"items": {
-					"type": "object",
-					"additionalProperties": false,
-					"required": [
-						"id",
-						"kind",
-						"expected",
-						"actual",
-						"pass",
-						"message"
-					],
-					"properties": {
-						"id": {"type": "string"},
-						"kind": {"type": "string"},
-						"path": {"type": "string"},
-						"expected": {},
-						"actual": {},
-						"pass": {"type": "boolean"},
-						"message": {"type": "string"}
-					}
-				}
-			},
-			"summary": {
-				"type": "object",
-				"additionalProperties": false,
-				"required": ["total", "passed", "failed"],
-				"properties": {
-					"total": {"type": "integer", "minimum": 0},
-					"passed": {"type": "integer", "minimum": 0},
-					"failed": {"type": "integer", "minimum": 0}
-				}
-			},
-			"verdict": {"enum": ["PASS", "FAIL"]}
-		}
+		"title": "Land verification outcome",
+		"type": "object"
 	})
 }
 
 /// Emits the standalone outcome JSON Schema artifact.
 pub fn JSON_Schema() -> String {
 	let Schema = json!({
-		"$schema": "https://json-schema.org/draft/2020-12/schema",
-		"$id": OUTCOME_SCHEMA,
-		"title": "Land verification outcome",
-		"description": "Typed assertion evidence emitted by Maintain Test --Scenario.",
 		"$defs": {
 			"Assertion": Schema_Value(),
 			"Outcome": Outcome_Schema_Value()
 		},
-		"$ref": "#/$defs/Outcome"
+		"$id": OUTCOME_SCHEMA,
+		"$ref": "#/$defs/Outcome",
+		"$schema": "https://json-schema.org/draft/2020-12/schema",
+		"description": "Typed assertion evidence emitted by Maintain Test --Scenario.",
+		"title": "Land verification outcome"
 	});
 
 	let mut Text = serde_json::to_string_pretty(&Schema)

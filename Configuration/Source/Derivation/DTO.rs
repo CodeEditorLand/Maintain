@@ -464,11 +464,8 @@ impl DerivationDomain for Domain {
 			.Key_Of::<Domain>(Input)
 			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
-		let mut Certificate = Hosted::Provenance::Emit::Draft(
-			&Provenance_Generator(),
-			&Key,
-			&[],
-		);
+		let mut Certificate =
+			Hosted::Provenance::Emit::Draft(&Provenance_Generator(), &Key, &[]);
 
 		Stamp(
 			Root,

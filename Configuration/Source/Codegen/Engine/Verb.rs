@@ -100,10 +100,15 @@ pub enum Enum {
 	#[value(name = "DiagnosticRegistry")]
 	DiagnosticRegistry,
 
-	/// Emit the generated Rust and TypeScript typed environment accessors from
-	/// the Hosted environment-variable registry.
+	/// Emit the typed Rust and TypeScript environment accessors from the Hosted
+	/// environment-variable registry.
 	#[value(name = "EnvironmentRegistry")]
 	EnvironmentRegistry,
+
+	/// Emit the Rust and TypeScript URI-scheme registry projections from the
+	/// Common URI-scheme table.
+	#[value(name = "URISchemeRegistry")]
+	URISchemeRegistry,
 }
 
 use clap::ValueEnum;

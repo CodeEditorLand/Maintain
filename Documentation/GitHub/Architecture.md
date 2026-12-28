@@ -183,8 +183,8 @@ enum exhaustively and hands each arm to its handler.
   `BrowserProxy` and `Node`, `debug-electron` for `Electron`, and
   `debug-mountain` otherwise
 - `Build` subcommands are `Build`, `ListProfiles`, `ShowProfile`,
-  `ValidateProfile`, `Resolve` and `Plan`; `Build`, `ShowProfile`, `Resolve`
-  and `Plan` resolve through `Build::Resolution::Plan` (`land.build-plan/1`)
+  `ValidateProfile`, `Resolve` and `Plan`; `Build`, `ShowProfile`, `Resolve` and
+  `Plan` resolve through `Build::Resolution::Plan` (`land.build-plan/1`)
 - `--Config` selects the configuration file (default
   `.vscode/land-config.json`); `--Workbench`, `--NodeVersion`, `--Environment`,
   `--Dependency` and repeatable `--Env KEY=VALUE` override the resolved profile;

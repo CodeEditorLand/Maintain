@@ -1133,11 +1133,17 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 	let mut Report = Coverage::default();
 
 	let Classify = |ID:&str,
+
 	                Certificate:&str,
+
 	                Certificate_Policy:&str,
+
 	                Gate:&str,
+
 	                Outputs:&[String],
+
 	                Regen:&str,
+
 	                Report:&mut Coverage| {
 		let Regen = match Regen.is_empty() {
 			true => super::Contract::Regen_Command,

@@ -345,13 +345,13 @@ cannot be added to the parser and forgotten.
     subcommands are `Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile`,
     `Resolve` and `Plan`. `Build`, `ShowProfile`, `Resolve` and `Plan` all
     resolve through `Build::Resolution::Plan`, the one canonical plan
-    (`land.build-plan/1`). A real build takes the advisory lock at `Target/Build.lock`,
-    runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`), compiles
-    [`Wind`][Wind] 🍃 first, compiles [`Cocoon`][Cocoon] 🦋 when the route
-    spawns the extension host, and starts the child build through the
-    environment-passthrough verb. `--DryRun` stops before the child process.
-    `Run` starts the development server with `--HotReload`, `--Watch` and
-    `--LiveReloadPort`.
+    (`land.build-plan/1`). A real build takes the advisory lock at
+    `Target/Build.lock`, runs `Codegen::Sync` before `Prepare` (skipped on
+    `--DryRun`), compiles [`Wind`][Wind] 🍃 first, compiles
+    [`Cocoon`][Cocoon] 🦋 when the route spawns the extension host, and starts
+    the child build through the environment-passthrough verb. `--DryRun` stops
+    before the child process. `Run` starts the development server with
+    `--HotReload`, `--Watch` and `--LiveReloadPort`.
 
 - **AST Inliner.**
 

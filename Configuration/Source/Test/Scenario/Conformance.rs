@@ -24,9 +24,10 @@
 //!
 //! ## Limits
 //!
-//! - DOM interaction (Open/diff clicks, Stage/Unstage button clicks) stays in
-//!   the packaged adapter; these invariants verify the captured observations
-//!   and the real Git index round trip recorded by `git-stage`/`git-unstage`.
+//! - DOM interaction (Open/diff clicks, Stage/Unstage button clicks) is
+//!   declared by the scenario's `cdp-evaluate` steps and packaged probe; these
+//!   invariants verify the captured observations and the real Git index round
+//!   trip recorded by `git-stage`/`git-unstage`.
 
 /// Schema identifier of the invariant vocabulary.
 pub const INVARIANT_SCHEMA:&str = "land.verification.invariant/1";
@@ -60,7 +61,8 @@ pub enum Invariant {
 		Observation:String,
 
 		/// Logical status item id (`prettier.status` matches both the exact id
-		/// and an extension-prefixed `esbenp.prettier-vscode.prettier.status`).
+		/// and an extension-prefixed
+		/// `esbenp.prettier-vscode.prettier.status`).
 		#[serde(rename = "itemId")]
 		Item_ID:String,
 
@@ -81,7 +83,8 @@ pub enum Invariant {
 		Require_Visible:bool,
 	},
 
-	/// No duplicate non-empty aria label, title, text or id across status items.
+	/// No duplicate non-empty aria label, title, text or id across status
+	/// items.
 	#[serde(rename = "statusbar-duplicates-absent")]
 	StatusbarDuplicatesAbsent {
 		/// Optional stable invariant identifier.
@@ -158,12 +161,15 @@ pub enum Invariant {
 		Path:String,
 
 		/// Expected worktree status after unstaging (default `M`).
-		#[serde(rename = "worktreeStatus", default = "Default_Worktree_Status")]
+		#[serde(
+			rename = "worktreeStatus",
+			default = "Default_Worktree_Status"
+		)]
 		Worktree_Status:String,
 	},
 
-	/// One edit applied exactly once: exact text, one marker occurrence, version
-	/// delta one and a stable settled value/version.
+	/// One edit applied exactly once: exact text, one marker occurrence,
+	/// version delta one and a stable settled value/version.
 	#[serde(rename = "edit-once")]
 	EditOnce {
 		/// Optional stable invariant identifier.
@@ -183,7 +189,10 @@ pub enum Invariant {
 		Expected_Text:Option<String>,
 
 		/// Expected version delta (default 1).
-		#[serde(rename = "expectedVersionDelta", default = "Default_Version_Delta")]
+		#[serde(
+			rename = "expectedVersionDelta",
+			default = "Default_Version_Delta"
+		)]
 		Expected_Version_Delta:i64,
 	},
 
@@ -370,9 +379,7 @@ impl Invariant {
 
 			Self::CommandExecutedOnce { .. } => "command-executed-once",
 
-			Self::LanguageProvidersUnique { .. } => {
-				"language-providers-unique"
-			},
+			Self::LanguageProvidersUnique { .. } => "language-providers-unique",
 
 			Self::ExtensionHostClean { .. } => "extension-host-clean",
 
@@ -459,8 +466,14 @@ impl Invariant {
 				Require_Text("format-once", "expectedText", Expected_Text)
 			},
 
-			Self::ToastOncePerRequest { Observation, Message_Contains, .. } => {
-				Require_Text("toast-once-per-request", "observation", Observation)?;
+			Self::ToastOncePerRequest {
+				Observation, Message_Contains, ..
+			} => {
+				Require_Text(
+					"toast-once-per-request",
+					"observation",
+					Observation,
+				)?;
 
 				Require_Text(
 					"toast-once-per-request",
@@ -469,8 +482,14 @@ impl Invariant {
 				)
 			},
 
-			Self::DialogOncePerRequest { Observation, Title_Contains, .. } => {
-				Require_Text("dialog-once-per-request", "observation", Observation)?;
+			Self::DialogOncePerRequest {
+				Observation, Title_Contains, ..
+			} => {
+				Require_Text(
+					"dialog-once-per-request",
+					"observation",
+					Observation,
+				)?;
 
 				Require_Text(
 					"dialog-once-per-request",
@@ -480,13 +499,13 @@ impl Invariant {
 			},
 
 			Self::CommandExecutedOnce { Observation, Command_ID, .. } => {
-				Require_Text("command-executed-once", "observation", Observation)?;
-
 				Require_Text(
 					"command-executed-once",
-					"commandId",
-					Command_ID,
-				)
+					"observation",
+					Observation,
+				)?;
+
+				Require_Text("command-executed-once", "commandId", Command_ID)
 			},
 
 			Self::ExtensionHostClean { Observation, .. } => {
@@ -672,15 +691,17 @@ fn Evaluate_Rule(
 			Codicon_Contains,
 			Require_Visible,
 			..
-		} => Evaluate_Status_Item_Once(
-			Observations,
-			Observation,
-			Item_ID,
-			Text.as_deref(),
-			Aria_Contains.as_deref(),
-			Codicon_Contains.as_deref(),
-			*Require_Visible,
-		),
+		} => {
+			Evaluate_Status_Item_Once(
+				Observations,
+				Observation,
+				Item_ID,
+				Text.as_deref(),
+				Aria_Contains.as_deref(),
+				Codicon_Contains.as_deref(),
+				*Require_Visible,
+			)
+		},
 
 		Invariant::StatusbarDuplicatesAbsent { Observation, .. } => {
 			Evaluate_Statusbar_Duplicates(Observations, Observation)
@@ -708,13 +729,15 @@ fn Evaluate_Rule(
 			Path,
 			Worktree_Status,
 			..
-		} => Evaluate_Git_Round_Trip(
-			Observations,
-			Stage_Observation,
-			Unstage_Observation,
-			Path,
-			Worktree_Status,
-		),
+		} => {
+			Evaluate_Git_Round_Trip(
+				Observations,
+				Stage_Observation,
+				Unstage_Observation,
+				Path,
+				Worktree_Status,
+			)
+		},
 
 		Invariant::EditOnce {
 			Observation,
@@ -722,25 +745,29 @@ fn Evaluate_Rule(
 			Expected_Text,
 			Expected_Version_Delta,
 			..
-		} => Evaluate_Edit_Once(
-			Observations,
-			Observation,
-			Marker,
-			Expected_Text.as_deref(),
-			*Expected_Version_Delta,
-		),
+		} => {
+			Evaluate_Edit_Once(
+				Observations,
+				Observation,
+				Marker,
+				Expected_Text.as_deref(),
+				*Expected_Version_Delta,
+			)
+		},
 
 		Invariant::FormatOnce { Observation, Expected_Text, .. } => {
 			Evaluate_Format_Once(Observations, Observation, Expected_Text)
 		},
 
-		Invariant::ToastOncePerRequest { Observation, Message_Contains, .. } => {
-			Evaluate_Toast_Once(Observations, Observation, Message_Contains)
-		},
+		Invariant::ToastOncePerRequest {
+			Observation,
+			Message_Contains,
+			..
+		} => Evaluate_Toast_Once(Observations, Observation, Message_Contains),
 
-		Invariant::DialogOncePerRequest { Observation, Title_Contains, .. } => {
-			Evaluate_Dialog_Once(Observations, Observation, Title_Contains)
-		},
+		Invariant::DialogOncePerRequest {
+			Observation, Title_Contains, ..
+		} => Evaluate_Dialog_Once(Observations, Observation, Title_Contains),
 
 		Invariant::CommandExecutedOnce { Observation, Command_ID, .. } => {
 			Evaluate_Command_Once(Observations, Observation, Command_ID)
@@ -750,7 +777,11 @@ fn Evaluate_Rule(
 			Evaluate_Language_Providers(Observations, Observation)
 		},
 
-		Invariant::ExtensionHostClean { Observation, Require_Prettier_Activated, .. } => {
+		Invariant::ExtensionHostClean {
+			Observation,
+			Require_Prettier_Activated,
+			..
+		} => {
 			Evaluate_Extension_Host_Clean(
 				Observations,
 				Observation,
@@ -768,17 +799,19 @@ fn Evaluate_Rule(
 			Require_Prettier,
 			Require_Launch,
 			..
-		} => Evaluate_Package_Binding(
-			Observations,
-			Package_Observation,
-			Extension_Observation,
-			Planned_Observation,
-			Expected_SHA256.as_deref(),
-			*Expected_PID,
-			Expected_Extension_Root.as_deref(),
-			*Require_Prettier,
-			*Require_Launch,
-		),
+		} => {
+			Evaluate_Package_Binding(
+				Observations,
+				Package_Observation,
+				Extension_Observation,
+				Planned_Observation,
+				Expected_SHA256.as_deref(),
+				*Expected_PID,
+				Expected_Extension_Root.as_deref(),
+				*Require_Prettier,
+				*Require_Launch,
+			)
+		},
 	}
 }
 
@@ -798,12 +831,12 @@ fn Evaluate_Status_Item_Once(
 	Require_Visible:bool,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
-		"itemId": Item_ID,
-		"count": 1,
-		"text": Text,
 		"ariaContains": Aria_Contains,
 		"codiconContains": Codicon_Contains,
+		"count": 1,
+		"itemId": Item_ID,
 		"requireVisible": Require_Visible,
+		"text": Text,
 	});
 
 	let Observed = match Named_Observation(Observations, Observation) {
@@ -859,21 +892,19 @@ fn Evaluate_Status_Item_Once(
 			let Actual_Text = Normalize_Whitespace(&Text_At(First, "text"));
 
 			if Actual_Text != Normalize_Whitespace(Expected_Text) {
-				Problems.push(format!(
-					"text `{Actual_Text}` != `{Expected_Text}`"
-				));
+				Problems
+					.push(format!("text `{Actual_Text}` != `{Expected_Text}`"));
 			}
 		}
 
 		if let Some(Contains) = Aria_Contains {
-			let Normalized = Normalize_Whitespace(&Text_At(
-				First,
-				"ariaLabelNormalized",
-			));
+			let Normalized =
+				Normalize_Whitespace(&Text_At(First, "ariaLabelNormalized"));
 
 			let Raw = Normalize_Whitespace(&Text_At(First, "ariaLabel"));
 
-			let Effective = if Normalized.is_empty() { Raw } else { Normalized };
+			let Effective =
+				if Normalized.is_empty() { Raw } else { Normalized };
 
 			if !Effective.contains(Contains) {
 				Problems.push(format!(
@@ -898,9 +929,9 @@ fn Evaluate_Status_Item_Once(
 	}
 
 	let Actual = json!({
+		"duplicateIds": Duplicate_IDs,
 		"matchCount": Matches.len(),
 		"matches": Matches,
-		"duplicateIds": Duplicate_IDs,
 	});
 
 	Finalize(Expected, Actual, Problems)
@@ -913,9 +944,9 @@ fn Evaluate_Statusbar_Duplicates(
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"duplicateAriaLabels": [],
-		"duplicateTitles": [],
-		"duplicateTexts": [],
 		"duplicateIds": [],
+		"duplicateTexts": [],
+		"duplicateTitles": [],
 	});
 
 	let Observed = match Named_Observation(Observations, Observation) {
@@ -935,10 +966,8 @@ fn Evaluate_Statusbar_Duplicates(
 	let mut Ids:Vec<String> = Vec::new();
 
 	for Entry in &Entries {
-		let Normalized = Normalize_Whitespace(&Text_At(
-			Entry,
-			"ariaLabelNormalized",
-		));
+		let Normalized =
+			Normalize_Whitespace(&Text_At(Entry, "ariaLabelNormalized"));
 
 		let Raw = Normalize_Whitespace(&Text_At(Entry, "ariaLabel"));
 
@@ -969,31 +998,24 @@ fn Evaluate_Statusbar_Duplicates(
 	}
 
 	if !Duplicate_Titles.is_empty() {
-		Problems.push(format!(
-			"duplicate titles: {}",
-			Duplicate_Titles.join(", ")
-		));
+		Problems
+			.push(format!("duplicate titles: {}", Duplicate_Titles.join(", ")));
 	}
 
 	if !Duplicate_Texts.is_empty() {
-		Problems.push(format!(
-			"duplicate texts: {}",
-			Duplicate_Texts.join(", ")
-		));
+		Problems
+			.push(format!("duplicate texts: {}", Duplicate_Texts.join(", ")));
 	}
 
 	if !Duplicate_IDs.is_empty() {
-		Problems.push(format!(
-			"duplicate ids: {}",
-			Duplicate_IDs.join(", ")
-		));
+		Problems.push(format!("duplicate ids: {}", Duplicate_IDs.join(", ")));
 	}
 
 	let Actual = json!({
 		"duplicateAriaLabels": Duplicate_Aria,
-		"duplicateTitles": Duplicate_Titles,
-		"duplicateTexts": Duplicate_Texts,
 		"duplicateIds": Duplicate_IDs,
+		"duplicateTexts": Duplicate_Texts,
+		"duplicateTitles": Duplicate_Titles,
 	});
 
 	Finalize(Expected, Actual, Problems)
@@ -1004,7 +1026,7 @@ fn Evaluate_Dom_IDs(
 
 	Observation:&str,
 ) -> (Value, Value, bool, String) {
-	let Expected = json!({"rootPresent": true, "ids": "unique and non-empty"});
+	let Expected = json!({"ids": "unique and non-empty", "rootPresent": true});
 
 	let Observed = match Named_Observation(Observations, Observation) {
 		Ok(Value) => Value,
@@ -1032,17 +1054,14 @@ fn Evaluate_Dom_IDs(
 	}
 
 	if !Duplicates.is_empty() {
-		Problems.push(format!(
-			"duplicate DOM ids: {}",
-			Duplicates.join(", ")
-		));
+		Problems.push(format!("duplicate DOM ids: {}", Duplicates.join(", ")));
 	}
 
 	let Actual = json!({
-		"rootPresent": Root,
 		"count": Ids.len(),
 		"distinct": Distinct_Count(&Ids),
 		"duplicates": Duplicates,
+		"rootPresent": Root,
 	});
 
 	Finalize(Expected, Actual, Problems)
@@ -1054,13 +1073,13 @@ fn Evaluate_Scm_Provider_Once(
 	Observation:&str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
-		"servicePresent": true,
-		"providerCount": 1,
-		"providerCountContextKey": 1,
-		"repositoryCount": 1,
 		"distinctProviderIds": 1,
 		"distinctRootUris": 1,
+		"providerCount": 1,
+		"providerCountContextKey": 1,
 		"providerRows": 1,
+		"repositoryCount": 1,
+		"servicePresent": true,
 	});
 
 	let Observed = match Named_Observation(Observations, Observation) {
@@ -1121,10 +1140,8 @@ fn Evaluate_Scm_Provider_Once(
 	}
 
 	if Repositories.len() != 1 {
-		Problems.push(format!(
-			"repositories={} (expected 1)",
-			Repositories.len()
-		));
+		Problems
+			.push(format!("repositories={} (expected 1)", Repositories.len()));
 	}
 
 	if Provider_Ids.len() != 1 || Distinct_Count(&Provider_Ids) != 1 {
@@ -1136,10 +1153,8 @@ fn Evaluate_Scm_Provider_Once(
 	}
 
 	if Root_Uris.len() != 1 || Distinct_Count(&Root_Uris) != 1 {
-		Problems.push(format!(
-			"distinct root URIs={}",
-			Distinct_Count(&Root_Uris)
-		));
+		Problems
+			.push(format!("distinct root URIs={}", Distinct_Count(&Root_Uris)));
 	}
 
 	if Handles.len() != 1 || Distinct_Count(&Handles) != 1 {
@@ -1184,15 +1199,15 @@ fn Evaluate_Scm_Provider_Once(
 	}
 
 	let Actual = json!({
+		"domHandleIds": Dom_Handles,
+		"handleKeys": Handle_Keys,
+		"handles": Handles,
 		"providerCount": Number_At(Observed, "providerCount"),
 		"providerCountContextKey": Number_At(Observed, "providerCountContextKey"),
-		"repositoryCount": Number_At(Observed, "repositoryCount"),
 		"providerIds": Provider_Ids,
-		"rootUris": Root_Uris,
-		"handles": Handles,
-		"handleKeys": Handle_Keys,
-		"domHandleIds": Dom_Handles,
 		"providerRows": Provider_Rows,
+		"repositoryCount": Number_At(Observed, "repositoryCount"),
+		"rootUris": Root_Uris,
 	});
 
 	Finalize(Expected, Actual, Problems)
@@ -1239,10 +1254,8 @@ fn Evaluate_Scm_Rows_Match_Git(
 			"other"
 		};
 
-		Expected_Rows.push(format!(
-			"{}|{State}",
-			Basename(&Path).to_lowercase()
-		));
+		Expected_Rows
+			.push(format!("{}|{State}", Basename(&Path).to_lowercase()));
 	}
 
 	Expected_Rows.sort();
@@ -1307,7 +1320,8 @@ fn Evaluate_Scm_Rows_Match_Git(
 		Problems.push(format!("extra rows: {}", Extra.join(", ")));
 	}
 
-	let Actual = json!({"rows": Actual_Rows, "missing": Missing, "extra": Extra});
+	let Actual =
+		json!({"extra": Extra, "missing": Missing, "rows": Actual_Rows});
 
 	Finalize(Expected, Actual, Problems)
 }
@@ -1369,31 +1383,32 @@ fn Evaluate_Git_Round_Trip(
 	let mut Problems:Vec<String> = Vec::new();
 
 	if !Stage_Cached.iter().any(|Item| Item == Path) {
-		Problems.push(String::from(
-			"staged path missing from cachedPaths",
-		));
+		Problems.push(String::from("staged path missing from cachedPaths"));
 	}
 
 	match &Stage_Index {
 		Some(Status) if Status != " " && Status != "?" => {},
 
-		Other => Problems.push(format!(
-			"staged index status={Other:?} (expected non-empty index change)"
-		)),
+		Other => {
+			Problems.push(format!(
+				"staged index status={Other:?} (expected non-empty index change)"
+			))
+		},
 	}
 
 	if Unstage_Cached.iter().any(|Item| Item == Path) {
-		Problems.push(String::from(
-			"unstaged path still present in cachedPaths",
-		));
+		Problems
+			.push(String::from("unstaged path still present in cachedPaths"));
 	}
 
 	match &Unstage_Index {
 		Some(Status) if Status == " " => {},
 
-		Other => Problems.push(format!(
-			"unstaged index status={Other:?} (expected space)"
-		)),
+		Other => {
+			Problems.push(format!(
+				"unstaged index status={Other:?} (expected space)"
+			))
+		},
 	}
 
 	if Unstage_Worktree.as_deref() != Some(Worktree_Status) {
@@ -1425,10 +1440,10 @@ fn Evaluate_Edit_Once(
 	Expected_Version_Delta:i64,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
-		"marker": Marker,
-		"occurrences": 1,
 		"expectedText": Expected_Text,
 		"expectedVersionDelta": Expected_Version_Delta,
+		"marker": Marker,
+		"occurrences": 1,
 		"settledStable": true,
 	});
 
@@ -1459,22 +1474,18 @@ fn Evaluate_Edit_Once(
 	}
 
 	if Occurrences != 1 {
-		Problems.push(format!(
-			"marker occurrences={Occurrences} (expected 1)"
-		));
+		Problems.push(format!("marker occurrences={Occurrences} (expected 1)"));
 	}
 
 	if Settled != After {
-		Problems.push(String::from(
-			"settled text differs from the immediate text",
-		));
+		Problems
+			.push(String::from("settled text differs from the immediate text"));
 	}
 
 	if let Some(Expected_Text) = Expected_Text {
 		if After != Expected_Text || Settled != Expected_Text {
-			Problems.push(format!(
-				"text `{After}` != expected `{Expected_Text}`"
-			));
+			Problems
+				.push(format!("text `{After}` != expected `{Expected_Text}`"));
 		}
 	}
 
@@ -1499,13 +1510,13 @@ fn Evaluate_Edit_Once(
 	}
 
 	let Actual = json!({
-		"beforeLength": Before.len(),
 		"afterLength": After.len(),
-		"markerOccurrences": Occurrences,
 		"afterText": After,
-		"settledText": Settled,
-		"beforeVersionId": Before_Version,
 		"afterVersionId": After_Version,
+		"beforeLength": Before.len(),
+		"beforeVersionId": Before_Version,
+		"markerOccurrences": Occurrences,
+		"settledText": Settled,
 		"settledVersionId": Settled_Version,
 	});
 
@@ -1520,10 +1531,10 @@ fn Evaluate_Format_Once(
 	Expected_Text:&str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
-		"expectedText": Expected_Text,
 		"changed": true,
-		"secondFormatStable": true,
+		"expectedText": Expected_Text,
 		"secondFormatNoVersionBump": true,
+		"secondFormatStable": true,
 	});
 
 	let Observed = match Named_Observation(Observations, Observation) {
@@ -1557,40 +1568,37 @@ fn Evaluate_Format_Once(
 	}
 
 	if Second != Formatted {
-		Problems.push(String::from(
-			"second format changed the text",
-		));
+		Problems.push(String::from("second format changed the text"));
 	}
 
 	match (Before_Version, After_Version) {
-		(Some(Before_Value), Some(After_Value)) if After_Value > Before_Value => {},
+		(Some(Before_Value), Some(After_Value))
+			if After_Value > Before_Value => {},
 
-		_ => Problems.push(String::from(
-			"format did not advance the model version",
-		)),
+		_ => {
+			Problems
+				.push(String::from("format did not advance the model version"))
+		},
 	}
 
 	if Second_Version != After_Version {
-		Problems.push(String::from(
-			"second format advanced the model version",
-		));
+		Problems.push(String::from("second format advanced the model version"));
 	}
 
 	if let Some(Count) = Number_At(Observed, "prettierStatusItemCount") {
 		if Count != 1.0 {
-			Problems.push(format!(
-				"prettierStatusItemCount={Count} (expected 1)"
-			));
+			Problems
+				.push(format!("prettierStatusItemCount={Count} (expected 1)"));
 		}
 	}
 
 	let Actual = json!({
-		"beforeText": Before,
-		"formattedText": Formatted,
-		"secondFormattedText": Second,
-		"beforeVersionId": Before_Version,
 		"afterVersionId": After_Version,
+		"beforeText": Before,
+		"beforeVersionId": Before_Version,
+		"formattedText": Formatted,
 		"secondAfterVersionId": Second_Version,
+		"secondFormattedText": Second,
 	});
 
 	Finalize(Expected, Actual, Problems)
@@ -1604,9 +1612,9 @@ fn Evaluate_Toast_Once(
 	Message_Contains:&str,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
+		"ledgerCount": 1,
 		"matchingToasts": 1,
 		"messageContains": Message_Contains,
-		"ledgerCount": 1,
 	});
 
 	let Observed = match Named_Observation(Observations, Observation) {
@@ -1627,9 +1635,7 @@ fn Evaluate_Toast_Once(
 	let mut Problems:Vec<String> = Vec::new();
 
 	if Matching != 1 {
-		Problems.push(format!(
-			"matching toasts={Matching} (expected 1)"
-		));
+		Problems.push(format!("matching toasts={Matching} (expected 1)"));
 	}
 
 	if Ledger != Some(1) {
@@ -1637,9 +1643,9 @@ fn Evaluate_Toast_Once(
 	}
 
 	let Actual = json!({
-		"toastCount": Toasts.len(),
-		"matchingToasts": Matching,
 		"ledgerCount": Ledger,
+		"matchingToasts": Matching,
+		"toastCount": Toasts.len(),
 	});
 
 	Finalize(Expected, Actual, Problems)
@@ -1654,9 +1660,9 @@ fn Evaluate_Dialog_Once(
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"dialogCount": 1,
+		"ledgerCount": 1,
 		"matchingDialogs": 1,
 		"titleContains": Title_Contains,
-		"ledgerCount": 1,
 	});
 
 	let Observed = match Named_Observation(Observations, Observation) {
@@ -1686,9 +1692,7 @@ fn Evaluate_Dialog_Once(
 	}
 
 	if Matching != 1 {
-		Problems.push(format!(
-			"matching dialogs={Matching} (expected 1)"
-		));
+		Problems.push(format!("matching dialogs={Matching} (expected 1)"));
 	}
 
 	if Ledger != Some(1) {
@@ -1698,8 +1702,8 @@ fn Evaluate_Dialog_Once(
 	let Actual = json!({
 		"dialogCount": Count,
 		"dialogs": Dialogs.len(),
-		"matchingDialogs": Matching,
 		"ledgerCount": Ledger,
+		"matchingDialogs": Matching,
 	});
 
 	Finalize(Expected, Actual, Problems)
@@ -1714,8 +1718,8 @@ fn Evaluate_Command_Once(
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
 		"commandId": Command_ID,
-		"registered": true,
 		"executionCount": 1,
+		"registered": true,
 	});
 
 	let Observed = match Named_Observation(Observations, Observation) {
@@ -1738,14 +1742,13 @@ fn Evaluate_Command_Once(
 	}
 
 	if Ledger != Some(1) {
-		Problems.push(format!(
-			"command execution count={Ledger:?} (expected 1)"
-		));
+		Problems
+			.push(format!("command execution count={Ledger:?} (expected 1)"));
 	}
 
 	let Actual = json!({
-		"registered": Registered.iter().any(|Item| Item == Command_ID),
 		"executionCount": Ledger,
+		"registered": Registered.iter().any(|Item| Item == Command_ID),
 	});
 
 	Finalize(Expected, Actual, Problems)
@@ -1775,7 +1778,9 @@ fn Evaluate_Language_Providers(
 				Expected,
 				Value::Null,
 				false,
-				String::from("language-providers observation has no registries"),
+				String::from(
+					"language-providers observation has no registries",
+				),
 			);
 		},
 	};
@@ -1841,23 +1846,20 @@ fn Evaluate_Language_Providers(
 		}
 
 		if !Duplicate_Values(&Tuples).is_empty() {
-			Registry_Problems.push(String::from(
-				"duplicate selector+method tuples",
-			));
+			Registry_Problems
+				.push(String::from("duplicate selector+method tuples"));
 		}
 
 		if Anonymous > 0 {
-			Registry_Problems.push(format!(
-				"{Anonymous} anonymous provider key(s)"
-			));
+			Registry_Problems
+				.push(format!("{Anonymous} anonymous provider key(s)"));
 		}
 
 		if !matches!(Name, "codeActionProvider" | "workspaceSymbolProvider")
 			&& Wildcards != 1
 		{
-			Registry_Problems.push(format!(
-				"wildcard providers={Wildcards} (expected 1)"
-			));
+			Registry_Problems
+				.push(format!("wildcard providers={Wildcards} (expected 1)"));
 		}
 
 		for Problem in &Registry_Problems {
@@ -1867,11 +1869,11 @@ fn Evaluate_Language_Providers(
 		Summary.insert(
 			Name.to_string(),
 			json!({
-				"present": Present,
-				"entries": Entries.len(),
-				"wildcards": Wildcards,
 				"anonymous": Anonymous,
+				"entries": Entries.len(),
+				"present": Present,
 				"problems": Registry_Problems,
+				"wildcards": Wildcards,
 			}),
 		);
 	}
@@ -1889,18 +1891,18 @@ fn Evaluate_Extension_Host_Clean(
 	Require_Prettier_Activated:bool,
 ) -> (Value, Value, bool, String) {
 	let Expected = json!({
-		"present": true,
-		"segmentFound": true,
+		"analyzerErrorLineCount": 0,
+		"documentRetrievalFailureCount": 0,
+		"duplicateRegistrationCount": 0,
 		"failedActivationCount": 0,
 		"gitErrorLineCount": 0,
+		"present": true,
+		"prettierActivated": Require_Prettier_Activated,
 		"prettierErrorLineCount": 0,
 		"proposalViolationCount": 0,
-		"duplicateRegistrationCount": 0,
-		"analyzerErrorLineCount": 0,
-		"relayTimeoutCount": 0,
-		"documentRetrievalFailureCount": 0,
 		"providerFailedCount": 0,
-		"prettierActivated": Require_Prettier_Activated,
+		"relayTimeoutCount": 0,
+		"segmentFound": true,
 	});
 
 	let Observed = match Named_Observation(Observations, Observation) {
@@ -1937,23 +1939,25 @@ fn Evaluate_Extension_Host_Clean(
 		}
 	}
 
-	if Require_Prettier_Activated && Bool_At(Observed, "prettierActivated") != Some(true) {
+	if Require_Prettier_Activated
+		&& Bool_At(Observed, "prettierActivated") != Some(true)
+	{
 		Problems.push(String::from("Prettier extension was not activated"));
 	}
 
 	let Actual = json!({
-		"present": Bool_At(Observed, "present"),
-		"segmentFound": Bool_At(Observed, "segmentFound"),
+		"analyzerErrorLineCount": Number_At(Observed, "analyzerErrorLineCount"),
+		"documentRetrievalFailureCount": Number_At(Observed, "documentRetrievalFailureCount"),
+		"duplicateRegistrationCount": Number_At(Observed, "duplicateRegistrationCount"),
 		"failedActivationCount": Number_At(Observed, "failedActivationCount"),
 		"gitErrorLineCount": Number_At(Observed, "gitErrorLineCount"),
+		"present": Bool_At(Observed, "present"),
+		"prettierActivated": Bool_At(Observed, "prettierActivated"),
 		"prettierErrorLineCount": Number_At(Observed, "prettierErrorLineCount"),
 		"proposalViolationCount": Number_At(Observed, "proposalViolationCount"),
-		"duplicateRegistrationCount": Number_At(Observed, "duplicateRegistrationCount"),
-		"analyzerErrorLineCount": Number_At(Observed, "analyzerErrorLineCount"),
-		"relayTimeoutCount": Number_At(Observed, "relayTimeoutCount"),
-		"documentRetrievalFailureCount": Number_At(Observed, "documentRetrievalFailureCount"),
 		"providerFailedCount": Number_At(Observed, "providerFailedCount"),
-		"prettierActivated": Bool_At(Observed, "prettierActivated"),
+		"relayTimeoutCount": Number_At(Observed, "relayTimeoutCount"),
+		"segmentFound": Bool_At(Observed, "segmentFound"),
 	});
 
 	Finalize(Expected, Actual, Problems)
@@ -1981,11 +1985,11 @@ fn Evaluate_Package_Binding(
 	let Expected = json!({
 		"executableExists": true,
 		"executableSHA256": "recorded and matches declared/expected",
-		"expectedSHA256": Expected_SHA256,
-		"expectedPID": Expected_PID,
 		"expectedExtensionRoot": Expected_Extension_Root,
-		"requirePrettier": Require_Prettier,
+		"expectedPID": Expected_PID,
+		"expectedSHA256": Expected_SHA256,
 		"requireLaunch": Require_Launch,
+		"requirePrettier": Require_Prettier,
 	});
 
 	let Package = match Named_Observation(Observations, Package_Observation) {
@@ -1994,11 +1998,12 @@ fn Evaluate_Package_Binding(
 		Err(Message) => return (Expected, Value::Null, false, Message),
 	};
 
-	let Extensions = match Named_Observation(Observations, Extension_Observation) {
-		Ok(Value) => Value,
+	let Extensions =
+		match Named_Observation(Observations, Extension_Observation) {
+			Ok(Value) => Value,
 
-		Err(Message) => return (Expected, Value::Null, false, Message),
-	};
+			Err(Message) => return (Expected, Value::Null, false, Message),
+		};
 
 	let mut Problems:Vec<String> = Vec::new();
 
@@ -2046,9 +2051,8 @@ fn Evaluate_Package_Binding(
 			.map(|Value| Value as u32);
 
 		if Observed != Some(Expected) {
-			Problems.push(format!(
-				"process id={Observed:?} (expected {Expected})"
-			));
+			Problems
+				.push(format!("process id={Observed:?} (expected {Expected})"));
 		}
 	}
 
@@ -2056,7 +2060,8 @@ fn Evaluate_Package_Binding(
 		Problems.push(String::from("extension directory missing"));
 	}
 
-	let Prettier_Valid = Bool_At(Extensions, "prettierExtensionValid").unwrap_or(false);
+	let Prettier_Valid =
+		Bool_At(Extensions, "prettierExtensionValid").unwrap_or(false);
 
 	if Require_Prettier && !Prettier_Valid {
 		Problems.push(String::from(
@@ -2072,9 +2077,11 @@ fn Evaluate_Package_Binding(
 			.map(|Planned| Text_At(Planned, "effectiveExtensionRoot"))
 			.unwrap_or_default();
 
-		let Matches = Normalize_Path(Expected_Root) == Normalize_Path(&Actual_Root)
+		let Matches = Normalize_Path(Expected_Root)
+			== Normalize_Path(&Actual_Root)
 			|| (!Planned_Root.is_empty()
-				&& Normalize_Path(Expected_Root) == Normalize_Path(&Planned_Root));
+				&& Normalize_Path(Expected_Root)
+					== Normalize_Path(&Planned_Root));
 
 		if !Matches {
 			Problems.push(format!(
@@ -2084,10 +2091,10 @@ fn Evaluate_Package_Binding(
 	}
 
 	let Actual = json!({
-		"executableSHA256": if Actual_SHA.is_empty() { Value::Null } else { Value::String(Actual_SHA.clone()) },
 		"declaredExecutableSHA256": if Declared.is_empty() { Value::Null } else { Value::String(Declared.to_string()) },
-		"launchExecuted": Bool_At(Package, "launchExecuted"),
+		"executableSHA256": if Actual_SHA.is_empty() { Value::Null } else { Value::String(Actual_SHA.clone()) },
 		"extensionDirectory": Text_At(Extensions, "directory"),
+		"launchExecuted": Bool_At(Package, "launchExecuted"),
 		"prettierExtensionPresent": Bool_At(Extensions, "prettierExtensionPresent"),
 		"prettierExtensionValid": Prettier_Valid,
 		"prettierExtensionVersion": Extensions.get("prettierExtensionVersion").cloned().unwrap_or(Value::Null),
@@ -2096,7 +2103,11 @@ fn Evaluate_Package_Binding(
 	Finalize(Expected, Actual, Problems)
 }
 
-fn Finalize(Expected:Value, Actual:Value, Problems:Vec<String>) -> (Value, Value, bool, String) {
+fn Finalize(
+	Expected:Value,
+	Actual:Value,
+	Problems:Vec<String>,
+) -> (Value, Value, bool, String) {
 	let Pass = Problems.is_empty();
 
 	let Message = if Pass {
@@ -2119,11 +2130,7 @@ fn Named_Observation<'A>(
 }
 
 fn Text_At(Value:&Value, Key:&str) -> String {
-	Value
-		.get(Key)
-		.and_then(Value::as_str)
-		.unwrap_or("")
-		.to_string()
+	Value.get(Key).and_then(Value::as_str).unwrap_or("").to_string()
 }
 
 fn Number_At(Value:&Value, Key:&str) -> Option<f64> {
@@ -2147,24 +2154,19 @@ fn Normalize_Whitespace(Text:&str) -> String {
 }
 
 fn Normalize_Path(Text:&str) -> String {
-	Text.trim()
-		.replace('\\', "/")
-		.trim_end_matches('/')
-		.to_ascii_lowercase()
+	Text.trim().replace('\\', "/").trim_end_matches('/').to_ascii_lowercase()
 }
 
 fn Count_Occurrences(Haystack:&str, Needle:&str) -> usize {
-	if Needle.is_empty() { return 0; }
+	if Needle.is_empty() {
+		return 0;
+	}
 
 	Haystack.match_indices(Needle).count()
 }
 
 fn Basename(Text:&str) -> String {
-	Text.replace('\\', "/")
-		.rsplit('/')
-		.next()
-		.unwrap_or("")
-		.to_string()
+	Text.replace('\\', "/").rsplit('/').next().unwrap_or("").to_string()
 }
 
 fn Distinct_Count(Values:&[String]) -> usize {
@@ -2229,12 +2231,9 @@ fn Scm_Row_State(Row:&Value, Name:&str) -> &'static str {
 }
 
 fn Porcelain_Entry<'A>(Observation:&'A Value, Path:&str) -> Option<&'A Value> {
-	Observation
-		.get("porcelain")
-		.and_then(Value::as_array)
-		.and_then(|Items| {
-			Items.iter().find(|Entry| Text_At(Entry, "path") == Path)
-		})
+	Observation.get("porcelain").and_then(Value::as_array).and_then(|Items| {
+		Items.iter().find(|Entry| Text_At(Entry, "path") == Path)
+	})
 }
 
 fn Ledger_Entry_Matches(Item:&Value, Filter:&str) -> bool {
@@ -2280,7 +2279,9 @@ fn Ledger_Count(Ledger:Option<&Value>, Filter:Option<&str>) -> Option<usize> {
 						Some(Filter) => {
 							Items
 								.iter()
-								.filter(|Item| Ledger_Entry_Matches(Item, Filter))
+								.filter(|Item| {
+									Ledger_Entry_Matches(Item, Filter)
+								})
 								.count()
 						},
 
@@ -2292,7 +2293,11 @@ fn Ledger_Count(Ledger:Option<&Value>, Filter:Option<&str>) -> Option<usize> {
 			if let Some(Filter) = Filter {
 				for Key in ["command", "id", "commandId"] {
 					if let Some(Value::String(Text)) = Map.get(Key) {
-						return Some(if Text.as_str() == Filter { 1 } else { 0 });
+						return Some(if Text.as_str() == Filter {
+							1
+						} else {
+							0
+						});
 					}
 				}
 
@@ -2337,9 +2342,4 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use super::Assertion::{
-	Evidence,
-	OUTCOME_SCHEMA,
-	Outcome,
-	Outcome_Summary,
-};
+use super::Assertion::{Evidence, OUTCOME_SCHEMA, Outcome, Outcome_Summary};

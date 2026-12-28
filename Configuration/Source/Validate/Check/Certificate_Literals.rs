@@ -94,6 +94,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Hits.is_empty() {
 		Out.Pass(
 			"no-literal-certificate-builders",
+
 			&format!(
 				"{Scanned} source file(s) scanned; certificates use Hosted::Provenance::Emit"
 			),
@@ -135,6 +136,7 @@ fn Scan(Relative:&str, Text:&str) -> Vec<String> {
 
 		Hits.push(format!(
 			"{Relative}:{}: `{Token}`; build and render certificates through Hosted::Provenance::Emit::{{Draft, Attach, JSON}}",
+
 			Index + 1
 		));
 	}

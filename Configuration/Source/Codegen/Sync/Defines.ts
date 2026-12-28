@@ -1,5 +1,10 @@
 // TS mirror of `Build::Define::Table` in __SOURCE__ (single source of truth; add entries there, never here).
 
+import {
+	DecodeBoundaryJSON,
+	FailBoundary,
+} from "@codeeditorland/common/Target/Function/Boundary.js";
+
 export type DefineKind = "Dev" | "Build" | "Env";
 
 export const DefineTable: ReadonlyArray<{
@@ -19,7 +24,19 @@ export function ResolveDefines(
 	const Raw = Env["__LAND_DEFINES__"];
 
 	if (typeof Raw === "string" && Raw.length > 0) {
-		return JSON.parse(Raw) as Record<string, string>;
+		const Decoded = DecodeBoundaryJSON(Raw);
+
+		if (!Decoded.Accept) {
+			return FailBoundary(
+				Decoded.Diagnostic.Path,
+
+				Decoded.Diagnostic.Message,
+
+				Decoded.Diagnostic.Code,
+			);
+		}
+
+		return Decoded.Value as Record<string, string>;
 	}
 
 	// No provider map (a direct `astro build`, a standalone script, vitest):

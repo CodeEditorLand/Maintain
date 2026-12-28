@@ -147,17 +147,29 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 
 	let mut Map = super::Model::Map {
 		Schema:super::Contract::Schema.to_string(),
+
 		Generator:super::Contract::Generator.to_string(),
+
 		Packages,
+
 		Exports,
+
 		Dependencies,
+
 		Pins,
+
 		Tsconfig_Paths,
+
 		Source_Aliases,
+
 		Crates,
+
 		Workspace_Dependencies,
+
 		Crate_Edges,
+
 		Ownership_Inputs,
+
 		Findings:Vec::new(),
 	};
 
@@ -248,7 +260,9 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 
 fn Audit_Packages(
 	Root:&Path,
+
 	Map:&super::Model::Map,
+
 	Findings:&mut Vec<super::Model::Finding>,
 ) {
 	for Package in &Map.Packages {
@@ -354,8 +368,11 @@ fn Audit_Packages(
 					if !Declared {
 						Push(
 							Findings,
+
 							super::Contract::Finding_Unexpected_Internal_Dependency,
+
 							&Package.Manifest,
+
 							&format!(
 								"{Group}.{Key}: undeclared internal package \
 								 dependency; declare it in the workspace topology \
@@ -395,7 +412,9 @@ fn Audit_Packages(
 
 fn Audit_Tsconfigs(
 	Root:&Path,
+
 	Map:&super::Model::Map,
+
 	Findings:&mut Vec<super::Model::Finding>,
 ) {
 	let mut Files:BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
@@ -467,7 +486,9 @@ fn Audit_Tsconfigs(
 
 fn Audit_Source_Aliases(
 	Root:&Path,
+
 	Map:&super::Model::Map,
+
 	Findings:&mut Vec<super::Model::Finding>,
 ) {
 	let mut Files:BTreeMap<String, Vec<&super::Model::Source_Alias>> =
@@ -558,7 +579,9 @@ fn Audit_Source_Aliases(
 
 fn Audit_Cargo(
 	Root:&Path,
+
 	Map:&super::Model::Map,
+
 	Findings:&mut Vec<super::Model::Finding>,
 ) {
 	let Manifest = Root.join(super::Contract::Cargo_Manifest_Relative);
@@ -768,7 +791,9 @@ fn Audit_Cargo(
 
 fn Audit_Ownership_Inputs(
 	Root:&Path,
+
 	Map:&super::Model::Map,
+
 	Findings:&mut Vec<super::Model::Finding>,
 ) {
 	for Input in &Map.Ownership_Inputs {
@@ -1050,8 +1075,11 @@ fn Discover_Crates(
 					if !All_Workspace_Keys.contains(Key) {
 						Push(
 							&mut Findings,
+
 							super::Contract::Finding_Cargo_Internal_Edge_Invalid,
+
 							&Each_Crate.Manifest,
+
 							&format!(
 								"dependency `{Key}` in [{Section}] uses workspace \
 								 = true but is not declared in \
@@ -1074,8 +1102,11 @@ fn Discover_Crates(
 					} else if Internal_Names.contains(Key) {
 						Push(
 							&mut Findings,
+
 							super::Contract::Finding_Cargo_Internal_Edge_Invalid,
+
 							&Each_Crate.Manifest,
+
 							&format!(
 								"internal workspace dependency `{Key}` in \
 								 [{Section}] is not projected"
@@ -1136,10 +1167,15 @@ fn Discover_Crates(
 
 fn Walk_Crates(
 	Root:&Path,
+
 	Directory:&Path,
+
 	Group:&str,
+
 	Excluded:&[String],
+
 	Crates:&mut Vec<super::Model::Crate>,
+
 	Findings:&mut Vec<super::Model::Finding>,
 ) {
 	let Relative = Workspace_Relative(Root, Directory);
@@ -1182,8 +1218,11 @@ fn Walk_Crates(
 
 							None => Push(
 								Findings,
+
 								super::Contract::Finding_Manifest_Unreadable,
+
 								&Manifest_Relative,
+
 								"Cargo.toml has no [package].name",
 							),
 						}
@@ -1294,8 +1333,11 @@ fn Workspace_Relative(Root:&Path, At:&Path) -> String {
 
 fn Push(
 	Findings:&mut Vec<super::Model::Finding>,
+
 	Kind:&str,
+
 	Subject:&str,
+
 	Detail:&str,
 ) {
 	Findings.push(super::Model::Finding {

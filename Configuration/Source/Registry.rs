@@ -61,19 +61,29 @@ pub enum Section {
 #[derive(Clone, Copy)]
 pub struct Ledger_Row {
 	pub ID:&'static str,
+
 	pub Domain:&'static str,
+
 	pub Producer:&'static str,
+
 	pub Source:&'static str,
+
 	pub Version:&'static str,
+
 	pub Schema:&'static str,
+
 	pub Certificate:&'static str,
+
 	pub Certificate_Policy:&'static str,
+
 	pub Inputs:&'static [&'static str],
 
 	pub Outputs:&'static [&'static str],
 
 	pub Regen:&'static str,
+
 	pub Policy:&'static str,
+
 	pub Gate:&'static str,
 }
 
@@ -81,23 +91,37 @@ pub struct Ledger_Row {
 #[derive(Clone, Copy)]
 pub struct Generator {
 	pub ID:&'static str,
+
 	pub Owner:&'static str,
+
 	pub Producer:&'static str,
+
 	pub Source:&'static str,
+
 	pub Version:&'static str,
+
 	pub Schema:&'static str,
+
 	pub Certificate:&'static str,
+
 	pub Certificate_Policy:&'static str,
+
 	pub Regen:&'static str,
+
 	pub Policy:&'static str,
+
 	pub Status:&'static str,
+
 	pub Model:&'static str,
+
 	pub Inputs:&'static [&'static str],
 
 	pub Outputs:&'static [&'static str],
 
 	pub Renderer:&'static str,
+
 	pub Effect:&'static str,
+
 	pub Gate:&'static str,
 
 	/// Codegen verb spelling when this generator is a `Codegen` operation;
@@ -284,6 +308,8 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/TypeScript/Generated/ProductIdentity.ts",
 				"Element/Common/Configuration/Source/Generated/ProductIdentity.rs",
 				"Element/Common/Configuration/Source/Generated/IdentifierVocabulary.rs",
+				"Element/Common/Configuration/Source/Generated/ContextKey.rs",
+				"Element/Common/TypeScript/Generated/ContextKey.ts",
 				"Target/Knowledge.redb#DerivedIdentifierVocabulary",
 				"Element/Mountain/Target/release/product.json",
 				"Element/Mountain/Target/debug/product.json",
@@ -1784,7 +1810,9 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&["Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs"],
 
-			Outputs:&["Element/Common/TypeScript/Function/DiagnosticRegistry.ts"],
+			Outputs:&[
+				"Element/Common/TypeScript/Function/DiagnosticRegistry.ts",
+			],
 
 			Renderer:"tsrs",
 
@@ -1836,6 +1864,50 @@ pub fn Generators() -> &'static [Generator] {
 			Gate:"CodegenCheck",
 
 			Verb:"EnvironmentRegistry",
+		},
+		Generator {
+			ID:"Maintain.Codegen.URISchemeRegistry",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen URISchemeRegistry",
+
+			Source:"Element/Maintain/Configuration/Source/Codegen/Generator/URISchemeRegistry.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.URISchemeRegistry/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen URISchemeRegistry",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Common::URI::Scheme::Table::Rows validated by Common::URI::Scheme::Validate::Table",
+
+			Inputs:&[
+				"Element/Common/Configuration/Source/URI/Scheme/Table.rs",
+				"Element/Common/Configuration/Source/URI/Scheme/Row.rs",
+				"Element/Common/Configuration/Source/URI/Scheme/Validate.rs",
+			],
+
+			Outputs:&[
+				"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",
+				"Element/Common/TypeScript/Generated/URISchemeRegistry.ts",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Emit the Rust and TypeScript URI-scheme registry projections from the Common scheme table when their bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"URISchemeRegistry",
 		},
 	];
 
@@ -4119,6 +4191,23 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_EnvironmentRegistry,
 		},
+		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::URISchemeRegistry,
+
+			Name:"URISchemeRegistry",
+
+			Description:"Emit the Rust and TypeScript URI-scheme registry projections from the Common URI-scheme table.",
+
+			Operation_Order:Some(17),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.URISchemeRegistry",
+
+			Enum_Order:19,
+
+			Run:Run_URISchemeRegistry,
+		},
 	];
 
 	ROWS
@@ -4484,6 +4573,13 @@ pub fn Validators() -> &'static [Validator] {
 			Run:crate::Validate::Check::Dependency_Graph::Run,
 		},
 		Validator {
+			Name:"dependency-pins",
+
+			Description:"Typed upstream/dependency pin manifest agrees with Cargo, package, pnpm, product and gitlink pins",
+
+			Run:crate::Validate::Check::Dependency_Pins::Run,
+		},
+		Validator {
 			Name:"test-applicability",
 
 			Description:"Upstream test applicability overlay and owners",
@@ -4567,6 +4663,13 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Environment_Registry::Run,
 		},
+		Validator {
+			Name:"verification-matrix",
+
+			Description:"Typed verification matrix: every invariant has a check, every probe has a negative control, and every registered validator and packaged conformance scenario is mapped",
+
+			Run:crate::Validate::Check::Verification_Matrix::Run,
+		},
 	];
 
 	ROWS
@@ -4603,12 +4706,16 @@ pub fn Cli_Verbs() -> Vec<Cli_Verb> {
 	let mut Out:Vec<Cli_Verb> = vec![
 		Cli_Verb {
 			Name:"Codegen",
+
 			Description:"Run one code generator over the tree",
+
 			Kind:Cli_Kind::Codegen,
 		},
 		Cli_Verb {
 			Name:"Derivations",
+
 			Description:"List, emit or check the registered derivation domains",
+
 			Kind:Cli_Kind::Derivations,
 		},
 	];
@@ -4650,23 +4757,23 @@ fn Strings(Values:&[&'static str]) -> Vec<serde_json::Value> {
 /// Render one `Generators[]` row.
 pub fn Generator_Value(Row:&Generator) -> serde_json::Value {
 	serde_json::json!({
-		"ID":Row.ID,
-		"Owner":Row.Owner,
-		"Producer":Row.Producer,
-		"Source":Row.Source,
-		"Version":Row.Version,
-		"Schema":Row.Schema,
 		"Certificate":Row.Certificate,
 		"CertificatePolicy":Row.Certificate_Policy,
-		"Regen":Row.Regen,
-		"Policy":Row.Policy,
-		"Status":Row.Status,
-		"Model":Row.Model,
-		"Inputs":Strings(Row.Inputs),
-		"Outputs":Strings(Row.Outputs),
-		"Renderer":Row.Renderer,
 		"Effect":Row.Effect,
 		"Gate":Row.Gate,
+		"ID":Row.ID,
+		"Inputs":Strings(Row.Inputs),
+		"Model":Row.Model,
+		"Outputs":Strings(Row.Outputs),
+		"Owner":Row.Owner,
+		"Policy":Row.Policy,
+		"Producer":Row.Producer,
+		"Regen":Row.Regen,
+		"Renderer":Row.Renderer,
+		"Schema":Row.Schema,
+		"Source":Row.Source,
+		"Status":Row.Status,
+		"Version":Row.Version,
 	})
 }
 
@@ -4708,20 +4815,20 @@ pub fn Generation_JSON() -> serde_json::Value {
 	Artifacts.sort_by_key(|(Order, _)| *Order);
 
 	serde_json::json!({
-		"Schema":"Land.Generation/1",
-		"Owners":[
-			{"Name":"Maintain","Root":"Element/Maintain","Provides":["Codegen","Build::Transaction::Mountain"]},
-			{"Name":"Water","Root":"Element/Water","Provides":["Emit"]},
-			{"Name":"Exchange","Root":"Element/Exchange","Provides":["Catalog"]},
-			{"Name":"Common","Root":"Element/Common","Provides":["DTO"]},
-		],
-		"Generators":Generators().iter().map(Generator_Value).collect::<Vec<_>>(),
 		"Artifacts":Artifacts
 			.into_iter()
 			.map(|(_, Row)| Ledger_Value(Row))
 			.collect::<Vec<_>>(),
-		"Findings":[{"ID": "Generation.Findings.MaintainWaterTrees", "Mode": "Report", "Detail": "Maintain Codegen and Build/Mountain write generated files under Element/*/Source/**/Generated and Element/Mountain/Configuration/Generated/Rest; Water Emit writes Element/Mountain/Configuration/Generated/Water and Element/Mountain/Configuration/Override/Water. The roots are disjoint at HEAD; the shared Element generated-tree boundary stays a report-mode finding until owner-named trees land.", "Writers": ["Maintain.Codegen.Sync", "Water.Emit.Emit"]}, {"ID": "Generation.Findings.CocoonGeneratedRoots", "Mode": "Report", "Detail": "Cocoon receives Maintain Codegen Reverse output under Element/Cocoon/Source/Protocol/Generated and Water Emit Cocoon output under Element/Cocoon/Configuration/Generated. Both are generated Cocoon TypeScript under distinct roots.", "Writers": ["Maintain.Codegen.Reverse", "Water.Emit.Cocoon"]}, {"ID": "Generation.Findings.MountainGeneratedRoots", "Mode": "Report", "Detail": "Mountain receives Rest tables from Maintain Build/Mountain under Configuration/Generated/Rest, IPC tables from Maintain Codegen Sync under Configuration/Source/IPC/Generated, and Water surface tables under Configuration/Generated/Water. The three generated trees are disjoint at HEAD.", "Writers": ["Maintain.Build.Mountain.Registries", "Maintain.Codegen.Sync", "Water.Emit.Emit"]}],
+		"Findings":[{"Detail": "Maintain Codegen and Build/Mountain write generated files under Element/*/Source/**/Generated and Element/Mountain/Configuration/Generated/Rest; Water Emit writes Element/Mountain/Configuration/Generated/Water and Element/Mountain/Configuration/Override/Water. The roots are disjoint at HEAD; the shared Element generated-tree boundary stays a report-mode finding until owner-named trees land.", "ID": "Generation.Findings.MaintainWaterTrees", "Mode": "Report", "Writers": ["Maintain.Codegen.Sync", "Water.Emit.Emit"]}, {"Detail": "Cocoon receives Maintain Codegen Reverse output under Element/Cocoon/Source/Protocol/Generated and Water Emit Cocoon output under Element/Cocoon/Configuration/Generated. Both are generated Cocoon TypeScript under distinct roots.", "ID": "Generation.Findings.CocoonGeneratedRoots", "Mode": "Report", "Writers": ["Maintain.Codegen.Reverse", "Water.Emit.Cocoon"]}, {"Detail": "Mountain receives Rest tables from Maintain Build/Mountain under Configuration/Generated/Rest, IPC tables from Maintain Codegen Sync under Configuration/Source/IPC/Generated, and Water surface tables under Configuration/Generated/Water. The three generated trees are disjoint at HEAD.", "ID": "Generation.Findings.MountainGeneratedRoots", "Mode": "Report", "Writers": ["Maintain.Build.Mountain.Registries", "Maintain.Codegen.Sync", "Water.Emit.Emit"]}],
+		"Generators":Generators().iter().map(Generator_Value).collect::<Vec<_>>(),
 		"Overlaps":[],
+		"Owners":[
+			{"Name":"Maintain","Provides":["Codegen","Build::Transaction::Mountain"],"Root":"Element/Maintain"},
+			{"Name":"Water","Provides":["Emit"],"Root":"Element/Water"},
+			{"Name":"Exchange","Provides":["Catalog"],"Root":"Element/Exchange"},
+			{"Name":"Common","Provides":["DTO"],"Root":"Element/Common"},
+		],
+		"Schema":"Land.Generation/1",
 		"SpliceAllow":["Element/Exchange/Configuration/Source/Catalog.rs", "Element/Exchange/Configuration/Source/Generation.rs", "Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs", "Element/Maintain/Configuration/Source/Codegen/Generator/SwallowRules/Fn.rs", "Element/Water/Emit/Source/Stage/Emit.rs"],
 	})
 }
@@ -4746,8 +4853,11 @@ fn JSON_Strings(Value:&serde_json::Value, Key:&str) -> Vec<String> {
 
 fn Push(
 	Findings:&mut Vec<Finding>,
+
 	Code:&'static str,
+
 	Message:String,
+
 	Subject:Option<&'static str>,
 ) {
 	Findings.push(Finding::New(
@@ -4761,7 +4871,9 @@ fn Push(
 
 fn Compare_Artifact_Projection(
 	Findings:&mut Vec<Finding>,
+
 	Recorded:&serde_json::Value,
+
 	Row:&Ledger_Row,
 ) {
 	let Domain = match JSON_String(Recorded, "Domain").is_empty() {
@@ -4844,8 +4956,11 @@ fn Compare_Artifact_Projection(
 
 fn Compare_Row(
 	Findings:&mut Vec<Finding>,
+
 	Recorded:&serde_json::Value,
+
 	Expected:&serde_json::Value,
+
 	Row_ID:&'static str,
 ) {
 	let Empty = serde_json::Map::new();
@@ -5856,49 +5971,49 @@ pub fn Validate() -> Vec<Finding> {
 /// hand-maintained lists.
 pub fn JSON() -> serde_json::Value {
 	serde_json::json!({
-		"Schema":Schema,
-		"Generators":Generators().iter().map(Generator_Value).collect::<Vec<_>>(),
-		"Derivations":Derivations()
+		"Cli_Verbs":Cli_Verbs()
 			.iter()
 			.map(|Each| serde_json::json!({
-				"ID":Each.ID,
-				"Version":Each.Version,
 				"Description":Each.Description,
-				"Verb":Each.Verb,
-				"Ledger":Ledger_Value(&Each.Ledger),
+				"Kind":format!("{:?}", Each.Kind),
+				"Name":Each.Name,
 			}))
 			.collect::<Vec<_>>(),
 		"Codegen_Verbs":Codegen_Verbs()
 			.iter()
 			.map(|Each| serde_json::json!({
-				"Name":Each.Name,
 				"Description":Each.Description,
-				"Operation_Order":Each.Operation_Order,
-				"Non_Operation":Each.Non_Operation,
-				"Ledger_ID":Each.Ledger_ID,
 				"Enum_Order":Each.Enum_Order,
+				"Ledger_ID":Each.Ledger_ID,
+				"Name":Each.Name,
+				"Non_Operation":Each.Non_Operation,
+				"Operation_Order":Each.Operation_Order,
+			}))
+			.collect::<Vec<_>>(),
+		"Derivations":Derivations()
+			.iter()
+			.map(|Each| serde_json::json!({
+				"Description":Each.Description,
+				"ID":Each.ID,
+				"Ledger":Ledger_Value(&Each.Ledger),
+				"Verb":Each.Verb,
+				"Version":Each.Version,
 			}))
 			.collect::<Vec<_>>(),
 		"Gates":Derivation_Gates()
 			.iter()
 			.map(|Each| serde_json::json!({
-				"Name":Each.Name,
 				"Description":Each.Description,
+				"Name":Each.Name,
 			}))
 			.collect::<Vec<_>>(),
+		"Generators":Generators().iter().map(Generator_Value).collect::<Vec<_>>(),
+		"Schema":Schema,
 		"Validators":Validators()
 			.iter()
 			.map(|Each| serde_json::json!({
-				"Name":Each.Name,
 				"Description":Each.Description,
-			}))
-			.collect::<Vec<_>>(),
-		"Cli_Verbs":Cli_Verbs()
-			.iter()
-			.map(|Each| serde_json::json!({
 				"Name":Each.Name,
-				"Description":Each.Description,
-				"Kind":format!("{:?}", Each.Kind),
 			}))
 			.collect::<Vec<_>>(),
 	})
@@ -5976,6 +6091,10 @@ fn Run_DiagnosticRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
 
 fn Run_EnvironmentRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
 	crate::Codegen::Generator::EnvironmentRegistry::Fn(Root, DryRun)
+}
+
+fn Run_URISchemeRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+	crate::Codegen::Generator::URISchemeRegistry::Fn(Root, DryRun)
 }
 
 use std::{collections::BTreeSet, path::Path};

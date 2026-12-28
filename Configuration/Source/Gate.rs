@@ -350,6 +350,15 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 		crate::Gate::Check::Surface::Build_Env_Read_Check::Fn(),
 	));
 
+	Out.push(crate::Gate::Outcome::Struct::New(
+		"VerificationMatrixCheck",
+		match crate::Runtime::Root::Fn::Fn() {
+			Ok(LandRoot) => crate::VerificationMatrix::Gate::Check(&LandRoot),
+
+			Err(Why) => Err(Why.to_string()),
+		},
+	));
+
 	Out.extend(crate::Gate::Derivation::Fn());
 
 	Out

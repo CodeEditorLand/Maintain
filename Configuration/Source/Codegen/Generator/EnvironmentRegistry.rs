@@ -18,7 +18,8 @@
 //! ## Limits
 //!
 //! - Does not author or validate rows; the registry owns the rows, and the
-//!   `environment-registry` validator checks freshness and the raw-read ratchet.
+//!   `environment-registry` validator checks freshness and the raw-read
+//!   ratchet.
 //! - No post-formatting step: the renderers emit tab-indented, LF-terminated
 //!   output.
 //!

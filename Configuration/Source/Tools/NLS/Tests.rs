@@ -181,6 +181,7 @@ fn Write_Projection_Fixture(Root:&std::path::Path) {
 
 	std::fs::write(
 		&I18n,
+
 		"export interface Language { id: string; translationId?: string; folderName?: string; }\nexport const defaultLanguages: Language[] = [\n\t{ id: 'zh-tw', folderName: 'cht', translationId: 'zh-hant' },\n\t{ id: 'de', folderName: 'deu' },\n];\nexport const extraLanguages: Language[] = [\n\t{ id: 'pt-br', folderName: 'ptb', translationId: 'pt-BR' },\n];\n",
 	)
 	.expect("write i18n fixture");
@@ -194,6 +195,7 @@ fn Write_Projection_Fixture(Root:&std::path::Path) {
 
 	std::fs::write(
 		Demo.join("package.nls.json"),
+
 		r#"{"zeta":"Zed","alpha":{"message":"Hello {0}","comment":["greet","formal"],"$generated":"ignored"},"label":"Demo"}"#,
 	)
 	.expect("write default bundle");

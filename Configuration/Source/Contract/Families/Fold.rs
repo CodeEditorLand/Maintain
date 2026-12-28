@@ -68,10 +68,15 @@ pub fn Validate(Root:&Path) -> Report {
 
 	Report {
 		Types:Types.len(),
+
 		Pins,
+
 		Families:Definition::Families().len(),
+
 		Checks,
+
 		Problems,
+
 		Digest:Facts::Schema_Digest(&Types),
 	}
 }

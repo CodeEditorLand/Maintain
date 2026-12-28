@@ -50,6 +50,7 @@ export const CelServiceRegistry: readonly CelServiceEntry[] = [
 	for Row in Rows {
 		Out.push_str(&format!(
 			"\t{{ Key: CelServiceKey.{}, ServiceID: {:?}, Symbol: {:?}, Module: {:?} }},\n",
+
 			Row.Key, Row.ServiceID, Row.Symbol, Row.Module
 		));
 	}

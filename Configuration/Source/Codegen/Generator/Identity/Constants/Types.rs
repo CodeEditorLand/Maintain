@@ -5,5 +5,4 @@
 //! - `Const`: the one generated TypeScript module.
 
 /// The one generated TypeScript module under Common's generated package tree.
-pub const Const:&str =
-	"Element/Common/TypeScript/Generated/ProductIdentity.ts";
+pub const Const:&str = "Element/Common/TypeScript/Generated/ProductIdentity.ts";

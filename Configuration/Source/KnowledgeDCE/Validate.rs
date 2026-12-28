@@ -449,57 +449,57 @@ pub fn Fn(
 	// 11. route-projection
 	let mut Bad_Projection:Vec<String> = Vec::new();
 
-	let Check_Projection = |Name:&str,
-	                        Decision:&Decision,
-	                        Full:bool,
-	                        Bad:&mut Vec<String>| {
-		let Projected:Value = match Full {
-			true => {
-				Decision
+	let Check_Projection =
+		|Name:&str, Decision:&Decision, Full:bool, Bad:&mut Vec<String>| {
+			let Projected:Value = match Full {
+				true => {
+					Decision
+						.Defines
+						.get("__LAND_ROUTE_TIER__")
+						.and_then(|Each| Each.as_deref())
+						.and_then(|Each| serde_json::from_str(Each).ok())
+						.unwrap_or_else(
+							|| Value::Object(serde_json::Map::new()),
+						)
+				},
+
+				false => Value::Null,
+			};
+
+			for (Prefix, Capability) in &Values.ChannelRouteTier {
+				let Expected = Decision
+					.Tiers
+					.get(Capability)
+					.map(String::as_str)
+					.unwrap_or("Mountain");
+
+				if Full && Text_Of(Projected.get(Prefix)) != Some(Expected) {
+					Bad.push(format!("{Name}:{Prefix}"));
+				}
+
+				if !Values.MountainOwnedRoutes.contains(Prefix)
+					&& Decision.RouteDispatch.get(Prefix).map(String::as_str)
+						!= Some(Expected)
+				{
+					Bad.push(format!("{Name}:{Prefix}:dispatch"));
+				}
+			}
+
+			if Full {
+				let Prefixes:Value = Decision
 					.Defines
-					.get("__LAND_ROUTE_TIER__")
+					.get("__LAND_ROUTE_PREFIXES__")
 					.and_then(|Each| Each.as_deref())
 					.and_then(|Each| serde_json::from_str(Each).ok())
-					.unwrap_or_else(|| Value::Object(serde_json::Map::new()))
-			},
+					.unwrap_or_else(|| Value::Array(Vec::new()));
 
-			false => Value::Null,
+				if Canonical(&Prefixes)
+					!= Canonical(&Strings(&Values.ChannelPrefixes))
+				{
+					Bad.push(format!("{Name}:prefixes"));
+				}
+			}
 		};
-
-		for (Prefix, Capability) in &Values.ChannelRouteTier {
-			let Expected = Decision
-				.Tiers
-				.get(Capability)
-				.map(String::as_str)
-				.unwrap_or("Mountain");
-
-			if Full && Text_Of(Projected.get(Prefix)) != Some(Expected) {
-				Bad.push(format!("{Name}:{Prefix}"));
-			}
-
-			if !Values.MountainOwnedRoutes.contains(Prefix)
-				&& Decision.RouteDispatch.get(Prefix).map(String::as_str)
-					!= Some(Expected)
-			{
-				Bad.push(format!("{Name}:{Prefix}:dispatch"));
-			}
-		}
-
-		if Full {
-			let Prefixes:Value = Decision
-				.Defines
-				.get("__LAND_ROUTE_PREFIXES__")
-				.and_then(|Each| Each.as_deref())
-				.and_then(|Each| serde_json::from_str(Each).ok())
-				.unwrap_or_else(|| Value::Array(Vec::new()));
-
-			if Canonical(&Prefixes)
-				!= Canonical(&Strings(&Values.ChannelPrefixes))
-			{
-				Bad.push(format!("{Name}:prefixes"));
-			}
-		}
-	};
 
 	for (Name, Decision) in &Decisions.Profiles {
 		Check_Projection(Name, Decision, true, &mut Bad_Projection);

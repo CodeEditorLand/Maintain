@@ -403,11 +403,17 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 
 		Counts:CountsRow {
 			Profiles:2,
+
 			Features:Registry::Features().len(),
+
 			Capabilities:Registry::Capabilities().len(),
+
 			ReactorProfiles:1,
+
 			EnabledFeatures:0,
+
 			NativeStrategies:0,
+
 			UpstreamShimStrategies:0,
 		},
 
@@ -583,11 +589,17 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 
 		Counts:CountsRow {
 			Profiles:2,
+
 			Features:Registry::Features().len(),
+
 			Capabilities:Registry::Capabilities().len(),
+
 			ReactorProfiles:1,
+
 			EnabledFeatures:0,
+
 			NativeStrategies:0,
+
 			UpstreamShimStrategies:0,
 		},
 

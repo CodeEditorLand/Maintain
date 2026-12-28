@@ -141,8 +141,8 @@ pub fn Inspect_Package(Package_Directory:&Path) -> Value {
 					.unwrap_or(0);
 
 				serde_json::json!({
-					"size": Metadata.len(),
 					"modifiedAt": Iso_Millis(Milliseconds),
+					"size": Metadata.len(),
 				})
 			},
 
@@ -192,27 +192,25 @@ pub fn Inspect_Package(Package_Directory:&Path) -> Value {
 		let Document = Build_Document.as_ref();
 
 		serde_json::json!({
-			"path": Build_File.display().to_string(),
-			"declaredExecutableSHA256": Document.and_then(|Value| Pick(Value, &["exeSha256"])).cloned().unwrap_or(Value::Null),
-			"profile": Document.and_then(|Value| Pick(Value, &["profile", "Profile"])).cloned().unwrap_or(Value::Null),
 			"buildKind": Document.and_then(|Value| Pick(Value, &["buildKind"])).cloned().unwrap_or(Value::Null),
-			"features": Document.and_then(|Value| Pick(Value, &["features", "cargoFeatures"])).cloned().unwrap_or(Value::Null),
 			"builtAt": Document.and_then(|Value| Pick(Value, &["builtAt", "generatedAt"])).cloned().unwrap_or(Value::Null),
+			"declaredExecutableSHA256": Document.and_then(|Value| Pick(Value, &["exeSha256"])).cloned().unwrap_or(Value::Null),
+			"features": Document.and_then(|Value| Pick(Value, &["features", "cargoFeatures"])).cloned().unwrap_or(Value::Null),
 			"keys": Keys,
+			"path": Build_File.display().to_string(),
+			"profile": Document.and_then(|Value| Pick(Value, &["profile", "Profile"])).cloned().unwrap_or(Value::Null),
 		})
 	} else {
 		serde_json::json!({
-			"path": Build_File.display().to_string(),
-			"exists": false,
 			"error": Value::Null,
+			"exists": false,
+			"path": Build_File.display().to_string(),
 		})
 	};
 
 	let Declared_SHA256 = Build_Document
 		.as_ref()
-		.and_then(|Document| {
-			Pick(Document, &["exeSha256", "executableSHA256"])
-		})
+		.and_then(|Document| Pick(Document, &["exeSha256", "executableSHA256"]))
 		.and_then(Value::as_str)
 		.unwrap_or("")
 		.to_string();
@@ -229,15 +227,15 @@ pub fn Inspect_Package(Package_Directory:&Path) -> Value {
 	};
 
 	serde_json::json!({
-		"directory": Resolved.display().to_string(),
 		"appDirectory": App_Directory.display().to_string(),
-		"executablePath": Executable_Path.display().to_string(),
-		"executableExists": Executable_Exists,
-		"executableStats": Executable_Stats,
-		"executableSHA256": Executable_SHA256,
-		"declaredSHA256Matches": Declared_SHA256_Matches,
-		"builtinGitPresent": Builtin_Git_Present,
 		"build": Build,
+		"builtinGitPresent": Builtin_Git_Present,
+		"declaredSHA256Matches": Declared_SHA256_Matches,
+		"directory": Resolved.display().to_string(),
+		"executableExists": Executable_Exists,
+		"executablePath": Executable_Path.display().to_string(),
+		"executableSHA256": Executable_SHA256,
+		"executableStats": Executable_Stats,
 	})
 }
 
@@ -288,9 +286,10 @@ pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
 
 					let mut Candidate_Error:Option<String> = None;
 
-					let Document = std::fs::read_to_string(&Package_Path)
-						.ok()
-						.and_then(|Text| serde_json::from_str::<Value>(&Text).ok());
+					let Document =
+						std::fs::read_to_string(&Package_Path).ok().and_then(
+							|Text| serde_json::from_str::<Value>(&Text).ok(),
+						);
 
 					match Document {
 						Some(Document) => {
@@ -331,11 +330,11 @@ pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
 
 					Candidates.push(serde_json::json!({
 						"directoryName": Name,
-						"version": if Version_Text.is_empty() { Value::Null } else { Value::String(Version_Text.clone()) },
+						"error": Candidate_Error,
 						"manifestName": Manifest_Name,
 						"manifestPublisher": Manifest_Publisher,
 						"valid": Valid_Manifest,
-						"error": Candidate_Error,
+						"version": if Version_Text.is_empty() { Value::Null } else { Value::String(Version_Text.clone()) },
 					}));
 
 					if Valid_Manifest {
@@ -353,8 +352,7 @@ pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
 	Extension_Directories.sort();
 
 	Valid.sort_by(|Left, Right| {
-		Version_Order(&Right.2, &Left.2)
-			.then_with(|| Left.1.cmp(&Right.1))
+		Version_Order(&Right.2, &Left.2).then_with(|| Left.1.cmp(&Right.1))
 	});
 
 	let Selected = Valid.first().cloned();
@@ -365,12 +363,12 @@ pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
 		"directory": Directory,
 		"exists": Exists,
 		"extensionDirectories": Extension_Directories,
+		"prettierCandidates": Candidates,
+		"prettierExtensionDirectory": Selected.as_ref().map(|Entry| Entry.0.clone()),
 		"prettierExtensionPresent": Prettier_Present,
 		"prettierExtensionValid": Prettier_Present,
-		"prettierExtensionDirectory": Selected.as_ref().map(|Entry| Entry.0.clone()),
 		"prettierExtensionVersion": Selected.as_ref().map(|Entry| Entry.2.clone()),
 		"prettierMultipleValid": Valid.len() > 1,
-		"prettierCandidates": Candidates,
 	})
 }
 
@@ -489,19 +487,19 @@ pub fn Validation_JSON(
 		Checks.insert(
 			Name.clone(),
 			serde_json::json!({
-				"pass": Pass,
 				"detail": Detail,
+				"pass": Pass,
 			}),
 		);
 	}
 
 	serde_json::json!({
-		"pass": Gate.Pass,
-		"failed": Gate.Failed,
 		"checks": Value::Object(Checks),
 		"environment": Launch_Environment,
-		"keys": Gate.Keys,
+		"failed": Gate.Failed,
 		"forbiddenKeysPresent": Gate.Forbidden_Keys_Present,
+		"keys": Gate.Keys,
+		"pass": Gate.Pass,
 	})
 }
 
@@ -573,8 +571,8 @@ pub fn Build_Plan(
 
 		None => {
 			serde_json::json!({
-				"path": Located.Candidates.first(),
 				"exists": false,
+				"path": Located.Candidates.first(),
 			})
 		},
 	};
@@ -585,33 +583,33 @@ pub fn Build_Plan(
 		Validation_JSON(&Gate, &Launch_Environment, &Options.Extension_Mode);
 
 	Ok(serde_json::json!({
-		"schema": SCHEMA,
-		"lane": LANE,
-		"mode": "plan",
-		"generatedAt": Generated_At,
-		"launchExecuted": false,
-		"package": Package_Info,
+		"extensionHostLog": Extension_Host_Log,
 		"extensionSource": Extension_Evidence,
-		"plannedRun": {
-			"runDirectory": Run_Directory.display().to_string(),
-			"workspacePath": Workspace_Text,
-			"activeFilePath": Active_File.display().to_string(),
-			"modifiedFile": "src/app.js",
-			"untrackedFile": "notes/untracked-note.txt",
-			"expectedChangedFiles": ["app.js", "untracked-note.txt"],
-			"effectiveExtensionRoot": Extension_Text,
-			"extensionMode": Options.Extension_Mode,
-			"extensionSnapshotRequired": Snapshot,
+		"gate": {
+			"note": "Plan only: no Mountain.exe was launched, no user state was touched, and no gate was evaluated. Run --launch for a real gate report.",
+			"pass": Value::Null,
 		},
+		"generatedAt": Generated_At,
+		"lane": LANE,
 		"launchEnvironment": Launch_Environment,
 		"launchEnvironmentValidation": Validation,
-		"extensionHostLog": Extension_Host_Log,
-		"packageBinding": Binding_Gate.Value,
-		"gate": {
-			"pass": Value::Null,
-			"note": "Plan only: no Mountain.exe was launched, no user state was touched, and no gate was evaluated. Run --launch for a real gate report.",
-		},
+		"launchExecuted": false,
 		"limitations": Limitations(),
+		"mode": "plan",
+		"package": Package_Info,
+		"packageBinding": Binding_Gate.Value,
+		"plannedRun": {
+			"activeFilePath": Active_File.display().to_string(),
+			"effectiveExtensionRoot": Extension_Text,
+			"expectedChangedFiles": ["app.js", "untracked-note.txt"],
+			"extensionMode": Options.Extension_Mode,
+			"extensionSnapshotRequired": Snapshot,
+			"modifiedFile": "src/app.js",
+			"runDirectory": Run_Directory.display().to_string(),
+			"untrackedFile": "notes/untracked-note.txt",
+			"workspacePath": Workspace_Text,
+		},
+		"schema": SCHEMA,
 	}))
 }
 

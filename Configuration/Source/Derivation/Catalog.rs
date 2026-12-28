@@ -871,6 +871,7 @@ fn Behaviors() -> Vec<Behavior> {
 				let Outcome = Machine
 					.Derive::<
 						crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
+
 					>(
 						&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
 							Root:Root.to_path_buf(),
@@ -883,8 +884,10 @@ fn Behaviors() -> Vec<Behavior> {
 			Emit:|Machine, Root| {
 				Emit_Domain::<
 					crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
+
 				>(
 					Machine,
+
 					&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -894,8 +897,10 @@ fn Behaviors() -> Vec<Behavior> {
 			Check:|Machine, Root| {
 				Check_Domain::<
 					crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
+
 				>(
 					Machine,
+
 					&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -1088,6 +1093,7 @@ fn Run_Conformance(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
 
 fn Run_DecisionPolicy(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::DecisionPolicy::Derive::Domain>(
@@ -1099,6 +1105,7 @@ fn Run_DecisionPolicy(
 
 fn Run_StateAuthority(
 	Machine:&Machine,
+
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::StateAuthority::Domain>(

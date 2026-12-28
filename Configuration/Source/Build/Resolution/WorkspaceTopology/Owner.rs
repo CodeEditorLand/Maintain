@@ -58,66 +58,106 @@ pub struct Package_Spec {
 pub const Packages:&[Package_Spec] = &[
 	Package_Spec {
 		Key:"Root",
+
 		Name:"@codeeditorland/land",
+
 		Version:"0.0.1",
+
 		Directory:".",
+
 		Manifest:"package.json",
+
 		Private:false,
 	},
 	Package_Spec {
 		Key:"Common",
+
 		Name:"@codeeditorland/common",
+
 		Version:"0.0.1",
+
 		Directory:"Element/Common",
+
 		Manifest:"Element/Common/package.json",
+
 		Private:false,
 	},
 	Package_Spec {
 		Key:"Wind",
+
 		Name:"@codeeditorland/wind",
+
 		Version:"0.0.1",
+
 		Directory:"Element/Wind",
+
 		Manifest:"Element/Wind/package.json",
+
 		Private:false,
 	},
 	Package_Spec {
 		Key:"Sky",
+
 		Name:"@codeeditorland/sky",
+
 		Version:"0.0.1",
+
 		Directory:"Element/Sky",
+
 		Manifest:"Element/Sky/package.json",
+
 		Private:true,
 	},
 	Package_Spec {
 		Key:"Cocoon",
+
 		Name:"@codeeditorland/cocoon",
+
 		Version:"0.0.1",
+
 		Directory:"Element/Cocoon",
+
 		Manifest:"Element/Cocoon/package.json",
+
 		Private:false,
 	},
 	Package_Spec {
 		Key:"Rest",
+
 		Name:"@codeeditorland/rest",
+
 		Version:"0.0.1",
+
 		Directory:"Element/Rest",
+
 		Manifest:"Element/Rest/package.json",
+
 		Private:false,
 	},
 	Package_Spec {
 		Key:"Worker",
+
 		Name:"@codeeditorland/worker",
+
 		Version:"0.0.1",
+
 		Directory:"Element/Worker",
+
 		Manifest:"Element/Worker/package.json",
+
 		Private:false,
 	},
 	Package_Spec {
 		Key:"Echo",
+
 		Name:"@codeeditorland/echo",
+
 		Version:"0.0.1",
+
 		Directory:"Element/Echo",
+
 		Manifest:"Element/Echo/package.json",
+
 		Private:false,
 	},
 ];
@@ -141,21 +181,30 @@ pub struct Export_Spec {
 pub const Exports:&[Export_Spec] = &[
 	Export_Spec {
 		Package:"Common",
+
 		Subpath:"./Target/Function/*.js",
+
 		Types:"./TypeScript/Function/*.ts",
+
 		Default:"./Target/Function/*.js",
 	},
 	Export_Spec {
 		Package:"Common",
+
 		Subpath:"./Generated/*.js",
+
 		Types:"./TypeScript/Generated/*.ts",
+
 		Default:"./Target/Generated/*.js",
 	},
 	Export_Spec { Package:"Common", Subpath:"./*", Types:"", Default:"./*" },
 	Export_Spec {
 		Package:"Wind",
+
 		Subpath:"./Configuration/Defines.js",
+
 		Types:"./Source/Configuration/Defines.ts",
+
 		Default:"./Configuration/Defines.js",
 	},
 	Export_Spec { Package:"Wind", Subpath:"./*", Types:"", Default:"./*" },
@@ -188,7 +237,9 @@ pub const Dependencies:&[Dependency_Spec] = &[
 	Dependency_Spec { Package:"Rest", Group:"dependencies", Target:"Common" },
 	Dependency_Spec {
 		Package:"Worker",
+
 		Group:"devDependencies",
+
 		Target:"Rest",
 	},
 ];
@@ -212,32 +263,47 @@ pub struct Pin_Spec {
 pub const External_Pins:&[Pin_Spec] = &[
 	Pin_Spec {
 		Package:"Echo",
+
 		Group:"dependencies",
+
 		Name:"@codeeditorland/common",
+
 		Specifier:"0.0.6",
 	},
 	Pin_Spec {
 		Package:"Rest",
+
 		Group:"optionalDependencies",
+
 		Name:"@codeeditorland/rest-darwin-arm64",
+
 		Specifier:"0.0.1",
 	},
 	Pin_Spec {
 		Package:"Rest",
+
 		Group:"optionalDependencies",
+
 		Name:"@codeeditorland/rest-darwin-x64",
+
 		Specifier:"0.0.1",
 	},
 	Pin_Spec {
 		Package:"Rest",
+
 		Group:"optionalDependencies",
+
 		Name:"@codeeditorland/rest-linux-x64",
+
 		Specifier:"0.0.1",
 	},
 	Pin_Spec {
 		Package:"Rest",
+
 		Group:"optionalDependencies",
+
 		Name:"@codeeditorland/rest-win32-x64",
+
 		Specifier:"0.0.1",
 	},
 ];
@@ -284,10 +350,12 @@ pub const Base_Tsconfigs:&[&str] = &[
 pub const Tsconfigs:&[Tsconfig_Spec] = &[
 	Tsconfig_Spec {
 		File:"Element/Common/tsconfig.json",
+
 		Paths:&[("@Function/*", "./TypeScript/Function/*")],
 	},
 	Tsconfig_Spec {
 		File:"Element/Sky/tsconfig.json",
+
 		Paths:&[
 			(
 				"@codeeditorland/common/Target/Function/*",
@@ -310,6 +378,7 @@ pub const Tsconfigs:&[Tsconfig_Spec] = &[
 	},
 	Tsconfig_Spec {
 		File:"Element/Wind/tsconfig.json",
+
 		Paths:&[
 			(
 				"@codeeditorland/common/Target/Function/*",
@@ -337,6 +406,7 @@ pub const Tsconfigs:&[Tsconfig_Spec] = &[
 	},
 	Tsconfig_Spec {
 		File:"Element/Cocoon/tsconfig.json",
+
 		Paths:&[
 			(
 				"@codeeditorland/common/Target/Function/*",
@@ -383,26 +453,38 @@ pub const Common_Source_Aliases:&[(&str, &str)] = &[
 pub const Source_Aliases:&[Alias_Block_Spec] = &[
 	Alias_Block_Spec {
 		File:"Element/Cocoon/vitest.config.ts",
+
 		Directory:"Element/Cocoon",
+
 		Indent:"\t\t\t",
+
 		Aliases:Common_Source_Aliases,
 	},
 	Alias_Block_Spec {
 		File:"Element/Sky/vitest.config.ts",
+
 		Directory:"Element/Sky",
+
 		Indent:"\t\t\t",
+
 		Aliases:Common_Source_Aliases,
 	},
 	Alias_Block_Spec {
 		File:"Element/Wind/vitest.config.ts",
+
 		Directory:"Element/Wind",
+
 		Indent:"\t\t\t",
+
 		Aliases:Common_Source_Aliases,
 	},
 	Alias_Block_Spec {
 		File:"Element/Sky/astro.config.ts",
+
 		Directory:"Element/Sky",
+
 		Indent:"\t\t\t\t",
+
 		Aliases:Common_Source_Aliases,
 	},
 ];
@@ -444,110 +526,191 @@ pub struct Ownership_Input_Spec {
 pub const Ownership_Inputs:&[Ownership_Input_Spec] = &[
 	Ownership_Input_Spec {
 		Path:"Element/Common/TypeScript/Generated",
+
 		Owner:"Common",
+
 		Crate:"Common",
+
 		Package:"@codeeditorland/common",
+
 		Export_Subpath:"./Generated/*.js",
+
 		Alias:"@codeeditorland/common/Generated",
+
 		Runtime:"./Target/Generated/*.js",
+
 		Kind:"GeneratedTypeScript",
+
 		Generated:true,
+
 		Consumers:&["Common", "Sky", "Wind", "Cocoon"],
 	},
 	Ownership_Input_Spec {
 		Path:"Element/Common/TypeScript/Function",
+
 		Owner:"Common",
+
 		Crate:"Common",
+
 		Package:"@codeeditorland/common",
+
 		Export_Subpath:"./Target/Function/*.js",
+
 		Alias:"@codeeditorland/common/Target/Function",
+
 		Runtime:"./Target/Function/*.js",
+
 		Kind:"AuthoredTypeScript",
+
 		Generated:false,
+
 		Consumers:&["Common", "Sky", "Wind", "Cocoon", "Rest"],
 	},
 	Ownership_Input_Spec {
 		Path:"Element/Common/Configuration/Source/Generated",
+
 		Owner:"Common",
+
 		Crate:"Common",
+
 		Package:"",
+
 		Export_Subpath:"",
+
 		Alias:"",
+
 		Runtime:"",
+
 		Kind:"GeneratedRust",
+
 		Generated:true,
+
 		Consumers:&["Common"],
 	},
 	Ownership_Input_Spec {
 		Path:"Element/Wind/Configuration",
+
 		Owner:"Wind",
+
 		Crate:"Wind",
+
 		Package:"@codeeditorland/wind",
+
 		Export_Subpath:"./Configuration/Defines.js",
+
 		Alias:"",
+
 		Runtime:"./Configuration/Defines.js",
+
 		Kind:"GeneratedJavaScript",
+
 		Generated:true,
+
 		Consumers:&["Wind"],
 	},
 	Ownership_Input_Spec {
 		Path:"Element/Wind/Target",
+
 		Owner:"Wind",
+
 		Crate:"Wind",
+
 		Package:"@codeeditorland/wind",
+
 		Export_Subpath:"./*",
+
 		Alias:"",
+
 		Runtime:"./*",
+
 		Kind:"BuildTree",
+
 		Generated:true,
+
 		Consumers:&["Wind"],
 	},
 	Ownership_Input_Spec {
 		Path:"Element/Sky/Source/Generated",
+
 		Owner:"Sky",
+
 		Crate:"Sky",
+
 		Package:"@codeeditorland/sky",
+
 		Export_Subpath:"",
+
 		Alias:"",
+
 		Runtime:"",
+
 		Kind:"GeneratedTypeScript",
+
 		Generated:true,
+
 		Consumers:&["Sky"],
 	},
 	Ownership_Input_Spec {
 		Path:"Element/Cocoon/Source/Protocol/Generated",
+
 		Owner:"Cocoon",
+
 		Crate:"Cocoon",
+
 		Package:"@codeeditorland/cocoon",
+
 		Export_Subpath:"",
+
 		Alias:"",
+
 		Runtime:"",
+
 		Kind:"GeneratedTypeScript",
+
 		Generated:true,
+
 		Consumers:&["Cocoon"],
 	},
 	Ownership_Input_Spec {
 		Path:"Element/Rest/Configuration/Generated",
+
 		Owner:"Rest",
+
 		Crate:"Rest",
+
 		Package:"",
+
 		Export_Subpath:"",
+
 		Alias:"",
+
 		Runtime:"",
+
 		Kind:"GeneratedRust",
+
 		Generated:true,
+
 		Consumers:&["Rest"],
 	},
 	Ownership_Input_Spec {
 		Path:"Element/Rest/Generated",
+
 		Owner:"Rest",
+
 		Crate:"Rest",
+
 		Package:"@codeeditorland/rest",
+
 		Export_Subpath:"",
+
 		Alias:"",
+
 		Runtime:"",
+
 		Kind:"GeneratedArtifacts",
+
 		Generated:true,
+
 		Consumers:&["Rest"],
 	},
 ];

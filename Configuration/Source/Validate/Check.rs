@@ -25,6 +25,8 @@ pub mod Defines;
 
 pub mod Dependency_Graph;
 
+pub mod Dependency_Pins;
+
 pub mod Derivations;
 
 pub mod DTO_Contracts;
@@ -62,3 +64,5 @@ pub mod Silent_Failure;
 pub mod Tauri_Config;
 
 pub mod Test_Applicability;
+
+pub mod Verification_Matrix;

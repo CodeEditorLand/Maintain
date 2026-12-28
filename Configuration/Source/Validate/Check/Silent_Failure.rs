@@ -895,8 +895,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Out.Info(
 		"silent-failure scan",
+
 		&format!(
 			"{} TypeScript/JavaScript + {} Rust file(s) scanned; {} finding(s): {Summary}",
+
 			Scanned.TypeScript_Files, Scanned.Rust_Files, Scanned.Findings.len()
 		),
 	);
@@ -997,6 +999,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if Added {
 				Out.Error(
 					"baseline not updated",
+
 					"removal-only ratchet: --UpdateBaseline never adds site allowances; fix the new sites or add a `swallow-policy: justified` marker for real disposal",
 				);
 
@@ -1024,8 +1027,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Rule.Name().to_string(),
 				serde_json::json!({
 					"Count": Counts.get(&Rule).copied().unwrap_or(0),
-					"Justification": Justification,
 					"Expires": Expires,
+					"Justification": Justification,
 				}),
 			);
 		}
@@ -1055,23 +1058,23 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					.unwrap_or_else(|| Default_Expiry.to_string());
 
 				Sites.push(serde_json::json!({
-					"Rule": Finding.Rule.Name(),
-					"Path": Finding.Path,
-					"Line": Finding.Line,
+					"Expires": Expires,
 					"Fingerprint": Finding.Fingerprint,
 					"Justification": Justification,
-					"Expires": Expires,
+					"Line": Finding.Line,
+					"Path": Finding.Path,
+					"Rule": Finding.Rule.Name(),
 				}));
 			}
 		}
 
 		let Value = serde_json::json!({
+			"Default_Expiry": Default_Expiry,
 			"GeneratedBy": "Maintain Validate --Only silent-failure --UpdateBaseline",
 			"Note": "Schema 2 removal-only site allowlist for the silent-failure ratchet. Each site carries Rule, Path, Line, a content Fingerprint, an explicit Justification and an explicit Expires calendar date (UTC). An unmatched or excess current finding fails even when aggregate counts are equal. --UpdateBaseline only shrinks buckets, refreshes Line locations and preserves existing justifications and expiries; it never adds new site fingerprints.",
-			"Schema": Baseline_Schema,
 			"Policy": "removal-only",
-			"Default_Expiry": Default_Expiry,
 			"Rules": serde_json::Value::Object(Rules),
+			"Schema": Baseline_Schema,
 			"Sites": Sites,
 		});
 
@@ -1087,6 +1090,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Some(Data) = &Existing else {
 		Out.Error(
 			"ratchet baseline",
+
 			&format!(
 				"{Baseline_Relative} is missing; run `Maintain Validate --Only silent-failure --UpdateBaseline` to seed the site allowlist"
 			),
@@ -1103,6 +1107,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		else {
 			Out.Error(
 				"ratchet baseline",
+
 				&format!(
 					"rule {Name} is missing from {Baseline_Relative}; add an explicit justification, expiry and site allowlist"
 				),
@@ -1114,6 +1119,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Justification.trim().is_empty() {
 			Out.Error(
 				"ratchet baseline",
+
 				&format!(
 					"rule {Name} in {Baseline_Relative} has no explicit Justification; unexplained allowances are not allowed"
 				),
@@ -1123,6 +1129,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if !Is_ISO_Date(Expires) {
 			Out.Error(
 				"ratchet baseline",
+
 				&format!(
 					"rule {Name} in {Baseline_Relative} has no valid Expires (YYYY-MM-DD); unexplained allowances are not allowed"
 				),
@@ -1130,6 +1137,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		} else if Is_Expired(Expires, &Today) {
 			Out.Error(
 				&format!("ratchet {Name} expired"),
+
 				&format!(
 					"the baseline allowance for rule {Name} expired on {Expires} (today {Today}); burn down the sites or renew the expiry with an explicit justification"
 				),
@@ -1142,6 +1150,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if *Recorded_Count != Site_Count {
 			Out.Error(
 				"ratchet baseline",
+
 				&format!(
 					"rule {Name} records Count {Recorded_Count} but {Site_Count} site entries exist in {Baseline_Relative}; run `Maintain Validate --Only silent-failure --UpdateBaseline` after removing debt"
 				),
@@ -1153,10 +1162,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		if Site.Justification.trim().is_empty() {
 			Out.Error(
 				"ratchet baseline",
+
 				&format!(
 					"site {}:{} ({}) in {Baseline_Relative} has no explicit Justification; unexplained allowances are not allowed",
+
 					Site.Path,
+
 					Site.Line,
+
 					Site.Rule.Name()
 				),
 			);
@@ -1175,8 +1188,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		} else if Is_Expired(&Site.Expires, &Today) {
 			Out.Error(
 				&format!("ratchet {} expired", Site.Rule.Name()),
+
 				&format!(
 					"the site allowance at {}:{} expired on {} (today {Today}); fix the site or renew the expiry with an explicit justification",
+
 					Site.Path, Site.Line, Site.Expires
 				),
 			);
@@ -1201,14 +1216,22 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Out.Error(
 				&format!("ratchet {} regressed", Key.0.Name()),
+
 				&format!(
 					"{} occurrence(s) > baseline {} (+{}) in {} at fingerprint {}; {}; new site(s): {}",
+
 					Findings.len(),
+
 					Allowed_Count,
+
 					Findings.len() - Allowed_Count,
+
 					Key.1,
+
 					Key.2,
+
 					Key.0.Hint(),
+
 					Sample(&Extra, 8)
 				),
 			);
@@ -1217,10 +1240,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Out.Info(
 				&format!("ratchet {}", Key.0.Name()),
+
 				&format!(
 					"debt reduced in {}: {} < baseline {}; run `Maintain Validate --Only silent-failure --UpdateBaseline` to lock it in",
+
 					Key.1,
+
 					Findings.len(),
+
 					Allowed_Count
 				),
 			);
@@ -1233,10 +1260,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Out.Info(
 				&format!("ratchet {}", Key.0.Name()),
+
 				&format!(
 					"debt removed in {}: baseline allowance of {} site(s) is no longer present (fingerprint {}); run `Maintain Validate --Only silent-failure --UpdateBaseline` to lock it in",
+
 					Key.1,
+
 					Entries.len(),
+
 					Key.2
 				),
 			);
@@ -1263,6 +1294,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Out
 }
+
 // ---------------------------------------------------------------------------
 // TypeScript / JavaScript (OXC AST)
 // ---------------------------------------------------------------------------
@@ -1423,6 +1455,7 @@ fn Is_Disposal_Block(Block:&BlockStatement<'_>) -> bool {
 		&& Block.body.iter().all(|Statement| {
 			matches!(
 				Statement,
+
 				Statement::ExpressionStatement(Expression)
 					if Is_Disposal_Expression(&Expression.expression)
 			)
@@ -1692,6 +1725,7 @@ impl Silent_TypeScript_Visitor<'_> {
 /// Scan one TypeScript/JavaScript source text with OXC and return findings.
 pub fn Scan_TypeScript(
 	Relative:&str,
+
 	Text:&str,
 ) -> Result<Vec<Finding>, String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
@@ -1978,6 +2012,7 @@ fn Is_Disposal_Rhs(Tokens:&[TokenTree]) -> bool {
 
 			(
 				Some(TokenTree::Punct(Punct)),
+
 				Some(TokenTree::Group(Group)),
 			) if Punct.as_char() == '!' && Group.delimiter() == Delimiter::Parenthesis
 		) {
@@ -2374,6 +2409,7 @@ mod Test {
 
 		let Update = Options::Struct {
 			Root:Some(Fixture.clone()),
+
 			Update_Baseline:true,
 			..Options::Struct::default()
 		};

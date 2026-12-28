@@ -98,8 +98,11 @@ pub struct Exception {
 #[derive(Clone, Debug)]
 struct Arm {
 	File:String,
+
 	Line:usize,
+
 	End:usize,
+
 	Literals:Vec<String>,
 }
 
@@ -107,8 +110,11 @@ struct Arm {
 #[derive(Clone, Debug)]
 struct Comment {
 	File:String,
+
 	Start:usize,
+
 	End:usize,
+
 	Text:String,
 }
 
@@ -116,11 +122,17 @@ struct Comment {
 #[derive(Clone, Debug, Default)]
 pub struct MountainIndex {
 	Files:BTreeMap<String, String>,
+
 	Literals:BTreeMap<String, BTreeSet<String>>,
+
 	Arms:Vec<Arm>,
+
 	Comments:Vec<Comment>,
+
 	RouteGroups:BTreeMap<String, BTreeSet<String>>,
+
 	RouteAliases:BTreeMap<String, BTreeSet<String>>,
+
 	FieldReads:BTreeSet<String>,
 }
 
@@ -163,10 +175,15 @@ pub struct Inference {
 
 	/// Counts for provenance/reporting.
 	pub InferredWireCount:usize,
+
 	pub AuthoredWireCount:usize,
+
 	pub InferredPayloadCount:usize,
+
 	pub AuthoredPayloadCount:usize,
+
 	pub LegacyAliasCount:usize,
+
 	pub AuthoredOwnershipCount:usize,
 }
 
@@ -203,6 +220,7 @@ pub fn ReadMountain(LandRoot:&Path) -> Result<MountainIndex, String> {
 
 fn CollectFiles(
 	Directory:&Path,
+
 	Out:&mut Vec<std::path::PathBuf>,
 ) -> Result<(), String> {
 	let Entries = std::fs::read_dir(Directory).map_err(|Why| {
@@ -710,6 +728,7 @@ fn ShapeMethods(
 
 fn ShapeFiles(
 	Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
+
 	Index:&MountainIndex,
 ) -> BTreeMap<String, BTreeSet<String>> {
 	let Shapes = ShapeMethods(Upstream);
@@ -790,6 +809,7 @@ fn SourceDomain(File:&str) -> String {
 /// as `clear` or `show`).
 pub fn DeriveAmbiguousNames(
 	Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
+
 	Index:&MountainIndex,
 ) -> BTreeSet<String> {
 	let mut BareShapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -851,7 +871,9 @@ pub fn DeriveAmbiguousNames(
 /// other shapes sharing a bare method name.
 pub fn DeriveSCMSurfaces(
 	_Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
+
 	_Index:&MountainIndex,
+
 	Policy:&Value,
 ) -> BTreeSet<String> {
 	let mut Out:BTreeSet<String> = BTreeSet::new();
@@ -873,8 +895,11 @@ pub fn DeriveSCMSurfaces(
 
 fn DefaultWire(
 	Shape:&str,
+
 	Method:&str,
+
 	Ambiguous:&BTreeSet<String>,
+
 	SCMSurfaces:&BTreeSet<String>,
 ) -> String {
 	let Bare = Method.strip_prefix('$').unwrap_or(Method);
@@ -892,11 +917,17 @@ fn DefaultWire(
 
 fn WireCandidates(
 	Shape:&str,
+
 	Method:&str,
+
 	Index:&MountainIndex,
+
 	ShapeFiles:&BTreeMap<String, BTreeSet<String>>,
+
 	AllShapeMethods:&BTreeMap<String, BTreeSet<String>>,
+
 	Ambiguous:&BTreeSet<String>,
+
 	SCMSurfaces:&BTreeSet<String>,
 ) -> BTreeMap<String, BTreeSet<String>> {
 	let Bare = Method.strip_prefix('$').unwrap_or(Method);
@@ -1074,9 +1105,9 @@ fn Params(Fact:&Method_Fact) -> Vec<Value> {
 		.map(|Param| {
 			json!({
 				"name": Param.Name,
-				"type": Param.Type,
 				"optional": Param.Optional,
 				"rest": Param.Rest,
+				"type": Param.Type,
 			})
 		})
 		.collect()
@@ -1092,8 +1123,11 @@ fn ParamType(Param:&Value) -> String {
 
 fn InferPayload(
 	Shape:&str,
+
 	Method:&str,
+
 	Fact:&Method_Fact,
+
 	Index:&MountainIndex,
 ) -> Option<(Value, String)> {
 	let Parameters = Params(Fact);
@@ -1110,7 +1144,7 @@ fn InferPayload(
 
 			if IsChatBuffer {
 				return Some((
-					json!({ "Kind": "ChatBuffers", "ArgumentIndex": Position }),
+					json!({ "ArgumentIndex": Position, "Kind": "ChatBuffers" }),
 					format!(
 						"facts:{Shape}/{Method}#param{Position}:SerializableObjectWithBuffers"
 					),
@@ -1152,7 +1186,7 @@ fn InferPayload(
 				}
 
 				return Some((
-					json!({ "Kind": "Object", "Fields": Map }),
+					json!({ "Fields": Map, "Kind": "Object" }),
 					format!("mountain:{}:field-readers", Bare),
 				));
 			}
@@ -1214,7 +1248,7 @@ fn InferPayload(
 
 		if !Map.is_empty() {
 			return Some((
-				json!({ "Kind": "Object", "Fields": Map }),
+				json!({ "Fields": Map, "Kind": "Object" }),
 				format!("mountain:{}:named-field-readers", Bare),
 			));
 		}
@@ -1265,7 +1299,9 @@ fn ProvenancePath(Key:&str, Kind:&str) -> String {
 /// flag).
 pub fn Infer(
 	LandRoot:&Path,
+
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+
 	Policy:&Value,
 ) -> Result<Inference, String> {
 	let Index = ReadMountain(LandRoot)?;
@@ -1276,7 +1312,9 @@ pub fn Infer(
 /// Pure inference over an already-built Mountain index. Tests use this.
 pub fn InferWithIndex(
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+
 	Policy:&Value,
+
 	Index:&MountainIndex,
 ) -> Result<Inference, String> {
 	let mut Result = Inference::default();
@@ -1395,6 +1433,7 @@ pub fn InferWithIndex(
 				{
 					Result.Findings.push(format!(
 						"WireOverrides.{Key}: authored wire {WireName} is not among inferred Mountain candidates [{}]",
+
 						Candidates.keys().cloned().collect::<Vec<String>>().join(", ")
 					));
 				}
@@ -1692,6 +1731,7 @@ pub fn InferWithIndex(
 			if Targets.len() > 1 {
 				Result.Errors.push(format!(
 					"PayloadShapes.{Key}: ambiguous bare method matches {}; use a shape-qualified key",
+
 					Targets.join(", ")
 				));
 
@@ -1799,7 +1839,9 @@ pub fn InferWithIndex(
 
 fn Validate_Ownership_Policy(
 	Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
+
 	Policy:&Value,
+
 	Result:&mut Inference,
 ) {
 	let Some(Ownership) = Policy.get("Ownership") else {
@@ -1811,6 +1853,7 @@ fn Validate_Ownership_Policy(
 			"Ownership: must be an object with Exceptions, RefreshRoutes and RawMethodContracts"
 				.to_string(),
 		);
+
 		return;
 	};
 
@@ -1830,25 +1873,32 @@ fn Validate_Ownership_Policy(
 			let Provenance = format!(
 				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json#Ownership.Exceptions.{Key}"
 			);
+
 			if !Upstream.contains_key(Key) {
 				Result.Errors.push(format!(
 					"Ownership.Exceptions.{Key}: stale exception; no upstream MainThread method matches"
 				));
+
 				continue;
 			}
+
 			let Owner = Row.get("Owner").and_then(Value::as_str).unwrap_or("");
+
 			let Reason =
 				Row.get("Reason").and_then(Value::as_str).unwrap_or("");
+
 			if !matches!(Owner, "StockRenderer" | "Mountain" | "Split") {
 				Result.Errors.push(format!(
 					"Ownership.Exceptions.{Key}: Owner must be StockRenderer, Mountain or Split"
 				));
 			}
+
 			if Reason.is_empty() {
 				Result.Errors.push(format!(
 					"Ownership.Exceptions.{Key}: exception needs a Reason"
 				));
 			}
+
 			if Owner == "Split"
 				&& Row.get("SideEffect").and_then(Value::as_str)
 					!= Some("NonOverlapping")
@@ -1857,6 +1907,7 @@ fn Validate_Ownership_Policy(
 					"Ownership.Exceptions.{Key}: Split requires SideEffect NonOverlapping and a documented non-overlapping side-effect contract"
 				));
 			}
+
 			if let Some(SideEffect) =
 				Row.get("SideEffect").and_then(Value::as_str)
 			{
@@ -1869,7 +1920,9 @@ fn Validate_Ownership_Policy(
 					));
 				}
 			}
+
 			Result.AuthoredOwnershipCount += 1;
+
 			Result.Exceptions.push(Exception {
 				Key:Key.clone(),
 				Kind:"OwnershipException".to_string(),
@@ -1887,24 +1940,30 @@ fn Validate_Ownership_Policy(
 			let Provenance = format!(
 				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json#Ownership.RefreshRoutes.{Key}"
 			);
+
 			let Some((_, Method, Fact)) = Upstream.get(Key) else {
 				Result.Errors.push(format!(
 					"Ownership.RefreshRoutes.{Key}: stale route; no upstream MainThread method matches"
 				));
+
 				continue;
 			};
+
 			let Reason =
 				Route.get("Reason").and_then(Value::as_str).unwrap_or("");
+
 			if Reason.is_empty() {
 				Result.Errors.push(format!(
 					"Ownership.RefreshRoutes.{Key}: route needs a Reason"
 				));
 			}
+
 			if !(Fact.Event || Method.starts_with("$emit")) {
 				Result.Errors.push(format!(
 					"Ownership.RefreshRoutes.{Key}: Refresh route is only valid for Event=true or $emit* rows"
 				));
 			}
+
 			for Field in ["Feature", "SkyChannel", "MountainEffect"] {
 				if Route
 					.get(Field)
@@ -1917,7 +1976,9 @@ fn Validate_Ownership_Policy(
 					));
 				}
 			}
+
 			Result.AuthoredOwnershipCount += 1;
+
 			Result.Exceptions.push(Exception {
 				Key:Key.clone(),
 				Kind:"RefreshRoute".to_string(),
@@ -1939,45 +2000,57 @@ fn Validate_Ownership_Policy(
 			let Provenance = format!(
 				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json#Ownership.RawMethodContracts.{Name}"
 			);
+
 			let Known = Upstream.values().any(|(_, Method, _)| {
 				Method.strip_prefix('$').unwrap_or(Method) == Name
 			});
+
 			if !Known {
 				Result.Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: stale contract; no upstream MainThread method has that bare name"
 				));
+
 				continue;
 			}
+
 			let Owner =
 				Contract.get("Owner").and_then(Value::as_str).unwrap_or("");
+
 			let Reason =
 				Contract.get("Reason").and_then(Value::as_str).unwrap_or("");
+
 			if !matches!(Owner, "StockRenderer" | "Mountain" | "Split") {
 				Result.Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: Owner must be StockRenderer, Mountain or Split"
 				));
 			}
+
 			if Reason.is_empty() {
 				Result.Errors.push(format!(
 					"Ownership.RawMethodContracts.{Name}: contract needs a Reason"
 				));
 			}
+
 			let RawRelay = Contract
 				.get("RawRelay")
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
+
 			let MountainForward = Contract
 				.get("MountainForward")
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
+
 			let SideEffect = Contract
 				.get("SideEffect")
 				.and_then(Value::as_str)
 				.unwrap_or("None");
+
 			let RequiresReplyRouting = Contract
 				.get("RequiresReplyRouting")
 				.and_then(Value::as_bool)
 				.unwrap_or(false);
+
 			if RawRelay
 				&& MountainForward
 				&& !RequiresReplyRouting
@@ -1987,6 +2060,7 @@ fn Validate_Ownership_Policy(
 					"Ownership.RawMethodContracts.{Name}: raw relay and Mountain forwarding both true without RequiresReplyRouting or explicit NonOverlapping side-effect contract"
 				));
 			}
+
 			if Owner == "Split"
 				&& !(RawRelay
 					&& MountainForward
@@ -1996,7 +2070,9 @@ fn Validate_Ownership_Policy(
 					"Ownership.RawMethodContracts.{Name}: Split requires RawRelay, MountainForward and SideEffect NonOverlapping"
 				));
 			}
+
 			Result.AuthoredOwnershipCount += 1;
+
 			Result.Exceptions.push(Exception {
 				Key:Name.clone(),
 				Kind:"RawMethodContract".to_string(),
@@ -2010,6 +2086,7 @@ fn Validate_Ownership_Policy(
 
 fn LegacyRowsWire(
 	Rows:Option<&Map<String, Value>>,
+
 	MethodKey:&str,
 ) -> Option<String> {
 	let Rows = Rows?;
@@ -2025,8 +2102,11 @@ fn LegacyRowsWire(
 
 fn CleanPayload(
 	Key:&str,
+
 	Mapping:&Value,
+
 	Parameters:&[Value],
+
 	Errors:&mut Vec<String>,
 ) -> Option<Value> {
 	let Kind = Mapping.get("Kind").and_then(Value::as_str).unwrap_or("");
@@ -2054,6 +2134,7 @@ fn CleanPayload(
 					{
 						Errors.push(format!(
 							"PayloadShapes.{Key}: field {Field} references argument {Index}, but upstream has {} parameter(s); fix the mapping or set AllowOutOfRangeArguments with a documented reason",
+
 							Parameters.len()
 						));
 					}
@@ -2062,7 +2143,7 @@ fn CleanPayload(
 				}
 			}
 
-			Some(json!({ "Kind": "Object", "Fields": Value::Object(Fields) }))
+			Some(json!({ "Fields": Value::Object(Fields), "Kind": "Object" }))
 		},
 
 		"ChatBuffers" => {
@@ -2074,11 +2155,12 @@ fn CleanPayload(
 			if Index as usize >= Parameters.len() {
 				Errors.push(format!(
 					"PayloadShapes.{Key}: ChatBuffers ArgumentIndex {Index} is outside {} upstream parameter(s)",
+
 					Parameters.len()
 				));
 			}
 
-			Some(json!({ "Kind": "ChatBuffers", "ArgumentIndex": Index }))
+			Some(json!({ "ArgumentIndex": Index, "Kind": "ChatBuffers" }))
 		},
 
 		"ShowTextDocument" => {
@@ -2109,10 +2191,13 @@ mod Tests {
 		let Texts:Vec<(String, String)> = vec![
 			(
 				"element/mountain/configurations/source/track/effect/createeffectforrequest/example/createeffect.rs".to_string(),
+
 				"pub fn Fn(MethodName:&str) {\n\tmatch MethodName {\n\t\t// MainThreadExampleShape.$show and the canonical wire name.\n\t\t\"UserInterface.Show\" | \"show\" => {}\n\t\t\"example.register\" | \"registerThing\" => {}\n\t\t\"$example:create\" | \"createThing\" => {}\n\t}\n}\n".to_string(),
 			),
+
 			(
 				"element/mountain/configurations/source/rpc/cocoon/cocoonservice/protocol/genericrequest/dispatcher/routes.rs".to_string(),
+
 				"(\"example.register\", Route::ExampleRegister),\n(\"example.create\", Route::ExampleCreate),\n".to_string(),
 			),
 		];
@@ -2122,15 +2207,22 @@ mod Tests {
 
 	fn Sample_Method(
 		Owner:&str,
+
 		Method:&str,
+
 		Params:Vec<(&str, &str, bool)>,
+
 		Return:&str,
 	) -> Store::Upstream::VSCodeProtocolMethod::Type {
 		Store::Upstream::VSCodeProtocolMethod::Type {
 			Owner:Owner.to_string(),
+
 			OwnerKind:"Shape".to_string(),
+
 			Method:Method.to_string(),
+
 			Channel:Owner.to_string(),
+
 			Params:Params
 				.into_iter()
 				.map(|(Name, Type, Optional)| {
@@ -2142,23 +2234,33 @@ mod Tests {
 					}
 				})
 				.collect(),
+
 			ParamTypes:Vec::new(),
+
 			Return:Return.to_string(),
+
 			ReturnNames:Vec::new(),
+
 			ReturnOptionalThenable:false,
+
 			ReturnVoid:Return == "void",
+
 			TypeParams:Vec::new(),
+
 			Event:false,
+
 			Register:false,
 		}
 	}
 
 	fn Sample_Shape(
 		Name:&str,
+
 		Methods:&[&str],
 	) -> Store::Upstream::VSCodeProtocolShape::Type {
 		Store::Upstream::VSCodeProtocolShape::Type {
 			Name:Name.to_string(),
+
 			Methods:Methods.iter().map(|Each| Each.to_string()).collect(),
 		}
 	}
@@ -2166,6 +2268,7 @@ mod Tests {
 	fn SampleFacts() -> Store::Upstream::VSCodeProtocol::Fact {
 		Store::Upstream::VSCodeProtocol::Fact {
 			Channels:Vec::new(),
+
 			Shapes:vec![
 				Sample_Shape(
 					"MainThreadExampleShape",
@@ -2180,6 +2283,7 @@ mod Tests {
 					&["$tryStartChatRequest"],
 				),
 			],
+
 			Methods:vec![
 				Sample_Method(
 					"MainThreadExampleShape",
@@ -2239,16 +2343,26 @@ mod Tests {
 					"Promise<void>",
 				),
 			],
+
 			Aliases:Vec::new(),
+
 			ProxyOrder:Vec::new(),
+
 			Proxies:Vec::new(),
+
 			Inventory:Store::Upstream::VSCodeProtocolInventory::Type {
 				Key:"protocol".to_string(),
+
 				Shapes:3,
+
 				ShapeNames:Vec::new(),
+
 				ShapeMethods:std::collections::BTreeMap::new(),
+
 				DollarMethods:0,
+
 				RegisterMethods:0,
+
 				ProxyIdentifiers:0,
 			},
 		}
@@ -2273,18 +2387,18 @@ mod Tests {
 		let Facts = SampleFacts();
 
 		let Policy = json!({
+			"PayloadShapes": {},
 			"WireDerivation": {
-				"SCMSurfaces": [],
 				"AmbiguousNames": [],
+				"LegacyWireRows": {},
+				"SCMSurfaces": [],
 				"WireOverrides": {
 					"MainThreadExampleShape/$show": {
-						"Wire": "UserInterface.Show",
-						"Reason": "test"
+						"Reason": "test",
+						"Wire": "UserInterface.Show"
 					}
-				},
-				"LegacyWireRows": {}
-			},
-			"PayloadShapes": {}
+				}
+			}
 		});
 
 		let Result = InferWithIndex(&Facts, &Policy, &Index)
@@ -2310,18 +2424,18 @@ mod Tests {
 		let Facts = SampleFacts();
 
 		let Policy = json!({
+			"PayloadShapes": {},
 			"WireDerivation": {
-				"SCMSurfaces": [],
 				"AmbiguousNames": [],
+				"LegacyWireRows": {},
+				"SCMSurfaces": [],
 				"WireOverrides": {
 					"MainThreadExampleShape/$show": {
-						"Wire": "UserInterface.Removed",
-						"Reason": "test"
+						"Reason": "test",
+						"Wire": "UserInterface.Removed"
 					}
-				},
-				"LegacyWireRows": {}
-			},
-			"PayloadShapes": {}
+				}
+			}
 		});
 
 		let Error = InferWithIndex(&Facts, &Policy, &Index)
@@ -2334,14 +2448,15 @@ mod Tests {
 	fn Payload_Types_And_Mountain_Readers_Are_Inferred() {
 		let Index = ParseMountainSources(&[(
 			"element/mountain/configurations/source/track/effect/createeffectforrequest/filesystem/createeffect.rs".to_string(),
+
 			"fn Fn() { let _ = Params.get(\"options\"); let _ = Params.get(\"includeUntitled\"); }\n".to_string(),
 		)]);
 
 		let Facts = SampleFacts();
 
 		let Policy = json!({
-			"WireDerivation": {"SCMSurfaces": [], "AmbiguousNames": [], "WireOverrides": {}, "LegacyWireRows": {}},
-			"PayloadShapes": {}
+			"PayloadShapes": {},
+			"WireDerivation": {"AmbiguousNames": [], "LegacyWireRows": {}, "SCMSurfaces": [], "WireOverrides": {}}
 		});
 
 		let Result = InferWithIndex(&Facts, &Policy, &Index)
@@ -2376,14 +2491,14 @@ mod Tests {
 		let Facts = SampleFacts();
 
 		let Policy = json!({
-			"WireDerivation": {"SCMSurfaces": [], "AmbiguousNames": [], "WireOverrides": {}, "LegacyWireRows": {}},
 			"PayloadShapes": {
 				"$delete": {
-					"Kind": "Object",
 					"Fields": {"options": 5},
+					"Kind": "Object",
 					"Reason": "test"
 				}
-			}
+			},
+			"WireDerivation": {"AmbiguousNames": [], "LegacyWireRows": {}, "SCMSurfaces": [], "WireOverrides": {}}
 		});
 
 		let Error = InferWithIndex(&Facts, &Policy, &Index)

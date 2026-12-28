@@ -23,6 +23,10 @@
 //!      document set (`Hot`: documents, NLS, product and worker entries by
 //!      classification, plus the three Rest workbench boot entries), written
 //!      only when its bytes changed.
+//!   6. consumes that graph into the one typed `land.rest.resource-table.v1`
+//!      table (`Target/resource-table.json`, source -> variant -> destination)
+//!      and renders its hot resources into generated Rust constants
+//!      (`Target/resource-constants.rs`, `include_bytes!`/`include_str!`).
 //! - `Run(<Base>) -> Result<Summary, Box<dyn Error>>`: the same stages
 //!   returning `Summary { Expected, Pruned, Missing_Required, Nodes,
 //!   Total_Bytes }`; `Fn` delegates to it, so the synchronous materializer and
@@ -195,6 +199,36 @@ pub(crate) fn Run(
 	Rest::Bundle::AssetGraph::Write::Fn(
 		&Base.join("Target/asset-manifest.json"),
 		&Graph,
+	)
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	// The one typed resource table: the graph becomes source -> variant ->
+	// destination rows, validated and written beside the manifest, and its
+	// hot resources (documents, NLS bundles, product manifests, codicons,
+	// fonts, themes and webview assets) become generated Rust
+	// `include_bytes!`/`include_str!` constants.
+	let Resource_Table =
+		Rest::Bundle::ResourceTable::Collect::From_Graph(&Graph, "Tauri-Embed");
+
+	Rest::Bundle::ResourceTable::Validate::Fn(&Resource_Table)
+		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	Rest::Bundle::ResourceTable::Write::Fn(
+		&Base.join("Target/resource-table.json"),
+		&Resource_Table,
+	)
+	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
+
+	let Resource_Constants =
+		Rest::Bundle::ResourceTable::Collect::Include_From_Graph(
+			&Graph,
+			"Tauri-Embed",
+			"Target/frontend",
+		);
+
+	Rest::Bundle::ResourceTable::Materialize::Rust(
+		&Resource_Constants,
+		&Base.join("Target/resource-constants.rs"),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 

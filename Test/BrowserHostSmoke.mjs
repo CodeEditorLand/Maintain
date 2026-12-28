@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Element/Maintain/Test/BrowserHostSmoke.mjs — HTTP smoke for a packaged
 // browser-shell Rest tree (WorkerBrowser / GroveWeb profiles) served by the
-// Maintain-authored static host (`Stage/Browser/Serve.mjs` -> `<app>/serve.js`).
+// Rust `Maintain Serve` static host (`Stage::Server` -> `<app>/serve.js`
+// launcher -> `Maintain Serve --Root <tree> -- <arguments>`).
 //
 // Starts <package>/app/node.exe serve.js --start-server --host 127.0.0.1
 // --port <free> --without-connection-token --accept-server-license-terms

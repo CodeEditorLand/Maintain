@@ -22,9 +22,9 @@
 //!   `<Shape>.<stripped>` for `AmbiguousNames`, else the stripped method.
 //! - `MainContext::Fn(Text, Path) -> Result<MainContext::Struct, Vec<String>>`:
 //!   projects the generated `MainThreadProtocol.ts` table read by
-//!   `Record::Table` into `Shape -> {Method}` and the declared method-row count,
-//!   excluding the explicit `MainThreadLegacyWireRows` fallback rows. This is
-//!   the sole method/ownership/wire inventory; Water's generated
+//!   `Record::Table` into `Shape -> {Method}` and the declared method-row
+//!   count, excluding the explicit `MainThreadLegacyWireRows` fallback rows.
+//!   This is the sole method/ownership/wire inventory; Water's generated
 //!   `MainContext.ts` now carries only shape metadata, observed keys and the
 //!   digest.
 //! - `Channel::Fn`, `Claims::Fn`, `Routes::Fn`: read Common's `DefineChannels!`

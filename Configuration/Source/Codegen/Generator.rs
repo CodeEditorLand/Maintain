@@ -38,3 +38,5 @@ pub mod Services;
 pub mod SkyBridgeAdapters;
 
 pub mod SwallowRules;
+
+pub mod URISchemeRegistry;
