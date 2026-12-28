@@ -8,12 +8,12 @@ pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
 		.chain(Common::Environment::Keys::Build::Const.iter().copied())
 		.chain(super::super::Workbench::Names::Const.iter().copied())
 	{
-		match std::env::var(Variable) {
-			Ok(Value) => {
+		match Hosted::Environment::Read::String(Variable) {
+			Some(Value) => {
 				Environment.insert(Variable.to_string(), Value);
 			},
 
-			Err(_Cause) => {},
+			None => {},
 		}
 	}
 }

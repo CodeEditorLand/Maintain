@@ -11,10 +11,10 @@
 
 /// An environment variable that must name an absolute path.
 pub(crate) fn Fn(Key:&str) -> Result<PathBuf> {
-	let Path = PathBuf::from(match env::var(Key) {
-		Ok(It) => It,
+	let Path = PathBuf::from(match Hosted::Environment::Read::String(Key) {
+		Some(It) => It,
 
-		Err(_) => {
+		None => {
 			return Err(format!(
 				"{} is required; configure development or choose Frozen \
 				 explicitly",
@@ -30,6 +30,6 @@ pub(crate) fn Fn(Key:&str) -> Result<PathBuf> {
 	}
 }
 
-use std::{env, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Contract::Result::Type as Result;

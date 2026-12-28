@@ -29,14 +29,14 @@ impl Struct {
 			Compositional::Build::Build::Struct::Emit_Watch_Env(Key)?;
 		}
 
-		match env::var("LAND_QUERY_MODE").as_deref() {
-			Ok("Frozen") => {
+		match Hosted::Environment::Read::String("LAND_QUERY_MODE").as_deref() {
+			Some("Frozen") => {
 				return Ok(None);
 			},
 
-			Ok("Development") => {},
+			Some("Development") => {},
 
-			Err(env::VarError::NotPresent) => {},
+			None => {},
 
 			_ => {
 				return Err(

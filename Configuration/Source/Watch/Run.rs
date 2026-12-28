@@ -30,11 +30,11 @@
 pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
-	let From_Env = std::env::var("LiveReloadPort").ok();
+	let From_Env = Hosted::Environment::Read::String("LiveReloadPort");
 
 	let Port = super::Port::Fn(Port, From_Env.as_deref());
 
-	let From_Env = std::env::var("Variant").ok();
+	let From_Env = Hosted::Environment::Read::String("Variant");
 
 	let Variant = super::Variant::Fn(Variant, From_Env.as_deref());
 

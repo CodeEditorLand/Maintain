@@ -9,7 +9,7 @@ pub(super) fn Fn() -> Vec<PathBuf> {
 	for Variable in
 		["ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "LOCALAPPDATA"]
 	{
-		let Some(Value) = std::env::var_os(Variable) else {
+		let Some(Value) = Hosted::Environment::Read::Os(Variable) else {
 			continue;
 		};
 
@@ -35,7 +35,7 @@ pub(super) fn Fn() -> Vec<PathBuf> {
 	// `<root>/mingw64/bin`, so climb from the directory holding `git.exe` to
 	// the install root and probe `<root>/usr/bin/sh.exe` and
 	// `<root>/bin/sh.exe` at each level.
-	if let Some(Base) = std::env::var_os("PATH") {
+	if let Some(Base) = Hosted::Environment::Read::Os("PATH") {
 		for Directory in std::env::split_paths(&Base) {
 			if !Directory.join("git.exe").is_file() {
 				continue;

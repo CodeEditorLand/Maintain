@@ -500,7 +500,7 @@ fn Rust_To_Statement(Field:&Common::Value::Converter::Field::Struct) -> String {
 			if Field.Wire_Transform == Transform::Severity {
 				format!("Out.insert(\"{Path}\".to_string(), Value::from(Severity_FromMarker(From.{})));", Field.DTO)
 			} else {
-				format!("Out.insert(\"{Path}\".to_string(), Value::from(From.{}.saturating_add_signed({Reverse}i64)));", Field.DTO)
+				format!("Out.insert(\"{Path}\".to_string(), Value::from(From.{}.saturating_add_signed({Reverse}i32)));", Field.DTO)
 			}
 		},
 
@@ -530,7 +530,7 @@ fn Rust_To_Statement(Field:&Common::Value::Converter::Field::Struct) -> String {
 		),
 
 		Kind::OptionalNumber => format!(
-			"if let Some(Each) = From.{} {{ Out.insert(\"{Path}\".to_string(), Value::from(Each.saturating_add_signed({Reverse}i64))); }}",
+			"if let Some(Each) = From.{} {{ Out.insert(\"{Path}\".to_string(), Value::from(Each.saturating_add_signed({Reverse}i32))); }}",
 			Field.DTO
 		),
 

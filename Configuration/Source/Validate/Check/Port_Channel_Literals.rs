@@ -137,21 +137,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 		"Maintain/Common generator or telemetry-schema source text mentioning cocoon: channel names; owner-side template/schema text",
 	),
 	(
-		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs",
-		2,
-		"Mountain launch file owned by process-supervisor lane: pending patch replaces 127.0.0.1:50051/50052 literals with Common::Generated::Endpoint::*_DefaultAddress",
-	),
-	(
-		"Element/Mountain/Configuration/Source/Binary/Main/Entry/Setup.rs",
-		3,
-		"Mountain launch/entry file owned by process-supervisor lane: pending patch replaces 5051 Mist WebSocket literals with Common::Generated::Endpoint::MountainDebugREPL_DefaultAddress/DefaultPort",
-	),
-	(
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-		2,
-		"Mountain IPC dispatch: literal cocoon:notify/cocoon:request arms inside Compositional::Trigger! rows and a comment/log string; macro pattern migration needs a compile pass",
-	),
-	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon/ExtensionHostMessage.rs",
 		2,
 		"Mountain Cocoon bridge diagnostic/log messages and inline test fixture naming the canonical cocoon: channel; not a wire value",
@@ -185,96 +170,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 		"Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts",
 		1,
 		"Rest CELExposeAccessor producer template text; the producer owns the published bag keys, not a generated consumer",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
-		3,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallChatAgents.ts",
-		9,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallComments.ts",
-		2,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts",
-		1,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts",
-		1,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallInlineCompletions.ts",
-		1,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageTokenization.ts",
-		2,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts",
-		2,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
-		3,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallSCM.ts",
-		1,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallTasksAndDecorations.ts",
-		1,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallTaskService.ts",
-		2,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallTests.ts",
-		3,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallTunnelForwarding.ts",
-		3,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
-		2,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallWebView.ts",
-		5,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Function/Sky/Bridge/Progress.ts",
-		1,
-		"Sky Install* bridge owned by active sky-installer-policy-adoption/readiness lanes (task-192/205): raw cocoon:/sky:// listener literals stay until those lanes migrate to generated Wind Channel/SkyEvent constants",
-	),
-	(
-		"Element/Sky/Source/Workbench/BrowserProxy/Services/Proxy.ts",
-		2,
-		"Sky browser proxy relay naming cocoon: channel; pending generated Channel constant adoption",
 	),
 	(
 		"Element/Vine/Configuration/Source/Client/Contract/Endpoint/Endpoint.rs",

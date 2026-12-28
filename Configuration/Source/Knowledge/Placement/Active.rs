@@ -12,11 +12,15 @@ pub(in crate::Knowledge::Cycle::Placement) fn Fn(Regime:&str) -> bool {
 
 	match Regime.split_once('=') {
 		Some((Key, Value)) => {
-			std::env::var(Key).map(|Each| Each == Value).unwrap_or(false)
+			Hosted::Environment::Read::String(Key)
+				.map(|Each| Each == Value)
+				.unwrap_or(false)
 		},
 
 		None => {
-			std::env::var(Regime).map(|Each| !Each.is_empty()).unwrap_or(false)
+			Hosted::Environment::Read::String(Regime)
+				.map(|Each| !Each.is_empty())
+				.unwrap_or(false)
 		},
 	}
 }

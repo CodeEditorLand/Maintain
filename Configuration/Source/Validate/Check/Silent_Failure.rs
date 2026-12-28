@@ -212,7 +212,6 @@ const Sink_Idents:&[&str] = &[
 	"ReportFailure",
 	"report_failure",
 	"reportFailure",
-	"ToMountain",
 	"Diagnostic",
 	"warn",
 	"error",

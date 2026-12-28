@@ -17,7 +17,8 @@ impl Struct {
 	///
 	/// Returns `Err` when a required Cargo environment variable is absent.
 	pub fn Cargo() -> Result<Self> {
-		let mut Features:Vec<String> = env::vars()
+		let mut Features:Vec<String> = Hosted::Environment::Read::Vars()
+			.into_iter()
 			.map(|(Key, _)| Key)
 			.filter(|Key| Key.starts_with("CARGO_FEATURE_"))
 			.collect();

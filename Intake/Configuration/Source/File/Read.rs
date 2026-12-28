@@ -11,13 +11,11 @@
 
 /// An environment variable, refused when absent.
 pub(crate) fn Fn(Key:&str) -> Result<String> {
-	match env::var(Key) {
-		Ok(It) => Ok(It),
+	match Hosted::Environment::Read::String(Key) {
+		Some(It) => Ok(It),
 
-		Err(_) => Err(format!("{} is not set", Key)),
+		None => Err(format!("{} is not set", Key)),
 	}
 }
-
-use std::env;
 
 use crate::Contract::Result::Type as Result;
