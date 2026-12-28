@@ -16,10 +16,10 @@ use super::{
 	Marker::{
 		self,
 		File_Row,
+		Key_Of,
+		Manager_Of,
 		Marker as Record,
-		Parse,
 		Read,
-		Render,
 		TEMP_PREFIX,
 		Write,
 	},
@@ -337,8 +337,8 @@ fn Fingerprint_Tracks_Test_Build_Identity() {
 	);
 }
 
-/// The marker round-trips escaped paths and rejects malformed, unsafe or
-/// incomplete text.
+/// The record round-trips through the shared manager and rejects stale,
+/// corrupt, unsafe, duplicate or incomplete payloads.
 #[test]
 fn Marker_Round_Trips_And_Rejects_Malformed() {
 	let Marker = Record {
@@ -364,29 +364,37 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 		],
 	};
 
-	let Text = Render(&Marker);
+	let Temp = Temp::New("marker-round-trip");
 
-	assert_eq!(Some(Marker.clone()), Parse(&Text));
+	let Dir = Temp.Path("cache");
 
-	assert_eq!(None, Parse("not a marker"));
+	let Grace = Duration::from_secs(300);
 
-	assert_eq!(None, Parse("# land-bundle-cache marker v1\n"));
+	let (Recorded, Pruned) = Write(&Dir, &Marker, Grace);
 
-	assert_eq!(
-		None,
-		Parse(&Text.replace("fingerprint\t", "fingerprint\tnot-hex-"))
-	);
+	assert!(Recorded);
 
-	assert_eq!(None, Parse(&Text.replace("manifest\t", "unknown\t")));
+	assert_eq!(0, Pruned);
 
-	assert_eq!(
-		None,
-		Parse(&format!("{Text}fingerprint\t{}\n", "e".repeat(64)))
-	);
+	assert_eq!(Some(Marker.clone()), Read(&Dir, &Marker.Fingerprint));
 
-	assert_eq!(
-		None,
-		Parse(&Render(&Record {
+	// Another fingerprint is a different slot: a miss, never a false hit.
+	assert_eq!(None, Read(&Dir, &"e".repeat(64)));
+
+	let Key = Key_Of(&Marker.Fingerprint).expect("valid key");
+
+	let Manager = Manager_Of(&Dir, Grace, 0);
+
+	// Wrongly typed payload is corrupt: a miss.
+	Manager
+		.Write(&Key, &serde_json::json!({"Fingerprint":7}))
+		.expect("write wrong type");
+
+	assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
+
+	// Invalid records written through the manager are rejected on read.
+	let Bad = [
+		Record {
 			Fingerprint:"a".repeat(64),
 
 			Manifest:"b".repeat(64),
@@ -398,12 +406,8 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 
 				Digest:"c".repeat(64),
 			}],
-		}))
-	);
-
-	assert_eq!(
-		None,
-		Parse(&Render(&Record {
+		},
+		Record {
 			Fingerprint:"a".repeat(64),
 
 			Manifest:"b".repeat(64),
@@ -412,27 +416,42 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 				File_Row {
 					Path:"a.js".to_string(),
 					Size:1,
-					Digest:"c".repeat(64)
+					Digest:"c".repeat(64),
 				},
 				File_Row {
 					Path:"a.js".to_string(),
 					Size:2,
-					Digest:"d".repeat(64)
+					Digest:"d".repeat(64),
 				},
 			],
-		}))
-	);
-
-	assert_eq!(
-		None,
-		Parse(&Render(&Record {
+		},
+		Record {
 			Fingerprint:"a".repeat(64),
 
 			Manifest:"b".repeat(64),
 
 			Files:Vec::new(),
-		}))
-	);
+		},
+		Record {
+			Fingerprint:"a".repeat(64),
+
+			Manifest:"not-hex".to_string(),
+
+			Files:vec![File_Row {
+				Path:"a.js".to_string(),
+
+				Size:1,
+
+				Digest:"c".repeat(64),
+			}],
+		},
+	];
+
+	for Each in &Bad {
+		Manager.Write(&Key, Each).expect("write invalid record");
+
+		assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
+	}
 }
 
 /// Manifest file rows reject unsafe paths, malformed digests, duplicates and
@@ -846,6 +865,8 @@ fn Collect_Evicts_Old_Records_And_Orphan_Blobs() {
 		let (Recorded, _) = Write(&Dir, &Marker, Duration::from_secs(300));
 
 		assert!(Recorded);
+
+		std::thread::sleep(Duration::from_millis(5));
 	}
 
 	std::fs::write(Blobs.join(&Manifest), "manifest").expect("manifest blob");
@@ -865,18 +886,11 @@ fn Collect_Evicts_Old_Records_And_Orphan_Blobs() {
 
 	let Old_Time = std::time::SystemTime::now() - Duration::from_secs(600);
 
-	let Oldest_Record = Dir.join(format!(
-		"{}{}{}",
-		Marker::RECORD_PREFIX,
-		Keys[0],
-		Marker::RECORD_SUFFIX
-	));
-
 	let Orphan_At = Blobs.join(&Orphan);
 
 	let First_Blob_At = Blobs.join(&Digests[0]);
 
-	for At in [&Oldest_Record, &Orphan_At, &First_Blob_At] {
+	for At in [&Orphan_At, &First_Blob_At] {
 		std::fs::OpenOptions::new()
 			.write(true)
 			.open(At)
@@ -887,27 +901,11 @@ fn Collect_Evicts_Old_Records_And_Orphan_Blobs() {
 
 	assert_eq!(3, Marker::Collect(&Dir, &Keys[2], 2, Duration::from_secs(300)));
 
-	assert!(!Oldest_Record.exists());
+	assert!(Read(&Dir, &Keys[0]).is_none());
 
-	assert!(
-		Dir.join(format!(
-			"{}{}{}",
-			Marker::RECORD_PREFIX,
-			Keys[1],
-			Marker::RECORD_SUFFIX
-		))
-		.exists()
-	);
+	assert!(Read(&Dir, &Keys[1]).is_some());
 
-	assert!(
-		Dir.join(format!(
-			"{}{}{}",
-			Marker::RECORD_PREFIX,
-			Keys[2],
-			Marker::RECORD_SUFFIX
-		))
-		.exists()
-	);
+	assert!(Read(&Dir, &Keys[2]).is_some());
 
 	assert!(!Blobs.join(&Digests[0]).exists());
 

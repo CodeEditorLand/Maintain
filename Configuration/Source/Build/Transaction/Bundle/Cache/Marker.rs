@@ -1,19 +1,48 @@
-//! # Build::Transaction::Bundle::Cache::Marker: per-key bundle-cache records and collection
+//! # Build::Transaction::Bundle::Cache::Marker: per-fingerprint bundle-cache records on Hosted::Cache::Manager
+//!
+//! ## Contract
+//!
+//! - `Struct` is the typed record: the input fingerprint, the manifest digest
+//!   and the manifest's output files (`File_Row`: relative path, size,
+//!   SHA-256). Records are stored as `Hosted::Cache::Manager` entries under
+//!   namespace `maintain-bundle`, name and source the input fingerprint and
+//!   producer `FORMAT`; content-addressed output bytes stay in `blobs/<sha256>`.
+//! - `Read(Dir, Fingerprint) -> Option<Marker>`: `Manager::Read` validates the
+//!   envelope identity and payload type, then the record's fingerprint, digest
+//!   shapes, safe paths, duplicate paths and non-empty file list are checked.
+//!   Missing, stale, corrupt or invalid is `None`, never a false hit.
+//! - `Write(Dir, Marker, Grace) -> (bool, u64)`: `Manager::Write` atomically
+//!   replaces the entry, then `Manager::Collect_Keeping` sweeps stale
+//!   `.land-cache-*` temp files in the cache and blob directories while
+//!   protecting the just-written entry. Returns `(recorded, pruned)`.
+//! - `Collect(Dir, Keep, Max_Records, Grace) -> u64`: `Manager::Collect_Keeping`
+//!   evicts the oldest entries beyond `Max_Records` while protecting `Keep`,
+//!   then removes content-addressed blobs no remaining valid record references
+//!   once they are older than `Grace`. Returns record and blob files removed.
+//! - `Lease(Dir, Fingerprint, Grace, Max_Records) -> Option<Lease::Guard>`:
+//!   advisory lease on one fingerprint's slot for an in-flight hit, repair or
+//!   capture so a concurrent collection never evicts the entry under it.
+//!
+//! ## Limits
+//!
+//! - Best effort: collection failures are ignored because a cache that cannot
+//!   be collected is still correct. Unknown files and non-canonical blob names
+//!   are never touched.
+//! - Record eviction uses the manager's `Updated` timestamp; `Write` refreshes
+//!   it on every recorded or repaired entry.
 
-/// Header line of every marker file.
-const HEADER:&str = "# land-bundle-cache marker v1";
+/// Record/key format version; bump when the record semantics change.
+pub(crate) const FORMAT:&str = "land-bundle-cache/2";
 
-/// Prefix of the per-key record file names inside the cache directory.
-pub(crate) const RECORD_PREFIX:&str = "bundle-";
+/// Cache namespace in `Hosted::Cache::Manager`.
+const NAMESPACE:&str = "maintain-bundle";
 
-/// Suffix of the per-key record file names inside the cache directory.
-pub(crate) const RECORD_SUFFIX:&str = ".rec";
-
-/// Prefix of sibling temp files written by this cache (records and blobs).
-pub(crate) const TEMP_PREFIX:&str = ".bundle-cache.land-tmp-";
+/// Prefix of sibling temp files written by this cache (blobs and outputs); the
+/// shared manager sweeps the same prefix below the cache root.
+pub(crate) const TEMP_PREFIX:&str = Hosted::Cache::Manager::Temp_Prefix;
 
 /// One recorded output file of the bundle: relative path, size and SHA-256.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct File_Row {
 	pub(crate) Path:String,
 
@@ -24,7 +53,7 @@ pub(crate) struct File_Row {
 
 /// One recorded bundle result: the input fingerprint, the manifest digest and
 /// the manifest's output files.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Marker {
 	pub(crate) Fingerprint:String,
 
@@ -33,251 +62,138 @@ pub(crate) struct Marker {
 	pub(crate) Files:Vec<File_Row>,
 }
 
-/// Render the marker deterministically.
-pub(crate) fn Render(Marker:&Marker) -> String {
-	let mut Text = String::from(HEADER);
-
-	Text.push('\n');
-
-	Text.push_str("fingerprint\t");
-
-	Text.push_str(&Marker.Fingerprint);
-
-	Text.push('\n');
-
-	Text.push_str("manifest\t");
-
-	Text.push_str(&Marker.Manifest);
-
-	Text.push('\n');
-
-	for Each in &Marker.Files {
-		let _ = writeln!(
-			Text,
-			"file\t{}\t{}\t{}",
-			Each.Size,
-			Each.Digest,
-			Hosted::Escape::Record::Fn(&Each.Path)
-		);
-	}
-
-	Text
-}
-
-/// Parse marker text; a missing header, unknown row, duplicate/missing row,
-/// unsafe path or malformed value rejects the whole marker (a miss, never a
-/// false hit).
-pub(crate) fn Parse(Text:&str) -> Option<Marker> {
-	let mut Lines = Text.lines();
-
-	if Lines.next()? != HEADER {
-		return None;
-	}
-
-	let mut Fingerprint:Option<String> = None;
-
-	let mut Manifest:Option<String> = None;
-
-	let mut Files:Vec<File_Row> = Vec::new();
-
-	for Line in Lines {
-		if Line.is_empty() {
-			continue;
-		}
-
-		let mut Parts = Line.split('\t');
-
-		match Parts.next()? {
-			"fingerprint" => {
-				let Value = Parts.next()?;
-
-				if Parts.next().is_some()
-					|| !Hosted::Digest::Is_Canonical::Fn(Value)
-					|| Fingerprint.is_some()
-				{
-					return None;
-				}
-
-				Fingerprint = Some(Value.to_string());
-			},
-
-			"manifest" => {
-				let Value = Parts.next()?;
-
-				if Parts.next().is_some()
-					|| !Hosted::Digest::Is_Canonical::Fn(Value)
-					|| Manifest.is_some()
-				{
-					return None;
-				}
-
-				Manifest = Some(Value.to_string());
-			},
-
-			"file" => {
-				let Size = Parts.next()?.parse::<u64>().ok()?;
-
-				let Digest = Parts.next()?;
-
-				let Path = Hosted::Escape::Record::Unescape(Parts.next()?)?;
-
-				if Parts.next().is_some()
-					|| !Hosted::Digest::Is_Canonical::Fn(Digest)
-					|| !Valid_Path(&Path)
-					|| Files.iter().any(|Each| Each.Path == Path)
-				{
-					return None;
-				}
-
-				Files.push(File_Row { Path, Size, Digest:Digest.to_string() });
-			},
-
-			_ => return None,
-		}
-	}
-
-	let Fingerprint = Fingerprint?;
-
-	let Manifest = Manifest?;
-
-	if Files.is_empty() {
-		return None;
-	}
-
-	Some(Marker { Fingerprint, Manifest, Files })
-}
-
 /// Whether `Path` is a safe relative path below the bundle directory.
 fn Valid_Path(Path:&str) -> bool {
 	crate::Build::Transaction::Bundle::Handoff::Safe_Relative::Fn(Path)
 }
 
-/// The record file of one fingerprint inside the cache directory.
-pub(crate) fn Record_Path(Dir:&Path, Fingerprint:&str) -> PathBuf {
-	Dir.join(format!("{RECORD_PREFIX}{Fingerprint}{RECORD_SUFFIX}"))
-}
-
-/// Read the marker for `Fingerprint`; missing, malformed or mismatched is
-/// `None`.
-pub(crate) fn Read(Dir:&Path, Fingerprint:&str) -> Option<Marker> {
-	let Text = std::fs::read_to_string(Record_Path(Dir, Fingerprint)).ok()?;
-
-	let Parsed = Parse(&Text)?;
-
-	if Parsed.Fingerprint != Fingerprint {
-		return None;
+/// Whether `Marker` is a complete, internally consistent record for
+/// `Fingerprint`: canonical digests, safe unique output paths and a non-empty
+/// file list.
+fn Valid(Marker:&Marker, Fingerprint:&str) -> bool {
+	if Marker.Fingerprint != Fingerprint
+		|| !Hosted::Digest::Is_Canonical::Fn(Fingerprint)
+		|| !Hosted::Digest::Is_Canonical::Fn(&Marker.Manifest)
+		|| Marker.Files.is_empty()
+	{
+		return false;
 	}
 
-	Some(Parsed)
+	let mut Seen:std::collections::BTreeSet<&str> =
+		std::collections::BTreeSet::new();
+
+	for Each in &Marker.Files {
+		if !Valid_Path(&Each.Path)
+			|| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
+			|| !Seen.insert(Each.Path.as_str())
+		{
+			return false;
+		}
+	}
+
+	true
 }
 
-/// Atomically record `Marker` in `Dir`, leaving identical bytes untouched and
-/// pruning this cache's stale temp files older than `Grace`. Returns
-/// `(recorded, pruned)`: `recorded` is false when the write failed; `pruned`
-/// is the number of leftover temp files removed from the cache and blob
-/// directories. Cache I/O never panics.
+/// The manager key for one input fingerprint.
+pub(crate) fn Key_Of(Fingerprint:&str) -> Option<Hosted::Cache::Key::Key> {
+	Hosted::Cache::Key::Key::Of(NAMESPACE, Fingerprint, FORMAT, Fingerprint)
+		.ok()
+}
+
+/// The manager for `Dir` under `Grace` and `Max_Records` (`0` unbounded).
+pub(crate) fn Manager_Of(
+	Dir:&std::path::Path,
+	Grace:std::time::Duration,
+	Max_Records:usize,
+) -> Hosted::Cache::Manager::Manager {
+	let Limits = Hosted::Cache::Limits {
+		Temp_Grace:Grace,
+
+		Max_Entries:Max_Records,
+
+		Max_Age:None,
+
+		Max_Bytes:None,
+
+		..Hosted::Cache::Limits::default()
+	};
+
+	Hosted::Cache::Manager::Manager::New(
+		Dir,
+		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
+	)
+}
+
+/// Read the record for `Fingerprint`; missing, stale, malformed or mismatched
+/// is `None`.
+pub(crate) fn Read(Dir:&std::path::Path, Fingerprint:&str) -> Option<Marker> {
+	let Key = Key_Of(Fingerprint)?;
+
+	let Manager =
+		Manager_Of(Dir, std::time::Duration::from_secs(300), 0);
+
+	match Manager.Read::<Marker>(&Key) {
+		Hosted::Cache::Manager::Read::Hit(Marker) => {
+			Valid(&Marker, Fingerprint).then_some(Marker)
+		},
+
+		_ => None,
+	}
+}
+
+/// Atomically record `Marker` in `Dir` through the shared manager and prune
+/// stale temp files older than `Grace`. Returns `(recorded, pruned)`.
 pub(crate) fn Write(
-	Dir:&Path,
+	Dir:&std::path::Path,
 
 	Marker:&Marker,
 
 	Grace:std::time::Duration,
 ) -> (bool, u64) {
-	let At = Record_Path(Dir, &Marker.Fingerprint);
-
-	let Text = Render(Marker);
-
-	(
-		if std::fs::read_to_string(&At).ok().as_deref() == Some(Text.as_str()) {
-			true
-		} else {
-			match std::fs::create_dir_all(Dir) {
-				Ok(()) => {
-					let Temp = Dir.join(format!(
-						"{TEMP_PREFIX}{}-{}",
-						std::process::id(),
-						NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-					));
-
-					match std::fs::write(&Temp, Text.as_bytes()) {
-						Ok(()) => {
-							match std::fs::rename(&Temp, &At) {
-								Ok(()) => true,
-
-								Err(_) => {
-									let _ = std::fs::remove_file(&Temp);
-
-									false
-								},
-							}
-						},
-
-						Err(_) => {
-							let _ = std::fs::remove_file(&Temp);
-
-							false
-						},
-					}
-				},
-
-				Err(_) => false,
-			}
-		},
-		Sweep_Temps(Dir, Grace) + Sweep_Temps(&Dir.join("blobs"), Grace),
-	)
-}
-
-/// Remove leftover cache temp files older than `Grace`; a younger temp file
-/// may belong to a concurrent writer and is left alone. Unknown files are
-/// never touched.
-fn Sweep_Temps(Dir:&Path, Grace:std::time::Duration) -> u64 {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return 0;
+	let Some(Key) = Key_Of(&Marker.Fingerprint) else {
+		return (false, 0);
 	};
 
-	let Now = std::time::SystemTime::now();
+	let Manager = Manager_Of(Dir, Grace, 0);
 
-	let mut Removed = 0u64;
+	let Recorded = Manager.Write(&Key, Marker).is_ok();
 
-	for Entry in Entries.flatten() {
-		if !Entry.file_name().to_string_lossy().starts_with(TEMP_PREFIX) {
-			continue;
-		}
+	let Pruned = Manager.Collect_Keeping(&Key).Temps_Removed;
 
-		if Entry
-			.metadata()
-			.ok()
-			.and_then(|Meta| Meta.modified().ok())
-			.and_then(|Time| Now.duration_since(Time).ok())
-			.map(|Age| Age >= Grace)
-			.unwrap_or(false)
-			&& std::fs::remove_file(Entry.path()).is_ok()
-		{
-			Removed += 1;
-		}
-	}
-
-	Removed
+	(Recorded, Pruned)
 }
 
-/// One parseable record seen by collection.
-struct Live {
-	Fingerprint:String,
+/// Take an advisory lease on `Fingerprint`'s slot for the duration of one
+/// in-flight hit, repair or capture.
+pub(crate) fn Lease(
+	Dir:&std::path::Path,
 
-	Path:PathBuf,
+	Fingerprint:&str,
 
-	Modified:std::time::SystemTime,
+	Grace:std::time::Duration,
 
-	Data:Marker,
+	Max_Records:usize,
+) -> Option<Hosted::Cache::Lease::Guard> {
+	let Key = Key_Of(Fingerprint)?;
+
+	Manager_Of(Dir, Grace, Max_Records).Lease(&Key)
 }
 
-/// Keep the `Keep` record and at most `Max_Records` newest others; delete
-/// records beyond the cap and content-addressed blobs no remaining record
-/// references once they are older than `Grace`. Returns the number of record
-/// and blob files removed. Best effort: failures are ignored because a cache
-/// that cannot be collected is still correct.
+/// Whether `At` was modified at least `Grace` ago.
+fn Older_Than(At:&std::path::Path, Grace:std::time::Duration) -> bool {
+	std::fs::metadata(At)
+		.ok()
+		.and_then(|Meta| Meta.modified().ok())
+		.and_then(|Time| Time.elapsed().ok())
+		.map(|Age| Age >= Grace)
+		.unwrap_or(false)
+}
+
+/// Keep the `Keep` entry and at most `Max_Records` newest others, delete
+/// content-addressed blobs no remaining record references once they are older
+/// than `Grace`, and return the number of record and blob files removed.
 pub(crate) fn Collect(
-	Dir:&Path,
+	Dir:&std::path::Path,
 
 	Keep:&str,
 
@@ -285,83 +201,38 @@ pub(crate) fn Collect(
 
 	Grace:std::time::Duration,
 ) -> u64 {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return 0;
+	let Manager = Manager_Of(Dir, Grace, Max_Records);
+
+	let Snapshot = match Key_Of(Keep) {
+		Some(Key) => Manager.Collect_Keeping(&Key),
+
+		None => Manager.Collect(),
 	};
 
-	let mut Records:Vec<Live> = Vec::new();
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		let Name = Entry.file_name();
-
-		let Name = Name.to_string_lossy();
-
-		let Some(Rest) = Name.strip_prefix(RECORD_PREFIX) else {
-			continue;
-		};
-
-		let Some(Fingerprint) = Rest.strip_suffix(RECORD_SUFFIX) else {
-			continue;
-		};
-
-		if Fingerprint.is_empty() {
-			continue;
-		}
-
-		let Ok(Text) = std::fs::read_to_string(&Path) else {
-			continue;
-		};
-
-		let Some(Marker) = Parse(&Text) else {
-			continue;
-		};
-
-		if Marker.Fingerprint != Fingerprint {
-			continue;
-		}
-
-		Records.push(Live {
-			Fingerprint:Fingerprint.to_string(),
-			Path,
-			Modified:Entry
-				.metadata()
-				.and_then(|Meta| Meta.modified())
-				.unwrap_or(std::time::SystemTime::UNIX_EPOCH),
-			Data:Marker,
-		});
-	}
-
-	let mut Removed = 0u64;
-
-	while Max_Records > 0 && Records.len() > Max_Records {
-		let Some(Index) = Records
-			.iter()
-			.enumerate()
-			.filter(|(_, Each)| Each.Fingerprint != Keep)
-			.min_by(|(_, Left), (_, Right)| {
-				Left.Modified
-					.cmp(&Right.Modified)
-					.then_with(|| Left.Fingerprint.cmp(&Right.Fingerprint))
-			})
-			.map(|(Index, _)| Index)
-		else {
-			break;
-		};
-
-		if std::fs::remove_file(&Records.remove(Index).Path).is_ok() {
-			Removed += 1;
-		}
-	}
+	let mut Removed = Snapshot
+		.Evicted
+		.saturating_add(Snapshot.Expired)
+		.saturating_add(Snapshot.Corrupt_Removed);
 
 	let mut Referenced:std::collections::BTreeSet<String> =
 		std::collections::BTreeSet::new();
 
-	for Each in &Records {
-		Referenced.insert(Each.Data.Manifest.clone());
+	for Entry in Manager.Entries() {
+		if Entry.Namespace != NAMESPACE {
+			continue;
+		}
 
-		for File in &Each.Data.Files {
+		let Ok(Parsed) = serde_json::from_value::<Marker>(Entry.Payload) else {
+			continue;
+		};
+
+		if !Valid(&Parsed, &Entry.Name) {
+			continue;
+		}
+
+		Referenced.insert(Parsed.Manifest.clone());
+
+		for File in &Parsed.Files {
 			Referenced.insert(File.Digest.clone());
 		}
 	}
@@ -369,8 +240,6 @@ pub(crate) fn Collect(
 	let Blobs = Dir.join("blobs");
 
 	if let Ok(Entries) = std::fs::read_dir(&Blobs) {
-		let Now = std::time::SystemTime::now();
-
 		for Entry in Entries.flatten() {
 			let Name = Entry.file_name();
 
@@ -382,13 +251,7 @@ pub(crate) fn Collect(
 				continue;
 			}
 
-			if Entry
-				.metadata()
-				.ok()
-				.and_then(|Meta| Meta.modified().ok())
-				.and_then(|Time| Now.duration_since(Time).ok())
-				.map(|Age| Age >= Grace)
-				.unwrap_or(false)
+			if Older_Than(&Entry.path(), Grace)
 				&& std::fs::remove_file(Entry.path()).is_ok()
 			{
 				Removed += 1;
@@ -398,11 +261,3 @@ pub(crate) fn Collect(
 
 	Removed
 }
-
-/// Distinguishes sibling temp files written by one process.
-static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
-
-use std::{
-	fmt::Write as _,
-	path::{Path, PathBuf},
-};

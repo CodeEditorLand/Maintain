@@ -250,6 +250,15 @@ pub(crate) fn Fn_With<E>(
 		return Full();
 	};
 
+	// Hold an advisory slot lease for the whole decision, restore or capture so
+	// a concurrent collection never evicts the entry under this run.
+	let _Lease = Marker::Lease(
+		&Context.Dir,
+		&Fingerprint,
+		Context.Temp_Grace,
+		Context.Max_Records,
+	);
+
 	let Seen = Marker::Read(&Context.Dir, &Fingerprint);
 
 	if let Some(Seen) = &Seen {
