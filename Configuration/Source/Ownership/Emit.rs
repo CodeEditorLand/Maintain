@@ -6,8 +6,10 @@
 //!   (`Contract::Rust_Projection_Relative`,
 //!   `Contract::TypeScript_Projection_Relative`,
 //!   `Contract::Map_Artifact_Relative`).
-//! - `Fn(Root) -> Vec<String>`: build the map, render every projection and
-//!   write only the files whose bytes differ; return the changed paths.
+//! - `Fn(Root) -> Result<Vec<String>, String>`: reject blocking build-order
+//!   findings first (`Build::Order::Check`), then build the map, render every
+//!   projection and write only the files whose bytes differ; return the changed
+//!   paths.
 //! - `Check(Root) -> Vec<String>`: build and render without writing; return
 //!   every missing or stale projection path.
 //! - `MUST` create parent directories and never touch `Target`.
@@ -35,6 +37,8 @@ pub fn Texts(
 
 /// Build the map and write every changed projection; return changed paths.
 pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
+	crate::Build::Order::Check(Root)?;
+
 	let Map = super::Collect::Build(Root)?;
 
 	let mut Changed:Vec<String> = Vec::new();

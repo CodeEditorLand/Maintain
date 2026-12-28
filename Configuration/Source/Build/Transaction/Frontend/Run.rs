@@ -234,71 +234,67 @@ pub(crate) fn Fn_With<E>(
 
 	let Output = Root.join("Element/Mountain/Target/frontend");
 
-	let Seen = Marker::Read(&Context.Dir);
+	let Seen = Marker::Read(&Context.Dir, &Fingerprint);
 
 	let Current_Outputs = Outputs::Fn(&Output);
 
 	let Current_Sky = Sky_Digest::Fn(&Sky);
 
 	if let Some(Seen) = &Seen {
-		if Seen.Fingerprint == Fingerprint {
-			let Pages_Match = Current_Sky.as_deref() == Some(Seen.Sky.as_str());
+		let Pages_Match = Current_Sky.as_deref() == Some(Seen.Sky.as_str());
 
-			if Pages_Match
-				&& Current_Outputs.as_deref() == Some(Seen.Outputs.as_str())
-			{
-				Context.Counters.Hit();
+		if Pages_Match
+			&& Current_Outputs.as_deref() == Some(Seen.Outputs.as_str())
+		{
+			Context.Counters.Hit();
 
-				Trace(&format!(
-					"hit: Sky pages and Target/frontend unchanged (key {})",
-					Short(&Fingerprint)
-				));
+			Trace(&format!(
+				"hit: Sky pages and Target/frontend unchanged (key {})",
+				Short(&Fingerprint)
+			));
 
-				return Ok(());
+			return Ok(());
+		}
+
+		if Pages_Match {
+			Trace(&format!(
+				"repair: Target/frontend rebuilt from unchanged Sky pages \
+				 (key {})",
+				Short(&Fingerprint)
+			));
+
+			Materialize()?;
+
+			let Refreshed = Record {
+				Fingerprint:Fingerprint.clone(),
+
+				Sky:Seen.Sky.clone(),
+
+				Outputs:Outputs::Fn(&Output)
+					.unwrap_or_else(|| String::from("-")),
+			};
+
+			let (Recorded, Temps) =
+				Marker::Write(&Context.Dir, &Refreshed, Context.Temp_Grace);
+
+			Context.Counters.Repair();
+
+			Context.Counters.Pruned(Temps);
+
+			if Temps > 0 {
+				Trace(&format!("gc: pruned {Temps} temp file(s)"));
 			}
 
-			if Pages_Match {
-				Trace(&format!(
-					"repair: Target/frontend rebuilt from unchanged Sky pages \
-					 (key {})",
-					Short(&Fingerprint)
-				));
-
-				Materialize()?;
-
-				let Refreshed = Record {
-					Fingerprint:Fingerprint.clone(),
-
-					Sky:Seen.Sky.clone(),
-
-					Outputs:Outputs::Fn(&Output)
-						.unwrap_or_else(|| String::from("-")),
-				};
-
-				let (Recorded, Temps) =
-					Marker::Write(&Context.Dir, &Refreshed, Context.Temp_Grace);
-
-				Context.Counters.Repair();
-
-				Context.Counters.Pruned(Temps);
-
-				if Temps > 0 {
-					Trace(&format!("gc: pruned {Temps} temp file(s)"));
-				}
-
-				if !Recorded {
-					Trace("repair: marker not recorded");
-				}
-
-				return Ok(());
+			if !Recorded {
+				Trace("repair: marker not recorded");
 			}
+
+			return Ok(());
 		}
 	}
 
 	let Reason = match &Seen {
-		None => "no marker",
-
-		Some(Seen) if Seen.Fingerprint != Fingerprint => "inputs changed",
+		None => "no marker or inputs changed",
 
 		Some(_) => "Sky pages or frontend outputs changed",
 	};

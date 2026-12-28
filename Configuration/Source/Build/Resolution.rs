@@ -14,6 +14,8 @@ pub mod Host;
 
 pub mod Route;
 
+pub mod WorkspaceTopology;
+
 pub mod Profile_Descriptor;
 
 pub mod Plan;

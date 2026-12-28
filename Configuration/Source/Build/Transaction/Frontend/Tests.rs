@@ -13,7 +13,7 @@ use std::{
 
 use super::{
 	Fingerprint,
-	Marker::{Marker as Record, Parse, Read, Render, TEMP_PREFIX, Write},
+	Marker::{Key_Of, Manager_Of, Marker as Record, Read, TEMP_PREFIX, Write},
 	Outputs,
 	Run,
 	Run::{Context, Counters, Fn_With},
@@ -384,7 +384,8 @@ fn Outputs_Manifest_Tracks_Presence_And_Size() {
 	assert_eq!(None, Outputs::Fn(&Temp.Path("absent")));
 }
 
-/// The marker round-trips and rejects malformed or incomplete text.
+/// The record round-trips through the shared manager and rejects stale,
+/// corrupt, wrongly typed or malformed payloads.
 #[test]
 fn Marker_Round_Trips_And_Rejects_Malformed() {
 	let Marker = Record {
@@ -395,25 +396,62 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 		Outputs:"-".to_string(),
 	};
 
-	let Text = Render(&Marker);
+	let Temp = Temp::New("marker-round-trip");
 
-	assert_eq!(Some(Marker.clone()), Parse(&Text));
+	let Dir = Temp.Path("cache");
 
-	assert_eq!(None, Parse("not a marker"));
+	let Grace = Duration::from_secs(300);
 
-	assert_eq!(None, Parse("# land-frontend-cache marker v1\n"));
+	let (Recorded, Pruned) = Write(&Dir, &Marker, Grace);
 
-	assert_eq!(
-		None,
-		Parse(&Text.replace("fingerprint\t", "fingerprint\tnot-hex-"))
-	);
+	assert!(Recorded);
 
-	assert_eq!(None, Parse(&Text.replace("sky\t", "unknown\t")));
+	assert_eq!(0, Pruned);
 
-	assert_eq!(
-		None,
-		Parse(&format!("{Text}fingerprint\t{}\n", "c".repeat(64)))
-	);
+	assert_eq!(Some(Marker.clone()), Read(&Dir, &Marker.Fingerprint));
+
+	// Another input fingerprint is a stale slot: a miss, never a false hit.
+	assert_eq!(None, Read(&Dir, &"c".repeat(64)));
+
+	let Key = Key_Of(&Marker.Fingerprint).expect("valid key");
+
+	let Manager = Manager_Of(&Dir, Grace);
+
+	// Wrongly typed payload is corrupt: a miss.
+	Manager
+		.Write(&Key, &serde_json::json!({"Fingerprint":7}))
+		.expect("write wrong type");
+
+	assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
+
+	// Malformed value shape is rejected even though the envelope matches.
+	Manager
+		.Write(
+			&Key,
+			&Record {
+				Fingerprint:Marker.Fingerprint.clone(),
+
+				Sky:"not-hex".to_string(),
+
+				Outputs:"-".to_string(),
+			},
+		)
+		.expect("write bad value");
+
+	assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
+
+	// A foreign producer at the same slot is stale.
+	let Foreign = Hosted::Cache::Key::Key::Of(
+		"maintain-frontend",
+		"frontend",
+		"other-producer",
+		&Marker.Fingerprint,
+	)
+	.expect("foreign key");
+
+	Manager.Write(&Foreign, &Marker).expect("write foreign");
+
+	assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
 }
 
 /// The stage runs on a miss, skips on a hit, repairs only the materialization
@@ -429,6 +467,8 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 	let Materialize = AtomicUsize::new(0);
 
 	let Env = Temp.Env();
+
+	let Fingerprint = Temp.Fingerprint(&Env).expect("fingerprint");
 
 	let Mutate = |Name:&str, Temp:&Temp| {
 		Temp.Write(
@@ -475,7 +515,7 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(0, Materialize.load(Ordering::SeqCst));
 
-	assert!(Read(&Context.Dir).is_some());
+	assert!(Read(&Context.Dir, &Fingerprint).is_some());
 
 	assert_eq!(Ok(()), Run(&Env), "second run hits");
 
@@ -552,6 +592,8 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	let Env = Temp.Env();
 
+	let Fingerprint = Temp.Fingerprint(&Env).expect("fingerprint");
+
 	assert_eq!(
 		Err("full failed".to_string()),
 		Fn_With::<String>(
@@ -564,7 +606,7 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 		)
 	);
 
-	assert!(Read(&Context.Dir).is_none());
+	assert!(Read(&Context.Dir, &Fingerprint).is_none());
 
 	assert_eq!(
 		Ok(()),
@@ -578,7 +620,7 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 		)
 	);
 
-	assert!(Read(&Context.Dir).is_some());
+	assert!(Read(&Context.Dir, &Fingerprint).is_some());
 
 	std::fs::remove_file(
 		Temp.Path("Element/Mountain/Target/frontend/index.html"),
@@ -680,7 +722,7 @@ fn Marker_Write_Prunes_Only_Stale_Temps() {
 
 	assert!(Unknown.exists());
 
-	assert_eq!(Some(Marker), Read(&Dir));
+	assert_eq!(Some(Marker), Read(&Dir, &"a".repeat(64)));
 }
 
 /// The Sky pages digest tracks content and rejects an absent or empty tree.

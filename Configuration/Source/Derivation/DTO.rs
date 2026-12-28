@@ -75,6 +75,16 @@ pub const Producer:&str =
 /// Exact regeneration command recorded in the certificate.
 pub const Regen:&str = "cargo run -q -p Maintain -- Codegen DTO";
 
+/// The shared provenance identity of this generator.
+pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
+	Hosted::Provenance::Emit::Generator::New(
+		Producer,
+		Domain_Version,
+		Domain_ID,
+		Regen,
+	)
+}
+
 /// Common DTO family manifest, repository-relative.
 pub const Common_Manifest:&str = "Element/Common/Configuration/DTO.json";
 
@@ -238,11 +248,7 @@ fn Stamp(
 ) -> Result<(), String> {
 	use Hosted::Certificate::{DigestRow, Invariant};
 
-	Certificate.Generator = String::from(Producer);
-
-	Certificate.Regen = String::from(Regen);
-
-	Certificate.Policy = String::from("CheckedIn");
+	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
 	Certificate.Inputs = Input_Files(Root)?
 		.iter()
@@ -458,39 +464,11 @@ impl DerivationDomain for Domain {
 			.Key_Of::<Domain>(Input)
 			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
-		let mut Certificate = Hosted::Derivation::Certificate {
-			Schema:Hosted::Certificate::Schema.to_string(),
-
-			Machine:Hosted::Derivation::MachineVersion.to_string(),
-
-			Domain:Domain_ID.to_string(),
-
-			Generator:String::new(),
-
-			Version:Domain_Version.to_string(),
-
-			Input:Key.clone(),
-
-			Key,
-
-			Dependencies:Vec::new(),
-
-			Stages:Vec::new(),
-
-			Inputs:Vec::new(),
-
-			Outputs:Vec::new(),
-
-			Findings:Vec::new(),
-
-			Invariants:Vec::new(),
-
-			Regen:String::new(),
-
-			Policy:String::new(),
-
-			Metadata:std::collections::BTreeMap::new(),
-		};
+		let mut Certificate = Hosted::Provenance::Emit::Draft(
+			&Provenance_Generator(),
+			&Key,
+			&[],
+		);
 
 		Stamp(
 			Root,
@@ -502,7 +480,7 @@ impl DerivationDomain for Domain {
 		)
 		.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
-		let Certificate_Text = Hosted::Certificate::JSON(&Certificate)
+		let Certificate_Text = Hosted::Provenance::Emit::JSON(&Certificate)
 			.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
 		Ok(Output {

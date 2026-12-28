@@ -632,7 +632,7 @@ impl Client {
 
 		let Stream = &mut self.Stream;
 
-		let _ = Runtime.block_on(async { Stream.close().await });
+		let _ = Runtime.block_on(async { Stream.close(None).await });
 	}
 }
 

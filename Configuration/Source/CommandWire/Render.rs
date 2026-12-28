@@ -50,6 +50,16 @@ pub const Rust_Path:&str =
 pub const Certificate_Path:&str =
 	"Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json";
 
+/// The shared provenance identity of this generator.
+pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
+	Hosted::Provenance::Emit::Generator::New(
+		Generator,
+		Domain_Version,
+		Domain_ID,
+		Regen,
+	)
+}
+
 /// Static description of one rendered command table.
 struct Table_Spec {
 	Name:&'static str,
@@ -277,11 +287,7 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
-	Certificate.Generator = String::from(Generator);
-
-	Certificate.Regen = String::from(Regen);
-
-	Certificate.Policy = String::from("CheckedIn");
+	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
 	Certificate.Inputs = Facts::Inputs
 		.iter()
@@ -351,43 +357,12 @@ pub fn Certificate_Text(
 		.Key_Of::<Domain>(Input)
 		.unwrap_or_else(|_| Hosted::Derivation::Key(String::new()));
 
-	let mut Certificate = Hosted::Derivation::Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
-
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
-
-		Domain:Domain_ID.to_string(),
-
-		Generator:String::new(),
-
-		Version:Domain_Version.to_string(),
-
-		Input:Key.clone(),
-
-		Key,
-
-		Dependencies:Vec::new(),
-
-		Stages:Vec::new(),
-
-		Inputs:Vec::new(),
-
-		Outputs:Vec::new(),
-
-		Findings:Vec::new(),
-
-		Invariants:Vec::new(),
-
-		Regen:String::new(),
-
-		Policy:String::new(),
-
-		Metadata:BTreeMap::new(),
-	};
+	let mut Certificate =
+		Hosted::Provenance::Emit::Draft(&Provenance_Generator(), &Key, &[]);
 
 	Stamp(Input, Output, Rust_Text, &mut Certificate);
 
-	Hosted::Certificate::JSON(&Certificate)
+	Hosted::Provenance::Emit::JSON(&Certificate)
 		.unwrap_or_else(|_| String::from("{}\n"))
 }
 

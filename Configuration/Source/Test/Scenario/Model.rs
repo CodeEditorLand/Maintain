@@ -107,6 +107,21 @@ pub enum Action {
 	#[serde(rename = "assert-equal")]
 	AssertEqual,
 
+	/// Evaluate the typed `Assertion` rules against one JSON observation
+	/// (`actual` inline JSON or a previously captured named `observation`).
+	#[serde(rename = "assert")]
+	Assert,
+
+	/// Evaluate the shared `Conformance` invariant set against captured
+	/// observations and optional inline `actual` JSON.
+	#[serde(rename = "conformance-assert")]
+	ConformanceAssert,
+
+	/// Evaluate one named read-only CDP observer expression and optionally
+	/// assert typed rules over the returned observation.
+	#[serde(rename = "observe")]
+	Observe,
+
 	/// Send one raw payload to the DebugREPL and expect `Expect` in the raw
 	/// reply.
 	#[serde(rename = "repl-request")]
@@ -146,6 +161,29 @@ pub enum Action {
 	#[serde(rename = "fixture-workspace")]
 	FixtureWorkspace,
 
+	/// Create one isolated Git repository fixture (baseline commit, modified,
+	/// untracked and optional staged file) and register it for cleanup.
+	#[serde(rename = "git-fixture")]
+	GitFixture,
+
+	/// Read raw Git ground truth for a named Git fixture into a named
+	/// observation.
+	#[serde(rename = "git-observe")]
+	GitObserve,
+
+	/// Stage the given relative paths in a named Git fixture, then observe.
+	#[serde(rename = "git-stage")]
+	GitStage,
+
+	/// Unstage the given relative paths in a named Git fixture, then observe.
+	#[serde(rename = "git-unstage")]
+	GitUnstage,
+
+	/// Read the `Hosted::Diagnostic` process registry snapshot into a named
+	/// observation (counters by code, recent records).
+	#[serde(rename = "diagnostics")]
+	Diagnostics,
+
 	/// Build and validate the production-parity launch environment.
 	#[serde(rename = "parity-environment")]
 	ParityEnvironment,
@@ -176,6 +214,12 @@ impl Action {
 
 			Self::AssertEqual => "assert-equal",
 
+			Self::Assert => "assert",
+
+			Self::ConformanceAssert => "conformance-assert",
+
+			Self::Observe => "observe",
+
 			Self::ReplRequest => "repl-request",
 
 			Self::ReplEvaluate => "repl-evaluate",
@@ -193,6 +237,16 @@ impl Action {
 			Self::ProcessLaunch => "process-launch",
 
 			Self::FixtureWorkspace => "fixture-workspace",
+
+			Self::GitFixture => "git-fixture",
+
+			Self::GitObserve => "git-observe",
+
+			Self::GitStage => "git-stage",
+
+			Self::GitUnstage => "git-unstage",
+
+			Self::Diagnostics => "diagnostics",
 
 			Self::ParityEnvironment => "parity-environment",
 

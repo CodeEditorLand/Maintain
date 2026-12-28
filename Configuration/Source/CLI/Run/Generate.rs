@@ -62,3 +62,5 @@ pub mod Substitute;
 pub mod Template;
 
 pub mod TypeCheck;
+
+pub mod WorkspaceTopology;

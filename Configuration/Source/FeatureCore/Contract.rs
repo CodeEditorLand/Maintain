@@ -14,7 +14,7 @@
 use std::path::{Path, PathBuf};
 
 /// Bump when a semantic change alters the emitted core or certificate.
-pub const Version:&str = "feature-core/2";
+pub const Version:&str = "feature-core/3";
 
 /// Domain ID registered with `Hosted::Derivation::Domain`.
 pub const DomainID:&str = "Maintain.FeatureCore";
@@ -31,13 +31,19 @@ pub const SnapshotSchema:&str = "land.feature-snapshot/1";
 /// Generated artifact directory, relative to the Land root.
 pub const ArtifactDirectory:&str = ".config/land/generated/feature-core";
 
-/// Generated runtime Rust table consumed by Mountain diagnostics.
+/// Generated Rust runtime table consumed by Mountain diagnostics and the typed
+/// runtime capability API (`Generated_FeatureCore::Runtime`).
 pub const RuntimeModule:&str =
 	"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs";
 
-/// Generated TypeScript defines projection consumed by Sky/Wind.
+/// Generated TypeScript defines compatibility projection consumed by Sky/Wind.
 pub const DefinesModule:&str =
 	"Element/Sky/Source/Generated/FeatureCore/Defines.ts";
+
+/// Generated Common TypeScript runtime capability API consumed by every
+/// TypeScript Element through `@codeeditorland/common/Generated`.
+pub const RuntimeTypeScriptModule:&str =
+	"Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts";
 
 /// Generated profile descriptor projection consumed by Maintain's build
 /// resolver (`Template::Profiles::Project` owns the writer; the graph lists it
@@ -59,6 +65,13 @@ pub const Projections:&[(&str, &str, &str, &str, &str)] = &[
 		"Sky.FeatureCore.Defines",
 		DefinesModule,
 		"Sky",
+		"TypeScript",
+		"Maintain.FeatureCore",
+	),
+	(
+		"Common.FeatureCore.Runtime",
+		RuntimeTypeScriptModule,
+		"Common",
 		"TypeScript",
 		"Maintain.FeatureCore",
 	),

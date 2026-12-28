@@ -303,6 +303,38 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 		assert!(File.Text.ends_with('\n'));
 	}
 
+	let RustPackage = &First.Files[0].Text;
+
+	assert!(RustPackage.contains("pub const MESSAGE_KEY_COUNT:usize = 4;"));
+
+	assert!(RustPackage.contains("pub struct Message_Key(pub &'static str);"));
+
+	assert!(
+		RustPackage.contains(
+			"pub fn Find_Message_Key(Text:&str) -> Option<Message_Key>"
+		)
+	);
+
+	assert!(RustPackage.contains(
+		"pub fn Find_Default_Message(Extension:&str, Key: Message_Key) -> Option<&'static str>"
+	));
+
+	let TypeScriptPackage = &First.Files[2].Text;
+
+	assert!(
+		TypeScriptPackage.contains(
+			"export const PACKAGE_NLS_MESSAGE_KEY_COUNT: number = 4;"
+		)
+	);
+
+	assert!(TypeScriptPackage.contains("export type PackageNLSKey ="));
+
+	assert!(TypeScriptPackage.contains(
+		"export function FindPackageNLSKey(Text: string): PackageNLSKey | undefined"
+	));
+
+	assert!(TypeScriptPackage.contains("Key: PackageNLSKey,"));
+
 	let Inputs = Projection::Input_Files(&Root).expect("input files");
 
 	assert_eq!(Inputs.len(), 4);

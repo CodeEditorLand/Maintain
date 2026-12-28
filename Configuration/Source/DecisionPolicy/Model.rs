@@ -5,7 +5,7 @@
 //! - `Output` holds one `BTreeMap<String, Decision>` keyed by `Kind/Key` plus
 //!   `Summary`, `Findings` and the canonical `Digest`.
 //! - Rows cover only the non-inferable `OperationClass` timeout/retry policy:
-//!   the 17 authored rows shared with `Hosted::Backoff::Policy`. Feature
+//!   the 18 authored rows shared with `Hosted::Backoff::Policy`. Feature
 //!   strategies, capability defaults and per-profile capability tiers are owned
 //!   by the existing `Maintain.FeatureCore` projections, never re-emitted here.
 //!   RPC method ownership is NOT modelled here:
@@ -33,7 +33,8 @@ pub const Domain:&str = "Maintain.DecisionPolicy";
 pub const Version:&str = "decision-policy/3";
 
 /// Generated TypeScript projection under Common's generated package tree,
-/// consumed through `@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js`.
+/// consumed through
+/// `@codeeditorland/common/Generated/DecisionPolicy/DecisionPolicy.js`.
 pub const TypeScript_Artifact:&str =
 	"Element/Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts";
 

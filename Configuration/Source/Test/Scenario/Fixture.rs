@@ -22,8 +22,11 @@
 //!
 //! - In-process ownership only: the external Node lease remains the
 //!   cross-process owner for lanes launched outside Maintain.
-//! - A workspace fixture creates plain files; it does not initialize a Git
-//!   repository (the external fixture factory owns Git fixtures).
+//! - A workspace fixture creates plain files; isolated Git repositories are
+//!   owned by `Fixture::Git` (`Repository::Create`), which runs Git only
+//!   through `Adapter::Process::Run`.
+
+pub mod Git;
 
 /// One isolated workspace fixture.
 pub struct Workspace {

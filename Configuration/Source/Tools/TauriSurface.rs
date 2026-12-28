@@ -658,10 +658,8 @@ fn Certificate(
 		},
 	};
 
-	let mut Text = serde_json::to_string_pretty(&Outcome.Certificate)
+	let Text = Hosted::Provenance::Emit::JSON(&Outcome.Certificate)
 		.map_err(|Cause| format!("certificate serialisation: {Cause}"))?;
-
-	Text.push('\n');
 
 	match Out {
 		Some(Path) => {
@@ -2025,14 +2023,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 	Result.ProfileSurfaces = DedupeProfileSurfaces(&Rendered.Profiles).0.len();
 
-	let Artifact = |Path:&str| -> Option<&String> {
-		Rendered
-			.Files
-			.iter()
-			.find(|(Relative, _)| Relative == Path)
-			.map(|(_, Text)| Text)
-	};
-
 	// --- App permission file freshness + ACL completeness ---
 	let PermissionsText = match std::fs::read_to_string(Root.join(PERMISSIONS))
 	{
@@ -2044,16 +2034,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			None
 		},
 	};
-
-	if let Some(PermissionsText) = &PermissionsText {
-		if Artifact(PERMISSIONS).map(|Each| Each.as_str())
-			!= Some(PermissionsText.as_str())
-		{
-			Result.Errors.push(format!(
-				"{PERMISSIONS}: stale; run `{REGENERATE_COMMAND}`"
-			));
-		}
-	}
 
 	let Parsed = match &PermissionsText {
 		Some(Text) => {
@@ -2134,11 +2114,10 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 
 		let AbsolutePath = Root.join(&RelativePath);
 
+		// Missing and stale artifacts are reported once by
+		// `Hosted::Derivation::Drift::Verify_Outputs` below; this loop keeps
+		// only the semantic capability/ACL/CSP checks over the committed text.
 		if !AbsolutePath.exists() {
-			Result.Errors.push(format!(
-				"{RelativePath}: missing; run `{REGENERATE_COMMAND}`"
-			));
-
 			continue;
 		}
 
@@ -2163,16 +2142,6 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 				continue;
 			},
 		};
-
-		let Generated:serde_json::Value = Artifact(&RelativePath)
-			.and_then(|Text| serde_json::from_str(Text).ok())
-			.unwrap_or(serde_json::Value::Null);
-
-		if Actual != Generated {
-			Result.Errors.push(format!(
-				"{RelativePath}: stale; run `{REGENERATE_COMMAND}`"
-			));
-		}
 
 		let ActualIdentifier = Actual
 			.get("identifier")
@@ -2624,29 +2593,57 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			.push("profile projection: no resolved Land profiles".to_string());
 	}
 
-	// --- Generated typed Rust table freshness ---
-	for (RelativePath, Expected) in &Rendered.Files {
-		if RelativePath == PERMISSIONS
-			|| RelativePath.starts_with(&format!("{CAPABILITIES_DIR}/"))
-		{
-			continue;
-		}
+	// --- Artifact freshness and certificate verification (one drift owner) ---
+	let Artifacts = Rendered
+		.Files
+		.iter()
+		.map(|(Relative, Text)| {
+			Hosted::Derivation::Artifact::New(
+				std::path::PathBuf::from(Relative),
+				Text.clone(),
+			)
+		})
+		.collect::<Vec<_>>();
 
-		let AbsolutePath = Root.join(RelativePath);
+	let Scopes = [
+		CAPABILITIES_DIR,
+		"Element/Mountain/permissions",
+		"Element/Mountain/Configuration/Generated/Tauri",
+	]
+	.iter()
+	.map(|Each| (*Each).to_string())
+	.collect::<Vec<_>>();
 
-		if !AbsolutePath.exists() {
-			Result.Errors.push(format!(
-				"{RelativePath}: missing; run `{REGENERATE_COMMAND}`"
-			));
-		} else {
-			let Actual =
-				std::fs::read_to_string(&AbsolutePath).unwrap_or_default();
+	for Finding in Hosted::Derivation::Drift::Verify_Outputs(
+		Root,
+		&Artifacts,
+		&Scopes,
+		"tauri-surface artifact",
+		REGENERATE_COMMAND,
+	) {
+		Result.Errors.push(Finding.Detail);
+	}
 
-			if &Actual != Expected {
+	if let Some((_, CertificateText)) =
+		Rendered.Files.iter().find(|(Path, _)| Path == CERTIFICATE)
+	{
+		match Hosted::Certificate::Parse(CertificateText) {
+			Ok(Fresh) => {
+				for Finding in Hosted::Derivation::Drift::Verify_Certificate(
+					Root,
+					CERTIFICATE,
+					&Fresh,
+					&Certificate_Generator(),
+				) {
+					Result.Errors.push(Finding.Detail);
+				}
+			},
+
+			Err(Cause) => {
 				Result.Errors.push(format!(
-					"{RelativePath}: stale; run `{REGENERATE_COMMAND}`"
+					"{CERTIFICATE}: fresh certificate is invalid ({Cause})"
 				));
-			}
+			},
 		}
 	}
 
@@ -4107,13 +4104,25 @@ pub fn Input_Rows(
 /// surface: Deriver key, one input row per fingerprint source file, one
 /// output row per rendered artefact and the typed surface facts in
 /// `Metadata.Surface`.
-fn RenderCertificate(
+fn Certificate_Generator() -> Hosted::Provenance::Emit::Generator {
+	let Version = <crate::Tools::Derive::TauriSurfaceDomain as Hosted::Derivation::Domain>::VERSION;
+
+	Hosted::Provenance::Emit::Generator::New(
+		"Maintain Tools TauriSurface",
+		Version,
+		crate::Tools::Derive::TAURI_SURFACE_DOMAIN_ID,
+		REGENERATE_COMMAND,
+	)
+}
+
+/// Build the fresh engine certificate for one rendered surface.
+fn Certificate_Engine(
 	Root:&std::path::Path,
 
 	Outputs:&[(String, String)],
 
 	Manifest:&SurfaceManifest,
-) -> Result<String, String> {
+) -> Result<Hosted::Derivation::Certificate, String> {
 	let Key = crate::Tools::Derive::TauriSurface_Key(Root)
 		.map_err(|Why| format!("certificate key: {Why}"))?;
 
@@ -4139,42 +4148,33 @@ fn RenderCertificate(
 		serde_json::to_value(Manifest).unwrap_or(serde_json::Value::Null),
 	);
 
-	let Certificate = Hosted::Derivation::Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
+	let Generator = Certificate_Generator();
 
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
+	let mut Certificate =
+		Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);
 
-		Domain:crate::Tools::Derive::TAURI_SURFACE_DOMAIN_ID.to_string(),
+	Hosted::Provenance::Emit::Attach(&Generator, &mut Certificate);
 
-		Generator:String::from("Maintain Tools TauriSurface"),
+	Certificate.Inputs = Inputs;
 
-		Version:<crate::Tools::Derive::TauriSurfaceDomain as Hosted::Derivation::Domain>::VERSION
-			.to_string(),
+	Certificate.Outputs = Outputs;
 
-		Input:Key.clone(),
+	Certificate.Metadata = Metadata;
 
-		Key,
+	Ok(Certificate)
+}
 
-		Dependencies:Vec::new(),
+/// Render the canonical certificate text for one rendered surface.
+fn RenderCertificate(
+	Root:&std::path::Path,
 
-		Stages:Vec::new(),
+	Outputs:&[(String, String)],
 
-		Inputs,
+	Manifest:&SurfaceManifest,
+) -> Result<String, String> {
+	let Certificate = Certificate_Engine(Root, Outputs, Manifest)?;
 
-		Outputs,
-
-		Findings:Vec::new(),
-
-		Invariants:Vec::new(),
-
-		Regen:REGENERATE_COMMAND.to_string(),
-
-		Policy:String::from("CheckedIn"),
-
-		Metadata,
-	};
-
-	Hosted::Certificate::JSON(&Certificate)
+	Hosted::Provenance::Emit::JSON(&Certificate)
 }
 
 #[cfg(test)]

@@ -6,8 +6,8 @@
 //!   restate canonical facts:
 //!   - `relay-facts`: generated `MainThreadProtocol.ts` rows
 //!     (`MainThreadMethodTable`, `MainThreadLegacyWireRows`,
-//!     `MainThreadSCMSurfaces` and `MainThreadAmbiguousNames`) against
-//!     `Element/Rest/Generated/Fact/vscode-protocol.json` and the generated
+//!     `MainThreadSCMSurfaces` and `MainThreadAmbiguousNames`) against the
+//!     typed `Store::Upstream::VSCodeProtocol` rows and the generated
 //!     `MainThreadProtocol.ts` inventory (`MainThreadMethodRows`); every
 //!     canonical shape/method with methods must have an ownership row and an
 //!     explicit generated wire row, every non-canonical table row must be an
@@ -57,20 +57,17 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Out = Report::Report::New("inventory-drift");
 
-	let Facts_Path =
-		Root.join("Element/Rest/Generated/Fact/vscode-protocol.json");
+	let Store = Root.join("Target").join("Knowledge.redb");
 
-	let Facts = match Read_JSON(&Facts_Path) {
-		Ok(Value) => Value,
+	let Canonical = match Store::Upstream::VSCodeProtocol::Read(&Store) {
+		Ok(Facts) => Read_Canonical(&Facts),
 
 		Err(Why) => {
-			Out.Error("relay-facts", &format!("vscode-protocol.json: {Why}"));
+			Out.Error("relay-facts", &format!("vscode protocol rows: {Why}"));
 
-			serde_json::Value::Null
+			Canonical_Shape { Shapes:BTreeMap::new() }
 		},
 	};
-
-	let Canonical = Read_Canonical(&Facts);
 
 	if !Canonical.Shapes.is_empty() {
 		Check_Relay(&Root, &Canonical, &mut Out);
@@ -96,23 +93,21 @@ struct Canonical_Shape {
 	Shapes:BTreeMap<String, BTreeSet<String>>,
 }
 
-/// Read `protocol.channels[].shape` and its `methods` keys.
-fn Read_Canonical(Facts:&serde_json::Value) -> Canonical_Shape {
+/// Read the typed channel shapes and their method names.
+fn Read_Canonical(
+	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+) -> Canonical_Shape {
 	let mut Shapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
-	if let Some(Channels) = Facts["protocol"]["channels"].as_object() {
-		for Channel in Channels.values() {
-			let Some(Shape) = Channel["shape"].as_str() else {
-				continue;
-			};
+	for Channel in &Facts.Channels {
+		if Channel.Shape.is_empty() {
+			continue;
+		}
 
-			let Set = Shapes.entry(Shape.to_string()).or_default();
+		let Set = Shapes.entry(Channel.Shape.clone()).or_default();
 
-			if let Some(Methods) = Channel["methods"].as_object() {
-				for Method in Methods.keys() {
-					Set.insert(Method.clone());
-				}
-			}
+		for Method in &Channel.Methods {
+			Set.insert(Method.clone());
 		}
 	}
 
@@ -205,7 +200,7 @@ fn Check_Relay(
 		match Canonical.Shapes.get(Shape) {
 			None => {
 				Problems.push(format!(
-					"stale MainThreadMethodRows shape {Shape}: not in vscode-protocol.json"
+					"stale MainThreadMethodRows shape {Shape}: not in the typed protocol rows"
 				))
 			},
 
@@ -213,7 +208,7 @@ fn Check_Relay(
 				for Method in Methods {
 					if !Canonical_Methods.contains(Method) {
 						Problems.push(format!(
-							"stale MainThreadMethodRows method {Shape}/{Method}: not in vscode-protocol.json"
+							"stale MainThreadMethodRows method {Shape}/{Method}: not in the typed protocol rows"
 						));
 					}
 				}
@@ -236,7 +231,7 @@ fn Check_Relay(
 		if Known {
 			if Table.Legacy.contains_key(&Entry.Key) {
 				Problems.push(format!(
-					"stale legacy MainThreadProtocol row {}: the method is now declared in vscode-protocol.json; remove it from the legacy policy",
+					"stale legacy MainThreadProtocol row {}: the method is now declared in the typed protocol rows; remove it from the legacy policy",
 					Entry.Key
 				));
 			}
@@ -253,7 +248,7 @@ fn Check_Relay(
 			)),
 
 			None => Problems.push(format!(
-				"stale MainThreadProtocol row {}: {} is not in vscode-protocol.json and is not an explicit MainThreadLegacyWireRows row",
+				"stale MainThreadProtocol row {}: {} is not in the typed protocol rows and is not an explicit MainThreadLegacyWireRows row",
 				Entry.Key,
 				if Canonical.Shapes.contains_key(&Entry.Shape) {
 					"method"
@@ -295,7 +290,7 @@ fn Check_Relay(
 	for Shape in &Table.SCMSurfaces {
 		if !Canonical.Shapes.contains_key(Shape) {
 			Problems.push(format!(
-				"stale SCMSurfaces shape {Shape}: not in vscode-protocol.json"
+				"stale SCMSurfaces shape {Shape}: not in the typed protocol rows"
 			));
 		}
 	}
@@ -425,7 +420,7 @@ fn Check_Renderer_Owned(
 		};
 
 		if !Canonical.Shapes.contains_key(Shape) {
-			Problems.push(format!("stale RendererOwnedShapes entry {Value}: shape {Shape} is not in vscode-protocol.json"));
+			Problems.push(format!("stale RendererOwnedShapes entry {Value}: shape {Shape} is not in the typed protocol rows"));
 		}
 	}
 

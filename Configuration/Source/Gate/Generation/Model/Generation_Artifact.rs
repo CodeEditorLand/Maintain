@@ -52,6 +52,10 @@ pub struct Struct {
 	/// Commit policy: `CheckedIn`, `BuildOnly`, `Mixed` or `DirectiveOnly`.
 	pub Policy:String,
 
+	/// Explicit coverage policy: `Canonical`, `GateOnly` or `DirectiveOnly`.
+	#[serde(default)]
+	pub CertificatePolicy:String,
+
 	/// Gate or validator that owns this family's semantic freshness.
 	#[serde(default)]
 	pub Gate:String,

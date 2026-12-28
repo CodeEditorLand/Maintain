@@ -32,15 +32,21 @@
 
 pub mod Adapter;
 
+pub mod Assertion;
+
 pub mod Builtin;
 
 pub mod Command;
+
+pub mod Conformance;
 
 pub mod Fixture;
 
 pub mod Log;
 
 pub mod Model;
+
+pub mod Observer;
 
 pub mod ProductionParity;
 

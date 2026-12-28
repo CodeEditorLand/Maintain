@@ -2,14 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Infer::Fn(LandRoot:&Path, Facts:&Value, Policy:&Value) ->
-//!   Result<Inference, String>`: derives the default wire name for every
-//!   upstream `MainThread*Shape` method from the Rest protocol facts
-//!   (`vscode-protocol.json`), derives shape-qualified ambiguity names from
-//!   Mountain's accepted wire vocabulary, infers every wire override that has
-//!   exactly one Mountain-backed candidate, infers payload shapes from
-//!   parameter type markers and Mountain field readers, and derives legacy
-//!   payload aliases by matching legacy wire names to canonical methods.
+//! - `Infer::Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact,
+//!   Policy:&Value) -> Result<Inference, String>`: derives the default wire
+//!   name for every upstream `MainThread*Shape` method from the typed Rest
+//!   protocol rows (`Store::Upstream::VSCodeProtocol`), derives shape-qualified
+//!   ambiguity names from Mountain's accepted wire vocabulary, infers every
+//!   wire override that has exactly one Mountain-backed candidate, infers
+//!   payload shapes from parameter type markers and Mountain field readers, and
+//!   derives legacy payload aliases by matching legacy wire names to canonical
+//!   methods.
 //! - Every remaining authored wire/payload/legacy row is returned as a typed
 //!   exception carrying the policy provenance path and reason, and is validated
 //!   against upstream facts and Mountain customer code: a key that no longer
@@ -41,8 +42,11 @@
 /// Default Mountain source root relative to the Land root.
 pub const MountainSource:&str = "Element/Mountain/Configuration/Source";
 
-/// Rest protocol facts path relative to the Land root.
-pub const FactsPath:&str = "Element/Rest/Generated/Fact/vscode-protocol.json";
+/// Rest protocol facts label relative to the Land root.
+pub const FactsPath:&str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
+
+/// One typed protocol method fact row.
+pub type Method_Fact = Store::Upstream::VSCodeProtocolMethod::Type;
 
 /// Authored Cocoon protocol policy path relative to the Land root.
 pub const PolicyPath:&str =
@@ -163,6 +167,7 @@ pub struct Inference {
 	pub InferredPayloadCount:usize,
 	pub AuthoredPayloadCount:usize,
 	pub LegacyAliasCount:usize,
+	pub AuthoredOwnershipCount:usize,
 }
 
 /// Read all Mountain customer Rust sources and build the inference index.
@@ -690,7 +695,7 @@ fn IsWireShaped(Wire:&str) -> bool {
 }
 
 fn ShapeMethods(
-	Upstream:&BTreeMap<String, (String, String, Value)>,
+	Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
 ) -> BTreeMap<String, BTreeSet<String>> {
 	let mut Out:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
@@ -704,7 +709,7 @@ fn ShapeMethods(
 }
 
 fn ShapeFiles(
-	Upstream:&BTreeMap<String, (String, String, Value)>,
+	Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
 	Index:&MountainIndex,
 ) -> BTreeMap<String, BTreeSet<String>> {
 	let Shapes = ShapeMethods(Upstream);
@@ -784,7 +789,7 @@ fn SourceDomain(File:&str) -> String {
 /// appears in more than one non-route Mountain source (a wire collision such
 /// as `clear` or `show`).
 pub fn DeriveAmbiguousNames(
-	Upstream:&BTreeMap<String, (String, String, Value)>,
+	Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
 	Index:&MountainIndex,
 ) -> BTreeSet<String> {
 	let mut BareShapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
@@ -845,7 +850,7 @@ pub fn DeriveAmbiguousNames(
 /// decorations, so literal presence alone cannot distinguish SCM shapes from
 /// other shapes sharing a bare method name.
 pub fn DeriveSCMSurfaces(
-	_Upstream:&BTreeMap<String, (String, String, Value)>,
+	_Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
 	_Index:&MountainIndex,
 	Policy:&Value,
 ) -> BTreeSet<String> {
@@ -1063,8 +1068,18 @@ fn ExtractBackticked(Text:&str) -> Vec<String> {
 	Out
 }
 
-fn Params(Fact:&Value) -> Vec<Value> {
-	Fact.get("params").and_then(Value::as_array).cloned().unwrap_or_default()
+fn Params(Fact:&Method_Fact) -> Vec<Value> {
+	Fact.Params
+		.iter()
+		.map(|Param| {
+			json!({
+				"name": Param.Name,
+				"type": Param.Type,
+				"optional": Param.Optional,
+				"rest": Param.Rest,
+			})
+		})
+		.collect()
 }
 
 fn ParamName(Param:&Value) -> String {
@@ -1078,7 +1093,7 @@ fn ParamType(Param:&Value) -> String {
 fn InferPayload(
 	Shape:&str,
 	Method:&str,
-	Fact:&Value,
+	Fact:&Method_Fact,
 	Index:&MountainIndex,
 ) -> Option<(Value, String)> {
 	let Parameters = Params(Fact);
@@ -1250,7 +1265,7 @@ fn ProvenancePath(Key:&str, Kind:&str) -> String {
 /// flag).
 pub fn Infer(
 	LandRoot:&Path,
-	Facts:&Value,
+	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 	Policy:&Value,
 ) -> Result<Inference, String> {
 	let Index = ReadMountain(LandRoot)?;
@@ -1260,37 +1275,25 @@ pub fn Infer(
 
 /// Pure inference over an already-built Mountain index. Tests use this.
 pub fn InferWithIndex(
-	Facts:&Value,
+	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 	Policy:&Value,
 	Index:&MountainIndex,
 ) -> Result<Inference, String> {
 	let mut Result = Inference::default();
 
-	let mut Upstream:BTreeMap<String, (String, String, Value)> =
+	let mut Upstream:BTreeMap<String, (String, String, Method_Fact)> =
 		BTreeMap::new();
 
-	let Shapes = Facts
-		.get("protocol")
-		.and_then(|Protocol| Protocol.get("shapes"))
-		.and_then(Value::as_object)
-		.ok_or_else(|| {
-			"protocol facts: missing `protocol.shapes`".to_string()
-		})?;
-
-	for (Shape, ShapeFact) in Shapes {
-		if !Shape.starts_with("MainThread") {
+	for Shape in Facts.Shapes.iter() {
+		if !Shape.Name.starts_with("MainThread") {
 			continue;
 		}
 
-		if let Some(Methods) =
-			ShapeFact.get("methods").and_then(Value::as_object)
-		{
-			for (Method, MethodFact) in Methods {
-				Upstream.insert(
-					format!("{Shape}/{Method}"),
-					(Shape.clone(), Method.clone(), MethodFact.clone()),
-				);
-			}
+		for Method in Facts.Shape_Methods(&Shape.Name) {
+			Upstream.insert(
+				format!("{}/{}", Shape.Name, Method.Method),
+				(Shape.Name.clone(), Method.Method.clone(), Method.clone()),
+			);
 		}
 	}
 
@@ -1781,6 +1784,8 @@ pub fn InferWithIndex(
 
 	Result.LegacyAliasCount = Result.LegacyPayloadAliases.len();
 
+	Validate_Ownership_Policy(&Upstream, Policy, &mut Result);
+
 	if !Result.Errors.is_empty() {
 		return Err(format!(
 			"MainThread protocol policy inference failed with {} error(s):\n- {}",
@@ -1790,6 +1795,217 @@ pub fn InferWithIndex(
 	}
 
 	Ok(Result)
+}
+
+fn Validate_Ownership_Policy(
+	Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
+	Policy:&Value,
+	Result:&mut Inference,
+) {
+	let Some(Ownership) = Policy.get("Ownership") else {
+		return;
+	};
+
+	let Some(Section) = Ownership.as_object() else {
+		Result.Errors.push(
+			"Ownership: must be an object with Exceptions, RefreshRoutes and RawMethodContracts"
+				.to_string(),
+		);
+		return;
+	};
+
+	for Key in Section.keys() {
+		if !matches!(
+			Key.as_str(),
+			"Exceptions" | "RefreshRoutes" | "RawMethodContracts"
+		) {
+			Result.Errors.push(format!(
+				"Ownership.{Key}: unknown section; expected Exceptions, RefreshRoutes or RawMethodContracts"
+			));
+		}
+	}
+
+	if let Some(Rows) = Section.get("Exceptions").and_then(Value::as_object) {
+		for (Key, Row) in Rows {
+			let Provenance = format!(
+				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json#Ownership.Exceptions.{Key}"
+			);
+			if !Upstream.contains_key(Key) {
+				Result.Errors.push(format!(
+					"Ownership.Exceptions.{Key}: stale exception; no upstream MainThread method matches"
+				));
+				continue;
+			}
+			let Owner = Row.get("Owner").and_then(Value::as_str).unwrap_or("");
+			let Reason =
+				Row.get("Reason").and_then(Value::as_str).unwrap_or("");
+			if !matches!(Owner, "StockRenderer" | "Mountain" | "Split") {
+				Result.Errors.push(format!(
+					"Ownership.Exceptions.{Key}: Owner must be StockRenderer, Mountain or Split"
+				));
+			}
+			if Reason.is_empty() {
+				Result.Errors.push(format!(
+					"Ownership.Exceptions.{Key}: exception needs a Reason"
+				));
+			}
+			if Owner == "Split"
+				&& Row.get("SideEffect").and_then(Value::as_str)
+					!= Some("NonOverlapping")
+			{
+				Result.Errors.push(format!(
+					"Ownership.Exceptions.{Key}: Split requires SideEffect NonOverlapping and a documented non-overlapping side-effect contract"
+				));
+			}
+			if let Some(SideEffect) =
+				Row.get("SideEffect").and_then(Value::as_str)
+			{
+				if !matches!(
+					SideEffect,
+					"None" | "StockOnly" | "MountainOnly" | "NonOverlapping"
+				) {
+					Result.Errors.push(format!(
+						"Ownership.Exceptions.{Key}: unknown SideEffect {SideEffect}"
+					));
+				}
+			}
+			Result.AuthoredOwnershipCount += 1;
+			Result.Exceptions.push(Exception {
+				Key:Key.clone(),
+				Kind:"OwnershipException".to_string(),
+				Value:Owner.to_string(),
+				Reason:Reason.to_string(),
+				Provenance,
+			});
+		}
+	}
+
+	if let Some(Routes) =
+		Section.get("RefreshRoutes").and_then(Value::as_object)
+	{
+		for (Key, Route) in Routes {
+			let Provenance = format!(
+				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json#Ownership.RefreshRoutes.{Key}"
+			);
+			let Some((_, Method, Fact)) = Upstream.get(Key) else {
+				Result.Errors.push(format!(
+					"Ownership.RefreshRoutes.{Key}: stale route; no upstream MainThread method matches"
+				));
+				continue;
+			};
+			let Reason =
+				Route.get("Reason").and_then(Value::as_str).unwrap_or("");
+			if Reason.is_empty() {
+				Result.Errors.push(format!(
+					"Ownership.RefreshRoutes.{Key}: route needs a Reason"
+				));
+			}
+			if !(Fact.Event || Method.starts_with("$emit")) {
+				Result.Errors.push(format!(
+					"Ownership.RefreshRoutes.{Key}: Refresh route is only valid for Event=true or $emit* rows"
+				));
+			}
+			for Field in ["Feature", "SkyChannel", "MountainEffect"] {
+				if Route
+					.get(Field)
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.is_empty()
+				{
+					Result.Errors.push(format!(
+						"Ownership.RefreshRoutes.{Key}: {Field} must be a non-empty string"
+					));
+				}
+			}
+			Result.AuthoredOwnershipCount += 1;
+			Result.Exceptions.push(Exception {
+				Key:Key.clone(),
+				Kind:"RefreshRoute".to_string(),
+				Value:Route
+					.get("SkyChannel")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string(),
+				Reason:Reason.to_string(),
+				Provenance,
+			});
+		}
+	}
+
+	if let Some(Contracts) =
+		Section.get("RawMethodContracts").and_then(Value::as_object)
+	{
+		for (Name, Contract) in Contracts {
+			let Provenance = format!(
+				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json#Ownership.RawMethodContracts.{Name}"
+			);
+			let Known = Upstream.values().any(|(_, Method, _)| {
+				Method.strip_prefix('$').unwrap_or(Method) == Name
+			});
+			if !Known {
+				Result.Errors.push(format!(
+					"Ownership.RawMethodContracts.{Name}: stale contract; no upstream MainThread method has that bare name"
+				));
+				continue;
+			}
+			let Owner =
+				Contract.get("Owner").and_then(Value::as_str).unwrap_or("");
+			let Reason =
+				Contract.get("Reason").and_then(Value::as_str).unwrap_or("");
+			if !matches!(Owner, "StockRenderer" | "Mountain" | "Split") {
+				Result.Errors.push(format!(
+					"Ownership.RawMethodContracts.{Name}: Owner must be StockRenderer, Mountain or Split"
+				));
+			}
+			if Reason.is_empty() {
+				Result.Errors.push(format!(
+					"Ownership.RawMethodContracts.{Name}: contract needs a Reason"
+				));
+			}
+			let RawRelay = Contract
+				.get("RawRelay")
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
+			let MountainForward = Contract
+				.get("MountainForward")
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
+			let SideEffect = Contract
+				.get("SideEffect")
+				.and_then(Value::as_str)
+				.unwrap_or("None");
+			let RequiresReplyRouting = Contract
+				.get("RequiresReplyRouting")
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
+			if RawRelay
+				&& MountainForward
+				&& !RequiresReplyRouting
+				&& SideEffect != "NonOverlapping"
+			{
+				Result.Errors.push(format!(
+					"Ownership.RawMethodContracts.{Name}: raw relay and Mountain forwarding both true without RequiresReplyRouting or explicit NonOverlapping side-effect contract"
+				));
+			}
+			if Owner == "Split"
+				&& !(RawRelay
+					&& MountainForward
+					&& SideEffect == "NonOverlapping")
+			{
+				Result.Errors.push(format!(
+					"Ownership.RawMethodContracts.{Name}: Split requires RawRelay, MountainForward and SideEffect NonOverlapping"
+				));
+			}
+			Result.AuthoredOwnershipCount += 1;
+			Result.Exceptions.push(Exception {
+				Key:Name.clone(),
+				Kind:"RawMethodContract".to_string(),
+				Value:Owner.to_string(),
+				Reason:Reason.to_string(),
+				Provenance,
+			});
+		}
+	}
 }
 
 fn LegacyRowsWire(
@@ -1904,32 +2120,138 @@ mod Tests {
 		ParseMountainSources(&Texts)
 	}
 
-	fn SampleFacts() -> Value {
-		json!({
-			"protocol": {
-				"shapes": {
-					"MainThreadExampleShape": {
-						"methods": {
-							"$show": {"params": [], "return": "void"},
-							"$registerThing": {"params": [{"name": "id", "type": "string"}], "return": "void"},
-							"$createThing": {"params": [], "return": "void"},
-							"$saveAll": {"params": [{"name": "includeUntitled", "type": "boolean", "optional": true}], "return": "Promise<boolean>"}
-						}
-					},
-					"MainThreadFileSystemShape": {
-						"methods": {
-							"$delete": {"params": [{"name": "resource", "type": "UriComponents"}, {"name": "opts", "type": "files.IFileDeleteOptions"}], "return": "Promise<void>"},
-							"$writeFile": {"params": [{"name": "resource", "type": "UriComponents"}, {"name": "content", "type": "VSBuffer"}], "return": "Promise<void>"}
-						}
-					},
-					"MainThreadLanguageModelsShape": {
-						"methods": {
-							"$tryStartChatRequest": {"params": [{"name": "extension", "type": "ExtensionIdentifier"}, {"name": "modelIdentifier", "type": "string"}, {"name": "requestId", "type": "number"}, {"name": "messages", "type": "SerializableObjectWithBuffers<IChatMessage[]>"}], "return": "Promise<void>"}
-						}
+	fn Sample_Method(
+		Owner:&str,
+		Method:&str,
+		Params:Vec<(&str, &str, bool)>,
+		Return:&str,
+	) -> Store::Upstream::VSCodeProtocolMethod::Type {
+		Store::Upstream::VSCodeProtocolMethod::Type {
+			Owner:Owner.to_string(),
+			OwnerKind:"Shape".to_string(),
+			Method:Method.to_string(),
+			Channel:Owner.to_string(),
+			Params:Params
+				.into_iter()
+				.map(|(Name, Type, Optional)| {
+					Store::Upstream::VSCodeProtocolMethod::VSCodeProtocolParam {
+						Name:Name.to_string(),
+						Type:Type.to_string(),
+						Optional,
+						Rest:false,
 					}
-				}
-			}
-		})
+				})
+				.collect(),
+			ParamTypes:Vec::new(),
+			Return:Return.to_string(),
+			ReturnNames:Vec::new(),
+			ReturnOptionalThenable:false,
+			ReturnVoid:Return == "void",
+			TypeParams:Vec::new(),
+			Event:false,
+			Register:false,
+		}
+	}
+
+	fn Sample_Shape(
+		Name:&str,
+		Methods:&[&str],
+	) -> Store::Upstream::VSCodeProtocolShape::Type {
+		Store::Upstream::VSCodeProtocolShape::Type {
+			Name:Name.to_string(),
+			Methods:Methods.iter().map(|Each| Each.to_string()).collect(),
+		}
+	}
+
+	fn SampleFacts() -> Store::Upstream::VSCodeProtocol::Fact {
+		Store::Upstream::VSCodeProtocol::Fact {
+			Channels:Vec::new(),
+			Shapes:vec![
+				Sample_Shape(
+					"MainThreadExampleShape",
+					&["$show", "$registerThing", "$createThing", "$saveAll"],
+				),
+				Sample_Shape(
+					"MainThreadFileSystemShape",
+					&["$delete", "$writeFile"],
+				),
+				Sample_Shape(
+					"MainThreadLanguageModelsShape",
+					&["$tryStartChatRequest"],
+				),
+			],
+			Methods:vec![
+				Sample_Method(
+					"MainThreadExampleShape",
+					"$show",
+					vec![],
+					"void",
+				),
+				Sample_Method(
+					"MainThreadExampleShape",
+					"$registerThing",
+					vec![("id", "string", false)],
+					"void",
+				),
+				Sample_Method(
+					"MainThreadExampleShape",
+					"$createThing",
+					vec![],
+					"void",
+				),
+				Sample_Method(
+					"MainThreadExampleShape",
+					"$saveAll",
+					vec![("includeUntitled", "boolean", true)],
+					"Promise<boolean>",
+				),
+				Sample_Method(
+					"MainThreadFileSystemShape",
+					"$delete",
+					vec![
+						("resource", "UriComponents", false),
+						("opts", "files.IFileDeleteOptions", false),
+					],
+					"Promise<void>",
+				),
+				Sample_Method(
+					"MainThreadFileSystemShape",
+					"$writeFile",
+					vec![
+						("resource", "UriComponents", false),
+						("content", "VSBuffer", false),
+					],
+					"Promise<void>",
+				),
+				Sample_Method(
+					"MainThreadLanguageModelsShape",
+					"$tryStartChatRequest",
+					vec![
+						("extension", "ExtensionIdentifier", false),
+						("modelIdentifier", "string", false),
+						("requestId", "number", false),
+						(
+							"messages",
+							"SerializableObjectWithBuffers<IChatMessage[]>",
+							false,
+						),
+					],
+					"Promise<void>",
+				),
+			],
+			Aliases:Vec::new(),
+			ProxyOrder:Vec::new(),
+			Proxies:Vec::new(),
+			Inventory:Store::Upstream::VSCodeProtocolInventory::Type {
+				Key:"protocol".to_string(),
+				Shapes:3,
+				ShapeNames:Vec::new(),
+				ShapeMethods:std::collections::BTreeMap::new(),
+				DollarMethods:0,
+				RegisterMethods:0,
+				ProxyIdentifiers:0,
+			},
+		}
 	}
 
 	#[test]

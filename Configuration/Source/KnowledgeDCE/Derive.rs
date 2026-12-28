@@ -299,66 +299,55 @@ pub fn Fn(
 		Value::String(super::Contract::Output_Schema.to_string()),
 	);
 
-	let Canonical = Hosted::Derivation::Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		super::Contract::Generator,
+		super::Contract::Domain_Version,
+		super::Contract::Domain_ID,
+		super::Contract::Regen,
+	)
+	.With_Policy(super::Contract::Policy);
 
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
+	let mut Canonical =
+		Hosted::Provenance::Emit::Draft(&Generator, &DeriverKey, &[]);
 
-		Domain:super::Contract::Domain_ID.to_string(),
+	Hosted::Provenance::Emit::Attach(&Generator, &mut Canonical);
 
-		Generator:super::Contract::Generator.to_string(),
+	Canonical.Stages = Stages
+		.iter()
+		.map(|Each| {
+			Hosted::Certificate::Stage {
+				Name:Each.Name.clone(),
+				Key:Each.Key.clone(),
+				Digest:Each.Digest.clone(),
+			}
+		})
+		.collect();
 
-		Version:super::Contract::Domain_Version.to_string(),
+	Canonical.Inputs = Inputs;
 
-		Input:DeriverKey.clone(),
+	Canonical.Outputs = vec![
+		Hosted::Certificate::DigestRow::From_Bytes(
+			super::Contract::RouteDispatchGenerated,
+			"File",
+			RouteDispatchText.as_bytes(),
+		)
+		.With_Policy(super::Contract::Policy),
+	];
 
-		Key:DeriverKey,
+	Canonical.Invariants = Invariants
+		.iter()
+		.map(|Each| {
+			Hosted::Certificate::Invariant {
+				ID:Each.ID.clone(),
+				Ok:Each.Ok,
+				Detail:Each.Detail.clone(),
+			}
+		})
+		.collect();
 
-		Dependencies:Vec::new(),
+	Canonical.Metadata = Metadata;
 
-		Stages:Stages
-			.iter()
-			.map(|Each| {
-				Hosted::Certificate::Stage {
-					Name:Each.Name.clone(),
-					Key:Each.Key.clone(),
-					Digest:Each.Digest.clone(),
-				}
-			})
-			.collect(),
-
-		Inputs,
-
-		Outputs:vec![
-			Hosted::Certificate::DigestRow::From_Bytes(
-				super::Contract::RouteDispatchGenerated,
-				"File",
-				RouteDispatchText.as_bytes(),
-			)
-			.With_Policy(super::Contract::Policy),
-		],
-
-		Findings:Vec::new(),
-
-		Invariants:Invariants
-			.iter()
-			.map(|Each| {
-				Hosted::Certificate::Invariant {
-					ID:Each.ID.clone(),
-					Ok:Each.Ok,
-					Detail:Each.Detail.clone(),
-				}
-			})
-			.collect(),
-
-		Regen:super::Contract::Regen.to_string(),
-
-		Policy:super::Contract::Policy.to_string(),
-
-		Metadata,
-	};
-
-	let CertificateText = Hosted::Certificate::JSON(&Canonical)?;
+	let CertificateText = Hosted::Provenance::Emit::JSON(&Canonical)?;
 
 	let Certificate:Value = serde_json::from_str(&CertificateText)
 		.map_err(|Why| format!("certificate value: {Why}"))?;

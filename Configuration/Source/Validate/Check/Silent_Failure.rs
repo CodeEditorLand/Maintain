@@ -39,11 +39,25 @@
 //!   fixtures, generated output, vendored code and documentation are excluded.
 //! - Ratchet: the baseline at
 //!   `Element/Maintain/Configuration/Validate/Baseline/silent-failure.json`
-//!   holds one count and one explicit `Justification` per rule. A count above
-//!   the baseline is an `Error`; a lower count is `Info` progress; an equal
-//!   count is a `Pass`. A missing baseline, a missing rule, or a rule without a
-//!   non-empty justification is an `Error`. Only `--UpdateBaseline` writes, and
-//!   it preserves the rule justifications from this file.
+//!   (schema 2) is a removal-only allowlist of individual sites. Every site
+//!   entry carries `Rule`, `Path`, `Line`, a content `Fingerprint` (`rule +
+//!   path + normalized source line`), an explicit `Justification` and an
+//!   explicit `Expires` calendar date (UTC). Every rule in `Rule::All` also has
+//!   `Justification`, `Expires` and the informational site `Count`.
+//!   - A current finding whose `(Rule, Path, Fingerprint)` has no allowance, or
+//!     whose bucket count exceeds the allowance, is an `Error` — even when the
+//!     aggregate rule count is unchanged, so new or changed files cannot
+//!     relocate silent debt into the baseline.
+//!   - A bucket with fewer current findings than baseline entries is `Info`
+//!     debt reduction; an unchanged bucket rolls up into one `Pass` per rule.
+//!   - A missing baseline, missing rule metadata, empty justification, invalid
+//!     or expired `Expires`, malformed site entry or rule/site count mismatch
+//!     is an `Error`.
+//!   - Only `--UpdateBaseline` writes. It is removal-only: it shrinks buckets
+//!     to the current findings, refreshes `Line` locations, preserves existing
+//!     per-site justifications and expiries, and refuses (without writing) to
+//!     add any site fingerprint that the existing baseline does not allow. It
+//!     only seeds new site entries when no baseline exists yet.
 //! - `MUST` be registered in `Validate::Registry::All`, which makes it run in
 //!   `Maintain Validate` and in `Maintain Gate` through
 //!   `Gate::Derivation::ValidationHarnessCheck`.
@@ -60,15 +74,25 @@
 //! - The TS catch rule flags empty and no-op-only bodies; recovery/fallback
 //!   bodies that perform work or return a value are outside this ratchet and
 //!   are reviewed separately.
-//! - Counts are per rule; the ratchet catches aggregate regressions, not a
-//!   same-count relocation between files. Samples in the regression row point
-//!   at the current debt.
+//! - Fingerprints are content-based (`rule`, repository path and the
+//!   whitespace-normalized source line) and bucket counts are multisets, so
+//!   adding an identical site in the same file still exceeds its bucket. A
+//!   baseline entry records its last known `Line` for reviewers; line shifts
+//!   within the same file do not invalidate an otherwise unchanged site.
 //! - A file that cannot be parsed is a `Warning` and is skipped, never silently
 //!   treated as clean.
 
 /// Relative path of the silent-failure ratchet baseline.
 pub const Baseline_Relative:&str =
 	"Element/Maintain/Configuration/Validate/Baseline/silent-failure.json";
+
+/// Baseline schema version written and accepted by this validator.
+pub const Baseline_Schema:u64 = 2;
+
+/// Expiry stamped on site entries when a baseline is seeded for the first time.
+/// Existing per-site expiries are preserved by `--UpdateBaseline`; renewing an
+/// expired allowance requires an explicit edit with a fresh justification.
+pub const Default_Expiry:&str = "2027-06-30";
 
 /// First-party TypeScript/JavaScript bridge and installer roots.
 const TS_Roots:&[&str] = &[
@@ -242,6 +266,11 @@ impl Rule {
 		}
 	}
 
+	/// Resolve a baseline rule name back to its rule.
+	pub fn From_Name(Name:&str) -> Option<Rule> {
+		Rule::All.into_iter().find(|Each| Each.Name() == Name)
+	}
+
 	/// One-line remediation guidance for a regression row.
 	pub fn Hint(self) -> &'static str {
 		match self {
@@ -304,6 +333,10 @@ pub struct Finding {
 
 	/// Bounded description.
 	pub Detail:String,
+
+	/// Content fingerprint of the site (`rule + path + normalized source
+	/// line`).
+	pub Fingerprint:String,
 }
 
 /// Aggregated scan result for one repository root.
@@ -350,6 +383,99 @@ pub fn Is_Justified_Marker(Text:&str) -> bool {
 	let Lower = Text.to_lowercase();
 
 	Justification_Phrases.iter().any(|Phrase| Lower.contains(Phrase))
+}
+
+/// 64-bit FNV-1a over the fingerprint material.
+fn Fnv1a64(Text:&str) -> u64 {
+	let mut Hash:u64 = 0xCBF29CE484222325;
+
+	for Byte in Text.as_bytes() {
+		Hash ^= u64::from(*Byte);
+
+		Hash = Hash.wrapping_mul(0x100000001B3);
+	}
+
+	Hash
+}
+
+/// Stable content fingerprint for one silent site.
+pub fn Site_Fingerprint(Rule:Rule, Path:&str, Source_Line:&str) -> String {
+	let Normalized =
+		Source_Line.split_whitespace().collect::<Vec<&str>>().join(" ");
+
+	let Material = format!("{}\n{}\n{}", Rule.Name(), Path, Normalized);
+
+	format!("{:016x}", Fnv1a64(&Material))
+}
+
+/// Whether `Text` is a `YYYY-MM-DD` calendar date.
+pub fn Is_ISO_Date(Text:&str) -> bool {
+	if Text.len() != 10 {
+		return false;
+	}
+
+	let Bytes = Text.as_bytes();
+
+	if Bytes[4] != b'-' || Bytes[7] != b'-' {
+		return false;
+	}
+
+	for (Index, Byte) in Bytes.iter().enumerate() {
+		if Index == 4 || Index == 7 {
+			continue;
+		}
+
+		if !Byte.is_ascii_digit() {
+			return false;
+		}
+	}
+
+	let Month = Text[5..7].parse::<u32>().unwrap_or(0);
+
+	let Day = Text[8..10].parse::<u32>().unwrap_or(0);
+
+	(1..=12).contains(&Month) && (1..=31).contains(&Day)
+}
+
+/// Whether a valid `YYYY-MM-DD` expiry has passed relative to `Today`.
+pub fn Is_Expired(Expires:&str, Today:&str) -> bool { Expires < Today }
+
+/// Convert days since the Unix epoch to a proleptic Gregorian calendar date.
+fn Civil_From_Days(Days:i64) -> (i64, i64, i64) {
+	let Shifted = Days + 719_468;
+
+	let Era = if Shifted >= 0 { Shifted } else { Shifted - 146_096 } / 146_097;
+
+	let Day_Of_Era = Shifted - Era * 146_097;
+
+	let Year_Of_Era = (Day_Of_Era - Day_Of_Era / 1460 + Day_Of_Era / 36_524
+		- Day_Of_Era / 146_096)
+		/ 365;
+
+	let Year = Year_Of_Era + Era * 400;
+
+	let Day_Of_Year =
+		Day_Of_Era - (365 * Year_Of_Era + Year_Of_Era / 4 - Year_Of_Era / 100);
+
+	let Month_Part = (5 * Day_Of_Year + 2) / 153;
+
+	let Day = Day_Of_Year - (153 * Month_Part + 2) / 5 + 1;
+
+	let Month = if Month_Part < 10 { Month_Part + 3 } else { Month_Part - 9 };
+
+	(if Month <= 2 { Year + 1 } else { Year }, Month, Day)
+}
+
+/// Current UTC calendar date as `YYYY-MM-DD`.
+pub fn Today_UTC() -> String {
+	let Millis = SystemTime::now()
+		.duration_since(UNIX_EPOCH)
+		.map(|Each| Each.as_millis() as i64)
+		.unwrap_or(0);
+
+	let (Year, Month, Day) = Civil_From_Days(Millis.div_euclid(86_400_000));
+
+	format!("{Year:04}-{Month:02}-{Day:02}")
 }
 
 /// Whether a callee/function name is an idempotent disposal action.
@@ -507,6 +633,234 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 	Result
 }
 
+/// One site allowance parsed from the baseline allowlist.
+#[derive(Debug, Clone)]
+struct Baseline_Site {
+	Rule:Rule,
+
+	Path:String,
+
+	Line:usize,
+
+	Fingerprint:String,
+
+	Justification:String,
+
+	Expires:String,
+}
+
+/// Parsed baseline allowlist and per-rule metadata.
+#[derive(Debug, Default)]
+struct Baseline_Data {
+	/// Rule name -> `(Justification, Expires, informational Count)`.
+	Rules:BTreeMap<String, (String, String, usize)>,
+
+	Sites:Vec<Baseline_Site>,
+
+	Valid:bool,
+}
+
+/// Parse and structurally validate one baseline document, reporting errors.
+fn Parse_Baseline(
+	Value:&serde_json::Value,
+
+	Relative:&str,
+
+	Out:&mut Report::Report,
+) -> Baseline_Data {
+	let mut Data = Baseline_Data::default();
+
+	let mut Valid = true;
+
+	match Value.get("Schema").and_then(serde_json::Value::as_u64) {
+		Some(Schema) if Schema == Baseline_Schema => {},
+
+		Some(Schema) => {
+			Out.Error(
+				"parse ratchet baseline",
+				&format!(
+					"{Relative}: unsupported Schema {Schema}; expected {Baseline_Schema}"
+				),
+			);
+
+			Valid = false;
+		},
+
+		None => {
+			Out.Error(
+				"parse ratchet baseline",
+				&format!(
+					"{Relative}: missing integer Schema (expected {Baseline_Schema})"
+				),
+			);
+
+			Valid = false;
+		},
+	}
+
+	if let Some(Rules) =
+		Value.get("Rules").and_then(serde_json::Value::as_object)
+	{
+		for (Name, Entry) in Rules {
+			let Justification = Entry
+				.get("Justification")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or("")
+				.to_string();
+
+			let Expires = Entry
+				.get("Expires")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or("")
+				.to_string();
+
+			let Count = Entry
+				.get("Count")
+				.and_then(serde_json::Value::as_u64)
+				.map(|Each| Each as usize);
+
+			if Rule::From_Name(Name).is_none() {
+				Out.Error(
+					"parse ratchet baseline",
+					&format!("{Relative}: unknown rule {Name}"),
+				);
+
+				Valid = false;
+			}
+
+			match Count {
+				Some(Count) => {
+					Data.Rules
+						.insert(Name.clone(), (Justification, Expires, Count));
+				},
+
+				None => {
+					Out.Error(
+						"parse ratchet baseline",
+						&format!(
+							"{Relative}: rule {Name} has no integer Count"
+						),
+					);
+
+					Valid = false;
+				},
+			}
+		}
+	} else {
+		Out.Error(
+			"parse ratchet baseline",
+			&format!("{Relative} has no `Rules` object"),
+		);
+
+		Valid = false;
+	}
+
+	if let Some(Sites) =
+		Value.get("Sites").and_then(serde_json::Value::as_array)
+	{
+		for (Index, Entry) in Sites.iter().enumerate() {
+			let Rule_Name = Entry
+				.get("Rule")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or("");
+
+			let Some(Rule) = Rule::From_Name(Rule_Name) else {
+				Out.Error(
+					"parse ratchet baseline",
+					&format!(
+						"{Relative}: site {Index} names unknown rule `{Rule_Name}`"
+					),
+				);
+
+				Valid = false;
+
+				continue;
+			};
+
+			let Path = Entry
+				.get("Path")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or("")
+				.to_string();
+
+			let Line = Entry
+				.get("Line")
+				.and_then(serde_json::Value::as_u64)
+				.map(|Each| Each as usize);
+
+			let Fingerprint = Entry
+				.get("Fingerprint")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or("")
+				.to_string();
+
+			let Justification = Entry
+				.get("Justification")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or("")
+				.to_string();
+
+			let Expires = Entry
+				.get("Expires")
+				.and_then(serde_json::Value::as_str)
+				.unwrap_or("")
+				.to_string();
+
+			let Some(Line) = Line else {
+				Out.Error(
+					"parse ratchet baseline",
+					&format!("{Relative}: site {Index} has no integer Line"),
+				);
+
+				Valid = false;
+
+				continue;
+			};
+
+			if Path.trim().is_empty()
+				|| Line == 0
+				|| Fingerprint.trim().is_empty()
+			{
+				Out.Error(
+					"parse ratchet baseline",
+					&format!(
+						"{Relative}: site {Index} needs a Path, a positive Line and a Fingerprint"
+					),
+				);
+
+				Valid = false;
+
+				continue;
+			}
+
+			Data.Sites.push(Baseline_Site {
+				Rule,
+
+				Path,
+
+				Line,
+
+				Fingerprint,
+
+				Justification,
+
+				Expires,
+			});
+		}
+	} else {
+		Out.Error(
+			"parse ratchet baseline",
+			&format!("{Relative} has no `Sites` array"),
+		);
+
+		Valid = false;
+	}
+
+	Data.Valid = Valid;
+
+	Data
+}
+
 /// Run the silent-failure ratchet; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Root = Options.Root_Path();
@@ -523,16 +877,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Counts:BTreeMap<Rule, usize> = BTreeMap::new();
 
-	let mut Samples:BTreeMap<Rule, Vec<String>> = BTreeMap::new();
-
 	for Finding in &Scanned.Findings {
 		*Counts.entry(Finding.Rule).or_insert(0) += 1;
-
-		let Entry = Samples.entry(Finding.Rule).or_default();
-
-		if Entry.len() < 8 {
-			Entry.push(format!("{}:{}", Finding.Path, Finding.Line));
-		}
 	}
 
 	let Summary = Rule::All
@@ -555,24 +901,178 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		),
 	);
 
+	let Today = Today_UTC();
+
+	let mut Existing:Option<Baseline_Data> = None;
+
+	if Is_File(&Baseline_Path) {
+		match Read_JSON(&Baseline_Path) {
+			Ok(Value) => {
+				Existing =
+					Some(Parse_Baseline(&Value, Baseline_Relative, &mut Out));
+			},
+
+			Err(Error) => {
+				Out.Error("parse ratchet baseline", &Error);
+
+				Existing = Some(Baseline_Data::default());
+			},
+		}
+	}
+
+	let mut Allowed:BTreeMap<(Rule, String, String), Vec<&Baseline_Site>> =
+		BTreeMap::new();
+
+	if let Some(Data) = &Existing {
+		for Site in &Data.Sites {
+			Allowed
+				.entry((Site.Rule, Site.Path.clone(), Site.Fingerprint.clone()))
+				.or_default()
+				.push(Site);
+		}
+
+		for Entries in Allowed.values_mut() {
+			Entries.sort_by_key(|Each| Each.Line);
+		}
+	}
+
+	let mut Current:BTreeMap<(Rule, String, String), Vec<&Finding>> =
+		BTreeMap::new();
+
+	for Finding in &Scanned.Findings {
+		Current
+			.entry((
+				Finding.Rule,
+				Finding.Path.clone(),
+				Finding.Fingerprint.clone(),
+			))
+			.or_default()
+			.push(Finding);
+	}
+
+	for Findings in Current.values_mut() {
+		Findings.sort_by_key(|Each| Each.Line);
+	}
+
 	if Options.Update_Baseline {
+		if let Some(Data) = &Existing {
+			if !Data.Valid {
+				Out.Error(
+					"update ratchet baseline",
+					"the existing baseline is invalid; fix its metadata before updating",
+				);
+
+				return Out;
+			}
+
+			let mut Added = false;
+
+			for (Key, Findings) in &Current {
+				let Allowed_Count = Allowed.get(Key).map(Vec::len).unwrap_or(0);
+
+				if Findings.len() > Allowed_Count {
+					Added = true;
+
+					let Extra:Vec<String> = Findings
+						.iter()
+						.skip(Allowed_Count)
+						.map(|Each| format!("{}:{}", Each.Path, Each.Line))
+						.collect();
+
+					Out.Error(
+						"refuse to add silent sites",
+						&format!(
+							"{} unallowed site(s) in {} for rule {} (fingerprint {}); {}; sites: {}",
+							Findings.len() - Allowed_Count,
+							Key.1,
+							Key.0.Name(),
+							Key.2,
+							Key.0.Hint(),
+							Sample(&Extra, 8)
+						),
+					);
+				}
+			}
+
+			if Added {
+				Out.Error(
+					"baseline not updated",
+					"removal-only ratchet: --UpdateBaseline never adds site allowances; fix the new sites or add a `swallow-policy: justified` marker for real disposal",
+				);
+
+				return Out;
+			}
+		}
+
 		let mut Rules = serde_json::Map::new();
 
 		for Rule in Rule::All {
+			let Existing_Rule =
+				Existing.as_ref().and_then(|Data| Data.Rules.get(Rule.Name()));
+
+			let Justification = Existing_Rule
+				.map(|(Justification, ..)| Justification.clone())
+				.filter(|Each| !Each.trim().is_empty())
+				.unwrap_or_else(|| Rule.Justification().to_string());
+
+			let Expires = Existing_Rule
+				.map(|(_, Expires, _)| Expires.clone())
+				.filter(|Each| !Each.trim().is_empty())
+				.unwrap_or_else(|| Default_Expiry.to_string());
+
 			Rules.insert(
 				Rule.Name().to_string(),
 				serde_json::json!({
 					"Count": Counts.get(&Rule).copied().unwrap_or(0),
-					"Justification": Rule.Justification(),
+					"Justification": Justification,
+					"Expires": Expires,
 				}),
 			);
 		}
 
+		let mut Sites:Vec<serde_json::Value> = Vec::new();
+
+		for (Key, Findings) in &Current {
+			for (Index, Finding) in Findings.iter().enumerate() {
+				let Existing_Site = Allowed
+					.get(Key)
+					.and_then(|Entries| Entries.get(Index).copied());
+
+				let Justification = Existing_Site
+					.map(|Each| Each.Justification.clone())
+					.filter(|Each| !Each.trim().is_empty())
+					.unwrap_or_else(|| {
+						format!(
+							"Legacy allowance in {}: {}",
+							Finding.Path,
+							Finding.Rule.Justification()
+						)
+					});
+
+				let Expires = Existing_Site
+					.map(|Each| Each.Expires.clone())
+					.filter(|Each| !Each.trim().is_empty())
+					.unwrap_or_else(|| Default_Expiry.to_string());
+
+				Sites.push(serde_json::json!({
+					"Rule": Finding.Rule.Name(),
+					"Path": Finding.Path,
+					"Line": Finding.Line,
+					"Fingerprint": Finding.Fingerprint,
+					"Justification": Justification,
+					"Expires": Expires,
+				}));
+			}
+		}
+
 		let Value = serde_json::json!({
 			"GeneratedBy": "Maintain Validate --Only silent-failure --UpdateBaseline",
-			"Note": "Per-rule counts for the silent-failure ratchet. Each entry carries an explicit justification; a count above baseline fails, a lower count is progress and --UpdateBaseline locks it in.",
-			"Schema": 1,
+			"Note": "Schema 2 removal-only site allowlist for the silent-failure ratchet. Each site carries Rule, Path, Line, a content Fingerprint, an explicit Justification and an explicit Expires calendar date (UTC). An unmatched or excess current finding fails even when aggregate counts are equal. --UpdateBaseline only shrinks buckets, refreshes Line locations and preserves existing justifications and expiries; it never adds new site fingerprints.",
+			"Schema": Baseline_Schema,
+			"Policy": "removal-only",
+			"Default_Expiry": Default_Expiry,
 			"Rules": serde_json::Value::Object(Rules),
+			"Sites": Sites,
 		});
 
 		match Write_JSON(&Baseline_Path, &Value) {
@@ -584,73 +1084,27 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		return Out;
 	}
 
-	let mut Baseline:BTreeMap<String, (usize, String)> = BTreeMap::new();
-
-	if Is_File(&Baseline_Path) {
-		match Read_JSON(&Baseline_Path) {
-			Ok(Value) => {
-				if let Some(Rules) =
-					Value.get("Rules").and_then(serde_json::Value::as_object)
-				{
-					for (Name, Entry) in Rules {
-						let Count = Entry
-							.get("Count")
-							.and_then(serde_json::Value::as_u64)
-							.map(|Each| Each as usize);
-
-						let Justification = Entry
-							.get("Justification")
-							.and_then(serde_json::Value::as_str)
-							.unwrap_or("")
-							.to_string();
-
-						match Count {
-							Some(Count) => {
-								Baseline.insert(
-									Name.clone(),
-									(Count, Justification),
-								);
-							},
-
-							None => {
-								Out.Error(
-									"parse ratchet baseline",
-									&format!(
-										"{Baseline_Relative}: rule {Name} has no integer Count"
-									),
-								)
-							},
-						}
-					}
-				} else {
-					Out.Error(
-						"parse ratchet baseline",
-						&format!("{Baseline_Relative} has no `Rules` object"),
-					);
-				}
-			},
-
-			Err(Error) => Out.Error("parse ratchet baseline", &Error),
-		}
-	} else {
+	let Some(Data) = &Existing else {
 		Out.Error(
 			"ratchet baseline",
 			&format!(
-				"{Baseline_Relative} is missing; run `Maintain Validate --Only silent-failure --UpdateBaseline`"
+				"{Baseline_Relative} is missing; run `Maintain Validate --Only silent-failure --UpdateBaseline` to seed the site allowlist"
 			),
 		);
-	}
+
+		return Out;
+	};
 
 	for Rule in Rule::All {
-		let Count = Counts.get(&Rule).copied().unwrap_or(0);
-
 		let Name = Rule.Name();
 
-		let Some((Allowed, Justification)) = Baseline.get(Name) else {
+		let Some((Justification, Expires, Recorded_Count)) =
+			Data.Rules.get(Name)
+		else {
 			Out.Error(
 				"ratchet baseline",
 				&format!(
-					"rule {Name} is missing from {Baseline_Relative}; add an explicit justification and count"
+					"rule {Name} is missing from {Baseline_Relative}; add an explicit justification, expiry and site allowlist"
 				),
 			);
 
@@ -664,39 +1118,151 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					"rule {Name} in {Baseline_Relative} has no explicit Justification; unexplained allowances are not allowed"
 				),
 			);
+		}
 
+		if !Is_ISO_Date(Expires) {
+			Out.Error(
+				"ratchet baseline",
+				&format!(
+					"rule {Name} in {Baseline_Relative} has no valid Expires (YYYY-MM-DD); unexplained allowances are not allowed"
+				),
+			);
+		} else if Is_Expired(Expires, &Today) {
+			Out.Error(
+				&format!("ratchet {Name} expired"),
+				&format!(
+					"the baseline allowance for rule {Name} expired on {Expires} (today {Today}); burn down the sites or renew the expiry with an explicit justification"
+				),
+			);
+		}
+
+		let Site_Count =
+			Data.Sites.iter().filter(|Each| Each.Rule == Rule).count();
+
+		if *Recorded_Count != Site_Count {
+			Out.Error(
+				"ratchet baseline",
+				&format!(
+					"rule {Name} records Count {Recorded_Count} but {Site_Count} site entries exist in {Baseline_Relative}; run `Maintain Validate --Only silent-failure --UpdateBaseline` after removing debt"
+				),
+			);
+		}
+	}
+
+	for Site in &Data.Sites {
+		if Site.Justification.trim().is_empty() {
+			Out.Error(
+				"ratchet baseline",
+				&format!(
+					"site {}:{} ({}) in {Baseline_Relative} has no explicit Justification; unexplained allowances are not allowed",
+					Site.Path,
+					Site.Line,
+					Site.Rule.Name()
+				),
+			);
+		}
+
+		if !Is_ISO_Date(&Site.Expires) {
+			Out.Error(
+				"ratchet baseline",
+				&format!(
+					"site {}:{} ({}) in {Baseline_Relative} has no valid Expires (YYYY-MM-DD)",
+					Site.Path,
+					Site.Line,
+					Site.Rule.Name()
+				),
+			);
+		} else if Is_Expired(&Site.Expires, &Today) {
+			Out.Error(
+				&format!("ratchet {} expired", Site.Rule.Name()),
+				&format!(
+					"the site allowance at {}:{} expired on {} (today {Today}); fix the site or renew the expiry with an explicit justification",
+					Site.Path, Site.Line, Site.Expires
+				),
+			);
+		}
+	}
+
+	let mut Regressed:BTreeSet<Rule> = BTreeSet::new();
+
+	let mut Reduced:BTreeSet<Rule> = BTreeSet::new();
+
+	for (Key, Findings) in &Current {
+		let Allowed_Count = Allowed.get(Key).map(Vec::len).unwrap_or(0);
+
+		if Findings.len() > Allowed_Count {
+			Regressed.insert(Key.0);
+
+			let Extra:Vec<String> = Findings
+				.iter()
+				.skip(Allowed_Count)
+				.map(|Each| format!("{}:{}", Each.Path, Each.Line))
+				.collect();
+
+			Out.Error(
+				&format!("ratchet {} regressed", Key.0.Name()),
+				&format!(
+					"{} occurrence(s) > baseline {} (+{}) in {} at fingerprint {}; {}; new site(s): {}",
+					Findings.len(),
+					Allowed_Count,
+					Findings.len() - Allowed_Count,
+					Key.1,
+					Key.2,
+					Key.0.Hint(),
+					Sample(&Extra, 8)
+				),
+			);
+		} else if Findings.len() < Allowed_Count {
+			Reduced.insert(Key.0);
+
+			Out.Info(
+				&format!("ratchet {}", Key.0.Name()),
+				&format!(
+					"debt reduced in {}: {} < baseline {}; run `Maintain Validate --Only silent-failure --UpdateBaseline` to lock it in",
+					Key.1,
+					Findings.len(),
+					Allowed_Count
+				),
+			);
+		}
+	}
+
+	for (Key, Entries) in &Allowed {
+		if !Current.contains_key(Key) {
+			Reduced.insert(Key.0);
+
+			Out.Info(
+				&format!("ratchet {}", Key.0.Name()),
+				&format!(
+					"debt removed in {}: baseline allowance of {} site(s) is no longer present (fingerprint {}); run `Maintain Validate --Only silent-failure --UpdateBaseline` to lock it in",
+					Key.1,
+					Entries.len(),
+					Key.2
+				),
+			);
+		}
+	}
+
+	for Rule in Rule::All {
+		if Regressed.contains(&Rule) || Reduced.contains(&Rule) {
 			continue;
 		}
 
-		let Allowed = *Allowed;
+		let Count = Counts.get(&Rule).copied().unwrap_or(0);
 
-		if Count > Allowed {
-			let Samples = Samples.get(&Rule).cloned().unwrap_or_default();
+		let Allowed_Count =
+			Data.Sites.iter().filter(|Each| Each.Rule == Rule).count();
 
-			Out.Error(
-				&format!("ratchet {Name} regressed"),
-				&format!(
-					"{Count} occurrence(s) > baseline {Allowed} (+{}); {}; samples: {}",
-					Count - Allowed,
-					Rule.Hint(),
-					Sample(&Samples, 8)
-				),
+		if Count == Allowed_Count {
+			Out.Pass(
+				&format!("ratchet {} unchanged ({Count})", Rule.Name()),
+				"",
 			);
-		} else if Count < Allowed {
-			Out.Info(
-				&format!("ratchet {Name}"),
-				&format!(
-					"debt reduced: {Count} < baseline {Allowed}; run `Maintain Validate --Only silent-failure --UpdateBaseline` to lock it in"
-				),
-			);
-		} else {
-			Out.Pass(&format!("ratchet {Name} unchanged ({Count})"), "");
 		}
 	}
 
 	Out
 }
-
 // ---------------------------------------------------------------------------
 // TypeScript / JavaScript (OXC AST)
 // ---------------------------------------------------------------------------
@@ -819,7 +1385,7 @@ fn Is_Noop_Statement(Statement:&Statement<'_>) -> bool {
 		},
 
 		Statement::BlockStatement(Block) => {
-			Classify_Catch_Statements(&Block.statements) != Catch_Class::Other
+			Classify_Catch_Statements(&Block.body) != Catch_Class::Other
 		},
 
 		_ => false,
@@ -853,8 +1419,8 @@ fn Classify_Catch_Statements(Statements:&[Statement<'_>]) -> Catch_Class {
 }
 
 fn Is_Disposal_Block(Block:&BlockStatement<'_>) -> bool {
-	!Block.statements.is_empty()
-		&& Block.statements.iter().all(|Statement| {
+	!Block.body.is_empty()
+		&& Block.body.iter().all(|Statement| {
 			matches!(
 				Statement,
 				Statement::ExpressionStatement(Expression)
@@ -877,14 +1443,23 @@ struct Silent_TypeScript_Visitor<'t> {
 
 impl<'t> Silent_TypeScript_Visitor<'t> {
 	fn Add(&mut self, Rule:Rule, Offset:usize, Detail:&str) {
+		let Line = Line_At(self.Text, Offset);
+
+		let Line_Text =
+			self.Text.lines().nth(Line.saturating_sub(1)).unwrap_or("");
+
+		let Fingerprint = Site_Fingerprint(Rule, &self.Relative, Line_Text);
+
 		self.Findings.push(Finding {
 			Rule,
 
 			Path:self.Relative.clone(),
 
-			Line:Line_At(self.Text, Offset),
+			Line,
 
 			Detail:Detail.to_string(),
+
+			Fingerprint,
 		});
 	}
 
@@ -986,7 +1561,7 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 
 	fn visit_try_statement(&mut self, It:&TryStatement<'a>) {
 		if let Some(Handler) = &It.handler {
-			let Class = Classify_Catch_Statements(&Handler.body.statements);
+			let Class = Classify_Catch_Statements(&Handler.body.body);
 
 			if Class != Catch_Class::Other {
 				let Justified = self.Marker_In_Span(
@@ -1456,6 +2031,11 @@ fn Scan_Rust_List(
 				return;
 			}
 
+			let Line_Text =
+				Lines.get(Line.saturating_sub(1)).copied().unwrap_or("");
+
+			let Fingerprint = Site_Fingerprint(Rule, Relative, Line_Text);
+
 			Findings.push(Finding {
 				Rule,
 
@@ -1464,6 +2044,8 @@ fn Scan_Rust_List(
 				Line,
 
 				Detail:Detail.to_string(),
+
+				Fingerprint,
 			});
 		};
 
@@ -1709,9 +2291,207 @@ mod Test {
 
 		assert_eq!(Findings.len(), 2, "{Findings:?}");
 	}
+
+	#[test]
+	fn site_fingerprints_are_content_stable_and_whitespace_normalized() {
+		let First = Site_Fingerprint(
+			Rule::Empty_Catch,
+			"Element/Sky/Source/A.ts",
+			"} catch {}",
+		);
+
+		let Spaced = Site_Fingerprint(
+			Rule::Empty_Catch,
+			"Element/Sky/Source/A.ts",
+			"    }   catch {}   ",
+		);
+
+		let Other_File = Site_Fingerprint(
+			Rule::Empty_Catch,
+			"Element/Sky/Source/B.ts",
+			"} catch {}",
+		);
+
+		let Other_Line = Site_Fingerprint(
+			Rule::Empty_Catch,
+			"Element/Sky/Source/A.ts",
+			"} catch { return; }",
+		);
+
+		assert_eq!(First, Spaced);
+
+		assert_ne!(First, Other_File);
+
+		assert_ne!(First, Other_Line);
+
+		assert_eq!(First.len(), 16);
+	}
+
+	#[test]
+	fn expiry_dates_require_iso_shape_and_reject_past_days() {
+		assert!(Is_ISO_Date("2027-06-30"));
+
+		assert!(!Is_ISO_Date("2027-6-30"));
+
+		assert!(!Is_ISO_Date("2027-13-01"));
+
+		assert!(!Is_ISO_Date(""));
+
+		assert!(!Is_Expired("2027-06-30", "2027-06-30"));
+
+		assert!(!Is_Expired("2027-06-30", "2026-12-28"));
+
+		assert!(Is_Expired("2026-12-27", "2026-12-28"));
+	}
+
+	#[test]
+	fn site_ratchet_rejects_same_count_relocation_and_only_shrinks() {
+		let Fixture = std::env::temp_dir().join(format!(
+			"land-silent-failure-{}-{}",
+			std::process::id(),
+			std::time::SystemTime::now()
+				.duration_since(std::time::UNIX_EPOCH)
+				.map(|Each| Each.as_nanos())
+				.unwrap_or(0)
+		));
+
+		let Source_Directory = Fixture.join("Element/Sky/Source");
+
+		std::fs::create_dir_all(&Source_Directory).expect("fixture directory");
+
+		let Sample = Source_Directory.join("Sample.ts");
+
+		std::fs::write(
+			&Sample,
+			"try { Run(); } catch {}\ntry { Open(); } catch {}\n",
+		)
+		.expect("fixture source");
+
+		let Options = Options::Struct {
+			Root:Some(Fixture.clone()),
+			..Options::Struct::default()
+		};
+
+		let Update = Options::Struct {
+			Root:Some(Fixture.clone()),
+			Update_Baseline:true,
+			..Options::Struct::default()
+		};
+
+		let Missing = Run(&Options);
+
+		assert!(Missing.Counts().Error > 0, "a missing baseline must fail");
+
+		let Seeded = Run(&Update);
+
+		assert_eq!(Seeded.Counts().Error, 0, "{:?}", Seeded.Results);
+
+		let Clean = Run(&Options);
+
+		assert_eq!(Clean.Counts().Error, 0, "{:?}", Clean.Results);
+
+		std::fs::write(
+			&Sample,
+			"try { Run(); } catch {}\ntry { Changed(); } catch {}\n",
+		)
+		.expect("relocated source");
+
+		let Relocated = Run(&Options);
+
+		assert!(
+			Relocated.Counts().Error > 0,
+			"same-count relocation must fail: {:?}",
+			Relocated.Results
+		);
+
+		let Refused = Run(&Update);
+
+		assert!(
+			Refused.Counts().Error > 0,
+			"update must refuse to add a new site: {:?}",
+			Refused.Results
+		);
+
+		std::fs::write(&Sample, "try { Run(); } catch {}\n")
+			.expect("reduced source");
+
+		let Reduced = Run(&Options);
+
+		assert_eq!(Reduced.Counts().Error, 0, "{:?}", Reduced.Results);
+
+		assert!(Reduced.Counts().Info > 0, "debt reduction must be reported");
+
+		let Shrunk = Run(&Update);
+
+		assert_eq!(Shrunk.Counts().Error, 0, "{:?}", Shrunk.Results);
+
+		let Locked = Run(&Options);
+
+		assert_eq!(Locked.Counts().Error, 0, "{:?}", Locked.Results);
+
+		std::fs::write(
+			&Sample,
+			"try { Run(); } catch {}\ntry { Open(); } catch {}\n",
+		)
+		.expect("regrown source");
+
+		let Regrown = Run(&Options);
+
+		assert!(
+			Regrown.Counts().Error > 0,
+			"a removed site cannot be added back: {:?}",
+			Regrown.Results
+		);
+
+		let Baseline_Text =
+			std::fs::read_to_string(Fixture.join(Baseline_Relative))
+				.expect("baseline readable");
+
+		let Expired_Text = Baseline_Text.replace(
+			"\"Expires\": \"2027-06-30\"",
+			"\"Expires\": \"2000-01-01\"",
+		);
+
+		std::fs::write(Fixture.join(Baseline_Relative), &Expired_Text)
+			.expect("expired baseline");
+
+		let Expired = Run(&Options);
+
+		assert!(
+			Expired.Counts().Error > 0,
+			"an expired allowance must fail: {:?}",
+			Expired.Results
+		);
+
+		let mut Unjustified_Value:serde_json::Value =
+			serde_json::from_str(&Baseline_Text).expect("baseline JSON");
+
+		Unjustified_Value["Sites"][0]["Justification"] = serde_json::json!("");
+
+		std::fs::write(
+			Fixture.join(Baseline_Relative),
+			serde_json::to_string_pretty(&Unjustified_Value)
+				.expect("unjustified baseline JSON"),
+		)
+		.expect("unjustified baseline");
+
+		let Unjustified = Run(&Options);
+
+		assert!(
+			Unjustified.Counts().Error > 0,
+			"a site without justification must fail: {:?}",
+			Unjustified.Results
+		);
+
+		let _ = std::fs::remove_dir_all(&Fixture);
+	}
 }
 
-use std::{collections::BTreeMap, path::Path};
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use proc_macro2::{Delimiter, TokenStream, TokenTree};
 use Syntactic::TypeScript::{

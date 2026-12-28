@@ -1,0 +1,309 @@
+//! # Build::Order::Tests: pure graph tests for the build-ordering owner
+//!
+//! ## Contract
+//!
+//! - Each test constructs the typed ownership rows directly (no filesystem or
+//!   `Target` writes) and checks one ordering, cycle or unowned-artifact rule.
+//!
+//! ## Limits
+//!
+//! - Pure graph tests only; root-level integration is exercised by the build
+//!   driver hook and `Ownership::Tests`.
+
+fn Producer_Row(
+	ID:&str,
+
+	Owner:&str,
+
+	Inputs:&[&str],
+
+	Outputs:&[&str],
+) -> Producer {
+	Producer {
+		ID:ID.to_string(),
+
+		Kind:String::from("Generator"),
+
+		Owner:Owner.to_string(),
+
+		Crate:format!("Library{Owner}"),
+
+		Producer:String::from("Test Producer"),
+
+		Source:String::from("Element/Maintain/Configuration/Source/Test.rs"),
+
+		Version:String::from("1"),
+
+		Schema:String::from("Land.Test/1"),
+
+		Certificate:String::new(),
+
+		Gate:String::from("Test"),
+
+		Regen:String::from("test"),
+
+		Policy:String::from("CheckedIn"),
+
+		Inputs:Inputs.iter().map(|Each| Each.to_string()).collect(),
+
+		Outputs:Outputs.iter().map(|Each| Each.to_string()).collect(),
+	}
+}
+
+fn Artifact_Row(Path:&str, Declared:bool) -> Artifact {
+	Artifact {
+		Path:Path.to_string(),
+
+		Kind:String::from(if Declared { "File" } else { "Unowned" }),
+
+		Owner:String::new(),
+
+		Crate:String::new(),
+
+		Host:String::from("Sky"),
+
+		Producer:String::new(),
+
+		Consumers:Vec::new(),
+
+		Storage:String::from("CheckedIn"),
+
+		Format:String::from("TypedTypeScript"),
+
+		Freshness:String::from("none"),
+
+		Certificate:String::new(),
+
+		Gate:String::new(),
+
+		Declared,
+
+		Exists:true,
+	}
+}
+
+fn Map_Of(Producers:Vec<Producer>, Artifacts:Vec<Artifact>) -> Map {
+	Map {
+		Schema:String::from("Land.Ownership/1"),
+
+		Generator:String::from("Test Ownership"),
+
+		Producers,
+
+		Artifacts,
+
+		Findings:Vec::new(),
+	}
+}
+
+#[test]
+fn Stages_Derive_Export_And_Legacy_Order_From_Declarations() {
+	let Legacy = Stages(Pipeline::Legacy, None).unwrap();
+
+	let Legacy_IDs:Vec<&str> =
+		Legacy.iter().map(|Each| Each.ID.as_str()).collect();
+
+	assert_eq!(Legacy_IDs, vec!["prepare", "execute", "size"]);
+
+	assert_eq!(Legacy[1].Depends_On, vec![String::from("prepare")]);
+
+	assert_eq!(Legacy[2].Depends_On, vec![String::from("execute")]);
+
+	let Export = Stages(Pipeline::Export, None).unwrap();
+
+	let Export_IDs:Vec<&str> =
+		Export.iter().map(|Each| Each.ID.as_str()).collect();
+
+	assert_eq!(
+		Export_IDs,
+		vec![
+			"resolve", "facts", "derive", "compile", "stage", "build",
+			"package", "verify", "settle",
+		]
+	);
+
+	assert!(Export.iter().find(|Each| Each.ID == "resolve").unwrap().Read_Only);
+
+	assert!(
+		!Export.iter().find(|Each| Each.ID == "compile").unwrap().Read_Only
+	);
+}
+
+#[test]
+fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
+	let Map = Map_Of(
+		vec![
+			Producer_Row(
+				"B",
+				"Maintain",
+				&["Element/Sky/Source/Generated/X.ts"],
+				&["Element/Sky/Source/Generated/Y.ts"],
+			),
+			Producer_Row(
+				"A",
+				"Maintain",
+				&["Element/Maintain/Model/Generation.json"],
+				&["Element/Sky/Source/Generated/X.ts"],
+			),
+			Producer_Row(
+				"Maintain.Provenance",
+				"Maintain",
+				&[
+					"Element/Maintain/Model/Generation.json",
+					"Element/Maintain/Configuration/Source/Provenance",
+				],
+				&[],
+			),
+		],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	assert!(Graph.Findings.iter().all(|Each| !Each.Blocking));
+
+	let Rank_A = Graph.Rank_Of("A").unwrap();
+
+	let Rank_B = Graph.Rank_Of("B").unwrap();
+
+	let Rank_P = Graph.Rank_Of("Maintain.Provenance").unwrap();
+
+	assert!(Rank_A < Rank_B);
+
+	assert!(Rank_B < Rank_P);
+
+	let Preferred:Vec<String> = ["B", "A", "Maintain.Provenance"]
+		.iter()
+		.map(|Each| Each.to_string())
+		.collect();
+
+	assert_eq!(
+		Sort_Producers(&Graph, &Preferred),
+		vec![
+			String::from("A"),
+			String::from("B"),
+			String::from("Maintain.Provenance"),
+		]
+	);
+}
+
+#[test]
+fn Build_Maps_Facts_And_Derive_Producers_To_Stages() {
+	let Map = Map_Of(
+		vec![
+			Producer_Row(
+				"Rest.Fact.TauriConfig",
+				"Rest",
+				&["Element/Mountain/tauri.conf.json"],
+				&["Target/Knowledge.redb"],
+			),
+			Producer_Row(
+				"Maintain.Codegen.Product",
+				"Maintain",
+				&["Element/Sky/Public/product.json"],
+				&["Element/Sky/Public/product.json"],
+			),
+		],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	let Export = Graph.Stage_Order(Pipeline::Export);
+
+	let Facts = Export.iter().find(|Each| Each.ID == "facts").unwrap();
+
+	let Derive = Export.iter().find(|Each| Each.ID == "derive").unwrap();
+
+	assert!(Facts.Producers.iter().any(|Each| Each == "Rest.Fact.TauriConfig"));
+
+	assert!(
+		Derive.Producers.iter().any(|Each| Each == "Maintain.Codegen.Product")
+	);
+}
+
+#[test]
+fn Check_Refuses_Producer_Cycle() {
+	let Map = Map_Of(
+		vec![
+			Producer_Row(
+				"Maintain.Test.A",
+				"Maintain",
+				&["Element/Sky/Source/Generated/B.ts"],
+				&["Element/Sky/Source/Generated/A.ts"],
+			),
+			Producer_Row(
+				"Maintain.Test.B",
+				"Maintain",
+				&["Element/Sky/Source/Generated/A.ts"],
+				&["Element/Sky/Source/Generated/B.ts"],
+			),
+		],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	assert!(Graph.Findings.iter().any(|Each| {
+		Each.Kind == Finding_Cycle && Each.Blocking && Each.Layer == "Producer"
+	}));
+
+	let Error = Check_Map(&Map).unwrap_err();
+
+	assert!(Error.contains("cycle"), "{Error}");
+}
+
+#[test]
+fn Check_Refuses_Unowned_Generated_Input() {
+	let Map = Map_Of(
+		vec![Producer_Row(
+			"Maintain.Test.Writer",
+			"Maintain",
+			&["Element/Sky/Source/Generated/Unowned.ts"],
+			&["Element/Sky/Source/Generated/Owned.ts"],
+		)],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	assert!(Graph.Findings.iter().any(|Each| {
+		Each.Kind == Finding_Unowned_Artifact
+			&& Each.Blocking
+			&& Each.Subject == "Maintain.Test.Writer"
+	}));
+
+	let Error = Check_Map(&Map).unwrap_err();
+
+	assert!(Error.contains("UnownedArtifact"), "{Error}");
+
+	assert!(
+		Error.contains("Element/Sky/Source/Generated/Unowned.ts"),
+		"{Error}"
+	);
+}
+
+#[test]
+fn Check_Ratchets_Known_Legacy_Unowned_Input() {
+	let Path = "Element/Rest/Generated/Fact/manifest.json";
+
+	let Map = Map_Of(
+		vec![Producer_Row("Maintain.RestFacts", "Maintain", &[Path], &[])],
+		vec![Artifact_Row(Path, false)],
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	assert!(Graph.Findings.iter().any(|Each| {
+		Each.Kind == Finding_Unowned_Artifact
+			&& !Each.Blocking
+			&& Each.Detail.contains("ratcheted legacy")
+	}));
+
+	assert!(Graph.Accepts());
+
+	assert!(Check_Map(&Map).is_ok());
+}
+
+use super::*;
+use crate::Ownership::Model::{Artifact, Map, Producer};

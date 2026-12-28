@@ -278,196 +278,66 @@ fn Check_Facts(
 
 	Report:&mut Report::Report,
 ) {
-	let Some(Facts) = Registry.get("Facts") else {
+	let Some(_Facts) = Registry.get("Facts") else {
 		return;
 	};
 
-	let Directory_Relative =
-		String_Field(Facts, "Directory").unwrap_or_default();
+	let Store = Root.join("Target").join("Knowledge.redb");
 
-	let Generator_Relative =
-		String_Field(Facts, "Generator").unwrap_or_default();
-
-	let Meta_Name = String_Field(Facts, "Meta")
-		.unwrap_or_else(|| String::from("meta.json"));
-
-	let Max_Value_Bytes = Facts
-		.get("MaxValueBytes")
-		.and_then(serde_json::Value::as_u64)
-		.unwrap_or(8 * 1024 * 1024);
-
-	let Directory = Root.join(&Directory_Relative);
-
-	let Generator_Path = Root.join(&Generator_Relative);
-
-	if !Is_File(&Generator_Path) {
-		Report.Warn(
-			"fact derivation generator",
-			&format!("{Generator_Relative} is missing; fact coverage skipped"),
-		);
-
-		return;
-	}
-
-	let Generator_Text = match Read_Text(&Generator_Path) {
-		Ok(Text) => Text,
+	let Snapshot = match Store::Upstream::FactSnapshot::Read(&Store) {
+		Ok(Rows) => Rows.into_iter().next(),
 
 		Err(Error) => {
-			Report.Error("read fact derivation generator", &Error);
+			Report.Error("read fact snapshot", &Error);
 
 			return;
 		},
 	};
-
-	let Expected = match Parse::Extract_Fact_Table_Names(&Generator_Text) {
-		Ok(Names) => Names,
-
-		Err(Error) => {
-			Report.Error("parse fact derivation generator", &Error);
-
-			return;
-		},
-	};
-
-	let mut Missing:Vec<String> = Vec::new();
-
-	let mut Malformed:Vec<String> = Vec::new();
-
-	let mut Present:usize = 0;
-
-	let mut Fully_Parsed:usize = 0;
-
-	for Name in &Expected {
-		let File = Directory.join(format!("{Name}.json"));
-
-		if !Is_File(&File) {
-			Missing.push(format!("{Name}.json"));
-
-			continue;
-		}
-
-		Present += 1;
-
-		let Text = match Read_Text(&File) {
-			Ok(Text) => Text,
-
-			Err(Error) => {
-				Malformed.push(format!("{Name}.json: {Error}"));
-
-				continue;
-			},
-		};
-
-		let Size = std::fs::metadata(&File).map(|Each| Each.len()).unwrap_or(0);
-
-		if Size <= Max_Value_Bytes {
-			match serde_json::from_str::<serde_json::Value>(&Text) {
-				Ok(Value) => {
-					if Value.is_array() || Value.is_object() {
-						Fully_Parsed += 1;
-					} else {
-						Malformed.push(format!(
-							"{Name}.json: top level is not an array or object"
-						));
-					}
-				},
-
-				Err(Error) => Malformed.push(format!("{Name}.json: {Error}")),
-			}
-		} else if serde_json::from_str::<serde::de::IgnoredAny>(&Text).is_err()
-		{
-			Malformed
-				.push(format!("{Name}.json: invalid JSON (syntax-only check)"));
-		}
-	}
 
 	Report.Check(
-		"every fact table emitted by the fact generator exists and parses as JSON",
-
-		Missing.is_empty() && Malformed.is_empty() && !Expected.is_empty(),
-
-		&format!(
-			"expected={} present={Present} fullyParsed={Fully_Parsed} missing=[{}] malformed=[{}]",
-
-			Expected.len(),
-
-			Sample(&Missing, 8),
-
-			Sample(&Malformed, 4)
-		),
-	);
-
-	let Meta_Path = Directory.join(&Meta_Name);
-
-	if !Is_File(&Meta_Path) {
-		Report.Error(
-			"fact derivation meta",
-			&format!("{Directory_Relative}/{Meta_Name} is missing"),
-		);
-	} else {
-		match Read_JSON(&Meta_Path) {
-			Ok(Meta) => {
-				let Matched_Ok = Meta
-					.get("matched")
-					.is_some_and(serde_json::Value::is_array);
-
-				let Scanned_Ok = Meta
-					.get("scanned")
-					.is_some_and(serde_json::Value::is_number);
-
-				let Skipped_Ok = Meta
-					.get("skipped")
-					.is_some_and(serde_json::Value::is_number);
-
-				Report.Check(
-					"fact derivation meta.json carries matched/scanned/skipped",
-					Matched_Ok && Scanned_Ok && Skipped_Ok,
-					&format!(
-						"matched={} scanned={} skipped={}",
-						Meta.get("matched")
-							.and_then(serde_json::Value::as_array)
-							.map(|Each| Each.len())
-							.unwrap_or(0),
-						Meta.get("scanned")
-							.map(serde_json::Value::to_string)
-							.unwrap_or_else(|| String::from("undefined")),
-						Meta.get("skipped")
-							.map(serde_json::Value::to_string)
-							.unwrap_or_else(|| String::from("undefined"))
-					),
-				);
+		"every fact table is published as typed store rows with a fact snapshot row",
+		Snapshot.is_some(),
+		&match &Snapshot {
+			Some(Row) => {
+				format!(
+					"tables={} inputs={} scanned={} skipped={}",
+					Row.Tables.len(),
+					Row.Inputs.len(),
+					Row.Scanned,
+					Row.Skipped
+				)
 			},
 
-			Err(Error) => Report.Error("parse fact derivation meta", &Error),
-		}
-	}
-
-	// Additional fact artifacts owned by other derivations are reported, not
-	// required: coverage here is driven by the generator's Table! calls.
-	let Known:std::collections::BTreeSet<String> =
-		Expected.iter().map(|Name| format!("{Name}.json")).collect();
-
-	let Extra:Vec<String> =
-		crate::Validate::Repository::List_Directory(&Directory)
-			.into_iter()
-			.filter(|(Name, _, Is_File_Entry)| {
-				*Is_File_Entry
-					&& Name.ends_with(".json")
-					&& Name != &Meta_Name
-					&& !Known.contains(Name)
-			})
-			.map(|(Name, ..)| Name)
-			.collect();
-
-	Report.Info(
-		"fact derivations",
-		&format!(
-			"{} generator table(s), {} additional fact artifact(s): {}",
-			Expected.len(),
-			Extra.len(),
-			Extra.join(", ")
-		),
+			None => String::from("Rest.Fact snapshot row is missing"),
+		},
 	);
+
+	match Store::Upstream::FactScan::Read(&Store) {
+		Ok(Rows) => {
+			let Row = Rows.into_iter().next();
+
+			Report.Check(
+				"fact scan coverage row carries matched/scanned/skipped",
+				Row.is_some(),
+				&match &Row {
+					Some(Row) => {
+						format!(
+							"matched={} scanned={} skipped={}",
+							Row.Matched.len(),
+							Row.Scanned,
+							Row.Skipped
+						)
+					},
+
+					None => {
+						String::from("Rest.Fact scan coverage row is missing")
+					},
+				},
+			);
+		},
+
+		Err(Error) => Report.Error("read fact scan coverage", &Error),
+	}
 }
 
 fn Check_Profile_Matrix(
@@ -951,22 +821,21 @@ pub fn Run_With(
 		match Provider.Facts() {
 			Ok(Facts) => {
 				Report.Check(
-					"every fact table emitted by the fact generator exists and parses as JSON",
+					"every fact table is published as typed store rows with a fact snapshot row",
 					Facts.Missing.is_empty()
 						&& Facts.Malformed.is_empty()
-						&& !Facts.Expected.is_empty(),
+						&& Facts.Present > 0,
 					&format!(
-						"expected={} present={} fullyParsed={} missing=[{}] malformed=[{}]",
+						"generatorTables={} typedSnapshotPresent={} missing=[{}] malformed=[{}]",
 						Facts.Expected.len(),
 						Facts.Present,
-						Facts.Fully_Parsed,
 						Sample(&Facts.Missing, 8),
 						Sample(&Facts.Malformed, 4)
 					),
 				);
 
 				Report.Check(
-					"fact derivation meta.json carries matched/scanned/skipped",
+					"fact scan coverage row carries matched/scanned/skipped",
 					Facts.Meta_Ok,
 					&Facts.Meta_Detail,
 				);

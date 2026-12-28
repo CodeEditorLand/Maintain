@@ -150,6 +150,8 @@ impl Context {
 struct State {
 	Generated_At:String,
 
+	Scenario_ID:String,
+
 	Environment:Option<BTreeMap<String, String>>,
 
 	Gate:Option<ProductionParity::Environment::Gate>,
@@ -172,15 +174,27 @@ struct State {
 
 	Fixtures:Vec<Fixture::Workspace>,
 
+	Git_Fixtures:Vec<Fixture::Git::Repository>,
+
+	Git_Index:BTreeMap<String, usize>,
+
 	Leases:Vec<Fixture::Lease>,
+
+	Observations:BTreeMap<String, Value>,
+
+	Outcomes:Vec<Assertion::Outcome>,
+
+	Log_Directory:Option<PathBuf>,
 
 	Artifacts:BTreeMap<String, Value>,
 }
 
 impl State {
-	fn New(Generated_At:String) -> Self {
+	fn New(Generated_At:String, Scenario_ID:String) -> Self {
 		Self {
 			Generated_At,
+
+			Scenario_ID,
 
 			Environment:None,
 
@@ -204,7 +218,17 @@ impl State {
 
 			Fixtures:Vec::new(),
 
+			Git_Fixtures:Vec::new(),
+
+			Git_Index:BTreeMap::new(),
+
 			Leases:Vec::new(),
+
+			Observations:BTreeMap::new(),
+
+			Outcomes:Vec::new(),
+
+			Log_Directory:None,
 
 			Artifacts:BTreeMap::new(),
 		}
@@ -212,6 +236,8 @@ impl State {
 
 	/// Releases every resource in reverse acquisition order.
 	fn Cleanup(&mut self) {
+		self.Git_Fixtures.clear();
+
 		self.Leases.clear();
 
 		self.Fixtures.clear();
@@ -279,6 +305,319 @@ fn Skip(Detail:String) -> Outcome {
 	Outcome { Status:Status::Skip, Detail:Some(Detail), Error:None }
 }
 
+/// Parses `KEY=VALUE;KEY2=VALUE2` (semicolon or newline separated) into
+/// explicit environment entries; a malformed entry is refused.
+fn Parse_Environment(Text:&str) -> Result<Vec<(String, String)>, String> {
+	let mut Entries:Vec<(String, String)> = Vec::new();
+
+	for Part in Text.split(|Character| Character == ';' || Character == '\n') {
+		let Trimmed = Part.trim();
+
+		if Trimmed.is_empty() {
+			continue;
+		}
+
+		let Some((Key, Value)) = Trimmed.split_once('=') else {
+			return Err(format!(
+				"environment entry `{Trimmed}` must be KEY=VALUE"
+			));
+		};
+
+		let Key = Key.trim();
+
+		if Key.is_empty() {
+			return Err(format!("environment entry `{Trimmed}` needs a key"));
+		}
+
+		Entries.push((Key.to_string(), Value.trim().to_string()));
+	}
+
+	Ok(Entries)
+}
+
+/// Splits a comma-separated path list for Git stage/unstage.
+fn Parse_Paths(Text:&str) -> Vec<String> {
+	Text.split(',')
+		.map(str::trim)
+		.filter(|Item| !Item.is_empty())
+		.map(str::to_string)
+		.collect()
+}
+
+/// Sanitizes one log file name component.
+fn Sanitize_File_Name(Text:&str) -> String {
+	let Clean:String = Text
+		.chars()
+		.map(|Character| {
+			if Character.is_ascii_alphanumeric()
+				|| Character == '-'
+				|| Character == '_'
+			{
+				Character
+			} else {
+				'-'
+			}
+		})
+		.collect();
+
+	if Clean.is_empty() { String::from("scenario") } else { Clean }
+}
+
+/// Parses the optional `assertions` JSON argument of one step.
+fn Assertions_Argument(
+	Step:&Step,
+
+	Context:&Context,
+) -> Result<Option<Vec<Assertion::Assertion>>, String> {
+	match Arg(Step, Context, "assertions") {
+		Some(Text) if !Text.trim().is_empty() => {
+			Assertion::Parse_List(&Text).map(Some)
+		},
+
+		_ => Ok(None),
+	}
+}
+
+/// Writes one outcome document as pretty JSON with a trailing newline.
+fn Write_Outcome(Outcome:&Assertion::Outcome, At:&Path) -> Result<(), String> {
+	let mut Text = serde_json::to_string_pretty(Outcome)
+		.map_err(|Error| format!("outcome JSON: {Error}"))?;
+
+	Text.push('\n');
+
+	Hosted::File::WriteAtomic::Fn(At, &Text)
+}
+
+/// Evaluates the typed rules, records the outcome and writes it when the step
+/// names an `output` path. `Base_Matched` carries the legacy `expect`
+/// verdict so a typed assertion can never turn a failed legacy expectation
+/// into a pass.
+fn Evaluate_Assertions(
+	Step:&Step,
+
+	Context:&Context,
+
+	State:&mut State,
+
+	Actual:&Value,
+
+	Observation:Option<&str>,
+
+	Rules:&[Assertion::Assertion],
+
+	Base_Matched:bool,
+
+	Detail:&str,
+) -> Outcome {
+	let Outcome = Assertion::Evaluate_Outcome(
+		Actual,
+		Rules,
+		&State.Scenario_ID,
+		&Step.ID,
+		Observation,
+	);
+
+	let Assertions_Pass = Outcome.Summary.Failed == 0;
+
+	let Combined = format!("{Detail}; {}", Assertion::Summary_Text(&Outcome));
+
+	let Passed = Base_Matched && Assertions_Pass;
+
+	State.Outcomes.push(Outcome.clone());
+
+	if let Some(Output) =
+		Arg(Step, Context, "output").filter(|Value| !Value.is_empty())
+	{
+		if let Err(Text) = Write_Outcome(&Outcome, Path::new(&Output)) {
+			return Error(Text);
+		}
+	}
+
+	if Passed { Pass(Combined) } else { Fail(Combined) }
+}
+
+/// Applies the optional typed assertions to one observation after the legacy
+/// expectation already decided `Base_Matched`.
+fn Apply_Assertions(
+	Step:&Step,
+
+	Context:&Context,
+
+	State:&mut State,
+
+	Actual:&Value,
+
+	Observation:Option<&str>,
+
+	Base_Matched:bool,
+
+	Detail:&str,
+) -> Outcome {
+	match Assertions_Argument(Step, Context) {
+		Ok(Some(Rules)) => {
+			Evaluate_Assertions(
+				Step,
+				Context,
+				State,
+				Actual,
+				Observation,
+				&Rules,
+				Base_Matched,
+				Detail,
+			)
+		},
+
+		Ok(None) => {
+			if Base_Matched {
+				Pass(Detail.to_string())
+			} else {
+				Fail(Detail.to_string())
+			}
+		},
+
+		Err(Text) => Error(Text),
+	}
+}
+
+/// Whether a JSON value is truthy for observer readiness polling.
+fn Is_Ready(Value:&Value) -> bool {
+	match Value {
+		Value::Null => false,
+
+		Value::Bool(Flag) => *Flag,
+
+		Value::Number(Number) => {
+			Number.as_f64().map(|Value| Value != 0.0).unwrap_or(false)
+		},
+
+		Value::String(Text) => !Text.is_empty(),
+
+		Value::Array(Items) => !Items.is_empty(),
+
+		Value::Object(Map) => !Map.is_empty(),
+	}
+}
+
+/// The run-scoped log directory under `.notes/build-matrix/scenario-runs/`,
+/// created on first use.
+fn Log_Directory(
+	State:&mut State,
+	Context:&Context,
+) -> Result<PathBuf, String> {
+	if let Some(Directory) = &State.Log_Directory {
+		return Ok(Directory.clone());
+	}
+
+	let Directory =
+		Context.Notes_Root.join("build-matrix").join("scenario-runs").join(
+			format!(
+				"run-{}",
+				ProductionParity::Timestamp_For_File(&State.Generated_At)
+			),
+		);
+
+	std::fs::create_dir_all(&Directory).map_err(|Error| {
+		format!("scenario log directory {}: {Error}", Directory.display())
+	})?;
+
+	State.Log_Directory = Some(Directory.clone());
+
+	Ok(Directory)
+}
+
+/// Resolves one run-scoped log file path: an explicit `Key` argument (absolute
+/// or relative to the log directory) or `<directory>/<prefix>.<suffix>`.
+fn Log_Path(
+	Step:&Step,
+
+	Context:&Context,
+
+	State:&mut State,
+
+	Key:&str,
+
+	Prefix:&str,
+
+	Suffix:&str,
+) -> Result<PathBuf, String> {
+	let Directory = Log_Directory(State, Context)?;
+
+	match Arg(Step, Context, Key).filter(|Value| !Value.is_empty()) {
+		Some(Text) => {
+			let Candidate = PathBuf::from(&Text);
+
+			if Candidate.is_absolute() {
+				Ok(Candidate)
+			} else {
+				Ok(Directory.join(Candidate))
+			}
+		},
+
+		None => {
+			Ok(Directory
+				.join(format!("{}.{Suffix}", Sanitize_File_Name(Prefix))))
+		},
+	}
+}
+
+/// Looks up a named Git fixture.
+fn Git_Fixture<'a>(
+	State:&'a State,
+
+	Name:&str,
+) -> Result<&'a Fixture::Git::Repository, String> {
+	let Index = State
+		.Git_Index
+		.get(Name)
+		.copied()
+		.ok_or_else(|| format!("unknown git fixture `{Name}`"))?;
+
+	State
+		.Git_Fixtures
+		.get(Index)
+		.ok_or_else(|| format!("unknown git fixture `{Name}`"))
+}
+
+/// Observes one named Git fixture, stores the observation and applies the
+/// optional typed assertions.
+fn Git_After_Action(
+	Step:&Step,
+
+	Context:&Context,
+
+	State:&mut State,
+
+	Name:&str,
+) -> Outcome {
+	let Observation_Name = Arg_Or(Step, Context, "observation", Name);
+
+	let Observation = match Git_Fixture(State, Name) {
+		Ok(Repository) => {
+			match Repository.Observe() {
+				Ok(Observation) => Observation,
+
+				Err(Text) => return Error(Text),
+			}
+		},
+
+		Err(Text) => return Error(Text),
+	};
+
+	State.Observations.insert(Observation_Name.clone(), Observation.clone());
+
+	let Detail = Truncate_Text(&Observation.to_string(), 600);
+
+	Apply_Assertions(
+		Step,
+		Context,
+		State,
+		&Observation,
+		Some(&Observation_Name),
+		true,
+		&Detail,
+	)
+}
+
 /// The planned run directory derived from the report timestamp.
 fn Run_Directory(State:&State, Context:&Context) -> PathBuf {
 	Context.Runs_Directory().join(format!(
@@ -331,6 +670,231 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			}
 		},
 
+		Action::Assert => {
+			let Actual = match Arg(Step, Context, "actual") {
+				Some(Text) => {
+					match serde_json::from_str::<Value>(&Text) {
+						Ok(Value) => Value,
+
+						Err(Parse_Error) => {
+							return Error(format!(
+								"assert actual JSON: {Parse_Error}"
+							));
+						},
+					}
+				},
+
+				None => {
+					match Arg(Step, Context, "observation")
+						.and_then(|Name| State.Observations.get(&Name).cloned())
+					{
+						Some(Value) => Value,
+
+						None => {
+							return Error(String::from(
+								"assert needs actual JSON or a captured observation",
+							));
+						},
+					}
+				},
+			};
+
+			let Observation = Arg(Step, Context, "observation");
+
+			match Assertions_Argument(Step, Context) {
+				Ok(Some(Rules)) => {
+					Evaluate_Assertions(
+						Step,
+						Context,
+						State,
+						&Actual,
+						Observation.as_deref(),
+						&Rules,
+						true,
+						"assert",
+					)
+				},
+
+				Ok(None) => {
+					Error(format!(
+						"step {} action assert needs an assertions argument",
+						Step.ID
+					))
+				},
+
+				Err(Text) => Error(Text),
+			}
+		},
+
+		Action::ConformanceAssert => {
+			let Invariants = match Arg(Step, Context, "invariants") {
+				Some(Text) if !Text.trim().is_empty() => {
+					match Conformance::Parse_List(&Text) {
+						Ok(Rules) => Rules,
+
+						Err(Error_Text) => return Error(Error_Text),
+					}
+				},
+
+				_ => {
+					return Error(format!(
+						"step {} action conformance-assert needs an invariants argument",
+						Step.ID
+					));
+				},
+			};
+
+			let mut Observations = State.Observations.clone();
+
+			if let Some(Text) = Arg(Step, Context, "actual") {
+				match serde_json::from_str::<Value>(&Text) {
+					Ok(Value) => {
+						Observations.insert(String::from("actual"), Value);
+					},
+
+					Err(Parse_Error) => {
+						return Error(format!(
+							"conformance-assert actual JSON: {Parse_Error}"
+						));
+					},
+				}
+			}
+
+			let Outcome = Conformance::Evaluate_Outcome(
+				&Observations,
+				&Invariants,
+				&State.Scenario_ID,
+				&Step.ID,
+			);
+
+			let Passed = Outcome.Summary.Failed == 0;
+
+			let Detail = Conformance::Summary_Text(&Outcome);
+
+			State.Outcomes.push(Outcome.clone());
+
+			if let Some(Output) =
+				Arg(Step, Context, "output").filter(|Value| !Value.is_empty())
+			{
+				if let Err(Error_Text) = Write_Outcome(&Outcome, Path::new(&Output)) {
+					return Error(Error_Text);
+				}
+			}
+
+			if Passed { Pass(Detail) } else { Fail(Detail) }
+		},
+
+		Action::Observe => {
+			if Context.DryRun {
+				return Skip(String::from(
+					"dry run: observer evaluation suppressed",
+				));
+			}
+
+			let Observer_Name = Arg_Or(Step, Context, "observer", "");
+
+			let Some(Expression) = Observer::Expression(&Observer_Name) else {
+				return Error(format!(
+					"unknown observer `{Observer_Name}`; observers: {}",
+					Observer::Identifiers().join(", ")
+				));
+			};
+
+			let Host = Arg_Or(Step, Context, "host", &Context.Host());
+
+			let Port = Arg(Step, Context, "port")
+				.and_then(|Value| Value.parse::<u16>().ok())
+				.unwrap_or(Context.Port("cdp_port", 9229));
+
+			if State.CDP.is_none() {
+				match Adapter::CDP::Client::Connect(
+					Port,
+					&Host,
+					Duration::from_millis(15000),
+					Duration::from_millis(20000),
+					2000,
+					false,
+				) {
+					Ok(Client) => State.CDP = Some(Client),
+
+					Err(Error_Text) => return Error(Error_Text),
+				}
+			}
+
+			let Timeout = Millis(Step, Context, "timeout_ms", 20000);
+
+			let Ready_Path = Arg(Step, Context, "ready_path");
+
+			let Ready_Timeout =
+				Millis(Step, Context, "ready_timeout_ms", 20000);
+
+			let Deadline = Instant::now() + Ready_Timeout;
+
+			let Name = Arg_Or(Step, Context, "name", &Step.ID);
+
+			let mut Last = Value::Null;
+
+			let mut Ready = Ready_Path.is_none();
+
+			loop {
+				let Some(Client) = State.CDP.as_mut() else {
+					return Error(String::from("CDP client unavailable"));
+				};
+
+				match Client.Evaluate(Expression, Timeout) {
+					Ok(Evaluation) => {
+						if !Evaluation.OK {
+							return Error(format!(
+								"observer `{Observer_Name}` failed: {}",
+								Evaluation
+									.Error
+									.as_deref()
+									.unwrap_or("evaluation failed")
+							));
+						}
+
+						Last = Evaluation.Value;
+					},
+
+					Err(Error_Text) => return Error(Error_Text),
+				}
+
+				if let Some(Path_Text) = &Ready_Path {
+					let Ready_Value = Assertion::Resolve_Path(&Last, Path_Text);
+
+					if Ready_Value.as_ref().map(Is_Ready).unwrap_or(false) {
+						Ready = true;
+
+						break;
+					}
+
+					if Instant::now() >= Deadline {
+						break;
+					}
+
+					std::thread::sleep(Duration::from_millis(300));
+
+					continue;
+				}
+
+				break;
+			}
+
+			State.Observations.insert(Name.clone(), Last.clone());
+
+			let Detail = Truncate_Text(&Last.to_string(), 600);
+
+			Apply_Assertions(
+				Step,
+				Context,
+				State,
+				&Last,
+				Some(&Name),
+				Ready,
+				&Detail,
+			)
+		},
+
 		Action::ReplRequest => {
 			if Context.DryRun {
 				return Skip(String::from("dry run: REPL request suppressed"));
@@ -360,11 +924,15 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Timeout = Millis(Step, Context, "timeout_ms", 45000);
 
-			let Some(Client) = State.Repl.as_mut() else {
-				return Error(String::from("REPL client unavailable"));
+			let Reply = {
+				let Some(Client) = State.Repl.as_mut() else {
+					return Error(String::from("REPL client unavailable"));
+				};
+
+				Client.Request_Text(&Payload, Timeout)
 			};
 
-			match Client.Request_Text(&Payload, Timeout) {
+			match Reply {
 				Ok(Reply) => {
 					let Matched = Reply.OK
 						&& Expect
@@ -379,7 +947,29 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 						Truncate_Text(&Reply.Raw, 300)
 					);
 
-					if Matched { Pass(Detail) } else { Fail(Detail) }
+					let Observation = serde_json::json!({
+						"ok": Reply.OK,
+						"raw": &Reply.Raw,
+						"value": &Reply.Value,
+						"error": &Reply.Error,
+						"elapsedMilliseconds": Reply.Elapsed_Milliseconds,
+					});
+
+					let Name = Arg_Or(Step, Context, "name", &Step.ID);
+
+					State
+						.Observations
+						.insert(Name.clone(), Observation.clone());
+
+					Apply_Assertions(
+						Step,
+						Context,
+						State,
+						&Observation,
+						Some(&Name),
+						Matched,
+						&Detail,
+					)
 				},
 
 				Err(Error_Text) => Error(Error_Text),
@@ -417,11 +1007,15 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Timeout = Millis(Step, Context, "timeout_ms", 30000);
 
-			let Some(Client) = State.Repl.as_mut() else {
-				return Error(String::from("REPL client unavailable"));
+			let Reply = {
+				let Some(Client) = State.Repl.as_mut() else {
+					return Error(String::from("REPL client unavailable"));
+				};
+
+				Client.Evaluate(&JavaScript, Timeout)
 			};
 
-			match Client.Evaluate(&JavaScript, Timeout) {
+			match Reply {
 				Ok(Reply) => {
 					let Value_Text = Reply
 						.Value
@@ -441,7 +1035,28 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 						Truncate_Text(&Value_Text, 300)
 					);
 
-					if Matched { Pass(Detail) } else { Fail(Detail) }
+					let Observation = serde_json::json!({
+						"ok": Reply.OK,
+						"value": &Reply.Value,
+						"raw": &Reply.Raw,
+						"error": &Reply.Error,
+					});
+
+					let Name = Arg_Or(Step, Context, "name", &Step.ID);
+
+					State
+						.Observations
+						.insert(Name.clone(), Observation.clone());
+
+					Apply_Assertions(
+						Step,
+						Context,
+						State,
+						&Observation,
+						Some(&Name),
+						Matched,
+						&Detail,
+					)
 				},
 
 				Err(Error_Text) => Error(Error_Text),
@@ -483,11 +1098,15 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Timeout = Millis(Step, Context, "timeout_ms", 20000);
 
-			let Some(Client) = State.CDP.as_mut() else {
-				return Error(String::from("CDP client unavailable"));
+			let Evaluation = {
+				let Some(Client) = State.CDP.as_mut() else {
+					return Error(String::from("CDP client unavailable"));
+				};
+
+				Client.Evaluate(&Expression, Timeout)
 			};
 
-			match Client.Evaluate(&Expression, Timeout) {
+			match Evaluation {
 				Ok(Evaluation) => {
 					let Value_Text = Evaluation.Value.to_string();
 
@@ -513,7 +1132,28 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 						)
 					};
 
-					if Matched { Pass(Detail) } else { Fail(Detail) }
+					let Observation = serde_json::json!({
+						"ok": Evaluation.OK,
+						"value": &Evaluation.Value,
+						"type": &Evaluation.Type,
+						"error": &Evaluation.Error,
+					});
+
+					let Name = Arg_Or(Step, Context, "name", &Step.ID);
+
+					State
+						.Observations
+						.insert(Name.clone(), Observation.clone());
+
+					Apply_Assertions(
+						Step,
+						Context,
+						State,
+						&Observation,
+						Some(&Name),
+						Matched,
+						&Detail,
+					)
 				},
 
 				Err(Error_Text) => Error(Error_Text),
@@ -549,11 +1189,28 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 						Truncate_Text(&Fetched.Body, Sample)
 					);
 
-					if Fetched.Status == Expected {
-						Pass(Detail)
-					} else {
-						Fail(Detail)
-					}
+					let Observation = serde_json::json!({
+						"status": Fetched.Status,
+						"ok": Fetched.OK,
+						"body": &Fetched.Body,
+						"json": &Fetched.JSON,
+					});
+
+					let Name = Arg_Or(Step, Context, "name", &Step.ID);
+
+					State
+						.Observations
+						.insert(Name.clone(), Observation.clone());
+
+					Apply_Assertions(
+						Step,
+						Context,
+						State,
+						&Observation,
+						Some(&Name),
+						Fetched.Status == Expected,
+						&Detail,
+					)
 				},
 
 				Err(Error_Text) => Error(Error_Text),
@@ -631,11 +1288,30 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Detail = serde_json::to_string(&Summary)
 				.unwrap_or_else(|_| String::from("{}"));
 
-			if Mismatches.is_empty() {
-				Pass(Detail)
+			let Summary_Value =
+				serde_json::to_value(&Summary).unwrap_or(Value::Null);
+
+			let Name = Arg_Or(Step, Context, "name", &Step.ID);
+
+			State.Observations.insert(Name.clone(), Summary_Value.clone());
+
+			let Base = Mismatches.is_empty();
+
+			let Detail = if Base {
+				Detail
 			} else {
-				Fail(format!("{}; {Detail}", Mismatches.join("; ")))
-			}
+				format!("{}; {Detail}", Mismatches.join("; "))
+			};
+
+			Apply_Assertions(
+				Step,
+				Context,
+				State,
+				&Summary_Value,
+				Some(&Name),
+				Base,
+				&Detail,
+			)
 		},
 
 		Action::ProcessRun => {
@@ -662,23 +1338,80 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Expected:Option<i32> =
 				Arg_Or(Step, Context, "expect_code", "0").parse().ok();
 
+			let Environment = match Parse_Environment(&Arg_Or(
+				Step,
+				Context,
+				"environment",
+				"",
+			)) {
+				Ok(Entries) => Entries,
+
+				Err(Text) => return Error(Text),
+			};
+
 			match Adapter::Process::Run(
 				Path::new(&Program),
 				&Arguments,
 				Working.as_deref(),
-				&[],
+				&Environment,
 				Timeout,
 			) {
 				Ok(Completed) => {
+					let Stdout_Log = match Log_Path(
+						Step,
+						Context,
+						State,
+						"stdout_log",
+						&Step.ID,
+						"stdout.log",
+					) {
+						Ok(Path_Buf) => Path_Buf,
+
+						Err(Text) => return Error(Text),
+					};
+
+					let Stderr_Log = match Log_Path(
+						Step,
+						Context,
+						State,
+						"stderr_log",
+						&Step.ID,
+						"stderr.log",
+					) {
+						Ok(Path_Buf) => Path_Buf,
+
+						Err(Text) => return Error(Text),
+					};
+
+					if let Err(Text) =
+						std::fs::write(&Stdout_Log, &Completed.Stdout)
+					{
+						return Error(format!(
+							"stdout log {}: {Text}",
+							Stdout_Log.display()
+						));
+					}
+
+					if let Err(Text) =
+						std::fs::write(&Stderr_Log, &Completed.Stderr)
+					{
+						return Error(format!(
+							"stderr log {}: {Text}",
+							Stderr_Log.display()
+						));
+					}
+
 					let Detail = format!(
-						"status={} exitCode={} stdout={} stderr={}",
+						"status={} exitCode={} stdout={} stderr={} stdoutLog={} stderrLog={}",
 						Completed.Status,
 						Completed
 							.Exit_Code
 							.map(|Code| Code.to_string())
 							.unwrap_or_else(|| String::from("none")),
 						Truncate_Text(&Completed.Stdout, 300),
-						Truncate_Text(&Completed.Stderr, 300)
+						Truncate_Text(&Completed.Stderr, 300),
+						Stdout_Log.display(),
+						Stderr_Log.display()
 					);
 
 					if Completed.Exit_Code == Expected {
@@ -715,16 +1448,60 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Grace = Millis(Step, Context, "timeout_ms", 250);
 
+			let Environment = match Parse_Environment(&Arg_Or(
+				Step,
+				Context,
+				"environment",
+				"",
+			)) {
+				Ok(Entries) => Entries,
+
+				Err(Text) => return Error(Text),
+			};
+
+			let Stdout_Log = match Log_Path(
+				Step,
+				Context,
+				State,
+				"stdout_log",
+				&Name,
+				"stdout.log",
+			) {
+				Ok(Path_Buf) => Path_Buf,
+
+				Err(Text) => return Error(Text),
+			};
+
+			let Stderr_Log = match Log_Path(
+				Step,
+				Context,
+				State,
+				"stderr_log",
+				&Name,
+				"stderr.log",
+			) {
+				Ok(Path_Buf) => Path_Buf,
+
+				Err(Text) => return Error(Text),
+			};
+
 			match Adapter::Process::Owned::Spawn(
 				&Name,
 				Path::new(&Program),
 				&Arguments,
 				Working.as_deref(),
-				&[],
+				&Environment,
+				Some(Stdout_Log.as_path()),
+				Some(Stderr_Log.as_path()),
 				Grace,
 			) {
 				Ok(Owned) => {
-					let Detail = format!("name={Name} pid={}", Owned.PID());
+					let Detail = format!(
+						"name={Name} pid={} stdoutLog={} stderrLog={}",
+						Owned.PID(),
+						Stdout_Log.display(),
+						Stderr_Log.display()
+					);
 
 					State.Owned.push(Owned);
 
@@ -761,6 +1538,224 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 				Err(Error_Text) => Error(Error_Text),
 			}
+		},
+
+		Action::GitFixture => {
+			if Context.DryRun {
+				return Skip(String::from(
+					"dry run: git fixture creation suppressed",
+				));
+			}
+
+			let Root =
+				Arg(Step, Context, "root").map(PathBuf::from).unwrap_or_else(
+					|| std::env::temp_dir().join("land-scenario-git-fixtures"),
+				);
+
+			let Name = Arg_Or(Step, Context, "name", "git");
+
+			let mut Options = Fixture::Git::Options::New(&Name);
+
+			if let Some(Text) = Arg(Step, Context, "modified_file") {
+				Options.Modified_File = Text;
+			}
+
+			if let Some(Text) = Arg(Step, Context, "untracked_file") {
+				Options.Untracked_File = Text;
+			}
+
+			if let Some(Text) = Arg(Step, Context, "staged_file") {
+				Options.Staged_File = Some(Text);
+			}
+
+			if let Some(Text) = Arg(Step, Context, "baseline_commit") {
+				Options.Baseline_Commit =
+					!matches!(Text.as_str(), "false" | "0");
+			}
+
+			if let Some(Text) = Arg(Step, Context, "git_program") {
+				Options.Git_Program = Text;
+			}
+
+			if let Some(Text) = Arg(Step, Context, "baseline_content") {
+				Options.Baseline_Content = Text;
+			}
+
+			if let Some(Text) = Arg(Step, Context, "modified_content") {
+				Options.Modified_Content = Text;
+			}
+
+			if let Some(Text) = Arg(Step, Context, "untracked_content") {
+				Options.Untracked_Content = Text;
+			}
+
+			if let Some(Text) = Arg(Step, Context, "staged_content") {
+				Options.Staged_Content = Some(Text);
+			}
+
+			match Fixture::Git::Repository::Create(&Root, &Options) {
+				Ok(Repository) => {
+					let Workspace = Repository.Path().display().to_string();
+
+					let Index = State.Git_Fixtures.len();
+
+					State.Git_Index.insert(Name.clone(), Index);
+
+					State.Git_Fixtures.push(Repository);
+
+					let Observation_Name =
+						Arg_Or(Step, Context, "observation", &Name);
+
+					let Observation = match State.Git_Fixtures.get(Index) {
+						Some(Repository) => {
+							match Repository.Observe() {
+								Ok(Observation) => Observation,
+
+								Err(Text) => return Error(Text),
+							}
+						},
+
+						None => {
+							return Error(String::from(
+								"git fixture registration failed",
+							));
+						},
+					};
+
+					State.Observations.insert(Observation_Name, Observation);
+
+					Pass(format!("fixture={Name} workspace={Workspace}"))
+				},
+
+				Err(Error_Text) => Error(Error_Text),
+			}
+		},
+
+		Action::GitObserve => {
+			let Name = Arg_Or(Step, Context, "fixture", "git");
+
+			Git_After_Action(Step, Context, State, &Name)
+		},
+
+		Action::GitStage => {
+			if Context.DryRun {
+				return Skip(String::from("dry run: git stage suppressed"));
+			}
+
+			let Name = Arg_Or(Step, Context, "fixture", "git");
+
+			let Paths = Parse_Paths(&Arg_Or(Step, Context, "paths", ""));
+
+			if Paths.is_empty() {
+				return Error(String::from("git-stage needs paths"));
+			}
+
+			let Result = match Git_Fixture(State, &Name) {
+				Ok(Repository) => Repository.Stage(&Paths),
+
+				Err(Text) => return Error(Text),
+			};
+
+			if let Err(Text) = Result {
+				return Error(Text);
+			}
+
+			Git_After_Action(Step, Context, State, &Name)
+		},
+
+		Action::GitUnstage => {
+			if Context.DryRun {
+				return Skip(String::from("dry run: git unstage suppressed"));
+			}
+
+			let Name = Arg_Or(Step, Context, "fixture", "git");
+
+			let Paths = Parse_Paths(&Arg_Or(Step, Context, "paths", ""));
+
+			if Paths.is_empty() {
+				return Error(String::from("git-unstage needs paths"));
+			}
+
+			let Result = match Git_Fixture(State, &Name) {
+				Ok(Repository) => Repository.Unstage(&Paths),
+
+				Err(Text) => return Error(Text),
+			};
+
+			if let Err(Text) = Result {
+				return Error(Text);
+			}
+
+			Git_After_Action(Step, Context, State, &Name)
+		},
+
+		Action::Diagnostics => {
+			if Arg_Or(Step, Context, "reset", "false") == "true" {
+				Hosted::Diagnostic::Reset();
+			}
+
+			let Snapshot = Hosted::Diagnostic::Read();
+
+			let mut Counters = serde_json::Map::new();
+
+			for (Code, Count) in &Snapshot.Counters {
+				Counters.insert(
+					Code.As_Str().to_string(),
+					serde_json::json!(Count),
+				);
+			}
+
+			let mut Recent:Vec<Value> = Vec::new();
+
+			for Record in &Snapshot.Recent {
+				let Fields:serde_json::Map<String, Value> = Record
+					.Fields
+					.iter()
+					.map(|(Key, Value)| {
+						(Key.clone(), Value::String(Value.clone()))
+					})
+					.collect();
+
+				Recent.push(serde_json::json!({
+					"timestampMillis": Record.TimestampMillis,
+					"severity": Record.Severity.As_Str(),
+					"code": Record.Code.As_Str(),
+					"message": Record.Message,
+					"correlation": {
+						"sessionID": Record.Correlation.SessionID,
+						"runID": Record.Correlation.RunID,
+						"requestID": Record.Correlation.RequestID,
+					},
+					"fields": Value::Object(Fields),
+				}));
+			}
+
+			let Observation = serde_json::json!({
+				"total": Snapshot.Total,
+				"dropped": Snapshot.Dropped,
+				"distinct": Snapshot.Distinct,
+				"counters": Value::Object(Counters),
+				"recent": Recent,
+			});
+
+			let Observation_Name =
+				Arg_Or(Step, Context, "observation", "diagnostics");
+
+			State
+				.Observations
+				.insert(Observation_Name.clone(), Observation.clone());
+
+			let Detail = Truncate_Text(&Observation.to_string(), 600);
+
+			Apply_Assertions(
+				Step,
+				Context,
+				State,
+				&Observation,
+				Some(&Observation_Name),
+				true,
+				&Detail,
+			)
 		},
 
 		Action::ParityEnvironment => {
@@ -810,6 +1805,18 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 					let Passed = Gate.Pass;
 
+					let Observation_Name =
+						Arg_Or(Step, Context, "observation", "environment");
+
+					State.Observations.insert(
+						Observation_Name,
+						serde_json::json!({
+							"environment": &Environment,
+							"pass": Gate.Pass,
+							"failed": &Gate.Failed,
+						}),
+					);
+
 					State.Environment = Some(Environment);
 
 					State.Gate = Some(Gate);
@@ -836,6 +1843,11 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				"builtinGitPresent": Package.get("builtinGitPresent"),
 			}))
 			.unwrap_or_else(|_| String::from("{}"));
+
+			let Observation_Name =
+				Arg_Or(Step, Context, "observation", "package");
+
+			State.Observations.insert(Observation_Name, Package.clone());
 
 			State.Package = Some(Package);
 
@@ -865,6 +1877,11 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				"prettierExtensionPresent": Evidence.get("prettierExtensionPresent"),
 			}))
 			.unwrap_or_else(|_| String::from("{}"));
+
+			let Observation_Name =
+				Arg_Or(Step, Context, "observation", "extension");
+
+			State.Observations.insert(Observation_Name, Evidence.clone());
 
 			State.Extensions = Some(Evidence);
 
@@ -934,6 +1951,11 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Detail = Planned.to_string();
 
+			let Observation_Name =
+				Arg_Or(Step, Context, "observation", "planned-run");
+
+			State.Observations.insert(Observation_Name, Planned.clone());
+
 			State.Planned_Run = Some(Planned);
 
 			Pass(Detail)
@@ -976,18 +1998,86 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Validation_Pass =
 				State.Gate.as_ref().map(|Gate| Gate.Pass).unwrap_or(false);
 
+			let Expected_SHA256 = Arg(Step, Context, "expect_sha256")
+				.filter(|Value| !Value.trim().is_empty());
+
+			let Expected_PID = match Arg(Step, Context, "expect_pid")
+				.filter(|Value| !Value.trim().is_empty())
+			{
+				Some(Text) => match Text.trim().parse::<u32>() {
+					Ok(Value) => Some(Value),
+
+					Err(_) => {
+						return Error(format!(
+							"parity-report expect_pid `{Text}` is not a process id"
+						));
+					},
+				},
+
+				None => None,
+			};
+
+			let Expected_Extension_Root = Arg(Step, Context, "extension_root")
+				.filter(|Value| !Value.trim().is_empty());
+
+			let Process_ID = match Arg(Step, Context, "process_id")
+				.filter(|Value| !Value.trim().is_empty())
+			{
+				Some(Text) => match Text.trim().parse::<u32>() {
+					Ok(Value) => Some(Value),
+
+					Err(_) => {
+						return Error(format!(
+							"parity-report process_id `{Text}` is not a process id"
+						));
+					},
+				},
+
+				None => None,
+			};
+
+			let Require_Binding =
+				Arg_Or(Step, Context, "require_binding", "false") == "true";
+
+			let Require_Launch =
+				Arg_Or(Step, Context, "require_launch", "false") == "true";
+
+			let Require_Prettier =
+				Arg_Or(Step, Context, "require_prettier", "true") != "false";
+
+			let Package_Value = State.Package.clone().unwrap_or(Value::Null);
+
+			let Extension_Value =
+				State.Extensions.clone().unwrap_or(Value::Null);
+
+			let Binding_Gate = ProductionParity::Binding::Evaluate(
+				&Package_Value,
+				&Extension_Value,
+				&ProductionParity::Binding::Request {
+					Expected_SHA256,
+					Expected_PID,
+					Expected_Extension_Root,
+					Require_Prettier,
+					Require_Launch,
+					Process_ID,
+				},
+			);
+
+			let Binding_Pass = Binding_Gate.Pass;
+
 			let Report_Value = serde_json::json!({
 				"schema": ProductionParity::SCHEMA,
 				"lane": ProductionParity::LANE,
 				"mode": "plan",
 				"generatedAt": Generated_At,
 				"launchExecuted": false,
-				"package": State.Package.clone().unwrap_or(Value::Null),
-				"extensionSource": State.Extensions.clone().unwrap_or(Value::Null),
+				"package": Package_Value,
+				"extensionSource": Extension_Value,
 				"plannedRun": State.Planned_Run.clone().unwrap_or(Value::Null),
 				"launchEnvironment": Environment,
 				"launchEnvironmentValidation": Validation,
 				"extensionHostLog": Extension_Host_Log,
+				"packageBinding": Binding_Gate.Value,
 				"gate": {
 					"pass": Value::Null,
 					"note": "Plan only: no Mountain.exe was launched, no user state was touched, and no gate was evaluated. Run --launch for a real gate report.",
@@ -1017,12 +2107,17 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			}
 
 			let Detail = format!(
-				"schema={} launchExecuted=false validationPass={}",
+				"schema={} launchExecuted=false validationPass={} bindingPass={}",
 				ProductionParity::SCHEMA,
-				Validation_Pass
+				Validation_Pass,
+				Binding_Pass
 			);
 
-			if Validation_Pass { Pass(Detail) } else { Fail(Detail) }
+			if Validation_Pass && (!Require_Binding || Binding_Pass) {
+				Pass(Detail)
+			} else {
+				Fail(Detail)
+			}
 		},
 	}
 }
@@ -1073,7 +2168,8 @@ pub fn Run(
 
 	Report.Started_At = Some(Timestamp());
 
-	let mut State = State::New(Report.Generated_At.clone());
+	let mut State =
+		State::New(Report.Generated_At.clone(), Definition.ID.clone());
 
 	for Step in &Definition.Steps {
 		let Step_Started = Instant::now();
@@ -1132,6 +2228,13 @@ pub fn Run(
 		);
 	}
 
+	if !State.Outcomes.is_empty() {
+		State.Artifacts.insert(
+			String::from("outcomes"),
+			serde_json::to_value(&State.Outcomes).unwrap_or(Value::Null),
+		);
+	}
+
 	State.Cleanup();
 
 	let Artifacts = std::mem::take(&mut State.Artifacts);
@@ -1151,10 +2254,13 @@ use serde_json::Value;
 
 use super::{
 	Adapter,
+	Assertion,
 	Builtin,
+	Conformance,
 	Fixture,
 	Log,
 	Model::{Action, Definition, Status, Step},
+	Observer,
 	ProductionParity,
 	Report,
 	Report::{Step_Result, Timestamp},

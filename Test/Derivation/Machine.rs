@@ -125,6 +125,7 @@ fn Catalog_Registers_All_Domains_And_Is_Valid() {
 			"Maintain.DecisionPolicy",
 			"Maintain.StateAuthority",
 			"Maintain.Ownership",
+			"Maintain.WorkspaceTopology",
 		]
 	);
 
@@ -444,7 +445,7 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 	let IDs = Catalog::IDs();
 
-	assert_eq!(IDs.len(), 23);
+	assert_eq!(IDs.len(), 24);
 
 	assert_eq!(IDs.len(), LibraryMaintain::Registry::Derivations().len());
 
@@ -1371,8 +1372,8 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 	let Fp = <FactKeys::Domain as DerivationDomain>::Fingerprint(&Input)
 		.expect("fact-keys fingerprint");
 
-	let Protocol = std::fs::read(
-		Root.join(LibraryMaintain::Derive::FactKeys::Constants::ProtocolFact),
+	let Protocol = Store::Upstream::VSCodeProtocol::Canonical_Text(
+		&Root.join("Target").join("Knowledge.redb"),
 	)
 	.expect("protocol fact");
 
@@ -1387,7 +1388,7 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 
 	Expected.Text(<FactKeys::Domain as DerivationDomain>::VERSION);
 
-	Expected.Bytes(&Protocol);
+	Expected.Bytes(Protocol.as_bytes());
 
 	Expected.Bytes(&Route);
 

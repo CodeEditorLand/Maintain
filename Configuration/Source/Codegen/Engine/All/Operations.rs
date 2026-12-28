@@ -34,6 +34,8 @@ pub const Const:&[(&str, Verb::Enum)] = &[
 	("Services", Verb::Enum::Services),
 	("Transport", Verb::Enum::Transport),
 	("DTO", Verb::Enum::DTO),
+	("DiagnosticRegistry", Verb::Enum::DiagnosticRegistry),
+	("EnvironmentRegistry", Verb::Enum::EnvironmentRegistry),
 ];
 
 use super::super::Verb;

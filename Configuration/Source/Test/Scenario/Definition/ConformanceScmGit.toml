@@ -1,0 +1,81 @@
+# Packaged conformance: real Git SCM provider ownership and stage/unstage round trip.
+#
+# Creates an isolated Git repository fixture through Fixture::Git
+# (Adapter::Process::Run -> Hosted::Process, verbatim args after `--`), reads
+# raw Git ground truth through `git-observe`, reads the workbench SCM service
+# and DOM through the read-only `scm` observer, and lets the typed `Assertion`
+# owner decide PASS/FAIL. No step launches, stops or mutates a process.
+# Run after the build hold is lifted against a packaged Mountain whose
+# workspace is the fixture root:
+#   Maintain Test --Scenario conformance-scm-git-changes --Output <report.json>
+# Row text and click/open (diff) outcomes depend on the packaged DOM and are
+# tuned after the first supervised packaged run.
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "conformance-scm-git-changes"
+Title = "Real packaged Git SCM ownership and stage/unstage outcomes"
+Adapter = "packaged-tauri-cdp"
+Description = "One git provider handle/id, real modified and untracked rows, and a real git stage/unstage round trip verified against Git porcelain."
+
+[Metadata]
+lane = "conformance"
+mode = "packaged"
+profile = "production-parity"
+require_real_git = "true"
+post_hold_command = "Maintain Test --Scenario conformance-scm-git-changes --Output <report.json>"
+
+[[Steps]]
+ID = "fixture"
+Area = "git"
+Title = "Create an isolated Git fixture with a modified tracked file and an untracked file"
+Action = "git-fixture"
+Arguments = { name = "git", modified_file = "src/app.js", untracked_file = "notes/untracked-note.txt", baseline_commit = "true", observation = "git" }
+
+[[Steps]]
+ID = "git-initial"
+Area = "git"
+Title = "Git ground truth reports one modified tracked file and one untracked file"
+Action = "git-observe"
+Arguments = { fixture = "git", observation = "git", assertions = '[{"id":"git.porcelain.count","kind":"count","path":"porcelain","expected":2},{"id":"git.cached.empty","kind":"count","path":"cachedPaths","expected":0},{"id":"git.modified.worktree","kind":"equal","path":"porcelain[path=src/app.js][0].worktreeStatus","expected":"M"},{"id":"git.untracked.present","kind":"predicate","path":"untrackedPaths","operator":"contains","operand":"notes/untracked-note.txt"}]' }
+
+[[Steps]]
+ID = "scm"
+Area = "scm"
+Title = "SCM service and DOM expose exactly one provider with real modified and untracked rows"
+Action = "observe"
+Arguments = { observer = "scm", name = "scm", ready_path = "servicePresent", ready_timeout_ms = "30000", assertions = '[{"id":"scm.service.present","kind":"equal","path":"servicePresent","expected":true},{"id":"scm.provider.exactly-once","kind":"equal","path":"providerCount","expected":1},{"id":"scm.provider.context-key","kind":"equal","path":"providerCountContextKey","expected":1},{"id":"scm.repository.exactly-once","kind":"equal","path":"repositoryCount","expected":1},{"id":"scm.repository.unique-id","kind":"unique-by-key","path":"repositories","key":"id","expected":1},{"id":"scm.dom.provider-rows","kind":"equal","path":"document.providerRows","expected":1},{"id":"scm.dom.modified-row","kind":"predicate","path":"document.rowTexts","operator":"any-contains","operand":"app.js"},{"id":"scm.dom.untracked-row","kind":"predicate","path":"document.rowTexts","operator":"any-contains","operand":"untracked-note.txt"},{"id":"scm.dom.resource-rows","kind":"numeric-bounds","path":"document.resourceRows","minimum":2}]' }
+
+[[Steps]]
+ID = "scm-invariants"
+Area = "scm"
+Title = "Shared provider-once and exact Git porcelain row multiset invariants are hard gates"
+Action = "conformance-assert"
+Arguments = { invariants = '[{"id":"scm.provider.once","kind":"scm-provider-once","observation":"scm"},{"id":"scm.rows.match-git","kind":"scm-rows-match-git","observation":"scm","gitObservation":"git"}]' }
+
+[[Steps]]
+ID = "stage"
+Area = "scm"
+Title = "Staging the modified file updates Git index truth"
+Action = "git-stage"
+Arguments = { fixture = "git", paths = "src/app.js", observation = "git-staged", assertions = '[{"id":"git.stage.cached","kind":"predicate","path":"cachedPaths","operator":"contains","operand":"src/app.js"},{"id":"git.stage.index-status","kind":"equal","path":"porcelain[path=src/app.js][0].indexStatus","expected":"M"},{"id":"git.stage.untracked-still-untracked","kind":"predicate","path":"untrackedPaths","operator":"contains","operand":"notes/untracked-note.txt"}]' }
+
+[[Steps]]
+ID = "unstage"
+Area = "scm"
+Title = "Unstaging the modified file restores the worktree-only state"
+Action = "git-unstage"
+Arguments = { fixture = "git", paths = "src/app.js", observation = "git-unstaged", assertions = '[{"id":"git.unstage.cached-empty","kind":"predicate","path":"cachedPaths","operator":"not-contains","operand":"src/app.js"},{"id":"git.unstage.index-status","kind":"equal","path":"porcelain[path=src/app.js][0].indexStatus","expected":" "},{"id":"git.unstage.worktree-status","kind":"equal","path":"porcelain[path=src/app.js][0].worktreeStatus","expected":"M"}]' }
+
+[[Steps]]
+ID = "git-roundtrip"
+Area = "git"
+Title = "Shared git-action-round-trip invariant verifies Stage/Unstage against the real Git index"
+Action = "conformance-assert"
+Arguments = { invariants = '[{"id":"git.stage-unstage.roundtrip","kind":"git-action-round-trip","stageObservation":"git-staged","unstageObservation":"git-unstaged","path":"src/app.js","worktreeStatus":"M"}]' }
+
+[[Steps]]
+ID = "dom-ids"
+Area = "dom"
+Title = "Workbench DOM ids are unique"
+Action = "observe"
+Arguments = { observer = "dom-ids", name = "dom-ids", ready_path = "rootPresent", assertions = '[{"id":"dom.root.present","kind":"equal","path":"rootPresent","expected":true},{"id":"dom.ids.unique","kind":"unique","path":"ids"}]' }

@@ -1,0 +1,25 @@
+# Packaged conformance: workbench DOM identity.
+#
+# Attach-only CDP scenario over the read-only `dom-ids` observer: every id in
+# the workbench DOM is unique and the required workbench parts are present
+# exactly once. No step launches a process.
+#   Maintain Test --Scenario conformance-dom-identity --Output <report.json>
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "conformance-dom-identity"
+Title = "Workbench DOM identity: unique ids and required parts once"
+Adapter = "packaged-tauri-cdp"
+Description = "The workbench DOM root is present, every id is unique and each required workbench part id appears exactly once."
+
+[Metadata]
+lane = "conformance"
+mode = "packaged"
+profile = "production-parity"
+post_hold_command = "Maintain Test --Scenario conformance-dom-identity --Output <report.json>"
+
+[[Steps]]
+ID = "dom-ids"
+Area = "dom"
+Title = "Workbench DOM ids are unique and required parts exist once"
+Action = "observe"
+Arguments = { observer = "dom-ids", name = "dom-ids", ready_path = "rootPresent", assertions = '[{"id":"dom.root.present","kind":"equal","path":"rootPresent","expected":true},{"id":"dom.ids.unique","kind":"unique","path":"ids"},{"id":"dom.part.statusbar","kind":"predicate","path":"ids","operator":"any-contains","operand":"workbench.parts.statusbar"},{"id":"dom.part.activitybar","kind":"predicate","path":"ids","operator":"any-contains","operand":"workbench.parts.activitybar"},{"id":"dom.part.sidebar","kind":"predicate","path":"ids","operator":"any-contains","operand":"workbench.parts.sidebar"},{"id":"dom.part.editor","kind":"predicate","path":"ids","operator":"any-contains","operand":"workbench.parts.editor"},{"id":"dom.part.panel","kind":"predicate","path":"ids","operator":"any-contains","operand":"workbench.parts.panel"}]' }

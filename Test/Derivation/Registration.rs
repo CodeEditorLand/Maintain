@@ -20,8 +20,8 @@
 //!   producer, gate `CodegenCheck` and an existing source file; no
 //!   `Maintain.Codegen.*` generator row exists without an operation.
 //! - `DedicatedDomainVerbsAreRegisteredInCli`: clap's command tree exposes
-//!   `Codegen`, `Derivations` and the dedicated domain verbs `DecisionPolicy`
-//!   and `StateAuthority`.
+//!   `Codegen`, `Derivations` and the dedicated domain verbs `DecisionPolicy`,
+//!   `StateAuthority`, `Ownership` and `WorkspaceTopology`.
 //! - `CodegenRegistryMatchesEnumOperationsAndHelp`: the hand-declared
 //!   `Codegen::Engine::Verb::Enum` variants, their `#[value(name)]` spellings
 //!   and doc-comment help equal `Registry::Codegen_Verbs()` in order, and
@@ -30,7 +30,12 @@
 //! - `RegistryDrivesValidatorsGatesAndCliVerbs`: `Validate::Registry::All`
 //!   equals `Registry::Validators()`, every derivation gate row has a
 //!   description, every `Registry::Cli_Verbs` spelling is a real clap
-//!   subcommand, and `Registry::Validate()` reports no findings.
+//!   subcommand, and `Registry::Validate()` reports no findings. The count pins
+//!   are 35 validators and 20 derivation gates: `boundary-tokens` sits
+//!   immediately after `json-boundary`, `certificate-literals` immediately
+//!   after `boundary-tokens`, `build-order` immediately after `ownership`,
+//!   `workspace-topology` immediately after `build-order`, and
+//!   `BuildOrderCheck` and `WorkspaceTopologyCheck` are root-needing gate rows.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
 //!
 //! ## Limits
@@ -268,6 +273,7 @@ fn DedicatedDomainVerbsAreRegisteredInCli() {
 		"DecisionPolicy",
 		"StateAuthority",
 		"Ownership",
+		"WorkspaceTopology",
 	] {
 		assert!(
 			Names.contains(Expected),
@@ -413,9 +419,80 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 		"Validate::Registry::All vs Registry::Validators"
 	);
 
+	assert_eq!(
+		Validators.len(),
+		35,
+		"registered validators: 31 baseline + boundary-tokens + build-order + workspace-topology + certificate-literals"
+	);
+
+	let Boundary_Index = Validators
+		.iter()
+		.position(|Each| *Each == "json-boundary")
+		.expect("json-boundary validator row");
+
+	assert_eq!(
+		Validators.get(Boundary_Index + 1).copied(),
+		Some("boundary-tokens"),
+		"boundary-tokens validator must follow json-boundary"
+	);
+
+	assert_eq!(
+		Validators.get(Boundary_Index + 2).copied(),
+		Some("certificate-literals"),
+		"certificate-literals validator must follow boundary-tokens"
+	);
+
+	assert_eq!(
+		Validators.get(Boundary_Index + 3).copied(),
+		Some("silent-failure"),
+		"silent-failure validator must follow certificate-literals"
+	);
+
+	let Ownership_Index = Validators
+		.iter()
+		.position(|Each| *Each == "ownership")
+		.expect("ownership validator row");
+
+	assert_eq!(
+		Validators.get(Ownership_Index + 1).copied(),
+		Some("build-order"),
+		"build-order validator must follow ownership"
+	);
+
+	let Build_Order_Index = Validators
+		.iter()
+		.position(|Each| *Each == "build-order")
+		.expect("build-order validator row");
+
+	assert_eq!(
+		Validators.get(Build_Order_Index + 1).copied(),
+		Some("workspace-topology"),
+		"workspace-topology validator must follow build-order"
+	);
+
 	let Gates = GeneratorRegistry::Derivation_Gates();
 
 	assert!(!Gates.is_empty(), "no derivation gates registered");
+
+	assert_eq!(
+		Gates.len(),
+		20,
+		"registered derivation gates: 18 baseline + BuildOrderCheck + WorkspaceTopologyCheck"
+	);
+
+	assert!(
+		Gates
+			.iter()
+			.any(|Each| Each.Name == "BuildOrderCheck" && Each.Needs_Root),
+		"BuildOrderCheck gate row with Needs_Root"
+	);
+
+	assert!(
+		Gates.iter().any(|Each| {
+			Each.Name == "WorkspaceTopologyCheck" && Each.Needs_Root
+		}),
+		"WorkspaceTopologyCheck gate row with Needs_Root"
+	);
 
 	for Gate in Gates {
 		assert!(!Gate.Name.is_empty(), "derivation gate with empty name");

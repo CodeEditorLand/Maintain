@@ -22,10 +22,13 @@
 //!   publishes it to `LibraryStore::Derived::FeatureGraph`
 //!   (`DerivedFeatureGraph` in `Target/Knowledge.redb`); no internal JSON
 //!   hand-off is emitted.
-//! - `Derive::Domain` (`Maintain.FeatureCore`, version `feature-core/2`) emits
-//!   the generated Mountain runtime table
-//!   (`Generated/FeatureCore/Manifest.rs`), the generated Sky defines
-//!   (`Generated/FeatureCore/Defines.ts`) and the canonical certificate.
+//! - `Derive::Domain` (`Maintain.FeatureCore`, version `feature-core/3`) emits
+//!   the generated Mountain runtime table (`Generated/FeatureCore/Manifest.rs`,
+//!   including the typed `Runtime` capability API), the generated Common
+//!   TypeScript runtime capability API
+//!   (`Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`), the Sky
+//!   defines compatibility re-export (`Generated/FeatureCore/Defines.ts`) and
+//!   the canonical certificate.
 //! - `Validate` owns the invariants and gaps: unique IDs, resolvable
 //!   requirements, implementations, registry/manifest parity, ReactorBackend
 //!   umbrella membership, upstream-shim default, 96-profile coverage,

@@ -142,6 +142,7 @@ fn Strings(Values:&[&'static str]) -> Vec<serde_json::Value> {
 pub fn Ledger_Value(Row:&Ledger_Row) -> serde_json::Value {
 	serde_json::json!({
 		"Certificate":Row.Certificate,
+		"CertificatePolicy":Row.Certificate_Policy,
 		"Domain":Row.Domain,
 		"Gate":Row.Gate,
 		"ID":Row.ID,
@@ -850,6 +851,52 @@ fn Behaviors() -> Vec<Behavior> {
 				Check_Domain::<crate::Ownership::Domain::Domain>(
 					Machine,
 					&crate::Ownership::Domain::Input {
+						Root:Root.to_path_buf(),
+					},
+				)
+			},
+		},
+		Behavior {
+			ID:"Maintain.WorkspaceTopology",
+
+			Domain_ID:|| {
+				crate::Build::Resolution::WorkspaceTopology::Contract::Domain_ID
+			},
+
+			Version:|| {
+				crate::Build::Resolution::WorkspaceTopology::Contract::Domain_Version
+			},
+
+			Run:|Machine, Root| {
+				let Outcome = Machine
+					.Derive::<
+						crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
+					>(
+						&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
+							Root:Root.to_path_buf(),
+						},
+					)?;
+
+				Ok(Outcome.Certificate)
+			},
+
+			Emit:|Machine, Root| {
+				Emit_Domain::<
+					crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
+				>(
+					Machine,
+					&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
+						Root:Root.to_path_buf(),
+					},
+				)
+			},
+
+			Check:|Machine, Root| {
+				Check_Domain::<
+					crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
+				>(
+					Machine,
+					&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
 				)

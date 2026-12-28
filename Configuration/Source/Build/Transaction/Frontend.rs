@@ -20,8 +20,11 @@
 //!   marker for a failed run.
 //! - Cache location: `LAND_REACTOR_FRONTEND_CACHE` when set (absolute or
 //!   relative to the workspace root), else
-//!   `<workspace>/Target/build-reactor/frontend-cache`; the single marker file
-//!   is `frontend.rec`, replaced atomically only when its bytes change.
+//!   `<workspace>/Target/build-reactor/frontend-cache`; the single typed record
+//!   is one `Hosted::Cache::Manager` entry (namespace `maintain-frontend`, slot
+//!   `frontend`, producer `FORMAT`, source the input fingerprint) under the
+//!   manager's `entries/` layout. A changed input fingerprint reads as stale (a
+//!   miss) and a write atomically replaces the slot through the manager.
 //! - Traces: with `LAND_REACTOR_BUILD=1`, one `[land-reactor-build]
 //!   frontend-cache ...` line per decision (hit, repair, miss, skip, gc) to
 //!   stderr, and fixed-size hit/repair/miss/skip/pruned counters
@@ -45,10 +48,13 @@
 //!   content digest: the 1.6 GB `Target/frontend` tree is not re-hashed on
 //!   every build; content changes that preserve a file's size are not detected,
 //!   while input changes and missing/altered-size files are.
-//! - The marker is one small file with no read-modify-write, so no lock is
-//!   needed; concurrent frontend builds each record a complete marker and the
-//!   last rename wins. Only this cache's own temp files older than
-//!   `LAND_REACTOR_FRONTEND_CACHE_TEMP_GRACE_SECS` (default 300 s) are pruned.
+//! - The record is one small manager entry with no read-modify-write;
+//!   concurrent frontend builds each publish a complete entry and the last
+//!   rename wins. The manager's collection lock guards only the temp sweep,
+//!   which removes stale `.land-cache-*` temp files older than
+//!   `LAND_REACTOR_FRONTEND_CACHE_TEMP_GRACE_SECS` (default 300 s) while
+//!   protecting the just-written slot. The retired `frontend.rec` marker file
+//!   is inert and ignored.
 //! - Does not run or own the Sky/Astro build, the Rest tree or the
 //!   materialization; callers pass them as `Full` and `Materialize`.
 //!

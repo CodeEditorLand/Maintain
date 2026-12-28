@@ -1,0 +1,1175 @@
+//! # Build::Order: one typed build-stage and producer dependency order
+//!
+//! ## Contract
+//!
+//! - `Build(Root)` / `Build_From(Map)` derive the one build-order graph from
+//!   the ownership map (`Ownership::Collect::Build`): producer nodes and edges
+//!   come from generation-ledger `Inputs`/`Outputs`, and stage nodes and edges
+//!   come from the typed stage declarations plus those same declarations.
+//! - `Check(Root)` / `Check_Map(Map)` reject blocking findings (a producer or
+//!   stage dependency cycle, or a generated input with no producer/stage owner
+//!   outside the shrink-only legacy ratchet) before any emit runs.
+//! - `Sort_Producers(Graph, Preferred)` returns a deterministic topological
+//!   producer order, preserving `Preferred` order among independent nodes and
+//!   always placing aggregate producers (for example `Maintain.Provenance`)
+//!   after every producer whose outputs they digest.
+//! - `Stages(Pipeline, Map)` returns the ordered typed stages for one pipeline
+//!   (`Export` or `Legacy`) derived from declared stage inputs/outputs; it
+//!   replaces hand-ordered stage lists in build callers.
+//! - `Validate(Options)` is the `Validate::Registry` adapter: blocking findings
+//!   are errors, accepted legacy findings are warnings.
+//! - `MUST` derive every edge from declarations or the ownership map; the only
+//!   authored facts are stage input/output selectors, stage read-only flags and
+//!   the aggregate-producer classification (`Maintain.Provenance`).
+//! - `MUST NOT` write or emit anything; callers run `Check` before emit.
+//!
+//! ## Limits
+//!
+//! - Dependency matching is declaration-level (`Inputs`/`Outputs` selectors,
+//!   including `*` and `**` patterns), not a call-graph proof of what a
+//!   generator reads at runtime.
+//! - Legacy ownership findings accepted by `Ownership::Ratchet` stay visible as
+//!   non-blocking findings; new findings block until their owner migrates them
+//!   or explicitly ratchets them.
+
+/// Build-order graph schema tag.
+pub const Schema:&str = "Land.BuildOrder/1";
+
+/// Finding: a producer or stage dependency cycle.
+pub const Finding_Cycle:&str = "DependencyCycle";
+
+/// Finding: a generated input has no producer or stage output owner.
+pub const Finding_Unowned_Artifact:&str = "UnownedArtifact";
+
+/// The two build-stage pipelines ordered by this owner.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Pipeline {
+	/// The export procedure hooks (`resolve` through `settle`).
+	Export,
+
+	/// The legacy profile sequence (`prepare`, `execute`, `size`).
+	Legacy,
+}
+
+impl Pipeline {
+	/// Stable spelling used in rows, messages and dependency layers.
+	pub fn As_Str(self) -> &'static str {
+		match self {
+			Pipeline::Export => "export",
+
+			Pipeline::Legacy => "legacy",
+		}
+	}
+
+	/// Every pipeline in deterministic order.
+	pub fn All() -> [Pipeline; 2] { [Pipeline::Export, Pipeline::Legacy] }
+}
+
+/// One build-order finding.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Finding {
+	/// `DependencyCycle` or `UnownedArtifact`.
+	pub Kind:String,
+
+	/// `Producer`, `Stage/export` or `Stage/legacy`.
+	pub Layer:String,
+
+	/// Producer or stage id involved.
+	pub Subject:String,
+
+	/// Exact detail naming the cycle members or the unowned generated input.
+	pub Detail:String,
+
+	/// Whether this finding refuses emit; false means accepted legacy debt.
+	pub Blocking:bool,
+}
+
+/// One dependency edge: `From` must run before `To`.
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Dependency {
+	/// `Producer`, `export` or `legacy`.
+	pub Layer:String,
+
+	/// Producer or stage that must run first.
+	pub From:String,
+
+	/// Producer or stage that depends on `From`.
+	pub To:String,
+
+	/// Matched artifact/input token that proves the edge.
+	pub Artifact:String,
+}
+
+/// One producer node in dependency order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Producer_Node {
+	/// Producer id from the generation ledger.
+	pub ID:String,
+
+	/// Owner Element/crate.
+	pub Owner:String,
+
+	/// Build stage that owns this producer (`facts` or `derive`).
+	pub Stage:String,
+
+	/// Topological rank (0 runs first).
+	pub Rank:usize,
+
+	/// Producer ids that must run before this one.
+	pub Depends_On:Vec<String>,
+
+	/// Declared source-of-truth inputs.
+	pub Inputs:Vec<String>,
+
+	/// Declared generated outputs.
+	pub Outputs:Vec<String>,
+}
+
+/// One build stage in derived order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Stage {
+	/// Stable stage id (`resolve`, `derive`, `prepare`, ...).
+	pub ID:String,
+
+	/// `export` or `legacy`.
+	pub Pipeline:String,
+
+	/// Whether the stage is read-only for coordinator Check mode.
+	pub Read_Only:bool,
+
+	/// Topological rank within its pipeline (0 runs first).
+	pub Rank:usize,
+
+	/// Stage ids that must run before this one.
+	pub Depends_On:Vec<String>,
+
+	/// Producers scheduled by this stage.
+	pub Producers:Vec<String>,
+
+	/// Declared and derived input selectors.
+	pub Inputs:Vec<String>,
+
+	/// Declared and derived output selectors.
+	pub Outputs:Vec<String>,
+}
+
+/// The complete derived build-order graph (`Land.BuildOrder/1`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Graph {
+	/// Graph schema tag.
+	pub Schema:String,
+
+	/// Producer nodes in topological order.
+	pub Producers:Vec<Producer_Node>,
+
+	/// Every pipeline's stages in derived order.
+	pub Stages:Vec<Stage>,
+
+	/// Every producer and stage dependency edge.
+	pub Dependencies:Vec<Dependency>,
+
+	/// Every cycle/unowned finding, blocking or ratcheted.
+	pub Findings:Vec<Finding>,
+}
+
+impl Graph {
+	/// Topological rank of one producer id, when present.
+	pub fn Rank_Of(&self, ID:&str) -> Option<usize> {
+		self.Producers.iter().find(|Each| Each.ID == ID).map(|Each| Each.Rank)
+	}
+
+	/// Producer ids in topological order (alphabetical tie-break).
+	pub fn Producer_Order(&self) -> Vec<String> {
+		let mut Nodes = self.Producers.clone();
+
+		Nodes.sort_by_key(|Each| Each.Rank);
+
+		Nodes.into_iter().map(|Each| Each.ID).collect()
+	}
+
+	/// Ordered stages of one pipeline.
+	pub fn Stage_Order(&self, Pipeline:Pipeline) -> Vec<Stage> {
+		let Name = Pipeline.As_Str();
+
+		let mut Stages:Vec<Stage> = self
+			.Stages
+			.iter()
+			.filter(|Each| Each.Pipeline == Name)
+			.cloned()
+			.collect();
+
+		Stages.sort_by_key(|Each| Each.Rank);
+
+		Stages
+	}
+
+	/// Every blocking finding.
+	pub fn Blocking(&self) -> Vec<&Finding> {
+		self.Findings.iter().filter(|Each| Each.Blocking).collect()
+	}
+
+	/// Whether no finding blocks emit.
+	pub fn Accepts(&self) -> bool {
+		!self.Findings.iter().any(|Each| Each.Blocking)
+	}
+}
+
+struct Stage_Declaration {
+	ID:&'static str,
+
+	Pipeline:Pipeline,
+
+	Inputs:&'static [&'static str],
+
+	Outputs:&'static [&'static str],
+
+	Read_Only:bool,
+
+	From_Producers:bool,
+}
+
+const Export_Stages:&[Stage_Declaration] = &[
+	Stage_Declaration {
+		ID:"resolve",
+		Pipeline:Pipeline::Export,
+		Inputs:&["Element/Maintain/Model/Generation.json"],
+		Outputs:&["Stage/Export/resolve"],
+		Read_Only:true,
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"facts",
+		Pipeline:Pipeline::Export,
+		Inputs:&[
+			"Stage/Export/resolve",
+			"Element/Maintain/Model/Generation.json",
+			"Dependency/Microsoft/Dependency/Editor/**",
+		],
+		Outputs:&["Target/Knowledge.redb"],
+		Read_Only:true,
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"derive",
+		Pipeline:Pipeline::Export,
+		Inputs:&["Stage/Export/resolve", "Target/Knowledge.redb"],
+		Outputs:&["Stage/Export/derive"],
+		Read_Only:true,
+		From_Producers:true,
+	},
+	Stage_Declaration {
+		ID:"compile",
+		Pipeline:Pipeline::Export,
+		Inputs:&[
+			"Stage/Export/derive",
+			"Element/**/Generated/**",
+			"Element/**/Source/Generated/**",
+			".config/land/generated/**",
+		],
+		Outputs:&["Stage/Export/compile"],
+		Read_Only:false,
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"stage",
+		Pipeline:Pipeline::Export,
+		Inputs:&["Stage/Export/compile"],
+		Outputs:&["Stage/Export/stage"],
+		Read_Only:false,
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"build",
+		Pipeline:Pipeline::Export,
+		Inputs:&["Stage/Export/stage"],
+		Outputs:&["Stage/Export/build"],
+		Read_Only:false,
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"package",
+		Pipeline:Pipeline::Export,
+		Inputs:&["Stage/Export/build"],
+		Outputs:&["Stage/Export/package"],
+		Read_Only:false,
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"verify",
+		Pipeline:Pipeline::Export,
+		Inputs:&["Stage/Export/package", "Target/Knowledge.redb"],
+		Outputs:&["Stage/Export/verify"],
+		Read_Only:true,
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"settle",
+		Pipeline:Pipeline::Export,
+		Inputs:&["Stage/Export/verify"],
+		Outputs:&["Stage/Export/settle"],
+		Read_Only:false,
+		From_Producers:false,
+	},
+];
+
+const Legacy_Stages:&[Stage_Declaration] = &[
+	Stage_Declaration {
+		ID:"prepare",
+		Pipeline:Pipeline::Legacy,
+		Inputs:&[],
+		Outputs:&["Stage/Legacy/prepare"],
+		Read_Only:false,
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"execute",
+		Pipeline:Pipeline::Legacy,
+		Inputs:&["Stage/Legacy/prepare"],
+		Outputs:&["Stage/Legacy/execute"],
+		Read_Only:false,
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"size",
+		Pipeline:Pipeline::Legacy,
+		Inputs:&["Stage/Legacy/execute"],
+		Outputs:&["Stage/Legacy/size"],
+		Read_Only:true,
+		From_Producers:false,
+	},
+];
+
+/// Producers that digest every other producer's outputs and therefore run
+/// after every producer with declared outputs.
+const Aggregate_Producers:&[&str] = &["Maintain.Provenance"];
+
+/// Derive the build-order graph for one Land root.
+pub fn Build(Root:&Path) -> Result<Graph, String> {
+	let Map = crate::Ownership::Collect::Build(Root)?;
+
+	Build_From(&Map)
+}
+
+/// Derive the build-order graph from one ownership map.
+pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
+	let IDs:Vec<String> =
+		Map.Producers.iter().map(|Each| Each.ID.clone()).collect();
+
+	let ID_Set:BTreeSet<String> = IDs.iter().cloned().collect();
+
+	let mut Depends:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+
+	for ID in &IDs {
+		Depends.insert(ID.clone(), BTreeSet::new());
+	}
+
+	let mut Edge_Artifacts:BTreeMap<(String, String), BTreeSet<String>> =
+		BTreeMap::new();
+
+	for To in &Map.Producers {
+		for Raw_Input in &To.Inputs {
+			let Input = Normalize_Input(Raw_Input);
+
+			if Input.is_empty() {
+				continue;
+			}
+
+			for From in &Map.Producers {
+				if From.ID == To.ID {
+					continue;
+				}
+
+				for Raw_Output in &From.Outputs {
+					let Output = Clean_Output(Raw_Output);
+
+					if Selector_Matches(&Output, &Input) {
+						if let Some(Set) = Depends.get_mut(&To.ID) {
+							Set.insert(From.ID.clone());
+						}
+
+						Edge_Artifacts
+							.entry((From.ID.clone(), To.ID.clone()))
+							.or_default()
+							.insert(Input.clone());
+					}
+				}
+			}
+		}
+	}
+
+	for Aggregate in Aggregate_Producers {
+		if !ID_Set.contains(*Aggregate) {
+			continue;
+		}
+
+		for From in &Map.Producers {
+			if From.ID.as_str() == *Aggregate || From.Outputs.is_empty() {
+				continue;
+			}
+
+			if let Some(Set) = Depends.get_mut(*Aggregate) {
+				Set.insert(From.ID.clone());
+			}
+
+			Edge_Artifacts
+				.entry((From.ID.clone(), Aggregate.to_string()))
+				.or_default()
+				.insert(String::from("<aggregate>"));
+		}
+	}
+
+	let (Order, Cyclic) = Topo_Producers(&IDs, &Depends, &[]);
+
+	let mut Findings:Vec<Finding> = Vec::new();
+
+	if !Cyclic.is_empty() {
+		Findings.push(Finding {
+			Kind:Finding_Cycle.to_string(),
+
+			Layer:String::from("Producer"),
+
+			Subject:Cyclic.join(", "),
+
+			Detail:format!(
+				"producer dependency cycle among {}",
+				Cyclic.join(", ")
+			),
+
+			Blocking:true,
+		});
+	}
+
+	let mut Rank_By_ID:BTreeMap<String, usize> = BTreeMap::new();
+
+	for (Index, ID) in Order.iter().enumerate() {
+		Rank_By_ID.insert(ID.clone(), Index);
+	}
+
+	let mut Nodes:Vec<Producer_Node> = Vec::new();
+
+	for ID in &Order {
+		if let Some(Producer) = Map.Producers.iter().find(|Each| &Each.ID == ID)
+		{
+			let Depends_On:Vec<String> = Depends
+				.get(ID)
+				.map(|Each| Each.iter().cloned().collect())
+				.unwrap_or_default();
+
+			Nodes.push(Producer_Node {
+				ID:Producer.ID.clone(),
+
+				Owner:Producer.Owner.clone(),
+
+				Stage:Producer_Stage(Producer).to_string(),
+
+				Rank:*Rank_By_ID.get(ID).unwrap_or(&0),
+
+				Depends_On,
+
+				Inputs:Producer.Inputs.clone(),
+
+				Outputs:Producer.Outputs.clone(),
+			});
+		}
+	}
+
+	let mut Dependencies:Vec<Dependency> = Vec::new();
+
+	for ((From, To), Artifacts) in &Edge_Artifacts {
+		for Artifact in Artifacts {
+			Dependencies.push(Dependency {
+				Layer:String::from("Producer"),
+
+				From:From.clone(),
+
+				To:To.clone(),
+
+				Artifact:Artifact.clone(),
+			});
+		}
+	}
+
+	let mut Stages:Vec<Stage> = Vec::new();
+
+	for Pipeline in Pipeline::All() {
+		let (Ordered_Stages, Stage_Dependencies, Stage_Findings) =
+			Resolve_Stages(Pipeline, Some(Map));
+
+		Findings.extend(Stage_Findings);
+
+		Stages.extend(Ordered_Stages);
+
+		Dependencies.extend(Stage_Dependencies);
+	}
+
+	let Stage_Outputs:Vec<String> =
+		Stages.iter().flat_map(|Each| Each.Outputs.iter().cloned()).collect();
+
+	for Producer in &Map.Producers {
+		for Raw in &Producer.Inputs {
+			if !Looks_Generated(Raw) {
+				continue;
+			}
+
+			let Input = Normalize_Input(Raw);
+
+			if Input.is_empty() {
+				continue;
+			}
+
+			let Covered_By_Producer = Map.Producers.iter().any(|Each| {
+				Each.Outputs.iter().any(|Raw_Output| {
+					Selector_Matches(&Clean_Output(Raw_Output), &Input)
+				})
+			});
+
+			let Covered_By_Stage = Stage_Outputs
+				.iter()
+				.any(|Output| Selector_Matches(Output, &Input));
+
+			if Covered_By_Producer || Covered_By_Stage {
+				continue;
+			}
+
+			let Matched:Vec<&Model::Artifact> = Map
+				.Artifacts
+				.iter()
+				.filter(|Each| Artifact_Matches_Input(*Each, &Input))
+				.collect();
+
+			if Matched.is_empty() {
+				if Looks_File(&Input) {
+					let Accepted = Ratchet_Accepts(&Input);
+
+					Findings.push(Finding {
+						Kind:Finding_Unowned_Artifact.to_string(),
+
+						Layer:String::from("Producer"),
+
+						Subject:Producer.ID.clone(),
+
+						Detail:format!(
+							"input `{Raw}` names generated path `{Input}` with \
+							 no producer or stage output{}",
+							if Accepted { " (ratcheted legacy)" } else { "" }
+						),
+
+						Blocking:!Accepted,
+					});
+				}
+
+				continue;
+			}
+
+			for Artifact in Matched {
+				if Artifact.Declared {
+					continue;
+				}
+
+				let Accepted = Ratchet_Accepts(&Artifact.Path);
+
+				Findings.push(Finding {
+					Kind:Finding_Unowned_Artifact.to_string(),
+
+					Layer:String::from("Producer"),
+
+					Subject:Producer.ID.clone(),
+
+					Detail:format!(
+						"input `{Raw}` names unowned artifact `{}`{}",
+						Artifact.Path,
+						if Accepted { " (ratcheted legacy)" } else { "" }
+					),
+
+					Blocking:!Accepted,
+				});
+			}
+		}
+	}
+
+	Findings.sort();
+
+	Findings.dedup();
+
+	Dependencies.sort();
+
+	Dependencies.dedup();
+
+	Ok(Graph {
+		Schema:Schema.to_string(),
+
+		Producers:Nodes,
+
+		Stages,
+
+		Dependencies,
+
+		Findings,
+	})
+}
+
+/// Build and reject every blocking ordering finding.
+pub fn Check(Root:&Path) -> Result<Graph, String> {
+	let Graph = Build(Root)?;
+
+	Reject_Blocking(Graph)
+}
+
+/// Build from one map and reject every blocking ordering finding.
+pub fn Check_Map(Map:&Model::Map) -> Result<Graph, String> {
+	let Graph = Build_From(Map)?;
+
+	Reject_Blocking(Graph)
+}
+
+/// Gate-compatible adapter: `Ok(())` when no ordering finding blocks.
+pub fn Fn(Root:&Path) -> Result<(), String> { Check(Root).map(|_| ()) }
+
+/// Return the ordered typed stages of one pipeline.
+pub fn Stages(
+	Pipeline:Pipeline,
+
+	Map:Option<&Model::Map>,
+) -> Result<Vec<Stage>, String> {
+	let (Stages, _Dependencies, Findings) = Resolve_Stages(Pipeline, Map);
+
+	let Blocking:Vec<&Finding> =
+		Findings.iter().filter(|Each| Each.Blocking).collect();
+
+	if Blocking.is_empty() {
+		return Ok(Stages);
+	}
+
+	let Lines:Vec<String> = Blocking
+		.iter()
+		.map(|Each| {
+			format!("[{}] {}: {}", Each.Kind, Each.Subject, Each.Detail)
+		})
+		.collect();
+
+	Err(format!(
+		"build order stage {}: {}",
+		Pipeline.As_Str(),
+		Lines.join("; ")
+	))
+}
+
+/// Deterministic topological producer order; `Preferred` preserves the order
+/// of independent producers (for example catalog order) and unknown preferred
+/// ids are appended after graph nodes.
+pub fn Sort_Producers(Graph:&Graph, Preferred:&[String]) -> Vec<String> {
+	let IDs:Vec<String> =
+		Graph.Producers.iter().map(|Each| Each.ID.clone()).collect();
+
+	let Depends:BTreeMap<String, BTreeSet<String>> = Graph
+		.Producers
+		.iter()
+		.map(|Each| {
+			(
+				Each.ID.clone(),
+				Each.Depends_On.iter().cloned().collect::<BTreeSet<_>>(),
+			)
+		})
+		.collect();
+
+	let (mut Order, _Cyclic) = Topo_Producers(&IDs, &Depends, Preferred);
+
+	for ID in Preferred {
+		if !Order.iter().any(|Each| Each == ID) {
+			Order.push(ID.clone());
+		}
+	}
+
+	Order
+}
+
+/// Run the build-order validator and classify findings by blocking status.
+pub fn Validate(
+	Options:&crate::Validate::Options::Struct,
+) -> crate::Validate::Report::Report {
+	let Root = Options.Root_Path();
+
+	let mut Report = crate::Validate::Report::Report::New("build-order");
+
+	match Build(&Root) {
+		Err(Error) => Report.Error("build build-order graph", &Error),
+
+		Ok(Graph) => {
+			let Blocking:Vec<&Finding> = Graph.Blocking();
+
+			for Finding in &Graph.Findings {
+				let Check = format!(
+					"build-order {} [{}]",
+					Finding.Subject, Finding.Kind
+				);
+
+				let Detail = format!(
+					"{} {}: {}",
+					Finding.Layer, Finding.Subject, Finding.Detail
+				);
+
+				if Finding.Blocking {
+					Report.Error(&Check, &Detail);
+				} else {
+					Report.Warn(&Check, &Detail);
+				}
+			}
+
+			if Blocking.is_empty() {
+				Report.Pass(
+					"every producer and stage dependency is declared, acyclic \
+					 and owned",
+					&format!(
+						"producers={} stages={} dependencies={} \
+						 ratcheted-findings={}",
+						Graph.Producers.len(),
+						Graph.Stages.len(),
+						Graph.Dependencies.len(),
+						Graph.Findings.len() - Blocking.len(),
+					),
+				);
+			} else {
+				Report.Info(
+					"remove the cycle or unowned generated input, or migrate \
+					 the owner; never widen the legacy ratchet silently",
+					"Maintain Ownership",
+				);
+			}
+		},
+	}
+
+	Report
+}
+
+fn Reject_Blocking(Graph:Graph) -> Result<Graph, String> {
+	let Blocking:Vec<&Finding> = Graph.Blocking();
+
+	if Blocking.is_empty() {
+		return Ok(Graph);
+	}
+
+	let Lines:Vec<String> = Blocking
+		.iter()
+		.map(|Each| {
+			format!(
+				"[{}] {} {}: {}",
+				Each.Kind, Each.Layer, Each.Subject, Each.Detail
+			)
+		})
+		.collect();
+
+	Err(format!(
+		"build order: {} blocking finding(s): {}",
+		Blocking.len(),
+		Lines.join("; ")
+	))
+}
+
+fn Resolve_Stages(
+	Pipeline:Pipeline,
+
+	Map:Option<&Model::Map>,
+) -> (Vec<Stage>, Vec<Dependency>, Vec<Finding>) {
+	let Declarations:&[Stage_Declaration] = match Pipeline {
+		Pipeline::Export => Export_Stages,
+
+		Pipeline::Legacy => Legacy_Stages,
+	};
+
+	let mut Specs:Vec<(usize, &Stage_Declaration, Vec<String>, Vec<String>)> =
+		Vec::new();
+
+	for (Index, Decl) in Declarations.iter().enumerate() {
+		let mut Inputs:Vec<String> =
+			Decl.Inputs.iter().map(|Each| Each.to_string()).collect();
+
+		let mut Outputs:Vec<String> =
+			Decl.Outputs.iter().map(|Each| Each.to_string()).collect();
+
+		if Decl.From_Producers {
+			if let Some(Map) = Map {
+				for Producer in &Map.Producers {
+					for Raw in &Producer.Inputs {
+						let Normalized = Normalize_Input(Raw);
+
+						if !Normalized.is_empty() {
+							Inputs.push(Normalized);
+						}
+					}
+
+					for Raw in &Producer.Outputs {
+						let Normalized = Clean_Output(Raw);
+
+						if !Normalized.is_empty() {
+							Outputs.push(Normalized);
+						}
+					}
+				}
+			}
+		}
+
+		Inputs.sort();
+
+		Inputs.dedup();
+
+		Outputs.sort();
+
+		Outputs.dedup();
+
+		Specs.push((Index, Decl, Inputs, Outputs));
+	}
+
+	let mut Depends:Vec<BTreeSet<String>> = vec![BTreeSet::new(); Specs.len()];
+
+	let mut Edge_Artifacts:BTreeMap<(String, String), BTreeSet<String>> =
+		BTreeMap::new();
+
+	for From_Index in 0..Specs.len() {
+		for To_Index in 0..Specs.len() {
+			if From_Index == To_Index {
+				continue;
+			}
+
+			let From_ID = Specs[From_Index].1.ID;
+
+			let To_ID = Specs[To_Index].1.ID;
+
+			for Output in &Specs[From_Index].3 {
+				for Input in &Specs[To_Index].2 {
+					if Selector_Matches(Output, Input) {
+						Depends[To_Index].insert(From_ID.to_string());
+
+						Edge_Artifacts
+							.entry((From_ID.to_string(), To_ID.to_string()))
+							.or_default()
+							.insert(Output.clone());
+					}
+				}
+			}
+		}
+	}
+
+	let mut Indegree:Vec<usize> = vec![0; Specs.len()];
+
+	let mut Dependents:Vec<Vec<usize>> = vec![Vec::new(); Specs.len()];
+
+	for To_Index in 0..Specs.len() {
+		for Dep in &Depends[To_Index] {
+			if let Some(From_Index) =
+				Specs.iter().position(|Each| Each.1.ID == Dep.as_str())
+			{
+				if From_Index != To_Index {
+					Indegree[To_Index] += 1;
+
+					Dependents[From_Index].push(To_Index);
+				}
+			}
+		}
+	}
+
+	let mut Ready:BTreeSet<usize> = BTreeSet::new();
+
+	for Index in 0..Specs.len() {
+		if Indegree[Index] == 0 {
+			Ready.insert(Index);
+		}
+	}
+
+	let mut Ordered:Vec<usize> = Vec::new();
+
+	while let Some(Index) = Ready.iter().next().copied() {
+		Ready.remove(&Index);
+
+		Ordered.push(Index);
+
+		for Next in &Dependents[Index] {
+			if Indegree[*Next] > 0 {
+				Indegree[*Next] -= 1;
+			}
+
+			if Indegree[*Next] == 0 {
+				Ready.insert(*Next);
+			}
+		}
+	}
+
+	let mut Findings:Vec<Finding> = Vec::new();
+
+	let Cyclic:Vec<String> = (0..Specs.len())
+		.filter(|Index| !Ordered.contains(Index))
+		.map(|Index| Specs[Index].1.ID.to_string())
+		.collect();
+
+	if !Cyclic.is_empty() {
+		Findings.push(Finding {
+			Kind:Finding_Cycle.to_string(),
+
+			Layer:format!("Stage/{}", Pipeline.As_Str()),
+
+			Subject:Cyclic.join(", "),
+
+			Detail:format!(
+				"{} stage dependency cycle among {}",
+				Pipeline.As_Str(),
+				Cyclic.join(", ")
+			),
+
+			Blocking:true,
+		});
+
+		for Index in 0..Specs.len() {
+			if !Ordered.contains(&Index) {
+				Ordered.push(Index);
+			}
+		}
+	}
+
+	let mut Stages:Vec<Stage> = Vec::new();
+
+	for (Rank, Index) in Ordered.iter().enumerate() {
+		let (_, Decl, Inputs, Outputs) = &Specs[*Index];
+
+		let Producers:Vec<String> = if Pipeline == Pipeline::Export {
+			Map.map(|Map| {
+				Map.Producers
+					.iter()
+					.filter(|Producer| Producer_Stage(Producer) == Decl.ID)
+					.map(|Producer| Producer.ID.clone())
+					.collect()
+			})
+			.unwrap_or_default()
+		} else {
+			Vec::new()
+		};
+
+		let Depends_On:Vec<String> = Depends[*Index].iter().cloned().collect();
+
+		Stages.push(Stage {
+			ID:Decl.ID.to_string(),
+
+			Pipeline:Pipeline.As_Str().to_string(),
+
+			Read_Only:Decl.Read_Only,
+
+			Rank,
+
+			Depends_On,
+
+			Producers,
+
+			Inputs:Inputs.clone(),
+
+			Outputs:Outputs.clone(),
+		});
+	}
+
+	let mut Dependencies:Vec<Dependency> = Vec::new();
+
+	for ((From, To), Artifacts) in &Edge_Artifacts {
+		for Artifact in Artifacts {
+			Dependencies.push(Dependency {
+				Layer:Pipeline.As_Str().to_string(),
+
+				From:From.clone(),
+
+				To:To.clone(),
+
+				Artifact:Artifact.clone(),
+			});
+		}
+	}
+
+	(Stages, Dependencies, Findings)
+}
+
+fn Topo_Producers(
+	IDs:&[String],
+
+	Depends:&BTreeMap<String, BTreeSet<String>>,
+
+	Preferred:&[String],
+) -> (Vec<String>, Vec<String>) {
+	let ID_Set:BTreeSet<String> = IDs.iter().cloned().collect();
+
+	let Position = |ID:&str| -> usize {
+		if let Some(Index) = Preferred.iter().position(|Each| Each == ID) {
+			return Index;
+		}
+
+		Preferred.len() + IDs.iter().position(|Each| Each == ID).unwrap_or(0)
+	};
+
+	let mut Indegree:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Dependents:BTreeMap<String, Vec<String>> = BTreeMap::new();
+
+	for ID in IDs {
+		Indegree.insert(ID.clone(), 0);
+
+		Dependents.entry(ID.clone()).or_default();
+	}
+
+	for ID in IDs {
+		if let Some(Set) = Depends.get(ID) {
+			for Dep in Set {
+				if !ID_Set.contains(Dep) || Dep == ID {
+					continue;
+				}
+
+				if let Some(Count) = Indegree.get_mut(ID) {
+					*Count += 1;
+				}
+
+				Dependents.entry(Dep.clone()).or_default().push(ID.clone());
+			}
+		}
+	}
+
+	let mut Ready:BTreeSet<(usize, String)> = BTreeSet::new();
+
+	for ID in IDs {
+		if Indegree.get(ID).copied().unwrap_or(0) == 0 {
+			Ready.insert((Position(ID), ID.clone()));
+		}
+	}
+
+	let mut Order:Vec<String> = Vec::new();
+
+	while let Some((_, ID)) = Ready.iter().next().cloned() {
+		Ready.remove(&(Position(&ID), ID.clone()));
+
+		Order.push(ID.clone());
+
+		if let Some(Next) = Dependents.get(&ID) {
+			for Dependent in Next {
+				if let Some(Count) = Indegree.get_mut(Dependent) {
+					if *Count > 0 {
+						*Count -= 1;
+					}
+
+					if *Count == 0 {
+						Ready.insert((Position(Dependent), Dependent.clone()));
+					}
+				}
+			}
+		}
+	}
+
+	let mut Cyclic:Vec<String> = IDs
+		.iter()
+		.filter(|Each| !Order.iter().any(|Done| Done == *Each))
+		.cloned()
+		.collect();
+
+	Cyclic.sort();
+
+	for ID in &Cyclic {
+		Order.push(ID.clone());
+	}
+
+	(Order, Cyclic)
+}
+
+fn Normalize_Input(Raw:&str) -> String {
+	let mut Text = Raw.trim();
+
+	if Text.ends_with(')') {
+		if let Some(Open) = Text.rfind('(') {
+			Text = Text[..Open].trim_end();
+		}
+	}
+
+	if Text.starts_with("Target/Knowledge.redb#") {
+		return String::from("Target/Knowledge.redb");
+	}
+
+	Text.replace('\\', "/").trim_end_matches('/').to_string()
+}
+
+fn Clean_Output(Raw:&str) -> String {
+	let Base = Raw.split('#').next().unwrap_or(Raw).trim();
+
+	Base.trim_end_matches('/').replace('\\', "/")
+}
+
+fn Selector_Matches(Output:&str, Input:&str) -> bool {
+	let Output = Output.trim();
+
+	let Input = Input.trim();
+
+	if Output.is_empty() || Input.is_empty() {
+		return false;
+	}
+
+	if Output == Input {
+		return true;
+	}
+
+	if crate::Ownership::Collect::Input_Matches(Input, Output) {
+		return true;
+	}
+
+	if crate::Ownership::Collect::Input_Matches(Output, Input) {
+		return true;
+	}
+
+	false
+}
+
+fn Looks_Generated(Raw:&str) -> bool {
+	Raw.contains("Generated/")
+		|| Raw.contains("Generated\\")
+		|| Raw.starts_with(".config/land/generated")
+		|| Raw.starts_with("Target/Knowledge.redb")
+}
+
+fn Looks_File(Path:&str) -> bool {
+	let Name = Path.rsplit('/').next().unwrap_or(Path);
+
+	Name.contains('.')
+}
+
+fn Artifact_Matches_Input(Artifact:&Model::Artifact, Input:&str) -> bool {
+	let Path = Artifact.Path.as_str();
+
+	if Path == Input {
+		return true;
+	}
+
+	if Path.starts_with(&format!("{Input}/")) {
+		return true;
+	}
+
+	if Input.contains('*') {
+		return crate::Ownership::Collect::Input_Matches(Input, Path);
+	}
+
+	false
+}
+
+fn Ratchet_Accepts(Path:&str) -> bool {
+	crate::Ownership::Ratchet::Accepts(
+		crate::Ownership::Contract::Finding_Artifact_Without_Producer,
+		Path,
+		"",
+		"",
+	)
+}
+
+fn Producer_Stage(Producer:&Model::Producer) -> &'static str {
+	if Producer.Owner == "Rest" || Producer.ID == "Maintain.RestFacts" {
+		"facts"
+	} else {
+		"derive"
+	}
+}
+
+#[cfg(test)]
+mod Tests;
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
+
+use crate::Ownership::Model;

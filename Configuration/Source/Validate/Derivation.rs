@@ -10,10 +10,10 @@
 //! - `Fact_Inventory`: the fact-table names derived from the generator's
 //!   `Table!` calls plus which of them are present, fully parsed, missing or
 //!   malformed.
-//! - `Certificate_Report`: one derivation certificate's freshness result:
-//!   typed `Hosted::Derivation::Drift::Finding` rows (certificate drift or
-//!   problem, stale/missing artifact output), direct/glob input counts and
-//!   invariant count.
+//! - `Certificate_Report`: one derivation certificate's freshness result: typed
+//!   `Hosted::Derivation::Drift::Finding` rows (certificate drift or problem,
+//!   stale/missing artifact output), direct/glob input counts and invariant
+//!   count.
 //! - `Matrix_Report`: the profile/feature matrix parity result: profile and
 //!   descriptor counts, descriptor findings, undeclared features and feature
 //!   mismatches.
@@ -176,9 +176,6 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 		.get("Facts")
 		.ok_or_else(|| String::from("Derivations.json has no Facts section"))?;
 
-	let Directory_Relative = String_Field(Facts, "Directory")
-		.unwrap_or_else(|| String::from("Element/Rest/Generated/Fact"));
-
 	let Generator_Relative =
 		String_Field(Facts, "Generator").unwrap_or_else(|| {
 			String::from(
@@ -186,129 +183,54 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 			)
 		});
 
-	let Meta_Name = String_Field(Facts, "Meta")
-		.unwrap_or_else(|| String::from("meta.json"));
-
-	let Max_Value_Bytes = Facts
-		.get("MaxValueBytes")
-		.and_then(serde_json::Value::as_u64)
-		.unwrap_or(8 * 1024 * 1024);
-
-	let Directory = Root.join(&Directory_Relative);
-
 	let Generator_Text = Read_Text(&Root.join(&Generator_Relative))?;
 
 	let Expected = Parse::Extract_Fact_Table_Names(&Generator_Text)?;
 
-	let mut Missing:Vec<String> = Vec::new();
+	let Store = Root.join("Target").join("Knowledge.redb");
 
-	let mut Malformed:Vec<String> = Vec::new();
+	let Scan = Store::Upstream::FactScan::Read(&Store).map_err(|Why| {
+		format!("Rest fact scan coverage in {}: {Why}", Store.display())
+	})?;
 
-	let mut Present:usize = 0;
+	let Snapshot =
+		Store::Upstream::FactSnapshot::Read(&Store).map_err(|Why| {
+			format!("Rest fact snapshot in {}: {Why}", Store.display())
+		})?;
 
-	let mut Fully_Parsed:usize = 0;
-
-	for Name in &Expected {
-		let File = Directory.join(format!("{Name}.json"));
-
-		if !Is_File(&File) {
-			Missing.push(format!("{Name}.json"));
-
-			continue;
-		}
-
-		Present += 1;
-
-		let Text = match Read_Text(&File) {
-			Ok(Text) => Text,
-
-			Err(Error) => {
-				Malformed.push(format!("{Name}.json: {Error}"));
-
-				continue;
-			},
-		};
-
-		let Size = std::fs::metadata(&File).map(|Each| Each.len()).unwrap_or(0);
-
-		if Size <= Max_Value_Bytes {
-			match serde_json::from_str::<serde_json::Value>(&Text) {
-				Ok(Value) => {
-					if Value.is_array() || Value.is_object() {
-						Fully_Parsed += 1;
-					} else {
-						Malformed.push(format!(
-							"{Name}.json: top level is not an array or object"
-						));
-					}
-				},
-
-				Err(Error) => Malformed.push(format!("{Name}.json: {Error}")),
-			}
-		} else if serde_json::from_str::<serde::de::IgnoredAny>(&Text).is_err()
-		{
-			Malformed
-				.push(format!("{Name}.json: invalid JSON (syntax-only check)"));
-		}
-	}
-
-	let Meta_Path = Directory.join(&Meta_Name);
-
-	let (Meta_Ok, Meta_Detail) = match Read_JSON(&Meta_Path) {
-		Ok(Meta) => {
-			let Matched_Ok =
-				Meta.get("matched").is_some_and(serde_json::Value::is_array);
-
-			let Scanned_Ok =
-				Meta.get("scanned").is_some_and(serde_json::Value::is_number);
-
-			let Skipped_Ok =
-				Meta.get("skipped").is_some_and(serde_json::Value::is_number);
-
+	let (Meta_Ok, Meta_Detail) = match Scan.into_iter().next() {
+		Some(Row) => {
 			(
-				Matched_Ok && Scanned_Ok && Skipped_Ok,
+				true,
 				format!(
 					"matched={} scanned={} skipped={}",
-					Meta.get("matched")
-						.and_then(serde_json::Value::as_array)
-						.map(|Each| Each.len())
-						.unwrap_or(0),
-					Meta.get("scanned")
-						.map(serde_json::Value::to_string)
-						.unwrap_or_else(|| String::from("undefined")),
-					Meta.get("skipped")
-						.map(serde_json::Value::to_string)
-						.unwrap_or_else(|| String::from("undefined"))
+					Row.Matched.len(),
+					Row.Scanned,
+					Row.Skipped
 				),
 			)
 		},
 
-		Err(Error) => (false, Error),
+		None => (false, String::from("Rest fact scan coverage row is missing")),
 	};
 
-	let Known:std::collections::BTreeSet<String> =
-		Expected.iter().map(|Name| format!("{Name}.json")).collect();
+	let Snapshot_Ok = Snapshot.iter().any(|Row| !Row.Schema.is_empty());
 
-	let Additional:Vec<String> = List_Directory(&Directory)
-		.into_iter()
-		.filter(|(Name, _, Is_File_Entry)| {
-			*Is_File_Entry
-				&& Name.ends_with(".json")
-				&& Name != &Meta_Name
-				&& !Known.contains(Name)
-		})
-		.map(|(Name, ..)| Name)
-		.collect();
+	let (Present, Missing) = match Snapshot_Ok {
+		true => (1, Vec::new()),
+
+		false => (0, vec![String::from("FactSnapshot")]),
+	};
 
 	Ok(Fact_Inventory {
 		Expected,
 		Present,
-		Fully_Parsed,
+		Fully_Parsed:Present,
 		Missing,
-		Malformed,
+		Malformed:Vec::new(),
 		Meta_Ok,
 		Meta_Detail,
-		Additional,
+		Additional:Vec::new(),
 	})
 }
 

@@ -217,7 +217,7 @@ pub fn Collect_Rows(Package_Root:&Path) -> Result<Vec<Checksum_Row>, String> {
 
 		let SHA256 = Hash_File(&Absolute)?;
 
-		Out.push(Row { Path:Relative, SHA256, Bytes:Meta.len() });
+		Out.push(Checksum_Row { Path:Relative, SHA256, Bytes:Meta.len() });
 	}
 
 	Ok(Out)

@@ -18,10 +18,12 @@
 //!   (`Derive::DTO::Derive::Surface::Fn`) and checks every struct field and
 //!   enum variant for an empty wire name, a duplicate wire name (serde casing
 //!   or rename collision), a redundant alias, and an alias that collides with
-//!   another field's canonical name or alias. It then runs the shared
-//!   `Derivation::DTO::Domain` read-only `Machine::Check` so every generated
-//!   Sky declaration, Mountain alias module and the checked-in certificate must
-//!   equal a fresh derivation from source.
+//!   another field's canonical name or alias. It then derives
+//!   `Derivation::DTO::Domain` and hands one shared
+//!   `Hosted::Derivation::Drift::Declaration` over `Domain::Artifacts`, the
+//!   derivation findings and the fresh certificate to the drift engine, so
+//!   every generated Sky declaration, cross-language module and the checked-in
+//!   certificate must equal a fresh derivation from source.
 //! - `MUST NOT` write or regenerate anything; generator parity remains with
 //!   Maintain's `DTOManifest` / `GenerationRegistry` gates and `DTOParity`, and
 //!   stale outputs report the exact `Maintain Codegen DTO` command.
@@ -575,11 +577,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				}
 			}
 
-			let Machine = Hosted::Derivation::Machine::New();
+			let Input = crate::Derivation::DTO::Input::New(Root.clone());
 
-			match Machine.Check::<crate::Derivation::DTO::Domain>(
-				&crate::Derivation::DTO::Input::New(Root.clone()),
-			) {
+			match Hosted::Derivation::Machine::New()
+				.Derive::<crate::Derivation::DTO::Domain>(&Input)
+			{
 				Err(Why) => {
 					Report.Error(
 						"check generated DTO freshness",
@@ -587,33 +589,47 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					);
 				},
 
-				Ok(Rows) => {
-					let Stale:Vec<String> = Rows
-						.iter()
-						.filter(|Each| Each.Changed)
-						.map(|Each| {
-							Each.Path
-								.strip_prefix(&Root)
-								.unwrap_or(Each.Path.as_path())
-								.display()
-								.to_string()
-								.replace('\\', "/")
-						})
-						.collect();
+				Ok(Outcome) => {
+					let Generator =
+						crate::Derivation::DTO::Provenance_Generator();
 
-					if Stale.is_empty() {
+					let Declaration =
+						Hosted::Derivation::Drift::Declaration::New(
+							&Root, &Generator,
+						)
+						.With_Label("dto artifact")
+						.With_Outputs(
+							<crate::Derivation::DTO::Domain as Hosted::Derivation::Domain>::Artifacts(
+								&Input,
+								&Outcome.Value,
+							),
+						)
+						.With_Scopes(&[
+							"Element/Sky/Source/Generated/DTO",
+							"Element/Common/TypeScript/Generated/Contract",
+							"Element/Common/Configuration/Source/Generated/Contract",
+						])
+						.With_Findings(&Outcome.Findings)
+						.With_Certificate(
+							crate::Derivation::DTO::Certificate_Path,
+						)
+						.With_Fresh_Certificate(Outcome.Certificate.clone());
+
+					let Findings =
+						Hosted::Derivation::Drift::Verify(&Declaration)
+							.Findings;
+
+					if Findings.is_empty() {
 						Report.Pass(
 							"Generated Sky DTO declarations, Mountain aliases and certificate match the canonical Rust DTO contract",
 
 							"",
 						);
 					} else {
-						for Path in Stale {
+						for Finding in Findings {
 							Report.Error(
 								"Generated DTO output is stale or missing",
-								&format!(
-									"{Path}: run `Maintain Codegen DTO` to regenerate from source"
-								),
+								&Finding.Detail,
 							);
 						}
 					}

@@ -1,4 +1,16 @@
 //! # Runtime::Pool::Capacity::Rayon: the rayon pool, sized once
+//!
+//! ## Contract
+//!
+//! - `Fn() -> Option<&'static rayon::ThreadPool>` builds the pool once through
+//!   `Hosted::Execution::Rayon::Build(Limit::Fn(), Stack::Const)`, so the one
+//!   execution owner constructs every Rayon pool; `None` keeps the caller's
+//!   sequential fallback when the pool cannot be built.
+//!
+//! ## Limits
+//!
+//! - The pool is sized from `Limit::Fn()` (`MAINTAIN_WORKERS` else the machine)
+//!   and every worker gets `Stack::Const` (64 MiB).
 
 /// The rayon pool, sized once from `Limit`.
 pub(in crate::Runtime::Pool) fn Fn() -> Option<&'static rayon::ThreadPool> {
@@ -6,11 +18,7 @@ pub(in crate::Runtime::Pool) fn Fn() -> Option<&'static rayon::ThreadPool> {
 
 	Threads
 		.get_or_init(|| {
-			rayon::ThreadPoolBuilder::new()
-				.num_threads(Limit::Fn())
-				.stack_size(Stack::Const)
-				.build()
-				.ok()
+			Hosted::Execution::Rayon::Build(Limit::Fn(), Stack::Const).ok()
 		})
 		.as_ref()
 }

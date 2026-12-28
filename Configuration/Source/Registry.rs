@@ -67,6 +67,7 @@ pub struct Ledger_Row {
 	pub Version:&'static str,
 	pub Schema:&'static str,
 	pub Certificate:&'static str,
+	pub Certificate_Policy:&'static str,
 	pub Inputs:&'static [&'static str],
 
 	pub Outputs:&'static [&'static str],
@@ -86,6 +87,7 @@ pub struct Generator {
 	pub Version:&'static str,
 	pub Schema:&'static str,
 	pub Certificate:&'static str,
+	pub Certificate_Policy:&'static str,
 	pub Regen:&'static str,
 	pub Policy:&'static str,
 	pub Status:&'static str,
@@ -230,6 +232,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Product::Document at Element/Sky/Public/product.json plus the resolved Product* environment overlay",
@@ -267,6 +271,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -q -p Maintain -- Codegen Identity",
 
 			Policy:"Mixed",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -312,6 +318,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -q -p Maintain -- Codegen Sync",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -364,6 +372,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"Mixed",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Derive::IPC::Project::Operation::Operation for the pinned diskFileSystemProviderClient.stat operation",
@@ -405,6 +415,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Codegen::Output::Tier::Capability rows (name, allowed values, default)",
@@ -439,6 +451,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -q -p Maintain -- Codegen SwallowRules",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -481,6 +495,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Registered",
 
 			Model:"Runtime::Walk::Skip::Build::Const, Dependency::Const, Generated::Const and Cache::Const",
@@ -521,6 +537,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Derive::Reverse::Project::Route rows",
@@ -533,6 +551,7 @@ pub fn Generators() -> &'static [Generator] {
 			Outputs:&[
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts#RouteFacts",
+				"Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts",
 			],
 
 			Renderer:"tsrs",
@@ -562,6 +581,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Element/Sky/Model/Services.json manifest plus Rest service and schema facts",
@@ -571,7 +592,10 @@ pub fn Generators() -> &'static [Generator] {
 				"Target/Knowledge.redb",
 			],
 
-			Outputs:&["Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"],
+			Outputs:&[
+				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
+				"Element/Common/Configuration/Source/Generated/ServiceRegistry.rs",
+			],
 
 			Renderer:"tsrs",
 
@@ -600,6 +624,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Common::Transport::Manifest::Entry rows derived by Derive::Transport from the Rest facts, Common IPC/SkyEvent registries, Water RPC/Route/MainContext tables, Vine RPC/proto, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
@@ -623,6 +649,8 @@ pub fn Generators() -> &'static [Generator] {
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				"Element/Wind/Source/Transport/Generated/Manifest.ts",
+				"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
+				"Element/Wind/Source/Transport/Generated/DispatchGraph.ts",
 			],
 
 			Renderer:"tsrs",
@@ -651,6 +679,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -692,6 +722,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Lower::Lowering::Entry::Plan::Fn over the Editor plan record in Knowledge.redb",
@@ -731,6 +763,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -772,6 +806,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"DirectiveOnly",
 
+			Certificate_Policy:"DirectiveOnly",
+
 			Status:"Legacy",
 
 			Model:"Constructive::Emit::Emit_Cfg_Flags over the active rails in Knowledge.redb",
@@ -806,6 +842,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -844,6 +882,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Rest::Fact::Constants::Row projected to the selected Rust consts",
@@ -880,6 +920,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -918,6 +960,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Common::LifecyclePhase::Row projected to u8 consts",
@@ -954,6 +998,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -992,6 +1038,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Constructive::Emit::Expanded_Registries (Command and Terminal tables)",
@@ -1028,7 +1076,9 @@ pub fn Generators() -> &'static [Generator] {
 
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
-			Policy:"CheckedIn",
+			Policy:"DirectiveOnly",
+
+			Certificate_Policy:"DirectiveOnly",
 
 			Status:"Legacy",
 
@@ -1036,9 +1086,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&["Target/Knowledge.redb (routes, capabilities and rails)"],
 
-			Outputs:&[
-				"Element/Mountain/Configuration/Generated/Rest/Routes.rs",
-			],
+			Outputs:&[],
 
 			Renderer:"Raw",
 
@@ -1066,6 +1114,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -1136,6 +1186,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"Mixed",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Element/Mountain/tauri.conf.json plus the Sky static application tree",
@@ -1179,12 +1231,14 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Registered",
 
 			Model:"Land.ImplementationState/1 static snapshot derived from Rest facts, Water Generated/Override Surfaces, RPC/Route/MainContext, HandlerRegistry, EffectClaims, ReverseRoutes, TrackModel, Relay.ts, Channel/SkyEvent, SkyChannels and Rest surfaces/proxies",
 
 			Inputs:&[
-				"Element/Rest/Generated/Fact",
+				"Target/Knowledge.redb",
 				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 				"Element/Mountain/Configuration/Override/Water/Surfaces.rs",
 				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
@@ -1227,6 +1281,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -1272,6 +1328,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Legacy",
 
 			Model:"Water Protocol.json, Policy.json, Harness/Events.json and RouteState rows",
@@ -1314,6 +1372,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
@@ -1358,6 +1418,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"DirectiveOnly",
 
+			Certificate_Policy:"DirectiveOnly",
+
 			Status:"Legacy",
 
 			Model:"Water Core::Surface::Table and Tables (Policy, Shortcuts, UI and Protocol rows)",
@@ -1398,6 +1460,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
 			Policy:"Mixed",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Registered",
 
@@ -1442,6 +1506,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Registered",
 
 			Model:"Exchange::Catalog::Summary typed serde rows (Counts, Element_Row, Capability_Row, Custom_Row) reusing Declare::Material/Declare::Payload owner rows",
@@ -1480,6 +1546,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -q -p Exchange -- Generation",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Registered",
 
@@ -1523,6 +1591,8 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"Canonical",
+
 			Status:"Migrated",
 
 			Model:"Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over Element/Common/Configuration/DTO.json and Element/Mountain/Configuration/DTO.json, folded with Contract::{Derive,Render} (typed schema in Contract/Facts.rs) for the cross-language contract codecs",
@@ -1547,6 +1617,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Sky/Source/Generated/DTO/Certificate.json",
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
 				"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
+				"Element/Common/Configuration/Source/Generated/Contract.rs",
 			],
 
 			Renderer:"tsrs",
@@ -1576,12 +1647,14 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Registered",
 
-			Model:"Rest protocol fact vscode-protocol.json plus authored MainThreadProtocolPolicy.json (wire overrides, legacy rows, reviewed shapes, ownership rules, payload mappings)",
+			Model:"Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus authored MainThreadProtocolPolicy.json (wire overrides, legacy rows, reviewed shapes, ownership rules, payload mappings)",
 
 			Inputs:&[
-				"Element/Rest/Generated/Fact/vscode-protocol.json",
+				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json",
 			],
 
@@ -1615,6 +1688,8 @@ pub fn Generators() -> &'static [Generator] {
 			Regen:"cargo run -q -p Maintain -- Codegen Endpoint",
 
 			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
 
 			Status:"Registered",
 
@@ -1658,12 +1733,14 @@ pub fn Generators() -> &'static [Generator] {
 
 			Policy:"CheckedIn",
 
+			Certificate_Policy:"GateOnly",
+
 			Status:"Registered",
 
 			Model:"Rest vscode-protocol facts joined with MainThreadProtocol rows and the authored SkyBridgeAdaptersPolicy manifest",
 
 			Inputs:&[
-				"Element/Rest/Generated/Fact/vscode-protocol.json",
+				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
 			],
@@ -1679,6 +1756,86 @@ pub fn Generators() -> &'static [Generator] {
 			Gate:"CodegenCheck",
 
 			Verb:"SkyBridgeAdapters",
+		},
+		Generator {
+			ID:"Maintain.Codegen.DiagnosticRegistry",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen DiagnosticRegistry",
+
+			Source:"Element/Maintain/Configuration/Source/Codegen/Generator/DiagnosticRegistry.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.DiagnosticRegistry/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen DiagnosticRegistry",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Hosted::Diagnostic::CodeRegistry authored rows rendered to TypeScript",
+
+			Inputs:&["Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs"],
+
+			Outputs:&["Element/Common/TypeScript/Function/DiagnosticRegistry.ts"],
+
+			Renderer:"tsrs",
+
+			Effect:"Emit the generated TypeScript diagnostic code registry from the Hosted authored rows when bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"DiagnosticRegistry",
+		},
+		Generator {
+			ID:"Maintain.Codegen.EnvironmentRegistry",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen EnvironmentRegistry",
+
+			Source:"Element/Maintain/Configuration/Source/Codegen/Generator/EnvironmentRegistry.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.EnvironmentRegistry/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen EnvironmentRegistry",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Hosted::Environment::Registry::Rows projected through Hosted::Environment::Render to typed Rust and TypeScript accessors",
+
+			Inputs:&[
+				"Substrate/Hosted/Source/Environment/Registry.rs",
+				"Substrate/Hosted/Source/Environment/Render.rs",
+			],
+
+			Outputs:&[
+				"Substrate/Hosted/Source/Environment/Typed.rs",
+				"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Emit the typed Rust and TypeScript environment accessor projections from the Hosted registry when their bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"EnvironmentRegistry",
 		},
 	];
 
@@ -1717,7 +1874,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate:"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
 
 				Inputs:&[
-					"Element/Rest/Generated/Fact/vscode-protocol.json",
+					"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs",
 				],
 
@@ -1729,6 +1886,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- FactKeys",
 
 				Policy:"CheckedIn",
+
+				Certificate_Policy:"Canonical",
 
 				Gate:"fact-keys",
 			},
@@ -1765,7 +1924,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					".config/land/generated/Profile_Descriptors.rs",
 					".config/land/generated/profiles",
 					"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
-					"Element/Rest/Generated/Fact",
+					"Target/Knowledge.redb#Upstream.FactScan",
 					"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
 					"Element/Wind/Source/IPC/Channel.ts",
 					"Element/Wind/Source/IPC/ChannelRouteMap.ts",
@@ -1782,6 +1941,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- KnowledgeDCE",
 
 				Policy:"CheckedIn",
+
+				Certificate_Policy:"Canonical",
 
 				Gate:"knowledge-dce",
 			},
@@ -1819,6 +1980,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Sky/Source",
 					"Element/Wind/Source",
 					"Element/Mountain/Configuration/Source",
+					"Target/Knowledge.redb",
 					"Element/Rest/Generated/Fact",
 				],
 
@@ -1827,6 +1989,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- ServiceGraph",
 
 				Policy:"DirectiveOnly",
+
+				Certificate_Policy:"DirectiveOnly",
 
 				Gate:"ServiceGraphGate",
 			},
@@ -1868,7 +2032,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Maintain/Configuration/Source/FeatureCore",
 					"Element/Maintain/Configuration/Source/FeatureMatrix",
 					"Element/Mountain/Configuration/Source",
-					"Element/Rest/Generated/Fact",
+					"Target/Knowledge.redb#Upstream.VSCodeAPI",
 				],
 
 				Outputs:&[
@@ -1879,13 +2043,15 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Policy:"CheckedIn",
 
+				Certificate_Policy:"Canonical",
+
 				Gate:"FeatureMatrixCheck",
 			},
 		},
 		Derivation {
 			ID:"Maintain.FeatureCore",
 
-			Version:"feature-core/2",
+			Version:"feature-core/3",
 
 			Description:"Unified feature core and graph owner: canonical feature/capability registry, per-profile snapshots, FeatureGraph redb rows and generated runtime table/defines",
 
@@ -1904,7 +2070,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Source:"Element/Maintain/Configuration/Source/FeatureCore/Derive.rs",
 
-				Version:"feature-core/2",
+				Version:"feature-core/3",
 
 				Schema:"Land.Certificate/1",
 
@@ -1926,11 +2092,14 @@ pub fn Derivations() -> &'static [Derivation] {
 					".config/land/generated/feature-core/Certificate.json",
 					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
 					"Element/Sky/Source/Generated/FeatureCore/Defines.ts",
+					"Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts",
 				],
 
 				Regen:"cargo run -q -p Maintain -- FeatureCore",
 
 				Policy:"CheckedIn",
+
+				Certificate_Policy:"Canonical",
 
 				Gate:"FeatureCoreCheck",
 			},
@@ -1986,6 +2155,8 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Policy:"CheckedIn",
 
+				Certificate_Policy:"Canonical",
+
 				Gate:"FeatureConformanceGate",
 			},
 		},
@@ -2028,6 +2199,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- Derivations Emit --Only Store.Freeze.Platform",
 
 				Policy:"BuildOnly",
+
+				Certificate_Policy:"Canonical",
 
 				Gate:"DerivationCatalogCheck",
 			},
@@ -2078,6 +2251,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Mountain/Cargo.toml",
 					"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
 					"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
+					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				],
 
 				Outputs:&[
@@ -2092,6 +2266,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- Tools TauriSurface Generate",
 
 				Policy:"CheckedIn",
+
+				Certificate_Policy:"Canonical",
 
 				Gate:"tauri-surface",
 			},
@@ -2139,6 +2315,8 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Policy:"DirectiveOnly",
 
+				Certificate_Policy:"DirectiveOnly",
+
 				Gate:"build-config",
 			},
 		},
@@ -2185,11 +2363,14 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Common/Configuration/Source/Generated/NLS/Locales.rs",
 					"Element/Sky/Source/Generated/NLS/PackageBundles.ts",
 					"Element/Sky/Source/Generated/NLS/Locales.ts",
+					"Element/Common/Configuration/Source/Generated/NLS.rs",
 				],
 
 				Regen:"cargo run -q -p Maintain -- Derivations Emit --Only tools.nls",
 
 				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
 
 				Gate:"nls",
 			},
@@ -2233,6 +2414,8 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Policy:"DirectiveOnly",
 
+				Certificate_Policy:"DirectiveOnly",
+
 				Gate:"provenance",
 			},
 		},
@@ -2264,13 +2447,15 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Certificate:"",
 
-				Inputs:&["Element/Rest/Generated/Fact/manifest.json"],
+				Inputs:&["Target/Knowledge.redb#Upstream.FactSnapshot"],
 
 				Outputs:&[],
 
 				Regen:"cargo build -p Rest --bin Rest; then run `Maintain Facts` (or `Rest.exe Fact` with working directory Element/Rest)",
 
 				Policy:"DirectiveOnly",
+
+				Certificate_Policy:"DirectiveOnly",
 
 				Gate:"facts",
 			},
@@ -2316,6 +2501,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- ContributionGraph Emit",
 
 				Policy:"CheckedIn",
+
+				Certificate_Policy:"Canonical",
 
 				Gate:"ContributionGraphCheck",
 			},
@@ -2364,6 +2551,8 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Policy:"CheckedIn",
 
+				Certificate_Policy:"Canonical",
+
 				Gate:"ConformanceGate",
 			},
 		},
@@ -2408,6 +2597,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- LanguageAssociations",
 
 				Policy:"CheckedIn",
+
+				Certificate_Policy:"Canonical",
 
 				Gate:"LanguageAssociationsGate",
 			},
@@ -2467,6 +2658,8 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Policy:"CheckedIn",
 
+				Certificate_Policy:"Canonical",
+
 				Gate:"AssetTablesGate",
 			},
 		},
@@ -2524,6 +2717,8 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Policy:"CheckedIn",
 
+				Certificate_Policy:"Canonical",
+
 				Gate:"DTOParity",
 			},
 		},
@@ -2568,6 +2763,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- Gate",
 
 				Policy:"DirectiveOnly",
+
+				Certificate_Policy:"DirectiveOnly",
 
 				Gate:"ReactorDescriptorsCheck",
 			},
@@ -2618,6 +2815,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- CommandWire",
 
 				Policy:"CheckedIn",
+
+				Certificate_Policy:"Canonical",
 
 				Gate:"CommandWireCheck",
 			},
@@ -2676,6 +2875,8 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Policy:"BuildOnly",
 
+				Certificate_Policy:"GateOnly",
+
 				Gate:"TestBuildContractCheck",
 			},
 		},
@@ -2720,6 +2921,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- DecisionPolicy",
 
 				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
 
 				Gate:"DecisionPolicyCheck",
 			},
@@ -2767,6 +2970,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Regen:"cargo run -q -p Maintain -- StateAuthority",
 
 				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
 
 				Gate:"StateAuthorityCheck",
 			},
@@ -2818,7 +3023,77 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Policy:"CheckedIn",
 
+				Certificate_Policy:"GateOnly",
+
 				Gate:"ownership",
+			},
+		},
+		Derivation {
+			ID:"Maintain.WorkspaceTopology",
+
+			Version:"workspace-topology/1",
+
+			Description:"Typed workspace topology: npm packages, internal exports/dependencies, tsconfig paths, source aliases, Cargo members/dependencies/crate edges and ownership inputs",
+
+			Verb:"WorkspaceTopology",
+
+			Section:Section::Artifacts,
+
+			Artifact_Order:Some(25),
+
+			Ledger:Ledger_Row {
+				ID:"Maintain.WorkspaceTopology",
+
+				Domain:"Maintain",
+
+				Producer:"Maintain WorkspaceTopology",
+
+				Source:"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology.rs",
+
+				Version:"workspace-topology/1",
+
+				Schema:"Land.WorkspaceTopology/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+					"package.json",
+					"Element/Common/package.json",
+					"Element/Wind/package.json",
+					"Element/Sky/package.json",
+					"Element/Cocoon/package.json",
+					"Element/Rest/package.json",
+					"Element/Worker/package.json",
+					"Element/Echo/package.json",
+					"Element/Common/tsconfig.base.json",
+					"Element/Common/tsconfig.json",
+					"Element/Sky/tsconfig.json",
+					"Element/Wind/tsconfig.json",
+					"Element/Cocoon/tsconfig.json",
+					"Element/Echo/tsconfig.base.json",
+					"Element/Worker/tsconfig.base.json",
+					"Element/Cocoon/vitest.config.ts",
+					"Element/Sky/vitest.config.ts",
+					"Element/Wind/vitest.config.ts",
+					"Element/Sky/astro.config.ts",
+					"Cargo.toml",
+					"Element/*/Cargo.toml",
+					"Substrate/*/Cargo.toml",
+				],
+
+				Outputs:&[
+					"Element/Maintain/Configuration/Generated/WorkspaceTopology/WorkspaceTopology.rs",
+					"Element/Common/TypeScript/Generated/WorkspaceTopology/WorkspaceTopology.ts",
+				],
+
+				Regen:"cargo run -q -p Maintain -- WorkspaceTopology",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"WorkspaceTopologyCheck",
 			},
 		},
 	];
@@ -2866,6 +3141,8 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Policy:"CheckedIn",
 
+				Certificate_Policy:"GateOnly",
+
 				Gate:"TemplateCheck",
 			},
 		},
@@ -2895,7 +3172,637 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Policy:"BuildOnly",
 
+				Certificate_Policy:"GateOnly",
+
 				Gate:"derivations",
+			},
+		},
+		Extra_Artifact {
+			Order:26,
+
+			Ledger:Ledger_Row {
+				ID:"Common.Build.Projections",
+
+				Domain:"Common",
+
+				Producer:"Common Build",
+
+				Source:"Element/Common/Configuration/Build.rs",
+
+				Version:"1",
+
+				Schema:"Land.Common.Build/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Substrate/Hosted/Source/ErrorTaxonomy.rs",
+					"Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
+				],
+
+				Outputs:&[
+					"Element/Common/Configuration/Source/Generated/ErrorTaxonomy.rs",
+					"Element/Common/Configuration/Source/Generated/TelemetrySchema.rs",
+					"Element/Common/TypeScript/Generated/TelemetrySchema.ts",
+					"Element/Common/TypeScript/Function/ErrorTaxonomy.ts",
+				],
+
+				Regen:"cargo build -p Common",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:27,
+
+			Ledger:Ledger_Row {
+				ID:"Common.Generated.Modules",
+
+				Domain:"Common",
+
+				Producer:"Common Generated Modules",
+
+				Source:"Element/Common/Configuration/Source/Generated.rs",
+
+				Version:"1",
+
+				Schema:"Land.Common.Generated/1",
+
+				Certificate:"",
+
+				Inputs:&["Element/Common/Configuration/Source/Generated.rs"],
+
+				Outputs:&[
+					"Element/Common/Configuration/Source/Generated/Contract.rs",
+					"Element/Common/Configuration/Source/Generated/NLS.rs",
+				],
+
+				Regen:"cargo run -q -p Maintain -- Ownership",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:28,
+
+			Ledger:Ledger_Row {
+				ID:"Mountain.EnvironmentDescriptor",
+
+				Domain:"Mountain",
+
+				Producer:"Mountain EnvironmentDescriptor",
+
+				Source:"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Project.rs",
+
+				Version:"1",
+
+				Schema:"Land.EnvironmentDescriptor/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs",
+					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Resolve.rs",
+				],
+
+				Outputs:&[
+					"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts",
+				],
+
+				Regen:"cargo test -p Mountain --offline --lib -- EnvironmentDescriptor",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:29,
+
+			Ledger:Ledger_Row {
+				ID:"Mountain.ReactorConformance",
+
+				Domain:"Mountain",
+
+				Producer:"Mountain ReactorConformance",
+
+				Source:"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
+
+				Version:"1",
+
+				Schema:"Land.ReactorConformance.Manifest/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Mountain/Configuration/Source/IPC/ReactorConformance.rs",
+					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report.rs",
+					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
+				],
+
+				Outputs:&[
+					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
+				],
+
+				Regen:"LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:30,
+
+			Ledger:Ledger_Row {
+				ID:"Mountain.RPC.Generated",
+
+				Domain:"Mountain",
+
+				Producer:"Mountain RPC Generated",
+
+				Source:"Element/Mountain/Configuration/Source/RPC/Generated.rs",
+
+				Version:"1",
+
+				Schema:"Land.Mountain.RPC.Generated/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Mountain/Configuration/Source/RPC/Generated.rs",
+				],
+
+				Outputs:&[
+					"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Outcome.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Resolve.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Resolve_Handler.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Resolve_Method.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Family.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Family/EVIDENCE.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Family/Handle.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Family/PREFIX.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Family/Resolve.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Family/Resolve_Surface.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Family/Split.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/ExpectedDispatch.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/ExpectedGaps.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Input.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Lookup.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Summary.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Summary/Detail.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Summary/Passed.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Reporting.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Reporting/Check.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Reporting/Report.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning/Route_Classified.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning/Rust_Files.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning/Scan_Tree.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification/Evaluate.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification/Generated_Lookup.rs",
+					"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification/Generated_Lookup/ImplLookup.rs",
+				],
+
+				Regen:"cargo run -q -p Maintain -- Ownership",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:31,
+
+			Ledger:Ledger_Row {
+				ID:"Mountain.FactTable.Tables.Generated",
+
+				Domain:"Mountain",
+
+				Producer:"Mountain FactTable Tables Generated",
+
+				Source:"Element/Mountain/Configuration/Source/FactTable/Tables/Generated.rs",
+
+				Version:"1",
+
+				Schema:"Land.Mountain.FactTable.Generated/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated.rs",
+				],
+
+				Outputs:&[
+					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Commands.rs",
+					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Commands/ImplFactTable.rs",
+					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Environment.rs",
+					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Environment/ImplFactTable.rs",
+					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Freezes.rs",
+					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Freezes/ImplFactTable.rs",
+					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Terminals.rs",
+					"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Terminals/ImplFactTable.rs",
+				],
+
+				Regen:"cargo run -q -p Maintain -- Ownership",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:32,
+
+			Ledger:Ledger_Row {
+				ID:"Mountain.TileSet.Generated",
+
+				Domain:"Mountain",
+
+				Producer:"Mountain TileSet Generated",
+
+				Source:"Element/Mountain/Configuration/Source/TileSet/Generated.rs",
+
+				Version:"1",
+
+				Schema:"Land.Mountain.TileSet.Generated/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Mountain/Configuration/Source/TileSet/Generated.rs",
+				],
+
+				Outputs:&[
+					"Element/Mountain/Configuration/Source/TileSet/Generated/ImplTileSet.rs",
+				],
+
+				Regen:"cargo run -q -p Maintain -- Ownership",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:33,
+
+			Ledger:Ledger_Row {
+				ID:"Rest.Fact.Upstream.Contribution",
+
+				Domain:"Rest",
+
+				Producer:"Rest Fact Upstream Contribution",
+
+				Source:"Element/Rest/Configuration/Source/Fact/Upstream/Contribution/Projection.rs",
+
+				Version:"1",
+
+				Schema:"Land.Rest.Fact.Contribution/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Target/Knowledge.redb#Upstream.Contribution",
+					"Element/Rest/Generated/Fact/contributions.json",
+					"Element/Rest/Configuration/Source/Fact/Upstream/Contribution.rs",
+				],
+
+				Outputs:&[
+					"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
+					"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+					"Element/Sky/Source/Generated/ContributionRegistry.ts",
+				],
+
+				Regen:"cargo run -q -p Maintain -- Facts",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"facts",
+			},
+		},
+		Extra_Artifact {
+			Order:34,
+
+			Ledger:Ledger_Row {
+				ID:"Rest.Server.Generated",
+
+				Domain:"Rest",
+
+				Producer:"Rest Server Generated",
+
+				Source:"Element/Rest/Configuration/Source/Server.rs",
+
+				Version:"1",
+
+				Schema:"Land.Rest.Server.Generated/1",
+
+				Certificate:"",
+
+				Inputs:&["Element/Rest/Configuration/Source/Server.rs"],
+
+				Outputs:&[
+					"Element/Rest/Configuration/Source/Server/Generated/Agent_Host_Crypto.rs",
+					"Element/Rest/Configuration/Source/Server/Generated/Serialize_Data.rs",
+					"Element/Rest/Configuration/Source/Server/Generated/Tabbed.rs",
+				],
+
+				Regen:"cargo build -p Rest",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:35,
+
+			Ledger:Ledger_Row {
+				ID:"Water.Surface",
+
+				Domain:"Water",
+
+				Producer:"Water Surface",
+
+				Source:"Element/Water/Surface/Source/Surface.rs",
+
+				Version:"1",
+
+				Schema:"Land.Water.Surface/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Water/Surface/Source/Surface.rs",
+					"Element/Water/SurfaceTable.rs",
+				],
+
+				Outputs:&[
+					"Element/Water/Generated/Water/ILanguageFeaturesService.rs",
+					"Element/Water/Generated/Water/ILanguageFeaturesService.json",
+				],
+
+				Regen:"cargo run -q -p Water -- Surface",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:36,
+
+			Ledger:Ledger_Row {
+				ID:"Wind.Types.Rest.Generated",
+
+				Domain:"Wind",
+
+				Producer:"Wind Types Rest Generated",
+
+				Source:"Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts",
+
+				Version:"1",
+
+				Schema:"Land.Wind.Types.Rest.Generated/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts",
+				],
+
+				Outputs:&[
+					"Element/Wind/Source/Types/Rest/Generated/base/common/charCode.d.ts",
+					"Element/Wind/Source/Types/Rest/Generated/base/common/marshallingIds.d.ts",
+					"Element/Wind/Source/Types/Rest/Generated/base/common/path.d.ts",
+					"Element/Wind/Source/Types/Rest/Generated/base/common/platform.d.ts",
+					"Element/Wind/Source/Types/Rest/Generated/base/common/process.d.ts",
+					"Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts",
+					"Element/Wind/Source/Types/Rest/Generated/nls.d.ts",
+				],
+
+				Regen:"cargo run -q -p Maintain -- Ownership",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:37,
+
+			Ledger:Ledger_Row {
+				ID:"Maintain.Format.Context.Generated",
+
+				Domain:"Maintain",
+
+				Producer:"Maintain Format Context Generated",
+
+				Source:"Element/Maintain/Configuration/Source/Format/Context/Generated.rs",
+
+				Version:"1",
+
+				Schema:"Land.Maintain.Format.Context/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Maintain/Configuration/Source/Format/Context/Generated.rs",
+				],
+
+				Outputs:&[
+					"Element/Maintain/Configuration/Source/Format/Context/Generated/Generated.rs",
+					"Element/Maintain/Configuration/Source/Format/Context/Generated/Head.rs",
+					"Element/Maintain/Configuration/Source/Format/Context/Generated/Refusals.rs",
+					"Element/Maintain/Configuration/Source/Format/Context/Generated/Says.rs",
+				],
+
+				Regen:"cargo run -q -p Maintain -- Ownership",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:38,
+
+			Ledger:Ledger_Row {
+				ID:"Mountain.Consumer.RestConfigurationModel",
+
+				Domain:"Mountain",
+
+				Producer:"Mountain Consumer RestConfigurationModel",
+
+				Source:"Element/Mountain/Configuration/Source/Library.rs",
+
+				Version:"1",
+
+				Schema:"Land.Mountain.Consumer/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
+					"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
+					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
+					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
+					"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
+					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+					"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
+					"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
+					"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
+					"Element/Mountain/Configuration/Generated/IPC/CommandWire.rs",
+				],
+
+				Outputs:&[],
+
+				Regen:"cargo build -p Mountain",
+
+				Policy:"DirectiveOnly",
+
+				Certificate_Policy:"DirectiveOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:39,
+
+			Ledger:Ledger_Row {
+				ID:"Mountain.Consumer.RestContributionRegistry",
+
+				Domain:"Mountain",
+
+				Producer:"Mountain Consumer RestContributionRegistry",
+
+				Source:"Element/Mountain/Configuration/Source/Command/Registry.rs",
+
+				Version:"1",
+
+				Schema:"Land.Mountain.Consumer/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+					"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
+				],
+
+				Outputs:&[],
+
+				Regen:"cargo build -p Mountain",
+
+				Policy:"DirectiveOnly",
+
+				Certificate_Policy:"DirectiveOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:40,
+
+			Ledger:Ledger_Row {
+				ID:"Mountain.Consumer.RestVSCodeFacts",
+
+				Domain:"Mountain",
+
+				Producer:"Mountain Consumer RestVSCodeFacts",
+
+				Source:"Element/Mountain/Configuration/Source/IPC/ReactorSchema/Facts.rs",
+
+				Version:"1",
+
+				Schema:"Land.Mountain.Consumer/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+					"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
+				],
+
+				Outputs:&[],
+
+				Regen:"cargo build -p Mountain",
+
+				Policy:"DirectiveOnly",
+
+				Certificate_Policy:"DirectiveOnly",
+
+				Gate:"ownership",
+			},
+		},
+		Extra_Artifact {
+			Order:41,
+
+			Ledger:Ledger_Row {
+				ID:"Rest.Fact.Upstream.VSCodeSchema",
+
+				Domain:"Rest",
+
+				Producer:"Rest Fact Upstream VSCodeSchema",
+
+				Source:"Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
+
+				Version:"1",
+
+				Schema:"Land.Rest.Fact.VSCodeSchema/1",
+
+				Certificate:"",
+
+				Inputs:&[
+					"Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
+					"Target/Knowledge.redb#Upstream.VSCodeAPI",
+					"Target/Knowledge.redb#Upstream.VSCodeDTS",
+					"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
+				],
+
+				Outputs:&[
+					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+					"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
+				],
+
+				Regen:"cargo run -q -p Maintain -- Facts",
+
+				Policy:"CheckedIn",
+
+				Certificate_Policy:"GateOnly",
+
+				Gate:"facts",
 			},
 		},
 	];
@@ -3178,6 +4085,40 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Run:Run_SkyBridgeAdapters,
 		},
+		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::DiagnosticRegistry,
+
+			Name:"DiagnosticRegistry",
+
+			Description:"Emit the generated TypeScript diagnostic code registry from the Hosted authored rows.",
+
+			Operation_Order:Some(15),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.DiagnosticRegistry",
+
+			Enum_Order:17,
+
+			Run:Run_DiagnosticRegistry,
+		},
+		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::EnvironmentRegistry,
+
+			Name:"EnvironmentRegistry",
+
+			Description:"Emit the typed Rust and TypeScript environment accessors from the Hosted environment-variable registry.",
+
+			Operation_Order:Some(16),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.EnvironmentRegistry",
+
+			Enum_Order:18,
+
+			Run:Run_EnvironmentRegistry,
+		},
 	];
 
 	ROWS
@@ -3338,6 +4279,24 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Needs_Root:true,
 
 			Run:crate::Ownership::Check::Fn,
+		},
+		Gate {
+			Name:"BuildOrderCheck",
+
+			Description:"Build::Order::Fn: producer/stage dependencies are acyclic and no new unowned generated input remains",
+
+			Needs_Root:true,
+
+			Run:crate::Build::Order::Fn,
+		},
+		Gate {
+			Name:"WorkspaceTopologyCheck",
+
+			Description:"WorkspaceTopology::Check::Fn: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and ownership inputs match the topology projection",
+
+			Needs_Root:true,
+
+			Run:crate::Build::Resolution::WorkspaceTopology::Check::Fn,
 		},
 		Gate {
 			Name:"ValidationHarnessCheck",
@@ -3553,6 +4512,20 @@ pub fn Validators() -> &'static [Validator] {
 			Run:crate::Validate::Check::JSON_Boundary::Run,
 		},
 		Validator {
+			Name:"boundary-tokens",
+
+			Description:"Protocol handlers decode JSON through the shared boundary runtime, not raw JSON.parse/serde_json",
+
+			Run:crate::Validate::Check::Boundary_Tokens::Run,
+		},
+		Validator {
+			Name:"certificate-literals",
+
+			Description:"Certificates are built and rendered through Hosted::Provenance::Emit, not literal builders",
+
+			Run:crate::Validate::Check::Certificate_Literals::Run,
+		},
+		Validator {
 			Name:"silent-failure",
 
 			Description:"No swallowed failures in first-party source",
@@ -3572,6 +4545,27 @@ pub fn Validators() -> &'static [Validator] {
 			Description:"Generated artifact ownership map, declared consumers and internal-JSON drift",
 
 			Run:crate::Ownership::Check::Validate,
+		},
+		Validator {
+			Name:"build-order",
+
+			Description:"Build-order producer/stage dependency graph: acyclic and no new unowned generated inputs",
+
+			Run:crate::Build::Order::Validate,
+		},
+		Validator {
+			Name:"workspace-topology",
+
+			Description:"Workspace topology projection: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and ownership inputs",
+
+			Run:crate::Build::Resolution::WorkspaceTopology::Check::Validate,
+		},
+		Validator {
+			Name:"environment-registry",
+
+			Description:"Generated environment accessors are fresh and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read",
+
+			Run:crate::Validate::Check::Environment_Registry::Run,
 		},
 	];
 
@@ -3663,6 +4657,7 @@ pub fn Generator_Value(Row:&Generator) -> serde_json::Value {
 		"Version":Row.Version,
 		"Schema":Row.Schema,
 		"Certificate":Row.Certificate,
+		"CertificatePolicy":Row.Certificate_Policy,
 		"Regen":Row.Regen,
 		"Policy":Row.Policy,
 		"Status":Row.Status,
@@ -3679,6 +4674,7 @@ pub fn Generator_Value(Row:&Generator) -> serde_json::Value {
 pub fn Ledger_Value(Row:&Ledger_Row) -> serde_json::Value {
 	serde_json::json!({
 		"Certificate":Row.Certificate,
+		"CertificatePolicy":Row.Certificate_Policy,
 		"Domain":Row.Domain,
 		"Gate":Row.Gate,
 		"ID":Row.ID,
@@ -3790,6 +4786,11 @@ fn Compare_Artifact_Projection(
 			Row.Certificate.to_string(),
 			JSON_String(Recorded, "Certificate"),
 		),
+		(
+			"CertificatePolicy",
+			Row.Certificate_Policy.to_string(),
+			JSON_String(Recorded, "CertificatePolicy"),
+		),
 		("Regen", Row.Regen.to_string(), JSON_String(Recorded, "Regen")),
 		("Policy", Row.Policy.to_string(), JSON_String(Recorded, "Policy")),
 		("Gate", Row.Gate.to_string(), JSON_String(Recorded, "Gate")),
@@ -3845,7 +4846,7 @@ fn Compare_Row(
 	Findings:&mut Vec<Finding>,
 	Recorded:&serde_json::Value,
 	Expected:&serde_json::Value,
-	Row_ID:&str,
+	Row_ID:&'static str,
 ) {
 	let Empty = serde_json::Map::new();
 
@@ -4206,6 +5207,7 @@ pub fn Validate() -> Vec<Finding> {
 			("Renderer", Row.Renderer),
 			("Effect", Row.Effect),
 			("Gate", Row.Gate),
+			("CertificatePolicy", Row.Certificate_Policy),
 		] {
 			if Value.is_empty() {
 				Push(
@@ -4222,6 +5224,41 @@ pub fn Validate() -> Vec<Finding> {
 				&mut Findings,
 				"EmptyGeneratorInputs",
 				format!("generator `{}` declares no inputs", Row.ID),
+				Some(Row.ID),
+			);
+		}
+
+		let Outputs:Vec<String> =
+			Row.Outputs.iter().map(|Each| (*Each).to_string()).collect();
+
+		let Expected = crate::Provenance::Contract::Expected_Certificate_Policy(
+			&Outputs,
+			Row.Certificate,
+			Row.Gate,
+		);
+
+		if !crate::Provenance::Contract::Certificate_Policy_Allowed(
+			Row.Certificate_Policy,
+		) {
+			Push(
+				&mut Findings,
+				"UnknownCertificatePolicy",
+				format!(
+					"generator `{}` CertificatePolicy `{}` is not Canonical, \
+					 GateOnly or DirectiveOnly",
+					Row.ID, Row.Certificate_Policy
+				),
+				Some(Row.ID),
+			);
+		} else if !Expected.is_empty() && Row.Certificate_Policy != Expected {
+			Push(
+				&mut Findings,
+				"CertificatePolicyMismatch",
+				format!(
+					"generator `{}` CertificatePolicy `{}` does not match its \
+					 outputs, certificate and gate (expected `{Expected}`)",
+					Row.ID, Row.Certificate_Policy
+				),
 				Some(Row.ID),
 			);
 		}
@@ -4429,6 +5466,42 @@ pub fn Validate() -> Vec<Finding> {
 					format!(
 						"derivation `{}` ledger policy `{}` does not match its outputs (expected `{Expected}`)",
 						Row.ID, Ledger.Policy
+					),
+					Some(Row.ID),
+				);
+			}
+
+			let Expected_Certificate =
+				crate::Provenance::Contract::Expected_Certificate_Policy(
+					&Outputs,
+					Ledger.Certificate,
+					Ledger.Gate,
+				);
+
+			if !crate::Provenance::Contract::Certificate_Policy_Allowed(
+				Ledger.Certificate_Policy,
+			) {
+				Push(
+					&mut Findings,
+					"UnknownCertificatePolicy",
+					format!(
+						"derivation `{}` CertificatePolicy `{}` is not \
+						 Canonical, GateOnly or DirectiveOnly",
+						Row.ID, Ledger.Certificate_Policy
+					),
+					Some(Row.ID),
+				);
+			} else if !Expected_Certificate.is_empty()
+				&& Ledger.Certificate_Policy != Expected_Certificate
+			{
+				Push(
+					&mut Findings,
+					"CertificatePolicyMismatch",
+					format!(
+						"derivation `{}` CertificatePolicy `{}` does not \
+						 match its outputs, certificate and gate (expected \
+						 `{Expected_Certificate}`)",
+						Row.ID, Ledger.Certificate_Policy
 					),
 					Some(Row.ID),
 				);
@@ -4895,6 +5968,14 @@ fn Run_DTO(Root:&Path, DryRun:bool) -> Type<bool> {
 fn Run_Profiles(Root:&Path, DryRun:bool) -> Type<bool> {
 	crate::Template::Profiles::Project::Fn(Root, DryRun)
 		.map_err(crate::Runtime::Error::Enum::Refused)
+}
+
+fn Run_DiagnosticRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+	crate::Codegen::Generator::DiagnosticRegistry::Fn(Root, DryRun)
+}
+
+fn Run_EnvironmentRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
+	crate::Codegen::Generator::EnvironmentRegistry::Fn(Root, DryRun)
 }
 
 use std::{collections::BTreeSet, path::Path};

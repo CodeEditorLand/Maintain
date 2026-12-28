@@ -1,95 +1,50 @@
-//! # Build::Transaction::Frontend::Marker: the single frontend-cache marker record
+//! # Build::Transaction::Frontend::Marker: the single frontend-cache record on Hosted::Cache::Manager
+//!
+//! ## Contract
+//!
+//! - `Struct` is the typed record: the input fingerprint, the Sky pages content
+//!   digest and the materialized frontend metadata digest. A `-` value means
+//!   the corresponding tree was absent when the record was written.
+//! - `Read(Dir, Fingerprint) -> Option<Marker>`: `Hosted::Cache::Manager::Read`
+//!   under namespace `maintain-frontend`, slot `frontend`, producer `FORMAT`
+//!   and source `Fingerprint`. Only a hit whose payload has the expected shape
+//!   and names the requested fingerprint is returned; missing, stale (another
+//!   input fingerprint), corrupt or wrongly typed is `None`.
+//! - `Write(Dir, Marker, Grace) -> (bool, u64)`: `Manager::Write` atomically
+//!   replaces the single slot, then `Manager::Collect_Keeping` sweeps stale
+//!   `.land-cache-*` temp files and refuses to evict the just-written slot.
+//!   Returns `(recorded, pruned)`; cache I/O never panics.
+//!
+//! ## Limits
+//!
+//! - The manager owns the entry layout (`entries/maintain-frontend/...`), the
+//!   lock and the temp sweep. The retired `frontend.rec` file is inert and
+//!   ignored; unknown files in the cache directory are never touched.
+//! - The record is one small typed entry with no read-modify-write; concurrent
+//!   frontend builds each publish a complete entry and the last rename wins.
 
 /// Marker format version; bump when the record semantics change.
-pub(crate) const FORMAT:&str = "land-frontend-cache/1";
+pub(crate) const FORMAT:&str = "land-frontend-cache/2";
 
-/// Header line of every marker file.
-const HEADER:&str = "# land-frontend-cache marker v1";
+/// Cache namespace in `Hosted::Cache::Manager`.
+const NAMESPACE:&str = "maintain-frontend";
 
-/// Marker file name inside the cache directory.
-pub(crate) const FILE:&str = "frontend.rec";
+/// Logical slot name inside the namespace.
+const SLOT:&str = "frontend";
 
-/// Prefix of sibling marker temp files written by `Write`.
-pub(crate) const TEMP_PREFIX:&str = ".frontend.rec.land-tmp-";
+/// Prefix of sibling temp files written by the shared manager (test seam).
+#[cfg(test)]
+pub(crate) const TEMP_PREFIX:&str = Hosted::Cache::Manager::Temp_Prefix;
 
 /// One recorded frontend stage result: the input fingerprint, the Sky pages
-/// content digest and the materialized frontend metadata digest. A `-` value
-/// means the corresponding tree was absent when the marker was recorded.
-#[derive(Clone, Debug, PartialEq, Eq)]
+/// content digest and the materialized frontend metadata digest.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Marker {
 	pub(crate) Fingerprint:String,
 
 	pub(crate) Sky:String,
 
 	pub(crate) Outputs:String,
-}
-
-/// Render the marker deterministically.
-pub(crate) fn Render(Marker:&Marker) -> String {
-	format!(
-		"{HEADER}\nfingerprint\t{}\nsky\t{}\noutputs\t{}\n",
-		Marker.Fingerprint, Marker.Sky, Marker.Outputs
-	)
-}
-
-/// Parse marker text; a missing header, unknown row, duplicate/missing row or
-/// malformed value rejects the whole marker (a miss, never a false hit).
-pub(crate) fn Parse(Text:&str) -> Option<Marker> {
-	let mut Lines = Text.lines();
-
-	if Lines.next()? != HEADER {
-		return None;
-	}
-
-	let mut Fingerprint:Option<String> = None;
-
-	let mut Sky:Option<String> = None;
-
-	let mut Outputs:Option<String> = None;
-
-	for Line in Lines {
-		let (Key, Value) = Line.split_once('\t')?;
-
-		match Key {
-			"fingerprint" => {
-				if Fingerprint.is_some() {
-					return None;
-				}
-
-				Fingerprint = Some(Value.to_string());
-			},
-
-			"sky" => {
-				if Sky.is_some() {
-					return None;
-				}
-
-				Sky = Some(Value.to_string());
-			},
-
-			"outputs" => {
-				if Outputs.is_some() {
-					return None;
-				}
-
-				Outputs = Some(Value.to_string());
-			},
-
-			_ => return None,
-		}
-	}
-
-	let Marker =
-		Marker { Fingerprint:Fingerprint?, Sky:Sky?, Outputs:Outputs? };
-
-	if !Is_Value(&Marker.Fingerprint)
-		|| !Is_Value(&Marker.Sky)
-		|| !Is_Value(&Marker.Outputs)
-	{
-		return None;
-	}
-
-	Some(Marker)
 }
 
 /// A marker value is `-` or a 64-character lower-case hex SHA-256.
@@ -101,15 +56,63 @@ fn Is_Value(Value:&str) -> bool {
 			}))
 }
 
-/// Read the marker from `Dir`; missing or malformed is `None`.
-pub(crate) fn Read(Dir:&std::path::Path) -> Option<Marker> {
-	Parse(&std::fs::read_to_string(Dir.join(FILE)).ok()?)
+/// Whether every recorded value has the expected shape.
+fn Valid(Marker:&Marker) -> bool {
+	Is_Value(&Marker.Fingerprint)
+		&& Is_Value(&Marker.Sky)
+		&& Is_Value(&Marker.Outputs)
 }
 
-/// Atomically record `Marker` in `Dir`, leaving identical bytes untouched and
-/// pruning this cache's stale temp files older than `Grace`. Returns
-/// `(recorded, pruned)`: `recorded` is false when the write failed; `pruned`
-/// is the number of leftover temp files removed. Cache I/O never panics.
+/// The manager key for one input fingerprint.
+pub(crate) fn Key_Of(Fingerprint:&str) -> Option<Hosted::Cache::Key::Key> {
+	Hosted::Cache::Key::Key::Of(NAMESPACE, SLOT, FORMAT, Fingerprint).ok()
+}
+
+/// The manager for `Dir` under `Grace` with no record count, age or byte cap.
+pub(crate) fn Manager_Of(
+	Dir:&std::path::Path,
+	Grace:std::time::Duration,
+) -> Hosted::Cache::Manager::Manager {
+	let Limits = Hosted::Cache::Limits {
+		Temp_Grace:Grace,
+
+		Max_Entries:0,
+
+		Max_Age:None,
+
+		Max_Bytes:None,
+
+		..Hosted::Cache::Limits::default()
+	};
+
+	Hosted::Cache::Manager::Manager::New(
+		Dir,
+		Hosted::Cache::Policy::Struct::Persistent().With_Limits(Limits),
+	)
+}
+
+/// Read the record for `Fingerprint` from `Dir`; missing, stale, malformed or
+/// wrongly typed is `None`.
+pub(crate) fn Read(Dir:&std::path::Path, Fingerprint:&str) -> Option<Marker> {
+	let Key = Key_Of(Fingerprint)?;
+
+	let Manager = Manager_Of(Dir, std::time::Duration::from_secs(300));
+
+	match Manager.Read::<Marker>(&Key) {
+		Hosted::Cache::Manager::Read::Hit(Record) => {
+			if Record.Fingerprint != Fingerprint || !Valid(&Record) {
+				return None;
+			}
+
+			Some(Record)
+		},
+
+		_ => None,
+	}
+}
+
+/// Atomically record `Marker` in `Dir` through the shared manager, then sweep
+/// stale temp files older than `Grace`. Returns `(recorded, pruned)`.
 pub(crate) fn Write(
 	Dir:&std::path::Path,
 
@@ -117,83 +120,15 @@ pub(crate) fn Write(
 
 	Grace:std::time::Duration,
 ) -> (bool, u64) {
-	let At = Dir.join(FILE);
-
-	let Text = Render(Marker);
-
-	let Recorded = if std::fs::read_to_string(&At).ok().as_deref()
-		== Some(Text.as_str())
-	{
-		true
-	} else {
-		match std::fs::create_dir_all(Dir) {
-			Ok(()) => {
-				let Temp = Dir.join(format!(
-					"{TEMP_PREFIX}{}-{}",
-					std::process::id(),
-					NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-				));
-
-				match std::fs::write(&Temp, Text.as_bytes()) {
-					Ok(()) => {
-						match std::fs::rename(&Temp, &At) {
-							Ok(()) => true,
-
-							Err(_) => {
-								let _ = std::fs::remove_file(&Temp);
-
-								false
-							},
-						}
-					},
-
-					Err(_) => {
-						let _ = std::fs::remove_file(&Temp);
-
-						false
-					},
-				}
-			},
-
-			Err(_) => false,
-		}
+	let Some(Key) = Key_Of(&Marker.Fingerprint) else {
+		return (false, 0);
 	};
 
-	(Recorded, Sweep_Temps(Dir, Grace))
+	let Manager = Manager_Of(Dir, Grace);
+
+	let Recorded = Manager.Write(&Key, Marker).is_ok();
+
+	let Pruned = Manager.Collect_Keeping(&Key).Temps_Removed;
+
+	(Recorded, Pruned)
 }
-
-/// Remove leftover marker temp files older than `Grace`; a younger temp file
-/// may belong to a concurrent writer and is left alone. Unknown files in the
-/// cache directory are never touched.
-fn Sweep_Temps(Dir:&std::path::Path, Grace:std::time::Duration) -> u64 {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return 0;
-	};
-
-	let Now = std::time::SystemTime::now();
-
-	let mut Removed = 0u64;
-
-	for Entry in Entries.flatten() {
-		if !Entry.file_name().to_string_lossy().starts_with(TEMP_PREFIX) {
-			continue;
-		}
-
-		if Entry
-			.metadata()
-			.ok()
-			.and_then(|Meta| Meta.modified().ok())
-			.and_then(|Time| Now.duration_since(Time).ok())
-			.map(|Age| Age >= Grace)
-			.unwrap_or(false)
-			&& std::fs::remove_file(Entry.path()).is_ok()
-		{
-			Removed += 1;
-		}
-	}
-
-	Removed
-}
-
-/// Distinguishes sibling marker temp files written by one process.
-static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);

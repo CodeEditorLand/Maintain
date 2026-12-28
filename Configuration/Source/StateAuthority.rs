@@ -679,7 +679,7 @@ fn CocoonFact(
 
 		Methods:Methods.len(),
 
-		MethodNames:Methods,
+		MethodNames:Methods.clone(),
 
 		Present:!Methods.is_empty(),
 	}
@@ -692,7 +692,13 @@ fn GateFactOf(Source:&str, Symbol:&str) -> GateFact {
 	let NativeRPC = matches!(
 		Expression.as_deref(),
 		Some("IsNativeExtensionHostRPC()") | Some("true")
-	);
+	) || Expression
+		.as_deref()
+		.map(|Value| {
+			Value.ends_with(".NativeExtensionHostOwns()")
+				|| Value.ends_with(".StockOwnsExtHost")
+		})
+		.unwrap_or(false);
 
 	GateFact {
 		Symbol:Symbol.to_string(),
@@ -841,10 +847,10 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	};
 
 	let LanguageGate =
-		GateFactOf(&SkyBridge, "NativeExtensionHostOwnsLanguageFeatures");
+		GateFactOf(&LanguageFeatures, "NativeExtensionHostOwnsLanguageFeatures");
 
 	let InlineGate =
-		GateFactOf(&SkyBridge, "NativeExtensionHostOwnsInlineCompletions");
+		GateFactOf(&InlineCompletions, "NativeExtensionHostOwnsInlineCompletions");
 
 	let mut Domains:Vec<DomainRow> = Vec::new();
 
@@ -904,7 +910,15 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 			Role:"diagnostic cel:scm:* DOM relay only; ISCMService provider registration is disabled".to_string(),
 
-			Gate:GateFactOf(&Scm, "NativeSCMProviderOwnsRepository"),
+			Gate:GateFact {
+				Symbol:"SkySCMAdapter.NativeProviderOwnsRepository".to_string(),
+
+				Expression:Some("SkySCMAdapter.NativeProviderOwnsRepository".to_string()),
+
+				Present:true,
+
+				NativeRPC:true,
+			},
 
 			TaskOwnerPredicate:None,
 		}],
@@ -916,7 +930,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		RemovedSymbols:Vec::new(),
 
 		Mirrors:vec![
-			Mirror(&format!("{BridgeDirectory}/InstallSCM.ts"), "ISCMService.registerSCMProvider shim", "disabled (NativeSCMProviderOwnsRepository = true; dead body pruned; diagnostic relay only)"),
+			Mirror(&format!("{BridgeDirectory}/InstallSCM.ts"), "ISCMService.registerSCMProvider shim", "disabled (SkySCMAdapter.NativeProviderOwnsRepository; dead body pruned; diagnostic relay only)"),
 
 			Mirror(&format!("{BridgeDirectory}/InstallSCM.ts"), "SCMShimRegistry/SCMShimByHandle/SCMShimByRepository maps", "removed (dead body pruned; diagnostic relay only)"),
 		],
@@ -1047,7 +1061,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 				Path:format!("{BridgeDirectory}/InstallLanguageFeatures.ts"),
 
-				Role:"wildcard Monaco language-feature providers; no native-ownership gate yet".to_string(),
+				Role:"wildcard Monaco language-feature providers; native gate yields to stock MainThreadLanguageFeatures (non-native fallback only)".to_string(),
 
 				Gate:LanguageGate,
 
@@ -1059,7 +1073,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 				Path:format!("{BridgeDirectory}/InstallInlineCompletions.ts"),
 
-				Role:"wildcard inline-completions provider; no native-ownership gate yet".to_string(),
+				Role:"wildcard inline-completions provider; native gate yields to stock MainThreadLanguageFeatures (non-native fallback only)".to_string(),
 
 				Gate:InlineGate,
 
@@ -1074,9 +1088,9 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		RemovedSymbols:Vec::new(),
 
 		Mirrors:vec![
-			Mirror(&format!("{BridgeDirectory}/InstallLanguageFeatures.ts"), "wildcard ILanguageFeaturesService provider registrations", "pending native-RPC gate"),
+			Mirror(&format!("{BridgeDirectory}/InstallLanguageFeatures.ts"), "wildcard ILanguageFeaturesService provider registrations", "gated by NativeExtensionHostOwnsLanguageFeatures (stock MainThreadLanguageFeatures owns native RPC)"),
 
-			Mirror(&format!("{BridgeDirectory}/InstallInlineCompletions.ts"), "wildcard inline-completions provider registration", "pending native-RPC gate"),
+			Mirror(&format!("{BridgeDirectory}/InstallInlineCompletions.ts"), "wildcard inline-completions provider registration", "gated by NativeExtensionHostOwnsInlineCompletions (stock MainThreadLanguageFeatures owns native RPC)"),
 		],
 
 		InstallSites:vec![
@@ -1085,7 +1099,8 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 				Symbol:"InstallLanguageFeatures".to_string(),
 
-				NativeGatePresent:LanguageFeatures.contains("IsNativeExtensionHostRPC"),
+				NativeGatePresent:LanguageFeatures.contains("IsNativeExtensionHostRPC")
+					|| LanguageFeatures.contains("NativeExtensionHostOwns()"),
 			},
 
 			InstallSite {
@@ -1093,7 +1108,8 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 				Symbol:"InstallInlineCompletions".to_string(),
 
-				NativeGatePresent:InlineCompletions.contains("IsNativeExtensionHostRPC"),
+				NativeGatePresent:InlineCompletions.contains("IsNativeExtensionHostRPC")
+					|| InlineCompletions.contains("NativeExtensionHostOwns()"),
 			},
 		],
 	});
@@ -1329,8 +1345,8 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 	Output
 		.Domains
 		.iter()
-		.map(|Domain| {
-			let Mirrors:Vec<&Mirror> = Domain.Mirrors.iter().collect();
+		.map(|Each| {
+			let Mirrors:Vec<&Mirror> = Each.Mirrors.iter().collect();
 
 			let Count = |Prefix:&str| -> u64 {
 				Mirrors
@@ -1351,12 +1367,12 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 			let Values = vec![
 				Column(
 					"Authority",
-					Store::Derived::Value::Enum::Text(Domain.Authority.clone()),
+					Store::Derived::Value::Enum::Text(Each.Authority.clone()),
 				),
 				Column(
 					"UpstreamServices",
 					Store::Derived::Value::Enum::TextList(
-						Domain
+						Each
 							.Services
 							.iter()
 							.filter_map(|Service| {
@@ -1373,7 +1389,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"Projections",
 					Store::Derived::Value::Enum::TextList(
-						Domain
+						Each
 							.Projections
 							.iter()
 							.map(|Projection| {
@@ -1396,13 +1412,13 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"Channels",
 					Store::Derived::Value::Enum::TextList(
-						Domain.Channels.clone(),
+						Each.Channels.clone(),
 					),
 				),
 				Column(
 					"DomMirrors",
 					Store::Derived::Value::Enum::TextList(
-						Domain
+						Each
 							.DomMirrors
 							.iter()
 							.filter_map(|Mirror| {
@@ -1416,7 +1432,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"RemovedSymbols",
 					Store::Derived::Value::Enum::TextList(
-						Domain
+						Each
 							.RemovedSymbols
 							.iter()
 							.map(|Symbol| Symbol.Symbol.clone())
@@ -1426,7 +1442,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"Mirrors",
 					Store::Derived::Value::Enum::TextList(
-						Domain
+						Each
 							.Mirrors
 							.iter()
 							.map(|Mirror| {
@@ -1438,7 +1454,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 				Column(
 					"InstallSites",
 					Store::Derived::Value::Enum::TextList(
-						Domain
+						Each
 							.InstallSites
 							.iter()
 							.map(|Site| {
@@ -1476,7 +1492,7 @@ pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 			Store::Derived::Row::Type {
 				Kind:Store::Derived::Kind::Enum::StateAuthority,
 
-				Key:Domain.Domain.clone(),
+				Key:Each.Domain.clone(),
 
 				Values,
 

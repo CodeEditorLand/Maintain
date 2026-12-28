@@ -4,6 +4,9 @@
 //!
 //! - `Fn(LandRoot:&Path) -> Type<()>`: the one build-integral derivation hook.
 //!   It runs, in order:
+//!   0. `Build::Order::Check` derives the producer/stage dependency graph from
+//!      the ownership map and generation declarations and refuses cycles or new
+//!      unowned generated inputs before any emit below runs;
 //!   1. `Facts::Ensure::Auto_Gated` so the Rest fact snapshot the derivations
 //!      read is current first;
 //!   2. `Codegen::Engine::All::Fn::Fn(LandRoot, false)` with writes enabled
@@ -16,9 +19,10 @@
 //!      artifact that changed. `BuildOnly` domains (`Store.Freeze.Platform`,
 //!      `Maintain.TestBuildContract`) are certificates for the build itself,
 //!      not repository artifacts, so they are not written here; their `Run`
-//!      stays reached by `Gate::Derivation::Fn`. `Maintain.Provenance` digests
-//!      every other ledger row's outputs, so it is emitted after every other
-//!      domain;
+//!      stays reached by `Gate::Derivation::Fn`. Domain order is derived by
+//!      `Build::Order` from declared inputs/outputs (dependencies first,
+//!      independent domains in catalog order, aggregate producers such as
+//!      `Maintain.Provenance` last);
 //!   3b. `StateAuthority::Publish(LandRoot)` — publishes the derived
 //!      StateAuthority rows into the redb derived-knowledge store
 //!      (`Target/Knowledge.redb`) after the TS projection is emitted;
@@ -46,7 +50,9 @@
 //! - Does not cover the Water-emitted Rust trees or Rest's generated facts;
 //!   those producers emit during their own runs (`Facts::Ensure` runs the Rest
 //!   fact generator first).
-//! - Does not choose the catalog order; `Derivation::Catalog::All()` owns it.
+//! - Does not choose the catalog membership; `Derivation::Catalog::All()` owns
+//!   membership and `Build::Order` derives the emission order from declared
+//!   inputs/outputs.
 //! - Because: a generator, derivation, codegen step or gate that has to be run
 //!   by hand is not finished; the build system is the only producer and the
 //!   only gate, so a clean checkout builds and validates without a human or an
@@ -59,6 +65,11 @@
 /// Returns the first generator's or catalog domain's failure, naming the
 /// operation, or `Enum::Refused` naming every failed gate outcome.
 pub fn Fn(LandRoot:&Path) -> Type<()> {
+	// Reject producer/stage cycles and new unowned generated inputs before any
+	// facts refresh or generated artifact is emitted.
+	let Order = crate::Build::Order::Check(LandRoot)
+		.map_err(crate::Runtime::Error::Enum::Refused)?;
+
 	// Every mirror below is derived from the tree; the Rest fact snapshot it
 	// reads must be current first (auto-regenerated when stale). `Auto_Gated`
 	// is `Auto` unless the opt-in `Reactor` feature + `LAND_REACTOR_FACTS`
@@ -74,32 +85,26 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 
 	// Catalog domains: every `Hosted::Derivation` domain registered in the one
 	// catalog is emitted by the build itself, write-if-changed through the
-	// shared machine, in catalog order. Registration in `Catalog::All()` is the
-	// only step a new domain needs to become build-integral.
-	//
-	// The provenance manifest digests every other ledger row's outputs, so it
-	// is emitted after every other domain, whichever slot the catalog gives it.
+	// shared machine. The order is derived by `Build::Order` from the
+	// generation ledger's declared inputs/outputs: dependencies first,
+	// independent domains in catalog order, and aggregate producers such as
+	// `Maintain.Provenance` after every producer whose outputs they digest.
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
 
-	let mut Provenance = None;
+	let Entries:Vec<crate::Derivation::Catalog::Entry> =
+		crate::Derivation::Catalog::All()
+			.into_iter()
+			.filter(|Each| Each.Ledger.Policy != "BuildOnly")
+			.collect();
 
-	for Entry in crate::Derivation::Catalog::All() {
-		// Build-only certificates belong to the build, not the repository.
-		if Entry.Ledger.Policy == "BuildOnly" {
-			continue;
+	let Preferred:Vec<String> =
+		Entries.iter().map(|Each| Each.ID.to_string()).collect();
+
+	for ID in crate::Build::Order::Sort_Producers(&Order, &Preferred) {
+		if let Some(Entry) = Entries.iter().find(|Each| Each.ID == ID.as_str())
+		{
+			Emit_Entry(*Entry, Machine, LandRoot)?;
 		}
-
-		if Entry.ID == "Maintain.Provenance" {
-			Provenance = Some(Entry);
-
-			continue;
-		}
-
-		Emit_Entry(Entry, Machine, LandRoot)?;
-	}
-
-	if let Some(Entry) = Provenance {
-		Emit_Entry(Entry, Machine, LandRoot)?;
 	}
 
 	// Derived-knowledge rows: publish the StateAuthority rows into the redb

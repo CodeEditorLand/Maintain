@@ -1,0 +1,137 @@
+# Typed assertion negative control (no launch).
+#
+# Every step uses the typed `assert` action over an inline JSON observation.
+# Wrong assertions are declared with Expect = "fail": the runner inverts the
+# failed verdict into PASS, so a broken evaluator that accepted a wrong
+# assertion would fail this scenario instead of passing silently.
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "runner-negative-control"
+Title = "Typed assertion negative control (no launch)"
+Adapter = "selftest"
+Description = "Proves typed assertions pass on exact observations and fail on wrong ones via Expect=fail inversion."
+
+[Metadata]
+lane = "scenario-runner"
+mode = "selftest"
+
+[[Steps]]
+ID = "equal-pass"
+Area = "assertion"
+Title = "Exact equality passes"
+Action = "assert"
+Arguments = { actual = '{"value":2}', assertions = '[{"id":"equal.pass","kind":"equal","path":"value","expected":2}]' }
+
+[[Steps]]
+ID = "equal-wrong-fails"
+Area = "assertion"
+Title = "Wrong expected value fails"
+Action = "assert"
+Arguments = { actual = '{"value":2}', assertions = '[{"id":"equal.wrong","kind":"equal","path":"value","expected":3}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "array-equal-order-fails"
+Area = "assertion"
+Title = "Ordered array equality rejects reordering"
+Action = "assert"
+Arguments = { actual = '[1,2,3]', assertions = '[{"kind":"array-equal","expected":[3,2,1]}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "multiset-equal-passes"
+Area = "assertion"
+Title = "Unordered multiset equality ignores order"
+Action = "assert"
+Arguments = { actual = '[1,2,2]', assertions = '[{"kind":"multiset-equal","expected":[2,1,2]}]' }
+
+[[Steps]]
+ID = "multiset-equal-duplicate-count-fails"
+Area = "assertion"
+Title = "Multiset equality honors duplicate counts"
+Action = "assert"
+Arguments = { actual = '[1,2,2]', assertions = '[{"kind":"multiset-equal","expected":[1,1,2]}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "count-pass"
+Area = "assertion"
+Title = "Exact count passes"
+Action = "assert"
+Arguments = { actual = '{"items":[1,2]}', assertions = '[{"kind":"count","path":"items","expected":2}]' }
+
+[[Steps]]
+ID = "count-wrong-fails"
+Area = "assertion"
+Title = "Wrong count fails"
+Action = "assert"
+Arguments = { actual = '{"items":[1,2]}', assertions = '[{"kind":"count","path":"items","expected":1}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "unique-by-key-passes"
+Area = "assertion"
+Title = "Unique-by-key passes for distinct keys"
+Action = "assert"
+Arguments = { actual = '{"items":[{"id":"a"},{"id":"b"}]}', assertions = '[{"kind":"unique-by-key","path":"items","key":"id","expected":2}]' }
+
+[[Steps]]
+ID = "unique-by-key-duplicate-fails"
+Area = "assertion"
+Title = "Duplicate provider key fails"
+Action = "assert"
+Arguments = { actual = '{"items":[{"id":"a"},{"id":"a"}]}', assertions = '[{"kind":"unique-by-key","path":"items","key":"id"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "exists-absent-pass"
+Area = "assertion"
+Title = "Exists and absent pass on the matching paths"
+Action = "assert"
+Arguments = { actual = '{"present":1}', assertions = '[{"kind":"exists","path":"present"},{"kind":"absent","path":"missing"}]' }
+
+[[Steps]]
+ID = "absent-present-fails"
+Area = "assertion"
+Title = "Absent fails when the path exists"
+Action = "assert"
+Arguments = { actual = '{"present":1}', assertions = '[{"kind":"absent","path":"present"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "numeric-bounds-pass"
+Area = "assertion"
+Title = "Inclusive numeric bounds pass at the bound"
+Action = "assert"
+Arguments = { actual = '{"count":1}', assertions = '[{"kind":"numeric-bounds","path":"count","minimum":1,"maximum":1}]' }
+
+[[Steps]]
+ID = "numeric-bounds-out-of-range-fails"
+Area = "assertion"
+Title = "Numeric bounds fail below the minimum"
+Action = "assert"
+Arguments = { actual = '{"count":1}', assertions = '[{"kind":"numeric-bounds","path":"count","minimum":2}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "predicate-pass"
+Area = "assertion"
+Title = "Predicates read nested filtered paths"
+Action = "assert"
+Arguments = { actual = '{"id":"prettier.status","entries":[{"id":"prettier.status","ariaLabel":"check  Prettier"}]}', assertions = '[{"kind":"predicate","path":"entries[id=prettier.status][0].ariaLabel","operator":"contains","operand":"Prettier"},{"kind":"predicate","path":"id","operator":"equals","operand":"prettier.status"}]' }
+
+[[Steps]]
+ID = "predicate-wrong-fails"
+Area = "assertion"
+Title = "Wrong predicate fails"
+Action = "assert"
+Arguments = { actual = '{"id":"prettier.status"}', assertions = '[{"kind":"predicate","path":"id","operator":"starts-with","operand":"esbenp"}]' }
+Expect = "fail"
+
+[[Steps]]
+ID = "missing-path-fails"
+Area = "assertion"
+Title = "A missing observation path never passes equality"
+Action = "assert"
+Arguments = { actual = '{"value":1}', assertions = '[{"kind":"equal","path":"missing","expected":null}]' }
+Expect = "fail"

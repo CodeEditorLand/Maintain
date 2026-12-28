@@ -237,26 +237,60 @@ fn Temp_Root(Tag:&str) -> std::path::PathBuf {
 
 	let _ = std::fs::remove_dir_all(&Path);
 
-	std::fs::create_dir_all(Path.join("Element/Rest/Generated/Fact"))
-		.expect("creates fact directory");
+	std::fs::create_dir_all(Path.join("Target"))
+		.expect("creates target directory");
 
 	std::fs::create_dir_all(Path.join(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing",
 	))
 	.expect("creates route directory");
 
-	std::fs::write(
-		Path.join(FactKeys::Constants::ProtocolFact),
-		r#"{
-			"protocol": {
-				"channels": {
-					"MainThreadSCM": { "methods": { "$updateGroup": {} } },
-					"MainThreadQuickDiff": { "methods": { "$registerQuickDiffProvider": {} } }
-				}
-			}
-		}"#,
+	let Store_Path = Path.join("Target").join("Knowledge.redb");
+
+	Store::Upstream::VSCodeProtocolInventory::Write(
+		&Store_Path,
+		&[Store::Upstream::VSCodeProtocolInventory::Type {
+			Key:"protocol".to_string(),
+
+			Shapes:0,
+
+			ShapeNames:Vec::new(),
+
+			ShapeMethods:std::collections::BTreeMap::new(),
+
+			DollarMethods:0,
+
+			RegisterMethods:0,
+
+			ProxyIdentifiers:0,
+		}],
 	)
-	.expect("writes protocol fact");
+	.expect("writes protocol inventory");
+
+	Store::Upstream::VSCodeProtocolChannel::Write(
+		&Store_Path,
+		&[
+			Store::Upstream::VSCodeProtocolChannel::Type {
+				Name:"MainThreadSCM".to_string(),
+
+				ContextKey:"MainThreadSCM".to_string(),
+
+				Shape:"MainThreadSCMShape".to_string(),
+
+				Methods:vec!["$updateGroup".to_string()],
+			},
+			Store::Upstream::VSCodeProtocolChannel::Type {
+				Name:"MainThreadQuickDiff".to_string(),
+
+				ContextKey:"MainThreadQuickDiff".to_string(),
+
+				Shape:"MainThreadQuickDiffShape".to_string(),
+
+				Methods:vec!["$registerQuickDiffProvider".to_string()],
+			},
+		],
+	)
+	.expect("writes protocol channels");
 
 	std::fs::write(
 		Path.join(FactKeys::Constants::LanguageRouteSource),

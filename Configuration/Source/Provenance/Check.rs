@@ -343,6 +343,8 @@ struct Spec {
 
 	Policy:String,
 
+	Certificate_Policy:String,
+
 	Gate:String,
 
 	Inputs:Vec<String>,
@@ -433,6 +435,43 @@ fn Validate_Metadata(
 				Regen,
 			));
 		}
+	}
+
+	let Expected_Coverage = super::Contract::Expected_Certificate_Policy(
+		&Row.Outputs,
+		&Row.Certificate,
+		&Row.Gate,
+	);
+
+	if Expected_Coverage.is_empty() {
+		// The MissingCoverage check below owns rows with outputs and neither a
+		// certificate nor a gate.
+	} else if !super::Contract::Certificate_Policy_Allowed(
+		&Row.Certificate_Policy,
+	) {
+		Findings.push(Finding(
+			&Row.ID,
+			Kind::InvalidPolicy,
+			"",
+			format!(
+				"CertificatePolicy `{}` is not Canonical, GateOnly or \
+				 DirectiveOnly",
+				Row.Certificate_Policy
+			),
+			Regen,
+		));
+	} else if Row.Certificate_Policy != Expected_Coverage {
+		Findings.push(Finding(
+			&Row.ID,
+			Kind::InvalidPolicy,
+			"",
+			format!(
+				"CertificatePolicy `{}` does not match the declared outputs, \
+				 certificate and gate (expected `{Expected_Coverage}`)",
+				Row.Certificate_Policy
+			),
+			Regen,
+		));
 	}
 
 	if !Source.is_empty() && !Root.join(Source).is_file() {
@@ -677,6 +716,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 
 			Policy:Row.Policy.clone(),
 
+			Certificate_Policy:Row.CertificatePolicy.clone(),
+
 			Gate:Row.Gate.clone(),
 
 			Inputs:Row.Inputs.clone(),
@@ -714,6 +755,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 			Regen:Row.Regen.clone(),
 
 			Policy:Row.Policy.clone(),
+
+			Certificate_Policy:Row.CertificatePolicy.clone(),
 
 			Gate:Row.Gate.clone(),
 
@@ -1091,6 +1134,7 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 
 	let Classify = |ID:&str,
 	                Certificate:&str,
+	                Certificate_Policy:&str,
 	                Gate:&str,
 	                Outputs:&[String],
 	                Regen:&str,
@@ -1101,13 +1145,28 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 			false => Regen,
 		};
 
+		let Expected = super::Contract::Expected_Certificate_Policy(
+			Outputs,
+			Certificate,
+			Gate,
+		);
+
 		if Outputs.is_empty() {
-			Report.Directive += 1;
-		} else if !Certificate.is_empty() {
-			Report.Certificate += 1;
-		} else if !Gate.is_empty() {
-			Report.Gate += 1;
-		} else {
+			if Certificate_Policy == "DirectiveOnly" {
+				Report.Directive += 1;
+			} else {
+				Report.Uncovered.push(Finding(
+					ID,
+					Kind::InvalidPolicy,
+					"",
+					format!(
+						"row emits no outputs but CertificatePolicy \
+						 `{Certificate_Policy}` is not DirectiveOnly"
+					),
+					Regen,
+				));
+			}
+		} else if Expected.is_empty() {
 			Report.Uncovered.push(Finding(
 				ID,
 				Kind::MissingCoverage,
@@ -1118,6 +1177,25 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 				),
 				Regen,
 			));
+		} else if !super::Contract::Certificate_Policy_Allowed(
+			Certificate_Policy,
+		) || Certificate_Policy != Expected
+		{
+			Report.Uncovered.push(Finding(
+				ID,
+				Kind::InvalidPolicy,
+				"",
+				format!(
+					"CertificatePolicy `{Certificate_Policy}` does not match \
+					 the declared outputs, certificate and gate (expected \
+					 `{Expected}`)"
+				),
+				Regen,
+			));
+		} else if Certificate_Policy == "Canonical" {
+			Report.Certificate += 1;
+		} else {
+			Report.Gate += 1;
 		}
 	};
 
@@ -1129,6 +1207,7 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 		Classify(
 			&Row.ID,
 			&Row.Certificate,
+			&Row.CertificatePolicy,
 			&Row.Gate,
 			&Row.Outputs,
 			&Row.Regen,
@@ -1140,6 +1219,7 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 		Classify(
 			&Row.ID,
 			&Row.Certificate,
+			&Row.CertificatePolicy,
 			&Row.Gate,
 			&Row.Outputs,
 			&Row.Regen,

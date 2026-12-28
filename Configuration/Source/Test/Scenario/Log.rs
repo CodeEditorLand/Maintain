@@ -81,6 +81,18 @@ pub struct Summary {
 	/// Analyzer document retrieval failure count over the latest run.
 	#[serde(rename = "documentRetrievalFailureCount")]
 	pub Document_Retrieval_Failure_Count:usize,
+
+	/// Provider failure count in the segment.
+	#[serde(rename = "providerFailedCount")]
+	pub Provider_Failed_Count:usize,
+
+	/// Prettier error line count in the segment.
+	#[serde(rename = "prettierErrorLineCount")]
+	pub Prettier_Error_Line_Count:usize,
+
+	/// Whether the real Prettier extension appears activated in the segment.
+	#[serde(rename = "prettierActivated")]
+	pub Prettier_Activated:bool,
 }
 
 /// Reads the selected log and flattens its segment and analyzer facts.
@@ -112,6 +124,12 @@ pub fn Summarize(Located:&Locate::Located) -> Summary {
 			Relay_Timeout_Count:0,
 
 			Document_Retrieval_Failure_Count:0,
+
+			Provider_Failed_Count:0,
+
+			Prettier_Error_Line_Count:0,
+
+			Prettier_Activated:false,
 		};
 	};
 
@@ -153,5 +171,16 @@ pub fn Summarize(Located:&Locate::Located) -> Summary {
 		Document_Retrieval_Failure_Count:Analyzer
 			.Latest_Run
 			.Document_Retrieval_Failure_Count,
+
+		Provider_Failed_Count:Segment.Provider_Failures.len(),
+
+		Prettier_Error_Line_Count:Segment.Prettier_Error_Line_Count,
+
+		Prettier_Activated:Segment
+			.Activation_Extension_IDs
+			.iter()
+			.any(|Identifier| {
+				Identifier.starts_with("esbenp.prettier-vscode")
+			}),
 	}
 }

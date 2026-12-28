@@ -13,20 +13,66 @@
 //!
 //! ## Limits
 //!
-//! - `Adapter_Keys` is the migration list: a key is added here only after its
-//!   hand handler has been deleted and the generated adapter reproduces its
-//!   positional/named decoding and cancellation-token stub.
+//! - `Adapter_Entries` is the migration list: a key is added here only after
+//!   its hand handler has been deleted and the generated adapter reproduces its
+//!   decoding (`Arguments` positional/named binding, `Single` whole-payload DTO
+//!   fallback, or `Codec` DTO codec names) and cancellation-token stub.
 //! - Dynamic shape/proxy union rows have no single protocol signature and are
 //!   not emitted.
 
-/// The pass-through route keys currently served by generated adapters.
-pub(crate) const Adapter_Keys:[&str; 6] = [
-	"$findExecutable",
-	"$jsonTasksSupported",
-	"ExtHostTask$findExecutable",
-	"ExtHostTask$jsonTasksSupported",
-	"ExtHostTaskService$findExecutable",
-	"ExtHostTaskService$jsonTasksSupported",
+/// The pass-through route keys and decoding modes served by generated adapters.
+pub(crate) const Adapter_Entries:[(&str, &str); 51] = [
+	("$findExecutable", "Arguments"),
+	("$jsonTasksSupported", "Arguments"),
+	("ExtHostTask$findExecutable", "Arguments"),
+	("ExtHostTask$jsonTasksSupported", "Arguments"),
+	("ExtHostTaskService$findExecutable", "Arguments"),
+	("ExtHostTaskService$jsonTasksSupported", "Arguments"),
+	("$waitForInitialCollectionProviders", "Arguments"),
+	("ExtHostMcp$waitForInitialCollectionProviders", "Arguments"),
+	("$onDidChangeWorkspaceTrustedFolders", "Arguments"),
+	("$onDidGrantWorkspaceTrust", "Arguments"),
+	("ExtHostWorkspace$onDidChangeWorkspaceTrustedFolders", "Arguments"),
+	("ExtHostWorkspace$onDidGrantWorkspaceTrust", "Arguments"),
+	("$onDidLockScreen", "Arguments"),
+	("$onDidResume", "Arguments"),
+	("$onDidSuspend", "Arguments"),
+	("$onDidUnlockScreen", "Arguments"),
+	("$onWillShutdown", "Arguments"),
+	("ExtHostPower$onDidLockScreen", "Arguments"),
+	("ExtHostPower$onDidResume", "Arguments"),
+	("ExtHostPower$onDidSuspend", "Arguments"),
+	("ExtHostPower$onDidUnlockScreen", "Arguments"),
+	("ExtHostPower$onWillShutdown", "Arguments"),
+	("test.syncTests", "Arguments"),
+	("$extensionTestsExecute", "Arguments"),
+	("ExtHostChatProvider$onChatModelsChange", "Arguments"),
+	("$resolveMcpLaunch", "Arguments"),
+	("ExtHostMcp$resolveMcpLaunch", "Arguments"),
+	("$sendMessage", "Arguments"),
+	("ExtHostMcp$sendMessage", "Arguments"),
+	("$stopMcp", "Arguments"),
+	("ExtHostMcp$stopMcp", "Arguments"),
+	("ExtHostChatSkills$invokeTool", "Single"),
+	("ExtHostLanguageModelTools$invokeTool", "Single"),
+	("$onDidEndTaskProblemMatchers", "Single"),
+	("$onDidStartTaskProblemMatchers", "Single"),
+	("ExtHostTask$onDidEndTaskProblemMatchers", "Single"),
+	("ExtHostTask$onDidStartTaskProblemMatchers", "Single"),
+	("ExtHostTaskService$onDidEndTaskProblemMatchers", "Single"),
+	("ExtHostTaskService$onDidStartTaskProblemMatchers", "Single"),
+	("scm.provideHistoryItemChanges", "Codec"),
+	("ExtHostSCM$provideHistoryItemChanges", "Codec"),
+	("scm.provideHistoryItemRefs", "Codec"),
+	("ExtHostSCM$provideHistoryItemRefs", "Codec"),
+	("scm.resolveHistoryItem", "Codec"),
+	("ExtHostSCM$resolveHistoryItem", "Codec"),
+	("scm.resolveHistoryItemChatContext", "Codec"),
+	("ExtHostSCM$resolveHistoryItemChatContext", "Codec"),
+	("scm.resolveHistoryItemChangeRangeChatContext", "Codec"),
+	("ExtHostSCM$resolveHistoryItemChangeRangeChatContext", "Codec"),
+	("scm.resolveHistoryItemRefsCommonAncestor", "Codec"),
+	("ExtHostSCM$resolveHistoryItemRefsCommonAncestor", "Codec"),
 ];
 
 /// Render the typed reverse route adapter projection.
@@ -62,6 +108,12 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 
 	Out.push_str("\treadonly Parameters: readonly string[];\n");
 
+	Out.push_str("\n\treadonly Codecs: readonly string[];\n");
+
+	Out.push_str(
+		"\n\treadonly Mode: \"Arguments\" | \"Single\" | \"Codec\";\n",
+	);
+
 	Out.push_str("}\n\n");
 
 	Out.push_str(
@@ -69,7 +121,15 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 	);
 
 	for Row in Rows {
-		if !Adapter_Keys.contains(&Row.Key.as_str()) {
+		let mut Mode = "";
+
+		for (Key, Entry_Mode) in Adapter_Entries.iter() {
+			if *Key == Row.Key.as_str() {
+				Mode = *Entry_Mode;
+			}
+		}
+
+		if Mode.is_empty() {
 			continue;
 		}
 
@@ -96,6 +156,22 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 		}
 
 		Out.push_str("\t\t]\n");
+
+		Out.push_str("\t\t\"Codecs\": [\n");
+
+		for (Index, Name) in Row.Codecs.iter().enumerate() {
+			let Comma = match Index + 1 < Row.Codecs.len() {
+				true => ",",
+
+				false => "",
+			};
+
+			Out.push_str(&format!("\t\t\t\"{Name}\"{Comma}\n"));
+		}
+
+		Out.push_str("\t\t],\n");
+
+		Out.push_str(&format!("\t\t\"Mode\": \"{Mode}\"\n"));
 
 		Out.push_str("\t},\n");
 	}

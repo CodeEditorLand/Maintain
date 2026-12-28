@@ -355,8 +355,7 @@ pub fn Fn(
 	for Table in super::Contract::FactTables {
 		if Knowledge.Count(Table) == 0 {
 			Problems.push(format!(
-				"{Table}: fact table missing or empty in Target/Knowledge.redb or {}",
-				super::Contract::FactsDirectory
+				"{Table}: typed fact table missing or empty in Target/Knowledge.redb"
 			));
 		}
 	}

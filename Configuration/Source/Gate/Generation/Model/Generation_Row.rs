@@ -45,6 +45,10 @@ pub struct Struct {
 	#[serde(default)]
 	pub Policy:String,
 
+	/// Explicit coverage policy: `Canonical`, `GateOnly` or `DirectiveOnly`.
+	#[serde(default)]
+	pub CertificatePolicy:String,
+
 	/// Migration status: `Registered`, `Migrated`, `Legacy` or `Retired`.
 	pub Status:String,
 

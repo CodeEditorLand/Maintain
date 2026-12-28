@@ -83,3 +83,33 @@ pub fn Expected_Policy(Outputs:&[String]) -> &'static str {
 		_ => "Mixed",
 	}
 }
+
+/// Whether `CertificatePolicy` is one of the closed coverage-policy values.
+pub fn Certificate_Policy_Allowed(Policy:&str) -> bool {
+	matches!(Policy, "Canonical" | "GateOnly" | "DirectiveOnly")
+}
+
+/// The coverage policy a row's outputs, certificate and gate imply. An empty
+/// return means the row emits outputs with neither a certificate nor a gate
+/// and is reported as `MissingCoverage`.
+pub fn Expected_Certificate_Policy(
+	Outputs:&[String],
+
+	Certificate:&str,
+
+	Gate:&str,
+) -> &'static str {
+	if Outputs.is_empty() {
+		return "DirectiveOnly";
+	}
+
+	if !Certificate.is_empty() {
+		return "Canonical";
+	}
+
+	if !Gate.is_empty() {
+		return "GateOnly";
+	}
+
+	""
+}

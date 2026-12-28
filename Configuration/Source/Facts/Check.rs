@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Deep) -> Report`: runs `Hosted::FactSnapshot::Check` over
-//!   `Element/Rest/Generated/Fact` (the remaining side-pass facts, `meta.json`
-//!   and the commit manifest) with the upstream source resolver rooted at
+//! - `Fn(Root, Deep) -> Report`: runs `Hosted::FactSnapshot::Check_Manifest`
+//!   over the typed `Store::Upstream::FactSnapshot` row (upstream identity,
+//!   side-pass input digests and the remaining staged table digests) with the
+//!   upstream source resolver rooted at
 //!   `Dependency/Microsoft/Dependency/Editor/src`. The scanned row-bearing
 //!   tables live as typed rows in `Target/Knowledge.redb`; their per-row
 //!   `SourceSHA256` is verified through the typed `Store` readers. `Deep` adds
@@ -373,25 +374,16 @@ pub fn Fn(Root:&Path, Deep:bool) -> Report {
 		Err(_) => String::from("absent"),
 	};
 
-	let Key =
-		match std::fs::read(Directory.join(Hosted::FactSnapshot::File_Name)) {
-			Ok(Bytes) => {
-				format!(
-					"{}|{}|{}",
-					Hosted::Digest::Bytes::Fn(&Bytes),
-					match Deep {
-						true => "deep",
+	// The snapshot row lives inside the store file, so the store metadata key
+	// covers both the manifest and the tables it describes.
+	let Key = format!(
+		"{}|{Store_Key}",
+		match Deep {
+			true => "deep",
 
-						false => "shallow",
-					},
-					Store_Key,
-				)
-			},
-
-			// No manifest: never memoize; the report names the missing
-			// manifest.
-			Err(_) => String::new(),
-		};
+			false => "shallow",
+		}
+	);
 
 	if !Key.is_empty() {
 		let Cache = CACHE.lock().unwrap_or_else(|Each| Each.into_inner());
@@ -423,7 +415,29 @@ pub fn Fn(Root:&Path, Deep:bool) -> Report {
 		Sources { Tables:&[], Resolve:&Resolve_Fn, Digest:&Digest_Fn };
 
 	let Freshness:Freshness =
-		Hosted::FactSnapshot::Check(&Directory, Root, &Sources);
+		match Store::Upstream::FactSnapshot::Read_Manifest(&Store) {
+			Ok(Manifest) => {
+				Hosted::FactSnapshot::Check_Manifest(
+					&Manifest, &Directory, Root, &Sources,
+				)
+			},
+
+			Err(Why) => {
+				Freshness {
+					Fresh:false,
+
+					Problems:vec![Problem::New("manifest", Why)],
+
+					Manifest:None,
+
+					Tables:0,
+
+					Rows:0,
+
+					Files:0,
+				}
+			},
+		};
 
 	let (Store_Problems, Store_Rows, Store_Files) =
 		Verify_Store_Sources(&Store, &Source, Deep);

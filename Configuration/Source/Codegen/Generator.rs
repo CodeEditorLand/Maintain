@@ -17,7 +17,11 @@
 
 pub mod DTO;
 
+pub mod DiagnosticRegistry;
+
 pub mod Endpoint;
+
+pub mod EnvironmentRegistry;
 
 pub mod DirectoryFence;
 

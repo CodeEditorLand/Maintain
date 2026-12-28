@@ -84,6 +84,16 @@ pub const Generator:&str = "Maintain Conformance";
 pub const Regen_Command:&str =
 	"cargo run -q -p Maintain -- Derivations Emit --Only Maintain.Conformance";
 
+/// The shared provenance identity of this generator.
+pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
+	Hosted::Provenance::Emit::Generator::New(
+		Generator,
+		Domain_Version,
+		Domain_ID,
+		Regen_Command,
+	)
+}
+
 /// Exact gated test command that re-runs the suites and rewrites the
 /// deterministic conformance manifest. This domain never runs it.
 pub const Manifest_Refresh_Command:&str = "LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance";
@@ -766,11 +776,7 @@ impl DerivationDomain for Domain {
 
 /// Fill the canonical provenance fields of one conformance certificate.
 pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
-	Certificate.Generator = Generator.to_string();
-
-	Certificate.Regen = Regen_Command.to_string();
-
-	Certificate.Policy = String::from("CheckedIn");
+	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
 	Certificate.Inputs = Digest_Rows(Root);
 
@@ -940,42 +946,11 @@ pub fn Certificate_Text(Root:&Path, Output:&Output) -> Result<String, String> {
 		.Key_Of::<Domain>(&Input)
 		.map_err(|Why| format!("conformance certificate key: {Why}"))?;
 
-	let mut Certificate = Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
-
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
-
-		Domain:Domain_ID.to_string(),
-
-		Generator:String::new(),
-
-		Version:Domain_Version.to_string(),
-
-		Input:Key.clone(),
-
-		Key,
-
-		Dependencies:Vec::new(),
-
-		Stages:Vec::new(),
-
-		Inputs:Vec::new(),
-
-		Outputs:Vec::new(),
-
-		Findings:Vec::new(),
-
-		Invariants:Vec::new(),
-
-		Regen:String::new(),
-
-		Policy:String::new(),
-
-		Metadata:BTreeMap::new(),
-	};
+	let mut Certificate =
+		Hosted::Provenance::Emit::Draft(&Provenance_Generator(), &Key, &[]);
 
 	Stamp(Root, Output, &mut Certificate);
 
-	Hosted::Certificate::JSON(&Certificate)
+	Hosted::Provenance::Emit::JSON(&Certificate)
 		.map_err(|Why| format!("conformance certificate: {Why}"))
 }

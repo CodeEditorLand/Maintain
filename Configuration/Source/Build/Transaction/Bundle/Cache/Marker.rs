@@ -6,7 +6,8 @@
 //!   and the manifest's output files (`File_Row`: relative path, size,
 //!   SHA-256). Records are stored as `Hosted::Cache::Manager` entries under
 //!   namespace `maintain-bundle`, name and source the input fingerprint and
-//!   producer `FORMAT`; content-addressed output bytes stay in `blobs/<sha256>`.
+//!   producer `FORMAT`; content-addressed output bytes stay in
+//!   `blobs/<sha256>`.
 //! - `Read(Dir, Fingerprint) -> Option<Marker>`: `Manager::Read` validates the
 //!   envelope identity and payload type, then the record's fingerprint, digest
 //!   shapes, safe paths, duplicate paths and non-empty file list are checked.
@@ -15,10 +16,11 @@
 //!   replaces the entry, then `Manager::Collect_Keeping` sweeps stale
 //!   `.land-cache-*` temp files in the cache and blob directories while
 //!   protecting the just-written entry. Returns `(recorded, pruned)`.
-//! - `Collect(Dir, Keep, Max_Records, Grace) -> u64`: `Manager::Collect_Keeping`
-//!   evicts the oldest entries beyond `Max_Records` while protecting `Keep`,
-//!   then removes content-addressed blobs no remaining valid record references
-//!   once they are older than `Grace`. Returns record and blob files removed.
+//! - `Collect(Dir, Keep, Max_Records, Grace) -> u64`:
+//!   `Manager::Collect_Keeping` evicts the oldest entries beyond `Max_Records`
+//!   while protecting `Keep`, then removes content-addressed blobs no remaining
+//!   valid record references once they are older than `Grace`. Returns record
+//!   and blob files removed.
 //! - `Lease(Dir, Fingerprint, Grace, Max_Records) -> Option<Lease::Guard>`:
 //!   advisory lease on one fingerprint's slot for an in-flight hit, repair or
 //!   capture so a concurrent collection never evicts the entry under it.
@@ -129,12 +131,11 @@ pub(crate) fn Manager_Of(
 pub(crate) fn Read(Dir:&std::path::Path, Fingerprint:&str) -> Option<Marker> {
 	let Key = Key_Of(Fingerprint)?;
 
-	let Manager =
-		Manager_Of(Dir, std::time::Duration::from_secs(300), 0);
+	let Manager = Manager_Of(Dir, std::time::Duration::from_secs(300), 0);
 
 	match Manager.Read::<Marker>(&Key) {
-		Hosted::Cache::Manager::Read::Hit(Marker) => {
-			Valid(&Marker, Fingerprint).then_some(Marker)
+		Hosted::Cache::Manager::Read::Hit(Record) => {
+			Valid(&Record, Fingerprint).then_some(Record)
 		},
 
 		_ => None,

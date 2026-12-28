@@ -1,0 +1,174 @@
+//! # Validate::Check::Certificate_Literals: certificates are built and rendered through the shared provenance owner
+//!
+//! ## Contract
+//!
+//! - First-party Rust consumers MUST NOT construct a certificate with a
+//!   `Hosted::Derivation::Certificate { ... }` literal or serialize one with
+//!   `Hosted::Certificate::JSON(...)`. Certificates are built through
+//!   `Hosted::Provenance::Emit::{Draft, Attach, JSON}` so the schema, machine,
+//!   generator identity, regen command and canonical row order have one owner.
+//! - Scanned roots: Maintain, Rest, Common, Exchange, Mountain, Water and the
+//!   Store/Hosted/Eliminate Substrate sources. Generated output, tests,
+//!   fixtures, documentation, vendored code and `Target`/`node_modules` are
+//!   excluded.
+//! - A return type (`-> Hosted::Derivation::Certificate {`) is not a literal
+//!   and is not reported.
+//! - `MUST` report every hit, not stop at the first.
+//! - `MUST` be registered in `Validate::Registry::All` (and declared in
+//!   `Validate::Check`) to run in `Maintain Validate` and `Maintain Gate`.
+//!
+//! ## Limits
+//!
+//! - Line-oriented lexical scan: a token inside a string literal on a code line
+//!   is reported, and `//` inside a string literal is not parsed as a comment.
+//!   This intentionally favors a simple, strict gate over AST recovery for two
+//!   unambiguous fully-qualified tokens.
+//! - Only certificate construction and direct certificate JSON rendering are
+//!   gated; generator-specific `Metadata` and `Inputs`/`Outputs` assembly stay
+//!   with each generator.
+
+/// First-party Rust source roots scanned for literal certificate builders.
+const Roots:&[&str] = &[
+	"Element/Maintain/Configuration/Source",
+	"Element/Rest/Configuration/Source",
+	"Element/Common/Configuration/Source",
+	"Element/Exchange/Configuration/Source",
+	"Element/Mountain/Configuration/Source",
+	"Substrate/Store/Source",
+	"Substrate/Hosted/Source",
+	"Substrate/Eliminate/Source",
+];
+
+/// Directory names never descended into while scanning source roots.
+const Ignore_Dirs:&[&str] = &[
+	"node_modules",
+	"Target",
+	"target",
+	"Generated",
+	"generated",
+	"Documentation",
+	"Test",
+	"tests",
+	"dist",
+	".git",
+	"Dependency",
+];
+
+/// Report every literal certificate construction and direct certificate JSON
+/// rendering outside the shared provenance owner.
+pub fn Run(Options:&Options::Struct) -> Report::Report {
+	let Root = Options.Root_Path();
+
+	let mut Out = Report::Report::New("certificate-literals");
+
+	let mut Hits:Vec<String> = Vec::new();
+
+	let mut Scanned:usize = 0;
+
+	let Walk_Options = Walk_Options {
+		Extensions:Some(&[".rs"]),
+
+		Ignore_Dirs,
+
+		Ignore_File:None,
+
+		Max_Bytes:None,
+	};
+
+	for Base in Roots {
+		for File in Walk(&Root.join(Base), &Walk_Options) {
+			let Relative = Relative_To(&Root, &File);
+
+			let Text = match std::fs::read_to_string(&File) {
+				Ok(Text) => Text,
+
+				Err(_) => continue,
+			};
+
+			Scanned += 1;
+
+			Hits.extend(Scan(&Relative, &Text));
+		}
+	}
+
+	if Hits.is_empty() {
+		Out.Pass(
+			"no-literal-certificate-builders",
+			&format!(
+				"{Scanned} source file(s) scanned; certificates use Hosted::Provenance::Emit"
+			),
+		);
+	} else {
+		for Hit in &Hits {
+			Out.Error("no-literal-certificate-builders", Hit);
+		}
+	}
+
+	Out
+}
+
+/// Scan one source text and return one message per literal certificate site.
+fn Scan(Relative:&str, Text:&str) -> Vec<String> {
+	let mut Hits:Vec<String> = Vec::new();
+
+	for (Index, Line) in Text.lines().enumerate() {
+		let Trimmed = Line.trim_start();
+
+		if Trimmed.starts_with("//") {
+			continue;
+		}
+
+		let Literal = Line.contains("Hosted::Derivation::Certificate {")
+			&& !Line.contains("-> Hosted::Derivation::Certificate {");
+
+		let Direct_JSON = Line.contains("Hosted::Certificate::JSON(");
+
+		if !Literal && !Direct_JSON {
+			continue;
+		}
+
+		let Token = match Literal {
+			true => "Hosted::Derivation::Certificate {",
+
+			false => "Hosted::Certificate::JSON(",
+		};
+
+		Hits.push(format!(
+			"{Relative}:{}: `{Token}`; build and render certificates through Hosted::Provenance::Emit::{{Draft, Attach, JSON}}",
+			Index + 1
+		));
+	}
+
+	Hits
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::Scan;
+
+	#[test]
+	fn ScanFlagsLiteralBuilderAndDirectJSON() {
+		let Text = "let Certificate = Hosted::Derivation::Certificate {\nlet Text = Hosted::Certificate::JSON(&Certificate)?;\n";
+
+		let Hits = Scan("Sample.rs", Text);
+
+		assert_eq!(Hits.len(), 2, "{Hits:?}");
+
+		assert!(Hits[0].contains("Hosted::Derivation::Certificate {"));
+
+		assert!(Hits[1].contains("Hosted::Certificate::JSON("));
+	}
+
+	#[test]
+	fn ScanAllowsReturnTypeAndEmitCalls() {
+		let Text = "fn Certificate() -> Hosted::Derivation::Certificate {\nlet mut Certificate = Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);\nlet Text = Hosted::Provenance::Emit::JSON(&Certificate)?;\n// Hosted::Derivation::Certificate { in a comment\n";
+
+		assert!(Scan("Sample.rs", Text).is_empty());
+	}
+}
+
+use crate::Validate::{
+	Options,
+	Report,
+	Repository::{Relative_To, Walk, Walk_Options},
+};

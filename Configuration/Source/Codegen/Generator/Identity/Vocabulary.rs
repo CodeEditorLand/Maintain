@@ -61,7 +61,7 @@ pub mod Render;
 pub fn Emit(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Categories = Facts::Fn(LandRoot).map_err(Enum::Manifest)?;
 
-	Banned::Fn(LandRoot, &Categories).map_err(Enum::Manifest)?;
+	Banned(LandRoot, &Categories).map_err(Enum::Manifest)?;
 
 	let Rust = Render::Rust::Fn(&Categories);
 

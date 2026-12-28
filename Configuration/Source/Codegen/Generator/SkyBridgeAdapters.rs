@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the Rest protocol
-//!   facts (`Element/Rest/Generated/Fact/vscode-protocol.json`), the ownership
-//!   and wire rows already derived into
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
+//!   protocol rows (`Store::Upstream::VSCodeProtocol` in
+//!   `Target/Knowledge.redb`), the ownership and wire rows already derived into
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`, and the
 //!   authored `Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.
 //!   json`; render one TypeScript adapter module with per-family registration
@@ -35,7 +35,7 @@
 //!   paths; all protocol method facts come from Rest.
 
 mod Constants {
-	pub const Facts:&str = "Element/Rest/Generated/Fact/vscode-protocol.json";
+	pub const Facts:&str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
 
 	pub const Protocol:&str =
 		"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
@@ -52,8 +52,22 @@ mod Constants {
 
 	pub const Policy_Schema:&str = "Land.SkyBridgeAdaptersPolicy/1";
 
-	pub const Family_Order:[&str; 3] =
-		["Diagnostics", "SCM", "LanguageFeatures"];
+	pub const Family_Order:[&str; 14] = [
+		"Diagnostics",
+		"SCM",
+		"LanguageFeatures",
+		"Commands",
+		"Dialogs",
+		"Messages",
+		"Decorations",
+		"EditorAndOutput",
+		"EditorOperations",
+		"Debug",
+		"Testing",
+		"Task",
+		"Terminal",
+		"WebView",
+	];
 }
 
 #[derive(Clone)]
@@ -76,6 +90,8 @@ struct Method_Row {
 	Wire:String,
 
 	Owner:String,
+
+	RawRelay:bool,
 
 	Register:bool,
 
@@ -103,18 +119,14 @@ impl Method_Row {
 /// Returns `Enum::Manifest` when facts, protocol rows or policy cannot be
 /// read, parsed or derived, or when the rendered module or write is refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let FactsText = std::fs::read_to_string(LandRoot.join(Constants::Facts))
-		.map_err(|Why| {
+	let Store_Path = LandRoot.join("Target").join("Knowledge.redb");
+
+	let Facts =
+		Store::Upstream::VSCodeProtocol::Read(&Store_Path).map_err(|Why| {
 			Enum::Manifest(format!(
 				"sky bridge adapters: facts not read: {Why}"
 			))
 		})?;
-
-	let Facts:Value = serde_json::from_str(&FactsText).map_err(|Why| {
-		Enum::Manifest(format!(
-			"sky bridge adapters: facts invalid JSON: {Why}"
-		))
-	})?;
 
 	let ProtocolText = std::fs::read_to_string(
 		LandRoot.join(Constants::Protocol),
@@ -171,9 +183,13 @@ fn Bool(Value:&Value, Key:&str) -> bool {
 	Value.get(Key).and_then(Value::as_bool).unwrap_or(false)
 }
 
-/// Read `Owner` and `Wire` from each generated MainThreadProtocol method row.
-fn Parse_Protocol_Rows(Text:&str) -> BTreeMap<String, (String, String)> {
-	let mut Rows:BTreeMap<String, (String, String)> = BTreeMap::new();
+/// Read `Owner`, `Wire` and optional `RawRelay` from each generated
+/// MainThreadProtocol method row.
+fn Parse_Protocol_Rows(
+	Text:&str,
+) -> BTreeMap<String, (String, String, Option<bool>)> {
+	let mut Rows:BTreeMap<String, (String, String, Option<bool>)> =
+		BTreeMap::new();
 
 	let mut Current:Option<String> = None;
 
@@ -199,7 +215,7 @@ fn Parse_Protocol_Rows(Text:&str) -> BTreeMap<String, (String, String)> {
 		if let Some(Rest) = Line.strip_prefix("\"Owner\": \"") {
 			if let Some(Value) = Rest.split('"').next() {
 				Rows.entry(Key.clone())
-					.or_insert_with(|| (String::new(), String::new()))
+					.or_insert_with(|| (String::new(), String::new(), None))
 					.0 = Value.to_string();
 			}
 		}
@@ -207,8 +223,24 @@ fn Parse_Protocol_Rows(Text:&str) -> BTreeMap<String, (String, String)> {
 		if let Some(Rest) = Line.strip_prefix("\"Wire\": \"") {
 			if let Some(Value) = Rest.split('"').next() {
 				Rows.entry(Key.clone())
-					.or_insert_with(|| (String::new(), String::new()))
+					.or_insert_with(|| (String::new(), String::new(), None))
 					.1 = Value.to_string();
+			}
+		}
+
+		if let Some(Rest) = Line.strip_prefix("\"RawRelay\": ") {
+			let RawRelay = if Rest.starts_with("true") {
+				Some(true)
+			} else if Rest.starts_with("false") {
+				Some(false)
+			} else {
+				None
+			};
+
+			if let Some(RawRelay) = RawRelay {
+				Rows.entry(Key.clone())
+					.or_insert_with(|| (String::new(), String::new(), None))
+					.2 = Some(RawRelay);
 			}
 		}
 	}
@@ -216,54 +248,45 @@ fn Parse_Protocol_Rows(Text:&str) -> BTreeMap<String, (String, String)> {
 	Rows
 }
 
-fn Parameters(Fact:&Value) -> Vec<Parameter_Row> {
-	Fact.get("params")
-		.and_then(Value::as_array)
-		.map(|Rows| {
-			Rows.iter()
-				.map(|Parameter| {
-					Parameter_Row {
-						Name:Str(Parameter, "name"),
+fn Parameters(
+	Fact:&Store::Upstream::VSCodeProtocolMethod::Type,
+) -> Vec<Parameter_Row> {
+	Fact.Params
+		.iter()
+		.map(|Parameter| {
+			Parameter_Row {
+				Name:Parameter.Name.clone(),
 
-						Type:Str(Parameter, "type"),
+				Type:Parameter.Type.clone(),
 
-						Optional:Bool(Parameter, "optional"),
+				Optional:Parameter.Optional,
 
-						Rest:Bool(Parameter, "rest"),
-					}
-				})
-				.collect()
+				Rest:Parameter.Rest,
+			}
 		})
-		.unwrap_or_default()
+		.collect()
 }
 
 fn Methods_For_Shape(
 	Shape:&str,
-	Shapes:&Map<String, Value>,
-	ProtocolRows:&BTreeMap<String, (String, String)>,
+	Facts:&Store::Upstream::VSCodeProtocol::Fact,
+	ProtocolRows:&BTreeMap<String, (String, String, Option<bool>)>,
 	Errors:&mut Vec<String>,
 ) -> Vec<Method_Row> {
-	let Some(ShapeFact) = Shapes.get(Shape) else {
+	if !Facts.Shapes.iter().any(|Each| Each.Name == Shape) {
 		Errors.push(format!(
 			"policy shape {Shape} is not declared in Rest protocol facts"
 		));
 
 		return Vec::new();
-	};
-
-	let Some(Methods) = ShapeFact.get("methods").and_then(Value::as_object)
-	else {
-		Errors.push(format!("facts shape {Shape} has no methods object"));
-
-		return Vec::new();
-	};
+	}
 
 	let mut Rows = Vec::new();
 
-	for (Method, Fact) in Methods {
-		let Key = format!("{Shape}/{Method}");
+	for Fact in Facts.Shape_Methods(Shape) {
+		let Key = format!("{Shape}/{}", Fact.Method);
 
-		let Some((Owner, Wire)) = ProtocolRows.get(&Key) else {
+		let Some((Owner, Wire, RawRelay)) = ProtocolRows.get(&Key) else {
 			Errors.push(format!(
 				"MainThreadProtocol rows are missing {Key}; run Maintain Codegen MainThreadProtocol first"
 			));
@@ -282,21 +305,19 @@ fn Methods_For_Shape(
 		Rows.push(Method_Row {
 			Shape:Shape.to_string(),
 
-			Method:Method.clone(),
+			Method:Fact.Method.clone(),
 
 			Wire:Wire.clone(),
 
 			Owner:Owner.clone(),
 
-			Register:Bool(Fact, "register"),
+			RawRelay:RawRelay.unwrap_or(Owner != "Mountain"),
 
-			Event:Bool(Fact, "event"),
+			Register:Fact.Register,
 
-			Return_Type:Fact
-				.get("return")
-				.and_then(Value::as_str)
-				.unwrap_or("unknown")
-				.to_string(),
+			Event:Fact.Event,
+
+			Return_Type:Fact.Return.clone(),
 
 			Parameters:Parameters(Fact),
 		});
@@ -582,9 +603,23 @@ fn Render_Family(
 ) -> String {
 	let Shape = Str(Family_Policy, "Shape");
 
+	let Shapes:Vec<String> = Family_Policy
+		.get("Shapes")
+		.and_then(Value::as_array)
+		.map(|Each| {
+			Each.iter().filter_map(Value::as_str).map(str::to_string).collect()
+		})
+		.unwrap_or_default();
+
+	let Shapes = if Shapes.is_empty() {
+		if Shape.is_empty() { Vec::new() } else { vec![Shape.clone()] }
+	} else {
+		Shapes
+	};
+
 	let Uniform = Uniform_Owner(Rows);
 
-	let Stock_Owns = Uniform.as_deref() != Some("Mountain");
+	let Stock_Owns = Rows.iter().all(|Row| Row.RawRelay);
 
 	let mut Out = String::new();
 
@@ -639,6 +674,11 @@ fn Render_Family(
 }};\n\n"
 		));
 	}
+
+	Out.push_str(&format!(
+		"export const Sky{Family}StockOwnsExtHost: boolean = {Stock_Owns};\n\n\
+export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}StockOwnsExtHost && IsNativeExtensionHostRPC();\n\n"
+	));
 
 	// --- language-feature provider registration rows ---------------------
 	if Family == "LanguageFeatures" {
@@ -713,11 +753,26 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 	}
 
 	// --- family adapter object -------------------------------------------
-	let mut Properties = vec![format!("\tShape: {}", Quote(&Shape))];
+	let mut Properties = Vec::new();
+
+	if Shapes.len() == 1 {
+		Properties.push(format!("\tShape: {}", Quote(&Shapes[0])));
+	}
+
+	Properties.push(format!(
+		"\tShapes: [{}]",
+		Shapes.iter().map(|Each| Quote(Each)).collect::<Vec<_>>().join(", ")
+	));
 
 	if let Some(Owner) = &Uniform {
 		Properties.push(format!("\tOwner: {}", Quote(Owner)));
 	}
+
+	Properties.push(format!("\tStockOwnsExtHost: Sky{Family}StockOwnsExtHost"));
+
+	Properties.push(format!(
+		"\tNativeExtensionHostOwns: Sky{Family}NativeExtensionHostOwns"
+	));
 
 	Properties.push(format!("\tChannels: Sky{Family}Channels"));
 
@@ -783,9 +838,9 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 }
 
 fn Render(
-	Facts:&Value,
+	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 	Policy:&Value,
-	ProtocolRows:&BTreeMap<String, (String, String)>,
+	ProtocolRows:&BTreeMap<String, (String, String, Option<bool>)>,
 ) -> Result<String, String> {
 	if Policy.get("Schema").and_then(Value::as_str)
 		!= Some(Constants::Policy_Schema)
@@ -796,14 +851,6 @@ fn Render(
 		));
 	}
 
-	let Shapes = Facts
-		.get("protocol")
-		.and_then(|Protocol| Protocol.get("shapes"))
-		.and_then(Value::as_object)
-		.ok_or_else(|| {
-			"protocol facts: missing `protocol.shapes`".to_string()
-		})?;
-
 	let Families = Policy
 		.get("Families")
 		.and_then(Value::as_object)
@@ -813,7 +860,11 @@ fn Render(
 
 	let mut Methods:Vec<Method_Row> = Vec::new();
 
+	let mut Seen_Methods:BTreeSet<String> = BTreeSet::new();
+
 	let mut Per_Family:BTreeMap<String, Vec<Method_Row>> = BTreeMap::new();
+
+	let mut Family_Shapes:Vec<String> = Vec::new();
 
 	for Family in Constants::Family_Order {
 		let Some(Family_Policy) = Families.get(Family) else {
@@ -822,13 +873,55 @@ fn Render(
 			continue;
 		};
 
-		let Shape = Str(Family_Policy, "Shape");
+		let mut Shapes_For_Family:Vec<String> = Family_Policy
+			.get("Shapes")
+			.and_then(Value::as_array)
+			.map(|Each| {
+				Each.iter()
+					.filter_map(Value::as_str)
+					.map(str::to_string)
+					.collect()
+			})
+			.unwrap_or_default();
 
-		let Rows = Methods_For_Shape(&Shape, Shapes, ProtocolRows, &mut Errors);
+		if Shapes_For_Family.is_empty() {
+			let Shape = Str(Family_Policy, "Shape");
 
-		Per_Family.insert(Family.to_string(), Rows.clone());
+			if Shape.is_empty() {
+				Errors.push(format!(
+					"policy: family {Family} has no Shape or Shapes"
+				));
 
-		Methods.extend(Rows);
+				continue;
+			}
+
+			Shapes_For_Family.push(Shape);
+		}
+
+		let mut Rows = Vec::new();
+
+		for Shape in &Shapes_For_Family {
+			Rows.extend(Methods_For_Shape(
+				Shape,
+				Facts,
+				ProtocolRows,
+				&mut Errors,
+			));
+
+			if !Family_Shapes.iter().any(|Each| Each == Shape) {
+				Family_Shapes.push(Shape.clone());
+			}
+		}
+
+		for Row in &Rows {
+			let Key = format!("{}/{}", Row.Shape, Row.Method);
+
+			if Seen_Methods.insert(Key) {
+				Methods.push(Row.clone());
+			}
+		}
+
+		Per_Family.insert(Family.to_string(), Rows);
 	}
 
 	if !Errors.is_empty() {
@@ -846,7 +939,7 @@ fn Render(
 // Ownership rows: {}\n\
 // Authored policy: {}\n\
 // Schema: {}\n\
-// Shapes: MainThreadDiagnosticsShape, MainThreadSCMShape, MainThreadLanguageFeaturesShape\n\
+// Shapes: {}\n\
 // Methods: {}; registration rows: {}\n\
 //\n\
 // Every method row (parameters, return type, register/event flags, wire name,\n\
@@ -860,12 +953,14 @@ fn Render(
 		Constants::Protocol,
 		Constants::Policy,
 		Constants::Schema,
+		Family_Shapes.join(", "),
 		Methods.len(),
 		Methods.iter().filter(|Row| Row.Registration()).count(),
 	));
 
 	Out.push_str(
-		"export type SkyBridgeOwner = \"StockRenderer\" | \"Mountain\" | \"Split\";\n\n\
+		"import { IsNativeExtensionHostRPC } from \"../../Function/Sky/Bridge/NativeExtensionHostRPC.js\";\n\n\
+export type SkyBridgeOwner = \"StockRenderer\" | \"Mountain\" | \"Split\";\n\n\
 export interface SkyBridgeParameter {\n\
 \treadonly Name: string;\n\
 \treadonly Type: string;\n\
@@ -1025,7 +1120,10 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 	Ok(Out)
 }
 
-use std::collections::BTreeMap;
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
 
 use serde_json::{Map, Value};
 

@@ -74,7 +74,8 @@ fn Ledger(Root:&Path) {
 			"Schema":"Land.Test/1",
 			"Certificate":"",
 			"Regen":"cargo run -q -p Maintain -- Test",
-			"Policy":"CheckedIn"
+			"Policy":"CheckedIn",
+			"CertificatePolicy":"GateOnly"
 		}],
 		"Artifacts":[],
 		"Findings":[],
@@ -575,6 +576,7 @@ fn CoverageClassifiesCertificateGateAndDirectiveRows() {
 			"Outputs":[],
 			"Regen":"cargo run -q -p Maintain -- Test",
 			"Policy":"DirectiveOnly",
+			"CertificatePolicy":"DirectiveOnly",
 			"Gate":""
 		}]);
 	});
@@ -599,6 +601,7 @@ fn CoverageClassifiesCertificateGateAndDirectiveRows() {
 			"Outputs":["Element/Test/Output.rs"],
 			"Regen":"cargo run -q -p Maintain -- Test",
 			"Policy":"CheckedIn",
+			"CertificatePolicy":"",
 			"Gate":""
 		}]);
 	});
@@ -642,6 +645,9 @@ fn CertificateCoveredRowCountsAsCertificateCovered() {
 	Rewrite_Ledger(&Root, |Ledger| {
 		Ledger["Generators"][0]["Certificate"] =
 			serde_json::json!("Element/Test/Certificate.json");
+
+		Ledger["Generators"][0]["CertificatePolicy"] =
+			serde_json::json!("Canonical");
 
 		Ledger["Generators"][0]["Outputs"] = serde_json::json!([
 			"Element/Test/Output.rs",
@@ -694,6 +700,9 @@ fn CheckReportsTypedCoverageAndCertificateKinds() {
 	// Restore the gate, declare a certificate that is not an output.
 	Rewrite_Ledger(&Root, |Ledger| {
 		Ledger["Generators"][0]["Gate"] = serde_json::json!("TestGate");
+
+		Ledger["Generators"][0]["CertificatePolicy"] =
+			serde_json::json!("Canonical");
 
 		Ledger["Generators"][0]["Certificate"] =
 			serde_json::json!("Element/Test/Certificate.json");
@@ -795,4 +804,83 @@ fn LedgerRowsAreCertificateOrGateCovered() {
 	);
 
 	assert!(Coverage.Certificate + Coverage.Gate + Coverage.Directive > 0);
+}
+
+#[test]
+fn CoverageRequiresExplicitCertificatePolicy() {
+	let Root = Scratch("coverage-policy");
+
+	Ledger(&Root);
+
+	Rewrite_Ledger(&Root, |Ledger| {
+		Ledger["Generators"][0]["CertificatePolicy"] =
+			serde_json::json!("DirectiveOnly");
+	});
+
+	let Coverage = Provenance::Check::Coverage(&Root).expect("coverage");
+
+	assert!(
+		Coverage.Uncovered.iter().any(|Each| {
+			Each.ID == "Test.Generator"
+				&& Each.Kind == Provenance::Check::Kind::InvalidPolicy
+		}),
+		"a mismatched explicit CertificatePolicy is InvalidPolicy: {:?}",
+		Coverage.Uncovered
+	);
+
+	let Findings = Provenance::Check::Fn(&Root).expect("coverage check");
+
+	assert!(
+		Findings.iter().any(|Each| {
+			Each.ID == "Test.Generator"
+				&& Each.Kind == Provenance::Check::Kind::InvalidPolicy
+		}),
+		"a mismatched explicit CertificatePolicy is InvalidPolicy: {Findings:?}"
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild()
+{
+	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
+		.parent()
+		.expect("Element directory")
+		.parent()
+		.expect("Land root")
+		.to_path_buf();
+
+	let Ledger:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(
+			Root.join("Element/Maintain/Model/Generation.json"),
+		)
+		.expect("generation ledger"),
+	)
+	.expect("generation ledger json");
+
+	for ID in [
+		"Maintain.DecisionPolicy",
+		"Maintain.StateAuthority",
+		"Maintain.TestBuildContract",
+	] {
+		let Row = Ledger["Artifacts"]
+			.as_array()
+			.expect("artifacts array")
+			.iter()
+			.find(|Each| Each["ID"] == ID)
+			.unwrap_or_else(|| panic!("ledger row {ID}"));
+
+		assert_eq!(
+			Row["CertificatePolicy"], "GateOnly",
+			"{ID} must declare explicit GateOnly CertificatePolicy"
+		);
+
+		assert_eq!(Row["Certificate"], "", "{ID} has no certificate");
+
+		assert!(
+			!Row["Gate"].as_str().unwrap_or("").is_empty(),
+			"{ID} names its gate"
+		);
+	}
 }

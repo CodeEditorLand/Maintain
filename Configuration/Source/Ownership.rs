@@ -17,6 +17,9 @@
 //!   writing/referencing outside its owned paths, or a consumer read that is
 //!   not declared for it. `Check::Validate` is the `Validate::Registry`
 //!   adapter.
+//! - `Ratchet`: shrink-only typed baseline of accepted legacy findings;
+//!   `Check::Fn` and `Check::Validate` block only findings outside it while
+//!   keeping every accepted finding visible as a warning.
 //! - `Domain`: `Hosted::Derivation::Domain` adapter (`Maintain.Ownership`).
 //!
 //! ## Limits
@@ -38,6 +41,8 @@ pub mod Domain;
 pub mod Emit;
 
 pub mod Model;
+
+pub mod Ratchet;
 
 pub mod Render;
 

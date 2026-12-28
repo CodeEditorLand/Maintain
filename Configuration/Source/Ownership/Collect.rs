@@ -22,6 +22,9 @@
 //!
 //! - Generated files under `Element/*/Test/**` are test harness output, not
 //!   product artifacts, and are excluded from the disk scan.
+//! - Transient generation state (a `.staging-*` write directory or the
+//!   `.fact.lock` generation lock owned by the fact scan) is not a generated
+//!   artifact and is excluded from the disk scan.
 //! - Format classification is path/extension based; content semantics stay with
 //!   the owning generator's certificate and gate.
 
@@ -539,13 +542,20 @@ fn Walk_Generated(
 			if matches!(
 				Name.as_ref(),
 				"Documentation" | "Target" | "node_modules" | ".git"
-			) || (Skip_Test && Name == "Test")
+			) || Is_Transient_Directory(Name.as_ref())
+				|| (Skip_Test && Name == "Test")
 			{
 				continue;
 			}
 
 			Walk_Generated(&Path, Root, Out, Skip_Test);
 		} else if File_Type.is_file() {
+			let Name = Entry.file_name();
+
+			if Is_Transient_File(&Name.to_string_lossy()) {
+				continue;
+			}
+
 			Out.push(Relative_Path(Root, &Path));
 		}
 	}
@@ -574,7 +584,8 @@ fn Walk_Element_Generated(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
 		if matches!(
 			Name.as_ref(),
 			"Documentation" | "Target" | "node_modules" | ".git" | "Test"
-		) {
+		) || Is_Transient_Directory(Name.as_ref())
+		{
 			continue;
 		}
 
@@ -614,13 +625,26 @@ fn Walk_Files(Directory:&Path, Out:&mut Vec<PathBuf>) {
 			if matches!(
 				Name.as_ref(),
 				"Documentation" | "Target" | "node_modules" | ".git"
-			) {
+			) || Is_Transient_Directory(Name.as_ref())
+			{
 				continue;
 			}
 
 			Walk_Files(&Path, Out);
 		} else if File_Type.is_file() {
+			let Name = Entry.file_name();
+
+			if Is_Transient_File(&Name.to_string_lossy()) {
+				continue;
+			}
+
 			Out.push(Path);
 		}
 	}
 }
+
+/// Whether a directory name is transient write staging, never an artifact.
+fn Is_Transient_Directory(Name:&str) -> bool { Name.starts_with(".staging-") }
+
+/// Whether a file name is transient generation lock state, never an artifact.
+fn Is_Transient_File(Name:&str) -> bool { Name == ".fact.lock" }

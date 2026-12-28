@@ -130,24 +130,6 @@ pub const Rules:&[Rule] = &[
 		Justification:"Platform-freeze certificate; keep provenance with the typed output.",
 	},
 	Rule {
-		Pattern:"Element/Rest/Generated/Fact/vscode-*.json",
-		Class:Class::Legacy,
-		Owner:"Rest.Fact.Upstream.VSCodeSchema",
-		Justification:"Upstream VS Code schema/API/protocol/types/dts side-pass facts (about 2.8 MB, mostly vscode-protocol.json); MainThreadProtocol, Derive FactKeys, Inventory_Drift and ReactorSchema read them. Publish typed redb rows and delete the JSON writers and readers.",
-	},
-	Rule {
-		Pattern:"Element/Rest/Generated/Fact/meta.json",
-		Class:Class::Legacy,
-		Owner:"Rest.Fact",
-		Justification:"Scan coverage metadata of the staged fact generation (matched/scanned/skipped); keep it with the commit manifest in redb metadata when the manifest moves.",
-	},
-	Rule {
-		Pattern:"Element/Rest/Generated/Fact/manifest.json",
-		Class:Class::Legacy,
-		Owner:"Rest.Fact",
-		Justification:"Commit marker of the remaining side-pass fact tree read by Hosted::FactSnapshot, Facts::Check and RestFacts; move the snapshot into redb metadata and delete the JSON manifest.",
-	},
-	Rule {
 		Pattern:"Element/Cocoon/Configuration/Generated/*.json",
 		Class:Class::Legacy,
 		Owner:"Water.Emit",
@@ -261,7 +243,7 @@ const Config_Ignore_Dirs:&[&str] =
 pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Root = Options.Root_Path();
 
-	let mut Out = Report::New("json-boundary");
+	let mut Out = Report::Report::New("json-boundary");
 
 	let mut Json_Files:Vec<String> = Vec::new();
 

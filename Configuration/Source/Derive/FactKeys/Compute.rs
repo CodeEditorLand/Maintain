@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(RepoRoot) -> Result<Artifacts, String>`: read the protocol fact and
-//!   the authored `Route.rs`, derive both tables, render `Keys.rs`, and
-//!   serialize the canonical `Land.Certificate/1` freshness certificate
-//!   (`Hosted::Derivation::Certificate`): the Deriver's content-addressed
-//!   `Input`/`Key` for this domain, input/output digest rows, and
-//!   `Metadata.Counts`; two-space JSON with a trailing newline.
+//! - `Fn(RepoRoot) -> Result<Artifacts, String>`: read the typed protocol rows
+//!   from `Target/Knowledge.redb` and the authored `Route.rs`, derive both
+//!   tables, render `Keys.rs`, and serialize the canonical `Land.Certificate/1`
+//!   freshness certificate (`Hosted::Derivation::Certificate`): the Deriver's
+//!   content-addressed `Input`/`Key` for this domain, input/output digest rows,
+//!   and `Metadata.Counts`; two-space JSON with a trailing newline.
 //! - Refuses a missing or malformed input fact.
 //!
 //! ## Limits
@@ -35,11 +35,13 @@ pub struct Artifacts {
 ///
 /// Returns an error when an input fact is missing, malformed or unparseable.
 pub fn Fn(RepoRoot:&std::path::Path) -> Result<Artifacts, String> {
-	let ProtocolText =
-		std::fs::read_to_string(RepoRoot.join(super::Constants::ProtocolFact))
-			.map_err(|Why| {
-				format!("{}: {Why}", super::Constants::ProtocolFact)
-			})?;
+	let Store = RepoRoot.join("Target").join("Knowledge.redb");
+
+	let ProtocolText = Store::Upstream::VSCodeProtocol::Canonical_Text(&Store)
+		.map_err(|Why| format!("{}: {Why}", super::Constants::ProtocolFact))?;
+
+	let Protocol = Store::Upstream::VSCodeProtocol::Read(&Store)
+		.map_err(|Why| format!("{}: {Why}", super::Constants::ProtocolFact))?;
 
 	let RouteText = std::fs::read_to_string(
 		RepoRoot.join(super::Constants::LanguageRouteSource),
@@ -47,9 +49,6 @@ pub fn Fn(RepoRoot:&std::path::Path) -> Result<Artifacts, String> {
 	.map_err(|Why| {
 		format!("{}: {Why}", super::Constants::LanguageRouteSource)
 	})?;
-
-	let Protocol:serde_json::Value = serde_json::from_str(&ProtocolText)
-		.map_err(|Why| format!("{}: {Why}", super::Constants::ProtocolFact))?;
 
 	let SCM = super::SCMMethods::Fn(&Protocol)?;
 
@@ -100,57 +99,40 @@ fn RenderCertificate(
 		serde_json::Value::String(super::Constants::Output_Schema.to_string()),
 	);
 
-	let Certificate = Hosted::Derivation::Certificate {
-		Schema:super::Constants::Schema.to_string(),
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		super::Constants::Generator,
+		super::Constants::Version,
+		super::Constants::Domain_ID,
+		super::Constants::Regen,
+	)
+	.With_Policy(super::Constants::Policy);
 
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
+	let mut Certificate =
+		Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);
 
-		Domain:super::Constants::Domain_ID.to_string(),
+	Certificate.Inputs = vec![
+		Hosted::Certificate::DigestRow::From_Bytes(
+			super::Constants::ProtocolFact,
+			"File",
+			ProtocolText.as_bytes(),
+		),
+		Hosted::Certificate::DigestRow::From_Bytes(
+			super::Constants::LanguageRouteSource,
+			"File",
+			RouteText.as_bytes(),
+		),
+	];
 
-		Generator:super::Constants::Generator.to_string(),
+	Certificate.Outputs = vec![
+		Hosted::Certificate::DigestRow::From_Bytes(
+			super::Constants::KeysRust,
+			"File",
+			KeysText.as_bytes(),
+		)
+		.With_Policy(super::Constants::Policy),
+	];
 
-		Version:super::Constants::Version.to_string(),
+	Certificate.Metadata = Metadata;
 
-		Input:Key.clone(),
-
-		Key,
-
-		Dependencies:Vec::new(),
-
-		Stages:Vec::new(),
-
-		Inputs:vec![
-			Hosted::Certificate::DigestRow::From_Bytes(
-				super::Constants::ProtocolFact,
-				"File",
-				ProtocolText.as_bytes(),
-			),
-			Hosted::Certificate::DigestRow::From_Bytes(
-				super::Constants::LanguageRouteSource,
-				"File",
-				RouteText.as_bytes(),
-			),
-		],
-
-		Outputs:vec![
-			Hosted::Certificate::DigestRow::From_Bytes(
-				super::Constants::KeysRust,
-				"File",
-				KeysText.as_bytes(),
-			)
-			.With_Policy(super::Constants::Policy),
-		],
-
-		Findings:Vec::new(),
-
-		Invariants:Vec::new(),
-
-		Regen:super::Constants::Regen.to_string(),
-
-		Policy:super::Constants::Policy.to_string(),
-
-		Metadata,
-	};
-
-	Hosted::Certificate::JSON(&Certificate)
+	Hosted::Provenance::Emit::JSON(&Certificate)
 }

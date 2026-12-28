@@ -22,6 +22,35 @@
 //! - Validates shape and vocabulary only; it does not inspect the files or
 //!   endpoints an action will touch.
 
+/// Every declared action, in catalog order. The schema emitter and the
+/// vocabulary both read this one list so adding an action cannot drift.
+pub const ALL_ACTIONS:&[Action] = &[
+	Action::Note,
+	Action::AssertEqual,
+	Action::Assert,
+	Action::ConformanceAssert,
+	Action::Observe,
+	Action::ReplRequest,
+	Action::ReplEvaluate,
+	Action::CDPEvaluate,
+	Action::HTTPGet,
+	Action::LogLocate,
+	Action::LogAnalyze,
+	Action::ProcessRun,
+	Action::ProcessLaunch,
+	Action::FixtureWorkspace,
+	Action::GitFixture,
+	Action::GitObserve,
+	Action::GitStage,
+	Action::GitUnstage,
+	Action::Diagnostics,
+	Action::ParityEnvironment,
+	Action::ParityPackage,
+	Action::ParityExtension,
+	Action::ParityPlan,
+	Action::ParityReport,
+];
+
 /// The arguments one action consumes.
 pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 	match Action {
@@ -29,20 +58,73 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 
 		Action::AssertEqual => &["left", "right"],
 
+		Action::Assert => &["assertions", "actual", "observation", "output"],
+
+		Action::ConformanceAssert => &["invariants", "actual", "output"],
+
+		Action::Observe => {
+			&[
+				"observer",
+				"name",
+				"host",
+				"port",
+				"timeout_ms",
+				"assertions",
+				"output",
+				"ready_path",
+				"ready_timeout_ms",
+			]
+		},
+
 		Action::ReplRequest => {
-			&["payload", "expect", "host", "port", "timeout_ms"]
+			&[
+				"payload",
+				"expect",
+				"host",
+				"port",
+				"timeout_ms",
+				"assertions",
+				"output",
+				"name",
+			]
 		},
 
 		Action::ReplEvaluate => {
-			&["javascript", "expect", "host", "port", "timeout_ms"]
+			&[
+				"javascript",
+				"expect",
+				"host",
+				"port",
+				"timeout_ms",
+				"assertions",
+				"output",
+				"name",
+			]
 		},
 
 		Action::CDPEvaluate => {
-			&["expression", "expect", "host", "port", "timeout_ms"]
+			&[
+				"expression",
+				"expect",
+				"host",
+				"port",
+				"timeout_ms",
+				"assertions",
+				"output",
+				"name",
+			]
 		},
 
 		Action::HTTPGet => {
-			&["url", "expect_status", "sample_bytes", "timeout_ms"]
+			&[
+				"url",
+				"expect_status",
+				"sample_bytes",
+				"timeout_ms",
+				"assertions",
+				"output",
+				"name",
+			]
 		},
 
 		Action::LogLocate => &["explicit_path", "logs_directory"],
@@ -55,6 +137,9 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 				"expect_error_lines",
 				"expect_failed_activations",
 				"expect_git_errors",
+				"assertions",
+				"output",
+				"name",
 			]
 		},
 
@@ -65,24 +150,75 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 				"working_directory",
 				"timeout_ms",
 				"expect_code",
+				"environment",
+				"stdout_log",
+				"stderr_log",
 			]
 		},
 
 		Action::ProcessLaunch => {
-			&["name", "program", "arguments", "working_directory", "timeout_ms"]
+			&[
+				"name",
+				"program",
+				"arguments",
+				"working_directory",
+				"timeout_ms",
+				"environment",
+				"stdout_log",
+				"stderr_log",
+			]
 		},
 
 		Action::FixtureWorkspace => {
-			&["name", "modified_file", "untracked_file"]
+			&["name", "fixture_root", "modified_file", "untracked_file"]
+		},
+
+		Action::GitFixture => {
+			&[
+				"name",
+				"root",
+				"modified_file",
+				"untracked_file",
+				"staged_file",
+				"baseline_commit",
+				"git_program",
+				"baseline_content",
+				"modified_content",
+				"untracked_content",
+				"staged_content",
+				"observation",
+			]
+		},
+
+		Action::GitObserve => {
+			&["fixture", "observation", "assertions", "output"]
+		},
+
+		Action::GitStage => {
+			&["fixture", "paths", "observation", "assertions", "output"]
+		},
+
+		Action::GitUnstage => {
+			&["fixture", "paths", "observation", "assertions", "output"]
+		},
+
+		Action::Diagnostics => {
+			&["observation", "assertions", "output", "reset"]
 		},
 
 		Action::ParityEnvironment => {
-			&["workspace", "extension_root", "extension_mode", "expect_pass"]
+			&[
+				"workspace",
+				"extension_root",
+				"extension_mode",
+				"expect_pass",
+				"observation",
+			]
 		},
 
-		Action::ParityPackage => &["directory"],
+		Action::ParityPackage => &["directory", "observation"],
 
-		Action::ParityExtension => &["directory"],
+		Action::ParityExtension => &["directory", "observation"],
 
 		Action::ParityPlan => {
 			&[
@@ -92,10 +228,23 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 				"active_file",
 				"modified_file",
 				"untracked_file",
+				"observation",
 			]
 		},
 
-		Action::ParityReport => &["output"],
+		Action::ParityReport => {
+			&[
+				"output",
+				"extension_mode",
+				"expect_sha256",
+				"expect_pid",
+				"process_id",
+				"extension_root",
+				"require_binding",
+				"require_launch",
+				"require_prettier",
+			]
+		},
 	}
 }
 
@@ -169,6 +318,75 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 				));
 			}
 		}
+
+		if let Some(Text) = Step.Arguments.get("assertions") {
+			if !Text.trim().is_empty() {
+				super::Assertion::Parse_List(Text).map_err(|Error| {
+					format!(
+						"scenario {} step {} assertions: {Error}",
+						Value.ID, Step.ID
+					)
+				})?;
+			}
+		}
+
+		if matches!(Step.Action, Action::Assert) {
+			let Present = Step
+				.Arguments
+				.get("assertions")
+				.map(|Text| !Text.trim().is_empty())
+				.unwrap_or(false);
+
+			if !Present {
+				return Err(format!(
+					"scenario {} step {} action assert needs an assertions argument",
+					Value.ID, Step.ID
+				));
+			}
+		}
+
+		if let Some(Text) = Step.Arguments.get("invariants") {
+			if !Text.trim().is_empty() {
+				super::Conformance::Parse_List(Text).map_err(|Error| {
+					format!(
+						"scenario {} step {} invariants: {Error}",
+						Value.ID, Step.ID
+					)
+				})?;
+			}
+		}
+
+		if matches!(Step.Action, Action::ConformanceAssert) {
+			let Present = Step
+				.Arguments
+				.get("invariants")
+				.map(|Text| !Text.trim().is_empty())
+				.unwrap_or(false);
+
+			if !Present {
+				return Err(format!(
+					"scenario {} step {} action conformance-assert needs an invariants argument",
+					Value.ID, Step.ID
+				));
+			}
+		}
+
+		if matches!(Step.Action, Action::Observe) {
+			let Observer_Name = Step
+				.Arguments
+				.get("observer")
+				.map(String::as_str)
+				.unwrap_or("");
+
+			if super::Observer::Expression(Observer_Name).is_none() {
+				return Err(format!(
+					"scenario {} step {} observe needs a known observer: {}",
+					Value.ID,
+					Step.ID,
+					super::Observer::Identifiers().join(", ")
+				));
+			}
+		}
 	}
 
 	Ok(())
@@ -176,24 +394,7 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 
 /// Emits the scenario JSON Schema artifact.
 pub fn JSON() -> String {
-	let Actions:Vec<&str> = vec![
-		Action::Note.Label(),
-		Action::AssertEqual.Label(),
-		Action::ReplRequest.Label(),
-		Action::ReplEvaluate.Label(),
-		Action::CDPEvaluate.Label(),
-		Action::HTTPGet.Label(),
-		Action::LogLocate.Label(),
-		Action::LogAnalyze.Label(),
-		Action::ProcessRun.Label(),
-		Action::ProcessLaunch.Label(),
-		Action::FixtureWorkspace.Label(),
-		Action::ParityEnvironment.Label(),
-		Action::ParityPackage.Label(),
-		Action::ParityExtension.Label(),
-		Action::ParityPlan.Label(),
-		Action::ParityReport.Label(),
-	];
+	let Actions:Vec<&str> = ALL_ACTIONS.iter().map(Action::Label).collect();
 
 	let Schema = serde_json::json!({
 		"$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -278,25 +479,8 @@ pub fn JSON() -> String {
 pub fn Vocabulary() -> Vec<(&'static str, &'static [&'static str])> {
 	let mut Rows = Vec::new();
 
-	for Action in [
-		Action::Note,
-		Action::AssertEqual,
-		Action::ReplRequest,
-		Action::ReplEvaluate,
-		Action::CDPEvaluate,
-		Action::HTTPGet,
-		Action::LogLocate,
-		Action::LogAnalyze,
-		Action::ProcessRun,
-		Action::ProcessLaunch,
-		Action::FixtureWorkspace,
-		Action::ParityEnvironment,
-		Action::ParityPackage,
-		Action::ParityExtension,
-		Action::ParityPlan,
-		Action::ParityReport,
-	] {
-		Rows.push((Action.Label(), Action_Arguments(&Action)));
+	for Action in ALL_ACTIONS {
+		Rows.push((Action.Label(), Action_Arguments(Action)));
 	}
 
 	Rows

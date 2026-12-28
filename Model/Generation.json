@@ -31,6 +31,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Product/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen Product",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -54,6 +55,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.Identity/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen Identity",
 			"Policy": "Mixed",
 			"Status": "Legacy",
@@ -84,6 +86,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.Sync/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen Sync",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -118,6 +121,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.Contract/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen Contract",
 			"Policy": "Mixed",
 			"Status": "Legacy",
@@ -142,6 +146,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.Tier/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen Tier",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -164,6 +169,7 @@
 			"Version": "1.1.0",
 			"Schema": "Land.Codegen.SwallowRules/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen SwallowRules",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -188,6 +194,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.DirectoryFence/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen DirectoryFence",
 			"Policy": "CheckedIn",
 			"Status": "Registered",
@@ -213,6 +220,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.Reverse/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen Reverse",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -223,7 +231,8 @@
 			],
 			"Outputs": [
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts#RouteFacts"
+				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts#RouteFacts",
+				"Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts"
 			],
 			"Renderer": "tsrs",
 			"Effect": "Render the reverse route manifest and splice the generated RouteFacts section into the authored policy",
@@ -237,6 +246,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.Services/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen Services",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -246,7 +256,8 @@
 				"Target/Knowledge.redb"
 			],
 			"Outputs": [
-				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"
+				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
+				"Element/Common/Configuration/Source/Generated/ServiceRegistry.rs"
 			],
 			"Renderer": "tsrs",
 			"Effect": "Render the Sky bridge service-bag declarations from the manifest and facts",
@@ -260,6 +271,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.Transport/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen Transport",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -281,7 +293,9 @@
 			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-				"Element/Wind/Source/Transport/Generated/Manifest.ts"
+				"Element/Wind/Source/Transport/Generated/Manifest.ts",
+				"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
+				"Element/Wind/Source/Transport/Generated/DispatchGraph.ts"
 			],
 			"Renderer": "tsrs",
 			"Effect": "Render the Rust and TypeScript transport manifest tables from the derived rows when their bytes differ",
@@ -295,6 +309,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.Environment/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -318,6 +333,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.EditorModel/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -341,6 +357,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.TrackModel/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -364,6 +381,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.Cfg/1",
 			"Certificate": "",
+			"CertificatePolicy": "DirectiveOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "DirectiveOnly",
 			"Status": "Legacy",
@@ -385,6 +403,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.Agent/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -407,6 +426,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.Constants/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -429,6 +449,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.TauriConfig/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -451,6 +472,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.Lifecycle/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -473,6 +495,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.EffectClaims/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -495,6 +518,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.ExpandedRegistries/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -518,15 +542,15 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.RouteRegistration/1",
 			"Certificate": "",
+			"CertificatePolicy": "DirectiveOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
-			"Policy": "CheckedIn",
+			"Policy": "DirectiveOnly",
 			"Status": "Legacy",
 			"Model": "Store::Emit::Route_Registration_For over routes, capabilities and rails",
 			"Inputs": [
 				"Target/Knowledge.redb (routes, capabilities and rails)"
 			],
 			"Outputs": [
-				"Element/Mountain/Configuration/Generated/Rest/Routes.rs"
 			],
 			"Renderer": "Raw",
 			"Effect": "Write the route registration table",
@@ -540,6 +564,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.Registries/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -594,6 +619,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Mountain.Tauri/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "Mixed",
 			"Status": "Legacy",
@@ -620,12 +646,13 @@
 			"Version": "1.0.0",
 			"Schema": "Land.ImplementationState/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Implementation",
 			"Policy": "CheckedIn",
 			"Status": "Registered",
 			"Model": "Land.ImplementationState/1 static snapshot derived from Rest facts, Water Generated/Override Surfaces, RPC/Route/MainContext, HandlerRegistry, EffectClaims, ReverseRoutes, TrackModel, Relay.ts, Channel/SkyEvent, SkyChannels and Rest surfaces/proxies",
 			"Inputs": [
-				"Element/Rest/Generated/Fact",
+				"Target/Knowledge.redb",
 				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
 				"Element/Mountain/Configuration/Override/Water/Surfaces.rs",
 				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
@@ -654,6 +681,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Water.Emit.Emit/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -681,6 +709,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Water.Emit.Cocoon/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -707,6 +736,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Water.Emit.Vine/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
@@ -733,6 +763,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Water.Emit.SurfaceTree/1",
 			"Certificate": "",
+			"CertificatePolicy": "DirectiveOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "DirectiveOnly",
 			"Status": "Legacy",
@@ -758,6 +789,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Water.Emit.Summary/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
 			"Policy": "Mixed",
 			"Status": "Registered",
@@ -784,6 +816,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Exchange.Catalog/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Exchange -- Catalog",
 			"Policy": "CheckedIn",
 			"Status": "Registered",
@@ -808,6 +841,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Exchange.Generation/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Exchange -- Generation",
 			"Policy": "CheckedIn",
 			"Status": "Registered",
@@ -833,6 +867,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.DTO/1",
 			"Certificate": "Element/Sky/Source/Generated/DTO/Certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Regen": "cargo run -q -p Maintain -- Codegen DTO",
 			"Policy": "CheckedIn",
 			"Status": "Migrated",
@@ -855,7 +890,8 @@
 				"Element/Mountain/Configuration/Generated/DTO",
 				"Element/Sky/Source/Generated/DTO/Certificate.json",
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
-				"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs"
+				"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
+				"Element/Common/Configuration/Source/Generated/Contract.rs"
 			],
 			"Renderer": "tsrs",
 			"Effect": "Emit the Sky TypeScript DTO declarations and Mountain Rust DTO aliases plus the folded cross-language contract codecs when their bytes differ, certify the combined domain in one DTO certificate, and publish typed CrossLanguage rows to Target/Knowledge.redb",
@@ -869,12 +905,13 @@
 			"Version": "1.0.0",
 			"Schema": "Land.MainThreadProtocolTable/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen MainThreadProtocol",
 			"Policy": "CheckedIn",
 			"Status": "Registered",
-			"Model": "Rest protocol fact vscode-protocol.json plus authored MainThreadProtocolPolicy.json (wire overrides, legacy rows, reviewed shapes, ownership rules, payload mappings)",
+			"Model": "Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus authored MainThreadProtocolPolicy.json (wire overrides, legacy rows, reviewed shapes, ownership rules, payload mappings)",
 			"Inputs": [
-				"Element/Rest/Generated/Fact/vscode-protocol.json",
+				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json"
 			],
 			"Outputs": [
@@ -892,6 +929,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Codegen.Endpoint/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen Endpoint",
 			"Policy": "CheckedIn",
 			"Status": "Registered",
@@ -917,12 +955,13 @@
 			"Version": "1.0.0",
 			"Schema": "Land.SkyBridgeAdapters/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Regen": "cargo run -q -p Maintain -- Codegen SkyBridgeAdapters",
 			"Policy": "CheckedIn",
 			"Status": "Registered",
 			"Model": "Rest vscode-protocol facts joined with MainThreadProtocol rows and the authored SkyBridgeAdaptersPolicy manifest",
 			"Inputs": [
-				"Element/Rest/Generated/Fact/vscode-protocol.json",
+				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json"
 			],
@@ -931,6 +970,54 @@
 			],
 			"Renderer": "tsrs",
 			"Effect": "Render the typed Sky bridge adapter module (registration tables, DTO decoders, handle map and owner/origin guards) from facts, protocol rows and policy when bytes differ",
+			"Gate": "CodegenCheck"
+		},
+		{
+			"ID": "Maintain.Codegen.DiagnosticRegistry",
+			"Owner": "Maintain",
+			"Producer": "Maintain Codegen DiagnosticRegistry",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/DiagnosticRegistry.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.DiagnosticRegistry/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Regen": "cargo run -q -p Maintain -- Codegen DiagnosticRegistry",
+			"Policy": "CheckedIn",
+			"Status": "Registered",
+			"Model": "Hosted::Diagnostic::CodeRegistry authored rows rendered to TypeScript",
+			"Inputs": [
+				"Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs"
+			],
+			"Outputs": [
+				"Element/Common/TypeScript/Function/DiagnosticRegistry.ts"
+			],
+			"Renderer": "tsrs",
+			"Effect": "Emit the generated TypeScript diagnostic code registry from the Hosted authored rows when bytes differ",
+			"Gate": "CodegenCheck"
+		},
+		{
+			"ID": "Maintain.Codegen.EnvironmentRegistry",
+			"Owner": "Maintain",
+			"Producer": "Maintain Codegen EnvironmentRegistry",
+			"Source": "Element/Maintain/Configuration/Source/Codegen/Generator/EnvironmentRegistry.rs",
+			"Version": "1.0.0",
+			"Schema": "Land.Codegen.EnvironmentRegistry/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Regen": "cargo run -q -p Maintain -- Codegen EnvironmentRegistry",
+			"Policy": "CheckedIn",
+			"Status": "Registered",
+			"Model": "Hosted::Environment::Registry::Rows projected through Hosted::Environment::Render to typed Rust and TypeScript accessors",
+			"Inputs": [
+				"Substrate/Hosted/Source/Environment/Registry.rs",
+				"Substrate/Hosted/Source/Environment/Render.rs"
+			],
+			"Outputs": [
+				"Substrate/Hosted/Source/Environment/Typed.rs",
+				"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts"
+			],
+			"Renderer": "Raw",
+			"Effect": "Emit the typed Rust and TypeScript environment accessor projections from the Hosted registry when their bytes differ",
 			"Gate": "CodegenCheck"
 		}
 	],
@@ -943,8 +1030,9 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
-				"Element/Rest/Generated/Fact/vscode-protocol.json",
+				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs"
 			],
 			"Outputs": [
@@ -963,11 +1051,12 @@
 			"Version": "5.0.0",
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/knowledge-dce/Certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				".config/land/generated/Profile_Descriptors.rs",
 				".config/land/generated/profiles",
 				"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
-				"Element/Rest/Generated/Fact",
+				"Target/Knowledge.redb#Upstream.FactScan",
 				"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
 				"Element/Wind/Source/IPC/Channel.ts",
 				"Element/Wind/Source/IPC/ChannelRouteMap.ts",
@@ -991,6 +1080,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Template/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Inputs": [
 				".config/land/profiles.toml",
 				"Element/Maintain/Configuration/Source/Template"
@@ -1016,6 +1106,7 @@
 			"Version": "1.0.0",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				"Element/Mountain/Configuration/TauriSecurity.json",
 				"Element/Mountain/Configuration/Source/Binary/Main/Entry/Window/Build.rs",
@@ -1033,7 +1124,8 @@
 				".config/land/generated/profiles",
 				"Element/Mountain/Cargo.toml",
 				"Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs",
-				"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs"
+				"Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs",
+				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs"
 			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Tauri/Security.rs",
@@ -1055,6 +1147,7 @@
 			"Version": "feature-matrix/2",
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/feature-matrix/Certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				".config/land/profiles.toml",
 				".config/land/generated/pairings.toml",
@@ -1064,7 +1157,7 @@
 				"Element/Maintain/Configuration/Source/FeatureCore",
 				"Element/Maintain/Configuration/Source/FeatureMatrix",
 				"Element/Mountain/Configuration/Source",
-				"Element/Rest/Generated/Fact"
+				"Target/Knowledge.redb#Upstream.VSCodeAPI"
 			],
 			"Outputs": [
 				".config/land/generated/feature-matrix/Certificate.json"
@@ -1078,9 +1171,10 @@
 			"Domain": "Maintain",
 			"Producer": "Maintain FeatureCore",
 			"Source": "Element/Maintain/Configuration/Source/FeatureCore/Derive.rs",
-			"Version": "feature-core/2",
+			"Version": "feature-core/3",
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/feature-core/Certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				".config/land/profiles.toml",
 				".config/land/generated/pairings.toml",
@@ -1095,7 +1189,8 @@
 			"Outputs": [
 				".config/land/generated/feature-core/Certificate.json",
 				"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
-				"Element/Sky/Source/Generated/FeatureCore/Defines.ts"
+				"Element/Sky/Source/Generated/FeatureCore/Defines.ts",
+				"Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts"
 			],
 			"Regen": "cargo run -q -p Maintain -- FeatureCore",
 			"Gate": "FeatureCoreCheck",
@@ -1109,6 +1204,7 @@
 			"Version": "feature-conformance/2",
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/feature-conformance/Certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				".config/land/profiles.toml",
 				".config/land/generated/pairings.toml",
@@ -1138,6 +1234,7 @@
 			"Version": "1.0.0",
 			"Schema": "Rest.Fact.TauriConfig/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Inputs": [
 				"Element/Mountain/tauri.conf.json"
 			],
@@ -1156,6 +1253,7 @@
 			"Version": "contribution-graph/1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/contribution-graph/Certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				"Target/Knowledge.redb"
 			],
@@ -1178,11 +1276,13 @@
 			"Version": "1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "",
+			"CertificatePolicy": "DirectiveOnly",
 			"Inputs": [
 				"Dependency/Microsoft/Dependency/Editor/src",
 				"Element/Sky/Source",
 				"Element/Wind/Source",
 				"Element/Mountain/Configuration/Source",
+				"Target/Knowledge.redb",
 				"Element/Rest/Generated/Fact"
 			],
 			"Outputs": [],
@@ -1198,6 +1298,7 @@
 			"Version": "1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": ".config/land/generated/platform-freeze/Certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				"Dependency/Microsoft/Dependency/Editor/src/vs/base/common/platform.ts"
 			],
@@ -1216,6 +1317,7 @@
 			"Version": "1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "",
+			"CertificatePolicy": "DirectiveOnly",
 			"Inputs": [
 				".cargo/config.toml",
 				"Cargo.toml",
@@ -1237,6 +1339,7 @@
 			"Version": "2",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Inputs": [
 				"Element/Rest/Target/Bundle",
 				"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts",
@@ -1250,7 +1353,8 @@
 				"Element/Common/Configuration/Source/Generated/NLS/PackageBundles.rs",
 				"Element/Common/Configuration/Source/Generated/NLS/Locales.rs",
 				"Element/Sky/Source/Generated/NLS/PackageBundles.ts",
-				"Element/Sky/Source/Generated/NLS/Locales.ts"
+				"Element/Sky/Source/Generated/NLS/Locales.ts",
+				"Element/Common/Configuration/Source/Generated/NLS.rs"
 			],
 			"Regen": "cargo run -q -p Maintain -- Derivations Emit --Only tools.nls",
 			"Gate": "nls",
@@ -1264,6 +1368,7 @@
 			"Version": "1",
 			"Schema": "Land.Provenance/1",
 			"Certificate": "",
+			"CertificatePolicy": "DirectiveOnly",
 			"Inputs": [
 				"Element/Maintain/Model/Generation.json",
 				"Element/Maintain/Configuration/Source/Provenance"
@@ -1281,7 +1386,8 @@
 			"Version": "1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "",
-			"Inputs": ["Element/Rest/Generated/Fact/manifest.json"],
+			"CertificatePolicy": "DirectiveOnly",
+			"Inputs": ["Target/Knowledge.redb#Upstream.FactSnapshot"],
 			"Outputs": [],
 			"Regen": "cargo build -p Rest --bin Rest; then run `Maintain Facts` (or `Rest.exe Fact` with working directory Element/Rest)",
 			"Gate": "facts",
@@ -1295,6 +1401,7 @@
 			"Version": "conformance/1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
 				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
@@ -1317,6 +1424,7 @@
 			"Version": "language-associations/1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				"Target/Knowledge.redb",
 				"Element/Mountain/Configuration/LanguageAssociations.json"
@@ -1337,6 +1445,7 @@
 			"Version": "asset-tables/2",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "Element/Mountain/Configuration/Generated/Asset/Tables.certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				"Substrate/Hosted/Source/MIME/FromExtension.rs",
 				"Target/Knowledge.redb",
@@ -1370,6 +1479,7 @@
 			"Version": "command-wire/1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "Element/Mountain/Configuration/Generated/IPC/CommandWire.certificate.json",
+			"CertificatePolicy": "Canonical",
 			"Inputs": [
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
@@ -1395,6 +1505,7 @@
 			"Version": "1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "",
+			"CertificatePolicy": "DirectiveOnly",
 			"Inputs": [
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Priority/Priority.rs",
@@ -1415,6 +1526,7 @@
 			"Version": "test-build-contract/1",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Inputs": [
 				"Element/Rest/Configuration/Source/Test/Stage/Harness.rs",
 				"Element/Rest/Configuration/Source/Test/Gate/Roots.rs",
@@ -1445,6 +1557,7 @@
 			"Version": "decision-policy/3",
 			"Schema": "Land.DecisionPolicy/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Inputs": [
 				"Element/Maintain/Configuration/Source/DecisionPolicy",
 				"Substrate/Hosted/Source/Backoff/Policy.rs"
@@ -1465,6 +1578,7 @@
 			"Version": "state-authority/1",
 			"Schema": "Land.StateAuthority/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Inputs": [
 				"Element/Sky/Model/Services.json",
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
@@ -1487,6 +1601,7 @@
 			"Version": "ownership/1",
 			"Schema": "Land.Ownership/1",
 			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
 			"Inputs": [
 				"Element/Maintain/Model/Generation.json",
 				"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
@@ -1502,6 +1617,427 @@
 			],
 			"Regen": "cargo run -q -p Maintain -- Ownership",
 			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.WorkspaceTopology",
+			"Domain": "Maintain",
+			"Producer": "Maintain WorkspaceTopology",
+			"Source": "Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology.rs",
+			"Version": "workspace-topology/1",
+			"Schema": "Land.WorkspaceTopology/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+				"package.json",
+				"Element/Common/package.json",
+				"Element/Wind/package.json",
+				"Element/Sky/package.json",
+				"Element/Cocoon/package.json",
+				"Element/Rest/package.json",
+				"Element/Worker/package.json",
+				"Element/Echo/package.json",
+				"Element/Common/tsconfig.base.json",
+				"Element/Common/tsconfig.json",
+				"Element/Sky/tsconfig.json",
+				"Element/Wind/tsconfig.json",
+				"Element/Cocoon/tsconfig.json",
+				"Element/Echo/tsconfig.base.json",
+				"Element/Worker/tsconfig.base.json",
+				"Element/Cocoon/vitest.config.ts",
+				"Element/Sky/vitest.config.ts",
+				"Element/Wind/vitest.config.ts",
+				"Element/Sky/astro.config.ts",
+				"Cargo.toml",
+				"Element/*/Cargo.toml",
+				"Substrate/*/Cargo.toml"
+			],
+			"Outputs": [
+				"Element/Maintain/Configuration/Generated/WorkspaceTopology/WorkspaceTopology.rs",
+				"Element/Common/TypeScript/Generated/WorkspaceTopology/WorkspaceTopology.ts"
+			],
+			"Regen": "cargo run -q -p Maintain -- WorkspaceTopology",
+			"Gate": "WorkspaceTopologyCheck",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Common.Build.Projections",
+			"Domain": "Common",
+			"Producer": "Common Build",
+			"Source": "Element/Common/Configuration/Build.rs",
+			"Version": "1",
+			"Schema": "Land.Common.Build/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Substrate/Hosted/Source/ErrorTaxonomy.rs",
+				"Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs"
+			],
+			"Outputs": [
+				"Element/Common/Configuration/Source/Generated/ErrorTaxonomy.rs",
+				"Element/Common/Configuration/Source/Generated/TelemetrySchema.rs",
+				"Element/Common/TypeScript/Generated/TelemetrySchema.ts",
+				"Element/Common/TypeScript/Function/ErrorTaxonomy.ts"
+			],
+			"Regen": "cargo build -p Common",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Common.Generated.Modules",
+			"Domain": "Common",
+			"Producer": "Common Generated Modules",
+			"Source": "Element/Common/Configuration/Source/Generated.rs",
+			"Version": "1",
+			"Schema": "Land.Common.Generated/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Common/Configuration/Source/Generated.rs"
+			],
+			"Outputs": [
+				"Element/Common/Configuration/Source/Generated/Contract.rs",
+				"Element/Common/Configuration/Source/Generated/NLS.rs"
+			],
+			"Regen": "cargo run -q -p Maintain -- Ownership",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Mountain.EnvironmentDescriptor",
+			"Domain": "Mountain",
+			"Producer": "Mountain EnvironmentDescriptor",
+			"Source": "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Project.rs",
+			"Version": "1",
+			"Schema": "Land.EnvironmentDescriptor/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs",
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Resolve.rs"
+			],
+			"Outputs": [
+				"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts"
+			],
+			"Regen": "cargo test -p Mountain --offline --lib -- EnvironmentDescriptor",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Mountain.ReactorConformance",
+			"Domain": "Mountain",
+			"Producer": "Mountain ReactorConformance",
+			"Source": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
+			"Version": "1",
+			"Schema": "Land.ReactorConformance.Manifest/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Mountain/Configuration/Source/IPC/ReactorConformance.rs",
+				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report.rs",
+				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json"
+			],
+			"Regen": "LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Mountain.RPC.Generated",
+			"Domain": "Mountain",
+			"Producer": "Mountain RPC Generated",
+			"Source": "Element/Mountain/Configuration/Source/RPC/Generated.rs",
+			"Version": "1",
+			"Schema": "Land.Mountain.RPC.Generated/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Mountain/Configuration/Source/RPC/Generated.rs"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Outcome.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Resolve.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Resolve_Handler.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch/Resolve_Method.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Family.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Family/EVIDENCE.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Family/Handle.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Family/PREFIX.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Family/Resolve.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Family/Resolve_Surface.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Family/Split.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/ExpectedDispatch.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/ExpectedGaps.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Input.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Lookup.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Summary.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Summary/Detail.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Contract/Summary/Passed.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Reporting.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Reporting/Check.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Reporting/Report.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning/Route_Classified.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning/Rust_Files.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Scanning/Scan_Tree.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification/Evaluate.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification/Generated_Lookup.rs",
+				"Element/Mountain/Configuration/Source/RPC/Generated/Gate/Verification/Generated_Lookup/ImplLookup.rs"
+			],
+			"Regen": "cargo run -q -p Maintain -- Ownership",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Mountain.FactTable.Tables.Generated",
+			"Domain": "Mountain",
+			"Producer": "Mountain FactTable Tables Generated",
+			"Source": "Element/Mountain/Configuration/Source/FactTable/Tables/Generated.rs",
+			"Version": "1",
+			"Schema": "Land.Mountain.FactTable.Generated/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Mountain/Configuration/Source/FactTable/Tables/Generated.rs"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Commands.rs",
+				"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Commands/ImplFactTable.rs",
+				"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Environment.rs",
+				"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Environment/ImplFactTable.rs",
+				"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Freezes.rs",
+				"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Freezes/ImplFactTable.rs",
+				"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Terminals.rs",
+				"Element/Mountain/Configuration/Source/FactTable/Tables/Generated/Terminals/ImplFactTable.rs"
+			],
+			"Regen": "cargo run -q -p Maintain -- Ownership",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Mountain.TileSet.Generated",
+			"Domain": "Mountain",
+			"Producer": "Mountain TileSet Generated",
+			"Source": "Element/Mountain/Configuration/Source/TileSet/Generated.rs",
+			"Version": "1",
+			"Schema": "Land.Mountain.TileSet.Generated/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Mountain/Configuration/Source/TileSet/Generated.rs"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Source/TileSet/Generated/ImplTileSet.rs"
+			],
+			"Regen": "cargo run -q -p Maintain -- Ownership",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Rest.Fact.Upstream.Contribution",
+			"Domain": "Rest",
+			"Producer": "Rest Fact Upstream Contribution",
+			"Source": "Element/Rest/Configuration/Source/Fact/Upstream/Contribution/Projection.rs",
+			"Version": "1",
+			"Schema": "Land.Rest.Fact.Contribution/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Target/Knowledge.redb#Upstream.Contribution",
+				"Element/Rest/Generated/Fact/contributions.json",
+				"Element/Rest/Configuration/Source/Fact/Upstream/Contribution.rs"
+			],
+			"Outputs": [
+				"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
+				"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+				"Element/Sky/Source/Generated/ContributionRegistry.ts"
+			],
+			"Regen": "cargo run -q -p Maintain -- Facts",
+			"Gate": "facts",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Rest.Server.Generated",
+			"Domain": "Rest",
+			"Producer": "Rest Server Generated",
+			"Source": "Element/Rest/Configuration/Source/Server.rs",
+			"Version": "1",
+			"Schema": "Land.Rest.Server.Generated/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Rest/Configuration/Source/Server.rs"
+			],
+			"Outputs": [
+				"Element/Rest/Configuration/Source/Server/Generated/Agent_Host_Crypto.rs",
+				"Element/Rest/Configuration/Source/Server/Generated/Serialize_Data.rs",
+				"Element/Rest/Configuration/Source/Server/Generated/Tabbed.rs"
+			],
+			"Regen": "cargo build -p Rest",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Water.Surface",
+			"Domain": "Water",
+			"Producer": "Water Surface",
+			"Source": "Element/Water/Surface/Source/Surface.rs",
+			"Version": "1",
+			"Schema": "Land.Water.Surface/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Water/Surface/Source/Surface.rs",
+				"Element/Water/SurfaceTable.rs"
+			],
+			"Outputs": [
+				"Element/Water/Generated/Water/ILanguageFeaturesService.rs",
+				"Element/Water/Generated/Water/ILanguageFeaturesService.json"
+			],
+			"Regen": "cargo run -q -p Water -- Surface",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Wind.Types.Rest.Generated",
+			"Domain": "Wind",
+			"Producer": "Wind Types Rest Generated",
+			"Source": "Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts",
+			"Version": "1",
+			"Schema": "Land.Wind.Types.Rest.Generated/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts"
+			],
+			"Outputs": [
+				"Element/Wind/Source/Types/Rest/Generated/base/common/charCode.d.ts",
+				"Element/Wind/Source/Types/Rest/Generated/base/common/marshallingIds.d.ts",
+				"Element/Wind/Source/Types/Rest/Generated/base/common/path.d.ts",
+				"Element/Wind/Source/Types/Rest/Generated/base/common/platform.d.ts",
+				"Element/Wind/Source/Types/Rest/Generated/base/common/process.d.ts",
+				"Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts",
+				"Element/Wind/Source/Types/Rest/Generated/nls.d.ts"
+			],
+			"Regen": "cargo run -q -p Maintain -- Ownership",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Maintain.Format.Context.Generated",
+			"Domain": "Maintain",
+			"Producer": "Maintain Format Context Generated",
+			"Source": "Element/Maintain/Configuration/Source/Format/Context/Generated.rs",
+			"Version": "1",
+			"Schema": "Land.Maintain.Format.Context/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Maintain/Configuration/Source/Format/Context/Generated.rs"
+			],
+			"Outputs": [
+				"Element/Maintain/Configuration/Source/Format/Context/Generated/Generated.rs",
+				"Element/Maintain/Configuration/Source/Format/Context/Generated/Head.rs",
+				"Element/Maintain/Configuration/Source/Format/Context/Generated/Refusals.rs",
+				"Element/Maintain/Configuration/Source/Format/Context/Generated/Says.rs"
+			],
+			"Regen": "cargo run -q -p Maintain -- Ownership",
+			"Gate": "ownership",
+			"Policy": "CheckedIn"
+		},
+		{
+			"ID": "Mountain.Consumer.RestConfigurationModel",
+			"Domain": "Mountain",
+			"Producer": "Mountain Consumer RestConfigurationModel",
+			"Source": "Element/Mountain/Configuration/Source/Library.rs",
+			"Version": "1",
+			"Schema": "Land.Mountain.Consumer/1",
+			"Certificate": "",
+			"CertificatePolicy": "DirectiveOnly",
+			"Inputs": [
+				"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
+				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
+				"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
+				"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
+				"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+				"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs",
+				"Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs",
+				"Element/Mountain/Configuration/Generated/Asset/Tables.rs",
+				"Element/Mountain/Configuration/Generated/IPC/CommandWire.rs"
+			],
+			"Outputs": [
+			],
+			"Regen": "cargo build -p Mountain",
+			"Gate": "ownership",
+			"Policy": "DirectiveOnly"
+		},
+		{
+			"ID": "Mountain.Consumer.RestContributionRegistry",
+			"Domain": "Mountain",
+			"Producer": "Mountain Consumer RestContributionRegistry",
+			"Source": "Element/Mountain/Configuration/Source/Command/Registry.rs",
+			"Version": "1",
+			"Schema": "Land.Mountain.Consumer/1",
+			"Certificate": "",
+			"CertificatePolicy": "DirectiveOnly",
+			"Inputs": [
+				"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+				"Element/Mountain/Configuration/Generated/Rest/Commands.rs"
+			],
+			"Outputs": [
+			],
+			"Regen": "cargo build -p Mountain",
+			"Gate": "ownership",
+			"Policy": "DirectiveOnly"
+		},
+		{
+			"ID": "Mountain.Consumer.RestVSCodeFacts",
+			"Domain": "Mountain",
+			"Producer": "Mountain Consumer RestVSCodeFacts",
+			"Source": "Element/Mountain/Configuration/Source/IPC/ReactorSchema/Facts.rs",
+			"Version": "1",
+			"Schema": "Land.Mountain.Consumer/1",
+			"Certificate": "",
+			"CertificatePolicy": "DirectiveOnly",
+			"Inputs": [
+				"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+				"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs"
+			],
+			"Outputs": [
+			],
+			"Regen": "cargo build -p Mountain",
+			"Gate": "ownership",
+			"Policy": "DirectiveOnly"
+		},
+		{
+			"ID": "Rest.Fact.Upstream.VSCodeSchema",
+			"Domain": "Rest",
+			"Producer": "Rest Fact Upstream VSCodeSchema",
+			"Source": "Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
+			"Version": "1",
+			"Schema": "Land.Rest.Fact.VSCodeSchema/1",
+			"Certificate": "",
+			"CertificatePolicy": "GateOnly",
+			"Inputs": [
+				"Element/Rest/Configuration/Source/Fact/Upstream/VSCodeSchema/Write.rs",
+				"Target/Knowledge.redb#Upstream.VSCodeAPI",
+				"Target/Knowledge.redb#Upstream.VSCodeDTS",
+				"Target/Knowledge.redb#Upstream.VSCodeDTSSurface"
+			],
+			"Outputs": [
+				"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",
+				"Element/Mountain/Configuration/Generated/Fact/VSCodeDts.rs"
+			],
+			"Regen": "cargo run -q -p Maintain -- Facts",
+			"Gate": "facts",
 			"Policy": "CheckedIn"
 		}
 	],

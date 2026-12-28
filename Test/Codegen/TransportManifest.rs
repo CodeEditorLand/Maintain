@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Manifest_Rows_Validate`: `Derive::Transport::Fn::Fn` derives 2133 entries
+//! - `Manifest_Rows_Validate`: `Derive::Transport::Fn::Fn` derives 2144 entries
 //!   and 266 channels, every row validates through
 //!   `Common::Transport::Manifest::Validate::Manifest`, the catalog builds, and
 //!   no entry id, channel id or classification triple repeats.
-//! - `Common_IPC_Channels_Covered`: every one of the 584
+//! - `Common_IPC_Channels_Covered`: every one of the 588
 //!   `Common::IPC::Channel::Enum::All()` wires has an `IPC/<wire>` entry with
 //!   the channel's priority and an `IPC/<prefix>` channel declaring its method.
-//! - `Sky_Events_Covered`: every one of the 182
+//! - `Sky_Events_Covered`: every one of the 192
 //!   `Common::IPC::SkyEvent::Enum::All()` wires has a `SkyEvent/<wire>` Event
 //!   entry naming its variant.
 //! - `Reverse_Routes_Covered`: every one of the 688 generated reverse rows (347

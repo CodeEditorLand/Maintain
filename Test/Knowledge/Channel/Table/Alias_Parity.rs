@@ -39,7 +39,7 @@ fn Fn() {
 		Extract::Fn::Fn(&CommonChannel, "Channel.rs", "DefineChannels")
 			.expect("the channel table is extracted")
 			.len(),
-		584,
+		588,
 		"the channel table pin changed"
 	);
 
@@ -81,7 +81,7 @@ fn Fn() {
 		Extract::Fn::Fn(&CommonSkyEvent, "SkyEvent.rs", "DefineSkyEvents")
 			.expect("the Sky event table is extracted")
 			.len(),
-		182,
+		192,
 		"the Sky event table pin changed"
 	);
 

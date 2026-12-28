@@ -1,0 +1,42 @@
+# Packaged conformance: status bar Prettier item exactly once.
+#
+# Attach-only CDP scenario: evaluates the read-only `statusbar` and `dom-ids`
+# observers (Observer.rs) and lets the typed `Assertion` owner decide PASS/FAIL.
+# No step launches, stops or mutates a process. Run after the build hold is
+# lifted against a packaged Mountain with the real Prettier extension:
+#   Maintain Test --Scenario conformance-statusbar-prettier --Output <report.json>
+# (add --Scenario-Argument cdp_port=<port> when the default 9229 differs).
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "conformance-statusbar-prettier"
+Title = "Packaged status bar: Prettier item exactly once"
+Adapter = "packaged-tauri-cdp"
+Description = "Status bar has one prettier.status item with canonical text, codicon and accessible name; DOM ids are unique."
+
+[Metadata]
+lane = "conformance"
+mode = "packaged"
+profile = "production-parity"
+require_real_prettier = "true"
+post_hold_command = "Maintain Test --Scenario conformance-statusbar-prettier --Output <report.json>"
+
+[[Steps]]
+ID = "statusbar"
+Area = "statusbar"
+Title = "Status bar has exactly one prettier.status entry with canonical text, codicon and aria"
+Action = "observe"
+Arguments = { observer = "statusbar", name = "statusbar", ready_path = "entries", ready_timeout_ms = "30000", assertions = '[{"id":"statusbar.bar.exactly-once","kind":"count","path":"barCount","expected":1},{"id":"statusbar.prettier.exactly-once","kind":"count","path":"entries[id=prettier.status]","expected":1},{"id":"statusbar.prettier.text","kind":"equal","path":"entries[id=prettier.status][0].text","expected":"Prettier"},{"id":"statusbar.prettier.aria","kind":"predicate","path":"entries[id=prettier.status][0].ariaLabelNormalized","operator":"contains","operand":"Prettier"},{"id":"statusbar.prettier.aria.icon","kind":"predicate","path":"entries[id=prettier.status][0].ariaLabelNormalized","operator":"contains","operand":"check"},{"id":"statusbar.prettier.codicon","kind":"predicate","path":"entries[id=prettier.status][0].codiconClasses","operator":"any-contains","operand":"codicon-check"},{"id":"statusbar.prettier.visible","kind":"equal","path":"entries[id=prettier.status][0].visible","expected":true},{"id":"statusbar.ids.unique","kind":"unique-by-key","path":"entries","key":"id","allowMissing":true}]' }
+
+[[Steps]]
+ID = "statusbar-invariants"
+Area = "statusbar"
+Title = "Shared status-item-once and duplicate aria/title/text invariants are hard gates"
+Action = "conformance-assert"
+Arguments = { invariants = '[{"id":"statusbar.prettier.once","kind":"status-item-once","observation":"statusbar","itemId":"prettier.status","text":"Prettier","ariaContains":"Prettier","codiconContains":"codicon-check","requireVisible":true},{"id":"statusbar.prettier.aria.check","kind":"status-item-once","observation":"statusbar","itemId":"prettier.status","ariaContains":"check","requireVisible":true},{"id":"statusbar.duplicates.absent","kind":"statusbar-duplicates-absent","observation":"statusbar"}]' }
+
+[[Steps]]
+ID = "dom-ids"
+Area = "dom"
+Title = "Workbench DOM ids are unique"
+Action = "observe"
+Arguments = { observer = "dom-ids", name = "dom-ids", ready_path = "rootPresent", assertions = '[{"id":"dom.root.present","kind":"equal","path":"rootPresent","expected":true},{"id":"dom.ids.unique","kind":"unique","path":"ids"}]' }

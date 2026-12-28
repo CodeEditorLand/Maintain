@@ -7,9 +7,9 @@
 //!   store's typed `Command` rows (deduplicated by id + side) and counts them;
 //!   the store contract refuses an empty id so none reaches the renderer.
 //! - `Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift`: a store with
-//!   matching source digests plus a fact tree with a matching manifest passes
+//!   matching source digests plus a matching typed `FactSnapshot` row passes
 //!   `Facts::Check`; editing an upstream source file reports `source-digest`;
-//!   editing a staged side-pass table without updating the manifest reports
+//!   editing a staged table without updating the snapshot row reports
 //!   `table-digest`.
 //! - `Read_Only_Ensure_Refuses_Stale_Facts_Without_Writing`: `Ensure::Check`
 //!   and `Ensure::Auto` under `Facts::Read_Only` fail with the regeneration
@@ -85,8 +85,9 @@ fn Row(
 	})
 }
 
-/// Write a command table into `Root/Target/Knowledge.redb` and a staged
-/// side-pass metadata table plus its manifest into `Root`.
+/// Write a command table, the typed scan coverage row and the typed fact
+/// snapshot row into `Root/Target/Knowledge.redb`, plus one synthetic staged
+/// table file the snapshot describes.
 fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 	let Directory = Root.join(Facts::Directory);
 
@@ -127,11 +128,25 @@ fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 
 	std::fs::write(Directory.join("meta.json"), Bytes).expect("meta write");
 
+	let Scan = Store::Upstream::FactScan::Type {
+		Key:String::from("Rest.Fact"),
+
+		Matched:Vec::new(),
+
+		Scanned:0,
+
+		Skipped:0,
+	};
+
+	Store::Upstream::FactScan::Write(&Store_Path, &[Scan])
+		.expect("scan row write");
+
 	let mut Manifest = Manifest::New("test", "1");
 
 	Manifest.Add_Table("meta.json", 0, Bytes);
 
-	Manifest.Write(&Directory).expect("manifest write");
+	Store::Upstream::FactSnapshot::Write_Manifest(&Store_Path, &Manifest)
+		.expect("manifest write");
 }
 
 #[test]
@@ -289,7 +304,13 @@ fn Read_Only_Ensure_Refuses_Stale_Facts_Without_Writing() {
 		assert!(!Refused.contains("Rest binary not found"), "{Refused}");
 	}
 
-	assert!(!Directory.join("manifest.json").exists());
+	assert!(
+		Store::Upstream::FactSnapshot::Read_Manifest(
+			&Root.join("Target").join("Knowledge.redb")
+		)
+		.is_err(),
+		"read-only ensure must not publish a fact snapshot row"
+	);
 
 	assert!(
 		!Directory.join(".fact.lock").exists(),

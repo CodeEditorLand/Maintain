@@ -71,23 +71,21 @@ pub fn Fn() -> Result<(), String> {
 			"Mountain Build",
 		)) |> Context("effect claims form"))?;
 
-		let Actual = std::fs::read(&Committed).map_err(|Each| {
-			format!("effect claims committed {}: {Each}", Committed.display())
-		})?;
+		let Generator = Hosted::Provenance::Emit::Generator::New(
+			"Maintain Build Mountain",
+			"",
+			"Maintain.Build.Mountain",
+			"Maintain Build Mountain",
+		);
 
-		match Actual.as_slice() == Fresh.as_bytes() {
-			true => Ok(()),
-
-			false => {
-				Err(format!(
-					"Mountain Configuration/Generated/Rest/EffectClaims.rs differs \
-				 from the fresh effectClaims reflection ({} committed bytes, {} \
-				 fresh bytes); run `Maintain Build Mountain`",
-					Actual.len(),
-					Fresh.len()
-				))
-			},
-		}
+		Hosted::Derivation::Drift::Verify(
+			&Hosted::Derivation::Drift::Declaration::New(&LandRoot, &Generator)
+				.With_Label("effect-claims artifact")
+				.With_Outputs(vec![Hosted::Derivation::Artifact::New(
+					Committed, Fresh,
+				)]),
+		)
+		.Into_Result()
 	})();
 
 	let _ = std::fs::remove_dir_all(&Temp);

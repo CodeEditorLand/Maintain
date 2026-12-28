@@ -160,7 +160,7 @@ pub struct Context {
 
 	/// The configured profile entry, or the Route-record entry synthesized for
 	/// a generated route profile.
-	pub Entry:Profile::Struct,
+	pub Entry:Profile,
 
 	/// The resolved Route/Variant row, when the profile maps onto the Route
 	/// record.
@@ -1230,7 +1230,7 @@ fn Entry_For(
 	Resolved:&str,
 
 	Route:&Option<Route_Row>,
-) -> Type<Profile::Struct> {
+) -> Type<Profile> {
 	match (Config.Profiles.get(Resolved).cloned(), Route) {
 		(Some(Found), _) => Ok(Found),
 
@@ -1243,7 +1243,7 @@ fn Entry_For(
 				Environment.insert(Key.to_string(), Value);
 			}
 
-			Ok(Profile::Struct {
+			Ok(Profile {
 				Description:Some(format!(
 					"Route profile for preset {} (single Route record)",
 					Row.Preset
@@ -1280,7 +1280,7 @@ fn Entry_For(
 
 /// Compose the canonical resolved environment from the plan's resolved pieces.
 fn Canonical_Environment(
-	Entry:&Profile::Struct,
+	Entry:&Profile,
 
 	Config:&Configuration::Struct,
 

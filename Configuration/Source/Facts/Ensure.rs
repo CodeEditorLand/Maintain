@@ -89,7 +89,13 @@ fn Take_Lock(
 
 	let Path = Target.join("Facts.lock");
 
-	Hosted::FactScan::Lock::Exclusive::Fn(&Path, Lock_Wait, Lock_Stale, Cancel)
+	Hosted::FactScan::Lock::Exclusive::Fn(
+		&Path,
+		Lock_Wait,
+		Lock_Stale,
+		Cancel,
+		&Hosted::Time::System_Clock::New(),
+	)
 }
 
 /// The effective mode: `auto`, `check` or `off`.

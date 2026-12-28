@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Input { Root }`: the repository root holding the parsed protocol fact and
-//!   the authored language-feature route source.
+//! - `Input { Root }`: the repository root holding the typed protocol fact rows
+//!   (`Target/Knowledge.redb`) and the authored language-feature route source.
 //! - `Output { Keys, Certificate, SCM, Language }`: the typed in-memory
 //!   artifacts from `Derive::FactKeys::Compute::Fn`, with the same text and
 //!   counts (byte parity).
@@ -68,15 +68,25 @@ impl DerivationDomain for Domain {
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		use Hosted::Derivation::Incremental::Part;
 
+		let Store = Input.Root.join("Target").join("Knowledge.redb");
+
+		let Protocol = Store::Upstream::VSCodeProtocol::Canonical_Text(&Store)
+			.map_err(|Why| {
+				Error::Input(
+					Self::ID,
+					format!(
+						"{}: {Why} (regenerate: {})",
+						crate::Derive::FactKeys::Constants::ProtocolFact,
+						crate::Facts::Regen_Instruction()
+					),
+				)
+			})?;
+
 		let Parts =
 			[
 				Part::Text(Self::ID),
 				Part::Text(Self::VERSION),
-				Part::Bare(
-					Input
-						.Root
-						.join(crate::Derive::FactKeys::Constants::ProtocolFact),
-				),
+				Part::Raw(Protocol.as_bytes()),
 				Part::Bare(Input.Root.join(
 					crate::Derive::FactKeys::Constants::LanguageRouteSource,
 				)),

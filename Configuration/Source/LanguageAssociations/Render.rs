@@ -60,6 +60,16 @@ pub const Language_Associations_Rust_Path:&str =
 /// Repository-relative path of the generated certificate.
 pub const Language_Associations_Certificate_Path:&str = "Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.certificate.json";
 
+/// The shared provenance identity of this generator.
+pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
+	Hosted::Provenance::Emit::Generator::New(
+		Language_Associations_Generator,
+		Language_Associations_Version,
+		Language_Associations_Domain_ID,
+		Language_Associations_Regen,
+	)
+}
+
 fn Rust_Str(Text:&str) -> String { format!("{:?}", Text) }
 
 /// Render the generated Rust language-association tables.
@@ -269,11 +279,7 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
-	Certificate.Generator = String::from(Language_Associations_Generator);
-
-	Certificate.Regen = String::from(Language_Associations_Regen);
-
-	Certificate.Policy = String::from("CheckedIn");
+	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
 	Certificate.Inputs = Output
 		.Inputs
@@ -358,43 +364,12 @@ pub fn Certificate_Text(
 		.Key_Of::<Domain>(Input)
 		.unwrap_or_else(|_| Hosted::Derivation::Key(String::new()));
 
-	let mut Certificate = Hosted::Derivation::Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
-
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
-
-		Domain:Language_Associations_Domain_ID.to_string(),
-
-		Generator:String::new(),
-
-		Version:Language_Associations_Version.to_string(),
-
-		Input:Key.clone(),
-
-		Key,
-
-		Dependencies:Vec::new(),
-
-		Stages:Vec::new(),
-
-		Inputs:Vec::new(),
-
-		Outputs:Vec::new(),
-
-		Findings:Vec::new(),
-
-		Invariants:Vec::new(),
-
-		Regen:String::new(),
-
-		Policy:String::new(),
-
-		Metadata:std::collections::BTreeMap::new(),
-	};
+	let mut Certificate =
+		Hosted::Provenance::Emit::Draft(&Provenance_Generator(), &Key, &[]);
 
 	Stamp(Input, Output, Outputs, &mut Certificate);
 
-	Hosted::Certificate::JSON(&Certificate)
+	Hosted::Provenance::Emit::JSON(&Certificate)
 		.unwrap_or_else(|_| String::from("{}\n"))
 }
 

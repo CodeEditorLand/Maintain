@@ -314,26 +314,26 @@ fn Walk_Target(
 	}
 }
 
-/// Facts-derived required embedded entries: every `Host_Entry` row for the
-/// embedded Tauri host whose mode is `Embed`, as destination paths relative to
-/// `Target/frontend`. The rows come from the compiled-in `HostEntries` facts
+/// Facts-derived required embedded entries: every typed resource-table row
+/// for the embedded Tauri host whose mode is `embed`, as destination paths
+/// relative to `Target/frontend`. The rows come from the compiled-in
+/// `HostEntries` facts through the one `Rest::Bundle::ResourceTable` owner
 /// (the same table `Build::Resolution::Host::Resolve` reads), not a hand list.
 fn Required() -> Vec<String> {
-	let mut Required:Vec<String> = Vec::new();
+	let mut Required:Vec<String> =
+		Rest::Bundle::ResourceTable::Collect::From_Host("Tauri-Embed")
+			.Rows
+			.into_iter()
+			.filter(|Row| {
+				Row.Mode == Rest::Bundle::ResourceTable::Model::Mode::Embed
+			})
+			.map(|Row| {
+				let To = Row.Destination.replace('\\', "/");
 
-	for Entry in Store::Interface::Host::Declaration::Entry::Defaults() {
-		if Entry.Host != "Tauri-Embed" || Entry.Mode != "Embed" {
-			continue;
-		}
-
-		let To = Entry.To.replace('\\', "/");
-
-		let To = To.trim_start_matches('/').trim_end_matches('/').to_string();
-
-		if !To.is_empty() {
-			Required.push(To);
-		}
-	}
+				To.trim_start_matches('/').trim_end_matches('/').to_string()
+			})
+			.filter(|To| !To.is_empty())
+			.collect();
 
 	Required.sort();
 
@@ -372,23 +372,7 @@ fn Missing_Required(
 /// entry (classification-driven), plus the three workbench boot entries Rest
 /// declares in `Bundle::Workbench::Entries`.
 fn Hot(Relative:&str) -> bool {
-	let (Kind, ..) = Rest::Bundle::AssetGraph::Classify::Fn(Relative);
-
-	if matches!(Kind, "document" | "nls" | "product" | "worker") {
-		return true;
-	}
-
-	let Lower = Relative.to_ascii_lowercase();
-
-	[
-		Rest::Bundle::Workbench::Entries::Electron::Const,
-		Rest::Bundle::Workbench::Entries::Browser::Const,
-		Rest::Bundle::Workbench::Entries::Sessions::Const,
-	]
-	.iter()
-	.any(|Entry| {
-		Lower == format!("static/application/{Entry}").to_ascii_lowercase()
-	})
+	Rest::Bundle::ResourceTable::Classify::Hot(Relative)
 }
 
 /// Report one build-time note as a Cargo warning inside a build script and on

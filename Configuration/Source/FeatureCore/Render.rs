@@ -6,10 +6,16 @@
 //!   (`Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs`):
 //!   `SCHEMA`, `SnapshotFeature`, `FeatureDef`, `CapabilityDef`,
 //!   `ProfileSnapshot`, `PROFILES`, `FEATURES`, `CAPABILITIES`, `Compiled`,
-//!   `Profile`, `Current`. `PROFILES[].Features` carries the enabled features
-//!   only; `FEATURES` carries every registry row.
-//! - `Render_TS`: the generated per-profile defines projection
-//!   (`Element/Sky/Source/Generated/FeatureCore/Defines.ts`).
+//!   `Profile`, `Current` plus the typed `Runtime` module (compile-time feature
+//!   constants and capability queries for profile/kind/flavor/build).
+//!   `PROFILES[].Features` carries the enabled features only; `FEATURES`
+//!   carries every registry row.
+//! - `Render_Runtime_TS`: the one Common TypeScript runtime capability API
+//!   (`Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`), consumed
+//!   through `@codeeditorland/common/Generated/FeatureCore/Runtime.js`.
+//! - `Render_TS`: the Sky defines compatibility projection
+//!   (`Element/Sky/Source/Generated/FeatureCore/Defines.ts`), a re-export of
+//!   the Common runtime capability API (no second per-profile table).
 //! - `Stamp` / `Certificate_JSON`: canonical `Land.Certificate/1` provenance
 //!   (generator, regen, policy, input digests, output digests, invariants, gaps
 //!   as findings, metadata) so the engine certificate and the committed
@@ -233,17 +239,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 		Profiles.push_str("\t},\n");
 	}
 
-	let mut Compiled_Arms = String::new();
-
-	for Def in Core.Features.iter().filter(|Each| Each.Owner == "Mountain") {
-		let Feature = R(&Def.ID);
-
-		Compiled_Arms.push_str(&crate::Render::Template::Fill(
-			include_str!("Render/Compiled_Arm.template"),
-			&[("FEATURE", Feature.as_str())],
-		));
-	}
-
 	let mut Report_Order = String::new();
 
 	for Name in super::Registry::REPORT_ORDER {
@@ -262,6 +257,8 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let Capability_Count = Core.Capabilities.len().to_string();
 
+	let Runtime = Runtime_Rust(Core);
+
 	crate::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[
@@ -274,7 +271,7 @@ pub fn Render_Rust(Core:&Core) -> String {
 			("FEATURES", Features.as_str()),
 			("CAPABILITIES", Capabilities.as_str()),
 			("PROFILES", Profiles.as_str()),
-			("COMPILED_ARMS", Compiled_Arms.as_str()),
+			("RUNTIME", Runtime.as_str()),
 			("REPORT_ORDER", Report_Order.as_str()),
 		],
 	)
@@ -285,12 +282,309 @@ fn Registry_Row(ID:&str) -> Option<&'static FeatureRow> {
 	super::Registry::Find_Feature(ID)
 }
 
-/// Render the generated TypeScript defines projection.
-pub fn Render_TS(Core:&Core) -> String {
+/// A deterministic Rust identifier for a registry feature ID.
+fn Ident(Text:&str) -> String {
+	let mut Out = String::with_capacity(Text.len() + 1);
+
+	for (Index, Character) in Text.chars().enumerate() {
+		if Character.is_ascii_alphanumeric() || Character == '_' {
+			if Index == 0 && Character.is_ascii_digit() {
+				Out.push('_');
+			}
+
+			Out.push(Character);
+		} else {
+			Out.push('_');
+		}
+	}
+
+	if Out.is_empty() {
+		Out.push_str("Feature");
+	}
+
+	const KEYWORDS:&[&str] = &[
+		"as", "async", "await", "break", "const", "continue", "crate", "dyn",
+		"else", "enum", "extern", "false", "fn", "for", "if", "impl", "in",
+		"let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return",
+		"self", "Self", "static", "struct", "super", "trait", "true", "type",
+		"unsafe", "use", "where", "while",
+	];
+
+	if KEYWORDS.contains(&Out.as_str()) {
+		Out.push('_');
+	}
+
+	Out
+}
+
+/// Distinct strings in sorted order.
+fn Unique_Sorted(Values:impl Iterator<Item = String>) -> Vec<String> {
+	let mut Out:Vec<String> = Values.collect();
+
+	Out.sort();
+
+	Out.dedup();
+
+	Out
+}
+
+/// A comma-separated list of Rust string literals.
+fn Quoted(Values:&[String]) -> String {
+	Values.iter().map(|Each| R(Each)).collect::<Vec<String>>().join(", ")
+}
+
+/// Render the typed runtime capability API module embedded in the Rust
+/// projection: compile-time feature constants plus profile/kind/flavor/build
+/// and capability queries.
+fn Runtime_Rust(Core:&Core) -> String {
+	let Mountain:Vec<&super::Model::FeatureDef> =
+		Core.Features.iter().filter(|Each| Each.Owner == "Mountain").collect();
+
+	let mut Out = String::new();
+
+	Out.push_str(
+		"/// Typed runtime capability API projected from the canonical FeatureCore graph.\n",
+	);
+	Out.push_str("pub mod Runtime {\n");
+
+	Out.push_str("\t/// Compile-time feature constants: one `const` per Mountain-owned registry feature.\n");
+	Out.push_str("\tpub mod Feature {\n");
+
+	for Def in &Mountain {
+		let Name = Ident(&Def.ID);
+
+		Out.push_str(&format!(
+			"\t\t/// Compile-time constant for registry feature `{}`.\n\t\tpub const {Name}:bool = cfg!(feature = {});\n",
+			Def.ID,
+			R(&Def.ID)
+		));
+	}
+
+	Out.push_str("\n\t\t/// Every Mountain-owned feature in registry order with its compiled state.\n");
+	Out.push_str("\t\tpub const ALL:&[(&str, bool)] = &[\n");
+
+	for Def in &Mountain {
+		let Name = Ident(&Def.ID);
+
+		Out.push_str(&format!("\t\t\t({}, {Name}),\n", R(&Def.ID)));
+	}
+
+	Out.push_str("\t\t];\n\n");
+	Out.push_str("\t\t/// Whether one Mountain-owned registry feature is compiled into this build; unknown or non-Mountain names return `false`.\n");
+	Out.push_str("\t\tpub fn Compiled(ID:&str) -> bool {\n\t\t\tmatch ID {\n");
+
+	for Def in &Mountain {
+		let Name = Ident(&Def.ID);
+
+		Out.push_str(&format!("\t\t\t\t{} => {Name},\n", R(&Def.ID)));
+	}
+
+	Out.push_str("\t\t\t\t_ => false,\n\t\t\t}\n\t\t}\n");
+	Out.push_str("\t}\n\n");
+
+	Out.push_str(
+		"\t/// Capability queries over the canonical capability registry.\n",
+	);
+	Out.push_str("\tpub mod Capability {\n");
+	Out.push_str("\t\t/// Declared capability names in registry order.\n\t\tpub const NAMES:&[&str] = &[");
+
+	let Names:Vec<String> =
+		Core.Capabilities.iter().map(|Each| R(&Each.Name)).collect();
+
+	Out.push_str(&Names.join(", "));
+	Out.push_str("];\n\n");
+	Out.push_str("\t\t/// Look up a declared capability row; unknown capability names return `None`.\n");
+	Out.push_str("\t\tpub fn Find(Name:&str) -> Option<&'static super::super::CapabilityDef> {\n\t\t\tsuper::super::CAPABILITIES.iter().find(|Each| Each.Name == Name)\n\t\t}\n\n");
+	Out.push_str("\t\t/// Whether `Name` is a declared capability.\n\t\tpub fn Known(Name:&str) -> bool { Find(Name).is_some() }\n\n");
+	Out.push_str("\t\t/// Default value of a declared capability; unknown capability names return `None`.\n\t\tpub fn Default(Name:&str) -> Option<&'static str> {\n\t\t\tFind(Name).map(|Each| Each.Default)\n\t\t}\n\n");
+	Out.push_str("\t\t/// Allowed values of a declared capability; unknown capability names return `None`.\n\t\tpub fn Values(Name:&str) -> Option<&'static [&'static str]> {\n\t\t\tFind(Name).map(|Each| Each.Values)\n\t\t}\n\n");
+	Out.push_str("\t\t/// Whether `Value` is allowed for the declared capability `Name`; unknown capabilities accept nothing.\n\t\tpub fn Accepts(Name:&str, Value:&str) -> bool {\n\t\t\tmatch Find(Name) {\n\t\t\t\tSome(Each) => Each.Values.iter().any(|Allowed| *Allowed == Value),\n\t\t\t\tNone => false,\n\t\t\t}\n\t\t}\n\n");
+	Out.push_str("\t\t/// Resolved capability value for one profile snapshot; unknown capability names return `None`.\n\t\tpub fn Value(Profile:&super::super::ProfileSnapshot, Name:&str) -> Option<&'static str> {\n\t\t\tlet Row = Find(Name)?;\n\t\t\tSome(Profile.Capabilities.iter().find(|(Key, _)| *Key == Row.Name).map(|(_, Value)| *Value).unwrap_or(Row.Default))\n\t\t}\n\n");
+	Out.push_str("\t\t/// Resolved capability value for the running build: the runtime `Tier<Name>` environment override first, then the selected profile snapshot, then the registry default. Unknown capability names return `None`.\n");
+	Out.push_str("\t\tpub fn Resolve(Name:&str) -> Option<String> {\n\t\t\tlet Row = Find(Name)?;\n\t\t\tlet Key = format!(\"Tier{}\", Row.Name);\n\t\t\tif let Ok(Value) = std::env::var(&Key) {\n\t\t\t\tif !Value.is_empty() {\n\t\t\t\t\treturn Some(Value);\n\t\t\t\t}\n\t\t\t}\n\t\t\tif let Some(Selected) = super::Profile::Selected() {\n\t\t\t\tif let Some(Found) = Value(Selected.Profile, Name) {\n\t\t\t\t\treturn Some(Found.to_string());\n\t\t\t\t}\n\t\t\t}\n\t\t\tSome(Row.Default.to_string())\n\t\t}\n\n");
+	Out.push_str("\t\t/// Whether the running build resolves the declared capability `Name` to `Value`; unknown capabilities return `false`.\n\t\tpub fn Is(Name:&str, Value:&str) -> bool {\n\t\t\tResolve(Name).as_deref() == Some(Value)\n\t\t}\n");
+	Out.push_str("\t}\n\n");
+
+	Out.push_str("\t/// Profile queries: environment override first, then the compiled-feature match.\n");
+	Out.push_str("\tpub mod Profile {\n");
+	Out.push_str("\t\t/// One selected generated profile snapshot and how it was selected.\n\t\t#[derive(Debug, Clone, Copy, PartialEq, Eq)]\n\t\tpub struct Selection {\n\t\t\tpub Profile:&'static super::super::ProfileSnapshot,\n\t\t\tpub Source:&'static str,\n\t\t\tpub Ambiguous:bool,\n\t\t}\n\n");
+
+	let Profile_Names:Vec<String> =
+		Core.Profiles.iter().map(|Each| R(&Each.Profile)).collect();
+
+	Out.push_str(&format!(
+		"\t\t/// Every generated profile name in snapshot order.\n\t\tpub const NAMES:&[&str] = &[{}];\n\n",
+		Profile_Names.join(", ")
+	));
+	Out.push_str("\t\t/// The environment-selected profile (`LAND_PROFILE`, `LandProfile`, `Profile`), if any.\n\t\tpub fn Current() -> Option<&'static super::super::ProfileSnapshot> {\n\t\t\tsuper::super::Current()\n\t\t}\n\n");
+	Out.push_str("\t\t/// Look up a generated profile snapshot by name or base name.\n\t\tpub fn Named(Name:&str) -> Option<&'static super::super::ProfileSnapshot> {\n\t\t\tsuper::super::Profile(Name)\n\t\t}\n\n");
+	Out.push_str("\t\t/// Select the generated profile for the running build: the environment selector first, then the compiled-feature match through the shared pure `SelectProfile` scorer with the optional product-flavor hint.\n");
+	Out.push_str("\t\tpub fn Select(Flavor:Option<&str>) -> Option<Selection> {\n\t\t\tif let Some(Found) = super::super::Current() {\n\t\t\t\treturn Some(Selection { Profile:Found, Source:\"environment\", Ambiguous:false });\n\t\t\t}\n\t\t\tlet Candidates:Vec<Common::Domain::FeatureAvailability::SelectProfile::Candidate<'static>> = super::super::PROFILES.iter().map(|Each| Common::Domain::FeatureAvailability::SelectProfile::Candidate { Name:Each.Name, Flavor:Each.Flavor, CargoFeatures:Each.CargoFeatures }).collect();\n\t\t\tlet Compiled = |Name:&str| super::Feature::Compiled(Name);\n\t\t\tmatch Common::Domain::FeatureAvailability::SelectProfile::Fn(&Candidates, &Compiled, Flavor) {\n\t\t\t\tSome(Found) => super::super::PROFILES.get(Found.Index).map(|Each| Selection { Profile:Each, Source:\"compiled-features\", Ambiguous:Found.Ambiguous }),\n\t\t\t\tNone => None,\n\t\t\t}\n\t\t}\n\n");
+	Out.push_str("\t\t/// Select the generated profile for the running build using the `ProductFlavor` environment override as the tie-breaking flavor hint.\n\t\tpub fn Selected() -> Option<Selection> {\n\t\t\tlet Flavor = std::env::var(\"ProductFlavor\").ok();\n\t\t\tSelect(Flavor.as_deref())\n\t\t}\n\n");
+	Out.push_str("\t\t/// Base profile name of one snapshot.\n\t\tpub fn Base(Profile:&super::super::ProfileSnapshot) -> &'static str { Profile.Base }\n\n");
+	Out.push_str("\t\t/// Product flavor of one snapshot.\n\t\tpub fn Flavor(Profile:&super::super::ProfileSnapshot) -> &'static str { Profile.Flavor }\n\n");
+	Out.push_str("\t\t/// Whether one snapshot is a `-reactor` profile.\n\t\tpub fn Reactor(Profile:&super::super::ProfileSnapshot) -> bool { Profile.Reactor }\n\n");
+	Out.push_str("\t\t/// Cargo profile of one snapshot (`dev` or `release`).\n\t\tpub fn CargoProfile(Profile:&super::super::ProfileSnapshot) -> &'static str { Profile.CargoProfile }\n\n");
+	Out.push_str("\t\t/// Whether one snapshot enables the registry feature `ID`.\n\t\tpub fn Has_Feature(Profile:&super::super::ProfileSnapshot, ID:&str) -> bool {\n\t\t\tProfile.Features.iter().any(|Each| Each.Enabled && Each.ID == ID)\n\t\t}\n\n");
+	Out.push_str("\t\t/// Capability value of one snapshot; unknown capability names return `None`.\n\t\tpub fn Capability(Profile:&super::super::ProfileSnapshot, Name:&str) -> Option<&'static str> {\n\t\t\tsuper::Capability::Value(Profile, Name)\n\t\t}\n");
+	Out.push_str("\t}\n\n");
+
+	let Shells =
+		Unique_Sorted(Core.Profiles.iter().map(|Each| Each.Shell.clone()));
+
+	let Workbenches =
+		Unique_Sorted(Core.Profiles.iter().map(|Each| Each.Workbench.clone()));
+
+	let Extension_Hosts = Unique_Sorted(
+		Core.Profiles.iter().map(|Each| Each.ExtensionHost.clone()),
+	);
+
+	let Transports =
+		Unique_Sorted(Core.Profiles.iter().map(|Each| Each.Transport.clone()));
+
+	let Flavors =
+		Unique_Sorted(Core.Profiles.iter().map(|Each| Each.Flavor.clone()));
+
+	Out.push_str("\t/// Kind queries over the canonical shell/workbench/extension-host/transport vocabulary.\n");
+	Out.push_str("\tpub mod Kind {\n");
+	Out.push_str("\t\t/// Typed shell/workbench/extension-host/transport kind of one profile snapshot.\n\t\t#[derive(Debug, Clone, Copy, PartialEq, Eq)]\n\t\tpub struct Kind {\n\t\t\tpub Shell:&'static str,\n\t\t\tpub Workbench:&'static str,\n\t\t\tpub ExtensionHost:&'static str,\n\t\t\tpub Transport:&'static str,\n\t\t}\n\n");
+	Out.push_str(&format!(
+		"\t\t/// Shell kinds present in the generated snapshots.\n\t\tpub const SHELLS:&[&str] = &[{}];\n\n",
+		Quoted(&Shells)
+	));
+	Out.push_str(&format!(
+		"\t\t/// Workbench kinds present in the generated snapshots.\n\t\tpub const WORKBENCHES:&[&str] = &[{}];\n\n",
+		Quoted(&Workbenches)
+	));
+	Out.push_str(&format!(
+		"\t\t/// Extension-host kinds present in the generated snapshots.\n\t\tpub const EXTENSION_HOSTS:&[&str] = &[{}];\n\n",
+		Quoted(&Extension_Hosts)
+	));
+	Out.push_str(&format!(
+		"\t\t/// Transport kinds present in the generated snapshots.\n\t\tpub const TRANSPORTS:&[&str] = &[{}];\n\n",
+		Quoted(&Transports)
+	));
+	Out.push_str("\t\t/// The kind of one profile snapshot.\n\t\tpub fn Of(Profile:&super::super::ProfileSnapshot) -> Kind {\n\t\t\tKind { Shell:Profile.Shell, Workbench:Profile.Workbench, ExtensionHost:Profile.ExtensionHost, Transport:Profile.Transport }\n\t\t}\n\n");
+	Out.push_str("\t\tpub fn Known_Shell(Value:&str) -> bool { SHELLS.iter().any(|Each| *Each == Value) }\n\n");
+	Out.push_str("\t\tpub fn Known_Workbench(Value:&str) -> bool { WORKBENCHES.iter().any(|Each| *Each == Value) }\n\n");
+	Out.push_str("\t\tpub fn Known_ExtensionHost(Value:&str) -> bool { EXTENSION_HOSTS.iter().any(|Each| *Each == Value) }\n\n");
+	Out.push_str("\t\tpub fn Known_Transport(Value:&str) -> bool { TRANSPORTS.iter().any(|Each| *Each == Value) }\n");
+	Out.push_str("\t}\n\n");
+
+	Out.push_str(
+		"\t/// Flavor queries over the canonical product-flavor vocabulary.\n",
+	);
+	Out.push_str("\tpub mod Flavor {\n");
+	Out.push_str(&format!(
+		"\t\t/// Distinct product flavors present in the generated snapshots.\n\t\tpub const ALL:&[&str] = &[{}];\n\n",
+		Quoted(&Flavors)
+	));
+	Out.push_str("\t\t/// Product flavor of one snapshot.\n\t\tpub fn Of(Profile:&super::super::ProfileSnapshot) -> &'static str { Profile.Flavor }\n\n");
+	Out.push_str("\t\t/// Whether `Value` is a flavor present in the generated snapshots.\n\t\tpub fn Known(Value:&str) -> bool { ALL.iter().any(|Each| *Each == Value) }\n\n");
+	Out.push_str("\t\t/// The running build's product flavor: the `ProductFlavor` environment override, else the selected profile's flavor.\n\t\tpub fn Current() -> Option<String> {\n\t\t\tmatch std::env::var(\"ProductFlavor\") {\n\t\t\t\tOk(Value) if !Value.is_empty() => Some(Value),\n\t\t\t\t_ => super::Profile::Selected().map(|Each| Each.Profile.Flavor.to_string()),\n\t\t\t}\n\t\t}\n");
+	Out.push_str("\t}\n\n");
+
+	Out.push_str("\t/// Build queries over one profile snapshot's Cargo profile, reactor flag and resolved feature list.\n");
+	Out.push_str("\tpub mod Build {\n");
+	Out.push_str("\t\t/// Typed Cargo profile, reactor flag and resolved feature list of one profile snapshot.\n\t\t#[derive(Debug, Clone, Copy, PartialEq, Eq)]\n\t\tpub struct Build {\n\t\t\tpub CargoProfile:&'static str,\n\t\t\tpub Reactor:bool,\n\t\t\tpub CargoFeatures:&'static [&'static str],\n\t\t}\n\n");
+	Out.push_str("\t\t/// The build facts of one profile snapshot.\n\t\tpub fn Of(Profile:&super::super::ProfileSnapshot) -> Build {\n\t\t\tBuild { CargoProfile:Profile.CargoProfile, Reactor:Profile.Reactor, CargoFeatures:Profile.CargoFeatures }\n\t\t}\n\n");
+	Out.push_str("\t\t/// Whether the running binary compiled the Mountain registry feature `ID`.\n\t\tpub fn Compiled(ID:&str) -> bool { super::Feature::Compiled(ID) }\n\n");
+	Out.push_str("\t\t/// Whether the running binary compiled the `ReactorBackend` umbrella.\n\t\tpub fn Reactor_Compiled() -> bool { super::Feature::Compiled(\"ReactorBackend\") }\n\n");
+	Out.push_str("\t\t/// Whether one snapshot enables the registry feature `ID`.\n\t\tpub fn Has_Feature(Profile:&super::super::ProfileSnapshot, ID:&str) -> bool { super::Profile::Has_Feature(Profile, ID) }\n");
+	Out.push_str("\t}\n");
+
+	Out.push_str("}\n");
+
+	Out
+}
+
+/// Render the Common TypeScript runtime capability API.
+pub fn Render_Runtime_TS(Core:&Core) -> String {
+	let mut Feature_IDs:Vec<String> = Vec::new();
+
+	for Each in &Core.Features {
+		if !Feature_IDs.contains(&Each.ID) {
+			Feature_IDs.push(Each.ID.clone());
+		}
+	}
+
+	let Feature_Object = Feature_IDs
+		.iter()
+		.map(|Each| format!("\t{}: {}", Each, R(Each)))
+		.collect::<Vec<String>>()
+		.join(",\n");
+
+	let Feature_List = Feature_IDs
+		.iter()
+		.map(|Each| format!("\t{}", R(Each)))
+		.collect::<Vec<String>>()
+		.join(",\n");
+
+	let Capability_Object = Core
+		.Capabilities
+		.iter()
+		.map(|Each| format!("\t{}: {}", Each.Name, R(&Each.Name)))
+		.collect::<Vec<String>>()
+		.join(",\n");
+
+	let Capability_List = Core
+		.Capabilities
+		.iter()
+		.map(|Each| format!("\t{}", R(&Each.Name)))
+		.collect::<Vec<String>>()
+		.join(",\n");
+
+	let Capability_Domain = Core
+		.Capabilities
+		.iter()
+		.map(|Each| format!("\t{}: {}", Each.Name, R(&Each.Domain)))
+		.collect::<Vec<String>>()
+		.join(",\n");
+
+	let Capability_Default = Core
+		.Capabilities
+		.iter()
+		.map(|Each| format!("\t{}: {}", Each.Name, R(&Each.Default)))
+		.collect::<Vec<String>>()
+		.join(",\n");
+
+	let Capability_Values = Core
+		.Capabilities
+		.iter()
+		.map(|Each| {
+			let Values:Vec<String> =
+				Each.Values.iter().map(|Value| R(Value)).collect();
+
+			format!("\t{}: [{}]", Each.Name, Values.join(", "))
+		})
+		.collect::<Vec<String>>()
+		.join(",\n");
+
+	let Profile_Names = Core
+		.Profiles
+		.iter()
+		.map(|Each| format!("\t{}", R(&Each.Profile)))
+		.collect::<Vec<String>>()
+		.join(",\n");
+
 	let mut Profile_Defines = String::new();
 
+	let mut Profile_Flavor = String::new();
+
+	let mut Profile_Reactor = String::new();
+
+	let mut Profile_Base = String::new();
+
+	let mut Profile_Kind = String::new();
+
+	let mut Profile_Build = String::new();
+
+	let mut Profile_Capabilities = String::new();
+
+	let mut Profile_Features = String::new();
+
 	for Snapshot in &Core.Profiles {
-		let Items:Vec<String> = Snapshot
+		let Defines:Vec<String> = Snapshot
 			.Defines
 			.iter()
 			.map(|(Key, Value)| format!("{}: {}", R(Key), R(Value)))
@@ -299,27 +593,70 @@ pub fn Render_TS(Core:&Core) -> String {
 		Profile_Defines.push_str(&format!(
 			"\t{}: {{ {} }},\n",
 			R(&Snapshot.Profile),
-			Items.join(", ")
+			Defines.join(", ")
 		));
-	}
 
-	let mut Profile_Flavor = String::new();
-
-	for Snapshot in &Core.Profiles {
 		Profile_Flavor.push_str(&format!(
 			"\t{}: {},\n",
 			R(&Snapshot.Profile),
 			R(&Snapshot.Flavor)
 		));
-	}
 
-	let mut Profile_Reactor = String::new();
-
-	for Snapshot in &Core.Profiles {
 		Profile_Reactor.push_str(&format!(
 			"\t{}: {},\n",
 			R(&Snapshot.Profile),
 			Snapshot.Reactor
+		));
+
+		Profile_Base.push_str(&format!(
+			"\t{}: {},\n",
+			R(&Snapshot.Profile),
+			R(&Snapshot.Base)
+		));
+
+		Profile_Kind.push_str(&format!(
+			"\t{}: {{ Shell: {}, Workbench: {}, ExtensionHost: {}, Transport: {} }},\n",
+			R(&Snapshot.Profile),
+			R(&Snapshot.Shell),
+			R(&Snapshot.Workbench),
+			R(&Snapshot.ExtensionHost),
+			R(&Snapshot.Transport)
+		));
+
+		let Features:Vec<String> =
+			Snapshot.CargoFeatures.iter().map(|Each| R(Each)).collect();
+
+		Profile_Build.push_str(&format!(
+			"\t{}: {{ CargoProfile: {}, Reactor: {}, CargoFeatures: [{}] }},\n",
+			R(&Snapshot.Profile),
+			R(&Snapshot.CargoProfile),
+			Snapshot.Reactor,
+			Features.join(", ")
+		));
+
+		let Capabilities:Vec<String> = Snapshot
+			.Capabilities
+			.iter()
+			.map(|(Key, Value)| format!("{}: {}", R(Key), R(Value)))
+			.collect();
+
+		Profile_Capabilities.push_str(&format!(
+			"\t{}: {{ {} }},\n",
+			R(&Snapshot.Profile),
+			Capabilities.join(", ")
+		));
+
+		let Enabled:Vec<String> = Snapshot
+			.Features
+			.iter()
+			.filter(|Each| Each.Enabled)
+			.map(|Each| R(&Each.ID))
+			.collect();
+
+		Profile_Features.push_str(&format!(
+			"\t{}: [{}],\n",
+			R(&Snapshot.Profile),
+			Enabled.join(", ")
 		));
 	}
 
@@ -329,22 +666,55 @@ pub fn Render_TS(Core:&Core) -> String {
 
 	let Schema = R(&Core.Schema);
 
+	let Version = R(Contract::Version);
+
 	let Profile_Count = Core.Profiles.len().to_string();
 
 	let Feature_Count = Core.Features.len().to_string();
 
+	let Capability_Count = Core.Capabilities.len().to_string();
+
 	crate::Render::Template::Fill(
-		include_str!("Render/TypeScript.template"),
+		include_str!("Render/TypeScriptRuntime.template"),
 		&[
 			("CLASSIFICATION", Classification),
 			("SCHEMA_TEXT", Schema_Text),
 			("SCHEMA", Schema.as_str()),
+			("VERSION", Version.as_str()),
 			("PROFILE_COUNT", Profile_Count.as_str()),
 			("FEATURE_COUNT", Feature_Count.as_str()),
+			("CAPABILITY_COUNT", Capability_Count.as_str()),
+			("FEATURE_NAME_OBJECT", Feature_Object.as_str()),
+			("FEATURE_NAMES", Feature_List.as_str()),
+			("CAPABILITY_NAME_OBJECT", Capability_Object.as_str()),
+			("CAPABILITY_NAMES", Capability_List.as_str()),
+			("CAPABILITY_DOMAIN", Capability_Domain.as_str()),
+			("CAPABILITY_DEFAULT", Capability_Default.as_str()),
+			("CAPABILITY_VALUES", Capability_Values.as_str()),
+			("PROFILE_NAMES", Profile_Names.as_str()),
 			("PROFILE_DEFINES", Profile_Defines.as_str()),
 			("PROFILE_FLAVOR", Profile_Flavor.as_str()),
 			("PROFILE_REACTOR", Profile_Reactor.as_str()),
+			("PROFILE_BASE", Profile_Base.as_str()),
+			("PROFILE_KIND", Profile_Kind.as_str()),
+			("PROFILE_BUILD", Profile_Build.as_str()),
+			("PROFILE_CAPABILITIES", Profile_Capabilities.as_str()),
+			("PROFILE_FEATURES", Profile_Features.as_str()),
 		],
+	)
+}
+
+/// Render the generated Sky TypeScript defines compatibility projection: a
+/// re-export of the Common runtime capability API (one generated projection,
+/// no second per-profile table).
+pub fn Render_TS(Core:&Core) -> String {
+	let Classification = super::Model::Runtime_Classification;
+
+	let Schema_Text = Core.Schema.as_str();
+
+	crate::Render::Template::Fill(
+		include_str!("Render/TypeScript.template"),
+		&[("CLASSIFICATION", Classification), ("SCHEMA_TEXT", Schema_Text)],
 	)
 }
 
@@ -414,6 +784,14 @@ pub fn Stamp(
 	Outputs.push(
 		DigestRow::From_Text(Contract::DefinesModule, &Render_TS(Core))
 			.With_Policy("CheckedIn"),
+	);
+
+	Outputs.push(
+		DigestRow::From_Text(
+			Contract::RuntimeTypeScriptModule,
+			&Render_Runtime_TS(Core),
+		)
+		.With_Policy("CheckedIn"),
 	);
 
 	Certificate.Outputs = Outputs;

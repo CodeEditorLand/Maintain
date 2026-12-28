@@ -1,0 +1,34 @@
+# Packaged conformance: extension-host log is clean.
+#
+# Pure log gate: reads the current run-scoped extension-host log through the
+# pointer-first locator and evaluates the typed `Assertion` rules over the
+# `Log::Summary` observation (no browser, no launch). The packaged run points
+# at the launched run with --Scenario-Argument logs_directory=<dir> or
+# explicit_path=<file> when the default pointer is not in place.
+#   Maintain Test --Scenario conformance-extension-host-log --Output <report.json>
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "conformance-extension-host-log"
+Title = "Extension-host log is present, run-scoped and clean"
+Adapter = "packaged-log"
+Description = "The current extension-host log exists with a host start, zero failed activations, zero git errors, zero Prettier errors, zero proposal violations and zero duplicate registrations."
+
+[Metadata]
+lane = "conformance"
+mode = "packaged"
+profile = "production-parity"
+post_hold_command = "Maintain Test --Scenario conformance-extension-host-log --Output <report.json>"
+
+[[Steps]]
+ID = "extension-host-log"
+Area = "log"
+Title = "Extension-host log is present and clean"
+Action = "log-analyze"
+Arguments = { expect_present = "true", name = "extension-host-log", assertions = '[{"id":"log.present","kind":"equal","path":"present","expected":true},{"id":"log.segment.found","kind":"equal","path":"segmentFound","expected":true},{"id":"log.failed-activations.zero","kind":"equal","path":"failedActivationCount","expected":0},{"id":"log.git-errors.zero","kind":"equal","path":"gitErrorLineCount","expected":0},{"id":"log.proposal-violations.zero","kind":"equal","path":"proposalViolationCount","expected":0},{"id":"log.duplicate-registrations.zero","kind":"equal","path":"duplicateRegistrationCount","expected":0},{"id":"log.analyzer-errors.zero","kind":"equal","path":"analyzerErrorLineCount","expected":0},{"id":"log.relay-timeouts.zero","kind":"equal","path":"relayTimeoutCount","expected":0},{"id":"log.document-retrieval-failures.zero","kind":"equal","path":"documentRetrievalFailureCount","expected":0}]' }
+
+[[Steps]]
+ID = "extension-host-log-invariant"
+Area = "log"
+Title = "Shared extension-host-clean invariant gates all failure counts and real Prettier activation"
+Action = "conformance-assert"
+Arguments = { invariants = '[{"id":"log.clean","kind":"extension-host-clean","observation":"extension-host-log","requirePrettierActivated":true}]' }

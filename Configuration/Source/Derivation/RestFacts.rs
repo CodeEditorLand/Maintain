@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Input { Root }`: the Land root holding
-//!   `Element/Rest/Generated/Fact/manifest.json` and the pinned upstream
-//!   source.
+//! - `Input { Root }`: the Land root holding the typed
+//!   `Store::Upstream::FactSnapshot` row in `Target/Knowledge.redb` and the
+//!   pinned upstream source.
 //! - `Output { Fresh, Tables, Rows, Files, Problems }`: the read-only freshness
 //!   report from `Facts::Check::Fn(Root, false)`, so a consumer can key on
 //!   whether the facts it reads are current.
-//! - `Fingerprint` hashes the raw manifest bytes and the canonical redb table
-//!   digests of the store-backed scanned facts: any regenerated side-pass table
-//!   or store fact changes the derivation key.
+//! - `Fingerprint` hashes the canonical fact snapshot value and the canonical
+//!   redb table digests of the store-backed scanned facts: any regenerated
+//!   side-pass table or store fact changes the derivation key.
 //! - `Derive` never writes; the auto-regeneration happens before the key in
 //!   `Facts::Prelude` (or through `Facts::Ensure::Auto` at the caller).
 //!
@@ -74,24 +74,27 @@ impl DerivationDomain for Domain {
 
 		Fp.Text(Self::VERSION);
 
-		Fp.Path(
-			&Input
-				.Root
-				.join(crate::Facts::Directory)
-				.join(Hosted::FactSnapshot::File_Name),
-		)
-		.map_err(|Why| {
-			Error::Input(
-				Self::ID,
-				format!(
-					"{} (regenerate: {})",
-					Why.Message,
-					crate::Facts::Regen_Instruction()
-				),
-			)
-		})?;
-
 		let Store = Input.Root.join("Target").join("Knowledge.redb");
+
+		let Snapshot = Store::Upstream::FactSnapshot::Read_Manifest(&Store)
+			.map_err(|Why| {
+				Error::Input(
+					Self::ID,
+					format!(
+						"{Why} (regenerate: {})",
+						crate::Facts::Regen_Instruction()
+					),
+				)
+			})?;
+
+		let Snapshot_Text =
+			serde_json::to_string(&Snapshot).map_err(|Why| {
+				Error::Input(Self::ID, format!("fact snapshot value: {Why}"))
+			})?;
+
+		Fp.Text("Manifest");
+
+		Fp.Text(&Snapshot_Text);
 
 		for Name in [
 			"Service",

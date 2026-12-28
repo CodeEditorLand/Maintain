@@ -70,9 +70,7 @@ pub const PROFILES:&[ProfileSnapshot] = &[
 __LAND_TEMPLATE_PROFILES__];
 
 pub fn Compiled(CargoFeature:&str) -> bool {
-	match CargoFeature {
-__LAND_TEMPLATE_COMPILED_ARMS__		_ => false,
-	}
+	Runtime::Feature::Compiled(CargoFeature)
 }
 
 pub const REPORT_ORDER:&[&str] = &[
@@ -98,3 +96,5 @@ pub fn Feature(ID:&str) -> Option<&'static FeatureDef> {
 pub fn Capability(Name:&str) -> Option<&'static CapabilityDef> {
 	CAPABILITIES.iter().find(|Each| Each.Name == Name)
 }
+
+__LAND_TEMPLATE_RUNTIME__

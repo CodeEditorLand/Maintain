@@ -23,13 +23,16 @@
 //!   never a build failure.
 //! - Cache location: `LAND_REACTOR_BUNDLE_CACHE` when set (absolute or relative
 //!   to the workspace root), else
-//!   `<workspace>/Target/build-reactor/bundle-cache`; one marker per
-//!   fingerprint is `bundle-<fingerprint>.rec`, replaced atomically only when
-//!   its bytes change, and output bytes live under `blobs/<sha256>`.
-//! - Collection keeps at most `LAND_REACTOR_BUNDLE_CACHE_MAX_RECORDS` (default
-//!   8, `0` unbounded) newest records, deletes orphan blobs older than the temp
-//!   grace, and prunes only this cache's own leftover temp files older than
-//!   `LAND_REACTOR_BUNDLE_CACHE_TEMP_GRACE_SECS` (default 300 s).
+//!   `<workspace>/Target/build-reactor/bundle-cache`; one typed
+//!   `Hosted::Cache::Manager` entry per fingerprint lives under
+//!   `entries/maintain-bundle/...` (namespace `maintain-bundle`, name and
+//!   source the fingerprint, producer `FORMAT`), replaced atomically through
+//!   the manager, and output bytes live under `blobs/<sha256>`.
+//! - Collection uses `Hosted::Cache::Manager::Collect_Keeping` to keep the
+//!   just-recorded entry and at most `LAND_REACTOR_BUNDLE_CACHE_MAX_RECORDS`
+//!   (default 8, `0` unbounded) newest records, then deletes orphan blobs older
+//!   than the temp grace and prunes only `.land-cache-*` leftover temp files
+//!   older than `LAND_REACTOR_BUNDLE_CACHE_TEMP_GRACE_SECS` (default 300 s).
 //! - Traces: with `LAND_REACTOR_BUILD=1`, one `[land-reactor-build]
 //!   bundle-cache ...` line per decision (hit, repair, miss, skip, gc) to
 //!   stderr, and fixed-size hit/repair/miss/skip/pruned counters
@@ -53,11 +56,13 @@
 //! - Repairs write output files through a sibling temp and remove it on
 //!   failure; a crash between write and rename can leave one hidden temp file
 //!   in `Out_Dir`, which the next full Rest publish replaces.
-//! - No cache lock: records and blobs are content-addressed and written
-//!   atomically, so concurrent builds record identical bytes; orphan blob
-//!   collection only removes blobs older than the grace period, so a concurrent
-//!   capture is never robbed of a fresh blob. A concurrent eviction can at
-//!   worst force the other build's repair to fall back to `Full`.
+//! - Records are content-addressed and written atomically through the shared
+//!   manager; the manager's lock guards only collection/refresh. Each run holds
+//!   an advisory slot lease so concurrent collection never evicts the entry
+//!   under an in-flight hit, repair or capture. Orphan blob collection only
+//!   removes blobs older than the grace period, so a concurrent capture is
+//!   never robbed of a fresh blob. A concurrent eviction can at worst force the
+//!   other build's repair to fall back to `Full`.
 //! - Does not run or own the Rest bundler or manifest schema; the caller passes
 //!   `Full` and `Validate`.
 //!

@@ -6,8 +6,8 @@
 //!   generated profile environments and the five Rest fact tables; the four row
 //!   tables (`services`, `consumers`, `channels`, `commands`) come from the
 //!   typed `Target/Knowledge.redb` tables and `meta` from the remaining staged
-//!   `Element/Rest/Generated/Fact/meta.json`; build the normalized `Values` and
-//!   the `Digests` map keyed by repo-relative path (the fact inputs and the
+//!   the typed `Store::Upstream::FactScan` row; build the normalized `Values`
+//!   and the `Digests` map keyed by repo-relative path (the fact inputs and the
 //!   profile-env directory fold into one digest each).
 //! - `Digests_Only(Root) -> Result<BTreeMap<String, String>, String>`: the
 //!   exact `Digests` map of `Fn` without parsing or reading unchanged files
@@ -155,15 +155,40 @@ fn Parse_Facts(Raw:&BTreeMap<String, String>) -> Result<Facts, String> {
 	Ok(Out)
 }
 
-/// Canonical JSON text of one ingested Rest fact: the four row tables come
-/// from the shared `Knowledge.redb` store; `meta` is the remaining staged
-/// coverage metadata file.
+/// Canonical JSON text of one ingested Rest fact: every row table and the scan
+/// coverage metadata come from the shared `Knowledge.redb` store.
 fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
-	if Name == "meta" {
-		return ReadText(Root, &format!("{FactsDirectory}/meta.json"));
-	}
-
 	let Store = Root.join("Target").join("Knowledge.redb");
+
+	if Name == "meta" {
+		let Row = Store::Upstream::FactScan::Read(&Store)
+			.map_err(|Cause| {
+				format!(
+					"Rest fact scan coverage in {}: {Cause}",
+					Store.display()
+				)
+			})?
+			.into_iter()
+			.next()
+			.ok_or_else(|| {
+				String::from(
+					"Rest fact scan coverage row is missing; run `Rest Inspect Fact`",
+				)
+			})?;
+
+		let Meta = serde_json::json!({
+			"matched": Row
+				.Matched
+				.iter()
+				.map(|Each| (Each.ID.clone(), Each.Count))
+				.collect::<Vec<_>>(),
+			"scanned": Row.Scanned,
+			"skipped": Row.Skipped,
+		});
+
+		return serde_json::to_string(&Meta)
+			.map_err(|Cause| format!("Rest fact scan coverage: {Cause}"));
+	}
 
 	let Rows:Result<Vec<Value>, String> = match Name {
 		"services" => Store::Contract::Service::JSON_Rows(&Store),

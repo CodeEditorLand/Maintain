@@ -11,6 +11,12 @@
 //!   - `Element/Common/Configuration/Source/Generated/NLS/Locales.rs`
 //!   - `Element/Sky/Source/Generated/NLS/PackageBundles.ts`
 //!   - `Element/Sky/Source/Generated/NLS/Locales.ts`
+//!   Every package-bundle projection also emits the sorted distinct message
+//!   keys as typed lookups: `MESSAGE_KEYS`, `Message_Key` and
+//!   `Find_Message_Key` in Rust; `PACKAGE_NLS_KEYS`, `PackageNLSKey` and
+//!   `FindPackageNLSKey` in TypeScript. `Common::Localization::Resolver` owns
+//!   the runtime bundle plan, default-row assembly, placeholder resolution and
+//!   locale labels over these generated tables.
 //! - `Digest_Of`: SHA-256 over the canonical typed rows, embedded in every
 //!   generated file together with the canonical provenance banner, source note
 //!   and regeneration command.
@@ -29,8 +35,9 @@
 //! ## Limits
 //!
 //! - Reads only the pinned upstream tree; locale overlays for extensions that
-//!   are installed later remain the runtime scanner's
-//!   `package.nls.<locale>.json` concern.
+//!   are installed later remain the runtime `Common::Localization::Resolver`
+//!   concern (it reads `package.nls.<locale>.json` only for the requested
+//!   locales).
 //! - The upstream `build/lib/i18n.ts` arrays supply ids, folder names and
 //!   translation ids only; display labels come from the authored
 //!   `Common::Localization::LocaleLabels` registry.
@@ -661,7 +668,7 @@ fn TypeScript_String(Text:&str) -> String {
 
 /// Distinct extensions and bundles in sorted rows.
 fn Bundle_Counts(Packages:&[PackageRow]) -> (usize, usize) {
-	let Mut = std::collections::BTreeSet::new();
+	let mut Mut = std::collections::BTreeSet::new();
 
 	let Extensions:std::collections::BTreeSet<&str> =
 		Packages.iter().map(|Each| Each.Extension.as_str()).collect();
@@ -673,9 +680,19 @@ fn Bundle_Counts(Packages:&[PackageRow]) -> (usize, usize) {
 	(Extensions.len(), Mut.len())
 }
 
+/// Distinct message keys across the pinned bundles, sorted.
+fn Distinct_Message_Keys(Packages:&[PackageRow]) -> Vec<&str> {
+	let Mut:std::collections::BTreeSet<&str> =
+		Packages.iter().map(|Each| Each.Key.as_str()).collect();
+
+	Mut.into_iter().collect()
+}
+
 /// Render the Rust extension manifest NLS bundle projection.
 pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 	let (Extensions, Bundles) = Bundle_Counts(&Derived.Packages);
+
+	let Message_Keys = Distinct_Message_Keys(&Derived.Packages);
 
 	let mut Out = Preamble(
 		&Derived.Digest,
@@ -721,6 +738,15 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 	));
 
 	Out.push_str(
+		"/// Number of distinct message keys across the pinned extension bundles.\n",
+	);
+
+	Out.push_str(&format!(
+		"pub const MESSAGE_KEY_COUNT:usize = {};\n\n",
+		Message_Keys.len()
+	));
+
+	Out.push_str(
 		"/// One upstream extension manifest NLS message.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Row {\n\tpub Extension:&'static str,\n\tpub Locale:&'static str,\n\tpub Key:&'static str,\n\tpub Message:&'static str,\n\tpub Comment:&'static str,\n}\n\n",
 	);
 
@@ -744,11 +770,29 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 	Out.push_str("];\n\n");
 
 	Out.push_str(
-		"/// The default-locale message for one extension directory and key.\npub fn Find_Default_Message(Extension:&str, Key:&str) -> Option<&'static str> {\n\tROWS\n\t\t.iter()\n\t\t.find(|Each| Each.Extension == Extension && Each.Locale == \"default\" && Each.Key == Key)\n\t\t.map(|Each| Each.Message)\n}\n\n",
+		"/// One validated extension manifest NLS message key.\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub struct Message_Key(pub &'static str);\n\nimpl Message_Key {\n\t/// The key text.\n\tpub fn As_Str(self) -> &'static str { self.0 }\n}\n\n",
 	);
 
 	Out.push_str(
-		"/// The message for one extension directory, locale (or `default`) and key.\npub fn Find_Package_Message(Extension:&str, Locale:&str, Key:&str) -> Option<&'static str> {\n\tROWS\n\t\t.iter()\n\t\t.find(|Each| Each.Extension == Extension && Each.Locale == Locale && Each.Key == Key)\n\t\t.map(|Each| Each.Message)\n}\n",
+		"/// Every distinct message key across the pinned extension bundles, sorted.\npub const MESSAGE_KEYS:&[&str] = &[\n",
+	);
+
+	for Key in &Message_Keys {
+		Out.push_str(&format!("\t{},\n", Rust_String(Key)));
+	}
+
+	Out.push_str("];\n\n");
+
+	Out.push_str(
+		"/// The typed key for one key text, or `None` when no pinned bundle uses it.\npub fn Find_Message_Key(Text:&str) -> Option<Message_Key> {\n\tmatch MESSAGE_KEYS.binary_search(&Text) {\n\t\tOk(Index) => Some(Message_Key(MESSAGE_KEYS[Index])),\n\n\t\tErr(_) => None,\n\t}\n}\n\n",
+	);
+
+	Out.push_str(
+		"/// The default-locale message for one extension directory and typed key.\npub fn Find_Default_Message(Extension:&str, Key: Message_Key) -> Option<&'static str> {\n\tROWS\n\t\t.iter()\n\t\t.find(|Each| Each.Extension == Extension && Each.Locale == \"default\" && Each.Key == Key.0)\n\t\t.map(|Each| Each.Message)\n}\n\n",
+	);
+
+	Out.push_str(
+		"/// The message for one extension directory, locale (or `default`) and typed key.\npub fn Find_Package_Message(Extension:&str, Locale:&str, Key: Message_Key) -> Option<&'static str> {\n\tROWS\n\t\t.iter()\n\t\t.find(|Each| Each.Extension == Extension && Each.Locale == Locale && Each.Key == Key.0)\n\t\t.map(|Each| Each.Message)\n}\n",
 	);
 
 	Out
@@ -847,6 +891,8 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 	let (Extensions, Bundles) = Bundle_Counts(&Derived.Packages);
 
+	let Message_Keys = Distinct_Message_Keys(&Derived.Packages);
+
 	let mut Out = Preamble(
 		&Derived.Digest,
 		"Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json",
@@ -893,6 +939,15 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 	));
 
 	Out.push_str(
+		"/** Number of distinct message keys across the pinned extension bundles. */\n",
+	);
+
+	Out.push_str(&format!(
+		"export const PACKAGE_NLS_MESSAGE_KEY_COUNT: number = {};\n\n",
+		Message_Keys.len()
+	));
+
+	Out.push_str(
 		"/** One upstream extension manifest NLS message. */\nexport type PackageNLSRow = {\n\treadonly Extension: string;\n\treadonly Locale: string;\n\treadonly Key: string;\n\treadonly Message: string;\n\treadonly Comment: string;\n};\n\n",
 	);
 
@@ -918,11 +973,43 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 	Out.push_str("];\n\n");
 
 	Out.push_str(
-		"/** The default-locale message for one extension directory and key. */\nexport function FindDefaultPackageMessage(\n\tExtension: string,\n\tKey: string,\n): string | undefined {\n\treturn PACKAGE_NLS_ROWS.find(\n\t\t(Row) =>\n\t\t\tRow.Extension === Extension &&\n\t\t\tRow.Locale === \"default\" &&\n\t\t\tRow.Key === Key,\n\t)?.Message;\n}\n\n",
+		"/** One validated extension manifest NLS message key. */\nexport type PackageNLSKey =\n",
+	);
+
+	let Last_Key = Message_Keys.len().saturating_sub(1);
+
+	for (Index, Key) in Message_Keys.iter().enumerate() {
+		let Terminator = match Index == Last_Key {
+			true => ";",
+
+			false => "",
+		};
+
+		Out.push_str(&format!("\t| {}{Terminator}\n", TypeScript_String(Key)));
+	}
+
+	Out.push('\n');
+
+	Out.push_str(
+		"/** Every distinct message key across the pinned extension bundles, sorted. */\nexport const PACKAGE_NLS_KEYS: readonly PackageNLSKey[] = [\n",
+	);
+
+	for Key in &Message_Keys {
+		Out.push_str(&format!("\t{},\n", TypeScript_String(Key)));
+	}
+
+	Out.push_str("];\n\n");
+
+	Out.push_str(
+		"/** The typed key for one key text, or `undefined` when no pinned bundle uses it. */\nexport function FindPackageNLSKey(Text: string): PackageNLSKey | undefined {\n\treturn PACKAGE_NLS_KEYS.find((Key) => Key === Text);\n}\n\n",
 	);
 
 	Out.push_str(
-		"/** The message for one extension directory, locale (or `default`) and key. */\nexport function FindPackageMessage(\n\tExtension: string,\n\tLocale: string,\n\tKey: string,\n): string | undefined {\n\treturn PACKAGE_NLS_ROWS.find(\n\t\t(Row) =>\n\t\t\tRow.Extension === Extension &&\n\t\t\tRow.Locale === Locale &&\n\t\t\tRow.Key === Key,\n\t)?.Message;\n}\n",
+		"/** The default-locale message for one extension directory and typed key. */\nexport function FindDefaultPackageMessage(\n\tExtension: string,\n\tKey: PackageNLSKey,\n): string | undefined {\n\treturn PACKAGE_NLS_ROWS.find(\n\t\t(Row) =>\n\t\t\tRow.Extension === Extension &&\n\t\t\tRow.Locale === \"default\" &&\n\t\t\tRow.Key === Key,\n\t)?.Message;\n}\n\n",
+	);
+
+	Out.push_str(
+		"/** The message for one extension directory, locale (or `default`) and typed key. */\nexport function FindPackageMessage(\n\tExtension: string,\n\tLocale: string,\n\tKey: PackageNLSKey,\n): string | undefined {\n\treturn PACKAGE_NLS_ROWS.find(\n\t\t(Row) =>\n\t\t\tRow.Extension === Extension &&\n\t\t\tRow.Locale === Locale &&\n\t\t\tRow.Key === Key,\n\t)?.Message;\n}\n",
 	);
 
 	Out

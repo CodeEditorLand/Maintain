@@ -180,6 +180,39 @@
 				{ "RegistryKey": "callHierarchyProvider", "Provide": "language:prepareCallHierarchy", "UpstreamRegister": "$registerCallHierarchyProvider" },
 				{ "RegistryKey": "typeHierarchyProvider", "Provide": "language:prepareTypeHierarchy", "UpstreamRegister": "$registerTypeHierarchyProvider" }
 			]
+		},
+		"Commands": {
+			"Shape": "MainThreadCommandsShape"
+		},
+		"Dialogs": {
+			"Shape": "MainThreadDiaglogsShape"
+		},
+		"Messages": {
+			"Shape": "MainThreadMessageServiceShape"
+		},
+		"Decorations": {
+			"Shapes": ["MainThreadDecorationsShape", "MainThreadTextEditorsShape"]
+		},
+		"EditorAndOutput": {
+			"Shapes": ["MainThreadTextEditorsShape", "MainThreadBulkEditsShape", "MainThreadDocumentsShape"]
+		},
+		"EditorOperations": {
+			"Shapes": ["MainThreadTextEditorsShape", "MainThreadDocumentsShape", "MainThreadEditorTabsShape", "MainThreadWorkspaceShape"]
+		},
+		"Debug": {
+			"Shape": "MainThreadDebugServiceShape"
+		},
+		"Testing": {
+			"Shape": "MainThreadTestingShape"
+		},
+		"Task": {
+			"Shape": "MainThreadTaskShape"
+		},
+		"Terminal": {
+			"Shape": "MainThreadTerminalServiceShape"
+		},
+		"WebView": {
+			"Shapes": ["MainThreadWebviewPanelsShape", "MainThreadWebviewsShape", "MainThreadWebviewViewsShape", "MainThreadCustomEditorsShape"]
 		}
 	}
 }

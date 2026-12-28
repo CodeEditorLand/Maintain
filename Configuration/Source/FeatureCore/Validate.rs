@@ -8,7 +8,8 @@
 //!   reactor implementations, registry/manifest parity, ReactorBackend umbrella
 //!   membership, upstream-shim default strategy, 96-profile coverage (base +
 //!   `-reactor`), non-reactor/reactor parity, resolved capabilities,
-//!   tier-feature mapping and conformance hooks.
+//!   tier-feature mapping, conformance hooks and capability references (unknown
+//!   capabilities or values are rejected).
 //! - `Check(Root)`: derive the core and return every failing invariant as a
 //!   problem string (used by the `FeatureCoreCheck` gate row).
 //! - `MUST` collect every finding before returning; nothing is short-circuited.
@@ -141,6 +142,118 @@ pub fn Fn(
 		"requires-resolve",
 		Problems,
 		"every feature requirement names a registered feature".to_string(),
+	));
+
+	// 2b. Unknown capabilities are rejected: every `Tier.<Name>` requirement,
+	//     every `Capability=Value` tier requirement, every tier-feature row and
+	//     every snapshot capability key must name a declared capability, and
+	//     every required/resolved value must be one of its allowed values.
+	let mut Problems:Vec<String> = Vec::new();
+
+	for Row in Features {
+		for Requirement in Row.Requires {
+			if let Some(Name) = Requirement.strip_prefix("Tier.") {
+				if !Capability_Names.contains(Name) {
+					Problems.push(format!(
+						"{}: requirement `{Requirement}` names no registered capability",
+						Row.ID
+					));
+				}
+			}
+		}
+
+		for Requirement in Row.Tiers {
+			match Requirement.split_once('=') {
+				Some((Name, Value)) => {
+					match Capabilities.iter().find(|Each| Each.Name == Name) {
+						Some(Capability) => {
+							if !Capability.Values.contains(&Value) {
+								Problems.push(format!(
+									"{}: tier requirement `{Requirement}` names no allowed value of `{Name}`",
+									Row.ID
+								));
+							}
+						},
+
+						None => {
+							Problems.push(format!(
+								"{}: tier requirement `{Requirement}` names no registered capability",
+								Row.ID
+							))
+						},
+					}
+				},
+
+				None => {
+					Problems.push(format!(
+						"{}: tier requirement `{Requirement}` is not Capability=Value",
+						Row.ID
+					))
+				},
+			}
+		}
+	}
+
+	for Row in Registry::Tier_Feature_Rows() {
+		match Row.Key.strip_prefix("Tier") {
+			Some(Name) => {
+				match Capabilities.iter().find(|Each| Each.Name == Name) {
+					Some(Capability) => {
+						if !Capability.Values.contains(&Row.Value) {
+							Problems.push(format!(
+								"tier-feature row `{}={}` is not an allowed value of `{Name}`",
+								Row.Key, Row.Value
+							));
+						}
+					},
+
+					None => {
+						Problems.push(format!(
+							"tier-feature row key `{}` names no registered capability",
+							Row.Key
+						))
+					},
+				}
+			},
+
+			None => {
+				Problems.push(format!(
+					"tier-feature row key `{}` is not a Tier<Capability> key",
+					Row.Key
+				))
+			},
+		}
+	}
+
+	for Snapshot in Profiles {
+		for (Name, Value) in &Snapshot.Capabilities {
+			match Capabilities.iter().find(|Each| Each.Name == Name.as_str()) {
+				Some(Capability) => {
+					if !Capability.Values.contains(&Value.as_str()) {
+						Problems.push(format!(
+							"{}: capability {Name}={Value} is not an allowed value",
+							Snapshot.Profile
+						));
+					}
+				},
+
+				None => {
+					Problems.push(format!(
+						"{}: capability `{Name}` is not a registered capability",
+						Snapshot.Profile
+					))
+				},
+			}
+		}
+	}
+
+	Invariants.push(Checked(
+		"capabilities-known",
+		Problems,
+		format!(
+			"every capability reference resolves to one of {} declared capabilities and an allowed value",
+			Capabilities.len()
+		),
 	));
 
 	// 3. Every row carries non-empty non-reactor and reactor implementations

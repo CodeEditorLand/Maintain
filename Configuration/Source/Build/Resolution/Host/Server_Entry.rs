@@ -4,12 +4,11 @@
 /// (`Server/Target/Microsoft/VSCode/serve.js`), taken from the `Tauri-Server`
 /// host entries.
 pub fn Fn() -> String {
-	Store::Interface::Host::Declaration::Entry::Defaults()
+	Rest::Bundle::ResourceTable::Collect::From_Host("Tauri-Server")
+		.Rows
 		.into_iter()
-		.find(|Each| {
-			Each.Host == "Tauri-Server" && Each.To.ends_with("/serve.js")
-		})
-		.map(|Each| Each.To)
+		.find(|Row| Row.Destination.ends_with("/serve.js"))
+		.map(|Row| Row.Destination)
 		.unwrap_or_default()
 }
 

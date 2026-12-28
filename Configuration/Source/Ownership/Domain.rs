@@ -6,8 +6,10 @@
 //!   "Maintain.Ownership"` and `Output = Model::Map`.
 //! - `Fingerprint` folds the schema and all three rendered projections, so the
 //!   shared machine's key changes when any declaration or fact row changes.
-//! - `Derive` collects the map without writing; `Artifacts` returns the Rust,
-//!   TypeScript and TOML projections for `Machine::{Emit,Check}`.
+//! - `Derive` rejects blocking build-order findings first
+//!   (`Build::Order::Check`), then collects the map without writing;
+//!   `Artifacts` returns the Rust, TypeScript and TOML projections for
+//!   `Machine::{Emit,Check}`.
 //! - `Provenance` stamps the canonical `Land.Certificate/1` generator, regen,
 //!   policy, invariants and row counts.
 //!
@@ -76,6 +78,9 @@ impl Domain_Trait for Domain {
 
 		_Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
+		crate::Build::Order::Check(&Input.Root)
+			.map_err(|Why| Error::Fn(Self::ID, Why))?;
+
 		super::Collect::Build(&Input.Root)
 			.map_err(|Why| Error::Fn(Self::ID, Why))
 	}

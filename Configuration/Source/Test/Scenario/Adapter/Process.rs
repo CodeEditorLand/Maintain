@@ -8,10 +8,12 @@
 //!   one one-shot command through `Hosted::Process::Run::Block`, which owns the
 //!   deadline, bounded capture and whole-tree termination.
 //! - `Owned::Spawn(Name, Program, Arguments, Working_Directory, Environment,
-//!   Grace)`: launches one long-lived child, attaches an owned
-//!   `Hosted::Platform::Process::Lease` (Windows kill-on-close job object; Unix
-//!   process group) and holds it in the process-wide
-//!   `Hosted::Platform::Process::Registry` under `Name`.
+//!   Stdout_Log, Stderr_Log, Grace)`: launches one long-lived child with
+//!   explicit environment, working directory and arguments, redirects
+//!   stdout/stderr to the given run-scoped log files when provided (null
+//!   otherwise), attaches an owned `Hosted::Platform::Process::Lease` (Windows
+//!   kill-on-close job object; Unix process group) and holds it in the
+//!   process-wide `Hosted::Platform::Process::Registry` under `Name`.
 //! - `Owned::Terminate`: releases the named lease (dropping it terminates the
 //!   whole tree), waits for the direct child and falls back to
 //!   `Hosted::Platform::Process::Terminate_Tree`; `Drop` calls it.
@@ -21,8 +23,8 @@
 //! ## Limits
 //!
 //! - Long-lived children use `std::process::Command` for the spawn handle and
-//!   the `Hosted` lease for ownership; stdout/stderr of a long-lived child are
-//!   discarded.
+//!   the `Hosted` lease for ownership; stdout/stderr are discarded unless the
+//!   caller names run-scoped log files.
 //! - A lease is in-process: another Maintain process is not coordinated here
 //!   (the external Node lease remains the cross-process owner).
 
@@ -64,7 +66,7 @@ pub fn Run(
 
 	Specification.Arguments = Arguments.to_vec();
 
-	Specification.Working_Directory =
+	Specification.WorkingDirectory =
 		Working_Directory.map(|Path| Path.to_path_buf());
 
 	Specification.Environment = Environment.to_vec();
@@ -123,6 +125,10 @@ impl Owned {
 
 		Environment:&[(String, String)],
 
+		Stdout_Log:Option<&Path>,
+
+		Stderr_Log:Option<&Path>,
+
 		Grace:Duration,
 	) -> Result<Self, String> {
 		let mut Command = std::process::Command::new(Program);
@@ -137,10 +143,34 @@ impl Owned {
 			Command.env(Key, Value);
 		}
 
+		let Stdout = match Stdout_Log {
+			Some(Path_Text) => {
+				std::fs::File::create(Path_Text)
+					.map(std::process::Stdio::from)
+					.map_err(|Error| {
+						format!("stdout log {}: {Error}", Path_Text.display())
+					})?
+			},
+
+			None => std::process::Stdio::null(),
+		};
+
+		let Stderr = match Stderr_Log {
+			Some(Path_Text) => {
+				std::fs::File::create(Path_Text)
+					.map(std::process::Stdio::from)
+					.map_err(|Error| {
+						format!("stderr log {}: {Error}", Path_Text.display())
+					})?
+			},
+
+			None => std::process::Stdio::null(),
+		};
+
 		Command
 			.stdin(std::process::Stdio::null())
-			.stdout(std::process::Stdio::null())
-			.stderr(std::process::Stdio::null());
+			.stdout(Stdout)
+			.stderr(Stderr);
 
 		#[cfg(windows)]
 		{

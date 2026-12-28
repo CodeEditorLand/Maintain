@@ -17,7 +17,7 @@ fn Fn() {
 	let Events = Extract::Fn::Fn(&Source, "SkyEvent.rs", "DefineSkyEvents")
 		.expect("the Sky event table is extracted");
 
-	assert_eq!(Events.len(), 182, "the Sky event table pin changed");
+	assert_eq!(Events.len(), 192, "the Sky event table pin changed");
 
 	let Mirror =
 		Land.join("Element/Sky/Source/Function/Generated/SkyChannels.ts");
@@ -27,10 +27,10 @@ fn Fn() {
 
 	let Rows = crate::Support::SkyChannelRows::Fn(&Text);
 
-	assert_eq!(Rows.len(), 193, "the SkyChannels row pin changed");
+	assert_eq!(Rows.len(), 194, "the SkyChannels row pin changed");
 
 	assert!(
-		Text.contains("export const SkyChannelCount = 193;"),
+		Text.contains("export const SkyChannelCount = 194;"),
 		"the SkyChannels count pin changed"
 	);
 

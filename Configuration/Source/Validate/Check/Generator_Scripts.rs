@@ -35,7 +35,7 @@
 pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Root = Options.Root_Path();
 
-	let mut Out = Report::New("generator-scripts");
+	let mut Out = Report::Report::New("generator-scripts");
 
 	let Start = Root.join("Element");
 

@@ -1,0 +1,47 @@
+# Packaged conformance: language provider uniqueness.
+#
+# Attach-only CDP scenario over the read-only `language-providers` and
+# `dom-ids` observers. Every registry must be present, every provider handle
+# key must be unique, every selector+method tuple must be unique and no
+# provider may fall back to the anonymous key. No step launches a process.
+#   Maintain Test --Scenario conformance-language-providers --Output <report.json>
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "conformance-language-providers"
+Title = "Language provider registries: one provider per handle, id and selector tuple"
+Adapter = "packaged-tauri-cdp"
+Description = "All eight language provider registries are present with unique provider keys, unique selector+method tuples and no anonymous providers."
+
+[Metadata]
+lane = "conformance"
+mode = "packaged"
+profile = "production-parity"
+post_hold_command = "Maintain Test --Scenario conformance-language-providers --Output <report.json>"
+
+[[Steps]]
+ID = "language-providers-core"
+Area = "language"
+Title = "Hover, completion, definition and document symbol registries are unique"
+Action = "observe"
+Arguments = { observer = "language-providers", name = "language-providers", ready_path = "languageFeaturesPresent", assertions = '[{"id":"language.features.present","kind":"equal","path":"languageFeaturesPresent","expected":true},{"id":"language.hover.present","kind":"equal","path":"registries.hoverProvider.present","expected":true},{"id":"language.hover.unique-keys","kind":"unique","path":"registries.hoverProvider.providerKeys"},{"id":"language.hover.unique-tuples","kind":"unique","path":"registries.hoverProvider.selectorMethodKeys"},{"id":"language.hover.no-anonymous","kind":"predicate","path":"registries.hoverProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"language.completion.present","kind":"equal","path":"registries.completionProvider.present","expected":true},{"id":"language.completion.unique-keys","kind":"unique","path":"registries.completionProvider.providerKeys"},{"id":"language.completion.unique-tuples","kind":"unique","path":"registries.completionProvider.selectorMethodKeys"},{"id":"language.completion.no-anonymous","kind":"predicate","path":"registries.completionProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"language.definition.present","kind":"equal","path":"registries.definitionProvider.present","expected":true},{"id":"language.definition.unique-keys","kind":"unique","path":"registries.definitionProvider.providerKeys"},{"id":"language.definition.unique-tuples","kind":"unique","path":"registries.definitionProvider.selectorMethodKeys"},{"id":"language.definition.no-anonymous","kind":"predicate","path":"registries.definitionProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"language.document-symbol.present","kind":"equal","path":"registries.documentSymbolProvider.present","expected":true},{"id":"language.document-symbol.unique-keys","kind":"unique","path":"registries.documentSymbolProvider.providerKeys"},{"id":"language.document-symbol.unique-tuples","kind":"unique","path":"registries.documentSymbolProvider.selectorMethodKeys"},{"id":"language.document-symbol.no-anonymous","kind":"predicate","path":"registries.documentSymbolProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"}]' }
+
+[[Steps]]
+ID = "language-providers-extended"
+Area = "language"
+Title = "Inline completion, rename, code action and workspace symbol registries are unique"
+Action = "observe"
+Arguments = { observer = "language-providers", name = "language-providers-extended", ready_path = "languageFeaturesPresent", assertions = '[{"id":"language.inline-completion.present","kind":"equal","path":"registries.inlineCompletionsProvider.present","expected":true},{"id":"language.inline-completion.unique-keys","kind":"unique","path":"registries.inlineCompletionsProvider.providerKeys"},{"id":"language.inline-completion.unique-tuples","kind":"unique","path":"registries.inlineCompletionsProvider.selectorMethodKeys"},{"id":"language.inline-completion.no-anonymous","kind":"predicate","path":"registries.inlineCompletionsProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"language.rename.present","kind":"equal","path":"registries.renameProvider.present","expected":true},{"id":"language.rename.unique-keys","kind":"unique","path":"registries.renameProvider.providerKeys"},{"id":"language.rename.unique-tuples","kind":"unique","path":"registries.renameProvider.selectorMethodKeys"},{"id":"language.rename.no-anonymous","kind":"predicate","path":"registries.renameProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"language.code-action.present","kind":"equal","path":"registries.codeActionProvider.present","expected":true},{"id":"language.code-action.unique-keys","kind":"unique","path":"registries.codeActionProvider.providerKeys"},{"id":"language.code-action.unique-tuples","kind":"unique","path":"registries.codeActionProvider.selectorMethodKeys"},{"id":"language.code-action.no-anonymous","kind":"predicate","path":"registries.codeActionProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"},{"id":"language.workspace-symbol.present","kind":"equal","path":"registries.workspaceSymbolProvider.present","expected":true},{"id":"language.workspace-symbol.unique-keys","kind":"unique","path":"registries.workspaceSymbolProvider.providerKeys"},{"id":"language.workspace-symbol.unique-tuples","kind":"unique","path":"registries.workspaceSymbolProvider.selectorMethodKeys"},{"id":"language.workspace-symbol.no-anonymous","kind":"predicate","path":"registries.workspaceSymbolProvider.providerKeys","operator":"none-contains","operand":"__anonymous_provider_"}]' }
+
+[[Steps]]
+ID = "language-provider-invariant"
+Area = "language"
+Title = "Shared language-providers-unique invariant gates all registries, wildcards and anonymous keys"
+Action = "conformance-assert"
+Arguments = { invariants = '[{"id":"language.providers.unique","kind":"language-providers-unique","observation":"language-providers"}]' }
+
+[[Steps]]
+ID = "dom-ids"
+Area = "dom"
+Title = "Workbench DOM ids are unique"
+Action = "observe"
+Arguments = { observer = "dom-ids", name = "dom-ids", ready_path = "rootPresent", assertions = '[{"id":"dom.root.present","kind":"equal","path":"rootPresent","expected":true},{"id":"dom.ids.unique","kind":"unique","path":"ids"}]' }

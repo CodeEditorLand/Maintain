@@ -124,6 +124,17 @@ pub const Generator:&str = "Maintain TestBuildContract";
 /// Exact catalog command that re-emits the build-only certificate.
 pub const Regen_Command:&str = "cargo run -q -p Maintain -- Derivations Emit --Only Maintain.TestBuildContract";
 
+/// The shared provenance identity of this generator.
+pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
+	Hosted::Provenance::Emit::Generator::New(
+		Generator,
+		Domain_Version,
+		Domain_ID,
+		Regen_Command,
+	)
+	.With_Policy("BuildOnly")
+}
+
 /// Build-only canonical certificate emitted by this domain, relative to the
 /// Land root. Never checked in.
 pub const Certificate_Relative:&str =
@@ -1545,11 +1556,7 @@ fn Problems_Without(Output:&Output, Prefixes:&[&str]) -> bool {
 
 /// Fill the canonical provenance fields of one test-build contract certificate.
 pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
-	Certificate.Generator = Generator.to_string();
-
-	Certificate.Regen = Regen_Command.to_string();
-
-	Certificate.Policy = String::from("BuildOnly");
+	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
 	Certificate.Inputs = Digest_Rows(Root);
 
@@ -1742,42 +1749,11 @@ pub fn Certificate_Text(Root:&Path, Output:&Output) -> Result<String, String> {
 		.Key_Of::<Domain>(&Input)
 		.map_err(|Why| format!("test-build contract certificate key: {Why}"))?;
 
-	let mut Certificate = Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
-
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
-
-		Domain:Domain_ID.to_string(),
-
-		Generator:String::new(),
-
-		Version:Domain_Version.to_string(),
-
-		Input:Key.clone(),
-
-		Key,
-
-		Dependencies:Vec::new(),
-
-		Stages:Vec::new(),
-
-		Inputs:Vec::new(),
-
-		Outputs:Vec::new(),
-
-		Findings:Vec::new(),
-
-		Invariants:Vec::new(),
-
-		Regen:String::new(),
-
-		Policy:String::new(),
-
-		Metadata:BTreeMap::new(),
-	};
+	let mut Certificate =
+		Hosted::Provenance::Emit::Draft(&Provenance_Generator(), &Key, &[]);
 
 	Stamp(Root, Output, &mut Certificate);
 
-	Hosted::Certificate::JSON(&Certificate)
+	Hosted::Provenance::Emit::JSON(&Certificate)
 		.map_err(|Why| format!("test-build contract certificate: {Why}"))
 }

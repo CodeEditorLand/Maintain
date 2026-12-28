@@ -77,7 +77,6 @@ pub const FingerprintDirectories:&[&str] = &[
 	"Element/Maintain/Configuration/Source/FeatureCore",
 	"Element/Maintain/Configuration/Source/FeatureMatrix",
 	"Element/Mountain/Configuration/Source",
-	"Element/Rest/Generated/Fact",
 ];
 
 /// Join a repository-relative, forward-slashed path onto the Land root.

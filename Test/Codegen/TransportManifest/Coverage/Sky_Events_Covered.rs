@@ -27,7 +27,7 @@ fn Fn() {
 		assert_eq!(Entry.Handler.Function, Variant.Name(), "{Wire} variant");
 	}
 
-	assert_eq!(Events.len(), 182, "182 Sky events covered");
+	assert_eq!(Events.len(), 192, "192 Sky events covered");
 }
 
 use std::{

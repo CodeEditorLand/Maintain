@@ -5,10 +5,10 @@
 //! - `Knowledge`: row counts for every table in `Contract::FactTables` and the
 //!   `Side` distribution of the sided tables (`services`, `channels`,
 //!   `commands`).
-//! - `Read(Root)`: reads the scanned fact tables as typed rows from
-//!   `Target/Knowledge.redb` through the `Store` family `JSON_Rows` helper; the
-//!   remaining side-pass `vscode-api.json` and optional `packages.json` are
-//!   read from the fact directory.
+//! - `Read(Root)`: reads every scanned fact table and the `vscode-api` side
+//!   pass as typed rows from `Target/Knowledge.redb` through the `Store` family
+//!   `JSON_Rows` helper; the optional `packages` table is read from the fact
+//!   directory when present.
 //!
 //! ## Limits
 //!
@@ -95,6 +95,10 @@ fn Store_Rows(
 		},
 
 		"mined" => Some(Store::Knowledge::Mined::JSON_Rows(Store)),
+
+		"vscode-api" => Some(Store::Upstream::VSCodeAPI::JSON_Rows(Store)),
+
+		"packages" => Some(Store::Upstream::PackageReach::JSON_Rows(Store)),
 
 		_ => None,
 	}

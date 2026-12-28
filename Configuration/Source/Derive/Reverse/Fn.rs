@@ -200,14 +200,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 				},
 			};
 
-			let Parameters = match Facts
+			let (Parameters, Codecs) = match Facts
 				.Members
 				.get(Shape.as_str())
 				.and_then(|Each| Each.get(Proxy.as_str()))
 			{
-				Some(Signature) => Parameter_Names(Signature),
+				Some(Signature) => Parameters_And_Codecs(Signature),
 
-				None => Vec::new(),
+				None => (Vec::new(), Vec::new()),
 			};
 
 			Rows.push(Route::Struct::Struct {
@@ -226,6 +226,8 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 				Source,
 
 				Parameters,
+
+				Codecs,
 			});
 		}
 	}
@@ -237,17 +239,19 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Route::Struct::Struct>> {
 	Ok(Rows)
 }
 
-/// Read the parameter names from one Rest protocol method signature.
-fn Parameter_Names(Signature:&str) -> Vec<String> {
+/// Read the parameter names and DTO codecs from one Rest protocol signature.
+fn Parameters_And_Codecs(Signature:&str) -> (Vec<String>, Vec<String>) {
 	let Start = match Signature.find('(') {
 		Some(Index) => Index,
 
-		None => return Vec::new(),
+		None => return (Vec::new(), Vec::new()),
 	};
 
 	let Chars:Vec<char> = Signature[Start + 1..].chars().collect();
 
 	let mut Names:Vec<String> = Vec::new();
+
+	let mut Codecs:Vec<String> = Vec::new();
 
 	let mut Current = String::new();
 
@@ -270,7 +274,7 @@ fn Parameter_Names(Signature:&str) -> Vec<String> {
 			},
 
 			',' if Depth == 0 => {
-				Push_Parameter(&Current, &mut Names);
+				Push_Parameter(&Current, &mut Names, &mut Codecs);
 
 				Current.clear();
 			},
@@ -279,13 +283,14 @@ fn Parameter_Names(Signature:&str) -> Vec<String> {
 		}
 	}
 
-	Push_Parameter(&Current, &mut Names);
+	Push_Parameter(&Current, &mut Names, &mut Codecs);
 
-	Names
+	(Names, Codecs)
 }
 
-/// Push one parameter name when the segment names a real argument.
-fn Push_Parameter(Text:&str, Names:&mut Vec<String>) {
+/// Push one parameter name and its DTO codec when the segment names a real
+/// argument.
+fn Push_Parameter(Text:&str, Names:&mut Vec<String>, Codecs:&mut Vec<String>) {
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() || Trimmed.starts_with("...") {
@@ -300,7 +305,47 @@ fn Push_Parameter(Text:&str, Names:&mut Vec<String>) {
 		.collect();
 
 	if !Name.is_empty() {
+		let Type = Trimmed
+			.strip_prefix(Name.as_str())
+			.unwrap_or("")
+			.trim_start_matches('?')
+			.trim_start_matches(':')
+			.trim();
+
+		let Codec = Codec_Of(&Name, Type);
+
 		Names.push(Name);
+
+		Codecs.push(Codec);
+	}
+}
+
+/// Select the existing DTO codec for one protocol parameter name and type.
+fn Codec_Of(Name:&str, Type:&str) -> String {
+	match (Name, Type) {
+		("sourceControlHandle", "number") => String::from("SCMHandle"),
+
+		("historyItemId", "string") => String::from("SCMHistoryItemID"),
+
+		("historyItemParentId", Each) if Each.starts_with("string") => {
+			String::from("SCMHistoryParentID")
+		},
+
+		("historyItemRefs", Each) if Each.starts_with("string[]") => {
+			String::from("SCMHistoryRefs")
+		},
+
+		("path", "string") => String::from("RequiredPath"),
+
+		_ if Name == "token"
+			|| Name == "cancellation"
+			|| Name == "cancellationToken"
+			|| Type.contains("CancellationToken") =>
+		{
+			String::from("Token")
+		},
+
+		_ => String::from("Value"),
 	}
 }
 

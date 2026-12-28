@@ -53,36 +53,38 @@ pub fn Fn(
 
 	let mut Resources:Vec<(String, String)> = Vec::new();
 
-	for Entry in Store::Interface::Host::Declaration::Entry::Defaults() {
-		if Entry.Host != Host || Entry.Mode != "Disk" {
+	for Row in Rest::Bundle::ResourceTable::Collect::From_Host(&Host).Rows {
+		if Row.Mode != Rest::Bundle::ResourceTable::Model::Mode::Disk {
 			continue;
 		}
+
+		let Destination = Row.Destination;
 
 		// A named variant places only its own Sky/Target entry.
 		if !Variant.is_empty()
 			&& matches!(
-				Entry.To.as_str(),
+				Destination.as_str(),
 				"Favicon" | "Isolation" | "Manifest.json"
 			)
-			&& Entry.To != Variant
+			&& Destination != Variant
 		{
 			continue;
 		}
 
 		if let Some(Preset) = &Preset {
-			if !Needed(&Entry, Preset) {
+			if !Needed(&Row.Source, &Destination, Preset) {
 				continue;
 			}
 		}
 
 		// The workbench route follows the manifest's binary name.
-		let To = match Entry.To.strip_prefix("MountainRoute/") {
+		let To = match Destination.strip_prefix("MountainRoute/") {
 			Some(Rest) => format!("{WorkbenchRoute}/{Rest}"),
 
-			None => Entry.To.clone(),
+			None => Destination.clone(),
 		};
 
-		Resources.push((Resource_Key(&Entry.From), To));
+		Resources.push((Resource_Key(&Row.Source), To));
 	}
 
 	let FrontendDist = match HostRow.FrontendDist.is_empty() {

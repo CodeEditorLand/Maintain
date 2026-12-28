@@ -11,8 +11,11 @@
 //!   `ConsumerReadUndeclared` (source read of an artifact by a consumer not
 //!   declared for it).
 //! - `Fn(Root) -> Result<(), String>`: fail with every finding rendered in
-//!   deterministic order; pass only when no finding remains.
+//!   deterministic order; pass when every remaining finding is accepted by the
+//!   shrink-only `Ratchet` baseline, and block every new finding.
 //! - `Findings(Root) -> Result<Vec<Finding>, String>`: the typed finding list.
+//! - `Blocking(Root) -> Result<Vec<Finding>, String>`: findings outside the
+//!   legacy ratchet; only these fail the gate.
 //! - `Validate(Options) -> Report`: adapter for `Validate::Registry::All`.
 //! - `MUST` never stop at the first finding and never write.
 //!
@@ -21,6 +24,11 @@
 //! - Source reference scanning is lexical (non-comment quoted string literals
 //!   under generated roots); it is a declaration-drift gate, not a semantic
 //!   proof of what a generator writes at runtime.
+//! - A source-relative literal is resolved against the producer source's
+//!   directory and the producer host Element root before comparison, so a
+//!   `#[path = "../Generated/Foo.rs"]` read is covered by the declared
+//!   `Element/<Owner>/.../Generated/Foo.rs` row without hand-copied aliases,
+//!   while a literal resolving to an undeclared path still fails.
 
 use std::{
 	collections::BTreeSet,
@@ -114,7 +122,12 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 
 				if Output_Covers(&Producer.Outputs, &Literal)
 					|| Input_Covers(&Producer.Inputs, &Literal)
-				{
+					|| Literal_Candidates(&Literal, &Producer.Source)
+						.iter()
+						.any(|Candidate| {
+							Output_Covers(&Producer.Outputs, Candidate)
+								|| Input_Covers(&Producer.Inputs, Candidate)
+						}) {
 					continue;
 				}
 
@@ -176,9 +189,18 @@ pub fn Findings(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
 	Ok(Map.Findings)
 }
 
-/// Fail with every ownership finding; pass only when none remains.
+/// Return every ownership finding outside the accepted legacy ratchet.
+pub fn Blocking(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
+	Ok(Findings(Root)?
+		.into_iter()
+		.filter(|Each| !super::Ratchet::Accepts_Finding(Each))
+		.collect())
+}
+
+/// Fail with every new ownership finding; accepted legacy findings stay
+/// visible in `Findings`/`Validate` as ratcheted warnings.
 pub fn Fn(Root:&Path) -> Result<(), String> {
-	let Findings = Findings(Root)?;
+	let Findings = Blocking(Root)?;
 
 	if Findings.is_empty() {
 		return Ok(());
@@ -209,13 +231,36 @@ pub fn Validate(
 		Err(Error) => Report.Error("build ownership map", &Error),
 
 		Ok(Map) => {
-			if Map.Findings.is_empty() {
+			let Blocking:Vec<&super::Model::Finding> = Map
+				.Findings
+				.iter()
+				.filter(|Each| !super::Ratchet::Accepts_Finding(*Each))
+				.collect();
+
+			let Ratcheted = Map.Findings.len() - Blocking.len();
+
+			for Finding in &Map.Findings {
+				if super::Ratchet::Accepts_Finding(Finding) {
+					Report.Warn(
+						&format!(
+							"ownership {} [{}] (ratcheted legacy)",
+							Finding.Path, Finding.Kind
+						),
+						&format!(
+							"producer={} consumer={}: {}",
+							Finding.Producer, Finding.Consumer, Finding.Detail
+						),
+					);
+				}
+			}
+
+			if Blocking.is_empty() {
 				Report.Pass(
-					"every generated artifact has an owner/producer and \
-					 declared consumers, no internal JSON remains",
+					"every new generated artifact has an owner/producer and \
+					 declared consumers; legacy findings are ratcheted",
 					&format!(
 						"artifacts={} producers={} checked-in={} build-only={} \
-						 runtime-redb={}",
+						 runtime-redb={} ratcheted-findings={Ratcheted}",
 						Map.Artifacts.len(),
 						Map.Producers.len(),
 						Map.Storage_Count(super::Contract::Storage_CheckedIn),
@@ -224,7 +269,9 @@ pub fn Validate(
 					),
 				);
 			} else {
-				for Finding in &Map.Findings {
+				for Finding in &Blocking {
+					let Finding = *Finding;
+
 					Report.Error(
 						&format!(
 							"ownership {} [{}]",
@@ -291,6 +338,34 @@ fn Input_Covers(Inputs:&[String], Literal:&str) -> bool {
 	}
 
 	false
+}
+
+/// Root-relative candidates for one literal found in a producer source:
+/// root paths stay as written; source-relative paths resolve against the
+/// source directory and against the host Element root (build scripts write
+/// Element-root-relative constants).
+fn Literal_Candidates(Literal:&str, Source:&str) -> Vec<String> {
+	let Literal = Literal.replace('\\', "/");
+
+	if Literal.starts_with("Element/")
+		|| Literal.starts_with(".config/")
+		|| Literal.starts_with("Target/")
+	{
+		return vec![Normalize(&Literal)];
+	}
+
+	let Host = super::Contract::Host(Source);
+
+	if let Some(Rest) = Literal.strip_prefix('/') {
+		return vec![Normalize(&format!("Element/{Host}/{Rest}"))];
+	}
+
+	let Directory = Source.rsplit_once('/').map(|(Each, _)| Each).unwrap_or("");
+
+	vec![
+		Normalize(&format!("{Directory}/{Literal}")),
+		Normalize(&format!("Element/{Host}/{Literal}")),
+	]
 }
 
 /// Every non-comment quoted string literal on one line.

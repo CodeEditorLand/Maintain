@@ -32,16 +32,16 @@
 //!   Rust/store surface only.
 
 /// One vocabulary passed to the renderers.
-pub struct Category {
+pub struct Category<'a> {
 	pub Type_Name:&'static str,
 
 	pub Label:&'static str,
 
-	pub Rows:&'static [String],
+	pub Rows:&'a [String],
 }
 
 /// Every vocabulary in generated order.
-pub fn Categories(Input:&Facts::Categories) -> Vec<Category> {
+pub fn Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 	vec![
 		Category {
 			Type_Name:"CommandID",
@@ -100,12 +100,12 @@ pub const Folded:&[&str] = &["LanguageID"];
 pub fn Folds(Type_Name:&str) -> bool { Folded.contains(&Type_Name) }
 
 /// The compile-time folded vocabularies in generated order.
-pub fn Folded_Categories(Input:&Facts::Categories) -> Vec<Category> {
+pub fn Folded_Categories(Input:&Facts::Categories) -> Vec<Category<'_>> {
 	Categories(Input).into_iter().filter(|Each| Folds(Each.Type_Name)).collect()
 }
 
 /// The store-backed vocabularies in generated order.
-pub fn Stored(Input:&Facts::Categories) -> Vec<Category> {
+pub fn Stored(Input:&Facts::Categories) -> Vec<Category<'_>> {
 	Categories(Input)
 		.into_iter()
 		.filter(|Each| !Folds(Each.Type_Name))
@@ -272,7 +272,7 @@ pub mod Rust {
 
 /// The typed `Vocabulary` enum, its accessors and the read-model re-export.
 fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
-	let Stored = super::Stored(Input);
+	let Stored = Stored(Input);
 
 	Out.push_str("/// One store-backed identifier vocabulary whose rows live in redb.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum Vocabulary {\n");
 
@@ -311,7 +311,7 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 }
 
 /// One folded Rust enum, its `All` table and exact-string accessors.
-fn Rust_Section(Out:&mut String, Each:&Category) {
+fn Rust_Section(Out:&mut String, Each:&Category<'_>) {
 	let Type_Name = Each.Type_Name;
 
 	let Label = Each.Label;

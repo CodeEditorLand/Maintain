@@ -194,6 +194,7 @@ impl Hosted::Derivation::Domain for Domain {
 			("proxies", "Proxy"),
 			("statefamilies", "StateFamily"),
 			("mined", "Mined"),
+			("vscode-api", "VSCodeAPI"),
 		] {
 			let Digest =
 				Store::Foundation::Family::Table_Digest::Fn(&Store, Family)

@@ -2738,11 +2738,40 @@ pub fn Run_Legacy(
 		Err(_) => return None,
 	};
 
-	let Coordinated_Plan = Plan::New(vec![
-		Stage_Spec::New(Stage_Kind::Prepare, "prepare"),
-		Stage_Spec::New(Stage_Kind::Execute, "execute"),
-		Stage_Spec::New(Stage_Kind::Size, "size"),
-	]);
+	// The legacy stage order is derived by the one build-ordering owner from
+	// the declared stage inputs/outputs; this adapter only maps each ordered
+	// stage id to its existing typed execution kind.
+	let Stages = match crate::Build::Order::Stages(
+		crate::Build::Order::Pipeline::Legacy,
+		None,
+	) {
+		Ok(Stages) => Stages,
+
+		Err(Why) => {
+			return Some(Err(crate::Runtime::Error::Enum::Refused(format!(
+				"build order: {Why}"
+			))));
+		},
+	};
+
+	let Coordinated_Plan = Plan::New(
+		Stages
+			.iter()
+			.map(|Each| {
+				let Kind = match Each.ID.as_str() {
+					"prepare" => Stage_Kind::Prepare,
+
+					"execute" => Stage_Kind::Execute,
+
+					"size" => Stage_Kind::Size,
+
+					Other => Stage_Kind::Named(Other.to_string()),
+				};
+
+				Stage_Spec::New(Kind, Each.ID.clone())
+			})
+			.collect(),
+	);
 
 	let Profile = Profile.to_string();
 

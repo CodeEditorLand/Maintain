@@ -38,9 +38,8 @@ pub const Policy:&str = "CheckedIn";
 /// Generator named in the certificate and generated Rust banner.
 pub const Generator:&str = "Maintain FactKeys";
 
-/// Parsed protocol fact written by Rest's fact scan.
-pub const ProtocolFact:&str =
-	"Element/Rest/Generated/Fact/vscode-protocol.json";
+/// Typed protocol fact label published by Rest's fact pass.
+pub const ProtocolFact:&str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
 
 /// Authored route source whose `"language:*"` arms own the bridge channels.
 pub const LanguageRouteSource:&str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Route.rs";

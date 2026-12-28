@@ -11,12 +11,12 @@
 //!   enclosing function into one route.
 //! - `Alias_Parity`: the channel and Sky event generators read Common's `const
 //!   Aliases` through `Derive::Channel::Extract::Aliases::Fn` and apply the
-//!   declared TypeScript spelling; the source tables keep 584 and 182 rows.
+//!   declared TypeScript spelling; the source tables keep 588 and 192 rows.
 //! - `SkyChannels_Coverage`: every `DefineSkyEvents!` wire appears in
 //!   `SkyChannels.ts` or the explicit `NoLiveEmitter` allowlist, every row has
 //!   at least one `EmittedFrom` path, every `EmittedFrom` path exists,
 //!   `ListenedFromSky` agrees with a fresh Sky listener scan, and the row and
-//!   count pins stay 182.
+//!   count pins stay 192 and 194.
 //! - `Sky_Live_Caller_Provenance`: the four rows that previously named only
 //!   legacy helpers name their live dispatcher or tile callers, and the dead
 //!   task channels are absent; the webview find-in-frame rows name their

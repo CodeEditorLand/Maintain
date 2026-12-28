@@ -1521,6 +1521,7 @@ fn every_core_validator_reports_no_hard_error_on_the_current_tree() {
 		"silent-failure",
 		"bundle-dce",
 		"derivations",
+		"boundary-tokens",
 	] {
 		let Checker = Registry::Find(Name).expect("registered validator");
 
@@ -1826,6 +1827,104 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 		0,
 		"{:?}",
 		Second.Results.iter().map(|Each| &Each.Check).collect::<Vec<_>>()
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn boundary_tokens_flags_new_raw_parses_and_ratchets_only_justified_legacy_files()
+ {
+	use Check::Boundary_Tokens::Run;
+
+	let Fixture = Scratch("boundary-tokens");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Cocoon/Source/Protocol/Reverse/Sample.ts",
+		"export const Parsed = JSON.parse(Text);\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/IPC/ChannelServer/Sample.rs",
+		"pub fn Fn(Text:&str) -> serde_json::Value { serde_json::from_str(Text).unwrap_or_default() }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Function/Sky/Bridge/InstallWebView.ts",
+		"export const Legacy1 = JSON.parse(Message);\n\
+		 export const Legacy2 = JSON.parse(Message);\n\
+		 export const Legacy3 = JSON.parse(Message);\n\
+		 export const Legacy4 = JSON.parse(Message);\n\
+		 export const Legacy5 = JSON.parse(Message);\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Cocoon/Source/Protocol/Reverse/Allowed.ts",
+		"// boundary-runtime intentional third-party bridge\nexport const Allowed = JSON.parse(Text);\n",
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Options);
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert_eq!(Errors.len(), 3, "{Errors:?}");
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Sample.ts:1") && Each.contains("JSON.parse(")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Sample.rs:1")
+				&& Each.contains("serde_json::from_str")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("InstallWebView.ts:5")
+				&& Each.contains("exceeds the recorded legacy ratchet")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(Errors.iter().all(|Each| !Each.contains("Allowed")), "{Errors:?}");
+
+	assert_eq!(Outcome.Counts().Error, 3);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Check == "legacy-raw-json" && Each.Level == Report::Level::Info
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Check == "legacy-raw-json-stale"
+				&& Each.Level == Report::Level::Info
+		}),
+		"{:?}",
+		Outcome.Results
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);

@@ -93,80 +93,13 @@ fn Fn_Sync(Base:&std::path::Path) -> Result<(), Box<dyn std::error::Error>> {
 ///
 /// Returns `(source, destination relative to Target/frontend)` pairs. `Base`
 /// is `Element/Mountain`. Both materialization and `Embedded_Assets`'s
-/// expected-destination set read this list, so they cannot drift.
+/// expected-destination set read the one typed source-root table owned by
+/// `Rest::Bundle::ResourceTable::Collect::Frontend_Sources`, so they cannot
+/// drift and no hand copy list lives in Maintain.
 pub(crate) fn Sources(
 	Base:&std::path::Path,
 ) -> Vec<(std::path::PathBuf, String)> {
-	let Sky = Base.join("../Sky/Target");
-
-	let Rest = Base.join("../Rest/Target/Microsoft/VSCode");
-
-	let Worker = Base.join("../Worker/Target");
-
-	let mut Out:Vec<(std::path::PathBuf, String)> = Vec::new();
-
-	// `Static` is assembled from the Rest tree below; the Astro output's other
-	// entries are the page shell.
-	if let Ok(Entries) = std::fs::read_dir(&Sky) {
-		for Entry in Entries.flatten() {
-			let Name = Entry.file_name().to_string_lossy().into_owned();
-
-			if Name == "Static" {
-				continue;
-			}
-
-			Out.push((Entry.path(), Name));
-		}
-	}
-
-	// R23: the workbench reads `/Static/Application/product.json`; without
-	// this link the embedded asset resolver falls back to `index.html`.
-	//
-	// The workbench's `importAMDNodeModule` resolves `vs/../../node_modules`
-	// or `vs/../../node_modules.asar` (when `platform.isElectron`, which the
-	// preload shim reports) from `_VSCODE_FILE_ROOT` (`/Static/Application/`)
-	// → `/Static/node_modules[.asar]`; link the Rest tree's full
-	// `node_modules` there under both names so `@xterm/xterm` and its addons
-	// load. The renderer's `ExtensionsScannerService` scans
-	// `builtinExtensionsPath` = `FileAccess.asFileUri("") + "/../extensions"`
-	// → `/Static/extensions`; link the Rest tree's `extensions` there too,
-	// otherwise builtin extensions scan as zero (no file icons, no themes).
-	//
-	// Worker runtime under the frontend root: the page loads `/Worker.js`,
-	// `/Worker/CSS/Load.js`, `/Worker/Policy.js`, `/Worker/Register.js` and
-	// `/Telemetry/Bridge.js` from it (embedded via `frontendDist`, or served
-	// from Resources on the disk host).
-	let Pairs:[(&std::path::Path, &str); 12] = [
-		(&Rest.join("out/vs"), "Static/Application/vs"),
-		(&Rest.join("extensions"), "Static/Application/extensions"),
-		(
-			&Rest.join("extensions.manifest.json"),
-			"Static/Application/extensions.manifest.json",
-		),
-		(
-			&Rest.join("node_modules.asar"),
-			"Static/Application/node_modules.asar",
-		),
-		(&Rest.join("product.json"), "Static/Application/product.json"),
-		(&Rest.join("node_modules"), "Static/node_modules"),
-		(&Rest.join("node_modules"), "Static/node_modules.asar"),
-		(&Rest.join("extensions"), "Static/extensions"),
-		(
-			&Rest.join("extensions.manifest.json"),
-			"Static/extensions.manifest.json",
-		),
-		(&Worker.join("Worker.js"), "Worker.js"),
-		(&Worker.join("Worker"), "Worker"),
-		(&Worker.join("Telemetry"), "Telemetry"),
-	];
-
-	for (Source, Destination) in Pairs {
-		if Source.exists() {
-			Out.push((Source.to_path_buf(), Destination.to_string()));
-		}
-	}
-
-	Out
+	Rest::Bundle::ResourceTable::Collect::Frontend_Sources(Base)
 }
 
 use std::{

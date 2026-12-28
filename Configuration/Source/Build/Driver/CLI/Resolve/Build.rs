@@ -578,13 +578,38 @@ pub(crate) fn With_Supplied_Environment(
 		}
 	}
 
-	// Prepare what the build consumes before it consumes it.
-	Prepare(&EnvironmentVariables)?;
+	// The legacy stage order is derived by the one build-ordering owner from
+	// the declared stage inputs/outputs; this loop dispatches each ordered
+	// stage to its existing body (the same bodies as the former hand-ordered
+	// Prepare -> Execute -> Size sequence).
+	let Stages = crate::Build::Order::Stages(
+		crate::Build::Order::Pipeline::Legacy,
+		None,
+	)
+	.map_err(|Why| Enum::Refused(format!("build order: {Why}")))?;
 
-	// Execute the build.
-	Execute(&Resolved, Config, &EnvironmentVariables, &Argument.BuildArgs)?;
+	for Stage in Stages {
+		match Stage.ID.as_str() {
+			"prepare" => Prepare(&EnvironmentVariables)?,
 
-	Size(&Resolved, &EnvironmentVariables);
+			"execute" => {
+				Execute(
+					&Resolved,
+					Config,
+					&EnvironmentVariables,
+					&Argument.BuildArgs,
+				)?
+			},
+
+			"size" => Size(&Resolved, &EnvironmentVariables),
+
+			Other => {
+				return Err(Enum::Refused(format!(
+					"unknown legacy build stage `{Other}`"
+				)));
+			},
+		}
+	}
 
 	Ok(())
 }

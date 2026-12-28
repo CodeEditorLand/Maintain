@@ -1102,6 +1102,16 @@ pub enum Enum {
 		Check:bool,
 	},
 
+	/// Derive or check the typed workspace topology projections and owned
+	/// manifest sections.
+	#[command(name = "WorkspaceTopology")]
+	WorkspaceTopology {
+		/// Fail when the committed workspace topology projections or owned
+		/// manifest sections differ; write nothing.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+	},
+
 	/// Derive or check the generated decision policy (features, capabilities,
 	/// profile capabilities and operation classes).
 	#[command(name = "DecisionPolicy")]

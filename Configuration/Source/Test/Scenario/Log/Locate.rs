@@ -679,16 +679,15 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 						if let Some(Pointer) =
 							Pointer_From_JSON(&JSON, &Pointer_Path, None)
 						{
-							Add_Unique(
-								&mut Candidates,
-								Some(Pointer.Log_Path.clone()),
-							);
+							let Log_Path = Pointer.Log_Path.clone();
+
+							Add_Unique(&mut Candidates, Some(Log_Path.clone()));
 
 							Push_Entry(
 								&mut Existing,
 								&mut Seen_Paths,
 								Make_Entry(
-									&Pointer.Log_Path,
+									&Log_Path,
 									"pointer",
 									true,
 									Some(Pointer),
@@ -729,16 +728,18 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 								&Metadata_Path,
 								Some(&Directory),
 							) {
+								let Log_Path = Pointer.Log_Path.clone();
+
 								Add_Unique(
 									&mut Candidates,
-									Some(Pointer.Log_Path.clone()),
+									Some(Log_Path.clone()),
 								);
 
 								Push_Entry(
 									&mut Existing,
 									&mut Seen_Paths,
 									Make_Entry(
-										&Pointer.Log_Path,
+										&Log_Path,
 										"run-directory",
 										true,
 										Some(Pointer),

@@ -4,7 +4,8 @@
 //!
 //! - `TypeScript(Output)`:
 //!   `Element/Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts`
-//!   with `OperationClasses` and `LookupOperationClass` only.
+//!   with `OperationClasses`, `LookupOperationClass` and
+//!   `ResolveOperationClass` only.
 //! - `Rust(Output)`:
 //!   `Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.
 //!   rs` with `OPERATION_CLASSES`, `Operation_Timeout_Milliseconds` and
@@ -104,6 +105,8 @@ pub fn TypeScript(Output:&Output) -> String {
 	Out.push_str("};\n\n");
 
 	Out.push_str("export const LookupOperationClass = (Class: string): OperationClassDecision | undefined => OperationClasses[Class];\n");
+
+	Out.push_str("\nexport const ResolveOperationClass = (Class: string): OperationClassDecision => {\n\tconst Row = OperationClasses[Class];\n\n\tif (Row === undefined) {\n\t\tthrow new Error(`Unknown operation class: ${Class}`);\n\t}\n\n\treturn Row;\n};\n");
 
 	Out
 }

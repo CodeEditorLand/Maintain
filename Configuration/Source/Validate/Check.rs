@@ -15,7 +15,11 @@
 
 pub mod Acronym_Naming;
 
+pub mod Boundary_Tokens;
+
 pub mod Bundle_DCE;
+
+pub mod Certificate_Literals;
 
 pub mod Defines;
 
@@ -24,6 +28,8 @@ pub mod Dependency_Graph;
 pub mod Derivations;
 
 pub mod DTO_Contracts;
+
+pub mod Environment_Registry;
 
 pub mod Fact_Derived_Keys;
 

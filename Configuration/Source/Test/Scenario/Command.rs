@@ -13,6 +13,9 @@
 //!     that produced a `parity_report` artifact also writes that artifact to
 //!     the sibling `<Output stem>.parity.json` unless `parity_output` already
 //!     named its destination.
+//!   - A scenario that evaluated typed assertions also writes the collected
+//!     `land.verification.outcome/1` documents to the sibling `<Output
+//!     stem>.outcomes.json`.
 //!   - A non-`PASS` verdict is refused with the failed and errored counts.
 //! - `MUST` return `Runtime::Error::Enum::Refused` for every failure; the CLI
 //!   already prints it and exits non-zero.
@@ -75,6 +78,20 @@ pub fn Fn(
 				Hosted::File::WriteAtomic::Fn(&Parity_Path, &Text)
 					.map_err(Enum::Refused)?;
 			}
+		}
+
+		if let Some(Outcomes) = Result.Artifacts.get("outcomes") {
+			let Outcomes_Path = At.with_extension("outcomes.json");
+
+			let mut Text =
+				serde_json::to_string_pretty(Outcomes).map_err(|Error| {
+					Enum::Refused(format!("outcome JSON: {Error}"))
+				})?;
+
+			Text.push('\n');
+
+			Hosted::File::WriteAtomic::Fn(&Outcomes_Path, &Text)
+				.map_err(Enum::Refused)?;
 		}
 	}
 

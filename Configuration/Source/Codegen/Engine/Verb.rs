@@ -94,6 +94,16 @@ pub enum Enum {
 	/// generated MainThreadProtocol rows and the authored bridge policy.
 	#[value(name = "SkyBridgeAdapters")]
 	SkyBridgeAdapters,
+
+	/// Emit the generated TypeScript diagnostic code registry from the Hosted
+	/// authored rows.
+	#[value(name = "DiagnosticRegistry")]
+	DiagnosticRegistry,
+
+	/// Emit the generated Rust and TypeScript typed environment accessors from
+	/// the Hosted environment-variable registry.
+	#[value(name = "EnvironmentRegistry")]
+	EnvironmentRegistry,
 }
 
 use clap::ValueEnum;

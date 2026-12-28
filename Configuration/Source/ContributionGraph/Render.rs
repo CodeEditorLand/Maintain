@@ -33,7 +33,7 @@
 //!   (Rust, TypeScript, compact liveness TypeScript and Rest liveness table),
 //!   not the certificate itself (no self-reference).
 
-use std::{collections::BTreeSet, fmt::Write as _};
+use std::{collections::BTreeSet, fmt::Write as _, path::Path};
 
 use super::{Derive::Input, Model::*};
 
@@ -42,6 +42,23 @@ pub const Domain_ID:&str = "Maintain.ContributionGraph";
 
 /// Domain semantic version recorded in the certificate.
 pub const Domain_Version:&str = "contribution-graph/1";
+
+/// Producer name recorded in the generated banner and certificate.
+pub const Generator_ID:&str = "Maintain ContributionGraph";
+
+/// Exact regeneration command recorded in the certificate and ledger.
+pub const Regen:&str =
+	"cargo run -q -p Maintain -- ContributionGraph Emit";
+
+/// The shared provenance identity of this generator.
+pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
+	Hosted::Provenance::Emit::Generator::New(
+		Generator_ID,
+		Domain_Version,
+		Domain_ID,
+		Regen,
+	)
+}
 
 /// Generated Rust projection path, relative to the Land root.
 pub const Rust_Path:&str =
@@ -870,12 +887,7 @@ pub fn Stamp(
 ) {
 	use Hosted::Certificate::{DigestRow, Invariant};
 
-	Certificate.Generator = String::from("Maintain ContributionGraph");
-
-	Certificate.Regen =
-		String::from("cargo run -q -p Maintain -- ContributionGraph Emit");
-
-	Certificate.Policy = String::from("CheckedIn");
+	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
 	Certificate.Inputs = Graph
 		.Inputs
@@ -1002,43 +1014,12 @@ pub fn Certificate(
 		.Key_Of::<super::Derive::Domain>(Input)
 		.unwrap_or_else(|_| Hosted::Derivation::Key(String::new()));
 
-	let mut Certificate = Hosted::Derivation::Certificate {
-		Schema:Hosted::Certificate::Schema.to_string(),
-
-		Machine:Hosted::Derivation::MachineVersion.to_string(),
-
-		Domain:Domain_ID.to_string(),
-
-		Generator:String::new(),
-
-		Version:Domain_Version.to_string(),
-
-		Input:Key.clone(),
-
-		Key,
-
-		Dependencies:Vec::new(),
-
-		Stages:Vec::new(),
-
-		Inputs:Vec::new(),
-
-		Outputs:Vec::new(),
-
-		Findings:Vec::new(),
-
-		Invariants:Vec::new(),
-
-		Regen:String::new(),
-
-		Policy:String::new(),
-
-		Metadata:std::collections::BTreeMap::new(),
-	};
+	let mut Certificate =
+		Hosted::Provenance::Emit::Draft(&Provenance_Generator(), &Key, &[]);
 
 	Stamp(Input, Graph, Outputs, &mut Certificate);
 
-	Hosted::Certificate::JSON(&Certificate)
+	Hosted::Provenance::Emit::JSON(&Certificate)
 		.unwrap_or_else(|_| String::from("{}\n"))
 }
 

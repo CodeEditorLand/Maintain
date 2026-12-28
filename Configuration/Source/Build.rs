@@ -18,6 +18,11 @@
 //!   snapshots/subscription, cancellation/timeouts/stale rejection, graceful
 //!   shutdown and the read-only `Check` mode) plus the gated wiring helpers for
 //!   the export hook plan and the legacy profile sequence.
+//! - `Order`: the one typed build-ordering owner. It derives producer and stage
+//!   dependency graphs from the ownership map's generation declarations and
+//!   inputs/outputs, rejects cycles and new unowned generated inputs before
+//!   emit, and supplies the ordered producer/stage lists consumers use instead
+//!   of hand-ordered lists.
 //! - `MUST` this module declare only those children; each child owns its
 //!   definitions and invariants.
 //!
@@ -37,6 +42,8 @@ pub mod Driver;
 pub mod Transaction;
 
 pub mod Package;
+
+pub mod Order;
 
 #[cfg(feature = "Reactor")]
 pub mod Coordinator;

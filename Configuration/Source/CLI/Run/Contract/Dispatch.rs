@@ -310,6 +310,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::Ownership { Check }) => Ownership::Fn(Check),
 
+		Some(Enum::WorkspaceTopology { Check }) => WorkspaceTopology::Fn(Check),
+
 		Some(Enum::DecisionPolicy { Check }) => DecisionPolicy::Fn(Check),
 
 		Some(Enum::StateAuthority { Check }) => StateAuthority::Fn(Check),
@@ -443,6 +445,7 @@ use crate::{
 				Substitute,
 				Template,
 				TypeCheck,
+				WorkspaceTopology,
 			},
 			Inspect::{
 				Parser::{

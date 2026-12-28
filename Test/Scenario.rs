@@ -11,6 +11,19 @@
 //! - `Runs_The_No_Launch_Selftest_Scenario`: `Runner::Run("runner-selftest")`
 //!   passes three steps, skips one and finalizes a `PASS` report with the
 //!   external `land.scenario-runner.report/1` schema.
+//! - `Runs_The_Typed_Assertion_Negative_Control`: `Runner::Run(
+//!   "runner-negative-control")` passes every step (wrong assertions invert
+//!   through `Expect = "fail"`) and records one `land.verification.outcome/1`
+//!   document per typed `assert` step.
+//! - `Evaluates_Typed_Assertion_Rules`: the pure `Assertion` owner accepts
+//!   exact, ordered, multiset, count, uniqueness, existence, numeric-bounds and
+//!   predicate rules and fails duplicates, wrong bounds and missing paths.
+//! - `Exposes_The_Observer_Catalog`: every named CDP observer has a read-only
+//!   expression.
+//! - `Emits_The_Outcome_Schema_Artifact`: the standalone outcome schema carries
+//!   the typed assertion vocabulary and `land.verification.outcome/1`.
+//! - `Parses_The_Conformance_Scenarios`: every packaged conformance definition
+//!   parses through `Schema::Parse` and uses only declared actions/arguments.
 //! - `Parses_The_Last_Run_Segment`: the segment parser takes the last host
 //!   start, counts failed activations, proposal violations and git errors and
 //!   ignores an earlier run.
@@ -30,7 +43,7 @@ fn Parses_Every_Builtin_Scenario() {
 	let All = LibraryMaintain::Test::Scenario::Builtin::All()
 		.expect("every built-in scenario parses");
 
-	assert_eq!(All.len(), 3);
+	assert_eq!(All.len(), 12);
 
 	let Identifiers:Vec<&str> =
 		All.iter().map(|Value| Value.ID.as_str()).collect();
@@ -40,6 +53,24 @@ fn Parses_Every_Builtin_Scenario() {
 	assert!(Identifiers.contains(&"runtime-probe-attach"));
 
 	assert!(Identifiers.contains(&"runner-selftest"));
+
+	assert!(Identifiers.contains(&"runner-negative-control"));
+
+	assert!(Identifiers.contains(&"conformance-statusbar-prettier"));
+
+	assert!(Identifiers.contains(&"conformance-scm-git-changes"));
+
+	assert!(Identifiers.contains(&"conformance-prettier-format-once"));
+
+	assert!(Identifiers.contains(&"conformance-extension-roundtrip"));
+
+	assert!(Identifiers.contains(&"conformance-language-providers"));
+
+	assert!(Identifiers.contains(&"conformance-dom-identity"));
+
+	assert!(Identifiers.contains(&"conformance-terminal"));
+
+	assert!(Identifiers.contains(&"conformance-extension-host-log"));
 
 	for Value in &All {
 		assert_eq!(
@@ -72,6 +103,22 @@ fn Emits_The_Scenario_Schema_Artifact() {
 	assert!(Actions.iter().any(|Value| Value == "log-analyze"));
 
 	assert!(Actions.iter().any(|Value| Value == "cdp-evaluate"));
+
+	assert!(Actions.iter().any(|Value| Value == "assert"));
+
+	assert!(Actions.iter().any(|Value| Value == "conformance-assert"));
+
+	assert!(Actions.iter().any(|Value| Value == "observe"));
+
+	assert!(Actions.iter().any(|Value| Value == "git-fixture"));
+
+	assert!(Actions.iter().any(|Value| Value == "git-stage"));
+
+	assert!(Actions.iter().any(|Value| Value == "git-unstage"));
+
+	assert!(Actions.iter().any(|Value| Value == "git-observe"));
+
+	assert!(Actions.iter().any(|Value| Value == "diagnostics"));
 }
 
 #[test]
@@ -160,6 +207,213 @@ fn Parses_The_Last_Run_Segment() {
 }
 
 #[test]
+fn Runs_The_Typed_Assertion_Negative_Control() {
+	let Root =
+		std::env::temp_dir().join("land-scenario-runner-negative-control");
+
+	let Overrides:BTreeMap<String, String> = BTreeMap::new();
+
+	let Result = LibraryMaintain::Test::Scenario::Runner::Run(
+		&Root,
+		"runner-negative-control",
+		false,
+		&Overrides,
+	)
+	.expect("runner-negative-control runs");
+
+	assert_eq!(
+		Result.Report.Verdict,
+		LibraryMaintain::Test::Scenario::Report::Verdict::Pass
+	);
+
+	assert_eq!(Result.Report.Summary.Total, 16);
+
+	assert_eq!(Result.Report.Summary.Passed, 16);
+
+	assert_eq!(Result.Report.Summary.Failed, 0);
+
+	assert_eq!(Result.Report.Summary.Errored, 0);
+
+	let Outcomes = Result
+		.Artifacts
+		.get("outcomes")
+		.and_then(serde_json::Value::as_array)
+		.expect("outcome documents recorded");
+
+	assert_eq!(Outcomes.len(), 16);
+
+	assert!(Outcomes.iter().all(|Outcome| {
+		Outcome["schema"] == "land.verification.outcome/1"
+			&& Outcome["verdict"] == "PASS"
+			&& Outcome["results"].is_array()
+	}));
+}
+
+#[test]
+fn Evaluates_Typed_Assertion_Rules() {
+	use LibraryMaintain::Test::Scenario::Assertion;
+
+	let Actual = serde_json::json!({
+		"id": "prettier.status",
+		"count": 1,
+		"entries": [
+			{"id": "prettier.status", "ariaLabel": "check  Prettier"},
+			{"id": "git.status", "ariaLabel": "Git"}
+		]
+	});
+
+	let Rules = Assertion::Parse_List(
+		r#"[
+			{"kind":"equal","path":"id","expected":"prettier.status"},
+			{"kind":"count","path":"entries","expected":2},
+			{"kind":"unique-by-key","path":"entries","key":"id","expected":2},
+			{"kind":"exists","path":"entries[0].ariaLabel"},
+			{"kind":"absent","path":"entries[9].ariaLabel"},
+			{"kind":"numeric-bounds","path":"count","minimum":1,"maximum":1},
+			{"kind":"predicate","path":"entries[id=prettier.status][0].ariaLabel","operator":"contains","operand":"Prettier"},
+			{"kind":"predicate","path":"entries[id=prettier.status][0].ariaLabel","operator":"occurs-once","operand":"Prettier"}
+		]"#,
+	)
+	.expect("rules parse");
+
+	let Outcome =
+		Assertion::Evaluate_Outcome(&Actual, &Rules, "test", "step", None);
+
+	assert_eq!(Outcome.Verdict, "PASS");
+
+	assert_eq!(Outcome.Summary.Total, 8);
+
+	assert_eq!(Outcome.Summary.Failed, 0);
+
+	assert_eq!(Outcome.Results.len(), 8);
+
+	assert!(Outcome.Results.iter().all(|Item| Item.Pass));
+
+	let Wrong = Assertion::Parse_List(
+		r#"[
+			{"kind":"equal","path":"id","expected":"git.status"},
+			{"kind":"array-equal","path":"entries","expected":[]},
+			{"kind":"multiset-equal","path":"entries","expected":[{"id":"prettier.status"}]},
+			{"kind":"unique-by-key","path":"entries","key":"ariaLabel"},
+			{"kind":"numeric-bounds","path":"count","minimum":2},
+			{"kind":"predicate","path":"id","operator":"starts-with","operand":"esbenp"},
+			{"kind":"equal","path":"missing","expected":null}
+		]"#,
+	)
+	.expect("wrong rules parse");
+
+	let Failing = Assertion::Evaluate(&Actual, &Wrong);
+
+	assert_eq!(Failing.len(), 7);
+
+	assert!(
+		Failing.iter().all(|Item| !Item.Pass),
+		"every wrong assertion must fail"
+	);
+}
+
+#[test]
+fn Exposes_The_Observer_Catalog() {
+	use LibraryMaintain::Test::Scenario::Observer;
+
+	let Identifiers = Observer::Identifiers();
+
+	assert_eq!(Identifiers.len(), 9);
+
+	for Name in Identifiers {
+		let Expression = Observer::Expression(Name)
+			.expect("every observer has an expression");
+
+		assert!(!Expression.trim().is_empty());
+	}
+
+	assert!(Observer::Expression("statusbar").is_some());
+
+	assert!(Observer::Expression("scm").is_some());
+
+	assert!(Observer::Expression("language-providers").is_some());
+
+	assert!(Observer::Expression("unknown-observer").is_none());
+}
+
+#[test]
+fn Emits_The_Outcome_Schema_Artifact() {
+	let Text = LibraryMaintain::Test::Scenario::Assertion::JSON_Schema();
+
+	let Value:serde_json::Value =
+		serde_json::from_str(&Text).expect("outcome schema JSON parses");
+
+	assert_eq!(Value["$id"], "land.verification.outcome/1");
+
+	let Assertions = Value["$defs"]["Assertion"]["oneOf"]
+		.as_array()
+		.expect("assertion oneOf");
+
+	for Kind in [
+		"equal",
+		"array-equal",
+		"multiset-equal",
+		"count",
+		"unique",
+		"unique-by-key",
+		"exists",
+		"absent",
+		"numeric-bounds",
+		"predicate",
+	] {
+		assert!(
+			Assertions
+				.iter()
+				.any(|Item| { Item["properties"]["kind"]["const"] == Kind }),
+			"schema must declare assertion kind {Kind}"
+		);
+	}
+
+	assert_eq!(
+		Value["$defs"]["Outcome"]["properties"]["schema"]["const"],
+		"land.verification.outcome/1"
+	);
+}
+
+#[test]
+fn Parses_The_Conformance_Scenarios() {
+	use LibraryMaintain::Test::Scenario::Builtin;
+
+	for ID in [
+		"conformance-statusbar-prettier",
+		"conformance-scm-git-changes",
+		"conformance-prettier-format-once",
+		"conformance-extension-roundtrip",
+		"conformance-language-providers",
+		"conformance-dom-identity",
+		"conformance-terminal",
+	] {
+		let Definition =
+			Builtin::Find(ID).unwrap_or_else(|| panic!("{ID} parses"));
+
+		assert_eq!(Definition.ID, ID);
+
+		assert_eq!(Definition.Adapter, "packaged-tauri-cdp");
+
+		assert!(!Definition.Steps.is_empty());
+
+		assert_eq!(
+			Definition.Metadata.get("mode").map(String::as_str),
+			Some("packaged")
+		);
+
+		assert!(Definition.Metadata.contains_key("post_hold_command"));
+	}
+
+	let Log_Definition = Builtin::Find("conformance-extension-host-log")
+		.expect("conformance-extension-host-log parses");
+
+	assert_eq!(Log_Definition.Adapter, "packaged-log");
+
+	assert_eq!(Log_Definition.Steps.len(), 1);
+}
+
+#[test]
 fn Builds_And_Validates_The_Parity_Environment() {
 	use LibraryMaintain::Test::Scenario::ProductionParity::Environment;
 
@@ -211,6 +465,563 @@ fn Builds_And_Validates_The_Parity_Environment() {
 	assert!(Gate.Failed.contains(&String::from("noSyntheticSmokeDriver")));
 
 	assert!(Gate.Failed.contains(&String::from("noForbiddenKeys")));
+}
+
+#[test]
+fn Evaluates_Conformance_Invariants() {
+	use LibraryMaintain::Test::Scenario::Conformance;
+	use serde_json::json;
+
+	let mut Observations:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+
+	Observations.insert(
+		String::from("statusbar"),
+		json!({
+			"entries": [
+				{"id": "esbenp.prettier-vscode.prettier.status", "text": "Prettier", "ariaLabel": "check  Prettier", "ariaLabelNormalized": "check Prettier", "title": null, "visible": true, "codiconClasses": ["codicon", "codicon-check"]},
+				{"id": "status.problems", "text": "0 0", "ariaLabel": "0 Errors", "ariaLabelNormalized": "0 Errors", "title": "Problems", "visible": true, "codiconClasses": ["codicon", "codicon-error"]}
+			]
+		}),
+	);
+
+	let Statusbar_Rules = Conformance::Parse_List(
+		r#"[
+			{"id":"prettier.once","kind":"status-item-once","observation":"statusbar","itemId":"prettier.status","text":"Prettier","ariaContains":"check","codiconContains":"codicon-check","requireVisible":true},
+			{"id":"duplicates","kind":"statusbar-duplicates-absent","observation":"statusbar"}
+		]"#,
+	)
+	.expect("statusbar invariants parse");
+
+	let Statusbar = Conformance::Evaluate_Outcome(
+		&Observations,
+		&Statusbar_Rules,
+		"test",
+		"statusbar",
+	);
+
+	assert_eq!(Statusbar.Verdict, "PASS", "{}", Conformance::Summary_Text(&Statusbar));
+
+	Observations.insert(
+		String::from("statusbar"),
+		json!({
+			"entries": [
+				{"id": "prettier.status", "text": "Prettier", "ariaLabel": "check  Prettier", "ariaLabelNormalized": "check Prettier", "title": "Prettier", "visible": true, "codiconClasses": ["codicon-check"]},
+				{"id": "prettier.status", "text": "Prettier", "ariaLabel": "check  Prettier", "ariaLabelNormalized": "check Prettier", "title": "Prettier", "visible": true, "codiconClasses": ["codicon-check"]}
+			]
+		}),
+	);
+
+	let Duplicate = Conformance::Evaluate_Outcome(
+		&Observations,
+		&Statusbar_Rules,
+		"test",
+		"statusbar",
+	);
+
+	assert_eq!(Duplicate.Verdict, "FAIL");
+
+	assert!(Duplicate.Results.iter().all(|Item| !Item.Pass));
+
+	// SCM provider uniqueness + exact Git porcelain row multiset.
+	Observations.insert(
+		String::from("git"),
+		json!({
+			"porcelain": [
+				{"path": "src/app.js", "indexStatus": " ", "worktreeStatus": "M"},
+				{"path": "notes/untracked-note.txt", "indexStatus": "?", "worktreeStatus": "?"}
+			]
+		}),
+	);
+
+	Observations.insert(
+		String::from("scm"),
+		json!({
+			"servicePresent": true,
+			"providerCount": 1,
+			"providerCountContextKey": 1,
+			"repositoryCount": 1,
+			"repositories": [{"id": "scm0", "rootURI": "file:///D:/repo", "handle": "scm0"}],
+			"handleKeys": ["scm0"],
+			"domHandleIds": ["scm0"],
+			"document": {
+				"providerRows": 1,
+				"rows": [
+					{"text": "Changes 2", "groupLike": true, "name": "Changes", "hasResource": false},
+					{"text": "app.js M src", "groupLike": false, "name": "app.js", "tooltip": "Modified", "ariaLabel": "app.js, Modified, src/app.js", "hasResource": true},
+					{"text": "untracked-note.txt U notes", "groupLike": false, "name": "untracked-note.txt", "tooltip": "Untracked", "ariaLabel": "untracked-note.txt, Untracked", "hasResource": true}
+				]
+			}
+		}),
+	);
+
+	let Scm_Rules = Conformance::Parse_List(
+		r#"[
+			{"id":"provider.once","kind":"scm-provider-once","observation":"scm"},
+			{"id":"rows.match-git","kind":"scm-rows-match-git","observation":"scm","gitObservation":"git"}
+		]"#,
+	)
+	.expect("scm invariants parse");
+
+	let Scm = Conformance::Evaluate_Outcome(&Observations, &Scm_Rules, "test", "scm");
+
+	assert_eq!(Scm.Verdict, "PASS", "{}", Conformance::Summary_Text(&Scm));
+
+	Observations.insert(
+		String::from("scm"),
+		json!({
+			"servicePresent": true,
+			"providerCount": 2,
+			"providerCountContextKey": 1,
+			"repositoryCount": 1,
+			"repositories": [{"id": "scm0", "rootURI": "file:///D:/repo", "handle": "scm0"}],
+			"handleKeys": ["scm0"],
+			"domHandleIds": ["scm0", "scm9"],
+			"document": {
+				"providerRows": 1,
+				"rows": [
+					{"text": "Changes 2", "groupLike": true, "name": "Changes", "hasResource": false},
+					{"text": "app.js M src", "groupLike": false, "name": "app.js", "tooltip": "Modified", "ariaLabel": "app.js, Modified, src/app.js", "hasResource": true},
+					{"text": "app.js M src", "groupLike": false, "name": "app.js", "tooltip": "Modified", "ariaLabel": "app.js, Modified, src/app.js", "hasResource": true},
+					{"text": "untracked-note.txt U notes", "groupLike": false, "name": "untracked-note.txt", "tooltip": "Untracked", "ariaLabel": "untracked-note.txt, Untracked", "hasResource": true}
+				]
+			}
+		}),
+	);
+
+	let Bad_Scm = Conformance::Evaluate_Outcome(&Observations, &Scm_Rules, "test", "scm");
+
+	assert_eq!(Bad_Scm.Verdict, "FAIL");
+
+	assert!(Bad_Scm.Results.iter().all(|Item| !Item.Pass));
+
+	// Edit-once and format-once over inline observations.
+	Observations.insert(
+		String::from("actual"),
+		json!({
+			"beforeText": "base\n",
+			"afterText": "MARKbase\n",
+			"settledText": "MARKbase\n",
+			"marker": "MARK",
+			"beforeVersionId": 1,
+			"afterVersionId": 2,
+			"settledVersionId": 2
+		}),
+	);
+
+	let Edit_Rules = Conformance::Parse_List(
+		r#"[{"id":"edit.once","kind":"edit-once","observation":"actual","marker":"MARK","expectedText":"MARKbase\n"}]"#,
+	)
+	.expect("edit invariant parses");
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Edit_Rules, "test", "edit").Verdict,
+		"PASS"
+	);
+
+	Observations.insert(
+		String::from("actual"),
+		json!({
+			"beforeText": "base\n",
+			"afterText": "MARKMARKbase\n",
+			"settledText": "MARKMARKbase\n",
+			"marker": "MARK",
+			"beforeVersionId": 1,
+			"afterVersionId": 3,
+			"settledVersionId": 3
+		}),
+	);
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Edit_Rules, "test", "edit").Verdict,
+		"FAIL"
+	);
+
+	Observations.insert(
+		String::from("actual"),
+		json!({
+			"beforeText": "const  value=1\n",
+			"formattedText": "const value = 1;\n",
+			"secondFormattedText": "const value = 1;\n",
+			"beforeVersionId": 4,
+			"afterVersionId": 5,
+			"secondAfterVersionId": 5,
+			"prettierStatusItemCount": 1
+		}),
+	);
+
+	let Format_Rules = Conformance::Parse_List(
+		r#"[{"id":"format.once","kind":"format-once","observation":"actual","expectedText":"const value = 1;\n"}]"#,
+	)
+	.expect("format invariant parses");
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Format_Rules, "test", "format").Verdict,
+		"PASS"
+	);
+
+	Observations.insert(
+		String::from("actual"),
+		json!({
+			"beforeText": "const  value=1\n",
+			"formattedText": "const value = 1;\n",
+			"secondFormattedText": "const value = 1;\n",
+			"beforeVersionId": 4,
+			"afterVersionId": 5,
+			"secondAfterVersionId": 6,
+			"prettierStatusItemCount": 2
+		}),
+	);
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Format_Rules, "test", "format").Verdict,
+		"FAIL"
+	);
+
+	// One toast / dialog / command per request.
+	Observations.insert(
+		String::from("notifications"),
+		json!({"toasts": [{"text": "LAND_CONFORMANCE_TOAST done"}], "ledger": [{"requestId": "r1", "message": "LAND_CONFORMANCE_TOAST"}]}),
+	);
+
+	Observations.insert(
+		String::from("dialogs"),
+		json!({"dialogCount": 1, "dialogs": [{"title": "LAND_CONFORMANCE_DIALOG", "text": "LAND_CONFORMANCE_DIALOG"}], "ledger": {"count": 1}}),
+	);
+
+	Observations.insert(
+		String::from("commands"),
+		json!({"registeredCommands": ["land.conformance.record"], "ledger": [{"command": "land.conformance.record"}]}),
+	);
+
+	let Once_Rules = Conformance::Parse_List(
+		r#"[
+			{"id":"toast.once","kind":"toast-once-per-request","observation":"notifications","messageContains":"LAND_CONFORMANCE_TOAST"},
+			{"id":"dialog.once","kind":"dialog-once-per-request","observation":"dialogs","titleContains":"LAND_CONFORMANCE_DIALOG"},
+			{"id":"command.once","kind":"command-executed-once","observation":"commands","commandId":"land.conformance.record"}
+		]"#,
+	)
+	.expect("once invariants parse");
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Once_Rules, "test", "once").Verdict,
+		"PASS"
+	);
+
+	Observations.insert(
+		String::from("notifications"),
+		json!({"toasts": [{"text": "LAND_CONFORMANCE_TOAST one"}, {"text": "LAND_CONFORMANCE_TOAST two"}], "ledger": [{"requestId": "r1"}, {"requestId": "r2"}]}),
+	);
+
+	Observations.insert(
+		String::from("dialogs"),
+		json!({"dialogCount": 2, "dialogs": [{"title": "LAND_CONFORMANCE_DIALOG"}, {"title": "LAND_CONFORMANCE_DIALOG"}], "ledger": {"count": 2}}),
+	);
+
+	Observations.insert(
+		String::from("commands"),
+		json!({"registeredCommands": ["land.conformance.record"], "ledger": [{"command": "land.conformance.record"}, {"command": "land.conformance.record"}]}),
+	);
+
+	let Bad_Once = Conformance::Evaluate_Outcome(&Observations, &Once_Rules, "test", "once");
+
+	assert_eq!(Bad_Once.Verdict, "FAIL");
+
+	assert!(Bad_Once.Results.iter().all(|Item| !Item.Pass));
+
+	// Language provider registries: unique keys/tuples and one wildcard.
+	let mut Registries:serde_json::Map<String, serde_json::Value> = serde_json::Map::new();
+
+	for Name in [
+		"hoverProvider",
+		"completionProvider",
+		"definitionProvider",
+		"documentSymbolProvider",
+		"inlineCompletionsProvider",
+		"renameProvider",
+		"codeActionProvider",
+		"workspaceSymbolProvider",
+	] {
+		Registries.insert(
+			String::from(Name),
+			json!({
+				"present": true,
+				"entries": [{"providerKey": "h1", "selector": "{\"language\":\"*\"}", "methods": ["provide"], "selectorMethodKey": "s|provide"}],
+				"providerKeys": ["h1"],
+				"selectorMethodKeys": ["s|provide"]
+			}),
+		);
+	}
+
+	Observations.insert(
+		String::from("language-providers"),
+		json!({"languageFeaturesPresent": true, "registries": Registries}),
+	);
+
+	let Language_Rules = Conformance::Parse_List(
+		r#"[{"id":"language.unique","kind":"language-providers-unique","observation":"language-providers"}]"#,
+	)
+	.expect("language invariant parses");
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Language_Rules, "test", "language").Verdict,
+		"PASS"
+	);
+
+	Registries.insert(
+		String::from("hoverProvider"),
+		json!({
+			"present": true,
+			"entries": [{"providerKey": "h1", "selector": "{\"language\":\"*\"}"}, {"providerKey": "h1", "selector": "{\"language\":\"*\"}"}],
+			"providerKeys": ["h1", "h1"],
+			"selectorMethodKeys": ["s|provide", "s|provide"]
+		}),
+	);
+
+	Observations.insert(
+		String::from("language-providers"),
+		json!({"languageFeaturesPresent": true, "registries": Registries}),
+	);
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Language_Rules, "test", "language").Verdict,
+		"FAIL"
+	);
+
+	// Extension-host log summary: all failure counts zero and Prettier activated.
+	Observations.insert(
+		String::from("log"),
+		json!({
+			"present": true,
+			"segmentFound": true,
+			"failedActivationCount": 0,
+			"gitErrorLineCount": 0,
+			"prettierErrorLineCount": 0,
+			"proposalViolationCount": 0,
+			"duplicateRegistrationCount": 0,
+			"analyzerErrorLineCount": 0,
+			"relayTimeoutCount": 0,
+			"documentRetrievalFailureCount": 0,
+			"providerFailedCount": 0,
+			"prettierActivated": true
+		}),
+	);
+
+	let Log_Rules = Conformance::Parse_List(
+		r#"[{"id":"log.clean","kind":"extension-host-clean","observation":"log","requirePrettierActivated":true}]"#,
+	)
+	.expect("log invariant parses");
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Log_Rules, "test", "log").Verdict,
+		"PASS"
+	);
+
+	Observations.insert(
+		String::from("log"),
+		json!({
+			"present": true,
+			"segmentFound": true,
+			"failedActivationCount": 1,
+			"gitErrorLineCount": 0,
+			"prettierErrorLineCount": 0,
+			"proposalViolationCount": 0,
+			"duplicateRegistrationCount": 0,
+			"analyzerErrorLineCount": 0,
+			"relayTimeoutCount": 0,
+			"documentRetrievalFailureCount": 0,
+			"providerFailedCount": 0,
+			"prettierActivated": true
+		}),
+	);
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Log_Rules, "test", "log").Verdict,
+		"FAIL"
+	);
+
+	// Git Stage/Unstage round trip against real index observations.
+	Observations.insert(
+		String::from("stage"),
+		json!({"cachedPaths": ["src/app.js"], "porcelain": [{"path": "src/app.js", "indexStatus": "M", "worktreeStatus": " "}]}),
+	);
+
+	Observations.insert(
+		String::from("unstage"),
+		json!({"cachedPaths": [], "porcelain": [{"path": "src/app.js", "indexStatus": " ", "worktreeStatus": "M"}]}),
+	);
+
+	let Round_Trip = Conformance::Parse_List(
+		r#"[{"id":"git.roundtrip","kind":"git-action-round-trip","stageObservation":"stage","unstageObservation":"unstage","path":"src/app.js","worktreeStatus":"M"}]"#,
+	)
+	.expect("round-trip invariant parses");
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Round_Trip, "test", "git").Verdict,
+		"PASS"
+	);
+
+	Observations.insert(
+		String::from("unstage"),
+		json!({"cachedPaths": ["src/app.js"], "porcelain": [{"path": "src/app.js", "indexStatus": "M", "worktreeStatus": " "}]}),
+	);
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Round_Trip, "test", "git").Verdict,
+		"FAIL"
+	);
+
+	// Package binding invariant.
+	Observations.insert(
+		String::from("package"),
+		json!({
+			"executableExists": true,
+			"executableSHA256": "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
+			"build": {"declaredExecutableSHA256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"},
+			"launchExecuted": false
+		}),
+	);
+
+	Observations.insert(
+		String::from("extension"),
+		json!({"exists": true, "prettierExtensionValid": true, "prettierExtensionPresent": true, "prettierExtensionVersion": "12.4.0", "directory": "C:\\run\\profile-snapshot\\extensions"}),
+	);
+
+	Observations.insert(
+		String::from("planned-run"),
+		json!({"effectiveExtensionRoot": "C:\\run\\profile-snapshot\\extensions"}),
+	);
+
+	let Binding_Rules = Conformance::Parse_List(
+		r#"[{"id":"package.binding","kind":"package-binding","expectedSHA256":"ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789","expectedExtensionRoot":"c:/run/profile-snapshot/extensions","requirePrettier":true,"requireLaunch":false}]"#,
+	)
+	.expect("binding invariant parses");
+
+	assert_eq!(
+		Conformance::Evaluate_Outcome(&Observations, &Binding_Rules, "test", "binding").Verdict,
+		"PASS"
+	);
+
+	let Bad_Binding_Rules = Conformance::Parse_List(
+		r#"[{"id":"package.binding","kind":"package-binding","expectedSHA256":"FFFF","expectedPID":42,"expectedExtensionRoot":"C:\\other","requirePrettier":true,"requireLaunch":true}]"#,
+	)
+	.expect("bad binding invariant parses");
+
+	let Bad_Binding =
+		Conformance::Evaluate_Outcome(&Observations, &Bad_Binding_Rules, "test", "binding");
+
+	assert_eq!(Bad_Binding.Verdict, "FAIL");
+
+	assert!(Bad_Binding.Results[0].Message.contains("expected SHA-256"));
+
+	assert!(Bad_Binding.Results[0].Message.contains("launchExecuted"));
+
+	assert!(Bad_Binding.Results[0].Message.contains("process id"));
+
+	assert!(Bad_Binding.Results[0].Message.contains("extension root"));
+}
+
+#[test]
+fn Evaluates_ProductionParity_Binding() {
+	use LibraryMaintain::Test::Scenario::ProductionParity::Binding;
+	use serde_json::json;
+
+	let Package = json!({
+		"executableExists": true,
+		"executableSHA256": "ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789",
+		"build": {"declaredExecutableSHA256": "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"},
+		"launchExecuted": false
+	});
+
+	let Extensions = json!({
+		"exists": true,
+		"prettierExtensionValid": true,
+		"prettierExtensionVersion": "12.4.0",
+		"directory": "C:\\extensions"
+	});
+
+	let Good = Binding::Evaluate(
+		&Package,
+		&Extensions,
+		&Binding::Request {
+			Expected_SHA256: Some(String::from("ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789")),
+			Expected_PID: Some(42),
+			Expected_Extension_Root: Some(String::from("c:/extensions")),
+			Require_Prettier: true,
+			Require_Launch: false,
+			Process_ID: Some(42),
+		},
+	);
+
+	assert!(Good.Pass, "{:?}", Good.Failed);
+
+	assert_eq!(Good.Value["checks"]["expectedSHA256Matches"]["pass"], true);
+
+	let Bad = Binding::Evaluate(
+		&Package,
+		&Extensions,
+		&Binding::Request {
+			Expected_SHA256: Some(String::from("FFFF")),
+			Expected_PID: Some(43),
+			Expected_Extension_Root: Some(String::from("C:\\other")),
+			Require_Prettier: true,
+			Require_Launch: true,
+			Process_ID: Some(42),
+		},
+	);
+
+	assert!(!Bad.Pass);
+
+	assert!(Bad.Failed.contains(&String::from("expectedSHA256Matches")));
+
+	assert!(Bad.Failed.contains(&String::from("launchExecuted")));
+
+	assert!(Bad.Failed.contains(&String::from("processIDMatchesExpected")));
+
+	assert!(Bad.Failed.contains(&String::from("effectiveExtensionRootMatches")));
+}
+
+#[test]
+fn Resolves_Versioned_Prettier_Manifest() {
+	use LibraryMaintain::Test::Scenario::ProductionParity::Read_Extension_Directory;
+
+	let Root = std::env::temp_dir().join(format!(
+		"land-parity-extensions-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	let Versioned = Root.join("esbenp.prettier-vscode-12.4.0");
+
+	std::fs::create_dir_all(&Versioned).expect("create versioned extension dir");
+
+	std::fs::write(
+		Versioned.join("package.json"),
+		r#"{"name":"prettier-vscode","publisher":"esbenp","version":"12.4.0"}"#,
+	)
+	.expect("write versioned manifest");
+
+	let Invalid = Root.join("esbenp.prettier-vscode-9.0.0");
+
+	std::fs::create_dir_all(&Invalid).expect("create invalid extension dir");
+
+	std::fs::write(
+		Invalid.join("package.json"),
+		r#"{"name":"other","publisher":"x","version":"9.0.0"}"#,
+	)
+	.expect("write invalid manifest");
+
+	let Evidence = Read_Extension_Directory(&Root);
+
+	assert_eq!(Evidence["prettierExtensionPresent"], true);
+
+	assert_eq!(Evidence["prettierExtensionValid"], true);
+
+	assert_eq!(Evidence["prettierExtensionVersion"], "12.4.0");
+
+	assert_eq!(Evidence["prettierMultipleValid"], false);
+
+	let _ = std::fs::remove_dir_all(&Root);
 }
 
 use std::collections::BTreeMap;

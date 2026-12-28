@@ -55,6 +55,10 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 			"the Rest fact snapshot is not ensured before derivation",
 		),
 		(
+			"Build::Order::Check(",
+			"build-stage ordering/dependency validation is not reached before emit",
+		),
+		(
 			"Codegen::Engine::All::Fn::Fn(",
 			"`Codegen::Engine::All` generators are not reached from the build",
 		),

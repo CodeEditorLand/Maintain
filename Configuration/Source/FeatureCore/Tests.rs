@@ -16,6 +16,7 @@
 use std::collections::BTreeMap;
 
 use super::{
+	Contract,
 	Model::{
 		Availability,
 		Capability_Def,
@@ -29,6 +30,7 @@ use super::{
 		Strategy,
 	},
 	Registry,
+	Render,
 	Validate,
 };
 
@@ -380,7 +382,7 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 	let Core = Core {
 		Schema:String::from("land.feature-core/1"),
 
-		Version:String::from("feature-core/2"),
+		Version:Contract::Version.to_string(),
 
 		Domain:String::from("Maintain.FeatureCore"),
 
@@ -451,4 +453,221 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 	assert_eq!(Read.len(), Rows.len());
 
 	let _ = std::fs::remove_file(&Store_Path);
+}
+
+#[test]
+fn Validate_Rejects_Unknown_Capabilities_And_Disallowed_Values() {
+	let mut Features = Registry::Features().to_vec();
+
+	Features.push(
+		FeatureRow::New(
+			"UnknownCapabilityRequirement",
+			"Mountain",
+			"Feature",
+			Strategy::UpstreamTypeScriptShim,
+			Policy::OptIn,
+			"test row naming an unknown capability",
+		)
+		.Requires(&["Tier.NotACapability"]),
+	);
+
+	Features.push(
+		FeatureRow::New(
+			"UnknownTierRequirement",
+			"Mountain",
+			"Feature",
+			Strategy::UpstreamTypeScriptShim,
+			Policy::OptIn,
+			"test row naming an unknown tier capability",
+		)
+		.Tiers(&["NotACapability=On"]),
+	);
+
+	Features.push(
+		FeatureRow::New(
+			"DisallowedTierValue",
+			"Mountain",
+			"Feature",
+			Strategy::UpstreamTypeScriptShim,
+			Policy::OptIn,
+			"test row naming a disallowed capability value",
+		)
+		.Tiers(&["WebSocket=NotAValue"]),
+	);
+
+	let Capabilities = Registry::Capabilities();
+
+	let Profiles = vec![
+		Snapshot("debug", "debug", false),
+		Snapshot("debug-reactor", "debug", true),
+	];
+
+	let (Invariants, _) =
+		Validate::Fn(&Features, Capabilities, &Profiles, &Manifests());
+
+	let Known = Invariants
+		.iter()
+		.find(|Each| Each.ID == "capabilities-known")
+		.expect("capabilities-known invariant");
+
+	assert!(!Known.Ok, "unknown capabilities must be rejected");
+
+	assert!(
+		Known.Detail.contains("Tier.NotACapability"),
+		"missing unknown `Tier.` requirement detail: {}",
+		Known.Detail
+	);
+
+	assert!(
+		Known.Detail.contains("NotACapability=On"),
+		"missing unknown tier requirement detail: {}",
+		Known.Detail
+	);
+
+	assert!(
+		Known.Detail.contains("WebSocket=NotAValue"),
+		"missing disallowed value detail: {}",
+		Known.Detail
+	);
+
+	// An unknown capability in a snapshot is rejected as well.
+	let mut Broken = Profiles.clone();
+
+	Broken[0]
+		.Capabilities
+		.insert(String::from("NotACapability"), String::from("On"));
+
+	let (Invariants, _) =
+		Validate::Fn(Registry::Features(), Capabilities, &Broken, &Manifests());
+
+	let Known = Invariants
+		.iter()
+		.find(|Each| Each.ID == "capabilities-known")
+		.expect("capabilities-known invariant");
+
+	assert!(
+		!Known.Ok && Known.Detail.contains("NotACapability"),
+		"unknown snapshot capability must be rejected: {}",
+		Known.Detail
+	);
+}
+
+#[test]
+fn Render_Projects_The_Typed_Runtime_Capability_API() {
+	let Profiles = vec![
+		Snapshot("debug", "debug", false),
+		Snapshot("debug-reactor", "debug", true),
+	];
+
+	let Core = Core {
+		Schema:String::from("land.feature-core/1"),
+
+		Version:Contract::Version.to_string(),
+
+		Domain:Contract::DomainID.to_string(),
+
+		Classification:String::new(),
+
+		Features:Registry::Features().iter().map(Feature_Def).collect(),
+
+		Capabilities:Registry::Capabilities()
+			.iter()
+			.map(Capability_Def)
+			.collect(),
+
+		Profiles,
+
+		Invariants:Vec::new(),
+
+		Gaps:Vec::new(),
+
+		Counts:CountsRow {
+			Profiles:2,
+			Features:Registry::Features().len(),
+			Capabilities:Registry::Capabilities().len(),
+			ReactorProfiles:1,
+			EnabledFeatures:0,
+			NativeStrategies:0,
+			UpstreamShimStrategies:0,
+		},
+
+		Digest:"a".repeat(64),
+	};
+
+	let Rust = Render::Render_Rust(&Core);
+
+	assert!(Rust.contains("pub mod Runtime {"), "missing Rust Runtime module");
+
+	assert!(
+		Rust.contains("pub mod Feature {")
+			&& Rust.contains("pub mod Capability {"),
+		"missing Rust feature/capability modules"
+	);
+
+	assert!(
+		Rust.contains("pub mod Profile {")
+			&& Rust.contains("pub mod Kind {")
+			&& Rust.contains("pub mod Flavor {")
+			&& Rust.contains("pub mod Build {"),
+		"missing Rust profile/kind/flavor/build modules"
+	);
+
+	for Def in Core.Features.iter().filter(|Each| Each.Owner == "Mountain") {
+		assert!(
+			Rust.contains(&format!("cfg!(feature = \"{}\")", Def.ID)),
+			"missing compile-time constant for Mountain feature {}",
+			Def.ID
+		);
+	}
+
+	for Capability in Registry::Capabilities() {
+		assert!(
+			Rust.contains(&format!("\"{}\"", Capability.Name)),
+			"missing Rust capability name {}",
+			Capability.Name
+		);
+	}
+
+	assert!(
+		Rust.contains("Runtime::Feature::Compiled(CargoFeature)"),
+		"legacy Compiled must delegate to the typed runtime API"
+	);
+
+	let TypeScript = Render::Render_Runtime_TS(&Core);
+
+	assert!(
+		TypeScript.contains("export const CapabilityName = {")
+			&& TypeScript.contains("export const CapabilityDefault:")
+			&& TypeScript.contains("export const CapabilityValues:"),
+		"missing TypeScript capability constants"
+	);
+
+	assert!(
+		TypeScript.contains("export const ProfileKind:")
+			&& TypeScript.contains("export const ProfileBuild:")
+			&& TypeScript.contains("export const ProfileFlavor:")
+			&& TypeScript.contains("export const ProfileCapabilities:")
+			&& TypeScript.contains("export function IsCapabilityName("),
+		"missing TypeScript profile/kind/flavor/build/capability queries"
+	);
+
+	for Capability in Registry::Capabilities() {
+		assert!(
+			TypeScript.contains(&format!(
+				"{}: \"{}\"",
+				Capability.Name, Capability.Name
+			)),
+			"missing TypeScript capability name {}",
+			Capability.Name
+		);
+	}
+
+	let Defines = Render::Render_TS(&Core);
+
+	assert!(
+		Defines.contains(
+			"export * from \"@codeeditorland/common/Generated/FeatureCore/Runtime.js\";"
+		),
+		"Sky defines must re-export the one Common runtime API"
+	);
 }

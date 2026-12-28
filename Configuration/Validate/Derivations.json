@@ -4,7 +4,7 @@
 	"Catalog": {
 		"Schema": "Land.DerivationCatalog/1",
 		"Ledger": "Element/Maintain/Model/Generation.json",
-		"DomainCount": 23
+		"DomainCount": 24
 	},
 	"Facts": {
 		"Directory": "Element/Rest/Generated/Fact",

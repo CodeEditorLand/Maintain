@@ -2,13 +2,13 @@
 
 /// Whether a host entry's artefact is needed by the preset's dimensions.
 pub(crate) fn Fn(
-	Entry:&Store::Interface::Host::Declaration::Entry::Type,
+	From:&str,
+
+	To:&str,
 
 	Preset:&crate::Build::Resolution::Route::Table::Preset::Struct,
 ) -> bool {
-	let To = Entry.To.as_str();
-
-	if To.starts_with("Cocoon/") || Entry.From.as_str().contains("/Cocoon/") {
+	if To.starts_with("Cocoon/") || From.contains("/Cocoon/") {
 		return Preset.ExtensionHost == "CocoonNode"
 			|| Preset.ExtensionHost == "CocoonInProcess";
 	}

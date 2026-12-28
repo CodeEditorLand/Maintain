@@ -10,4 +10,4 @@
 //!   shared contract.
 
 /// The Common Sky event wire count the manifest covers.
-pub const Const:usize = 182;
+pub const Const:usize = 192;

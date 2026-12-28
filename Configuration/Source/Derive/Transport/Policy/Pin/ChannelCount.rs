@@ -10,4 +10,4 @@
 //!   shared contract.
 
 /// The Common IPC channel wire count the manifest covers.
-pub const Const:usize = 584;
+pub const Const:usize = 588;
