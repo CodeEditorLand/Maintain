@@ -15,8 +15,9 @@
 //!   - root-relative when it starts with `Element/`, `Substrate/`,
 //!     `Documentation/` or `.config/`;
 //!   - Element-relative when the document lives under `Element/<Owner>/`;
-//!   - `Element/<reference>` and `Element/<Name>/<reference>` for every Element
-//!     (authored shorthand such as `Configuration/Generated/Surface/`);
+//!   - `Element/<reference>` and `Element/<Name>/<reference>` for every
+//!     workspace Element (authored shorthand such as
+//!     `Configuration/Generated/Surface/`);
 //!   - document-directory-relative.
 //! - A resolved candidate is valid when it exists on disk (file or directory)
 //!   or is a declared ledger input/output (or a directory prefix of one).

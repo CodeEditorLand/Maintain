@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`: audits
-//!   every Element for its README plane/owner declaration, forbidden
+//!   every workspace Element for its README plane/owner declaration, forbidden
 //!   references, files, `Cargo.toml` dependencies, `package.json` dependencies
-//!   and `pub use` facades.
+//!   and `pub use` facades; Element directories excluded by the root
+//!   `Cargo.toml` `[workspace] exclude` list are skipped.
 //! - `ElementSummary::Struct`: `Passed` is true when the Element declares its
 //!   plane and carries no forbidden artifacts.
 //!

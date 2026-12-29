@@ -12,7 +12,8 @@
 //! - `MUST` derive every row from declarations and filesystem facts; no
 //!   hand-maintained artifact table lives in this module.
 //! - `MUST` scan `.config/land/generated/**` and every `Generated` directory
-//!   under `Element/**` except `Documentation`, `Target`, `node_modules`,
+//!   under a workspace `Element/**` tree (root Cargo workspace excludes are
+//!   skipped) except `Documentation`, `Target`, `node_modules`,
 //!   `.git` and `Test` harness trees, authored Rust module directories named
 //!   `Generated` (a sibling `Generated.rs` module index whose files carry no
 //!   `Hosted::Provenance` banner) and vendored `.d.ts`-only declaration trees.

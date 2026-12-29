@@ -1,6 +1,7 @@
-//! # Template::NPMrc::Write: project the canonical `.npmrc` onto the root and every Element repo
+//! # Template::NPMrc::Write: project the canonical `.npmrc` onto the root and every workspace Element repo
 
-/// Project the canonical `.npmrc` onto the Land root and every Element repo.
+/// Project the canonical `.npmrc` onto the Land root and every workspace
+/// Element repo; workspace-excluded Element trees are skipped.
 ///
 /// # Errors
 ///

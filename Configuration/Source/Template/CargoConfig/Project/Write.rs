@@ -1,6 +1,7 @@
-//! # Template::CargoConfig::Project::Write: project the shared Cargo config onto the root and existing Element configs
+//! # Template::CargoConfig::Project::Write: project the shared Cargo config onto the root and existing workspace Element configs
 
-/// Project the shared Cargo config onto the root and existing Element configs.
+/// Project the shared Cargo config onto the root and existing workspace
+/// Element configs; workspace-excluded Element trees are skipped.
 ///
 /// # Errors
 ///

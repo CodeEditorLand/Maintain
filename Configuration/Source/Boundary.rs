@@ -32,9 +32,10 @@
 //! - `Report::Summary::Passed`: no forbidden references, files, dependencies or
 //!   facades.
 //! - `Elements::Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`:
-//!   audits every Element for its README plane/owner declaration, forbidden
-//!   references, files, `Cargo.toml` dependencies, `package.json` dependencies
-//!   and `pub use` facades.
+//!   audits every workspace Element for its README plane/owner declaration,
+//!   forbidden references, files, `Cargo.toml` dependencies, `package.json`
+//!   dependencies and `pub use` facades; Element directories excluded by the
+//!   root `Cargo.toml` `[workspace] exclude` list are skipped.
 //! - `Check::Check_Elements::Fn(LandRoot) -> Result<String, String>`: hard
 //!   cross-Element gate over `Elements`.
 //! - `Check::Fn(LandRoot) -> Result<String, String>`: hard gate.

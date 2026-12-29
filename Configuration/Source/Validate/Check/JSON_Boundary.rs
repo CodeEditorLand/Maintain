@@ -6,8 +6,9 @@
 //!   redb tables (`Target/Knowledge.redb`, `LibraryStore::Derived`) or typed
 //!   Rust/TS projections; JSON is only for external wire boundaries, fixtures
 //!   and human reports. This validator makes that rule enforceable.
-//! - Scanned scopes: `.config/land/generated/**`, every
-//!   `Element/**/Generated/**` directory (including
+//! - Scanned scopes: `.config/land/generated/**`, every workspace
+//!   `Element/**/Generated/**` directory (root Cargo workspace excludes are
+//!   skipped; including
 //!   `Element/Rest/Generated/Fact/**`), `Element/Maintain/Model/**` and
 //!   `Element/Maintain/Configuration/Validate/**`.
 //! - `Rules`: the explicit, justified classification table. `External` and

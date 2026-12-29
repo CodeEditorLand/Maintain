@@ -59,7 +59,7 @@
 //!
 //! - The ratchet patterns are line-oriented Rust `regex` scans over production
 //!   Rust and TypeScript/JavaScript. Rust scans `Element`, `Substrate` and
-//!   `Container`; TypeScript scans `Element/Sky/Source`,
+//!   `Container` (root Cargo workspace excludes are skipped); TypeScript scans `Element/Sky/Source`,
 //!   `Element/Cocoon/Source`, `Element/Wind/Source` and
 //!   `Element/Common/TypeScript`. Test files, items carrying `#[cfg(test)]`
 //!   (parsed with `syn` for their line ranges), generated output, test-harness

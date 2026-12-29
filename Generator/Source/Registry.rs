@@ -360,6 +360,15 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Sky/Public/product.json",
+				"Element/Maintain/Codegen/Source/ProductIdentity.ts",
+				"Target/Knowledge.redb#Contract.Command",
+				"Target/Knowledge.redb#Inventory.Menu",
+				"Target/Knowledge.redb#Inventory.Keybinding",
+				"Target/Knowledge.redb#Upstream.Contribution",
+				"Element/Mountain/Configuration/LanguageAssociations.json",
+				"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/SyntaxHighlighting/Languages.rs",
+				"Element/Mountain/tauri.conf.json",
+				".env.Land*",
 				"LandBuildDate/LandBuildKind/LandBuildPlatform/LandBuildFeatures environment variables",
 			],
 
@@ -418,9 +427,19 @@ pub fn Generators() -> &'static [Generator] {
 			Inputs:&[
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
-				"Element/Common/Configuration/Source/Runtime/Build/Define.rs",
-				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Test/Support/Aliases.rs",
+				"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs",
+				"Substrate/Store/Source/Foundation/Vocabulary.rs",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers",
+				"Element/Mountain/Configuration/Source",
+				"Element/Sky/Source",
+				"Element/Vine/Configuration/Source",
+				"Element/Maintain/Codegen/Source/Sync/SkyChannels.ts",
+				"Element/Maintain/Codegen/Source/Sync/ChannelEvent.ts",
+				"Element/Maintain/Codegen/Source/Sync/ChannelRouteMap.ts",
+				"Element/Maintain/Codegen/Source/Sync/ChannelStubMap.ts",
+				"Element/Maintain/Codegen/Source/Sync/Defines.ts",
 			],
 
 			Outputs:&[

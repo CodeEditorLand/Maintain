@@ -1,7 +1,8 @@
-//! # Template::TsconfigCheck::Write: project the config onto every existing Element `tsconfig.check.json` with a model
+//! # Template::TsconfigCheck::Write: project the config onto every existing workspace Element `tsconfig.check.json` with a model
 
-/// Project the config onto every existing Element `tsconfig.check.json` with a
-/// model.
+/// Project the config onto every existing workspace Element
+/// `tsconfig.check.json` with a model; workspace-excluded Element trees are
+/// skipped.
 ///
 /// # Errors
 ///

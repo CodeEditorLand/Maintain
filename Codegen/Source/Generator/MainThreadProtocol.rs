@@ -139,6 +139,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
 
+	// Derive rows on every run: real runs publish them even on a pre-render hit,
+	// and dry runs keep the contract validation; the pre-render skip wraps only
+	// the TypeScript text render.
 	let Derived =
 		Derived_Rows(LandRoot, &Facts, &Policy::Authored, &Source_Digest)
 			.map_err(Enum::Manifest)?;
@@ -3431,8 +3434,8 @@ mod Tests {
 		)));
 
 		assert!(Own.contains(concat!(
-			"let Derived = Derived_Rows(LandRoot, ",
-			"&Facts, &Policy::Authored, &Source_Digest)"
+			"Derived_Rows(LandRoot, &Facts, ",
+			"&Policy::Authored, &Source_Digest)"
 		)));
 
 		assert!(Own.contains(concat!(

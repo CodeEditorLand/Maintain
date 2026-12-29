@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Scans first-party `.mjs`, `.js` and `.cjs` files under `Element/` outside
+//! - Scans first-party `.mjs`, `.js` and `.cjs` files under workspace
+//!   `Element/` trees (root Cargo workspace excludes are skipped) outside
 //!   `node_modules`, `Target`, `dist`, `Generated`, documentation, fixtures,
 //!   vendor and test/harness directories and reports an `Error` for every
 //!   maintained script entry point: a shebang, `process.argv`, `child_process`

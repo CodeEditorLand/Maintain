@@ -252,6 +252,29 @@ fn Section_Digest(
 			})
 		},
 
+		"Upstream.VSCodeSchema" => {
+			Store::Upstream::VSCodeSchema::Read(&Store).and_then(|Fact| {
+				serde_json::to_vec(&Fact).map_err(|Why| Why.to_string())
+			})
+		},
+
+		_ if Section.starts_with("Build.Plan.") => {
+			let ID = &Section["Build.Plan.".len()..];
+
+			if ID.is_empty() {
+				return None;
+			}
+
+			Store::Build::Plan::Read(&Store).and_then(|Rows| {
+				let Selected:Vec<&Store::Build::Plan::Type> = Rows
+					.iter()
+					.filter(|Each| Each.ID == ID)
+					.collect();
+
+				serde_json::to_vec(&Selected).map_err(|Why| Why.to_string())
+			})
+		},
+
 		_ if Section.starts_with("Derived") => {
 			let Name = &Section["Derived".len()..];
 
@@ -285,23 +308,28 @@ fn Section_Digest(
 			Ok(Text.into_bytes())
 		},
 
-		_ => {
-			let Tables = match crate::ContributionGraph::Facts::Store_Rows(Root) {
-				Ok(Tables) => Tables,
+		_ => match Family_Table(&Store, Section) {
+			Some(Bytes) => Bytes,
 
-				Err(Why) => return Some(Err(Why)),
-			};
+			None => {
+				let Tables =
+					match crate::ContributionGraph::Facts::Store_Rows(Root) {
+						Ok(Tables) => Tables,
 
-			let Some((_, Bytes)) =
-				Tables.into_iter().find(|(Name, _)| *Name == Section)
-			else {
-				return None;
-			};
+						Err(Why) => return Some(Err(Why)),
+					};
 
-			return Some(Ok((
-				Hosted::Digest::Bytes::Fn(&Bytes),
-				Bytes.len() as u64,
-			)));
+				let Some((_, Bytes)) =
+					Tables.into_iter().find(|(Name, _)| *Name == Section)
+				else {
+					return None;
+				};
+
+				return Some(Ok((
+					Hosted::Digest::Bytes::Fn(&Bytes),
+					Bytes.len() as u64,
+				)));
+			},
 		},
 	};
 

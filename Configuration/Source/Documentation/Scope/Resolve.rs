@@ -1,16 +1,17 @@
-//! # Documentation::Scope::Resolve: Every tree a pass covers: the Elements in name order, then the aggregate.
+//! # Documentation::Scope::Resolve: Every tree a pass covers: the workspace Elements in name order, then the aggregate.
 //!
 //! ## Contract
 //!
-//! - `Resolve::Fn`: Every tree a pass covers: the Elements in name order, then
-//!   the aggregate.
+//! - `Resolve::Fn`: Every tree a pass covers: the workspace Elements in name
+//!   order, then the aggregate; workspace-excluded Element trees are skipped.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Documentation::Scope`; the parent module owns the shared
 //!   contract.
 
-/// Every tree a pass covers: the Elements in name order, then the aggregate.
+/// Every tree a pass covers: the workspace Elements in name order, then the
+/// aggregate.
 ///
 /// `Only` restricts the set by name; an empty list means every tree, and a name
 /// that matches nothing is refused rather than silently dropped.
