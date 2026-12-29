@@ -1290,7 +1290,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Mountain/tauri.conf.json",
-				"Element/Mountain/tauri.conf.json",
 				"Element/Mountain/Cargo.toml",
 				"Element/Sky/Target/Static",
 			],
@@ -1489,7 +1488,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Protocol",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/Protocol.rs",
+			Source:"Element/Maintain/Codegen/Source/Generator/Protocol/Fn.rs",
 
 			Version:"1.0.0",
 
@@ -1535,7 +1534,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Surface",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/Surface.rs",
+			Source:"Element/Maintain/Codegen/Source/Generator/Surface/Fn.rs",
 
 			Version:"1.0.0",
 
@@ -1583,7 +1582,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen LanguageFeatureSurface",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface.rs",
+			Source:"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Fn.rs",
 
 			Version:"1.0.0",
 
