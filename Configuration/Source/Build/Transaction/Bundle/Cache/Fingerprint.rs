@@ -81,7 +81,7 @@ pub(crate) fn Fn(
 
 	Push(&mut Material, "entry", &Request.Entry);
 
-	Push(&mut Material, "outDir", &Request.Out_Dir);
+	Push(&mut Material, "outDir", &Request.Out_Directory);
 
 	Push(&mut Material, "baseURL", &Request.Base_URL);
 

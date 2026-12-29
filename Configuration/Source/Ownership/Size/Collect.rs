@@ -396,7 +396,7 @@ fn Contains_Redb(Directory:&Path) -> bool {
 	let Options = crate::Validate::Repository::Walk_Options {
 		Extensions:Some(&[".redb"]),
 
-		Ignore_Dirs:&["node_modules", ".git"],
+		Ignore_Directories:&["node_modules", ".git"],
 
 		Ignore_File:None,
 

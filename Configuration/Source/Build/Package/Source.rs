@@ -128,7 +128,7 @@ pub fn Derive(
 
 	let App_Root = Package_Root.join("app");
 
-	let Target_Dir = Root.join(&Plan.Out_Dir);
+	let Target_Dir = Root.join(&Plan.Out_Directory);
 
 	let Triple = crate::Build::Contract::Target::Detect::Fn()
 		.map_err(|Why| format!("detect target triple: {Why}"))?;

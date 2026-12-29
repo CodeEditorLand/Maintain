@@ -114,7 +114,7 @@ fn RustString(Text:&str) -> String {
 }
 
 /// Intern one string into the shared pool and return its `u16` index.
-fn Intern(Pool:&mut Vec<&str>, Value:&str) -> u16 {
+fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
 		return Index as u16;
 	}

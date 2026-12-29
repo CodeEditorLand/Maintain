@@ -108,7 +108,7 @@ pub struct Struct {
 
 	/// The compiled artifact output directory relative to the Land root.
 	#[serde(rename = "outDir")]
-	pub Out_Dir:String,
+	pub Out_Directory:String,
 
 	/// The package staging path relative to the package root.
 	#[serde(rename = "staging")]
@@ -190,14 +190,14 @@ impl Context {
 	pub fn Publish(&self, Environment:&mut HashMap<String, String>) {
 		if let Some(Row) = &self.Route {
 			for (Key, Value) in
-				crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+				crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
 			{
 				Environment.insert(Key.to_string(), Value);
 			}
 		}
 
 		for (Key, Value) in
-			crate::Build::Contract::Decision::Env_Pairs::Fn(&self.Decision)
+			crate::Build::Contract::Decision::Environment_Pairs::Fn(&self.Decision)
 		{
 			Environment.insert(Key.to_string(), Value);
 		}
@@ -240,9 +240,9 @@ pub fn Fn(
 
 	Overrides:&[(String, String)],
 ) -> Type<Struct> {
-	let Config = Workspace_Configuration(LandRoot)?;
+	let Configuration = Workspace_Configuration(LandRoot)?;
 
-	Ok(Resolve(LandRoot, Name, Overrides, &[], &Config)?.Plan)
+	Ok(Resolve(LandRoot, Name, Overrides, &[], &Configuration)?.Plan)
 }
 
 /// Resolve the canonical plan for one profile against an already loaded
@@ -259,9 +259,9 @@ pub fn With_Configuration(
 
 	Overrides:&[(String, String)],
 
-	Config:&Configuration::Struct,
+	Configuration:&Configuration::Struct,
 ) -> Type<Struct> {
-	Ok(Resolve(LandRoot, Name, Overrides, &[], Config)?.Plan)
+	Ok(Resolve(LandRoot, Name, Overrides, &[], Configuration)?.Plan)
 }
 
 /// Resolve the one canonical build context for a requested profile name.
@@ -286,7 +286,7 @@ pub fn Resolve(
 
 	Supplied:&[(String, String)],
 
-	Config:&Configuration::Struct,
+	Configuration:&Configuration::Struct,
 ) -> Type<Context> {
 	let Suffix =
 		crate::Build::Resolution::Route::Output::Features::Reactor_Suffix;
@@ -299,7 +299,7 @@ pub fn Resolve(
 
 			false => Name,
 		},
-		Config,
+		Configuration,
 	);
 
 	let Effective = match Requested_Reactor {
@@ -312,7 +312,7 @@ pub fn Resolve(
 		crate::Build::Resolution::Profile_Descriptor::Find(&Effective)
 	{
 		return Resolve_Generated(
-			LandRoot, &Effective, Descriptor, Overrides, Supplied, Config,
+			LandRoot, &Effective, Descriptor, Overrides, Supplied, Configuration,
 		);
 	}
 
@@ -323,7 +323,7 @@ pub fn Resolve(
 		Requested_Reactor,
 		Overrides,
 		Supplied,
-		Config,
+		Configuration,
 	)
 }
 
@@ -351,7 +351,7 @@ fn Resolve_Generated(
 
 	Supplied:&[(String, String)],
 
-	Config:&Configuration::Struct,
+	Configuration:&Configuration::Struct,
 ) -> Type<Context> {
 	let TOML_Path = LandRoot
 		.join(Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const)
@@ -811,7 +811,7 @@ fn Resolve_Generated(
 			))
 		})?;
 
-	let Out_Dir = match Rest_Kind {
+	let Out_Directory = match Rest_Kind {
 		true => String::from("Element/Rest/Target/Microsoft/VSCode"),
 
 		false => {
@@ -865,7 +865,7 @@ fn Resolve_Generated(
 
 		Icon:Descriptor.Icon.to_string(),
 
-		Out_Dir,
+		Out_Directory,
 
 		Staging:Staging.clone(),
 
@@ -888,11 +888,11 @@ fn Resolve_Generated(
 		Toolchain:crate::Dependency::Toolchain::Rows(),
 	};
 
-	let Entry = Entry_For(LandRoot, Config, Descriptor.Base, &Route_Row)?;
+	let Entry = Entry_For(LandRoot, Configuration, Descriptor.Base, &Route_Row)?;
 
 	let Environment = Canonical_Environment(
 		&Entry,
-		Config,
+		Configuration,
 		Descriptor.Base,
 		&Route_Row,
 		Overrides,
@@ -935,14 +935,14 @@ fn Resolve_Custom(
 
 	Supplied:&[(String, String)],
 
-	Config:&Configuration::Struct,
+	Configuration:&Configuration::Struct,
 ) -> Type<Context> {
 	let Route_Row = crate::Build::Resolution::Route::Profile::For_Profile::Fn(
 		LandRoot,
 		Resolved_Base,
 	)?;
 
-	let Entry = Entry_For(LandRoot, Config, Resolved_Base, &Route_Row)?;
+	let Entry = Entry_For(LandRoot, Configuration, Resolved_Base, &Route_Row)?;
 
 	let Web_Shell =
 		crate::Build::Driver::CLI::Environment::Web::Fn(Resolved_Base, &Entry);
@@ -973,7 +973,7 @@ fn Resolve_Custom(
 
 	let mut Environment = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 		&Entry,
-		Config,
+		Configuration,
 		false,
 		&[],
 		crate::Build::Driver::CLI::Environment::Relevant::Fn,
@@ -993,7 +993,7 @@ fn Resolve_Custom(
 
 	if let Some(Row) = &Route_Row {
 		for (Key, Value) in
-			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+			crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
 		{
 			Environment.insert(Key.to_string(), Value);
 		}
@@ -1012,7 +1012,7 @@ fn Resolve_Custom(
 	)?;
 
 	for (Key, Value) in
-		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
+		crate::Build::Contract::Decision::Environment_Pairs::Fn(&Decision)
 	{
 		Environment.insert(Key.to_string(), Value);
 	}
@@ -1074,7 +1074,7 @@ fn Resolve_Custom(
 		false => String::from("dev"),
 	};
 
-	let Out_Dir = match Server_Shell {
+	let Out_Directory = match Server_Shell {
 		true => String::from("Element/Rest/Target/Microsoft/VSCode"),
 
 		false => {
@@ -1145,7 +1145,7 @@ fn Resolve_Custom(
 
 		Icon:Icon_Key,
 
-		Out_Dir,
+		Out_Directory,
 
 		Staging:Staging.clone(),
 
@@ -1192,7 +1192,7 @@ fn Workspace_Configuration(LandRoot:&Path) -> Type<Configuration::Struct> {
 
 	match crate::Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
 	{
-		Ok(Config) => Ok(Config),
+		Ok(Configuration) => Ok(Configuration),
 
 		Err(Cause) if !At.exists() => {
 			Ok(Configuration::Struct {
@@ -1232,20 +1232,20 @@ fn Workspace_Configuration(LandRoot:&Path) -> Type<Configuration::Struct> {
 fn Entry_For(
 	LandRoot:&Path,
 
-	Config:&Configuration::Struct,
+	Configuration:&Configuration::Struct,
 
 	Resolved:&str,
 
 	Route:&Option<Route_Row>,
 ) -> Type<Profile> {
-	match (Config.Profiles.get(Resolved).cloned(), Route) {
+	match (Configuration.Profiles.get(Resolved).cloned(), Route) {
 		(Some(Found), _) => Ok(Found),
 
 		(None, Some(Row)) => {
 			let mut Environment:HashMap<String, String> = HashMap::new();
 
 			for (Key, Value) in
-				crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+				crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
 			{
 				Environment.insert(Key.to_string(), Value);
 			}
@@ -1268,7 +1268,7 @@ fn Entry_For(
 			Err(Enum::Refused(format!(
 				"Profile '{Resolved}' not found. Available profiles: {}; route \
 			 profiles: {}",
-				Config.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
+				Configuration.Profiles.keys().cloned().collect::<Vec<_>>().join(", "),
 				match crate::Build::Resolution::Route::Profile::All_Profiles::Fn(
 					LandRoot
 				) {
@@ -1289,7 +1289,7 @@ fn Entry_For(
 fn Canonical_Environment(
 	Entry:&Profile,
 
-	Config:&Configuration::Struct,
+	Configuration:&Configuration::Struct,
 
 	Base:&str,
 
@@ -1309,7 +1309,7 @@ fn Canonical_Environment(
 ) -> HashMap<String, String> {
 	let mut Environment = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 		Entry,
-		Config,
+		Configuration,
 		false,
 		&[],
 		crate::Build::Driver::CLI::Environment::Relevant::Fn,
@@ -1329,7 +1329,7 @@ fn Canonical_Environment(
 
 	if let Some(Row) = Route {
 		for (Key, Value) in
-			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+			crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
 		{
 			Environment.insert(Key.to_string(), Value);
 		}
@@ -1342,7 +1342,7 @@ fn Canonical_Environment(
 	);
 
 	for (Key, Value) in
-		crate::Build::Contract::Decision::Env_Pairs::Fn(Decision)
+		crate::Build::Contract::Decision::Environment_Pairs::Fn(Decision)
 	{
 		Environment.insert(Key.to_string(), Value);
 	}
@@ -1479,7 +1479,7 @@ mod Tests {
 
 		assert_eq!(Plan.Icon, "bundled");
 
-		assert_eq!(Plan.Out_Dir, "Target/debug");
+		assert_eq!(Plan.Out_Directory, "Target/debug");
 
 		assert_eq!(Plan.Staging, "Bundled/Bundled/debug-bundled");
 
@@ -1538,7 +1538,7 @@ mod Tests {
 
 		assert!(!Browser.Requires_Debug_REPL);
 
-		assert_eq!(Browser.Out_Dir, "Element/Rest/Target/Microsoft/VSCode");
+		assert_eq!(Browser.Out_Directory, "Element/Rest/Target/Microsoft/VSCode");
 
 		assert_eq!(
 			Browser.Staging,
@@ -1555,7 +1555,7 @@ mod Tests {
 
 		assert_eq!(Server.Shell, "Node");
 
-		assert_eq!(Server.Out_Dir, "Element/Rest/Target/Microsoft/VSCode");
+		assert_eq!(Server.Out_Directory, "Element/Rest/Target/Microsoft/VSCode");
 
 		let Web = Fn(&Root(), "web-browser", &[]).expect("web-browser plan");
 
@@ -1699,12 +1699,12 @@ mod Tests {
 	fn ResolveReturnsContextForGeneratedVariation() {
 		let Root = Root();
 
-		let Config =
+		let Configuration =
 			crate::Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
 				.expect("workspace configuration");
 
 		let Context =
-			Resolve(&Root, "debug-bundled-reactor", &[], &[], &Config)
+			Resolve(&Root, "debug-bundled-reactor", &[], &[], &Configuration)
 				.expect("debug-bundled-reactor context");
 
 		assert_eq!(Context.Plan.Profile, "debug-bundled-reactor");
@@ -1747,11 +1747,11 @@ mod Tests {
 	fn ResolvesCustomConfiguredProfile() {
 		let Root = Root();
 
-		let mut Config =
+		let mut Configuration =
 			crate::Configuration::Load::Workspace::Fn(&Root.to_string_lossy())
 				.expect("workspace configuration");
 
-		Config.Profiles.insert(
+		Configuration.Profiles.insert(
 			String::from("custom-plan-profile"),
 			crate::Configuration::Profile::Struct {
 				Description:Some(String::from("custom profile")),
@@ -1764,7 +1764,7 @@ mod Tests {
 			},
 		);
 
-		let Context = Resolve(&Root, "custom-plan-profile", &[], &[], &Config)
+		let Context = Resolve(&Root, "custom-plan-profile", &[], &[], &Configuration)
 			.expect("custom profile plan");
 
 		assert_eq!(Context.Plan.Profile, "custom-plan-profile");
@@ -1775,7 +1775,7 @@ mod Tests {
 
 		assert_eq!(Context.Plan.Features, vec!["FeatureCore".to_string()]);
 
-		assert_eq!(Context.Plan.Out_Dir, "Target/debug");
+		assert_eq!(Context.Plan.Out_Directory, "Target/debug");
 
 		assert_eq!(Context.Plan.Shell, "Tauri");
 
@@ -1822,7 +1822,7 @@ mod Tests {
 			"Cargo_Features::Air_Features",
 			"Decision::Resolve::Fn",
 			"For_Profile::Fn",
-			"Route::Output::Env_Pairs::Fn",
+			"Route::Output::Environment_Pairs::Fn",
 		] {
 			assert!(
 				!Build.contains(Duplicate),
@@ -1869,7 +1869,7 @@ mod Tests {
 			"Profile_Descriptor::Apply",
 			"Decision::Resolve::Fn",
 			"For_Profile::Fn",
-			"Route::Output::Env_Pairs::Fn",
+			"Route::Output::Environment_Pairs::Fn",
 			"Cargo_Features::Fn(",
 		] {
 			assert!(

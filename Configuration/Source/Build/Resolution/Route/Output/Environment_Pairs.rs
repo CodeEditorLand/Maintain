@@ -1,4 +1,4 @@
-//! # Build::Resolution::Route::Output::Env_Pairs: The env pairs a Route/Variant row contributes to the build.
+//! # Build::Resolution::Route::Output::Environment_Pairs: The env pairs a Route/Variant row contributes to the build.
 
 /// The env pairs a Route/Variant row contributes to the build.
 ///
@@ -78,4 +78,4 @@ use crate::{
 		},
 	},
 };
-use self::Fn as Env_Pairs;
+use self::Fn as Environment_Pairs;

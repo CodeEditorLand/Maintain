@@ -9,7 +9,7 @@
 //! - `Extract_Descriptor_Entries`, `Extract_Rust_Define_Table`,
 //!   `Extract_Generate_Handler`,
 //!   `Extract_String_Array`, `Extract_Language_Arms` read Rust AST nodes.
-//! - `Extract_Define_Table`, `Extract_Import_Meta_Env`, `Extract_Process_Env`,
+//! - `Extract_Define_Table`, `Extract_Import_Meta_Environment`, `Extract_Process_Environment`,
 //!   `Extract_Land_Tiers_Reads`, `Extract_Runtime_Ts_Hits`,
 //!   `Extract_Tier_Unions`, `Extract_Tier_Defaults`,
 //!   `Extract_Channel_Route_Tier`, `Extract_Resolve_Flags` and
@@ -24,7 +24,7 @@
 //!
 //! ## Limits
 //!
-//! - `Extract_Import_Meta_Env` classifies the direct forms the validators
+//! - `Extract_Import_Meta_Environment` classifies the direct forms the validators
 //!   forbid: dotted, bracketed literal, computed dynamic and bare; a base
 //!   wrapped in extra parentheses beyond one level is not unwrapped.
 //! - `Extract_Language_Arms` reads string-literal patterns (`"language:x"`)
@@ -75,7 +75,7 @@ pub struct Define_Row {
 	pub Define:String,
 
 	/// Environment variable the define reads.
-	pub Env:String,
+	pub Environment:String,
 
 	/// Default value when the environment variable is absent.
 	pub Default:String,
@@ -171,7 +171,7 @@ pub struct Generate_Handler {
 
 /// How an `import.meta.env` access was spelled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Env_Kind {
+pub enum Environment_Kind {
 	/// `import.meta.env` with no member access.
 	Bare,
 
@@ -187,9 +187,9 @@ pub enum Env_Kind {
 
 /// One `import.meta.env` access in stripped source.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Env_Access {
+pub struct Environment_Access {
 	/// Access shape.
-	pub Kind:Env_Kind,
+	pub Kind:Environment_Kind,
 
 	/// Key for dotted and bracketed-literal accesses.
 	pub Key:Option<String>,
@@ -225,7 +225,7 @@ pub struct Tier_Pick {
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Resolve_Flags {
 	/// `Env["__LAND_DEFINES__"]` appears.
-	pub Env_Land_Defines:bool,
+	pub Environment_Land_Defines:bool,
 
 	/// `DecodeBoundaryJSON(Raw)` appears.
 	pub Decode_Boundary_Raw:bool,
@@ -241,7 +241,7 @@ pub struct Resolve_Flags {
 
 	/// `Out[Row.Define] = JSON.stringify(Env[Row.Env] ?? Row.Default)`
 	/// appears.
-	pub Env_JSON:bool,
+	pub Environment_JSON:bool,
 }
 
 /// Flags read from the `define: { ... }` object of `astro.config.ts`.
@@ -911,7 +911,7 @@ pub fn Extract_Rust_Define_Table(
 		.map(|Each| {
 			Define_Row {
 				Define:Each.Define,
-				Env:Each.Env,
+				Environment:Each.Env,
 				Default:Each.Default,
 				Kind:Each.Kind,
 			}
@@ -1361,7 +1361,7 @@ fn Is_JSON_Stringify(Expr:&Expression<'_>, Name:&str) -> bool {
 	}
 }
 
-fn Is_Process_Env(Expr:&Expression<'_>) -> bool {
+fn Is_Process_Environment(Expr:&Expression<'_>) -> bool {
 	match Expr {
 		Expression::StaticMemberExpression(Member) => {
 			Member.property.name.as_str() == "env"
@@ -1369,14 +1369,14 @@ fn Is_Process_Env(Expr:&Expression<'_>) -> bool {
 		},
 
 		Expression::ParenthesizedExpression(Paren) => {
-			Is_Process_Env(&Paren.expression)
+			Is_Process_Environment(&Paren.expression)
 		},
 
 		_ => false,
 	}
 }
 
-fn Argument_Is_Process_Env(Arg:&Argument<'_>) -> bool {
+fn Argument_Is_Process_Environment(Arg:&Argument<'_>) -> bool {
 	match Arg {
 		Argument::StaticMemberExpression(Member) => {
 			Member.property.name.as_str() == "env"
@@ -1384,7 +1384,7 @@ fn Argument_Is_Process_Env(Arg:&Argument<'_>) -> bool {
 		},
 
 		Argument::ParenthesizedExpression(Paren) => {
-			Is_Process_Env(&Paren.expression)
+			Is_Process_Environment(&Paren.expression)
 		},
 
 		_ => false,
@@ -1396,7 +1396,7 @@ fn Argument_Is_Process_Env(Arg:&Argument<'_>) -> bool {
 /// `EnvironmentRegistry` projection), which is the sanctioned build-time
 /// environment reader.
 fn Argument_Is_Environment_Owner(Arg:&Argument<'_>) -> bool {
-	if Argument_Is_Process_Env(Arg) {
+	if Argument_Is_Process_Environment(Arg) {
 		return true;
 	}
 
@@ -1474,7 +1474,7 @@ impl<'a> Visit<'a> for Define_Table_Visitor {
 
 						let mut Define:Option<String> = None;
 
-						let mut Env:Option<String> = None;
+						let mut Environment:Option<String> = None;
 
 						let mut Default:Option<String> = None;
 
@@ -1510,7 +1510,7 @@ impl<'a> Visit<'a> for Define_Table_Visitor {
 							match Key {
 								"Define" => Define = Value,
 
-								"Env" => Env = Value,
+								"Env" => Environment = Value,
 
 								"Default" => Default = Value,
 
@@ -1522,14 +1522,14 @@ impl<'a> Visit<'a> for Define_Table_Visitor {
 
 						if let (
 							Some(Define),
-							Some(Env),
+							Some(Environment),
 							Some(Default),
 							Some(Kind),
-						) = (Define, Env, Default, Kind)
+						) = (Define, Environment, Default, Kind)
 						{
 							self.Rows.push(Define_Row {
 								Define,
-								Env,
+								Environment,
 								Default,
 								Kind,
 							});
@@ -1571,7 +1571,7 @@ pub fn Extract_Define_Table(Source:&str) -> Result<Vec<Define_Row>, String> {
 	}
 }
 
-struct Env_Visitor {
+struct Environment_Visitor {
 	Bases:Vec<usize>,
 
 	Dots:Vec<(usize, String)>,
@@ -1579,7 +1579,7 @@ struct Env_Visitor {
 	Brackets:Vec<(usize, Option<String>)>,
 }
 
-impl<'a> Visit<'a> for Env_Visitor {
+impl<'a> Visit<'a> for Environment_Visitor {
 	fn visit_static_member_expression(
 		&mut self,
 
@@ -1591,7 +1591,7 @@ impl<'a> Visit<'a> for Env_Visitor {
 			self.Bases.push(It.span.start as usize);
 		}
 
-		if let Some(Start) = Env_Base_Start(&It.object) {
+		if let Some(Start) = Environment_Base_Start(&It.object) {
 			self.Dots.push((Start, It.property.name.to_string()));
 		}
 
@@ -1603,7 +1603,7 @@ impl<'a> Visit<'a> for Env_Visitor {
 
 		It:&ComputedMemberExpression<'a>,
 	) {
-		if let Some(Start) = Env_Base_Start(&It.object) {
+		if let Some(Start) = Environment_Base_Start(&It.object) {
 			self.Brackets.push((
 				Start,
 				match &It.expression {
@@ -1620,10 +1620,10 @@ impl<'a> Visit<'a> for Env_Visitor {
 	}
 }
 
-fn Env_Base_Start(Expr:&Expression<'_>) -> Option<usize> {
+fn Environment_Base_Start(Expr:&Expression<'_>) -> Option<usize> {
 	match Expr {
 		Expression::ParenthesizedExpression(Paren) => {
-			Env_Base_Start(&Paren.expression)
+			Environment_Base_Start(&Paren.expression)
 		},
 
 		Expression::StaticMemberExpression(Member) => {
@@ -1641,11 +1641,11 @@ fn Env_Base_Start(Expr:&Expression<'_>) -> Option<usize> {
 }
 
 /// Find every `import.meta.env` access in parsed TypeScript/JavaScript.
-pub fn Extract_Import_Meta_Env(
+pub fn Extract_Import_Meta_Environment(
 	Source:&str,
 
 	File_Path:&str,
-) -> Result<Vec<Env_Access>, String> {
+) -> Result<Vec<Environment_Access>, String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed =
@@ -1658,18 +1658,18 @@ pub fn Extract_Import_Meta_Env(
 	}
 
 	let mut Visitor =
-		Env_Visitor { Bases:Vec::new(), Dots:Vec::new(), Brackets:Vec::new() };
+		Environment_Visitor { Bases:Vec::new(), Dots:Vec::new(), Brackets:Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Visitor);
 
-	let mut Accesses:Vec<Env_Access> = Vec::new();
+	let mut Accesses:Vec<Environment_Access> = Vec::new();
 
 	for Start in Visitor.Bases {
 		if let Some((_, Key)) =
 			Visitor.Dots.iter().find(|(Each, _)| *Each == Start)
 		{
-			Accesses.push(Env_Access {
-				Kind:Env_Kind::Dot,
+			Accesses.push(Environment_Access {
+				Kind:Environment_Kind::Dot,
 				Key:Some(Key.clone()),
 				Index:Start,
 			});
@@ -1682,16 +1682,16 @@ pub fn Extract_Import_Meta_Env(
 		{
 			match Key {
 				Some(Key) => {
-					Accesses.push(Env_Access {
-						Kind:Env_Kind::Bracket,
+					Accesses.push(Environment_Access {
+						Kind:Environment_Kind::Bracket,
 						Key:Some(Key.clone()),
 						Index:Start,
 					})
 				},
 
 				None => {
-					Accesses.push(Env_Access {
-						Kind:Env_Kind::Dynamic,
+					Accesses.push(Environment_Access {
+						Kind:Environment_Kind::Dynamic,
 						Key:None,
 						Index:Start,
 					})
@@ -1701,8 +1701,8 @@ pub fn Extract_Import_Meta_Env(
 			continue;
 		}
 
-		Accesses.push(Env_Access {
-			Kind:Env_Kind::Bare,
+		Accesses.push(Environment_Access {
+			Kind:Environment_Kind::Bare,
 			Key:None,
 			Index:Start,
 		});
@@ -1713,11 +1713,11 @@ pub fn Extract_Import_Meta_Env(
 	Ok(Accesses)
 }
 
-struct Process_Env_Visitor {
+struct Process_Environment_Visitor {
 	Offsets:Vec<usize>,
 }
 
-impl<'a> Visit<'a> for Process_Env_Visitor {
+impl<'a> Visit<'a> for Process_Environment_Visitor {
 	fn visit_static_member_expression(
 		&mut self,
 
@@ -1732,7 +1732,7 @@ impl<'a> Visit<'a> for Process_Env_Visitor {
 }
 
 /// Find every `process.env` access in parsed TypeScript/JavaScript.
-pub fn Extract_Process_Env(
+pub fn Extract_Process_Environment(
 	Source:&str,
 
 	File_Path:&str,
@@ -1748,7 +1748,7 @@ pub fn Extract_Process_Env(
 		return Err(format!("{File_Path}: {}", Messages.join("; ")));
 	}
 
-	let mut Visitor = Process_Env_Visitor { Offsets:Vec::new() };
+	let mut Visitor = Process_Environment_Visitor { Offsets:Vec::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Visitor);
 
@@ -2215,7 +2215,7 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 		if Is_Ident(&It.object, "Env") {
 			if let Expression::StringLiteral(Key) = &It.expression {
 				if Key.value.as_str() == Some("__LAND_DEFINES__") {
-					self.Flags.Env_Land_Defines = true;
+					self.Flags.Environment_Land_Defines = true;
 				}
 			}
 		}
@@ -2272,12 +2272,12 @@ impl<'a> Visit<'a> for Resolve_Visitor {
 								Some(Argument::LogicalExpression(Logical)) => {
 									if Logical.operator
 										== LogicalOperator::Coalesce
-										&& matches!(&Logical.left, Expression::ComputedMemberExpression(Env) if Is_Ident(&Env.object, "Env") && Is_Row_Member(&Env.expression, "Env"))
+										&& matches!(&Logical.left, Expression::ComputedMemberExpression(Environment) if Is_Ident(&Environment.object, "Env") && Is_Row_Member(&Environment.expression, "Env"))
 										&& Is_Row_Member(
 											&Logical.right,
 											"Default",
 										) {
-										self.Flags.Env_JSON = true;
+										self.Flags.Environment_JSON = true;
 									}
 								},
 

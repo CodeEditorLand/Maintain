@@ -2128,7 +2128,7 @@ fn Render(Derived:&Derived) -> String {
 			"export const MainThreadShapeRows: Readonly<Record<string, MainThreadShapeRow>> = {};",
 			JSON(&Value::Object(Derived.Shape_Rows.clone()))
 		),
-		"",
+		String::new(),
 		format!(
 			"export const MainThreadProtocolDigest: string = {};",
 			JSON(&Value::String(Derived.Protocol_Digest.clone()))

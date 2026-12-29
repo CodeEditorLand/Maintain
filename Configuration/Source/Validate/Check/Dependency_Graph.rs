@@ -79,7 +79,7 @@ pub const Baseline_Relative:&str =
 	"Element/Maintain/Configuration/Validate/Baseline/dependency-graph.json";
 
 /// Directories never descended into while scanning member sources.
-const Ignore_Dirs:&[&str] = &[
+const Ignore_Directories:&[&str] = &[
 	"Target",
 	"target",
 	"node_modules",
@@ -598,7 +598,7 @@ fn Collect_Usage(
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs"]),
 
-		Ignore_Dirs,
+		Ignore_Directories,
 
 		Ignore_File:None,
 

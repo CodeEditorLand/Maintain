@@ -43,7 +43,7 @@ use std::{path::Path, sync::OnceLock};
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Resolution::Route::{
-		Output::{Env_Pairs::Fn as Env_Pairs, Summary::Fn as Summary},
+		Output::{Environment_Pairs::Fn as Environment_Pairs, Summary::Fn as Summary},
 		Overlay::{
 			For_Overlay::Fn as For_Overlay,
 			Resolve_Overlay::Fn as Resolve_Overlay,

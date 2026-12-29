@@ -84,7 +84,7 @@ fn Fn() {
 
 		assert_eq!(Row.Rest, Rest, "{Profile} Rest");
 
-		let Pairs = Env_Pairs(&Row);
+		let Pairs = Environment_Pairs(&Row);
 
 		for Key in
 			["LandRoute", "LandPreset", "Variant", "Pack", "Boot", "Product"]
@@ -102,7 +102,7 @@ fn Fn() {
 use std::path::{Path, PathBuf};
 
 use LibraryMaintain::Build::Resolution::Route::{
-	Output::Env_Pairs::Fn as Env_Pairs,
+	Output::Environment_Pairs::Fn as Environment_Pairs,
 	Overlay::{
 		All_Overlays::Fn as All_Overlays,
 		For_Overlay::Fn as For_Overlay,

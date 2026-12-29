@@ -311,6 +311,8 @@ pub fn Derive(
 		);
 	}
 
+	drop(Base);
+
 	let Overrides:Vec<SurfaceRow> = Override_Map.into_values().collect();
 
 	let Digests = Digests {

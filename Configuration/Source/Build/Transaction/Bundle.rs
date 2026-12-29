@@ -27,7 +27,7 @@
 //!   and a safe `runtime.vscodeFileRoot` under that base (mechanism:
 //!   `Validate_Manifest` and `Safe_URL_Path`).
 //! - `MUST` pass the same request and output paths to Rest that the request
-//!   names (mechanism: `Request_Path`, `Out_Dir`).
+//!   names (mechanism: `Request_Path`, `Out_Directory`).
 //!
 //! ## Limits
 //!

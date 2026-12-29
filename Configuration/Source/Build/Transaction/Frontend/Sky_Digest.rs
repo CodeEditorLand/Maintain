@@ -110,11 +110,11 @@ fn Collect(Root:&std::path::Path, Dir:&std::path::Path, Out:&mut Vec<String>) {
 	for Entry in Entries.flatten() {
 		let Path = Entry.path();
 
-		let Is_Dir = std::fs::symlink_metadata(&Path)
+		let Is_Directory = std::fs::symlink_metadata(&Path)
 			.map(|Meta| Meta.is_dir())
 			.unwrap_or(false);
 
-		if Is_Dir {
+		if Is_Directory {
 			Collect(Root, &Path, Out);
 		} else if let Ok(Rel) = Path.strip_prefix(Root) {
 			Out.push(Hosted::Path::Slash::Fn(&Rel.to_string_lossy()));

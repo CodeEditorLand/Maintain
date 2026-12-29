@@ -74,13 +74,13 @@ fn Matches_Digest(At:&Path, Digest:&str) -> bool {
 pub(crate) fn Capture(
 	Dir:&Path,
 
-	Out_Dir:&Path,
+	Out_Directory:&Path,
 
 	Fingerprint:&str,
 
 	Manifest_Digest:&str,
 ) -> Option<Marker> {
-	let Text = std::fs::read_to_string(Out_Dir.join("manifest.json")).ok()?;
+	let Text = std::fs::read_to_string(Out_Directory.join("manifest.json")).ok()?;
 
 	if Digest_Of(Text.as_bytes()) != Manifest_Digest {
 		return None;
@@ -103,7 +103,7 @@ pub(crate) fn Capture(
 	let mut Files:Vec<File_Row> = Vec::with_capacity(Rows.len());
 
 	for (Path, Digest) in Rows {
-		let Bytes = std::fs::read(Out_Dir.join(&Path)).ok()?;
+		let Bytes = std::fs::read(Out_Directory.join(&Path)).ok()?;
 
 		if Digest_Of(&Bytes) != Digest {
 			return None;
@@ -132,17 +132,17 @@ pub(crate) fn Capture(
 pub(crate) fn Restore(
 	Dir:&Path,
 
-	Out_Dir:&Path,
+	Out_Directory:&Path,
 
 	Marker:&Marker,
 ) -> Option<usize> {
-	std::fs::create_dir_all(Out_Dir).ok()?;
+	std::fs::create_dir_all(Out_Directory).ok()?;
 
 	let Blobs = Dir.join("blobs");
 
 	let mut Restored = 0usize;
 
-	let Manifest_At = Out_Dir.join("manifest.json");
+	let Manifest_At = Out_Directory.join("manifest.json");
 
 	if !Matches_Digest(&Manifest_At, &Marker.Manifest) {
 		Hosted::File::WriteAtomicBytes::Fn(
@@ -162,7 +162,7 @@ pub(crate) fn Restore(
 			return None;
 		}
 
-		let At = Out_Dir.join(&Each.Path);
+		let At = Out_Directory.join(&Each.Path);
 
 		if Matches(&At, Each.Size, &Each.Digest) {
 			continue;

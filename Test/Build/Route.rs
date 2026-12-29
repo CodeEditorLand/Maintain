@@ -22,7 +22,7 @@
 //!   WorkerBrowser/R23/Bundled-Browser/browser/Boot; debug-bundled-all ->
 //!   Bundled/R14/Bundled-Workbench/four packs/Boot; web-browser ->
 //!   ServerBrowser/R1/Browser/Server; debug-mountain -> Sidecar/R3.
-//! - `Env_Pairs` carries `LandRoute`, `LandPreset`, `Variant`, `Pack`, `Boot`,
+//! - `Environment_Pairs` carries `LandRoute`, `LandPreset`, `Variant`, `Pack`, `Boot`,
 //!   `Product`.
 //! - `For_Overlay` maps `Bundled` to the Bundled preset row and keeps the
 //!   tier-only overlays with `Preset: None`; an unknown profile/overlay is

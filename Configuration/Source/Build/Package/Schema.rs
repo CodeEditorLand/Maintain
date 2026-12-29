@@ -100,7 +100,7 @@ pub struct Plan_Metadata {
 
 	/// The compiled artifact output directory relative to the Land root.
 	#[serde(rename = "outDir")]
-	pub Out_Dir:String,
+	pub Out_Directory:String,
 
 	/// The package staging path relative to the package root.
 	#[serde(rename = "staging")]
@@ -171,7 +171,7 @@ impl Plan_Metadata {
 
 			Icon:Plan.Icon.clone(),
 
-			Out_Dir:Plan.Out_Dir.clone(),
+			Out_Directory:Plan.Out_Directory.clone(),
 
 			Staging:Plan.Staging.clone(),
 
@@ -450,7 +450,7 @@ pub struct Package_Manifest {
 
 	/// The compiled artifact output directory relative to the Land root.
 	#[serde(rename = "outDir", default)]
-	pub Out_Dir:String,
+	pub Out_Directory:String,
 
 	/// The package staging path relative to the package root.
 	#[serde(rename = "staging", default)]

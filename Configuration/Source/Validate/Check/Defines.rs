@@ -76,7 +76,7 @@ struct Client_Tree {
 
 	Extensions:&'static [&'static str],
 
-	Forbid_Process_Env:bool,
+	Forbid_Process_Environment:bool,
 }
 
 const Client_Trees:&[Client_Tree] = &[
@@ -85,21 +85,21 @@ const Client_Trees:&[Client_Tree] = &[
 
 		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs", ".astro"],
 
-		Forbid_Process_Env:true,
+		Forbid_Process_Environment:true,
 	},
 	Client_Tree {
 		Directory:"Element/Wind/Source",
 
 		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs"],
 
-		Forbid_Process_Env:false,
+		Forbid_Process_Environment:false,
 	},
 	Client_Tree {
 		Directory:"Element/Worker/Source",
 
 		Extensions:&[".ts", ".tsx", ".js", ".jsx", ".mjs"],
 
-		Forbid_Process_Env:false,
+		Forbid_Process_Environment:false,
 	},
 ];
 
@@ -170,7 +170,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Ts_Entries:Vec<Parse::Define_Row> = Vec::new();
 
-	let mut Env_Keys:std::collections::BTreeSet<String> =
+	let mut Environment_Keys:std::collections::BTreeSet<String> =
 		std::collections::BTreeSet::new();
 
 	if !Is_File(&Rust_Table_Path) {
@@ -237,10 +237,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			for Entry in &Ts_Entries {
 				if let Some(Key) = Entry.Define.strip_prefix("import.meta.env.")
 				{
-					Env_Keys.insert(Key.to_string());
+					Environment_Keys.insert(Key.to_string());
 				}
 
-				Env_Keys.insert(Entry.Env.clone());
+				Environment_Keys.insert(Entry.Environment.clone());
 			}
 
 			let Rust_Map:std::collections::BTreeMap<&str, &Parse::Define_Row> =
@@ -275,7 +275,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				};
 
 				for (Field, Rust_Value, Ts_Value) in [
-					("Env", &Rust_Row.Env, &Ts_Row.Env),
+					("Env", &Rust_Row.Environment, &Ts_Row.Environment),
 					("Default", &Rust_Row.Default, &Ts_Row.Default),
 					("Kind", &Rust_Row.Kind, &Ts_Row.Kind),
 				] {
@@ -321,7 +321,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Report.Check(
 				"ResolveDefines passes __LAND_DEFINES__ through verbatim via DecodeBoundaryJSON",
 
-				Flags.Env_Land_Defines && Flags.Decode_Boundary_Raw,
+				Flags.Environment_Land_Defines && Flags.Decode_Boundary_Raw,
 
 				"",
 			);
@@ -347,7 +347,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Report.Check(
 				"ResolveDefines emits Env defines as JSON.stringify(Env[Row.Env] ?? Row.Default)",
 
-				Flags.Env_JSON,
+				Flags.Environment_JSON,
 
 				"",
 			);
@@ -436,10 +436,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- 3. Client modules: no runtime env reads --------------------------
 
-	let mut Allowed_Env_Keys:std::collections::BTreeSet<String> =
+	let mut Allowed_Environment_Keys:std::collections::BTreeSet<String> =
 		Vite_Builtins.iter().map(|Each| Each.to_string()).collect();
 
-	Allowed_Env_Keys.extend(Env_Keys.iter().cloned());
+	Allowed_Environment_Keys.extend(Environment_Keys.iter().cloned());
 
 	let mut Scanned_Files:usize = 0;
 
@@ -457,7 +457,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(Tree.Extensions),
 
-			Ignore_Dirs:&[
+			Ignore_Directories:&[
 				"Target",
 				"node_modules",
 				"Generated",
@@ -497,7 +497,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Scanned_Files += 1;
 
-			if Tree.Forbid_Process_Env {
+			if Tree.Forbid_Process_Environment {
 				let Relative_To_Tree = Relative
 					.strip_prefix("Element/Sky/")
 					.unwrap_or(Relative.as_str());
@@ -506,7 +506,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					.iter()
 					.any(|Prefix| Relative_To_Tree.starts_with(Prefix))
 				{
-					match Parse::Extract_Process_Env(&Parse_Text, &Parse_Path) {
+					match Parse::Extract_Process_Environment(&Parse_Text, &Parse_Path) {
 						Ok(Offsets) => {
 							for Offset in Offsets {
 								Violations.push(format!(
@@ -526,7 +526,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				}
 			}
 
-			match Parse::Extract_Import_Meta_Env(&Parse_Text, &Parse_Path) {
+			match Parse::Extract_Import_Meta_Environment(&Parse_Text, &Parse_Path) {
 				Ok(Accesses) => {
 					for Access in Accesses {
 						let Where = format!(
@@ -535,27 +535,27 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						);
 
 						match Access.Kind {
-							Parse::Env_Kind::Bracket => Violations.push(format!(
+							Parse::Environment_Kind::Bracket => Violations.push(format!(
 								"{Where} bracket import.meta.env[\"{}\"] is forbidden; use a dotted define key",
 
 								Access.Key.unwrap_or_default()
 							)),
 
-							Parse::Env_Kind::Dynamic => Violations.push(format!(
+							Parse::Environment_Kind::Dynamic => Violations.push(format!(
 								"{Where} dynamic import.meta.env[expr] is forbidden; use a statically substituted key"
 							)),
 
-							Parse::Env_Kind::Dot => {
+							Parse::Environment_Kind::Dot => {
 								let Key = Access.Key.unwrap_or_default();
 
-								if !Allowed_Env_Keys.contains(&Key) && !Is_Tier_Key(&Key) {
+								if !Allowed_Environment_Keys.contains(&Key) && !Is_Tier_Key(&Key) {
 									Violations.push(format!(
 										"{Where} import.meta.env.{Key} is not a build-time define, Vite built-in or Tier<Capability>"
 									));
 								}
 							},
 
-							Parse::Env_Kind::Bare => {},
+							Parse::Environment_Kind::Bare => {},
 						}
 					}
 				},
@@ -609,7 +609,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(Tree.Extensions),
 
-			Ignore_Dirs:&[
+			Ignore_Directories:&[
 				"Target",
 				"node_modules",
 				"Generated",
@@ -703,7 +703,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Ts_Entries.len(),
 
-			Env_Keys.len()
+			Environment_Keys.len()
 		),
 	);
 

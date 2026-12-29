@@ -119,7 +119,7 @@ const TS_Extensions:&[&str] =
 	&[".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".js", ".jsx"];
 
 /// Directory names never scanned.
-const Ignore_Dirs:&[&str] = &[
+const Ignore_Directories:&[&str] = &[
 	"Target",
 	"target",
 	"node_modules",
@@ -545,7 +545,7 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 	let TypeScript_Options = Walk_Options {
 		Extensions:Some(TS_Extensions),
 
-		Ignore_Dirs,
+		Ignore_Directories,
 
 		Ignore_File:Some(&Ignore_TypeScript),
 
@@ -585,7 +585,7 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 	let Rust_Options = Walk_Options {
 		Extensions:Some(&[".rs"]),
 
-		Ignore_Dirs,
+		Ignore_Directories,
 
 		Ignore_File:Some(&Ignore_Rust),
 

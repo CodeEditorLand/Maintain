@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Run::Fn(Root, Request, Out_Dir, Out_Rel, Generator, Env, Full,
+//! - `Run::Fn(Root, Request, Out_Directory, Out_Rel, Generator, Env, Full,
 //!   Validate)`: with `LAND_REACTOR_BUILD=1`, computes a content fingerprint
 //!   over the bundle stage inputs (`Fingerprint`: the request document, the
 //!   resolved bundle-shaping environment and the Rest generator binary's
@@ -52,12 +52,12 @@
 //!   caller before the request is written.
 //! - Output validity is Rest's manifest plus the SHA-256 of every listed file
 //!   and of the manifest text itself, not a fresh scan of unlisted files in
-//!   `Out_Dir`; Rest publishes `Out_Dir` atomically, so an unlisted extra file
+//!   `Out_Directory`; Rest publishes `Out_Directory` atomically, so an unlisted extra file
 //!   is ignored. Missing or altered listed files and manifest are repaired from
 //!   verified blobs.
 //! - Repairs write output files through a sibling temp and remove it on
 //!   failure; a crash between write and rename can leave one hidden temp file
-//!   in `Out_Dir`, which the next full Rest publish replaces.
+//!   in `Out_Directory`, which the next full Rest publish replaces.
 //! - Records are content-addressed and written atomically through the shared
 //!   manager; the manager's lock guards only collection/refresh. Each run holds
 //!   an advisory slot lease so concurrent collection never evicts the entry

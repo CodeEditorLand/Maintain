@@ -1,4 +1,4 @@
-//! # Gate::Check::Surface::Build_Env_Read_Check: ratchet runtime reads of build/profile env keys and raw environment reads
+//! # Gate::Check::Surface::Build_Environment_Read_Check: ratchet runtime reads of build/profile env keys and raw environment reads
 //!
 //! ## Contract
 //!
@@ -627,7 +627,7 @@ fn Visit(
 		if Relative.contains("Mountain/Configuration/Build/")
 			|| Relative
 				== "Element/Maintain/Configuration/Source/Gate/Check/Surface/\
-				    Build_Env_Read_Check.rs"
+				    Build_Environment_Read_Check.rs"
 		{
 			continue;
 		}
@@ -749,7 +749,7 @@ pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs"]),
 
-		Ignore_Dirs:RAW_IGNORE_DIRS,
+		Ignore_Directories:RAW_IGNORE_DIRS,
 
 		Ignore_File:None,
 
@@ -920,7 +920,7 @@ mod Test {
 	/// The live tree matches the ratchet: no unallowlisted runtime read of a
 	/// build/profile key, and no stale allowlist row.
 	#[test]
-	fn tree_matches_the_build_env_read_ratchet() {
+	fn tree_matches_the_build_environment_read_ratchet() {
 		let Root =
 			std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
 

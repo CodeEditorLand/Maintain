@@ -98,7 +98,7 @@ fn Sample_Request() -> Request {
 
 		Entry:"workbench".to_string(),
 
-		Out_Dir:"Element/Rest/Target/Bundle".to_string(),
+		Out_Directory:"Element/Rest/Target/Bundle".to_string(),
 
 		Base_URL:"/RestBundle/electron/".to_string(),
 
@@ -127,16 +127,16 @@ fn Sample_Env() -> HashMap<String, String> {
 
 /// Write a synthetic Rest bundle: two chunks plus a manifest listing them,
 /// returning the manifest digest.
-fn Write_Bundle(Out_Dir:&Path, Tag:&str) -> String {
-	std::fs::create_dir_all(Out_Dir.join("chunks")).expect("bundle dirs");
+fn Write_Bundle(Out_Directory:&Path, Tag:&str) -> String {
+	std::fs::create_dir_all(Out_Directory.join("chunks")).expect("bundle dirs");
 
 	let App = format!("console.log(\"{Tag}\");\n");
 
 	let Other = format!("export const Other = \"{Tag}\";\n");
 
-	std::fs::write(Out_Dir.join("chunks/app.js"), &App).expect("app");
+	std::fs::write(Out_Directory.join("chunks/app.js"), &App).expect("app");
 
-	std::fs::write(Out_Dir.join("chunks/other.js"), &Other).expect("other");
+	std::fs::write(Out_Directory.join("chunks/other.js"), &Other).expect("other");
 
 	let App_Digest = Outputs::Digest_Of(App.as_bytes());
 
@@ -149,15 +149,15 @@ fn Write_Bundle(Out_Dir:&Path, Tag:&str) -> String {
 		 \"chunks/app.js\"}}\n"
 	);
 
-	std::fs::write(Out_Dir.join("manifest.json"), &Manifest).expect("manifest");
+	std::fs::write(Out_Directory.join("manifest.json"), &Manifest).expect("manifest");
 
 	Outputs::Digest_Of(Manifest.as_bytes())
 }
 
 /// A synthetic validator: the manifest exists, every listed file matches its
 /// recorded SHA-256, and the manifest text digest is returned.
-fn Check_Outputs(Out_Dir:&Path) -> Result<String, String> {
-	let Text = std::fs::read_to_string(Out_Dir.join("manifest.json"))
+fn Check_Outputs(Out_Directory:&Path) -> Result<String, String> {
+	let Text = std::fs::read_to_string(Out_Directory.join("manifest.json"))
 		.map_err(|Each| format!("manifest: {Each}"))?;
 
 	let Rows = Outputs::Manifest_Files(&Text)
@@ -165,7 +165,7 @@ fn Check_Outputs(Out_Dir:&Path) -> Result<String, String> {
 
 	for (Path, Digest) in Rows {
 		if Outputs::Digest_Of(
-			&std::fs::read(Out_Dir.join(&Path))
+			&std::fs::read(Out_Directory.join(&Path))
 				.map_err(|Each| format!("file {Path}: {Each}"))?,
 		) != Digest
 		{
@@ -514,7 +514,7 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	let Request = Sample_Request();
 
-	let Out_Dir = Temp.Path(OUT_REL);
+	let Out_Directory = Temp.Path(OUT_REL);
 
 	let Env = Sample_Env();
 
@@ -527,16 +527,16 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 			Fn_With(
 				&Context,
 				Req,
-				&Out_Dir,
+				&Out_Directory,
 				OUT_REL,
 				Gen,
 				Env_Arg,
 				|| {
 					Full.fetch_add(1, Ordering::SeqCst);
 
-					Ok::<String, String>(Write_Bundle(&Out_Dir, "v1"))
+					Ok::<String, String>(Write_Bundle(&Out_Directory, "v1"))
 				},
-				|| Check_Outputs(&Out_Dir),
+				|| Check_Outputs(&Out_Directory),
 			)
 		};
 
@@ -547,7 +547,7 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(1, Full.load(Ordering::SeqCst));
 
-	let First = Check_Outputs(&Out_Dir).expect("outputs");
+	let First = Check_Outputs(&Out_Directory).expect("outputs");
 
 	assert_eq!(
 		Ok(First.clone()),
@@ -563,7 +563,7 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(1, Before.Misses);
 
-	std::fs::remove_file(Out_Dir.join("chunks/app.js")).expect("remove app");
+	std::fs::remove_file(Out_Directory.join("chunks/app.js")).expect("remove app");
 
 	assert_eq!(
 		Ok(First.clone()),
@@ -575,11 +575,11 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(
 		"console.log(\"v1\");\n".to_string(),
-		std::fs::read_to_string(Out_Dir.join("chunks/app.js"))
+		std::fs::read_to_string(Out_Directory.join("chunks/app.js"))
 			.expect("restored app")
 	);
 
-	std::fs::write(Out_Dir.join("chunks/other.js"), "tampered\n")
+	std::fs::write(Out_Directory.join("chunks/other.js"), "tampered\n")
 		.expect("tamper");
 
 	assert_eq!(
@@ -592,7 +592,7 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(2, Context.Counters.Snapshot().Repairs);
 
-	std::fs::remove_file(Out_Dir.join("manifest.json"))
+	std::fs::remove_file(Out_Directory.join("manifest.json"))
 		.expect("remove manifest");
 
 	assert_eq!(
@@ -656,7 +656,7 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 	let Request = Sample_Request();
 
-	let Out_Dir = Temp.Path(OUT_REL);
+	let Out_Directory = Temp.Path(OUT_REL);
 
 	let Env = Sample_Env();
 
@@ -667,12 +667,12 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 		Fn_With::<String>(
 			&Context,
 			&Request,
-			&Out_Dir,
+			&Out_Directory,
 			OUT_REL,
 			Some(&Generator),
 			&Env,
 			|| Err("rest failed".to_string()),
-			|| Check_Outputs(&Out_Dir),
+			|| Check_Outputs(&Out_Directory),
 		)
 	);
 
@@ -686,12 +686,12 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 		Fn_With::<String>(
 			&Context,
 			&Request,
-			&Out_Dir,
+			&Out_Directory,
 			OUT_REL,
 			Some(&Generator),
 			&Env,
-			|| Ok(Write_Bundle(&Out_Dir, "v1")),
-			|| Check_Outputs(&Out_Dir),
+			|| Ok(Write_Bundle(&Out_Directory, "v1")),
+			|| Check_Outputs(&Out_Directory),
 		)
 		.is_ok()
 	);
@@ -705,7 +705,7 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 		.find(|Each| Each.Path == "chunks/app.js")
 		.expect("app row");
 
-	std::fs::remove_file(Out_Dir.join("chunks/app.js")).expect("remove app");
+	std::fs::remove_file(Out_Directory.join("chunks/app.js")).expect("remove app");
 
 	std::fs::remove_file(Context.Dir.join("blobs").join(&App.Digest))
 		.expect("remove blob");
@@ -717,7 +717,7 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 		Fn_With::<String>(
 			&Context,
 			&Request,
-			&Out_Dir,
+			&Out_Directory,
 			OUT_REL,
 			Some(&Generator),
 			&Env,
@@ -726,7 +726,7 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 
 				Err("rest failed again".to_string())
 			},
-			|| Check_Outputs(&Out_Dir),
+			|| Check_Outputs(&Out_Directory),
 		)
 	);
 
@@ -745,16 +745,16 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 		Fn_With::<String>(
 			&Context,
 			&Request,
-			&Out_Dir,
+			&Out_Directory,
 			OUT_REL,
 			Some(&Generator),
 			&Env,
 			|| {
 				Full.fetch_add(1, Ordering::SeqCst);
 
-				Ok(Write_Bundle(&Out_Dir, "v1"))
+				Ok(Write_Bundle(&Out_Directory, "v1"))
 			},
-			|| Check_Outputs(&Out_Dir),
+			|| Check_Outputs(&Out_Directory),
 		)
 		.is_ok()
 	);
@@ -943,7 +943,7 @@ fn Disabled_Run_Calls_Full_Without_Cache() {
 
 	let Request = Sample_Request();
 
-	let Out_Dir = Temp.Path(OUT_REL);
+	let Out_Directory = Temp.Path(OUT_REL);
 
 	let Env = Sample_Env();
 
@@ -955,16 +955,16 @@ fn Disabled_Run_Calls_Full_Without_Cache() {
 		Run::Fn(
 			&Temp.Root,
 			&Request,
-			&Out_Dir,
+			&Out_Directory,
 			OUT_REL,
 			Some(&Generator),
 			&Env,
 			|| {
 				Full.fetch_add(1, Ordering::SeqCst);
 
-				Ok::<String, String>(Write_Bundle(&Out_Dir, "v1"))
+				Ok::<String, String>(Write_Bundle(&Out_Directory, "v1"))
 			},
-			|| Check_Outputs(&Out_Dir),
+			|| Check_Outputs(&Out_Directory),
 		)
 		.is_ok()
 	);

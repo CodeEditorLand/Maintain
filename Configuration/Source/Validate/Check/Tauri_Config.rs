@@ -283,7 +283,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs"]),
 
-		Ignore_Dirs:&["Target", "node_modules", "Generated", "Test"],
+		Ignore_Directories:&["Target", "node_modules", "Generated", "Test"],
 
 		Ignore_File:None,
 

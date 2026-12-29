@@ -1305,7 +1305,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Contract_Invariant,
 
-			Statement:"First-party names use canonical acronym casing and only ratcheted legacy violations remain.",
+			Statement:"First-party source and generator-emitted names use canonical acronym casing, full words and present-tense action verbs; only ratcheted legacy violations remain.",
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Acronym_Naming.rs",
 
@@ -1324,6 +1324,18 @@ pub fn Rows() -> &'static [Row] {
 					VALIDATE_TESTS,
 					"acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
 				),
+				Test(
+					VALIDATE_TESTS,
+					"naming_full_words_flag_abbreviations_and_action_names_with_boundaries",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"naming_scan_flags_abbreviations_and_action_names_but_preserves_language_names",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline",
+				),
 			],
 
 			Vitest_Tests:&[],
@@ -1332,9 +1344,14 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
-			)],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#acronym_naming_ratchet_reports_only_words_absent_from_the_baseline",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline",
+				),
+			],
 		},
 		Row {
 			ID:"contract.test-applicability",
@@ -1491,27 +1508,27 @@ pub fn Rows() -> &'static [Row] {
 					"build_script_watches_the_resolved_profile_keys",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs",
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
 					"build_keys_are_classified",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs",
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
 					"allowlist_rows_are_unique_and_justified",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs",
-					"tree_matches_the_build_env_read_ratchet",
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
+					"tree_matches_the_build_environment_read_ratchet",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs",
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
 					"mountain_profile_reads_use_the_resolved_environment",
 				),
 				Test(
 					VALIDATE_TESTS,
-					"build_env_read_ratchet_flags_unallowlisted_and_stale_build_reads",
+					"build_environment_read_ratchet_flags_unallowlisted_and_stale_build_reads",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs",
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
 					"area_baseline_flags_new_raw_reads_and_below_baseline_areas",
 				),
 			],
@@ -1530,10 +1547,10 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Test/Validate.rs#environment_registry_ratchets_known_areas_below_baseline",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#build_env_read_ratchet_flags_unallowlisted_and_stale_build_reads",
+					"Element/Maintain/Test/Validate.rs#build_environment_read_ratchet_flags_unallowlisted_and_stale_build_reads",
 				),
 				Unit_Control(
-					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs#area_baseline_flags_new_raw_reads_and_below_baseline_areas",
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs#area_baseline_flags_new_raw_reads_and_below_baseline_areas",
 				),
 			],
 		},
@@ -2638,7 +2655,7 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 			Name:"BuildEnvReadCheck",
 
 			Inputs:&[
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs"),
 				Declare_File("Element"),
 				Declare_File("Substrate"),
 			],

@@ -105,13 +105,13 @@ pub fn List_Directory(Directory:&Path) -> Vec<(String, bool, bool)> {
 	for Entry in Reader.flatten() {
 		let Name = Entry.file_name().to_string_lossy().into_owned();
 
-		let (Is_Dir, Is_File) = match Entry.file_type() {
+		let (Is_Directory, Is_File) = match Entry.file_type() {
 			Ok(File_Type) => (File_Type.is_dir(), File_Type.is_file()),
 
 			Err(_) => (false, false),
 		};
 
-		Out.push((Name, Is_Dir, Is_File));
+		Out.push((Name, Is_Directory, Is_File));
 	}
 
 	Out.sort_by(|A, B| A.0.cmp(&B.0));
@@ -125,7 +125,7 @@ pub struct Walk_Options<'a> {
 	pub Extensions:Option<&'a [&'a str]>,
 
 	/// Directory names never descended into.
-	pub Ignore_Dirs:&'a [&'a str],
+	pub Ignore_Directories:&'a [&'a str],
 
 	/// Optional predicate on the file name.
 	pub Ignore_File:Option<&'a dyn Fn(&str) -> bool>,
@@ -140,7 +140,7 @@ impl<'a> Walk_Options<'a> {
 		Self {
 			Extensions:None,
 
-			Ignore_Dirs:Default_Ignore_Dirs(),
+			Ignore_Directories:Default_Ignore_Directories(),
 
 			Ignore_File:None,
 
@@ -150,7 +150,7 @@ impl<'a> Walk_Options<'a> {
 }
 
 /// Directory names never descended into unless a caller overrides them.
-pub fn Default_Ignore_Dirs() -> &'static [&'static str] {
+pub fn Default_Ignore_Directories() -> &'static [&'static str] {
 	&["Target", "node_modules", ".git", ".turbo", ".astro", "dist", "coverage"]
 }
 
@@ -180,26 +180,26 @@ fn Visit(
 
 		let Path = Entry.path();
 
-		let (Is_Dir, Is_File) = match Entry.file_type() {
+		let (Is_Directory, Is_File) = match Entry.file_type() {
 			Ok(File_Type) => (File_Type.is_dir(), File_Type.is_file()),
 
 			Err(_) => continue,
 		};
 
-		Entries.push((Name, Path, Is_Dir, Is_File));
+		Entries.push((Name, Path, Is_Directory, Is_File));
 	}
 
 	Entries.sort_by(|A, B| A.0.cmp(&B.0));
 
-	for (Name, Path, Is_Dir, Is_File) in Entries {
+	for (Name, Path, Is_Directory, Is_File) in Entries {
 		let Relative_Path = match Relative_Directory.is_empty() {
 			true => Name.clone(),
 
 			false => format!("{Relative_Directory}/{Name}"),
 		};
 
-		if Is_Dir {
-			if Options.Ignore_Dirs.iter().any(|Each| *Each == Name) {
+		if Is_Directory {
+			if Options.Ignore_Directories.iter().any(|Each| *Each == Name) {
 				continue;
 			}
 

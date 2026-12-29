@@ -1276,7 +1276,7 @@ pub enum Enum {
 
 		/// The directory the suite reads.
 		#[arg(long = "Dir", alias = "dir")]
-		Dir:Option<String>,
+		Directory:Option<String>,
 
 		/// Maximum total bytes read by the suite.
 		#[arg(long = "MaxTotalBytes", alias = "maxtotalbytes")]

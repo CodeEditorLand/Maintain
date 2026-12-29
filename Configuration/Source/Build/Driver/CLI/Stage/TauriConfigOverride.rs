@@ -39,7 +39,7 @@ pub(crate) fn Fn(
 
 	// The generated route profile descriptor owns the compiler profile. The
 	// resolved environment publishes that generated name as `LandBundleProfile`
-	// (from `Build::Contract::Decision::Env_Pairs`); `Profile` is accepted for
+	// (from `Build::Contract::Decision::Environment_Pairs`); `Profile` is accepted for
 	// a caller that names the profile directly. Only a custom profile without
 	// a descriptor falls back to the name/`NODE_ENV` heuristic. One shared
 	// predicate keeps this override, the export tier and the Rest build stage

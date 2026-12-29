@@ -575,7 +575,7 @@ fn Hit_Skips_Execute_And_Replays_Directives() {
 }
 
 #[test]
-fn Hit_Repairs_Missing_And_Tampered_Outputs_And_New_Out_Dir() {
+fn Hit_Repairs_Missing_And_Tampered_Outputs_And_New_Out_Directory() {
 	let Temp = Temp::New("repair");
 
 	let (Context, Knowledge) = Fixture(&Temp);

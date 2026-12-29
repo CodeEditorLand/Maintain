@@ -2,7 +2,7 @@
 
 /// Validate the manifest schema, files, hashes and entry, returning its digest.
 pub(crate) fn Fn(
-	Out_Dir:&Path,
+	Out_Directory:&Path,
 
 	Manifest_Path:&Path,
 
@@ -80,7 +80,7 @@ pub(crate) fn Fn(
 				))
 			})?;
 
-		let At = Out_Dir.join(Relative);
+		let At = Out_Directory.join(Relative);
 
 		if !At.is_file() {
 			return Err(Enum::Refused(format!(
@@ -121,7 +121,7 @@ pub(crate) fn Fn(
 		)));
 	}
 
-	let Entry_Path = Out_Dir.join(Entry);
+	let Entry_Path = Out_Directory.join(Entry);
 
 	if !Entry_Path.is_file() {
 		return Err(Enum::Refused(format!(

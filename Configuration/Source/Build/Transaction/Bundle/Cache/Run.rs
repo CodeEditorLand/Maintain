@@ -219,7 +219,7 @@ pub(crate) fn Fn<E>(
 
 	Request:&Request,
 
-	Out_Dir:&Path,
+	Out_Directory:&Path,
 
 	Out_Rel:&str,
 
@@ -246,7 +246,7 @@ pub(crate) fn Fn<E>(
 		let Context = Context::Of(Root);
 
 		Fn_With_Decision(
-			&Context, Request, Out_Dir, Out_Rel, Generator, Env, Full, Validate,
+			&Context, Request, Out_Directory, Out_Rel, Generator, Env, Full, Validate,
 		)
 	});
 
@@ -305,7 +305,7 @@ pub(crate) fn Fn_With<E>(
 
 	Request:&Request,
 
-	Out_Dir:&Path,
+	Out_Directory:&Path,
 
 	Out_Rel:&str,
 
@@ -318,7 +318,7 @@ pub(crate) fn Fn_With<E>(
 	Validate:impl Fn() -> Result<String, E>,
 ) -> Result<String, E> {
 	Fn_With_Decision(
-		Context, Request, Out_Dir, Out_Rel, Generator, Env, Full, Validate,
+		Context, Request, Out_Directory, Out_Rel, Generator, Env, Full, Validate,
 	)
 	.0
 }
@@ -329,7 +329,7 @@ fn Fn_With_Decision<E>(
 
 	Request:&Request,
 
-	Out_Dir:&Path,
+	Out_Directory:&Path,
 
 	Out_Rel:&str,
 
@@ -393,7 +393,7 @@ fn Fn_With_Decision<E>(
 			}
 		}
 
-		if let Some(Restored) = Outputs::Restore(&Context.Dir, Out_Dir, Seen) {
+		if let Some(Restored) = Outputs::Restore(&Context.Dir, Out_Directory, Seen) {
 			if Restored > 0 {
 				if let Ok(Digest) = Validate() {
 					if Digest == Seen.Manifest {
@@ -462,7 +462,7 @@ fn Fn_With_Decision<E>(
 		},
 	};
 
-	match Outputs::Capture(&Context.Dir, Out_Dir, &Fingerprint, &Digest) {
+	match Outputs::Capture(&Context.Dir, Out_Directory, &Fingerprint, &Digest) {
 		Some(Recorded) => {
 			let (Written, Temps) =
 				Marker::Write(&Context.Dir, &Recorded, Context.Temp_Grace);

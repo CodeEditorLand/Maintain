@@ -1,4 +1,4 @@
-//! # Build::Contract::Decision::Env_Pairs: The `LandBundle*` environment pairs for a resolved plan row.
+//! # Build::Contract::Decision::Environment_Pairs: The `LandBundle*` environment pairs for a resolved plan row.
 
 /// The `LandBundle*` environment pairs for a resolved plan row.
 pub fn Fn(Plan:&Struct) -> Vec<(&'static str, String)> {
@@ -36,4 +36,4 @@ use crate::{
 		Variant_Plan::Fn as Variant_Plan,
 	},
 };
-use self::Fn as Env_Pairs;
+use self::Fn as Environment_Pairs;

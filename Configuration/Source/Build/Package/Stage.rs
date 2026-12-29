@@ -444,7 +444,7 @@ fn Configuration(
 		("executable", Executable),
 		("node", Source.Node.Name.as_str()),
 		("staging", Plan.Staging.as_str()),
-		("outDir", Plan.Out_Dir.as_str()),
+		("outDir", Plan.Out_Directory.as_str()),
 		("shell", Plan.Shell.as_str()),
 		("cargoProfile", Plan.Cargo_Profile.as_str()),
 	])

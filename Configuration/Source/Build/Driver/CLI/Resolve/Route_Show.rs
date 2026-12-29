@@ -190,7 +190,7 @@ pub(crate) fn Print_Plan(Context:&Plan_Context, Indent:&str) {
 
 	println!("{Indent}Icon: {}", Plan.Icon);
 
-	println!("{Indent}OutDir: {}", Plan.Out_Dir);
+	println!("{Indent}OutDir: {}", Plan.Out_Directory);
 
 	println!("{Indent}Staging: {}", Plan.Staging);
 

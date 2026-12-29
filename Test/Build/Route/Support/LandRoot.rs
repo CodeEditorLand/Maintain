@@ -7,7 +7,7 @@ pub(crate) fn Fn() -> PathBuf {
 use std::path::{Path, PathBuf};
 
 use LibraryMaintain::Build::Resolution::Route::{
-	Output::Env_Pairs::Fn as Env_Pairs,
+	Output::Environment_Pairs::Fn as Environment_Pairs,
 	Overlay::{
 		All_Overlays::Fn as All_Overlays,
 		For_Overlay::Fn as For_Overlay,

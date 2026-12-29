@@ -321,7 +321,7 @@ pub fn Build_Manifest(
 
 		Air_Features:Plan.Air_Features.clone(),
 
-		Out_Dir:Plan.Out_Dir.clone(),
+		Out_Directory:Plan.Out_Directory.clone(),
 
 		Staging:Plan.Staging.clone(),
 

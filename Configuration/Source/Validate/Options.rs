@@ -47,7 +47,7 @@ pub struct Struct {
 	pub Only:Option<Vec<String>>,
 
 	/// Explicit built-output directory for the bundle DCE scan.
-	pub Dir:Option<String>,
+	pub Directory:Option<String>,
 
 	/// Total JS budget in bytes, raw flag text.
 	pub Max_Total_Bytes:Option<String>,

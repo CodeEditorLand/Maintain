@@ -29,7 +29,7 @@
 //!     registered `derivations` validator still owns `Catalog::Validate`,
 //!     `Catalog::Ledger_Findings` and the certificate/profile-matrix checks,
 //!     and the `service-graph` and `environment-registry` validators stay
-//!     registered (their raw-read owner `Build_Env_Read_Check` is a named
+//!     registered (their raw-read owner `Build_Environment_Read_Check` is a named
 //!     `Gate::Fn` row); `TemplateCheck` still reaches
 //!     `Template::Profiles::Project::Fn` → `Template::Profiles::Validate::Fn`,
 //!     so the folded preset/icon/Cargo-profile checks stay gated;

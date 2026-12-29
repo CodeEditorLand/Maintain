@@ -645,29 +645,29 @@ fn tauri_plugins_extract_expression_and_type_paths() {
 }
 
 #[test]
-fn extract_import_meta_env_classifies_dot_bracket_dynamic_and_bare_reads() {
-	let Accesses = Parse::Extract_Import_Meta_Env("import.meta.env.DEV; import.meta.env.TierIPC; import.meta.env['X']; import.meta.env[Key]; import.meta.env;", "Sample.ts")
+fn extract_import_meta_environment_classifies_dot_bracket_dynamic_and_bare_reads() {
+	let Accesses = Parse::Extract_Import_Meta_Environment("import.meta.env.DEV; import.meta.env.TierIPC; import.meta.env['X']; import.meta.env[Key]; import.meta.env;", "Sample.ts")
 		.expect("OXC parses");
 
-	let Observed:Vec<(Parse::Env_Kind, Option<String>)> =
+	let Observed:Vec<(Parse::Environment_Kind, Option<String>)> =
 		Accesses.into_iter().map(|Each| (Each.Kind, Each.Key)).collect();
 
 	assert_eq!(
 		Observed,
 		vec![
-			(Parse::Env_Kind::Dot, Some(String::from("DEV"))),
-			(Parse::Env_Kind::Dot, Some(String::from("TierIPC"))),
-			(Parse::Env_Kind::Bracket, Some(String::from("X"))),
-			(Parse::Env_Kind::Dynamic, None),
-			(Parse::Env_Kind::Bare, None),
+			(Parse::Environment_Kind::Dot, Some(String::from("DEV"))),
+			(Parse::Environment_Kind::Dot, Some(String::from("TierIPC"))),
+			(Parse::Environment_Kind::Bracket, Some(String::from("X"))),
+			(Parse::Environment_Kind::Dynamic, None),
+			(Parse::Environment_Kind::Bare, None),
 		]
 	);
 }
 
 #[test]
-fn extract_process_env_finds_process_env_reads() {
+fn extract_process_environment_finds_process_environment_reads() {
 	assert_eq!(
-		Parse::Extract_Process_Env(
+		Parse::Extract_Process_Environment(
 			"process.env.A; notprocess.env; process.env;",
 			"Sample.ts",
 		)
@@ -703,7 +703,7 @@ fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 		let Rust_Row =
 			Rust_Map.get(Entry.Define.as_str()).expect("define present");
 
-		assert_eq!(Rust_Row.Env, Entry.Env, "{}", Entry.Define);
+		assert_eq!(Rust_Row.Environment, Entry.Environment, "{}", Entry.Define);
 
 		assert_eq!(Rust_Row.Default, Entry.Default, "{}", Entry.Define);
 
@@ -1183,7 +1183,7 @@ fn line_at_maps_offsets_to_one_based_lines() {
 }
 
 #[test]
-fn walk_applies_ignore_dirs_extensions_and_ignore_predicate() {
+fn walk_applies_ignore_directories_extensions_and_ignore_predicate() {
 	let Root = std::env::temp_dir().join(format!(
 		"land-validate-{}-{}",
 		std::process::id(),
@@ -1218,7 +1218,7 @@ fn walk_applies_ignore_dirs_extensions_and_ignore_predicate() {
 	let Walk_Options = Repository::Walk_Options {
 		Extensions:Some(&[".rs"]),
 
-		Ignore_Dirs:&["Target"],
+		Ignore_Directories:&["Target"],
 
 		Ignore_File:Some(&Ignore),
 
@@ -1589,7 +1589,7 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 	Write_Fixture(
 		&Fixture,
 		Baseline_Relative,
-		r#"{"Schema":1,"Words":["LegacyJson"]}"#,
+		r#"{"Schema":2,"Words":["LegacyJson","StaleJson"]}"#,
 	);
 
 	let Options = Options::Struct {
@@ -1618,7 +1618,7 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 
 	assert_eq!(Outcome.Counts().Error, 0);
 
-	// --UpdateBaseline writes the current vocabulary and the next run is clean.
+	// --UpdateBaseline is removal-only: it drops StaleJson and never adds NewGrpc.
 	let Update = Options::Struct {
 		Root:Some(Fixture.clone()),
 
@@ -1628,13 +1628,238 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 
 	assert_eq!(Run(&Update).Counts().Error, 0);
 
+	let Baseline = std::fs::read_to_string(Fixture.join(Baseline_Relative))
+		.expect("baseline");
+
+	assert!(Baseline.contains("LegacyJson"), "{Baseline}");
+
+	assert!(!Baseline.contains("StaleJson"), "{Baseline}");
+
+	assert!(!Baseline.contains("NewGrpc"), "{Baseline}");
+
 	let Second = Run(&Options);
 
-	assert_eq!(
-		Second.Counts().Warning,
-		0,
+	assert!(
+		Second.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Warning && Each.Check.contains("NewGrpc")
+		}),
 		"{:?}",
 		Second.Results.iter().map(|Each| &Each.Check).collect::<Vec<_>>()
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn naming_full_words_flag_abbreviations_and_action_names_with_boundaries() {
+	use Check::Acronym_Naming::{
+		Find_Abbreviation,
+		Find_Action,
+		Normalize_Abbreviation,
+		Normalize_Action,
+	};
+
+	assert_eq!(Find_Abbreviation("Out_Dir"), Some(("Dir", "Directory")));
+
+	assert_eq!(
+		Find_Abbreviation("Ignore_Dirs"),
+		Some(("Dirs", "Directories"))
+	);
+
+	assert_eq!(Find_Abbreviation("Env_Pairs"), Some(("Env", "Environment")));
+
+	assert_eq!(
+		Find_Abbreviation("BuildConfig"),
+		Some(("Config", "Configuration"))
+	);
+
+	assert_eq!(Normalize_Abbreviation("Out_Dir"), "Out_Directory");
+
+	assert_eq!(Normalize_Abbreviation("Ignore_Dirs"), "Ignore_Directories");
+
+	assert_eq!(Normalize_Abbreviation("Env_Pairs"), "Environment_Pairs");
+
+	assert_eq!(Normalize_Abbreviation("BuildConfig"), "BuildConfiguration");
+
+	for Canonical in [
+		"Configuration",
+		"Environment",
+		"Directory",
+		"Argument",
+		"Source",
+		"Destination",
+		"Message",
+		"Request",
+		"Response",
+		"Error",
+		"Function",
+		"Err",
+		"Fn",
+		"FnOnce",
+	] {
+		assert_eq!(Find_Abbreviation(Canonical), None, "{Canonical}");
+
+		assert_eq!(Normalize_Abbreviation(Canonical), Canonical, "{Canonical}");
+	}
+
+	assert_eq!(Find_Action("Parser"), Some(("Parser", "Parse")));
+
+	assert_eq!(
+		Find_Action("ConfigValidator"),
+		Some(("Validator", "Validate"))
+	);
+
+	assert_eq!(Find_Action("Renderer"), Some(("Renderer", "Render")));
+
+	assert_eq!(Normalize_Action("ConfigValidator"), "ConfigValidate");
+
+	assert_eq!(Normalize_Action("Renderer"), "Render");
+
+	for Canonical in [
+		"Parse",
+		"Validate",
+		"Render",
+		"Resolve",
+		"Build",
+		"Read",
+		"Write",
+		"Collect",
+		"Normalize",
+		"Convert",
+		"Err",
+		"Fn",
+	] {
+		assert_eq!(Find_Action(Canonical), None, "{Canonical}");
+
+		assert_eq!(Normalize_Action(Canonical), Canonical, "{Canonical}");
+	}
+}
+
+#[test]
+fn naming_scan_flags_abbreviations_and_action_names_but_preserves_language_names() {
+	use Check::Acronym_Naming::{Counts, Scan_Text};
+
+	let mut Counts = Counts::default();
+
+	Scan_Text(
+		"Element/Example/Source/Library.rs",
+		r##"
+// Out_Dir in a line comment
+const Text:&str = "Parser Out_Dir";
+fn Legacy_Config() { let Out_Dir = 1; let _ = Err(1); }
+fn ParseJson() {}
+fn Build_Renderer() {}
+"##,
+		&mut Counts,
+	);
+
+	assert!(Counts.Abbreviations.contains_key("Out_Dir"));
+
+	assert!(Counts.Abbreviations.contains_key("Legacy_Config"));
+
+	assert!(Counts.Action_Names.contains_key("Build_Renderer"));
+
+	assert!(Counts.Words.contains_key("ParseJson"));
+
+	for Skipped in ["Err", "Parser"] {
+		assert!(!Counts.Abbreviations.contains_key(Skipped), "{Skipped}");
+
+		assert!(!Counts.Action_Names.contains_key(Skipped), "{Skipped}");
+	}
+}
+
+#[test]
+fn naming_ratchet_scans_generated_output_and_abbreviations_with_removal_only_baseline() {
+	use Check::Acronym_Naming::{Baseline_Relative, Run};
+
+	let Fixture = Scratch("naming-generated");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Example/Source/Library.rs",
+		"fn LegacyConfig() {}\nfn NewParser() {}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Example/Source/Generated/Output.ts",
+		"export const NewDir = 1;\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		Baseline_Relative,
+		r#"{"Schema":2,"Words":[],"Abbreviations":["LegacyConfig"],"Action_Names":[],"Generated_Words":[],"Generated_Abbreviations":["StaleDir"],"Generated_Action_Names":[]}"#,
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Options);
+
+	let Warnings:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Warning)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Warnings.iter().any(|Each| Each.contains("NewParser")),
+		"{Warnings:?}"
+	);
+
+	assert!(
+		Warnings.iter().any(|Each| Each.contains("NewDir")),
+		"{Warnings:?}"
+	);
+
+	assert!(
+		!Warnings.iter().any(|Each| Each.contains("LegacyConfig")),
+		"{Warnings:?}"
+	);
+
+	assert_eq!(Outcome.Counts().Error, 0);
+
+	let Update = Options::Struct {
+		Root:Some(Fixture.clone()),
+
+		Update_Baseline:true,
+		..Options::Struct::default()
+	};
+
+	assert_eq!(Run(&Update).Counts().Error, 0);
+
+	let Baseline = std::fs::read_to_string(Fixture.join(Baseline_Relative))
+		.expect("baseline");
+
+	assert!(Baseline.contains("LegacyConfig"), "{Baseline}");
+
+	assert!(!Baseline.contains("StaleDir"), "{Baseline}");
+
+	assert!(!Baseline.contains("NewParser"), "{Baseline}");
+
+	assert!(!Baseline.contains("NewDir"), "{Baseline}");
+
+	let Second = Run(&Options);
+
+	let Second_Warnings:Vec<String> = Second
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Warning)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Second_Warnings.iter().any(|Each| Each.contains("NewParser")),
+		"{Second_Warnings:?}"
+	);
+
+	assert!(
+		Second_Warnings.iter().any(|Each| Each.contains("NewDir")),
+		"{Second_Warnings:?}"
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
@@ -3615,22 +3840,22 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 		"{Undeclared}"
 	);
 
-	let Wrong_Node_Env =
+	let Wrong_Node_Environment =
 		Validate_Cargo_Profile("release", "release", Some("development"), &Cargo_Profiles)
 			.expect_err("NODE_ENV disagreeing with the Cargo profile is refused");
 
-	assert!(Wrong_Node_Env.contains("NODE_ENV"), "{Wrong_Node_Env}");
+	assert!(Wrong_Node_Environment.contains("NODE_ENV"), "{Wrong_Node_Environment}");
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
 // ---------------------------------------------------------------------------
-// Build_Env_Read_Check per-(Path, Key) exact ratchet negative control
+// Build_Environment_Read_Check per-(Path, Key) exact ratchet negative control
 // ---------------------------------------------------------------------------
 
 #[test]
-fn build_env_read_ratchet_flags_unallowlisted_and_stale_build_reads() {
-	use LibraryMaintain::Gate::Check::Surface::Build_Env_Read_Check::Check;
+fn build_environment_read_ratchet_flags_unallowlisted_and_stale_build_reads() {
+	use LibraryMaintain::Gate::Check::Surface::Build_Environment_Read_Check::Check;
 
 	let Fixture = Scratch("build-env-read-ratchet");
 
@@ -5635,7 +5860,7 @@ fn bundle_dce_flags_markers_and_budgets_in_built_assets() {
 
 	let Required = Run(&Options::Struct {
 		Root:Some(Fixture.clone()),
-		Dir:Some(String::from("Element/Missing/Static")),
+		Directory:Some(String::from("Element/Missing/Static")),
 		Require:true,
 		..Options::Struct::default()
 	});

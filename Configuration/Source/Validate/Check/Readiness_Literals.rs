@@ -188,7 +188,7 @@ const TS_Timer_Tokens:&[&str] = &["setInterval(", "setTimeout("];
 const Extensions:&[&str] = &[".ts", ".tsx", ".astro", ".rs"];
 
 /// Directory names never descended into while scanning readiness roots.
-const Ignore_Dirs:&[&str] = &[
+const Ignore_Directories:&[&str] = &[
 	"node_modules",
 	"Target",
 	"target",
@@ -219,7 +219,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions:Some(Extensions),
 
-		Ignore_Dirs,
+		Ignore_Directories,
 
 		Ignore_File:None,
 

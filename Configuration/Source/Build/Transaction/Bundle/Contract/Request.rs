@@ -33,7 +33,7 @@ pub struct Struct {
 
 	/// The bundle root relative to the Land root.
 	#[serde(rename = "outDir")]
-	pub Out_Dir:String,
+	pub Out_Directory:String,
 
 	/// The URL base the manifest and Sky page use.
 	#[serde(rename = "baseURL")]

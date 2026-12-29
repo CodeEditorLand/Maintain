@@ -112,7 +112,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	if let Some(Row) = &Route {
 		for (Key, Value) in
-			crate::Build::Resolution::Route::Output::Env_Pairs::Fn(Row)
+			crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(Row)
 		{
 			EnvironmentVariables.insert(Key.to_string(), Value);
 		}
@@ -168,7 +168,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	})?;
 
 	for (Key, Value) in
-		crate::Build::Contract::Decision::Env_Pairs::Fn(&Decision)
+		crate::Build::Contract::Decision::Environment_Pairs::Fn(&Decision)
 	{
 		EnvironmentVariables.insert(Key.to_string(), Value);
 	}

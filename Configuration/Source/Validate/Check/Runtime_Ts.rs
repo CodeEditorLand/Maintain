@@ -374,7 +374,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs"]),
 
-		Ignore_Dirs:&[
+		Ignore_Directories:&[
 			"Target",
 			"node_modules",
 			"Generated",
@@ -473,7 +473,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".astro",
 		]),
 
-		Ignore_Dirs:&[
+		Ignore_Directories:&[
 			"Target",
 			"node_modules",
 			"Generated",

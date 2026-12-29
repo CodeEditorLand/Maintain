@@ -30,7 +30,7 @@
 //! - Single-flight: jobs with the same `(Name, Root, Options_Key)` share one
 //!   in-flight operation and one reply. `Options_Key` is the caller-computed
 //!   fingerprint of every run-affecting option (`Strict`, `Update_Baseline`,
-//!   `Dir`, the bundle budgets, `Require`, `Production`);
+//!   `Directory`, the bundle budgets, `Require`, `Production`);
 //!   `JSON`/`Quiet`/`Only` affect only printing or selection and are not part
 //!   of the key. Distinct names, roots, options or session generations never
 //!   share work. Only in-flight work is coalesced: a settled validator is not
@@ -560,7 +560,7 @@ pub fn Fingerprint(Options:&crate::Validate::Options::Struct) -> String {
 		"strict={};update-baseline={};dir={:?};max-total={:?};max-file={:?};require={};production={}",
 		Options.Strict,
 		Options.Update_Baseline,
-		Options.Dir,
+		Options.Directory,
 		Options.Max_Total_Bytes,
 		Options.Max_File_Bytes,
 		Options.Require,

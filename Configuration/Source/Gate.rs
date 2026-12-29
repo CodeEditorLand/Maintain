@@ -364,7 +364,7 @@ fn Gate_Inner() -> Vec<crate::Gate::Outcome::Struct> {
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"BuildEnvReadCheck",
-		crate::Gate::Check::Surface::Build_Env_Read_Check::Fn(),
+		crate::Gate::Check::Surface::Build_Environment_Read_Check::Fn(),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(

@@ -405,7 +405,7 @@ fn Check_Shell_IDs(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".astro"]),
 
-		Ignore_Dirs:&[
+		Ignore_Directories:&[
 			"Target",
 			"target",
 			"node_modules",

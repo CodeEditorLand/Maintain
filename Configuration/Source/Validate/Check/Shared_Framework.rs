@@ -316,7 +316,7 @@ pub const Ratchet_Rules:&[Ratchet_Rule] = &[
 const Rust_Roots:&[&str] = &["Element", "Substrate", "Container"];
 
 /// Directories never scanned as production Rust.
-const Rust_Ignore_Dirs:&[&str] = &[
+const Rust_Ignore_Directories:&[&str] = &[
 	"Target",
 	"node_modules",
 	".git",
@@ -358,7 +358,7 @@ const TypeScript_Extensions:&[&str] =
 	&[".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".js", ".jsx"];
 
 /// Directories never scanned as production TypeScript/JavaScript.
-const TypeScript_Ignore_Dirs:&[&str] = &[
+const TypeScript_Ignore_Directories:&[&str] = &[
 	"Target",
 	"target",
 	"node_modules",
@@ -569,7 +569,7 @@ const Fcd_Roots:&[&str] = &[
 ];
 
 /// Directories never descended into by the `.fcd` scan.
-const Fcd_Ignore_Dirs:&[&str] = &[
+const Fcd_Ignore_Directories:&[&str] = &[
 	"Target",
 	"node_modules",
 	".git",
@@ -632,7 +632,7 @@ pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
 	let Walk_Options = Walk_Options {
 		Extensions:None,
 
-		Ignore_Dirs:Fcd_Ignore_Dirs,
+		Ignore_Directories:Fcd_Ignore_Directories,
 
 		Ignore_File:None,
 
@@ -651,8 +651,8 @@ pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
 		}
 	}
 
-	for (Name, Is_Dir, Is_File) in List_Directory(Root) {
-		if Is_Dir || !Is_File {
+	for (Name, Is_Directory, Is_File) in List_Directory(Root) {
+		if Is_Directory || !Is_File {
 			continue;
 		}
 
@@ -814,7 +814,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(&[".js", ".mjs", ".html", ".css"]),
 
-			Ignore_Dirs:&["node_modules", "Target"],
+			Ignore_Directories:&["node_modules", "Target"],
 
 			Ignore_File:None,
 
@@ -863,7 +863,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Generated_Walk_Options = Walk_Options {
 		Extensions:None,
 
-		Ignore_Dirs:&[],
+		Ignore_Directories:&[],
 
 		Ignore_File:None,
 
@@ -980,7 +980,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(&["Cargo.toml"]),
 
-			Ignore_Dirs:&[
+			Ignore_Directories:&[
 				"Target",
 				"node_modules",
 				"Test",
@@ -1129,7 +1129,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(&[".rs"]),
 
-			Ignore_Dirs:Rust_Ignore_Dirs,
+			Ignore_Directories:Rust_Ignore_Directories,
 
 			Ignore_File:Some(&Ignore_Rust),
 
@@ -1215,7 +1215,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(TypeScript_Extensions),
 
-			Ignore_Dirs:TypeScript_Ignore_Dirs,
+			Ignore_Directories:TypeScript_Ignore_Directories,
 
 			Ignore_File:Some(&Ignore_TypeScript),
 

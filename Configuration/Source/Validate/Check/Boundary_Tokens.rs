@@ -89,7 +89,7 @@ const Rust_Tokens:&[&str] = &[
 ];
 
 /// Directory names never descended into while scanning handler roots.
-const Ignore_Dirs:&[&str] = &[
+const Ignore_Directories:&[&str] = &[
 	"node_modules",
 	"Target",
 	"target",
@@ -204,7 +204,7 @@ fn Collect(
 	let Walk_Options = Walk_Options {
 		Extensions:Some(Extensions),
 
-		Ignore_Dirs,
+		Ignore_Directories,
 
 		Ignore_File:None,
 

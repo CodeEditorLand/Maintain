@@ -1231,13 +1231,16 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"acronym-naming",
 
-			Description:"Canonical acronym casing in first-party names",
+			Description:"Canonical acronym casing, full words and present-tense action names in first-party source and generator output",
 
 			Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Acronym_Naming.rs"),
 				Declare_File("Element/Maintain/Configuration/Validate/Baseline/acronym-naming.json"),
 				Declare_File("Element"),
 				Declare_File("Substrate"),
+				Declare_File("Container"),
+				Declare_File("Script"),
+				Declare_File("Require"),
 				Declare_File("Documentation"),
 			],
 
@@ -1508,7 +1511,7 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"environment-registry",
 
-			Description:"Environment registry rows are unique and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read (the raw-read scan/baselines are owned by Build_Env_Read_Check)",
+			Description:"Environment registry rows are unique and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read (the raw-read scan/baselines are owned by Build_Environment_Read_Check)",
 
 						Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs"),

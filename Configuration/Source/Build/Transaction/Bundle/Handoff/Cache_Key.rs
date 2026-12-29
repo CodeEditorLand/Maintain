@@ -10,7 +10,7 @@ pub(crate) fn Fn(Request:&Request) -> String {
 		Request.Variant.clone(),
 		Request.Mode.clone(),
 		Request.Entry.clone(),
-		Request.Out_Dir.clone(),
+		Request.Out_Directory.clone(),
 		Request.Base_URL.clone(),
 		Request.Source_Digest.clone(),
 	];

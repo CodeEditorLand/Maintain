@@ -23,7 +23,7 @@
 //! - Markers are counted with Rust `regex` over the built text; built output is
 //!   already compiled/minified, so there is no AST to parse.
 //! - `--Dir` is resolved against the repository root like the JavaScript
-//!   validator's `resolve(Root, Dir)`.
+//!   validator's `resolve(Root, Directory)`.
 
 use crate::Validate::{
 	Options,
@@ -78,7 +78,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut Report = Report::Report::New("bundle-dce");
 
 	let Explicit:Option<Vec<std::path::PathBuf>> =
-		Options.Dir.as_ref().map(|Directory| vec![Resolve(&Root, Directory)]);
+		Options.Directory.as_ref().map(|Directory| vec![Resolve(&Root, Directory)]);
 
 	let Directories:Vec<std::path::PathBuf> = match &Explicit {
 		Some(Explicit) => {
@@ -147,7 +147,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(&[".js", ".mjs", ".html"]),
 
-			Ignore_Dirs:&["node_modules", "Target", "assets/maps"],
+			Ignore_Directories:&["node_modules", "Target", "assets/maps"],
 
 			Ignore_File:None,
 

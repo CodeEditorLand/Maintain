@@ -39,7 +39,7 @@
 //!   `ownership` and `provenance` validators own that).
 
 /// Directory names never descended into while scanning authored Markdown.
-const Ignore_Dirs:&[&str] = &[
+const Ignore_Directories:&[&str] = &[
 	"Target",
 	"target",
 	"node_modules",
@@ -69,7 +69,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".md"]),
 
-		Ignore_Dirs,
+		Ignore_Directories,
 
 		Ignore_File:None,
 

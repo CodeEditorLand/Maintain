@@ -319,11 +319,11 @@ fn Collect<F:Fn(&str) -> bool>(
 
 		let Name = Name.to_string_lossy();
 
-		let Is_Dir = std::fs::symlink_metadata(&Path)
+		let Is_Directory = std::fs::symlink_metadata(&Path)
 			.map(|Meta| Meta.is_dir())
 			.unwrap_or(false);
 
-		if Is_Dir {
+		if Is_Directory {
 			if Excluded(&Name) {
 				continue;
 			}

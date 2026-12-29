@@ -61,7 +61,7 @@ pub const Baseline_Relative:&str =
 const Roots:&[&str] = &["Element", "Substrate"];
 
 /// Directories never scanned as production Rust.
-const Ignore_Dirs:&[&str] = &[
+const Ignore_Directories:&[&str] = &[
 	"Target",
 	"node_modules",
 	".git",
@@ -311,7 +311,7 @@ pub fn Scan(Root:&std::path::Path) -> Counts {
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs"]),
 
-		Ignore_Dirs,
+		Ignore_Directories,
 
 		Ignore_File:Some(&Ignore),
 

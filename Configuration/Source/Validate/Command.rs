@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Only, Strict, JSON, Quiet, Update_Baseline, Dir,
+//! - `Fn(Only, Strict, JSON, Quiet, Update_Baseline, Directory,
 //!   Max_Total_Bytes, Max_File_Bytes, Require, Production, Changed, Affected,
 //!   Owner, Generator, Plan) -> Type<()>`: resolves the Land root, maps the
 //!   parsed clap fields into `Options::Struct`, runs `Validate::Run_Gated`,
@@ -58,7 +58,7 @@ pub fn Fn(
 
 	Update_Baseline:bool,
 
-	Dir:Option<String>,
+	Directory:Option<String>,
 
 	Max_Total_Bytes:Option<String>,
 
@@ -187,7 +187,7 @@ pub fn Fn(
 
 		Only:Effective_Only,
 
-		Dir,
+		Directory,
 
 		Max_Total_Bytes,
 

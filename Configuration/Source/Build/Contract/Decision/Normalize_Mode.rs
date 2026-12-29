@@ -20,7 +20,7 @@ use std::collections::{BTreeMap, HashMap};
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Contract::Decision::{
-		Env_Pairs::Fn as Env_Pairs,
+		Environment_Pairs::Fn as Environment_Pairs,
 		Normalize_Variant::Fn as Normalize_Variant,
 		Resolve::Fn as Resolve,
 		Struct,

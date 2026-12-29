@@ -69,7 +69,7 @@ const Owner_Prefixes:&[&str] = &[
 ];
 
 /// Directory names never descended into while scanning.
-const Ignore_Dirs:&[&str] = &[
+const Ignore_Directories:&[&str] = &[
 	"Target",
 	"target",
 	"node_modules",
@@ -1114,7 +1114,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(Extensions),
 
-			Ignore_Dirs,
+			Ignore_Directories,
 
 			Ignore_File:Some({
 				let Eliminated:&dyn Fn(&str) -> bool = &Ignored_File;

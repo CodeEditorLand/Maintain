@@ -18,7 +18,7 @@
 //!   explicit overrides and refuse any other value (mechanism: `Normalize_*`).
 //! - `MUST` derive `Base` as `/RestBundle/<variant>/` and `BuildID` from the
 //!   plan fields (mechanism: `Base`, `Digest`).
-//! - `Env_Pairs(&Struct)` returns the `LandBundle*` environment pairs the rest
+//! - `Environment_Pairs(&Struct)` returns the `LandBundle*` environment pairs the rest
 //!   of the build reads; `MUST` not infer them again from `Pack`/`Boot`.
 //!
 //! ## Limits
@@ -81,7 +81,7 @@ pub struct Struct {
 
 pub mod Resolve;
 
-pub mod Env_Pairs;
+pub mod Environment_Pairs;
 
 pub mod Summary;
 
@@ -96,7 +96,7 @@ use std::collections::{BTreeMap, HashMap};
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Contract::Decision::{
-		Env_Pairs::Fn as Env_Pairs,
+		Environment_Pairs::Fn as Environment_Pairs,
 		Normalize_Mode::Fn as Normalize_Mode,
 		Normalize_Variant::Fn as Normalize_Variant,
 		Resolve::Fn as Resolve,

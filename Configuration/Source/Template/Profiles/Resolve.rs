@@ -117,7 +117,7 @@ fn One(
 
 	Reactor:bool,
 ) -> Result<Resolved, String> {
-	let Route_Environment:HashMap<String, String> = Route_Env_Pairs(Row)
+	let Route_Environment:HashMap<String, String> = Route_Environment_Pairs(Row)
 		.into_iter()
 		.map(|(Key, Value)| (Key.to_string(), Value))
 		.collect();
@@ -154,7 +154,7 @@ fn One(
 
 	Environment.extend(Profile_Environment);
 
-	for (Key, Value) in Route_Env_Pairs(Row) {
+	for (Key, Value) in Route_Environment_Pairs(Row) {
 		Environment.insert(Key.to_string(), Value);
 	}
 
@@ -171,7 +171,7 @@ fn One(
 	let Decision = Decision_Resolve(&Row.Profile, Some(Row), &Environment)
 		.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
-	for (Key, Value) in Decision_Env_Pairs(&Decision) {
+	for (Key, Value) in Decision_Environment_Pairs(&Decision) {
 		Environment.insert(Key.to_string(), Value);
 	}
 
@@ -364,7 +364,7 @@ use Compositional::Environment::Resolve::Resolve_Map::Fn as Resolve_Map;
 use crate::{
 	Build::{
 		Contract::Decision::{
-			Env_Pairs::Fn as Decision_Env_Pairs,
+			Environment_Pairs::Fn as Decision_Environment_Pairs,
 			Resolve::Fn as Decision_Resolve,
 		},
 		Driver::CLI::Environment::{
@@ -373,7 +373,7 @@ use crate::{
 		},
 		Resolution::Route::{
 			Output::{
-				Env_Pairs::Fn as Route_Env_Pairs,
+				Environment_Pairs::Fn as Route_Environment_Pairs,
 				Features as Route_Features,
 			},
 			Profile::All_Profiles::Fn as All_Profiles,

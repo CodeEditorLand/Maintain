@@ -43,7 +43,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".mjs", ".js", ".cjs"]),
 
-		Ignore_Dirs,
+		Ignore_Directories,
 
 		Ignore_File:None,
 
@@ -163,7 +163,7 @@ const Exec_Markers:&[&str] =
 const Test_Entrypoints:&[&str] = &["Element/Cocoon/Source/Smoke.mjs"];
 
 /// Directory names never scanned: build outputs, vendored code, docs and tests.
-const Ignore_Dirs:&[&str] = &[
+const Ignore_Directories:&[&str] = &[
 	"node_modules",
 	"Target",
 	"target",

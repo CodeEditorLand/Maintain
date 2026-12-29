@@ -6,13 +6,13 @@
 //!   an `Enum` row with a non-empty default must list that default in
 //!   `Allowed`. One `Pass` row or one `Error` per violation.
 //! - `no-raw-environment-reads`: maps the report of the one raw-read ratchet
-//!   owner `Gate::Check::Surface::Build_Env_Read_Check::Raw_Read_Scan` into
+//!   owner `Gate::Check::Surface::Build_Environment_Read_Check::Raw_Read_Scan` into
 //!   `Validate::Report` rows: every new raw environment read beyond the
 //!   per-area `BASELINE` is an `Error`, an area below its recorded baseline is
 //!   an `environment-raw-stale` `Info` row, and remaining reads in ratcheted
 //!   areas are an `environment-raw-baseline` `Info` row. The scan,
 //!   `OWNER_FILES`, token lists, ignore directories and the `BASELINE` table
-//!   live in `Build_Env_Read_Check`; this validator owns no second scan or
+//!   live in `Build_Environment_Read_Check`; this validator owns no second scan or
 //!   baseline. Do not add rows to hide new raw reads.
 //! - Generated accessor freshness (`Substrate/Hosted/Source/Environment/Typed.rs`
 //!   and `Element/Common/TypeScript/Generated/EnvironmentRegistry.ts` plus the
@@ -30,7 +30,7 @@
 //! ## Limits
 //!
 //! - The raw-read scan is line-oriented (`Hosted::Boundary::Scan`), not an
-//!   AST; its limits are documented with the owner in `Build_Env_Read_Check`.
+//!   AST; its limits are documented with the owner in `Build_Environment_Read_Check`.
 //! - This validator does not inspect generated accessor bytes; `CodegenCheck`
 //!   compares them byte-for-byte against the generator's dry run.
 
@@ -86,7 +86,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	let Raw =
-		crate::Gate::Check::Surface::Build_Env_Read_Check::Raw_Read_Scan(Root);
+		crate::Gate::Check::Surface::Build_Environment_Read_Check::Raw_Read_Scan(Root);
 
 	if Raw.New_Hits.is_empty() {
 		Out.Pass(

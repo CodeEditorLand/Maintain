@@ -33,7 +33,7 @@ pub fn Fn(
 
 	let Request_Path = LandRoot.join(&Request_Rel);
 
-	let Out_Dir = LandRoot.join(&Out_Rel);
+	let Out_Directory = LandRoot.join(&Out_Rel);
 
 	let Source_Digest = Source_Digest(LandRoot)?;
 
@@ -52,7 +52,7 @@ pub fn Fn(
 
 		Mode:Plan.Mode.clone(),
 
-		Out_Dir:String::from("Element/Rest/Target/Bundle"),
+		Out_Directory:String::from("Element/Rest/Target/Bundle"),
 
 		Overlays:Plan.Overlays.clone(),
 
@@ -110,7 +110,7 @@ pub fn Fn(
 		Out_Rel.as_str(),
 	];
 
-	let Manifest_Path = Out_Dir.join("manifest.json");
+	let Manifest_Path = Out_Directory.join("manifest.json");
 
 	// With `LAND_REACTOR_BUILD=1`, the bundle cache skips `Rest
 	// WorkbenchBundle` when the request fingerprint and the validated manifest
@@ -121,7 +121,7 @@ pub fn Fn(
 	let Manifest_Digest = crate::Build::Transaction::Bundle::Cache::Run::Fn(
 		LandRoot,
 		&Request,
-		&Out_Dir,
+		&Out_Directory,
 		&Out_Rel,
 		Some(Path::new(&Program)),
 		&*Environment,
@@ -142,14 +142,14 @@ pub fn Fn(
 				)));
 			}
 
-			Validate_Manifest(&Out_Dir, &Manifest_Path, Plan)
+			Validate_Manifest(&Out_Directory, &Manifest_Path, Plan)
 		},
-		|| Validate_Manifest(&Out_Dir, &Manifest_Path, Plan),
+		|| Validate_Manifest(&Out_Directory, &Manifest_Path, Plan),
 	)?;
 
 	let Manifest_Text = Manifest_Path.to_string_lossy().into_owned();
 
-	let Dir_Text = Out_Dir.to_string_lossy().into_owned();
+	let Dir_Text = Out_Directory.to_string_lossy().into_owned();
 
 	let Request_Text = Request_Path.to_string_lossy().into_owned();
 
@@ -189,7 +189,7 @@ pub fn Fn(
 
 		Cache_Key:Request.Cache_Key,
 
-		Dir:Out_Dir,
+		Dir:Out_Directory,
 
 		Manifest:Manifest_Path,
 

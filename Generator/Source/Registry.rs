@@ -1670,7 +1670,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Migrated",
 
-			Model:"Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over the typed Derive::DTO::Manifest tables (Family, Mapped, Pending, Allow), folded with Contract::{Derive,Render} (typed schema in Contract/Facts.rs) for the cross-language contract codecs",
+			Model:"Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over the typed Derive::DTO::Manifest tables (Family, Mapped, Pending, Allow), folded with Contract::{Derive,Render} (typed schema in Contract/Facts.rs) for the cross-language contract codecs emitted as compact positional field rows over the shared CodecRuntime helpers",
 
 			Inputs:&[
 				"Element/Maintain/Derive/Source/DTO/Manifest.rs",
@@ -1742,6 +1742,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Sky/Source/Generated/DTO/Certificate.json",
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/CodecRuntime.ts",
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/StatusBar.ts",
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/SourceControl.ts",
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Storage.ts",
@@ -1766,7 +1767,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderer:"tsrs",
 
-			Effect:"Emit the Sky TypeScript DTO declarations and Mountain Rust DTO aliases plus the folded cross-language contract codecs (shared runtime module, one module per contract family and the compatibility barrel) when their bytes differ, certify the combined domain in one DTO certificate, and publish typed CrossLanguage rows to Target/Knowledge.redb",
+			Effect:"Emit the Sky TypeScript DTO declarations and Mountain Rust DTO aliases plus the folded cross-language contract codecs (shared runtime module, compact codec runtime module, one module per contract family and the compatibility barrel) when their bytes differ, certify the combined domain in one DTO certificate, and publish typed CrossLanguage rows to Target/Knowledge.redb",
 
 			Gate:"DTOParity",
 
@@ -3388,9 +3389,9 @@ pub fn Derivations() -> &'static [Derivation] {
 		Derivation {
 			ID:"Maintain.Codegen.DTO",
 
-			Version:"dto/6",
+			Version:"dto/7",
 
-			Description:"Common DTO Sky declarations and Mountain aliases derived from Rust DTO sources, plus the folded cross-language contract codecs (shared module, one module per contract family and compatibility barrel) and DTO certificate",
+			Description:"Common DTO Sky declarations and Mountain aliases derived from Rust DTO sources, plus the folded cross-language contract codecs (shared module, compact codec runtime module, one module per contract family and compatibility barrel) and DTO certificate",
 
 			Verb:"Codegen",
 
@@ -3483,6 +3484,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Sky/Source/Generated/DTO/Certificate.json",
 					"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
 					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/CodecRuntime.ts",
 					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/StatusBar.ts",
 					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/SourceControl.ts",
 					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Storage.ts",

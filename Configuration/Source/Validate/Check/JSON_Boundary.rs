@@ -231,7 +231,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Element_Options = Walk_Options {
 		Extensions:Some(&[".json"]),
 
-		Ignore_Dirs:Element_Ignore_Directories,
+		Ignore_Directories:Element_Ignore_Directories,
 
 		Ignore_File:None,
 
@@ -249,7 +249,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Configuration_Options = Walk_Options {
 		Extensions:Some(&[".json"]),
 
-		Ignore_Dirs:Configuration_Ignore_Directories,
+		Ignore_Directories:Configuration_Ignore_Directories,
 
 		Ignore_File:None,
 
@@ -360,7 +360,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Script_Options = Walk_Options {
 		Extensions:Some(&[".mjs", ".js", ".cjs"]),
 
-		Ignore_Dirs:Configuration_Ignore_Directories,
+		Ignore_Directories:Configuration_Ignore_Directories,
 
 		Ignore_File:None,
 
