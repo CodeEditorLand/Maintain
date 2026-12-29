@@ -359,6 +359,7 @@ pub const ALLOW:&[Row] = &[
 pub const OWNER_FILES:&[&str] = &[
 	"Substrate/Hosted/Source/Environment/Read.rs",
 	"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
+	"Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts",
 ];
 
 /// Legacy raw-read areas, each paired with its recorded hit count and the

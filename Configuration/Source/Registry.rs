@@ -505,6 +505,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Element/Common/TypeScript/Generated/ProductIdentity.ts",
+				"Element/Common/TypeScript/Generated/ProductIdentity/Constants.ts",
 				"Element/Common/Configuration/Source/Generated/ProductIdentity.rs",
 				"Element/Common/Configuration/Source/Generated/BuildInfo.rs",
 				"Element/Common/TypeScript/Generated/BuildInfo.ts",
@@ -1826,6 +1827,7 @@ pub fn Generators() -> &'static [Generator] {
 			Outputs:&[
 				"Element/Common/Configuration/Source/Generated/Endpoint.rs",
 				"Element/Common/TypeScript/Generated/Endpoint.ts",
+				"Element/Common/TypeScript/Generated/Endpoint/Constants.ts",
 			],
 
 			Renderer:"Raw",
@@ -1968,6 +1970,7 @@ pub fn Generators() -> &'static [Generator] {
 			Outputs:&[
 				"Substrate/Hosted/Source/Environment/Typed.rs",
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
+				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts",
 			],
 
 			Renderer:"Raw",
@@ -2012,6 +2015,7 @@ pub fn Generators() -> &'static [Generator] {
 			Outputs:&[
 				"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",
 				"Element/Common/TypeScript/Generated/URISchemeRegistry.ts",
+				"Element/Common/TypeScript/Generated/URISchemeRegistry/Constants.ts",
 			],
 
 			Renderer:"Raw",
@@ -2062,6 +2066,7 @@ pub fn Generators() -> &'static [Generator] {
 			Outputs:&[
 				"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
 				"Element/Common/TypeScript/Generated/TerminalRegistry.ts",
+				"Element/Common/TypeScript/Generated/TerminalRegistry/Constants.ts",
 			],
 
 			Renderer:"Raw",
@@ -2119,6 +2124,17 @@ pub fn Generators() -> &'static [Generator] {
 			Outputs:&[
 				"Element/Common/Configuration/Source/Generated/ValueConverters.rs",
 				"Element/Common/TypeScript/Generated/ValueConverters.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/Shared.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/Position.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/Range.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/Selection.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/Location.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/TextEdit.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/Diagnostic.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/MarkdownString.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/NotebookRange.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/DebugThread.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters/DebugStackFrame.ts",
 			],
 
 			Renderer:"Raw",
@@ -3670,6 +3686,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 					"Element/Common/Configuration/Source/Generated/ProviderRegistration.rs",
 					"Element/Common/Configuration/Source/Generated/TransportPolicy.rs",
 					"Element/Common/TypeScript/Generated/TelemetrySchema.ts",
+					"Element/Common/TypeScript/Generated/TelemetrySchema/Constants.ts",
 					"Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts",
 					"Element/Common/TypeScript/Generated/TransportPolicy.ts",
 					"Element/Common/TypeScript/Generated/TransportPolicy/Constants.ts",
