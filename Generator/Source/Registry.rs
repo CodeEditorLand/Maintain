@@ -611,8 +611,10 @@ pub fn Generators() -> &'static [Generator] {
 			Model:"Derive::Reverse::Project::Derived rows: the route rows plus the ExtHost protocol projection selected from the Rest Store::Contract::Proxy and Store::Contract::Schema rows",
 
 			Inputs:&[
-				"Derive::Reverse route rows",
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts (authored sections)",
+				"Element/Mountain/Configuration/Source",
+				"Target/Knowledge.redb#Contract.Proxy",
+				"Target/Knowledge.redb#Contract.Schema",
 			],
 
 			Outputs:&[
@@ -806,6 +808,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Target/Knowledge.redb#Build.Plan.Editor",
+				"Element/Mountain/Lower/Configuration/Source",
 				"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model/Header/EditorModel.md",
 			],
 
@@ -847,7 +850,11 @@ pub fn Generators() -> &'static [Generator] {
 			Model:"Lower::Track model derived from the Mountain source tree",
 
 			Inputs:&[
+				"Element/Mountain/Lower/Configuration/Source",
+				"Element/Mountain/Configuration/Source",
 				"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest",
+				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+				"Element/Mountain/Configuration/Generated/Rest/MainThreadOwnership.rs",
 				"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model/Header/TrackModel.md",
 			],
 
@@ -1159,7 +1166,10 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model:"Constructive::Emit::Expanded_Registries (Terminal table)",
 
-			Inputs:&["Target/Knowledge.redb#Contract.Command"],
+			Inputs:&[
+				"Target/Knowledge.redb#Contract.Command",
+				"Target/Knowledge.redb#Lifecycle.Terminal",
+			],
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Rest/Terminals.rs",
@@ -1198,7 +1208,39 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model:"Constructive::Emit::Registries settled registry set",
 
-			Inputs:&["Target/Knowledge.redb#Contract.Command"],
+			Inputs:&[
+				"Target/Knowledge.redb#Contract.Condition",
+				"Target/Knowledge.redb#Knowledge.Mined",
+				"Target/Knowledge.redb#Projection.Consumer",
+				"Target/Knowledge.redb#Contract.Schema",
+				"Target/Knowledge.redb#Contract.Service",
+				"Target/Knowledge.redb#Interface.Boundary",
+				"Target/Knowledge.redb#Contract.Channel",
+				"Target/Knowledge.redb#Contract.Proxy",
+				"Target/Knowledge.redb#Interface.ExtensionPoint",
+				"Target/Knowledge.redb#Lifecycle.StateFamily",
+				"Target/Knowledge.redb#Inventory.Menu",
+				"Target/Knowledge.redb#Interface.Host",
+				"Target/Knowledge.redb#Interface.Host.Declaration.Entry",
+				"Target/Knowledge.redb#Contract.Capability",
+				"Target/Knowledge.redb#Interface.Extension",
+				"Target/Knowledge.redb#Inventory.Keybinding",
+				"Target/Knowledge.redb#Projection.Requirement",
+				"Target/Knowledge.redb#Flow.Hook",
+				"Target/Knowledge.redb#Contract.Composition",
+				"Target/Knowledge.redb#Contract.Selection",
+				"Target/Knowledge.redb#Flow.Rail",
+				"Target/Knowledge.redb#Projection.Subscription",
+				"Target/Knowledge.redb#Flow.Connection",
+				"Target/Knowledge.redb#Build.Freeze",
+				"Target/Knowledge.redb#Build.Lock",
+				"Target/Knowledge.redb#Projection.View",
+				"Target/Knowledge.redb#Knowledge.Concept",
+				"Target/Knowledge.redb#Projection.Column",
+				"Target/Knowledge.redb#Projection.Filter",
+				"Target/Knowledge.redb#Projection.Listener",
+				"Target/Knowledge.redb#Projection.Index",
+			],
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Rest/Conditions.rs",
