@@ -12,8 +12,8 @@
 //!   categories, by path for databases), `WorkspaceTopology::Collect` authored
 //!   manifests, `Validate::Check::Bundle_DCE::Default_Directories` bundle
 //!   outputs, `Build::Driver::CLI::Size::Size::Parts` package parts,
-//!   `Common::Profile::Layout::Build::StoreFile` and the task-93 shared cache
-//!   root (`Hosted::Cache::Shared::Root`). No hand-maintained artifact list.
+//!   `Common::Profile::Layout::Build::StoreFile` and the shared content-addressed
+//!   cache root (`Hosted::Cache::Shared::Root`). No hand-maintained artifact list.
 //! - `Baseline`: typed shrink-only ratchet projection compiled from
 //!   `Contract::Baseline_Relative`; written only by the explicit
 //!   `Ownership --AcceptSizeBaseline` command, never by `Machine::Emit`.

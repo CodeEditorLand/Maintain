@@ -8,9 +8,9 @@
 //!   `Eliminate::Stage::Emit::Form::Fn`, gates `.mts`/`.cts` through
 //!   `Table::Validate_At` and `.tsx` through `TypeCheck::Gate`, and compares
 //!   bytes.
-//! - `Bytes(At, Bytes, Producer, DryRun, Store) -> Type<Struct>`: the same for
-//!   an owned byte buffer moved into the effect without copying; `Fn`
-//!   delegates here with the text bytes.
+//! - `Bytes::Fn(At, Bytes, Producer, DryRun, Store) -> Type<Struct>`: the same
+//!   for an owned byte buffer moved into the effect without copying; `Fn`
+//!   delegates there with the text bytes.
 //! - `MUST` carry only the path and the change answer (mechanism: two-field
 //!   `Struct`).
 //! - Refuses an invalid effect, parse or write refusal as `Enum::Manifest`.
@@ -37,37 +37,10 @@ pub fn Fn(
 
 	Store:Option<&Path>,
 ) -> Type<super::Struct::Struct> {
-	Bytes(At, Text.as_bytes().to_vec(), Producer, DryRun, Store)
+	Bytes::Fn(At, Text.as_bytes().to_vec(), Producer, DryRun, Store)
 }
 
-/// Build the `Write` effect for an owned byte buffer at `At` and apply it.
-///
-/// # Errors
-///
-/// Returns `Enum::Manifest` naming the invalid effect, parse or write refusal.
-pub fn Bytes(
-	At:&Path,
-
-	Bytes:Vec<u8>,
-
-	Producer:&str,
-
-	DryRun:bool,
-
-	Store:Option<&Path>,
-) -> Type<super::Struct::Struct> {
-	let Effect = Effect::Enum::Write {
-		Path:At.display().to_string(),
-
-		Bytes,
-
-		Producer:Producer.to_string(),
-	};
-
-	let Outcome = super::Apply::Fn(&Effect, DryRun, Store)?;
-
-	Ok(super::Struct::Struct { Path:At.to_path_buf(), Changed:Outcome.Changed })
-}
+pub mod Bytes;
 
 /// The one provenance header for a generated output path.
 pub fn Header(
@@ -102,7 +75,5 @@ pub fn Certificate_JSON(
 }
 
 use std::path::Path;
-
-use Store::Build::Generation::Effect;
 
 use crate::Runtime::Error::{Enum, Result::Type};

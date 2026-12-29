@@ -16,6 +16,9 @@
 //!   (mechanism: `Derive::Reverse::Fn::Derive` ignores the generated section).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and the policy write follows the `if DryRun` early return).
+//! - `MUST` validate the generated policy TypeScript only when the rendered
+//!   policy differs from the authored file, so an unchanged policy is not
+//!   parsed or type-checked (mechanism: the `PolicyChanged` match).
 //! - Refuses a derivation, rendering, validation or write failure as
 //!   `Enum::Manifest` / `Enum::IO`.
 //!
@@ -58,10 +61,16 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let PolicyText = super::RenderPolicy::Fn(Rows, &Current)?;
 
-	let PolicyText = ::Generator::Codegen::Engine::Table::Validate::Fn(
-		"ReversePolicy",
-		&PolicyText,
-	)?;
+	let PolicyChanged = PolicyText != Current;
+
+	let PolicyText = match PolicyChanged {
+		true => ::Generator::Codegen::Engine::Table::Validate::Fn(
+			"ReversePolicy",
+			&PolicyText,
+		)?,
+
+		false => PolicyText,
+	};
 
 	let AdaptersText = super::RenderAdapters::Fn(Rows)?;
 
@@ -70,8 +79,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let ProtocolText = super::RenderProtocol::Fn(&Derived.Protocol)?;
 
 	let ProtocolPath = LandRoot.join(super::Constants::ProtocolTarget::Const);
-
-	let PolicyChanged = PolicyText != Current;
 
 	let RouteEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&TargetPath,

@@ -18,6 +18,13 @@
 //!   `Output_Tolerance_Basis_Points = 1000` (10%) for manifests, bundles and
 //!   packages; `Database_Tolerance_Basis_Points = 1500` (15%) for databases and
 //!   shared cache outputs.
+//! - Baseline acceptance is explicit and deferred to after generated-output
+//!   regeneration/compaction and after a built tree exists for
+//!   bundle/package/database/cache entries (shared content-addressed cache
+//!   outputs are discovered under `Hosted::Cache::Shared::Root`, never by a
+//!   hand-maintained cache list). The checked-in bootstrap projection has
+//!   `Present=false` and no measured bytes, so no machine-specific baseline is
+//!   committed before the explicit accept.
 //!
 //! ## Limits
 //!

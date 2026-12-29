@@ -4,8 +4,10 @@
 //!
 //! - `Schema`: the structured report schema tag owned by
 //!   `Hosted::Stage::Budget` (`land.performance.report/1`).
-//! - `Baseline_Path` and `Report_Path`: host-local paths under `Target` for the
-//!   accepted baseline and the latest evaluated report; neither is checked in.
+//! - `Namespace`, `Baseline_Name` and `Report_Name`: the existing
+//!   `Hosted::Stage::Cache` manager namespace and slots holding the accepted
+//!   host-local baseline and latest evaluated report; no JSON file is added
+//!   under `Target` or a new store.
 //! - `Join(Root, Relative)`: joins a forward-slashed repository-relative path
 //!   onto the Land root so Windows and POSIX resolve the same file.
 //! - Command constants name the exact `Maintain Performance` invocations and
@@ -17,13 +19,16 @@
 //! - Holds no policy, parsing or decision logic; sibling modules own those.
 
 /// Structured performance report schema tag.
-pub const Schema:&str = "land.performance.report/1";
+pub const Schema:&str = Hosted::Stage::Budget::REPORT_SCHEMA;
 
-/// Host-local accepted baseline report path, relative to the Land root.
-pub const Baseline_Path:&str = "Target/performance/Baseline.json";
+/// Stage-cache namespace holding performance reports.
+pub const Namespace:&str = "performance";
 
-/// Host-local latest evaluated report path, relative to the Land root.
-pub const Report_Path:&str = "Target/performance/Report.json";
+/// Stage-cache slot holding the accepted host-local baseline report.
+pub const Baseline_Name:&str = "baseline";
+
+/// Stage-cache slot holding the latest evaluated report.
+pub const Report_Name:&str = "report";
 
 /// Exact command that prints the benchmark catalog and relative budgets.
 pub const Plan_Command:&str = "cargo run -q -p Maintain -- Performance --Plan";
@@ -63,10 +68,11 @@ pub const Startup_Command:&str =
 pub const IPC_Command:&str =
 	"Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/IPC.toml --Output Target/performance/ipc.json";
 
-/// Exact sample-record commands for every benchmark dimension; paths under
-/// `Target/performance` are produced by the existing owner commands above.
+/// Exact sample-record commands for every benchmark dimension; trace paths are
+/// produced by the existing owner commands above and reports are stored in the
+/// existing stage-cache manager (`performance/report`, `performance/baseline`).
 pub const Record_Commands:&[&str] = &[
-	"Maintain Performance --Sample build.cold=Target/performance/build-cold.jsonl --Sample build.warm=Target/performance/build-warm.jsonl --Sample build.incremental-change-to-package=Target/performance/build-incremental.jsonl --Sample memory.build-peak=Target/performance/build-cold.jsonl --Sample startup.packaged=Target/performance/startup.json --Sample ipc.round-trip=Target/performance/ipc.json --Sample activation.extension-host=<extension-host.log> --Sample size.generated --Sample size.bundle --Output Target/performance/Report.json",
+	"Maintain Performance --Sample build.cold=Target/performance/build-cold.jsonl --Sample build.warm=Target/performance/build-warm.jsonl --Sample build.incremental-change-to-package=Target/performance/build-incremental.jsonl --Sample memory.build-peak=Target/performance/build-cold.jsonl --Sample startup.packaged=Target/performance/startup.json --Sample ipc.round-trip=Target/performance/ipc.json --Sample activation.extension-host=<extension-host.log> --Sample size.generated --Sample size.bundle",
 	"Maintain Performance --Check",
 	"Maintain Performance --AcceptBaseline",
 ];

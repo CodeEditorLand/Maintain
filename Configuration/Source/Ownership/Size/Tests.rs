@@ -14,10 +14,6 @@
 //! - Fixture tests cover size measurement/evaluation only; they do not run
 //!   generators, builds, bundles or the real `Ownership --AcceptSizeBaseline`.
 
-use std::collections::BTreeSet;
-
-use std::path::PathBuf;
-
 fn Entry_Of(
 	Category:super::Model::Category,
 
@@ -476,13 +472,13 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 	if std::env::var("LAND_SHARED_CACHE").is_err() {
 		assert!(Has(
 			super::Model::Category::Cache,
-			"Target/build-reactor/emit-cache",
+			"SharedCache/emit-cache",
 			30
 		));
 
 		assert!(Has(
 			super::Model::Category::Database,
-			"Target/build-reactor/fact-cache",
+			"SharedCache/fact-cache",
 			50
 		));
 	}
@@ -502,5 +498,12 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 		super::Model::Category::Manifest
 	);
 
-	assert!(Report.Totals().get("generated-typescript").copied() == Some(120));
+	assert_eq!(
+		Report.Totals().get(&"generated-typescript").copied(),
+		Some(120)
+	);
 }
+
+use std::collections::BTreeSet;
+
+use std::path::PathBuf;

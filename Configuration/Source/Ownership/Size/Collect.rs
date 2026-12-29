@@ -17,8 +17,9 @@
 //!   `Build::Driver::CLI::Size::Dir_Bytes`; packages come from
 //!   `Build::Driver::CLI::Size::Size::Parts`; databases include
 //!   `Common::Profile::Layout::Build::StoreFile` and every `.redb` found under
-//!   the task-93 shared cache root (`Hosted::Cache::Shared::Root`); shared cache
-//!   children containing a `.redb` are `Database`, the rest are `Cache`.
+//!   the shared content-addressed cache root (`Hosted::Cache::Shared::Root`); shared cache
+//!   children containing a `.redb` are `Database`, the rest are `Cache`, with
+//!   portable `SharedCache/<child>` ids independent of the cache location.
 //! - Artifacts under bundle directories or the shared cache root are skipped
 //!   from generated categories so no byte is counted twice.
 //! - `MUST` derive every row from declarations and filesystem facts; no
@@ -139,19 +140,20 @@ fn Collect_Generated(
 
 		if Row.Kind == "RuntimeStore"
 			|| Row.Path.starts_with("Target/Knowledge.redb#")
-			|| Row.Path == Store
+			|| Row.Path.as_str() == Store
 		{
 			continue;
 		}
 
 		if Bundle_Prefixes.iter().any(|Prefix| {
-			Row.Path == *Prefix || Row.Path.starts_with(&format!("{Prefix}/"))
+			Row.Path.as_str() == *Prefix
+				|| Row.Path.starts_with(&format!("{Prefix}/"))
 		}) {
 			continue;
 		}
 
 		if !Shared_Relative.is_empty()
-			&& (Row.Path == Shared_Relative
+			&& (Row.Path.as_str() == Shared_Relative
 				|| Row.Path.starts_with(&format!("{Shared_Relative}/")))
 		{
 			continue;
@@ -254,7 +256,7 @@ fn Collect_Bundles(
 
 	Seeds:&mut BTreeMap<(super::Model::Category, String), super::Model::Entry>,
 ) {
-	for Relative in crate::Validate::Check::Bundle_DCE::Default_Directories {
+	for &Relative in crate::Validate::Check::Bundle_DCE::Default_Directories {
 		let At = Root.join(Relative);
 
 		if !At.is_dir() {
@@ -273,7 +275,7 @@ fn Collect_Bundles(
 		Add_Entry(
 			Seeds,
 			super::Model::Category::Bundle,
-			(*Relative).to_string(),
+			Relative.to_string(),
 			super::super::Contract::Host(Relative),
 			String::from("Validate::Check::Bundle_DCE"),
 			Bytes,
@@ -366,12 +368,14 @@ fn Collect_Databases(
 			continue;
 		}
 
-		let Relative = super::super::Collect::Relative_Path(Root, &Path);
+		let Relative = super::super::Collect::Relative_Path(&Shared, &Path);
+
+		let ID = format!("SharedCache/{Relative}");
 
 		Add_Entry(
 			Seeds,
 			Category,
-			Relative.clone(),
+			ID,
 			super::super::Contract::Host(&Relative),
 			String::from("Hosted::Cache::Shared"),
 			Bytes,

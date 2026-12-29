@@ -130,7 +130,7 @@ pub fn From_Rows(
 
 	let mut Entries:Vec<super::Model::Baseline_Entry> = Vec::new();
 
-	for (Category_Label, ID, Bytes) in Rows {
+	for &(Category_Label, ID, Bytes) in Rows {
 		let Some(Category) = super::Model::Category::Parse(Category_Label)
 		else {
 			return Err(format!(
@@ -141,9 +141,9 @@ pub fn From_Rows(
 		Entries.push(super::Model::Baseline_Entry {
 			Category,
 
-			ID:(*ID).to_string(),
+			ID:ID.to_string(),
 
-			Bytes:*Bytes,
+			Bytes,
 		});
 	}
 

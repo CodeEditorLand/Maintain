@@ -239,9 +239,17 @@ pub fn Fn(Root:&Path) -> Result<(), String> {
 
 	let Map = super::Collect::Build_From(Root, &Ledger)?;
 
-	Ownership_Failure(&Blocking_Of(&Map))?;
+	let Ownership = Ownership_Failure(&Blocking_Of(&Map));
 
-	super::Size::Check::Fn_From_Map(Root, &Map)
+	let Size = super::Size::Check::Fn_From_Map(Root, &Map);
+
+	match (Ownership, Size) {
+		(Ok(()), Ok(())) => Ok(()),
+
+		(Err(Why), Ok(())) | (Ok(()), Err(Why)) => Err(Why),
+
+		(Err(Left), Err(Right)) => Err(format!("{Left}\n{Right}")),
+	}
 }
 
 /// Fail with every new ownership finding over an explicit ledger view.

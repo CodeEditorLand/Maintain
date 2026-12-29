@@ -196,9 +196,22 @@ fn Stage_Trace_Round_Trips_Through_Hosted_Stage() {
 
 	let Parsed = Hosted::Stage::Parse_Trace(&Text).expect("trace parses");
 
-	assert_eq!(Parsed, vec![Record]);
+	assert_eq!(Parsed, vec![Record.clone()]);
 
-	assert!(Hosted::Stage::Parse_Trace("not-json").is_err());
+	let Mixed = format!("warning: cargo diagnostic\n{Text}\n");
+
+	assert_eq!(
+		Hosted::Stage::Parse_Trace(&Mixed).expect("mixed trace parses"),
+		vec![Record]
+	);
+
+	assert!(
+		Hosted::Stage::Parse_Trace("not-json")
+			.expect("diagnostic line ignored")
+			.is_empty()
+	);
+
+	assert!(Hosted::Stage::Parse_Trace("{\"Stage\":").is_err());
 }
 
 #[test]
@@ -295,10 +308,6 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 
 	assert!(LibraryMaintain::Performance::Gate::Check(&Root).is_ok());
 
-	let Baseline_Path = Root.join("Target/performance/Baseline.json");
-
-	let Report_Path = Root.join("Target/performance/Report.json");
-
 	let Baseline = Hosted::Stage::Budget::Report::New(
 		vec![Hosted::Stage::Budget::Sample {
 			Benchmark:String::from("build.warm"),
@@ -315,7 +324,12 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 		Vec::new(),
 	);
 
-	Baseline.Write(&Baseline_Path).expect("write baseline");
+	LibraryMaintain::Performance::Store::Write(
+		&Root,
+		LibraryMaintain::Performance::Contract::Baseline_Name,
+		&Baseline,
+	)
+	.expect("write baseline");
 
 	let Within = Hosted::Stage::Budget::Report::New(
 		Vec::new(),
@@ -333,7 +347,12 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 		Vec::new(),
 	);
 
-	Within.Write(&Report_Path).expect("write within report");
+	LibraryMaintain::Performance::Store::Write(
+		&Root,
+		LibraryMaintain::Performance::Contract::Report_Name,
+		&Within,
+	)
+	.expect("write within report");
 
 	assert!(LibraryMaintain::Performance::Gate::Check(&Root).is_ok());
 
@@ -353,14 +372,28 @@ fn Gate_Validates_Catalog_And_Fails_Only_On_Regression() {
 		Vec::new(),
 	);
 
-	Regressed.Write(&Report_Path).expect("write regressed report");
+	LibraryMaintain::Performance::Store::Write(
+		&Root,
+		LibraryMaintain::Performance::Contract::Report_Name,
+		&Regressed,
+	)
+	.expect("write regressed report");
 
 	let Error = LibraryMaintain::Performance::Gate::Check(&Root)
 		.expect_err("regression fails gate");
 
 	assert!(Error.contains("build.warm"));
 
-	Hosted::File::WriteAtomic::Fn(&Report_Path, "{broken").expect("write malformed report");
+	let Manager = LibraryMaintain::Performance::Store::Manager(&Root);
+
+	let Key = LibraryMaintain::Performance::Store::Key(
+		LibraryMaintain::Performance::Contract::Report_Name,
+	)
+	.expect("report key");
+
+	let Entry_Path = Manager.Root().join(Key.Relative_Path());
+
+	Hosted::File::WriteAtomic::Fn(&Entry_Path, "{broken").expect("write corrupt report");
 
 	assert!(LibraryMaintain::Performance::Gate::Check(&Root).is_err());
 

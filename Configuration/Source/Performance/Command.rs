@@ -8,19 +8,25 @@
 //!   - `--Sample <Benchmark>[=<path>]` (repeatable): extracts samples from the
 //!     existing trace owner for that benchmark (`size.*` rows read
 //!     `crate::Ownership::Size::Collect::Report`; every other row requires a
-//!     trace path), writes the evaluated report to `--Output` or
-//!     `Target/performance/Report.json`, and with `--Check` fails on meaningful
-//!     regressions.
-//!   - `--AcceptBaseline`: writes the measured samples as the accepted
-//!     `Target/performance/Baseline.json` report (or accepts the existing
-//!     recorded report's measured samples when `--Sample` is omitted).
-//!   - `--Check` without `--Sample`: re-evaluates the recorded report against
-//!     the accepted baseline; a missing default report is not a failure.
+//!     trace path), evaluates against the stored baseline, stores the report in
+//!     the existing stage-cache manager (`performance/report`), optionally
+//!     exports human-readable JSON to `--Output`, and with `--Check` fails on
+//!     meaningful regressions.
+//!   - `--AcceptBaseline`: stores the measured samples as the accepted
+//!     `performance/baseline` report (or accepts the existing stored report's
+//!     measured samples when `--Sample` is omitted).
+//!   - `--Baseline <path>`: reads a human-readable baseline report export
+//!     instead of the stored `performance/baseline` entry.
+//!   - `--Output <path>`: also writes a human-readable report JSON export; the
+//!     gate never reads it.
+//!   - `--Check` without `--Sample`: re-evaluates the stored report against the
+//!     accepted baseline; a missing default report is not a failure.
 //!   - `--DryRun`: evaluates and prints without writing; `--JSON` prints the
 //!     machine-readable catalog or report.
-//! - `MUST` use `Hosted::Stage::Budget::Report` for every report write/read and
-//!   `Hosted::Stage::Budget::Policy` for every comparison; no absolute
-//!   host-specific thresholds and no build/launch orchestration.
+//! - `MUST` use `Hosted::Stage::Budget::Report` for every report write/read,
+//!   `Performance::Store` for storage and `Hosted::Stage::Budget::Policy` for
+//!   every comparison; no absolute host-specific thresholds and no
+//!   build/launch orchestration.
 //!
 //! ## Limits
 //!
@@ -100,29 +106,30 @@ pub fn Fn(
 		Sources.entry(Row.ID.to_string()).or_default().push(Label);
 	}
 
-	let Baseline_Path = Baseline
-		.clone()
-		.unwrap_or_else(|| super::Contract::Join(&Root, super::Contract::Baseline_Path));
+	let Baseline_Report = if let Some(Path) = &Baseline {
+		if !Path.exists() {
+			return Err(Enum::Refused(format!("baseline report {} does not exist", Path.display())));
+		}
 
-	let Output_Path = Output
-		.clone()
-		.unwrap_or_else(|| super::Contract::Join(&Root, super::Contract::Report_Path));
-
-	let Explicit_Baseline = Baseline.is_some();
-
-	let Baseline_Report = if Baseline_Path.exists() {
-		Some(Hosted::Stage::Budget::Report::Read(&Baseline_Path).map_err(Enum::Refused)?)
-	} else if Explicit_Baseline {
-		return Err(Enum::Refused(format!("baseline report {} does not exist", Baseline_Path.display())));
+		Some(Hosted::Stage::Budget::Report::Read(Path).map_err(Enum::Refused)?)
 	} else {
-		None
+		super::Store::Read(&Root, super::Contract::Baseline_Name)
+			.map_err(Enum::Refused)?
 	};
 
 	if AcceptBaseline {
 		let Measured = if !Values.is_empty() {
 			super::Evaluate::Build_Samples(Rows, &Values, &Sources)
-		} else if Output_Path.exists() {
-			Hosted::Stage::Budget::Report::Read(&Output_Path).map_err(Enum::Refused)?.Measured
+		} else if let Some(Existing) = super::Store::Read(&Root, super::Contract::Report_Name)
+			.map_err(Enum::Refused)?
+		{
+			Existing.Measured
+		} else if let Some(Path) = &Output {
+			if Path.exists() {
+				Hosted::Stage::Budget::Report::Read(Path).map_err(Enum::Refused)?.Measured
+			} else {
+				return Err(Enum::Refused(String::from("Performance --AcceptBaseline needs --Sample ... or an existing recorded report")));
+			}
 		} else {
 			return Err(Enum::Refused(String::from("Performance --AcceptBaseline needs --Sample ... or an existing recorded report")));
 		};
@@ -138,10 +145,15 @@ pub fn Fn(
 		);
 
 		if !DryRun {
-			Report.Write(&Baseline_Path).map_err(Enum::Refused)?;
+			super::Store::Write(&Root, super::Contract::Baseline_Name, &Report)
+				.map_err(Enum::Refused)?;
+
+			if let Some(Path) = &Output {
+				Report.Write(Path).map_err(Enum::Refused)?;
+			}
 		}
 
-		Print_Report(&Report, JSON, &Baseline_Path, DryRun);
+		Print_Report(&Report, JSON, &format!("performance/{}", super::Contract::Baseline_Name), DryRun);
 
 		return Ok(());
 	}
@@ -157,10 +169,15 @@ pub fn Fn(
 		let Report = super::Evaluate::Build_Report(Rows, Baseline_Samples, Measured);
 
 		if !DryRun {
-			Report.Write(&Output_Path).map_err(Enum::Refused)?;
+			super::Store::Write(&Root, super::Contract::Report_Name, &Report)
+				.map_err(Enum::Refused)?;
+
+			if let Some(Path) = &Output {
+				Report.Write(Path).map_err(Enum::Refused)?;
+			}
 		}
 
-		Print_Report(&Report, JSON, &Output_Path, DryRun);
+		Print_Report(&Report, JSON, &format!("performance/{}", super::Contract::Report_Name), DryRun);
 
 		if Check {
 			super::Evaluate::Check(&Report).map_err(Enum::Refused)?;
@@ -170,21 +187,34 @@ pub fn Fn(
 	}
 
 	if Check {
-		if !Output_Path.exists() {
-			if Output.is_some() {
-				return Err(Enum::Refused(format!("performance report {} does not exist", Output_Path.display())));
+		let Stored = super::Store::Read(&Root, super::Contract::Report_Name)
+			.map_err(Enum::Refused)?;
+
+		let Report = if let Some(Stored) = Stored {
+			Some(Stored)
+		} else if let Some(Path) = &Output {
+			if Path.exists() {
+				Some(Hosted::Stage::Budget::Report::Read(Path).map_err(Enum::Refused)?)
+			} else {
+				None
+			}
+		} else {
+			None
+		};
+
+		let Some(Report) = Report else {
+			if let Some(Path) = &Output {
+				return Err(Enum::Refused(format!("performance report {} does not exist", Path.display())));
 			}
 
 			if JSON {
 				println!("{}", serde_json::json!({"Schema":super::Contract::Schema, "Status":"no-recorded-report"}));
 			} else {
-				println!("performance: no recorded report at {}; run Performance --Sample ... first", Output_Path.display());
+				println!("performance: no recorded report in performance/{}; run Performance --Sample ... first", super::Contract::Report_Name);
 			}
 
 			return Ok(());
-		}
-
-		let Report = Hosted::Stage::Budget::Report::Read(&Output_Path).map_err(Enum::Refused)?;
+		};
 
 		let Baseline_Samples = Baseline_Report
 			.as_ref()
@@ -193,17 +223,26 @@ pub fn Fn(
 
 		let Evaluated = super::Evaluate::Build_Report(Rows, Baseline_Samples, Report.Measured);
 
-		Print_Report(&Evaluated, JSON, &Output_Path, DryRun);
+		Print_Report(&Evaluated, JSON, &format!("performance/{}", super::Contract::Report_Name), DryRun);
 
 		super::Evaluate::Check(&Evaluated).map_err(Enum::Refused)?;
 
 		return Ok(());
 	}
 
-	if Output_Path.exists() {
-		let Report = Hosted::Stage::Budget::Report::Read(&Output_Path).map_err(Enum::Refused)?;
+	let Stored = super::Store::Read(&Root, super::Contract::Report_Name)
+		.map_err(Enum::Refused)?;
 
-		Print_Report(&Report, JSON, &Output_Path, DryRun);
+	if let Some(Report) = Stored {
+		Print_Report(&Report, JSON, &format!("performance/{}", super::Contract::Report_Name), DryRun);
+	} else if let Some(Path) = &Output {
+		if Path.exists() {
+			let Report = Hosted::Stage::Budget::Report::Read(Path).map_err(Enum::Refused)?;
+
+			Print_Report(&Report, JSON, &Path.display().to_string(), DryRun);
+		} else {
+			Print_Plan(JSON);
+		}
 	} else {
 		Print_Plan(JSON);
 	}
@@ -244,7 +283,7 @@ fn Print_Report(
 
 	JSON:bool,
 
-	Path:&std::path::Path,
+	Location:&str,
 
 	DryRun:bool,
 ) {
@@ -256,7 +295,7 @@ fn Print_Report(
 
 	println!(
 		"performance report {} verdict={}{}",
-		Path.display(),
+		Location,
 		Report.Overall_Verdict().As_Str(),
 		if DryRun { " (dry-run)" } else { "" },
 	);
