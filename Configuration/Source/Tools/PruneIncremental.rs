@@ -885,7 +885,7 @@ fn Empty_Message(
 		Message.push_str("; budget not met");
 
 		if let Some(Budget) = Options.Budget {
-			Message.push_str(&format!(" (budget {:.1} MiB)", MiB(Budget)));
+			let _ = write!(Message, " (budget {:.1} MiB)", MiB(Budget));
 		}
 	}
 
@@ -1560,12 +1560,13 @@ fn Summarize(Report:&Report, Options:&Options) -> String {
 		if let Some(Projected) = Report.ProjectedBytes {
 			let Met = Report.BudgetMet.unwrap_or(false);
 
-			Line.push_str(&format!(
+			let _ = write!(
+				Line,
 				"; budget {:.1} MiB, projected {:.1} MiB ({})",
 				MiB(Budget),
 				MiB(Projected),
 				if Met { "budget met" } else { "budget not met" }
-			));
+			);
 
 			if !Met {
 				Line.push_str(": lower --Keep or clean other target variants");
@@ -1574,7 +1575,7 @@ fn Summarize(Report:&Report, Options:&Options) -> String {
 	}
 
 	if Report.Failed > 0 {
-		Line.push_str(&format!("; {} failed", Report.Failed));
+		let _ = write!(Line, "; {} failed", Report.Failed);
 	}
 
 	Line
@@ -1822,3 +1823,5 @@ fn Parse_Ps(Text:&str, OwnPID:u32) -> Vec<String> {
 #[cfg(test)]
 #[path = "PruneIncremental/Tests.rs"]
 mod Tests;
+
+use std::fmt::Write as _;

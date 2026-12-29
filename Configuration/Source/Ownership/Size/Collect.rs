@@ -289,8 +289,16 @@ fn Collect_Packages(
 
 	Seeds:&mut BTreeMap<(super::Model::Category, String), super::Model::Entry>,
 ) {
-	for (Name, At) in crate::Build::Driver::CLI::Size::Size::Parts(Root) {
-		let Ok(Bytes) = crate::Build::Driver::CLI::Size::Dir_Bytes::Fn(&At)
+	let Parts = crate::Build::Driver::CLI::Size::Size::Parts(Root);
+
+	for (Name, At) in &Parts {
+		if Parts.iter().any(|(Other_Name, Other_At)| {
+			Other_Name != Name && At != Other_At && At.starts_with(Other_At)
+		}) {
+			continue;
+		}
+
+		let Ok(Bytes) = crate::Build::Driver::CLI::Size::Dir_Bytes::Fn(At)
 		else {
 			continue;
 		};

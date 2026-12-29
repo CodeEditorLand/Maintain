@@ -263,8 +263,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 
 		if Previous.is_dir() {
 			if let Err(Restore) = std::fs::rename(&Previous, &Target) {
-				Detail
-					.push_str(&format!("; restore previous target: {Restore}"));
+				let _ = write!(Detail, "; restore previous target: {Restore}");
 			}
 		}
 
@@ -325,4 +324,5 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	))
 }
 
+use std::fmt::Write as _;
 use std::path::Path;

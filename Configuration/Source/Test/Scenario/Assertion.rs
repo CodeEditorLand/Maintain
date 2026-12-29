@@ -588,7 +588,7 @@ pub fn Summary_Text(Outcome:&Outcome) -> String {
 
 	for Item in &Outcome.Results {
 		if !Item.Pass {
-			Text.push_str(&format!("; {} failed: {}", Item.ID, Item.Message));
+			let _ = write!(Text, "; {} failed: {}", Item.ID, Item.Message);
 		}
 	}
 
@@ -1960,6 +1960,7 @@ pub fn JSON_Schema() -> String {
 }
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

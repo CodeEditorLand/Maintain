@@ -8,8 +8,6 @@
 //!   `Hosted::Stage::Cache` manager namespace and slots holding the accepted
 //!   host-local baseline and latest evaluated report; no JSON file is added
 //!   under `Target` or a new store.
-//! - `Join(Root, Relative)`: joins a forward-slashed repository-relative path
-//!   onto the Land root so Windows and POSIX resolve the same file.
 //! - Command constants name the exact `Maintain Performance` invocations and
 //!   the existing owner commands that produce benchmark traces when the build
 //!   hold lifts.
@@ -76,16 +74,3 @@ pub const Record_Commands:&[&str] = &[
 	"Maintain Performance --Check",
 	"Maintain Performance --AcceptBaseline",
 ];
-
-/// Join a forward-slashed repository-relative path onto the Land root.
-pub fn Join(Root:&std::path::Path, Relative:&str) -> std::path::PathBuf {
-	let mut Out = Root.to_path_buf();
-
-	for Part in Relative.split('/') {
-		if !Part.is_empty() {
-			Out.push(Part);
-		}
-	}
-
-	Out
-}

@@ -53,7 +53,7 @@ pub fn RouteDispatch(
 	let mut Pins = String::new();
 
 	for Prefix in &Values.MountainOwnedRoutes {
-		Pins.push_str(&format!("\t{},\n", Literal(Prefix)));
+		let _ = write!(Pins, "\t{},\n", Literal(Prefix));
 	}
 
 	::Generator::Render::Template::Fill(
@@ -66,3 +66,5 @@ pub fn RouteDispatch(
 		],
 	)
 }
+
+use std::fmt::Write as _;

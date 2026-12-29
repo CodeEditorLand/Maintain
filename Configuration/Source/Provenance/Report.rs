@@ -24,16 +24,18 @@ pub fn Text(
 ) -> String {
 	let mut Out = String::new();
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"provenance: {Groups} generator/artifact group(s), {} finding(s)\n",
 		Findings.len()
-	));
+	);
 
 	for Each in Findings {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"[{}] {} {}: {}\n  regen: {}\n",
 			Each.Kind, Each.ID, Each.Path, Each.Detail, Each.Regen
-		));
+		);
 	}
 
 	if Findings.is_empty() {
@@ -64,3 +66,5 @@ pub fn JSON(
 		"ok": Findings.is_empty(),
 	})
 }
+
+use std::fmt::Write as _;

@@ -93,13 +93,14 @@ pub fn TypeScript(Output:&Output) -> String {
 	for Row in Rows(Output, "OperationClass") {
 		let (Timeout, Retry) = Parse_Operation_Class(&Row.Value);
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t{}: {{ TimeoutMilliseconds: {}, RetryMilliseconds: {}, Reason: {} }},\n",
 			Quote(&Row.Key),
 			Timeout,
 			Retry,
 			Quote(&Row.Reason)
-		));
+		);
 	}
 
 	Out.push_str("};\n\n");
@@ -117,28 +118,31 @@ pub fn Rust(Output:&Output) -> String {
 
 	Out.push_str(&Header(Output));
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const SCHEMA:&str = {};\n\n",
 		Quote(super::Model::Schema)
-	));
+	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const DIGEST:&str = {};\n\n",
 		Quote(&Output.Digest)
-	));
+	);
 
 	Out.push_str("/// (Class, TimeoutMilliseconds, RetryMilliseconds, Reason)\npub const OPERATION_CLASSES:&[(&str, u64, u64, &str)] = &[\n");
 
 	for Row in Rows(Output, "OperationClass") {
 		let (Timeout, Retry) = Parse_Operation_Class(&Row.Value);
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t({}, {}, {}, {}),\n",
 			Quote(&Row.Key),
 			Timeout,
 			Retry,
 			Quote(&Row.Reason)
-		));
+		);
 	}
 
 	Out.push_str("];\n\n");
@@ -167,6 +171,8 @@ pub fn Artifacts(
 		),
 	]
 }
+
+use std::fmt::Write as _;
 
 use super::{
 	Derive::Input,

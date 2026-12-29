@@ -34,35 +34,40 @@ pub fn Projection(Baseline:&super::Model::Baseline) -> String {
 
 	Out.push_str("pub const Present: bool = true;\n\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const Schema: &str = {};\n\n",
 		Quote(&Baseline.Schema)
-	));
+	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const Domain: &str = {};\n\n",
 		Quote(&Baseline.Domain)
-	));
+	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const Version: &str = {};\n\n",
 		Quote(&Baseline.Version)
-	));
+	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const Digest: &str = {};\n\n",
 		Quote(&Baseline.Digest)
-	));
+	);
 
 	Out.push_str("pub static Entries: &[(&str, &str, u64)] = &[\n");
 
 	for Each in &Baseline.Entries {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t({}, {}, {}),\n",
 			Quote(Each.Category.Label()),
 			Quote(&Each.ID),
 			Each.Bytes
-		));
+		);
 	}
 
 	Out.push_str("];\n\n");
@@ -74,14 +79,15 @@ pub fn Projection(Baseline:&super::Model::Baseline) -> String {
 pub fn Text(Report:&super::Model::Report) -> String {
 	let mut Out = String::new();
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"size-budget\t{}\tbaseline-present={}\n",
 		Report.Schema,
 		Report.Baseline_Present
-	));
+	);
 
 	for (Label, Bytes) in Report.Totals() {
-		Out.push_str(&format!("total\t{Label}\t{Bytes}\n"));
+		let _ = write!(Out, "total\t{Label}\t{Bytes}\n");
 	}
 
 	for Entry in &Report.Entries {
@@ -91,7 +97,8 @@ pub fn Text(Report:&super::Model::Report) -> String {
 			.map(|Each| Each.Verdict.As_Str())
 			.unwrap_or("new");
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"entry\t{}\t{}\t{}\t{}\t{}\t{}\t{}\n",
 			Entry.Category.Label(),
 			Entry.ID,
@@ -100,20 +107,23 @@ pub fn Text(Report:&super::Model::Report) -> String {
 			Verdict,
 			Entry.Explained,
 			Entry.Detail.replace(['\r', '\n', '\t'], " ")
-		));
+		);
 	}
 
 	for Finding in &Report.Findings {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"finding\t{}\t{}\t{}\t{}\n",
 			Finding.Kind,
 			Finding.Category.Label(),
 			Finding.ID,
 			Finding.Detail.replace(['\r', '\n', '\t'], " ")
-		));
+		);
 	}
 
 	Out
 }
 
 fn Quote(Text:&str) -> String { format!("{Text:?}") }
+
+use std::fmt::Write as _;

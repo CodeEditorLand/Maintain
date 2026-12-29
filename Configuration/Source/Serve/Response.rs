@@ -37,7 +37,7 @@ pub fn Write_Status(
 	);
 
 	for (Name, Value) in Headers {
-		Head.push_str(&format!("{Name}: {Value}\r\n"));
+		let _ = write!(Head, "{Name}: {Value}\r\n");
 	}
 
 	Head.push_str("\r\n");
@@ -48,6 +48,8 @@ pub fn Write_Status(
 
 	Stream.flush()
 }
+
+use std::fmt::Write as _;
 
 /// Write a 200 response for one file; `HEAD` writes the headers only.
 pub fn Write_File(

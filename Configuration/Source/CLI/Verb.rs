@@ -1326,11 +1326,11 @@ pub enum Enum {
 		#[arg(long = "Sample", alias = "sample")]
 		Sample:Vec<String>,
 
-		/// Baseline report path; defaults to `Target/performance/Baseline.json`.
+		/// Read a human-readable baseline report export instead of the stored `performance/baseline` entry.
 		#[arg(long = "Baseline", alias = "baseline")]
 		Baseline:Option<std::path::PathBuf>,
 
-		/// Report output path; defaults to `Target/performance/Report.json`.
+		/// Also write a human-readable report export to this path; the gate reads the stored report.
 		#[arg(long = "Output", alias = "output")]
 		Output:Option<std::path::PathBuf>,
 
@@ -1350,7 +1350,7 @@ pub enum Enum {
 		#[arg(long = "Plan", alias = "plan")]
 		Plan:bool,
 
-		/// Print the catalog or report without writing files.
+		/// Print the catalog or report without writing reports or exports.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
 	},

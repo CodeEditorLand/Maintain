@@ -177,7 +177,8 @@ pub fn Canonical(Rows:&[Row]) -> String {
 	let mut Out = String::new();
 
 	for Row in Rows {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"{}\t{}\t{}\t{}\t{}\t{}\n",
 			Row.Module,
 			Row.Compiled,
@@ -185,7 +186,7 @@ pub fn Canonical(Rows:&[Row]) -> String {
 			Row.Confidence,
 			Row.Disposition,
 			Row.Reason
-		));
+		);
 	}
 
 	Out
@@ -354,3 +355,5 @@ pub fn Validate(Plan:&Plan) -> Result<(), String> {
 
 	Ok(())
 }
+
+use std::fmt::Write as _;

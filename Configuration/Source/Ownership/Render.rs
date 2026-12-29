@@ -29,11 +29,12 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 		Out.push('\n');
 	}
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"Schema = {}\nGenerator = {}\n\n",
 		JSON_Quote(&Map.Schema)?,
 		JSON_Quote(&Map.Generator)?
-	));
+	);
 
 	for Producer in &Map.Producers {
 		Out.push_str("[[Producers]]\n");
@@ -52,14 +53,15 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 			("Regen", Producer.Regen.as_str()),
 			("Policy", Producer.Policy.as_str()),
 		] {
-			Out.push_str(&format!("{Name} = {}\n", JSON_Quote(Value)?));
+			let _ = write!(Out, "{Name} = {}\n", JSON_Quote(Value)?);
 		}
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"Inputs = {}\nOutputs = {}\n\n",
 			JSON_Array(&Producer.Inputs)?,
 			JSON_Array(&Producer.Outputs)?
-		));
+		);
 	}
 
 	for Row in &Map.Artifacts {
@@ -78,15 +80,16 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 			("Certificate", Row.Certificate.as_str()),
 			("Gate", Row.Gate.as_str()),
 		] {
-			Out.push_str(&format!("{Name} = {}\n", JSON_Quote(Value)?));
+			let _ = write!(Out, "{Name} = {}\n", JSON_Quote(Value)?);
 		}
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"Consumers = {}\nDeclared = {}\nExists = {}\n\n",
 			JSON_Array(&Row.Consumers)?,
 			Row.Declared,
 			Row.Exists
-		));
+		);
 	}
 
 	for Finding in &Map.Findings {
@@ -99,7 +102,7 @@ pub fn TOML(Map:&super::Model::Map) -> Result<String, String> {
 			("Consumer", Finding.Consumer.as_str()),
 			("Detail", Finding.Detail.as_str()),
 		] {
-			Out.push_str(&format!("{Name} = {}\n", JSON_Quote(Value)?));
+			let _ = write!(Out, "{Name} = {}\n", JSON_Quote(Value)?);
 		}
 
 		Out.push('\n');
@@ -114,11 +117,19 @@ fn JSON_Quote(Text:&str) -> Result<String, String> {
 }
 
 fn JSON_Array(Items:&[String]) -> Result<String, String> {
-	let mut Parts:Vec<String> = Vec::new();
+	let mut Out = String::from("[");
 
-	for Each in Items {
-		Parts.push(JSON_Quote(Each)?);
+	for (Index, Each) in Items.iter().enumerate() {
+		if Index > 0 {
+			Out.push_str(", ");
+		}
+
+		Out.push_str(&JSON_Quote(Each)?);
 	}
 
-	Ok(format!("[{}]", Parts.join(", ")))
+	Out.push(']');
+
+	Ok(Out)
 }
+
+use std::fmt::Write as _;

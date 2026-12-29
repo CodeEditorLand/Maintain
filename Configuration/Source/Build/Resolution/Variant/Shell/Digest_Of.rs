@@ -16,33 +16,43 @@ pub(crate) fn Fn(
 ) -> String {
 	let mut Canonical = String::new();
 
-	Canonical.push_str(&format!("Variant={Shell}\n"));
+	let _ = write!(Canonical, "Variant={Shell}\n");
 
-	Canonical.push_str(&format!(
+	let _ = write!(
+		Canonical,
 		"LandRoute={}\n",
 		Environment.get("LandRoute").map(String::as_str).unwrap_or("")
-	));
+	);
 
-	Canonical.push_str(&format!("Shell={ShellPage}\n"));
+	let _ = write!(Canonical, "Shell={ShellPage}\n");
 
-	Canonical.push_str(&format!("Workbench={Workbench}\n"));
+	let _ = write!(Canonical, "Workbench={Workbench}\n");
 
-	Canonical.push_str(&format!("Flavor={}\n", Flavor.join("+")));
+	let _ = write!(Canonical, "Flavor=");
+	for (Index, Each) in Flavor.iter().enumerate() {
+		if Index > 0 {
+			Canonical.push('+');
+		}
+		Canonical.push_str(Each);
+	}
+	Canonical.push('\n');
 
 	for Key in ["Pack", "Boot", "ProductFlavor"] {
-		Canonical.push_str(&format!(
+		let _ = write!(
+			Canonical,
 			"{Key}={}\n",
 			Environment.get(Key).map(String::as_str).unwrap_or("")
-		));
+		);
 	}
 
 	for (Key, Value) in Tiers {
-		Canonical.push_str(&format!("{Key}={Value}\n"));
+		let _ = write!(Canonical, "{Key}={Value}\n");
 	}
 
 	Projective::File::Digest_Of::Fn(&Canonical)
 }
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;

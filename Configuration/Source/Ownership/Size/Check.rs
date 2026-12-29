@@ -236,6 +236,8 @@ pub fn Append_Validation(
 
 	Size:&super::Model::Report,
 ) {
+	let Total:u64 = Size.Entries.iter().map(|Each| Each.Bytes).sum();
+
 	if !Size.Baseline_Present {
 		Report.Error(
 			"size budget baseline",
@@ -243,6 +245,18 @@ pub fn Append_Validation(
 			&format!(
 				"size budget baseline is missing at {}; accept it explicitly with `{}`",
 				super::Contract::Baseline_Relative,
+				super::Contract::Accept_Command
+			),
+		);
+
+		Report.Info(
+			"size budget inventory",
+
+			&format!(
+				"{} entries ({} bytes) across {} categories measured; run `{}` to accept the ratchet baseline",
+				Size.Entries.len(),
+				Total,
+				Size.Totals().len(),
 				super::Contract::Accept_Command
 			),
 		);
@@ -297,8 +311,6 @@ pub fn Append_Validation(
 	}
 
 	if Size.Baseline_Present && Size.Findings.is_empty() {
-		let Total:u64 = Size.Entries.iter().map(|Each| Each.Bytes).sum();
-
 		Report.Pass(
 			"size budget",
 

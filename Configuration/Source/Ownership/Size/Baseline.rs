@@ -44,12 +44,13 @@ pub fn Digest_Of(Entries:&[super::Model::Baseline_Entry]) -> String {
 	let mut Text = String::new();
 
 	for Each in Sorted {
-		Text.push_str(&format!(
+		let _ = write!(
+			Text,
 			"{}\t{}\t{}\n",
 			Each.Category.Label(),
 			Each.ID,
 			Each.Bytes
-		));
+		);
 	}
 
 	Hosted::Digest::Bytes::Fn(Text.as_bytes())
@@ -137,6 +138,13 @@ pub fn From_Rows(
 				"unknown size budget category `{Category_Label}` for `{ID}`"
 			));
 		};
+
+		if Bytes == 0 {
+			return Err(format!(
+				"size budget baseline row `{}` `{ID}` has zero bytes; accept a positive measurement",
+				Category.Label()
+			));
+		}
 
 		Entries.push(super::Model::Baseline_Entry {
 			Category,
@@ -233,4 +241,5 @@ pub fn Write(
 
 use std::collections::BTreeSet;
 
+use std::fmt::Write as _;
 use std::path::Path;

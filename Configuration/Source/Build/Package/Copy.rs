@@ -147,10 +147,11 @@ pub fn Fn(Source:&Package_Source) -> Result<(), String> {
 
 		if Has_App {
 			if let Err(Restore) = std::fs::rename(&Previous, &App_Root) {
-				Detail.push_str(&format!(
+				let _ = write!(
+					Detail,
 					"; restore previous app root from {}: {Restore}",
 					Previous.display()
-				));
+				);
 			}
 		}
 
@@ -486,6 +487,7 @@ pub(super) fn Is_Link(Meta:&std::fs::Metadata) -> bool {
 
 use std::{
 	collections::BTreeSet,
+	fmt::Write as _,
 	path::{Path, PathBuf},
 	sync::atomic::{AtomicU64, Ordering},
 };

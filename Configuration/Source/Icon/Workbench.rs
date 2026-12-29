@@ -163,9 +163,10 @@ pub fn Render_Titlebar(
 		 viewBox=\"0 0 64 64\" fill=\"none\" shape-rendering=\"geometricPrecision\">\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"\t<rect width=\"64\" height=\"64\" rx=\"15\" fill=\"{Plate}\"></rect>\n"
-	));
+	);
 
 	// The template canvas is 1880 units square. `40 / 1880` fits the Land
 	// logo into 40 of the 64 plate units and the 12-unit translation centres
@@ -344,3 +345,5 @@ fn Write_If_Different(
 
 	Ok(())
 }
+
+use std::fmt::Write as _;
