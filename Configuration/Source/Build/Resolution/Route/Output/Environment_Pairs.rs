@@ -1,6 +1,6 @@
-//! # Build::Resolution::Route::Output::Environment_Pairs: The env pairs a Route/Variant row contributes to the build.
+//! # Build::Resolution::Route::Output::Environment_Pairs: The environment pairs a Route/Variant row contributes to the build.
 
-/// The env pairs a Route/Variant row contributes to the build.
+/// The environment pairs a Route/Variant row contributes to the build.
 ///
 /// `LandPreset` names the preset in Mountain's own vocabulary (`Server`,
 /// `Sidecar`, ...) while `LandRoute` carries the Wind route id (`R2`, `R3`);
