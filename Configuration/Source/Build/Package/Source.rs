@@ -11,7 +11,8 @@
 //!   `Runtime::Command::Run`, falling back to the product document commit and
 //!   then `dev`), the host label, package/app/target roots,
 //!   `mapKind`/`map`/`destinations` (Tauri resource map from
-//!   `Build::Resolution::Host::Resolve` with the same environment and workbench
+//!   `Build::Resolution::Host::Resolve` with the four host keys from the one
+//!   `Build::Resolution::Host::Tauri_Environment` merge and the same workbench
 //!   route the Tauri configuration override uses; empty for Rest trees), the
 //!   executable facts and copy path (Tauri only; `Request.Exe_Path` records an
 //!   override), the node facts (`Build::Contract::Target::Node::{Resolve,
@@ -37,7 +38,8 @@
 
 /// The portable host directory label for the current host.
 pub fn Host_Label() -> String {
-	let Label = match (std::env::consts::OS, std::env::consts::ARCH) {
+
+	(match (std::env::consts::OS, std::env::consts::ARCH) {
 		("windows", "x86_64") => "win-x64",
 
 		("windows", "aarch64") => "win-arm64",
@@ -53,9 +55,7 @@ pub fn Host_Label() -> String {
 		(OS, Architecture) => {
 			return format!("{OS}-{Architecture}");
 		},
-	};
-
-	Label.to_string()
+	}).to_string()
 }
 
 /// Derive the typed package source for one canonical plan.
@@ -222,19 +222,16 @@ pub fn Derive(
 						&Binary_Name,
 					);
 
-				let mut Merged:bbtree::unsync::BBTreeMap<String, String> =
-					Default::default();
-
-				for Key in
-					["TierSchemeAssets", "Variant", "Product", "LandPreset"]
-				{
-					if let Some(Value) = Environment.get(Key) {
-						let _ = Merged.insert(String::from(Key), Value.clone());
-					}
-				}
+				let Host_Environment =
+					crate::Build::Resolution::Host::Tauri_Environment::Fn(
+						Root, Environment,
+					)
+					.map_err(|Why| {
+						format!("resolve package host environment: {Why}")
+					})?;
 
 				let Resolution = crate::Build::Resolution::Host::Resolve::Fn(
-					&Merged,
+					&Host_Environment,
 					&Workbench_Route,
 				)
 				.map_err(|Why| {
@@ -388,10 +385,9 @@ fn Node_Version(
 	let Cache = Root.join("Element/SideCar/Cache.json");
 
 	if let Ok(Text) = std::fs::read_to_string(&Cache) {
-		let Cache_Text = Cache.display().to_string();
 
 		if let Ok(Entries) =
-			crate::Derive::Runtime::Extract::Fn(&Text, &Cache_Text)
+			crate::Derive::Runtime::Extract::Fn(&Text, &Cache.display().to_string())
 		{
 			if let Ok(Major_Number) = Major.parse::<u32>() {
 				if let Some(Entry) = Entries.iter().find(|Each| {

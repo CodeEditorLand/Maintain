@@ -44,51 +44,15 @@ pub(crate) fn Fn(
 	// a descriptor falls back to the name/`NODE_ENV` heuristic. One shared
 	// predicate keeps this override, the export tier and the Rest build stage
 	// on the same answer.
-	let Release =
-		crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
-			Environment,
-		);
-
-	let Resolved =
-		crate::Codegen::Product::Environment::WithProduction::Fn(&CWD, Release)
-			.map_err(|Cause| {
-				format!("TauriConfigOverride: product environment: {Cause}")
-			})?;
-
-	let TierSchemeAssets = M!(Environment
-		|> Key("TierSchemeAssets")
-		|> Clone
-		|> Or_Else(|| M!(Resolved |> Key("TierSchemeAssets") |> Clone))
-		|> Or(String::from("Embedded")));
-
-	let Variant = M!(Environment
-		|> Key("Variant")
-		|> Clone
-		|> Or_Else(|| M!(Resolved |> Key("Variant") |> Clone))
-		|> Default);
-
-	let Product = M!(Environment
-		|> Key("Product")
-		|> Clone
-		|> Or_Else(|| M!(Resolved |> Key("Product") |> Clone))
-		|> Default);
-
-	let LandPreset = M!(Environment
-		|> Key("LandPreset")
-		|> Clone
-		|> Or_Else(|| M!(Resolved |> Key("LandPreset") |> Clone))
-		|> Default);
-
-	let mut Merged:bbtree::unsync::BBTreeMap<String, String> =
-		Default::default();
-
-	let _ = Merged.insert(String::from("TierSchemeAssets"), TierSchemeAssets);
-
-	let _ = Merged.insert(String::from("Variant"), Variant);
-
-	let _ = Merged.insert(String::from("Product"), Product);
-
-	let _ = Merged.insert(String::from("LandPreset"), LandPreset);
+	//
+	// The four host keys come from the one `Host::Tauri_Environment` merge: a
+	// caller value wins, the product environment fills the rest, and
+	// `TierSchemeAssets` defaults to `Embedded`. The package source and the
+	// verification manifest call the same owner, so the resource map Tauri
+	// bundles and the package copies cannot disagree.
+	let Merged =
+		crate::Build::Resolution::Host::Tauri_Environment::Fn(&CWD, Environment)
+			.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
 
 	let BinaryName = Compositional::Environment::Manifest::Binary_Name::Fn(
 		&CWD.join("Element/Mountain/Cargo.toml"),

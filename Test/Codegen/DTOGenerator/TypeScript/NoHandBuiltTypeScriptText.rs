@@ -28,24 +28,12 @@ fn Fn() {
 		);
 	}
 
-	let Ledger = std::fs::read_to_string(
-		Root.join("Element/Maintain/Model/Generation.json"),
-	)
-	.expect("Generation.json");
-
-	let Value:serde_json::Value =
-		serde_json::from_str(&Ledger).expect("Generation.json parses");
-
 	assert!(
-		!Value["SpliceAllow"]
-			.as_array()
-			.expect("SpliceAllow is an array")
+		!LibraryMaintain::Registry::Splice_Allow()
 			.iter()
 			.any(|Each| {
-				Each.as_str()
-					== Some(
-						"Element/Maintain/Configuration/Source/Codegen/Generator/DTO/RenderTs.rs",
-					)
+				*Each
+					== "Element/Maintain/Configuration/Source/Codegen/Generator/DTO/RenderTs.rs"
 			}),
 		"Codegen/Generator/DTO/RenderTs.rs must not remain in SpliceAllow"
 	);

@@ -165,15 +165,14 @@ fn Read<T:serde::de::DeserializeOwned>(
 ) -> Result<T, String> {
 	let File = Root.join(Relative);
 
-	let Text = std::fs::read_to_string(&File).map_err(|Why| {
+
+	serde_json::from_str(&std::fs::read_to_string(&File).map_err(|Why| {
 		format!(
 			"identifier-vocabulary input {} is missing or unreadable: {Why}; run `Rest Fact`",
 
 			File.display()
 		)
-	})?;
-
-	serde_json::from_str(&Text)
+	})?)
 		.map_err(|Why| format!("identifier-vocabulary input {Relative}: {Why}"))
 }
 

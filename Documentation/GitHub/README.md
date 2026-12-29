@@ -44,11 +44,14 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   line-ending and Markdown-table rules.
 - **Codegen.** `Codegen` runs ten generators (`Product`, `Identity`, `Sync`,
   `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`)
-  with `--DryRun` and `--Check`. `Model/Generation.json` is the generator
-  registry: 37 generators and 116 outputs owned by [Maintain][Maintain] 💪🏻,
-  [Water][Water] 💧, [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭.
-  [Exchange][Exchange] 🔁 reads it as data through `Exchange::Generation::Fn`,
-  which returns the typed generation summary in memory with no generated JSON.
+  with `--DryRun` and `--Check`. The typed `Registry` tables in
+  `Configuration/Source/Registry.rs` plus `Configuration/Source/Registry/` are
+  the generator registry: 36 generators and 113 outputs owned by
+  [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
+  [Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish` publishes the typed
+  `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
+  [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`, which returns
+  the typed generation summary in memory with no generated JSON.
 - **Build.** `Maintain Build --Profile <name>` builds one named profile (for
   example `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
   `web-browser`, `bundler-preparation`, `oxc-bundle`, `swc-bundle` and route
@@ -120,7 +123,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Configuration/Source/Build/Transaction/Lock.rs`                    | `Target/Build.lock` advisory build lock                                |
 | `Configuration/Source/CLI/Build/Argument.rs`                        | Build argument set                                                     |
 | `Configuration/Source/Build/Resolution/Variant.rs`                  | Shell variant and flavor resolution                                    |
-| `Model/Generation.json`                                             | Generator registry                                                     |
+| `Configuration/Source/Registry.rs`                                  | Typed generator/derivation/gate/validator registry                     |
 | `Model/ImplementationState.json`                                    | Static implementation-state snapshot                                   |
 | `Source/Template.rs`                                                | Element template source                                                |
 | `Test/Assembly.rs`, `Test/Boundary.rs`                              | Assembly and boundary tests                                            |

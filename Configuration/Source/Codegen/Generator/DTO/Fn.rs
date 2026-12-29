@@ -34,11 +34,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Machine = Hosted::Derivation::Machine::New();
 
 	if DryRun {
-		let Rows = Machine
-			.Check::<crate::Derivation::DTO::Domain>(&Input)
-			.map_err(Refusal)?;
 
-		return Ok(Rows.iter().any(|Each| Each.Changed));
+		return Ok(Machine
+			.Check::<crate::Derivation::DTO::Domain>(&Input)
+			.map_err(Refusal)?.iter().any(|Each| Each.Changed));
 	}
 
 	let Emission = Machine

@@ -12,10 +12,9 @@
 //!     policies vs outputs, codegen verb links/order, gate resolution, behavior
 //!     domain id/version agreement).
 //!   - `DerivationLedgerCheck`: `Derivation::Catalog::Ledger_Findings(Root)` —
-//!     every `Generators[]` and `Artifacts[]` row of
-//!     `Element/Maintain/Model/Generation.json` equals
-//!     `Registry::Generation_JSON()`, no row is missing, duplicated or
-//!     unexpected, and every non-row section matches.
+//!     every published `DerivedGenerationRegistry` row equals the typed
+//!     `Registry` tables, no row is missing, duplicated or unexpected, and
+//!     every non-row section matches.
 //!   - `FeatureMatrixCheck`: `FeatureMatrix::Derive::Fn` succeeds and every
 //!     structural invariant holds (`Matrix::Ok`).
 //!   - `FeatureCoreCheck`: `FeatureCore::Validate::Check` reports no non-Ok

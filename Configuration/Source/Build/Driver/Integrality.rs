@@ -72,6 +72,10 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 			"derived StateAuthority rows are not published to the redb store (`Target/Knowledge.redb`)",
 		),
 		(
+			"Registry::Projection::Publish(",
+			"derived generation-registry rows are not published to the redb store (`Target/Knowledge.redb`)",
+		),
+		(
 			"Integrality::Fn(",
 			"the build-integrality check itself is not reached from the build",
 		),
@@ -220,9 +224,8 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		));
 	}
 
-	let Registry_Source = include_str!("../../Validate/Registry.rs");
 
-	if !Registry_Source.contains("pub fn All()") {
+	if !include_str!("../../Validate/Registry.rs").contains("pub fn All()") {
 		Problems.push(String::from(
 			"Validate::Registry no longer exposes All(), so the validator registry is not reachable",
 		));

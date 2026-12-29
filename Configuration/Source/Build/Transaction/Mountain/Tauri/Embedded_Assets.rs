@@ -116,9 +116,8 @@ pub(crate) fn Run(
 		std::collections::BTreeMap::new();
 
 	for Path in &Expected {
-		let Key = Path.to_ascii_lowercase();
 
-		if let Some(Previous) = Folded.insert(Key, Path.clone()) {
+		if let Some(Previous) = Folded.insert(Path.to_ascii_lowercase(), Path.clone()) {
 			return Err(format!(
 				"embedded frontend: duplicate destination `{Path}` collides \
 				 with `{Previous}`"
@@ -219,15 +218,13 @@ pub(crate) fn Run(
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	let Resource_Constants =
-		Rest::Bundle::ResourceTable::Collect::Include_From_Graph(
+
+	Rest::Bundle::ResourceTable::Materialize::Rust(
+		&Rest::Bundle::ResourceTable::Collect::Include_From_Graph(
 			&Graph,
 			"Tauri-Embed",
 			"Target/frontend",
-		);
-
-	Rest::Bundle::ResourceTable::Materialize::Rust(
-		&Resource_Constants,
+		),
 		&Base.join("Target/resource-constants.rs"),
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
@@ -362,9 +359,8 @@ fn Required() -> Vec<String> {
 				Row.Mode == Rest::Bundle::ResourceTable::Model::Mode::Embed
 			})
 			.map(|Row| {
-				let To = Row.Destination.replace('\\', "/");
 
-				To.trim_start_matches('/').trim_end_matches('/').to_string()
+				Row.Destination.replace('\\', "/").trim_start_matches('/').trim_end_matches('/').to_string()
 			})
 			.filter(|To| !To.is_empty())
 			.collect();

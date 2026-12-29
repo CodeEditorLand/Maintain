@@ -520,6 +520,8 @@ pub(crate) fn With_Supplied_Environment(
 
 			let Release = Context.Plan.Release;
 
+			let Resolved_Plan = Context.Plan.clone();
+
 			let Context =
 				crate::Build::Driver::Export::Contract::Context::Struct {
 					BuildArgs:Argument.BuildArgs.clone(),
@@ -535,6 +537,8 @@ pub(crate) fn With_Supplied_Environment(
 					Profile:Resolved.clone(),
 
 					Package:Package_Request.clone(),
+
+					Plan:Some(Resolved_Plan),
 
 					Rest:Constructive::Requirement::Binary::Fn(
 						"Rest", &Root, Release,

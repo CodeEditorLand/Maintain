@@ -60,15 +60,13 @@ pub fn Projected_Texts(
 		let Rules = Map.Exports_Of(&Package.Key);
 
 		if !Rules.is_empty() {
-			let Expected = super::Render::Exports_Value(&Rules);
 
-			if Data.get("exports") != Some(&Expected) {
-				let Value_Text = super::Render::Exports_Text(&Rules, 1)?;
+			if Data.get("exports") != Some(&super::Render::Exports_Value(&Rules)) {
 
 				Next = super::Splice::Replace_Member(
 					&Next,
 					&["exports"],
-					&Value_Text,
+					&super::Render::Exports_Text(&Rules, 1)?,
 				)?;
 			}
 		}
@@ -128,26 +126,21 @@ pub fn Projected_Texts(
 			}
 		}
 
-		let Expected = super::Render::Paths_Value(&Pairs);
 
-		let Actual =
-			Data.get("compilerOptions").and_then(|Each| Each.get("paths"));
 
-		if Actual == Some(&Expected) {
+		if Data.get("compilerOptions").and_then(|Each| Each.get("paths")) == Some(&super::Render::Paths_Value(&Pairs)) {
 			Texts.push((File, Text));
 
 			continue;
 		}
 
-		let Value_Text = super::Render::Paths_Text(&Pairs, 2)?;
 
-		let Next = super::Splice::Replace_Member(
+
+		Texts.push((File, super::Splice::Replace_Member(
 			&Text,
 			&["compilerOptions", "paths"],
-			&Value_Text,
-		)?;
-
-		Texts.push((File, Next));
+			&super::Render::Paths_Text(&Pairs, 2)?,
+		)?));
 	}
 
 	let mut Block_Files:Vec<String> = Vec::new();
@@ -205,16 +198,12 @@ pub fn Projected_Texts(
 		}
 	}
 
-	let Cargo_Path = Root.join(super::Contract::Cargo_Manifest_Relative);
 
-	let Cargo_Text =
-		Read(&Cargo_Path, super::Contract::Cargo_Manifest_Relative)?;
 
-	let Cargo_Next = Cargo_Update(&Cargo_Text, Map)?;
 
 	Texts.push((
 		super::Contract::Cargo_Manifest_Relative.to_string(),
-		Cargo_Next,
+		Cargo_Update(&Read(&Root.join(super::Contract::Cargo_Manifest_Relative), super::Contract::Cargo_Manifest_Relative)?, Map)?,
 	));
 
 	Ok(Texts)
@@ -380,13 +369,12 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 		let mut Remove:Vec<String> = Vec::new();
 
 		for (Key, Item) in Dependencies.iter() {
-			let Path = Item
+
+			if let Some(Path) = Item
 				.as_value()
 				.and_then(|Each| Each.as_inline_table())
 				.and_then(|Each| Each.get("path"))
-				.and_then(|Each| Each.as_str());
-
-			if let Some(Path) = Path {
+				.and_then(|Each| Each.as_str()) {
 				if super::Contract::Is_Internal_Crate_Path(Path)
 					&& !Expected_Internal.contains_key(Key)
 				{

@@ -7,8 +7,8 @@
 //!   classification tables, plus the typed cross-language contract schema
 //!   (`Contract/Facts.rs`) and its pinned authoritative sources.
 //! - `Output`: the rendered Sky `.d.ts` declarations and Mountain `.rs` alias
-//!   modules, the cross-language TypeScript codec module and Rust DTO module
-//!   (final, provenance-stamped bytes) plus the canonical `Land.Certificate/1`
+//!   modules, the cross-language TypeScript codec module, Rust DTO module and
+//!   contract module index (final, provenance-stamped bytes) plus the canonical `Land.Certificate/1`
 //!   text for the derivation. The separate `Maintain.Contract.CrossLanguage`
 //!   domain/certificate is retired: the DTO domain is the one owner of DTO and
 //!   contract codecs and its certificate is the one checked-in certificate
@@ -26,11 +26,12 @@
 //!   same banner, inline pass and TypeScript gate as the legacy write path. It
 //!   then calls `Contract::Derive::Fn(Root)` (typed schema validation + drift
 //!   pins; any error problem refuses the derive) and renders the cross-language
-//!   TS/Rust modules through `Contract::Render::{TypeScript, Rust}`; the
-//!   contract invariants are attached to the one DTO certificate.
+//!   TS/Rust modules plus the contract module index through
+//!   `Contract::Render::{TypeScript, Rust, Module}`; the contract invariants
+//!   are attached to the one DTO certificate.
 //! - `Artifacts` maps every rendered family output plus the certificate under
-//!   `Element/Sky/Source/Generated/DTO/Certificate.json`, and the two
-//!   cross-language artifacts; `Machine::Emit` owns the write-if-changed step
+//!   `Element/Sky/Source/Generated/DTO/Certificate.json`, the two
+//!   cross-language artifacts and the contract module index; `Machine::Emit` owns the write-if-changed step
 //!   and `Machine::Check` the read-only freshness comparison. The redb
 //!   `Derived::Kind::CrossLanguage` rows are published by
 //!   `Contract::Derived::Publish(Root)` at the DTO emit boundary.
@@ -66,7 +67,7 @@ use Hosted::Derivation::{
 pub const Domain_ID:&str = "Maintain.Codegen.DTO";
 
 /// Semantic version recorded in the certificate; bump when output can change.
-pub const Domain_Version:&str = "dto/4";
+pub const Domain_Version:&str = "dto/5";
 
 /// Producer stamped into the generated banners and the certificate.
 pub const Producer:&str =
@@ -282,11 +283,12 @@ fn Stamp(
 		Invariant {
 			ID:String::from("Artifacts"),
 
-			Ok:Artifacts.len() == Families * 2 + 2,
+			Ok:Artifacts.len() == Families * 2 + 3,
 
 			Detail:format!(
 				"{} rendered artifacts for {Families} families plus the \
-				 cross-language TypeScript/Rust modules",
+				 cross-language TypeScript/Rust modules and contract module \
+				 index",
 				Artifacts.len()
 			),
 		},
@@ -451,6 +453,19 @@ impl DerivationDomain for Domain {
 			Relative:String::from(crate::Contract::Render::Rust_Path),
 
 			Text:crate::Contract::Render::Rust(&Contract),
+		});
+
+		Artifacts.push(Rendered {
+			Relative:String::from(crate::Contract::Render::Module_Path),
+
+			Text:crate::Codegen::Output::Eliminated::Fn::Fn(
+				&Root.join(crate::Contract::Render::Module_Path),
+
+				&crate::Contract::Render::Module(),
+
+				Producer,
+			)
+			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
 		});
 
 		Artifacts.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));

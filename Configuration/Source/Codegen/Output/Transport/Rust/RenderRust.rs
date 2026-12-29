@@ -6,12 +6,14 @@
 //!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` from the
 //!   derived `Project::Model` as `quote!` tokens printed through
 //!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`,
-//!   `CLASSIFIED_COUNT`, the `Classified` row struct and `CLASSIFIED` const,
-//!   `Entries()` and `Channels()` functions that reserve the `Vec` and fill it
-//!   through private row-chunk helper functions (never a `vec![...]` array
-//!   literal, whose whole array lives in one stack frame and overflows a 2 MiB
-//!   Tokio worker stack at the current table sizes) over the
-//!   `Common::Transport::Manifest::Entry` types, and `Catalog()`.
+//!   `CLASSIFIED_COUNT`, the `Classified` row struct with its const `New`
+//!   constructor, the `CLASSIFIED` const, the compact borrowed `RAW_ENTRIES`
+//!   and `RAW_CHANNELS` const tables over
+//!   `Common::Transport::Manifest::Entry::Compact`, the thin `Entries()` and
+//!   `Channels()` wrappers that delegate to the Common compact builder, and
+//!   `Catalog()`.
+//! - `MUST` keep the `use` aliases at the end of the generated module so the
+//!   rows never repeat the `Common::Transport::Manifest::Entry` paths.
 //! - `MUST` reuse the `Common::Transport::Manifest::Entry` types and spellings
 //!   (`Wire::AsStr`, `Plane::AsStr`, `PriorityName`) rather than a second enum
 //!   table.
@@ -21,13 +23,15 @@
 //!
 //! ## Limits
 //!
-//! - The Rust entries and channels are functions, not consts, because
-//!   `Entry::Transports`, `Channel::Methods` and `Channel::Events` are owned
-//!   vectors; only the classified rows are a const table.
+//! - The compact tables are borrowed static rows (`&'static str`, Copy enums
+//!   and `&'static` slices); `Entries()` and `Channels()` still build the
+//!   owned rows one row at a time because `Entry::Transports`,
+//!   `Channel::Methods` and `Channel::Events` are owned vectors.
 //! - Does not validate the rendered Rust; `Run::Fn` parses it with `syn`.
 
 /// Render the generated Rust manifest module.
 pub fn Fn(Model:&Project::Model::Struct) -> String {
+
 	let Entries:Vec<TokenStream> =
 		Model.Entries.iter().map(super::Entry::Fn).collect();
 
@@ -42,63 +46,6 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 	let ChannelCount = Model.Channels.len();
 
 	let ClassifiedCount = Model.Classified.len();
-
-	// A single array literal (or a single function holding every row
-	// temporary) puts the whole table in one debug stack frame. At 2,125
-	// entries x ~732 bytes that is ~1.5 MiB and overflows the 2 MiB Tokio
-	// worker stack when the schema is compiled lazily on first IPC. Build the
-	// rows in small chunk functions instead: each helper frame holds only
-	// CHUNK_ROWS entry temporaries, while `Entries()`/`Channels()` only hold
-	// the Vec header and the call sequence.
-	const CHUNK_ROWS:usize = 32;
-
-	let EntryChunkFunctions:Vec<TokenStream> = Entries
-		.chunks(CHUNK_ROWS)
-		.enumerate()
-		.map(|(Index, Chunk)| {
-			let Name = format_ident!("Entries_Chunk_{}", Index);
-
-			let ChunkRows = Chunk.to_vec();
-
-			quote! {
-				fn #Name(Rows:&mut Vec<Common::Transport::Manifest::Entry::Entry>) {
-					#(Rows.push(#ChunkRows);)*
-				}
-			}
-		})
-		.collect();
-
-	let EntryChunkCalls:Vec<TokenStream> = (0..EntryChunkFunctions.len())
-		.map(|Index| {
-			let Name = format_ident!("Entries_Chunk_{}", Index);
-
-			quote! { #Name(&mut Rows); }
-		})
-		.collect();
-
-	let ChannelChunkFunctions:Vec<TokenStream> = Channels
-		.chunks(CHUNK_ROWS)
-		.enumerate()
-		.map(|(Index, Chunk)| {
-			let Name = format_ident!("Channels_Chunk_{}", Index);
-
-			let ChunkRows = Chunk.to_vec();
-
-			quote! {
-				fn #Name(Rows:&mut Vec<Common::Transport::Manifest::Entry::Channel>) {
-					#(Rows.push(#ChunkRows);)*
-				}
-			}
-		})
-		.collect();
-
-	let ChannelChunkCalls:Vec<TokenStream> = (0..ChannelChunkFunctions.len())
-		.map(|Index| {
-			let Name = format_ident!("Channels_Chunk_{}", Index);
-
-			quote! { #Name(&mut Rows); }
-		})
-		.collect();
 
 	Hosted::Code::Pretty::Fn(
 		quote! {
@@ -122,27 +69,36 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 				pub Reason: &'static str,
 			}
 
+			impl Classified {
+				/// A classified source row.
+				pub const fn New(
+					Source: &'static str,
+					ID: &'static str,
+					Reason: &'static str,
+				) -> Self {
+					Self { Source, ID, Reason }
+				}
+			}
+
 			/// Every classified source row, sorted by source then id.
 			pub const CLASSIFIED: &[Classified] = &[#(#Classified),*];
 
-			#(#EntryChunkFunctions)*
+			/// Every generated manifest entry in compact borrowed form, in
+			/// declaration order.
+			pub const RAW_ENTRIES: &[CompactEntry] = &[#(#Entries),*];
+
+			/// Every generated manifest channel in compact borrowed form, in
+			/// declaration order.
+			pub const RAW_CHANNELS: &[CompactChannel] = &[#(#Channels),*];
 
 			/// Every generated manifest entry, in declaration order.
-			pub fn Entries() -> Vec<Common::Transport::Manifest::Entry::Entry> {
-				let mut Rows = Vec::with_capacity(#EntryCount);
-
-				#(#EntryChunkCalls)*
-				Rows
+			pub fn Entries() -> Vec<Entry> {
+				CompactBuild::Entries::Fn(RAW_ENTRIES)
 			}
 
-			#(#ChannelChunkFunctions)*
-
 			/// Every generated manifest channel, in declaration order.
-			pub fn Channels() -> Vec<Common::Transport::Manifest::Entry::Channel> {
-				let mut Rows = Vec::with_capacity(#ChannelCount);
-
-				#(#ChannelChunkCalls)*
-				Rows
+			pub fn Channels() -> Vec<Channel> {
+				CompactBuild::Channels::Fn(RAW_CHANNELS)
 			}
 
 			/// The validated manifest catalog.
@@ -150,15 +106,41 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 			/// # Errors
 			///
 			/// Returns the validation refusal when a row or reference is malformed.
-			pub fn Catalog() -> Result<Common::Transport::Manifest::Lookup::Catalog, String> {
-				Common::Transport::Manifest::Lookup::Catalog::New(Entries(), Channels())
+			pub fn Catalog() -> Result<LookupCatalog, String> {
+				LookupCatalog::New(Entries(), Channels())
 			}
+
+			use Common::IPC::Channel::Priority::Enum as Priority;
+
+			use Common::Transport::Manifest::Entry::Compact::Build as CompactBuild;
+
+			use Common::Transport::Manifest::Entry::Compact::Channel::Struct as CompactChannel;
+
+			use Common::Transport::Manifest::Entry::Compact::Entry::Struct as CompactEntry;
+
+			use Common::Transport::Manifest::Entry::Compact::Reference::{
+				EffectClaim as CompactEffectClaim,
+
+				Handler as CompactHandler,
+
+				Proxy as CompactProxy,
+
+				Shape as CompactShape,
+			};
+
+			use Common::Transport::Manifest::Entry::{
+				Channel, ChannelKind, Direction, Entry, Kind, Plane, ShapeSource, Wire,
+			};
+
+			use Common::Transport::Manifest::Lookup::Catalog as LookupCatalog;
 		},
+
 		super::super::Constants::Header::Const,
 	)
 }
 
 use proc_macro2::TokenStream;
-use quote::{format_ident, quote};
+
+use quote::quote;
 
 use crate::Derive::Transport::Project;

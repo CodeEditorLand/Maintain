@@ -273,13 +273,12 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 				));
 			}
 
-			let Body = match Has_Bom {
+
+			match std::str::from_utf8(match Has_Bom {
 				true => &Bytes[3..],
 
 				false => &Bytes[..],
-			};
-
-			match std::str::from_utf8(Body) {
+			}) {
 				Ok(Text) => {
 					let Parsed = crate::Build::Package::Checksum::Parse(Text);
 

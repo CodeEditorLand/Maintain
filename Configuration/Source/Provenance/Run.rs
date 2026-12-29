@@ -5,7 +5,9 @@
 //! - `Fn(Root, Check) -> Result<Outcome, String>`: derive the provenance
 //!   manifest through `Hosted::Derivation::Machine`:
 //!   - `Check == false`: publishes the typed `Derived::ProvenanceLedger` rows
-//!     to `Target/Knowledge.redb` only when they differ;
+//!     to `Target/Knowledge.redb` only when they differ, and publishes the
+//!     typed `Derived::GenerationRegistry` rows (`Registry::Projection`) so
+//!     cross-Element consumers read the generation ledger from the store;
 //!   - `Check == true`: `Machine::Derive::<Domain>` computes the fresh manifest
 //!     without writing, then `Check::Fn` compares it with the stored rows and
 //!     adds `ManifestStale` when the stored manifest differs from the fresh
@@ -116,6 +118,11 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 			.map_err(|Why| Why.to_string())?;
 
 		let Changed = super::Manifest::Write(Root, &Emitted.Value)?;
+
+		// The generation registry projection is published alongside the
+		// provenance manifest so a standalone `Maintain Provenance` refreshes
+		// both derived kinds; the typed `Registry` tables stay the owner.
+		crate::Registry::Projection::Publish(Root)?;
 
 		let Text = super::Manifest::JSON(&Emitted.Value)?;
 

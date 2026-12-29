@@ -27,8 +27,7 @@
 //!
 //! - The generated Rust module is wired as
 //!   `Common::Generated::Contract::CrossLanguage`; Mountain/Vine Output
-//!   producers construct its structs. The remaining family migration list lives
-//!   in `.notes/build-matrix/inspections/contract-consumer-migration.md`.
+//!   producers construct its structs.
 //! - `json` slots are opaque `serde_json::Value` / `JsonValue`; the shared URI
 //!   codec owns their inner shape.
 //! - Bump `Derivation::DTO::Domain_Version` when the renderer or schema

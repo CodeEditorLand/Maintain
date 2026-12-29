@@ -8,8 +8,12 @@
 //!   `ProfileSnapshot`, `PROFILES`, `FEATURES`, `CAPABILITIES`, `Compiled`,
 //!   `Profile`, `Current` plus the typed `Runtime` module (compile-time feature
 //!   constants and capability queries for profile/kind/flavor/build).
-//!   `PROFILES[].Features` carries the enabled features only; `FEATURES`
-//!   carries every registry row.
+//!   `FEATURES` carries every registry row once, including the shared
+//!   implementation and availability of the feature's active path;
+//!   `PROFILES[]` carries only compact `Enabled`/`Inactive` indices into
+//!   `FEATURES` (with a generation-time round-trip check), and the emitted
+//!   `Features(Profile)` / `Defines(Profile)` resolvers expand them without
+//!   duplicating per-profile rows or build-time defines.
 //! - `Render_Runtime_TS`: the one Common TypeScript runtime capability API
 //!   (`Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`), consumed
 //!   through `@codeeditorland/common/Generated/FeatureCore/Runtime.js`.
@@ -29,7 +33,7 @@ use std::{collections::BTreeMap, path::Path};
 
 use super::{
 	Contract,
-	Model::{Core, FeatureDef, FeatureRow, Policy},
+	Model::{Core, FeatureDef, FeatureRow, FeatureSnapshot, Policy},
 	Resolve,
 };
 
@@ -77,14 +81,147 @@ fn Selectors(Row:&FeatureRow) -> (&'static str, &'static str) {
 	if Resolve::Is_Reactor_Feature(Row) { (Row.ID, "") } else { ("", Row.ID) }
 }
 
+/// A `&'static [u8]` literal of compact feature indices.
+fn Bytes(Values:&[u8]) -> String {
+	let Items:Vec<String> = Values.iter().map(|Each| Each.to_string()).collect();
+
+	format!("&[{}]", Items.join(", "))
+}
+
+/// A Rust expression for one implementation string: the shared defaults
+/// reference the generated constants so each long literal appears once.
+fn Implementation_Expression(Text:&str) -> String {
+	if Text == super::Model::Shim_Non_Reactor {
+		String::from("SHIM_NON_REACTOR")
+	} else if Text == super::Model::Shim_Reactor {
+		String::from("SHIM_REACTOR")
+	} else if Text == super::Model::Host_Non_Reactor {
+		String::from("HOST_NON_REACTOR")
+	} else if Text == super::Model::Host_Reactor {
+		String::from("HOST_REACTOR")
+	} else {
+		R(Text)
+	}
+}
+
+/// The shared active-path implementation and availability of one registry row.
+fn Runtime_Fields(Owner:&str, ID:&str) -> (&'static str, &'static str) {
+	match Registry_Row(Owner, ID) {
+		Some(Row) => {
+			(
+				Resolve::Implementation_Of(Row),
+
+				Resolve::Availability_Of(Row).Key(),
+			)
+		},
+
+		None => ("", ""),
+	}
+}
+
+/// The compact `(Enabled, Inactive)` feature-index lists of one profile
+/// snapshot. Generation-time round-trip: every enabled resolved row must equal
+/// the row the generated `Features(Profile)` resolver reconstructs from
+/// `FeatureDef`, so the compact representation cannot change runtime behavior.
+pub(super) fn Compact_Profile(
+	Core:&Core,
+
+	Snapshot:&FeatureSnapshot,
+
+	Index_Of:&BTreeMap<String, u8>,
+) -> (Vec<u8>, Vec<u8>) {
+	let mut Enabled:Vec<u8> = Vec::new();
+
+	let mut Inactive:Vec<u8> = Vec::new();
+
+	for Feature in Snapshot.Features.iter().filter(|Each| Each.Enabled) {
+		let Key = format!("{}::{}", Feature.Owner, Feature.ID);
+
+		let Index = match Index_Of.get(&Key) {
+			Some(Index) => *Index,
+
+			None => panic!(
+				"feature `{}` ({}) enabled in profile `{}` is not in the feature registry",
+
+				Feature.ID, Feature.Owner, Snapshot.Profile
+			),
+		};
+
+		let Def = match Core.Features.get(Index as usize) {
+			Some(Def) => Def,
+
+			None => panic!(
+				"feature `{}` ({}) index {Index} is outside the feature registry",
+
+				Feature.ID, Feature.Owner
+			),
+		};
+
+		let Inactive_Flag =
+			Feature.Availability == super::Model::Availability::Unavailable;
+
+		let (Implementation, Availability) =
+			Runtime_Fields(&Def.Owner, &Def.ID);
+
+		let Expected_Availability = match Inactive_Flag {
+			true => "Unavailable",
+
+			false => Availability,
+		};
+
+		let Expected_Reason = match Inactive_Flag {
+			true => {
+				"enabled under FeatureCore; route branch inactive for this profile flavor"
+			},
+
+			false => "enabled",
+		};
+
+		if Feature.ID != Def.ID
+			|| Feature.Owner != Def.Owner
+			|| Feature.Strategy.Key() != Def.Strategy.Key()
+			|| Feature.Availability.Key() != Expected_Availability
+			|| Feature.Implementation != Implementation
+			|| Feature.Reason != Expected_Reason
+		{
+			panic!(
+				"profile `{}` feature `{}` ({}) does not round-trip through the compact FeatureDef row",
+
+				Snapshot.Profile, Feature.ID, Feature.Owner
+			);
+		}
+
+		Enabled.push(Index);
+
+		if Inactive_Flag {
+			Inactive.push(Index);
+		}
+	}
+
+	(Enabled, Inactive)
+}
+
 /// Render the generated runtime Rust table.
 pub fn Render_Rust(Core:&Core) -> String {
 	let mut Features = String::new();
 
 	for Def in &Core.Features {
-		let (Reactor_Feature, Non_Reactor_Feature) = match Registry_Row(&Def.ID)
-		{
+		let Row = Registry_Row(&Def.Owner, &Def.ID);
+
+		let (Reactor_Feature, Non_Reactor_Feature) = match Row {
 			Some(Row) => Selectors(Row),
+
+			None => ("", ""),
+		};
+
+		let (Implementation, Availability) = match Row {
+			Some(Row) => {
+				(
+					Resolve::Implementation_Of(Row),
+
+					Resolve::Availability_Of(Row).Key(),
+				)
+			},
 
 			None => ("", ""),
 		};
@@ -107,6 +244,14 @@ pub fn Render_Rust(Core:&Core) -> String {
 			"\t\tNonReactorFeature:{},\n",
 			R(Non_Reactor_Feature)
 		));
+
+		Features.push_str(&format!(
+			"\t\tImplementation:{},\n",
+
+			Implementation_Expression(Implementation)
+		));
+
+		Features.push_str(&format!("\t\tAvailability:{},\n", R(Availability)));
 
 		Features.push_str(&format!("\t\tProfiles:{},\n", Array(&Def.Profiles)));
 
@@ -140,6 +285,20 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let mut Profiles = String::new();
 
+	let mut Index_Of:BTreeMap<String, u8> = BTreeMap::new();
+
+	for (Index, Def) in Core.Features.iter().enumerate() {
+		if Index > u8::MAX as usize {
+			panic!(
+				"feature `{}` ({}) index {Index} exceeds the compact u8 feature-index range",
+
+				Def.ID, Def.Owner
+			);
+		}
+
+		Index_Of.insert(format!("{}::{}", Def.Owner, Def.ID), Index as u8);
+	}
+
 	for Snapshot in &Core.Profiles {
 		Profiles.push_str("\tProfileSnapshot {\n");
 
@@ -169,67 +328,16 @@ pub fn Render_Rust(Core:&Core) -> String {
 			R(&Snapshot.CargoProfile)
 		));
 
-		Profiles.push_str("\t\tFeatures:&[\n");
+		let (Enabled, Inactive) = Compact_Profile(Core, Snapshot, &Index_Of);
 
-		for Feature in Snapshot.Features.iter().filter(|Each| Each.Enabled) {
-			let (Reactor_Feature, Non_Reactor_Feature) =
-				match Registry_Row(&Feature.ID) {
-					Some(Row) => Selectors(Row),
+		Profiles.push_str(&format!("\t\tEnabled:{},\n", Bytes(&Enabled)));
 
-					None => ("", ""),
-				};
-
-			Profiles.push_str("\t\t\tSnapshotFeature {\n");
-
-			Profiles.push_str(&format!("\t\t\t\tID:{},\n", R(&Feature.ID)));
-
-			Profiles
-				.push_str(&format!("\t\t\t\tOwner:{},\n", R(&Feature.Owner)));
-
-			Profiles.push_str("\t\t\t\tEnabled:true,\n");
-
-			Profiles.push_str("\t\t\t\tReachable:true,\n");
-
-			Profiles.push_str(&format!(
-				"\t\t\t\tStrategy:{},\n",
-				R(Feature.Strategy.Key())
-			));
-
-			Profiles.push_str(&format!(
-				"\t\t\t\tAvailability:{},\n",
-				R(Feature.Availability.Key())
-			));
-
-			Profiles.push_str(&format!(
-				"\t\t\t\tImplementation:{},\n",
-				R(&Feature.Implementation)
-			));
-
-			Profiles
-				.push_str(&format!("\t\t\t\tReason:{},\n", R(&Feature.Reason)));
-
-			Profiles.push_str(&format!(
-				"\t\t\t\tReactorFeature:{},\n",
-				R(Reactor_Feature)
-			));
-
-			Profiles.push_str(&format!(
-				"\t\t\t\tNonReactorFeature:{},\n",
-				R(Non_Reactor_Feature)
-			));
-
-			Profiles.push_str("\t\t\t},\n");
-		}
-
-		Profiles.push_str("\t\t],\n");
+		Profiles.push_str(&format!("\t\tInactive:{},\n", Bytes(&Inactive)));
 
 		Profiles.push_str(&format!(
 			"\t\tCapabilities:{},\n",
 			Pairs(&Snapshot.Capabilities)
 		));
-
-		Profiles
-			.push_str(&format!("\t\tDefines:{},\n", Pairs(&Snapshot.Defines)));
 
 		Profiles.push_str(&format!(
 			"\t\tCargoFeatures:{},\n",
@@ -259,6 +367,14 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let Runtime = Runtime_Rust(Core);
 
+	let Implementations = format!(
+		"pub const SHIM_NON_REACTOR:&str = {};\npub const SHIM_REACTOR:&str = {};\npub const HOST_NON_REACTOR:&str = {};\npub const HOST_REACTOR:&str = {};\n",
+		R(super::Model::Shim_Non_Reactor),
+		R(super::Model::Shim_Reactor),
+		R(super::Model::Host_Non_Reactor),
+		R(super::Model::Host_Reactor),
+	);
+
 	crate::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[
@@ -268,6 +384,7 @@ pub fn Render_Rust(Core:&Core) -> String {
 			("PROFILE_COUNT", Profile_Count.as_str()),
 			("FEATURE_COUNT", Feature_Count.as_str()),
 			("CAPABILITY_COUNT", Capability_Count.as_str()),
+			("IMPLEMENTATIONS", Implementations.as_str()),
 			("FEATURES", Features.as_str()),
 			("CAPABILITIES", Capabilities.as_str()),
 			("PROFILES", Profiles.as_str()),
@@ -277,9 +394,9 @@ pub fn Render_Rust(Core:&Core) -> String {
 	)
 }
 
-/// Look up the registry row of one feature ID for selector projection.
-fn Registry_Row(ID:&str) -> Option<&'static FeatureRow> {
-	super::Registry::Find_Feature(ID)
+/// Look up the registry row of one feature by its unique `(Owner, ID)` key.
+fn Registry_Row(Owner:&str, ID:&str) -> Option<&'static FeatureRow> {
+	super::Registry::Find_Feature_Of(Owner, ID)
 }
 
 /// A deterministic Rust identifier for a registry feature ID.
@@ -460,7 +577,7 @@ fn Runtime_Rust(Core:&Core) -> String {
 
 	Out.push_str("\t\t/// Cargo profile of one snapshot (`dev` or `release`).\n\t\tpub fn CargoProfile(Profile:&super::super::ProfileSnapshot) -> &'static str { Profile.CargoProfile }\n\n");
 
-	Out.push_str("\t\t/// Whether one snapshot enables the registry feature `ID`.\n\t\tpub fn Has_Feature(Profile:&super::super::ProfileSnapshot, ID:&str) -> bool {\n\t\t\tProfile.Features.iter().any(|Each| Each.Enabled && Each.ID == ID)\n\t\t}\n\n");
+	Out.push_str("\t\t/// Whether one snapshot enables the registry feature `ID`.\n\t\tpub fn Has_Feature(Profile:&super::super::ProfileSnapshot, ID:&str) -> bool {\n\t\t\tProfile.Enabled.iter().any(|Index| super::super::FEATURES.get(*Index as usize).map(|Each| Each.ID == ID).unwrap_or(false))\n\t\t}\n\n");
 
 	Out.push_str("\t\t/// Capability value of one snapshot; unknown capability names return `None`.\n\t\tpub fn Capability(Profile:&super::super::ProfileSnapshot, Name:&str) -> Option<&'static str> {\n\t\t\tsuper::Capability::Value(Profile, Name)\n\t\t}\n");
 

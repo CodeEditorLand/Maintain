@@ -8,8 +8,6 @@
 //!
 //! - Declaration file; the leaves own the behavior.
 
-pub mod Model;
-
 pub mod Discover;
 
 pub mod Check;

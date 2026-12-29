@@ -25,13 +25,12 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 
 	let Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
 
-	let Stored = Store::Derived::Read::Fn(
+
+	let Changed = Store::Derived::Read::Fn(
 		&Store_Path,
 		Store::Derived::Kind::Enum::ImplementationState,
 	)
-	.unwrap_or_default();
-
-	let Changed = Stored != Fresh;
+	.unwrap_or_default() != Fresh;
 
 	if Check && Changed {
 		eprintln!(

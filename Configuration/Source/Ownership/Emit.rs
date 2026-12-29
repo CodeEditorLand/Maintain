@@ -1,14 +1,12 @@
-//! # Ownership::Emit: write the ownership map projections
+//! # Ownership::Emit: write the ownership map projection
 //!
 //! ## Contract
 //!
-//! - `Texts(&Map)`: the three projections keyed by their Land-relative paths
-//!   (`Contract::Rust_Projection_Relative`,
-//!   `Contract::TypeScript_Projection_Relative`,
-//!   `Contract::Map_Artifact_Relative`).
+//! - `Texts(&Map)`: the TOML projection keyed by its Land-relative path
+//!   (`Contract::Map_Artifact_Relative`).
 //! - `Fn(Root) -> Result<Vec<String>, String>`: reject blocking build-order
-//!   findings first (`Build::Order::Check`), then build the map, render every
-//!   projection and write only the files whose bytes differ; return the changed
+//!   findings first (`Build::Order::Check`), then build the map, render the
+//!   projection and write only the file whose bytes differ; return the changed
 //!   paths.
 //! - `Check(Root) -> Vec<String>`: build and render without writing; return
 //!   every missing or stale projection path.
@@ -16,7 +14,7 @@
 //!
 //! ## Limits
 //!
-//! - Writes three projection files; the gate findings are recorded in the map
+//! - Writes the TOML projection file; the gate findings are recorded in the map
 //!   and enforced by `Check::Fn`, not suppressed by emit.
 
 use std::path::Path;
@@ -25,14 +23,10 @@ use std::path::Path;
 pub fn Texts(
 	Map:&super::Model::Map,
 ) -> Result<Vec<(&'static str, String)>, String> {
-	Ok(vec![
-		(super::Contract::Rust_Projection_Relative, super::Render::Rust(Map)?),
-		(
-			super::Contract::TypeScript_Projection_Relative,
-			super::Render::TypeScript(Map)?,
-		),
-		(super::Contract::Map_Artifact_Relative, super::Render::TOML(Map)?),
-	])
+	Ok(vec![(
+		super::Contract::Map_Artifact_Relative,
+		super::Render::TOML(Map)?,
+	)])
 }
 
 /// Build the map and write every changed projection; return changed paths.

@@ -92,10 +92,8 @@ fn IdentifierFor(Key:&str) -> Result<String, String> {
 
 	Name.push_str(Chars.as_str());
 
-	let Valid =
-		Name.chars().all(|Each| Each.is_ascii_alphanumeric() || Each == '_');
 
-	if !Valid || Name == "Self" {
+	if !Name.chars().all(|Each| Each.is_ascii_alphanumeric() || Each == '_') || Name == "Self" {
 		return Err(format!("bag key `{Key}` is not a Rust identifier"));
 	}
 

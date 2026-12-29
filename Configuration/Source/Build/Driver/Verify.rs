@@ -11,7 +11,10 @@
 //! - `MUST` derive every field from its owning registry: the Route row
 //!   (`Build::Resolution::Route`), the typed build info
 //!   (`Codegen::Generator::Identity::BuildInfo::Collect`), the host resolution
-//!   (`Build::Resolution::Host::Resolve::Fn`) and the discard vocabulary
+//!   (`Build::Resolution::Host::Resolve::Fn` over the four host keys from
+//!   `Build::Resolution::Host::Tauri_Environment::Fn`, the same merge the
+//!   Tauri configuration override and the package source read) and the discard
+//!   vocabulary
 //!   (`IPC/Generated/DiscardVocabulary.rs`, written by
 //!   `Codegen::Sync::Vocabulary::Discard`) (mechanism: no literal field values
 //!   in this module).
@@ -76,38 +79,6 @@ pub fn Fn(
 			_ => "none",
 		};
 
-	let mut Merged:bbtree::unsync::BBTreeMap<String, String> =
-		Default::default();
-
-	let _ = Merged.insert(
-		String::from("TierSchemeAssets"),
-		Environment
-			.get("TierSchemeAssets")
-			.cloned()
-			.unwrap_or_else(|| String::from("Embedded")),
-	);
-
-	let _ = Merged.insert(
-		String::from("Variant"),
-		Environment
-			.get("Variant")
-			.cloned()
-			.unwrap_or_else(|| Variant.to_string()),
-	);
-
-	let _ = Merged.insert(
-		String::from("Product"),
-		Environment.get("Product").cloned().unwrap_or_else(|| Row.Rest.clone()),
-	);
-
-	let _ = Merged.insert(
-		String::from("LandPreset"),
-		Environment
-			.get("LandPreset")
-			.cloned()
-			.unwrap_or_else(|| Preset.to_string()),
-	);
-
 	let BinaryName = Compositional::Environment::Manifest::Binary_Name::Fn(
 		&LandRoot.join("Element/Mountain/Cargo.toml"),
 	)
@@ -116,8 +87,15 @@ pub fn Fn(
 	let WorkbenchRoute =
 		crate::Build::Resolution::Host::Workbench_Route::Fn(&BinaryName);
 
+	let Host_Environment =
+		crate::Build::Resolution::Host::Tauri_Environment::Fn(
+			LandRoot, Environment,
+		)?;
+
 	let Resolution =
-		crate::Build::Resolution::Host::Resolve::Fn(&Merged, &WorkbenchRoute)?;
+		crate::Build::Resolution::Host::Resolve::Fn(
+			&Host_Environment, &WorkbenchRoute,
+		)?;
 
 	let mut Required:Vec<String> =
 		Resolution.Resources.into_iter().map(|(_, To)| To).collect();
@@ -155,15 +133,11 @@ pub fn Fn(
 	let Raw = Tabular::Record::JSON::Encode::Tabbed::Fn(&Body)
 		.map_err(|Cause| Enum::Manifest(Cause))?;
 
-	let Final =
-		Manifest_Row { Body, Digest:Projective::File::Digest_Of::Fn(&Raw) };
 
-	let Text = Tabular::Record::JSON::Encode::Tabbed::Fn(&Final)
-		.map_err(|Cause| Enum::Manifest(Cause))?;
 
-	let At = LandRoot.join(Destination);
 
-	Hosted::File::WriteAtomic::Fn(&At, &Text)
+	Hosted::File::WriteAtomic::Fn(&LandRoot.join(Destination), &Tabular::Record::JSON::Encode::Tabbed::Fn(&Manifest_Row { Body, Digest:Projective::File::Digest_Of::Fn(&Raw) })
+		.map_err(|Cause| Enum::Manifest(Cause))?)
 		.map_err(|Message| Enum::IO(std::io::Error::other(Message)))?;
 
 	Ok(())

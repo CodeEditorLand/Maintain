@@ -66,16 +66,22 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 			&& Row.Owner == "Mountain"
 			&& Row.Domain != "Route";
 
-		let Is_Reactor =
-			matches!(Row.Policy, Policy::Reactor | Policy::ReactorUmbrella)
-				|| Row.Domain == "Reactor";
+		let Availability = match Enabled {
+			true => super::Resolve::Availability_Of(Row),
 
-		let Availability = match (Enabled, Is_Reactor) {
-			(true, true) => Availability::Reactor,
+			false => Availability::Unavailable,
+		};
 
-			(true, false) => Availability::Native,
+		let Implementation = match Enabled {
+			true => super::Resolve::Implementation_Of(Row).to_string(),
 
-			_ => Availability::Unavailable,
+			false => String::new(),
+		};
+
+		let Reason = match Enabled {
+			true => String::from("enabled"),
+
+			false => String::from("test"),
 		};
 
 		Features.push(super::Model::SnapshotFeature {
@@ -85,8 +91,8 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 			Reachable:true,
 			Strategy:Row.Strategy,
 			Availability,
-			Implementation:String::new(),
-			Reason:String::from("test"),
+			Implementation,
+			Reason,
 		});
 	}
 
@@ -643,6 +649,41 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 		"legacy Compiled must delegate to the typed runtime API"
 	);
 
+	assert!(
+		Rust.contains("pub Enabled:&'static [u8],")
+			&& Rust.contains("pub Inactive:&'static [u8],"),
+		"profile snapshots must carry compact feature indices"
+	);
+
+	assert!(
+		!Rust.contains("pub Features:&'static [SnapshotFeature],")
+			&& !Rust.contains(
+				"pub Defines:&'static [(&'static str, &'static str)],"
+			),
+		"profile snapshots must not carry full feature rows or duplicated defines"
+	);
+
+	assert!(
+		Rust.contains(
+			"pub fn Features(Profile:&ProfileSnapshot) -> Vec<SnapshotFeature>"
+		) && Rust.contains(
+			"pub fn Defines(Profile:&ProfileSnapshot) -> Vec<(String, &'static str)>"
+		),
+		"missing compact profile resolvers"
+	);
+
+	assert!(
+		Rust.contains("pub const SHIM_NON_REACTOR:&str =")
+			&& Rust.contains("Implementation:SHIM_NON_REACTOR"),
+		"FeatureDef must carry the shared implementation once"
+	);
+
+	assert_eq!(
+		Rust.matches("SnapshotFeature {").count(),
+		2,
+		"profile snapshots must emit indices, not SnapshotFeature rows"
+	);
+
 	let TypeScript = Render::Render_Runtime_TS(&Core);
 
 	assert!(
@@ -680,4 +721,96 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 		),
 		"Sky defines must re-export the one Common runtime API"
 	);
+}
+
+#[test]
+fn Compact_Profile_Indices_Round_Trip_Through_FeatureDef() {
+	let Profiles = vec![
+		Snapshot("debug", "debug", false),
+		Snapshot("debug-reactor", "debug", true),
+	];
+
+	let Core = Core {
+		Schema:String::from("land.feature-core/1"),
+
+		Version:Contract::Version.to_string(),
+
+		Domain:Contract::DomainID.to_string(),
+
+		Classification:String::new(),
+
+		Features:Registry::Features().iter().map(Feature_Def).collect(),
+
+		Capabilities:Registry::Capabilities()
+			.iter()
+			.map(Capability_Def)
+			.collect(),
+
+		Profiles,
+
+		Invariants:Vec::new(),
+
+		Gaps:Vec::new(),
+
+		Counts:CountsRow {
+			Profiles:2,
+
+			Features:Registry::Features().len(),
+
+			Capabilities:Registry::Capabilities().len(),
+
+			ReactorProfiles:1,
+
+			EnabledFeatures:0,
+
+			NativeStrategies:0,
+
+			UpstreamShimStrategies:0,
+		},
+
+		Digest:"a".repeat(64),
+	};
+
+	let mut Index_Of:BTreeMap<String, u8> = BTreeMap::new();
+
+	for (Index, Def) in Core.Features.iter().enumerate() {
+		Index_Of.insert(format!("{}::{}", Def.Owner, Def.ID), Index as u8);
+	}
+
+	for Profile in &Core.Profiles {
+		let (Enabled, Inactive) =
+			Render::Compact_Profile(&Core, Profile, &Index_Of);
+
+		assert!(!Enabled.is_empty(), "synthetic profile enables no feature");
+
+		let Expected:Vec<&str> = Profile
+			.Features
+			.iter()
+			.filter(|Each| Each.Enabled)
+			.map(|Each| Each.ID.as_str())
+			.collect();
+
+		let Actual:Vec<&str> = Enabled
+			.iter()
+			.map(|Index| Core.Features[*Index as usize].ID.as_str())
+			.collect();
+
+		assert_eq!(Actual, Expected);
+
+		let Expected_Inactive:Vec<&str> = Profile
+			.Features
+			.iter()
+			.filter(|Each| {
+				Each.Enabled && Each.Availability.Key() == "Unavailable"
+			})
+			.map(|Each| Each.ID.as_str())
+			.collect();
+
+		let Actual_Inactive:Vec<&str> = Inactive
+			.iter()
+			.map(|Index| Core.Features[*Index as usize].ID.as_str())
+			.collect();
+
+		assert_eq!(Actual_Inactive, Expected_Inactive);
+	}
 }

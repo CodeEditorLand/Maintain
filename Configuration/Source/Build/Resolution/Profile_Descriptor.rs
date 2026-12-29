@@ -141,13 +141,12 @@ pub fn Apply(
 
 	Environment:&mut std::collections::HashMap<String, String>,
 ) {
-	let Supplied = Environment.get("CargoFeatures").map(String::as_str);
 
 	let Features =
 		crate::Build::Resolution::Route::Output::Cargo_Features::From_Descriptor(
 			Descriptor,
 
-			Supplied,
+			Environment.get("CargoFeatures").map(String::as_str),
 		);
 
 	if !Features.is_empty() {

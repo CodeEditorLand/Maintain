@@ -46,14 +46,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen ValueConverters";
 
-	let RustPath =
-		"Element/Common/Configuration/Source/Generated/ValueConverters.rs";
 
-	let TypeScriptPath =
-		"Element/Common/TypeScript/Generated/ValueConverters.ts";
 
 	let mut Changed = Emit::Write::Fn(
-		&LandRoot.join(RustPath),
+		&LandRoot.join("Element/Common/Configuration/Source/Generated/ValueConverters.rs"),
 		&RustText,
 		Producer,
 		DryRun,
@@ -62,7 +58,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
-		&LandRoot.join(TypeScriptPath),
+		&LandRoot.join("Element/Common/TypeScript/Generated/ValueConverters.ts"),
 		&TypeScriptText,
 		Producer,
 		DryRun,
@@ -272,15 +268,14 @@ fn Class_Members(
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in &Class.body.body {
-		let Key = match Each {
+
+		if let Some(Name) = Key_Name(match Each {
 			ClassElement::MethodDefinition(It) => &It.key,
 
 			ClassElement::PropertyDefinition(It) => &It.key,
 
 			_ => continue,
-		};
-
-		if let Some(Name) = Key_Name(Key) {
+		}) {
 			Out.push(Name);
 		}
 	}
@@ -295,15 +290,14 @@ fn Interface_Members(
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in &Interface.body.body {
-		let Key = match Each {
+
+		if let Some(Name) = Key_Name(match Each {
 			TSSignature::TSPropertySignature(It) => &It.key,
 
 			TSSignature::TSMethodSignature(It) => &It.key,
 
 			_ => continue,
-		};
-
-		if let Some(Name) = Key_Name(Key) {
+		}) {
 			Out.push(Name);
 		}
 	}
@@ -504,9 +498,8 @@ fn Rust_From_Expr(Field:&Common::Value::Converter::Field::Struct) -> String {
 fn Rust_To_Statement(Field:&Common::Value::Converter::Field::Struct) -> String {
 	let Path = Field.Wire;
 
-	let Delta = Field.Wire_Transform.Delta();
 
-	let Reverse = -Delta;
+	let Reverse = -Field.Wire_Transform.Delta();
 
 	match Field.Kind {
 		Kind::Number => {
@@ -737,9 +730,8 @@ fn TypeScript_To(Field:&Common::Value::Converter::Field::Struct) -> String {
 
 	let Wire = Field.Wire;
 
-	let Delta = Field.Transform.Delta();
 
-	let Reverse = -Delta;
+	let Reverse = -Field.Transform.Delta();
 
 	let Read = match Field.Kind {
 		Kind::Number | Kind::OptionalNumber => {

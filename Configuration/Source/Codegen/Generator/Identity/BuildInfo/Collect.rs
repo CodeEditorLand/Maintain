@@ -42,7 +42,8 @@ pub fn Fn(
 		})
 		.unwrap_or_default();
 
-	let Input = ::Identity::BuildInfo::Input::Struct {
+
+	::Identity::BuildInfo::Collect::Fn(&::Identity::BuildInfo::Input::Struct {
 		Product:Identity.NameShort.clone(),
 
 		Version:Identity.Version.clone(),
@@ -61,9 +62,7 @@ pub fn Fn(
 		Platform,
 
 		Features,
-	};
-
-	::Identity::BuildInfo::Collect::Fn(&Input).map_err(Enum::Manifest)
+	}).map_err(Enum::Manifest)
 }
 
 /// Resolve the typed build info directly from a parsed `product.json`

@@ -32,32 +32,27 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Rust_Text = Hosted::Environment::Render::Rust();
 
-	let Rust_Path = "Substrate/Hosted/Source/Environment/Typed.rs";
 
 	let TypeScript_Text = Hosted::Environment::Render::TypeScript();
 
-	let TypeScript_Path =
-		"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts";
 
-	let Rust_Changed = Emit::Write::Fn(
-		&LandRoot.join(Rust_Path),
+
+
+	Ok(Emit::Write::Fn(
+		&LandRoot.join("Substrate/Hosted/Source/Environment/Typed.rs"),
 		&Rust_Text,
 		Producer,
 		DryRun,
 		None,
 	)?
-	.Changed;
-
-	let TypeScript_Changed = Emit::Write::Fn(
-		&LandRoot.join(TypeScript_Path),
+	.Changed || Emit::Write::Fn(
+		&LandRoot.join("Element/Common/TypeScript/Generated/EnvironmentRegistry.ts"),
 		&TypeScript_Text,
 		Producer,
 		DryRun,
 		None,
 	)?
-	.Changed;
-
-	Ok(Rust_Changed || TypeScript_Changed)
+	.Changed)
 }
 
 use std::path::Path;

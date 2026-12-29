@@ -6,9 +6,11 @@
 //!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` from the
 //!   derived `Project::Model` as `quote!` tokens printed through
 //!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`,
-//!   `CLASSIFIED_COUNT`, the `Classified` row struct and `CLASSIFIED` const,
-//!   `Entries()` and `Channels()` functions over the
-//!   `Common::Transport::Manifest::Entry` types, and `Catalog()`.
+//!   `CLASSIFIED_COUNT`, the `Classified` row struct with its const `New`
+//!   constructor and `CLASSIFIED` const, the compact borrowed `RAW_ENTRIES`
+//!   and `RAW_CHANNELS` const tables over
+//!   `Common::Transport::Manifest::Entry::Compact`, the thin `Entries()` and
+//!   `Channels()` wrappers over the Common compact builder, and `Catalog()`.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model
 //!   through `Derive::Transport::Fn`, validate it with
 //!   `Common::Transport::Manifest::Validate::Manifest`, render the Rust
@@ -30,9 +32,9 @@
 //!
 //! ## Limits
 //!
-//! - The Rust entries and channels are functions, not consts, because
-//!   `Entry::Transports`, `Channel::Methods` and `Channel::Events` are owned
-//!   vectors; only the classified rows are a const table.
+//! - The compact tables are borrowed static rows; `Entries()` and `Channels()`
+//!   still allocate the owned rows because `Entry::Transports`,
+//!   `Channel::Methods` and `Channel::Events` are owned vectors.
 //! - Does not switch a runtime dispatcher to the generated rows; the manifest
 //!   is a declaration table and the adapters consume it later.
 //! - Does not verify that a row's handler executes or that a wire is mounted;

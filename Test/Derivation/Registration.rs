@@ -4,7 +4,8 @@
 //!
 //! - `EveryCatalogDomainIsRegisteredInCliLedgerAndGate`: every
 //!   `Derivation::Catalog::All` row passes `Catalog::Validate`, has exactly one
-//!   matching `Generation.json` row (`Catalog::Ledger_Findings` is empty), has
+//!   matching typed registry row (`Registry::Ledger_Findings_From` over
+//!   `Registry::Projection::Rows()` is empty), has
 //!   a non-empty `Ledger.Gate` that is either a named row in `Gate::Fn` /
 //!   `Gate::Derivation::Fn` or a registered `Validate::Registry` validator, and
 //!   is reachable through `Catalog::Find` (the `Maintain Derivations`
@@ -79,7 +80,9 @@ fn EveryCatalogDomainIsRegisteredInCliLedgerAndGate() {
 
 	assert!(Findings.is_empty(), "catalog findings: {Findings:?}");
 
-	let Ledger = Catalog::Ledger_Findings(&Root);
+	let Ledger = GeneratorRegistry::Ledger_Findings_From(
+		&GeneratorRegistry::Projection::Rows(),
+	);
 
 	assert!(Ledger.is_empty(), "catalog ledger findings: {Ledger:?}");
 
@@ -179,36 +182,21 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 		);
 	}
 
-	let Text = std::fs::read_to_string(
-		Root.join("Element/Maintain/Model/Generation.json"),
-	)
-	.expect("Model/Generation.json readable");
-
-	let Ledger:serde_json::Value =
-		serde_json::from_str(&Text).expect("Model/Generation.json parses");
-
-	let Rows:Vec<&serde_json::Value> = Ledger
-		.get("Generators")
-		.and_then(serde_json::Value::as_array)
-		.map(|Each| Each.iter().collect())
-		.unwrap_or_default();
+	let Rows = GeneratorRegistry::Generators();
 
 	for &(Name, _) in Operations::Const {
 		let ID = format!("Maintain.Codegen.{Name}");
 
-		let Matches:Vec<&&serde_json::Value> = Rows
+		let Matches:Vec<&GeneratorRegistry::Generator> = Rows
 			.iter()
-			.filter(|Each| {
-				Each.get("ID").and_then(serde_json::Value::as_str)
-					== Some(ID.as_str())
-			})
+			.filter(|Each| Each.ID == ID.as_str())
 			.collect();
 
 		assert_eq!(
 			Matches.len(),
 			1,
 			"generator `{ID}` must have exactly one Generators row in \
-			 Model/Generation.json"
+			 Registry::Generators()"
 		);
 
 		let Row = Matches[0];
@@ -219,16 +207,9 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 			_ => format!("Maintain Codegen {Name}"),
 		};
 
-		assert_eq!(
-			Row.get("Producer").and_then(serde_json::Value::as_str),
-			Some(Producer.as_str()),
-			"{ID} producer"
-		);
+		assert_eq!(Row.Producer, Producer.as_str(), "{ID} producer");
 
-		let Gate = Row
-			.get("Gate")
-			.and_then(serde_json::Value::as_str)
-			.expect("generator gate");
+		let Gate = Row.Gate.as_str();
 
 		assert!(
 			Gate == "CodegenCheck"
@@ -237,10 +218,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 			"{ID} gate `{Gate}` must be CodegenCheck or a named Gate row"
 		);
 
-		let Source = Row
-			.get("Source")
-			.and_then(serde_json::Value::as_str)
-			.expect("generator source");
+		let Source = Row.Source.as_str();
 
 		assert!(
 			Root.join(Source).is_file(),
@@ -248,15 +226,14 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 		);
 	}
 
-	for Row in &Rows {
-		if let Some(ID) = Row.get("ID").and_then(serde_json::Value::as_str) {
-			if let Some(Name) = ID.strip_prefix("Maintain.Codegen.") {
-				assert!(
-					Operation_Names.contains(Name),
-					"ledger row `{ID}` names a Codegen generator that is not \
-					 in All::Operations::Const"
-				);
-			}
+	for Row in Rows {
+		if let Some(Name) = Row.ID.strip_prefix("Maintain.Codegen.") {
+			assert!(
+				Operation_Names.contains(Name),
+				"ledger row `{}` names a Codegen generator that is not \
+				 in All::Operations::Const",
+				Row.ID
+			);
 		}
 	}
 }

@@ -129,7 +129,6 @@ pub(crate) fn Write(
 
 	let Recorded = Manager.Write(&Key, Marker).is_ok();
 
-	let Pruned = Manager.Collect_Keeping(&Key).Temps_Removed;
 
-	(Recorded, Pruned)
+	(Recorded, Manager.Collect_Keeping(&Key).Temps_Removed)
 }

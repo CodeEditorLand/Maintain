@@ -29,6 +29,12 @@
 //! - No JSON artifact is emitted for the protocol table: the Rest protocol
 //!   facts and the typed policy owner are inputs only, and the typed TypeScript
 //!   projection stays the compile-time consumer surface.
+//! - The emitted module keeps the `MainThreadMethodRows`,
+//!   `MainThreadRawMethodContracts` and `MainThreadMethodTable` literals but
+//!   derives `MainThreadParameterShapes` and `MainThreadPayloadByMethod` at
+//!   load from `MainThreadMethodRows` (plus the small
+//!   `MainThreadLegacyPayloadAliases` table for legacy payload-only aliases),
+//!   so the parameter-shape and payload tables are never emitted twice.
 //! - `MUST` refuse an unreviewed MainThread shape, a stale wire override or
 //!   legacy row, a payload mapping whose argument index is out of range without
 //!   an explicit `AllowOutOfRangeArguments` drift flag, an ambiguous bare-name
@@ -216,14 +222,16 @@ fn Side_Effect_Of(
 
 	let Lower = Bare_Method(Method).to_ascii_lowercase();
 
-	let Query = [
+
+
+
+
+	if [
 		"get", "list", "search", "resolve", "compute", "count", "fetch",
 		"stat", "read", "check", "is", "has", "find", "query", "select",
 		"report", "provide", "tokens", "fileis", "as", "custom", "validate",
 		"trystart", "load", "lookup",
-	];
-
-	let Effect = [
+	].iter().any(|Prefix| Lower.starts_with(Prefix)) && ![
 		"register",
 		"unregister",
 		"update",
@@ -290,13 +298,7 @@ fn Side_Effect_Of(
 		"swap",
 		"split",
 		"join",
-	];
-
-	let Is_Query = Query.iter().any(|Prefix| Lower.starts_with(Prefix));
-
-	let Is_Effect = Effect.iter().any(|Prefix| Lower.starts_with(Prefix));
-
-	if Is_Query && !Is_Effect {
+	].iter().any(|Prefix| Lower.starts_with(Prefix)) {
 		return "None".to_string();
 	}
 
@@ -524,10 +526,8 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 		));
 	}
 
-	let Has_Refresh =
-		Row.get("Refresh").map(|Each| !Each.is_null()).unwrap_or(false);
 
-	if (EventForwarding == "RefreshRoute") != Has_Refresh {
+	if (EventForwarding == "RefreshRoute") != Row.get("Refresh").map(|Each| !Each.is_null()).unwrap_or(false) {
 		Errors.push(format!(
 			"contract for {Key}: Refresh must be present exactly when EventForwarding is RefreshRoute"
 		));
@@ -799,9 +799,8 @@ fn Render(
 			continue;
 		}
 
-		let Reason = Row.Reason;
 
-		if Reason.is_empty() {
+		if Row.Reason.is_empty() {
 			Errors.push(format!(
 				"Ownership.Exceptions.{Key}: exception needs a Reason"
 			));
@@ -920,9 +919,8 @@ fn Render(
 			continue;
 		}
 
-		let Reason = Contract.Reason;
 
-		if Reason.is_empty() {
+		if Contract.Reason.is_empty() {
 			Errors.push(format!(
 				"Ownership.RawMethodContracts.{Name}: contract needs a Reason"
 			));
@@ -980,6 +978,8 @@ fn Render(
 
 	let mut LegacyPayloadByMethod:BTreeMap<String, Value> = BTreeMap::new();
 
+	let mut Legacy_Payload_Aliases:BTreeMap<String, String> = BTreeMap::new();
+
 	for Mapping in PayloadPolicy.iter() {
 		let Key = Mapping.Method;
 
@@ -1010,6 +1010,9 @@ fn Render(
 				ValidatePayload(Key, Mapping, &Params(Fact), &mut Errors)
 			{
 				LegacyPayloadByMethod.insert(MethodKey.clone(), Clean.clone());
+
+				Legacy_Payload_Aliases
+					.insert(MethodKey.clone(), AliasOf.to_string());
 
 				PayloadByMethod.insert(MethodKey, Clean);
 			}
@@ -1094,8 +1097,6 @@ fn Render(
 
 	// --- rows ------------------------------------------------------------
 	let mut Rows:BTreeMap<String, Value> = BTreeMap::new();
-
-	let mut ParameterShapes:BTreeMap<String, Value> = BTreeMap::new();
 
 	let mut Derived_Rows:Vec<Store::Derived::Row::Type> = Vec::new();
 
@@ -1294,8 +1295,6 @@ fn Render(
 			PayloadByMethod.insert(Method.clone(), Payload.clone());
 		}
 
-		ParameterShapes.insert(Key.clone(), json!(Parameters));
-
 		let Wire = MethodTable.get(Key).cloned().unwrap_or_default();
 
 		let Row = json!({
@@ -1344,6 +1343,16 @@ fn Render(
 		Rows.insert(Key.clone(), Row);
 	}
 
+	// --- legacy payload aliases: derived at load from the aliased row ------
+	for (MethodKey, AliasOf) in &Legacy_Payload_Aliases {
+
+		if Rows.get(AliasOf.as_str()).and_then(|Row| Row.get("Payload")) != PayloadByMethod.get(MethodKey) {
+			Errors.push(format!(
+				"PayloadShapes.{MethodKey}: legacy payload alias {AliasOf} does not match the aliased MainThreadMethodRow payload"
+			));
+		}
+	}
+
 	// --- explicit raw-method contracts (shape-less raw ext-host lookup) ---
 	let mut Raw_Method_Rows:BTreeMap<String, Vec<&Value>> = BTreeMap::new();
 
@@ -1374,7 +1383,6 @@ fn Render(
 
 		let Ambiguous = Method_Rows.len() > 1;
 
-		let Policy_Row = Authored.RawMethodContract(Name);
 
 		let (
 			Owner,
@@ -1388,7 +1396,7 @@ fn Render(
 			Guard,
 			Origin,
 			Reason,
-		) = if let Some(Policy_Row) = Policy_Row {
+		) = if let Some(Policy_Row) = Authored.RawMethodContract(Name) {
 			let Owner = Policy_Row.Owner.to_string();
 
 			let RawRelay = Policy_Row.RawRelay;
@@ -1418,7 +1426,6 @@ fn Render(
 
 			let Origin = Policy_Row.Origin.to_string();
 
-			let Reason = Policy_Row.Reason.to_string();
 
 			if Owners.len() > 1 && Owner != "Split" {
 				Errors.push(format!(
@@ -1465,7 +1472,7 @@ fn Render(
 				SideEffect,
 				Guard,
 				Origin,
-				Reason,
+				Policy_Row.Reason.to_string(),
 			)
 		} else {
 			if Owners.len() > 1 {
@@ -1553,7 +1560,6 @@ fn Render(
 
 			let Guard = Guard_Of(&Owner);
 
-			let Origin = "ExtHost".to_string();
 
 			let Reason = if Method_Rows.len() == 1 {
 				Str(Method_Rows[0], "Reason")
@@ -1574,7 +1580,7 @@ fn Render(
 				EventForwarding,
 				SideEffect,
 				Guard,
-				Origin,
+				"ExtHost".to_string(),
 				Reason,
 			)
 		};
@@ -1698,19 +1704,18 @@ fn Render(
 		}
 	}
 
-	let Ambiguous_Raw_Count = Raw_Method_Table
-		.values()
-		.filter(|Row| {
-			Row.get("Ambiguous").and_then(Value::as_bool) == Some(true)
-		})
-		.count();
 
 	let Authored_Ownership_Count = Ownership_Exceptions.len()
 		+ Refresh_Routes.len()
 		+ Raw_Method_Contracts.len();
 
 	let Provenance = json!({
-		"AmbiguousRawMethodCount": Ambiguous_Raw_Count,
+		"AmbiguousRawMethodCount": Raw_Method_Table
+		.values()
+		.filter(|Row| {
+			Row.get("Ambiguous").and_then(Value::as_bool) == Some(true)
+		})
+		.count(),
 		"AuthoredOwnershipExceptionCount": Authored_Ownership_Count,
 		"AwaitRendererReplyCount": AwaitRendererCount,
 		"ContractSchema": "Land.MainThreadOwnershipContract/1",
@@ -1764,15 +1769,53 @@ fn Render(
 		))
 	);
 
-	let ParameterShapesLine = format!(
-		"export const MainThreadParameterShapes: Readonly<Record<string, readonly MainThreadParameterShape[]>> = {};",
-		Json(&Value::Object(ParameterShapes.into_iter().collect()))
+	let LegacyPayloadAliasesLine = format!(
+		"const MainThreadLegacyPayloadAliases: Readonly<Record<string, string>> = {};",
+		Json(&Value::Object(
+			Legacy_Payload_Aliases
+				.into_iter()
+				.map(|(Method, AliasOf)| (Method, Value::String(AliasOf)))
+				.collect()
+		))
 	);
 
-	let PayloadLine = format!(
-		"export const MainThreadPayloadByMethod: Readonly<Record<string, MainThreadPayloadMapping>> = {};",
-		Json(&Value::Object(PayloadByMethod.into_iter().collect()))
-	);
+	let ParameterShapesLine = [
+		"export const MainThreadParameterShapes: Readonly<Record<string, readonly MainThreadParameterShape[]>> =",
+		"\tObject.fromEntries(",
+		"\t\tObject.entries(MainThreadMethodRows).map(",
+		"\t\t\t([Key, Row]): [string, readonly MainThreadParameterShape[]] => [Key, Row.Parameters],",
+		"\t\t),",
+		"\t);",
+	]
+	.join("\n");
+
+	let PayloadLine = [
+		"const MainThreadPayloadMethods = new Set<string>();",
+		"",
+		"const MainThreadPayloadEntries: Array<[string, MainThreadPayloadMapping]> = [];",
+		"",
+		"for (const Row of Object.values(MainThreadMethodRows)) {",
+		"\tif (MainThreadPayloadMethods.has(Row.Method)) continue;",
+		"",
+		"\tMainThreadPayloadMethods.add(Row.Method);",
+		"",
+		"\tMainThreadPayloadEntries.push([Row.Method, Row.Payload]);",
+		"}",
+		"",
+		"for (const [Method, AliasOf] of Object.entries(MainThreadLegacyPayloadAliases)) {",
+		"\tconst Row = MainThreadMethodRows[AliasOf];",
+		"",
+		"\tif (!Row) {",
+		"\t\tthrow new Error(`MainThread legacy payload alias ${AliasOf} has no method row`);",
+		"\t}",
+		"",
+		"\tMainThreadPayloadEntries.push([Method, Row.Payload]);",
+		"}",
+		"",
+		"export const MainThreadPayloadByMethod: Readonly<Record<string, MainThreadPayloadMapping>> =",
+		"\tObject.fromEntries(MainThreadPayloadEntries);",
+	]
+	.join("\n");
 
 	let LegacyLine = format!(
 		"export const MainThreadLegacyWireRows: Readonly<Record<string, string>> = {};",
@@ -1824,6 +1867,7 @@ fn Render(
 		"// Every upstream MainThread*Shape method has one row here: wire name, explicit ownership",
 		"// contract, parameter shape and declarative payload mapping. Do not add hand",
 		"// rows to this file; edit the authored policy and regenerate.",
+		"// MainThreadParameterShapes and MainThreadPayloadByMethod are derived at load from these rows.",
 		"",
 		"export type MainThreadOwner = \"StockRenderer\" | \"Mountain\" | \"Split\";",
 		"",
@@ -1938,6 +1982,8 @@ fn Render(
 		RawContractsLine.as_str(),
 		"",
 		MethodTableLine.as_str(),
+		"",
+		LegacyPayloadAliasesLine.as_str(),
 		"",
 		ParameterShapesLine.as_str(),
 		"",
@@ -2081,7 +2127,13 @@ pub fn Derived_Row(
 		vec![Channel.to_string()]
 	};
 
-	let Values = vec![
+
+	Store::Derived::Row::Type {
+		Kind:Store::Derived::Kind::Enum::MainThreadProtocol,
+
+		Key:Key.to_string(),
+
+		Values: vec![
 		Column(
 			"Direction",
 			Store::Derived::Value::Enum::Text(Constants::Direction.to_string()),
@@ -2191,14 +2243,7 @@ pub fn Derived_Row(
 			"Origin",
 			Store::Derived::Value::Enum::Text(Str(Contract, "Origin")),
 		),
-	];
-
-	Store::Derived::Row::Type {
-		Kind:Store::Derived::Kind::Enum::MainThreadProtocol,
-
-		Key:Key.to_string(),
-
-		Values,
+	],
 
 		Provenance:Constants::Provenance.to_string(),
 
@@ -2521,10 +2566,9 @@ fn InferStockCustomers(
 fn Json(Value:&Value) -> String {
 	let mut Bytes:Vec<u8> = Vec::new();
 
-	let Formatter = serde_json::ser::PrettyFormatter::with_indent(b"\t");
 
 	let mut Serializer =
-		serde_json::Serializer::with_formatter(&mut Bytes, Formatter);
+		serde_json::Serializer::with_formatter(&mut Bytes, serde_json::ser::PrettyFormatter::with_indent(b"\t"));
 
 	if Value.serialize(&mut Serializer).is_err() {
 		return String::new();
@@ -2759,17 +2803,16 @@ mod Tests {
 
 		let Bytes = Store::Derived::Codec::Encode(&Row).expect("encode row");
 
-		let Decoded =
-			Store::Derived::Codec::Decode(&Bytes).expect("decode row");
 
-		assert_eq!(Decoded, Row);
+		assert_eq!(Store::Derived::Codec::Decode(&Bytes).expect("decode row"), Row);
 	}
 
 	#[test]
 	fn Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split() {
 		let mut Errors = Vec::new();
 
-		let Row = json!({
+
+		Validate_Contract("MainThreadSampleShape/$sample", &json!({
 			"Event": false,
 			"EventForwarding": "None",
 			"Guard": {"Condition": "NativeExtensionHostRPC", "YieldTo": "Stock"},
@@ -2787,9 +2830,7 @@ mod Tests {
 			"ReturnVoid": false,
 			"SideEffect": "StockOnly",
 			"StockReply": "AwaitRenderer",
-		});
-
-		Validate_Contract("MainThreadSampleShape/$sample", &Row, &mut Errors);
+		}), &mut Errors);
 
 		assert!(Errors.iter().any(|Each| Each.contains(
 			"RawRelay and MountainForward are both true without an explicit non-overlapping side-effect contract"
@@ -2806,7 +2847,8 @@ mod Tests {
 	fn Contract_Rejects_Split_Without_Non_Overlapping_Side_Effect() {
 		let mut Errors = Vec::new();
 
-		let Row = json!({
+
+		Validate_Contract("MainThreadSampleShape/$sample", &json!({
 			"Event": false,
 			"EventForwarding": "None",
 			"Guard": null,
@@ -2824,9 +2866,7 @@ mod Tests {
 			"ReturnVoid": false,
 			"SideEffect": "StockOnly",
 			"StockReply": "None",
-		});
-
-		Validate_Contract("MainThreadSampleShape/$sample", &Row, &mut Errors);
+		}), &mut Errors);
 
 		assert!(Errors.iter().any(|Each| {
 			Each.contains(
@@ -2839,7 +2879,8 @@ mod Tests {
 	fn Contract_Accepts_Explicit_Non_Overlapping_Split() {
 		let mut Errors = Vec::new();
 
-		let Row = json!({
+
+		Validate_Contract("MainThreadSampleShape/$sample", &json!({
 			"Event": false,
 			"EventForwarding": "None",
 			"Guard": null,
@@ -2858,9 +2899,7 @@ mod Tests {
 			"ReturnVoid": false,
 			"SideEffect": "NonOverlapping",
 			"StockReply": "None",
-		});
-
-		Validate_Contract("MainThreadSampleShape/$sample", &Row, &mut Errors);
+		}), &mut Errors);
 
 		assert!(
 			Errors.is_empty(),
@@ -2872,14 +2911,13 @@ mod Tests {
 	fn Contract_Rejects_Missing_Explicit_Contract_Fields() {
 		let mut Errors = Vec::new();
 
-		let Row = json!({
+
+		Validate_Contract("MainThreadSampleShape/$sample", &json!({
 			"Event": false,
 			"Method": "$sample",
 			"Owner": "StockRenderer",
 			"ReturnType": "void",
-		});
-
-		Validate_Contract("MainThreadSampleShape/$sample", &Row, &mut Errors);
+		}), &mut Errors);
 
 		assert!(Errors.iter().any(|Each| {
 			Each.contains("RawRelay must be true iff Owner is not Mountain")
@@ -2959,15 +2997,37 @@ mod Tests {
 
 		assert!(!Own.contains(concat!("MainThreadProtocol", ".json")));
 
-		let Run = include_str!("../Engine/Run.rs");
 
-		assert!(Run.contains("MainThreadProtocol::Fn::Fn(LandRoot, DryRun)"));
+		assert!(include_str!("../Engine/Run.rs").contains("MainThreadProtocol::Fn::Fn(LandRoot, DryRun)"));
 
-		let Derive = include_str!("../../Build/Driver/Derive.rs");
 
 		assert!(
-			Derive.contains("Codegen::Engine::All::Fn::Fn(LandRoot, false)")
+			include_str!("../../Build/Driver/Derive.rs").contains("Codegen::Engine::All::Fn::Fn(LandRoot, false)")
 		);
+	}
+
+	#[test]
+	fn Emitted_Module_Derives_Parameter_Shapes_And_Payloads_At_Load() {
+		let Own = include_str!("MainThreadProtocol.rs");
+
+		assert!(Own.contains(concat!(
+			"const MainThreadLegacyPayloadAliases: Readonly<Record<string, string>> = {}",
+			";"
+		)));
+
+		assert!(Own.contains(concat!(
+			"Object.fromEntries(MainThreadPayload",
+			"Entries)"
+		)));
+
+		assert!(Own.contains(concat!(
+			"legacy payload alias {AliasOf} does not match the aliased ",
+			"MainThreadMethodRow payload"
+		)));
+
+		assert!(!Own.contains(concat!("ParameterShapes", ".into_iter()")));
+
+		assert!(!Own.contains(concat!("PayloadByMethod", ".into_iter()")));
 	}
 }
 

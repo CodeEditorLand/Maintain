@@ -4,12 +4,12 @@
 //!
 //! - `SettleExpandedRegistries(<Directives>) -> Result<(), Box<dyn
 //!   std::error::Error>>`: writes every expanded-only table (commands,
-//!   terminals, events, conditions, mined, consumers, schemas) into
-//!   `Generated()`.
+//!   terminals) into `Generated()`.
 //! - `SettleRegistries(<Directives>) -> Result<(), Box<dyn
 //!   std::error::Error>>`: folds, expands and folds the registry set until it
 //!   settles, then writes the final files (including `Settlement.rs`) into
-//!   `Generated()`.
+//!   `Generated()`. Event rows stay canonical in `Target/Knowledge.redb` and
+//!   are not emitted as an uncompiled `Generated/Rest/Events.rs` mirror.
 //! - `MUST` name the store path and the `Generated` directory here; the table
 //!   lists live in `Constructive::Emit` (`Table_Expanded!` / `Table!`).
 //! - Refuses a registry set that does not settle (mechanism: `Result` from

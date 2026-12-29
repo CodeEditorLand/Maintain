@@ -301,11 +301,9 @@ fn Audit_Packages(
 		let Rules = Map.Exports_Of(&Package.Key);
 
 		if !Rules.is_empty() {
-			let Expected = super::Render::Exports_Value(&Rules);
 
-			let Actual = Data.get("exports");
 
-			if Actual != Some(&Expected) {
+			if Data.get("exports") != Some(&super::Render::Exports_Value(&Rules)) {
 				Push(
 					Findings,
 					super::Contract::Finding_Export_Drift,
@@ -355,7 +353,8 @@ fn Audit_Packages(
 						continue;
 					}
 
-					let Declared = Map.Dependencies.iter().any(|Each| {
+
+					if !(Map.Dependencies.iter().any(|Each| {
 						Each.Package == Package.Key
 							&& Each.Group == Group
 							&& Each.Name == *Key
@@ -363,9 +362,7 @@ fn Audit_Packages(
 						Each.Package == Package.Key
 							&& Each.Group == Group
 							&& Each.Name == *Key
-					});
-
-					if !Declared {
+					})) {
 						Push(
 							Findings,
 
@@ -459,17 +456,13 @@ fn Audit_Tsconfigs(
 			},
 		};
 
-		let Pairs:Vec<(&str, &str)> = Rows
+
+
+
+		if Data.get("compilerOptions").and_then(|Each| Each.get("paths")) != Some(&super::Render::Paths_Value(&{ let Eliminated: Vec<(&str, &str)> = Rows
 			.iter()
 			.map(|(Specifier, Target)| (Specifier.as_str(), Target.as_str()))
-			.collect();
-
-		let Expected = super::Render::Paths_Value(&Pairs);
-
-		let Actual =
-			Data.get("compilerOptions").and_then(|Each| Each.get("paths"));
-
-		if Actual != Some(&Expected) {
+			.collect(); Eliminated })) {
 			Push(
 				Findings,
 				super::Contract::Finding_Tsconfig_Paths_Drift,
@@ -766,15 +759,14 @@ fn Audit_Cargo(
 		Map.Crates.iter().map(|Each| Each.Directory.clone()).collect();
 
 	for Edge in &Map.Crate_Edges {
-		let Valid = if Edge.Via == "workspace" {
+
+		if !(if Edge.Via == "workspace" {
 			Map.Workspace_Dependencies
 				.iter()
 				.any(|Each| Each.Key == Edge.To_Crate && Each.Path == Edge.To)
 		} else {
 			Member_Directories.contains(&Edge.To)
-		};
-
-		if !Valid {
+		}) {
 			Push(
 				Findings,
 				super::Contract::Finding_Cargo_Internal_Edge_Invalid,
@@ -821,19 +813,17 @@ fn Audit_Ownership_Inputs(
 		}
 
 		if !Input.Export_Subpath.is_empty() {
-			let Package_Key = Map
+
+
+			if Map
 				.Packages
 				.iter()
 				.find(|Each| Each.Name == Input.Package)
-				.map(|Each| Each.Key.as_str());
-
-			let Found = Package_Key.map(|Key| {
+				.map(|Each| Each.Key.as_str()).map(|Key| {
 				Map.Exports.iter().any(|Each| {
 					Each.Package == Key && Each.Subpath == Input.Export_Subpath
 				})
-			});
-
-			if Found != Some(true) {
+			}) != Some(true) {
 				Push(
 					Findings,
 					super::Contract::Finding_Ownership_Input_Drift,
@@ -1202,13 +1192,12 @@ fn Walk_Crates(
 							.unwrap_or(false);
 
 						if !Own_Workspace {
-							let Name = Table
+
+							match Table
 								.and_then(|Each| Each.get("package"))
 								.and_then(|Each| Each.as_table())
 								.and_then(|Each| Each.get("name"))
-								.and_then(|Each| Each.as_str());
-
-							match Name {
+								.and_then(|Each| Each.as_str()) {
 							Some(Name) => Crates.push(super::Model::Crate {
 								Name:Name.to_string(),
 								Directory:Relative.clone(),

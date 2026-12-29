@@ -1,18 +1,15 @@
 //! # Build::Driver::Verify::Allow_Noop: The discard reasons the derived vocabulary names, sorted.
 
 /// The discard reasons the derived vocabulary names, sorted.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when the generated `DiscardVocabulary.rs` table is
+/// missing or unreadable, does not parse or has no `REASONS` const.
 pub(crate) fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 	let At = LandRoot.join(Discard);
 
-	let Text = match fs::read_to_string(&At) {
-		Ok(Text) => Text,
-
-		Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => {
-			return Ok(Vec::new());
-		},
-
-		Err(Cause) => return Err(Enum::IO(Cause)),
-	};
+	let Text = crate::Derive::Transport::Extract::Source::Read::Fn(LandRoot, Discard)?;
 
 	let Rows = crate::Derive::Transport::Extract::Source::Table::Fn(
 		&Text, Discard, "REASONS",
@@ -29,7 +26,7 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 	Ok(Reasons)
 }
 
-use std::{collections::HashMap, fs, path::Path};
+use std::{collections::HashMap, path::Path};
 
 use serde::Serialize;
 

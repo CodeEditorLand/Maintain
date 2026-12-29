@@ -746,52 +746,26 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let RoutePresets = DeclaredLen(&PresetsText, "Const");
 
-	let Generation = JSONValue(LandRoot, GenerationRegistry)?;
+	let GenerationRows = crate::Registry::Generators().len();
 
-	let GenerationGenerators = M!(Generation |> Key("Generators") |> Listed);
+	let GenerationOutputs:usize = crate::Registry::Generators()
+		.iter()
+		.map(|Row| Row.Outputs.len())
+		.sum();
+
+	let GenerationOwners = crate::Registry::Owners().len();
+
+	let GenerationTsrs = crate::Registry::Generators()
+		.iter()
+		.filter(|Row| Row.Renderer == "tsrs")
+		.count();
 
 	let GenerationCount = |Status:&str| -> usize {
-		GenerationGenerators
-			.map(|Each| {
-				Each.iter()
-					.filter(|Row| {
-						M!(Row |> Key("Status") |> Texted) == Some(Status)
-					})
-					.count()
-			})
-			.unwrap_or(0)
+		crate::Registry::Generators()
+			.iter()
+			.filter(|Row| Row.Status == Status)
+			.count()
 	};
-
-	let GenerationTsrs = GenerationGenerators
-		.map(|Each| {
-			Each.iter()
-				.filter(|Row| {
-					M!(Row |> Key("Renderer") |> Texted) == Some("tsrs")
-				})
-				.count()
-		})
-		.unwrap_or(0);
-
-	let GenerationRows =
-		M!(GenerationGenerators |> Map(|Each| Each.len()) |> Or(0));
-
-	let GenerationOutputs:usize = GenerationGenerators
-		.map(|Each| {
-			Each.iter()
-				.map(|Row| {
-					M!(Row |> Key("Outputs") |> Listed)
-						.map(|Each| Each.len())
-						.unwrap_or(0)
-				})
-				.sum()
-		})
-		.unwrap_or(0);
-
-	let GenerationOwners = M!(Generation
-		|> Key("Owners")
-		|> Listed
-		|> Map(|Each| Each.len())
-		|> Or(0));
 
 	let CommonDTOFamilies =
 		crate::Derive::DTO::Derive::Read::Read_Families::Fn(LandRoot)?;
@@ -1588,14 +1562,16 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		Source {
 			ID:String::from("Maintain.Generation"),
 
-			Kind:String::from("AuthoredRegistry"),
+			Kind:String::from("TypedRegistry"),
 
-			Path:String::from(GenerationRegistry),
+			Path:String::from(
+				"Element/Maintain/Configuration/Source/Registry.rs",
+			),
 
 			Rows:GenerationRows,
 
 			Role:format!(
-				"Authored generation registry; {} generators, {} outputs, {} \
+				"Typed generation registry; {} generators, {} outputs, {} \
 				 owners, {} tsrs renderers, {} Registered / {} Migrated / {} \
 				 Legacy.",
 				GenerationRows,
@@ -2811,7 +2787,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				ChannelUnmatched,
 			),
 			String::from(
-				"Re-read Maintain/Model/Generation.json, \
+				"Re-read Element/Maintain/Configuration/Source/Registry.rs, \
 				 the typed Common and Mountain DTO manifest tables, \
 				 Mountain/Configuration/Generated/Transport/Manifest.rs and the \
 				 Vine/Cocoon/Wind route tables.",
@@ -3095,7 +3071,6 @@ use crate::Derive::Implementation::{
 			StoreVocabulary::Const as StoreVocabulary,
 		},
 		Maintain::{
-			GenerationRegistry::Const as GenerationRegistry,
 			MountainDTO::Const as MountainDTO,
 		},
 		Mountain::{

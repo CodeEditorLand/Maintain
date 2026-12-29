@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Model`: the `Land.Provenance/1` manifest shape (`Manifest`, `Entry`,
-//!   `Digest_Row`), keyed by the `ID` columns of
-//!   `Element/Maintain/Model/Generation.json`.
+//!   `Digest_Row`), keyed by the `ID` columns of the typed generation-ledger
+//!   view (`Registry::Ledger::Fn()`), whose derived rows are published as
+//!   `Target/Knowledge.redb#DerivedGenerationRegistry`.
 //! - `Digest`: deterministic SHA-256 of one file, one directory tree or one
 //!   glob, and classification of a declared input/output as
 //!   `File`/`Directory`/`Glob`/`Section`/`Missing`/`Symbolic`.

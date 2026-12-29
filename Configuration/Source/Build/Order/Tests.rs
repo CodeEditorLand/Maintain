@@ -144,14 +144,14 @@ fn Build_Orders_Producers_By_Declared_Inputs_And_Aggregates() {
 			Producer_Row(
 				"A",
 				"Maintain",
-				&["Element/Maintain/Model/Generation.json"],
+				&["Element/Maintain/Configuration/Source/Registry.rs"],
 				&["Element/Sky/Source/Generated/X.ts"],
 			),
 			Producer_Row(
 				"Maintain.Provenance",
 				"Maintain",
 				&[
-					"Element/Maintain/Model/Generation.json",
+					"Element/Maintain/Configuration/Source/Registry.rs",
 					"Element/Maintain/Configuration/Source/Provenance",
 				],
 				&[],
@@ -244,9 +244,8 @@ fn Check_Refuses_Producer_Cycle() {
 		Vec::new(),
 	);
 
-	let Graph = Build_From(&Map).unwrap();
 
-	assert!(Graph.Findings.iter().any(|Each| {
+	assert!(Build_From(&Map).unwrap().Findings.iter().any(|Each| {
 		Each.Kind == Finding_Cycle && Each.Blocking && Each.Layer == "Producer"
 	}));
 
@@ -267,9 +266,8 @@ fn Check_Refuses_Unowned_Generated_Input() {
 		Vec::new(),
 	);
 
-	let Graph = Build_From(&Map).unwrap();
 
-	assert!(Graph.Findings.iter().any(|Each| {
+	assert!(Build_From(&Map).unwrap().Findings.iter().any(|Each| {
 		Each.Kind == Finding_Unowned_Artifact
 			&& Each.Blocking
 			&& Each.Subject == "Maintain.Test.Writer"

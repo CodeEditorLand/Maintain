@@ -12,9 +12,8 @@
 //!   failing fallbacks) so `Registry::Validate()` reports `MissingBehavior`
 //!   instead of silently dropping the domain.
 //! - `Ledger_Findings(Root)` delegates to `Registry::Ledger_Findings(Root)`,
-//!   the strict check that every generator and derivation row in
-//!   `Element/Maintain/Model/Generation.json` equals
-//!   `Registry::Generation_JSON()`.
+//!   the strict check that the published `DerivedGenerationRegistry` rows in
+//!   `Target/Knowledge.redb` equal the typed `Registry` tables.
 //! - `Validate()` delegates to `Registry::Validate()`: structural and
 //!   cross-table checks including behavior domain id/version drift.
 //! - `Shared_Machine()`, `Run_All`, `Emit_All`, `Check_All`, `Emit_One`,
@@ -25,10 +24,10 @@
 //! - Domains that need inputs beyond a repository root (for example NLS locale
 //!   overrides) are registered with their default options; callers that need
 //!   other inputs call `Machine::Derive::<Domain>` directly.
-//! - The ledger is rendered by `Registry::Generation_JSON()`; update
-//!   `Registry.rs` (never the ledger alone) and regenerate
-//!   `Model/Provenance.json` with `Maintain Provenance` after the build hold
-//!   lifts.
+//! - The ledger rows are projected from the typed `Registry` tables; update
+//!   `Registry.rs`/`Registry/` (never a generated copy) and publish the
+//!   `DerivedGenerationRegistry` rows with `Maintain Build` or
+//!   `Maintain Provenance`.
 
 /// Schema tag of the catalog registry projection.
 pub const Schema:&str = "Land.DerivationCatalog/1";
@@ -158,8 +157,8 @@ pub fn Ledger_Value(Row:&Ledger_Row) -> serde_json::Value {
 }
 
 /// The canonical ledger projection: one `Artifacts[]` row per registered
-/// domain in catalog order. Catalog-owned rows of
-/// `Element/Maintain/Model/Generation.json` are mirrored from this value;
+/// domain in catalog order. The typed `Registry` tables mirror these rows and
+/// the published `DerivedGenerationRegistry` rows are projected from them;
 /// `Ledger_Findings` enforces the correspondence.
 pub fn Ledger_JSON() -> serde_json::Value {
 	serde_json::json!({
@@ -1223,8 +1222,8 @@ pub fn Behavior_Domain_IDs() -> Vec<(&'static str, &'static str, &'static str)>
 		.collect()
 }
 
-/// Compare the registry ledger projection with `Model/Generation.json`;
-/// delegates to the strict registry check. Read-only.
+/// Compare the published `DerivedGenerationRegistry` rows with the typed
+/// registry tables; delegates to the strict registry check. Read-only.
 pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 	crate::Registry::Ledger_Findings(Root)
 }

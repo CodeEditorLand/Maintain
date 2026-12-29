@@ -146,9 +146,8 @@ pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
 			continue;
 		}
 
-		let Identifier = format!("{Publisher}.{Name}").to_ascii_lowercase();
 
-		Collected.push((Directory_Name, Identifier, Enabled));
+		Collected.push((Directory_Name, format!("{Publisher}.{Name}").to_ascii_lowercase(), Enabled));
 	}
 
 	for (Name, Version) in Pinned_Builtins(LandRoot) {
@@ -310,14 +309,13 @@ mod Tests {
 
 		let Map = Grants.as_object().expect("proposal map");
 
-		let Git = Map
+
+		assert!(
+			Map
 			.get("vscode.git")
 			.expect("vscode.git granted")
 			.as_array()
-			.expect("git proposal array");
-
-		assert!(
-			Git.iter()
+			.expect("git proposal array").iter()
 				.any(|Each| Each.as_str() == Some("workspaceFolderLocations")),
 			"vscode.git must grant workspaceFolderLocations"
 		);

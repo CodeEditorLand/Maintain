@@ -6,8 +6,8 @@
 //!   retired `.mjs` pair read: the typed Services manifest owned by
 //!   `Maintain::Codegen::Generator::Services::Record::Manifest::Fn` (bag keys
 //!   and their Rest service facts, read in-process with no JSON copy), the
-//!   generated ownership policy
-//!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`, Sky
+//!   typed `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
+//!   `Target/Knowledge.redb`, Sky
 //!   bridge gates/channels in `Element/Sky/Source/Function/Sky/Bridge/`,
 //!   `InstallSkyBridge.ts` `DOMMirrorChannels` and Wind's `SkyEvent.ts`.
 //! - `Output` is the typed `Land.StateAuthority/1` matrix: nine domain rows,
@@ -63,8 +63,10 @@ pub const TS_Artifact:&str =
 const ServicesPath:&str =
 	crate::Codegen::Generator::Services::Constants::ManifestPath::Const;
 
-const CocoonPolicyPath:&str =
-	"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
+/// Store-relative label of the typed MainThreadProtocol derived rows read from
+/// `Target/Knowledge.redb`.
+const MainThreadProtocolRows:&str =
+	"Target/Knowledge.redb#DerivedMainThreadProtocol";
 
 const BridgeDirectory:&str = "Element/Sky/Source/Function/Sky/Bridge";
 
@@ -606,43 +608,94 @@ fn ServiceFacts(Services:&ServicesManifest, Keys:&[&str]) -> Vec<ServiceFact> {
 		.collect()
 }
 
-/// Derive the StockRenderer method list of one shape from the generated
-/// `MainThreadMethodRows` rows in `MainThreadProtocol.ts`.
-fn StockMethods(Source:&str, Shape:&str) -> Vec<String> {
+/// Derive the StockRenderer method list of one shape from the typed
+/// `Store::Derived::MainThreadProtocol` rows.
+fn StockMethods(Rows:&[Store::Derived::Row::Type], Shape:&str) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
-	let mut InShape = false;
+	for Row in Rows {
+		if Text(Row, "Shape").as_deref() != Some(Shape) {
+			continue;
+		}
 
-	let mut Method = String::new();
+		if Text(Row, "Owner").as_deref() != Some("StockRenderer") {
+			continue;
+		}
 
-	for Line in Source.lines() {
-		let Trim = Line.trim();
+		let Some(Method) = Text(Row, "Method") else {
+			continue;
+		};
 
-		if Trim.starts_with("\"MainThread") && Trim.ends_with("\": {") {
-			let Key = &Trim[1..Trim.len() - 4];
+		let Method = Method.trim_start_matches('$').to_string();
 
-			if let Some((FoundShape, Rest)) = Key.split_once('/') {
-				InShape = FoundShape == Shape;
-
-				Method = Rest.trim_start_matches('$').to_string();
-			} else {
-				InShape = false;
-			}
-		} else if InShape && Trim.starts_with("\"Owner\":") {
-			let Owner = Trim
-				.trim_start_matches("\"Owner\":")
-				.trim()
-				.trim_matches(|Character| Character == ',' || Character == '"');
-
-			if Owner == "StockRenderer" && !Out.contains(&Method) {
-				Out.push(Method.clone());
-			}
-
-			InShape = false;
+		if !Out.contains(&Method) {
+			Out.push(Method);
 		}
 	}
 
 	Out
+}
+
+fn Text(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
+	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
+		match &Each.Value {
+			Store::Derived::Value::Enum::Text(Value) => Some(Value.clone()),
+
+			_ => None,
+		}
+	})
+}
+
+/// Append the typed MainThreadProtocol rows to a derivation fingerprint.
+fn Fingerprint_Rows(
+	Fingerprint:&mut Hosted::Derivation::Fingerprint,
+	Rows:&[Store::Derived::Row::Type],
+) {
+	Fingerprint.Text(MainThreadProtocolRows);
+
+	Fingerprint.Usize(Rows.len());
+
+	for Row in Rows {
+		Fingerprint.Text(&Row.Key);
+
+		Fingerprint.Text(&Row.Provenance);
+
+		Fingerprint.Text(&Row.Source_Digest);
+
+		for Column in &Row.Values {
+			Fingerprint.Text(&Column.Name);
+
+			match &Column.Value {
+				Store::Derived::Value::Enum::Text(Value) => {
+					Fingerprint.Text("Text");
+
+					Fingerprint.Text(Value);
+				},
+
+				Store::Derived::Value::Enum::Flag(Value) => {
+					Fingerprint.Text("Flag");
+
+					Fingerprint.Bool(*Value);
+				},
+
+				Store::Derived::Value::Enum::Unsigned(Value) => {
+					Fingerprint.Text("Unsigned");
+
+					Fingerprint.U64(*Value);
+				},
+
+				Store::Derived::Value::Enum::TextList(Values) => {
+					Fingerprint.Text("TextList");
+
+					Fingerprint.Usize(Values.len());
+
+					for Value in Values {
+						Fingerprint.Text(Value);
+					}
+				},
+			}
+		}
+	}
 }
 
 /// Build the Cocoon ownership fact for one generated shape.
@@ -652,7 +705,7 @@ fn CocoonFact(
 	Methods:Vec<String>,
 ) -> CocoonOwnership {
 	CocoonOwnership {
-		Source:CocoonPolicyPath.to_string(),
+		Source:MainThreadProtocolRows.to_string(),
 
 		Set:SetName.to_string(),
 
@@ -707,7 +760,22 @@ fn Mirror(Path:&str, Symbol:&str, Status:&str) -> Mirror {
 /// Returns a message naming the source when a required fact or file is
 /// missing, unparsable or carries no StockRenderer ownership methods.
 pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
-	let PolicyText = Read(Root, CocoonPolicyPath)?;
+	let MainThread_Rows = Store::Derived::Read::Fn(
+		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
+		Store::Derived::Kind::Enum::MainThreadProtocol,
+	)
+	.map_err(|Why| {
+		format!(
+			"state-authority: MainThreadProtocol derived rows not read: {Why}"
+		)
+	})?;
+
+	if MainThread_Rows.is_empty() {
+		return Err(
+			"state-authority: no derived MainThreadProtocol rows; run Maintain Codegen MainThreadProtocol first"
+				.to_string(),
+		);
+	}
 
 	let SkyBridge = Read(Root, SkyBridgePath)?;
 
@@ -781,21 +849,23 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	})
 	.collect::<Vec<RemovedSymbol>>();
 
-	let LanguageMethods =
-		StockMethods(&PolicyText, "MainThreadLanguageFeaturesShape");
+	let LanguageMethods = StockMethods(
+		&MainThread_Rows,
+		"MainThreadLanguageFeaturesShape",
+	);
 
 	let DiagnosticsMethods =
-		StockMethods(&PolicyText, "MainThreadDiagnosticsShape");
+		StockMethods(&MainThread_Rows, "MainThreadDiagnosticsShape");
 
 	let DecorationMethods =
-		StockMethods(&PolicyText, "MainThreadDecorationsShape");
+		StockMethods(&MainThread_Rows, "MainThreadDecorationsShape");
 
 	if LanguageMethods.is_empty()
 		|| DiagnosticsMethods.is_empty()
 		|| DecorationMethods.is_empty()
 	{
 		return Err(format!(
-			"state-authority: {CocoonPolicyPath} has no StockRenderer rows for a required shape"
+			"state-authority: {MainThreadProtocolRows} has no StockRenderer rows for a required shape"
 		));
 	}
 
@@ -1101,7 +1171,6 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 	let mut Paths:Vec<String> = vec![
 		ServicesPath.to_string(),
-		CocoonPolicyPath.to_string(),
 		SkyBridgePath.to_string(),
 		SkyEventPath.to_string(),
 		format!("{BridgeDirectory}/InstallStatusbar.ts"),
@@ -1121,6 +1190,14 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 
 	for Path in &Paths {
 		SourceDigests.insert(Path.clone(), Sha256(&Read(Root, Path)?));
+	}
+
+	// The typed MainThreadProtocol rows are derived knowledge, not a file: the
+	// producer's content digest of its facts and typed policy is the source
+	// digest for that input.
+	if let Some(First) = MainThread_Rows.first() {
+		SourceDigests
+			.insert(MainThreadProtocolRows.to_string(), First.Source_Digest.clone());
 	}
 
 	let AllMirrors:Vec<&Mirror> =
@@ -1174,7 +1251,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 		DerivedFrom:DerivedFrom {
 			UpstreamServices:ServicesPath.to_string(),
 
-			CocoonOwnershipPolicy:CocoonPolicyPath.to_string(),
+			CocoonOwnershipPolicy:MainThreadProtocolRows.to_string(),
 
 			SkyBridgeDirectory:BridgeDirectory.to_string(),
 		},
@@ -1459,7 +1536,6 @@ impl Hosted::Derivation::Domain for Domain {
 
 		for Relative in [
 			ServicesPath,
-			CocoonPolicyPath,
 			SkyBridgePath,
 			SkyEventPath,
 			"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
@@ -1474,6 +1550,22 @@ impl Hosted::Derivation::Domain for Domain {
 
 			Fingerprint.Path(&Input.Root.join(Relative))?;
 		}
+
+		let MainThread_Rows = Store::Derived::Read::Fn(
+			&Input.Root.join(Common::Profile::Layout::Build::StoreFile::Const),
+			Store::Derived::Kind::Enum::MainThreadProtocol,
+		)
+		.map_err(|Why| Hosted::Derivation::Error::Input(Self::ID, Why))?;
+
+		if MainThread_Rows.is_empty() {
+			return Err(Hosted::Derivation::Error::Input(
+				Self::ID,
+				"no derived MainThreadProtocol rows; run Maintain Codegen MainThreadProtocol first"
+					.to_string(),
+			));
+		}
+
+		Fingerprint_Rows(&mut Fingerprint, &MainThread_Rows);
 
 		Ok(Fingerprint)
 	}

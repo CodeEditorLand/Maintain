@@ -18,6 +18,8 @@
 //!   certificate; compare the recorded manifest entry set and metadata with the
 //!   ledger; recompute every recorded input/output digest; check the producer
 //!   banner of every checked-in code/Markdown output.
+//! - `Fn_From(Root, &Ledger)` and `Coverage_From(Root, &Ledger)`: the same
+//!   checks over an explicit typed ledger view (`Registry::Ledger::Struct`).
 //! - Declared inputs are compared through `Digest::Clean`, the same
 //!   canonicalizer `Digest::Input` uses when recording manifest paths, so a
 //!   parenthetical ledger annotation such as `Target/Knowledge.redb (Editor
@@ -678,8 +680,14 @@ fn Validate_Metadata(
 
 /// Verify every provenance row and digest; return all findings.
 pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
-	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(Root)?;
+	Fn_From(Root, &crate::Registry::Ledger::Fn())
+}
 
+/// Verify every provenance row and digest over an explicit ledger view.
+pub fn Fn_From(
+	Root:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<Vec<Finding>, String> {
 	let mut Findings:Vec<Finding> = Vec::new();
 
 	let mut Specs:Vec<Spec> = Vec::new();
@@ -1128,8 +1136,14 @@ pub struct Coverage {
 ///
 /// Returns a message when the generation ledger cannot be read.
 pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
-	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(Root)?;
+	Coverage_From(Root, &crate::Registry::Ledger::Fn())
+}
 
+/// Classify every non-retired ledger row over an explicit ledger view.
+pub fn Coverage_From(
+	_Root:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<Coverage, String> {
 	let mut Report = Coverage::default();
 
 	let Classify = |ID:&str,

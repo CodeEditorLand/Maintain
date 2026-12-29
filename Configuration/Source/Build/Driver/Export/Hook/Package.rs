@@ -5,9 +5,11 @@
 /// installer directory on Windows and Linux) otherwise - and refuse an absent
 /// artefact by path, a non-directory or empty artefact, and a configured
 /// distribution artefact that cannot be verified on this host. When the build
-/// requested `--Package`, the hook then resolves the canonical plan and runs
-/// `Build::Package::Stage::Stage_Package` (derive -> copy -> manifest -> atomic
-/// write -> verify) and reports the verified package manifest digest.
+/// requested `--Package`, the hook then stages the canonical plan the build
+/// CLI resolved (`Context.Plan`, including any configured profile variation)
+/// through `Build::Package::Stage::Stage_Package` (derive -> copy -> manifest
+/// -> atomic write -> verify) and reports the verified package manifest
+/// digest.
 ///
 /// A Tauri profile built with `--no-bundle` produces no installer directory:
 /// its portable artefact is the host `Mountain` executable (with the copied
@@ -21,21 +23,20 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		return Ok(Baseline);
 	}
 
-	let Plan = crate::Build::Resolution::Plan::With_Config(
-		&Context.Root,
-		&Context.Profile,
-		&[],
-		&Context.Config,
-	)
-	.map_err(|Why| format!("package plan for {}: {Why}", Context.Profile))?;
+	let Plan = Context.Plan.as_ref().ok_or_else(|| {
+		format!(
+			"package hook for {} requires the resolved build plan",
+			Context.Profile
+		)
+	})?;
 
 	let Staged = crate::Build::Package::Stage::Stage_Package(
 		&Context.Root,
-		&Plan,
+		Plan,
 		&Context.Environment,
 		&Context.Package,
 	)
-	.map_err(|Why| format!("package stage for {}: {Why}", Context.Profile))?;
+	.map_err(|Why| format!("package stage for {}: {Why}", Plan.Profile))?;
 
 	Ok(Outcome {
 		Command:String::from("Build::Package::Stage"),

@@ -203,14 +203,18 @@ cannot be added to the parser and forgotten.
     [Sky][Sky] 🌌 services manifest and [Rest][Rest] ⛱️ facts. `Transport`
     renders the Rust and TypeScript transport manifest tables (2121 entries, 266
     channels, 717 classified rows). `DTO` renders the 26 [Common][Common] 🧑🏻‍🏭 DTO
-    families (207 names, 52 outputs: 26 [Sky][Sky] 🌌 `.d.ts` and 26
-    [Mountain][Mountain] ⛰️ `.rs`; classification Mapped 22 / Pending 61 / Allow
+    families (207 names, 55 outputs: 26 [Sky][Sky] 🌌 `.d.ts`, 26
+    [Mountain][Mountain] ⛰️ `.rs`, the two cross-language contract modules and
+    the contract module index; classification Mapped 22 / Pending 61 / Allow
     26 = 109 [Mountain][Mountain] ⛰️ serde derive sites). The generator registry
-    is `Model/Generation.json` (37 generators, 116 outputs owned by
+    is the typed `Registry` tables in `Configuration/Source/Registry.rs` plus
+    `Configuration/Source/Registry/` (36 generators, 113 outputs owned by
     [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
-    [Common][Common] 🧑🏻‍🏭); [Exchange][Exchange] 🔁 reads it as data through
-    `Exchange::Generation::Fn`, which returns the typed generation summary in
-    memory with no generated JSON. It supports `--DryRun` and `--Check`.
+    [Common][Common] 🧑🏻‍🏭); the typed ledger view is `Registry::Ledger::Fn()`,
+    and `Registry::Projection::Publish` publishes the
+    `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
+    [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`. It supports
+    `--DryRun` and `--Check`.
 
 - **Template Rendering.**
 
@@ -419,7 +423,7 @@ graph LR
         KnowledgeStore["Target/Knowledge.redb - facts, rails, machines"]:::store
         PolicyFile[".vscode/land-config.json"]:::store
         Docs["Documentation/Rust/doc - rustdoc tree"]:::store
-        Model["Model/Generation.json - generator registry"]:::store
+        Registry["Configuration/Source/Registry.rs - typed generator registry"]:::store
     end
 
     Land["Land tree - Elements, Substrate, crates"]:::external
@@ -595,7 +599,7 @@ Maintain/
 │       ├── Library.rs
 │       ├── Feature.rs
 │       └── Bin/Feature.rs
-├── Model/                      # Generation.json (generator registry), ImplementationState.json (derived ledger), Changes.md, Features.md, Reductions.md
+├── Model/                      # Changes.md, Features.md, Reductions.md
 ├── Source/
 │   └── Template.rs             # The template source rendered by Grammar::Template!
 ├── Test/                       # Assembly, Boundary, Census, DispatchRoutes, DTOManifest, Export, Gate, GenerationEffect, GenerationRegistry, Icon, Infer, Oracle, RelayTable, Report, Reverse, Static, Substitute, TypeScript, TypeScriptValidation; Build/, Codegen/, Documentation/, Format/, Identity/, Knowledge/, Repository/ and the remaining suite subdirectories

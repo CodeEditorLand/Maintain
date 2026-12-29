@@ -40,19 +40,60 @@ fn Fn() {
 
 	assert!(Rust.contains(Banner), "Rust manifest carries the banner");
 
+	let Model = Transport::Fn::Fn(&Root).expect("derive transport manifest");
+
 	assert!(
-		Rust.contains("pub const ENTRY_COUNT: usize = 2144usize;"),
-		"Rust entry count"
+		Rust.contains(&format!(
+			"pub const ENTRY_COUNT: usize = {}usize;",
+			Model.Entries.len()
+		)),
+		"Rust entry count matches the derived entries"
 	);
 
 	assert!(
-		Rust.contains("pub const CHANNEL_COUNT: usize = 266usize;"),
-		"Rust channel count"
+		Rust.contains(&format!(
+			"pub const CHANNEL_COUNT: usize = {}usize;",
+			Model.Channels.len()
+		)),
+		"Rust channel count matches the derived channels"
 	);
 
 	assert!(
-		Rust.contains("pub const CLASSIFIED_COUNT: usize = 3425usize;"),
-		"Rust classified count"
+		Rust.contains(&format!(
+			"pub const CLASSIFIED_COUNT: usize = {}usize;",
+			Model.Classified.len()
+		)),
+		"Rust classified count matches the derived classified rows"
+	);
+
+	assert!(
+		Rust.contains("pub const RAW_ENTRIES: &[CompactEntry]"),
+		"Rust compact entry table"
+	);
+
+	assert!(
+		Rust.contains("pub const RAW_CHANNELS: &[CompactChannel]"),
+		"Rust compact channel table"
+	);
+
+	assert!(
+		Rust.contains("pub const fn New("),
+		"Rust Classified carries the const New constructor"
+	);
+
+	assert!(
+		Rust.contains("Classified::New("),
+		"Rust classified rows use the const New constructor"
+	);
+
+	assert!(
+		Rust.contains("CompactBuild::Entries::Fn(RAW_ENTRIES)"),
+		"Rust Entries wrapper delegates to the compact builder"
+	);
+
+	assert!(
+		Rust.contains("CompactBuild::Channels::Fn(RAW_CHANNELS)"),
+		"Rust Channels wrapper delegates to the compact builder"
 	);
 
 	assert!(Rust.contains("pub fn Entries()"), "Rust Entries");

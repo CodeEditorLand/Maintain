@@ -5,13 +5,12 @@
 //! - `Contract`: schema, projection paths, owner/crate spelling, storage and
 //!   finding vocabulary.
 //! - `Model`: typed `Producer`, `Artifact`, `Finding` and `Map` rows.
-//! - `Collect::Build`: derives the one ownership map from the generation ledger
-//!   (`Element/Maintain/Model/Generation.json`) plus filesystem facts; no
+//! - `Collect::Build`: derives the one ownership map from the typed
+//!   generation-ledger view (`Registry::Ledger::Fn()`) plus filesystem facts; no
 //!   parallel hand-maintained artifact table.
-//! - `Render`: deterministic typed Rust/TS projections and the TOML map
-//!   artifact.
-//! - `Emit`: write-if-changed emitter for the three projections; `Emit::Check`
-//!   reports stale projections without writing.
+//! - `Render`: deterministic TOML map artifact.
+//! - `Emit`: write-if-changed emitter for the projection; `Emit::Check`
+//!   reports a stale projection without writing.
 //! - `Check`: ownership gate failing on an artifact without owner/producer, a
 //!   missing declared artifact, an internal JSON artifact, a producer source
 //!   writing/referencing outside its owned paths, or a consumer read that is

@@ -1,21 +1,10 @@
-//! # Test::GenerationRegistry::Support::Ledger: Read and parse the generation ledger below `Root`.
+//! # Test::GenerationRegistry::Support::Ledger: Build the generation-ledger view from the typed registry tables.
 
-/// Read and parse the generation ledger below `Root`.
+/// Build the generation-ledger view from the typed registry tables.
 pub(crate) fn Fn(
-	Root:&Path,
-) -> Gate::Generation::Model::Generation_Ledger::Struct {
-	let At = Root.join("Element/Maintain/Model/Generation.json");
-
-	serde_json::from_str(
-		&std::fs::read_to_string(&At)
-			.unwrap_or_else(|Cause| panic!("{}: {Cause}", At.display())),
-	)
-	.unwrap_or_else(|Cause| panic!("{}: {Cause}", At.display()))
+	_Root:&Path,
+) -> LibraryMaintain::Registry::Ledger::Struct {
+	LibraryMaintain::Registry::Ledger::Fn()
 }
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
-
-use LibraryMaintain::Gate;
+use std::path::Path;

@@ -108,20 +108,18 @@ fn Count_Visit(At:&Path, Totals:&mut Counts) -> Result<(), String> {
 
 		let Path = Entry.path();
 
-		let Meta = std::fs::symlink_metadata(&Path)
-			.map_err(|Why| format!("stat {}: {Why}", Path.display()))?;
 
-		if Meta.is_dir() {
+		if std::fs::symlink_metadata(&Path)
+			.map_err(|Why| format!("stat {}: {Why}", Path.display()))?.is_dir() {
 			Totals.Directories += 1;
 
 			Count_Visit(&Path, Totals)?;
 		} else {
 			Totals.Files += 1;
 
-			let Follow = std::fs::metadata(&Path)
-				.map_err(|Why| format!("stat {}: {Why}", Path.display()))?;
 
-			Totals.Bytes += Follow.len();
+			Totals.Bytes += std::fs::metadata(&Path)
+				.map_err(|Why| format!("stat {}: {Why}", Path.display()))?.len();
 		}
 	}
 
@@ -191,12 +189,11 @@ fn Visit_Files(
 				format!("relative path {}: {Why}", Path.display())
 			})?;
 
-			let Parts:Vec<String> = Relative
+
+			Out.push(({ let Eliminated: Vec<String> = Relative
 				.components()
 				.map(|Each| Each.as_os_str().to_string_lossy().into_owned())
-				.collect();
-
-			Out.push((Parts.join("/"), Path));
+				.collect(); Eliminated }.join("/"), Path));
 		}
 	}
 
@@ -215,9 +212,8 @@ pub fn Collect_Rows(Package_Root:&Path) -> Result<Vec<Checksum_Row>, String> {
 		let Meta = std::fs::metadata(&Absolute)
 			.map_err(|Why| format!("stat {}: {Why}", Absolute.display()))?;
 
-		let SHA256 = Hash_File(&Absolute)?;
 
-		Out.push(Checksum_Row { Path:Relative, SHA256, Bytes:Meta.len() });
+		Out.push(Checksum_Row { Path:Relative, SHA256: Hash_File(&Absolute)?, Bytes:Meta.len() });
 	}
 
 	Ok(Out)
@@ -271,9 +267,8 @@ pub fn Parse(Text:&str) -> Parse_Result {
 
 		Out.Lines += 1;
 
-		let Valid = Parse_Line(Line);
 
-		let Some((SHA256, Path)) = Valid else {
+		let Some((SHA256, Path)) = Parse_Line(Line) else {
 			Out.Malformed_Count += 1;
 
 			if Out.Malformed.len() < 10 {
@@ -308,9 +303,8 @@ pub fn Parse(Text:&str) -> Parse_Result {
 }
 
 fn Parse_Line(Line:&str) -> Option<(String, String)> {
-	let Bytes = Line.as_bytes();
 
-	if Bytes.len() < 64 + 2 + 1 {
+	if Line.as_bytes().len() < 64 + 2 + 1 {
 		return None;
 	}
 
@@ -346,9 +340,8 @@ fn Safe_Relative(Path:&str) -> bool {
 		return false;
 	}
 
-	let Segments:Vec<&str> = Path.split('/').collect();
 
-	if Segments
+	if { let Eliminated: Vec<&str> = Path.split('/').collect(); Eliminated }
 		.iter()
 		.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
 	{

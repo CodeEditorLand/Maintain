@@ -1339,8 +1339,6 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 
 #[test]
 fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
-	let Root = root();
-
 	let Projection = Catalog::Ledger_JSON();
 
 	let Rows =
@@ -1363,57 +1361,52 @@ fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
 		assert_eq!(Row["Policy"], Each.Ledger.Policy);
 	}
 
-	let Findings = Catalog::Ledger_Findings(&Root);
+	let Published = LibraryMaintain::Registry::Projection::Rows();
+
+	let Findings = LibraryMaintain::Registry::Ledger_Findings_From(&Published);
 
 	assert!(
 		Findings.is_empty(),
-		"generation ledger mirrors the catalog projection: {Findings:?}"
+		"published generation-ledger rows mirror the registry projection: \
+		 {Findings:?}"
 	);
 
-	// A scratch ledger that lacks the catalog rows is reported per domain.
-	let Scratch = std::env::temp_dir()
-		.join(format!("land-catalog-ledger-{}", std::process::id()));
+	// A published row vector missing one generator row reports that row.
+	let mut Truncated = Published.clone();
 
-	let _ = std::fs::remove_dir_all(&Scratch);
+	Truncated.retain(|Each| Each.Key != "Generator/Maintain.Codegen.Product");
 
-	let Model = Scratch.join("Element/Maintain/Model");
-
-	std::fs::create_dir_all(&Model).expect("scratch model");
-
-	std::fs::write(
-		Model.join("Generation.json"),
-
-		"{\"Schema\":\"Land.Generation/1\",\"Generators\":[],\"Artifacts\":[{\"ID\":\"Maintain.Template\"}]}\n",
-	)
-	.expect("scratch ledger");
-
-	let Missing = Catalog::Ledger_Findings(&Scratch);
+	let Missing = LibraryMaintain::Registry::Ledger_Findings_From(&Truncated);
 
 	let Missing_Rows =
 		Missing.iter().filter(|Each| Each.Code == "LedgerRowMissing").count();
 
-	let Expected_Missing_Rows = LibraryMaintain::Registry::Generators().len()
-		+ LibraryMaintain::Registry::Derivations().len()
-		+ LibraryMaintain::Registry::Other_Artifacts().len()
-		- 1;
-
 	assert_eq!(
-		Missing_Rows, Expected_Missing_Rows,
-		"every registry generator, derivation and other artifact except the \
-		 one present row is reported missing from the scratch ledger"
+		Missing_Rows, 1,
+		"the one removed generator row is reported missing: {Missing:?}"
 	);
 
 	assert!(
-		Missing_Rows >= Catalog::All().len(),
-		"every catalog domain is reported missing from the scratch ledger"
+		Missing.iter().any(|Each| {
+			Each.Code == "LedgerRowMissing"
+				&& Each.Subject.as_deref()
+					== Some("Maintain.Codegen.Product")
+		}),
+		"the missing finding names the removed generator row: {Missing:?}"
 	);
+
+	// A published row vector missing the header reports section drift.
+	let mut No_Header = Published.clone();
+
+	No_Header.retain(|Each| Each.Key != "Header");
+
+	let Section =
+		LibraryMaintain::Registry::Ledger_Findings_From(&No_Header);
 
 	assert!(
-		Missing.iter().any(|Each| Each.Code == "LedgerSectionDrift"),
-		"missing ledger sections are reported as drift"
+		Section.iter().any(|Each| Each.Code == "LedgerSectionDrift"),
+		"a missing ledger header is reported as section drift: {Section:?}"
 	);
-
-	let _ = std::fs::remove_dir_all(&Scratch);
 }
 
 #[test]

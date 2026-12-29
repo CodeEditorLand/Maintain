@@ -860,7 +860,6 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		let Directory = First.map(|Each| Each.Directory.as_str()).unwrap_or("");
 
-		let Indent = First.map(|Each| Each.Indent.as_str()).unwrap_or("");
 
 		let Block = Alias_Block(&Rows)?;
 
@@ -869,7 +868,7 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		for (Name, Value) in [
 			("File", File.as_str()),
 			("Directory", Directory),
-			("Indent", Indent),
+			("Indent", First.map(|Each| Each.Indent.as_str()).unwrap_or("")),
 			("BeginMarker", super::Contract::Alias_Begin),
 			("EndMarker", super::Contract::Alias_End),
 			("Block", Block.as_str()),

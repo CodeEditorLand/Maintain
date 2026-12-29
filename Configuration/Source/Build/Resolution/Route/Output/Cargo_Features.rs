@@ -37,7 +37,10 @@ pub fn Fn(
 
 	Supplied:Option<&str>,
 ) -> Result<Vec<String>, String> {
-	let Rest_Kind = match Preset {
+
+	Ok(Compose(
+		Reactor,
+		match Preset {
 		Some(Name) => {
 			crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
 				LandRoot, Name,
@@ -46,11 +49,7 @@ pub fn Fn(
 		},
 
 		None => false,
-	};
-
-	Ok(Compose(
-		Reactor,
-		Rest_Kind,
+	},
 		Supplied,
 		super::Features::Debug_REPL(Profile),
 		super::Features::DevLog(Profile),
@@ -288,16 +287,15 @@ mod Tests {
 
 			assert!(Debug_REPL, "{Profile} is runtime-probed");
 
-			let Features = Compose(
+
+			assert!(
+				Compose(
 				Profile.ends_with("-reactor"),
 				false,
 				None,
 				Debug_REPL,
 				super::super::Features::DevLog(Profile),
-			);
-
-			assert!(
-				Features.contains(&"DebugREPL".to_string()),
+			).contains(&"DebugREPL".to_string()),
 				"{Profile} selects DebugREPL so the REPL probes can drive it"
 			);
 		}
@@ -345,16 +343,15 @@ mod Tests {
 			"web-browser",
 			"oxc-bundle",
 		] {
-			let Features = Compose(
+
+			assert!(
+				!Compose(
 				Profile.ends_with("-reactor"),
 				Profile.contains("web-browser"),
 				None,
 				super::super::Features::Debug_REPL(Profile),
 				super::super::Features::DevLog(Profile),
-			);
-
-			assert!(
-				!Features.contains(&"DebugREPL".to_string()),
+			).contains(&"DebugREPL".to_string()),
 				"{Profile} never carries the research-preview DebugREPL gate"
 			);
 		}

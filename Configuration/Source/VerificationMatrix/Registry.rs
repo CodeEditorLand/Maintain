@@ -69,14 +69,6 @@ const fn Probe(
 const OWNERSHIP_EVIDENCE:&[Evidence_Reference] = &[
 	Evidence(
 		"Land.Ownership/1",
-		"Element/Maintain/Configuration/Generated/Ownership/Ownership.rs",
-	),
-	Evidence(
-		"Land.Ownership/1",
-		"Element/Common/TypeScript/Generated/Ownership/Ownership.ts",
-	),
-	Evidence(
-		"Land.Ownership/1",
 		".config/land/generated/ownership/Ownership.toml",
 	),
 ];
@@ -448,7 +440,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Ownership_Invariant,
 
-			Statement:"The ownership map, its Rust/TS projections and its TOML artifact are deterministic and fresh.",
+			Statement:"The ownership map and its TOML artifact are deterministic and fresh.",
 
 			Source:"Element/Maintain/Configuration/Source/Ownership/Render.rs",
 

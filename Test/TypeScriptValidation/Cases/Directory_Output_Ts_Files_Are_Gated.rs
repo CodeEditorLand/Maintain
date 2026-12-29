@@ -1,4 +1,4 @@
-//! # Test::TypeScriptValidation::Cases::Directory_Output_Ts_Files_Are_Gated: `Gate::Generation::At::TypeScript_Validity_Check_At::Fn` walks a directory output from the generation ledger and Gates each `.ts`/`.d.ts` file at its real path; a valid DTO directory passes and an invalid file is refused with its structured tsrs diagnostic.
+//! # Test::TypeScriptValidation::Cases::Directory_Output_Ts_Files_Are_Gated: `Gate::Generation::At::TypeScript_Validity_Check_At::Check` walks a directory output from the generation-ledger view and Gates each `.ts`/`.d.ts` file at its real path; a valid DTO directory passes and an invalid file is refused with its structured tsrs diagnostic.
 
 #[test]
 fn Fn() {
@@ -11,32 +11,37 @@ fn Fn() {
 
 	std::fs::create_dir_all(&DTO).expect("DTO directory");
 
-	let Ledger_Dir = Root.join("Element/Maintain/Model");
+	let Ledger = LibraryMaintain::Registry::Ledger::Struct {
+		Schema:String::from("Land.Generation/1"),
 
-	std::fs::create_dir_all(&Ledger_Dir).expect("ledger directory");
+		Generators:vec![LibraryMaintain::Registry::Ledger::Row::Struct {
+			ID:String::from("Test.DTO"),
 
-	std::fs::write(
-		Ledger_Dir.join("Generation.json"),
-		serde_json::to_string(&serde_json::json!({
-			"Generators":[{
-				"Effect":"test",
-				"Gate":"DTOParity",
-				"ID":"Test.DTO",
-				"Inputs":[],
-				"Model":"test DTO directory",
-				"Outputs":["Element/Test/Generated/DTO"],
-				"Owner":"Test",
-				"Producer":"Test",
-				"Renderer":"tsrs",
-				"Source":"Element/Test/Source.rs",
-				"Status":"Registered"
-			}],
-			"Owners":[{"Name":"Test","Provides":[],"Root":"Element/Test"}],
-			"Schema":"Land.Generation/1"
-		}))
-		.expect("serialise ledger"),
-	)
-	.expect("write ledger");
+			Owner:String::from("Test"),
+
+			Producer:String::from("Test"),
+
+			Source:String::from("Element/Test/Source.rs"),
+
+			Status:String::from("Registered"),
+
+			Model:String::from("test DTO directory"),
+
+			Inputs:Vec::new(),
+
+			Outputs:vec![String::from("Element/Test/Generated/DTO")],
+
+			Renderer:String::from("tsrs"),
+
+			Effect:String::from("test"),
+
+			Gate:String::from("DTOParity"),
+
+			..Default::default()
+		}],
+
+		..Default::default()
+	};
 
 	std::fs::write(
 		DTO.join("Good.d.ts"),
@@ -44,8 +49,9 @@ fn Fn() {
 	)
 	.expect("write valid DTO");
 
-	LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Fn(
+	LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Check(
 		&Root,
+		&Ledger,
 	)
 	.expect("a valid directory output passes");
 
@@ -56,8 +62,9 @@ fn Fn() {
 	.expect("write invalid DTO");
 
 	let Error =
-		LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Fn(
+		LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Check(
 			&Root,
+			&Ledger,
 		)
 		.expect_err("an invalid directory output is refused");
 

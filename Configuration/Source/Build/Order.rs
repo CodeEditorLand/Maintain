@@ -228,189 +228,7 @@ struct Stage_Declaration {
 	From_Producers:bool,
 }
 
-const Export_Stages:&[Stage_Declaration] = &[
-	Stage_Declaration {
-		ID:"resolve",
 
-		Pipeline:Pipeline::Export,
-
-		Inputs:&["Element/Maintain/Model/Generation.json"],
-
-		Outputs:&["Stage/Export/resolve"],
-
-		Read_Only:true,
-
-		From_Producers:false,
-	},
-	Stage_Declaration {
-		ID:"facts",
-
-		Pipeline:Pipeline::Export,
-
-		Inputs:&[
-			"Stage/Export/resolve",
-			"Element/Maintain/Model/Generation.json",
-			"Dependency/Microsoft/Dependency/Editor/**",
-		],
-
-		Outputs:&["Target/Knowledge.redb"],
-
-		Read_Only:true,
-
-		From_Producers:false,
-	},
-	Stage_Declaration {
-		ID:"derive",
-
-		Pipeline:Pipeline::Export,
-
-		Inputs:&["Stage/Export/resolve", "Target/Knowledge.redb"],
-
-		Outputs:&["Stage/Export/derive"],
-
-		Read_Only:true,
-
-		From_Producers:true,
-	},
-	Stage_Declaration {
-		ID:"compile",
-
-		Pipeline:Pipeline::Export,
-
-		Inputs:&[
-			"Stage/Export/derive",
-			"Element/**/Generated/**",
-			"Element/**/Source/Generated/**",
-			".config/land/generated/**",
-		],
-
-		Outputs:&["Stage/Export/compile"],
-
-		Read_Only:false,
-
-		From_Producers:false,
-	},
-	Stage_Declaration {
-		ID:"stage",
-
-		Pipeline:Pipeline::Export,
-
-		Inputs:&["Stage/Export/compile"],
-
-		Outputs:&["Stage/Export/stage"],
-
-		Read_Only:false,
-
-		From_Producers:false,
-	},
-	Stage_Declaration {
-		ID:"build",
-
-		Pipeline:Pipeline::Export,
-
-		Inputs:&["Stage/Export/stage"],
-
-		Outputs:&["Stage/Export/build"],
-
-		Read_Only:false,
-
-		From_Producers:false,
-	},
-	Stage_Declaration {
-		ID:"package",
-
-		Pipeline:Pipeline::Export,
-
-		Inputs:&["Stage/Export/build"],
-
-		Outputs:&["Stage/Export/package"],
-
-		Read_Only:false,
-
-		From_Producers:false,
-	},
-	Stage_Declaration {
-		ID:"verify",
-
-		Pipeline:Pipeline::Export,
-
-		Inputs:&["Stage/Export/package", "Target/Knowledge.redb"],
-
-		Outputs:&["Stage/Export/verify"],
-
-		Read_Only:true,
-
-		From_Producers:false,
-	},
-	Stage_Declaration {
-		ID:"settle",
-
-		Pipeline:Pipeline::Export,
-
-		Inputs:&["Stage/Export/verify"],
-
-		Outputs:&["Stage/Export/settle"],
-
-		Read_Only:false,
-
-		From_Producers:false,
-	},
-];
-
-const Legacy_Stages:&[Stage_Declaration] = &[
-	Stage_Declaration {
-		ID:"prepare",
-
-		Pipeline:Pipeline::Legacy,
-
-		Inputs:&[],
-
-		Outputs:&["Stage/Legacy/prepare"],
-
-		Read_Only:false,
-
-		From_Producers:false,
-	},
-	Stage_Declaration {
-		ID:"execute",
-
-		Pipeline:Pipeline::Legacy,
-
-		Inputs:&["Stage/Legacy/prepare"],
-
-		Outputs:&["Stage/Legacy/execute"],
-
-		Read_Only:false,
-
-		From_Producers:false,
-	},
-	Stage_Declaration {
-		ID:"size",
-
-		Pipeline:Pipeline::Legacy,
-
-		Inputs:&["Stage/Legacy/execute"],
-
-		Outputs:&["Stage/Legacy/size"],
-
-		Read_Only:true,
-
-		From_Producers:false,
-	},
-	Stage_Declaration {
-		ID:"package",
-
-		Pipeline:Pipeline::Legacy,
-
-		Inputs:&["Stage/Legacy/execute"],
-
-		Outputs:&["Stage/Legacy/package"],
-
-		Read_Only:false,
-
-		From_Producers:false,
-	},
-];
 
 /// Producers that digest every other producer's outputs and therefore run
 /// after every producer with declared outputs.
@@ -453,9 +271,8 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 				}
 
 				for Raw_Output in &From.Outputs {
-					let Output = Clean_Output(Raw_Output);
 
-					if Selector_Matches(&Output, &Input) {
+					if Selector_Matches(&Clean_Output(Raw_Output), &Input) {
 						if let Some(Set) = Depends.get_mut(&To.ID) {
 							Set.insert(From.ID.clone());
 						}
@@ -590,17 +407,16 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 				continue;
 			}
 
-			let Covered_By_Producer = Map.Producers.iter().any(|Each| {
-				Each.Outputs.iter().any(|Raw_Output| {
-					Selector_Matches(&Clean_Output(Raw_Output), &Input)
-				})
-			});
 
 			let Covered_By_Stage = Stage_Outputs
 				.iter()
 				.any(|Output| Selector_Matches(Output, &Input));
 
-			if Covered_By_Producer || Covered_By_Stage {
+			if Map.Producers.iter().any(|Each| {
+				Each.Outputs.iter().any(|Raw_Output| {
+					Selector_Matches(&Clean_Output(Raw_Output), &Input)
+				})
+			}) || Covered_By_Stage {
 				continue;
 			}
 
@@ -683,16 +499,14 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 
 /// Build and reject every blocking ordering finding.
 pub fn Check(Root:&Path) -> Result<Graph, String> {
-	let Graph = Build(Root)?;
 
-	Reject_Blocking(Graph)
+	Reject_Blocking(Build(Root)?)
 }
 
 /// Build from one map and reject every blocking ordering finding.
 pub fn Check_Map(Map:&Model::Map) -> Result<Graph, String> {
-	let Graph = Build_From(Map)?;
 
-	Reject_Blocking(Graph)
+	Reject_Blocking(Build_From(Map)?)
 }
 
 /// Gate-compatible adapter: `Ok(())` when no ordering finding blocks.
@@ -844,9 +658,190 @@ fn Resolve_Stages(
 	Map:Option<&Model::Map>,
 ) -> (Vec<Stage>, Vec<Dependency>, Vec<Finding>) {
 	let Declarations:&[Stage_Declaration] = match Pipeline {
-		Pipeline::Export => Export_Stages,
+		Pipeline::Export => { let Eliminated: &[Stage_Declaration] = &[
+	Stage_Declaration {
+		ID:"resolve",
 
-		Pipeline::Legacy => Legacy_Stages,
+		Pipeline:Pipeline::Export,
+
+		Inputs:&["Element/Maintain/Configuration/Source/Registry.rs"],
+
+		Outputs:&["Stage/Export/resolve"],
+
+		Read_Only:true,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"facts",
+
+		Pipeline:Pipeline::Export,
+
+		Inputs:&[
+			"Stage/Export/resolve",
+			"Element/Maintain/Configuration/Source/Registry.rs",
+			"Element/Maintain/Configuration/Source/Registry",
+			"Dependency/Microsoft/Dependency/Editor/**",
+		],
+
+		Outputs:&["Target/Knowledge.redb"],
+
+		Read_Only:true,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"derive",
+
+		Pipeline:Pipeline::Export,
+
+		Inputs:&["Stage/Export/resolve", "Target/Knowledge.redb"],
+
+		Outputs:&["Stage/Export/derive"],
+
+		Read_Only:true,
+
+		From_Producers:true,
+	},
+	Stage_Declaration {
+		ID:"compile",
+
+		Pipeline:Pipeline::Export,
+
+		Inputs:&[
+			"Stage/Export/derive",
+			"Element/**/Generated/**",
+			"Element/**/Source/Generated/**",
+			".config/land/generated/**",
+		],
+
+		Outputs:&["Stage/Export/compile"],
+
+		Read_Only:false,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"stage",
+
+		Pipeline:Pipeline::Export,
+
+		Inputs:&["Stage/Export/compile"],
+
+		Outputs:&["Stage/Export/stage"],
+
+		Read_Only:false,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"build",
+
+		Pipeline:Pipeline::Export,
+
+		Inputs:&["Stage/Export/stage"],
+
+		Outputs:&["Stage/Export/build"],
+
+		Read_Only:false,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"package",
+
+		Pipeline:Pipeline::Export,
+
+		Inputs:&["Stage/Export/build"],
+
+		Outputs:&["Stage/Export/package"],
+
+		Read_Only:false,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"verify",
+
+		Pipeline:Pipeline::Export,
+
+		Inputs:&["Stage/Export/package", "Target/Knowledge.redb"],
+
+		Outputs:&["Stage/Export/verify"],
+
+		Read_Only:true,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"settle",
+
+		Pipeline:Pipeline::Export,
+
+		Inputs:&["Stage/Export/verify"],
+
+		Outputs:&["Stage/Export/settle"],
+
+		Read_Only:false,
+
+		From_Producers:false,
+	},
+]; Eliminated },
+
+		Pipeline::Legacy => { let Eliminated: &[Stage_Declaration] = &[
+	Stage_Declaration {
+		ID:"prepare",
+
+		Pipeline:Pipeline::Legacy,
+
+		Inputs:&[],
+
+		Outputs:&["Stage/Legacy/prepare"],
+
+		Read_Only:false,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"execute",
+
+		Pipeline:Pipeline::Legacy,
+
+		Inputs:&["Stage/Legacy/prepare"],
+
+		Outputs:&["Stage/Legacy/execute"],
+
+		Read_Only:false,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"size",
+
+		Pipeline:Pipeline::Legacy,
+
+		Inputs:&["Stage/Legacy/execute"],
+
+		Outputs:&["Stage/Legacy/size"],
+
+		Read_Only:true,
+
+		From_Producers:false,
+	},
+	Stage_Declaration {
+		ID:"package",
+
+		Pipeline:Pipeline::Legacy,
+
+		Inputs:&["Stage/Legacy/execute"],
+
+		Outputs:&["Stage/Legacy/package"],
+
+		Read_Only:false,
+
+		From_Producers:false,
+	},
+]; Eliminated },
 	};
 
 	let mut Specs:Vec<(usize, &Stage_Declaration, Vec<String>, Vec<String>)> =

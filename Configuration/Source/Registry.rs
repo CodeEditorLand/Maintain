@@ -2,15 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Generators`: every `Generators[]` row of
-//!   `Element/Maintain/Model/Generation.json` (codegen operations,
-//!   Build/Mountain emitters, Water/Exchange emitters) with its ledger columns
-//!   and optional codegen `Verb` link.
+//! - `Owners`, `Findings`, `Overlaps`, `Splice_Allow` and `Generation_Schema`:
+//!   the typed generation-ledger metadata tables (owner rows, report-mode
+//!   overlap findings, allowlisted duplicate outputs and splice sources).
+//! - `Generators`: every generator row of the generation ledger (codegen
+//!   operations, Build/Mountain emitters, Water/Exchange emitters) with its
+//!   ledger columns and optional codegen `Verb` link.
 //! - `Derivations`: every catalog derivation domain with its domain id/version,
 //!   description, CLI verb and generation-ledger projection (`Artifacts[]` or
 //!   the `Generators[]` row for the folded DTO generator).
 //! - `Other_Artifacts`: declared artifact families that are not catalog domains
 //!   (`Maintain.Template`, `Rest.Fact.TauriConfig`) kept in ledger order.
+//! - `Ledger`: the owned in-memory generation-ledger view built from these
+//!   tables (no JSON round-trip); `Projection` renders the same tables as
+//!   typed `Store::Derived::Kind::GenerationRegistry` rows for cross-Element
+//!   consumers such as Exchange.
 //! - `Codegen_Verbs`: every `Codegen::Engine::Verb::Enum` spelling with its
 //!   clap help description, enum order, build-operation order (or explicit
 //!   non-operation classification), ledger id and dispatch function pointer.
@@ -19,8 +25,9 @@
 //! - `Cli_Verbs`: the registry-backed CLI verbs derived from `Codegen`,
 //!   `Derivations` and the `Verb` of each derivation row.
 //! - `Generation_JSON()`: the canonical `Land.Generation/1` projection rendered
-//!   from these rows; `Ledger_Findings(Root)` fails on any missing, duplicate,
-//!   unexpected or drifted row/section between it and the committed ledger.
+//!   from these rows for external/report consumers; `Ledger_Findings(Root)`
+//!   fails on any missing, duplicate, unexpected or drifted row/section between
+//!   the published `DerivedGenerationRegistry` rows and these tables.
 //! - `Validate()`: structural and cross-table checks (duplicates, empty
 //!   columns, policy vs outputs, certificate in outputs, codegen verb links,
 //!   operation/enum order, gate resolution, behavior domain id/version).
@@ -45,8 +52,44 @@
 //! hand-edited in several lists and drifted; one typed table renders the ledger
 //! and drives catalog, codegen dispatch, gate rows, validator rows and pins.
 
+pub mod Ledger;
+
+pub mod Projection;
+
 /// Schema tag of the rendered registry projection.
 pub const Schema:&str = "Land.GeneratorRegistry/1";
+
+/// Schema tag of the rendered generation ledger.
+pub const Generation_Schema:&str = "Land.Generation/1";
+
+/// One owner row of the generation ledger.
+#[derive(Clone, Copy)]
+pub struct Owner {
+	/// Owner name (`Maintain`, `Water`, `Exchange`, `Common`).
+	pub Name:&'static str,
+
+	/// Owner root relative to the Land root (`Element/<Name>`).
+	pub Root:&'static str,
+
+	/// Capabilities the owner provides.
+	pub Provides:&'static [&'static str],
+}
+
+/// One report-mode overlap finding row of the generation ledger.
+#[derive(Clone, Copy)]
+pub struct Ledger_Finding {
+	/// Stable finding id.
+	pub ID:&'static str,
+
+	/// The finding detail.
+	pub Detail:&'static str,
+
+	/// Finding mode; only `Report` is accepted.
+	pub Mode:&'static str,
+
+	/// The generator ids that write the overlapping trees.
+	pub Writers:&'static [&'static str],
+}
 
 /// Which section of the generation ledger owns a row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -232,6 +275,96 @@ pub struct Cli_Verb {
 	pub Description:&'static str,
 
 	pub Kind:Cli_Kind,
+}
+
+/// Every owner row in committed generation-ledger order.
+pub fn Owners() -> &'static [Owner] {
+	static ROWS:&[Owner] = &[
+		Owner {
+			Name:"Maintain",
+
+			Root:"Element/Maintain",
+
+			Provides:&["Codegen", "Build::Transaction::Mountain"],
+		},
+		Owner { Name:"Water", Root:"Element/Water", Provides:&["Emit"] },
+		Owner {
+			Name:"Exchange",
+
+			Root:"Element/Exchange",
+
+			Provides:&["Catalog"],
+		},
+		Owner { Name:"Common", Root:"Element/Common", Provides:&["DTO"] },
+	];
+
+	ROWS
+}
+
+/// Every report-mode overlap finding in committed generation-ledger order.
+pub fn Findings() -> &'static [Ledger_Finding] {
+	static ROWS:&[Ledger_Finding] = &[
+		Ledger_Finding {
+			ID:"Generation.Findings.MaintainWaterTrees",
+
+			Detail:"Maintain Codegen and Build/Mountain write generated files \
+			 under Element/*/Source/**/Generated and \
+			 Element/Mountain/Configuration/Generated/Rest; Water Emit writes \
+			 Element/Mountain/Configuration/Generated/Water and \
+			 Element/Mountain/Configuration/Override/Water. The roots are \
+			 disjoint at HEAD; the shared Element generated-tree boundary \
+			 stays a report-mode finding until owner-named trees land.",
+
+			Mode:"Report",
+
+			Writers:&["Maintain.Codegen.Sync", "Water.Emit.Emit"],
+		},
+		Ledger_Finding {
+			ID:"Generation.Findings.CocoonGeneratedRoots",
+
+			Detail:"Cocoon receives Maintain Codegen Reverse output under \
+			 Element/Cocoon/Source/Protocol/Generated and Water Emit Cocoon \
+			 output under Element/Cocoon/Configuration/Generated. Both are \
+			 generated Cocoon TypeScript under distinct roots.",
+
+			Mode:"Report",
+
+			Writers:&["Maintain.Codegen.Reverse", "Water.Emit.Cocoon"],
+		},
+		Ledger_Finding {
+			ID:"Generation.Findings.MountainGeneratedRoots",
+
+			Detail:"Mountain receives Rest tables from Maintain Build/Mountain \
+			 under Configuration/Generated/Rest, IPC tables from Maintain \
+			 Codegen Sync under Configuration/Source/IPC/Generated, and Water \
+			 surface tables under Configuration/Generated/Water. The three \
+			 generated trees are disjoint at HEAD.",
+
+			Mode:"Report",
+
+			Writers:&[
+				"Maintain.Build.Mountain.Registries",
+				"Maintain.Codegen.Sync",
+				"Water.Emit.Emit",
+			],
+		},
+	];
+
+	ROWS
+}
+
+/// Output paths whose duplicate producer is allowlisted in report mode.
+pub fn Overlaps() -> &'static [&'static str] {
+	&["Element/Mountain/tauri.conf.json"]
+}
+
+/// Sources whose splice calls are allowlisted; every current splicing source
+/// is listed explicitly and must name a registered generator source.
+pub fn Splice_Allow() -> &'static [&'static str] {
+	&[
+		"Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs",
+		"Element/Water/Emit/Source/Stage/Emit.rs",
+	]
 }
 
 /// Every `Generators[]` row in committed ledger order.
@@ -576,10 +709,10 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Element/Sky/Model/Services.json manifest plus Rest service and schema facts",
+			Model:"typed Maintain::Codegen::Generator::Services::Record::Manifest table plus Rest service and schema facts",
 
 			Inputs:&[
-				"Element/Sky/Model/Services.json",
+				"Element/Maintain/Configuration/Source/Codegen/Generator/Services/Record/Manifest.rs",
 				"Target/Knowledge.redb",
 			],
 
@@ -1034,7 +1167,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model:"Store::Derived::MainThreadProtocol rows with explicit RawRelay, MountainForward, Guard and Origin",
 
-			Inputs:&["Target/Knowledge.redb#MainThreadProtocol"],
+			Inputs:&["Target/Knowledge.redb#DerivedMainThreadProtocol"],
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Rest/MainThreadOwnership.rs",
@@ -1116,7 +1249,6 @@ pub fn Generators() -> &'static [Generator] {
 			Inputs:&["Target/Knowledge.redb (all registry families)"],
 
 			Outputs:&[
-				"Element/Mountain/Configuration/Generated/Rest/Events.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Conditions.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Mined.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Consumers.rs",
@@ -1453,12 +1585,12 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Migrated",
 
-			Model:"Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over Element/Common/Configuration/DTO.json and Element/Mountain/Configuration/DTO.json, folded with Contract::{Derive,Render} (typed schema in Contract/Facts.rs) for the cross-language contract codecs",
+			Model:"Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over the typed Derive::DTO::Manifest tables (Family, Mapped, Pending, Allow), folded with Contract::{Derive,Render} (typed schema in Contract/Facts.rs) for the cross-language contract codecs",
 
 			Inputs:&[
-				"Element/Common/Configuration/DTO.json",
+				"Element/Maintain/Configuration/Source/Derive/DTO/Manifest.rs",
+				"Element/Maintain/Configuration/Source/Derive/DTO/Manifest",
 				"Element/Common/Configuration/Source",
-				"Element/Mountain/Configuration/DTO.json",
 				"Element/Mountain/Configuration/Source",
 				"Element/Maintain/Configuration/Source/Contract.rs",
 				"Element/Maintain/Configuration/Source/Contract",
@@ -1509,11 +1641,11 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus authored MainThreadProtocolPolicy.json (wire overrides, legacy rows, reviewed shapes, ownership rules, payload mappings)",
+			Model:"Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus the typed Codegen::Generator::MainThreadProtocol::Policy owner (wire overrides, legacy rows, reviewed shapes, ownership rules, payload mappings)",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json",
+				"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol/Policy.rs",
 			],
 
 			Outputs:&[
@@ -1595,11 +1727,11 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Rest vscode-protocol facts joined with MainThreadProtocol rows and the authored SkyBridgeAdaptersPolicy manifest",
+			Model:"Rest vscode-protocol facts joined with typed Store::Derived MainThreadProtocol rows (Target/Knowledge.redb#DerivedMainThreadProtocol) and the authored SkyBridgeAdaptersPolicy manifest",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
+				"Target/Knowledge.redb#DerivedMainThreadProtocol",
 				"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
 			],
 
@@ -1823,7 +1955,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Value/Converter/Transform.rs",
 				"Element/Common/Configuration/Source/Value/Converter/Kind.rs",
 				"Element/Common/Configuration/Source/Value/Converter/Validate.rs",
-				"Element/Common/Configuration/DTO.json",
+				"Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Family.rs",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/position.ts",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/range.ts",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/selection.ts",
@@ -2153,7 +2285,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					".config/land/generated/profiles",
 					"Element/Maintain/Configuration/Source/FeatureCore",
 					"Element/Maintain/Configuration/Source/FeatureConformance",
-					"Element/Maintain/Configuration/FeatureConformance/Baseline.json",
+					"Element/Maintain/Configuration/FeatureConformance/Baseline.rs",
 				],
 
 				Outputs:&[
@@ -2414,7 +2546,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate:"",
 
 				Inputs:&[
-					"Element/Maintain/Model/Generation.json",
+					"Element/Maintain/Configuration/Source/Registry.rs",
+					"Element/Maintain/Configuration/Source/Registry",
 					"Element/Maintain/Configuration/Source/Provenance",
 				],
 
@@ -2675,7 +2808,7 @@ pub fn Derivations() -> &'static [Derivation] {
 		Derivation {
 			ID:"Maintain.Codegen.DTO",
 
-			Version:"dto/3",
+			Version:"dto/5",
 
 			Description:"Common DTO Sky declarations and Mountain aliases derived from Rust DTO sources, plus the folded cross-language contract codecs and DTO certificate",
 
@@ -2701,9 +2834,9 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate:"Element/Sky/Source/Generated/DTO/Certificate.json",
 
 				Inputs:&[
-					"Element/Common/Configuration/DTO.json",
+					"Element/Maintain/Configuration/Source/Derive/DTO/Manifest.rs",
+					"Element/Maintain/Configuration/Source/Derive/DTO/Manifest",
 					"Element/Common/Configuration/Source",
-					"Element/Mountain/Configuration/DTO.json",
 					"Element/Mountain/Configuration/Source",
 					"Element/Maintain/Configuration/Source/Contract.rs",
 					"Element/Maintain/Configuration/Source/Contract",
@@ -2720,6 +2853,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Sky/Source/Generated/DTO/Certificate.json",
 					"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
 					"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
+					"Element/Common/Configuration/Source/Generated/Contract.rs",
 				],
 
 				Regen:"cargo run -q -p Maintain -- Codegen DTO",
@@ -2965,8 +3099,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate:"",
 
 				Inputs:&[
-					"Element/Sky/Model/Services.json",
-					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
+					"Element/Maintain/Configuration/Source/Codegen/Generator/Services/Record/Manifest.rs",
+					"Target/Knowledge.redb#DerivedMainThreadProtocol",
 					"Element/Sky/Source/Function/Sky/Bridge",
 					"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
 					"Element/Wind/Source/IPC/SkyEvent.ts",
@@ -3014,7 +3148,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate:"",
 
 				Inputs:&[
-					"Element/Maintain/Model/Generation.json",
+					"Element/Maintain/Configuration/Source/Registry.rs",
+					"Element/Maintain/Configuration/Source/Registry",
 					"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
 					"Element/Maintain/Configuration/Source/Ownership.rs",
 					"Element/*/Configuration/Generated",
@@ -3023,8 +3158,6 @@ pub fn Derivations() -> &'static [Derivation] {
 				],
 
 				Outputs:&[
-					"Element/Maintain/Configuration/Generated/Ownership/Ownership.rs",
-					"Element/Common/TypeScript/Generated/Ownership/Ownership.ts",
 					".config/land/generated/ownership/Ownership.toml",
 				],
 
@@ -3246,7 +3379,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Inputs:&["Element/Common/Configuration/Source/Generated.rs"],
 
 				Outputs:&[
-					"Element/Common/Configuration/Source/Generated/Contract.rs",
 					"Element/Common/Configuration/Source/Generated/NLS.rs",
 				],
 
@@ -4827,36 +4959,28 @@ pub fn Generation_JSON() -> serde_json::Value {
 			.into_iter()
 			.map(|(_, Row)| Ledger_Value(Row))
 			.collect::<Vec<_>>(),
-		"Findings":[{"Detail": "Maintain Codegen and Build/Mountain write generated files under Element/*/Source/**/Generated and Element/Mountain/Configuration/Generated/Rest; Water Emit writes Element/Mountain/Configuration/Generated/Water and Element/Mountain/Configuration/Override/Water. The roots are disjoint at HEAD; the shared Element generated-tree boundary stays a report-mode finding until owner-named trees land.", "ID": "Generation.Findings.MaintainWaterTrees", "Mode": "Report", "Writers": ["Maintain.Codegen.Sync", "Water.Emit.Emit"]}, {"Detail": "Cocoon receives Maintain Codegen Reverse output under Element/Cocoon/Source/Protocol/Generated and Water Emit Cocoon output under Element/Cocoon/Configuration/Generated. Both are generated Cocoon TypeScript under distinct roots.", "ID": "Generation.Findings.CocoonGeneratedRoots", "Mode": "Report", "Writers": ["Maintain.Codegen.Reverse", "Water.Emit.Cocoon"]}, {"Detail": "Mountain receives Rest tables from Maintain Build/Mountain under Configuration/Generated/Rest, IPC tables from Maintain Codegen Sync under Configuration/Source/IPC/Generated, and Water surface tables under Configuration/Generated/Water. The three generated trees are disjoint at HEAD.", "ID": "Generation.Findings.MountainGeneratedRoots", "Mode": "Report", "Writers": ["Maintain.Build.Mountain.Registries", "Maintain.Codegen.Sync", "Water.Emit.Emit"]}],
+		"Findings":Findings()
+			.iter()
+			.map(|Row| serde_json::json!({
+				"Detail":Row.Detail,
+				"ID":Row.ID,
+				"Mode":Row.Mode,
+				"Writers":Strings(Row.Writers),
+			}))
+			.collect::<Vec<_>>(),
 		"Generators":Generators().iter().map(Generator_Value).collect::<Vec<_>>(),
-		"Overlaps":["Element/Mountain/tauri.conf.json"],
-		"Owners":[
-			{"Name":"Maintain","Provides":["Codegen","Build::Transaction::Mountain"],"Root":"Element/Maintain"},
-			{"Name":"Water","Provides":["Emit"],"Root":"Element/Water"},
-			{"Name":"Exchange","Provides":["Catalog"],"Root":"Element/Exchange"},
-			{"Name":"Common","Provides":["DTO"],"Root":"Element/Common"},
-		],
-		"Schema":"Land.Generation/1",
-		"SpliceAllow":["Element/Maintain/Configuration/Source/Codegen/Generator/Reverse/Fn.rs", "Element/Water/Emit/Source/Stage/Emit.rs"],
+		"Overlaps":Strings(Overlaps()),
+		"Owners":Owners()
+			.iter()
+			.map(|Row| serde_json::json!({
+				"Name":Row.Name,
+				"Provides":Strings(Row.Provides),
+				"Root":Row.Root,
+			}))
+			.collect::<Vec<_>>(),
+		"Schema":Generation_Schema,
+		"SpliceAllow":Strings(Splice_Allow()),
 	})
-}
-
-fn JSON_String(Value:&serde_json::Value, Key:&str) -> String {
-	Value.get(Key).and_then(serde_json::Value::as_str).unwrap_or("").to_string()
-}
-
-fn JSON_Strings(Value:&serde_json::Value, Key:&str) -> Vec<String> {
-	Value
-		.get(Key)
-		.and_then(serde_json::Value::as_array)
-		.map(|Array| {
-			Array
-				.iter()
-				.filter_map(serde_json::Value::as_str)
-				.map(str::to_string)
-				.collect()
-		})
-		.unwrap_or_default()
 }
 
 fn Push(
@@ -4877,43 +5001,153 @@ fn Push(
 	));
 }
 
+fn Compare_Generator(
+	Findings:&mut Vec<Finding>,
+
+	Recorded:&crate::Registry::Ledger::Row::Struct,
+
+	Expected:&Generator,
+
+	Row_ID:&'static str,
+) {
+	for (Field, Expected_Value, Actual_Value) in [
+		("ID", Expected.ID.to_string(), Recorded.ID.clone()),
+		("Owner", Expected.Owner.to_string(), Recorded.Owner.clone()),
+		("Producer", Expected.Producer.to_string(), Recorded.Producer.clone()),
+		("Source", Expected.Source.to_string(), Recorded.Source.clone()),
+		("Version", Expected.Version.to_string(), Recorded.Version.clone()),
+		("Schema", Expected.Schema.to_string(), Recorded.Schema.clone()),
+		(
+			"Certificate",
+			Expected.Certificate.to_string(),
+			Recorded.Certificate.clone(),
+		),
+		(
+			"CertificatePolicy",
+			Expected.Certificate_Policy.to_string(),
+			Recorded.CertificatePolicy.clone(),
+		),
+		("Regen", Expected.Regen.to_string(), Recorded.Regen.clone()),
+		("Policy", Expected.Policy.to_string(), Recorded.Policy.clone()),
+		("Status", Expected.Status.to_string(), Recorded.Status.clone()),
+		("Model", Expected.Model.to_string(), Recorded.Model.clone()),
+		(
+			"Inputs",
+			Expected.Inputs.join(", "),
+			Recorded.Inputs.join(", "),
+		),
+		(
+			"Outputs",
+			Expected.Outputs.join(", "),
+			Recorded.Outputs.join(", "),
+		),
+		("Renderer", Expected.Renderer.to_string(), Recorded.Renderer.clone()),
+		("Effect", Expected.Effect.to_string(), Recorded.Effect.clone()),
+		("Gate", Expected.Gate.to_string(), Recorded.Gate.clone()),
+	] {
+		if Actual_Value != Expected_Value {
+			Push(
+				Findings,
+				"LedgerRowDrift",
+				format!(
+					"row `{Row_ID}` field `{Field}`: registry `{Expected_Value}` != ledger `{Actual_Value}`"
+				),
+				Some(Row_ID),
+			);
+		}
+	}
+}
+
+fn Compare_Artifact(
+	Findings:&mut Vec<Finding>,
+
+	Recorded:&crate::Registry::Ledger::Artifact::Struct,
+
+	Expected:&Ledger_Row,
+
+	Row_ID:&'static str,
+) {
+	for (Field, Expected_Value, Actual_Value) in [
+		("ID", Expected.ID.to_string(), Recorded.ID.clone()),
+		("Domain", Expected.Domain.to_string(), Recorded.Domain.clone()),
+		("Producer", Expected.Producer.to_string(), Recorded.Producer.clone()),
+		("Source", Expected.Source.to_string(), Recorded.Source.clone()),
+		("Version", Expected.Version.to_string(), Recorded.Version.clone()),
+		("Schema", Expected.Schema.to_string(), Recorded.Schema.clone()),
+		(
+			"Certificate",
+			Expected.Certificate.to_string(),
+			Recorded.Certificate.clone(),
+		),
+		(
+			"CertificatePolicy",
+			Expected.Certificate_Policy.to_string(),
+			Recorded.CertificatePolicy.clone(),
+		),
+		("Regen", Expected.Regen.to_string(), Recorded.Regen.clone()),
+		("Policy", Expected.Policy.to_string(), Recorded.Policy.clone()),
+		("Gate", Expected.Gate.to_string(), Recorded.Gate.clone()),
+		(
+			"Inputs",
+			Expected.Inputs.join(", "),
+			Recorded.Inputs.join(", "),
+		),
+		(
+			"Outputs",
+			Expected.Outputs.join(", "),
+			Recorded.Outputs.join(", "),
+		),
+	] {
+		if Actual_Value != Expected_Value {
+			Push(
+				Findings,
+				"LedgerRowDrift",
+				format!(
+					"row `{Row_ID}` field `{Field}`: registry `{Expected_Value}` != ledger `{Actual_Value}`"
+				),
+				Some(Row_ID),
+			);
+		}
+	}
+}
+
 fn Compare_Artifact_Projection(
 	Findings:&mut Vec<Finding>,
 
-	Recorded:&serde_json::Value,
+	Recorded:&crate::Registry::Ledger::Row::Struct,
 
 	Row:&Ledger_Row,
 ) {
-	let Domain = match JSON_String(Recorded, "Domain").is_empty() {
-		true => JSON_String(Recorded, "Owner"),
-
-		false => JSON_String(Recorded, "Domain"),
-	};
-
 	for (Field, Expected, Actual) in [
-		("ID", Row.ID.to_string(), JSON_String(Recorded, "ID")),
-		("Domain", Row.Domain.to_string(), Domain),
-		(
-			"Producer",
-			Row.Producer.to_string(),
-			JSON_String(Recorded, "Producer"),
-		),
-		("Source", Row.Source.to_string(), JSON_String(Recorded, "Source")),
-		("Version", Row.Version.to_string(), JSON_String(Recorded, "Version")),
-		("Schema", Row.Schema.to_string(), JSON_String(Recorded, "Schema")),
+		("ID", Row.ID.to_string(), Recorded.ID.clone()),
+		("Domain", Row.Domain.to_string(), Recorded.Owner.clone()),
+		("Producer", Row.Producer.to_string(), Recorded.Producer.clone()),
+		("Source", Row.Source.to_string(), Recorded.Source.clone()),
+		("Version", Row.Version.to_string(), Recorded.Version.clone()),
+		("Schema", Row.Schema.to_string(), Recorded.Schema.clone()),
 		(
 			"Certificate",
 			Row.Certificate.to_string(),
-			JSON_String(Recorded, "Certificate"),
+			Recorded.Certificate.clone(),
 		),
 		(
 			"CertificatePolicy",
 			Row.Certificate_Policy.to_string(),
-			JSON_String(Recorded, "CertificatePolicy"),
+			Recorded.CertificatePolicy.clone(),
 		),
-		("Regen", Row.Regen.to_string(), JSON_String(Recorded, "Regen")),
-		("Policy", Row.Policy.to_string(), JSON_String(Recorded, "Policy")),
-		("Gate", Row.Gate.to_string(), JSON_String(Recorded, "Gate")),
+		("Regen", Row.Regen.to_string(), Recorded.Regen.clone()),
+		("Policy", Row.Policy.to_string(), Recorded.Policy.clone()),
+		("Gate", Row.Gate.to_string(), Recorded.Gate.clone()),
+		(
+			"Inputs",
+			Row.Inputs.join(", "),
+			Recorded.Inputs.join(", "),
+		),
+		(
+			"Outputs",
+			Row.Outputs.join(", "),
+			Recorded.Outputs.join(", "),
+		),
 	] {
 		if Actual != Expected {
 			Push(
@@ -4927,151 +5161,117 @@ fn Compare_Artifact_Projection(
 			);
 		}
 	}
-
-	for (Field, Expected, Actual) in [
-		(
-			"Inputs",
-			Row.Inputs
-				.iter()
-				.map(|Each| (*Each).to_string())
-				.collect::<Vec<_>>(),
-			JSON_Strings(Recorded, "Inputs"),
-		),
-		(
-			"Outputs",
-			Row.Outputs
-				.iter()
-				.map(|Each| (*Each).to_string())
-				.collect::<Vec<_>>(),
-			JSON_Strings(Recorded, "Outputs"),
-		),
-	] {
-		if Actual != Expected {
-			Push(
-				Findings,
-				"LedgerRowDrift",
-				format!(
-					"artifact row `{}` field `{Field}`: registry [{}] != ledger [{}]",
-					Row.ID,
-					Expected.join(", "),
-					Actual.join(", ")
-				),
-				Some(Row.ID),
-			);
-		}
-	}
 }
 
-fn Compare_Row(
-	Findings:&mut Vec<Finding>,
-
-	Recorded:&serde_json::Value,
-
-	Expected:&serde_json::Value,
-
-	Row_ID:&'static str,
-) {
-	let Empty = serde_json::Map::new();
-
-	let Expected_Fields = Expected.as_object().unwrap_or(&Empty);
-
-	let Recorded_Fields = Recorded.as_object().unwrap_or(&Empty);
-
-	for (Field, Value) in Expected_Fields {
-		if Recorded_Fields.get(Field) != Some(Value) {
-			Push(
-				Findings,
-				"LedgerRowDrift",
-				format!(
-					"row `{Row_ID}` field `{Field}`: registry `{Value}` != ledger `{}`",
-					Recorded_Fields
-						.get(Field)
-						.map(|Each| Each.to_string())
-						.unwrap_or_else(|| String::from("<missing>"))
-				),
-				Some(Row_ID),
-			);
-		}
-	}
-
-	for Field in Recorded_Fields.keys() {
-		if !Expected_Fields.contains_key(Field) {
-			Push(
-				Findings,
-				"LedgerRowDrift",
-				format!("row `{Row_ID}` has unexpected ledger field `{Field}`"),
-				Some(Row_ID),
-			);
-		}
-	}
-}
-
-/// Strict drift check: every registry generator and derivation row must exist
-/// once in its ledger section with every field equal, no extra row may exist,
-/// and every non-row section must equal `Generation_JSON()`. Read-only.
-pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
+/// Strict drift check over published `DerivedGenerationRegistry` rows: every
+/// registry generator, derivation and declared artifact row must exist once
+/// with every field equal, no extra row may exist, and the header and non-row
+/// sections must equal the typed registry tables. Read-only.
+pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 	let mut Findings:Vec<Finding> = Vec::new();
 
-	let Ledger_Path = Root.join(crate::Provenance::Contract::Ledger_Relative);
+	let Ledger = crate::Registry::Projection::From_Rows(Rows);
 
-	let Text = match std::fs::read_to_string(&Ledger_Path) {
-		Ok(Text) => Text,
-
-		Err(Why) => {
-			Push(
-				&mut Findings,
-				"LedgerUnreadable",
-				format!("{}: {Why}", Ledger_Path.display()),
-				None,
-			);
-
-			return Findings;
-		},
-	};
-
-	let Ledger:serde_json::Value = match serde_json::from_str(&Text) {
-		Ok(Value) => Value,
-
-		Err(Why) => {
-			Push(
-				&mut Findings,
-				"LedgerMalformed",
-				format!("{}: {Why}", Ledger_Path.display()),
-				None,
-			);
-
-			return Findings;
-		},
-	};
-
-	let Expected = Generation_JSON();
-
-	for Key in ["Schema", "Owners", "Findings", "Overlaps", "SpliceAllow"] {
-		if Ledger.get(Key) != Expected.get(Key) {
-			Push(
-				&mut Findings,
-				"LedgerSectionDrift",
-				format!(
-					"generation ledger section `{Key}` differs from Registry::Generation_JSON()"
-				),
-				None,
-			);
-		}
+	if Ledger.Schema != Generation_Schema {
+		Push(
+			&mut Findings,
+			"LedgerSectionDrift",
+			String::from(
+				"generation ledger section `Schema` differs from \
+				 Registry::Generation_JSON()",
+			),
+			None,
+		);
 	}
 
-	let Recorded_Generators:Vec<serde_json::Value> = Ledger
-		.get("Generators")
-		.and_then(serde_json::Value::as_array)
-		.cloned()
-		.unwrap_or_default();
+	let Expected_Owners:Vec<crate::Registry::Ledger::Owner::Struct> = Owners()
+		.iter()
+		.map(|Row| crate::Registry::Ledger::Owner::Struct {
+			Name:Row.Name.to_string(),
 
-	let Recorded_Artifacts:Vec<serde_json::Value> = Ledger
-		.get("Artifacts")
-		.and_then(serde_json::Value::as_array)
-		.cloned()
-		.unwrap_or_default();
+			Root:Row.Root.to_string(),
 
-	if Recorded_Generators.is_empty() && Recorded_Artifacts.is_empty() {
+			Provides:Row
+				.Provides
+				.iter()
+				.map(|Each| (*Each).to_string())
+				.collect(),
+		})
+		.collect();
+
+	if Ledger.Owners != Expected_Owners {
+		Push(
+			&mut Findings,
+			"LedgerSectionDrift",
+			String::from(
+				"generation ledger section `Owners` differs from \
+				 Registry::Generation_JSON()",
+			),
+			None,
+		);
+	}
+
+	let Expected_Findings:Vec<crate::Registry::Ledger::Finding::Struct> =
+		crate::Registry::Findings()
+			.iter()
+			.map(|Row| crate::Registry::Ledger::Finding::Struct {
+				ID:Row.ID.to_string(),
+
+				Mode:Row.Mode.to_string(),
+
+				Detail:Row.Detail.to_string(),
+
+				Writers:Row
+					.Writers
+					.iter()
+					.map(|Each| (*Each).to_string())
+					.collect(),
+			})
+			.collect();
+
+	if Ledger.Findings != Expected_Findings {
+		Push(
+			&mut Findings,
+			"LedgerSectionDrift",
+			String::from(
+				"generation ledger section `Findings` differs from \
+				 Registry::Generation_JSON()",
+			),
+			None,
+		);
+	}
+
+	let Expected_Overlaps:Vec<String> =
+		Overlaps().iter().map(|Each| (*Each).to_string()).collect();
+
+	if Ledger.Overlaps != Expected_Overlaps {
+		Push(
+			&mut Findings,
+			"LedgerSectionDrift",
+			String::from(
+				"generation ledger section `Overlaps` differs from \
+				 Registry::Generation_JSON()",
+			),
+			None,
+		);
+	}
+
+	let Expected_Splice:Vec<String> =
+		Splice_Allow().iter().map(|Each| (*Each).to_string()).collect();
+
+	if Ledger.SpliceAllow != Expected_Splice {
+		Push(
+			&mut Findings,
+			"LedgerSectionDrift",
+			String::from(
+				"generation ledger section `SpliceAllow` differs from \
+				 Registry::Generation_JSON()",
+			),
+			None,
+		);
+	}
+
+	if Ledger.Generators.is_empty() && Ledger.Artifacts.is_empty() {
 		Push(
 			&mut Findings,
 			"LedgerArtifactsMissing",
@@ -5089,56 +5289,45 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 	for Row in Generators() {
 		Expected_Generators.push(Row.ID.to_string());
 
-		let Matches:Vec<&serde_json::Value> = Recorded_Generators
+		let Matches:Vec<&crate::Registry::Ledger::Row::Struct> = Ledger
+			.Generators
 			.iter()
-			.filter(|Value| {
-				Value.get("ID").and_then(serde_json::Value::as_str)
-					== Some(Row.ID)
-			})
+			.filter(|Value| Value.ID == Row.ID)
 			.collect();
 
 		match Matches.len() {
-			0 => {
-				Push(
-					&mut Findings,
-					"LedgerRowMissing",
-					format!(
-						"generation ledger Generators has no row for registry generator `{}`",
-						Row.ID
-					),
-					Some(Row.ID),
-				)
-			},
+			0 => Push(
+				&mut Findings,
+				"LedgerRowMissing",
+				format!(
+					"generation ledger Generators has no row for registry generator `{}`",
+					Row.ID
+				),
+				Some(Row.ID),
+			),
 
-			1 => {
-				let Expected_Row = Generator_Value(Row);
+			1 => Compare_Generator(&mut Findings, Matches[0], Row, Row.ID),
 
-				Compare_Row(&mut Findings, Matches[0], &Expected_Row, Row.ID);
-			},
-
-			Count => {
-				Push(
-					&mut Findings,
-					"LedgerRowDuplicate",
-					format!(
-						"generation ledger declares generator `{}` {Count} times; registry requires exactly one row",
-						Row.ID
-					),
-					Some(Row.ID),
-				)
-			},
+			Count => Push(
+				&mut Findings,
+				"LedgerRowDuplicate",
+				format!(
+					"generation ledger declares generator `{}` {Count} times; registry requires exactly one row",
+					Row.ID
+				),
+				Some(Row.ID),
+			),
 		}
 	}
 
-	for Value in &Recorded_Generators {
-		let ID = JSON_String(Value, "ID");
-
-		if !Expected_Generators.iter().any(|Each| Each == &ID) {
+	for Value in &Ledger.Generators {
+		if !Expected_Generators.iter().any(|Each| Each == &Value.ID) {
 			Push(
 				&mut Findings,
 				"LedgerRowUnexpected",
 				format!(
-					"generation ledger Generators row `{ID}` is not declared in Registry::Generators()"
+					"generation ledger Generators row `{}` is not declared in Registry::Generators()",
+					Value.ID
 				),
 				None,
 			);
@@ -5149,87 +5338,30 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 
 	for Row in Derivations() {
 		if Row.Section == Section::Generators {
-			let Matches:Vec<&serde_json::Value> = Recorded_Generators
+			let Matches:Vec<&crate::Registry::Ledger::Row::Struct> = Ledger
+				.Generators
 				.iter()
-				.filter(|Value| {
-					Value.get("ID").and_then(serde_json::Value::as_str)
-						== Some(Row.Ledger.ID)
-				})
+				.filter(|Value| Value.ID == Row.Ledger.ID)
 				.collect();
 
 			match Matches.len() {
-				0 => {
-					Push(
-						&mut Findings,
-						"LedgerRowMissing",
-						format!(
-							"generation ledger Generators has no row for catalog domain `{}` (ledger id `{}`)",
-							Row.ID, Row.Ledger.ID
-						),
-						Some(Row.ID),
-					)
-				},
-
-				1 => {
-					Compare_Artifact_Projection(
-						&mut Findings,
-						Matches[0],
-						&Row.Ledger,
-					)
-				},
-
-				Count => {
-					Push(
-						&mut Findings,
-						"LedgerRowDuplicate",
-						format!(
-							"generation ledger declares `{}` {Count} times; catalog domain `{}` requires exactly one row",
-							Row.Ledger.ID, Row.ID
-						),
-						Some(Row.ID),
-					)
-				},
-			}
-
-			continue;
-		}
-
-		Expected_Artifacts.push(Row.Ledger.ID.to_string());
-
-		let Matches:Vec<&serde_json::Value> = Recorded_Artifacts
-			.iter()
-			.filter(|Value| {
-				Value.get("ID").and_then(serde_json::Value::as_str)
-					== Some(Row.Ledger.ID)
-			})
-			.collect();
-
-		match Matches.len() {
-			0 => {
-				Push(
+				0 => Push(
 					&mut Findings,
 					"LedgerRowMissing",
 					format!(
-						"generation ledger Artifacts has no row for catalog domain `{}` (ledger id `{}`)",
+						"generation ledger Generators has no row for catalog domain `{}` (ledger id `{}`)",
 						Row.ID, Row.Ledger.ID
 					),
 					Some(Row.ID),
-				)
-			},
+				),
 
-			1 => {
-				let Expected_Row = Ledger_Value(&Row.Ledger);
-
-				Compare_Row(
+				1 => Compare_Artifact_Projection(
 					&mut Findings,
 					Matches[0],
-					&Expected_Row,
-					Row.Ledger.ID,
-				);
-			},
+					&Row.Ledger,
+				),
 
-			Count => {
-				Push(
+				Count => Push(
 					&mut Findings,
 					"LedgerRowDuplicate",
 					format!(
@@ -5237,69 +5369,97 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 						Row.Ledger.ID, Row.ID
 					),
 					Some(Row.ID),
-				)
-			},
+				),
+			}
+
+			continue;
+		}
+
+		Expected_Artifacts.push(Row.Ledger.ID.to_string());
+
+		let Matches:Vec<&crate::Registry::Ledger::Artifact::Struct> = Ledger
+			.Artifacts
+			.iter()
+			.filter(|Value| Value.ID == Row.Ledger.ID)
+			.collect();
+
+		match Matches.len() {
+			0 => Push(
+				&mut Findings,
+				"LedgerRowMissing",
+				format!(
+					"generation ledger Artifacts has no row for catalog domain `{}` (ledger id `{}`)",
+					Row.ID, Row.Ledger.ID
+				),
+				Some(Row.ID),
+			),
+
+			1 => Compare_Artifact(
+				&mut Findings,
+				Matches[0],
+				&Row.Ledger,
+				Row.Ledger.ID,
+			),
+
+			Count => Push(
+				&mut Findings,
+				"LedgerRowDuplicate",
+				format!(
+					"generation ledger declares `{}` {Count} times; catalog domain `{}` requires exactly one row",
+					Row.Ledger.ID, Row.ID
+				),
+				Some(Row.ID),
+			),
 		}
 	}
 
 	for Each in Other_Artifacts() {
 		Expected_Artifacts.push(Each.Ledger.ID.to_string());
 
-		let Matches:Vec<&serde_json::Value> = Recorded_Artifacts
+		let Matches:Vec<&crate::Registry::Ledger::Artifact::Struct> = Ledger
+			.Artifacts
 			.iter()
-			.filter(|Value| {
-				Value.get("ID").and_then(serde_json::Value::as_str)
-					== Some(Each.Ledger.ID)
-			})
+			.filter(|Value| Value.ID == Each.Ledger.ID)
 			.collect();
 
 		match Matches.len() {
-			0 => {
-				Push(
-					&mut Findings,
-					"LedgerRowMissing",
-					format!(
-						"generation ledger Artifacts has no row for declared artifact `{}`",
-						Each.Ledger.ID
-					),
-					Some(Each.Ledger.ID),
-				)
-			},
+			0 => Push(
+				&mut Findings,
+				"LedgerRowMissing",
+				format!(
+					"generation ledger Artifacts has no row for declared artifact `{}`",
+					Each.Ledger.ID
+				),
+				Some(Each.Ledger.ID),
+			),
 
-			1 => {
-				let Expected_Row = Ledger_Value(&Each.Ledger);
+			1 => Compare_Artifact(
+				&mut Findings,
+				Matches[0],
+				&Each.Ledger,
+				Each.Ledger.ID,
+			),
 
-				Compare_Row(
-					&mut Findings,
-					Matches[0],
-					&Expected_Row,
-					Each.Ledger.ID,
-				);
-			},
-
-			Count => {
-				Push(
-					&mut Findings,
-					"LedgerRowDuplicate",
-					format!(
-						"generation ledger declares `{}` {Count} times; registry requires exactly one row",
-						Each.Ledger.ID
-					),
-					Some(Each.Ledger.ID),
-				)
-			},
+			Count => Push(
+				&mut Findings,
+				"LedgerRowDuplicate",
+				format!(
+					"generation ledger declares `{}` {Count} times; registry requires exactly one row",
+					Each.Ledger.ID
+				),
+				Some(Each.Ledger.ID),
+			),
 		}
 	}
 
-	for Value in &Recorded_Artifacts {
-		let ID = JSON_String(Value, "ID");
-
-		if !Expected_Artifacts.iter().any(|Each| Each == &ID) {
+	for Value in &Ledger.Artifacts {
+		if !Expected_Artifacts.iter().any(|Each| Each == &Value.ID) {
 			Push(
 				&mut Findings,
 				"LedgerRowUnexpected",
 				format!(
-					"generation ledger Artifacts row `{ID}` is not declared in the registry"
+					"generation ledger Artifacts row `{}` is not declared in the registry",
+					Value.ID
 				),
 				None,
 			);
@@ -5307,6 +5467,69 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 	}
 
 	Findings
+}
+
+/// Strict drift check over the published `DerivedGenerationRegistry` rows in
+/// `Target/Knowledge.redb`; missing rows name the build/provenance command
+/// that publishes them. Read-only.
+pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
+	let mut Findings:Vec<Finding> = Vec::new();
+
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	if !Store_Path.is_file() {
+		Push(
+			&mut Findings,
+			"LedgerRowsMissing",
+			format!(
+				"generation registry rows {} are missing; publish them with \
+				 `Maintain Build` or `Maintain Provenance`",
+				Store_Path.display()
+			),
+			None,
+		);
+
+		return Findings;
+	}
+
+	let Rows = match Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::GenerationRegistry,
+	) {
+		Ok(Rows) => Rows,
+
+		Err(Why) => {
+			Push(
+				&mut Findings,
+				"LedgerRowsMissing",
+				format!(
+					"generation registry rows {}: {Why}; publish them with \
+					 `Maintain Build` or `Maintain Provenance`",
+					Store_Path.display()
+				),
+				None,
+			);
+
+			return Findings;
+		},
+	};
+
+	if Rows.is_empty() {
+		Push(
+			&mut Findings,
+			"LedgerRowsMissing",
+			format!(
+				"generation registry rows {} are empty; publish them with \
+				 `Maintain Build` or `Maintain Provenance`",
+				Store_Path.display()
+			),
+			None,
+		);
+
+		return Findings;
+	}
+
+	Ledger_Findings_From(&Rows)
 }
 
 /// Structural and cross-table validation of the registry.

@@ -1,22 +1,21 @@
-//! # Codegen::Output::Transport::Rust::Wires: the `vec![...]` literal of one wire list
+//! # Codegen::Output::Transport::Rust::Wires: the `&[...]` literal of one wire list
 //!
 //! ## Contract
 //!
-//! - `Fn(Wires:&[Wire]) -> TokenStream`: the `vec![...]` literal of one wire
-//!   list through `quote!`; an empty list is `Vec::new()`.
+//! - `Fn(Wires:&[Wire]) -> TokenStream`: the `&[...]` slice literal of one wire
+//!   list through `quote!`; an empty list is `&[]`.
 
-/// The `vec![...]` literal of one wire list.
+/// The `&[...]` literal of one wire list.
 pub fn Fn(Wires:&[Wire]) -> TokenStream {
-	if Wires.is_empty() {
-		return quote! { Vec::new() };
-	}
 
 	let Variants:Vec<Ident> =
 		Wires.iter().map(|Each| format_ident!("{}", Each.Rust())).collect();
 
-	quote! { vec![#(Common::Transport::Manifest::Entry::Wire::#Variants),*] }
+	quote! { &[#(Wire::#Variants),*] }
 }
 
 use Common::Transport::Manifest::Entry::Wire;
+
 use proc_macro2::{Ident, TokenStream};
+
 use quote::{format_ident, quote};

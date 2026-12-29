@@ -1,14 +1,16 @@
-//! # Codegen::Output::Transport::Rust::Names: the `String::from("...")` list of one name list
+//! # Codegen::Output::Transport::Rust::Names: the `&[...]` literal of one name list
 //!
 //! ## Contract
 //!
-//! - `Fn(Names:&[String]) -> TokenStream`: the comma-separated
-//!   `String::from("...")` list of one name list through `quote!`.
+//! - `Fn(Names:&[String]) -> TokenStream`: the `&[...]` slice literal of one
+//!   name list through `quote!`; an empty list is `&[]`.
 
-/// The `String::from("...")` list of one name list.
+/// The `&[...]` literal of one name list.
 pub fn Fn(Names:&[String]) -> TokenStream {
-	quote! { #(String::from(#Names)),* }
+
+	quote! { &[#(#Names),*] }
 }
 
 use proc_macro2::TokenStream;
+
 use quote::quote;

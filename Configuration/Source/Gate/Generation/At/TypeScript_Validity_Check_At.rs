@@ -19,9 +19,15 @@
 /// Returns the first tsrs refusal, naming the generated output, or an error
 /// when the ledger names no TypeScript output at all.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-	let Ledger =
-		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+	Check(LandRoot, &crate::Registry::Ledger::Fn())
+}
 
+/// Validate every generated `.ts` output of an explicit ledger view through
+/// the shared tsrs gate at its real path.
+pub fn Check(
+	LandRoot:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<(), String> {
 	let mut Checked = 0usize;
 
 	for Row in &Ledger.Generators {

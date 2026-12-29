@@ -44,7 +44,7 @@ fn Fn() {
 
 	assert!(!Ledger.Generators.is_empty(), "ledger declares generators");
 
-	assert_eq!(Ledger.Generators.len(), 37, "ledger declares 37 generators");
+	assert_eq!(Ledger.Generators.len(), 36, "ledger declares 36 generators");
 
 	assert_eq!(
 		Ledger.Generators.len(),
@@ -55,7 +55,7 @@ fn Fn() {
 	let Outputs:usize =
 		Ledger.Generators.iter().map(|Each| Each.Outputs.len()).sum();
 
-	assert_eq!(Outputs, 116, "ledger declares 116 outputs");
+	assert_eq!(Outputs, 113, "ledger declares 113 outputs");
 
 	let Registered:usize = Ledger
 		.Generators
@@ -76,7 +76,7 @@ fn Fn() {
 	let Legacy:usize =
 		Ledger.Generators.iter().filter(|Each| Each.Status == "Legacy").count();
 
-	assert_eq!(Legacy, 26, "26 Legacy generators");
+	assert_eq!(Legacy, 25, "25 Legacy generators");
 
 	let mut IDs:BTreeSet<String> = BTreeSet::new();
 

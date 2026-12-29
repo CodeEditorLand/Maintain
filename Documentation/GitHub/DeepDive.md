@@ -109,7 +109,7 @@ docs are the architecture.
 | `Configuration/Source/CLI/Eliminate.rs`                             | Filesystem layer for the shared inliner                                                 |
 | `Configuration/Source/Build/Contract/Target/Supported.rs`           | Four supported release platforms                                                        |
 | `Configuration/Source/Build/Contract/Target/Current.rs`             | Compile-time host platform                                                              |
-| `Model/Generation.json`                                             | Generator registry                                                                      |
+| `Configuration/Source/Registry.rs`                                  | Typed generator/derivation/gate/validator registry                                      |
 | `Model/ImplementationState.json`                                    | Static implementation-state snapshot                                                    |
 | `Source/Template.rs`                                                | Element template source                                                                 |
 | `Test/Assembly.rs`, `Test/Boundary.rs`                              | Assembly and boundary tests                                                             |
@@ -194,19 +194,22 @@ named arm; a new verb cannot be parsed and then forgotten.
 | `Reverse`   | Renders the [Cocoon][Cocoon] 🦋 reverse route manifest (688 rows: 347 notifications, 341 requests, 684 distinct keys) and splices the generated `RouteFacts` section |
 | `Services`  | Renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] services manifest and [Rest][Rest] ⛱️ facts                                                     |
 | `Transport` | Renders the Rust and TypeScript transport manifest tables (2121 entries, 266 channels, 717 classified rows)                                                          |
-| `DTO`       | Renders the 26 [Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs; Mapped 22 / Pending 61 / Allow 26 = 109 serde sites)                                         |
+| `DTO`       | Renders the 26 [Common][Common] 🧑🏻‍🏭 DTO families (207 names, 55 outputs; Mapped 22 / Pending 61 / Allow 26 = 109 serde sites)                                         |
 
 - TypeScript outputs are rendered by the OXC TypeScript machine (parse, OXC
   codegen, round-trip, tsrs gate) from typed `Syntactic::TypeScript::Model`
   values or OXC-parsed authored text
 - `--DryRun` prints what the generator would write; `--Check` fails when the
   tree differs from the generated output
-- `Model/Generation.json` is the generator registry: 37 generators and 116
-  outputs owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
-  [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; it also records owners, three
-  report-mode findings, zero overlaps and the splice allowlist
-- [Exchange][Exchange] 🔁 reads the registry as data through
-  `Exchange::Generation::Fn`; the typed generation summary is returned in memory
+- The typed `Registry` tables in `Configuration/Source/Registry.rs` plus
+  `Configuration/Source/Registry/` are the generator registry: 36 generators
+  and 113 outputs owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
+  [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; they also record owners, three
+  report-mode findings, one overlap and the splice allowlist
+- `Registry::Projection::Publish` publishes the typed
+  `Target/Knowledge.redb#DerivedGenerationRegistry` rows; [Exchange][Exchange] 🔁
+  reads them through `Exchange::Generation::Fn` and returns the typed
+  generation summary in memory
   and no generated JSON exists
 - `Gate` runs `GenerationRegistryCheck`, `GenerationCollisionCheck`,
   `GenerationSpliceCheck`, `GenerationProvenanceCheck` and `TypeScriptValidity`

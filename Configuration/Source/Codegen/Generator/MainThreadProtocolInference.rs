@@ -193,11 +193,10 @@ pub struct Inference {
 /// Returns a message when the Mountain source directory or one of its `.rs`
 /// files cannot be read.
 pub fn ReadMountain(LandRoot:&Path) -> Result<MountainIndex, String> {
-	let Directory = LandRoot.join(MountainSource);
 
 	let mut Files:Vec<std::path::PathBuf> = Vec::new();
 
-	CollectFiles(&Directory, &mut Files)?;
+	CollectFiles(&LandRoot.join(MountainSource), &mut Files)?;
 
 	Files.sort();
 
@@ -331,9 +330,8 @@ fn ExtractQuoted(Text:&str) -> Vec<String> {
 		}
 
 		if Character == '\'' {
-			let Escaped = Next == Some('\\');
 
-			let Closing = if Escaped {
+			let Closing = if Next == Some('\\') {
 				Chars
 					.get(Position + 2)
 					.copied()
@@ -475,13 +473,12 @@ fn ParseArms(File:&str, Text:&str, Index:&mut MountainIndex) {
 			while End < Lines.len() && End < Offset + 24 {
 				let Line = Lines[End];
 
-				let Part = match Line.find("=>") {
+
+				Literals.extend(ExtractQuoted(match Line.find("=>") {
 					Some(Index_) => &Line[..Index_],
 
 					None => Line,
-				};
-
-				Literals.extend(ExtractQuoted(Part));
+				}));
 
 				if Line.contains("=>") {
 					break;
@@ -595,14 +592,11 @@ fn ParseRoutes(Text:&str, Index:&mut MountainIndex) {
 			Literal.push(Character);
 		}
 
-		let Rest = &Text[Cursor..];
 
-		let Trimmed = Rest.trim_start();
 
-		if let Some(AfterComma) = Trimmed.strip_prefix(',') {
-			let After = AfterComma.trim_start();
+		if let Some(AfterComma) = (&Text[Cursor..]).trim_start().strip_prefix(',') {
 
-			if let Some(AfterRoute) = After.strip_prefix("Route::") {
+			if let Some(AfterRoute) = AfterComma.trim_start().strip_prefix("Route::") {
 				let Length = AfterRoute
 					.chars()
 					.take_while(|Each| {
@@ -681,12 +675,11 @@ fn WireTokens(Wire:&str) -> Vec<String> {
 		None => Bare,
 	};
 
-	let Last = WithoutPrefix
+
+	SplitCamel(WithoutPrefix
 		.rsplit(|Each| Each == '.' || Each == ':')
 		.next()
-		.unwrap_or(WithoutPrefix);
-
-	SplitCamel(Last)
+		.unwrap_or(WithoutPrefix))
 }
 
 fn TokensMatch(Method:&str, Wire:&str) -> bool {
@@ -783,9 +776,8 @@ fn SourceDomain(File:&str) -> String {
 	let Relative = RelativeSourcePath(File);
 
 	if let Some(Position) = Relative.find("/createeffectforrequest/") {
-		let Rest = &Relative[Position + "/createeffectforrequest/".len()..];
 
-		return Rest.split('/').next().unwrap_or("").to_string();
+		return (&Relative[Position + "/createeffectforrequest/".len()..]).split('/').next().unwrap_or("").to_string();
 	}
 
 	if Relative.contains("/genericnotification/") {
@@ -814,9 +806,8 @@ pub fn DeriveAmbiguousNames(
 	let mut BareShapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
 	for (Shape, Method, _) in Upstream.values() {
-		let Bare = Method.strip_prefix('$').unwrap_or(Method);
 
-		BareShapes.entry(Bare.to_string()).or_default().insert(Shape.clone());
+		BareShapes.entry(Method.strip_prefix('$').unwrap_or(Method).to_string()).or_default().insert(Shape.clone());
 	}
 
 	let mut Out:BTreeSet<String> = BTreeSet::new();
@@ -852,11 +843,9 @@ pub fn DeriveAmbiguousNames(
 			}
 		}
 
-		let SharedWithHandler = Shapes.len() > 1 && !HandlerDomains.is_empty();
 
-		let Collision = SourceDomains.len() > 1;
 
-		if SharedWithHandler || Collision {
+		if (Shapes.len() > 1 && !HandlerDomains.is_empty()) || (SourceDomains.len() > 1) {
 			Out.insert(Bare);
 		}
 	}
@@ -1120,13 +1109,11 @@ fn InferPayload(
 
 	if Shape == "MainThreadLanguageModelsShape" {
 		for (Position, Param) in Parameters.iter().enumerate() {
-			let Type = ParamType(Param);
 
-			let IsChatBuffer = Type.contains("SerializableObjectWithBuffers")
+
+			if ParamType(Param).contains("SerializableObjectWithBuffers")
 				&& (Method.to_ascii_lowercase().contains("chat")
-					|| Method.contains("ResponsePart"));
-
-			if IsChatBuffer {
+					|| Method.contains("ResponsePart")) {
 				return Some((
 					json!({ "ArgumentIndex": Position, "Kind": "ChatBuffers" }),
 					format!(
@@ -1149,7 +1136,8 @@ fn InferPayload(
 	}
 
 	if Shape == "MainThreadFileSystemShape" {
-		let Fields:Option<Vec<(&str, usize)>> = match Bare {
+
+		if let Some(Fields) = { let Eliminated: Option<Vec<(&str, usize)>> = match Bare {
 			"delete" => Some(vec![("uri", 0), ("path", 0), ("options", 1)]),
 
 			"rename" | "copy" => {
@@ -1157,9 +1145,7 @@ fn InferPayload(
 			},
 
 			_ => None,
-		};
-
-		if let Some(Fields) = Fields {
+		}; Eliminated } {
 			if Fields.iter().all(|(_, Position)| *Position < Parameters.len())
 				&& Index.FieldReads.contains("options")
 			{
@@ -1205,7 +1191,8 @@ fn InferPayload(
 		}
 	};
 
-	let AllowGeneric = matches!(
+
+	if matches!(
 		(Shape, Bare),
 		("MainThreadCommandsShape", "registerCommand")
 			| ("MainThreadMessageServiceShape", "showMessage")
@@ -1213,9 +1200,7 @@ fn InferPayload(
 			| ("MainThreadWorkspaceShape", "startTextSearch")
 			| ("MainThreadTerminalServiceShape", "registerProfileProvider")
 			| ("MainThreadTerminalServiceShape", "unregisterProfileProvider")
-	);
-
-	if AllowGeneric && !Parameters.is_empty() {
+	) && !Parameters.is_empty() {
 		let mut Map = Map::new();
 
 		for (Position, Param) in Parameters.iter().enumerate() {
@@ -1245,10 +1230,8 @@ fn PayloadEquals(
 	Authored:&ProtocolPolicy::PayloadShape,
 	Derived:&Value,
 ) -> bool {
-	let DerivedKind =
-		Derived.get("Kind").and_then(Value::as_str).unwrap_or("Positional");
 
-	match (&Authored.Kind, DerivedKind) {
+	match (&Authored.Kind, Derived.get("Kind").and_then(Value::as_str).unwrap_or("Positional")) {
 		(ProtocolPolicy::PayloadKind::Object(Fields), "Object") => {
 			let Some(DerivedFields) =
 				Derived.get("Fields").and_then(Value::as_object)
@@ -1527,16 +1510,15 @@ pub fn InferWithIndex(
 			continue;
 		}
 
-		let AnyScmWire = Upstream.values().any(|(Candidate, Method, _)| {
+
+		if !Upstream.values().any(|(Candidate, Method, _)| {
 			Candidate == Shape
 				&& Method.starts_with('$')
 				&& Index.Literals.contains_key(&format!(
 					"$scm:{}",
 					Method.strip_prefix('$').unwrap_or(Method)
 				))
-		});
-
-		if !AnyScmWire {
+		}) {
 			Result.Errors.push(format!(
 				"SCMSurfaces.{Shape}: stale shape; no Mountain customer accepts a $scm:<bare> wire for its methods"
 			));
@@ -1546,11 +1528,10 @@ pub fn InferWithIndex(
 	for Name in Wire.AmbiguousNames.iter() {
 		let Name = *Name;
 
-		let Known = Upstream.values().any(|(_, Method, _)| {
-			Method.strip_prefix('$').unwrap_or(Method) == Name
-		});
 
-		if !Known {
+		if !Upstream.values().any(|(_, Method, _)| {
+			Method.strip_prefix('$').unwrap_or(Method) == Name
+		}) {
 			Result.Errors.push(format!(
 				"AmbiguousNames.{Name}: stale name; no upstream MainThread method has that bare name"
 			));
@@ -1912,11 +1893,10 @@ fn Validate_Ownership_Policy(
 			ProtocolPolicy::Path
 		);
 
-		let Known = Upstream.values().any(|(_, Method, _)| {
-			Method.strip_prefix('$').unwrap_or(Method) == Name
-		});
 
-		if !Known {
+		if !Upstream.values().any(|(_, Method, _)| {
+			Method.strip_prefix('$').unwrap_or(Method) == Name
+		}) {
 			Result.Errors.push(format!(
 				"Ownership.RawMethodContracts.{Name}: stale contract; no upstream MainThread method has that bare name"
 			));
@@ -1946,11 +1926,10 @@ fn Validate_Ownership_Policy(
 
 		let SideEffect = Contract.SideEffect;
 
-		let RequiresReplyRouting = Contract.RequiresReplyRouting;
 
 		if RawRelay
 			&& MountainForward
-			&& !RequiresReplyRouting
+			&& !Contract.RequiresReplyRouting
 			&& SideEffect != "NonOverlapping"
 		{
 			Result.Errors.push(format!(
@@ -2337,10 +2316,9 @@ mod Tests {
 			..EmptyPolicy()
 		};
 
-		let Error = InferWithIndex(&Facts, &Policy, &Index)
-			.expect_err("stale wire must fail");
 
-		assert!(Error.contains("stale wire"));
+		assert!(InferWithIndex(&Facts, &Policy, &Index)
+			.expect_err("stale wire must fail").contains("stale wire"));
 	}
 
 	#[test]
@@ -2406,10 +2384,9 @@ mod Tests {
 			..EmptyPolicy()
 		};
 
-		let Error = InferWithIndex(&Facts, &Policy, &Index)
-			.expect_err("out-of-range payload must fail");
 
-		assert!(Error.contains("references argument 5"));
+		assert!(InferWithIndex(&Facts, &Policy, &Index)
+			.expect_err("out-of-range payload must fail").contains("references argument 5"));
 	}
 }
 

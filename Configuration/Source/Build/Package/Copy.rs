@@ -7,11 +7,12 @@
 //!   - validate that `appRoot` is exactly `<packageRoot>/app`, that the package
 //!     root is a real directory target (never the filesystem root) and that
 //!     neither `app/` nor the staging directory is a symbolic link or junction;
-//!   - remove only the package's own manifest files (`BUILD.json`,
-//!     `SHA256SUMS.txt`) and its `app/` tree, never the package root;
-//!   - stage the new tree in a unique sibling `app.staging-<id>` directory and
-//!     swap it into `app/` only after every source was copied, so a refused
-//!     copy leaves the previous `app/` intact;
+//!   - stage the new tree in a unique sibling `.app.staging-<id>` directory,
+//!     move any previous `app/` aside to a unique `.app.previous-<id>`
+//!     directory, swap the staged tree into `app/`, restore the previous tree
+//!     when the swap fails, and only then remove the package's own manifest
+//!     files (`BUILD.json`, `SHA256SUMS.txt`), never the package root, so a
+//!     refused copy leaves the previous `app/` and its manifest files intact;
 //!   - Tauri: copy the executable (`Executable_Path`, or the plan target
 //!     directory plus the executable name) to `app/<exe.name>`, the node
 //!     executable to `app/<node.name>`, and every resource-map source (relative
@@ -26,7 +27,8 @@
 //!     backslashed or contains `.`/`..`/empty segments, and refuse an
 //!     executable or node name that is not one plain file name.
 //! - `MUST` use the shared `Hosted::File` owners for directory creation, file
-//!   copies and clearing; this module owns only the package staging policy.
+//!   copies, removals (`Hosted::File::Port::Local::Delete`) and clearing; this
+//!   module owns only the package staging policy.
 //! - `MUST NOT` copy `BUILD.json` or `SHA256SUMS.txt` into `app/`: the package
 //!   root manifest files are emitted after materialization.
 //!
@@ -34,8 +36,9 @@
 //!
 //! - Copies are sequential and deterministic (resource map entries sorted by
 //!   key, directory entries sorted by path).
-//! - The staging directory is a hidden sibling under the package root; a crash
-//!   before the swap leaves it for the next run to replace.
+//! - The staging and previous directories are hidden siblings under the
+//!   package root; a crash before or after the swap leaves them for the next
+//!   run to replace.
 
 /// Materialize one package source into its `app/` root.
 pub fn Fn(Source:&Package_Source) -> Result<(), String> {
@@ -82,43 +85,88 @@ pub fn Fn(Source:&Package_Source) -> Result<(), String> {
 		}
 	}
 
-	Remove_File(&Package_Root.join(Manifest_File))?;
-
-	Remove_File(&Package_Root.join(Sums_File))?;
-
-	let Staging = Package_Root.join(format!(
-		".app.staging-{}-{}",
+	let ID = format!(
+		"{}-{}",
 		std::process::id(),
 		NEXT.fetch_add(1, Ordering::Relaxed)
-	));
+	);
+
+	let Staging = Package_Root.join(format!(".app.staging-{ID}"));
+
+	let Previous = Package_Root.join(format!(".app.previous-{ID}"));
 
 	Remove_Tree(&Staging)?;
 
 	Hosted::File::Ensure::Fn(&Staging)?;
 
-	let Copied = Copy_Content(Source, &Root_Full, &Staging);
 
-	if let Err(Why) = Copied {
+	if let Err(Why) = Copy_Content(Source, &Root_Full, &Staging) {
 		let _ = Remove_Tree(&Staging);
 
 		return Err(Why);
 	}
 
-	if let Err(Why) = Remove_Tree(&App_Root) {
+	// The new tree is complete. Move any existing `app/` aside first so a
+	// refused swap can restore it, and remove the old manifest files only
+	// after the new `app/` is in place: a refused copy therefore leaves the
+	// previous package and its manifests intact.
+	let Has_App = match std::fs::symlink_metadata(&App_Root) {
+		Ok(_) => true,
+
+		Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => false,
+
+		Err(Why) => {
+			let _ = Remove_Tree(&Staging);
+
+			return Err(format!("stat {}: {Why}", App_Root.display()));
+		},
+	};
+
+	if let Err(Why) = Remove_Tree(&Previous) {
 		let _ = Remove_Tree(&Staging);
 
 		return Err(Why);
+	}
+
+	if Has_App {
+		if let Err(Why) = std::fs::rename(&App_Root, &Previous) {
+			let _ = Remove_Tree(&Staging);
+
+			return Err(format!(
+				"move previous package app root {} aside: {Why}",
+				App_Root.display()
+			));
+		}
 	}
 
 	if let Err(Why) = std::fs::rename(&Staging, &App_Root) {
-		let _ = Remove_Tree(&Staging);
-
-		return Err(format!(
+		let mut Detail = format!(
 			"replace package app root {} with {}: {Why}",
 			App_Root.display(),
 			Staging.display()
-		));
+		);
+
+		if Has_App {
+			if let Err(Restore) = std::fs::rename(&Previous, &App_Root) {
+				Detail.push_str(&format!(
+					"; restore previous app root from {}: {Restore}",
+					Previous.display()
+				));
+			}
+		}
+
+		let _ = Remove_Tree(&Staging);
+
+		return Err(Detail);
 	}
+
+	if Has_App {
+		let _ = Remove_Tree(&Previous);
+	}
+
+	Remove_File(&Package_Root.join(Manifest_File))?;
+
+	Remove_File(&Package_Root.join(Sums_File))?;
 
 	Ok(())
 }
@@ -141,16 +189,15 @@ fn Copy_Content(
 
 			Safe_Name(&Executable.Name, "executable")?;
 
-			let Executable_Path = match &Source.Executable_Path {
+
+			Copy_File_Checked(
+				&(match &Source.Executable_Path {
 				Some(Path) => PathBuf::from(Path),
 
 				None => {
 					PathBuf::from(&Source.Target_Dir).join(&Executable.Name)
 				},
-			};
-
-			Copy_File_Checked(
-				&Executable_Path,
+			}),
 				&Staging.join(&Executable.Name),
 				"executable",
 			)?;
@@ -201,9 +248,8 @@ fn Copy_Content(
 					));
 				}
 
-				let Target = Destination_Under(Staging, Destination)?;
 
-				Copy_Tree(&From_Full, &Target, &mut Active)?;
+				Copy_Tree(&From_Full, &Destination_Under(Staging, Destination)?, &mut Active)?;
 			}
 		},
 
@@ -376,10 +422,9 @@ fn Safe_Name(Name:&str, Label:&str) -> Result<(), String> {
 /// Remove one regular file when present, refusing a directory or link.
 fn Remove_File(At:&Path) -> Result<(), String> {
 	match std::fs::symlink_metadata(At) {
-		Ok(Meta) if Meta.is_file() => {
-			std::fs::remove_file(At)
-				.map_err(|Why| format!("remove {}: {Why}", At.display()))
-		},
+		Ok(Meta) if Meta.is_file() => Local::Struct::New()
+			.Delete(At, false)
+			.map_err(|Why| format!("remove {}: {Why}", At.display())),
 
 		Ok(_) => {
 			Err(format!(
@@ -406,13 +451,9 @@ fn Remove_Tree(At:&Path) -> Result<(), String> {
 				));
 			}
 
-			if Meta.is_dir() {
-				std::fs::remove_dir_all(At)
-					.map_err(|Why| format!("remove {}: {Why}", At.display()))
-			} else {
-				std::fs::remove_file(At)
-					.map_err(|Why| format!("remove {}: {Why}", At.display()))
-			}
+			Local::Struct::New()
+				.Delete(At, Meta.is_dir())
+				.map_err(|Why| format!("remove {}: {Why}", At.display()))
 		},
 
 		Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => Ok(()),
@@ -444,6 +485,8 @@ use std::{
 	path::{Path, PathBuf},
 	sync::atomic::{AtomicU64, Ordering},
 };
+
+use Hosted::File::Port::{Local, Provider::Trait as _};
 
 use super::Schema::{Manifest_File, Package_Source, Sums_File};
 

@@ -22,6 +22,9 @@
 /// `Build::Driver::Export::Store::Refresh_Derived::Fn`) before regenerating; an
 /// unseeded live store emits empty default-family tables and this check names
 /// them as changed.
+///
+/// Event rows stay canonical in `Target/Knowledge.redb`; the retired
+/// uncompiled `Events.rs` mirror is neither emitted nor compared.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;

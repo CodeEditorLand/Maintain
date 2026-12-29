@@ -293,14 +293,13 @@ pub fn Resolve(
 
 	let Requested_Reactor = Name.ends_with(Suffix);
 
-	let Lookup = match Requested_Reactor {
+
+	let Resolved_Base =
+		crate::Configuration::Profile::CLI::Merge::Alias::Fn(match Requested_Reactor {
 		true => Name.trim_end_matches(Suffix),
 
 		false => Name,
-	};
-
-	let Resolved_Base =
-		crate::Configuration::Profile::CLI::Merge::Alias::Fn(Lookup, Config);
+	}, Config);
 
 	let Effective = match Requested_Reactor {
 		true => format!("{Resolved_Base}{Suffix}"),
@@ -646,9 +645,8 @@ fn Resolve_Generated(
 		)));
 	}
 
-	let Reactor_Indexing = Get("LAND_REACTOR_INDEXING").as_deref() == Some("1");
 
-	if Reactor_Indexing != !Toml_Air_Features.is_empty() {
+	if (Get("LAND_REACTOR_INDEXING").as_deref() == Some("1")) != !Toml_Air_Features.is_empty() {
 		return Err(Enum::Refused(format!(
 			"build plan: {Name}: LAND_REACTOR_INDEXING does not match \
 			 AirFeatures {Toml_Air_Features:?}"
@@ -960,7 +958,8 @@ fn Resolve_Custom(
 		None => String::new(),
 	};
 
-	let Route_Server = match &Route_Row {
+
+	let Server_Shell = (match &Route_Row {
 		Some(Row) => {
 			crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
 				LandRoot,
@@ -969,9 +968,7 @@ fn Resolve_Custom(
 		},
 
 		None => false,
-	};
-
-	let Server_Shell = Route_Server || Web_Shell;
+	}) || Web_Shell;
 
 	let mut Environment = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 		&Entry,
@@ -1034,18 +1031,17 @@ fn Resolve_Custom(
 		Environment.insert(String::from("CargoFeatures"), Features.join(","));
 	}
 
-	let Reactor_Plan = Requested_Reactor
-		|| Features.iter().any(|Each| {
-			Each.as_str()
-
-				== crate::Build::Resolution::Route::Output::Features::Reactor_Umbrella
-		});
 
 	let Supplied_Air = Environment.get("AirFeatures").map(String::as_str);
 
 	let Air_Features =
 		crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
-			Reactor_Plan,
+			Requested_Reactor
+		|| Features.iter().any(|Each| {
+			Each.as_str()
+
+				== crate::Build::Resolution::Route::Output::Features::Reactor_Umbrella
+		}),
 			Server_Shell,
 			Supplied_Air,
 		);
@@ -1580,35 +1576,32 @@ mod Tests {
 	fn RefusesConflictingManualOverride() {
 		let Root = Root();
 
-		let Conflict = Fn(
+
+		assert!(Fn(
 			&Root,
 			"debug-bundled-reactor",
 			&[(
 				String::from("CargoFeatures"),
 				String::from("FeatureCore,DevLog"),
 			)],
-		);
+		).is_err(), "missing DebugREPL must be refused");
 
-		assert!(Conflict.is_err(), "missing DebugREPL must be refused");
 
-		let Match = Fn(
+		assert!(Fn(
 			&Root,
 			"debug-bundled-reactor",
 			&[(
 				String::from("CargoFeatures"),
 				String::from("FeatureCore,ReactorBackend,DebugREPL,DevLog"),
 			)],
-		);
+		).is_ok(), "matching override is accepted");
 
-		assert!(Match.is_ok(), "matching override is accepted");
 
-		let Other = Fn(
+		assert!(Fn(
 			&Root,
 			"debug-bundled",
 			&[(String::from("Compiler"), String::from("Rest"))],
-		);
-
-		assert!(Other.is_ok(), "non-critical override is ignored");
+		).is_ok(), "non-critical override is ignored");
 	}
 
 	/// The JSON document carries the requested camelCase keys.

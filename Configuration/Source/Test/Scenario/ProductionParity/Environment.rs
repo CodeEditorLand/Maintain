@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Build(Workspace_Path, Extension_Root, Extension_Mode) -> Result<Map,
-//!   String>`: builds the ONLY environment the production-parity lane forwards
-//!   to the app: `Open` always, and `Lodge` only in `snapshot` extension mode.
+//!   String>`: builds the ONLY Land launch environment the production-parity
+//!   lane forwards to the app: `Open` always, and `Lodge` only in `snapshot`
+//!   extension mode. The map is a closed vocabulary and is never merged with
+//!   the parent environment.
 //! - `Validate(Map, Extension_Mode) -> Gate`: checks the map against the
 //!   forbidden synthetic/isolation keys and the allowed key set, returning
 //!   `Pass`, the failed check names in check order and each check's boolean.
@@ -17,13 +19,29 @@
 //! - `FORBIDDEN`, `ALLOWED`, `CONFORMANCE_FORBIDDEN` and `CONFORMANCE_ALLOWED`:
 //!   the closed key vocabularies; the validator reads these tables and nothing
 //!   else.
+//! - `Platform() -> Map` and `Compose(Launch_Map) -> Map`: the documented
+//!   platform runtime baseline that a packaged child needs now that
+//!   `Adapter::Process::Owned::Spawn` clears the inherited environment.
+//!   `Platform` reads only `PLATFORM_KEYS` and omits variables absent from the
+//!   parent; `Compose` overlays the validated launch map over that baseline, so
+//!   the launch map wins and no platform key can add a forbidden or unexpected
+//!   launch key.
+//! - `PLATFORM_KEYS`: the closed platform runtime allowlist: `PATH`, `HOME`,
+//!   `TMPDIR`, `USER`, `LANG` and `LC_ALL` for POSIX runtime lookup and
+//!   locale, plus the Windows loader, shell, profile and temporary-directory
+//!   variables (`SystemRoot`, `WINDIR`, `USERPROFILE`, `APPDATA`,
+//!   `LOCALAPPDATA`, `TEMP`, `TMP`, `COMSPEC`, `PATHEXT`, `PROGRAMFILES`,
+//!   `PROGRAMFILES(X86)`, `PROGRAMDATA`, `HOMEDRIVE`, `HOMEPATH`). None of
+//!   these keys is in `FORBIDDEN` or `CONFORMANCE_FORBIDDEN`.
 //! - `MUST` stay dependency-free (`std` only) so the contract can be tested
 //!   against the Node `validateLaunchEnvironment` selftest from an extracted
 //!   harness.
 //!
 //! ## Limits
 //!
-//! - Pure data validation; it launches nothing and touches no file.
+//! - Pure data validation; it launches nothing and touches no file. `Platform`
+//!   reads the current process environment through `std` only, because this
+//!   module `MUST` stay dependency-free for the extracted Node selftest.
 
 /// Environment keys that would make a run synthetic or isolated.
 pub const FORBIDDEN:[&str; 15] = [
@@ -88,6 +106,31 @@ pub const CONFORMANCE_FORBIDDEN:[&str; 13] = [
 	"Ship",
 	"VSCODE_TEST",
 	"ELECTRON_RUN_AS_NODE",
+];
+
+/// Platform runtime variables a packaged launch needs besides the validated
+/// launch map. Missing parent variables are omitted.
+pub const PLATFORM_KEYS:[&str; 20] = [
+	"PATH",
+	"HOME",
+	"TMPDIR",
+	"USER",
+	"LANG",
+	"LC_ALL",
+	"SystemRoot",
+	"WINDIR",
+	"USERPROFILE",
+	"APPDATA",
+	"LOCALAPPDATA",
+	"TEMP",
+	"TMP",
+	"COMSPEC",
+	"PATHEXT",
+	"PROGRAMFILES",
+	"PROGRAMFILES(X86)",
+	"PROGRAMDATA",
+	"HOMEDRIVE",
+	"HOMEPATH",
 ];
 
 /// The two loopback ports a conformance launch leases.
@@ -346,6 +389,33 @@ pub fn Validate(
 	Extension_Mode:&str,
 ) -> Gate {
 	Validate_For(Profile::ProductionParity, Environment, Extension_Mode)
+}
+
+/// Builds the documented platform runtime baseline from the parent process.
+pub fn Platform() -> BTreeMap<String, String> {
+	let mut Environment:BTreeMap<String, String> = BTreeMap::new();
+
+	for Key in PLATFORM_KEYS {
+		if let Ok(Value) = std::env::var(Key) {
+			Environment.insert(Key.to_string(), Value);
+		}
+	}
+
+	Environment
+}
+
+/// Composes the complete child environment: platform baseline plus the
+/// validated launch map, which wins on any key collision.
+pub fn Compose(
+	Launch_Environment:&BTreeMap<String, String>,
+) -> BTreeMap<String, String> {
+	let mut Environment = Platform();
+
+	for (Key, Value) in Launch_Environment {
+		Environment.insert(Key.clone(), Value.clone());
+	}
+
+	Environment
 }
 
 use std::collections::BTreeMap;

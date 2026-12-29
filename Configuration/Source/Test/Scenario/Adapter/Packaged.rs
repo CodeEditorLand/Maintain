@@ -8,15 +8,21 @@
 //! - `Launch(Request) -> Result<Launched, String>`: inspects the package,
 //!   leases the CDP and DebugREPL ports through `Fixture::Lease`, builds and
 //!   validates the conformance launch environment through
-//!   `ProductionParity::Environment::Build_For(Conformance, ...)`, spawns
-//!   `<package>/app/Mountain.exe` through `Adapter::Process::Owned::Spawn`
-//!   (which records the owned PID under the shared
-//!   `Hosted::Platform::Process::Registry`), waits for the DebugREPL to report
-//!   ready and for the CDP page target, and returns the launch evidence.
+//!   `ProductionParity::Environment::Build_For(Conformance, ...)`, composes the
+//!   child environment as that validated map plus the documented
+//!   `ProductionParity::Environment::Platform` runtime baseline through
+//!   `Environment::Compose`, spawns `<package>/app/Mountain.exe` through
+//!   `Adapter::Process::Owned::Spawn` (which clears the inherited parent
+//!   environment, applies exactly that composed map and records the owned PID
+//!   under the shared `Hosted::Platform::Process::Registry`), waits for the
+//!   DebugREPL to report ready and for the CDP page target, and returns the
+//!   launch evidence.
 //! - `Launched`: the PID, package directory, executable path and SHA-256,
 //!   workspace, extension root, ports, `Launch_Executed = true`, the launch
-//!   environment and its validation gate; `Terminate` stops the owned process
-//!   tree through the shared `Hosted` owner.
+//!   environment and its validation gate; the owned child receives that
+//!   validated Land launch map plus the documented platform runtime baseline.
+//!   `Terminate` stops the owned process tree through the shared `Hosted`
+//!   owner.
 //! - `MUST` delegate process ownership to `Adapter::Process::Owned` and port
 //!   safety to `Fixture::Lease`; this module declares no kill or identity logic
 //!   of its own.
@@ -96,7 +102,8 @@ pub struct Launched {
 	/// Whether this adapter executed the launch (`true` for every `Launched`).
 	pub Launch_Executed:bool,
 
-	/// The validated launch environment forwarded to the app.
+	/// The validated Land launch environment; the child also receives the
+	/// documented `Environment::Platform` runtime baseline.
 	pub Environment:BTreeMap<String, String>,
 
 	/// The conformance validation gate over `Environment`.
@@ -192,7 +199,9 @@ pub fn Launch(Request:&Request) -> Result<Launched, String> {
 		));
 	}
 
-	let Entries:Vec<(String, String)> = Launch_Environment
+	let Child_Environment = Environment::Compose(&Launch_Environment);
+
+	let Entries:Vec<(String, String)> = Child_Environment
 		.iter()
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))
 		.collect();

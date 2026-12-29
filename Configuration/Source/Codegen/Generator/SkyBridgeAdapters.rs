@@ -4,10 +4,11 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
 //!   protocol rows (`Store::Upstream::VSCodeProtocol` in
-//!   `Target/Knowledge.redb`), the ownership and wire rows already derived into
-//!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`, and the
-//!   authored `Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.
-//!   json`; render one TypeScript adapter module with per-family registration
+//!   `Target/Knowledge.redb`), the typed ownership and wire rows in
+//!   `Store::Derived::Kind::Enum::MainThreadProtocol` (`Target/Knowledge.redb`),
+//!   and the authored
+//!   `Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json`;
+//!   render one TypeScript adapter module with per-family registration
 //!   tables, DTO decoders, a typed handle map, and owner/origin guards; write
 //!   `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts` through
 //!   `Codegen::Engine::Table::Validate` and `Codegen::Engine::Emit::Write` only
@@ -35,7 +36,7 @@
 //! - Does not compile-check the rendered TypeScript beyond the shared table
 //!   validator.
 //! - Does not publish a new redb row kind; ownership/wire rows stay owned by
-//!   `MainThreadProtocol` and are consumed here as generated input.
+//!   `MainThreadProtocol` and are consumed here as typed derived rows.
 //! - The policy names Sky channels, DOM relays, registry keys and payload field
 //!   paths; all protocol method facts come from Rest.
 
@@ -125,8 +126,8 @@ struct Protocol_Row {
 
 	MountainForward:Option<bool>,
 
-	/// Outer `Some` means the generated row carried an explicit `Guard` field;
-	/// inner `None` is an explicit `null`.
+	/// Outer `Some` means the derived row carries an explicit `Guard` column;
+	/// inner `None` is an explicit `null` (empty text).
 	Guard:Option<Option<(String, String)>>,
 
 	Origin:Option<String>,
@@ -161,15 +162,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			))
 		})?;
 
-	let ProtocolText = std::fs::read_to_string(
-		LandRoot.join(Constants::Protocol),
-	)
-	.map_err(|Why| {
-		Enum::Manifest(format!(
-			"sky bridge adapters: MainThreadProtocol rows not read: {Why}"
-		))
-	})?;
-
 	let PolicyText = std::fs::read_to_string(LandRoot.join(Constants::Policy))
 		.map_err(|Why| {
 			Enum::Manifest(format!(
@@ -183,7 +175,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		))
 	})?;
 
-	let ProtocolRows = Parse_Protocol_Rows(&ProtocolText);
+	let ProtocolRows = Read_Protocol_Rows(&Store_Path).map_err(|Why| {
+		Enum::Manifest(format!("sky bridge adapters: {Why}"))
+	})?;
 
 	let Rendered =
 		Render(&Facts, &Policy, &ProtocolRows).map_err(Enum::Manifest)?;
@@ -217,154 +211,88 @@ fn Bool(Value:&Value, Key:&str) -> bool {
 }
 
 /// Read the explicit `Owner`, `Wire`, `RawRelay`, `MountainForward`, `Guard`,
-/// `Origin` and provider-minted metadata from each generated
-/// MainThreadProtocol method row.
-fn Parse_Protocol_Rows(Text:&str) -> BTreeMap<String, Protocol_Row> {
-	let mut Rows:BTreeMap<String, Protocol_Row> = BTreeMap::new();
+/// `Origin` and provider-minted metadata from the typed
+/// `Store::Derived::Kind::Enum::MainThreadProtocol` rows.
+fn Read_Protocol_Rows(
+	Store_Path:&Path,
+) -> Result<BTreeMap<String, Protocol_Row>, String> {
+	let Derived = Store::Derived::Read::Fn(
+		Store_Path,
+		Store::Derived::Kind::Enum::MainThreadProtocol,
+	)
+	.map_err(|Why| format!("MainThreadProtocol derived rows not read: {Why}"))?;
 
-	let mut Current:Option<String> = None;
-
-	let mut Guard_Open = false;
-
-	let mut Guard_Condition = String::new();
-
-	let mut Guard_Yield_To = String::new();
-
-	let mut Provider_Open = false;
-
-	let mut Provider_Minted_By = String::new();
-
-	for Raw in Text.lines() {
-		let Line = Raw.trim();
-
-		if let Some(Rest) = Line.strip_suffix(": {") {
-			if let Some(Key) =
-				Rest.strip_prefix('"').and_then(|Each| Each.strip_suffix('"'))
-			{
-				if Key.contains('/') {
-					Current = Some(Key.to_string());
-
-					Rows.entry(Key.to_string()).or_default();
-
-					Guard_Open = false;
-
-					Provider_Open = false;
-
-					continue;
-				}
-			}
-		}
-
-		let Some(Key) = Current.as_ref() else {
-			continue;
-		};
-
-		let Row = Rows.entry(Key.clone()).or_default();
-
-		if Guard_Open {
-			if let Some(Rest) = Line.strip_prefix("\"Condition\": \"") {
-				Guard_Condition =
-					Rest.split('"').next().unwrap_or_default().to_string();
-			} else if let Some(Rest) = Line.strip_prefix("\"YieldTo\": \"") {
-				Guard_Yield_To =
-					Rest.split('"').next().unwrap_or_default().to_string();
-			} else if Line == "}," {
-				Row.Guard = Some(Some((
-					Guard_Condition.clone(),
-					Guard_Yield_To.clone(),
-				)));
-
-				Guard_Open = false;
-			}
-
-			continue;
-		}
-
-		if Provider_Open {
-			if let Some(Rest) = Line.strip_prefix("\"MintedBy\": \"") {
-				Provider_Minted_By =
-					Rest.split('"').next().unwrap_or_default().to_string();
-			} else if Line == "}," {
-				Row.Provider_Minted_By = Some(Provider_Minted_By.clone());
-
-				Provider_Open = false;
-			}
-
-			continue;
-		}
-
-		if let Some(Rest) = Line.strip_prefix("\"Owner\": \"") {
-			if let Some(Value) = Rest.split('"').next() {
-				Row.Owner = Some(Value.to_string());
-			}
-		}
-
-		if let Some(Rest) = Line.strip_prefix("\"Wire\": \"") {
-			if let Some(Value) = Rest.split('"').next() {
-				Row.Wire = Some(Value.to_string());
-			}
-		}
-
-		if let Some(Rest) = Line.strip_prefix("\"RawRelay\": ") {
-			let RawRelay = if Rest.starts_with("true") {
-				Some(true)
-			} else if Rest.starts_with("false") {
-				Some(false)
-			} else {
-				None
-			};
-
-			if let Some(RawRelay) = RawRelay {
-				Row.RawRelay = Some(RawRelay);
-			}
-		}
-
-		if let Some(Rest) = Line.strip_prefix("\"MountainForward\": ") {
-			if Rest.starts_with("true") {
-				Row.MountainForward = Some(true);
-			} else if Rest.starts_with("false") {
-				Row.MountainForward = Some(false);
-			}
-		}
-
-		if let Some(Rest) = Line.strip_prefix("\"Origin\": \"") {
-			if let Some(Value) = Rest.split('"').next() {
-				Row.Origin = Some(Value.to_string());
-			}
-		}
-
-		if Line.starts_with("\"Guard\": null") {
-			Row.Guard = Some(None);
-
-			continue;
-		}
-
-		if Line.starts_with("\"Guard\": {") {
-			Row.Guard = Some(None);
-
-			Guard_Open = true;
-
-			Guard_Condition.clear();
-
-			Guard_Yield_To.clear();
-
-			continue;
-		}
-
-		if Line.starts_with("\"ProviderIdOwner\": null") {
-			Row.Provider_Minted_By = None;
-
-			continue;
-		}
-
-		if Line.starts_with("\"ProviderIdOwner\": {") {
-			Provider_Open = true;
-
-			Provider_Minted_By.clear();
-		}
+	if Derived.is_empty() {
+		return Err(
+			"no derived MainThreadProtocol rows; run Maintain Codegen MainThreadProtocol first"
+				.to_string(),
+		);
 	}
 
-	Rows
+	let mut Rows:BTreeMap<String, Protocol_Row> = BTreeMap::new();
+
+	for Each in &Derived {
+		let Guard = match Row_Text(Each, "Guard") {
+			Some(Text) if Text.is_empty() => Some(None),
+
+			Some(Text) => {
+				let (Condition, YieldTo) = Text
+					.split_once('|')
+					.map(|(Condition, YieldTo)| {
+						(Condition.to_string(), YieldTo.to_string())
+					})
+					.unwrap_or_else(|| (Text.clone(), String::new()));
+
+				Some(Some((Condition, YieldTo)))
+			},
+
+			None => None,
+		};
+
+		let Provider_Minted_By =
+			Row_Text(Each, "ProviderIdOwner").and_then(|Text| {
+				if Text.is_empty() {
+					None
+				} else {
+					Text.split('|').nth(1).map(str::to_string)
+				}
+			});
+
+		Rows.insert(
+			Each.Key.clone(),
+			Protocol_Row {
+				Owner:Row_Text(Each, "Owner"),
+				Wire:Row_Text(Each, "Wire"),
+				RawRelay:Row_Flag(Each, "RawRelay"),
+				MountainForward:Row_Flag(Each, "MountainForward"),
+				Guard,
+				Origin:Row_Text(Each, "Origin"),
+				Provider_Minted_By,
+			},
+		);
+	}
+
+	Ok(Rows)
+}
+
+fn Row_Text(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
+	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
+		match &Each.Value {
+			Store::Derived::Value::Enum::Text(Value) => Some(Value.clone()),
+
+			_ => None,
+		}
+	})
+}
+
+fn Row_Flag(Row:&Store::Derived::Row::Type, Name:&str) -> Option<bool> {
+	Row.Values.iter().find(|Each| Each.Name == Name).and_then(|Each| {
+		match &Each.Value {
+			Store::Derived::Value::Enum::Flag(Value) => Some(*Value),
+
+			_ => None,
+		}
+	})
 }
 
 fn Render_Guard(Guard:&Option<(String, String)>, Field_Indent:&str) -> String {
@@ -465,7 +393,7 @@ fn Methods_For_Shape(
 		)
 		else {
 			Errors.push(format!(
-				"MainThreadProtocol row {Key} lacks explicit RawRelay/MountainForward/Guard/Origin; regenerate MainThreadProtocol.ts"
+				"MainThreadProtocol row {Key} lacks explicit RawRelay/MountainForward/Guard/Origin; run Maintain Codegen MainThreadProtocol first"
 			));
 
 			continue;
@@ -1139,9 +1067,8 @@ fn Render(
 		}
 
 		for Row in &Rows {
-			let Key = format!("{}/{}", Row.Shape, Row.Method);
 
-			if Seen_Methods.insert(Key) {
+			if Seen_Methods.insert(format!("{}/{}", Row.Shape, Row.Method)) {
 				Methods.push(Row.clone());
 			}
 		}

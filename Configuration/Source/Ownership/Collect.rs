@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Build(Root) -> Map`: reads the generation ledger
-//!   (`Element/Maintain/Model/Generation.json`) for producer rows, expands
+//! - `Build(Root) -> Map`: reads the typed generation-ledger view
+//!   (`Registry::Ledger::Fn()`) for producer rows, expands
 //!   every declared file, directory and runtime redb output, scans the
 //!   generated roots on disk for undeclared artifacts, classifies storage and
 //!   format through `Provenance::Contract` and
@@ -35,11 +35,17 @@ use std::{
 
 /// Derive the ownership map for one Land root.
 pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
-	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(Root)?;
+	Build_From(Root, &crate::Registry::Ledger::Fn())
+}
 
-	let mut Producers = Collect_Producers(&Ledger);
+/// Derive the ownership map for one Land root from an explicit ledger view.
+pub fn Build_From(
+	Root:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<super::Model::Map, String> {
+	let mut Producers = Collect_Producers(Ledger);
 
-	// The ownership generator declares its own three projections here until
+	// The ownership generator declares its own projection here until
 	// the unified registry ledger carries the same `Maintain.Ownership` row;
 	// once the ledger row exists it is used instead and no duplicate appears.
 	if !Producers.iter().any(|Each| Each.ID == super::Contract::Domain_ID) {
@@ -59,14 +65,17 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 			Regen:super::Contract::Regen_Command.to_string(),
 			Policy:String::from("CheckedIn"),
 			Inputs:vec![
-				String::from("Element/Maintain/Model/Generation.json"),
+				String::from(
+					"Element/Maintain/Configuration/Source/Registry.rs",
+				),
+				String::from(
+					"Element/Maintain/Configuration/Source/Registry",
+				),
 				String::from(
 					"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
 				),
 			],
 			Outputs:vec![
-				super::Contract::Rust_Projection_Relative.to_string(),
-				super::Contract::TypeScript_Projection_Relative.to_string(),
 				super::Contract::Map_Artifact_Relative.to_string(),
 			],
 		});
@@ -176,7 +185,7 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 
 /// Convert the ledger's generator and artifact rows into producer rows.
 fn Collect_Producers(
-	Ledger:&crate::Gate::Generation::Model::Generation_Ledger::Struct,
+	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Vec<super::Model::Producer> {
 	let mut Producers:Vec<super::Model::Producer> = Vec::new();
 

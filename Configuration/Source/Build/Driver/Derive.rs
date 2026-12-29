@@ -25,7 +25,10 @@
 //!      `Maintain.Provenance` last);
 //!   3b. `StateAuthority::Publish(LandRoot)` — publishes the derived
 //!      StateAuthority rows into the redb derived-knowledge store
-//!      (`Target/Knowledge.redb`) after the TS projection is emitted;
+//!      (`Target/Knowledge.redb`) after the TS projection is emitted — then
+//!      `Registry::Projection::Publish(LandRoot)` publishes the typed
+//!      generation-registry rows (`DerivedGenerationRegistry`) for
+//!      cross-Element consumers such as Exchange;
 //!   4. `Build::Driver::Integrality::Fn(LandRoot)` — the static reachability
 //!      check that the normal build graph still reaches every registered
 //!      generator, catalog domain, gate row and validator;
@@ -114,6 +117,13 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 		crate::Runtime::Error::Enum::Refused(format!(
 			"Maintain.StateAuthority: {Why}"
 		))
+	})?;
+
+	// Generation-registry rows: publish the typed registry projection into the
+	// redb derived store so cross-Element consumers (Exchange Generation) read
+	// the same rows this build derived and validated.
+	crate::Registry::Projection::Publish(LandRoot).map_err(|Why| {
+		crate::Runtime::Error::Enum::Refused(format!("Maintain.Registry: {Why}"))
 	})?;
 
 	// Static reachability: fail before the gate when this hook stops reaching

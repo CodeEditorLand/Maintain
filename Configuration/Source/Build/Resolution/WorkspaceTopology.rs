@@ -35,9 +35,8 @@
 //!   `Build::Driver::Derive::Fn` emits it through `Catalog::All()` and
 //!   `Gate::Derivation::Fn` runs the gate, so the topology is integral to the
 //!   normal build.
-//! - The checked-in `Model/Generation.json` `Artifacts[]` row mirrors this
-//!   derivation through `Registry::Generation_JSON()`; the ownership map
-//!   declares the two typed projections as its generated outputs.
+//! - The typed `Registry` artifact row mirrors this derivation; the ownership
+//!   map declares the two typed projections as its generated outputs.
 //! - `Tests::Projections_Match_Checked_In_Manifests_And_Aliases` is the
 //!   checked-in drift proof; it reads the repository and never repairs it.
 

@@ -52,21 +52,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Bytes = fs::read(&Document.Path)?;
 
-	let TypesEmit = Emit::Write::Fn(
+
+	let mut SharedEmits:Vec<Emit::Struct::Struct> = vec![Emit::Write::Fn(
 		&At,
 		&Content,
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
-	)?;
+	)?];
 
-	let mut SharedEmits:Vec<Emit::Struct::Struct> = vec![TypesEmit];
-
-	let RustContent = super::Render::Rust::Fn(&Resolved);
 
 	SharedEmits.push(Emit::Write::Fn(
 		&LandRoot.join(super::Constants::Rust::Const),
-		&RustContent,
+		&super::Render::Rust::Fn(&Resolved),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,

@@ -87,13 +87,12 @@ pub fn Fn(
 		Resources.push((Resource_Key(&Row.Source), To));
 	}
 
-	let FrontendDist = match HostRow.FrontendDist.is_empty() {
+
+	Ok(Resolution { Host, FrontendDist: match HostRow.FrontendDist.is_empty() {
 		true => String::from("../Sky/Target"),
 
 		false => HostRow.FrontendDist,
-	};
-
-	Ok(Resolution { Host, FrontendDist, Resources, EmbeddedAssets })
+	}, Resources, EmbeddedAssets })
 }
 
 /// The host adapter and embedded-scheme flag for one environment, derived by

@@ -425,7 +425,7 @@ pub fn Index(Catalog:&Catalog) -> Result<String, String> {
 		String::from("PackagedBuildsProse"),
 
 		String::from(
-			"Portable packages built from these profiles follow the layout used by the `.notes/built` index:",
+			"Portable packages built from these profiles use this layout:",
 		),
 	);
 

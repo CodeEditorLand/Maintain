@@ -257,9 +257,8 @@ const fn Expected_Route_Gate(Descriptor:&Descriptor, Gate:&str) -> bool {
 
 /// `Name`, `Base`, `Reactor`, `Icon` and the Reactor plan umbrella agree.
 pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
-	let Suffix_Reactor = Text_Ends_With(Descriptor.Name, "-reactor");
 
-	if Descriptor.Reactor != Suffix_Reactor {
+	if Descriptor.Reactor != Text_Ends_With(Descriptor.Name, "-reactor") {
 		return false;
 	}
 
@@ -285,10 +284,9 @@ pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
 			&& Text_Equal(Descriptor.Features[0], "FeatureCore")
 			&& Text_Equal(Descriptor.Features[1], "ReactorBackend");
 
-		let Legacy = !Descriptor.Features.is_empty()
-			&& Text_Equal(Descriptor.Features[0], "ReactorBackend");
 
-		if !Unified && !Legacy {
+		if !Unified && !(!Descriptor.Features.is_empty()
+			&& Text_Equal(Descriptor.Features[0], "ReactorBackend")) {
 			return false;
 		}
 	} else {
@@ -498,18 +496,14 @@ pub const fn Feature_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 /// A Rest-kind Reactor variation selects `RestReactorBuild` exactly once; no
 /// other profile selects it.
 pub const fn Rest_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
-	let Count = Count_Feature(Descriptor.Features, "RestReactorBuild");
 
-	let Expected = match Rest_Reactor(Descriptor) {
+
+
+	Count_Feature(Descriptor.Features, "RestReactorBuild") == (match Rest_Reactor(Descriptor) {
 		true => 1usize,
 
 		false => 0usize,
-	};
-
-	let In_Route_Features =
-		Has_Feature(Descriptor.Route_Features, "RestReactorBuild");
-
-	Count == Expected && !In_Route_Features
+	}) && !Has_Feature(Descriptor.Route_Features, "RestReactorBuild")
 }
 
 /// Tauri-shell profiles use a Tauri variant/pack and never Electron, Browser or
@@ -708,9 +702,8 @@ pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
 		return false;
 	}
 
-	let Has_Pack = Descriptor.Pack.as_bytes().len() > 0;
 
-	Descriptor.Boot == Has_Pack
+	Descriptor.Boot == (Descriptor.Pack.as_bytes().len() > 0)
 }
 
 /// Every intrinsic reason one descriptor is inconsistent; never stops at the

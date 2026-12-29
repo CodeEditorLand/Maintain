@@ -13,8 +13,15 @@
 /// The generation collision check at an explicit root: one producer per output
 /// path or section; report-mode findings are validated but do not fail.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-	let Ledger =
-		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+	Check(LandRoot, &crate::Registry::Ledger::Fn())
+}
+
+/// The generation collision check over an explicit ledger view.
+pub fn Check(
+	LandRoot:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<(), String> {
+	let _ = LandRoot;
 
 	for Finding in &Ledger.Findings {
 		if Finding.ID.is_empty() || Finding.Detail.is_empty() {

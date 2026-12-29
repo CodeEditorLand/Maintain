@@ -108,7 +108,8 @@ pub fn Fn(
 			None => ("profile", Profile.clone().unwrap_or_default()),
 		};
 
-		let Decision = match &Variant {
+
+		match match &Variant {
 			Some(Key) => {
 				Result
 					.Plan
@@ -124,9 +125,7 @@ pub fn Fn(
 					.and_then(|Each| Each.get(&Key))
 					.cloned()
 			},
-		};
-
-		match Decision {
+		} {
 			Some(Decision) => {
 				print!("{}", crate::KnowledgeDCE::JSON::Pretty(&Decision));
 			},

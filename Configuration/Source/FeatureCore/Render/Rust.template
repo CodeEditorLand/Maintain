@@ -6,6 +6,7 @@ pub const SCHEMA:&str = __LAND_TEMPLATE_SCHEMA__;
 pub const PROFILE_COUNT:usize = __LAND_TEMPLATE_PROFILE_COUNT__;
 pub const FEATURE_COUNT:usize = __LAND_TEMPLATE_FEATURE_COUNT__;
 pub const CAPABILITY_COUNT:usize = __LAND_TEMPLATE_CAPABILITY_COUNT__;
+__LAND_TEMPLATE_IMPLEMENTATIONS__
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SnapshotFeature {
 	pub ID:&'static str,
@@ -28,6 +29,8 @@ pub struct FeatureDef {
 	pub Strategy:&'static str,
 	pub ReactorFeature:&'static str,
 	pub NonReactorFeature:&'static str,
+	pub Implementation:&'static str,
+	pub Availability:&'static str,
 	pub Profiles:&'static [&'static str],
 	pub Flavors:&'static [&'static str],
 	pub Summary:&'static str,
@@ -54,9 +57,9 @@ pub struct ProfileSnapshot {
 	pub Transport:&'static str,
 	pub Reactor:bool,
 	pub CargoProfile:&'static str,
-	pub Features:&'static [SnapshotFeature],
+	pub Enabled:&'static [u8],
+	pub Inactive:&'static [u8],
 	pub Capabilities:&'static [(&'static str, &'static str)],
-	pub Defines:&'static [(&'static str, &'static str)],
 	pub CargoFeatures:&'static [&'static str],
 }
 
@@ -95,6 +98,51 @@ pub fn Feature(ID:&str) -> Option<&'static FeatureDef> {
 
 pub fn Capability(Name:&str) -> Option<&'static CapabilityDef> {
 	CAPABILITIES.iter().find(|Each| Each.Name == Name)
+}
+
+/// Reason recorded on an enabled feature whose route branch is active for the profile flavor.
+pub const REASON_ENABLED:&str = "enabled";
+
+/// Reason recorded on an enabled feature whose route branch is inactive for the profile flavor.
+pub const REASON_INACTIVE:&str = "enabled under FeatureCore; route branch inactive for this profile flavor";
+
+/// Resolves one profile snapshot's compact enabled-feature indices into the
+/// full `SnapshotFeature` rows in registry order; an inactive route branch
+/// reports `Unavailable`.
+pub fn Features(Profile:&ProfileSnapshot) -> Vec<SnapshotFeature> {
+	let mut Out:Vec<SnapshotFeature> = Vec::with_capacity(Profile.Enabled.len());
+	for &Index in Profile.Enabled {
+		let Def = match FEATURES.get(Index as usize) {
+			Some(Def) => Def,
+			None => continue,
+		};
+		let Inactive = Profile.Inactive.contains(&Index);
+		Out.push(SnapshotFeature {
+			ID:Def.ID,
+			Owner:Def.Owner,
+			Enabled:true,
+			Reachable:true,
+			Strategy:Def.Strategy,
+			Availability:if Inactive { "Unavailable" } else { Def.Availability },
+			Implementation:Def.Implementation,
+			Reason:if Inactive { REASON_INACTIVE } else { REASON_ENABLED },
+			ReactorFeature:Def.ReactorFeature,
+			NonReactorFeature:Def.NonReactorFeature,
+		});
+	}
+	Out
+}
+
+/// Build-time defines of one profile snapshot, derived from its resolved
+/// capabilities and reactor flag in canonical key order.
+pub fn Defines(Profile:&ProfileSnapshot) -> Vec<(String, &'static str)> {
+	let mut Out:Vec<(String, &'static str)> = Vec::with_capacity(Profile.Capabilities.len() + 1);
+	Out.push((String::from("__LandReactorBackend__"), if Profile.Reactor { "true" } else { "false" }));
+	for &(Name, Value) in Profile.Capabilities {
+		Out.push((format!("__LandTier_{Name}__"), Value));
+	}
+	Out.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+	Out
 }
 
 __LAND_TEMPLATE_RUNTIME__

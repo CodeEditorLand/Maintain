@@ -1,8 +1,8 @@
-//! # Ownership::Contract: schema tags, projection paths and ownership vocabulary
+//! # Ownership::Contract: schema tags, projection path and ownership vocabulary
 //!
 //! ## Contract
 //!
-//! - Holds the ownership map schema, derivation identity, projection paths,
+//! - Holds the ownership map schema, derivation identity, projection path,
 //!   owner/crate spelling and the closed format/storage/finding vocabulary
 //!   shared by the collector, renderer, emitter and gate.
 //! - `Derived_Producer`: names the producer of each `Store::Derived::Kind`
@@ -26,18 +26,10 @@ pub const Domain_Version:&str = "ownership/1";
 /// Producer named in banners, certificates and the map header.
 pub const Generator:&str = "Maintain Ownership";
 
-/// Exact command that regenerates the map and its typed projections.
+/// Exact command that regenerates the map artifact.
 pub const Regen_Command:&str = "cargo run -q -p Maintain -- Ownership";
 
-/// Typed Rust projection of the ownership map.
-pub const Rust_Projection_Relative:&str =
-	"Element/Maintain/Configuration/Generated/Ownership/Ownership.rs";
-
-/// Typed TypeScript projection of the ownership map.
-pub const TypeScript_Projection_Relative:&str =
-	"Element/Common/TypeScript/Generated/Ownership/Ownership.ts";
-
-/// Human-readable TOML map artifact; never parsed for build decisions.
+/// Canonical TOML ownership map artifact; never parsed for build decisions.
 pub const Map_Artifact_Relative:&str =
 	Common::Profile::Layout::Build::GeneratedOwnershipFile::Const;
 
@@ -137,6 +129,8 @@ pub fn Derived_Producer(Name:&str) -> &'static str {
 		"WaterEmitState" => "Water.Emit",
 
 		"ReactorConformanceCertificate" => "Mountain.ReactorConformance",
+
+		"GenerationRegistry" => "Maintain.Registry",
 
 		_ => "Store.Derived",
 	}

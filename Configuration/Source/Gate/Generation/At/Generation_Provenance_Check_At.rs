@@ -13,9 +13,14 @@
 /// `.rs`/`.ts`/`.md` output outside `Target/` carries the producer banner;
 /// section-spliced authored files are skipped.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-	let Ledger =
-		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+	Check(LandRoot, &crate::Registry::Ledger::Fn())
+}
 
+/// The generation provenance check over an explicit ledger view.
+pub fn Check(
+	LandRoot:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<(), String> {
 	for Row in &Ledger.Generators {
 		if Row.Status == "Retired" {
 			continue;

@@ -17,7 +17,8 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
 		return Ok(());
 	}
 
-	let Refresh = || -> Result<(), String> {
+
+	match (|| -> Result<(), String> {
 		M!((Retry(|| Store::Flow::Reducer::Run::Fn(Knowledge, "Cascade::Run"))) |> Context("verify cascade refresh"))?;
 
 		M!((Retry(|| Store::Flow::Reducer::Run::Fn(Knowledge, "Key::Collect"))) |> Context("verify keys refresh"))?;
@@ -27,9 +28,7 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
 		M!((Retry(|| Store::Interface::Boundary::Write(Knowledge, &Boundaries))) |> Context("verify boundary write"))?;
 
 		Ok(())
-	};
-
-	match Refresh() {
+	})() {
 		Ok(()) => Ok(()),
 
 		Err(Cause) if Locked(&Cause) => {

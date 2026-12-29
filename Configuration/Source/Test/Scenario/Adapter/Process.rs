@@ -6,14 +6,22 @@
 //!   success flag, bounded stdout/stderr text and elapsed milliseconds.
 //! - `Run(Program, Arguments, Working_Directory, Environment, Timeout)`: runs
 //!   one one-shot command through `Hosted::Process::Run::Block`, which owns the
-//!   deadline, bounded capture and whole-tree termination.
+//!   deadline, bounded capture and whole-tree termination. The specification
+//!   keeps `ClearEnvironment = false`, so `Environment` entries are added to
+//!   the inherited parent environment (one-shot Git fixtures and scenario
+//!   `process-run` steps rely on that additive behavior).
 //! - `Owned::Spawn(Name, Program, Arguments, Working_Directory, Environment,
-//!   Stdout_Log, Stderr_Log, Grace)`: launches one long-lived child with
-//!   explicit environment, working directory and arguments, redirects
-//!   stdout/stderr to the given run-scoped log files when provided (null
-//!   otherwise), attaches an owned `Hosted::Platform::Process::Lease` (Windows
-//!   kill-on-close job object; Unix process group) and holds it in the
-//!   process-wide `Hosted::Platform::Process::Registry` under `Name`.
+//!   Stdout_Log, Stderr_Log, Grace)`: launches one long-lived child with an
+//!   exclusive environment: `env_clear` removes the inherited parent
+//!   environment first and exactly the given `Environment` entries are
+//!   applied, so no parent variable (for example `Smoke`, `USER_DATA_PATH` or
+//!   `DebugREPL`) reaches the child unless the caller put it in the map. The
+//!   child also gets the explicit working directory and arguments,
+//!   stdout/stderr are redirected to the given run-scoped log files when
+//!   provided (null otherwise), an owned `Hosted::Platform::Process::Lease`
+//!   (Windows kill-on-close job object; Unix process group) is attached and
+//!   held in the process-wide `Hosted::Platform::Process::Registry` under
+//!   `Name`.
 //! - `Owned::Terminate`: releases the named lease (dropping it terminates the
 //!   whole tree), waits for the direct child and falls back to
 //!   `Hosted::Platform::Process::Terminate_Tree`; `Drop` calls it.
@@ -24,7 +32,9 @@
 //!
 //! - Long-lived children use `std::process::Command` for the spawn handle and
 //!   the `Hosted` lease for ownership; stdout/stderr are discarded unless the
-//!   caller names run-scoped log files.
+//!   caller names run-scoped log files. The spawner never reads the parent
+//!   environment or adds platform variables of its own: callers pass the
+//!   complete map.
 //! - A lease is in-process: another Maintain process is not coordinated here
 //!   (the external Node lease remains the cross-process owner).
 
@@ -132,6 +142,10 @@ impl Owned {
 		Grace:Duration,
 	) -> Result<Self, String> {
 		let mut Command = std::process::Command::new(Program);
+
+		// Owned children receive exactly the explicit map: clear inherited
+		// parent variables before applying it.
+		Command.env_clear();
 
 		Command.args(Arguments);
 

@@ -22,6 +22,11 @@
 //!   override) and `Build::Transaction::Mountain::Tauri::Configure_Tauri::Fn`
 //!   (the `tauri.conf.json` rewrite) both consume it, so the two cannot
 //!   disagree.
+//! - `Tauri_Environment::Fn(LandRoot, Environment)`: the one merge of the four
+//!   host keys (`TierSchemeAssets`, `Variant`, `Product`, `LandPreset`) from
+//!   the caller environment and the resolved product environment; the Tauri
+//!   configuration override, the package source and the verification manifest
+//!   all hand `Resolve` this same map.
 //! - `Server_Entry() -> String`: the `To` of the `Tauri-Server` row that places
 //!   `serve.js` - the bundled server entry path the runtime launcher probes.
 //!
@@ -37,6 +42,8 @@ pub mod Resource_Key;
 pub mod Workbench_Route;
 
 pub mod Resolve;
+
+pub mod Tauri_Environment;
 
 pub mod Server_Entry;
 

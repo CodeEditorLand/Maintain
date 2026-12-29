@@ -182,15 +182,6 @@ pub const Rules:&[Rule] = &[
 
 		Justification:"DTO derivation certificate alongside the generated typed DTO projections.",
 	},
-	Rule {
-		Pattern:"Element/Maintain/Model/Generation.json",
-
-		Class:Class::Legacy,
-
-		Owner:"Maintain.Codegen",
-
-		Justification:"Generation ledger registry (producer/source/outputs); fold rows into typed Rust tables or redb instead of a JSON registry.",
-	},
 ];
 
 /// Roots walked for `.json` artifacts outside `Element/**/Generated/**`.

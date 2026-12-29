@@ -1,23 +1,21 @@
-//! # Codegen::Output::Transport::Rust::Entry: render one entry as a Rust struct literal
+//! # Codegen::Output::Transport::Rust::Entry: render one entry as a compact Rust struct literal
 //!
 //! ## Contract
 //!
-//! - `Fn(Row:&Entry) -> TokenStream`: render one entry as a Rust struct literal
-//!   through `quote!`, spelling the `Kind`, `Direction`, `Wire`, `Priority` and
-//!   `Plane` variants from `AsStr`/`PriorityName`.
+//! - `Fn(Row:&Entry) -> TokenStream`: render one entry as a compact borrowed
+//!   struct literal through `quote!`, spelling the `Kind`, `Direction`, `Wire`,
+//!   `Priority` and `Plane` variants from `AsStr`/`PriorityName` and the
+//!   compact reference structs with `&'static str` literals.
 //!
 //! ## Limits
 //!
 //! - Does not validate the row; the model was validated before rendering.
 
-/// Render one entry as a Rust struct literal.
+/// Render one entry as a compact Rust struct literal.
 pub fn Fn(Row:&Entry) -> TokenStream {
+
 	let Shape = match Row.Shape.Source {
-		Common::Transport::Manifest::Entry::ShapeSource::None => {
-			quote! {
-				Common::Transport::Manifest::Entry::ShapeRef::None()
-			}
-		},
+		Common::Transport::Manifest::Entry::ShapeSource::None => quote! { None },
 
 		Source => {
 			let Name = &Row.Shape.Name;
@@ -27,13 +25,13 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 			let Source = format_ident!("{}", format!("{:?}", Source));
 
 			quote! {
-				Common::Transport::Manifest::Entry::ShapeRef::New(
-					#Name,
+				Some(CompactShape {
+					Name: #Name,
 
-					#SchemaID,
+					SchemaID: #SchemaID,
 
-					Common::Transport::Manifest::Entry::ShapeSource::#Source,
-				)
+					Source: ShapeSource::#Source,
+				})
 			}
 		},
 	};
@@ -45,11 +43,11 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 			let Interface = &Value.Interface;
 
 			quote! {
-				Some(Common::Transport::Manifest::Entry::ProxyRef::New(
-					#ID,
+				Some(CompactProxy {
+					ID: #ID,
 
-					#Interface,
-				))
+					Interface: #Interface,
+				})
 			}
 		},
 
@@ -64,13 +62,13 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 		let Function = &Row.Handler.Function;
 
 		quote! {
-			Common::Transport::Manifest::Entry::HandlerRef::New(
-				#Wire,
+			CompactHandler {
+				Wire: #Wire,
 
-				#Module,
+				Module: #Module,
 
-				#Function,
-			)
+				Function: #Function,
+			}
 		}
 	};
 
@@ -81,11 +79,11 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 			let Method = &Value.Method;
 
 			quote! {
-				Some(Common::Transport::Manifest::Entry::EffectClaimRef::New(
-					#Domain,
+				Some(CompactEffectClaim {
+					Domain: #Domain,
 
-					#Method,
-				))
+					Method: #Method,
+				})
 			}
 		},
 
@@ -96,9 +94,7 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 		Some(Value) => {
 			let ID = Value.AsStr();
 
-			quote! {
-				Some(Common::Transport::Manifest::Entry::ChannelID::New(#ID))
-			}
+			quote! { Some(#ID) }
 		},
 
 		None => quote! { None },
@@ -119,14 +115,14 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 	let Transports = super::Wires::Fn(&Row.Transports);
 
 	quote! {
-		Common::Transport::Manifest::Entry::Entry {
-			ID: String::from(#ID),
+		CompactEntry {
+			ID: #ID,
 
-			Kind: Common::Transport::Manifest::Entry::Kind::#Kind,
+			Kind: Kind::#Kind,
 
-			Direction: Common::Transport::Manifest::Entry::Direction::#Direction,
+			Direction: Direction::#Direction,
 
-			Wire: Common::Transport::Manifest::Entry::Wire::#Wire,
+			Wire: Wire::#Wire,
 
 			Shape: #Shape,
 
@@ -138,11 +134,9 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 
 			ChannelID: #ChannelID,
 
-			Cancellation: Common::Transport::Manifest::Entry::Cancellation::None(),
+			Priority: Priority::#Priority,
 
-			Priority: Common::IPC::Channel::Priority::Enum::#Priority,
-
-			Owner: Common::Transport::Manifest::Entry::Plane::#Owner,
+			Owner: Plane::#Owner,
 
 			Transports: #Transports,
 		}
@@ -150,5 +144,7 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 }
 
 use Common::Transport::Manifest::Entry::{Entry, PriorityName};
+
 use proc_macro2::TokenStream;
+
 use quote::{format_ident, quote};

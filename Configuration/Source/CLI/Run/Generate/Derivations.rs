@@ -130,7 +130,8 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			let mut Failures:Vec<String> = Vec::new();
 
 			for ID in Selected {
-				let Result = crate::Derivation::Catalog::Emit_One(
+
+				match crate::Derivation::Catalog::Emit_One(
 					ID, Machine, &LandRoot,
 				)
 				.unwrap_or_else(|| {
@@ -138,9 +139,7 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 						ID,
 						"registered domain disappeared from the catalog",
 					))
-				});
-
-				match Result {
+				}) {
 					Ok(Emitted) => {
 						let Changed =
 							Emitted.iter().filter(|Each| Each.Changed).count();
@@ -196,7 +195,8 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			let mut Stale:Vec<String> = Vec::new();
 
 			for ID in Selected {
-				let Result = crate::Derivation::Catalog::Check_One(
+
+				match crate::Derivation::Catalog::Check_One(
 					ID, Machine, &LandRoot,
 				)
 				.unwrap_or_else(|| {
@@ -204,9 +204,7 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 						ID,
 						"registered domain disappeared from the catalog",
 					))
-				});
-
-				match Result {
+				}) {
 					Ok(Problems) if Problems.is_empty() => {
 						println!("{ID}: current");
 					},

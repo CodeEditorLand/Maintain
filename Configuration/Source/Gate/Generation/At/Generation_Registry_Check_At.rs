@@ -11,9 +11,14 @@
 
 /// The generation registry check at an explicit root.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-	let Ledger =
-		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+	Check(LandRoot, &crate::Registry::Ledger::Fn())
+}
 
+/// The generation registry check over an explicit ledger view.
+pub fn Check(
+	LandRoot:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<(), String> {
 	if Ledger.Schema != "Land.Generation/1" {
 		return Err(format!(
 			"generation ledger schema `{}` is not `Land.Generation/1`",
@@ -23,7 +28,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 
 	let mut Owners:BBTreeMap<
 		&str,
-		&crate::Gate::Generation::Model::Generation_Owner::Struct,
+		&crate::Registry::Ledger::Owner::Struct,
 	> = BBTreeMap::new();
 
 	for Owner in &Ledger.Owners {
@@ -172,7 +177,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 			return Err(format!("generator `{}` is discovered twice", Each.ID));
 		}
 
-		let Rows:Vec<&crate::Gate::Generation::Model::Generation_Row::Struct> =
+		let Rows:Vec<&crate::Registry::Ledger::Row::Struct> =
 			Ledger.Generators.iter().filter(|Row| Row.ID == Each.ID).collect();
 
 		if Rows.len() != 1 {

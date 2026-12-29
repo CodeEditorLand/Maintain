@@ -2,8 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Build::Fn(Root) -> Manifest`: read `Generation.json` and compute every
-//!   entry from the current bytes on disk; retired generator rows are skipped.
+//! - `Build::Fn(Root) -> Manifest`: read the typed generation-ledger view
+//!   (`Registry::Ledger::Fn()`) and compute every entry from the current bytes
+//!   on disk; retired generator rows are skipped.
+//! - `Build_From(Root, &Ledger) -> Manifest`: the same over an explicit ledger
+//!   view.
 //! - `JSON::Fn(&Manifest) -> String`: deterministic pretty JSON with a trailing
 //!   newline, field order owned by the model structs.
 //! - `Rows(&Manifest) -> Vec<Row::Type>` projects the manifest header and every
@@ -131,8 +134,15 @@ fn Entry(
 
 /// Compute the manifest from the ledger and the current bytes on disk.
 pub fn Build(Root:&Path) -> Result<Manifest, String> {
-	let Ledger = crate::Gate::Generation::Discover::Generation_Read::Fn(Root)?;
+	Build_From(Root, &crate::Registry::Ledger::Fn())
+}
 
+/// Compute the manifest from an explicit ledger view and the current bytes on
+/// disk.
+pub fn Build_From(
+	Root:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<Manifest, String> {
 	let mut Generators:Vec<super::Model::Entry::Struct> = Vec::new();
 
 	for Row in &Ledger.Generators {

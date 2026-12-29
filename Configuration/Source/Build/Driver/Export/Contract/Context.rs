@@ -1,13 +1,20 @@
 //! # Build::Driver::Export::Contract::Context: The inputs one export handler reads: the profile, the knowledge store path,
 
-/// The inputs one export handler reads: the profile, the knowledge store path,
-/// the two pure rows the first two hooks digest, the Land root, the Rest
-/// program, the profile environment, the loaded configuration and the build
-/// arguments.
+/// The inputs one export handler reads: the profile, the resolved build plan,
+/// the knowledge store path, the two pure rows the first two hooks digest, the
+/// Land root, the Rest program, the profile environment, the loaded
+/// configuration and the build arguments.
 #[derive(Clone)]
 pub struct Struct {
-	/// The resolved profile name the plan runs for.
+	/// The resolved profile name the plan runs for (the base route profile;
+	/// the requested variation is carried by `Plan`).
 	pub Profile:String,
+
+	/// The canonical build plan the build CLI resolved for the requested
+	/// profile, including any `-reactor` variation and supplied variant
+	/// environment; the `package` hook stages exactly this plan. `None` only
+	/// in handler fixtures that never package.
+	pub Plan:Option<crate::Build::Resolution::Plan::Struct>,
 
 	/// The path to the knowledge store.
 	pub Knowledge:PathBuf,

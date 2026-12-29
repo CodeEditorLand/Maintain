@@ -33,14 +33,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen URISchemeRegistry";
 
-	let RustPath =
-		"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs";
 
-	let TypeScriptPath =
-		"Element/Common/TypeScript/Generated/URISchemeRegistry.ts";
 
 	let mut Changed = Emit::Write::Fn(
-		&LandRoot.join(RustPath),
+		&LandRoot.join("Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs"),
 		&RustText,
 		Producer,
 		DryRun,
@@ -49,7 +45,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
-		&LandRoot.join(TypeScriptPath),
+		&LandRoot.join("Element/Common/TypeScript/Generated/URISchemeRegistry.ts"),
 		&TypeScriptText,
 		Producer,
 		DryRun,
@@ -84,7 +80,10 @@ fn Render_Rust(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
 	Out
 }
 
-const TypeScriptPreamble:&str = r#"/**
+
+
+fn Render_TypeScript(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
+	let mut Out = String::from({ let Eliminated: &str = r#"/**
  * # URISchemeRegistry: generated URI-scheme, authority/path, handler and origin policy table
  *
  * Projected from `Common::URI::Scheme::Table` by `Maintain Codegen URISchemeRegistry`.
@@ -153,9 +152,41 @@ export interface URISchemeRow {
 }
 
 export const URISchemes: readonly URISchemeRow[] = [
-"#;
+"#; Eliminated });
 
-const TypeScriptSuffix:&str = r#"];
+	for Each in Rows {
+		let Capabilities = Each
+			.Capabilities
+			.iter()
+			.map(|Capability| format!("{:?}", Capability))
+			.collect::<Vec<_>>()
+			.join(", ");
+
+		let Origins = Each
+			.Origins
+			.iter()
+			.map(|Origin| format!("{:?}", Origin))
+			.collect::<Vec<_>>()
+			.join(", ");
+
+		Out.push_str(&format!(
+			"\t{{ Scheme: {:?}, Symbol: {:?}, Family: {:?}, Match: {:?}, Authority: {:?}, Path: {:?}, Owner: {:?}, Capabilities: [{}], Origins: [{}], Navigation: {:?}, Reserved: {}, Docs: {:?} }},\n",
+			Each.Scheme,
+			Each.Symbol,
+			format!("{:?}", Each.Family),
+			format!("{:?}", Each.Match),
+			format!("{:?}", Each.Authority),
+			format!("{:?}", Each.Path),
+			Each.Owner,
+			Capabilities,
+			Origins,
+			format!("{:?}", Each.Navigation),
+			Each.Reserved,
+			Each.Docs
+		));
+	}
+
+	Out.push_str({ let Eliminated: &str = r#"];
 
 const FindExact = (Scheme: string): URISchemeRow | undefined =>
 	URISchemes.find(
@@ -233,44 +264,7 @@ export const ValidateURISchemeAuthorityPath = (
 
 	return true;
 };
-"#;
-
-fn Render_TypeScript(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
-	let mut Out = String::from(TypeScriptPreamble);
-
-	for Each in Rows {
-		let Capabilities = Each
-			.Capabilities
-			.iter()
-			.map(|Capability| format!("{:?}", Capability))
-			.collect::<Vec<_>>()
-			.join(", ");
-
-		let Origins = Each
-			.Origins
-			.iter()
-			.map(|Origin| format!("{:?}", Origin))
-			.collect::<Vec<_>>()
-			.join(", ");
-
-		Out.push_str(&format!(
-			"\t{{ Scheme: {:?}, Symbol: {:?}, Family: {:?}, Match: {:?}, Authority: {:?}, Path: {:?}, Owner: {:?}, Capabilities: [{}], Origins: [{}], Navigation: {:?}, Reserved: {}, Docs: {:?} }},\n",
-			Each.Scheme,
-			Each.Symbol,
-			format!("{:?}", Each.Family),
-			format!("{:?}", Each.Match),
-			format!("{:?}", Each.Authority),
-			format!("{:?}", Each.Path),
-			Each.Owner,
-			Capabilities,
-			Origins,
-			format!("{:?}", Each.Navigation),
-			Each.Reserved,
-			Each.Docs
-		));
-	}
-
-	Out.push_str(TypeScriptSuffix);
+"#; Eliminated });
 
 	Out
 }

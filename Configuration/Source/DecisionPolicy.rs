@@ -17,9 +17,9 @@
 //!   are never re-emitted here.
 //! - RPC method ownership is NOT owned here. The single ownership artifact is
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
-//!   (`MainThreadMethodRows`, generated from
-//!   `Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json` by
-//!   `Maintain Codegen/Generator/MainThreadProtocol.rs`). Consumers of
+//!   (`MainThreadMethodRows`, generated from the typed policy owner
+//!   `Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol/Policy.rs`
+//!   by `Maintain Codegen/Generator/MainThreadProtocol.rs`). Consumers of
 //!   ownership read that artifact; do not add an ownership table here.
 //! - `Derive` implements `Hosted::Derivation::Domain`
 //!   (`Maintain.DecisionPolicy`, `decision-policy/3`) and `Validate_Fn`, which

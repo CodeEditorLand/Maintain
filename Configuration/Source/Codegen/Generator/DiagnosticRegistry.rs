@@ -27,21 +27,17 @@
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let TypeScriptText = Hosted::Diagnostic::CodeRegistry::Render_TypeScript();
 
-	let Producer = "Maintain Codegen DiagnosticRegistry";
 
-	let TypeScriptPath =
-		"Element/Common/TypeScript/Function/DiagnosticRegistry.ts";
 
-	let Changed = Emit::Write::Fn(
-		&LandRoot.join(TypeScriptPath),
+
+	Ok(Emit::Write::Fn(
+		&LandRoot.join("Element/Common/TypeScript/Function/DiagnosticRegistry.ts"),
 		&TypeScriptText,
-		Producer,
+		"Maintain Codegen DiagnosticRegistry",
 		DryRun,
 		None,
 	)?
-	.Changed;
-
-	Ok(Changed)
+	.Changed)
 }
 
 use std::path::Path;

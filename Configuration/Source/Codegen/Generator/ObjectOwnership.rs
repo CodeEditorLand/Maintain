@@ -41,14 +41,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen ObjectOwnership";
 
-	let RustPath =
-		"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs";
 
-	let TypeScriptPath =
-		"Element/Common/TypeScript/Generated/ObjectOwnership.ts";
 
 	let mut Changed = Emit::Write::Fn(
-		&LandRoot.join(RustPath),
+		&LandRoot.join("Element/Common/Configuration/Source/Generated/ObjectOwnership.rs"),
 		&RustText,
 		Producer,
 		DryRun,
@@ -57,7 +53,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
-		&LandRoot.join(TypeScriptPath),
+		&LandRoot.join("Element/Common/TypeScript/Generated/ObjectOwnership.ts"),
 		&TypeScriptText,
 		Producer,
 		DryRun,
@@ -77,16 +73,14 @@ pub fn Verify_Runtime_Registries(
 ) -> Type<()> {
 	for Row in Rows {
 		for Registry in Row.Runtime_Registries {
-			let At = LandRoot.join(Registry.Path);
 
-			let Text = std::fs::read_to_string(&At).map_err(|Error| {
+
+			if !std::fs::read_to_string(&LandRoot.join(Registry.Path)).map_err(|Error| {
 				Enum::Manifest(format!(
 					"object-ownership runtime registry {}: {Error}",
 					Registry.Path
 				))
-			})?;
-
-			if !Text.contains(Registry.Symbol) {
+			})?.contains(Registry.Symbol) {
 				return Err(Enum::Manifest(format!(
 					"object-ownership runtime registry {} does not contain symbol `{}`",
 					Registry.Path, Registry.Symbol

@@ -52,8 +52,8 @@ const Owner_Files:&[&str] = &[
 const Baseline:&[(&str, usize, &str)] = &[
 	(
 		"Element/Cocoon",
-		45,
-		"build-configuration JS cannot import the generated TypeScript accessor; NODE_ENV define/fold reads, Smoke.mjs and the Configuration mirrors await follow-up",
+		36,
+		"blocked process.env assignments await a generated write helper; NODE_ENV define/fold reads, Smoke.mjs, documentation-comment and define-key hits and the Configuration mirrors await follow-up",
 	),
 	(
 		"Element/Grove",
@@ -67,7 +67,7 @@ const Baseline:&[(&str, usize, &str)] = &[
 	),
 	(
 		"Element/Mountain",
-		90,
+		76,
 		"remaining host/runtime reads including active-lane DebugREPL, MountainIPCInvoke and Setup files await follow-up",
 	),
 	(
@@ -83,7 +83,7 @@ const Baseline:&[(&str, usize, &str)] = &[
 	(
 		"Element/Wind",
 		2,
-		"preload process-environment object read and assignment await a generated all-environment/write helper",
+		"preload local process shim environment read cannot use the global generated ReadEnvironment(); the shim read and the process.env assignment await a generated shim/write helper",
 	),
 	("Substrate/Fact", 1, "proc-macro crate without a Hosted dependency"),
 	("Substrate/Factory", 1, "Lexeme crate without a Hosted dependency"),

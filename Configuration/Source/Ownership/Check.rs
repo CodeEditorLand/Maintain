@@ -13,10 +13,15 @@
 //! - `Fn(Root) -> Result<(), String>`: fail with every finding rendered in
 //!   deterministic order; pass when every remaining finding is accepted by the
 //!   shrink-only `Ratchet` baseline, and block every new finding.
-//! - `Findings(Root) -> Result<Vec<Finding>, String>`: the typed finding list.
+//! - `Findings(Root) -> Result<Vec<Finding>, String>`: the typed finding list
+//!   from the typed generation-ledger view (`Registry::Ledger::Fn()`).
+//! - `Findings_From(Root, &Ledger)`: the typed finding list over an explicit
+//!   ledger view.
 //! - `Blocking(Root) -> Result<Vec<Finding>, String>`: findings outside the
 //!   legacy ratchet; only these fail the gate.
 //! - `Validate(Options) -> Report`: adapter for `Validate::Registry::All`.
+//! - `Fn_From`, `Blocking_From` and `Validate_From`: the same over an explicit
+//!   ledger view.
 //! - `MUST` never stop at the first finding and never write.
 //!
 //! ## Limits
@@ -185,14 +190,31 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 
 /// Return the ownership findings for one root.
 pub fn Findings(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
-	let Map = super::Collect::Build(Root)?;
+	Findings_From(Root, &crate::Registry::Ledger::Fn())
+}
+
+/// Return the ownership findings for one root over an explicit ledger view.
+pub fn Findings_From(
+	Root:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<Vec<super::Model::Finding>, String> {
+	let Map = super::Collect::Build_From(Root, Ledger)?;
 
 	Ok(Map.Findings)
 }
 
 /// Return every ownership finding outside the accepted legacy ratchet.
 pub fn Blocking(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
-	Ok(Findings(Root)?
+	Blocking_From(Root, &crate::Registry::Ledger::Fn())
+}
+
+/// Return every ownership finding outside the accepted legacy ratchet over an
+/// explicit ledger view.
+pub fn Blocking_From(
+	Root:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<Vec<super::Model::Finding>, String> {
+	Ok(Findings_From(Root, Ledger)?
 		.into_iter()
 		.filter(|Each| !super::Ratchet::Accepts_Finding(Each))
 		.collect())
@@ -201,7 +223,15 @@ pub fn Blocking(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
 /// Fail with every new ownership finding; accepted legacy findings stay
 /// visible in `Findings`/`Validate` as ratcheted warnings.
 pub fn Fn(Root:&Path) -> Result<(), String> {
-	let Findings = Blocking(Root)?;
+	Fn_From(Root, &crate::Registry::Ledger::Fn())
+}
+
+/// Fail with every new ownership finding over an explicit ledger view.
+pub fn Fn_From(
+	Root:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<(), String> {
+	let Findings = Blocking_From(Root, Ledger)?;
 
 	if Findings.is_empty() {
 		return Ok(());
@@ -224,11 +254,19 @@ pub fn Fn(Root:&Path) -> Result<(), String> {
 pub fn Validate(
 	Options:&crate::Validate::Options::Struct,
 ) -> crate::Validate::Report::Report {
+	Validate_From(Options, &crate::Registry::Ledger::Fn())
+}
+
+/// Run the ownership validator over an explicit ledger view.
+pub fn Validate_From(
+	Options:&crate::Validate::Options::Struct,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> crate::Validate::Report::Report {
 	let Root = Options.Root_Path();
 
 	let mut Report = crate::Validate::Report::Report::New("ownership");
 
-	match super::Collect::Build(&Root) {
+	match super::Collect::Build_From(&Root, Ledger) {
 		Err(Error) => Report.Error("build ownership map", &Error),
 
 		Ok(Map) => {

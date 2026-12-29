@@ -9,8 +9,11 @@
 //!
 //! - Constants and pure predicates only.
 
-/// Authored generation ledger, relative to the Land root.
-pub const Ledger_Relative:&str = "Element/Maintain/Model/Generation.json";
+/// Published generation-ledger rows in the derived store, relative to the Land
+/// root. The typed `Registry` tables are the single owner; these rows are the
+/// projection cross-Element consumers read.
+pub const Ledger_Relative:&str =
+	"Target/Knowledge.redb#DerivedGenerationRegistry";
 
 /// Computed provenance manifest rows in the derived store.
 pub const Manifest_Relative:&str =

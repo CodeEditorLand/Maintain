@@ -9,12 +9,14 @@
 //! ## Limits
 //!
 //! - Fixture tests cover the ownership logic only; they do not run the real
-//!   generators or compile the emitted projections.
+//!   generators or compile the emitted projection.
 
 use std::path::PathBuf;
 
 struct Fixture {
 	Root:PathBuf,
+
+	View:LibraryMaintain::Registry::Ledger::Struct,
 }
 
 impl Fixture {
@@ -26,7 +28,7 @@ impl Fixture {
 
 		std::fs::create_dir_all(&Root).unwrap();
 
-		Fixture { Root }
+		Fixture { Root, View:LibraryMaintain::Registry::Ledger::Struct::default() }
 	}
 
 	fn Write(&self, Relative:&str, Text:&str) {
@@ -39,25 +41,19 @@ impl Fixture {
 		std::fs::write(At, Text).unwrap();
 	}
 
-	fn Ledger(&self, Producers:&[String]) {
-		let Text = format!(
-			"{{\"Schema\":\"Land.Generation/1\",\"Owners\":[],\"Generators\":[{}],\"Artifacts\":[]}}",
-			Producers.join(",")
-		);
+	fn Ledger(&mut self, Producers:&[LibraryMaintain::Registry::Ledger::Row::Struct]) {
+		self.View = LibraryMaintain::Registry::Ledger::Struct {
+			Schema:String::from("Land.Generation/1"),
 
-		self.Write("Element/Maintain/Model/Generation.json", &Text);
+			Generators:Producers.to_vec(),
+
+			..Default::default()
+		};
 	}
 }
 
 impl Drop for Fixture {
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
-}
-
-fn Quoted(Items:&[&str]) -> String {
-	let Parts:Vec<String> =
-		Items.iter().map(|Each| format!("\"{Each}\"")).collect();
-
-	Parts.join(",")
 }
 
 fn Generator(
@@ -70,23 +66,53 @@ fn Generator(
 	Inputs:&[&str],
 
 	Outputs:&[&str],
-) -> String {
-	format!(
-		"{{\"ID\":\"{ID}\",\"Owner\":\"{Owner}\",\"Producer\":\"Maintain Test\",\"Source\":\"{Source}\",\"Version\":\"1\",\"Schema\":\"Land.Test/1\",\"Certificate\":\"\",\"Regen\":\"cargo run -q -p Maintain -- Test\",\"Policy\":\"CheckedIn\",\"Status\":\"Registered\",\"Model\":\"test\",\"Inputs\":[{}],\"Outputs\":[{}],\"Renderer\":\"Raw\",\"Effect\":\"test\",\"Gate\":\"Test\"}}",
-		Quoted(Inputs),
-		Quoted(Outputs)
-	)
+) -> LibraryMaintain::Registry::Ledger::Row::Struct {
+	LibraryMaintain::Registry::Ledger::Row::Struct {
+		ID:ID.to_string(),
+
+		Owner:Owner.to_string(),
+
+		Producer:String::from("Maintain Test"),
+
+		Source:Source.to_string(),
+
+		Version:String::from("1"),
+
+		Schema:String::from("Land.Test/1"),
+
+		Regen:String::from("cargo run -q -p Maintain -- Test"),
+
+		Policy:String::from("CheckedIn"),
+
+		CertificatePolicy:String::from("GateOnly"),
+
+		Status:String::from("Registered"),
+
+		Model:String::from("test"),
+
+		Inputs:Inputs.iter().map(|Each| (*Each).to_string()).collect(),
+
+		Outputs:Outputs.iter().map(|Each| (*Each).to_string()).collect(),
+
+		Renderer:String::from("Raw"),
+
+		Effect:String::from("test"),
+
+		Gate:String::from("Test"),
+
+		..Default::default()
+	}
 }
 
 #[test]
 fn Build_Maps_Declared_Artifact_To_Producer_Owner_And_Consumers() {
-	let Fixture = Fixture::New("declared");
+	let mut Fixture = Fixture::New("declared");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
 		"Maintain.Test.Generator",
 		"Element/Maintain/Configuration/Source/Generator.rs",
-		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Maintain/Configuration/Source/Registry.rs"],
 		&["Element/Sky/Source/Generated/Alpha.ts"],
 	)]);
 
@@ -100,7 +126,7 @@ fn Build_Maps_Declared_Artifact_To_Producer_Owner_And_Consumers() {
 		"export const Alpha = 1;\n",
 	);
 
-	let Map = super::Collect::Build(&Fixture.Root).unwrap();
+	let Map = super::Collect::Build_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	let Row = Map
 		.Artifacts
@@ -129,7 +155,7 @@ fn Build_Maps_Declared_Artifact_To_Producer_Owner_And_Consumers() {
 
 #[test]
 fn Check_Refuses_Artifact_Without_Producer() {
-	let Fixture = Fixture::New("unowned");
+	let mut Fixture = Fixture::New("unowned");
 
 	Fixture.Ledger(&[]);
 
@@ -138,7 +164,7 @@ fn Check_Refuses_Artifact_Without_Producer() {
 		"export const Orphan = 1;\n",
 	);
 
-	let Findings = super::Check::Findings(&Fixture.Root).unwrap();
+	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(Findings.iter().any(|Each| {
 		Each.Kind == super::Contract::Finding_Artifact_Without_Producer
@@ -148,13 +174,13 @@ fn Check_Refuses_Artifact_Without_Producer() {
 
 #[test]
 fn Check_Refuses_Internal_JSON() {
-	let Fixture = Fixture::New("json");
+	let mut Fixture = Fixture::New("json");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
 		"Maintain.Test.JSON",
 		"Element/Maintain/Configuration/Source/Generator.rs",
-		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Maintain/Configuration/Source/Registry.rs"],
 		&["Element/Common/Configuration/Source/Generated/Data.json"],
 	)]);
 
@@ -168,7 +194,7 @@ fn Check_Refuses_Internal_JSON() {
 		"{}\n",
 	);
 
-	let Findings = super::Check::Findings(&Fixture.Root).unwrap();
+	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(Findings.iter().any(|Each| {
 		Each.Kind == super::Contract::Finding_Internal_JSON
@@ -179,13 +205,13 @@ fn Check_Refuses_Internal_JSON() {
 
 #[test]
 fn Check_Refuses_Write_Outside_Owned_Path() {
-	let Fixture = Fixture::New("write");
+	let mut Fixture = Fixture::New("write");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
 		"Maintain.Test.Writer",
 		"Element/Maintain/Configuration/Source/Writer.rs",
-		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Maintain/Configuration/Source/Registry.rs"],
 		&["Element/Sky/Source/Generated/Declared.rs"],
 	)]);
 
@@ -200,7 +226,7 @@ fn Check_Refuses_Write_Outside_Owned_Path() {
 		"pub const Declared:usize = 1;\n",
 	);
 
-	let Findings = super::Check::Findings(&Fixture.Root).unwrap();
+	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(Findings.iter().any(|Each| {
 		Each.Kind == super::Contract::Finding_Write_Outside_Owned_Path
@@ -211,13 +237,13 @@ fn Check_Refuses_Write_Outside_Owned_Path() {
 
 #[test]
 fn Check_Refuses_Consumer_Read_Undeclared() {
-	let Fixture = Fixture::New("consumer");
+	let mut Fixture = Fixture::New("consumer");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
 		"Maintain.Test.Generator",
 		"Element/Maintain/Configuration/Source/Generator.rs",
-		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Maintain/Configuration/Source/Registry.rs"],
 		&["Element/Sky/Source/Generated/Shared.ts"],
 	)]);
 
@@ -237,7 +263,7 @@ fn Check_Refuses_Consumer_Read_Undeclared() {
 		 \"Element/Sky/Source/Generated/Shared.ts\");\n",
 	);
 
-	let Findings = super::Check::Findings(&Fixture.Root).unwrap();
+	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(Findings.iter().any(|Each| {
 		Each.Kind == super::Contract::Finding_Consumer_Read_Undeclared
@@ -248,14 +274,14 @@ fn Check_Refuses_Consumer_Read_Undeclared() {
 
 #[test]
 fn Check_Accepts_Consumer_Declared_Through_Inputs() {
-	let Fixture = Fixture::New("consumer-declared");
+	let mut Fixture = Fixture::New("consumer-declared");
 
 	Fixture.Ledger(&[
 		Generator(
 			"Water",
 			"Water.Test.Generator",
 			"Element/Maintain/Configuration/Source/Generator.rs",
-			&["Element/Maintain/Model/Generation.json"],
+			&["Element/Maintain/Configuration/Source/Registry.rs"],
 			&["Element/Sky/Source/Generated/Shared.ts"],
 		),
 		Generator(
@@ -283,7 +309,7 @@ fn Check_Accepts_Consumer_Declared_Through_Inputs() {
 		"export const Shared = 1;\n",
 	);
 
-	let Findings = super::Check::Findings(&Fixture.Root).unwrap();
+	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(!Findings.iter().any(|Each| {
 		Each.Kind == super::Contract::Finding_Consumer_Read_Undeclared
@@ -292,13 +318,13 @@ fn Check_Accepts_Consumer_Declared_Through_Inputs() {
 
 #[test]
 fn Render_Is_Deterministic_And_Typed() {
-	let Fixture = Fixture::New("render");
+	let mut Fixture = Fixture::New("render");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
 		"Maintain.Test.Generator",
 		"Element/Maintain/Configuration/Source/Generator.rs",
-		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Maintain/Configuration/Source/Registry.rs"],
 		&["Element/Sky/Source/Generated/Alpha.rs"],
 	)]);
 
@@ -312,25 +338,11 @@ fn Render_Is_Deterministic_And_Typed() {
 		"pub const Alpha:usize = 1;\n",
 	);
 
-	let Map = super::Collect::Build(&Fixture.Root).unwrap();
-
-	let Rust = super::Render::Rust(&Map).unwrap();
-
-	let TypeScript = super::Render::TypeScript(&Map).unwrap();
+	let Map = super::Collect::Build_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	let TOML = super::Render::TOML(&Map).unwrap();
 
-	assert_eq!(Rust, super::Render::Rust(&Map).unwrap());
-
-	assert_eq!(TypeScript, super::Render::TypeScript(&Map).unwrap());
-
 	assert_eq!(TOML, super::Render::TOML(&Map).unwrap());
-
-	assert!(Rust.contains("pub static Artifacts:&[Artifact]"));
-
-	assert!(Rust.contains("Land.Ownership/1"));
-
-	assert!(TypeScript.contains("OwnershipArtifacts"));
 
 	assert!(TOML.contains("Schema = \"Land.Ownership/1\""));
 
@@ -339,13 +351,13 @@ fn Render_Is_Deterministic_And_Typed() {
 
 #[test]
 fn Emit_Writes_Only_Changed_Projections() {
-	let Fixture = Fixture::New("emit");
+	let mut Fixture = Fixture::New("emit");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
 		"Maintain.Test.Generator",
 		"Element/Maintain/Configuration/Source/Generator.rs",
-		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Maintain/Configuration/Source/Registry.rs"],
 		&["Element/Sky/Source/Generated/Alpha.rs"],
 	)]);
 
@@ -361,21 +373,35 @@ fn Emit_Writes_Only_Changed_Projections() {
 
 	let First = super::Emit::Fn(&Fixture.Root).unwrap();
 
-	assert_eq!(First.len(), 3);
-
-	assert!(
-		Fixture.Root.join(super::Contract::Rust_Projection_Relative).is_file()
+	assert_eq!(
+		First,
+		vec![super::Contract::Map_Artifact_Relative.to_string()]
 	);
 
-	assert!(
-		Fixture
-			.Root
-			.join(super::Contract::TypeScript_Projection_Relative)
-			.is_file()
-	);
+	let Map = super::Collect::Build(&Fixture.Root).unwrap();
+
+	let Texts = super::Emit::Texts(&Map).unwrap();
+
+	assert_eq!(Texts.len(), 1);
+
+	assert_eq!(Texts[0].0, super::Contract::Map_Artifact_Relative);
 
 	assert!(
 		Fixture.Root.join(super::Contract::Map_Artifact_Relative).is_file()
+	);
+
+	assert!(
+		!Fixture
+			.Root
+			.join("Element/Maintain/Configuration/Generated/Ownership/Ownership.rs")
+			.exists()
+	);
+
+	assert!(
+		!Fixture
+			.Root
+			.join("Element/Common/TypeScript/Generated/Ownership/Ownership.ts")
+			.exists()
 	);
 
 	let Second = super::Emit::Fn(&Fixture.Root).unwrap();
@@ -389,23 +415,23 @@ fn Emit_Writes_Only_Changed_Projections() {
 
 #[test]
 fn Check_Blocks_Declared_Internal_JSON_And_New_Orphan() {
-	let Fixture = Fixture::New("internal-json-blocking");
+	let mut Fixture = Fixture::New("internal-json-blocking");
 
-	Declared_JSON(&Fixture);
+	Declared_JSON(&mut Fixture);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/NewOrphan.ts",
 		"export const NewOrphan = 1;\n",
 	);
 
-	let Findings = super::Check::Findings(&Fixture.Root).unwrap();
+	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(Findings.iter().any(|Each| {
 		Each.Kind == super::Contract::Finding_Internal_JSON
 			&& Each.Path == INTERNAL_JSON_PATH
 	}));
 
-	let Blocking = super::Check::Blocking(&Fixture.Root).unwrap();
+	let Blocking = super::Check::Blocking_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(
 		Blocking.iter().any(|Each| Each.Path == INTERNAL_JSON_PATH),
@@ -416,7 +442,7 @@ fn Check_Blocks_Declared_Internal_JSON_And_New_Orphan() {
 		Each.Path == "Element/Sky/Source/Generated/NewOrphan.ts"
 	}));
 
-	let Error = super::Check::Fn(&Fixture.Root).unwrap_err();
+	let Error = super::Check::Fn_From(&Fixture.Root, &Fixture.View).unwrap_err();
 
 	assert!(Error.contains(INTERNAL_JSON_PATH));
 
@@ -425,13 +451,13 @@ fn Check_Blocks_Declared_Internal_JSON_And_New_Orphan() {
 
 #[test]
 fn Check_Allows_Clean_Declared_Projections() {
-	let Fixture = Fixture::New("clean");
+	let mut Fixture = Fixture::New("clean");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
 		"Maintain.Test.Generator",
 		"Element/Maintain/Configuration/Source/Generator.rs",
-		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Maintain/Configuration/Source/Registry.rs"],
 		&["Element/Sky/Source/Generated/Alpha.ts"],
 	)]);
 
@@ -445,20 +471,20 @@ fn Check_Allows_Clean_Declared_Projections() {
 		"export const Alpha = 1;\n",
 	);
 
-	let Findings = super::Check::Findings(&Fixture.Root).unwrap();
+	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(Findings.is_empty(), "findings: {Findings:?}");
 
-	assert!(super::Check::Blocking(&Fixture.Root).unwrap().is_empty());
+	assert!(super::Check::Blocking_From(&Fixture.Root, &Fixture.View).unwrap().is_empty());
 
-	assert!(super::Check::Fn(&Fixture.Root).is_ok());
+	assert!(super::Check::Fn_From(&Fixture.Root, &Fixture.View).is_ok());
 }
 
 #[test]
 fn Validate_Reports_Internal_JSON_As_Error_Without_Ratchet() {
-	let Fixture = Fixture::New("validate-json");
+	let mut Fixture = Fixture::New("validate-json");
 
-	Declared_JSON(&Fixture);
+	Declared_JSON(&mut Fixture);
 
 	let Options = crate::Validate::Options::Struct {
 		Root:Some(Fixture.Root.clone()),
@@ -466,7 +492,7 @@ fn Validate_Reports_Internal_JSON_As_Error_Without_Ratchet() {
 		..Default::default()
 	};
 
-	let Report = super::Check::Validate(&Options);
+	let Report = super::Check::Validate_From(&Options, &Fixture.View);
 
 	assert!(Report.Results.iter().any(|Each| {
 		Each.Level == crate::Validate::Report::Level::Error
@@ -481,13 +507,13 @@ fn Validate_Reports_Internal_JSON_As_Error_Without_Ratchet() {
 
 #[test]
 fn Write_Reference_Resolves_Source_Relative_Literal_To_Declared_Output() {
-	let Fixture = Fixture::New("relative-write");
+	let mut Fixture = Fixture::New("relative-write");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
 		"Maintain.Test.Relative",
 		"Element/Maintain/Configuration/Source/Writer.rs",
-		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Maintain/Configuration/Source/Registry.rs"],
 		&["Element/Maintain/Configuration/Source/Generated/Alpha.rs"],
 	)]);
 
@@ -501,7 +527,7 @@ fn Write_Reference_Resolves_Source_Relative_Literal_To_Declared_Output() {
 		"pub const Alpha:usize = 1;\n",
 	);
 
-	let Findings = super::Check::Findings(&Fixture.Root).unwrap();
+	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(
 		!Findings.iter().any(|Each| {
@@ -513,13 +539,13 @@ fn Write_Reference_Resolves_Source_Relative_Literal_To_Declared_Output() {
 
 #[test]
 fn Write_Reference_Refuses_Source_Relative_Literal_Outside_Owned_Paths() {
-	let Fixture = Fixture::New("relative-write-drift");
+	let mut Fixture = Fixture::New("relative-write-drift");
 
 	Fixture.Ledger(&[Generator(
 		"Maintain",
 		"Maintain.Test.Relative",
 		"Element/Maintain/Configuration/Source/Writer.rs",
-		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Maintain/Configuration/Source/Registry.rs"],
 		&["Element/Maintain/Configuration/Source/Generated/Alpha.rs"],
 	)]);
 
@@ -533,7 +559,7 @@ fn Write_Reference_Refuses_Source_Relative_Literal_Outside_Owned_Paths() {
 		"pub const Alpha:usize = 1;\n",
 	);
 
-	let Findings = super::Check::Findings(&Fixture.Root).unwrap();
+	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(Findings.iter().any(|Each| {
 		Each.Kind == super::Contract::Finding_Write_Outside_Owned_Path
@@ -567,12 +593,12 @@ const INTERNAL_JSON_PATH:&str =
 
 /// One declared internal JSON output fixture; it must now block because the
 /// shrink-only ratchet is empty.
-fn Declared_JSON(Fixture:&Fixture) {
+fn Declared_JSON(Fixture:&mut Fixture) {
 	Fixture.Ledger(&[Generator(
 		"Mountain",
 		"Mountain.Test.InternalJSON",
 		"Element/Maintain/Configuration/Source/Generator.rs",
-		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Maintain/Configuration/Source/Registry.rs"],
 		&[INTERNAL_JSON_PATH],
 	)]);
 

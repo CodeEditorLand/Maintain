@@ -138,9 +138,8 @@ impl Plan {
 			return Ok(Plan::Skipped(Skip::Server_Host));
 		}
 
-		let Sky = Base.join("../Sky/Target");
 
-		if !Sky.is_dir() {
+		if !Base.join("../Sky/Target").is_dir() {
 			return Ok(Plan::Skipped(Skip::No_Sky_Target));
 		}
 
@@ -389,22 +388,20 @@ pub(crate) fn Copy_File(
 
 	let Temp = Temp_Sibling(Dest);
 
-	let Staged = (|| -> io::Result<()> {
+
+	if let Err(Error) = (|| -> io::Result<()> {
 		std::fs::copy(Source, &Temp)?;
 
 		// Preserve the source mtime explicitly so the next run's
 		// size+mtime gate skips this file on every platform, not only where
 		// `fs::copy` happens to preserve timestamps.
 		if let Some(Modified) = Source_Modified {
-			let Handle = std::fs::OpenOptions::new().write(true).open(&Temp)?;
 
-			Handle.set_modified(Modified)?;
+			std::fs::OpenOptions::new().write(true).open(&Temp)?.set_modified(Modified)?;
 		}
 
 		Ok(())
-	})();
-
-	if let Err(Error) = Staged {
+	})() {
 		let _ = std::fs::remove_file(&Temp);
 
 		return Err(io::Error::new(
@@ -499,9 +496,8 @@ mod Tests {
 
 		let Target = Root.join("out");
 
-		let First = Copy_File(&Source, &Dest, &Target).expect("first copy");
 
-		assert_eq!(First, Copy_Outcome::Copied { Bytes:3 });
+		assert_eq!(Copy_File(&Source, &Dest, &Target).expect("first copy"), Copy_Outcome::Copied { Bytes:3 });
 
 		assert_eq!(std::fs::read_to_string(&Dest).expect("dest"), "one");
 
@@ -513,9 +509,8 @@ mod Tests {
 
 		assert_eq!(Dest_Mtime, Source_Mtime, "copy preserves the source mtime");
 
-		let Second = Copy_File(&Source, &Dest, &Target).expect("second copy");
 
-		assert_eq!(Second, Copy_Outcome::Skipped { Bytes:3 });
+		assert_eq!(Copy_File(&Source, &Dest, &Target).expect("second copy"), Copy_Outcome::Skipped { Bytes:3 });
 
 		assert_eq!(
 			std::fs::metadata(&Dest).expect("dst").modified().expect("mtime"),
@@ -537,9 +532,8 @@ mod Tests {
 		// A changed source (different bytes/length) replaces the destination.
 		std::fs::write(&Source, "two-longer").expect("rewrite source");
 
-		let Third = Copy_File(&Source, &Dest, &Target).expect("third copy");
 
-		assert_eq!(Third, Copy_Outcome::Copied { Bytes:10 });
+		assert_eq!(Copy_File(&Source, &Dest, &Target).expect("third copy"), Copy_Outcome::Copied { Bytes:10 });
 
 		assert_eq!(std::fs::read_to_string(&Dest).expect("dest"), "two-longer");
 

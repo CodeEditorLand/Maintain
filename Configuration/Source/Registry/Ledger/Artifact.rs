@@ -1,21 +1,17 @@
-//! # Gate::Generation::Model::Generation_Artifact: One declared generated-artifact family in `Element/Maintain/Model/Generation.json`.
+//! # Registry::Ledger::Artifact: one declared artifact family in the generation-ledger view
 //!
 //! ## Contract
 //!
-//! - `Struct`: One declared generated-artifact family that is not discovered
-//!   from the Codegen/Mountain/Water/Exchange generator scans (for example
-//!   `Maintain.Derive.FactKeys`, `Maintain.KnowledgeDCE`, `Maintain.Template`,
-//!   `Maintain.Tools.TauriSurface`, `Rest.Fact.TauriConfig`).
-//! - `MUST` carry the same provenance columns as a generator row: `Version`,
-//!   `Schema`, `Certificate`, `Regen` and `Policy`.
+//! - `Struct`: one declared generated-artifact family of the
+//!   `Land.Generation/1` ledger that is not discovered from a generator scan.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::Model`; the parent module owns the shared
-//!   contract.
+//! - A view row only; `Registry::Derivations()`/`Other_Artifacts()` own the
+//!   source tables.
 
-/// One declared generated-artifact family in `Generation.json`.
-#[derive(Debug, Clone, Deserialize)]
+/// One declared generated-artifact family of the generation-ledger view.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Struct {
 	/// Stable artifact-family id (`<Domain>.<Surface>.<Name>`).
 	pub ID:String,
@@ -36,7 +32,6 @@ pub struct Struct {
 	pub Schema:String,
 
 	/// Independent freshness certificate path, or empty when none exists.
-	#[serde(default)]
 	pub Certificate:String,
 
 	/// Source-of-truth inputs: repository-relative files, directories or
@@ -53,12 +48,8 @@ pub struct Struct {
 	pub Policy:String,
 
 	/// Explicit coverage policy: `Canonical`, `GateOnly` or `DirectiveOnly`.
-	#[serde(default)]
 	pub CertificatePolicy:String,
 
 	/// Gate or validator that owns this family's semantic freshness.
-	#[serde(default)]
 	pub Gate:String,
 }
-
-use serde::Deserialize;

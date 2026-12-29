@@ -43,9 +43,8 @@
 //!
 //! - One leaf of `Gate::Check::Surface`; the parent module owns the shared
 //!   contract.
-//! - Does not inspect packaged artefacts or the `.notes` build matrix script;
-//!   packaging is checked from the canonical shell classification and the
-//!   generated descriptor mapping.
+//! - Does not inspect packaged artefacts; packaging is checked from the
+//!   canonical shell classification and the generated descriptor mapping.
 //! - Tauri capability/plugin facts are global to the Tauri host, so their
 //!   failure lists every Tauri-shell profile rather than repeating the same
 //!   error per profile silently.

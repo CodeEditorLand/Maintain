@@ -24,7 +24,10 @@
 //!   hand-off is emitted.
 //! - `Derive::Domain` (`Maintain.FeatureCore`, version `feature-core/3`) emits
 //!   the generated Mountain runtime table (`Generated/FeatureCore/Manifest.rs`,
-//!   including the typed `Runtime` capability API), the generated Common
+//!   with one `FeatureDef` row per registry feature, compact per-profile
+//!   `Enabled`/`Inactive` indices and the `Features(Profile)` /
+//!   `Defines(Profile)` resolvers plus the typed `Runtime` capability API),
+//!   the generated Common
 //!   TypeScript runtime capability API
 //!   (`Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`), the Sky
 //!   defines compatibility re-export (`Generated/FeatureCore/Defines.ts`) and

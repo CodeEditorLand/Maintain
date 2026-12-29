@@ -15,9 +15,14 @@
 /// sources named in the ledger's `SpliceAllow`, every allowlist entry must
 /// name a registered generator source, and every other source is refused.
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
-	let Ledger =
-		crate::Gate::Generation::Discover::Generation_Read::Fn(LandRoot)?;
+	Check(LandRoot, &crate::Registry::Ledger::Fn())
+}
 
+/// The generation splice check over an explicit ledger view.
+pub fn Check(
+	LandRoot:&Path,
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> Result<(), String> {
 	const Patterns:[&str; 4] =
 		["format!(", ".push_str(", ".replace(", ".find("];
 

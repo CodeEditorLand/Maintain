@@ -260,7 +260,8 @@ fn Tauri_Stage_Source(
 		crate::Build::Resolution::Plan::Fn(&Root(), "debug-bundled", &[])
 			.expect("debug-bundled plan");
 
-	let Source = Package_Source {
+
+	(Package_Source {
 		Land_Root:Land.display().to_string(),
 
 		Build_Kind:String::from("product"),
@@ -333,9 +334,7 @@ fn Tauri_Stage_Source(
 		Test:None,
 
 		Notes:vec![String::from(Name)],
-	};
-
-	(Source, Plan)
+	}, Plan)
 }
 
 /// A minimal Rest package source rooted at `<Temp>/land` with the Rest tree and
@@ -705,7 +704,9 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 
 #[test]
 fn Parses_Legacy_Manifest_Without_Plan() {
-	let Json = r#"{
+
+	let Parsed:Package_Manifest =
+		serde_json::from_str(r#"{
 		"schema": "land.portable-package/v1",
 		"createdAt": "2026-12-28T14:45:18.9434755+02:00",
 		"buildKind": "product",
@@ -738,10 +739,7 @@ fn Parses_Legacy_Manifest_Without_Plan() {
 		"test": null,
 		"testBuild": null,
 		"notes": []
-	}"#;
-
-	let Parsed:Package_Manifest =
-		serde_json::from_str(Json).expect("parse legacy manifest");
+	}"#).expect("parse legacy manifest");
 
 	assert!(Parsed.Plan.is_none());
 
@@ -1086,9 +1084,8 @@ fn Dereferences_Symlinks_And_Refuses_Cycles() {
 
 	std::fs::write(&Real, b"real-content").expect("real file");
 
-	let Link = Resource.join("link.txt");
 
-	if !Create_Symlink_File(&Real, &Link) {
+	if !Create_Symlink_File(&Real, &Resource.join("link.txt")) {
 		return;
 	}
 
@@ -1104,9 +1101,8 @@ fn Dereferences_Symlinks_And_Refuses_Cycles() {
 		b"real-content"
 	);
 
-	let Loop = Resource.join("loop");
 
-	if !Create_Symlink_Dir(&Resource, &Loop) {
+	if !Create_Symlink_Dir(&Resource, &Resource.join("loop")) {
 		return;
 	}
 

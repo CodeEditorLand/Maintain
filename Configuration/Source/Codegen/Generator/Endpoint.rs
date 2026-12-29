@@ -34,12 +34,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen Endpoint";
 
-	let RustPath = "Element/Common/Configuration/Source/Generated/Endpoint.rs";
 
-	let TypeScriptPath = "Element/Common/TypeScript/Generated/Endpoint.ts";
 
 	let mut Changed = Emit::Write::Fn(
-		&LandRoot.join(RustPath),
+		&LandRoot.join("Element/Common/Configuration/Source/Generated/Endpoint.rs"),
 		&RustText,
 		Producer,
 		DryRun,
@@ -48,7 +46,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
-		&LandRoot.join(TypeScriptPath),
+		&LandRoot.join("Element/Common/TypeScript/Generated/Endpoint.ts"),
 		&TypeScriptText,
 		Producer,
 		DryRun,

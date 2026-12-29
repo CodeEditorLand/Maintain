@@ -4,12 +4,11 @@
 //!
 //! - `Domain` implements `Hosted::Derivation::Domain` with `ID =
 //!   "Maintain.Ownership"` and `Output = Model::Map`.
-//! - `Fingerprint` folds the schema and all three rendered projections, so the
+//! - `Fingerprint` folds the schema and the rendered TOML projection, so the
 //!   shared machine's key changes when any declaration or fact row changes.
 //! - `Derive` rejects blocking build-order findings first
 //!   (`Build::Order::Check`), then collects the map without writing;
-//!   `Artifacts` returns the Rust, TypeScript and TOML projections for
-//!   `Machine::{Emit,Check}`.
+//!   `Artifacts` returns the TOML projection for `Machine::{Emit,Check}`.
 //! - `Provenance` stamps the canonical `Land.Certificate/1` generator, regen,
 //!   policy, invariants and row counts.
 //!
@@ -51,22 +50,12 @@ impl Domain_Trait for Domain {
 		let Map = super::Collect::Build(&Input.Root)
 			.map_err(|Why| Error::Input(Self::ID, Why))?;
 
-		let Rust = super::Render::Rust(&Map)
-			.map_err(|Why| Error::Input(Self::ID, Why))?;
-
-		let TypeScript = super::Render::TypeScript(&Map)
-			.map_err(|Why| Error::Input(Self::ID, Why))?;
-
 		let TOML = super::Render::TOML(&Map)
 			.map_err(|Why| Error::Input(Self::ID, Why))?;
 
 		let mut Fingerprint = Fingerprint::New();
 
 		Fingerprint.Text(super::Contract::Schema);
-
-		Fingerprint.Text(&Rust);
-
-		Fingerprint.Text(&TypeScript);
 
 		Fingerprint.Text(&TOML);
 
@@ -140,22 +129,6 @@ impl Domain_Trait for Domain {
 
 	fn Artifacts(Input:&Input, Output:&Self::Output) -> Vec<Artifact> {
 		let mut Out:Vec<Artifact> = Vec::new();
-
-		if let Ok(Text) = super::Render::Rust(Output) {
-			Out.push(Artifact::New(
-				Input.Root.join(super::Contract::Rust_Projection_Relative),
-				Text,
-			));
-		}
-
-		if let Ok(Text) = super::Render::TypeScript(Output) {
-			Out.push(Artifact::New(
-				Input
-					.Root
-					.join(super::Contract::TypeScript_Projection_Relative),
-				Text,
-			));
-		}
 
 		if let Ok(Text) = super::Render::TOML(Output) {
 			Out.push(Artifact::New(

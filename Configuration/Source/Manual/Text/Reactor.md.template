@@ -72,7 +72,7 @@ Maintain Icon --Flavor Reactor --Check
 Maintain Manual --Check
 ```
 
-The design record, wave notes and current verification limits live in `.notes/docs/reactor-backend-research/`. Keep those notes and this manual aligned when a new `Reactor*` gate or proactor slice changes the build contract.
+Keep this manual aligned when a new `Reactor*` gate or proactor slice changes the build contract.
 
 {{Related}}
 

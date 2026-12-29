@@ -3159,9 +3159,14 @@ fn json_boundary_pattern_matches_segments_and_wildcards() {
 		"Element/Sky/Source/Generated/DTO/DTO.ts"
 	));
 
-	assert!(!Pattern_Matches(
-		"Element/Maintain/Model/Generation.json",
+	assert!(Pattern_Matches(
+		"Element/Maintain/Model/*.json",
 		"Element/Maintain/Model/Other.json"
+	));
+
+	assert!(!Pattern_Matches(
+		"Element/Maintain/Model/*.json",
+		"Element/Maintain/Other.json"
 	));
 }
 
@@ -3190,7 +3195,7 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 		"{}\n",
 	);
 
-	Write_Fixture(&Fixture, "Element/Maintain/Model/Generation.json", "{}\n");
+	Write_Fixture(&Fixture, "Element/Maintain/Model/Other.json", "{}\n");
 
 	Write_Fixture(
 		&Fixture,
@@ -3212,7 +3217,7 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
 		.collect();
 
-	assert_eq!(Errors.len(), 2, "{Errors:?}");
+	assert_eq!(Errors.len(), 3, "{Errors:?}");
 
 	assert!(
 		Errors.iter().any(|Each| {
@@ -3231,31 +3236,27 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 	);
 
 	assert!(
-		!Errors.iter().any(|Each| {
-			Each.contains("Derivations.json")
-				|| Each.contains("package.json")
-				|| Each.contains("Generation.json")
+		Errors.iter().any(|Each| {
+			Each.contains("no-new-internal-json")
+				&& Each.contains("Element/Maintain/Model/Other.json")
 		}),
 		"{Errors:?}"
 	);
 
 	assert!(
-		Outcome.Results.iter().any(|Each| {
-			Each.Level == Report::Level::Warning
-				&& Each.Check == "legacy-internal-json"
-				&& Each.Detail.contains("1 legacy internal")
+		!Errors.iter().any(|Each| {
+			Each.contains("Derivations.json")
+				|| Each.contains("package.json")
 		}),
-		"{:?}",
-		Outcome.Results
+		"{Errors:?}"
 	);
 
 	assert!(
-		Outcome.Results.iter().any(|Each| {
-			Each.Level == Report::Level::Info
-				&& Each.Check == "legacy-owner"
-				&& Each.Detail.contains("Maintain.Codegen")
+		!Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Warning
+				&& Each.Check == "legacy-internal-json"
 		}),
-		"{:?}",
+		"the removed generation-ledger JSON leaves no legacy internal JSON: {:?}",
 		Outcome.Results
 	);
 
@@ -3445,15 +3446,53 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 
 	let Fixture = Scratch("ownership-missing");
 
-	let Generator = "{\"ID\":\"Maintain.Test.Missing\",\"Owner\":\"Maintain\",\"Producer\":\"Maintain Test\",\"Source\":\"Element/Maintain/Configuration/Source/Generator.rs\",\"Version\":\"1\",\"Schema\":\"Land.Test/1\",\"Certificate\":\"\",\"Regen\":\"cargo run -q -p Maintain -- Test\",\"Policy\":\"CheckedIn\",\"Status\":\"Registered\",\"Model\":\"test\",\"Inputs\":[\"Element/Maintain/Model/Generation.json\"],\"Outputs\":[\"Element/Sky/Source/Generated/Missing.ts\"],\"Renderer\":\"Raw\",\"Effect\":\"test\",\"Gate\":\"Test\"}";
+	let Ledger = LibraryMaintain::Registry::Ledger::Struct {
+		Schema:String::from("Land.Generation/1"),
 
-	Write_Fixture(
-		&Fixture,
-		"Element/Maintain/Model/Generation.json",
-		&format!(
-			"{{\"Schema\":\"Land.Generation/1\",\"Owners\":[],\"Generators\":[{Generator}],\"Artifacts\":[]}}"
-		),
-	);
+		Generators:vec![LibraryMaintain::Registry::Ledger::Row::Struct {
+			ID:String::from("Maintain.Test.Missing"),
+
+			Owner:String::from("Maintain"),
+
+			Producer:String::from("Maintain Test"),
+
+			Source:String::from(
+				"Element/Maintain/Configuration/Source/Generator.rs",
+			),
+
+			Version:String::from("1"),
+
+			Schema:String::from("Land.Test/1"),
+
+			Regen:String::from("cargo run -q -p Maintain -- Test"),
+
+			Policy:String::from("CheckedIn"),
+
+			CertificatePolicy:String::from("GateOnly"),
+
+			Status:String::from("Registered"),
+
+			Model:String::from("test"),
+
+			Inputs:vec![String::from(
+				"Element/Maintain/Configuration/Source/Registry.rs",
+			)],
+
+			Outputs:vec![String::from(
+				"Element/Sky/Source/Generated/Missing.ts",
+			)],
+
+			Renderer:String::from("Raw"),
+
+			Effect:String::from("test"),
+
+			Gate:String::from("Test"),
+
+			..Default::default()
+		}],
+
+		..Default::default()
+	};
 
 	Write_Fixture(
 		&Fixture,
@@ -3461,8 +3500,8 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 		"pub fn Run() {}\n",
 	);
 
-	let Findings =
-		Ownership_Check::Findings(&Fixture).expect("ownership findings");
+	let Findings = Ownership_Check::Findings_From(&Fixture, &Ledger)
+		.expect("ownership findings");
 
 	assert!(
 		Findings.iter().any(|Each| {
@@ -3477,13 +3516,10 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 		"{Findings:?}"
 	);
 
-	let Error = Ownership_Check::Fn(&Fixture)
-		.expect_err("missing declared output must block");
-
 	assert!(
-		Error.contains("MissingArtifact")
-			&& Error.contains("Element/Sky/Source/Generated/Missing.ts"),
-		"{Error}"
+		Ownership_Check::Fn_From(&Fixture, &Ledger)
+			.expect_err("missing declared output must block")
+			.contains("MissingArtifact")
 	);
 
 	Write_Fixture(
@@ -3492,7 +3528,7 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 		"export const Missing = 1;\n",
 	);
 
-	let After = Ownership_Check::Findings(&Fixture)
+	let After = Ownership_Check::Findings_From(&Fixture, &Ledger)
 		.expect("ownership findings after write");
 
 	assert!(
@@ -4149,50 +4185,16 @@ fn derivations_flags_wrong_catalog_metadata_and_missing_ledger() {
 fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 	use Check::DTO_Contracts::Run;
 
-	let Fixture = Scratch("dto-contracts");
-
-	Write_Fixture(
-		&Fixture,
-		"Element/Common/Source/Alpha.rs",
-		"pub struct Alpha;\n",
-	);
-
-	Write_Fixture(
-		&Fixture,
-		"Element/Sky/Source/Generated/DTO/Alpha.d.ts",
-		"export interface Alpha {}\n",
-	);
-
-	Write_Fixture(
-		&Fixture,
-		"Element/Mountain/Configuration/Generated/DTO/Alpha.rs",
-		"pub struct Alpha;\n",
-	);
-
-	Write_Fixture(
-		&Fixture,
-		"Element/Common/Configuration/DTO.json",
-		"{\n\t\"Schema\": 1,\n\t\"Families\": [\n\t\t{\n\t\t\t\"Name\": \"Alpha\",\n\t\t\t\"Source\": \"Element/Common/Source/Alpha.rs\",\n\t\t\t\"Structs\": [\"Alpha::Struct\"],\n\t\t\t\"Outputs\": {\n\t\t\t\t\"Sky\": \"Element/Sky/Source/Generated/DTO/Alpha.d.ts\",\n\t\t\t\t\"Mountain\": \"Element/Mountain/Configuration/Generated/DTO/Alpha.rs\"\n\t\t\t}\n\t\t}\n\t]\n}\n",
-	);
-
-	Write_Fixture(
-		&Fixture,
-		"Element/Mountain/Configuration/DTO.json",
-		"{\"Schema\":1,\"Mapped\":[],\"Pending\":[],\"Allow\":[]}\n",
-	);
-
-	let Validate_Options = Options::Struct {
-		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
-	};
-
-	let Outcome = Run(&Validate_Options);
+	// The Common family table and the Mountain classification tables are
+	// compile-time typed owners: the live repository proves their rows resolve,
+	// and an empty root proves a missing source or output is still flagged.
+	let Outcome = Run(&Default_Options());
 
 	assert!(
 		Outcome.Results.iter().any(|Each| {
 			Each.Level == Report::Level::Pass
 				&& Each.Check
-					== "Element/Common/Configuration/DTO.json is structurally valid and every generated output exists"
+					== "Common DTO family table is structurally valid and every generated output exists"
 		}),
 
 		"{:?}",
@@ -4204,7 +4206,7 @@ fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 		Outcome.Results.iter().any(|Each| {
 			Each.Level == Report::Level::Pass
 				&& Each.Check
-					== "Element/Mountain/Configuration/DTO.json sections are valid, disjoint and every source path exists"
+					== "The Mountain DTO classification tables are valid, disjoint and every source path exists"
 		}),
 
 		"{:?}",
@@ -4222,66 +4224,61 @@ fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 		Outcome.Results
 	);
 
-	let Bad = Scratch("dto-contracts-bad");
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Info
+				&& Each.Check == "Common DTO inventory"
+				&& Each.Detail == "26 families, 52 generated outputs"
+		}),
 
-	Write_Fixture(
-		&Bad,
-		"Element/Common/Source/Alpha.rs",
-		"pub struct Alpha;\n",
+		"{:?}",
+
+		Outcome.Results
 	);
 
-	Write_Fixture(
-		&Bad,
-		"Element/Sky/Source/Generated/DTO/Beta.d.ts",
-		"export interface Beta {}\n",
-	);
+	let Empty = Scratch("dto-contracts-missing");
 
-	Write_Fixture(
-		&Bad,
-		"Element/Common/Configuration/DTO.json",
-		"{\n\t\"Schema\": 2,\n\t\"Families\": [\n\t\t{\n\t\t\t\"Name\": \"Alpha\",\n\t\t\t\"Source\": \"Element/Common/Source/Alpha.rs\",\n\t\t\t\"Structs\": [\"Alpha::Struct\"],\n\t\t\t\"Outputs\": {\"Sky\": \"Element/Sky/Source/Generated/DTO/Beta.d.ts\"}\n\t\t},\n\t\t{\n\t\t\t\"Name\": \"Alpha\",\n\t\t\t\"Source\": \"Element/Common/Source/Missing.rs\",\n\t\t\t\"Structs\": [],\n\t\t\t\"Outputs\": {\"Sky\": \"Element/Sky/Source/Generated/DTO/Beta.d.ts\"}\n\t\t}\n\t]\n}\n",
-	);
-
-	Write_Fixture(
-		&Bad,
-		"Element/Mountain/Configuration/DTO.json",
-		"{\n\t\"Schema\": 1,\n\t\"Mapped\": [\n\t\t{\"Path\": \"Element/Mountain/Source/Missing.rs\", \"Struct\": \"Wrong\", \"Common\": \"\", \"Mode\": \"Wrong\"}\n\t],\n\t\"Pending\": [\n\t\t{\"Path\": \"Element/Mountain/Source/Missing.rs\", \"Struct\": \"Struct\", \"Family\": \"\", \"Missing\": \"\", \"Owner\": \"\"}\n\t],\n\t\"Allow\": [\n\t\t{\"Path\": \"Element/Mountain/Source/Missing.rs\", \"Struct\": \"Enum\", \"Reason\": \"\"}\n\t]\n}\n",
-	);
-
-	let Bad_Outcome = Run(&Options::Struct {
-		Root:Some(Bad.clone()),
+	let Missing = Run(&Options::Struct {
+		Root:Some(Empty.clone()),
 		..Options::Struct::default()
 	});
 
-	let Errors:Vec<String> = Bad_Outcome
+	let Errors:Vec<String> = Missing
 		.Results
 		.iter()
 		.filter(|Each| Each.Level == Report::Level::Error)
 		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
 		.collect();
 
-	for Expected in [
-		"Common DTO manifest :: Schema must be 1, found 2",
-		"duplicate family name",
-		"is not named after family 'Alpha'",
-		"is also produced by family 'Alpha'",
-		"Element/Common/Source/Missing.rs' does not exist",
-		"Structs must be a non-empty array of names",
-		"Mountain DTO manifest :: Mapped[0] (Element/Mountain/Source/Missing.rs): source file does not exist",
-		"Struct 'Wrong' must be Struct or Enum",
-		"Mode 'Wrong' must be Adapt or Alias",
-		"Pending[0] (Element/Mountain/Source/Missing.rs): path already listed in Mapped",
-		"Allow[0] (Element/Mountain/Source/Missing.rs): Reason must be a non-empty string",
-	] {
-		assert!(
-			Errors.iter().any(|Each| Each.contains(Expected)),
-			"missing `{Expected}` in {Errors:?}"
-		);
-	}
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Common DTO manifest ::")
+				&& Each.contains("does not exist")
+		}),
 
-	let _ = std::fs::remove_dir_all(&Fixture);
+		"{Errors:?}"
+	);
 
-	let _ = std::fs::remove_dir_all(&Bad);
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Common DTO manifest ::")
+				&& Each.contains("generated output")
+				&& Each.contains("is missing")
+		}),
+
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Mountain DTO manifest ::")
+				&& Each.contains("source file does not exist")
+		}),
+
+		"{Errors:?}"
+	);
+
+	let _ = std::fs::remove_dir_all(&Empty);
 }
 
 #[test]

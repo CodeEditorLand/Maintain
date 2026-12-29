@@ -1,16 +1,15 @@
-//! # Gate::Generation::Model::Generation_Row: One generator row in `Element/Maintain/Model/Generation.json`.
+//! # Registry::Ledger::Row: one generator row in the generation-ledger view
 //!
 //! ## Contract
 //!
-//! - `Struct`: One generator row in `Element/Maintain/Model/Generation.json`.
+//! - `Struct`: one generator row of the `Land.Generation/1` ledger.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Gate::Generation::Model`; the parent module owns the shared
-//!   contract.
+//! - A view row only; `Registry::Generators()` owns the source table.
 
-/// One generator row in `Element/Maintain/Model/Generation.json`.
-#[derive(Debug, Clone, Deserialize)]
+/// One generator row of the generation-ledger view.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Struct {
 	/// Stable generator id (`<Owner>.<Surface>.<Name>`).
 	pub ID:String,
@@ -25,28 +24,21 @@ pub struct Struct {
 	pub Source:String,
 
 	/// Generator version; bump when the emitted bytes can change.
-	#[serde(default)]
 	pub Version:String,
 
 	/// Output schema or certificate tag owned by this generator.
-	#[serde(default)]
 	pub Schema:String,
 
-	/// Independent freshness certificate path, or empty when the generator has
-	/// none and the provenance manifest is the only digest record.
-	#[serde(default)]
+	/// Independent freshness certificate path, or empty.
 	pub Certificate:String,
 
 	/// Exact command that regenerates every output of this generator.
-	#[serde(default)]
 	pub Regen:String,
 
 	/// Commit policy: `CheckedIn`, `BuildOnly`, `Mixed` or `DirectiveOnly`.
-	#[serde(default)]
 	pub Policy:String,
 
 	/// Explicit coverage policy: `Canonical`, `GateOnly` or `DirectiveOnly`.
-	#[serde(default)]
 	pub CertificatePolicy:String,
 
 	/// Migration status: `Registered`, `Migrated`, `Legacy` or `Retired`.
@@ -70,5 +62,3 @@ pub struct Struct {
 	/// The gate that checks this generator's output.
 	pub Gate:String,
 }
-
-use serde::Deserialize;

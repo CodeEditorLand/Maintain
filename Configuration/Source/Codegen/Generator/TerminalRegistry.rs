@@ -31,14 +31,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen TerminalRegistry";
 
-	let RustPath =
-		"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs";
 
-	let TypeScriptPath =
-		"Element/Common/TypeScript/Generated/TerminalRegistry.ts";
 
 	let mut Changed = Emit::Write::Fn(
-		&LandRoot.join(RustPath),
+		&LandRoot.join("Element/Common/Configuration/Source/Generated/TerminalRegistry.rs"),
 		&RustText,
 		Producer,
 		DryRun,
@@ -47,7 +43,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
-		&LandRoot.join(TypeScriptPath),
+		&LandRoot.join("Element/Common/TypeScript/Generated/TerminalRegistry.ts"),
 		&TypeScriptText,
 		Producer,
 		DryRun,
@@ -135,7 +131,22 @@ fn Render_Rust() -> String {
 	Out
 }
 
-const TypeScriptPreamble:&str = r#"/**
+
+
+
+
+
+
+
+
+fn Quote(Value:&str) -> String { format!("{:?}", Value) }
+
+fn List(Values:&[&str]) -> String {
+	Values.iter().map(|Each| Quote(Each)).collect::<Vec<String>>().join(", ")
+}
+
+fn Render_TypeScript() -> String {
+	let mut Out = String::from({ let Eliminated: &str = r#"/**
  * # TerminalRegistry: generated terminal profile, shell, environment, OSC, PTY and persistence registry
  *
  * Projected from `Common::Terminal::Table` by `Maintain Codegen TerminalRegistry`.
@@ -198,9 +209,48 @@ export interface TerminalShellRow {
 }
 
 export const TerminalShells: readonly TerminalShellRow[] = [
-"#;
+"#; Eliminated });
 
-const ProfilePreamble:&str = r#"];
+	for Each in Common::Terminal::Table::ShellRows {
+		let Integration = match Each.Integration {
+			Some(Value) => {
+				format!(
+					"{{ Script: {}, Kind: {} }}",
+					Quote(Value.Script),
+					Quote(&format!("{:?}", Value.Kind))
+				)
+			},
+
+			None => String::from("null"),
+		};
+
+		Out.push_str(&format!(
+			"\t{{ ID: {}, Symbol: {}, UpstreamName: {}, Family: {}, VanillaValue: {}, VanillaKeys: [{}], LandType: {}, ProfileName: {}, Aliases: [{}], Executables: [{}], WindowsExecutables: [{}], EnvironmentFirst: {}, GitBashProbe: {}, Integration: {}, Upstream: {} }},\n",
+			Quote(Each.ID),
+			Quote(Each.Symbol),
+			Quote(Each.UpstreamName),
+			Quote(&format!("{:?}", Each.Family)),
+			match Each.VanillaValue {
+				Some(Value) => Value.to_string(),
+				None => String::from("null"),
+			},
+			List(Each.VanillaKeys),
+			Quote(&format!("{:?}", Each.LandType)),
+			Quote(Each.ProfileName),
+			List(Each.Aliases),
+			List(Each.Executables),
+			List(Each.WindowsExecutables),
+			match Each.EnvironmentFirst {
+				Some(Value) => Quote(Value),
+				None => String::from("null"),
+			},
+			Each.GitBashProbe,
+			Integration,
+			Quote(Each.Upstream),
+		));
+	}
+
+	Out.push_str({ let Eliminated: &str = r#"];
 
 export type TerminalProfileSource =
 	| "PowerShell"
@@ -232,9 +282,32 @@ export interface TerminalProfileRow {
 }
 
 export const TerminalProfiles: readonly TerminalProfileRow[] = [
-"#;
+"#; Eliminated });
 
-const DefaultStepPreamble:&str = r#"];
+	for Each in Common::Terminal::Table::ProfileRows {
+		let Environment = Each
+			.Environment
+			.iter()
+			.map(|(Key, Value)| format!("[{}, {}]", Quote(Key), Quote(Value)))
+			.collect::<Vec<String>>()
+			.join(", ");
+
+		Out.push_str(&format!(
+			"\t{{ Name: {}, Symbol: {}, Platform: {}, Source: {}, Shell: {}, Executables: [{}], Args: [{}], Environment: [{}], AutoDetected: {}, Upstream: {} }},\n",
+			Quote(Each.Name),
+			Quote(Each.Symbol),
+			Quote(&format!("{:?}", Each.Platform)),
+			Quote(&format!("{:?}", Each.Source)),
+			Quote(Each.Shell),
+			List(Each.Executables),
+			List(Each.Args),
+			Environment,
+			Each.AutoDetected,
+			Quote(Each.Upstream),
+		));
+	}
+
+	Out.push_str({ let Eliminated: &str = r#"];
 
 export type TerminalDefaultStepKind =
 	| "Environment"
@@ -259,9 +332,22 @@ export interface TerminalDefaultStepRow {
 }
 
 export const TerminalDefaultSteps: readonly TerminalDefaultStepRow[] = [
-"#;
+"#; Eliminated });
 
-const EnvironmentPreamble:&str = r#"];
+	for Each in Common::Terminal::Table::DefaultStepRows {
+		Out.push_str(&format!(
+			"\t{{ Platform: {}, Order: {}, Kind: {}, Value: {}, Profile: {}, Name: {}, Upstream: {} }},\n",
+			Quote(&format!("{:?}", Each.Platform)),
+			Each.Order,
+			Quote(&format!("{:?}", Each.Kind)),
+			Quote(Each.Value),
+			Quote(Each.Profile),
+			Quote(Each.Name),
+			Quote(Each.Upstream),
+		));
+	}
+
+	Out.push_str({ let Eliminated: &str = r#"];
 
 export type TerminalEnvironmentKind = "StripPrefix" | "Set" | "Dynamic" | "Gate";
 
@@ -294,9 +380,23 @@ export interface TerminalEnvironmentRow {
 }
 
 export const TerminalEnvironmentRows: readonly TerminalEnvironmentRow[] = [
-"#;
+"#; Eliminated });
 
-const OscPreamble:&str = r#"];
+	for Each in Common::Terminal::Table::EnvironmentRows {
+		Out.push_str(&format!(
+			"\t{{ Key: {}, Symbol: {}, Value: {}, Kind: {}, Layer: {}, Platform: {}, Implemented: {}, Upstream: {} }},\n",
+			Quote(Each.Key),
+			Quote(Each.Symbol),
+			Quote(Each.Value),
+			Quote(&format!("{:?}", Each.Kind)),
+			Quote(&format!("{:?}", Each.Layer)),
+			Quote(&format!("{:?}", Each.Platform)),
+			Each.Implemented,
+			Quote(Each.Upstream),
+		));
+	}
+
+	Out.push_str({ let Eliminated: &str = r#"];
 
 export type TerminalOscProtocol =
 	| "FinalTerm"
@@ -352,9 +452,26 @@ export interface TerminalOscRow {
 }
 
 export const TerminalOscRows: readonly TerminalOscRow[] = [
-"#;
+"#; Eliminated });
 
-const PtyPreamble:&str = r#"];
+	for Each in Common::Terminal::Table::OscRows {
+		Out.push_str(&format!(
+			"\t{{ Protocol: {}, Ps: {}, Code: {}, LandCode: {}, Symbol: {}, Action: {}, Format: {}, LandFormat: {}, Nonce: {}, Handled: {}, Upstream: {} }},\n",
+			Quote(&format!("{:?}", Each.Protocol)),
+			Each.Ps,
+			Quote(Each.Code),
+			Quote(Each.LandCode),
+			Quote(Each.Symbol),
+			Quote(&format!("{:?}", Each.Action)),
+			Quote(Each.Format),
+			Quote(Each.LandFormat),
+			Quote(&format!("{:?}", Each.Nonce)),
+			Each.Handled,
+			Quote(Each.Upstream),
+		));
+	}
+
+	Out.push_str({ let Eliminated: &str = r#"];
 
 export type TerminalPtyStatus = "Implemented" | "UpstreamOnly" | "Removed";
 
@@ -375,9 +492,22 @@ export interface TerminalPtyBackendRow {
 }
 
 export const TerminalPtyBackends: readonly TerminalPtyBackendRow[] = [
-"#;
+"#; Eliminated });
 
-const PersistencePreamble:&str = r#"];
+	for Each in Common::Terminal::Table::PtyRows {
+		Out.push_str(&format!(
+			"\t{{ ID: {}, Symbol: {}, Status: {}, Platforms: {}, Owner: {}, Spawn: {}, Upstream: {} }},\n",
+			Quote(Each.ID),
+			Quote(Each.Symbol),
+			Quote(&format!("{:?}", Each.Status)),
+			Quote(&format!("{:?}", Each.Platforms)),
+			Quote(Each.Owner),
+			Quote(Each.Spawn),
+			Quote(Each.Upstream),
+		));
+	}
+
+	Out.push_str({ let Eliminated: &str = r#"];
 
 export type TerminalPersistenceKind =
 	| "Setting"
@@ -419,9 +549,26 @@ export interface TerminalPersistenceRow {
 }
 
 export const TerminalPersistenceRows: readonly TerminalPersistenceRow[] = [
-"#;
+"#; Eliminated });
 
-const TypeScriptSuffix:&str = r#"];
+	for Each in Common::Terminal::Table::PersistenceRows {
+		Out.push_str(&format!(
+			"\t{{ ID: {}, Symbol: {}, Key: {}, Kind: {}, ValueType: {}, Default: {}, EnumValues: [{}], Scope: {}, Implemented: {}, Owner: {}, Upstream: {} }},\n",
+			Quote(Each.ID),
+			Quote(Each.Symbol),
+			Quote(Each.Key),
+			Quote(&format!("{:?}", Each.Kind)),
+			Quote(&format!("{:?}", Each.ValueType)),
+			Quote(Each.Default),
+			List(Each.EnumValues),
+			Quote(Each.Scope),
+			Each.Implemented,
+			Quote(Each.Owner),
+			Quote(Each.Upstream),
+		));
+	}
+
+	Out.push_str({ let Eliminated: &str = r#"];
 
 export type TerminalOperatingPlatform = "Windows" | "Unix";
 
@@ -503,166 +650,7 @@ export const FindTerminalPersistenceRow = (
 	ID: string,
 ): TerminalPersistenceRow | undefined =>
 	TerminalPersistenceRows.find((Each) => Each.ID === ID);
-"#;
-
-fn Quote(Value:&str) -> String { format!("{:?}", Value) }
-
-fn List(Values:&[&str]) -> String {
-	Values.iter().map(|Each| Quote(Each)).collect::<Vec<String>>().join(", ")
-}
-
-fn Render_TypeScript() -> String {
-	let mut Out = String::from(TypeScriptPreamble);
-
-	for Each in Common::Terminal::Table::ShellRows {
-		let Integration = match Each.Integration {
-			Some(Value) => {
-				format!(
-					"{{ Script: {}, Kind: {} }}",
-					Quote(Value.Script),
-					Quote(&format!("{:?}", Value.Kind))
-				)
-			},
-
-			None => String::from("null"),
-		};
-
-		Out.push_str(&format!(
-			"\t{{ ID: {}, Symbol: {}, UpstreamName: {}, Family: {}, VanillaValue: {}, VanillaKeys: [{}], LandType: {}, ProfileName: {}, Aliases: [{}], Executables: [{}], WindowsExecutables: [{}], EnvironmentFirst: {}, GitBashProbe: {}, Integration: {}, Upstream: {} }},\n",
-			Quote(Each.ID),
-			Quote(Each.Symbol),
-			Quote(Each.UpstreamName),
-			Quote(&format!("{:?}", Each.Family)),
-			match Each.VanillaValue {
-				Some(Value) => Value.to_string(),
-				None => String::from("null"),
-			},
-			List(Each.VanillaKeys),
-			Quote(&format!("{:?}", Each.LandType)),
-			Quote(Each.ProfileName),
-			List(Each.Aliases),
-			List(Each.Executables),
-			List(Each.WindowsExecutables),
-			match Each.EnvironmentFirst {
-				Some(Value) => Quote(Value),
-				None => String::from("null"),
-			},
-			Each.GitBashProbe,
-			Integration,
-			Quote(Each.Upstream),
-		));
-	}
-
-	Out.push_str(ProfilePreamble);
-
-	for Each in Common::Terminal::Table::ProfileRows {
-		let Environment = Each
-			.Environment
-			.iter()
-			.map(|(Key, Value)| format!("[{}, {}]", Quote(Key), Quote(Value)))
-			.collect::<Vec<String>>()
-			.join(", ");
-
-		Out.push_str(&format!(
-			"\t{{ Name: {}, Symbol: {}, Platform: {}, Source: {}, Shell: {}, Executables: [{}], Args: [{}], Environment: [{}], AutoDetected: {}, Upstream: {} }},\n",
-			Quote(Each.Name),
-			Quote(Each.Symbol),
-			Quote(&format!("{:?}", Each.Platform)),
-			Quote(&format!("{:?}", Each.Source)),
-			Quote(Each.Shell),
-			List(Each.Executables),
-			List(Each.Args),
-			Environment,
-			Each.AutoDetected,
-			Quote(Each.Upstream),
-		));
-	}
-
-	Out.push_str(DefaultStepPreamble);
-
-	for Each in Common::Terminal::Table::DefaultStepRows {
-		Out.push_str(&format!(
-			"\t{{ Platform: {}, Order: {}, Kind: {}, Value: {}, Profile: {}, Name: {}, Upstream: {} }},\n",
-			Quote(&format!("{:?}", Each.Platform)),
-			Each.Order,
-			Quote(&format!("{:?}", Each.Kind)),
-			Quote(Each.Value),
-			Quote(Each.Profile),
-			Quote(Each.Name),
-			Quote(Each.Upstream),
-		));
-	}
-
-	Out.push_str(EnvironmentPreamble);
-
-	for Each in Common::Terminal::Table::EnvironmentRows {
-		Out.push_str(&format!(
-			"\t{{ Key: {}, Symbol: {}, Value: {}, Kind: {}, Layer: {}, Platform: {}, Implemented: {}, Upstream: {} }},\n",
-			Quote(Each.Key),
-			Quote(Each.Symbol),
-			Quote(Each.Value),
-			Quote(&format!("{:?}", Each.Kind)),
-			Quote(&format!("{:?}", Each.Layer)),
-			Quote(&format!("{:?}", Each.Platform)),
-			Each.Implemented,
-			Quote(Each.Upstream),
-		));
-	}
-
-	Out.push_str(OscPreamble);
-
-	for Each in Common::Terminal::Table::OscRows {
-		Out.push_str(&format!(
-			"\t{{ Protocol: {}, Ps: {}, Code: {}, LandCode: {}, Symbol: {}, Action: {}, Format: {}, LandFormat: {}, Nonce: {}, Handled: {}, Upstream: {} }},\n",
-			Quote(&format!("{:?}", Each.Protocol)),
-			Each.Ps,
-			Quote(Each.Code),
-			Quote(Each.LandCode),
-			Quote(Each.Symbol),
-			Quote(&format!("{:?}", Each.Action)),
-			Quote(Each.Format),
-			Quote(Each.LandFormat),
-			Quote(&format!("{:?}", Each.Nonce)),
-			Each.Handled,
-			Quote(Each.Upstream),
-		));
-	}
-
-	Out.push_str(PtyPreamble);
-
-	for Each in Common::Terminal::Table::PtyRows {
-		Out.push_str(&format!(
-			"\t{{ ID: {}, Symbol: {}, Status: {}, Platforms: {}, Owner: {}, Spawn: {}, Upstream: {} }},\n",
-			Quote(Each.ID),
-			Quote(Each.Symbol),
-			Quote(&format!("{:?}", Each.Status)),
-			Quote(&format!("{:?}", Each.Platforms)),
-			Quote(Each.Owner),
-			Quote(Each.Spawn),
-			Quote(Each.Upstream),
-		));
-	}
-
-	Out.push_str(PersistencePreamble);
-
-	for Each in Common::Terminal::Table::PersistenceRows {
-		Out.push_str(&format!(
-			"\t{{ ID: {}, Symbol: {}, Key: {}, Kind: {}, ValueType: {}, Default: {}, EnumValues: [{}], Scope: {}, Implemented: {}, Owner: {}, Upstream: {} }},\n",
-			Quote(Each.ID),
-			Quote(Each.Symbol),
-			Quote(Each.Key),
-			Quote(&format!("{:?}", Each.Kind)),
-			Quote(&format!("{:?}", Each.ValueType)),
-			Quote(Each.Default),
-			List(Each.EnumValues),
-			Quote(Each.Scope),
-			Each.Implemented,
-			Quote(Each.Owner),
-			Quote(Each.Upstream),
-		));
-	}
-
-	Out.push_str(TypeScriptSuffix);
+"#; Eliminated });
 
 	let VSCodePs = Common::Terminal::Table::OscRows
 		.iter()

@@ -212,13 +212,16 @@ output, not an input. `Services` renders the [Sky][Sky] 🌌 bridge
 `Services.d.ts` from the [Sky][Sky] 🌌 services manifest and [Rest][Rest] ⛱️
 facts. `Transport` renders the Rust and TypeScript transport manifest tables
 (2121 entries, 266 channels, 717 classified rows). `DTO` renders the 26
-[Common][Common] 🧑🏻‍🏭 DTO families (207 names, 52 outputs; classification Mapped
+[Common][Common] 🧑🏻‍🏭 DTO families (207 names, 55 outputs; classification Mapped
 22 / Pending 61 / Allow 26 = 109 serde sites).
 
-`Model/Generation.json` is the generator registry: 37 generators and 116
-outputs, owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
-[Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭. [Exchange][Exchange] 🔁 reads
-it as data through `Exchange::Generation::Fn`, which returns the typed
+The typed `Registry` tables in `Configuration/Source/Registry.rs` plus
+`Configuration/Source/Registry/` are the generator registry: 36 generators and
+113 outputs, owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
+[Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭.
+`Registry::Projection::Publish` publishes the typed
+`Target/Knowledge.redb#DerivedGenerationRegistry` rows; [Exchange][Exchange] 🔁
+reads them through `Exchange::Generation::Fn`, which returns the typed
 generation summary in memory with no generated JSON.
 
 ### Template, Documentation and Derive 📚
