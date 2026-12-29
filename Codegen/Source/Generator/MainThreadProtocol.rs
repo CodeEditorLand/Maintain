@@ -23,23 +23,23 @@
 //!   only formats those values into the TypeScript text. The pre-render skip
 //!   wraps only `Render`, so a hit never changes the derived rows or their
 //!   publication and never adds a cache file or table (mechanism: one
-//!   `Hosted::Stage::Cache` pre-render marker keyed by `Source_Digest`, renderer
-//!   identity/version and producer).
+//!   `Hosted::Stage::Cache` pre-render marker keyed by `Source_Digest`,
+//!   renderer identity/version and producer).
 //! - `Fn` derives and publishes the same derived rows into the shared redb
 //!   derived-knowledge store (`<LandRoot>/Target/Knowledge.redb`,
 //!   `Kind::MainThreadProtocol`) through `Store::Derived::Publish::Fn` on every
-//!   real run (`DryRun` false), including a pre-render hit. One row per protocol
-//!   method id (`Shape/Method`) carries `Direction`, `Request`, `Response`,
-//!   `ParameterShape` (text list), `Owner`, `Policy`, `Async` (flag),
-//!   `Channels` (text list) plus `Shape`, `Method`, `Wire`, `TypeNames`,
-//!   `ReturnVoid`, `Event`, `Register`, `Payload`, `RawRelay`,
+//!   real run (`DryRun` false), including a pre-render hit. One row per
+//!   protocol method id (`Shape/Method`) carries `Direction`, `Request`,
+//!   `Response`, `ParameterShape` (text list), `Owner`, `Policy`, `Async`
+//!   (flag), `Channels` (text list) plus `Shape`, `Method`, `Wire`,
+//!   `TypeNames`, `ReturnVoid`, `Event`, `Register`, `Payload`, `RawRelay`,
 //!   `MountainForward`, `StockReply`, `MountainReply`, `RequiresReplyRouting`,
 //!   `EventForwarding`, `Refresh`, `SideEffect`, `ProviderIDOwner`,
 //!   `ObjectKey`, `Guard` and `Origin`; provenance is
 //!   `Maintain.Codegen.MainThreadProtocol` and the source digest is the SHA-256
 //!   of the protocol facts and the typed policy owner source. A dry run never
-//!   writes the store and may skip `Render` entirely on a pre-render hit through
-//!   the same marker without recording.
+//!   writes the store and may skip `Render` entirely on a pre-render hit
+//!   through the same marker without recording.
 //! - No JSON artifact is emitted for the protocol table: the Rest protocol
 //!   facts and the typed policy owner are inputs only, and the typed TypeScript
 //!   projection stays the compile-time consumer surface.
@@ -139,8 +139,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
 
-	let Derived = Derived_Rows(LandRoot, &Facts, &Policy::Authored, &Source_Digest)
-		.map_err(Enum::Manifest)?;
+	let Derived =
+		Derived_Rows(LandRoot, &Facts, &Policy::Authored, &Source_Digest)
+			.map_err(Enum::Manifest)?;
 
 	let Emitted = ::Generator::Codegen::Engine::Emit::Skip::Fn(
 		LandRoot,
