@@ -34,16 +34,16 @@ pub fn Fn(Target:&super::Target::Struct) -> String {
 
 	let mut Out = String::new();
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"//! # {}\n//!\n//! ## Contract\n//!\n//! - `Const`: names projected from `Runtime::Walk::Skip`; do not edit.\n//!\n//! ## Limits\n//!\n//! - Thin projection of the shared fence; no per-owner names.\n\n",
 
 		Target.Header
-	));
+	);
 
-	Out.push_str(&format!("{} Const:&[&str] = &[\n", Target.Visibility));
+	let _ = write!(Out, "{} Const:&[&str] = &[\n", Target.Visibility);
 
 	for Name in &Names {
-		Out.push_str(&format!("\t{Name:?},\n"));
+		let _ = write!(Out, "\t{Name:?},\n");
 	}
 
 	Out.push_str("];\n");
@@ -56,3 +56,5 @@ pub fn Fn(Target:&super::Target::Struct) -> String {
 
 	Out
 }
+
+use std::fmt::Write as _;

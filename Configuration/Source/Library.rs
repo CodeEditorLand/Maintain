@@ -118,6 +118,8 @@ pub mod Oracle;
 
 pub mod Ownership;
 
+pub mod Performance;
+
 pub mod Plan;
 
 pub mod Policy;

@@ -21,15 +21,15 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	);
 	Text.push_str("// Do not edit by hand; run `Maintain Codegen Sync`.\n\n");
 
-	Text.push_str(&format!(
+	let _ = write!(Text, 
 		"/// The generator that wrote this table.\npub const SOURCE: &str = {};\n\n",
 		RustString(super::Constants::Producer::Const),
-	));
+	);
 
-	Text.push_str(&format!(
+	let _ = write!(Text, 
 		"/// Number of handler rows.\npub const COUNT: usize = {}usize;\n\n",
 		Found.len(),
-	));
+	);
 
 	Text.push_str(
 		"/// One handler registry row.\n#[allow(non_snake_case)]\n#[derive(Clone, Copy, Debug)]\npub struct Handler {\n",
@@ -66,7 +66,7 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	Text.push_str("/// Shared handler string pool.\nconst STRINGS: &[&'static str] = &[\n");
 
 	for Value in &Pool {
-		Text.push_str(&format!("\t{},\n", RustString(Value)));
+		let _ = write!(Text, "\t{},\n", RustString(Value));
 	}
 
 	Text.push_str("];\n\n");
@@ -77,12 +77,12 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 		("FILE", &Files),
 		("MODULE", &Modules),
 	] {
-		Text.push_str(&format!("/// Packed column {Name} in row order.\nconst {Name}: &[u16] = &[\n"));
+		let _ = write!(Text, "/// Packed column {Name} in row order.\nconst {Name}: &[u16] = &[\n");
 
 		for Chunk in Values.chunks(16) {
 			let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
 
-			Text.push_str(&format!("\t{},\n", Line.join(", ")));
+			let _ = write!(Text, "\t{},\n", Line.join(", "));
 		}
 
 		Text.push_str("];\n\n");
@@ -96,10 +96,10 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 
 	Text.push_str("const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
 
-	Text.push_str(&format!(
+	let _ = write!(Text, 
 		"const fn Build_Handlers() -> [Handler; {}] {{\n\tlet mut Rows: [Handler; {}] = [Handler {{\n\t\tFunctionName: \"\",\n\t\tWireName: \"\",\n\t\tFile: \"\",\n\t\tModule: \"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Handler {{\n\t\t\tFunctionName: Text(STRINGS, FUNCTION_NAME, Index),\n\t\t\tWireName: Text(STRINGS, WIRE_NAME, Index),\n\t\t\tFile: Text(STRINGS, FILE, Index),\n\t\t\tModule: Text(STRINGS, MODULE, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n",
 		Found.len(), Found.len(), Found.len(), Found.len()
-	));
+	);
 
 	Text.push_str(
 		"/// Every handler row, sorted by WireName.\npub const HANDLERS: &[Handler] = &Build_Handlers();\n",
@@ -123,6 +123,8 @@ fn Intern(Pool:&mut Vec<&str>, Value:&str) -> u16 {
 
 	(Pool.len() - 1) as u16
 }
+
+use std::fmt::Write as _;
 
 use ::Derive::Handler::Project::Handler as Record;
 use ::Generator::Runtime::Error::Result::Type;

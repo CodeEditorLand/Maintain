@@ -21,11 +21,11 @@ pub fn Fn(Identity:&Struct) -> String {
 	);
 
 	fn Constant(Out:&mut String, Name:&str, Value:&str) {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// {Name} projected from Element/Sky/Public/product.json.\n"
-		));
+		);
 
-		Out.push_str(&format!("pub const {Name}:&str = {:?};\n\n", Value));
+		let _ = write!(Out, "pub const {Name}:&str = {:?};\n\n", Value);
 	}
 
 	Constant(&mut Out, "ProductNameShort", &Identity.NameShort);
@@ -78,5 +78,7 @@ pub fn Fn(Identity:&Struct) -> String {
 
 	Out
 }
+
+use std::fmt::Write as _;
 
 use super::super::Typed::Struct;

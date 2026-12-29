@@ -14,6 +14,12 @@
 //!   before comparing or writing, and then either writes through
 //!   `Hosted::File::WriteChanged::Fn` or compares the formed bytes; `Delete`
 //!   removes one file.
+//! - `Variant`: the skip-cache variant tag of this checked stage. Before
+//!   forming, the stage asks the shared `Eliminate::Stage::Emit::Cache` under
+//!   that variant; a hit (same raw input digest, producer, path, version and
+//!   existing output digest) skips Form, validation and Save and reports
+//!   unchanged, while a miss runs the stage and records the final digest. A
+//!   dry run never records or refreshes a cache record.
 //! - `MUST` dispatch on `At`'s extension through the `Eliminate` library, never
 //!   on a local extension list (mechanism: `Eliminate::Stage::Source::Fn`).
 //! - Refuses a parse failure as `Enum::Manifest` naming `At` (mechanism:
@@ -36,8 +42,8 @@
 //! the on-disk bytes and the changed answer agree and no later pass has to
 //! detect generated files.
 //!
-//! Schema index: `Eliminated` declares its children and owns no definition of
-//! its own.
+//! Schema index: `Eliminated` declares its children and owns the stage's
+//! skip-cache variant tag.
 
 pub mod Fn;
 
@@ -46,3 +52,9 @@ mod Prepare;
 pub mod Stage;
 
 mod ValidateScript;
+
+/// Skip-cache variant of the checked codegen write stage: the
+/// `TypeCheck::Counts` validator plus the `.mts`/`.cts`/`.tsx` script gate in
+/// `ValidateScript`.
+pub const Variant:&str =
+	"codegen-eliminated/1\0validator=TypeCheck::Counts\0validate=ValidateScript";

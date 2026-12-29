@@ -435,6 +435,26 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::Legacy { Command }) => Legacy::Fn(Command),
 
+		Some(Enum::Performance {
+			Sample,
+			Baseline,
+			Output,
+			AcceptBaseline,
+			Check,
+			JSON,
+			Plan,
+			DryRun,
+		}) => crate::Performance::Command::Fn(
+			Sample,
+			Baseline,
+			Output,
+			AcceptBaseline,
+			Check,
+			JSON,
+			Plan,
+			DryRun,
+		),
+
 		None => Ok(()),
 	}
 }

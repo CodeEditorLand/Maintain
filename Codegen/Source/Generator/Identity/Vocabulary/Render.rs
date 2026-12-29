@@ -5,7 +5,7 @@
 //! - `Variant(Raw) -> String`: deterministic PascalCase member name from one
 //!   exact identifier string (non-alphanumerics split segments, a leading digit
 //!   gets an `ID` prefix, `Self` gets an `ID` suffix).
-//! - `Names(Raw_Ids) -> Vec<(String, String)>`: `(member, exact)` rows in
+//! - `Names(Raw_IDs) -> Vec<(String, String)>`: `(member, exact)` rows in
 //!   sorted exact-string order; colliding members get a deterministic numeric
 //!   suffix (`Name2`, `Name3`, ...).
 //! - `Folded` / `Folds` / `Folded_Categories` / `Stored`: split the
@@ -155,12 +155,12 @@ pub fn Variant(Raw:&str) -> String {
 }
 
 /// `(member, exact)` rows with deterministic collision suffixes.
-pub fn Names(Raw_Ids:&[String]) -> Vec<(String, String)> {
+pub fn Names(Raw_IDs:&[String]) -> Vec<(String, String)> {
 	let mut Used:BTreeSet<String> = BTreeSet::new();
 
 	let mut Out:Vec<(String, String)> = Vec::new();
 
-	for Raw in Raw_Ids {
+	for Raw in Raw_IDs {
 		let Base = Variant(Raw);
 
 		let mut Name = Base.clone();
@@ -288,13 +288,13 @@ pub fn ContextKey_Rust(Input:&Facts::Categories) -> String {
 		"//! # ContextKey: generated shared context-key catalog for pinned upstream VS Code\n//!\n//! One sorted table of every context key declared by pinned upstream VS Code\n//! (`new RawContextKey('id', ...)`), projected from `Target/Knowledge.redb`\n//! `Upstream.ContributionContextKey` rows by `Maintain Codegen Identity`.\n//! Do not edit by hand.\n//!\n//! ## Contract\n//!\n//! - `CONTEXT_KEYS`: every declared context key id, sorted by exact string.\n//! - `Contains`: whether pinned upstream VS Code declares the context key id.\n\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"/// Number of context keys declared by pinned upstream VS Code.\npub const CONTEXT_KEY_COUNT:usize = {};\n\n/// Every declared context key id, sorted by exact string.\npub const CONTEXT_KEYS:&[&str] = &[\n",
 		Keys.len()
-	));
+	);
 
 	for Raw in &Keys {
-		Out.push_str(&format!("\t{Raw:?},\n"));
+		let _ = write!(Out, "\t{Raw:?},\n");
 	}
 
 	Out.push_str("];\n\n/// Whether pinned upstream VS Code declares the context key id.\npub fn Contains(ID:&str) -> bool {\n\tCONTEXT_KEYS.binary_search(&ID).is_ok()\n}\n");
@@ -313,18 +313,18 @@ pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
 		"/**\n * # ContextKey: generated shared context-key catalog for pinned upstream VS Code\n *\n * One sorted table of every context key declared by pinned upstream VS Code\n * (`new RawContextKey('id', ...)`), projected from `Target/Knowledge.redb`\n * `Upstream.ContributionContextKey` rows by `Maintain Codegen Identity`.\n * Do not edit by hand.\n */\n\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"export const ContextKeyCount = {} as const;\n\n",
 		Keys.len()
-	));
+	);
 
 	Out.push_str("export const ContextKeys: readonly string[] = [\n");
 
 	for Raw in &Keys {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"\t{},\n",
 			serde_json::to_string(Raw).unwrap_or_else(|_| String::from("\"\""))
-		));
+		);
 	}
 
 	Out.push_str("];\n\n/** Whether pinned upstream VS Code declares the context key id. */\nexport function ContainsContextKey(ID: string): boolean {\n\tlet Low = 0;\n\tlet High = ContextKeys.length - 1;\n\twhile (Low <= High) {\n\t\tconst Middle = (Low + High) >>> 1;\n\t\tconst Value = ContextKeys[Middle];\n\t\tif (Value === undefined) return false;\n\t\tif (Value === ID) return true;\n\t\tif (Value < ID) Low = Middle + 1;\n\t\telse High = Middle - 1;\n\t}\n\treturn false;\n}\n");
@@ -339,34 +339,34 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	Out.push_str("/// One store-backed identifier vocabulary whose rows live in redb.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum Vocabulary {\n");
 
 	for Each in &Stored {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"\t/// `{}`: {} identifiers.\n\t{},\n",
 			Each.Type_Name, Each.Label, Each.Type_Name
-		));
+		);
 	}
 
 	Out.push_str("}\n\nimpl Vocabulary {\n\t/// Every store-backed vocabulary, in generated order.\n\tpub const All:&[Vocabulary] = &[\n");
 
 	for Each in &Stored {
-		Out.push_str(&format!("\t\tVocabulary::{},\n", Each.Type_Name));
+		let _ = write!(Out, "\t\tVocabulary::{},\n", Each.Type_Name);
 	}
 
 	Out.push_str("\t];\n\n\t/// The vocabulary's stable name and redb row-key prefix.\n\tpub const fn Name(self) -> &'static str {\n\t\tmatch self {\n");
 
 	for Each in &Stored {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"\t\t\tVocabulary::{} => \"{}\",\n",
 			Each.Type_Name, Each.Type_Name
-		));
+		);
 	}
 
 	Out.push_str("\t\t}\n\t}\n\n\t/// The vocabulary's human-readable label.\n\tpub const fn Label(self) -> &'static str {\n\t\tmatch self {\n");
 
 	for Each in &Stored {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"\t\t\tVocabulary::{} => \"{}\",\n",
 			Each.Type_Name, Each.Label
-		));
+		);
 	}
 
 	Out.push_str("\t\t}\n\t}\n\n\t/// Resolve a vocabulary by its stable name; `None` when unknown.\n\tpub fn Parse(Value:&str) -> Option<Vocabulary> {\n\t\tSelf::All.iter().copied().find(|Each| Each.Name() == Value)\n\t}\n}\n\n");
@@ -378,12 +378,12 @@ fn Rust_Section(Out:&mut String, Each:&Category<'_>) {
 
 	let Label = Each.Label;
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"/// One typed {Label} identifier from the generated vocabulary.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum {Type_Name} {{\n"
-	));
+	);
 
 	for (Name, Raw) in Names(Each.Rows) {
-		Out.push_str(&format!("\t/// `{Raw}`\n\t{Name},\n"));
+		let _ = write!(Out, "\t/// `{Raw}`\n\t{Name},\n");
 	}
 
 	Out.push_str("}\n\nimpl ");
@@ -397,7 +397,7 @@ fn Rust_Section(Out:&mut String, Each:&Category<'_>) {
 	Out.push_str("] = &[\n");
 
 	for (Name, _) in Names(Each.Rows) {
-		Out.push_str(&format!("\t\t{Type_Name}::{Name},\n"));
+		let _ = write!(Out, "\t\t{Type_Name}::{Name},\n");
 	}
 
 	Out.push_str("\t];\n\n\t/// The exact ");
@@ -405,7 +405,7 @@ fn Rust_Section(Out:&mut String, Each:&Category<'_>) {
 	Out.push_str(" identifier string.\n\tpub const fn As_Str(self) -> &'static str {\n\t\tmatch self {\n");
 
 	for (Name, Raw) in Names(Each.Rows) {
-		Out.push_str(&format!("\t\t\t{Type_Name}::{Name} => {Raw:?},\n"));
+		let _ = write!(Out, "\t\t\t{Type_Name}::{Name} => {Raw:?},\n");
 	}
 
 	Out.push_str("\t\t}\n\t}\n\n\t/// Resolve an exact ");
@@ -541,6 +541,8 @@ mod Test {
 		);
 	}
 }
+
+use std::fmt::Write as _;
 
 use std::collections::BTreeSet;
 

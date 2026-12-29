@@ -4734,6 +4734,22 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Run:crate::Gate::Derivation::Validation_Harness_Check,
 		},
+		Gate {
+			Name:"PerformanceBudgetCheck",
+
+			Description:"Portable relative performance budgets: catalog invariants hold and recorded traces show no meaningful regression",
+
+			Needs_Root:true,
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Performance.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Performance"),
+				Declare_File("Substrate/Hosted/Source/Stage.rs"),
+				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
+			],
+
+			Run:crate::Performance::Gate::Check,
+		},
 	];
 
 	ROWS

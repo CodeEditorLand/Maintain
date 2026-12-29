@@ -133,13 +133,13 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 
 		Out.push_str("\t{\n");
 
-		Out.push_str(&format!("\t\t\"Key\": \"{}\",\n", Row.Key));
+		let _ = write!(Out, "\t\t\"Key\": \"{}\",\n", Row.Key);
 
-		Out.push_str(&format!("\t\t\"Kind\": \"{}\",\n", Row.Kind));
+		let _ = write!(Out, "\t\t\"Kind\": \"{}\",\n", Row.Kind);
 
-		Out.push_str(&format!("\t\t\"Shape\": \"{}\",\n", Row.Shape));
+		let _ = write!(Out, "\t\t\"Shape\": \"{}\",\n", Row.Shape);
 
-		Out.push_str(&format!("\t\t\"Proxy\": \"{}\",\n", Row.Proxy));
+		let _ = write!(Out, "\t\t\"Proxy\": \"{}\",\n", Row.Proxy);
 
 		Out.push_str("\t\t\"Parameters\": [\n");
 
@@ -150,7 +150,7 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 				false => "",
 			};
 
-			Out.push_str(&format!("\t\t\t\"{Name}\"{Comma}\n"));
+			let _ = write!(Out, "\t\t\t\"{Name}\"{Comma}\n");
 		}
 
 		Out.push_str("\t\t],\n");
@@ -164,12 +164,12 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 				false => "",
 			};
 
-			Out.push_str(&format!("\t\t\t\"{Name}\"{Comma}\n"));
+			let _ = write!(Out, "\t\t\t\"{Name}\"{Comma}\n");
 		}
 
 		Out.push_str("\t\t],\n");
 
-		Out.push_str(&format!("\t\t\"Mode\": \"{Mode}\"\n"));
+		let _ = write!(Out, "\t\t\"Mode\": \"{Mode}\"\n");
 
 		Out.push_str("\t},\n");
 	}
@@ -178,6 +178,8 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 
 	::Generator::Codegen::Engine::Table::Validate::Fn("ReverseAdapters", &Out)
 }
+
+use std::fmt::Write as _;
 
 use ::Derive::Reverse::Project::Route::Struct::Struct as Route;
 use ::Generator::Runtime::Error::Result::Type;

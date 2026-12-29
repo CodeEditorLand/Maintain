@@ -117,7 +117,7 @@ const DecodeReverseRouteRow = (Values: readonly [string, 0 | 1, number, number, 
 export const ReverseRoutes: readonly ReverseRouteRow[] = ReverseRouteValues.map(DecodeReverseRouteRow);\n\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"export const ReverseRowCount = {};\n\n\
 export const ReverseRouteCount = {};\n\n\
 export const ReverseNotificationCount = {};\n\n\
@@ -126,7 +126,7 @@ export const ReverseRequestCount = {};\n",
 		Keys.len(),
 		Notification,
 		Request,
-	));
+	);
 
 	::Generator::Codegen::Engine::Table::Validate::Fn("ReverseRoutes", &Out)
 }
@@ -156,6 +156,8 @@ fn Intern(
 fn Quote(Text:&str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
 }
+
+use std::fmt::Write as _;
 
 use std::collections::BTreeMap;
 

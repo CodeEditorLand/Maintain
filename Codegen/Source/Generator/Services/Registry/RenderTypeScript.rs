@@ -29,7 +29,7 @@ export const CelServiceKey = {
 	);
 
 	for Row in Rows {
-		Out.push_str(&format!("\t{}: {:?},\n", Row.Key, Row.Key));
+		let _ = write!(Out, "\t{}: {:?},\n", Row.Key, Row.Key);
 	}
 
 	Out.push_str(
@@ -49,11 +49,11 @@ export const CelServiceRegistry: readonly CelServiceEntry[] = [
 	);
 
 	for Row in Rows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"\t{{ Key: CelServiceKey.{}, ServiceID: {:?}, Symbol: {:?}, Module: {:?} }},\n",
 
 			Row.Key, Row.ServiceID, Row.Symbol, Row.Module
-		));
+		);
 	}
 
 	Out.push_str(
@@ -74,5 +74,7 @@ export function ReadCelService<Key extends CelServiceKeyName>(Key?: Key, Bag?: a
 
 	Out
 }
+
+use std::fmt::Write as _;
 
 use super::Row::Struct as Row;

@@ -250,7 +250,7 @@ fn Boundary_Import(Helpers:&[&str], Include_JsonValue:bool) -> String {
 	let mut Out = String::from("import {\n");
 
 	for Helper in Helpers {
-		Out.push_str(&format!("\t{Helper},\n"));
+		let _ = write!(Out, "\t{Helper},\n");
 	}
 
 	if Include_JsonValue {
@@ -292,7 +292,7 @@ fn Shared_Import(
 	let mut Out = String::from("import {\n");
 
 	for (_, Spec) in Specifiers {
-		Out.push_str(&format!("\t{Spec},\n"));
+		let _ = write!(Out, "\t{Spec},\n");
 	}
 
 	Out.push_str("} from \"./Shared.js\";\n\n");
@@ -547,9 +547,9 @@ pub fn TypeScript(Output:&Output) -> String {
 	Out.push_str("export * from \"./CrossLanguage/Shared.js\";\n\n");
 
 	for Family in &Families {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"export * from \"./CrossLanguage/{Family}.js\";\n\n"
-		));
+		);
 	}
 
 	Trim_Trailing_Blank(&mut Out);
@@ -1317,5 +1317,7 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 		},
 	]
 }
+
+use std::fmt::Write as _;
 
 use std::collections::{BTreeMap, BTreeSet};

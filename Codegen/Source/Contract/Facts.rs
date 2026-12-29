@@ -427,14 +427,14 @@ pub fn Schema_Canonical(Types:&[Type_Def]) -> String {
 	let mut Out = String::new();
 
 	for Type in Types {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"type\t{}\t{}\t{}\n",
 			Type.Name, Type.Kind, Type.Contract
-		));
+		);
 
 		for (Kind, Fields) in [("field", &Type.Fields), ("slot", &Type.Items)] {
 			for Field in Fields {
-				Out.push_str(&format!(
+				let _ = write!(Out, 
 					"{Kind}\t{}\t{}\t{}\t{}\t{}\t{}\n",
 					Field.Name,
 					Type_Canonical(&Field.Type),
@@ -442,7 +442,7 @@ pub fn Schema_Canonical(Types:&[Type_Def]) -> String {
 					Field.Nullable,
 					Field.Alias.join(","),
 					Field.Doc.replace('\n', " "),
-				));
+				);
 			}
 		}
 	}
@@ -1264,3 +1264,5 @@ pub fn Check_Pins(Root:&Path, Types:&[Type_Def]) -> Vec<CheckRow> {
 
 	Rows
 }
+
+use std::fmt::Write as _;

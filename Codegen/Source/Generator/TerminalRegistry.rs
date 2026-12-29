@@ -79,64 +79,64 @@ fn Render_Rust() -> String {
 	);
 
 	for Each in Common::Terminal::Table::ShellRows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` ({}) shell family.\npub const Shell_{}:&str = {:?};\n\n",
 			Each.ID, Each.UpstreamName, Each.Symbol, Each.ID
-		));
+		);
 	}
 
 	for Each in Common::Terminal::Table::ProfileRows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` profile.\npub const Profile_{}:&str = {:?};\n\n",
 			Each.Name, Each.Symbol, Each.Name
-		));
+		);
 	}
 
 	for Each in Common::Terminal::Table::OSCRows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` ({:?} {}).\npub const OSC_{}:&str = {:?};\n\n",
 			Each.Format, Each.Protocol, Each.Ps, Each.Symbol, Each.Code
-		));
+		);
 
 		if Each.LandCode != Each.Code {
-			Out.push_str(&format!(
+			let _ = write!(Out, 
 				"/// Land parser code for `{}`.\npub const OSCLand_{}:&str = {:?};\n\n",
 				Each.Symbol, Each.Symbol, Each.LandCode
-			));
+			);
 		}
 	}
 
 	for Each in Common::Terminal::Table::EnvironmentRows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` environment key ({:?}).\npub const Environment_{}:&str = {:?};\n\n",
 			Each.Key, Each.Kind, Each.Symbol, Each.Key
-		));
+		);
 
 		if Each.Kind == Common::Terminal::Environment::Kind::Set {
-			Out.push_str(&format!(
+			let _ = write!(Out, 
 				"/// Fixed value for `{}`.\npub const EnvironmentValue_{}:&str = {:?};\n\n",
 				Each.Symbol, Each.Symbol, Each.Value
-			));
+			);
 		}
 	}
 
 	for Each in Common::Terminal::Table::PTYRows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` PTY backend ({:?}).\npub const PTY_{}:&str = {:?};\n\n",
 			Each.ID, Each.Status, Each.Symbol, Each.ID
-		));
+		);
 	}
 
 	for Each in Common::Terminal::Table::PersistenceRows {
 		if !Each.Key.is_empty() {
-			Out.push_str(&format!(
+			let _ = write!(Out, 
 				"/// `{}` persistence key ({:?}).\npub const Setting_{}:&str = {:?};\n\n",
 				Each.Key, Each.Kind, Each.Symbol, Each.Key
-			));
+			);
 		}
 	}
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"/// Number of shell rows.\npub const ShellCount:usize = {};\n\n/// Number of profile rows.\npub const ProfileCount:usize = {};\n\n/// Number of default-step rows.\npub const DefaultStepCount:usize = {};\n\n/// Number of environment rows.\npub const EnvironmentCount:usize = {};\n\n/// Number of OSC rows.\npub const OSCCount:usize = {};\n\n/// Number of PTY backend rows.\npub const PTYCount:usize = {};\n\n/// Number of persistence rows.\npub const PersistenceCount:usize = {};\n",
 		Common::Terminal::Table::ShellRows.len(),
 		Common::Terminal::Table::ProfileRows.len(),
@@ -145,7 +145,7 @@ fn Render_Rust() -> String {
 		Common::Terminal::Table::OSCRows.len(),
 		Common::Terminal::Table::PTYRows.len(),
 		Common::Terminal::Table::PersistenceRows.len(),
-	));
+	);
 
 	Out
 }
@@ -217,10 +217,10 @@ fn Push_Table(
 
 	Decoder:&str,
 ) {
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"const {Name}Values: readonly (readonly [{Tuple_Type}])[] = [\n{}\n];\n\n{Decoder}\n\nexport const {Name}: readonly {Type_Name}[] = {Name}Values.map(Decode{Type_Name});\n\n",
 		Rows.join("\n"),
-	));
+	);
 }
 
 fn Render_TypeScript() -> String {
@@ -447,10 +447,10 @@ export interface TerminalShellRow {
 
 "#);
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"const TerminalRegistryStrings: readonly string[] = [\n{}\n];\n\n",
 		Strings_Text,
-	));
+	);
 
 	Push_Table(
 		&mut Out,
@@ -955,20 +955,20 @@ fn Render_TypeScript_Constants() -> String {
 		.map(|Each| Each.Ps)
 		.unwrap_or(633);
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"export const TerminalOSCPrefix = \"\\x1b]\";\n\nexport const TerminalOSCBell = \"\\x07\";\n\nexport const TerminalOSCVSCodePs = {};\n\nexport const TerminalOSCVSCodePrefix = \"\\x1b]{};\";\n\n",
 		VSCodePs, VSCodePs
-	));
+	);
 
 	Out.push_str("export const TerminalOSCVSCodeCodes = {\n");
 
 	for Each in Common::Terminal::Table::OSCRows {
 		if Each.Protocol == Common::Terminal::OSC::Protocol::VSCode {
-			Out.push_str(&format!(
+			let _ = write!(Out, 
 				"\t{:?}: {},\n",
 				Each.Action,
 				Quote(Each.LandCode)
-			));
+			);
 		}
 	}
 
@@ -991,13 +991,15 @@ fn Render_TypeScript_Constants() -> String {
 	);
 
 	for (Key, Value) in Pairs {
-		Out.push_str(&format!("\t{}: {},\n", Key, Value));
+		let _ = write!(Out, "\t{}: {},\n", Key, Value);
 	}
 
 	Out.push_str("};\n");
 
 	Out
 }
+
+use std::fmt::Write as _;
 
 use std::path::Path;
 

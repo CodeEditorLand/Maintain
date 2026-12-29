@@ -78,20 +78,20 @@ fn Render_Rust(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
 	);
 
 	for Each in Rows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` ({}) owned by {}.\npub const {}:&str = {:?};\n\n",
 			Each.Scheme,
 			format!("{:?}", Each.Family),
 			Each.Owner,
 			Each.Symbol,
 			Each.Scheme
-		));
+		);
 	}
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"/// Number of URI-scheme rows.\npub const Count:usize = {};\n",
 		Rows.len()
-	));
+	);
 
 	Out
 }
@@ -189,7 +189,7 @@ export const URISchemes: readonly URISchemeRow[] = [
 			.collect::<Vec<_>>()
 			.join(", ");
 
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"\t{{ Scheme: {:?}, Symbol: {:?}, Family: {:?}, Match: {:?}, Authority: {:?}, Path: {:?}, Owner: {:?}, Capabilities: [{}], Origins: [{}], Navigation: {:?}, Reserved: {}, Docs: {:?} }},\n",
 			Each.Scheme,
 			Each.Symbol,
@@ -203,7 +203,7 @@ export const URISchemes: readonly URISchemeRow[] = [
 			format!("{:?}", Each.Navigation),
 			Each.Reserved,
 			Each.Docs
-		));
+		);
 	}
 
 	Out.push_str({
@@ -289,10 +289,10 @@ fn Render_TypeScript_Constants(Rows:&[Common::URI::Scheme::Row::Row]) -> String 
 	);
 
 	for Each in Rows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"export const {} = {:?};\n\n",
 			Each.Symbol, Each.Scheme
-		));
+		);
 	}
 
 	Out.push_str("export const ExternalOpenSchemes: readonly string[] = [\n");
@@ -304,7 +304,7 @@ fn Render_TypeScript_Constants(Rows:&[Common::URI::Scheme::Row::Row]) -> String 
 					== Common::URI::Scheme::Capability::Enum::ExternalOpen
 			})
 		{
-			Out.push_str(&format!("\t{:?},\n", Each.Scheme));
+			let _ = write!(Out, "\t{:?},\n", Each.Scheme);
 		}
 	}
 
@@ -314,7 +314,7 @@ fn Render_TypeScript_Constants(Rows:&[Common::URI::Scheme::Row::Row]) -> String 
 
 	for Each in Rows {
 		if Each.Match == Common::URI::Scheme::Row::Match::Exact && Each.Reserved {
-			Out.push_str(&format!("\t{:?},\n", Each.Scheme));
+			let _ = write!(Out, "\t{:?},\n", Each.Scheme);
 		}
 	}
 
@@ -328,6 +328,8 @@ fn Render_TypeScript_Constants(Rows:&[Common::URI::Scheme::Row::Row]) -> String 
 
 	Out
 }
+
+use std::fmt::Write as _;
 
 use std::path::Path;
 

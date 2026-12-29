@@ -34,7 +34,7 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 	for Each in Found {
 		let Name = Intern(&mut Names, &mut Name_Index, &Each.Name);
 
-		let mut Path_Ids:Vec<usize> = Vec::new();
+		let mut Path_IDs:Vec<usize> = Vec::new();
 
 		for Path in &Each.EmittedFrom {
 			let Path_ID = match Path_Index.get(Path) {
@@ -43,7 +43,7 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 				None => {
 					let At = Paths.len();
 
-					let Segment_Ids:Vec<String> = Path
+					let Segment_IDs:Vec<String> = Path
 						.split('/')
 						.map(|Segment| {
 							Intern(&mut Segments, &mut Segment_Index, Segment)
@@ -51,7 +51,7 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 						})
 						.collect();
 
-					Paths.push(format!("\t[{}],", Segment_Ids.join(", ")));
+					Paths.push(format!("\t[{}],", Segment_IDs.join(", ")));
 
 					Path_Index.insert(Path.clone(), At);
 
@@ -59,13 +59,13 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 				},
 			};
 
-			Path_Ids.push(Path_ID);
+			Path_IDs.push(Path_ID);
 		}
 
 		Rows.push(format!(
 			"\t[{}, [{}], {}],",
 			Name,
-			Path_Ids
+			Path_IDs
 				.iter()
 				.map(ToString::to_string)
 				.collect::<Vec<String>>()

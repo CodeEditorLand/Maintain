@@ -419,44 +419,44 @@ fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 	for Row in Rows.iter().filter(|Each| Each.Rust) {
 		let DTO = DTO_Path(Row);
 
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// Convert one extHost `{}` wire value into `{}`.\npub fn {}_FromWire(Value:&Value) -> Option<{}> {{\n\tSome({} {{\n",
 
 			Row.Family, DTO, Row.Family, DTO, DTO
-		));
+		);
 
 		for Field in Row.Fields {
-			Out.push_str(&format!(
+			let _ = write!(Out, 
 				"\t\t{}:{},\n",
 				Field.DTO,
 				Rust_From_Expr(Field)
-			));
+			);
 		}
 
 		for (Name, _, Default) in Row.Defaults {
-			Out.push_str(&format!("\t\t{Name}:{Default},\n"));
+			let _ = write!(Out, "\t\t{Name}:{Default},\n");
 		}
 
 		Out.push_str("\t})\n}\n\n");
 
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// Convert one `{}` DTO into the extHost `{}` wire value.\npub fn {}_ToWire(From:&{}) -> Value {{\n\tlet mut Out = Map::new();\n\n",
 
 			DTO, Row.Family, Row.Family, DTO
-		));
+		);
 
 		for Field in Row.Fields {
-			Out.push_str(&format!("\t{}\n\n", Rust_To_Statement(Field)));
+			let _ = write!(Out, "\t{}\n\n", Rust_To_Statement(Field));
 		}
 
 		Out.push_str("\tValue::Object(Out)\n}\n\n");
 	}
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"/// Number of generated wire converter families.\npub const Count:usize = {};\n\n",
 
 		Rows.iter().filter(|Each| Each.Rust).count()
-	));
+	);
 
 	Out.push_str(
 		"#[cfg(test)]\nmod Test {\n\t#[test]\n\tfn PositionRoundTrips() {\n\t\tlet Wire = json!({\"lineNumber\": 2, \"column\": 3});\n\n\t\tlet DTO = super::Position_FromWire(&Wire).expect(\"position\");\n\n\t\tassert_eq!(DTO.LineNumber, 1);\n\n\t\tassert_eq!(DTO.Column, 2);\n\n\t\tassert_eq!(super::Position_ToWire(&DTO), Wire);\n\t}\n\n\t#[test]\n\tfn RangeRoundTrips() {\n\t\tlet Wire = json!({\"startLineNumber\": 1, \"startColumn\": 1, \"endLineNumber\": 4, \"endColumn\": 2});\n\n\t\tlet DTO = super::Range_FromWire(&Wire).expect(\"range\");\n\n\t\tassert_eq!(DTO.EndLineNumber, 3);\n\n\t\tassert_eq!(super::Range_ToWire(&DTO), Wire);\n\t}\n\n\t#[test]\n\tfn DiagnosticRoundTrips() {\n\t\tlet Wire = json!({\"startLineNumber\": 2, \"startColumn\": 3, \"endLineNumber\": 2, \"endColumn\": 5, \"message\": \"m\", \"severity\": 4, \"source\": \"s\", \"tags\": [1, 2]});\n\n\t\tlet DTO = super::Diagnostic_FromWire(&Wire).expect(\"diagnostic\");\n\n\t\tassert_eq!(DTO.Severity, 4);\n\n\t\tassert_eq!(DTO.Tags, Some(vec![1, 2]));\n\n\t\tassert_eq!(super::Diagnostic_ToWire(&DTO), Wire);\n\t}\n\n\t#[test]\n\tfn LocationTextEditMarkdownNotebookAndDebugRoundTrip() {\n\t\tlet Location = super::Location_FromWire(&json!({\"uri\": \"file:///a\", \"range\": {\"startLineNumber\": 1, \"startColumn\": 1, \"endLineNumber\": 1, \"endColumn\": 2}})).expect(\"location\");\n\n\t\tassert_eq!(super::Location_ToWire(&Location), json!({\"uri\": \"file:///a\", \"range\": {\"startLineNumber\": 1, \"startColumn\": 1, \"endLineNumber\": 1, \"endColumn\": 2}}));\n\n\t\tlet Edit = super::TextEdit_FromWire(&json!({\"range\": {\"startLineNumber\": 1, \"startColumn\": 1, \"endLineNumber\": 1, \"endColumn\": 2}, \"newText\": \"x\"})).expect(\"edit\");\n\n\t\tassert_eq!(Edit.NewText, \"x\");\n\n\t\tlet Markdown = super::MarkdownString_FromWire(&json!({\"value\": \"v\", \"isTrusted\": true, \"supportHtml\": true})).expect(\"markdown\");\n\n\t\tassert_eq!(Markdown.Value, \"v\");\n\n\t\tassert_eq!(Markdown.IsTrusted, Some(true));\n\n\t\tlet Notebook = super::NotebookRange_FromWire(&json!({\"start\": 1, \"end\": 3})).expect(\"notebook\");\n\n\t\tassert_eq!(Notebook.End, 3);\n\n\t\tlet Thread = super::DebugThread_FromWire(&json!({\"id\": 7, \"name\": \"main\"})).expect(\"thread\");\n\n\t\tassert_eq!(Thread.ID, 7);\n\n\t\tlet Frame = super::DebugStackFrame_FromWire(&json!({\"id\": 8, \"name\": \"f\", \"sourceUri\": \"file:///a\", \"line\": 2, \"column\": 3})).expect(\"frame\");\n\n\t\tassert_eq!(Frame.ThreadID, 0);\n\n\t\tassert_eq!(Frame.SourceURI.as_deref(), Some(\"file:///a\"));\n\t}\n\n\tuse serde_json::json;\n}\n\n",
@@ -652,10 +652,10 @@ fn Render_TypeScript_Family(
 ) -> String {
 	let mut Body = String::new();
 
-	Body.push_str(&format!(
+	let _ = write!(Body, 
 		"export const {}FromUpstream = (Value: any): any | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: any = {{}};\n\n",
 		Row.Family
-	));
+	);
 
 	for Field in Row.Fields {
 		Body.push_str(&TypeScript_From(Field));
@@ -666,15 +666,15 @@ fn Render_TypeScript_Family(
 			continue;
 		}
 
-		Body.push_str(&format!("\tOut[\"{Wire}\"] = {Default};\n\n"));
+		let _ = write!(Body, "\tOut[\"{Wire}\"] = {Default};\n\n");
 	}
 
 	Body.push_str("\treturn Out;\n};\n\n");
 
-	Body.push_str(&format!(
+	let _ = write!(Body, 
 		"export const {}ToUpstream = (Value: any): any | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: any = {{}};\n\n",
 		Row.Family
-	));
+	);
 
 	for Field in Row.Fields {
 		Body.push_str(&TypeScript_To(Field));
@@ -706,10 +706,10 @@ fn Render_TypeScript_Family(
 		.collect();
 
 	if !Used_Helpers.is_empty() {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"import {{ {} }} from \"./Shared.js\";\n\n",
 			Used_Helpers.join(", ")
-		));
+		);
 	}
 
 	for Other in Rows {
@@ -728,11 +728,11 @@ fn Render_TypeScript_Family(
 		}
 
 		if !Names.is_empty() {
-			Out.push_str(&format!(
+			let _ = write!(Out, 
 				"import {{ {} }} from \"./{}.js\";\n\n",
 				Names.join(", "),
 				Other.Family
-			));
+			);
 		}
 	}
 
@@ -748,10 +748,10 @@ fn Render_TypeScript(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 	);
 
 	for Row in Rows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"export * from \"./ValueConverters/{}.js\";\n\n",
 			Row.Family
-		));
+		);
 	}
 
 	Out
@@ -918,6 +918,8 @@ fn TypeScript_To(Field:&Common::Value::Converter::Field::Struct) -> String {
 		)
 	}
 }
+
+use std::fmt::Write as _;
 
 use std::path::Path;
 

@@ -94,7 +94,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		"Element/Wind/Source/IPC/SkyEvent.ts",
 	);
 
-	Check_Shell_Ids(&Root, &mut Out);
+	Check_Shell_IDs(&Root, &mut Out);
 
 	Out
 }
@@ -401,7 +401,7 @@ fn Check_Object_Rows(
 }
 
 /// Check static Sky shell pages for duplicate `id` attributes within one file.
-fn Check_Shell_Ids(Root:&std::path::Path, Out:&mut Report::Report) {
+fn Check_Shell_IDs(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".astro"]),
 
@@ -440,9 +440,9 @@ fn Check_Shell_Ids(Root:&std::path::Path, Out:&mut Report::Report) {
 
 		Scanned += 1;
 
-		let Ids = Attribute_Values(&Text, "id");
+		let IDs = Attribute_Values(&Text, "id");
 
-		for Duplicate in Find_Duplicates(&Ids) {
+		for Duplicate in Find_Duplicates(&IDs) {
 			Problems.push(format!(
 				"{Relative}: duplicate static DOM id `{Duplicate}`"
 			));

@@ -79,40 +79,40 @@ fn Render_Rust(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	);
 
 	for Each in Rows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` ({}) default port owned by {}.\npub const {}_DefaultPort:u16 = {};\n\n",
 			Each.Service, Each.Protocol, Each.Owner, Each.Service, Each.DefaultPort
-		));
+		);
 
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` default loopback host.\npub const {}_DefaultHost:&str = {:?};\n\n",
 			Each.Service, Each.Service, Each.Host
-		));
+		);
 
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` default loopback address (`host:port`).\npub const {}_DefaultAddress:&str = {:?};\n\n",
 			Each.Service,
 			Each.Service,
 			format!("{}:{}", Each.Host, Each.DefaultPort)
-		));
+		);
 
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` loopback IPv6 address (`[::1]:port`).\npub const {}_LoopbackV6Address:&str = {:?};\n\n",
 			Each.Service,
 			Each.Service,
 			format!("[::1]:{}", Each.DefaultPort)
-		));
+		);
 
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"/// `{}` primary environment override.\npub const {}_EnvironmentOverride:&str = {:?};\n\n",
 			Each.Service, Each.Service, Each.EnvironmentOverride
-		));
+		);
 	}
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"/// Number of fixed endpoints.\npub const Count:usize = {};\n",
 		Rows.len()
-	));
+	);
 
 	Out
 }
@@ -130,7 +130,7 @@ fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 			.collect::<Vec<_>>()
 			.join(", ");
 
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"\t{{ Service: {:?}, DefaultPort: {}, Host: {:?}, EnvironmentOverride: {:?}, Aliases: [{}], Protocol: {:?}, Owner: {:?} }},\n",
 			Each.Service,
 			Each.DefaultPort,
@@ -139,7 +139,7 @@ fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 			Aliases,
 			Each.Protocol,
 			Each.Owner
-		));
+		);
 	}
 
 	Out.push_str("];\n\n");
@@ -156,7 +156,7 @@ fn Render_TypeScript_Constants(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	);
 
 	for Each in Rows {
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"export const {}_DefaultPort = {};\n\nexport const {}_DefaultHost = {:?};\n\nexport const {}_DefaultAddress = {:?};\n\nexport const {}_LoopbackV6Address = {:?};\n\nexport const {}_EnvironmentOverride = {:?};\n\n",
 			Each.Service,
 			Each.DefaultPort,
@@ -168,11 +168,13 @@ fn Render_TypeScript_Constants(Rows:&[Common::Endpoint::Row::Row]) -> String {
 			format!("[::1]:{}", Each.DefaultPort),
 			Each.Service,
 			Each.EnvironmentOverride
-		));
+		);
 	}
 
 	Out
 }
+
+use std::fmt::Write as _;
 
 use std::path::Path;
 

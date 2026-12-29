@@ -138,10 +138,10 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 	}
 
 	// --- Registry keys ------------------------------------------------------
-	let mut IdCounts:BTreeMap<&str, usize> = BTreeMap::new();
+	let mut IDCounts:BTreeMap<&str, usize> = BTreeMap::new();
 
 	for Row in &Source.Features {
-		*IdCounts.entry(Row.ID.as_str()).or_insert(0) += 1;
+		*IDCounts.entry(Row.ID.as_str()).or_insert(0) += 1;
 	}
 
 	let FeatureKeys:Vec<String> = Source
@@ -149,7 +149,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		.iter()
 		.map(|Row| {
 			let Duplicated =
-				IdCounts.get(Row.ID.as_str()).copied().unwrap_or(0) > 1;
+				IDCounts.get(Row.ID.as_str()).copied().unwrap_or(0) > 1;
 
 			Facts::Feature_Key(&Row.Owner, &Row.ID, Duplicated)
 		})

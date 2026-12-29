@@ -1,0 +1,50 @@
+//! # Performance: portable relative performance budgets, benchmarks and regression gate
+//!
+//! ## Contract
+//!
+//! - `Catalog`: the one typed benchmark table for cold/warm build, incremental
+//!   change-to-package, startup, extension activation, IPC round-trip, peak
+//!   memory and generated/bundle size; every row carries a relative basis-point
+//!   tolerance, a minimum sample count and the existing trace source it reads.
+//! - `Trace`: extracts benchmark samples from existing owners only —
+//!   `Hosted::Stage` trace JSONL, `Test::Scenario::Report` reports,
+//!   `Test::Scenario::Log::Segment` extension-host logs, Mountain startup log
+//!   lines and the typed size report owned by the size-budget task.
+//! - `Evaluate`: compares baseline and measured samples through
+//!   `Hosted::Stage::Budget::Policy` and reports meaningful regressions only
+//!   (relative ratios, never host-specific absolute ceilings).
+//! - `Gate`: validates the catalog and evaluates the recorded
+//!   `Target/performance/Report.json` against `Target/performance/Baseline.json`
+//!   when present; missing recorded traces are not regressions, malformed
+//!   reports and meaningful regressions fail.
+//! - `Command`: the `Maintain Performance` verb; records samples from existing
+//!   trace files, accepts a baseline and checks for regressions without
+//!   launching builds or creating a parallel benchmark orchestrator.
+//! - Structured traces live in `Hosted::Stage` (`Render_Trace`/`Parse_Trace`/
+//!   `Write_Trace`/`Read_Trace`) and structured reports live in
+//!   `Hosted::Stage::Budget::Report` (`land.performance.report/1`); this module
+//!   never creates a second trace/report schema, cache, table or inventory.
+//!
+//! ## Limits
+//!
+//! - Measurement is deferred under the build hold; `Command` only consumes
+//!   traces/reports produced by existing owners.
+//! - Generated/bundle size measurement and baselines remain owned by task-103;
+//!   this module ingests their typed `Hosted::Stage::Budget::Report` samples
+//!   (`size.generated`, `size.bundle`) rather than maintaining a size table.
+//! - Ratios compare same-benchmark baseline and measured samples; a missing
+//!   baseline or too few samples is `Incomparable`, never a regression.
+
+pub mod Catalog;
+
+pub mod Command;
+
+pub mod Contract;
+
+pub mod Evaluate;
+
+pub mod Gate;
+
+pub mod Model;
+
+pub mod Trace;

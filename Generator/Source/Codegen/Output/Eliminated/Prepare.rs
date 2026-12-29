@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(At:&Path, Bytes:&[u8], Producer:&str) -> Result<String, String>`:
+//! - `Fn(At:&Path, Text:&str, Producer:&str) -> Result<String, String>`:
 //!   form, stamp and (for TypeScript extensions) tsrs-validate one generated
-//!   text before it is compared or written.
+//!   text before it is compared or written; the write stage decodes the input
+//!   bytes once and passes the borrowed text here.
 //!
 //! ## Limits
 //!
@@ -12,10 +13,8 @@
 
 /// Form, stamp and (for TypeScript extensions) tsrs-validate one generated
 /// text before it is compared or written.
-pub fn Fn(At:&Path, Bytes:&[u8], Producer:&str) -> Result<String, String> {
-	let Text = String::from_utf8_lossy(Bytes);
-
-	let Final = M!((super::Fn::Fn(At, &Text, Producer)) |> Text)?;
+pub fn Fn(At:&Path, Text:&str, Producer:&str) -> Result<String, String> {
+	let Final = M!((super::Fn::Fn(At, Text, Producer)) |> Text)?;
 
 	super::ValidateScript::Fn(At, &Final)?;
 

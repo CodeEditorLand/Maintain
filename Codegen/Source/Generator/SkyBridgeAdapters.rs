@@ -271,7 +271,7 @@ fn Read_Protocol_Rows(
 		};
 
 		let Provider_Minted_By =
-			Row_Text(Each, "ProviderIdOwner").and_then(|Text| {
+			Row_Text(Each, "ProviderIDOwner").and_then(|Text| {
 				if Text.is_empty() {
 					None
 				} else {
@@ -538,7 +538,7 @@ fn Access(Path:&Value) -> Option<String> {
 			return None;
 		}
 
-		Out.push_str(&format!("?.{Name}"));
+		let _ = write!(Out, "?.{Name}");
 	}
 
 	Some(Out)
@@ -769,14 +769,14 @@ fn Render_Family(
 	let Channel_Lines:Vec<String> =
 		Channels.iter().map(|Row| Render_Channel(Row, "\t")).collect();
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"export const Sky{Family}Channels: readonly SkyBridgeChannelRow[] = [\n{}\n];\n\n",
 
 		Channel_Lines.join(",\n"),
-	));
+	);
 
 	// --- owner/origin guard ----------------------------------------------
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"export const Sky{Family}NativeYieldToStock: boolean = {Native_Yield_To_Stock};\n\n\
 export const Sky{Family}ShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {{\n\
 \tif (NativeExtensionHostOwns && Sky{Family}NativeYieldToStock) {{\n\
@@ -785,12 +785,12 @@ export const Sky{Family}ShouldProject = (Owner: string, NativeExtensionHostOwns:
 \n\
 \treturn true;\n\
 }};\n\n"
-	));
+	);
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"export const Sky{Family}StockOwnsExtHost: boolean = {Stock_Owns};\n\n\
 export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}StockOwnsExtHost && IsNativeExtensionHostRPC();\n\n"
-	));
+	);
 
 	// --- language-feature provider registration rows ---------------------
 	if Family == "LanguageFeatures" {
@@ -856,7 +856,7 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 			));
 		}
 
-		Out.push_str(&format!(
+		let _ = write!(Out, 
 			"export type SkyLanguageFeatureRegistryKey = {};\n\n\
 export interface SkyLanguageFeatureProviderRow {{\n\
 \treadonly RegistryKey: SkyLanguageFeatureRegistryKey;\n\
@@ -874,7 +874,7 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 			Keys.join(" | "),
 
 			Provider_Lines.join(",\n"),
-		));
+		);
 	}
 
 	// --- family adapter object -------------------------------------------
@@ -958,10 +958,10 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 
 	Properties.push(format!("\tShouldProject: Sky{Family}ShouldProject"));
 
-	Out.push_str(&format!(
+	let _ = write!(Out, 
 		"export const Sky{Family}Adapter = {{\n{}\n}} as const;\n\n",
 		Properties.join(",\n"),
-	));
+	);
 
 	Out
 }
@@ -1123,11 +1123,11 @@ export interface SkyBridgeAdaptersProvenanceRecord {\n\
 }\n\n",
 	);
 
-	Shared.push_str(&format!(
+	let _ = write!(Shared, 
 		"export const SkyBridgeProviderMintedOwnerPrefix: string | null = {Provider_Minted_Prefix};\n\n"
-	));
+	);
 
-	Shared.push_str(&format!(
+	let _ = write!(Shared, 
 		"export const SkyBridgeAdaptersProvenance: SkyBridgeAdaptersProvenanceRecord = {{\n\
 \t\"Schema\": {},\n\
 \t\"Producer\": {},\n\
@@ -1150,7 +1150,7 @@ export interface SkyBridgeAdaptersProvenanceRecord {\n\
 		Methods.len(),
 
 		Methods.iter().filter(|Row| Row.Registration()).count(),
-	));
+	);
 
 	Shared.push_str(
 		"export class SkyBridgeHandleMap<TKey, TValue> {\n\
@@ -1301,10 +1301,10 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 		"import type { SkyBridgeMethodRow } from \"./Shared.js\";\n\n",
 	);
 
-	Rows_Module.push_str(&format!(
+	let _ = write!(Rows_Module, 
 		"const SkyBridgeMethodStrings: readonly string[] = [\n{}\n];\n\n",
 		Pool_Lines.join("\n"),
-	));
+	);
 
 	Rows_Module.push_str(
 		"type SkyBridgeMethodRowValues = readonly [\n\
@@ -1323,10 +1323,10 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 ];\n\n",
 	);
 
-	Rows_Module.push_str(&format!(
+	let _ = write!(Rows_Module, 
 		"const SkyBridgeMethodRowValues: readonly SkyBridgeMethodRowValues[] = [\n{}\n];\n\n",
 		Row_Values.join("\n"),
-	));
+	);
 
 	Rows_Module.push_str(
 		"const DecodeSkyBridgeMethodRow = (Values: SkyBridgeMethodRowValues): SkyBridgeMethodRow => {\n\
@@ -1408,10 +1408,10 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 			Shared_Imports.push("type SkyBridgeParameter".to_string());
 		}
 
-		Family_Module.push_str(&format!(
+		let _ = write!(Family_Module, 
 			"import {{ {} }} from \"./Shared.js\";\n\n",
 			Shared_Imports.join(", "),
-		));
+		);
 
 		Family_Module.push_str(&Render_Family(
 			Family,
@@ -1434,7 +1434,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 	// --- compatibility barrel --------------------------------------------
 	let mut Barrel = String::new();
 
-	Barrel.push_str(&format!(
+	let _ = write!(Barrel, 
 		"// Run: {}\n\
 // Check: {} --Check\n\
 //\n\
@@ -1472,22 +1472,24 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 		Methods.len(),
 
 		Methods.iter().filter(|Row| Row.Registration()).count(),
-	));
+	);
 
 	Barrel.push_str("export * from \"./SkyBridgeAdapters/Shared.js\";\n\n");
 
 	Barrel.push_str("export * from \"./SkyBridgeAdapters/MethodRows.js\";\n\n");
 
 	for Family in Constants::Family_Order {
-		Barrel.push_str(&format!(
+		let _ = write!(Barrel, 
 			"export * from \"./SkyBridgeAdapters/{Family}.js\";\n\n"
-		));
+		);
 	}
 
 	Modules.push(("SkyBridgeAdapters.ts".to_string(), Barrel));
 
 	Ok(Modules)
 }
+use std::fmt::Write as _;
+
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::Path,

@@ -12,6 +12,9 @@
 //!   `Eliminate::Stage::Emit::Form::Fn`, gates `.mts`/`.cts` through
 //!   `Table::Validate_At` and `.tsx` through `TypeCheck::Gate`, and compares
 //!   bytes.
+//! - `Write::Bytes::Fn(At, Bytes, Producer, DryRun, Store)`: the same for an
+//!   owned byte buffer, moved into the effect without copying; generators
+//!   that stream their output into a `Vec<u8>` use this entry.
 //! - `MUST` carry only the path and the change answer (mechanism: two-field
 //!   struct).
 //! - Refuses a count, a message or write behaviour: none has a field

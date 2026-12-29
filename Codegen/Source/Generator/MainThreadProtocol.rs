@@ -21,7 +21,7 @@
 //!   `Channels` (text list) plus `Shape`, `Method`, `Wire`, `TypeNames`,
 //!   `ReturnVoid`, `Event`, `Register`, `Payload`, `RawRelay`,
 //!   `MountainForward`, `StockReply`, `MountainReply`, `RequiresReplyRouting`,
-//!   `EventForwarding`, `Refresh`, `SideEffect`, `ProviderIdOwner`,
+//!   `EventForwarding`, `Refresh`, `SideEffect`, `ProviderIDOwner`,
 //!   `ObjectKey`, `Guard` and `Origin`; provenance is
 //!   `Maintain.Codegen.MainThreadProtocol` and the source digest is the SHA-256
 //!   of the protocol facts and the typed policy owner source. A dry run never
@@ -548,21 +548,21 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 	}
 
 	let Has_Provider =
-		Row.get("ProviderIdOwner").map(|Each| !Each.is_null()).unwrap_or(false);
+		Row.get("ProviderIDOwner").map(|Each| !Each.is_null()).unwrap_or(false);
 
 	if Register != Has_Provider {
 		Errors.push(format!(
-			"contract for {Key}: ProviderIdOwner must be present exactly for Register rows"
+			"contract for {Key}: ProviderIDOwner must be present exactly for Register rows"
 		));
 	}
 
 	if Has_Provider {
-		if let Some(Provider) = Row.get("ProviderIdOwner") {
+		if let Some(Provider) = Row.get("ProviderIDOwner") {
 			if Str(Provider, "Namespace").is_empty()
 				|| Str(Provider, "Key").is_empty()
 			{
 				Errors.push(format!(
-					"contract for {Key}: ProviderIdOwner needs Namespace and Key"
+					"contract for {Key}: ProviderIDOwner needs Namespace and Key"
 				));
 			}
 
@@ -571,7 +571,7 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 				"Stock" | "Mountain" | "Sky"
 			) {
 				Errors.push(format!(
-					"contract for {Key}: ProviderIdOwner.MintedBy must be Stock, Mountain or Sky"
+					"contract for {Key}: ProviderIDOwner.MintedBy must be Stock, Mountain or Sky"
 				));
 			}
 		}
@@ -855,15 +855,15 @@ fn Render(
 			}
 		}
 
-		if let Policy::ProviderIdOwnerSetting::Owner(Provider) =
-			&Row.ProviderIdOwner
+		if let Policy::ProviderIDOwnerSetting::Owner(Provider) =
+			&Row.ProviderIDOwner
 		{
 			if Provider.Namespace.is_empty()
 				|| Provider.Key.is_empty()
 				|| !matches!(Provider.MintedBy, "Stock" | "Mountain" | "Sky")
 			{
 				Errors.push(format!(
-					"Ownership.Exceptions.{Key}: ProviderIdOwner needs Namespace, MintedBy Stock|Mountain|Sky and Key"
+					"Ownership.Exceptions.{Key}: ProviderIDOwner needs Namespace, MintedBy Stock|Mountain|Sky and Key"
 				));
 			}
 		}
@@ -1190,9 +1190,9 @@ fn Render(
 
 		let Register = Fact.Register;
 
-		let ProviderIdOwner = if Register {
-			match Exception.map(|Row| &Row.ProviderIdOwner) {
-				Some(Policy::ProviderIdOwnerSetting::Owner(Provider)) => {
+		let ProviderIDOwner = if Register {
+			match Exception.map(|Row| &Row.ProviderIDOwner) {
+				Some(Policy::ProviderIDOwnerSetting::Owner(Provider)) => {
 					Some(json!({
 						"Key": Provider.Key,
 						"MintedBy": Provider.MintedBy,
@@ -1200,12 +1200,12 @@ fn Render(
 					}))
 				},
 
-				Some(Policy::ProviderIdOwnerSetting::Null) => None,
+				Some(Policy::ProviderIDOwnerSetting::Null) => None,
 
 				_ => {
 					if Owner == "Split" {
 						Errors.push(format!(
-							"ownership for {Key}: Split registration requires an authored ProviderIdOwner exception"
+							"ownership for {Key}: Split registration requires an authored ProviderIDOwner exception"
 						));
 
 						None
@@ -1315,7 +1315,7 @@ fn Render(
 			"Owner": &Owner,
 			"Parameters": Parameters,
 			"Payload": Payload,
-			"ProviderIdOwner": ProviderIdOwner,
+			"ProviderIDOwner": ProviderIDOwner,
 			"RawRelay": RawRelay,
 			"Reason": &Reason,
 			"Refresh": Refresh,
@@ -1653,7 +1653,7 @@ fn Render(
 		BTreeMap::new();
 
 	for Row in Rows.values() {
-		if let Some(Provider) = Row.get("ProviderIdOwner") {
+		if let Some(Provider) = Row.get("ProviderIDOwner") {
 			if !Provider.is_null() {
 				Namespace_Minters
 					.entry(Str(Provider, "Namespace"))
@@ -1782,7 +1782,7 @@ fn Render(
 		"\tEventForwarding: MainThreadEventForwarding,",
 		"\tRefresh: MainThreadRefreshRoute | null,",
 		"\tSideEffect: MainThreadSideEffect,",
-		"\tProviderIdOwner: MainThreadProviderIdOwner | null,",
+		"\tProviderIDOwner: MainThreadProviderIDOwner | null,",
 		"\tObjectKey: string,",
 		"\tGuard: MainThreadGuard | null,",
 		"\tOrigin: MainThreadOrigin,",
@@ -1793,7 +1793,7 @@ fn Render(
 		"];",
 		"",
 		"const DecodeMainThreadMethodRow = (Values: MainThreadMethodRowValues): [string, MainThreadMethodRow] => {",
-		"\tconst [Shape, Method, Wire, Owner, Reason, Parameters, TypeNames, ReturnType, ReturnVoid, Event, Register, Payload, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, Refresh, SideEffect, ProviderIdOwner, ObjectKey, Guard, Origin] = Values;",
+		"\tconst [Shape, Method, Wire, Owner, Reason, Parameters, TypeNames, ReturnType, ReturnVoid, Event, Register, Payload, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, Refresh, SideEffect, ProviderIDOwner, ObjectKey, Guard, Origin] = Values;",
 		"",
 		"\treturn [",
 		"\t\t`${Shape}/${Method}`,",
@@ -1818,7 +1818,7 @@ fn Render(
 		"\t\t\tEventForwarding,",
 		"\t\t\tRefresh,",
 		"\t\t\tSideEffect,",
-		"\t\t\tProviderIdOwner,",
+		"\t\t\tProviderIDOwner,",
 		"\t\t\tObjectKey,",
 		"\t\t\tGuard,",
 		"\t\t\tOrigin,",
@@ -2024,7 +2024,7 @@ fn Render(
 		"\treadonly MountainEffect: string;",
 		"}",
 		"",
-		"export interface MainThreadProviderIdOwner {",
+		"export interface MainThreadProviderIDOwner {",
 		"\treadonly Namespace: string;",
 		"\treadonly MintedBy: \"Stock\" | \"Mountain\" | \"Sky\";",
 		"\treadonly Key: string;",
@@ -2069,7 +2069,7 @@ fn Render(
 		"\treadonly EventForwarding: MainThreadEventForwarding;",
 		"\treadonly Refresh: MainThreadRefreshRoute | null;",
 		"\treadonly SideEffect: MainThreadSideEffect;",
-		"\treadonly ProviderIdOwner: MainThreadProviderIdOwner | null;",
+		"\treadonly ProviderIDOwner: MainThreadProviderIDOwner | null;",
 		"\treadonly ObjectKey: string;",
 		"\treadonly Guard: MainThreadGuard | null;",
 		"\treadonly Origin: MainThreadOrigin;",
@@ -2386,9 +2386,9 @@ pub fn Derived_Row(
 				Store::Derived::Value::Enum::Text(Str(Contract, "SideEffect")),
 			),
 			Column(
-				"ProviderIdOwner",
+				"ProviderIDOwner",
 				Store::Derived::Value::Enum::Text(Provider_Text(
-					Contract.get("ProviderIdOwner"),
+					Contract.get("ProviderIDOwner"),
 				)),
 			),
 			Column(
@@ -2773,7 +2773,7 @@ fn Method_Row_Positional(Row:&Value) -> String {
 		Row_Field(Row, "EventForwarding"),
 		Row_Field(Row, "Refresh"),
 		Row_Field(Row, "SideEffect"),
-		Row_Field(Row, "ProviderIdOwner"),
+		Row_Field(Row, "ProviderIDOwner"),
 		Row_Field(Row, "ObjectKey"),
 		Row_Field(Row, "Guard"),
 		Row_Field(Row, "Origin"),
@@ -2926,7 +2926,7 @@ mod Tests {
 			"MountainReply": "None",
 			"ObjectKey": "sample",
 			"Origin": "ExtHost",
-			"ProviderIdOwner": null,
+			"ProviderIDOwner": null,
 			"RawRelay": true,
 			"Refresh": null,
 			"RequiresReplyRouting": true,
@@ -3066,7 +3066,7 @@ mod Tests {
 				"ObjectKey": "sample",
 				"Origin": "ExtHost",
 				"Owner": "StockRenderer",
-				"ProviderIdOwner": null,
+				"ProviderIDOwner": null,
 				"RawRelay": true,
 				"Refresh": null,
 				"Register": false,
@@ -3105,7 +3105,7 @@ mod Tests {
 				"ObjectKey": "sample",
 				"Origin": "ExtHost",
 				"Owner": "Split",
-				"ProviderIdOwner": null,
+				"ProviderIDOwner": null,
 				"RawRelay": true,
 				"Refresh": null,
 				"Register": false,
@@ -3140,7 +3140,7 @@ mod Tests {
 				"ObjectKey": "sample",
 				"Origin": "ExtHost",
 				"Owner": "Split",
-				"ProviderIdOwner": null,
+				"ProviderIDOwner": null,
 				"RawRelay": true,
 				"Refresh": null,
 				"Register": false,

@@ -8,7 +8,7 @@
 //!   rows, ownership exceptions, refresh routes, raw method contracts and
 //!   reviewed payload mappings.
 //! - The typed rows preserve every policy field and validation rule:
-//!   `GuardSetting` and `ProviderIdOwnerSetting` distinguish an omitted row
+//!   `GuardSetting` and `ProviderIDOwnerSetting` distinguish an omitted row
 //!   (derive from the owner) from an explicit null (suppress the value), and
 //!   `PayloadKind` keeps the reviewed object field indices, chat buffer
 //!   argument index and show-text-document derivation explicit.
@@ -86,7 +86,7 @@ pub enum GuardSetting {
 
 /// One explicit provider id owner.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct ProviderIdOwnerValue {
+pub struct ProviderIDOwnerValue {
 	pub Namespace:&'static str,
 
 	pub MintedBy:&'static str,
@@ -96,12 +96,12 @@ pub struct ProviderIdOwnerValue {
 
 /// Provider id owner policy: derive from the owner, explicit null, or authored.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ProviderIdOwnerSetting {
+pub enum ProviderIDOwnerSetting {
 	Default,
 
 	Null,
 
-	Owner(ProviderIdOwnerValue),
+	Owner(ProviderIDOwnerValue),
 }
 
 /// One authored ownership exception keyed by `Shape/Method`.
@@ -121,7 +121,7 @@ pub struct OwnershipException {
 
 	pub Guard:GuardSetting,
 
-	pub ProviderIdOwner:ProviderIdOwnerSetting,
+	pub ProviderIDOwner:ProviderIDOwnerSetting,
 }
 
 /// One authored refresh route for an event-like method.

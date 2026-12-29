@@ -1309,9 +1309,45 @@ pub enum Enum {
 		#[arg(long = "Generator", value_delimiter = ',', alias = "generator")]
 		Generator:Vec<String>,
 
-		/// Print the impact selection plan and run no validator.
+	/// Print the impact selection plan and run no validator.
 		#[arg(long = "Plan", alias = "plan")]
 		Plan:bool,
+	},
+
+	/// Record portable relative performance samples from existing traces and check budgets.
+	#[command(name = "Performance")]
+	Performance {
+		/// Record one sample source as `Benchmark=Path`; repeatable. `size.*` rows read the size owner directly and need no path.
+		#[arg(long = "Sample", alias = "sample")]
+		Sample:Vec<String>,
+
+		/// Baseline report path; defaults to `Target/performance/Baseline.json`.
+		#[arg(long = "Baseline", alias = "baseline")]
+		Baseline:Option<std::path::PathBuf>,
+
+		/// Report output path; defaults to `Target/performance/Report.json`.
+		#[arg(long = "Output", alias = "output")]
+		Output:Option<std::path::PathBuf>,
+
+		/// Accept the measured samples as the new baseline.
+		#[arg(long = "AcceptBaseline", alias = "accept-baseline")]
+		AcceptBaseline:bool,
+
+		/// Fail on meaningful relative regressions.
+		#[arg(long = "Check", alias = "check")]
+		Check:bool,
+
+		/// Print the machine-readable catalog or report.
+		#[arg(long = "JSON", alias = "json")]
+		JSON:bool,
+
+		/// Print the benchmark catalog and relative budgets; write nothing.
+		#[arg(long = "Plan", alias = "plan")]
+		Plan:bool,
+
+		/// Print the catalog or report without writing files.
+		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
+		DryRun:bool,
 	},
 
 	/// Run the environment-driven legacy build path.

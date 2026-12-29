@@ -265,6 +265,10 @@ name = "Report"
 path = "Test/Report.rs"
 
 [[test]]
+name = "Performance"
+path = "Test/Performance.rs"
+
+[[test]]
 name = "Repository"
 path = "Test/Repository/Save.rs"
 

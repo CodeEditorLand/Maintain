@@ -2,9 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `impl Store::Build::Generation::Effect::Apply::Stage for Struct`: forms
-//!   and stamps one generated text through `Eliminated::Fn` and the shared
-//!   validation gate, then writes, compares or deletes one file.
+//! - `impl Store::Build::Generation::Effect::Apply::Stage for Struct`: asks
+//!   the shared `Eliminate::Stage::Emit::Cache` under `Eliminated::Variant`
+//!   first; a hit (recorded raw-input digest and existing output digest match)
+//!   skips forming, validation and saving and reports unchanged. On a miss it
+//!   forms and stamps one generated text through `Eliminated::Fn` and the
+//!   shared validation gate, writes or compares it, and records the final
+//!   output digest on a real run; a dry run never records or refreshes.
 //!
 //! ## Limits
 //!
@@ -24,9 +28,32 @@ impl Store::Build::Generation::Effect::Apply::Stage::Trait
 
 		Producer:&str,
 	) -> Result<bool, String> {
-		let Final = super::super::Prepare::Fn(At, Bytes, Producer)?;
+		let Text = String::from_utf8_lossy(Bytes);
 
-		M!((Hosted::File::WriteChanged::Fn(At, &Final)) |> Context(At.display()))
+		let Decision = Eliminate::Stage::Emit::Cache::Decide(
+			At,
+			&Text,
+			Producer,
+			super::super::Variant,
+			false,
+		);
+
+		if matches!(&Decision, Some(Each) if Each.Hit()) {
+			return Ok(false);
+		}
+
+		let Final = super::super::Prepare::Fn(At, &Text, Producer)?;
+
+		let Changed = M!(
+			(Hosted::File::WriteChanged::Fn(At, &Final))
+				|> Context(At.display())
+		)?;
+
+		if let Some(Decision) = &Decision {
+			Decision.Commit(&Final);
+		}
+
+		Ok(Changed)
 	}
 
 	fn Changed(
@@ -38,7 +65,21 @@ impl Store::Build::Generation::Effect::Apply::Stage::Trait
 
 		Producer:&str,
 	) -> Result<bool, String> {
-		let Final = super::super::Prepare::Fn(At, Bytes, Producer)?;
+		let Text = String::from_utf8_lossy(Bytes);
+
+		let Decision = Eliminate::Stage::Emit::Cache::Decide(
+			At,
+			&Text,
+			Producer,
+			super::super::Variant,
+			true,
+		);
+
+		if matches!(&Decision, Some(Each) if Each.Hit()) {
+			return Ok(false);
+		}
+
+		let Final = super::super::Prepare::Fn(At, &Text, Producer)?;
 
 		let Existing = match std::fs::read(At) {
 			Ok(Existing) => Some(Existing),
