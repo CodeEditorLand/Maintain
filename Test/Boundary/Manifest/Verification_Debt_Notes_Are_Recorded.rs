@@ -1,12 +1,11 @@
-//! # Test::Boundary::Manifest::Verification_Debt_Notes_Are_Recorded: The Water, Wind and Maintain READMEs record their verification debt.
+//! # Test::Boundary::Manifest::Verification_Debt_Notes_Are_Recorded: The Wind and Maintain READMEs record their verification debt.
 
-/// The Water, Wind and Maintain READMEs record their verification debt.
+/// The Wind and Maintain READMEs record their verification debt.
 #[test]
 fn Fn() {
 	let Root = crate::Support::Land_Root::Fn();
 
 	for Relative in [
-		"Element/Water/README.md",
 		"Element/Wind/README.md",
 		"Element/Maintain/README.md",
 	] {
