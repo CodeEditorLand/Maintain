@@ -375,6 +375,27 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 	);
 }
 
+#[test]
+fn Member_Excludes_Matches_Workspace_Path_Boundaries() {
+	let Excluded = vec![
+		String::from("Element/Water"),
+		String::from("Dependency/Development/Dependency/node"),
+	];
+
+	assert!(super::Member::Excludes(&Excluded, "Element/Water"));
+
+	assert!(super::Member::Excludes(&Excluded, "Element/Water/Core"));
+
+	assert!(super::Member::Excludes(
+		&Excluded,
+		"Element\\Water\\Core"
+	));
+
+	assert!(!super::Member::Excludes(&Excluded, "Element/Waterfall"));
+
+	assert!(!super::Member::Excludes(&Excluded, "Element/Air"));
+}
+
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},

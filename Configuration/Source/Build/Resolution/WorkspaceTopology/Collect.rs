@@ -16,8 +16,8 @@
 //! - `Ownership_Inputs(Root)`: the typed ownership-map inputs.
 //! - `MUST` derive member crates from `Cargo.toml` facts (a crate whose
 //!   manifest declares its own `[workspace]` is not a member; the root
-//!   `[workspace] exclude` list is honoured) and never rewrite external
-//!   dependency entries.
+//!   `[workspace] exclude` list owned by `Member` is honoured) and never
+//!   rewrite external dependency entries.
 //! - `MUST` sort crates in root `[workspace] members` order (`Substrate/`
 //!   first, then `Element/`, each lexicographic) and edges deterministically.
 //!
