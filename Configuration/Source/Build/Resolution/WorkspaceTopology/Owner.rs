@@ -226,7 +226,9 @@ pub struct Dependency_Spec {
 pub const Dependencies:&[Dependency_Spec] = &[
 	Dependency_Spec {
 		Package:"Root",
+
 		Group:"devDependencies",
+
 		Target:"Common",
 	},
 	Dependency_Spec { Package:"Root", Group:"devDependencies", Target:"Rest" },

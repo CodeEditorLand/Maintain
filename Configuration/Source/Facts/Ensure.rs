@@ -38,7 +38,10 @@
 //! - It does not build Rest; a missing or stale binary is a refusal naming the
 //!   build command.
 //! - The lock wait is bounded (30 minutes); a lock older than 45 minutes is
-//!   treated as abandoned and removed.
+//!   treated as abandoned and removed, and a lock whose recorded holder PID is
+//!   no longer alive is taken over immediately through
+//!   `Hosted::Platform::Process::Is_Alive` (the age remains the fallback for
+//!   unparseable or foreign locks).
 //! - `Auto` checks the shallow tables (services, commands, channels,
 //!   conditions, proxies) plus manifest/input/upstream digests; the final
 //!   post-regeneration check is deep (adds schemas).

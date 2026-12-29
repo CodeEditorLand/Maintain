@@ -1204,18 +1204,17 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Constructive::Emit::Expanded_Registries (Command and Terminal tables)",
+			Model:"Constructive::Emit::Expanded_Registries (Terminal table)",
 
 			Inputs:&["Target/Knowledge.redb (commands and terminals)"],
 
 			Outputs:&[
-				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				"Element/Mountain/Configuration/Generated/Rest/Terminals.rs",
 			],
 
 			Renderer:"Raw",
 
-			Effect:"Write the expanded-only registry tables",
+			Effect:"Write the expanded-only terminal registry table",
 
 			Gate:"MountainSourceGeneratedCheck",
 
@@ -1286,6 +1285,45 @@ pub fn Generators() -> &'static [Generator] {
 			Renderer:"Raw",
 
 			Effect:"Fold, expand and fold the registry set until it settles, then write the settled tables and receipt",
+
+			Gate:"MountainSourceGeneratedCheck",
+
+			Verb:"",
+		},
+		Generator {
+			ID:"Maintain.Build.Mountain.Commands",
+
+			Owner:"Maintain",
+
+			Producer:"Mountain Build",
+
+			Source:"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Commands/Fn.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Mountain.Commands/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Legacy",
+
+			Model:"Rest::Fact::Commands::Row rows",
+
+			Inputs:&["Target/Knowledge.redb (commands)"],
+
+			Outputs:&[
+				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Write the command table",
 
 			Gate:"MountainSourceGeneratedCheck",
 

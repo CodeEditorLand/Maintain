@@ -160,7 +160,7 @@ export const URISchemes: readonly URISchemeRow[] = [
 		let Capabilities = Each
 			.Capabilities
 			.iter()
-			.map(|Capability| format!("{:?}", Capability))
+			.map(|Capability| format!("\"{:?}\"", Capability))
 			.collect::<Vec<_>>()
 			.join(", ");
 

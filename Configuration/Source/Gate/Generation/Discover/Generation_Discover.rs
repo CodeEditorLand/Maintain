@@ -59,8 +59,9 @@ pub fn Fn(
 	}
 
 	// Maintain Build/Mountain: the emitter calls in the ordered pipeline.
-	let Pipeline = LandRoot
-		.join("Element/Maintain/Configuration/Source/Build/Mountain.rs");
+	let Pipeline = LandRoot.join(
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Pipeline/Run.rs",
+	);
 
 	let Text = std::fs::read_to_string(&Pipeline).map_err(|Each| {
 		format!("build mountain pipeline {}: {Each}", Pipeline.display())
@@ -169,6 +170,14 @@ pub fn Fn(
 				(
 					"Maintain.Build.Mountain.EffectClaims",
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/EffectClaims/Fn.rs",
+					"Mountain Build",
+				)
+			},
+
+			"EmitCommands" => {
+				(
+					"Maintain.Build.Mountain.Commands",
+					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Commands/Fn.rs",
 					"Mountain Build",
 				)
 			},

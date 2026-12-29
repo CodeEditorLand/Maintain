@@ -35,10 +35,10 @@ export const CelServiceKey = {
 	Out.push_str(
 		r#"} as const;
 
-export type CelServiceKey = (typeof CelServiceKey)[keyof typeof CelServiceKey];
+export type CelServiceKeyName = (typeof CelServiceKey)[keyof typeof CelServiceKey];
 
 export interface CelServiceEntry {
-	readonly Key: CelServiceKey;
+	readonly Key: CelServiceKeyName;
 	readonly ServiceID: string;
 	readonly Symbol: string;
 	readonly Module: string;
@@ -60,15 +60,12 @@ export const CelServiceRegistry: readonly CelServiceEntry[] = [
 		r#"];
 //
 /** Look up one typed service row by its `__CEL_SERVICES__` bag key; `undefined` for an unknown key. */
-export function LookupCelService(Key: CelServiceKey): CelServiceEntry | undefined {
+export function LookupCelService(Key: CelServiceKeyName): CelServiceEntry | undefined {
 	return CelServiceRegistry.find((Each) => Each.Key === Key);
 }
 //
 /** Read the live services bag when no key is supplied. */
-export function ReadCelService(): any;
-/** Read the workbench service published under one generated key, preferring the supplied bag; `undefined` until the accessor publishes it. */
-export function ReadCelService<Key extends CelServiceKey>(Key: Key, Bag?: any): any;
-export function ReadCelService<Key extends CelServiceKey>(Key?: Key, Bag?: any): any {
+export function ReadCelService<Key extends CelServiceKeyName>(Key?: Key, Bag?: any): any {
 	if (Key === undefined) return Bag ?? (globalThis as any).__CEL_SERVICES__;
 	return Bag?.[Key] ?? (globalThis as any).__CEL_SERVICES__?.[Key];
 }

@@ -3,10 +3,10 @@
 /// Generate or verify the build manual for every profile, flavor, shell and
 /// icon.
 pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
-	if Check
-		&& crate::Manual::Run::Fn(&Root::Fn::Fn()?, DryRun, Check)
-			.map_err(crate::Runtime::Error::Enum::Refused)?
-	{
+	let Changed = crate::Manual::Run::Fn(&Root::Fn::Fn()?, DryRun, Check)
+		.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+	if Check && Changed {
 		eprintln!(
 			"manual: Documentation/Manual is not what the build tables render"
 		);

@@ -155,7 +155,7 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 			Out.push_str(&format!("\t\t\t\"{Name}\"{Comma}\n"));
 		}
 
-		Out.push_str("\t\t]\n");
+		Out.push_str("\t\t],\n");
 
 		Out.push_str("\t\t\"Codecs\": [\n");
 

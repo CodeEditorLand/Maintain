@@ -5,7 +5,7 @@
 pub fn Fn(Profiles:&[Resolved]) -> String {
 	let mut Out = String::new();
 
-	Out.push_str(&format!("{}\n", Provenance().Hash_Banner()));
+	Out.push_str(&format!("{}\n", Provenance().Banner(false)));
 
 	Out.push_str(
 		"// Source tables: Element/Common/Configuration/Source/Domain/Route/Presets.rs,\n",

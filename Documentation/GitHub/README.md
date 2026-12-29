@@ -46,7 +46,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`)
   with `--DryRun` and `--Check`. The typed `Registry` tables in
   `Configuration/Source/Registry.rs` plus `Configuration/Source/Registry/` are
-  the generator registry: 39 generators and 118 outputs owned by
+  the generator registry: 40 generators and 118 outputs owned by
   [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
   [Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish` publishes the typed
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows that

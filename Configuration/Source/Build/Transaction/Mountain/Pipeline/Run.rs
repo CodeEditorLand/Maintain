@@ -6,8 +6,11 @@
 //! - With `LAND_REACTOR_BUILD=1`, times every stage and prints one stderr
 //!   summary (`[land-reactor-build] ...`) when the pipeline finishes or returns
 //!   early; default builds only run a boolean check per stage.
-//! - `MUST` not reorder stages or change their outputs; the timer wraps each
-//!   call and returns its answer unchanged (mechanism: `Timed`).
+//! - `MUST` keep `Fact::Ensure` first and emit `Fact::EffectClaims` before
+//!   `Model::Track`, because the Track derivation reads the generated
+//!   `Generated/Rest/EffectClaims.rs` table before it can emit
+//!   `TrackModel.rs`; the timer wraps each call and returns its answer
+//!   unchanged (mechanism: the fixed call order below and `Timed`).
 
 /// The pipeline body, run from the Mountain root.
 pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
@@ -60,6 +63,10 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 
 	Timed(&mut Trace, "Model::Editor", || EmitEditorModel(&mut Directives))?;
 
+	Timed(&mut Trace, "Fact::EffectClaims", || {
+		EmitEffectClaims(&mut Directives)
+	})?;
+
 	Timed(&mut Trace, "Model::Track", || EmitTrackModel(&mut Directives))?;
 
 	Timed(&mut Trace, "Config::CfgFlags", || EmitCfgFlags(&mut Directives))?;
@@ -73,10 +80,6 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	})?;
 
 	Timed(&mut Trace, "Fact::Lifecycle", || EmitLifecycle(&mut Directives))?;
-
-	Timed(&mut Trace, "Fact::EffectClaims", || {
-		EmitEffectClaims(&mut Directives)
-	})?;
 
 	Timed(&mut Trace, "Fact::MainThreadOwnership", || {
 		EmitMainThreadOwnership(&mut Directives)

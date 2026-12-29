@@ -596,3 +596,30 @@ mod Proactor_Tests {
 		assert_eq!(View.Ledger[0].Kind, Record_Kind::Completed);
 	}
 }
+
+/// The Mountain build pipeline emits the generated EffectClaims table before
+/// the Track model derivation reads it, and keeps Fact::Ensure first.
+#[test]
+fn MountainPipelineEmitsEffectClaimsBeforeTrackModel() {
+	let Pipeline = include_str!(
+		"../Configuration/Source/Build/Transaction/Mountain/Pipeline/Run.rs"
+	);
+
+	let Ensure = Pipeline
+		.find("\"Fact::Ensure\"")
+		.expect("Fact::Ensure stage in the Mountain pipeline");
+
+	let Claims = Pipeline
+		.find("\"Fact::EffectClaims\"")
+		.expect("Fact::EffectClaims stage in the Mountain pipeline");
+
+	let Track = Pipeline
+		.find("\"Model::Track\"")
+		.expect("Model::Track stage in the Mountain pipeline");
+
+	assert!(
+		Ensure < Claims && Claims < Track,
+		"Mountain pipeline order must be Fact::Ensure -> Fact::EffectClaims -> \
+		 Model::Track (positions {Ensure}, {Claims}, {Track})"
+	);
+}
