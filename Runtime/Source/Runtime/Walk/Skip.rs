@@ -33,16 +33,23 @@
 //!
 //! Schema index: `Skip` declares its seven fence leaves.
 
+#[path = "Skip/Build.rs"]
 pub mod Build;
 
+#[path = "Skip/Cache.rs"]
 pub mod Cache;
 
+#[path = "Skip/Dependency.rs"]
 pub mod Dependency;
 
+#[path = "Skip/Directory.rs"]
 pub mod Directory;
 
+#[path = "Skip/Generated.rs"]
 pub mod Generated;
 
+#[path = "Skip/GeneratedStem.rs"]
 pub mod GeneratedStem;
 
+#[path = "Skip/Keep.rs"]
 pub mod Keep;

@@ -23,20 +23,29 @@
 //!
 //! Schema index: `Command` declares the one process seam.
 
+#[path = "Command/Has.rs"]
 pub mod Has;
 
+#[path = "Command/Limit.rs"]
 pub mod Limit;
 
+#[path = "Command/Output.rs"]
 pub mod Output;
 
+#[path = "Command/Pipe.rs"]
 pub mod Pipe;
 
+#[path = "Command/Resolve.rs"]
 pub mod Resolve;
 
+#[path = "Command/Run.rs"]
 pub mod Run;
 
+#[path = "Command/Stream.rs"]
 pub mod Stream;
 
+#[path = "Command/Supervise.rs"]
 pub mod Supervise;
 
+#[path = "Command/Version.rs"]
 pub mod Version;

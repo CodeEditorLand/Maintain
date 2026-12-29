@@ -53,8 +53,11 @@
 //! Implementation detail: `Capacity::{Rayon,Runtime,Workers}` are the private
 //! pool helpers shared by the ordered and blocking executors and the walk.
 
+#[path = "Pool/Blocking.rs"]
 pub mod Blocking;
 
+#[path = "Pool/Capacity.rs"]
 pub mod Capacity;
 
+#[path = "Pool/Ordered.rs"]
 pub mod Ordered;

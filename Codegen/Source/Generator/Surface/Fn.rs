@@ -9,11 +9,19 @@
 //!   (`Rows::Derive`), render Mountain's `Configuration/Generated/Surface/
 //!   Surfaces.rs`, `Contract.rs`, slim `Module.rs` and `Configuration/Override/
 //!   Surface/Surfaces.rs` (`Render`), write each file through
-//!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
+//!   `Codegen::Engine::Emit::Skip::Fn` only when bytes differ and `DryRun` is
 //!   false, and publish the same rows as typed `Store::Derived::Kind::Surface`
 //!   rows through `Store::Derived::Publish::Fn` after a real emit.
-//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
-//!   and the derived store is published only when `DryRun` is false).
+//! - Each artifact probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical facts/policy material (the serialized
+//!   protocol, d.ts surface and schema fact digests and the `Policy::Path`
+//!   source digest), its renderer identity/version and the generator producer
+//!   before rendering; a hit whose existing output still has its recorded
+//!   SHA-256 skips rendering and writing, and a miss renders, writes through the
+//!   one write stage and records the pre-render marker on a real run.
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
+//!   `DryRun`, `Ticket::Record` is a no-op on a dry run, and the derived store
+//!   is published only when `DryRun` is false).
 //! - `MUST NOT` emit a JSON artifact: the Rest facts and the typed policy owner
 //!   are inputs only, and the generated Rust files plus the typed redb rows are
 //!   the consumer surfaces.
@@ -54,19 +62,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			Enum::Manifest(format!("surface: schema facts not read: {Why}"))
 		})?;
 
+	let Protocol_Text = serde_json::to_string(&Protocol).map_err(|Why| {
+		Enum::Manifest(format!("surface: protocol facts invalid: {Why}"))
+	})?;
+
+	let Dts_Text = serde_json::to_string(&Dts).map_err(|Why| {
+		Enum::Manifest(format!("surface: d.ts surface facts invalid: {Why}"))
+	})?;
+
+	let Schema_Text = serde_json::to_string(&Schema).map_err(|Why| {
+		Enum::Manifest(format!("surface: schema facts invalid: {Why}"))
+	})?;
+
 	let mut Digest_Input:Vec<u8> = Vec::new();
 
-	for Text in [
-		serde_json::to_string(&Protocol).map_err(|Why| {
-			Enum::Manifest(format!("surface: protocol facts invalid: {Why}"))
-		})?,
-		serde_json::to_string(&Dts).map_err(|Why| {
-			Enum::Manifest(format!("surface: d.ts surface facts invalid: {Why}"))
-		})?,
-		serde_json::to_string(&Schema).map_err(|Why| {
-			Enum::Manifest(format!("surface: schema facts invalid: {Why}"))
-		})?,
-	] {
+	for Text in [&Protocol_Text, &Dts_Text, &Schema_Text] {
 		Digest_Input.extend_from_slice(Text.as_bytes());
 	}
 
@@ -77,32 +87,66 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Rows = super::Rows::Derive(&Protocol, &Dts, &Schema, &Policy::Authored)
 		.map_err(Enum::Manifest)?;
 
-	let Surfaces_Text = super::Render::Surfaces(&Rows);
+	let Protocol_Digest = Hosted::Digest::Bytes::Fn(Protocol_Text.as_bytes());
 
-	let Contract_Text = super::Render::Contract();
+	let Dts_Digest = Hosted::Digest::Bytes::Fn(Dts_Text.as_bytes());
 
-	let Module_Text = super::Render::Module();
+	let Schema_Digest = Hosted::Digest::Bytes::Fn(Schema_Text.as_bytes());
 
-	let Override_Text = super::Render::Override_Surfaces(&Rows);
+	let Policy_Digest = Emit::Skip::Digest_File(&LandRoot.join(Policy::Path));
+
+	let Material = Emit::Skip::Digest_Material(&[
+		&Protocol_Digest,
+		&Dts_Digest,
+		&Schema_Digest,
+		&Policy_Digest,
+	]);
 
 	let mut Changed = false;
 
-	for (Target, Text) in [
-		(Constants::Surfaces_Target, Surfaces_Text.as_str()),
-		(Constants::Contract_Target, Contract_Text.as_str()),
-		(Constants::Module_Target, Module_Text.as_str()),
-		(Constants::Override_Target, Override_Text.as_str()),
-	] {
-		let Emitted = ::Generator::Codegen::Engine::Emit::Write::Fn(
-			&LandRoot.join(Target),
-			Text,
-			Constants::Producer,
-			DryRun,
-			None,
-		)?;
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
+		&LandRoot.join(Constants::Surfaces_Target),
+		Constants::Producer,
+		"Codegen::Generator::Surface::Render::Surfaces/1",
+		&Material,
+		DryRun,
+		|| Ok(super::Render::Surfaces(&Rows).into_bytes()),
+	)?
+	.Changed;
 
-		Changed |= Emitted.Changed;
-	}
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
+		&LandRoot.join(Constants::Contract_Target),
+		Constants::Producer,
+		"Codegen::Generator::Surface::Render::Contract/1",
+		&Material,
+		DryRun,
+		|| Ok(super::Render::Contract().into_bytes()),
+	)?
+	.Changed;
+
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
+		&LandRoot.join(Constants::Module_Target),
+		Constants::Producer,
+		"Codegen::Generator::Surface::Render::Module/1",
+		&Material,
+		DryRun,
+		|| Ok(super::Render::Module().into_bytes()),
+	)?
+	.Changed;
+
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
+		&LandRoot.join(Constants::Override_Target),
+		Constants::Producer,
+		"Codegen::Generator::Surface::Render::OverrideSurfaces/1",
+		&Material,
+		DryRun,
+		|| Ok(super::Render::Override_Surfaces(&Rows).into_bytes()),
+	)?
+	.Changed;
 
 	if !DryRun {
 		let Derived = super::Derived::Rows(&Rows, &Source_Digest);
@@ -117,6 +161,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
+use ::Generator::Codegen::Engine::Emit;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use super::{Constants, Policy};

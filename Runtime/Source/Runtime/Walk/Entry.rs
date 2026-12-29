@@ -18,6 +18,7 @@
 //!
 //! Schema index: this file declares its child and owns `Struct`.
 
+#[path = "Entry/Fn.rs"]
 pub mod Fn;
 
 /// One directory entry the walk reached.

@@ -18,6 +18,8 @@
 //!
 //! Schema index: `Ordered` declares its two executor leaves.
 
+#[path = "Ordered/Each.rs"]
 pub mod Each;
 
+#[path = "Ordered/Fn.rs"]
 pub mod Fn;

@@ -8,12 +8,20 @@
 //!   digest, derive the ExtHostRPC row set and digests (`Rows::Derive`), render
 //!   Mountain's `Configuration/Generated/Surface/RPC.rs`, Vine's
 //!   `Configuration/Generated/RPC.rs`, `Module.rs` and `Protocol.proto`
-//!   (`Render`), write each file through `Codegen::Engine::Emit::Write` only
-//!   when bytes differ and `DryRun` is false, and publish the same rows as
+//!   (`Render`), write each file through `Codegen::Engine::Emit::Skip::Fn`
+//!   only when bytes differ and `DryRun` is false, and publish the same rows as
 //!   typed `Store::Derived::Kind::Protocol` rows through
 //!   `Store::Derived::Publish::Fn` after a real emit.
-//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
-//!   and the derived store is published only when `DryRun` is false).
+//! - Each artifact probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical protocol-fact/policy material (the
+//!   serialized upstream protocol fact digest and the `Policy::Path` source
+//!   digest), its renderer identity/version and the generator producer before
+//!   rendering; a hit whose existing output still has its recorded SHA-256
+//!   skips rendering and writing, and a miss renders, writes through the one
+//!   write stage and records the pre-render marker on a real run.
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
+//!   `DryRun`, `Ticket::Record` is a no-op on a dry run, and the derived store
+//!   is published only when `DryRun` is false).
 //! - `MUST NOT` emit a JSON artifact: the Rest protocol fact and the typed
 //!   policy owner are inputs only, and the generated Rust/proto files plus the
 //!   typed redb rows are the consumer surfaces.
@@ -46,7 +54,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Enum::Manifest(format!("protocol: facts invalid: {Why}"))
 	})?;
 
-	let mut Digest_Input = Facts_Text.into_bytes();
+	let mut Digest_Input = Facts_Text.as_bytes().to_vec();
 
 	Digest_Input.extend_from_slice(include_str!("Policy.rs").as_bytes());
 
@@ -55,32 +63,57 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Rows =
 		super::Rows::Derive(&Facts, &Policy::Authored).map_err(Enum::Manifest)?;
 
-	let Mountain_Text = super::Render::Mountain_RPC(&Rows);
+	let Facts_Digest = Hosted::Digest::Bytes::Fn(Facts_Text.as_bytes());
 
-	let Vine_Text = super::Render::Vine_RPC(&Rows);
+	let Policy_Digest = Emit::Skip::Digest_File(&LandRoot.join(Policy::Path));
 
-	let Vine_Module_Text = super::Render::Vine_Module();
-
-	let Vine_Proto_Text = super::Render::Vine_Proto(&Rows);
+	let Material = Emit::Skip::Digest_Material(&[&Facts_Digest, &Policy_Digest]);
 
 	let mut Changed = false;
 
-	for (Target, Text) in [
-		(Constants::Mountain_Target, Mountain_Text.as_str()),
-		(Constants::Vine_RPC_Target, Vine_Text.as_str()),
-		(Constants::Vine_Module_Target, Vine_Module_Text.as_str()),
-		(Constants::Vine_Proto_Target, Vine_Proto_Text.as_str()),
-	] {
-		let Emitted = ::Generator::Codegen::Engine::Emit::Write::Fn(
-			&LandRoot.join(Target),
-			Text,
-			Constants::Producer,
-			DryRun,
-			None,
-		)?;
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
+		&LandRoot.join(Constants::Mountain_Target),
+		Constants::Producer,
+		"Codegen::Generator::Protocol::Render::MountainRPC/1",
+		&Material,
+		DryRun,
+		|| Ok(super::Render::Mountain_RPC(&Rows).into_bytes()),
+	)?
+	.Changed;
 
-		Changed |= Emitted.Changed;
-	}
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
+		&LandRoot.join(Constants::Vine_RPC_Target),
+		Constants::Producer,
+		"Codegen::Generator::Protocol::Render::VineRPC/1",
+		&Material,
+		DryRun,
+		|| Ok(super::Render::Vine_RPC(&Rows).into_bytes()),
+	)?
+	.Changed;
+
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
+		&LandRoot.join(Constants::Vine_Module_Target),
+		Constants::Producer,
+		"Codegen::Generator::Protocol::Render::VineModule/1",
+		&Material,
+		DryRun,
+		|| Ok(super::Render::Vine_Module().into_bytes()),
+	)?
+	.Changed;
+
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
+		&LandRoot.join(Constants::Vine_Proto_Target),
+		Constants::Producer,
+		"Codegen::Generator::Protocol::Render::VineProto/1",
+		&Material,
+		DryRun,
+		|| Ok(super::Render::Vine_Proto(&Rows).into_bytes()),
+	)?
+	.Changed;
 
 	if !DryRun {
 		let Derived = super::Derived::Rows(&Rows, &Source_Digest);
@@ -95,7 +128,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
+use ::Generator::Codegen::Engine::Emit;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use super::{Constants, Policy};
-

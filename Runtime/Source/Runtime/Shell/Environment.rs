@@ -18,12 +18,17 @@
 //!
 //! Schema index: `Environment` declares its five leaves.
 
+#[path = "Environment/Augment.rs"]
 pub mod Augment;
 
+#[path = "Environment/Join.rs"]
 pub mod Join;
 
+#[path = "Environment/Path.rs"]
 pub mod Path;
 
+#[path = "Environment/Path_Value.rs"]
 pub mod Path_Value;
 
+#[path = "Environment/Push.rs"]
 pub mod Push;

@@ -28,14 +28,20 @@
 //! Schema index: `Walk` declares the walk, its entry, its answer, its fence
 //! and its private work-stealing state.
 
+#[path = "Walk/Entry.rs"]
 pub mod Entry;
 
+#[path = "Walk/Found.rs"]
 pub mod Found;
 
+#[path = "Walk/Fn.rs"]
 pub mod Fn;
 
+#[path = "Walk/Shared.rs"]
 pub mod Shared;
 
+#[path = "Walk/Skip.rs"]
 pub mod Skip;
 
+#[path = "Walk/Working.rs"]
 pub mod Working;

@@ -33,6 +33,8 @@
 //!
 //! Schema index: `Shell` declares the shell resolution and `PATH` children.
 
+#[path = "Shell/Environment.rs"]
 pub mod Environment;
 
+#[path = "Shell/Resolve.rs"]
 pub mod Resolve;

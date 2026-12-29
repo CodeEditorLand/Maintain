@@ -33,16 +33,22 @@
 //!
 //! Schema index: `Report` declares the record vocabulary leaves and `Phase`.
 
+#[path = "Report/Capture.rs"]
 pub mod Capture;
 
+#[path = "Report/Detail.rs"]
 pub mod Detail;
 
+#[path = "Report/Drained.rs"]
 pub mod Drained;
 
+#[path = "Report/Line.rs"]
 pub mod Line;
 
+#[path = "Report/Phase.rs"]
 pub mod Phase;
 
+#[path = "Report/Warn.rs"]
 pub mod Warn;
 
 pub use Detail::Fn as Detail;

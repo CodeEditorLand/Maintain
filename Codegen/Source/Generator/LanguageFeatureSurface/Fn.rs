@@ -7,9 +7,18 @@
 //!   and the Common `ProviderType` DTO source, hash them with the typed policy
 //!   source into the derivation source digest, derive and gate the arm tables
 //!   (`Derive::Fn`), render `ILanguageFeaturesService.rs` (`Render::Map`) and
-//!   write it through `Codegen::Engine::Emit::Write` only when bytes differ and
-//!   `DryRun` is false.
-//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`).
+//!   write it through `Codegen::Engine::Emit::Skip::Fn` only when bytes differ
+//!   and `DryRun` is false.
+//! - The map probes the shared `Hosted::Stage::Cache` through `Emit::Skip::Fn`
+//!   with the canonical facts/ProviderType/policy material (the serialized
+//!   schema and protocol fact digests, the `ProviderType_Source` file digest
+//!   and the `Policy::Path` source digest), its renderer identity/version and
+//!   the generator producer before rendering; a hit whose existing output still
+//!   has its recorded SHA-256 skips rendering and writing, and a miss renders,
+//!   writes through the one write stage and records the pre-render marker on a
+//!   real run.
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
+//!   `DryRun` and `Ticket::Record` is a no-op on a dry run).
 //! - Refuses an unreadable fact or ProviderType source, an invalid policy row, a
 //!   naming-gate violation and a write failure as `Enum::Manifest`.
 //!
@@ -53,27 +62,23 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		))
 	})?;
 
+	let Schema_Text = serde_json::to_string(&Schema).map_err(|Why| {
+		Enum::Manifest(format!(
+			"language-feature surface: schema facts invalid: {Why}"
+		))
+	})?;
+
+	let Protocol_Text = serde_json::to_string(&Protocol).map_err(|Why| {
+		Enum::Manifest(format!(
+			"language-feature surface: protocol facts invalid: {Why}"
+		))
+	})?;
+
 	let mut Digest_Input:Vec<u8> = Vec::new();
 
-	Digest_Input.extend_from_slice(
-		serde_json::to_string(&Schema)
-			.map_err(|Why| {
-				Enum::Manifest(format!(
-					"language-feature surface: schema facts invalid: {Why}"
-				))
-			})?
-			.as_bytes(),
-	);
+	Digest_Input.extend_from_slice(Schema_Text.as_bytes());
 
-	Digest_Input.extend_from_slice(
-		serde_json::to_string(&Protocol)
-			.map_err(|Why| {
-				Enum::Manifest(format!(
-					"language-feature surface: protocol facts invalid: {Why}"
-				))
-			})?
-			.as_bytes(),
-	);
+	Digest_Input.extend_from_slice(Protocol_Text.as_bytes());
 
 	Digest_Input.extend_from_slice(Provider_Type_Text.as_bytes());
 
@@ -85,14 +90,29 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		super::Derive::Fn(&Provider_Type_Text, &Schema, &Protocol, &Policy::Authored)
 			.map_err(Enum::Manifest)?;
 
-	let Text = super::Render::Map(&Derived);
+	let Schema_Digest = Hosted::Digest::Bytes::Fn(Schema_Text.as_bytes());
 
-	let Emitted = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let Protocol_Digest = Hosted::Digest::Bytes::Fn(Protocol_Text.as_bytes());
+
+	let Provider_Digest = Hosted::Digest::Bytes::Fn(Provider_Type_Text.as_bytes());
+
+	let Policy_Digest = Emit::Skip::Digest_File(&LandRoot.join(Policy::Path));
+
+	let Material = Emit::Skip::Digest_Material(&[
+		&Schema_Digest,
+		&Protocol_Digest,
+		&Provider_Digest,
+		&Policy_Digest,
+	]);
+
+	let Emitted = Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(Constants::Target),
-		&Text,
 		Constants::Producer,
+		"Codegen::Generator::LanguageFeatureSurface::Render::Map/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(super::Render::Map(&Derived).into_bytes()),
 	)?;
 
 	Ok(Emitted.Changed)
@@ -100,6 +120,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
+use ::Generator::Codegen::Engine::Emit;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use super::{Constants, Policy};

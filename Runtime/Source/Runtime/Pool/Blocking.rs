@@ -17,6 +17,8 @@
 //!
 //! Schema index: `Blocking` declares its two executor leaves.
 
+#[path = "Blocking/Async.rs"]
 pub mod Async;
 
+#[path = "Blocking/Within.rs"]
 pub mod Within;

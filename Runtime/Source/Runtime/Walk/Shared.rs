@@ -16,8 +16,10 @@
 //!
 //! Schema index: `Shared` declares its struct and its two method leaves.
 
+#[path = "Shared/Next.rs"]
 pub mod Next;
 
+#[path = "Shared/Scan.rs"]
 pub mod Scan;
 
 /// The shared state of one walk, borrowed by every worker thread.

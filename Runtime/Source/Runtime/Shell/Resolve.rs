@@ -15,12 +15,17 @@
 //!
 //! Schema index: `Resolve` declares its five leaves.
 
+#[path = "Resolve/Directory.rs"]
 pub mod Directory;
 
+#[path = "Resolve/Found.rs"]
 pub mod Found;
 
+#[path = "Resolve/Git_Locations.rs"]
 pub mod Git_Locations;
 
+#[path = "Resolve/Present.rs"]
 pub mod Present;
 
+#[path = "Resolve/Program.rs"]
 pub mod Program;

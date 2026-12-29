@@ -34,4 +34,5 @@
 //!
 //! Schema index: `Limit` declares its one leaf.
 
+#[path = "Limit/Fn.rs"]
 pub mod Fn;

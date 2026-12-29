@@ -13,6 +13,7 @@
 //!
 //! Schema index: `Working` declares its struct and its `Drop` implementation.
 
+#[path = "Working/Drop.rs"]
 pub mod Drop;
 
 /// Releases one directory's slot in `Pending`, even on an unwind.

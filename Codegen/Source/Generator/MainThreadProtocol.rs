@@ -7,15 +7,28 @@
 //!   `Target/Knowledge.redb`) and the typed authored policy owner
 //!   (`Codegen::Generator::MainThreadProtocol::Policy::Authored`), derive one
 //!   row for every upstream `MainThread*Shape` method (wire name, ownership,
-//!   parameter shape, payload mapping), render the TypeScript module, and write
+//!   parameter shape, payload mapping) in the pure `Derived_Rows` step, render
+//!   the TypeScript module through `Render` wrapped in `Emit::Skip::Fn` keyed
+//!   on the already-computed `Source_Digest` (protocol facts plus policy
+//!   source), the renderer identity/version and the producer, and write
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` through
 //!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
 //!   false; the shared write stage gates the changed `.ts` output once at its
-//!   real path.
-//! - `Fn` also publishes the same derived rows into the shared redb
+//!   real path. A pre-render hit whose existing output still matches its
+//!   recorded SHA-256 skips `Render` and the write and reports unchanged; a
+//!   miss renders, writes and records the pre-render marker on a real run.
+//! - `Derived_Rows` is the pure derivation: it validates facts and policy,
+//!   reads the stock MainThread customers, and returns the method rows, raw
+//!   method contracts, shape rows, provenance and typed derived rows; `Render`
+//!   only formats those values into the TypeScript text. The pre-render skip
+//!   wraps only `Render`, so a hit never changes the derived rows or their
+//!   publication and never adds a cache file or table (mechanism: one
+//!   `Hosted::Stage::Cache` pre-render marker keyed by `Source_Digest`, renderer
+//!   identity/version and producer).
+//! - `Fn` derives and publishes the same derived rows into the shared redb
 //!   derived-knowledge store (`<LandRoot>/Target/Knowledge.redb`,
-//!   `Kind::MainThreadProtocol`) through `Store::Derived::Publish::Fn` after a
-//!   real emit (`DryRun` false). One row per protocol method id
+//!   `Kind::MainThreadProtocol`) through `Store::Derived::Publish::Fn` on every
+//!   real run (`DryRun` false), including a pre-render hit. One row per protocol method id
 //!   (`Shape/Method`) carries `Direction`, `Request`, `Response`,
 //!   `ParameterShape` (text list), `Owner`, `Policy`, `Async` (flag),
 //!   `Channels` (text list) plus `Shape`, `Method`, `Wire`, `TypeNames`,
@@ -25,7 +38,8 @@
 //!   `ObjectKey`, `Guard` and `Origin`; provenance is
 //!   `Maintain.Codegen.MainThreadProtocol` and the source digest is the SHA-256
 //!   of the protocol facts and the typed policy owner source. A dry run never
-//!   writes the store.
+//!   writes the store and may skip `Render` entirely on a pre-render hit through
+//!   the same marker without recording.
 //! - No JSON artifact is emitted for the protocol table: the Rest protocol
 //!   facts and the typed policy owner are inputs only, and the typed TypeScript
 //!   projection stays the compile-time consumer surface.
@@ -55,8 +69,9 @@
 //!   `Enum::Manifest` before rendering).
 //! - `MUST` derive every row from facts plus the typed policy, never from the
 //!   committed generated module (mechanism: only facts and policy are read).
-//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives
-//!   `DryRun`).
+//! - `MUST NOT` write or record a pre-render marker in a dry run (mechanism:
+//!   `Emit::Skip::Fn` and `Emit::Write` receive `DryRun`, and `Ticket::Record`
+//!   is a no-op on a dry run).
 //!
 //! ## Limits
 //!
@@ -66,6 +81,10 @@
 //!   stage gates the changed `.ts` output once at its real path.
 //! - The derived rows carry the ownership/wire/payload decisions already
 //!   derived here; they do not replace the typed TypeScript projection.
+//! - The pre-render material is the protocol facts plus policy source digest;
+//!   the shared pre-render configuration also covers the renderer, write stage
+//!   and machine source trees. Stock customer inference reads the pinned
+//!   upstream tree under `Dependency/Microsoft/Dependency/Editor`.
 //! - Not yet compiled or registered in a built Maintain binary in this lane;
 //!   registration is in `Generator.rs`, `Engine/Verb.rs`, `Engine/Run.rs` and
 //!   `Engine/All/Operations.rs`.
@@ -79,6 +98,9 @@ mod Constants {
 		"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
 
 	pub const Producer:&str = "Maintain Codegen MainThreadProtocol";
+
+	pub const Renderer:&str =
+		"Codegen::Generator::MainThreadProtocol::Render/1";
 
 	pub const Provenance:&str = "Maintain.Codegen.MainThreadProtocol";
 
@@ -117,24 +139,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
 
-	let (Rendered, Derived_Rows) =
-		Render(LandRoot, &Facts, &Policy::Authored, &Source_Digest)
-			.map_err(Enum::Manifest)?;
+	let Derived = Derived_Rows(LandRoot, &Facts, &Policy::Authored, &Source_Digest)
+		.map_err(Enum::Manifest)?;
 
-	let Emitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let Emitted = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(Constants::Target),
-		Rendered.into_bytes(),
 		Constants::Producer,
+		Constants::Renderer,
+		&Source_Digest,
 		DryRun,
-		None,
+		|| Ok(Render(&Derived).into_bytes()),
 	)?;
 
 	if !DryRun {
-		Publish(
-			&LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const),
-			&Derived_Rows,
-		)
-		.map_err(|Why| {
+		Publish(&Store_Path, &Derived.Store_Rows).map_err(|Why| {
 			Enum::Manifest(format!("main-thread protocol derived store: {Why}"))
 		})?;
 	}

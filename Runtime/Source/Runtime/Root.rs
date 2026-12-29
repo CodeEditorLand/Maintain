@@ -27,6 +27,8 @@
 //!
 //! Schema index: `Root` declares its two leaves.
 
+#[path = "Root/Fn.rs"]
 pub mod Fn;
 
+#[path = "Root/Marker.rs"]
 pub mod Marker;

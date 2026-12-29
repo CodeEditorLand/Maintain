@@ -35,8 +35,10 @@
 //! the developer restarting the run, while a crash or a quiet tree must never
 //! turn into a restart loop.
 
+#[path = "Supervise/Decision.rs"]
 pub mod Decision;
 
+#[path = "Supervise/Policy.rs"]
 pub mod Policy;
 
 /// Spawn one child and supervise it until it exits on its own.

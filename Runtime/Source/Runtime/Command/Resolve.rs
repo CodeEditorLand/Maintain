@@ -28,6 +28,8 @@
 //!
 //! Schema index: `Resolve` declares its two leaves.
 
+#[path = "Resolve/Fn.rs"]
 pub mod Fn;
 
+#[path = "Resolve/Path.rs"]
 pub mod Path;

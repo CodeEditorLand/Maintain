@@ -16,8 +16,11 @@
 //!
 //! Schema index: `Capacity` declares its three leaves.
 
+#[path = "Capacity/Rayon.rs"]
 pub mod Rayon;
 
+#[path = "Capacity/Runtime.rs"]
 pub mod Runtime;
 
+#[path = "Capacity/Workers.rs"]
 pub mod Workers;
