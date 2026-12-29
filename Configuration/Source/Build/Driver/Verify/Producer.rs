@@ -2,7 +2,7 @@
 
 /// The generator address the manifest names.
 pub(crate) const Const:&str =
-	"Element/Maintain/Configuration/Source/Build/Verify.rs";
+	"Element/Maintain/Configuration/Source/Build/Driver/Verify.rs";
 
 use std::{collections::HashMap, fs, path::Path};
 
