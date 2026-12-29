@@ -1,4 +1,4 @@
-//! # Test::GenerationEffect::Cases::Emit_Write_Builds_And_Applies_Write_Effect: `Codegen::Engine::Emit::Write` builds the `Write` effect, reports the changed answer and honors a dry run.
+//! # Test::GenerationEffect::Cases::Emit_Write_Builds_And_Applies_Write_Effect: `Generator::Codegen::Engine::Emit::Write` builds the `Write` effect, reports the changed answer and honors a dry run.
 
 #[test]
 fn Fn() {

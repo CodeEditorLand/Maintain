@@ -66,7 +66,7 @@
 //!   invisible, while a function-pointer table entry or a path that never
 //!   executes still counts as a caller.
 //! - Does not validate the TypeScript beyond
-//!   `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Validate`.
 //!
 //! Because: both sides of a channel are derived from their own syntax, so the
 //! build can render the mirror without a human running a generator.

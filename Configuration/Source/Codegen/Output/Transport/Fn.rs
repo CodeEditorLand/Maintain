@@ -7,7 +7,7 @@
 //!   `Common::Transport::Manifest::Validate::Manifest`, project every entry
 //!   through `Derive::Transport::Project::DispatchGraph::Fn` into one typed
 //!   dispatch row, render the Rust manifest and both dispatch files, and write
-//!   each through `Codegen::Engine::Emit::Write` only when its bytes differ and
+//!   each through `Generator::Codegen::Engine::Emit::Write` only when its bytes differ and
 //!   `DryRun` is false; return whether any file changed. The manifest is
 //!   emitted as
 //!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` and the

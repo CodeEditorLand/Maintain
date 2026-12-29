@@ -22,7 +22,7 @@
 //!   enabled, `Run_Gated` routes the run through `Validate::Proactor`
 //!   (single-owner validation session); otherwise it is exactly
 //!   `Validate::Run`.
-//! - A failed run returns `Runtime::Error::Enum::Refused` with the error and
+//! - A failed run returns `Generator::Runtime::Error::Enum::Refused` with the error and
 //!   warning counts; the shared `Hosted::CLI_Main!` entry point prints it and
 //!   exits with status 1. Clap refuses an unknown flag with status 2 before
 //!   this handler runs.

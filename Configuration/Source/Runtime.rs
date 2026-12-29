@@ -8,7 +8,7 @@
 //!   generated-file write), `Shell` (the POSIX shell and child `PATH`
 //!   resolver) and `Walk` (the directory walk).
 //! - The one error enum and `Result::Type` live in the lower `Generator`
-//!   crate's `Runtime::Error`; every runtime module imports them through
+//!   crate's `Generator::Runtime::Error`; every runtime module imports them through
 //!   `::Generator::Runtime::Error`.
 //! - `MUST NOT` define a runtime value at this level; each child owns its own
 //!   contract (mechanism: this file contains only module declarations).

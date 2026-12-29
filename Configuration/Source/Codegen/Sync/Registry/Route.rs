@@ -27,7 +27,7 @@
 //! - Does not resolve a channel prefix to a wire; Wind's `ChannelRoute.ts` owns
 //!   that.
 //! - Does not validate the TypeScript beyond
-//!   `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Validate`.
 //!
 //! Because: the route metadata is data in one Rust module, so the build can
 //! render the mirror without a human running a generator.

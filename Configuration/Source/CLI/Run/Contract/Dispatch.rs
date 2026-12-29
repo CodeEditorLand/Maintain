@@ -6,7 +6,7 @@
 //!   context that owns it; `None` returns `Ok(())` without doing anything.
 //! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
 //!   exhaustive `match`).
-//! - `MUST` map context errors into `Runtime::Error::Enum` (mechanism: `?` and
+//! - `MUST` map context errors into `Generator::Runtime::Error::Enum` (mechanism: `?` and
 //!   `map_err`).
 //! - `MUST` initialize the process-wide Rayon pool once from
 //!   `Hosted::Execution::Topology::Maintain().Rayon` when a verb is dispatched
@@ -44,7 +44,7 @@
 ///
 /// # Errors
 ///
-/// Returns `Runtime::Error::Enum` from the selected context, a missing
+/// Returns `Generator::Runtime::Error::Enum` from the selected context, a missing
 /// required flag, or a refused gate, replay or digest check.
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	if Verb.is_some() {

@@ -4,8 +4,8 @@
 //!
 //! - `Fn(<LandRoot>, Request::Struct) -> Type<Artefact::Struct>`: read the
 //!   rows, apply the aliases, render the `default` table through
-//!   `Codegen::Engine::Table::Render` (TypeScript `Model::Value::Enum` through
-//!   the `Machine`) and validate with `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Render` (TypeScript `Model::Value::Enum` through
+//!   the `Machine`) and validate with `Generator::Codegen::Engine::Table::Validate`.
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
 //!   independent of declaration order (mechanism: `sort_by`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision

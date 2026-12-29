@@ -5,7 +5,7 @@
 //! - `Fn(Rows:&[Row::Struct]) -> Type<String>`: compose the nested
 //!   `ChannelEventRows` object as a `Model::Value::Enum::Object`, patch it at
 //!   its OXC span through the TypeScript `Syntactic::TypeScript::Machine`, and
-//!   validate the result with `Codegen::Engine::Table::Validate`.
+//!   validate the result with `Generator::Codegen::Engine::Table::Validate`.
 //! - `MUST` render through the sibling `ChannelEvent.ts` skeleton (mechanism:
 //!   one `Machine::Entry::Run::Fn` call).
 //! - `MUST NOT` own payload reshapers; `ChannelEvent.ts` keeps the `Map`

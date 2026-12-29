@@ -2535,11 +2535,12 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 		Gate_Input {
 			Name:"DTOParity",
 
-			Inputs:&[
+						Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/State/DTO_Parity.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Codegen/Generator/DTO.rs"),
 				Declare_File("Element/Maintain/Derive/Source/DTO"),
 				Declare_File("Element/Mountain/Configuration/Source"),
+				Declare_File("Element/Common/Configuration/Source/Contract"),
 				Declare_File("Element/Sky/Source/Generated/DTO"),
 				Declare_File("Element/Common/Configuration/Source/Generated/Contract"),
 			],
@@ -2557,10 +2558,13 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 		Gate_Input {
 			Name:"ProfileMatrixCheck",
 
-			Inputs:&[
+						Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor"),
 				Declare_File("Element/Common/Configuration/Source/Domain/Profile"),
+				Declare_File("Element/Mountain/Cargo.toml"),
+				Declare_File(".config/land/generated/Profile_Descriptors.rs"),
+				Declare_File(".config/land/generated/pairings.toml"),
 			],
 		},
 		Gate_Input {

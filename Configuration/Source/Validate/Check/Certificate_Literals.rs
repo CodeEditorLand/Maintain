@@ -7,10 +7,10 @@
 //!   `Hosted::Certificate::JSON(...)`. Certificates are built through
 //!   `Hosted::Provenance::Emit::{Draft, Attach, JSON}` so the schema, machine,
 //!   generator identity, regen command and canonical row order have one owner.
-//! - Scanned roots: Maintain, Rest, Common, Exchange, Mountain, Water and the
-//!   Store/Hosted/Eliminate Substrate sources. Generated output, tests,
-//!   fixtures, documentation, vendored code and `Target`/`node_modules` are
-//!   excluded.
+//! - Scanned roots: Maintain (including its `Derive` and `Generator` leaf
+//!   crates), Rest, Common, Exchange, Mountain and the Store/Hosted/Eliminate
+//!   Substrate sources. Generated output, tests, fixtures, documentation,
+//!   vendored code and `Target`/`node_modules` are excluded.
 //! - A return type (`-> Hosted::Derivation::Certificate {`) is not a literal
 //!   and is not reported.
 //! - `MUST` report every hit, not stop at the first.
@@ -40,6 +40,7 @@ const Self_Path:&str =
 const Roots:&[&str] = &[
 	"Element/Maintain/Configuration/Source",
 	"Element/Maintain/Derive/Source",
+	"Element/Maintain/Generator/Source",
 	"Element/Rest/Configuration/Source",
 	"Element/Common/Configuration/Source",
 	"Element/Exchange/Configuration/Source",

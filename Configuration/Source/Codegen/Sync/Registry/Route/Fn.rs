@@ -16,7 +16,7 @@
 //! - Does not resolve a channel prefix to a wire; Wind's `ChannelRoute.ts` owns
 //!   that.
 //! - Does not validate the TypeScript beyond
-//!   `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Validate`.
 
 /// Render the channel route metadata mirror as TypeScript.
 ///

@@ -8,7 +8,7 @@
 ///
 /// # Errors
 ///
-/// Returns `Runtime::Error::Enum::Refused` when the port is absent, the plan
+/// Returns `Generator::Runtime::Error::Enum::Refused` when the port is absent, the plan
 /// cannot be derived, the service is undeclared, the fold refuses, or a store
 /// read, write, settle, receipt, reduction or key refresh fails.
 pub fn Fn(

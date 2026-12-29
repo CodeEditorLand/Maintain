@@ -12,7 +12,7 @@
 //! - `Refuses_A_Transition_Out_Of_Order`: `Render` before `Validate` is
 //!   refused.
 //! - `Table_Render_Parse_Render_Is_Byte_Equal`:
-//!   `Codegen::Engine::Table::Render` renders through the TypeScript machine
+//!   `Generator::Codegen::Engine::Table::Render` renders through the TypeScript machine
 //!   and re-rendering the produced text is byte-equal.
 //! - `AsConst_Satisfies_Model_Round_Trips`: an `as const satisfies` array
 //!   round-trips through OXC, including a `readonly T[]` type tail.

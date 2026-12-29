@@ -1454,3 +1454,5 @@ use Compositional::Build::Build::Struct as Build;
 mod Tests {
 	include!("Reactor/Tests.rs");
 }
+
+use Hosted::Time::Clock as _;

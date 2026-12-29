@@ -18,7 +18,7 @@
 //! - Does not validate `Kind` against the closed union `Dev | Build | Env`
 //!   beyond the TypeScript alias it emits.
 //! - Does not validate the TypeScript beyond
-//!   `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Validate`.
 
 /// Render the build-time define mirror (table + resolver) as TypeScript.
 ///

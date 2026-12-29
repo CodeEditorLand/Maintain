@@ -5,7 +5,7 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render the tier mirror
 //!   from the one `Capabilities` table through the TypeScript machine over the
 //!   authored `Tier.ts` skeleton, write it through
-//!   `Codegen::Engine::Emit::Write` when its bytes differ and `DryRun` is
+//!   `Generator::Codegen::Engine::Emit::Write` when its bytes differ and `DryRun` is
 //!   false, and return whether it changed.
 //! - `MUST NOT` write when `DryRun` is true (mechanism: `Emit::Write` receives
 //!   `DryRun` and compares without writing).

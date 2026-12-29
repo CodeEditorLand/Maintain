@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render every artefact
-//!   from its derived facts, hand each one to `Codegen::Engine::Emit::Write`
+//!   from its derived facts, hand each one to `Generator::Codegen::Engine::Emit::Write`
 //!   (which compares and writes unless `DryRun`), print one line per artefact
 //!   and the channel warnings, and return whether any artefact changed.
 //! - `MUST` render every artefact before the first write, so a failure in one

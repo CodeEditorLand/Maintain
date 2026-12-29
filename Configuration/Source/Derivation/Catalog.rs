@@ -1190,10 +1190,11 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 
 			let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-			let Probe = Hosted::Stage::Cache::Probe(
+			let Probe = Hosted::Stage::Cache::Probe_Restore(
 				&Manager,
+				Root,
 				&Identity,
-				Hosted::Stage::Cache::Files_Current,
+				|Outputs| Hosted::Stage::Cache::Files_Current_At(Root, Outputs),
 			);
 
 			match Probe {
@@ -1202,7 +1203,11 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 						.Outputs
 						.iter()
 						.map(|Each| Emitted {
-							Path:PathBuf::from(&Each.At),
+							Path:match Path::new(&Each.At).is_absolute() {
+								true => PathBuf::from(&Each.At),
+
+								false => Root.join(&Each.At),
+							},
 
 							Changed:false,
 						})
@@ -1233,8 +1238,18 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 								.map(|Each| Hosted::Stage::Cache::Output {
 									At:Each
 										.Path
-										.to_string_lossy()
-										.into_owned(),
+										.strip_prefix(Root)
+										.map(|Relative| {
+											Hosted::Path::Slash::Fn(
+												&Relative.to_string_lossy(),
+											)
+										})
+										.unwrap_or_else(|_| {
+											Each
+												.Path
+												.to_string_lossy()
+												.into_owned()
+										}),
 
 									Digest:Hosted::Digest::File::Fn(&Each.Path)
 										.unwrap_or_default(),
@@ -1252,7 +1267,7 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 						);
 
 						let _ = Hosted::Stage::Cache::Record(
-							&Manager, &Identity, &Marker,
+							&Manager, Root, &Identity, &Marker,
 						);
 
 						Output_Digest = Some(Digest);
@@ -1358,7 +1373,7 @@ fn Check_Domain<D:Hosted::Derivation::Domain>(
 			let Probe = Hosted::Stage::Cache::Probe(
 				&Manager,
 				&Identity,
-				Hosted::Stage::Cache::Files_Current,
+				|Outputs| Hosted::Stage::Cache::Files_Current_At(Root, Outputs),
 			);
 
 			match Probe {

@@ -112,7 +112,7 @@ pub enum Verb {
 ///
 /// # Errors
 ///
-/// Returns `Runtime::Error::Enum` when the Land root cannot be resolved or an
+/// Returns `Generator::Runtime::Error::Enum` when the Land root cannot be resolved or an
 /// operation reports a failure through the runtime error type. Validators
 /// with findings exit the process with status 1 (matching the removed
 /// scripts). Target cache cleanup is only reachable through `Maintain Clean`.

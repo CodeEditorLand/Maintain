@@ -24,7 +24,7 @@
 //! - `Derive` is read-only: it calls the single `Derive::DTO` implementation
 //!   (`Derive::DTO::Derive::Surface::Fn`), renders each family through
 //!   `Codegen::Generator::DTO::RenderTs` / `RenderRust`, and forms each
-//!   artifact through `Codegen::Output::Eliminated::Fn` so the bytes carry the
+//!   artifact through `Generator::Codegen::Output::Eliminated::Fn` so the bytes carry the
 //!   same banner, inline pass and TypeScript gate as the legacy write path. It
 //!   then calls `Contract::Derive::Fn(Root)` (typed schema validation + drift
 //!   pins; any error problem refuses the derive) and renders the cross-language

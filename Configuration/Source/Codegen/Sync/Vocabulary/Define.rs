@@ -24,7 +24,7 @@
 //! - Does not validate `Kind` against the closed union `Dev | Build | Env`
 //!   beyond the TypeScript alias it emits.
 //! - Does not validate the TypeScript beyond
-//!   `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Validate`.
 //!
 //! Because: the define vocabulary is one authored table, so the build can
 //! render the mirror without a human running a generator.

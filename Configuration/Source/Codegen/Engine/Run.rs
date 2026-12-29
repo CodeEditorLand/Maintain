@@ -12,9 +12,12 @@
 //!   schema and the `LAND_*`/`LandBuild*` environment). A hit requires the key
 //!   to match and every recorded declared output to still exist with its
 //!   recorded digest; the operation then returns `Ok(false)` without running
-//!   the generator. A miss runs the generator (which writes write-if-changed)
-//!   and records the declared outputs unless `DryRun` is set. Cache outcomes
-//!   are reported through `Hosted::Stage::Detail`.
+//!   the generator. On a write path a recorded marker whose plain-file outputs
+//!   are missing or altered restores them from the shared cache's verified
+//!   content-addressed objects before re-checking; `DryRun` never restores or
+//!   writes. A miss runs the generator (which writes write-if-changed) and
+//!   records the declared outputs and their objects unless `DryRun` is set.
+//!   Cache outcomes are reported through `Hosted::Stage::Detail`.
 //! - `MUST` cover every `Verb::Enum` variant (mechanism: `Registry::Validate()`
 //!   reports `UnregisteredCodegenVariant` and `Test/Derivation/Registration.rs`
 //!   fails when the enum and registry sets differ).
@@ -112,15 +115,28 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 
 			let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
 
-			let Probe = Hosted::Stage::Cache::Probe(
-				&Manager,
-				&Identity,
-				|Outputs| {
-					crate::Provenance::Digest::Declared_Outputs_Current(
-						LandRoot, Outputs,
-					)
-				},
-			);
+			let Probe = match DryRun {
+				true => Hosted::Stage::Cache::Probe(
+					&Manager,
+					&Identity,
+					|Outputs| {
+						crate::Provenance::Digest::Declared_Outputs_Current(
+							LandRoot, Outputs,
+						)
+					},
+				),
+
+				false => Hosted::Stage::Cache::Probe_Restore(
+					&Manager,
+					LandRoot,
+					&Identity,
+					|Outputs| {
+						crate::Provenance::Digest::Declared_Outputs_Current(
+							LandRoot, Outputs,
+						)
+					},
+				),
+			};
 
 			match Probe {
 				Hosted::Stage::Cache::Probe::Hit(Marker) => {
@@ -155,8 +171,9 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 							Outputs,
 						);
 
-						let _ =
-							Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker);
+						let _ = Hosted::Stage::Cache::Record(
+							&Manager, LandRoot, &Identity, &Marker,
+						);
 
 						Output_Digest = Some(Digest);
 					}

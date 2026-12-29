@@ -25,7 +25,7 @@
 //!   carried as a TypeScript `Value::Raw` expression and the consumer hydrator
 //!   owns the sentinel semantics.
 //! - Does not validate the TypeScript beyond
-//!   `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Validate`.
 //!
 //! Because: the stub table is one authored constant, so the build can render
 //! the mirror without a human running a generator.

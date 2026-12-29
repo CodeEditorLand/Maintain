@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot) -> Result<Summary::Struct, String>`: scans Maintain's
-//!   `Configuration/Source`, the `Derive` leaf crate's `Source` (and
-//!   `Override`/`Generated` when present) and `Cargo.toml`, checks forbidden
-//!   references, files, dependencies and `pub use` facades.
+//!   `Configuration/Source`, the `Derive` and `Generator` leaf crates'
+//!   `Source` (and `Override`/`Generated` when present) and `Cargo.toml`,
+//!   checks forbidden references, files, dependencies and `pub use` facades.
 //! - `Summary::Struct`: `Passed` is true when no forbidden references, files,
 //!   dependencies or facades.
 //! - `Crate_Root::Fn(LandRoot)`: resolves the Maintain crate root from either
@@ -63,6 +63,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 	let Sources = [
 		Root.join("Configuration/Source"),
 		Root.join("Derive/Source"),
+		Root.join("Generator/Source"),
 		Root.join("Configuration/Override"),
 		Root.join("Configuration/Generated"),
 	];

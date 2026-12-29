@@ -359,7 +359,7 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 				);
 
 				let _ = Hosted::Stage::Cache::Record(
-					&Manager, &Identity, &Marker,
+					&Manager, LandRoot, &Identity, &Marker,
 				);
 
 				Output_Digest = Some(Digest);

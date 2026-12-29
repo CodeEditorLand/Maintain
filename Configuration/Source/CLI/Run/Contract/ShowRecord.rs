@@ -5,7 +5,7 @@
 //! - `Fn<Item>(Path, What, Parse, Check, Digest) -> Type<()>`: read, parse,
 //!   check and report one text record with its digest.
 //! - `MUST` refuse a record whose text does not parse or whose check fails
-//!   (mechanism: `Runtime::Error::Enum::Refused`).
+//!   (mechanism: `Generator::Runtime::Error::Enum::Refused`).
 
 /// Read, parse, check and report one text record with its digest.
 pub(in crate::CLI::Run) fn Fn<Item>(

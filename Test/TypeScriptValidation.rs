@@ -11,7 +11,7 @@
 //! - `Machine_Module_TypeChecks_Rendered_Module`: `Machine::Entry::Module::Fn`
 //!   refuses a typed declaration whose value does not satisfy its annotation.
 //! - `Table_Validate_TypeChecks_Emitted_Text`:
-//!   `Codegen::Engine::Table::Validate` refuses a type error in emitted text
+//!   `Generator::Codegen::Engine::Table::Validate` refuses a type error in emitted text
 //!   and accepts valid emitted text.
 //! - `Artifact_Verify_Uses_Tsrs_Gate`: the Store `Artifact::Machine` Verify
 //!   state fails a TypeScript artifact through the same tsrs gate.

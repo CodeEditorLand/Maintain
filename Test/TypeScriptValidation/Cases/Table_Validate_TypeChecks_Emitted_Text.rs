@@ -1,4 +1,4 @@
-//! # Test::TypeScriptValidation::Cases::Table_Validate_TypeChecks_Emitted_Text: `Codegen::Engine::Table::Validate` refuses a type error in emitted text and accepts valid emitted text.
+//! # Test::TypeScriptValidation::Cases::Table_Validate_TypeChecks_Emitted_Text: `Generator::Codegen::Engine::Table::Validate` refuses a type error in emitted text and accepts valid emitted text.
 
 #[test]
 fn Fn() {

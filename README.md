@@ -480,17 +480,18 @@ graph LR
 | CLI Root      | `Configuration/Source/CLI/Root.rs`                                             | The clap root parser named [`Maintain`][Maintain] 💪🏻; it owns one optional verb.                                                                                                                                           |
 | CLI Dispatch  | `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                            | The exhaustive verb dispatch, re-exported as `CLI::Run::Fn`.                                                                                                                                                               |
 | CLI Version   | `Configuration/Source/CLI/Version.rs`                                          | The version line the binary reports.                                                                                                                                                                                       |
-| Runtime       | `Configuration/Source/Runtime.rs`, `Configuration/Source/Runtime/`             | The `Error` enum, the one process seam (`Command`), the root resolver (`Root`), the shell resolver (`Shell`) and the directory walk (`Walk`).                                                                              |
+| Runtime       | `Configuration/Source/Runtime.rs`, `Configuration/Source/Runtime/`             | The one process seam (`Command`), the root resolver (`Root`), the shell resolver (`Shell`) and the directory walk (`Walk`); the one `Error` enum lives in the `Generator` leaf crate (`Element/Maintain/Generator/Source/Runtime/Error.rs`). |
 | Policy        | `Configuration/Source/Policy.rs`, `Configuration/Source/Policy/`               | The compiled policy: its sections and defaults.                                                                                                                                                                            |
 | Configuration | `Configuration/Source/Configuration.rs`, `Configuration/Source/Configuration/` | `.vscode/land-config.json`: the profile, workbench, feature and environment model.                                                                                                                                         |
 | Repository    | `Configuration/Source/Repository.rs`, `Configuration/Source/Repository/`       | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save. |
 | Update        | `Configuration/Source/Update.rs`, `Configuration/Source/Update/`               | The plan/apply/refuse decision and the tooling inventory (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                                                                                                 |
 | Format        | `Configuration/Source/Format.rs`, `Configuration/Source/Format/`               | The six format passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`), line endings, Markdown tables and the report.                                                                                       |
-| Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/`             | The generators declared by `Codegen::Engine::Verb::Enum` (see the Codegen section) and the emitted table.                                                                                                                  |
+| Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/`             | The generators declared by `Codegen::Engine::Verb::Enum` (see the Codegen section) and the emitted table; the shared write effect, output lines, table template and write stage live in the `Generator` leaf crate.        |
 | Documentation | `Configuration/Source/Documentation.rs`, `Configuration/Source/Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Configuration/Source/Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Manual        | `Configuration/Source/Manual.rs`, `Configuration/Source/Manual/`               | The generated build manual: catalog, Topcoat-rendered pages, JSON index and icon publication for every profile, flavor, shell and preset.                                                                                  |
 | Derive        | `Configuration/Source/Derive.rs`, `Configuration/Source/Derive/`, `Element/Maintain/Derive/Source/` | Project one upstream module into the behavioural IR; `FactKeys`, `Implementation`, `Reverse`, `Run`, `Runtime`, `Track` and `Transport` stay in Maintain, while `Channel`, `Command`, `Diff`, `Discard`, `DTO`, `Editor`, `Define`, `Handler`, `IPC`, `Provider`, `Registration`, `Relay`, `SkyChannel`, `Stub` and `Table` live in the `Derive` leaf crate. |
+| Generator     | `Element/Maintain/Generator/Source/`                                          | The shared generator support leaf crate: `Runtime::Error` (`Enum`, `Result::Type`), `Codegen::Engine::{`Emit`, `Show`, `Table`}`, `Codegen::Output::Eliminated` (`Fn`, `Prepare`, `Stage`, `ValidateScript`) and `TypeCheck` (`Fn`, `Text`, `Is_Script`, `Counts`, `Gate`). |
 | Script        | `Configuration/Source/Script.rs`, `Configuration/Source/Script/`               | The eight environment and release operations (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`) and the `Profile` action surface.                                                     |
 | Release       | `Configuration/Source/Release.rs`, `Configuration/Source/Release/`             | The version, the members and the notes, from a `--From`/`--To` range.                                                                                                                                                      |
 | Integration   | `Configuration/Source/Integration.rs`                                          | The branch-state plan every integration decision reads.                                                                                                                                                                    |
@@ -519,7 +520,7 @@ graph LR
 | Fixture       | `Configuration/Source/Fixture.rs`, `Configuration/Source/Fixture/`             | The store fixture and the environment checks it lives in.                                                                                                                                                                  |
 | Query         | `Configuration/Source/Query.rs`, `Configuration/Source/Query/`                 | The typed construction exchange (`Query::Exchange`) [Maintain][Maintain] 💪🏻 reads and writes; enabled by the `Query` feature.                                                                                              |
 | Manifest      | `Configuration/Source/Manifest.rs`, `Configuration/Source/Manifest/`           | The dependency manifest model: Cargo, NPM and Python files and their entries.                                                                                                                                              |
-| TypeCheck     | `Configuration/Source/TypeCheck.rs`                                            | Type-check TypeScript with the `tsrs` compiler library.                                                                                                                                                                    |
+| TypeCheck     | `Element/Maintain/Generator/Source/TypeCheck.rs`                               | Type-check TypeScript with the `tsrs` compiler library through the one `Syntactic::TypeScript::Validate` session.                                                                                                        |
 | Uses          | `Configuration/Source/Uses.rs`                                                 | Sealed doors for tools the Console declares a `Need` for.                                                                                                                                                                  |
 | Verify        | `Configuration/Source/Verify.rs`                                               | Compare what a derivation produced with what it produced before.                                                                                                                                                           |
 | Viewer        | `Configuration/Source/Viewer.rs`                                               | The `ConsoleViewer` container, projected and launched.                                                                                                                                                                     |
@@ -532,6 +533,8 @@ graph LR
 | Crate                     | Path                   | Role                                                                                                                                                              |
 | ------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`Maintain`][Maintain] 💪🏻 | `Configuration/Source` | [Maintain][Maintain] itself (rlib + bin): the bounded contexts, the CLI and the `Maintain::*` module paths.                                                       |
+| `Derive`                  | `Derive`               | The self-contained source-derivation leaf crate: the moved projection contexts over upstream modules.                                                             |
+| `Generator`               | `Generator`            | The shared generator support leaf crate: the one error enum, emit record, table template, codegen write stage and TypeScript type-check gate.                    |
 | `Grammar`                 | `Grammar`              | Proc-macro crate: `Grammar::Closed_Forms!` (the closed Console command grammar), `Grammar::Template!` (the Element template registry) and `Grammar::ModuleTree!`. |
 | `Intake`                  | `Intake`               | The typed construction exchange between an Element build and [Maintain][Maintain] 💪🏻 (lib plus the `Feature` bin).                                                |
 
@@ -565,7 +568,7 @@ Maintain/
 │       ├── Release/            # Version, members, notes
 │       ├── Repository/         # Git operations (Status ... Save)
 │       ├── Run/                # Development server, environment merge, profiles
-│       ├── Runtime/            # Error, Command, Root, Shell, Walk
+│       ├── Runtime/            # Command, Root, Shell, Walk
 │       ├── Script/             # Profile, Environment, Marker, Clean, Capture, Sign, Notarize, Updater
 │       ├── Template/           # Registry, model rendering (Grammar::Template!)
 │       ├── Test/               # Cargo test/check wrapper and telemetry scan
@@ -591,13 +594,24 @@ Maintain/
 │       ├── Receipt.rs          # Observed state
 │       ├── Reconcile.rs        # Plan against receipt
 │       ├── Resolve.rs          # Facts into a work queue
-│       ├── TypeCheck.rs        # tsrs compiler library
 │       ├── Uses.rs             # Sealed tool doors
 │       ├── Verify.rs           # Derivation replay gate
 │       └── Viewer.rs           # ConsoleViewer launch
 ├── Grammar/                    # Proc-macro crate (Closed_Forms!, Template!, ModuleTree!)
 │   ├── Cargo.toml
 │   └── Source/Library.rs
+├── Generator/                  # Shared generator support leaf crate (Runtime::Error, Codegen::Engine::{Emit,Show,Table}, Codegen::Output::Eliminated, TypeCheck)
+│   ├── Cargo.toml
+│   └── Source/
+│       ├── Library.rs
+│       ├── Lexeme.rs
+│       ├── Runtime.rs
+│       ├── Runtime/Error.rs
+│       ├── TypeCheck.rs
+│       └── Codegen/
+│           ├── Table.ts
+│           ├── Engine.rs + Engine/{Emit,Show,Table}
+│           └── Output.rs + Output/Eliminated
 ├── Intake/                     # Typed construction exchange (lib + Feature bin)
 │   ├── Cargo.toml
 │   └── Configuration/Source/

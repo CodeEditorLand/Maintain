@@ -5,7 +5,7 @@
 //! - `Fn(FilePath:&Path, Options:&CLI::Eliminate::Struct) ->
 //!   Result::Type<(Stats::Struct, Option<String>)>`: read the file, run the
 //!   byte-preserving inliner (`Stage::TypeScript::Checked::Fn` with
-//!   `TypeCheck::Counts` for a script extension,
+//!   `Generator::TypeCheck::Counts` for a script extension,
 //!   `Transform::Apply::Preserve::Counted::Fn` otherwise), format the result
 //!   when `Options.Reformat` is true, and write it back unless `Options.DryRun`
 //!   is true; the answer is this file's contribution and, on a dry run, the

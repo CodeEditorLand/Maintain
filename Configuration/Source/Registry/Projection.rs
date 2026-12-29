@@ -408,8 +408,9 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 					Outputs,
 				);
 
-				let _ =
-					Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker);
+				let _ = Hosted::Stage::Cache::Record(
+					&Manager, Root, &Identity, &Marker,
+				);
 
 				Output_Digest = Some(Digest);
 			}

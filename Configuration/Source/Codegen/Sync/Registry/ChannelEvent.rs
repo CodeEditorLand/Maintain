@@ -32,7 +32,7 @@
 //!   existence are derived. No source carries the semantic method-to-event
 //!   name.
 //! - Does not validate the TypeScript beyond
-//!   `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Validate`.
 //!
 //! Because: the wire spelling and the emitter check are derived facts, so a
 //! renamed Sky event or removed Mountain emit fails generation instead of

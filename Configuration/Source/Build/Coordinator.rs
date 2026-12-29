@@ -101,7 +101,7 @@
 //!   inside a stage; the work still runs, unchanged, on the worker thread.
 //! - The bounded ledger stores outcome summaries, not stage output bodies; the
 //!   per-stage detail is the runner's `Ok(String)` or the error message.
-//! - `Run_Legacy` preserves the original typed `Runtime::Error::Enum` of a
+//! - `Run_Legacy` preserves the original typed `Generator::Runtime::Error::Enum` of a
 //!   failing `Prepare`/`Execute` stage through a private error slot; only
 //!   coordinator-generated refusals (cancel, timeout, invalidation, admission)
 //!   surface as `Enum::Refused`. `Run_Export` already returns `String` errors,
@@ -2759,7 +2759,7 @@ pub fn Run_Export(
 ///
 /// Returns `None` when already inside a Tokio runtime or when the
 /// current-thread runtime cannot be built, so the caller falls back to the
-/// synchronous sequence. The original typed `Runtime::Error::Enum` of a
+/// synchronous sequence. The original typed `Generator::Runtime::Error::Enum` of a
 /// failing `Prepare`/`Execute` is preserved; coordinator-generated refusals
 /// surface as `Enum::Refused`.
 pub fn Run_Legacy(
@@ -3906,3 +3906,5 @@ mod Tests {
 		);
 	}
 }
+
+use Hosted::Time::Clock as _;

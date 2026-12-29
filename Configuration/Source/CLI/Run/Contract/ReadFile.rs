@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Path:&std::path::Path) -> Result<String, Runtime::Error::Enum>`: read
+//! - `Fn(Path:&std::path::Path) -> Result<String, Generator::Runtime::Error::Enum>`: read
 //!   a UTF-8 text file, mapping the IO failure into the runtime error.
 
 /// Read a UTF-8 text file, mapping the IO failure into the runtime error.

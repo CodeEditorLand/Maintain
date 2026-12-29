@@ -8,10 +8,10 @@
 //!   writes only when the bytes differ, and a second apply reports
 //!   `Changed:false`.
 //! - `Emit_Write_Builds_And_Applies_Write_Effect`:
-//!   `Codegen::Engine::Emit::Write` builds the `Write` effect, reports the
+//!   `Generator::Codegen::Engine::Emit::Write` builds the `Write` effect, reports the
 //!   changed answer and honors a dry run.
 //! - `Codegen_Generators_Share_One_Write_Stage`: every Codegen generator source
-//!   writes and compares through `Codegen::Engine::Emit::Write`/`Emit::Apply`;
+//!   writes and compares through `Generator::Codegen::Engine::Emit::Write`/`Emit::Apply`;
 //!   the generator tree contains no `Table::Differs`, `Table::Write`,
 //!   `Hosted::File::WriteChanged` or `WriteChangedBytes` call, and
 //!   `std::fs::write` appears only in `Generator/Reverse/Fn.rs` for the

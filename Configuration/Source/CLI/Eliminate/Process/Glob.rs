@@ -7,7 +7,7 @@
 //! - `MUST` build the matcher once per run (mechanism: `Run` calls this once
 //!   before the walk).
 //! - Refuses an invalid pattern (mechanism: `Result` carrying `globset::Error`
-//!   as `Runtime::Error::Enum::Refused`).
+//!   as `Generator::Runtime::Error::Enum::Refused`).
 //!
 //! ## Limits
 //!

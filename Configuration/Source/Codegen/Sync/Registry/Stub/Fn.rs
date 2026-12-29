@@ -17,7 +17,7 @@
 //!   carried as a TypeScript `Value::Raw` expression and the consumer hydrator
 //!   owns the sentinel semantics.
 //! - Does not validate the TypeScript beyond
-//!   `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Validate`.
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 ///

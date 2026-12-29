@@ -12,7 +12,7 @@
 //!   paths, listener flag, order) and `SkyChannelCount` are unchanged; the
 //!   repeated path prefixes and per-row field names are no longer emitted.
 //! - `MUST` validate the rendered TypeScript with
-//!   `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Validate`.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the Sky channel mirror as TypeScript.

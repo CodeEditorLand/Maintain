@@ -1593,7 +1593,7 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 					);
 
 					let _ = Hosted::Stage::Cache::Record(
-						&Manager, Identity, &Marker,
+						&Manager, Root, Identity, &Marker,
 					);
 
 					Output_Digest = Some(Digest);

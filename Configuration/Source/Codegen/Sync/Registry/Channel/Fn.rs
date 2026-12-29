@@ -4,7 +4,7 @@
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: render the
 //!   `DefineChannels!` table through `Codegen::Sync::Mirror`
-//!   (`Codegen::Engine::Table::Render`: the rows are a
+//!   (`Generator::Codegen::Engine::Table::Render`: the rows are a
 //!   `Model::Value::Enum::Object_Spaced` patched into the `default` table at
 //!   its OXC span) with the channel destination, aliases and `satisfies` type.
 //! - `MUST` read the alias pairs from the declared alias table through
@@ -23,7 +23,7 @@
 //! - Does not verify the Common `RustAndTypeScriptTablesAgree` test's mirror;
 //!   the test remains the cross-check.
 //! - Does not validate the TypeScript beyond
-//!   `Codegen::Engine::Table::Validate`.
+//!   `Generator::Codegen::Engine::Table::Validate`.
 
 /// Render the channel registry mirror.
 ///

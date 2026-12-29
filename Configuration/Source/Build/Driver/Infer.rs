@@ -41,7 +41,7 @@
 ///
 /// # Errors
 ///
-/// Returns `Runtime::Error::Enum::Refused` when the port is absent, the plan
+/// Returns `Generator::Runtime::Error::Enum::Refused` when the port is absent, the plan
 /// cannot be derived, the fold refuses, or a store write, settle, receipt,
 /// reduction or key refresh fails.
 pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::Type<()> {

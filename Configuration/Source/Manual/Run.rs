@@ -146,8 +146,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 					Outputs,
 				);
 
-				let _ =
-					Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker);
+				let _ = Hosted::Stage::Cache::Record(
+					&Manager, LandRoot, &Identity, &Marker,
+				);
 
 				Output_Digest = Some(Digest);
 			}

@@ -17,7 +17,7 @@
 //!     `land.verification.outcome/1` documents to the sibling `<Output
 //!     stem>.outcomes.json`.
 //!   - A non-`PASS` verdict is refused with the failed and errored counts.
-//! - `MUST` return `Runtime::Error::Enum::Refused` for every failure; the CLI
+//! - `MUST` return `Generator::Runtime::Error::Enum::Refused` for every failure; the CLI
 //!   already prints it and exits non-zero.
 //!
 //! ## Limits

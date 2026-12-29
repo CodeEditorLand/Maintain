@@ -16,7 +16,7 @@
 //!     refusal text are unchanged. Without the feature or env the synchronous
 //!     `Ensure::Auto`/`Ensure::Check` path below is exactly the default.
 //! - Refuses a missing Rest binary, a failed generator run or facts that stay
-//!   stale as `Runtime::Error::Enum::Refused`.
+//!   stale as `Generator::Runtime::Error::Enum::Refused`.
 //!
 //! ## Limits
 //!
