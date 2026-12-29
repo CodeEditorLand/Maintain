@@ -73,6 +73,11 @@
 //!   `read_dir`, `std::env`) are not matched: they overlap language and
 //!   library names such as `map_err` and `read_dir`. New lowercase
 //!   first-party identifiers remain governed by review.
+//! - Singular-form coverage is mechanical for abbreviated plurals (`Dirs` ->
+//!   `Directories`, `Args` -> `Arguments`); generic plural nouns that the
+//!   domain requires (table rows, collections) are not flagged. Action-verb
+//!   coverage is the explicit `Action_Mappings` family, not a general
+//!   English verb classifier.
 //! - Files larger than 4 MiB are skipped as generated or vendored.
 //! - The baseline is vocabulary-based: once a legacy identifier is allowed, a
 //!   new occurrence of that same legacy identifier is not counted as new debt.
