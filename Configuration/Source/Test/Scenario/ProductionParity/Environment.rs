@@ -174,15 +174,12 @@ pub fn Build_For(
 			));
 		}
 
-		Environment
-			.insert(String::from("CdpPort"), Assigned.CDP.to_string());
+		Environment.insert(String::from("CdpPort"), Assigned.CDP.to_string());
 
 		Environment.insert(String::from("DebugREPL"), String::from("1"));
 
-		Environment.insert(
-			String::from("DebugREPLPort"),
-			Assigned.REPL.to_string(),
-		);
+		Environment
+			.insert(String::from("DebugREPLPort"), Assigned.REPL.to_string());
 	}
 
 	Ok(Environment)

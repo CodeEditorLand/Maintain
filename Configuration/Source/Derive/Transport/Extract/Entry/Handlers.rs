@@ -23,14 +23,16 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Handler>> {
 
 	Ok(Rows
 		.iter()
-		.map(|Row| Handler {
-			FunctionName:Cell(Row, "FunctionName"),
+		.map(|Row| {
+			Handler {
+				FunctionName:Cell(Row, "FunctionName"),
 
-			WireName:Cell(Row, "WireName"),
+				WireName:Cell(Row, "WireName"),
 
-			File:Cell(Row, "File"),
+				File:Cell(Row, "File"),
 
-			Module:Cell(Row, "Module"),
+				Module:Cell(Row, "Module"),
+			}
 		})
 		.collect())
 }
@@ -41,11 +43,7 @@ use crate::{
 	Derive::Transport::Extract::{
 		Path::HandlerRegistry::Const as HandlerRegistryPath,
 		Record::Handler::Struct as Handler,
-		Source::{
-			Cell::Fn as Cell,
-			Read::Fn as Read,
-			Table::Fn as Table,
-		},
+		Source::{Cell::Fn as Cell, Read::Fn as Read, Table::Fn as Table},
 	},
 	Runtime::Error::{Enum, Result::Type},
 };

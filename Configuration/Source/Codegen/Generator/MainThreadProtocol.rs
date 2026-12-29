@@ -27,8 +27,8 @@
 //!   of the protocol facts and the typed policy owner source. A dry run never
 //!   writes the store.
 //! - No JSON artifact is emitted for the protocol table: the Rest protocol
-//!   facts and the typed policy owner are inputs only, and the typed
-//!   TypeScript projection stays the compile-time consumer surface.
+//!   facts and the typed policy owner are inputs only, and the typed TypeScript
+//!   projection stays the compile-time consumer surface.
 //! - `MUST` refuse an unreviewed MainThread shape, a stale wire override or
 //!   legacy row, a payload mapping whose argument index is out of range without
 //!   an explicit `AllowOutOfRangeArguments` drift flag, an ambiguous bare-name
@@ -94,7 +94,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let mut Digest_Input = FactsText.into_bytes();
 
-	Digest_Input.extend_from_slice(include_str!("MainThreadProtocol/Policy.rs").as_bytes());
+	Digest_Input.extend_from_slice(
+		include_str!("MainThreadProtocol/Policy.rs").as_bytes(),
+	);
 
 	let Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
 
@@ -709,17 +711,11 @@ fn Render(
 	// --- wire names ------------------------------------------------------
 	let Wire = &Authored.WireDerivation;
 
-	let SCMSurfaces:Vec<String> = Wire
-		.SCMSurfaces
-		.iter()
-		.map(|Each| (*Each).to_string())
-		.collect();
+	let SCMSurfaces:Vec<String> =
+		Wire.SCMSurfaces.iter().map(|Each| (*Each).to_string()).collect();
 
-	let AmbiguousNames:Vec<String> = Wire
-		.AmbiguousNames
-		.iter()
-		.map(|Each| (*Each).to_string())
-		.collect();
+	let AmbiguousNames:Vec<String> =
+		Wire.AmbiguousNames.iter().map(|Each| (*Each).to_string()).collect();
 
 	let mut MethodTable:BTreeMap<String, String> = BTreeMap::new();
 
@@ -1227,10 +1223,12 @@ fn Render(
 		let Guard = match Exception.map(|Row| &Row.Guard) {
 			Some(Policy::GuardSetting::Null) => Value::Null,
 
-			Some(Policy::GuardSetting::Guard(Guard)) => json!({
-				"Condition": Guard.Condition,
-				"YieldTo": Guard.YieldTo,
-			}),
+			Some(Policy::GuardSetting::Guard(Guard)) => {
+				json!({
+					"Condition": Guard.Condition,
+					"YieldTo": Guard.YieldTo,
+				})
+			},
 
 			_ => Guard_Of(&Owner),
 		};
@@ -1408,10 +1406,12 @@ fn Render(
 			let SideEffect = Policy_Row.SideEffect.to_string();
 
 			let Guard = match &Policy_Row.Guard {
-				Policy::GuardSetting::Guard(Guard) => json!({
-					"Condition": Guard.Condition,
-					"YieldTo": Guard.YieldTo,
-				}),
+				Policy::GuardSetting::Guard(Guard) => {
+					json!({
+						"Condition": Guard.Condition,
+						"YieldTo": Guard.YieldTo,
+					})
+				},
 
 				_ => Value::Null,
 			};

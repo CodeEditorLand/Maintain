@@ -206,8 +206,8 @@ named arm; a new verb cannot be parsed and then forgotten.
   [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; it also records owners, three
   report-mode findings, zero overlaps and the splice allowlist
 - [Exchange][Exchange] 🔁 reads the registry as data through
-  `Exchange::Generation::Fn`; the typed generation summary is returned in
-  memory and no generated JSON exists
+  `Exchange::Generation::Fn`; the typed generation summary is returned in memory
+  and no generated JSON exists
 - `Gate` runs `GenerationRegistryCheck`, `GenerationCollisionCheck`,
   `GenerationSpliceCheck`, `GenerationProvenanceCheck` and `TypeScriptValidity`
   over the registry and generated outputs

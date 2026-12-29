@@ -69,8 +69,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let ProtocolText = super::RenderProtocol::Fn(&Derived.Protocol)?;
 
-	let ProtocolPath =
-		LandRoot.join(super::Constants::ProtocolTarget::Const);
+	let ProtocolPath = LandRoot.join(super::Constants::ProtocolTarget::Const);
 
 	let PolicyChanged = PolicyText != Current;
 
@@ -105,9 +104,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let ProtocolChanged = ProtocolEmit.Changed;
 
 	if DryRun {
-		return Ok(
-			RouteChanged || PolicyChanged || AdaptersChanged || ProtocolChanged,
-		);
+		return Ok(RouteChanged
+			|| PolicyChanged
+			|| AdaptersChanged
+			|| ProtocolChanged);
 	}
 
 	if PolicyChanged {

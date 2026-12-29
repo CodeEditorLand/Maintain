@@ -33,8 +33,12 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	);
 	Text.push_str("\t/// The handler function name (`Route` or `Fn`).\n\tpub FunctionName: &'static str,\n\n");
 	Text.push_str("\t/// The wire the handler is registered under.\n\tpub WireName: &'static str,\n\n");
-	Text.push_str("\t/// The handler source file.\n\tpub File: &'static str,\n\n");
-	Text.push_str("\t/// The handler module path.\n\tpub Module: &'static str,\n}\n\n");
+	Text.push_str(
+		"\t/// The handler source file.\n\tpub File: &'static str,\n\n",
+	);
+	Text.push_str(
+		"\t/// The handler module path.\n\tpub Module: &'static str,\n}\n\n",
+	);
 	Text.push_str(
 		"/// Every handler row, sorted by WireName.\npub const HANDLERS: &[Handler] = &[\n",
 	);

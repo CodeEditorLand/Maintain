@@ -352,6 +352,7 @@ fn Gaps_Are_Typed_And_Not_Claimed_As_Rows() {
 		Markdown.contains(
 			"- `bugclass.synthetic-gap`: synthetic gap for the typing invariant (module: Element/Maintain/Configuration/Source/VerificationMatrix/Tests.rs; reason: synthetic gap proves the typing invariant without an open registry gap)"
 		),
+
 		"non-empty gaps must render: {Markdown}"
 	);
 }
@@ -377,8 +378,7 @@ fn Render_Markdown_Is_Deterministic() {
 	let Empty = Evaluate::Derive(&[], &[]);
 
 	assert!(
-		Render::Markdown(&Empty)
-			.ends_with("## Missing-Check Gaps\n\nNone.\n"),
+		Render::Markdown(&Empty).ends_with("## Missing-Check Gaps\n\nNone.\n"),
 		"empty gaps must render as None."
 	);
 }

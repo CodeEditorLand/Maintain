@@ -34,7 +34,7 @@ fn Fn() {
 
 		let mut Structs = BTreeSet::new();
 
-		for Struct in &Family.Structs {
+		for Struct in Family.Structs {
 			assert!(
 				!Struct.is_empty(),
 				"{} has an empty struct name",

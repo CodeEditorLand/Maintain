@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - `Route_Of` and `Shells` read the reflected `Upstream::RouteShell` rows in
-//!   `Target/Knowledge.redb`, matching Sky's
-//!   `Source/Shell/RouteShell.ts` `ShellTable` for all ten shell names (Browser
-//!   R1, BrowserProxy R8, Electron R7, Mountain R3, Node R33, Bundled/Browser
-//!   R40, Bundled/Electron R7, Bundled/Sessions R40, Bundled/Workbench R30,
-//!   Mountain/WebviewHost R35); the authored list is fallback only.
+//!   `Target/Knowledge.redb`, matching Sky's `Source/Shell/RouteShell.ts`
+//!   `ShellTable` for all ten shell names (Browser R1, BrowserProxy R8,
+//!   Electron R7, Mountain R3, Node R33, Bundled/Browser R40, Bundled/Electron
+//!   R7, Bundled/Sessions R40, Bundled/Workbench R30, Mountain/WebviewHost
+//!   R35); the authored list is fallback only.
 //! - `Canonical_Route` accepts Wind route ids `R1`..`R43` (case-insensitive)
 //!   and the twelve presets, and returns `None` for `R0`, `R44`, `R`, and
 //!   non-preset names.

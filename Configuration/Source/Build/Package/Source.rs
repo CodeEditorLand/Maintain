@@ -4,12 +4,12 @@
 //!
 //! - `Derive(Root, Plan, Environment, Request) -> Result<Package_Source,
 //!   String>`: resolve the one typed package source from the canonical
-//!   `Build::Resolution::Plan` and the resolved build environment:
-//!   `profile`, `source` (from `plan.shell`), `variant` and `flavor` (from the
-//!   three `plan.staging` segments), `target` (from `plan.cargoProfile`),
-//!   `command` (first canonical plan command), `commit` (`git rev-parse HEAD`
-//!   through `Runtime::Command::Run`, falling back to the product document
-//!   commit and then `dev`), the host label, package/app/target roots,
+//!   `Build::Resolution::Plan` and the resolved build environment: `profile`,
+//!   `source` (from `plan.shell`), `variant` and `flavor` (from the three
+//!   `plan.staging` segments), `target` (from `plan.cargoProfile`), `command`
+//!   (first canonical plan command), `commit` (`git rev-parse HEAD` through
+//!   `Runtime::Command::Run`, falling back to the product document commit and
+//!   then `dev`), the host label, package/app/target roots,
 //!   `mapKind`/`map`/`destinations` (Tauri resource map from
 //!   `Build::Resolution::Host::Resolve` with the same environment and workbench
 //!   route the Tauri configuration override uses; empty for Rest trees), the
@@ -145,8 +145,9 @@ pub fn Derive(
 	)
 	.map_err(|Why| format!("resolve package node runtime: {Why}"))?;
 
-	let Node_Executable =
-		crate::Build::Contract::Target::Node::Executable::Fn(Root, &Triple, &Major);
+	let Node_Executable = crate::Build::Contract::Target::Node::Executable::Fn(
+		Root, &Triple, &Major,
+	);
 
 	let Node_Name = Node_Executable
 		.file_name()
@@ -186,35 +187,35 @@ pub fn Derive(
 				let Binary =
 					format!("{Binary_Name}{}", std::env::consts::EXE_SUFFIX);
 
-				let (Name, Override, Source, Executable_Path) =
-					match &Request.Exe_Path {
-						Some(Path) => {
-							let Name = Path
-								.file_name()
-								.map(|Each| Each.to_string_lossy().into_owned())
-								.filter(|Each| !Each.is_empty())
-								.unwrap_or_else(|| Binary.clone());
+				let (Name, Override, Source, Executable_Path) = match &Request
+					.Exe_Path
+				{
+					Some(Path) => {
+						let Name = Path
+							.file_name()
+							.map(|Each| Each.to_string_lossy().into_owned())
+							.filter(|Each| !Each.is_empty())
+							.unwrap_or_else(|| Binary.clone());
 
-							(
-								Name,
-								true,
-								Some(Path.display().to_string()),
-								Some(Path.display().to_string()),
-							)
-						},
+						(
+							Name,
+							true,
+							Some(Path.display().to_string()),
+							Some(Path.display().to_string()),
+						)
+					},
 
-						None => (
+					None => {
+						(
 							Binary.clone(),
 							false,
 							None,
 							Some(
-								Target_Dir
-									.join(&Binary)
-									.display()
-									.to_string(),
+								Target_Dir.join(&Binary).display().to_string(),
 							),
-						),
-					};
+						)
+					},
+				};
 
 				let Workbench_Route =
 					crate::Build::Resolution::Host::Workbench_Route::Fn(
@@ -224,22 +225,21 @@ pub fn Derive(
 				let mut Merged:bbtree::unsync::BBTreeMap<String, String> =
 					Default::default();
 
-				for Key in ["TierSchemeAssets", "Variant", "Product", "LandPreset"]
+				for Key in
+					["TierSchemeAssets", "Variant", "Product", "LandPreset"]
 				{
 					if let Some(Value) = Environment.get(Key) {
-						let _ = Merged
-							.insert(String::from(Key), Value.clone());
+						let _ = Merged.insert(String::from(Key), Value.clone());
 					}
 				}
 
-				let Resolution =
-					crate::Build::Resolution::Host::Resolve::Fn(
-						&Merged,
-						&Workbench_Route,
-					)
-					.map_err(|Why| {
-						format!("resolve package host resources: {Why}")
-					})?;
+				let Resolution = crate::Build::Resolution::Host::Resolve::Fn(
+					&Merged,
+					&Workbench_Route,
+				)
+				.map_err(|Why| {
+					format!("resolve package host resources: {Why}")
+				})?;
 
 				let mut Resources = serde_json::Map::new();
 
@@ -264,13 +264,15 @@ pub fn Derive(
 				)
 			},
 
-			_ => (
-				None,
-				None,
-				serde_json::Value::Object(serde_json::Map::new()),
-				String::from("restTree"),
-				Vec::new(),
-			),
+			_ => {
+				(
+					None,
+					None,
+					serde_json::Value::Object(serde_json::Map::new()),
+					String::from("restTree"),
+					Vec::new(),
+				)
+			},
 		};
 
 	let HTTP_Entrypoint = match Expected_Source {
@@ -358,10 +360,8 @@ fn Commit_Of(Root:&Path) -> String {
 	}
 
 	if let Ok(Document) = crate::Codegen::Product::Read::Fn(Root) {
-		if let Some(Commit) = Document
-			.Data
-			.get("commit")
-			.and_then(serde_json::Value::as_str)
+		if let Some(Commit) =
+			Document.Data.get("commit").and_then(serde_json::Value::as_str)
 		{
 			let Commit = Commit.trim();
 
@@ -414,20 +414,26 @@ fn Node_Version(
 	let Program = Executable.display().to_string();
 
 	match crate::Runtime::Command::Run::Fn(&Program, &["--version"], Root) {
-		Ok(Outcome) if Outcome.Code == 0 && !Outcome.Stdout.trim().is_empty() => {
+		Ok(Outcome)
+			if Outcome.Code == 0 && !Outcome.Stdout.trim().is_empty() =>
+		{
 			Ok(Outcome.Stdout.trim().to_string())
 		},
 
-		Ok(Outcome) => Err(format!(
-			"node executable {} reported no version (exit {})",
-			Executable.display(),
-			Outcome.Code
-		)),
+		Ok(Outcome) => {
+			Err(format!(
+				"node executable {} reported no version (exit {})",
+				Executable.display(),
+				Outcome.Code
+			))
+		},
 
-		Err(Why) => Err(format!(
-			"run node executable {} for its version: {Why}",
-			Executable.display()
-		)),
+		Err(Why) => {
+			Err(format!(
+				"run node executable {} for its version: {Why}",
+				Executable.display()
+			))
+		},
 	}
 }
 

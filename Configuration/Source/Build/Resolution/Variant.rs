@@ -9,11 +9,11 @@
 //!   and resolves the tier table and flavor digest before any build starts.
 //! - `MUST` accept exactly the ten shell names returned by
 //!   `Build::Resolution::Route::Preset::Shells::Fn()` (reflected from the
-//!   `Target/Knowledge.redb` `Upstream::RouteShell` rows, with the authored
-//!   Sky `ShellTable` list as fallback);
-//!   `Shells()`, `Presets` and `Route_Of(Shell)` are owned by
-//!   `Build::Resolution::Route` and only re-exposed here, and `Apply_Shell`
-//!   writes `LandRoute` alongside the canonical `Variant`/`Pack`/`Boot`/flags.
+//!   `Target/Knowledge.redb` `Upstream::RouteShell` rows, with the authored Sky
+//!   `ShellTable` list as fallback); `Shells()`, `Presets` and
+//!   `Route_Of(Shell)` are owned by `Build::Resolution::Route` and only
+//!   re-exposed here, and `Apply_Shell` writes `LandRoute` alongside the
+//!   canonical `Variant`/`Pack`/`Boot`/flags.
 //! - `Route_Env(Name) -> Result<Vec<(&'static str, String)>, String>`: resolves
 //!   a `Pages --Variant` value to the Route record env for Sky's astro build: a
 //!   Wind route id (`R1`..`R43`) or preset becomes `LandRoute=<record>`, a

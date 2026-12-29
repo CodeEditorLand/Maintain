@@ -569,19 +569,13 @@ fn DomMirrorsFor(
 }
 
 /// Derive upstream service facts for the named `__CEL_SERVICES__` bag keys.
-fn ServiceFacts(
-	Services:&ServicesManifest,
-
-	Keys:&[&str],
-) -> Vec<ServiceFact> {
+fn ServiceFacts(Services:&ServicesManifest, Keys:&[&str]) -> Vec<ServiceFact> {
 	let Bag = Services.Interfaces.iter().find(|Row| Row.Kind == "Bag");
 
 	Keys.iter()
 		.map(|Key| {
 			let Entry = Bag.and_then(|Row| {
-				Row.BagKeys
-					.iter()
-					.find(|Each| Each.Name.as_str() == *Key)
+				Row.BagKeys.iter().find(|Each| Each.Name.as_str() == *Key)
 			});
 
 			let Upstream =

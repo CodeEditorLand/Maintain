@@ -35,8 +35,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 
 			let Ts_Name = Name.replace("::", "_");
 
-			if let Some(Other) =
-				Used.insert(Ts_Name.clone(), Name.to_string())
+			if let Some(Other) = Used.insert(Ts_Name.clone(), Name.to_string())
 			{
 				return Err(format!(
 					"family `{}` TS name `{Ts_Name}` collides between `{Other}` and `{Name}`",

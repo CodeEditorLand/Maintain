@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Context`: the run inputs shared by every step: the Land root, the
-//!   neutral run root (`Target/scenario` unless `run_root` overrides it), the
-//!   dry-run flag and the `--Scenario-Argument` overrides.
+//! - `Context`: the run inputs shared by every step: the Land root, the neutral
+//!   run root (`Target/scenario` unless `run_root` overrides it), the dry-run
+//!   flag and the `--Scenario-Argument` overrides.
 //! - `Run(Land_Root, Scenario, DryRun, Overrides) -> Result<Run_Result,
 //!   String>`: resolves `Scenario` as a built-in identifier or a TOML file
 //!   path, executes the declared steps in order through the typed `Action`
@@ -14,10 +14,10 @@
 //!   `PASS`/`FAIL`/`SKIP`/`ERROR` and `Expect = "fail"` inverts `PASS` and
 //!   `FAIL`; `Expect = "skip"` records `SKIP` without executing the action.
 //! - Stateful resources created by steps (REPL/CDP connections, the launched
-//!   packaged process, owned processes, named leases, staged extension
-//!   fixtures and snapshots, workspace fixtures, Git fixtures) are cleaned up
-//!   before the report is finalized, in reverse acquisition order: the owned
-//!   process is stopped before its workspace is removed.
+//!   packaged process, owned processes, named leases, staged extension fixtures
+//!   and snapshots, workspace fixtures, Git fixtures) are cleaned up before the
+//!   report is finalized, in reverse acquisition order: the owned process is
+//!   stopped before its workspace is removed.
 //! - `Artifacts`: structured artifacts steps recorded (for example
 //!   `parity_report`), returned beside the report so the command can write
 //!   them.
@@ -72,15 +72,7 @@ impl Context {
 			.map(PathBuf::from)
 			.unwrap_or_else(|| Land_Root.join("Target").join("scenario"));
 
-		Self {
-			Land_Root:Land_Root.to_path_buf(),
-
-			Run_Root,
-
-			DryRun,
-
-			Overrides,
-		}
+		Self { Land_Root:Land_Root.to_path_buf(), Run_Root, DryRun, Overrides }
 	}
 
 	/// The packaged app directory the plan inspects.
@@ -118,11 +110,7 @@ impl Context {
 	/// The runs root of the production-parity lane.
 	pub fn Runs_Directory(&self) -> PathBuf {
 		self.Overrides.get("runs_directory").map(PathBuf::from).unwrap_or_else(
-			|| {
-				self.Run_Root
-					.join("production-parity")
-					.join("runs")
-			},
+			|| self.Run_Root.join("production-parity").join("runs"),
 		)
 	}
 
@@ -530,13 +518,10 @@ fn Log_Directory(
 		return Ok(Directory.clone());
 	}
 
-	let Directory =
-		Context.Run_Root.join("scenario-runs").join(
-			format!(
-				"run-{}",
-				ProductionParity::Timestamp_For_File(&State.Generated_At)
-			),
-		);
+	let Directory = Context.Run_Root.join("scenario-runs").join(format!(
+		"run-{}",
+		ProductionParity::Timestamp_For_File(&State.Generated_At)
+	));
 
 	std::fs::create_dir_all(&Directory).map_err(|Error| {
 		format!("scenario log directory {}: {Error}", Directory.display())
@@ -614,8 +599,8 @@ fn Git_After_Action(
 ) -> Outcome {
 	let Observation_Name = Arg_Or(Step, Context, "observation", Name);
 
-	let Poll = Arg(Step, Context, "ready_when").as_deref()
-		== Some("assertions");
+	let Poll =
+		Arg(Step, Context, "ready_when").as_deref() == Some("assertions");
 
 	let Rules = match Assertions_Argument(Step, Context) {
 		Ok(Rules) => Rules,
@@ -632,15 +617,17 @@ fn Git_After_Action(
 
 	let Scenario_ID = State.Scenario_ID.clone();
 
-	let Deadline = Instant::now()
-		+ Millis(Step, Context, "ready_timeout_ms", 10000);
+	let Deadline =
+		Instant::now() + Millis(Step, Context, "ready_timeout_ms", 10000);
 
 	let Observation = loop {
 		let Current = match Git_Fixture(State, Name) {
-			Ok(Repository) => match Repository.Observe() {
-				Ok(Observation) => Observation,
+			Ok(Repository) => {
+				match Repository.Observe() {
+					Ok(Observation) => Observation,
 
-				Err(Text) => return Error(Text),
+					Err(Text) => return Error(Text),
+				}
 			},
 
 			Err(Text) => return Error(Text),
@@ -1340,7 +1327,8 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let mut Executed = false;
 
-			let mut Last_Error = String::from("no adapter executed the command");
+			let mut Last_Error =
+				String::from("no adapter executed the command");
 
 			if let Some(Path_Text) = &SCM_Path {
 				let Script =
@@ -1390,9 +1378,14 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 						Ok(Reply) => {
 							Answered = true;
 
-							Last_Error = Reply.Error.unwrap_or_else(|| {
-								String::from("SCM command evaluation failed")
-							});
+							Last_Error = Reply
+								.Error
+								.map(|Error| Error.to_string())
+								.unwrap_or_else(|| {
+									String::from(
+										"SCM command evaluation failed",
+									)
+								});
 						},
 
 						Err(Text) => Last_Error = Text,
@@ -1469,11 +1462,9 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				}
 
 				if let Some(Client) = State.Repl.as_mut() {
-					match Client.Invoke_Workbench_Command(
-						&Command,
-						&Arguments,
-						Timeout,
-					) {
+					match Client
+						.Invoke_Workbench_Command(&Command, &Arguments, Timeout)
+					{
 						Ok(Reply) => {
 							REPL_Answered = true;
 
@@ -1504,11 +1495,11 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 								Executed = true;
 							} else {
-								Last_Error =
-									Reply.Error.unwrap_or_else(|| {
-										String::from(
-											"workbench command failed",
-										)
+								Last_Error = Reply
+									.Error
+									.map(|Error| Error.to_string())
+									.unwrap_or_else(|| {
+										String::from("workbench command failed")
 									});
 							}
 						},
@@ -1549,16 +1540,13 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 										.cloned()
 										.unwrap_or(Value::Null);
 
-									let Value_Text =
-										Result_Value.to_string();
+									let Value_Text = Result_Value.to_string();
 
-									let Matched =
-										Arg(Step, Context, "expect")
-											.map(|Expected| {
-												Value_Text
-													.contains(&Expected)
-											})
-											.unwrap_or(true);
+									let Matched = Arg(Step, Context, "expect")
+										.map(|Expected| {
+											Value_Text.contains(&Expected)
+										})
+										.unwrap_or(true);
 
 									Observation = serde_json::json!({
 										"command": Command,
@@ -1574,17 +1562,14 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 									Last_Error = Value
 										.get("error")
 										.and_then(Value::as_str)
-										.unwrap_or(
-											"workbench command failed",
-										)
+										.unwrap_or("workbench command failed")
 										.to_string();
 								}
 							},
 
 							Ok(Evaluation) => {
-								Last_Error = Evaluation
-									.Error
-									.unwrap_or_else(|| {
+								Last_Error =
+									Evaluation.Error.unwrap_or_else(|| {
 										String::from(
 											"workbench command evaluation failed",
 										)
@@ -1994,9 +1979,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Workspace = if let Some(Text) = Arg(Step, Context, "workspace")
 			{
 				PathBuf::from(Text)
-			} else if let Some(Fixture_Name) =
-				Arg(Step, Context, "fixture")
-			{
+			} else if let Some(Fixture_Name) = Arg(Step, Context, "fixture") {
 				match Git_Fixture(State, &Fixture_Name) {
 					Ok(Repository) => Repository.Path().to_path_buf(),
 
@@ -2011,7 +1994,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 				match Fixture::Workspace::Create_With(
 					&Default_Root,
-					&Fixture::Workspace::Options::New("workspace"),
+					&Fixture::Options::New("workspace"),
 				) {
 					Ok(Workspace) => {
 						let Path = Workspace.Path().to_path_buf();
@@ -2029,11 +2012,8 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				.map(PathBuf::from)
 				.or_else(|| State.Extension_Root.clone());
 
-			let Default_Mode = if Extension_Root.is_some() {
-				"snapshot"
-			} else {
-				"live"
-			};
+			let Default_Mode =
+				if Extension_Root.is_some() { "snapshot" } else { "live" };
 
 			let Extension_Mode =
 				Arg_Or(Step, Context, "extension_mode", Default_Mode);
@@ -2174,7 +2154,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Name = Arg_Or(Step, Context, "name", "workspace");
 
-			let mut Options = Fixture::Workspace::Options::New(&Name);
+			let mut Options = Fixture::Options::New(&Name);
 
 			if let Some(Text) = Arg(Step, Context, "modified_file") {
 				Options.Modified_File = Text;
@@ -2457,21 +2437,25 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				ProductionParity::Read_Extension_Directory(&Extension_Root);
 
 			let Launch_Evidence = match State.Launched.as_ref() {
-				Some(Launched) => serde_json::json!({
-					"executablePath": Launched.Executable_Path.display().to_string(),
-					"executableSHA256": &Launched.Executable_SHA256,
-					"extensionRoot": Launched.Extension_Root.as_ref().map(|Value| Value.display().to_string()),
-					"launchExecuted": Launched.Launch_Executed,
-					"packageDirectory": Launched.Package_Directory.display().to_string(),
-					"pid": Launched.PID,
-					"processID": Launched.PID,
-					"workspace": Launched.Workspace.display().to_string(),
-				}),
+				Some(Launched) => {
+					serde_json::json!({
+						"executablePath": Launched.Executable_Path.display().to_string(),
+						"executableSHA256": &Launched.Executable_SHA256,
+						"extensionRoot": Launched.Extension_Root.as_ref().map(|Value| Value.display().to_string()),
+						"launchExecuted": Launched.Launch_Executed,
+						"packageDirectory": Launched.Package_Directory.display().to_string(),
+						"pid": Launched.PID,
+						"processID": Launched.PID,
+						"workspace": Launched.Workspace.display().to_string(),
+					})
+				},
 
-				None => serde_json::json!({
-					"launchExecuted": false,
-					"processID": Value::Null,
-				}),
+				None => {
+					serde_json::json!({
+						"launchExecuted": false,
+						"processID": Value::Null,
+					})
+				},
 			};
 
 			let mut Package_With_Launch = Package_Value.clone();
@@ -2515,14 +2499,16 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Expected_PID = match Arg(Step, Context, "expected_pid")
 				.filter(|Text| !Text.trim().is_empty())
 			{
-				Some(Text) => match Text.trim().parse::<u32>() {
-					Ok(Value) => Some(Value),
+				Some(Text) => {
+					match Text.trim().parse::<u32>() {
+						Ok(Value) => Some(Value),
 
-					Err(_) => {
-						return Error(format!(
-							"package-binding expected_pid `{Text}` is not a process id"
-						));
-					},
+						Err(_) => {
+							return Error(format!(
+								"package-binding expected_pid `{Text}` is not a process id"
+							));
+						},
+					}
 				},
 
 				None => State.Launched.as_ref().map(|Launched| Launched.PID),
@@ -2550,14 +2536,16 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Process_ID = match Arg(Step, Context, "process_id")
 				.filter(|Text| !Text.trim().is_empty())
 			{
-				Some(Text) => match Text.trim().parse::<u32>() {
-					Ok(Value) => Some(Value),
+				Some(Text) => {
+					match Text.trim().parse::<u32>() {
+						Ok(Value) => Some(Value),
 
-					Err(_) => {
-						return Error(format!(
-							"package-binding process_id `{Text}` is not a process id"
-						));
-					},
+						Err(_) => {
+							return Error(format!(
+								"package-binding process_id `{Text}` is not a process id"
+							));
+						},
+					}
 				},
 
 				None => State.Launched.as_ref().map(|Launched| Launched.PID),
@@ -2790,10 +2778,12 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				.Extension_Root
 				.as_ref()
 				.map(|Value| Value.display().to_string())
-				.unwrap_or_else(|| Context.Extension_Source().display().to_string());
+				.unwrap_or_else(|| {
+					Context.Extension_Source().display().to_string()
+				});
 
-			let Directory = Arg(Step, Context, "directory")
-				.unwrap_or(Default_Directory);
+			let Directory =
+				Arg(Step, Context, "directory").unwrap_or(Default_Directory);
 
 			let Evidence = ProductionParity::Read_Extension_Directory(
 				Path::new(&Directory),
@@ -3071,11 +3061,11 @@ fn SCM_Command_Script(
 
 	Path_Text:&str,
 ) -> String {
-	let Command_JSON = serde_json::to_string(Command)
-		.unwrap_or_else(|_| String::from("\"\""));
+	let Command_JSON =
+		serde_json::to_string(Command).unwrap_or_else(|_| String::from("\"\""));
 
-	let Arguments_JSON = serde_json::to_string(Arguments)
-		.unwrap_or_else(|_| String::from("[]"));
+	let Arguments_JSON =
+		serde_json::to_string(Arguments).unwrap_or_else(|_| String::from("[]"));
 
 	let Wanted = serde_json::to_string(Path_Text)
 		.unwrap_or_else(|_| String::from("\"\""));
@@ -3129,11 +3119,11 @@ fn SCM_Command_Script(
 /// Builds the in-page expression that executes one workbench command through
 /// the workbench facade (the CDP fallback of `workbench-command`).
 fn Workbench_Command_Script(Command:&str, Arguments:&[Value]) -> String {
-	let Command_JSON = serde_json::to_string(Command)
-		.unwrap_or_else(|_| String::from("\"\""));
+	let Command_JSON =
+		serde_json::to_string(Command).unwrap_or_else(|_| String::from("\"\""));
 
-	let Arguments_JSON = serde_json::to_string(Arguments)
-		.unwrap_or_else(|_| String::from("[]"));
+	let Arguments_JSON =
+		serde_json::to_string(Arguments).unwrap_or_else(|_| String::from("[]"));
 
 	format!(
 		r#"(async () => {{

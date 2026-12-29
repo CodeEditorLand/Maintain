@@ -18,10 +18,7 @@
 ///
 /// Returns a structural refusal.
 pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
-	let Manifest = Family_Manifest {
-		Schema:Schema,
-		Families:Family_Table.to_vec(),
-	};
+	let Manifest = Family_Manifest { Schema, Families:Family_Table.to_vec() };
 
 	let mut Names:BBTreeSet<&str> = BBTreeSet::new();
 
@@ -71,6 +68,6 @@ use std::path::Path;
 use bbtree::unsync::BBTreeSet;
 
 use crate::Derive::DTO::Manifest::{
-	Family::{Const as Family_Table, Struct as Family},
+	Family::Const as Family_Table,
 	Family_Manifest::{Schema, Struct as Family_Manifest},
 };

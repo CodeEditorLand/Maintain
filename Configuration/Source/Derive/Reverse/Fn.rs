@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Derive(LandRoot:&Path) -> Type<Project::Derived::Struct::Struct>`:
-//!   derive the reverse route rows and select the ExtHost protocol projection
+//! - `Derive(LandRoot:&Path) -> Type<Project::Derived::Struct::Struct>`: derive
+//!   the reverse route rows and select the ExtHost protocol projection
 //!   (`ExtHost*` proxy rows and `ExtHost*` interface `$` method rows) from the
 //!   one redb read of the Rest `Store::Contract::Proxy` and
 //!   `Store::Contract::Schema` rows.

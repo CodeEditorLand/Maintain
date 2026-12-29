@@ -11,8 +11,8 @@
 //!   naming it, so a build never silently reuses a stale generated module;
 //!   delegates to the shared
 //!   `Build::Transaction::Mountain::Pipeline::Require_Fact::Fn`.
-//! - `Fn(At:&Path) -> Result<String, String>`: render that module from the typed
-//!   store rows: a `Rows` table, `Claims(Domain)` for the exact methods a
+//! - `Fn(At:&Path) -> Result<String, String>`: render that module from the
+//!   typed store rows: a `Rows` table, `Claims(Domain)` for the exact methods a
 //!   domain claims, `Kinds(Domain)` for its `(method, kind)` pairs,
 //!   `Matches(Domain, Method)` for the kind-aware domain predicate,
 //!   `Claimed(MethodName)` for the dispatcher's pre-check and `Domain` for the

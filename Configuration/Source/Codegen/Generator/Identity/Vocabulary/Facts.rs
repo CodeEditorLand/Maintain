@@ -8,10 +8,9 @@
 //!   and `Store::Inventory::Keybinding::Read`), the typed Rest contribution
 //!   rows (`Store::Upstream::Contribution::Read` over the same
 //!   `Target/Knowledge.redb` store) and the authored supplemental language
-//!   manifest
-//!   (`Element/Mountain/Configuration/LanguageAssociations.json`), validate the
-//!   contribution schema tags, and return sorted, de-duplicated identifier
-//!   strings per vocabulary.
+//!   manifest (`Element/Mountain/Configuration/LanguageAssociations.json`),
+//!   validate the contribution schema tags, and return sorted, de-duplicated
+//!   identifier strings per vocabulary.
 //! - `CommandID`: unique `ID` rows in the store `commands` table.
 //! - `MenuCommandID`: unique plain `Command` tokens in the store `menus` table
 //!   (ASCII alphanumerics, `_`, `.`, `:`, `/` or `-`); expression-valued rows

@@ -177,12 +177,14 @@ pub fn Snapshot(
 		));
 	}
 
-	let Source_Resolved = std::path::absolute(Source)
-		.map_err(|Error| format!("extension source {}: {Error}", Source.display()))?;
-
-	let Destination_Resolved = std::path::absolute(Destination).map_err(|Error| {
-		format!("extension snapshot {}: {Error}", Destination.display())
+	let Source_Resolved = std::path::absolute(Source).map_err(|Error| {
+		format!("extension source {}: {Error}", Source.display())
 	})?;
+
+	let Destination_Resolved =
+		std::path::absolute(Destination).map_err(|Error| {
+			format!("extension snapshot {}: {Error}", Destination.display())
+		})?;
 
 	if Source_Resolved == Destination_Resolved
 		|| Destination_Resolved.starts_with(&Source_Resolved)
@@ -217,10 +219,7 @@ pub fn Stage(Destination:&Path) -> Result<Staged, String> {
 
 	if Directory.exists() {
 		std::fs::remove_dir_all(&Directory).map_err(|Error| {
-			format!(
-				"reset staged extension {}: {Error}",
-				Directory.display()
-			)
+			format!("reset staged extension {}: {Error}", Directory.display())
 		})?;
 	}
 
@@ -251,8 +250,9 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> Result<(), String> {
 
 		let To = Destination.join(Entry.file_name());
 
-		let Metadata = std::fs::metadata(&From)
-			.map_err(|Error| format!("stat extension entry {}: {Error}", From.display()))?;
+		let Metadata = std::fs::metadata(&From).map_err(|Error| {
+			format!("stat extension entry {}: {Error}", From.display())
+		})?;
 
 		if Metadata.is_dir() {
 			Hosted::File::Ensure::Fn(&To)?;
@@ -266,6 +266,4 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> Result<(), String> {
 	Ok(())
 }
 
-use std::{
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};

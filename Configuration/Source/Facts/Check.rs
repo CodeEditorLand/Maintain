@@ -5,10 +5,9 @@
 //! - `Fn(Root, Deep) -> Report`: runs `Hosted::FactSnapshot::Check_Manifest`
 //!   over the typed `Store::Upstream::FactSnapshot` row (schema, upstream
 //!   identity and side-pass input digests) with the upstream source resolver
-//!   rooted at
-//!   `Dependency/Microsoft/Dependency/Editor/src`. The scanned row-bearing
-//!   tables live as typed rows in `Target/Knowledge.redb`; their per-row
-//!   `SourceSHA256` is verified through the typed `Store` readers
+//!   rooted at `Dependency/Microsoft/Dependency/Editor/src`. The scanned
+//!   row-bearing tables live as typed rows in `Target/Knowledge.redb`; their
+//!   per-row `SourceSHA256` is verified through the typed `Store` readers
 //!   (`Verify_Store_Sources`) and every scanned table's canonical digest is
 //!   compared with the digests sealed in the store metadata by `Rest Fact`
 //!   (`Verify_Store_Digests`). `Deep` adds the large `schemas` table to the

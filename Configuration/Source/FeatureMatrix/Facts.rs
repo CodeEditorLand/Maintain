@@ -119,8 +119,9 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 			return Err(format!("{Table}: unknown fact table"));
 		};
 
-		let Rows:Vec<serde_json::Value> = Result
-			.map_err(|Cause| format!("{Table} in {}: {Cause}", Store.display()))?;
+		let Rows:Vec<serde_json::Value> = Result.map_err(|Cause| {
+			format!("{Table} in {}: {Cause}", Store.display())
+		})?;
 
 		Knowledge.Counts.insert(Table.to_string(), Rows.len());
 

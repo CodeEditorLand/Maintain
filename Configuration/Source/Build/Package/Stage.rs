@@ -3,10 +3,9 @@
 //! ## Contract
 //!
 //! - `Request`: the caller's package request shared by the legacy build stage,
-//!   the export `package` hook and `Maintain Build Package Stage`:
-//!   `Requested`, optional `Package_Root`, optional `Built_Root` and optional
-//!   `Exe_Path`. `Off()` / `Default` is the opt-out used when `--Package` is
-//!   absent.
+//!   the export `package` hook and `Maintain Build Package Stage`: `Requested`,
+//!   optional `Package_Root`, optional `Built_Root` and optional `Exe_Path`.
+//!   `Off()` / `Default` is the opt-out used when `--Package` is absent.
 //! - `Stage_Package(Root, Plan, Environment, Request) -> Result<Outcome,
 //!   String>`: derive the typed `Package_Source` with
 //!   `Build::Package::Source::Derive`, materialize `app/` with
@@ -15,20 +14,20 @@
 //!   `SHA256SUMS.txt` atomically with `Build::Package::Emit::Write_Manifest`,
 //!   then verify the package with `Build::Package::Verify::Verify_Package`. A
 //!   failed verification is a refusal naming every verification error.
-//! - `Stage_Source(Source, Plan) -> Result<Outcome, String>`: the same
-//!   copy -> emit -> verify sequence for an already derived `Package_Source`
-//!   (the unit-test seam; `Stage_Package` calls it after derivation).
+//! - `Stage_Source(Source, Plan) -> Result<Outcome, String>`: the same copy ->
+//!   emit -> verify sequence for an already derived `Package_Source` (the
+//!   unit-test seam; `Stage_Package` calls it after derivation).
 //! - `Outcome`: the written manifest, both file digests, the checksum row count
 //!   and the typed `land.package-verify/1` verification report.
-//! - `MUST` keep every schema, copy, hash and path rule in the sibling
-//!   modules; this file only sequences them.
+//! - `MUST` keep every schema, copy, hash and path rule in the sibling modules;
+//!   this file only sequences them.
 //!
 //! ## Limits
 //!
 //! - Does not launch or smoke-test the package and does not sign an installer.
 //! - A verification refusal happens after the atomic manifest write so the
-//!   operator can run `Build Package Verify` on the same package to inspect
-//!   the errors.
+//!   operator can run `Build Package Verify` on the same package to inspect the
+//!   errors.
 
 /// The package request shared by the build paths and the package CLI.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -43,7 +42,8 @@ pub struct Request {
 	/// The explicit built-packages root; defaults to `<LandRoot>/built`.
 	pub Built_Root:Option<PathBuf>,
 
-	/// An explicit executable override recorded as the Tauri executable source.
+	/// An explicit executable override recorded as the Tauri executable
+	/// source.
 	pub Exe_Path:Option<PathBuf>,
 }
 
@@ -101,8 +101,7 @@ pub fn Stage_Source(
 
 	let Emitted = Emit::Write_Manifest(&Manifest)?;
 
-	let Verification =
-		Verify::Verify_Package(Path::new(&Source.Package_Root));
+	let Verification = Verify::Verify_Package(Path::new(&Source.Package_Root));
 
 	if !Verification.Verified {
 		return Err(format!(
@@ -125,7 +124,10 @@ pub fn Stage_Source(
 	})
 }
 
-use std::{collections::HashMap, path::{Path, PathBuf}};
+use std::{
+	collections::HashMap,
+	path::{Path, PathBuf},
+};
 
 use super::{
 	Copy,

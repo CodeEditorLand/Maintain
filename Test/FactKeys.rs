@@ -130,7 +130,8 @@ fn SCM_Methods_Refuse_Missing_Protocol_Or_Channel() {
 		.expect_err("missing protocol channels are refused");
 
 	assert!(
-		MissingProtocol.contains("protocol fact is missing channel `MainThreadSCM`"),
+		MissingProtocol
+			.contains("protocol fact is missing channel `MainThreadSCM`"),
 		"{MissingProtocol}"
 	);
 

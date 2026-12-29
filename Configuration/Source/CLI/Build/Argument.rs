@@ -6,8 +6,8 @@
 //!   profile, configuration path, global overrides (`Workbench`, `NodeVersion`,
 //!   `Environment`, `Dependency`, repeatable `Env`), `DryRun`, `Verbose`,
 //!   `MergeEnvironment`, the opt-in upstream-test axis (`Test`, `TestRoots`),
-//!   the opt-in package axis (`Package`, `PackageRoot`, `BuiltRoot`,
-//!   `ExePath`) and passthrough `BuildArgs`.
+//!   the opt-in package axis (`Package`, `PackageRoot`, `BuiltRoot`, `ExePath`)
+//!   and passthrough `BuildArgs`.
 
 /// The argument set of one configuration-driven build.
 #[derive(Parser, Debug, Clone)]

@@ -10,8 +10,8 @@
 //! - `Fingerprint` digests the canonical derived-row digest and byte length of
 //!   the typed evidence plus every declared source through
 //!   `Provenance::Digest::Input` (the ReactorConformance `.rs` tree and the
-//!   Reactor conformance contract as `Glob` rows); any row or conformance-source
-//!   change changes the key.
+//!   Reactor conformance contract as `Glob` rows); any row or
+//!   conformance-source change changes the key.
 //! - `Derive` reads the typed rows, validates their shape and conformance
 //!   semantics, and returns a typed `Output`. It never writes and never runs a
 //!   behavioural suite.
@@ -43,13 +43,16 @@
 //!   behavioural suites and cannot prove the recorded results were freshly
 //!   observed.
 //! - Per-suite non-emptiness and the `report.suites` count are carried by the
-//!   report-level `Report` summary row, never reconstructed from per-certificate
-//!   rows; the gated export test `Test/CertificatesExport.rs` owns that
-//!   report-level assertion.
+//!   report-level `Report` summary row, never reconstructed from
+//!   per-certificate rows; the gated export test `Test/CertificatesExport.rs`
+//!   owns that report-level assertion.
 //! - Refreshing the rows still requires the gated conformance test run
 //!   (`LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib
 //!   --features ReactorBackend ReactorConformance -- IPC::ReactorConformance`);
 //!   this domain only re-attests the refreshed rows.
+//! - The rows live in build-local `Target/Knowledge.redb`; a fresh checkout has
+//!   none until the gated export test runs, so this domain refuses with the
+//!   refresh instruction instead of reading a checked-in manifest.
 //! - Changing a conformance source without re-running the suites invalidates
 //!   the certificate (its source digest is stale); re-emitting the certificate
 //!   then attests the old rows again until the suites are re-run.
@@ -86,7 +89,8 @@ pub const Manifest_Refresh_Command:&str = "LAND_CONFORMANCE_WRITE=1 cargo test -
 pub const Evidence_Table:&str =
 	"Target/Knowledge.redb#DerivedReactorConformanceCertificate";
 
-/// Key of the report-level summary row in the typed evidence.
+/// Key of the report-level summary row in the typed evidence; must match
+/// `Mountain::IPC::ReactorConformance::Report::Export::Summary_Key`.
 pub const Summary_Key:&str = "Report";
 
 /// Committed canonical `Land.Certificate/1` envelope emitted by this domain,
@@ -298,10 +302,12 @@ fn Text_Column(
 	match Column(Row, Name)? {
 		Store::Derived::Value::Enum::Text(Value) => Ok(Value.clone()),
 
-		Other => Err(format!(
-			"typed conformance row `{}` column `{Name}` is not Text: {Other:?}",
-			Row.Key
-		)),
+		Other => {
+			Err(format!(
+				"typed conformance row `{}` column `{Name}` is not Text: {Other:?}",
+				Row.Key
+			))
+		},
 	}
 }
 
@@ -321,11 +327,13 @@ fn Unsigned_Column(
 			})
 		},
 
-		Other => Err(format!(
-			"typed conformance row `{}` column `{Name}` is not Unsigned: \
+		Other => {
+			Err(format!(
+				"typed conformance row `{}` column `{Name}` is not Unsigned: \
 			 {Other:?}",
-			Row.Key
-		)),
+				Row.Key
+			))
+		},
 	}
 }
 
@@ -337,10 +345,12 @@ fn Flag_Column(
 	match Column(Row, Name)? {
 		Store::Derived::Value::Enum::Flag(Value) => Ok(*Value),
 
-		Other => Err(format!(
-			"typed conformance row `{}` column `{Name}` is not Flag: {Other:?}",
-			Row.Key
-		)),
+		Other => {
+			Err(format!(
+				"typed conformance row `{}` column `{Name}` is not Flag: {Other:?}",
+				Row.Key
+			))
+		},
 	}
 }
 
@@ -352,16 +362,19 @@ fn List_Column(
 	match Column(Row, Name)? {
 		Store::Derived::Value::Enum::TextList(Value) => Ok(Value.clone()),
 
-		Other => Err(format!(
-			"typed conformance row `{}` column `{Name}` is not TextList: \
+		Other => {
+			Err(format!(
+				"typed conformance row `{}` column `{Name}` is not TextList: \
 			 {Other:?}",
-			Row.Key
-		)),
+				Row.Key
+			))
+		},
 	}
 }
 
 fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Rows = Store::Derived::Read::Fn(
 		&Store_Path,
@@ -375,10 +388,8 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 		)
 	})?;
 
-	let Summary = Rows
-		.iter()
-		.find(|Row| Row.Key == Summary_Key)
-		.ok_or_else(|| {
+	let Summary =
+		Rows.iter().find(|Row| Row.Key == Summary_Key).ok_or_else(|| {
 			format!(
 				"typed conformance evidence in {} has no `{Summary_Key}` \
 				 summary row; {}",
@@ -387,10 +398,13 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 			)
 		})?;
 
-	let Schema_Version =
-		u32::try_from(Unsigned_Column(Summary, "SchemaVersion")?).map_err(
-			|_| String::from("typed conformance summary SchemaVersion exceeds u32"),
-		)?;
+	let Schema_Version = u32::try_from(Unsigned_Column(
+		Summary,
+		"SchemaVersion",
+	)?)
+	.map_err(|_| {
+		String::from("typed conformance summary SchemaVersion exceeds u32")
+	})?;
 
 	let mut Manifest = Manifest {
 		Schema_Version,
@@ -470,8 +484,9 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 	let mut Bytes = 0u64;
 
 	for Row in &Rows {
-		let Row_Bytes = Store::Derived::Codec::Encode(Row)
-			.map_err(|Why| format!("encode typed conformance row `{}`: {Why}", Row.Key))?;
+		let Row_Bytes = Store::Derived::Codec::Encode(Row).map_err(|Why| {
+			format!("encode typed conformance row `{}`: {Why}", Row.Key)
+		})?;
 
 		Bytes += Row_Bytes.len() as u64;
 
@@ -801,8 +816,8 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 
 fn Refresh_Instruction() -> String {
 	format!(
-		"refresh with `{Manifest_Refresh_Command}` or restore the conformance \
-		 sources"
+		"publish typed rows with `{Manifest_Refresh_Command}` or restore the \
+		 conformance sources"
 	)
 }
 
@@ -863,10 +878,9 @@ impl DerivationDomain for Domain {
 
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let Evidence = Read_Evidence(&Input.Root)
-			.map_err(|Why| Error::Input(Self::ID, Why))?;
-
-		let Manifest = Evidence.Manifest;
+		let Evidence { Manifest, Digest, Bytes } =
+			Read_Evidence(&Input.Root)
+				.map_err(|Why| Error::Input(Self::ID, Why))?;
 
 		let Problems = Validate_Manifest(&Manifest);
 
@@ -895,9 +909,9 @@ impl DerivationDomain for Domain {
 			.count();
 
 		Ok(Output {
-			Manifest_Digest:Evidence.Digest,
+			Manifest_Digest:Digest,
 
-			Manifest_Bytes:Evidence.Bytes,
+			Manifest_Bytes:Bytes,
 
 			Schema_Version:Manifest.Schema_Version,
 

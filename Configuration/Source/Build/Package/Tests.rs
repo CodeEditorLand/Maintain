@@ -203,7 +203,10 @@ fn Fixture(Name:&str) -> (Temp, Package_Source, Package_Manifest) {
 
 /// A minimal Tauri package source rooted at `<Temp>/land` with one executable,
 /// one node binary and two resource sources.
-fn Tauri_Stage_Source(Temp:&Temp, Name:&str) -> (Package_Source, crate::Build::Resolution::Plan::Struct) {
+fn Tauri_Stage_Source(
+	Temp:&Temp,
+	Name:&str,
+) -> (Package_Source, crate::Build::Resolution::Plan::Struct) {
 	let Land = Temp.Path.join("land");
 
 	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
@@ -214,8 +217,8 @@ fn Tauri_Stage_Source(Temp:&Temp, Name:&str) -> (Package_Source, crate::Build::R
 		b"mountain-executable-fixture",
 	);
 
-	let Triple = crate::Build::Contract::Target::Detect::Fn()
-		.expect("target triple");
+	let Triple =
+		crate::Build::Contract::Target::Detect::Fn().expect("target triple");
 
 	let Node = crate::Build::Contract::Target::Node::Executable::Fn(
 		&Land, &Triple, "24",
@@ -337,7 +340,10 @@ fn Tauri_Stage_Source(Temp:&Temp, Name:&str) -> (Package_Source, crate::Build::R
 
 /// A minimal Rest package source rooted at `<Temp>/land` with the Rest tree and
 /// one node binary.
-fn Rest_Stage_Source(Temp:&Temp, Name:&str) -> (Package_Source, crate::Build::Resolution::Plan::Struct) {
+fn Rest_Stage_Source(
+	Temp:&Temp,
+	Name:&str,
+) -> (Package_Source, crate::Build::Resolution::Plan::Struct) {
 	let Land = Temp.Path.join("land");
 
 	let Tree = Land.join("Element/Rest/Target/Microsoft/VSCode");
@@ -346,16 +352,12 @@ fn Rest_Stage_Source(Temp:&Temp, Name:&str) -> (Package_Source, crate::Build::Re
 
 	Write_File(&Tree, "out/main.js", b"main();\n");
 
-	Write_File(
-		&Tree,
-		"extensions/git/package.json",
-		b"{\"name\":\"git\"}\n",
-	);
+	Write_File(&Tree, "extensions/git/package.json", b"{\"name\":\"git\"}\n");
 
 	Write_File(&Tree, "product.json", b"{\"nameShort\":\"Land\"}\n");
 
-	let Triple = crate::Build::Contract::Target::Detect::Fn()
-		.expect("target triple");
+	let Triple =
+		crate::Build::Contract::Target::Detect::Fn().expect("target triple");
 
 	let Node = crate::Build::Contract::Target::Node::Executable::Fn(
 		&Land, &Triple, "24",
@@ -383,11 +385,8 @@ fn Rest_Stage_Source(Temp:&Temp, Name:&str) -> (Package_Source, crate::Build::Re
 
 	let Segments:Vec<&str> = Plan.Staging.split('/').collect();
 
-	let Package_Root = Temp
-		.Path
-		.join("built")
-		.join(Source::Host_Label())
-		.join(&Plan.Staging);
+	let Package_Root =
+		Temp.Path.join("built").join(Source::Host_Label()).join(&Plan.Staging);
 
 	let Source = Package_Source {
 		Land_Root:Land.display().to_string(),
@@ -814,8 +813,8 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 	)
 	.expect("resolve debug-bundled");
 
-	let Triple = crate::Build::Contract::Target::Detect::Fn()
-		.expect("target triple");
+	let Triple =
+		crate::Build::Contract::Target::Detect::Fn().expect("target triple");
 
 	let Node = crate::Build::Contract::Target::Node::Executable::Fn(
 		&Land, &Triple, "24",
@@ -844,19 +843,16 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 		Exe_Path:None,
 	};
 
-	let Derived = Source::Derive(
-		&Land,
-		&Context.Plan,
-		&Context.Environment,
-		&Request,
-	)
-	.expect("derive package source");
+	let Derived =
+		Source::Derive(&Land, &Context.Plan, &Context.Environment, &Request)
+			.expect("derive package source");
 
 	let Segments:Vec<&str> = Context.Plan.Staging.split('/').collect();
 
 	let Host = Source::Host_Label();
 
-	let Package_Root = Land.join("built").join(&Host).join(&Context.Plan.Staging);
+	let Package_Root =
+		Land.join("built").join(&Host).join(&Context.Plan.Staging);
 
 	assert_eq!(Derived.Variant, Segments[0]);
 
@@ -870,10 +866,7 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 	assert_eq!(Derived.Host, Host);
 
-	assert_eq!(
-		Derived.Package_Root,
-		Package_Root.display().to_string()
-	);
+	assert_eq!(Derived.Package_Root, Package_Root.display().to_string());
 
 	assert_eq!(
 		Derived.App_Root,
@@ -882,10 +875,7 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 	assert_eq!(
 		Derived.Node.Name,
-		Node.file_name()
-			.expect("node name")
-			.to_string_lossy()
-			.to_string()
+		Node.file_name().expect("node name").to_string_lossy().to_string()
 	);
 
 	assert_eq!(Derived.Node.Version, "v24.24.0");
@@ -907,11 +897,7 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 	assert_eq!(Derived.Destinations, Sorted);
 
 	assert_eq!(
-		Derived
-			.Executable
-			.as_ref()
-			.expect("executable record")
-			.Name,
+		Derived.Executable.as_ref().expect("executable record").Name,
 		format!("Mountain{}", std::env::consts::EXE_SUFFIX)
 	);
 
@@ -994,10 +980,7 @@ fn Stages_Rest_Fixture_With_Serve_Entrypoint() {
 
 	assert_eq!(Staged.Manifest.Executable, None);
 
-	assert_eq!(
-		Staged.Manifest.HTTP_Entrypoint.as_deref(),
-		Some("serve.js")
-	);
+	assert_eq!(Staged.Manifest.HTTP_Entrypoint.as_deref(), Some("serve.js"));
 
 	assert!(Staged.Manifest.HTTP_Entrypoint_Present);
 
@@ -1096,9 +1079,8 @@ fn Dereferences_Symlinks_And_Refuses_Cycles() {
 
 	let Land = Temp.Path.join("land");
 
-	let Resource = Land.join(
-		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon",
-	);
+	let Resource =
+		Land.join("Element/Cocoon/Target/Bootstrap/Implementation/Cocoon");
 
 	let Real = Resource.join("real.txt");
 

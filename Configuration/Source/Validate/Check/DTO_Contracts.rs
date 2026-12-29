@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Validates the two typed DTO manifest tables without a build:
-//!   - `Derive::DTO::Manifest::Family::Const` (the Common family table):
-//!     Schema 1, unique family names, every family Source exists, Structs is a
+//!   - `Derive::DTO::Manifest::Family::Const` (the Common family table): Schema
+//!     1, unique family names, every family Source exists, Structs is a
 //!     non-empty list, every Output (Sky `.d.ts`, Mountain `.rs`) exists, is
 //!     named after the family and is produced by exactly one family.
 //!   - `Derive::DTO::Manifest::{Mapped, Pending, Allow}::Const` (the Mountain
@@ -80,24 +80,29 @@ fn Check_Row(
 	}
 
 	if !Struct_Kinds.contains(&Struct) {
-		Problems.push(format!("{Where}: Struct '{Struct}' must be Struct or Enum"));
+		Problems
+			.push(format!("{Where}: Struct '{Struct}' must be Struct or Enum"));
 	}
 
 	for (Field, Value) in Extra {
 		if Value.trim().is_empty() {
-			Problems.push(format!("{Where}: {Field} must be a non-empty string"));
+			Problems
+				.push(format!("{Where}: {Field} must be a non-empty string"));
 		}
 	}
 
 	if Section == "Mapped" {
-		let Mode = Extra
-			.iter()
-			.find(|(Field, _)| *Field == "Mode")
-			.map(|(_, Value)| *Value)
-			.unwrap_or("");
+		let mut Mode = "";
+
+		for (Field, Value) in Extra {
+			if *Field == "Mode" {
+				Mode = *Value;
+			}
+		}
 
 		if !Modes.contains(&Mode) {
-			Problems.push(format!("{Where}: Mode '{Mode}' must be Adapt or Alias"));
+			Problems
+				.push(format!("{Where}: Mode '{Mode}' must be Adapt or Alias"));
 		}
 	}
 
@@ -204,7 +209,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			};
 
 			if Family.Name.trim().is_empty() {
-				Problems.push(format!("{Where}: Name must be a non-empty string"));
+				Problems
+					.push(format!("{Where}: Name must be a non-empty string"));
 
 				continue;
 			}
@@ -326,10 +332,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				);
 			}
 
-			Report.Info(
-				"Mapped rows",
-				&format!("{} checked", Mapped.len()),
-			);
+			Report.Info("Mapped rows", &format!("{} checked", Mapped.len()));
 		}
 
 		let Pending = crate::Derive::DTO::Manifest::Pending::Const;
@@ -355,10 +358,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				);
 			}
 
-			Report.Info(
-				"Pending rows",
-				&format!("{} checked", Pending.len()),
-			);
+			Report.Info("Pending rows", &format!("{} checked", Pending.len()));
 		}
 
 		let Allow = crate::Derive::DTO::Manifest::Allow::Const;

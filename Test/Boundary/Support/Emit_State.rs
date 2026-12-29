@@ -12,27 +12,33 @@ pub(crate) fn Fn(Root:&Path, Entries:&[(&str, &str)]) {
 
 	let Rows:Vec<Store::Derived::Row::Type> = Entries
 		.iter()
-		.map(|(Tree, File)| Store::Derived::Row::Type {
-			Kind:Store::Derived::Kind::Enum::WaterEmitState,
+		.map(|(Tree, File)| {
+			Store::Derived::Row::Type {
+				Kind:Store::Derived::Kind::Enum::WaterEmitState,
 
-			Key:format!("{Tree}/{File}"),
+				Key:format!("{Tree}/{File}"),
 
-			Values:vec![
-				Store::Derived::Column::Type {
-					Name:String::from("File"),
+				Values:vec![
+					Store::Derived::Column::Type {
+						Name:String::from("File"),
 
-					Value:Store::Derived::Value::Enum::Text((*File).to_string()),
-				},
-				Store::Derived::Column::Type {
-					Name:String::from("Tree"),
+						Value:Store::Derived::Value::Enum::Text(
+							(*File).to_string(),
+						),
+					},
+					Store::Derived::Column::Type {
+						Name:String::from("Tree"),
 
-					Value:Store::Derived::Value::Enum::Text((*Tree).to_string()),
-				},
-			],
+						Value:Store::Derived::Value::Enum::Text(
+							(*Tree).to_string(),
+						),
+					},
+				],
 
-			Provenance:String::from("Water.Emit.Emit"),
+				Provenance:String::from("Water.Emit.Emit"),
 
-			Source_Digest:String::new(),
+				Source_Digest:String::new(),
+			}
 		})
 		.collect();
 

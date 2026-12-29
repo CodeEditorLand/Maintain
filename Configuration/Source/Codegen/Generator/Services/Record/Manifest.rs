@@ -5,9 +5,9 @@
 //! - `Struct`: the authored Services manifest row set: the header, the
 //!   `__CEL_SERVICES__` declaration, and one `Row` per `Services.d.ts`
 //!   interface, bag key or derived shape.
-//! - `Fn() -> Struct`: the ONE authored manifest table, held as typed Rust
-//!   rows in this owner; `Run`, the parity gate, `StateAuthority` and the
-//!   tests read these rows directly, so no JSON copy exists to parse or drift.
+//! - `Fn() -> Struct`: the ONE authored manifest table, held as typed Rust rows
+//!   in this owner; `Run`, the parity gate, `StateAuthority` and the tests read
+//!   these rows directly, so no JSON copy exists to parse or drift.
 //! - `Check::Validate::Fn` resolves every fact reference in these rows against
 //!   the Rest `services` and `schemas` facts and refuses any drift.
 //!
@@ -96,6 +96,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"QuickInput".to_string(),
 
@@ -112,6 +113,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"QuickInputService".to_string(),
 
@@ -128,6 +130,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Progress".to_string(),
 
@@ -144,6 +147,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ProgressService".to_string(),
 
@@ -160,6 +164,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Terminal".to_string(),
 
@@ -176,6 +181,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TerminalLinkProvider".to_string(),
 
@@ -192,6 +198,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TerminalLinkProviderService".to_string(),
 
@@ -208,6 +215,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TerminalCompletion".to_string(),
 
@@ -224,6 +232,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TerminalCompletionService".to_string(),
 
@@ -240,6 +249,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TerminalQuickFix".to_string(),
 
@@ -256,6 +266,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TerminalQuickFixService".to_string(),
 
@@ -272,6 +283,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TerminalProfile".to_string(),
 
@@ -288,6 +300,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TerminalProfileService".to_string(),
 
@@ -304,6 +317,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Statusbar".to_string(),
 
@@ -320,6 +334,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Commands".to_string(),
 
@@ -336,6 +351,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"CommandService".to_string(),
 
@@ -352,6 +368,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"CommandRegistry".to_string(),
 
@@ -368,6 +385,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Search".to_string(),
 
@@ -384,6 +402,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Views".to_string(),
 
@@ -400,6 +419,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ViewsService".to_string(),
 
@@ -416,6 +436,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TreeViewByViewID".to_string(),
 
@@ -432,6 +453,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"URI".to_string(),
 
@@ -448,6 +470,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Output".to_string(),
 
@@ -464,6 +487,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"OutputService".to_string(),
 
@@ -480,6 +504,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"OutputChannelRegistry".to_string(),
 
@@ -496,6 +521,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Decorations".to_string(),
 
@@ -512,6 +538,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"DecorationsService".to_string(),
 
@@ -528,6 +555,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Editor".to_string(),
 
@@ -544,6 +572,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"EditorService".to_string(),
 
@@ -560,6 +589,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"EditorGroups".to_string(),
 
@@ -576,6 +606,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Models".to_string(),
 
@@ -592,6 +623,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Notebook".to_string(),
 
@@ -608,6 +640,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"NotebookService".to_string(),
 
@@ -624,6 +657,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"NotebookEditor".to_string(),
 
@@ -640,6 +674,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"NotebookEditorService".to_string(),
 
@@ -656,6 +691,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"NotebookModelResolver".to_string(),
 
@@ -672,6 +708,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"NotebookEditorModelResolverService".to_string(),
 
@@ -688,6 +725,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"NotebookRendererMessaging".to_string(),
 
@@ -704,6 +742,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"NotebookRendererMessagingService".to_string(),
 
@@ -720,6 +759,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"NotebookKernel".to_string(),
 
@@ -736,6 +776,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"NotebookKernelService".to_string(),
 
@@ -752,6 +793,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"BulkEdit".to_string(),
 
@@ -768,6 +810,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Languages".to_string(),
 
@@ -784,6 +827,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"MainThreadLanguages".to_string(),
 
@@ -793,6 +837,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"LanguageFeatures".to_string(),
 
@@ -809,6 +854,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"WorkspaceSymbolProviderRegistry".to_string(),
 
@@ -825,6 +871,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"CallHierarchyProviderRegistry".to_string(),
 
@@ -841,6 +888,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TypeHierarchyProviderRegistry".to_string(),
 
@@ -857,6 +905,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"callHierarchyProvider".to_string(),
 
@@ -873,6 +922,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"typeHierarchyProvider".to_string(),
 
@@ -889,6 +939,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Markers".to_string(),
 
@@ -905,6 +956,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"SCM".to_string(),
 
@@ -921,6 +973,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"SCMService".to_string(),
 
@@ -937,6 +990,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"SCMView".to_string(),
 
@@ -953,6 +1007,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"SCMViewService".to_string(),
 
@@ -969,6 +1024,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"QuickDiff".to_string(),
 
@@ -985,6 +1041,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"QuickDiffService".to_string(),
 
@@ -1001,6 +1058,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TestService".to_string(),
 
@@ -1017,6 +1075,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Tests".to_string(),
 
@@ -1033,6 +1092,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TestProfileService".to_string(),
 
@@ -1049,6 +1109,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TestProfiles".to_string(),
 
@@ -1065,6 +1126,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TestResultService".to_string(),
 
@@ -1081,6 +1143,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TestResults".to_string(),
 
@@ -1097,6 +1160,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Configuration".to_string(),
 
@@ -1113,6 +1177,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TextFile".to_string(),
 
@@ -1129,6 +1194,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TextFileService".to_string(),
 
@@ -1145,6 +1211,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"textFileService".to_string(),
 
@@ -1161,6 +1228,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"CodeEditor".to_string(),
 
@@ -1177,6 +1245,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"CodeEditorService".to_string(),
 
@@ -1193,6 +1262,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Tasks".to_string(),
 
@@ -1209,6 +1279,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TaskService".to_string(),
 
@@ -1225,6 +1296,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Debug".to_string(),
 
@@ -1241,6 +1313,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"CustomEditor".to_string(),
 
@@ -1257,6 +1330,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"WebviewPanels".to_string(),
 
@@ -1273,6 +1347,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"WebviewViews".to_string(),
 
@@ -1289,6 +1364,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Webview".to_string(),
 
@@ -1305,6 +1381,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"WebviewService".to_string(),
 
@@ -1321,6 +1398,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Comment".to_string(),
 
@@ -1337,6 +1415,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"CommentService".to_string(),
 
@@ -1353,6 +1432,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Emitter".to_string(),
 
@@ -1369,6 +1449,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Disposable".to_string(),
 
@@ -1385,6 +1466,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ToDisposable".to_string(),
 
@@ -1401,6 +1483,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ResourceTree".to_string(),
 
@@ -1417,6 +1500,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"UriIdentity".to_string(),
 
@@ -1433,6 +1517,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"VSBuffer".to_string(),
 
@@ -1449,6 +1534,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"WorkbenchTheme".to_string(),
 
@@ -1465,6 +1551,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Theme".to_string(),
 
@@ -1481,6 +1568,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Workspace".to_string(),
 
@@ -1497,6 +1585,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Lifecycle".to_string(),
 
@@ -1513,6 +1602,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Layout".to_string(),
 
@@ -1529,6 +1619,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Storage".to_string(),
 
@@ -1545,6 +1636,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Product".to_string(),
 
@@ -1561,6 +1653,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Keybinding".to_string(),
 
@@ -1577,6 +1670,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"File".to_string(),
 
@@ -1593,6 +1687,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"FileDialog".to_string(),
 
@@ -1609,6 +1704,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"FileDialogService".to_string(),
 
@@ -1625,6 +1721,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Dialog".to_string(),
 
@@ -1641,6 +1738,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"DialogService".to_string(),
 
@@ -1657,6 +1755,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Host".to_string(),
 
@@ -1673,6 +1772,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Extension".to_string(),
 
@@ -1689,6 +1789,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"PaneComposite".to_string(),
 
@@ -1705,6 +1806,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ViewDescriptor".to_string(),
 
@@ -1721,6 +1823,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Activity".to_string(),
 
@@ -1737,6 +1840,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ContextKey".to_string(),
 
@@ -1753,6 +1857,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Clipboard".to_string(),
 
@@ -1769,6 +1874,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ViewRegistrySnapshot".to_string(),
 
@@ -1785,6 +1891,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"AISettingsSearch".to_string(),
 
@@ -1801,6 +1908,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ApplyTestCoverage".to_string(),
 
@@ -1810,6 +1918,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ConfigurationResolver".to_string(),
 
@@ -1826,6 +1935,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"DataChannel".to_string(),
 
@@ -1842,6 +1952,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"DataChannelService".to_string(),
 
@@ -1858,6 +1969,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"EditorResolver".to_string(),
 
@@ -1874,6 +1986,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"IFileCoverage".to_string(),
 
@@ -1883,6 +1996,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"InlineCompletionsUnification".to_string(),
 
@@ -1899,6 +2013,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"InlineCompletionsUnificationService".to_string(),
 
@@ -1915,6 +2030,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"LinkPresentation".to_string(),
 
@@ -1931,6 +2047,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"LinkPresentationService".to_string(),
 
@@ -1947,6 +2064,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"LiveTestResult".to_string(),
 
@@ -1956,6 +2074,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ObservableValue".to_string(),
 
@@ -1965,6 +2084,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"ProblemMatcherRegistry".to_string(),
 
@@ -1974,6 +2094,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Range".to_string(),
 
@@ -1983,6 +2104,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TestCoverage".to_string(),
 
@@ -1992,6 +2114,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"TestLiveTestResult".to_string(),
 
@@ -2001,6 +2124,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"Title".to_string(),
 
@@ -2017,6 +2141,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"UndoRedo".to_string(),
 
@@ -2033,6 +2158,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					BagKey {
 						Name:"observableValue".to_string(),
 
@@ -2044,6 +2170,7 @@ pub fn Fn() -> Struct {
 					},
 				],
 			},
+
 			Row {
 				Name:"CelTextFileServiceLike".to_string(),
 
@@ -2068,6 +2195,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("save".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Save the resource under a new target; resolves the target URI or `undefined` when cancelled. */\n\tsaveAs?: (\n\t\tSource: unknown,\n\n\t\tTarget?: unknown,\n\n\t\tOptions?: unknown,\n\t) => Promise<unknown>;".to_string(),
 
@@ -2077,6 +2205,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelFileDialogServiceLike".to_string(),
 
@@ -2101,6 +2230,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("showOpenDialog".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Show the workbench save dialog; `undefined` when cancelled. */\n\tshowSaveDialog?: (\n\t\tOptions: Record<string, unknown>,\n\t) => Promise<unknown | undefined>;".to_string(),
 
@@ -2110,6 +2240,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelDialogServiceLike".to_string(),
 
@@ -2134,6 +2265,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("prompt".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Show a confirmation dialog. */\n\tconfirm?: (\n\t\tOptions: Record<string, unknown>,\n\t) => Promise<{ confirmed?: boolean } | unknown>;".to_string(),
 
@@ -2143,6 +2275,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelStatusbarEntryAccessor".to_string(),
 
@@ -2167,6 +2300,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("update".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Remove the entry. */\n\tdispose(): void;".to_string(),
 
@@ -2176,6 +2310,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelStatusbarServiceLike".to_string(),
 
@@ -2204,6 +2339,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelCommandServiceLike".to_string(),
 
@@ -2232,6 +2368,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelCommandRegistryLike".to_string(),
 
@@ -2260,6 +2397,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelQuickDiffServiceLike".to_string(),
 
@@ -2288,6 +2426,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelQuickDiffRegistration".to_string(),
 
@@ -2322,6 +2461,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelQuickDiffProviderRegistration".to_string(),
 
@@ -2346,26 +2486,31 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tlabel: string;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\trootUri: unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tkind?: string;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tselector?: unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tgetOriginalResource: (Uri: unknown) => unknown;".to_string(),
 
@@ -2375,6 +2520,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelSearchServiceLike".to_string(),
 
@@ -2403,6 +2549,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelOutputChannelLike".to_string(),
 
@@ -2427,16 +2574,19 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("append".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Clear the channel. */\n\tclear?(): void;".to_string(),
 
 						FactMember:Some("clear".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Replace the content. */\n\treplace?(Text: string): void;".to_string(),
 
 						FactMember:Some("replace".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Dispose the channel. */\n\tdispose?(): void;".to_string(),
 
@@ -2446,6 +2596,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelOutputServiceLike".to_string(),
 
@@ -2470,11 +2621,13 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("getChannel".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Reveal the Output view on `<ID>`. */\n\tshowChannel?(ID: string, PreserveFocus?: boolean): Promise<void> | void;".to_string(),
 
 						FactMember:Some("showChannel".to_string()),
 					},
+
 					Member {
 						TS:"\t/** List known channel descriptors. */\n\tgetChannelDescriptors?(): unknown[];".to_string(),
 
@@ -2484,6 +2637,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelOutputChannelRegistryLike".to_string(),
 
@@ -2508,16 +2662,19 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("registerChannel".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Look up a descriptor. */\n\tgetChannel?(ID: string): unknown;".to_string(),
 
 						FactMember:Some("getChannel".to_string()),
 					},
+
 					Member {
 						TS:"\t/** List descriptors. */\n\tgetChannels?(): unknown[];".to_string(),
 
 						FactMember:Some("getChannels".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Remove a channel. */\n\tremoveChannel?(ID: string): void;".to_string(),
 
@@ -2527,6 +2684,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelViewsServiceLike".to_string(),
 
@@ -2551,11 +2709,13 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("openView".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Whether a view is visible. */\n\tisViewVisible?(ID: string): boolean;".to_string(),
 
 						FactMember:Some("isViewVisible".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Return the active view with `<ID>`. */\n\tgetActiveViewWithId?(ID: string): unknown;".to_string(),
 
@@ -2565,6 +2725,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelDecorationsServiceLike".to_string(),
 
@@ -2589,6 +2750,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("registerDecorationsProvider".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Return the decoration for `<URI>`. */\n\tgetDecoration?(URI: unknown): unknown;".to_string(),
 
@@ -2598,6 +2760,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelEditorServiceLike".to_string(),
 
@@ -2622,26 +2785,31 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Visible editor panes/controls. */\n\tvisibleEditorPanes?: unknown[];".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Open an editor input. */\n\topenEditor?(Input: unknown, Options?: unknown): Promise<unknown>;".to_string(),
 
 						FactMember:Some("openEditor".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Subscribe to active-editor changes. */\n\tonDidActiveEditorChange?(Callback: (Editor: unknown) => void): {\n\t\tdispose(): void;\n\t};".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Close one editor in its group (vanilla `IEditorService.closeEditor`). */\n\tcloseEditor?(\n\t\tIdentifier: { editor: unknown; groupId: number | string },\n\n\t\tOptions?: { preserveFocus?: boolean; force?: boolean },\n\t): Promise<unknown> | unknown;".to_string(),
 
 						FactMember:Some("closeEditor".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Close several editors in their groups (vanilla `IEditorService.closeEditors`). */\n\tcloseEditors?(\n\t\tIdentifiers: ReadonlyArray<{\n\t\t\teditor: unknown;\n\n\t\t\tgroupId: number | string;\n\t\t}>,\n\n\t\tOptions?: { preserveFocus?: boolean; force?: boolean },\n\t): Promise<unknown> | unknown;".to_string(),
 
@@ -2651,6 +2819,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelEditorGroupsServiceLike".to_string(),
 
@@ -2675,41 +2844,49 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** The focused group. */\n\treadonly activeGroup?: CelEditorGroupLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Resolve a group by numeric id. */\n\tgetGroup?(Identifier: number): CelEditorGroupLike | undefined;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Groups in the requested order (vanilla `GroupsOrder`). */\n\tgetGroups?(Order?: number): ReadonlyArray<CelEditorGroupLike>;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Drop a group (the workbench keeps the last root group). */\n\tremoveGroup?(Group: CelEditorGroupLike | number): void;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Subscribe to active-group changes. */\n\tonDidChangeActiveGroup?(\n\t\tCallback: (Group: CelEditorGroupLike) => void,\n\t): unknown;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Subscribe to group additions. */\n\tonDidAddGroup?(Callback: (Group: CelEditorGroupLike) => void): unknown;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Subscribe to group removals. */\n\tonDidRemoveGroup?(Callback: (Group: CelEditorGroupLike) => void): unknown;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Subscribe to editor close events (`onDidCloseEditor`). */\n\tonDidCloseEditor?(Callback: (Event: unknown) => void): unknown;".to_string(),
 
@@ -2719,6 +2896,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelEditorGroupLike".to_string(),
 
@@ -2743,66 +2921,79 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** 0-based group index in the editor part. */\n\treadonly index?: number;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Open editors (tabs) in display order. */\n\treadonly editors?: ReadonlyArray<unknown>;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Number of open editors. */\n\treadonly count?: number;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Whether the group has no open editors. */\n\treadonly isEmpty?: boolean;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** The active editor input. */\n\treadonly activeEditor?: unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Whether `Editor` is the active editor of this group. */\n\tisActive?(Editor: unknown): boolean;".to_string(),
 
 						FactMember:Some("isActive".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Whether the tab at `Index` is sticky (pinned). */\n\tisSticky?(Index: number): boolean;".to_string(),
 
 						FactMember:Some("isSticky".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Whether the tab at `Index` is pinned (preview flag). */\n\tisPinned?(Index: number): boolean;".to_string(),
 
 						FactMember:Some("isPinned".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Close the given editors in this group. */\n\tcloseEditors?(\n\t\tEditors: unknown[],\n\n\t\tOptions?: { preserveFocus?: boolean; force?: boolean },\n\t): Promise<boolean> | boolean;".to_string(),
 
 						FactMember:Some("closeEditors".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Close one editor in this group. */\n\tcloseEditor?(\n\t\tEditor?: unknown,\n\n\t\tOptions?: { preserveFocus?: boolean; force?: boolean },\n\t): Promise<boolean> | boolean;".to_string(),
 
 						FactMember:Some("closeEditor".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Close every editor in this group. */\n\tcloseAllEditors?(\n\t\tOptions?: Record<string, unknown>,\n\t): Promise<boolean> | boolean;".to_string(),
 
 						FactMember:Some("closeAllEditors".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Subscribe to group-model changes (tab open/close/move/active). */\n\tonDidModelChange?(Callback: (Event: unknown) => void): unknown;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Subscribe to moves between groups. */\n\tonDidMoveEditor?(Callback: (Event: unknown) => void): unknown;".to_string(),
 
@@ -2812,6 +3003,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelLanguageFeatureRegistryLike".to_string(),
 
@@ -2840,6 +3032,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelWorkspaceSymbolProviderRegistryLike".to_string(),
 
@@ -2868,6 +3061,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelLanguageFeaturesServiceLike".to_string(),
 
@@ -2892,166 +3086,199 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Hover provider registry. */\n\thoverProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Signature-help provider registry. */\n\tsignatureHelpProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Definition provider registry. */\n\tdefinitionProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Type-definition provider registry. */\n\ttypeDefinitionProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Implementation provider registry. */\n\timplementationProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Reference provider registry. */\n\treferenceProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Document-highlight provider registry. */\n\tdocumentHighlightProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Document-symbol provider registry. */\n\tdocumentSymbolProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Code-action provider registry. */\n\tcodeActionProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Code-lens provider registry. */\n\tcodeLensProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Whole-document formatting provider registry. */\n\tdocumentFormattingEditProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Range-formatting provider registry. */\n\tdocumentRangeFormattingEditProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** On-type formatting provider registry. */\n\tonTypeFormattingEditProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Rename provider registry. */\n\trenameProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Document-link provider registry. */\n\tlinkProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Color provider registry. */\n\tcolorProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Folding-range provider registry. */\n\tfoldingRangeProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Declaration provider registry. */\n\tdeclarationProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Selection-range provider registry. */\n\tselectionRangeProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Inlay-hint provider registry. */\n\tinlayHintsProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Full-document semantic-token provider registry. */\n\tdocumentSemanticTokensProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Range semantic-token provider registry. */\n\tdocumentRangeSemanticTokensProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Linked-editing-range provider registry. */\n\tlinkedEditingRangeProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Evaluatable-expression provider registry. */\n\tevaluatableExpressionProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Inline-values provider registry. */\n\tinlineValuesProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Document-paste-edit provider registry. */\n\tdocumentPasteEditProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Document-drop-edit provider registry. */\n\tdocumentDropEditProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Inline-completion provider registry. */\n\tinlineCompletionsProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Multi-document-highlight provider registry. */\n\tmultiDocumentHighlightProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** New-symbol-names provider registry. */\n\tnewSymbolNamesProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Structural-diff provider registry. */\n\tstructuralDiffProvider?: CelLanguageFeatureRegistryLike;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/**\n\t * Call-hierarchy provider registry (published by `CELExposeAccessor` on\n\t * the service instance; `| undefined` makes the optional value explicit).\n\t */\n\tcallHierarchyProvider?: CelLanguageFeatureRegistryLike | undefined;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/**\n\t * Type-hierarchy provider registry (published by `CELExposeAccessor` on\n\t * the service instance; `| undefined` makes the optional value explicit).\n\t */\n\ttypeHierarchyProvider?: CelLanguageFeatureRegistryLike | undefined;".to_string(),
 
@@ -3061,6 +3288,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelTreeViewDragAndDropControllerLike".to_string(),
 
@@ -3085,21 +3313,25 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Mime types provided on drag. */\n\treadonly dragMimeTypes: string[];".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Ask Cocoon for the drag payload. */\n\thandleDrag?(\n\t\tHandles: string[],\n\n\t\tOperationUuid: string,\n\n\t\tToken: unknown,\n\t): Promise<unknown>;".to_string(),
 
 						FactMember:Some("handleDrag".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Tell Cocoon the drag operation ended. */\n\thandleDragEnd?(OperationUuid: string): void;".to_string(),
 
 						FactMember:Some("handleDragEnd".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Forward a drop to Cocoon. */\n\thandleDrop?(\n\t\tTransfer: unknown,\n\n\t\tTarget: { handle?: string } | undefined,\n\n\t\tToken: unknown,\n\n\t\tOperationUuid?: string,\n\n\t\tSourceTreeId?: string,\n\n\t\tSourceTreeItemHandles?: string[],\n\t): Promise<void>;".to_string(),
 
@@ -3109,6 +3341,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelTreeViewLike".to_string(),
 
@@ -3133,41 +3366,49 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("dataProvider".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Workbench drag/drop controller attached by `Bridge.ts`. */\n\tdragAndDropController?: CelTreeViewDragAndDropControllerLike;".to_string(),
 
 						FactMember:Some("dragAndDropController".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Toolbar/selection flags applied from the create payload. */\n\tshowCollapseAllAction?: boolean;".to_string(),
 
 						FactMember:Some("showCollapseAllAction".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Multi-select flag. */\n\tcanSelectMany?: boolean;".to_string(),
 
 						FactMember:Some("canSelectMany".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Extension-managed checkbox flag. */\n\tmanuallyManageCheckboxes?: boolean;".to_string(),
 
 						FactMember:Some("manuallyManageCheckboxes".to_string()),
 					},
+
 					Member {
 						TS:"\t/** View title. */\n\ttitle?: string;".to_string(),
 
 						FactMember:Some("title".to_string()),
 					},
+
 					Member {
 						TS:"\t/** View description. */\n\tdescription?: string | undefined;".to_string(),
 
 						FactMember:Some("description".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Empty-state message. */\n\tmessage?: unknown;".to_string(),
 
 						FactMember:Some("message".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Re-render the view. */\n\trefresh?(\n\t\tTreeItems?: readonly unknown[],\n\n\t\tCheckboxesChanged?: readonly unknown[],\n\t): Promise<void>;".to_string(),
 
@@ -3177,6 +3418,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelURICtorLike".to_string(),
 
@@ -3201,16 +3443,19 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Parse a URI string. */\n\tparse(Value: string, Strict?: boolean): unknown;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Build a URI from components. */\n\tfrom(Components: Record<string, unknown>): unknown;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Revive a serialized `URIComponents` value. */\n\trevive?(Value: unknown): unknown;".to_string(),
 
@@ -3220,6 +3465,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"InputBoxLike".to_string(),
 
@@ -3244,101 +3490,121 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("placeholder".to_string()),
 					},
+
 					Member {
 						TS:"\tprompt?: string;".to_string(),
 
 						FactMember:Some("prompt".to_string()),
 					},
+
 					Member {
 						TS:"\tvalue?: string;".to_string(),
 
 						FactMember:Some("value".to_string()),
 					},
+
 					Member {
 						TS:"\tvalueSelection?: [number, number];".to_string(),
 
 						FactMember:Some("valueSelection".to_string()),
 					},
+
 					Member {
 						TS:"\tpassword?: boolean;".to_string(),
 
 						FactMember:Some("password".to_string()),
 					},
+
 					Member {
 						TS:"\ttitle?: string;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tstep?: number;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\ttotalSteps?: number;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tignoreFocusOut?: boolean;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tenabled?: boolean;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tbusy?: boolean;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tseverity?: number;".to_string(),
 
 						FactMember:Some("severity".to_string()),
 					},
+
 					Member {
 						TS:"\tvalidationMessage?: string | { content: string; severity?: number };".to_string(),
 
 						FactMember:Some("validationMessage".to_string()),
 					},
+
 					Member {
 						TS:"\tbuttons?: QuickInputButtonLike[];".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tdispose: () => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidAccept: (Callback: () => void) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidHide: (Callback: () => void) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidChangeValue?: (Callback: (Value: string) => void) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidTriggerButton?: (Callback: (Button: any) => void) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\thide?: () => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tshow: () => void;".to_string(),
 
@@ -3348,6 +3614,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"QuickPickItemLike".to_string(),
 
@@ -3372,61 +3639,73 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\thandle?: number;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\ttype?: \"separator\" | \"item\";".to_string(),
 
 						FactMember:Some("type".to_string()),
 					},
+
 					Member {
 						TS:"\tdescription?: unknown;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tdetail?: unknown;".to_string(),
 
 						FactMember:Some("detail".to_string()),
 					},
+
 					Member {
 						TS:"\tpicked?: boolean;".to_string(),
 
 						FactMember:Some("picked".to_string()),
 					},
+
 					Member {
 						TS:"\talwaysShow?: boolean;".to_string(),
 
 						FactMember:Some("alwaysShow".to_string()),
 					},
+
 					Member {
 						TS:"\ticonPath?: unknown;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\ticonClass?: string;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\ticonPathDto?: unknown;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tresourceUri?: unknown;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\ttooltip?: unknown;".to_string(),
 
 						FactMember:Some("tooltip".to_string()),
 					},
+
 					Member {
 						TS:"\tbuttons?: QuickInputButtonLike[];".to_string(),
 
@@ -3436,6 +3715,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"QuickPickLike".to_string(),
 
@@ -3460,141 +3740,169 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("placeholder".to_string()),
 					},
+
 					Member {
 						TS:"\tprompt?: string;".to_string(),
 
 						FactMember:Some("prompt".to_string()),
 					},
+
 					Member {
 						TS:"\ttitle?: string;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tstep?: number;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\ttotalSteps?: number;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tmatchOnDescription?: boolean;".to_string(),
 
 						FactMember:Some("matchOnDescription".to_string()),
 					},
+
 					Member {
 						TS:"\tmatchOnDetail?: boolean;".to_string(),
 
 						FactMember:Some("matchOnDetail".to_string()),
 					},
+
 					Member {
 						TS:"\tsortByLabel?: boolean;".to_string(),
 
 						FactMember:Some("sortByLabel".to_string()),
 					},
+
 					Member {
 						TS:"\tcanSelectMany?: boolean;".to_string(),
 
 						FactMember:Some("canSelectMany".to_string()),
 					},
+
 					Member {
 						TS:"\tignoreFocusOut?: boolean;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tbusy?: boolean;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tvalue?: string;".to_string(),
 
 						FactMember:Some("value".to_string()),
 					},
+
 					Member {
 						TS:"\tvalueSelection?: [number, number];".to_string(),
 
 						FactMember:Some("valueSelection".to_string()),
 					},
+
 					Member {
 						TS:"\tseverity?: number;".to_string(),
 
 						FactMember:Some("severity".to_string()),
 					},
+
 					Member {
 						TS:"\tvalidationMessage?: string | { content: string; severity?: number };".to_string(),
 
 						FactMember:Some("validationMessage".to_string()),
 					},
+
 					Member {
 						TS:"\tbuttons?: QuickInputButtonLike[];".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\titems: QuickPickItemLike[];".to_string(),
 
 						FactMember:Some("items".to_string()),
 					},
+
 					Member {
 						TS:"\tactiveItems?: QuickPickItemLike[];".to_string(),
 
 						FactMember:Some("activeItems".to_string()),
 					},
+
 					Member {
 						TS:"\tselectedItems: QuickPickItemLike[];".to_string(),
 
 						FactMember:Some("selectedItems".to_string()),
 					},
+
 					Member {
 						TS:"\tdispose: () => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidAccept: (Callback: () => void) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidHide: (Callback: () => void) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidChangeValue?: (Callback: (Value: string) => void) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidTriggerButton?: (Callback: (Button: any) => void) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidChangeActive?: (\n\t\tCallback: (Items: QuickPickItemLike[]) => void,\n\t) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidChangeSelection?: (\n\t\tCallback: (Items: QuickPickItemLike[]) => void,\n\t) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidTriggerItemButton?: (\n\t\tCallback: (Event: {\n\t\t\titem: QuickPickItemLike;\n\n\t\t\tbutton: QuickInputButtonLike;\n\t\t}) => void,\n\t) => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\thide?: () => void;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tshow: () => void;".to_string(),
 
@@ -3604,6 +3912,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"QuickInputButtonLike".to_string(),
 
@@ -3628,46 +3937,55 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\ticonPath?: unknown;".to_string(),
 
 						FactMember:Some("iconPath".to_string()),
 					},
+
 					Member {
 						TS:"\ticonClass?: string;".to_string(),
 
 						FactMember:Some("iconClass".to_string()),
 					},
+
 					Member {
 						TS:"\ticonPathDto?: unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\ttooltip?: string;".to_string(),
 
 						FactMember:Some("tooltip".to_string()),
 					},
+
 					Member {
 						TS:"\tlocation?: number;".to_string(),
 
 						FactMember:Some("location".to_string()),
 					},
+
 					Member {
 						TS:"\ttoggle?: { checked?: boolean };".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\talwaysVisible?: boolean;".to_string(),
 
 						FactMember:Some("alwaysVisible".to_string()),
 					},
+
 					Member {
 						TS:"\tsecondary?: boolean;".to_string(),
 
 						FactMember:Some("secondary".to_string()),
 					},
+
 					Member {
 						TS:"\tlabel?: string;".to_string(),
 
@@ -3677,6 +3995,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"InputBoxOptions".to_string(),
 
@@ -3701,91 +4020,109 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("prompt".to_string()),
 					},
+
 					Member {
 						TS:"\tPlaceHolder?: string;".to_string(),
 
 						FactMember:Some("placeHolder".to_string()),
 					},
+
 					Member {
 						TS:"\tprompt?: string;".to_string(),
 
 						FactMember:Some("prompt".to_string()),
 					},
+
 					Member {
 						TS:"\tplaceHolder?: string;".to_string(),
 
 						FactMember:Some("placeHolder".to_string()),
 					},
+
 					Member {
 						TS:"\tValue?: string;".to_string(),
 
 						FactMember:Some("value".to_string()),
 					},
+
 					Member {
 						TS:"\tvalue?: string;".to_string(),
 
 						FactMember:Some("value".to_string()),
 					},
+
 					Member {
 						TS:"\tPassword?: boolean;".to_string(),
 
 						FactMember:Some("password".to_string()),
 					},
+
 					Member {
 						TS:"\tpassword?: boolean;".to_string(),
 
 						FactMember:Some("password".to_string()),
 					},
+
 					Member {
 						TS:"\t/** `InputBox::Struct` serializes the flag as `isPassword` (camelCase). */\n\tisPassword?: boolean;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tTitle?: string;".to_string(),
 
 						FactMember:Some("title".to_string()),
 					},
+
 					Member {
 						TS:"\ttitle?: string;".to_string(),
 
 						FactMember:Some("title".to_string()),
 					},
+
 					Member {
 						TS:"\tStep?: number;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tstep?: number;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tTotalSteps?: number;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\ttotalSteps?: number;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tIgnoreFocusOut?: boolean;".to_string(),
 
 						FactMember:Some("ignoreFocusOut".to_string()),
 					},
+
 					Member {
 						TS:"\tignoreFocusOut?: boolean;".to_string(),
 
 						FactMember:Some("ignoreFocusOut".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Selection range of the prefilled value (`[start, end]`). */\n\tvalueSelection?: [number, number];".to_string(),
 
 						FactMember:Some("valueSelection".to_string()),
 					},
+
 					Member {
 						TS:"\tValueSelection?: [number, number];".to_string(),
 
@@ -3795,6 +4132,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"QuickPickOptions".to_string(),
 
@@ -3819,81 +4157,97 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("placeHolder".to_string()),
 					},
+
 					Member {
 						TS:"\tplaceHolder?: string;".to_string(),
 
 						FactMember:Some("placeHolder".to_string()),
 					},
+
 					Member {
 						TS:"\tPlaceholder?: string;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tTitle?: string;".to_string(),
 
 						FactMember:Some("title".to_string()),
 					},
+
 					Member {
 						TS:"\ttitle?: string;".to_string(),
 
 						FactMember:Some("title".to_string()),
 					},
+
 					Member {
 						TS:"\tStep?: number;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tstep?: number;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tTotalSteps?: number;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\ttotalSteps?: number;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tMatchOnDescription?: boolean;".to_string(),
 
 						FactMember:Some("matchOnDescription".to_string()),
 					},
+
 					Member {
 						TS:"\tmatchOnDescription?: boolean;".to_string(),
 
 						FactMember:Some("matchOnDescription".to_string()),
 					},
+
 					Member {
 						TS:"\tMatchOnDetail?: boolean;".to_string(),
 
 						FactMember:Some("matchOnDetail".to_string()),
 					},
+
 					Member {
 						TS:"\tmatchOnDetail?: boolean;".to_string(),
 
 						FactMember:Some("matchOnDetail".to_string()),
 					},
+
 					Member {
 						TS:"\tCanPickMany?: boolean;".to_string(),
 
 						FactMember:Some("canPickMany".to_string()),
 					},
+
 					Member {
 						TS:"\tcanPickMany?: boolean;".to_string(),
 
 						FactMember:Some("canPickMany".to_string()),
 					},
+
 					Member {
 						TS:"\tIgnoreFocusOut?: boolean;".to_string(),
 
 						FactMember:Some("ignoreFocusOut".to_string()),
 					},
+
 					Member {
 						TS:"\tignoreFocusOut?: boolean;".to_string(),
 
@@ -3903,6 +4257,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"MessageActionPayload".to_string(),
 
@@ -3927,76 +4282,91 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tmessage?: string;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tSeverity?: string;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tseverity?: string;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tActions?: Array<{ title: string }>;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tactions?: Array<{ title: string }>;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Supporting text shown by the modal prompt (`MainThreadMessageOptions.detail`). */\n\tdetail?: string;".to_string(),
 
 						FactMember:Some("detail".to_string()),
 					},
+
 					Member {
 						TS:"\tDetail?: string;".to_string(),
 
 						FactMember:Some("detail".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Render the message as a modal dialog instead of a notification toast. */\n\tmodal?: boolean;".to_string(),
 
 						FactMember:Some("modal".to_string()),
 					},
+
 					Member {
 						TS:"\tModal?: boolean;".to_string(),
 
 						FactMember:Some("modal".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Optional dialog title (`MainThreadMessageOptions` extensions). */\n\ttitle?: string;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tTitle?: string;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\t/** Extension attribution (`MainThreadMessageOptions.source`). */\n\tsource?: { identifier?: { value?: string }; id?: string; label?: string };".to_string(),
 
 						FactMember:Some("source".to_string()),
 					},
+
 					Member {
 						TS:"\tSource?: { identifier?: { value?: string }; id?: string; label?: string };".to_string(),
 
 						FactMember:Some("source".to_string()),
 					},
+
 					Member {
 						TS:"\tuseCustom?: boolean;".to_string(),
 
 						FactMember:Some("useCustom".to_string()),
 					},
+
 					Member {
 						TS:"\tnotificationId?: string;".to_string(),
 
@@ -4006,6 +4376,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"ShowMessageRequest".to_string(),
 
@@ -4036,21 +4407,25 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tPayload?: {\n\t\tSeverity?: string;\n\n\t\tseverity?: string;\n\n\t\tMessage?: string;\n\n\t\tmessage?: string;\n\n\t\tOptions?: MessageActionPayload;\n\n\t\toptions?: MessageActionPayload;\n\n\t\t/** Sibling ext-host message options emitted by `Window.ShowMessage`. */\n\t\tMessageOptions?: MessageActionPayload;\n\n\t\tmessageOptions?: MessageActionPayload;\n\t};".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tseverity?: string;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tmessage?: string;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tactions?: string[];".to_string(),
 
@@ -4060,6 +4435,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelTerminalLinkProviderServiceLike".to_string(),
 
@@ -4088,6 +4464,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelTerminalCompletionServiceLike".to_string(),
 
@@ -4116,6 +4493,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelTerminalQuickFixServiceLike".to_string(),
 
@@ -4144,6 +4522,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelTerminalProfileServiceLike".to_string(),
 
@@ -4172,6 +4551,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelNotebookServiceLike".to_string(),
 
@@ -4196,36 +4576,43 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("getNotebookTextModel".to_string()),
 					},
+
 					Member {
 						TS:"\tgetNotebookTextModels?: () => unknown[];".to_string(),
 
 						FactMember:Some("getNotebookTextModels".to_string()),
 					},
+
 					Member {
 						TS:"\tcreateNotebookTextModel?: (\n\t\tViewType: string,\n\n\t\tUri: unknown,\n\n\t\tStream?: unknown,\n\t) => Promise<unknown>;".to_string(),
 
 						FactMember:Some("createNotebookTextModel".to_string()),
 					},
+
 					Member {
 						TS:"\tgetContributedNotebookType?: (ViewType: string) => unknown;".to_string(),
 
 						FactMember:Some("getContributedNotebookType".to_string()),
 					},
+
 					Member {
 						TS:"\tgetContributedNotebookTypes?: (Resource?: unknown) => unknown[];".to_string(),
 
 						FactMember:Some("getContributedNotebookTypes".to_string()),
 					},
+
 					Member {
 						TS:"\tregisterNotebookSerializer?: (\n\t\tViewType: string,\n\n\t\tExtensionData: unknown,\n\n\t\tSerializer: unknown,\n\t) => { dispose?: () => void };".to_string(),
 
 						FactMember:Some("registerNotebookSerializer".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidAddNotebookDocument?: (Listener: (Model: unknown) => void) => unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidRemoveNotebookDocument?: (\n\t\tListener: (Model: unknown) => void,\n\t) => unknown;".to_string(),
 
@@ -4235,6 +4622,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelNotebookEditorServiceLike".to_string(),
 
@@ -4259,16 +4647,19 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("listNotebookEditors".to_string()),
 					},
+
 					Member {
 						TS:"\tgetNotebookEditor?: (\n\t\tEditorId: string,\n\t) => CelNotebookEditorWidgetLike | undefined;".to_string(),
 
 						FactMember:Some("getNotebookEditor".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidAddNotebookEditor?: (\n\t\tListener: (Editor: CelNotebookEditorWidgetLike) => void,\n\t) => unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidRemoveNotebookEditor?: (\n\t\tListener: (Editor: CelNotebookEditorWidgetLike) => void,\n\t) => unknown;".to_string(),
 
@@ -4278,6 +4669,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelNotebookEditorWidgetLike".to_string(),
 
@@ -4302,6 +4694,7 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("getId".to_string()),
 					},
+
 					Member {
 						TS:"\tgetViewModel?: () => {\n\t\tnotebookDocument?: { uri?: unknown };\n\t};".to_string(),
 
@@ -4311,6 +4704,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelNotebookEditorModelResolverServiceLike".to_string(),
 
@@ -4339,6 +4733,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelNotebookRendererMessagingServiceLike".to_string(),
 
@@ -4363,11 +4758,13 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\treceiveMessage?: (\n\t\tEditorId: string,\n\n\t\tRendererId: string,\n\n\t\tMessage: unknown,\n\t) => void;".to_string(),
 
 						FactMember:Some("receiveMessage".to_string()),
 					},
+
 					Member {
 						TS:"\tprepare?: (RendererId: string) => void;".to_string(),
 
@@ -4377,6 +4774,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelNotebookKernelLike".to_string(),
 
@@ -4401,81 +4799,97 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tviewType: string;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\textension?: unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\timplementsInterrupt?: boolean;".to_string(),
 
 						FactMember:Some("implementsInterrupt".to_string()),
 					},
+
 					Member {
 						TS:"\tlabel: string;".to_string(),
 
 						FactMember:Some("label".to_string()),
 					},
+
 					Member {
 						TS:"\tdescription?: string;".to_string(),
 
 						FactMember:Some("description".to_string()),
 					},
+
 					Member {
 						TS:"\tdetail?: string;".to_string(),
 
 						FactMember:Some("detail".to_string()),
 					},
+
 					Member {
 						TS:"\tsupportedLanguages: string[];".to_string(),
 
 						FactMember:Some("supportedLanguages".to_string()),
 					},
+
 					Member {
 						TS:"\timplementsExecutionOrder?: boolean;".to_string(),
 
 						FactMember:Some("implementsExecutionOrder".to_string()),
 					},
+
 					Member {
 						TS:"\thasVariableProvider?: boolean;".to_string(),
 
 						FactMember:Some("hasVariableProvider".to_string()),
 					},
+
 					Member {
 						TS:"\tlocalResourceRoot?: unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tpreloadUris?: unknown[];".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tpreloadProvides?: string[];".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidChange?: (\n\t\tListener: (Event: Record<string, boolean | undefined>) => void,\n\t) => unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\texecuteNotebookCellsRequest?: (\n\t\tUri: unknown,\n\n\t\tCellHandles: number[],\n\t) => Promise<void>;".to_string(),
 
 						FactMember:Some("executeNotebookCellsRequest".to_string()),
 					},
+
 					Member {
 						TS:"\tcancelNotebookCellExecution?: (\n\t\tUri: unknown,\n\n\t\tCellHandles: number[],\n\t) => Promise<void>;".to_string(),
 
 						FactMember:Some("cancelNotebookCellExecution".to_string()),
 					},
+
 					Member {
 						TS:"\tprovideVariables?: (\n\t\tNotebookUri: unknown,\n\n\t\tParentId: unknown,\n\n\t\tKind: string,\n\n\t\tStart: number,\n\n\t\tToken: unknown,\n\t) => unknown;".to_string(),
 
@@ -4485,6 +4899,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelNotebookKernelServiceLike".to_string(),
 
@@ -4509,41 +4924,49 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("registerKernel".to_string()),
 					},
+
 					Member {
 						TS:"\tgetMatchingKernel?: (Notebook: unknown) => {\n\t\tall?: CelNotebookKernelLike[];\n\n\t\tselected?: CelNotebookKernelLike;\n\n\t\tsuggestions?: CelNotebookKernelLike[];\n\n\t\thidden?: CelNotebookKernelLike[];\n\t};".to_string(),
 
 						FactMember:Some("getMatchingKernel".to_string()),
 					},
+
 					Member {
 						TS:"\tselectKernelForNotebook?: (\n\t\tKernel: CelNotebookKernelLike | undefined,\n\n\t\tNotebook: unknown,\n\t) => void;".to_string(),
 
 						FactMember:Some("selectKernelForNotebook".to_string()),
 					},
+
 					Member {
 						TS:"\tpreselectKernelForNotebook?: (\n\t\tKernel: CelNotebookKernelLike,\n\n\t\tNotebook: unknown,\n\t) => void;".to_string(),
 
 						FactMember:Some("preselectKernelForNotebook".to_string()),
 					},
+
 					Member {
 						TS:"\tupdateKernelNotebookAffinity?: (\n\t\tKernel: CelNotebookKernelLike,\n\n\t\tNotebook: unknown,\n\n\t\tPreference: number | undefined,\n\t) => void;".to_string(),
 
 						FactMember:Some("updateKernelNotebookAffinity".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidChangeSelectedNotebooks?: (\n\t\tListener: (Event: {\n\t\t\tnotebook?: unknown;\n\n\t\t\toldKernel?: string;\n\n\t\t\tnewKernel?: string;\n\t\t}) => void,\n\t) => unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidAddKernel?: (\n\t\tListener: (Kernel: CelNotebookKernelLike) => void,\n\t) => unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tonDidRemoveKernel?: (\n\t\tListener: (Kernel: CelNotebookKernelLike) => void,\n\t) => unknown;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\tnotifyVariablesChange?: (NotebookUri: unknown) => void;".to_string(),
 
@@ -4553,6 +4976,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelWebviewServiceLike".to_string(),
 
@@ -4577,16 +5001,19 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Every live webview. */\n\treadonly webviews?: Iterable<unknown>;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Create a basic webview element (vanilla `MainThreadEditorInsets` path). */\n\tcreateWebviewElement?(InitInfo: {\n\t\treadonly title: string | undefined;\n\n\t\treadonly options: Record<string, unknown>;\n\n\t\treadonly contentOptions: Record<string, unknown>;\n\n\t\treadonly extension:\n\t\t\t{ readonly id?: unknown; readonly location?: unknown } | undefined;\n\t}): CelWebviewElementLike;".to_string(),
 
 						FactMember:Some("createWebviewElement".to_string()),
 					},
+
 					Member {
 						TS:"\t/** Create a lazily created webview overlay. */\n\tcreateWebviewOverlay?(InitInfo: Record<string, unknown>): unknown;".to_string(),
 
@@ -4596,6 +5023,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelWebviewElementLike".to_string(),
 
@@ -4620,26 +5048,31 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("mountTo".to_string()),
 					},
+
 					Member {
 						TS:"\tsetHtml?(Html: string): void;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tpostMessage?(\n\t\tMessage: unknown,\n\n\t\tTransfer?: readonly ArrayBuffer[],\n\t): Promise<boolean> | void;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tcontentOptions?: Record<string, unknown>;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tonMessage?(\n\t\tListener: (Event: { message?: unknown }) => void,\n\t): { dispose?(): void } | void;".to_string(),
 
 						FactMember:None,
 					},
+
 					Member {
 						TS:"\tdispose?(): void;".to_string(),
 
@@ -4649,6 +5082,7 @@ pub fn Fn() -> Struct {
 
 				BagKeys:Vec::new(),
 			},
+
 			Row {
 				Name:"CelCommentServiceLike".to_string(),
 
@@ -4673,71 +5107,85 @@ pub fn Fn() -> Struct {
 
 						FactMember:Some("registerCommentController".to_string()),
 					},
+
 					Member {
 						TS:"\tunregisterCommentController?(UniqueOwner?: string): void;".to_string(),
 
 						FactMember:Some("unregisterCommentController".to_string()),
 					},
+
 					Member {
 						TS:"\tgetCommentController?(UniqueOwner: string): unknown;".to_string(),
 
 						FactMember:Some("getCommentController".to_string()),
 					},
+
 					Member {
 						TS:"\tupdateComments?(\n\t\tOwnerId: string,\n\n\t\tEvent: {\n\t\t\tadded?: unknown[];\n\n\t\t\tchanged?: unknown[];\n\n\t\t\tpending?: unknown[];\n\n\t\t\tremoved?: unknown[];\n\t\t},\n\t): void;".to_string(),
 
 						FactMember:Some("updateComments".to_string()),
 					},
+
 					Member {
 						TS:"\tsetDocumentComments?(Resource: unknown, CommentInfos: unknown[]): void;".to_string(),
 
 						FactMember:Some("setDocumentComments".to_string()),
 					},
+
 					Member {
 						TS:"\tsetWorkspaceComments?(UniqueOwner: string, Threads: unknown[]): void;".to_string(),
 
 						FactMember:Some("setWorkspaceComments".to_string()),
 					},
+
 					Member {
 						TS:"\tremoveWorkspaceComments?(UniqueOwner: string): void;".to_string(),
 
 						FactMember:Some("removeWorkspaceComments".to_string()),
 					},
+
 					Member {
 						TS:"\tupdateCommentingRanges?(OwnerId: string, ResourceHints?: unknown): void;".to_string(),
 
 						FactMember:Some("updateCommentingRanges".to_string()),
 					},
+
 					Member {
 						TS:"\tsetCurrentCommentThread?(Thread: unknown): void;".to_string(),
 
 						FactMember:Some("setCurrentCommentThread".to_string()),
 					},
+
 					Member {
 						TS:"\tsetActiveEditingCommentThread?(Thread: unknown): void;".to_string(),
 
 						FactMember:Some("setActiveEditingCommentThread".to_string()),
 					},
+
 					Member {
 						TS:"\tsetActiveCommentAndThread?(\n\t\tUniqueOwner: string,\n\n\t\tCommentInfo: unknown,\n\t): Promise<void> | void;".to_string(),
 
 						FactMember:Some("setActiveCommentAndThread".to_string()),
 					},
+
 					Member {
 						TS:"\tdisposeCommentThread?(OwnerId: string, ThreadId: string): void;".to_string(),
 
 						FactMember:Some("disposeCommentThread".to_string()),
 					},
+
 					Member {
 						TS:"\tenableCommenting?(Enable: boolean): void;".to_string(),
 
 						FactMember:Some("enableCommenting".to_string()),
 					},
+
 					Member {
 						TS:"\treadonly isCommentingEnabled?: boolean;".to_string(),
 
 						FactMember:Some("readonly".to_string()),
 					},
+
 					Member {
 						TS:"\treadonly commentsModel?: {\n\t\treadonly resourceCommentThreads?: unknown[];\n\t};".to_string(),
 
@@ -4751,8 +5199,10 @@ pub fn Fn() -> Struct {
 	}
 }
 
-use super::BagKey::Struct as BagKey;
-use super::Derived::Struct as Derived;
-use super::FactRef::Struct as FactRef;
-use super::Member::Struct as Member;
-use super::Row::Struct as Row;
+use super::{
+	BagKey::Struct as BagKey,
+	Derived::Struct as Derived,
+	FactRef::Struct as FactRef,
+	Member::Struct as Member,
+	Row::Struct as Row,
+};

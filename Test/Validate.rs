@@ -2661,8 +2661,7 @@ fn reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers() {
 	] {
 		assert!(
 			Outcome.Results.iter().any(|Each| {
-				Each.Check == Check_Name
-					&& Each.Level == Report::Level::Pass
+				Each.Check == Check_Name && Each.Level == Report::Level::Pass
 			}),
 			"missing pass `{Check_Name}`: {:?}",
 			Outcome.Results
@@ -2674,8 +2673,7 @@ fn reload_lifecycle_accepts_ordered_owner_and_reports_migrated_handlers() {
 			.Results
 			.iter()
 			.filter(|Each| {
-				Each.Check == "flow-module"
-					&& Each.Level == Report::Level::Pass
+				Each.Check == "flow-module" && Each.Level == Report::Level::Pass
 			})
 			.count(),
 		4
@@ -2728,9 +2726,7 @@ fn reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handler
 	assert_eq!(Empty.Results[0].Check, "lifecycle-owner");
 
 	assert!(
-		Empty.Results[0]
-			.Detail
-			.contains("RunTime/Lifecycle.rs is missing")
+		Empty.Results[0].Detail.contains("RunTime/Lifecycle.rs is missing")
 	);
 
 	Write_Fixture(
@@ -2747,11 +2743,7 @@ fn reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handler
 
 	assert_eq!(Phase_Missing.Results[0].Check, "phase-order");
 
-	assert!(
-		Phase_Missing.Results[0]
-			.Detail
-			.contains("Phase.rs is missing")
-	);
+	assert!(Phase_Missing.Results[0].Detail.contains("Phase.rs is missing"));
 
 	let _ = std::fs::remove_dir_all(&Missing);
 
@@ -2818,9 +2810,9 @@ fn reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handler
 	assert_eq!(Errors.len(), 7, "{Errors:?}");
 
 	assert!(
-		Errors
-			.iter()
-			.any(|Each| Each.contains("phase-order") && Each.contains("\"readiness\"")),
+		Errors.iter().any(|Each| {
+			Each.contains("phase-order") && Each.contains("\"readiness\"")
+		}),
 		"{Errors:?}"
 	);
 
@@ -2856,8 +2848,7 @@ fn reload_lifecycle_rejects_missing_owner_misordered_phases_and_bypassed_handler
 
 	assert!(
 		Errors.iter().any(|Each| {
-			Each.contains("window-reload")
-				&& Each.contains("location.reload()")
+			Each.contains("window-reload") && Each.contains("location.reload()")
 		}),
 		"{Errors:?}"
 	);
@@ -2975,8 +2966,7 @@ fn environment_registry_accepts_fresh_accessors_and_owner_reads() {
 	] {
 		assert!(
 			Outcome.Results.iter().any(|Each| {
-				Each.Check == Check_Name
-					&& Each.Level == Report::Level::Pass
+				Each.Check == Check_Name && Each.Level == Report::Level::Pass
 			}),
 			"missing pass `{Check_Name}`: {:?}",
 			Outcome.Results
@@ -3112,7 +3102,12 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 
 	let Below_Baseline = Run(&Options);
 
-	assert_eq!(Below_Baseline.Counts().Error, 0, "{:?}", Below_Baseline.Results);
+	assert_eq!(
+		Below_Baseline.Counts().Error,
+		0,
+		"{:?}",
+		Below_Baseline.Results
+	);
 
 	assert!(
 		Below_Baseline.Results.iter().any(|Each| {
@@ -3122,8 +3117,1899 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 					"Element/Wind: 1 raw environment read(s) remain, below the recorded baseline 2; lower the baseline to 1",
 				)
 		}),
+
 		"{:?}",
+
 		Below_Baseline.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+// ---------------------------------------------------------------------------
+// Verification-matrix gate-only rows: validator fixture tests (task-55)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn json_boundary_pattern_matches_segments_and_wildcards() {
+	use Check::JSON_Boundary::Pattern_Matches;
+
+	assert!(Pattern_Matches(
+		"Element/Maintain/Configuration/Validate/**/*.json",
+		"Element/Maintain/Configuration/Validate/Derivations.json"
+	));
+
+	assert!(Pattern_Matches(
+		"Element/Maintain/Configuration/Validate/**/*.json",
+		"Element/Maintain/Configuration/Validate/Baseline/shared-framework.json"
+	));
+
+	assert!(Pattern_Matches(
+		"**/package.json",
+		"Element/Sample/Source/Generated/package.json"
+	));
+
+	assert!(Pattern_Matches(
+		"Element/**/Generated/**/*.certificate.json",
+		"Element/Sky/Source/Generated/DTO/DTO.certificate.json"
+	));
+
+	assert!(!Pattern_Matches(
+		"Element/**/Generated/**/*.certificate.json",
+		"Element/Sky/Source/Generated/DTO/DTO.ts"
+	));
+
+	assert!(!Pattern_Matches(
+		"Element/Maintain/Model/Generation.json",
+		"Element/Maintain/Model/Other.json"
+	));
+}
+
+#[test]
+fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests()
+ {
+	use Check::JSON_Boundary::Run;
+
+	let Fixture = Scratch("json-boundary");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Generated/Data.json",
+		"{}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Generated/package.json",
+		"{}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Maintain/Configuration/Validate/Derivations.json",
+		"{}\n",
+	);
+
+	Write_Fixture(&Fixture, "Element/Maintain/Model/Generation.json", "{}\n");
+
+	Write_Fixture(
+		&Fixture,
+		".config/land/generated/Script.mjs",
+		"console.log(1);\n",
+	);
+
+	let Validate_Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Validate_Options);
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert_eq!(Errors.len(), 2, "{Errors:?}");
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-new-internal-json")
+				&& Each.contains("Element/Sample/Source/Generated/Data.json")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-maintained-config-script")
+				&& Each.contains(".config/land/generated/Script.mjs")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		!Errors.iter().any(|Each| {
+			Each.contains("Derivations.json")
+				|| Each.contains("package.json")
+				|| Each.contains("Generation.json")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Warning
+				&& Each.Check == "legacy-internal-json"
+				&& Each.Detail.contains("1 legacy internal")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Info
+				&& Each.Check == "legacy-owner"
+				&& Each.Detail.contains("Maintain.Codegen")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let Clean = Scratch("json-boundary-clean");
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Source/Generated/package.json",
+		"{}\n",
+	);
+
+	Write_Fixture(
+		&Clean,
+		"Element/Maintain/Configuration/Validate/Derivations.json",
+		"{}\n",
+	);
+
+	Write_Fixture(
+		&Clean,
+		".config/land/generated/Clean.ts",
+		"export const Clean = 1;\n",
+	);
+
+	let Clean_Outcome = Run(&Options::Struct {
+		Root:Some(Clean.clone()),
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
+
+	assert!(Clean_Outcome.Results.iter().any(|Each| {
+		Each.Level == Report::Level::Pass
+			&& Each.Check == "no-new-internal-json"
+	}));
+
+	assert!(Clean_Outcome.Results.iter().any(|Each| {
+		Each.Level == Report::Level::Pass
+			&& Each.Check == "no-maintained-config-script"
+	}));
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+
+	let _ = std::fs::remove_dir_all(&Clean);
+}
+
+#[test]
+fn port_channel_literals_flags_raw_literals_and_skips_tests_and_comments() {
+	use Check::Port_Channel_Literals::Run;
+
+	let Fixture = Scratch("port-channel");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Endpoint.ts",
+		"export const URL = \"ws://127.0.0.1:50051\";\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Channel.ts",
+		"export const Name = \"cocoon:request\";\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Hosted/Source/Sample.rs",
+		"pub const Port:&str = \"5051\";\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Clean.ts",
+		"export const URL = \"http://example.test\";\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Comment.ts",
+		"// 127.0.0.1:50051 cocoon:request\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Inline.rs",
+		"pub fn Clean() {}\n\n#[cfg(test)]\nmod Test {\n\tconst Endpoint:&str = \"127.0.0.1:50052\";\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Test/Case.ts",
+		"export const URL = \"ws://127.0.0.1:50053\";\n",
+	);
+
+	let Validate_Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Validate_Options);
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert_eq!(Errors.len(), 3, "{Errors:?}");
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Element/Sample/Source/Endpoint.ts:1")
+				&& Each.contains("port `50051`")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Element/Sample/Source/Channel.ts:1")
+				&& Each.contains("channel `cocoon:`")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Substrate/Hosted/Source/Sample.rs:1")
+				&& Each.contains("port `5051`")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		!Errors.iter().any(|Each| {
+			Each.contains("Clean.ts")
+				|| Each.contains("Comment.ts")
+				|| Each.contains("Inline.rs")
+				|| Each.contains("Case.ts")
+		}),
+		"{Errors:?}"
+	);
+
+	let Clean = Scratch("port-channel-clean");
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Source/Clean.ts",
+		"export const URL = \"http://example.test\";\n",
+	);
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Source/Comment.ts",
+		"// 127.0.0.1:50051 cocoon:request\n",
+	);
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Test/Case.ts",
+		"export const URL = \"ws://127.0.0.1:50053\";\n",
+	);
+
+	let Clean_Outcome = Run(&Options::Struct {
+		Root:Some(Clean.clone()),
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
+
+	assert!(Clean_Outcome.Results.iter().any(|Each| {
+		Each.Level == Report::Level::Pass
+			&& Each.Check == "no-raw-port-channel-literals"
+	}));
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+
+	let _ = std::fs::remove_dir_all(&Clean);
+}
+
+#[test]
+fn ownership_flags_declared_checked_in_output_missing_on_disk() {
+	use LibraryMaintain::Ownership::{
+		Check as Ownership_Check,
+		Contract as Ownership_Contract,
+	};
+
+	let Fixture = Scratch("ownership-missing");
+
+	let Generator = "{\"ID\":\"Maintain.Test.Missing\",\"Owner\":\"Maintain\",\"Producer\":\"Maintain Test\",\"Source\":\"Element/Maintain/Configuration/Source/Generator.rs\",\"Version\":\"1\",\"Schema\":\"Land.Test/1\",\"Certificate\":\"\",\"Regen\":\"cargo run -q -p Maintain -- Test\",\"Policy\":\"CheckedIn\",\"Status\":\"Registered\",\"Model\":\"test\",\"Inputs\":[\"Element/Maintain/Model/Generation.json\"],\"Outputs\":[\"Element/Sky/Source/Generated/Missing.ts\"],\"Renderer\":\"Raw\",\"Effect\":\"test\",\"Gate\":\"Test\"}";
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Maintain/Model/Generation.json",
+		&format!(
+			"{{\"Schema\":\"Land.Generation/1\",\"Owners\":[],\"Generators\":[{Generator}],\"Artifacts\":[]}}"
+		),
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Maintain/Configuration/Source/Generator.rs",
+		"pub fn Run() {}\n",
+	);
+
+	let Findings =
+		Ownership_Check::Findings(&Fixture).expect("ownership findings");
+
+	assert!(
+		Findings.iter().any(|Each| {
+			Each.Kind == Ownership_Contract::Finding_Missing_Artifact
+				&& Each.Path == "Element/Sky/Source/Generated/Missing.ts"
+				&& Each.Producer == "Maintain.Test.Missing"
+				&& Each.Detail.contains(
+					"declared checked-in output is missing; regenerate with \
+					 `cargo run -q -p Maintain -- Test`",
+				)
+		}),
+		"{Findings:?}"
+	);
+
+	let Error = Ownership_Check::Fn(&Fixture)
+		.expect_err("missing declared output must block");
+
+	assert!(
+		Error.contains("MissingArtifact")
+			&& Error.contains("Element/Sky/Source/Generated/Missing.ts"),
+		"{Error}"
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Generated/Missing.ts",
+		"export const Missing = 1;\n",
+	);
+
+	let After = Ownership_Check::Findings(&Fixture)
+		.expect("ownership findings after write");
+
+	assert!(
+		!After.iter().any(|Each| {
+			Each.Kind == Ownership_Contract::Finding_Missing_Artifact
+				&& Each.Path == "Element/Sky/Source/Generated/Missing.ts"
+		}),
+		"{After:?}"
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift()
+ {
+	use LibraryMaintain::Build::Resolution::WorkspaceTopology::{
+		Check as Topology_Check,
+		Collect as Topology_Collect,
+		Contract as Topology_Contract,
+		Model as Topology_Model,
+		Owner as Topology_Owner,
+	};
+
+	let Fixture = Scratch("workspace-topology-drift");
+
+	let Package_Spec = Topology_Owner::Packages
+		.iter()
+		.find(|Each| Each.Key == "Common")
+		.expect("Common package declaration");
+
+	let Export_Spec = Topology_Owner::Exports
+		.iter()
+		.find(|Each| Each.Package == "Common")
+		.expect("Common export declaration");
+
+	let Package = Topology_Model::Package {
+		Key:Package_Spec.Key.to_string(),
+
+		Name:Package_Spec.Name.to_string(),
+
+		Version:Package_Spec.Version.to_string(),
+
+		Directory:Package_Spec.Directory.to_string(),
+
+		Manifest:Package_Spec.Manifest.to_string(),
+
+		Private:Package_Spec.Private,
+	};
+
+	let Export = Topology_Model::Export_Rule {
+		Package:Export_Spec.Package.to_string(),
+
+		Subpath:Export_Spec.Subpath.to_string(),
+
+		Types:Export_Spec.Types.to_string(),
+
+		Default:Export_Spec.Default.to_string(),
+	};
+
+	let mut Map = Topology_Model::Map {
+		Schema:Topology_Contract::Schema.to_string(),
+
+		Generator:Topology_Contract::Generator.to_string(),
+
+		Packages:vec![Package],
+
+		Exports:vec![Export],
+
+		Dependencies:Vec::new(),
+
+		Pins:Vec::new(),
+
+		Tsconfig_Paths:vec![Topology_Model::Tsconfig_Path {
+			File:String::from("Element/Common/tsconfig.json"),
+
+			Specifier:String::from("@common/*"),
+
+			Target:String::from("./TypeScript/*"),
+		}],
+
+		Source_Aliases:Vec::new(),
+
+		Crates:Vec::new(),
+
+		Workspace_Dependencies:Vec::new(),
+
+		Crate_Edges:Vec::new(),
+
+		Ownership_Inputs:Vec::new(),
+
+		Findings:Vec::new(),
+	};
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Common/package.json",
+		"{\"name\":\"@codeeditorland/common\",\"exports\":{}}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Common/tsconfig.json",
+		"{\"compilerOptions\":{\"paths\":{}}}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Cargo.toml",
+		"[workspace]\nmembers = [\"Element/Ghost\"]\n\n[workspace.dependencies]\nGhost = { path = \"Element/Ghost\" }\n",
+	);
+
+	Topology_Collect::Audit(&Fixture, &mut Map);
+
+	assert_eq!(
+		Map.Finding_Count(Topology_Contract::Finding_Export_Drift),
+		1,
+		"{:?}",
+		Map.Findings
+	);
+
+	assert_eq!(
+		Map.Finding_Count(Topology_Contract::Finding_Tsconfig_Paths_Drift),
+		1,
+		"{:?}",
+		Map.Findings
+	);
+
+	assert_eq!(
+		Map.Finding_Count(Topology_Contract::Finding_Cargo_Members_Drift),
+		1,
+		"{:?}",
+		Map.Findings
+	);
+
+	assert_eq!(
+		Map.Finding_Count(
+			Topology_Contract::Finding_Cargo_Workspace_Dependency_Drift
+		),
+		1,
+		"{:?}",
+		Map.Findings
+	);
+
+	assert_eq!(Map.Findings.len(), 4, "{:?}", Map.Findings);
+
+	assert!(
+		Map.Findings.iter().any(|Each| {
+			Each.Kind == Topology_Contract::Finding_Export_Drift
+				&& Each.Detail.contains(Topology_Contract::Regen_Command)
+		}),
+		"{:?}",
+		Map.Findings
+	);
+
+	assert!(
+		Map.Findings.iter().any(|Each| {
+			Each.Kind == Topology_Contract::Finding_Tsconfig_Paths_Drift
+				&& Each.Detail.contains(Topology_Contract::Regen_Command)
+		}),
+		"{:?}",
+		Map.Findings
+	);
+
+	assert!(
+		Map.Findings.iter().any(|Each| {
+			Each.Kind == Topology_Contract::Finding_Cargo_Members_Drift
+				&& Each.Detail.contains("extra=[Element/Ghost]")
+				&& Each.Detail.contains(Topology_Contract::Regen_Command)
+		}),
+		"{:?}",
+		Map.Findings
+	);
+
+	assert!(
+		Map.Findings.iter().any(|Each| {
+			Each.Kind
+				== Topology_Contract::Finding_Cargo_Workspace_Dependency_Drift
+				&& Each.Detail.contains(
+					"unexpected internal workspace dependency `Ghost`",
+				)
+		}),
+		"{:?}",
+		Map.Findings
+	);
+
+	assert!(Topology_Check::Fn(&Fixture).is_err());
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests()
+ {
+	use Check::Generator_Scripts::Run;
+
+	let Fixture = Scratch("generator-scripts-dirty");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Generate.mjs",
+		"#!/usr/bin/env node\nimport { writeFileSync } from \"node:fs\";\nwriteFileSync(\"x\", \"y\");\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Wrapper.mjs",
+		"process.argv.slice(2);\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Generated/Out.mjs",
+		"#!/usr/bin/env node\nwriteFileSync(\"x\", \"y\");\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Test/Case.mjs",
+		"#!/usr/bin/env node\nwriteFileSync(\"x\", \"y\");\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Runtime.mjs",
+		"// Generated by Rest\nwriteFileSync(\"x\", \"y\");\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Cocoon/Source/Smoke.mjs",
+		"#!/usr/bin/env node\nconsole.log(\"smoke\");\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Plain.mjs",
+		"export const Plain = 1;\n",
+	);
+
+	let Validate_Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Validate_Options);
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert_eq!(Errors.len(), 2, "{Errors:?}");
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-maintained-generator-scripts")
+				&& Each.contains("Element/Sample/Source/Generate.mjs")
+				&& Each.contains(
+					"move this generator/drift check into its Rust owner",
+				)
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-maintained-script-wrappers")
+				&& Each.contains("Element/Sample/Source/Wrapper.mjs")
+				&& Each.contains(
+					"move this launcher/runtime entry into its Rust owner",
+				)
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		!Errors.iter().any(|Each| {
+			Each.contains("Out.mjs")
+				|| Each.contains("Case.mjs")
+				|| Each.contains("Runtime.mjs")
+				|| Each.contains("Smoke.mjs")
+				|| Each.contains("Plain.mjs")
+		}),
+		"{Errors:?}"
+	);
+
+	let Clean = Scratch("generator-scripts-clean");
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Source/Generated/Out.mjs",
+		"#!/usr/bin/env node\nwriteFileSync(\"x\", \"y\");\n",
+	);
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Source/Test/Case.mjs",
+		"#!/usr/bin/env node\nwriteFileSync(\"x\", \"y\");\n",
+	);
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Source/Runtime.mjs",
+		"// Generated by Rest\nwriteFileSync(\"x\", \"y\");\n",
+	);
+
+	Write_Fixture(
+		&Clean,
+		"Element/Cocoon/Source/Smoke.mjs",
+		"#!/usr/bin/env node\nconsole.log(\"smoke\");\n",
+	);
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Source/Plain.mjs",
+		"export const Plain = 1;\n",
+	);
+
+	let Clean_Outcome = Run(&Options::Struct {
+		Root:Some(Clean.clone()),
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
+
+	assert!(Clean_Outcome.Results.iter().any(|Each| {
+		Each.Level == Report::Level::Pass
+			&& Each.Check == "no-maintained-generator-scripts"
+	}));
+
+	assert!(Clean_Outcome.Results.iter().any(|Each| {
+		Each.Level == Report::Level::Pass
+			&& Each.Check == "no-maintained-script-wrappers"
+	}));
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+
+	let _ = std::fs::remove_dir_all(&Clean);
+}
+
+#[test]
+fn golden_matches_snapshot_and_reports_drift_and_missing_snapshot() {
+	use Check::Golden::{Golden_Relative, Run};
+
+	let Fixture = Scratch("golden");
+
+	let Artifact = ".config/land/generated/feature-core/Certificate.json";
+
+	Write_Fixture(&Fixture, Artifact, "{\"Schema\":\"Land.Certificate/1\"}\n");
+
+	Write_Fixture(
+		&Fixture,
+		".config/land/generated/knowledge-dce/Certificate.json",
+		"{\"Excluded\":true}\n",
+	);
+
+	let Artifact_Path = Fixture.join(Artifact);
+
+	let Hash =
+		Repository::SHA256_File(&Artifact_Path).expect("artifact digest");
+
+	let Bytes =
+		std::fs::metadata(&Artifact_Path).expect("artifact metadata").len();
+
+	let mut Artifact_Map = serde_json::Map::new();
+
+	Artifact_Map.insert(
+		Artifact.to_string(),
+		serde_json::json!({ "bytes": Bytes, "sha256": Hash }),
+	);
+
+	let Golden = serde_json::json!({
+		"Artifacts": serde_json::Value::Object(Artifact_Map),
+		"Schema": 1
+	});
+
+	Write_Fixture(
+		&Fixture,
+		Golden_Relative,
+		&serde_json::to_string(&Golden).expect("golden json"),
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Matched = Run(&Options);
+
+	assert_eq!(Matched.Counts().Error, 0, "{:?}", Matched.Results);
+
+	assert!(
+		Matched.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check
+					== "all 1 generated artifacts match their golden SHA-256"
+		}),
+		"{:?}",
+		Matched.Results
+	);
+
+	let Snapshot_Before =
+		std::fs::read_to_string(Fixture.join(Golden_Relative))
+			.expect("golden readable");
+
+	Write_Fixture(
+		&Fixture,
+		Artifact,
+		"{\"Schema\":\"Land.Certificate/1\",\"Changed\":true}\n",
+	);
+
+	let Drifted = Run(&Options);
+
+	let Errors:Vec<String> = Drifted
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("generated artifact drifted from golden")
+				&& Each.contains(Artifact)
+		}),
+		"{Errors:?}"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(Fixture.join(Golden_Relative))
+			.expect("golden readable"),
+		Snapshot_Before,
+		"a non-update run must not rewrite the golden snapshot"
+	);
+
+	std::fs::remove_file(Fixture.join(Golden_Relative))
+		.expect("remove golden snapshot");
+
+	let Missing = Run(&Options);
+
+	assert!(
+		Missing.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& Each.Check == "golden snapshot exists"
+				&& Each
+					.Detail
+					.contains("Maintain Validate --Only golden --Update")
+		}),
+		"{:?}",
+		Missing.Results
+	);
+
+	let mut Extra_Map = serde_json::Map::new();
+
+	Extra_Map.insert(
+		Artifact.to_string(),
+		serde_json::json!({ "bytes": Bytes, "sha256": Hash }),
+	);
+
+	Extra_Map.insert(
+		String::from(".config/land/generated/extra/Other.ts"),
+		serde_json::json!({ "bytes": 1, "sha256": "00" }),
+	);
+
+	let Extra = serde_json::json!({
+		"Artifacts": serde_json::Value::Object(Extra_Map),
+		"Schema": 1
+	});
+
+	Write_Fixture(
+		&Fixture,
+		Golden_Relative,
+		&serde_json::to_string(&Extra).expect("golden json"),
+	);
+
+	Write_Fixture(&Fixture, Artifact, "{\"Schema\":\"Land.Certificate/1\"}\n");
+
+	let Extra_Outcome = Run(&Options);
+
+	assert!(
+		Extra_Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& Each.Check
+					== "generated artifact set matches the golden snapshot"
+				&& Each
+					.Detail
+					.contains("missing=[.config/land/generated/extra/Other.ts]")
+		}),
+		"{:?}",
+		Extra_Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn golden_update_writes_the_snapshot_only_when_requested() {
+	use Check::Golden::{Golden_Relative, Run};
+
+	let Fixture = Scratch("golden-update");
+
+	Write_Fixture(
+		&Fixture,
+		".config/land/generated/feature-core/Certificate.json",
+		"{\"Schema\":\"Land.Certificate/1\"}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		".config/land/generated/knowledge-dce/Certificate.json",
+		"{\"Excluded\":true}\n",
+	);
+
+	let Updated = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		Update:true,
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Updated.Counts().Error, 0, "{:?}", Updated.Results);
+
+	assert!(
+		Updated.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Info
+				&& Each.Check == "golden updated"
+				&& Each.Detail == format!("1 artifact(s) -> {Golden_Relative}")
+		}),
+		"{:?}",
+		Updated.Results
+	);
+
+	let Written:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Fixture.join(Golden_Relative))
+			.expect("golden written"),
+	)
+	.expect("golden json");
+
+	let Artifacts = Written
+		.get("Artifacts")
+		.and_then(serde_json::Value::as_object)
+		.expect("artifacts object");
+
+	assert_eq!(Artifacts.len(), 1);
+
+	assert!(
+		Artifacts.contains_key(
+			".config/land/generated/feature-core/Certificate.json"
+		)
+	);
+
+	assert!(
+		!Artifacts.contains_key(
+			".config/land/generated/knowledge-dce/Certificate.json"
+		)
+	);
+
+	let Checked = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Checked.Counts().Error, 0, "{:?}", Checked.Results);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn derivations_flags_wrong_catalog_metadata_and_missing_ledger() {
+	use Check::Derivations::Run_With;
+
+	let Fixture = Scratch("derivations");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Maintain/Configuration/Validate/Derivations.json",
+		"{\n\t\"Schema\": 1,\n\t\"Catalog\": {\n\t\t\"Schema\": \"Wrong.Catalog/1\",\n\t\t\"Ledger\": \"Wrong/Ledger.json\",\n\t\t\"DomainCount\": 0\n\t},\n\t\"Facts\": {\n\t\t\"Directory\": \"Element/Rest/Generated/Fact\",\n\t\t\"Generator\": \"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/FactTable/Tree.rs\",\n\t\t\"Meta\": \"meta.json\",\n\t\t\"MaxValueBytes\": 8388608\n\t},\n\t\"ProfileMatrix\": {\n\t\t\"Plan\": \"Target/Knowledge.redb#DerivedKnowledgeDCEPlan\",\n\t\t\"Descriptors\": \".config/land/generated/Profile_Descriptors.rs\",\n\t\t\"Pairings\": \".config/land/generated/pairings.toml\",\n\t\t\"MountainManifest\": \"Element/Mountain/Cargo.toml\"\n\t}\n}\n",
+	);
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run_With(&Options, None);
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains(
+				"derivation registry Catalog.Schema equals the derivation catalog schema",
+			) && Each.contains("Wrong.Catalog/1")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains(
+				"derivation registry Catalog.Ledger equals the provenance ledger path",
+			) && Each.contains("Wrong/Ledger.json")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains(
+				"derivation registry Catalog.DomainCount equals the registered catalog domains",
+			) && Each.contains("declared=0")
+		}),
+
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("derivation catalog ledger")
+				&& Each.contains("LedgerUnreadable")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("fact snapshot")
+				|| Each.contains("fact scan coverage")
+				|| Each.contains("read fact")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		!Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check.contains("derivation registry Catalog")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
+	use Check::DTO_Contracts::Run;
+
+	let Fixture = Scratch("dto-contracts");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Common/Source/Alpha.rs",
+		"pub struct Alpha;\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Generated/DTO/Alpha.d.ts",
+		"export interface Alpha {}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Generated/DTO/Alpha.rs",
+		"pub struct Alpha;\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Common/Configuration/DTO.json",
+		"{\n\t\"Schema\": 1,\n\t\"Families\": [\n\t\t{\n\t\t\t\"Name\": \"Alpha\",\n\t\t\t\"Source\": \"Element/Common/Source/Alpha.rs\",\n\t\t\t\"Structs\": [\"Alpha::Struct\"],\n\t\t\t\"Outputs\": {\n\t\t\t\t\"Sky\": \"Element/Sky/Source/Generated/DTO/Alpha.d.ts\",\n\t\t\t\t\"Mountain\": \"Element/Mountain/Configuration/Generated/DTO/Alpha.rs\"\n\t\t\t}\n\t\t}\n\t]\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/DTO.json",
+		"{\"Schema\":1,\"Mapped\":[],\"Pending\":[],\"Allow\":[]}\n",
+	);
+
+	let Validate_Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Validate_Options);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check
+					== "Element/Common/Configuration/DTO.json is structurally valid and every generated output exists"
+		}),
+
+		"{:?}",
+
+		Outcome.Results
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check
+					== "Element/Mountain/Configuration/DTO.json sections are valid, disjoint and every source path exists"
+		}),
+
+		"{:?}",
+
+		Outcome.Results
+	);
+
+	assert!(
+		!Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& (Each.Check == "Common DTO manifest"
+					|| Each.Check == "Mountain DTO manifest")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let Bad = Scratch("dto-contracts-bad");
+
+	Write_Fixture(
+		&Bad,
+		"Element/Common/Source/Alpha.rs",
+		"pub struct Alpha;\n",
+	);
+
+	Write_Fixture(
+		&Bad,
+		"Element/Sky/Source/Generated/DTO/Beta.d.ts",
+		"export interface Beta {}\n",
+	);
+
+	Write_Fixture(
+		&Bad,
+		"Element/Common/Configuration/DTO.json",
+		"{\n\t\"Schema\": 2,\n\t\"Families\": [\n\t\t{\n\t\t\t\"Name\": \"Alpha\",\n\t\t\t\"Source\": \"Element/Common/Source/Alpha.rs\",\n\t\t\t\"Structs\": [\"Alpha::Struct\"],\n\t\t\t\"Outputs\": {\"Sky\": \"Element/Sky/Source/Generated/DTO/Beta.d.ts\"}\n\t\t},\n\t\t{\n\t\t\t\"Name\": \"Alpha\",\n\t\t\t\"Source\": \"Element/Common/Source/Missing.rs\",\n\t\t\t\"Structs\": [],\n\t\t\t\"Outputs\": {\"Sky\": \"Element/Sky/Source/Generated/DTO/Beta.d.ts\"}\n\t\t}\n\t]\n}\n",
+	);
+
+	Write_Fixture(
+		&Bad,
+		"Element/Mountain/Configuration/DTO.json",
+		"{\n\t\"Schema\": 1,\n\t\"Mapped\": [\n\t\t{\"Path\": \"Element/Mountain/Source/Missing.rs\", \"Struct\": \"Wrong\", \"Common\": \"\", \"Mode\": \"Wrong\"}\n\t],\n\t\"Pending\": [\n\t\t{\"Path\": \"Element/Mountain/Source/Missing.rs\", \"Struct\": \"Struct\", \"Family\": \"\", \"Missing\": \"\", \"Owner\": \"\"}\n\t],\n\t\"Allow\": [\n\t\t{\"Path\": \"Element/Mountain/Source/Missing.rs\", \"Struct\": \"Enum\", \"Reason\": \"\"}\n\t]\n}\n",
+	);
+
+	let Bad_Outcome = Run(&Options::Struct {
+		Root:Some(Bad.clone()),
+		..Options::Struct::default()
+	});
+
+	let Errors:Vec<String> = Bad_Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	for Expected in [
+		"Common DTO manifest :: Schema must be 1, found 2",
+		"duplicate family name",
+		"is not named after family 'Alpha'",
+		"is also produced by family 'Alpha'",
+		"Element/Common/Source/Missing.rs' does not exist",
+		"Structs must be a non-empty array of names",
+		"Mountain DTO manifest :: Mapped[0] (Element/Mountain/Source/Missing.rs): source file does not exist",
+		"Struct 'Wrong' must be Struct or Enum",
+		"Mode 'Wrong' must be Adapt or Alias",
+		"Pending[0] (Element/Mountain/Source/Missing.rs): path already listed in Mapped",
+		"Allow[0] (Element/Mountain/Source/Missing.rs): Reason must be a non-empty string",
+	] {
+		assert!(
+			Errors.iter().any(|Each| Each.contains(Expected)),
+			"missing `{Expected}` in {Errors:?}"
+		);
+	}
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+
+	let _ = std::fs::remove_dir_all(&Bad);
+}
+
+#[test]
+fn runtime_ts_flags_runtime_parser_calls_and_client_imports() {
+	use Check::Runtime_Ts::Run;
+
+	let Fixture = Scratch("runtime-ts");
+
+	Write_Fixture(
+		&Fixture,
+		"Cargo.toml",
+		"[workspace]\nmembers = [\"Element/Mountain\"]\n\n[workspace.dependencies]\nSyntactic = { path = \"Substrate/Syntactic\" }\nHosted = { path = \"Substrate/Hosted\" }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Cargo.toml",
+		"[package]\nname = \"Mountain\"\nversion = \"0.0.1\"\n\n[dependencies]\nSyntactic = { workspace = true }\nHosted = { workspace = true }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/Runtime/App.rs",
+		"pub fn Run() {\n\tlet _ = Syntactic::Parse::Fn(\"x\");\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/Binary/Host/Debug/Probe.rs",
+		"pub fn Probe() {\n\tScript::Bind(\"x\");\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/Library/Script.rs",
+		"pub fn Bind() {\n\tScript::Bind(\"x\");\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/Runtime/Test.rs",
+		"pub fn Test() {\n\tlet _ = Syntactic::Parse::Fn(\"x\");\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Runtime/App.ts",
+		"import ts from \"typescript\";\nexport const X = ts.transpile(\"a\");\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Runtime/Clean.ts",
+		"export const Clean = 1;\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Runtime/App.test.ts",
+		"import ts from \"typescript\";\nexport const X = ts.transpile(\"a\");\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/package.json",
+		"{\"dependencies\":{\"typescript\":\"^5.0.0\"}}\n",
+	);
+
+	let Outcome = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	});
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert_eq!(Errors.len(), 3, "{Errors:?}");
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains(
+				"runtime TypeScript parse/bind/transpile in product runtime source",
+			) && Each.contains(
+				"Element/Mountain/Configuration/Source/Runtime/App.rs:2",
+			)
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("runtime TypeScript compile/parse in client module")
+				&& Each.contains(
+					"Element/Sky/Source/Runtime/App.ts:1 typescript import",
+				)
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("runtime TypeScript compile/parse in client module")
+				&& Each.contains(
+					"Element/Sky/Source/Runtime/App.ts:2 ts.transpile",
+				)
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		!Errors.iter().any(|Each| {
+			Each.contains("Runtime/Test.rs")
+				|| Each.contains("App.test.ts")
+				|| Each.contains("Clean.ts")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Warning
+				&& Each.Check
+					== "TypeScript parser crate in Mountain runtime dependency closure"
+				&& Each.Detail.contains("Syntactic <- Mountain -> Syntactic")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Warning
+				&& Each.Check == "debug-host runtime TypeScript bind"
+				&& Each.Detail.contains("Binary/Host/Debug/Probe.rs:2")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Warning
+				&& Each.Check == "runtime TypeScript bind wrapper"
+				&& Each.Detail.contains("Library/Script.rs:2")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Warning
+				&& Each.Check
+					== "TypeScript parser/transpiler in runtime dependencies"
+				&& Each.Detail.contains(
+					"Element/Sky/package.json: 'typescript' is a runtime dependency",
+				)
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions() {
+	use Check::Shared_Framework::{Baseline_Relative, Ratchet_Rules, Run};
+
+	let Fixture = Scratch("shared-framework");
+
+	let mut Rules = serde_json::Map::new();
+
+	for (ID, ..) in Ratchet_Rules {
+		Rules.insert((*ID).to_string(), serde_json::json!(0));
+	}
+
+	let Baseline = serde_json::json!({
+		"Rules": serde_json::Value::Object(Rules),
+		"Schema": 1
+	});
+
+	Write_Fixture(
+		&Fixture,
+		Baseline_Relative,
+		&serde_json::to_string(&Baseline).expect("baseline json"),
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Rest/Configuration/Source/Rewrite/Shapes/Payload/Table/Payload_Table.rs",
+		"pub(crate) const Disabled:&[&str] = &[\"PartZIndex\"];\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Leak.rs",
+		"pub fn Leak() {\n\tlet _ = reqwest::Client::new();\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Ignored.rs",
+		"#[cfg(test)]\nmod Test {\n\tfn Leak() {\n\t\tlet _ = reqwest::Client::new();\n\t}\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Leak_Test.rs",
+		"pub fn Leak() {\n\tlet _ = reqwest::Client::new();\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Note.md",
+		"Legacy data lives in ~/.fcd/cache.\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Sample/Cargo.toml",
+		"[package]\nname = \"Sample\"\n\n[dependencies]\nCommon = { path = \"Element/Common\" }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Cargo.toml",
+		"[workspace]\nmembers = []\n\n[workspace.dependencies]\nCommon = { path = \"Element/Common\" }\n",
+	);
+
+	Write_Fixture(&Fixture, "Element/Sample/package.json", "{\n");
+
+	Write_Fixture(
+		&Fixture,
+		".config/land/generated/Sample/Out.ts",
+		"export const Out = 1; // TODO placeholder\n",
+	);
+
+	let Outcome = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	});
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains(".fcd reintroduced")
+				&& Each.contains("Element/Sample/Source/Note.md:1")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("ratchet reqwest_client_new regressed")
+				&& Each.contains("1 occurrence(s) > baseline 0")
+				&& Each.contains("Element/Sample/Source/Leak.rs:2")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		!Errors.iter().any(|Each| {
+			Each.contains("Ignored.rs") || Each.contains("Leak_Test.rs")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Substrate -> Element dependency")
+				&& Each.contains("Substrate/Sample/Cargo.toml")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("invalid JSON manifest")
+				&& Each.contains("Element/Sample/package.json")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("placeholder in generated artifact")
+				&& Each.contains(".config/land/generated/Sample/Out.ts")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check
+					== "PartZIndex remains in the disabled payload rewrite list"
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check == "ratchet hex_outside_hosted unchanged (0)"
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn shared_framework_update_baseline_locks_in_the_measured_counts() {
+	use Check::Shared_Framework::{Baseline_Relative, Run};
+
+	let Fixture = Scratch("shared-framework-update");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Rest/Configuration/Source/Rewrite/Shapes/Payload/Table/Payload_Table.rs",
+		"pub(crate) const Disabled:&[&str] = &[\"PartZIndex\"];\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Leak.rs",
+		"pub fn Leak() {\n\tlet _ = reqwest::Client::new();\n}\n",
+	);
+
+	let Updated = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		Update_Baseline:true,
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Updated.Counts().Error, 0, "{:?}", Updated.Results);
+
+	assert!(
+		Updated.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Info
+				&& Each.Check == "baseline updated"
+				&& Each.Detail == Baseline_Relative
+		}),
+		"{:?}",
+		Updated.Results
+	);
+
+	let Baseline:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Fixture.join(Baseline_Relative))
+			.expect("baseline written"),
+	)
+	.expect("baseline json");
+
+	assert_eq!(Baseline["Rules"]["reqwest_client_new"].as_u64(), Some(1));
+
+	let Checked = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Checked.Counts().Error, 0, "{:?}", Checked.Results);
+
+	assert!(
+		Checked.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check == "ratchet reqwest_client_new unchanged (1)"
+		}),
+		"{:?}",
+		Checked.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
+	use Check::Inventory_Drift::Run;
+
+	let Fixture = Scratch("inventory-drift");
+
+	let Swallow = "Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs";
+
+	let Graph = "Element/Wind/Source/Transport/Generated/DispatchGraph.ts";
+
+	Write_Fixture(
+		&Fixture,
+		Swallow,
+		"pub const Const:&[(&str, &str, &str)] = &[\n\t(\"statusbar:set\", \"Native\", \"Wind\"),\n\t(\"telemetry:*\", \"Discard\", \"Wind\"),\n];\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		Graph,
+		"export const Rows = [\n\t{\"Key\":\"Swallow/statusbar:set\",\"Method\":\"statusbar:set\",\"Swallow\":\"SWALLOW:Wind\"},\n\t{\"Key\":\"Swallow/telemetry:*\",\"Method\":\"telemetry:*\",\"Swallow\":\"DISCARD:Wind\"},\n];\n",
+	);
+
+	let Shared = "Element/Maintain/Configuration/Source/Runtime/Walk/Skip";
+
+	Write_Fixture(
+		&Fixture,
+		&format!("{Shared}/Build.rs"),
+		"pub const Const:&[&str] = &[\"alpha\", \"beta\"];\n",
+	);
+
+	for Leaf in ["Dependency.rs", "Generated.rs", "Cache.rs"] {
+		Write_Fixture(
+			&Fixture,
+			&format!("{Shared}/{Leaf}"),
+			"pub const Const:&[&str] = &[];\n",
+		);
+	}
+
+	let Lists = [
+		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
+		"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
+		"Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs",
+	];
+
+	for List in Lists {
+		Write_Fixture(
+			&Fixture,
+			List,
+			"pub const Const:&[&str] = &[\"alpha\", \"beta\"];\n",
+		);
+	}
+
+	let Validate_Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Validate_Options);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check == "swallow-map"
+				&& Each.Detail.contains("2 declared Common Route::Swallow rows")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		!Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error && Each.Check == "swallow-map"
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		!Outcome.Results.iter().any(|Each| Each.Check == "directory-fence"),
+		"{:?}",
+		Outcome.Results
+	);
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check == "directory-fence-shared"
+				&& Each.Detail.contains("2 directory names")
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	Write_Fixture(
+		&Fixture,
+		Graph,
+		"export const Rows = [\n\t{\"Key\":\"Swallow/statusbar:set\",\"Method\":\"statusbar:set\",\"Swallow\":\"SWALLOW:Wind\"},\n];\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		Lists[0],
+		"pub const Const:&[&str] = &[\"alpha\"];\n",
+	);
+
+	let Drift = Run(&Validate_Options);
+
+	let Errors:Vec<String> = Drift
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("swallow-map")
+				&& Each.contains(
+					"stale DispatchGraph swallow policy: missing telemetry:* -> SWALLOW/Wind",
+				)
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Drift.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Warning
+				&& Each.Check == "directory-fence"
+				&& Each.Detail.contains(
+					"Gate/Shell/Skip.rs drifts from Runtime/Walk/Skip: missing [beta]; extra []",
+				)
+		}),
+
+		"{:?}",
+
+		Drift.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn defines_flags_forbidden_client_env_reads_and_missing_define_owners() {
+	use Check::Defines::Run;
+
+	let Fixture = Scratch("defines");
+
+	let Real_Table = std::fs::read_to_string(Root().join(
+		"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+	))
+	.expect("real define table");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+		&Real_Table,
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Runtime/Bad.ts",
+		"export const One = process.env.LAND_ONE;\nexport const Two = import.meta.env.LAND_TWO;\nexport const Three = globalThis.__LandTiers;\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Runtime/Ok.ts",
+		"export const Ok = import.meta.env.DEV;\n",
+	);
+
+	let Outcome = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	});
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("read Wind Defines.ts")
+				&& Each.contains(
+					"Element/Wind/Source/Configuration/Defines.ts is missing",
+				)
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("read Sky astro.config.ts")
+				&& Each.contains("Element/Sky/astro.config.ts is missing")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("client runtime env access")
+
+				&& Each.contains(
+					"Element/Sky/Source/Runtime/Bad.ts:1 process.env read in a client runtime module",
+				)
+		}),
+
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("client runtime env access")
+
+				&& Each.contains(
+					"Element/Sky/Source/Runtime/Bad.ts:2 import.meta.env.LAND_TWO is not a build-time define",
+				)
+		}),
+
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("ungated __LandTiers runtime read")
+				&& Each.contains("Element/Sky/Source/Runtime/Bad.ts:3")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(!Errors.iter().any(|Each| Each.contains("Ok.ts")), "{Errors:?}");
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn bundle_dce_flags_markers_and_budgets_in_built_assets() {
+	use Check::Bundle_DCE::Run;
+
+	let Fixture = Scratch("bundle-dce");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Target/Static/App.js",
+		"console.log(process.env.LAND);\nconst Value = import.meta.env.LAND;\n",
+	);
+
+	let Default = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Default.Counts().Error, 0, "{:?}", Default.Results);
+
+	assert!(
+		Default.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Warning
+				&& Each.Check
+					== "DCE marker survives in bundle (may be a debug build)"
+				&& Each.Detail.contains("process_env_in_client")
+		}),
+		"{:?}",
+		Default.Results
+	);
+
+	assert!(
+		Default.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Warning
+				&& Each.Check
+					== "DCE marker survives in bundle (may be a debug build)"
+				&& Each.Detail.contains("unresolved_import_meta_env")
+		}),
+		"{:?}",
+		Default.Results
+	);
+
+	let Strict = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		Strict:true,
+		Max_Total_Bytes:Some(String::from("1")),
+		Max_File_Bytes:Some(String::from("1")),
+		..Options::Struct::default()
+	});
+
+	let Errors:Vec<String> = Strict
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("bundle total budget")
+				&& Each.contains("> budget 1 bytes")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("bundle per-file budget")
+				&& Each.contains("Element/Sky/Target/Static/App.js")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("DCE marker survives in bundle")
+				&& Each.contains("process_env_in_client")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("DCE marker survives in bundle")
+				&& Each.contains("unresolved_import_meta_env")
+		}),
+		"{Errors:?}"
+	);
+
+	let Required = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		Dir:Some(String::from("Element/Missing/Static")),
+		Require:true,
+		..Options::Struct::default()
+	});
+
+	assert!(
+		Required.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& Each.Check == "built Sky/Rest Static output"
+				&& Each.Detail.contains("--Require was set")
+		}),
+		"{:?}",
+		Required.Results
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);

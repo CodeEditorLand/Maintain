@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: the `ExtHost*` proxy rows (`ID`, `Interface`) and the
-//!   `ExtHost*` interface shape rows (`Name`, `$` method names) selected from
-//!   the Rest `Store::Contract::Proxy` and `Store::Contract::Schema` rows.
+//! - `Struct`: the `ExtHost*` proxy rows (`ID`, `Interface`) and the `ExtHost*`
+//!   interface shape rows (`Name`, `$` method names) selected from the Rest
+//!   `Store::Contract::Proxy` and `Store::Contract::Schema` rows.
 //! - `Fn(Proxies, Schemas) -> Struct`: select the proxy rows whose `ID` starts
 //!   with `ExtHost`, and the interface rows of
 //!   `vs/workbench/api/common/extHost.protocol.ts` whose `Name` starts with

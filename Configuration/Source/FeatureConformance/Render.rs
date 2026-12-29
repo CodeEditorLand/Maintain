@@ -96,13 +96,29 @@ pub fn Baseline_Projection(Baseline:&BaselineModel) -> String {
 
 	Out.push_str("pub const Present: bool = true;\n\n");
 
-	let _ = writeln!(Out, "pub const Schema: &str = {};\n", Quote(&Baseline.Schema));
+	let _ = writeln!(
+		Out,
+		"pub const Schema: &str = {};\n",
+		Quote(&Baseline.Schema)
+	);
 
-	let _ = writeln!(Out, "pub const Domain: &str = {};\n", Quote(&Baseline.Domain));
+	let _ = writeln!(
+		Out,
+		"pub const Domain: &str = {};\n",
+		Quote(&Baseline.Domain)
+	);
 
-	let _ = writeln!(Out, "pub const Version: &str = {};\n", Quote(&Baseline.Version));
+	let _ = writeln!(
+		Out,
+		"pub const Version: &str = {};\n",
+		Quote(&Baseline.Version)
+	);
 
-	let _ = writeln!(Out, "pub const Digest: &str = {};\n", Quote(&Baseline.Digest));
+	let _ = writeln!(
+		Out,
+		"pub const Digest: &str = {};\n",
+		Quote(&Baseline.Digest)
+	);
 
 	Out.push_str(
 		"pub static Cells: &[(&str, &str, Plan, Flavor, &str, &str, &str)] = &[\n",

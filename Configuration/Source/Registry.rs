@@ -1333,9 +1333,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Water/Target/RouteState.json",
 			],
 
-			Outputs:&[
-				"Element/Cocoon/Configuration/Generated/MainContext.ts",
-			],
+			Outputs:&["Element/Cocoon/Configuration/Generated/MainContext.ts"],
 
 			Renderer:"tsrs",
 

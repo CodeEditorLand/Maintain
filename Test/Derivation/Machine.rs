@@ -670,13 +670,21 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	assert_eq!(First.Value.Manifest_Digest.len(), 64);
 
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let Stored_Rows = ::Store::Derived::Read::Fn(
 		&Store_Path,
 		::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 	)
-	.expect("typed conformance rows");
+	.unwrap_or_else(|Why| {
+		panic!(
+			"typed conformance rows in {}: {Why}; run the gated export \
+			 `{}`",
+			Store_Path.display(),
+			LibraryMaintain::Derivation::Conformance::Manifest_Refresh_Command
+		)
+	});
 
 	let Encoded:Vec<(String, Vec<u8>)> = Stored_Rows
 		.iter()
@@ -937,13 +945,9 @@ fn Conformance_Manifest() -> serde_json::Value {
 fn Row_Column(
 	Name:&str,
 
-	Value: ::Store::Derived::Value::Enum,
+	Value:::Store::Derived::Value::Enum,
 ) -> ::Store::Derived::Column::Type {
-	::Store::Derived::Column::Type {
-		Name:Name.to_string(),
-
-		Value,
-	}
+	::Store::Derived::Column::Type { Name:Name.to_string(), Value }
 }
 
 fn Row_Text(Name:&str, Value:&str) -> ::Store::Derived::Column::Type {
@@ -984,46 +988,36 @@ fn Conformance_Rows(
 		let Family = Entry["family"].as_str().expect("family").to_string();
 
 		Rows.push(::Store::Derived::Row::Type {
-			Kind: ::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+			Kind:::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 
 			Key:format!("Certificate/{Surface}\u{1f}{Family}"),
 
 			Values:vec![
 				Row_Text("Family", &Family),
-
 				Row_Text(
 					"Fidelity",
 					Entry["fidelity"].as_str().expect("fidelity"),
 				),
-
 				Row_Text("Oracle", Entry["oracle"].as_str().expect("oracle")),
-
 				Row_Text("Suite", Entry["suite"].as_str().expect("suite")),
-
 				Row_Text("Surface", &Surface),
-
 				Row_Flag("Exact", Entry["exact"].as_bool().expect("exact")),
-
 				Row_Unsigned(
 					"Checks",
 					Entry["checks"].as_u64().expect("checks"),
 				),
-
 				Row_Unsigned(
 					"Passed",
 					Entry["passed"].as_u64().expect("passed"),
 				),
-
 				Row_Unsigned(
 					"Failed",
 					Entry["failed"].as_u64().expect("failed"),
 				),
-
 				Row_Unsigned(
 					"Unsupported",
 					Entry["unsupported"].as_u64().expect("unsupported"),
 				),
-
 				Row_Unsigned("Gaps", Entry["gaps"].as_u64().expect("gaps")),
 			],
 
@@ -1040,7 +1034,7 @@ fn Conformance_Rows(
 	let Counts = &Manifest["counts"];
 
 	Rows.push(::Store::Derived::Row::Type {
-		Kind: ::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+		Kind:::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 
 		Key:String::from(LibraryMaintain::Derivation::Conformance::Summary_Key),
 
@@ -1049,58 +1043,43 @@ fn Conformance_Rows(
 				"CertificateCount",
 				Counts["certificates"].as_u64().expect("certificates"),
 			),
-
 			Row_Unsigned("Checks", Report["checks"].as_u64().expect("checks")),
-
 			Row_Flag("Exact", Report["exact"].as_bool().expect("exact")),
-
 			Row_Unsigned(
 				"ExactCertificateCount",
 				Counts["exactCertificates"]
 					.as_u64()
 					.expect("exactCertificates"),
 			),
-
 			Row_Unsigned(
 				"ExactSurfaceCount",
 				Counts["exactSurfaces"].as_u64().expect("exactSurfaces"),
 			),
-
 			Row_List(
 				"ExactSurfaces",
 				Manifest_Strings(&Manifest["exactSurfaces"]),
 			),
-
 			Row_Unsigned("Failed", Report["failed"].as_u64().expect("failed")),
-
 			Row_List("Families", Manifest_Strings(&Manifest["families"])),
-
 			Row_Unsigned(
 				"FamilyCount",
 				Counts["families"].as_u64().expect("families"),
 			),
-
 			Row_Text(
 				"Fidelity",
 				Report["fidelity"].as_str().expect("fidelity"),
 			),
-
 			Row_Unsigned("Gaps", Report["gaps"].as_u64().expect("gaps")),
-
 			Row_Text(
 				"Generator",
 				Manifest["generator"].as_str().expect("generator"),
 			),
-
 			Row_Unsigned("Passed", Report["passed"].as_u64().expect("passed")),
-
 			Row_Unsigned(
 				"SchemaVersion",
 				Manifest["schemaVersion"].as_u64().expect("schemaVersion"),
 			),
-
 			Row_Unsigned("Suites", Report["suites"].as_u64().expect("suites")),
-
 			Row_Unsigned(
 				"Unsupported",
 				Report["unsupported"].as_u64().expect("unsupported"),
@@ -1118,7 +1097,8 @@ fn Conformance_Rows(
 }
 
 fn Write_Conformance_Rows(Root:&Path, Manifest:&serde_json::Value) {
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if let Some(Parent) = Store_Path.parent() {
 		std::fs::create_dir_all(Parent).expect("fixture store directory");

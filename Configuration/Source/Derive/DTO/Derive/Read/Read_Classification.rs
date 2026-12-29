@@ -17,7 +17,7 @@
 /// Returns a refusal when the typed tables cannot be read.
 pub fn Fn(_LandRoot:&Path) -> Result<Classification, String> {
 	Ok(Classification {
-		Schema:Schema,
+		Schema,
 		Mapped:Mapped_Table.to_vec(),
 		Pending:Pending_Table.to_vec(),
 		Allow:Allow_Table.to_vec(),
@@ -27,8 +27,8 @@ pub fn Fn(_LandRoot:&Path) -> Result<Classification, String> {
 use std::path::Path;
 
 use crate::Derive::DTO::Manifest::{
-	Allow::{Const as Allow_Table, Struct as Allow},
+	Allow::Const as Allow_Table,
 	Classification::{Schema, Struct as Classification},
-	Mapped::{Const as Mapped_Table, Struct as Mapped},
-	Pending::{Const as Pending_Table, Struct as Pending},
+	Mapped::Const as Mapped_Table,
+	Pending::Const as Pending_Table,
 };

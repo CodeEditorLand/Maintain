@@ -27,9 +27,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		&[],
 		&Context.Config,
 	)
-	.map_err(|Why| {
-		format!("package plan for {}: {Why}", Context.Profile)
-	})?;
+	.map_err(|Why| format!("package plan for {}: {Why}", Context.Profile))?;
 
 	let Staged = crate::Build::Package::Stage::Stage_Package(
 		&Context.Root,

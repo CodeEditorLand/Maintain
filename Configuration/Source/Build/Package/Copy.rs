@@ -10,8 +10,8 @@
 //!   - remove only the package's own manifest files (`BUILD.json`,
 //!     `SHA256SUMS.txt`) and its `app/` tree, never the package root;
 //!   - stage the new tree in a unique sibling `app.staging-<id>` directory and
-//!     swap it into `app/` only after every source was copied, so a refused copy
-//!     leaves the previous `app/` intact;
+//!     swap it into `app/` only after every source was copied, so a refused
+//!     copy leaves the previous `app/` intact;
 //!   - Tauri: copy the executable (`Executable_Path`, or the plan target
 //!     directory plus the executable name) to `app/<exe.name>`, the node
 //!     executable to `app/<node.name>`, and every resource-map source (relative
@@ -144,8 +144,9 @@ fn Copy_Content(
 			let Executable_Path = match &Source.Executable_Path {
 				Some(Path) => PathBuf::from(Path),
 
-				None => PathBuf::from(&Source.Target_Dir)
-					.join(&Executable.Name),
+				None => {
+					PathBuf::from(&Source.Target_Dir).join(&Executable.Name)
+				},
 			};
 
 			Copy_File_Checked(
@@ -183,12 +184,13 @@ fn Copy_Content(
 
 				let From = Base.join(Key);
 
-				let From_Full = std::fs::canonicalize(&From).map_err(|Why| {
-					format!(
-						"package resource source {} for key `{Key}`: {Why}",
-						From.display()
-					)
-				})?;
+				let From_Full =
+					std::fs::canonicalize(&From).map_err(|Why| {
+						format!(
+							"package resource source {} for key `{Key}`: {Why}",
+							From.display()
+						)
+					})?;
 
 				if !From_Full.starts_with(Root_Full) {
 					return Err(format!(
@@ -239,10 +241,7 @@ fn Copy_Content(
 /// Copy one file, refusing a missing source by path.
 fn Copy_File_Checked(From:&Path, To:&Path, Label:&str) -> Result<(), String> {
 	if !From.is_file() {
-		return Err(format!(
-			"package {Label} is missing: {}",
-			From.display()
-		));
+		return Err(format!("package {Label} is missing: {}", From.display()));
 	}
 
 	Hosted::File::Copy::Fn(From, To)
@@ -277,9 +276,9 @@ fn Copy_Tree(
 
 		let mut Entries:Vec<PathBuf> = Vec::new();
 
-		for Entry in std::fs::read_dir(From)
-			.map_err(|Why| format!("read directory {}: {Why}", From.display()))?
-		{
+		for Entry in std::fs::read_dir(From).map_err(|Why| {
+			format!("read directory {}: {Why}", From.display())
+		})? {
 			let Entry = Entry.map_err(|Why| {
 				format!("read directory {}: {Why}", From.display())
 			})?;
@@ -311,7 +310,10 @@ fn Copy_Tree(
 }
 
 /// Validate and join one mapped destination under the staging app root.
-fn Destination_Under(Staging:&Path, Destination:&str) -> Result<PathBuf, String> {
+fn Destination_Under(
+	Staging:&Path,
+	Destination:&str,
+) -> Result<PathBuf, String> {
 	let Relative = Safe_Relative(Destination)?;
 
 	let Full = Staging.join(&Relative);
@@ -374,13 +376,17 @@ fn Safe_Name(Name:&str, Label:&str) -> Result<(), String> {
 /// Remove one regular file when present, refusing a directory or link.
 fn Remove_File(At:&Path) -> Result<(), String> {
 	match std::fs::symlink_metadata(At) {
-		Ok(Meta) if Meta.is_file() => std::fs::remove_file(At)
-			.map_err(|Why| format!("remove {}: {Why}", At.display())),
+		Ok(Meta) if Meta.is_file() => {
+			std::fs::remove_file(At)
+				.map_err(|Why| format!("remove {}: {Why}", At.display()))
+		},
 
-		Ok(_) => Err(format!(
-			"refuse to remove non-file package path {}",
-			At.display()
-		)),
+		Ok(_) => {
+			Err(format!(
+				"refuse to remove non-file package path {}",
+				At.display()
+			))
+		},
 
 		Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => Ok(()),
 

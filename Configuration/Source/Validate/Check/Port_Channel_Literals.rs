@@ -227,9 +227,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					);
 
 				Hits.retain(|(Line, _)| {
-					!Test_Ranges.iter().any(|(Start, End)| {
-						*Line >= *Start && *Line <= *End
-					})
+					!Test_Ranges
+						.iter()
+						.any(|(Start, End)| *Line >= *Start && *Line <= *End)
 				});
 			}
 

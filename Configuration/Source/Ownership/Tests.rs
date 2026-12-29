@@ -563,7 +563,7 @@ fn Ratchet_Is_Sorted_Unique_And_Shrink_Only() {
 }
 
 const INTERNAL_JSON_PATH:&str =
-	"Element/Sky/Source/Generated/Internal.json";
+	"Element/Common/Configuration/Source/Generated/Internal.json";
 
 /// One declared internal JSON output fixture; it must now block because the
 /// shrink-only ratchet is empty.
@@ -581,8 +581,5 @@ fn Declared_JSON(Fixture:&Fixture) {
 		"pub fn Run() {}\n",
 	);
 
-	Fixture.Write(
-		INTERNAL_JSON_PATH,
-		"{}\n",
-	);
+	Fixture.Write(INTERNAL_JSON_PATH, "{}\n");
 }

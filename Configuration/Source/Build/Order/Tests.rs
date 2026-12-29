@@ -103,10 +103,7 @@ fn Stages_Derive_Export_And_Legacy_Order_From_Declarations() {
 	let Legacy_IDs:Vec<&str> =
 		Legacy.iter().map(|Each| Each.ID.as_str()).collect();
 
-	assert_eq!(
-		Legacy_IDs,
-		vec!["prepare", "execute", "size", "package"]
-	);
+	assert_eq!(Legacy_IDs, vec!["prepare", "execute", "size", "package"]);
 
 	assert_eq!(Legacy[1].Depends_On, vec![String::from("prepare")]);
 

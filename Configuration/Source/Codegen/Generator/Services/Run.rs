@@ -21,8 +21,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not extract new fact rows from upstream; the typed manifest names
-//!   the rows Rest already generated.
+//! - Does not extract new fact rows from upstream; the typed manifest names the
+//!   rows Rest already generated.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
 //! - The committed `Services.d.ts` predates the OXC `Module` codegen format:

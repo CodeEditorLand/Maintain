@@ -11,8 +11,8 @@
 //!   `Configuration/Generated`.
 //! - `ElementSummary::Struct`: `Passed` is true when the Element declares its
 //!   plane and carries no forbidden artifacts.
-//! - `Check_Manifest::Fn(Land_Root, Generated, Out)`: audits one
-//!   Element's generated tree against its typed emit state rows.
+//! - `Check_Manifest::Fn(Land_Root, Generated, Out)`: audits one Element's
+//!   generated tree against its typed emit state rows.
 //! - `Generated_Root::Fn(Entry, Name)`: the generated tree audited for one
 //!   Element.
 //!

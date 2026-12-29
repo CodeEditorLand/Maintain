@@ -48,7 +48,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	};
 
 	match crate::Codegen::Generator::MainThreadProtocolInference::Infer(
-		&Root, &Facts, &Policy::Authored,
+		&Root,
+		&Facts,
+		&Policy::Authored,
 	) {
 		Err(Error) => Output.Error("policy inference", &Error),
 
@@ -104,5 +106,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	Output
 }
 
-use crate::Codegen::Generator::MainThreadProtocol::Policy;
-use crate::Validate::{Options, Report};
+use crate::{
+	Codegen::Generator::MainThreadProtocol::Policy,
+	Validate::{Options, Report},
+};

@@ -7,10 +7,11 @@
 //!   `Common::Transport::Manifest::Validate::Manifest`, project every entry
 //!   through `Derive::Transport::Project::DispatchGraph::Fn` into one typed
 //!   dispatch row, render the Rust manifest and both dispatch files, and write
-//!   each through `Codegen::Engine::Emit::Write` only when its bytes differ
-//!   and `DryRun` is false; return whether any file changed. The manifest is
-//!   emitted as `Element/Mountain/Configuration/Generated/Transport/Manifest.rs`
-//!   and the dispatch graph is emitted as
+//!   each through `Codegen::Engine::Emit::Write` only when its bytes differ and
+//!   `DryRun` is false; return whether any file changed. The manifest is
+//!   emitted as
+//!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` and the
+//!   dispatch graph is emitted as
 //!   `Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs` and
 //!   `Element/Wind/Source/Transport/Generated/DispatchGraph.ts`.
 //! - `MUST` refuse an unclassified dispatch route: the projection errors on an
@@ -116,9 +117,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		None,
 	)?;
 
-	Ok(RustEmit.Changed
-		|| DispatchRustEmit.Changed
-		|| DispatchTsEmit.Changed)
+	Ok(RustEmit.Changed || DispatchRustEmit.Changed || DispatchTsEmit.Changed)
 }
 
 use std::path::Path;

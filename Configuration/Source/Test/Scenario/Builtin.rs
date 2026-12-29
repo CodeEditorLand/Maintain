@@ -125,9 +125,7 @@ pub fn Text(ID:&str) -> Option<&'static str> {
 			Some(CONFORMANCE_SESSION_SCOPE_RESTART)
 		},
 
-		"conformance-package-binding" => {
-			Some(CONFORMANCE_PACKAGE_BINDING)
-		},
+		"conformance-package-binding" => Some(CONFORMANCE_PACKAGE_BINDING),
 
 		_ => None,
 	}

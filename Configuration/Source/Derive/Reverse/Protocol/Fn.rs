@@ -47,6 +47,7 @@ pub fn Fn(
 			None => {
 				Errors.push(format!(
 					"proxy `{}` names interface `{}` absent from the Store::Contract::Schema rows",
+
 					Each.ID, Each.Interface
 				));
 

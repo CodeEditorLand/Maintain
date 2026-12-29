@@ -16,8 +16,8 @@
 //! - `Fingerprint` folds the canonical domain identity and every direct input
 //!   file: the typed DTO manifest owner sources, every family's declared
 //!   `Source` file and every file below the sibling `<stem>/` module directory
-//!   the `syn` walk can reach, the `Contract/**` typed schema/renderer sources, the
-//!   `Contract::Facts::Inputs` and `Contract::Families::Definition::Inputs`
+//!   the `syn` walk can reach, the `Contract/**` typed schema/renderer sources,
+//!   the `Contract::Facts::Inputs` and `Contract::Families::Definition::Inputs`
 //!   pinned upstream/Rust/Mountain sources. Absolute roots never enter the key.
 //! - `Derive` is read-only: it calls the single `Derive::DTO` implementation
 //!   (`Derive::DTO::Derive::Surface::Fn`), renders each family through

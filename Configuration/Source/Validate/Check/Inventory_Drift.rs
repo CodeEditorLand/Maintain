@@ -1081,8 +1081,4 @@ fn Read_Quoted(Text:&str) -> Vec<String> {
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use crate::Validate::{
-	Options,
-	Report,
-	Repository::Read_Text,
-};
+use crate::Validate::{Options, Report, Repository::Read_Text};

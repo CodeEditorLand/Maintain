@@ -182,7 +182,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	let mut HandlerWires:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &HandlersRegistry {
-		let FunctionName = Each.get("FunctionName").cloned().unwrap_or_default();
+		let FunctionName =
+			Each.get("FunctionName").cloned().unwrap_or_default();
 
 		let WireName = Each.get("WireName").cloned().unwrap_or_default();
 
@@ -1395,9 +1396,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Role:format!(
 				"{} valid route rows ({} total, {} invalid).",
-				RouteRows,
-				RouteTotal,
-				RouteInvalid,
+				RouteRows, RouteTotal, RouteInvalid,
 			),
 		},
 		Source {
@@ -2813,7 +2812,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 			String::from(
 				"Re-read Maintain/Model/Generation.json, \
-				 Common and Mountain DTO manifests, \
+				 the typed Common and Mountain DTO manifest tables, \
 				 Mountain/Configuration/Generated/Transport/Manifest.rs and the \
 				 Vine/Cocoon/Wind route tables.",
 			),

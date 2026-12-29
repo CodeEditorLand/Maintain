@@ -11,7 +11,8 @@
 //! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
 //!   contract.
 
-/// The reason literal when one call is a `Discard::Ack::Fn(Reason::Struct::New("..."))`.
+/// The reason literal when one call is a
+/// `Discard::Ack::Fn(Reason::Struct::New("..."))`.
 pub(crate) fn Fn(Node:&syn::ExprCall) -> Option<String> {
 	let Func = match &*Node.func {
 		syn::Expr::Path(Value) => &Value.path,

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Workspace::Create(Root, Name)` / `Workspace::Create_With(Root, Options)`:
-//!   creates one isolated workspace directory under `Root` with a modified
-//!   file (`src/app.js` by default) and an untracked file
+//!   creates one isolated workspace directory under `Root` with a modified file
+//!   (`src/app.js` by default) and an untracked file
 //!   (`notes/untracked-note.txt` by default), matching the production-parity
 //!   expected changed files; `Options` carries the fixture shape and seeded
 //!   content; `Dispose` (and `Drop`) removes the directory tree.
@@ -127,23 +127,15 @@ impl Workspace {
 			})?;
 		}
 
-		std::fs::write(
-			&Modified,
-			&Options.Modified_Content,
-		)
-		.map_err(|Error| format!("fixture {}: {Error}", Modified.display()))?;
+		std::fs::write(&Modified, &Options.Modified_Content).map_err(
+			|Error| format!("fixture {}: {Error}", Modified.display()),
+		)?;
 
-		std::fs::write(&Untracked, &Options.Untracked_Content).map_err(|Error| {
-			format!("fixture {}: {Error}", Untracked.display())
-		})?;
+		std::fs::write(&Untracked, &Options.Untracked_Content).map_err(
+			|Error| format!("fixture {}: {Error}", Untracked.display()),
+		)?;
 
-		Ok(Self {
-			Path:Directory,
-
-			Name:Options.Name.clone(),
-
-			Disposed:false,
-		})
+		Ok(Self { Path:Directory, Name:Options.Name.clone(), Disposed:false })
 	}
 
 	/// The fixture directory.

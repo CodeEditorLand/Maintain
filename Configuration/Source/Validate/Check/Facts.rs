@@ -18,8 +18,8 @@
 //!     `Rest::Fact::Upstream::Contribution::Projection` derivation from the
 //!     current contribution, command, menu, keybinding and route rows.
 //!   - `configuration-model`: `ConfigurationModel.rs` equals a fresh
-//!     `Rest::Fact::Upstream::Contribution::ConfigurationModel` derivation
-//!     from the current contribution rows.
+//!     `Rest::Fact::Upstream::Contribution::ConfigurationModel` derivation from
+//!     the current contribution rows.
 //!   - Emits one `Error` row per problem plus one `regenerate` row with the
 //!     exact regeneration instruction; emits a single `Pass` row when fresh.
 //! - `MUST` be read-only: never writes, never runs Rest and never invokes the
@@ -393,7 +393,9 @@ mod Tests {
 		}));
 
 		std::fs::write(
-			Root.join("Element/Rest/Configuration/Generated/ConfigurationModel.rs"),
+			Root.join(
+				"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
+			),
 			"stale",
 		)
 		.expect("write stale configuration model");

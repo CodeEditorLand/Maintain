@@ -553,3 +553,62 @@ fn canonical_and_pretty_json_are_sorted_key_deterministic() {
 		"ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
 	);
 }
+
+#[test]
+fn knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts()
+{
+	use LibraryMaintain::Validate::{Check, Options, Report};
+
+	let Fixture = std::env::temp_dir().join(format!(
+		"land-knowledge-dce-validator-{}-{}",
+		std::process::id(),
+		std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|Each| Each.as_nanos())
+			.unwrap_or(0)
+	));
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+
+	std::fs::create_dir_all(&Fixture).expect("fixture root");
+
+	let Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Empty = Check::Knowledge_DCE_Parity::Run(&Options);
+
+	assert_eq!(Empty.Counts().Error, 0, "{:?}", Empty.Results);
+
+	assert!(
+		Empty.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Info
+				&& Each.Check == "knowledge-DCE artifacts"
+				&& Each.Detail.contains("skipped")
+		}),
+		"{:?}",
+		Empty.Results
+	);
+
+	let Directory = Fixture.join(".config/land/generated/knowledge-dce");
+
+	std::fs::create_dir_all(&Directory).expect("knowledge-dce directory");
+
+	std::fs::write(Directory.join("Certificate.json"), "{}\n")
+		.expect("certificate fixture");
+
+	let Partial = Check::Knowledge_DCE_Parity::Run(&Options);
+
+	assert!(
+		Partial.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Error
+				&& Each.Check == "knowledge-DCE artifacts complete"
+				&& Each.Detail.contains("must both exist")
+		}),
+		"{:?}",
+		Partial.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}

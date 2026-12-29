@@ -299,10 +299,7 @@ pub fn Fn(
 				| "Write"
 		);
 
-		if matches!(
-			Name.as_str(),
-			"Emit" | "Cocoon" | "Vine" | "SurfaceTree"
-		) {
+		if matches!(Name.as_str(), "Emit" | "Cocoon" | "Vine" | "SurfaceTree") {
 			let Producer = "Water";
 
 			let Source = match Name.as_str() {

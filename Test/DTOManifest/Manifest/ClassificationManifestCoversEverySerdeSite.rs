@@ -22,8 +22,11 @@ fn Fn() {
 		assert!(!Each.Mode.is_empty(), "mapped Mode is non-empty");
 
 		assert!(
-			Seen.insert((Each.Path.to_string(), Each.Struct.to_string()), "Mapped")
-				.is_none(),
+			Seen.insert(
+				(Each.Path.to_string(), Each.Struct.to_string()),
+				"Mapped"
+			)
+			.is_none(),
 			"duplicate DTO site: {}::{}",
 			Each.Path,
 			Each.Struct
@@ -42,8 +45,11 @@ fn Fn() {
 		assert!(!Each.Owner.is_empty(), "pending Owner is non-empty");
 
 		assert!(
-			Seen.insert((Each.Path.to_string(), Each.Struct.to_string()), "Pending")
-				.is_none(),
+			Seen.insert(
+				(Each.Path.to_string(), Each.Struct.to_string()),
+				"Pending"
+			)
+			.is_none(),
 			"duplicate DTO site: {}::{}",
 			Each.Path,
 			Each.Struct
@@ -58,8 +64,11 @@ fn Fn() {
 		assert!(!Each.Reason.is_empty(), "allow Reason is non-empty");
 
 		assert!(
-			Seen.insert((Each.Path.to_string(), Each.Struct.to_string()), "Allow")
-				.is_none(),
+			Seen.insert(
+				(Each.Path.to_string(), Each.Struct.to_string()),
+				"Allow"
+			)
+			.is_none(),
 			"duplicate DTO site: {}::{}",
 			Each.Path,
 			Each.Struct

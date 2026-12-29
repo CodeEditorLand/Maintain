@@ -17,8 +17,8 @@
 //!   every value resolves against the strict vocabulary; the two Diagnostics
 //!   wires are exact `EffectClaims` rows and `Config::KnownDangling` is empty;
 //!   the unresolved and dangling lists are printed, never hidden.
-//! - The five unresolved keys are verified legacy/upstream-only spellings:
-//!   the Rest protocol facts (`Store::Contract::Proxy`/`Store::Contract::Schema`
+//! - The five unresolved keys are verified legacy/upstream-only spellings: the
+//!   Rest protocol facts (`Store::Contract::Proxy`/`Store::Contract::Schema`
 //!   rows in `Target/Knowledge.redb`, extracted from `extHost.protocol.ts`) do
 //!   not declare `MainThreadOutputServiceShape.$show`,
 //!   `MainThreadQuickOpenShape.$showInputBox`,

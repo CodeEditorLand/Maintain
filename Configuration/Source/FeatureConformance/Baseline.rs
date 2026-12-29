@@ -45,8 +45,8 @@ use super::{
 		Baseline_Schema,
 		BaselineCell,
 		CellRow,
-		Flavor,
 		Find_Cell,
+		Flavor,
 		Matrix,
 		Plan,
 		RegressionRow,
@@ -142,11 +142,17 @@ fn Cell_From_Row(
 ) -> BaselineCell {
 	BaselineCell {
 		Kind:Row.0.to_string(),
+
 		ID:Row.1.to_string(),
+
 		Plan:Row.2,
+
 		Flavor:Row.3,
+
 		Availability:Row.4.to_string(),
+
 		Strategy:Row.5.to_string(),
+
 		Selection:Row.6.to_string(),
 	}
 }
@@ -154,16 +160,24 @@ fn Cell_From_Row(
 /// Build one typed baseline from the compact generated projection fields.
 pub fn From_Rows(
 	Schema:&str,
+
 	Domain:&str,
+
 	Version:&str,
+
 	Digest:&str,
+
 	Rows:&[(&str, &str, Plan, Flavor, &str, &str, &str)],
 ) -> Baseline {
 	Baseline {
 		Schema:Schema.to_string(),
+
 		Domain:Domain.to_string(),
+
 		Version:Version.to_string(),
+
 		Cells:Rows.iter().map(Cell_From_Row).collect(),
+
 		Digest:Digest.to_string(),
 	}
 }

@@ -8,13 +8,12 @@
 //!   manifest, render the folded Rust module (the `LanguageID` enum plus the
 //!   typed `Vocabulary` enum and re-exported `Entry`/`View` read model), write
 //!   it under Common's generated Rust tree through
-//!   `Codegen::Engine::Emit::Write` (write-if-changed), write
-//!   the shared Rust and TypeScript `ContextKey` catalog modules (the 1,281
-//!   generated context keys) through the same write-if-changed stage, and
-//!   publish the remaining nine vocabularies as typed
-//!   `Derived::Kind::Enum::IdentifierVocabulary` rows in
-//!   `Target/Knowledge.redb` through `Publish::Fn`. Returns whether any output
-//!   changed.
+//!   `Codegen::Engine::Emit::Write` (write-if-changed), write the shared Rust
+//!   and TypeScript `ContextKey` catalog modules (the 1,281 generated context
+//!   keys) through the same write-if-changed stage, and publish the remaining
+//!   nine vocabularies as typed `Derived::Kind::Enum::IdentifierVocabulary`
+//!   rows in `Target/Knowledge.redb` through `Publish::Fn`. Returns whether any
+//!   output changed.
 //! - `MUST` derive every identifier from the typed Rest store rows (and the
 //!   authored supplemental language manifest) with no hand-maintained list
 //!   (mechanism: `Facts::Fn` reads only the shared store and that manifest).

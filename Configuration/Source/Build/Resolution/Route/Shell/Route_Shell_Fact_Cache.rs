@@ -1,6 +1,7 @@
 //! # Build::Resolution::Route::Shell::Route_Shell_Fact_Cache: The reflected `Upstream::RouteShell` store rows, loaded once from the Land root.
 
-/// The reflected `Upstream::RouteShell` store rows, loaded once from the Land root.
+/// The reflected `Upstream::RouteShell` store rows, loaded once from the Land
+/// root.
 pub(crate) static Static:OnceLock<Vec<Common::RouteShell::Row::Row>> =
 	OnceLock::new();
 

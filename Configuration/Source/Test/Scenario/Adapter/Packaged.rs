@@ -296,10 +296,9 @@ use std::{
 
 use serde_json::Value;
 
-use super::{CDP, Process, REPL};
-
-use super::super::Fixture;
-
-use super::super::ProductionParity;
-
-use super::super::ProductionParity::Environment;
+use super::{
+	super::{Fixture, ProductionParity, ProductionParity::Environment},
+	CDP,
+	Process,
+	REPL,
+};

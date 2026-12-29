@@ -286,7 +286,9 @@ pub fn Build_Manifest(
 	let Test = Source.Test.clone();
 
 	let HTTP_Entrypoint_Present = match &Source.HTTP_Entrypoint {
-		Some(Entry) if !Entry.trim().is_empty() => App_Root.join(Entry).is_file(),
+		Some(Entry) if !Entry.trim().is_empty() => {
+			App_Root.join(Entry).is_file()
+		},
 
 		_ => false,
 	};

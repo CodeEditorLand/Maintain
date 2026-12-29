@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Infer::Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact,
-//!   Policy:&Policy::Type) -> Result<Inference, String>`: derives the default wire
-//!   name for every upstream `MainThread*Shape` method from the typed Rest
+//!   Policy:&Policy::Type) -> Result<Inference, String>`: derives the default
+//!   wire name for every upstream `MainThread*Shape` method from the typed Rest
 //!   protocol rows (`Store::Upstream::VSCodeProtocol`), derives shape-qualified
 //!   ambiguity names from Mountain's accepted wire vocabulary, infers every
 //!   wire override that has exactly one Mountain-backed candidate, infers
@@ -868,9 +868,7 @@ pub fn DeriveAmbiguousNames(
 /// because Mountain's `$scm:` vocabulary also accepts `$scm:onDidChange` for
 /// decorations, so literal presence alone cannot distinguish SCM shapes from
 /// other shapes sharing a bare method name.
-pub fn DeriveSCMSurfaces(
-	Policy:&ProtocolPolicy::Type,
-) -> BTreeSet<String> {
+pub fn DeriveSCMSurfaces(Policy:&ProtocolPolicy::Type) -> BTreeSet<String> {
 	Policy
 		.WireDerivation
 		.SCMSurfaces
@@ -1243,7 +1241,10 @@ fn InferPayload(
 	None
 }
 
-fn PayloadEquals(Authored:&ProtocolPolicy::PayloadShape, Derived:&Value) -> bool {
+fn PayloadEquals(
+	Authored:&ProtocolPolicy::PayloadShape,
+	Derived:&Value,
+) -> bool {
 	let DerivedKind =
 		Derived.get("Kind").and_then(Value::as_str).unwrap_or("Positional");
 
@@ -1270,10 +1271,9 @@ fn PayloadEquals(Authored:&ProtocolPolicy::PayloadShape, Derived:&Value) -> bool
 				== Some(*Index as u64)
 		},
 
-		(
-			ProtocolPolicy::PayloadKind::ShowTextDocument,
-			"ShowTextDocument",
-		) => true,
+		(ProtocolPolicy::PayloadKind::ShowTextDocument, "ShowTextDocument") => {
+			true
+		},
 
 		(ProtocolPolicy::PayloadKind::Positional, "Positional") => true,
 
@@ -1576,8 +1576,8 @@ pub fn InferWithIndex(
 
 		let Provenance = Mapping
 			.Provenance
-				.map(str::to_string)
-				.unwrap_or_else(|| ProvenancePath(Key, "PayloadShapes"));
+			.map(str::to_string)
+			.unwrap_or_else(|| ProvenancePath(Key, "PayloadShapes"));
 
 		let Kind = match &Mapping.Kind {
 			ProtocolPolicy::PayloadKind::Positional => "Positional",
@@ -1590,9 +1590,9 @@ pub fn InferWithIndex(
 		};
 
 		if Reason.is_empty() {
-			Result.Errors.push(format!(
-				"PayloadShapes.{Key}: exception needs a Reason"
-			));
+			Result
+				.Errors
+				.push(format!("PayloadShapes.{Key}: exception needs a Reason"));
 		}
 
 		if IsLegacy {
@@ -1608,12 +1608,8 @@ pub fn InferWithIndex(
 
 			let MethodKey = Key.rsplit('/').next().unwrap_or(Key).to_string();
 
-			let Clean = CleanPayload(
-				Key,
-				Mapping,
-				&Params(Fact),
-				&mut Result.Errors,
-			);
+			let Clean =
+				CleanPayload(Key, Mapping, &Params(Fact), &mut Result.Errors);
 
 			let DerivedAlias =
 				Result.WireByKey.get(&AliasOf).cloned().and_then(|Wire| {
@@ -1802,10 +1798,8 @@ fn Validate_Ownership_Policy(
 	for Row in Ownership.Exceptions.iter() {
 		let Key = Row.Key;
 
-		let Provenance = format!(
-			"{}#Ownership.Exceptions.{Key}",
-			ProtocolPolicy::Path
-		);
+		let Provenance =
+			format!("{}#Ownership.Exceptions.{Key}", ProtocolPolicy::Path);
 
 		if !Upstream.contains_key(Key) {
 			Result.Errors.push(format!(
@@ -1862,10 +1856,8 @@ fn Validate_Ownership_Policy(
 	for Route in Ownership.RefreshRoutes.iter() {
 		let Key = Route.Key;
 
-		let Provenance = format!(
-			"{}#Ownership.RefreshRoutes.{Key}",
-			ProtocolPolicy::Path
-		);
+		let Provenance =
+			format!("{}#Ownership.RefreshRoutes.{Key}", ProtocolPolicy::Path);
 
 		let Some((_, Method, Fact)) = Upstream.get(Key) else {
 			Result.Errors.push(format!(

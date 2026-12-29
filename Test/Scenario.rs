@@ -579,13 +579,17 @@ fn Builds_And_Validates_The_Conformance_Environment() {
 
 	assert!(Gate.Pass, "{:?}", Gate.Failed);
 
-	assert!(Gate.Checks.iter().any(|(Name, Pass)| {
-		Name.as_str() == "cdpPortConfigured" && *Pass
-	}));
+	assert!(
+		Gate.Checks.iter().any(|(Name, Pass)| {
+			Name.as_str() == "cdpPortConfigured" && *Pass
+		})
+	);
 
-	assert!(Gate.Checks.iter().any(|(Name, Pass)| {
-		Name.as_str() == "debugReplEnabled" && *Pass
-	}));
+	assert!(
+		Gate.Checks.iter().any(|(Name, Pass)| {
+			Name.as_str() == "debugReplEnabled" && *Pass
+		})
+	);
 
 	// The production-parity profile keeps its original vocabulary.
 	assert!(!Environment::Validate(&Built, "snapshot").Pass);
@@ -595,7 +599,8 @@ fn Builds_And_Validates_The_Conformance_Environment() {
 
 	Forbidden.insert(String::from("Smoke"), String::from("1"));
 
-	Forbidden.insert(String::from("MountainSingleInstance"), String::from("Off"));
+	Forbidden
+		.insert(String::from("MountainSingleInstance"), String::from("Off"));
 
 	let Forbidden_Gate = Environment::Validate_For(
 		Environment::Profile::Conformance,
@@ -606,16 +611,10 @@ fn Builds_And_Validates_The_Conformance_Environment() {
 	assert!(!Forbidden_Gate.Pass);
 
 	assert!(
-		Forbidden_Gate
-			.Failed
-			.contains(&String::from("noSyntheticSmokeDriver"))
+		Forbidden_Gate.Failed.contains(&String::from("noSyntheticSmokeDriver"))
 	);
 
-	assert!(
-		Forbidden_Gate
-			.Failed
-			.contains(&String::from("noForbiddenKeys"))
-	);
+	assert!(Forbidden_Gate.Failed.contains(&String::from("noForbiddenKeys")));
 
 	assert!(
 		Forbidden_Gate
@@ -670,9 +669,7 @@ fn Generates_The_Conformance_Extension_Text() {
 	assert!(Events.iter().any(|Item| Item == "onStartupFinished"));
 
 	assert!(
-		Events
-			.iter()
-			.any(|Item| Item == "onCommand:land.conformance.record")
+		Events.iter().any(|Item| Item == "onCommand:land.conformance.record")
 	);
 
 	let Module = Extension::MODULE_TEXT;
@@ -700,11 +697,10 @@ fn Generates_The_Conformance_Extension_Text() {
 
 #[test]
 fn Orders_The_Packaged_Conformance_Scenarios() {
-	use LibraryMaintain::Test::Scenario::Builtin;
-	use LibraryMaintain::Test::Scenario::Model::Action;
+	use LibraryMaintain::Test::Scenario::{Builtin, Model::Action};
 
-	let Scm =
-		Builtin::Find("conformance-scm-git-changes").expect("scm scenario parses");
+	let Scm = Builtin::Find("conformance-scm-git-changes")
+		.expect("scm scenario parses");
 
 	let Scm_Actions:Vec<&str> =
 		Scm.Steps.iter().map(|Step| Step.Action.Label()).collect();
@@ -715,11 +711,8 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 
 	assert!(!Scm_Actions.contains(&"git-unstage"));
 
-	let Stage = Scm
-		.Steps
-		.iter()
-		.find(|Step| Step.ID == "stage")
-		.expect("stage step");
+	let Stage =
+		Scm.Steps.iter().find(|Step| Step.ID == "stage").expect("stage step");
 
 	assert_eq!(Stage.Action, Action::WorkbenchCommand);
 
@@ -746,19 +739,28 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 			.unwrap_or(usize::MAX)
 	};
 
-	assert!(Roundtrip_Index("fixture-workspace") < Roundtrip_Index("extension-fixture"));
+	assert!(
+		Roundtrip_Index("fixture-workspace")
+			< Roundtrip_Index("extension-fixture")
+	);
 
 	assert!(Roundtrip_Index("extension-fixture") < Roundtrip_Index("launch"));
 
-	assert!(Roundtrip_Index("launch") < Roundtrip_Index("enable-effects-ledger"));
+	assert!(
+		Roundtrip_Index("launch") < Roundtrip_Index("enable-effects-ledger")
+	);
 
-	assert!(Roundtrip_Index("enable-effects-ledger") < Roundtrip_Index("trigger"));
+	assert!(
+		Roundtrip_Index("enable-effects-ledger") < Roundtrip_Index("trigger")
+	);
 
 	assert!(Roundtrip_Index("trigger") < Roundtrip_Index("editors"));
 
 	assert!(Roundtrip_Index("editors") < Roundtrip_Index("dismiss-dialog"));
 
-	assert!(Roundtrip_Index("dismiss-dialog") < Roundtrip_Index("mountain-effects"));
+	assert!(
+		Roundtrip_Index("dismiss-dialog") < Roundtrip_Index("mountain-effects")
+	);
 
 	let Trigger = Roundtrip
 		.Steps
@@ -768,10 +770,7 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 
 	assert_eq!(Trigger.Action, Action::WorkbenchCommand);
 
-	assert_eq!(
-		Trigger.Argument("command"),
-		Some("land.conformance.record")
-	);
+	assert_eq!(Trigger.Argument("command"), Some("land.conformance.record"));
 
 	let Prettier = Builtin::Find("conformance-prettier-format-once")
 		.expect("prettier scenario parses");
@@ -810,8 +809,8 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 			.contains("const  value=1")
 	);
 
-	let Terminal =
-		Builtin::Find("conformance-terminal").expect("terminal scenario parses");
+	let Terminal = Builtin::Find("conformance-terminal")
+		.expect("terminal scenario parses");
 
 	assert_eq!(
 		Terminal.Steps.first().map(|Step| Step.Action),

@@ -311,7 +311,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("ownership")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[Test(
+				VALIDATE_TESTS,
+				"ownership_flags_declared_checked_in_output_missing_on_disk",
+			)],
 
 			Vitest_Tests:&[],
 
@@ -319,7 +322,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:OWNERSHIP_EVIDENCE,
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#ownership_flags_declared_checked_in_output_missing_on_disk",
+			)],
 		},
 		Row {
 			ID:"ownership.write-outside-owned-path",
@@ -407,7 +412,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Ownership_Invariant,
 
-			Statement:"The ownership ratchet accepts only recorded legacy findings, stays sorted and unique, and blocks every new finding.",
+			Statement:"The ownership ratchet has no legacy findings left, stays sorted and unique, and blocks every new finding.",
 
 			Source:"Element/Maintain/Configuration/Source/Ownership/Ratchet.rs",
 
@@ -416,7 +421,11 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(
 					OWNERSHIP_TESTS,
-					"Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones",
+					"Check_Blocks_Declared_Internal_JSON_And_New_Orphan",
+				),
+				Test(
+					OWNERSHIP_TESTS,
+					"Check_Allows_Clean_Declared_Projections",
 				),
 				Test(
 					OWNERSHIP_TESTS,
@@ -431,7 +440,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence:OWNERSHIP_EVIDENCE,
 
 			Negative_Controls:&[Unit_Control(
-				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones",
+				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Blocks_Declared_Internal_JSON_And_New_Orphan",
 			)],
 		},
 		Row {
@@ -471,7 +480,32 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("build-order")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
+					"Stages_Derive_Export_And_Legacy_Order_From_Declarations",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
+					"Build_Orders_Producers_By_Declared_Inputs_And_Aggregates",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
+					"Build_Maps_Facts_And_Derive_Producers_To_Stages",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
+					"Check_Refuses_Producer_Cycle",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
+					"Check_Refuses_Unowned_Generated_Input",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
+					"Check_Ratchets_Known_Legacy_Unowned_Input",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -479,7 +513,14 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs#Check_Refuses_Producer_Cycle",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs#Check_Refuses_Unowned_Generated_Input",
+				),
+			],
 		},
 		Row {
 			ID:"ownership.workspace-topology",
@@ -492,7 +533,44 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("workspace-topology")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Relative_Path_Resolves_Source_Alias_Targets",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Splice_Replaces_Nested_Json_Member_And_Keeps_External_Entries",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Splice_Inserts_Missing_Dependency_Member_Into_Existing_Group",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Splice_Extracts_And_Replaces_Marked_Alias_Block",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Owner_Declarations_Are_Internally_Consistent",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Render_Projects_Every_Declared_row_Deterministically",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Projections_Match_Checked_In_Manifests_And_Aliases",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Discovered_Crates_Expose_Internal_Members_And_Edges",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -500,7 +578,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift",
+			)],
 		},
 		Row {
 			ID:"ownership.service-graph",
@@ -571,7 +651,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("generator-scripts")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[Test(
+				VALIDATE_TESTS,
+				"generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests",
+			)],
 
 			Vitest_Tests:&[],
 
@@ -579,7 +662,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests",
+			)],
 		},
 		Row {
 			ID:"contract.golden",
@@ -592,7 +677,20 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("golden")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"golden_matches_snapshot_and_reports_drift_and_missing_snapshot",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"golden_update_writes_the_snapshot_only_when_requested",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"every_core_validator_reports_no_hard_error_on_the_current_tree",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -600,7 +698,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#golden_matches_snapshot_and_reports_drift_and_missing_snapshot",
+			)],
 		},
 		Row {
 			ID:"contract.feature-matrix",
@@ -617,7 +717,48 @@ pub fn Rows() -> &'static [Row] {
 				Validator("bundle-dce"),
 			],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Test/FeatureMatrix.rs",
+					"cargo_features_of_maps_declared_tiers_and_flags",
+				),
+				Test(
+					"Element/Maintain/Test/FeatureMatrix.rs",
+					"mountain_manifest_declares_reactor_umbrella_and_cfg_refs",
+				),
+				Test(
+					"Element/Maintain/Test/FeatureMatrix.rs",
+					"matrix_derives_all_profiles_features_capabilities_and_knowledge",
+				),
+				Test(
+					"Element/Maintain/Test/FeatureMatrix.rs",
+					"matrix_is_deterministic_and_artifacts_are_stable",
+				),
+				Test(
+					"Element/Maintain/Test/FeatureMatrix.rs",
+					"domain_adapter_fingerprints_round_trips_and_renders_artifacts",
+				),
+				Test(
+					"Element/Maintain/Test/FeatureMatrix.rs",
+					"facts_reader_reports_sides_and_slices",
+				),
+				Test(
+					"Element/Maintain/Test/FeatureMatrix.rs",
+					"feature_matrix_validate_rejects_tampered_capability_and_missing_feature",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"defines_flags_forbidden_client_env_reads_and_missing_define_owners",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"bundle_dce_flags_markers_and_budgets_in_built_assets",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"every_core_validator_reports_no_hard_error_on_the_current_tree",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -625,7 +766,17 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#defines_flags_forbidden_client_env_reads_and_missing_define_owners",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#bundle_dce_flags_markers_and_budgets_in_built_assets",
+				),
+			],
 		},
 		Row {
 			ID:"contract.tauri-surface",
@@ -758,7 +909,40 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("knowledge-dce")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Test/KnowledgeDCE.rs",
+					"overlays_parse_nested_tiers_and_product_flavor",
+				),
+				Test(
+					"Element/Maintain/Test/KnowledgeDCE.rs",
+					"pins_and_shim_levels_parse_the_authored_typescript",
+				),
+				Test(
+					"Element/Maintain/Test/KnowledgeDCE.rs",
+					"ingest_reuses_the_rust_tables_and_compiled_descriptors",
+				),
+				Test(
+					"Element/Maintain/Test/KnowledgeDCE.rs",
+					"machine_is_deterministic_complete_and_internally_consistent",
+				),
+				Test(
+					"Element/Maintain/Test/KnowledgeDCE.rs",
+					"stage_keys_change_when_a_decision_changes",
+				),
+				Test(
+					"Element/Maintain/Test/KnowledgeDCE.rs",
+					"canonical_and_pretty_json_are_sorted_key_deterministic",
+				),
+				Test(
+					"Element/Maintain/Test/KnowledgeDCE.rs",
+					"knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"every_core_validator_reports_no_hard_error_on_the_current_tree",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -766,7 +950,14 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/KnowledgeDCE.rs#stage_keys_change_when_a_decision_changes",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/KnowledgeDCE.rs#knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts",
+				),
+			],
 		},
 		Row {
 			ID:"contract.shared-framework",
@@ -779,7 +970,28 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("shared-framework")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"fcd_scan_reports_no_legacy_reference_in_the_authored_tree",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"shared_framework_update_baseline_locks_in_the_measured_counts",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"every_core_validator_reports_no_hard_error_on_the_current_tree",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -787,7 +999,14 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions",
+				),
+			],
 		},
 		Row {
 			ID:"contract.derivations",
@@ -800,10 +1019,20 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("derivations")],
 
-			Unit_Tests:&[Test(
-				"Element/Maintain/Test/Derivation/Registration.rs",
-				"RegistryDrivesValidatorsGatesAndCliVerbs",
-			)],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Test/Derivation/Registration.rs",
+					"RegistryDrivesValidatorsGatesAndCliVerbs",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"derivations_flags_wrong_catalog_metadata_and_missing_ledger",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"every_core_validator_reports_no_hard_error_on_the_current_tree",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -811,7 +1040,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#derivations_flags_wrong_catalog_metadata_and_missing_ledger",
+			)],
 		},
 		Row {
 			ID:"contract.provenance",
@@ -857,7 +1088,16 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("dto-contracts")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"every_core_validator_reports_no_hard_error_on_the_current_tree",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -865,7 +1105,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
+			)],
 		},
 		Row {
 			ID:"contract.runtime-typescript",
@@ -878,7 +1120,24 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("runtime-ts")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"runtime_rust_hits_extract_use_trees_calls_and_nested_paths",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"runtime_rust_hits_ignore_value_bindings_named_like_parser_crates",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"runtime_ts_flags_runtime_parser_calls_and_client_imports",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"every_core_validator_reports_no_hard_error_on_the_current_tree",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -886,7 +1145,14 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#runtime_rust_hits_ignore_value_bindings_named_like_parser_crates",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#runtime_ts_flags_runtime_parser_calls_and_client_imports",
+				),
+			],
 		},
 		Row {
 			ID:"contract.nls",
@@ -1108,7 +1374,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("inventory-drift")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[Test(
+				VALIDATE_TESTS,
+				"inventory_drift_flags_swallow_policy_and_directory_fence_drift",
+			)],
 
 			Vitest_Tests:&[],
 
@@ -1116,7 +1385,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#inventory_drift_flags_swallow_policy_and_directory_fence_drift",
+			)],
 		},
 		Row {
 			ID:"contract.main-thread-policy",
@@ -1267,7 +1538,16 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("json-boundary")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"json_boundary_pattern_matches_segments_and_wildcards",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -1275,7 +1555,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manifests",
+			)],
 		},
 		Row {
 			ID:"bugclass.boundary-tokens",
@@ -2019,7 +2301,16 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("port-channel-literals")],
 
-			Unit_Tests:&[],
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"port_channel_literals_flags_raw_literals_and_skips_tests_and_comments",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"every_core_validator_reports_no_hard_error_on_the_current_tree",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -2027,7 +2318,9 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[],
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#port_channel_literals_flags_raw_literals_and_skips_tests_and_comments",
+			)],
 		},
 		Row {
 			ID:"bugclass.generated-doc-links",

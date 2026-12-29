@@ -299,3 +299,66 @@ fn facts_reader_reports_sides_and_slices() {
 
 	assert!(Contract::FactTables.contains(&"extensionpoints"));
 }
+
+#[test]
+fn feature_matrix_validate_rejects_tampered_capability_and_missing_feature() {
+	use LibraryMaintain::FeatureMatrix::Validate;
+
+	let mut Core = LibraryMaintain::FeatureCore::Derive::Fn(&root())
+		.expect("canonical feature core");
+
+	let mut Manifest = LibraryMaintain::FeatureMatrix::Cargo::Read(&root())
+		.expect("Mountain manifest");
+
+	let Knowledge = LibraryMaintain::FeatureMatrix::Facts::Read(&root())
+		.expect("typed knowledge facts");
+
+	let First = Core.Profiles.first().expect("profile snapshot");
+
+	let Capability_Key =
+		First.Capabilities.keys().next().cloned().expect("capability key");
+
+	let Selected_Feature = First
+		.ProfileFeatures
+		.iter()
+		.find(|Each| Each.as_str() != "RestReactorBuild")
+		.cloned();
+
+	Core.Profiles[0]
+		.Capabilities
+		.insert(Capability_Key, "TamperedValue".to_string());
+
+	if let Some(Feature) = &Selected_Feature {
+		Manifest.Features.remove(Feature);
+	}
+
+	let (Invariants, _) = Validate::Fn(&Core, &[], &Manifest, &Knowledge);
+
+	let Capabilities = Invariants
+		.iter()
+		.find(|Each| Each.ID == "capabilities-valid")
+		.expect("capabilities-valid invariant");
+
+	assert!(!Capabilities.Ok, "{Capabilities:?}");
+
+	assert!(
+		Capabilities.Detail.contains("TamperedValue"),
+		"{}",
+		Capabilities.Detail
+	);
+
+	if let Some(Feature) = &Selected_Feature {
+		let Features = Invariants
+			.iter()
+			.find(|Each| Each.ID == "features-declared")
+			.expect("features-declared invariant");
+
+		assert!(!Features.Ok, "{Features:?}");
+
+		assert!(
+			Features.Detail.contains(Feature.as_str()),
+			"{}",
+			Features.Detail
+		);
+	}
+}

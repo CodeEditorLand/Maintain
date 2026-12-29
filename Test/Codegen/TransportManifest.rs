@@ -49,8 +49,8 @@
 //! ## Limits
 //!
 //! - Reads the committed tree; it does not write or regenerate any file.
-//! - Static source/fact inspection only; the generated TypeScript dispatch graph
-//!   is checked by the generator's own parser gate, not compiled here.
+//! - Static source/fact inspection only; the generated TypeScript dispatch
+//!   graph is checked by the generator's own parser gate, not compiled here.
 //!
 //! Because: the manifest is one projection of the tables that own the
 //! transport facts, so coverage is a join of the source tables against the

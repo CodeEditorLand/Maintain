@@ -507,9 +507,10 @@ use std::{
 
 use serde_json::{Value, json};
 
-use super::Safe_Relative;
-
-use super::super::{
-	Adapter,
-	Adapter::Process::{Completed, Run},
+use super::{
+	super::{
+		Adapter,
+		Adapter::Process::{Completed, Run},
+	},
+	Safe_Relative,
 };

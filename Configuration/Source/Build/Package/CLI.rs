@@ -118,13 +118,20 @@ pub mod Verb {
 }
 
 /// Dispatch one `Build Package` subcommand.
-pub fn Run(Command:&Verb::Enum, Config:&crate::Configuration::Struct) -> Type<()> {
+pub fn Run(
+	Command:&Verb::Enum,
+	Config:&crate::Configuration::Struct,
+) -> Type<()> {
 	match Command {
 		Verb::Enum::Stage {
 			Profile,
+
 			Package_Root,
+
 			Built_Root,
+
 			Exe_Path,
+
 			Land_Root,
 		} => {
 			let Root = match Land_Root {
@@ -134,7 +141,11 @@ pub fn Run(Command:&Verb::Enum, Config:&crate::Configuration::Struct) -> Type<()
 			};
 
 			let Context = crate::Build::Resolution::Plan::Resolve(
-				&Root, Profile, &[], &[], Config,
+				&Root,
+				Profile,
+				&[],
+				&[],
+				Config,
 			)
 			.map_err(|Why| {
 				Enum::Refused(format!(

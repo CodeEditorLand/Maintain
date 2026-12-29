@@ -70,9 +70,10 @@
 //!   `compile`, `stage`, `build`, `package`, `verify`, `settle`) through one
 //!   session and folds each hook through `Store::Workflow::Procedure::Advance`
 //!   exactly like `Build::Driver::Procedure::Run`; `Run_Legacy` runs the real
-//!   legacy profile sequence `Prepare -> Execute -> Size -> Package`. Both return `None`
-//!   when already inside a Tokio runtime or when the current-thread runtime
-//!   cannot be built, so the caller falls back to the synchronous path.
+//!   legacy profile sequence `Prepare -> Execute -> Size -> Package`. Both
+//!   return `None` when already inside a Tokio runtime or when the
+//!   current-thread runtime cannot be built, so the caller falls back to the
+//!   synchronous path.
 //! - Shutdown: the last external `Handle` sends `Shutdown`; the owner
 //!   supersedes the active run, replies to its waiters, drops `Operations`,
 //!   aborts the forwarding proactor and releases its self-handle clone so the
@@ -2863,10 +2864,12 @@ pub fn Run_Legacy(
 						&Environment,
 						&Request,
 					) {
-						Ok(Outcome) => Ok(format!(
-							"portable package verified: {}",
-							Outcome.Manifest_SHA256
-						)),
+						Ok(Outcome) => {
+							Ok(format!(
+								"portable package verified: {}",
+								Outcome.Manifest_SHA256
+							))
+						},
 
 						Err(Cause) => Err(Cause),
 					}

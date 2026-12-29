@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Derive(LandRoot:&Path) -> Type<Project::Derived::Struct::Struct>`:
-//!   derive one row per reverse route from four inputs and select the ExtHost
-//!   protocol projection from the same Rest fact rows:
+//! - `Derive(LandRoot:&Path) -> Type<Project::Derived::Struct::Struct>`: derive
+//!   one row per reverse route from four inputs and select the ExtHost protocol
+//!   projection from the same Rest fact rows:
 //!   - the authored policy in
 //!     `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts`
 //!     (`RouteKeyGroups`, `RouteBindings`, `RouteKindOverrides`,

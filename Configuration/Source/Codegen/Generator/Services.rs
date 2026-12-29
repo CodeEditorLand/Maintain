@@ -40,8 +40,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not extract new fact rows from upstream; the typed manifest names
-//!   the rows Rest already generated.
+//! - Does not extract new fact rows from upstream; the typed manifest names the
+//!   rows Rest already generated.
 //! - Does not verify the rendered declarations type-check against the upstream
 //!   interfaces; `FactMember` records the member name and
 //!   `Gate::Check::Surface::Services_Parity::Fn` checks it exists in the schema

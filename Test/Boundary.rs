@@ -16,9 +16,9 @@
 //!   tree.
 //! - Synthetic Element trees prove the file-presence, package dependency,
 //!   facade and emit-state checks refuse violations.
-//! - `Mountain_Manifest_Is_Audited_Under_Owner_Named_Tree`: Mountain's
-//!   typed emit state is read from `Configuration/Generated/Water`; emit-state
-//!   rows for the bare `Configuration/Generated` root are not Mountain's.
+//! - `Mountain_Manifest_Is_Audited_Under_Owner_Named_Tree`: Mountain's typed
+//!   emit state is read from `Configuration/Generated/Water`; emit-state rows
+//!   for the bare `Configuration/Generated` root are not Mountain's.
 //! - The 13 Elements listed below are pinned by the shared
 //!   `Boundary::Elements::Fn` audit.
 //! - `Verification_Debt_Notes_Are_Recorded` reads the Water, Wind and Maintain

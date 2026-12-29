@@ -62,9 +62,7 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 		.expect("typed feature conformance baseline")
 		.expect("accepted feature conformance baseline");
 
-	assert_eq!(
-		Accepted_Baseline.Schema, "land.feature-conformance-baseline/1"
-	);
+	assert_eq!(Accepted_Baseline.Schema, "land.feature-conformance-baseline/1");
 
 	assert_eq!(
 		Accepted_Baseline.Cells.len(),
