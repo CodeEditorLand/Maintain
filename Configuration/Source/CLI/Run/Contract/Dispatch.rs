@@ -9,7 +9,7 @@
 //! - `MUST` map context errors into `Generator::Runtime::Error::Enum` (mechanism: `?` and
 //!   `map_err`).
 //! - `MUST` initialize the process-wide Rayon pool once from
-//!   `Hosted::Execution::Topology::Maintain().Rayon` when a verb is dispatched
+//!   `Hosted::Execution::Topology::Topology::Maintain().Rayon` when a verb is dispatched
 //!   so every direct `par_iter` pass shares the memory-aware Maintain worker
 //!   count (mechanism: `Hosted::Execution::Rayon::Ensure_Global`).
 //! - Refuses a missing required flag with `Enum::Refused` (mechanism:
@@ -49,7 +49,7 @@
 pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	if Verb.is_some() {
 		Hosted::Execution::Rayon::Ensure_Global(
-			Hosted::Execution::Topology::Maintain().Rayon,
+			Hosted::Execution::Topology::Topology::Maintain().Rayon,
 		);
 	}
 

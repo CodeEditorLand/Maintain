@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Workers::Fn() -> usize`: the worker count resolved by
-//!   `Hosted::Execution::Topology::Maintain()` (`MAINTAIN_WORKERS` explicit
+//!   `Hosted::Execution::Topology::Topology::Maintain()` (`MAINTAIN_WORKERS` explicit
 //!   override else memory-aware adaptive sizing).
 //! - `Rayon::Fn()` and `Runtime::Fn()`: the rayon and tokio pools sized once
 //!   from the same Hosted Maintain topology (mechanism: `OnceLock`).
@@ -12,7 +12,7 @@
 //!
 //! - Does not expose a setter and keeps no local cap, machine probe or
 //!   environment read: the one sizing owner is `Hosted::Execution::Worker`
-//!   through `Topology::Maintain()`.
+//!   through `Hosted::Execution::Topology::Topology::Maintain()`.
 //!
 //! Schema index: `Capacity` declares its three leaves.
 

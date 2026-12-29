@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn() -> Option<&'static rayon::ThreadPool>` builds the pool once through
-//!   `Hosted::Execution::Rayon::Build_With(Topology::Maintain().Rayon)`, so
+//!   `Hosted::Execution::Rayon::Build_With(Hosted::Execution::Topology::Topology::Maintain().Rayon)`, so
 //!   the one execution owner constructs every Rayon pool from the memory-aware
 //!   Maintain topology; `None` keeps the caller's sequential fallback when
 //!   the pool cannot be built.
 //!
 //! ## Limits
 //!
-//! - The pool is sized from `Hosted::Execution::Topology::Maintain()`
+//! - The pool is sized from `Hosted::Execution::Topology::Topology::Maintain()`
 //!   (`MAINTAIN_WORKERS` explicit override else memory-aware adaptive
 //!   sizing) and every worker gets the shared 64 MiB Rayon stack.
 
@@ -21,7 +21,7 @@ pub(in crate::Runtime::Pool) fn Fn() -> Option<&'static rayon::ThreadPool> {
 	Threads
 		.get_or_init(|| {
 			Hosted::Execution::Rayon::Build_With(
-				Hosted::Execution::Topology::Maintain().Rayon,
+				Hosted::Execution::Topology::Topology::Maintain().Rayon,
 			)
 			.ok()
 		})

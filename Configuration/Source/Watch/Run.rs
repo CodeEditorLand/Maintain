@@ -45,7 +45,7 @@ pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
 		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Runtime = Hosted::Execution::Runtime::Build(
-		Hosted::Execution::Topology::Maintain().Tokio,
+		Hosted::Execution::Topology::Topology::Maintain().Tokio,
 	)
 	.map_err(|Cause| {
 		::Generator::Runtime::Error::Enum::Refused(format!("watch runtime: {Cause}"))
