@@ -116,7 +116,7 @@ pub fn Paths_JSON(Pairs:&[(&str, &str)]) -> Result<String, String> {
 
 		Out.push_str(&JSON_Quote(Target)?);
 
-		Out.push_str("]}");
+		Out.push_str("]");
 	}
 
 	Out.push('}');

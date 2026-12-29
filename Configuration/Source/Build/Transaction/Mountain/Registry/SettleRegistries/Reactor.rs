@@ -222,6 +222,9 @@ pub(crate) struct Context {
 
 	/// Lock wait and collection limits for this context.
 	pub(crate) Limits:Limits,
+
+	/// Clock for monotonic lock waits and wall-clock record ages.
+	pub(crate) Clock:Arc<dyn Hosted::Time::Clock>,
 }
 
 impl Context {
@@ -249,6 +252,8 @@ impl Context {
 			Expanded:PathBuf::from(std::env::var_os("OUT_DIR")?)
 				.join("Expanded"),
 			Limits:Limits::From_Env(),
+
+			Clock:Arc::new(Hosted::Time::System_Clock::New()),
 		})
 	}
 }
@@ -984,7 +989,8 @@ fn Acquire(Context:&Context) -> Option<Lock> {
 
 	let At = Context.Dir.join(LOCK_FILE);
 
-	let Deadline = std::time::Instant::now() + Context.Limits.Lock_Wait;
+	let Deadline =
+		Context.Clock.Uptime().saturating_add(Context.Limits.Lock_Wait);
 
 	loop {
 		match std::fs::OpenOptions::new().write(true).create_new(true).open(&At)
@@ -1008,19 +1014,26 @@ fn Acquire(Context:&Context) -> Option<Lock> {
 			},
 
 			Err(Why) if Why.kind() == std::io::ErrorKind::AlreadyExists => {
-				if std::fs::metadata(&At)
+				let Stale = std::fs::metadata(&At)
 					.ok()
 					.and_then(|Meta| Meta.modified().ok())
-					.and_then(|Time| Time.elapsed().ok())
-					.map(|Age| Age >= Context.Limits.Lock_Stale)
-					.unwrap_or(false)
-				{
+					.and_then(|Time| {
+						Context
+							.Clock
+							.Wall_Nanos()
+							.checked_sub(Hosted::Time::Unix_Nanos::Fn(Time))
+							.and_then(|Nanos| u64::try_from(Nanos).ok())
+							.map(std::time::Duration::from_nanos)
+					})
+					.is_some_and(|Age| Age >= Context.Limits.Lock_Stale);
+
+				if Stale {
 					let _ = std::fs::remove_file(&At);
 
 					continue;
 				}
 
-				if std::time::Instant::now() >= Deadline {
+				if Context.Clock.Uptime() >= Deadline {
 					return None;
 				}
 
@@ -1126,15 +1139,15 @@ fn Collect(Context:&Context, Keep:&str) {
 	}
 
 	if let Some(Max_Age) = Limits.Max_Age {
-		let Now = std::time::SystemTime::now();
+		let Now = Context.Clock.Wall_Nanos();
 
 		Records.retain(|Each| {
-			if Now
-				.duration_since(Each.Modified)
-				.map(|Age| Age >= Max_Age)
-				.unwrap_or(false)
-				&& Each.Stage != Keep
-			{
+			let Age = Now
+				.checked_sub(Hosted::Time::Unix_Nanos::Fn(Each.Modified))
+				.and_then(|Nanos| u64::try_from(Nanos).ok())
+				.map(std::time::Duration::from_nanos);
+
+			if Age.is_some_and(|Age| Age >= Max_Age) && Each.Stage != Keep {
 				let _ = std::fs::remove_file(&Each.Path);
 
 				false
@@ -1429,6 +1442,7 @@ use std::{
 	io::Seek as _,
 	path::{Path, PathBuf},
 	sync::{
+		Arc,
 		OnceLock,
 		atomic::{AtomicU64, Ordering},
 	},

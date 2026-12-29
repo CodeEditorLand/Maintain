@@ -7,6 +7,10 @@
 //!   `verification-matrix` validator itself) to an ownership invariant,
 //!   contract invariant or bug-class rule, and maps every packaged
 //!   conformance/probe scenario to its evidence and negative control.
+//! - `Gate_Inputs()`: explicit input declarations (files, owners, digests)
+//!   for every named `Gate::Fn` gate referenced by the matrix rows or ledger
+//!   gates, so change-impact selection maps changed files and generator rows to
+//!   those gates without falling back to the full matrix.
 //! - `Gaps()`: known bug-class rules whose validator module exists but is not
 //!   registered yet, or whose validator does not exist yet. These are reported
 //!   as missing-check findings by the validator and are not claimed as covered
@@ -661,7 +665,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Contract_Invariant,
 
-			Statement:"Profile descriptors, pairings, aliases, runtime defines and bundle DCE decisions agree with their authored owners.",
+			Statement:"Profile descriptors, route presets, icon variants, pairings, aliases, runtime defines and bundle DCE decisions agree with their authored owners.",
 
 			Source:"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
 
@@ -709,6 +713,10 @@ pub fn Rows() -> &'static [Row] {
 					VALIDATE_TESTS,
 					"bundle_dce_flags_markers_and_budgets_in_built_assets",
 				),
+				Test(
+					VALIDATE_TESTS,
+					"template_profile_validation_folds_the_preset_and_icon_checks",
+				),
 			],
 
 			Vitest_Tests:&[],
@@ -726,6 +734,9 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#bundle_dce_flags_markers_and_budgets_in_built_assets",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#template_profile_validation_folds_the_preset_and_icon_checks",
 				),
 			],
 		},
@@ -2509,6 +2520,136 @@ pub fn Rows() -> &'static [Row] {
 	ROWS
 }
 
+/// Explicit inputs for named `Gate::Fn` gates referenced by the matrix or ledger.
+pub fn Gate_Inputs() -> &'static [Gate_Input] {
+	static ROWS:&[Gate_Input] = &[
+		Gate_Input {
+			Name:"CodegenCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Codegen_Check.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen"),
+				Declare_Owner("Maintain"),
+			],
+		},
+		Gate_Input {
+			Name:"DTOParity",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/State/DTO_Parity.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen/Generator/DTO.rs"),
+				Declare_File("Element/Maintain/Derive/Source/DTO"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+				Declare_File("Element/Sky/Source/Generated/DTO"),
+				Declare_File("Element/Common/Configuration/Source/Generated/Contract"),
+			],
+		},
+		Gate_Input {
+			Name:"TemplateCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Template_Check.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Template"),
+				Declare_File("Element/Maintain/Configuration/Source/Template.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+			],
+		},
+		Gate_Input {
+			Name:"ProfileMatrixCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor"),
+				Declare_File("Element/Common/Configuration/Source/Domain/Profile"),
+			],
+		},
+		Gate_Input {
+			Name:"BuildEnvReadCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs"),
+				Declare_File("Element"),
+				Declare_File("Substrate"),
+			],
+		},
+		Gate_Input {
+			Name:"ContributionGraphCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Contribution_Graph_Check.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/ContributionGraph"),
+				Declare_File("Element/Maintain/Configuration/Source/ContributionGraph.rs"),
+				Declare_Digest("Target/Knowledge.redb#DerivedContributionGraphReport"),
+			],
+		},
+		Gate_Input {
+			Name:"ImplementationStateCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Implementation_State_Check.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derive/Implementation"),
+				Declare_Digest("Target/Knowledge.redb#DerivedImplementationState"),
+			],
+		},
+		Gate_Input {
+			Name:"WaterEmitCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Water_Emit_Check.rs"),
+				Declare_File("Element/Water"),
+				Declare_File("Element/Mountain/Configuration/Generated/Water"),
+				Declare_Owner("Water"),
+			],
+		},
+		Gate_Input {
+			Name:"MountainSourceGeneratedCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Mountain_Source_Generated_Check.rs"),
+				Declare_File("Element/Mountain/Configuration/Generated/Rest"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+				Declare_File("Element/Rest/Configuration/Source/Fact"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.FactSnapshot"),
+			],
+		},
+		Gate_Input {
+			Name:"MountainEffectClaimsCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Mountain_Effect_Claims_Check.rs"),
+				Declare_File("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs"),
+				Declare_File("Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest"),
+				Declare_File("Element/Common/Configuration/Source/Workbench/IPC/Channel.rs"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.EffectClaim"),
+			],
+		},
+		Gate_Input {
+			Name:"TrackModelCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Track_Model_Check.rs"),
+				Declare_File("Element/Mountain/Configuration/Generated/Rest/TrackModel.rs"),
+				Declare_File("Element/Mountain/Lower"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+			],
+		},
+		Gate_Input {
+			Name:"VerificationMatrixCheck",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix"),
+				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Configuration/Source/Test/Scenario"),
+			],
+		},
+	];
+
+	ROWS
+}
+
 /// Known bug-class rules with no effective registered check yet.
 pub fn Gaps() -> &'static [Gap] {
 	static GAPS:&[Gap] = &[];
@@ -2516,10 +2657,13 @@ pub fn Gaps() -> &'static [Gap] {
 	GAPS
 }
 
+use crate::Registry::{Declare_Digest, Declare_File, Declare_Owner};
+
 use super::Model::{
 	Control_Kind,
 	Evidence_Reference,
 	Gap,
+	Gate_Input,
 	Gate_Kind,
 	Gate_Reference,
 	Invariant_Kind,

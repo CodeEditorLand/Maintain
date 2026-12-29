@@ -12,6 +12,9 @@
 //!   changed.
 //! - `MUST` derive every output from `Common::Terminal::Table` rows (mechanism:
 //!   the render helpers read the table constants only).
+//! - `MUST` emit the TypeScript row tables as one shared string pool plus
+//!   positional row tuples decoded at load by thin per-table helpers; the
+//!   exported names, types, row order and values stay unchanged.
 //! - Refuses an invalid table or a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -74,15 +77,15 @@ fn Render_Rust() -> String {
 		));
 	}
 
-	for Each in Common::Terminal::Table::OscRows {
+	for Each in Common::Terminal::Table::OSCRows {
 		Out.push_str(&format!(
-			"/// `{}` ({:?} {}).\npub const Osc_{}:&str = {:?};\n\n",
+			"/// `{}` ({:?} {}).\npub const OSC_{}:&str = {:?};\n\n",
 			Each.Format, Each.Protocol, Each.Ps, Each.Symbol, Each.Code
 		));
 
 		if Each.LandCode != Each.Code {
 			Out.push_str(&format!(
-				"/// Land parser code for `{}`.\npub const OscLand_{}:&str = {:?};\n\n",
+				"/// Land parser code for `{}`.\npub const OSCLand_{}:&str = {:?};\n\n",
 				Each.Symbol, Each.Symbol, Each.LandCode
 			));
 		}
@@ -102,7 +105,7 @@ fn Render_Rust() -> String {
 		}
 	}
 
-	for Each in Common::Terminal::Table::PtyRows {
+	for Each in Common::Terminal::Table::PTYRows {
 		Out.push_str(&format!(
 			"/// `{}` PTY backend ({:?}).\npub const PTY_{}:&str = {:?};\n\n",
 			Each.ID, Each.Status, Each.Symbol, Each.ID
@@ -119,13 +122,13 @@ fn Render_Rust() -> String {
 	}
 
 	Out.push_str(&format!(
-		"/// Number of shell rows.\npub const ShellCount:usize = {};\n\n/// Number of profile rows.\npub const ProfileCount:usize = {};\n\n/// Number of default-step rows.\npub const DefaultStepCount:usize = {};\n\n/// Number of environment rows.\npub const EnvironmentCount:usize = {};\n\n/// Number of OSC rows.\npub const OscCount:usize = {};\n\n/// Number of PTY backend rows.\npub const PTYCount:usize = {};\n\n/// Number of persistence rows.\npub const PersistenceCount:usize = {};\n",
+		"/// Number of shell rows.\npub const ShellCount:usize = {};\n\n/// Number of profile rows.\npub const ProfileCount:usize = {};\n\n/// Number of default-step rows.\npub const DefaultStepCount:usize = {};\n\n/// Number of environment rows.\npub const EnvironmentCount:usize = {};\n\n/// Number of OSC rows.\npub const OSCCount:usize = {};\n\n/// Number of PTY backend rows.\npub const PTYCount:usize = {};\n\n/// Number of persistence rows.\npub const PersistenceCount:usize = {};\n",
 		Common::Terminal::Table::ShellRows.len(),
 		Common::Terminal::Table::ProfileRows.len(),
 		Common::Terminal::Table::DefaultStepRows.len(),
 		Common::Terminal::Table::EnvironmentRows.len(),
-		Common::Terminal::Table::OscRows.len(),
-		Common::Terminal::Table::PtyRows.len(),
+		Common::Terminal::Table::OSCRows.len(),
+		Common::Terminal::Table::PTYRows.len(),
 		Common::Terminal::Table::PersistenceRows.len(),
 	));
 
@@ -134,13 +137,237 @@ fn Render_Rust() -> String {
 
 fn Quote(Value:&str) -> String { format!("{:?}", Value) }
 
-fn List(Values:&[&str]) -> String {
-	Values.iter().map(|Each| Quote(Each)).collect::<Vec<String>>().join(", ")
+/// Intern one registry string in the shared generated pool, returning its index.
+fn Intern(
+	Pool:&mut Vec<String>,
+
+	Seen:&mut BTreeMap<String, usize>,
+
+	Text:&str,
+) -> usize {
+	if let Some(At) = Seen.get(Text) {
+		return *At;
+	}
+
+	let At = Pool.len();
+
+	Pool.push(Text.to_string());
+
+	Seen.insert(Text.to_string(), At);
+
+	At
+}
+
+/// Map one string list to its comma-separated pool indices.
+fn Indices(
+	Pool:&mut Vec<String>,
+
+	Seen:&mut BTreeMap<String, usize>,
+
+	Values:&[&str],
+) -> String {
+	Values
+		.iter()
+		.map(|Each| Intern(Pool, Seen, Each).to_string())
+		.collect::<Vec<String>>()
+		.join(", ")
+}
+
+/// Map one nullable string to its pool index or `null`.
+fn Nullable(
+	Pool:&mut Vec<String>,
+
+	Seen:&mut BTreeMap<String, usize>,
+
+	Value:Option<&str>,
+) -> String {
+	match Value {
+		Some(Text) => Intern(Pool, Seen, Text).to_string(),
+
+		None => String::from("null"),
+	}
+}
+
+/// Emit one packed table: positional row tuples decoded by its thin helper.
+fn Push_Table(
+	Out:&mut String,
+
+	Name:&str,
+
+	Type_Name:&str,
+
+	Tuple_Type:&str,
+
+	Rows:&[String],
+
+	Decoder:&str,
+) {
+	Out.push_str(&format!(
+		"const {Name}Values: readonly (readonly [{Tuple_Type}])[] = [\n{}\n];\n\n{Decoder}\n\nexport const {Name}: readonly {Type_Name}[] = {Name}Values.map(Decode{Type_Name});\n\n",
+		Rows.join("\n"),
+	));
 }
 
 fn Render_TypeScript() -> String {
-	let mut Out = String::from({
-		let Eliminated:&str = r#"/**
+	let mut Pool:Vec<String> = Vec::new();
+
+	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Shells:Vec<String> = Vec::new();
+
+	for Each in Common::Terminal::Table::ShellRows {
+		Shells.push(format!(
+			"\t[{}, {}, {}, {}, {}, [{}], {}, {}, [{}], [{}], [{}], {}, {}, {}, {}],",
+			Intern(&mut Pool, &mut Seen, Each.ID),
+			Intern(&mut Pool, &mut Seen, Each.Symbol),
+			Intern(&mut Pool, &mut Seen, Each.UpstreamName),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Family)),
+			match Each.VanillaValue {
+				Some(Value) => Value.to_string(),
+
+				None => String::from("null"),
+			},
+			Indices(&mut Pool, &mut Seen, Each.VanillaKeys),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.LandType)),
+			Intern(&mut Pool, &mut Seen, Each.ProfileName),
+			Indices(&mut Pool, &mut Seen, Each.Aliases),
+			Indices(&mut Pool, &mut Seen, Each.Executables),
+			Indices(&mut Pool, &mut Seen, Each.WindowsExecutables),
+			Nullable(&mut Pool, &mut Seen, Each.EnvironmentFirst),
+			u8::from(Each.GitBashProbe),
+			match &Each.Integration {
+				Some(Value) => format!(
+					"[{}, {}]",
+					Intern(&mut Pool, &mut Seen, Value.Script),
+					Intern(&mut Pool, &mut Seen, &format!("{:?}", Value.Kind)),
+				),
+
+				None => String::from("null"),
+			},
+			Intern(&mut Pool, &mut Seen, Each.Upstream),
+		);
+	}
+
+	let mut Profiles:Vec<String> = Vec::new();
+
+	for Each in Common::Terminal::Table::ProfileRows {
+		let Environment:Vec<String> = Each
+			.Environment
+			.iter()
+			.map(|(Key, Value)| {
+				format!(
+					"[{}, {}]",
+					Intern(&mut Pool, &mut Seen, *Key),
+					Intern(&mut Pool, &mut Seen, *Value),
+				)
+			})
+			.collect();
+
+		Profiles.push(format!(
+			"\t[{}, {}, {}, {}, {}, [{}], [{}], [{}], {}, {}],",
+			Intern(&mut Pool, &mut Seen, Each.Name),
+			Intern(&mut Pool, &mut Seen, Each.Symbol),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Platform)),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Source)),
+			Intern(&mut Pool, &mut Seen, Each.Shell),
+			Indices(&mut Pool, &mut Seen, Each.Executables),
+			Indices(&mut Pool, &mut Seen, Each.Args),
+			Environment.join(", "),
+			u8::from(Each.AutoDetected),
+			Intern(&mut Pool, &mut Seen, Each.Upstream),
+		);
+	}
+
+	let mut DefaultSteps:Vec<String> = Vec::new();
+
+	for Each in Common::Terminal::Table::DefaultStepRows {
+		DefaultSteps.push(format!(
+			"\t[{}, {}, {}, {}, {}, {}, {}],",
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Platform)),
+			Each.Order,
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Kind)),
+			Intern(&mut Pool, &mut Seen, Each.Value),
+			Intern(&mut Pool, &mut Seen, Each.Profile),
+			Intern(&mut Pool, &mut Seen, Each.Name),
+			Intern(&mut Pool, &mut Seen, Each.Upstream),
+		);
+	}
+
+	let mut Environments:Vec<String> = Vec::new();
+
+	for Each in Common::Terminal::Table::EnvironmentRows {
+		Environments.push(format!(
+			"\t[{}, {}, {}, {}, {}, {}, {}, {}],",
+			Intern(&mut Pool, &mut Seen, Each.Key),
+			Intern(&mut Pool, &mut Seen, Each.Symbol),
+			Intern(&mut Pool, &mut Seen, Each.Value),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Kind)),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Layer)),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Platform)),
+			u8::from(Each.Implemented),
+			Intern(&mut Pool, &mut Seen, Each.Upstream),
+		);
+	}
+
+	let mut OSCs:Vec<String> = Vec::new();
+
+	for Each in Common::Terminal::Table::OSCRows {
+		OSCs.push(format!(
+			"\t[{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}],",
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Protocol)),
+			Each.Ps,
+			Intern(&mut Pool, &mut Seen, Each.Code),
+			Intern(&mut Pool, &mut Seen, Each.LandCode),
+			Intern(&mut Pool, &mut Seen, Each.Symbol),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Action)),
+			Intern(&mut Pool, &mut Seen, Each.Format),
+			Intern(&mut Pool, &mut Seen, Each.LandFormat),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Nonce)),
+			u8::from(Each.Handled),
+			Intern(&mut Pool, &mut Seen, Each.Upstream),
+		);
+	}
+
+	let mut PTYBackends:Vec<String> = Vec::new();
+
+	for Each in Common::Terminal::Table::PTYRows {
+		PTYBackends.push(format!(
+			"\t[{}, {}, {}, {}, {}, {}, {}],",
+			Intern(&mut Pool, &mut Seen, Each.ID),
+			Intern(&mut Pool, &mut Seen, Each.Symbol),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Status)),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Platforms)),
+			Intern(&mut Pool, &mut Seen, Each.Owner),
+			Intern(&mut Pool, &mut Seen, Each.Spawn),
+			Intern(&mut Pool, &mut Seen, Each.Upstream),
+		);
+	}
+
+	let mut Persistence:Vec<String> = Vec::new();
+
+	for Each in Common::Terminal::Table::PersistenceRows {
+		Persistence.push(format!(
+			"\t[{}, {}, {}, {}, {}, {}, [{}], {}, {}, {}, {}],",
+			Intern(&mut Pool, &mut Seen, Each.ID),
+			Intern(&mut Pool, &mut Seen, Each.Symbol),
+			Intern(&mut Pool, &mut Seen, Each.Key),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Kind)),
+			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.ValueType)),
+			Intern(&mut Pool, &mut Seen, Each.Default),
+			Indices(&mut Pool, &mut Seen, Each.EnumValues),
+			Intern(&mut Pool, &mut Seen, Each.Scope),
+			u8::from(Each.Implemented),
+			Intern(&mut Pool, &mut Seen, Each.Owner),
+			Intern(&mut Pool, &mut Seen, Each.Upstream),
+		);
+	}
+
+	let Strings:Vec<String> =
+		Pool.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
+
+	let Strings_Text = Strings.join("\n");
+
+	let mut Out = String::from(r#"/**
  * # TerminalRegistry: generated terminal profile, shell, environment, OSC, PTY and persistence registry
  *
  * Projected from `Common::Terminal::Table` by `Maintain Codegen TerminalRegistry`.
@@ -202,54 +429,48 @@ export interface TerminalShellRow {
 	readonly Upstream: string;
 }
 
-export const TerminalShells: readonly TerminalShellRow[] = [
-"#;
-		Eliminated
-	});
+"#);
 
-	for Each in Common::Terminal::Table::ShellRows {
-		let Integration = match Each.Integration {
-			Some(Value) => {
-				format!(
-					"{{ Script: {}, Kind: {} }}",
-					Quote(Value.Script),
-					Quote(&format!("{:?}", Value.Kind))
-				)
-			},
+	Out.push_str(&format!(
+		"const TerminalRegistryStrings: readonly string[] = [\n{}\n];\n\n",
+		Strings_Text,
+	));
 
-			None => String::from("null"),
-		};
+	Push_Table(
+		&mut Out,
 
-		Out.push_str(&format!(
-			"\t{{ ID: {}, Symbol: {}, UpstreamName: {}, Family: {}, VanillaValue: {}, VanillaKeys: [{}], LandType: {}, ProfileName: {}, Aliases: [{}], Executables: [{}], WindowsExecutables: [{}], EnvironmentFirst: {}, GitBashProbe: {}, Integration: {}, Upstream: {} }},\n",
-			Quote(Each.ID),
-			Quote(Each.Symbol),
-			Quote(Each.UpstreamName),
-			Quote(&format!("{:?}", Each.Family)),
-			match Each.VanillaValue {
-				Some(Value) => Value.to_string(),
-				None => String::from("null"),
-			},
-			List(Each.VanillaKeys),
-			Quote(&format!("{:?}", Each.LandType)),
-			Quote(Each.ProfileName),
-			List(Each.Aliases),
-			List(Each.Executables),
-			List(Each.WindowsExecutables),
-			match Each.EnvironmentFirst {
-				Some(Value) => Quote(Value),
-				None => String::from("null"),
-			},
-			Each.GitBashProbe,
-			Integration,
-			Quote(Each.Upstream),
-		));
-	}
+		"TerminalShells",
 
-	Out.push_str({
-		let Eliminated:&str = r#"];
+		"TerminalShellRow",
 
-export type TerminalProfileSource =
+		"number, number, number, number, number | null, readonly number[], number, number, readonly number[], readonly number[], readonly number[], number | null, 0 | 1, readonly [number, number] | null, number",
+
+		&Shells,
+
+		r#"const DecodeTerminalShellRow = (Values: readonly [number, number, number, number, number | null, readonly number[], number, number, readonly number[], readonly number[], readonly number[], number | null, 0 | 1, readonly [number, number] | null, number]): TerminalShellRow => {
+	const [ID, Symbol, UpstreamName, Family, VanillaValue, VanillaKeys, LandType, ProfileName, Aliases, Executables, WindowsExecutables, EnvironmentFirst, GitBashProbe, Integration, Upstream] = Values;
+
+	return {
+		ID: TerminalRegistryStrings[ID]!,
+		Symbol: TerminalRegistryStrings[Symbol]!,
+		UpstreamName: TerminalRegistryStrings[UpstreamName]!,
+		Family: TerminalRegistryStrings[Family]! as TerminalShellFamily,
+		VanillaValue,
+		VanillaKeys: VanillaKeys.map((Each) => TerminalRegistryStrings[Each]!),
+		LandType: TerminalRegistryStrings[LandType]! as TerminalShellLandType,
+		ProfileName: TerminalRegistryStrings[ProfileName]!,
+		Aliases: Aliases.map((Each) => TerminalRegistryStrings[Each]!),
+		Executables: Executables.map((Each) => TerminalRegistryStrings[Each]!),
+		WindowsExecutables: WindowsExecutables.map((Each) => TerminalRegistryStrings[Each]!),
+		EnvironmentFirst: EnvironmentFirst === null ? null : TerminalRegistryStrings[EnvironmentFirst]!,
+		GitBashProbe: GitBashProbe === 1,
+		Integration: Integration === null ? null : { Script: TerminalRegistryStrings[Integration[0]]!, Kind: TerminalRegistryStrings[Integration[1]]! as TerminalInjectionKind },
+		Upstream: TerminalRegistryStrings[Upstream]!,
+	};
+};"#,
+	);
+
+	Out.push_str(r#"export type TerminalProfileSource =
 	| "PowerShell"
 	| "GitBash"
 	| "Path"
@@ -278,38 +499,38 @@ export interface TerminalProfileRow {
 	readonly Upstream: string;
 }
 
-export const TerminalProfiles: readonly TerminalProfileRow[] = [
-"#;
-		Eliminated
-	});
+"#);
 
-	for Each in Common::Terminal::Table::ProfileRows {
-		let Environment = Each
-			.Environment
-			.iter()
-			.map(|(Key, Value)| format!("[{}, {}]", Quote(Key), Quote(Value)))
-			.collect::<Vec<String>>()
-			.join(", ");
+	Push_Table(
+		&mut Out,
 
-		Out.push_str(&format!(
-			"\t{{ Name: {}, Symbol: {}, Platform: {}, Source: {}, Shell: {}, Executables: [{}], Args: [{}], Environment: [{}], AutoDetected: {}, Upstream: {} }},\n",
-			Quote(Each.Name),
-			Quote(Each.Symbol),
-			Quote(&format!("{:?}", Each.Platform)),
-			Quote(&format!("{:?}", Each.Source)),
-			Quote(Each.Shell),
-			List(Each.Executables),
-			List(Each.Args),
-			Environment,
-			Each.AutoDetected,
-			Quote(Each.Upstream),
-		));
-	}
+		"TerminalProfiles",
 
-	Out.push_str({
-		let Eliminated:&str = r#"];
+		"TerminalProfileRow",
 
-export type TerminalDefaultStepKind =
+		"number, number, number, number, number, readonly number[], readonly number[], readonly (readonly [number, number])[], 0 | 1, number",
+
+		&Profiles,
+
+		r#"const DecodeTerminalProfileRow = (Values: readonly [number, number, number, number, number, readonly number[], readonly number[], readonly (readonly [number, number])[], 0 | 1, number]): TerminalProfileRow => {
+	const [Name, Symbol, Platform, Source, Shell, Executables, Args, Environment, AutoDetected, Upstream] = Values;
+
+	return {
+		Name: TerminalRegistryStrings[Name]!,
+		Symbol: TerminalRegistryStrings[Symbol]!,
+		Platform: TerminalRegistryStrings[Platform]! as TerminalPlatform,
+		Source: TerminalRegistryStrings[Source]! as TerminalProfileSource,
+		Shell: TerminalRegistryStrings[Shell]!,
+		Executables: Executables.map((Each) => TerminalRegistryStrings[Each]!),
+		Args: Args.map((Each) => TerminalRegistryStrings[Each]!),
+		Environment: Environment.map(([Key, Value]) => [TerminalRegistryStrings[Key]!, TerminalRegistryStrings[Value]!] as const),
+		AutoDetected: AutoDetected === 1,
+		Upstream: TerminalRegistryStrings[Upstream]!,
+	};
+};"#,
+	);
+
+	Out.push_str(r#"export type TerminalDefaultStepKind =
 	| "Environment"
 	| "Path"
 	| "Absolute"
@@ -331,27 +552,35 @@ export interface TerminalDefaultStepRow {
 	readonly Upstream: string;
 }
 
-export const TerminalDefaultSteps: readonly TerminalDefaultStepRow[] = [
-"#;
-		Eliminated
-	});
+"#);
 
-	for Each in Common::Terminal::Table::DefaultStepRows {
-		Out.push_str(&format!(
-			"\t{{ Platform: {}, Order: {}, Kind: {}, Value: {}, Profile: {}, Name: {}, Upstream: {} }},\n",
-			Quote(&format!("{:?}", Each.Platform)),
-			Each.Order,
-			Quote(&format!("{:?}", Each.Kind)),
-			Quote(Each.Value),
-			Quote(Each.Profile),
-			Quote(Each.Name),
-			Quote(Each.Upstream),
-		));
-	}
+	Push_Table(
+		&mut Out,
 
-	Out.push_str({ let Eliminated: &str = r#"];
+		"TerminalDefaultSteps",
 
-export type TerminalEnvironmentKind = "StripPrefix" | "Set" | "Dynamic" | "Gate";
+		"TerminalDefaultStepRow",
+
+		"number, number, number, number, number, number, number",
+
+		&DefaultSteps,
+
+		r#"const DecodeTerminalDefaultStepRow = (Values: readonly [number, number, number, number, number, number, number]): TerminalDefaultStepRow => {
+	const [Platform, Order, Kind, Value, Profile, Name, Upstream] = Values;
+
+	return {
+		Platform: TerminalRegistryStrings[Platform]! as TerminalPlatform,
+		Order,
+		Kind: TerminalRegistryStrings[Kind]! as TerminalDefaultStepKind,
+		Value: TerminalRegistryStrings[Value]!,
+		Profile: TerminalRegistryStrings[Profile]!,
+		Name: TerminalRegistryStrings[Name]!,
+		Upstream: TerminalRegistryStrings[Upstream]!,
+	};
+};"#,
+	);
+
+	Out.push_str(r#"export type TerminalEnvironmentKind = "StripPrefix" | "Set" | "Dynamic" | "Gate";
 
 export type TerminalEnvironmentLayer =
 	| "Inherited"
@@ -381,34 +610,43 @@ export interface TerminalEnvironmentRow {
 	readonly Upstream: string;
 }
 
-export const TerminalEnvironmentRows: readonly TerminalEnvironmentRow[] = [
-"#; Eliminated });
+"#);
 
-	for Each in Common::Terminal::Table::EnvironmentRows {
-		Out.push_str(&format!(
-			"\t{{ Key: {}, Symbol: {}, Value: {}, Kind: {}, Layer: {}, Platform: {}, Implemented: {}, Upstream: {} }},\n",
-			Quote(Each.Key),
-			Quote(Each.Symbol),
-			Quote(Each.Value),
-			Quote(&format!("{:?}", Each.Kind)),
-			Quote(&format!("{:?}", Each.Layer)),
-			Quote(&format!("{:?}", Each.Platform)),
-			Each.Implemented,
-			Quote(Each.Upstream),
-		));
-	}
+	Push_Table(
+		&mut Out,
 
-	Out.push_str({
-		let Eliminated:&str = r#"];
+		"TerminalEnvironmentRows",
 
-export type TerminalOscProtocol =
+		"TerminalEnvironmentRow",
+
+		"number, number, number, number, number, number, 0 | 1, number",
+
+		&Environments,
+
+		r#"const DecodeTerminalEnvironmentRow = (Values: readonly [number, number, number, number, number, number, 0 | 1, number]): TerminalEnvironmentRow => {
+	const [Key, Symbol, Value, Kind, Layer, Platform, Implemented, Upstream] = Values;
+
+	return {
+		Key: TerminalRegistryStrings[Key]!,
+		Symbol: TerminalRegistryStrings[Symbol]!,
+		Value: TerminalRegistryStrings[Value]!,
+		Kind: TerminalRegistryStrings[Kind]! as TerminalEnvironmentKind,
+		Layer: TerminalRegistryStrings[Layer]! as TerminalEnvironmentLayer,
+		Platform: TerminalRegistryStrings[Platform]! as TerminalPlatform,
+		Implemented: Implemented === 1,
+		Upstream: TerminalRegistryStrings[Upstream]!,
+	};
+};"#,
+	);
+
+	Out.push_str(r#"export type TerminalOSCProtocol =
 	| "FinalTerm"
 	| "VSCode"
 	| "ITerm"
 	| "SetCWD"
 	| "SetWindowsFriendlyCWD";
 
-export type TerminalOscAction =
+export type TerminalOSCAction =
 	| "PromptStart"
 	| "CommandStart"
 	| "CommandExecuted"
@@ -428,10 +666,10 @@ export type TerminalOscAction =
 	| "CurrentDirectory"
 	| "SetWindowsFriendlyCWD";
 
-export type TerminalOscNonce = "None" | "Optional" | "Required";
+export type TerminalOSCNonce = "None" | "Optional" | "Required";
 
-export interface TerminalOscRow {
-	readonly Protocol: TerminalOscProtocol;
+export interface TerminalOSCRow {
+	readonly Protocol: TerminalOSCProtocol;
 
 	readonly Ps: number;
 
@@ -441,52 +679,59 @@ export interface TerminalOscRow {
 
 	readonly Symbol: string;
 
-	readonly Action: TerminalOscAction;
+	readonly Action: TerminalOSCAction;
 
 	readonly Format: string;
 
 	readonly LandFormat: string;
 
-	readonly Nonce: TerminalOscNonce;
+	readonly Nonce: TerminalOSCNonce;
 
 	readonly Handled: boolean;
 
 	readonly Upstream: string;
 }
 
-export const TerminalOscRows: readonly TerminalOscRow[] = [
-"#;
-		Eliminated
-	});
+"#);
 
-	for Each in Common::Terminal::Table::OscRows {
-		Out.push_str(&format!(
-			"\t{{ Protocol: {}, Ps: {}, Code: {}, LandCode: {}, Symbol: {}, Action: {}, Format: {}, LandFormat: {}, Nonce: {}, Handled: {}, Upstream: {} }},\n",
-			Quote(&format!("{:?}", Each.Protocol)),
-			Each.Ps,
-			Quote(Each.Code),
-			Quote(Each.LandCode),
-			Quote(Each.Symbol),
-			Quote(&format!("{:?}", Each.Action)),
-			Quote(Each.Format),
-			Quote(Each.LandFormat),
-			Quote(&format!("{:?}", Each.Nonce)),
-			Each.Handled,
-			Quote(Each.Upstream),
-		));
-	}
+	Push_Table(
+		&mut Out,
 
-	Out.push_str({
-		let Eliminated:&str = r#"];
+		"TerminalOSCRows",
 
-export type TerminalPtyStatus = "Implemented" | "UpstreamOnly" | "Removed";
+		"TerminalOSCRow",
 
-export interface TerminalPtyBackendRow {
+		"number, number, number, number, number, number, number, number, number, 0 | 1, number",
+
+		&OSCs,
+
+		r#"const DecodeTerminalOSCRow = (Values: readonly [number, number, number, number, number, number, number, number, number, 0 | 1, number]): TerminalOSCRow => {
+	const [Protocol, Ps, Code, LandCode, Symbol, Action, Format, LandFormat, Nonce, Handled, Upstream] = Values;
+
+	return {
+		Protocol: TerminalRegistryStrings[Protocol]! as TerminalOSCProtocol,
+		Ps,
+		Code: TerminalRegistryStrings[Code]!,
+		LandCode: TerminalRegistryStrings[LandCode]!,
+		Symbol: TerminalRegistryStrings[Symbol]!,
+		Action: TerminalRegistryStrings[Action]! as TerminalOSCAction,
+		Format: TerminalRegistryStrings[Format]!,
+		LandFormat: TerminalRegistryStrings[LandFormat]!,
+		Nonce: TerminalRegistryStrings[Nonce]! as TerminalOSCNonce,
+		Handled: Handled === 1,
+		Upstream: TerminalRegistryStrings[Upstream]!,
+	};
+};"#,
+	);
+
+	Out.push_str(r#"export type TerminalPTYStatus = "Implemented" | "UpstreamOnly" | "Removed";
+
+export interface TerminalPTYBackendRow {
 	readonly ID: string;
 
 	readonly Symbol: string;
 
-	readonly Status: TerminalPtyStatus;
+	readonly Status: TerminalPTYStatus;
 
 	readonly Platforms: TerminalPlatform;
 
@@ -497,28 +742,35 @@ export interface TerminalPtyBackendRow {
 	readonly Upstream: string;
 }
 
-export const TerminalPtyBackends: readonly TerminalPtyBackendRow[] = [
-"#;
-		Eliminated
-	});
+"#);
 
-	for Each in Common::Terminal::Table::PtyRows {
-		Out.push_str(&format!(
-			"\t{{ ID: {}, Symbol: {}, Status: {}, Platforms: {}, Owner: {}, Spawn: {}, Upstream: {} }},\n",
-			Quote(Each.ID),
-			Quote(Each.Symbol),
-			Quote(&format!("{:?}", Each.Status)),
-			Quote(&format!("{:?}", Each.Platforms)),
-			Quote(Each.Owner),
-			Quote(Each.Spawn),
-			Quote(Each.Upstream),
-		));
-	}
+	Push_Table(
+		&mut Out,
 
-	Out.push_str({
-		let Eliminated:&str = r#"];
+		"TerminalPTYBackends",
 
-export type TerminalPersistenceKind =
+		"TerminalPTYBackendRow",
+
+		"number, number, number, number, number, number, number",
+
+		&PTYBackends,
+
+		r#"const DecodeTerminalPTYBackendRow = (Values: readonly [number, number, number, number, number, number, number]): TerminalPTYBackendRow => {
+	const [ID, Symbol, Status, Platforms, Owner, Spawn, Upstream] = Values;
+
+	return {
+		ID: TerminalRegistryStrings[ID]!,
+		Symbol: TerminalRegistryStrings[Symbol]!,
+		Status: TerminalRegistryStrings[Status]! as TerminalPTYStatus,
+		Platforms: TerminalRegistryStrings[Platforms]! as TerminalPlatform,
+		Owner: TerminalRegistryStrings[Owner]!,
+		Spawn: TerminalRegistryStrings[Spawn]!,
+		Upstream: TerminalRegistryStrings[Upstream]!,
+	};
+};"#,
+	);
+
+	Out.push_str(r#"export type TerminalPersistenceKind =
 	| "Setting"
 	| "PlatformSetting"
 	| "LegacySetting"
@@ -557,32 +809,39 @@ export interface TerminalPersistenceRow {
 	readonly Upstream: string;
 }
 
-export const TerminalPersistenceRows: readonly TerminalPersistenceRow[] = [
-"#;
-		Eliminated
-	});
+"#);
 
-	for Each in Common::Terminal::Table::PersistenceRows {
-		Out.push_str(&format!(
-			"\t{{ ID: {}, Symbol: {}, Key: {}, Kind: {}, ValueType: {}, Default: {}, EnumValues: [{}], Scope: {}, Implemented: {}, Owner: {}, Upstream: {} }},\n",
-			Quote(Each.ID),
-			Quote(Each.Symbol),
-			Quote(Each.Key),
-			Quote(&format!("{:?}", Each.Kind)),
-			Quote(&format!("{:?}", Each.ValueType)),
-			Quote(Each.Default),
-			List(Each.EnumValues),
-			Quote(Each.Scope),
-			Each.Implemented,
-			Quote(Each.Owner),
-			Quote(Each.Upstream),
-		));
-	}
+	Push_Table(
+		&mut Out,
 
-	Out.push_str({
-		let Eliminated:&str = r#"];
+		"TerminalPersistenceRows",
 
-export type TerminalOperatingPlatform = "Windows" | "Unix";
+		"TerminalPersistenceRow",
+
+		"number, number, number, number, number, number, readonly number[], number, 0 | 1, number, number",
+
+		&Persistence,
+
+		r#"const DecodeTerminalPersistenceRow = (Values: readonly [number, number, number, number, number, number, readonly number[], number, 0 | 1, number, number]): TerminalPersistenceRow => {
+	const [ID, Symbol, Key, Kind, ValueType, Default, EnumValues, Scope, Implemented, Owner, Upstream] = Values;
+
+	return {
+		ID: TerminalRegistryStrings[ID]!,
+		Symbol: TerminalRegistryStrings[Symbol]!,
+		Key: TerminalRegistryStrings[Key]!,
+		Kind: TerminalRegistryStrings[Kind]! as TerminalPersistenceKind,
+		ValueType: TerminalRegistryStrings[ValueType]! as TerminalPersistenceValueType,
+		Default: TerminalRegistryStrings[Default]!,
+		EnumValues: EnumValues.map((Each) => TerminalRegistryStrings[Each]!),
+		Scope: TerminalRegistryStrings[Scope]!,
+		Implemented: Implemented === 1,
+		Owner: TerminalRegistryStrings[Owner]!,
+		Upstream: TerminalRegistryStrings[Upstream]!,
+	};
+};"#,
+	);
+
+	Out.push_str(r#"export type TerminalOperatingPlatform = "Windows" | "Unix";
 
 export const ResolveTerminalPlatform = (
 	Platform: string,
@@ -644,43 +903,40 @@ export const FindTerminalEnvironmentRow = (
 ): TerminalEnvironmentRow | undefined =>
 	TerminalEnvironmentRows.find((Each) => Each.Symbol === Symbol);
 
-export const FindTerminalOscRow = (
+export const FindTerminalOSCRow = (
 	Ps: number,
 	Code: string,
-): TerminalOscRow | undefined =>
-	TerminalOscRows.find(
+): TerminalOSCRow | undefined =>
+	TerminalOSCRows.find(
 		(Each) =>
 			Each.Ps === Ps && (Each.Code === Code || Each.LandCode === Code),
 	);
 
-export const FindTerminalPtyBackend = (
+export const FindTerminalPTYBackend = (
 	ID: string,
-): TerminalPtyBackendRow | undefined =>
-	TerminalPtyBackends.find((Each) => Each.ID === ID);
+): TerminalPTYBackendRow | undefined =>
+	TerminalPTYBackends.find((Each) => Each.ID === ID);
 
 export const FindTerminalPersistenceRow = (
 	ID: string,
 ): TerminalPersistenceRow | undefined =>
-	TerminalPersistenceRows.find((Each) => Each.ID === ID);
-"#;
-		Eliminated
-	});
+	TerminalPersistenceRows.find((Each) => Each.ID === ID);"#);
 
-	let VSCodePs = Common::Terminal::Table::OscRows
+	let VSCodePs = Common::Terminal::Table::OSCRows
 		.iter()
-		.find(|Each| Each.Protocol == Common::Terminal::Osc::Protocol::VSCode)
+		.find(|Each| Each.Protocol == Common::Terminal::OSC::Protocol::VSCode)
 		.map(|Each| Each.Ps)
 		.unwrap_or(633);
 
 	Out.push_str(&format!(
-		"\nexport const TerminalOscPrefix = \"\\x1b]\";\n\nexport const TerminalOscBell = \"\\x07\";\n\nexport const TerminalOscVSCodePs = {};\n\nexport const TerminalOscVSCodePrefix = \"\\x1b]{};\";\n",
+		"\nexport const TerminalOSCPrefix = \"\\x1b]\";\n\nexport const TerminalOSCBell = \"\\x07\";\n\nexport const TerminalOSCVSCodePs = {};\n\nexport const TerminalOSCVSCodePrefix = \"\\x1b]{};\";\n",
 		VSCodePs, VSCodePs
 	));
 
-	Out.push_str("\nexport const TerminalOscVSCodeCodes = {\n");
+	Out.push_str("\nexport const TerminalOSCVSCodeCodes = {\n");
 
-	for Each in Common::Terminal::Table::OscRows {
-		if Each.Protocol == Common::Terminal::Osc::Protocol::VSCode {
+	for Each in Common::Terminal::Table::OSCRows {
+		if Each.Protocol == Common::Terminal::OSC::Protocol::VSCode {
 			Out.push_str(&format!(
 				"\t{:?}: {},\n",
 				Each.Action,
@@ -722,3 +978,5 @@ use crate::{
 	Codegen::Engine::Emit,
 	Runtime::Error::{Enum, Result::Type},
 };
+
+use std::collections::BTreeMap;

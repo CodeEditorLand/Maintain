@@ -10,9 +10,10 @@ pub const Expected_Preset_Count:usize = 23;
 /// authored icon art files.
 ///
 /// This is the one owner of the preset/icon checks that used to live in the
-/// removed `profiles` validator: the template generator, `Maintain Template
-/// --Check`, `TemplateCheck` and `ProfileMatrixCheck` all read the same
-/// `Template::Profiles::Validate` predicates.
+/// removed `profiles` validator: the template generator, `Maintain Template`,
+/// `Maintain Template --Check` and `TemplateCheck` call `Validate::Fn`, which
+/// runs these predicates; `ProfileMatrixCheck` shares the pure
+/// `Profile_Descriptor::Invariants` predicates.
 ///
 /// # Errors
 ///

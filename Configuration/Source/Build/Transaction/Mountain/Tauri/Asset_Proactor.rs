@@ -26,7 +26,9 @@
 //!   job is never joined. Distinct bases, modes or generations never share
 //!   work.
 //! - Bounded worker lanes: `Lane::Copy` admits at most `Options::Copy_Workers`
-//!   concurrent per-file copies (default 4); `Lane::Stage` admits at most
+//!   concurrent per-file copies (programmatic default 4; `From_Env` resolves
+//!   the memory-aware `Hosted::Execution::Worker` Asset budget with the
+//!   `LAND_ASSET_WORKERS` override); `Lane::Stage` admits at most
 //!   `Options::Stage_Workers` concurrent plan/embed operations (default 1). On
 //!   top, `Operations` is built with `Copy_Workers + Stage_Workers` permits. At
 //!   most `Options::Max_Jobs` jobs are live (default 4) and a plan larger than
@@ -444,11 +446,11 @@ pub struct Options {
 	pub Completion_Capacity:usize,
 
 	/// Maximum concurrent per-file copy operations in `Lane::Copy` (clamped
-	/// `1..=64`).
+	/// `1..=Hosted::Execution::Topology::MAX_WORKER_THREADS`).
 	pub Copy_Workers:usize,
 
 	/// Maximum concurrent plan/embed operations in `Lane::Stage` (clamped
-	/// `1..=8`).
+	/// `1..=Hosted::Execution::Topology::MAX_WORKER_THREADS`).
 	pub Stage_Workers:usize,
 
 	/// Maximum live jobs (clamped `1..=16`).
@@ -500,9 +502,15 @@ impl Options {
 
 		self.Completion_Capacity = self.Completion_Capacity.clamp(1, 4096);
 
-		self.Copy_Workers = self.Copy_Workers.clamp(1, 64);
+		self.Copy_Workers = self.Copy_Workers.clamp(
+			1,
+			Hosted::Execution::Topology::MAX_WORKER_THREADS,
+		);
 
-		self.Stage_Workers = self.Stage_Workers.clamp(1, 8);
+		self.Stage_Workers = self.Stage_Workers.clamp(
+			1,
+			Hosted::Execution::Topology::MAX_WORKER_THREADS,
+		);
 
 		self.Max_Jobs = self.Max_Jobs.clamp(1, 16);
 
@@ -516,18 +524,17 @@ impl Options {
 	}
 
 	/// The safe defaults with the copy-worker bound overlaid from
-	/// `LAND_ASSET_WORKERS` (positive integer, clamped `1..=64`; invalid values
-	/// ignored).
+	/// `LAND_ASSET_WORKERS` through the Hosted memory-aware Asset budget
+	/// (positive override clamped to CPU parallelism; zero, unset or invalid
+	/// uses the adaptive default).
 	pub fn From_Env() -> Self {
 		let mut Options = Options::default();
 
-		if let Ok(Value) = std::env::var("LAND_ASSET_WORKERS") {
-			if let Ok(Parsed) = Value.trim().parse::<usize>() {
-				if Parsed > 0 {
-					Options.Copy_Workers = Parsed.clamp(1, 64);
-				}
-			}
-		}
+		Options.Copy_Workers = Hosted::Execution::Worker::Resolve_Environment(
+			Hosted::Execution::Worker::Workload::Asset,
+
+			Hosted::Environment::Typed::ReadLandAssetWorkers(),
+		);
 
 		Options
 	}
@@ -3611,9 +3618,11 @@ mod Tests {
 
 		let Defaults = super::Options::default();
 
-		assert!((1..=64).contains(&Defaults.Copy_Workers));
+		assert!((1..=Hosted::Execution::Topology::MAX_WORKER_THREADS)
+			.contains(&Defaults.Copy_Workers));
 
-		assert!((1..=8).contains(&Defaults.Stage_Workers));
+		assert!((1..=Hosted::Execution::Topology::MAX_WORKER_THREADS)
+			.contains(&Defaults.Stage_Workers));
 
 		assert!((1..=16).contains(&Defaults.Max_Jobs));
 

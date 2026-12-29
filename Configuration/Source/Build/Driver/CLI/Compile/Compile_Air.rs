@@ -29,10 +29,17 @@ pub(crate) fn Fn(
 
 	println!("\nCompiling Air sidecar ({})...", Normalize_Features(Features));
 
-	let Pairs:Vec<(&str, &str)> = Environment
+	let Jobs = Hosted::Execution::Worker::Cargo_Jobs_From(
+		Environment.get("CARGO_BUILD_JOBS").map(String::as_str),
+	)
+	.to_string();
+
+	let mut Pairs:Vec<(&str, &str)> = Environment
 		.iter()
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
+
+	Pairs.push(("CARGO_BUILD_JOBS", Jobs.as_str()));
 
 	let Argument_Refs:Vec<&str> =
 		Cargo_Arguments.iter().map(String::as_str).collect();

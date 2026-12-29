@@ -11,8 +11,8 @@
 //!     ProviderRegistration.ts`: one row per provider `Family`;
 //!   - `Element/Common/TypeScript/Generated/ObjectOwnership.ts`: one row per
 //!     ownership `Family` and one row per `DomPrefix`;
-//!   - `Element/Sky/Source/Function/Generated/SkyChannels.ts`: one row per
-//!     channel `Name`;
+//!   - `Element/Sky/Source/Function/Generated/SkyChannels.ts`: one name per
+//!     channel in the generated `SkyChannelNames` tuple;
 //!   - `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/*.ts`: one row
 //!     per `Key`, `Channel`, `SkyEvent` and `Relay` in every `Sky*Channels`
 //!     table across the split family modules;
@@ -76,14 +76,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		&["Family", "DomPrefix"],
 	);
 
-	Check_Table(
-		&Root,
-		&mut Out,
-		"sky-channels",
-		"Element/Sky/Source/Function/Generated/SkyChannels.ts",
-		"export const SkyChannels",
-		&["Name"],
-	);
+	Check_Sky_Channels(&Root, &mut Out);
 
 	Check_Bridge_Channels(&Root, &mut Out);
 
@@ -155,6 +148,80 @@ fn Check_Table(
 			Out.Error(Check, Problem);
 		}
 	}
+}
+
+/// Check the generated Sky channel mirror's name tuple for duplicates.
+fn Check_Sky_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
+	let Path = "Element/Sky/Source/Function/Generated/SkyChannels.ts";
+
+	let Text = match std::fs::read_to_string(Root.join(Path)) {
+		Ok(Text) => Text,
+
+		Err(Error) => {
+			Out.Error("sky-channels", &format!("{Path}: {Error}"));
+
+			return;
+		},
+	};
+
+	let Some(Body) = Literal_Body(&Text, "const SkyChannelNames = [") else {
+		Out.Error(
+			"sky-channels",
+			&format!("{Path}: `const SkyChannelNames` was not found"),
+		);
+
+		return;
+	};
+
+	let Values = Quoted_Values(Body);
+
+	let Problems:Vec<String> = Find_Duplicates(&Values)
+		.into_iter()
+		.map(|Duplicate| {
+			format!("{Path}: duplicate Name `{Duplicate}` in `SkyChannelNames`")
+		})
+		.collect();
+
+	if Problems.is_empty() {
+		Out.Pass(
+			"sky-channels",
+			&format!("{Path}: `SkyChannelNames` names are unique"),
+		);
+	} else {
+		for Problem in Problems {
+			Out.Error("sky-channels", Problem);
+		}
+	}
+}
+
+/// Body between a literal table opener and its closing line.
+fn Literal_Body<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
+	let Start = Text.find(Marker)?;
+
+	let Rest = &Text[Start + Marker.len()..];
+
+	let End = Rest.find("\n] as const;")?;
+
+	Some(&Rest[..End])
+}
+
+/// Quoted string literal values of a plain string tuple body.
+fn Quoted_Values(Body:&str) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	for Line in Body.lines() {
+		let Trimmed = Line.trim().trim_end_matches(',');
+
+		if !Trimmed.starts_with('"') || !Trimmed.ends_with('"') {
+			continue;
+		}
+
+		if let Ok(Value) = serde_json::from_str::<String>(Trimmed) {
+			Out.push(Value);
+		}
+	}
+
+	Out
 }
 
 /// Check every `Sky*Channels` table in the generated Sky bridge adapter family modules.

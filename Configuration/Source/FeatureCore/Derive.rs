@@ -12,6 +12,7 @@
 //!   - `.config/land/generated/feature-core/Certificate.json`
 //!   - `Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs`
 //!   - `Element/Sky/Source/Generated/FeatureCore/Defines.ts`
+//!   - `Element/Common/TypeScript/Generated/FeatureCore/Capability.ts`
 //!   - `Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`
 //! - `Graph::Rows` projects the canonical rows into typed `FeatureGraph` redb
 //!   rows (published by `Graph::Publish` at the emit/build boundary); no
@@ -255,6 +256,12 @@ impl Hosted::Derivation::Domain for Domain {
 			Path:Contract::Join(&Input.Root, Contract::DefinesModule),
 
 			Text:Render::Render_TS(Output),
+		});
+
+		Out.push(Hosted::Derivation::Artifact {
+			Path:Contract::Join(&Input.Root, Contract::CapabilityTypeScriptModule),
+
+			Text:Render::Render_Capability_TS(Output),
 		});
 
 		Out.push(Hosted::Derivation::Artifact {

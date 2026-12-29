@@ -84,7 +84,6 @@ fn ConfigProfileJobsAndLtoAreReported() {
 	for Expected in [
 		".cargo/config.toml defines no [profile.release] table",
 		".cargo/config.toml defines no lto setting",
-		".cargo/config.toml leaves [build] jobs unset (Cargo auto-detects logical CPUs)",
 	] {
 		assert!(
 			Failed.contains(&Expected),

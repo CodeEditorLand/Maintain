@@ -1,4 +1,4 @@
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use super::*;
 
@@ -20,7 +20,7 @@ fn Bounds() -> Policy::Struct {
 /// A burst of changes restarts once, only after the quiet period.
 #[test]
 fn DebouncesABurstUntilQuiet() {
-	let Base = Instant::now();
+	let Base = Duration::ZERO;
 
 	let mut State = Decision::Struct::New(&Bounds(), 0);
 
@@ -63,7 +63,7 @@ fn DebouncesABurstUntilQuiet() {
 /// A quiet generation never restarts, however long the child runs.
 #[test]
 fn AQuietGenerationNeverRestarts() {
-	let Base = Instant::now();
+	let Base = Duration::ZERO;
 
 	let mut State = Decision::Struct::New(&Bounds(), 7);
 
@@ -78,7 +78,7 @@ fn AQuietGenerationNeverRestarts() {
 /// The cooldown separates two restarts even when changes keep arriving.
 #[test]
 fn CooldownSeparatesRestarts() {
-	let Base = Instant::now();
+	let Base = Duration::ZERO;
 
 	let mut State = Decision::Struct::New(&Bounds(), 0);
 
@@ -109,7 +109,7 @@ fn CooldownSeparatesRestarts() {
 /// The restart budget is bounded: after the cap the current child is kept.
 #[test]
 fn RestartBudgetIsBounded() {
-	let Base = Instant::now();
+	let Base = Duration::ZERO;
 
 	let mut State = Decision::Struct::New(&Bounds(), 0);
 

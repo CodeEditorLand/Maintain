@@ -455,11 +455,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
 	(
-		"Element/Maintain/Configuration/Source/Runtime/Pool/Blocking/Within.rs",
-		3,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
 		"Element/Maintain/Configuration/Source/Template/Render.rs",
 		1,
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
@@ -471,11 +466,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 	),
 	(
 		"Element/Maintain/Configuration/Source/Viewer/Document.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Maintain/Configuration/Source/Watch/Run.rs",
 		2,
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
@@ -931,11 +921,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 	),
 	(
 		"Element/Mountain/Configuration/Source/Vine/Server/RendererService/Service/SpawnRendererReadPump.rs",
-		2,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Rest/Configuration/Source/Bundler/Run.rs",
 		2,
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),

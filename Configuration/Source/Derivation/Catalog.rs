@@ -1223,37 +1223,26 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 					let mut Output_Digest = None;
 
 					if let Ok(Emission) = &Outcome {
+						// Record every emitted artifact path, with an empty
+						// digest when the file cannot be digested: omitting a
+						// path would let a partial emission become a hit.
 						let Outputs:Vec<Hosted::Stage::Cache::Output> =
 							Emission
 								.Emitted
 								.iter()
-								.filter_map(|Each| {
-									Hosted::Digest::File::Fn(&Each.Path)
-										.ok()
-										.map(|Digest| {
-											Hosted::Stage::Cache::Output {
-												At:Each
-													.Path
-													.to_string_lossy()
-													.into_owned(),
+								.map(|Each| Hosted::Stage::Cache::Output {
+									At:Each
+										.Path
+										.to_string_lossy()
+										.into_owned(),
 
-												Digest,
-											}
-										})
+									Digest:Hosted::Digest::File::Fn(&Each.Path)
+										.unwrap_or_default(),
 								})
 								.collect();
 
-						let Parts:Vec<String> = Outputs
-							.iter()
-							.map(|Each| {
-								format!("{}\t{}", Each.At, Each.Digest)
-							})
-							.collect();
-
-						let Refs:Vec<&str> =
-							Parts.iter().map(String::as_str).collect();
-
-						let Digest = Hosted::Stage::Digest_Parts(&Refs);
+						let Digest =
+							Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 						let Marker = Hosted::Stage::Cache::Marker::New(
 							D::ID,

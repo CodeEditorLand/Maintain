@@ -329,22 +329,27 @@ fn Materialize(
 
 			if Outcome.is_ok() {
 				if let Ok(Tree) = Digest::Output(Path::new(&Source.App_Root)) {
+					let Outputs = vec![Hosted::Stage::Cache::Output {
+						At:Source.App_Root.clone(),
+
+						Digest:Tree,
+					}];
+
+					let Digest =
+						Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+
 					let Marker = Hosted::Stage::Cache::Marker::New(
 						"Maintain.Package.Copy",
 						&Identity,
-						&Tree,
-						vec![Hosted::Stage::Cache::Output {
-							At:Source.App_Root.clone(),
-
-							Digest:Tree.clone(),
-						}],
+						&Digest,
+						Outputs,
 					);
 
 					let _ = Hosted::Stage::Cache::Record(
 						&Manager, &Identity, &Marker,
 					);
 
-					Output_Digest = Some(Tree);
+					Output_Digest = Some(Digest);
 				}
 			}
 

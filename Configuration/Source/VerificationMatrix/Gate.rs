@@ -16,6 +16,10 @@
 //!   - fails a negative-control scenario without an `Expect = "fail"` step or a
 //!     missing negative-control test anchor;
 //!   - fails when any registered validator is not mapped by a matrix row;
+//!   - fails when any validator, derivation gate or named gate has no
+//!     explicit input declaration, when an owner or digest input names an
+//!     unregistered owner or unknown ledger selector, or when a named gate
+//!     input declaration is repeated or unreferenced;
 //!   - fails when any built-in scenario other than the selftest and the
 //!     negative control is not mapped as a packaged probe, or when
 //!     `runner-negative-control` is not referenced.
@@ -53,6 +57,8 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 	Validate_Validator_Coverage(&Matrix, &mut Errors);
 
 	Validate_Scenario_Coverage(&Matrix, &mut Errors);
+
+	Validate_Input_Declarations(&Matrix, &mut Errors);
 
 	if Errors.is_empty() { Ok(()) } else { Err(Errors.join("\n")) }
 }
@@ -386,3 +392,215 @@ fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		));
 	}
 }
+fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
+	let Owners:Vec<&str> =
+		crate::Registry::Owners().iter().map(|Each| Each.Name).collect();
+
+	let Validators:Vec<&str> = crate::Registry::Validators()
+		.iter()
+		.map(|Each| Each.Name)
+		.collect();
+
+	let Derivation_Gates:Vec<&str> = crate::Registry::Derivation_Gates()
+		.iter()
+		.map(|Each| Each.Name)
+		.collect();
+
+	let mut Selectors:BTreeSet<&str> = BTreeSet::new();
+
+	for Row in crate::Registry::Generators() {
+		for Each in Row.Inputs.iter().chain(Row.Outputs.iter()) {
+			Selectors.insert(*Each);
+		}
+	}
+
+	for Row in crate::Registry::Derivations() {
+		for Each in Row.Ledger.Inputs.iter().chain(Row.Ledger.Outputs.iter()) {
+			Selectors.insert(*Each);
+		}
+	}
+
+	for Row in crate::Registry::Other_Artifacts() {
+		for Each in Row.Ledger.Inputs.iter().chain(Row.Ledger.Outputs.iter()) {
+			Selectors.insert(*Each);
+		}
+	}
+
+	for Validator in crate::Registry::Validators() {
+		if Validator.Inputs.is_empty() {
+			Errors.push(format!(
+				"validator `{}` declares no inputs",
+				Validator.Name
+			));
+		}
+
+		Validate_Declared_Inputs(
+			"validator",
+			Validator.Name,
+			Validator.Inputs,
+			&Owners,
+			&Selectors,
+			Errors,
+		);
+	}
+
+	for Gate in crate::Registry::Derivation_Gates() {
+		if Gate.Inputs.is_empty() {
+			Errors.push(format!(
+				"derivation gate `{}` declares no inputs",
+				Gate.Name
+			));
+		}
+
+		Validate_Declared_Inputs(
+			"derivation gate",
+			Gate.Name,
+			Gate.Inputs,
+			&Owners,
+			&Selectors,
+			Errors,
+		);
+	}
+
+	let mut Named:BTreeSet<&str> = BTreeSet::new();
+
+	for Row in &Matrix.Rows {
+		for Gate in Row.Structural_Gates {
+			if Gate.Kind == Gate_Kind::Gate {
+				Named.insert(Gate.Name);
+			}
+		}
+	}
+
+	for Row in crate::Registry::Generators() {
+		if !Row.Gate.is_empty()
+			&& !Validators.contains(&Row.Gate)
+			&& !Derivation_Gates.contains(&Row.Gate)
+		{
+			Named.insert(Row.Gate);
+		}
+	}
+
+	for Row in crate::Registry::Derivations() {
+		let Gate = Row.Ledger.Gate;
+
+		if !Gate.is_empty()
+			&& !Validators.contains(&Gate)
+			&& !Derivation_Gates.contains(&Gate)
+		{
+			Named.insert(Gate);
+		}
+	}
+
+	for Row in crate::Registry::Other_Artifacts() {
+		let Gate = Row.Ledger.Gate;
+
+		if !Gate.is_empty()
+			&& !Validators.contains(&Gate)
+			&& !Derivation_Gates.contains(&Gate)
+		{
+			Named.insert(Gate);
+		}
+	}
+
+	let mut Declared:BTreeSet<&str> = BTreeSet::new();
+
+	for Gate in Registry::Gate_Inputs() {
+		if Gate.Name.is_empty() || !Declared.insert(Gate.Name) {
+			Errors.push(format!(
+				"named gate input declaration `{}` is empty or repeated",
+				Gate.Name
+			));
+		}
+
+		if Gate.Inputs.is_empty() {
+			Errors.push(format!(
+				"named gate `{}` declares no inputs",
+				Gate.Name
+			));
+		}
+
+		Validate_Declared_Inputs(
+			"named gate",
+			Gate.Name,
+			Gate.Inputs,
+			&Owners,
+			&Selectors,
+			Errors,
+		);
+	}
+
+	for Name in &Named {
+		if !Declared.contains(Name) {
+			Errors.push(format!(
+				"named gate `{Name}` has no input declaration"
+			));
+		}
+	}
+
+	for Name in &Declared {
+		if !Named.contains(Name) {
+			Errors.push(format!(
+				"named gate `{Name}` input declaration is not referenced by any matrix row or ledger gate"
+			));
+		}
+	}
+}
+
+fn Validate_Declared_Inputs(
+	Label:&str,
+
+	Name:&str,
+
+	Inputs:&[Input_Declaration],
+
+	Owners:&[&str],
+
+	Selectors:&BTreeSet<&str>,
+
+	Errors:&mut Vec<String>,
+) {
+	for Input in Inputs {
+		if Input.Value.trim().is_empty() {
+			Errors.push(format!(
+				"{Label} `{Name}` has an empty declared input"
+			));
+
+			continue;
+		}
+
+		match Input.Kind {
+			Input_Kind::File => {
+				if Input.Value.contains(' ')
+					|| Input.Value.contains("::")
+					|| Input.Value.contains('#')
+				{
+					Errors.push(format!(
+						"{Label} `{Name}` declared file input `{}` is not a path, directory or glob",
+						Input.Value
+					));
+				}
+			},
+
+			Input_Kind::Owner => {
+				if !Owners.iter().any(|Each| *Each == Input.Value) {
+					Errors.push(format!(
+						"{Label} `{Name}` declared owner input `{}` is not a registered owner",
+						Input.Value
+					));
+				}
+			},
+
+			Input_Kind::Digest => {
+				if !Selectors.contains(Input.Value) {
+					Errors.push(format!(
+						"{Label} `{Name}` declared digest input `{}` is not a ledger input or output selector",
+						Input.Value
+					));
+				}
+			},
+		}
+	}
+}
+
+use crate::Registry::{Input_Declaration, Input_Kind};

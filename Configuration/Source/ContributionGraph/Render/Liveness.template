@@ -7,9 +7,88 @@ export interface GateRow { readonly Kind:string; readonly Expression:string }
 export const DIGEST = __LAND_TEMPLATE_DIGEST__ as const;
 export const COUNTS = __LAND_TEMPLATE_COUNTS__ as const;
 
-export const PROFILES: readonly ProfileRow[] = __LAND_TEMPLATE_PROFILES__;
+// Shared string pool for the profile and gate text columns.
+const LivenessStrings: readonly string[] = [
+__LAND_TEMPLATE_STRINGS__
+];
 
-export const GATES: readonly GateRow[] = __LAND_TEMPLATE_GATES__;
+type ProfileRowValues = readonly [
+	Profile: number,
+	Shell: number,
+	Workbench: number,
+	ExtensionHost: number,
+	Product: number,
+	Variant: number,
+	Features: readonly number[],
+	ReachableSides: readonly number[],
+	LiveEntries: readonly number[],
+	LiveCommands: number,
+	LiveMenus: number,
+	LiveKeybindings: number,
+	LiveConfigurations: number,
+	LiveViews: number,
+	LiveViewContainers: number,
+	LiveContextKeys: number,
+	LiveAPIProposals: number,
+	LiveActivationEvents: number,
+	LiveExtensionDependencies: number,
+	LiveLanguages: number,
+	LiveGrammars: number,
+	LiveThemes: number,
+	LiveExtensions: number,
+	LiveModules: number,
+	LiveExtensionPoints: number,
+];
+
+// Positional rows: [Profile, Shell, Workbench, ExtensionHost, Product, Variant,
+// Features, ReachableSides, LiveEntries, LiveCommands, ..., LiveExtensionPoints].
+const ProfileRowValues: readonly ProfileRowValues[] = [
+__LAND_TEMPLATE_PROFILES__
+];
+
+const DecodeProfileRow = (Values: ProfileRowValues): ProfileRow => {
+	const [Profile, Shell, Workbench, ExtensionHost, Product, Variant, Features, ReachableSides, LiveEntries, LiveCommands, LiveMenus, LiveKeybindings, LiveConfigurations, LiveViews, LiveViewContainers, LiveContextKeys, LiveAPIProposals, LiveActivationEvents, LiveExtensionDependencies, LiveLanguages, LiveGrammars, LiveThemes, LiveExtensions, LiveModules, LiveExtensionPoints] = Values;
+
+	return {
+		Profile: LivenessStrings[Profile]!,
+		Shell: LivenessStrings[Shell]!,
+		Workbench: LivenessStrings[Workbench]!,
+		ExtensionHost: LivenessStrings[ExtensionHost]!,
+		Product: LivenessStrings[Product]!,
+		Variant: LivenessStrings[Variant]!,
+		Features: Features.map((Each) => LivenessStrings[Each]!),
+		ReachableSides: ReachableSides.map((Each) => LivenessStrings[Each]!),
+		LiveEntries: LiveEntries.map((Each) => LivenessStrings[Each]!),
+		LiveCommands,
+		LiveMenus,
+		LiveKeybindings,
+		LiveConfigurations,
+		LiveViews,
+		LiveViewContainers,
+		LiveContextKeys,
+		LiveAPIProposals,
+		LiveActivationEvents,
+		LiveExtensionDependencies,
+		LiveLanguages,
+		LiveGrammars,
+		LiveThemes,
+		LiveExtensions,
+		LiveModules,
+		LiveExtensionPoints,
+	};
+};
+
+export const PROFILES: readonly ProfileRow[] = ProfileRowValues.map(DecodeProfileRow);
+
+// Positional rows: [Kind, Expression].
+const GateRowValues: readonly (readonly [number, number])[] = [
+__LAND_TEMPLATE_GATES__
+];
+
+export const GATES: readonly GateRow[] = GateRowValues.map(([Kind, Expression]) => ({
+	Kind: LivenessStrings[Kind]!,
+	Expression: LivenessStrings[Expression]!,
+}));
 
 export function Profile(name: string): ProfileRow | undefined {
 	return PROFILES.find(row => row.Profile === name);

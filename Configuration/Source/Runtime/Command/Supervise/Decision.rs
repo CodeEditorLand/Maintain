@@ -9,7 +9,8 @@
 //! - `Struct::Observe(Generation, Now) -> Action`: records a generation change
 //!   as a pending change, waits for the debounce quiet period, enforces the
 //!   cooldown between restarts and the restart budget, and returns `Restart` at
-//!   most once per change batch.
+//!   most once per change batch. `Now` is a monotonic uptime reading from the
+//!   owner's injected `Hosted::Time::Clock`.
 //!
 //! ## Limits
 //!
@@ -40,13 +41,13 @@ pub struct Struct {
 
 	/// When the latest generation change was observed, while a batch is
 	/// waiting out its debounce.
-	Pending:Option<Instant>,
+	Pending:Option<Duration>,
 
 	/// How many restarts have been decided so far.
 	Restarts:usize,
 
 	/// When the last restart was decided.
-	LastRestart:Option<Instant>,
+	LastRestart:Option<Duration>,
 }
 
 impl Struct {
@@ -66,14 +67,14 @@ impl Struct {
 	}
 
 	/// Observe one generation at one instant and decide what to do.
-	pub fn Observe(&mut self, Generation:u64, Now:Instant) -> Action {
+	pub fn Observe(&mut self, Generation:u64, Now:Duration) -> Action {
 		if Generation != self.Seen {
 			self.Seen = Generation;
 
 			self.Pending = Some(Now);
 		}
 
-		if Now.saturating_duration_since(match self.Pending {
+		if Now.saturating_sub(match self.Pending {
 			Some(It) => It,
 
 			None => return Action::Wait,
@@ -83,7 +84,7 @@ impl Struct {
 		}
 
 		if let Some(Last) = self.LastRestart {
-			if Now.saturating_duration_since(Last) < self.Policy.Cooldown {
+			if Now.saturating_sub(Last) < self.Policy.Cooldown {
 				return Action::Wait;
 			}
 		}
@@ -104,4 +105,4 @@ impl Struct {
 	}
 }
 
-use std::time::Instant;
+use std::time::Duration;

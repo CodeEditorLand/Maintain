@@ -8,6 +8,9 @@
 //!   `Latest<Arc<Snapshot>>`. `Runner` is the caller-supplied stage body
 //!   `Fn(&Invocation) -> Result<String, String>`; the coordinator never
 //!   implements a build step itself.
+//! - `Start_With_Clock(Options, Clock, Runner, Sink)` is the same session over
+//!   an injected `Hosted::Time::Clock`; every run and stage duration is a
+//!   monotonic uptime delta on that clock (tests pass a `Manual_Clock`).
 //! - Typed commands (`Command`): `Run { Plan, Key, Mode, Reply }` admits one
 //!   ordered plan, `Cancel { Op, Reply }` cancels the live stage operation,
 //!   `Cancel_All`, `Invalidate` supersedes the live run under a new generation,
@@ -118,7 +121,7 @@ use std::{
 		Mutex,
 		atomic::{AtomicBool, Ordering},
 	},
-	time::{Duration, Instant},
+	time::Duration,
 };
 
 use ::Reactor::{
@@ -896,9 +899,9 @@ struct Run_State {
 
 	Current_Op:Option<RequestKey>,
 
-	Stage_Started:Option<Instant>,
+	Stage_Started:Option<Duration>,
 
-	Started:Instant,
+	Started:Duration,
 
 	Outcome:Run_Outcome,
 
@@ -909,7 +912,7 @@ struct Run_State {
 
 impl Run_State {
 	/// Project the owned state into an immutable view.
-	fn View(&self) -> Run_View {
+	fn View(&self, Now:Duration) -> Run_View {
 		let Stages:Vec<Stage_View> = self
 			.Plan
 			.Stages
@@ -947,7 +950,7 @@ impl Run_State {
 
 			Waiters:self.Waiters.len(),
 
-			Duration_Ms:self.Started.elapsed().as_millis() as u64,
+			Duration_Ms:Now.saturating_sub(self.Started).as_millis() as u64,
 
 			Message:self.Message.clone(),
 		}
@@ -1001,6 +1004,8 @@ impl ProactorTrait for Forward {
 struct Owner {
 	Options:Options,
 
+	Clock:Arc<dyn Hosted::Time::Clock>,
+
 	Runner:Runner,
 
 	Operations:Option<Operations<String, String>>,
@@ -1032,7 +1037,10 @@ impl Owner {
 		let Snapshot = Snapshot {
 			Generation:self.Generation,
 
-			Active:self.Active.as_ref().map(|Each| Each.View()),
+			Active:self
+				.Active
+				.as_ref()
+				.map(|Each| Each.View(self.Clock.Uptime())),
 
 			Last:self.Last.clone(),
 
@@ -1239,7 +1247,7 @@ impl Owner {
 			Current:0,
 			Current_Op:None,
 			Stage_Started:None,
-			Started:Instant::now(),
+			Started:self.Clock.Uptime(),
 			Outcome:Run_Outcome::Running,
 			Message:None,
 			Waiters:vec![Reply],
@@ -1433,7 +1441,7 @@ impl Owner {
 
 					Active.Current_Op = Some(Op);
 
-					Active.Stage_Started = Some(Instant::now());
+					Active.Stage_Started = Some(self.Clock.Uptime());
 				}
 
 				self.Counters.Stages_Started += 1;
@@ -1529,7 +1537,7 @@ impl Owner {
 
 		Active.Stage_Started = None;
 
-		let View = Active.View();
+		let View = Active.View(self.Clock.Uptime());
 
 		let Duration_Ms = View.Duration_Ms;
 
@@ -1609,7 +1617,7 @@ impl Owner {
 
 		Active.Message = Some(Message.clone());
 
-		let View = Active.View();
+		let View = Active.View(self.Clock.Uptime());
 
 		let Duration_Ms = View.Duration_Ms;
 
@@ -1700,7 +1708,12 @@ impl Owner {
 
 					let Duration_Ms = Active
 						.Stage_Started
-						.map(|Started| Started.elapsed().as_millis() as u64)
+						.map(|Started| {
+							self.Clock
+								.Uptime()
+								.saturating_sub(Started)
+								.as_millis() as u64
+						})
 						.unwrap_or(0);
 
 					(
@@ -1956,7 +1969,12 @@ impl Owner {
 		let Duration_Ms = Active
 			.Stage_Started
 			.take()
-			.map(|Started| Started.elapsed().as_millis() as u64)
+			.map(|Started| {
+				self.Clock
+					.Uptime()
+					.saturating_sub(Started)
+					.as_millis() as u64
+			})
 			.unwrap_or(0);
 
 		let mut Skipped = 0u64;
@@ -2011,7 +2029,7 @@ impl Owner {
 
 		Active.Message = Some(Reason.to_string());
 
-		let View = Active.View();
+		let View = Active.View(self.Clock.Uptime());
 
 		let Total_Duration_Ms = View.Duration_Ms;
 
@@ -2385,11 +2403,31 @@ pub fn Start(
 
 	Sink:impl FnMut(Event) + Send + 'static,
 ) -> Handle {
-	Launch(Options, Runner, Sink)
+	Start_With_Clock(
+		Options,
+		Arc::new(Hosted::Time::System_Clock::New()),
+		Runner,
+		Sink,
+	)
+}
+
+/// Spawn one build-stage coordinator session over an injected clock.
+pub fn Start_With_Clock(
+	Options:Options,
+
+	Clock:Arc<dyn Hosted::Time::Clock>,
+
+	Runner:Runner,
+
+	Sink:impl FnMut(Event) + Send + 'static,
+) -> Handle {
+	Launch(Options, Clock, Runner, Sink)
 }
 
 fn Launch(
 	Options:Options,
+
+	Clock:Arc<dyn Hosted::Time::Clock>,
 
 	Runner:Runner,
 
@@ -2452,6 +2490,7 @@ fn Launch(
 	let (Actor, _Runner) = spawn(
 		Owner {
 			Options:Options.clone(),
+			Clock,
 			Runner,
 			Operations:Some(Operations),
 			Forward_Task:Some(Forward_Task),

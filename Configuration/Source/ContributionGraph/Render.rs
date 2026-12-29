@@ -9,8 +9,9 @@
 //!   `Element/Maintain/Configuration/Generated/ContributionGraph.ts` (row type
 //!   declarations, digest and counts only),
 //!   `Element/Maintain/Configuration/Generated/ContributionGraphLiveness.ts`
-//!   (compact per-profile liveness: profiles, gates, digest and counts only,
-//!   consumable without importing the full row tables),
+//!   (compact per-profile liveness: shared string pool plus positional profile
+//!   and gate rows decoded at load, digest and counts only, consumable without
+//!   importing the full row tables),
 //!   `Element/Rest/Configuration/Generated/ContributionLiveness.rs` (the typed
 //!   High workbench-module liveness table compiled into Rest's opt-in
 //!   `Disable::Liveness` guard; see `DCE`) and
@@ -168,25 +169,137 @@ pub fn TypeScript(Graph:&Graph) -> String {
 /// three profile-only gate helpers; the command/module/extension row tables
 /// live in `Target/Knowledge.redb` as `Derived::ContributionGraphReport` rows,
 /// so a build-time or runtime consumer that only needs profile liveness imports
-/// a small module.
+/// a small module. The profile and gate text columns share one string pool and
+/// the rows are positional tuples decoded at load, so the repeated field names
+/// and strings are emitted once.
 pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 	let Digest = Ts_Value(&Graph.Digest);
 
 	let Counts = Ts_Value(&Graph.Counts);
 
-	let Profiles = Ts_Value(&Graph.Liveness);
+	let mut Pool:Vec<String> = Vec::new();
 
-	let Gates = Ts_Value(&Graph.Gates);
+	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Profiles:Vec<String> = Vec::new();
+
+	for Each in &Graph.Liveness {
+		let Profile = Intern(&mut Pool, &mut Seen, &Each.Profile);
+
+		let Shell = Intern(&mut Pool, &mut Seen, &Each.Shell);
+
+		let Workbench = Intern(&mut Pool, &mut Seen, &Each.Workbench);
+
+		let ExtensionHost = Intern(&mut Pool, &mut Seen, &Each.ExtensionHost);
+
+		let Product = Intern(&mut Pool, &mut Seen, &Each.Product);
+
+		let Variant = Intern(&mut Pool, &mut Seen, &Each.Variant);
+
+		let Features =
+			Liveness_Indices(&mut Pool, &mut Seen, &Each.Features);
+
+		let ReachableSides =
+			Liveness_Indices(&mut Pool, &mut Seen, &Each.ReachableSides);
+
+		let LiveEntries =
+			Liveness_Indices(&mut Pool, &mut Seen, &Each.LiveEntries);
+
+		Profiles.push(format!(
+			"\t[{}, {}, {}, {}, {}, {}, [{}], [{}], [{}], {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}],",
+			Profile,
+			Shell,
+			Workbench,
+			ExtensionHost,
+			Product,
+			Variant,
+			Features,
+			ReachableSides,
+			LiveEntries,
+			Each.LiveCommands,
+			Each.LiveMenus,
+			Each.LiveKeybindings,
+			Each.LiveConfigurations,
+			Each.LiveViews,
+			Each.LiveViewContainers,
+			Each.LiveContextKeys,
+			Each.LiveAPIProposals,
+			Each.LiveActivationEvents,
+			Each.LiveExtensionDependencies,
+			Each.LiveLanguages,
+			Each.LiveGrammars,
+			Each.LiveThemes,
+			Each.LiveExtensions,
+			Each.LiveModules,
+			Each.LiveExtensionPoints,
+		));
+	}
+
+	let mut Gates:Vec<String> = Vec::new();
+
+	for Each in &Graph.Gates {
+		Gates.push(format!(
+			"\t[{}, {}],",
+			Intern(&mut Pool, &mut Seen, &Each.Kind),
+			Intern(&mut Pool, &mut Seen, &Each.Expression),
+		));
+	}
+
+	let Strings:Vec<String> =
+		Pool.iter().map(|Each| format!("\t{},", Ts_Value(Each))).collect();
+
+	let Strings_Text = Strings.join("\n");
+
+	let Profiles_Text = Profiles.join("\n");
+
+	let Gates_Text = Gates.join("\n");
 
 	crate::Render::Template::Fill(
 		include_str!("Render/Liveness.template"),
 		&[
 			("DIGEST", Digest.as_str()),
 			("COUNTS", Counts.as_str()),
-			("PROFILES", Profiles.as_str()),
-			("GATES", Gates.as_str()),
+			("STRINGS", Strings_Text.as_str()),
+			("PROFILES", Profiles_Text.as_str()),
+			("GATES", Gates_Text.as_str()),
 		],
 	)
+}
+
+/// Intern one liveness string in the shared pool, returning its index.
+fn Intern(
+	Pool:&mut Vec<String>,
+
+	Seen:&mut BTreeMap<String, usize>,
+
+	Text:&str,
+) -> usize {
+	if let Some(At) = Seen.get(Text) {
+		return *At;
+	}
+
+	let At = Pool.len();
+
+	Pool.push(Text.to_string());
+
+	Seen.insert(Text.to_string(), At);
+
+	At
+}
+
+/// Map one string list to its comma-separated pool indices.
+fn Liveness_Indices(
+	Pool:&mut Vec<String>,
+
+	Seen:&mut BTreeMap<String, usize>,
+
+	Values:&[String],
+) -> String {
+	Values
+		.iter()
+		.map(|Each| Intern(Pool, Seen, Each).to_string())
+		.collect::<Vec<String>>()
+		.join(", ")
 }
 
 fn Column(
@@ -864,3 +977,5 @@ pub fn Artifacts(
 		),
 	]
 }
+
+use std::collections::BTreeMap;

@@ -27,10 +27,13 @@
 //!   with one `FeatureDef` row per registry feature, compact per-profile
 //!   `Enabled`/`Inactive` indices and the `Features(Profile)` /
 //!   `Defines(Profile)` resolvers plus the typed `Runtime` capability API), the
+//!   compact Common TypeScript capability/tier vocabulary
+//!   (`Element/Common/TypeScript/Generated/FeatureCore/Capability.ts`), the
 //!   generated Common TypeScript runtime capability API
-//!   (`Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`), the Sky
-//!   defines compatibility re-export (`Generated/FeatureCore/Defines.ts`) and
-//!   the canonical certificate.
+//!   (`Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`, which
+//!   re-exports the compact capability module), the Sky defines compatibility
+//!   re-export (`Generated/FeatureCore/Defines.ts`) and the canonical
+//!   certificate.
 //! - `Validate` owns the invariants and gaps: unique IDs, resolvable
 //!   requirements, implementations, registry/manifest parity, ReactorBackend
 //!   umbrella membership, upstream-shim default, 96-profile coverage,

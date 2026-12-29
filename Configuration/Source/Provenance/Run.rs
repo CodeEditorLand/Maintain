@@ -9,7 +9,9 @@
 //!     typed `Derived::GenerationRegistry` rows (`Registry::Projection`) so
 //!     cross-Element consumers read the generation ledger from the store;
 //!   - `Check == true`: `Machine::Derive::<Domain>` computes the fresh manifest
-//!     without writing, then `Check::Fn` compares it with the stored rows and
+//!     without writing, then `Check::Fn_With` compares it with the stored rows
+//!     and `Manifest::Read_With` reads the stored manifest, both from one
+//!     verified `Store::Derived::Read::Snapshot`; it
 //!     adds `ManifestStale` when the stored manifest differs from the fresh
 //!     derivation.
 //! - `Outcome` exposes the typed manifest, its rendered text, the shared
@@ -122,9 +124,15 @@ fn Run_Inner(Root:&Path, Check:bool) -> Result<Outcome, String> {
 
 		let Text = super::Manifest::JSON(&Manifest)?;
 
-		let mut Findings = super::Check::Fn(Root)?;
+		// Read the check findings and the stored manifest through one verified
+		// Store::Derived read transaction.
+		let Snapshot = super::Digest::Open_Derived_Snapshot(Root);
 
-		if let Ok(Stored) = super::Manifest::Read(Root) {
+		let mut Findings = super::Check::Fn_With(Root, Snapshot.as_ref())?;
+
+		if let Ok(Stored) =
+			super::Manifest::Read_With(Root, Snapshot.as_ref())
+		{
 			if Stored != Manifest
 				&& !Findings.iter().any(|Each| {
 					Each.Kind == super::Check::Kind::MissingManifest

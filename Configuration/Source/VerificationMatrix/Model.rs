@@ -8,6 +8,9 @@
 //!   `bug-class-rule`.
 //! - `Gate_Reference`: a structural gate by `Validator` name
 //!   (`Validate::Registry::Validators`) or `Gate` name (`Gate::Fn`).
+//! - `Gate_Input`: explicit inputs (files/owners/digests) for a named
+//!   `Gate::Fn` gate that is not a `Registry::Derivation_Gates` row, so
+//!   change-impact selection can map changed files and generator rows to it.
 //! - `Test_Reference`: a root-relative unit-test file plus function name, or a
 //!   vitest file plus test title.
 //! - `Probe_Reference`: a built-in scenario id, the token that must appear in
@@ -95,6 +98,16 @@ pub struct Gate_Reference {
 
 	/// Registered validator or named gate name.
 	pub Name:&'static str,
+}
+
+/// One named `Gate::Fn` gate and its explicit input declarations.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Gate_Input {
+	/// Named gate name (`Gate::Fn` / `Gate::Derivation::Fn`).
+	pub Name:&'static str,
+
+	/// Explicit files, owners and digests that map to this gate.
+	pub Inputs:&'static [crate::Registry::Input_Declaration],
 }
 
 /// One unit or vitest test anchor.

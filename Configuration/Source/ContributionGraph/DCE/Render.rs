@@ -5,9 +5,11 @@
 //! - `Rust(&Plan) -> String`: deterministic Rust source for
 //!   `Element/Rest/Configuration/Generated/ContributionLiveness.rs`: schema,
 //!   policy, graph and plan digests, candidate/kept counts, the typed `Row`
-//!   struct, the sorted `ROWS` table and the `ELIGIBLE` locator list.
+//!   struct, one shared string pool plus positional columns decoded by a thin
+//!   `const fn` builder for the sorted `ROWS` table and the `ELIGIBLE` locator
+//!   list.
 //! - `MUST` emit identical text for identical plans (mechanism: row order is
-//!   the plan's sorted order and every literal is Rust-debug escaped).
+//!   the plan's sorted order and every pool literal is Rust-debug escaped).
 //! - `MUST` take the static Rust scaffolding from the real
 //!   `Render/Rust.template` asset through `crate::Render::Template::Fill`.
 //! - Refuses nothing: an empty plan renders empty `ROWS` and `ELIGIBLE`.
@@ -18,38 +20,110 @@
 //!   Rest's `Disable::Liveness::Guard`, which is why `ELIGIBLE` is advisory
 //!   until the guard runs.
 
-use std::fmt::Write as _;
+use super::Plan::{Candidate, Plan};
 
-use super::Plan::{Candidate, Plan, Row as PlanRow};
+/// Intern one liveness string in the shared pool, returning its index.
+fn Intern(
+	Pool:&mut Vec<String>,
 
-/// Render one plan row as a Rust `Row { ... }` literal.
-fn Row_Literal(Row:&PlanRow) -> String {
-	format!(
-		"\tRow {{ Module: {:?}, Compiled: {:?}, Kind: {:?}, Confidence: {:?}, Disposition: {:?}, Reason: {:?} }},\n",
-		Row.Module,
-		Row.Compiled,
-		Row.Kind,
-		Row.Confidence,
-		Row.Disposition,
-		Row.Reason
-	)
+	Seen:&mut BTreeMap<String, usize>,
+
+	Text:&str,
+) -> usize {
+	if let Some(At) = Seen.get(Text) {
+		return *At;
+	}
+
+	let At = Pool.len();
+
+	Pool.push(Text.to_string());
+
+	Seen.insert(Text.to_string(), At);
+
+	At
+}
+
+/// Render one column or index list as tab-indented Rust array elements.
+fn Lines(Values:&[String]) -> String {
+	let mut Out = String::new();
+
+	for Each in Values {
+		Out.push('\t');
+
+		Out.push_str(Each);
+
+		Out.push_str(",\n");
+	}
+
+	Out
 }
 
 /// Render the deterministic Rust liveness table.
 pub fn Rust(Plan:&Plan) -> String {
-	let mut Rows = String::new();
+	let mut Pool:Vec<String> = Vec::new();
+
+	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Module:Vec<String> = Vec::new();
+
+	let mut Compiled:Vec<String> = Vec::new();
+
+	let mut Kind:Vec<String> = Vec::new();
+
+	let mut Confidence:Vec<String> = Vec::new();
+
+	let mut Disposition:Vec<String> = Vec::new();
+
+	let mut Reason:Vec<String> = Vec::new();
+
+	let mut Eligible_Indices:Vec<String> = Vec::new();
 
 	for Row in &Plan.Rows {
-		Rows.push_str(&Row_Literal(Row));
-	}
+		Module.push(Intern(&mut Pool, &mut Seen, &Row.Module).to_string());
 
-	let mut Eligible = String::new();
+		let Compiled_Index = Intern(&mut Pool, &mut Seen, &Row.Compiled);
 
-	for Row in &Plan.Rows {
+		Compiled.push(Compiled_Index.to_string());
+
+		Kind.push(Intern(&mut Pool, &mut Seen, &Row.Kind).to_string());
+
+		Confidence
+			.push(Intern(&mut Pool, &mut Seen, &Row.Confidence).to_string());
+
+		Disposition
+			.push(Intern(&mut Pool, &mut Seen, &Row.Disposition).to_string());
+
+		Reason.push(Intern(&mut Pool, &mut Seen, &Row.Reason).to_string());
+
 		if Row.Disposition == Candidate {
-			let _ = writeln!(Eligible, "\t{:?},", Row.Compiled);
+			Eligible_Indices.push(Compiled_Index.to_string());
 		}
 	}
+
+	let Strings:Vec<String> = Pool
+		.iter()
+		.map(|Each| format!("{:?}", Each.as_str()))
+		.collect();
+
+	let Strings_Text = Lines(&Strings);
+
+	let Module_Text = Lines(&Module);
+
+	let Compiled_Text = Lines(&Compiled);
+
+	let Kind_Text = Lines(&Kind);
+
+	let Confidence_Text = Lines(&Confidence);
+
+	let Disposition_Text = Lines(&Disposition);
+
+	let Reason_Text = Lines(&Reason);
+
+	let Eligible_Text = Lines(&Eligible_Indices);
+
+	let Count = Plan.Rows.len().to_string();
+
+	let Eligible_Count = Eligible_Indices.len().to_string();
 
 	let Schema = format!("{:?}", Plan.Schema);
 
@@ -81,10 +155,20 @@ pub fn Rust(Plan:&Plan) -> String {
 			("PLAN_DIGEST", PlanDigest.as_str()),
 			("CANDIDATES", Candidates.as_str()),
 			("KEPT", Kept.as_str()),
-			("ROWS", Rows.as_str()),
-			("ELIGIBLE", Eligible.as_str()),
+			("STRINGS", Strings_Text.as_str()),
+			("MODULE", Module_Text.as_str()),
+			("COMPILED", Compiled_Text.as_str()),
+			("KIND", Kind_Text.as_str()),
+			("CONFIDENCE", Confidence_Text.as_str()),
+			("DISPOSITION", Disposition_Text.as_str()),
+			("REASON", Reason_Text.as_str()),
+			("COUNT", Count.as_str()),
+			("ELIGIBLE_INDICES", Eligible_Text.as_str()),
+			("ELIGIBLE_COUNT", Eligible_Count.as_str()),
 		],
 	));
 
 	Out
 }
+
+use std::collections::BTreeMap;

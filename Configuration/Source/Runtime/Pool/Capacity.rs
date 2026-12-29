@@ -1,32 +1,23 @@
-//! # Runtime::Pool::Capacity: the worker limit and the sized pools
+//! # Runtime::Pool::Capacity: the sized pools and worker count
 //!
 //! ## Contract
 //!
-//! - `Workers::Fn() -> usize`: the worker limit: `MAINTAIN_WORKERS` when it
-//!   parses to a positive integer, else the machine's available parallelism,
-//!   else 1.
-//! - `Limit::Fn() -> usize`: the private worker limit the pools and
-//!   `Workers::Fn` share.
-//! - `Machine::Fn() -> usize`: the machine's available parallelism.
-//! - `Stack::Const`: the 64 MiB stack every rayon worker gets.
+//! - `Workers::Fn() -> usize`: the worker count resolved by
+//!   `Hosted::Execution::Topology::Maintain()` (`MAINTAIN_WORKERS` explicit
+//!   override else memory-aware adaptive sizing).
 //! - `Rayon::Fn()` and `Runtime::Fn()`: the rayon and tokio pools sized once
-//!   from `Limit::Fn` (mechanism: `OnceLock`).
+//!   from the same Hosted Maintain topology (mechanism: `OnceLock`).
 //!
 //! ## Limits
 //!
-//! - Does not expose a setter: the limit comes from the environment and the
-//!   machine.
+//! - Does not expose a setter and keeps no local cap, machine probe or
+//!   environment read: the one sizing owner is `Hosted::Execution::Worker`
+//!   through `Topology::Maintain()`.
 //!
-//! Schema index: `Capacity` declares its six leaves.
-
-pub mod Limit;
-
-pub mod Machine;
+//! Schema index: `Capacity` declares its three leaves.
 
 pub mod Rayon;
 
 pub mod Runtime;
-
-pub mod Stack;
 
 pub mod Workers;

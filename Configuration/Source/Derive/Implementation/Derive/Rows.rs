@@ -30,7 +30,8 @@
 //!   overlay; the gate and CLI pass an empty slice.
 //! - The cache is advisory and stores only the stage marker under
 //!   `Hosted::Stage::Cache::Manager_Of(LandRoot)`; it never writes outputs.
-//!   A marker is recorded only when the declared output is present.
+//!   A marker records the declared output list; an absent output carries an
+//!   empty digest so the next probe reports `Output_Missing`.
 
 /// Project one derived ledger into typed `Derived::ImplementationState` rows.
 pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
@@ -347,30 +348,21 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 						&[crate::Derive::Implementation::Declared::Output],
 					);
 
-				if !Outputs.is_empty() {
-					let Parts:Vec<String> = Outputs
-						.iter()
-						.map(|Each| format!("{}\t{}", Each.At, Each.Digest))
-						.collect();
+				let Digest =
+					Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
-					let Refs:Vec<&str> =
-						Parts.iter().map(String::as_str).collect();
+				let Marker = Hosted::Stage::Cache::Marker::New(
+					crate::Derive::Implementation::Declared::Stage,
+					&Identity,
+					&Digest,
+					Outputs,
+				);
 
-					let Digest = Hosted::Stage::Digest_Parts(&Refs);
+				let _ = Hosted::Stage::Cache::Record(
+					&Manager, &Identity, &Marker,
+				);
 
-					let Marker = Hosted::Stage::Cache::Marker::New(
-						crate::Derive::Implementation::Declared::Stage,
-						&Identity,
-						&Digest,
-						Outputs,
-					);
-
-					let _ = Hosted::Stage::Cache::Record(
-						&Manager, &Identity, &Marker,
-					);
-
-					Output_Digest = Some(Digest);
-				}
+				Output_Digest = Some(Digest);
 			}
 
 			(Outcome, Cache, Why, Some(Input_Digest), Output_Digest)

@@ -476,6 +476,16 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 
 	assert!(Compact.contains("export function ExtensionLive("));
 
+	assert!(
+		Compact.contains("const LivenessStrings: readonly string[] = ["),
+		"compact liveness projection shares one string pool"
+	);
+
+	assert!(
+		!Compact.contains("\"LiveCommands\":"),
+		"compact liveness projection must not carry per-row field names"
+	);
+
 	for Table in [
 		"export const COMMANDS",
 		"export const MODULES",
@@ -633,13 +643,13 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 		))
 	);
 
-	assert!(Rendered.contains("pub const ROWS:&[Row] = &["));
+	assert!(Rendered.contains("pub const ROWS:&[Row] = &Build_Row();"));
 
 	assert!(Rendered.contains("\"vs/dead/orphan.js\""));
 
-	assert_eq!(Rendered.matches("\tRow { Module:").count(), 6);
+	assert!(Rendered.contains("const fn Build_Row() -> [Row; 6] {"));
 
-	assert_eq!(Rendered.matches("\t\"vs/dead/").count(), 2);
+	assert_eq!(Rendered.matches("\t\"vs/dead/").count(), 4);
 }
 
 #[test]

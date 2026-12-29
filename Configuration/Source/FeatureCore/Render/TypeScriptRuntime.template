@@ -5,7 +5,11 @@
 //
 // One typed runtime capability API projected from the canonical FeatureCore
 // graph. Rust mirror: Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs
-// (`Generated_FeatureCore::Runtime`).
+// (`Generated_FeatureCore::Runtime`). The capability/tier vocabulary lives in
+// the compact `Capability.ts` module and is re-exported here so existing imports
+// keep working; constant-only consumers import `Capability.js` directly.
+
+import { IsCapabilityName } from "./Capability.js";
 
 export const FeatureCoreSchema = __LAND_TEMPLATE_SCHEMA__;
 export const FeatureCoreVersion = __LAND_TEMPLATE_VERSION__;
@@ -24,36 +28,10 @@ export const FeatureNames: readonly FeatureName[] = [
 __LAND_TEMPLATE_FEATURE_NAMES__
 ];
 
-/** Capability names declared by the canonical registry. */
-export const CapabilityName = {
-__LAND_TEMPLATE_CAPABILITY_NAME_OBJECT__
-} as const;
-
-export type CapabilityName = (typeof CapabilityName)[keyof typeof CapabilityName];
-
-export const CapabilityNames: readonly CapabilityName[] = [
-__LAND_TEMPLATE_CAPABILITY_NAMES__
-];
-
-/** Capability domain, default and allowed values (registry order). */
-export const CapabilityDomain: Readonly<Record<CapabilityName, string>> = {
-__LAND_TEMPLATE_CAPABILITY_DOMAIN__
-};
-
-export const CapabilityDefault: Readonly<Record<CapabilityName, string>> = {
-__LAND_TEMPLATE_CAPABILITY_DEFAULT__
-};
-
-export const CapabilityValues: Readonly<Record<CapabilityName, readonly string[]>> = {
-__LAND_TEMPLATE_CAPABILITY_VALUES__
-};
+export * from "./Capability.js";
 
 export function IsFeatureName(Value: string): Value is FeatureName {
 	return (FeatureNames as readonly string[]).includes(Value);
-}
-
-export function IsCapabilityName(Value: string): Value is CapabilityName {
-	return (CapabilityNames as readonly string[]).includes(Value);
 }
 
 /** Typed shell/workbench/extension-host/transport kind of one profile. */
@@ -130,22 +108,6 @@ export function CapabilityValue(Profile: string, Capability: string): string | u
 	const Values = ProfileCapabilities[Profile];
 	if (Values === undefined) return undefined;
 	return Values[Capability];
-}
-
-/** Default value of one declared capability; unknown capability names return `undefined`. */
-export function CapabilityDefaultOf(Capability: string): string | undefined {
-	return IsCapabilityName(Capability) ? CapabilityDefault[Capability] : undefined;
-}
-
-/** Allowed values of one declared capability; unknown capability names return `undefined`. */
-export function CapabilityValuesOf(Capability: string): readonly string[] | undefined {
-	return IsCapabilityName(Capability) ? CapabilityValues[Capability] : undefined;
-}
-
-/** Whether a value is allowed for one declared capability; unknown capability names accept nothing. */
-export function CapabilityAccepts(Capability: string, Value: string): boolean {
-	const Allowed = CapabilityValuesOf(Capability);
-	return Allowed !== undefined && Allowed.includes(Value);
 }
 
 /** Whether one generated profile enables the registry feature `Feature`; unknown names return `false`. */

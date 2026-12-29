@@ -20,6 +20,11 @@
 //!   `Declared_Outputs`, `Declared_Outputs_Current`, `Fresh_Certificate` and
 //!   `Resolve_Certificate_Row` open one snapshot per call when a derived
 //!   section is named.
+//! - `Declared_Outputs(Root, Declared)` records one `Output` row per declared
+//!   output in declaration order; a missing declared output carries an empty
+//!   digest so a partial or absent regeneration is recorded as missing instead
+//!   of being omitted. `Declared_Outputs_Current` returns `Missing` when the
+//!   recorded list is empty or any recorded output is missing.
 //! - `Clean(Declared)`: the canonical declared-input path: trimmed, with a
 //!   trailing ` (annotation)` description removed. Both `Input` (which records
 //!   the cleaned path in the manifest) and `Provenance::Check` (which compares
@@ -584,8 +589,11 @@ pub fn Declared_Inputs_Digest(Root:&Path, Declared:&[&str]) -> String {
 	Hosted::Stage::Digest_Parts(&Refs)
 }
 
-/// The recorded stage outputs of a declared output list: every declared output
-/// that currently exists (kind is not `Missing`) with its current digest.
+/// The recorded stage outputs of a declared output list: one `Output` row per
+/// declared output in declaration order. A missing declared output is kept
+/// with an empty digest so a partial or absent regeneration is recorded as
+/// missing and the next probe returns `Output_Missing` instead of omitting
+/// the declaration.
 pub fn Declared_Outputs(
 	Root:&Path,
 
@@ -602,18 +610,16 @@ pub fn Declared_Outputs(
 
 	Declared
 		.iter()
-		.filter_map(|Each| {
+		.map(|Each| {
 			let Row = Output_With(Root, Each, Snapshot.as_ref());
 
-			match Row.Kind.as_str() {
-				"Missing" => None,
+			Hosted::Stage::Cache::Output {
+				At:(*Each).to_string(),
 
-				_ => {
-					Some(Hosted::Stage::Cache::Output {
-						At:(*Each).to_string(),
+				Digest:match Row.Kind.as_str() {
+					"Missing" => String::new(),
 
-						Digest:Row.SHA256,
-					})
+					_ => Row.SHA256,
 				},
 			}
 		})
@@ -621,12 +627,16 @@ pub fn Declared_Outputs(
 }
 
 /// Whether every recorded declared output still exists with its recorded
-/// digest.
+/// digest; an empty recorded list is `Missing` because it proves no output.
 pub fn Declared_Outputs_Current(
 	Root:&Path,
 
 	Outputs:&[Hosted::Stage::Cache::Output],
 ) -> Hosted::Stage::Cache::Output_State {
+	if Outputs.is_empty() {
+		return Hosted::Stage::Cache::Output_State::Missing;
+	}
+
 	let Snapshot = match Outputs.iter().any(|Each| Derived_Section_Path(&Each.At))
 	{
 		true => Open_Derived_Snapshot(Root),

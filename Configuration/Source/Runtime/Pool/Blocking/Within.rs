@@ -10,7 +10,8 @@
 /// # Errors
 ///
 /// Returns the error from `Work`, or `Enum::Refused` when the tokio runtime is
-/// unavailable, a worker panics, or a slot is missing or poisoned.
+/// unavailable or a worker panics. When several items fail, the first failure
+/// in input order is returned after every item has settled.
 pub fn Fn<Item, Out, Work>(
 	Items:Vec<Item>,
 
@@ -26,22 +27,7 @@ where
 		return Ok(Vec::new());
 	}
 
-	let Count = Items.len();
-
-	let Workers = Workers.max(1).min(Count);
-
-	let Items = Arc::new(Items);
-
-	let Queue:Arc<ArrayQueue<usize>> = Arc::new(ArrayQueue::new(Count));
-
-	for Index in 0..Count {
-		let _ = Queue.push(Index);
-	}
-
-	let Slots:Arc<Vec<Mutex<Option<Out>>>> =
-		Arc::new((0..Count).map(|_| Mutex::new(None)).collect());
-
-	let Failure:Arc<Mutex<Option<Enum>>> = Arc::new(Mutex::new(None));
+	let Workers = Workers.max(1).min(Items.len());
 
 	let Runtime =
 		M!(Let_Some(super::super::Capacity::Runtime::Fn(), Runtime, {
@@ -50,116 +36,54 @@ where
 			));
 		}));
 
-	Runtime.block_on(async {
-		let mut Handles = Vec::with_capacity(Workers);
+	let Lanes = Hosted::Execution::Handle::Handle::New([1, 1, Workers]);
 
-		for _ in 0..Workers {
-			let Items = Arc::clone(&Items);
+	let Lane = Hosted::Execution::Lane::Enum::Background;
 
-			let Queue = Arc::clone(&Queue);
+	Hosted::Execution::Runtime::Block_On_Owned(Runtime, async move {
+		let mut Handles = Vec::with_capacity(Items.len());
 
-			let Slots = Arc::clone(&Slots);
-
-			let Failure = Arc::clone(&Failure);
-
+		for Item in Items {
 			let Work = Arc::clone(&Work);
 
-			Handles.push(tokio::spawn(async move {
-				loop {
-					let Index = M!(Take_Some_Or(Queue.pop(), Index, break));
+			let Handle =
+				Lanes.Submit_Blocking(Lane, move || Work(&Item)).await;
 
-					let Item = Items[Index].clone();
+			Handles.push(Handle);
+		}
 
-					let Task = Arc::clone(&Work);
+		let mut Done:Vec<Out> = Vec::with_capacity(Handles.len());
 
-					let Done =
-						match tokio::task::spawn_blocking(move || Task(&Item))
-							.await
-						{
-							Ok(Done) => Done,
+		let mut Failure:Option<Enum> = None;
 
-							Err(_) => {
-								Err(Enum::Refused(
-									"pool: a worker panicked".to_string(),
-								))
-							},
-						};
+		for Handle in Handles {
+			match Handle.await {
+				Ok(Ok(Value)) => Done.push(Value),
 
-					match Done {
-						Ok(Value) => {
-							match Slots[Index].lock() {
-								Ok(mut Slot) => {
-									*Slot = Some(Value);
-								},
-
-								Err(_) => {},
-							}
-						},
-
-						Err(Cause) => {
-							match Failure.lock() {
-								Ok(mut Guard) => {
-									*Guard = Some(Cause);
-								},
-
-								Err(_) => {},
-							}
-
-							break;
-						},
+				Ok(Err(Cause)) => {
+					if Failure.is_none() {
+						Failure = Some(Cause);
 					}
-				}
-			}));
-		}
+				},
 
-		for Each in Handles {
-			let _ = Each.await;
-		}
-	});
-
-	match match Failure.lock() {
-		Ok(mut Guard) => Guard.take(),
-
-		Err(_) => None,
-	} {
-		Some(Cause) => return Err(Cause),
-
-		None => {},
-	}
-
-	let mut Done:Vec<Out> = Vec::with_capacity(Count);
-
-	for Slot in Slots.iter() {
-		match Slot.lock() {
-			Ok(mut Slot) => {
-				match Slot.take() {
-					Some(Value) => Done.push(Value),
-
-					None => {
-						return Err(Enum::Refused(
-							"pool: an item was not run".to_string(),
+				Err(_) => {
+					if Failure.is_none() {
+						Failure = Some(Enum::Refused(
+							"pool: a worker panicked".to_string(),
 						));
-					},
-				}
-			},
-
-			Err(_) => {
-				return Err(Enum::Refused(
-					"pool: a slot was poisoned".to_string(),
-				));
-			},
+					}
+				},
+			}
 		}
-	}
 
-	Ok(Done)
+		match Failure {
+			Some(Cause) => Err(Cause),
+
+			None => Ok(Done),
+		}
+	})
 }
 
-use std::sync::{
-	Arc,
-	Mutex,
-	atomic::{AtomicUsize, Ordering},
-};
-
-use crossbeam_queue::ArrayQueue;
+use std::sync::Arc;
 
 use crate::Runtime::Error::{Enum, Result::Type};

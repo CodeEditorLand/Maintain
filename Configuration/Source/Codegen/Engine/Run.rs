@@ -145,17 +145,8 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 								Generator.Outputs,
 							);
 
-						let Parts:Vec<String> = Outputs
-							.iter()
-							.map(|Each| {
-								format!("{}\t{}", Each.At, Each.Digest)
-							})
-							.collect();
-
-						let Refs:Vec<&str> =
-							Parts.iter().map(String::as_str).collect();
-
-						let Digest = Hosted::Stage::Digest_Parts(&Refs);
+						let Digest =
+							Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 						let Marker = Hosted::Stage::Cache::Marker::New(
 							&format!("Codegen.{}", Row.Name),

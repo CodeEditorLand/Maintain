@@ -17,7 +17,7 @@ pub fn Fn() -> Type<PathBuf> {
 	// Walking up from the working directory already finds the root for every
 	// invocation inside the tree; an explicit override covers the one case
 	// where the working directory is outside it.
-	let Start = Hosted::Environment::Read::Os("MAINTAIN_ROOT")
+	let Start = Hosted::Environment::Read::OS("MAINTAIN_ROOT")
 		.map(PathBuf::from)
 		.or_else(|| std::env::current_dir().ok())
 		.ok_or_else(|| {

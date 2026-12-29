@@ -1,12 +1,9 @@
-[profile.release]
-opt-level = 3
-codegen-units = 1
-debug = false
-# `lto = true` is fat LTO; it ICEd on rustc 1.102.0-nightly (e25a27c33) in
-# rustc_codegen_llvm::back::lto::thin_lto - set false if it returns.
-lto = true
-panic = "abort"
-strip = true
+# `[profile.release]` lives only in the workspace manifest (`Cargo.toml`).
+# Cargo lets config profile settings override the manifest, so repeating the
+# table here silently won: an earlier `lto = true` in this file overrode the
+# manifest's documented `lto = false` (disabled after the rustc 1.102 nightly
+# ICE in `rustc_codegen_llvm::back::lto::thin_lto`). One owner for the release
+# profile: the manifest. Do not re-add `[profile.release]` here.
 
 [target.wasm32-wasi]
 rustflags = ["-C", "link-arg=-zstack-size=1048576"]
@@ -36,4 +33,7 @@ rustflags = [
 # MSVC's `link.exe`. Name `rust-lld` instead: rustc finds it in the toolchain
 # sysroot, so it never depends on PATH order or which VS toolchain is active.
 [target.x86_64-pc-windows-msvc]
+linker = "rust-lld"
+
+[target.aarch64-pc-windows-msvc]
 linker = "rust-lld"

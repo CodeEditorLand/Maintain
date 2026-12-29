@@ -5,7 +5,9 @@
 //! - `Fn(Spawn, Generation, Policy) -> io::Result<ExitStatus>`: spawn once;
 //!   while the child runs, poll `Generation`; when it advances, wait out the
 //!   debounce quiet period, stop the old child, and spawn a replacement; return
-//!   the exit status of the child that finally exits on its own.
+//!   the exit status of the child that finally exits on its own. Debounce and
+//!   stop-timeout deadlines read one shared `Hosted::Time::System_Clock`
+//!   monotonic uptime.
 //! - `MUST` restart only when `Generation` advances; a child that exits on its
 //!   own is never restarted (mechanism: the `try_wait` arm returns first).
 //! - `MUST` coalesce a burst of changes: a new generation resets the debounce
@@ -54,6 +56,8 @@ where
 	let mut State =
 		Decision::Struct::New(Policy, Generation.load(Ordering::SeqCst));
 
+	let Clock = Hosted::Time::System_Clock::New();
+
 	let mut Child = Guard(Spawn()?);
 
 	loop {
@@ -65,7 +69,7 @@ where
 			Err(Cause) => return Err(Cause),
 		}
 
-		let Now = Instant::now();
+		let Now = Clock.Uptime();
 
 		match State.Observe(Generation.load(Ordering::SeqCst), Now) {
 			Decision::Action::Wait => {},
@@ -80,14 +84,14 @@ where
 
 				let _ = Child.0.kill();
 
-				let Deadline = Instant::now() + Policy.StopTimeout;
+				let Deadline = Clock.Uptime().saturating_add(Policy.StopTimeout);
 
 				loop {
 					match Child.0.try_wait() {
 						Ok(Some(_)) => break,
 
 						Ok(None) => {
-							if Instant::now() >= Deadline {
+							if Clock.Uptime() >= Deadline {
 								Report::Detail(
 									Word::Note,
 									&[
@@ -137,7 +141,7 @@ mod Tests {
 
 use std::{
 	sync::atomic::{AtomicU64, Ordering},
-	time::{Duration, Instant},
+	time::Duration,
 };
 
 use Evidential::Record::Word::Enum::Enum as Word;

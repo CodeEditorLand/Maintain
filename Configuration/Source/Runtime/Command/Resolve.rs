@@ -13,7 +13,7 @@
 //! - `MUST` leave a name carrying a path separator (relative or absolute path)
 //!   unchanged (mechanism: `Path::Fn` returns `None` for such a name).
 //! - `MUST` check the live `PATH` on every call, not a cached list (mechanism:
-//!   `Hosted::Environment::Read::Os` is read per call).
+//!   `Hosted::Environment::Read::OS` is read per call).
 //!
 //! ## Limits
 //!

@@ -259,17 +259,21 @@ fn Loop(
 
 /// Sleep for `Every`, waking early when the stop flag is set.
 fn Sleep(Every:std::time::Duration, Stop:&AtomicBool) {
-	let Deadline = Instant::now() + Every;
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let Deadline = Clock.Uptime().saturating_add(Every);
 
 	while !Stop.load(Ordering::SeqCst) {
-		let Now = Instant::now();
+		let Now = Clock.Uptime();
 
 		match Now >= Deadline {
 			true => break,
 
 			false => {
 				std::thread::sleep(
-					(Deadline - Now).min(std::time::Duration::from_millis(25)),
+					Deadline
+						.saturating_sub(Now)
+						.min(std::time::Duration::from_millis(25)),
 				);
 			},
 		}
@@ -286,7 +290,6 @@ use std::{
 		Arc,
 		atomic::{AtomicBool, AtomicU64, Ordering},
 	},
-	time::Instant,
 };
 
 use Evidential::Record::Word::Enum::Enum as Word;

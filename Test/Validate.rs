@@ -4272,7 +4272,7 @@ fn derivations_flags_wrong_catalog_metadata_and_missing_ledger() {
 	assert!(
 		Errors.iter().any(|Each| {
 			Each.contains("derivation catalog ledger")
-				&& Each.contains("LedgerUnreadable")
+				&& Each.contains("LedgerRowsMissing")
 		}),
 		"{Errors:?}"
 	);

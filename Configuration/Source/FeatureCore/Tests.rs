@@ -693,11 +693,34 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 
 	let TypeScript = Render::Render_Runtime_TS(&Core);
 
+	let Compact = Render::Render_Capability_TS(&Core);
+
 	assert!(
-		TypeScript.contains("export const CapabilityName = {")
-			&& TypeScript.contains("export const CapabilityDefault:")
-			&& TypeScript.contains("export const CapabilityValues:"),
-		"missing TypeScript capability constants"
+		Compact.contains("export const CapabilityName = {")
+			&& Compact.contains("export const CapabilityNames:")
+			&& Compact.contains("export const CapabilityDomain:")
+			&& Compact.contains("export const CapabilityDefault:")
+			&& Compact.contains("export const CapabilityValues:")
+			&& Compact.contains("export function IsCapabilityName(")
+			&& Compact.contains("export function CapabilityDefaultOf(")
+			&& Compact.contains("export function CapabilityValuesOf(")
+			&& Compact.contains("export function CapabilityAccepts("),
+		"missing compact TypeScript capability constants"
+	);
+
+	assert!(
+		TypeScript.contains("export * from \"./Capability.js\";")
+			&& TypeScript.contains(
+				"import { IsCapabilityName } from \"./Capability.js\";"
+			)
+			&& !TypeScript.contains("export const CapabilityName = {")
+			&& !TypeScript.contains("export const CapabilityDefault:")
+			&& !TypeScript.contains("export const CapabilityValues:")
+			&& !TypeScript.contains("export function IsCapabilityName(")
+			&& !TypeScript.contains("export function CapabilityDefaultOf(")
+			&& !TypeScript.contains("export function CapabilityValuesOf(")
+			&& !TypeScript.contains("export function CapabilityAccepts("),
+		"runtime API must re-export the compact capability module without duplicating it"
 	);
 
 	assert!(
@@ -705,13 +728,14 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 			&& TypeScript.contains("export const ProfileBuild:")
 			&& TypeScript.contains("export const ProfileFlavor:")
 			&& TypeScript.contains("export const ProfileCapabilities:")
-			&& TypeScript.contains("export function IsCapabilityName("),
+			&& TypeScript.contains("export function CapabilityValue(")
+			&& TypeScript.contains("export function IsFeatureName("),
 		"missing TypeScript profile/kind/flavor/build/capability queries"
 	);
 
 	for Capability in Registry::Capabilities() {
 		assert!(
-			TypeScript.contains(&format!(
+			Compact.contains(&format!(
 				"{}: \"{}\"",
 				Capability.Name, Capability.Name
 			)),
@@ -719,6 +743,14 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 			Capability.Name
 		);
 	}
+
+	assert!(
+		Contract::Projections.iter().any(|&(Key, Path, ..)| {
+			Key == "Common.FeatureCore.Capability"
+				&& Path == Contract::CapabilityTypeScriptModule
+		}),
+		"compact capability projection must be declared in Contract::Projections"
+	);
 
 	assert!(
 		Render::Render_TS(&Core).contains(

@@ -14,9 +14,16 @@
 //!   generation-time round-trip check), and the emitted `Features(Profile)` /
 //!   `Defines(Profile)` resolvers expand them without duplicating per-profile
 //!   rows or build-time defines.
+//! - `Render_Capability_TS`: the compact Common TypeScript capability/tier
+//!   vocabulary (`Element/Common/TypeScript/Generated/FeatureCore/Capability.ts`):
+//!   capability names, domains, defaults, allowed values and pure capability
+//!   queries, consumed directly by constant-only consumers such as Wind's Tauri
+//!   main-process tier modules.
 //! - `Render_Runtime_TS`: the one Common TypeScript runtime capability API
 //!   (`Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`), consumed
-//!   through `@codeeditorland/common/Generated/FeatureCore/Runtime.js`.
+//!   through `@codeeditorland/common/Generated/FeatureCore/Runtime.js`; it
+//!   re-exports `Capability.ts` so existing imports keep working without
+//!   duplicating the capability vocabulary.
 //! - `Render_TS`: the Sky defines compatibility projection
 //!   (`Element/Sky/Source/Generated/FeatureCore/Defines.ts`), a re-export of
 //!   the Common runtime capability API (no second per-profile table).
@@ -687,28 +694,12 @@ fn Runtime_Rust(Core:&Core) -> String {
 	Out
 }
 
-/// Render the Common TypeScript runtime capability API.
-pub fn Render_Runtime_TS(Core:&Core) -> String {
-	let mut Feature_IDs:Vec<String> = Vec::new();
-
-	for Each in &Core.Features {
-		if !Feature_IDs.contains(&Each.ID) {
-			Feature_IDs.push(Each.ID.clone());
-		}
-	}
-
-	let Feature_Object = Feature_IDs
-		.iter()
-		.map(|Each| format!("\t{}: {}", Each, R(Each)))
-		.collect::<Vec<String>>()
-		.join(",\n");
-
-	let Feature_List = Feature_IDs
-		.iter()
-		.map(|Each| format!("\t{}", R(Each)))
-		.collect::<Vec<String>>()
-		.join(",\n");
-
+/// Render the compact Common TypeScript capability/tier vocabulary module:
+/// capability names, domains, defaults, allowed values and pure capability
+/// queries. `Runtime.ts` re-exports it so existing imports keep working, and
+/// constant-only consumers (Wind's Tauri main-process tier modules) import it
+/// directly without evaluating the full profile/feature tables.
+pub fn Render_Capability_TS(Core:&Core) -> String {
 	let Capability_Object = Core
 		.Capabilities
 		.iter()
@@ -746,6 +737,47 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 			format!("\t{}: [{}]", Each.Name, Values.join(", "))
 		})
+		.collect::<Vec<String>>()
+		.join(",\n");
+
+	let Schema_Text = Core.Schema.as_str();
+
+	let Schema = R(&Core.Schema);
+
+	crate::Render::Template::Fill(
+		include_str!("Render/TypeScriptCapability.template"),
+		&[
+			("CLASSIFICATION", super::Model::Runtime_Classification),
+			("SCHEMA_TEXT", Schema_Text),
+			("SCHEMA", Schema.as_str()),
+			("CAPABILITY_NAME_OBJECT", Capability_Object.as_str()),
+			("CAPABILITY_NAMES", Capability_List.as_str()),
+			("CAPABILITY_DOMAIN", Capability_Domain.as_str()),
+			("CAPABILITY_DEFAULT", Capability_Default.as_str()),
+			("CAPABILITY_VALUES", Capability_Values.as_str()),
+		],
+	)
+}
+
+/// Render the Common TypeScript runtime capability API.
+pub fn Render_Runtime_TS(Core:&Core) -> String {
+	let mut Feature_IDs:Vec<String> = Vec::new();
+
+	for Each in &Core.Features {
+		if !Feature_IDs.contains(&Each.ID) {
+			Feature_IDs.push(Each.ID.clone());
+		}
+	}
+
+	let Feature_Object = Feature_IDs
+		.iter()
+		.map(|Each| format!("\t{}: {}", Each, R(Each)))
+		.collect::<Vec<String>>()
+		.join(",\n");
+
+	let Feature_List = Feature_IDs
+		.iter()
+		.map(|Each| format!("\t{}", R(Each)))
 		.collect::<Vec<String>>()
 		.join(",\n");
 
@@ -955,11 +987,6 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 			("CAPABILITY_COUNT", Capability_Count.as_str()),
 			("FEATURE_NAME_OBJECT", Feature_Object.as_str()),
 			("FEATURE_NAMES", Feature_List.as_str()),
-			("CAPABILITY_NAME_OBJECT", Capability_Object.as_str()),
-			("CAPABILITY_NAMES", Capability_List.as_str()),
-			("CAPABILITY_DOMAIN", Capability_Domain.as_str()),
-			("CAPABILITY_DEFAULT", Capability_Default.as_str()),
-			("CAPABILITY_VALUES", Capability_Values.as_str()),
 			("PROFILE_NAMES", Profile_Names.as_str()),
 			("PROFILE_FLAVOR", Profile_Flavor.as_str()),
 			("PROFILE_REACTOR", Profile_Reactor.as_str()),
@@ -1057,6 +1084,14 @@ pub fn Stamp(
 	Outputs.push(
 		DigestRow::From_Text(Contract::DefinesModule, &Render_TS(Core))
 			.With_Policy("CheckedIn"),
+	);
+
+	Outputs.push(
+		DigestRow::From_Text(
+			Contract::CapabilityTypeScriptModule,
+			&Render_Capability_TS(Core),
+		)
+		.With_Policy("CheckedIn"),
 	);
 
 	Outputs.push(

@@ -20,8 +20,14 @@
 //! - `Codegen_Verbs`: every `Codegen::Engine::Verb::Enum` spelling with its
 //!   clap help description, enum order, build-operation order (or explicit
 //!   non-operation classification), ledger id and dispatch function pointer.
-//! - `Derivation_Gates`: every `Gate::Derivation::Fn` outcome with its runner.
-//! - `Validators`: every `Validate::Registry::All` checker with its runner.
+//! - `Input_Kind` / `Input_Declaration` and `Declare_File` / `Declare_Owner` /
+//!   `Declare_Digest`: the typed explicit input declarations (files, owners,
+//!   digests) carried by every gate and validator row so change-impact
+//!   selection maps changed files and generator rows to impacted checks.
+//! - `Derivation_Gates`: every `Gate::Derivation::Fn` outcome with its runner
+//!   and declared inputs.
+//! - `Validators`: every `Validate::Registry::All` checker with its runner and
+//!   declared inputs.
 //! - `Cli_Verbs`: the registry-backed CLI verbs derived from `Codegen`,
 //!   `Derivations` and the `Verb` of each derivation row.
 //! - `Ledger_Findings(Root)`: fails on any missing, duplicate, unexpected or
@@ -231,6 +237,57 @@ pub struct Extra_Artifact {
 	pub Ledger:Ledger_Row,
 }
 
+/// How one declared validator or gate input is matched.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Input_Kind {
+	/// A root-relative file, directory or glob.
+	File,
+
+	/// A `Registry::Owners` name whose tree or generated outputs are read.
+	Owner,
+
+	/// A generation-ledger input or output selector (`path` or `path#Section`).
+	Digest,
+}
+
+impl Input_Kind {
+	/// The wire spelling of this input kind.
+	pub fn Label(&self) -> &'static str {
+		match self {
+			Self::File => "file",
+
+			Self::Owner => "owner",
+
+			Self::Digest => "digest",
+		}
+	}
+}
+
+/// One explicit validator or gate input declaration.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Input_Declaration {
+	/// Whether the value names a file, an owner or a digest selector.
+	pub Kind:Input_Kind,
+
+	/// File path/directory/glob, owner name or ledger selector.
+	pub Value:&'static str,
+}
+
+/// Declare one file, directory or glob input.
+pub const fn Declare_File(Value:&'static str) -> Input_Declaration {
+	Input_Declaration { Kind:Input_Kind::File, Value }
+}
+
+/// Declare one owner input (`Registry::Owners` name).
+pub const fn Declare_Owner(Value:&'static str) -> Input_Declaration {
+	Input_Declaration { Kind:Input_Kind::Owner, Value }
+}
+
+/// Declare one generation-ledger selector input (`path` or `path#Section`).
+pub const fn Declare_Digest(Value:&'static str) -> Input_Declaration {
+	Input_Declaration { Kind:Input_Kind::Digest, Value }
+}
+
 /// One `Gate::Derivation` outcome.
 #[derive(Clone, Copy)]
 pub struct Gate {
@@ -241,6 +298,9 @@ pub struct Gate {
 	/// Whether the runner needs the resolved Land root.
 	pub Needs_Root:bool,
 
+	/// Explicit inputs that map changed files and generator rows to this gate.
+	pub Inputs:&'static [Input_Declaration],
+
 	pub Run:fn(&std::path::Path) -> Result<(), String>,
 }
 
@@ -250,6 +310,9 @@ pub struct Validator {
 	pub Name:&'static str,
 
 	pub Description:&'static str,
+
+	/// Explicit inputs that map changed files and generator rows to this validator.
+	pub Inputs:&'static [Input_Declaration],
 
 	pub Run: fn(
 		&crate::Validate::Options::Struct,
@@ -1989,8 +2052,8 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Terminal/Profile.rs",
 				"Element/Common/Configuration/Source/Terminal/DefaultStep.rs",
 				"Element/Common/Configuration/Source/Terminal/Environment.rs",
-				"Element/Common/Configuration/Source/Terminal/Osc.rs",
-				"Element/Common/Configuration/Source/Terminal/Pty.rs",
+				"Element/Common/Configuration/Source/Terminal/OSC.rs",
+				"Element/Common/Configuration/Source/Terminal/PTY.rs",
 				"Element/Common/Configuration/Source/Terminal/Persistence.rs",
 				"Element/Common/Configuration/Source/Terminal/Validate.rs",
 			],
@@ -2456,6 +2519,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					".config/land/generated/feature-core/Certificate.json",
 					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
 					"Element/Sky/Source/Generated/FeatureCore/Defines.ts",
+					"Element/Common/TypeScript/Generated/FeatureCore/Capability.ts",
 					"Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts",
 					"Target/Knowledge.redb#DerivedFeatureGraph",
 				],
@@ -3591,6 +3655,9 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Inputs:&[
 					"Substrate/Hosted/Source/ErrorTaxonomy.rs",
 					"Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs",
+					"Element/Common/Configuration/Source/Provider/Registration.rs",
+					"Element/Common/Configuration/Source/Communication/Transport/Policy.rs",
+					"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				],
 
 				Outputs:&[
@@ -4367,6 +4434,12 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Needs_Root:true,
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/FeatureMatrix"),
+				Declare_File("Element/Maintain/Configuration/Source/FeatureMatrix.rs"),
+			],
+
 			Run:crate::Gate::Derivation::Feature_Matrix_Check,
 		},
 		Gate {
@@ -4375,6 +4448,12 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Description:"FeatureCore::Validate::Check reports no non-Ok invariant",
 
 			Needs_Root:true,
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/FeatureCore"),
+				Declare_File("Element/Maintain/Configuration/Source/FeatureCore.rs"),
+			],
 
 			Run:crate::Gate::Derivation::Feature_Core_Check,
 		},
@@ -4385,6 +4464,14 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Needs_Root:true,
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/Conformance.rs"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC/ReactorConformance"),
+				Declare_File("Substrate/Reactor/Source/Conformance"),
+				Declare_Digest("Target/Knowledge.redb#DerivedReactorConformanceCertificate"),
+			],
+
 			Run:crate::Gate::Derivation::Conformance_Gate,
 		},
 		Gate {
@@ -4393,6 +4480,12 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Description:"Feature x strategy x flavor conformance matrix invariants and freshness",
 
 			Needs_Root:true,
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/FeatureConformance"),
+				Declare_File("Element/Maintain/Configuration/Source/FeatureConformance.rs"),
+			],
 
 			Run:crate::Gate::Derivation::Feature_Conformance_Gate,
 		},
@@ -4403,6 +4496,11 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Needs_Root:true,
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/ReactorDescriptors.rs"),
+			],
+
 			Run:crate::Gate::Derivation::Reactor_Descriptors_Check,
 		},
 		Gate {
@@ -4411,6 +4509,11 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Description:"Static upstream test-build contract derivation reports no Problems",
 
 			Needs_Root:true,
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derivation/TestBuild.rs"),
+			],
 
 			Run:crate::Gate::Derivation::Test_Build_Contract_Check,
 		},
@@ -4421,6 +4524,12 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Needs_Root:true,
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/LanguageAssociations"),
+				Declare_File("Element/Maintain/Configuration/Source/LanguageAssociations.rs"),
+			],
+
 			Run:crate::LanguageAssociations::Gate::Check,
 		},
 		Gate {
@@ -4429,6 +4538,12 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Description:"Static asset MIME rows and localized theme tables are fresh and valid",
 
 			Needs_Root:true,
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/AssetTables"),
+				Declare_File("Element/Maintain/Configuration/Source/AssetTables.rs"),
+			],
 
 			Run:crate::AssetTables::Gate::Check,
 		},
@@ -4439,6 +4554,12 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Needs_Root:true,
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/CommandWire"),
+				Declare_File("Element/Maintain/Configuration/Source/CommandWire.rs"),
+			],
+
 			Run:crate::CommandWire::Gate::Check,
 		},
 		Gate {
@@ -4447,6 +4568,13 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Description:"Decision policy derivation and projections are fresh and valid",
 
 			Needs_Root:true,
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/DecisionPolicy"),
+				Declare_File("Element/Maintain/Configuration/Source/DecisionPolicy.rs"),
+				Declare_Digest("Target/Knowledge.redb#DerivedDecisionPolicy"),
+			],
 
 			Run:crate::DecisionPolicy::Gate::Check,
 		},
@@ -4457,6 +4585,12 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Needs_Root:true,
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/StateAuthority.rs"),
+				Declare_Digest("Target/Knowledge.redb#DerivedStateAuthority"),
+			],
+
 			Run:crate::StateAuthority::Check,
 		},
 		Gate {
@@ -4465,6 +4599,13 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Description:"The normal build graph reaches every registered producer, domain, gate and validator",
 
 			Needs_Root:true,
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+			],
 
 			Run:crate::Build::Driver::Integrality::Fn,
 		},
@@ -4475,6 +4616,18 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Needs_Root:true,
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
+				Declare_File("Element/Maintain/Configuration/Source/Ownership.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_Owner("Maintain"),
+				Declare_Owner("Water"),
+				Declare_Owner("Exchange"),
+				Declare_Owner("Common"),
+			],
+
 			Run:crate::Ownership::Check::Fn,
 		},
 		Gate {
@@ -4483,6 +4636,14 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Description:"Build::Order::Fn: producer/stage dependencies are acyclic and no new unowned generated input remains",
 
 			Needs_Root:true,
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Order.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Order"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+			],
 
 			Run:crate::Build::Order::Fn,
 		},
@@ -4493,6 +4654,19 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 
 			Needs_Root:true,
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology"),
+				Declare_File("Cargo.toml"),
+				Declare_File("Element/Common/package.json"),
+				Declare_File("Element/Wind/package.json"),
+				Declare_File("Element/Sky/package.json"),
+				Declare_File("Element/Cocoon/package.json"),
+				Declare_File("Element/Rest/package.json"),
+				Declare_File("Element/Worker/package.json"),
+				Declare_File("Element/Echo/package.json"),
+			],
+
 			Run:crate::Build::Resolution::WorkspaceTopology::Check::Fn,
 		},
 		Gate {
@@ -4501,6 +4675,14 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Description:"The whole Validate registry runs through Validate::Run_Gated and reports no Error rows",
 
 			Needs_Root:true,
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+			],
 
 			Run:crate::Gate::Derivation::Validation_Harness_Check,
 		},
@@ -4517,12 +4699,29 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Runtime build-define tables agree with their authored owners",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Defines.rs"),
+				Declare_File("Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs"),
+				Declare_File("Element/Wind/Source/Configuration/Defines.ts"),
+				Declare_File("Element/Wind/Source/Configuration/Route/Resolve"),
+				Declare_File("Element/Sky/astro.config.ts"),
+			],
+
 			Run:crate::Validate::Check::Defines::Run,
 		},
 		Validator {
 			Name:"tauri-config",
 
 			Description:"Tauri configuration invariants",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Tauri_Config.rs"),
+				Declare_File("Element/Mountain/tauri.conf.json"),
+				Declare_File("Element/Mountain/tauri.conf.prod.json"),
+				Declare_File("Element/Mountain/tauri.microsoftstore.conf.json"),
+				Declare_File("Element/Mountain/Cargo.toml"),
+				Declare_File("Element/Mountain/Configuration/TauriSecurity.json"),
+			],
 
 			Run:crate::Validate::Check::Tauri_Config::Run,
 		},
@@ -4531,12 +4730,38 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"DTO wire-name, alias, optionality and certificate contract checks",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/DTO_Contracts.rs"),
+				Declare_File("Element/Sky/Source/Generated/DTO"),
+				Declare_File("Element/Common/TypeScript/Generated/Contract"),
+				Declare_File("Element/Common/Configuration/Source/Generated/Contract"),
+				Declare_File("Element/Maintain/Derive/Source/DTO"),
+				Declare_File("Element/Common/Configuration/Source/Contract"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+			],
+
 			Run:crate::Validate::Check::DTO_Contracts::Run,
 		},
 		Validator {
 			Name:"runtime-ts",
 
 			Description:"Generated runtime TypeScript parses and matches its owners",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Runtime_Ts.rs"),
+				Declare_File("Cargo.toml"),
+				Declare_File("Element/Mountain/Cargo.toml"),
+				Declare_File("Element/Sky/package.json"),
+				Declare_File("Element/Wind/package.json"),
+				Declare_File("Element/Worker/package.json"),
+				Declare_File("Element/Cocoon/package.json"),
+				Declare_File("Element/Rest/package.json"),
+				Declare_File("Element/Sky/Source"),
+				Declare_File("Element/Wind/Source"),
+				Declare_File("Element/Worker/Source"),
+				Declare_File("Element/Cocoon/Source"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+			],
 
 			Run:crate::Validate::Check::Runtime_Ts::Run,
 		},
@@ -4545,12 +4770,31 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Derived fact key tables agree with protocol facts and Route.rs",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Fact_Derived_Keys.rs"),
+				Declare_File("Element/Mountain/Configuration/Generated/Fact/Keys.rs"),
+				Declare_File("Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Channels.rs"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeProtocol"),
+				Declare_Digest("Target/Knowledge.redb#Contract.Channel"),
+			],
+
 			Run:crate::Validate::Check::Fact_Derived_Keys::Run,
 		},
 		Validator {
 			Name:"facts",
 
 			Description:"Rest fact snapshot exists and is fresh",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Facts.rs"),
+				Declare_File("Element/Rest/Configuration/Generated"),
+				Declare_File("Element/Mountain/Configuration/Generated/Rest/Commands.rs"),
+				Declare_File("Element/Sky/Source/Generated"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.FactSnapshot"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.FactScan"),
+				Declare_File("Element/Rest/Configuration/Source/Fact"),
+			],
 
 			Run:crate::Validate::Check::Facts::Run,
 		},
@@ -4559,12 +4803,30 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Knowledge DCE plan, certificate, state and route dispatch parity",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Knowledge_DCE_Parity.rs"),
+				Declare_File("Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts"),
+				Declare_File("Element/Maintain/Configuration/Source/KnowledgeDCE"),
+				Declare_Digest("Target/Knowledge.redb#DerivedKnowledgeDCEPlan"),
+				Declare_Digest("Target/Knowledge.redb#DerivedKnowledgeDCEState"),
+			],
+
 			Run:crate::Validate::Check::Knowledge_DCE_Parity::Run,
 		},
 		Validator {
 			Name:"shared-framework",
 
 			Description:"Shared-framework hard rules and ratchet baselines",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Shared_Framework.rs"),
+				Declare_File("Element/Maintain/Configuration/Validate/Baseline/shared-framework.json"),
+				Declare_File("Element"),
+				Declare_File("Substrate"),
+				Declare_File("Documentation"),
+				Declare_File("Cargo.toml"),
+				Declare_File("package.json"),
+			],
 
 			Run:crate::Validate::Check::Shared_Framework::Run,
 		},
@@ -4573,12 +4835,28 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Bundle DCE decisions agree with their owners",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs"),
+				Declare_File("Element/Sky/Target/Static"),
+				Declare_File("Element/Rest/Target/Static"),
+			],
+
 			Run:crate::Validate::Check::Bundle_DCE::Run,
 		},
 		Validator {
 			Name:"derivations",
 
 			Description:"Derivation catalog metadata, certificates and profile/feature matrix",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Derivations.rs"),
+				Declare_File("Element/Maintain/Configuration/Validate/Derivations.json"),
+				Declare_File("Element/Maintain/Configuration/Source/Derivation"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen"),
+				Declare_Digest("Target/Knowledge.redb#DerivedGenerationRegistry"),
+			],
 
 			Run:crate::Validate::Check::Derivations::Run,
 		},
@@ -4587,12 +4865,39 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Generated-artifact provenance manifest digests are fresh",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Provenance.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Provenance"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_Owner("Maintain"),
+				Declare_Owner("Water"),
+				Declare_Owner("Exchange"),
+				Declare_Owner("Common"),
+				Declare_Digest("Target/Knowledge.redb#DerivedProvenanceLedger"),
+			],
+
 			Run:crate::Validate::Check::Provenance::Run,
 		},
 		Validator {
 			Name:"tauri-surface",
 
 			Description:"Tauri command/ACL/CSP/MIME surface and per-profile capabilities",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Tools/TauriSurface.rs"),
+				Declare_File("Element/Mountain/tauri.conf.json"),
+				Declare_File("Element/Mountain/permissions"),
+				Declare_File("Element/Mountain/capabilities"),
+				Declare_File("Element/Mountain/Configuration/TauriSecurity.json"),
+				Declare_File("Element/Mountain/Cargo.toml"),
+				Declare_File("Element/Mountain/Configuration/Generated/Tauri"),
+				Declare_File(".config/land/profiles.toml"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen/Output/Tier/CargoFeatures.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen/Output/Tier/Table/Capabilities.rs"),
+				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.TauriConfig"),
+			],
 
 			Run:crate::Validate::Registry::Tool_Tauri_Surface,
 		},
@@ -4601,12 +4906,34 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Embedded Tauri runtime scripts parse and carry no unresolved placeholders",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Tools/TauriScripts.rs"),
+				Declare_File("Element/Mountain/Configuration/Generated/Tauri"),
+				Declare_File("Dependency/Tauri/Dependency/Tauri"),
+			],
+
 			Run:crate::Validate::Registry::Tool_Tauri_Scripts,
 		},
 		Validator {
 			Name:"tauri-global-api",
 
 			Description:"Tauri global API stays lazy",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Tools/TauriGlobalAPI.rs"),
+				Declare_File("Element/Sky/Source"),
+				Declare_File("Element/Wind/Source"),
+				Declare_File("Element/Rest/Configuration/Source"),
+				Declare_File("Element/Cocoon/Source"),
+				Declare_File("Element/Common/Source"),
+				Declare_File("Element/Worker/Source"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+				Declare_File("Element/Maintain/Configuration/Source"),
+				Declare_File("Substrate/Store/Source/Interface/Host/Declaration/Template/Defaults_Decl.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs"),
+				Declare_File("Element/Mountain/Configuration/Source/Binary/Build/Builder/WindowBuild/TauriDiag.ts"),
+				Declare_File("Dependency/Tauri/Dependency/Tauri"),
+			],
 
 			Run:crate::Validate::Registry::Tool_Tauri_Global_API,
 		},
@@ -4615,12 +4942,28 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Vendored Tauri/Tao/Wry patch registry and helper wiring",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Tools/TauriPatchBoundary.rs"),
+				Declare_File("Element/Maintain/Configuration/Data/TauriPatchBoundary.json"),
+				Declare_File("Dependency/Tauri/Dependency/Tauri/crates"),
+				Declare_File("Dependency/Tauri/Dependency/Wry/src"),
+				Declare_File("Dependency/Tauri/Dependency/PluginsWorkspace/plugins"),
+				Declare_File("Element/Mountain"),
+			],
+
 			Run:crate::Validate::Registry::Tool_Tauri_Patch_Boundary,
 		},
 		Validator {
 			Name:"build-config",
 
 			Description:"Cargo/Tauri build configuration invariants",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Tools/BuildConfig.rs"),
+				Declare_File("Cargo.toml"),
+				Declare_File("Element/Mountain/Cargo.toml"),
+				Declare_File("Element/Mountain/tauri.conf.json"),
+			],
 
 			Run:crate::Validate::Registry::Tool_Build_Config,
 		},
@@ -4629,12 +4972,29 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"NLS localization artifacts and typed projections are current",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Tools/NLS.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Tools/NLS"),
+				Declare_File("Element/Rest/Target/Bundle"),
+				Declare_File("Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts"),
+				Declare_File("Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json"),
+				Declare_File("Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs"),
+				Declare_File("Element/Common/Configuration/Source/Generated/NLS"),
+				Declare_File("Element/Sky/Source/Generated/NLS"),
+			],
+
 			Run:crate::Validate::Registry::Tool_NLS,
 		},
 		Validator {
 			Name:"coverage-matrix",
 
 			Description:"Derived coverage summary tables",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Tools/CoverageMatrix.rs"),
+				Declare_File("Documentation/GitHub/VSCode-API-Coverage-Matrix.md"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeAPI"),
+			],
 
 			Run:crate::Validate::Registry::Tool_Coverage_Matrix,
 		},
@@ -4643,12 +5003,30 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Static workbench DI, service bag and Tauri state graph",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/ServiceGraph"),
+				Declare_File("Element/Sky/Source/Function/Sky/Bridge/Services.d.ts"),
+				Declare_File("Element/Sky/Source"),
+				Declare_File("Element/Wind/Source"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+				Declare_File("Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"),
+				Declare_Digest("Target/Knowledge.redb#Contract.Service"),
+				Declare_Digest("Target/Knowledge.redb#Contract.Schema"),
+			],
+
 			Run:crate::Validate::Registry::Service_Graph,
 		},
 		Validator {
 			Name:"oxc-facade",
 
 			Description:"OXC parser facade boundaries",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Oxc_Facade.rs"),
+				Declare_File("Element/Maintain/Configuration/Validate/Baseline/oxc-facade.json"),
+				Declare_File("Element"),
+				Declare_File("Substrate"),
+			],
 
 			Run:crate::Validate::Check::Oxc_Facade::Run,
 		},
@@ -4657,12 +5035,28 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Canonical acronym casing in first-party names",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Acronym_Naming.rs"),
+				Declare_File("Element/Maintain/Configuration/Validate/Baseline/acronym-naming.json"),
+				Declare_File("Element"),
+				Declare_File("Substrate"),
+				Declare_File("Documentation"),
+			],
+
 			Run:crate::Validate::Check::Acronym_Naming::Run,
 		},
 		Validator {
 			Name:"dependency-graph",
 
 			Description:"Dependency graph policy and layering",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Dependency_Graph.rs"),
+				Declare_File("Element/Maintain/Configuration/Validate/Baseline/dependency-graph.json"),
+				Declare_File("Cargo.toml"),
+				Declare_File("Element"),
+				Declare_File("Substrate"),
+			],
 
 			Run:crate::Validate::Check::Dependency_Graph::Run,
 		},
@@ -4671,12 +5065,32 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Typed upstream/dependency pin manifest agrees with Cargo, package, pnpm, product and gitlink pins",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Dependency_Pins.rs"),
+				Declare_File("Cargo.toml"),
+				Declare_File("package.json"),
+				Declare_File(".nvmrc"),
+				Declare_File("Element/Rest/package.json"),
+				Declare_File("pnpm-workspace.yaml"),
+				Declare_File("pnpm-lock.yaml"),
+				Declare_File(".gitmodules"),
+				Declare_File("Dependency/Microsoft/Dependency/Editor/product.json"),
+				Declare_File("Dependency/Microsoft/Dependency/Editor/package.json"),
+				Declare_File("Dependency/Microsoft/Dependency/Editor/.nvmrc"),
+				Declare_File("Element/Maintain/Configuration/Source/Dependency"),
+			],
+
 			Run:crate::Validate::Check::Dependency_Pins::Run,
 		},
 		Validator {
 			Name:"test-applicability",
 
 			Description:"Upstream test applicability overlay and owners",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Test_Applicability.rs"),
+				Declare_File("Element/Rest/Test/Upstream/Applicability/land.json"),
+			],
 
 			Run:crate::Validate::Check::Test_Applicability::Run,
 		},
@@ -4685,12 +5099,36 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Authored inventory drift",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Inventory_Drift.rs"),
+				Declare_File("Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts"),
+				Declare_File("Element/Wind/Source/Transport/Generated/DispatchGraph.ts"),
+				Declare_File("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Derive/Transport/Policy/Pin/EffectClaimCount.rs"),
+				Declare_File("Element/Sky/Source/Generated/Asset/Themes.ts"),
+				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
+				Declare_File("Element/Mountain/Configuration/Generated/Asset/Tables.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Runtime/Walk/Skip"),
+				Declare_File("Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs"),
+				Declare_File("Element/Exchange/Configuration/Source/Atlas/Skip.rs"),
+				Declare_File("Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs"),
+				Declare_File("Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs"),
+				Declare_Digest("Target/Knowledge.redb#DerivedContributionRegistry"),
+				Declare_Digest("Target/Knowledge.redb#DerivedMainThreadProtocol"),
+			],
+
 			Run:crate::Validate::Check::Inventory_Drift::Run,
 		},
 		Validator {
 			Name:"generator-scripts",
 
 			Description:"No maintained generator or wrapper scripts under Element",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Generator_Scripts.rs"),
+				Declare_File("Element"),
+			],
 
 			Run:crate::Validate::Check::Generator_Scripts::Run,
 		},
@@ -4699,12 +5137,42 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"JSON is only used at wire, fixture or report boundaries",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs"),
+				Declare_File(".config/land/generated"),
+				Declare_File("Element"),
+				Declare_File("Element/Maintain/Model"),
+				Declare_File("Element/Maintain/Configuration/Validate"),
+			],
+
 			Run:crate::Validate::Check::JSON_Boundary::Run,
 		},
 		Validator {
 			Name:"boundary-tokens",
 
 			Description:"Protocol handlers decode JSON through the shared boundary runtime, not raw JSON.parse/serde_json",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Boundary_Tokens.rs"),
+				Declare_File("Element/Cocoon/Source/Protocol/Reverse"),
+				Declare_File("Element/Cocoon/Source/Protocol/Server"),
+				Declare_File("Element/Cocoon/Source/Protocol/Relay"),
+				Declare_File("Element/Cocoon/Source/Protocol/Drive"),
+				Declare_File("Element/Cocoon/Source/Debug/Server"),
+				Declare_File("Element/Cocoon/Source/Configuration"),
+				Declare_File("Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Worker/Entry"),
+				Declare_File("Element/Wind/Source/Service/gRPCChannelClient"),
+				Declare_File("Element/Wind/Source/Transport/Codec"),
+				Declare_File("Element/Wind/Source/Service/MistWebSocketTransport"),
+				Declare_File("Element/Sky/Source/Function/Sky/Bridge"),
+				Declare_File("Element/Sky/Source/Function/RestBundle"),
+				Declare_File("Element/Rest/Configuration/Source/Rewrite/Polyfill"),
+				Declare_File("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol"),
+				Declare_File("Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Handler"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC/ChannelServer"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC/TauriIPCServer"),
+				Declare_File("Element/Mountain/Configuration/Source/Vine/Server"),
+			],
 
 			Run:crate::Validate::Check::Boundary_Tokens::Run,
 		},
@@ -4713,12 +5181,42 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Certificates are built and rendered through Hosted::Provenance::Emit, not literal builders",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/"),
+				Declare_File("Element/Maintain/Derive/Source"),
+				Declare_File("Element/Rest/Configuration/Source"),
+				Declare_File("Element/Common/Configuration/Source"),
+				Declare_File("Element/Exchange/Configuration/Source"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+				Declare_File("Substrate/Store/Source"),
+				Declare_File("Substrate/Hosted/Source"),
+				Declare_File("Substrate/Eliminate/Source"),
+			],
+
 			Run:crate::Validate::Check::Certificate_Literals::Run,
 		},
 		Validator {
 			Name:"silent-failure",
 
 			Description:"No swallowed failures in first-party source",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
+				Declare_File("Element/Maintain/Configuration/Validate/Baseline/silent-failure.json"),
+				Declare_File("Element/Cocoon/Source"),
+				Declare_File("Element/Wind/Source"),
+				Declare_File("Element/Common/TypeScript"),
+				Declare_File("Element/Sky/Source"),
+				Declare_File("Substrate/Hosted/Source"),
+				Declare_File("Substrate/Factory/Source"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC"),
+				Declare_File("Element/Mountain/Configuration/Source/RPC"),
+				Declare_File("Element/Mountain/Configuration/Source/Track"),
+				Declare_File("Element/Mountain/Configuration/Source/RunTime"),
+				Declare_File("Element/Mountain/Configuration/Source/Environment/Transport"),
+				Declare_File("Element/Mountain/Configuration/Source/Environment/Interface"),
+			],
 
 			Run:crate::Validate::Check::Silent_Failure::Run,
 		},
@@ -4727,12 +5225,32 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"MainThread protocol policy invariants",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol"),
+				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeProtocol"),
+				Declare_Digest("Target/Knowledge.redb#DerivedMainThreadProtocol"),
+			],
+
 			Run:crate::Validate::Check::MainThreadPolicy::Run,
 		},
 		Validator {
 			Name:"ownership",
 
 			Description:"Generated artifact ownership map, declared consumers and internal-JSON drift",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
+				Declare_File("Element/Maintain/Configuration/Source/Ownership.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs"),
+				Declare_File(".config/land/generated"),
+				Declare_Owner("Maintain"),
+				Declare_Owner("Water"),
+				Declare_Owner("Exchange"),
+				Declare_Owner("Common"),
+			],
 
 			Run:crate::Ownership::Check::Validate,
 		},
@@ -4741,12 +5259,34 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Build-order producer/stage dependency graph: acyclic and no new unowned generated inputs",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Build/Order.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Order"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File(".config/land/generated"),
+			],
+
 			Run:crate::Build::Order::Validate,
 		},
 		Validator {
 			Name:"workspace-topology",
 
 			Description:"Workspace topology projection: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and ownership inputs",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology"),
+				Declare_File("Cargo.toml"),
+				Declare_File("Element/Common/package.json"),
+				Declare_File("Element/Wind/package.json"),
+				Declare_File("Element/Sky/package.json"),
+				Declare_File("Element/Cocoon/package.json"),
+				Declare_File("Element/Rest/package.json"),
+				Declare_File("Element/Worker/package.json"),
+				Declare_File("Element/Echo/package.json"),
+				Declare_File("Element/Common/TypeScript/Generated/WorkspaceTopology/WorkspaceTopology.ts"),
+				Declare_File("Element/Maintain/Configuration/Generated/WorkspaceTopology/WorkspaceTopology.rs"),
+			],
 
 			Run:crate::Build::Resolution::WorkspaceTopology::Check::Validate,
 		},
@@ -4755,12 +5295,27 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Environment registry rows are unique and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read (the raw-read scan/baselines are owned by Build_Env_Read_Check)",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs"),
+				Declare_File("Element/Mountain/Configuration/Source"),
+				Declare_File("Element/Mountain/Configuration/Build.rs"),
+			],
+
 			Run:crate::Validate::Check::Environment_Registry::Run,
 		},
 		Validator {
 			Name:"verification-matrix",
 
 			Description:"Typed verification matrix: every invariant has a check, every probe has a negative control, and every registered validator and packaged conformance scenario is mapped",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix"),
+				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Configuration/Source/Test/Scenario/Builtin.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Test/Scenario/Definition"),
+			],
 
 			Run:crate::Validate::Check::Verification_Matrix::Run,
 		},
@@ -4769,12 +5324,40 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Per-object ownership family contract, runtime registries, generated projections and command-id uniqueness",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs"),
+				Declare_File("Element/Common/Configuration/Source/Generated/ObjectOwnership.rs"),
+				Declare_File("Element/Common/TypeScript/Generated/ObjectOwnership.ts"),
+				Declare_File("Element/Mountain/Configuration/Generated/Rest/Commands.rs"),
+				Declare_File("Element/Rest/Configuration/Generated/ContributionRegistry.rs"),
+				Declare_File("Element/Common/Configuration/Source/ObjectOwnership"),
+			],
+
 			Run:crate::Validate::Check::Object_Ownership::Run,
 		},
 		Validator {
 			Name:"readiness-literals",
 
 			Description:"Readiness timeout/retry values come from the authored policy and raw polling timers are ratcheted",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Readiness_Literals.rs"),
+				Declare_File("Element/Common/TypeScript/Function/CoordinateReadiness.ts"),
+				Declare_File("Element/Sky/Source/Function/Sky/Bridge"),
+				Declare_File("Element/Sky/Source/Workbench/Boot/Function"),
+				Declare_File("Element/Cocoon/Source/Protocol/Relay/Function/Flow/Limits.ts"),
+				Declare_File("Element/Cocoon/Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.ts"),
+				Declare_File("Element/Cocoon/Source/Telemetry/OTLPBridge/Function/CaptureSpan.ts"),
+				Declare_File("Element/Cocoon/Source/Protocol/Reverse/Language/Feature/Function/RetryMissingDocument.ts"),
+				Declare_File("Element/Cocoon/Source/Protocol/EditorFlow/Editor/Function/ResolveEditorIDForURI.ts"),
+				Declare_File("Element/Cocoon/Source/Protocol/Relay/Function/Transport/CreateRelay.ts"),
+				Declare_File("Element/Cocoon/Source/Protocol/ReverseDefaults/Function/WaitForExtensionHostStorageFlush.ts"),
+				Declare_File("Element/Cocoon/Source/Protocol/Server/Function/Notification/RelayNotificationToMountain.ts"),
+				Declare_File("Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts"),
+				Declare_File("Element/Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms"),
+				Declare_File("Element/Mountain/Configuration/Source/Environment/Transport/IPCProvider/ReactorBestEffort/Config.rs"),
+				Declare_File("Element/Mountain/Configuration/Source/Environment/Workspace/SearchProvider/Helpers/SearchLane.rs"),
+			],
 
 			Run:crate::Validate::Check::Readiness_Literals::Run,
 		},
@@ -4783,12 +5366,43 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Fixed endpoint ports and canonical channel wires come from generated owners, not raw literals",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Port_Channel_Literals.rs"),
+				Declare_File("Element/Common/Configuration/Source/Endpoint/Table.rs"),
+				Declare_File("Element/Common/Configuration/Source/Workbench/IPC/Channel.rs"),
+				Declare_File("Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs"),
+				Declare_File("Element/Wind/Source/IPC/Channel.ts"),
+				Declare_File("Element/Wind/Source/IPC/SkyEvent.ts"),
+				Declare_File("Element/Cocoon/Source/Debug/Server/Function/HandleRequest.ts"),
+				Declare_File("Element/Common/Configuration/Source/Communication/Telemetry/Schema.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Cocoon.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/StateAuthority.rs"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/Cocoon"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/ExtensionHostRouter/route.rs"),
+				Declare_File("Element/Mountain/Configuration/Source/Vine/Server/MountainVinegRPCService"),
+				Declare_File("Element/Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"),
+				Declare_File("Element/Wind/Source/Registry/Tiles/Value/WindTiles.ts"),
+				Declare_File("Substrate/Store/Source/Foundation/Vocabulary.rs"),
+			],
+
 			Run:crate::Validate::Check::Port_Channel_Literals::Run,
 		},
 		Validator {
 			Name:"duplicate-identity",
 
 			Description:"Provider-registration, ownership, channel and static DOM identity tables carry one row per key",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Identity.rs"),
+				Declare_File("Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts"),
+				Declare_File("Element/Common/TypeScript/Generated/ObjectOwnership.ts"),
+				Declare_File("Element/Wind/Source/IPC/Channel.ts"),
+				Declare_File("Element/Wind/Source/IPC/SkyEvent.ts"),
+				Declare_File("Element/Sky/Source/Function/Generated/SkyChannels.ts"),
+				Declare_File("Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters"),
+				Declare_File("Element/Common/Configuration/Source/Provider/Registration.rs"),
+				Declare_File("Element/Common/Configuration/Source/Provider"),
+			],
 
 			Run:crate::Validate::Check::Duplicate_Identity::Run,
 		},
@@ -4797,12 +5411,39 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Authored Markdown generated-path references resolve to existing or declared artifacts",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Doc_Links.rs"),
+				Declare_File("Documentation"),
+				Declare_File("Element"),
+				Declare_File("Substrate"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File(".config/land/generated"),
+			],
+
 			Run:crate::Validate::Check::Doc_Links::Run,
 		},
 		Validator {
 			Name:"session-scope",
 
 			Description:"Module-level mutable maps in bridge/relay paths are registered session state or ratcheted legacy rows",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Session_Scope.rs"),
+				Declare_File("Element/Cocoon/Source/Protocol/Relay"),
+				Declare_File("Element/Cocoon/Source/Protocol/Server"),
+				Declare_File("Element/Cocoon/Source/Protocol/EditorFlow"),
+				Declare_File("Element/Cocoon/Source/Protocol/Ownership"),
+				Declare_File("Element/Wind/Source/Function/MessagePort"),
+				Declare_File("Element/Wind/Source/FileSystem/Implementation"),
+				Declare_File("Element/Sky/Source/Function/Sky/Bridge"),
+				Declare_File("Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider"),
+				Declare_File("Element/Mountain/Configuration/Source/Environment/Transport/StorageProvider"),
+				Declare_File("Element/Mountain/Configuration/Source/ApplicationState/State/ExtensionState"),
+				Declare_File("Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement"),
+				Declare_File("Substrate/Hosted/Source/SessionScope.rs"),
+				Declare_File("Element/Common/TypeScript/Function/SessionScope.ts"),
+			],
 
 			Run:crate::Validate::Check::Session_Scope::Run,
 		},
@@ -4811,12 +5452,27 @@ pub fn Validators() -> &'static [Validator] {
 
 			Description:"Raw spawn, runtime, pool and process construction live in Hosted::Execution, not per-Element sites",
 
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Execution_Spawn.rs"),
+				Declare_File("Element"),
+				Declare_File("Substrate"),
+			],
+
 			Run:crate::Validate::Check::Execution_Spawn::Run,
 		},
 		Validator {
 			Name:"reload-lifecycle",
 
 			Description:"Reload and restart flows use the ordered lifecycle owner phases",
+
+			Inputs:&[
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Reload_Lifecycle.rs"),
+				Declare_File("Element/Mountain/Configuration/Source/RunTime/Lifecycle"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/StarterKill.rs"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Host/Process/Relaunch.rs"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/EnterWorkSpace.rs"),
+				Declare_File("Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/ExtensionHost/DebugServiceReload/Dispatch/Fn.rs"),
+			],
 
 			Run:crate::Validate::Check::Reload_Lifecycle::Run,
 		},

@@ -399,15 +399,7 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 						&["Target/Knowledge.redb#DerivedGenerationRegistry"],
 					);
 
-				let Parts:Vec<String> = Outputs
-					.iter()
-					.map(|Each| format!("{}\t{}", Each.At, Each.Digest))
-					.collect();
-
-				let Refs:Vec<&str> =
-					Parts.iter().map(String::as_str).collect();
-
-				let Digest = Hosted::Stage::Digest_Parts(&Refs);
+				let Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
 
 				let Marker = Hosted::Stage::Cache::Marker::New(
 					"Maintain.Registry.Projection",

@@ -45,6 +45,12 @@ pub const DefinesModule:&str =
 pub const RuntimeTypeScriptModule:&str =
 	"Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts";
 
+/// Generated compact Common TypeScript capability/tier vocabulary consumed by
+/// constant-only consumers such as Wind's Tauri main-process tier modules;
+/// `Runtime.ts` re-exports it so existing imports keep working.
+pub const CapabilityTypeScriptModule:&str =
+	"Element/Common/TypeScript/Generated/FeatureCore/Capability.ts";
+
 /// Generated profile descriptor projection consumed by Maintain's build
 /// resolver (`Template::Profiles::Project` owns the writer; the graph lists it
 /// so every consumer projection is declared once).
@@ -65,6 +71,13 @@ pub const Projections:&[(&str, &str, &str, &str, &str)] = &[
 		"Sky.FeatureCore.Defines",
 		DefinesModule,
 		"Sky",
+		"TypeScript",
+		"Maintain.FeatureCore",
+	),
+	(
+		"Common.FeatureCore.Capability",
+		CapabilityTypeScriptModule,
+		"Common",
 		"TypeScript",
 		"Maintain.FeatureCore",
 	),

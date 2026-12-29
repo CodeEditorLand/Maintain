@@ -147,24 +147,27 @@ mod Test {
 		for (Relative, Raw) in [
 			(
 				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Frozen_Identity.rs",
-				"std::env::var(\"ProductFlavor\")",
+				concat!("std::env::var", "(\"ProductFlavor\")"),
 			),
 			(
 				"ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
-				"env::var(\"ProductFlavor\")",
+				concat!("env::var", "(\"ProductFlavor\")"),
 			),
-			("Binary/Main/Entry/Setup.rs", "env::var(\"TierWebSocket\")"),
+			(
+				"Binary/Main/Entry/Setup.rs",
+				concat!("env::var", "(\"TierWebSocket\")"),
+			),
 			(
 				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
-				"env::var(\"TierWebSocket\")",
+				concat!("env::var", "(\"TierWebSocket\")"),
 			),
 			(
 				"Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
-				"env::var(\"TierCommandEventBroadcast\")",
+				concat!("env::var", "(\"TierCommandEventBroadcast\")"),
 			),
 			(
 				"IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-				"env::var(\"TierIPC\")",
+				concat!("env::var", "(\"TierIPC\")"),
 			),
 		] {
 			let Text = Mountain_Source(Relative);

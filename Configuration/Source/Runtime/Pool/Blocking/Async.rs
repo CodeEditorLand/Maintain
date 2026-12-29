@@ -14,10 +14,10 @@ where
 	Item: Send + Sync + Clone + 'static,
 	Out: Send + 'static,
 	Work: Fn(&Item) -> Type<Out> + Send + Sync + 'static, {
-	Within::Fn(Items, Work, Limit::Fn())
+	Within::Fn(Items, Work, Workers::Fn())
 }
 
 use std::sync::Arc;
 
 use crate::Runtime::Error::Result::Type;
-use super::{super::Capacity::Limit, Within};
+use super::{super::Capacity::Workers, Within};

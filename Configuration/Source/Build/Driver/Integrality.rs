@@ -30,7 +30,9 @@
 //!     `Catalog::Ledger_Findings` and the certificate/profile-matrix checks,
 //!     and the `service-graph` and `environment-registry` validators stay
 //!     registered (their raw-read owner `Build_Env_Read_Check` is a named
-//!     `Gate::Fn` row);
+//!     `Gate::Fn` row); `TemplateCheck` still reaches
+//!     `Template::Profiles::Project::Fn` → `Template::Profiles::Validate::Fn`,
+//!     so the folded preset/icon/Cargo-profile checks stay gated;
 //!   - `Validate::Run_Gated` / `Validate::Run` still iterate
 //!     `Validate::Registry::All()`, and the registry still exposes `All()`.
 //! - `MUST` name every missing link in the error (mechanism: `Problems` is
@@ -273,6 +275,42 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		}
 	}
 
+	// 5. The folded profile-source checks stay reachable from TemplateCheck.
+	let Template_Check = include_str!("../../Gate/Check/Surface/Template_Check.rs");
+
+	if !Template_Check.contains("Template::Run::Fn::Fn(") {
+		Problems.push(String::from(
+			"TemplateCheck no longer runs the shared template projection, so the folded profile-source checks are not gated",
+		));
+	}
+
+	let Template_Run = include_str!("../../Template/Run/Fn.rs");
+
+	if !Template_Run.contains("Template::Profiles::Project::Fn(") {
+		Problems.push(String::from(
+			"Template::Run::Fn no longer reaches Template::Profiles::Project::Fn, so the folded profile-source checks are not gated",
+		));
+	}
+
+	let Template_Project = include_str!("../../Template/Profiles/Project.rs");
+
+	if !Template_Project.contains("Validate::Fn(") {
+		Problems.push(String::from(
+			"Template::Profiles::Project no longer runs Template::Profiles::Validate::Fn, so the preset/icon checks are not gated",
+		));
+	}
+
+	let Template_Profiles_Validate =
+		include_str!("../../Template/Profiles/Validate.rs");
+
+	for Needle in ["Validate_Source_Tables(", "Validate_Cargo_Profile("] {
+		if !Template_Profiles_Validate.contains(Needle) {
+			Problems.push(format!(
+				"Template::Profiles::Validate no longer reaches `{Needle}`, so a folded profile-source check was lost"
+			));
+		}
+	}
+
 	let Registry_Source = include_str!("../../Registry.rs");
 
 	for (Needle, Missing) in [
@@ -296,7 +334,7 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		}
 	}
 
-	// 5. The gated entry iterates the one validator registry.
+	// 6. The gated entry iterates the one validator registry.
 	let Validate_Source = include_str!("../../Validate.rs");
 
 	if !Validate_Source.contains("Registry::All()") {

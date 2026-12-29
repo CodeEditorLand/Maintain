@@ -305,6 +305,10 @@ fn Ensure_Rest(
 
 	let Borrowed:Vec<&str> = Arguments.iter().map(String::as_str).collect();
 
+	let Jobs = Hosted::Execution::Worker::Cargo_Jobs().to_string();
+
+	let Pairs = [("CARGO_BUILD_JOBS", Jobs.as_str())];
+
 	println!(
 		"\nEnsuring Rest binary features [{}] for profile {} ({})",
 		Features.join(","),
@@ -317,7 +321,7 @@ fn Ensure_Rest(
 	);
 
 	let Code =
-		crate::Runtime::Command::Stream::Fn("cargo", &Borrowed, Root, &[])
+		crate::Runtime::Command::Stream::Fn("cargo", &Borrowed, Root, &Pairs)
 			.map_err(|Cause| {
 				Enum::Command(format!("Rest build for profile {Name}: {Cause}"))
 			})?;

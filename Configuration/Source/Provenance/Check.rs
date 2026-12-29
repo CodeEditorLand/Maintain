@@ -20,6 +20,10 @@
 //!   banner of every checked-in code/Markdown output.
 //! - `Fn_From(Root, &Ledger)` and `Coverage_From(Root, &Ledger)`: the same
 //!   checks over an explicit typed ledger view (`Registry::Ledger::Struct`).
+//! - `Fn_With(Root, Snapshot)` and `Fn_From_With(Root, &Ledger, Snapshot)`
+//!   accept one caller-owned `Store::Derived::Read::Snapshot` so a caller
+//!   that also reads the stored manifest shares one verified read
+//!   transaction; `Fn` and `Fn_From` open one snapshot per call.
 //! - Declared inputs are compared through `Digest::Clean`, the same
 //!   canonicalizer `Digest::Input` uses when recording manifest paths, so a
 //!   parenthetical ledger annotation such as `Target/Knowledge.redb (Editor
@@ -691,11 +695,31 @@ pub fn Fn_From(
 
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<Vec<Finding>, String> {
-	let mut Findings:Vec<Finding> = Vec::new();
-
-	// Read every derived section named by the ledger through one verified
-	// Store::Derived read transaction.
 	let Snapshot = super::Digest::Open_Derived_Snapshot(Root);
+
+	Fn_From_With(Root, Ledger, Snapshot.as_ref())
+}
+
+/// Verify every provenance row and digest through one caller-owned derived
+/// read snapshot.
+pub fn Fn_With(
+	Root:&Path,
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+) -> Result<Vec<Finding>, String> {
+	Fn_From_With(Root, &crate::Registry::Ledger::Fn(), Snapshot)
+}
+
+/// Verify every provenance row and digest over an explicit ledger view and
+/// one caller-owned derived read snapshot.
+pub fn Fn_From_With(
+	Root:&Path,
+
+	Ledger:&crate::Registry::Ledger::Struct,
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+) -> Result<Vec<Finding>, String> {
+	let mut Findings:Vec<Finding> = Vec::new();
 
 	let mut Specs:Vec<Spec> = Vec::new();
 
@@ -745,7 +769,7 @@ pub fn Fn_From(
 			&Spec,
 			&Row.Source,
 			&mut Findings,
-			Snapshot.as_ref(),
+			Snapshot,
 		);
 
 		Specs.push(Spec);
@@ -791,13 +815,13 @@ pub fn Fn_From(
 			&Spec,
 			&Row.Source,
 			&mut Findings,
-			Snapshot.as_ref(),
+			Snapshot,
 		);
 
 		Specs.push(Spec);
 	}
 
-	let Manifest = match super::Manifest::Read_With(Root, Snapshot.as_ref()) {
+	let Manifest = match super::Manifest::Read_With(Root, Snapshot) {
 		Ok(Manifest) => Manifest,
 
 		Err(Why) => {
@@ -957,8 +981,7 @@ pub fn Fn_From(
 				continue;
 			};
 
-			let Current =
-				super::Digest::Input_With(Root, Declared, Snapshot.as_ref());
+			let Current = super::Digest::Input_With(Root, Declared, Snapshot);
 
 			if Recorded.Kind == "Symbolic" || Current.Kind == "Symbolic" {
 				if Recorded.Kind != Current.Kind {
@@ -1064,8 +1087,7 @@ pub fn Fn_From(
 				));
 			}
 
-			let Current =
-				super::Digest::Output_With(Root, Path, Snapshot.as_ref());
+			let Current = super::Digest::Output_With(Root, Path, Snapshot);
 
 			if Recorded.Policy == "BuildOnly" && Current.Kind == "Missing" {
 				continue;

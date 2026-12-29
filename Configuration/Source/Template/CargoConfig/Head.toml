@@ -11,6 +11,10 @@
 #
 # Do not set `rustc-wrapper` here: sccache's server can wedge and leave cargo
 # at 0% CPU with sleeping wrappers.
+#
+# Profile settings live in the workspace manifest (`Cargo.toml`) only; this
+# file keeps the per-package dev wildcard that Element hot-crate tables merge
+# against.
 
 include = [
 	{ path = "../.config/land/generated/aliases.toml", optional = true },
@@ -19,15 +23,16 @@ include = [
 [build]
 target-dir = "Target"
 rustdocflags = ["-Zunstable-options", "--enable-index-page"]
-jobs = 8
+# One bounded Cargo job for the single build child; a lane with headroom
+# overrides it per shell with CARGO_BUILD_JOBS / --jobs.
+jobs = 1
 
 [env]
-# Incremental compilation is off everywhere: it writes per-crate state that
-# sccache cannot cache and makes every dev compile non-cacheable. A full
-# rebuild of a changed crate is cheaper than keeping the state.
-CARGO_INCREMENTAL = "0"
 # Common / Mountain: pin the macOS deployment target for C dependencies.
 MACOSX_DEPLOYMENT_TARGET = { value = "10.13", force = true }
+# Bounded worker default for the Maintain and Rest rayon/tokio pools; the
+# shell overrides it when a lane has more headroom.
+MAINTAIN_WORKERS = "2"
 # Mountain: Miri needs OS-call isolation disabled so Tauri's
 # `_NSGetExecutablePath` / `std::env::current_exe()` calls succeed.
 MIRIFLAGS = { value = "-Zmiri-disable-isolation", force = false }
@@ -50,17 +55,10 @@ vcs = "git"
 [unstable]
 rustdoc-scrape-examples = true
 
-[profile.dev]
-incremental = false
-split-debuginfo = "unpacked"
-debug = 0
-strip = "debuginfo"
-panic = "abort"
-
 # Dev dependencies: dev-default optimisation (0) and no incremental state.
 # Full `opt-level = 3` on all 600+ dependency crates made a cold dev build cost
-# as much as a release build, and `incremental` made every dependency
-# non-cacheable in sccache. Each Element names its hot crates at
+# as much as a release build, and per-crate incremental state for third-party
+# dependencies is the disk blow-up. Each Element names its hot crates at
 # `opt-level = 3` below; everything else stays at this fast default.
 [profile.dev.package."*"]
 opt-level = 0

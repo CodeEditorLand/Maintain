@@ -173,8 +173,11 @@ struct Trace {
 	/// Whether recording and printing are enabled.
 	Enabled:bool,
 
-	/// When the pipeline started, for the total and the share column.
-	Start:Instant,
+	/// Monotonic clock every stage span and the total read.
+	Clock:Arc<dyn Hosted::Time::Clock>,
+
+	/// Uptime when the pipeline started, for the total and the share column.
+	Start:Duration,
 
 	/// Recorded `(stage, milliseconds)` rows in execution order.
 	Rows:Vec<(&'static str, f64)>,
@@ -186,6 +189,13 @@ struct Trace {
 impl Trace {
 	/// Start a trace; enabled by default, `LAND_REACTOR_BUILD=0` disables it.
 	fn Start() -> Self {
+		Self::With_Clock(Arc::new(Hosted::Time::System_Clock::New()))
+	}
+
+	/// Start a trace over an injected clock.
+	fn With_Clock(Clock:Arc<dyn Hosted::Time::Clock>) -> Self {
+		let Start = Clock.Uptime();
+
 		Self {
 			Enabled:!std::env::var("LAND_REACTOR_BUILD").ok().is_some_and(
 				|Value| {
@@ -196,7 +206,9 @@ impl Trace {
 				},
 			),
 
-			Start:Instant::now(),
+			Clock,
+
+			Start,
 
 			Rows:Vec::new(),
 
@@ -220,7 +232,12 @@ impl Trace {
 
 		self.Printed = true;
 
-		let Total = self.Start.elapsed().as_secs_f64() * 1000.0;
+		let Total = self
+			.Clock
+			.Uptime()
+			.saturating_sub(self.Start)
+			.as_secs_f64()
+			* 1000.0;
 
 		let Width = self
 			.Rows
@@ -263,11 +280,11 @@ fn Timed<T>(Trace:&mut Trace, Name:&'static str, Run:impl FnOnce() -> T) -> T {
 		return Run();
 	}
 
-	let Started = Instant::now();
+	let Started = Trace.Clock.Uptime();
 
 	let Answer = Run();
 
-	Trace.Record(Name, Started.elapsed());
+	Trace.Record(Name, Trace.Clock.Uptime().saturating_sub(Started));
 
 	Answer
 }
@@ -275,7 +292,8 @@ fn Timed<T>(Trace:&mut Trace, Name:&'static str, Run:impl FnOnce() -> T) -> T {
 use std::{
 	fmt::Write as _,
 	path::{Path, PathBuf},
-	time::{Duration, Instant},
+	sync::Arc,
+	time::Duration,
 };
 
 use Compositional::Build::Build::Struct as Build;

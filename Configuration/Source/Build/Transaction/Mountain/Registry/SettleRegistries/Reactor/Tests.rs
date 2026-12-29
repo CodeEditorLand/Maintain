@@ -98,6 +98,8 @@ fn Fixture(Temp:&Temp) -> (Context, PathBuf) {
 			Expanded:Out.join("Expanded"),
 
 			Limits:Limits::default(),
+
+			Clock:Arc::new(Hosted::Time::System_Clock::New()),
 		},
 		Knowledge,
 	)
@@ -636,6 +638,8 @@ fn Hit_Repairs_Missing_And_Tampered_Outputs_And_New_Out_Dir() {
 		Expanded:New_Out.clone(),
 
 		Limits:Context.Limits,
+
+		Clock:Context.Clock.clone(),
 	};
 
 	let (Third, _) = Once(

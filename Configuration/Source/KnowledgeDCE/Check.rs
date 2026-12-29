@@ -7,7 +7,9 @@
 //!   `Certificate.json` and `RouteDispatch.ts` artifacts, their owned output
 //!   directory and the typed `DerivedKnowledgeDCEPlan` /
 //!   `DerivedKnowledgeDCEState` rows read from `Target/Knowledge.redb` are
-//!   compared against the recomputed machine result. The engine reports one
+//!   compared against the recomputed machine result; both kinds are read
+//!   through one verified `Store::Derived::Read::Snapshot`. The engine
+//!   reports one
 //!   problem string per stale, missing or extra artifact or row.
 //! - `MUST NOT` write anything.
 //!

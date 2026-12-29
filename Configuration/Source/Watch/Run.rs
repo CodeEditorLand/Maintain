@@ -8,7 +8,8 @@
 //!   `LiveReloadPort`, `TauriDev=true`, `Variant` and the `node_modules/.bin`
 //!   PATH prefix to this process, and runs Rest's live watch pipeline
 //!   (`Rest::CLI::Run::Fn::Fn` with the parsed `Watch --Live` verb) in-process
-//!   on a multi-thread Tokio runtime until the process is stopped.
+//!   on the memory-aware Maintain Tokio topology through
+//!   `Hosted::Execution::Runtime::Build` until the process is stopped.
 //! - `MUST` publish the environment before the runtime starts: Rest's owner
 //!   classifier reads `TauriDev` on every watcher event, and the turbo
 //!   `prepublishOnly` children inherit `Variant` and the PATH prefix.
@@ -43,18 +44,21 @@ pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
 	let Verb = super::Verb::Fn(Port, &Variant)
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-	tokio::runtime::Builder::new_multi_thread()
-		.enable_all()
-		.build()
-		.map_err(|Cause| {
-			crate::Runtime::Error::Enum::Refused(format!(
-				"watch runtime: {Cause}"
-			))
-		})?
-		.block_on(Rest::CLI::Run::Fn::Fn(Some(Verb)))
-		.map_err(|Cause| {
-			crate::Runtime::Error::Enum::Refused(format!("watch: {Cause}"))
-		})
+	let Runtime = Hosted::Execution::Runtime::Build(
+		Hosted::Execution::Topology::Maintain().Tokio,
+	)
+	.map_err(|Cause| {
+		crate::Runtime::Error::Enum::Refused(format!("watch runtime: {Cause}"))
+	})?;
+
+	Hosted::Execution::Runtime::Block_On_Owned(
+		&Runtime,
+
+		Rest::CLI::Run::Fn::Fn(Some(Verb)),
+	)
+	.map_err(|Cause| {
+		crate::Runtime::Error::Enum::Refused(format!("watch: {Cause}"))
+	})
 }
 
 use crate::Runtime::Error::Result::Type;

@@ -13,7 +13,9 @@ pub fn Fn<F, V>(Root:&std::path::Path, Fence:F, Visit:V) -> Found::Struct
 where
 	F: Fn(&Entry::Struct) -> bool + Sync,
 	V: Fn(&Entry::Struct) -> bool + Sync, {
-	let Started = Instant::now();
+	let Clock = Hosted::Time::System_Clock::New();
+
+	let Started = Clock.Uptime();
 
 	let Injector:Injector<(PathBuf, PathBuf)> = Injector::new();
 
@@ -85,7 +87,7 @@ where
 	Paths.dedup();
 
 	Found::Struct {
-		Elapsed:Started.elapsed(),
+		Elapsed:Clock.Uptime().saturating_sub(Started),
 
 		Paths,
 
@@ -96,7 +98,6 @@ where
 use std::{
 	path::PathBuf,
 	sync::atomic::{AtomicUsize, Ordering},
-	time::Instant,
 };
 
 use crossbeam_deque::{Injector, Steal, Stealer, Worker};

@@ -175,6 +175,18 @@ pub(crate) fn Fn(
 
 	Publish_Environment(&SeamCWD, &mut EnvironmentVariables);
 
+	// The one bounded Cargo job count for the single build child this stage
+	// starts: an explicit profile CARGO_BUILD_JOBS wins, otherwise the
+	// memory-aware Hosted::Execution::Worker Cargo budget applies. Added after
+	// the build decision, bundle handoff and published environment so it never
+	// changes the plan identity, receipt or published defines.
+	let Cargo_Jobs = Hosted::Execution::Worker::Cargo_Jobs_From(
+		EnvironmentVariables.get("CARGO_BUILD_JOBS").map(String::as_str),
+	)
+	.to_string();
+
+	EnvironmentVariables.insert(String::from("CARGO_BUILD_JOBS"), Cargo_Jobs);
+
 	// Cocoon is not a Sky dependency, so its bootstrap bundle must be
 	// produced here before Tauri packages the `Cocoon/` resources. Tauri's
 	// own `beforeBuildCommand` is blanked by `TauriConfigOverride` below:

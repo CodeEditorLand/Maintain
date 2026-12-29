@@ -106,6 +106,8 @@ fn Fixture(Temp:&Temp) -> (Reactor::Context, PathBuf) {
 
 				..Reactor::Limits::default()
 			},
+
+			Clock:std::sync::Arc::new(Hosted::Time::System_Clock::New()),
 		},
 		Knowledge,
 	)

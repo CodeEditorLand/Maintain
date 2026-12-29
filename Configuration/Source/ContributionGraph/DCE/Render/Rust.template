@@ -42,11 +42,80 @@ pub struct Row {
 	pub Reason:&'static str,
 }
 
+/// Shared string pool for the row columns.
+const STRINGS:&[&str] = &[
+__LAND_TEMPLATE_STRINGS__];
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
+const MODULE:&[u16] = &[
+__LAND_TEMPLATE_MODULE__];
+
+const COMPILED:&[u16] = &[
+__LAND_TEMPLATE_COMPILED__];
+
+const KIND:&[u16] = &[
+__LAND_TEMPLATE_KIND__];
+
+const CONFIDENCE:&[u16] = &[
+__LAND_TEMPLATE_CONFIDENCE__];
+
+const DISPOSITION:&[u16] = &[
+__LAND_TEMPLATE_DISPOSITION__];
+
+const REASON:&[u16] = &[
+__LAND_TEMPLATE_REASON__];
+
+const fn Build_Row() -> [Row; __LAND_TEMPLATE_COUNT__] {
+	let mut Rows: [Row; __LAND_TEMPLATE_COUNT__] = [Row {
+		Module:"",
+		Compiled:"",
+		Kind:"",
+		Confidence:"",
+		Disposition:"",
+		Reason:"",
+	}; __LAND_TEMPLATE_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < __LAND_TEMPLATE_COUNT__ {
+		Rows[Index] = Row {
+			Module:Text(STRINGS, MODULE, Index),
+			Compiled:Text(STRINGS, COMPILED, Index),
+			Kind:Text(STRINGS, KIND, Index),
+			Confidence:Text(STRINGS, CONFIDENCE, Index),
+			Disposition:Text(STRINGS, DISPOSITION, Index),
+			Reason:Text(STRINGS, REASON, Index),
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Every High-confidence workbench-module prune candidate, sorted by `Module`.
-pub const ROWS:&[Row] = &[
-__LAND_TEMPLATE_ROWS__];
+pub const ROWS:&[Row] = &Build_Row();
+
+const ELIGIBLE_INDICES:&[u16] = &[
+__LAND_TEMPLATE_ELIGIBLE_INDICES__];
+
+const fn Build_Eligible() -> [&'static str; __LAND_TEMPLATE_ELIGIBLE_COUNT__] {
+	let mut Out: [&'static str; __LAND_TEMPLATE_ELIGIBLE_COUNT__] = [""; __LAND_TEMPLATE_ELIGIBLE_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < __LAND_TEMPLATE_ELIGIBLE_COUNT__ {
+		Out[Index] = STRINGS[ELIGIBLE_INDICES[Index] as usize];
+
+		Index += 1;
+	}
+
+	Out
+}
 
 /// The compiled locators whose graph disposition is `Candidate`; Rest's
 /// compiled-tree importer guard makes the final keep/blank decision.
-pub const ELIGIBLE:&[&str] = &[
-__LAND_TEMPLATE_ELIGIBLE__];
+pub const ELIGIBLE:&[&str] = &Build_Eligible();
