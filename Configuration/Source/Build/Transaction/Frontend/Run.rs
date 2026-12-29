@@ -21,19 +21,9 @@ use super::{
 /// Default age after which a leftover marker temp file may be pruned.
 const DEFAULT_TEMP_GRACE_SECS:u64 = 300;
 
-/// Whether the reactor build cache is enabled for this process.
-fn Enabled() -> bool {
-	!std::env::var("LAND_REACTOR_BUILD").ok().is_some_and(|Value| {
-		matches!(
-			Value.trim().to_ascii_lowercase().as_str(),
-			"0" | "false" | "off" | "no" | "disabled"
-		)
-	})
-}
-
 /// Print one frontend-cache decision when tracing is on.
 fn Trace(What:&str) {
-	if Enabled() {
+	if Hosted::Cache::Enabled::Fn() {
 		Hosted::BestEffort_Stderr!(
 			"[land-reactor-build] frontend-cache {What}"
 		);
@@ -73,12 +63,7 @@ impl Context {
 				if Given.is_absolute() { Given } else { Workspace.join(Given) }
 			},
 
-			_ => {
-				Workspace
-					.join("Target")
-					.join("build-reactor")
-					.join("frontend-cache")
-			},
+			_ => Hosted::Cache::Shared::Root(&Workspace).join("frontend-cache"),
 		};
 
 		Self {
@@ -230,7 +215,7 @@ pub(crate) fn Fn<E>(
 	Materialize:impl FnOnce() -> Result<(), E>,
 ) -> Result<(), E> {
 	let ((Outcome, Decision), Measured) = Hosted::Stage::Measure(|| {
-		if !Enabled() {
+		if !Hosted::Cache::Enabled::Fn() {
 			let Outcome = Full();
 
 			let Decision = Decision::New(

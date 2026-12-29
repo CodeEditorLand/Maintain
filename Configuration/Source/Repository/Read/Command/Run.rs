@@ -212,7 +212,8 @@ pub fn Fn(
 
 use std::path::Path;
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Repository::Read::{Command::Verb, Walk::Depth},
-	Runtime::{Error::Result::Type, Pool},
+	Runtime::Pool,
 };

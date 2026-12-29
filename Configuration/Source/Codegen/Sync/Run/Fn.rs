@@ -160,7 +160,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Codegen::Engine::{Emit, Show};
+use ::Generator::Codegen::Engine::Emit;
+use ::Generator::Codegen::Engine::Show;
 use super::super::{
 	Registry::{Channel, ChannelEvent, Route, SkyChannel, SkyEvent, Stub},
 	Vocabulary::{Define, Discard, Handler},

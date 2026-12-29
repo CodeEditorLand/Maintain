@@ -232,10 +232,9 @@ pub fn Fn(
 	}
 }
 
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Root,
-	},
+	Runtime::Root,
 	Validate::Select,
 };

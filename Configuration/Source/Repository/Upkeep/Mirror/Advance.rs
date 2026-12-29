@@ -69,7 +69,8 @@ use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Repository::Read::Walk::Depth,
-	Runtime::{Error::Result::Type, Report},
+	Runtime::Report,
 };

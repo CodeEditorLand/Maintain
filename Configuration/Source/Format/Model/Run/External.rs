@@ -34,6 +34,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[Target::Struct]) -> Type<()> {
 
 use std::path::{Path, PathBuf};
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Format::{
 		Context::Tree,
@@ -44,5 +45,5 @@ use crate::{
 		Rule::{Blank, Keys, LineEnding, Markdown},
 		Target,
 	},
-	Runtime::{Error::Result::Type, Pool},
+	Runtime::Pool,
 };

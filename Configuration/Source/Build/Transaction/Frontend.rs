@@ -20,7 +20,9 @@
 //!   marker for a failed run.
 //! - Cache location: `LAND_REACTOR_FRONTEND_CACHE` when set (absolute or
 //!   relative to the workspace root), else
-//!   `<workspace>/Target/build-reactor/frontend-cache`; the single typed record
+//!   `<Hosted::Cache::Shared::Root>/frontend-cache` (the shared main-checkout
+//!   `Target/build-reactor/frontend-cache`, overridden by
+//!   `LAND_REACTOR_FRONTEND_CACHE` or `LAND_SHARED_CACHE`); the single typed record
 //!   is one `Hosted::Cache::Manager` entry (namespace `maintain-frontend`, slot
 //!   `frontend`, producer `FORMAT`, source the input fingerprint) under the
 //!   manager's `entries/` layout. A changed input fingerprint reads as stale (a

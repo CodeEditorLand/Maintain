@@ -27,10 +27,9 @@ use std::{fs, io::Read, path::Path};
 
 use bbtree::unsync::BBTreeMap;
 
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Codegen::Product,
-	Runtime::{
-		Command,
-		Error::{Enum, Result::Type},
-	},
+	Runtime::Command,
 };

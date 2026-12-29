@@ -50,10 +50,9 @@ use prun::Crawl::{
 	Request::{Respect, Struct as Request},
 };
 
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Pool,
-	},
+	Runtime::Pool,
 	Transfer::{File, Struct},
 };

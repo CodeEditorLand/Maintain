@@ -23,7 +23,9 @@
 //!   never a build failure.
 //! - Cache location: `LAND_REACTOR_BUNDLE_CACHE` when set (absolute or relative
 //!   to the workspace root), else
-//!   `<workspace>/Target/build-reactor/bundle-cache`; one typed
+//!   `<Hosted::Cache::Shared::Root>/bundle-cache` (the shared main-checkout
+//!   `Target/build-reactor/bundle-cache`, overridden by
+//!   `LAND_REACTOR_BUNDLE_CACHE` or `LAND_SHARED_CACHE`); one typed
 //!   `Hosted::Cache::Manager` entry per fingerprint lives under
 //!   `entries/maintain-bundle/...` (namespace `maintain-bundle`, name and
 //!   source the fingerprint, producer `FORMAT`), replaced atomically through

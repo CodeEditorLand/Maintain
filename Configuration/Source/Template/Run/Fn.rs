@@ -157,10 +157,9 @@ use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
 
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Report,
-	},
+	Runtime::Report,
 	Template::{Index, Model, Registry},
 };

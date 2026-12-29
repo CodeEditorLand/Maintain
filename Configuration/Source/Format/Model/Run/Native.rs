@@ -84,6 +84,7 @@ pub fn Fn(Targets:&[Target::Struct]) -> Type<Vec<Outcome::Struct>> {
 
 use std::path::{Path, PathBuf};
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Format::{
 		Context::Tree,
@@ -94,5 +95,5 @@ use crate::{
 		Rule::{Blank, Keys, LineEnding, Markdown},
 		Target,
 	},
-	Runtime::{Error::Result::Type, Pool},
+	Runtime::Pool,
 };

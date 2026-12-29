@@ -42,10 +42,9 @@ pub fn Fn(
 
 use std::path::Path;
 
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Documentation::{Policy, Scope, Tree},
-	Runtime::{
-		Error::{Enum, Result::Type},
-		Report,
-	},
+	Runtime::Report,
 };

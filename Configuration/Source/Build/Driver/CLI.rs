@@ -177,6 +177,8 @@ use std::{collections::HashMap, path::PathBuf};
 
 use colored::Colorize;
 
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Build::Driver::CLI::{
 		Compile::{
@@ -213,8 +215,5 @@ use crate::{
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::{
-		Command::Stream,
-		Error::{Enum, Result::Type},
-	},
+	Runtime::Command::Stream,
 };

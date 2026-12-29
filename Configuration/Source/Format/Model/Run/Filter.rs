@@ -19,6 +19,7 @@ pub fn Fn(Targets:&mut Vec<Target::Struct>, Only:Option<&[Kind::Enum]>) {
 	Targets.retain(|Each| Only.contains(&Each.Kind));
 }
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Format::{
 		Context::Tree,
@@ -29,5 +30,5 @@ use crate::{
 		Rule::{Blank, Keys, LineEnding, Markdown},
 		Target,
 	},
-	Runtime::{Error::Result::Type, Pool},
+	Runtime::Pool,
 };

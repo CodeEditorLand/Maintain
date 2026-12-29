@@ -23,8 +23,9 @@ pub(crate) fn Fn(Out:&Outcome::Struct) {
 
 use std::path::Path;
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Manifest::{Cargo, Kind, NPM},
-	Runtime::{Command::Output, Error::Result::Type},
+	Runtime::Command::Output,
 	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
 };

@@ -39,12 +39,12 @@ pub fn Fn(
 
 use std::{path::Path, sync::Arc};
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Documentation::{Header, Scope, Tree},
 	Runtime::{
-		Command::Run,
-		Error::Result::Type,
-		Pool,
-		Report::{self, Phase},
-	},
+	Command::Run,
+	Pool,
+	Report::{self, Phase},
+},
 };

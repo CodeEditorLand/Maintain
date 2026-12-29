@@ -24,6 +24,7 @@ pub fn Fn(Targets:&[Target::Struct], Pass:Kind::Enum) -> Vec<PathBuf> {
 
 use std::path::{Path, PathBuf};
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Format::{
 		Context::Tree,
@@ -34,5 +35,5 @@ use crate::{
 		Rule::{Blank, Keys, LineEnding, Markdown},
 		Target,
 	},
-	Runtime::{Error::Result::Type, Pool},
+	Runtime::Pool,
 };

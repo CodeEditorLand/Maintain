@@ -125,12 +125,12 @@ use std::{path::Path, sync::Arc};
 
 use Evidential::Record::Word::Enum::Enum as Word;
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Documentation::{Header, Scope, Tree},
 	Runtime::{
-		Command::Run,
-		Error::Result::Type,
-		Pool,
-		Report::{self, Phase},
-	},
+	Command::Run,
+	Pool,
+	Report::{self, Phase},
+},
 };

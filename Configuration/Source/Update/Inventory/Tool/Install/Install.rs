@@ -65,11 +65,12 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Runtime::{
-		Command,
-		Error::{Enum, Result::Type},
-		Pool,
-	},
+	Command,
+	Pool,
+},
 	Update::Inventory::Require::{Kind, Package, Status, Struct},
 };
