@@ -30,4 +30,6 @@ Common = { workspace = true }
 Hosted = { workspace = true }
 
 # --- External crates ---
+# `Read_Manifests` parses each owning crate's authored `[features]` table.
 serde = { workspace = true }
+toml = { workspace = true }
