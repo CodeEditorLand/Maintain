@@ -18,8 +18,9 @@
 //!   wires are exact `EffectClaims` rows and `Config::KnownDangling` is empty;
 //!   the unresolved and dangling lists are printed, never hidden.
 //! - The five unresolved keys are verified legacy/upstream-only spellings:
-//!   Rest's `proxies.json`/`schemas.json` (`extHost.protocol.ts`) do not
-//!   declare `MainThreadOutputServiceShape.$show`,
+//!   the Rest protocol facts (`Store::Contract::Proxy`/`Store::Contract::Schema`
+//!   rows in `Target/Knowledge.redb`, extracted from `extHost.protocol.ts`) do
+//!   not declare `MainThreadOutputServiceShape.$show`,
 //!   `MainThreadQuickOpenShape.$showInputBox`,
 //!   `MainThreadTerminalServiceShape.$resize`,
 //!   `MainThreadTextEditorsShape.$showTextDocument` or
@@ -50,8 +51,9 @@
 //! - Does not validate `MainThreadMethodTable` keys against Rest facts beyond
 //!   the generated table at test time, so the five explicit legacy keys are
 //!   still reported rather than proven absent here; they were checked
-//!   statically against Rest's `proxies.json`/`schemas.json` and the compiled
-//!   ext-host protocol when the table was audited.
+//!   statically against the Rest protocol facts (`Store::Contract::Proxy`/
+//!   `Store::Contract::Schema` rows in `Target/Knowledge.redb`) and the
+//!   compiled ext-host protocol when the table was audited.
 //! - `Vocabulary::Resolve` handles `Exact`, `Prefix` and `Suffix` claims; the
 //!   Diagnostics wires are exact rows in the generated claims table and are
 //!   proven like every other exact claim.

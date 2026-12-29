@@ -1,19 +1,20 @@
-//! # Derive::Implementation::Read::JSON: Read one repository-relative fact table or JSON array.
+//! # Derive::Implementation::Read::JSON: Resolve one legacy logical fact key or read a JSON array.
 //!
 //! ## Contract
 //!
-//! - `Fn`: reads the migrated Rest fact tables (`schemas`, `surfaces`,
-//!   `proxies`, `services`, `channels`, `events`) as typed rows from
-//!   `Target/Knowledge.redb` through the `Store` family readers and
-//!   `JSON_Rows`; any other repository-relative path is read as a JSON array
-//!   file.
+//! - `Fn`: the legacy logical keys under `Element/Rest/Generated/Fact/`
+//!   (`schemas`, `surfaces`, `proxies`, `services`, `channels`, `events`) are
+//!   derivation identifiers, not files: each resolves to its typed `Store`
+//!   family rows in `Target/Knowledge.redb` through `JSON_Rows`. Any other
+//!   repository-relative path is read as a JSON array file.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Implementation::Read`; the parent module owns the
 //!   shared contract.
 
-/// Read one repository-relative fact table or JSON array.
+/// Resolve one legacy logical Rest fact key to typed redb rows, or read one
+/// JSON array file for any other repository-relative path.
 pub(crate) fn Fn<T:serde::de::DeserializeOwned>(
 	LandRoot:&Path,
 

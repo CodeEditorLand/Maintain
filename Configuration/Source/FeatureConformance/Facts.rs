@@ -4,9 +4,9 @@
 //!
 //! - `Struct`: the normalized, owned conformance facts: the FeatureCore derived
 //!   features and capabilities, the resolved profile snapshots, the committed
-//!   behavior-loss baseline (when present) and the findings projected from the
-//!   canonical core (its failed invariants and non-fatal gaps) plus the
-//!   parallel-registry fork scan.
+//!   typed behavior-loss baseline projection (when present) and the findings
+//!   projected from the canonical core (its failed invariants and non-fatal
+//!   gaps) plus the parallel-registry fork scan.
 //! - `From_Core(&Core, Root)`: projects the already-derived canonical
 //!   `FeatureCore::Model::Core` output (the `Domain::Derive` adapter obtains it
 //!   through `Context::Derive::<FeatureCore::Derive::Domain>`, so the

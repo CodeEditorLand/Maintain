@@ -16,6 +16,7 @@ use std::path::{Path, PathBuf};
 
 use Hosted::Derivation::{Domain as _, Machine};
 use LibraryMaintain::FeatureConformance::{
+	Baseline,
 	Contract,
 	Derive::{Domain, Input},
 	Model::{Flavor, Plan},
@@ -55,6 +56,20 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 	assert_eq!(
 		Matrix.Counts.Cells,
 		16 * (Registry_Features + Registry_Capabilities)
+	);
+
+	let Accepted_Baseline = Baseline::Read(&Root)
+		.expect("typed feature conformance baseline")
+		.expect("accepted feature conformance baseline");
+
+	assert_eq!(
+		Accepted_Baseline.Schema, "land.feature-conformance-baseline/1"
+	);
+
+	assert_eq!(
+		Accepted_Baseline.Cells.len(),
+		16 * (Registry_Features + Registry_Capabilities),
+		"the typed baseline covers every feature/capability x plan x flavor cell"
 	);
 
 	assert_eq!(

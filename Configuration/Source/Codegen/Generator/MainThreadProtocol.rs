@@ -4,11 +4,11 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
 //!   protocol rows (`Store::Upstream::VSCodeProtocol` in
-//!   `Target/Knowledge.redb`) and the authored
-//!   `Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy. json`,
-//!   derive one row for every upstream `MainThread*Shape` method (wire name,
-//!   ownership, parameter shape, payload mapping), render the TypeScript module
-//!   through `Codegen::Engine::Table::Validate`, and write
+//!   `Target/Knowledge.redb`) and the typed authored policy owner
+//!   (`Codegen::Generator::MainThreadProtocol::Policy::Authored`), derive one
+//!   row for every upstream `MainThread*Shape` method (wire name, ownership,
+//!   parameter shape, payload mapping), render the TypeScript module through
+//!   `Codegen::Engine::Table::Validate`, and write
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` through
 //!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
 //!   false.
@@ -24,10 +24,10 @@
 //!   `EventForwarding`, `Refresh`, `SideEffect`, `ProviderIdOwner`,
 //!   `ObjectKey`, `Guard` and `Origin`; provenance is
 //!   `Maintain.Codegen.MainThreadProtocol` and the source digest is the SHA-256
-//!   of the protocol facts and authored policy bytes. A dry run never writes
-//!   the store.
+//!   of the protocol facts and the typed policy owner source. A dry run never
+//!   writes the store.
 //! - No JSON artifact is emitted for the protocol table: the Rest protocol
-//!   facts and the authored Cocoon policy are inputs only, and the typed
+//!   facts and the typed policy owner are inputs only, and the typed
 //!   TypeScript projection stays the compile-time consumer surface.
 //! - `MUST` refuse an unreviewed MainThread shape, a stale wire override or
 //!   legacy row, a payload mapping whose argument index is out of range without
@@ -36,7 +36,7 @@
 //!   that raw-relays and Mountain-forwards without an explicit non-overlapping
 //!   side-effect contract (mechanism: collected `Errors` return
 //!   `Enum::Manifest` before rendering).
-//! - `MUST` derive every row from facts plus authored policy, never from the
+//! - `MUST` derive every row from facts plus the typed policy, never from the
 //!   committed generated module (mechanism: only facts and policy are read).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives
 //!   `DryRun`).
@@ -53,11 +53,10 @@
 //!   registration is in `Generator.rs`, `Engine/Verb.rs`, `Engine/Run.rs` and
 //!   `Engine/All/Operations.rs`.
 
+pub mod Policy;
+
 mod Constants {
 	pub const Facts:&str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
-
-	pub const Policy:&str =
-		"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json";
 
 	pub const Target:&str =
 		"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
@@ -76,8 +75,8 @@ mod Constants {
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when facts or policy cannot be read, parsed or
-/// derived, or when the rendered table or write is refused.
+/// Returns `Enum::Manifest` when facts cannot be read, the typed policy cannot
+/// be derived, or the rendered table or write is refused.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -93,27 +92,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Enum::Manifest(format!("main-thread protocol: facts invalid: {Why}"))
 	})?;
 
-	let PolicyText = std::fs::read_to_string(LandRoot.join(Constants::Policy))
-		.map_err(|Why| {
-			Enum::Manifest(format!(
-				"main-thread protocol: policy not read: {Why}"
-			))
-		})?;
-
-	let Policy:Value = serde_json::from_str(&PolicyText).map_err(|Why| {
-		Enum::Manifest(format!(
-			"main-thread protocol: policy invalid JSON: {Why}"
-		))
-	})?;
-
 	let mut Digest_Input = FactsText.into_bytes();
 
-	Digest_Input.extend_from_slice(PolicyText.as_bytes());
+	Digest_Input.extend_from_slice(include_str!("MainThreadProtocol/Policy.rs").as_bytes());
 
 	let Source_Digest = Hosted::Digest::Bytes::Fn(&Digest_Input);
 
 	let (Rendered, Derived_Rows) =
-		Render(LandRoot, &Facts, &Policy, &Source_Digest)
+		Render(LandRoot, &Facts, &Policy::Authored, &Source_Digest)
 			.map_err(Enum::Manifest)?;
 
 	let Text = crate::Codegen::Engine::Table::Validate::Fn(
@@ -144,28 +130,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 fn Str(Value:&Value, Key:&str) -> String {
 	Value.get(Key).and_then(Value::as_str).unwrap_or_default().to_string()
-}
-
-fn Strings(Value:Option<&Value>) -> BTreeSet<String> {
-	Value
-		.and_then(Value::as_array)
-		.map(|Rows| {
-			Rows.iter()
-				.filter_map(|Row| Row.as_str().map(str::to_string))
-				.collect()
-		})
-		.unwrap_or_default()
-}
-
-fn List(Value:Option<&Value>) -> Vec<String> {
-	Value
-		.and_then(Value::as_array)
-		.map(|Rows| {
-			Rows.iter()
-				.filter_map(|Row| Row.as_str().map(str::to_string))
-				.collect()
-		})
-		.unwrap_or_default()
 }
 
 fn IsOwner(Owner:&str) -> bool {
@@ -658,56 +622,35 @@ fn Params(Fact:&Store::Upstream::VSCodeProtocolMethod::Type) -> Vec<Value> {
 fn ValidatePayload(
 	Key:&str,
 
-	Mapping:&Value,
+	Mapping:&Policy::PayloadShape,
 
 	Parameters:&[Value],
 
 	Errors:&mut Vec<String>,
 ) -> Option<Value> {
-	let Kind = Str(Mapping, "Kind");
-
-	let AllowOutOfRange = Mapping
-		.get("AllowOutOfRangeArguments")
-		.and_then(Value::as_bool)
-		.unwrap_or(false);
-
-	match Kind.as_str() {
-		"Object" => {
+	match &Mapping.Kind {
+		Policy::PayloadKind::Object(Source) => {
 			let mut Fields = Map::new();
 
-			if let Some(Source) =
-				Mapping.get("Fields").and_then(Value::as_object)
-			{
-				for (Field, RawIndex) in Source {
-					let Parsed = RawIndex.as_u64();
+			for (Field, Index) in Source.iter() {
+				if *Index >= Parameters.len()
+					&& !Mapping.AllowOutOfRangeArguments
+				{
+					Errors.push(format!(
+						"PayloadShapes.{Key}: field {Field} references argument {Index}, but upstream has {} parameter(s); fix the mapping or set AllowOutOfRangeArguments with a documented reason",
 
-					let Index = Parsed.unwrap_or(u64::MAX);
-
-					if Parsed.is_none()
-						|| (Index as usize >= Parameters.len()
-							&& !AllowOutOfRange)
-					{
-						Errors.push(format!(
-							"PayloadShapes.{Key}: field {Field} references argument {Index}, but upstream has {} parameter(s); fix the mapping or set AllowOutOfRangeArguments with a documented reason",
-
-							Parameters.len()
-						));
-					}
-
-					Fields.insert(Field.clone(), json!(Index));
+						Parameters.len()
+					));
 				}
+
+				Fields.insert((*Field).to_string(), json!(*Index));
 			}
 
 			Some(json!({ "Fields": Value::Object(Fields), "Kind": "Object" }))
 		},
 
-		"ChatBuffers" => {
-			let Index = Mapping
-				.get("ArgumentIndex")
-				.and_then(Value::as_u64)
-				.unwrap_or(u64::MAX);
-
-			if Index as usize >= Parameters.len() {
+		Policy::PayloadKind::ChatBuffers(Index) => {
+			if *Index >= Parameters.len() {
 				Errors.push(format!(
 					"PayloadShapes.{Key}: ChatBuffers ArgumentIndex {Index} is outside {} upstream parameter(s)",
 
@@ -715,10 +658,10 @@ fn ValidatePayload(
 				));
 			}
 
-			Some(json!({ "ArgumentIndex": Index, "Kind": "ChatBuffers" }))
+			Some(json!({ "ArgumentIndex": *Index, "Kind": "ChatBuffers" }))
 		},
 
-		"ShowTextDocument" => {
+		Policy::PayloadKind::ShowTextDocument => {
 			if Parameters.is_empty() {
 				Errors.push(format!(
 					"PayloadShapes.{Key}: ShowTextDocument requires at least one parameter"
@@ -728,12 +671,8 @@ fn ValidatePayload(
 			Some(json!({ "Kind": "ShowTextDocument" }))
 		},
 
-		"Positional" => Some(json!({ "Kind": "Positional" })),
-
-		_ => {
-			Errors.push(format!("PayloadShapes.{Key}: unknown Kind {Kind}"));
-
-			None
+		Policy::PayloadKind::Positional => {
+			Some(json!({ "Kind": "Positional" }))
 		},
 	}
 }
@@ -743,18 +682,11 @@ fn Render(
 
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 
-	Policy:&Value,
+	Authored:&Policy::Type,
 
 	Source_Digest:&str,
 ) -> Result<(String, Vec<Store::Derived::Row::Type>), String> {
 	let mut Errors:Vec<String> = Vec::new();
-
-	if Policy.get("Schema").and_then(Value::as_str)
-		!= Some("Land.MainThreadProtocolPolicy/1")
-	{
-		return Err("policy: expected Schema Land.MainThreadProtocolPolicy/1"
-			.to_string());
-	}
 
 	let mut Upstream:BTreeMap<
 		String,
@@ -775,24 +707,28 @@ fn Render(
 	}
 
 	// --- wire names ------------------------------------------------------
-	let Wire = Policy.get("WireDerivation").cloned().unwrap_or(Value::Null);
+	let Wire = &Authored.WireDerivation;
 
-	let SCMSurfaces = List(Wire.get("SCMSurfaces"));
+	let SCMSurfaces:Vec<String> = Wire
+		.SCMSurfaces
+		.iter()
+		.map(|Each| (*Each).to_string())
+		.collect();
 
-	let AmbiguousNames = List(Wire.get("AmbiguousNames"));
-
-	let WireOverrides = Wire.get("WireOverrides").and_then(Value::as_object);
-
-	let LegacyWireRows = Wire.get("LegacyWireRows").and_then(Value::as_object);
+	let AmbiguousNames:Vec<String> = Wire
+		.AmbiguousNames
+		.iter()
+		.map(|Each| (*Each).to_string())
+		.collect();
 
 	let mut MethodTable:BTreeMap<String, String> = BTreeMap::new();
 
 	for (Key, (Shape, Method, _)) in &Upstream {
 		let Bare = Method.strip_prefix('$').unwrap_or(Method);
 
-		let WireName = match WireOverrides.and_then(|Rows| Rows.get(Key)) {
+		let WireName = match Authored.WireOverride(Key) {
 			Some(Override) => {
-				let Name = Str(Override, "Wire");
+				let Name = Override.Wire.to_string();
 
 				if Name.is_empty() {
 					Errors.push(format!(
@@ -817,283 +753,230 @@ fn Render(
 		MethodTable.insert(Key.clone(), WireName);
 	}
 
-	if let Some(Rows) = WireOverrides {
-		for Key in Rows.keys() {
-			if !Upstream.contains_key(Key) {
-				Errors.push(format!(
-					"WireOverrides.{Key}: method is not declared in upstream MainThread facts; move it to LegacyWireRows or remove it"
-				));
-			}
+	for Row in Wire.WireOverrides.iter() {
+		let Key = Row.Key;
 
-			if Rows
-				.get(Key)
-				.and_then(|Row| Row.get("Legacy"))
-				.and_then(Value::as_bool)
-				== Some(true)
-			{
-				Errors.push(format!(
-					"WireOverrides.{Key}: Legacy belongs in LegacyWireRows, not WireOverrides"
-				));
-			}
+		if !Upstream.contains_key(Key) {
+			Errors.push(format!(
+				"WireOverrides.{Key}: method is not declared in upstream MainThread facts; move it to LegacyWireRows or remove it"
+			));
 		}
 	}
 
-	if let Some(Rows) = LegacyWireRows {
-		for (Key, Row) in Rows {
-			if Upstream.contains_key(Key) {
-				Errors.push(format!(
-					"LegacyWireRows.{Key}: method is now declared upstream; move it to WireOverrides or remove it"
-				));
-			}
+	for Row in Wire.LegacyWireRows.iter() {
+		let Key = Row.Key;
 
-			let Name = Str(Row, "Wire");
-
-			if Name.is_empty() {
-				Errors.push(format!(
-					"LegacyWireRows.{Key}: Wire must be a non-empty string"
-				));
-			}
-
-			MethodTable.insert(Key.clone(), Name);
+		if Upstream.contains_key(Key) {
+			Errors.push(format!(
+				"LegacyWireRows.{Key}: method is now declared upstream; move it to WireOverrides or remove it"
+			));
 		}
+
+		let Name = Row.Wire;
+
+		if Name.is_empty() {
+			Errors.push(format!(
+				"LegacyWireRows.{Key}: Wire must be a non-empty string"
+			));
+		}
+
+		MethodTable.insert(Key.to_string(), Name.to_string());
 	}
 
 	// --- ownership policy (authored exceptions only) ---------------------
-	let Ownership = Policy.get("Ownership").cloned().unwrap_or(Value::Null);
+	let Ownership = &Authored.Ownership;
 
-	let Ownership_Section = if Ownership.is_null() {
-		Map::new()
-	} else if let Some(Section) = Ownership.as_object() {
-		for Section_Key in Section.keys() {
-			if !matches!(
-				Section_Key.as_str(),
-				"Exceptions" | "RefreshRoutes" | "RawMethodContracts"
-			) {
-				Errors.push(format!(
-					"Ownership.{Section_Key}: unknown section; expected Exceptions, RefreshRoutes or RawMethodContracts"
-				));
-			}
+	let Ownership_Exceptions = Ownership.Exceptions;
+
+	let Refresh_Routes = Ownership.RefreshRoutes;
+
+	let Raw_Method_Contracts = Ownership.RawMethodContracts;
+
+	for Row in Ownership_Exceptions.iter() {
+		let Key = Row.Key;
+
+		if !Upstream.contains_key(Key) {
+			Errors.push(format!(
+				"Ownership.Exceptions.{Key}: stale exception; no upstream MainThread method matches"
+			));
+
+			continue;
 		}
 
-		Section.clone()
-	} else {
-		return Err(
-			"policy: Ownership must be an object with Exceptions, RefreshRoutes and RawMethodContracts"
-				.to_string(),
-		);
-	};
+		let Reason = Row.Reason;
 
-	let Ownership_Exceptions =
-		Ownership_Section.get("Exceptions").and_then(Value::as_object);
-
-	let Refresh_Routes =
-		Ownership_Section.get("RefreshRoutes").and_then(Value::as_object);
-
-	let Raw_Method_Contracts =
-		Ownership_Section.get("RawMethodContracts").and_then(Value::as_object);
-
-	if let Some(Rows) = Ownership_Exceptions {
-		for (Key, Row) in Rows {
-			if !Upstream.contains_key(Key) {
-				Errors.push(format!(
-					"Ownership.Exceptions.{Key}: stale exception; no upstream MainThread method matches"
-				));
-
-				continue;
-			}
-
-			let Reason = Str(Row, "Reason");
-
-			if Reason.is_empty() {
-				Errors.push(format!(
-					"Ownership.Exceptions.{Key}: exception needs a Reason"
-				));
-			}
-
-			let Owner = Row.get("Owner").and_then(Value::as_str).unwrap_or("");
-
-			if !IsOwner(Owner) {
-				Errors.push(format!(
-					"Ownership.Exceptions.{Key}: Owner must be StockRenderer, Mountain or Split"
-				));
-			}
-
-			if Owner == "Split"
-				&& Row.get("SideEffect").and_then(Value::as_str)
-					!= Some("NonOverlapping")
-			{
-				Errors.push(format!(
-					"Ownership.Exceptions.{Key}: Split requires SideEffect NonOverlapping and a documented non-overlapping side-effect contract"
-				));
-			}
-
-			if let Some(SideEffect) =
-				Row.get("SideEffect").and_then(Value::as_str)
-			{
-				if !Is_Valid_Side_Effect(SideEffect) {
-					Errors.push(format!(
-						"Ownership.Exceptions.{Key}: unknown SideEffect {SideEffect}"
-					));
-				}
-			}
-
-			if let Some(Origin) = Row.get("Origin").and_then(Value::as_str) {
-				if !Is_Valid_Origin(Origin) {
-					Errors.push(format!(
-						"Ownership.Exceptions.{Key}: unknown Origin {Origin}"
-					));
-				}
-			}
-
-			if let Some(Guard) = Row.get("Guard") {
-				if !Guard.is_null() {
-					let Condition = Str(Guard, "Condition");
-
-					let YieldTo = Str(Guard, "YieldTo");
-
-					if !matches!(
-						Condition.as_str(),
-						"NativeExtensionHostRPC" | "OriginExtHost"
-					) || !matches!(YieldTo.as_str(), "Stock" | "Mountain")
-					{
-						Errors.push(format!(
-							"Ownership.Exceptions.{Key}: Guard must name Condition NativeExtensionHostRPC|OriginExtHost and YieldTo Stock|Mountain"
-						));
-					}
-				}
-			}
-
-			if let Some(Provider) = Row.get("ProviderIdOwner") {
-				if !Provider.is_null()
-					&& (Str(Provider, "Namespace").is_empty()
-						|| Str(Provider, "Key").is_empty()
-						|| !matches!(
-							Str(Provider, "MintedBy").as_str(),
-							"Stock" | "Mountain" | "Sky"
-						)) {
-					Errors.push(format!(
-						"Ownership.Exceptions.{Key}: ProviderIdOwner needs Namespace, MintedBy Stock|Mountain|Sky and Key"
-					));
-				}
-			}
-		}
-	}
-
-	if let Some(Routes) = Refresh_Routes {
-		for (Key, Route) in Routes {
-			if !Upstream.contains_key(Key) {
-				Errors.push(format!(
-					"Ownership.RefreshRoutes.{Key}: stale route; no upstream MainThread method matches"
-				));
-
-				continue;
-			}
-
-			let Some((_, Method, Fact)) = Upstream.get(Key) else {
-				continue;
-			};
-
-			if !Is_Event_Like(Method, Fact) {
-				Errors.push(format!(
-					"Ownership.RefreshRoutes.{Key}: Refresh route is only valid for Event=true or $emit* rows"
-				));
-			}
-
-			if Str(Route, "Reason").is_empty() {
-				Errors.push(format!(
-					"Ownership.RefreshRoutes.{Key}: route needs a Reason"
-				));
-			}
-
-			Validate_Refresh_Route(Key, Route, &mut Errors);
-		}
-	}
-
-	if let Some(Contracts) = Raw_Method_Contracts {
-		let mut Bare_Methods:BTreeSet<String> = BTreeSet::new();
-
-		for (_, Method, _) in Upstream.values() {
-			Bare_Methods.insert(Bare_Method(Method).to_string());
+		if Reason.is_empty() {
+			Errors.push(format!(
+				"Ownership.Exceptions.{Key}: exception needs a Reason"
+			));
 		}
 
-		for (Name, Contract) in Contracts {
-			if !Bare_Methods.contains(Name) {
-				Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: stale contract; no upstream MainThread method has that bare name"
-				));
+		let Owner = Row.Owner;
 
-				continue;
-			}
+		if !IsOwner(Owner) {
+			Errors.push(format!(
+				"Ownership.Exceptions.{Key}: Owner must be StockRenderer, Mountain or Split"
+			));
+		}
 
-			let Reason = Str(Contract, "Reason");
+		if Owner == "Split" && Row.SideEffect != Some("NonOverlapping") {
+			Errors.push(format!(
+				"Ownership.Exceptions.{Key}: Split requires SideEffect NonOverlapping and a documented non-overlapping side-effect contract"
+			));
+		}
 
-			if Reason.is_empty() {
-				Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: contract needs a Reason"
-				));
-			}
-
-			let Owner =
-				Contract.get("Owner").and_then(Value::as_str).unwrap_or("");
-
-			if !IsOwner(Owner) {
-				Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: Owner must be StockRenderer, Mountain or Split"
-				));
-			}
-
-			let RawRelay = Contract
-				.get("RawRelay")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
-
-			let MountainForward = Contract
-				.get("MountainForward")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
-
-			let SideEffect = Contract
-				.get("SideEffect")
-				.and_then(Value::as_str)
-				.unwrap_or("None");
-
-			let RequiresReplyRouting = Contract
-				.get("RequiresReplyRouting")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
-
+		if let Some(SideEffect) = Row.SideEffect {
 			if !Is_Valid_Side_Effect(SideEffect) {
 				Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: invalid SideEffect {SideEffect}"
+					"Ownership.Exceptions.{Key}: unknown SideEffect {SideEffect}"
 				));
 			}
+		}
 
-			if RawRelay
-				&& MountainForward
-				&& !RequiresReplyRouting
-				&& SideEffect != "NonOverlapping"
+		if let Some(Origin) = Row.Origin {
+			if !Is_Valid_Origin(Origin) {
+				Errors.push(format!(
+					"Ownership.Exceptions.{Key}: unknown Origin {Origin}"
+				));
+			}
+		}
+
+		if let Policy::GuardSetting::Guard(Guard) = &Row.Guard {
+			if !matches!(
+				Guard.Condition,
+				"NativeExtensionHostRPC" | "OriginExtHost"
+			) || !matches!(Guard.YieldTo, "Stock" | "Mountain")
 			{
 				Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: raw relay and Mountain forwarding both true without RequiresReplyRouting or explicit NonOverlapping side-effect contract"
+					"Ownership.Exceptions.{Key}: Guard must name Condition NativeExtensionHostRPC|OriginExtHost and YieldTo Stock|Mountain"
 				));
 			}
+		}
 
-			if Owner == "Split"
-				&& !(RawRelay
-					&& MountainForward
-					&& SideEffect == "NonOverlapping")
+		if let Policy::ProviderIdOwnerSetting::Owner(Provider) =
+			&Row.ProviderIdOwner
+		{
+			if Provider.Namespace.is_empty()
+				|| Provider.Key.is_empty()
+				|| !matches!(Provider.MintedBy, "Stock" | "Mountain" | "Sky")
 			{
 				Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: Split requires RawRelay, MountainForward and SideEffect NonOverlapping"
+					"Ownership.Exceptions.{Key}: ProviderIdOwner needs Namespace, MintedBy Stock|Mountain|Sky and Key"
 				));
 			}
+		}
+	}
+
+	for Route in Refresh_Routes.iter() {
+		let Key = Route.Key;
+
+		if !Upstream.contains_key(Key) {
+			Errors.push(format!(
+				"Ownership.RefreshRoutes.{Key}: stale route; no upstream MainThread method matches"
+			));
+
+			continue;
+		}
+
+		let Some((_, Method, Fact)) = Upstream.get(Key) else {
+			continue;
+		};
+
+		if !Is_Event_Like(Method, Fact) {
+			Errors.push(format!(
+				"Ownership.RefreshRoutes.{Key}: Refresh route is only valid for Event=true or $emit* rows"
+			));
+		}
+
+		if Route.Reason.is_empty() {
+			Errors.push(format!(
+				"Ownership.RefreshRoutes.{Key}: route needs a Reason"
+			));
+		}
+
+		for (Field, Value) in [
+			("Feature", Route.Feature),
+			("SkyChannel", Route.SkyChannel),
+			("MountainEffect", Route.MountainEffect),
+		] {
+			if Value.is_empty() {
+				Errors.push(format!(
+					"Ownership.RefreshRoutes.{Key}: {Field} must be a non-empty string"
+				));
+			}
+		}
+	}
+
+	let mut Bare_Methods:BTreeSet<String> = BTreeSet::new();
+
+	for (_, Method, _) in Upstream.values() {
+		Bare_Methods.insert(Bare_Method(Method).to_string());
+	}
+
+	for Contract in Raw_Method_Contracts.iter() {
+		let Name = Contract.Name;
+
+		if !Bare_Methods.contains(Name) {
+			Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: stale contract; no upstream MainThread method has that bare name"
+			));
+
+			continue;
+		}
+
+		let Reason = Contract.Reason;
+
+		if Reason.is_empty() {
+			Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: contract needs a Reason"
+			));
+		}
+
+		let Owner = Contract.Owner;
+
+		if !IsOwner(Owner) {
+			Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: Owner must be StockRenderer, Mountain or Split"
+			));
+		}
+
+		let RawRelay = Contract.RawRelay;
+
+		let MountainForward = Contract.MountainForward;
+
+		let SideEffect = Contract.SideEffect;
+
+		let RequiresReplyRouting = Contract.RequiresReplyRouting;
+
+		if !Is_Valid_Side_Effect(SideEffect) {
+			Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: invalid SideEffect {SideEffect}"
+			));
+		}
+
+		if RawRelay
+			&& MountainForward
+			&& !RequiresReplyRouting
+			&& SideEffect != "NonOverlapping"
+		{
+			Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: raw relay and Mountain forwarding both true without RequiresReplyRouting or explicit NonOverlapping side-effect contract"
+			));
+		}
+
+		if Owner == "Split"
+			&& !(RawRelay && MountainForward && SideEffect == "NonOverlapping")
+		{
+			Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: Split requires RawRelay, MountainForward and SideEffect NonOverlapping"
+			));
 		}
 	}
 
 	let StockCustomers = InferStockCustomers(LandRoot, &Upstream)?;
 
 	// --- payload mappings ------------------------------------------------
-	let PayloadPolicy = Policy.get("PayloadShapes").and_then(Value::as_object);
+	let PayloadPolicy = Authored.PayloadShapes;
 
 	let mut PayloadByKey:BTreeMap<String, Value> = BTreeMap::new();
 
@@ -1101,118 +984,116 @@ fn Render(
 
 	let mut LegacyPayloadByMethod:BTreeMap<String, Value> = BTreeMap::new();
 
-	if let Some(Rows) = PayloadPolicy {
-		for (Key, Mapping) in Rows {
-			if Mapping.get("Legacy").and_then(Value::as_bool) == Some(true) {
-				let AliasOf = Str(Mapping, "AliasOf");
+	for Mapping in PayloadPolicy.iter() {
+		let Key = Mapping.Method;
 
-				let Some((_, Method, Fact)) = Upstream.get(&AliasOf) else {
-					Errors.push(format!(
-						"PayloadShapes.{Key}: Legacy payload mapping needs AliasOf naming an upstream key, got {AliasOf}"
-					));
+		if Mapping.Legacy {
+			let AliasOf = Mapping.AliasOf;
 
-					continue;
-				};
-
-				let MethodKey =
-					Key.rsplit('/').next().unwrap_or(Key).to_string();
-
-				if PayloadByMethod.contains_key(&MethodKey)
-					|| LegacyPayloadByMethod.contains_key(&MethodKey)
-				{
-					Errors.push(format!(
-						"PayloadShapes.{Key}: duplicate payload mapping for method {MethodKey}"
-					));
-
-					continue;
-				}
-
-				if let Some(Clean) =
-					ValidatePayload(Key, Mapping, &Params(Fact), &mut Errors)
-				{
-					LegacyPayloadByMethod
-						.insert(MethodKey.clone(), Clean.clone());
-
-					PayloadByMethod.insert(MethodKey, Clean);
-				}
+			let Some((_, Method, Fact)) = Upstream.get(AliasOf) else {
+				Errors.push(format!(
+					"PayloadShapes.{Key}: Legacy payload mapping needs AliasOf naming an upstream key, got {AliasOf}"
+				));
 
 				continue;
-			}
-
-			let Targets:Vec<String> = if Key.contains('/') {
-				if Upstream.contains_key(Key) {
-					vec![Key.clone()]
-				} else {
-					Vec::new()
-				}
-			} else {
-				Upstream
-					.keys()
-					.filter(|Candidate| Candidate.ends_with(&format!("/{Key}")))
-					.cloned()
-					.collect()
 			};
 
-			if Targets.is_empty() {
+			let MethodKey = Key.rsplit('/').next().unwrap_or(Key).to_string();
+
+			if PayloadByMethod.contains_key(&MethodKey)
+				|| LegacyPayloadByMethod.contains_key(&MethodKey)
+			{
 				Errors.push(format!(
-					"PayloadShapes.{Key}: no upstream MainThread method matches; mark legacy aliases with Legacy:true and AliasOf"
+					"PayloadShapes.{Key}: duplicate payload mapping for method {MethodKey}"
 				));
 
 				continue;
 			}
 
-			if Targets.len() > 1 {
-				Errors.push(format!(
-					"PayloadShapes.{Key}: ambiguous bare method matches {}; use a shape-qualified key",
-
-					Targets.join(", ")
-				));
-
-				continue;
-			}
-
-			let TargetKey = &Targets[0];
-
-			let Some((_, MethodKey, Fact)) = Upstream.get(TargetKey) else {
-				continue;
-			};
-
-			let Some(Clean) =
+			if let Some(Clean) =
 				ValidatePayload(Key, Mapping, &Params(Fact), &mut Errors)
-			else {
-				continue;
-			};
+			{
+				LegacyPayloadByMethod.insert(MethodKey.clone(), Clean.clone());
 
-			if PayloadByKey.contains_key(TargetKey) {
-				Errors.push(format!(
-					"PayloadShapes.{Key}: duplicate mapping for {TargetKey}"
-				));
-
-				continue;
+				PayloadByMethod.insert(MethodKey, Clean);
 			}
 
-			if let Some(Previous) = PayloadByMethod.get(MethodKey) {
-				if Previous != &Clean {
-					Errors.push(format!(
-						"PayloadShapes.{Key}: method {MethodKey} has conflicting payload mappings across shapes; shape-aware wiring is required"
-					));
-
-					continue;
-				}
-			}
-
-			if LegacyPayloadByMethod.contains_key(MethodKey) {
-				Errors.push(format!(
-					"PayloadShapes.{Key}: method {MethodKey} collides with a legacy payload mapping"
-				));
-
-				continue;
-			}
-
-			PayloadByKey.insert(TargetKey.clone(), Clean.clone());
-
-			PayloadByMethod.insert(MethodKey.clone(), Clean);
+			continue;
 		}
+
+		let Targets:Vec<String> = if Key.contains('/') {
+			if Upstream.contains_key(Key) {
+				vec![Key.to_string()]
+			} else {
+				Vec::new()
+			}
+		} else {
+			Upstream
+				.keys()
+				.filter(|Candidate| Candidate.ends_with(&format!("/{Key}")))
+				.cloned()
+				.collect()
+		};
+
+		if Targets.is_empty() {
+			Errors.push(format!(
+				"PayloadShapes.{Key}: no upstream MainThread method matches; mark legacy aliases with Legacy:true and AliasOf"
+			));
+
+			continue;
+		}
+
+		if Targets.len() > 1 {
+			Errors.push(format!(
+				"PayloadShapes.{Key}: ambiguous bare method matches {}; use a shape-qualified key",
+
+				Targets.join(", ")
+			));
+
+			continue;
+		}
+
+		let TargetKey = &Targets[0];
+
+		let Some((_, MethodKey, Fact)) = Upstream.get(TargetKey) else {
+			continue;
+		};
+
+		let Some(Clean) =
+			ValidatePayload(Key, Mapping, &Params(Fact), &mut Errors)
+		else {
+			continue;
+		};
+
+		if PayloadByKey.contains_key(TargetKey) {
+			Errors.push(format!(
+				"PayloadShapes.{Key}: duplicate mapping for {TargetKey}"
+			));
+
+			continue;
+		}
+
+		if let Some(Previous) = PayloadByMethod.get(MethodKey) {
+			if Previous != &Clean {
+				Errors.push(format!(
+					"PayloadShapes.{Key}: method {MethodKey} has conflicting payload mappings across shapes; shape-aware wiring is required"
+				));
+
+				continue;
+			}
+		}
+
+		if LegacyPayloadByMethod.contains_key(MethodKey) {
+			Errors.push(format!(
+				"PayloadShapes.{Key}: method {MethodKey} collides with a legacy payload mapping"
+			));
+
+			continue;
+		}
+
+		PayloadByKey.insert(TargetKey.clone(), Clean.clone());
+
+		PayloadByMethod.insert(MethodKey.clone(), Clean);
 	}
 
 	// --- rows ------------------------------------------------------------
@@ -1229,10 +1110,9 @@ fn Render(
 
 		let ReturnType = Fact.Return.as_str();
 
-		let Exception = Ownership_Exceptions.and_then(|Rows| Rows.get(Key));
+		let Exception = Authored.OwnershipException(Key);
 
-		let Override_Owner =
-			Exception.and_then(|Row| Row.get("Owner")).and_then(Value::as_str);
+		let Override_Owner = Exception.map(|Row| Row.Owner);
 
 		let Owner = match Override_Owner {
 			Some(Owner) => Owner.to_string(),
@@ -1261,8 +1141,7 @@ fn Render(
 		let Event_Like = Is_Event_Like(Method, Fact);
 
 		let SideEffect = Exception
-			.and_then(|Row| Row.get("SideEffect"))
-			.and_then(Value::as_str)
+			.and_then(|Row| Row.SideEffect)
 			.map(str::to_string)
 			.unwrap_or_else(|| Side_Effect_Of(Method, Fact, &Owner));
 
@@ -1289,14 +1168,13 @@ fn Render(
 		let RequiresReplyRouting = StockReply == "AwaitRenderer"
 			|| (MountainReply == "RelayResult" && Returns_Value);
 
-		let Refresh =
-			Refresh_Routes.and_then(|Routes| Routes.get(Key)).map(|Route| {
-				json!({
-					"Feature": Str(Route, "Feature"),
-					"MountainEffect": Str(Route, "MountainEffect"),
-					"SkyChannel": Str(Route, "SkyChannel"),
-				})
-			});
+		let Refresh = Authored.RefreshRoute(Key).map(|Route| {
+			json!({
+				"Feature": Route.Feature,
+				"MountainEffect": Route.MountainEffect,
+				"SkyChannel": Route.SkyChannel,
+			})
+		});
 
 		if Refresh.is_some() && !Event_Like {
 			Errors.push(format!(
@@ -1310,46 +1188,60 @@ fn Render(
 		let Register = Fact.Register;
 
 		let ProviderIdOwner = if Register {
-			if let Some(Provider) =
-				Exception.and_then(|Row| Row.get("ProviderIdOwner"))
-			{
-				if Provider.is_null() { None } else { Some(Provider.clone()) }
-			} else if Owner == "Split" {
-				Errors.push(format!(
-					"ownership for {Key}: Split registration requires an authored ProviderIdOwner exception"
-				));
+			match Exception.map(|Row| &Row.ProviderIdOwner) {
+				Some(Policy::ProviderIdOwnerSetting::Owner(Provider)) => {
+					Some(json!({
+						"Key": Provider.Key,
+						"MintedBy": Provider.MintedBy,
+						"Namespace": Provider.Namespace,
+					}))
+				},
 
-				None
-			} else {
-				Some(json!({
-					"Key": Key,
-					"MintedBy": if Owner == "Mountain" { "Mountain" } else { "Stock" },
-					"Namespace": Object_Key(Shape),
-				}))
+				Some(Policy::ProviderIdOwnerSetting::Null) => None,
+
+				_ => {
+					if Owner == "Split" {
+						Errors.push(format!(
+							"ownership for {Key}: Split registration requires an authored ProviderIdOwner exception"
+						));
+
+						None
+					} else {
+						Some(json!({
+							"Key": Key,
+							"MintedBy": if Owner == "Mountain" { "Mountain" } else { "Stock" },
+							"Namespace": Object_Key(Shape),
+						}))
+					}
+				},
 			}
 		} else {
 			None
 		};
 
 		let ObjectKey = Exception
-			.and_then(|Row| Row.get("ObjectKey"))
-			.and_then(Value::as_str)
+			.and_then(|Row| Row.ObjectKey)
 			.map(str::to_string)
 			.unwrap_or_else(|| Object_Key(Shape));
 
-		let Guard = Exception
-			.and_then(|Row| Row.get("Guard"))
-			.cloned()
-			.unwrap_or_else(|| Guard_Of(&Owner));
+		let Guard = match Exception.map(|Row| &Row.Guard) {
+			Some(Policy::GuardSetting::Null) => Value::Null,
+
+			Some(Policy::GuardSetting::Guard(Guard)) => json!({
+				"Condition": Guard.Condition,
+				"YieldTo": Guard.YieldTo,
+			}),
+
+			_ => Guard_Of(&Owner),
+		};
 
 		let Origin = Exception
-			.and_then(|Row| Row.get("Origin"))
-			.and_then(Value::as_str)
+			.and_then(|Row| Row.Origin)
 			.map(str::to_string)
 			.unwrap_or_else(|| "ExtHost".to_string());
 
 		let Reason = if let Some(Exception) = Exception {
-			let Text = Str(Exception, "Reason");
+			let Text = Exception.Reason.to_string();
 
 			if Text.is_empty() {
 				Errors.push(format!(
@@ -1463,13 +1355,13 @@ fn Render(
 		Raw_Method_Rows.entry(Name).or_default().push(Row);
 	}
 
-	if let Some(Contracts) = Raw_Method_Contracts {
-		for Name in Contracts.keys() {
-			if !Raw_Method_Rows.contains_key(Name) {
-				Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: stale contract; no upstream MainThread method has that bare name"
-				));
-			}
+	for Contract in Raw_Method_Contracts.iter() {
+		let Name = Contract.Name;
+
+		if !Raw_Method_Rows.contains_key(Name) {
+			Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: stale contract; no upstream MainThread method has that bare name"
+			));
 		}
 	}
 
@@ -1484,7 +1376,7 @@ fn Render(
 
 		let Ambiguous = Method_Rows.len() > 1;
 
-		let Policy_Row = Raw_Method_Contracts.and_then(|Rows| Rows.get(Name));
+		let Policy_Row = Authored.RawMethodContract(Name);
 
 		let (
 			Owner,
@@ -1499,56 +1391,34 @@ fn Render(
 			Origin,
 			Reason,
 		) = if let Some(Policy_Row) = Policy_Row {
-			let Owner = Str(Policy_Row, "Owner");
+			let Owner = Policy_Row.Owner.to_string();
 
-			let RawRelay = Policy_Row
-				.get("RawRelay")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
+			let RawRelay = Policy_Row.RawRelay;
 
-			let MountainForward = Policy_Row
-				.get("MountainForward")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
+			let MountainForward = Policy_Row.MountainForward;
 
-			let StockReply = Policy_Row
-				.get("StockReply")
-				.and_then(Value::as_str)
-				.unwrap_or("None")
-				.to_string();
+			let StockReply = Policy_Row.StockReply.to_string();
 
-			let MountainReply = Policy_Row
-				.get("MountainReply")
-				.and_then(Value::as_str)
-				.unwrap_or("None")
-				.to_string();
+			let MountainReply = Policy_Row.MountainReply.to_string();
 
-			let RequiresReplyRouting = Policy_Row
-				.get("RequiresReplyRouting")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
+			let RequiresReplyRouting = Policy_Row.RequiresReplyRouting;
 
-			let EventForwarding = Policy_Row
-				.get("EventForwarding")
-				.and_then(Value::as_str)
-				.unwrap_or("None")
-				.to_string();
+			let EventForwarding = Policy_Row.EventForwarding.to_string();
 
-			let SideEffect = Policy_Row
-				.get("SideEffect")
-				.and_then(Value::as_str)
-				.unwrap_or("None")
-				.to_string();
+			let SideEffect = Policy_Row.SideEffect.to_string();
 
-			let Guard = Policy_Row.get("Guard").cloned().unwrap_or(Value::Null);
+			let Guard = match &Policy_Row.Guard {
+				Policy::GuardSetting::Guard(Guard) => json!({
+					"Condition": Guard.Condition,
+					"YieldTo": Guard.YieldTo,
+				}),
 
-			let Origin = Policy_Row
-				.get("Origin")
-				.and_then(Value::as_str)
-				.unwrap_or("ExtHost")
-				.to_string();
+				_ => Value::Null,
+			};
 
-			let Reason = Str(Policy_Row, "Reason");
+			let Origin = Policy_Row.Origin.to_string();
+
+			let Reason = Policy_Row.Reason.to_string();
 
 			if Owners.len() > 1 && Owner != "Split" {
 				Errors.push(format!(
@@ -1790,13 +1660,11 @@ fn Render(
 		));
 	}
 
-	let LegacyWireTable:Map<String, Value> = LegacyWireRows
-		.map(|Rows| {
-			Rows.iter()
-				.map(|(Key, Row)| (Key.clone(), json!(Str(Row, "Wire"))))
-				.collect()
-		})
-		.unwrap_or_default();
+	let LegacyWireTable:Map<String, Value> = Wire
+		.LegacyWireRows
+		.iter()
+		.map(|Row| (Row.Key.to_string(), json!(Row.Wire)))
+		.collect();
 
 	let mut StockCount = 0usize;
 
@@ -1837,26 +1705,25 @@ fn Render(
 		})
 		.count();
 
-	let Authored_Ownership_Count =
-		Ownership_Exceptions.map(|Rows| Rows.len()).unwrap_or(0)
-			+ Refresh_Routes.map(|Rows| Rows.len()).unwrap_or(0)
-			+ Raw_Method_Contracts.map(|Rows| Rows.len()).unwrap_or(0);
+	let Authored_Ownership_Count = Ownership_Exceptions.len()
+		+ Refresh_Routes.len()
+		+ Raw_Method_Contracts.len();
 
 	let Provenance = json!({
 		"AmbiguousRawMethodCount": Ambiguous_Raw_Count,
 		"AuthoredOwnershipExceptionCount": Authored_Ownership_Count,
 		"AwaitRendererReplyCount": AwaitRendererCount,
 		"ContractSchema": "Land.MainThreadOwnershipContract/1",
-		"DriftPayloadRowCount": PayloadPolicy.map(|Rows| Rows.values().filter(|Row| Row.get("AllowOutOfRangeArguments").and_then(Value::as_bool) == Some(true)).count()).unwrap_or(0),
+		"DriftPayloadRowCount": PayloadPolicy.iter().filter(|Row| Row.AllowOutOfRangeArguments).count(),
 		"ExplicitSplitRowCount": SplitCount,
 		"FactsPath": Constants::Facts,
 		"LegacyWireRowCount": LegacyWireTable.len(),
 		"MethodCount": Upstream.len(),
 		"MountainOwnedRowCount": MountainCount,
 		"PayloadRowCount": PayloadByMethod.len(),
-		"PolicyPath": Constants::Policy,
+		"PolicyPath": Policy::Path,
 		"RawMethodContractCount": Raw_Method_Table.len(),
-		"RefreshRouteCount": Refresh_Routes.map(|Rows| Rows.len()).unwrap_or(0),
+		"RefreshRouteCount": Refresh_Routes.len(),
 		"ReplyRoutingRequiredCount": ReplyRoutingCount,
 		"Schema": "Land.MainThreadProtocolTable/1",
 		"ShapeCount": Upstream.values().map(|(Shape, _, _)| Shape.clone()).collect::<BTreeSet<String>>().len(),
@@ -1926,6 +1793,21 @@ fn Render(
 		))
 	);
 
+	let mut DriftMethods:Vec<String> = PayloadPolicy
+		.iter()
+		.filter(|Row| Row.AllowOutOfRangeArguments)
+		.map(|Row| Row.Method.to_string())
+		.collect();
+
+	DriftMethods.sort();
+
+	let DriftMethodsLine = format!(
+		"export const MainThreadPayloadDriftMethods: readonly string[] = {};",
+		Json(&Value::Array(
+			DriftMethods.into_iter().map(Value::String).collect()
+		))
+	);
+
 	let OwnershipCounts = format!(
 		"// Ownership counts: StockRenderer={StockCount} Mountain={MountainCount} Split={SplitCount} AwaitRenderer={AwaitRendererCount} ReplyRoutingRequired={ReplyRoutingCount} AuthoredOwnershipExceptions={Authored_Ownership_Count}"
 	);
@@ -1936,7 +1818,7 @@ fn Render(
 		"//",
 		"// Source facts: Target/Knowledge.redb#Upstream.VSCodeProtocol (parsed extHost.protocol.ts)",
 		"// Ownership contract derived from stock MainThread customers under Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser/mainThread*.ts plus explicit authored Ownership exceptions (no catch-all Split)",
-		"// Authored policy: Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json (wire, payload and minimal non-inferable ownership exceptions)",
+		"// Authored policy: Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol/Policy.rs (typed wire, payload and minimal non-inferable ownership exceptions)",
 		OwnershipCounts.as_str(),
 		"//",
 		"// Every upstream MainThread*Shape method has one row here: wire name, explicit ownership",
@@ -2066,6 +1948,8 @@ fn Render(
 		SCMLine.as_str(),
 		"",
 		AmbiguousLine.as_str(),
+		"",
+		DriftMethodsLine.as_str(),
 		"",
 	];
 

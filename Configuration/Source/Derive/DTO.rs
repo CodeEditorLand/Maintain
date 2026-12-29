@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Read_Families(<LandRoot>) -> Result<Family_Manifest, String>`: parse
-//!   `Element/Common/Configuration/DTO.json` (schema `1`, families with a
-//!   source file, non-empty unique `Structs` and the Sky/Mountain output
-//!   paths).
-//! - `Read_Classification(<LandRoot>) -> Result<Classification, String>`: parse
-//!   `Element/Mountain/Configuration/DTO.json` (schema `1`, `Mapped`, `Pending`
-//!   and `Allow` rows).
+//! - `Read_Families(<LandRoot>) -> Result<Family_Manifest, String>`: build the
+//!   Common family manifest from the typed `Manifest::Family::Const` table
+//!   (schema `1`, families with a source file, non-empty unique `Structs` and
+//!   the Sky/Mountain output paths).
+//! - `Read_Classification(<LandRoot>) -> Result<Classification, String>`: build
+//!   the Mountain classification manifest from the typed `Mapped`, `Pending`
+//!   and `Allow` tables (schema `1`).
 //! - `Fn(<LandRoot>) -> Result<Project, String>`: derive every Common DTO item
 //!   from the family source trees, resolve each manifest `Structs` name to its
 //!   declared item (including nested modules and the wire enum the

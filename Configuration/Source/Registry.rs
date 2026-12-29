@@ -367,14 +367,14 @@ pub fn Generators() -> &'static [Generator] {
 			],
 
 			Outputs:&[
-				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
 				"Element/Wind/Source/IPC/SkyEvent.ts",
 				"Element/Wind/Source/IPC/Channel.ts",
 				"Element/Wind/Source/IPC/Generated/ChannelEvent.ts",
 				"Element/Wind/Source/IPC/ChannelRouteMap.ts",
 				"Element/Wind/Source/Configuration/Defines.ts",
-				"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json",
+				"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.rs",
 				"Element/Wind/Source/IPC/ChannelStubMap.ts",
 			],
 
@@ -632,7 +632,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Vine/Configuration/Generated/RPC.rs",
 				"Element/Vine/Configuration/Generated/Water.proto",
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry.rs",
 			],
@@ -1236,7 +1236,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
 				"Element/Mountain/Configuration/Generated/Water/Route.rs",
 				"Element/Cocoon/Configuration/Generated/MainContext.ts",
-				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
 				"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
@@ -1335,7 +1335,6 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Element/Cocoon/Configuration/Generated/MainContext.ts",
-				"Element/Cocoon/Configuration/Generated/.Water_Emit.json",
 			],
 
 			Renderer:"tsrs",
@@ -1380,7 +1379,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Vine/Configuration/Generated/RPC.rs",
 				"Element/Vine/Configuration/Generated/Module.rs",
 				"Element/Vine/Configuration/Generated/Water.proto",
-				"Element/Vine/Configuration/Generated/.Water_Emit.json",
 			],
 
 			Renderer:"Quote",
@@ -1429,51 +1427,6 @@ pub fn Generators() -> &'static [Generator] {
 			Renderer:"tsrs",
 
 			Effect:"Write per-Element typed surface tables through Write_Element when an Element is declared; Elements() is empty at HEAD, so no outputs are registered",
-
-			Gate:"WaterEmitCheck",
-
-			Verb:"",
-		},
-		Generator {
-			ID:"Water.Emit.Summary",
-
-			Owner:"Water",
-
-			Producer:"Emit::Summary::Write::Fn",
-
-			Source:"Element/Water/Emit/Source/Document/Summary.rs",
-
-			Version:"1.0.0",
-
-			Schema:"Land.Water.Emit.Summary/1",
-
-			Certificate:"",
-
-			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
-
-			Policy:"Mixed",
-
-			Certificate_Policy:"GateOnly",
-
-			Status:"Registered",
-
-			Model:"Emit::Route::Selection plus the reverse artifact list derived by Emit::Summary::Reverse_Artifacts from Reverse.json (owned by Reverse::Reverse::Artifacts_Of) or the Reverse/Mountain/Generated stubs",
-
-			Inputs:&[
-				"Element/Water/Target/RouteState.json",
-				"Element/Water/Reverse.json",
-				"Element/Water/Reverse/Mountain/Generated",
-				"Element/Water/Emit/Summary.json (canonical snapshot)",
-			],
-
-			Outputs:&[
-				"Element/Water/Summary.json",
-				"Element/Water/Target/Summary.json",
-			],
-
-			Renderer:"Serde",
-
-			Effect:"Write the Water route summary manifest beside the resolved RouteState ledger (Water/ or Water/Target/); a Water ledger, not counted in .Water_Emit.json",
 
 			Gate:"WaterEmitCheck",
 
@@ -2569,9 +2522,9 @@ pub fn Derivations() -> &'static [Derivation] {
 		Derivation {
 			ID:"Maintain.Conformance",
 
-			Version:"conformance/1",
+			Version:"conformance/2",
 
-			Description:"Canonical provenance certificate for the deterministic Reactor conformance manifest",
+			Description:"Canonical provenance certificate for the recorded Reactor conformance rows",
 
 			Verb:"Derivations",
 
@@ -2588,14 +2541,13 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Source:"Element/Maintain/Configuration/Source/Derivation/Conformance.rs",
 
-				Version:"conformance/1",
+				Version:"conformance/2",
 
 				Schema:"Land.Certificate/1",
 
 				Certificate:"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json",
 
 				Inputs:&[
-					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
 					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
 					"Substrate/Reactor/Source/Conformance.rs",
@@ -3357,9 +3309,9 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Source:"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
 
-				Version:"1",
+				Version:"2",
 
-				Schema:"Land.ReactorConformance.Manifest/1",
+				Schema:"Land.Derived.ReactorConformanceCertificate/1",
 
 				Certificate:"",
 
@@ -3370,12 +3322,12 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				],
 
 				Outputs:&[
-					"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
+					"Target/Knowledge.redb#DerivedReactorConformanceCertificate",
 				],
 
 				Regen:"LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance",
 
-				Policy:"CheckedIn",
+				Policy:"BuildOnly",
 
 				Certificate_Policy:"GateOnly",
 
@@ -3623,7 +3575,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Outputs:&[
 					"Element/Water/Generated/Water/ILanguageFeaturesService.rs",
-					"Element/Water/Generated/Water/ILanguageFeaturesService.json",
 				],
 
 				Regen:"cargo run -q -p Water -- Surface",
@@ -4276,7 +4227,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 		Gate {
 			Name:"ConformanceGate",
 
-			Description:"Reactor conformance manifest consistency and fresh canonical certificate",
+			Description:"Reactor conformance rows consistency and fresh canonical certificate",
 
 			Needs_Root:true,
 

@@ -301,13 +301,9 @@ pub fn Fn(
 
 		if matches!(
 			Name.as_str(),
-			"Emit" | "Cocoon" | "Vine" | "SurfaceTree" | "Summary"
+			"Emit" | "Cocoon" | "Vine" | "SurfaceTree"
 		) {
-			let Producer = match Name.as_str() {
-				"Summary" => "Emit::Summary::Write::Fn",
-
-				_ => "Water",
-			};
+			let Producer = "Water";
 
 			let Source = match Name.as_str() {
 				"Emit" => "Element/Water/Emit/Source/Stage/Emit.rs",
@@ -319,8 +315,6 @@ pub fn Fn(
 				"SurfaceTree" => {
 					"Element/Water/Emit/Source/Surface/SurfaceTree.rs"
 				},
-
-				"Summary" => "Element/Water/Emit/Source/Document/Summary.rs",
 
 				_ => unreachable!("generator names are classified above"),
 			};

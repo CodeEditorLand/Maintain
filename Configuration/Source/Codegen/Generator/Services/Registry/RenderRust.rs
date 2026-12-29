@@ -20,7 +20,7 @@ pub fn Fn(Rows:&[Row]) -> String {
 	Out.push_str(
 		r#"//! # ServiceRegistry: generated typed service identifiers and lookup table for the workbench service bag
 //!
-//! Projected from `Element/Sky/Model/Services.json` by `Maintain Codegen Services`;
+//! Projected from `Maintain::Codegen::Generator::Services::Record::Manifest` by `Maintain Codegen Services`;
 //! consume through `Common::Generated::ServiceRegistry`. Do not edit by hand.
 //
 /// One row of the typed service registry: the `__CEL_SERVICES__` bag key and its Rest fact identity.

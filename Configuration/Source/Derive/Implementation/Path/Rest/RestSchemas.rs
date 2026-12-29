@@ -1,13 +1,17 @@
-//! # Derive::Implementation::Path::Rest::RestSchemas: The Rest schema fact (large; counted, not enumerated).
+//! # Derive::Implementation::Path::Rest::RestSchemas: The legacy logical key for the Rest schema fact.
 //!
 //! ## Contract
 //!
-//! - `Const`: The Rest schema fact (large; counted, not enumerated).
+//! - `Const`: the legacy logical key for the Rest schema fact; the path string
+//!   names the typed `Store::Contract::Schema` rows in `Target/Knowledge.redb`,
+//!   not a file. `Derive::Implementation::Read::JSON` resolves it to those
+//!   rows.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Implementation::Path::Rest`; the parent module owns
 //!   the shared contract.
 
-/// The Rest schema fact (large; counted, not enumerated).
+/// The legacy logical key for the Rest schema fact rows in
+/// `Target/Knowledge.redb`; not a file.
 pub(crate) const Const:&str = "Element/Rest/Generated/Fact/schemas.json";

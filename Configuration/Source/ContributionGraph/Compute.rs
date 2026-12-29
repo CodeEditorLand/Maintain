@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(&InputFacts, &[ProfileRow]) -> Computed`: pure join of the canonical
-//!   Rest fact rows, the `contributions.json` rows and the compiled profile
-//!   descriptors into typed nodes, edges, orphans, prune candidates,
-//!   per-profile liveness, gates and findings. No I/O.
+//!   Rest fact rows, the typed contribution aggregate
+//!   (`Store::Upstream::Contribution`) and the compiled profile descriptors
+//!   into typed nodes, edges, orphans, prune candidates, per-profile liveness,
+//!   gates and findings. No I/O.
 //! - `MUST` evaluate every node's `LiveProfiles` from the gate primitives in
 //!   `Liveness` (mechanism: shared `Module_Mask`/`Ext_Mask` helpers).
 //! - `MUST` treat an orphan as "no static consumer edge", never as proof of

@@ -21,8 +21,7 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Manifest = crate::Codegen::Generator::Services::Read::Fn(&LandRoot)
-		.map_err(|Each| Each.to_string())?;
+	let Manifest = crate::Codegen::Generator::Services::Record::Manifest::Fn();
 
 	let (Services, Schemas) =
 		crate::Codegen::Generator::Services::Facts::Fn(&LandRoot)

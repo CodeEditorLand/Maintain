@@ -16,7 +16,7 @@ fn Fn() {
 		assert!(!Family.Name.is_empty(), "family name is non-empty");
 
 		assert!(
-			Names.insert(Family.Name.clone()),
+			Names.insert(Family.Name.to_string()),
 			"duplicate family name: {}",
 			Family.Name
 		);
@@ -42,7 +42,7 @@ fn Fn() {
 			);
 
 			assert!(
-				Structs.insert(Struct.clone()),
+				Structs.insert(Struct.to_string()),
 				"duplicate struct {Struct} in {}",
 				Family.Name
 			);

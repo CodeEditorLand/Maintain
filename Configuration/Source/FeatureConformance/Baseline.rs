@@ -5,25 +5,36 @@
 //! - `Build(&Matrix) -> Baseline`: projects one row per feature/capability x
 //!   plan x flavor with the baseline availability, strategy and selection,
 //!   sorted by (Kind, ID, Plan, Flavor).
-//! - `Digest_Of(&Baseline)` / `JSON(&Baseline)`: deterministic digest (compact
-//!   JSON with `Digest` cleared) and pretty newline-terminated JSON.
-//! - `Read(Root) -> Result<Option<Baseline>, String>`: reads the committed
-//!   baseline at `Contract::BaselinePath`; `None` when absent, an error when
-//!   malformed, wrong-schema or digest-drifted.
+//! - `Digest_Of(&Baseline)`: deterministic digest (compact canonical form with
+//!   `Digest` cleared); `Render::Baseline_Projection` renders the generated
+//!   typed Rust projection persisted at `Contract::BaselinePath`.
+//! - `Read(Root) -> Result<Option<Baseline>, String>`: reads the typed
+//!   projection compiled into `Projection` from `Contract::BaselinePath`;
+//!   `None` before the first explicit acceptance, an error when its schema,
+//!   domain or digest drifted.
+//! - `From_Rows(...) -> Baseline`: converts the compact generated typed rows
+//!   into the owned baseline cells used by `Read` and the pure tests.
 //! - `Write(Root, &Matrix) -> Result<Baseline, String>`: the explicit
 //!   `--AcceptBaseline` writer: derives the baseline from the fresh matrix and
-//!   writes it atomically through `Hosted::File::WriteAtomic`. `Machine::Emit`
-//!   never calls this, so a regression cannot be accepted silently by emitting
-//!   artifacts.
+//!   writes the generated typed Rust projection atomically through
+//!   `Hosted::File::WriteAtomic`. `Machine::Emit` never calls this, so a
+//!   regression cannot be accepted silently by emitting artifacts.
 //! - `Diff(&Baseline, &Matrix) -> Vec<RegressionRow>`: reports dropped
 //!   features/capabilities/cells, lost availability, lost default selection,
 //!   degraded availability and strategy changes against the baseline.
 //!
 //! ## Limits
 //!
-//! - Reads and writes only the one baseline file; no other path is touched.
+//! - Reads and writes only the one baseline projection; no other path is
+//!   touched.
 //! - New features/capabilities absent from the baseline are additive and are
 //!   not regressions.
+//! - The generated projection is compiled into the crate through `include!`, so
+//!   accepting a new baseline takes effect after the next build; the projection
+//!   bytes stay part of the derivation fingerprint.
+//! - The missing-baseline bootstrap state is the generated `Present=false`
+//!   projection, not an absent file: `include!` requires the projection file to
+//!   exist so the crate can build before the first explicit acceptance.
 
 use std::path::{Path, PathBuf};
 
@@ -34,13 +45,24 @@ use super::{
 		Baseline_Schema,
 		BaselineCell,
 		CellRow,
+		Flavor,
 		Find_Cell,
 		Matrix,
+		Plan,
 		RegressionRow,
 	},
 };
 
-/// SHA-256 of the compact baseline JSON with `Digest` cleared.
+mod Projection {
+	include!(concat!(
+		env!("CARGO_MANIFEST_DIR"),
+		"/Configuration/FeatureConformance/Baseline.rs"
+	));
+}
+
+/// SHA-256 of the compact canonical baseline serialization with `Digest`
+/// cleared. This is the in-memory digest input; no baseline JSON artifact is
+/// written or read.
 ///
 /// # Errors
 ///
@@ -55,19 +77,6 @@ pub fn Digest_Of(Baseline:&Baseline) -> Result<String, String> {
 	})?;
 
 	Ok(Hosted::Digest::Bytes::Fn(Text.as_bytes()))
-}
-
-/// Pretty JSON of the baseline, newline-terminated.
-///
-/// # Errors
-///
-/// Returns a message when the baseline cannot be serialised.
-pub fn JSON(Baseline:&Baseline) -> Result<String, String> {
-	let Text = serde_json::to_string_pretty(Baseline).map_err(|Cause| {
-		format!("feature conformance baseline json: {Cause}")
-	})?;
-
-	Ok(format!("{Text}\n"))
 }
 
 /// Project the behavior-loss baseline from one derived matrix.
@@ -127,27 +136,58 @@ fn Cell_Of(Kind:&str, Key:&str, Cell:&CellRow) -> BaselineCell {
 	}
 }
 
+/// Convert one compact typed projection row into an owned baseline cell.
+fn Cell_From_Row(
+	Row:&(&str, &str, Plan, Flavor, &str, &str, &str),
+) -> BaselineCell {
+	BaselineCell {
+		Kind:Row.0.to_string(),
+		ID:Row.1.to_string(),
+		Plan:Row.2,
+		Flavor:Row.3,
+		Availability:Row.4.to_string(),
+		Strategy:Row.5.to_string(),
+		Selection:Row.6.to_string(),
+	}
+}
+
+/// Build one typed baseline from the compact generated projection fields.
+pub fn From_Rows(
+	Schema:&str,
+	Domain:&str,
+	Version:&str,
+	Digest:&str,
+	Rows:&[(&str, &str, Plan, Flavor, &str, &str, &str)],
+) -> Baseline {
+	Baseline {
+		Schema:Schema.to_string(),
+		Domain:Domain.to_string(),
+		Version:Version.to_string(),
+		Cells:Rows.iter().map(Cell_From_Row).collect(),
+		Digest:Digest.to_string(),
+	}
+}
+
 /// Read and validate the committed baseline at `Contract::BaselinePath`.
 ///
 /// # Errors
 ///
-/// Returns a message naming the baseline path when it cannot be read, parsed,
-/// has the wrong schema or its digest does not match its cells.
+/// Returns a message naming the baseline path when the typed projection has the
+/// wrong schema or domain, or its digest does not match its cells.
 pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
 	let At = Contract::Join(Root, Contract::BaselinePath);
 
-	let Text = match std::fs::read_to_string(&At) {
-		Ok(Text) => Text,
+	if !Projection::Present {
+		return Ok(None);
+	}
 
-		Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {
-			return Ok(None);
-		},
-
-		Err(Why) => return Err(format!("{}: {Why}", At.display())),
-	};
-
-	let Baseline:Baseline = serde_json::from_str(&Text)
-		.map_err(|Why| format!("{}: {Why}", At.display()))?;
+	let Baseline = From_Rows(
+		Projection::Schema,
+		Projection::Domain,
+		Projection::Version,
+		Projection::Digest,
+		Projection::Cells,
+	);
 
 	if Baseline.Schema != Baseline_Schema {
 		return Err(format!(
@@ -190,7 +230,7 @@ pub fn Read(Root:&Path) -> Result<Option<Baseline>, String> {
 pub fn Write(Root:&Path, Matrix:&Matrix) -> Result<Baseline, String> {
 	let Baseline = Build(Matrix)?;
 
-	let Text = JSON(&Baseline)?;
+	let Text = super::Render::Baseline_Projection(&Baseline);
 
 	let At = Contract::Join(Root, Contract::BaselinePath);
 

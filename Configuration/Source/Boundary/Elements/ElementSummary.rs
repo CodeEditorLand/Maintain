@@ -43,7 +43,8 @@ pub struct Struct {
 	/// `pub use` facade lines found under the Element tree.
 	pub Facades:Vec<String>,
 
-	/// `.Water_Emit.json` manifest violations under the Element's generated
-	/// tree (`Configuration/Generated/Water` for Mountain).
+	/// Typed emit-state violations under the Element's generated tree
+	/// (`Configuration/Generated/Water` for Mountain): recorded rows and files
+	/// on disk disagree or the tree has no recorded emit state.
 	pub Manifests:Vec<String>,
 }

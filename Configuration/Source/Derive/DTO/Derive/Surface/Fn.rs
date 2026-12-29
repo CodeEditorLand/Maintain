@@ -30,12 +30,14 @@ pub fn Fn(LandRoot:&Path) -> Result<Project, String> {
 
 		let mut Assigned:BBTreeMap<usize, String> = BBTreeMap::new();
 
-		for Name in &Family.Structs {
+		for Name in Family.Structs {
 			let Index = Find_Manifest_Item(&Raw_Family.Items, Name)?;
 
 			let Ts_Name = Name.replace("::", "_");
 
-			if let Some(Other) = Used.insert(Ts_Name.clone(), Name.clone()) {
+			if let Some(Other) =
+				Used.insert(Ts_Name.clone(), Name.to_string())
+			{
 				return Err(format!(
 					"family `{}` TS name `{Ts_Name}` collides between `{Other}` and `{Name}`",
 					Family.Name

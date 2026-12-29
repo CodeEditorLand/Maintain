@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Input::New(Root)`: the Land root holding the Common DTO family manifest,
-//!   the Mountain DTO classification manifest and the Rust DTO sources they
-//!   name, plus the typed cross-language contract schema (`Contract/Facts.rs`)
-//!   and its pinned authoritative sources.
+//! - `Input::New(Root)`: the Land root holding the Rust DTO sources named by
+//!   the typed Common DTO family table and the typed Mountain DTO
+//!   classification tables, plus the typed cross-language contract schema
+//!   (`Contract/Facts.rs`) and its pinned authoritative sources.
 //! - `Output`: the rendered Sky `.d.ts` declarations and Mountain `.rs` alias
 //!   modules, the cross-language TypeScript codec module and Rust DTO module
 //!   (final, provenance-stamped bytes) plus the canonical `Land.Certificate/1`
@@ -14,9 +14,9 @@
 //!   contract codecs and its certificate is the one checked-in certificate
 //!   (`DTO/Certificate.json`).
 //! - `Fingerprint` folds the canonical domain identity and every direct input
-//!   file: both DTO manifests, every family's declared `Source` file and every
-//!   file below the sibling `<stem>/` module directory the `syn` walk can
-//!   reach, the `Contract/**` typed schema/renderer sources, the
+//!   file: the typed DTO manifest owner sources, every family's declared
+//!   `Source` file and every file below the sibling `<stem>/` module directory
+//!   the `syn` walk can reach, the `Contract/**` typed schema/renderer sources, the
 //!   `Contract::Facts::Inputs` and `Contract::Families::Definition::Inputs`
 //!   pinned upstream/Rust/Mountain sources. Absolute roots never enter the key.
 //! - `Derive` is read-only: it calls the single `Derive::DTO` implementation
@@ -66,7 +66,7 @@ use Hosted::Derivation::{
 pub const Domain_ID:&str = "Maintain.Codegen.DTO";
 
 /// Semantic version recorded in the certificate; bump when output can change.
-pub const Domain_Version:&str = "dto/3";
+pub const Domain_Version:&str = "dto/4";
 
 /// Producer stamped into the generated banners and the certificate.
 pub const Producer:&str =
@@ -85,11 +85,13 @@ pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
 	)
 }
 
-/// Common DTO family manifest, repository-relative.
-pub const Common_Manifest:&str = "Element/Common/Configuration/DTO.json";
+/// Typed DTO manifest module declaration, repository-relative.
+pub const Manifest_Source_Root:&str =
+	"Element/Maintain/Configuration/Source/Derive/DTO/Manifest.rs";
 
-/// Mountain DTO classification manifest, repository-relative.
-pub const Mountain_Manifest:&str = "Element/Mountain/Configuration/DTO.json";
+/// Typed DTO manifest owner directory, repository-relative.
+pub const Manifest_Source_Directory:&str =
+	"Element/Maintain/Configuration/Source/Derive/DTO/Manifest";
 
 /// Folded cross-language contract schema/renderer directory,
 /// repository-relative.
@@ -161,15 +163,14 @@ fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
 
 	let mut Files:BTreeSet<String> = BTreeSet::new();
 
-	Files.insert(Common_Manifest.to_string());
+	Files.insert(String::from(Manifest_Source_Root));
 
-	Files.insert(Mountain_Manifest.to_string());
+	Collect_Dir(Root, Manifest_Source_Directory, &mut Files)?;
 
 	for Family in &Manifest.Families {
-		Files.insert(Family.Source.clone());
+		Files.insert(Family.Source.to_string());
 
-		let Prefix =
-			Family.Source.strip_suffix(".rs").unwrap_or(Family.Source.as_str());
+		let Prefix = Family.Source.strip_suffix(".rs").unwrap_or(Family.Source);
 
 		Collect_Dir(Root, Prefix, &mut Files)?;
 	}
@@ -406,7 +407,7 @@ impl DerivationDomain for Domain {
 			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
 			Artifacts.push(Rendered {
-				Relative:Family.Outputs.Sky.clone(),
+				Relative:Family.Outputs.Sky.to_string(),
 				Text:Ts_Text,
 			});
 
@@ -423,7 +424,7 @@ impl DerivationDomain for Domain {
 			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
 			Artifacts.push(Rendered {
-				Relative:Family.Outputs.Mountain.clone(),
+				Relative:Family.Outputs.Mountain.to_string(),
 				Text:Rust_Text,
 			});
 		}

@@ -11,7 +11,8 @@ pub struct Struct {
 	/// `services` or `schemas`.
 	pub Table:String,
 
-	/// The fact row ID (`services.json` ID or `schemas.json` ID).
+	/// The typed fact row ID in the `services` or `schemas` table of
+	/// `Target/Knowledge.redb`.
 	pub ID:String,
 
 	/// The service symbol for a `services` row; empty for a schema row.

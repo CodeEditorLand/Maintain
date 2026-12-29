@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - Validates the two authored DTO manifests without a build:
-//!   - `Element/Common/Configuration/DTO.json`: Schema 1, unique family names,
-//!     every family Source exists, Structs is a non-empty list, every Output
-//!     (Sky `.d.ts`, Mountain `.rs`) exists, is named after the family and is
-//!     produced by exactly one family.
-//!   - `Element/Mountain/Configuration/DTO.json`: Schema 1; every Mapped,
-//!     Pending and Allow row names an existing source file, a valid Struct kind
-//!     (`Struct`/`Enum`), non-empty Common/Family/Missing/Owner/Reason fields;
-//!     paths are unique within a section and disjoint across sections; Mapped
-//!     Mode is `Adapt` or `Alias`.
+//! - Validates the two typed DTO manifest tables without a build:
+//!   - `Derive::DTO::Manifest::Family::Const` (the Common family table):
+//!     Schema 1, unique family names, every family Source exists, Structs is a
+//!     non-empty list, every Output (Sky `.d.ts`, Mountain `.rs`) exists, is
+//!     named after the family and is produced by exactly one family.
+//!   - `Derive::DTO::Manifest::{Mapped, Pending, Allow}::Const` (the Mountain
+//!     classification tables): Schema 1; every Mapped, Pending and Allow row
+//!     names an existing source file, a valid Struct kind (`Struct`/`Enum`),
+//!     non-empty Common/Family/Missing/Owner/Reason fields; paths are unique
+//!     within a section and disjoint across sections; Mapped Mode is `Adapt` or
+//!     `Alias`.
 //! - `MUST` collect every problem in a manifest and report all of them
 //!   (Mountain caps at 60 rows plus a bounded sample).
 //! - Derives the canonical Common DTO project from the Rust sources
@@ -33,44 +34,81 @@
 //! - Does not regenerate outputs; freshness is reported as an error row.
 //! - Type shapes are compared through the rendered bytes of the canonical
 //!   domain, not through an independent TypeScript AST walk.
-//! - Messages render missing JSON values as `undefined`, matching the
-//!   JavaScript validator's template interpolation.
-
-use crate::Validate::{
-	Options,
-	Report,
-	Repository::{Is_File, Read_JSON, Sample},
-};
+//! - The manifest tables are typed Rust owned by `Derive::DTO::Manifest`; the
+//!   checks cover source/output existence and cross-row invariants, not JSON
+//!   shape.
 
 const Struct_Kinds:&[&str] = &["Enum", "Struct"];
 
 const Modes:&[&str] = &["Adapt", "Alias"];
 
-fn Non_Empty(Value:Option<&serde_json::Value>) -> Option<String> {
-	let Text = Value?.as_str()?;
+/// Check one typed classification row against the source tree and its
+/// section's uniqueness rules.
+fn Check_Row(
+	Section:&'static str,
 
-	match Text.trim().is_empty() {
-		true => None,
+	Index:usize,
 
-		false => Some(Text.to_string()),
+	Path:&str,
+
+	Struct:&str,
+
+	Extra:&[(&str, &str)],
+
+	Root:&Path,
+
+	Seen:&mut BTreeSet<String>,
+
+	Path_Owners:&mut BTreeMap<String, &'static str>,
+
+	Problems:&mut Vec<String>,
+) {
+	let Where = match Path.trim().is_empty() {
+		false => format!("{Section}[{Index}] ({Path})"),
+
+		true => format!("{Section}[{Index}]"),
+	};
+
+	if Path.trim().is_empty() {
+		Problems.push(format!("{Where}: Path must be a non-empty string"));
+
+		return;
 	}
-}
 
-fn Show(Value:Option<&serde_json::Value>) -> String {
-	match Value {
-		Some(serde_json::Value::String(Text)) => Text.clone(),
-
-		Some(Value) => Value.to_string(),
-
-		None => String::from("undefined"),
+	if !Is_File(&Root.join(Path)) {
+		Problems.push(format!("{Where}: source file does not exist"));
 	}
-}
 
-fn Schema_Problem(Manifest:&serde_json::Value, Problems:&mut Vec<String>) {
-	let Schema = Manifest.get("Schema");
+	if !Struct_Kinds.contains(&Struct) {
+		Problems.push(format!("{Where}: Struct '{Struct}' must be Struct or Enum"));
+	}
 
-	if Schema.and_then(serde_json::Value::as_i64) != Some(1) {
-		Problems.push(format!("Schema must be 1, found {}", Show(Schema)));
+	for (Field, Value) in Extra {
+		if Value.trim().is_empty() {
+			Problems.push(format!("{Where}: {Field} must be a non-empty string"));
+		}
+	}
+
+	if Section == "Mapped" {
+		let Mode = Extra
+			.iter()
+			.find(|(Field, _)| *Field == "Mode")
+			.map(|(_, Value)| *Value)
+			.unwrap_or("");
+
+		if !Modes.contains(&Mode) {
+			Problems.push(format!("{Where}: Mode '{Mode}' must be Adapt or Alias"));
+		}
+	}
+
+	if !Seen.insert(Path.to_string()) {
+		Problems.push(format!("{Where}: duplicate path in {Section}"));
+	}
+
+	if let Some(Owner) = Path_Owners.get(Path) {
+		Problems.push(format!("{Where}: path already listed in {Owner}"));
+	} else {
+		Path_Owners.insert(Path.to_string(), Section);
 	}
 }
 
@@ -82,8 +120,7 @@ fn Check_Names(
 
 	Problems:&mut Vec<String>,
 ) {
-	let mut Canonical:std::collections::BTreeMap<String, String> =
-		std::collections::BTreeMap::new();
+	let mut Canonical:BTreeMap<String, String> = BTreeMap::new();
 
 	for (Rust, Wire, _) in Entries {
 		if Wire.is_empty() {
@@ -99,8 +136,7 @@ fn Check_Names(
 		}
 	}
 
-	let mut Aliases:std::collections::BTreeMap<String, String> =
-		std::collections::BTreeMap::new();
+	let mut Aliases:BTreeMap<String, String> = BTreeMap::new();
 
 	for (Rust, Wire, List) in Entries {
 		for Alias in List {
@@ -141,345 +177,234 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Report = Report::Report::New("dto-contracts");
 
-	// ---- 1. Common manifest -------------------------------------------------
+	// ---- 1. Common family table ---------------------------------------------
 
-	let Common_Path = Root.join("Element/Common/Configuration/DTO.json");
+	{
+		let Families = crate::Derive::DTO::Manifest::Family::Const;
 
-	let Common = match Read_JSON(&Common_Path) {
-		Ok(Value) => Ok(Value),
+		let Schema = crate::Derive::DTO::Manifest::Family_Manifest::Schema;
 
-		Err(Error) => {
-			Err(match Is_File(&Common_Path) {
-				true => Error,
+		let mut Problems:Vec<String> = Vec::new();
 
-				false => String::from("missing"),
-			})
-		},
-	};
+		if Schema != 1 {
+			Problems.push(format!("Schema must be 1, found {Schema}"));
+		}
 
-	match Common {
-		Err(Error) => {
-			Report.Error("parse Element/Common/Configuration/DTO.json", &Error)
-		},
+		let mut Seen_Names:BTreeSet<&str> = BTreeSet::new();
 
-		Ok(Manifest) => {
-			let mut Problems:Vec<String> = Vec::new();
+		let mut Seen_Outputs:BTreeMap<&str, &str> = BTreeMap::new();
 
-			Schema_Problem(&Manifest, &mut Problems);
+		let mut Output_Count:usize = 0;
 
-			match Manifest.get("Families").and_then(serde_json::Value::as_array)
+		for (Index, Family) in Families.iter().enumerate() {
+			let Where = match Family.Name.trim().is_empty() {
+				false => format!("Families[{Index}] ({})", Family.Name),
+
+				true => format!("Families[{Index}]"),
+			};
+
+			if Family.Name.trim().is_empty() {
+				Problems.push(format!("{Where}: Name must be a non-empty string"));
+
+				continue;
+			}
+
+			if !Seen_Names.insert(Family.Name) {
+				Problems.push(format!("{Where}: duplicate family name"));
+			}
+
+			if Family.Source.trim().is_empty()
+				|| !Is_File(&Root.join(Family.Source))
 			{
-				None => {
-					Problems.push(String::from("Families must be an array"))
-				},
-
-				Some(Families) => {
-					let mut Seen_Names:std::collections::BTreeSet<String> =
-						std::collections::BTreeSet::new();
-
-					let mut Seen_Outputs:std::collections::BTreeMap<
-						String,
-						String,
-					> = std::collections::BTreeMap::new();
-
-					let mut Output_Count:usize = 0;
-
-					for (Index, Family) in Families.iter().enumerate() {
-						let Name_Value = Family.get("Name");
-
-						let Name = Non_Empty(Name_Value);
-
-						let Where = match &Name {
-							Some(Name) => format!("Families[{Index}] ({Name})"),
-
-							None => format!("Families[{Index}]"),
-						};
-
-						let Some(Name) = Name else {
-							Problems.push(format!(
-								"{Where}: Name must be a non-empty string"
-							));
-
-							continue;
-						};
-
-						if !Seen_Names.insert(Name.clone()) {
-							Problems.push(format!(
-								"{Where}: duplicate family name"
-							));
-						}
-
-						let Source = Non_Empty(Family.get("Source"));
-
-						let Source_Exists = match &Source {
-							Some(Source) => Is_File(&Root.join(Source)),
-
-							None => false,
-						};
-
-						if !Source_Exists {
-							Problems.push(format!(
-								"{Where}: Source '{}' does not exist",
-								Source.unwrap_or_else(|| {
-									Show(Family.get("Source"))
-								})
-							));
-						}
-
-						let Structs_Ok = match Family
-							.get("Structs")
-							.and_then(serde_json::Value::as_array)
-						{
-							Some(Structs) => {
-								!Structs.is_empty()
-									&& Structs.iter().all(|Each| {
-										Non_Empty(Some(Each)).is_some()
-									})
-							},
-
-							None => false,
-						};
-
-						if !Structs_Ok {
-							Problems.push(format!(
-								"{Where}: Structs must be a non-empty array of names"
-							));
-						}
-
-						let Some(Outputs) = Family
-							.get("Outputs")
-							.and_then(serde_json::Value::as_object)
-						else {
-							Problems.push(format!(
-								"{Where}: Outputs must be an object"
-							));
-
-							continue;
-						};
-
-						for (Target, Path_Value) in Outputs {
-							Output_Count += 1;
-
-							if Target != "Sky" && Target != "Mountain" {
-								Problems.push(format!(
-									"{Where}: unknown Outputs key '{Target}' (expected Sky or Mountain)"
-								));
-							}
-
-							let Some(Path) = Non_Empty(Some(Path_Value)) else {
-								Problems.push(format!(
-									"{Where}: Outputs.{Target} must be a non-empty path"
-								));
-
-								continue;
-							};
-
-							if !Is_File(&Root.join(&Path)) {
-								Problems.push(format!(
-									"{Where}: generated output {Path} is missing"
-								));
-
-								continue;
-							}
-
-							let Base = Path.rsplit('/').next().unwrap_or("");
-
-							if Base != format!("{Name}.d.ts")
-								&& Base != format!("{Name}.rs")
-							{
-								Problems.push(format!(
-									"{Where}: output {Path} is not named after family '{Name}'"
-								));
-							}
-
-							if let Some(Owner) = Seen_Outputs.get(&Path) {
-								Problems.push(format!(
-									"{Where}: output {Path} is also produced by family '{Owner}'"
-								));
-							}
-
-							Seen_Outputs.insert(Path, Name.clone());
-						}
-					}
-
-					Report.Info(
-						"Common DTO inventory",
-						&format!(
-							"{} families, {Output_Count} generated outputs",
-							Families.len()
-						),
-					);
-				},
+				Problems.push(format!(
+					"{Where}: Source '{}' does not exist",
+					Family.Source
+				));
 			}
 
-			if Problems.is_empty() {
-				Report.Pass(
-					"Element/Common/Configuration/DTO.json is structurally valid and every generated output exists",
-
-					"",
-				);
-			} else {
-				for Problem in &Problems {
-					Report.Error("Common DTO manifest", Problem);
-				}
+			if Family.Structs.is_empty()
+				|| Family.Structs.iter().any(|Each| Each.trim().is_empty())
+			{
+				Problems.push(format!(
+					"{Where}: Structs must be a non-empty array of names"
+				));
 			}
-		},
-	}
 
-	// ---- 2. Mountain manifest ----------------------------------------------
+			for (Target, Path) in [
+				("Sky", Family.Outputs.Sky),
+				("Mountain", Family.Outputs.Mountain),
+			] {
+				Output_Count += 1;
 
-	let Mountain_Path = Root.join("Element/Mountain/Configuration/DTO.json");
-
-	let Mountain = match Read_JSON(&Mountain_Path) {
-		Ok(Value) => Ok(Value),
-
-		Err(Error) => {
-			Err(match Is_File(&Mountain_Path) {
-				true => Error,
-
-				false => String::from("missing"),
-			})
-		},
-	};
-
-	match Mountain {
-		Err(Error) => {
-			Report
-				.Error("parse Element/Mountain/Configuration/DTO.json", &Error)
-		},
-
-		Ok(Manifest) => {
-			let mut Problems:Vec<String> = Vec::new();
-
-			Schema_Problem(&Manifest, &mut Problems);
-
-			let Sections:&[(&str, &[&str])] = &[
-				("Mapped", &["Common", "Mode"]),
-				("Pending", &["Family", "Missing", "Owner"]),
-				("Allow", &["Reason"]),
-			];
-
-			let mut Path_Owners:std::collections::BTreeMap<String, &str> =
-				std::collections::BTreeMap::new();
-
-			for (Section, Extra_Fields) in Sections {
-				let Some(Rows) = Manifest
-					.get(*Section)
-					.and_then(serde_json::Value::as_array)
-				else {
-					Problems.push(format!("{Section} must be an array"));
+				if Path.trim().is_empty() {
+					Problems.push(format!(
+						"{Where}: Outputs.{Target} must be a non-empty path"
+					));
 
 					continue;
-				};
-
-				let mut Seen:std::collections::BTreeSet<String> =
-					std::collections::BTreeSet::new();
-
-				for (Index, Row) in Rows.iter().enumerate() {
-					let Path_Value = Row.get("Path");
-
-					let Path = Non_Empty(Path_Value);
-
-					let Where = match &Path {
-						Some(Path) => format!("{Section}[{Index}] ({Path})"),
-
-						None => format!("{Section}[{Index}]"),
-					};
-
-					let Some(Path) = Path else {
-						Problems.push(format!(
-							"{Where}: Path must be a non-empty string"
-						));
-
-						continue;
-					};
-
-					if !Is_File(&Root.join(&Path)) {
-						Problems.push(format!(
-							"{Where}: source file does not exist"
-						));
-					}
-
-					let Struct_Value = Row.get("Struct");
-
-					let Struct_Ok = Struct_Value
-						.and_then(serde_json::Value::as_str)
-						.is_some_and(|Kind| Struct_Kinds.contains(&Kind));
-
-					if !Struct_Ok {
-						Problems.push(format!(
-							"{Where}: Struct '{}' must be Struct or Enum",
-							Show(Struct_Value)
-						));
-					}
-
-					for Field in *Extra_Fields {
-						if Non_Empty(Row.get(*Field)).is_none() {
-							Problems.push(format!(
-								"{Where}: {Field} must be a non-empty string"
-							));
-						}
-					}
-
-					if *Section == "Mapped" {
-						let Mode_Value = Row.get("Mode");
-
-						let Mode_Ok = Mode_Value
-							.and_then(serde_json::Value::as_str)
-							.is_some_and(|Mode| Modes.contains(&Mode));
-
-						if !Mode_Ok {
-							Problems.push(format!(
-								"{Where}: Mode '{}' must be Adapt or Alias",
-								Show(Mode_Value)
-							));
-						}
-					}
-
-					if !Seen.insert(Path.clone()) {
-						Problems.push(format!(
-							"{Where}: duplicate path in {Section}"
-						));
-					}
-
-					if let Some(Owner) = Path_Owners.get(&Path) {
-						Problems.push(format!(
-							"{Where}: path already listed in {Owner}"
-						));
-					} else {
-						Path_Owners.insert(Path, *Section);
-					}
 				}
 
-				Report.Info(
-					&format!("{Section} rows"),
-					&format!("{} checked", Rows.len()),
+				if !Is_File(&Root.join(Path)) {
+					Problems.push(format!(
+						"{Where}: generated output {Path} is missing"
+					));
+
+					continue;
+				}
+
+				let Base = Path.rsplit('/').next().unwrap_or("");
+
+				if Base != format!("{}.d.ts", Family.Name)
+					&& Base != format!("{}.rs", Family.Name)
+				{
+					Problems.push(format!(
+						"{Where}: output {Path} is not named after family '{}'",
+						Family.Name
+					));
+				}
+
+				if let Some(Owner) = Seen_Outputs.get(Path) {
+					Problems.push(format!(
+						"{Where}: output {Path} is also produced by family '{Owner}'"
+					));
+				}
+
+				Seen_Outputs.insert(Path, Family.Name);
+			}
+		}
+
+		Report.Info(
+			"Common DTO inventory",
+			&format!(
+				"{} families, {Output_Count} generated outputs",
+				Families.len()
+			),
+		);
+
+		if Problems.is_empty() {
+			Report.Pass(
+				"Common DTO family table is structurally valid and every generated output exists",
+
+				"",
+			);
+		} else {
+			for Problem in &Problems {
+				Report.Error("Common DTO manifest", Problem);
+			}
+		}
+	}
+
+	// ---- 2. Mountain classification tables ---------------------------------
+
+	{
+		let Schema = crate::Derive::DTO::Manifest::Classification::Schema;
+
+		let mut Problems:Vec<String> = Vec::new();
+
+		if Schema != 1 {
+			Problems.push(format!("Schema must be 1, found {Schema}"));
+		}
+
+		let mut Path_Owners:BTreeMap<String, &'static str> = BTreeMap::new();
+
+		let Mapped = crate::Derive::DTO::Manifest::Mapped::Const;
+
+		{
+			let mut Seen:BTreeSet<String> = BTreeSet::new();
+
+			for (Index, Row) in Mapped.iter().enumerate() {
+				Check_Row(
+					"Mapped",
+					Index,
+					Row.Path,
+					Row.Struct,
+					&[("Common", Row.Common), ("Mode", Row.Mode)],
+					&Root,
+					&mut Seen,
+					&mut Path_Owners,
+					&mut Problems,
 				);
 			}
 
-			if Problems.is_empty() {
-				Report.Pass(
-					"Element/Mountain/Configuration/DTO.json sections are valid, disjoint and every source path exists",
+			Report.Info(
+				"Mapped rows",
+				&format!("{} checked", Mapped.len()),
+			);
+		}
 
-					"",
+		let Pending = crate::Derive::DTO::Manifest::Pending::Const;
+
+		{
+			let mut Seen:BTreeSet<String> = BTreeSet::new();
+
+			for (Index, Row) in Pending.iter().enumerate() {
+				Check_Row(
+					"Pending",
+					Index,
+					Row.Path,
+					Row.Struct,
+					&[
+						("Family", Row.Family),
+						("Missing", Row.Missing),
+						("Owner", Row.Owner),
+					],
+					&Root,
+					&mut Seen,
+					&mut Path_Owners,
+					&mut Problems,
 				);
-			} else {
-				for Problem in Problems.iter().take(60) {
-					Report.Error("Mountain DTO manifest", Problem);
-				}
-
-				if Problems.len() > 60 {
-					Report.Error(
-						"Mountain DTO manifest",
-						&format!(
-							"… +{} more: {}",
-							Problems.len() - 60,
-							Sample(&Problems[60..], 8)
-						),
-					);
-				}
 			}
-		},
+
+			Report.Info(
+				"Pending rows",
+				&format!("{} checked", Pending.len()),
+			);
+		}
+
+		let Allow = crate::Derive::DTO::Manifest::Allow::Const;
+
+		{
+			let mut Seen:BTreeSet<String> = BTreeSet::new();
+
+			for (Index, Row) in Allow.iter().enumerate() {
+				Check_Row(
+					"Allow",
+					Index,
+					Row.Path,
+					Row.Struct,
+					&[("Reason", Row.Reason)],
+					&Root,
+					&mut Seen,
+					&mut Path_Owners,
+					&mut Problems,
+				);
+			}
+
+			Report.Info("Allow rows", &format!("{} checked", Allow.len()));
+		}
+
+		if Problems.is_empty() {
+			Report.Pass(
+				"The Mountain DTO classification tables are valid, disjoint and every source path exists",
+
+				"",
+			);
+		} else {
+			for Problem in Problems.iter().take(60) {
+				Report.Error("Mountain DTO manifest", Problem);
+			}
+
+			if Problems.len() > 60 {
+				Report.Error(
+					"Mountain DTO manifest",
+					&format!(
+						"… +{} more: {}",
+						Problems.len() - 60,
+						Sample(&Problems[60..], 8)
+					),
+				);
+			}
+		}
 	}
 
 	// ---- 3. Canonical Rust DTO contract and generated freshness ------------
@@ -643,3 +568,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	Report
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::Path,
+};
+
+use crate::Validate::{
+	Options,
+	Report,
+	Repository::{Is_File, Sample},
+};

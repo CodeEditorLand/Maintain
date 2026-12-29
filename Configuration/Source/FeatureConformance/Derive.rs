@@ -6,8 +6,9 @@
 //!   "Maintain.FeatureConformance"` and `VERSION = "feature-conformance/2"`.
 //! - `Input { Root }` is the Land root; `Fingerprint` hashes the domain id,
 //!   version, the owning manifests, the profile sources, the FeatureCore and
-//!   FeatureConformance source trees and the committed baseline bytes (or a
-//!   missing marker before the first explicit acceptance).
+//!   FeatureConformance source trees and the committed typed baseline
+//!   projection bytes (or a missing marker before the first explicit
+//!   acceptance).
 //! - `Derive` is pure: it obtains the canonical `FeatureCore::Model::Core`
 //!   through `Context.Derive::<FeatureCore::Derive::Domain>` (recording the
 //!   graph as a predecessor and folding its key), projects the normalized facts

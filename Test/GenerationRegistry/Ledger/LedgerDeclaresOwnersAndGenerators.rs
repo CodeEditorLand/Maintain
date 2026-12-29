@@ -44,7 +44,7 @@ fn Fn() {
 
 	assert!(!Ledger.Generators.is_empty(), "ledger declares generators");
 
-	assert_eq!(Ledger.Generators.len(), 38, "ledger declares 38 generators");
+	assert_eq!(Ledger.Generators.len(), 37, "ledger declares 37 generators");
 
 	assert_eq!(
 		Ledger.Generators.len(),
@@ -55,7 +55,7 @@ fn Fn() {
 	let Outputs:usize =
 		Ledger.Generators.iter().map(|Each| Each.Outputs.len()).sum();
 
-	assert_eq!(Outputs, 120, "ledger declares 120 outputs");
+	assert_eq!(Outputs, 116, "ledger declares 116 outputs");
 
 	let Registered:usize = Ledger
 		.Generators
@@ -63,7 +63,7 @@ fn Fn() {
 		.filter(|Each| Each.Status == "Registered")
 		.count();
 
-	assert_eq!(Registered, 11, "11 Registered generators");
+	assert_eq!(Registered, 10, "10 Registered generators");
 
 	let Migrated:usize = Ledger
 		.Generators
@@ -231,7 +231,6 @@ fn Fn() {
 		"Water.Emit.Cocoon",
 		"Water.Emit.Vine",
 		"Water.Emit.SurfaceTree",
-		"Water.Emit.Summary",
 	] {
 		assert!(IDs.contains(ID), "ledger is missing generator {ID}");
 	}

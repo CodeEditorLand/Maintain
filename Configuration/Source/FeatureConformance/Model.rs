@@ -10,7 +10,8 @@
 //!   findings, the summary counts and the content digest.
 //! - `Baseline`: the compact behavior-loss ratchet projection: one row per
 //!   feature/capability x plan x flavor with the baseline availability,
-//!   strategy and selection. `Baseline::Diff` reports lost, dropped,
+//!   strategy and selection, persisted as the generated typed Rust projection
+//!   at `Contract::BaselinePath`. `Baseline::Diff` reports lost, dropped,
 //!   default-lost and degraded cells.
 //! - `Plan` is the strategy axis (`Legacy` = non-Reactor, `Reactor`), `Flavor`
 //!   is the eight-way build flavor axis, and `Availability`/`Selection` are the
@@ -425,9 +426,7 @@ impl Matrix {
 }
 
 /// One behavior-loss baseline row.
-#[derive(
-	Clone, Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord,
-)]
+#[derive(Clone, Debug, Serialize, PartialEq, Eq, PartialOrd, Ord)]
 pub struct BaselineCell {
 	pub Kind:String,
 
@@ -445,7 +444,7 @@ pub struct BaselineCell {
 }
 
 /// The compact behavior-loss ratchet projection of a matrix.
-#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Debug, Serialize, PartialEq, Eq)]
 pub struct Baseline {
 	pub Schema:String,
 

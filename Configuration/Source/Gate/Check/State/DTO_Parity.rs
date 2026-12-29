@@ -76,7 +76,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 
 		if Seen
-			.insert((Each.Path.clone(), Each.Struct.clone()).clone(), "Mapped")
+			.insert((Each.Path.to_string(), Each.Struct.to_string()), "Mapped")
 			.is_some()
 		{
 			return Err(format!(
@@ -103,7 +103,7 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let (Expected, Actual, Label) = match Each.Mode.as_str() {
+		let (Expected, Actual, Label) = match Each.Mode {
 			"Alias" => match Target.Kind {
 				crate::Derive::DTO::Model::Item_Kind::Enum::Struct => {
 					(
@@ -186,7 +186,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 
 		if Seen
-			.insert((Each.Path.clone(), Each.Struct.clone()).clone(), "Pending")
+			.insert((Each.Path.to_string(), Each.Struct.to_string()), "Pending")
 			.is_some()
 		{
 			return Err(format!(
@@ -212,7 +212,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 
 		if Seen
-			.insert((Each.Path.clone(), Each.Struct.clone()).clone(), "Allow")
+			.insert((Each.Path.to_string(), Each.Struct.to_string()), "Allow")
 			.is_some()
 		{
 			return Err(format!(
@@ -247,7 +247,7 @@ pub fn Fn() -> Result<(), String> {
 	for Site in &Site_Set {
 		if !Seen.contains_key(Site) {
 			return Err(format!(
-				"serde derive site missing from DTO.json: {}::{}",
+				"serde derive site missing from the DTO classification: {}::{}",
 				Site.0, Site.1
 			));
 		}
@@ -256,7 +256,7 @@ pub fn Fn() -> Result<(), String> {
 	for (Site, Bucket) in &Seen {
 		if !Site_Set.contains(Site) {
 			return Err(format!(
-				"stale DTO.json entry ({Bucket}): {}::{}",
+				"stale DTO classification entry ({Bucket}): {}::{}",
 				Site.0, Site.1
 			));
 		}

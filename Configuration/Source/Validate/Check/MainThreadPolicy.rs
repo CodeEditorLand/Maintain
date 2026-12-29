@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Run`: reads the Rest protocol facts and the authored Cocoon policy, calls
+//! - `Run`: reads the Rest protocol facts and the typed authored policy owner
+//!   (`Codegen::Generator::MainThreadProtocol::Policy::Authored`), calls
 //!   `Codegen::Generator::MainThreadProtocolInference::Infer`, reports every
 //!   inference error (stale wire override, stale legacy row, legacy row now
 //!   upstream, payload index out of range without a drift flag, stale or
@@ -46,36 +47,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 	};
 
-	let PolicyText = match std::fs::read_to_string(Root.join(
-		crate::Codegen::Generator::MainThreadProtocolInference::PolicyPath,
-	)) {
-		Ok(Text) => Text,
-
-		Err(Why) => {
-			Output.Error(
-				"read policy",
-				&format!("MainThreadProtocolPolicy.json not read: {Why}"),
-			);
-
-			return Output;
-		},
-	};
-
-	let Policy:Value = match serde_json::from_str(&PolicyText) {
-		Ok(Value_) => Value_,
-
-		Err(Why) => {
-			Output.Error(
-				"parse policy",
-				&format!("MainThreadProtocolPolicy.json invalid JSON: {Why}"),
-			);
-
-			return Output;
-		},
-	};
-
 	match crate::Codegen::Generator::MainThreadProtocolInference::Infer(
-		&Root, &Facts, &Policy,
+		&Root, &Facts, &Policy::Authored,
 	) {
 		Err(Error) => Output.Error("policy inference", &Error),
 
@@ -131,6 +104,5 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	Output
 }
 
-use serde_json::Value;
-
+use crate::Codegen::Generator::MainThreadProtocol::Policy;
 use crate::Validate::{Options, Report};

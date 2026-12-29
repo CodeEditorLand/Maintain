@@ -17,6 +17,9 @@
 //!   plus the run-scoped effect ledger and the Mountain DebugREPL `effects`
 //!   snapshot), language provider uniqueness, DOM identity, terminal output and
 //!   two extension-host kill/restart session-scope cycles.
+//! - `CONFORMANCE_PACKAGE_BINDING`: the packaged package/process/extension
+//!   binding scenario (`conformance-package-binding`) over the real launch
+//!   evidence and the shared `ProductionParity::Binding` gate.
 //! - `Text(ID)` returns the embedded TOML source for one identifier; `Find(ID)`
 //!   parses it through `Schema::Parse`; `Identifiers()` lists the built-in
 //!   identifiers.
@@ -79,6 +82,10 @@ pub const CONFORMANCE_EXTENSION_HOST_LOG:&str =
 pub const CONFORMANCE_SESSION_SCOPE_RESTART:&str =
 	include_str!("Definition/ConformanceSessionScopeRestart.toml");
 
+/// Embedded packaged package/process/extension binding conformance scenario.
+pub const CONFORMANCE_PACKAGE_BINDING:&str =
+	include_str!("Definition/ConformancePackageBinding.toml");
+
 /// The TOML source of one built-in scenario.
 pub fn Text(ID:&str) -> Option<&'static str> {
 	match ID {
@@ -118,6 +125,10 @@ pub fn Text(ID:&str) -> Option<&'static str> {
 			Some(CONFORMANCE_SESSION_SCOPE_RESTART)
 		},
 
+		"conformance-package-binding" => {
+			Some(CONFORMANCE_PACKAGE_BINDING)
+		},
+
 		_ => None,
 	}
 }
@@ -138,6 +149,7 @@ pub fn Identifiers() -> Vec<&'static str> {
 		"conformance-terminal",
 		"conformance-extension-host-log",
 		"conformance-session-scope-restart",
+		"conformance-package-binding",
 	]
 }
 

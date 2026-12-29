@@ -1,0 +1,68 @@
+# Packaged conformance: package, process and extension binding.
+#
+# Self-contained packaged lifecycle through the shared Maintain Test/Scenario
+# owners: inspects the packaged app directory, snapshots the real user
+# extensions into the Lodge snapshot root, launches the packaged Mountain app through
+# Adapter::Packaged::Launch on the run-scoped workspace, reads the effective
+# extension root evidence, computes the planned run paths, and evaluates the
+# shared `ProductionParity::Binding` gate through the typed `package-binding`
+# action. The launch evidence supplies `launchExecuted`, the live PID and the
+# effective extension root; the expected executable SHA-256 comes from the
+# package/BUILD.json observation. The owned process is stopped before the
+# workspace and snapshot are removed.
+#   Maintain Test --Scenario conformance-package-binding --Scenario-Argument package_directory=<pkg> --Output <report.json>
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "conformance-package-binding"
+Title = "Packaged package, process and extension binding"
+Adapter = "packaged-tauri-cdp"
+Description = "The packaged executable hash, declared build hash, live process id and effective extension root match the launch evidence and the real Prettier manifest."
+
+[Metadata]
+lane = "conformance"
+mode = "packaged"
+profile = "production-parity"
+require_real_prettier = "true"
+post_hold_command = "Maintain Test --Scenario conformance-package-binding --Scenario-Argument package_directory=<pkg> --Output <report.json>"
+
+[[Steps]]
+ID = "parity-package"
+Area = "package"
+Title = "Inspect the packaged app directory"
+Action = "parity-package"
+Arguments = { observation = "package" }
+
+[[Steps]]
+ID = "extension-fixture"
+Area = "fixture"
+Title = "Snapshot the real extensions (including Prettier) and stage the run-scoped conformance extension"
+Action = "extension-fixture"
+Arguments = { stage = "false", name = "extension-fixture", observation = "extension-fixture" }
+
+[[Steps]]
+ID = "launch"
+Area = "launch"
+Title = "Launch the packaged Mountain app on the run-scoped workspace with the Lodge extension snapshot"
+Action = "packaged-launch"
+Arguments = { name = "packaged-mountain", extension_mode = "snapshot", observation = "launch", assertions = '[{"id":"launch.executed","kind":"equal","path":"launchExecuted","expected":true},{"id":"launch.process-id","kind":"numeric-bounds","path":"processID","minimum":1},{"id":"launch.extension-root","kind":"exists","path":"extensionRoot"}]' }
+
+[[Steps]]
+ID = "parity-extension"
+Area = "extensions"
+Title = "Read the effective extension snapshot evidence"
+Action = "parity-extension"
+Arguments = { observation = "extension" }
+
+[[Steps]]
+ID = "parity-plan"
+Area = "plan"
+Title = "Compute the planned run paths for the conformance run"
+Action = "parity-plan"
+Arguments = { observation = "planned-run" }
+
+[[Steps]]
+ID = "package-binding"
+Area = "binding"
+Title = "Evaluate the shared package/process/extension binding gate against the launch evidence"
+Action = "package-binding"
+Arguments = { require_launch = "true", require_prettier = "true", observation = "package-binding", assertions = '[{"id":"package.binding","kind":"equal","path":"binding.pass","expected":true},{"id":"package.binding.launch","kind":"equal","path":"launch.launchExecuted","expected":true},{"id":"package.binding.process","kind":"numeric-bounds","path":"launch.processID","minimum":1},{"id":"package.binding.checks.launch","kind":"equal","path":"binding.checks.launchExecuted.pass","expected":true},{"id":"package.binding.sha","kind":"predicate","path":"package.executableSHA256","operator":"truthy"},{"id":"package.binding.prettier","kind":"equal","path":"extension.prettierExtensionValid","expected":true}]' }

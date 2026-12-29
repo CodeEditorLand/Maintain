@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Manifest_Covers_Declarations`: the authored
-//!   `Element/Sky/Model/Services.json` has one row for every interface in the
-//!   committed `Services.d.ts` and vice versa, one `Bag` row whose keys are
-//!   exactly the `CelServicesProbe` keys, and the two derived rows
+//! - `Manifest_Covers_Declarations`: the authored typed
+//!   `Codegen::Generator::Services::Record::Manifest` table has one row for
+//!   every interface in the committed `Services.d.ts` and vice versa, one
+//!   `Bag` row whose keys are exactly the `CelServicesProbe` keys, and the two
+//!   derived rows
 //!   `CelQuickDiffRegistration` and `ShowMessageRequest`.
 //! - `Manifest_Facts_Resolve`: every interface/bag fact row resolves by ID,
 //!   module, line and `SourceSHA256` and every `FactMember` exists in its

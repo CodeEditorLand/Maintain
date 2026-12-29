@@ -134,6 +134,10 @@ pub fn Derived_Producer(Name:&str) -> &'static str {
 
 		"IdentifierVocabulary" => "Maintain.Codegen.Identity",
 
+		"WaterEmitState" => "Water.Emit",
+
+		"ReactorConformanceCertificate" => "Mountain.ReactorConformance",
+
 		_ => "Store.Derived",
 	}
 }

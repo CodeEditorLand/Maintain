@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read the Mountain classification manifest.
+//! - `Fn(LandRoot:&Path) -> Result<Classification, String>`: build the Mountain
+//!   classification manifest from the typed Mapped, Pending and Allow tables.
 //!
 //! ## Limits
 //!
@@ -13,32 +14,21 @@
 ///
 /// # Errors
 ///
-/// Returns the read or parse error.
-pub fn Fn(LandRoot:&Path) -> Result<Classification, String> {
-	let At = LandRoot.join(Classification_Path);
-
-	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
-
-	let Manifest:Classification =
-		M!((serde_json::from_str(&Text)) |> Context(At.display()))?;
-
-	if Manifest.Schema != 1 {
-		return Err(format!(
-			"{}: schema {} is not 1",
-			At.display(),
-			Manifest.Schema
-		));
-	}
-
-	Ok(Manifest)
+/// Returns a refusal when the typed tables cannot be read.
+pub fn Fn(_LandRoot:&Path) -> Result<Classification, String> {
+	Ok(Classification {
+		Schema:Schema,
+		Mapped:Mapped_Table.to_vec(),
+		Pending:Pending_Table.to_vec(),
+		Allow:Allow_Table.to_vec(),
+	})
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
-use crate::Derive::DTO::{
-	Contract::Classification_Path::Const as Classification_Path,
-	Manifest::Classification::Struct as Classification,
+use crate::Derive::DTO::Manifest::{
+	Allow::{Const as Allow_Table, Struct as Allow},
+	Classification::{Schema, Struct as Classification},
+	Mapped::{Const as Mapped_Table, Struct as Mapped},
+	Pending::{Const as Pending_Table, Struct as Pending},
 };

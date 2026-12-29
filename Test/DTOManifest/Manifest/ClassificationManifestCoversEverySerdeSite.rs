@@ -22,7 +22,7 @@ fn Fn() {
 		assert!(!Each.Mode.is_empty(), "mapped Mode is non-empty");
 
 		assert!(
-			Seen.insert((Each.Path.clone(), Each.Struct.clone()), "Mapped")
+			Seen.insert((Each.Path.to_string(), Each.Struct.to_string()), "Mapped")
 				.is_none(),
 			"duplicate DTO site: {}::{}",
 			Each.Path,
@@ -42,7 +42,7 @@ fn Fn() {
 		assert!(!Each.Owner.is_empty(), "pending Owner is non-empty");
 
 		assert!(
-			Seen.insert((Each.Path.clone(), Each.Struct.clone()), "Pending")
+			Seen.insert((Each.Path.to_string(), Each.Struct.to_string()), "Pending")
 				.is_none(),
 			"duplicate DTO site: {}::{}",
 			Each.Path,
@@ -58,7 +58,7 @@ fn Fn() {
 		assert!(!Each.Reason.is_empty(), "allow Reason is non-empty");
 
 		assert!(
-			Seen.insert((Each.Path.clone(), Each.Struct.clone()), "Allow")
+			Seen.insert((Each.Path.to_string(), Each.Struct.to_string()), "Allow")
 				.is_none(),
 			"duplicate DTO site: {}::{}",
 			Each.Path,
@@ -85,7 +85,7 @@ fn Fn() {
 
 		assert!(
 			Seen.contains_key(Site),
-			"serde derive site missing from DTO.json: {}::{}",
+			"serde derive site missing from the DTO classification: {}::{}",
 			Site.0,
 			Site.1
 		);
@@ -94,7 +94,7 @@ fn Fn() {
 	for (Site, Bucket) in &Seen {
 		assert!(
 			SiteCounts.contains_key(Site),
-			"stale DTO.json entry ({Bucket}): {}::{}",
+			"stale DTO classification entry ({Bucket}): {}::{}",
 			Site.0,
 			Site.1
 		);

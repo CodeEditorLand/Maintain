@@ -44,9 +44,9 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> Type<String> {
 		let Path = Row
 			.Path
 			.strip_prefix("Element/Mountain/Configuration/Source/")
-			.unwrap_or(Row.Path.as_str())
+			.unwrap_or(Row.Path)
 			.strip_suffix(".rs")
-			.unwrap_or(Row.Path.as_str());
+			.unwrap_or(Row.Path);
 
 		let Segments:Vec<String> = Path.split('/').map(String::from).collect();
 
@@ -97,8 +97,8 @@ pub fn Fn(Project:&Project, Family:&Family_Model) -> Type<String> {
 		 //! - The module tree mirrors the Mountain source paths and is included \
 		 from `Generated_DTO`.\n\
 		 //!\n\
-		 //! Because: the alias ledger is a projection of the classification \
-		 manifest over the Common DTO families.\n\n",
+		 //! Because: the alias ledger is a projection of the typed \
+		 classification table over the Common DTO families.\n\n",
 		Name = Family.Name
 	);
 

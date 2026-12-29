@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the manifest and
-//!   facts, validate, render, validate the TypeScript, write
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: load the typed manifest
+//!   and facts, validate, render, validate the TypeScript, write
 //!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts`, the typed
 //!   TypeScript registry
 //!   `Element/Sky/Source/Function/Sky/Bridge/Services.Registry.ts` and the
@@ -16,12 +16,12 @@
 //!   `Registry::Rows::Fn`).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and compares without writing).
-//! - Refuses an unreadable manifest, an unresolved fact, an absent fact member
-//!   or a write failure as `Enum::Manifest`.
+//! - Refuses an unresolved fact, an absent fact member or a write failure as
+//!   `Enum::Manifest`.
 //!
 //! ## Limits
 //!
-//! - Does not extract new fact rows from upstream; the authored manifest names
+//! - Does not extract new fact rows from upstream; the typed manifest names
 //!   the rows Rest already generated.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
@@ -31,7 +31,7 @@
 //!   (interface members collapse to one line, object type literals expand to
 //!   one member per line, blank lines and trailing commas drop).
 
-/// Emit the Sky bridge Services declarations from the authored manifest and
+/// Emit the Sky bridge Services declarations from the typed manifest and
 /// the Rest fact rows.
 ///
 /// # Errors
@@ -40,7 +40,7 @@
 /// manifest does not validate, the generated TypeScript does not parse, or the
 /// target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Manifest = super::Read::Fn(LandRoot)?;
+	let Manifest = super::Record::Manifest::Fn();
 
 	let (Services, Schemas) = super::Facts::Fn(LandRoot)?;
 

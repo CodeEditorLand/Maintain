@@ -53,8 +53,8 @@ pub(crate) fn Fn(
 		}
 
 		Out.push(Raw_Family {
-			Name:Family.Name.clone(),
-			Outputs:Family.Outputs.clone(),
+			Name:Family.Name.to_string(),
+			Outputs:Family.Outputs,
 			Items,
 			Imports,
 		});

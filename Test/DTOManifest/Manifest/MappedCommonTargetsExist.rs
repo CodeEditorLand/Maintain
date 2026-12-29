@@ -44,7 +44,7 @@ fn Fn() {
 				})
 				.Structs
 				.iter()
-				.any(|Struct| Struct == &Parts[2..].join("::")),
+				.any(|Struct| *Struct == Parts[2..].join("::")),
 			"mapped Common struct missing: {}",
 			Each.Common
 		);

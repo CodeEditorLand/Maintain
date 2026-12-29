@@ -28,7 +28,7 @@ use super::{
 	Facts,
 	Flavor,
 	Fork,
-	Model::{Baseline as BaselineModel, Flavor as FlavorEnum, Matrix, Plan},
+	Model::{Flavor as FlavorEnum, Matrix, Plan},
 	Render,
 };
 
@@ -321,14 +321,20 @@ fn Accepted(Facts:&mut Facts::Struct) -> Matrix {
 
 	let Ratchet = Baseline::Build(&First).expect("baseline build");
 
-	let Text = Baseline::JSON(&Ratchet).expect("baseline json");
+	let Projection = Render::Baseline_Projection(&Ratchet);
 
-	let Parsed:BaselineModel =
-		serde_json::from_str(&Text).expect("baseline parse");
+	assert!(
+		Projection.contains("pub static Cells"),
+		"the typed baseline projection renders a cell table"
+	);
 
-	assert_eq!(Parsed, Ratchet);
+	assert_eq!(
+		Projection,
+		Render::Baseline_Projection(&Ratchet),
+		"the typed baseline projection is deterministic"
+	);
 
-	Facts.Baseline = Some(Parsed);
+	Facts.Baseline = Some(Ratchet);
 
 	Compute::Fn(Facts).expect("accepted derive")
 }
@@ -692,6 +698,45 @@ fn Accepted_Baseline_Makes_The_Matrix_Green_And_Roundtrips() {
 	let Rows = (Matrix.Features.len() + Matrix.Capabilities.len()) * 16;
 
 	assert_eq!(Baseline.Cells.len(), Rows);
+
+	// The compact typed projection rows roundtrip to the same owned baseline.
+	let Projected_Rows:Vec<(&str, &str, Plan, FlavorEnum, &str, &str, &str)> =
+		Baseline
+			.Cells
+			.iter()
+			.map(|Each| {
+				(
+					Each.Kind.as_str(),
+					Each.ID.as_str(),
+					Each.Plan,
+					Each.Flavor,
+					Each.Availability.as_str(),
+					Each.Strategy.as_str(),
+					Each.Selection.as_str(),
+				)
+			})
+			.collect();
+
+	let Projected = Baseline::From_Rows(
+		&Baseline.Schema,
+		&Baseline.Domain,
+		&Baseline.Version,
+		&Baseline.Digest,
+		&Projected_Rows,
+	);
+
+	assert_eq!(Projected, *Baseline);
+
+	let Projection = Render::Baseline_Projection(Baseline);
+
+	assert!(Projection.contains("pub const Present: bool = true;"));
+
+	assert!(Projection.contains(&format!(
+		"pub const Digest: &str = \"{}\";",
+		Baseline.Digest
+	)));
+
+	assert_eq!(Projection.matches("\t(").count(), Rows);
 
 	// Deterministic typed view and report.
 	let Second = Compute::Fn(&Facts).expect("recompute");

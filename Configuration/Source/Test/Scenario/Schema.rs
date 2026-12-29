@@ -33,16 +33,20 @@ pub const ALL_ACTIONS:&[Action] = &[
 	Action::ReplRequest,
 	Action::ReplEvaluate,
 	Action::CDPEvaluate,
+	Action::WorkbenchCommand,
 	Action::HTTPGet,
 	Action::LogLocate,
 	Action::LogAnalyze,
 	Action::ProcessRun,
 	Action::ProcessLaunch,
+	Action::PackagedLaunch,
 	Action::FixtureWorkspace,
+	Action::ExtensionFixture,
 	Action::GitFixture,
 	Action::GitObserve,
 	Action::GitStage,
 	Action::GitUnstage,
+	Action::PackageBinding,
 	Action::Diagnostics,
 	Action::ParityEnvironment,
 	Action::ParityPackage,
@@ -72,6 +76,7 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 				"assertions",
 				"output",
 				"ready_path",
+				"ready_when",
 				"ready_timeout_ms",
 			]
 		},
@@ -112,6 +117,20 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 				"assertions",
 				"output",
 				"name",
+			]
+		},
+
+		Action::WorkbenchCommand => {
+			&[
+				"command",
+				"args",
+				"scm_path",
+				"workspace_file",
+				"timeout_ms",
+				"name",
+				"expect",
+				"assertions",
+				"output",
 			]
 		},
 
@@ -169,8 +188,48 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 			]
 		},
 
+		Action::PackagedLaunch => {
+			&[
+				"name",
+				"package_directory",
+				"workspace",
+				"fixture",
+				"extension_root",
+				"extension_mode",
+				"host",
+				"cdp_port",
+				"repl_port",
+				"ready_timeout_ms",
+				"grace_ms",
+				"stdout_log",
+				"stderr_log",
+				"observation",
+				"assertions",
+				"output",
+			]
+		},
+
 		Action::FixtureWorkspace => {
-			&["name", "fixture_root", "modified_file", "untracked_file"]
+			&[
+				"name",
+				"fixture_root",
+				"modified_file",
+				"untracked_file",
+				"modified_content",
+				"untracked_content",
+			]
+		},
+
+		Action::ExtensionFixture => {
+			&[
+				"extension_source",
+				"snapshot_root",
+				"stage",
+				"name",
+				"observation",
+				"assertions",
+				"output",
+			]
 		},
 
 		Action::GitFixture => {
@@ -191,15 +250,54 @@ pub fn Action_Arguments(Action:&Action) -> &'static [&'static str] {
 		},
 
 		Action::GitObserve => {
-			&["fixture", "observation", "assertions", "output"]
+			&[
+				"fixture",
+				"observation",
+				"assertions",
+				"output",
+				"ready_when",
+				"ready_timeout_ms",
+			]
 		},
 
 		Action::GitStage => {
-			&["fixture", "paths", "observation", "assertions", "output"]
+			&[
+				"fixture",
+				"paths",
+				"observation",
+				"assertions",
+				"output",
+				"ready_when",
+				"ready_timeout_ms",
+			]
 		},
 
 		Action::GitUnstage => {
-			&["fixture", "paths", "observation", "assertions", "output"]
+			&[
+				"fixture",
+				"paths",
+				"observation",
+				"assertions",
+				"output",
+				"ready_when",
+				"ready_timeout_ms",
+			]
+		},
+
+		Action::PackageBinding => {
+			&[
+				"package_directory",
+				"extension_root",
+				"require_launch",
+				"require_prettier",
+				"expected_sha256",
+				"expected_pid",
+				"expected_extension_root",
+				"process_id",
+				"observation",
+				"assertions",
+				"output",
+			]
 		},
 
 		Action::Diagnostics => {

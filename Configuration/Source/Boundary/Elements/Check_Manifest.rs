@@ -1,77 +1,70 @@
-//! # Boundary::Elements::Check_Manifest: audit one generated tree manifest
+//! # Boundary::Elements::Check_Manifest: audit one generated tree emit state
 //!
 //! ## Contract
 //!
-//! - `Fn(Generated, Out)`: audits one Element's generated tree against its
-//!   `.Water_Emit.json`.
+//! - `Fn(Land_Root, Generated, Out)`: audits one Element's generated tree
+//!   against the typed `Store::Derived::Kind::WaterEmitState` rows of its tree
+//!   key (the slash-normalized `Generated` path relative to `Land_Root`) read
+//!   from `<Land_Root>/Target/Knowledge.redb`: every recorded file must exist
+//!   and every file in the tree must be recorded.
 //!
 //! ## Limits
 //!
-//! - Reports violations into `Out`; a missing directory yields no violation.
+//! - Reports violations into `Out`; a missing directory yields no violation, a
+//!   missing store or a tree without recorded rows reports `missing typed emit
+//!   state`.
 
-/// Audit one Element's generated tree against its `.Water_Emit.json`.
-pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
+/// Audit one Element's generated tree against its typed emit state.
+pub(in crate::Boundary) fn Fn(
+	Land_Root:&Path,
+
+	Generated:&Path,
+
+	Out:&mut Vec<String>,
+) {
 	if !Generated.is_dir() {
 		return;
 	}
 
-	let ManifestPath = Generated.join(ManifestName::Const);
+	let Tree = Spatial::Path::Relative_Or::Fn(Land_Root, Generated);
 
-	if !ManifestPath.is_file() {
-		Out.push(format!(
-			"{}: missing {}",
-			Generated.display(),
-			ManifestName::Const
-		));
+	let Store_Path =
+		Land_Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-		return;
-	}
-
-	let Text = match std::fs::read_to_string(&ManifestPath) {
-		Ok(Text) => Text,
-
-		Err(Cause) => {
-			Out.push(format!("{}: {Cause}", ManifestPath.display()));
-
-			return;
-		},
-	};
-
-	let Parsed:serde_json::Value = match serde_json::from_str(&Text) {
-		Ok(Value) => Value,
+	let Rows = match Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::WaterEmitState,
+	) {
+		Ok(Rows) => Rows,
 
 		Err(Cause) => {
 			Out.push(format!(
-				"{}: invalid manifest: {Cause}",
-				ManifestPath.display()
+				"{}: missing typed emit state for {Tree}: {Cause}",
+				Store_Path.display()
 			));
 
 			return;
 		},
 	};
 
-	let Some(Files) = M!(Parsed |> Key("files") |> Listed) else {
+	let mut Listed:Vec<String> = Rows
+		.iter()
+		.filter_map(|Row| {
+			if Text_Of(Row, "Tree").as_deref() != Some(Tree.as_str()) {
+				return None;
+			}
+
+			Text_Of(Row, "File")
+		})
+		.collect();
+
+	if Listed.is_empty() {
 		Out.push(format!(
-			"{}: manifest missing files array",
-			ManifestPath.display()
+			"{}: missing typed emit state for {Tree}",
+			Store_Path.display()
 		));
 
 		return;
-	};
-
-	let mut Listed:Vec<String> = Vec::new();
-
-	for Item in Files {
-		match Item.as_str() {
-			Some(Each) => Listed.push(Each.to_string()),
-
-			None => {
-				Out.push(format!(
-					"{}: manifest file entry is not a string",
-					ManifestPath.display()
-				))
-			},
-		}
 	}
 
 	Listed.sort();
@@ -81,8 +74,8 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 	for Relative in &Listed {
 		if !Generated.join(Relative).is_file() {
 			Out.push(format!(
-				"{}: manifest lists missing file {Relative}",
-				ManifestPath.display()
+				"{}: typed emit state lists missing file {Relative}",
+				Store_Path.display()
 			));
 		}
 	}
@@ -91,7 +84,6 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 		Hosted::Walk::FilesAnySkipping::Fn(Generated, &[], &[])
 			.into_iter()
 			.map(|Path| Relative_Text::Fn(Generated, &Path))
-			.filter(|Relative| Relative != ManifestName::Const)
 			.collect();
 
 	Actual.sort();
@@ -100,12 +92,26 @@ pub(in crate::Boundary) fn Fn(Generated:&Path, Out:&mut Vec<String>) {
 		if !Listed.contains(&Relative) {
 			Out.push(format!(
 				"{}: unlisted generated file {Relative}",
-				ManifestPath.display()
+				Store_Path.display()
 			));
 		}
 	}
 }
 
+fn Text_Of(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
+	Row.Values.iter().find_map(|Column| {
+		if Column.Name != Name {
+			return None;
+		}
+
+		match &Column.Value {
+			Store::Derived::Value::Enum::Text(Text) => Some(Text.clone()),
+
+			_ => None,
+		}
+	})
+}
+
 use std::path::Path;
 
-use super::super::{Contract::ManifestName, Report::Relative_Text};
+use super::super::Report::Relative_Text;

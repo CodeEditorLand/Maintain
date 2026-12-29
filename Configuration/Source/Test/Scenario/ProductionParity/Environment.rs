@@ -8,8 +8,15 @@
 //! - `Validate(Map, Extension_Mode) -> Gate`: checks the map against the
 //!   forbidden synthetic/isolation keys and the allowed key set, returning
 //!   `Pass`, the failed check names in check order and each check's boolean.
-//! - `FORBIDDEN` and `ALLOWED`: the closed key vocabulary; the validator reads
-//!   these tables and nothing else.
+//! - `Profile`: the lane vocabulary. `ProductionParity` keeps the original
+//!   `FORBIDDEN`/`ALLOWED` tables unchanged; `Conformance` additionally allows
+//!   `CdpPort`, `DebugREPL` and `DebugREPLPort` for a packaged launch.
+//! - `Build_For(Profile, Workspace, Extension_Root, Mode, Ports)` and
+//!   `Validate_For(Profile, Map, Mode)`: the one owner for both launch
+//!   vocabularies; `Build`/`Validate` are the production-parity wrappers.
+//! - `FORBIDDEN`, `ALLOWED`, `CONFORMANCE_FORBIDDEN` and `CONFORMANCE_ALLOWED`:
+//!   the closed key vocabularies; the validator reads these tables and nothing
+//!   else.
 //! - `MUST` stay dependency-free (`std` only) so the contract can be tested
 //!   against the Node `validateLaunchEnvironment` selftest from an extracted
 //!   harness.
@@ -40,6 +47,59 @@ pub const FORBIDDEN:[&str; 15] = [
 /// Environment keys the parity lane may forward.
 pub const ALLOWED:[&str; 2] = ["Open", "Lodge"];
 
+/// Launch profile selecting the closed environment vocabulary.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Profile {
+	/// Production-parity lane: only `Open` and `Lodge`.
+	ProductionParity,
+
+	/// Packaged conformance lane: adds the loopback CDP and DebugREPL keys.
+	Conformance,
+}
+
+impl Profile {
+	/// Stable profile label recorded in reports.
+	pub fn Label(&self) -> &'static str {
+		match self {
+			Self::ProductionParity => "production-parity",
+
+			Self::Conformance => "conformance",
+		}
+	}
+}
+
+/// Environment keys the conformance lane may forward.
+pub const CONFORMANCE_ALLOWED:[&str; 5] =
+	["Open", "Lodge", "CdpPort", "DebugREPL", "DebugREPLPort"];
+
+/// Environment keys forbidden in the conformance lane: the parity list minus
+/// the two conformance-allowed DebugREPL keys.
+pub const CONFORMANCE_FORBIDDEN:[&str; 13] = [
+	"Smoke",
+	"VSCODE_SMOKE_TEST_DRIVER",
+	"USER_DATA_PATH",
+	"LAND_TAURI_DISABLE_LODGE",
+	"MountainSingleInstance",
+	"LandTestMode",
+	"Probe",
+	"DisableExtensions",
+	"Skip",
+	"Extend",
+	"Ship",
+	"VSCODE_TEST",
+	"ELECTRON_RUN_AS_NODE",
+];
+
+/// The two loopback ports a conformance launch leases.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Ports {
+	/// CDP remote-debugging port (`CdpPort`).
+	pub CDP:u16,
+
+	/// DebugREPL TCP port (`DebugREPLPort`).
+	pub REPL:u16,
+}
+
 /// One validation outcome.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Gate {
@@ -62,13 +122,17 @@ pub struct Gate {
 	pub Unexpected_Keys:Vec<String>,
 }
 
-/// Builds the launch environment for one run.
-pub fn Build(
+/// Builds the launch environment for one profile.
+pub fn Build_For(
+	Lane:Profile,
+
 	Workspace_Path:&str,
 
 	Extension_Root:Option<&str>,
 
 	Extension_Mode:&str,
+
+	Port_Assignment:Option<Ports>,
 ) -> Result<BTreeMap<String, String>, String> {
 	if Workspace_Path.is_empty() {
 		return Err(String::from("workspacePath is required"));
@@ -93,26 +157,81 @@ pub fn Build(
 		Environment.insert(String::from("Lodge"), Root.to_string());
 	}
 
+	if Lane == Profile::Conformance {
+		let Some(Assigned) = Port_Assignment else {
+			return Err(String::from(
+				"conformance profile requires the CDP and DebugREPL ports",
+			));
+		};
+
+		if Assigned.CDP == 0
+			|| Assigned.REPL == 0
+			|| Assigned.CDP == Assigned.REPL
+		{
+			return Err(format!(
+				"invalid conformance ports: cdp={} repl={}",
+				Assigned.CDP, Assigned.REPL
+			));
+		}
+
+		Environment
+			.insert(String::from("CdpPort"), Assigned.CDP.to_string());
+
+		Environment.insert(String::from("DebugREPL"), String::from("1"));
+
+		Environment.insert(
+			String::from("DebugREPLPort"),
+			Assigned.REPL.to_string(),
+		);
+	}
+
 	Ok(Environment)
 }
 
-/// Validates one launch environment against the closed key vocabulary.
-pub fn Validate(
+/// Builds the production-parity launch environment.
+pub fn Build(
+	Workspace_Path:&str,
+
+	Extension_Root:Option<&str>,
+
+	Extension_Mode:&str,
+) -> Result<BTreeMap<String, String>, String> {
+	Build_For(
+		Profile::ProductionParity,
+		Workspace_Path,
+		Extension_Root,
+		Extension_Mode,
+		None,
+	)
+}
+
+/// Validates one launch environment against the profile's closed vocabulary.
+pub fn Validate_For(
+	Lane:Profile,
+
 	Environment:&BTreeMap<String, String>,
 
 	Extension_Mode:&str,
 ) -> Gate {
+	let (Allowed, Forbidden):(&[&str], &[&str]) = match Lane {
+		Profile::ProductionParity => (&ALLOWED[..], &FORBIDDEN[..]),
+
+		Profile::Conformance => {
+			(&CONFORMANCE_ALLOWED[..], &CONFORMANCE_FORBIDDEN[..])
+		},
+	};
+
 	let Keys:Vec<String> = Environment.keys().cloned().collect();
 
 	let Forbidden_Present:Vec<String> = Keys
 		.iter()
-		.filter(|Key| FORBIDDEN.contains(&Key.as_str()))
+		.filter(|Key| Forbidden.contains(&Key.as_str()))
 		.cloned()
 		.collect();
 
 	let Unexpected:Vec<String> = Keys
 		.iter()
-		.filter(|Key| !ALLOWED.contains(&Key.as_str()))
+		.filter(|Key| !Allowed.contains(&Key.as_str()))
 		.cloned()
 		.collect();
 
@@ -174,6 +293,34 @@ pub fn Validate(
 		!Has("LAND_TAURI_DISABLE_LODGE"),
 	));
 
+	if Lane == Profile::Conformance {
+		let Numeric_Port = |Name:&str| {
+			Environment
+				.get(Name)
+				.and_then(|Value| Value.parse::<u16>().ok())
+				.map(|Value| Value > 0)
+				.unwrap_or(false)
+		};
+
+		Checks
+			.push((String::from("cdpPortConfigured"), Numeric_Port("CdpPort")));
+
+		Checks.push((
+			String::from("debugReplEnabled"),
+			Environment.get("DebugREPL").map(String::as_str) == Some("1"),
+		));
+
+		Checks.push((
+			String::from("debugReplPortConfigured"),
+			Numeric_Port("DebugREPLPort"),
+		));
+
+		Checks.push((
+			String::from("portsDistinct"),
+			Environment.get("CdpPort") != Environment.get("DebugREPLPort"),
+		));
+	}
+
 	let Failed:Vec<String> = Checks
 		.iter()
 		.filter(|(_, Pass)| !*Pass)
@@ -193,6 +340,15 @@ pub fn Validate(
 
 		Unexpected_Keys:Unexpected,
 	}
+}
+
+/// Validates the production-parity launch environment.
+pub fn Validate(
+	Environment:&BTreeMap<String, String>,
+
+	Extension_Mode:&str,
+) -> Gate {
+	Validate_For(Profile::ProductionParity, Environment, Extension_Mode)
 }
 
 use std::collections::BTreeMap;

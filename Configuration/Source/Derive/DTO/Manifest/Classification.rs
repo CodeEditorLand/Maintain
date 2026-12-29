@@ -1,16 +1,21 @@
-//! # Derive::DTO::Manifest::Classification: The Mountain classification manifest.
+//! # Derive::DTO::Manifest::Classification: The typed Mountain classification manifest.
 //!
 //! ## Contract
 //!
-//! - `Struct`: The Mountain classification manifest.
+//! - `Struct`: The Mountain classification manifest built from the typed
+//!   classification tables.
+//! - `Schema`: The manifest schema version.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared
 //!   contract.
 
+/// The manifest schema version.
+pub const Schema:u32 = 1;
+
 /// The Mountain classification manifest.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Struct {
 	/// Manifest schema version.
 	pub Schema:u32,
@@ -24,8 +29,6 @@ pub struct Struct {
 	/// Internal state/config serde types that stay authored.
 	pub Allow:Vec<Allow>,
 }
-
-use serde::Deserialize;
 
 use crate::Derive::DTO::Manifest::{
 	Allow::Struct as Allow,

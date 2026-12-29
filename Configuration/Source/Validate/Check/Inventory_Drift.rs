@@ -22,11 +22,13 @@
 //!     declaration; Common rows absent from the policy rows are reported as
 //!     warnings.
 //!   - `effect-claims`: generated Mountain `EffectClaims.rs` rows and the
-//!     `EffectClaimCount` pin must equal `effectClaims.json`.
+//!     `EffectClaimCount` pin must equal the typed
+//!     `Store::Upstream::EffectClaim` rows in `Target/Knowledge.redb`.
 //!   - `asset-tables`: generated `Asset/Tables.rs` MIME rows must equal
 //!     `Substrate/Hosted/Source/MIME/FromExtension.rs` `ROWS`, and generated
 //!     `Sky/Source/Generated/Asset/Themes.ts` rows must equal the theme
-//!     contributions in `contributions.json`.
+//!     contributions in the typed `Store::Upstream::Contribution` rows in
+//!     `Target/Knowledge.redb`.
 //!   - `directory-fence`: hand-written directory skip lists are compared with
 //!     the shared `Runtime/Walk/Skip` fence; drift is a warning so the
 //!     duplicate lists can be retired in favour of the shared owner.
@@ -40,8 +42,10 @@
 //!
 //! ## Limits
 //!
-//! - `schemas.json` is not parsed whole (105 MB); SCM history proxies are
-//!   checked against the generated reverse route facts derived from it.
+//! - SCM history proxies are checked against the generated reverse route facts
+//!   in `ReversePolicy.ts` (derived from the typed `Store::Contract::Proxy` and
+//!   `Store::Contract::Schema` rows in `Target/Knowledge.redb`), not against a
+//!   raw schema table.
 //! - Generated table digests are not recomputed; row sets are compared.
 //! - The handler helper allowlist `Derive::Handler::Extract::Contract::Skip` is
 //!   an authored decomposition list, not a fact projection, and is not
@@ -1080,5 +1084,5 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::Validate::{
 	Options,
 	Report,
-	Repository::{Read_JSON, Read_Text},
+	Repository::Read_Text,
 };

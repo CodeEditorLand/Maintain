@@ -1,12 +1,18 @@
 # Packaged conformance: Prettier format-once.
 #
-# Attach-only CDP scenario over the read-only `editors`, `statusbar` and
-# `dom-ids` observers. The packaged run seeds an unformatted workspace file
-# (`const  value=1`), invokes `editor.action.formatDocument` and then runs this
-# scenario: the active editor text must be exactly the formatted result, the
-# unformatted spelling must be gone, the Prettier status item must still be
-# exactly one and the DOM ids must stay unique. No step launches a process.
-#   Maintain Test --Scenario conformance-prettier-format-once --Output <report.json>
+# Self-contained packaged lifecycle through the shared Maintain Test/Scenario
+# owners: creates a run-scoped workspace fixture seeded with the unformatted
+# `const  value=1`, snapshots the real user extensions (including Prettier) into
+# the Lodge snapshot root,
+# launches the packaged Mountain app through Adapter::Packaged::Launch, opens
+# the fixture file through the real `vscode.open` command, invokes
+# `editor.action.formatDocument`, then polls the read-only `editors`,
+# `statusbar` and `dom-ids` observers until the typed assertions hold: the
+# active editor text is exactly the formatted result, the unformatted spelling
+# is gone, the Prettier status item is still exactly one and the DOM ids stay
+# unique. The owned process is stopped before the workspace and snapshot are
+# removed.
+#   Maintain Test --Scenario conformance-prettier-format-once --Scenario-Argument package_directory=<pkg> --Output <report.json>
 
 Schema = "land.scenario-runner.scenario/1"
 ID = "conformance-prettier-format-once"
@@ -19,25 +25,60 @@ lane = "conformance"
 mode = "packaged"
 profile = "production-parity"
 require_real_prettier = "true"
-post_hold_command = "Maintain Test --Scenario conformance-prettier-format-once --Output <report.json>"
+post_hold_command = "Maintain Test --Scenario conformance-prettier-format-once --Scenario-Argument package_directory=<pkg> --Output <report.json>"
+
+[[Steps]]
+ID = "fixture-workspace"
+Area = "fixture"
+Title = "Create the run-scoped workspace fixture seeded with the unformatted source"
+Action = "fixture-workspace"
+Arguments = { name = "workspace", modified_file = "src/app.js", modified_content = "const  value=1\n" }
+
+[[Steps]]
+ID = "extension-fixture"
+Area = "fixture"
+Title = "Snapshot the real extensions (including Prettier) into the Lodge snapshot root"
+Action = "extension-fixture"
+Arguments = { stage = "false", name = "extension-fixture", observation = "extension-fixture" }
+
+[[Steps]]
+ID = "launch"
+Area = "launch"
+Title = "Launch the packaged Mountain app on the fixture workspace with the Lodge extension snapshot"
+Action = "packaged-launch"
+Arguments = { name = "packaged-mountain", extension_mode = "snapshot", observation = "launch", assertions = '[{"id":"launch.executed","kind":"equal","path":"launchExecuted","expected":true},{"id":"launch.process-id","kind":"numeric-bounds","path":"processID","minimum":1},{"id":"launch.extension-root","kind":"exists","path":"extensionRoot"}]' }
+
+[[Steps]]
+ID = "open"
+Area = "editors"
+Title = "Open the seeded fixture file through the real vscode.open command"
+Action = "workbench-command"
+Arguments = { command = "vscode.open", workspace_file = "src/app.js", name = "open", timeout_ms = "15000", assertions = '[{"id":"open.command.ok","kind":"equal","path":"ok","expected":true}]' }
+
+[[Steps]]
+ID = "format"
+Area = "editors"
+Title = "Invoke editor.action.formatDocument through the real workbench command path"
+Action = "workbench-command"
+Arguments = { command = "editor.action.formatDocument", name = "format", timeout_ms = "15000", assertions = '[{"id":"format.command.ok","kind":"equal","path":"ok","expected":true}]' }
 
 [[Steps]]
 ID = "editors"
 Area = "editors"
 Title = "Active editor holds exactly the formatted text once"
 Action = "observe"
-Arguments = { observer = "editors", name = "editors", ready_path = "activeUri", assertions = '[{"id":"editors.format.exact-text","kind":"equal","path":"activeText","expected":"const value = 1;\n"},{"id":"editors.format.unformatted-gone","kind":"predicate","path":"activeText","operator":"not-contains","operand":"const  value=1"},{"id":"editors.format.marker-once","kind":"predicate","path":"activeText","operator":"occurs-once","operand":"const value = 1;"},{"id":"editors.format.version-exists","kind":"exists","path":"activeVersionId"},{"id":"editors.format.editor-count","kind":"numeric-bounds","path":"editorCount","minimum":1}]' }
+Arguments = { observer = "editors", name = "editors", ready_when = "assertions", ready_timeout_ms = "30000", assertions = '[{"id":"editors.format.exact-text","kind":"equal","path":"activeText","expected":"const value = 1;\n"},{"id":"editors.format.unformatted-gone","kind":"predicate","path":"activeText","operator":"not-contains","operand":"const  value=1"},{"id":"editors.format.marker-once","kind":"predicate","path":"activeText","operator":"occurs-once","operand":"const value = 1;"},{"id":"editors.format.version-exists","kind":"exists","path":"activeVersionId"},{"id":"editors.format.editor-count","kind":"numeric-bounds","path":"editorCount","minimum":1}]' }
 
 [[Steps]]
 ID = "statusbar"
 Area = "statusbar"
 Title = "Prettier status item is still exactly one after formatting"
 Action = "observe"
-Arguments = { observer = "statusbar", name = "statusbar", ready_path = "entries", assertions = '[{"id":"statusbar.prettier.exactly-once","kind":"count","path":"entries[id=prettier.status]","expected":1},{"id":"statusbar.prettier.text","kind":"equal","path":"entries[id=prettier.status][0].text","expected":"Prettier"},{"id":"statusbar.prettier.aria","kind":"equal","path":"entries[id=prettier.status][0].ariaLabelNormalized","expected":"check Prettier"}]' }
+Arguments = { observer = "statusbar", name = "statusbar", ready_when = "assertions", ready_timeout_ms = "20000", assertions = '[{"id":"statusbar.prettier.exactly-once","kind":"count","path":"entries[id=prettier.status]","expected":1},{"id":"statusbar.prettier.text","kind":"equal","path":"entries[id=prettier.status][0].text","expected":"Prettier"},{"id":"statusbar.prettier.aria","kind":"equal","path":"entries[id=prettier.status][0].ariaLabelNormalized","expected":"check Prettier"}]' }
 
 [[Steps]]
 ID = "dom-ids"
 Area = "dom"
 Title = "Workbench DOM ids are unique"
 Action = "observe"
-Arguments = { observer = "dom-ids", name = "dom-ids", ready_path = "rootPresent", assertions = '[{"id":"dom.root.present","kind":"equal","path":"rootPresent","expected":true},{"id":"dom.ids.unique","kind":"unique","path":"ids"}]' }
+Arguments = { observer = "dom-ids", name = "dom-ids", ready_when = "assertions", ready_timeout_ms = "15000", assertions = '[{"id":"dom.root.present","kind":"equal","path":"rootPresent","expected":true},{"id":"dom.ids.unique","kind":"unique","path":"ids"}]' }

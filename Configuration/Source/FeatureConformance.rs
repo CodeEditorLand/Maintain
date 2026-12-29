@@ -41,9 +41,10 @@
 //!   this module owns conformance classification, omission policy, parity and
 //!   regression decisions.
 //! - Generated outputs are `.config/land/generated/feature-conformance/
-//!   {Report.md,Certificate.json}`; the accepted baseline is
-//!   `Element/Maintain/Configuration/FeatureConformance/ Baseline.json` and
-//!   changes only through `--AcceptBaseline`.
+//!   {Report.md,Certificate.json}`; the accepted baseline is the generated
+//!   typed Rust projection
+//!   `Element/Maintain/Configuration/FeatureConformance/Baseline.rs` compiled
+//!   into `Baseline::Projection` and changes only through `--AcceptBaseline`.
 //! - `Machine::Emit` never writes the baseline; `Gate::Check` never writes.
 
 pub mod Baseline;

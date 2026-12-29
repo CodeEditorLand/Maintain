@@ -4,9 +4,11 @@
 //!
 //! - Declares the adapter children: `REPL` (DebugREPL TCP line client), `HTTP`
 //!   (bounded GET through `reqwest`), `CDP` (Chromium DevTools Protocol over
-//!   `tokio-tungstenite` WebSocket) and `Process` (one-shot command through
+//!   `tokio-tungstenite` WebSocket), `Process` (one-shot command through
 //!   `Hosted::Process`; owned long-lived child through
-//!   `Hosted::Platform::Process`).
+//!   `Hosted::Platform::Process`) and `Packaged` (the packaged Mountain launch
+//!   lifecycle over `Fixture::Lease`, `ProductionParity::Environment` and
+//!   `Process::Owned`).
 //! - Every adapter is a thin transport over an existing owner crate; the
 //!   scenario runner owns orchestration, deadlines and reporting.
 //! - `Playwright`: the Playwright-over-CDP harness stays in the external Node
@@ -23,6 +25,8 @@
 pub mod CDP;
 
 pub mod HTTP;
+
+pub mod Packaged;
 
 pub mod Process;
 

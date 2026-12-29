@@ -1,7 +1,7 @@
 //! # Test::Boundary::Boundary::Element_Boundary_Refuses_All_New_Violations: The Element scan refuses forbidden files, Cargo/npm dependencies, facades
 
 /// The Element scan refuses forbidden files, Cargo/npm dependencies, facades
-/// and missing generated manifests.
+/// and missing typed emit state.
 #[test]
 fn Fn() {
 	let Root = crate::Support::Temp_Root::Fn("violations");
@@ -88,7 +88,7 @@ fn Fn() {
 		Summary
 			.Manifests
 			.iter()
-			.any(|Each| Each.contains("missing .Water_Emit.json")),
+			.any(|Each| Each.contains("missing typed emit state")),
 		"{:?}",
 		Summary.Manifests
 	);

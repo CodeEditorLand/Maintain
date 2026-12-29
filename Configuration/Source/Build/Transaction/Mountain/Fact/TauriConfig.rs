@@ -3,20 +3,22 @@
 //! ## Contract
 //!
 //! - `EmitTauriConfig(&mut Build) -> Result<(), Box<dyn std::error::Error>>`:
-//!   read `../Rest/Generated/Fact/tauriConfig.json` (Rest's compile-time
-//!   reflection of `Element/Mountain/tauri.conf.json`) and write
+//!   read the typed `Store::Upstream::TauriConfig` rows from
+//!   `Target/Knowledge.redb` (Rest's reflection of
+//!   `Element/Mountain/tauri.conf.json`) and write
 //!   `Configuration/Generated/Rest/TauriConfig.rs` with the named consts
 //!   Mountain reads.
-//! - `Fn(At:&Path) -> Result<String, String>`: render that module text; every
-//!   const carries its upstream `<file>:<line>` origin as its doc comment.
-//! - `MUST` keep the upstream values out of this file: only the fact path and
+//! - `Fn(At:&Path) -> Result<String, String>`: render that module text from the
+//!   typed store rows; every const carries its upstream `<file>:<line>` origin
+//!   as its doc comment.
+//! - `MUST` keep the upstream values out of this file: only the store path and
 //!   the key-to-const selectors are literals (mechanism: the join over the
 //!   shared `Common::TauriConfig::Row::Row`).
-//! - `MUST` refuse a missing fact instead of reusing a stale generated file
-//!   (mechanism: `Require_Fact` returns `Err` and `EmitTauriConfig` propagates
-//!   it).
-//! - Refuses a fact file that cannot be read or parsed or a selected key that
-//!   is absent or not a string (mechanism: `Result`).
+//! - `MUST` refuse a missing store or fact instead of reusing a stale generated
+//!   file (mechanism: `Require_Fact` returns `Err` and `EmitTauriConfig`
+//!   propagates it).
+//! - Refuses a store that cannot be read or a selected key that is absent or
+//!   not a string (mechanism: `Result`).
 //!
 //! ## Limits
 //!

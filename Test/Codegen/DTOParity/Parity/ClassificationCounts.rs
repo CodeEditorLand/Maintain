@@ -28,7 +28,7 @@ fn Fn() {
 		assert!(Root.join(&Row.Path).is_file());
 
 		assert!(
-			Seen.insert((Row.Path.clone(), Row.Struct.clone())),
+			Seen.insert((Row.Path.to_string(), Row.Struct.to_string())),
 			"duplicate mapped site: {}::{}",
 			Row.Path,
 			Row.Struct
@@ -47,7 +47,7 @@ fn Fn() {
 		assert!(Root.join(&Row.Path).is_file());
 
 		assert!(
-			Seen.insert((Row.Path.clone(), Row.Struct.clone())),
+			Seen.insert((Row.Path.to_string(), Row.Struct.to_string())),
 			"duplicate pending site: {}::{}",
 			Row.Path,
 			Row.Struct
@@ -62,7 +62,7 @@ fn Fn() {
 		assert!(Root.join(&Row.Path).is_file());
 
 		assert!(
-			Seen.insert((Row.Path.clone(), Row.Struct.clone())),
+			Seen.insert((Row.Path.to_string(), Row.Struct.to_string())),
 			"duplicate allow site: {}::{}",
 			Row.Path,
 			Row.Struct

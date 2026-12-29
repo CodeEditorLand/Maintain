@@ -201,7 +201,7 @@ named arm; a new verb cannot be parsed and then forgotten.
   values or OXC-parsed authored text
 - `--DryRun` prints what the generator would write; `--Check` fails when the
   tree differs from the generated output
-- `Model/Generation.json` is the generator registry: 38 generators and 120
+- `Model/Generation.json` is the generator registry: 37 generators and 116
   outputs owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
   [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; it also records owners, three
   report-mode findings, zero overlaps and the splice allowlist

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Infer::Fn(LandRoot:&Path, Facts:&Store::Upstream::VSCodeProtocol::Fact,
-//!   Policy:&Value) -> Result<Inference, String>`: derives the default wire
+//!   Policy:&Policy::Type) -> Result<Inference, String>`: derives the default wire
 //!   name for every upstream `MainThread*Shape` method from the typed Rest
 //!   protocol rows (`Store::Upstream::VSCodeProtocol`), derives shape-qualified
 //!   ambiguity names from Mountain's accepted wire vocabulary, infers every
@@ -48,9 +48,8 @@ pub const FactsPath:&str = "Target/Knowledge.redb#Upstream.VSCodeProtocol";
 /// One typed protocol method fact row.
 pub type Method_Fact = Store::Upstream::VSCodeProtocolMethod::Type;
 
-/// Authored Cocoon protocol policy path relative to the Land root.
-pub const PolicyPath:&str =
-	"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json";
+/// Typed authored protocol policy owner path relative to the Land root.
+pub const PolicyPath:&str = super::MainThreadProtocol::Policy::Path;
 
 /// Where one derived or authored wire name came from.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -870,27 +869,14 @@ pub fn DeriveAmbiguousNames(
 /// decorations, so literal presence alone cannot distinguish SCM shapes from
 /// other shapes sharing a bare method name.
 pub fn DeriveSCMSurfaces(
-	_Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
-
-	_Index:&MountainIndex,
-
-	Policy:&Value,
+	Policy:&ProtocolPolicy::Type,
 ) -> BTreeSet<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
-
-	if let Some(Rows) = Policy
-		.get("WireDerivation")
-		.and_then(|Wire| Wire.get("SCMSurfaces"))
-		.and_then(Value::as_array)
-	{
-		for Row in Rows {
-			if let Some(Shape) = Row.as_str() {
-				Out.insert(Shape.to_string());
-			}
-		}
-	}
-
-	Out
+	Policy
+		.WireDerivation
+		.SCMSurfaces
+		.iter()
+		.map(|Each| (*Each).to_string())
+		.collect()
 }
 
 fn DefaultWire(
@@ -1257,35 +1243,46 @@ fn InferPayload(
 	None
 }
 
-fn PayloadEquals(Authored:&Value, Derived:&Value) -> bool {
-	let AuthoredKind =
-		Authored.get("Kind").and_then(Value::as_str).unwrap_or("Positional");
-
+fn PayloadEquals(Authored:&ProtocolPolicy::PayloadShape, Derived:&Value) -> bool {
 	let DerivedKind =
 		Derived.get("Kind").and_then(Value::as_str).unwrap_or("Positional");
 
-	if AuthoredKind != DerivedKind {
-		return false;
-	}
+	match (&Authored.Kind, DerivedKind) {
+		(ProtocolPolicy::PayloadKind::Object(Fields), "Object") => {
+			let Some(DerivedFields) =
+				Derived.get("Fields").and_then(Value::as_object)
+			else {
+				return false;
+			};
 
-	match AuthoredKind {
-		"Object" => {
-			Authored.get("Fields").cloned().unwrap_or_else(|| json!({}))
-				== Derived.get("Fields").cloned().unwrap_or_else(|| json!({}))
+			if Fields.len() != DerivedFields.len() {
+				return false;
+			}
+
+			Fields.iter().all(|(Field, Index)| {
+				DerivedFields.get(*Field).and_then(Value::as_u64)
+					== Some(*Index as u64)
+			})
 		},
 
-		"ChatBuffers" => {
-			Authored.get("ArgumentIndex") == Derived.get("ArgumentIndex")
+		(ProtocolPolicy::PayloadKind::ChatBuffers(Index), "ChatBuffers") => {
+			Derived.get("ArgumentIndex").and_then(Value::as_u64)
+				== Some(*Index as u64)
 		},
 
-		_ => true,
+		(
+			ProtocolPolicy::PayloadKind::ShowTextDocument,
+			"ShowTextDocument",
+		) => true,
+
+		(ProtocolPolicy::PayloadKind::Positional, "Positional") => true,
+
+		_ => false,
 	}
 }
 
 fn ProvenancePath(Key:&str, Kind:&str) -> String {
-	format!(
-		"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json#{Kind}.{Key}"
-	)
+	format!("{}#{Kind}.{Key}", ProtocolPolicy::Path)
 }
 
 /// Infer the wire, payload and ambiguity policy and validate authored
@@ -1302,7 +1299,7 @@ pub fn Infer(
 
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 
-	Policy:&Value,
+	Policy:&ProtocolPolicy::Type,
 ) -> Result<Inference, String> {
 	let Index = ReadMountain(LandRoot)?;
 
@@ -1313,7 +1310,7 @@ pub fn Infer(
 pub fn InferWithIndex(
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 
-	Policy:&Value,
+	Policy:&ProtocolPolicy::Type,
 
 	Index:&MountainIndex,
 ) -> Result<Inference, String> {
@@ -1335,17 +1332,17 @@ pub fn InferWithIndex(
 		}
 	}
 
-	let Wire = Policy.get("WireDerivation").cloned().unwrap_or(Value::Null);
+	let Wire = &Policy.WireDerivation;
 
-	let WireOverrides = Wire.get("WireOverrides").and_then(Value::as_object);
+	let WireOverrides = Wire.WireOverrides;
 
-	let LegacyWireRows = Wire.get("LegacyWireRows").and_then(Value::as_object);
+	let LegacyWireRows = Wire.LegacyWireRows;
 
-	let PayloadPolicy = Policy.get("PayloadShapes").and_then(Value::as_object);
+	let PayloadPolicy = Policy.PayloadShapes;
 
 	let Ambiguous = DeriveAmbiguousNames(&Upstream, Index);
 
-	let SCMSurfaces = DeriveSCMSurfaces(&Upstream, Index, Policy);
+	let SCMSurfaces = DeriveSCMSurfaces(Policy);
 
 	let AllShapeMethods = ShapeMethods(&Upstream);
 
@@ -1366,24 +1363,15 @@ pub fn InferWithIndex(
 			&SCMSurfaces,
 		);
 
-		let Authored = WireOverrides.and_then(|Rows| Rows.get(Key));
+		let Authored = WireOverrides.iter().find(|Row| Row.Key == Key.as_str());
 
 		if let Some(Override) = Authored {
-			let WireName = Override
-				.get("Wire")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
+			let WireName = Override.Wire.to_string();
 
-			let Reason = Override
-				.get("Reason")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
+			let Reason = Override.Reason.to_string();
 
 			let Provenance = Override
-				.get("Provenance")
-				.and_then(Value::as_str)
+				.Provenance
 				.map(str::to_string)
 				.unwrap_or_else(|| ProvenancePath(Key, "WireOverrides"));
 
@@ -1442,11 +1430,7 @@ pub fn InferWithIndex(
 					Key:Key.clone(),
 					Kind:"WireOverride".to_string(),
 					Value:WireName.clone(),
-					Reason:Override
-						.get("Reason")
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
+					Reason:Override.Reason.to_string(),
 					Provenance:ProvenancePath(Key, "WireOverrides"),
 				});
 			}
@@ -1478,75 +1462,56 @@ pub fn InferWithIndex(
 		}
 	}
 
-	if let Some(Rows) = WireOverrides {
-		for Key in Rows.keys() {
-			if !Upstream.contains_key(Key) {
-				Result.Errors.push(format!(
-					"WireOverrides.{Key}: method is not declared in upstream MainThread facts; move it to LegacyWireRows or remove it"
-				));
-			}
+	for Row in WireOverrides.iter() {
+		let Key = Row.Key;
 
-			if Rows
-				.get(Key)
-				.and_then(|Row| Row.get("Legacy"))
-				.and_then(Value::as_bool)
-				== Some(true)
-			{
-				Result.Errors.push(format!(
-					"WireOverrides.{Key}: Legacy belongs in LegacyWireRows, not WireOverrides"
-				));
-			}
+		if !Upstream.contains_key(Key) {
+			Result.Errors.push(format!(
+				"WireOverrides.{Key}: method is not declared in upstream MainThread facts; move it to LegacyWireRows or remove it"
+			));
 		}
 	}
 
-	if let Some(Rows) = LegacyWireRows {
-		for (Key, Row) in Rows {
-			if Upstream.contains_key(Key) {
-				Result.Errors.push(format!(
-					"LegacyWireRows.{Key}: method is now declared upstream; move it to WireOverrides or remove it"
-				));
-			}
+	for Row in LegacyWireRows.iter() {
+		let Key = Row.Key;
 
-			let WireName = Row
-				.get("Wire")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
-
-			let Reason = Row
-				.get("Reason")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
-
-			if WireName.is_empty() {
-				Result.Errors.push(format!(
-					"LegacyWireRows.{Key}: Wire must be a non-empty string"
-				));
-			}
-
-			if !WireName.is_empty() && !Index.Literals.contains_key(&WireName) {
-				Result.Errors.push(format!(
-					"LegacyWireRows.{Key}: stale legacy wire {WireName}; no Mountain customer accepts it"
-				));
-			}
-
-			if Reason.is_empty() {
-				Result.Errors.push(format!(
-					"LegacyWireRows.{Key}: legacy exception needs a Reason"
-				));
-			}
-
-			Result.WireByKey.insert(Key.clone(), WireName.clone());
-
-			Result.Exceptions.push(Exception {
-				Key:Key.clone(),
-				Kind:"LegacyWire".to_string(),
-				Value:WireName,
-				Reason,
-				Provenance:ProvenancePath(Key, "LegacyWireRows"),
-			});
+		if Upstream.contains_key(Key) {
+			Result.Errors.push(format!(
+				"LegacyWireRows.{Key}: method is now declared upstream; move it to WireOverrides or remove it"
+			));
 		}
+
+		let WireName = Row.Wire.to_string();
+
+		let Reason = Row.Reason.to_string();
+
+		if WireName.is_empty() {
+			Result.Errors.push(format!(
+				"LegacyWireRows.{Key}: Wire must be a non-empty string"
+			));
+		}
+
+		if !WireName.is_empty() && !Index.Literals.contains_key(&WireName) {
+			Result.Errors.push(format!(
+				"LegacyWireRows.{Key}: stale legacy wire {WireName}; no Mountain customer accepts it"
+			));
+		}
+
+		if Reason.is_empty() {
+			Result.Errors.push(format!(
+				"LegacyWireRows.{Key}: legacy exception needs a Reason"
+			));
+		}
+
+		Result.WireByKey.insert(Key.to_string(), WireName.clone());
+
+		Result.Exceptions.push(Exception {
+			Key:Key.to_string(),
+			Kind:"LegacyWire".to_string(),
+			Value:WireName,
+			Reason,
+			Provenance:ProvenancePath(Key, "LegacyWireRows"),
+		});
 	}
 
 	Result.AmbiguousNames = Ambiguous;
@@ -1578,23 +1543,21 @@ pub fn InferWithIndex(
 		}
 	}
 
-	if let Some(Rows) = Wire.get("AmbiguousNames").and_then(Value::as_array) {
-		for Row in Rows {
-			if let Some(Name) = Row.as_str() {
-				let Known = Upstream.values().any(|(_, Method, _)| {
-					Method.strip_prefix('$').unwrap_or(Method) == Name
-				});
+	for Name in Wire.AmbiguousNames.iter() {
+		let Name = *Name;
 
-				if !Known {
-					Result.Errors.push(format!(
-						"AmbiguousNames.{Name}: stale name; no upstream MainThread method has that bare name"
-					));
-				} else if !Result.AmbiguousNames.contains(Name) {
-					Result.Findings.push(format!(
-						"AmbiguousNames.{Name}: redundant; no non-overridden method needs shape qualification"
-					));
-				}
-			}
+		let Known = Upstream.values().any(|(_, Method, _)| {
+			Method.strip_prefix('$').unwrap_or(Method) == Name
+		});
+
+		if !Known {
+			Result.Errors.push(format!(
+				"AmbiguousNames.{Name}: stale name; no upstream MainThread method has that bare name"
+			));
+		} else if !Result.AmbiguousNames.contains(Name) {
+			Result.Findings.push(format!(
+				"AmbiguousNames.{Name}: redundant; no non-overridden method needs shape qualification"
+			));
 		}
 	}
 
@@ -1604,196 +1567,186 @@ pub fn InferWithIndex(
 
 	let mut LegacyPayloadByMethod:BTreeMap<String, Value> = BTreeMap::new();
 
-	if let Some(Rows) = PayloadPolicy {
-		for (Key, Mapping) in Rows {
-			let IsLegacy =
-				Mapping.get("Legacy").and_then(Value::as_bool).unwrap_or(false);
+	for Mapping in PayloadPolicy.iter() {
+		let Key = Mapping.Method;
 
-			let Reason = Mapping
-				.get("Reason")
-				.and_then(Value::as_str)
-				.unwrap_or("")
-				.to_string();
+		let IsLegacy = Mapping.Legacy;
 
-			let Provenance = Mapping
-				.get("Provenance")
-				.and_then(Value::as_str)
+		let Reason = Mapping.Reason.to_string();
+
+		let Provenance = Mapping
+			.Provenance
 				.map(str::to_string)
 				.unwrap_or_else(|| ProvenancePath(Key, "PayloadShapes"));
 
-			if Reason.is_empty() {
+		let Kind = match &Mapping.Kind {
+			ProtocolPolicy::PayloadKind::Positional => "Positional",
+
+			ProtocolPolicy::PayloadKind::Object(_) => "Object",
+
+			ProtocolPolicy::PayloadKind::ShowTextDocument => "ShowTextDocument",
+
+			ProtocolPolicy::PayloadKind::ChatBuffers(_) => "ChatBuffers",
+		};
+
+		if Reason.is_empty() {
+			Result.Errors.push(format!(
+				"PayloadShapes.{Key}: exception needs a Reason"
+			));
+		}
+
+		if IsLegacy {
+			let AliasOf = Mapping.AliasOf.to_string();
+
+			let Some((_, MethodKey, Fact)) = Upstream.get(&AliasOf) else {
 				Result.Errors.push(format!(
-					"PayloadShapes.{Key}: exception needs a Reason"
-				));
-			}
-
-			if IsLegacy {
-				let AliasOf = Mapping
-					.get("AliasOf")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string();
-
-				let Some((_, MethodKey, Fact)) = Upstream.get(&AliasOf) else {
-					Result.Errors.push(format!(
-						"PayloadShapes.{Key}: Legacy payload mapping needs AliasOf naming an upstream key, got {AliasOf}"
-					));
-
-					continue;
-				};
-
-				let MethodKey =
-					Key.rsplit('/').next().unwrap_or(Key).to_string();
-
-				let Clean = CleanPayload(
-					Key,
-					Mapping,
-					&Params(Fact),
-					&mut Result.Errors,
-				);
-
-				let DerivedAlias =
-					Result.WireByKey.get(&AliasOf).cloned().and_then(|Wire| {
-						LegacyRowsWire(LegacyWireRows, &MethodKey)
-							.filter(|LegacyWire| LegacyWire == &Wire)
-							.map(|_| AliasOf.clone())
-					});
-
-				if let Some(Clean) = Clean {
-					LegacyPayloadByMethod
-						.insert(MethodKey.clone(), Clean.clone());
-
-					PayloadByMethod.insert(MethodKey.clone(), Clean);
-
-					if DerivedAlias.as_deref() == Some(AliasOf.as_str()) {
-						Result.PayloadOrigins.insert(
-							Key.clone(),
-							PayloadOrigin::Derived {
-								Evidence:format!("wire-alias:{AliasOf}->{Key}"),
-							},
-						);
-
-						Result
-							.LegacyPayloadAliases
-							.insert(Key.clone(), AliasOf.clone());
-
-						Result.InferredPayloadCount += 1;
-					} else {
-						Result.PayloadOrigins.insert(
-							Key.clone(),
-							PayloadOrigin::Authored {
-								Reason:Reason.clone(),
-								Provenance:Provenance.clone(),
-							},
-						);
-
-						Result.AuthoredPayloadCount += 1;
-
-						Result.Exceptions.push(Exception {
-							Key:Key.clone(),
-							Kind:"PayloadShape".to_string(),
-							Value:Mapping
-								.get("Kind")
-								.and_then(Value::as_str)
-								.unwrap_or("")
-								.to_string(),
-							Reason,
-							Provenance,
-						});
-					}
-				}
-
-				continue;
-			}
-
-			let Targets:Vec<String> = if Key.contains('/') {
-				if Upstream.contains_key(Key) {
-					vec![Key.clone()]
-				} else {
-					Vec::new()
-				}
-			} else {
-				Upstream
-					.keys()
-					.filter(|Candidate| Candidate.ends_with(&format!("/{Key}")))
-					.cloned()
-					.collect()
-			};
-
-			if Targets.is_empty() {
-				Result.Errors.push(format!(
-					"PayloadShapes.{Key}: stale payload mapping; no upstream MainThread method matches"
+					"PayloadShapes.{Key}: Legacy payload mapping needs AliasOf naming an upstream key, got {AliasOf}"
 				));
 
 				continue;
-			}
-
-			if Targets.len() > 1 {
-				Result.Errors.push(format!(
-					"PayloadShapes.{Key}: ambiguous bare method matches {}; use a shape-qualified key",
-
-					Targets.join(", ")
-				));
-
-				continue;
-			}
-
-			let TargetKey = &Targets[0];
-
-			let Some((Shape, MethodKey, Fact)) = Upstream.get(TargetKey) else {
-				continue;
 			};
 
-			let Some(Clean) =
-				CleanPayload(Key, Mapping, &Params(Fact), &mut Result.Errors)
-			else {
-				continue;
-			};
+			let MethodKey = Key.rsplit('/').next().unwrap_or(Key).to_string();
 
-			let Derived = InferPayload(Shape, MethodKey, Fact, Index);
+			let Clean = CleanPayload(
+				Key,
+				Mapping,
+				&Params(Fact),
+				&mut Result.Errors,
+			);
 
-			let DerivedMatches = Derived
-				.as_ref()
-				.map(|(Value_, _)| PayloadEquals(Mapping, Value_))
-				.unwrap_or(false);
+			let DerivedAlias =
+				Result.WireByKey.get(&AliasOf).cloned().and_then(|Wire| {
+					LegacyRowsWire(LegacyWireRows, &MethodKey)
+						.filter(|LegacyWire| LegacyWire == &Wire)
+						.map(|_| AliasOf.clone())
+				});
 
-			if DerivedMatches {
-				if let Some((_, Evidence)) = Derived {
+			if let Some(Clean) = Clean {
+				LegacyPayloadByMethod.insert(MethodKey.clone(), Clean.clone());
+
+				PayloadByMethod.insert(MethodKey.clone(), Clean);
+
+				if DerivedAlias.as_deref() == Some(AliasOf.as_str()) {
 					Result.PayloadOrigins.insert(
-						Key.clone(),
-						PayloadOrigin::Derived { Evidence },
+						Key.to_string(),
+						PayloadOrigin::Derived {
+							Evidence:format!("wire-alias:{AliasOf}->{Key}"),
+						},
 					);
 
+					Result
+						.LegacyPayloadAliases
+						.insert(Key.to_string(), AliasOf.clone());
+
 					Result.InferredPayloadCount += 1;
+				} else {
+					Result.PayloadOrigins.insert(
+						Key.to_string(),
+						PayloadOrigin::Authored {
+							Reason:Reason.clone(),
+							Provenance:Provenance.clone(),
+						},
+					);
+
+					Result.AuthoredPayloadCount += 1;
+
+					Result.Exceptions.push(Exception {
+						Key:Key.to_string(),
+						Kind:"PayloadShape".to_string(),
+						Value:Kind.to_string(),
+						Reason,
+						Provenance,
+					});
 				}
-			} else {
-				Result.PayloadOrigins.insert(
-					Key.clone(),
-					PayloadOrigin::Authored {
-						Reason:Reason.clone(),
-						Provenance:Provenance.clone(),
-					},
-				);
-
-				Result.AuthoredPayloadCount += 1;
-
-				Result.Exceptions.push(Exception {
-					Key:Key.clone(),
-					Kind:"PayloadShape".to_string(),
-					Value:Mapping
-						.get("Kind")
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string(),
-					Reason,
-					Provenance,
-				});
 			}
 
-			PayloadByKey.insert(TargetKey.clone(), Clean.clone());
-
-			PayloadByMethod.insert(MethodKey.clone(), Clean);
+			continue;
 		}
+
+		let Targets:Vec<String> = if Key.contains('/') {
+			if Upstream.contains_key(Key) {
+				vec![Key.to_string()]
+			} else {
+				Vec::new()
+			}
+		} else {
+			Upstream
+				.keys()
+				.filter(|Candidate| Candidate.ends_with(&format!("/{Key}")))
+				.cloned()
+				.collect()
+		};
+
+		if Targets.is_empty() {
+			Result.Errors.push(format!(
+				"PayloadShapes.{Key}: stale payload mapping; no upstream MainThread method matches"
+			));
+
+			continue;
+		}
+
+		if Targets.len() > 1 {
+			Result.Errors.push(format!(
+				"PayloadShapes.{Key}: ambiguous bare method matches {}; use a shape-qualified key",
+
+				Targets.join(", ")
+			));
+
+			continue;
+		}
+
+		let TargetKey = &Targets[0];
+
+		let Some((Shape, MethodKey, Fact)) = Upstream.get(TargetKey) else {
+			continue;
+		};
+
+		let Some(Clean) =
+			CleanPayload(Key, Mapping, &Params(Fact), &mut Result.Errors)
+		else {
+			continue;
+		};
+
+		let Derived = InferPayload(Shape, MethodKey, Fact, Index);
+
+		let DerivedMatches = Derived
+			.as_ref()
+			.map(|(Value_, _)| PayloadEquals(Mapping, Value_))
+			.unwrap_or(false);
+
+		if DerivedMatches {
+			if let Some((_, Evidence)) = Derived {
+				Result.PayloadOrigins.insert(
+					Key.to_string(),
+					PayloadOrigin::Derived { Evidence },
+				);
+
+				Result.InferredPayloadCount += 1;
+			}
+		} else {
+			Result.PayloadOrigins.insert(
+				Key.to_string(),
+				PayloadOrigin::Authored {
+					Reason:Reason.clone(),
+					Provenance:Provenance.clone(),
+				},
+			);
+
+			Result.AuthoredPayloadCount += 1;
+
+			Result.Exceptions.push(Exception {
+				Key:Key.to_string(),
+				Kind:"PayloadShape".to_string(),
+				Value:Kind.to_string(),
+				Reason,
+				Provenance,
+			});
+		}
+
+		PayloadByKey.insert(TargetKey.clone(), Clean.clone());
+
+		PayloadByMethod.insert(MethodKey.clone(), Clean);
 	}
 
 	for (Key, (Shape, Method, Fact)) in &Upstream {
@@ -1840,260 +1793,207 @@ pub fn InferWithIndex(
 fn Validate_Ownership_Policy(
 	Upstream:&BTreeMap<String, (String, String, Method_Fact)>,
 
-	Policy:&Value,
+	Policy:&ProtocolPolicy::Type,
 
 	Result:&mut Inference,
 ) {
-	let Some(Ownership) = Policy.get("Ownership") else {
-		return;
-	};
+	let Ownership = &Policy.Ownership;
 
-	let Some(Section) = Ownership.as_object() else {
-		Result.Errors.push(
-			"Ownership: must be an object with Exceptions, RefreshRoutes and RawMethodContracts"
-				.to_string(),
+	for Row in Ownership.Exceptions.iter() {
+		let Key = Row.Key;
+
+		let Provenance = format!(
+			"{}#Ownership.Exceptions.{Key}",
+			ProtocolPolicy::Path
 		);
 
-		return;
-	};
-
-	for Key in Section.keys() {
-		if !matches!(
-			Key.as_str(),
-			"Exceptions" | "RefreshRoutes" | "RawMethodContracts"
-		) {
+		if !Upstream.contains_key(Key) {
 			Result.Errors.push(format!(
-				"Ownership.{Key}: unknown section; expected Exceptions, RefreshRoutes or RawMethodContracts"
+				"Ownership.Exceptions.{Key}: stale exception; no upstream MainThread method matches"
+			));
+
+			continue;
+		}
+
+		let Owner = Row.Owner;
+
+		let Reason = Row.Reason;
+
+		if !matches!(Owner, "StockRenderer" | "Mountain" | "Split") {
+			Result.Errors.push(format!(
+				"Ownership.Exceptions.{Key}: Owner must be StockRenderer, Mountain or Split"
 			));
 		}
+
+		if Reason.is_empty() {
+			Result.Errors.push(format!(
+				"Ownership.Exceptions.{Key}: exception needs a Reason"
+			));
+		}
+
+		if Owner == "Split" && Row.SideEffect != Some("NonOverlapping") {
+			Result.Errors.push(format!(
+				"Ownership.Exceptions.{Key}: Split requires SideEffect NonOverlapping and a documented non-overlapping side-effect contract"
+			));
+		}
+
+		if let Some(SideEffect) = Row.SideEffect {
+			if !matches!(
+				SideEffect,
+				"None" | "StockOnly" | "MountainOnly" | "NonOverlapping"
+			) {
+				Result.Errors.push(format!(
+					"Ownership.Exceptions.{Key}: unknown SideEffect {SideEffect}"
+				));
+			}
+		}
+
+		Result.AuthoredOwnershipCount += 1;
+
+		Result.Exceptions.push(Exception {
+			Key:Key.to_string(),
+			Kind:"OwnershipException".to_string(),
+			Value:Owner.to_string(),
+			Reason:Reason.to_string(),
+			Provenance,
+		});
 	}
 
-	if let Some(Rows) = Section.get("Exceptions").and_then(Value::as_object) {
-		for (Key, Row) in Rows {
-			let Provenance = format!(
-				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json#Ownership.Exceptions.{Key}"
-			);
+	for Route in Ownership.RefreshRoutes.iter() {
+		let Key = Route.Key;
 
-			if !Upstream.contains_key(Key) {
-				Result.Errors.push(format!(
-					"Ownership.Exceptions.{Key}: stale exception; no upstream MainThread method matches"
-				));
+		let Provenance = format!(
+			"{}#Ownership.RefreshRoutes.{Key}",
+			ProtocolPolicy::Path
+		);
 
-				continue;
-			}
+		let Some((_, Method, Fact)) = Upstream.get(Key) else {
+			Result.Errors.push(format!(
+				"Ownership.RefreshRoutes.{Key}: stale route; no upstream MainThread method matches"
+			));
 
-			let Owner = Row.get("Owner").and_then(Value::as_str).unwrap_or("");
+			continue;
+		};
 
-			let Reason =
-				Row.get("Reason").and_then(Value::as_str).unwrap_or("");
+		let Reason = Route.Reason;
 
-			if !matches!(Owner, "StockRenderer" | "Mountain" | "Split") {
-				Result.Errors.push(format!(
-					"Ownership.Exceptions.{Key}: Owner must be StockRenderer, Mountain or Split"
-				));
-			}
-
-			if Reason.is_empty() {
-				Result.Errors.push(format!(
-					"Ownership.Exceptions.{Key}: exception needs a Reason"
-				));
-			}
-
-			if Owner == "Split"
-				&& Row.get("SideEffect").and_then(Value::as_str)
-					!= Some("NonOverlapping")
-			{
-				Result.Errors.push(format!(
-					"Ownership.Exceptions.{Key}: Split requires SideEffect NonOverlapping and a documented non-overlapping side-effect contract"
-				));
-			}
-
-			if let Some(SideEffect) =
-				Row.get("SideEffect").and_then(Value::as_str)
-			{
-				if !matches!(
-					SideEffect,
-					"None" | "StockOnly" | "MountainOnly" | "NonOverlapping"
-				) {
-					Result.Errors.push(format!(
-						"Ownership.Exceptions.{Key}: unknown SideEffect {SideEffect}"
-					));
-				}
-			}
-
-			Result.AuthoredOwnershipCount += 1;
-
-			Result.Exceptions.push(Exception {
-				Key:Key.clone(),
-				Kind:"OwnershipException".to_string(),
-				Value:Owner.to_string(),
-				Reason:Reason.to_string(),
-				Provenance,
-			});
+		if Reason.is_empty() {
+			Result.Errors.push(format!(
+				"Ownership.RefreshRoutes.{Key}: route needs a Reason"
+			));
 		}
+
+		if !(Fact.Event || Method.starts_with("$emit")) {
+			Result.Errors.push(format!(
+				"Ownership.RefreshRoutes.{Key}: Refresh route is only valid for Event=true or $emit* rows"
+			));
+		}
+
+		for (Field, Value) in [
+			("Feature", Route.Feature),
+			("SkyChannel", Route.SkyChannel),
+			("MountainEffect", Route.MountainEffect),
+		] {
+			if Value.is_empty() {
+				Result.Errors.push(format!(
+					"Ownership.RefreshRoutes.{Key}: {Field} must be a non-empty string"
+				));
+			}
+		}
+
+		Result.AuthoredOwnershipCount += 1;
+
+		Result.Exceptions.push(Exception {
+			Key:Key.to_string(),
+			Kind:"RefreshRoute".to_string(),
+			Value:Route.SkyChannel.to_string(),
+			Reason:Reason.to_string(),
+			Provenance,
+		});
 	}
 
-	if let Some(Routes) =
-		Section.get("RefreshRoutes").and_then(Value::as_object)
-	{
-		for (Key, Route) in Routes {
-			let Provenance = format!(
-				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json#Ownership.RefreshRoutes.{Key}"
-			);
+	for Contract in Ownership.RawMethodContracts.iter() {
+		let Name = Contract.Name;
 
-			let Some((_, Method, Fact)) = Upstream.get(Key) else {
-				Result.Errors.push(format!(
-					"Ownership.RefreshRoutes.{Key}: stale route; no upstream MainThread method matches"
-				));
+		let Provenance = format!(
+			"{}#Ownership.RawMethodContracts.{Name}",
+			ProtocolPolicy::Path
+		);
 
-				continue;
-			};
+		let Known = Upstream.values().any(|(_, Method, _)| {
+			Method.strip_prefix('$').unwrap_or(Method) == Name
+		});
 
-			let Reason =
-				Route.get("Reason").and_then(Value::as_str).unwrap_or("");
+		if !Known {
+			Result.Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: stale contract; no upstream MainThread method has that bare name"
+			));
 
-			if Reason.is_empty() {
-				Result.Errors.push(format!(
-					"Ownership.RefreshRoutes.{Key}: route needs a Reason"
-				));
-			}
-
-			if !(Fact.Event || Method.starts_with("$emit")) {
-				Result.Errors.push(format!(
-					"Ownership.RefreshRoutes.{Key}: Refresh route is only valid for Event=true or $emit* rows"
-				));
-			}
-
-			for Field in ["Feature", "SkyChannel", "MountainEffect"] {
-				if Route
-					.get(Field)
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.is_empty()
-				{
-					Result.Errors.push(format!(
-						"Ownership.RefreshRoutes.{Key}: {Field} must be a non-empty string"
-					));
-				}
-			}
-
-			Result.AuthoredOwnershipCount += 1;
-
-			Result.Exceptions.push(Exception {
-				Key:Key.clone(),
-				Kind:"RefreshRoute".to_string(),
-				Value:Route
-					.get("SkyChannel")
-					.and_then(Value::as_str)
-					.unwrap_or("")
-					.to_string(),
-				Reason:Reason.to_string(),
-				Provenance,
-			});
+			continue;
 		}
-	}
 
-	if let Some(Contracts) =
-		Section.get("RawMethodContracts").and_then(Value::as_object)
-	{
-		for (Name, Contract) in Contracts {
-			let Provenance = format!(
-				"Element/Cocoon/Configuration/Protocol/MainThreadProtocolPolicy.json#Ownership.RawMethodContracts.{Name}"
-			);
+		let Owner = Contract.Owner;
 
-			let Known = Upstream.values().any(|(_, Method, _)| {
-				Method.strip_prefix('$').unwrap_or(Method) == Name
-			});
+		let Reason = Contract.Reason;
 
-			if !Known {
-				Result.Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: stale contract; no upstream MainThread method has that bare name"
-				));
-
-				continue;
-			}
-
-			let Owner =
-				Contract.get("Owner").and_then(Value::as_str).unwrap_or("");
-
-			let Reason =
-				Contract.get("Reason").and_then(Value::as_str).unwrap_or("");
-
-			if !matches!(Owner, "StockRenderer" | "Mountain" | "Split") {
-				Result.Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: Owner must be StockRenderer, Mountain or Split"
-				));
-			}
-
-			if Reason.is_empty() {
-				Result.Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: contract needs a Reason"
-				));
-			}
-
-			let RawRelay = Contract
-				.get("RawRelay")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
-
-			let MountainForward = Contract
-				.get("MountainForward")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
-
-			let SideEffect = Contract
-				.get("SideEffect")
-				.and_then(Value::as_str)
-				.unwrap_or("None");
-
-			let RequiresReplyRouting = Contract
-				.get("RequiresReplyRouting")
-				.and_then(Value::as_bool)
-				.unwrap_or(false);
-
-			if RawRelay
-				&& MountainForward
-				&& !RequiresReplyRouting
-				&& SideEffect != "NonOverlapping"
-			{
-				Result.Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: raw relay and Mountain forwarding both true without RequiresReplyRouting or explicit NonOverlapping side-effect contract"
-				));
-			}
-
-			if Owner == "Split"
-				&& !(RawRelay
-					&& MountainForward
-					&& SideEffect == "NonOverlapping")
-			{
-				Result.Errors.push(format!(
-					"Ownership.RawMethodContracts.{Name}: Split requires RawRelay, MountainForward and SideEffect NonOverlapping"
-				));
-			}
-
-			Result.AuthoredOwnershipCount += 1;
-
-			Result.Exceptions.push(Exception {
-				Key:Name.clone(),
-				Kind:"RawMethodContract".to_string(),
-				Value:Owner.to_string(),
-				Reason:Reason.to_string(),
-				Provenance,
-			});
+		if !matches!(Owner, "StockRenderer" | "Mountain" | "Split") {
+			Result.Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: Owner must be StockRenderer, Mountain or Split"
+			));
 		}
+
+		if Reason.is_empty() {
+			Result.Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: contract needs a Reason"
+			));
+		}
+
+		let RawRelay = Contract.RawRelay;
+
+		let MountainForward = Contract.MountainForward;
+
+		let SideEffect = Contract.SideEffect;
+
+		let RequiresReplyRouting = Contract.RequiresReplyRouting;
+
+		if RawRelay
+			&& MountainForward
+			&& !RequiresReplyRouting
+			&& SideEffect != "NonOverlapping"
+		{
+			Result.Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: raw relay and Mountain forwarding both true without RequiresReplyRouting or explicit NonOverlapping side-effect contract"
+			));
+		}
+
+		if Owner == "Split"
+			&& !(RawRelay && MountainForward && SideEffect == "NonOverlapping")
+		{
+			Result.Errors.push(format!(
+				"Ownership.RawMethodContracts.{Name}: Split requires RawRelay, MountainForward and SideEffect NonOverlapping"
+			));
+		}
+
+		Result.AuthoredOwnershipCount += 1;
+
+		Result.Exceptions.push(Exception {
+			Key:Name.to_string(),
+			Kind:"RawMethodContract".to_string(),
+			Value:Owner.to_string(),
+			Reason:Reason.to_string(),
+			Provenance,
+		});
 	}
 }
 
 fn LegacyRowsWire(
-	Rows:Option<&Map<String, Value>>,
+	Rows:&[ProtocolPolicy::LegacyWireRow],
 
 	MethodKey:&str,
 ) -> Option<String> {
-	let Rows = Rows?;
-
-	for (Key, Row) in Rows {
-		if Key.ends_with(&format!("/{MethodKey}")) || Key == MethodKey {
-			return Row.get("Wire").and_then(Value::as_str).map(str::to_string);
+	for Row in Rows.iter() {
+		if Row.Key.ends_with(&format!("/{MethodKey}")) || Row.Key == MethodKey {
+			return Some(Row.Wire.to_string());
 		}
 	}
 
@@ -2103,56 +2003,35 @@ fn LegacyRowsWire(
 fn CleanPayload(
 	Key:&str,
 
-	Mapping:&Value,
+	Mapping:&ProtocolPolicy::PayloadShape,
 
 	Parameters:&[Value],
 
 	Errors:&mut Vec<String>,
 ) -> Option<Value> {
-	let Kind = Mapping.get("Kind").and_then(Value::as_str).unwrap_or("");
-
-	let AllowOutOfRange = Mapping
-		.get("AllowOutOfRangeArguments")
-		.and_then(Value::as_bool)
-		.unwrap_or(false);
-
-	match Kind {
-		"Object" => {
+	match &Mapping.Kind {
+		ProtocolPolicy::PayloadKind::Object(Source) => {
 			let mut Fields = Map::new();
 
-			if let Some(Source) =
-				Mapping.get("Fields").and_then(Value::as_object)
-			{
-				for (Field, RawIndex) in Source {
-					let Parsed = RawIndex.as_u64();
+			for (Field, Index) in Source.iter() {
+				if *Index >= Parameters.len()
+					&& !Mapping.AllowOutOfRangeArguments
+				{
+					Errors.push(format!(
+						"PayloadShapes.{Key}: field {Field} references argument {Index}, but upstream has {} parameter(s); fix the mapping or set AllowOutOfRangeArguments with a documented reason",
 
-					let Index = Parsed.unwrap_or(u64::MAX);
-
-					if Parsed.is_none()
-						|| (Index as usize >= Parameters.len()
-							&& !AllowOutOfRange)
-					{
-						Errors.push(format!(
-							"PayloadShapes.{Key}: field {Field} references argument {Index}, but upstream has {} parameter(s); fix the mapping or set AllowOutOfRangeArguments with a documented reason",
-
-							Parameters.len()
-						));
-					}
-
-					Fields.insert(Field.clone(), json!(Index));
+						Parameters.len()
+					));
 				}
+
+				Fields.insert((*Field).to_string(), json!(*Index));
 			}
 
 			Some(json!({ "Fields": Value::Object(Fields), "Kind": "Object" }))
 		},
 
-		"ChatBuffers" => {
-			let Index = Mapping
-				.get("ArgumentIndex")
-				.and_then(Value::as_u64)
-				.unwrap_or(u64::MAX);
-
-			if Index as usize >= Parameters.len() {
+		ProtocolPolicy::PayloadKind::ChatBuffers(Index) => {
+			if *Index >= Parameters.len() {
 				Errors.push(format!(
 					"PayloadShapes.{Key}: ChatBuffers ArgumentIndex {Index} is outside {} upstream parameter(s)",
 
@@ -2160,10 +2039,10 @@ fn CleanPayload(
 				));
 			}
 
-			Some(json!({ "ArgumentIndex": Index, "Kind": "ChatBuffers" }))
+			Some(json!({ "ArgumentIndex": *Index, "Kind": "ChatBuffers" }))
 		},
 
-		"ShowTextDocument" => {
+		ProtocolPolicy::PayloadKind::ShowTextDocument => {
 			if Parameters.is_empty() {
 				Errors.push(format!(
 					"PayloadShapes.{Key}: ShowTextDocument requires at least one parameter"
@@ -2173,12 +2052,8 @@ fn CleanPayload(
 			Some(json!({ "Kind": "ShowTextDocument" }))
 		},
 
-		"Positional" => Some(json!({ "Kind": "Positional" })),
-
-		_ => {
-			Errors.push(format!("PayloadShapes.{Key}: unknown Kind {Kind}"));
-
-			None
+		ProtocolPolicy::PayloadKind::Positional => {
+			Some(json!({ "Kind": "Positional" }))
 		},
 	}
 }
@@ -2203,6 +2078,32 @@ mod Tests {
 		];
 
 		ParseMountainSources(&Texts)
+	}
+
+	fn EmptyPolicy() -> ProtocolPolicy::Type {
+		ProtocolPolicy::Type {
+			WireDerivation:ProtocolPolicy::WireDerivation {
+				SCMSurfaces:&[],
+
+				AmbiguousNames:&[],
+
+				WireOverrides:&[],
+
+				LegacyWireRows:&[],
+
+				DefaultRule:ProtocolPolicy::DefaultWireRule,
+			},
+
+			Ownership:ProtocolPolicy::Ownership {
+				Exceptions:&[],
+
+				RefreshRoutes:&[],
+
+				RawMethodContracts:&[],
+			},
+
+			PayloadShapes:&[],
+		}
 	}
 
 	fn Sample_Method(
@@ -2386,20 +2287,23 @@ mod Tests {
 
 		let Facts = SampleFacts();
 
-		let Policy = json!({
-			"PayloadShapes": {},
-			"WireDerivation": {
-				"AmbiguousNames": [],
-				"LegacyWireRows": {},
-				"SCMSurfaces": [],
-				"WireOverrides": {
-					"MainThreadExampleShape/$show": {
-						"Reason": "test",
-						"Wire": "UserInterface.Show"
-					}
-				}
-			}
-		});
+		let Policy = ProtocolPolicy::Type {
+			WireDerivation:ProtocolPolicy::WireDerivation {
+				WireOverrides:&[ProtocolPolicy::WireOverride {
+					Key:"MainThreadExampleShape/$show",
+
+					Wire:"UserInterface.Show",
+
+					Reason:"test",
+
+					Provenance:None,
+				}],
+
+				..EmptyPolicy().WireDerivation
+			},
+
+			..EmptyPolicy()
+		};
 
 		let Result = InferWithIndex(&Facts, &Policy, &Index)
 			.expect("inference succeeds");
@@ -2423,20 +2327,23 @@ mod Tests {
 
 		let Facts = SampleFacts();
 
-		let Policy = json!({
-			"PayloadShapes": {},
-			"WireDerivation": {
-				"AmbiguousNames": [],
-				"LegacyWireRows": {},
-				"SCMSurfaces": [],
-				"WireOverrides": {
-					"MainThreadExampleShape/$show": {
-						"Reason": "test",
-						"Wire": "UserInterface.Removed"
-					}
-				}
-			}
-		});
+		let Policy = ProtocolPolicy::Type {
+			WireDerivation:ProtocolPolicy::WireDerivation {
+				WireOverrides:&[ProtocolPolicy::WireOverride {
+					Key:"MainThreadExampleShape/$show",
+
+					Wire:"UserInterface.Removed",
+
+					Reason:"test",
+
+					Provenance:None,
+				}],
+
+				..EmptyPolicy().WireDerivation
+			},
+
+			..EmptyPolicy()
+		};
 
 		let Error = InferWithIndex(&Facts, &Policy, &Index)
 			.expect_err("stale wire must fail");
@@ -2454,10 +2361,7 @@ mod Tests {
 
 		let Facts = SampleFacts();
 
-		let Policy = json!({
-			"PayloadShapes": {},
-			"WireDerivation": {"AmbiguousNames": [], "LegacyWireRows": {}, "SCMSurfaces": [], "WireOverrides": {}}
-		});
+		let Policy = EmptyPolicy();
 
 		let Result = InferWithIndex(&Facts, &Policy, &Index)
 			.expect("inference succeeds");
@@ -2490,16 +2394,25 @@ mod Tests {
 
 		let Facts = SampleFacts();
 
-		let Policy = json!({
-			"PayloadShapes": {
-				"$delete": {
-					"Fields": {"options": 5},
-					"Kind": "Object",
-					"Reason": "test"
-				}
-			},
-			"WireDerivation": {"AmbiguousNames": [], "LegacyWireRows": {}, "SCMSurfaces": [], "WireOverrides": {}}
-		});
+		let Policy = ProtocolPolicy::Type {
+			PayloadShapes:&[ProtocolPolicy::PayloadShape {
+				Method:"$delete",
+
+				Kind:ProtocolPolicy::PayloadKind::Object(&[("options", 5)]),
+
+				Legacy:false,
+
+				AliasOf:"",
+
+				AllowOutOfRangeArguments:false,
+
+				Reason:"test",
+
+				Provenance:None,
+			}],
+
+			..EmptyPolicy()
+		};
 
 		let Error = InferWithIndex(&Facts, &Policy, &Index)
 			.expect_err("out-of-range payload must fail");
@@ -2514,3 +2427,5 @@ use std::{
 };
 
 use serde_json::{Map, Value, json};
+
+use super::MainThreadProtocol::Policy as ProtocolPolicy;

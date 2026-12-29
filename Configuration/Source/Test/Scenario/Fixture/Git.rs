@@ -475,37 +475,6 @@ fn Unique_Directory(Root:&Path, Name:&str) -> PathBuf {
 	Root.join(format!("{Clean}-{}-{Stamp}-{Counter}", std::process::id()))
 }
 
-/// Refuses an absolute or parent-escaping fixture path.
-fn Safe_Relative(Text:&str) -> Result<PathBuf, String> {
-	let Candidate = Path::new(Text);
-
-	if Candidate.is_absolute() {
-		return Err(format!("fixture path must be relative: {Text}"));
-	}
-
-	let mut Clean = PathBuf::new();
-
-	for Component in Candidate.components() {
-		match Component {
-			Component::Normal(Part) => Clean.push(Part),
-
-			Component::CurDir => {},
-
-			_ => {
-				return Err(format!(
-					"fixture path escapes the fixture root: {Text}"
-				));
-			},
-		}
-	}
-
-	if Clean.as_os_str().is_empty() {
-		return Err(format!("fixture path is empty: {Text}"));
-	}
-
-	Ok(Clean)
-}
-
 /// Writes one file relative to the fixture root, creating parents.
 fn Write_File(Root:&Path, Relative:&str, Content:&str) -> Result<(), String> {
 	let Target = Root.join(Safe_Relative(Relative)?);
@@ -531,12 +500,14 @@ fn Split_Nul(Text:&str) -> Vec<String> {
 static NEXT_FIXTURE:AtomicU64 = AtomicU64::new(0);
 
 use std::{
-	path::{Component, Path, PathBuf},
+	path::{Path, PathBuf},
 	sync::atomic::{AtomicU64, Ordering},
 	time::Duration,
 };
 
 use serde_json::{Value, json};
+
+use super::Safe_Relative;
 
 use super::super::{
 	Adapter,

@@ -10,8 +10,8 @@
 //! - `MUST` refuse a manifest row whose fact does not resolve to the committed
 //!   fact tree (mechanism: `Resolve` over `Build::Contract::Fact::Read::Fn`
 //!   rows).
-//! - Refuses an unreadable manifest, an unresolved fact, an absent fact member
-//!   or a duplicate name as a message naming the first refusal.
+//! - Refuses an unresolved fact, an absent fact member or a duplicate name as
+//!   a message naming the first refusal.
 //!
 //! ## Limits
 //!

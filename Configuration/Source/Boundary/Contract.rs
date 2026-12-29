@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - Declares `Plane`, `Owner`, `ForbiddenTokens`, `ElementForbiddenTokens`,
-//!   `ForbiddenDeps`, `ElementForbiddenFiles`, `ForbiddenPackageTokens` and
-//!   `ManifestName`.
+//!   `ForbiddenDeps`, `ElementForbiddenFiles` and `ForbiddenPackageTokens`.
 //! - `MUST` keep every list here as the one source for its rule; `Scan`,
 //!   `Manifest`, `Report` and `Elements` read these constants.
 //!
@@ -24,8 +23,6 @@ pub mod ForbiddenDeps;
 pub mod ForbiddenPackageTokens;
 
 pub mod ForbiddenTokens;
-
-pub mod ManifestName;
 
 pub mod Owner;
 

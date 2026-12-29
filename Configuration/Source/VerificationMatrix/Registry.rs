@@ -233,6 +233,13 @@ const PROBE_PRODUCTION_PARITY:&[Probe_Reference] = &[Probe(
 	RUNNER_NEGATIVE,
 )];
 
+const PROBE_PACKAGE_BINDING:&[Probe_Reference] = &[Probe(
+	"conformance-package-binding",
+	"package.binding",
+	PROBE_EVIDENCE,
+	CONFORMANCE_NEGATIVE,
+)];
+
 const SCENARIO_TESTS:&[Test_Reference] = &[
 	Test(
 		"Element/Maintain/Test/Scenario.rs",
@@ -1786,11 +1793,23 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(SCENARIO_TESTS_FILE, "Evaluates_Conformance_Invariants"),
 				Test(SCENARIO_TESTS_FILE, "Evaluates_ProductionParity_Binding"),
+				Test(
+					SCENARIO_TESTS_FILE,
+					"Builds_And_Validates_The_Conformance_Environment",
+				),
+				Test(
+					SCENARIO_TESTS_FILE,
+					"Generates_The_Conformance_Extension_Text",
+				),
+				Test(
+					SCENARIO_TESTS_FILE,
+					"Orders_The_Packaged_Conformance_Scenarios",
+				),
 			],
 
 			Vitest_Tests:&[],
 
-			Packaged_Probes:&[],
+			Packaged_Probes:PROBE_PACKAGE_BINDING,
 
 			Evidence:&[],
 

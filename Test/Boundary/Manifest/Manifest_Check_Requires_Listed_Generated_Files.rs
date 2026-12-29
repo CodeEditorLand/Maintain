@@ -1,7 +1,7 @@
-//! # Test::Boundary::Manifest::Manifest_Check_Requires_Listed_Generated_Files: The manifest check refuses missing listed files and unlisted generated
+//! # Test::Boundary::Manifest::Manifest_Check_Requires_Listed_Generated_Files: The emit-state check refuses missing listed files and unlisted generated
 
-/// The manifest check refuses missing listed files and unlisted generated
-/// files, and accepts an exact manifest.
+/// The emit-state check refuses missing listed files and unlisted generated
+/// files, and accepts an exact emit state.
 #[test]
 fn Fn() {
 	let Root = crate::Support::Temp_Root::Fn("manifest");
@@ -15,11 +15,9 @@ fn Fn() {
 	std::fs::write(Generated.join("Extra.rs"), "//! extra\n")
 		.expect("write Extra.rs");
 
-	std::fs::write(
-		Generated.join(".Water_Emit.json"),
-		"{\"files\":[\"Missing.rs\"]}\n",
-	)
-	.expect("write manifest");
+	let Tree = "Element/Wind/Configuration/Generated";
+
+	crate::Support::Emit_State::Fn(&Root, &[(Tree, "Missing.rs")]);
 
 	let Summaries = Boundary::Elements::Fn(&Root).expect("elements audit");
 
@@ -27,7 +25,7 @@ fn Fn() {
 
 	assert!(
 		Summary.Manifests.iter().any(|Each| {
-			Each.contains("manifest lists missing file Missing.rs")
+			Each.contains("typed emit state lists missing file Missing.rs")
 		}),
 		"{:?}",
 		Summary.Manifests
@@ -44,11 +42,7 @@ fn Fn() {
 
 	assert!(!Summary.Passed(), "{}", Summary.Detail());
 
-	std::fs::write(
-		Generated.join(".Water_Emit.json"),
-		"{\"files\":[\"Extra.rs\"]}\n",
-	)
-	.expect("write exact manifest");
+	crate::Support::Emit_State::Fn(&Root, &[(Tree, "Extra.rs")]);
 
 	let Clean = Boundary::Elements::Fn(&Root).expect("elements audit");
 

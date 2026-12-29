@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `FamilyManifestIsWellFormed`: `Element/Common/Configuration/DTO.json`
-//!   parses with `Schema == 1`, declares unique family names, a source file
-//!   that exists, non-empty unique `Structs`, and non-empty `Sky`/`Mountain`
-//!   output paths.
+//! - `FamilyManifestIsWellFormed`: `Derive::DTO::Manifest::Family::Const`
+//!   builds a manifest with `Schema == 1`, declares unique family names, a
+//!   source file that exists, non-empty unique `Structs`, and non-empty
+//!   `Sky`/`Mountain` output paths.
 //! - `MappedCommonTargetsExist`: every `Mapped.Common` target has the
 //!   `Family::DTO::Struct` shape, names a declared family, and the family
 //!   declares that struct.
 //! - `ClassificationManifestCoversEverySerdeSite`: every serde derive site
 //!   under `Element/Mountain/Configuration/Source/**/*.rs` appears exactly once
-//!   across `Mapped`, `Pending` and `Allow`; no manifest entry is stale or
-//!   duplicated; `Pending` entries carry non-empty `Missing` and `Owner`;
-//!   `Allow` entries carry a non-empty `Reason`.
+//!   across the typed `Mapped`, `Pending` and `Allow` tables; no table entry is
+//!   stale or duplicated; `Pending` entries carry non-empty `Missing` and
+//!   `Owner`; `Allow` entries carry a non-empty `Reason`.
 //! - `MUST NOT` accept a missing site, a duplicate site or a stale manifest
 //!   entry (mechanism: `(Path, Struct)` set comparison against the scan).
 //!
@@ -25,7 +25,7 @@
 //! - Compares source sites only; `Codegen::Generator::DTO` output freshness is
 //!   checked by `Gate::Check::State::DTO_Parity::Fn`.
 //!
-//! Because: the classification manifest is the migration ledger; a serde
+//! Because: the typed classification tables are the migration ledger; a serde
 //! derive with no bucket would silently escape the DTO migration.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]

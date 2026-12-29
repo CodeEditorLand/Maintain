@@ -135,6 +135,12 @@ pub enum Action {
 	#[serde(rename = "cdp-evaluate")]
 	CDPEvaluate,
 
+	/// Execute one workbench command through the DebugREPL `ui` form (CDP
+	/// fallback), optionally resolving an SCM resource state from
+	/// `__CEL_SERVICES__.SCM` or a workspace-relative file URI.
+	#[serde(rename = "workbench-command")]
+	WorkbenchCommand,
+
 	/// Fetch `URL` over HTTP and record status and a bounded body sample.
 	#[serde(rename = "http-get")]
 	HTTPGet,
@@ -157,9 +163,20 @@ pub enum Action {
 	#[serde(rename = "process-launch")]
 	ProcessLaunch,
 
+	/// Launch the packaged Mountain app for the run: lease ports, spawn
+	/// `<package>/app/Mountain.exe`, wait for DebugREPL and CDP and record the
+	/// PID, executable SHA-256, workspace and extension root.
+	#[serde(rename = "packaged-launch")]
+	PackagedLaunch,
+
 	/// Create one isolated workspace fixture and register it for cleanup.
 	#[serde(rename = "fixture-workspace")]
 	FixtureWorkspace,
+
+	/// Snapshot the real extension directory and stage the run-scoped
+	/// conformance test extension into the Lodge snapshot root.
+	#[serde(rename = "extension-fixture")]
+	ExtensionFixture,
 
 	/// Create one isolated Git repository fixture (baseline commit, modified,
 	/// untracked and optional staged file) and register it for cleanup.
@@ -178,6 +195,11 @@ pub enum Action {
 	/// Unstage the given relative paths in a named Git fixture, then observe.
 	#[serde(rename = "git-unstage")]
 	GitUnstage,
+
+	/// Compose the package, launch and extension observations and evaluate the
+	/// shared `ProductionParity::Binding` gate.
+	#[serde(rename = "package-binding")]
+	PackageBinding,
 
 	/// Read the `Hosted::Diagnostic` process registry snapshot into a named
 	/// observation (counters by code, recent records).
@@ -226,6 +248,8 @@ impl Action {
 
 			Self::CDPEvaluate => "cdp-evaluate",
 
+			Self::WorkbenchCommand => "workbench-command",
+
 			Self::HTTPGet => "http-get",
 
 			Self::LogLocate => "log-locate",
@@ -236,7 +260,11 @@ impl Action {
 
 			Self::ProcessLaunch => "process-launch",
 
+			Self::PackagedLaunch => "packaged-launch",
+
 			Self::FixtureWorkspace => "fixture-workspace",
+
+			Self::ExtensionFixture => "extension-fixture",
 
 			Self::GitFixture => "git-fixture",
 
@@ -245,6 +273,8 @@ impl Action {
 			Self::GitStage => "git-stage",
 
 			Self::GitUnstage => "git-unstage",
+
+			Self::PackageBinding => "package-binding",
 
 			Self::Diagnostics => "diagnostics",
 

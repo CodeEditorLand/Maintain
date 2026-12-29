@@ -2,7 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read and validate the Common family manifest.
+//! - `Fn(LandRoot:&Path) -> Result<Family_Manifest, String>`: build the Common
+//!   family manifest from the typed family table and refuse an empty name or
+//!   source, a duplicate family name, a missing source file, a family with no
+//!   structs and an empty output path.
 //!
 //! ## Limits
 //!
@@ -13,62 +16,46 @@
 ///
 /// # Errors
 ///
-/// Returns the read or parse error, or a structural refusal.
+/// Returns a structural refusal.
 pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
-	let At = LandRoot.join(Family_Manifest_Path);
-
-	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
-
-	let Manifest:Family_Manifest =
-		M!((serde_json::from_str(&Text)) |> Context(At.display()))?;
-
-	if Manifest.Schema != 1 {
-		return Err(format!(
-			"{}: schema {} is not 1",
-			At.display(),
-			Manifest.Schema
-		));
-	}
+	let Manifest = Family_Manifest {
+		Schema:Schema,
+		Families:Family_Table.to_vec(),
+	};
 
 	let mut Names:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Family in &Manifest.Families {
 		if Family.Name.is_empty() || Family.Source.is_empty() {
-			return Err(format!(
-				"{}: family has an empty name or source",
-				At.display()
+			return Err(String::from(
+				"Common DTO family table: family has an empty name or source",
 			));
 		}
 
-		if !Names.insert(Family.Name.as_str()) {
+		if !Names.insert(Family.Name) {
 			return Err(format!(
-				"{}: duplicate family `{}`",
-				At.display(),
+				"Common DTO family table: duplicate family `{}`",
 				Family.Name
 			));
 		}
 
-		if !LandRoot.join(&Family.Source).is_file() {
+		if !LandRoot.join(Family.Source).is_file() {
 			return Err(format!(
-				"{}: family `{}` source `{}` is missing",
-				At.display(),
-				Family.Name,
-				Family.Source
+				"Common DTO family table: family `{}` source `{}` is missing",
+				Family.Name, Family.Source
 			));
 		}
 
 		if Family.Structs.is_empty() {
 			return Err(format!(
-				"{}: family `{}` declares no structs",
-				At.display(),
+				"Common DTO family table: family `{}` declares no structs",
 				Family.Name
 			));
 		}
 
 		if Family.Outputs.Sky.is_empty() || Family.Outputs.Mountain.is_empty() {
 			return Err(format!(
-				"{}: family `{}` has an empty output path",
-				At.display(),
+				"Common DTO family table: family `{}` has an empty output path",
 				Family.Name
 			));
 		}
@@ -79,15 +66,11 @@ pub fn Fn(LandRoot:&Path) -> Result<Family_Manifest, String> {
 	Ok(Manifest)
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Derive::DTO::{
-	Contract::Family_Manifest_Path::Const as Family_Manifest_Path,
-	Manifest::{
-		Family::Struct as Family,
-		Family_Manifest::Struct as Family_Manifest,
-		Outputs::Struct as Outputs,
-	},
+use crate::Derive::DTO::Manifest::{
+	Family::{Const as Family_Table, Struct as Family},
+	Family_Manifest::{Schema, Struct as Family_Manifest},
 };

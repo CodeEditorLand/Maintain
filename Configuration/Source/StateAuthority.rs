@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(Root) -> Result<Output, String>` reads the same source facts the
-//!   retired `.mjs` pair read: `Element/Sky/Model/Services.json` upstream
-//!   service facts, the generated ownership policy
+//!   retired `.mjs` pair read: the typed Services manifest owned by
+//!   `Maintain::Codegen::Generator::Services::Record::Manifest::Fn` (bag keys
+//!   and their Rest service facts, read in-process with no JSON copy), the
+//!   generated ownership policy
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`, Sky
 //!   bridge gates/channels in `Element/Sky/Source/Function/Sky/Bridge/`,
 //!   `InstallSkyBridge.ts` `DOMMirrorChannels` and Wind's `SkyEvent.ts`.
@@ -56,7 +58,10 @@ pub const Regen:&str = "cargo run -q -p Maintain -- StateAuthority";
 pub const TS_Artifact:&str =
 	"Element/Common/TypeScript/Generated/StateAuthority/StateAuthority.ts";
 
-const ServicesPath:&str = "Element/Sky/Model/Services.json";
+/// Tree-relative source path of the typed Services manifest owner; the matrix
+/// reads its rows in-process and hashes this source for `SourceDigests`.
+const ServicesPath:&str =
+	crate::Codegen::Generator::Services::Constants::ManifestPath::Const;
 
 const CocoonPolicyPath:&str =
 	"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";
@@ -80,7 +85,7 @@ impl Input {
 	}
 }
 
-/// Upstream VS Code service fact carried by `Services.json`.
+/// Upstream VS Code service fact carried by the typed Services manifest.
 #[derive(
 	Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
 )]
@@ -564,48 +569,36 @@ fn DomMirrorsFor(
 }
 
 /// Derive upstream service facts for the named `__CEL_SERVICES__` bag keys.
-fn ServiceFacts(Services:&serde_json::Value, Keys:&[&str]) -> Vec<ServiceFact> {
-	let Bag = Services
-		.get("Interfaces")
-		.and_then(serde_json::Value::as_array)
-		.and_then(|Rows| {
-			Rows.iter().find(|Row| {
-				Row.get("Kind").and_then(serde_json::Value::as_str)
-					== Some("Bag")
-			})
-		});
+fn ServiceFacts(
+	Services:&ServicesManifest,
 
-	let BagKeys = Bag
-		.and_then(|Row| Row.get("BagKeys"))
-		.and_then(serde_json::Value::as_array);
+	Keys:&[&str],
+) -> Vec<ServiceFact> {
+	let Bag = Services.Interfaces.iter().find(|Row| Row.Kind == "Bag");
 
 	Keys.iter()
 		.map(|Key| {
-			let Entry = BagKeys.and_then(|Rows| {
-				Rows.iter().find(|Row| {
-					Row.get("Name").and_then(serde_json::Value::as_str)
-						== Some(*Key)
-				})
+			let Entry = Bag.and_then(|Row| {
+				Row.BagKeys
+					.iter()
+					.find(|Each| Each.Name.as_str() == *Key)
 			});
 
 			let Upstream =
-				Entry.and_then(|Row| Row.get("Fact")).and_then(|Fact| {
-					Some(ServiceUpstream {
-						Table:Text(Fact, "Table"),
+				Entry.and_then(|Row| Row.Fact.as_ref()).map(|Fact| {
+					ServiceUpstream {
+						Table:Fact.Table.clone(),
 
-						ID:Text(Fact, "ID"),
+						ID:Fact.ID.clone(),
 
-						Symbol:Text(Fact, "Symbol"),
+						Symbol:Fact.Symbol.clone(),
 
-						Module:Text(Fact, "Module"),
+						Module:Fact.Module.clone(),
 
-						Line:Fact
-							.get("Line")
-							.and_then(serde_json::Value::as_u64)
-							.unwrap_or(0),
+						Line:Fact.Line.map(u64::from).unwrap_or(0),
 
-						SourceSHA256:Text(Fact, "SourceSHA256"),
-					})
+						SourceSHA256:Fact.SourceSHA256.clone(),
+					}
 				});
 
 			ServiceFact {
@@ -617,14 +610,6 @@ fn ServiceFacts(Services:&serde_json::Value, Keys:&[&str]) -> Vec<ServiceFact> {
 			}
 		})
 		.collect()
-}
-
-fn Text(Value:&serde_json::Value, Key:&str) -> String {
-	Value
-		.get(Key)
-		.and_then(serde_json::Value::as_str)
-		.unwrap_or_default()
-		.to_string()
 }
 
 /// Derive the StockRenderer method list of one shape from the generated
@@ -728,8 +713,6 @@ fn Mirror(Path:&str, Symbol:&str, Status:&str) -> Mirror {
 /// Returns a message naming the source when a required fact or file is
 /// missing, unparsable or carries no StockRenderer ownership methods.
 pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
-	let ServicesText = Read(Root, ServicesPath)?;
-
 	let PolicyText = Read(Root, CocoonPolicyPath)?;
 
 	let SkyBridge = Read(Root, SkyBridgePath)?;
@@ -758,8 +741,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	let InlineCompletions =
 		Read(Root, &format!("{BridgeDirectory}/InstallInlineCompletions.ts"))?;
 
-	let Services:serde_json::Value = serde_json::from_str(&ServicesText)
-		.map_err(|Cause| format!("{ServicesPath}: {Cause}"))?;
+	let Services = crate::Codegen::Generator::Services::Record::Manifest::Fn();
 
 	let EventByChannel = ParseEventNames(&SkyEventSource);
 
@@ -1554,3 +1536,5 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 	)
 	.Into_Result()
 }
+
+use crate::Codegen::Generator::Services::Record::Manifest::Struct as ServicesManifest;

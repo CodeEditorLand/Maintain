@@ -5,9 +5,8 @@
 //! - `Entry`: the stable identity of one accepted finding (`Kind`, `Path`,
 //!   `Producer`, `Consumer`); the free-text `Detail` is not part of the key.
 //! - `Accepted`: the remaining legacy findings after the 2026-12-28 burndown:
-//!   nine internal JSON artifacts owned by the redb/projection migration
-//!   lanes. The ownership gate and `Build::Order` treat these as legacy
-//!   warnings, never as silent passes; every finding outside this list blocks.
+//!   none. The ownership gate and `Build::Order` block every finding; an empty
+//!   table keeps the shrink-only ratchet shape and the typed identity lookup.
 //! - `Accepts` / `Accepts_Finding`: typed membership lookup used by
 //!   `Ownership::Check` and `Build::Order`.
 //! - `MUST` shrink: remove entries as their migration lands (redb rows or typed
@@ -37,89 +36,7 @@ pub struct Entry {
 }
 
 /// Accepted legacy findings, sorted by kind, path, producer and consumer.
-pub static Accepted:&[Entry] = &[
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Cocoon/Configuration/Generated/.Water_Emit.json",
-
-		Producer:"Water.Emit.Cocoon",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Mountain/Configuration/Generated/Water/.Water_Emit.json",
-
-		Producer:"Water.Emit.Emit",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Mountain/Configuration/Generated/Water/ILanguageFeaturesService.json",
-
-		Producer:"Water.Emit.Emit",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json",
-
-		Producer:"Maintain.Codegen.Sync",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
-
-		Producer:"Maintain.Codegen.Sync",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
-
-		Producer:"Mountain.ReactorConformance",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Vine/Configuration/Generated/.Water_Emit.json",
-
-		Producer:"Water.Emit.Vine",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Water/Generated/Water/ILanguageFeaturesService.json",
-
-		Producer:"Water.Surface",
-
-		Consumer:"",
-	},
-	Entry {
-		Kind:"InternalJSONArtifact",
-
-		Path:"Element/Water/Summary.json",
-
-		Producer:"Water.Emit.Summary",
-
-		Consumer:"",
-	},
-];
+pub static Accepted:&[Entry] = &[];
 
 /// Whether the given finding identity is accepted by the legacy ratchet.
 pub fn Accepts(Kind:&str, Path:&str, Producer:&str, Consumer:&str) -> bool {

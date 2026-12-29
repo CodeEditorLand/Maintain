@@ -28,8 +28,8 @@
 pub fn Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
 	let mut Sections:Vec<Section> = vec![Section::Text(String::from(
 		"// Common DTO declarations generated from \
-		 Element/Common/Configuration/DTO.json.\n// Do not edit by hand; run \
-		 `Maintain Codegen DTO`.\n",
+		 Element/Maintain/Configuration/Source/Derive/DTO/Manifest.\n// Do not \
+		 edit by hand; run `Maintain Codegen DTO`.\n",
 	))];
 
 	let mut Imports:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();

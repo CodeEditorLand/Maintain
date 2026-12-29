@@ -29,10 +29,11 @@ pub const MountainManifest:&str = "Element/Mountain/Cargo.toml";
 /// live.
 pub const MountainSource:&str = "Element/Mountain/Configuration/Source";
 
-/// Fact tables joined into the matrix counts, required in every fact snapshot.
-/// `schemas.json` (105 MB) and `consumers.json` are deliberately excluded from
-/// the count map: the former is a payload schema corpus, the latter an edge
-/// list already covered by the service graph.
+/// Fact table keys joined into the matrix counts, each resolved to a typed
+/// row table in `Target/Knowledge.redb` and required in every knowledge store.
+/// The `schemas` and `consumers` keys are deliberately excluded from the count
+/// map: the former is a payload schema corpus, the latter an edge list already
+/// covered by the service graph.
 pub const FactTables:&[&str] = &[
 	"services",
 	"channels",

@@ -458,10 +458,6 @@ fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
 		}
 	}
 
-	Add(Mountain.join("Configuration/DTO.json"));
-
-	Add(Root.join("Element/Common/Configuration/DTO.json"));
-
 	Paths.into_iter().collect()
 }
 

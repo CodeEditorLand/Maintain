@@ -1,15 +1,19 @@
 # Packaged conformance: extension-host round trip (edit-once, one toast, one dialog, one command).
 #
-# Attach-only CDP/DebugREPL scenario over the read-only `notifications`,
-# `dialogs`, `commands`, `effects`, `editors` and `dom-ids` observers. The
-# run-scoped conformance test extension (staged only into the Lodge snapshot,
-# never product source) and the shared Common effect ledger record one request
-# per action into `globalThis.__LAND_CONFORMANCE__` with stable request IDs;
-# the Mountain runtime effect ledger snapshot is read through the DebugREPL
-# `effects` form. Every observer returns raw JSON only and the typed
-# `Assertion`/`Conformance` owners decide PASS/FAIL. No step launches a
-# process.
-#   Maintain Test --Scenario conformance-extension-roundtrip --Output <report.json>
+# Self-contained packaged lifecycle through the shared Maintain Test/Scenario
+# owners: creates a run-scoped workspace fixture, snapshots the real user
+# extensions and stages the Rust-generated run-scoped conformance test
+# extension (only into the Lodge snapshot root, never product source or the
+# user directory), launches the packaged Mountain app through
+# Adapter::Packaged::Launch, enables the renderer conformance effect ledger,
+# triggers `land.conformance.record` through the real workbench command path,
+# then reads the read-only `editors`, `notifications`, `dialogs`, `commands`,
+# `effects` and `dom-ids` observers, dismisses the modal dialog, and finally
+# reads the Mountain runtime effect ledger through the DebugREPL `effects`
+# form. Every observer returns raw JSON only and the typed
+# `Assertion`/`Conformance` owners decide PASS/FAIL. The owned process is
+# stopped before the workspace and snapshot are removed.
+#   Maintain Test --Scenario conformance-extension-roundtrip --Scenario-Argument package_directory=<pkg> --Output <report.json>
 
 Schema = "land.scenario-runner.scenario/1"
 ID = "conformance-extension-roundtrip"
@@ -22,7 +26,28 @@ lane = "conformance"
 mode = "packaged"
 profile = "production-parity"
 require_test_extension = "true"
-post_hold_command = "Maintain Test --Scenario conformance-extension-roundtrip --Output <report.json>"
+post_hold_command = "Maintain Test --Scenario conformance-extension-roundtrip --Scenario-Argument package_directory=<pkg> --Output <report.json>"
+
+[[Steps]]
+ID = "fixture-workspace"
+Area = "fixture"
+Title = "Create the run-scoped workspace fixture with src/app.js"
+Action = "fixture-workspace"
+Arguments = { name = "workspace" }
+
+[[Steps]]
+ID = "extension-fixture"
+Area = "fixture"
+Title = "Snapshot the real extensions and stage the run-scoped conformance test extension"
+Action = "extension-fixture"
+Arguments = { stage = "true", name = "extension-fixture", observation = "extension-fixture" }
+
+[[Steps]]
+ID = "launch"
+Area = "launch"
+Title = "Launch the packaged Mountain app on the fixture workspace with the Lodge extension snapshot"
+Action = "packaged-launch"
+Arguments = { name = "packaged-mountain", extension_mode = "snapshot", observation = "launch", assertions = '[{"id":"launch.executed","kind":"equal","path":"launchExecuted","expected":true},{"id":"launch.process-id","kind":"numeric-bounds","path":"processID","minimum":1},{"id":"launch.extension-root","kind":"exists","path":"extensionRoot"}]' }
 
 [[Steps]]
 ID = "enable-effects-ledger"
@@ -32,18 +57,25 @@ Action = "cdp-evaluate"
 Arguments = { name = "enable-effects-ledger", timeout_ms = "15000", expression = '(() => { const root = globalThis.__LAND_CONFORMANCE__ = globalThis.__LAND_CONFORMANCE__ || {}; root.notifications = Array.isArray(root.notifications) ? root.notifications : []; root.dialogs = Array.isArray(root.dialogs) ? root.dialogs : []; root.commands = Array.isArray(root.commands) ? root.commands : []; root.effects = root.effects && typeof root.effects === "object" ? root.effects : { entries: [] }; if (!Array.isArray(root.effects.entries)) root.effects.entries = []; globalThis.__LAND_CONFORMANCE_ENABLED__ = true; return { enabled: true, present: true }; })()', assertions = '[{"id":"effects.ledger.enabled","kind":"equal","path":"value.enabled","expected":true}]' }
 
 [[Steps]]
+ID = "trigger"
+Area = "commands"
+Title = "Trigger the conformance command registered by the staged test extension"
+Action = "workbench-command"
+Arguments = { command = "land.conformance.record", name = "trigger", timeout_ms = "20000", assertions = '[{"id":"trigger.command.ok","kind":"equal","path":"ok","expected":true}]' }
+
+[[Steps]]
 ID = "editors"
 Area = "editors"
 Title = "The edit marker is applied exactly once"
 Action = "observe"
-Arguments = { observer = "editors", name = "editors", ready_path = "activeUri", assertions = '[{"id":"edit.marker.once","kind":"predicate","path":"activeText","operator":"occurs-once","operand":"LAND_CONFORMANCE_EDIT"},{"id":"edit.active.uri","kind":"exists","path":"activeUri"},{"id":"edit.version.exists","kind":"exists","path":"activeVersionId"}]' }
+Arguments = { observer = "editors", name = "editors", ready_when = "assertions", ready_timeout_ms = "30000", assertions = '[{"id":"edit.marker.once","kind":"predicate","path":"activeText","operator":"occurs-once","operand":"LAND_CONFORMANCE_EDIT"},{"id":"edit.active.uri","kind":"exists","path":"activeUri"},{"id":"edit.version.exists","kind":"exists","path":"activeVersionId"}]' }
 
 [[Steps]]
 ID = "notifications"
 Area = "notifications"
 Title = "One toast per request with the request marker"
 Action = "observe"
-Arguments = { observer = "notifications", name = "notifications", ready_path = "toastCount", assertions = '[{"id":"toast.count.exactly-once","kind":"equal","path":"toastCount","expected":1},{"id":"toast.marker.once","kind":"predicate","path":"toasts[0].text","operator":"occurs-once","operand":"LAND_CONFORMANCE_TOAST"},{"id":"toast.ledger.present","kind":"predicate","path":"ledger","operator":"truthy"}]' }
+Arguments = { observer = "notifications", name = "notifications", ready_when = "assertions", ready_timeout_ms = "20000", assertions = '[{"id":"toast.count.exactly-once","kind":"equal","path":"toastCount","expected":1},{"id":"toast.marker.once","kind":"predicate","path":"toasts[0].text","operator":"occurs-once","operand":"LAND_CONFORMANCE_TOAST"},{"id":"toast.ledger.present","kind":"predicate","path":"ledger","operator":"truthy"}]' }
 
 [[Steps]]
 ID = "toast-invariant"
@@ -57,7 +89,7 @@ ID = "dialogs"
 Area = "dialogs"
 Title = "One dialog per request with the request title"
 Action = "observe"
-Arguments = { observer = "dialogs", name = "dialogs", ready_path = "dialogCount", assertions = '[{"id":"dialog.count.exactly-once","kind":"equal","path":"dialogCount","expected":1},{"id":"dialog.title.contains","kind":"predicate","path":"dialogs[0].title","operator":"contains","operand":"LAND_CONFORMANCE_DIALOG"},{"id":"dialog.ledger.present","kind":"predicate","path":"ledger","operator":"truthy"}]' }
+Arguments = { observer = "dialogs", name = "dialogs", ready_when = "assertions", ready_timeout_ms = "20000", assertions = '[{"id":"dialog.count.exactly-once","kind":"equal","path":"dialogCount","expected":1},{"id":"dialog.title.contains","kind":"predicate","path":"dialogs[0].title","operator":"contains","operand":"LAND_CONFORMANCE_DIALOG"},{"id":"dialog.ledger.present","kind":"predicate","path":"ledger","operator":"truthy"}]' }
 
 [[Steps]]
 ID = "dialog-invariant"
@@ -67,11 +99,18 @@ Action = "conformance-assert"
 Arguments = { invariants = '[{"id":"dialog.once-per-request","kind":"dialog-once-per-request","observation":"dialogs","titleContains":"LAND_CONFORMANCE_DIALOG"}]' }
 
 [[Steps]]
+ID = "dismiss-dialog"
+Area = "dialogs"
+Title = "Dismiss the modal conformance dialog through its primary button"
+Action = "cdp-evaluate"
+Arguments = { name = "dismiss-dialog", timeout_ms = "15000", expression = '(() => { const buttons = Array.from(document.querySelectorAll(".monaco-dialog-box .monaco-button, .dialog-shadow .monaco-dialog-box .monaco-button")); const button = buttons.find((item) => item.offsetParent !== null) || buttons[0]; if (!button) return { dismissed: false, buttons: buttons.length }; button.click(); return { dismissed: true, buttons: buttons.length }; })()', assertions = '[{"id":"dialog.dismissed","kind":"equal","path":"value.dismissed","expected":true}]' }
+
+[[Steps]]
 ID = "commands"
 Area = "commands"
 Title = "The conformance command is registered and its ledger records the execution"
 Action = "observe"
-Arguments = { observer = "commands", name = "commands", ready_path = "registeredCommands", assertions = '[{"id":"command.registered","kind":"predicate","path":"registeredCommands","operator":"contains","operand":"land.conformance.record"},{"id":"command.ledger.present","kind":"predicate","path":"ledger","operator":"truthy"}]' }
+Arguments = { observer = "commands", name = "commands", ready_when = "assertions", ready_timeout_ms = "20000", assertions = '[{"id":"command.registered","kind":"predicate","path":"registeredCommands","operator":"contains","operand":"land.conformance.record"},{"id":"command.ledger.present","kind":"predicate","path":"ledger","operator":"truthy"}]' }
 
 [[Steps]]
 ID = "command-invariant"
@@ -85,7 +124,7 @@ ID = "effects"
 Area = "effects"
 Title = "Applied-effect ledger is populated for the round trip"
 Action = "observe"
-Arguments = { observer = "effects", name = "effects", ready_path = "present", assertions = '[{"id":"effects.present","kind":"equal","path":"present","expected":true},{"id":"effects.entries.nonempty","kind":"numeric-bounds","path":"entryCount","minimum":1}]' }
+Arguments = { observer = "effects", name = "effects", ready_when = "assertions", ready_timeout_ms = "20000", assertions = '[{"id":"effects.present","kind":"equal","path":"present","expected":true},{"id":"effects.entries.nonempty","kind":"numeric-bounds","path":"entryCount","minimum":1}]' }
 
 [[Steps]]
 ID = "effects-invariants"
@@ -113,4 +152,4 @@ ID = "dom-ids"
 Area = "dom"
 Title = "Workbench DOM ids are unique"
 Action = "observe"
-Arguments = { observer = "dom-ids", name = "dom-ids", ready_path = "rootPresent", assertions = '[{"id":"dom.root.present","kind":"equal","path":"rootPresent","expected":true},{"id":"dom.ids.unique","kind":"unique","path":"ids"}]' }
+Arguments = { observer = "dom-ids", name = "dom-ids", ready_when = "assertions", ready_timeout_ms = "15000", assertions = '[{"id":"dom.root.present","kind":"equal","path":"rootPresent","expected":true},{"id":"dom.ids.unique","kind":"unique","path":"ids"}]' }

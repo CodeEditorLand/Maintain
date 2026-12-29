@@ -1,17 +1,18 @@
-//! # Derivation::Conformance: canonical provenance for the Reactor conformance manifest
+//! # Derivation::Conformance: canonical provenance for recorded Reactor conformance rows
 //!
 //! ## Contract
 //!
 //! - `Input { Root }`: the Land root holding the deterministic conformance
-//!   certificate manifest
-//!   `Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/
-//!   Certificates.json` and the conformance producer/contract sources listed in
-//!   `Inputs`.
-//! - `Fingerprint` digests every declared input through
-//!   `Provenance::Digest::Input` (the manifest as one `File`, the
-//!   ReactorConformance `.rs` tree and the Reactor conformance contract as
-//!   `Glob` rows); any manifest or conformance-source change changes the key.
-//! - `Derive` reads the manifest, validates its shape and conformance
+//!   certificate evidence in the typed
+//!   `Store::Derived::Kind::ReactorConformanceCertificate` rows of
+//!   `Target/Knowledge.redb` and the conformance producer/contract sources
+//!   listed in `Inputs`.
+//! - `Fingerprint` digests the canonical derived-row digest and byte length of
+//!   the typed evidence plus every declared source through
+//!   `Provenance::Digest::Input` (the ReactorConformance `.rs` tree and the
+//!   Reactor conformance contract as `Glob` rows); any row or conformance-source
+//!   change changes the key.
+//! - `Derive` reads the typed rows, validates their shape and conformance
 //!   semantics, and returns a typed `Output`. It never writes and never runs a
 //!   behavioural suite.
 //! - Validation enforces the Reactor conformance rules on the recorded rows:
@@ -26,56 +27,39 @@
 //!   totals/fidelity agree with the certificate rows.
 //! - `Provenance` stamps the canonical `Land.Certificate/1` fields: generator
 //!   `Maintain Conformance`, the catalog regeneration command, `CheckedIn`
-//!   policy, the manifest and source digest rows as `Inputs`, invariants and
-//!   metadata recording that the evidence is the recorded manifest only.
-//! - `Artifacts` emits one canonical certificate beside the manifest:
+//!   policy, the source digest rows as `Inputs`, the typed-row evidence digest
+//!   and counts as metadata, invariants and metadata recording that the
+//!   evidence is the recorded rows only.
+//! - `Artifacts` emits one canonical certificate beside the typed evidence:
 //!   `Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/
 //!   Certificates.certificate.json`. `Outcome.Certificate` and the emitted
 //!   certificate are the same document.
 //!
 //! ## Limits
 //!
-//! - The manifest is evidence of a compiled conformance report produced by
+//! - The rows are evidence of a compiled conformance report produced by
 //!   `Mountain::IPC::ReactorConformance::Report::Export`; this domain attests
-//!   its bytes and recorded verdicts. It does not execute the behavioural
-//!   suites and cannot prove the recorded results were freshly observed.
-//! - Per-suite non-emptiness and the `report.suites` count are not
-//!   reconstructible from per-certificate rows; the gated export test
-//!   `Test/CertificatesExport.rs` owns that report-level assertion.
-//! - Refreshing the manifest still requires the gated conformance test run
+//!   their canonical digest and recorded verdicts. It does not execute the
+//!   behavioural suites and cannot prove the recorded results were freshly
+//!   observed.
+//! - Per-suite non-emptiness and the `report.suites` count are carried by the
+//!   report-level `Report` summary row, never reconstructed from per-certificate
+//!   rows; the gated export test `Test/CertificatesExport.rs` owns that
+//!   report-level assertion.
+//! - Refreshing the rows still requires the gated conformance test run
 //!   (`LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib
 //!   --features ReactorBackend ReactorConformance -- IPC::ReactorConformance`);
-//!   this domain only re-attests the refreshed bytes.
+//!   this domain only re-attests the refreshed rows.
 //! - Changing a conformance source without re-running the suites invalidates
-//!   the certificate (its input digest is stale); re-emitting the certificate
-//!   then attests the old manifest again until the suites are re-run.
-
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
-
-use Hosted::{
-	Certificate::{DigestRow, Invariant},
-	Derivation::{
-		Artifact,
-		Certificate,
-		Context,
-		Domain as DerivationDomain,
-		Error,
-		Finding,
-		Fingerprint,
-		Machine,
-		Severity,
-	},
-};
+//!   the certificate (its source digest is stale); re-emitting the certificate
+//!   then attests the old rows again until the suites are re-run.
 
 /// Stable derivation domain id.
 pub const Domain_ID:&str = "Maintain.Conformance";
 
 /// Derivation version; bump when the validated shape or emitted certificate
 /// can change.
-pub const Domain_Version:&str = "conformance/1";
+pub const Domain_Version:&str = "conformance/2";
 
 /// Producer recorded in the certificate and generation ledger.
 pub const Generator:&str = "Maintain Conformance";
@@ -94,31 +78,34 @@ pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
 	)
 }
 
-/// Exact gated test command that re-runs the suites and rewrites the
-/// deterministic conformance manifest. This domain never runs it.
+/// Exact gated test command that re-runs the suites and publishes the
+/// deterministic typed conformance rows. This domain never runs it.
 pub const Manifest_Refresh_Command:&str = "LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance";
 
-/// Committed deterministic conformance certificate manifest, relative to the
-/// Land root.
-pub const Manifest_Relative:&str = "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json";
+/// Typed evidence table identity in `Target/Knowledge.redb`.
+pub const Evidence_Table:&str =
+	"Target/Knowledge.redb#DerivedReactorConformanceCertificate";
+
+/// Key of the report-level summary row in the typed evidence.
+pub const Summary_Key:&str = "Report";
 
 /// Committed canonical `Land.Certificate/1` envelope emitted by this domain,
 /// relative to the Land root.
 pub const Certificate_Relative:&str = "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json";
 
-/// Manifest schema version understood by this domain.
+/// Recorded manifest schema version understood by this domain.
 pub const Manifest_Schema_Version:u32 = 1;
 
-/// Stable producer name recorded inside the manifest.
+/// Stable producer name recorded inside the summary row.
 pub const Manifest_Generator:&str =
 	"Mountain::IPC::ReactorConformance::Report::Export";
 
-/// Declared inputs of the derivation: the manifest, every Rust source below the
+/// Declared source inputs of the derivation: every Rust source below the
 /// ReactorConformance tree (two glob depths so both top-level and nested suite
 /// files are covered regardless of separator matching) and the Reactor
-/// conformance contract sources.
+/// conformance contract sources. The typed evidence is read from
+/// `Target/Knowledge.redb` and bound by `Manifest_Digest`.
 pub const Inputs:&[&str] = &[
-	Manifest_Relative,
 	"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
 	"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
 	"Substrate/Reactor/Source/Conformance.rs",
@@ -132,19 +119,19 @@ pub struct Input {
 	pub Root:PathBuf,
 }
 
-/// Typed in-memory output: the recorded manifest facts this domain validated.
+/// Typed in-memory output: the recorded row facts this domain validated.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Output {
-	/// SHA-256 of the manifest raw bytes.
+	/// Canonical derived-row digest of the typed conformance evidence.
 	pub Manifest_Digest:String,
 
-	/// Manifest byte length.
+	/// Encoded byte length of the typed conformance evidence rows.
 	pub Manifest_Bytes:u64,
 
-	/// Recorded manifest schema version.
+	/// Recorded summary-row schema version.
 	pub Schema_Version:u32,
 
-	/// Recorded manifest producer.
+	/// Recorded summary-row producer.
 	pub Manifest_Generator:String,
 
 	/// Recorded certificate rows.
@@ -189,18 +176,17 @@ pub struct Output {
 	/// Recorded `report.fidelity` value.
 	pub Recorded_Report_Fidelity:String,
 
-	/// Deterministic consistency problems; empty means the manifest is
-	/// internally consistent and obeys the conformance exactness rules.
+	/// Deterministic consistency problems; empty means the recorded rows are
+	/// internally consistent and obey the conformance exactness rules.
 	pub Problems:Vec<String>,
 }
 
 impl Output {
-	/// Whether the manifest is internally consistent.
+	/// Whether the recorded rows are internally consistent.
 	pub fn Ok(&self) -> bool { self.Problems.is_empty() }
 }
 
-#[derive(Debug, Clone, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 struct Manifest {
 	Schema_Version:u32,
 
@@ -217,8 +203,7 @@ struct Manifest {
 	Certificates:Vec<Certificate_Row>,
 }
 
-#[derive(Debug, Clone, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 struct Report_Summary {
 	Checks:usize,
 
@@ -237,8 +222,7 @@ struct Report_Summary {
 	Unsupported:usize,
 }
 
-#[derive(Debug, Clone, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 struct Counts {
 	Certificates:usize,
 
@@ -249,8 +233,7 @@ struct Counts {
 	Families:usize,
 }
 
-#[derive(Debug, Clone, serde::Deserialize)]
-#[serde(rename_all = "camelCase")]
+#[derive(Debug, Clone)]
 struct Certificate_Row {
 	Checks:usize,
 
@@ -275,11 +258,229 @@ struct Certificate_Row {
 	Unsupported:usize,
 }
 
+struct Evidence {
+	Manifest:Manifest,
+
+	Digest:String,
+
+	Bytes:u64,
+}
+
 fn Digest_Rows(Root:&Path) -> Vec<DigestRow> {
 	Inputs
 		.iter()
 		.map(|Declared| crate::Provenance::Digest::Input(Root, Declared))
 		.collect()
+}
+
+fn Column<'a>(
+	Row:&'a Store::Derived::Row::Type,
+
+	Name:&str,
+) -> Result<&'a Store::Derived::Value::Enum, String> {
+	Row.Values
+		.iter()
+		.find(|Each| Each.Name == Name)
+		.map(|Each| &Each.Value)
+		.ok_or_else(|| {
+			format!(
+				"typed conformance row `{}` has no column `{Name}`",
+				Row.Key
+			)
+		})
+}
+
+fn Text_Column(
+	Row:&Store::Derived::Row::Type,
+
+	Name:&str,
+) -> Result<String, String> {
+	match Column(Row, Name)? {
+		Store::Derived::Value::Enum::Text(Value) => Ok(Value.clone()),
+
+		Other => Err(format!(
+			"typed conformance row `{}` column `{Name}` is not Text: {Other:?}",
+			Row.Key
+		)),
+	}
+}
+
+fn Unsigned_Column(
+	Row:&Store::Derived::Row::Type,
+
+	Name:&str,
+) -> Result<usize, String> {
+	match Column(Row, Name)? {
+		Store::Derived::Value::Enum::Unsigned(Value) => {
+			usize::try_from(*Value).map_err(|_| {
+				format!(
+					"typed conformance row `{}` column `{Name}` value {Value} \
+					 exceeds usize",
+					Row.Key
+				)
+			})
+		},
+
+		Other => Err(format!(
+			"typed conformance row `{}` column `{Name}` is not Unsigned: \
+			 {Other:?}",
+			Row.Key
+		)),
+	}
+}
+
+fn Flag_Column(
+	Row:&Store::Derived::Row::Type,
+
+	Name:&str,
+) -> Result<bool, String> {
+	match Column(Row, Name)? {
+		Store::Derived::Value::Enum::Flag(Value) => Ok(*Value),
+
+		Other => Err(format!(
+			"typed conformance row `{}` column `{Name}` is not Flag: {Other:?}",
+			Row.Key
+		)),
+	}
+}
+
+fn List_Column(
+	Row:&Store::Derived::Row::Type,
+
+	Name:&str,
+) -> Result<Vec<String>, String> {
+	match Column(Row, Name)? {
+		Store::Derived::Value::Enum::TextList(Value) => Ok(Value.clone()),
+
+		Other => Err(format!(
+			"typed conformance row `{}` column `{Name}` is not TextList: \
+			 {Other:?}",
+			Row.Key
+		)),
+	}
+}
+
+fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Rows = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+	)
+	.map_err(|Why| {
+		format!(
+			"typed conformance evidence in {}: {Why}; {}",
+			Store_Path.display(),
+			Refresh_Instruction()
+		)
+	})?;
+
+	let Summary = Rows
+		.iter()
+		.find(|Row| Row.Key == Summary_Key)
+		.ok_or_else(|| {
+			format!(
+				"typed conformance evidence in {} has no `{Summary_Key}` \
+				 summary row; {}",
+				Store_Path.display(),
+				Refresh_Instruction()
+			)
+		})?;
+
+	let Schema_Version =
+		u32::try_from(Unsigned_Column(Summary, "SchemaVersion")?).map_err(
+			|_| String::from("typed conformance summary SchemaVersion exceeds u32"),
+		)?;
+
+	let mut Manifest = Manifest {
+		Schema_Version,
+
+		Generator:Text_Column(Summary, "Generator")?,
+
+		Report:Report_Summary {
+			Checks:Unsigned_Column(Summary, "Checks")?,
+
+			Exact:Flag_Column(Summary, "Exact")?,
+
+			Failed:Unsigned_Column(Summary, "Failed")?,
+
+			Fidelity:Text_Column(Summary, "Fidelity")?,
+
+			Gaps:Unsigned_Column(Summary, "Gaps")?,
+
+			Passed:Unsigned_Column(Summary, "Passed")?,
+
+			Suites:Unsigned_Column(Summary, "Suites")?,
+
+			Unsupported:Unsigned_Column(Summary, "Unsupported")?,
+		},
+
+		Counts:Counts {
+			Certificates:Unsigned_Column(Summary, "CertificateCount")?,
+
+			Exact_Certificates:Unsigned_Column(
+				Summary,
+				"ExactCertificateCount",
+			)?,
+
+			Exact_Surfaces:Unsigned_Column(Summary, "ExactSurfaceCount")?,
+
+			Families:Unsigned_Column(Summary, "FamilyCount")?,
+		},
+
+		Families:List_Column(Summary, "Families")?,
+
+		Exact_Surfaces:List_Column(Summary, "ExactSurfaces")?,
+
+		Certificates:Vec::new(),
+	};
+
+	for Row in &Rows {
+		if Row.Key == Summary_Key {
+			continue;
+		}
+
+		Manifest.Certificates.push(Certificate_Row {
+			Checks:Unsigned_Column(Row, "Checks")?,
+
+			Exact:Flag_Column(Row, "Exact")?,
+
+			Failed:Unsigned_Column(Row, "Failed")?,
+
+			Family:Text_Column(Row, "Family")?,
+
+			Fidelity:Text_Column(Row, "Fidelity")?,
+
+			Gaps:Unsigned_Column(Row, "Gaps")?,
+
+			Oracle:Text_Column(Row, "Oracle")?,
+
+			Passed:Unsigned_Column(Row, "Passed")?,
+
+			Suite:Text_Column(Row, "Suite")?,
+
+			Surface:Text_Column(Row, "Surface")?,
+
+			Unsupported:Unsigned_Column(Row, "Unsupported")?,
+		});
+	}
+
+	let mut Encoded:Vec<(String, Vec<u8>)> = Vec::with_capacity(Rows.len());
+
+	let mut Bytes = 0u64;
+
+	for Row in &Rows {
+		let Row_Bytes = Store::Derived::Codec::Encode(Row)
+			.map_err(|Why| format!("encode typed conformance row `{}`: {Why}", Row.Key))?;
+
+		Bytes += Row_Bytes.len() as u64;
+
+		Encoded.push((Row.Key.clone(), Row_Bytes));
+	}
+
+	let Digest = Store::Derived::Digest::Rows(&Encoded);
+
+	Ok(Evidence { Manifest, Digest, Bytes })
 }
 
 fn Check_Row(Row:&Certificate_Row) -> (bool, bool) {
@@ -605,7 +806,7 @@ fn Refresh_Instruction() -> String {
 	)
 }
 
-/// The Reactor conformance manifest provenance domain.
+/// The recorded Reactor conformance rows provenance domain.
 pub struct Domain;
 
 impl DerivationDomain for Domain {
@@ -618,11 +819,20 @@ impl DerivationDomain for Domain {
 	const VERSION:&'static str = Domain_Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+		let Evidence = Read_Evidence(&Input.Root)
+			.map_err(|Why| Error::Input(Self::ID, Why))?;
+
 		let mut Fp = Fingerprint::New();
 
 		Fp.Text(Self::ID);
 
 		Fp.Text(Self::VERSION);
+
+		Fp.Text("ReactorConformanceCertificate");
+
+		Fp.Text(&Evidence.Digest);
+
+		Fp.U64(Evidence.Bytes);
 
 		for Row in Digest_Rows(&Input.Root) {
 			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
@@ -653,30 +863,10 @@ impl DerivationDomain for Domain {
 
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let At = Input.Root.join(Manifest_Relative);
+		let Evidence = Read_Evidence(&Input.Root)
+			.map_err(|Why| Error::Input(Self::ID, Why))?;
 
-		let Bytes = std::fs::read(&At).map_err(|Why| {
-			Error::Input(
-				Self::ID,
-				format!(
-					"conformance manifest {}: {Why}; {}",
-					At.display(),
-					Refresh_Instruction()
-				),
-			)
-		})?;
-
-		let Manifest:Manifest =
-			serde_json::from_slice(&Bytes).map_err(|Why| {
-				Error::Fn(
-					Self::ID,
-					format!(
-						"conformance manifest {} is not valid: {Why}; {}",
-						At.display(),
-						Refresh_Instruction()
-					),
-				)
-			})?;
+		let Manifest = Evidence.Manifest;
 
 		let Problems = Validate_Manifest(&Manifest);
 
@@ -705,9 +895,9 @@ impl DerivationDomain for Domain {
 			.count();
 
 		Ok(Output {
-			Manifest_Digest:Hosted::Digest::Bytes::Fn(&Bytes),
+			Manifest_Digest:Evidence.Digest,
 
-			Manifest_Bytes:Bytes.len() as u64,
+			Manifest_Bytes:Evidence.Bytes,
 
 			Schema_Version:Manifest.Schema_Version,
 
@@ -858,6 +1048,11 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 	);
 
 	Metadata.insert(
+		String::from("EvidenceTable"),
+		serde_json::json!(Evidence_Table),
+	);
+
+	Metadata.insert(
 		String::from("SchemaVersion"),
 		serde_json::json!(Output.Schema_Version),
 	);
@@ -954,3 +1149,23 @@ pub fn Certificate_Text(Root:&Path, Output:&Output) -> Result<String, String> {
 	Hosted::Provenance::Emit::JSON(&Certificate)
 		.map_err(|Why| format!("conformance certificate: {Why}"))
 }
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};
+
+use Hosted::{
+	Certificate::{DigestRow, Invariant},
+	Derivation::{
+		Artifact,
+		Certificate,
+		Context,
+		Domain as DerivationDomain,
+		Error,
+		Finding,
+		Fingerprint,
+		Machine,
+		Severity,
+	},
+};

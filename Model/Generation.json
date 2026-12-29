@@ -104,14 +104,14 @@
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers"
 			],
 			"Outputs": [
-				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
 				"Element/Wind/Source/IPC/SkyEvent.ts",
 				"Element/Wind/Source/IPC/Channel.ts",
 				"Element/Wind/Source/IPC/Generated/ChannelEvent.ts",
 				"Element/Wind/Source/IPC/ChannelRouteMap.ts",
 				"Element/Wind/Source/Configuration/Defines.ts",
-				"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.json",
+				"Element/Mountain/Configuration/Source/IPC/Generated/DiscardVocabulary.rs",
 				"Element/Wind/Source/IPC/ChannelStubMap.ts"
 			],
 			"Renderer": "tsrs",
@@ -200,7 +200,7 @@
 			"Regen": "cargo run -q -p Maintain -- Codegen Reverse",
 			"Policy": "CheckedIn",
 			"Status": "Legacy",
-			"Model": "Derive::Reverse::Project::Route rows",
+			"Model": "Derive::Reverse::Project::Derived rows: the route rows plus the ExtHost protocol projection selected from the Rest Store::Contract::Proxy and Store::Contract::Schema rows",
 			"Inputs": [
 				"Derive::Reverse route rows",
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts (authored sections)"
@@ -208,10 +208,11 @@
 			"Outputs": [
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts#RouteFacts",
-				"Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts"
+				"Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts",
+				"Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts"
 			],
 			"Renderer": "tsrs",
-			"Effect": "Render the reverse route manifest and splice the generated RouteFacts section into the authored policy",
+			"Effect": "Render the reverse route manifest, the typed reverse route adapters and the ExtHost protocol projection, and splice the generated RouteFacts section into the authored policy",
 			"Gate": "CodegenCheck"
 		},
 		{
@@ -263,18 +264,17 @@
 				"Element/Vine/Configuration/Generated/RPC.rs",
 				"Element/Vine/Configuration/Generated/Water.proto",
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry.rs"
 			],
 			"Outputs": [
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-				"Element/Wind/Source/Transport/Generated/Manifest.ts",
 				"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
 				"Element/Wind/Source/Transport/Generated/DispatchGraph.ts"
 			],
 			"Renderer": "tsrs",
-			"Effect": "Render the Rust and TypeScript transport manifest tables from the derived rows when their bytes differ",
+			"Effect": "Render the Rust transport manifest table and the Rust and TypeScript dispatch graphs from the derived rows when their bytes differ",
 			"Gate": "CodegenCheck"
 		},
 		{
@@ -616,7 +616,7 @@
 				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
 				"Element/Mountain/Configuration/Generated/Water/Route.rs",
 				"Element/Cocoon/Configuration/Generated/MainContext.ts",
-				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.json",
+				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
 				"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
@@ -677,8 +677,7 @@
 				"Element/Water/Target/RouteState.json"
 			],
 			"Outputs": [
-				"Element/Cocoon/Configuration/Generated/MainContext.ts",
-				"Element/Cocoon/Configuration/Generated/.Water_Emit.json"
+				"Element/Cocoon/Configuration/Generated/MainContext.ts"
 			],
 			"Renderer": "tsrs",
 			"Effect": "Write the Cocoon MainContext protocol table",
@@ -704,8 +703,7 @@
 			"Outputs": [
 				"Element/Vine/Configuration/Generated/RPC.rs",
 				"Element/Vine/Configuration/Generated/Module.rs",
-				"Element/Vine/Configuration/Generated/Water.proto",
-				"Element/Vine/Configuration/Generated/.Water_Emit.json"
+				"Element/Vine/Configuration/Generated/Water.proto"
 			],
 			"Renderer": "Quote",
 			"Effect": "Write the Vine gRPC proto and handler tree",
@@ -734,33 +732,6 @@
 			"Outputs": [],
 			"Renderer": "tsrs",
 			"Effect": "Write per-Element typed surface tables through Write_Element when an Element is declared; Elements() is empty at HEAD, so no outputs are registered",
-			"Gate": "WaterEmitCheck"
-		},
-		{
-			"ID": "Water.Emit.Summary",
-			"Owner": "Water",
-			"Producer": "Emit::Summary::Write::Fn",
-			"Source": "Element/Water/Emit/Source/Document/Summary.rs",
-			"Version": "1.0.0",
-			"Schema": "Land.Water.Emit.Summary/1",
-			"Certificate": "",
-			"CertificatePolicy": "GateOnly",
-			"Regen": "cargo run -p Maintain -- Build --Profile debug-mountain",
-			"Policy": "Mixed",
-			"Status": "Registered",
-			"Model": "Emit::Route::Selection plus the reverse artifact list derived by Emit::Summary::Reverse_Artifacts from Reverse.json (owned by Reverse::Reverse::Artifacts_Of) or the Reverse/Mountain/Generated stubs",
-			"Inputs": [
-				"Element/Water/Target/RouteState.json",
-				"Element/Water/Reverse.json",
-				"Element/Water/Reverse/Mountain/Generated",
-				"Element/Water/Emit/Summary.json (canonical snapshot)"
-			],
-			"Outputs": [
-				"Element/Water/Summary.json",
-				"Element/Water/Target/Summary.json"
-			],
-			"Renderer": "Serde",
-			"Effect": "Write the Water route summary manifest beside the resolved RouteState ledger (Water/ or Water/Target/); a Water ledger, not counted in .Water_Emit.json",
 			"Gate": "WaterEmitCheck"
 		},
 		{
@@ -1390,12 +1361,11 @@
 			"Domain": "Maintain",
 			"Producer": "Maintain Conformance",
 			"Source": "Element/Maintain/Configuration/Source/Derivation/Conformance.rs",
-			"Version": "conformance/1",
+			"Version": "conformance/2",
 			"Schema": "Land.Certificate/1",
 			"Certificate": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.certificate.json",
 			"CertificatePolicy": "Canonical",
 			"Inputs": [
-				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json",
 				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*.rs",
 				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/*/*.rs",
 				"Substrate/Reactor/Source/Conformance.rs",
@@ -1719,8 +1689,8 @@
 			"Domain": "Mountain",
 			"Producer": "Mountain ReactorConformance",
 			"Source": "Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs",
-			"Version": "1",
-			"Schema": "Land.ReactorConformance.Manifest/1",
+			"Version": "2",
+			"Schema": "Land.Derived.ReactorConformanceCertificate/1",
 			"Certificate": "",
 			"CertificatePolicy": "GateOnly",
 			"Inputs": [
@@ -1729,11 +1699,11 @@
 				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report/Export.rs"
 			],
 			"Outputs": [
-				"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/Certificates.json"
+				"Target/Knowledge.redb#DerivedReactorConformanceCertificate"
 			],
 			"Regen": "LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib --features ReactorBackend ReactorConformance -- IPC::ReactorConformance",
 			"Gate": "ownership",
-			"Policy": "CheckedIn"
+			"Policy": "BuildOnly"
 		},
 		{
 			"ID": "Mountain.RPC.Generated",
@@ -1885,8 +1855,7 @@
 				"Element/Water/SurfaceTable.rs"
 			],
 			"Outputs": [
-				"Element/Water/Generated/Water/ILanguageFeaturesService.rs",
-				"Element/Water/Generated/Water/ILanguageFeaturesService.json"
+				"Element/Water/Generated/Water/ILanguageFeaturesService.rs"
 			],
 			"Regen": "cargo run -q -p Water -- Surface",
 			"Gate": "ownership",

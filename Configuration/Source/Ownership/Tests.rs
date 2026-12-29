@@ -388,10 +388,10 @@ fn Emit_Writes_Only_Changed_Projections() {
 }
 
 #[test]
-fn Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones() {
-	let Fixture = Fixture::New("ratchet");
+fn Check_Blocks_Declared_Internal_JSON_And_New_Orphan() {
+	let Fixture = Fixture::New("internal-json-blocking");
 
-	Legacy_JSON(&Fixture);
+	Declared_JSON(&Fixture);
 
 	Fixture.Write(
 		"Element/Sky/Source/Generated/NewOrphan.ts",
@@ -402,16 +402,14 @@ fn Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones() {
 
 	assert!(Findings.iter().any(|Each| {
 		Each.Kind == super::Contract::Finding_Internal_JSON
-			&& Each.Path == "Element/Water/Summary.json"
+			&& Each.Path == INTERNAL_JSON_PATH
 	}));
 
 	let Blocking = super::Check::Blocking(&Fixture.Root).unwrap();
 
 	assert!(
-		!Blocking
-			.iter()
-			.any(|Each| { Each.Path == "Element/Water/Summary.json" }),
-		"legacy Summary.json must be ratcheted, not blocking"
+		Blocking.iter().any(|Each| Each.Path == INTERNAL_JSON_PATH),
+		"internal JSON has no legacy ratchet and must block"
 	);
 
 	assert!(Blocking.iter().any(|Each| {
@@ -420,20 +418,36 @@ fn Check_Ratchets_Known_Legacy_Findings_And_Blocks_Only_New_Ones() {
 
 	let Error = super::Check::Fn(&Fixture.Root).unwrap_err();
 
-	assert!(Error.contains("Element/Sky/Source/Generated/NewOrphan.ts"));
+	assert!(Error.contains(INTERNAL_JSON_PATH));
 
-	assert!(!Error.contains("Element/Water/Summary.json"));
+	assert!(Error.contains("Element/Sky/Source/Generated/NewOrphan.ts"));
 }
 
 #[test]
-fn Check_Allows_Ratcheted_Legacy_Findings_Only() {
-	let Fixture = Fixture::New("ratchet-only");
+fn Check_Allows_Clean_Declared_Projections() {
+	let Fixture = Fixture::New("clean");
 
-	Legacy_JSON(&Fixture);
+	Fixture.Ledger(&[Generator(
+		"Maintain",
+		"Maintain.Test.Generator",
+		"Element/Maintain/Configuration/Source/Generator.rs",
+		&["Element/Maintain/Model/Generation.json"],
+		&["Element/Sky/Source/Generated/Alpha.ts"],
+	)]);
+
+	Fixture.Write(
+		"Element/Maintain/Configuration/Source/Generator.rs",
+		"pub fn Run() {}\n",
+	);
+
+	Fixture.Write(
+		"Element/Sky/Source/Generated/Alpha.ts",
+		"export const Alpha = 1;\n",
+	);
 
 	let Findings = super::Check::Findings(&Fixture.Root).unwrap();
 
-	assert!(!Findings.is_empty());
+	assert!(Findings.is_empty(), "findings: {Findings:?}");
 
 	assert!(super::Check::Blocking(&Fixture.Root).unwrap().is_empty());
 
@@ -441,15 +455,10 @@ fn Check_Allows_Ratcheted_Legacy_Findings_Only() {
 }
 
 #[test]
-fn Validate_Reports_Ratchet_As_Warning_And_New_As_Error() {
-	let Fixture = Fixture::New("ratchet-validate");
+fn Validate_Reports_Internal_JSON_As_Error_Without_Ratchet() {
+	let Fixture = Fixture::New("validate-json");
 
-	Legacy_JSON(&Fixture);
-
-	Fixture.Write(
-		"Element/Sky/Source/Generated/NewOrphan.ts",
-		"export const NewOrphan = 1;\n",
-	);
+	Declared_JSON(&Fixture);
 
 	let Options = crate::Validate::Options::Struct {
 		Root:Some(Fixture.Root.clone()),
@@ -460,14 +469,13 @@ fn Validate_Reports_Ratchet_As_Warning_And_New_As_Error() {
 	let Report = super::Check::Validate(&Options);
 
 	assert!(Report.Results.iter().any(|Each| {
-		Each.Level == crate::Validate::Report::Level::Warning
-			&& Each.Check.contains("Summary.json")
-			&& Each.Check.contains("ratcheted legacy")
+		Each.Level == crate::Validate::Report::Level::Error
+			&& Each.Check.contains(INTERNAL_JSON_PATH)
 	}));
 
-	assert!(Report.Results.iter().any(|Each| {
-		Each.Level == crate::Validate::Report::Level::Error
-			&& Each.Check.contains("NewOrphan.ts")
+	assert!(!Report.Results.iter().any(|Each| {
+		Each.Level == crate::Validate::Report::Level::Warning
+			&& Each.Check.contains("ratcheted legacy")
 	}));
 }
 
@@ -539,8 +547,8 @@ fn Ratchet_Is_Sorted_Unique_And_Shrink_Only() {
 
 	assert_eq!(
 		Accepted.len(),
-		9,
-		"shrink-only ratchet: update this pin when an entry is removed; \
+		0,
+		"shrink-only ratchet: no legacy findings remain; \
 		 never add an entry to silence a new finding"
 	);
 
@@ -554,15 +562,18 @@ fn Ratchet_Is_Sorted_Unique_And_Shrink_Only() {
 	}
 }
 
-/// One still-accepted legacy finding fixture: a declared legacy JSON output
-/// whose producer row matches the shrink-only ratchet.
-fn Legacy_JSON(Fixture:&Fixture) {
+const INTERNAL_JSON_PATH:&str =
+	"Element/Sky/Source/Generated/Internal.json";
+
+/// One declared internal JSON output fixture; it must now block because the
+/// shrink-only ratchet is empty.
+fn Declared_JSON(Fixture:&Fixture) {
 	Fixture.Ledger(&[Generator(
-		"Water",
-		"Water.Emit.Summary",
+		"Mountain",
+		"Mountain.Test.InternalJSON",
 		"Element/Maintain/Configuration/Source/Generator.rs",
 		&["Element/Maintain/Model/Generation.json"],
-		&["Element/Water/Summary.json"],
+		&[INTERNAL_JSON_PATH],
 	)]);
 
 	Fixture.Write(
@@ -570,5 +581,8 @@ fn Legacy_JSON(Fixture:&Fixture) {
 		"pub fn Run() {}\n",
 	);
 
-	Fixture.Write("Element/Water/Summary.json", "{}\n");
+	Fixture.Write(
+		INTERNAL_JSON_PATH,
+		"{}\n",
+	);
 }

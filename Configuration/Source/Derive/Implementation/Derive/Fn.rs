@@ -712,33 +712,38 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let RouteText = Read(LandRoot, Route)?;
 
-	let RouteRows = Table(&RouteText, Route, "ROUTES")?.len();
+	let RouteTable = Table(&RouteText, Route, "ROUTES")?;
+
+	let RouteRows = RouteTable.len();
+
+	let RouteTotal = UsizeConst(&RouteText, "TOTAL_COUNT");
+
+	let RouteInvalid = UsizeConst(&RouteText, "INVALID_COUNT");
+
+	let RouteCombinationsValid = RouteTable
+		.iter()
+		.filter(|Each| {
+			Each.get("Kind").map(|Each| Each.as_str()) == Some("Combination")
+		})
+		.count();
+
+	let RouteProfiles = RouteTable
+		.iter()
+		.filter(|Each| {
+			Each.get("Kind").map(|Each| Each.as_str()) == Some("Profile")
+		})
+		.count();
+
+	let RouteOverlays = RouteTable
+		.iter()
+		.filter(|Each| {
+			Each.get("Kind").map(|Each| Each.as_str()) == Some("Overlay")
+		})
+		.count();
 
 	let PresetsText = Read(LandRoot, RoutePresetsPath)?;
 
 	let RoutePresets = DeclaredLen(&PresetsText, "Const");
-
-	let SummaryText = Read(LandRoot, WaterSummary)?;
-
-	let Summary:serde_json::Value = serde_json::from_str(&SummaryText)
-		.map_err(|Why| format!("implementation: {WaterSummary}: {Why}"))?;
-
-	let SummaryCount = |Key:&str| -> usize {
-		Summary
-			.get("route")
-			.and_then(|Each| Each.get("counts"))
-			.and_then(|Each| Each.get(Key))
-			.and_then(|Each| Each.as_u64())
-			.map(|Each| Each as usize)
-			.unwrap_or(0)
-	};
-
-	let ReverseArtifacts = M!(Summary
-		|> Key("reverse")
-		|> Child("artifacts")
-		|> Listed
-		|> Map(|Each| Each.len())
-		|> Or(0));
 
 	let Generation = JSONValue(LandRoot, GenerationRegistry)?;
 
@@ -787,57 +792,28 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		|> Map(|Each| Each.len())
 		|> Or(0));
 
-	let CommonDTOValue = JSONValue(LandRoot, CommonDTO)?;
+	let CommonDTOFamilies =
+		crate::Derive::DTO::Derive::Read::Read_Families::Fn(LandRoot)?;
 
-	let DTOFamilies = M!(CommonDTOValue |> Key("Families") |> Listed);
+	let DTOFamilyCount = CommonDTOFamilies.Families.len();
 
-	let DTOFamilyCount = M!(DTOFamilies |> Map(|Each| Each.len()) |> Or(0));
+	let DTONames:usize = CommonDTOFamilies
+		.Families
+		.iter()
+		.map(|Family| Family.Structs.len())
+		.sum();
 
-	let DTONames:usize = DTOFamilies
-		.map(|Each| {
-			Each.iter()
-				.map(|Family| {
-					M!(Family |> Key("Structs") |> Listed)
-						.map(|Each| Each.len())
-						.unwrap_or(0)
-				})
-				.sum()
-		})
-		.unwrap_or(0);
+	// Every family declares its Sky and Mountain output paths.
+	let DTOOutputs:usize = DTOFamilyCount * 2;
 
-	let DTOOutputs:usize = DTOFamilies
-		.map(|Each| {
-			Each.iter()
-				.map(|Family| {
-					Family
-						.get("Outputs")
-						.and_then(|Each| Each.as_object())
-						.map(|Each| Each.len())
-						.unwrap_or(0)
-				})
-				.sum()
-		})
-		.unwrap_or(0);
+	let MountainDTOClassification =
+		crate::Derive::DTO::Derive::Read::Read_Classification::Fn(LandRoot)?;
 
-	let MountainDTOValue = JSONValue(LandRoot, MountainDTO)?;
+	let DTOMapped = MountainDTOClassification.Mapped.len();
 
-	let DTOMapped = MountainDTOValue
-		.get("Mapped")
-		.and_then(|Each| Each.as_array())
-		.map(|Each| Each.len())
-		.unwrap_or(0);
+	let DTOPending = MountainDTOClassification.Pending.len();
 
-	let DTOPending = MountainDTOValue
-		.get("Pending")
-		.and_then(|Each| Each.as_array())
-		.map(|Each| Each.len())
-		.unwrap_or(0);
-
-	let DTOAllow = MountainDTOValue
-		.get("Allow")
-		.and_then(|Each| Each.as_array())
-		.map(|Each| Each.len())
-		.unwrap_or(0);
+	let DTOAllow = MountainDTOClassification.Allow.len();
 
 	let DTOSites = DTOMapped + DTOPending + DTOAllow;
 
@@ -1185,34 +1161,18 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		GeneratedPassthrough,
 	);
 
-	Pins.insert(String::from("Water.Route.Total"), SummaryCount("total"));
+	Pins.insert(String::from("Water.Route.Total"), RouteTotal);
 
-	Pins.insert(String::from("Water.Route.Invalid"), SummaryCount("invalid"));
-
-	Pins.insert(
-		String::from("Water.Route.Combinations"),
-		SummaryCount("combinations"),
-	);
+	Pins.insert(String::from("Water.Route.Invalid"), RouteInvalid);
 
 	Pins.insert(
 		String::from("Water.Route.CombinationsValid"),
-		SummaryCount("combinationsValid"),
+		RouteCombinationsValid,
 	);
 
-	Pins.insert(
-		String::from("Water.Route.CombinationsInvalid"),
-		SummaryCount("combinationsInvalid"),
-	);
+	Pins.insert(String::from("Water.Route.Profiles"), RouteProfiles);
 
-	Pins.insert(String::from("Water.Route.Profiles"), SummaryCount("profiles"));
-
-	Pins.insert(String::from("Water.Route.Overlays"), SummaryCount("overlays"));
-
-	Pins.insert(String::from("Water.Route.Routes"), SummaryCount("routes"));
-
-	Pins.insert(String::from("Water.Route.Gate"), SummaryCount("gate"));
-
-	Pins.insert(String::from("Water.Route.ReverseArtifacts"), ReverseArtifacts);
+	Pins.insert(String::from("Water.Route.Overlays"), RouteOverlays);
 
 	Pins.insert(String::from("Channel.DispatchPrefix"), ChannelPrefix);
 
@@ -1436,8 +1396,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Role:format!(
 				"{} valid route rows ({} total, {} invalid).",
 				RouteRows,
-				SummaryCount("total"),
-				SummaryCount("invalid"),
+				RouteTotal,
+				RouteInvalid,
 			),
 		},
 		Source {
@@ -1602,20 +1562,6 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Source {
-			ID:String::from("Water.Emit.Summary"),
-
-			Kind:String::from("GeneratedSummary"),
-
-			Path:String::from(WaterSummary),
-
-			Rows:0,
-
-			Role:String::from(
-				"Route selection counts (10 fields) and 7 reverse artifacts; \
-				 pinned, not row-enumerated.",
-			),
-		},
-		Source {
 			ID:String::from("Mountain.Tile"),
 
 			Kind:String::from("AuthoredTable"),
@@ -1665,14 +1611,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		Source {
 			ID:String::from("Common.DTO"),
 
-			Kind:String::from("AuthoredManifest"),
+			Kind:String::from("AuthoredTable"),
 
 			Path:String::from(CommonDTO),
 
 			Rows:DTOFamilyCount,
 
 			Role:format!(
-				"Authored Common DTO manifest; {} families, {} names, {} \
+				"Authored Common DTO family table; {} families, {} names, {} \
 				 outputs.",
 				DTOFamilyCount, DTONames, DTOOutputs,
 			),
@@ -1680,14 +1626,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		Source {
 			ID:String::from("Mountain.DTO"),
 
-			Kind:String::from("AuthoredManifest"),
+			Kind:String::from("AuthoredTable"),
 
 			Path:String::from(MountainDTO),
 
 			Rows:DTOSites,
 
 			Role:format!(
-				"Authored Mountain DTO classification; {} Mapped / {} Pending \
+				"Authored Mountain DTO classification tables; {} Mapped / {} Pending \
 				 / {} Allow = {} sites.",
 				DTOMapped, DTOPending, DTOAllow, DTOSites,
 			),
@@ -1890,7 +1836,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from(RestProxies),
-				String::from("Element/Rest/Generated/Fact/schemas.json"),
+				String::from(RestSchemas),
 				String::from("Mountain/Vine sender scan"),
 			],
 
@@ -2812,8 +2758,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		Checked:vec![
 			String::from(
 				"Re-read Water Generated/Water/Surfaces.rs, \
-				 Override/Water/Surfaces.rs, RPC.rs, Route.rs, MainContext.ts \
-				 and Water/Emit/Summary.json.",
+				 Override/Water/Surfaces.rs, RPC.rs, typed Route.rs constants \
+				 and MainContext.ts.",
 			),
 			String::from(
 				"Re-read Common Channel.rs, SkyEvent.rs, SkyChannels.ts, \
@@ -2844,19 +2790,13 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 			format!(
 				"Cross-checked Route counts: {} valid rows of {} total, {} \
-				 invalid; {} combinations ({} valid / {} invalid), {} profiles, \
-				 {} overlays, {} routes, {} gate; {} reverse artifacts.",
+				 invalid; {} valid combinations, {} profiles, {} overlays.",
 				RouteRows,
-				SummaryCount("total"),
-				SummaryCount("invalid"),
-				SummaryCount("combinations"),
-				SummaryCount("combinationsValid"),
-				SummaryCount("combinationsInvalid"),
-				SummaryCount("profiles"),
-				SummaryCount("overlays"),
-				SummaryCount("routes"),
-				SummaryCount("gate"),
-				ReverseArtifacts,
+				RouteTotal,
+				RouteInvalid,
+				RouteCombinationsValid,
+				RouteProfiles,
+				RouteOverlays,
 			),
 			format!(
 				"Cross-checked Channel coverage: {} wires = {} handler-backed + \
@@ -2973,25 +2913,19 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 			format!(
 				"Route counts: {} valid rows of {} total, {} invalid; {} \
-				 combinations ({} valid / {} invalid), {} presets, {} \
-				 profiles, {} overlays, {} routes, {} gate; {} Vine / {} Cocoon \
-				 routes, {} Wind presets, {} transports; {} reverse artifacts.",
+				 presets, {} valid combinations, {} profiles, {} overlays; \
+				 {} Vine / {} Cocoon routes, {} Wind presets, {} transports.",
 				RouteRows,
-				SummaryCount("total"),
-				SummaryCount("invalid"),
-				SummaryCount("combinations"),
-				SummaryCount("combinationsValid"),
-				SummaryCount("combinationsInvalid"),
+				RouteTotal,
+				RouteInvalid,
 				RoutePresets,
-				SummaryCount("profiles"),
-				SummaryCount("overlays"),
-				SummaryCount("routes"),
-				SummaryCount("gate"),
+				RouteCombinationsValid,
+				RouteProfiles,
+				RouteOverlays,
 				VineRoutes,
 				CocoonPolicies,
 				WindPresets,
 				RouteTransports,
-				ReverseArtifacts,
 			),
 			format!(
 				"Generation registry: {} generators, {} outputs, {} owners, {} \
@@ -3195,7 +3129,6 @@ use crate::Derive::Implementation::{
 			RPC::Const as RPC,
 			Route::Const as Route,
 			RouteRecord::Const as RouteRecord,
-			WaterSummary::Const as WaterSummary,
 		},
 	},
 	Read::{

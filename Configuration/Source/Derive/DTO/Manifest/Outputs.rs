@@ -10,13 +10,11 @@
 //!   contract.
 
 /// The generated output paths of one family.
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone, Copy)]
 pub struct Struct {
 	/// Sky TypeScript declaration path.
-	pub Sky:String,
+	pub Sky:&'static str,
 
 	/// Mountain Rust module path.
-	pub Mountain:String,
+	pub Mountain:&'static str,
 }
-
-use serde::Deserialize;

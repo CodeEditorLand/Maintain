@@ -51,7 +51,7 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 			}
 
 			if !Each.Manifests.is_empty() {
-				Parts.push(format!("manifests: {}", Each.Manifests.join(", ")));
+				Parts.push(format!("emit state: {}", Each.Manifests.join(", ")));
 			}
 
 			Parts.join("; ")

@@ -26,8 +26,8 @@
 //!     fresh.
 //!   - `ServiceGraphGate`: `ServiceGraph::Validate::Fn` reports no `error`
 //!     finding.
-//!   - `ConformanceGate`: the deterministic Reactor conformance manifest and
-//!     its checked-in canonical certificate match a fresh derivation.
+//!   - `ConformanceGate`: the recorded Reactor conformance rows and their
+//!     checked-in canonical certificate match a fresh derivation.
 //!   - `FeatureConformanceGate`: `FeatureConformance::Gate::Check` derives the
 //!     feature x strategy x flavor matrix and checks invariants/freshness.
 //!   - `ReactorDescriptorsCheck`: the descriptor metadata derivation reports no
@@ -272,8 +272,8 @@ pub(crate) fn Service_Graph_Gate(Root:&std::path::Path) -> Result<(), String> {
 	Err(Summarize("service graph", Errors))
 }
 
-/// `Maintain.Conformance`: the deterministic conformance manifest is
-/// internally consistent and its checked-in canonical certificate matches a
+/// `Maintain.Conformance`: the recorded conformance rows are
+/// internally consistent and their checked-in canonical certificate matches a
 /// fresh derivation. Recorded verdicts are attested, never re-executed.
 pub(crate) fn Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
 	let Machine = Hosted::Derivation::Machine::New();

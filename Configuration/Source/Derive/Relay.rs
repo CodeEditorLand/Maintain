@@ -70,8 +70,9 @@
 //!   `MainThreadTerminalServiceShape/$resize`,
 //!   `MainThreadTextEditorsShape/$showTextDocument` and
 //!   `MainThreadWorkspaceShape/$saveAs` (`MainThreadLegacyWireRows`) are
-//!   explicit legacy policy rows absent from Rest's
-//!   `proxies.json`/`schemas.json`, so they are reported unresolved against the
+//!   explicit legacy policy rows absent from the Rest protocol facts
+//!   (`Store::Contract::Proxy`/`Store::Contract::Schema` rows in
+//!   `Target/Knowledge.redb`), so they are reported unresolved against the
 //!   inventory while their wire values still resolve against Mountain's
 //!   vocabulary.
 //!

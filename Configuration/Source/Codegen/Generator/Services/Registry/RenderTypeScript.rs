@@ -21,7 +21,7 @@ pub fn Fn(Rows:&[Row]) -> String {
 	let mut Out = String::new();
 
 	Out.push_str(
-		r#"// Typed service registry projected from Element/Sky/Model/Services.json by Maintain Codegen Services.
+		r#"// Typed service registry projected from Maintain::Codegen::Generator::Services::Record::Manifest by Maintain Codegen Services.
 // Consume through CelServiceKey / CelServiceRegistry / LookupCelService / ReadCelService; do not edit by hand.
 //
 export const CelServiceKey = {

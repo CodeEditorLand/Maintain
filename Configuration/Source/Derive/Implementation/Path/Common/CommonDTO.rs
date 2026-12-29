@@ -1,13 +1,14 @@
-//! # Derive::Implementation::Path::Common::CommonDTO: The authored Common DTO manifest.
+//! # Derive::Implementation::Path::Common::CommonDTO: The typed Common DTO family table.
 //!
 //! ## Contract
 //!
-//! - `Const`: The authored Common DTO manifest.
+//! - `Const`: The typed Common DTO family table.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns
 //!   the shared contract.
 
-/// The authored Common DTO manifest.
-pub(crate) const Const:&str = "Element/Common/Configuration/DTO.json";
+/// The typed Common DTO family table.
+pub(crate) const Const:&str =
+	"Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Family.rs";

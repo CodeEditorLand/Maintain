@@ -156,42 +156,6 @@ pub const Rules:&[Rule] = &[
 		Justification:"Platform-freeze certificate; keep provenance with the typed output.",
 	},
 	Rule {
-		Pattern:"Element/Cocoon/Configuration/Generated/*.json",
-
-		Class:Class::Legacy,
-
-		Owner:"Water.Emit",
-
-		Justification:".Water_Emit.json incremental emit state manifest; keep emit state in a typed in-memory BTreeMap or the store, not a JSON hand-off.",
-	},
-	Rule {
-		Pattern:"Element/Vine/Configuration/Generated/*.json",
-
-		Class:Class::Legacy,
-
-		Owner:"Water.Emit",
-
-		Justification:".Water_Emit.json incremental emit state manifest; keep emit state in a typed in-memory BTreeMap or the store, not a JSON hand-off.",
-	},
-	Rule {
-		Pattern:"Element/Mountain/Configuration/Generated/Water/*.json",
-
-		Class:Class::Legacy,
-
-		Owner:"Water.Emit",
-
-		Justification:"Generated language-feature surface lookup (ILanguageFeaturesService.json) and emit state manifest; emit a typed Rust/TS table instead of JSON.",
-	},
-	Rule {
-		Pattern:"Element/Water/Generated/**/*.json",
-
-		Class:Class::Legacy,
-
-		Owner:"Water.Emit",
-
-		Justification:"Generated language-feature surface lookup; emit a typed Rust/TS table instead of JSON.",
-	},
-	Rule {
 		Pattern:"Element/Mountain/Configuration/Generated/Tauri/Certificate.json",
 
 		Class:Class::Legacy,
@@ -208,24 +172,6 @@ pub const Rules:&[Rule] = &[
 		Owner:"Maintain.Derivation",
 
 		Justification:"Per-domain Land.Certificate/1 documents (Asset, Fact, IPC, ReactorConformance); provenance for outputs that move to typed projections or redb rows.",
-	},
-	Rule {
-		Pattern:"Element/Mountain/Configuration/Source/IPC/Generated/*.json",
-
-		Class:Class::Legacy,
-
-		Owner:"Mountain.IPC",
-
-		Justification:"Handler registry and discard vocabulary; emit typed Rust tables and keep the registry in memory or the store.",
-	},
-	Rule {
-		Pattern:"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Generated/*.json",
-
-		Class:Class::Legacy,
-
-		Owner:"Maintain.Derivation.Conformance",
-
-		Justification:"Reactor conformance certificate manifest and certificate; publish rows to redb or emit typed projections.",
 	},
 	Rule {
 		Pattern:"Element/Sky/Source/Generated/**/*.json",

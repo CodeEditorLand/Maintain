@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Compute::Fn(RepoRoot) -> Result<Artifacts, String>`: read the parsed
-//!   protocol fact under `Element/Rest/Generated/Fact/` and the authored
+//! - `Compute::Fn(RepoRoot) -> Result<Artifacts, String>`: read the typed
+//!   protocol rows from `Target/Knowledge.redb` and the authored
 //!   language-feature `Route.rs`, compute every derived key table, and render
 //!   the generated Rust module plus its freshness certificate. It writes
 //!   nothing; `Write::Fn` owns the write-if-changed file step.

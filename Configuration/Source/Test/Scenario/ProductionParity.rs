@@ -22,9 +22,9 @@
 //!
 //! ## Limits
 //!
-//! - Migrates the plan half of the production-parity lane; the live launch,
-//!   attach and UI gate evaluators remain in the external Node harness until
-//!   their CDP scenarios move onto `Test::Scenario::Adapter::CDP`.
+//! - Migrates the plan half of the production-parity lane; the packaged
+//!   conformance lifecycle (launch, attach and UI gate) lives in
+//!   `Test::Scenario::Adapter::Packaged` and the `conformance-*` definitions.
 //! - Per-check `detail` objects are advisory; `pass` and `failed` are the gate
 //!   contract.
 
@@ -432,7 +432,7 @@ pub fn Limitations() -> Vec<String> {
 			"Statusbar duplicate aria-label/title/text and Prettier contract are hard gates in conformance-statusbar-prettier through the typed Conformance invariants; the parity plan records raw evidence only.",
 		),
 		String::from(
-			"Package binding (executable SHA-256, declared BUILD.json hash, process id and effective extension root) is evaluated by ProductionParity::Binding and the package-binding invariant; attach-only reports carry launchExecuted=false and cannot satisfy requireLaunch.",
+			"Package binding (executable SHA-256, declared BUILD.json hash, process id and effective extension root) is evaluated by ProductionParity::Binding and the package-binding invariant; plan and attach-only reports carry launchExecuted=false and cannot satisfy requireLaunch, while conformance-package-binding supplies launch evidence through Adapter::Packaged::Launch.",
 		),
 		String::from(
 			"No product build or source change is performed by this lane.",

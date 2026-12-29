@@ -1,4 +1,4 @@
-//! # Test::Boundary::Manifest: Manifest cases
+//! # Test::Boundary::Manifest: Emit-state cases
 //!
 //! ## Contract
 //!

@@ -1,9 +1,15 @@
 # Packaged conformance: terminal exact output.
 #
-# Attach-only CDP scenario over the read-only `terminal` observer: one terminal
-# instance, the exact marker appears once in the active terminal text and in
-# the active terminal lines. No step launches a process.
-#   Maintain Test --Scenario conformance-terminal --Output <report.json>
+# Self-contained packaged lifecycle through the shared Maintain Test/Scenario
+# owners: launches the packaged Mountain app through Adapter::Packaged::Launch
+# on a run-scoped workspace, creates one terminal through the real
+# `workbench.action.terminal.new` command, sends the echo sequence through
+# `workbench.action.terminal.sendSequence`, then polls the read-only `terminal`
+# observer until the typed assertions hold: one terminal instance and the
+# exact marker appears once in the active terminal text and in the active
+# terminal lines. The owned process is stopped before the run workspace is
+# removed.
+#   Maintain Test --Scenario conformance-terminal --Scenario-Argument package_directory=<pkg> --Output <report.json>
 
 Schema = "land.scenario-runner.scenario/1"
 ID = "conformance-terminal"
@@ -15,11 +21,32 @@ Description = "Exactly one terminal instance is present and the expected output 
 lane = "conformance"
 mode = "packaged"
 profile = "production-parity"
-post_hold_command = "Maintain Test --Scenario conformance-terminal --Output <report.json>"
+post_hold_command = "Maintain Test --Scenario conformance-terminal --Scenario-Argument package_directory=<pkg> --Output <report.json>"
+
+[[Steps]]
+ID = "launch"
+Area = "launch"
+Title = "Launch the packaged Mountain app on a run-scoped workspace with leased CDP and DebugREPL ports"
+Action = "packaged-launch"
+Arguments = { name = "packaged-mountain", extension_mode = "live", observation = "launch", assertions = '[{"id":"launch.executed","kind":"equal","path":"launchExecuted","expected":true},{"id":"launch.process-id","kind":"numeric-bounds","path":"processID","minimum":1}]' }
+
+[[Steps]]
+ID = "terminal-new"
+Area = "terminal"
+Title = "Create one terminal through the real workbench terminal command"
+Action = "workbench-command"
+Arguments = { command = "workbench.action.terminal.new", name = "terminal-new", timeout_ms = "20000", assertions = '[{"id":"terminal.new.command.ok","kind":"equal","path":"ok","expected":true}]' }
+
+[[Steps]]
+ID = "terminal-send"
+Area = "terminal"
+Title = "Send the echo sequence to the active terminal"
+Action = "workbench-command"
+Arguments = { command = "workbench.action.terminal.sendSequence", args = '[{"text":"echo LAND_TERMINAL_OK\r"}]', name = "terminal-send", timeout_ms = "20000", assertions = '[{"id":"terminal.send.command.ok","kind":"equal","path":"ok","expected":true}]' }
 
 [[Steps]]
 ID = "terminal"
 Area = "terminal"
 Title = "One terminal with the exact marker once"
 Action = "observe"
-Arguments = { observer = "terminal", name = "terminal", ready_path = "count", assertions = '[{"id":"terminal.instances.exactly-once","kind":"count","path":"terminals","expected":1},{"id":"terminal.marker.once","kind":"predicate","path":"activeText","operator":"occurs-once","operand":"LAND_TERMINAL_OK"},{"id":"terminal.lines.marker","kind":"predicate","path":"activeLines","operator":"any-contains","operand":"LAND_TERMINAL_OK"}]' }
+Arguments = { observer = "terminal", name = "terminal", ready_when = "assertions", ready_timeout_ms = "30000", assertions = '[{"id":"terminal.instances.exactly-once","kind":"count","path":"terminals","expected":1},{"id":"terminal.marker.once","kind":"predicate","path":"activeText","operator":"occurs-once","operand":"LAND_TERMINAL_OK"},{"id":"terminal.lines.marker","kind":"predicate","path":"activeLines","operator":"any-contains","operand":"LAND_TERMINAL_OK"}]' }

@@ -44,11 +44,11 @@ pub const ReportPath:&str =
 pub const CertificatePath:&str =
 	".config/land/generated/feature-conformance/Certificate.json";
 
-/// Repository-relative path of the behavior-loss baseline ratchet. It is an
-/// input to the derivation and is written only by the explicit
+/// Repository-relative path of the generated typed behavior-loss baseline
+/// projection. It is compiled into the owner and written only by the explicit
 /// `--AcceptBaseline` command, never by `Machine::Emit`.
 pub const BaselinePath:&str =
-	"Element/Maintain/Configuration/FeatureConformance/Baseline.json";
+	"Element/Maintain/Configuration/FeatureConformance/Baseline.rs";
 
 /// Mountain's Cargo manifest: every declared product feature must be
 /// classified by the FeatureCore registry.
@@ -162,8 +162,8 @@ pub const Regression_StrategyChanged:&str = "StrategyChanged";
 
 /// Inputs hashed into the engine fingerprint as files, in a fixed order. Every
 /// direct file the conformance derivation reads is listed here; the owning
-/// manifests, the profile environments, the FeatureCore registry and the
-/// conformance baseline are expanded through `FingerprintDirectories`.
+/// manifests, the profile environments and the FeatureCore registry are
+/// expanded through `FingerprintDirectories`.
 pub const FingerprintFiles:&[&str] = &[
 	".config/land/profiles.toml",
 	".config/land/generated/pairings.toml",

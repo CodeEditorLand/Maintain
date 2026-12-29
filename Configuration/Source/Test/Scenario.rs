@@ -4,9 +4,10 @@
 //!
 //! - One owner for Land's declarative test scenarios: the typed TOML `Model`,
 //!   the `Schema` parser/validator/JSON Schema emitter, the `Adapter` protocols
-//!   (DebugREPL TCP, HTTP, CDP over WebSocket, owned process launch), the `Log`
-//!   reader (`exthost-run.json` pointer, run segment parser, appended slice
-//!   reader, analyzer), `Fixture` workspace fixtures and named leases over
+//!   (DebugREPL TCP, HTTP, CDP over WebSocket, owned process launch and the
+//!   packaged Mountain launch lifecycle), the `Log` reader (`exthost-run.json`
+//!   pointer, run segment parser, appended slice reader, analyzer), `Fixture`
+//!   workspace/Git/extension fixtures and named leases over
 //!   `Hosted::Platform::Process`, the `Report` model and writers
 //!   (`land.scenario-runner.report/1`), the `Runner` executor, `Builtin`
 //!   declarative scenarios and the migrated `ProductionParity` plan.

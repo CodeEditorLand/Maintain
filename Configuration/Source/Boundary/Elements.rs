@@ -5,13 +5,14 @@
 //! - `Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`: audits
 //!   every Element for its README plane/owner declaration, forbidden
 //!   references, files, `Cargo.toml` dependencies, `package.json` dependencies,
-//!   `pub use` facades and `.Water_Emit.json` generated manifests; Mountain's
-//!   Water tree is audited at `Configuration/Generated/Water`, while Vine and
-//!   Cocoon keep their own `Configuration/Generated`.
+//!   `pub use` facades and typed `Store::Derived::Kind::WaterEmitState` emit
+//!   state; Mountain's Water tree is audited at
+//!   `Configuration/Generated/Water`, while Vine and Cocoon keep their own
+//!   `Configuration/Generated`.
 //! - `ElementSummary::Struct`: `Passed` is true when the Element declares its
 //!   plane and carries no forbidden artifacts.
-//! - `Check_Manifest::Fn(Generated, Out)`: audits one Element's generated tree
-//!   against its `.Water_Emit.json`.
+//! - `Check_Manifest::Fn(Land_Root, Generated, Out)`: audits one
+//!   Element's generated tree against its typed emit state rows.
 //! - `Generated_Root::Fn(Entry, Name)`: the generated tree audited for one
 //!   Element.
 //!
@@ -169,7 +170,11 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 		let mut Manifests = Vec::new();
 
-		Check_Manifest::Fn(&Generated_Root::Fn(&Entry, Name), &mut Manifests);
+		Check_Manifest::Fn(
+			LandRoot,
+			&Generated_Root::Fn(&Entry, Name),
+			&mut Manifests,
+		);
 
 		Forbidden_Refs.sort();
 

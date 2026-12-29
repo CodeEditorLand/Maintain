@@ -45,7 +45,7 @@ fn Parses_Every_Builtin_Scenario() {
 	let All = LibraryMaintain::Test::Scenario::Builtin::All()
 		.expect("every built-in scenario parses");
 
-	assert_eq!(All.len(), 13);
+	assert_eq!(All.len(), 14);
 
 	let Identifiers:Vec<&str> =
 		All.iter().map(|Value| Value.ID.as_str()).collect();
@@ -75,6 +75,8 @@ fn Parses_Every_Builtin_Scenario() {
 	assert!(Identifiers.contains(&"conformance-extension-host-log"));
 
 	assert!(Identifiers.contains(&"conformance-session-scope-restart"));
+
+	assert!(Identifiers.contains(&"conformance-package-binding"));
 
 	for Value in &All {
 		assert_eq!(
@@ -123,6 +125,14 @@ fn Emits_The_Scenario_Schema_Artifact() {
 	assert!(Actions.iter().any(|Value| Value == "git-observe"));
 
 	assert!(Actions.iter().any(|Value| Value == "diagnostics"));
+
+	assert!(Actions.iter().any(|Value| Value == "packaged-launch"));
+
+	assert!(Actions.iter().any(|Value| Value == "workbench-command"));
+
+	assert!(Actions.iter().any(|Value| Value == "extension-fixture"));
+
+	assert!(Actions.iter().any(|Value| Value == "package-binding"));
 }
 
 #[test]
@@ -428,6 +438,7 @@ fn Parses_The_Conformance_Scenarios() {
 		"conformance-dom-identity",
 		"conformance-terminal",
 		"conformance-session-scope-restart",
+		"conformance-package-binding",
 	] {
 		let Definition =
 			Builtin::Find(ID).unwrap_or_else(|| panic!("{ID} parses"));
@@ -527,6 +538,317 @@ fn Builds_And_Validates_The_Parity_Environment() {
 	assert!(Gate.Failed.contains(&String::from("noSyntheticSmokeDriver")));
 
 	assert!(Gate.Failed.contains(&String::from("noForbiddenKeys")));
+}
+
+#[test]
+fn Builds_And_Validates_The_Conformance_Environment() {
+	use LibraryMaintain::Test::Scenario::ProductionParity::Environment;
+
+	let Ports = Environment::Ports { CDP:9333, REPL:5052 };
+
+	let Built = Environment::Build_For(
+		Environment::Profile::Conformance,
+		"C:\\runs\\plan\\workspace",
+		Some("C:\\runs\\plan\\profile-snapshot\\extensions"),
+		"snapshot",
+		Some(Ports),
+	)
+	.expect("conformance environment builds");
+
+	assert_eq!(
+		Built.get("Open").map(String::as_str),
+		Some("C:\\runs\\plan\\workspace")
+	);
+
+	assert_eq!(
+		Built.get("Lodge").map(String::as_str),
+		Some("C:\\runs\\plan\\profile-snapshot\\extensions")
+	);
+
+	assert_eq!(Built.get("CdpPort").map(String::as_str), Some("9333"));
+
+	assert_eq!(Built.get("DebugREPL").map(String::as_str), Some("1"));
+
+	assert_eq!(Built.get("DebugREPLPort").map(String::as_str), Some("5052"));
+
+	let Gate = Environment::Validate_For(
+		Environment::Profile::Conformance,
+		&Built,
+		"snapshot",
+	);
+
+	assert!(Gate.Pass, "{:?}", Gate.Failed);
+
+	assert!(Gate.Checks.iter().any(|(Name, Pass)| {
+		Name.as_str() == "cdpPortConfigured" && *Pass
+	}));
+
+	assert!(Gate.Checks.iter().any(|(Name, Pass)| {
+		Name.as_str() == "debugReplEnabled" && *Pass
+	}));
+
+	// The production-parity profile keeps its original vocabulary.
+	assert!(!Environment::Validate(&Built, "snapshot").Pass);
+
+	// Conformance still refuses synthetic isolation keys.
+	let mut Forbidden = Built.clone();
+
+	Forbidden.insert(String::from("Smoke"), String::from("1"));
+
+	Forbidden.insert(String::from("MountainSingleInstance"), String::from("Off"));
+
+	let Forbidden_Gate = Environment::Validate_For(
+		Environment::Profile::Conformance,
+		&Forbidden,
+		"snapshot",
+	);
+
+	assert!(!Forbidden_Gate.Pass);
+
+	assert!(
+		Forbidden_Gate
+			.Failed
+			.contains(&String::from("noSyntheticSmokeDriver"))
+	);
+
+	assert!(
+		Forbidden_Gate
+			.Failed
+			.contains(&String::from("noForbiddenKeys"))
+	);
+
+	assert!(
+		Forbidden_Gate
+			.Failed
+			.contains(&String::from("noDebugREPLOrTestOverrides"))
+	);
+
+	assert!(
+		Environment::Build_For(
+			Environment::Profile::Conformance,
+			"C:\\w",
+			None,
+			"live",
+			None,
+		)
+		.is_err()
+	);
+
+	assert!(
+		Environment::Build_For(
+			Environment::Profile::Conformance,
+			"C:\\w",
+			None,
+			"live",
+			Some(Environment::Ports { CDP:9229, REPL:9229 }),
+		)
+		.is_err()
+	);
+}
+
+#[test]
+fn Generates_The_Conformance_Extension_Text() {
+	use LibraryMaintain::Test::Scenario::Fixture::Extension;
+
+	let Manifest:serde_json::Value =
+		serde_json::from_str(&Extension::Manifest_Text())
+			.expect("manifest JSON parses");
+
+	assert_eq!(Manifest["name"], "land-conformance-extension");
+
+	assert_eq!(Manifest["main"], "./out/extension.js");
+
+	assert_eq!(
+		Manifest["contributes"]["commands"][0]["command"],
+		"land.conformance.record"
+	);
+
+	let Events = Manifest["activationEvents"]
+		.as_array()
+		.expect("activation events array");
+
+	assert!(Events.iter().any(|Item| Item == "onStartupFinished"));
+
+	assert!(
+		Events
+			.iter()
+			.any(|Item| Item == "onCommand:land.conformance.record")
+	);
+
+	let Module = Extension::MODULE_TEXT;
+
+	assert!(Module.contains("require('vscode')"));
+
+	assert!(Module.contains("registerCommand('land.conformance.record'"));
+
+	assert!(Module.contains("EDIT_MARKER + '\\n'"));
+
+	assert!(Module.contains("showInformationMessage(TOAST_MARKER)"));
+
+	assert!(Module.contains(
+		"void vscode.window.showWarningMessage(DIALOG_MARKER, { modal: true })"
+	));
+
+	assert!(Module.contains("LAND_CONFORMANCE_EDIT"));
+
+	assert!(Module.contains("LAND_CONFORMANCE_TOAST"));
+
+	assert!(Module.contains("LAND_CONFORMANCE_DIALOG"));
+
+	assert!(!Module.contains("RecordEffect"));
+}
+
+#[test]
+fn Orders_The_Packaged_Conformance_Scenarios() {
+	use LibraryMaintain::Test::Scenario::Builtin;
+	use LibraryMaintain::Test::Scenario::Model::Action;
+
+	let Scm =
+		Builtin::Find("conformance-scm-git-changes").expect("scm scenario parses");
+
+	let Scm_Actions:Vec<&str> =
+		Scm.Steps.iter().map(|Step| Step.Action.Label()).collect();
+
+	assert!(Scm_Actions.contains(&"packaged-launch"));
+
+	assert!(!Scm_Actions.contains(&"git-stage"));
+
+	assert!(!Scm_Actions.contains(&"git-unstage"));
+
+	let Stage = Scm
+		.Steps
+		.iter()
+		.find(|Step| Step.ID == "stage")
+		.expect("stage step");
+
+	assert_eq!(Stage.Action, Action::WorkbenchCommand);
+
+	assert_eq!(Stage.Argument("command"), Some("git.stage"));
+
+	assert_eq!(Stage.Argument("scm_path"), Some("src/app.js"));
+
+	let Staged = Scm
+		.Steps
+		.iter()
+		.find(|Step| Step.ID == "git-staged")
+		.expect("git-staged step");
+
+	assert_eq!(Staged.Argument("ready_when"), Some("assertions"));
+
+	let Roundtrip = Builtin::Find("conformance-extension-roundtrip")
+		.expect("roundtrip scenario parses");
+
+	let Roundtrip_Index = |ID:&str| {
+		Roundtrip
+			.Steps
+			.iter()
+			.position(|Step| Step.ID == ID)
+			.unwrap_or(usize::MAX)
+	};
+
+	assert!(Roundtrip_Index("fixture-workspace") < Roundtrip_Index("extension-fixture"));
+
+	assert!(Roundtrip_Index("extension-fixture") < Roundtrip_Index("launch"));
+
+	assert!(Roundtrip_Index("launch") < Roundtrip_Index("enable-effects-ledger"));
+
+	assert!(Roundtrip_Index("enable-effects-ledger") < Roundtrip_Index("trigger"));
+
+	assert!(Roundtrip_Index("trigger") < Roundtrip_Index("editors"));
+
+	assert!(Roundtrip_Index("editors") < Roundtrip_Index("dismiss-dialog"));
+
+	assert!(Roundtrip_Index("dismiss-dialog") < Roundtrip_Index("mountain-effects"));
+
+	let Trigger = Roundtrip
+		.Steps
+		.iter()
+		.find(|Step| Step.ID == "trigger")
+		.expect("trigger step");
+
+	assert_eq!(Trigger.Action, Action::WorkbenchCommand);
+
+	assert_eq!(
+		Trigger.Argument("command"),
+		Some("land.conformance.record")
+	);
+
+	let Prettier = Builtin::Find("conformance-prettier-format-once")
+		.expect("prettier scenario parses");
+
+	let Prettier_Index = |ID:&str| {
+		Prettier
+			.Steps
+			.iter()
+			.position(|Step| Step.ID == ID)
+			.unwrap_or(usize::MAX)
+	};
+
+	assert!(Prettier_Index("fixture-workspace") < Prettier_Index("launch"));
+
+	assert!(Prettier_Index("launch") < Prettier_Index("open"));
+
+	assert!(Prettier_Index("open") < Prettier_Index("format"));
+
+	assert!(Prettier_Index("format") < Prettier_Index("editors"));
+
+	assert!(Prettier.Steps.iter().any(|Step| {
+		Step.Action == Action::Observe
+			&& Step.Argument("ready_when") == Some("assertions")
+	}));
+
+	let Seeded = Prettier
+		.Steps
+		.iter()
+		.find(|Step| Step.ID == "fixture-workspace")
+		.expect("prettier fixture step");
+
+	assert!(
+		Seeded
+			.Argument("modified_content")
+			.unwrap_or("")
+			.contains("const  value=1")
+	);
+
+	let Terminal =
+		Builtin::Find("conformance-terminal").expect("terminal scenario parses");
+
+	assert_eq!(
+		Terminal.Steps.first().map(|Step| Step.Action),
+		Some(Action::PackagedLaunch)
+	);
+
+	let Terminal_Index = |ID:&str| {
+		Terminal
+			.Steps
+			.iter()
+			.position(|Step| Step.ID == ID)
+			.unwrap_or(usize::MAX)
+	};
+
+	assert!(Terminal_Index("terminal-new") < Terminal_Index("terminal-send"));
+
+	assert!(Terminal_Index("terminal-send") < Terminal_Index("terminal"));
+
+	let Binding = Builtin::Find("conformance-package-binding")
+		.expect("binding scenario parses");
+
+	let Binding_Actions:Vec<&str> =
+		Binding.Steps.iter().map(|Step| Step.Action.Label()).collect();
+
+	assert!(Binding_Actions.contains(&"packaged-launch"));
+
+	assert!(Binding_Actions.contains(&"package-binding"));
+
+	let Binding_Step = Binding
+		.Steps
+		.iter()
+		.find(|Step| Step.ID == "package-binding")
+		.expect("package-binding step");
+
+	assert_eq!(Binding_Step.Action, Action::PackageBinding);
+
+	assert_eq!(Binding_Step.Argument("require_launch"), Some("true"));
 }
 
 #[test]
