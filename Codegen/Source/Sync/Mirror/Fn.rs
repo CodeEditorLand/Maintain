@@ -5,7 +5,8 @@
 //! - `Fn(<LandRoot>, Request::Struct) -> Type<Artefact::Struct>`: read the
 //!   rows, apply the aliases, render the `default` table through
 //!   `Generator::Codegen::Engine::Table::Render` (TypeScript `Model::Value::Enum` through
-//!   the `Machine`) and validate with `Generator::Codegen::Engine::Table::Validate`.
+//!   the `Machine` without the tsrs gate); the shared write stage gates the
+//!   emitted `.ts` once at its real path.
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
 //!   independent of declaration order (mechanism: `sort_by`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
@@ -43,7 +44,7 @@ pub fn Fn(
 		Left.1.cmp(&Right.1).then_with(|| Left.0.cmp(&Right.0))
 	});
 
-	let Table = ::Generator::Codegen::Engine::Table::Render::Fn(
+	let Rendered = ::Generator::Codegen::Engine::Table::Render::Fn(
 		Request.Source,
 		&Pairs,
 		Request.Tail,
@@ -57,9 +58,6 @@ pub fn Fn(
 			Other => Enum::Manifest(format!("{}: {Other}", Request.Tag)),
 		}
 	})?;
-
-	let Rendered =
-		::Generator::Codegen::Engine::Table::Validate::Fn(Request.Tag, &Table)?;
 
 	Ok(super::super::Artefact::Struct {
 		Path:LandRoot.join(Request.Destination),

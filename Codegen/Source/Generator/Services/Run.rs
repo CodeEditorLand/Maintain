@@ -3,14 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: load the typed manifest
-//!   and facts, validate, render, validate the TypeScript, write
-//!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts`, the typed
-//!   TypeScript registry
-//!   `Element/Sky/Source/Function/Sky/Bridge/Services.Registry.ts` and the
-//!   typed Rust registry
+//!   and facts, validate the manifest against the fact rows, render, write
+//!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts`, the compact typed
+//!   TypeScript keys/reader registry
+//!   `Element/Sky/Source/Function/Sky/Bridge/Services.Registry.ts`, the lazy
+//!   typed service row table
+//!   `Element/Sky/Source/Function/Sky/Bridge/Services.Table.ts` and the typed
+//!   Rust registry
 //!   `Element/Common/Configuration/Source/Generated/ServiceRegistry.rs` through
 //!   `Codegen::Engine::Emit::Write` only when their bytes differ and `DryRun`
-//!   is false, and return whether any changed.
+//!   is false, and return whether any changed; the shared write stage gates
+//!   each changed `.ts` output once at its real path.
 //! - `MUST` project every registry row from the same manifest bag keys that
 //!   `Check::Validate::Fn` resolves against the Rest facts (mechanism:
 //!   `Registry::Rows::Fn`).
@@ -32,8 +35,8 @@
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the manifest or facts cannot be read, the
-/// manifest does not validate, the generated TypeScript does not parse, or the
-/// target cannot be compared or written.
+/// manifest does not validate, the shared write stage refuses the generated
+/// TypeScript, or the target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Manifest = super::Record::Manifest::Fn();
 
@@ -44,19 +47,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Rendered = super::Render::Fn(&Manifest)?;
 
-	let Text =
-		::Generator::Codegen::Engine::Table::Validate::Fn("Services", &Rendered)?;
-
 	let RegistryRows =
 		super::Registry::Rows::Fn(&Manifest).map_err(Enum::Manifest)?;
 
 	let RegistryTypeScript =
 		super::Registry::RenderTypeScript::Fn(&RegistryRows);
 
-	let RegistryTypeScriptText = ::Generator::Codegen::Engine::Table::Validate::Fn(
-		"ServicesRegistry",
-		&RegistryTypeScript,
-	)?;
+	let RegistryTable =
+		super::Registry::RenderTypeScript::Table(&RegistryRows);
 
 	let RegistryRust = super::Registry::RenderRust::Fn(&RegistryRows);
 
@@ -64,7 +62,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Emitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&TargetPath,
-		Text.into_bytes(),
+		Rendered.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
@@ -72,7 +70,15 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let RegistryTypeScriptEmitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&LandRoot.join(super::Constants::RegistryTypeScript::Const),
-		RegistryTypeScriptText.into_bytes(),
+		RegistryTypeScript.into_bytes(),
+		super::Constants::Producer::Const,
+		DryRun,
+		None,
+	)?;
+
+	let RegistryTableEmitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+		&LandRoot.join(super::Constants::RegistryTable::Const),
+		RegistryTable.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
@@ -88,6 +94,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Ok(Emitted.Changed
 		|| RegistryTypeScriptEmitted.Changed
+		|| RegistryTableEmitted.Changed
 		|| RegistryRustEmitted.Changed)
 }
 

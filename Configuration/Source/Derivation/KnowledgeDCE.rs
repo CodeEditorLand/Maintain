@@ -4,7 +4,7 @@
 //!
 //! - `Input::New(Root)`: the Land root the DCE machine reads plus two lazily
 //!   initialized snapshots owned by that input value: the digest map
-//!   (`KnowledgeDCE::Ingest::Digests_Only`) used by `Fingerprint`, and the full
+//!   (`Generator::KnowledgeDCE::Digest::Digests_Only`) used by `Fingerprint`, and the full
 //!   `Ingest::Ingested` (values + digests) used by `Derive`. When the opt-in
 //!   incremental cache is disabled (the default), `Fingerprint` runs the full
 //!   ingest exactly as before and `Derive` reuses that one snapshot. When it is
@@ -117,7 +117,7 @@ impl Input {
 	/// input value (only used when the incremental cache is enabled).
 	fn Digest_Map(&self) -> Result<&BTreeMap<String, String>, Error> {
 		match self.Digests.get_or_init(|| {
-			crate::KnowledgeDCE::Ingest::Digests_Only(&self.Root)
+			::Generator::KnowledgeDCE::Digest::Digests_Only(&self.Root)
 		}) {
 			Ok(Digests) => Ok(Digests),
 
@@ -216,9 +216,9 @@ impl DerivationDomain for Domain {
 
 	type Output = Output;
 
-	const ID:&'static str = crate::KnowledgeDCE::Contract::Domain_ID;
+	const ID:&'static str = ::Generator::KnowledgeDCE::Contract::Domain_ID;
 
-	const VERSION:&'static str = crate::KnowledgeDCE::Contract::Domain_Version;
+	const VERSION:&'static str = ::Generator::KnowledgeDCE::Contract::Domain_Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		if Hosted::Derivation::Incremental::Enabled() {
@@ -245,7 +245,7 @@ impl DerivationDomain for Domain {
 
 		let Ingested = Input.Ingested()?;
 
-		Ok(crate::KnowledgeDCE::Contract::Fingerprint_Of(&Ingested.Digests))
+		Ok(::Generator::KnowledgeDCE::Contract::Fingerprint_Of(&Ingested.Digests))
 	}
 
 	fn Derive(
@@ -321,9 +321,9 @@ impl DerivationDomain for Domain {
 				Output.Texts.Certificate.clone(),
 			),
 			Artifact::New(
-				crate::KnowledgeDCE::Contract::Join(
+				::Generator::KnowledgeDCE::Contract::Join(
 					&Input.Root,
-					crate::KnowledgeDCE::Contract::RouteDispatchGenerated,
+					::Generator::KnowledgeDCE::Contract::RouteDispatchGenerated,
 				),
 				Output.Texts.RouteDispatch.clone(),
 			),

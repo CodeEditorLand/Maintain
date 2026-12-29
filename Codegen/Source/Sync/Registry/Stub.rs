@@ -11,7 +11,7 @@
 //! - `MUST` render through the sibling `ChannelStubMap.ts` skeleton and the
 //!   `Syntactic::TypeScript::Machine`: the `StubRows` rows are composed as a
 //!   `Model::Value::Enum::Array` of objects and patched at its OXC span
-//!   (mechanism: one `Machine::Entry::Run::Fn` call).
+//!   (mechanism: one `Machine::Entry::Render::Fn` call).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
 //! - `MUST` accept an empty table: every channel served by a Mountain handler
@@ -24,8 +24,8 @@
 //! - Does not validate that a row's `Methods` text is a JSON object; it is
 //!   carried as a TypeScript `Value::Raw` expression and the consumer hydrator
 //!   owns the sentinel semantics.
-//! - Does not validate the TypeScript beyond
-//!   `Generator::Codegen::Engine::Table::Validate`.
+//! - Does not type-check the rendered TypeScript; the shared write stage gates
+//!   each changed `.ts` output once at its real path.
 //!
 //! Because: the stub table is one authored constant, so the build can render
 //! the mirror without a human running a generator.

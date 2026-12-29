@@ -24,6 +24,8 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+# The store layout constants and profile path vocabulary the digest and JSON owners read.
+Common = { workspace = true }
 # The build-time TypeScript template compiler: folds and validates `Table.ts`
 # into the table renderer.
 Compile = { workspace = true }
@@ -43,4 +45,6 @@ Syntactic = { workspace = true }
 # --- External crates ---
 bbtree = { workspace = true }
 serde = { workspace = true }
+# The deterministic JSON and canonical-digest helpers the registry rows and DCE JSON owner emit.
+serde_json = { workspace = true }
 thiserror = { workspace = true }

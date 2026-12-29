@@ -30,9 +30,10 @@ use super::{
 		InvalidTiers_JSON,
 	},
 	Graph::Graph,
-	JSON::{Canonical, CountMap, Nullable, Object, StrMap, Strings},
 	Services::ServicesOutcome,
 };
+
+use ::Generator::KnowledgeDCE::JSON::{Canonical, CountMap, Nullable, Object, StrMap, Strings};
 
 /// The service prune candidates for one decision's reachable sides.
 fn Prune_Candidates(
@@ -351,7 +352,7 @@ pub fn BuildPlan(
 	};
 
 	Object(vec![
-		("Version", Value::String(super::Contract::MachineVersion.to_string())),
+		("Version", Value::String(::Generator::KnowledgeDCE::Contract::MachineVersion.to_string())),
 		("Summary", Summary),
 		("Overlays", Overlays),
 		(

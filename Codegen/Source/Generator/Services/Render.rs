@@ -4,10 +4,10 @@
 //!
 //! - `Fn(Manifest:&Manifest) -> Type<String>`: emit the exact `Services.d.ts`
 //!   text through the TypeScript machine from the manifest's `Header`, `Doc`,
-//!   `Members`, `BagKeys` and parsed `Declare`; the shared
-//!   `Codegen::Engine::Table::Validate` gate validates the TypeScript, and
-//!   `Run::Fn` hands the text to `Codegen::Engine::Emit::Write`, which stamps
-//!   provenance, inlines and compares before writing.
+//!   `Members`, `BagKeys` and parsed `Declare` without the tsrs gate; `Run::Fn`
+//!   hands the text to `Codegen::Engine::Emit::Write`, whose shared write
+//!   stage gates the changed `.ts` once at its real path, stamps provenance,
+//!   inlines and compares before writing.
 //! - `MUST` build every declaration as typed model rows: `Section::Declaration`
 //!   with `Patch` rows, never hand-printed TypeScript.
 //!
@@ -64,7 +64,7 @@ pub fn Fn(Manifest:&Manifest) -> Type<String> {
 
 	Sections.push(Section::Text("\n".to_string()));
 
-	Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
+	Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module { Sections })
 		.map_err(Enum::Manifest)
 }
 

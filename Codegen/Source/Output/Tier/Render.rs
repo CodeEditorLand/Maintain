@@ -4,7 +4,8 @@
 //!
 //! - `Fn(Element:&str) -> Type<String>`: render the tier mirror text from the
 //!   one capability table through the TypeScript machine over the authored
-//!   `Tier.ts` skeleton.
+//!   `Tier.ts` skeleton without the tsrs gate; the shared write stage gates
+//!   the emitted `.ts` once at its real path.
 //! - `MUST` refuse a capability whose default is not one of its values before
 //!   rendering (mechanism: `Guard` mapped to `Enum::Manifest`).
 //! - Refuses a missing resolution marker or `Tier` declaration as
@@ -149,10 +150,12 @@ pub fn Fn(Element:&str) -> Type<String> {
 	Sections.push(Section::Text(Tail.to_string()));
 
 	let Rendered =
-		Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
+		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
+			Sections,
+		})
 			.map_err(Enum::Manifest)?;
 
-	::Generator::Codegen::Engine::Table::Validate::Fn("Tier", &Rendered)
+	Ok(Rendered)
 }
 
 use Syntactic::TypeScript::Model::{

@@ -7,7 +7,8 @@
 //!   TypeScript `Model::Value::Object_Spaced` wrapped in `AsConst`/`Satisfies`,
 //!   and run the `Syntactic::TypeScript::Machine` `Read -> Compose -> Validate
 //!   -> Render -> Diff` pass over the `export default` declaration named
-//!   `default`.
+//!   `default`; the pass is render-only and the shared write stage gates the
+//!   emitted `.ts` at its real path.
 //! - `Validate::Fn(Label:&str, Text:&str) -> Type<String>`: read the emitted
 //!   TypeScript through the TypeScript machine (OXC parse plus declaration
 //!   collisions), then type-check it through `TypeCheck::Gate` (the shared
@@ -24,8 +25,10 @@
 //!   generation effect interpreter's `Eliminate` write stage own the write and
 //!   byte comparison.
 //! - Does not validate row names or values; it renders what it is given.
-//! - `Render` parses, round-trips and type-checks through the TypeScript
-//!   machine; generators still call `Validate`/`Validate_At` before writing.
+//! - `Render` parses, round-trips and renders through the TypeScript machine
+//!   without type-checking; the shared write stage gates the emitted `.ts`
+//!   once at its real path, and `Validate`/`ValidateAt` remain the explicit
+//!   validators for a directly written artifact such as the authored policy.
 //!
 //! Because: `SkyEvent.ts`, `Channel.ts` and the Sky channel mirror share one
 //! shape, so one template keeps the banner, spacing and tail constraint in

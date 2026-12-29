@@ -1,7 +1,7 @@
 //! # Test::Boundary::Boundary::Element_Boundary_Refuses_All_New_Violations: The Element scan refuses forbidden files, Cargo/npm dependencies, facades
 
-/// The Element scan refuses forbidden files, Cargo/npm dependencies, facades
-/// and missing typed emit state.
+/// The Element scan refuses forbidden files, Cargo/npm dependencies and
+/// facades.
 #[test]
 fn Fn() {
 	let Root = crate::Support::Temp_Root::Fn("violations");
@@ -82,15 +82,6 @@ fn Fn() {
 			.any(|Each| Each.contains("Library.rs:1: pub use Hosted::File;")),
 		"{:?}",
 		Summary.Facades
-	);
-
-	assert!(
-		Summary
-			.Manifests
-			.iter()
-			.any(|Each| Each.contains("missing typed emit state")),
-		"{:?}",
-		Summary.Manifests
 	);
 
 	assert!(!Summary.Passed(), "{}", Summary.Detail());

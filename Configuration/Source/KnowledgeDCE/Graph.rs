@@ -18,10 +18,9 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-use super::{
-	JSON::{Canonical, Object, SHA256, StrMap, Strings},
-	Values::{Descriptor, Facts, Overlay, TierRow, Values},
-};
+use super::Values::{Descriptor, Facts, Overlay, TierRow, Values};
+
+use ::Generator::KnowledgeDCE::JSON::{Canonical, Object, SHA256, StrMap, Strings};
 
 /// One capability row in the graph.
 #[derive(Clone, Debug)]
@@ -59,7 +58,7 @@ pub struct GraphOverlay {
 impl GraphOverlay {
 	pub fn JSON(&self) -> Value {
 		Object(vec![
-			("ProductFlavor", super::JSON::Nullable(&self.ProductFlavor)),
+			("ProductFlavor", ::Generator::KnowledgeDCE::JSON::Nullable(&self.ProductFlavor)),
 			("TierChanging", Value::Bool(self.TierChanging)),
 			("Tiers", StrMap(&self.Tiers)),
 		])
@@ -89,7 +88,7 @@ impl GraphFacts {
 			("Consumers", Value::from(self.Consumers as u64)),
 			("Channels", Value::from(self.Channels as u64)),
 			("Commands", Value::from(self.Commands as u64)),
-			("ServicesBySide", super::JSON::CountMap(&self.ServicesBySide)),
+			("ServicesBySide", ::Generator::KnowledgeDCE::JSON::CountMap(&self.ServicesBySide)),
 			("ServiceIDs", Strings(&self.ServiceIDs)),
 		])
 	}
@@ -289,7 +288,7 @@ pub fn Build(Values:&Values) -> Graph { Graph::From_Values(Values) }
 /// the JavaScript `Graph.Overlays` shape).
 pub fn Overlay_JSON(Row:&Overlay) -> Value {
 	Object(vec![
-		("ProductFlavor", super::JSON::Nullable(&Row.ProductFlavor)),
+		("ProductFlavor", ::Generator::KnowledgeDCE::JSON::Nullable(&Row.ProductFlavor)),
 		("TierChanging", Value::Bool(!Row.Tiers.is_empty())),
 		("Tiers", StrMap(&Row.Tiers)),
 	])

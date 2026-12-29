@@ -49,8 +49,6 @@ pub fn Write_Status(
 	Stream.flush()
 }
 
-use std::fmt::Write as _;
-
 /// Write a 200 response for one file; `HEAD` writes the headers only.
 pub fn Write_File(
 	Stream:&mut TcpStream,
@@ -77,3 +75,5 @@ pub fn Write_File(
 
 	Stream.flush()
 }
+
+use std::fmt::Write as _;

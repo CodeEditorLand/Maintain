@@ -53,7 +53,7 @@ fn Row_Map(
 pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 	let mut Problems:Vec<String> = Vec::new();
 
-	let Plan_Digest = super::JSON::SHA256(&RunResult.Texts.Plan);
+	let Plan_Digest = ::Generator::KnowledgeDCE::JSON::SHA256(&RunResult.Texts.Plan);
 
 	let mut Row_Sets:Vec<Hosted::Derivation::Drift::RowSet> = Vec::new();
 
@@ -148,10 +148,10 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 			&Hosted::Derivation::Drift::Declaration::New(
 				Root,
 				&Hosted::Provenance::Emit::Generator::New(
-					super::Contract::Generator,
-					super::Contract::Domain_Version,
-					super::Contract::Domain_ID,
-					super::Contract::Regen,
+					::Generator::KnowledgeDCE::Contract::Generator,
+					::Generator::KnowledgeDCE::Contract::Domain_Version,
+					::Generator::KnowledgeDCE::Contract::Domain_ID,
+					::Generator::KnowledgeDCE::Contract::Regen,
 				),
 			)
 			.With_Label("knowledge-dce artifact")
@@ -165,7 +165,7 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 					RunResult.Texts.RouteDispatch.clone(),
 				),
 			])
-			.With_Scopes(&[super::Contract::ArtifactDirectory])
+			.With_Scopes(&[::Generator::KnowledgeDCE::Contract::ArtifactDirectory])
 			.With_Rows(Row_Sets),
 		)
 		.Messages(),

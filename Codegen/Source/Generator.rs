@@ -36,6 +36,8 @@ pub mod ObjectOwnership;
 
 pub mod PathLayout;
 
+pub mod Protocol;
+
 pub mod Reverse;
 
 pub mod Services;

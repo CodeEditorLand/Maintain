@@ -51,10 +51,11 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 	Out.push_str("/// Every claim row: `(domain, method, kind)` with `kind` one of\n/// `Exact`, `Prefix`, `Suffix` or `Gate`.\npub const Rows: &[(&str, &str, &str)] = &[\n");
 
 	for Each in &Parsed {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"    ({:?}, {:?}, {:?}),\n",
 			Each.Domain, Each.Method, Each.Kind
-		));
+		);
 	}
 
 	Out.push_str("];\n");
@@ -99,7 +100,7 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 	let Exact_Count = Exact_Rows.len();
 
-	Out.push_str(&format!("const fn Build_Exact() -> [&'static str; {Exact_Count}] {{\n    let mut Out:[&'static str; {Exact_Count}] = [\"\"; {Exact_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Exact_Count} {{\n        Out[Index] = Rows[EXACT_ROWS[Index] as usize].1;\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"));
+	let _ = write!(Out, "const fn Build_Exact() -> [&'static str; {Exact_Count}] {{\n    let mut Out:[&'static str; {Exact_Count}] = [\"\"; {Exact_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Exact_Count} {{\n        Out[Index] = Rows[EXACT_ROWS[Index] as usize].1;\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n");
 
 	Out.push_str("/// Exact methods grouped by domain.\nconst EXACT_METHODS: &[&'static str] = &Build_Exact();\n\n");
 
@@ -111,7 +112,7 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 	let Kind_Count = Kind_Rows.len();
 
-	Out.push_str(&format!("const fn Build_Kinds() -> [(&'static str, &'static str); {Kind_Count}] {{\n    let mut Out:[(&'static str, &'static str); {Kind_Count}] = [(\"\", \"\"); {Kind_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Kind_Count} {{\n        let Row = Rows[KIND_ROWS[Index] as usize];\n\n        Out[Index] = (Row.1, Row.2);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"));
+	let _ = write!(Out, "const fn Build_Kinds() -> [(&'static str, &'static str); {Kind_Count}] {{\n    let mut Out:[(&'static str, &'static str); {Kind_Count}] = [(\"\", \"\"); {Kind_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Kind_Count} {{\n        let Row = Rows[KIND_ROWS[Index] as usize];\n\n        Out[Index] = (Row.1, Row.2);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n");
 
 	Out.push_str("/// `(method, kind)` claims grouped by domain.\nconst KIND_ITEMS: &[(&'static str, &'static str)] = &Build_Kinds();\n\n");
 
@@ -126,19 +127,35 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 /// Append one `&[&str]` declaration on one line.
 fn Push_Strings(Out:&mut String, Doc:&str, Name:&str, Values:&[&str]) {
-	let Joined:Vec<String> = Values.iter().map(|Each| format!("{Each:?}")).collect();
+	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[&str] = &[");
 
-	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
+	for (Index, Each) in Values.iter().enumerate() {
+		if Index > 0 {
+			let _ = write!(Out, ", ");
+		}
+
+		let _ = write!(Out, "{Each:?}");
+	}
+
+	Out.push_str("];\n\n");
 }
 
 /// Append one `&[u16]` column declaration, sixteen values per line.
 fn Push_Column(Out:&mut String, Doc:&str, Name:&str, Values:&[u16]) {
-	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[u16] = &[\n"));
+	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[u16] = &[\n");
 
 	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let _ = write!(Out, "    ");
 
-		Out.push_str(&format!("    {},\n", Line.join(", ")));
+		for (Index, Each) in Chunk.iter().enumerate() {
+			if Index > 0 {
+				let _ = write!(Out, ", ");
+			}
+
+			let _ = write!(Out, "{Each}");
+		}
+
+		Out.push_str(",\n");
 	}
 
 	Out.push_str("];\n\n");
@@ -188,6 +205,7 @@ pub fn Domain(MethodName: &str) -> Option<&'static str> {
 
 use std::{
 	collections::BTreeMap,
+	fmt::Write as _,
 	path::{Path, PathBuf},
 };
 

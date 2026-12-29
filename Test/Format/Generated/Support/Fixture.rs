@@ -45,10 +45,11 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 	let mut Header = String::new();
 
 	for Index in 0..16 {
-		Header.push_str(&format!(
+		let _ = write!(
+			Header,
 			"//! - `MUST` line {Index}: a documented contract sentence that \
 			 pushes the stamp past 512 bytes.\n"
-		));
+		);
 	}
 
 	crate::Support::Write::Fn(
@@ -67,9 +68,11 @@ pub(crate) fn Fn(Name:&str) -> PathBuf {
 		&format!(
 			"{}```rust\npub fn Fn() {{}}\n```\n{}\n",
 			Header,
-			crate::Config::Water::Const
+			crate::Config::Model::Const
 		),
 	);
 
 	Root
 }
+
+use std::fmt::Write as _;

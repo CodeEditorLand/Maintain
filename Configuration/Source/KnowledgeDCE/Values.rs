@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-use super::JSON::{Object, Strings};
+use ::Generator::KnowledgeDCE::JSON::{Object, Strings};
 
 /// One generated route profile descriptor, owned so the machine can sort and
 /// emit it as JSON.
@@ -197,7 +197,7 @@ impl Facts {
 			("Consumers", Value::from(self.Consumers as u64)),
 			("Channels", Value::from(self.Channels as u64)),
 			("Commands", Value::from(self.Commands as u64)),
-			("ServicesBySide", super::JSON::CountMap(&self.ServicesBySide)),
+			("ServicesBySide", ::Generator::KnowledgeDCE::JSON::CountMap(&self.ServicesBySide)),
 			("ServiceIDs", Strings(&self.ServiceIDs)),
 		])
 	}

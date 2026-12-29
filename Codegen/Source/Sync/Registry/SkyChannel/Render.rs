@@ -11,8 +11,8 @@
 //!   The exported `SkyChannelName` union, `SkyChannels` rows (names, emitter
 //!   paths, listener flag, order) and `SkyChannelCount` are unchanged; the
 //!   repeated path prefixes and per-row field names are no longer emitted.
-//! - `MUST` validate the rendered TypeScript with
-//!   `Generator::Codegen::Engine::Table::Validate`.
+//! - The shared write stage gates the emitted `.ts` once at its real path;
+//!   this renderer does not type-check the template output.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the Sky channel mirror as TypeScript.
@@ -101,7 +101,7 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 		],
 	);
 
-	::Generator::Codegen::Engine::Table::Validate::Fn("SkyChannels", &Rendered)
+	Ok(Rendered)
 }
 
 /// Intern one string in the shared pool, returning its index.

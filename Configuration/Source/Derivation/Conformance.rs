@@ -273,7 +273,7 @@ struct Evidence {
 fn Digest_Rows(Root:&Path) -> Vec<DigestRow> {
 	Inputs
 		.iter()
-		.map(|Declared| crate::Provenance::Digest::Input(Root, Declared))
+		.map(|Declared| ::Generator::Provenance::Digest::Input(Root, Declared))
 		.collect()
 }
 

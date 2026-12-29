@@ -10,15 +10,10 @@
 //!   `Boundary::Manifest::Package_Deps_Of::Fn` report only forbidden Cargo and
 //!   npm dependencies.
 //! - `Boundary::Elements::Fn` audits every Element for its README declaration,
-//!   forbidden references, files, `Cargo.toml`/`package.json` dependencies,
-//!   `pub use` facades and typed `Store::Derived::Kind::WaterEmitState` emit
-//!   state; `Boundary::Check::Fn::Check_Elements::Fn` passes on the current
-//!   tree.
-//! - Synthetic Element trees prove the file-presence, package dependency,
-//!   facade and emit-state checks refuse violations.
-//! - `Mountain_Manifest_Is_Audited_Under_Owner_Named_Tree`: Mountain's typed
-//!   emit state is read from `Configuration/Generated/Water`; emit-state rows
-//!   for the bare `Configuration/Generated` root are not Mountain's.
+//!   forbidden references, files, `Cargo.toml`/`package.json` dependencies and
+//!   `pub use` facades.
+//! - Synthetic Element trees prove the file-presence, package dependency and
+//!   facade checks refuse violations.
 //! - The 13 Elements listed below are pinned by the shared
 //!   `Boundary::Elements::Fn` audit.
 //! - `Verification_Debt_Notes_Are_Recorded` reads the Water, Wind and Maintain

@@ -1693,7 +1693,7 @@ fn KnowledgeDCE_Digests_Only_Equals_Full_Ingest() {
 	let Full =
 		LibraryMaintain::KnowledgeDCE::Ingest::Fn(&Root).expect("full ingest");
 
-	let Only = LibraryMaintain::KnowledgeDCE::Ingest::Digests_Only(&Root)
+	let Only = Generator::KnowledgeDCE::Digest::Digests_Only(&Root)
 		.expect("digest-only ingest");
 
 	assert_eq!(Only, Full.Digests);

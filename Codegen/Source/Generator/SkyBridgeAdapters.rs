@@ -14,10 +14,10 @@
 //!   `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts` plus
 //!   `SkyBridgeAdapters/Shared.ts`, `SkyBridgeAdapters/MethodRows.ts` and one
 //!   `SkyBridgeAdapters/<Family>.ts` module per policy family through
-//!   `Codegen::Engine::Table::ValidateAt` (at each real Sky output path so
-//!   relative imports resolve) and `Codegen::Engine::Emit::Write` only when
-//!   bytes differ and `DryRun` is false. Shared is emitted first so later
-//!   modules can resolve `./Shared.js` on a clean tree.
+//!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
+//!   false; the shared write stage gates each changed `.ts` output once at its
+//!   real Sky path so relative imports resolve. Shared is emitted first so
+//!   later modules can resolve `./Shared.js` on a clean tree.
 //! - `MUST` derive every method row (parameters, return type, register/event
 //!   flags, wire name, owner, explicit `RawRelay`/`MountainForward`/`Guard`/
 //!   `Origin`) from the Rest facts plus the generated MainThreadProtocol rows,
@@ -41,8 +41,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not compile-check the rendered TypeScript beyond the shared table
-//!   validator.
+//! - Does not compile-check the rendered TypeScript itself; the shared write
+//!   stage gates each changed `.ts` output once at its real path.
 //! - Does not publish a new redb row kind; ownership/wire rows stay owned by
 //!   `MainThreadProtocol` and are consumed here as typed derived rows.
 //! - The policy names Sky channels, DOM relays, registry keys and payload field
@@ -197,15 +197,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	for (Relative, Rendered) in Modules {
 		let At = LandRoot.join(Constants::Directory).join(&Relative);
 
-		let Text = ::Generator::Codegen::Engine::Table::ValidateAt::Fn(
-			"SkyBridgeAdapters",
-			&At,
-			&Rendered,
-		)?;
-
 		let Emitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 			&At,
-			Text.into_bytes(),
+			Rendered.into_bytes(),
 			Constants::Producer,
 			DryRun,
 			None,

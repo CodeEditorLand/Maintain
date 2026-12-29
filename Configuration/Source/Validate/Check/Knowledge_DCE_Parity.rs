@@ -48,7 +48,7 @@ fn Text_At<'a>(Value:Option<&'a serde_json::Value>, Key:&str) -> &'a str {
 }
 
 /// The digest of a string value (the machine's canonical text digest).
-fn Digest(Text:&str) -> String { crate::KnowledgeDCE::JSON::SHA256(Text) }
+fn Digest(Text:&str) -> String { ::Generator::KnowledgeDCE::JSON::SHA256(Text) }
 
 /// Run the knowledge-DCE parity checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {

@@ -33,8 +33,8 @@
 //!
 //! - Reads the committed tree and the manifests; it does not write or
 //!   regenerate any file.
-//! - The tsrs type-check runs inside the generator; this test asserts the
-//!   dry-run answer.
+//! - The tsrs type-check runs in `Eliminated::Fn` while the derivation forms
+//!   each artifact; this test asserts the dry-run answer.
 //!
 //! Because: the family manifest names the DTOs and the Mountain classification
 //! names their aliases, so coverage is a join of both manifests against the

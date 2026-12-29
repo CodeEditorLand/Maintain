@@ -5,12 +5,13 @@
 //! - `Fn(Protocol:&Project::Protocol::Struct) -> Type<String>`: render the
 //!   typed `ReverseProtocolProxyRow`, `ReverseProtocolShapeRow`,
 //!   `ReverseProtocolProxies` and `ReverseProtocolShapes` projection from the
-//!   derived ExtHost protocol projection and validate the emitted TypeScript
-//!   through `Codegen::Engine::Table::Validate`.
+//!   derived ExtHost protocol projection; the shared write stage gates the
+//!   emitted `.ts` once at its real path.
 //! - `MUST` render rows in the deterministic order the derivation produced and
 //!   never re-filter, re-order or de-duplicate them (mechanism: one pass over
 //!   the projection).
-//! - Refuses invalid TypeScript as `Enum::Manifest`.
+//! - Refuses a non-`String` refusal as `Enum::Manifest`; the write stage owns
+//!   the TypeScript gate.
 //!
 //! ## Limits
 //!
@@ -20,10 +21,7 @@
 
 /// Render the typed ExtHost protocol projection.
 ///
-/// # Errors
-///
-/// Returns `Enum::Manifest` when the emitted TypeScript does not parse or
-/// type-check.
+/// Never fails; the caller's write stage gates the emitted TypeScript.
 pub fn Fn(Protocol:&Projection) -> Type<String> {
 	let mut Out = String::new();
 
@@ -95,7 +93,7 @@ pub fn Fn(Protocol:&Projection) -> Type<String> {
 
 	Out.push_str("] as const;\n");
 
-	::Generator::Codegen::Engine::Table::Validate::Fn("ReverseProtocol", &Out)
+	Ok(Out)
 }
 
 use std::fmt::Write as _;

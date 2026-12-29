@@ -68,8 +68,8 @@
 //!   outside the scanned tree or a module whose only emits are legacy is
 //!   invisible, while a function-pointer table entry or a path that never
 //!   executes still counts as a caller.
-//! - Does not validate the TypeScript beyond
-//!   `Generator::Codegen::Engine::Table::Validate`.
+//! - Does not type-check the rendered TypeScript; the shared write stage gates
+//!   each changed `.ts` output once at its real path.
 //!
 //! Because: both sides of a channel are derived from their own syntax, so the
 //! build can render the mirror without a human running a generator.

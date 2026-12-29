@@ -118,7 +118,7 @@ fn Seed_Hit(Root:&Path) -> PathBuf {
 	let Identity = Declared::Identity(Root, &[]).expect("stage identity");
 
 	let Outputs =
-		crate::Provenance::Digest::Declared_Outputs(Root, &[Declared::Output]);
+		::Generator::Provenance::Digest::Declared_Outputs(Root, &[Declared::Output]);
 
 	assert_eq!(Outputs.len(), 1);
 

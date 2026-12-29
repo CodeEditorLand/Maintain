@@ -16,7 +16,7 @@
 //! - `MUST` render through the sibling `ChannelEvent.ts` skeleton and the
 //!   TypeScript `Syntactic::TypeScript::Machine`: the nested `ChannelEventRows`
 //!   object is composed as a `Model::Value::Enum::Object` and patched at its
-//!   OXC span (mechanism: one `Machine::Entry::Run::Fn` call).
+//!   OXC span (mechanism: one `Machine::Entry::Render::Fn` call).
 //! - `MUST` refuse a binding whose SkyEvent variant, channel name or emitted
 //!   wire is unknown, naming the binding (mechanism: the three checks in
 //!   `Rows::Fn`).
@@ -31,8 +31,8 @@
 //!   (`Bindings::Const`); only the wire, channel existence and emitter
 //!   existence are derived. No source carries the semantic method-to-event
 //!   name.
-//! - Does not validate the TypeScript beyond
-//!   `Generator::Codegen::Engine::Table::Validate`.
+//! - Does not type-check the rendered TypeScript; the shared write stage gates
+//!   each changed `.ts` output once at its real path.
 //!
 //! Because: the wire spelling and the emitter check are derived facts, so a
 //! renamed Sky event or removed Mountain emit fails generation instead of

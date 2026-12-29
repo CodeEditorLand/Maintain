@@ -1509,7 +1509,7 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 				)
 				.With_Input(Input)
 				.With_Configuration(
-					&crate::Provenance::Digest::Configuration_Digest(&[
+					&::Generator::Provenance::Digest::Configuration_Digest(&[
 						("stage", "maintain-state-authority-publish"),
 						(
 							"section",
@@ -1526,7 +1526,7 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 					&Manager,
 					Identity,
 					|Outputs| {
-						crate::Provenance::Digest::Declared_Outputs_Current(
+						::Generator::Provenance::Digest::Declared_Outputs_Current(
 							Root, Outputs,
 						)
 					},
@@ -1577,7 +1577,7 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 			if Outcome.is_ok() {
 				if let Some(Identity) = &Identity {
 					let Outputs =
-						crate::Provenance::Digest::Declared_Outputs(
+						::Generator::Provenance::Digest::Declared_Outputs(
 							Root,
 							&["Target/Knowledge.redb#DerivedStateAuthority"],
 						);

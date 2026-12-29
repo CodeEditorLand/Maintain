@@ -9,7 +9,9 @@
 //!   plus its certificate.
 //! - `Ingest`: read the eight direct sources, the generated profile
 //!   environments and the five Rest fact tables, using the Rust owners of the
-//!   generated mirrors and OXC for the authored TypeScript facts.
+//!   generated mirrors and OXC for the authored TypeScript facts. The path
+//!   contract, deterministic JSON helpers and digest-only ingest (`Digests_Only`,
+//!   `Fact_Text`) live in the lower `::Generator::KnowledgeDCE` owner.
 //! - `Graph`: join capabilities, overlays, route mirrors, define rows, profile
 //!   descriptors and Rest fact counts into one graph.
 //! - `Decide`: evaluate every profile and every profile x tier-changing overlay
@@ -47,8 +49,6 @@
 
 pub mod Check;
 
-pub mod Contract;
-
 pub mod Decide;
 
 pub mod Derive;
@@ -56,8 +56,6 @@ pub mod Derive;
 pub mod Graph;
 
 pub mod Ingest;
-
-pub mod JSON;
 
 pub mod Parse;
 

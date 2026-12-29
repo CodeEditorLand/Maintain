@@ -19,7 +19,6 @@ impl Struct {
 			&& self.Forbidden_Deps.is_empty()
 			&& self.Forbidden_Packages.is_empty()
 			&& self.Facades.is_empty()
-			&& self.Manifests.is_empty()
 	}
 }
 

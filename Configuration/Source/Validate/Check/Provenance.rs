@@ -47,7 +47,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				Report.Info(
 					"regenerate the manifest after intentional changes",
-					crate::Provenance::Contract::Regen_Command,
+					::Generator::Provenance::Contract::Regen_Command,
 				);
 			}
 		},

@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String>`: render one
-//!   Common DTO family as a TypeScript declaration module through the
-//!   TypeScript machine
-//!   (`Syntactic::TypeScript::Machine::Entry::Module_At::Fn`), which parses
-//!   with OXC, applies the typed `Model::Type_Decl` and `Model::Import_Decl`
-//!   rows to the OXC AST, renders with `oxc_codegen` and type-checks through
-//!   tsrs at the manifest's Sky path.
+//! - `Fn(Family:&Family_Model) -> Type<String>`: render one Common DTO family
+//!   as a TypeScript declaration module through the render-only TypeScript
+//!   machine (`Syntactic::TypeScript::Machine::Entry::Render_Module::Fn`),
+//!   which parses with OXC, applies the typed `Model::Type_Decl` and
+//!   `Model::Import_Decl` rows to the OXC AST and renders with `oxc_codegen`;
+//!   the shared write stage or `Eliminated::Fn` gates the emitted `.ts` once
+//!   at its real path.
 //! - `MUST` build every Sky declaration as typed model rows: `Type_Decl` with
 //!   typed `Type_Member` fields and `Type` leaves, plus typed `Import_Decl`
 //!   rows; the generator never prints TypeScript type, member or import text
-//!   (mechanism: `Machine::Module_At`).
-//! - Refuses a machine or tsrs refusal as `Enum::Manifest`.
+//!   (mechanism: `Machine::Render_Module`).
+//! - Refuses a machine refusal as `Enum::Manifest`.
 //!
 //! ## Limits
 //!
@@ -23,9 +23,8 @@
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when the TypeScript machine refuses the module or
-/// its tsrs gate.
-pub fn Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
+/// Returns `Enum::Manifest` when the TypeScript machine refuses the module.
+pub fn Fn(Family:&Family_Model) -> Type<String> {
 	let mut Sections:Vec<Section> = vec![Section::Text(String::from(
 		"// Common DTO declarations generated from \
 		 Element/Maintain/Derive/Source/DTO/Manifest.\n// Do not \
@@ -50,17 +49,11 @@ pub fn Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
 		Sections.push(Section::Type(super::TypeScript::Decl::Fn(Item)));
 	}
 
-	Machine::Entry::Module_At::Fn(
-		&Module { Sections },
-		&LandRoot.join(&Family.Outputs.Sky),
-	)
+	Machine::Entry::Render_Module::Fn(&Module { Sections })
 	.map_err(Enum::Manifest)
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::collections::{BTreeMap, BTreeSet};
 
 use Syntactic::TypeScript::{
 	Machine,

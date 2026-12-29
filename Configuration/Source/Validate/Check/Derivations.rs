@@ -131,10 +131,10 @@ fn Report_Catalog(
 
 	Report.Check(
 		"derivation registry Catalog.Ledger equals the provenance ledger path",
-		Ledger == crate::Provenance::Contract::Ledger_Relative,
+		Ledger == ::Generator::Provenance::Contract::Ledger_Relative,
 		&format!(
 			"expected `{}`, found `{Ledger}`",
-			crate::Provenance::Contract::Ledger_Relative
+			::Generator::Provenance::Contract::Ledger_Relative
 		),
 	);
 
@@ -239,7 +239,7 @@ fn Check_Certificate_Artifact(
 
 	for Problem in Hosted::Certificate::Verify(&Certificate)
 		.into_iter()
-		.chain(crate::Provenance::Digest::Fresh_Certificate(&Certificate, Root))
+		.chain(::Generator::Provenance::Digest::Fresh_Certificate(&Certificate, Root))
 	{
 		Problems.push(format!(
 			"certificate {} {}: {}",

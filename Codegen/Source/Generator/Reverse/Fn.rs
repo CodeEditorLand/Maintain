@@ -4,21 +4,22 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows and the
 //!   ExtHost protocol projection through `Derive::Reverse::Fn::Derive`, render
-//!   every output, validate the TypeScript through
-//!   `Codegen::Engine::Table::Validate`, write
+//!   every output, write
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts`,
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts` and
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts` through
 //!   `Codegen::Engine::Emit::Write`, and write the `RouteFacts` section of
 //!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
-//!   their bytes differ and `DryRun` is false.
+//!   their bytes differ and `DryRun` is false; the shared write stage gates
+//!   each changed emitted `.ts` output once at its real path.
 //! - `MUST` derive the facts, never read the committed `RouteFacts` as input
 //!   (mechanism: `Derive::Reverse::Fn::Derive` ignores the generated section).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and the policy write follows the `if DryRun` early return).
 //! - `MUST` validate the generated policy TypeScript only when the rendered
 //!   policy differs from the authored file, so an unchanged policy is not
-//!   parsed or type-checked (mechanism: the `PolicyChanged` match).
+//!   parsed or type-checked (mechanism: the `PolicyChanged` match). The policy
+//!   is written directly, so this `Table::Validate` call is its one tsrs gate.
 //! - Refuses a derivation, rendering, validation or write failure as
 //!   `Enum::Manifest` / `Enum::IO`.
 //!

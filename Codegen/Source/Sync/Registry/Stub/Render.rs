@@ -7,7 +7,8 @@
 //! - `MUST` render through the sibling `ChannelStubMap.ts` skeleton and the
 //!   `Syntactic::TypeScript::Machine`: the `StubRows` rows are composed as a
 //!   `Model::Value::Enum::Array` of objects and patched at its OXC span
-//!   (mechanism: one `Machine::Entry::Run::Fn` call).
+//!   (mechanism: one `Machine::Entry::Render::Fn` call); the shared write
+//!   stage gates the emitted `.ts` once at its real path.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
@@ -42,13 +43,13 @@ pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
 	let Skeleton = super::Constants::Template::Const
 		.replace("__SOURCE__", super::Constants::Source::Const);
 
-	let Rendered = Run::Fn(&Skeleton, &Patches)
+	let Rendered = Render::Fn(&Skeleton, &Patches)
 		.map_err(|Each| Enum::Manifest(format!("ChannelStubMap: {Each}")))?;
 
-	::Generator::Codegen::Engine::Table::Validate::Fn("ChannelStubMap", &Rendered)
+	Ok(Rendered)
 }
 
-use Syntactic::TypeScript::{Machine::Entry::Run, Model::Value::Enum as Value};
+use Syntactic::TypeScript::{Machine::Entry::Render, Model::Value::Enum as Value};
 use ::Derive::Stub::Project::Row;
 use ::Generator::Runtime::Error::Enum;
 use ::Generator::Runtime::Error::Result::Type;

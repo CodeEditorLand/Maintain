@@ -85,6 +85,10 @@ pub enum Enum {
 	#[value(name = "MainThreadProtocol")]
 	MainThreadProtocol,
 
+	/// Emit the Mountain/Vine RPC tables and Vine proto from Rest protocol facts and the typed protocol policy.
+	#[value(name = "Protocol")]
+	Protocol,
+
 	/// Emit the typed Sky bridge adapter module (registration tables, DTO
 	/// decoders, handle map and owner guards) from Rest protocol facts, the
 	/// generated MainThreadProtocol rows and the authored bridge policy.

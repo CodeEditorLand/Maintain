@@ -47,7 +47,15 @@ pub mod Lexeme;
 
 pub mod Codegen;
 
+pub mod ContributionGraph;
+
 pub mod Fact;
+
+pub mod KnowledgeDCE;
+
+pub mod Provenance;
+
+pub mod Registry;
 
 pub mod Render;
 

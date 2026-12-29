@@ -4,8 +4,9 @@
 //!
 //! - `Fn(Record:&Operation) -> Result<String, Vec<String>>`: render the
 //!   generated TypeScript module for one extracted operation through the
-//!   TypeScript machine, with the channel name, channel-to-route mapping and
-//!   operation facts as typed `as const` declarations.
+//!   render-only TypeScript machine, with the channel name, channel-to-route
+//!   mapping and operation facts as typed `as const` declarations; the shared
+//!   write stage gates the emitted `.ts` once at its real path.
 //! - `MUST` declare the wire prefix once, in `WirePrefix` (Land policy, not an
 //!   upstream fact).
 //! - Refuses an identity that is not `VSCode.<channel>.<method>` (mechanism:
@@ -31,7 +32,7 @@ pub fn Fn(Record:&Operation) -> Result<String, Vec<String>> {
 
 	Head.Text("// Source: ").Text(&Record.Identity).Text("\n\n");
 
-	Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module {
+	Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
 		Sections:vec![
 			Section::Text(Head.Finish()),
 			Section::Declaration(Patch {

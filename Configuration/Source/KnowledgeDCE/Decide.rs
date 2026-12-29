@@ -23,12 +23,9 @@ use std::collections::BTreeMap;
 
 use serde_json::Value;
 
-use super::{
-	Contract::HostTiers,
-	Graph::Graph,
-	JSON::{Canonical, Compact, Literal, Nullable, Object, StrMap, Strings},
-	Values::{DefineRow, Descriptor, Overlay, Values},
-};
+use super::{Graph::Graph, Values::{DefineRow, Descriptor, Overlay, Values}};
+
+use ::Generator::KnowledgeDCE::{Contract::HostTiers, JSON::{Canonical, Compact, Literal, Nullable, Object, StrMap, Strings}};
 
 /// One dead branch with its stable id and human-readable reason.
 #[derive(Clone, Debug)]
@@ -229,7 +226,7 @@ impl Decisions {
 
 	/// SHA-256 of the canonical decide-stage view.
 	pub fn Digest(&self) -> String {
-		super::JSON::SHA256(&Canonical(&self.View_JSON()))
+		::Generator::KnowledgeDCE::JSON::SHA256(&Canonical(&self.View_JSON()))
 	}
 }
 

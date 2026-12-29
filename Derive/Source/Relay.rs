@@ -24,9 +24,10 @@
 //!   projects the generated `MainThreadProtocol.ts` table read by
 //!   `Record::Table` into `Shape -> {Method}` and the declared method-row
 //!   count, excluding the explicit `MainThreadLegacyWireRows` fallback rows.
-//!   This is the sole method/ownership/wire inventory; Water's generated
-//!   `MainContext.ts` now carries only shape metadata, observed keys and the
-//!   digest.
+//!   This is the sole method/ownership/wire inventory; the same generated
+//!   `MainThreadProtocol.ts` module also carries `MainThreadShapeRows` (all 89
+//!   upstream `MainThread*` shapes, including the three method-less shapes) and
+//!   `MainThreadProtocolDigest`.
 //! - `Channel::Fn`, `Claims::Fn`, `Routes::Fn`: read Common's `DefineChannels!`
 //!   wires, Mountain's generated `EffectClaims::Rows` and Mountain's explicit
 //!   `Routes` static literal keys.
@@ -52,9 +53,9 @@
 //! - Does not execute `RelayMethod` or `RelayParameters`; `Fallback` mirrors
 //!   only the method-name fallback and does not read `RelayParameters`.
 //! - `MainContext` projects only the non-legacy `MainThreadMethodTable` rows of
-//!   `MainThreadProtocol.ts`; shapes with zero methods (the three Water
-//!   metadata-only shapes) are not present in that inventory and are not
-//!   carried by this index.
+//!   `MainThreadProtocol.ts`; shapes with zero methods (the three method-less
+//!   upstream shapes) are not present in that inventory and are not carried by
+//!   this index.
 //! - `Channel` reads only top-level string literals of the first
 //!   `DefineChannels!` invocation; macro-generated wires are invisible.
 //! - `Claims` reads only the `Rows` const of `EffectClaims.rs`; `Claims`,

@@ -13,7 +13,7 @@
 //!   `Syntactic::TypeScript::Machine`: the alias and tier declarations are
 //!   `Model::Value::Enum::Object_Spaced`, the predicate list and swallow rows
 //!   are `Model::Value::Enum::Array_Inline` of `InlineArray`, and all four are
-//!   patched at their OXC spans (mechanism: one `Machine::Entry::Run::Fn`
+//!   patched at their OXC spans (mechanism: one `Machine::Entry::Render::Fn`
 //!   call).
 //! - `MUST` derive the rows from the syntax-aware extractor, never from a regex
 //!   over the file text (mechanism: the one extract call).
@@ -26,8 +26,8 @@
 //!
 //! - Does not resolve a channel prefix to a wire; Wind's `ChannelRoute.ts` owns
 //!   that.
-//! - Does not validate the TypeScript beyond
-//!   `Generator::Codegen::Engine::Table::Validate`.
+//! - Does not type-check the rendered TypeScript; the shared write stage gates
+//!   each changed `.ts` output once at its real path.
 //!
 //! Because: the route metadata is data in one Rust module, so the build can
 //! render the mirror without a human running a generator.

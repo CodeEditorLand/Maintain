@@ -2647,16 +2647,6 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 			],
 		},
 		Gate_Input {
-			Name:"WaterEmitCheck",
-
-			Inputs:&[
-				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Water_Emit_Check.rs"),
-				Declare_File("Element/Water"),
-				Declare_File("Element/Mountain/Configuration/Generated/Water"),
-				Declare_Owner("Water"),
-			],
-		},
-		Gate_Input {
 			Name:"MountainSourceGeneratedCheck",
 
 			Inputs:&[

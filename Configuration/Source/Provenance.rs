@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Model`: the `Land.Provenance/1` manifest shape (`Manifest`, `Entry`,
-//!   `Digest_Row`), keyed by the `ID` columns of the typed generation-ledger
-//!   view (`Registry::Ledger::Fn()`), whose derived rows are published as
-//!   `Target/Knowledge.redb#DerivedGenerationRegistry`.
-//! - `Digest`: deterministic SHA-256 of one file, one directory tree or one
-//!   glob, and classification of a declared input/output as
-//!   `File`/`Directory`/`Glob`/`Section`/`Missing`/`Symbolic`.
+//! - `Model`, `Contract` and `Digest` live in the lower `::Generator::Provenance`
+//!   owner: the `Land.Provenance/1` manifest shape (`Manifest`, `Entry`,
+//!   `Digest_Row`), the paths/schema tags/policy vocabulary, and the declared
+//!   file/tree/glob/section digests with the certificate freshness resolvers.
+//! - Maintain's `Model` rows are keyed by the `ID` columns of the typed
+//!   generation-ledger view (`Registry::Ledger::Fn()`), whose derived rows are
+//!   published as `Target/Knowledge.redb#DerivedGenerationRegistry`.
 //! - `Manifest::Build::Fn(&Root)`: compute the full manifest from the ledger
 //!   rows and the current bytes on disk; no digest is ever authored by hand.
 //! - `Check::Fn(&Root)`: verify generator metadata, policy consistency,
@@ -41,12 +41,6 @@
 //! Because: the generation ledger already names every generator; the
 //! provenance manifest adds real content digests, versions, schemas, exact
 //! regeneration commands and commit policy without a second registry.
-
-pub mod Contract;
-
-pub mod Model;
-
-pub mod Digest;
 
 pub mod Header;
 

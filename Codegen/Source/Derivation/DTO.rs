@@ -403,7 +403,7 @@ impl DerivationDomain for Domain {
 		let mut Order:Vec<&Family_Model> = Project.Families.iter().collect();
 
 		// Families with no cross-family imports render first so an imported
-		// declaration file is type-checked after its provider exists.
+		// declaration file is gated after its provider exists.
 		Order.sort_by_key(|Each| !Each.Imports.is_empty());
 
 		let Items:usize =
@@ -415,7 +415,7 @@ impl DerivationDomain for Domain {
 			let Ts_Path = Root.join(&Family.Outputs.Sky);
 
 			let Ts_Raw =
-				crate::Generator::DTO::RenderTs::Fn(Root, Family)
+				crate::Generator::DTO::RenderTs::Fn(Family)
 					.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
 			Artifacts.push(Rendered {

@@ -12,9 +12,7 @@
 //!   authored Services manifest and committed `Services.d.ts` agree, every fact
 //!   row resolves and every `FactMember` exists upstream), `FixtureEnvironment`
 //!   (the store fixture's determinism, provenance, digests, poison table and
-//!   test-fixture exclusion), `WaterSelfcheck` (R19/R17: Water is the canonical
-//!   inference owner and its Selfcheck must pass) and
-//!   `MountainSourceGeneratedCheck` (the store-derived
+//!   test-fixture exclusion) and `MountainSourceGeneratedCheck` (the store-derived
 //!   `Configuration/Generated/Rest` tree equals a fresh emit from the facts
 //!   tree plus compiled-in defaults, `Route` included).
 //!   `MountainEffectClaimsCheck` compares the committed
@@ -287,16 +285,6 @@ fn Gate_Inner() -> Vec<crate::Gate::Outcome::Struct> {
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"FixtureEnvironment",
 		crate::Gate::Check::Surface::Fixture_Environment::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"WaterSelfcheck",
-		crate::Gate::Check::Surface::Water_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"WaterEmitCheck",
-		crate::Gate::Check::Surface::Water_Emit_Check::Fn(),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(

@@ -281,7 +281,7 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 				&Manager,
 				&Identity,
 				|Outputs| {
-					crate::Provenance::Digest::Declared_Outputs_Current(
+					::Generator::Provenance::Digest::Declared_Outputs_Current(
 						LandRoot, Outputs,
 					)
 				},
@@ -343,7 +343,7 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 
 			if Outcome.is_ok() {
 				let Outputs =
-					crate::Provenance::Digest::Declared_Outputs(
+					::Generator::Provenance::Digest::Declared_Outputs(
 						LandRoot,
 						&[crate::Derive::Implementation::Declared::Output],
 					);

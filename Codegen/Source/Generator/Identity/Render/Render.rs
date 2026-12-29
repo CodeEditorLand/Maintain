@@ -5,12 +5,13 @@
 //! - `Fn(Identity:&Struct) -> Type<String>`: render the main product identity
 //!   module from one resolved identity through the TypeScript machine over the
 //!   authored `ProductIdentity.ts` head, re-exporting the compact constants
-//!   module and keeping `ProductConfiguration`; validate through
-//!   `Codegen::Engine::Table::Validate`.
+//!   module and keeping `ProductConfiguration`; the shared write stage gates
+//!   the emitted `.ts` once at its real path.
 //! - `Constants(Identity:&Struct) -> Type<String>`: render the compact scalar
 //!   constants module (`ProductIdentity/Constants.ts`) from the same resolved
-//!   identity; validate through `Codegen::Engine::Table::Validate`.
-//! - Refuses a machine or validation failure as `Enum::Manifest`.
+//!   identity; the shared write stage gates the emitted `.ts` once at its real
+//!   path.
+//! - Refuses a machine failure as `Enum::Manifest`.
 //!
 //! ## Limits
 //!
@@ -38,10 +39,12 @@ pub fn Fn(Identity:&Struct) -> Type<String> {
 	Sections.push(Section::Text("\n".to_string()));
 
 	let Rendered =
-		Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
+		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
+			Sections,
+		})
 			.map_err(Enum::Manifest)?;
 
-	::Generator::Codegen::Engine::Table::Validate::Fn("Identity", &Rendered)
+	Ok(Rendered)
 }
 
 /// Render the compact scalar constants module re-exported by the main module.
@@ -172,10 +175,12 @@ pub fn Constants(Identity:&Struct) -> Type<String> {
 	Sections.push(Section::Text("\n".to_string()));
 
 	let Rendered =
-		Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
+		Syntactic::TypeScript::Machine::Entry::Render_Module::Fn(&Module {
+			Sections,
+		})
 			.map_err(Enum::Manifest)?;
 
-	::Generator::Codegen::Engine::Table::Validate::Fn("Identity", &Rendered)
+	Ok(Rendered)
 }
 
 use Syntactic::TypeScript::Model::{

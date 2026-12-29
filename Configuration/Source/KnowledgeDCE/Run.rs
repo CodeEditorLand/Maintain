@@ -42,13 +42,14 @@ use std::{
 use serde_json::Value;
 
 use super::{
-	Contract::{ArtifactDirectory, Join, RouteDispatchGenerated},
 	Decide::{DecideProfiles, Decisions},
 	Graph::Graph,
 	Ingest::Ingested,
 	Services::ServicesOutcome,
 	Validate::Invariant,
 };
+
+use ::Generator::KnowledgeDCE::Contract::{ArtifactDirectory, Join, RouteDispatchGenerated};
 
 /// Run options: `Write` (default true) and `Services` (default true).
 #[derive(Clone, Debug)]
@@ -74,7 +75,7 @@ pub struct Stage {
 
 impl Stage {
 	pub fn JSON(&self) -> Value {
-		super::JSON::Object(vec![
+		::Generator::KnowledgeDCE::JSON::Object(vec![
 			("Name", Value::String(self.Name.clone())),
 			("Key", Value::String(self.Key.clone())),
 			("Digest", Value::String(self.Digest.clone())),
@@ -250,7 +251,7 @@ fn Prepared(
 			Root,
 			&Plan,
 			&State,
-			&super::JSON::SHA256(&Texts.Plan),
+			&::Generator::KnowledgeDCE::JSON::SHA256(&Texts.Plan),
 		)?;
 	}
 
@@ -279,7 +280,7 @@ pub fn Artifact_Root(Root:&Path) -> PathBuf { Join(Root, ArtifactDirectory) }
 
 /// A helper for callers that want the digest map as a JSON value.
 pub fn Digests_JSON(Digests:&BTreeMap<String, String>) -> Value {
-	super::JSON::StrMap(Digests)
+	::Generator::KnowledgeDCE::JSON::StrMap(Digests)
 }
 
 /// Write every changed artifact together: stage all changed texts to sibling

@@ -16,8 +16,8 @@
 //! - Does not validate that a row's `Methods` text is a JSON object; it is
 //!   carried as a TypeScript `Value::Raw` expression and the consumer hydrator
 //!   owns the sentinel semantics.
-//! - Does not validate the TypeScript beyond
-//!   `Generator::Codegen::Engine::Table::Validate`.
+//! - Does not type-check the rendered TypeScript; the shared write stage gates
+//!   each changed `.ts` output once at its real path.
 
 /// Render the channel stub mirror (rows + sentinel-hydrating loader).
 ///

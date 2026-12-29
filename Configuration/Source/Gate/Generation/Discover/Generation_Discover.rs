@@ -11,10 +11,10 @@
 
 /// Discover every generator the tree declares:
 /// `Codegen::Engine::All::Operations::Const` (each resolved to its concrete
-/// source file under `Codegen/`), the `Build::Transaction::Mountain` pipeline,
-/// and the Water Emit module list. The Exchange catalog and generation
-/// summaries are typed in-memory projections with no emitted artifact, so they
-/// have no generator row to discover.
+/// source file under `Codegen/`) and the `Build::Transaction::Mountain`
+/// pipeline. The Exchange catalog and generation summaries are typed in-memory
+/// projections with no emitted artifact, so they have no generator row to
+/// discover.
 pub fn Fn(
 	LandRoot:&Path,
 ) -> Result<
@@ -235,105 +235,6 @@ pub fn Fn(
 				Source:Source.to_string(),
 			},
 		);
-	}
-
-	// Water Emit: the module list the Emit crate root declares.
-	let Library = LandRoot.join("Element/Water/Emit/Source/Library.rs");
-
-	let Text = std::fs::read_to_string(&Library).map_err(|Each| {
-		format!("water emit library {}: {Each}", Library.display())
-	})?;
-
-	let mut Names:Vec<String> = Vec::new();
-
-	for Line in Text.lines() {
-		let Trimmed = Line.trim();
-
-		let Some(Rest) = Trimmed.strip_prefix("pub mod ") else {
-			continue;
-		};
-
-		let Some(Name) = Rest.strip_suffix(';') else {
-			continue;
-		};
-
-		Names.push(Name.trim().to_string());
-	}
-
-	// The Emit crate root now declares only category routers; read each
-	// router's own `pub mod` list so every generator and helper is still
-	// classified.
-	for Router in ["Document", "Protocol", "Stage", "Surface"] {
-		let RouterPath =
-			LandRoot.join(format!("Element/Water/Emit/Source/{Router}.rs"));
-
-		let RouterText =
-			std::fs::read_to_string(&RouterPath).map_err(|Each| {
-				format!("water emit router {}: {Each}", RouterPath.display())
-			})?;
-
-		for Line in RouterText.lines() {
-			let Trimmed = Line.trim();
-
-			let Some(Rest) = Trimmed.strip_prefix("pub mod ") else {
-				continue;
-			};
-
-			let Some(Name) = Rest.strip_suffix(';') else {
-				continue;
-			};
-
-			Names.push(Name.trim().to_string());
-		}
-	}
-
-	for Name in Names {
-		if matches!(
-			Name.as_str(),
-			"Document" | "Protocol" | "Stage" | "Surface"
-		) {
-			continue;
-		}
-
-		let Helper = matches!(
-			Name.as_str(),
-			"Escape"
-				| "Gate"
-				| "Readme"
-				| "RPC"
-				| "Route"
-				| "Tables"
-				| "Tree"
-				| "Wind"
-				| "Write"
-		);
-
-		if matches!(Name.as_str(), "Emit" | "Cocoon" | "Vine" | "SurfaceTree") {
-			let Source = match Name.as_str() {
-				"Emit" => "Element/Water/Emit/Source/Stage/Emit.rs",
-
-				"Cocoon" => "Element/Water/Emit/Source/Protocol/Cocoon.rs",
-
-				"Vine" => "Element/Water/Emit/Source/Protocol/Vine.rs",
-
-				"SurfaceTree" => {
-					"Element/Water/Emit/Source/Surface/SurfaceTree.rs"
-				},
-
-				_ => unreachable!("generator names are classified above"),
-			};
-
-			Out.push(crate::Gate::Generation::Discover::Generation_Discovered::Struct {
-				ID:format!("Water.Emit.{Name}"),
-				Producer:"Water".to_string(),
-				Source:Source.to_string(),
-			});
-		} else if !Helper {
-			return Err(format!(
-				"water emit module `{Name}` is not classified in the generation \
-				 registry"
-			));
-		}
 	}
 
 	Ok(Out)

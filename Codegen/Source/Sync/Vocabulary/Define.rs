@@ -15,7 +15,7 @@
 //! - `MUST` render through the sibling `Defines.ts` skeleton and the TypeScript
 //!   `Syntactic::TypeScript::Machine`: the `DefineTable` rows are composed as a
 //!   `Model::Value::Enum::Array` of objects and patched at its OXC span
-//!   (mechanism: one `Machine::Entry::Run::Fn` call).
+//!   (mechanism: one `Machine::Entry::Render::Fn` call).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 //!
@@ -23,8 +23,8 @@
 //!
 //! - Does not validate `Kind` against the closed union `Dev | Build | Env`
 //!   beyond the TypeScript alias it emits.
-//! - Does not validate the TypeScript beyond
-//!   `Generator::Codegen::Engine::Table::Validate`.
+//! - Does not type-check the rendered TypeScript; the shared write stage gates
+//!   each changed `.ts` output once at its real path.
 //!
 //! Because: the define vocabulary is one authored table, so the build can
 //! render the mirror without a human running a generator.

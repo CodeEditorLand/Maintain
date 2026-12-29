@@ -22,8 +22,8 @@
 //!
 //! - Does not verify the Common `RustAndTypeScriptTablesAgree` test's mirror;
 //!   the test remains the cross-check.
-//! - Does not validate the TypeScript beyond
-//!   `Generator::Codegen::Engine::Table::Validate`.
+//! - Does not type-check the rendered TypeScript; the shared write stage gates
+//!   each changed `.ts` output once at its real path.
 
 /// Render the channel registry mirror.
 ///

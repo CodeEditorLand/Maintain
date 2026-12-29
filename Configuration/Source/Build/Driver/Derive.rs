@@ -52,9 +52,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not cover the Water-emitted Rust trees or Rest's generated facts;
-//!   those producers emit during their own runs (`Facts::Ensure` runs the Rest
-//!   fact generator first).
+//! - Does not cover Rest's generated facts; that producer emits during its own
+//!   run (`Facts::Ensure` runs the Rest fact generator first).
 //! - Does not choose the catalog membership; `Derivation::Catalog::All()` owns
 //!   membership and `Build::Order` derives the emission order from declared
 //!   inputs/outputs.

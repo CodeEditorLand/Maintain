@@ -22,9 +22,9 @@
 //!
 //! - Does not choose or validate a destination path; each artefact child owns
 //!   the path it returns.
-//! - Does not verify the generated TypeScript compiles itself; each renderer
-//!   calls `Table::Validate` on its own text and `Emit::Write` runs the shared
-//!   Eliminate write stage.
+//! - Does not verify the generated TypeScript compiles itself; the shared
+//!   `Emit::Write` write stage gates each changed `.ts` output once at its real
+//!   path.
 
 /// Render every artefact, compare, write unless `DryRun`, and report.
 ///

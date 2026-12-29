@@ -52,7 +52,7 @@ pub fn Fn() -> Result<(), String> {
 		let Some(Env) = Ingested.Values.ProfileEnvs.get(Name) else {
 			Findings.push(format!(
 				"profile `{Name}` has no resolved environment in {}",
-				crate::KnowledgeDCE::Contract::ProfileEnvDirectory
+				::Generator::KnowledgeDCE::Contract::ProfileEnvDirectory
 			));
 
 			continue;

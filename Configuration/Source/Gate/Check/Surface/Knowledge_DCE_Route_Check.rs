@@ -106,8 +106,8 @@ pub fn Fn() -> Result<(), String> {
 			.get("__LAND_ROUTE_DISPATCH__")
 			.and_then(|Each| Each.as_deref())
 			!= Some(
-				crate::KnowledgeDCE::JSON::Compact(
-					&crate::KnowledgeDCE::JSON::StrMap(Dispatch),
+				::Generator::KnowledgeDCE::JSON::Compact(
+					&::Generator::KnowledgeDCE::JSON::StrMap(Dispatch),
 				)
 				.as_str(),
 			) {
@@ -167,7 +167,7 @@ pub fn Fn() -> Result<(), String> {
 			let Eliminated:Vec<String> = Dispatch
 				.iter()
 				.filter(|(_, Each)| {
-					crate::KnowledgeDCE::Contract::HostTiers
+					::Generator::KnowledgeDCE::Contract::HostTiers
 						.contains(&Each.as_str())
 				})
 				.map(|(Prefix, _)| Prefix.clone())
@@ -224,7 +224,7 @@ pub fn Fn() -> Result<(), String> {
 	);
 
 	match std::fs::read_to_string(
-		&LandRoot.join(crate::KnowledgeDCE::Contract::RouteDispatchGenerated),
+		&LandRoot.join(::Generator::KnowledgeDCE::Contract::RouteDispatchGenerated),
 	) {
 		Ok(Text) if Text == Expected => {},
 
@@ -233,7 +233,7 @@ pub fn Fn() -> Result<(), String> {
 				"{} differs from KnowledgeDCE::Render::RouteDispatch; run \
 				 `Maintain KnowledgeDCE` to regenerate the Wind helper Sky \
 				 and _ResolveTierForRoute.ts consume",
-				crate::KnowledgeDCE::Contract::RouteDispatchGenerated
+				::Generator::KnowledgeDCE::Contract::RouteDispatchGenerated
 			));
 		},
 
@@ -241,7 +241,7 @@ pub fn Fn() -> Result<(), String> {
 			Findings.push(format!(
 				"{} cannot be read ({Cause}); run `Maintain KnowledgeDCE` to \
 				 regenerate the Wind helper",
-				crate::KnowledgeDCE::Contract::RouteDispatchGenerated
+				::Generator::KnowledgeDCE::Contract::RouteDispatchGenerated
 			));
 		},
 	}

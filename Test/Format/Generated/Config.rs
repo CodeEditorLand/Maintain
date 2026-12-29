@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Model`, `Routes`, `Surface`, `Water`.
+//! - `Schema index`: declares `Model`, `Routes`, `Surface`.
 //!
 //! ## Limits
 //!
@@ -16,6 +16,3 @@ pub mod Routes;
 
 #[path = "Config/Surface.rs"]
 pub mod Surface;
-
-#[path = "Config/Water.rs"]
-pub mod Water;

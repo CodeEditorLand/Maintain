@@ -19,11 +19,17 @@ fn Gate_Text(Gates:&[Gate_Reference]) -> String {
 		return String::from("-");
 	}
 
-	Gates
-		.iter()
-		.map(|Each| format!("{}:{}", Each.Kind.Label(), Each.Name))
-		.collect::<Vec<String>>()
-		.join(", ")
+	let mut Out = String::new();
+
+	for (Index, Each) in Gates.iter().enumerate() {
+		if Index > 0 {
+			Out.push_str(", ");
+		}
+
+		let _ = write!(Out, "{}:{}", Each.Kind.Label(), Each.Name);
+	}
+
+	Out
 }
 
 fn Test_Text(Tests:&[Test_Reference]) -> String {
@@ -31,11 +37,17 @@ fn Test_Text(Tests:&[Test_Reference]) -> String {
 		return String::from("-");
 	}
 
-	Tests
-		.iter()
-		.map(|Each| format!("{}#{}", Each.Path, Each.Name))
-		.collect::<Vec<String>>()
-		.join(", ")
+	let mut Out = String::new();
+
+	for (Index, Each) in Tests.iter().enumerate() {
+		if Index > 0 {
+			Out.push_str(", ");
+		}
+
+		let _ = write!(Out, "{}#{}", Each.Path, Each.Name);
+	}
+
+	Out
 }
 
 fn Probe_Text(Probes:&[Probe_Reference]) -> String {
@@ -43,11 +55,17 @@ fn Probe_Text(Probes:&[Probe_Reference]) -> String {
 		return String::from("-");
 	}
 
-	Probes
-		.iter()
-		.map(|Each| format!("{} ({})", Each.Scenario, Each.Token))
-		.collect::<Vec<String>>()
-		.join(", ")
+	let mut Out = String::new();
+
+	for (Index, Each) in Probes.iter().enumerate() {
+		if Index > 0 {
+			Out.push_str(", ");
+		}
+
+		let _ = write!(Out, "{} ({})", Each.Scenario, Each.Token);
+	}
+
+	Out
 }
 
 fn Control_Text(Controls:&[Negative_Control]) -> String {
@@ -55,31 +73,45 @@ fn Control_Text(Controls:&[Negative_Control]) -> String {
 		return String::from("-");
 	}
 
-	Controls
-		.iter()
-		.map(|Each| format!("{}:{}", Each.Kind.Label(), Each.Reference))
-		.collect::<Vec<String>>()
-		.join(", ")
+	let mut Out = String::new();
+
+	for (Index, Each) in Controls.iter().enumerate() {
+		if Index > 0 {
+			Out.push_str(", ");
+		}
+
+		let _ = write!(Out, "{}:{}", Each.Kind.Label(), Each.Reference);
+	}
+
+	Out
 }
 
 fn Evidence_Text(Row:&Row) -> String {
-	let mut Parts:Vec<String> = Row
-		.Evidence
-		.iter()
-		.map(|Each| format!("{}@{}", Each.Schema, Each.Path))
-		.collect();
+	let mut Out = String::new();
+
+	for Each in Row.Evidence {
+		if !Out.is_empty() {
+			Out.push_str(", ");
+		}
+
+		let _ = write!(Out, "{}@{}", Each.Schema, Each.Path);
+	}
 
 	for Probe in Row.Packaged_Probes {
 		for Each in Probe.Evidence {
-			Parts.push(format!("{}@{}", Each.Schema, Each.Path));
+			if !Out.is_empty() {
+				Out.push_str(", ");
+			}
+
+			let _ = write!(Out, "{}@{}", Each.Schema, Each.Path);
 		}
 	}
 
-	if Parts.is_empty() {
+	if Out.is_empty() {
 		return String::from("-");
 	}
 
-	Parts.join(", ")
+	Out
 }
 
 /// Render the matrix as one deterministic Markdown document.
@@ -88,16 +120,17 @@ pub fn Markdown(Matrix:&Matrix) -> String {
 
 	Out.push_str("# Land Verification Matrix\n\n");
 
-	Out.push_str(&format!("Schema: `{}`\n\n", Matrix.Schema));
+	let _ = write!(Out, "Schema: `{}`\n\n", Matrix.Schema);
 
-	Out.push_str(&format!("Coverage: {}\n\n", Matrix.Coverage.Summary()));
+	let _ = write!(Out, "Coverage: {}\n\n", Matrix.Coverage.Summary());
 
 	Out.push_str("| ID | Kind | Structural gate | Unit test | Vitest test | Packaged probe | Evidence | Negative control |\n");
 
 	Out.push_str("| --- | --- | --- | --- | --- | --- | --- | --- |\n");
 
 	for Row in &Matrix.Rows {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"| {} | {} | {} | {} | {} | {} | {} | {} |\n",
 			Row.ID,
 			Row.Kind.Label(),
@@ -107,7 +140,7 @@ pub fn Markdown(Matrix:&Matrix) -> String {
 			Probe_Text(Row.Packaged_Probes),
 			Evidence_Text(Row),
 			Control_Text(Row.Negative_Controls),
-		));
+		);
 	}
 
 	Out.push_str("\n## Findings\n\n");
@@ -116,12 +149,13 @@ pub fn Markdown(Matrix:&Matrix) -> String {
 		Out.push_str("None.\n");
 	} else {
 		for Finding in &Matrix.Findings {
-			Out.push_str(&format!(
+			let _ = write!(
+				Out,
 				"- `{}` ({}) {}\n",
 				Finding.Row,
 				Finding.Kind.Label(),
 				Finding.Detail
-			));
+			);
 		}
 	}
 
@@ -131,7 +165,8 @@ pub fn Markdown(Matrix:&Matrix) -> String {
 		Out.push_str("None.\n");
 	} else {
 		for Gap in Matrix.Gaps {
-			Out.push_str(&format!(
+			let _ = write!(
+				Out,
 				"- `{}`: {} (module: {}; reason: {})\n",
 				Gap.ID,
 				Gap.Statement,
@@ -141,7 +176,7 @@ pub fn Markdown(Matrix:&Matrix) -> String {
 					false => Gap.Module,
 				},
 				Gap.Reason
-			));
+			);
 		}
 	}
 
@@ -157,6 +192,8 @@ pub fn JSON(Matrix:&Matrix) -> Result<String, String> {
 
 	Ok(Text)
 }
+
+use std::fmt::Write as _;
 
 use super::Model::{
 	Gate_Reference,

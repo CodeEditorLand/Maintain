@@ -8,8 +8,8 @@
 //!   no provider-specific behaviour.
 //! - `MUST` read parameter names from `Derive::Reverse` rows, never from a
 //!   second hand-maintained table.
-//! - `MUST` validate the emitted TypeScript through
-//!   `Codegen::Engine::Table::Validate`.
+//! - The shared write stage gates the emitted `.ts` once at its real path;
+//!   this renderer does not type-check.
 //!
 //! ## Limits
 //!
@@ -77,10 +77,7 @@ pub(crate) const Adapter_Entries:[(&str, &str); 51] = [
 
 /// Render the typed reverse route adapter projection.
 ///
-/// # Errors
-///
-/// Returns `Enum::Manifest` when the emitted TypeScript does not parse or
-/// type-check.
+/// Never fails; the caller's write stage gates the emitted TypeScript.
 pub fn Fn(Rows:&[Route]) -> Type<String> {
 	let mut Out = String::new();
 
@@ -176,7 +173,7 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 
 	Out.push_str("] as const;\n");
 
-	::Generator::Codegen::Engine::Table::Validate::Fn("ReverseAdapters", &Out)
+	Ok(Out)
 }
 
 use std::fmt::Write as _;

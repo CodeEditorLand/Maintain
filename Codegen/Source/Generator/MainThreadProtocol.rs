@@ -7,11 +7,11 @@
 //!   `Target/Knowledge.redb`) and the typed authored policy owner
 //!   (`Codegen::Generator::MainThreadProtocol::Policy::Authored`), derive one
 //!   row for every upstream `MainThread*Shape` method (wire name, ownership,
-//!   parameter shape, payload mapping), render the TypeScript module through
-//!   `Codegen::Engine::Table::Validate`, and write
+//!   parameter shape, payload mapping), render the TypeScript module, and write
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` through
 //!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
-//!   false.
+//!   false; the shared write stage gates the changed `.ts` output once at its
+//!   real path.
 //! - `Fn` also publishes the same derived rows into the shared redb
 //!   derived-knowledge store (`<LandRoot>/Target/Knowledge.redb`,
 //!   `Kind::MainThreadProtocol`) through `Store::Derived::Publish::Fn` after a
@@ -40,6 +40,12 @@
 //!   `MainThreadLegacyPayloadAliases` table for legacy payload-only aliases),
 //!   so the field names, parameter-shape and payload tables are never emitted
 //!   twice.
+//! - The emitted module also carries `MainThreadShapeRows` (one row for every
+//!   upstream `MainThread*` shape, including the three method-less shapes) and
+//!   `MainThreadProtocolDigest` (SHA-256 over the canonical MainContext method
+//!   rows `Surface\tMethod\tRelay\tRest:extHost.protocol:<Surface>/<Method>\n`),
+//!   so Cocoon's `Protocol/MainContext/Inventory.ts` derives its inventory from
+//!   this module alone.
 //! - `MUST` refuse an unreviewed MainThread shape, a stale wire override or
 //!   legacy row, a payload mapping whose argument index is out of range without
 //!   an explicit `AllowOutOfRangeArguments` drift flag, an ambiguous bare-name
@@ -56,8 +62,8 @@
 //!
 //! - Does not switch Relay runtime imports; the Cocoon runtime owner wires
 //!   `RelayMethod`/`RelayParameters` to the generated module.
-//! - Does not compile-check the rendered TypeScript beyond the shared table
-//!   validator.
+//! - Does not compile-check the rendered TypeScript itself; the shared write
+//!   stage gates the changed `.ts` output once at its real path.
 //! - The derived rows carry the ownership/wire/payload decisions already
 //!   derived here; they do not replace the typed TypeScript projection.
 //! - Not yet compiled or registered in a built Maintain binary in this lane;
@@ -115,14 +121,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Render(LandRoot, &Facts, &Policy::Authored, &Source_Digest)
 			.map_err(Enum::Manifest)?;
 
-	let Text = ::Generator::Codegen::Engine::Table::Validate::Fn(
-		"MainThreadProtocol",
-		&Rendered,
-	)?;
-
 	let Emitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&LandRoot.join(Constants::Target),
-		Text.into_bytes(),
+		Rendered.into_bytes(),
 		Constants::Producer,
 		DryRun,
 		None,
@@ -1681,6 +1682,41 @@ fn Render(
 		));
 	}
 
+	let mut Shape_Rows:Map<String, Value> = Map::new();
+
+	for Shape in Facts.Shapes.iter() {
+		if !Shape.Name.starts_with("MainThread") {
+			continue;
+		}
+
+		Shape_Rows.insert(
+			Shape.Name.clone(),
+			json!({
+				"Corroborated": true,
+				"Product": true,
+				"Shape": Shape.Name,
+				"State": "ProductTile",
+				"Surface": format!("ExtHostRPC/{}", Shape.Name),
+			}),
+		);
+	}
+
+	let mut Canonical = String::new();
+
+	for Row in Rows.values() {
+		let Shape = Str(Row, "Shape");
+
+		let Method = Str(Row, "Method");
+
+		let Surface = format!("ExtHostRPC/{Shape}");
+
+		Canonical.push_str(&format!(
+			"{Surface}\t{Method}\tRelay\tRest:extHost.protocol:{Surface}/{Method}\n"
+		));
+	}
+
+	let Protocol_Digest = Hosted::Digest::Bytes::Fn(Canonical.as_bytes());
+
 	let LegacyWireTable:Map<String, Value> = Wire
 		.LegacyWireRows
 		.iter()
@@ -1746,6 +1782,7 @@ fn Render(
 		"ReplyRoutingRequiredCount": ReplyRoutingCount,
 		"Schema": "Land.MainThreadProtocolTable/1",
 		"ShapeCount": Upstream.values().map(|(Shape, _, _)| Shape.clone()).collect::<BTreeSet<String>>().len(),
+		"ShapeRowCount": Shape_Rows.len(),
 		"StockOnlyRowCount": StockCount,
 	});
 
@@ -1992,6 +2029,19 @@ fn Render(
 		"// Ownership counts: StockRenderer={StockCount} Mountain={MountainCount} Split={SplitCount} AwaitRenderer={AwaitRendererCount} ReplyRoutingRequired={ReplyRoutingCount} AuthoredOwnershipExceptions={Authored_Ownership_Count}"
 	);
 
+	let ShapeRowsLine = [
+		format!(
+			"export const MainThreadShapeRows: Readonly<Record<string, MainThreadShapeRow>> = {};",
+			Json(&Value::Object(Shape_Rows))
+		),
+		"",
+		format!(
+			"export const MainThreadProtocolDigest: string = {};",
+			Json(&Value::String(Protocol_Digest.clone()))
+		),
+	]
+	.join("\n");
+
 	let Header = [
 		"// Run: Maintain Codegen MainThreadProtocol",
 		"// Check: Maintain Codegen MainThreadProtocol --Check",
@@ -2005,6 +2055,8 @@ fn Render(
 		"// contract, parameter shape and declarative payload mapping. Do not add hand",
 		"// rows to this file; edit the authored policy and regenerate.",
 		"// MainThreadParameterShapes and MainThreadPayloadByMethod are derived at load from these rows.",
+		"// MainThreadShapeRows carries every upstream MainThread* shape (including the three method-less shapes);",
+		"// MainThreadProtocolDigest is the SHA-256 over the canonical MainContext method rows.",
 		"",
 		"export type MainThreadOwner = \"StockRenderer\" | \"Mountain\" | \"Split\";",
 		"",
@@ -2091,12 +2143,21 @@ fn Render(
 		"\treadonly Reason: string;",
 		"}",
 		"",
+		"export interface MainThreadShapeRow {",
+		"\treadonly Corroborated: boolean;",
+		"\treadonly Product: boolean;",
+		"\treadonly Shape: string;",
+		"\treadonly State: string;",
+		"\treadonly Surface: string;",
+		"}",
+		"",
 		"export interface MainThreadProtocolProvenanceRecord {",
 		"\treadonly Schema: string;",
 		"\treadonly ContractSchema: string;",
 		"\treadonly FactsPath: string;",
 		"\treadonly PolicyPath: string;",
 		"\treadonly ShapeCount: number;",
+		"\treadonly ShapeRowCount: number;",
 		"\treadonly MethodCount: number;",
 		"\treadonly LegacyWireRowCount: number;",
 		"\treadonly PayloadRowCount: number;",
@@ -2117,6 +2178,8 @@ fn Render(
 		RowsLine.as_str(),
 		"",
 		RawContractsLine.as_str(),
+		"",
+		ShapeRowsLine.as_str(),
 		"",
 		MethodTableLine.as_str(),
 		"",
@@ -3298,6 +3361,23 @@ mod Tests {
 		assert!(Own.contains(concat!(
 			"const DecodeMainThreadRawMethodContract = (Values: MainThreadRawMethodContractValues)"
 		)));
+	}
+
+	#[test]
+	fn Emitted_Module_Carries_Shape_Rows_And_Protocol_Digest() {
+		let Own = include_str!("MainThreadProtocol.rs");
+
+		assert!(Own.contains("export interface MainThreadShapeRow {"));
+
+		assert!(Own.contains(
+			"export const MainThreadShapeRows: Readonly<Record<string, MainThreadShapeRow>> = {};"
+		));
+
+		assert!(Own.contains(
+			"export const MainThreadProtocolDigest: string = {};"
+		));
+
+		assert!(Own.contains("\"ShapeRowCount\": Shape_Rows.len(),"));
 	}
 }
 

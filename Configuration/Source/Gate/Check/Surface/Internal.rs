@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the `Internal` children of `Gate::Check::Surface`:
-//!   `Mountain_Source_Generated_Check`, `Gate_Files`, `Water_Emit_Check`,
-//!   `Water_Check`, `Water_Binary`, `Codegen_Check`,
+//!   `Mountain_Source_Generated_Check`, `Gate_Files`, `Codegen_Check`,
 //!   `Implementation_State_Check`, `Fixture_Environment`, `Factory_Local`,
 //!   `Template_Check`, `Profile_Matrix_Check`, `Knowledge_DCE_Services_Check`,
 //!   `Knowledge_DCE_Profile_Check`, `Knowledge_DCE_Route_Check`; each is read
@@ -19,15 +18,6 @@ pub(in crate::Gate) mod Mountain_Source_Generated_Check;
 
 #[path = "Gate_Files.rs"]
 pub(in crate::Gate) mod Gate_Files;
-
-#[path = "Water_Emit_Check.rs"]
-pub(in crate::Gate) mod Water_Emit_Check;
-
-#[path = "Water_Check.rs"]
-pub(in crate::Gate) mod Water_Check;
-
-#[path = "Water_Binary.rs"]
-pub(in crate::Gate) mod Water_Binary;
 
 #[path = "Codegen_Check.rs"]
 pub(in crate::Gate) mod Codegen_Check;

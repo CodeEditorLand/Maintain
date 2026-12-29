@@ -297,7 +297,7 @@ fn Check_Certificate_Catalog(
 		Relative,
 		&Certificate,
 		&Generator,
-		crate::Provenance::Digest::Resolve_Certificate_Row(&Certificate, Root),
+		::Generator::Provenance::Digest::Resolve_Certificate_Row(&Certificate, Root),
 	);
 
 	match (Entry.Check)(Machine, Root) {

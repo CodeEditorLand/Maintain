@@ -14,7 +14,7 @@
 /// # Errors
 ///
 /// Returns the failing Element details when any Element is undeclared or
-/// carries forbidden references/files/dependencies/packages/facades/manifests.
+/// carries forbidden references/files/dependencies/packages/facades.
 pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 	let Summaries = Elements::Fn(LandRoot)?;
 
@@ -48,11 +48,6 @@ pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 
 			if !Each.Facades.is_empty() {
 				Parts.push(format!("facades: {}", Each.Facades.join(", ")));
-			}
-
-			if !Each.Manifests.is_empty() {
-				Parts
-					.push(format!("emit state: {}", Each.Manifests.join(", ")));
 			}
 
 			Parts.join("; ")

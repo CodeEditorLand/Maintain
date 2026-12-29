@@ -92,13 +92,13 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 				return (Outcome, Cache, Why, None, None);
 			};
 
-			let Input_Digest = crate::Provenance::Digest::Declared_Inputs_Digest(
+			let Input_Digest = ::Generator::Provenance::Digest::Declared_Inputs_Digest(
 				LandRoot,
 				Generator.Inputs,
 			);
 
 			let Configuration =
-				crate::Provenance::Digest::Configuration_Digest(&[
+				::Generator::Provenance::Digest::Configuration_Digest(&[
 					("stage", "maintain-codegen"),
 					("operation", Row.Name),
 					("schema", Generator.Schema),
@@ -120,7 +120,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 					&Manager,
 					&Identity,
 					|Outputs| {
-						crate::Provenance::Digest::Declared_Outputs_Current(
+						::Generator::Provenance::Digest::Declared_Outputs_Current(
 							LandRoot, Outputs,
 						)
 					},
@@ -131,7 +131,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 					LandRoot,
 					&Identity,
 					|Outputs| {
-						crate::Provenance::Digest::Declared_Outputs_Current(
+						::Generator::Provenance::Digest::Declared_Outputs_Current(
 							LandRoot, Outputs,
 						)
 					},
@@ -156,7 +156,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 
 					if Outcome.is_ok() && !DryRun {
 						let Outputs =
-							crate::Provenance::Digest::Declared_Outputs(
+							::Generator::Provenance::Digest::Declared_Outputs(
 								LandRoot,
 								Generator.Outputs,
 							);

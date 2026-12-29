@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `RenderTs::Fn(<LandRoot>, <Family>) -> Type<String>`: render one Common
-//!   DTO family as a TypeScript declaration module through the TypeScript
-//!   machine (`Syntactic::TypeScript::Machine::Entry::Module_At::Fn`), which
-//!   parses with OXC, applies the typed `Model::Type_Decl` and
-//!   `Model::Import_Decl` rows to the OXC AST, renders with `oxc_codegen` and
-//!   type-checks through tsrs at the manifest's Sky path.
+//! - `RenderTs::Fn(<Family>) -> Type<String>`: render one Common DTO family as
+//!   a TypeScript declaration module through the render-only TypeScript machine
+//!   (`Syntactic::TypeScript::Machine::Entry::Render_Module::Fn`), which parses
+//!   with OXC, applies the typed `Model::Type_Decl` and `Model::Import_Decl`
+//!   rows to the OXC AST and renders with `oxc_codegen`; `Eliminated::Fn`
+//!   gates the emitted `.ts` once at its real path.
 //! - `RenderRust::Fn(<Project>, <Family>) -> Type<String>`: render the Mountain
 //!   DTO aliases of one family (`pub type` rows inside a module tree mirroring
 //!   the Mountain source paths) from `quote!` tokens through
@@ -22,7 +22,7 @@
 //! - `MUST` build every Sky declaration as typed model rows: `Type_Decl` with
 //!   typed `Type_Member` fields and `Type` leaves, plus typed `Import_Decl`
 //!   rows; the generator never prints TypeScript type, member or import text
-//!   (mechanism: `Machine::Module_At`).
+//!   (mechanism: `Machine::Render_Module`).
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and compares without writing).
 //! - Refuses a derivation, render, parse or write failure as `Enum::Manifest`.

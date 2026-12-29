@@ -21,7 +21,7 @@ use std::path::Path;
 /// banner.
 pub fn Applies(Path:&str) -> bool {
 	!Path.contains('#')
-		&& !super::Contract::Is_Build_Only(Path)
+		&& !::Generator::Provenance::Contract::Is_Build_Only(Path)
 		&& (Path.ends_with(".rs")
 			|| Path.ends_with(".ts")
 			|| Path.ends_with(".md"))

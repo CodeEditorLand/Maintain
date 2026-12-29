@@ -8,9 +8,12 @@
 //!   keys, invalid identifiers and identifier collisions.
 //! - `RenderRust::Fn(Rows) -> String`: render the Common Rust registry
 //!   (`ServiceIdentifier` enum, `Registry` table, `Lookup`).
-//! - `RenderTypeScript::Fn(Rows) -> String`: render the Sky TypeScript registry
-//!   (`CelServiceKey`, `CelServiceRegistry`, `LookupCelService`,
-//!   `ReadCelService`).
+//! - `RenderTypeScript::Fn(Rows) -> String`: render the compact Sky
+//!   TypeScript registry (`CelServiceKey`, `CelServiceKeyName`,
+//!   `ReadCelService`) that startup consumers import.
+//! - `RenderTypeScript::Table(Rows) -> String`: render the lazy Sky TypeScript
+//!   service row table (`CelServiceEntry`, `CelServiceRegistry`,
+//!   `LookupCelService`) importing the compact keys from the registry.
 //!
 //! ## Limits
 //!

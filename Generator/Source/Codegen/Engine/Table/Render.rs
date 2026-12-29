@@ -7,13 +7,16 @@
 //!   `Model::Value::Object_Spaced` wrapped in `AsConst`/`Satisfies`, and run
 //!   the `Syntactic::TypeScript::Machine` `Read -> Compose -> Validate ->
 //!   Render -> Diff` pass over the `export default` declaration named
-//!   `default`.
+//!   `default`; the pass is render-only and the shared write stage gates the
+//!   emitted `.ts` at its real path.
 //! - Refuses an invalid skeleton, collision, rendered value or type tail as
 //!   `Enum::Manifest`.
 //!
 //! ## Limits
 //!
 //! - Does not validate row names or values; it renders what it is given.
+//! - Does not type-check the rendered TypeScript; the shared write stage gates
+//!   the emitted `.ts` once at its real path.
 //! - Does not write or compare files; `Codegen::Engine::Emit::Write` owns the
 //!   write and byte comparison.
 
@@ -29,7 +32,7 @@ pub fn Fn(Source:&str, Rows:&[(String, String)], Tail:&str) -> Type<String> {
 		Model::{Type::Enum as Type_Tail, Value::Enum as Value},
 	};
 
-	Machine::Entry::Run::Fn(
+	Machine::Entry::Render::Fn(
 		&super::Constants::Template::Const.replace("__SOURCE__", Source),
 		&{
 			let Eliminated:[(String, Value); 1] = [(

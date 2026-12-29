@@ -255,7 +255,11 @@ pub fn RenderRust(Rows:&[Row]) -> String {
 	Text.push_str(
 		"// Do not edit by hand; run `Maintain Codegen Transport`.\n\n",
 	);
-	Text.push_str(&format!("/// The number of generated dispatch rows.\npub const COUNT: usize = {}usize;\n\n", Rows.len()));
+	let _ = write!(
+		Text,
+		"/// The number of generated dispatch rows.\npub const COUNT: usize = {}usize;\n\n",
+		Rows.len()
+	);
 	Text.push_str("/// One typed dispatch row.\n#[derive(Clone, Copy, Debug)]\npub struct Row {\n");
 	Text.push_str("\t/// Stable row key (transport manifest entry id).\n\tpub Key: &'static str,\n\n");
 	Text.push_str("\t/// Channel id the row belongs to, or empty.\n\tpub Channel: &'static str,\n\n");
@@ -470,25 +474,32 @@ pub fn RenderTs(Rows:&[Row]) -> String {
 	);
 
 	for Each in Rows {
-		let Origins:Vec<String> = Each
-			.Origins
-			.iter()
-			.map(|Origin| Json_String(Origin))
-			.collect();
-
-		Text.push_str(&format!(
-			"\t[{}, {}, {}, [{}], {}, {}, {}, {}, {}, {}],\n",
+		let _ = write!(
+			Text,
+			"\t[{}, {}, {}, [",
 			Json_String(&Each.Key),
 			Json_String(&Each.Channel),
 			Json_String(&Each.Method),
-			Origins.join(", "),
+		);
+
+		for (Index, Origin) in Each.Origins.iter().enumerate() {
+			if Index > 0 {
+				Text.push_str(", ");
+			}
+
+			let _ = write!(Text, "{}", Json_String(Origin));
+		}
+
+		let _ = write!(
+			Text,
+			"], {}, {}, {}, {}, {}, {}],\n",
 			Json_String(&Each.Owner),
 			Json_String(&Each.Request),
 			Json_String(&Each.Response),
 			Json_String(&Each.Handler),
 			Json_String(&Each.Swallow),
 			Json_String(&Each.Timeout),
-		));
+		);
 	}
 
 	Text.push_str("];\n\n");
@@ -691,6 +702,8 @@ mod Tests {
 }
 
 use std::collections::BTreeMap;
+
+use std::fmt::Write as _;
 
 use Common::{
 	IPC::Channel::Priority,

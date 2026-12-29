@@ -142,13 +142,15 @@ pub fn Exports_Text(
 		let Comma = if Index + 1 < Rules.len() { "," } else { "" };
 
 		if Rule.Types.is_empty() {
-			Out.push_str(&format!(
+			let _ = write!(
+				Out,
 				"{Inner}{}: {}{Comma}\n",
 				JSON_Quote(&Rule.Subpath)?,
 				JSON_Quote(&Rule.Default)?
-			));
+			);
 		} else {
-			Out.push_str(&format!(
+			let _ = write!(
+				Out,
 				"{Inner}{}: {{\n{Deep}\"types\": {},\n{Deep}\"default\": {}\n{Inner}}}{Comma}\n",
 
 				JSON_Quote(&Rule.Subpath)?,
@@ -156,7 +158,7 @@ pub fn Exports_Text(
 				JSON_Quote(&Rule.Types)?,
 
 				JSON_Quote(&Rule.Default)?
-			));
+			);
 		}
 	}
 
@@ -183,11 +185,12 @@ pub fn Paths_Text(
 	for (Index, (Specifier, Target)) in Pairs.iter().enumerate() {
 		let Comma = if Index + 1 < Pairs.len() { "," } else { "" };
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"{Inner}{}: [{}]{Comma}\n",
 			JSON_Quote(Specifier)?,
 			JSON_Quote(Target)?
-		));
+		);
 	}
 
 	Out.push_str(&Outer);
@@ -210,9 +213,10 @@ pub fn Alias_Block(
 
 		let Relative = JSON_Quote(&Row.Relative)?;
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"{Indent}{Specifier}: fileURLToPath(\n{Indent}\tnew URL({Relative}, import.meta.url),\n{Indent}),\n"
-		));
+		);
 	}
 
 	Ok(Out)
@@ -409,7 +413,8 @@ fn Rust_Table(Out:&mut String, Table:&Table) {
 					&Item_Values,
 				);
 
-				Out.push_str(&format!(
+				let _ = write!(
+					Out,
 					"const fn Slice_{Prefix}(Index:usize) -> &'static [&'static str] {{\n\
 \tlet Start = {Prefix}_START[Index] as usize;\n\
 \n\
@@ -418,19 +423,20 @@ fn Rust_Table(Out:&mut String, Table:&Table) {
 \t{Prefix}_ITEMS.split_at(Start).1.split_at(End - Start).0\n\
 }}\n\n",
 					Prefix = Table.Prefix,
-				));
+				);
 			},
 		}
 	}
 
 	let Count = Column_Count(&Table.Fields);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"const fn Build_{Struct}() -> [{Struct}; {Count}] {{\n\
 \tlet mut Rows: [{Struct}; {Count}] = [{Struct} {{\n",
 		Struct = Table.Struct,
 		Count = Count,
-	));
+	);
 
 	for (Name, Data) in &Table.Fields {
 		let Default = match Data {
@@ -441,14 +447,15 @@ fn Rust_Table(Out:&mut String, Table:&Table) {
 			Data::Slice(_) => "&[]",
 		};
 
-		Out.push_str(&format!("\t\t{Name}:{Default},\n"));
+		let _ = write!(Out, "\t\t{Name}:{Default},\n");
 	}
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = {Struct} {{\n",
 		Struct = Table.Struct,
 		Count = Count,
-	));
+	);
 
 	for (Name, Data) in &Table.Fields {
 		let Expr = match Data {
@@ -471,15 +478,16 @@ fn Rust_Table(Out:&mut String, Table:&Table) {
 			},
 		};
 
-		Out.push_str(&format!("\t\t\t{Name}:{Expr},\n"));
+		let _ = write!(Out, "\t\t\t{Name}:{Expr},\n");
 	}
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n/// {Doc}\npub static {Name}:&[{Struct}] = &Build_{Struct}();\n\n",
 		Doc = Table.Doc,
 		Name = Table.Name,
 		Struct = Table.Struct,
-	));
+	);
 }
 
 /// Render the typed Rust projection.
@@ -590,10 +598,11 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		 }\n\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"/// Workspace topology schema tag.\npub const Schema:&str = {};\n\n",
 		Rust_Quote(&Map.Schema)?
-	));
+	);
 
 	let mut Pool:Vec<String> = Vec::new();
 
@@ -1127,54 +1136,80 @@ fn Ts_Table(
 
 	Fields:&[(&'static str, Data)],
 ) {
-	let mut Types:Vec<String> = Vec::new();
+	let mut Types = String::new();
 
-	let mut Decode_Lines:Vec<String> = Vec::new();
+	let mut Decode_Lines = String::new();
 
-	let mut Params:Vec<String> = Vec::new();
+	let mut Params = String::new();
 
 	for (Field, Data) in Fields {
-		Params.push((*Field).to_string());
+		if !Params.is_empty() {
+			Params.push_str(", ");
+		}
+
+		Params.push_str(*Field);
+
+		if !Types.is_empty() {
+			Types.push_str(", ");
+		}
+
+		if !Decode_Lines.is_empty() {
+			Decode_Lines.push('\n');
+		}
 
 		match Data {
 			Data::Text(_) => {
-				Types.push("number".to_string());
+				Types.push_str("number");
 
-				Decode_Lines
-					.push(format!("\t\t{Field}: WorkspaceTopologyStrings[{Field}]!,"));
+				let _ = write!(
+					Decode_Lines,
+					"\t\t{Field}: WorkspaceTopologyStrings[{Field}]!,"
+				);
 			},
 
 			Data::Bool(_) => {
-				Types.push("0 | 1".to_string());
+				Types.push_str("0 | 1");
 
-				Decode_Lines.push(format!("\t\t{Field}: {Field} === 1,"));
+				let _ = write!(Decode_Lines, "\t\t{Field}: {Field} === 1,");
 			},
 
 			Data::Slice(_) => {
-				Types.push("readonly number[]".to_string());
+				Types.push_str("readonly number[]");
 
-				Decode_Lines.push(format!(
+				let _ = write!(
+					Decode_Lines,
 					"\t\t{Field}: {Field}.map((Each) => WorkspaceTopologyStrings[Each]!),"
-				));
+				);
 			},
 		}
 	}
 
 	let Count = Column_Count(Fields);
 
-	let mut Row_Values:Vec<String> = Vec::new();
+	let _ = write!(
+		Out,
+		"const {Name}Values: readonly (readonly [{Types}])[] = [\n"
+	);
 
 	for Index in 0..Count {
-		let mut Cells:Vec<String> = Vec::new();
+		if Index > 0 {
+			Out.push('\n');
+		}
 
-		for (_, Data) in Fields {
+		Out.push_str("\t[");
+
+		for (Cell_Index, (_, Data)) in Fields.iter().enumerate() {
+			if Cell_Index > 0 {
+				Out.push_str(", ");
+			}
+
 			match Data {
 				Data::Text(Values) => {
-					Cells.push(Values[Index].to_string());
+					let _ = write!(Out, "{}", Values[Index]);
 				},
 
 				Data::Bool(Values) => {
-					Cells.push(Values[Index].to_string());
+					let _ = write!(Out, "{}", Values[Index]);
 				},
 
 				Data::Slice(Slice) => {
@@ -1182,35 +1217,37 @@ fn Ts_Table(
 
 					let End = Slice.Starts[Index + 1] as usize;
 
-					let Cells_Slice:Vec<String> = Slice.Indices[Start..End]
-						.iter()
-						.map(ToString::to_string)
-						.collect();
+					Out.push('[');
 
-					Cells.push(format!("[{}]", Cells_Slice.join(", ")));
+					for (Item_Index, Value) in
+						Slice.Indices[Start..End].iter().enumerate()
+					{
+						if Item_Index > 0 {
+							Out.push_str(", ");
+						}
+
+						let _ = write!(Out, "{Value}");
+					}
+
+					Out.push(']');
 				},
 			}
 		}
 
-		Row_Values.push(format!("\t[{}],", Cells.join(", ")));
+		Out.push_str("],");
 	}
 
-	Out.push_str(&format!(
-		"const {Name}Values: readonly (readonly [{}])[] = [\n{}\n];\n\n",
-		Types.join(", "),
-		Row_Values.join("\n"),
-	));
+	Out.push_str("\n];\n\n");
 
-	Out.push_str(&format!(
-		"const Decode{Type_Name} = (Values: readonly [{}]): {Type_Name} => {{\n\tconst [{}] = Values;\n\n\treturn {{\n{}\n\t}};\n}};\n\n",
-		Types.join(", "),
-		Params.join(", "),
-		Decode_Lines.join("\n"),
-	));
+	let _ = write!(
+		Out,
+		"const Decode{Type_Name} = (Values: readonly [{Types}]): {Type_Name} => {{\n\tconst [{Params}] = Values;\n\n\treturn {{\n{Decode_Lines}\n\t}};\n}};\n\n"
+	);
 
-	Out.push_str(&format!(
-		"export const {Name}: readonly {Type_Name}[] = {Name}Values.map(Decode{Type_Name});\n\n",
-	));
+	let _ = write!(
+		Out,
+		"export const {Name}: readonly {Type_Name}[] = {Name}Values.map(Decode{Type_Name});\n\n"
+	);
 }
 
 /// Render the typed TypeScript projection.
@@ -1235,10 +1272,11 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		 Build::Resolution::WorkspaceTopology owner.\n\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const WorkspaceTopologySchema = {} as const;\n\n",
 		JSON_Quote(&Map.Schema)?
-	));
+	);
 
 	Out.push_str(
 		"export interface TopologyPackage {\n\
@@ -1630,14 +1668,17 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		.map(|Each| JSON_Quote(Each))
 		.collect::<Result<Vec<String>, String>>()?;
 
-	Out.push_str(&format!(
-		"const WorkspaceTopologyStrings: readonly string[] = [\n{}\n];\n\n",
-		Pool_Values
-			.iter()
-			.map(|Each| format!("\t{Each},"))
-			.collect::<Vec<String>>()
-			.join("\n"),
-	));
+	Out.push_str("const WorkspaceTopologyStrings: readonly string[] = [\n");
+
+	for (Index, Each) in Pool_Values.iter().enumerate() {
+		if Index > 0 {
+			Out.push('\n');
+		}
+
+		let _ = write!(Out, "\t{Each},");
+	}
+
+	Out.push_str("\n];\n\n");
 
 	Ts_Table(&mut Out, "TopologyPackages", "TopologyPackage", &Packages);
 
@@ -1654,17 +1695,19 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str("\t{\n");
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t\tPackage: {},\n",
 			JSON_Quote(&Package.Name)?
-		));
+		);
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t\tManifest: {},\n",
 			JSON_Quote(&Package.Manifest)?
-		));
+		);
 
-		Out.push_str(&format!("\t\tExports: {Text},\n"));
+		let _ = write!(Out, "\t\tExports: {Text},\n");
 
 		Out.push_str("\t},\n");
 	}
@@ -1705,9 +1748,9 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		Out.push_str("\t{\n");
 
-		Out.push_str(&format!("\t\tFile: {},\n", JSON_Quote(File)?));
+		let _ = write!(Out, "\t\tFile: {},\n", JSON_Quote(File)?);
 
-		Out.push_str(&format!("\t\tPaths: {Text},\n"));
+		let _ = write!(Out, "\t\tPaths: {Text},\n");
 
 		Out.push_str("\t},\n");
 	}
@@ -1751,7 +1794,7 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 			("EndMarker", super::Contract::Alias_End),
 			("Block", Block.as_str()),
 		] {
-			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
+			let _ = write!(Out, "\t\t{Name}: {},\n", JSON_Quote(Value)?);
 		}
 
 		Out.push_str("\t},\n");
@@ -1759,11 +1802,17 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 	Out.push_str("];\n\n");
 
-	Out.push_str(&format!(
-		"const CargoWorkspaceMemberValues: readonly number[] = [{}];\n\n\
-export const CargoWorkspaceMembers: readonly string[] = CargoWorkspaceMemberValues.map((Each) => WorkspaceTopologyStrings[Each]!);\n\n",
-		Member_Indices.join(", "),
-	));
+	Out.push_str("const CargoWorkspaceMemberValues: readonly number[] = [");
+
+	for (Index, Each) in Member_Indices.iter().enumerate() {
+		if Index > 0 {
+			Out.push_str(", ");
+		}
+
+		Out.push_str(Each);
+	}
+
+	Out.push_str("];\n\nexport const CargoWorkspaceMembers: readonly string[] = CargoWorkspaceMemberValues.map((Each) => WorkspaceTopologyStrings[Each]!);\n\n");
 
 	Ts_Table(
 		&mut Out,
@@ -1793,3 +1842,4 @@ pub fn JSON_Quote(Text:&str) -> Result<String, String> {
 }
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;

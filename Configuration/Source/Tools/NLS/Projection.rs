@@ -710,47 +710,52 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 		"/// Schema tag of the generated extension manifest NLS bundle table.\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const SCHEMA:&str = {};\n\n",
 		Rust_String(PACKAGE_SCHEMA)
-	));
+	);
 
 	Out.push_str("/// SHA-256 of the canonical typed rows.\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const DIGEST:&str = {};\n\n",
 		Rust_String(&Derived.Digest)
-	));
+	);
 
 	Out.push_str(
 		"/// Number of extensions with a pinned manifest NLS bundle.\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const EXTENSION_COUNT:usize = {Extensions};\n\n"
-	));
+	);
 
 	Out.push_str(
 		"/// Number of pinned extension bundles (extension x locale).\n",
 	);
 
-	Out.push_str(&format!("pub const BUNDLE_COUNT:usize = {Bundles};\n\n"));
+	let _ = write!(Out, "pub const BUNDLE_COUNT:usize = {Bundles};\n\n");
 
 	Out.push_str("/// Number of pinned extension manifest NLS messages.\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const KEY_COUNT:usize = {};\n\n",
 		Derived.Packages.len()
-	));
+	);
 
 	Out.push_str(
 		"/// Number of distinct message keys across the pinned extension bundles.\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const MESSAGE_KEY_COUNT:usize = {};\n\n",
 		Message_Keys.len()
-	));
+	);
 
 	Out.push_str(
 		"/// One upstream extension manifest NLS message.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Row {\n\tpub Extension:&'static str,\n\tpub Locale:&'static str,\n\tpub Key:&'static str,\n\tpub Message:&'static str,\n\tpub Comment:&'static str,\n}\n\n",
@@ -803,7 +808,7 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 		let Tokens:Vec<String> =
 			Values.iter().map(|Value| Value.to_string()).collect();
 
-		Out.push_str(&format!("const {Name}:&[u16] = &[\n"));
+		let _ = write!(Out, "const {Name}:&[u16] = &[\n");
 
 		Push_Packed(&mut Out, &Tokens);
 
@@ -823,7 +828,7 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 	);
 
 	for Key in &Message_Keys {
-		Out.push_str(&format!("\t{},\n", Rust_String(Key)));
+		let _ = write!(Out, "\t{},\n", Rust_String(Key));
 	}
 
 	Out.push_str("];\n\n");
@@ -853,31 +858,35 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 
 	Out.push_str("/// Schema tag of the generated locale registry.\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const SCHEMA:&str = {};\n\n",
 		Rust_String(LOCALE_SCHEMA)
-	));
+	);
 
 	Out.push_str("/// SHA-256 of the canonical typed rows.\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const DIGEST:&str = {};\n\n",
 		Rust_String(&Derived.Digest)
-	));
+	);
 
 	Out.push_str("/// Number of upstream build locale rows.\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const UPSTREAM_LOCALE_COUNT:usize = {};\n\n",
 		Derived.Locales.len()
-	));
+	);
 
 	Out.push_str("/// Number of authored locale display-label aliases.\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub const LABEL_COUNT:usize = {};\n\n",
 		Derived.Labels.len()
-	));
+	);
 
 	Out.push_str(
 		"/// One upstream build locale row from `build/lib/i18n.ts`.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Upstream_Locale {\n\tpub ID:&'static str,\n\tpub Folder:&'static str,\n\tpub Translation:&'static str,\n\tpub Default:bool,\n}\n\n",
@@ -888,7 +897,8 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 	Out.push_str("pub const UPSTREAM_LOCALES:&[Upstream_Locale] = &[\n");
 
 	for Row in &Derived.Locales {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\tUpstream_Locale {{ ID:{}, Folder:{}, Translation:{}, Default:{} }},\n",
 			Rust_String(&Row.ID),
 			Rust_String(&Row.Folder),
@@ -898,7 +908,7 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 
 				false => "false",
 			},
-		));
+		);
 	}
 
 	Out.push_str("];\n\n");
@@ -912,11 +922,12 @@ pub fn Render_Rust_Locales(Derived:&Output) -> String {
 	Out.push_str("pub const LOCALE_LABELS:&[Locale_Label] = &[\n");
 
 	for Row in &Derived.Labels {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\tLocale_Label {{ Alias:{}, Label:{} }},\n",
 			Rust_String(&Row.Alias),
 			Rust_String(&Row.Label),
-		));
+		);
 	}
 
 	Out.push_str("];\n\n");
@@ -948,49 +959,55 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 		"/** Schema tag of the generated extension manifest NLS bundle table. */\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const PACKAGE_NLS_SCHEMA: string = {};\n\n",
 		TypeScript_String(PACKAGE_SCHEMA)
-	));
+	);
 
 	Out.push_str("/** SHA-256 of the canonical typed rows. */\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const PACKAGE_NLS_DIGEST: string = {};\n\n",
 		TypeScript_String(&Derived.Digest)
-	));
+	);
 
 	Out.push_str(
 		"/** Number of extensions with a pinned manifest NLS bundle. */\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const PACKAGE_NLS_EXTENSION_COUNT: number = {Extensions};\n\n"
-	));
+	);
 
 	Out.push_str(
 		"/** Number of pinned extension bundles (extension x locale). */\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const PACKAGE_NLS_BUNDLE_COUNT: number = {Bundles};\n\n"
-	));
+	);
 
 	Out.push_str("/** Number of pinned extension manifest NLS messages. */\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const PACKAGE_NLS_KEY_COUNT: number = {};\n\n",
 		Derived.Packages.len()
-	));
+	);
 
 	Out.push_str(
 		"/** Number of distinct message keys across the pinned extension bundles. */\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const PACKAGE_NLS_MESSAGE_KEY_COUNT: number = {};\n\n",
 		Message_Keys.len()
-	));
+	);
 
 	Out.push_str(
 		"/** One upstream extension manifest NLS message. */\nexport type PackageNLSRow = {\n\treadonly Extension: string;\n\treadonly Locale: string;\n\treadonly Key: string;\n\treadonly Message: string;\n\treadonly Comment: string;\n};\n\n",
@@ -1000,14 +1017,15 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 	Out.push_str("const PackageNLSRowValues: readonly PackageNLSRowValues[] = [\n");
 
 	for Row in &Derived.Packages {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t[{}, {}, {}, {}, {}],\n",
 			TypeScript_String(&Row.Extension),
 			TypeScript_String(&Row.Locale),
 			TypeScript_String(&Row.Key),
 			TypeScript_String(&Row.Message),
 			TypeScript_String(&Row.Comment),
-		));
+		);
 	}
 
 	Out.push_str("];\n\n");
@@ -1021,7 +1039,7 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 	);
 
 	for Key in &Message_Keys {
-		Out.push_str(&format!("\t{},\n", TypeScript_String(Key)));
+		let _ = write!(Out, "\t{},\n", TypeScript_String(Key));
 	}
 
 	Out.push_str("] as const;\n\n");
@@ -1054,31 +1072,35 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 
 	Out.push_str("/** Schema tag of the generated locale registry. */\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const NLS_LOCALE_SCHEMA: string = {};\n\n",
 		TypeScript_String(LOCALE_SCHEMA)
-	));
+	);
 
 	Out.push_str("/** SHA-256 of the canonical typed rows. */\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const NLS_LOCALE_DIGEST: string = {};\n\n",
 		TypeScript_String(&Derived.Digest)
-	));
+	);
 
 	Out.push_str("/** Number of upstream build locale rows. */\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const NLS_UPSTREAM_LOCALE_COUNT: number = {};\n\n",
 		Derived.Locales.len()
-	));
+	);
 
 	Out.push_str("/** Number of authored locale display-label aliases. */\n");
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"export const NLS_LOCALE_LABEL_COUNT: number = {};\n\n",
 		Derived.Labels.len()
-	));
+	);
 
 	Out.push_str(
 		"/** One upstream build locale row from `build/lib/i18n.ts`. */\nexport type UpstreamLocale = {\n\treadonly ID: string;\n\treadonly Folder: string;\n\treadonly Translation: string;\n\treadonly Default: boolean;\n};\n\n",
@@ -1091,7 +1113,8 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 	);
 
 	for Row in &Derived.Locales {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t{{ ID: {}, Folder: {}, Translation: {}, Default: {} }},\n",
 			TypeScript_String(&Row.ID),
 			TypeScript_String(&Row.Folder),
@@ -1101,7 +1124,7 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 
 				false => "false",
 			},
-		));
+		);
 	}
 
 	Out.push_str("];\n\n");
@@ -1119,11 +1142,12 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 	);
 
 	for Row in &Derived.Labels {
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t{{ Alias: {}, Label: {} }},\n",
 			TypeScript_String(&Row.Alias),
 			TypeScript_String(&Row.Label),
-		));
+		);
 	}
 
 	Out.push_str("];\n\n");
@@ -1186,6 +1210,7 @@ fn Push_Packed(Out:&mut String, Tokens:&[String]) {
 }
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 
 use Syntactic::TypeScript::{
 	Oxc::Ast::ast::{

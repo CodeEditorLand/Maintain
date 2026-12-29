@@ -21,14 +21,15 @@
 
 use std::collections::BTreeMap;
 
-use super::{
+use super::Values::Values;
+
+use ::Generator::KnowledgeDCE::{
 	Contract::{
 		ChannelRegistrySource,
 		ChannelRouteMapSource,
 		MountainOwnedSource,
 	},
 	JSON::Literal,
-	Values::Values,
 };
 
 /// The generated static dispatch helper for Wind/Sky.

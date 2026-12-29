@@ -198,9 +198,10 @@ cannot be added to the parser and forgotten.
     and emits nothing, `Profiles` is emitted by `Template::Profiles::Project`
     and gated by `TemplateCheck`, and every other verb is an operation in
     `Codegen::Engine::All::Operations::Const`). Every TypeScript output is
-    rendered by the OXC TypeScript machine (parse, OXC codegen, round-trip,
-    tsrs gate) from typed `Syntactic::TypeScript::Model` values or OXC-parsed
-    authored text, never by a hand-written printer. `Reverse` renders
+    rendered by the OXC TypeScript machine (parse, OXC codegen, round-trip)
+    from typed `Syntactic::TypeScript::Model` values or OXC-parsed authored
+    text, never by a hand-written printer; the shared write stage applies the
+    one tsrs gate to each changed `.ts` output at its real path. `Reverse` renders
     `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` (the generated
     module exports its row, route, notification and request counts),
     `ReverseAdapters.ts` and `ReverseProtocol.ts`, and splices the generated

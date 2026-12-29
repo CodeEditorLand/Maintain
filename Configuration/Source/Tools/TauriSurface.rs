@@ -4079,7 +4079,7 @@ pub fn Input_Rows(
 				Rows.push(Row);
 			}
 		} else if At.is_dir() {
-			if let Ok((SHA, Bytes)) = crate::Provenance::Digest::Directory(&At)
+			if let Ok((SHA, Bytes)) = ::Generator::Provenance::Digest::Directory(&At)
 			{
 				Rows.push(Hosted::Certificate::DigestRow {
 					Path:Relative,

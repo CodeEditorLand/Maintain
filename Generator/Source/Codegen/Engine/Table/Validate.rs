@@ -13,6 +13,10 @@
 //!
 //! - Uses a virtual path under `Element/Maintain/Configuration/Generated`;
 //!   `ValidateAt::Fn` owns the path-aware form.
+//! - The shared write stage gates every changed `.ts` output once at its real
+//!   path; this validator serves a directly written artifact such as the
+//!   authored `ReversePolicy.ts` section and explicit validation, not a
+//!   redundant generator pre-check.
 
 /// Parse and type-check emitted TypeScript through the TypeScript machine and
 /// return the original text unchanged when both pass.

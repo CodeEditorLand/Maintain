@@ -391,7 +391,7 @@ fn Validate_Metadata(
 	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
 ) {
 	let Regen = match Row.Regen.is_empty() {
-		true => super::Contract::Regen_Command,
+		true => ::Generator::Provenance::Contract::Regen_Command,
 
 		false => Row.Regen.as_str(),
 	};
@@ -415,7 +415,7 @@ fn Validate_Metadata(
 		}
 	}
 
-	if !Row.Policy.is_empty() && !super::Contract::Policy_Allowed(&Row.Policy) {
+	if !Row.Policy.is_empty() && !::Generator::Provenance::Contract::Policy_Allowed(&Row.Policy) {
 		Findings.push(Finding(
 			&Row.ID,
 			Kind::MetadataInvalid,
@@ -428,7 +428,7 @@ fn Validate_Metadata(
 			Regen,
 		));
 	} else if !Row.Policy.is_empty() {
-		let Expected = super::Contract::Expected_Policy(&Row.Outputs);
+		let Expected = ::Generator::Provenance::Contract::Expected_Policy(&Row.Outputs);
 
 		if Expected != Row.Policy {
 			Findings.push(Finding(
@@ -445,7 +445,7 @@ fn Validate_Metadata(
 		}
 	}
 
-	let Expected_Coverage = super::Contract::Expected_Certificate_Policy(
+	let Expected_Coverage = ::Generator::Provenance::Contract::Expected_Certificate_Policy(
 		&Row.Outputs,
 		&Row.Certificate,
 		&Row.Gate,
@@ -454,7 +454,7 @@ fn Validate_Metadata(
 	if Expected_Coverage.is_empty() {
 		// The MissingCoverage check below owns rows with outputs and neither a
 		// certificate nor a gate.
-	} else if !super::Contract::Certificate_Policy_Allowed(
+	} else if !::Generator::Provenance::Contract::Certificate_Policy_Allowed(
 		&Row.Certificate_Policy,
 	) {
 		Findings.push(Finding(
@@ -572,7 +572,7 @@ fn Validate_Metadata(
 
 							for Problem in Hosted::Certificate::Verify(&Cert)
 								.into_iter()
-								.chain(super::Digest::Fresh_Certificate_With(
+								.chain(::Generator::Provenance::Digest::Fresh_Certificate_With(
 									&Cert, Root, Snapshot,
 								)) {
 								let Problem_Regen =
@@ -695,7 +695,7 @@ pub fn Fn_From(
 
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<Vec<Finding>, String> {
-	let Snapshot = super::Digest::Open_Derived_Snapshot(Root);
+	let Snapshot = ::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
 
 	Fn_From_With(Root, Ledger, Snapshot.as_ref())
 }
@@ -828,9 +828,9 @@ pub fn Fn_From_With(
 			Findings.push(Finding(
 				"Manifest",
 				Kind::MissingManifest,
-				super::Contract::Manifest_Relative,
+				::Generator::Provenance::Contract::Manifest_Relative,
 				Why,
-				super::Contract::Regen_Command,
+				::Generator::Provenance::Contract::Regen_Command,
 			));
 
 			Findings.sort_by(|A, B| {
@@ -841,21 +841,21 @@ pub fn Fn_From_With(
 		},
 	};
 
-	if Manifest.Schema != super::Contract::Manifest_Schema {
+	if Manifest.Schema != ::Generator::Provenance::Contract::Manifest_Schema {
 		Findings.push(Finding(
 			"Manifest",
 			Kind::ManifestSchema,
-			super::Contract::Manifest_Relative,
+			::Generator::Provenance::Contract::Manifest_Relative,
 			format!(
 				"schema `{}` is not `{}`",
 				Manifest.Schema,
-				super::Contract::Manifest_Schema
+				::Generator::Provenance::Contract::Manifest_Schema
 			),
-			super::Contract::Regen_Command,
+			::Generator::Provenance::Contract::Regen_Command,
 		));
 	}
 
-	let mut Recorded:BTreeMap<String, &super::Model::Entry::Struct> =
+	let mut Recorded:BTreeMap<String, &::Generator::Provenance::Model::Entry::Struct> =
 		BTreeMap::new();
 
 	for Entry in Manifest.Generators.iter().chain(Manifest.Artifacts.iter()) {
@@ -887,7 +887,7 @@ pub fn Fn_From_With(
 
 	for Spec in &Specs {
 		let Regen = match Spec.Regen.is_empty() {
-			true => super::Contract::Regen_Command,
+			true => ::Generator::Provenance::Contract::Regen_Command,
 
 			false => Spec.Regen.as_str(),
 		};
@@ -953,17 +953,17 @@ pub fn Fn_From_With(
 			}
 		}
 
-		let Recorded_Inputs:BTreeMap<&str, &super::Model::Digest_Row::Struct> =
+		let Recorded_Inputs:BTreeMap<&str, &::Generator::Provenance::Model::Digest_Row::Struct> =
 			Entry.Inputs.iter().map(|Each| (Each.Path.as_str(), Each)).collect();
 
 		let Declared_Inputs:BTreeMap<&str, ()> = Spec
 			.Inputs
 			.iter()
-			.map(|Each| (super::Digest::Clean(Each), ()))
+			.map(|Each| (::Generator::Provenance::Digest::Clean(Each), ()))
 			.collect();
 
 		for Declared in &Spec.Inputs {
-			let Path = super::Digest::Clean(Declared);
+			let Path = ::Generator::Provenance::Digest::Clean(Declared);
 
 			if !Recorded_Inputs.contains_key(Path) {
 				Findings.push(Finding(
@@ -981,7 +981,7 @@ pub fn Fn_From_With(
 				continue;
 			};
 
-			let Current = super::Digest::Input_With(Root, Declared, Snapshot);
+			let Current = ::Generator::Provenance::Digest::Input_With(Root, Declared, Snapshot);
 
 			if Recorded.Kind == "Symbolic" || Current.Kind == "Symbolic" {
 				if Recorded.Kind != Current.Kind {
@@ -1038,7 +1038,7 @@ pub fn Fn_From_With(
 			}
 		}
 
-		let Recorded_Outputs:BTreeMap<&str, &super::Model::Digest_Row::Struct> =
+		let Recorded_Outputs:BTreeMap<&str, &::Generator::Provenance::Model::Digest_Row::Struct> =
 			Entry
 				.Outputs
 				.iter()
@@ -1054,8 +1054,8 @@ pub fn Fn_From_With(
 				// cannot record a digest of itself (see `Manifest::Build`);
 				// accept the declared output without a recorded digest. Its
 				// freshness is owned by the Derivation catalog check.
-				if Spec.ID == super::Contract::Domain_ID
-					&& Path.as_str() == super::Contract::Manifest_Relative
+				if Spec.ID == ::Generator::Provenance::Contract::Domain_ID
+					&& Path.as_str() == ::Generator::Provenance::Contract::Manifest_Relative
 				{
 					continue;
 				}
@@ -1087,7 +1087,7 @@ pub fn Fn_From_With(
 				));
 			}
 
-			let Current = super::Digest::Output_With(Root, Path, Snapshot);
+			let Current = ::Generator::Provenance::Digest::Output_With(Root, Path, Snapshot);
 
 			if Recorded.Policy == "BuildOnly" && Current.Kind == "Missing" {
 				continue;
@@ -1202,12 +1202,12 @@ pub fn Coverage_From(
 
 	                Report:&mut Coverage| {
 		let Regen = match Regen.is_empty() {
-			true => super::Contract::Regen_Command,
+			true => ::Generator::Provenance::Contract::Regen_Command,
 
 			false => Regen,
 		};
 
-		let Expected = super::Contract::Expected_Certificate_Policy(
+		let Expected = ::Generator::Provenance::Contract::Expected_Certificate_Policy(
 			Outputs,
 			Certificate,
 			Gate,
@@ -1239,7 +1239,7 @@ pub fn Coverage_From(
 				),
 				Regen,
 			));
-		} else if !super::Contract::Certificate_Policy_Allowed(
+		} else if !::Generator::Provenance::Contract::Certificate_Policy_Allowed(
 			Certificate_Policy,
 		) || Certificate_Policy != Expected
 		{

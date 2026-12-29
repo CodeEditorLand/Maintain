@@ -429,7 +429,7 @@ fn Configuration(
 	let Executable =
 		Source.Executable.as_ref().map(|Each| Each.Name.as_str()).unwrap_or("");
 
-	crate::Provenance::Digest::Configuration_Digest(&[
+	::Generator::Provenance::Digest::Configuration_Digest(&[
 		("stage", "maintain-package-copy"),
 		("source", Source.Source.as_str()),
 		("buildKind", Source.Build_Kind.as_str()),

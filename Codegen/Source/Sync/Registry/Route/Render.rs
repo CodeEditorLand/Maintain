@@ -10,8 +10,9 @@
 //!   `Syntactic::TypeScript::Machine`: the alias and tier declarations are
 //!   `Model::Value::Enum::Object_Spaced`, the predicate list and swallow rows
 //!   are `Model::Value::Enum::Array_Inline` of `InlineArray`, and all four are
-//!   patched at their OXC spans (mechanism: one `Machine::Entry::Run::Fn`
-//!   call).
+//!   patched at their OXC spans (mechanism: one `Machine::Entry::Render::Fn`
+//!   call); the shared write stage gates the emitted `.ts` once at its real
+//!   path.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the channel route metadata mirror as TypeScript.
@@ -87,12 +88,12 @@ pub fn Fn(
 	let Skeleton = super::Constants::Template::Const
 		.replace("__SOURCE__", super::Constants::Source::Const);
 
-	let Rendered = Run::Fn(&Skeleton, &Patches)
+	let Rendered = Render::Fn(&Skeleton, &Patches)
 		.map_err(|Each| Enum::Manifest(format!("ChannelRouteMap: {Each}")))?;
 
-	::Generator::Codegen::Engine::Table::Validate::Fn("ChannelRouteMap", &Rendered)
+	Ok(Rendered)
 }
 
-use Syntactic::TypeScript::{Machine::Entry::Run, Model::Value::Enum as Value};
+use Syntactic::TypeScript::{Machine::Entry::Render, Model::Value::Enum as Value};
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};

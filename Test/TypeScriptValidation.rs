@@ -10,6 +10,12 @@
 //!   not only one that fails to parse.
 //! - `Machine_Module_TypeChecks_Rendered_Module`: `Machine::Entry::Module::Fn`
 //!   refuses a typed declaration whose value does not satisfy its annotation.
+//! - `Machine_Render_Skips_Type_Check`: `Machine::Entry::Render::Fn` and
+//!   `Machine::Entry::Render_Module::Fn` return rendered text without the tsrs
+//!   gate, so the shared write stage is the one gate for generator outputs.
+//! - `Eliminated_Fn_TypeChecks_Generated_Output`: the codegen output form
+//!   `Generator::Codegen::Output::Eliminated::Fn::Fn` refuses a `.ts` type
+//!   error before writing and stamps a valid script.
 //! - `Table_Validate_TypeChecks_Emitted_Text`:
 //!   `Generator::Codegen::Engine::Table::Validate` refuses a type error in emitted text
 //!   and accepts valid emitted text.

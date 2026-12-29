@@ -84,7 +84,7 @@ pub fn Storage(Path:&str) -> &'static str {
 		return Storage_RuntimeRedb;
 	}
 
-	if crate::Provenance::Contract::Is_Build_Only(Path) {
+	if ::Generator::Provenance::Contract::Is_Build_Only(Path) {
 		return Storage_BuildOnly;
 	}
 

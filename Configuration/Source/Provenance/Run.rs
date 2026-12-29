@@ -26,7 +26,9 @@ use std::path::{Path, PathBuf};
 
 use Hosted::Derivation::Certificate;
 
-use super::{Check::Finding, Model::Manifest::Struct as Manifest};
+use super::Check::Finding;
+
+use ::Generator::Provenance::Model::Manifest::Struct as Manifest;
 
 /// One provenance run result.
 #[derive(Debug, Clone)]
@@ -126,7 +128,7 @@ fn Run_Inner(Root:&Path, Check:bool) -> Result<Outcome, String> {
 
 		// Read the check findings and the stored manifest through one verified
 		// Store::Derived read transaction.
-		let Snapshot = super::Digest::Open_Derived_Snapshot(Root);
+		let Snapshot = ::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
 
 		let mut Findings = super::Check::Fn_With(Root, Snapshot.as_ref())?;
 
@@ -140,11 +142,11 @@ fn Run_Inner(Root:&Path, Check:bool) -> Result<Outcome, String> {
 				Findings.push(Finding {
 					ID:String::from("Manifest"),
 					Kind:super::Check::Kind::ManifestStale,
-					Path:super::Contract::Manifest_Relative.to_string(),
+					Path:::Generator::Provenance::Contract::Manifest_Relative.to_string(),
 					Detail:String::from(
 						"stored manifest rows differ from a fresh derivation",
 					),
-					Regen:super::Contract::Regen_Command.to_string(),
+					Regen:::Generator::Provenance::Contract::Regen_Command.to_string(),
 				});
 			}
 		}

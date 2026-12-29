@@ -29,6 +29,7 @@ pub const Const:&[(&str, Verb::Enum)] = &[
 	("DirectoryFence", Verb::Enum::DirectoryFence),
 	("Reverse", Verb::Enum::Reverse),
 	("MainThreadProtocol", Verb::Enum::MainThreadProtocol),
+	("Protocol", Verb::Enum::Protocol),
 	("SkyBridgeAdapters", Verb::Enum::SkyBridgeAdapters),
 	("Services", Verb::Enum::Services),
 	("Transport", Verb::Enum::Transport),

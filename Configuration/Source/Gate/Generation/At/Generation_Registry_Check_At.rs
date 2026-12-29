@@ -249,7 +249,7 @@ pub fn Check(
 			}
 		}
 
-		if !crate::Provenance::Contract::Policy_Allowed(&Row.Policy) {
+		if !::Generator::Provenance::Contract::Policy_Allowed(&Row.Policy) {
 			return Err(format!(
 				"generation row `{}` has unknown Policy `{}`",
 				Row.ID, Row.Policy
@@ -257,7 +257,7 @@ pub fn Check(
 		}
 
 		let Expected =
-			crate::Provenance::Contract::Expected_Policy(&Row.Outputs);
+			::Generator::Provenance::Contract::Expected_Policy(&Row.Outputs);
 
 		if Row.Policy != Expected {
 			return Err(format!(
@@ -312,7 +312,7 @@ pub fn Check(
 			));
 		}
 
-		if !crate::Provenance::Contract::Policy_Allowed(&Row.Policy) {
+		if !::Generator::Provenance::Contract::Policy_Allowed(&Row.Policy) {
 			return Err(format!(
 				"artifact row `{}` has unknown Policy `{}`",
 				Row.ID, Row.Policy
@@ -320,7 +320,7 @@ pub fn Check(
 		}
 
 		let Expected =
-			crate::Provenance::Contract::Expected_Policy(&Row.Outputs);
+			::Generator::Provenance::Contract::Expected_Policy(&Row.Outputs);
 
 		if Row.Policy != Expected {
 			return Err(format!(

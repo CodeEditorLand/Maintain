@@ -49,11 +49,11 @@ pub struct Input {
 impl Domain_Trait for Domain {
 	type Input = Input;
 
-	type Output = super::Model::Manifest::Struct;
+	type Output = ::Generator::Provenance::Model::Manifest::Struct;
 
-	const ID:&'static str = super::Contract::Domain_ID;
+	const ID:&'static str = ::Generator::Provenance::Contract::Domain_ID;
 
-	const VERSION:&'static str = super::Contract::Domain_Version;
+	const VERSION:&'static str = ::Generator::Provenance::Contract::Domain_Version;
 
 	fn Fingerprint(Input:&Input) -> Result<Fingerprint, Error> {
 		let Manifest = super::Manifest::Build(&Input.Root)
@@ -64,7 +64,7 @@ impl Domain_Trait for Domain {
 
 		let mut Fingerprint = Fingerprint::New();
 
-		Fingerprint.Text(super::Contract::Manifest_Schema);
+		Fingerprint.Text(::Generator::Provenance::Contract::Manifest_Schema);
 
 		Fingerprint.Text(&Text);
 
@@ -87,9 +87,9 @@ impl Domain_Trait for Domain {
 
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
-		Certificate.Generator = super::Contract::Generator.to_string();
+		Certificate.Generator = ::Generator::Provenance::Contract::Generator.to_string();
 
-		Certificate.Regen = super::Contract::Regen_Command.to_string();
+		Certificate.Regen = ::Generator::Provenance::Contract::Regen_Command.to_string();
 
 		Certificate.Policy = String::from("CheckedIn");
 

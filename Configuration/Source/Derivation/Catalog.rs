@@ -1190,7 +1190,7 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 			)
 			.With_Input(&Input_Digest)
 			.With_Configuration(
-				&crate::Provenance::Digest::Configuration_Digest(&[
+				&::Generator::Provenance::Digest::Configuration_Digest(&[
 					("stage", "maintain-derivation"),
 					("machine", Machine.Version()),
 				]),
@@ -1424,7 +1424,7 @@ fn Check_Domain<D:Hosted::Derivation::Domain>(
 			)
 			.With_Input(&Input_Digest)
 			.With_Configuration(
-				&crate::Provenance::Digest::Configuration_Digest(&[
+				&::Generator::Provenance::Digest::Configuration_Digest(&[
 					("stage", "maintain-derivation"),
 					("machine", Machine.Version()),
 				]),
@@ -1986,7 +1986,7 @@ mod Test {
 		)
 		.With_Input(&Derived.Key.0)
 		.With_Configuration(
-			&crate::Provenance::Digest::Configuration_Digest(&[
+			&::Generator::Provenance::Digest::Configuration_Digest(&[
 				("stage", "maintain-derivation"),
 				("machine", Machine.Version()),
 			]),

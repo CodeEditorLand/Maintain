@@ -5,7 +5,7 @@
 //! - `Request::Struct`: the strings one table mirror needs: `Source` (the Rust
 //!   file), `Destination` (the TypeScript mirror), `Macro` (the declaring
 //!   macro), `Aliases` (the Rust-to-TypeScript spelling pairs), `Kind` (the
-//!   empty-table label), `Tag` (the validator label) and `Tail` (the
+//!   empty-table label), `Tag` (the refusal label) and `Tail` (the
 //!   `satisfies` type).
 //! - Declares the leaves: `Rows` (read one macro table), `Fn` (render one macro
 //!   table as a mirror through `Generator::Codegen::Engine::Table::Render::Fn`) and `Name`
@@ -26,7 +26,7 @@
 //!   remains the cross-check.
 //!
 //! Because: `Channel.ts` and `SkyEvent.ts` are the same projection over two
-//! tables, so the extract-render-validate path lives once.
+//! tables, so the extract-render path lives once.
 //!
 //! Schema index: `Mirror` declares its children and owns no definition of its
 //! own.

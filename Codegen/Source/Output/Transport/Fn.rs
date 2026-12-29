@@ -13,7 +13,8 @@
 //!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` and the
 //!   dispatch graph is emitted as
 //!   `Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs` and
-//!   `Element/Wind/Source/Transport/Generated/DispatchGraph.ts`.
+//!   `Element/Wind/Source/Transport/Generated/DispatchGraph.ts`; the shared
+//!   write stage gates the changed `.ts` output once at its real path.
 //! - `MUST` refuse an unclassified dispatch route: the projection errors on an
 //!   entry id outside the five classified families, so the build and the
 //!   `Codegen Transport --Check` gate fail instead of emitting a row without an
@@ -78,11 +79,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let DispatchTs = ::Derive::Transport::Project::DispatchGraph::RenderTs(
 		&DispatchRows,
 	);
-
-	let DispatchTs = ::Generator::Codegen::Engine::Table::Validate::Fn(
-		"DispatchGraph",
-		&DispatchTs,
-	)?;
 
 	let RustPath = LandRoot.join(super::Constants::RustTarget::Const);
 

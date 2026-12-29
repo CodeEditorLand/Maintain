@@ -157,7 +157,7 @@ fn Certificate_Digests(
 	match Certificate.Domain == crate::KnowledgeDCE::Contract::Domain_ID
 		&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob")
 	{
-		true => crate::KnowledgeDCE::Ingest::Digests_Only(Root).ok(),
+		true => crate::KnowledgeDCE::Digest::Digests_Only(Root).ok(),
 
 		false => None,
 	}
@@ -200,13 +200,13 @@ fn Resolve_Certificate_Digest(
 
 /// Whether a declared path names a `Target/Knowledge.redb#Derived<Kind>`
 /// section.
-pub(super) fn Derived_Section_Path(Path:&str) -> bool {
+pub fn Derived_Section_Path(Path:&str) -> bool {
 	Clean(Path).starts_with("Target/Knowledge.redb#Derived")
 }
 
 /// Open one derived read snapshot when the store file exists; `None` when it
 /// is absent or cannot be opened so callers keep the per-kind error path.
-pub(super) fn Open_Derived_Snapshot(
+pub fn Open_Derived_Snapshot(
 	Root:&Path,
 ) -> Option<Store::Derived::Read::Snapshot::Type> {
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -377,7 +377,7 @@ fn Missing(Path:&str) -> super::Model::Digest_Row::Struct {
 
 fn Pathish(Text:&str) -> bool { Text.contains('/') || Text.contains('.') }
 
-pub(super) fn Clean(Declared:&str) -> &str {
+pub fn Clean(Declared:&str) -> &str {
 	let Trimmed = Declared.trim();
 
 	match Trimmed.find(" (") {

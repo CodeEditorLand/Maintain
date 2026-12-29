@@ -9,7 +9,11 @@
 //! - `MUST` read the pinned client from `Source`, never search for it.
 //! - `MUST` return `false` without rewriting the Plan or projections when the
 //!   stored record, metadata and projections already match (mechanism:
-//!   `Changed` comparison before the write arm).
+//!   `Stored_Changed` comparison before any forming, and the projection
+//!   comparison through the shared write stage's emit cache).
+//! - `MUST` form and validate a projection only inside the shared write stage,
+//!   so an unchanged output forms no `Eliminated::Fn` text and runs no tsrs
+//!   gate (mechanism: `Emit::Write::Fn` and `Eliminate::Stage::Emit::Cache`).
 //! - Refuses a dry run that writes anything: `DryRun` prints the outcome and
 //!   returns before the database or file arms (mechanism: `match (DryRun,
 //!   Changed)`).
@@ -84,19 +88,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Places = super::Places::Fn(LandRoot, &Directory);
 
-	let Projection = match Places.first() {
-		Some(First) => {
-			::Generator::Codegen::Output::Eliminated::Fn::Fn(
-				First,
-				&Rendered,
-				super::Constants::Producer::Const,
-			)?
-		},
-
-		None => Rendered.clone(),
-	};
-
-	let Changed = match Plan.exists() {
+	let Stored_Changed = match Plan.exists() {
 		true => {
 			let Store = ReadOnly::Type::Open(&Plan)?;
 
@@ -113,32 +105,60 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				Some(Each) => Each != MetadataBytes,
 
 				None => true,
-			}) || Places.iter().try_fold(false, |Any, Each| {
-				Ok::<bool, Enum>(
-					Any || ::Generator::Codegen::Engine::Emit::Write::Fn(
-						Each,
-						&Rendered,
-						super::Constants::Producer::Const,
-						true,
-						None,
-					)?
-					.Changed,
-				)
-			})?
+			})
 		},
 
 		false => true,
 	};
 
+	if !DryRun && Stored_Changed {
+		std::fs::create_dir_all(&Directory).map_err(Enum::IO)?;
+
+		// Incremental: this generator adds one operation per run, so it
+		// cannot claim to publish a complete Plan. A caller that owns the
+		// whole selection must use `Database::Replace`, which empties the
+		// named tables first.
+		Database::Type::Fn(&Plan)?.Publish(&[
+			(
+				Table::Foundation::Identity::Metadata::Const,
+				Table::Foundation::Identity::MetadataKey::Const,
+				MetadataBytes.as_slice(),
+			),
+			(
+				Table::Structure::Record::Operation::Const,
+				Key.as_str(),
+				Bytes.as_slice(),
+			),
+		])?;
+	}
+
+	// Compare and write each projection through the one write stage; its
+	// emit cache skips forming, validation and save on an unchanged output,
+	// and its tsrs gate runs once per changed `.ts` output.
+	let mut Places_Changed = false;
+
+	for Each in &Places {
+		Places_Changed |= ::Generator::Codegen::Engine::Emit::Write::Fn(
+			Each,
+			&Rendered,
+			super::Constants::Producer::Const,
+			DryRun,
+			None,
+		)?
+		.Changed;
+	}
+
+	let Changed = Stored_Changed || Places_Changed;
+
 	match (DryRun, Changed) {
 		(true, _) => {
 			println!(
-				"contract\tDryRun\t{}\t{}\t{} bytes\t{} projection \
+				"contract\tDryRun\t{}\t{}\t{} bytes\t{} rendered \
 				 bytes\tchanged={}",
 				Record.Identity,
 				Key,
 				Bytes.len(),
-				Projection.len(),
+				Rendered.len(),
 				Changed
 			);
 
@@ -146,6 +166,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		},
 
 		(false, false) => {
+			let Projection = Projection_Text(&Places)?;
+
 			println!("contract	unchanged	{}	{}", Record.Identity, Key);
 
 			super::Evidence::Fn(LandRoot, &Record, &Projection, "Unchanged")?;
@@ -154,34 +176,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		},
 
 		(false, true) => {
-			std::fs::create_dir_all(&Directory).map_err(Enum::IO)?;
-
-			// Incremental: this generator adds one operation per run, so it
-			// cannot claim to publish a complete Plan. A caller that owns the
-			// whole selection must use `Database::Replace`, which empties the
-			// named tables first.
-			Database::Type::Fn(&Plan)?.Publish(&[
-				(
-					Table::Foundation::Identity::Metadata::Const,
-					Table::Foundation::Identity::MetadataKey::Const,
-					MetadataBytes.as_slice(),
-				),
-				(
-					Table::Structure::Record::Operation::Const,
-					Key.as_str(),
-					Bytes.as_slice(),
-				),
-			])?;
-
-			for Each in &Places {
-				::Generator::Codegen::Engine::Emit::Write::Fn(
-					Each,
-					&Rendered,
-					super::Constants::Producer::Const,
-					false,
-					None,
-				)?;
-			}
+			let Projection = Projection_Text(&Places)?;
 
 			println!(
 				"contract	{}	{}	{} bytes	{} projection bytes",
@@ -198,7 +193,16 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	}
 }
 
-use std::path::Path;
+/// Read the formed projection bytes the write stage left at the first place.
+fn Projection_Text(Places:&[PathBuf]) -> Type<String> {
+	let First = Places.first().ok_or_else(|| {
+		Enum::Manifest("contract: no projection place".to_string())
+	})?;
+
+	std::fs::read_to_string(First).map_err(Enum::IO)
+}
+
+use std::path::{Path, PathBuf};
 
 use Tabular::Storage::Table;
 use Identity::{Digest, Profile};

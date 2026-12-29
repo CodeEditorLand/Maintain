@@ -1,0 +1,19 @@
+```rust
+//! # Vine::Generated::Module: the generated module index
+//!
+//! ## Contract
+//!
+//! - Declares the generated `RPC` module (`RPC.rs`) holding the
+//!   `ExtHostRPC/*` handler rows shared with Mountain.
+//! - `MUST NOT` be edited by hand: Maintain Codegen Protocol writes this
+//!   index; the next Maintain Codegen Protocol run overwrites it (mechanism:
+//!   generated output).
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; `RPC` owns the rows and lookup.
+//!
+//! Schema index: this file declares its children and holds no definition of
+//! its own.
+```
+

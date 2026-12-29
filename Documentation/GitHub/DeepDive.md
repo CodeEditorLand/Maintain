@@ -276,8 +276,8 @@ decisions and `MaintainBoundary`/`ElementBoundary`. The checks include:
   `ErrorDeclarations`, the round-trip checks, `StoreDigest`, `StoreEmit` and
   `FactoryLocal`
 - `CodegenCheck`, `ImplementationStateCheck`, `Services_Parity`,
-  `FixtureEnvironment`, `WaterSelfcheck`, `WaterEmitCheck`,
-  `MountainSourceGeneratedCheck`, `MountainEffectClaimsCheck`,
+  `FixtureEnvironment`, `MountainSourceGeneratedCheck`,
+  `MountainEffectClaimsCheck`,
   `TrackModelCheck`, `GenerationRegistryCheck`, `GenerationCollisionCheck`,
   `GenerationSpliceCheck`, `GenerationProvenanceCheck`, `TypeScriptValidity`,
   `DTOParity`, `TemplateCheck`, `ProfileMatrixCheck`,

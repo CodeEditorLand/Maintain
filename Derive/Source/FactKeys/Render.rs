@@ -50,7 +50,7 @@ fn RenderBlock(Name:&str, Doc:&str, Rows:&[String]) -> String {
 	let mut Body = String::new();
 
 	for Row in Rows {
-		Body.push_str(&format!("\t\t\"{}\",\n", EscapeRust(Row)));
+		let _ = write!(Body, "\t\t\"{}\",\n", EscapeRust(Row));
 	}
 
 	::Generator::Render::Template::Fill(
@@ -63,3 +63,5 @@ fn RenderBlock(Name:&str, Doc:&str, Rows:&[String]) -> String {
 fn EscapeRust(Text:&str) -> String {
 	Text.replace('\\', "\\\\").replace('"', "\\\"")
 }
+
+use std::fmt::Write as _;

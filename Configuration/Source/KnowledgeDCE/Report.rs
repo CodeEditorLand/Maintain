@@ -16,12 +16,9 @@
 
 use serde_json::Value;
 
-use super::{
-	Check::Freshness,
-	Contract::{ArtifactDirectory, RouteDispatchGenerated},
-	JSON::Object,
-	Run::RunOutcome,
-};
+use super::{Check::Freshness, Run::RunOutcome};
+
+use ::Generator::KnowledgeDCE::{Contract::{ArtifactDirectory, RouteDispatchGenerated}, JSON::Object};
 
 /// Build the machine-readable report.
 pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {

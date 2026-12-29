@@ -28,8 +28,8 @@
 //! ## Limits
 //!
 //! - Reads the committed tree; it does not write or regenerate any file.
-//! - Static source/fact inspection only; it does not compile the generated
-//!   TypeScript beyond the generator's own parser check.
+//! - Static source/fact inspection only; the generated TypeScript is gated by
+//!   the shared write stage at its real path.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(

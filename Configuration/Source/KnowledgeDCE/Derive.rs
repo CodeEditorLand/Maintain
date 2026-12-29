@@ -26,16 +26,16 @@
 use serde_json::Value;
 
 use super::{
-	Contract::MachineVersion,
 	Decide::{DecideProfiles, Decisions},
 	Graph::Graph,
 	Ingest::Ingested,
-	JSON::{Canonical, Compact, Object, Pretty, SHA256, Text},
 	Plan::BuildPlan,
 	Run::{Stage, Texts},
 	Services::ServicesOutcome,
 	Validate::{Fn as ValidatePlan, Invariant},
 };
+
+use ::Generator::KnowledgeDCE::{Contract::MachineVersion, JSON::{Canonical, Compact, Object, Pretty, SHA256, Text}};
 
 /// Everything the pure derivation produces.
 #[derive(Clone, Debug)]
@@ -248,12 +248,12 @@ pub fn Fn(
 		),
 	]);
 
-	let Fp = super::Contract::Fingerprint_Of(&Ingested.Digests);
+	let Fp = ::Generator::KnowledgeDCE::Contract::Fingerprint_Of(&Ingested.Digests);
 
 	let DeriverKey = Hosted::Derivation::Key::Of(&[
 		Hosted::Derivation::MachineVersion.as_bytes(),
-		super::Contract::Domain_ID.as_bytes(),
-		super::Contract::Domain_Version.as_bytes(),
+		::Generator::KnowledgeDCE::Contract::Domain_ID.as_bytes(),
+		::Generator::KnowledgeDCE::Contract::Domain_Version.as_bytes(),
 		Fp.As_Bytes(),
 	]);
 
@@ -296,16 +296,16 @@ pub fn Fn(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
-		Value::String(super::Contract::Output_Schema.to_string()),
+		Value::String(::Generator::KnowledgeDCE::Contract::Output_Schema.to_string()),
 	);
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
-		super::Contract::Generator,
-		super::Contract::Domain_Version,
-		super::Contract::Domain_ID,
-		super::Contract::Regen,
+		::Generator::KnowledgeDCE::Contract::Generator,
+		::Generator::KnowledgeDCE::Contract::Domain_Version,
+		::Generator::KnowledgeDCE::Contract::Domain_ID,
+		::Generator::KnowledgeDCE::Contract::Regen,
 	)
-	.With_Policy(super::Contract::Policy);
+	.With_Policy(::Generator::KnowledgeDCE::Contract::Policy);
 
 	let mut Canonical =
 		Hosted::Provenance::Emit::Draft(&Generator, &DeriverKey, &[]);
@@ -327,11 +327,11 @@ pub fn Fn(
 
 	Canonical.Outputs = vec![
 		Hosted::Certificate::DigestRow::From_Bytes(
-			super::Contract::RouteDispatchGenerated,
+			::Generator::KnowledgeDCE::Contract::RouteDispatchGenerated,
 			"File",
 			RouteDispatchText.as_bytes(),
 		)
-		.With_Policy(super::Contract::Policy),
+		.With_Policy(::Generator::KnowledgeDCE::Contract::Policy),
 	];
 
 	Canonical.Invariants = Invariants

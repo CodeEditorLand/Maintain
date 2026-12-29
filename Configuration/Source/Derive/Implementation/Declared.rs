@@ -614,7 +614,7 @@ pub(crate) fn Input_Digest(
 
 			Kind::File | Kind::Tree | Kind::Directory => {
 				let Row =
-					crate::Provenance::Digest::Input(LandRoot, Each.Path);
+					::Generator::Provenance::Digest::Input(LandRoot, Each.Path);
 
 				Parts.push(format!(
 					"{}\t{}\t{}\t{}\t{}\t{}\t{}",
@@ -634,7 +634,7 @@ pub(crate) fn Input_Digest(
 	// manifest; resolve each family's declared source through that owner and
 	// digest its existence and content instead of repeating the family list.
 	for Family in ::Derive::DTO::Manifest::Family::Const {
-		let Row = crate::Provenance::Digest::Input(LandRoot, Family.Source);
+		let Row = ::Generator::Provenance::Digest::Input(LandRoot, Family.Source);
 
 		Parts.push(format!(
 			"dto-family-source\t{}\t{}\t{}\t{}\t{}",
@@ -667,7 +667,7 @@ pub(crate) fn Identity(
 
 	let Generator = Generator()?;
 
-	let Configuration = crate::Provenance::Digest::Configuration_Digest(&[
+	let Configuration = ::Generator::Provenance::Digest::Configuration_Digest(&[
 		("stage", "maintain-implementation-publish"),
 		("section", Output),
 	]);

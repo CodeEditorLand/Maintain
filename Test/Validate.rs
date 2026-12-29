@@ -3527,9 +3527,10 @@ fn Write_Profile_Source_Tables(Root:&std::path::Path, Preset_Count:usize) {
 	);
 
 	for Index in 0..Preset_Count {
-		Presets.push_str(&format!(
+		let _ = write!(
+			Presets,
 			"\t(\"Preset{Index}\", \"Tauri\", \"Static\", \"CocoonNode\", \"TauriIPC\", \"Static\"),\n"
-		));
+		);
 	}
 
 	Presets.push_str("];\n");
@@ -5652,3 +5653,5 @@ fn bundle_dce_flags_markers_and_budgets_in_built_assets() {
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
+
+use std::fmt::Write as _;

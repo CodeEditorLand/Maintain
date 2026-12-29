@@ -166,7 +166,7 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 	Out.push_str("/// Ownership lookup keys sorted by key.\nconst KEYS: &[&str] = &[\n");
 
 	for Row in &Rows {
-		Out.push_str(&format!("    {:?},\n", Row.0));
+		let _ = write!(Out, "    {:?},\n", Row.0);
 	}
 
 	Out.push_str("];\n\n");
@@ -221,7 +221,7 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 	let Count = Rows.len();
 
-	Out.push_str(&format!("const fn Build_Rows() -> [(&'static str, &'static str, bool, bool, &'static str); {Count}] {{\n    let mut Out:[(&'static str, &'static str, bool, bool, &'static str); {Count}] = [(\"\", \"\", false, false, \"\"); {Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Count} {{\n        Out[Index] = (KEYS[Index], OWNERS[OWNER_INDEX[Index] as usize], FLAGS[Index] & 1 != 0, FLAGS[Index] & 2 != 0, SIDE_EFFECTS[SIDE_EFFECT_INDEX[Index] as usize]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"));
+	let _ = write!(Out, "const fn Build_Rows() -> [(&'static str, &'static str, bool, bool, &'static str); {Count}] {{\n    let mut Out:[(&'static str, &'static str, bool, bool, &'static str); {Count}] = [(\"\", \"\", false, false, \"\"); {Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Count} {{\n        Out[Index] = (KEYS[Index], OWNERS[OWNER_INDEX[Index] as usize], FLAGS[Index] & 1 != 0, FLAGS[Index] & 2 != 0, SIDE_EFFECTS[SIDE_EFFECT_INDEX[Index] as usize]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n");
 
 	Out.push_str("/// Every ownership lookup row: `(key, owner, raw_relay,\n/// mountain_forward, side_effect)` sorted by key.\npub const Rows: &[(&str, &str, bool, bool, &str)] = &Build_Rows();\n\n");
 
@@ -232,19 +232,35 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 /// Append one `&[&str]` declaration on one line.
 fn Push_Strings(Out:&mut String, Doc:&str, Name:&str, Values:&[&str]) {
-	let Joined:Vec<String> = Values.iter().map(|Each| format!("{Each:?}")).collect();
+	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[&str] = &[");
 
-	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
+	for (Index, Each) in Values.iter().enumerate() {
+		if Index > 0 {
+			let _ = write!(Out, ", ");
+		}
+
+		let _ = write!(Out, "{Each:?}");
+	}
+
+	Out.push_str("];\n\n");
 }
 
 /// Append one `&[u8]` column declaration, sixteen values per line.
 fn Push_Column(Out:&mut String, Doc:&str, Name:&str, Values:&[u8]) {
-	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[u8] = &[\n"));
+	let _ = write!(Out, "/// {Doc}\nconst {Name}: &[u8] = &[\n");
 
 	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let _ = write!(Out, "    ");
 
-		Out.push_str(&format!("    {},\n", Line.join(", ")));
+		for (Index, Each) in Chunk.iter().enumerate() {
+			if Index > 0 {
+				let _ = write!(Out, ", ");
+			}
+
+			let _ = write!(Out, "{Each}");
+		}
+
+		Out.push_str(",\n");
 	}
 
 	Out.push_str("];\n\n");
@@ -309,5 +325,6 @@ pub fn Row(Method: &str) -> Option<(&'static str, bool, bool, &'static str)> {
 
 use std::{
 	collections::{BTreeMap, BTreeSet},
+	fmt::Write as _,
 	path::Path,
 };

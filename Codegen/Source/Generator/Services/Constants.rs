@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Producer`, `ManifestPath` and `Target`; owns no
+//! - `Schema index`: declares `Producer`, `ManifestPath`, `Target`,
+//!   `RegistryTypeScript`, `RegistryTable` and `RegistryRust`; owns no
 //!   definition.
 //!
 //! ## Limits
@@ -16,6 +17,8 @@ pub mod ManifestPath;
 pub mod Producer;
 
 pub mod RegistryRust;
+
+pub mod RegistryTable;
 
 pub mod RegistryTypeScript;
 

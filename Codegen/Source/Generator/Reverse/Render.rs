@@ -14,9 +14,8 @@
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,
 //!   request rows and all rows from the same row list (mechanism: one pass over
 //!   `Rows`).
-//! - `MUST` validate the rendered TypeScript through
-//!   `Codegen::Engine::Table::Validate`.
-//! - Refuses a rendered module that does not parse as `Enum::Manifest`.
+//! - The shared write stage gates the emitted `.ts` once at its real path;
+//!   this renderer does not type-check.
 //!
 //! ## Limits
 //!
@@ -26,9 +25,7 @@
 
 /// Render the generated reverse route manifest text.
 ///
-/// # Errors
-///
-/// Returns `Enum::Manifest` when the rendered TypeScript does not parse.
+/// Never fails; the caller's write stage gates the emitted TypeScript.
 pub fn Fn(Rows:&[Route]) -> Type<String> {
 	let Notification = M!(Counted(Rows, |Each| Each.Kind == "Notification"));
 
@@ -128,7 +125,7 @@ export const ReverseRequestCount = {};\n",
 		Request,
 	);
 
-	::Generator::Codegen::Engine::Table::Validate::Fn("ReverseRoutes", &Out)
+	Ok(Out)
 }
 
 /// Intern one string in the shared pool, returning its index.

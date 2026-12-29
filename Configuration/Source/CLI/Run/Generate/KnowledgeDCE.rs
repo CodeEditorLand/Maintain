@@ -126,7 +126,7 @@ pub fn Fn(
 			},
 		} {
 			Some(Decision) => {
-				print!("{}", crate::KnowledgeDCE::JSON::Pretty(&Decision));
+				print!("{}", ::Generator::KnowledgeDCE::JSON::Pretty(&Decision));
 			},
 
 			None => {
@@ -150,7 +150,7 @@ pub fn Fn(
 		let Report =
 			crate::KnowledgeDCE::Report::Fn(&Result, &Freshness, Check);
 
-		print!("{}", crate::KnowledgeDCE::JSON::Pretty(&Report));
+		print!("{}", ::Generator::KnowledgeDCE::JSON::Pretty(&Report));
 	} else {
 		println!(
 			"knowledge-dce {} ({})",

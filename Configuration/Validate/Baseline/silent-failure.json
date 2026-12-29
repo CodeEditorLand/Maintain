@@ -155,7 +155,7 @@
 		{
 			"Rule": "empty-catch",
 			"Path": "Element/Common/TypeScript/Function/ErrorTaxonomy.ts",
-			"Line": 274,
+			"Line": 240,
 			"Fingerprint": "5c3473bb7299508d",
 			"Justification": "Legacy allowance in Element/Common/TypeScript/Function/ErrorTaxonomy.ts: Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
 			"Expires": "2027-06-30"
@@ -163,7 +163,7 @@
 		{
 			"Rule": "empty-catch",
 			"Path": "Element/Common/TypeScript/Function/ErrorTaxonomy.ts",
-			"Line": 402,
+			"Line": 368,
 			"Fingerprint": "5c3473bb7299508d",
 			"Justification": "Legacy allowance in Element/Common/TypeScript/Function/ErrorTaxonomy.ts: Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
 			"Expires": "2027-06-30"

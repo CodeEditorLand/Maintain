@@ -17,18 +17,19 @@
 //! - `RenderProtocol::Fn(Protocol:&Project::Protocol::Struct) -> Type<String>`:
 //!   render the typed `ReverseProtocol` projection (`ReverseProtocolProxies`
 //!   and `ReverseProtocolShapes`) from the ExtHost protocol projection selected
-//!   from the same Rest fact rows and validate the TypeScript through
-//!   `Codegen::Engine::Table::Validate`.
+//!   from the same Rest fact rows; the shared write stage gates the changed
+//!   `.ts` output once at its real path.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows and
 //!   the ExtHost protocol projection through `Derive::Reverse::Fn::Derive`,
-//!   render every output, validate the TypeScript through
-//!   `Codegen::Engine::Table::Validate`, write
+//!   render every output, write
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts`,
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts` and
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts` through
 //!   `Codegen::Engine::Emit::Write`, and write the `RouteFacts` section of
 //!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
-//!   their bytes differ and `DryRun` is false.
+//!   their bytes differ and `DryRun` is false; the changed authored policy is
+//!   type-checked once through `Table::Validate` because it is written
+//!   directly, while the shared write stage gates the emitted `.ts` outputs.
 //! - `MUST` derive the facts, never read the committed `RouteFacts` as input
 //!   (mechanism: `Derive::Reverse::Fn::Derive` ignores the generated section).
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,

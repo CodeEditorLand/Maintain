@@ -17,15 +17,18 @@
 //!   repeats.
 //! - `Render::Fn(Manifest) -> Type<String>`: emit the exact `Services.d.ts`
 //!   text through the TypeScript machine from the manifest's `Header`, `Doc`,
-//!   `Members`, `BagKeys` and parsed `Declare`; the shared
-//!   `Codegen::Engine::Table::Validate` gate validates the TypeScript, and
-//!   `Run::Fn` hands the text to `Codegen::Engine::Emit::Write`, which stamps
+//!   `Members`, `BagKeys` and parsed `Declare` without the tsrs gate; `Run::Fn`
+//!   hands the text to `Codegen::Engine::Emit::Write`, whose shared write
+//!   stage gates each changed `.ts` output once at its real path, stamps
 //!   provenance, inlines and compares before writing.
 //! - `Run::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: load the typed
-//!   manifest and facts, validate, render, validate the TypeScript, write
-//!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts` through
-//!   `Codegen::Engine::Emit::Write` only when its bytes differ and `DryRun` is
-//!   false, and return whether it changed.
+//!   manifest and facts, validate the manifest against the fact rows, render,
+//!   write
+//!   `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts`, the compact
+//!   `Services.Registry.ts` keys/reader module, the lazy `Services.Table.ts`
+//!   row table and the Common Rust service registry through
+//!   `Codegen::Engine::Emit::Write` only when their bytes differ and `DryRun`
+//!   is false, and return whether any changed.
 //! - `MUST` read the committed declarations through the shared
 //!   `Syntactic::TypeScript::Parse` boundary and `Machine::Read`, never a local
 //!   `oxc_parser::Parser::new` (mechanism: `Inspect::Interfaces`,

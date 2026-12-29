@@ -33,11 +33,8 @@
 //!   facades.
 //! - `Elements::Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`:
 //!   audits every Element for its README plane/owner declaration, forbidden
-//!   references, files, `Cargo.toml` dependencies, `package.json` dependencies,
-//!   `pub use` facades and typed `Store::Derived::Kind::WaterEmitState` emit
-//!   state read from `Target/Knowledge.redb`; Mountain's Water tree is audited
-//!   at `Configuration/Generated/Water`, while Vine and Cocoon keep their own
-//!   `Configuration/Generated`.
+//!   references, files, `Cargo.toml` dependencies, `package.json` dependencies
+//!   and `pub use` facades.
 //! - `Check::Check_Elements::Fn(LandRoot) -> Result<String, String>`: hard
 //!   cross-Element gate over `Elements`.
 //! - `Check::Fn(LandRoot) -> Result<String, String>`: hard gate.

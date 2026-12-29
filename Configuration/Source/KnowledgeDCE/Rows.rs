@@ -524,7 +524,7 @@ pub fn Publish(Root:&Path) -> Result<usize, String> {
 		&super::Run::Options { Write:false, Services:true },
 	)?;
 
-	let Plan_Digest = super::JSON::SHA256(&Outcome.Texts.Plan);
+	let Plan_Digest = ::Generator::KnowledgeDCE::JSON::SHA256(&Outcome.Texts.Plan);
 
 	Publish_Derived(Root, &Outcome.Plan, &Outcome.State, &Plan_Digest)
 }

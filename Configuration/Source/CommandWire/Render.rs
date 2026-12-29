@@ -135,18 +135,19 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 	let mut Variants = String::new();
 
 	for Row in &Table.Rows {
-		Variants.push_str(&format!(
+		let _ = write!(
+			Variants,
 			"\n\t/// `{}`\n\t#[serde(rename = {})]\n\t{},\n",
 			Row.Wire,
 			Rust_Str(&Row.Wire),
 			Row.Variant
-		));
+		);
 	}
 
 	let mut All = String::new();
 
 	for Row in &Table.Rows {
-		All.push_str(&format!("\t\tSelf::{},\n", Row.Variant));
+		let _ = write!(All, "\t\tSelf::{},\n", Row.Variant);
 	}
 
 	let Count = Table.Rows.len().to_string();
@@ -154,7 +155,7 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 	let mut Wires = String::new();
 
 	for Row in &Table.Rows {
-		Wires.push_str(&format!("\t{},\n", Rust_Str(&Row.Wire)));
+		let _ = write!(Wires, "\t{},\n", Rust_Str(&Row.Wire));
 	}
 
 	let mut Pool:Vec<&str> = Vec::new();
@@ -172,7 +173,7 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 	let mut Row_Strings = String::new();
 
 	for Value in &Pool {
-		Row_Strings.push_str(&format!("\t{},\n", Rust_Str(Value)));
+		let _ = write!(Row_Strings, "\t{},\n", Rust_Str(Value));
 	}
 
 	let Row_Count = Table.Rows.len().to_string();
@@ -239,9 +240,17 @@ fn Column_Text(Values:&[u16]) -> String {
 	let mut Out = String::new();
 
 	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+		let _ = write!(Out, "\t");
 
-		Out.push_str(&format!("\t{},\n", Line.join(", ")));
+		for (Index, Each) in Chunk.iter().enumerate() {
+			if Index > 0 {
+				let _ = write!(Out, ", ");
+			}
+
+			let _ = write!(Out, "{Each}");
+		}
+
+		Out.push_str(",\n");
 	}
 
 	Out
@@ -448,3 +457,5 @@ pub fn Artifacts(
 		),
 	]
 }
+
+use std::fmt::Write as _;

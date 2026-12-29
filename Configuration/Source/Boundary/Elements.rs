@@ -4,31 +4,18 @@
 //!
 //! - `Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`: audits
 //!   every Element for its README plane/owner declaration, forbidden
-//!   references, files, `Cargo.toml` dependencies, `package.json` dependencies,
-//!   `pub use` facades and typed `Store::Derived::Kind::WaterEmitState` emit
-//!   state; Mountain's Water tree is audited at
-//!   `Configuration/Generated/Water`, while Vine and Cocoon keep their own
-//!   `Configuration/Generated`.
+//!   references, files, `Cargo.toml` dependencies, `package.json` dependencies
+//!   and `pub use` facades.
 //! - `ElementSummary::Struct`: `Passed` is true when the Element declares its
 //!   plane and carries no forbidden artifacts.
-//! - `Check_Manifest::Fn(Land_Root, Generated, Out)`: audits one Element's
-//!   generated tree against its typed emit state rows.
-//! - `Generated_Root::Fn(Entry, Name)`: the generated tree audited for one
-//!   Element.
 //!
 //! ## Limits
 //!
 //! - Scans text, not a Rust AST; only `//` comments are stripped.
-//! - Water/Route is the owner of the Water ledgers and Research/Keys crate, so
-//!   its own ledger references are not treated as violations.
 //!
 //! Schema index: this file declares its children and owns `Fn`.
 
-pub mod Check_Manifest;
-
 pub mod ElementSummary;
-
-pub mod Generated_Root;
 
 /// Audit every Element for its plane/owner declaration and forbidden artifacts.
 ///
@@ -62,11 +49,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 			true => {
 				let Manifest = M!((std::fs::read_to_string(&ManifestPath)) |> Context(ManifestPath.display()))?;
 
-				match Name == "Water" {
-					true => Vec::new(),
-
-					false => Deps_Of::Fn(&Manifest),
-				}
+				Deps_Of::Fn(&Manifest)
 			},
 
 			false => Vec::new(),
@@ -81,11 +64,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 						format!("{}: {Cause}", PackagePath.display())
 					})?;
 
-				match Name == "Water" {
-					true => Vec::new(),
-
-					false => Package_Deps_Of::Fn(&Package),
-				}
+				Package_Deps_Of::Fn(&Package)
 			},
 
 			false => Vec::new(),
@@ -97,32 +76,27 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 		let mut Facades = Vec::new();
 
-		if Name != "Water" {
-			for File in Hosted::Walk::FilesAnySkipping::Fn(
-				&Entry,
-				&[],
-				&[
-					"Target",
-					"node_modules",
-					".git",
-					"Documentation",
-					"Research",
-					"Test",
-				],
-			) {
-				let Some(FileName) =
-					File.file_name().and_then(|Each| Each.to_str())
-				else {
-					continue;
-				};
+		for File in Hosted::Walk::FilesAnySkipping::Fn(
+			&Entry,
+			&[],
+			&[
+				"Target",
+				"node_modules",
+				".git",
+				"Documentation",
+				"Research",
+				"Test",
+			],
+		) {
+			let Some(FileName) =
+				File.file_name().and_then(|Each| Each.to_str())
+			else {
+				continue;
+			};
 
-				if ElementForbiddenFiles::Const.contains(&FileName) {
-					if !Allowed_File::Fn(
-						Name,
-						&Relative_Text::Fn(&Entry, &File),
-					) {
-						Forbidden_Files.push(File.display().to_string());
-					}
+			if ElementForbiddenFiles::Const.contains(&FileName) {
+				if !Allowed_File::Fn(Name, &Relative_Text::Fn(&Entry, &File)) {
+					Forbidden_Files.push(File.display().to_string());
 				}
 			}
 		}
@@ -147,13 +121,11 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 			let Text = M!((std::fs::read_to_string(&File)) |> Context(File.display()))?;
 
-			if Name != "Water" {
-				for (Line, Token) in
-					Scan_Tokens::Fn(&Text, &ElementForbiddenTokens::Const)
-				{
-					Forbidden_Refs
-						.push(format!("{}:{Line}: {Token}", File.display()));
-				}
+			for (Line, Token) in
+				Scan_Tokens::Fn(&Text, &ElementForbiddenTokens::Const)
+			{
+				Forbidden_Refs
+					.push(format!("{}:{Line}: {Token}", File.display()));
 			}
 
 			for (Index, Line) in Text.lines().enumerate() {
@@ -168,14 +140,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 			}
 		}
 
-		let mut Manifests = Vec::new();
-
-		Check_Manifest::Fn(
-			LandRoot,
-			&Generated_Root::Fn(&Entry, Name),
-			&mut Manifests,
-		);
-
 		Forbidden_Refs.sort();
 
 		Forbidden_Files.sort();
@@ -184,8 +148,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 		Facades.sort();
 
-		Manifests.sort();
-
 		Out.push(ElementSummary::Struct {
 			Declared,
 			Facades,
@@ -193,7 +155,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 			Forbidden_Files,
 			Forbidden_Packages,
 			Forbidden_Refs,
-			Manifests,
 			Name:Name.to_string(),
 		});
 	}

@@ -5,7 +5,7 @@
 pub fn Fn(Profiles:&[Resolved]) -> String {
 	let mut Out = String::new();
 
-	Out.push_str(&format!("{}\n", Provenance().Banner(false)));
+	let _ = write!(Out, "{}\n", Provenance().Banner(false));
 
 	Out.push_str(
 		"// Source tables: Element/Common/Configuration/Source/Domain/Route/Presets.rs,\n",
@@ -15,77 +15,86 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 		"// .config/land/generated/pairings.toml and the generated profile environments.\n",
 	);
 
-	Out.push_str(&format!(
+	let _ = write!(
+		Out,
 		"pub(crate) const Const:[super::Descriptor; {}] = [\n",
 		Profiles.len()
-	));
+	);
 
 	for Profile in Profiles {
 		Out.push_str("\tsuper::Descriptor {\n");
 
-		Out.push_str(&format!("\t\tName:{},\n", Quote(&Profile.Name)));
+		let _ = write!(Out, "\t\tName:{},\n", Quote(&Profile.Name));
 
-		Out.push_str(&format!("\t\tBase:{},\n", Quote(&Profile.Base)));
+		let _ = write!(Out, "\t\tBase:{},\n", Quote(&Profile.Base));
 
-		Out.push_str(&format!("\t\tReactor:{},\n", Profile.Reactor));
+		let _ = write!(Out, "\t\tReactor:{},\n", Profile.Reactor);
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t\tCargo_Profile:{},\n",
 			Quote(&Profile.Cargo_Profile)
-		));
+		);
 
-		Out.push_str(&format!("\t\tPreset:{},\n", Quote(&Profile.Preset)));
+		let _ = write!(Out, "\t\tPreset:{},\n", Quote(&Profile.Preset));
 
-		Out.push_str(&format!("\t\tShell:{},\n", Quote(&Profile.Shell)));
+		let _ = write!(Out, "\t\tShell:{},\n", Quote(&Profile.Shell));
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t\tWorkbench:{},\n",
 			Quote(&Profile.Workbench)
-		));
+		);
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t\tExtensionHost:{},\n",
 			Quote(&Profile.ExtensionHost)
-		));
+		);
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t\tTransport:{},\n",
 			Quote(&Profile.Transport)
-		));
+		);
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t\tPreset_Compile:{},\n",
 			Quote(&Profile.Preset_Compile)
-		));
+		);
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t\tLandRoute:{},\n",
 			Quote(&Profile.LandRoute)
-		));
+		);
 
-		Out.push_str(&format!("\t\tVariant:{},\n", Quote(&Profile.Variant)));
+		let _ = write!(Out, "\t\tVariant:{},\n", Quote(&Profile.Variant));
 
-		Out.push_str(&format!("\t\tPack:{},\n", Quote(&Profile.Pack)));
+		let _ = write!(Out, "\t\tPack:{},\n", Quote(&Profile.Pack));
 
-		Out.push_str(&format!("\t\tBoot:{},\n", Profile.Boot));
+		let _ = write!(Out, "\t\tBoot:{},\n", Profile.Boot);
 
-		Out.push_str(&format!("\t\tProduct:{},\n", Quote(&Profile.Product)));
+		let _ = write!(Out, "\t\tProduct:{},\n", Quote(&Profile.Product));
 
-		Out.push_str(&format!("\t\tFlavor:{},\n", Quote(&Profile.Flavor)));
+		let _ = write!(Out, "\t\tFlavor:{},\n", Quote(&Profile.Flavor));
 
-		Out.push_str(&format!("\t\tIcon:{},\n", Quote(&Profile.Icon)));
+		let _ = write!(Out, "\t\tIcon:{},\n", Quote(&Profile.Icon));
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t\tRoute_Features:{},\n",
 			Str_Array(&Profile.Route_Features)
-		));
+		);
 
-		Out.push_str(&format!("\t\tDevLog:{},\n", Profile.DevLog));
+		let _ = write!(Out, "\t\tDevLog:{},\n", Profile.DevLog);
 
-		Out.push_str(&format!(
+		let _ = write!(
+			Out,
 			"\t\tFeatures:{},\n",
 			Owned_Array(&Profile.Features)
-		));
+		);
 
 		Out.push_str("\t},\n");
 	}
@@ -125,9 +134,10 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 				"Rest-kind Browser/Node -reactor profile must select RestReactorBuild exactly once",
 			),
 		] {
-			Out.push_str(&format!(
+			let _ = write!(
+				Out,
 				"const _: () = assert!(super::Invariants::{Predicate}(&Const[{Index}]), \"profile `{Name}`: {Message}\");\n"
-			));
+			);
 		}
 	}
 
@@ -145,9 +155,19 @@ fn Str_Array(Items:&[&str]) -> String {
 		return "&[]".to_string();
 	}
 
-	let Rendered:Vec<String> = Items.iter().map(|Each| Quote(Each)).collect();
+	let mut Out = String::from("&[");
 
-	format!("&[{}]", Rendered.join(", "))
+	for (Index, Each) in Items.iter().enumerate() {
+		if Index > 0 {
+			Out.push_str(", ");
+		}
+
+		Out.push_str(&Quote(Each));
+	}
+
+	Out.push(']');
+
+	Out
 }
 
 /// Render a Rust slice of owned strings as string literals.
@@ -156,5 +176,7 @@ fn Owned_Array(Items:&[String]) -> String {
 
 	Str_Array(&Refs)
 }
+
+use std::fmt::Write as _;
 
 use super::super::{Provenance, Resolve::Resolved};
