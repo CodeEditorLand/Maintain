@@ -1,13 +1,19 @@
-//! # Test::Boundary::Boundary::Listed_Elements_Share_Boundary_Coverage: The thirteen listed Elements are covered by the shared Element audit.
+//! # Test::Boundary::Boundary::Listed_Elements_Share_Boundary_Coverage: The sixteen workspace Elements are audited and the listed Elements share boundary coverage.
 
-/// The thirteen listed Elements are covered by the shared Element audit.
+/// The sixteen workspace Elements are audited and the listed Elements share
+/// boundary coverage.
 #[test]
 fn Fn() {
 	let Root = crate::Support::Land_Root::Fn();
 
 	let Summaries = Boundary::Elements::Fn(&Root).expect("elements audit");
 
-	assert_eq!(Summaries.len(), 17, "all Elements audited");
+	assert_eq!(Summaries.len(), 16, "all workspace Elements audited");
+
+	assert!(
+		!Summaries.iter().any(|Each| Each.Name == "Water"),
+		"excluded Element/Water research assets must not be audited"
+	);
 
 	for Name in [
 		"Air", "Cache", "Common", "Echo", "Exchange", "Grove", "Mist", "Rest",

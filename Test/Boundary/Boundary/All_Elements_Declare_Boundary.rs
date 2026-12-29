@@ -8,7 +8,7 @@ fn Fn() {
 	let Detail =
 		Boundary::Check::Check_Elements::Fn(&Root).expect("elements boundary");
 
-	assert!(Detail.contains("17 Elements audited"), "{Detail}");
+	assert!(Detail.contains("16 Elements audited"), "{Detail}");
 }
 
 use std::path::{Path, PathBuf};
