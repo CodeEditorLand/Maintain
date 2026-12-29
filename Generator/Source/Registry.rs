@@ -2700,7 +2700,6 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Maintain/Configuration/Source/Registry",
 					"Element/Maintain/Configuration/Source/Provenance",
 					"Element/Maintain/Generator/Source/Registry.rs",
-					"Element/Maintain/Generator/Source/Registry",
 					"Element/Maintain/Generator/Source/Provenance",
 				],
 
@@ -3801,7 +3800,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 					"Element/Maintain/Configuration/Source/Registry",
 					"Element/Maintain/Configuration/Source/Registry/Projection.rs",
 					"Element/Maintain/Generator/Source/Registry.rs",
-					"Element/Maintain/Generator/Source/Registry",
 				],
 
 				Outputs:&[

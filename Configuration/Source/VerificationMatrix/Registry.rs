@@ -2690,7 +2690,6 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-				Declare_File("Element/Maintain/Generator/Source/Registry"),
 				Declare_File("Element/Maintain/Configuration/Source/Test/Scenario"),
 			],
 		},

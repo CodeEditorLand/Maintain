@@ -681,7 +681,6 @@ fn Resolve_Stages(
 						"Element/Maintain/Configuration/Source/Registry.rs",
 						"Element/Maintain/Generator/Source/Registry.rs",
 						"Element/Maintain/Configuration/Source/Registry",
-						"Element/Maintain/Generator/Source/Registry",
 						"Dependency/Microsoft/Dependency/Editor/**",
 					],
 
