@@ -26,15 +26,13 @@ pub mod ElementSummary;
 pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 	let mut Out = Vec::new();
 
-	for Entry in Hosted::Walk::Entries::Fn(&LandRoot.join("Element")) {
+	for Entry in crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+		LandRoot,
+	) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
 		else {
 			continue;
 		};
-
-		if !Entry.is_dir() || Name.starts_with('.') {
-			continue;
-		}
 
 		let ReadmePath = Entry.join("README.md");
 
