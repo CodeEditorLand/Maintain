@@ -165,7 +165,6 @@ pub fn Fn(Model:&super::Model::Struct) -> Result<Vec<Row>, String> {
 
 /// The classified origin families of a manifest entry, or an error.
 fn Origins(EntryRow:&Entry) -> Result<Vec<String>, String> {
-
 	let Some((_, Origin)) = [
 		("IPC/", "CommonIPC"),
 		("Handler/", "HandlerRegistry"),
@@ -210,7 +209,6 @@ fn Origins(EntryRow:&Entry) -> Result<Vec<String>, String> {
 /// provider-policy declaration wins.
 fn Swallow(Method:&str) -> String {
 	for &(Pattern, Kind, Owner) in Common::IPC::Channel::Route::Swallow {
-
 		if !Method.starts_with(Pattern.strip_suffix('*').unwrap_or(Pattern)) {
 			continue;
 		}

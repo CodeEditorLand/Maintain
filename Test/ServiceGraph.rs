@@ -290,14 +290,13 @@ fn Register_Singleton_Function_Definition_Is_Not_A_Call() {
 
 #[test]
 fn Collection_Sets_And_Register_Instance() {
-
 	assert_eq!(
 		ServiceGraph::ParseCollectionSets::Fn(
-		"serviceCollection.set(IFoo, Foo);\n\
+			"serviceCollection.set(IFoo, Foo);\n\
 		 options.services.set(IBar, { value: 1 });\n\
 		 this.collection.set(IBaz, value);\n\
 		 registerInstance(IQuux, instance);",
-	),
+		),
 		vec![
 			ServiceGraph::Model::CollectionCall {
 				symbol:String::from("IFoo"),
@@ -363,12 +362,12 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 		),
 	);
 
-
 	let mut RefinedByModule:BTreeMap<String, BTreeMap<String, String>> =
 		BTreeMap::new();
 
 	RefinedByModule.insert(
 		CommonModule.to_string(),
+
 		ServiceGraph::ParseRefinedDecorators::Fn("import { refineServiceDecorator } from \"../../../../platform/instantiation/common/instantiation.js\";\n\
 		import { IThemeService } from \"../../../../platform/theme/common/themeService.js\";\n\
 		export const IWorkbenchThemeService = refineServiceDecorator<IThemeService, IWorkbenchThemeService>(IThemeService);"),
@@ -383,17 +382,19 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 		"IThemeService"
 	);
 
-
-
-	assert_eq!(ServiceGraph::CreateDecoratorResolver::Fn(
-		&ByModule,
-		&BySymbol,
-		&ImportsByModule,
-		&RefinedByModule,
-		"/repo/vs",
-	)
+	assert_eq!(
+		ServiceGraph::CreateDecoratorResolver::Fn(
+			&ByModule,
+			&BySymbol,
+			&ImportsByModule,
+			&RefinedByModule,
+			"/repo/vs",
+		)
 		.ResolveIn(BrowserModule, "IWorkbenchThemeService")
-		.expect("alias resolves across modules").ID, "themeService");
+		.expect("alias resolves across modules")
+		.ID,
+		"themeService"
+	);
 }
 
 #[test]
@@ -474,21 +475,21 @@ fn Accessor_Bag_Keys_Recognizes_Object_Literal_Getters() {
 
 #[test]
 fn Accessor_Bag_Keys_Sees_The_Lazy_MainThreadLanguages_Getter() {
-
-
 	assert!(
 		ServiceGraph::ParseAccessorBagKeys::Fn(include_str!(
 		"../../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"
 	)).iter().any(|Key| Key == "MainThreadLanguages"),
+
 		"CELExposeAccessor's `get MainThreadLanguages()` getter must count as a populated __CEL_SERVICES__ key"
 	);
 }
 
 #[test]
 fn Accessor_Resolves_List_Distinct_Decorators() {
-
 	assert_eq!(
-		ServiceGraph::ParseAccessorResolves::Fn("Resolve(InstantiationService, IFileService); Resolve( InstantiationService, IFileService ); Resolve(InstantiationService, IProductService,);"),
+		ServiceGraph::ParseAccessorResolves::Fn(
+			"Resolve(InstantiationService, IFileService); Resolve( InstantiationService, IFileService ); Resolve(InstantiationService, IProductService,);"
+		),
 		vec!["IFileService", "IProductService"]
 	);
 }
@@ -631,19 +632,18 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 		},
 	];
 
-
 	assert_eq!(
 		ServiceGraph::DisabledImpact::Fn(
-		&Graph,
-		&[
-			String::from(
-				"workbench/contrib/issue/browser/issue.contribution.js",
-			),
-			String::from(
-				"workbench/contrib/update/browser/update.contribution.js",
-			),
-		],
-	),
+			&Graph,
+			&[
+				String::from(
+					"workbench/contrib/issue/browser/issue.contribution.js",
+				),
+				String::from(
+					"workbench/contrib/update/browser/update.contribution.js",
+				),
+			],
+		),
 		vec![ServiceGraph::DisabledImpactEntry::Struct {
 			service:String::from("workbenchIssueService"),
 
@@ -838,70 +838,73 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 
 #[test]
 fn Profile_Reachability_Filters_Unused_Services_By_Side() {
+	let Result = Result_With(
+		ServiceGraph::Analysis::Struct {
+			Unused:vec![
+				ServiceGraph::Model::UnusedService {
+					id:String::from("browserOnly"),
 
+					symbol:String::from("IBrowserOnly"),
 
-	let Result = Result_With(ServiceGraph::Analysis::Struct {
-		Unused: vec![
-		ServiceGraph::Model::UnusedService {
-			id:String::from("browserOnly"),
+					module:String::from("m1"),
 
-			symbol:String::from("IBrowserOnly"),
+					side:String::from("browser"),
 
-			module:String::from("m1"),
+					registrations:vec![
+						ServiceGraph::Model::UnusedRegistration {
+							registrant:String::from("r1"),
 
-			side:String::from("browser"),
+							mode:String::from("Delayed"),
 
-			registrations:vec![ServiceGraph::Model::UnusedRegistration {
-				registrant:String::from("r1"),
+							kind:String::from("registerSingleton"),
+						},
+					],
+				},
+				ServiceGraph::Model::UnusedService {
+					id:String::from("nodeOnly"),
 
-				mode:String::from("Delayed"),
+					symbol:String::from("INodeOnly"),
 
-				kind:String::from("registerSingleton"),
-			}],
+					module:String::from("m2"),
+
+					side:String::from("node"),
+
+					registrations:Vec::new(),
+				},
+				ServiceGraph::Model::UnusedService {
+					id:String::from("bothSides"),
+
+					symbol:String::from("IBothSides"),
+
+					module:String::from("m3"),
+
+					side:String::from("both"),
+
+					registrations:Vec::new(),
+				},
+				ServiceGraph::Model::UnusedService {
+					id:String::from("unknownSide"),
+
+					symbol:String::from("IUnknownSide"),
+
+					module:String::from("m4"),
+
+					side:String::from("unknown"),
+
+					registrations:Vec::new(),
+				},
+			],
+
+			DynamicOnly:Vec::new(),
+
+			DuplicateIDs:Vec::new(),
+
+			DuplicateSymbols:Vec::new(),
+
+			MultiRegistrant:Vec::new(),
 		},
-		ServiceGraph::Model::UnusedService {
-			id:String::from("nodeOnly"),
-
-			symbol:String::from("INodeOnly"),
-
-			module:String::from("m2"),
-
-			side:String::from("node"),
-
-			registrations:Vec::new(),
-		},
-		ServiceGraph::Model::UnusedService {
-			id:String::from("bothSides"),
-
-			symbol:String::from("IBothSides"),
-
-			module:String::from("m3"),
-
-			side:String::from("both"),
-
-			registrations:Vec::new(),
-		},
-		ServiceGraph::Model::UnusedService {
-			id:String::from("unknownSide"),
-
-			symbol:String::from("IUnknownSide"),
-
-			module:String::from("m4"),
-
-			side:String::from("unknown"),
-
-			registrations:Vec::new(),
-		},
-	],
-
-		DynamicOnly:Vec::new(),
-
-		DuplicateIDs:Vec::new(),
-
-		DuplicateSymbols:Vec::new(),
-
-		MultiRegistrant:Vec::new(),
-	}, Empty_Graph());
+		Empty_Graph(),
+	);
 
 	let Browser = ServiceGraph::ProfileReachability::Fn(
 		&Result,
@@ -924,19 +927,19 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 
 	assert!(Browser.disabledImpact.is_empty());
 
-
 	assert_eq!(
 		ServiceGraph::ProfileReachability::Fn(
-		&Result,
-		&ServiceGraph::Profile::Struct {
-			ReachableSides:vec![String::from("node")],
-			DisabledModules:Vec::new(),
-			IncludeUnknown:true,
-		},
-	).pruneCandidates
-			.iter()
-			.map(|Candidate| Candidate.id.clone())
-			.collect::<Vec<_>>(),
+			&Result,
+			&ServiceGraph::Profile::Struct {
+				ReachableSides:vec![String::from("node")],
+				DisabledModules:Vec::new(),
+				IncludeUnknown:true,
+			},
+		)
+		.pruneCandidates
+		.iter()
+		.map(|Candidate| Candidate.id.clone())
+		.collect::<Vec<_>>(),
 		vec!["nodeOnly", "bothSides", "unknownSide"]
 	);
 }

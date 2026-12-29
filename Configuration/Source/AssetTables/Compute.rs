@@ -188,13 +188,13 @@ pub fn Localize_Label(
 
 	NLS:Option<&serde_json::Value>,
 ) -> String {
-
 	if Raw.len() > 2
 		&& Raw.starts_with('%')
 		&& Raw.ends_with('%')
 		&& Raw[1..Raw.len() - 1]
 			.chars()
-			.all(|Each| Each != '\n' && Each != '\r') {
+			.all(|Each| Each != '\n' && Each != '\r')
+	{
 		let Key = &Raw[1..Raw.len() - 1];
 
 		if let Some(Value) =
@@ -403,7 +403,6 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 				Subject:Some(Icon.Key.clone()),
 			});
 		}
-
 
 		if !Assets.iter().any(|Asset| {
 			Asset.Path == Icon.Source

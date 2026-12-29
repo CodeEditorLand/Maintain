@@ -17,6 +17,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 /// The generation registry check over an explicit ledger view.
 pub fn Check(
 	LandRoot:&Path,
+
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<(), String> {
 	if Ledger.Schema != "Land.Generation/1" {
@@ -26,10 +27,8 @@ pub fn Check(
 		));
 	}
 
-	let mut Owners:BBTreeMap<
-		&str,
-		&crate::Registry::Ledger::Owner::Struct,
-	> = BBTreeMap::new();
+	let mut Owners:BBTreeMap<&str, &crate::Registry::Ledger::Owner::Struct> =
+		BBTreeMap::new();
 
 	for Owner in &Ledger.Owners {
 		if Owner.Name.is_empty() {

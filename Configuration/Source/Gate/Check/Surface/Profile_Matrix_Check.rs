@@ -76,7 +76,6 @@ pub fn Fn() -> Result<(), String> {
 
 	let Rest_Features = Features_Of(&LandRoot.join("Element/Rest/Cargo.toml"))?;
 
-
 	let Rest_Names:std::collections::BTreeSet<String> =
 		Rest_Features.keys().cloned().collect();
 
@@ -143,7 +142,6 @@ pub fn Fn() -> Result<(), String> {
 			)
 			.map_err(|Each| Each.to_string())?;
 
-
 		if Server_Shell != matches!(Descriptor.Shell, "Browser" | "Node") {
 			Findings.push(format!(
 				"profile {} (preset {}): descriptor Shell `{}` disagrees \
@@ -159,7 +157,6 @@ pub fn Fn() -> Result<(), String> {
 	// ---- 4. Tauri capability/plugin facts from their existing owners ------
 
 	let Surface = crate::Tools::TauriSurface::ValidateRepository(&LandRoot);
-
 
 	let Tauri_Config = crate::Validate::Check::Tauri_Config::Run(
 		&crate::Validate::Options::Struct {
@@ -179,7 +176,6 @@ pub fn Fn() -> Result<(), String> {
 		.map(|Each| format!("{}: {}", Each.Check, Each.Detail))
 		.collect();
 
-
 	Findings.extend(
 		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_All_Host_Facts(
 			Descriptors,
@@ -190,7 +186,9 @@ pub fn Fn() -> Result<(), String> {
 		.iter()
 		.filter(|Error| {
 			Error.starts_with(crate::Tools::TauriSurface::CAPABILITIES_DIR)
+
 				|| Error.starts_with(crate::Tools::TauriSurface::PERMISSIONS)
+
 				|| Error.starts_with(
 					crate::Tools::TauriSurface::PROFILE_PERMISSIONS_DIR,
 				)
@@ -296,16 +294,18 @@ fn Features_Of(At:&Path) -> Result<BTreeMap<String, Vec<String>>, String> {
 	Ok(Table
 		.iter()
 		.map(|(Name, Value)| {
-
-			(Name.clone(), Value
-				.as_array()
-				.map(|Each| {
-					Each.iter()
-						.filter_map(toml::Value::as_str)
-						.map(str::to_string)
-						.collect()
-				})
-				.unwrap_or_default())
+			(
+				Name.clone(),
+				Value
+					.as_array()
+					.map(|Each| {
+						Each.iter()
+							.filter_map(toml::Value::as_str)
+							.map(str::to_string)
+							.collect()
+					})
+					.unwrap_or_default(),
+			)
 		})
 		.collect())
 }

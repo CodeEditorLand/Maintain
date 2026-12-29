@@ -222,83 +222,85 @@ fn Side_Effect_Of(
 
 	let Lower = Bare_Method(Method).to_ascii_lowercase();
 
-
-
-
-
 	if [
 		"get", "list", "search", "resolve", "compute", "count", "fetch",
 		"stat", "read", "check", "is", "has", "find", "query", "select",
 		"report", "provide", "tokens", "fileis", "as", "custom", "validate",
 		"trystart", "load", "lookup",
-	].iter().any(|Prefix| Lower.starts_with(Prefix)) && ![
-		"register",
-		"unregister",
-		"update",
-		"set",
-		"dispose",
-		"delete",
-		"remove",
-		"save",
-		"open",
-		"close",
-		"show",
-		"hide",
-		"reveal",
-		"create",
-		"execute",
-		"start",
-		"stop",
-		"run",
-		"write",
-		"copy",
-		"rename",
-		"mkdir",
-		"postmessage",
-		"send",
-		"fire",
-		"apply",
-		"tryapply",
-		"tryset",
-		"tryshow",
-		"tryhide",
-		"tryreveal",
-		"tryinsert",
-		"trycreate",
-		"tryopen",
-		"trysave",
-		"change",
-		"splice",
-		"add",
-		"append",
-		"publish",
-		"handle",
-		"complete",
-		"terminate",
-		"acquire",
-		"release",
-		"transfer",
-		"prompt",
-		"wait",
-		"fork",
-		"request",
-		"ensure",
-		"activate",
-		"deactivate",
-		"initialize",
-		"finish",
-		"mark",
-		"subscribe",
-		"unsubscribe",
-		"reconcile",
-		"disable",
-		"enable",
-		"edit",
-		"move",
-		"swap",
-		"split",
-		"join",
-	].iter().any(|Prefix| Lower.starts_with(Prefix)) {
+	]
+	.iter()
+	.any(|Prefix| Lower.starts_with(Prefix))
+		&& ![
+			"register",
+			"unregister",
+			"update",
+			"set",
+			"dispose",
+			"delete",
+			"remove",
+			"save",
+			"open",
+			"close",
+			"show",
+			"hide",
+			"reveal",
+			"create",
+			"execute",
+			"start",
+			"stop",
+			"run",
+			"write",
+			"copy",
+			"rename",
+			"mkdir",
+			"postmessage",
+			"send",
+			"fire",
+			"apply",
+			"tryapply",
+			"tryset",
+			"tryshow",
+			"tryhide",
+			"tryreveal",
+			"tryinsert",
+			"trycreate",
+			"tryopen",
+			"trysave",
+			"change",
+			"splice",
+			"add",
+			"append",
+			"publish",
+			"handle",
+			"complete",
+			"terminate",
+			"acquire",
+			"release",
+			"transfer",
+			"prompt",
+			"wait",
+			"fork",
+			"request",
+			"ensure",
+			"activate",
+			"deactivate",
+			"initialize",
+			"finish",
+			"mark",
+			"subscribe",
+			"unsubscribe",
+			"reconcile",
+			"disable",
+			"enable",
+			"edit",
+			"move",
+			"swap",
+			"split",
+			"join",
+		]
+		.iter()
+		.any(|Prefix| Lower.starts_with(Prefix))
+	{
 		return "None".to_string();
 	}
 
@@ -526,8 +528,9 @@ fn Validate_Contract(Key:&str, Row:&Value, Errors:&mut Vec<String>) {
 		));
 	}
 
-
-	if (EventForwarding == "RefreshRoute") != Row.get("Refresh").map(|Each| !Each.is_null()).unwrap_or(false) {
+	if (EventForwarding == "RefreshRoute")
+		!= Row.get("Refresh").map(|Each| !Each.is_null()).unwrap_or(false)
+	{
 		Errors.push(format!(
 			"contract for {Key}: Refresh must be present exactly when EventForwarding is RefreshRoute"
 		));
@@ -799,7 +802,6 @@ fn Render(
 			continue;
 		}
 
-
 		if Row.Reason.is_empty() {
 			Errors.push(format!(
 				"Ownership.Exceptions.{Key}: exception needs a Reason"
@@ -918,7 +920,6 @@ fn Render(
 
 			continue;
 		}
-
 
 		if Contract.Reason.is_empty() {
 			Errors.push(format!(
@@ -1345,8 +1346,9 @@ fn Render(
 
 	// --- legacy payload aliases: derived at load from the aliased row ------
 	for (MethodKey, AliasOf) in &Legacy_Payload_Aliases {
-
-		if Rows.get(AliasOf.as_str()).and_then(|Row| Row.get("Payload")) != PayloadByMethod.get(MethodKey) {
+		if Rows.get(AliasOf.as_str()).and_then(|Row| Row.get("Payload"))
+			!= PayloadByMethod.get(MethodKey)
+		{
 			Errors.push(format!(
 				"PayloadShapes.{MethodKey}: legacy payload alias {AliasOf} does not match the aliased MainThreadMethodRow payload"
 			));
@@ -1382,7 +1384,6 @@ fn Render(
 			Method_Rows.iter().map(|Row| Str(Row, "Shape")).collect();
 
 		let Ambiguous = Method_Rows.len() > 1;
-
 
 		let (
 			Owner,
@@ -1425,7 +1426,6 @@ fn Render(
 			};
 
 			let Origin = Policy_Row.Origin.to_string();
-
 
 			if Owners.len() > 1 && Owner != "Split" {
 				Errors.push(format!(
@@ -1559,7 +1559,6 @@ fn Render(
 				.unwrap_or_else(|| "None".to_string());
 
 			let Guard = Guard_Of(&Owner);
-
 
 			let Reason = if Method_Rows.len() == 1 {
 				Str(Method_Rows[0], "Reason")
@@ -1704,7 +1703,6 @@ fn Render(
 		}
 	}
 
-
 	let Authored_Ownership_Count = Ownership_Exceptions.len()
 		+ Refresh_Routes.len()
 		+ Raw_Method_Contracts.len();
@@ -1781,38 +1779,66 @@ fn Render(
 
 	let ParameterShapesLine = [
 		"export const MainThreadParameterShapes: Readonly<Record<string, readonly MainThreadParameterShape[]>> =",
+
 		"\tObject.fromEntries(",
+
 		"\t\tObject.entries(MainThreadMethodRows).map(",
+
 		"\t\t\t([Key, Row]): [string, readonly MainThreadParameterShape[]] => [Key, Row.Parameters],",
+
 		"\t\t),",
+
 		"\t);",
 	]
 	.join("\n");
 
 	let PayloadLine = [
 		"const MainThreadPayloadMethods = new Set<string>();",
+
 		"",
+
 		"const MainThreadPayloadEntries: Array<[string, MainThreadPayloadMapping]> = [];",
+
 		"",
+
 		"for (const Row of Object.values(MainThreadMethodRows)) {",
+
 		"\tif (MainThreadPayloadMethods.has(Row.Method)) continue;",
+
 		"",
+
 		"\tMainThreadPayloadMethods.add(Row.Method);",
+
 		"",
+
 		"\tMainThreadPayloadEntries.push([Row.Method, Row.Payload]);",
+
 		"}",
+
 		"",
+
 		"for (const [Method, AliasOf] of Object.entries(MainThreadLegacyPayloadAliases)) {",
+
 		"\tconst Row = MainThreadMethodRows[AliasOf];",
+
 		"",
+
 		"\tif (!Row) {",
+
 		"\t\tthrow new Error(`MainThread legacy payload alias ${AliasOf} has no method row`);",
+
 		"\t}",
+
 		"",
+
 		"\tMainThreadPayloadEntries.push([Method, Row.Payload]);",
+
 		"}",
+
 		"",
+
 		"export const MainThreadPayloadByMethod: Readonly<Record<string, MainThreadPayloadMapping>> =",
+
 		"\tObject.fromEntries(MainThreadPayloadEntries);",
 	]
 	.join("\n");
@@ -2127,123 +2153,148 @@ pub fn Derived_Row(
 		vec![Channel.to_string()]
 	};
 
-
 	Store::Derived::Row::Type {
 		Kind:Store::Derived::Kind::Enum::MainThreadProtocol,
 
 		Key:Key.to_string(),
 
-		Values: vec![
-		Column(
-			"Direction",
-			Store::Derived::Value::Enum::Text(Constants::Direction.to_string()),
-		),
-		Column("Request", Store::Derived::Value::Enum::Text(Wire.to_string())),
-		Column(
-			"Response",
-			Store::Derived::Value::Enum::Text(ReturnType.to_string()),
-		),
-		Column(
-			"ParameterShape",
-			Store::Derived::Value::Enum::TextList(ParameterShape),
-		),
-		Column("Owner", Store::Derived::Value::Enum::Text(Owner.to_string())),
-		Column("Policy", Store::Derived::Value::Enum::Text(Reason.to_string())),
-		Column(
-			"Async",
-			Store::Derived::Value::Enum::Flag(Is_Async(
-				ReturnType,
-				ReturnOptionalThenable,
-			)),
-		),
-		Column("Channels", Store::Derived::Value::Enum::TextList(Channels)),
-		Column("Shape", Store::Derived::Value::Enum::Text(Shape.to_string())),
-		Column("Method", Store::Derived::Value::Enum::Text(Method.to_string())),
-		Column("Wire", Store::Derived::Value::Enum::Text(Wire.to_string())),
-		Column(
-			"TypeNames",
-			Store::Derived::Value::Enum::TextList(Fact.ParamTypes.clone()),
-		),
-		Column(
-			"ReturnVoid",
-			Store::Derived::Value::Enum::Flag(Fact.ReturnVoid),
-		),
-		Column("Event", Store::Derived::Value::Enum::Flag(Fact.Event)),
-		Column("Register", Store::Derived::Value::Enum::Flag(Fact.Register)),
-		Column(
-			"Payload",
-			Store::Derived::Value::Enum::Text(Payload_Text(Payload)),
-		),
-		Column(
-			"RawRelay",
-			Store::Derived::Value::Enum::Flag(
-				Contract
-					.get("RawRelay")
-					.and_then(Value::as_bool)
-					.unwrap_or(false),
+		Values:vec![
+			Column(
+				"Direction",
+				Store::Derived::Value::Enum::Text(
+					Constants::Direction.to_string(),
+				),
 			),
-		),
-		Column(
-			"MountainForward",
-			Store::Derived::Value::Enum::Flag(
-				Contract
-					.get("MountainForward")
-					.and_then(Value::as_bool)
-					.unwrap_or(false),
+			Column(
+				"Request",
+				Store::Derived::Value::Enum::Text(Wire.to_string()),
 			),
-		),
-		Column(
-			"StockReply",
-			Store::Derived::Value::Enum::Text(Str(Contract, "StockReply")),
-		),
-		Column(
-			"MountainReply",
-			Store::Derived::Value::Enum::Text(Str(Contract, "MountainReply")),
-		),
-		Column(
-			"RequiresReplyRouting",
-			Store::Derived::Value::Enum::Flag(
-				Contract
-					.get("RequiresReplyRouting")
-					.and_then(Value::as_bool)
-					.unwrap_or(false),
+			Column(
+				"Response",
+				Store::Derived::Value::Enum::Text(ReturnType.to_string()),
 			),
-		),
-		Column(
-			"EventForwarding",
-			Store::Derived::Value::Enum::Text(Str(Contract, "EventForwarding")),
-		),
-		Column(
-			"Refresh",
-			Store::Derived::Value::Enum::Text(Refresh_Text(
-				Contract.get("Refresh"),
-			)),
-		),
-		Column(
-			"SideEffect",
-			Store::Derived::Value::Enum::Text(Str(Contract, "SideEffect")),
-		),
-		Column(
-			"ProviderIdOwner",
-			Store::Derived::Value::Enum::Text(Provider_Text(
-				Contract.get("ProviderIdOwner"),
-			)),
-		),
-		Column(
-			"ObjectKey",
-			Store::Derived::Value::Enum::Text(Str(Contract, "ObjectKey")),
-		),
-		Column(
-			"Guard",
-			Store::Derived::Value::Enum::Text(Guard_Text(
-				Contract.get("Guard"),
-			)),
-		),
-		Column(
-			"Origin",
-			Store::Derived::Value::Enum::Text(Str(Contract, "Origin")),
-		),
-	],
+			Column(
+				"ParameterShape",
+				Store::Derived::Value::Enum::TextList(ParameterShape),
+			),
+			Column(
+				"Owner",
+				Store::Derived::Value::Enum::Text(Owner.to_string()),
+			),
+			Column(
+				"Policy",
+				Store::Derived::Value::Enum::Text(Reason.to_string()),
+			),
+			Column(
+				"Async",
+				Store::Derived::Value::Enum::Flag(Is_Async(
+					ReturnType,
+					ReturnOptionalThenable,
+				)),
+			),
+			Column("Channels", Store::Derived::Value::Enum::TextList(Channels)),
+			Column(
+				"Shape",
+				Store::Derived::Value::Enum::Text(Shape.to_string()),
+			),
+			Column(
+				"Method",
+				Store::Derived::Value::Enum::Text(Method.to_string()),
+			),
+			Column("Wire", Store::Derived::Value::Enum::Text(Wire.to_string())),
+			Column(
+				"TypeNames",
+				Store::Derived::Value::Enum::TextList(Fact.ParamTypes.clone()),
+			),
+			Column(
+				"ReturnVoid",
+				Store::Derived::Value::Enum::Flag(Fact.ReturnVoid),
+			),
+			Column("Event", Store::Derived::Value::Enum::Flag(Fact.Event)),
+			Column(
+				"Register",
+				Store::Derived::Value::Enum::Flag(Fact.Register),
+			),
+			Column(
+				"Payload",
+				Store::Derived::Value::Enum::Text(Payload_Text(Payload)),
+			),
+			Column(
+				"RawRelay",
+				Store::Derived::Value::Enum::Flag(
+					Contract
+						.get("RawRelay")
+						.and_then(Value::as_bool)
+						.unwrap_or(false),
+				),
+			),
+			Column(
+				"MountainForward",
+				Store::Derived::Value::Enum::Flag(
+					Contract
+						.get("MountainForward")
+						.and_then(Value::as_bool)
+						.unwrap_or(false),
+				),
+			),
+			Column(
+				"StockReply",
+				Store::Derived::Value::Enum::Text(Str(Contract, "StockReply")),
+			),
+			Column(
+				"MountainReply",
+				Store::Derived::Value::Enum::Text(Str(
+					Contract,
+					"MountainReply",
+				)),
+			),
+			Column(
+				"RequiresReplyRouting",
+				Store::Derived::Value::Enum::Flag(
+					Contract
+						.get("RequiresReplyRouting")
+						.and_then(Value::as_bool)
+						.unwrap_or(false),
+				),
+			),
+			Column(
+				"EventForwarding",
+				Store::Derived::Value::Enum::Text(Str(
+					Contract,
+					"EventForwarding",
+				)),
+			),
+			Column(
+				"Refresh",
+				Store::Derived::Value::Enum::Text(Refresh_Text(
+					Contract.get("Refresh"),
+				)),
+			),
+			Column(
+				"SideEffect",
+				Store::Derived::Value::Enum::Text(Str(Contract, "SideEffect")),
+			),
+			Column(
+				"ProviderIdOwner",
+				Store::Derived::Value::Enum::Text(Provider_Text(
+					Contract.get("ProviderIdOwner"),
+				)),
+			),
+			Column(
+				"ObjectKey",
+				Store::Derived::Value::Enum::Text(Str(Contract, "ObjectKey")),
+			),
+			Column(
+				"Guard",
+				Store::Derived::Value::Enum::Text(Guard_Text(
+					Contract.get("Guard"),
+				)),
+			),
+			Column(
+				"Origin",
+				Store::Derived::Value::Enum::Text(Str(Contract, "Origin")),
+			),
+		],
 
 		Provenance:Constants::Provenance.to_string(),
 
@@ -2566,9 +2617,10 @@ fn InferStockCustomers(
 fn Json(Value:&Value) -> String {
 	let mut Bytes:Vec<u8> = Vec::new();
 
-
-	let mut Serializer =
-		serde_json::Serializer::with_formatter(&mut Bytes, serde_json::ser::PrettyFormatter::with_indent(b"\t"));
+	let mut Serializer = serde_json::Serializer::with_formatter(
+		&mut Bytes,
+		serde_json::ser::PrettyFormatter::with_indent(b"\t"),
+	);
 
 	if Value.serialize(&mut Serializer).is_err() {
 		return String::new();
@@ -2803,34 +2855,39 @@ mod Tests {
 
 		let Bytes = Store::Derived::Codec::Encode(&Row).expect("encode row");
 
-
-		assert_eq!(Store::Derived::Codec::Decode(&Bytes).expect("decode row"), Row);
+		assert_eq!(
+			Store::Derived::Codec::Decode(&Bytes).expect("decode row"),
+			Row
+		);
 	}
 
 	#[test]
 	fn Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split() {
 		let mut Errors = Vec::new();
 
-
-		Validate_Contract("MainThreadSampleShape/$sample", &json!({
-			"Event": false,
-			"EventForwarding": "None",
-			"Guard": {"Condition": "NativeExtensionHostRPC", "YieldTo": "Stock"},
-			"Method": "$sample",
-			"MountainForward": true,
-			"MountainReply": "RelayResult",
-			"ObjectKey": "sample",
-			"Origin": "ExtHost",
-			"Owner": "StockRenderer",
-			"ProviderIdOwner": null,
-			"RawRelay": true,
-			"Refresh": null,
-			"Register": false,
-			"RequiresReplyRouting": true,
-			"ReturnVoid": false,
-			"SideEffect": "StockOnly",
-			"StockReply": "AwaitRenderer",
-		}), &mut Errors);
+		Validate_Contract(
+			"MainThreadSampleShape/$sample",
+			&json!({
+				"Event": false,
+				"EventForwarding": "None",
+				"Guard": {"Condition": "NativeExtensionHostRPC", "YieldTo": "Stock"},
+				"Method": "$sample",
+				"MountainForward": true,
+				"MountainReply": "RelayResult",
+				"ObjectKey": "sample",
+				"Origin": "ExtHost",
+				"Owner": "StockRenderer",
+				"ProviderIdOwner": null,
+				"RawRelay": true,
+				"Refresh": null,
+				"Register": false,
+				"RequiresReplyRouting": true,
+				"ReturnVoid": false,
+				"SideEffect": "StockOnly",
+				"StockReply": "AwaitRenderer",
+			}),
+			&mut Errors,
+		);
 
 		assert!(Errors.iter().any(|Each| Each.contains(
 			"RawRelay and MountainForward are both true without an explicit non-overlapping side-effect contract"
@@ -2847,26 +2904,29 @@ mod Tests {
 	fn Contract_Rejects_Split_Without_Non_Overlapping_Side_Effect() {
 		let mut Errors = Vec::new();
 
-
-		Validate_Contract("MainThreadSampleShape/$sample", &json!({
-			"Event": false,
-			"EventForwarding": "None",
-			"Guard": null,
-			"Method": "$sample",
-			"MountainForward": true,
-			"MountainReply": "RelayResult",
-			"ObjectKey": "sample",
-			"Origin": "ExtHost",
-			"Owner": "Split",
-			"ProviderIdOwner": null,
-			"RawRelay": true,
-			"Refresh": null,
-			"Register": false,
-			"RequiresReplyRouting": true,
-			"ReturnVoid": false,
-			"SideEffect": "StockOnly",
-			"StockReply": "None",
-		}), &mut Errors);
+		Validate_Contract(
+			"MainThreadSampleShape/$sample",
+			&json!({
+				"Event": false,
+				"EventForwarding": "None",
+				"Guard": null,
+				"Method": "$sample",
+				"MountainForward": true,
+				"MountainReply": "RelayResult",
+				"ObjectKey": "sample",
+				"Origin": "ExtHost",
+				"Owner": "Split",
+				"ProviderIdOwner": null,
+				"RawRelay": true,
+				"Refresh": null,
+				"Register": false,
+				"RequiresReplyRouting": true,
+				"ReturnVoid": false,
+				"SideEffect": "StockOnly",
+				"StockReply": "None",
+			}),
+			&mut Errors,
+		);
 
 		assert!(Errors.iter().any(|Each| {
 			Each.contains(
@@ -2879,27 +2939,30 @@ mod Tests {
 	fn Contract_Accepts_Explicit_Non_Overlapping_Split() {
 		let mut Errors = Vec::new();
 
-
-		Validate_Contract("MainThreadSampleShape/$sample", &json!({
-			"Event": false,
-			"EventForwarding": "None",
-			"Guard": null,
-			"Method": "$sample",
-			"MountainForward": true,
-			"MountainReply": "RelayResult",
-			"ObjectKey": "sample",
-			"Origin": "ExtHost",
-			"Owner": "Split",
-			"ProviderIdOwner": null,
-			"RawRelay": true,
-			"Refresh": null,
-			"Register": false,
-			"RequiresReplyRouting": true,
-			"ReturnType": "Promise<number>",
-			"ReturnVoid": false,
-			"SideEffect": "NonOverlapping",
-			"StockReply": "None",
-		}), &mut Errors);
+		Validate_Contract(
+			"MainThreadSampleShape/$sample",
+			&json!({
+				"Event": false,
+				"EventForwarding": "None",
+				"Guard": null,
+				"Method": "$sample",
+				"MountainForward": true,
+				"MountainReply": "RelayResult",
+				"ObjectKey": "sample",
+				"Origin": "ExtHost",
+				"Owner": "Split",
+				"ProviderIdOwner": null,
+				"RawRelay": true,
+				"Refresh": null,
+				"Register": false,
+				"RequiresReplyRouting": true,
+				"ReturnType": "Promise<number>",
+				"ReturnVoid": false,
+				"SideEffect": "NonOverlapping",
+				"StockReply": "None",
+			}),
+			&mut Errors,
+		);
 
 		assert!(
 			Errors.is_empty(),
@@ -2911,13 +2974,16 @@ mod Tests {
 	fn Contract_Rejects_Missing_Explicit_Contract_Fields() {
 		let mut Errors = Vec::new();
 
-
-		Validate_Contract("MainThreadSampleShape/$sample", &json!({
-			"Event": false,
-			"Method": "$sample",
-			"Owner": "StockRenderer",
-			"ReturnType": "void",
-		}), &mut Errors);
+		Validate_Contract(
+			"MainThreadSampleShape/$sample",
+			&json!({
+				"Event": false,
+				"Method": "$sample",
+				"Owner": "StockRenderer",
+				"ReturnType": "void",
+			}),
+			&mut Errors,
+		);
 
 		assert!(Errors.iter().any(|Each| {
 			Each.contains("RawRelay must be true iff Owner is not Mountain")
@@ -2997,12 +3063,14 @@ mod Tests {
 
 		assert!(!Own.contains(concat!("MainThreadProtocol", ".json")));
 
-
-		assert!(include_str!("../Engine/Run.rs").contains("MainThreadProtocol::Fn::Fn(LandRoot, DryRun)"));
-
+		assert!(
+			include_str!("../Engine/Run.rs")
+				.contains("MainThreadProtocol::Fn::Fn(LandRoot, DryRun)")
+		);
 
 		assert!(
-			include_str!("../../Build/Driver/Derive.rs").contains("Codegen::Engine::All::Fn::Fn(LandRoot, false)")
+			include_str!("../../Build/Driver/Derive.rs")
+				.contains("Codegen::Engine::All::Fn::Fn(LandRoot, false)")
 		);
 	}
 
@@ -3012,6 +3080,7 @@ mod Tests {
 
 		assert!(Own.contains(concat!(
 			"const MainThreadLegacyPayloadAliases: Readonly<Record<string, string>> = {}",
+
 			";"
 		)));
 

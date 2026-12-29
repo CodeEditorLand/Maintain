@@ -363,7 +363,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	for Row in &Inputs {
 		let Relative = Text_At(Some(Row), "Path");
 
-
 		if Text_At(Some(Row), "Kind") == "Glob" || Relative.contains('*') {
 			Glob_Inputs += 1;
 

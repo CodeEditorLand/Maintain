@@ -22,9 +22,11 @@ pub fn Fn(Text:&str) -> Vec<String> {
 		return Vec::new();
 	};
 
-
-	let mut Collector =
-		Collector { Source: crate::ServiceGraph::RustSource::Struct::New(Text), Types:Vec::new(), Calls:Vec::new() };
+	let mut Collector = Collector {
+		Source:crate::ServiceGraph::RustSource::Struct::New(Text),
+		Types:Vec::new(),
+		Calls:Vec::new(),
+	};
 
 	syn::visit::Visit::visit_file(&mut Collector, &File);
 

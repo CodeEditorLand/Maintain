@@ -7,8 +7,8 @@
 //!   directly from the typed `Registry` tables.
 //! - `Fn()`: builds the view from `Registry::{Generation_Schema, Owners,
 //!   Generators, Derivations, Other_Artifacts, Findings, Overlaps,
-//!   Splice_Allow}`; artifacts are ordered by `Artifact_Order`/`Order`. No
-//!   file read and no serde round-trip.
+//!   Splice_Allow}`; artifacts are ordered by `Artifact_Order`/`Order`. No file
+//!   read and no serde round-trip.
 //!
 //! ## Limits
 //!
@@ -73,119 +73,127 @@ pub fn Fn() -> Struct {
 
 		Owners:crate::Registry::Owners()
 			.iter()
-			.map(|Value| Owner::Struct {
-				Name:Value.Name.to_string(),
+			.map(|Value| {
+				Owner::Struct {
+					Name:Value.Name.to_string(),
 
-				Root:Value.Root.to_string(),
+					Root:Value.Root.to_string(),
 
-				Provides:Value
-					.Provides
-					.iter()
-					.map(|Each| (*Each).to_string())
-					.collect(),
+					Provides:Value
+						.Provides
+						.iter()
+						.map(|Each| (*Each).to_string())
+						.collect(),
+				}
 			})
 			.collect(),
 
 		Generators:crate::Registry::Generators()
 			.iter()
-			.map(|Value| Row::Struct {
-				ID:Value.ID.to_string(),
+			.map(|Value| {
+				Row::Struct {
+					ID:Value.ID.to_string(),
 
-				Owner:Value.Owner.to_string(),
+					Owner:Value.Owner.to_string(),
 
-				Producer:Value.Producer.to_string(),
+					Producer:Value.Producer.to_string(),
 
-				Source:Value.Source.to_string(),
+					Source:Value.Source.to_string(),
 
-				Version:Value.Version.to_string(),
+					Version:Value.Version.to_string(),
 
-				Schema:Value.Schema.to_string(),
+					Schema:Value.Schema.to_string(),
 
-				Certificate:Value.Certificate.to_string(),
+					Certificate:Value.Certificate.to_string(),
 
-				Regen:Value.Regen.to_string(),
+					Regen:Value.Regen.to_string(),
 
-				Policy:Value.Policy.to_string(),
+					Policy:Value.Policy.to_string(),
 
-				CertificatePolicy:Value.Certificate_Policy.to_string(),
+					CertificatePolicy:Value.Certificate_Policy.to_string(),
 
-				Status:Value.Status.to_string(),
+					Status:Value.Status.to_string(),
 
-				Model:Value.Model.to_string(),
+					Model:Value.Model.to_string(),
 
-				Inputs:Value
-					.Inputs
-					.iter()
-					.map(|Each| (*Each).to_string())
-					.collect(),
+					Inputs:Value
+						.Inputs
+						.iter()
+						.map(|Each| (*Each).to_string())
+						.collect(),
 
-				Outputs:Value
-					.Outputs
-					.iter()
-					.map(|Each| (*Each).to_string())
-					.collect(),
+					Outputs:Value
+						.Outputs
+						.iter()
+						.map(|Each| (*Each).to_string())
+						.collect(),
 
-				Renderer:Value.Renderer.to_string(),
+					Renderer:Value.Renderer.to_string(),
 
-				Effect:Value.Effect.to_string(),
+					Effect:Value.Effect.to_string(),
 
-				Gate:Value.Gate.to_string(),
+					Gate:Value.Gate.to_string(),
+				}
 			})
 			.collect(),
 
 		Artifacts:Artifacts
 			.into_iter()
-			.map(|(_, Value)| Artifact::Struct {
-				ID:Value.ID.to_string(),
+			.map(|(_, Value)| {
+				Artifact::Struct {
+					ID:Value.ID.to_string(),
 
-				Domain:Value.Domain.to_string(),
+					Domain:Value.Domain.to_string(),
 
-				Producer:Value.Producer.to_string(),
+					Producer:Value.Producer.to_string(),
 
-				Source:Value.Source.to_string(),
+					Source:Value.Source.to_string(),
 
-				Version:Value.Version.to_string(),
+					Version:Value.Version.to_string(),
 
-				Schema:Value.Schema.to_string(),
+					Schema:Value.Schema.to_string(),
 
-				Certificate:Value.Certificate.to_string(),
+					Certificate:Value.Certificate.to_string(),
 
-				Inputs:Value
-					.Inputs
-					.iter()
-					.map(|Each| (*Each).to_string())
-					.collect(),
+					Inputs:Value
+						.Inputs
+						.iter()
+						.map(|Each| (*Each).to_string())
+						.collect(),
 
-				Outputs:Value
-					.Outputs
-					.iter()
-					.map(|Each| (*Each).to_string())
-					.collect(),
+					Outputs:Value
+						.Outputs
+						.iter()
+						.map(|Each| (*Each).to_string())
+						.collect(),
 
-				Regen:Value.Regen.to_string(),
+					Regen:Value.Regen.to_string(),
 
-				Policy:Value.Policy.to_string(),
+					Policy:Value.Policy.to_string(),
 
-				CertificatePolicy:Value.Certificate_Policy.to_string(),
+					CertificatePolicy:Value.Certificate_Policy.to_string(),
 
-				Gate:Value.Gate.to_string(),
+					Gate:Value.Gate.to_string(),
+				}
 			})
 			.collect(),
 
 		Findings:crate::Registry::Findings()
 			.iter()
-			.map(|Value| Finding::Struct {
-				ID:Value.ID.to_string(),
+			.map(|Value| {
+				Finding::Struct {
+					ID:Value.ID.to_string(),
 
-				Mode:Value.Mode.to_string(),
+					Mode:Value.Mode.to_string(),
 
-				Detail:Value.Detail.to_string(),
+					Detail:Value.Detail.to_string(),
 
-				Writers:Value
-					.Writers
-					.iter()
-					.map(|Each| (*Each).to_string())
-					.collect(),
+					Writers:Value
+						.Writers
+						.iter()
+						.map(|Each| (*Each).to_string())
+						.collect(),
+				}
 			})
 			.collect(),
 

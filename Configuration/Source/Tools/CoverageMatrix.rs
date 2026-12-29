@@ -202,51 +202,56 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	let mut Replacements:Vec<(usize, usize, Vec<String>)> = Vec::new();
 
 	if let Some(Table) = &Evaluation.StatusTable {
-
 		Replacements.push((
 			Table.HeaderLine,
 			Table.EndLine,
-			Render(&Table.Header, &Evaluation
-			.Vocabulary
-			.iter()
-			.filter(|Status| {
-				Evaluation.Counts.get(*Status).copied().unwrap_or(0) > 0
-			})
-			.map(|Status| {
-				vec![
-					Status.clone(),
-					Evaluation
-						.Counts
-						.get(Status)
-						.copied()
-						.unwrap_or(0)
-						.to_string(),
-				]
-			})
-			.collect::<Vec<_>>()),
+			Render(
+				&Table.Header,
+				&Evaluation
+					.Vocabulary
+					.iter()
+					.filter(|Status| {
+						Evaluation.Counts.get(*Status).copied().unwrap_or(0) > 0
+					})
+					.map(|Status| {
+						vec![
+							Status.clone(),
+							Evaluation
+								.Counts
+								.get(Status)
+								.copied()
+								.unwrap_or(0)
+								.to_string(),
+						]
+					})
+					.collect::<Vec<_>>(),
+			),
 		));
 	}
 
 	if let Some(Table) = &Evaluation.NamespaceTable {
-
 		Replacements.push((
 			Table.HeaderLine,
 			Table.EndLine,
-			Render(&Table.Header, &Evaluation
-			.Groups
-			.iter()
-			.map(|Group| {
-				let Expected = GroupCounts(Group, &Evaluation.Vocabulary);
+			Render(
+				&Table.Header,
+				&Evaluation
+					.Groups
+					.iter()
+					.map(|Group| {
+						let Expected =
+							GroupCounts(Group, &Evaluation.Vocabulary);
 
-				vec![
-					Group.Display.clone(),
-					Expected.Operations.to_string(),
-					Expected.Working.to_string(),
-					Expected.Limits.to_string(),
-					Expected.Partial.to_string(),
-				]
-			})
-			.collect::<Vec<_>>()),
+						vec![
+							Group.Display.clone(),
+							Expected.Operations.to_string(),
+							Expected.Working.to_string(),
+							Expected.Limits.to_string(),
+							Expected.Partial.to_string(),
+						]
+					})
+					.collect::<Vec<_>>(),
+			),
 		));
 	}
 
@@ -558,7 +563,6 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			Listed.remove(&Group.Key);
 		}
 
-
 		for Key in Listed.keys().cloned().collect::<Vec<_>>() {
 			Evaluation.Drifts.push(format!(
 				"namespace table: group `{Key}` has no section in section 1"
@@ -575,8 +579,9 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			if let Some(Capture) = TotalPattern.captures(&Lines[Index]) {
 				Evaluation.TotalLine = Some(Index);
 
-
-				if Capture[1].parse::<usize>().unwrap_or(usize::MAX) != Evaluation.Total {
+				if Capture[1].parse::<usize>().unwrap_or(usize::MAX)
+					!= Evaluation.Total
+				{
 					Evaluation.Drifts.push(format!(
 						"summary prose: lists {} operations, section 1 has {}",
 						&Capture[1], Evaluation.Total

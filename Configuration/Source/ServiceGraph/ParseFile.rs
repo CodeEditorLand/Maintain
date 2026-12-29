@@ -338,7 +338,6 @@ fn ModeOf(
 fn IsCollection(
 	Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
 ) -> bool {
-
 	matches!((match Object {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) => {
 			Some(Ident.name.as_str())

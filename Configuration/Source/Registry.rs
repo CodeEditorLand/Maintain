@@ -14,8 +14,8 @@
 //! - `Other_Artifacts`: declared artifact families that are not catalog domains
 //!   (`Maintain.Template`, `Rest.Fact.TauriConfig`) kept in ledger order.
 //! - `Ledger`: the owned in-memory generation-ledger view built from these
-//!   tables (no JSON round-trip); `Projection` renders the same tables as
-//!   typed `Store::Derived::Kind::GenerationRegistry` rows for cross-Element
+//!   tables (no JSON round-trip); `Projection` renders the same tables as typed
+//!   `Store::Derived::Kind::GenerationRegistry` rows for cross-Element
 //!   consumers such as Exchange.
 //! - `Codegen_Verbs`: every `Codegen::Engine::Verb::Enum` spelling with its
 //!   clap help description, enum order, build-operation order (or explicit
@@ -25,8 +25,8 @@
 //! - `Cli_Verbs`: the registry-backed CLI verbs derived from `Codegen`,
 //!   `Derivations` and the `Verb` of each derivation row.
 //! - `Ledger_Findings(Root)`: fails on any missing, duplicate, unexpected or
-//!   drifted row/section between the published `DerivedGenerationRegistry`
-//!   rows and these typed tables (no JSON round-trip).
+//!   drifted row/section between the published `DerivedGenerationRegistry` rows
+//!   and these typed tables (no JSON round-trip).
 //! - `Validate()`: structural and cross-table checks (duplicates, empty
 //!   columns, policy vs outputs, certificate in outputs, codegen verb links,
 //!   operation/enum order, gate resolution, behavior domain id/version).
@@ -2058,9 +2058,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Project.rs",
 			],
 
-			Outputs:&[
-				"Element/Common/TypeScript/Generated/PathLayout.ts",
-			],
+			Outputs:&["Element/Common/TypeScript/Generated/PathLayout.ts"],
 
 			Renderer:"Raw",
 
@@ -3291,9 +3289,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					".config/land/generated",
 				],
 
-				Outputs:&[
-					".config/land/generated/ownership/Ownership.toml",
-				],
+				Outputs:&[".config/land/generated/ownership/Ownership.toml"],
 
 				Regen:"cargo run -q -p Maintain -- Ownership",
 
@@ -5100,16 +5096,8 @@ fn Compare_Generator(
 		("Policy", Expected.Policy.to_string(), Recorded.Policy.clone()),
 		("Status", Expected.Status.to_string(), Recorded.Status.clone()),
 		("Model", Expected.Model.to_string(), Recorded.Model.clone()),
-		(
-			"Inputs",
-			Expected.Inputs.join(", "),
-			Recorded.Inputs.join(", "),
-		),
-		(
-			"Outputs",
-			Expected.Outputs.join(", "),
-			Recorded.Outputs.join(", "),
-		),
+		("Inputs", Expected.Inputs.join(", "), Recorded.Inputs.join(", ")),
+		("Outputs", Expected.Outputs.join(", "), Recorded.Outputs.join(", ")),
 		("Renderer", Expected.Renderer.to_string(), Recorded.Renderer.clone()),
 		("Effect", Expected.Effect.to_string(), Recorded.Effect.clone()),
 		("Gate", Expected.Gate.to_string(), Recorded.Gate.clone()),
@@ -5156,16 +5144,8 @@ fn Compare_Artifact(
 		("Regen", Expected.Regen.to_string(), Recorded.Regen.clone()),
 		("Policy", Expected.Policy.to_string(), Recorded.Policy.clone()),
 		("Gate", Expected.Gate.to_string(), Recorded.Gate.clone()),
-		(
-			"Inputs",
-			Expected.Inputs.join(", "),
-			Recorded.Inputs.join(", "),
-		),
-		(
-			"Outputs",
-			Expected.Outputs.join(", "),
-			Recorded.Outputs.join(", "),
-		),
+		("Inputs", Expected.Inputs.join(", "), Recorded.Inputs.join(", ")),
+		("Outputs", Expected.Outputs.join(", "), Recorded.Outputs.join(", ")),
 	] {
 		if Actual_Value != Expected_Value {
 			Push(
@@ -5207,16 +5187,8 @@ fn Compare_Artifact_Projection(
 		("Regen", Row.Regen.to_string(), Recorded.Regen.clone()),
 		("Policy", Row.Policy.to_string(), Recorded.Policy.clone()),
 		("Gate", Row.Gate.to_string(), Recorded.Gate.clone()),
-		(
-			"Inputs",
-			Row.Inputs.join(", "),
-			Recorded.Inputs.join(", "),
-		),
-		(
-			"Outputs",
-			Row.Outputs.join(", "),
-			Recorded.Outputs.join(", "),
-		),
+		("Inputs", Row.Inputs.join(", "), Recorded.Inputs.join(", ")),
+		("Outputs", Row.Outputs.join(", "), Recorded.Outputs.join(", ")),
 	] {
 		if Actual != Expected {
 			Push(
@@ -5253,21 +5225,25 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 		);
 	}
 
+	if Ledger.Owners != {
+		let Eliminated:Vec<crate::Registry::Ledger::Owner::Struct> = Owners()
+			.iter()
+			.map(|Row| {
+				crate::Registry::Ledger::Owner::Struct {
+					Name:Row.Name.to_string(),
 
-	if Ledger.Owners != { let Eliminated: Vec<crate::Registry::Ledger::Owner::Struct> = Owners()
-		.iter()
-		.map(|Row| crate::Registry::Ledger::Owner::Struct {
-			Name:Row.Name.to_string(),
+					Root:Row.Root.to_string(),
 
-			Root:Row.Root.to_string(),
-
-			Provides:Row
-				.Provides
-				.iter()
-				.map(|Each| (*Each).to_string())
-				.collect(),
-		})
-		.collect(); Eliminated } {
+					Provides:Row
+						.Provides
+						.iter()
+						.map(|Each| (*Each).to_string())
+						.collect(),
+				}
+			})
+			.collect();
+		Eliminated
+	} {
 		Push(
 			&mut Findings,
 			"LedgerSectionDrift",
@@ -5279,23 +5255,28 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 		);
 	}
 
+	if Ledger.Findings != {
+		let Eliminated:Vec<crate::Registry::Ledger::Finding::Struct> =
+			crate::Registry::Findings()
+				.iter()
+				.map(|Row| {
+					crate::Registry::Ledger::Finding::Struct {
+						ID:Row.ID.to_string(),
 
-	if Ledger.Findings != { let Eliminated: Vec<crate::Registry::Ledger::Finding::Struct> = crate::Registry::Findings()
-			.iter()
-			.map(|Row| crate::Registry::Ledger::Finding::Struct {
-				ID:Row.ID.to_string(),
+						Mode:Row.Mode.to_string(),
 
-				Mode:Row.Mode.to_string(),
+						Detail:Row.Detail.to_string(),
 
-				Detail:Row.Detail.to_string(),
-
-				Writers:Row
-					.Writers
-					.iter()
-					.map(|Each| (*Each).to_string())
-					.collect(),
-			})
-			.collect(); Eliminated } {
+						Writers:Row
+							.Writers
+							.iter()
+							.map(|Each| (*Each).to_string())
+							.collect(),
+					}
+				})
+				.collect();
+		Eliminated
+	} {
 		Push(
 			&mut Findings,
 			"LedgerSectionDrift",
@@ -5307,8 +5288,11 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 		);
 	}
 
-
-	if Ledger.Overlaps != { let Eliminated: Vec<String> = Overlaps().iter().map(|Each| (*Each).to_string()).collect(); Eliminated } {
+	if Ledger.Overlaps != {
+		let Eliminated:Vec<String> =
+			Overlaps().iter().map(|Each| (*Each).to_string()).collect();
+		Eliminated
+	} {
 		Push(
 			&mut Findings,
 			"LedgerSectionDrift",
@@ -5320,8 +5304,11 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 		);
 	}
 
-
-	if Ledger.SpliceAllow != { let Eliminated: Vec<String> = Splice_Allow().iter().map(|Each| (*Each).to_string()).collect(); Eliminated } {
+	if Ledger.SpliceAllow != {
+		let Eliminated:Vec<String> =
+			Splice_Allow().iter().map(|Each| (*Each).to_string()).collect();
+		Eliminated
+	} {
 		Push(
 			&mut Findings,
 			"LedgerSectionDrift",
@@ -5358,27 +5345,31 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 			.collect();
 
 		match Matches.len() {
-			0 => Push(
-				&mut Findings,
-				"LedgerRowMissing",
-				format!(
-					"generation ledger Generators has no row for registry generator `{}`",
-					Row.ID
-				),
-				Some(Row.ID),
-			),
+			0 => {
+				Push(
+					&mut Findings,
+					"LedgerRowMissing",
+					format!(
+						"generation ledger Generators has no row for registry generator `{}`",
+						Row.ID
+					),
+					Some(Row.ID),
+				)
+			},
 
 			1 => Compare_Generator(&mut Findings, Matches[0], Row, Row.ID),
 
-			Count => Push(
-				&mut Findings,
-				"LedgerRowDuplicate",
-				format!(
-					"generation ledger declares generator `{}` {Count} times; registry requires exactly one row",
-					Row.ID
-				),
-				Some(Row.ID),
-			),
+			Count => {
+				Push(
+					&mut Findings,
+					"LedgerRowDuplicate",
+					format!(
+						"generation ledger declares generator `{}` {Count} times; registry requires exactly one row",
+						Row.ID
+					),
+					Some(Row.ID),
+				)
+			},
 		}
 	}
 
@@ -5407,31 +5398,37 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 				.collect();
 
 			match Matches.len() {
-				0 => Push(
-					&mut Findings,
-					"LedgerRowMissing",
-					format!(
-						"generation ledger Generators has no row for catalog domain `{}` (ledger id `{}`)",
-						Row.ID, Row.Ledger.ID
-					),
-					Some(Row.ID),
-				),
+				0 => {
+					Push(
+						&mut Findings,
+						"LedgerRowMissing",
+						format!(
+							"generation ledger Generators has no row for catalog domain `{}` (ledger id `{}`)",
+							Row.ID, Row.Ledger.ID
+						),
+						Some(Row.ID),
+					)
+				},
 
-				1 => Compare_Artifact_Projection(
-					&mut Findings,
-					Matches[0],
-					&Row.Ledger,
-				),
+				1 => {
+					Compare_Artifact_Projection(
+						&mut Findings,
+						Matches[0],
+						&Row.Ledger,
+					)
+				},
 
-				Count => Push(
-					&mut Findings,
-					"LedgerRowDuplicate",
-					format!(
-						"generation ledger declares `{}` {Count} times; catalog domain `{}` requires exactly one row",
-						Row.Ledger.ID, Row.ID
-					),
-					Some(Row.ID),
-				),
+				Count => {
+					Push(
+						&mut Findings,
+						"LedgerRowDuplicate",
+						format!(
+							"generation ledger declares `{}` {Count} times; catalog domain `{}` requires exactly one row",
+							Row.Ledger.ID, Row.ID
+						),
+						Some(Row.ID),
+					)
+				},
 			}
 
 			continue;
@@ -5446,32 +5443,38 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 			.collect();
 
 		match Matches.len() {
-			0 => Push(
-				&mut Findings,
-				"LedgerRowMissing",
-				format!(
-					"generation ledger Artifacts has no row for catalog domain `{}` (ledger id `{}`)",
-					Row.ID, Row.Ledger.ID
-				),
-				Some(Row.ID),
-			),
+			0 => {
+				Push(
+					&mut Findings,
+					"LedgerRowMissing",
+					format!(
+						"generation ledger Artifacts has no row for catalog domain `{}` (ledger id `{}`)",
+						Row.ID, Row.Ledger.ID
+					),
+					Some(Row.ID),
+				)
+			},
 
-			1 => Compare_Artifact(
-				&mut Findings,
-				Matches[0],
-				&Row.Ledger,
-				Row.Ledger.ID,
-			),
+			1 => {
+				Compare_Artifact(
+					&mut Findings,
+					Matches[0],
+					&Row.Ledger,
+					Row.Ledger.ID,
+				)
+			},
 
-			Count => Push(
-				&mut Findings,
-				"LedgerRowDuplicate",
-				format!(
-					"generation ledger declares `{}` {Count} times; catalog domain `{}` requires exactly one row",
-					Row.Ledger.ID, Row.ID
-				),
-				Some(Row.ID),
-			),
+			Count => {
+				Push(
+					&mut Findings,
+					"LedgerRowDuplicate",
+					format!(
+						"generation ledger declares `{}` {Count} times; catalog domain `{}` requires exactly one row",
+						Row.Ledger.ID, Row.ID
+					),
+					Some(Row.ID),
+				)
+			},
 		}
 	}
 
@@ -5485,32 +5488,38 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 			.collect();
 
 		match Matches.len() {
-			0 => Push(
-				&mut Findings,
-				"LedgerRowMissing",
-				format!(
-					"generation ledger Artifacts has no row for declared artifact `{}`",
-					Each.Ledger.ID
-				),
-				Some(Each.Ledger.ID),
-			),
+			0 => {
+				Push(
+					&mut Findings,
+					"LedgerRowMissing",
+					format!(
+						"generation ledger Artifacts has no row for declared artifact `{}`",
+						Each.Ledger.ID
+					),
+					Some(Each.Ledger.ID),
+				)
+			},
 
-			1 => Compare_Artifact(
-				&mut Findings,
-				Matches[0],
-				&Each.Ledger,
-				Each.Ledger.ID,
-			),
+			1 => {
+				Compare_Artifact(
+					&mut Findings,
+					Matches[0],
+					&Each.Ledger,
+					Each.Ledger.ID,
+				)
+			},
 
-			Count => Push(
-				&mut Findings,
-				"LedgerRowDuplicate",
-				format!(
-					"generation ledger declares `{}` {Count} times; registry requires exactly one row",
-					Each.Ledger.ID
-				),
-				Some(Each.Ledger.ID),
-			),
+			Count => {
+				Push(
+					&mut Findings,
+					"LedgerRowDuplicate",
+					format!(
+						"generation ledger declares `{}` {Count} times; registry requires exactly one row",
+						Each.Ledger.ID
+					),
+					Some(Each.Ledger.ID),
+				)
+			},
 		}
 	}
 
@@ -5537,7 +5546,8 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 	let mut Findings:Vec<Finding> = Vec::new();
 
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if !Store_Path.is_file() {
 		Push(
@@ -6160,11 +6170,10 @@ pub fn Validate() -> Vec<Finding> {
 	for Row in Derivations() {
 		let Gate = Row.Ledger.Gate;
 
-
 		if !(Seen_Gates.contains(Gate)
 			|| Seen_Validators.contains(Gate)
 			|| (Gate_Source.contains(&format!("\"{Gate}\""))
-			|| Derivation_Gate_Source.contains(&format!("\"{Gate}\""))))
+				|| Derivation_Gate_Source.contains(&format!("\"{Gate}\""))))
 		{
 			Push(
 				&mut Findings,

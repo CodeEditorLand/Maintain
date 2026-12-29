@@ -213,7 +213,6 @@ fn Prepared(
 		false => None,
 	};
 
-
 	let super::Derive::Derived {
 		Plan,
 
@@ -247,8 +246,12 @@ fn Prepared(
 	};
 
 	if Options.Write {
-
-		super::Rows::Publish_Derived(Root, &Plan, &State, &super::JSON::SHA256(&Texts.Plan))?;
+		super::Rows::Publish_Derived(
+			Root,
+			&Plan,
+			&State,
+			&super::JSON::SHA256(&Texts.Plan),
+		)?;
 	}
 
 	let Passed = Invariants.iter().all(|Each| Each.Ok);

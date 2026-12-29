@@ -66,12 +66,10 @@ const fn Probe(
 	Probe_Reference { Scenario, Token, Evidence, Negative_Controls }
 }
 
-const OWNERSHIP_EVIDENCE:&[Evidence_Reference] = &[
-	Evidence(
-		"Land.Ownership/1",
-		".config/land/generated/ownership/Ownership.toml",
-	),
-];
+const OWNERSHIP_EVIDENCE:&[Evidence_Reference] = &[Evidence(
+	"Land.Ownership/1",
+	".config/land/generated/ownership/Ownership.toml",
+)];
 
 const PROBE_EVIDENCE:&[Evidence_Reference] = &[
 	Evidence("land.verification.outcome/1", "<Output stem>.outcomes.json"),

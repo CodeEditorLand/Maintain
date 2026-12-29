@@ -7,8 +7,8 @@
 //!   derived `Project::Model` as `quote!` tokens printed through
 //!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`,
 //!   `CLASSIFIED_COUNT`, the `Classified` row struct with its const `New`
-//!   constructor and `CLASSIFIED` const, the compact borrowed `RAW_ENTRIES`
-//!   and `RAW_CHANNELS` const tables over
+//!   constructor and `CLASSIFIED` const, the compact borrowed `RAW_ENTRIES` and
+//!   `RAW_CHANNELS` const tables over
 //!   `Common::Transport::Manifest::Entry::Compact`, the thin `Entries()` and
 //!   `Channels()` wrappers over the Common compact builder, and `Catalog()`.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model

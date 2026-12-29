@@ -220,7 +220,6 @@ pub(crate) fn Print_Plan(Context:&Plan_Context, Indent:&str) {
 /// Print the table format: the profile header, declared environment/features
 /// and the canonical plan fields.
 fn Print_Table(Context:&Plan_Context, Indent:&str) {
-
 	let Entry = &Context.Entry;
 
 	println!("\nResolved Profile:: {}", (&Context.Plan).Profile.green());

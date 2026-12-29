@@ -59,15 +59,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			))
 		})?;
 
-	Changed |= Hosted::File::WriteChanged::Fn(
-		&TypeScript_At,
-		&TypeScript_Text,
-	)
-	.map_err(|Why| {
-		Enum::Manifest(format!(
-			"environment registry typescript projection: {Why}"
-		))
-	})?;
+	Changed |= Hosted::File::WriteChanged::Fn(&TypeScript_At, &TypeScript_Text)
+		.map_err(|Why| {
+			Enum::Manifest(format!(
+				"environment registry typescript projection: {Why}"
+			))
+		})?;
 
 	Ok(Changed)
 }

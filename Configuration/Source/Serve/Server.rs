@@ -161,12 +161,14 @@ pub fn Match_File(Root:&Path, Pathname:&str) -> Option<PathBuf> {
 	let Clean = Pathname.trim_matches('/');
 
 	if !Clean.is_empty() {
+		if let Some(File) = Resolve::Fn(
+			Root,
+			&Candidate {
+				Base:Base::Host,
 
-		if let Some(File) = Resolve::Fn(Root, &Candidate {
-			Base:Base::Host,
-
-			Relative:format!("{Clean}/index.html"),
-		}) {
+				Relative:format!("{Clean}/index.html"),
+			},
+		) {
 			return Some(File);
 		}
 	}

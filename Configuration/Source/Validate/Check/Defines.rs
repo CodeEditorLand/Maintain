@@ -502,10 +502,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					.strip_prefix("Element/Sky/")
 					.unwrap_or(Relative.as_str());
 
-
 				if !Sky_Build_Time_Prefixes
 					.iter()
-					.any(|Prefix| Relative_To_Tree.starts_with(Prefix)) {
+					.any(|Prefix| Relative_To_Tree.starts_with(Prefix))
+				{
 					match Parse::Extract_Process_Env(&Parse_Text, &Parse_Path) {
 						Ok(Offsets) => {
 							for Offset in Offsets {
@@ -655,12 +655,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					for Offset in Offsets {
 						Tier_Reads += 1;
 
-
-
-
-						if !Masked.as_bytes().get(Offset.saturating_sub(500)..Offset).unwrap_or(&[])
+						if !Masked
+							.as_bytes()
+							.get(Offset.saturating_sub(500)..Offset)
+							.unwrap_or(&[])
 							.windows(7)
-							.any(|Window| Window == b"__DEV__") {
+							.any(|Window| Window == b"__DEV__")
+						{
 							Gating_Violations.push(format!(
 								"{Relative}:{} reads globalThis.__LandTiers without a __DEV__ guard in the preceding 500 characters",
 

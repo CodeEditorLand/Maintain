@@ -25,8 +25,8 @@
 //!   `Configuration/Generated/Rest/TrackModel.rs` with a fresh
 //!   `Lower::Track::Pipeline::Emit::Fn::Fn` derivation carrying its
 //!   `TrackModel.md` header. The generation checks are
-//!   `GenerationRegistryCheck` (every discovered generator appears once in
-//!   the typed `Registry` ledger view with an existing `Source`, no stale rows, one
+//!   `GenerationRegistryCheck` (every discovered generator appears once in the
+//!   typed `Registry` ledger view with an existing `Source`, no stale rows, one
 //!   producer per output and owner roots spelled through
 //!   `Common::Surface::Path`), `GenerationCollisionCheck` (one producer per
 //!   output path/section, with the report-mode findings validated),

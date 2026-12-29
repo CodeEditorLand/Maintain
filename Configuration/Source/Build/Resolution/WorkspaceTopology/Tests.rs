@@ -50,10 +50,11 @@ fn Relative_Path_Resolves_Source_Alias_Targets() {
 
 #[test]
 fn Splice_Replaces_Nested_Json_Member_And_Keeps_External_Entries() {
-
 	let Replaced = super::Splice::Replace_Member(
 		"{\n\t\"name\": \"@codeeditorland/sky\",\n\t\"dependencies\": {\n\t\t\"external\": \"1.2.3\",\n\t\t\"@codeeditorland/common\": \"0.0.1\"\n\t},\n\t\"compilerOptions\": {\n\t\t\"paths\": {\n\t\t\t\"@Old/*\": [\"./Old/*\"]\n\t\t},\n\t\t\"strict\": true\n\t}\n}\n",
+
 		&["compilerOptions", "paths"],
+
 		"{\n\t\t\t\"@New/*\": [\"./New/*\"]\n\t\t}",
 	)
 	.expect("replace nested member");
@@ -84,12 +85,15 @@ fn Splice_Replaces_Nested_Json_Member_And_Keeps_External_Entries() {
 
 #[test]
 fn Splice_Inserts_Missing_Dependency_Member_Into_Existing_Group() {
-
 	let Inserted = super::Splice::Insert_Member(
 		"{\n\t\"name\": \"@codeeditorland/worker\",\n\t\"dependencies\": {\n\t\t\"external\": \"1.2.3\"\n\t}\n}\n",
+
 		&["dependencies"],
+
 		"@codeeditorland/rest",
+
 		"\"0.0.1\"",
+
 		2,
 	)
 	.expect("insert dependency");
@@ -109,14 +113,16 @@ fn Splice_Inserts_Missing_Dependency_Member_Into_Existing_Group() {
 fn Splice_Extracts_And_Replaces_Marked_Alias_Block() {
 	let Text = "const Config = {\n\talias: {\n\t\t// <workspace-topology:alias:begin> generated\n\t\t\"@Old\": Old,\n\t\t// <workspace-topology:alias:end>\n\t},\n};\n";
 
-
-	assert_eq!(super::Splice::Extract_Block(
-		Text,
-		super::Contract::Alias_Begin,
-		super::Contract::Alias_End,
-	)
-	.expect("extract block")
-	.expect("marked block present"), "\t\t\"@Old\": Old,\n");
+	assert_eq!(
+		super::Splice::Extract_Block(
+			Text,
+			super::Contract::Alias_Begin,
+			super::Contract::Alias_End,
+		)
+		.expect("extract block")
+		.expect("marked block present"),
+		"\t\t\"@Old\": Old,\n"
+	);
 
 	let Replaced = super::Splice::Replace_Block(
 		Text,

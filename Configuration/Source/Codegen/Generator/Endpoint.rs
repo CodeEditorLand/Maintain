@@ -34,10 +34,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen Endpoint";
 
-
-
 	let mut Changed = Emit::Write::Fn(
-		&LandRoot.join("Element/Common/Configuration/Source/Generated/Endpoint.rs"),
+		&LandRoot
+			.join("Element/Common/Configuration/Source/Generated/Endpoint.rs"),
 		&RustText,
 		Producer,
 		DryRun,

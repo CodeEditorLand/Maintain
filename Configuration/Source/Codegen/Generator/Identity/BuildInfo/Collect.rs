@@ -42,7 +42,6 @@ pub fn Fn(
 		})
 		.unwrap_or_default();
 
-
 	::Identity::BuildInfo::Collect::Fn(&::Identity::BuildInfo::Input::Struct {
 		Product:Identity.NameShort.clone(),
 
@@ -62,7 +61,8 @@ pub fn Fn(
 		Platform,
 
 		Features,
-	}).map_err(Enum::Manifest)
+	})
+	.map_err(Enum::Manifest)
 }
 
 /// Resolve the typed build info directly from a parsed `product.json`

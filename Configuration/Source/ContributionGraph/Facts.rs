@@ -347,12 +347,13 @@ pub fn Store_Rows(Root:&Path) -> Result<Vec<(&'static str, Vec<u8>)>, String> {
 		));
 	}
 
-
 	Out.push((
 		"contributions",
-		serde_json::to_vec(&Store::Upstream::Contribution::Value(&Store)
-		.map_err(|Why| format!("contribution fact: {Why}"))?)
-			.map_err(|Why| format!("contribution fact fingerprint: {Why}"))?,
+		serde_json::to_vec(
+			&Store::Upstream::Contribution::Value(&Store)
+				.map_err(|Why| format!("contribution fact: {Why}"))?,
+		)
+		.map_err(|Why| format!("contribution fact fingerprint: {Why}"))?,
 	));
 
 	Ok(Out)
@@ -673,11 +674,12 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 	let Has_Commands =
 		Contributions.Extensions.iter().any(|Each| !Each.Commands.is_empty());
 
-
-	if Has_Commands && !Contributions
-		.Extensions
-		.iter()
-		.any(|Each| !Each.NormalizedActivationEvents.is_empty()) {
+	if Has_Commands
+		&& !Contributions
+			.Extensions
+			.iter()
+			.any(|Each| !Each.NormalizedActivationEvents.is_empty())
+	{
 		return Err(String::from(
 			"contribution fact has no NormalizedActivationEvents; rerun the Rest facts pass (`Rest Fact`) to publish the normalized contribution rows before deriving the contribution graph",
 		));

@@ -93,12 +93,12 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	Sources.sort();
 
 	for File in Sources {
-
-		Embedded.push(File
-			.strip_prefix(&TauriCrate)
-			.unwrap_or(&File)
-			.to_string_lossy()
-			.replace('\\', "/"));
+		Embedded.push(
+			File.strip_prefix(&TauriCrate)
+				.unwrap_or(&File)
+				.to_string_lossy()
+				.replace('\\', "/"),
+		);
 	}
 
 	for RelativePath in &Embedded {
@@ -179,11 +179,11 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	let IPCSource = SubstituteIPCTemplate(&IPCTemplate, &ProcessFn);
 
-
 	Report.Check(
 		"no unresolved template tokens after substitution",
 		!Hosted::Regex::Compile::Fn(r"__(?:RAW|TEMPLATE)_[A-Za-z0-9_]+__")
-			.expect("unresolved token regex is valid").is_match(&IPCSource),
+			.expect("unresolved token regex is valid")
+			.is_match(&IPCSource),
 		"",
 	);
 

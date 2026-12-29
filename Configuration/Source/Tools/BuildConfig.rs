@@ -125,7 +125,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		"",
 	);
 
-
 	Report.Check(
 		".cargo/config.toml keeps dev dependencies non-incremental",
 
@@ -153,7 +152,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 			.and_then(|Each| Each.as_integer())
 	};
 
-
 	Report.Check(
 		"Cargo.toml [profile.release] keeps lto = false (rustc thin_lto ICE workaround)",
 
@@ -171,8 +169,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	Report.Check(
 		"Cargo.toml [profile.release] keeps panic = \"abort\"",
 		Release
-		.and_then(|Each| Each.get("panic"))
-		.and_then(|Each| Each.as_str()) == Some("abort"),
+			.and_then(|Each| Each.get("panic"))
+			.and_then(|Each| Each.as_str())
+			== Some("abort"),
 		"",
 	);
 
@@ -184,7 +183,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	// ---- 3. Tauri beforeBuildCommand is not run twice ----
 	let OverridePath = Root.join(OVERRIDE);
-
 
 	let TauriConfigPath = Root.join(TAURI_CONFIG);
 
@@ -227,7 +225,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		"tauri-cli skips an empty HookCommand; without it the Sky turbo build runs twice per Tauri profile",
 	);
 
-
 	Report.Check(
 		"Maintain's Execute stage still builds Sky pages before the Tauri CLI",
 
@@ -239,7 +236,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 		"blanking beforeBuildCommand is only safe while Maintain owns the one Sky build",
 	);
-
 
 	Report.Check(
 		"tauri.conf.json still declares the tracked beforeBuildCommand Maintain overrides",

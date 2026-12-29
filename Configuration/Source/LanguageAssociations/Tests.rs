@@ -105,9 +105,20 @@ fn Output() -> super::Model::Output {
 /// Decode the fixture's typed contribution rows and join them with the
 /// supplemental text the way `Facts::Fn` joins the stored rows.
 fn Facts_Of(Fact:&str, Supplemental:&str) -> Result<Facts::InputFacts, String> {
-
-
-	Facts::From_Facts({ let Eliminated: Facts::ContributionFact = serde_json::from_value({ let Eliminated: serde_json::Value = serde_json::from_str(Fact).map_err(|Why| Why.to_string())?; Eliminated }).map_err(|Why| Why.to_string())?; Eliminated }, Fact.as_bytes(), Supplemental)
+	Facts::From_Facts(
+		{
+			let Eliminated:Facts::ContributionFact = serde_json::from_value({
+				let Eliminated:serde_json::Value =
+					serde_json::from_str(Fact)
+						.map_err(|Why| Why.to_string())?;
+				Eliminated
+			})
+			.map_err(|Why| Why.to_string())?;
+			Eliminated
+		},
+		Fact.as_bytes(),
+		Supplemental,
+	)
 }
 
 #[test]
@@ -356,9 +367,11 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 		&[(Render::Language_Associations_Rust_Path, Rust_Text.as_str())],
 	);
 
-
-	assert_eq!(Hosted::Certificate::Parse(&Certificate_Text)
-		.expect("parse certificate"), First.Certificate);
+	assert_eq!(
+		Hosted::Certificate::Parse(&Certificate_Text)
+			.expect("parse certificate"),
+		First.Certificate
+	);
 
 	assert!(
 		Hosted::Certificate::Verify(&First.Certificate).is_empty(),
@@ -368,16 +381,25 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	let Store_Root = Root.join("cache");
 
-
-
-	assert_eq!(Machine::With_Store({ let Eliminated: Arc<dyn Hosted::Derivation::Store> = Arc::new(FileStore::New(&Store_Root)); Eliminated })
+	assert_eq!(
+		Machine::With_Store({
+			let Eliminated:Arc<dyn Hosted::Derivation::Store> =
+				Arc::new(FileStore::New(&Store_Root));
+			Eliminated
+		})
 		.Derive::<Domain>(&Input)
-		.expect("stored derive").Cache, Cache::Computed);
+		.expect("stored derive")
+		.Cache,
+		Cache::Computed
+	);
 
-
-	let Replayed = Machine::With_Store({ let Eliminated: Arc<dyn Hosted::Derivation::Store> = Arc::new(FileStore::New(&Store_Root)); Eliminated })
-		.Derive::<Domain>(&Input)
-		.expect("replayed derive");
+	let Replayed = Machine::With_Store({
+		let Eliminated:Arc<dyn Hosted::Derivation::Store> =
+			Arc::new(FileStore::New(&Store_Root));
+		Eliminated
+	})
+	.Derive::<Domain>(&Input)
+	.expect("replayed derive");
 
 	assert_eq!(Replayed.Cache, Cache::Persistent);
 
@@ -389,8 +411,14 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	assert!(Emission.Emitted.iter().all(|Each| Each.Changed));
 
-
-	assert!(Machine.Emit::<Domain>(&Input).expect("no-op emit").Emitted.iter().all(|Each| !Each.Changed));
+	assert!(
+		Machine
+			.Emit::<Domain>(&Input)
+			.expect("no-op emit")
+			.Emitted
+			.iter()
+			.all(|Each| !Each.Changed)
+	);
 
 	assert_eq!(
 		std::fs::read_to_string(
@@ -400,8 +428,13 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 		Certificate_Text
 	);
 
-
-	assert!(Machine.Check::<Domain>(&Input).expect("check").iter().all(|Each| !Each.Changed));
+	assert!(
+		Machine
+			.Check::<Domain>(&Input)
+			.expect("check")
+			.iter()
+			.all(|Each| !Each.Changed)
+	);
 
 	assert!(
 		Hosted::Certificate::Fresh(&First.Certificate, &Root).is_empty(),

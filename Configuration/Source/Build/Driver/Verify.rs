@@ -12,10 +12,9 @@
 //!   (`Build::Resolution::Route`), the typed build info
 //!   (`Codegen::Generator::Identity::BuildInfo::Collect`), the host resolution
 //!   (`Build::Resolution::Host::Resolve::Fn` over the four host keys from
-//!   `Build::Resolution::Host::Tauri_Environment::Fn`, the same merge the
-//!   Tauri configuration override and the package source read) and the discard
-//!   vocabulary
-//!   (`IPC/Generated/DiscardVocabulary.rs`, written by
+//!   `Build::Resolution::Host::Tauri_Environment::Fn`, the same merge the Tauri
+//!   configuration override and the package source read) and the discard
+//!   vocabulary (`IPC/Generated/DiscardVocabulary.rs`, written by
 //!   `Codegen::Sync::Vocabulary::Discard`) (mechanism: no literal field values
 //!   in this module).
 //! - `MUST` write atomically through `Hosted::File::WriteAtomic` (unique
@@ -54,7 +53,6 @@ pub fn Fn(
 ) -> Type<()> {
 	let Preset = Row.Preset.as_str();
 
-
 	let Document = crate::Codegen::Product::Read::Fn(LandRoot)?;
 
 	let Build_Info =
@@ -88,13 +86,14 @@ pub fn Fn(
 
 	let Host_Environment =
 		crate::Build::Resolution::Host::Tauri_Environment::Fn(
-			LandRoot, Environment,
+			LandRoot,
+			Environment,
 		)?;
 
-	let Resolution =
-		crate::Build::Resolution::Host::Resolve::Fn(
-			&Host_Environment, &WorkbenchRoute,
-		)?;
+	let Resolution = crate::Build::Resolution::Host::Resolve::Fn(
+		&Host_Environment,
+		&WorkbenchRoute,
+	)?;
 
 	let mut Required:Vec<String> =
 		Resolution.Resources.into_iter().map(|(_, To)| To).collect();
@@ -112,7 +111,7 @@ pub fn Fn(
 
 		Preset,
 
-		Variant: Row.Variant.as_str(),
+		Variant:Row.Variant.as_str(),
 
 		Product:&Product,
 
@@ -132,12 +131,15 @@ pub fn Fn(
 	let Raw = Tabular::Record::JSON::Encode::Tabbed::Fn(&Body)
 		.map_err(|Cause| Enum::Manifest(Cause))?;
 
-
-
-
-	Hosted::File::WriteAtomic::Fn(&LandRoot.join(Destination), &Tabular::Record::JSON::Encode::Tabbed::Fn(&Manifest_Row { Body, Digest:Projective::File::Digest_Of::Fn(&Raw) })
-		.map_err(|Cause| Enum::Manifest(Cause))?)
-		.map_err(|Message| Enum::IO(std::io::Error::other(Message)))?;
+	Hosted::File::WriteAtomic::Fn(
+		&LandRoot.join(Destination),
+		&Tabular::Record::JSON::Encode::Tabbed::Fn(&Manifest_Row {
+			Body,
+			Digest:Projective::File::Digest_Of::Fn(&Raw),
+		})
+		.map_err(|Cause| Enum::Manifest(Cause))?,
+	)
+	.map_err(|Message| Enum::IO(std::io::Error::other(Message)))?;
 
 	Ok(())
 }

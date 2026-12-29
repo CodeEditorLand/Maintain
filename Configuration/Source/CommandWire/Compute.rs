@@ -204,20 +204,22 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 			),
 		);
 
-
 		Push_Check(
 			&mut Checks,
 			Name,
 			"Serde",
-			&{ let Eliminated: Vec<String> = if Mutually_Unique {
-			Vec::new()
-		} else {
-			Duplicate_Wires
-				.iter()
-				.chain(Duplicate_Names.iter())
-				.cloned()
-				.collect::<Vec<String>>()
-		}; Eliminated },
+			&{
+				let Eliminated:Vec<String> = if Mutually_Unique {
+					Vec::new()
+				} else {
+					Duplicate_Wires
+						.iter()
+						.chain(Duplicate_Names.iter())
+						.cloned()
+						.collect::<Vec<String>>()
+				};
+				Eliminated
+			},
 			format!(
 				"{} wire enum variant(s) have unique names and unique serde \
 				 renames",

@@ -13,9 +13,10 @@
 
 /// Render one entry as a compact Rust struct literal.
 pub fn Fn(Row:&Entry) -> TokenStream {
-
 	let Shape = match Row.Shape.Source {
-		Common::Transport::Manifest::Entry::ShapeSource::None => quote! { None },
+		Common::Transport::Manifest::Entry::ShapeSource::None => {
+			quote! { None }
+		},
 
 		Source => {
 			let Name = &Row.Shape.Name;
@@ -144,7 +145,5 @@ pub fn Fn(Row:&Entry) -> TokenStream {
 }
 
 use Common::Transport::Manifest::Entry::{Entry, PriorityName};
-
 use proc_macro2::TokenStream;
-
 use quote::{format_ident, quote};

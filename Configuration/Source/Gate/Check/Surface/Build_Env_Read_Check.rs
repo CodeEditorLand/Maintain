@@ -565,8 +565,6 @@ pub const ALLOW:&[Row] = &[
 	},
 ];
 
-
-
 /// Whether `Key` is a build/profile key whose runtime read must be baked or
 /// allowlisted.
 pub fn Is_Build_Key(Key:&str) -> bool {
@@ -700,26 +698,37 @@ fn Visit(
 			Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 		if Path.is_dir() {
-			if !{ let Eliminated: &[&str] = &[
-	"Target",
-	"node_modules",
-	".git",
-	"Generated",
-	"Test",
-	"Tests",
-	"Dependency",
-	"Harness",
-	"Intake",
-	".turbo",
-	".cargo",
-]; Eliminated }.contains(&Name) {
+			if !{
+				let Eliminated:&[&str] = &[
+					"Target",
+					"node_modules",
+					".git",
+					"Generated",
+					"Test",
+					"Tests",
+					"Dependency",
+					"Harness",
+					"Intake",
+					".turbo",
+					".cargo",
+				];
+				Eliminated
+			}
+			.contains(&Name)
+			{
 				Visit(&Path, Root, Out);
 			}
 
 			continue;
 		}
 
-		if !Name.ends_with(".rs") || { let Eliminated: &[&str] = &["build.rs", "Build.rs", "Tests.rs", "Test.rs"]; Eliminated }.contains(&Name) {
+		if !Name.ends_with(".rs") || {
+			let Eliminated:&[&str] =
+				&["build.rs", "Build.rs", "Tests.rs", "Test.rs"];
+			Eliminated
+		}
+		.contains(&Name)
+		{
 			continue;
 		}
 
@@ -806,13 +815,15 @@ fn Scan(
 
 		let Key = &Text[Key_Start..End];
 
-
-
-
-		if !Text[Text[..Start].rfind('\n').map(|Each| Each + 1).unwrap_or(0)..Text[Start..]
-			.find('\n')
-			.map(|Each| Start + Each)
-			.unwrap_or(Text.len())].trim_start().starts_with("//") && Is_Build_Key(Key) {
+		if !Text[Text[..Start].rfind('\n').map(|Each| Each + 1).unwrap_or(0)
+			..Text[Start..]
+				.find('\n')
+				.map(|Each| Start + Each)
+				.unwrap_or(Text.len())]
+			.trim_start()
+			.starts_with("//")
+			&& Is_Build_Key(Key)
+		{
 			let Line_Number = Text[..Start].matches('\n').count() + 1;
 
 			Out.entry((Relative.to_string(), Key.to_string()))
@@ -941,9 +952,12 @@ mod Test {
 				"LandFixTier::Resolve(",
 			),
 		] {
-
-			assert!(std::fs::read_to_string(Source.join(Relative))
-				.unwrap_or_else(|Cause| panic!("read {Relative}: {Cause}")).contains(Needle), "{Relative} must contain {Needle}");
+			assert!(
+				std::fs::read_to_string(Source.join(Relative))
+					.unwrap_or_else(|Cause| panic!("read {Relative}: {Cause}"))
+					.contains(Needle),
+				"{Relative} must contain {Needle}"
+			);
 		}
 	}
 }

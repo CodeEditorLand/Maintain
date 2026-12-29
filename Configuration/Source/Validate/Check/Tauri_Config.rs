@@ -341,14 +341,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Root_Cargo =
 		Read_TOML(&mut Report, "Cargo.toml", &Root.join("Cargo.toml"));
 
-
 	let mut Patch_Checked:usize = 0;
 
 	if let Some(Patches) = Root_Cargo
 		.as_ref()
 		.and_then(|Manifest| Manifest.get("patch"))
 		.and_then(|Patch| Patch.get("crates-io"))
-		.and_then(toml::Value::as_table) {
+		.and_then(toml::Value::as_table)
+	{
 		for (Crate, Spec) in Patches {
 			if !Crate.starts_with("tauri") {
 				continue;
@@ -561,15 +561,17 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			}
 		}
 
-
-		for Feature in { let Eliminated: Vec<&str> = Config
-			.get("build")
-			.and_then(|Each| Each.get("features"))
-			.and_then(serde_json::Value::as_array)
-			.map(|Array| {
-				Array.iter().filter_map(serde_json::Value::as_str).collect()
-			})
-			.unwrap_or_default(); Eliminated } {
+		for Feature in {
+			let Eliminated:Vec<&str> = Config
+				.get("build")
+				.and_then(|Each| Each.get("features"))
+				.and_then(serde_json::Value::as_array)
+				.map(|Array| {
+					Array.iter().filter_map(serde_json::Value::as_str).collect()
+				})
+				.unwrap_or_default();
+			Eliminated
+		} {
 			Report.Check(
 				&format!(
 					"{File} build.features '{Feature}' is declared in Mountain Cargo.toml"

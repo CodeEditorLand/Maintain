@@ -161,7 +161,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
-
 	let mut Alias_To_Package:std::collections::BTreeMap<String, String> =
 		std::collections::BTreeMap::new();
 
@@ -169,7 +168,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		.as_ref()
 		.and_then(|Manifest| Manifest.get("workspace"))
 		.and_then(|Workspace| Workspace.get("dependencies"))
-		.and_then(toml::Value::as_table) {
+		.and_then(toml::Value::as_table)
+	{
 		for (Alias, Spec) in Dependencies {
 			let Package_Name = Spec
 				.get("package")

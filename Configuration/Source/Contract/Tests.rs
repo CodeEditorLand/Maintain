@@ -227,10 +227,13 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 	let Tests_At =
 		First_Rust.find("mod Test {").expect("generated test module");
 
-
-	assert!(First_Rust
-		.find("\nuse serde::{Deserialize, Serialize};")
-		.expect("use footer") > Tests_At, "file-level use block must follow all items");
+	assert!(
+		First_Rust
+			.find("\nuse serde::{Deserialize, Serialize};")
+			.expect("use footer")
+			> Tests_At,
+		"file-level use block must follow all items"
+	);
 
 	assert!(First_Rust.ends_with(
 		"\nuse serde::{Deserialize, Serialize};\nuse serde_json::Value;\n"
@@ -560,16 +563,21 @@ fn Derived_Rows_Publish_Typed_CrossLanguage_Rows() {
 
 	let StorePath = Root.join("Knowledge.redb");
 
+	assert_eq!(
+		super::Derived::Publish_To(&StorePath, &Output)
+			.expect("publish cross-language rows"),
+		78
+	);
 
-	assert_eq!(super::Derived::Publish_To(&StorePath, &Output)
-		.expect("publish cross-language rows"), 78);
-
-
-	assert_eq!(Store::Derived::Read::Fn(
-		&StorePath,
-		Store::Derived::Kind::Enum::CrossLanguage,
-	)
-	.expect("read cross-language rows").len(), 78);
+	assert_eq!(
+		Store::Derived::Read::Fn(
+			&StorePath,
+			Store::Derived::Kind::Enum::CrossLanguage,
+		)
+		.expect("read cross-language rows")
+		.len(),
+		78
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

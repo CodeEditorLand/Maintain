@@ -266,12 +266,12 @@ fn Auto_With_Cancel(
 				));
 			}
 
-
 			(match Cancel {
 				Some(Flag) => crate::Facts::Rest::Run_Cancellable(Root, Flag),
 
 				None => crate::Facts::Rest::Run(Root),
-			}).map_err(|Why| {
+			})
+			.map_err(|Why| {
 				format!(
 					"Rest facts are stale: {}\n{Why}\nregenerate: {}",
 					Report.Summary(),

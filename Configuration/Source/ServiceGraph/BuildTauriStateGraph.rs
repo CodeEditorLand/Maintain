@@ -289,8 +289,8 @@ impl<'a> TauriAnalysis<'a> {
 	fn ResolveTypeIn(&self, RelativePath:&str, Token:&str) -> String {
 		let Clean = Token.trim();
 
-
-		if matches!(Clean.strip_prefix("Arc").map(|Rest| Rest.trim_start()), Some(Rest) if Rest.starts_with('<')) {
+		if matches!(Clean.strip_prefix("Arc").map(|Rest| Rest.trim_start()), Some(Rest) if Rest.starts_with('<'))
+		{
 			return Clean.split_whitespace().collect::<Vec<_>>().join(" ");
 		}
 
@@ -345,9 +345,9 @@ impl<'a> TauriAnalysis<'a> {
 			return Some(self.ResolveTypeIn(RelativePath, &Annotation));
 		}
 
-
-
-		if let syn::Expr::Call(Call) = &syn::parse_str::<syn::Expr>(&Init?).ok()? {
+		if let syn::Expr::Call(Call) =
+			&syn::parse_str::<syn::Expr>(&Init?).ok()?
+		{
 			if let syn::Expr::Path(Callee) = &*Call.func {
 				let Segments:Vec<String> = Callee
 					.path
@@ -369,7 +369,6 @@ impl<'a> TauriAnalysis<'a> {
 						}
 					}
 				}
-
 
 				let Last = Segments.last().map(|Each| Each.as_str());
 
@@ -402,7 +401,6 @@ impl<'a> TauriAnalysis<'a> {
 			return None;
 		}
 
-
 		match &syn::parse_str::<syn::Expr>(ExpressionText).ok()? {
 			syn::Expr::Call(Call) => {
 				if let syn::Expr::Path(Callee) = &*Call.func {
@@ -426,7 +424,6 @@ impl<'a> TauriAnalysis<'a> {
 							}
 						}
 					}
-
 
 					let Last = Segments.last().map(|Each| Each.as_str());
 
@@ -462,8 +459,9 @@ impl<'a> TauriAnalysis<'a> {
 				match &*Method.receiver {
 					syn::Expr::Field(Member) => {
 						if let syn::Member::Named(Field) = &Member.member {
-
-							if let Some(Info) = self.FieldTypes.get(&Field.to_string()) {
+							if let Some(Info) =
+								self.FieldTypes.get(&Field.to_string())
+							{
 								return Some(
 									self.ResolveTypeIn(&Info.file, &Info.type_),
 								);
@@ -527,12 +525,13 @@ impl<'a> TauriAnalysis<'a> {
 
 				let Word = &ExpressionText[Start..Index];
 
-
 				if Word
 					.chars()
 					.next()
 					.map(|Character| Character.is_ascii_uppercase())
-					.unwrap_or(false) && self.DeclaredTypes.contains(Word) {
+					.unwrap_or(false)
+					&& self.DeclaredTypes.contains(Word)
+				{
 					return Some(Word.to_string());
 				}
 			} else {

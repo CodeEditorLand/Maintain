@@ -193,7 +193,6 @@ pub struct Inference {
 /// Returns a message when the Mountain source directory or one of its `.rs`
 /// files cannot be read.
 pub fn ReadMountain(LandRoot:&Path) -> Result<MountainIndex, String> {
-
 	let mut Files:Vec<std::path::PathBuf> = Vec::new();
 
 	CollectFiles(&LandRoot.join(MountainSource), &mut Files)?;
@@ -330,7 +329,6 @@ fn ExtractQuoted(Text:&str) -> Vec<String> {
 		}
 
 		if Character == '\'' {
-
 			let Closing = if Next == Some('\\') {
 				Chars
 					.get(Position + 2)
@@ -473,7 +471,6 @@ fn ParseArms(File:&str, Text:&str, Index:&mut MountainIndex) {
 			while End < Lines.len() && End < Offset + 24 {
 				let Line = Lines[End];
 
-
 				Literals.extend(ExtractQuoted(match Line.find("=>") {
 					Some(Index_) => &Line[..Index_],
 
@@ -592,11 +589,12 @@ fn ParseRoutes(Text:&str, Index:&mut MountainIndex) {
 			Literal.push(Character);
 		}
 
-
-
-		if let Some(AfterComma) = (&Text[Cursor..]).trim_start().strip_prefix(',') {
-
-			if let Some(AfterRoute) = AfterComma.trim_start().strip_prefix("Route::") {
+		if let Some(AfterComma) =
+			(&Text[Cursor..]).trim_start().strip_prefix(',')
+		{
+			if let Some(AfterRoute) =
+				AfterComma.trim_start().strip_prefix("Route::")
+			{
 				let Length = AfterRoute
 					.chars()
 					.take_while(|Each| {
@@ -675,11 +673,12 @@ fn WireTokens(Wire:&str) -> Vec<String> {
 		None => Bare,
 	};
 
-
-	SplitCamel(WithoutPrefix
-		.rsplit(|Each| Each == '.' || Each == ':')
-		.next()
-		.unwrap_or(WithoutPrefix))
+	SplitCamel(
+		WithoutPrefix
+			.rsplit(|Each| Each == '.' || Each == ':')
+			.next()
+			.unwrap_or(WithoutPrefix),
+	)
 }
 
 fn TokensMatch(Method:&str, Wire:&str) -> bool {
@@ -776,8 +775,11 @@ fn SourceDomain(File:&str) -> String {
 	let Relative = RelativeSourcePath(File);
 
 	if let Some(Position) = Relative.find("/createeffectforrequest/") {
-
-		return (&Relative[Position + "/createeffectforrequest/".len()..]).split('/').next().unwrap_or("").to_string();
+		return (&Relative[Position + "/createeffectforrequest/".len()..])
+			.split('/')
+			.next()
+			.unwrap_or("")
+			.to_string();
 	}
 
 	if Relative.contains("/genericnotification/") {
@@ -806,8 +808,10 @@ pub fn DeriveAmbiguousNames(
 	let mut BareShapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
 
 	for (Shape, Method, _) in Upstream.values() {
-
-		BareShapes.entry(Method.strip_prefix('$').unwrap_or(Method).to_string()).or_default().insert(Shape.clone());
+		BareShapes
+			.entry(Method.strip_prefix('$').unwrap_or(Method).to_string())
+			.or_default()
+			.insert(Shape.clone());
 	}
 
 	let mut Out:BTreeSet<String> = BTreeSet::new();
@@ -843,9 +847,9 @@ pub fn DeriveAmbiguousNames(
 			}
 		}
 
-
-
-		if (Shapes.len() > 1 && !HandlerDomains.is_empty()) || (SourceDomains.len() > 1) {
+		if (Shapes.len() > 1 && !HandlerDomains.is_empty())
+			|| (SourceDomains.len() > 1)
+		{
 			Out.insert(Bare);
 		}
 	}
@@ -1109,11 +1113,10 @@ fn InferPayload(
 
 	if Shape == "MainThreadLanguageModelsShape" {
 		for (Position, Param) in Parameters.iter().enumerate() {
-
-
 			if ParamType(Param).contains("SerializableObjectWithBuffers")
 				&& (Method.to_ascii_lowercase().contains("chat")
-					|| Method.contains("ResponsePart")) {
+					|| Method.contains("ResponsePart"))
+			{
 				return Some((
 					json!({ "ArgumentIndex": Position, "Kind": "ChatBuffers" }),
 					format!(
@@ -1136,16 +1139,18 @@ fn InferPayload(
 	}
 
 	if Shape == "MainThreadFileSystemShape" {
+		if let Some(Fields) = {
+			let Eliminated:Option<Vec<(&str, usize)>> = match Bare {
+				"delete" => Some(vec![("uri", 0), ("path", 0), ("options", 1)]),
 
-		if let Some(Fields) = { let Eliminated: Option<Vec<(&str, usize)>> = match Bare {
-			"delete" => Some(vec![("uri", 0), ("path", 0), ("options", 1)]),
+				"rename" | "copy" => {
+					Some(vec![("from", 0), ("to", 1), ("options", 2)])
+				},
 
-			"rename" | "copy" => {
-				Some(vec![("from", 0), ("to", 1), ("options", 2)])
-			},
-
-			_ => None,
-		}; Eliminated } {
+				_ => None,
+			};
+			Eliminated
+		} {
 			if Fields.iter().all(|(_, Position)| *Position < Parameters.len())
 				&& Index.FieldReads.contains("options")
 			{
@@ -1191,7 +1196,6 @@ fn InferPayload(
 		}
 	};
 
-
 	if matches!(
 		(Shape, Bare),
 		("MainThreadCommandsShape", "registerCommand")
@@ -1200,7 +1204,8 @@ fn InferPayload(
 			| ("MainThreadWorkspaceShape", "startTextSearch")
 			| ("MainThreadTerminalServiceShape", "registerProfileProvider")
 			| ("MainThreadTerminalServiceShape", "unregisterProfileProvider")
-	) && !Parameters.is_empty() {
+	) && !Parameters.is_empty()
+	{
 		let mut Map = Map::new();
 
 		for (Position, Param) in Parameters.iter().enumerate() {
@@ -1228,10 +1233,13 @@ fn InferPayload(
 
 fn PayloadEquals(
 	Authored:&ProtocolPolicy::PayloadShape,
+
 	Derived:&Value,
 ) -> bool {
-
-	match (&Authored.Kind, Derived.get("Kind").and_then(Value::as_str).unwrap_or("Positional")) {
+	match (
+		&Authored.Kind,
+		Derived.get("Kind").and_then(Value::as_str).unwrap_or("Positional"),
+	) {
 		(ProtocolPolicy::PayloadKind::Object(Fields), "Object") => {
 			let Some(DerivedFields) =
 				Derived.get("Fields").and_then(Value::as_object)
@@ -1510,7 +1518,6 @@ pub fn InferWithIndex(
 			continue;
 		}
 
-
 		if !Upstream.values().any(|(Candidate, Method, _)| {
 			Candidate == Shape
 				&& Method.starts_with('$')
@@ -1527,7 +1534,6 @@ pub fn InferWithIndex(
 
 	for Name in Wire.AmbiguousNames.iter() {
 		let Name = *Name;
-
 
 		if !Upstream.values().any(|(_, Method, _)| {
 			Method.strip_prefix('$').unwrap_or(Method) == Name
@@ -1893,7 +1899,6 @@ fn Validate_Ownership_Policy(
 			ProtocolPolicy::Path
 		);
 
-
 		if !Upstream.values().any(|(_, Method, _)| {
 			Method.strip_prefix('$').unwrap_or(Method) == Name
 		}) {
@@ -1925,7 +1930,6 @@ fn Validate_Ownership_Policy(
 		let MountainForward = Contract.MountainForward;
 
 		let SideEffect = Contract.SideEffect;
-
 
 		if RawRelay
 			&& MountainForward
@@ -2316,9 +2320,11 @@ mod Tests {
 			..EmptyPolicy()
 		};
 
-
-		assert!(InferWithIndex(&Facts, &Policy, &Index)
-			.expect_err("stale wire must fail").contains("stale wire"));
+		assert!(
+			InferWithIndex(&Facts, &Policy, &Index)
+				.expect_err("stale wire must fail")
+				.contains("stale wire")
+		);
 	}
 
 	#[test]
@@ -2384,9 +2390,11 @@ mod Tests {
 			..EmptyPolicy()
 		};
 
-
-		assert!(InferWithIndex(&Facts, &Policy, &Index)
-			.expect_err("out-of-range payload must fail").contains("references argument 5"));
+		assert!(
+			InferWithIndex(&Facts, &Policy, &Index)
+				.expect_err("out-of-range payload must fail")
+				.contains("references argument 5")
+		);
 	}
 }
 

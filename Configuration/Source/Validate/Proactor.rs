@@ -887,58 +887,58 @@ impl Owner {
 
 		let Task_Name = Name.clone();
 
+		let Handle = match Operations.try_submit_timeout(
+			async move {
+				tokio::task::spawn_blocking(move || {
+					// Every validation job runs read-only: enter the
+					// thread-local facts guard on the blocking worker thread so
+					// any shared Deriver prelude reached by a validator
+					// verifies facts read-only and never runs `Rest Fact`.
+					let _Read_Only = crate::Facts::Read_Only::Enter();
 
+					Task_Runner(&Task_Name, &Options)
+				})
+				.await
+				.map_err(|Why| format!("validator worker failed: {Why}"))?
+			},
+			self.Options.Timeout,
+		) {
+			Ok(Handle) => Handle,
 
-		let Handle =
-			match Operations.try_submit_timeout(async move {
-			tokio::task::spawn_blocking(move || {
-				// Every validation job runs read-only: enter the thread-local
-				// facts guard on the blocking worker thread so any shared
-				// Deriver prelude reached by a validator verifies facts
-				// read-only and never runs `Rest Fact`.
-				let _Read_Only = crate::Facts::Read_Only::Enter();
+			Err(SubmitError::Overloaded(_)) => {
+				self.Counters.Rejected += 1;
 
-				Task_Runner(&Task_Name, &Options)
-			})
-			.await
-			.map_err(|Why| format!("validator worker failed: {Why}"))?
-		}, self.Options.Timeout) {
-				Ok(Handle) => Handle,
+				out.push(Event::Rejected {
+					Name:Name.clone(),
+					Root:Root.clone(),
+					Lane,
+				});
 
-				Err(SubmitError::Overloaded(_)) => {
-					self.Counters.Rejected += 1;
+				self.Publish();
 
-					out.push(Event::Rejected {
-						Name:Name.clone(),
-						Root:Root.clone(),
-						Lane,
-					});
-
-					self.Publish();
-
-					let _ = Reply.send(Err(format!(
-						"validation proactor is at capacity ({} in flight); \
+				let _ = Reply.send(Err(format!(
+					"validation proactor is at capacity ({} in flight); \
 						 retry later",
-						self.Options.Max_In_Flight
-					)));
+					self.Options.Max_In_Flight
+				)));
 
-					return;
-				},
+				return;
+			},
 
-				Err(SubmitError::Closed(_)) => {
-					self.Counters.Rejected += 1;
+			Err(SubmitError::Closed(_)) => {
+				self.Counters.Rejected += 1;
 
-					out.push(Event::Rejected { Name, Root, Lane });
+				out.push(Event::Rejected { Name, Root, Lane });
 
-					self.Publish();
+				self.Publish();
 
-					let _ = Reply.send(Err(String::from(
-						"validation proactor is shut down",
-					)));
+				let _ = Reply.send(Err(String::from(
+					"validation proactor is shut down",
+				)));
 
-					return;
-				},
-			};
+				return;
+			},
+		};
 
 		let Op = Handle.key();
 
@@ -1070,7 +1070,6 @@ impl ReactorTrait for Owner {
 				match tokio::runtime::Handle::try_current() {
 					Ok(Runtime) => {
 						Runtime.spawn(async move {
-
 							let _ = Reply.send(Operations.cancel(Op).await);
 						});
 					},
@@ -1091,7 +1090,6 @@ impl ReactorTrait for Owner {
 				match tokio::runtime::Handle::try_current() {
 					Ok(Runtime) => {
 						Runtime.spawn(async move {
-
 							let _ = Reply.send(Operations.cancel_all().await);
 						});
 					},
@@ -1175,10 +1173,7 @@ impl Drop for Handle_Inner {
 
 impl Handle {
 	/// The newest published session snapshot (lock-free, never awaits).
-	pub fn Snapshot(&self) -> Snapshot {
-
-		(**self.Inner.View.borrow()).clone()
-	}
+	pub fn Snapshot(&self) -> Snapshot { (**self.Inner.View.borrow()).clone() }
 
 	/// Observe every newly published snapshot (progress, counters, ledger).
 	pub fn Subscribe(&self) -> tokio::sync::watch::Receiver<Arc<Snapshot>> {
@@ -1502,7 +1497,6 @@ fn Launch(
 		Options.Completion_Capacity,
 		Options.Max_In_Flight,
 		move |Completion| {
-
 			let Some(Actor) = Slot_Lock(&Slot_For_Sink).clone() else {
 				return;
 			};
@@ -1848,8 +1842,10 @@ mod Tests {
 
 		Gate.Release();
 
-
-		assert_eq!(First.await.expect("join").expect("first validator").Name, "slow");
+		assert_eq!(
+			First.await.expect("join").expect("first validator").Name,
+			"slow"
+		);
 
 		for _ in 0..2000 {
 			if Handle.Snapshot().In_Flight == 0 {
@@ -1859,11 +1855,14 @@ mod Tests {
 			tokio::task::yield_now().await;
 		}
 
-
-		assert_eq!(Handle
-			.Validator_In(Lane::Normal, "other", &Bag)
-			.await
-			.expect("the lane slot must be released after settlement").Name, "other");
+		assert_eq!(
+			Handle
+				.Validator_In(Lane::Normal, "other", &Bag)
+				.await
+				.expect("the lane slot must be released after settlement")
+				.Name,
+			"other"
+		);
 	}
 
 	#[tokio::test]
@@ -1928,8 +1927,10 @@ mod Tests {
 
 		Gate.Release();
 
-
-		assert_eq!(First.await.expect("join").expect("first validator").Name, "slow");
+		assert_eq!(
+			First.await.expect("join").expect("first validator").Name,
+			"slow"
+		);
 
 		for _ in 0..2000 {
 			if Handle.Snapshot().In_Flight == 0 {
@@ -1939,11 +1940,14 @@ mod Tests {
 			tokio::task::yield_now().await;
 		}
 
-
-		assert_eq!(Handle
-			.Validator_In(Lane::Background, "other", &Bag)
-			.await
-			.expect("the permit must be released after settlement").Name, "other");
+		assert_eq!(
+			Handle
+				.Validator_In(Lane::Background, "other", &Bag)
+				.await
+				.expect("the permit must be released after settlement")
+				.Name,
+			"other"
+		);
 	}
 
 	#[tokio::test]
@@ -2095,12 +2099,14 @@ mod Tests {
 			},
 		);
 
-
-
-		assert_eq!(Start_With(Options::default(), Runner, |_| {})
-			.Validator("guarded", &Bag())
-			.await
-			.expect("guarded validator").Name, "guarded");
+		assert_eq!(
+			Start_With(Options::default(), Runner, |_| {})
+				.Validator("guarded", &Bag())
+				.await
+				.expect("guarded validator")
+				.Name,
+			"guarded"
+		);
 
 		// The guard is thread-local to the worker; the caller's thread is not
 		// left read-only.

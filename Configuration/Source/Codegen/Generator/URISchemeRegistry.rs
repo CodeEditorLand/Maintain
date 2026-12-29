@@ -33,10 +33,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen URISchemeRegistry";
 
-
-
 	let mut Changed = Emit::Write::Fn(
-		&LandRoot.join("Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs"),
+		&LandRoot.join(
+			"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",
+		),
 		&RustText,
 		Producer,
 		DryRun,
@@ -45,7 +45,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
-		&LandRoot.join("Element/Common/TypeScript/Generated/URISchemeRegistry.ts"),
+		&LandRoot
+			.join("Element/Common/TypeScript/Generated/URISchemeRegistry.ts"),
 		&TypeScriptText,
 		Producer,
 		DryRun,
@@ -80,10 +81,9 @@ fn Render_Rust(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
 	Out
 }
 
-
-
 fn Render_TypeScript(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
-	let mut Out = String::from({ let Eliminated: &str = r#"/**
+	let mut Out = String::from({
+		let Eliminated:&str = r#"/**
  * # URISchemeRegistry: generated URI-scheme, authority/path, handler and origin policy table
  *
  * Projected from `Common::URI::Scheme::Table` by `Maintain Codegen URISchemeRegistry`.
@@ -152,7 +152,9 @@ export interface URISchemeRow {
 }
 
 export const URISchemes: readonly URISchemeRow[] = [
-"#; Eliminated });
+"#;
+		Eliminated
+	});
 
 	for Each in Rows {
 		let Capabilities = Each
@@ -186,7 +188,8 @@ export const URISchemes: readonly URISchemeRow[] = [
 		));
 	}
 
-	Out.push_str({ let Eliminated: &str = r#"];
+	Out.push_str({
+		let Eliminated:&str = r#"];
 
 const FindExact = (Scheme: string): URISchemeRow | undefined =>
 	URISchemes.find(
@@ -264,7 +267,9 @@ export const ValidateURISchemeAuthorityPath = (
 
 	return true;
 };
-"#; Eliminated });
+"#;
+		Eliminated
+	});
 
 	Out
 }

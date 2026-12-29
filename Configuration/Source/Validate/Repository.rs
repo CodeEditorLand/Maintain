@@ -77,7 +77,6 @@ pub fn Read_Text(Path:&Path) -> Result<String, String> {
 
 /// Parse strict JSON from a file; `Err(message)` when unreadable or invalid.
 pub fn Read_JSON(Path:&Path) -> Result<serde_json::Value, String> {
-
 	serde_json::from_str::<serde_json::Value>(&Read_Text(Path)?)
 		.map_err(|Error| format!("{}: {Error}", Path.display()))
 }
@@ -258,9 +257,10 @@ pub fn Line_At(Text:&str, Offset:usize) -> usize {
 pub fn Write_JSON(Path:&Path, Value:&serde_json::Value) -> Result<(), String> {
 	let mut Buffer:Vec<u8> = Vec::new();
 
-
-	let mut Serializer =
-		serde_json::Serializer::with_formatter(&mut Buffer, serde_json::ser::PrettyFormatter::with_indent(b"\t"));
+	let mut Serializer = serde_json::Serializer::with_formatter(
+		&mut Buffer,
+		serde_json::ser::PrettyFormatter::with_indent(b"\t"),
+	);
 
 	Value
 		.serialize(&mut Serializer)

@@ -31,10 +31,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen TerminalRegistry";
 
-
-
 	let mut Changed = Emit::Write::Fn(
-		&LandRoot.join("Element/Common/Configuration/Source/Generated/TerminalRegistry.rs"),
+		&LandRoot.join(
+			"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
+		),
 		&RustText,
 		Producer,
 		DryRun,
@@ -43,7 +43,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
-		&LandRoot.join("Element/Common/TypeScript/Generated/TerminalRegistry.ts"),
+		&LandRoot
+			.join("Element/Common/TypeScript/Generated/TerminalRegistry.ts"),
 		&TypeScriptText,
 		Producer,
 		DryRun,
@@ -131,14 +132,6 @@ fn Render_Rust() -> String {
 	Out
 }
 
-
-
-
-
-
-
-
-
 fn Quote(Value:&str) -> String { format!("{:?}", Value) }
 
 fn List(Values:&[&str]) -> String {
@@ -146,7 +139,8 @@ fn List(Values:&[&str]) -> String {
 }
 
 fn Render_TypeScript() -> String {
-	let mut Out = String::from({ let Eliminated: &str = r#"/**
+	let mut Out = String::from({
+		let Eliminated:&str = r#"/**
  * # TerminalRegistry: generated terminal profile, shell, environment, OSC, PTY and persistence registry
  *
  * Projected from `Common::Terminal::Table` by `Maintain Codegen TerminalRegistry`.
@@ -209,7 +203,9 @@ export interface TerminalShellRow {
 }
 
 export const TerminalShells: readonly TerminalShellRow[] = [
-"#; Eliminated });
+"#;
+		Eliminated
+	});
 
 	for Each in Common::Terminal::Table::ShellRows {
 		let Integration = match Each.Integration {
@@ -250,7 +246,8 @@ export const TerminalShells: readonly TerminalShellRow[] = [
 		));
 	}
 
-	Out.push_str({ let Eliminated: &str = r#"];
+	Out.push_str({
+		let Eliminated:&str = r#"];
 
 export type TerminalProfileSource =
 	| "PowerShell"
@@ -282,7 +279,9 @@ export interface TerminalProfileRow {
 }
 
 export const TerminalProfiles: readonly TerminalProfileRow[] = [
-"#; Eliminated });
+"#;
+		Eliminated
+	});
 
 	for Each in Common::Terminal::Table::ProfileRows {
 		let Environment = Each
@@ -307,7 +306,8 @@ export const TerminalProfiles: readonly TerminalProfileRow[] = [
 		));
 	}
 
-	Out.push_str({ let Eliminated: &str = r#"];
+	Out.push_str({
+		let Eliminated:&str = r#"];
 
 export type TerminalDefaultStepKind =
 	| "Environment"
@@ -332,7 +332,9 @@ export interface TerminalDefaultStepRow {
 }
 
 export const TerminalDefaultSteps: readonly TerminalDefaultStepRow[] = [
-"#; Eliminated });
+"#;
+		Eliminated
+	});
 
 	for Each in Common::Terminal::Table::DefaultStepRows {
 		Out.push_str(&format!(
@@ -396,7 +398,8 @@ export const TerminalEnvironmentRows: readonly TerminalEnvironmentRow[] = [
 		));
 	}
 
-	Out.push_str({ let Eliminated: &str = r#"];
+	Out.push_str({
+		let Eliminated:&str = r#"];
 
 export type TerminalOscProtocol =
 	| "FinalTerm"
@@ -452,7 +455,9 @@ export interface TerminalOscRow {
 }
 
 export const TerminalOscRows: readonly TerminalOscRow[] = [
-"#; Eliminated });
+"#;
+		Eliminated
+	});
 
 	for Each in Common::Terminal::Table::OscRows {
 		Out.push_str(&format!(
@@ -471,7 +476,8 @@ export const TerminalOscRows: readonly TerminalOscRow[] = [
 		));
 	}
 
-	Out.push_str({ let Eliminated: &str = r#"];
+	Out.push_str({
+		let Eliminated:&str = r#"];
 
 export type TerminalPtyStatus = "Implemented" | "UpstreamOnly" | "Removed";
 
@@ -492,7 +498,9 @@ export interface TerminalPtyBackendRow {
 }
 
 export const TerminalPtyBackends: readonly TerminalPtyBackendRow[] = [
-"#; Eliminated });
+"#;
+		Eliminated
+	});
 
 	for Each in Common::Terminal::Table::PtyRows {
 		Out.push_str(&format!(
@@ -507,7 +515,8 @@ export const TerminalPtyBackends: readonly TerminalPtyBackendRow[] = [
 		));
 	}
 
-	Out.push_str({ let Eliminated: &str = r#"];
+	Out.push_str({
+		let Eliminated:&str = r#"];
 
 export type TerminalPersistenceKind =
 	| "Setting"
@@ -549,7 +558,9 @@ export interface TerminalPersistenceRow {
 }
 
 export const TerminalPersistenceRows: readonly TerminalPersistenceRow[] = [
-"#; Eliminated });
+"#;
+		Eliminated
+	});
 
 	for Each in Common::Terminal::Table::PersistenceRows {
 		Out.push_str(&format!(
@@ -568,7 +579,8 @@ export const TerminalPersistenceRows: readonly TerminalPersistenceRow[] = [
 		));
 	}
 
-	Out.push_str({ let Eliminated: &str = r#"];
+	Out.push_str({
+		let Eliminated:&str = r#"];
 
 export type TerminalOperatingPlatform = "Windows" | "Unix";
 
@@ -650,7 +662,9 @@ export const FindTerminalPersistenceRow = (
 	ID: string,
 ): TerminalPersistenceRow | undefined =>
 	TerminalPersistenceRows.find((Each) => Each.ID === ID);
-"#; Eliminated });
+"#;
+		Eliminated
+	});
 
 	let VSCodePs = Common::Terminal::Table::OscRows
 		.iter()

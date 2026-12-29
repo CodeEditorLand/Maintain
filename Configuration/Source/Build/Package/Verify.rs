@@ -273,7 +273,6 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 				));
 			}
 
-
 			match std::str::from_utf8(match Has_Bom {
 				true => &Bytes[3..],
 

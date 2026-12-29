@@ -132,11 +132,14 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 		let mut By_Side:BTreeMap<String, usize> = BTreeMap::new();
 
 		for Row in &Rows {
-
-			*By_Side.entry(Row
-				.get("Side")
-				.and_then(serde_json::Value::as_str)
-				.unwrap_or("unknown").to_string()).or_insert(0) += 1;
+			*By_Side
+				.entry(
+					Row.get("Side")
+						.and_then(serde_json::Value::as_str)
+						.unwrap_or("unknown")
+						.to_string(),
+				)
+				.or_insert(0) += 1;
 		}
 
 		match Table {

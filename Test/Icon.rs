@@ -503,13 +503,13 @@ fn workbench_icon_uses_the_variant_recipe() {
 fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 	let root = root();
 
-
 	assert!(
 		LibraryMaintain::Icon::Workbench::Render(
-		&root,
-		Variant::Enum::RustOnly,
-	)
-	.expect("rust workbench SVG").starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\""),
+			&root,
+			Variant::Enum::RustOnly,
+		)
+		.expect("rust workbench SVG")
+		.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\""),
 		"the standalone product logo is a namespaced SVG document"
 	);
 
@@ -643,13 +643,13 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 	)
 	.expect("rust workbench SVG");
 
-
 	assert_eq!(
 		LibraryMaintain::Icon::Workbench::Publish(
-		&sandbox,
-		Variant::Enum::RustOnly,
-	)
-	.expect("publish workbench icon").len(),
+			&sandbox,
+			Variant::Enum::RustOnly,
+		)
+		.expect("publish workbench icon")
+		.len(),
 		12,
 		"three assets across the prepared, Rest tree, frontend and sessions bundle copies"
 	);
@@ -798,37 +798,45 @@ fn resolved_profile_icon_uses_the_descriptor_not_the_flavor() {
 
 	let root = root();
 
-
 	assert_eq!(
 		Resolve(&root, None, None, Some("debug-embedded"))
-		.expect("resolve debug-embedded").Environment.get("IconVariant").map(String::as_str),
+			.expect("resolve debug-embedded")
+			.Environment
+			.get("IconVariant")
+			.map(String::as_str),
 		Some("embedded"),
 		"a generated Embedded profile overrides the default shell flavor icon"
 	);
 
-
 	assert_eq!(
 		Resolve(&root, None, None, Some("debug-bundled-reactor"))
-		.expect("resolve debug-bundled-reactor").Environment.get("IconVariant").map(String::as_str),
+			.expect("resolve debug-bundled-reactor")
+			.Environment
+			.get("IconVariant")
+			.map(String::as_str),
 		Some("reactor")
 	);
 
-
 	assert_eq!(
 		Resolve(&root, None, None, Some("web-browser"))
-		.expect("resolve web-browser").Environment.get("IconVariant").map(String::as_str),
+			.expect("resolve web-browser")
+			.Environment
+			.get("IconVariant")
+			.map(String::as_str),
 		Some("default")
 	);
 
-
 	assert_eq!(
 		Resolve(
-		&root,
-		Some("Mountain"),
-		Some("RustOnly"),
-		Some("custom-profile"),
-	)
-	.expect("resolve custom profile").Environment.get("IconVariant").map(String::as_str),
+			&root,
+			Some("Mountain"),
+			Some("RustOnly"),
+			Some("custom-profile"),
+		)
+		.expect("resolve custom profile")
+		.Environment
+		.get("IconVariant")
+		.map(String::as_str),
 		Some("rustonly"),
 		"a custom profile without a descriptor keeps the flavor-overlay icon"
 	);

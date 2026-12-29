@@ -213,15 +213,19 @@ fn Domain_Derives_Typed_Command_Wire_Tables_And_Certificate() {
 		Hosted::Certificate::Fresh(&Parsed, &Root)
 	);
 
+	assert_eq!(
+		std::fs::read_to_string(
+			Root.join(CommandWire::Render::Certificate_Path),
+		)
+		.expect("committed command-wire certificate"),
+		Engine_Text
+	);
 
-	assert_eq!(std::fs::read_to_string(
-		Root.join(CommandWire::Render::Certificate_Path),
-	)
-	.expect("committed command-wire certificate"), Engine_Text);
-
-
-	assert_eq!(std::fs::read_to_string(Root.join(CommandWire::Render::Rust_Path))
-			.expect("committed command-wire module"), CommandWire::Render::Rust(&First.Value));
+	assert_eq!(
+		std::fs::read_to_string(Root.join(CommandWire::Render::Rust_Path))
+			.expect("committed command-wire module"),
+		CommandWire::Render::Rust(&First.Value)
+	);
 
 	let Encoded =
 		<CommandWire::Derive::Domain as Hosted::Derivation::Domain>::Encode(
@@ -229,11 +233,13 @@ fn Domain_Derives_Typed_Command_Wire_Tables_And_Certificate() {
 		)
 		.expect("encode command-wire output");
 
-
-	assert_eq!(<CommandWire::Derive::Domain as Hosted::Derivation::Domain>::Decode(
+	assert_eq!(
+		<CommandWire::Derive::Domain as Hosted::Derivation::Domain>::Decode(
 			&Encoded,
 		)
-		.expect("decode command-wire output"), First.Value);
+		.expect("decode command-wire output"),
+		First.Value
+	);
 
 	assert!(
 		<CommandWire::Derive::Domain as Hosted::Derivation::Domain>::Decode(
@@ -321,12 +327,12 @@ fn Render_Is_Deterministic_And_Validates_Wires() {
 /// A typed enum variant without a documented backticked wire is refused.
 #[test]
 fn Facts_Parse_Variants_Refuses_Undocumented_Variant() {
-
 	assert!(
 		CommandWire::Facts::Parse_Variants(
-		"pub enum Enum { Undocumented }",
-		"fixture",
-	).is_err(),
+			"pub enum Enum { Undocumented }",
+			"fixture",
+		)
+		.is_err(),
 		"a variant without a documented wire must be refused"
 	);
 

@@ -266,7 +266,6 @@ pub fn Build_Manifest(
 
 	let Node_Path = App_Root.join(&Source.Node.Name);
 
-
 	let Node = Node_Metadata {
 		Name:Source.Node.Name.clone(),
 
@@ -277,7 +276,7 @@ pub fn Build_Manifest(
 		Version:Source.Node.Version.clone(),
 
 		SHA256:crate::Build::Package::Checksum::Hash_File(&Node_Path)
-		.map_err(|Why| format!("hash node executable: {Why}"))?,
+			.map_err(|Why| format!("hash node executable: {Why}"))?,
 	};
 
 	let Plan_Record = Plan_Metadata::From_Plan(Plan);
@@ -380,7 +379,6 @@ pub fn Write_Manifest(Manifest:&Package_Manifest) -> Result<Outcome, String> {
 
 	let Text = Render_Manifest(Manifest)?;
 
-
 	Hosted::File::WriteAtomic::Fn(&Package_Root.join(Manifest_File), &Text)?;
 
 	let Manifest_SHA256 =
@@ -390,16 +388,14 @@ pub fn Write_Manifest(Manifest:&Package_Manifest) -> Result<Outcome, String> {
 
 	let Lines = crate::Build::Package::Checksum::Render_Lines(&Rows);
 
-
 	Hosted::File::WriteAtomic::Fn(&Package_Root.join(Sums_File), &Lines)?;
-
 
 	Ok(Outcome {
 		Manifest:Manifest.clone(),
 
 		Manifest_SHA256,
 
-		Sums_SHA256: crate::Build::Package::Checksum::Digest(Lines.as_bytes()),
+		Sums_SHA256:crate::Build::Package::Checksum::Digest(Lines.as_bytes()),
 
 		Sums_Entries:Rows.len(),
 	})

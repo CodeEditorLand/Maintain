@@ -1165,14 +1165,16 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Unparsable:usize = 0;
 
-
 	for Base in Roots {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(Extensions),
 
 			Ignore_Dirs,
 
-			Ignore_File:Some({ let Eliminated: &dyn Fn(&str) -> bool = &Ignored_File; Eliminated }),
+			Ignore_File:Some({
+				let Eliminated:&dyn Fn(&str) -> bool = &Ignored_File;
+				Eliminated
+			}),
 
 			Max_Bytes:None,
 		};
@@ -1214,7 +1216,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if Hits.is_empty() {
 				continue;
 			}
-
 
 			match Legacy.iter().find(|(Path, ..)| *Path == Relative.as_str()) {
 				Some((_, Max, _)) => {
@@ -1390,7 +1391,6 @@ fn Looks_Like_Runtime(Expression:&syn::Expr) -> bool {
 		},
 
 		syn::Expr::Field(Field) => {
-
 			(match &Field.member {
 				syn::Member::Named(Ident) => Runtime_Name(&Ident.to_string()),
 
@@ -1495,9 +1495,10 @@ fn Is_Cfg_Test(Attr:&syn::Attribute) -> bool {
 
 /// Whether a file name is a test module or test file (excluded by policy).
 fn Ignored_File(Name:&str) -> bool {
-
-	matches!(Name.rsplit_once('.').map(|(Before, _)| Before).unwrap_or(Name), "Test" | "Tests" | "tests")
-		|| Name.contains(".test.")
+	matches!(
+		Name.rsplit_once('.').map(|(Before, _)| Before).unwrap_or(Name),
+		"Test" | "Tests" | "tests"
+	) || Name.contains(".test.")
 		|| Name.contains(".spec.")
 }
 

@@ -209,10 +209,12 @@ fn Resolve_ID(
 						}
 					}
 
-
-					By_Path.get(&(Base.join("/"), Name.clone())).cloned().or_else(
-						|| All.get(&(Module.clone(), Name.clone())).cloned(),
-					)
+					By_Path
+						.get(&(Base.join("/"), Name.clone()))
+						.cloned()
+						.or_else(|| {
+							All.get(&(Module.clone(), Name.clone())).cloned()
+						})
 				},
 
 				_ => None,
@@ -241,12 +243,14 @@ fn Every_Maintain_Domain_Is_Registered() {
 		let Text = std::fs::read_to_string(File)
 			.unwrap_or_else(|Why| panic!("{}: {Why}", File.display()));
 
-
-		Texts.push((File
-			.file_stem()
-			.and_then(|Each| Each.to_str())
-			.unwrap_or_default()
-			.to_string(), File.clone(), Text));
+		Texts.push((
+			File.file_stem()
+				.and_then(|Each| Each.to_str())
+				.unwrap_or_default()
+				.to_string(),
+			File.clone(),
+			Text,
+		));
 	}
 
 	let mut All_Consts:BTreeMap<(String, String), String> = BTreeMap::new();
@@ -261,8 +265,11 @@ fn Every_Maintain_Domain_Is_Registered() {
 	let mut By_Path:BTreeMap<(String, String), String> = BTreeMap::new();
 
 	for (_, File, Text) in &Texts {
-
-		Collect_Consts(&Relative(&Source, File).trim_end_matches(".rs").replace('\\', "/"), Text, &mut By_Path);
+		Collect_Consts(
+			&Relative(&Source, File).trim_end_matches(".rs").replace('\\', "/"),
+			Text,
+			&mut By_Path,
+		);
 	}
 
 	let Registered:BTreeSet<String> =
@@ -309,18 +316,16 @@ fn Every_Maintain_Domain_Is_Registered() {
 				continue;
 			};
 
-
 			if !Trait
 				.0
 				.segments
 				.last()
 				.map(|Each| Each.ident.to_string())
-				.unwrap_or_default().contains("Domain") {
+				.unwrap_or_default()
+				.contains("Domain")
+			{
 				continue;
 			}
-
-
-
 
 			if !(Impl.items.iter().any(
 				|Each| matches!(Each, syn::ImplItem::Const(Const) if Const.ident == "ID"),

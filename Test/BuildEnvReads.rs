@@ -79,11 +79,11 @@ fn mountain_profile_and_tier_reads_use_the_generated_environment() {
 
 #[test]
 fn cocoon_ws_config_requires_the_compiled_mist_websocket_feature() {
-
 	assert!(
 		mountain_source(
-		"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
-	).contains("cfg!(feature = \"MistWebSocket\")"),
+			"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
+		)
+		.contains("cfg!(feature = \"MistWebSocket\")"),
 		"Cocoon WebSocket config must only activate when MistWebSocket is compiled"
 	);
 }

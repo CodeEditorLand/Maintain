@@ -1378,12 +1378,13 @@ impl Owner {
 				break;
 			}
 
-
 			if self
 				.Flights
 				.values()
 				.filter(|Each| Each.Lane == Lane::Copy)
-				.count() >= self.Options.Copy_Workers {
+				.count()
+				>= self.Options.Copy_Workers
+			{
 				break;
 			}
 

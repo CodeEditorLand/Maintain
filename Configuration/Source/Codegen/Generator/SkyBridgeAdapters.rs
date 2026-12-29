@@ -5,11 +5,11 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
 //!   protocol rows (`Store::Upstream::VSCodeProtocol` in
 //!   `Target/Knowledge.redb`), the typed ownership and wire rows in
-//!   `Store::Derived::Kind::Enum::MainThreadProtocol` (`Target/Knowledge.redb`),
-//!   and the authored
+//!   `Store::Derived::Kind::Enum::MainThreadProtocol`
+//!   (`Target/Knowledge.redb`), and the authored
 //!   `Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json`;
-//!   render one TypeScript adapter module with per-family registration
-//!   tables, DTO decoders, a typed handle map, and owner/origin guards; write
+//!   render one TypeScript adapter module with per-family registration tables,
+//!   DTO decoders, a typed handle map, and owner/origin guards; write
 //!   `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts` through
 //!   `Codegen::Engine::Table::Validate` and `Codegen::Engine::Emit::Write` only
 //!   when bytes differ and `DryRun` is false.
@@ -175,9 +175,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		))
 	})?;
 
-	let ProtocolRows = Read_Protocol_Rows(&Store_Path).map_err(|Why| {
-		Enum::Manifest(format!("sky bridge adapters: {Why}"))
-	})?;
+	let ProtocolRows = Read_Protocol_Rows(&Store_Path)
+		.map_err(|Why| Enum::Manifest(format!("sky bridge adapters: {Why}")))?;
 
 	let Rendered =
 		Render(&Facts, &Policy, &ProtocolRows).map_err(Enum::Manifest)?;
@@ -220,7 +219,9 @@ fn Read_Protocol_Rows(
 		Store_Path,
 		Store::Derived::Kind::Enum::MainThreadProtocol,
 	)
-	.map_err(|Why| format!("MainThreadProtocol derived rows not read: {Why}"))?;
+	.map_err(|Why| {
+		format!("MainThreadProtocol derived rows not read: {Why}")
+	})?;
 
 	if Derived.is_empty() {
 		return Err(
@@ -1067,7 +1068,6 @@ fn Render(
 		}
 
 		for Row in &Rows {
-
 			if Seen_Methods.insert(format!("{}/{}", Row.Shape, Row.Method)) {
 				Methods.push(Row.clone());
 			}

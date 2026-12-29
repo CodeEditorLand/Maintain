@@ -275,19 +275,26 @@ pub fn Read_Manifests(
 	for (Owner, Relative) in Owner_Manifests {
 		let At = Root.join(Relative);
 
-
-
-
-
-		Out.insert((*Owner).to_string(), { let Eliminated: Vec<String> = { let Eliminated: toml::Value = toml::from_str(&std::fs::read_to_string(&At)
-			.map_err(|Cause| format!("{}: {Cause}", At.display()))?)
-			.map_err(|Cause| format!("{}: {Cause}", At.display()))?; Eliminated }.get("features").and_then(toml::Value::as_table).ok_or_else(
-				|| format!("{}: missing [features] table", At.display()),
-			)?
+		Out.insert((*Owner).to_string(), {
+			let Eliminated:Vec<String> = {
+				let Eliminated:toml::Value =
+					toml::from_str(&std::fs::read_to_string(&At).map_err(
+						|Cause| format!("{}: {Cause}", At.display()),
+					)?)
+					.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+				Eliminated
+			}
+			.get("features")
+			.and_then(toml::Value::as_table)
+			.ok_or_else(|| {
+				format!("{}: missing [features] table", At.display())
+			})?
 			.keys()
 			.filter(|Key| Key.as_str() != "default")
 			.cloned()
-			.collect(); Eliminated });
+			.collect();
+			Eliminated
+		});
 	}
 
 	Ok(Out)

@@ -296,34 +296,42 @@ fn Collect(Source_Lines:&[&str]) -> Counts {
 
 	for Line in Source_Lines {
 		if Line.to_ascii_lowercase().contains("is already registered") {
-
-			Count(&mut Already_Registered, Between(Line, "Extension `", "` is already registered")
-				.or_else(|| {
-					Between(Line, "Extension '", "' is already registered")
-				})
-				.map(str::to_string)
-				.unwrap_or_else(|| Truncate(Line.trim(), 160)));
+			Count(
+				&mut Already_Registered,
+				Between(Line, "Extension `", "` is already registered")
+					.or_else(|| {
+						Between(Line, "Extension '", "' is already registered")
+					})
+					.map(str::to_string)
+					.unwrap_or_else(|| Truncate(Line.trim(), 160)),
+			);
 		}
 
 		if Line.contains("Relay:Timeout") {
-
-			Count(&mut Relay_Timeouts, Token_After(Line, "Relay:Timeout:")
-				.map(str::to_string)
-				.unwrap_or_else(|| Truncate(Line.trim(), 200)));
+			Count(
+				&mut Relay_Timeouts,
+				Token_After(Line, "Relay:Timeout:")
+					.map(str::to_string)
+					.unwrap_or_else(|| Truncate(Line.trim(), 200)),
+			);
 		}
 
 		if Line.contains("Unable to retrieve document from URI") {
-
-			Count(&mut Document_Retrieval, Between(Line, "Unable to retrieve document from URI '", "'")
+			Count(
+				&mut Document_Retrieval,
+				Between(Line, "Unable to retrieve document from URI '", "'")
 					.map(str::to_string)
-					.unwrap_or_else(|| Truncate(Line.trim(), 160)));
+					.unwrap_or_else(|| Truncate(Line.trim(), 160)),
+			);
 		}
 
 		if Line.contains("provider FAILED") {
-
-			Count(&mut Provider_Failed, Provider_Extension(Line)
-				.map(str::to_string)
-				.unwrap_or_else(|| Truncate(Line.trim(), 160)));
+			Count(
+				&mut Provider_Failed,
+				Provider_Extension(Line)
+					.map(str::to_string)
+					.unwrap_or_else(|| Truncate(Line.trim(), 160)),
+			);
 		}
 
 		if let Some(Event) = Parse_Activation(Line) {

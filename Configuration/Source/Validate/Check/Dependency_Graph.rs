@@ -282,8 +282,10 @@ fn Parse_Build_Script(
 
 	Directory:&Path,
 ) -> Option<String> {
-
-	let Relative = match Manifest.get("package").and_then(|Package| Package.get("build")) {
+	let Relative = match Manifest
+		.get("package")
+		.and_then(|Package| Package.get("build"))
+	{
 		Some(toml::Value::String(Path)) => Some(Path.clone()),
 
 		Some(toml::Value::Boolean(false)) => None,
@@ -609,20 +611,19 @@ fn Collect_Usage(
 			Err(_) => Relative_To(Member_Directory, &File),
 		};
 
-
 		Visit_File(
 			&File,
 			match Is_Test_Path(&Relative) {
-			true => "test",
+				true => "test",
 
-			false => {
-				match Is_Build_Path(&Relative, Build_Script) {
-					true => "build",
+				false => {
+					match Is_Build_Path(&Relative, Build_Script) {
+						true => "build",
 
-					false => "normal",
-				}
+						false => "normal",
+					}
+				},
 			},
-		},
 			&mut Normal,
 			&mut Test,
 			&mut Build,
@@ -704,11 +705,10 @@ fn Parse_Member(Root:&Path, Member_Relative:&str) -> Result<Member, String> {
 		.unwrap_or("")
 		.to_string();
 
-
 	Ok(Member {
 		Relative:Member_Relative.to_string(),
 		Package,
-		Build_Script: Parse_Build_Script(&Manifest, &Directory),
+		Build_Script:Parse_Build_Script(&Manifest, &Directory),
 		Dependencies:Parse_Dependencies(&Manifest),
 		Features:Feature_Table(&Manifest),
 		Required_Features:Parse_Required_Features(&Manifest),
@@ -716,12 +716,12 @@ fn Parse_Member(Root:&Path, Member_Relative:&str) -> Result<Member, String> {
 }
 
 fn Legacy_Dependency_Owner(Member_Relative:&str, Key:&str) -> bool {
-
-
 	((Key.starts_with("oxc_")
 		|| Key.starts_with("tsrs_")
-		|| Key == "lightningcss") && Member_Relative == "Substrate/Syntactic")
-		|| ((Key == "hex" || Key == "sha2") && Member_Relative == "Substrate/Hosted")
+		|| Key == "lightningcss")
+		&& Member_Relative == "Substrate/Syntactic")
+		|| ((Key == "hex" || Key == "sha2")
+			&& Member_Relative == "Substrate/Hosted")
 }
 
 /// Scan the workspace rooted at `Root`.
@@ -955,13 +955,13 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 						Member.Relative, Dep.Key
 					));
 				} else if Dep.Default_Features == Some(false) {
-
 					if Workspace_Dependencies
 						.get(&Dep.Key)
 						.and_then(toml::Value::as_table)
 						.and_then(|Spec| Spec.get("default-features"))
 						.and_then(toml::Value::as_bool)
-						.unwrap_or(true) {
+						.unwrap_or(true)
+					{
 						Findings.Workspace_Problems.push(format!(
 							"{}: dependency `{}` sets default-features = false with workspace = true but the workspace entry keeps default features; set it on the workspace entry",
 

@@ -50,8 +50,8 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
   [Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish` publishes the typed
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
-  [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`, which returns
-  the typed generation summary in memory with no generated JSON.
+  [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`, which
+  returns the typed generation summary in memory with no generated JSON.
 - **Build.** `Maintain Build --Profile <name>` builds one named profile (for
   example `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
   `web-browser`, `bundler-preparation`, `oxc-bundle`, `swc-bundle` and route

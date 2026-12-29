@@ -74,14 +74,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			continue;
 		}
 
-
 		if !(Text.starts_with("#!")
 			|| Text.contains("process.argv")
 			|| Text.contains("child_process")
-			|| Exec_Markers.iter().any(|Each| Text.contains(Each))) {
+			|| Exec_Markers.iter().any(|Each| Text.contains(Each)))
+		{
 			continue;
 		}
-
 
 		if [
 			"--check",
@@ -97,7 +96,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			"emit",
 		]
 		.iter()
-		.any(|Each| Text.contains(Each)) {
+		.any(|Each| Text.contains(Each))
+		{
 			Generators.push(Relative);
 		} else {
 			Wrappers.push(Relative);

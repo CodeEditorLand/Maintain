@@ -324,8 +324,11 @@ fn extract_generate_handler_reads_cfg_gated_and_unconditional_commands() {
 
 #[test]
 fn extract_generate_handler_returns_none_without_a_handler_block() {
-
-	assert!(Parse::Extract_Generate_Handler("fn Main() {}").expect("syn parses").is_none());
+	assert!(
+		Parse::Extract_Generate_Handler("fn Main() {}")
+			.expect("syn parses")
+			.is_none()
+	);
 }
 
 #[test]
@@ -680,10 +683,9 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 
 #[test]
 fn icon_keys_visitor_descends_into_nested_method_calls() {
-
-
 	assert_eq!(
-		Parse::Extract_Icon_Keys(r#"fn From_Key(Key:&str) -> Option<u8> {
+		Parse::Extract_Icon_Keys(
+			r#"fn From_Key(Key:&str) -> Option<u8> {
 	if Key.eq_ignore_ascii_case("Alpha") {
 		return Some(0);
 	}
@@ -692,15 +694,20 @@ fn icon_keys_visitor_descends_into_nested_method_calls() {
 
 	None
 }
-"#).expect("syn parses icon keys").iter().cloned().collect::<Vec<String>>(),
+"#
+		)
+		.expect("syn parses icon keys")
+		.iter()
+		.cloned()
+		.collect::<Vec<String>>(),
 		vec!["alpha", "beta"]
 	);
 }
 
 #[test]
 fn runtime_rust_hits_extract_use_trees_calls_and_nested_paths() {
-
-	let Hits = Parse::Extract_Runtime_Rust_Hits(r#"use Rest::Transpile::Helper;
+	let Hits = Parse::Extract_Runtime_Rust_Hits(
+		r#"use Rest::Transpile::Helper;
 use Syntactic::Parse;
 use std::collections::BTreeSet;
 
@@ -711,8 +718,9 @@ fn Sample() {
 	let _ = Outer(Script::Bind("nested"));
 	let _: Option<Syntactic::Parse::Node> = None;
 }
-"#)
-		.expect("syn parses runtime rust source");
+"#,
+	)
+	.expect("syn parses runtime rust source");
 
 	let Observed:Vec<(String, usize)> =
 		Hits.into_iter().map(|Each| (Each.ID, Each.Line)).collect();
@@ -733,8 +741,8 @@ fn Sample() {
 
 #[test]
 fn runtime_rust_hits_ignore_value_bindings_named_like_parser_crates() {
-
-	let Hits = Parse::Extract_Runtime_Rust_Hits(r#"use Theme::StyleOf;
+	let Hits = Parse::Extract_Runtime_Rust_Hits(
+		r#"use Theme::StyleOf;
 
 struct LocalStyle { Foreground: u32 }
 
@@ -746,8 +754,9 @@ fn Sample(Scope: u8, Style: LocalStyle) {
 	let _ = Syntactic.Foreground;
 	let _ = Syntactic::Parse::Fn("real parser call");
 }
-"#)
-		.expect("syn parses runtime rust source");
+"#,
+	)
+	.expect("syn parses runtime rust source");
 
 	let Observed:Vec<(String, usize)> =
 		Hits.into_iter().map(|Each| (Each.ID, Each.Line)).collect();
@@ -760,16 +769,18 @@ fn Sample(Scope: u8, Style: LocalStyle) {
 
 #[test]
 fn tauri_plugins_extract_expression_and_type_paths() {
-
-
 	assert_eq!(
-		Parse::Extract_Tauri_Plugins(r#"fn Sample() {
+		Parse::Extract_Tauri_Plugins(
+			r#"fn Sample() {
 	let _ = tauri_plugin_fs::read();
 	let _: Option<tauri_plugin_shell::Shell> = None;
 	tauri_plugin_dialog::Dialog::new();
 }
-"#)
-		.expect("syn parses tauri plugin source").into_iter().collect::<Vec<String>>(),
+"#
+		)
+		.expect("syn parses tauri plugin source")
+		.into_iter()
+		.collect::<Vec<String>>(),
 		vec![
 			String::from("tauri-plugin-dialog"),
 			String::from("tauri-plugin-fs"),
@@ -780,7 +791,6 @@ fn tauri_plugins_extract_expression_and_type_paths() {
 
 #[test]
 fn extract_import_meta_env_classifies_dot_bracket_dynamic_and_bare_reads() {
-
 	let Accesses = Parse::Extract_Import_Meta_Env("import.meta.env.DEV; import.meta.env.TierIPC; import.meta.env['X']; import.meta.env[Key]; import.meta.env;", "Sample.ts")
 		.expect("OXC parses");
 
@@ -801,12 +811,15 @@ fn extract_import_meta_env_classifies_dot_bracket_dynamic_and_bare_reads() {
 
 #[test]
 fn extract_process_env_finds_process_env_reads() {
-
-	assert_eq!(Parse::Extract_Process_Env(
-		"process.env.A; notprocess.env; process.env;",
-		"Sample.ts",
-	)
-	.expect("OXC parses").len(), 2);
+	assert_eq!(
+		Parse::Extract_Process_Env(
+			"process.env.A; notprocess.env; process.env;",
+			"Sample.ts",
+		)
+		.expect("OXC parses")
+		.len(),
+		2
+	);
 }
 
 #[test]
@@ -1154,9 +1167,9 @@ fn property_comment_stripping_never_changes_strings_containing_hash_or_bracket()
 			Escape_Basic(&Value)
 		);
 
-
 		assert_eq!(
-			Parse::TOML(&Text, "comment.toml").expect("valid TOML")
+			Parse::TOML(&Text, "comment.toml")
+				.expect("valid TOML")
 				.get("table")
 				.and_then(|Each| Each.get(&Key))
 				.and_then(toml::Value::as_str),
@@ -1203,16 +1216,15 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		48
 	);
 
-
 	assert_eq!(
 		Parse::TOML(
-		&Read(".config/land/generated/aliases.toml"),
-		"aliases.toml",
-	)
-	.expect("aliases")
-			.get("alias")
-			.and_then(toml::Value::as_table)
-			.map(|Each| Each.len()),
+			&Read(".config/land/generated/aliases.toml"),
+			"aliases.toml",
+		)
+		.expect("aliases")
+		.get("alias")
+		.and_then(toml::Value::as_table)
+		.map(|Each| Each.len()),
 		Some(192)
 	);
 
@@ -1227,11 +1239,10 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		.and_then(toml::Value::as_array)
 		.expect("permission array");
 
-
 	assert!(
 		Parse::Get_Path(&Permission_Rows[0], &["commands", "allow"])
-		.and_then(toml::Value::as_array)
-		.expect("allow list")
+			.and_then(toml::Value::as_array)
+			.expect("allow list")
 			.iter()
 			.filter_map(toml::Value::as_str)
 			.any(|Each| Each == "MountainIPCInvoke")
@@ -1242,7 +1253,6 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		"Element/Mountain/Cargo.toml",
 	)
 	.expect("mountain manifest");
-
 
 	assert!(
 		Parse::Get_Path(&Mountain, &["features", "ReactorBackend"])
@@ -1706,10 +1716,11 @@ fn acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones() {
 fn acronym_naming_scan_skips_comments_strings_and_environment_names() {
 	use Check::Acronym_Naming::{Counts, Scan_Text};
 
-
 	let mut Counts = Counts::default();
 
-	Scan_Text("Element/Example/Source/Library.rs", r##"
+	Scan_Text(
+		"Element/Example/Source/Library.rs",
+		r##"
 // BadJson in a line comment
 /* BadGrpc in a block comment */
 const Text:&str = "BadOtel";
@@ -1719,7 +1730,9 @@ const GITHUB_TOKEN:&str = "y";
 fn GoodUserID() { let _ = "BadWebsocket"; }
 fn ParseJson() { let _ = 1; }
 fn Identity() {}
-"##, &mut Counts);
+"##,
+		&mut Counts,
+	);
 
 	let Words:Vec<&str> = Counts.Words.keys().map(String::as_str).collect();
 
@@ -1807,7 +1820,6 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 		Update_Baseline:true,
 		..Options::Struct::default()
 	};
-
 
 	assert_eq!(Run(&Update).Counts().Error, 0);
 
@@ -2327,7 +2339,6 @@ fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_b
 		..Options::Struct::default()
 	};
 
-
 	assert!(Run(&Options).Counts().Error > 0, "a missing baseline must fail");
 
 	let Update = Options::Struct {
@@ -2350,7 +2361,6 @@ fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_b
 		"Element/Sky/Source/Sample.ts",
 		"try { Run(); } catch {}\ntry { Run(); } catch {}\n",
 	);
-
 
 	assert!(Run(&Options).Counts().Error > 0, "new silent debt must fail");
 
@@ -3226,8 +3236,7 @@ fn json_boundary_flags_new_internal_json_and_allows_fixtures_and_external_manife
 
 	assert!(
 		!Errors.iter().any(|Each| {
-			Each.contains("Derivations.json")
-				|| Each.contains("package.json")
+			Each.contains("Derivations.json") || Each.contains("package.json")
 		}),
 		"{Errors:?}"
 	);
@@ -3546,7 +3555,6 @@ fn workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dep
 		.find(|Each| Each.Package == "Common")
 		.expect("Common export declaration");
 
-
 	let Export = Topology_Model::Export_Rule {
 		Package:Export_Spec.Package.to_string(),
 
@@ -3563,18 +3571,18 @@ fn workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dep
 		Generator:Topology_Contract::Generator.to_string(),
 
 		Packages:vec![Topology_Model::Package {
-		Key:Package_Spec.Key.to_string(),
+			Key:Package_Spec.Key.to_string(),
 
-		Name:Package_Spec.Name.to_string(),
+			Name:Package_Spec.Name.to_string(),
 
-		Version:Package_Spec.Version.to_string(),
+			Version:Package_Spec.Version.to_string(),
 
-		Directory:Package_Spec.Directory.to_string(),
+			Directory:Package_Spec.Directory.to_string(),
 
-		Manifest:Package_Spec.Manifest.to_string(),
+			Manifest:Package_Spec.Manifest.to_string(),
 
-		Private:Package_Spec.Private,
-	}],
+			Private:Package_Spec.Private,
+		}],
 
 		Exports:vec![Export],
 
@@ -3883,14 +3891,14 @@ fn golden_matches_snapshot_and_reports_drift_and_missing_snapshot() {
 		serde_json::json!({ "bytes": Bytes, "sha256": Hash }),
 	);
 
-
 	Write_Fixture(
 		&Fixture,
 		Golden_Relative,
 		&serde_json::to_string(&serde_json::json!({
-		"Artifacts": serde_json::Value::Object(Artifact_Map),
-		"Schema": 1
-	})).expect("golden json"),
+			"Artifacts": serde_json::Value::Object(Artifact_Map),
+			"Schema": 1
+		}))
+		.expect("golden json"),
 	);
 
 	let Options = Options::Struct {
@@ -3975,14 +3983,14 @@ fn golden_matches_snapshot_and_reports_drift_and_missing_snapshot() {
 		serde_json::json!({ "bytes": 1, "sha256": "00" }),
 	);
 
-
 	Write_Fixture(
 		&Fixture,
 		Golden_Relative,
 		&serde_json::to_string(&serde_json::json!({
-		"Artifacts": serde_json::Value::Object(Extra_Map),
-		"Schema": 1
-	})).expect("golden json"),
+			"Artifacts": serde_json::Value::Object(Extra_Map),
+			"Schema": 1
+		}))
+		.expect("golden json"),
 	);
 
 	Write_Fixture(&Fixture, Artifact, "{\"Schema\":\"Land.Certificate/1\"}\n");
@@ -4208,9 +4216,7 @@ fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 				&& Each.Check == "Common DTO inventory"
 				&& Each.Detail == "26 families, 52 generated outputs"
 		}),
-
 		"{:?}",
-
 		Outcome.Results
 	);
 
@@ -4233,7 +4239,6 @@ fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 			Each.contains("Common DTO manifest ::")
 				&& Each.contains("does not exist")
 		}),
-
 		"{Errors:?}"
 	);
 
@@ -4243,7 +4248,6 @@ fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 				&& Each.contains("generated output")
 				&& Each.contains("is missing")
 		}),
-
 		"{Errors:?}"
 	);
 
@@ -4252,7 +4256,6 @@ fn dto_contracts_accepts_minimal_manifest_and_flags_structural_violations() {
 			Each.contains("Mountain DTO manifest ::")
 				&& Each.contains("source file does not exist")
 		}),
-
 		"{Errors:?}"
 	);
 
@@ -4438,14 +4441,14 @@ fn shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions() {
 		Rules.insert((*ID).to_string(), serde_json::json!(0));
 	}
 
-
 	Write_Fixture(
 		&Fixture,
 		Baseline_Relative,
 		&serde_json::to_string(&serde_json::json!({
-		"Rules": serde_json::Value::Object(Rules),
-		"Schema": 1
-	})).expect("baseline json"),
+			"Rules": serde_json::Value::Object(Rules),
+			"Schema": 1
+		}))
+		.expect("baseline json"),
 	);
 
 	Write_Fixture(
@@ -4649,7 +4652,6 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 
 	let Fixture = Scratch("inventory-drift");
 
-
 	let Graph = "Element/Wind/Source/Transport/Generated/DispatchGraph.ts";
 
 	Write_Fixture(
@@ -4790,14 +4792,13 @@ fn defines_flags_forbidden_client_env_reads_and_missing_define_owners() {
 
 	let Fixture = Scratch("defines");
 
-
 	Write_Fixture(
 		&Fixture,
 		"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 		&std::fs::read_to_string(Root().join(
-		"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
-	))
-	.expect("real define table"),
+			"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+		))
+		.expect("real define table"),
 	);
 
 	Write_Fixture(

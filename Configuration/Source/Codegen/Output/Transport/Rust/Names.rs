@@ -7,10 +7,8 @@
 
 /// The `&[...]` literal of one name list.
 pub fn Fn(Names:&[String]) -> TokenStream {
-
 	quote! { &[#(#Names),*] }
 }
 
 use proc_macro2::TokenStream;
-
 use quote::quote;

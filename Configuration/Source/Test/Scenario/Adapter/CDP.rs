@@ -147,9 +147,9 @@ pub fn Wait_For_Target(
 
 					let Lower = URL.to_ascii_lowercase();
 
-
 					if Kind == "page" && Lower.starts_with("http://")
-						|| Lower.starts_with("https://") {
+						|| Lower.starts_with("https://")
+					{
 						Found = Some(Target {
 							ID:Item
 								.get("id")
@@ -238,14 +238,16 @@ fn Record_Event(Message:&Value, Events:&mut Events, Capture_Timestamps:bool) {
 				.cloned()
 				.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
 
-
 			Events.Exceptions.push(Exception_Entry {
 				Text:Details
-				.get("exception")
-				.and_then(|Exception| Exception.get("description"))
-				.and_then(Value::as_str)
-				.or_else(|| Details.get("text").and_then(Value::as_str))
-				.unwrap_or("exception").chars().take(1000).collect(),
+					.get("exception")
+					.and_then(|Exception| Exception.get("description"))
+					.and_then(Value::as_str)
+					.or_else(|| Details.get("text").and_then(Value::as_str))
+					.unwrap_or("exception")
+					.chars()
+					.take(1000)
+					.collect(),
 
 				URL:Details
 					.get("url")
@@ -299,7 +301,6 @@ fn Record_Event(Message:&Value, Events:&mut Events, Capture_Timestamps:bool) {
 				})
 				.unwrap_or_default();
 
-
 			let Timestamp = if Capture_Timestamps {
 				Parameters.get("timestamp").and_then(Value::as_f64)
 			} else {
@@ -313,7 +314,10 @@ fn Record_Event(Message:&Value, Events:&mut Events, Capture_Timestamps:bool) {
 					.unwrap_or("log")
 					.to_string(),
 
-				Text: { let Eliminated: String = Joined.chars().take(1000).collect(); Eliminated },
+				Text:{
+					let Eliminated:String = Joined.chars().take(1000).collect();
+					Eliminated
+				},
 
 				Timestamp,
 			});
@@ -343,14 +347,16 @@ async fn Send_Async(
 
 	let Identifier = *Next_ID;
 
-
 	Stream
-		.send(Message::Text(serde_json::json!({
-		"id": Identifier,
-		"method": Method,
-		"params": Parameters,
-	})
-	.to_string().into()))
+		.send(Message::Text(
+			serde_json::json!({
+				"id": Identifier,
+				"method": Method,
+				"params": Parameters,
+			})
+			.to_string()
+			.into(),
+		))
 		.await
 		.map_err(|Error| format!("CDP send {Method}: {Error}"))?;
 
@@ -366,7 +372,6 @@ async fn Send_Async(
 				Timeout.as_millis()
 			));
 		}
-
 
 		let Frame = match tokio::time::timeout(Remaining, Stream.next()).await {
 			Ok(Some(Ok(Frame))) => Frame,
@@ -542,7 +547,6 @@ impl Client {
 
 		let Next_ID = &mut self.Next_ID;
 
-
 		Runtime.block_on(Send_Async(
 			Stream,
 			Events,
@@ -574,8 +578,6 @@ impl Client {
 		)?;
 
 		if let Some(Details) = Response.get("exceptionDetails") {
-
-
 			return Ok(Evaluation {
 				OK:false,
 
@@ -583,12 +585,18 @@ impl Client {
 
 				Type:None,
 
-				Error:Some({ let Eliminated: String = Details
-				.get("exception")
-				.and_then(|Exception| Exception.get("description"))
-				.and_then(Value::as_str)
-				.or_else(|| Details.get("text").and_then(Value::as_str))
-				.unwrap_or("evaluation failed").chars().take(self.Max_Error_Length).collect(); Eliminated }),
+				Error:Some({
+					let Eliminated:String = Details
+						.get("exception")
+						.and_then(|Exception| Exception.get("description"))
+						.and_then(Value::as_str)
+						.or_else(|| Details.get("text").and_then(Value::as_str))
+						.unwrap_or("evaluation failed")
+						.chars()
+						.take(self.Max_Error_Length)
+						.collect();
+					Eliminated
+				}),
 			});
 		}
 
@@ -619,7 +627,6 @@ impl Client {
 
 	/// Closes the WebSocket.
 	pub fn Close(&mut self) {
-
 		let Stream = &mut self.Stream;
 
 		let _ = (&self.Runtime).block_on(async { Stream.close(None).await });

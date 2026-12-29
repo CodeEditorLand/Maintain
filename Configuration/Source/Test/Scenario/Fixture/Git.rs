@@ -210,8 +210,11 @@ impl Repository {
 					.unwrap_or(&Options.Modified_Content),
 			)?;
 
-
-			self.Git(&["add", "--", Safe_Relative(Staged)?.to_string_lossy().into_owned().as_str()])?;
+			self.Git(&[
+				"add",
+				"--",
+				Safe_Relative(Staged)?.to_string_lossy().into_owned().as_str(),
+			])?;
 		}
 
 		Ok(())

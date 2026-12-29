@@ -21,7 +21,10 @@ const Read = (relative) =>
 
 test("Rest Server gate covers Server product plus Remote and Headless routes", () => {
 	const Gate = Read("Element/Rest/Configuration/Source/Server/Gate/Serve.rs");
-	assert.match(Read("Element/Rest/Configuration/Source/Server/Gate.rs"), /#\[path = "Gate\/Serve\.rs"\]\s*pub mod Serve;/);
+	assert.match(
+		Read("Element/Rest/Configuration/Source/Server/Gate.rs"),
+		/#\[path = "Gate\/Serve\.rs"\]\s*pub mod Serve;/,
+	);
 	assert.match(Gate, /crate::Server::Gate::Product::Fn\(\)\.Serves\(\)/);
 	for (const Route of ["Remote", "Headless", "R12", "R20", "R33"]) {
 		assert.ok(
@@ -114,13 +117,12 @@ test("Mountain server launcher forwards the smoke-test-driver opt-in", () => {
 });
 
 test("Maintain derives the Tauri-Server host for the Remote preset as well as Product=Server", () => {
-	assert.match(Read(
-		"Element/Maintain/Configuration/Source/KnowledgeDCE/Decide.rs",
-	), /Product == "Server" \|\| Preset == "Remote"/);
 	assert.match(
-		Read(
-		"Element/Maintain/Configuration/Source/KnowledgeDCE/Validate.rs",
-	),
+		Read("Element/Maintain/Configuration/Source/KnowledgeDCE/Decide.rs"),
+		/Product == "Server" \|\| Preset == "Remote"/,
+	);
+	assert.match(
+		Read("Element/Maintain/Configuration/Source/KnowledgeDCE/Validate.rs"),
 		/Product == "Server" \|\| Preset == "Remote" => "Tauri-Server"/,
 	);
 });

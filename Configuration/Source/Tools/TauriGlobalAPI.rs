@@ -163,7 +163,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	let mut Mentions:Vec<String> = Vec::new();
 
 	for SourceRoot in SOURCE_ROOTS {
-
 		let mut Files:Vec<PathBuf> = Vec::new();
 
 		Walk(&Root.join(SourceRoot), &mut Files);
@@ -211,12 +210,13 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	// ---- 4. Expected eager payload savings ----
 	let RegisteredPlugins = ["dialog", "fs", "log"];
 
-
-	let mut Files = vec![TauriRoot
-		.join("crates")
-		.join("tauri")
-		.join("scripts")
-		.join("bundle.global.js")];
+	let mut Files = vec![
+		TauriRoot
+			.join("crates")
+			.join("tauri")
+			.join("scripts")
+			.join("bundle.global.js"),
+	];
 
 	for Name in RegisteredPlugins {
 		Files.push(PluginsRoot.join(Name).join("api-iife.js"));
@@ -258,10 +258,11 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 /// Read and parse one JSON file, returning a rendered error on failure.
 fn ReadJSON(Path:&Path) -> Result<serde_json::Value, String> {
-
-	serde_json::from_str(&std::fs::read_to_string(Path)
-		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?)
-		.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
+	serde_json::from_str(
+		&std::fs::read_to_string(Path)
+			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?,
+	)
+	.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
 }
 
 /// Recursively collect authored runtime script files below `Directory`.

@@ -580,8 +580,13 @@ fn Map_Event(Source:BrokerEvent<Flight_Key, Error>, Timeout:Duration) -> Event {
 				},
 			};
 
-
-			Event::Settled { Op:op, ID, Kind, Outcome, Message: Message_Of(cause, error.as_ref(), Timeout) }
+			Event::Settled {
+				Op:op,
+				ID,
+				Kind,
+				Outcome,
+				Message:Message_Of(cause, error.as_ref(), Timeout),
+			}
 		},
 
 		BrokerEvent::Stale { op } => Event::Stale { Op:op },
@@ -701,8 +706,6 @@ impl Handle {
 		let Key:Flight_Key = (Kind, ID.clone(), Root.clone());
 
 		let Engine = self.Inner.Engine.clone();
-
-
 
 		let Outcome = self
 			.Inner
@@ -931,10 +934,13 @@ mod Tests {
 			Handle.Derive("tools.build-config", Root.clone()),
 		);
 
-
 		let Second = Second.expect("second derive");
 
-		assert_eq!(First.expect("first derive").Key, Second.Key, "both callers share one outcome");
+		assert_eq!(
+			First.expect("first derive").Key,
+			Second.Key,
+			"both callers share one outcome"
+		);
 
 		let View = Handle.Snapshot();
 

@@ -14,7 +14,6 @@
 //
 // No dependencies; Node >= 18. Explicit invocation only (never a lifecycle
 // hook or a default build). Owner: Maintain (the static host lives here).
-
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import net from "node:net";
@@ -81,7 +80,11 @@ function extractAssetReferences(html, baseURL) {
 	const seen = new Set();
 	const origin = new URL(baseURL).origin;
 	let match;
-	while ((match = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi.exec(html)) !== null) {
+	while (
+		(match = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi.exec(
+			html,
+		)) !== null
+	) {
 		const raw = (match[1] ?? match[2] ?? "").trim();
 		if (
 			!raw ||
@@ -156,64 +159,64 @@ async function main() {
 	let arguments_;
 	try {
 		arguments_ = ((argv) => {
-	const result = {
-		help: false,
-		json: false,
-		package: null,
-		port: 0,
-		timeout: DEFAULT_TIMEOUT_MS,
-	};
-	for (let index = 0; index < argv.length; index += 1) {
-		const argument = argv[index];
-		const equals = argument.indexOf("=");
-		const key = equals >= 0 ? argument.slice(0, equals) : argument;
-		const inline = equals >= 0 ? argument.slice(equals + 1) : null;
-		const value = () => {
-			if (inline !== null) return inline;
-			if (index + 1 >= argv.length)
-				throw new Error(`Missing value for ${key}`);
-			index += 1;
-			return argv[index];
-		};
-		switch (key) {
-			case "--package":
-				result.package = value();
-				break;
-			case "--port":
-				result.port = Number(value());
-				break;
-			case "--timeout":
-				result.timeout = Number(value());
-				break;
-			case "--json":
-				result.json = true;
-				break;
-			case "--help":
-			case "-h":
-				result.help = true;
-				break;
-			default:
-				throw new Error(`Unknown option: ${key}`);
-		}
-	}
-	if (result.help) return result;
-	if (!result.package) throw new Error("--package is required");
-	if (
-		!Number.isInteger(result.port) ||
-		result.port < 0 ||
-		result.port > 65535
-	) {
-		throw new Error(
-			`--port must be an integer 0..65535 (got ${result.port})`,
-		);
-	}
-	if (!Number.isFinite(result.timeout) || result.timeout < 1000) {
-		throw new Error(
-			`--timeout must be a number >= 1000 (got ${result.timeout})`,
-		);
-	}
-	return result;
-})(process.argv.slice(2));
+			const result = {
+				help: false,
+				json: false,
+				package: null,
+				port: 0,
+				timeout: DEFAULT_TIMEOUT_MS,
+			};
+			for (let index = 0; index < argv.length; index += 1) {
+				const argument = argv[index];
+				const equals = argument.indexOf("=");
+				const key = equals >= 0 ? argument.slice(0, equals) : argument;
+				const inline = equals >= 0 ? argument.slice(equals + 1) : null;
+				const value = () => {
+					if (inline !== null) return inline;
+					if (index + 1 >= argv.length)
+						throw new Error(`Missing value for ${key}`);
+					index += 1;
+					return argv[index];
+				};
+				switch (key) {
+					case "--package":
+						result.package = value();
+						break;
+					case "--port":
+						result.port = Number(value());
+						break;
+					case "--timeout":
+						result.timeout = Number(value());
+						break;
+					case "--json":
+						result.json = true;
+						break;
+					case "--help":
+					case "-h":
+						result.help = true;
+						break;
+					default:
+						throw new Error(`Unknown option: ${key}`);
+				}
+			}
+			if (result.help) return result;
+			if (!result.package) throw new Error("--package is required");
+			if (
+				!Number.isInteger(result.port) ||
+				result.port < 0 ||
+				result.port > 65535
+			) {
+				throw new Error(
+					`--port must be an integer 0..65535 (got ${result.port})`,
+				);
+			}
+			if (!Number.isFinite(result.timeout) || result.timeout < 1000) {
+				throw new Error(
+					`--timeout must be a number >= 1000 (got ${result.timeout})`,
+				);
+			}
+			return result;
+		})(process.argv.slice(2));
 	} catch (error) {
 		console.error(`browser-host-smoke: ${error.message}\n\n${USAGE}`);
 		process.exitCode = 2;
@@ -226,22 +229,20 @@ async function main() {
 
 	const startedAt = Date.now();
 	const applicationDirectory = ((packageArgument) => {
-	const absolute = path.resolve(packageArgument);
-	if (
-		existsSync(path.join(absolute, "serve.js")) &&
-		existsSync(path.join(absolute, "node.exe"))
-	)
+		const absolute = path.resolve(packageArgument);
+		if (
+			existsSync(path.join(absolute, "serve.js")) &&
+			existsSync(path.join(absolute, "node.exe"))
+		)
+			return absolute;
+		const nested = path.join(absolute, "app");
+		if (
+			existsSync(path.join(nested, "serve.js")) &&
+			existsSync(path.join(nested, "node.exe"))
+		)
+			return nested;
 		return absolute;
-	const nested = path.join(absolute, "app");
-	if (
-		existsSync(path.join(nested, "serve.js")) &&
-		existsSync(path.join(nested, "node.exe"))
-	)
-		return nested;
-	return absolute;
-})(
-		arguments_.package,
-	);
+	})(arguments_.package);
 	const nodeExecutable = path.join(applicationDirectory, "node.exe");
 	const serveScript = path.join(applicationDirectory, "serve.js");
 	const packageRoot = path.dirname(applicationDirectory);
@@ -339,22 +340,24 @@ async function main() {
 	if (port === 0) {
 		try {
 			port = await (async () => {
-	for (let attempt = 0; attempt < 20; attempt += 1) {
-		const port = await new Promise((resolve, reject) => {
-			const server = net.createServer();
-			server.unref();
-			server.once("error", reject);
-			server.listen(0, "127.0.0.1", () => {
-				const address = server.address();
-				const found =
-					typeof address === "object" && address ? address.port : 0;
-				server.close(() => resolve(found));
-			});
-		});
-		if (port > 0) return port;
-	}
-	throw new Error("Could not pick a free loopback port");
-})();
+				for (let attempt = 0; attempt < 20; attempt += 1) {
+					const port = await new Promise((resolve, reject) => {
+						const server = net.createServer();
+						server.unref();
+						server.once("error", reject);
+						server.listen(0, "127.0.0.1", () => {
+							const address = server.address();
+							const found =
+								typeof address === "object" && address
+									? address.port
+									: 0;
+							server.close(() => resolve(found));
+						});
+					});
+					if (port > 0) return port;
+				}
+				throw new Error("Could not pick a free loopback port");
+			})();
 		} catch (error) {
 			addCheck("port-selection", false, true, error.message);
 			result.durationMs = Date.now() - startedAt;
@@ -505,14 +508,14 @@ async function main() {
 		addCheck(
 			"root-html",
 			root.status === 200 &&
-			root.contentType.toLowerCase().includes("text/html") &&
-			markers.contentSecurityPolicy &&
-			markers.scriptSelf &&
-			markers.frameSelf &&
-			markers.moduleScript &&
-			markers.astroChunk &&
-			markers.noUnresolvedTemplate &&
-			missingReferences.length === 0,
+				root.contentType.toLowerCase().includes("text/html") &&
+				markers.contentSecurityPolicy &&
+				markers.scriptSelf &&
+				markers.frameSelf &&
+				markers.moduleScript &&
+				markers.astroChunk &&
+				markers.noUnresolvedTemplate &&
+				missingReferences.length === 0,
 			true,
 			`GET / -> HTTP ${root.status ?? "ERR"} content-type=${root.contentType || "none"}; markers=${Object.entries(
 				markers,
@@ -615,22 +618,23 @@ async function main() {
 			}
 			if (next.depth >= 4) continue;
 			for (const specifier of ((text) => {
-	const specifiers = new Set();
-	for (const expression of [
-		/from\s*["']([^"']+)["']/g,
-		/import\s*["']([^"']+)["']/g,
-	]) {
-		let match;
-		while ((match = expression.exec(text)) !== null) {
-			const specifier = match[1];
-			if (specifier.startsWith(".") || specifier.startsWith("/"))
-				specifiers.add(specifier);
-		}
-	}
-	return [...specifiers];
-})(
-				fetched.buffer.toString("utf8"),
-			)) {
+				const specifiers = new Set();
+				for (const expression of [
+					/from\s*["']([^"']+)["']/g,
+					/import\s*["']([^"']+)["']/g,
+				]) {
+					let match;
+					while ((match = expression.exec(text)) !== null) {
+						const specifier = match[1];
+						if (
+							specifier.startsWith(".") ||
+							specifier.startsWith("/")
+						)
+							specifiers.add(specifier);
+					}
+				}
+				return [...specifiers];
+			})(fetched.buffer.toString("utf8"))) {
 				let target;
 				try {
 					target = new URL(specifier, next.url);
@@ -658,8 +662,8 @@ async function main() {
 		addCheck(
 			"worker-iframe",
 			iframe.status === 200 &&
-			iframe.contentType.toLowerCase().includes("text/html") &&
-			iframe.buffer.toString("utf8").includes("<html"),
+				iframe.contentType.toLowerCase().includes("text/html") &&
+				iframe.buffer.toString("utf8").includes("<html"),
 			true,
 			`GET ${iframePath} -> HTTP ${iframe.status ?? "ERR"} content-type=${iframe.contentType || "none"} ${iframe.buffer.length} bytes`,
 		);
@@ -698,8 +702,8 @@ async function main() {
 		addCheck(
 			"vs-alias",
 			vsAlias.status === 200 &&
-			vsAlias.contentType.toLowerCase().includes("javascript") &&
-			vsAlias.buffer.length > 0,
+				vsAlias.contentType.toLowerCase().includes("javascript") &&
+				vsAlias.buffer.length > 0,
 			true,
 			`GET /vs/workbench/api/worker/extensionHostWorkerMain.js -> HTTP ${vsAlias.status ?? "ERR"} content-type=${vsAlias.contentType || "none"} ${vsAlias.buffer.length} bytes`,
 		);
@@ -724,9 +728,9 @@ async function main() {
 		addCheck(
 			"tree-aliases",
 			seti.status === 200 &&
-			setiName === "theme-seti" &&
-			product.status === 200 &&
-			Boolean(productName),
+				setiName === "theme-seti" &&
+				product.status === 200 &&
+				Boolean(productName),
 			true,
 			`/Static/Application/extensions/theme-seti/package.json -> HTTP ${seti.status ?? "ERR"} name=${setiName ?? "unreadable"}; /Static/Application/product.json -> HTTP ${product.status ?? "ERR"} nameShort=${productName ?? "unreadable"}`,
 		);

@@ -227,15 +227,14 @@ impl DerivationDomain for Domain {
 			Fn(&Input.Root).map_err(|Why| Error::Fn(Self::ID, Why))?;
 
 		for Each in &Computed.Findings {
-
 			Context.Finding(
 				match Each.Severity.as_str() {
-				"Error" => Hosted::Derivation::Severity::Error,
+					"Error" => Hosted::Derivation::Severity::Error,
 
-				"Warning" => Hosted::Derivation::Severity::Warning,
+					"Warning" => Hosted::Derivation::Severity::Warning,
 
-				_ => Hosted::Derivation::Severity::Note,
-			},
+					_ => Hosted::Derivation::Severity::Note,
+				},
 				Each.Code.as_str(),
 				Each.Message.as_str(),
 				Some(Each.Subject.as_str()),

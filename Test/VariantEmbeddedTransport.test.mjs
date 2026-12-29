@@ -131,8 +131,8 @@ test("Wind resolves the transport from LandTransport and the gRPC routes select 
 
 	assert.match(
 		Read(
-		"Element/Wind/Source/Service/RendererRegistry/Function/DefaultRendererFactory.ts",
-	),
+			"Element/Wind/Source/Service/RendererRegistry/Function/DefaultRendererFactory.ts",
+		),
 		/if \(Selected === "gRPCChannelClient"\)\s*\{\s*return CreategRPCChannelClient\(\);/,
 	);
 });
@@ -190,9 +190,12 @@ test("Wind factories resolve Rest's compiled modules at runtime instead of a har
 		/TauriChannelClient unavailable: Rest compiled base modules could not be loaded/,
 	);
 	assert.match(channelClient, /parts\/ipc\/common\/ipc\.js/);
-	assert.match(Read(
-		"Element/Wind/Source/Service/TauriChannelClient/Type/TauriChannelOptions.ts",
-	), /readonly RestBase\?: string \| undefined;/);
+	assert.match(
+		Read(
+			"Element/Wind/Source/Service/TauriChannelClient/Type/TauriChannelOptions.ts",
+		),
+		/readonly RestBase\?: string \| undefined;/,
+	);
 });
 
 test("Sky maps gRPC routes to its gRPC bridge and Tauri routes to the Tauri invoke bridge", () => {
@@ -420,8 +423,8 @@ test("ElectronIPC label is gated honestly as unsupported at runtime, not claimed
 
 	assert.match(
 		Read(
-		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs",
-	),
+			"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs",
+		),
 		/Shell=Electron is a legacy Electron-compat label: no Electron runtime is launched, no window is opened and no ElectronIPC renderer transport is constructed/,
 	);
 
@@ -435,9 +438,13 @@ test("ElectronIPC label is gated honestly as unsupported at runtime, not claimed
 		/renderer-to-backend traffic uses Tauri events through the Electron-shaped shim/,
 	);
 
-	const opensWindowBody = Between(Read(
-		"Element/Mountain/Configuration/Source/Route/Branch/Predicate/Opens_Window.rs",
-	), "pub fn Fn", "use crate");
+	const opensWindowBody = Between(
+		Read(
+			"Element/Mountain/Configuration/Source/Route/Branch/Predicate/Opens_Window.rs",
+		),
+		"pub fn Fn",
+		"use crate",
+	);
 	assert.match(opensWindowBody, /Route\.Shell == Shell::Enum::Enum::Tauri/);
 	assert.doesNotMatch(opensWindowBody, /Electron/);
 });

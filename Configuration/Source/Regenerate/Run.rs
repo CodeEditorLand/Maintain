@@ -116,9 +116,12 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 			},
 
 			super::Stage::Enum::MaintainProvenance => {
-
-				println!("provenance: changed={}", crate::Provenance::Run::Fn(&Root, false)
-					.map_err(crate::Runtime::Error::Enum::Refused)?.Changed);
+				println!(
+					"provenance: changed={}",
+					crate::Provenance::Run::Fn(&Root, false)
+						.map_err(crate::Runtime::Error::Enum::Refused)?
+						.Changed
+				);
 			},
 
 			super::Stage::Enum::MaintainGate => {

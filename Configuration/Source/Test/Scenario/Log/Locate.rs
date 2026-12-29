@@ -483,7 +483,6 @@ fn Pointer_From_JSON(
 
 /// Whether the pointer schema is absent or the supported `land.exthost-run/1`.
 fn Schema_Accepted(JSON:&Value) -> bool {
-
 	match JSON.get("Schema").or_else(|| JSON.get("schema")) {
 		None | Some(Value::Null) => true,
 
@@ -559,7 +558,6 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 		Environment.Land_Logs_Directory.clone(),
 	);
 
-
 	if let Some(Selected) = &Cocoon_Locate(None, Environment).Selected {
 		if let Ok(Text) = std::fs::read_to_string(&Selected.Path) {
 			if let Ok(JSON) = serde_json::from_str::<Value>(&Text) {
@@ -589,17 +587,17 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 		}
 	}
 
-
 	Add_Logs_Dir(
 		&mut Logs_Directories,
 		Some(
-			Path::new(&Environment
-		.Temporary
-		.clone()
-		.unwrap_or_else(|| std::env::temp_dir().display().to_string()))
-				.join("land-exthost-logs")
-				.display()
-				.to_string(),
+			Path::new(
+				&Environment.Temporary.clone().unwrap_or_else(|| {
+					std::env::temp_dir().display().to_string()
+				}),
+			)
+			.join("land-exthost-logs")
+			.display()
+			.to_string(),
 		),
 	);
 
@@ -703,11 +701,11 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 		if Runs_Dir.exists() {
 			if let Ok(Entries) = std::fs::read_dir(&Runs_Dir) {
 				for Entry in Entries.flatten() {
-
 					if !Entry
 						.file_type()
 						.map(|Kind| Kind.is_dir())
-						.unwrap_or(false) {
+						.unwrap_or(false)
+					{
 						continue;
 					}
 
@@ -782,10 +780,10 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 
 	let Explicit = Newest("explicit");
 
-
-
-
-	let Selected = Explicit.or(Newest("pointer")).or(Newest("run-directory")).or(Newest("legacy"));
+	let Selected = Explicit
+		.or(Newest("pointer"))
+		.or(Newest("run-directory"))
+		.or(Newest("legacy"));
 
 	Located {
 		Candidates,

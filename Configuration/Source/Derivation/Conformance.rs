@@ -493,23 +493,27 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 		Encoded.push((Row.Key.clone(), Row_Bytes));
 	}
 
-
-	Ok(Evidence { Manifest, Digest: Store::Derived::Digest::Rows(&Encoded), Bytes })
+	Ok(Evidence {
+		Manifest,
+		Digest:Store::Derived::Digest::Rows(&Encoded),
+		Bytes,
+	})
 }
 
 fn Check_Row(Row:&Certificate_Row) -> (bool, bool) {
-
-
-	(Row.Oracle == "Behavioural"
-		&& Row.Checks > 0
-		&& Row.Passed == Row.Checks
-		&& Row.Failed == 0
-		&& Row.Unsupported == 0
-		&& Row.Gaps == 0, Row.Checks > 0
-		&& Row.Passed == Row.Checks
-		&& Row.Failed == 0
-		&& Row.Unsupported == 0
-		&& Row.Gaps == 0)
+	(
+		Row.Oracle == "Behavioural"
+			&& Row.Checks > 0
+			&& Row.Passed == Row.Checks
+			&& Row.Failed == 0
+			&& Row.Unsupported == 0
+			&& Row.Gaps == 0,
+		Row.Checks > 0
+			&& Row.Passed == Row.Checks
+			&& Row.Failed == 0
+			&& Row.Unsupported == 0
+			&& Row.Gaps == 0,
+	)
 }
 
 /// Validate every recorded conformance rule; return deterministic problems.
@@ -558,8 +562,10 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 		let Label =
 			format!("certificates[{Index}] ({} / {})", Row.Surface, Row.Family);
 
-
-		if !Seen_Pairs.insert((Row.Surface.to_ascii_lowercase(), Row.Family.to_ascii_lowercase())) {
+		if !Seen_Pairs.insert((
+			Row.Surface.to_ascii_lowercase(),
+			Row.Family.to_ascii_lowercase(),
+		)) {
 			Problems.push(format!(
 				"{Label}: duplicate (surface, family) certificate row"
 			));
@@ -579,8 +585,9 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 
 		match &Previous {
 			Some((Surface, Family)) => {
-
-				if (Row.Surface.as_str(), Row.Family.as_str()) < (Surface.as_str(), Family.as_str()) {
+				if (Row.Surface.as_str(), Row.Family.as_str())
+					< (Surface.as_str(), Family.as_str())
+				{
 					Problems.push(format!(
 						"{Label}: certificates are not sorted by surface then family"
 					));

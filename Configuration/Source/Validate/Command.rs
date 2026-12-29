@@ -55,7 +55,6 @@ pub fn Fn(
 
 	Production:bool,
 ) -> Type<()> {
-
 	let Options = crate::Validate::Options::Struct {
 		Root:Some(Root::Fn::Fn()?),
 

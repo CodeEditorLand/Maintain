@@ -38,8 +38,6 @@
 //!   checks cover source/output existence and cross-row invariants, not JSON
 //!   shape.
 
-
-
 /// Check one typed classification row against the source tree and its
 /// section's uniqueness rules.
 fn Check_Row(
@@ -77,7 +75,12 @@ fn Check_Row(
 		Problems.push(format!("{Where}: source file does not exist"));
 	}
 
-	if !{ let Eliminated: &[&str] = &["Enum", "Struct"]; Eliminated }.contains(&Struct) {
+	if !{
+		let Eliminated:&[&str] = &["Enum", "Struct"];
+		Eliminated
+	}
+	.contains(&Struct)
+	{
 		Problems
 			.push(format!("{Where}: Struct '{Struct}' must be Struct or Enum"));
 	}
@@ -98,7 +101,12 @@ fn Check_Row(
 			}
 		}
 
-		if !{ let Eliminated: &[&str] = &["Adapt", "Alias"]; Eliminated }.contains(&Mode) {
+		if !{
+			let Eliminated:&[&str] = &["Adapt", "Alias"];
+			Eliminated
+		}
+		.contains(&Mode)
+		{
 			Problems
 				.push(format!("{Where}: Mode '{Mode}' must be Adapt or Alias"));
 		}
@@ -452,17 +460,28 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						crate::Derive::DTO::Model::Item_Kind::Enum::Enum => {
 							Variants += Item.Variants.len();
 
-
-							Check_Names(&Where, &{ let Eliminated: Vec<(String, String, Vec<String>)> = Item.Variants
-									.iter()
-									.map(|Variant| {
-										(
-											Variant.Rust_Name.clone(),
-											Variant.Wire_Name.clone(),
-											Variant.Aliases.clone(),
-										)
-									})
-									.collect(); Eliminated }, &mut Problems);
+							Check_Names(
+								&Where,
+								&{
+									let Eliminated:Vec<(
+										String,
+										String,
+										Vec<String>,
+									)> = Item
+										.Variants
+										.iter()
+										.map(|Variant| {
+											(
+												Variant.Rust_Name.clone(),
+												Variant.Wire_Name.clone(),
+												Variant.Aliases.clone(),
+											)
+										})
+										.collect();
+									Eliminated
+								},
+								&mut Problems,
+							);
 						},
 					}
 				}

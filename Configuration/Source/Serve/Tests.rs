@@ -295,12 +295,15 @@ fn parses_host_and_port_and_ignores_rest_server_smoke_flags() {
 
 	assert_eq!(Options.Port, 1234);
 
-
-	assert_eq!(ParseArgument::Fn(&[
-		String::from("--port"),
-		String::from("0"),
-		String::from("--port=70000"),
-	]).Port, 3000);
+	assert_eq!(
+		ParseArgument::Fn(&[
+			String::from("--port"),
+			String::from("0"),
+			String::from("--port=70000"),
+		])
+		.Port,
+		3000
+	);
 }
 
 #[test]

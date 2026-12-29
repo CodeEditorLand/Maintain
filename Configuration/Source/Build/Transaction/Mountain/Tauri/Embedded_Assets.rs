@@ -116,8 +116,9 @@ pub(crate) fn Run(
 		std::collections::BTreeMap::new();
 
 	for Path in &Expected {
-
-		if let Some(Previous) = Folded.insert(Path.to_ascii_lowercase(), Path.clone()) {
+		if let Some(Previous) =
+			Folded.insert(Path.to_ascii_lowercase(), Path.clone())
+		{
 			return Err(format!(
 				"embedded frontend: duplicate destination `{Path}` collides \
 				 with `{Previous}`"
@@ -217,7 +218,6 @@ pub(crate) fn Run(
 		&Resource_Table,
 	)
 	.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
-
 
 	Rest::Bundle::ResourceTable::Materialize::Rust(
 		&Rest::Bundle::ResourceTable::Collect::Include_From_Graph(
@@ -359,8 +359,11 @@ fn Required() -> Vec<String> {
 				Row.Mode == Rest::Bundle::ResourceTable::Model::Mode::Embed
 			})
 			.map(|Row| {
-
-				Row.Destination.replace('\\', "/").trim_start_matches('/').trim_end_matches('/').to_string()
+				Row.Destination
+					.replace('\\', "/")
+					.trim_start_matches('/')
+					.trim_end_matches('/')
+					.to_string()
 			})
 			.filter(|To| !To.is_empty())
 			.collect();

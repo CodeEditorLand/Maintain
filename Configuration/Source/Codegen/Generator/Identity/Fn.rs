@@ -52,7 +52,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Bytes = fs::read(&Document.Path)?;
 
-
 	let mut SharedEmits:Vec<Emit::Struct::Struct> = vec![Emit::Write::Fn(
 		&At,
 		&Content,
@@ -60,7 +59,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		DryRun,
 		None,
 	)?];
-
 
 	SharedEmits.push(Emit::Write::Fn(
 		&LandRoot.join(super::Constants::Rust::Const),

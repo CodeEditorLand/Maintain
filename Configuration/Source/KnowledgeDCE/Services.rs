@@ -212,29 +212,38 @@ fn Compact(
 	let mut BySides:Vec<(String, Value)> = Vec::new();
 
 	for SideKey in &SideKeys {
-
 		let Profile = crate::ServiceGraph::Profile::Struct {
-			ReachableSides:{ let Eliminated: Vec<String> = match SideKey.is_empty() {
-			true => Vec::new(),
+			ReachableSides:{
+				let Eliminated:Vec<String> = match SideKey.is_empty() {
+					true => Vec::new(),
 
-			false => SideKey.split('+').map(str::to_string).collect(),
-		}; Eliminated },
+					false => SideKey.split('+').map(str::to_string).collect(),
+				};
+				Eliminated
+			},
 			..Default::default()
 		};
 
-
-
-		BySides.push((SideKey.clone(), Value::Array({ let Eliminated: Vec<Value> = crate::ServiceGraph::ProfileReachability::Fn(Validation, &Profile)
-			.pruneCandidates
-			.iter()
-			.map(|Each| {
-				Object(vec![
-					("id", Text(&Each.id)),
-					("module", Text(&Each.module)),
-					("side", Text(&Each.side)),
-				])
-			})
-			.collect(); Eliminated })));
+		BySides.push((
+			SideKey.clone(),
+			Value::Array({
+				let Eliminated:Vec<Value> =
+					crate::ServiceGraph::ProfileReachability::Fn(
+						Validation, &Profile,
+					)
+					.pruneCandidates
+					.iter()
+					.map(|Each| {
+						Object(vec![
+							("id", Text(&Each.id)),
+							("module", Text(&Each.module)),
+							("side", Text(&Each.side)),
+						])
+					})
+					.collect();
+				Eliminated
+			}),
+		));
 	}
 
 	let BySidesValue = Object(

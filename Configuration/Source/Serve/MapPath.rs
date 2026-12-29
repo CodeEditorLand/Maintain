@@ -179,9 +179,10 @@ fn Decode(Text:&str) -> Option<String> {
 				return None;
 			}
 
-
-
-			Out.push((Parse_Hex(Bytes[Index + 1])? << 4) | Parse_Hex(Bytes[Index + 2])?);
+			Out.push(
+				(Parse_Hex(Bytes[Index + 1])? << 4)
+					| Parse_Hex(Bytes[Index + 2])?,
+			);
 
 			Index += 3;
 		} else {

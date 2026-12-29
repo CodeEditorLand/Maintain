@@ -91,8 +91,12 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 			}
 		}
 
-
-		Out.push(crate::Gate::Outcome::Struct::New(Each.Name, (Each.Run)(Root.as_deref().unwrap_or_else(|| std::path::Path::new("")))));
+		Out.push(crate::Gate::Outcome::Struct::New(
+			Each.Name,
+			(Each.Run)(
+				Root.as_deref().unwrap_or_else(|| std::path::Path::new("")),
+			),
+		));
 	}
 
 	Out
@@ -107,11 +111,15 @@ pub(crate) fn Catalog_Check(_Root:&std::path::Path) -> Result<(), String> {
 		return Ok(());
 	}
 
-
-	Err(Summarize("catalog", { let Eliminated: Vec<String> = Findings
-		.iter()
-		.map(|Each| format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message))
-		.collect(); Eliminated }))
+	Err(Summarize("catalog", {
+		let Eliminated:Vec<String> = Findings
+			.iter()
+			.map(|Each| {
+				format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message)
+			})
+			.collect();
+		Eliminated
+	}))
 }
 
 /// `Catalog::Ledger_Findings`: the generation ledger mirrors the registry
@@ -123,11 +131,15 @@ pub(crate) fn Ledger_Check(Root:&std::path::Path) -> Result<(), String> {
 		return Ok(());
 	}
 
-
-	Err(Summarize("derivation ledger", { let Eliminated: Vec<String> = Findings
-		.iter()
-		.map(|Each| format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message))
-		.collect(); Eliminated }))
+	Err(Summarize("derivation ledger", {
+		let Eliminated:Vec<String> = Findings
+			.iter()
+			.map(|Each| {
+				format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message)
+			})
+			.collect();
+		Eliminated
+	}))
 }
 
 /// `Maintain.FeatureConformance`: the generated feature x strategy x flavor
@@ -190,13 +202,15 @@ pub(crate) fn Feature_Matrix_Check(
 		return Ok(());
 	}
 
-
-	Err(Summarize("feature matrix invariants", { let Eliminated: Vec<String> = Matrix
-		.Invariants
-		.iter()
-		.filter(|Each| !Each.Ok)
-		.map(|Each| format!("{}: {}", Each.ID, Each.Detail))
-		.collect(); Eliminated }))
+	Err(Summarize("feature matrix invariants", {
+		let Eliminated:Vec<String> = Matrix
+			.Invariants
+			.iter()
+			.filter(|Each| !Each.Ok)
+			.map(|Each| format!("{}: {}", Each.ID, Each.Detail))
+			.collect();
+		Eliminated
+	}))
 }
 
 /// `FeatureCore::Validate::Check`: derive the unified feature core and fail on

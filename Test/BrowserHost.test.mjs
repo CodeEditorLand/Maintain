@@ -15,9 +15,7 @@
  */
 
 import assert from "node:assert/strict";
-
 import { spawn, spawnSync } from "node:child_process";
-
 import {
 	existsSync,
 	mkdirSync,
@@ -25,14 +23,10 @@ import {
 	rmSync,
 	writeFileSync,
 } from "node:fs";
-
 import net from "node:net";
 import { tmpdir } from "node:os";
-
 import { dirname, join, resolve } from "node:path";
-
 import test from "node:test";
-
 import { fileURLToPath } from "node:url";
 
 const Repository = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -171,9 +165,13 @@ test(
 
 			while (Date.now() < Deadline) {
 				try {
-					if ((await fetch(`${Base}/`, {
-						signal: AbortSignal.timeout(1000),
-					})).status === 200) {
+					if (
+						(
+							await fetch(`${Base}/`, {
+								signal: AbortSignal.timeout(1000),
+							})
+						).status === 200
+					) {
 						Healthy = true;
 						break;
 					}

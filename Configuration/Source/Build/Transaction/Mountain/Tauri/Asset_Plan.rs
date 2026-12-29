@@ -138,7 +138,6 @@ impl Plan {
 			return Ok(Plan::Skipped(Skip::Server_Host));
 		}
 
-
 		if !Base.join("../Sky/Target").is_dir() {
 			return Ok(Plan::Skipped(Skip::No_Sky_Target));
 		}
@@ -388,7 +387,6 @@ pub(crate) fn Copy_File(
 
 	let Temp = Temp_Sibling(Dest);
 
-
 	if let Err(Error) = (|| -> io::Result<()> {
 		std::fs::copy(Source, &Temp)?;
 
@@ -396,8 +394,10 @@ pub(crate) fn Copy_File(
 		// size+mtime gate skips this file on every platform, not only where
 		// `fs::copy` happens to preserve timestamps.
 		if let Some(Modified) = Source_Modified {
-
-			std::fs::OpenOptions::new().write(true).open(&Temp)?.set_modified(Modified)?;
+			std::fs::OpenOptions::new()
+				.write(true)
+				.open(&Temp)?
+				.set_modified(Modified)?;
 		}
 
 		Ok(())
@@ -496,8 +496,10 @@ mod Tests {
 
 		let Target = Root.join("out");
 
-
-		assert_eq!(Copy_File(&Source, &Dest, &Target).expect("first copy"), Copy_Outcome::Copied { Bytes:3 });
+		assert_eq!(
+			Copy_File(&Source, &Dest, &Target).expect("first copy"),
+			Copy_Outcome::Copied { Bytes:3 }
+		);
 
 		assert_eq!(std::fs::read_to_string(&Dest).expect("dest"), "one");
 
@@ -509,8 +511,10 @@ mod Tests {
 
 		assert_eq!(Dest_Mtime, Source_Mtime, "copy preserves the source mtime");
 
-
-		assert_eq!(Copy_File(&Source, &Dest, &Target).expect("second copy"), Copy_Outcome::Skipped { Bytes:3 });
+		assert_eq!(
+			Copy_File(&Source, &Dest, &Target).expect("second copy"),
+			Copy_Outcome::Skipped { Bytes:3 }
+		);
 
 		assert_eq!(
 			std::fs::metadata(&Dest).expect("dst").modified().expect("mtime"),
@@ -532,8 +536,10 @@ mod Tests {
 		// A changed source (different bytes/length) replaces the destination.
 		std::fs::write(&Source, "two-longer").expect("rewrite source");
 
-
-		assert_eq!(Copy_File(&Source, &Dest, &Target).expect("third copy"), Copy_Outcome::Copied { Bytes:10 });
+		assert_eq!(
+			Copy_File(&Source, &Dest, &Target).expect("third copy"),
+			Copy_Outcome::Copied { Bytes:10 }
+		);
 
 		assert_eq!(std::fs::read_to_string(&Dest).expect("dest"), "two-longer");
 

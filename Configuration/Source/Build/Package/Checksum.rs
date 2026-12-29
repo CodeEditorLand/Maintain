@@ -108,18 +108,19 @@ fn Count_Visit(At:&Path, Totals:&mut Counts) -> Result<(), String> {
 
 		let Path = Entry.path();
 
-
 		if std::fs::symlink_metadata(&Path)
-			.map_err(|Why| format!("stat {}: {Why}", Path.display()))?.is_dir() {
+			.map_err(|Why| format!("stat {}: {Why}", Path.display()))?
+			.is_dir()
+		{
 			Totals.Directories += 1;
 
 			Count_Visit(&Path, Totals)?;
 		} else {
 			Totals.Files += 1;
 
-
 			Totals.Bytes += std::fs::metadata(&Path)
-				.map_err(|Why| format!("stat {}: {Why}", Path.display()))?.len();
+				.map_err(|Why| format!("stat {}: {Why}", Path.display()))?
+				.len();
 		}
 	}
 
@@ -189,11 +190,19 @@ fn Visit_Files(
 				format!("relative path {}: {Why}", Path.display())
 			})?;
 
-
-			Out.push(({ let Eliminated: Vec<String> = Relative
-				.components()
-				.map(|Each| Each.as_os_str().to_string_lossy().into_owned())
-				.collect(); Eliminated }.join("/"), Path));
+			Out.push((
+				{
+					let Eliminated:Vec<String> = Relative
+						.components()
+						.map(|Each| {
+							Each.as_os_str().to_string_lossy().into_owned()
+						})
+						.collect();
+					Eliminated
+				}
+				.join("/"),
+				Path,
+			));
 		}
 	}
 
@@ -212,8 +221,11 @@ pub fn Collect_Rows(Package_Root:&Path) -> Result<Vec<Checksum_Row>, String> {
 		let Meta = std::fs::metadata(&Absolute)
 			.map_err(|Why| format!("stat {}: {Why}", Absolute.display()))?;
 
-
-		Out.push(Checksum_Row { Path:Relative, SHA256: Hash_File(&Absolute)?, Bytes:Meta.len() });
+		Out.push(Checksum_Row {
+			Path:Relative,
+			SHA256:Hash_File(&Absolute)?,
+			Bytes:Meta.len(),
+		});
 	}
 
 	Ok(Out)
@@ -267,7 +279,6 @@ pub fn Parse(Text:&str) -> Parse_Result {
 
 		Out.Lines += 1;
 
-
 		let Some((SHA256, Path)) = Parse_Line(Line) else {
 			Out.Malformed_Count += 1;
 
@@ -303,7 +314,6 @@ pub fn Parse(Text:&str) -> Parse_Result {
 }
 
 fn Parse_Line(Line:&str) -> Option<(String, String)> {
-
 	if Line.as_bytes().len() < 64 + 2 + 1 {
 		return None;
 	}
@@ -340,10 +350,12 @@ fn Safe_Relative(Path:&str) -> bool {
 		return false;
 	}
 
-
-	if { let Eliminated: Vec<&str> = Path.split('/').collect(); Eliminated }
-		.iter()
-		.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
+	if {
+		let Eliminated:Vec<&str> = Path.split('/').collect();
+		Eliminated
+	}
+	.iter()
+	.any(|Each| Each.is_empty() || *Each == "." || *Each == "..")
 	{
 		return false;
 	}

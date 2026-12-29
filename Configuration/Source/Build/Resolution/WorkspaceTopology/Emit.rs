@@ -60,9 +60,9 @@ pub fn Projected_Texts(
 		let Rules = Map.Exports_Of(&Package.Key);
 
 		if !Rules.is_empty() {
-
-			if Data.get("exports") != Some(&super::Render::Exports_Value(&Rules)) {
-
+			if Data.get("exports")
+				!= Some(&super::Render::Exports_Value(&Rules))
+			{
 				Next = super::Splice::Replace_Member(
 					&Next,
 					&["exports"],
@@ -126,21 +126,22 @@ pub fn Projected_Texts(
 			}
 		}
 
-
-
-		if Data.get("compilerOptions").and_then(|Each| Each.get("paths")) == Some(&super::Render::Paths_Value(&Pairs)) {
+		if Data.get("compilerOptions").and_then(|Each| Each.get("paths"))
+			== Some(&super::Render::Paths_Value(&Pairs))
+		{
 			Texts.push((File, Text));
 
 			continue;
 		}
 
-
-
-		Texts.push((File, super::Splice::Replace_Member(
-			&Text,
-			&["compilerOptions", "paths"],
-			&super::Render::Paths_Text(&Pairs, 2)?,
-		)?));
+		Texts.push((
+			File,
+			super::Splice::Replace_Member(
+				&Text,
+				&["compilerOptions", "paths"],
+				&super::Render::Paths_Text(&Pairs, 2)?,
+			)?,
+		));
 	}
 
 	let mut Block_Files:Vec<String> = Vec::new();
@@ -198,12 +199,15 @@ pub fn Projected_Texts(
 		}
 	}
 
-
-
-
 	Texts.push((
 		super::Contract::Cargo_Manifest_Relative.to_string(),
-		Cargo_Update(&Read(&Root.join(super::Contract::Cargo_Manifest_Relative), super::Contract::Cargo_Manifest_Relative)?, Map)?,
+		Cargo_Update(
+			&Read(
+				&Root.join(super::Contract::Cargo_Manifest_Relative),
+				super::Contract::Cargo_Manifest_Relative,
+			)?,
+			Map,
+		)?,
 	));
 
 	Ok(Texts)
@@ -369,12 +373,12 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 		let mut Remove:Vec<String> = Vec::new();
 
 		for (Key, Item) in Dependencies.iter() {
-
 			if let Some(Path) = Item
 				.as_value()
 				.and_then(|Each| Each.as_inline_table())
 				.and_then(|Each| Each.get("path"))
-				.and_then(|Each| Each.as_str()) {
+				.and_then(|Each| Each.as_str())
+			{
 				if super::Contract::Is_Internal_Crate_Path(Path)
 					&& !Expected_Internal.contains_key(Key)
 				{

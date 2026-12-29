@@ -94,9 +94,11 @@ fn Run_Quiet(Root:&Path, Options:&Options) -> super::Report {
 fn MissingTargetDirectoryReturnsOne() {
 	let Root = TempDirectory("missing");
 
-
-	assert_eq!(Run(&Root, false, true, 1, Some(Root.join("NoSuchTarget")))
-		.expect("run"), 1);
+	assert_eq!(
+		Run(&Root, false, true, 1, Some(Root.join("NoSuchTarget")))
+			.expect("run"),
+		1
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
@@ -241,12 +243,14 @@ fn NoTwelveSessionCapRemovesEveryStaleSession() {
 	let mut Sessions:Vec<PathBuf> = Vec::new();
 
 	for Index in 0..21u32 {
-
-		Sessions.push(Create_Session(&Incremental, &format!("LibraryMountain-{Index:08x}-debug"), 64));
+		Sessions.push(Create_Session(
+			&Incremental,
+			&format!("LibraryMountain-{Index:08x}-debug"),
+			64,
+		));
 
 		Tick();
 	}
-
 
 	let Report = Run_Quiet(&Root, &Quiet_Options(Scope::Incremental, true));
 
@@ -270,11 +274,13 @@ fn NoTwelveSessionCapRemovesEveryStaleSession() {
 		);
 	}
 
-
-	assert_eq!(std::fs::read_dir(&Incremental)
-		.expect("read incremental")
-		.filter_map(Result::ok)
-		.count(), 1);
+	assert_eq!(
+		std::fs::read_dir(&Incremental)
+			.expect("read incremental")
+			.filter_map(Result::ok)
+			.count(),
+		1
+	);
 
 	assert!(!Root.join("Target").join(Trash_Directory).exists());
 
@@ -397,16 +403,17 @@ fn ActiveBuildGuardRechecksImmediatelyBeforeDeleting() {
 
 #[test]
 fn ActiveProcessParsingExcludesOwnPID() {
-
-
 	assert_eq!(
-		super::Parse_Windows_Tasklist(concat!(
-		"\"cargo.exe\",\"4242\",\"Console\",\"1\",\"10,000 K\"\r\n",
-		"\"maintain.exe\",\"100\",\"Console\",\"1\",\"10,000 K\"\r\n",
-		"\"Rest.exe\",\"77\",\"Console\",\"1\",\"10,000 K\"\r\n",
-		"\"notepad.exe\",\"88\",\"Console\",\"1\",\"10,000 K\"\r\n",
-		"\"rustc.exe\",\"99\",\"Console\",\"1\",\"10,000 K\"\r\n"
-	), 100),
+		super::Parse_Windows_Tasklist(
+			concat!(
+				"\"cargo.exe\",\"4242\",\"Console\",\"1\",\"10,000 K\"\r\n",
+				"\"maintain.exe\",\"100\",\"Console\",\"1\",\"10,000 K\"\r\n",
+				"\"Rest.exe\",\"77\",\"Console\",\"1\",\"10,000 K\"\r\n",
+				"\"notepad.exe\",\"88\",\"Console\",\"1\",\"10,000 K\"\r\n",
+				"\"rustc.exe\",\"99\",\"Console\",\"1\",\"10,000 K\"\r\n"
+			),
+			100
+		),
 		vec![
 			"cargo.exe(4242)".to_string(),
 			"rest.exe(77)".to_string(),
@@ -745,8 +752,10 @@ fn AllScopeCleansIncrementalTempAndCacheTogether() {
 
 	Write_File(&Junk, 2048);
 
-
-	Write_File(&Target.join("build-reactor").join("bundle-cache").join("cache.bin"), 2048);
+	Write_File(
+		&Target.join("build-reactor").join("bundle-cache").join("cache.bin"),
+		2048,
+	);
 
 	let Artifact = Target.join("debug").join("build").join("keep.bin");
 
@@ -902,8 +911,10 @@ fn ApplyIsIdempotentAndRetriesLeftoverTrash() {
 	let Newer =
 		Create_Session(&Incremental, "LibraryMountain-bbbbbbbb-debug", 512);
 
-
-	Write_File(&Target.join(Trash_Directory).join("run-old").join("leftover.bin"), 512);
+	Write_File(
+		&Target.join(Trash_Directory).join("run-old").join("leftover.bin"),
+		512,
+	);
 
 	let First = Run_Quiet(&Root, &Quiet_Options(Scope::Incremental, true));
 
@@ -972,7 +983,6 @@ fn RemoveCandidateRejectsPathOutsideExpectedParent() {
 
 	let RunDir = Target.join(Trash_Directory).join("run-test");
 
-
 	assert!(super::Remove_Candidate(&Target, &Candidate, &RunDir, 1).is_err());
 
 	assert!(Outside.exists());
@@ -1003,8 +1013,6 @@ fn ParallelSizeScanMatchesSequentialDirectoryBytes() {
 	let Root = TempDirectory("parallel-size");
 
 	let Target = Root.join("Target");
-
-
 
 	let mut Expected:Vec<(String, u64)> = Vec::new();
 

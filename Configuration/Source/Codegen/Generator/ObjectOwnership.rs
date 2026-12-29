@@ -43,8 +43,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TypeScriptText = Common::ObjectOwnership::Render::TypeScript();
 
-	let Rust_At =
-		LandRoot.join("Element/Common/Configuration/Source/Generated/ObjectOwnership.rs");
+	let Rust_At = LandRoot.join(
+		"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs",
+	);
 
 	let TypeScript_At =
 		LandRoot.join("Element/Common/TypeScript/Generated/ObjectOwnership.ts");
@@ -84,14 +85,15 @@ pub fn Verify_Runtime_Registries(
 ) -> Type<()> {
 	for Row in Rows {
 		for Registry in Row.Runtime_Registries {
-
-
-			if !std::fs::read_to_string(&LandRoot.join(Registry.Path)).map_err(|Error| {
-				Enum::Manifest(format!(
-					"object-ownership runtime registry {}: {Error}",
-					Registry.Path
-				))
-			})?.contains(Registry.Symbol) {
+			if !std::fs::read_to_string(&LandRoot.join(Registry.Path))
+				.map_err(|Error| {
+					Enum::Manifest(format!(
+						"object-ownership runtime registry {}: {Error}",
+						Registry.Path
+					))
+				})?
+				.contains(Registry.Symbol)
+			{
 				return Err(Enum::Manifest(format!(
 					"object-ownership runtime registry {} does not contain symbol `{}`",
 					Registry.Path, Registry.Symbol

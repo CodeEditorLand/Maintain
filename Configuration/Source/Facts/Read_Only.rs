@@ -32,8 +32,7 @@ impl Drop for Guard {
 
 /// Mark the current thread read-only until the returned guard drops.
 pub fn Enter() -> Guard {
-
-	Guard { Previous: READ_ONLY.with(|Each| Each.replace(true)) }
+	Guard { Previous:READ_ONLY.with(|Each| Each.replace(true)) }
 }
 
 /// Whether the current thread is read-only.

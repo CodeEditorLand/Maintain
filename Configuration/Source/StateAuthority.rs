@@ -7,9 +7,9 @@
 //!   `Maintain::Codegen::Generator::Services::Record::Manifest::Fn` (bag keys
 //!   and their Rest service facts, read in-process with no JSON copy), the
 //!   typed `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
-//!   `Target/Knowledge.redb`, Sky
-//!   bridge gates/channels in `Element/Sky/Source/Function/Sky/Bridge/`,
-//!   `InstallSkyBridge.ts` `DOMMirrorChannels` and Wind's `SkyEvent.ts`.
+//!   `Target/Knowledge.redb`, Sky bridge gates/channels in
+//!   `Element/Sky/Source/Function/Sky/Bridge/`, `InstallSkyBridge.ts`
+//!   `DOMMirrorChannels` and Wind's `SkyEvent.ts`.
 //! - `Output` is the typed `Land.StateAuthority/1` matrix: nine domain rows,
 //!   summary counts, per-source SHA-256 digests, generator provenance and a
 //!   canonical digest. `TypeScript(Output)` emits the typed projection
@@ -302,8 +302,9 @@ fn Read(Root:&std::path::Path, Relative:&str) -> Result<String, String> {
 			Ok(Text) => return Ok(Text),
 
 			Err(Cause) => {
-
-				if matches!(Cause.raw_os_error(), Some(32) | Some(33)) && Attempt < 4 {
+				if matches!(Cause.raw_os_error(), Some(32) | Some(33))
+					&& Attempt < 4
+				{
 					std::thread::sleep(std::time::Duration::from_millis(100));
 
 					continue;
@@ -848,10 +849,8 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	})
 	.collect::<Vec<RemovedSymbol>>();
 
-	let LanguageMethods = StockMethods(
-		&MainThread_Rows,
-		"MainThreadLanguageFeaturesShape",
-	);
+	let LanguageMethods =
+		StockMethods(&MainThread_Rows, "MainThreadLanguageFeaturesShape");
 
 	let DiagnosticsMethods =
 		StockMethods(&MainThread_Rows, "MainThreadDiagnosticsShape");
@@ -1195,8 +1194,10 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	// producer's content digest of its facts and typed policy is the source
 	// digest for that input.
 	if let Some(First) = MainThread_Rows.first() {
-		SourceDigests
-			.insert(MainThreadProtocolRows.to_string(), First.Source_Digest.clone());
+		SourceDigests.insert(
+			MainThreadProtocolRows.to_string(),
+			First.Source_Digest.clone(),
+		);
 	}
 
 	let AllMirrors:Vec<&Mirror> =
@@ -1559,6 +1560,7 @@ impl Hosted::Derivation::Domain for Domain {
 		if MainThread_Rows.is_empty() {
 			return Err(Hosted::Derivation::Error::Input(
 				Self::ID,
+
 				"no derived MainThreadProtocol rows; run Maintain Codegen MainThreadProtocol first"
 					.to_string(),
 			));

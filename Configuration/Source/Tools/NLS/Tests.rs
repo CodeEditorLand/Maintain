@@ -56,12 +56,11 @@ fn Error_Messages(Report:&crate::Validate::Report::Report) -> Vec<String> {
 
 #[test]
 fn ParseScriptMessagesReadsTheAssignedArrayWithoutExecutingIt() {
-
 	assert_eq!(
 		ParseScriptMessages(
-		"// banner\nglobalThis._VSCODE_NLS_MESSAGES = [\"Hello %s\",\"World\"];\n",
-	)
-	.expect("parse script"),
+			"// banner\nglobalThis._VSCODE_NLS_MESSAGES = [\"Hello %s\",\"World\"];\n",
+		)
+		.expect("parse script"),
 		Some(vec!["Hello %s".to_string(), "World".to_string()])
 	);
 
@@ -121,7 +120,6 @@ fn MetadataMismatchAndMissingSlotAreReported() {
 
 	let (Report, _) = ValidateTargets(&Root, None, &[Out.clone()]);
 
-
 	assert!(
 		Error_Messages(&Report)
 			.iter()
@@ -161,9 +159,10 @@ fn LocaleMissingAndUnusedTranslationsAreReported() {
 
 	let (Report, _) = ValidateTargets(&Root, Some(&Locale), &[Out.clone()]);
 
-
 	assert!(
-		Error_Messages(&Report).iter().any(|Each| Each.contains("has no unused translations"))
+		Error_Messages(&Report)
+			.iter()
+			.any(|Each| Each.contains("has no unused translations"))
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -422,13 +421,19 @@ fn ProjectionRefusesMalformedUpstreamInputs() {
 
 	Write_Projection_Fixture(&Root);
 
+	std::fs::write(
+		&Root.join(
+			"Dependency/Microsoft/Dependency/Editor/extensions/demo/package.nls.json",
+		),
+		"[]",
+	)
+	.expect("write array");
 
-	std::fs::write(&Root.join(
-		"Dependency/Microsoft/Dependency/Editor/extensions/demo/package.nls.json",
-	), "[]").expect("write array");
-
-
-	assert!(Projection::Derive(&Root).expect_err("non-object bundle").contains("expected a JSON object"));
+	assert!(
+		Projection::Derive(&Root)
+			.expect_err("non-object bundle")
+			.contains("expected a JSON object")
+	);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

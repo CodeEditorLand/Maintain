@@ -169,12 +169,13 @@ fn declares_unified_core_in_mountain_default() {
 		.and_then(toml::Value::as_table)
 		.expect("Mountain [features] table");
 
-
 	assert!(
 		Features
-		.get("default")
-		.and_then(toml::Value::as_array)
-		.expect("Mountain default feature list").iter().any(|Each| Each.as_str() == Some("FeatureCore")),
+			.get("default")
+			.and_then(toml::Value::as_array)
+			.expect("Mountain default feature list")
+			.iter()
+			.any(|Each| Each.as_str() == Some("FeatureCore")),
 		"Mountain default must include the unified FeatureCore"
 	);
 

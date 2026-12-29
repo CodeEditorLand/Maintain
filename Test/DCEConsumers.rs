@@ -173,8 +173,8 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 	] {
 		let Decision = &Decisions.Profiles[Name];
 
-
-		let (Host, EmbeddedAssets, FrontendDist) = resolved(&Ingested.Values.ProfileEnvs[Name]);
+		let (Host, EmbeddedAssets, FrontendDist) =
+			resolved(&Ingested.Values.ProfileEnvs[Name]);
 
 		assert_eq!(Host, Decision.Host, "profile {Name}: host");
 
@@ -250,15 +250,15 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 			);
 		}
 
-
 		let Expected = JSON::Compact(&JSON::StrMap(&Decision.RouteDispatch));
 
 		assert_eq!(
 			Decision
-			.Defines
-			.get("__LAND_ROUTE_DISPATCH__")
-			.and_then(|Each| Each.as_deref())
-			.expect("__LAND_ROUTE_DISPATCH__ define"), Expected,
+				.Defines
+				.get("__LAND_ROUTE_DISPATCH__")
+				.and_then(|Each| Each.as_deref())
+				.expect("__LAND_ROUTE_DISPATCH__ define"),
+			Expected,
 			"profile {Name}: define is the compact dispatch literal"
 		);
 
@@ -287,7 +287,6 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 			"profile {Name}: ReachableRoutePrefixes are the host-tier entries"
 		);
 	}
-
 
 	assert_eq!(
 		std::fs::read_to_string(root().join(Contract::RouteDispatchGenerated))

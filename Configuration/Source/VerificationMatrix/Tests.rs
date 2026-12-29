@@ -14,7 +14,6 @@ const NO_GATES:&[Gate_Reference] = &[];
 
 const NO_TESTS:&[Test_Reference] = &[];
 
-
 const NO_EVIDENCE:&[Evidence_Reference] = &[];
 
 const NO_CONTROLS:&[Negative_Control] = &[];
@@ -35,7 +34,10 @@ fn Empty_Row(ID:&'static str) -> Row {
 
 		Vitest_Tests:NO_TESTS,
 
-		Packaged_Probes:{ let Eliminated: &[Probe_Reference] = &[]; Eliminated },
+		Packaged_Probes:{
+			let Eliminated:&[Probe_Reference] = &[];
+			Eliminated
+		},
 
 		Evidence:NO_EVIDENCE,
 
@@ -150,7 +152,6 @@ fn Probe_With_Negative_Control_Passes() {
 		Path:"<Output stem>.outcomes.json",
 	}];
 
-
 	let Row = Row {
 		ID:"test.probe-with-control",
 
@@ -166,15 +167,18 @@ fn Probe_With_Negative_Control_Passes() {
 
 		Vitest_Tests:NO_TESTS,
 
-		Packaged_Probes:{ let Eliminated: &[Probe_Reference] = &[Probe_Reference {
-		Scenario:"conformance-statusbar-prettier",
+		Packaged_Probes:{
+			let Eliminated:&[Probe_Reference] = &[Probe_Reference {
+				Scenario:"conformance-statusbar-prettier",
 
-		Token:"status-item-once",
+				Token:"status-item-once",
 
-		Evidence:EVIDENCE,
+				Evidence:EVIDENCE,
 
-		Negative_Controls:CONTROLS,
-	}]; Eliminated },
+				Negative_Controls:CONTROLS,
+			}];
+			Eliminated
+		},
 
 		Evidence:NO_EVIDENCE,
 
@@ -234,12 +238,14 @@ fn Registry_Maps_Every_Packaged_Scenario() {
 		);
 	}
 
-
-	assert!(Registry::Rows()
-		.iter()
-		.flat_map(|Row| Row.Packaged_Probes.iter())
-		.flat_map(|Probe| Probe.Negative_Controls.iter())
-		.any(|Control| Control.Reference == "runner-negative-control"), "runner-negative-control must be referenced");
+	assert!(
+		Registry::Rows()
+			.iter()
+			.flat_map(|Row| Row.Packaged_Probes.iter())
+			.flat_map(|Probe| Probe.Negative_Controls.iter())
+			.any(|Control| Control.Reference == "runner-negative-control"),
+		"runner-negative-control must be referenced"
+	);
 }
 
 #[test]

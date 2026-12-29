@@ -79,8 +79,6 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 	let Size = Metadata.len();
 
 	if Size < Start_Offset {
-
-
 		return Slice {
 			Path:Display,
 
@@ -94,7 +92,10 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 			Bytes_Read:Size,
 
-			Text: String::from_utf8_lossy(&std::fs::read(Path).unwrap_or_default()).into_owned(),
+			Text:String::from_utf8_lossy(
+				&std::fs::read(Path).unwrap_or_default(),
+			)
+			.into_owned(),
 
 			Error:None,
 		};
@@ -194,7 +195,6 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 		},
 	}
 
-
 	Slice {
 		Path:Display,
 
@@ -208,7 +208,7 @@ pub fn Read(Path:&Path, Start_Offset:u64) -> Slice {
 
 		Bytes_Read:Bytes_To_Read,
 
-		Text: String::from_utf8_lossy(&Buffer).into_owned(),
+		Text:String::from_utf8_lossy(&Buffer).into_owned(),
 
 		Error:None,
 	}

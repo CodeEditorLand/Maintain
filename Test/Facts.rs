@@ -97,13 +97,17 @@ fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 
 	let Store_Path = Root.join("Target").join("Knowledge.redb");
 
-
-	Store::Contract::Command::Write(&Store_Path, &{ let Eliminated: Vec<Store::Contract::Command::Type> = Rows
-		.iter()
-		.filter(|Each| Each["ID"].as_str().is_some_and(|ID| !ID.is_empty()))
-		.map(|Each| serde_json::from_value(Each.clone()).expect("command row"))
-		.collect(); Eliminated })
-		.expect("command store write");
+	Store::Contract::Command::Write(&Store_Path, &{
+		let Eliminated:Vec<Store::Contract::Command::Type> = Rows
+			.iter()
+			.filter(|Each| Each["ID"].as_str().is_some_and(|ID| !ID.is_empty()))
+			.map(|Each| {
+				serde_json::from_value(Each.clone()).expect("command row")
+			})
+			.collect();
+		Eliminated
+	})
+	.expect("command store write");
 
 	let Command_Digest =
 		Store::Foundation::Family::Table_Digest::Fn(&Store_Path, "Command")
@@ -127,17 +131,19 @@ fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 
 	std::fs::write(Directory.join("meta.json"), Bytes).expect("meta write");
 
+	Store::Upstream::FactScan::Write(
+		&Store_Path,
+		&[Store::Upstream::FactScan::Type {
+			Key:String::from("Rest.Fact"),
 
-	Store::Upstream::FactScan::Write(&Store_Path, &[Store::Upstream::FactScan::Type {
-		Key:String::from("Rest.Fact"),
+			Matched:Vec::new(),
 
-		Matched:Vec::new(),
+			Scanned:0,
 
-		Scanned:0,
-
-		Skipped:0,
-	}])
-		.expect("scan row write");
+			Skipped:0,
+		}],
+	)
+	.expect("scan row write");
 
 	let mut Manifest = Manifest::New("test", "1");
 
@@ -153,20 +159,21 @@ fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 
 	let Store_Path = Root.join("Knowledge.redb");
 
-
-
-	Store::Contract::Command::Write(&Store_Path, &{ let Eliminated: Vec<Store::Contract::Command::Type> = vec![
-		Row("addRootFolder", "vs/a.ts", 1, "browser", None),
-		Row("addRootFolder", "vs/b.ts", 2, "browser", None),
-		Row("agentPlugin.install", "vs/c.ts", 3, "node", None),
-		Row("Restart", "vs/e.ts", 4, "browser", None),
-		Row("", "vs/d.ts", 5, "browser", None),
-	]
+	Store::Contract::Command::Write(&Store_Path, &{
+		let Eliminated:Vec<Store::Contract::Command::Type> = vec![
+			Row("addRootFolder", "vs/a.ts", 1, "browser", None),
+			Row("addRootFolder", "vs/b.ts", 2, "browser", None),
+			Row("agentPlugin.install", "vs/c.ts", 3, "node", None),
+			Row("Restart", "vs/e.ts", 4, "browser", None),
+			Row("", "vs/d.ts", 5, "browser", None),
+		]
 		.iter()
 		.filter(|Each| Each["ID"].as_str().is_some_and(|ID| !ID.is_empty()))
 		.map(|Each| serde_json::from_value(Each.clone()).expect("command row"))
-		.collect(); Eliminated })
-		.expect("write commands");
+		.collect();
+		Eliminated
+	})
+	.expect("write commands");
 
 	let Text =
 		LibraryMaintain::Build::Transaction::Mountain::Fact::Commands::Fn::Fn(
@@ -212,7 +219,6 @@ fn Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift() {
 	let Original = "export const A = 1;\n";
 
 	std::fs::write(&Source, Original).expect("source write");
-
 
 	Fixture(
 		&Root,
@@ -556,7 +562,6 @@ mod Proactor_Tests {
 			.expect("source dir");
 
 		std::fs::write(&Source, Original).expect("source write");
-
 
 		Fixture(
 			&Root,

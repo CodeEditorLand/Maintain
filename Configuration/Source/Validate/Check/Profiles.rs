@@ -678,8 +678,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let Check_Alias_Key = format!("land-check-{Profile}");
 
-
-
 		match Alias_Rows.and_then(|Each| TStr(Each.get(&Build_Alias_Key))) {
 			None => Fail(format!("missing alias {Build_Alias_Key}")),
 
@@ -1155,13 +1153,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		.and_then(|_| Read_Text(&Generated.join("aliases.toml")).ok())
 		.unwrap_or_default();
 
-
 	for (Label, Text) in [
 		("aliases.toml", Alias_Text),
-		("pairings.toml", Pairings
-		.as_ref()
-		.and_then(|_| Read_Text(&Generated.join("pairings.toml")).ok())
-		.unwrap_or_default()),
+		(
+			"pairings.toml",
+			Pairings
+				.as_ref()
+				.and_then(|_| Read_Text(&Generated.join("pairings.toml")).ok())
+				.unwrap_or_default(),
+		),
 		(
 			"Profile_Descriptors.rs",
 			Descriptor_Source.clone().unwrap_or_default(),

@@ -108,7 +108,6 @@ pub fn Fn(
 			None => ("profile", Profile.clone().unwrap_or_default()),
 		};
 
-
 		match match &Variant {
 			Some(Key) => {
 				Result

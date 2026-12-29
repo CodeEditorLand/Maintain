@@ -216,16 +216,18 @@ pub(crate) fn Read(Env:&BTreeMap<String, String>) -> Result<Contract, String> {
 		));
 	}
 
+	Ok(Contract::Enabled(Descriptor {
+		Roots,
+		Harness:match Env
+			.get("LandTestHarness")
+			.map(|Value| Value.trim())
+			.filter(|Value| !Value.is_empty())
+		{
+			Some(Value) => Normalize_Harness(Value),
 
-	Ok(Contract::Enabled(Descriptor { Roots, Harness: match Env
-		.get("LandTestHarness")
-		.map(|Value| Value.trim())
-		.filter(|Value| !Value.is_empty())
-	{
-		Some(Value) => Normalize_Harness(Value),
-
-		None => Default_Harness_Path(),
-	} }))
+			None => Default_Harness_Path(),
+		},
+	}))
 }
 
 /// Resolve the axis for one build, refusing an enabled test selection for a
@@ -338,9 +340,9 @@ fn Normalize_Harness(Raw:&str) -> String {
 
 	let Trimmed = Normalized.trim_end_matches('/');
 
-
 	match Trimmed.is_empty()
-		|| (Trimmed.len() == 2 && Trimmed.as_bytes()[1] == b':') {
+		|| (Trimmed.len() == 2 && Trimmed.as_bytes()[1] == b':')
+	{
 		true => Normalized,
 
 		false => Trimmed.to_string(),
@@ -650,7 +652,6 @@ mod Tests {
 				.expect("unit");
 
 		assert_eq!(Full.Identity(), Unit.Identity());
-
 
 		assert_ne!(
 			Read(&Env(&[("LandTestMode", "1")])).expect("default").Identity(),

@@ -161,7 +161,6 @@ pub(crate) fn Write(
 
 	let Recorded = Manager.Write(&Key, Marker).is_ok();
 
-
 	(Recorded, Manager.Collect_Keeping(&Key).Temps_Removed)
 }
 

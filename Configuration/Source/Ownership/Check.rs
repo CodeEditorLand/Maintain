@@ -196,6 +196,7 @@ pub fn Findings(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
 /// Return the ownership findings for one root over an explicit ledger view.
 pub fn Findings_From(
 	Root:&Path,
+
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<Vec<super::Model::Finding>, String> {
 	let Map = super::Collect::Build_From(Root, Ledger)?;
@@ -212,6 +213,7 @@ pub fn Blocking(Root:&Path) -> Result<Vec<super::Model::Finding>, String> {
 /// explicit ledger view.
 pub fn Blocking_From(
 	Root:&Path,
+
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<Vec<super::Model::Finding>, String> {
 	Ok(Findings_From(Root, Ledger)?
@@ -229,6 +231,7 @@ pub fn Fn(Root:&Path) -> Result<(), String> {
 /// Fail with every new ownership finding over an explicit ledger view.
 pub fn Fn_From(
 	Root:&Path,
+
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<(), String> {
 	let Findings = Blocking_From(Root, Ledger)?;
@@ -260,6 +263,7 @@ pub fn Validate(
 /// Run the ownership validator over an explicit ledger view.
 pub fn Validate_From(
 	Options:&crate::Validate::Options::Struct,
+
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> crate::Validate::Report::Report {
 	let Root = Options.Root_Path();
@@ -424,7 +428,6 @@ fn Quoted_Literals(Line:&str) -> Vec<String> {
 			continue;
 		}
 
-
 		Index += 1;
 
 		let mut Literal = String::new();
@@ -570,8 +573,6 @@ fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
 		};
 
 		if File_Type.is_dir() {
-
-
 			if matches!(
 				Entry.file_name().to_string_lossy().as_ref(),
 				"Generated"
@@ -598,16 +599,16 @@ fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
 
 		let Name = Name.to_string_lossy();
 
-
-
 		if Name.ends_with(".rs")
 			|| Name.ends_with(".ts")
 			|| Name.ends_with(".tsx")
 			|| Name.ends_with(".mts")
-			|| Name.ends_with(".cts") && !(Name.ends_with("Tests.rs")
-			|| Name.ends_with("Test.rs")
-			|| Name.contains(".test.")
-			|| Name.ends_with(".spec.ts")) {
+			|| Name.ends_with(".cts")
+				&& !(Name.ends_with("Tests.rs")
+					|| Name.ends_with("Test.rs")
+					|| Name.contains(".test.")
+					|| Name.ends_with(".spec.ts"))
+		{
 			Out.push(Path);
 		}
 	}

@@ -125,11 +125,11 @@ impl Configs {
 /// Returns a message when the base config is missing, unreadable or invalid
 /// JSON.
 pub fn ReadBase(Root:&Path) -> Result<Value, String> {
-
-
-	serde_json::from_str(&std::fs::read_to_string(&Root.join(BASE))
-		.map_err(|Cause| format!("{BASE}: {Cause}"))?)
-		.map_err(|Cause| format!("{BASE}: invalid JSON ({Cause})"))
+	serde_json::from_str(
+		&std::fs::read_to_string(&Root.join(BASE))
+			.map_err(|Cause| format!("{BASE}: {Cause}"))?,
+	)
+	.map_err(|Cause| format!("{BASE}: invalid JSON ({Cause})"))
 }
 
 /// Read one optional config; missing files are skipped, existing invalid files

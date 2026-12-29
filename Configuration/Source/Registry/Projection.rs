@@ -5,10 +5,9 @@
 //! - `Rows()`: projects the typed `Registry` tables into
 //!   `Store::Derived::Kind::Enum::GenerationRegistry` rows: a `Header` row
 //!   (`Schema:Generation_Schema`), `Owner/<Name>`, `Generator/<ID>`,
-//!   `Artifact/<ID>`, `Finding/<ID>`, `Overlap/<Path>` and
-//!   `SpliceAllow/<Path>` rows. Every row carries
-//!   `Provenance:"Maintain.Registry@Land.Generation/1"` and an empty
-//!   `Source_Digest`; `Order` preserves committed ledger order.
+//!   `Artifact/<ID>`, `Finding/<ID>`, `Overlap/<Path>` and `SpliceAllow/<Path>`
+//!   rows. Every row carries `Provenance:"Maintain.Registry@Land.Generation/1"`
+//!   and an empty `Source_Digest`; `Order` preserves committed ledger order.
 //! - `From_Rows(&[Row])`: rebuilds the owned `Registry::Ledger::Struct` view
 //!   from published rows for drift checks; missing columns decode as empty.
 //! - `Publish(Root)`: publishes the rows through `Store::Derived::Publish::Fn`
@@ -152,99 +151,114 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 
 	let mut Generators:Vec<(usize, super::Ledger::Row::Struct)> = Vec::new();
 
-	let mut Artifacts:Vec<(usize, super::Ledger::Artifact::Struct)> = Vec::new();
+	let mut Artifacts:Vec<(usize, super::Ledger::Artifact::Struct)> =
+		Vec::new();
 
 	for Each in Rows {
 		match Column_Text(Each, "Kind").as_str() {
 			"Header" => Out.Schema = Column_Text(Each, "Schema"),
 
-			"Owner" => Out.Owners.push(super::Ledger::Owner::Struct {
-				Name:Column_Text(Each, "Name"),
+			"Owner" => {
+				Out.Owners.push(super::Ledger::Owner::Struct {
+					Name:Column_Text(Each, "Name"),
 
-				Root:Column_Text(Each, "Root"),
+					Root:Column_Text(Each, "Root"),
 
-				Provides:Column_List(Each, "Provides"),
-			}),
+					Provides:Column_List(Each, "Provides"),
+				})
+			},
 
-			"Generator" => Generators.push((
-				Column_Unsigned(Each, "Order"),
-				super::Ledger::Row::Struct {
+			"Generator" => {
+				Generators.push((
+					Column_Unsigned(Each, "Order"),
+					super::Ledger::Row::Struct {
+						ID:Column_Text(Each, "ID"),
+
+						Owner:Column_Text(Each, "Owner"),
+
+						Producer:Column_Text(Each, "Producer"),
+
+						Source:Column_Text(Each, "Source"),
+
+						Version:Column_Text(Each, "Version"),
+
+						Schema:Column_Text(Each, "Schema"),
+
+						Certificate:Column_Text(Each, "Certificate"),
+
+						Regen:Column_Text(Each, "Regen"),
+
+						Policy:Column_Text(Each, "Policy"),
+
+						CertificatePolicy:Column_Text(
+							Each,
+							"CertificatePolicy",
+						),
+
+						Status:Column_Text(Each, "Status"),
+
+						Model:Column_Text(Each, "Model"),
+
+						Inputs:Column_List(Each, "Inputs"),
+
+						Outputs:Column_List(Each, "Outputs"),
+
+						Renderer:Column_Text(Each, "Renderer"),
+
+						Effect:Column_Text(Each, "Effect"),
+
+						Gate:Column_Text(Each, "Gate"),
+					},
+				))
+			},
+
+			"Artifact" => {
+				Artifacts.push((
+					Column_Unsigned(Each, "Order"),
+					super::Ledger::Artifact::Struct {
+						ID:Column_Text(Each, "ID"),
+
+						Domain:Column_Text(Each, "Domain"),
+
+						Producer:Column_Text(Each, "Producer"),
+
+						Source:Column_Text(Each, "Source"),
+
+						Version:Column_Text(Each, "Version"),
+
+						Schema:Column_Text(Each, "Schema"),
+
+						Certificate:Column_Text(Each, "Certificate"),
+
+						Inputs:Column_List(Each, "Inputs"),
+
+						Outputs:Column_List(Each, "Outputs"),
+
+						Regen:Column_Text(Each, "Regen"),
+
+						Policy:Column_Text(Each, "Policy"),
+
+						CertificatePolicy:Column_Text(
+							Each,
+							"CertificatePolicy",
+						),
+
+						Gate:Column_Text(Each, "Gate"),
+					},
+				))
+			},
+
+			"Finding" => {
+				Out.Findings.push(super::Ledger::Finding::Struct {
 					ID:Column_Text(Each, "ID"),
 
-					Owner:Column_Text(Each, "Owner"),
+					Mode:Column_Text(Each, "Mode"),
 
-					Producer:Column_Text(Each, "Producer"),
+					Detail:Column_Text(Each, "Detail"),
 
-					Source:Column_Text(Each, "Source"),
-
-					Version:Column_Text(Each, "Version"),
-
-					Schema:Column_Text(Each, "Schema"),
-
-					Certificate:Column_Text(Each, "Certificate"),
-
-					Regen:Column_Text(Each, "Regen"),
-
-					Policy:Column_Text(Each, "Policy"),
-
-					CertificatePolicy:Column_Text(Each, "CertificatePolicy"),
-
-					Status:Column_Text(Each, "Status"),
-
-					Model:Column_Text(Each, "Model"),
-
-					Inputs:Column_List(Each, "Inputs"),
-
-					Outputs:Column_List(Each, "Outputs"),
-
-					Renderer:Column_Text(Each, "Renderer"),
-
-					Effect:Column_Text(Each, "Effect"),
-
-					Gate:Column_Text(Each, "Gate"),
-				},
-			)),
-
-			"Artifact" => Artifacts.push((
-				Column_Unsigned(Each, "Order"),
-				super::Ledger::Artifact::Struct {
-					ID:Column_Text(Each, "ID"),
-
-					Domain:Column_Text(Each, "Domain"),
-
-					Producer:Column_Text(Each, "Producer"),
-
-					Source:Column_Text(Each, "Source"),
-
-					Version:Column_Text(Each, "Version"),
-
-					Schema:Column_Text(Each, "Schema"),
-
-					Certificate:Column_Text(Each, "Certificate"),
-
-					Inputs:Column_List(Each, "Inputs"),
-
-					Outputs:Column_List(Each, "Outputs"),
-
-					Regen:Column_Text(Each, "Regen"),
-
-					Policy:Column_Text(Each, "Policy"),
-
-					CertificatePolicy:Column_Text(Each, "CertificatePolicy"),
-
-					Gate:Column_Text(Each, "Gate"),
-				},
-			)),
-
-			"Finding" => Out.Findings.push(super::Ledger::Finding::Struct {
-				ID:Column_Text(Each, "ID"),
-
-				Mode:Column_Text(Each, "Mode"),
-
-				Detail:Column_Text(Each, "Detail"),
-
-				Writers:Column_List(Each, "Writers"),
-			}),
+					Writers:Column_List(Each, "Writers"),
+				})
+			},
 
 			"Overlap" => Out.Overlaps.push(Column_Text(Each, "Path")),
 
@@ -268,7 +282,8 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 /// Publish the typed registry rows to `Target/Knowledge.redb`; answer whether
 /// they changed.
 pub fn Publish(Root:&Path) -> Result<bool, String> {
-	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let Store_Path =
+		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let New = Rows();
 
@@ -327,6 +342,7 @@ fn List(Name:&str, Values:&[&'static str]) -> Store::Derived::Column::Type {
 
 fn Row(
 	Key:&str,
+
 	Values:Vec<Store::Derived::Column::Type>,
 ) -> Store::Derived::Row::Type {
 	Store::Derived::Row::Type {

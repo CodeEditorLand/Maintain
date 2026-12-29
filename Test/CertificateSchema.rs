@@ -158,7 +158,6 @@ fn Canonical_Certificate_Serialization_Is_Stable() {
 		&Text[..Text.len().min(240)]
 	);
 
-
 	let mut At = 0usize;
 
 	for Field in [
@@ -374,7 +373,6 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 fn Committed_Domain_Certificates_Share_One_Schema() {
 	let Root = Repo_Root();
 
-
 	let mut Domains:Vec<String> = Vec::new();
 
 	for (Relative, Domain, Generator) in [
@@ -496,7 +494,6 @@ impl Domain for Upper {
 	}
 
 	fn Derive(_Input:&(), Context:&Context<'_>) -> Result<String, Error> {
-
 		Ok(format!("{}:upper", Context.Derive::<Leaf>(&())?.Value))
 	}
 
@@ -559,8 +556,10 @@ fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
 	let Text = Hosted::Certificate::JSON(&Upper_Outcome.Certificate)
 		.expect("engine certificate serialises");
 
-
-	assert_eq!(Hosted::Certificate::Parse(&Text).expect("engine certificate parses"), Upper_Outcome.Certificate);
+	assert_eq!(
+		Hosted::Certificate::Parse(&Text).expect("engine certificate parses"),
+		Upper_Outcome.Certificate
+	);
 
 	let Root = Repo_Root();
 

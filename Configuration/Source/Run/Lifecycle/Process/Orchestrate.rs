@@ -232,12 +232,13 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	if crate::Run::Lifecycle::Process::Orchestrate::Setup::Tauri_Dev::Fn(
 		&Command,
 	) {
-
-		Command.extend(crate::Build::Driver::CLI::Stage::Prepare_Tauri_Dev::Fn(
-			&LandRoot,
-			&EnvironmentVariables,
-		)
-		.map_err(|Cause| Enum::InvalidConfig(format!("{Cause}")))?);
+		Command.extend(
+			crate::Build::Driver::CLI::Stage::Prepare_Tauri_Dev::Fn(
+				&LandRoot,
+				&EnvironmentVariables,
+			)
+			.map_err(|Cause| Enum::InvalidConfig(format!("{Cause}")))?,
+		);
 
 		// `pnpm tauri dev` reads `--features` from the command line, not the
 		// `CargoFeatures` environment variable the build paths publish: forward

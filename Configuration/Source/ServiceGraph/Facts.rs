@@ -36,17 +36,26 @@ pub fn Fn(
 		));
 	}
 
-
-
-	Ok(({ let Eliminated: Vec<crate::ServiceGraph::Model::Service> = crate::Build::Contract::Fact::Read::Fn(
-			&StorePath,
-			"services",
-			Store::Contract::Service::Read,
-		)
-		.map_err(|Why| format!("services: {Why}"))?; Eliminated }, { let Eliminated: Vec<crate::ServiceGraph::Model::Consumer> = crate::Build::Contract::Fact::Read::Fn(
-			&StorePath,
-			"consumers",
-			Store::Projection::Consumer::Read,
-		)
-		.map_err(|Why| format!("consumers: {Why}"))?; Eliminated }))
+	Ok((
+		{
+			let Eliminated:Vec<crate::ServiceGraph::Model::Service> =
+				crate::Build::Contract::Fact::Read::Fn(
+					&StorePath,
+					"services",
+					Store::Contract::Service::Read,
+				)
+				.map_err(|Why| format!("services: {Why}"))?;
+			Eliminated
+		},
+		{
+			let Eliminated:Vec<crate::ServiceGraph::Model::Consumer> =
+				crate::Build::Contract::Fact::Read::Fn(
+					&StorePath,
+					"consumers",
+					Store::Projection::Consumer::Read,
+				)
+				.map_err(|Why| format!("consumers: {Why}"))?;
+			Eliminated
+		},
+	))
 }

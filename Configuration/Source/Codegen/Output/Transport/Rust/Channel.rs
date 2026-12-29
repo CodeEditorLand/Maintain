@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Row:&Channel) -> TokenStream`: render one channel as a compact borrowed
-//!   struct literal through `quote!`, spelling the `Wire` and `Kind` variants
-//!   from `AsStr`/`Debug` and the compact reference structs with `&'static str`
-//!   literals.
+//! - `Fn(Row:&Channel) -> TokenStream`: render one channel as a compact
+//!   borrowed struct literal through `quote!`, spelling the `Wire` and `Kind`
+//!   variants from `AsStr`/`Debug` and the compact reference structs with
+//!   `&'static str` literals.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,6 @@
 
 /// Render one channel as a compact Rust struct literal.
 pub fn Fn(Row:&Channel) -> TokenStream {
-
 	let Proxy = match &Row.Proxy {
 		Some(Value) => {
 			let ID = &Value.ID;
@@ -88,7 +87,5 @@ pub fn Fn(Row:&Channel) -> TokenStream {
 }
 
 use Common::Transport::Manifest::Entry::Channel;
-
 use proc_macro2::TokenStream;
-
 use quote::{format_ident, quote};

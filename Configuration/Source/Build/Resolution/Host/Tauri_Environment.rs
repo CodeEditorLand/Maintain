@@ -5,12 +5,12 @@
 //! - `Fn(LandRoot, Environment) -> Type<BBTreeMap<String, String>>`: resolve
 //!   the four keys `Build::Resolution::Host::Resolve` reads
 //!   (`TierSchemeAssets`, `Variant`, `Product`, `LandPreset`) from the caller
-//!   environment with the product-environment fallback the Tauri
-//!   configuration override uses: a caller value wins, otherwise the key comes
-//!   from `Codegen::Product::Environment::WithProduction` for the release
-//!   answer `Build::Resolution::Profile_Descriptor::Environment_Is_Release`
-//!   gives, and `TierSchemeAssets` defaults to `Embedded` while the other keys
-//!   default to empty.
+//!   environment with the product-environment fallback the Tauri configuration
+//!   override uses: a caller value wins, otherwise the key comes from
+//!   `Codegen::Product::Environment::WithProduction` for the release answer
+//!   `Build::Resolution::Profile_Descriptor::Environment_Is_Release` gives, and
+//!   `TierSchemeAssets` defaults to `Embedded` while the other keys default to
+//!   empty.
 //! - `MUST` be the one merge for every consumer that resolves the Tauri host
 //!   (`Build::Driver::CLI::Stage::TauriConfigOverride::Fn`,
 //!   `Build::Package::Source::Derive` and `Build::Driver::Verify::Fn`), so the
@@ -34,13 +34,12 @@ pub fn Fn(
 
 	Environment:&HashMap<String, String>,
 ) -> Type<BBTreeMap<String, String>> {
-
-	let Resolved =
-		crate::Codegen::Product::Environment::WithProduction::Fn(
-			LandRoot, crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
+	let Resolved = crate::Codegen::Product::Environment::WithProduction::Fn(
+		LandRoot,
+		crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
 			Environment,
 		),
-		)?;
+	)?;
 
 	let Pick = |Key:&str, Default:&str| -> String {
 		Environment
@@ -61,10 +60,7 @@ pub fn Fn(
 
 	let _ = Merged.insert(String::from("Product"), Pick("Product", ""));
 
-	let _ = Merged.insert(
-		String::from("LandPreset"),
-		Pick("LandPreset", ""),
-	);
+	let _ = Merged.insert(String::from("LandPreset"), Pick("LandPreset", ""));
 
 	Ok(Merged)
 }

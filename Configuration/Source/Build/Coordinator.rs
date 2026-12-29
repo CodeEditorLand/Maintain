@@ -300,19 +300,22 @@ impl Plan {
 	/// Stable fingerprint of the plan's ordered stages; identical plans share
 	/// one live run through single-flight.
 	pub fn Key(&self) -> String {
-
-		{ let Eliminated: Vec<String> = self
-			.Stages
-			.iter()
-			.map(|Each| {
-				format!(
-					"{}:{}:{:?}",
-					Each.Kind.As_Str(),
-					Each.Name,
-					Each.Timeout
-				)
-			})
-			.collect(); Eliminated }.join("|")
+		{
+			let Eliminated:Vec<String> = self
+				.Stages
+				.iter()
+				.map(|Each| {
+					format!(
+						"{}:{}:{:?}",
+						Each.Kind.As_Str(),
+						Each.Name,
+						Each.Timeout
+					)
+				})
+				.collect();
+			Eliminated
+		}
+		.join("|")
 	}
 
 	/// The first stage that is not read-only, if any.
@@ -1221,7 +1224,6 @@ impl Owner {
 
 		let Count = Plan.Stages.len();
 
-
 		self.Active = Some(Run_State {
 			Run,
 			Generation:self.Generation,
@@ -1248,7 +1250,11 @@ impl Owner {
 			Run,
 			Generation:self.Generation,
 			Plan_Key:Key,
-			Stages:{ let Eliminated: Vec<Stage_Kind> = Plan.Stages.iter().map(|Each| Each.Kind.clone()).collect(); Eliminated },
+			Stages:{
+				let Eliminated:Vec<Stage_Kind> =
+					Plan.Stages.iter().map(|Each| Each.Kind.clone()).collect();
+				Eliminated
+			},
 		});
 
 		self.Publish();

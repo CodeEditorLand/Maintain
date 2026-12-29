@@ -24,14 +24,13 @@
 //! ## Limits
 //!
 //! - The compact tables are borrowed static rows (`&'static str`, Copy enums
-//!   and `&'static` slices); `Entries()` and `Channels()` still build the
-//!   owned rows one row at a time because `Entry::Transports`,
-//!   `Channel::Methods` and `Channel::Events` are owned vectors.
+//!   and `&'static` slices); `Entries()` and `Channels()` still build the owned
+//!   rows one row at a time because `Entry::Transports`, `Channel::Methods` and
+//!   `Channel::Events` are owned vectors.
 //! - Does not validate the rendered Rust; `Run::Fn` parses it with `syn`.
 
 /// Render the generated Rust manifest module.
 pub fn Fn(Model:&Project::Model::Struct) -> String {
-
 	let Entries:Vec<TokenStream> =
 		Model.Entries.iter().map(super::Entry::Fn).collect();
 
@@ -73,7 +72,9 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 				/// A classified source row.
 				pub const fn New(
 					Source: &'static str,
+
 					ID: &'static str,
+
 					Reason: &'static str,
 				) -> Self {
 					Self { Source, ID, Reason }
@@ -134,13 +135,11 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 
 			use Common::Transport::Manifest::Lookup::Catalog as LookupCatalog;
 		},
-
 		super::super::Constants::Header::Const,
 	)
 }
 
 use proc_macro2::TokenStream;
-
 use quote::quote;
 
 use crate::Derive::Transport::Project;

@@ -27,12 +27,12 @@
 //!   the launch map wins and no platform key can add a forbidden or unexpected
 //!   launch key.
 //! - `PLATFORM_KEYS`: the closed platform runtime allowlist: `PATH`, `HOME`,
-//!   `TMPDIR`, `USER`, `LANG` and `LC_ALL` for POSIX runtime lookup and
-//!   locale, plus the Windows loader, shell, profile and temporary-directory
-//!   variables (`SystemRoot`, `WINDIR`, `USERPROFILE`, `APPDATA`,
-//!   `LOCALAPPDATA`, `TEMP`, `TMP`, `COMSPEC`, `PATHEXT`, `PROGRAMFILES`,
-//!   `PROGRAMFILES(X86)`, `PROGRAMDATA`, `HOMEDRIVE`, `HOMEPATH`). None of
-//!   these keys is in `FORBIDDEN` or `CONFORMANCE_FORBIDDEN`.
+//!   `TMPDIR`, `USER`, `LANG` and `LC_ALL` for POSIX runtime lookup and locale,
+//!   plus the Windows loader, shell, profile and temporary-directory variables
+//!   (`SystemRoot`, `WINDIR`, `USERPROFILE`, `APPDATA`, `LOCALAPPDATA`, `TEMP`,
+//!   `TMP`, `COMSPEC`, `PATHEXT`, `PROGRAMFILES`, `PROGRAMFILES(X86)`,
+//!   `PROGRAMDATA`, `HOMEDRIVE`, `HOMEPATH`). None of these keys is in
+//!   `FORBIDDEN` or `CONFORMANCE_FORBIDDEN`.
 //! - `MUST` stay dependency-free (`std` only) so the contract can be tested
 //!   against the Node `validateLaunchEnvironment` selftest from an extracted
 //!   harness.

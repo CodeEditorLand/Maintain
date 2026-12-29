@@ -29,12 +29,10 @@ fn Fn() {
 	}
 
 	assert!(
-		!LibraryMaintain::Registry::Splice_Allow()
-			.iter()
-			.any(|Each| {
-				*Each
-					== "Element/Maintain/Configuration/Source/Codegen/Generator/DTO/RenderTs.rs"
-			}),
+		!LibraryMaintain::Registry::Splice_Allow().iter().any(|Each| {
+			*Each
+				== "Element/Maintain/Configuration/Source/Codegen/Generator/DTO/RenderTs.rs"
+		}),
 		"Codegen/Generator/DTO/RenderTs.rs must not remain in SpliceAllow"
 	);
 }

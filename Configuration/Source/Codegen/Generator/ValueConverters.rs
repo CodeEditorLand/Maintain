@@ -46,10 +46,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen ValueConverters";
 
-
-
 	let mut Changed = Emit::Write::Fn(
-		&LandRoot.join("Element/Common/Configuration/Source/Generated/ValueConverters.rs"),
+		&LandRoot.join(
+			"Element/Common/Configuration/Source/Generated/ValueConverters.rs",
+		),
 		&RustText,
 		Producer,
 		DryRun,
@@ -58,7 +58,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	.Changed;
 
 	Changed |= Emit::Write::Fn(
-		&LandRoot.join("Element/Common/TypeScript/Generated/ValueConverters.ts"),
+		&LandRoot
+			.join("Element/Common/TypeScript/Generated/ValueConverters.ts"),
 		&TypeScriptText,
 		Producer,
 		DryRun,
@@ -268,7 +269,6 @@ fn Class_Members(
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in &Class.body.body {
-
 		if let Some(Name) = Key_Name(match Each {
 			ClassElement::MethodDefinition(It) => &It.key,
 
@@ -290,7 +290,6 @@ fn Interface_Members(
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in &Interface.body.body {
-
 		if let Some(Name) = Key_Name(match Each {
 			TSSignature::TSPropertySignature(It) => &It.key,
 
@@ -497,7 +496,6 @@ fn Rust_From_Expr(Field:&Common::Value::Converter::Field::Struct) -> String {
 /// The Rust statements writing one field into the wire map.
 fn Rust_To_Statement(Field:&Common::Value::Converter::Field::Struct) -> String {
 	let Path = Field.Wire;
-
 
 	let Reverse = -Field.Wire_Transform.Delta();
 
@@ -729,7 +727,6 @@ fn TypeScript_To(Field:&Common::Value::Converter::Field::Struct) -> String {
 	let Upstream = Field.Upstream;
 
 	let Wire = Field.Wire;
-
 
 	let Reverse = -Field.Transform.Delta();
 

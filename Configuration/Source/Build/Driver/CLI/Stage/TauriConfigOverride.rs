@@ -50,9 +50,11 @@ pub(crate) fn Fn(
 	// `TierSchemeAssets` defaults to `Embedded`. The package source and the
 	// verification manifest call the same owner, so the resource map Tauri
 	// bundles and the package copies cannot disagree.
-	let Merged =
-		crate::Build::Resolution::Host::Tauri_Environment::Fn(&CWD, Environment)
-			.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
+	let Merged = crate::Build::Resolution::Host::Tauri_Environment::Fn(
+		&CWD,
+		Environment,
+	)
+	.map_err(|Cause| format!("TauriConfigOverride: {Cause}"))?;
 
 	let BinaryName = Compositional::Environment::Manifest::Binary_Name::Fn(
 		&CWD.join("Element/Mountain/Cargo.toml"),
@@ -109,14 +111,14 @@ fn Apply_Profile_Capability(
 ) -> Result<(), String> {
 	let Flag = |Value:&str| matches!(Value, "1" | "true" | "TRUE" | "True");
 
-
 	if !(Environment
 		.get(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
 		.map(|Value| Flag(Value.as_str()))
 		.unwrap_or(false)
 		|| std::env::var(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
 			.map(|Value| Flag(Value.as_str()))
-			.unwrap_or(false)) {
+			.unwrap_or(false))
+	{
 		return Ok(());
 	}
 

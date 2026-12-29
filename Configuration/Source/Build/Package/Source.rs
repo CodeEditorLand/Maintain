@@ -38,7 +38,6 @@
 
 /// The portable host directory label for the current host.
 pub fn Host_Label() -> String {
-
 	(match (std::env::consts::OS, std::env::consts::ARCH) {
 		("windows", "x86_64") => "win-x64",
 
@@ -55,7 +54,8 @@ pub fn Host_Label() -> String {
 		(OS, Architecture) => {
 			return format!("{OS}-{Architecture}");
 		},
-	}).to_string()
+	})
+	.to_string()
 }
 
 /// Derive the typed package source for one canonical plan.
@@ -224,7 +224,8 @@ pub fn Derive(
 
 				let Host_Environment =
 					crate::Build::Resolution::Host::Tauri_Environment::Fn(
-						Root, Environment,
+						Root,
+						Environment,
 					)
 					.map_err(|Why| {
 						format!("resolve package host environment: {Why}")
@@ -385,10 +386,10 @@ fn Node_Version(
 	let Cache = Root.join("Element/SideCar/Cache.json");
 
 	if let Ok(Text) = std::fs::read_to_string(&Cache) {
-
-		if let Ok(Entries) =
-			crate::Derive::Runtime::Extract::Fn(&Text, &Cache.display().to_string())
-		{
+		if let Ok(Entries) = crate::Derive::Runtime::Extract::Fn(
+			&Text,
+			&Cache.display().to_string(),
+		) {
 			if let Ok(Major_Number) = Major.parse::<u32>() {
 				if let Some(Entry) = Entries.iter().find(|Each| {
 					Each.Arch == Triple && Each.Major == Major_Number

@@ -272,9 +272,19 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Scanned += 1;
 
-
-
-			let Hits = Hosted::Boundary::Scan::Fn(&Text, { let Eliminated: &[&str] = if File.extension().and_then(|Each| Each.to_str()).unwrap_or("") == "rs" { Rust_Tokens } else { TS_Tokens }; Eliminated });
+			let Hits = Hosted::Boundary::Scan::Fn(&Text, {
+				let Eliminated:&[&str] = if File
+					.extension()
+					.and_then(|Each| Each.to_str())
+					.unwrap_or("")
+					== "rs"
+				{
+					Rust_Tokens
+				} else {
+					TS_Tokens
+				};
+				Eliminated
+			});
 
 			if Hits.is_empty() {
 				continue;

@@ -748,10 +748,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let GenerationRows = crate::Registry::Generators().len();
 
-	let GenerationOutputs:usize = crate::Registry::Generators()
-		.iter()
-		.map(|Row| Row.Outputs.len())
-		.sum();
+	let GenerationOutputs:usize =
+		crate::Registry::Generators().iter().map(|Row| Row.Outputs.len()).sum();
 
 	let GenerationOwners = crate::Registry::Owners().len();
 
@@ -3070,9 +3068,7 @@ use crate::Derive::Implementation::{
 			SkyEvent::Const as SkyEvent,
 			StoreVocabulary::Const as StoreVocabulary,
 		},
-		Maintain::{
-			MountainDTO::Const as MountainDTO,
-		},
+		Maintain::MountainDTO::Const as MountainDTO,
 		Mountain::{
 			DispatchMatch::Const as DispatchMatch,
 			EffectClaims::Const as EffectClaims,

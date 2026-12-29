@@ -49,9 +49,11 @@ fn Fn() {
 		<DTO::Domain as Hosted::Derivation::Domain>::Encode(&First.Value)
 			.expect("encode DTO output");
 
-
-	assert_eq!(<DTO::Domain as Hosted::Derivation::Domain>::Decode(&Encoded)
-		.expect("decode DTO output"), First.Value);
+	assert_eq!(
+		<DTO::Domain as Hosted::Derivation::Domain>::Decode(&Encoded)
+			.expect("decode DTO output"),
+		First.Value
+	);
 
 	assert!(
 		<DTO::Domain as Hosted::Derivation::Domain>::Decode(b"not json")
@@ -117,13 +119,14 @@ fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
 			assert!(!Field.Nullable, "{Item_Name}.{Wire} is not nullable");
 		}
 
-
 		assert!(
-			Item
-			.Fields
-			.iter()
-			.find(|Each| Each.Wire_Name == "inputBoxDocumentUri")
-			.expect("inputBoxDocumentUri field").Aliases.iter().any(|Each| Each == "inputBoxDocumentURI"),
+			Item.Fields
+				.iter()
+				.find(|Each| Each.Wire_Name == "inputBoxDocumentUri")
+				.expect("inputBoxDocumentUri field")
+				.Aliases
+				.iter()
+				.any(|Each| Each == "inputBoxDocumentURI"),
 			"{Item_Name} keeps the inputBoxDocumentURI deserialisation alias"
 		);
 	}
@@ -141,12 +144,15 @@ fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
 		.expect("QuickPickSession item");
 
 	for Wire in ["valueSelection", "busy"] {
-
-		assert!(QuickPick
-			.Fields
-			.iter()
-			.find(|Each| Each.Wire_Name == Wire)
-			.unwrap_or_else(|| panic!("QuickPickSession lacks {Wire}")).Optional, "QuickPickSession.{Wire} is optional");
+		assert!(
+			QuickPick
+				.Fields
+				.iter()
+				.find(|Each| Each.Wire_Name == Wire)
+				.unwrap_or_else(|| panic!("QuickPickSession lacks {Wire}"))
+				.Optional,
+			"QuickPickSession.{Wire} is optional"
+		);
 	}
 
 	let Sky =

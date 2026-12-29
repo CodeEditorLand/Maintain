@@ -205,6 +205,7 @@ fn Fixture(Name:&str) -> (Temp, Package_Source, Package_Manifest) {
 /// one node binary and two resource sources.
 fn Tauri_Stage_Source(
 	Temp:&Temp,
+
 	Name:&str,
 ) -> (Package_Source, crate::Build::Resolution::Plan::Struct) {
 	let Land = Temp.Path.join("land");
@@ -260,87 +261,90 @@ fn Tauri_Stage_Source(
 		crate::Build::Resolution::Plan::Fn(&Root(), "debug-bundled", &[])
 			.expect("debug-bundled plan");
 
+	(
+		Package_Source {
+			Land_Root:Land.display().to_string(),
 
-	(Package_Source {
-		Land_Root:Land.display().to_string(),
+			Build_Kind:String::from("product"),
 
-		Build_Kind:String::from("product"),
+			Source:String::from("Tauri"),
 
-		Source:String::from("Tauri"),
+			Variant:String::from("Bundled"),
 
-		Variant:String::from("Bundled"),
+			Flavor:String::from("Bundled"),
 
-		Flavor:String::from("Bundled"),
+			Profile:String::from("debug-bundled"),
 
-		Profile:String::from("debug-bundled"),
+			Target:String::from("debug"),
 
-		Target:String::from("debug"),
+			Commit:String::from("0123456789abcdef0123456789abcdef01234567"),
 
-		Commit:String::from("0123456789abcdef0123456789abcdef01234567"),
+			Command:String::from(
+				"Maintain Build --Profile debug-bundled -- --no-bundle",
+			),
 
-		Command:String::from(
-			"Maintain Build --Profile debug-bundled -- --no-bundle",
-		),
+			Host:Source::Host_Label(),
 
-		Host:Source::Host_Label(),
+			Package_Root:Package_Root.display().to_string(),
 
-		Package_Root:Package_Root.display().to_string(),
+			App_Root:Package_Root.join("app").display().to_string(),
 
-		App_Root:Package_Root.join("app").display().to_string(),
+			Target_Dir:Land.join("Target/debug").display().to_string(),
 
-		Target_Dir:Land.join("Target/debug").display().to_string(),
+			Map_Kind:String::from("tauriResources"),
 
-		Map_Kind:String::from("tauriResources"),
+			Map:json!({
+				"../Cocoon/Target/Bootstrap/Implementation/Cocoon":"Cocoon/Target/Bootstrap/Implementation/Cocoon",
+				"../Sky/Target/Favicon":"Favicon"
+			}),
 
-		Map:json!({
-			"../Cocoon/Target/Bootstrap/Implementation/Cocoon":"Cocoon/Target/Bootstrap/Implementation/Cocoon",
-			"../Sky/Target/Favicon":"Favicon"
-		}),
+			Destinations:vec![
+				String::from("Cocoon/Target/Bootstrap/Implementation/Cocoon"),
+				String::from("Favicon"),
+			],
 
-		Destinations:vec![
-			String::from("Cocoon/Target/Bootstrap/Implementation/Cocoon"),
-			String::from("Favicon"),
-		],
+			Executable:Some(Executable_Facts {
+				Name:Binary.clone(),
 
-		Executable:Some(Executable_Facts {
-			Name:Binary.clone(),
+				Override:false,
 
-			Override:false,
+				Source:None,
+			}),
 
-			Source:None,
-		}),
+			Executable_Path:Some(
+				Land.join("Target/debug").join(&Binary).display().to_string(),
+			),
 
-		Executable_Path:Some(
-			Land.join("Target/debug").join(&Binary).display().to_string(),
-		),
+			Node:Node_Facts {
+				Name:Node_Name,
 
-		Node:Node_Facts {
-			Name:Node_Name,
+				Source:Node.display().to_string(),
 
-			Source:Node.display().to_string(),
+				Source_Version_Directory:Node
+					.parent()
+					.map(|Each| Each.display().to_string())
+					.unwrap_or_default(),
 
-			Source_Version_Directory:Node
-				.parent()
-				.map(|Each| Each.display().to_string())
-				.unwrap_or_default(),
+				Version:String::from("v24.24.0"),
+			},
 
-			Version:String::from("v24.24.0"),
+			HTTP_Entrypoint:None,
+
+			HTTP_Entrypoint_Present:false,
+
+			Test:None,
+
+			Notes:vec![String::from(Name)],
 		},
-
-		HTTP_Entrypoint:None,
-
-		HTTP_Entrypoint_Present:false,
-
-		Test:None,
-
-		Notes:vec![String::from(Name)],
-	}, Plan)
+		Plan,
+	)
 }
 
 /// A minimal Rest package source rooted at `<Temp>/land` with the Rest tree and
 /// one node binary.
 fn Rest_Stage_Source(
 	Temp:&Temp,
+
 	Name:&str,
 ) -> (Package_Source, crate::Build::Resolution::Plan::Struct) {
 	let Land = Temp.Path.join("land");
@@ -704,9 +708,8 @@ fn Refuses_Labels_That_Disagree_With_Plan() {
 
 #[test]
 fn Parses_Legacy_Manifest_Without_Plan() {
-
-	let Parsed:Package_Manifest =
-		serde_json::from_str(r#"{
+	let Parsed:Package_Manifest = serde_json::from_str(
+		r#"{
 		"schema": "land.portable-package/v1",
 		"createdAt": "2026-12-28T14:45:18.9434755+02:00",
 		"buildKind": "product",
@@ -739,7 +742,9 @@ fn Parses_Legacy_Manifest_Without_Plan() {
 		"test": null,
 		"testBuild": null,
 		"notes": []
-	}"#).expect("parse legacy manifest");
+	}"#,
+	)
+	.expect("parse legacy manifest");
 
 	assert!(Parsed.Plan.is_none());
 
@@ -1084,7 +1089,6 @@ fn Dereferences_Symlinks_And_Refuses_Cycles() {
 
 	std::fs::write(&Real, b"real-content").expect("real file");
 
-
 	if !Create_Symlink_File(&Real, &Resource.join("link.txt")) {
 		return;
 	}
@@ -1100,7 +1104,6 @@ fn Dereferences_Symlinks_And_Refuses_Cycles() {
 		std::fs::read(&Copied).expect("copied symlink target"),
 		b"real-content"
 	);
-
 
 	if !Create_Symlink_Dir(&Resource, &Resource.join("loop")) {
 		return;

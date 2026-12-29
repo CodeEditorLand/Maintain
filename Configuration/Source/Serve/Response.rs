@@ -61,7 +61,6 @@ pub fn Write_File(
 
 	let Content_Type = super::MIME::Resolve_Media_Type_For_Path(Path);
 
-
 	Stream.write_all(format!(
 		"HTTP/1.1 200 OK\r\nCache-Control: no-cache\r\nContent-Length: {Size}\r\nContent-Type: {Content_Type}\r\nConnection: close\r\n\r\n"
 	).as_bytes())?;

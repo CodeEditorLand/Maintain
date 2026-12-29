@@ -141,6 +141,7 @@ pub fn Build(Root:&Path) -> Result<Manifest, String> {
 /// disk.
 pub fn Build_From(
 	Root:&Path,
+
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<Manifest, String> {
 	let mut Generators:Vec<super::Model::Entry::Struct> = Vec::new();

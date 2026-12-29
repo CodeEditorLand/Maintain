@@ -130,7 +130,6 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			let mut Failures:Vec<String> = Vec::new();
 
 			for ID in Selected {
-
 				match crate::Derivation::Catalog::Emit_One(
 					ID, Machine, &LandRoot,
 				)
@@ -195,7 +194,6 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			let mut Stale:Vec<String> = Vec::new();
 
 			for ID in Selected {
-
 				match crate::Derivation::Catalog::Check_One(
 					ID, Machine, &LandRoot,
 				)

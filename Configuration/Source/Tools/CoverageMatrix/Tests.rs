@@ -51,15 +51,16 @@ fn DriftIsDetectedAndFixedOnlyInDerivedTables() {
 
 	let Path = Directory.join("Matrix.md");
 
-
-	std::fs::write(&Path, &FIXTURE.replace(
-		"| `a.two` | x | Working (limits) |",
-		"| `a.two` | x | Working |",
-	)).expect("write drifted fixture");
-
+	std::fs::write(
+		&Path,
+		&FIXTURE.replace(
+			"| `a.two` | x | Working (limits) |",
+			"| `a.two` | x | Working |",
+		),
+	)
+	.expect("write drifted fixture");
 
 	assert!(!Evaluate(&Path).Drifts.is_empty());
-
 
 	assert_eq!(Run(&Directory, Some(Path.clone()), true), 0);
 
@@ -86,12 +87,14 @@ fn DuplicateOperationIsAStructuralError() {
 
 	let Path = Directory.join("Matrix.md");
 
-
-	std::fs::write(&Path, &FIXTURE.replace(
-		"| `b.one` | x | Partial |",
-		"| `b.one` | x | Partial |\n| `b.one` | x | Partial |",
-	)).expect("write fixture");
-
+	std::fs::write(
+		&Path,
+		&FIXTURE.replace(
+			"| `b.one` | x | Partial |",
+			"| `b.one` | x | Partial |\n| `b.one` | x | Partial |",
+		),
+	)
+	.expect("write fixture");
 
 	assert!(
 		Evaluate(&Path)

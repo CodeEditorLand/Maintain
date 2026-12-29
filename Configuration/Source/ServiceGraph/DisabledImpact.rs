@@ -47,8 +47,6 @@ pub fn Fn(
 	let mut Impact = Vec::new();
 
 	for (Service, DisabledRegistrants) in Affected {
-
-
 		if Graph
 			.RegistrantsByID
 			.get(&Service)
@@ -56,7 +54,9 @@ pub fn Fn(
 			.unwrap_or(&[])
 			.iter()
 			.filter(|Registration| !Disabled.contains(&Registration.registrant))
-			.count() > 0 {
+			.count()
+			> 0
+		{
 			continue;
 		}
 

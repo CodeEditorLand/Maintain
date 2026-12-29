@@ -713,7 +713,6 @@ fn Parse_Baseline(
 				.unwrap_or("")
 				.to_string();
 
-
 			if Rule::From_Name(Name).is_none() {
 				Out.Error(
 					"parse ratchet baseline",
@@ -726,7 +725,8 @@ fn Parse_Baseline(
 			match Entry
 				.get("Count")
 				.and_then(serde_json::Value::as_u64)
-				.map(|Each| Each as usize) {
+				.map(|Each| Each as usize)
+			{
 				Some(Count) => {
 					Data.Rules
 						.insert(Name.clone(), (Justification, Expires, Count));
@@ -781,7 +781,6 @@ fn Parse_Baseline(
 				.unwrap_or("")
 				.to_string();
 
-
 			let Fingerprint = Entry
 				.get("Fingerprint")
 				.and_then(serde_json::Value::as_str)
@@ -803,7 +802,8 @@ fn Parse_Baseline(
 			let Some(Line) = Entry
 				.get("Line")
 				.and_then(serde_json::Value::as_u64)
-				.map(|Each| Each as usize) else {
+				.map(|Each| Each as usize)
+			else {
 				Out.Error(
 					"parse ratchet baseline",
 					&format!("{Relative}: site {Index} has no integer Line"),
@@ -1049,7 +1049,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						)
 					});
 
-
 				Sites.push(serde_json::json!({
 					"Expires": Existing_Site
 					.map(|Each| Each.Expires.clone())
@@ -1276,7 +1275,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 
 		let Count = Counts.get(&Rule).copied().unwrap_or(0);
-
 
 		if Count == Data.Sites.iter().filter(|Each| Each.Rule == Rule).count() {
 			Out.Pass(
@@ -1629,7 +1627,6 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 	}
 
 	fn visit_call_expression(&mut self, It:&CallExpression<'a>) {
-
 		if let Some(Receiver) = match &It.callee {
 			Expression::StaticMemberExpression(Member)
 				if Member.property.name.as_str() == "catch" =>
@@ -1694,7 +1691,6 @@ impl Silent_TypeScript_Visitor<'_> {
 
 		Receiver:&Expression<'_>,
 	) {
-
 		if Classify_Catch_Statements(Statements) == Catch_Class::Other {
 			return;
 		}
@@ -1726,8 +1722,9 @@ pub fn Scan_TypeScript(
 		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Text, Relative);
 
 	if !Parsed.diagnostics.is_empty() {
-
-		return Err(Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; "));
+		return Err(
+			Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")
+		);
 	}
 
 	let Comments:Vec<Comment_Info> = Parsed
@@ -1835,11 +1832,11 @@ fn Compute_Test_Ranges(Tokens:&[TokenTree]) -> Vec<(usize, usize)> {
 							.filter(|Each| !Each.is_whitespace())
 							.collect::<String>();
 
-
 						if Text == "test"
 							|| (Text.starts_with("cfg(")
 								&& Text.contains("test")
-								&& !Text.starts_with("cfg(not(")) {
+								&& !Text.starts_with("cfg(not("))
+						{
 							for Candidate in Tokens.iter().skip(Index + 2) {
 								match Candidate {
 									TokenTree::Group(Group)
@@ -1870,8 +1867,11 @@ fn Compute_Test_Ranges(Tokens:&[TokenTree]) -> Vec<(usize, usize)> {
 		}
 
 		if let TokenTree::Group(Group) = Token {
-
-			Ranges.extend(Compute_Test_Ranges(&{ let Eliminated: Vec<TokenTree> = Group.stream().into_iter().collect(); Eliminated }));
+			Ranges.extend(Compute_Test_Ranges(&{
+				let Eliminated:Vec<TokenTree> =
+					Group.stream().into_iter().collect();
+				Eliminated
+			}));
 		}
 	}
 
@@ -1929,9 +1929,10 @@ fn Is_Call_Like_Tokens(Tokens:&[TokenTree]) -> bool {
 			TokenTree::Group(Group) => {
 				match Group.delimiter() {
 					Delimiter::Parenthesis => {
-
-
-						if match Index.checked_sub(1).and_then(|At| Tokens.get(At)) {
+						if match Index
+							.checked_sub(1)
+							.and_then(|At| Tokens.get(At))
+						{
 							Some(TokenTree::Ident(_))
 							| Some(TokenTree::Group(_)) => true,
 
@@ -1946,8 +1947,11 @@ fn Is_Call_Like_Tokens(Tokens:&[TokenTree]) -> bool {
 					},
 
 					Delimiter::Brace | Delimiter::Bracket => {
-
-						if Is_Call_Like_Tokens(&{ let Eliminated: Vec<TokenTree> = Group.stream().into_iter().collect(); Eliminated }) {
+						if Is_Call_Like_Tokens(&{
+							let Eliminated:Vec<TokenTree> =
+								Group.stream().into_iter().collect();
+							Eliminated
+						}) {
 							return true;
 						}
 					},
@@ -2011,15 +2015,20 @@ fn Tokens_Contain_Sink(Tokens:&[TokenTree]) -> bool {
 	for Token in Tokens {
 		match Token {
 			TokenTree::Ident(Ident) => {
-
-				if Sink_Idents.iter().any(|Sink| *Sink == Ident.to_string().as_str()) {
+				if Sink_Idents
+					.iter()
+					.any(|Sink| *Sink == Ident.to_string().as_str())
+				{
 					return true;
 				}
 			},
 
 			TokenTree::Group(Group) => {
-
-				if Tokens_Contain_Sink(&{ let Eliminated: Vec<TokenTree> = Group.stream().into_iter().collect(); Eliminated }) {
+				if Tokens_Contain_Sink(&{
+					let Eliminated:Vec<TokenTree> =
+						Group.stream().into_iter().collect();
+					Eliminated
+				}) {
 					return true;
 				}
 			},
@@ -2048,8 +2057,11 @@ fn Scan_Rust_List(
 				return;
 			}
 
-
-			let Fingerprint = Site_Fingerprint(Rule, Relative, Lines.get(Line.saturating_sub(1)).copied().unwrap_or(""));
+			let Fingerprint = Site_Fingerprint(
+				Rule,
+				Relative,
+				Lines.get(Line.saturating_sub(1)).copied().unwrap_or(""),
+			);
 
 			Findings.push(Finding {
 				Rule,
@@ -2180,8 +2192,17 @@ fn Scan_Rust_List(
 
 	for Token in Tokens {
 		if let TokenTree::Group(Group) = Token {
-
-			Scan_Rust_List(&{ let Eliminated: Vec<TokenTree> = Group.stream().into_iter().collect(); Eliminated }, Relative, Lines, Test_Ranges, Findings);
+			Scan_Rust_List(
+				&{
+					let Eliminated:Vec<TokenTree> =
+						Group.stream().into_iter().collect();
+					Eliminated
+				},
+				Relative,
+				Lines,
+				Test_Ranges,
+				Findings,
+			);
 		}
 	}
 }
@@ -2197,10 +2218,18 @@ pub fn Scan_Rust(Relative:&str, Text:&str) -> Result<Vec<Finding>, String> {
 
 	let Test_Ranges = Compute_Test_Ranges(&List);
 
-
 	let mut Findings:Vec<Finding> = Vec::new();
 
-	Scan_Rust_List(&List, Relative, &{ let Eliminated: Vec<&str> = Text.lines().collect(); Eliminated }, &Test_Ranges, &mut Findings);
+	Scan_Rust_List(
+		&List,
+		Relative,
+		&{
+			let Eliminated:Vec<&str> = Text.lines().collect();
+			Eliminated
+		},
+		&Test_Ranges,
+		&mut Findings,
+	);
 
 	Ok(Findings)
 }
@@ -2234,9 +2263,9 @@ mod Test {
 	#[test]
 	fn typescript_flags_empty_and_swallow_only_catches_but_not_diagnostic_ones()
 	{
-
-		let Findings =
-			Scan_TypeScript("Fixture.ts", r#"
+		let Findings = Scan_TypeScript(
+			"Fixture.ts",
+			r#"
 			function Sample() {
 			try { Run(); } catch {}
 			try { Run(); } catch (Error) { /* ignore */ }
@@ -2248,7 +2277,9 @@ mod Test {
 			Run().catch(() => {});
 			Run().catch((Failure) => RecordDiagnostic("x", String(Failure)));
 			}
-		"#).expect("OXC parses");
+		"#,
+		)
+		.expect("OXC parses");
 
 		let Rules:Vec<Rule> = Findings.iter().map(|Each| Each.Rule).collect();
 
@@ -2269,8 +2300,9 @@ mod Test {
 	#[test]
 	fn rust_flags_call_like_let_discards_and_silent_best_effort_in_macro_bodies()
 	 {
-
-		let Findings = Scan_Rust("Fixture.rs", r#"
+		let Findings = Scan_Rust(
+			"Fixture.rs",
+			r#"
 			fn Sample(Value: Result<u8, u8>) {
 				let _ = Value;
 				let _ = Send(Value);
@@ -2280,7 +2312,9 @@ mod Test {
 				M!(Send(Value).await |> Best_Effort(|Error| dev_log!("{}", Error)));
 				M!(Send(Value).await |> Best_Effort(|_| {}));
 			}
-		"#).expect("tokens parse");
+		"#,
+		)
+		.expect("tokens parse");
 
 		let Rules:Vec<Rule> = Findings.iter().map(|Each| Each.Rule).collect();
 
@@ -2390,8 +2424,10 @@ mod Test {
 			..Options::Struct::default()
 		};
 
-
-		assert!(Run(&Options).Counts().Error > 0, "a missing baseline must fail");
+		assert!(
+			Run(&Options).Counts().Error > 0,
+			"a missing baseline must fail"
+		);
 
 		let Seeded = Run(&Update);
 
@@ -2458,12 +2494,14 @@ mod Test {
 			std::fs::read_to_string(Fixture.join(Baseline_Relative))
 				.expect("baseline readable");
 
-
-		std::fs::write(Fixture.join(Baseline_Relative), &Baseline_Text.replace(
-			"\"Expires\": \"2027-06-30\"",
-			"\"Expires\": \"2000-01-01\"",
-		))
-			.expect("expired baseline");
+		std::fs::write(
+			Fixture.join(Baseline_Relative),
+			&Baseline_Text.replace(
+				"\"Expires\": \"2027-06-30\"",
+				"\"Expires\": \"2000-01-01\"",
+			),
+		)
+		.expect("expired baseline");
 
 		let Expired = Run(&Options);
 

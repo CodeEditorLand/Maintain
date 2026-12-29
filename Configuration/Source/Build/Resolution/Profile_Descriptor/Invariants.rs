@@ -257,7 +257,6 @@ const fn Expected_Route_Gate(Descriptor:&Descriptor, Gate:&str) -> bool {
 
 /// `Name`, `Base`, `Reactor`, `Icon` and the Reactor plan umbrella agree.
 pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
-
 	if Descriptor.Reactor != Text_Ends_With(Descriptor.Name, "-reactor") {
 		return false;
 	}
@@ -284,9 +283,10 @@ pub const fn Name_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
 			&& Text_Equal(Descriptor.Features[0], "FeatureCore")
 			&& Text_Equal(Descriptor.Features[1], "ReactorBackend");
 
-
-		if !Unified && !(!Descriptor.Features.is_empty()
-			&& Text_Equal(Descriptor.Features[0], "ReactorBackend")) {
+		if !Unified
+			&& !(!Descriptor.Features.is_empty()
+				&& Text_Equal(Descriptor.Features[0], "ReactorBackend"))
+		{
 			return false;
 		}
 	} else {
@@ -496,14 +496,13 @@ pub const fn Feature_Composition_Consistent(Descriptor:&Descriptor) -> bool {
 /// A Rest-kind Reactor variation selects `RestReactorBuild` exactly once; no
 /// other profile selects it.
 pub const fn Rest_Reactor_Consistent(Descriptor:&Descriptor) -> bool {
+	Count_Feature(Descriptor.Features, "RestReactorBuild")
+		== (match Rest_Reactor(Descriptor) {
+			true => 1usize,
 
-
-
-	Count_Feature(Descriptor.Features, "RestReactorBuild") == (match Rest_Reactor(Descriptor) {
-		true => 1usize,
-
-		false => 0usize,
-	}) && !Has_Feature(Descriptor.Route_Features, "RestReactorBuild")
+			false => 0usize,
+		})
+		&& !Has_Feature(Descriptor.Route_Features, "RestReactorBuild")
 }
 
 /// Tauri-shell profiles use a Tauri variant/pack and never Electron, Browser or
@@ -701,7 +700,6 @@ pub const fn Host_Consistent(Descriptor:&Descriptor) -> bool {
 	{
 		return false;
 	}
-
 
 	Descriptor.Boot == (Descriptor.Pack.as_bytes().len() > 0)
 }

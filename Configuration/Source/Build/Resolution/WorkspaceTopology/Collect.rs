@@ -301,9 +301,9 @@ fn Audit_Packages(
 		let Rules = Map.Exports_Of(&Package.Key);
 
 		if !Rules.is_empty() {
-
-
-			if Data.get("exports") != Some(&super::Render::Exports_Value(&Rules)) {
+			if Data.get("exports")
+				!= Some(&super::Render::Exports_Value(&Rules))
+			{
 				Push(
 					Findings,
 					super::Contract::Finding_Export_Drift,
@@ -352,7 +352,6 @@ fn Audit_Packages(
 					if !Key.starts_with("@codeeditorland/") {
 						continue;
 					}
-
 
 					if !(Map.Dependencies.iter().any(|Each| {
 						Each.Package == Package.Key
@@ -456,13 +455,16 @@ fn Audit_Tsconfigs(
 			},
 		};
 
-
-
-
-		if Data.get("compilerOptions").and_then(|Each| Each.get("paths")) != Some(&super::Render::Paths_Value(&{ let Eliminated: Vec<(&str, &str)> = Rows
-			.iter()
-			.map(|(Specifier, Target)| (Specifier.as_str(), Target.as_str()))
-			.collect(); Eliminated })) {
+		if Data.get("compilerOptions").and_then(|Each| Each.get("paths"))
+			!= Some(&super::Render::Paths_Value(&{
+				let Eliminated:Vec<(&str, &str)> = Rows
+					.iter()
+					.map(|(Specifier, Target)| {
+						(Specifier.as_str(), Target.as_str())
+					})
+					.collect();
+				Eliminated
+			})) {
 			Push(
 				Findings,
 				super::Contract::Finding_Tsconfig_Paths_Drift,
@@ -759,7 +761,6 @@ fn Audit_Cargo(
 		Map.Crates.iter().map(|Each| Each.Directory.clone()).collect();
 
 	for Edge in &Map.Crate_Edges {
-
 		if !(if Edge.Via == "workspace" {
 			Map.Workspace_Dependencies
 				.iter()
@@ -813,17 +814,19 @@ fn Audit_Ownership_Inputs(
 		}
 
 		if !Input.Export_Subpath.is_empty() {
-
-
 			if Map
 				.Packages
 				.iter()
 				.find(|Each| Each.Name == Input.Package)
-				.map(|Each| Each.Key.as_str()).map(|Key| {
-				Map.Exports.iter().any(|Each| {
-					Each.Package == Key && Each.Subpath == Input.Export_Subpath
+				.map(|Each| Each.Key.as_str())
+				.map(|Key| {
+					Map.Exports.iter().any(|Each| {
+						Each.Package == Key
+							&& Each.Subpath == Input.Export_Subpath
+					})
 				})
-			}) != Some(true) {
+				!= Some(true)
+			{
 				Push(
 					Findings,
 					super::Contract::Finding_Ownership_Input_Drift,
@@ -1192,7 +1195,6 @@ fn Walk_Crates(
 							.unwrap_or(false);
 
 						if !Own_Workspace {
-
 							match Table
 								.and_then(|Each| Each.get("package"))
 								.and_then(|Each| Each.as_table())

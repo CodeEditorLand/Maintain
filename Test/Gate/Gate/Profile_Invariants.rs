@@ -39,17 +39,22 @@ fn Root() -> std::path::PathBuf {
 }
 
 fn Features_Of(Relative:&str) -> BTreeMap<String, Vec<String>> {
-
-
-	{ let Eliminated: toml::Value = toml::from_str(&std::fs::read_to_string(Root().join(Relative))
-		.expect("read Cargo manifest")).expect("parse Cargo manifest"); Eliminated }
-		.get("features")
-		.and_then(toml::Value::as_table)
-		.expect("[features] table")
-		.iter()
-		.map(|(Name, Value)| {
-
-			(Name.clone(), Value
+	{
+		let Eliminated:toml::Value = toml::from_str(
+			&std::fs::read_to_string(Root().join(Relative))
+				.expect("read Cargo manifest"),
+		)
+		.expect("parse Cargo manifest");
+		Eliminated
+	}
+	.get("features")
+	.and_then(toml::Value::as_table)
+	.expect("[features] table")
+	.iter()
+	.map(|(Name, Value)| {
+		(
+			Name.clone(),
+			Value
 				.as_array()
 				.map(|Each| {
 					Each.iter()
@@ -57,9 +62,10 @@ fn Features_Of(Relative:&str) -> BTreeMap<String, Vec<String>> {
 						.map(str::to_string)
 						.collect()
 				})
-				.unwrap_or_default())
-		})
-		.collect()
+				.unwrap_or_default(),
+		)
+	})
+	.collect()
 }
 
 fn Descriptor_Named(Name:&str) -> Descriptor {
@@ -112,13 +118,12 @@ fn Rest_Kind_Reactor_Profiles_Select_RestReactorBuild() {
 	for Descriptor in Descriptors {
 		let Is_Rest_Reactor = Invariants::Rest_Reactor(Descriptor);
 
-
 		assert_eq!(
 			Descriptor
-			.Features
-			.iter()
-			.filter(|Each| **Each == "RestReactorBuild")
-			.count(),
+				.Features
+				.iter()
+				.filter(|Each| **Each == "RestReactorBuild")
+				.count(),
 			match Is_Rest_Reactor {
 				true => 1,
 
@@ -414,7 +419,6 @@ fn Generated_Descriptors_Carry_Compile_Time_Assertions() {
 		Root().join(".config/land/generated/Profile_Descriptors.rs"),
 	)
 	.expect("read generated descriptors");
-
 
 	assert_eq!(
 		Text.matches("const _: () = assert!(super::Invariants::").count(),

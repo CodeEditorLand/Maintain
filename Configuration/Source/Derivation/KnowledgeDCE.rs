@@ -101,10 +101,10 @@ impl Input {
 	fn Ingested(
 		&self,
 	) -> Result<&crate::KnowledgeDCE::Ingest::Ingested, Error> {
-
 		match self
 			.Snapshot
-			.get_or_init(|| crate::KnowledgeDCE::Ingest::Fn(&self.Root)) {
+			.get_or_init(|| crate::KnowledgeDCE::Ingest::Fn(&self.Root))
+		{
 			Ok(Ingested) => Ok(Ingested),
 
 			Err(Why) => {
@@ -116,7 +116,6 @@ impl Input {
 	/// The one digest-only pass shared by repeated `Fingerprint` calls on this
 	/// input value (only used when the incremental cache is enabled).
 	fn Digest_Map(&self) -> Result<&BTreeMap<String, String>, Error> {
-
 		match self.Digests.get_or_init(|| {
 			crate::KnowledgeDCE::Ingest::Digests_Only(&self.Root)
 		}) {
@@ -223,7 +222,6 @@ impl DerivationDomain for Domain {
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
 		if Hosted::Derivation::Incremental::Enabled() {
-
 			let Bytes = serde_json::to_vec(Input.Digest_Map()?)
 				.map_err(|Why| Error::Input("Fingerprint", Why.to_string()))?;
 

@@ -202,15 +202,14 @@ named arm; a new verb cannot be parsed and then forgotten.
 - `--DryRun` prints what the generator would write; `--Check` fails when the
   tree differs from the generated output
 - The typed `Registry` tables in `Configuration/Source/Registry.rs` plus
-  `Configuration/Source/Registry/` are the generator registry: 39 generators
-  and 118 outputs owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
-  [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; they also record owners, three
-  report-mode findings, one overlap and the splice allowlist
+  `Configuration/Source/Registry/` are the generator registry: 39 generators and
+  118 outputs owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
+  [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; they also record owners,
+  three report-mode findings, one overlap and the splice allowlist
 - `Registry::Projection::Publish` publishes the typed
-  `Target/Knowledge.redb#DerivedGenerationRegistry` rows; [Exchange][Exchange] 🔁
-  reads them through `Exchange::Generation::Fn` and returns the typed
-  generation summary in memory
-  and no generated JSON exists
+  `Target/Knowledge.redb#DerivedGenerationRegistry` rows;
+  [Exchange][Exchange] 🔁 reads them through `Exchange::Generation::Fn` and
+  returns the typed generation summary in memory and no generated JSON exists
 - `Gate` runs `GenerationRegistryCheck`, `GenerationCollisionCheck`,
   `GenerationSpliceCheck`, `GenerationProvenanceCheck` and `TypeScriptValidity`
   over the registry and generated outputs

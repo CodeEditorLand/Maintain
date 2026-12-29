@@ -32,7 +32,6 @@ pub fn Fn(
 			|| (Side == "unknown" && Profile.IncludeUnknown)
 	};
 
-
 	let DisabledImpact = match Profile.DisabledModules.is_empty() {
 		true => Vec::new(),
 

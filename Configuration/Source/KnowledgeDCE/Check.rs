@@ -97,15 +97,17 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 		},
 	}
 
-
-
-	Problems.extend(Hosted::Derivation::Drift::Verify(
-		&Hosted::Derivation::Drift::Declaration::New(Root, &Hosted::Provenance::Emit::Generator::New(
-		super::Contract::Generator,
-		super::Contract::Domain_Version,
-		super::Contract::Domain_ID,
-		super::Contract::Regen,
-	))
+	Problems.extend(
+		Hosted::Derivation::Drift::Verify(
+			&Hosted::Derivation::Drift::Declaration::New(
+				Root,
+				&Hosted::Provenance::Emit::Generator::New(
+					super::Contract::Generator,
+					super::Contract::Domain_Version,
+					super::Contract::Domain_ID,
+					super::Contract::Regen,
+				),
+			)
 			.With_Label("knowledge-dce artifact")
 			.With_Outputs(vec![
 				Hosted::Derivation::Artifact::New(
@@ -119,7 +121,9 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 			])
 			.With_Scopes(&[super::Contract::ArtifactDirectory])
 			.With_Rows(Row_Sets),
-	).Messages());
+		)
+		.Messages(),
+	);
 
 	Freshness { Fresh:Problems.is_empty(), Problems }
 }

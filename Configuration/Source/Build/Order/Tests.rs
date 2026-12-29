@@ -244,7 +244,6 @@ fn Check_Refuses_Producer_Cycle() {
 		Vec::new(),
 	);
 
-
 	assert!(Build_From(&Map).unwrap().Findings.iter().any(|Each| {
 		Each.Kind == Finding_Cycle && Each.Blocking && Each.Layer == "Producer"
 	}));
@@ -265,7 +264,6 @@ fn Check_Refuses_Unowned_Generated_Input() {
 		)],
 		Vec::new(),
 	);
-
 
 	assert!(Build_From(&Map).unwrap().Findings.iter().any(|Each| {
 		Each.Kind == Finding_Unowned_Artifact

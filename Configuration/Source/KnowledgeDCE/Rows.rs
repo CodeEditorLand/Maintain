@@ -101,7 +101,6 @@ fn Flatten(
 			Out.push(Row(Values));
 
 			for (Key, Child) in Map_Value {
-
 				Flatten(
 					Kind,
 					Provenance,
@@ -122,7 +121,6 @@ fn Flatten(
 			Out.push(Row(Values));
 
 			for (Index, Child) in Items.iter().enumerate() {
-
 				Flatten(
 					Kind,
 					Provenance,
@@ -387,8 +385,10 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 				let mut Map_Value = Map::new();
 
 				for (Segment, Child_Path) in Children_Of(Path) {
-
-					Map_Value.insert(Unescape(&Segment), Build(&Child_Path, Nodes, Children)?);
+					Map_Value.insert(
+						Unescape(&Segment),
+						Build(&Child_Path, Nodes, Children)?,
+					);
 				}
 
 				Some(Value::Object(Map_Value))

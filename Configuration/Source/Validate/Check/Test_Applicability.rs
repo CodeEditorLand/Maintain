@@ -168,12 +168,12 @@ fn Validate_Requires(
 							));
 						}
 
-
 						if !Fields
 							.get("sha256")
 							.and_then(serde_json::Value::as_str)
 							.map(Hosted::Digest::Is_Valid::Fn)
-							.unwrap_or(false) {
+							.unwrap_or(false)
+						{
 							Problems.push(format!(
 								"applicability rule {Label}: requires.fixture.sha256 must be a 64-character hex SHA-256"
 							));
@@ -240,12 +240,12 @@ fn Validate_Rule(
 
 	let Label = format!("{ID:?}");
 
-
 	if !Table
 		.get("class")
 		.and_then(serde_json::Value::as_str)
 		.map(|Class| Classes.contains(&Class))
-		.unwrap_or(false) {
+		.unwrap_or(false)
+	{
 		Problems.push(format!(
 			"applicability rule {Label}: class must be one of {}",
 			Classes.join(", ")

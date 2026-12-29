@@ -84,10 +84,10 @@ pub fn Resolve_Certificate_Row(
 ) -> Option<Result<(String, u64), String>>
 + Sync
 + 'static {
-
 	let Digests = match Certificate.Domain
 		== crate::KnowledgeDCE::Contract::Domain_ID
-		&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob") {
+		&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob")
+	{
 		true => crate::KnowledgeDCE::Ingest::Digests_Only(Root).ok(),
 
 		false => None,
@@ -97,7 +97,6 @@ pub fn Resolve_Certificate_Row(
 		if Row.Kind != "Glob" {
 			return None;
 		}
-
 
 		Digests.as_ref()?.get(&Row.Path).map(|SHA| Ok((SHA.clone(), 0)))
 	}
@@ -232,12 +231,15 @@ pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 	let (Kind, SHA, Bytes) = if Full.is_file() {
 		match File(&Full) {
 			Ok((SHA, Bytes)) => {
+				(
+					match Section {
+						true => "Section",
 
-				(match Section {
-					true => "Section",
-
-					false => "File",
-				}, SHA, Bytes)
+						false => "File",
+					},
+					SHA,
+					Bytes,
+				)
 			},
 
 			Err(_) => ("Missing", String::new(), 0),

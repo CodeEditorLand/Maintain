@@ -209,9 +209,7 @@ pub fn Snapshot(
 		};
 
 		let (Availability, Reason) = match (Enabled, Active) {
-			(true, true) => {
-				(Availability_Of(Row), String::from("enabled"))
-			},
+			(true, true) => (Availability_Of(Row), String::from("enabled")),
 
 			(true, false) => {
 				(
@@ -223,20 +221,22 @@ pub fn Snapshot(
 			},
 
 			(false, true) => {
+				(
+					Availability::Unavailable,
+					match Row.Policy {
+						Policy::Default => {
+							String::from(
+								"default member not selected by this profile's feature list",
+							)
+						},
 
-				(Availability::Unavailable, match Row.Policy {
-					Policy::Default => {
-						String::from(
-							"default member not selected by this profile's feature list",
-						)
+						_ => {
+							String::from(
+								"available opt-in; not selected by this profile",
+							)
+						},
 					},
-
-					_ => {
-						String::from(
-							"available opt-in; not selected by this profile",
-						)
-					},
-				})
+				)
 			},
 
 			(false, false) => {
@@ -431,7 +431,6 @@ fn Strategy_Availability(Strategy:Strategy) -> Availability {
 /// Shared by profile resolution and the generated `FeatureDef` rows so the
 /// runtime snapshot resolver never re-derives it in Mountain.
 pub fn Availability_Of(Row:&FeatureRow) -> Availability {
-
 	match Is_Reactor_Feature(Row) {
 		true => Availability::Reactor,
 
@@ -443,7 +442,6 @@ pub fn Availability_Of(Row:&FeatureRow) -> Availability {
 /// reactor features use the reactor implementation, other features the
 /// non-reactor implementation. Shared with the generated `FeatureDef` rows.
 pub fn Implementation_Of(Row:&FeatureRow) -> &'static str {
-
 	match Availability_Of(Row) {
 		Availability::Reactor => Row.Reactor,
 

@@ -264,10 +264,10 @@ fn ValidateDir(
 	);
 
 	if ScriptFile.exists() {
-
 		match std::fs::read_to_string(&ScriptFile)
 			.map_err(|Cause| Cause.to_string())
-			.and_then(|Source| ParseScriptMessages(&Source)) {
+			.and_then(|Source| ParseScriptMessages(&Source))
+		{
 			Err(Cause) => {
 				Report.Check(
 					&format!("{Label}: nls.messages.js runs"),
@@ -504,12 +504,12 @@ fn ValidateDir(
 
 		let MetaKeysText = MetaKeys.iter().map(KeyText).collect::<Vec<_>>();
 
-
 		if !(MetaKeysText.len() == KeysText.len()
 			&& MetaKeysText
 				.iter()
 				.zip(KeysText.iter())
-				.all(|(Left, Right)| Left == Right)) {
+				.all(|(Left, Right)| Left == Right))
+		{
 			KeyOrderMismatches += 1;
 
 			Report.Check(
@@ -524,7 +524,6 @@ fn ValidateDir(
 				),
 			);
 		}
-
 
 		if !(MetaMessages.len() == KeysText.len()) {
 			MessageCountMismatches += 1;
@@ -640,12 +639,12 @@ fn ValidateDir(
 			.map(JsDisplay)
 			.unwrap_or_else(|| "undefined".to_string());
 
-
 		for Key in Row
 			.get(1)
 			.and_then(|Each| Each.as_array())
 			.map(|Each| Each.iter().map(KeyText).collect::<Vec<_>>())
-			.unwrap_or_default() {
+			.unwrap_or_default()
+		{
 			Slots.push((ModuleID.clone(), Key));
 		}
 	}
@@ -676,11 +675,11 @@ fn ValidateDir(
 					for Index in 0..Messages.len() {
 						let Value = Translated.get(Index);
 
-
 						if !Value
 							.and_then(|Each| Each.as_str())
 							.map(|Each| !Each.is_empty())
-							.unwrap_or(false) {
+							.unwrap_or(false)
+						{
 							let (ModuleID, Key) = match Slots.get(Index) {
 								Some((ModuleID, Key)) => {
 									(
@@ -811,7 +810,6 @@ pub fn ParseScriptMessages(Source:&str) -> Result<Option<Vec<String>>, String> {
 			continue;
 		};
 
-
 		if !matches!(
 			&Member.object,
 
@@ -897,10 +895,11 @@ fn JsDisplay(Value:&serde_json::Value) -> String {
 
 /// Read and parse one JSON file.
 fn ReadJSONFile(Path:&Path) -> Result<serde_json::Value, String> {
-
-	serde_json::from_str(&std::fs::read_to_string(Path)
-		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?)
-		.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
+	serde_json::from_str(
+		&std::fs::read_to_string(Path)
+			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?,
+	)
+	.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
 }
 
 /// Render a repo-relative posix path for diagnostics.

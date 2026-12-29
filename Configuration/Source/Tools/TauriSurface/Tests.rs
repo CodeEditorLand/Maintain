@@ -76,13 +76,12 @@ fn ParseGenerateHandlerKeepsCfgGatedEntriesAndSkipsComments() {
 	]
 	.join("\n");
 
-
-
 	assert_eq!(
-		ParseGenerateHandler(&Source).expect("parse handler block")
-		.iter()
-		.map(|Each| (Each.Fn_Name.clone(), Each.Cfg.clone()))
-		.collect::<Vec<_>>(),
+		ParseGenerateHandler(&Source)
+			.expect("parse handler block")
+			.iter()
+			.map(|Each| (Each.Fn_Name.clone(), Each.Cfg.clone()))
+			.collect::<Vec<_>>(),
 		vec![
 			("First".to_string(), vec![]),
 			("DebugREPLResult".to_string(), vec!["DebugREPL".to_string()]),
@@ -95,18 +94,20 @@ fn ParseGenerateHandlerKeepsCfgGatedEntriesAndSkipsComments() {
 fn IndexTauriCommandsResolvesRenameAndCommandAliases() {
 	let Directory = TempDirectory("index");
 
-
-	std::fs::write(Directory.join("Commands.rs"), [
-		"#[tauri::command(rename = \"MountainChannelFrame\")]",
-		"pub(super) async fn MountainChannelFrameCommand() {}",
-		"#[command]",
-		"/// Doc comment between attribute and fn.",
-		"pub fn TreeCommand() {}",
-		"#[tauri::command(rename_all = \"camelCase\")]",
-		"pub fn Plain() {}",
-	]
-	.join("\n"))
-		.expect("write fixture");
+	std::fs::write(
+		Directory.join("Commands.rs"),
+		[
+			"#[tauri::command(rename = \"MountainChannelFrame\")]",
+			"pub(super) async fn MountainChannelFrameCommand() {}",
+			"#[command]",
+			"/// Doc comment between attribute and fn.",
+			"pub fn TreeCommand() {}",
+			"#[tauri::command(rename_all = \"camelCase\")]",
+			"pub fn Plain() {}",
+		]
+		.join("\n"),
+	)
+	.expect("write fixture");
 
 	let Index =
 		IndexTauriCommands(&Directory, &Directory).expect("index commands");
@@ -235,20 +236,24 @@ fn CapabilityPermissionsRejectUnknownAndRedundantGrants() {
 
 #[test]
 fn ScanWebviewSourceDerivesEventLiteralPluginAndDragPermissions() {
-
 	let mut Permissions = BTreeSet::new();
 
 	let mut Add = |Permission:String, _Reason:String| {
 		Permissions.insert(Permission);
 	};
 
-	ScanWebviewSource(&[
-		"import { listen } from \"@tauri-apps/api/event\";",
-		"const call = \"plugin:event|emit\";",
-		"const drag = \"data-tauri-drag-region\";",
-		"import { invoke } from \"@tauri-apps/api/core\";",
-	]
-	.join("\n"), "Fixture.ts", &mut Add).expect("scan fixture");
+	ScanWebviewSource(
+		&[
+			"import { listen } from \"@tauri-apps/api/event\";",
+			"const call = \"plugin:event|emit\";",
+			"const drag = \"data-tauri-drag-region\";",
+			"import { invoke } from \"@tauri-apps/api/core\";",
+		]
+		.join("\n"),
+		"Fixture.ts",
+		&mut Add,
+	)
+	.expect("scan fixture");
 
 	assert_eq!(
 		Permissions.into_iter().collect::<Vec<_>>(),
@@ -263,13 +268,15 @@ fn ScanWebviewSourceDerivesEventLiteralPluginAndDragPermissions() {
 
 	let mut Ignore = |_Permission:String, _Reason:String| {};
 
-
-	assert!(ScanWebviewSource(
-		"import \"@tauri-apps/api/window\";",
-		"Fixture.ts",
-		&mut Ignore,
-	)
-	.expect_err("unclassified module must be refused").contains("unclassified Tauri API import"));
+	assert!(
+		ScanWebviewSource(
+			"import \"@tauri-apps/api/window\";",
+			"Fixture.ts",
+			&mut Ignore,
+		)
+		.expect_err("unclassified module must be refused")
+		.contains("unclassified Tauri API import")
+	);
 }
 
 #[test]
@@ -426,18 +433,19 @@ fn ValidateMIMERowsRequiresUniqueSortedCanonicalRows() {
 
 #[test]
 fn ParseMIMERowsReadsTheHostedMIMERowsDeclaration() {
-
 	assert_eq!(
 		ParseMIMERows(
 		"pub const ROWS:&[(&str, &str)] = &[\n\t(\"css\", \"text/css; charset=utf-8\"),\n\t(\"js\", \"application/javascript; charset=utf-8\"),\n];",
 	)
 	.expect("parse ROWS"),
+
 		vec![
 			super::MIMERow {
 				Extension:"css".to_string(),
 
 				MediaType:"text/css; charset=utf-8".to_string(),
 			},
+
 			super::MIMERow {
 				Extension:"js".to_string(),
 
@@ -462,7 +470,6 @@ fn TheRepositoryTauriSecuritySurfaceIsFreshAndValid() {
 	assert!(Validated.RegisteredCommands > 0);
 
 	assert!(Validated.MIMERows > 0);
-
 
 	assert!(!LoadPermissionCatalog(&Root).Namespaces.is_empty());
 
@@ -537,8 +544,11 @@ fn ManifestRecordsTypedFactsAndArtefactDigests() {
 			)
 	}));
 
-
-	assert!(super::ManifestJSON(&Root).expect("render manifest JSON").contains("\"Schema\": \"land.tauri-surface.manifest/1\""));
+	assert!(
+		super::ManifestJSON(&Root)
+			.expect("render manifest JSON")
+			.contains("\"Schema\": \"land.tauri-surface.manifest/1\"")
+	);
 }
 
 #[test]
@@ -547,10 +557,11 @@ fn RenderArtifactsOmitsDuplicateProfileJSONAndManifest() {
 
 	let Rendered = super::RenderArtifacts(&Root).expect("render artifacts");
 
-
-
 	assert!(Rendered.Files.iter().all(|(Path, _)| {
-		Path != "Element/Mountain/Configuration/Generated/Tauri/Manifest.json" && !Path.starts_with("Element/Mountain/Configuration/Generated/Tauri/Profiles/")
+		Path != "Element/Mountain/Configuration/Generated/Tauri/Manifest.json"
+			&& !Path.starts_with(
+				"Element/Mountain/Configuration/Generated/Tauri/Profiles/",
+			)
 	}));
 
 	assert!(Rendered.Files.iter().any(|(Path, _)| {
@@ -627,10 +638,10 @@ fn CertificateIsCanonicalAndFresh() {
 			)
 	}));
 
-
 	assert_eq!(
 		std::fs::read_to_string(Root.join(super::CERTIFICATE))
-		.expect("committed certificate exists"), Text,
+			.expect("committed certificate exists"),
+		Text,
 		"committed certificate equals the fresh derivation"
 	);
 }
@@ -756,7 +767,6 @@ fn ProfileProjectionMapsFeaturesToExactCommandsAndCsp() {
 
 	assert_eq!(Debug.Csp[0].1, "'self'");
 
-
 	assert_eq!(
 		Find("research").AllowedCommands,
 		vec!["Always", "DNSOnly", "DebugOnly", "Either"]
@@ -861,12 +871,11 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 		);
 	}
 
-
 	assert!(
 		First
-		.iter()
-		.find(|Each| Each.Profile == "production")
-		.expect("production projection")
+			.iter()
+			.find(|Each| Each.Profile == "production")
+			.expect("production projection")
 			.Permissions
 			.contains(&"allow-mountain-commands-production".to_string())
 	);

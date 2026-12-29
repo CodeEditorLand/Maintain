@@ -20,7 +20,6 @@
 
 /// Project one derived ledger into typed `Derived::ImplementationState` rows.
 pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
-
 	let Row = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
 		Store::Derived::Row::Type {
 			Kind:Store::Derived::Kind::Enum::ImplementationState,
@@ -29,7 +28,8 @@ pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
 
 			Values,
 
-			Provenance:"Maintain.Implementation@Land.ImplementationState/1".to_string(),
+			Provenance:"Maintain.Implementation@Land.ImplementationState/1"
+				.to_string(),
 
 			Source_Digest:String::new(),
 		}

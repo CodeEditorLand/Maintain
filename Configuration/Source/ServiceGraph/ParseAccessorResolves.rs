@@ -53,7 +53,6 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 		) = &Node.callee
 		{
 			if Callee.name.as_str() == "Resolve" && Node.arguments.len() == 2 {
-
 				if matches!(
 					&Node.arguments[0],
 

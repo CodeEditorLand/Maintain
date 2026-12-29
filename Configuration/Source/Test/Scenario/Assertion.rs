@@ -339,7 +339,6 @@ impl Assertion {
 			} => {
 				Require_Path("numeric-bounds", Path)?;
 
-
 				let mut Any = false;
 
 				for (Name, Bound) in [
@@ -634,7 +633,6 @@ fn Evaluate_Rule(
 				Some(Value::Array(Items)) if Items == Expected
 			);
 
-
 			let Expected_Value = Value::Array(Expected.clone());
 
 			let Message = if Pass {
@@ -652,7 +650,12 @@ fn Evaluate_Rule(
 				String::from("array differs in order or content")
 			};
 
-			(Expected_Value, Observed.clone().unwrap_or(Value::Null), Pass, Message)
+			(
+				Expected_Value,
+				Observed.clone().unwrap_or(Value::Null),
+				Pass,
+				Message,
+			)
 		},
 
 		Assertion::MultisetEqual { Path, Expected, .. } => {
@@ -663,7 +666,6 @@ fn Evaluate_Rule(
 
 				_ => false,
 			};
-
 
 			let Expected_Value = Value::Array(Expected.clone());
 
@@ -682,11 +684,15 @@ fn Evaluate_Rule(
 				String::from("array differs in elements or duplicate counts")
 			};
 
-			(Expected_Value, Observed.clone().unwrap_or(Value::Null), Pass, Message)
+			(
+				Expected_Value,
+				Observed.clone().unwrap_or(Value::Null),
+				Pass,
+				Message,
+			)
 		},
 
 		Assertion::Count { Path, Expected, .. } => {
-
 			match Resolve_Path(Actual, Path) {
 				Some(Value::Array(Items)) => {
 					let Count = Items.len();
@@ -742,7 +748,6 @@ fn Evaluate_Rule(
 		},
 
 		Assertion::Unique { Path, Expected, .. } => {
-
 			match Resolve_Path(Actual, Path) {
 				Some(Value::Array(Items)) => {
 					let mut Seen:BTreeMap<String, usize> = BTreeMap::new();

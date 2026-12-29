@@ -570,8 +570,12 @@ pub(crate) fn Run_With_Probe(
 			Seq += 1;
 
 			let Outcome = {
-
-				Remove_Candidate(&TargetDir, &Sections[SIndex].Candidates[CIndex], &RunDir, Seq)
+				Remove_Candidate(
+					&TargetDir,
+					&Sections[SIndex].Candidates[CIndex],
+					&RunDir,
+					Seq,
+				)
 			};
 
 			match Outcome {

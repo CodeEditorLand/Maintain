@@ -71,23 +71,28 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 	let Features:BTreeMap<String, Vec<String>> = Table
 		.iter()
 		.map(|(Name, Value)| {
-
-			(Name.clone(), Value
-				.as_array()
-				.map(|Each| {
-					Each.iter()
-						.filter_map(toml::Value::as_str)
-						.map(str::to_string)
-						.collect()
-				})
-				.unwrap_or_default())
+			(
+				Name.clone(),
+				Value
+					.as_array()
+					.map(|Each| {
+						Each.iter()
+							.filter_map(toml::Value::as_str)
+							.map(str::to_string)
+							.collect()
+					})
+					.unwrap_or_default(),
+			)
 		})
 		.collect();
 
 	let Default = Features.get("default").cloned().unwrap_or_default();
 
-
-	Ok(Manifest { Features, Default, CfgRefs: Cfg_Refs(&Root.join(super::Contract::MountainSource))? })
+	Ok(Manifest {
+		Features,
+		Default,
+		CfgRefs:Cfg_Refs(&Root.join(super::Contract::MountainSource))?,
+	})
 }
 
 /// Count `feature = "<Name>"` occurrences in every Rust source under `At`.

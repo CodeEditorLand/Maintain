@@ -43,7 +43,6 @@ pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
 	let Verb = super::Verb::Fn(Port, &Variant)
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-
 	tokio::runtime::Builder::new_multi_thread()
 		.enable_all()
 		.build()
@@ -51,9 +50,11 @@ pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
 			crate::Runtime::Error::Enum::Refused(format!(
 				"watch runtime: {Cause}"
 			))
-		})?.block_on(Rest::CLI::Run::Fn::Fn(Some(Verb))).map_err(|Cause| {
-		crate::Runtime::Error::Enum::Refused(format!("watch: {Cause}"))
-	})
+		})?
+		.block_on(Rest::CLI::Run::Fn::Fn(Some(Verb)))
+		.map_err(|Cause| {
+			crate::Runtime::Error::Enum::Refused(format!("watch: {Cause}"))
+		})
 }
 
 use crate::Runtime::Error::Result::Type;

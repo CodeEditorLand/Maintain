@@ -377,7 +377,6 @@ fn Digest_Rows(Root:&Path) -> Vec<DigestRow> {
 }
 
 fn Read_Text(Root:&Path, Relative:&str) -> Result<String, Error> {
-
 	std::fs::read_to_string(&Root.join(Relative)).map_err(|Why| {
 		Error::Input(
 			Domain_ID,
@@ -435,7 +434,6 @@ fn Extract_String_Array(Source:&str, Anchor:&str) -> Option<Vec<String>> {
 /// Read the first string literal after a `const NAME:&str =` anchor.
 fn Extract_Const_String(Source:&str, Anchor:&str) -> Option<String> {
 	let At = Source.find(Anchor)?;
-
 
 	Quoted_Strings(&Source[At + Anchor.len()..]).into_iter().next()
 }
@@ -940,7 +938,6 @@ fn Check_Applicability(
 					for (Key, Value) in Map {
 						match Key.as_str() {
 							"brandProfile" | "variant" => {
-
 								if !(match Value {
 									serde_json::Value::String(Text) => {
 										!Text.trim().is_empty()
@@ -968,7 +965,6 @@ fn Check_Applicability(
 							},
 
 							"capabilities" => {
-
 								if !Value.as_object().is_some_and(
 									|Capabilities| {
 										!Capabilities.is_empty()
@@ -986,16 +982,14 @@ fn Check_Applicability(
 							},
 
 							"fixture" => {
-
 								if !Value.as_object().is_some_and(|Fixture| {
-
-
-										Fixture
-											.get("path")
-											.and_then(serde_json::Value::as_str)
-											.is_some_and(|Path| {
-												!Path.trim().is_empty()
-											}) && Fixture
+									Fixture
+										.get("path")
+										.and_then(serde_json::Value::as_str)
+										.is_some_and(|Path| {
+											!Path.trim().is_empty()
+										})
+										&& Fixture
 											.get("sha256")
 											.and_then(serde_json::Value::as_str)
 											.is_some_and(|SHA| {
@@ -1007,7 +1001,7 @@ fn Check_Applicability(
 																)
 													})
 											})
-									}) {
+								}) {
 									Problems.push(format!(
 										"applicability-rule: {Label}: \
 										 requires.fixture must be {{ path, \
@@ -1047,18 +1041,20 @@ fn Program_String<'a>(Value:&'a serde_json::Value, Key:&str) -> &'a str {
 /// Validate the element-local test program declarations (Rest build program,
 /// Mountain/Cocoon consumers) and their default-off gating.
 fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
-
 	let mut Seen_IDs:BTreeSet<String> = BTreeSet::new();
 
 	let mut Total = 0usize;
 
 	let mut Rest_Build_Found = false;
 
-	for (Element, Relative) in { let Eliminated: [(&str, &str); 3] = [
-		("Rest", Rest_Program_Relative),
-		("Mountain", Mountain_Program_Relative),
-		("Cocoon", Cocoon_Program_Relative),
-	]; Eliminated } {
+	for (Element, Relative) in {
+		let Eliminated:[(&str, &str); 3] = [
+			("Rest", Rest_Program_Relative),
+			("Mountain", Mountain_Program_Relative),
+			("Cocoon", Cocoon_Program_Relative),
+		];
+		Eliminated
+	} {
 		let Text = match std::fs::read_to_string(Root.join(Relative)) {
 			Ok(Text) => Text,
 
@@ -1197,20 +1193,21 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 					));
 				}
 
-
-
 				if !Program
 					.get("featureGate")
-					.and_then(serde_json::Value::as_object).is_some_and(|Gate| {
-					Gate.get("cargo").and_then(serde_json::Value::as_str)
-						== Some("TestStage")
-						&& Gate
-							.get("default")
-							.and_then(serde_json::Value::as_bool)
-							== Some(false)
-						&& Gate.get("env").and_then(serde_json::Value::as_str)
-							== Some("LandTestMode")
-				}) {
+					.and_then(serde_json::Value::as_object)
+					.is_some_and(|Gate| {
+						Gate.get("cargo").and_then(serde_json::Value::as_str)
+							== Some("TestStage")
+							&& Gate
+								.get("default")
+								.and_then(serde_json::Value::as_bool)
+								== Some(false)
+							&& Gate
+								.get("env")
+								.and_then(serde_json::Value::as_str)
+								== Some("LandTestMode")
+					}) {
 					Problems.push(format!(
 						"test-program-rest-build: {Label}: featureGate must be \
 						 {{ cargo: TestStage, default: false, env: \
@@ -1243,26 +1240,27 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 					));
 				}
 
-
-
 				if !Program
 					.get("schemas")
-					.and_then(serde_json::Value::as_object).is_some_and(|Schemas| {
-					Schemas.get("artifact").and_then(serde_json::Value::as_u64)
-						== Some(1)
-						&& Schemas
-							.get("manifest")
-							.and_then(serde_json::Value::as_u64)
-							== Some(2)
-						&& Schemas
-							.get("runtime")
+					.and_then(serde_json::Value::as_object)
+					.is_some_and(|Schemas| {
+						Schemas
+							.get("artifact")
 							.and_then(serde_json::Value::as_u64)
 							== Some(1)
-						&& Schemas
-							.get("certificate")
-							.and_then(serde_json::Value::as_str)
-							== Some("Land.Certificate/1")
-				}) {
+							&& Schemas
+								.get("manifest")
+								.and_then(serde_json::Value::as_u64)
+								== Some(2)
+							&& Schemas
+								.get("runtime")
+								.and_then(serde_json::Value::as_u64)
+								== Some(1)
+							&& Schemas
+								.get("certificate")
+								.and_then(serde_json::Value::as_str)
+								== Some("Land.Certificate/1")
+					}) {
 					Problems.push(format!(
 						"test-program-rest-build: {Label}: schemas must be \
 						 artifact 1, manifest 2, runtime 1, certificate \
@@ -1270,16 +1268,17 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 					));
 				}
 
-
-
 				if !Program
 					.get("consumers")
-					.and_then(serde_json::Value::as_array).is_some_and(|Items| {
-					Items.iter().any(|Item| Item.as_str() == Some("Mountain"))
-						&& Items
+					.and_then(serde_json::Value::as_array)
+					.is_some_and(|Items| {
+						Items
 							.iter()
-							.any(|Item| Item.as_str() == Some("Cocoon"))
-				}) {
+							.any(|Item| Item.as_str() == Some("Mountain"))
+							&& Items
+								.iter()
+								.any(|Item| Item.as_str() == Some("Cocoon"))
+					}) {
 					Problems.push(format!(
 						"test-program-rest-build: {Label}: consumers must \
 						 include Mountain and Cocoon"
@@ -1288,39 +1287,40 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 			}
 
 			if Element != "Rest" {
-
-
 				if Program
 					.get("consumes")
-					.and_then(serde_json::Value::as_object).is_some_and(|Consumes| {
-					Consumes.get("manifest").and_then(serde_json::Value::as_str)
-						== Some("out/vs/land-test/manifest.json")
-						&& Consumes
-							.get("artifact")
+					.and_then(serde_json::Value::as_object)
+					.is_some_and(|Consumes| {
+						Consumes
+							.get("manifest")
 							.and_then(serde_json::Value::as_str)
-							== Some(Build_Artifact_Relative)
-						&& Consumes
-							.get("runtime")
-							.and_then(serde_json::Value::as_str)
-							== Some("test-runtime.json")
-						&& Consumes
-							.get("schema")
-							.and_then(serde_json::Value::as_object)
-							.is_some_and(|Schema| {
-								Schema
-									.get("manifest")
-									.and_then(serde_json::Value::as_u64)
-									== Some(2)
-									&& Schema
-										.get("artifact")
+							== Some("out/vs/land-test/manifest.json")
+							&& Consumes
+								.get("artifact")
+								.and_then(serde_json::Value::as_str)
+								== Some(Build_Artifact_Relative)
+							&& Consumes
+								.get("runtime")
+								.and_then(serde_json::Value::as_str)
+								== Some("test-runtime.json")
+							&& Consumes
+								.get("schema")
+								.and_then(serde_json::Value::as_object)
+								.is_some_and(|Schema| {
+									Schema
+										.get("manifest")
 										.and_then(serde_json::Value::as_u64)
-										== Some(1)
-									&& Schema
-										.get("runtime")
-										.and_then(serde_json::Value::as_u64)
-										== Some(1)
-							})
-				}) {
+										== Some(2)
+										&& Schema
+											.get("artifact")
+											.and_then(serde_json::Value::as_u64)
+											== Some(1)
+										&& Schema
+											.get("runtime")
+											.and_then(serde_json::Value::as_u64)
+											== Some(1)
+								})
+					}) {
 					Consumer = true;
 				}
 			}
@@ -1355,9 +1355,10 @@ fn Check_Defaults(
 
 	Problems:&mut Vec<String>,
 ) {
-
-
-	match (Extract_Const_String(Test_Axis, "const DEFAULT_ROOTS"), Extract_Const_String(Roots, "pub const Const:&str")) {
+	match (
+		Extract_Const_String(Test_Axis, "const DEFAULT_ROOTS"),
+		Extract_Const_String(Roots, "pub const Const:&str"),
+	) {
 		(Some(Maintain), Some(Rest))
 			if Maintain == Rest && !Maintain.is_empty() => {},
 
@@ -1380,8 +1381,12 @@ fn Check_Defaults(
 
 	match Extract_Const_String(Test_Axis, "const DEFAULT_HARNESS_REL") {
 		Some(Relative) => {
-
-			if !Root.join("Element").join(&Relative).join("harness.html").is_file() {
+			if !Root
+				.join("Element")
+				.join(&Relative)
+				.join("harness.html")
+				.is_file()
+			{
 				Problems.push(format!(
 					"default-harness-drift: Maintain DEFAULT_HARNESS_REL \
 					 `{Relative}` does not resolve to \

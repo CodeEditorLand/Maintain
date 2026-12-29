@@ -50,8 +50,7 @@ fn Fn() {
 	.expect("write valid DTO");
 
 	LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Check(
-		&Root,
-		&Ledger,
+		&Root, &Ledger,
 	)
 	.expect("a valid directory output passes");
 
@@ -64,6 +63,7 @@ fn Fn() {
 	let Error =
 		LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Check(
 			&Root,
+
 			&Ledger,
 		)
 		.expect_err("an invalid directory output is refused");

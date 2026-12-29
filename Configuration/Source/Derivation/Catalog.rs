@@ -26,8 +26,8 @@
 //!   other inputs call `Machine::Derive::<Domain>` directly.
 //! - The ledger rows are projected from the typed `Registry` tables; update
 //!   `Registry.rs`/`Registry/` (never a generated copy) and publish the
-//!   `DerivedGenerationRegistry` rows with `Maintain Build` or
-//!   `Maintain Provenance`.
+//!   `DerivedGenerationRegistry` rows with `Maintain Build` or `Maintain
+//!   Provenance`.
 
 /// Schema tag of the catalog registry projection.
 pub const Schema:&str = "Land.DerivationCatalog/1";
@@ -96,10 +96,14 @@ pub fn Shared_Machine() -> &'static Machine {
 
 		match (Policy.Mode, Policy.Root) {
 			(Mode::Auto, Some(Root)) => {
-
-				Machine::With_Prelude_And_Store(Prelude, { let Eliminated: std::sync::Arc<dyn Hosted::Derivation::Store> = std::sync::Arc::new(Hosted::Derivation::FileStore::New(
-						Root.join("store"),
-					)); Eliminated })
+				Machine::With_Prelude_And_Store(Prelude, {
+					let Eliminated:std::sync::Arc<
+						dyn Hosted::Derivation::Store,
+					> = std::sync::Arc::new(
+						Hosted::Derivation::FileStore::New(Root.join("store")),
+					);
+					Eliminated
+				})
 			},
 
 			_ => Machine::With_Prelude(Prelude),

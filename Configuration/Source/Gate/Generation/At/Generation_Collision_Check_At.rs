@@ -19,6 +19,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 /// The generation collision check over an explicit ledger view.
 pub fn Check(
 	LandRoot:&Path,
+
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<(), String> {
 	let _ = LandRoot;

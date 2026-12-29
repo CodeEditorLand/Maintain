@@ -157,7 +157,6 @@ impl Client {
 			{
 				let Raw:Vec<u8> = self.Buffer.drain(..=Position).collect();
 
-
 				return Ok(String::from_utf8_lossy(&Raw[..Raw.len() - 1])
 					.trim_end_matches('\r')
 					.to_string());
@@ -199,12 +198,13 @@ impl Client {
 		let Elapsed = Started.elapsed().as_millis() as u64;
 
 		if let Some(Rest) = Raw.strip_prefix("ok ") {
-
 			return Reply {
 				OK:true,
 
-				Value:Some(serde_json::from_str::<Value>(Rest)
-				.unwrap_or_else(|_| Value::String(Rest.to_string()))),
+				Value:Some(
+					serde_json::from_str::<Value>(Rest)
+						.unwrap_or_else(|_| Value::String(Rest.to_string())),
+				),
 
 				Error:None,
 
@@ -221,14 +221,15 @@ impl Client {
 		}
 
 		if let Some(Rest) = Raw.strip_prefix("err ") {
-
 			return Reply {
 				OK:false,
 
 				Value:None,
 
-				Error:Some(serde_json::from_str::<Value>(Rest)
-				.unwrap_or_else(|_| Value::String(Rest.to_string()))),
+				Error:Some(
+					serde_json::from_str::<Value>(Rest)
+						.unwrap_or_else(|_| Value::String(Rest.to_string())),
+				),
 
 				Raw,
 
@@ -284,7 +285,6 @@ impl Client {
 		Timeout:Duration,
 	) -> Result<Reply, String> {
 		let Started = Instant::now();
-
 
 		Ok(Self::Parse_Raw(self.Send_Line(Payload, Timeout)?, Started))
 	}

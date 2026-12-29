@@ -373,7 +373,6 @@ pub fn Fn(
 		("Services", State_Services),
 	]);
 
-
 	let Texts = Texts {
 		Plan:PlanText,
 

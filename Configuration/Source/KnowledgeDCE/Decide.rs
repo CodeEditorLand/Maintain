@@ -266,17 +266,21 @@ pub fn ResolveSharedDefines(
 		match Row.Kind.as_str() {
 			"Dev" => {
 				if Row.Define == "__TRACK_DISPOSABLES__" {
+					Out.insert(
+						Row.Define.clone(),
+						Some(
+							match Env
+								.get("__TRACK_DISPOSABLES__")
+								.map(|Each| Each.trim())
+							{
+								Some("true") => "true".to_string(),
 
+								Some("false") => "false".to_string(),
 
-					Out.insert(Row.Define.clone(), Some(match Env
-						.get("__TRACK_DISPOSABLES__")
-						.map(|Each| Each.trim()) {
-						Some("true") => "true".to_string(),
-
-						Some("false") => "false".to_string(),
-
-						_ => DevFlag().to_string(),
-					}));
+								_ => DevFlag().to_string(),
+							},
+						),
+					);
 				} else {
 					Out.insert(Row.Define.clone(), Some(DevFlag().to_string()));
 				}
@@ -378,9 +382,6 @@ pub fn ResolveHostOf(
 		.cloned()
 		.unwrap_or_else(|| Descriptor.Preset.clone());
 
-
-
-
 	// `Remote` (`Workbench=RemoteWeb`, `ExtensionHost=ServerNode`,
 	// `Transport=ServerWS`) is served by the Rest Node server that Mountain's
 	// `RemoteWeb` window launches from `serve.js` when `LandRemoteURL` is
@@ -390,12 +391,18 @@ pub fn ResolveHostOf(
 	let Host = if Env
 		.get("Product")
 		.cloned()
-		.unwrap_or_else(|| Descriptor.Product.clone()) == "Server" || Preset == "Remote" {
+		.unwrap_or_else(|| Descriptor.Product.clone())
+		== "Server"
+		|| Preset == "Remote"
+	{
 		"Tauri-Server".to_string()
 	} else if Tiers
 		.get("SchemeAssets")
 		.cloned()
-		.unwrap_or_else(|| "Embedded".to_string()) == "FileSystem" && !(Preset == "Embedded" || Preset == "Minimal") {
+		.unwrap_or_else(|| "Embedded".to_string())
+		== "FileSystem"
+		&& !(Preset == "Embedded" || Preset == "Minimal")
+	{
 		"Tauri".to_string()
 	} else {
 		"Tauri-Embed".to_string()
@@ -433,10 +440,12 @@ pub fn DecideOne(
 		);
 	}
 
-
 	Tiers.insert(
 		"Shim".to_string(),
-		Env.get("TierShim").filter(|Each| !Each.is_empty()).cloned().unwrap_or_else(|| "None".to_string()),
+		Env.get("TierShim")
+			.filter(|Each| !Each.is_empty())
+			.cloned()
+			.unwrap_or_else(|| "None".to_string()),
 	);
 
 	let mut TierExtras:Vec<String> = Vec::new();
@@ -472,12 +481,14 @@ pub fn DecideOne(
 	for (Capability, Value) in &Tiers {
 		let Row = Known.get(Capability);
 
+		if let Some(Allowed) = {
+			let Eliminated:Option<&Vec<String>> = match Capability.as_str() {
+				"Shim" => Some(&Values.ShimLevels),
 
-		if let Some(Allowed) = { let Eliminated: Option<&Vec<String>> = match Capability.as_str() {
-			"Shim" => Some(&Values.ShimLevels),
-
-			_ => Row.map(|Each| &Each.Allowed),
-		}; Eliminated } {
+				_ => Row.map(|Each| &Each.Allowed),
+			};
+			Eliminated
+		} {
 			if !Allowed.contains(Value) {
 				InvalidTiers.push(InvalidTier {
 					Capability:Capability.clone(),

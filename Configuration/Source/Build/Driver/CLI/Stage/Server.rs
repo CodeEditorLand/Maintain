@@ -75,9 +75,7 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 
 	println!("\nExecuting: {} server (profile {})", Program, Name);
 
-
 	let Variant = M!(Environment.get("Product").cloned() |> Default);
-
 
 	let Engine = Rest_Producer {
 		Directory:Root.join("Element/Rest"),
@@ -91,7 +89,9 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 	};
 
 	crate::Build::Driver::CLI::Producer::Close_Tree::Fn(
-		&Root.join(Common::Profile::Layout::Build::StoreFile::Const), &crate::Build::Driver::CLI::Producer::Tree_Need::Fn(&Variant), &Engine,
+		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
+		&crate::Build::Driver::CLI::Producer::Tree_Need::Fn(&Variant),
+		&Engine,
 	)
 	.map_err(|Cause| {
 		Enum::Refused(format!("Rest/Tree for profile {Name}: {Cause}"))
@@ -221,14 +221,17 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 			}
 		}
 
-
-		println!("Browser host: {}", crate::Serve::Launcher::Stage(
-			&RestTree,
-			Path::new(&MaintainBinary),
-		)
-		.map_err(|Cause| {
-			Enum::Command(format!("Browser host for {Name}: {Cause}"))
-		})?.display());
+		println!(
+			"Browser host: {}",
+			crate::Serve::Launcher::Stage(
+				&RestTree,
+				Path::new(&MaintainBinary),
+			)
+			.map_err(|Cause| {
+				Enum::Command(format!("Browser host for {Name}: {Cause}"))
+			})?
+			.display()
+		);
 	}
 
 	println!(
@@ -247,7 +250,6 @@ fn Copy_Tree(From:&Path, To:&Path) -> std::io::Result<()> {
 
 	for Each in walkdir::WalkDir::new(From) {
 		let Entry = Each?;
-
 
 		let Target = To.join(match Entry.path().strip_prefix(From) {
 			Ok(Each) => Each,

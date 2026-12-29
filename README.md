@@ -205,16 +205,16 @@ cannot be added to the parser and forgotten.
     channels, 717 classified rows). `DTO` renders the 26 [Common][Common] 🧑🏻‍🏭 DTO
     families (207 names, 55 outputs: 26 [Sky][Sky] 🌌 `.d.ts`, 26
     [Mountain][Mountain] ⛰️ `.rs`, the two cross-language contract modules and
-    the contract module index; classification Mapped 22 / Pending 61 / Allow
-    26 = 109 [Mountain][Mountain] ⛰️ serde derive sites). The generator registry
-    is the typed `Registry` tables in `Configuration/Source/Registry.rs` plus
+    the contract module index; classification Mapped 22 / Pending 61 / Allow 26
+    = 109 [Mountain][Mountain] ⛰️ serde derive sites). The generator registry is
+    the typed `Registry` tables in `Configuration/Source/Registry.rs` plus
     `Configuration/Source/Registry/` (36 generators, 114 outputs owned by
     [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
-    [Common][Common] 🧑🏻‍🏭); the typed ledger view is `Registry::Ledger::Fn()`,
-    and `Registry::Projection::Publish` publishes the
+    [Common][Common] 🧑🏻‍🏭); the typed ledger view is `Registry::Ledger::Fn()`, and
+    `Registry::Projection::Publish` publishes the
     `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
-    [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`. It supports
-    `--DryRun` and `--Check`.
+    [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`. It
+    supports `--DryRun` and `--Check`.
 
 - **Template Rendering.**
 

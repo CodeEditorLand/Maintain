@@ -17,7 +17,6 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
 		return Ok(());
 	}
 
-
 	match (|| -> Result<(), String> {
 		M!((Retry(|| Store::Flow::Reducer::Run::Fn(Knowledge, "Cascade::Run"))) |> Context("verify cascade refresh"))?;
 

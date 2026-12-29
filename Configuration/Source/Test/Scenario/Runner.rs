@@ -859,12 +859,11 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Host = Arg_Or(Step, Context, "host", &Context.Host());
 
-
 			if State.CDP.is_none() {
 				match Adapter::CDP::Client::Connect(
 					Arg(Step, Context, "port")
-				.and_then(|Value| Value.parse::<u16>().ok())
-				.unwrap_or(Context.Port("cdp_port", 9229)),
+						.and_then(|Value| Value.parse::<u16>().ok())
+						.unwrap_or(Context.Port("cdp_port", 9229)),
 					&Host,
 					Duration::from_millis(15000),
 					Duration::from_millis(20000),
@@ -941,22 +940,28 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				}
 
 				if let Some(Path_Text) = &Ready_Path {
-
-					if Assertion::Resolve_Path(&Last, Path_Text).as_ref().map(Is_Ready).unwrap_or(false) {
+					if Assertion::Resolve_Path(&Last, Path_Text)
+						.as_ref()
+						.map(Is_Ready)
+						.unwrap_or(false)
+					{
 						Ready = true;
 
 						break;
 					}
 				} else if Poll_Assertions {
 					if let Some(Rules) = &Rules {
-
 						if Assertion::Evaluate_Outcome(
 							&Last,
 							Rules,
 							&State.Scenario_ID,
 							&Step.ID,
 							Some(&Name),
-						).Summary.Failed == 0 {
+						)
+						.Summary
+						.Failed
+							== 0
+						{
 							Ready = true;
 
 							break;
@@ -997,11 +1002,13 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Host = Arg_Or(Step, Context, "host", &Context.Host());
 
-
 			if State.Repl.is_none() {
-				let mut Client = Adapter::REPL::Client::New(&Host, Arg(Step, Context, "port")
-				.and_then(|Value| Value.parse::<u16>().ok())
-				.unwrap_or(Context.Port("repl_port", 5052)));
+				let mut Client = Adapter::REPL::Client::New(
+					&Host,
+					Arg(Step, Context, "port")
+						.and_then(|Value| Value.parse::<u16>().ok())
+						.unwrap_or(Context.Port("repl_port", 5052)),
+				);
 
 				if let Err(Error_Text) =
 					Client.Connect(Duration::from_millis(5000))
@@ -1079,11 +1086,13 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Host = Arg_Or(Step, Context, "host", &Context.Host());
 
-
 			if State.Repl.is_none() {
-				let mut Client = Adapter::REPL::Client::New(&Host, Arg(Step, Context, "port")
-				.and_then(|Value| Value.parse::<u16>().ok())
-				.unwrap_or(Context.Port("repl_port", 5052)));
+				let mut Client = Adapter::REPL::Client::New(
+					&Host,
+					Arg(Step, Context, "port")
+						.and_then(|Value| Value.parse::<u16>().ok())
+						.unwrap_or(Context.Port("repl_port", 5052)),
+				);
 
 				if let Err(Error_Text) =
 					Client.Connect(Duration::from_millis(5000))
@@ -1165,12 +1174,11 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Host = Arg_Or(Step, Context, "host", &Context.Host());
 
-
 			if State.CDP.is_none() {
 				match Adapter::CDP::Client::Connect(
 					Arg(Step, Context, "port")
-				.and_then(|Value| Value.parse::<u16>().ok())
-				.unwrap_or(Context.Port("cdp_port", 9229)),
+						.and_then(|Value| Value.parse::<u16>().ok())
+						.unwrap_or(Context.Port("cdp_port", 9229)),
 					&Host,
 					Duration::from_millis(15000),
 					Duration::from_millis(20000),
@@ -1662,9 +1670,10 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 		Action::LogLocate => {
 			match Locate_Log(Step, Context, State) {
 				Ok(Summary) => {
-
-					Pass(serde_json::to_string(&Summary)
-						.unwrap_or_else(|_| String::from("{}")))
+					Pass(
+						serde_json::to_string(&Summary)
+							.unwrap_or_else(|_| String::from("{}")),
+					)
 				},
 
 				Err(Error_Text) => Error(Error_Text),
@@ -1698,7 +1707,6 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Compare =
 				|Key:&str, Actual:usize, Mismatches:&mut Vec<String>| {
 					if let Some(Expected) = Arg(Step, Context, Key) {
-
 						if Expected.parse::<usize>().ok() != Some(Actual) {
 							Mismatches.push(format!(
 								"{Key}: expected {Expected}, found {Actual}"
@@ -2004,9 +2012,12 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				.map(PathBuf::from)
 				.or_else(|| State.Extension_Root.clone());
 
-
-			let Extension_Mode =
-				Arg_Or(Step, Context, "extension_mode", if Extension_Root.is_some() { "snapshot" } else { "live" });
+			let Extension_Mode = Arg_Or(
+				Step,
+				Context,
+				"extension_mode",
+				if Extension_Root.is_some() { "snapshot" } else { "live" },
+			);
 
 			if Extension_Mode == "snapshot" && Extension_Root.is_none() {
 				return Error(String::from(
@@ -2544,7 +2555,6 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Require_Launch =
 				Arg_Or(Step, Context, "require_launch", "false") == "true";
 
-
 			let Gate = ProductionParity::Binding::Evaluate(
 				&Package_With_Launch,
 				&Extension_Value,
@@ -2555,7 +2565,12 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 					Expected_Extension_Root,
 
-					Require_Prettier: Arg_Or(Step, Context, "require_prettier", "false") == "true",
+					Require_Prettier:Arg_Or(
+						Step,
+						Context,
+						"require_prettier",
+						"false",
+					) == "true",
 
 					Require_Launch,
 
@@ -2712,7 +2727,6 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 					let Passed = Gate.Pass;
 
-
 					State.Observations.insert(
 						Arg_Or(Step, Context, "observation", "environment"),
 						serde_json::json!({
@@ -2749,8 +2763,10 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			}))
 			.unwrap_or_else(|_| String::from("{}"));
 
-
-			State.Observations.insert(Arg_Or(Step, Context, "observation", "package"), Package.clone());
+			State.Observations.insert(
+				Arg_Or(Step, Context, "observation", "package"),
+				Package.clone(),
+			);
 
 			State.Package = Some(Package);
 
@@ -2787,8 +2803,10 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			}))
 			.unwrap_or_else(|_| String::from("{}"));
 
-
-			State.Observations.insert(Arg_Or(Step, Context, "observation", "extension"), Evidence.clone());
+			State.Observations.insert(
+				Arg_Or(Step, Context, "observation", "extension"),
+				Evidence.clone(),
+			);
 
 			State.Extensions = Some(Evidence);
 
@@ -2858,8 +2876,10 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Detail = Planned.to_string();
 
-
-			State.Observations.insert(Arg_Or(Step, Context, "observation", "planned-run"), Planned.clone());
+			State.Observations.insert(
+				Arg_Or(Step, Context, "observation", "planned-run"),
+				Planned.clone(),
+			);
 
 			State.Planned_Run = Some(Planned);
 
@@ -2951,7 +2971,6 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 			let Require_Launch =
 				Arg_Or(Step, Context, "require_launch", "false") == "true";
 
-
 			let Package_Value = State.Package.clone().unwrap_or(Value::Null);
 
 			let Extension_Value =
@@ -2964,7 +2983,12 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 					Expected_SHA256,
 					Expected_PID,
 					Expected_Extension_Root,
-					Require_Prettier: Arg_Or(Step, Context, "require_prettier", "true") != "false",
+					Require_Prettier:Arg_Or(
+						Step,
+						Context,
+						"require_prettier",
+						"true",
+					) != "false",
 					Require_Launch,
 					Process_ID,
 				},
@@ -2996,10 +3020,10 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				.Artifacts
 				.insert(String::from("parity_report"), Report_Value.clone());
 
-
 			if let Some(Output) = Arg(Step, Context, "output")
 				.filter(|Value| !Value.is_empty())
-				.or_else(|| Context.Overrides.get("parity_output").cloned()) {
+				.or_else(|| Context.Overrides.get("parity_output").cloned())
+			{
 				let mut Text = serde_json::to_string_pretty(&Report_Value)
 					.unwrap_or_else(|_| String::from("{}"));
 
@@ -3134,9 +3158,9 @@ pub fn Resolve(Scenario:&str) -> Result<Definition, String> {
 	let Path = Path::new(Scenario);
 
 	if Path.is_file() {
-
-		return Schema::Parse(&std::fs::read_to_string(Path)
-			.map_err(|Error| format!("scenario {}: {Error}", Path.display()))?);
+		return Schema::Parse(&std::fs::read_to_string(Path).map_err(
+			|Error| format!("scenario {}: {Error}", Path.display()),
+		)?);
 	}
 
 	Err(format!(
@@ -3203,7 +3227,6 @@ pub fn Run(
 			}
 		};
 
-
 		Report::Record(
 			&mut Report,
 			Step_Result {
@@ -3215,7 +3238,7 @@ pub fn Run(
 
 				Status:Outcome.Status,
 
-				Duration_Milliseconds: Step_Started.elapsed().as_millis() as u64,
+				Duration_Milliseconds:Step_Started.elapsed().as_millis() as u64,
 
 				Detail:Outcome.Detail,
 

@@ -51,7 +51,6 @@ pub fn Fn(
 			));
 		}
 
-
 		if Profile.Reactor != Name.ends_with(Route_Features::Reactor_Suffix) {
 			return Err(format!(
 				"profile matrix: `{Name}` reactor={} disagrees with its suffix",
@@ -135,7 +134,6 @@ pub fn Fn(
 				Profile.Route_Features, Row.Preset, Expected_Route
 			));
 		}
-
 
 		if Profile.DevLog != Route_Features::DevLog(&Profile.Base) {
 			return Err(format!(

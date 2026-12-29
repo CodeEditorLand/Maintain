@@ -686,6 +686,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Finding>, String> {
 /// Verify every provenance row and digest over an explicit ledger view.
 pub fn Fn_From(
 	Root:&Path,
+
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<Vec<Finding>, String> {
 	let mut Findings:Vec<Finding> = Vec::new();
@@ -960,14 +961,13 @@ pub fn Fn_From(
 			if Recorded.Kind != Current.Kind
 				|| Recorded.SHA256 != Current.SHA256
 			{
-
 				Findings.push(Finding(
 					&Spec.ID,
 					match Current.Kind == "Missing" {
-					true => Kind::MissingInput,
+						true => Kind::MissingInput,
 
-					false => Kind::StaleInput,
-				},
+						false => Kind::StaleInput,
+					},
 					Path,
 					format!(
 						"input `{Path}`: recorded {} {} now {} {}",
@@ -1141,6 +1141,7 @@ pub fn Coverage(Root:&Path) -> Result<Coverage, String> {
 /// Classify every non-retired ledger row over an explicit ledger view.
 pub fn Coverage_From(
 	_Root:&Path,
+
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<Coverage, String> {
 	let mut Report = Coverage::default();

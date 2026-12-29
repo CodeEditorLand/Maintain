@@ -860,7 +860,6 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 		let Directory = First.map(|Each| Each.Directory.as_str()).unwrap_or("");
 
-
 		let Block = Alias_Block(&Rows)?;
 
 		Out.push_str("\t{\n");

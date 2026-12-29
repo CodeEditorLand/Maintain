@@ -516,7 +516,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		})
 		.unwrap_or_default();
 
-
 	// A registered Rust plugin only needs a capability grant when an authored
 	// webview source actually invokes one of its commands. `TauriSurface`
 	// already derives those required permissions and rejects unused grants;
@@ -535,10 +534,10 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 			continue;
 		}
 
-
 		if !RequiredWebviewPermissions
 			.keys()
-			.any(|Permission| Permission.starts_with(&format!("{Plugin}:"))) {
+			.any(|Permission| Permission.starts_with(&format!("{Plugin}:")))
+		{
 			Report.Pass(
 				&format!(
 					"mountain: capability grants at least one {Plugin}:* permission for the registered plugin"

@@ -223,7 +223,6 @@ pub fn Drift(Root:&Path) -> Result<Vec<String>, String> {
 	let mut Drift = Vec::new();
 
 	for File in &Derived.Files {
-
 		match std::fs::read_to_string(&Root.join(&File.Path)) {
 			Ok(Committed) => {
 				if Committed != File.Text {
@@ -685,8 +684,13 @@ fn Bundle_Counts(Packages:&[PackageRow]) -> (usize, usize) {
 
 /// Distinct message keys across the pinned bundles, sorted.
 fn Distinct_Message_Keys(Packages:&[PackageRow]) -> Vec<&str> {
-
-	{ let Eliminated: std::collections::BTreeSet<&str> = Packages.iter().map(|Each| Each.Key.as_str()).collect(); Eliminated }.into_iter().collect()
+	{
+		let Eliminated:std::collections::BTreeSet<&str> =
+			Packages.iter().map(|Each| Each.Key.as_str()).collect();
+		Eliminated
+	}
+	.into_iter()
+	.collect()
 }
 
 /// Render the Rust extension manifest NLS bundle projection.

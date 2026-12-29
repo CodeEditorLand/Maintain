@@ -218,11 +218,10 @@ facts. `Transport` renders the Rust and TypeScript transport manifest tables
 The typed `Registry` tables in `Configuration/Source/Registry.rs` plus
 `Configuration/Source/Registry/` are the generator registry: 39 generators and
 118 outputs, owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
-[Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭.
-`Registry::Projection::Publish` publishes the typed
-`Target/Knowledge.redb#DerivedGenerationRegistry` rows; [Exchange][Exchange] 🔁
-reads them through `Exchange::Generation::Fn`, which returns the typed
-generation summary in memory with no generated JSON.
+[Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish`
+publishes the typed `Target/Knowledge.redb#DerivedGenerationRegistry` rows;
+[Exchange][Exchange] 🔁 reads them through `Exchange::Generation::Fn`, which
+returns the typed generation summary in memory with no generated JSON.
 
 ### Template, Documentation and Derive 📚
 

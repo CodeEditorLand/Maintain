@@ -113,14 +113,12 @@ fn Scan(Relative:&str, Text:&str) -> Vec<String> {
 	let mut Hits:Vec<String> = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
-
 		if Line.trim_start().starts_with("//") {
 			continue;
 		}
 
 		let Literal = Line.contains("Hosted::Derivation::Certificate {")
 			&& !Line.contains("-> Hosted::Derivation::Certificate {");
-
 
 		if !Literal && !Line.contains("Hosted::Certificate::JSON(") {
 			continue;
@@ -148,8 +146,10 @@ mod Tests {
 
 	#[test]
 	fn ScanFlagsLiteralBuilderAndDirectJSON() {
-
-		let Hits = Scan("Sample.rs", "let Certificate = Hosted::Derivation::Certificate {\nlet Text = Hosted::Certificate::JSON(&Certificate)?;\n");
+		let Hits = Scan(
+			"Sample.rs",
+			"let Certificate = Hosted::Derivation::Certificate {\nlet Text = Hosted::Certificate::JSON(&Certificate)?;\n",
+		);
 
 		assert_eq!(Hits.len(), 2, "{Hits:?}");
 
@@ -160,7 +160,6 @@ mod Tests {
 
 	#[test]
 	fn ScanAllowsReturnTypeAndEmitCalls() {
-
 		assert!(Scan("Sample.rs", "fn Certificate() -> Hosted::Derivation::Certificate {\nlet mut Certificate = Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);\nlet Text = Hosted::Provenance::Emit::JSON(&Certificate)?;\n// Hosted::Derivation::Certificate { in a comment\n").is_empty());
 	}
 }

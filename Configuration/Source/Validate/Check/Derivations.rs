@@ -15,10 +15,9 @@
 //! - Catalog: the registry's `Catalog` section is metadata only (schema tag,
 //!   ledger path and domain count) and is validated against
 //!   `crate::Derivation::Catalog`; `Catalog::Ledger_Findings(Root)` enforces
-//!   that every registered domain has exactly one matching row in the
-//!   published `DerivedGenerationRegistry` rows of `Target/Knowledge.redb`
-//!   (producer, source, schema, certificate, inputs, outputs, regen, policy,
-//!   gate).
+//!   that every registered domain has exactly one matching row in the published
+//!   `DerivedGenerationRegistry` rows of `Target/Knowledge.redb` (producer,
+//!   source, schema, certificate, inputs, outputs, regen, policy, gate).
 //! - Certificates: every catalog domain whose `Ledger.Certificate` is non-empty
 //!   is checked through one generic canonical path, with no per-domain shape
 //!   table: the typed provider derives through the registered domain, compares

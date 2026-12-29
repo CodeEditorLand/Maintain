@@ -19,8 +19,9 @@
 //!
 //! ## Limits
 //!
-//! - Does not resolve the descriptor at runtime; `EnvironmentDescriptor::Resolve`
-//!   owns resolution and `Schema` owns the wire shape.
+//! - Does not resolve the descriptor at runtime;
+//!   `EnvironmentDescriptor::Resolve` owns resolution and `Schema` owns the
+//!   wire shape.
 //! - No post-formatting step: the renderer output is already Prettier-clean and
 //!   LF-terminated.
 
@@ -29,8 +30,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let TypeScriptText = Project::Fn();
 
 	if DryRun {
-		let At = LandRoot
-			.join("Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts");
+		let At = LandRoot.join(
+			"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts",
+		);
 
 		let Existing = std::fs::read_to_string(&At).ok();
 
@@ -38,10 +40,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	}
 
 	Hosted::File::WriteChanged::Fn(
-		&LandRoot.join("Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts"),
+		&LandRoot.join(
+			"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts",
+		),
 		&TypeScriptText,
 	)
-	.map_err(|Why| Enum::Manifest(format!("environment-descriptor projection: {Why}")))
+	.map_err(|Why| {
+		Enum::Manifest(format!("environment-descriptor projection: {Why}"))
+	})
 }
 
 #[path = "../../../../../Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs"]

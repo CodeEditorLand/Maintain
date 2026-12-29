@@ -165,7 +165,6 @@ fn Read<T:serde::de::DeserializeOwned>(
 ) -> Result<T, String> {
 	let File = Root.join(Relative);
 
-
 	serde_json::from_str(&std::fs::read_to_string(&File).map_err(|Why| {
 		format!(
 			"identifier-vocabulary input {} is missing or unreadable: {Why}; run `Rest Fact`",

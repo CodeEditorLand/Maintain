@@ -89,9 +89,14 @@ fn Write_Tauri(
 /// newline) unchanged. Returns `None` when the document has no `"version"`
 /// string.
 fn Splice_Version(Text:&str, Version:&str) -> Option<String> {
-
-
-	if { let Eliminated: serde_json::Value = serde_json::from_str(Text).ok()?; Eliminated }.get("version")?.as_str()? == Version {
+	if {
+		let Eliminated:serde_json::Value = serde_json::from_str(Text).ok()?;
+		Eliminated
+	}
+	.get("version")?
+	.as_str()?
+		== Version
+	{
 		return Some(Text.to_string());
 	}
 
@@ -103,8 +108,8 @@ fn Splice_Version(Text:&str, Version:&str) -> Option<String> {
 
 	let Rest = &After[Colon + 1..];
 
-
-	let Value_Start = Key + "\"version\"".len() + Colon + 1 + Rest.find('"')? + 1;
+	let Value_Start =
+		Key + "\"version\"".len() + Colon + 1 + Rest.find('"')? + 1;
 
 	let Tail = &Text[Value_Start..];
 
@@ -134,10 +139,11 @@ mod tests {
 
 	#[test]
 	fn splice_replaces_only_the_version_string() {
-
-
 		assert_eq!(
-			Splice_Version("{\n\t\"productName\": \"Mountain\",\n\t\"version\": \"0.0.1\"\n}\n", "1.118.0")
+			Splice_Version(
+				"{\n\t\"productName\": \"Mountain\",\n\t\"version\": \"0.0.1\"\n}\n",
+				"1.118.0"
+			)
 			.expect("the document has a version"),
 			"{\n\t\"productName\": \"Mountain\",\n\t\"version\": \"1.118.0\"\n}\n"
 		);

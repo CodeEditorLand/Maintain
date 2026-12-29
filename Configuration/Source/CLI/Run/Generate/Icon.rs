@@ -23,8 +23,8 @@ pub fn Fn(
 	let ProfileIcon =
 		Profile.as_deref().and_then(crate::Icon::Variant::Enum::Of_Profile);
 
-
-	let Selected = (Variant.is_some() || Flavor.is_some()) || ProfileIcon.is_some();
+	let Selected =
+		(Variant.is_some() || Flavor.is_some()) || ProfileIcon.is_some();
 
 	let IconVariant = if Selected {
 		let Resolution =

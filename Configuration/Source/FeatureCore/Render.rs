@@ -9,11 +9,11 @@
 //!   `Profile`, `Current` plus the typed `Runtime` module (compile-time feature
 //!   constants and capability queries for profile/kind/flavor/build).
 //!   `FEATURES` carries every registry row once, including the shared
-//!   implementation and availability of the feature's active path;
-//!   `PROFILES[]` carries only compact `Enabled`/`Inactive` indices into
-//!   `FEATURES` (with a generation-time round-trip check), and the emitted
-//!   `Features(Profile)` / `Defines(Profile)` resolvers expand them without
-//!   duplicating per-profile rows or build-time defines.
+//!   implementation and availability of the feature's active path; `PROFILES[]`
+//!   carries only compact `Enabled`/`Inactive` indices into `FEATURES` (with a
+//!   generation-time round-trip check), and the emitted `Features(Profile)` /
+//!   `Defines(Profile)` resolvers expand them without duplicating per-profile
+//!   rows or build-time defines.
 //! - `Render_Runtime_TS`: the one Common TypeScript runtime capability API
 //!   (`Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`), consumed
 //!   through `@codeeditorland/common/Generated/FeatureCore/Runtime.js`.
@@ -83,7 +83,8 @@ fn Selectors(Row:&FeatureRow) -> (&'static str, &'static str) {
 
 /// A `&'static [u8]` literal of compact feature indices.
 fn Bytes(Values:&[u8]) -> String {
-	let Items:Vec<String> = Values.iter().map(|Each| Each.to_string()).collect();
+	let Items:Vec<String> =
+		Values.iter().map(|Each| Each.to_string()).collect();
 
 	format!("&[{}]", Items.join(", "))
 }
@@ -110,7 +111,6 @@ fn Runtime_Fields(Owner:&str, ID:&str) -> (&'static str, &'static str) {
 		Some(Row) => {
 			(
 				Resolve::Implementation_Of(Row),
-
 				Resolve::Availability_Of(Row).Key(),
 			)
 		},
@@ -140,21 +140,23 @@ pub(super) fn Compact_Profile(
 		let Index = match Index_Of.get(&Key) {
 			Some(Index) => *Index,
 
-			None => panic!(
-				"feature `{}` ({}) enabled in profile `{}` is not in the feature registry",
-
-				Feature.ID, Feature.Owner, Snapshot.Profile
-			),
+			None => {
+				panic!(
+					"feature `{}` ({}) enabled in profile `{}` is not in the feature registry",
+					Feature.ID, Feature.Owner, Snapshot.Profile
+				)
+			},
 		};
 
 		let Def = match Core.Features.get(Index as usize) {
 			Some(Def) => Def,
 
-			None => panic!(
-				"feature `{}` ({}) index {Index} is outside the feature registry",
-
-				Feature.ID, Feature.Owner
-			),
+			None => {
+				panic!(
+					"feature `{}` ({}) index {Index} is outside the feature registry",
+					Feature.ID, Feature.Owner
+				)
+			},
 		};
 
 		let Inactive_Flag =
@@ -186,7 +188,6 @@ pub(super) fn Compact_Profile(
 		{
 			panic!(
 				"profile `{}` feature `{}` ({}) does not round-trip through the compact FeatureDef row",
-
 				Snapshot.Profile, Feature.ID, Feature.Owner
 			);
 		}
@@ -218,7 +219,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 			Some(Row) => {
 				(
 					Resolve::Implementation_Of(Row),
-
 					Resolve::Availability_Of(Row).Key(),
 				)
 			},
@@ -247,7 +247,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 		Features.push_str(&format!(
 			"\t\tImplementation:{},\n",
-
 			Implementation_Expression(Implementation)
 		));
 
@@ -291,7 +290,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 		if Index > u8::MAX as usize {
 			panic!(
 				"feature `{}` ({}) index {Index} exceeds the compact u8 feature-index range",
-
 				Def.ID, Def.Owner
 			);
 		}
@@ -352,7 +350,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 	for Name in super::Registry::REPORT_ORDER {
 		Report_Order.push_str(&format!("\t{},\n", R(Name)));
 	}
-
 
 	let Schema_Text = Core.Schema.as_str();
 
@@ -418,14 +415,18 @@ fn Ident(Text:&str) -> String {
 		Out.push_str("Feature");
 	}
 
-
-	if { let Eliminated: &[&str] = &[
-		"as", "async", "await", "break", "const", "continue", "crate", "dyn",
-		"else", "enum", "extern", "false", "fn", "for", "if", "impl", "in",
-		"let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return",
-		"self", "Self", "static", "struct", "super", "trait", "true", "type",
-		"unsafe", "use", "where", "while",
-	]; Eliminated }.contains(&Out.as_str()) {
+	if {
+		let Eliminated:&[&str] = &[
+			"as", "async", "await", "break", "const", "continue", "crate",
+			"dyn", "else", "enum", "extern", "false", "fn", "for", "if",
+			"impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub",
+			"ref", "return", "self", "Self", "static", "struct", "super",
+			"trait", "true", "type", "unsafe", "use", "where", "while",
+		];
+		Eliminated
+	}
+	.contains(&Out.as_str())
+	{
 		Out.push('_');
 	}
 
@@ -513,8 +514,14 @@ fn Runtime_Rust(Core:&Core) -> String {
 
 	Out.push_str("\t\t/// Declared capability names in registry order.\n\t\tpub const NAMES:&[&str] = &[");
 
-
-	Out.push_str(&{ let Eliminated: Vec<String> = Core.Capabilities.iter().map(|Each| R(&Each.Name)).collect(); Eliminated }.join(", "));
+	Out.push_str(
+		&{
+			let Eliminated:Vec<String> =
+				Core.Capabilities.iter().map(|Each| R(&Each.Name)).collect();
+			Eliminated
+		}
+		.join(", "),
+	);
 
 	Out.push_str("];\n\n");
 
@@ -840,7 +847,6 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 		));
 	}
 
-
 	let Schema_Text = Core.Schema.as_str();
 
 	let Schema = R(&Core.Schema);
@@ -887,12 +893,14 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 /// re-export of the Common runtime capability API (one generated projection,
 /// no second per-profile table).
 pub fn Render_TS(Core:&Core) -> String {
-
 	let Schema_Text = Core.Schema.as_str();
 
 	crate::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
-		&[("CLASSIFICATION", super::Model::Runtime_Classification), ("SCHEMA_TEXT", Schema_Text)],
+		&[
+			("CLASSIFICATION", super::Model::Runtime_Classification),
+			("SCHEMA_TEXT", Schema_Text),
+		],
 	)
 }
 
@@ -906,13 +914,15 @@ pub fn Stamp(
 ) {
 	use Hosted::Certificate::{DigestRow, Invariant};
 
-
-	Hosted::Provenance::Emit::Attach(&Hosted::Provenance::Emit::Generator::New(
-		"Maintain FeatureCore",
-		Contract::Version,
-		Contract::DomainID,
-		"cargo run -q -p Maintain -- FeatureCore",
-	), Certificate);
+	Hosted::Provenance::Emit::Attach(
+		&Hosted::Provenance::Emit::Generator::New(
+			"Maintain FeatureCore",
+			Contract::Version,
+			Contract::DomainID,
+			"cargo run -q -p Maintain -- FeatureCore",
+		),
+		Certificate,
+	);
 
 	let Missing = |Path:&str| {
 		DigestRow {

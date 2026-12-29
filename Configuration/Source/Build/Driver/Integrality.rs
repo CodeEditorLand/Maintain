@@ -224,7 +224,6 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		));
 	}
 
-
 	if !include_str!("../../Validate/Registry.rs").contains("pub fn All()") {
 		Problems.push(String::from(
 			"Validate::Registry no longer exposes All(), so the validator registry is not reachable",

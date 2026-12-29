@@ -13,8 +13,8 @@
 //! - `Owned::Spawn(Name, Program, Arguments, Working_Directory, Environment,
 //!   Stdout_Log, Stderr_Log, Grace)`: launches one long-lived child with an
 //!   exclusive environment: `env_clear` removes the inherited parent
-//!   environment first and exactly the given `Environment` entries are
-//!   applied, so no parent variable (for example `Smoke`, `USER_DATA_PATH` or
+//!   environment first and exactly the given `Environment` entries are applied,
+//!   so no parent variable (for example `Smoke`, `USER_DATA_PATH` or
 //!   `DebugREPL`) reaches the child unless the caller put it in the map. The
 //!   child also gets the explicit working directory and arguments,
 //!   stdout/stderr are redirected to the given run-scoped log files when
@@ -190,8 +190,10 @@ impl Owned {
 		{
 			use std::os::windows::process::CommandExt;
 
-
-			Command.creation_flags({ let Eliminated: u32 = 0x0800_0000; Eliminated });
+			Command.creation_flags({
+				let Eliminated:u32 = 0x0800_0000;
+				Eliminated
+			});
 		}
 
 		let mut Child = Command.spawn().map_err(|Error| {

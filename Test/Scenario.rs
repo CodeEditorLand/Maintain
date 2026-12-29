@@ -178,21 +178,22 @@ fn Runs_The_No_Launch_Selftest_Scenario() {
 
 #[test]
 fn Parses_The_Last_Run_Segment() {
-
-	let Segment =
-		LibraryMaintain::Test::Scenario::Log::Segment::Parse(concat!(
-		"2026-12-28 09:00:00.000 [info] Extension host with pid 1000 started\n",
-		"2026-12-28 09:00:01.000 [error] stale old run error\n",
-		"2026-12-28 10:00:00.000 [info] Extension host with pid 4321 started\n",
-		"2026-12-28 10:00:01.000 [info] ExtensionService#_doActivateExtension vscode.git, startup: true, activationEvent: 'onStartupFinished'\n",
-		"2026-12-28 10:00:02.000 [error] Activating extension esbenp.prettier-vscode failed due to an error:\n",
-		"Error: Extension 'esbenp.prettier-vscode' CANNOT use API proposal: notebookContentProvider\n",
-		"2026-12-28 10:00:03.000 [error] [vscode.git] provider FAILED with error: spawn git ENOENT\n",
-		"2026-12-28 10:00:04.000 [info] Extension 'vscode.git' is already registered\n",
-		"2026-12-28 10:00:05.000 [warn] Extension 'ms-vscode.js-debug' CANNOT use API proposal: debugVisualization\n",
-		"2026-12-28 10:00:06.000 [error] Prettier server crashed\n",
-		"2026-12-28 10:00:07.000 [error] Prettier server crashed\n",
-	), 40);
+	let Segment = LibraryMaintain::Test::Scenario::Log::Segment::Parse(
+		concat!(
+			"2026-12-28 09:00:00.000 [info] Extension host with pid 1000 started\n",
+			"2026-12-28 09:00:01.000 [error] stale old run error\n",
+			"2026-12-28 10:00:00.000 [info] Extension host with pid 4321 started\n",
+			"2026-12-28 10:00:01.000 [info] ExtensionService#_doActivateExtension vscode.git, startup: true, activationEvent: 'onStartupFinished'\n",
+			"2026-12-28 10:00:02.000 [error] Activating extension esbenp.prettier-vscode failed due to an error:\n",
+			"Error: Extension 'esbenp.prettier-vscode' CANNOT use API proposal: notebookContentProvider\n",
+			"2026-12-28 10:00:03.000 [error] [vscode.git] provider FAILED with error: spawn git ENOENT\n",
+			"2026-12-28 10:00:04.000 [info] Extension 'vscode.git' is already registered\n",
+			"2026-12-28 10:00:05.000 [warn] Extension 'ms-vscode.js-debug' CANNOT use API proposal: debugVisualization\n",
+			"2026-12-28 10:00:06.000 [error] Prettier server crashed\n",
+			"2026-12-28 10:00:07.000 [error] Prettier server crashed\n",
+		),
+		40,
+	);
 
 	assert!(Segment.Found);
 
@@ -370,9 +371,12 @@ fn Exposes_The_Observer_Catalog() {
 	assert_eq!(Identifiers.len(), 11);
 
 	for Name in Identifiers {
-
-		assert!(!Observer::Expression(Name)
-			.expect("every observer has an expression").trim().is_empty());
+		assert!(
+			!Observer::Expression(Name)
+				.expect("every observer has an expression")
+				.trim()
+				.is_empty()
+		);
 	}
 
 	assert!(Observer::Expression("statusbar").is_some());
@@ -798,12 +802,14 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 
 	assert_eq!(Stage.Argument("scm_path"), Some("src/app.js"));
 
-
-	assert_eq!(Scm
-		.Steps
-		.iter()
-		.find(|Step| Step.ID == "git-staged")
-		.expect("git-staged step").Argument("ready_when"), Some("assertions"));
+	assert_eq!(
+		Scm.Steps
+			.iter()
+			.find(|Step| Step.ID == "git-staged")
+			.expect("git-staged step")
+			.Argument("ready_when"),
+		Some("assertions")
+	);
 
 	let Roundtrip = Builtin::Find("conformance-extension-roundtrip")
 		.expect("roundtrip scenario parses");
@@ -873,13 +879,12 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 			&& Step.Argument("ready_when") == Some("assertions")
 	}));
 
-
 	assert!(
 		Prettier
-		.Steps
-		.iter()
-		.find(|Step| Step.ID == "fixture-workspace")
-		.expect("prettier fixture step")
+			.Steps
+			.iter()
+			.find(|Step| Step.ID == "fixture-workspace")
+			.expect("prettier fixture step")
 			.Argument("modified_content")
 			.unwrap_or("")
 			.contains("const  value=1")

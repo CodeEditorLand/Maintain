@@ -518,7 +518,6 @@ pub(crate) fn With_Supplied_Environment(
 				Enum::Refused(format!("export {Resolved}: {Cause}"))
 			})?;
 
-
 			let Resolved_Plan = Context.Plan.clone();
 
 			let Context =
@@ -540,7 +539,9 @@ pub(crate) fn With_Supplied_Environment(
 					Plan:Some(Resolved_Plan),
 
 					Rest:Constructive::Requirement::Binary::Fn(
-						"Rest", &Root, Context.Plan.Release,
+						"Rest",
+						&Root,
+						Context.Plan.Release,
 					),
 
 					Root:Root.clone(),

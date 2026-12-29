@@ -82,22 +82,25 @@ pub fn Fn(
 			continue;
 		}
 
+		Error(
+			&mut Findings,
+			"di-exposed-service-unregistered",
+			match &Exposed.service {
+				None => {
+					format!(
+						"CELExposeAccessor resolves {} which matches no service fact",
+						Exposed.symbol
+					)
+				},
 
-		Error(&mut Findings, "di-exposed-service-unregistered", match &Exposed.service {
-			None => {
-				format!(
-					"CELExposeAccessor resolves {} which matches no service fact",
-					Exposed.symbol
-				)
+				Some(Service) => {
+					format!(
+						"CELExposeAccessor exposes {} ({Service}) but no registerSingleton / collection.set registrant provides it",
+						Exposed.symbol
+					)
+				},
 			},
-
-			Some(Service) => {
-				format!(
-					"CELExposeAccessor exposes {} ({Service}) but no registerSingleton / collection.set registrant provides it",
-					Exposed.symbol
-				)
-			},
-		});
+		);
 	}
 
 	for Call in &Graph.Unresolved {

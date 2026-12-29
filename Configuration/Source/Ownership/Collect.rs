@@ -3,13 +3,12 @@
 //! ## Contract
 //!
 //! - `Build(Root) -> Map`: reads the typed generation-ledger view
-//!   (`Registry::Ledger::Fn()`) for producer rows, expands
-//!   every declared file, directory and runtime redb output, scans the
-//!   generated roots on disk for undeclared artifacts, classifies storage and
-//!   format through `Provenance::Contract` and
-//!   `Validate::Check::JSON_Boundary`, computes declared consumers from the
-//!   host Element, producer owner and producer `Inputs`, and runs
-//!   `Check::Audit` for the gate findings.
+//!   (`Registry::Ledger::Fn()`) for producer rows, expands every declared file,
+//!   directory and runtime redb output, scans the generated roots on disk for
+//!   undeclared artifacts, classifies storage and format through
+//!   `Provenance::Contract` and `Validate::Check::JSON_Boundary`, computes
+//!   declared consumers from the host Element, producer owner and producer
+//!   `Inputs`, and runs `Check::Audit` for the gate findings.
 //! - `MUST` derive every row from declarations and filesystem facts; no
 //!   hand-maintained artifact table lives in this module.
 //! - `MUST` scan `.config/land/generated/**` and every `Generated` directory
@@ -41,6 +40,7 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 /// Derive the ownership map for one Land root from an explicit ledger view.
 pub fn Build_From(
 	Root:&Path,
+
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<super::Model::Map, String> {
 	let mut Producers = Collect_Producers(Ledger);
@@ -68,16 +68,12 @@ pub fn Build_From(
 				String::from(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				String::from(
-					"Element/Maintain/Configuration/Source/Registry",
-				),
+				String::from("Element/Maintain/Configuration/Source/Registry"),
 				String::from(
 					"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
 				),
 			],
-			Outputs:vec![
-				super::Contract::Map_Artifact_Relative.to_string(),
-			],
+			Outputs:vec![super::Contract::Map_Artifact_Relative.to_string()],
 		});
 
 		Producers.sort_by(|Left, Right| Left.ID.cmp(&Right.ID));
@@ -260,15 +256,13 @@ fn Collect_Declared(
 		}
 
 		if Relative.starts_with("Target/Knowledge.redb#") {
-
 			Insert_Declared(
 				Artifacts,
 				&Relative,
 				Producer,
 				"RuntimeStore",
-				Root
-				.join(Common::Profile::Layout::Build::StoreFile::Const)
-				.is_file(),
+				Root.join(Common::Profile::Layout::Build::StoreFile::Const)
+					.is_file(),
 			);
 
 			if let Some(Row) = Artifacts.get_mut(&Relative) {
@@ -304,8 +298,13 @@ fn Collect_Declared(
 			}
 
 			for File in Files {
-
-				Insert_Declared(Artifacts, &Relative_Path(Root, &File), Producer, "File", true);
+				Insert_Declared(
+					Artifacts,
+					&Relative_Path(Root, &File),
+					Producer,
+					"File",
+					true,
+				);
 			}
 
 			continue;
@@ -317,8 +316,9 @@ fn Collect_Declared(
 			continue;
 		}
 
-
-		if super::Contract::Storage(&Relative) == super::Contract::Storage_CheckedIn {
+		if super::Contract::Storage(&Relative)
+			== super::Contract::Storage_CheckedIn
+		{
 			Insert_Declared(Artifacts, &Relative, Producer, "Missing", false);
 		} else {
 			Insert_Declared(
@@ -577,7 +577,6 @@ fn Walk_Generated(
 
 			Walk_Generated(&Path, Root, Out, Skip_Test);
 		} else if File_Type.is_file() {
-
 			if Is_Transient_File(&Entry.file_name().to_string_lossy()) {
 				continue;
 			}
@@ -658,7 +657,6 @@ fn Walk_Files(Directory:&Path, Out:&mut Vec<PathBuf>) {
 
 			Walk_Files(&Path, Out);
 		} else if File_Type.is_file() {
-
 			if Is_Transient_File(&Entry.file_name().to_string_lossy()) {
 				continue;
 			}

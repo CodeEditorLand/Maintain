@@ -91,11 +91,15 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 
 	let mut Failed:Vec<String> = Vec::new();
 
-
-	Record("executableExists", Package
-		.get("executableExists")
-		.and_then(Value::as_bool)
-		.unwrap_or(false), &mut Checks, &mut Failed);
+	Record(
+		"executableExists",
+		Package
+			.get("executableExists")
+			.and_then(Value::as_bool)
+			.unwrap_or(false),
+		&mut Checks,
+		&mut Failed,
+	);
 
 	let Executable_SHA = Package
 		.get("executableSHA256")
@@ -136,11 +140,15 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	}
 
 	if Request.Require_Launch {
-
-		Record("launchExecuted", Package
-			.get("launchExecuted")
-			.and_then(Value::as_bool)
-			.unwrap_or(false), &mut Checks, &mut Failed);
+		Record(
+			"launchExecuted",
+			Package
+				.get("launchExecuted")
+				.and_then(Value::as_bool)
+				.unwrap_or(false),
+			&mut Checks,
+			&mut Failed,
+		);
 	}
 
 	let Observed_Process_ID = Request.Process_ID.or_else(|| {
@@ -168,7 +176,6 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	} else if let Some(Observed) = Observed_Process_ID {
 		Record("processIDRecorded", Observed > 0, &mut Checks, &mut Failed);
 	}
-
 
 	Record(
 		"extensionDirectoryExists",

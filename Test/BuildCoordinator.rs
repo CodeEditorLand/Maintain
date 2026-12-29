@@ -306,7 +306,6 @@ async fn Coordinator_Check_Mode_Refuses_Writing_Plan() {
 
 #[test]
 fn Stage_Kind_From_Hook_And_Read_Only_Classification() {
-
 	for (Hook, Kind) in [
 		("resolve", Stage_Kind::Resolve),
 		("derive", Stage_Kind::Derive),
@@ -352,12 +351,13 @@ fn Stage_Kind_From_Hook_And_Read_Only_Classification() {
 
 	assert!(!Stage_Kind::Named(String::from("custom")).Is_Read_Only());
 
-
 	assert_eq!(
 		Plan::New(vec![
-		Stage_Spec::New(Stage_Kind::Resolve, "resolve"),
-		Stage_Spec::New(Stage_Kind::Build, "build"),
-	]).First_Writing_Stage().map(|Each| Each.Kind.clone()),
+			Stage_Spec::New(Stage_Kind::Resolve, "resolve"),
+			Stage_Spec::New(Stage_Kind::Build, "build"),
+		])
+		.First_Writing_Stage()
+		.map(|Each| Each.Kind.clone()),
 		Some(Stage_Kind::Build)
 	);
 

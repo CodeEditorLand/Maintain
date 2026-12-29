@@ -141,61 +141,62 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 		ImportedBy:vec![String::from("vs/workbench/workbench.desktop.main.ts")],
 	});
 
+	(
+		InputFacts {
+			Commands:vec![
+				Store::Contract::Command::Type {
+					ID:String::from("test.cmd"),
 
+					Module:String::from("vs/workbench/foo.ts"),
 
-	(InputFacts {
-		Commands:vec![
-			Store::Contract::Command::Type {
-				ID:String::from("test.cmd"),
+					Line:Some(1),
+
+					SourceSHA256:None,
+
+					Side:String::from("browser"),
+
+					Derivation:String::from("test"),
+				},
+				Store::Contract::Command::Type {
+					ID:String::from("dead.cmd"),
+
+					Module:String::from("vs/dead/orphan.ts"),
+
+					Line:Some(2),
+
+					SourceSHA256:None,
+
+					Side:String::from("browser"),
+
+					Derivation:String::from("test"),
+				},
+			],
+
+			Menus:vec![Store::Inventory::Menu::Type {
+				Command:String::from("missing.cmd"),
+
+				Group:String::new(),
+
+				When:String::new(),
 
 				Module:String::from("vs/workbench/foo.ts"),
 
-				Line:Some(1),
+				Line:Some(3),
+			}],
 
-				SourceSHA256:None,
+			Keybindings:Vec::new(),
 
-				Side:String::from("browser"),
+			ExtensionPoints:Vec::new(),
 
-				Derivation:String::from("test"),
-			},
-			Store::Contract::Command::Type {
-				ID:String::from("dead.cmd"),
+			Contributions,
 
-				Module:String::from("vs/dead/orphan.ts"),
-
-				Line:Some(2),
-
-				SourceSHA256:None,
-
-				Side:String::from("browser"),
-
-				Derivation:String::from("test"),
-			},
+			Inputs:Vec::new(),
+		},
+		vec![
+			Profile("desktop", "Tauri", "Bundled", "CocoonNode"),
+			Profile("headless", "Browser", "None", "None"),
 		],
-
-		Menus:vec![Store::Inventory::Menu::Type {
-			Command:String::from("missing.cmd"),
-
-			Group:String::new(),
-
-			When:String::new(),
-
-			Module:String::from("vs/workbench/foo.ts"),
-
-			Line:Some(3),
-		}],
-
-		Keybindings:Vec::new(),
-
-		ExtensionPoints:Vec::new(),
-
-		Contributions,
-
-		Inputs:Vec::new(),
-	}, vec![
-		Profile("desktop", "Tauri", "Bundled", "CocoonNode"),
-		Profile("headless", "Browser", "None", "None"),
-	])
+	)
 }
 
 #[test]
@@ -263,12 +264,14 @@ fn join_resolves_references_and_flags_orphans() {
 
 	assert_eq!(Dead.LiveProfiles, 0);
 
-
-	assert!(!Graph
-		.ActivationEvents
-		.iter()
-		.find(|Each| Each.Event == "onCommand:test.cmd")
-		.expect("implicit onCommand activation").Declared);
+	assert!(
+		!Graph
+			.ActivationEvents
+			.iter()
+			.find(|Each| Each.Event == "onCommand:test.cmd")
+			.expect("implicit onCommand activation")
+			.Declared
+	);
 
 	let Unresolved = Graph
 		.Menus
@@ -342,8 +345,10 @@ fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
 
 	assert!(!Terminal.Declared, "terminal profile event is implicit");
 
-
-	assert!(Event("onUri:test.ext").Declared, "declared `onUri` normalizes to the scoped event");
+	assert!(
+		Event("onUri:test.ext").Declared,
+		"declared `onUri` normalizes to the scoped event"
+	);
 
 	assert!(Event("onDebugResolve:node").Declared);
 
@@ -611,7 +616,6 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 	assert_eq!(Row("vs/workbench/live.ts").Reason, "reachable");
 
 	assert!(DCE::Plan::Validate(&Plan).is_ok());
-
 
 	assert_eq!(DCE::Plan::Fn(&Graph), Plan, "the plan is deterministic");
 

@@ -127,7 +127,6 @@ pub fn Inspect_Package(Package_Directory:&Path) -> Value {
 	let Executable_Exists = Executable_Path.exists();
 
 	let Executable_Stats = if Executable_Exists {
-
 		match std::fs::metadata(&Executable_Path).ok() {
 			Some(Metadata) => {
 				let Milliseconds = Metadata
@@ -253,11 +252,8 @@ pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
 	if Exists {
 		if let Ok(Entries) = std::fs::read_dir(Extensions_Directory) {
 			for Entry in Entries.flatten() {
-
-				if !Entry
-					.file_type()
-					.map(|Kind| Kind.is_dir())
-					.unwrap_or(false) {
+				if !Entry.file_type().map(|Kind| Kind.is_dir()).unwrap_or(false)
+				{
 					continue;
 				}
 
@@ -284,10 +280,9 @@ pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
 
 					let mut Candidate_Error:Option<String> = None;
 
-
 					match std::fs::read_to_string(&Package_Path).ok().and_then(
-							|Text| serde_json::from_str::<Value>(&Text).ok(),
-						) {
+						|Text| serde_json::from_str::<Value>(&Text).ok(),
+					) {
 						Some(Document) => {
 							Manifest_Name = Document
 								.get("name")

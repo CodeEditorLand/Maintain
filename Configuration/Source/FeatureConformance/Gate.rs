@@ -110,21 +110,25 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 
 	let Input = Input::New(Root);
 
-
-
-	Found.extend(Hosted::Derivation::Drift::Verify(
-		&Hosted::Derivation::Drift::Declaration::New(Root, &Hosted::Provenance::Emit::Generator::New(
-		Contract::Generator,
-		Contract::Version,
-		Contract::DomainID,
-		Contract::Regen,
-	))
+	Found.extend(
+		Hosted::Derivation::Drift::Verify(
+			&Hosted::Derivation::Drift::Declaration::New(
+				Root,
+				&Hosted::Provenance::Emit::Generator::New(
+					Contract::Generator,
+					Contract::Version,
+					Contract::DomainID,
+					Contract::Regen,
+				),
+			)
 			.With_Label("conformance artifact")
 			.With_Outputs(Render::Artifacts(&Input, Matrix))
 			.With_Scopes(&[Contract::ArtifactDirectory])
 			.With_Certificate(Contract::CertificatePath)
 			.With_Fresh_Certificate(Outcome.Certificate.clone()),
-	).Messages());
+		)
+		.Messages(),
+	);
 
 	if Found.is_empty() {
 		return Ok(());

@@ -36,9 +36,9 @@
 //!
 //! - Copies are sequential and deterministic (resource map entries sorted by
 //!   key, directory entries sorted by path).
-//! - The staging and previous directories are hidden siblings under the
-//!   package root; a crash before or after the swap leaves them for the next
-//!   run to replace.
+//! - The staging and previous directories are hidden siblings under the package
+//!   root; a crash before or after the swap leaves them for the next run to
+//!   replace.
 
 /// Materialize one package source into its `app/` root.
 pub fn Fn(Source:&Package_Source) -> Result<(), String> {
@@ -98,7 +98,6 @@ pub fn Fn(Source:&Package_Source) -> Result<(), String> {
 	Remove_Tree(&Staging)?;
 
 	Hosted::File::Ensure::Fn(&Staging)?;
-
 
 	if let Err(Why) = Copy_Content(Source, &Root_Full, &Staging) {
 		let _ = Remove_Tree(&Staging);
@@ -189,15 +188,14 @@ fn Copy_Content(
 
 			Safe_Name(&Executable.Name, "executable")?;
 
-
 			Copy_File_Checked(
 				&(match &Source.Executable_Path {
-				Some(Path) => PathBuf::from(Path),
+					Some(Path) => PathBuf::from(Path),
 
-				None => {
-					PathBuf::from(&Source.Target_Dir).join(&Executable.Name)
-				},
-			}),
+					None => {
+						PathBuf::from(&Source.Target_Dir).join(&Executable.Name)
+					},
+				}),
 				&Staging.join(&Executable.Name),
 				"executable",
 			)?;
@@ -248,8 +246,11 @@ fn Copy_Content(
 					));
 				}
 
-
-				Copy_Tree(&From_Full, &Destination_Under(Staging, Destination)?, &mut Active)?;
+				Copy_Tree(
+					&From_Full,
+					&Destination_Under(Staging, Destination)?,
+					&mut Active,
+				)?;
 			}
 		},
 
@@ -358,6 +359,7 @@ fn Copy_Tree(
 /// Validate and join one mapped destination under the staging app root.
 fn Destination_Under(
 	Staging:&Path,
+
 	Destination:&str,
 ) -> Result<PathBuf, String> {
 	let Relative = Safe_Relative(Destination)?;
@@ -422,9 +424,11 @@ fn Safe_Name(Name:&str, Label:&str) -> Result<(), String> {
 /// Remove one regular file when present, refusing a directory or link.
 fn Remove_File(At:&Path) -> Result<(), String> {
 	match std::fs::symlink_metadata(At) {
-		Ok(Meta) if Meta.is_file() => Local::Struct::New()
-			.Delete(At, false)
-			.map_err(|Why| format!("remove {}: {Why}", At.display())),
+		Ok(Meta) if Meta.is_file() => {
+			Local::Struct::New()
+				.Delete(At, false)
+				.map_err(|Why| format!("remove {}: {Why}", At.display()))
+		},
 
 		Ok(_) => {
 			Err(format!(

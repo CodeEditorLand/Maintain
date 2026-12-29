@@ -313,9 +313,13 @@ fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 
 	assert!(Fresh.is_empty(), "certificate freshness: {Fresh:?}");
 
-
 	assert!(
-		Machine.Emit::<TestBuild::Domain>(&Input).expect("re-emit").Emitted.iter().all(|Each| !Each.Changed),
+		Machine
+			.Emit::<TestBuild::Domain>(&Input)
+			.expect("re-emit")
+			.Emitted
+			.iter()
+			.all(|Each| !Each.Changed),
 		"second emit is write-if-changed no-op"
 	);
 

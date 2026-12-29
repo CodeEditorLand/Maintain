@@ -52,9 +52,12 @@ fn EnvironmentPublishesTauriDevAndPutsNodeModulesBinFirstOnPath() {
 
 	assert_eq!(Get("Variant"), Some("Mountain"));
 
-
-
-	assert_eq!(std::env::split_paths(Get("PATH").expect("PATH pair")).next().expect("first PATH entry"), Root.join("node_modules").join(".bin"));
+	assert_eq!(
+		std::env::split_paths(Get("PATH").expect("PATH pair"))
+			.next()
+			.expect("first PATH entry"),
+		Root.join("node_modules").join(".bin")
+	);
 }
 
 #[test]

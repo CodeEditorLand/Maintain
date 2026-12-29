@@ -123,7 +123,9 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 	// redb derived store so cross-Element consumers (Exchange Generation) read
 	// the same rows this build derived and validated.
 	crate::Registry::Projection::Publish(LandRoot).map_err(|Why| {
-		crate::Runtime::Error::Enum::Refused(format!("Maintain.Registry: {Why}"))
+		crate::Runtime::Error::Enum::Refused(format!(
+			"Maintain.Registry: {Why}"
+		))
 	})?;
 
 	// Static reachability: fail before the gate when this hook stops reaching

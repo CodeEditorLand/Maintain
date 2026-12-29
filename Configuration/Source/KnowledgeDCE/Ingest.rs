@@ -129,8 +129,9 @@ fn Parse_Facts(Raw:&BTreeMap<String, String>) -> Result<Facts, String> {
 		Out.Services = Rows.len();
 
 		for Row in Rows {
-
-			*Out.ServicesBySide.entry(Fact_String(Row.get("Side"))).or_insert(0) += 1;
+			*Out.ServicesBySide
+				.entry(Fact_String(Row.get("Side")))
+				.or_insert(0) += 1;
 
 			Out.ServiceIDs.push(Fact_String(Row.get("ID")));
 		}
@@ -143,11 +144,15 @@ fn Parse_Facts(Raw:&BTreeMap<String, String>) -> Result<Facts, String> {
 		("channels", &mut Out.Channels),
 		("commands", &mut Out.Commands),
 	] {
-
-		*Target = Fact_Length(&{ let Eliminated: Value = serde_json::from_str(
-			Raw.get(Name).map(String::as_str).unwrap_or("null"),
-		)
-		.map_err(|Cause| format!("{FactsDirectory}/{Name}.json: {Cause}"))?; Eliminated });
+		*Target = Fact_Length(&{
+			let Eliminated:Value = serde_json::from_str(
+				Raw.get(Name).map(String::as_str).unwrap_or("null"),
+			)
+			.map_err(|Cause| {
+				format!("{FactsDirectory}/{Name}.json: {Cause}")
+			})?;
+			Eliminated
+		});
 	}
 
 	Ok(Out)
@@ -174,7 +179,6 @@ fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
 				)
 			})?;
 
-
 		return serde_json::to_string(&serde_json::json!({
 			"matched": Row
 				.Matched
@@ -184,29 +188,33 @@ fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
 			"scanned": Row.Scanned,
 			"skipped": Row.Skipped,
 		}))
-			.map_err(|Cause| format!("Rest fact scan coverage: {Cause}"));
+		.map_err(|Cause| format!("Rest fact scan coverage: {Cause}"));
 	}
 
+	serde_json::to_string(
+		&{
+			let Eliminated:Result<Vec<Value>, String> = match Name {
+				"services" => Store::Contract::Service::JSON_Rows(&Store),
 
+				"consumers" => Store::Projection::Consumer::JSON_Rows(&Store),
 
-	serde_json::to_string(&{ let Eliminated: Result<Vec<Value>, String> = match Name {
-		"services" => Store::Contract::Service::JSON_Rows(&Store),
+				"channels" => Store::Contract::Channel::JSON_Rows(&Store),
 
-		"consumers" => Store::Projection::Consumer::JSON_Rows(&Store),
+				"commands" => Store::Contract::Command::JSON_Rows(&Store),
 
-		"channels" => Store::Contract::Channel::JSON_Rows(&Store),
-
-		"commands" => Store::Contract::Command::JSON_Rows(&Store),
-
-		Other => {
-			return Err(format!(
-				"{FactsDirectory}/{Other}.json: unknown Rest fact table"
-			));
-		},
-	}; Eliminated }.map_err(|Cause| {
-		format!("Rest fact table {Name} in {}: {Cause}", Store.display())
-	})?)
-		.map_err(|Cause| format!("Rest fact table {Name}: {Cause}"))
+				Other => {
+					return Err(format!(
+						"{FactsDirectory}/{Other}.json: unknown Rest fact table"
+					));
+				},
+			};
+			Eliminated
+		}
+		.map_err(|Cause| {
+			format!("Rest fact table {Name} in {}: {Cause}", Store.display())
+		})?,
+	)
+	.map_err(|Cause| format!("Rest fact table {Name}: {Cause}"))
 }
 
 /// Snapshot the compiled-in profile descriptors in name order.
@@ -388,8 +396,12 @@ pub fn Digests_Only(Root:&Path) -> Result<BTreeMap<String, String>, String> {
 
 	if let Ok(Entries) = std::fs::read_dir(&Env_Directory) {
 		for Entry in Entries.flatten() {
-
-			if let Some(Stem) = Entry.file_name().to_string_lossy().to_string().strip_suffix(".toml") {
+			if let Some(Stem) = Entry
+				.file_name()
+				.to_string_lossy()
+				.to_string()
+				.strip_suffix(".toml")
+			{
 				Env_Names.push(Stem.to_string());
 			}
 		}
@@ -458,8 +470,12 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	if let Ok(Entries) = std::fs::read_dir(&Env_Directory) {
 		for Entry in Entries.flatten() {
-
-			if let Some(Stem) = Entry.file_name().to_string_lossy().to_string().strip_suffix(".toml") {
+			if let Some(Stem) = Entry
+				.file_name()
+				.to_string_lossy()
+				.to_string()
+				.strip_suffix(".toml")
+			{
 				Env_Names.push(Stem.to_string());
 			}
 		}
@@ -519,40 +535,42 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 		Raw.get(OverlaysSource).map(String::as_str).unwrap_or(""),
 	);
 
+	Ok(Ingested {
+		Values:Values {
+			ProfileDescriptors:Profile_Descriptors(),
 
-	Ok(Ingested { Values: Values {
-		ProfileDescriptors:Profile_Descriptors(),
+			ProfileEnvs:Env_Raw
+				.iter()
+				.map(|(Name, Text)| (Name.clone(), Parse_Env(Text)))
+				.collect(),
 
-		ProfileEnvs:Env_Raw
-			.iter()
-			.map(|(Name, Text)| (Name.clone(), Parse_Env(Text)))
-			.collect(),
+			TierRows:Tier_Rows(),
 
-		TierRows:Tier_Rows(),
+			ChannelRouteTier:Route_Tier(),
 
-		ChannelRouteTier:Route_Tier(),
+			ChannelRouteAlias:Route_Alias(),
 
-		ChannelRouteAlias:Route_Alias(),
+			RoutePredicatePrefixes:Common::IPC::Channel::Route::Predicate
+				.iter()
+				.map(|Each| (*Each).to_string())
+				.collect(),
 
-		RoutePredicatePrefixes:Common::IPC::Channel::Route::Predicate
-			.iter()
-			.map(|Each| (*Each).to_string())
-			.collect(),
+			ChannelPrefixes:Channel_Prefixes(),
 
-		ChannelPrefixes:Channel_Prefixes(),
+			MountainOwnedRoutes:super::Parse::Pins(
+				Raw.get(MountainOwnedSource).map(String::as_str).unwrap_or(""),
+			),
 
-		MountainOwnedRoutes:super::Parse::Pins(
-			Raw.get(MountainOwnedSource).map(String::as_str).unwrap_or(""),
-		),
+			ShimLevels:super::Parse::ShimLevels(
+				Raw.get(ShimLevelSource).map(String::as_str).unwrap_or(""),
+			),
 
-		ShimLevels:super::Parse::ShimLevels(
-			Raw.get(ShimLevelSource).map(String::as_str).unwrap_or(""),
-		),
+			Overlays,
 
-		Overlays,
+			DefineTable:Define_Rows(),
 
-		DefineTable:Define_Rows(),
-
-		Facts:Parse_Facts(&Fact_Raw)?,
-	}, Digests })
+			Facts:Parse_Facts(&Fact_Raw)?,
+		},
+		Digests,
+	})
 }

@@ -95,13 +95,13 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 	for Plan in Plan::All() {
 		for Flavor in Flavor::All() {
-
 			assert!(
 				Matrix
-				.Profiles
-				.iter()
-				.filter(|Each| Each.Plan == Plan && Each.Flavor == Flavor)
-				.count() > 0,
+					.Profiles
+					.iter()
+					.filter(|Each| Each.Plan == Plan && Each.Flavor == Flavor)
+					.count()
+					> 0,
 				"no profiles for {} / {}",
 				Plan.Label(),
 				Flavor.Label()
@@ -245,7 +245,6 @@ fn conformance_matrix_is_green_for_all_profiles_plans_and_flavors() {
 
 #[test]
 fn conformance_gate_passes_on_the_repository() {
-
 	LibraryMaintain::FeatureConformance::Gate::Check(&root())
 		.expect("feature conformance gate");
 }

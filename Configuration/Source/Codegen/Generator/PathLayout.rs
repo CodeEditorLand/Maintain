@@ -32,7 +32,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let TypeScriptText = Common::Profile::Layout::Project::Fn();
 
 	if DryRun {
-		let At = LandRoot.join("Element/Common/TypeScript/Generated/PathLayout.ts");
+		let At =
+			LandRoot.join("Element/Common/TypeScript/Generated/PathLayout.ts");
 
 		let Existing = std::fs::read_to_string(&At).ok();
 

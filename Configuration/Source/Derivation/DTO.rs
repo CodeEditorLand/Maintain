@@ -8,11 +8,11 @@
 //!   (`Contract/Facts.rs`) and its pinned authoritative sources.
 //! - `Output`: the rendered Sky `.d.ts` declarations and Mountain `.rs` alias
 //!   modules, the cross-language TypeScript codec module, Rust DTO module and
-//!   contract module index (final, provenance-stamped bytes) plus the canonical `Land.Certificate/1`
-//!   text for the derivation. The separate `Maintain.Contract.CrossLanguage`
-//!   domain/certificate is retired: the DTO domain is the one owner of DTO and
-//!   contract codecs and its certificate is the one checked-in certificate
-//!   (`DTO/Certificate.json`).
+//!   contract module index (final, provenance-stamped bytes) plus the canonical
+//!   `Land.Certificate/1` text for the derivation. The separate
+//!   `Maintain.Contract.CrossLanguage` domain/certificate is retired: the DTO
+//!   domain is the one owner of DTO and contract codecs and its certificate is
+//!   the one checked-in certificate (`DTO/Certificate.json`).
 //! - `Fingerprint` folds the canonical domain identity and every direct input
 //!   file: the typed DTO manifest owner sources, every family's declared
 //!   `Source` file and every file below the sibling `<stem>/` module directory
@@ -31,10 +31,10 @@
 //!   are attached to the one DTO certificate.
 //! - `Artifacts` maps every rendered family output plus the certificate under
 //!   `Element/Sky/Source/Generated/DTO/Certificate.json`, the two
-//!   cross-language artifacts and the contract module index; `Machine::Emit` owns the write-if-changed step
-//!   and `Machine::Check` the read-only freshness comparison. The redb
-//!   `Derived::Kind::CrossLanguage` rows are published by
-//!   `Contract::Derived::Publish(Root)` at the DTO emit boundary.
+//!   cross-language artifacts and the contract module index; `Machine::Emit`
+//!   owns the write-if-changed step and `Machine::Check` the read-only
+//!   freshness comparison. The redb `Derived::Kind::CrossLanguage` rows are
+//!   published by `Contract::Derived::Publish(Root)` at the DTO emit boundary.
 //! - `Provenance` attaches the rendered certificate fields to the engine
 //!   certificate, so `Outcome.Certificate` and the checked-in certificate are
 //!   one document.
@@ -171,8 +171,11 @@ fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
 	for Family in &Manifest.Families {
 		Files.insert(Family.Source.to_string());
 
-
-		Collect_Dir(Root, Family.Source.strip_suffix(".rs").unwrap_or(Family.Source), &mut Files)?;
+		Collect_Dir(
+			Root,
+			Family.Source.strip_suffix(".rs").unwrap_or(Family.Source),
+			&mut Files,
+		)?;
 	}
 
 	Files.insert(String::from(Contract_Source_Root));
@@ -402,13 +405,12 @@ impl DerivationDomain for Domain {
 				crate::Codegen::Generator::DTO::RenderTs::Fn(Root, Family)
 					.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
-
 			Artifacts.push(Rendered {
 				Relative:Family.Outputs.Sky.to_string(),
 				Text:crate::Codegen::Output::Eliminated::Fn::Fn(
-				&Ts_Path, &Ts_Raw, Producer,
-			)
-			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
+					&Ts_Path, &Ts_Raw, Producer,
+				)
+				.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
 			});
 
 			let Rust_Path = Root.join(&Family.Outputs.Mountain);
@@ -418,13 +420,12 @@ impl DerivationDomain for Domain {
 			)
 			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
-
 			Artifacts.push(Rendered {
 				Relative:Family.Outputs.Mountain.to_string(),
 				Text:crate::Codegen::Output::Eliminated::Fn::Fn(
-				&Rust_Path, &Rust_Raw, Producer,
-			)
-			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
+					&Rust_Path, &Rust_Raw, Producer,
+				)
+				.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
 			});
 		}
 
@@ -457,9 +458,7 @@ impl DerivationDomain for Domain {
 
 			Text:crate::Codegen::Output::Eliminated::Fn::Fn(
 				&Root.join(crate::Contract::Render::Module_Path),
-
 				&crate::Contract::Render::Module(),
-
 				Producer,
 			)
 			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
@@ -490,7 +489,6 @@ impl DerivationDomain for Domain {
 		)
 		.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
-
 		Ok(Output {
 			Families:Project.Families.len(),
 			Items,
@@ -499,7 +497,7 @@ impl DerivationDomain for Domain {
 			Contract_Checks,
 			Artifacts,
 			Certificate:Hosted::Provenance::Emit::JSON(&Certificate)
-			.map_err(|Why| Error::Fn(Self::ID, Why))?,
+				.map_err(|Why| Error::Fn(Self::ID, Why))?,
 		})
 	}
 

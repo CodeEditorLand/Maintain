@@ -51,17 +51,19 @@ pub mod JSON {
 			true => serde_json::Value::Null,
 
 			false => {
+				serde_json::to_value(
+					&crate::ServiceGraph::ProfileReachability::Fn(
+						Validation,
+						&crate::ServiceGraph::Profile::Struct {
+							ReachableSides:Sides.to_vec(),
 
+							DisabledModules:Disabled.to_vec(),
 
-				serde_json::to_value(&crate::ServiceGraph::ProfileReachability::Fn(
-					Validation, &crate::ServiceGraph::Profile::Struct {
-					ReachableSides:Sides.to_vec(),
-
-					DisabledModules:Disabled.to_vec(),
-
-					IncludeUnknown:false,
-				},
-				)).unwrap_or(serde_json::Value::Null)
+							IncludeUnknown:false,
+						},
+					),
+				)
+				.unwrap_or(serde_json::Value::Null)
 			},
 		};
 

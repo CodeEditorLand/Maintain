@@ -369,7 +369,6 @@ fn Table_Body<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
 
 	let After = &Text[Start + Marker.len()..];
 
-
 	let Body_Start = Start + Marker.len() + After.find("= [")? + "= [".len();
 
 	let Rest = &Text[Body_Start..];
@@ -463,8 +462,10 @@ fn Attribute_Values(Text:&str, Attribute:&str) -> Vec<String> {
 			{
 				let At = Search_From + Relative;
 
-
-				if matches!(Line[..At].chars().next_back(), None | Some(' ') | Some('\t') | Some('<')) {
+				if matches!(
+					Line[..At].chars().next_back(),
+					None | Some(' ') | Some('\t') | Some('<')
+				) {
 					let After = &Line[At + Prefix.len()..];
 
 					if let Some(End) = After.find(Quote) {
@@ -523,7 +524,6 @@ mod Tests {
 
 	#[test]
 	fn TableBodyReadsGeneratedRows() {
-
 		let Body = Table_Body("export const Rows: readonly Row[] = [\n\t{ Family: \"alpha\" },\n\t{ Family: \"beta\" }\n];\n", "export const Rows").expect("table body");
 
 		assert_eq!(
@@ -534,7 +534,6 @@ mod Tests {
 
 	#[test]
 	fn ObjectRowsReadKeysAndWireValues() {
-
 		let Rows =
 			Parse_Object_Rows("export default ({\n\tAlpha: \"alpha:wire\",\n\tBeta: \"beta:wire\"\n} as const) satisfies Readonly<Record<string, string>>;", "export default ({", "\n} as const)")
 				.expect("object rows");
@@ -548,9 +547,11 @@ mod Tests {
 
 	#[test]
 	fn AttributeValuesReadBothQuoteStyles() {
-
 		assert_eq!(
-			Attribute_Values("<div id=\"alpha\"></div>\n<span id='beta'></span>", "id"),
+			Attribute_Values(
+				"<div id=\"alpha\"></div>\n<span id='beta'></span>",
+				"id"
+			),
 			vec![String::from("alpha"), String::from("beta")]
 		);
 	}

@@ -474,17 +474,15 @@ fn Parse_Channels(Source:&str) -> Result<Vec<Channel_Entry>, String> {
 			continue;
 		};
 
-
 		if !Invocation
 			.mac
 			.path
 			.segments
 			.last()
-			.is_some_and(|Segment| Segment.ident == "DefineChannels") {
+			.is_some_and(|Segment| Segment.ident == "DefineChannels")
+		{
 			continue;
 		}
-
-
 
 		return Ok(syn::parse::Parser::parse2(syn::punctuated::Punctuated::<
 			Channel_Entry,
@@ -615,7 +613,6 @@ fn Parse_Source_Rows(
 		syn::parse_file(Source).map_err(|Why| format!("{Label}: {Why}"))?;
 
 	for Item in &File.items {
-
 		let Array = Array_Of(match Item {
 			syn::Item::Const(Constant) if Constant.ident == "ROWS" => {
 				&Constant.expr
@@ -625,7 +622,7 @@ fn Parse_Source_Rows(
 
 			_ => continue,
 		})
-			.map_err(|Why| format!("{Label}: ROWS: {Why}"))?;
+		.map_err(|Why| format!("{Label}: ROWS: {Why}"))?;
 
 		let mut Rows:Vec<Source_Row> = Vec::new();
 
@@ -1164,8 +1161,8 @@ fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
 				));
 			}
 		} else if Argument.Source.starts_with("Field {") {
-
-			if !Argument.Source.starts_with(&format!("Field {{ index:{Index},")) {
+			if !Argument.Source.starts_with(&format!("Field {{ index:{Index},"))
+			{
 				return Some(format!(
 					"argument `{}` field source {} is not at its own index",
 					Argument.Name, Argument.Source

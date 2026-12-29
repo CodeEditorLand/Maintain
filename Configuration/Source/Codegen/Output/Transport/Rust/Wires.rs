@@ -7,7 +7,6 @@
 
 /// The `&[...]` literal of one wire list.
 pub fn Fn(Wires:&[Wire]) -> TokenStream {
-
 	let Variants:Vec<Ident> =
 		Wires.iter().map(|Each| format_ident!("{}", Each.Rust())).collect();
 
@@ -15,7 +14,5 @@ pub fn Fn(Wires:&[Wire]) -> TokenStream {
 }
 
 use Common::Transport::Manifest::Entry::Wire;
-
 use proc_macro2::{Ident, TokenStream};
-
 use quote::{format_ident, quote};

@@ -173,12 +173,13 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 
 	for Plan in Plan::All() {
 		for Flavor in Flavor::All() {
-
 			if Matrix
 				.Profiles
 				.iter()
 				.filter(|Each| Each.Plan == Plan && Each.Flavor == Flavor)
-				.count() == 0 {
+				.count()
+				== 0
+			{
 				Problems.push(format!(
 					"no profiles for {} / {}",
 					Plan.Label(),
@@ -257,11 +258,11 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 
 	for Assignment in &Matrix.Assignments {
 		for Key in Feature_Keys.iter().chain(Capability_Keys.iter()) {
-
 			match Assignment
 				.Features
 				.get(*Key)
-				.or_else(|| Assignment.Capabilities.get(*Key)) {
+				.or_else(|| Assignment.Capabilities.get(*Key))
+			{
 				None => {
 					Problems.push(format!(
 						"profile `{}` has no classification for `{Key}`",

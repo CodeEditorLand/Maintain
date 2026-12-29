@@ -43,7 +43,6 @@ use crate::Validate::{
 const Certificate_Relative:&str =
 	"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json";
 
-
 const Consumers:&[&str] = &[
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/ExtensionManagement/LanguageFeatures/Routing/Channels.rs",
 ];
@@ -54,8 +53,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Report = Report::Report::New("fact-keys");
 
-
-	let Output_Path = Root.join({ let Eliminated: &str = "Element/Mountain/Configuration/Generated/Fact/Keys.rs"; Eliminated });
+	let Output_Path = Root.join({
+		let Eliminated:&str =
+			"Element/Mountain/Configuration/Generated/Fact/Keys.rs";
+		Eliminated
+	});
 
 	if !Is_File(&Root.join(Certificate_Relative)) && !Is_File(&Output_Path) {
 		Report.Info(

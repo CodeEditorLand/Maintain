@@ -28,7 +28,10 @@ impl Fixture {
 
 		std::fs::create_dir_all(&Root).unwrap();
 
-		Fixture { Root, View:LibraryMaintain::Registry::Ledger::Struct::default() }
+		Fixture {
+			Root,
+			View:LibraryMaintain::Registry::Ledger::Struct::default(),
+		}
 	}
 
 	fn Write(&self, Relative:&str, Text:&str) {
@@ -41,7 +44,10 @@ impl Fixture {
 		std::fs::write(At, Text).unwrap();
 	}
 
-	fn Ledger(&mut self, Producers:&[LibraryMaintain::Registry::Ledger::Row::Struct]) {
+	fn Ledger(
+		&mut self,
+		Producers:&[LibraryMaintain::Registry::Ledger::Row::Struct],
+	) {
 		self.View = LibraryMaintain::Registry::Ledger::Struct {
 			Schema:String::from("Land.Generation/1"),
 
@@ -164,11 +170,15 @@ fn Check_Refuses_Artifact_Without_Producer() {
 		"export const Orphan = 1;\n",
 	);
 
-
-	assert!(super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap().iter().any(|Each| {
-		Each.Kind == super::Contract::Finding_Artifact_Without_Producer
-			&& Each.Path == "Element/Sky/Source/Generated/Orphan.ts"
-	}));
+	assert!(
+		super::Check::Findings_From(&Fixture.Root, &Fixture.View)
+			.unwrap()
+			.iter()
+			.any(|Each| {
+				Each.Kind == super::Contract::Finding_Artifact_Without_Producer
+					&& Each.Path == "Element/Sky/Source/Generated/Orphan.ts"
+			})
+	);
 }
 
 #[test]
@@ -193,12 +203,16 @@ fn Check_Refuses_Internal_JSON() {
 		"{}\n",
 	);
 
-
-	assert!(super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap().iter().any(|Each| {
-		Each.Kind == super::Contract::Finding_Internal_JSON
-			&& Each.Path
-				== "Element/Common/Configuration/Source/Generated/Data.json"
-	}));
+	assert!(
+		super::Check::Findings_From(&Fixture.Root, &Fixture.View)
+			.unwrap()
+			.iter()
+			.any(|Each| {
+				Each.Kind == super::Contract::Finding_Internal_JSON
+					&& Each.Path
+						== "Element/Common/Configuration/Source/Generated/Data.json"
+			})
+	);
 }
 
 #[test]
@@ -224,12 +238,16 @@ fn Check_Refuses_Write_Outside_Owned_Path() {
 		"pub const Declared:usize = 1;\n",
 	);
 
-
-	assert!(super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap().iter().any(|Each| {
-		Each.Kind == super::Contract::Finding_Write_Outside_Owned_Path
-			&& Each.Path == "Element/Sky/Source/Generated/Undeclared.rs"
-			&& Each.Producer == "Maintain.Test.Writer"
-	}));
+	assert!(
+		super::Check::Findings_From(&Fixture.Root, &Fixture.View)
+			.unwrap()
+			.iter()
+			.any(|Each| {
+				Each.Kind == super::Contract::Finding_Write_Outside_Owned_Path
+					&& Each.Path == "Element/Sky/Source/Generated/Undeclared.rs"
+					&& Each.Producer == "Maintain.Test.Writer"
+			})
+	);
 }
 
 #[test]
@@ -260,12 +278,16 @@ fn Check_Refuses_Consumer_Read_Undeclared() {
 		 \"Element/Sky/Source/Generated/Shared.ts\");\n",
 	);
 
-
-	assert!(super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap().iter().any(|Each| {
-		Each.Kind == super::Contract::Finding_Consumer_Read_Undeclared
-			&& Each.Path == "Element/Sky/Source/Generated/Shared.ts"
-			&& Each.Consumer == "Mountain"
-	}));
+	assert!(
+		super::Check::Findings_From(&Fixture.Root, &Fixture.View)
+			.unwrap()
+			.iter()
+			.any(|Each| {
+				Each.Kind == super::Contract::Finding_Consumer_Read_Undeclared
+					&& Each.Path == "Element/Sky/Source/Generated/Shared.ts"
+					&& Each.Consumer == "Mountain"
+			})
+	);
 }
 
 #[test]
@@ -305,10 +327,14 @@ fn Check_Accepts_Consumer_Declared_Through_Inputs() {
 		"export const Shared = 1;\n",
 	);
 
-
-	assert!(!super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap().iter().any(|Each| {
-		Each.Kind == super::Contract::Finding_Consumer_Read_Undeclared
-	}));
+	assert!(
+		!super::Check::Findings_From(&Fixture.Root, &Fixture.View)
+			.unwrap()
+			.iter()
+			.any(|Each| {
+				Each.Kind == super::Contract::Finding_Consumer_Read_Undeclared
+			})
+	);
 }
 
 #[test]
@@ -366,7 +392,6 @@ fn Emit_Writes_Only_Changed_Projections() {
 		"pub const Alpha:usize = 1;\n",
 	);
 
-
 	assert_eq!(
 		super::Emit::Fn(&Fixture.Root).unwrap(),
 		vec![super::Contract::Map_Artifact_Relative.to_string()]
@@ -387,7 +412,9 @@ fn Emit_Writes_Only_Changed_Projections() {
 	assert!(
 		!Fixture
 			.Root
-			.join("Element/Maintain/Configuration/Generated/Ownership/Ownership.rs")
+			.join(
+				"Element/Maintain/Configuration/Generated/Ownership/Ownership.rs"
+			)
 			.exists()
 	);
 
@@ -398,9 +425,7 @@ fn Emit_Writes_Only_Changed_Projections() {
 			.exists()
 	);
 
-
 	assert!(super::Emit::Fn(&Fixture.Root).unwrap().is_empty());
-
 
 	assert!(super::Emit::Check(&Fixture.Root).unwrap().is_empty());
 }
@@ -416,13 +441,18 @@ fn Check_Blocks_Declared_Internal_JSON_And_New_Orphan() {
 		"export const NewOrphan = 1;\n",
 	);
 
+	assert!(
+		super::Check::Findings_From(&Fixture.Root, &Fixture.View)
+			.unwrap()
+			.iter()
+			.any(|Each| {
+				Each.Kind == super::Contract::Finding_Internal_JSON
+					&& Each.Path == INTERNAL_JSON_PATH
+			})
+	);
 
-	assert!(super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap().iter().any(|Each| {
-		Each.Kind == super::Contract::Finding_Internal_JSON
-			&& Each.Path == INTERNAL_JSON_PATH
-	}));
-
-	let Blocking = super::Check::Blocking_From(&Fixture.Root, &Fixture.View).unwrap();
+	let Blocking =
+		super::Check::Blocking_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(
 		Blocking.iter().any(|Each| Each.Path == INTERNAL_JSON_PATH),
@@ -433,7 +463,8 @@ fn Check_Blocks_Declared_Internal_JSON_And_New_Orphan() {
 		Each.Path == "Element/Sky/Source/Generated/NewOrphan.ts"
 	}));
 
-	let Error = super::Check::Fn_From(&Fixture.Root, &Fixture.View).unwrap_err();
+	let Error =
+		super::Check::Fn_From(&Fixture.Root, &Fixture.View).unwrap_err();
 
 	assert!(Error.contains(INTERNAL_JSON_PATH));
 
@@ -462,11 +493,16 @@ fn Check_Allows_Clean_Declared_Projections() {
 		"export const Alpha = 1;\n",
 	);
 
-	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
+	let Findings =
+		super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(Findings.is_empty(), "findings: {Findings:?}");
 
-	assert!(super::Check::Blocking_From(&Fixture.Root, &Fixture.View).unwrap().is_empty());
+	assert!(
+		super::Check::Blocking_From(&Fixture.Root, &Fixture.View)
+			.unwrap()
+			.is_empty()
+	);
 
 	assert!(super::Check::Fn_From(&Fixture.Root, &Fixture.View).is_ok());
 }
@@ -518,7 +554,8 @@ fn Write_Reference_Resolves_Source_Relative_Literal_To_Declared_Output() {
 		"pub const Alpha:usize = 1;\n",
 	);
 
-	let Findings = super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
+	let Findings =
+		super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
 
 	assert!(
 		!Findings.iter().any(|Each| {
@@ -550,11 +587,15 @@ fn Write_Reference_Refuses_Source_Relative_Literal_Outside_Owned_Paths() {
 		"pub const Alpha:usize = 1;\n",
 	);
 
-
-	assert!(super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap().iter().any(|Each| {
-		Each.Kind == super::Contract::Finding_Write_Outside_Owned_Path
-			&& Each.Path == "Generated/Undeclared.rs"
-	}));
+	assert!(
+		super::Check::Findings_From(&Fixture.Root, &Fixture.View)
+			.unwrap()
+			.iter()
+			.any(|Each| {
+				Each.Kind == super::Contract::Finding_Write_Outside_Owned_Path
+					&& Each.Path == "Generated/Undeclared.rs"
+			})
+	);
 }
 
 #[test]
