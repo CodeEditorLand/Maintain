@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - One canonical registry (`Registry`) declares every feature and tier
+//! - One canonical registry (`::FeatureCore::Registry` in the lower
+//!   `FeatureCore` crate) declares every feature and tier
 //!   capability of every build/flavor once: stable ID, owner, domain, strategy
 //!   (default `UpstreamTypeScriptShim`: upstream VS Code TypeScript compiled
 //!   through Rest/Sky/Wind behind a thin shim; Rust-native only at the host
@@ -45,9 +46,9 @@
 //! - The registry owns declarations; the existing profile resolver
 //!   (`Template::Profiles::Resolve`) and Cargo manifests stay the build's
 //!   execution path and are checked for parity here. The compatibility adapters
-//!   `Codegen::Output::Tier::Table::Capabilities` and
-//!   `Codegen::Output::Tier::CargoFeatures` delegate to this core; per-flavor
-//!   forks are deleted only after parity tests pass.
+//!   `::Codegen::Output::Tier::Table::Capabilities` and
+//!   `::Codegen::Output::Tier::CargoFeatures` delegate to this core;
+//!   per-flavor forks are deleted only after parity tests pass.
 //! - `Maintain.FeatureCore` is a `CheckedIn` derivation: regenerate with `cargo
 //!   run -q -p Maintain -- FeatureCore`; never hand-edit its outputs.
 
@@ -56,10 +57,6 @@ pub mod Contract;
 pub mod Derive;
 
 pub mod Graph;
-
-pub mod Model;
-
-pub mod Registry;
 
 pub mod Render;
 

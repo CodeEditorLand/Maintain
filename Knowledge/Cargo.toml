@@ -1,0 +1,35 @@
+# Knowledge - the typed knowledge-database leaf of Maintain.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Knowledge - The typed knowledge-database leaf crate: the database, export, read-only, record and scope owners over the Knowledge.redb records."
+edition.workspace = true
+license.workspace = true
+name = "Knowledge"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Knowledge"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+# The one error enum and result alias the database and record readers refuse with.
+Generator = { workspace = true }
+Identity = { workspace = true }
+Tabular = { workspace = true }
+
+# --- External crates ---
+redb = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

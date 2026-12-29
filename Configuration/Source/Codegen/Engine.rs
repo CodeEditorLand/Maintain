@@ -2,8 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the shared codegen children `All`, `Contract`,
+//! - `Schema index`: declares the shared codegen dispatch children `All`,
 //!   `Reconcile`, `Run` and `Verb`; owns no definition.
+//! - The contract generator lives in the lower `Codegen` crate's
+//!   `Engine::Contract`; consumers import it through
+//!   `::Codegen::Engine::Contract`.
 //! - The write effect (`Emit`), the output lines (`Show`) and the TypeScript
 //!   table template (`Table`) live in the lower `Generator` crate's
 //!   `Codegen::Engine`; consumers import them through
@@ -19,8 +22,6 @@
 //! Schema index: `Engine` declares the shared codegen support modules.
 
 pub mod All;
-
-pub mod Contract;
 
 pub mod Reconcile;
 

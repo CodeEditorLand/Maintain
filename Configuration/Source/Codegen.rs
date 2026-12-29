@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the codegen categories `Engine`, `Generator` and
-//!   `Output`, and the top-level product and IPC mirror children `Product` and
-//!   `Sync`; owns no definition.
+//! - `Schema index`: declares the codegen dispatch category `Engine`; owns no
+//!   definition.
+//! - The generator contexts (`Generator`, `Output`, `Product`, `Sync` and
+//!   `Engine::Contract`) live in the lower `Codegen` crate and are reached
+//!   through `::Codegen::<Path>`.
 //!
 //! ## Limits
 //!
@@ -16,11 +18,3 @@
 //! Schema index: `Codegen` declares the codegen context of the crate.
 
 pub mod Engine;
-
-pub mod Generator;
-
-pub mod Output;
-
-pub mod Product;
-
-pub mod Sync;

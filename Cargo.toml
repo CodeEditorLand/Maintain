@@ -51,6 +51,7 @@ TestStage = []
 
 [dependencies]
 # --- Workspace crates ---
+Codegen = { workspace = true }
 Composite = { workspace = true }
 Common = { workspace = true }
 # The build-time TypeScript template compiler: folds and validates a `.ts`
@@ -68,6 +69,7 @@ Eliminate = { workspace = true }
 # telemetry share the same tab grammar.
 Evidential = { workspace = true }
 Factory = { workspace = true }
+FeatureCore = { workspace = true }
 Generator = { workspace = true }
 # Maintain's own proc macros: the closed Console command grammar and the Element
 # template registry. One consumer, so they live with Maintain.
@@ -79,6 +81,7 @@ Identity = { workspace = true }
 # The typed construction exchange between an Element build and Maintain: the
 # request, reply and record shapes `Query::Exchange` reads and writes.
 Intake = { workspace = true, optional = true }
+Knowledge = { workspace = true }
 # The common library below every substrate: the fixpoint driver that drives
 # Knowledge::Round.
 Kernel = { workspace = true }

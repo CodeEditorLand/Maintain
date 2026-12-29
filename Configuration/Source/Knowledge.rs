@@ -7,15 +7,15 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Database`, `Export`, `Identity`,
-//!   `Ask`, `Claim`, `Dispatch`, `Duplicate`, `Ingest`, `Publish`, `Round`,
-//!   `Placement`, `Pages`, `Workaround`, `ReadOnly`, `Reader`, `Reconcile`,
-//!   `Record` and `Scope` own the records and operations.
+//! - Nothing at this level: declaration file; `Identity`, `Ask`, `Claim`,
+//!   `Dispatch`, `Duplicate`, `Ingest`, `Publish`, `Round`, `Placement`,
+//!   `Pages`, `Workaround`, `Reader` and `Reconcile` own the records and
+//!   operations. The lower database, export, read-only, record and scope
+//!   owners live in the `Knowledge` crate (`::Knowledge::<Child>`).
 //!
 //! ## Categories
 //!
-//! - `Store` groups `Database`, `Export`, `Identity`, `ReadOnly`, `Reader`,
-//!   `Reconcile`, `Record` and `Scope`.
+//! - `Store` groups `Identity`, `Reader` and `Reconcile`.
 //! - `Flow` groups `Ask`, `Claim`, `Dispatch`, `Duplicate`, `Ingest` and
 //!   `Publish`.
 //! - `Cycle` groups `Round`, `Placement`, `Pages` and `Workaround`.

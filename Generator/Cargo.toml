@@ -42,4 +42,5 @@ Syntactic = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }
+serde = { workspace = true }
 thiserror = { workspace = true }

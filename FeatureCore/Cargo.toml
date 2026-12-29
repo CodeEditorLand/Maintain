@@ -1,0 +1,29 @@
+# FeatureCore - the canonical feature and capability registry leaf of Maintain.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "FeatureCore - The canonical feature and capability registry leaf crate: the declared feature rows, capability rows and typed model every build/flavor and generator projects from."
+edition.workspace = true
+license.workspace = true
+name = "FeatureCore"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "FeatureCore"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+
+# --- External crates ---
+serde = { workspace = true }

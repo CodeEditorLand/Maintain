@@ -1,0 +1,136 @@
+//! # Codegen::Sync::Registry::SkyChannel::Render: render the Sky channel mirror as TypeScript
+//!
+//! ## Contract
+//!
+//! - `Fn(Found:&[Channel::Struct]) -> Type<String>`: render the
+//!   `SkyChannels.ts` template by filling its named slots through
+//!   `Render::Template::Fill` with a shared segment pool over the
+//!   `EmittedFrom` emitter paths, one path table of segment indices, the
+//!   channel name tuple and positional rows
+//!   (`[NameIndex, EmittedFromPathIndices, ListenedFromSky]`) decoded at load.
+//!   The exported `SkyChannelName` union, `SkyChannels` rows (names, emitter
+//!   paths, listener flag, order) and `SkyChannelCount` are unchanged; the
+//!   repeated path prefixes and per-row field names are no longer emitted.
+//! - `MUST` validate the rendered TypeScript with
+//!   `Generator::Codegen::Engine::Table::Validate`.
+//! - `MUST NOT` write; the caller owns the dry-run and write decision.
+
+/// Render the Sky channel mirror as TypeScript.
+pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
+	let mut Segments:Vec<String> = Vec::new();
+
+	let mut Segment_Index:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Paths:Vec<String> = Vec::new();
+
+	let mut Path_Index:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Names:Vec<String> = Vec::new();
+
+	let mut Name_Index:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Rows:Vec<String> = Vec::new();
+
+	for Each in Found {
+		let Name = Intern(&mut Names, &mut Name_Index, &Each.Name);
+
+		let mut Path_Ids:Vec<usize> = Vec::new();
+
+		for Path in &Each.EmittedFrom {
+			let Path_ID = match Path_Index.get(Path) {
+				Some(At) => *At,
+
+				None => {
+					let At = Paths.len();
+
+					let Segment_Ids:Vec<String> = Path
+						.split('/')
+						.map(|Segment| {
+							Intern(&mut Segments, &mut Segment_Index, Segment)
+								.to_string()
+						})
+						.collect();
+
+					Paths.push(format!("\t[{}],", Segment_Ids.join(", ")));
+
+					Path_Index.insert(Path.clone(), At);
+
+					At
+				},
+			};
+
+			Path_Ids.push(Path_ID);
+		}
+
+		Rows.push(format!(
+			"\t[{}, [{}], {}],",
+			Name,
+			Path_Ids
+				.iter()
+				.map(ToString::to_string)
+				.collect::<Vec<String>>()
+				.join(", "),
+			u8::from(Each.ListenedFromSky),
+		));
+	}
+
+	let Segment_Lines:Vec<String> =
+		Segments.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
+
+	let Name_Lines:Vec<String> =
+		Names.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
+
+	let Count = Found.len().to_string();
+
+	let Segments_Text = Segment_Lines.join("\n");
+
+	let Paths_Text = Paths.join("\n");
+
+	let Names_Text = Name_Lines.join("\n");
+
+	let Rows_Text = Rows.join("\n");
+
+	let Rendered = ::Generator::Render::Template::Fill(
+		super::Constants::Template::Const,
+		&[
+			("SEGMENTS", Segments_Text.as_str()),
+			("PATHS", Paths_Text.as_str()),
+			("NAMES", Names_Text.as_str()),
+			("ROWS", Rows_Text.as_str()),
+			("COUNT", Count.as_str()),
+		],
+	);
+
+	::Generator::Codegen::Engine::Table::Validate::Fn("SkyChannels", &Rendered)
+}
+
+/// Intern one string in the shared pool, returning its index.
+fn Intern(
+	Pool:&mut Vec<String>,
+
+	Index:&mut BTreeMap<String, usize>,
+
+	Text:&str,
+) -> usize {
+	if let Some(At) = Index.get(Text) {
+		return *At;
+	}
+
+	let At = Pool.len();
+
+	Pool.push(Text.to_string());
+
+	Index.insert(Text.to_string(), At);
+
+	At
+}
+
+/// Quote one string as a JSON/TypeScript string literal.
+fn Quote(Text:&str) -> String {
+	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
+}
+
+use std::collections::BTreeMap;
+
+use ::Derive::SkyChannel::Project::Channel;
+use ::Generator::Runtime::Error::Result::Type;

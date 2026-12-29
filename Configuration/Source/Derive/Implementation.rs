@@ -92,8 +92,6 @@ pub mod Declared;
 #[path = "Implementation/Parse.rs"]
 pub mod Parse;
 
-#[path = "Implementation/Path.rs"]
-
 #[path = "Implementation/Read.rs"]
 pub mod Read;
 

@@ -1,0 +1,154 @@
+//! # Codegen::Generator::Endpoint: project the fixed endpoint table to Rust and TypeScript
+//!
+//! ## Contract
+//!
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: validate
+//!   `Common::Endpoint::Table::Rows`, render the typed Rust projection
+//!   `Element/Common/Configuration/Source/Generated/Endpoint.rs`, render the
+//!   one TypeScript projection
+//!   `Element/Common/TypeScript/Generated/Endpoint.ts`, write each only when
+//!   its bytes differ and `DryRun` is false, and return whether any file
+//!   changed. Consumers import the TypeScript projection through
+//!   `@codeeditorland/common/Generated/Endpoint.js`.
+//! - `MUST` derive every output from `Common::Endpoint::Table::Rows` and
+//!   `Common::Endpoint::Validate::Fn` (mechanism: single table read and
+//!   validation call).
+//! - Refuses an invalid table or a write failure as `Enum::Manifest`.
+//!
+//! ## Limits
+//!
+//! - Does not bind or resolve ports at generation time;
+//!   `Common::Endpoint::Resolve` owns runtime override resolution.
+
+/// Emit the Rust and TypeScript endpoint constants.
+pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+	let Rows = Common::Endpoint::Table::Rows;
+
+	Common::Endpoint::Validate::Fn(Rows).map_err(|Cause| {
+		Enum::Manifest(format!("Endpoint table: {Cause:?}"))
+	})?;
+
+	let RustText = Render_Rust(Rows);
+
+	let TypeScriptText = Render_TypeScript(Rows);
+
+	let Producer = "Maintain Codegen Endpoint";
+
+	let mut Changed = Emit::Write::Fn(
+		&LandRoot
+			.join("Element/Common/Configuration/Source/Generated/Endpoint.rs"),
+		&RustText,
+		Producer,
+		DryRun,
+		None,
+	)?
+	.Changed;
+
+	Changed |= Emit::Write::Fn(
+		&LandRoot.join("Element/Common/TypeScript/Generated/Endpoint.ts"),
+		&TypeScriptText,
+		Producer,
+		DryRun,
+		None,
+	)?
+	.Changed;
+
+	Ok(Changed)
+}
+
+fn Render_Rust(Rows:&[Common::Endpoint::Row::Row]) -> String {
+	let mut Out = String::from(
+		"//! # Endpoint: generated fixed-endpoint constants\n//!\n//! Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`;\n//! consume through `Common::Generated::Endpoint`. Do not edit by hand.\n\n",
+	);
+
+	for Each in Rows {
+		Out.push_str(&format!(
+			"/// `{}` ({}) default port owned by {}.\npub const {}_DefaultPort:u16 = {};\n\n",
+			Each.Service, Each.Protocol, Each.Owner, Each.Service, Each.DefaultPort
+		));
+
+		Out.push_str(&format!(
+			"/// `{}` default loopback host.\npub const {}_DefaultHost:&str = {:?};\n\n",
+			Each.Service, Each.Service, Each.Host
+		));
+
+		Out.push_str(&format!(
+			"/// `{}` default loopback address (`host:port`).\npub const {}_DefaultAddress:&str = {:?};\n\n",
+			Each.Service,
+			Each.Service,
+			format!("{}:{}", Each.Host, Each.DefaultPort)
+		));
+
+		Out.push_str(&format!(
+			"/// `{}` loopback IPv6 address (`[::1]:port`).\npub const {}_LoopbackV6Address:&str = {:?};\n\n",
+			Each.Service,
+			Each.Service,
+			format!("[::1]:{}", Each.DefaultPort)
+		));
+
+		Out.push_str(&format!(
+			"/// `{}` primary environment override.\npub const {}_EnvironmentOverride:&str = {:?};\n\n",
+			Each.Service, Each.Service, Each.EnvironmentOverride
+		));
+	}
+
+	Out.push_str(&format!(
+		"/// Number of fixed endpoints.\npub const Count:usize = {};\n",
+		Rows.len()
+	));
+
+	Out
+}
+
+fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
+	let mut Out = String::from(
+		"/**\n * # Endpoint: generated fixed-endpoint constants\n *\n * Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`.\n * Do not edit by hand.\n */\n\nexport interface EndpointRow {\n\treadonly Service: string;\n\n\treadonly DefaultPort: number;\n\n\treadonly Host: string;\n\n\treadonly EnvironmentOverride: string;\n\n\treadonly Aliases: readonly string[];\n\n\treadonly Protocol: string;\n\n\treadonly Owner: string;\n}\n\nexport const Endpoints: readonly EndpointRow[] = [\n",
+	);
+
+	for Each in Rows {
+		let Aliases = Each
+			.Aliases
+			.iter()
+			.map(|Name| format!("{Name:?}"))
+			.collect::<Vec<_>>()
+			.join(", ");
+
+		Out.push_str(&format!(
+			"\t{{ Service: {:?}, DefaultPort: {}, Host: {:?}, EnvironmentOverride: {:?}, Aliases: [{}], Protocol: {:?}, Owner: {:?} }},\n",
+			Each.Service,
+			Each.DefaultPort,
+			Each.Host,
+			Each.EnvironmentOverride,
+			Aliases,
+			Each.Protocol,
+			Each.Owner
+		));
+	}
+
+	Out.push_str("];\n\n");
+
+	for Each in Rows {
+		Out.push_str(&format!(
+			"export const {}_DefaultPort = {};\n\nexport const {}_DefaultHost = {:?};\n\nexport const {}_DefaultAddress = {:?};\n\nexport const {}_LoopbackV6Address = {:?};\n\nexport const {}_EnvironmentOverride = {:?};\n\n",
+			Each.Service,
+			Each.DefaultPort,
+			Each.Service,
+			Each.Host,
+			Each.Service,
+			format!("{}:{}", Each.Host, Each.DefaultPort),
+			Each.Service,
+			format!("[::1]:{}", Each.DefaultPort),
+			Each.Service,
+			Each.EnvironmentOverride
+		));
+	}
+
+	Out.push_str("const Find = (Service: string): EndpointRow => {\n\tconst Row = Endpoints.find((Each) => Each.Service === Service);\n\n\tif (Row === undefined) {\n\t\tthrow new Error(`Endpoint:Unknown:${Service}`);\n\t}\n\n\treturn Row;\n};\n\nexport const EndpointDefaultPort = (Service: string): number =>\n\tFind(Service).DefaultPort;\n\nexport const EndpointEnvironmentOverride = (Service: string): string =>\n\tFind(Service).EnvironmentOverride;\n");
+
+	Out
+}
+
+use std::path::Path;
+
+use ::Generator::Codegen::Engine::Emit;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
