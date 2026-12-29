@@ -55,7 +55,7 @@ fn Fn() {
 	let Outputs:usize =
 		Ledger.Generators.iter().map(|Each| Each.Outputs.len()).sum();
 
-	assert_eq!(Outputs, 113, "ledger declares 113 outputs");
+	assert_eq!(Outputs, 114, "ledger declares 114 outputs");
 
 	let Registered:usize = Ledger
 		.Generators
@@ -158,8 +158,8 @@ fn Fn() {
 
 	assert_eq!(
 		Ledger.Artifacts.len(),
-		41,
-		"ledger declares forty-one artifact families outside the generator scans"
+		40,
+		"ledger declares forty artifact families outside the generator scans"
 	);
 
 	assert_eq!(

@@ -24,10 +24,9 @@
 //! - `Validators`: every `Validate::Registry::All` checker with its runner.
 //! - `Cli_Verbs`: the registry-backed CLI verbs derived from `Codegen`,
 //!   `Derivations` and the `Verb` of each derivation row.
-//! - `Generation_JSON()`: the canonical `Land.Generation/1` projection rendered
-//!   from these rows for external/report consumers; `Ledger_Findings(Root)`
-//!   fails on any missing, duplicate, unexpected or drifted row/section between
-//!   the published `DerivedGenerationRegistry` rows and these tables.
+//! - `Ledger_Findings(Root)`: fails on any missing, duplicate, unexpected or
+//!   drifted row/section between the published `DerivedGenerationRegistry`
+//!   rows and these typed tables (no JSON round-trip).
 //! - `Validate()`: structural and cross-table checks (duplicates, empty
 //!   columns, policy vs outputs, certificate in outputs, codegen verb links,
 //!   operation/enum order, gate resolution, behavior domain id/version).
@@ -718,6 +717,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
+				"Element/Sky/Source/Function/Sky/Bridge/Services.Registry.ts",
 				"Element/Common/Configuration/Source/Generated/ServiceRegistry.rs",
 			],
 
@@ -2505,7 +2505,6 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Common/Configuration/Source/Generated/NLS/Locales.rs",
 					"Element/Sky/Source/Generated/NLS/PackageBundles.ts",
 					"Element/Sky/Source/Generated/NLS/Locales.ts",
-					"Element/Common/Configuration/Source/Generated/NLS.rs",
 				],
 
 				Regen:"cargo run -q -p Maintain -- Derivations Emit --Only tools.nls",
@@ -3350,39 +3349,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				],
 
 				Regen:"cargo build -p Common",
-
-				Policy:"CheckedIn",
-
-				Certificate_Policy:"GateOnly",
-
-				Gate:"ownership",
-			},
-		},
-		Extra_Artifact {
-			Order:27,
-
-			Ledger:Ledger_Row {
-				ID:"Common.Generated.Modules",
-
-				Domain:"Common",
-
-				Producer:"Common Generated Modules",
-
-				Source:"Element/Common/Configuration/Source/Generated.rs",
-
-				Version:"1",
-
-				Schema:"Land.Common.Generated/1",
-
-				Certificate:"",
-
-				Inputs:&["Element/Common/Configuration/Source/Generated.rs"],
-
-				Outputs:&[
-					"Element/Common/Configuration/Source/Generated/NLS.rs",
-				],
-
-				Regen:"cargo run -q -p Maintain -- Ownership",
 
 				Policy:"CheckedIn",
 
@@ -4936,53 +4902,6 @@ pub fn Ledger_Value(Row:&Ledger_Row) -> serde_json::Value {
 	})
 }
 
-/// The canonical `Land.Generation/1` ledger rendered from the registry rows.
-pub fn Generation_JSON() -> serde_json::Value {
-	let mut Artifacts:Vec<(u8, &Ledger_Row)> = Vec::new();
-
-	for Each in Derivations() {
-		if Each.Section == Section::Artifacts {
-			if let Some(Order) = Each.Artifact_Order {
-				Artifacts.push((Order, &Each.Ledger));
-			}
-		}
-	}
-
-	for Each in Other_Artifacts() {
-		Artifacts.push((Each.Order, &Each.Ledger));
-	}
-
-	Artifacts.sort_by_key(|(Order, _)| *Order);
-
-	serde_json::json!({
-		"Artifacts":Artifacts
-			.into_iter()
-			.map(|(_, Row)| Ledger_Value(Row))
-			.collect::<Vec<_>>(),
-		"Findings":Findings()
-			.iter()
-			.map(|Row| serde_json::json!({
-				"Detail":Row.Detail,
-				"ID":Row.ID,
-				"Mode":Row.Mode,
-				"Writers":Strings(Row.Writers),
-			}))
-			.collect::<Vec<_>>(),
-		"Generators":Generators().iter().map(Generator_Value).collect::<Vec<_>>(),
-		"Overlaps":Strings(Overlaps()),
-		"Owners":Owners()
-			.iter()
-			.map(|Row| serde_json::json!({
-				"Name":Row.Name,
-				"Provides":Strings(Row.Provides),
-				"Root":Row.Root,
-			}))
-			.collect::<Vec<_>>(),
-		"Schema":Generation_Schema,
-		"SpliceAllow":Strings(Splice_Allow()),
-	})
-}
-
 fn Push(
 	Findings:&mut Vec<Finding>,
 
@@ -5178,7 +5097,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 			"LedgerSectionDrift",
 			String::from(
 				"generation ledger section `Schema` differs from \
-				 Registry::Generation_JSON()",
+				 Registry::Generation_Schema",
 			),
 			None,
 		);
@@ -5205,7 +5124,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 			"LedgerSectionDrift",
 			String::from(
 				"generation ledger section `Owners` differs from \
-				 Registry::Generation_JSON()",
+				 Registry::Owners()",
 			),
 			None,
 		);
@@ -5235,7 +5154,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 			"LedgerSectionDrift",
 			String::from(
 				"generation ledger section `Findings` differs from \
-				 Registry::Generation_JSON()",
+				 Registry::Findings()",
 			),
 			None,
 		);
@@ -5250,7 +5169,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 			"LedgerSectionDrift",
 			String::from(
 				"generation ledger section `Overlaps` differs from \
-				 Registry::Generation_JSON()",
+				 Registry::Overlaps()",
 			),
 			None,
 		);
@@ -5265,7 +5184,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 			"LedgerSectionDrift",
 			String::from(
 				"generation ledger section `SpliceAllow` differs from \
-				 Registry::Generation_JSON()",
+				 Registry::Splice_Allow()",
 			),
 			None,
 		);

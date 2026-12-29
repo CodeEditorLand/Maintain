@@ -208,7 +208,7 @@ cannot be added to the parser and forgotten.
     the contract module index; classification Mapped 22 / Pending 61 / Allow
     26 = 109 [Mountain][Mountain] ⛰️ serde derive sites). The generator registry
     is the typed `Registry` tables in `Configuration/Source/Registry.rs` plus
-    `Configuration/Source/Registry/` (36 generators, 113 outputs owned by
+    `Configuration/Source/Registry/` (36 generators, 114 outputs owned by
     [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
     [Common][Common] 🧑🏻‍🏭); the typed ledger view is `Registry::Ledger::Fn()`,
     and `Registry::Projection::Publish` publishes the

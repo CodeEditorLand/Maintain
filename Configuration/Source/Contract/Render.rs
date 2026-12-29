@@ -237,12 +237,7 @@ fn Contract_Names(Types:&[Type_Def]) -> Vec<String> {
 
 /// Typed provenance identity of the generated cross-language contract.
 pub fn Generator() -> Hosted::Provenance::Emit::Generator {
-	Hosted::Provenance::Emit::Generator::New(
-		"Maintain Contract CrossLanguage",
-		"cross-language/1",
-		"Maintain.Contract.CrossLanguage",
-		"cargo run -q -p Maintain -- Contract",
-	)
+	crate::Derivation::DTO::Provenance_Generator()
 }
 
 /// Render the TypeScript contract module.
@@ -890,12 +885,20 @@ pub fn Rust(Output:&Output) -> String {
 
 	Line(
 		&mut Out,
-		"//!   `Maintain Contract CrossLanguage` (`Maintain.Contract.CrossLanguage`, `cross-language/1`);",
+		&format!(
+			"//!   `{}` (`{}`, `{}`);",
+			crate::Derivation::DTO::Producer,
+			crate::Derivation::DTO::Domain_ID,
+			crate::Derivation::DTO::Domain_Version
+		),
 	);
 
 	Line(
 		&mut Out,
-		"//!   `MUST NOT` be edited by hand. Regen: `cargo run -q -p Maintain -- Contract`.",
+		&format!(
+			"//!   `MUST NOT` be edited by hand. Regen: `{}`.",
+			crate::Derivation::DTO::Regen
+		),
 	);
 
 	Line(

@@ -84,7 +84,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 
 	Artifacts.sort_by_key(|(Order, _)| *Order);
 
-	for (Order, Value) in Artifacts.iter().enumerate() {
+	for (Order, (_, Value)) in Artifacts.iter().enumerate() {
 		Out.push(Row(
 			&format!("Artifact/{}", Value.ID),
 			vec![

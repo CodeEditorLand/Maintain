@@ -27,8 +27,8 @@
 //!   matches any hit is reported as `Info` so the row shrinks; a row with no
 //!   remaining lines must be deleted. Never add a row to hide a new site.
 //! - `MUST` report every new hit, not stop at the first.
-//! - Registration (`Validate/Check.rs`, `Registry::Validators`) is reported by
-//!   the owning lane; this module only exposes `Run`.
+//! - Registered in `Validate/Check.rs` and `Registry::Validators` and covered
+//!   by the validator count pin in `Test/Derivation/Registration.rs`.
 //!
 //! ## Limits
 //!

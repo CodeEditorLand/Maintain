@@ -20,9 +20,9 @@
 //!   count, and the generated runtime gateway rows in
 //!   `Element/Rest/Configuration/Generated/ContributionRegistry.rs` must carry
 //!   unique `ID` values.
-//! - `MUST` report every fault; registration (`Validate/Check.rs`,
-//!   `Registry::Validators`, `Test/Derivation/Registration.rs` pin) is reported
-//!   by the owning lane; this module only exposes `Run`.
+//! - `MUST` report every fault; it is registered in `Validate/Check.rs` and
+//!   `Registry::Validators` and covered by the validator count pin in
+//!   `Test/Derivation/Registration.rs`.
 //!
 //! ## Limits
 //!
