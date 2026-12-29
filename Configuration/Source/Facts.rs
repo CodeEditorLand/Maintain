@@ -63,11 +63,3 @@ pub const Source_Tables:&[&str] =
 
 /// Store-backed fact table checked only by the deep check (large table).
 pub const Deep_Tables:&[&str] = &["schemas"];
-
-/// The exact command to regenerate facts with the existing Rest generator.
-pub fn Regen_Instruction() -> String {
-	String::from(
-		"cargo build -p Rest --bin Rest; then run `Maintain Facts` (or \
-		 `Rest.exe Fact` with working directory Element/Rest)",
-	)
-}

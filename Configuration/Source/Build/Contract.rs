@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - Declares the argument set, the decision row, the bundle environment, the
-//!   failure enum, the fact reader, the fallback literals, the manifest and the
-//!   target platform.
+//!   failure enum, the fallback literals, the manifest and the target platform.
 //! - `MUST` each child own its definition and invariant.
 //!
 //! ## Limits
@@ -19,7 +18,6 @@ pub mod Environment;
 
 pub mod Error;
 
-pub mod Fact;
 
 pub mod Fallback;
 

@@ -4,8 +4,9 @@
 //!
 //! - Declares the support modules every Maintain generator writes through:
 //!   `Runtime::Error` (the one error enum and `Result::Type`),
-//!   `Codegen::Engine::{Emit, Show, Table}`, `Codegen::Output::Eliminated`
-//!   and `TypeCheck`.
+//!   `Codegen::Engine::{Emit, Show, Table}`, `Codegen::Output::Eliminated`,
+//!   `TypeCheck`, `Render::Template`, `Fact::{Read, Legacy, Regen_Instruction}`
+//!   and `Stage` (the stage telemetry and derived-row digest bridge).
 //! - `MUST` keep every support module reachable from `Maintain` through the
 //!   external crate path (`::Generator::<Path>`); Maintain owns dispatch,
 //!   registry rows, CLI verbs, gates and the generator bodies.
@@ -45,6 +46,12 @@ pub mod Lexeme;
 
 pub mod Codegen;
 
+pub mod Fact;
+
+pub mod Render;
+
 pub mod Runtime;
+
+pub mod Stage;
 
 pub mod TypeCheck;

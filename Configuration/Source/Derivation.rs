@@ -32,8 +32,6 @@ pub mod Conformance;
 
 pub mod DTO;
 
-pub mod FactKeys;
-
 pub mod KnowledgeDCE;
 
 pub mod ReactorDescriptors;

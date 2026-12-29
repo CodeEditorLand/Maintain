@@ -1,0 +1,42 @@
+# Runtime - the shared process, pool and root runtime leaf of Maintain.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Runtime 🧭 - The shared runtime leaf crate: the process seam, bounded ordered and blocking pools, the Land root resolver, the POSIX shell environment, the directory walk, the report vocabulary and the generated-file project write."
+edition.workspace = true
+license.workspace = true
+name = "Runtime"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Runtime"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+# The shared error enum and result alias every runtime module returns.
+Generator = { workspace = true }
+# The environment, execution, file, digest and process owners every runtime leaf delegates to.
+Hosted = { workspace = true }
+# The telemetry record vocabulary the report leaves print.
+Evidential = { workspace = true }
+# The phase and outcome report shapes the report leaves carry.
+Pulse = { workspace = true }
+# The local `M!` lexeme name resolved against the shared Factory lexicon.
+Lexeme = { workspace = true }
+
+# --- External crates ---
+crossbeam-deque = { workspace = true }
+dunce = { workspace = true }
+rayon = { workspace = true }
+tokio = { workspace = true }

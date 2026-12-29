@@ -27,6 +27,8 @@ path = "Source/Library.rs"
 # The build-time TypeScript template compiler: folds and validates `Table.ts`
 # into the table renderer.
 Compile = { workspace = true }
+# The shared Console telemetry pipe the stage bridge forwards records to.
+Console = { workspace = true }
 # The single-use inliner the codegen write stage hands every generated text.
 Eliminate = { workspace = true }
 # The provenance, derivation and changed-write builders the emit path stamps.

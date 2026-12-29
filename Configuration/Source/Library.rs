@@ -139,23 +139,17 @@ pub mod Registry;
 
 pub mod Release;
 
-pub mod Render;
-
 pub mod Repository;
 
 pub mod Resolve;
 
 pub mod Run;
 
-pub mod Runtime;
-
 pub mod Script;
 
 pub mod Serve;
 
 pub mod ServiceGraph;
-
-pub mod Stage;
 
 pub mod StateAuthority;
 

@@ -2,21 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the projection contexts that stay in Maintain:
-//!   `FactKeys`, `Implementation`, `Reverse`, `Run`, `Runtime`, `Track` and
-//!   `Transport`. The self-contained contexts `Channel`, `Command`, `Diff`,
-//!   `Discard`, `DTO`, `Editor`, `Define`, `Handler`, `IPC`, `Provider`,
-//!   `Registration`, `Relay`, `SkyChannel`, `Stub` and `Table` live in the
-//!   `Derive` leaf crate (`Element/Maintain/Derive`) and are consumed as
-//!   `::Derive::<Child>`.
+//! - `Schema index`: declares the one projection context that stays in
+//!   Maintain: `Implementation` (the implementation-state derivation, which
+//!   depends on Maintain's generation registry and provenance digest owners).
+//!   The self-contained contexts `Channel`, `Command`, `Diff`, `Discard`,
+//!   `DTO`, `Editor`, `Define`, `FactKeys`, `Handler`, `IPC`, `Provider`,
+//!   `Registration`, `Relay`, `Reverse`, `Run`, `Runtime`, `SkyChannel`,
+//!   `Stub`, `Table`, `Track` and `Transport` live in the `Derive` leaf crate
+//!   (`Element/Maintain/Derive`) and are consumed as `::Derive::<Child>`.
 //! - `MUST` every projection hand over owned facts that outlive the parse;
 //!   `::Derive::Editor::Parse` owns the OXC arena for one call.
-//! - Declares four category routers and re-exports each so `Derive::<Child>`
-//!   keeps naming every remaining projection context directly:
-//!   - `Wire`: `Reverse` and `Transport`.
-//!   - `Analysis`: `Track`.
-//!   - `Projection`: `Implementation`.
-//!   - `Lifecycle`: `Run` and `Runtime`.
 //!
 //! ## Limits
 //!
@@ -27,17 +22,4 @@
 //!
 //! Schema index: `Derive` declares the projection context of the crate.
 
-pub mod Wire;
-
-pub mod Analysis;
-
-pub mod Projection;
-
-pub mod Lifecycle;
-
-pub mod FactKeys;
-
-pub use Wire::*;
-pub use Analysis::*;
-pub use Projection::*;
-pub use Lifecycle::*;
+pub mod Implementation;
