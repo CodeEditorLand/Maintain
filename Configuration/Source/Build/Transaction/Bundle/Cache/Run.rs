@@ -57,8 +57,10 @@ impl Context {
 		let Workspace = Hosted::File::Workspace_Root::Fn(Root)
 			.unwrap_or_else(|| Root.to_path_buf());
 
-		let Dir = match std::env::var("LAND_REACTOR_BUNDLE_CACHE") {
-			Ok(Explicit) if !Explicit.trim().is_empty() => {
+		let Dir = match Hosted::Environment::Read::String(
+			"LAND_REACTOR_BUNDLE_CACHE",
+		) {
+			Some(Explicit) if !Explicit.trim().is_empty() => {
 				let Given = PathBuf::from(Explicit.trim());
 
 				if Given.is_absolute() { Given } else { Workspace.join(Given) }
@@ -72,16 +74,16 @@ impl Context {
 
 			Workspace,
 
-			Temp_Grace:std::env::var(
+			Temp_Grace:Hosted::Environment::Read::String(
 				"LAND_REACTOR_BUNDLE_CACHE_TEMP_GRACE_SECS",
 			)
-			.ok()
 			.and_then(|Value| Value.trim().parse::<u64>().ok())
 			.map(Duration::from_secs)
 			.unwrap_or_else(|| Duration::from_secs(DEFAULT_TEMP_GRACE_SECS)),
 
-			Max_Records:std::env::var("LAND_REACTOR_BUNDLE_CACHE_MAX_RECORDS")
-				.ok()
+			Max_Records:Hosted::Environment::Read::String(
+				"LAND_REACTOR_BUNDLE_CACHE_MAX_RECORDS",
+			)
 				.and_then(|Value| Value.trim().parse::<usize>().ok())
 				.unwrap_or(DEFAULT_MAX_RECORDS),
 

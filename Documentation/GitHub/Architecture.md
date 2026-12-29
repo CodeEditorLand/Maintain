@@ -190,9 +190,10 @@ enum exhaustively and hands each arm to its handler.
   `--Dependency` and repeatable `--Env KEY=VALUE` override the resolved profile;
   `--Verbose` prints every resolved value and `--MergeEnv` controls merging the
   shell environment
-- A real build takes the per-tree advisory lock at `Target/Build.lock`; a second
-  live build is refused with the owner pid, and a stale lock is recovered when
-  the OS releases it
+- A real build takes the per-tree advisory lock at `Target/Build.lock` and the
+  shared-cache build lease at `<Hosted::Cache::Shared::Root>/Build.lock`; a
+  second live build in any worktree of the checkout is refused with the owner
+  pid, and a stale lock is recovered when the OS releases it
 - `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`),
   compiles [`Wind`][Wind] 🍃 first, compiles [`Cocoon`][Cocoon] 🦋 when the
   route spawns the extension host, and starts the child build through the

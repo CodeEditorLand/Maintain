@@ -6,6 +6,10 @@
 pub enum __LAND_TEMPLATE_ENUM_NAME__ {
 __LAND_TEMPLATE_VARIANTS__}
 
+/// Canonical wire strings of `__LAND_TEMPLATE_ENUM_NAME__` in enum order.
+const __LAND_TEMPLATE_WIRES_CONST__:&[&str] = &[
+__LAND_TEMPLATE_WIRES__];
+
 impl __LAND_TEMPLATE_ENUM_NAME__ {
 	/// Every __LAND_TEMPLATE_LABEL__ command wire in canonical ascending order.
 	pub const ALL:&'static [__LAND_TEMPLATE_ENUM_NAME__] = &[
@@ -16,8 +20,7 @@ __LAND_TEMPLATE_ALL__	];
 
 	/// The canonical wire string of this command.
 	pub const fn As_Str(self) -> &'static str {
-		match self {
-__LAND_TEMPLATE_AS_STR_ARMS__		}
+		__LAND_TEMPLATE_WIRES_CONST__[self as usize]
 	}
 
 	/// Parse one exact wire string back to its command.
@@ -26,10 +29,37 @@ __LAND_TEMPLATE_AS_STR_ARMS__		}
 	}
 }
 
+/// Shared string pool for the `__LAND_TEMPLATE_ROWS_NAME__` variant and channel cells.
+const __LAND_TEMPLATE_ROW_POOL_NAME__:&[&str] = &[
+__LAND_TEMPLATE_ROW_STRINGS__];
+
+const __LAND_TEMPLATE_ROW_VARIANT_NAME__:&[u16] = &[
+__LAND_TEMPLATE_ROW_VARIANT__];
+
+const __LAND_TEMPLATE_ROW_CHANNEL_NAME__:&[u16] = &[
+__LAND_TEMPLATE_ROW_CHANNEL__];
+
+const fn __LAND_TEMPLATE_BUILD_NAME__() -> [(&'static str, &'static str, &'static str); __LAND_TEMPLATE_ROW_COUNT__] {
+	let mut Out:[(&'static str, &'static str, &'static str); __LAND_TEMPLATE_ROW_COUNT__] = [("", "", ""); __LAND_TEMPLATE_ROW_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < __LAND_TEMPLATE_ROW_COUNT__ {
+		Out[Index] = (
+			Text(__LAND_TEMPLATE_ROW_POOL_NAME__, __LAND_TEMPLATE_ROW_VARIANT_NAME__, Index),
+			Text(__LAND_TEMPLATE_ROW_POOL_NAME__, __LAND_TEMPLATE_ROW_CHANNEL_NAME__, Index),
+			__LAND_TEMPLATE_WIRES_CONST__[Index],
+		);
+
+		Index += 1;
+	}
+
+	Out
+}
+
 /// Descriptor rows of `__LAND_TEMPLATE_TABLE_NAME__`: `(variant, channel, wire)` in canonical
 /// ascending wire order.
-pub const __LAND_TEMPLATE_ROWS_NAME__:&[(&str, &str, &str)] = &[
-__LAND_TEMPLATE_ROWS__];
+pub const __LAND_TEMPLATE_ROWS_NAME__:&[(&str, &str, &str)] = &__LAND_TEMPLATE_BUILD_NAME__();
 
 const _: () = assert!(Valid(__LAND_TEMPLATE_ROWS_NAME__));
 
@@ -44,4 +74,3 @@ impl __LAND_TEMPLATE_IMPL_PATH__ {
 __LAND_TEMPLATE_WIRE_ARMS__		}
 	}
 }
-

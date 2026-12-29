@@ -68,3 +68,8 @@ const fn Ascending(Left:&str, Right:&str) -> bool {
 	Left.len() < Right.len()
 }
 
+
+/// Read one pooled string cell by row index.
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}

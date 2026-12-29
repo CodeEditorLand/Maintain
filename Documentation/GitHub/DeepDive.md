@@ -160,9 +160,10 @@ named arm; a new verb cannot be parsed and then forgotten.
   `ShowProfile`, `ValidateProfile`, `Resolve` and `Plan`, then handles
   `--Variant` or `--Flavor` before `--Profile`; `Build`, `ShowProfile`,
   `Resolve` and `Plan` resolve through `Build::Resolution::Plan`
-- A real build takes the advisory lock at `Target/Build.lock`; a second live
-  build is refused with the owner pid, and a stale lock is recovered when the OS
-  releases it
+- A real build takes the advisory lock at `Target/Build.lock` and the
+  shared-cache build lease at `<Hosted::Cache::Shared::Root>/Build.lock`; a
+  second live build in any worktree of the checkout is refused with the owner
+  pid, and a stale lock is recovered when the OS releases it
 - `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`),
   compiles [`Wind`][Wind] 🍃 first, compiles [`Cocoon`][Cocoon] 🦋 when the
   route spawns the extension host, and starts the child build through the

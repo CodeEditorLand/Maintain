@@ -66,7 +66,9 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   aliases); `Maintain Build --Variant <name>` builds one shell variant.
   `--Flavor` selects overlays (`RustOnly`, `NodeFirst`, `Full`, `Bundled`,
   `Reactor`) joined by `+`; `Reactor` enables the opt-in Reactor/Proactor core
-  and selects the `reactor` icon. A real build takes `Target/Build.lock`, runs
+  and selects the `reactor` icon. A real build takes `Target/Build.lock` and
+  the shared-cache build lease at `<Hosted::Cache::Shared::Root>/Build.lock`,
+  runs
   `Codegen::Sync` before `Prepare`, compiles [Wind][Wind] 🍃 first, compiles
   [Cocoon][Cocoon] 🦋 when the route spawns the extension host, and starts the
   child build through the environment passthrough verb. Build subcommands are
@@ -128,7 +130,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Configuration/Source/Boundary.rs`                                  | Maintenance-plane boundary gate                                        |
 | `Configuration/Source/Build/Contract/Target/Supported.rs`           | Four supported release platforms                                       |
 | `Configuration/Source/Build/Contract/Target/Current.rs`             | Compile-time host platform                                             |
-| `Configuration/Source/Build/Transaction/Lock.rs`                    | `Target/Build.lock` advisory build lock                                |
+| `Configuration/Source/Build/Transaction/Lock.rs`                    | `Target/Build.lock` advisory build lock + shared-cache build lease     |
 | `Configuration/Source/CLI/Build/Argument.rs`                        | Build argument set                                                     |
 | `Configuration/Source/Build/Resolution/Variant.rs`                  | Shell variant and flavor resolution                                    |
 | `Configuration/Source/Registry.rs`                                  | Typed generator/derivation/gate/validator registry                     |

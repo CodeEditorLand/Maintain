@@ -68,6 +68,10 @@ struct Table_Spec {
 
 	Rows_Name:&'static str,
 
+	Wires_Name:&'static str,
+
+	Build_Name:&'static str,
+
 	Impl_Path:&'static str,
 
 	Feature:&'static str,
@@ -84,6 +88,10 @@ const Specs:[Table_Spec; 2] = [
 
 		Rows_Name:"FILE_ROWS",
 
+		Wires_Name:"FILE_WIRES",
+
+		Build_Name:"Build_File_Rows",
+
 		Impl_Path:"crate::IPC::ReactorCommands::Command::Enum",
 
 		Feature:"ReactorCommands",
@@ -96,6 +104,10 @@ const Specs:[Table_Spec; 2] = [
 		Enum_Name:"DomainCommand",
 
 		Rows_Name:"DOMAIN_ROWS",
+
+		Wires_Name:"DOMAIN_WIRES",
+
+		Build_Name:"Build_Domain_Rows",
 
 		Impl_Path:"crate::IPC::ReactorDomainCommands::Command::Enum",
 
@@ -139,27 +151,31 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 
 	let Count = Table.Rows.len().to_string();
 
-	let mut As_Str_Arms = String::new();
+	let mut Wires = String::new();
 
 	for Row in &Table.Rows {
-		let Wire = Rust_Str(&Row.Wire);
-
-		As_Str_Arms.push_str(&crate::Render::Template::Fill(
-			include_str!("Render/As_Str_Arm.template"),
-			&[("VARIANT", Row.Variant.as_str()), ("WIRE", Wire.as_str())],
-		));
+		Wires.push_str(&format!("\t{},\n", Rust_Str(&Row.Wire)));
 	}
 
-	let mut Rows = String::new();
+	let mut Pool:Vec<&str> = Vec::new();
+
+	let mut Variant_Column:Vec<u16> = Vec::new();
+
+	let mut Channel_Column:Vec<u16> = Vec::new();
 
 	for Row in &Table.Rows {
-		Rows.push_str(&format!(
-			"\t({}, {}, {}),\n",
-			Rust_Str(&Row.Variant),
-			Rust_Str(&Row.Channel),
-			Rust_Str(&Row.Wire)
-		));
+		Variant_Column.push(Intern(&mut Pool, &Row.Variant));
+
+		Channel_Column.push(Intern(&mut Pool, &Row.Channel));
 	}
+
+	let mut Row_Strings = String::new();
+
+	for Value in &Pool {
+		Row_Strings.push_str(&format!("\t{},\n", Rust_Str(Value)));
+	}
+
+	let Row_Count = Table.Rows.len().to_string();
 
 	let mut Wire_Arms = String::new();
 
@@ -189,14 +205,46 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 			("IMPL_PATH", Spec.Impl_Path),
 			("ENUM_NAME", Enum_Name),
 			("ROWS_NAME", Rows_Name),
+			("WIRES_CONST", Spec.Wires_Name),
+			("WIRES", Wires.as_str()),
+			("BUILD_NAME", Spec.Build_Name),
+			("ROW_COUNT", Row_Count.as_str()),
+			("ROW_POOL_NAME", format!("{Rows_Name}_STRINGS").as_str()),
+			("ROW_VARIANT_NAME", format!("{Rows_Name}_VARIANT").as_str()),
+			("ROW_CHANNEL_NAME", format!("{Rows_Name}_CHANNEL").as_str()),
+			("ROW_STRINGS", Row_Strings.as_str()),
+			("ROW_VARIANT", &Column_Text(&Variant_Column)),
+			("ROW_CHANNEL", &Column_Text(&Channel_Column)),
 			("VARIANTS", Variants.as_str()),
 			("ALL", All.as_str()),
 			("COUNT", Count.as_str()),
-			("AS_STR_ARMS", As_Str_Arms.as_str()),
-			("ROWS", Rows.as_str()),
 			("WIRE_ARMS", Wire_Arms.as_str()),
 		],
 	));
+}
+
+/// Intern one string into the table pool and return its `u16` index.
+fn Intern(Pool:&mut Vec<&str>, Value:&str) -> u16 {
+	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
+		return Index as u16;
+	}
+
+	Pool.push(Value);
+
+	(Pool.len() - 1) as u16
+}
+
+/// Format one `u16` column, sixteen values per line.
+fn Column_Text(Values:&[u16]) -> String {
+	let mut Out = String::new();
+
+	for Chunk in Values.chunks(16) {
+		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+
+		Out.push_str(&format!("\t{},\n", Line.join(", ")));
+	}
+
+	Out
 }
 
 /// Render the generated Rust command-wire module.

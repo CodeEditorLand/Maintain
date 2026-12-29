@@ -11,8 +11,8 @@ use ::Generator::Runtime::Error::Enum;
 use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Runtime::{
-	Command,
-	Pool,
-},
+		Command,
+		Pool,
+	},
 	Update::Inventory::Require::{Kind, Package, Status, Struct},
 };

@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Read a `const <Name>: &[Struct]` table into named string cells.
+//! - `Fn`: read a `const <Name>: &[Struct]` table into named string cells.
+//! - Delegates to the single `Derive::Transport::Extract::Source::Table` owner
+//!   so literal and compact (`STRINGS`/`COLUMNS`/`COUNT`) tables share one parser.
 //!
 //! ## Limits
 //!
@@ -17,61 +19,7 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Result<Vec<BBTreeMap<String, String>>, String> {
-	let File = syn::parse_file(Text).map_err(|Why| format!("{Path}: {Why}"))?;
-
-	for Item in &File.items {
-		let syn::Item::Const(Constant) = Item else {
-			continue;
-		};
-
-		if Constant.ident != Name {
-			continue;
-		}
-
-		let Expr = match &*Constant.expr {
-			syn::Expr::Reference(Each) => &*Each.expr,
-
-			Each => Each,
-		};
-
-		let syn::Expr::Array(Array) = Expr else {
-			return Err(format!("{Path}: `{Name}` is not an array"));
-		};
-
-		let mut Out:Vec<BBTreeMap<String, String>> = Vec::new();
-
-		for Element in &Array.elems {
-			let syn::Expr::Struct(Struct) = Element else {
-				continue;
-			};
-
-			let mut Row:BBTreeMap<String, String> = BBTreeMap::new();
-
-			for Field in &Struct.fields {
-				let Key = match &Field.member {
-					syn::Member::Named(Ident) => Ident.to_string(),
-
-					syn::Member::Unnamed(Index) => Index.index.to_string(),
-				};
-
-				if let syn::Expr::Lit(Literal) = &Field.expr {
-					if let syn::Lit::Str(Value) = &Literal.lit {
-						Row.insert(Key, Value.value());
-					}
-				}
-			}
-
-			Out.push(Row);
-		}
-
-		return Ok(Out);
-	}
-
-	Err(format!("{Path}: no `{Name}` const"))
+	crate::Derive::Transport::Extract::Source::Table::Fn(Text, Path, Name)
 }
 
-use std::path::{Path, PathBuf};
-
 use bbtree::unsync::BBTreeMap;
-
-use crate::Derive::Implementation::Record::State::Row::Struct as Row;

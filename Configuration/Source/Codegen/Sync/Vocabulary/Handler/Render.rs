@@ -6,6 +6,10 @@
 //!   as a typed Rust table with `SOURCE`, `COUNT`, `Handler` and `HANDLERS`,
 //!   sorted by wire name, with every string literal body escaped through
 //!   `Hosted::Escape::Rust::Fn`.
+//! - The rows are packed once into one shared `STRINGS` pool and four `u16`
+//!   columns; `COLUMNS` names each struct field's column and the `const fn`
+//!   `Build_Handlers` decodes `HANDLERS`, so no per-row struct literal repeats
+//!   a string.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
 /// Render the handler registry as a typed Rust table.
@@ -38,21 +42,68 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	Text.push_str(
 		"\t/// The handler module path.\n\tpub Module: &'static str,\n}\n\n",
 	);
-	Text.push_str(
-		"/// Every handler row, sorted by WireName.\npub const HANDLERS: &[Handler] = &[\n",
-	);
+
+	let mut Pool:Vec<&str> = Vec::new();
+
+	let mut FunctionNames:Vec<u16> = Vec::new();
+
+	let mut WireNames:Vec<u16> = Vec::new();
+
+	let mut Files:Vec<u16> = Vec::new();
+
+	let mut Modules:Vec<u16> = Vec::new();
 
 	for Each in Found {
-		Text.push_str(&format!(
-			"\tHandler {{ FunctionName: {}, WireName: {}, File: {}, Module: {} }},\n",
-			RustString(&Each.FunctionName),
-			RustString(&Each.WireName),
-			RustString(&Each.File),
-			RustString(&Each.Module),
-		));
+		FunctionNames.push(Intern(&mut Pool, &Each.FunctionName));
+
+		WireNames.push(Intern(&mut Pool, &Each.WireName));
+
+		Files.push(Intern(&mut Pool, &Each.File));
+
+		Modules.push(Intern(&mut Pool, &Each.Module));
 	}
 
-	Text.push_str("];\n");
+	Text.push_str("const STRINGS: &[&'static str] = &[\n");
+
+	for Value in &Pool {
+		Text.push_str(&format!("\t{},\n", RustString(Value)));
+	}
+
+	Text.push_str("];\n\n");
+
+	for (Name, Values) in [
+		("FUNCTION_NAME", &FunctionNames),
+		("WIRE_NAME", &WireNames),
+		("FILE", &Files),
+		("MODULE", &Modules),
+	] {
+		Text.push_str(&format!("const {}: &[u16] = &[\n", Name));
+
+		for Chunk in Values.chunks(16) {
+			let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+
+			Text.push_str(&format!("\t{},\n", Line.join(", ")));
+		}
+
+		Text.push_str("];\n\n");
+	}
+
+	Text.push_str("/// Maps each Handler field to its packed column, in struct field order.\nconst COLUMNS: &[(&str, &[u16])] = &[\n");
+
+	Text.push_str("\t(\"FunctionName\", FUNCTION_NAME),\n\t(\"WireName\", WIRE_NAME),\n\t(\"File\", FILE),\n\t(\"Module\", MODULE),\n");
+
+	Text.push_str("];\n\n");
+
+	Text.push_str("const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
+
+	Text.push_str(&format!(
+		"const fn Build_Handlers() -> [Handler; {}] {{\n\tlet mut Rows: [Handler; {}] = [Handler {{\n\t\tFunctionName: \"\",\n\t\tWireName: \"\",\n\t\tFile: \"\",\n\t\tModule: \"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Handler {{\n\t\t\tFunctionName: Text(STRINGS, FUNCTION_NAME, Index),\n\t\t\tWireName: Text(STRINGS, WIRE_NAME, Index),\n\t\t\tFile: Text(STRINGS, FILE, Index),\n\t\t\tModule: Text(STRINGS, MODULE, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n",
+		Found.len(), Found.len(), Found.len(), Found.len()
+	));
+
+	Text.push_str(
+		"/// Every handler row, sorted by WireName.\npub const HANDLERS: &[Handler] = &Build_Handlers();\n",
+	);
 
 	Ok(Text)
 }
@@ -61,5 +112,17 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 fn RustString(Text:&str) -> String {
 	format!("\"{}\"", Hosted::Escape::Rust::Fn(Text))
 }
+
+/// Intern one string into the shared pool and return its `u16` index.
+fn Intern(Pool:&mut Vec<&str>, Value:&str) -> u16 {
+	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
+		return Index as u16;
+	}
+
+	Pool.push(Value);
+
+	(Pool.len() - 1) as u16
+}
+
 use ::Derive::Handler::Project::Handler as Record;
 use ::Generator::Runtime::Error::Result::Type;

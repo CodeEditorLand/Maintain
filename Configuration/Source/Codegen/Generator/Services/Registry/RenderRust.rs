@@ -6,6 +6,9 @@
 //!   `ServiceIdentifier` enum, its `Key`/`ServiceID`/`FromKey` lookups, the
 //!   `Registry` table and `Lookup`.
 //! - Deterministic: the same rows yield identical text; no timestamps.
+//! - The rows are packed once into one shared string pool and four `u16`
+//!   columns; `ServiceIdentifier::All` and the `const fn` `Build_Registry`
+//!   decode them, so no per-row struct literal or match arm repeats a string.
 //! - Emits no file-level `use` block: the module needs no imports.
 //!
 //! ## Limits
@@ -55,89 +58,112 @@ pub enum ServiceIdentifier {
 		));
 	}
 
-	Out.push_str(
-		r#"}
-//
-impl ServiceIdentifier {
-	/// Every generated identifier, in manifest order.
-	pub const All:&[ServiceIdentifier] = &[
-"#,
-	);
+	Out.push_str("}\n\nconst IDENTIFIERS:&[ServiceIdentifier] = &[\n");
 
 	for Row in Rows {
-		Out.push_str(&format!("\t\tServiceIdentifier::{},\n", Row.Identifier));
+		Out.push_str(&format!("\tServiceIdentifier::{},\n", Row.Identifier));
 	}
 
+	Out.push_str("];\n\n");
+
 	Out.push_str(
-		r#"	];
-//
+		r#"impl ServiceIdentifier {
+	/// Every generated identifier, in manifest order.
+	pub const All:&[ServiceIdentifier] = IDENTIFIERS;
+
 	/// The exact `__CEL_SERVICES__` bag key for this identifier.
 	pub const fn Key(self) -> &'static str {
-		match self {
-"#,
-	);
-
-	for Row in Rows {
-		Out.push_str(&format!(
-			"\t\t\tServiceIdentifier::{} => {:?},\n",
-			Row.Identifier, Row.Key
-		));
-	}
-
-	Out.push_str(
-		r#"		}
+		STRINGS[KEY[self as usize] as usize]
 	}
 //
 	/// The Rest `services` fact ID behind this identifier, or an empty string for an authored key.
 	pub const fn ServiceID(self) -> &'static str {
-		match self {
-"#,
-	);
-
-	for Row in Rows {
-		Out.push_str(&format!(
-			"\t\t\tServiceIdentifier::{} => {:?},\n",
-			Row.Identifier, Row.ServiceID
-		));
-	}
-
-	Out.push_str(
-		r#"		}
+		STRINGS[SERVICE_ID[self as usize] as usize]
 	}
 //
 	/// Resolve a `__CEL_SERVICES__` bag key to its typed identifier; `None` for an unknown key.
 	pub fn FromKey(Key:&str) -> Option<ServiceIdentifier> {
-		match Key {
-"#,
-	);
+		let mut Index = 0usize;
 
-	for Row in Rows {
-		Out.push_str(&format!(
-			"\t\t\t{:?} => Some(ServiceIdentifier::{}),\n",
-			Row.Key, Row.Identifier
-		));
-	}
+		while Index < IDENTIFIERS.len() {
+			if Text(STRINGS, KEY, Index) == Key {
+				return Some(IDENTIFIERS[Index]);
+			}
 
-	Out.push_str(
-		r#"			_ => None,
+			Index += 1;
 		}
+
+		None
 	}
 }
-//
-/// Every generated service row, in manifest order.
-pub const Registry:&[Entry] = &[
+
+const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
+	Pool[Column[Index] as usize]
+}
+
 "#,
 	);
 
+	let mut Pool:Vec<&str> = Vec::new();
+
+	let mut Keys:Vec<u16> = Vec::new();
+
+	let mut ServiceIDs:Vec<u16> = Vec::new();
+
+	let mut Symbols:Vec<u16> = Vec::new();
+
+	let mut Modules:Vec<u16> = Vec::new();
+
 	for Row in Rows {
-		Out.push_str(&format!(
-			"\tEntry {{ Key:{:?}, Identifier:ServiceIdentifier::{}, ServiceID:{:?}, Symbol:{:?}, Module:{:?} }},\n",
-			Row.Key, Row.Identifier, Row.ServiceID, Row.Symbol, Row.Module
-		));
+		Keys.push(Intern(&mut Pool, &Row.Key));
+
+		ServiceIDs.push(Intern(&mut Pool, &Row.ServiceID));
+
+		Symbols.push(Intern(&mut Pool, &Row.Symbol));
+
+		Modules.push(Intern(&mut Pool, &Row.Module));
 	}
 
+	Out.push_str("const STRINGS:&[&'static str] = &[\n");
+
+	for Value in &Pool {
+		Out.push_str(&format!("\t{:?},\n", Value));
+	}
+
+	Out.push_str("];\n\n");
+
+	for (Name, Values) in [
+		("KEY", &Keys),
+		("SERVICE_ID", &ServiceIDs),
+		("SYMBOL", &Symbols),
+		("MODULE", &Modules),
+	] {
+		Out.push_str(&format!("const {}:&[u16] = &[\n", Name));
+
+		for Chunk in Values.chunks(16) {
+			let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+
+			Out.push_str(&format!("\t{},\n", Line.join(", ")));
+		}
+
+		Out.push_str("];\n\n");
+	}
+
+	let Count = Rows.len();
+
+	let First = Rows
+		.first()
+		.map(|Row| Row.Identifier.as_str())
+		.unwrap_or("Notification");
+
+	Out.push_str(&format!(
+		"const fn Build_Registry() -> [Entry; {}] {{\n\tlet mut Rows:[Entry; {}] = [Entry {{\n\t\tKey:\"\",\n\t\tIdentifier:ServiceIdentifier::{},\n\t\tServiceID:\"\",\n\t\tSymbol:\"\",\n\t\tModule:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Entry {{\n\t\t\tKey:Text(STRINGS, KEY, Index),\n\t\t\tIdentifier:IDENTIFIERS[Index],\n\t\t\tServiceID:Text(STRINGS, SERVICE_ID, Index),\n\t\t\tSymbol:Text(STRINGS, SYMBOL, Index),\n\t\t\tModule:Text(STRINGS, MODULE, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n",
+		Count, Count, First, Count, Count
+	));
+
 	Out.push_str(
-		r#"];
+		r#"/// Every generated service row, in manifest order.
+pub const Registry:&[Entry] = &Build_Registry();
 //
 /// Look up one service row by its exact `__CEL_SERVICES__` bag key; `None` for an unknown key.
 pub fn Lookup(Key:&str) -> Option<&'static Entry> {
@@ -147,6 +173,17 @@ pub fn Lookup(Key:&str) -> Option<&'static Entry> {
 	);
 
 	Out
+}
+
+/// Intern one string into the shared pool and return its `u16` index.
+fn Intern(Pool:&mut Vec<&str>, Value:&str) -> u16 {
+	if let Some(Index) = Pool.iter().position(|Each| *Each == Value) {
+		return Index as u16;
+	}
+
+	Pool.push(Value);
+
+	(Pool.len() - 1) as u16
 }
 
 use super::Row::Struct as Row;

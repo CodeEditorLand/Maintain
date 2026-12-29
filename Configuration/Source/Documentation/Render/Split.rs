@@ -34,8 +34,8 @@ use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Documentation::{Header, Scope, Tree},
 	Runtime::{
-	Command::Run,
-	Pool,
-	Report::{self, Phase},
-},
+		Command::Run,
+		Pool,
+		Report::{self, Phase},
+	},
 };

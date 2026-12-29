@@ -355,7 +355,10 @@ cannot be added to the parser and forgotten.
     `Resolve` and `Plan`. `Build`, `ShowProfile`, `Resolve` and `Plan` all
     resolve through `Build::Resolution::Plan`, the one canonical plan
     (`land.build-plan/1`). A real build takes the advisory lock at
-    `Target/Build.lock`, runs `Codegen::Sync` before `Prepare` (skipped on
+    `Target/Build.lock` and the shared-cache build lease at
+    `<Hosted::Cache::Shared::Root>/Build.lock` (one real build at a time
+    across worktrees and agents of the checkout), runs `Codegen::Sync` before
+    `Prepare` (skipped on
     `--DryRun`), compiles [`Wind`][Wind] 🍃 first, compiles
     [`Cocoon`][Cocoon] 🦋 when the route spawns the extension host, and starts
     the child build through the environment-passthrough verb. `--DryRun` stops
