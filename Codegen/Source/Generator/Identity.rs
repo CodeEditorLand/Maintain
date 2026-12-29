@@ -5,8 +5,10 @@
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read `product.json`,
 //!   render the one TypeScript identity module through the TypeScript machine
 //!   over the authored `ProductIdentity.ts` head into Common's generated
-//!   package tree, copy the document to the five `Destination` paths, and
-//!   return whether any output changed.
+//!   package tree plus the compact scalar constants module
+//!   `ProductIdentity/Constants.ts` re-exported by the main module, copy the
+//!   document to the five `Destination` paths, and return whether any output
+//!   changed.
 //! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
 //!   single reader call).
 //! - `MUST` write only when the bytes on disk differ from the produced bytes

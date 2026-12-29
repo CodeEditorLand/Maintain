@@ -1,21 +1,54 @@
-//! # Codegen::Generator::Identity::Render::Render: render the typed constants
+//! # Codegen::Generator::Identity::Render: render the typed constants
 //!
 //! ## Contract
 //!
-//! - `Fn(Identity:&Struct) -> Type<String>`: render the typed constants from
-//!   one resolved identity through the TypeScript machine over the authored
-//!   `ProductIdentity.ts` head, then validate through
+//! - `Fn(Identity:&Struct) -> Type<String>`: render the main product identity
+//!   module from one resolved identity through the TypeScript machine over the
+//!   authored `ProductIdentity.ts` head, re-exporting the compact constants
+//!   module and keeping `ProductConfiguration`; validate through
 //!   `Codegen::Engine::Table::Validate`.
+//! - `Constants(Identity:&Struct) -> Type<String>`: render the compact scalar
+//!   constants module (`ProductIdentity/Constants.ts`) from the same resolved
+//!   identity; validate through `Codegen::Engine::Table::Validate`.
 //! - Refuses a machine or validation failure as `Enum::Manifest`.
 //!
 //! ## Limits
 //!
-//! - Does not write or compare the module; `Fn::Fn` owns the write decision.
+//! - Does not write or compare the modules; `Fn::Fn` owns the write decision.
 
-/// Render the typed constants from one resolved identity.
+/// Render the main typed identity module from one resolved identity.
 pub fn Fn(Identity:&Struct) -> Type<String> {
-	let mut Sections:Vec<Section> =
-		vec![Section::Text(super::super::Constants::Head::Const.to_string())];
+	let mut Sections:Vec<Section> = vec![Section::Text(
+		super::super::Constants::Head::Const.to_string(),
+	)];
+
+	Sections.push(Section::Text(
+		"\nexport * from \"./ProductIdentity/Constants.js\";\n\n".to_string(),
+	));
+
+	Sections.push(super::Constant::Fn(
+		"Complete product configuration object",
+		"ProductConfiguration",
+		None,
+		Value::AsConst(Box::new(Value::Raw(super::Pretty::Fn(
+			&Identity.Configuration,
+		)?))),
+	));
+
+	Sections.push(Section::Text("\n".to_string()));
+
+	let Rendered =
+		Syntactic::TypeScript::Machine::Entry::Module::Fn(&Module { Sections })
+			.map_err(Enum::Manifest)?;
+
+	::Generator::Codegen::Engine::Table::Validate::Fn("Identity", &Rendered)
+}
+
+/// Render the compact scalar constants module re-exported by the main module.
+pub fn Constants(Identity:&Struct) -> Type<String> {
+	let mut Sections:Vec<Section> = vec![Section::Text(
+		"/**\n * # ProductIdentity/Constants: generated product identity scalar constants\n *\n * Projected from `Element/Sky/Public/product.json` by `Maintain Codegen Identity`.\n * Do not edit by hand. The main `ProductIdentity.ts` projection re-exports this\n * module so existing consumers keep one import path; constant-only consumers\n * import this compact module directly.\n */\n\n".to_string(),
+	)];
 
 	Sections.push(super::Constant::Fn(
 		"Short display name (e.g. \"FIDDEE\")",
@@ -135,15 +168,6 @@ pub fn Fn(Identity:&Struct) -> Type<String> {
 			Value::AsConst(Box::new(Value::Raw(super::Pretty::Fn(Gallery)?))),
 		));
 	}
-
-	Sections.push(super::Constant::Fn(
-		"Complete product configuration object",
-		"ProductConfiguration",
-		None,
-		Value::AsConst(Box::new(Value::Raw(super::Pretty::Fn(
-			&Identity.Configuration,
-		)?))),
-	));
 
 	Sections.push(Section::Text("\n".to_string()));
 

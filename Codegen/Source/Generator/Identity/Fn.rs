@@ -5,7 +5,8 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read `product.json`,
 //!   render the one TypeScript identity module through the TypeScript machine
 //!   over the authored `ProductIdentity.ts` head, write it once to Common's
-//!   generated TypeScript module, render and write the Rust identity
+//!   generated TypeScript module and its compact scalar constants module
+//!   `ProductIdentity/Constants.ts` re-exported by the main module, render and write the Rust identity
 //!   projection, copy the document to the five `Destination` paths, and return
 //!   whether any output changed. Consumers import the TypeScript projection
 //!   through `@codeeditorland/common/Generated/ProductIdentity.js`.
@@ -48,17 +49,30 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Content = super::Render::Render::Fn(&Resolved)?;
 
+	let Constants_Content = super::Render::Render::Constants(&Resolved)?;
+
 	let At = LandRoot.join(super::Constants::Types::Const);
+
+	let Constants_At = LandRoot.join(super::Constants::Types::Constants);
 
 	let Bytes = fs::read(&Document.Path)?;
 
-	let mut SharedEmits:Vec<Emit::Struct::Struct> = vec![Emit::Write::Fn(
-		&At,
-		&Content,
-		super::Constants::Producer::Const,
-		DryRun,
-		None,
-	)?];
+	let mut SharedEmits:Vec<Emit::Struct::Struct> = vec![
+		Emit::Write::Fn(
+			&At,
+			&Content,
+			super::Constants::Producer::Const,
+			DryRun,
+			None,
+		)?,
+		Emit::Write::Fn(
+			&Constants_At,
+			&Constants_Content,
+			super::Constants::Producer::Const,
+			DryRun,
+			None,
+		)?,
+	];
 
 	SharedEmits.push(Emit::Write::Fn(
 		&LandRoot.join(super::Constants::Rust::Const),

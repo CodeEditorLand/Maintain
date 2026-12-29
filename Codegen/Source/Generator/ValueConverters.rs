@@ -9,7 +9,9 @@
 //!   pinned upstream TypeScript declaration, render the Rust wire converters
 //!   `Element/Common/Configuration/Source/Generated/ValueConverters.rs` and the
 //!   TypeScript upstream converters
-//!   `Element/Common/TypeScript/Generated/ValueConverters.ts`, write each only
+//!   `Element/Common/TypeScript/Generated/ValueConverters.ts` compatibility
+//!   barrel plus its per-family converter modules and shared helper module under
+//!   `Element/Common/TypeScript/Generated/ValueConverters/`, write each only
 //!   when its bytes differ and `DryRun` is false, and return whether any file
 //!   changed.
 //! - `MUST` derive every output from `Common::Value::Converter::Table` rows and
@@ -44,6 +46,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TypeScriptText = Render_TypeScript(Rows);
 
+	let TypeScriptSharedText = Render_TypeScript_Shared();
+
 	let Producer = "Maintain Codegen ValueConverters";
 
 	let mut Changed = Emit::Write::Fn(
@@ -66,6 +70,31 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		None,
 	)?
 	.Changed;
+
+	Changed |= Emit::Write::Fn(
+		&LandRoot.join(
+			"Element/Common/TypeScript/Generated/ValueConverters/Shared.ts",
+		),
+		&TypeScriptSharedText,
+		Producer,
+		DryRun,
+		None,
+	)?
+	.Changed;
+
+	for Row in Rows {
+		Changed |= Emit::Write::Fn(
+			&LandRoot.join(format!(
+				"Element/Common/TypeScript/Generated/ValueConverters/{}.ts",
+				Row.Family
+			)),
+			&Render_TypeScript_Family(Row, Rows),
+			Producer,
+			DryRun,
+			None,
+		)?
+		.Changed;
+	}
 
 	Ok(Changed)
 }
@@ -586,48 +615,143 @@ fn Rust_To_Statement(Field:&Common::Value::Converter::Field::Struct) -> String {
 	}
 }
 
-/// Render the TypeScript upstream converters.
-fn Render_TypeScript(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
+/// Render the shared helper module imported by the per-family converter modules.
+fn Render_TypeScript_Shared() -> String {
 	let mut Out = String::from(
-		"/**\n * # ValueConverters: generated upstream VS Code value converters\n *\n * Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`.\n * Consume through `@codeeditorland/common/Generated/ValueConverters.js`. Do not edit by hand.\n *\n * ## Contract\n *\n * - `{Family}FromUpstream(Value)` reads a VS Code value (a class instance or\n *   plain object) into the Land DTO wire shape.\n * - `{Family}ToUpstream(Value)` writes the Land DTO wire shape back into the\n *   upstream VS Code value shape.\n *\n * ## Limits\n *\n * - Converts field shapes and numeric bases only; semantic validation stays\n *   with the DTO and consumer owners.\n */\n\n",
+		"/**\n * # ValueConverters/Shared: generated shared helpers for the upstream VS Code value converters\n *\n * Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`.\n * Do not edit by hand. Family modules import these helpers; the main `ValueConverters.ts`\n * projection re-exports the family modules.\n */\n\n",
 	);
 
 	Out.push_str(
 		"const ReadPath = (Value: any, Path: string): any => {\n\tlet Current = Value;\n\n\tfor (const Segment of Path.split(\".\")) {\n\t\tif (Current === null || Current === undefined || typeof Current !== \"object\") {\n\t\t\treturn undefined;\n\t\t}\n\n\t\tif (Object.prototype.hasOwnProperty.call(Current, Segment)) {\n\t\t\tCurrent = Current[Segment];\n\t\t} else if (Object.prototype.hasOwnProperty.call(Current, `_${Segment}`)) {\n\t\t\tCurrent = Current[`_${Segment}`];\n\t\t} else {\n\t\t\treturn undefined;\n\t\t}\n\t}\n\n\treturn Current;\n};\n\nconst SetPath = (Target: any, Path: string, Value: any): void => {\n\tconst Segments = Path.split(\".\");\n\n\tlet Current = Target;\n\n\tfor (let Index = 0; Index < Segments.length - 1; Index++) {\n\t\tconst Segment = Segments[Index]!;\n\n\t\tif (Current[Segment] === null || typeof Current[Segment] !== \"object\") {\n\t\t\tCurrent[Segment] = {};\n\t\t}\n\n\t\tCurrent = Current[Segment];\n\t}\n\n\tCurrent[Segments[Segments.length - 1]!] = Value;\n};\n\nconst ReadNumber = (Value: any, Path: string): number | undefined => {\n\tconst Raw = ReadPath(Value, Path);\n\n\treturn typeof Raw === \"number\" && Number.isFinite(Raw) ? Raw : undefined;\n};\n\nconst ReadText = (Value: any, Path: string): string | undefined => {\n\tconst Raw = ReadPath(Value, Path);\n\n\treturn typeof Raw === \"string\" ? Raw : undefined;\n};\n\nconst ReadBoolean = (Value: any, Path: string): boolean | undefined => {\n\tconst Raw = ReadPath(Value, Path);\n\n\treturn typeof Raw === \"boolean\" ? Raw : undefined;\n};\n\nconst ReadValue = (Value: any, Path: string): any | undefined => {\n\tconst Raw = ReadPath(Value, Path);\n\n\treturn Raw === null || Raw === undefined ? undefined : Raw;\n};\n\nconst ReadURI = (Value: any, Path: string): string | undefined => {\n\tconst Raw = ReadPath(Value, Path);\n\n\tif (typeof Raw === \"string\") return Raw;\n\n\tif (Raw !== null && Raw !== undefined && typeof Raw === \"object\" && typeof Raw.toString === \"function\" && Raw.toString !== Object.prototype.toString) {\n\t\tconst Text = Raw.toString();\n\n\t\treturn typeof Text === \"string\" && Text.length > 0 ? Text : undefined;\n\t}\n\n\treturn undefined;\n};\n\nconst SeverityToMarker = (From: number): number | undefined => {\n\tswitch (From) {\n\t\tcase 0:\n\t\t\treturn 8;\n\t\tcase 1:\n\t\t\treturn 4;\n\t\tcase 2:\n\t\t\treturn 2;\n\t\tcase 3:\n\t\t\treturn 1;\n\t\tdefault:\n\t\t\treturn undefined;\n\t}\n};\n\nconst SeverityFromMarker = (From: number): number => {\n\tswitch (From) {\n\t\tcase 8:\n\t\t\treturn 0;\n\t\tcase 4:\n\t\t\treturn 1;\n\t\tcase 2:\n\t\t\treturn 2;\n\t\tcase 1:\n\t\t\treturn 3;\n\t\tdefault:\n\t\t\treturn From;\n\t}\n};\n\n",
 	);
 
+	for Name in [
+		"ReadPath",
+		"SetPath",
+		"ReadNumber",
+		"ReadText",
+		"ReadBoolean",
+		"ReadValue",
+		"ReadURI",
+		"SeverityToMarker",
+		"SeverityFromMarker",
+	] {
+		Out = Out.replace(
+			&format!("const {Name} = "),
+			&format!("export const {Name} = "),
+		);
+	}
+
+	Out
+}
+
+/// Render one converter family module re-exported by the main projection.
+fn Render_TypeScript_Family(
+	Row:&Common::Value::Converter::Row::Struct,
+	Rows:&[Common::Value::Converter::Row::Struct],
+) -> String {
+	let mut Body = String::new();
+
+	Body.push_str(&format!(
+		"export const {}FromUpstream = (Value: any): any | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: any = {{}};\n\n",
+		Row.Family
+	));
+
+	for Field in Row.Fields {
+		Body.push_str(&TypeScript_From(Field));
+	}
+
+	for (_, Wire, Default) in Row.Defaults {
+		if *Default == "None" {
+			continue;
+		}
+
+		Body.push_str(&format!("\tOut[\"{Wire}\"] = {Default};\n\n"));
+	}
+
+	Body.push_str("\treturn Out;\n};\n\n");
+
+	Body.push_str(&format!(
+		"export const {}ToUpstream = (Value: any): any | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: any = {{}};\n\n",
+		Row.Family
+	));
+
+	for Field in Row.Fields {
+		Body.push_str(&TypeScript_To(Field));
+	}
+
+	Body.push_str("\treturn Out;\n};\n\n");
+
+	let mut Out = String::from(format!(
+		"/**\n * # ValueConverters/{}: generated upstream VS Code {} value converters\n *\n * Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`.\n * Do not edit by hand. The main `ValueConverters.ts` projection re-exports this module.\n */\n\n",
+		Row.Family, Row.Family
+	));
+
+	let Helpers = [
+		"ReadPath",
+		"SetPath",
+		"ReadNumber",
+		"ReadText",
+		"ReadBoolean",
+		"ReadValue",
+		"ReadURI",
+		"SeverityToMarker",
+		"SeverityFromMarker",
+	];
+
+	let Used_Helpers:Vec<&str> = Helpers
+		.iter()
+		.copied()
+		.filter(|Name| Body.contains(&format!("{Name}(")))
+		.collect();
+
+	if !Used_Helpers.is_empty() {
+		Out.push_str(&format!(
+			"import {{ {} }} from \"./Shared.js\";\n\n",
+			Used_Helpers.join(", ")
+		));
+	}
+
+	for Other in Rows {
+		if Other.Family == Row.Family {
+			continue;
+		}
+
+		let mut Names:Vec<String> = Vec::new();
+
+		if Body.contains(&format!("{}FromUpstream(", Other.Family)) {
+			Names.push(format!("{}FromUpstream", Other.Family));
+		}
+
+		if Body.contains(&format!("{}ToUpstream(", Other.Family)) {
+			Names.push(format!("{}ToUpstream", Other.Family));
+		}
+
+		if !Names.is_empty() {
+			Out.push_str(&format!(
+				"import {{ {} }} from \"./{}.js\";\n\n",
+				Names.join(", "),
+				Other.Family
+			));
+		}
+	}
+
+	Out.push_str(&Body);
+
+	Out
+}
+
+/// Render the compatibility barrel re-exporting every converter family module.
+fn Render_TypeScript(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
+	let mut Out = String::from(
+		"/**\n * # ValueConverters: generated upstream VS Code value converters\n *\n * Projected from `Common::Value::Converter::Table` by `Maintain Codegen ValueConverters`.\n * Consume through `@codeeditorland/common/Generated/ValueConverters.js`. Do not edit by hand.\n *\n * ## Contract\n *\n * - `{Family}FromUpstream(Value)` reads a VS Code value (a class instance or\n *   plain object) into the Land DTO wire shape; each family lives in its own\n *   `ValueConverters/<Family>.ts` module re-exported here.\n * - `{Family}ToUpstream(Value)` writes the Land DTO wire shape back into the\n *   upstream VS Code value shape.\n * - Consumers that need one family import its module directly (for example\n *   `@codeeditorland/common/Generated/ValueConverters/Selection.js`).\n *\n * ## Limits\n *\n * - Converts field shapes and numeric bases only; semantic validation stays\n *   with the DTO and consumer owners.\n */\n\n",
+	);
+
 	for Row in Rows {
 		Out.push_str(&format!(
-			"export const {}FromUpstream = (Value: any): any | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: any = {{}};\n\n",
-
+			"export * from \"./ValueConverters/{}.js\";\n\n",
 			Row.Family
 		));
-
-		for Field in Row.Fields {
-			Out.push_str(&TypeScript_From(Field));
-		}
-
-		for (_, Wire, Default) in Row.Defaults {
-			if *Default == "None" {
-				continue;
-			}
-
-			Out.push_str(&format!("\tOut[\"{Wire}\"] = {Default};\n\n"));
-		}
-
-		Out.push_str("\treturn Out;\n};\n\n");
-
-		Out.push_str(&format!(
-			"export const {}ToUpstream = (Value: any): any | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: any = {{}};\n\n",
-
-			Row.Family
-		));
-
-		for Field in Row.Fields {
-			Out.push_str(&TypeScript_To(Field));
-		}
-
-		Out.push_str("\treturn Out;\n};\n\n");
 	}
 
 	Out

@@ -18,6 +18,14 @@
 //!   cross-table checks including behavior domain id/version drift.
 //! - `Shared_Machine()`, `Run_All`, `Emit_All`, `Check_All`, `Emit_One`,
 //!   `Check_One`, `Find`, `JSON`, `Ledger_JSON` keep their previous semantics.
+//! - `Emit_Domain` / `Check_Domain`: each derivation stage probes the shared
+//!   stage cache with the derivation key. Artifact-bearing stages record their
+//!   emitted files; zero-artifact stages record the verified
+//!   `derivation:<Domain>#Output` digest row from `Hosted::Derivation`, so a
+//!   marker only hits while the freshly derived output matches and an
+//!   identity-only marker never hides a newly declared artifact. A
+//!   zero-artifact domain with no verifiable output identity stays uncached and
+//!   reports `Uncached` / `Always_Run`.
 //!
 //! ## Limits
 //!
@@ -1195,7 +1203,7 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 				Root,
 				&Identity,
 				|Outputs| {
-					Hosted::Derivation::Verify_Outputs::<D>(
+					Hosted::Derivation::Verify_Stage_Outputs::<D>(
 						Root,
 						Input,
 						&Derived.Value,
@@ -1206,16 +1214,25 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 
 			match Probe {
 				Hosted::Stage::Cache::Probe::Hit(Marker) => {
+					// Identity rows name the derived output, not an artifact
+					// path; only file rows reconstruct emitted paths.
 					let Emitted = Marker
 						.Outputs
 						.iter()
-						.filter_map(|Each| {
-							Hosted::Stage::Cache::Output_Path(Root, &Each.At)
-								.map(|Path| Emitted {
-									Path,
+						.filter(|Each| {
+							Hosted::Derivation::Output_Identity_Domain(
+								&Each.At,
+							)
+							.is_none()
+						})
+						.map(|Each| Emitted {
+							Path:match Path::new(&Each.At).is_absolute() {
+								true => PathBuf::from(&Each.At),
 
-									Changed:false,
-								})
+								false => Root.join(&Each.At),
+							},
+
+							Changed:false,
 						})
 						.collect();
 
@@ -1419,7 +1436,7 @@ fn Check_Domain<D:Hosted::Derivation::Domain>(
 				&Manager,
 				&Identity,
 				|Outputs| {
-					Hosted::Derivation::Verify_Outputs::<D>(
+					Hosted::Derivation::Verify_Stage_Outputs::<D>(
 						Root,
 						Input,
 						&Derived.Value,

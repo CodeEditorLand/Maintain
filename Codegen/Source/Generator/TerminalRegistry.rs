@@ -7,9 +7,11 @@
 //!   render the typed Rust projection
 //!   `Element/Common/Configuration/Source/Generated/TerminalRegistry.rs`,
 //!   render the TypeScript projection
-//!   `Element/Common/TypeScript/Generated/TerminalRegistry.ts`, write each only
-//!   when its bytes differ and `DryRun` is false, and return whether any file
-//!   changed.
+//!   `Element/Common/TypeScript/Generated/TerminalRegistry.ts`, render the
+//!   compact OSC and shell-type constants module
+//!   `Element/Common/TypeScript/Generated/TerminalRegistry/Constants.ts`
+//!   re-exported by that projection, write each only when its bytes differ and
+//!   `DryRun` is false, and return whether any file changed.
 //! - `MUST` derive every output from `Common::Terminal::Table` rows (mechanism:
 //!   the render helpers read the table constants only).
 //! - `MUST` emit the TypeScript row tables as one shared string pool plus
@@ -32,6 +34,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TypeScriptText = Render_TypeScript();
 
+	let TypeScriptConstantsText = Render_TypeScript_Constants();
+
 	let Producer = "Maintain Codegen TerminalRegistry";
 
 	let mut Changed = Emit::Write::Fn(
@@ -49,6 +53,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&LandRoot
 			.join("Element/Common/TypeScript/Generated/TerminalRegistry.ts"),
 		&TypeScriptText,
+		Producer,
+		DryRun,
+		None,
+	)?
+	.Changed;
+
+	Changed |= Emit::Write::Fn(
+		&LandRoot.join(
+			"Element/Common/TypeScript/Generated/TerminalRegistry/Constants.ts",
+		),
+		&TypeScriptConstantsText,
 		Producer,
 		DryRun,
 		None,
@@ -371,7 +386,8 @@ fn Render_TypeScript() -> String {
  * # TerminalRegistry: generated terminal profile, shell, environment, OSC, PTY and persistence registry
  *
  * Projected from `Common::Terminal::Table` by `Maintain Codegen TerminalRegistry`.
- * Do not edit by hand.
+ * Do not edit by hand. The terminal OSC and shell-type constants live in
+ * `TerminalRegistry/Constants.ts` and are re-exported here for existing consumers.
  */
 
 export type TerminalPlatform = "Any" | "Windows" | "Unix";
@@ -922,6 +938,17 @@ export const FindTerminalPersistenceRow = (
 ): TerminalPersistenceRow | undefined =>
 	TerminalPersistenceRows.find((Each) => Each.ID === ID);"#);
 
+	Out.push_str("\n\nexport * from \"./TerminalRegistry/Constants.js\";\n");
+
+	Out
+}
+
+/// Render the compact terminal OSC and shell-type constants module.
+fn Render_TypeScript_Constants() -> String {
+	let mut Out = String::from(
+		"/**\n * # TerminalRegistry/Constants: generated terminal OSC and shell-type constants\n *\n * Projected from `Common::Terminal::Table` by `Maintain Codegen TerminalRegistry`.\n * Do not edit by hand. The main `TerminalRegistry.ts` projection re-exports this\n * module so existing consumers keep one import path; constant-only consumers import\n * this compact module directly.\n */\n\n",
+	);
+
 	let VSCodePs = Common::Terminal::Table::OSCRows
 		.iter()
 		.find(|Each| Each.Protocol == Common::Terminal::OSC::Protocol::VSCode)
@@ -929,11 +956,11 @@ export const FindTerminalPersistenceRow = (
 		.unwrap_or(633);
 
 	Out.push_str(&format!(
-		"\nexport const TerminalOSCPrefix = \"\\x1b]\";\n\nexport const TerminalOSCBell = \"\\x07\";\n\nexport const TerminalOSCVSCodePs = {};\n\nexport const TerminalOSCVSCodePrefix = \"\\x1b]{};\";\n",
+		"export const TerminalOSCPrefix = \"\\x1b]\";\n\nexport const TerminalOSCBell = \"\\x07\";\n\nexport const TerminalOSCVSCodePs = {};\n\nexport const TerminalOSCVSCodePrefix = \"\\x1b]{};\";\n\n",
 		VSCodePs, VSCodePs
 	));
 
-	Out.push_str("\nexport const TerminalOSCVSCodeCodes = {\n");
+	Out.push_str("export const TerminalOSCVSCodeCodes = {\n");
 
 	for Each in Common::Terminal::Table::OSCRows {
 		if Each.Protocol == Common::Terminal::OSC::Protocol::VSCode {
@@ -945,7 +972,7 @@ export const FindTerminalPersistenceRow = (
 		}
 	}
 
-	Out.push_str("} as const;\n");
+	Out.push_str("} as const;\n\n");
 
 	let mut Pairs:Vec<(&'static str, u8)> = Vec::new();
 
@@ -960,7 +987,7 @@ export const FindTerminalPersistenceRow = (
 	Pairs.sort_by(|First, Second| First.0.cmp(Second.0));
 
 	Out.push_str(
-		"\nexport const TerminalShellTypeValues: Readonly<Record<string, number>> = {\n",
+		"export const TerminalShellTypeValues: Readonly<Record<string, number>> = {\n",
 	);
 
 	for (Key, Value) in Pairs {

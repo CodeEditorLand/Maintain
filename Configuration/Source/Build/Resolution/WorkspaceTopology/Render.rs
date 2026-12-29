@@ -411,7 +411,11 @@ fn Rust_Table(Out:&mut String, Table:&Table) {
 
 				Out.push_str(&format!(
 					"const fn Slice_{Prefix}(Index:usize) -> &'static [&'static str] {{\n\
-\t&{Prefix}_ITEMS[{Prefix}_START[Index] as usize..{Prefix}_START[Index + 1] as usize]\n\
+\tlet Start = {Prefix}_START[Index] as usize;\n\
+\n\
+\tlet End = {Prefix}_START[Index + 1] as usize;\n\
+\n\
+\t{Prefix}_ITEMS.split_at(Start).1.split_at(End - Start).0\n\
 }}\n\n",
 					Prefix = Table.Prefix,
 				));
