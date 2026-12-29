@@ -6,6 +6,8 @@
 //!   union of the four shared `Runtime::Walk::Skip` `Const` lists, sorted and
 //!   deduplicated, as a `Const:&[&str]` table (plus `Fn(Name) -> bool` when the
 //!   target requests the wrapper).
+//! - `Material(Target:&Target::Struct) -> String`: the canonical pre-render
+//!   material over the target fields and the shared fence names.
 //! - `MUST` read only the shared `Runtime::Walk::Skip` lists (mechanism: four
 //!   `chain` calls over the shared `Const`s).
 //! - Deterministic: the same shared lists yield identical text; no timestamps.
@@ -17,20 +19,7 @@
 
 /// Render one directory fence projection.
 pub fn Fn(Target:&super::Target::Struct) -> String {
-	let mut Names:Vec<&str> = Vec::new();
-
-	for Name in ::Runtime::Walk::Skip::Build::Const
-		.iter()
-		.chain(::Runtime::Walk::Skip::Dependency::Const.iter())
-		.chain(::Runtime::Walk::Skip::Generated::Const.iter())
-		.chain(::Runtime::Walk::Skip::Cache::Const.iter())
-	{
-		Names.push(*Name);
-	}
-
-	Names.sort_unstable();
-
-	Names.dedup();
+	let Names = Names();
 
 	let mut Out = String::new();
 
@@ -55,6 +44,43 @@ pub fn Fn(Target:&super::Target::Struct) -> String {
 	}
 
 	Out
+}
+
+/// The canonical pre-render material over the target fields and shared fence names.
+pub fn Material(Target:&super::Target::Struct) -> String {
+	let Names = Names();
+
+	::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
+		Target.Path,
+		Target.Header,
+		Target.Visibility,
+		match Target.Wrapper {
+			true => "wrapper",
+
+			false => "plain",
+		},
+		&Names.join("\u{1f}"),
+	])
+}
+
+/// The sorted, deduplicated shared directory fence names.
+fn Names() -> Vec<&'static str> {
+	let mut Names:Vec<&str> = Vec::new();
+
+	for Name in ::Runtime::Walk::Skip::Build::Const
+		.iter()
+		.chain(::Runtime::Walk::Skip::Dependency::Const.iter())
+		.chain(::Runtime::Walk::Skip::Generated::Const.iter())
+		.chain(::Runtime::Walk::Skip::Cache::Const.iter())
+	{
+		Names.push(*Name);
+	}
+
+	Names.sort_unstable();
+
+	Names.dedup();
+
+	Names
 }
 
 use std::fmt::Write as _;

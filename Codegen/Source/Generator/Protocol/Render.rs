@@ -16,7 +16,7 @@
 //! - `Vine_Module() -> String`: render Vine's generated `Module.rs` under the
 //!   fenced `VineModule.md` header declaring `pub mod RPC`.
 //! - `Vine_Proto(<Rows>) -> String`: render a deterministic proto3
-//!   `Water.proto` under the fenced `VineProto.md` header with one
+//!   `Protocol.proto` under the fenced `VineProto.md` header with one
 //!   `ExtHostRPC` service method per handler row named with the exact shape
 //!   name, sorted by shape, plus the generic `RPCRequest`/`RPCResponse`
 //!   envelopes.
@@ -75,7 +75,7 @@ pub fn Vine_Module() -> String {
 	)
 }
 
-/// Render Vine's generated `Water.proto`.
+/// Render Vine's generated `Protocol.proto`.
 pub fn Vine_Proto(Rows:&Rows::Struct) -> String {
 	let Header = Hosted::Markdown::Block::FenceBody::Fn(include_str!(
 		"VineProto.md"
@@ -87,7 +87,7 @@ pub fn Vine_Proto(Rows:&Rows::Struct) -> String {
 
 	Out.push_str(&Header);
 
-	Out.push_str("\npackage Vine.Water;\n\n");
+	Out.push_str("\npackage Vine.Protocol;\n\n");
 
 	Out.push_str("message RPCRequest {\n");
 

@@ -194,7 +194,7 @@ fn Origins(EntryRow:&Entry) -> Result<Vec<String>, String> {
 
 		ShapeSource::Rest => Origins.push(String::from("RestShape")),
 
-		ShapeSource::Water => Origins.push(String::from("WaterShape")),
+		ShapeSource::Protocol => Origins.push(String::from("ProtocolShape")),
 
 		ShapeSource::Common => Origins.push(String::from("CommonShape")),
 
@@ -251,7 +251,7 @@ pub fn RenderRust(Rows:&[Row]) -> String {
 	let mut Text = String::new();
 
 	Text.push_str("// One typed dispatch row per transport manifest entry, derived from Rest facts,\n");
-	Text.push_str("// Element registries, EffectClaims, HandlerRegistry, Water/Vine RPC and reverse routes.\n");
+	Text.push_str("// Element registries, EffectClaims, HandlerRegistry, Maintain-generated protocol and Vine RPC rows, and reverse routes.\n");
 	Text.push_str(
 		"// Do not edit by hand; run `Maintain Codegen Transport`.\n\n",
 	);

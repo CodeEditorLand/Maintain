@@ -90,14 +90,14 @@ fn DeclaredInputDigestChangesWithFileFactAndInFlight() {
 		Declared::Input_Digest(Root, &[]).expect("repeated input digest")
 	);
 
-	let RPC = Root
-		.join(Declared::Path("Water.RPC").expect("declared RPC path"));
+	let Presets = Root
+		.join(Declared::Path("Common.RoutePresets").expect("declared presets path"));
 
-	if let Some(Parent) = RPC.parent() {
-		std::fs::create_dir_all(Parent).expect("create RPC directory");
+	if let Some(Parent) = Presets.parent() {
+		std::fs::create_dir_all(Parent).expect("create presets directory");
 	}
 
-	std::fs::write(&RPC, "pub const X: usize = 1;\n").expect("write RPC");
+	std::fs::write(&Presets, "pub const X: usize = 1;\n").expect("write presets");
 
 	let File_Changed = Declared::Input_Digest(Root, &[])
 		.expect("file-changed input digest");
@@ -255,14 +255,14 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	// Input-changed control: changing one declared file changes the key and
 	// forces re-derivation instead of reusing the stale marker.
-	let RPC = Root
-		.join(Declared::Path("Water.RPC").expect("declared RPC path"));
+	let Presets = Root
+		.join(Declared::Path("Common.RoutePresets").expect("declared presets path"));
 
-	if let Some(Parent) = RPC.parent() {
-		std::fs::create_dir_all(Parent).expect("create RPC directory");
+	if let Some(Parent) = Presets.parent() {
+		std::fs::create_dir_all(Parent).expect("create presets directory");
 	}
 
-	std::fs::write(&RPC, "pub const X: usize = 1;\n").expect("write RPC");
+	std::fs::write(&Presets, "pub const X: usize = 1;\n").expect("write presets");
 
 	let Changed_Identity =
 		Declared::Identity(Root, &[]).expect("changed identity");
@@ -285,7 +285,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 
 	// Restore the input identity, then change only the output rows: the key
 	// matches the marker but the recorded output digest no longer does.
-	std::fs::remove_file(&RPC).expect("restore RPC input");
+	std::fs::remove_file(&Presets).expect("restore presets input");
 
 	assert_eq!(
 		Declared::Input_Digest(Root, &[]).expect("restored digest"),

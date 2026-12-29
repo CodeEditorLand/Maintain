@@ -67,7 +67,8 @@ pub enum Enum {
 
 	/// Emit the Rust transport manifest table and the Rust and TypeScript
 	/// dispatch graphs from the Rest facts, Common IPC/SkyEvent registries,
-	/// Water/Vine tables and Maintain reverse, handler and effect-claim tables.
+	/// the derived ExtHostRPC protocol rows and Maintain reverse, handler and
+	/// effect-claim tables.
 	#[value(name = "Transport")]
 	Transport,
 
@@ -88,6 +89,14 @@ pub enum Enum {
 	/// Emit the Mountain/Vine RPC tables and Vine proto from Rest protocol facts and the typed protocol policy.
 	#[value(name = "Protocol")]
 	Protocol,
+
+	/// Emit the Mountain surface table, contract, module index and override mirror from the upstream surface facts and the typed surface policy.
+	#[value(name = "Surface")]
+	Surface,
+
+	/// Emit the Mountain ProviderType language-feature surface map from the upstream schema and protocol facts and the typed policy.
+	#[value(name = "LanguageFeatureSurface")]
+	LanguageFeatureSurface,
 
 	/// Emit the typed Sky bridge adapter module (registration tables, DTO
 	/// decoders, handle map and owner guards) from Rest protocol facts, the

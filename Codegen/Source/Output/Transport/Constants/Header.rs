@@ -16,9 +16,9 @@ pub const Const:&str = r#"//! # Generated::Transport::Manifest: the generated tr
 //!   and flat index lists for `Transports`, `Methods` and `Events`.
 //! - `Entries()` returns every generated
 //!   `Common::Transport::Manifest::Entry::Entry` row, in declaration order:
-//!   IPC channels, handler-only routes, Sky events, reverse routes and Water
-//!   RPC dispatches, built one row at a time from `ENTRY_COLUMNS` by the Common
-//!   compact builder.
+//!   IPC channels, handler-only routes, Sky events, reverse routes and derived
+//!   ExtHostRPC protocol dispatches, built one row at a time from
+//!   `ENTRY_COLUMNS` by the Common compact builder.
 //! - `Channels()` returns every generated
 //!   `Common::Transport::Manifest::Entry::Channel` row: IPC prefix channels,
 //!   the reverse duplex channel and the ExtHostRPC shape channels, built one

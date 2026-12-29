@@ -18,6 +18,12 @@
 //! - `MUST` write only when the bytes on disk differ from the produced bytes
 //!   (mechanism: `Codegen::Engine::Emit::Write` /
 //!   `Codegen::Engine::Emit::Apply` byte comparison).
+//! - Each identity module, Rust projection and product copy probes the shared
+//!   `Hosted::Stage::Cache` through `Emit::Skip::Fn` with the canonical resolved
+//!   identity material, renderer identity and producer before rendering; a hit
+//!   whose existing output still has its recorded SHA-256 skips rendering and
+//!   writing, and a miss renders, writes through the one write stage and
+//!   records the pre-render marker on a real run.
 //! - Refuses a missing or non-string required field among the eight
 //!   (`applicationName`, `commit`, `dataFolderName`, `nameLong`, `nameShort`,
 //!   `serverApplicationName`, `urlProtocol`, `version`) (mechanism:
@@ -47,58 +53,63 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Resolved = super::Decode::Resolve::Fn(&Document.Data)?;
 
-	let Content = super::Render::Render::Fn(&Resolved)?;
-
-	let Constants_Content = super::Render::Render::Constants(&Resolved)?;
-
 	let At = LandRoot.join(super::Constants::Types::Const);
 
 	let Constants_At = LandRoot.join(super::Constants::Types::Constants);
 
 	let Bytes = fs::read(&Document.Path)?;
 
+	let Material =
+		Emit::Skip::Digest_Rows("identity", std::slice::from_ref(&Resolved));
+
 	let mut SharedEmits:Vec<Emit::Struct::Struct> = vec![
-		Emit::Write::Bytes::Fn(
+		Emit::Skip::Fn(
+			LandRoot,
 			&At,
-			Content.into_bytes(),
 			super::Constants::Producer::Const,
+			"Codegen::Generator::Identity::Render::Render/1",
+			&Material,
 			DryRun,
-			None,
+			|| Ok(super::Render::Render::Fn(&Resolved)?.into_bytes()),
 		)?,
-		Emit::Write::Bytes::Fn(
+		Emit::Skip::Fn(
+			LandRoot,
 			&Constants_At,
-			Constants_Content.into_bytes(),
 			super::Constants::Producer::Const,
+			"Codegen::Generator::Identity::Render::Constants/1",
+			&Material,
 			DryRun,
-			None,
+			|| Ok(super::Render::Render::Constants(&Resolved)?.into_bytes()),
 		)?,
 	];
 
-	SharedEmits.push(Emit::Write::Bytes::Fn(
+	SharedEmits.push(Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(super::Constants::Rust::Const),
-		super::Render::Rust::Fn(&Resolved).into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Generator::Identity::Render::Rust/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(super::Render::Rust::Fn(&Resolved).into_bytes()),
 	)?);
 
 	let mut Copies:Vec<Emit::Struct::Struct> = Vec::new();
 
+	let Copy_Material =
+		Emit::Skip::Digest_Material(&[&Hosted::Digest::Bytes::Fn(&Bytes)]);
+
 	for Each in super::Constants::Destination::Const {
 		let To = LandRoot.join(Each);
 
-		let Effect = Effect::Enum::Write {
-			Path:To.display().to_string(),
-
-			Bytes:Bytes.clone(),
-
-			Producer:super::Constants::Producer::Const.to_string(),
-		};
-
-		Copies.push(Emit::Struct::Struct {
-			Changed:Emit::Apply::Fn(&Effect, DryRun, None)?.Changed,
-			Path:To,
-		});
+		Copies.push(Emit::Skip::Fn(
+			LandRoot,
+			&To,
+			super::Constants::Producer::Const,
+			"Codegen::Generator::Identity::Copy/1",
+			&Copy_Material,
+			DryRun,
+			|| Ok(Bytes.clone()),
+		)?);
 	}
 
 	let VocabularyChanged = super::Vocabulary::Emit(LandRoot, DryRun)?;
@@ -113,8 +124,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 }
 
 use std::{fs, path::Path};
-
-use Store::Build::Generation::Effect;
 
 use ::Generator::Codegen::Engine::{Emit, Show};
 use ::Generator::Runtime::Error::Result::Type;

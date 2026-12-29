@@ -20,6 +20,12 @@
 //!   field neither mapped nor defaulted, and an upstream member the pinned
 //!   upstream declaration does not declare (mechanism: `Validate_DTO` and
 //!   `Validate_Upstream`).
+//! - Each projection probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical converter-row material, renderer
+//!   identity and producer before rendering; a hit whose existing output still
+//!   has its recorded SHA-256 skips rendering and writing, and a miss renders,
+//!   writes through the one write stage and records the pre-render marker on a
+//!   real run.
 //! - Refuses an invalid table or a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -42,56 +48,65 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Rows = Common::Value::Converter::Table::Rows;
 
-	let RustText = Render_Rust(Rows);
-
-	let TypeScriptText = Render_TypeScript(Rows);
-
-	let TypeScriptSharedText = Render_TypeScript_Shared();
-
 	let Producer = "Maintain Codegen ValueConverters";
 
-	let mut Changed = Emit::Write::Bytes::Fn(
+	let Material = Emit::Skip::Digest_Rows("value-converter", Rows);
+
+	let mut Changed = Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(
 			"Element/Common/Configuration/Source/Generated/ValueConverters.rs",
 		),
-		RustText.into_bytes(),
 		Producer,
+		"Codegen::Generator::ValueConverters::RenderRust/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render_Rust(Rows).into_bytes()),
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Bytes::Fn(
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot
 			.join("Element/Common/TypeScript/Generated/ValueConverters.ts"),
-		TypeScriptText.into_bytes(),
 		Producer,
+		"Codegen::Generator::ValueConverters::RenderTypeScript/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render_TypeScript(Rows).into_bytes()),
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Bytes::Fn(
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(
 			"Element/Common/TypeScript/Generated/ValueConverters/Shared.ts",
 		),
-		TypeScriptSharedText.into_bytes(),
 		Producer,
+		"Codegen::Generator::ValueConverters::RenderTypeScriptShared/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render_TypeScript_Shared().into_bytes()),
 	)?
 	.Changed;
 
 	for Row in Rows {
-		Changed |= Emit::Write::Bytes::Fn(
+		let Family_Material = Emit::Skip::Digest_Material(&[
+			&Material,
+			Row.Family,
+		]);
+
+		Changed |= Emit::Skip::Fn(
+			LandRoot,
 			&LandRoot.join(format!(
 				"Element/Common/TypeScript/Generated/ValueConverters/{}.ts",
 				Row.Family
 			)),
-			Render_TypeScript_Family(Row, Rows).into_bytes(),
 			Producer,
+			"Codegen::Generator::ValueConverters::RenderTypeScriptFamily/1",
+			&Family_Material,
 			DryRun,
-			None,
+			|| Ok(Render_TypeScript_Family(Row, Rows).into_bytes()),
 		)?
 		.Changed;
 	}

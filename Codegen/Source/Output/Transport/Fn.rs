@@ -21,6 +21,12 @@
 //!   origin (mechanism: `Project::DispatchGraph::Fn`).
 //! - `MUST` derive the rows, never read the committed manifest as input
 //!   (mechanism: `Derive::Transport::Fn` reads only the source tables).
+//! - Each rendered file probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical derived-model or dispatch-row material,
+//!   renderer identity and producer before rendering and parsing the generated
+//!   Rust; a hit whose existing output still has its recorded SHA-256 skips
+//!   rendering and writing, and a miss renders, parses, writes through the one
+//!   write stage and records the pre-render marker on a real run.
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and compares without writing).
 //! - Refuses a derivation, validation, rendering or write failure as
@@ -49,13 +55,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	)
 	.map_err(|Why| Enum::Manifest(format!("transport: {Why}")))?;
 
-	let Rust = super::Rust::RenderRust::Fn(&Model);
-
-	syn::parse_file(&Rust).map_err(|Why| {
-		Enum::Manifest(format!(
-			"transport: generated Rust does not parse: {Why}"
-		))
-	})?;
+	let Model_Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+			"transport-model",
+			std::slice::from_ref(&Model),
+		);
 
 	// One dispatch row per manifest entry: the typed dispatch graph is a
 	// projection of the same derived model, so it cannot drift from the
@@ -65,19 +69,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		::Derive::Transport::Project::DispatchGraph::Fn(&Model)
 			.map_err(|Why| Enum::Manifest(format!("dispatch-graph: {Why}")))?;
 
-	let DispatchRust =
-		::Derive::Transport::Project::DispatchGraph::RenderRust(
+	let Dispatch_Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+			"transport-dispatch",
 			&DispatchRows,
-		);
-
-	syn::parse_file(&DispatchRust).map_err(|Why| {
-		Enum::Manifest(format!(
-			"dispatch-graph: generated Rust does not parse: {Why}"
-		))
-	})?;
-
-	let DispatchTs = ::Derive::Transport::Project::DispatchGraph::RenderTs(
-		&DispatchRows,
 	);
 
 	let RustPath = LandRoot.join(super::Constants::RustTarget::Const);
@@ -89,28 +84,64 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let DispatchTsPath = LandRoot
 		.join("Element/Wind/Source/Transport/Generated/DispatchGraph.ts");
 
-	let RustEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let RustEmit = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&RustPath,
-		Rust.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Output::Transport::Rust::RenderRust/1",
+		&Model_Material,
 		DryRun,
-		None,
+		|| {
+			let Rust = super::Rust::RenderRust::Fn(&Model);
+
+			syn::parse_file(&Rust).map_err(|Why| {
+				Enum::Manifest(format!(
+					"transport: generated Rust does not parse: {Why}"
+				))
+			})?;
+
+			Ok(Rust.into_bytes())
+		},
 	)?;
 
-	let DispatchRustEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let DispatchRustEmit = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&DispatchRustPath,
-		DispatchRust.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Output::Transport::DispatchGraph::RenderRust/1",
+		&Dispatch_Material,
 		DryRun,
-		None,
+		|| {
+			let DispatchRust =
+				::Derive::Transport::Project::DispatchGraph::RenderRust(
+					&DispatchRows,
+				);
+
+			syn::parse_file(&DispatchRust).map_err(|Why| {
+				Enum::Manifest(format!(
+					"dispatch-graph: generated Rust does not parse: {Why}"
+				))
+			})?;
+
+			Ok(DispatchRust.into_bytes())
+		},
 	)?;
 
-	let DispatchTsEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let DispatchTsEmit = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&DispatchTsPath,
-		DispatchTs.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Output::Transport::DispatchGraph::RenderTs/1",
+		&Dispatch_Material,
 		DryRun,
-		None,
+		|| {
+			Ok(
+				::Derive::Transport::Project::DispatchGraph::RenderTs(
+					&DispatchRows,
+				)
+				.into_bytes(),
+			)
+		},
 	)?;
 
 	Ok(RustEmit.Changed || DispatchRustEmit.Changed || DispatchTsEmit.Changed)

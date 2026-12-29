@@ -28,6 +28,8 @@ pub mod DirectoryFence;
 
 pub mod Identity;
 
+pub mod LanguageFeatureSurface;
+
 pub mod MainThreadProtocol;
 
 pub mod MainThreadProtocolInference;
@@ -43,6 +45,8 @@ pub mod Reverse;
 pub mod Services;
 
 pub mod SkyBridgeAdapters;
+
+pub mod Surface;
 
 pub mod TerminalRegistry;
 

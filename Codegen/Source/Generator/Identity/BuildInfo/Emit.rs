@@ -1,4 +1,13 @@
 //! # Codegen::Generator::Identity::BuildInfo::Emit: write the build info projections
+//!
+//! ## Contract
+//!
+//! - Each projection and the Tauri version splice probe the shared
+//!   `Hosted::Stage::Cache` through `Emit::Skip::Fn` with the canonical
+//!   build-info material, renderer identity and producer before rendering; a hit
+//!   whose existing output still has its recorded SHA-256 skips rendering and
+//!   writing, and a miss renders, writes through the one write stage and
+//!   records the pre-render marker on a real run.
 
 /// Write the Rust, TypeScript and Markdown projections and splice the Tauri
 /// configuration version.
@@ -19,30 +28,39 @@ pub fn Fn(
 
 	let Producer = super::Constants::Producer::Const;
 
-	let mut Changed = Emit::Write::Bytes::Fn(
+	let Material =
+		Emit::Skip::Digest_Rows("build-info", std::slice::from_ref(&Info));
+
+	let mut Changed = Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(super::Constants::Destination::Rust),
-		::Identity::BuildInfo::Render::Rust::Fn(&Info).into_bytes(),
 		Producer,
+		"Codegen::Generator::Identity::BuildInfo::RenderRust/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(::Identity::BuildInfo::Render::Rust::Fn(&Info).into_bytes()),
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Bytes::Fn(
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(super::Constants::Destination::TypeScript),
-		::Identity::BuildInfo::Render::TypeScript::Fn(&Info).into_bytes(),
 		Producer,
+		"Codegen::Generator::Identity::BuildInfo::RenderTypeScript/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(::Identity::BuildInfo::Render::TypeScript::Fn(&Info).into_bytes()),
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Bytes::Fn(
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(super::Constants::Destination::Docs),
-		::Identity::BuildInfo::Render::Docs::Fn(&Info).into_bytes(),
 		Producer,
+		"Codegen::Generator::Identity::BuildInfo::RenderDocs/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(::Identity::BuildInfo::Render::Docs::Fn(&Info).into_bytes()),
 	)?
 	.Changed;
 
@@ -60,25 +78,29 @@ fn Write_Tauri(
 ) -> Type<bool> {
 	let At = LandRoot.join(super::Constants::Destination::Tauri);
 
-	let Current = fs::read_to_string(&At)?;
+	let Material = Emit::Skip::Digest_Material(&[&Info.Version]);
 
-	let Next = Splice_Version(&Current, &Info.Version).ok_or_else(|| {
-		Enum::Manifest(format!(
-			"BuildInfo: {} has no top-level \"version\" string",
-			At.display()
-		))
-	})?;
-
-	if Next == Current {
-		return Ok(false);
-	}
-
-	let Emitted = Emit::Write::Bytes::Fn(
+	let Emitted = Emit::Skip::Fn(
+		LandRoot,
 		&At,
-		Next.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Generator::Identity::BuildInfo::Tauri/1",
+		&Material,
 		DryRun,
-		None,
+		|| {
+			let Current = fs::read_to_string(&At)?;
+
+			let Next = Splice_Version(&Current, &Info.Version).ok_or_else(
+				|| {
+					Enum::Manifest(format!(
+						"BuildInfo: {} has no top-level \"version\" string",
+						At.display()
+					))
+				},
+			)?;
+
+			Ok(Next.into_bytes())
+		},
 	)?;
 
 	Ok(Emitted.Changed)

@@ -6,6 +6,11 @@
 //!   target in `Constants::Targets::Const` through
 //!   `Codegen::Engine::Emit::Write`, honoring `DryRun`, and return whether any
 //!   file changed.
+//! - Each target probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with its fence material, renderer identity and producer
+//!   before rendering; a hit whose existing output still has its recorded
+//!   SHA-256 skips rendering and writing, and a miss renders, writes through the
+//!   one write stage and records the pre-render marker on a real run.
 //! - `MUST NOT` write when `DryRun` is true (mechanism: `Emit::Write` receives
 //!   `DryRun` and compares without writing).
 //! - Refuses a render or write failure as `Enum::Manifest` (mechanism:
@@ -26,12 +31,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Vec::new();
 
 	for Target in super::Constants::Targets::Const {
-		Emits.push(::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+		Emits.push(::Generator::Codegen::Engine::Emit::Skip::Fn(
+			LandRoot,
 			&LandRoot.join(Target.Path),
-			super::Render::Fn(Target).into_bytes(),
 			super::Constants::Producer::Const,
+			"Codegen::Generator::DirectoryFence::Render/1",
+			&super::Render::Material(Target),
 			DryRun,
-			None,
+			|| Ok(super::Render::Fn(Target).into_bytes()),
 		)?);
 	}
 

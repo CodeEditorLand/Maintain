@@ -17,6 +17,12 @@
 //! - `MUST` project every registry row from the same manifest bag keys that
 //!   `Check::Validate::Fn` resolves against the Rest facts (mechanism:
 //!   `Registry::Rows::Fn`).
+//! - Each artifact probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical manifest-row material, renderer
+//!   identity and producer before rendering; a hit whose existing output still
+//!   has its recorded SHA-256 skips rendering and writing, and a miss renders,
+//!   writes through the one write stage and records the pre-render marker on a
+//!   real run.
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and compares without writing).
 //! - Refuses an unresolved fact, an absent fact member or a write failure as
@@ -45,51 +51,64 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	super::Check::Validate::Fn(&Manifest, &Services, &Schemas)
 		.map_err(Enum::Manifest)?;
 
-	let Rendered = super::Render::Fn(&Manifest)?;
-
 	let RegistryRows =
 		super::Registry::Rows::Fn(&Manifest).map_err(Enum::Manifest)?;
 
-	let RegistryTypeScript =
-		super::Registry::RenderTypeScript::Fn(&RegistryRows);
-
-	let RegistryTable =
-		super::Registry::RenderTypeScript::Table(&RegistryRows);
-
-	let RegistryRust = super::Registry::RenderRust::Fn(&RegistryRows);
-
 	let TargetPath = LandRoot.join(super::Constants::Target::Const);
 
-	let Emitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+		"services-manifest",
+		std::slice::from_ref(&Manifest),
+	);
+
+	let Emitted = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&TargetPath,
-		Rendered.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Generator::Services::Render/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(super::Render::Fn(&Manifest)?.into_bytes()),
 	)?;
 
-	let RegistryTypeScriptEmitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let RegistryTypeScriptEmitted = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(super::Constants::RegistryTypeScript::Const),
-		RegistryTypeScript.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Generator::Services::Registry::RenderTypeScript/1",
+		&Material,
 		DryRun,
-		None,
+		|| {
+			Ok(
+				super::Registry::RenderTypeScript::Fn(&RegistryRows)
+					.into_bytes(),
+			)
+		},
 	)?;
 
-	let RegistryTableEmitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let RegistryTableEmitted = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(super::Constants::RegistryTable::Const),
-		RegistryTable.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Generator::Services::Registry::RenderTypeScriptTable/1",
+		&Material,
 		DryRun,
-		None,
+		|| {
+			Ok(
+				super::Registry::RenderTypeScript::Table(&RegistryRows)
+					.into_bytes(),
+			)
+		},
 	)?;
 
-	let RegistryRustEmitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let RegistryRustEmitted = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(super::Constants::RegistryRust::Const),
-		RegistryRust.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Generator::Services::Registry::RenderRust/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(super::Registry::RenderRust::Fn(&RegistryRows).into_bytes()),
 	)?;
 
 	Ok(Emitted.Changed

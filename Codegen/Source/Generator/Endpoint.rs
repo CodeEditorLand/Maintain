@@ -17,6 +17,12 @@
 //! - `MUST` derive every output from `Common::Endpoint::Table::Rows` and
 //!   `Common::Endpoint::Validate::Fn` (mechanism: single table read and
 //!   validation call).
+//! - Each projection probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical endpoint-row material, renderer
+//!   identity and producer before rendering; a hit whose existing output still
+//!   has its recorded SHA-256 skips rendering and writing, and a miss renders,
+//!   writes through the one write stage and records the pre-render marker on a
+//!   real run.
 //! - Refuses an invalid table or a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -32,41 +38,43 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Enum::Manifest(format!("Endpoint table: {Cause:?}"))
 	})?;
 
-	let RustText = Render_Rust(Rows);
-
-	let TypeScriptText = Render_TypeScript(Rows);
-
-	let TypeScriptConstantsText = Render_TypeScript_Constants(Rows);
-
 	let Producer = "Maintain Codegen Endpoint";
 
-	let mut Changed = Emit::Write::Bytes::Fn(
+	let Material = Emit::Skip::Digest_Rows("endpoint", Rows);
+
+	let mut Changed = Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot
 			.join("Element/Common/Configuration/Source/Generated/Endpoint.rs"),
-		RustText.into_bytes(),
 		Producer,
+		"Codegen::Generator::Endpoint::RenderRust/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render_Rust(Rows).into_bytes()),
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Bytes::Fn(
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join("Element/Common/TypeScript/Generated/Endpoint.ts"),
-		TypeScriptText.into_bytes(),
 		Producer,
+		"Codegen::Generator::Endpoint::RenderTypeScript/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render_TypeScript(Rows).into_bytes()),
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Bytes::Fn(
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(
 			"Element/Common/TypeScript/Generated/Endpoint/Constants.ts",
 		),
-		TypeScriptConstantsText.into_bytes(),
 		Producer,
+		"Codegen::Generator::Endpoint::RenderTypeScriptConstants/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render_TypeScript_Constants(Rows).into_bytes()),
 	)?
 	.Changed;
 

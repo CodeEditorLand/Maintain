@@ -46,15 +46,59 @@ fn Fn() {
 	let Channel =
 		ChannelMirror::Fn::Fn(&Land).expect("the channel mirror renders");
 
+	assert_eq!(
+		Channel.Main.Path,
+		Land.join("Element/Wind/Source/IPC/Channel.ts")
+	);
+
+	assert_eq!(
+		Channel.Compact.Path,
+		Land.join("Element/Wind/Source/IPC/Channel.Constants.ts")
+	);
+
+	assert_eq!(
+		Channel.Table.Path,
+		Land.join("Element/Wind/Source/IPC/Channel.Table.ts")
+	);
+
+	assert!(
+		Channel.Main.Text.contains("export * from \"./Channel.Constants.js\";"),
+		"the channel barrel re-exports the compact startup module"
+	);
+
+	assert!(
+		Channel.Main.Text.contains("export { default } from \"./Channel.Table.js\";"),
+		"the channel barrel re-exports the default full table"
+	);
+
+	assert!(
+		Channel.Compact.Text
+			.contains("export const ChannelRoutePrefixes: readonly string[] = ["),
+		"the compact module carries the route-prefix list"
+	);
+
+	assert!(
+		Channel.Compact.Text
+			.contains("export const WindowGetZoom = \"window:getZoom\";"),
+		"the compact module carries the Preload startup channel"
+	);
+
+	assert!(
+		Channel.Compact.Text.contains(
+			"export const CocoonExtensionHostMessage = \"cocoon:extensionHostMessage\";"
+		),
+		"the compact module carries the extension-host port startup channel"
+	);
+
 	for (RustName, TypeScript) in &ChannelAliases {
 		assert!(
-			Channel.Text.contains(&format!("\t{TypeScript}: ")),
+			Channel.Table.Text.contains(&format!("\t{TypeScript}: ")),
 			"the channel mirror omits the declared TypeScript alias \
 			 {TypeScript}"
 		);
 
 		assert!(
-			!Channel.Text.contains(&format!("\t{RustName}: ")),
+			!Channel.Table.Text.contains(&format!("\t{RustName}: ")),
 			"the channel mirror kept the Rust spelling {RustName} instead of \
 			 its declared alias"
 		);

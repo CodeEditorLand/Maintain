@@ -281,7 +281,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Sky bridge service-bag declarations from the authored manifest and the Rest fact rows.",
 
-			Operation_Order:Some(12),
+			Operation_Order:Some(14),
 
 			Non_Operation:"",
 
@@ -298,7 +298,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust transport manifest table and the Rust and TypeScript dispatch graphs from the Rest facts, Common IPC/SkyEvent registries, the derived ExtHostRPC protocol rows and Maintain reverse, handler and effect-claim tables.",
 
-			Operation_Order:Some(13),
+			Operation_Order:Some(15),
 
 			Non_Operation:"",
 
@@ -315,7 +315,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Sky DTO declarations and Mountain DTO aliases from the Common DTO family manifest and the Mountain DTO classification.",
 
-			Operation_Order:Some(14),
+			Operation_Order:Some(16),
 
 			Non_Operation:"",
 
@@ -377,19 +377,53 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Run:Run_Protocol,
 		},
 		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::Surface,
+
+			Name:"Surface",
+
+			Description:"Emit the Mountain surface table, contract, module index and override mirror from the upstream surface facts and the typed surface policy.",
+
+			Operation_Order:Some(11),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.Surface",
+
+			Enum_Order:16,
+
+			Run:Run_Surface,
+		},
+		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::LanguageFeatureSurface,
+
+			Name:"LanguageFeatureSurface",
+
+			Description:"Emit the Mountain ProviderType language-feature surface map from the upstream schema and protocol facts and the typed policy.",
+
+			Operation_Order:Some(12),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.LanguageFeatureSurface",
+
+			Enum_Order:17,
+
+			Run:Run_LanguageFeatureSurface,
+		},
+		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::SkyBridgeAdapters,
 
 			Name:"SkyBridgeAdapters",
 
 			Description:"Emit the typed Sky bridge adapter module (registration tables, DTO decoders, handle map and owner guards) from Rest protocol facts, the generated MainThreadProtocol rows and the authored bridge policy.",
 
-			Operation_Order:Some(11),
+			Operation_Order:Some(13),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.SkyBridgeAdapters",
 
-			Enum_Order:16,
+			Enum_Order:18,
 
 			Run:Run_SkyBridgeAdapters,
 		},
@@ -400,13 +434,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the generated TypeScript diagnostic code registry from the Hosted authored rows.",
 
-			Operation_Order:Some(15),
+			Operation_Order:Some(17),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.DiagnosticRegistry",
 
-			Enum_Order:17,
+			Enum_Order:19,
 
 			Run:Run_DiagnosticRegistry,
 		},
@@ -417,13 +451,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the typed Rust and TypeScript environment accessors from the Hosted environment-variable registry.",
 
-			Operation_Order:Some(16),
+			Operation_Order:Some(18),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.EnvironmentRegistry",
 
-			Enum_Order:18,
+			Enum_Order:20,
 
 			Run:Run_EnvironmentRegistry,
 		},
@@ -434,13 +468,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust and TypeScript URI-scheme registry projections from the Common URI-scheme table.",
 
-			Operation_Order:Some(17),
+			Operation_Order:Some(19),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.URISchemeRegistry",
 
-			Enum_Order:19,
+			Enum_Order:21,
 
 			Run:Run_URISchemeRegistry,
 		},
@@ -451,13 +485,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust and TypeScript terminal registry projections from the Common terminal table.",
 
-			Operation_Order:Some(18),
+			Operation_Order:Some(20),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.TerminalRegistry",
 
-			Enum_Order:20,
+			Enum_Order:22,
 
 			Run:Run_TerminalRegistry,
 		},
@@ -468,13 +502,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust wire converters and TypeScript upstream converters from the Common value-type conversion table.",
 
-			Operation_Order:Some(19),
+			Operation_Order:Some(21),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.ValueConverters",
 
-			Enum_Order:21,
+			Enum_Order:23,
 
 			Run:Run_ValueConverters,
 		},
@@ -485,13 +519,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust and TypeScript per-object ownership projections from the Common object-ownership table.",
 
-			Operation_Order:Some(20),
+			Operation_Order:Some(22),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.ObjectOwnership",
 
-			Enum_Order:22,
+			Enum_Order:24,
 
 			Run:Run_ObjectOwnership,
 		},
@@ -502,13 +536,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the TypeScript path-layout projection from the Common path-layout table.",
 
-			Operation_Order:Some(21),
+			Operation_Order:Some(23),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.PathLayout",
 
-			Enum_Order:23,
+			Enum_Order:25,
 
 			Run:Run_PathLayout,
 		},
@@ -519,13 +553,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the TypeScript environment-descriptor projection from the Mountain descriptor schema and the Common path layout.",
 
-			Operation_Order:Some(22),
+			Operation_Order:Some(24),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.EnvironmentDescriptor",
 
-			Enum_Order:24,
+			Enum_Order:26,
 
 			Run:Run_EnvironmentDescriptor,
 		},
@@ -1569,6 +1603,8 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Common/Configuration/Source/Workbench/IPC/Channel.rs"),
 				Declare_File("Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs"),
 				Declare_File("Element/Wind/Source/IPC/Channel.ts"),
+				Declare_File("Element/Wind/Source/IPC/Channel.Constants.ts"),
+				Declare_File("Element/Wind/Source/IPC/Channel.Table.ts"),
 				Declare_File("Element/Wind/Source/IPC/SkyEvent.ts"),
 			],
 
@@ -1586,7 +1622,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/Codegen/Source/Sync.rs"),
 				Declare_File("Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts"),
 				Declare_File("Element/Common/TypeScript/Generated/ObjectOwnership.ts"),
-				Declare_File("Element/Wind/Source/IPC/Channel.ts"),
+				Declare_File("Element/Wind/Source/IPC/Channel.Table.ts"),
 				Declare_File("Element/Wind/Source/IPC/SkyEvent.ts"),
 				Declare_File("Element/Sky/Source/Function/Generated/SkyChannels.ts"),
 				Declare_File("Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters"),
@@ -3043,6 +3079,14 @@ fn Run_MainThreadProtocol(Root:&Path, DryRun:bool) -> Type<bool> {
 
 fn Run_Protocol(Root:&Path, DryRun:bool) -> Type<bool> {
 	::Codegen::Generator::Protocol::Fn::Fn(Root, DryRun)
+}
+
+fn Run_Surface(Root:&Path, DryRun:bool) -> Type<bool> {
+	::Codegen::Generator::Surface::Fn::Fn(Root, DryRun)
+}
+
+fn Run_LanguageFeatureSurface(Root:&Path, DryRun:bool) -> Type<bool> {
+	::Codegen::Generator::LanguageFeatureSurface::Fn::Fn(Root, DryRun)
 }
 
 fn Run_SkyBridgeAdapters(Root:&Path, DryRun:bool) -> Type<bool> {

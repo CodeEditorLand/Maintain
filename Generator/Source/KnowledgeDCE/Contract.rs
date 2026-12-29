@@ -79,8 +79,9 @@ pub const TierTableSource:&str = "Element/Wind/Source/Utility/Tier.ts";
 pub const ChannelRouteMapSource:&str =
 	"Element/Wind/Source/IPC/ChannelRouteMap.ts";
 
-/// Generated channel registry (owns the route-prefix list).
-pub const ChannelRegistrySource:&str = "Element/Wind/Source/IPC/Channel.ts";
+/// Generated channel registry row table.
+pub const ChannelRegistrySource:&str =
+	"Element/Wind/Source/IPC/Channel.Table.ts";
 
 /// Authored Mountain-owned prefix pins (`new Set([...])`).
 pub const MountainOwnedSource:&str = "Element/Wind/Source/Service/TauriMainProcessService/Tier/_IsMountainOwnedRoute.ts";

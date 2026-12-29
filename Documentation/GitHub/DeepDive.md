@@ -98,7 +98,7 @@ docs are the architecture.
 | `Configuration/Source/Codegen.rs`, `Element/Maintain/Codegen/Source/` | Codegen dispatch (`Engine`); generators, contract and DTO derivation in the `Codegen` leaf crate |
 | `Configuration/Source/Template.rs`                                  | Template rendering                                                                      |
 | `Configuration/Source/Documentation.rs`                             | Rustdoc render and verify                                                               |
-| `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/` | Behavioural IR derivation (the `Implementation` ledger in Maintain; other contexts in the `Derive` leaf crate) |
+| `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/` | Behavioural IR derivation (the `Implementation` ledger in the `Implementation` leaf crate; other contexts in the `Derive` leaf crate) |
 | `Configuration/Source/Script.rs`, `Configuration/Source/Release.rs` | Environment/release scripts and version planning                                        |
 | `Configuration/Source/Knowledge.rs`                                 | Knowledge store and reconcile verbs                                                     |
 | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`      | Configuration-driven build and dev run                                                  |

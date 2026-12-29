@@ -3379,7 +3379,7 @@
 		{
 			"Rule": "empty-catch",
 			"Path": "Element/Wind/Source/Function/MessagePort/AcquireExtensionHostPort.ts",
-			"Line": 185,
+			"Line": 243,
 			"Fingerprint": "ac1285f5cc6192cf",
 			"Justification": "Legacy allowance in Element/Wind/Source/Function/MessagePort/AcquireExtensionHostPort.ts: Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
 			"Expires": "2027-06-30"
@@ -3395,7 +3395,7 @@
 		{
 			"Rule": "empty-catch",
 			"Path": "Element/Wind/Source/Preload.ts",
-			"Line": 307,
+			"Line": 310,
 			"Fingerprint": "59fe54c20094775b",
 			"Justification": "Legacy allowance in Element/Wind/Source/Preload.ts: Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
 			"Expires": "2027-06-30"
@@ -3403,7 +3403,7 @@
 		{
 			"Rule": "empty-catch",
 			"Path": "Element/Wind/Source/Preload.ts",
-			"Line": 217,
+			"Line": 220,
 			"Fingerprint": "7fa12ba6fc467592",
 			"Justification": "Legacy allowance in Element/Wind/Source/Preload.ts: Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
 			"Expires": "2027-06-30"
@@ -3411,7 +3411,7 @@
 		{
 			"Rule": "empty-catch",
 			"Path": "Element/Wind/Source/Preload.ts",
-			"Line": 463,
+			"Line": 466,
 			"Fingerprint": "7fa12ba6fc467592",
 			"Justification": "Legacy allowance in Element/Wind/Source/Preload.ts: Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
 			"Expires": "2027-06-30"
@@ -4531,7 +4531,7 @@
 		{
 			"Rule": "promise-catch-swallow",
 			"Path": "Element/Wind/Source/Function/MessagePort/AcquireExtensionHostPort.ts",
-			"Line": 144,
+			"Line": 185,
 			"Fingerprint": "8622da59d8934da0",
 			"Justification": "Legacy allowance in Element/Wind/Source/Function/MessagePort/AcquireExtensionHostPort.ts: Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker.",
 			"Expires": "2027-06-30"
@@ -4539,7 +4539,7 @@
 		{
 			"Rule": "promise-catch-swallow",
 			"Path": "Element/Wind/Source/Preload.ts",
-			"Line": 236,
+			"Line": 239,
 			"Fingerprint": "d109c756110344f3",
 			"Justification": "Legacy allowance in Element/Wind/Source/Preload.ts: Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker.",
 			"Expires": "2027-06-30"
@@ -4547,7 +4547,7 @@
 		{
 			"Rule": "promise-catch-swallow",
 			"Path": "Element/Wind/Source/Preload.ts",
-			"Line": 462,
+			"Line": 465,
 			"Fingerprint": "d109c756110344f3",
 			"Justification": "Legacy allowance in Element/Wind/Source/Preload.ts: Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker.",
 			"Expires": "2027-06-30"

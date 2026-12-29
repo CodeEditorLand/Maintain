@@ -26,7 +26,7 @@
 //! - `Protocol_MainThread_Covered`: the 172 derived ExtHostRPC handlers (167
 //!   channels, 5 classified empty shapes), 1037 methods, 565 dispatch entries
 //!   and 3 gaps are covered; every method and dispatch row names a handler
-//!   shape and every gap names a handler surface; all 176 Water route rows are
+//!   shape and every gap names a handler surface; all 75 Common Domain Route rows are
 //!   classified; all 86 MainThreadProtocol shapes with methods and 565 derived
 //!   MainThreadProtocol rows are a channel/gap and a dispatch row.
 //! - `Rest_Facts_Classified`: the 99 Rest channel rows (60 ChannelServer

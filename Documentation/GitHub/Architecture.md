@@ -138,7 +138,8 @@ enum exhaustively and hands each arm to its handler.
   and `Dos2Unix`, plus line-ending and Markdown-table handling; `--Only` selects
   passes and `--DryRun` reports counts.
 - **Transfer and test** - `Transfer` copies a tree or moves repositories with
-  `--DryRun` and `--Apply`; `Test` runs `cargo test` (or `--Check` for
+  `--DryRun` and `--Apply`; `Test` runs `carnage test` when `carnage` is on
+  `PATH` and `cargo test` otherwise (or `--Check` for `carnage check` /
   `cargo check`), scans built output for telemetry with `--Telemetry`, and
   accepts `--Target` and `--DryRun`.
 - **Script and release** - `Script` runs one of eight environment or release

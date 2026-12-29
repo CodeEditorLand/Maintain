@@ -7,8 +7,8 @@
 //!   and the typed policy (`Codegen::Generator::Protocol::Policy::Authored`),
 //!   derive one `ExtHostRPC/<Shape>` handler row set plus its method, dispatch
 //!   and gap rows and digests (`Rows::Derive`), render Mountain's
-//!   `Configuration/Generated/Water/RPC.rs`, Vine's
-//!   `Configuration/Generated/RPC.rs`, `Module.rs` and `Water.proto` from that
+//!   `Configuration/Generated/Surface/RPC.rs`, Vine's
+//!   `Configuration/Generated/RPC.rs`, `Module.rs` and `Protocol.proto` from that
 //!   one row set (`Render`), write each file through
 //!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
 //!   false, and publish the same rows as typed
@@ -52,6 +52,22 @@ pub mod Rows;
 #[cfg(test)]
 mod Test {
 	use super::{Derived, Policy, Render, Row, Rows};
+
+	const Native_Override:[Policy::ProviderOverride; 1] = [
+		Policy::ProviderOverride {
+			Surface:"ExtHostRPC/ExtHostAlphaShape",
+
+			Provider:"Native",
+		},
+	];
+
+	const Unknown_Override:[Policy::ProviderOverride; 1] = [
+		Policy::ProviderOverride {
+			Surface:"ExtHostRPC/UnknownShape",
+
+			Provider:"Native",
+		},
+	];
 
 	fn Facts() -> Store::Upstream::VSCodeProtocol::Fact {
 		Store::Upstream::VSCodeProtocol::Fact {
@@ -161,11 +177,7 @@ mod Test {
 
 			TilePrefix:"Mountain",
 
-			ProviderOverrides:&[Policy::ProviderOverride {
-				Surface:"ExtHostRPC/ExtHostAlphaShape",
-
-				Provider:"Native",
-			}],
+			ProviderOverrides:&Native_Override,
 
 			ExcludedShapes:&["MainThreadBetaShape"],
 		};
@@ -206,11 +218,7 @@ mod Test {
 
 			TilePrefix:"Mountain",
 
-			ProviderOverrides:&[Policy::ProviderOverride {
-				Surface:"ExtHostRPC/UnknownShape",
-
-				Provider:"Native",
-			}],
+			ProviderOverrides:&Unknown_Override,
 
 			ExcludedShapes:&[],
 		};
@@ -305,4 +313,3 @@ mod Test {
 		assert!(!Row::Valid_Method("$"));
 	}
 }
-

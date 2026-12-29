@@ -62,7 +62,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 
 	let mut StartupPairs:Vec<(String, String)> = Vec::new();
 
-	for Variant in super::Constants::Startup::Const {
+	for &Variant in super::Constants::Startup::Const {
 		let TypeScriptName = super::super::super::Mirror::Name::Fn(Variant, &Aliases);
 
 		if StartupPairs

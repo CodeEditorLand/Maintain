@@ -11,8 +11,9 @@
 //! - `Protocol(LandRoot)`: reads the typed `Store::Derived::Kind::Protocol`
 //!   rows from `Target/Knowledge.redb` into handler, method, dispatch and gap
 //!   `RPCRow`s.
-//! - `WaterRoute(LandRoot)`: reads `ROUTES` from the generated `Water/Route.rs`
-//!   through `syn` into `RouteRow { ID, Kind, Transport, Route }` rows.
+//! - `CommonRoute()`: reads the Common `Domain::Route` preset, profile and
+//!   overlay tables into `RouteRow { ID, Kind, Transport, Route }` rows and
+//!   refuses a profile or overlay naming an unknown preset as `Enum::Manifest`.
 //! - `ChannelServer(LandRoot)`: reads the `(vanilla, Mountain prefix)` pairs of
 //!   `ChannelServer/Registry.rs` `CHANNELS` through `syn`.
 //! - Refuses an unreadable, unparseable or malformed source with

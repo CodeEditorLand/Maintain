@@ -17,6 +17,12 @@
 //! - `MUST` emit the TypeScript row tables as one shared string pool plus
 //!   positional row tuples decoded at load by thin per-table helpers; the
 //!   exported names, types, row order and values stay unchanged.
+//! - Each projection probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical terminal-table material, renderer
+//!   identity and producer before rendering; a hit whose existing output still
+//!   has its recorded SHA-256 skips rendering and writing, and a miss renders,
+//!   writes through the one write stage and records the pre-render marker on a
+//!   real run.
 //! - Refuses an invalid table or a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -30,43 +36,77 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Enum::Manifest(format!("terminal registry: {Cause}"))
 	})?;
 
-	let RustText = Render_Rust();
-
-	let TypeScriptText = Render_TypeScript();
-
-	let TypeScriptConstantsText = Render_TypeScript_Constants();
-
 	let Producer = "Maintain Codegen TerminalRegistry";
 
-	let mut Changed = Emit::Write::Bytes::Fn(
+	let mut Parts:Vec<String> = Vec::new();
+
+	for Each in Common::Terminal::Table::ShellRows {
+		Parts.push(format!("shell\t{Each:?}"));
+	}
+
+	for Each in Common::Terminal::Table::ProfileRows {
+		Parts.push(format!("profile\t{Each:?}"));
+	}
+
+	for Each in Common::Terminal::Table::DefaultStepRows {
+		Parts.push(format!("default-step\t{Each:?}"));
+	}
+
+	for Each in Common::Terminal::Table::EnvironmentRows {
+		Parts.push(format!("environment\t{Each:?}"));
+	}
+
+	for Each in Common::Terminal::Table::OSCRows {
+		Parts.push(format!("osc\t{Each:?}"));
+	}
+
+	for Each in Common::Terminal::Table::PTYRows {
+		Parts.push(format!("pty\t{Each:?}"));
+	}
+
+	for Each in Common::Terminal::Table::PersistenceRows {
+		Parts.push(format!("persistence\t{Each:?}"));
+	}
+
+	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+
+	let Material = Emit::Skip::Digest_Material(&Refs);
+
+	let mut Changed = Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(
 			"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
 		),
-		RustText.into_bytes(),
 		Producer,
+		"Codegen::Generator::TerminalRegistry::RenderRust/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render_Rust().into_bytes()),
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Bytes::Fn(
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot
 			.join("Element/Common/TypeScript/Generated/TerminalRegistry.ts"),
-		TypeScriptText.into_bytes(),
 		Producer,
+		"Codegen::Generator::TerminalRegistry::RenderTypeScript/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render_TypeScript().into_bytes()),
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Bytes::Fn(
+	Changed |= Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(
 			"Element/Common/TypeScript/Generated/TerminalRegistry/Constants.ts",
 		),
-		TypeScriptConstantsText.into_bytes(),
 		Producer,
+		"Codegen::Generator::TerminalRegistry::RenderTypeScriptConstants/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render_TypeScript_Constants().into_bytes()),
 	)?
 	.Changed;
 

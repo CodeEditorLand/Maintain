@@ -15,8 +15,8 @@ pub fn Fn(Path:&str) -> bool {
 	let Roots = [
 		Common::Surface::Path::Roots::SourceRoot::Const,
 		Common::Surface::Path::Roots::GeneratedRoot::Const,
-		Common::Surface::Path::Roots::WaterGeneratedRoot::Const,
-		Common::Surface::Path::Roots::WaterOverrideRoot::Const,
+		Common::Surface::Path::Roots::SurfaceGeneratedRoot::Const,
+		Common::Surface::Path::Roots::SurfaceOverrideRoot::Const,
 		Common::Surface::Path::Roots::RestGeneratedRoot::Const,
 	];
 

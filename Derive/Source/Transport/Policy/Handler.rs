@@ -5,7 +5,7 @@
 //! - `Unhandled`: the declaration-only handler marker for a wire with no
 //!   HandlerRegistry row.
 //! - `ReverseModule`: the reverse route handler module.
-//! - `WaterModule`: the Water RPC handler module.
+//! - `SurfaceModule`: the generated Surface RPC handler module.
 //! - `SkyEventModule`: the Sky event handler module.
 //!
 //! ## Limits
@@ -21,8 +21,8 @@ pub mod ReverseModule;
 #[path = "Handler/SkyEventModule.rs"]
 pub mod SkyEventModule;
 
+#[path = "Handler/SurfaceModule.rs"]
+pub mod SurfaceModule;
+
 #[path = "Handler/Unhandled.rs"]
 pub mod Unhandled;
-
-#[path = "Handler/WaterModule.rs"]
-pub mod WaterModule;

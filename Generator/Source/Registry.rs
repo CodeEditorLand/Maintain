@@ -428,6 +428,8 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
 				"Element/Wind/Source/IPC/SkyEvent.ts",
 				"Element/Wind/Source/IPC/Channel.ts",
+				"Element/Wind/Source/IPC/Channel.Constants.ts",
+				"Element/Wind/Source/IPC/Channel.Table.ts",
 				"Element/Wind/Source/IPC/Generated/ChannelEvent.ts",
 				"Element/Wind/Source/IPC/ChannelRouteMap.ts",
 				"Element/Wind/Source/Configuration/Defines.ts",
@@ -437,7 +439,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderer:"tsrs",
 
-			Effect:"Render and write the nine IPC and registry mirrors when their bytes differ",
+			Effect:"Render and write the nine IPC and registry artefacts (the channel mirror emits Channel.ts, Channel.Constants.ts and Channel.Table.ts) when their bytes differ",
 
 			Gate:"CodegenCheck",
 
@@ -679,7 +681,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Common::Transport::Manifest::Entry rows derived by Derive::Transport from the Rest facts, Common IPC/SkyEvent registries, the derived ExtHostRPC protocol rows (Target/Knowledge.redb#DerivedProtocol), the derived MainThreadProtocol rows (Target/Knowledge.redb#DerivedMainThreadProtocol), the Water route table, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
+			Model:"Common::Transport::Manifest::Entry rows derived by Derive::Transport from the Rest facts, Common IPC/SkyEvent registries, the derived ExtHostRPC protocol rows (Target/Knowledge.redb#DerivedProtocol), the derived MainThreadProtocol rows (Target/Knowledge.redb#DerivedMainThreadProtocol), the Common Domain Route tables, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Contract.Channel",
@@ -694,7 +696,9 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs",
 				"Target/Knowledge.redb#DerivedProtocol",
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
-				"Element/Mountain/Configuration/Generated/Water/Route.rs",
+				"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
+				"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
+				"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
@@ -1328,17 +1332,19 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Land.ImplementationState/1 static snapshot derived from Rest facts, Water Generated/Override Surfaces, RPC/Route/MainThreadProtocol, HandlerRegistry, EffectClaims, ReverseRoutes, TrackModel, Relay.ts, Channel/SkyEvent, SkyChannels and Rest surfaces/proxies",
+			Model:"Land.ImplementationState/1 static snapshot derived from Rest facts, the typed Derived::Surface/Protocol/MainThreadProtocol rows, the Common Domain Route tables, HandlerRegistry, EffectClaims, ReverseRoutes, TrackModel, Relay.ts, Channel/SkyEvent, SkyChannels and Rest surfaces/proxies",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Contract.Channel",
 				"Target/Knowledge.redb#Contract.Proxy",
 				"Target/Knowledge.redb#Contract.Schema",
 				"Target/Knowledge.redb#Contract.Service",
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Element/Mountain/Configuration/Override/Water/Surfaces.rs",
-				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
-				"Element/Mountain/Configuration/Generated/Water/Route.rs",
+				"Target/Knowledge.redb#DerivedSurface",
+				"Target/Knowledge.redb#DerivedProtocol",
+				"Target/Knowledge.redb#DerivedMainThreadProtocol",
+				"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
+				"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
+				"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
@@ -1522,6 +1528,98 @@ pub fn Generators() -> &'static [Generator] {
 			Gate:"CodegenCheck",
 
 			Verb:"Protocol",
+		},
+		Generator {
+			ID:"Maintain.Codegen.Surface",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen Surface",
+
+			Source:"Element/Maintain/Codegen/Source/Generator/Surface.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.Surface/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen Surface",
+
+			Policy:"Mixed",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeProtocol, #Upstream.VSCodeSchema and #Upstream.VSCodeDTSSurface plus the typed Codegen::Generator::Surface::Policy owner (default provider/match/state/tile prefix, node builtins, recorded parity shortcuts and authored override rows); emits Mountain Generated/Water/Surfaces.rs, Contract.rs, slim Module.rs and Override/Water/Surfaces.rs and publishes the typed Derived::Surface rows",
+
+			Inputs:&[
+				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
+				"Target/Knowledge.redb#Upstream.VSCodeSchema",
+				"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
+				"Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs",
+			],
+
+			Outputs:&[
+				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
+				"Element/Mountain/Configuration/Generated/Water/Contract.rs",
+				"Element/Mountain/Configuration/Generated/Water/Module.rs",
+				"Element/Mountain/Configuration/Override/Water/Surfaces.rs",
+				"Target/Knowledge.redb#DerivedSurface",
+			],
+
+			Renderer:"Quote",
+
+			Effect:"Emit Mountain's generated surface table, surface contract, slim module index and authored override mirror from the upstream surface facts and the typed surface policy when bytes differ, and publish the same rows as typed Derived::Surface rows",
+
+			Gate:"CodegenCheck",
+
+			Verb:"Surface",
+		},
+		Generator {
+			ID:"Maintain.Codegen.LanguageFeatureSurface",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen LanguageFeatureSurface",
+
+			Source:"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.LanguageFeatureSurface/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen LanguageFeatureSurface",
+
+			Policy:"Mixed",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeSchema and #Upstream.VSCodeProtocol, the Common ProviderType DTO enum and the typed Codegen::Generator::LanguageFeatureSurface::Policy owner (variant -> schema field, provide method and prepare method tables); emits Mountain Generated/Water/ILanguageFeaturesService.rs",
+
+			Inputs:&[
+				"Target/Knowledge.redb#Upstream.VSCodeSchema",
+				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
+				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType.rs",
+				"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Policy.rs",
+			],
+
+			Outputs:&[
+				"Element/Mountain/Configuration/Generated/Water/ILanguageFeaturesService.rs",
+			],
+
+			Renderer:"Quote",
+
+			Effect:"Emit Mountain's ProviderType language-feature surface map from the upstream schema and protocol facts and the typed policy when bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"LanguageFeatureSurface",
 		},
 		Generator {
 			ID:"Maintain.Codegen.Endpoint",
@@ -2114,7 +2212,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 					"Target/Knowledge.redb#Upstream.FactScan",
 					"Element/Wind/Source/Configuration/Route/Value/Overlays.ts",
-					"Element/Wind/Source/IPC/Channel.ts",
+					"Element/Wind/Source/IPC/Channel.Table.ts",
 					"Element/Wind/Source/IPC/ChannelRouteMap.ts",
 					"Element/Wind/Source/Service/TauriMainProcessService/Tier/_IsMountainOwnedRoute.ts",
 					"Element/Wind/Source/Shim/Type/ShimLevel.ts",

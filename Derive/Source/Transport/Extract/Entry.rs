@@ -5,7 +5,7 @@
 //! - `Handlers`: read the HandlerRegistry rows.
 //! - `Reverse`: read the generated reverse route rows through OXC.
 //! - `Protocol`: read the derived ExtHostRPC protocol rows from the store.
-//! - `WaterRoute`: read the generated Water route rows.
+//! - `CommonRoute`: read the Common Domain Route preset, profile and overlay rows.
 //! - `ChannelServer`: read the Mountain ChannelServer `CHANNELS` pairs.
 //!
 //! ## Limits
@@ -19,6 +19,9 @@
 #[path = "Entry/ChannelServer.rs"]
 pub mod ChannelServer;
 
+#[path = "Entry/CommonRoute.rs"]
+pub mod CommonRoute;
+
 #[path = "Entry/Handlers.rs"]
 pub mod Handlers;
 
@@ -27,8 +30,3 @@ pub mod Protocol;
 
 #[path = "Entry/Reverse.rs"]
 pub mod Reverse;
-
-
-
-#[path = "Entry/WaterRoute.rs"]
-pub mod WaterRoute;

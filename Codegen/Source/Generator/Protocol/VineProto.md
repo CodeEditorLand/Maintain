@@ -1,5 +1,5 @@
 ```proto
-// # Vine::Generated::Water: generated gRPC proto service/method entries
+// # Vine::Generated::Protocol: generated gRPC proto service/method entries
 //
 // ## Contract
 //

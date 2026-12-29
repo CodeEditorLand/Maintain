@@ -1,0 +1,100 @@
+//! # Codegen::Generator::LanguageFeatureSurface::Render: render Mountain's ILanguageFeaturesService map
+//!
+//! ## Contract
+//!
+//! - `Map(<Derived>) -> String`: render `ILanguageFeaturesService.rs` under the
+//!   fenced `LanguageFeatureSurface.md` header with the three
+//!   `#[cfg(feature = "Surface_Generated")]` functions: the artifact function
+//!   (`ProviderType::Enum -> Option<&'static str>` surface), `Provide_Method`
+//!   and `Prepare_Method`.
+//! - `MUST` render every arm from the one `Derive::Struct` passed in.
+//!
+//! ## Limits
+//!
+//! - Rust output is formatted by `Hosted::Code::Pretty` (prettyplease).
+//! - Does not emit redb rows or JSON.
+
+/// Render the `ProviderType` language-feature surface map.
+pub fn Map(Derived:&Derive::Struct) -> String {
+	let Header = Hosted::Markdown::Block::FenceBody::Fn(include_str!(
+		"LanguageFeatureSurface.md"
+	));
+
+	let Arms:Vec<TokenStream> = Derived
+		.Surfaces
+		.iter()
+		.map(|Pair| {
+			let Variant = Hosted::Code::Ident::Fn(&Pair.Key);
+
+			let Surface = &Pair.Value;
+
+			quote::quote! {
+				ProviderType::Enum::#Variant => Some(#Surface)
+			}
+		})
+		.collect();
+
+	let Provide_Arms:Vec<TokenStream> = Derived
+		.Provides
+		.iter()
+		.map(|Pair| {
+			let Variant = Hosted::Code::Ident::Fn(&Pair.Key);
+
+			let Method = &Pair.Value;
+
+			quote::quote! {
+				ProviderType::Enum::#Variant => Some(#Method)
+			}
+		})
+		.collect();
+
+	let Prepare_Arms:Vec<TokenStream> = Derived
+		.Prepares
+		.iter()
+		.map(|Pair| {
+			let Operation = &Pair.Key;
+
+			let Method = &Pair.Value;
+
+			quote::quote! {
+				#Operation => Some(#Method)
+			}
+		})
+		.collect();
+
+	let Function = Hosted::Code::Ident::Fn(Constants::Interface);
+
+	Hosted::Code::Pretty::Fn(
+		quote::quote! {
+			#[cfg(feature = "Surface_Generated")]
+			pub fn #Function(feature_type:ProviderType::Enum) -> Option<&'static str> {
+				match feature_type {
+					#(#Arms,)*
+					_ => None,
+				}
+			}
+
+			#[cfg(feature = "Surface_Generated")]
+			pub fn Provide_Method(feature_type:ProviderType::Enum) -> Option<&'static str> {
+				match feature_type {
+					#(#Provide_Arms,)*
+					_ => None,
+				}
+			}
+
+			#[cfg(feature = "Surface_Generated")]
+			pub fn Prepare_Method(operation:&str) -> Option<&'static str> {
+				match operation {
+					#(#Prepare_Arms,)*
+					_ => None,
+				}
+			}
+		},
+		&Header,
+	)
+}
+
+use proc_macro2::TokenStream;
+use quote::quote;
+
+use super::{Constants, Derive};

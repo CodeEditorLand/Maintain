@@ -8,7 +8,7 @@
 //!   declarative scenario (`Test::Scenario::Command::Fn`), or emit the typed
 //!   scenario JSON Schema (`--Scenario-Schema`).
 //! - A `--Scenario` or `--Scenario-Schema` request takes precedence over
-//!   `--Telemetry`; otherwise the existing `--Check`/`--DryRun` cargo path is
+//!   `--Telemetry`; otherwise the existing `--Check`/`--DryRun` test path is
 //!   unchanged.
 //! - `Scenario_Argument` entries are `Key=Value` context overrides; an entry
 //!   without `=` is refused.

@@ -21,9 +21,9 @@
 //!     `Generated/ReverseRoutes.ts`);
 //!   - the typed `Store::Derived::Kind::Protocol` rows published by
 //!     `Maintain.Codegen.Protocol` through `Extract::Entry::Protocol::Fn` (172
-//!     handlers, 1037 methods, 565 dispatch rows, 3 gaps), the generated
-//!     `Generated/Water/Route.rs` through `Extract::Entry::WaterRoute::Fn`
-//!     (every `ROUTES` row; 176 at HEAD) and the typed
+//!     handlers, 1037 methods, 565 dispatch rows, 3 gaps), the Common
+//!     `Domain::Route` tables through `Extract::Entry::CommonRoute::Fn`
+//!     (23 presets, 39 profiles, 13 overlays) and the typed
 //!     `Store::Derived::Kind::MainThreadProtocol` rows published by
 //!     `Maintain.Codegen.MainThreadProtocol` (86 shapes with methods, 565
 //!     methods) as the coverage cross-check;
@@ -42,10 +42,10 @@
 //!   per derived ExtHostRPC handler with method rows (167); a shape with no
 //!   methods is classified, never emitted as an empty channel.
 //! - `Classified`: every source row that is not a manifest row: derived
-//!   protocol gaps/empty shapes, Water route rows, ChannelServer pairs with no IPC
+//!   protocol gaps/empty shapes, Common Domain Route rows, ChannelServer pairs with no IPC
 //!   prefix, ChannelStub rows, Rest channels without a ChannelServer route,
 //!   proxies without a reverse route, surface/command inventory facts,
-//!   MainContext rows without a channel/dispatch row, and effect claims that
+//!   MainThreadProtocol rows without a channel/dispatch row, and effect claims that
 //!   name no manifest row (pattern claims classified by kind, exact claims as
 //!   unreferenced).
 //! - `MUST` refuse a duplicate entry/channel id, an unresolved `ChannelID` or
@@ -71,7 +71,7 @@
 //!   generated Mountain or Vine text file is parsed for protocol rows.
 //! - An IPC wire with no HandlerRegistry row is still a manifest row, with the
 //!   `Unhandled` handler marker; it is not an error.
-//! - Water route rows are route-selection facts, not callable rows; they are
+//! - Common Domain Route rows are route-selection facts, not callable rows; they are
 //!   classified by kind, never emitted as entries.
 //! - A `Prefix`, `Suffix` or `Gate` effect claim cannot name one transport row
 //!   and is classified as a pattern; an exact claim that names no manifest row

@@ -80,10 +80,9 @@ fn Fn() {
 		);
 	}
 
-	let Routes = Extract::Entry::WaterRoute::Fn(&crate::Support::Root::Fn())
-		.expect("water routes");
+	let Routes = Extract::Entry::CommonRoute::Fn().expect("Common Domain Route rows");
 
-	assert_eq!(Routes.len(), 176, "Water route rows");
+	assert_eq!(Routes.len(), 75, "Common Domain Route rows");
 
 	let mut Kinds:BTreeMap<&str, usize> = BTreeMap::new();
 
@@ -94,15 +93,13 @@ fn Fn() {
 			Model
 				.Classified
 				.iter()
-				.any(|Each| Each.Source == "WaterRoute" && Each.ID == Row.ID),
+				.any(|Each| Each.Source == "CommonRoute" && Each.ID == Row.ID),
 			"route {} is not classified",
 			Row.ID
 		);
 	}
 
-	assert_eq!(Kinds.get("Route"), Some(&4), "route rows");
-
-	assert_eq!(Kinds.get("Combination"), Some(&120), "combination rows");
+	assert_eq!(Kinds.get("Preset"), Some(&23), "preset rows");
 
 	assert_eq!(Kinds.get("Profile"), Some(&39), "profile rows");
 
@@ -215,4 +212,3 @@ use Derive::Transport;
 use Derive::Transport::Extract;
 use Derive::Transport::Policy;
 use Derive::Transport::Project;
-

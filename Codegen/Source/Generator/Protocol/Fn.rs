@@ -6,8 +6,8 @@
 //!   protocol fact (`Store::Upstream::VSCodeProtocol`), hash the fact
 //!   serialization and the typed policy source into the derivation source
 //!   digest, derive the ExtHostRPC row set and digests (`Rows::Derive`), render
-//!   Mountain's `Configuration/Generated/Water/RPC.rs`, Vine's
-//!   `Configuration/Generated/RPC.rs`, `Module.rs` and `Water.proto`
+//!   Mountain's `Configuration/Generated/Surface/RPC.rs`, Vine's
+//!   `Configuration/Generated/RPC.rs`, `Module.rs` and `Protocol.proto`
 //!   (`Render`), write each file through `Codegen::Engine::Emit::Write` only
 //!   when bytes differ and `DryRun` is false, and publish the same rows as
 //!   typed `Store::Derived::Kind::Protocol` rows through

@@ -50,18 +50,18 @@ fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
 	// Input-changed control: changing one declared file changes the stage
 	// identity, so the recorded marker no longer hits and the refresh derives
 	// fresh instead of reusing the stale marker.
-	let RPC =
-		Root.join(Declared::Path("Water.RPC").expect("declared RPC path"));
+	let Presets =
+		Root.join(Declared::Path("Common.RoutePresets").expect("declared presets path"));
 
-	if let Some(Parent) = RPC.parent() {
-		std::fs::create_dir_all(Parent).expect("create RPC directory");
+	if let Some(Parent) = Presets.parent() {
+		std::fs::create_dir_all(Parent).expect("create presets directory");
 	}
 
-	std::fs::write(&RPC, "pub const X: usize = 1;\n").expect("write RPC");
+	std::fs::write(&Presets, "pub const X: usize = 1;\n").expect("write presets");
 
 	assert!(super::Refresh(Root).is_err());
 
-	std::fs::remove_file(&RPC).expect("restore RPC input");
+	std::fs::remove_file(&Presets).expect("restore presets input");
 
 	// Output-changed control: the input identity matches the marker but the
 	// recorded output digest no longer does, so the refresh derives fresh.

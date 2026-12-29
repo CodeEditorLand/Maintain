@@ -3,7 +3,6 @@
 //! ## Contract
 //!
 //! - `HandlerRegistry`: the HandlerRegistry table relative to the Land root.
-//! - `WaterRoute`: the generated Water route table relative to the Land root.
 //! - `ChannelServer`: the Mountain ChannelServer registry relative to the Land
 //!   root.
 //!
@@ -19,6 +18,3 @@ pub mod ChannelServer;
 
 #[path = "Path/HandlerRegistry.rs"]
 pub mod HandlerRegistry;
-
-#[path = "Path/WaterRoute.rs"]
-pub mod WaterRoute;

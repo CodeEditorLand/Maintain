@@ -74,7 +74,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	let Protocol = Extract::Entry::Protocol::Fn(LandRoot)?;
 
-	let WaterRoutes = Extract::Entry::WaterRoute::Fn(LandRoot)?;
+	let CommonRoutes = Extract::Entry::CommonRoute::Fn()?;
 
 	let ChannelServer = Extract::Entry::ChannelServer::Fn(LandRoot)?;
 
@@ -490,7 +490,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 			Handler:Some(HandlerRef::New(
 				Row.Surface.clone(),
-				Policy::Handler::WaterModule::Const,
+				Policy::Handler::SurfaceModule::Const,
 				"Handler",
 			)),
 
@@ -534,14 +534,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			Shape:ShapeRef::New(
 				Row.Method.clone(),
 				Row.Shape.clone(),
-				ShapeSource::Water,
+				ShapeSource::Protocol,
 			),
 
 			Proxy:None,
 
 			Handler:HandlerRef::New(
 				Row.Surface.clone(),
-				Policy::Handler::WaterModule::Const,
+				Policy::Handler::SurfaceModule::Const,
 				"Dispatch",
 			),
 
@@ -589,14 +589,14 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		}
 	}
 
-	// --- Water route rows: route-selection facts, classified by kind ---
-	for Row in &WaterRoutes {
+	// --- Common Domain Route rows: route-selection facts, classified by kind ---
+	for Row in &CommonRoutes {
 		Classified.push(ClassifiedRow {
-			Source:String::from("WaterRoute"),
+			Source:String::from("CommonRoute"),
 
 			ID:Row.ID.clone(),
 
-			Reason:format!("RouteMatrix:{}", Row.Kind),
+			Reason:format!("RouteSelection:{}", Row.Kind),
 		});
 	}
 

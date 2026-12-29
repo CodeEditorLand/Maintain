@@ -7,8 +7,8 @@
 //!   declaration-only state, never a handler that exists.
 //! - `ReverseModule`: the `HandlerRef` module of a reverse route row
 //!   (`Protocol/Reverse.ts`).
-//! - `WaterModule`: the `HandlerRef` module of a Water RPC row
-//!   (`Generated::Water::RPC`).
+//! - `SurfaceModule`: the `HandlerRef` module of a derived ExtHostRPC protocol
+//!   row (`Generated::Surface::RPC`).
 //! - `SkyEventModule`: the `HandlerRef` module of a Sky event row (`SkyEvent`).
 //! - `ClaimPattern`: the classification reason for a `Prefix`, `Suffix` or
 //!   `Gate` effect claim that cannot name one transport row.

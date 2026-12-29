@@ -5,7 +5,7 @@
 //! - `Handler`: one HandlerRegistry row.
 //! - `RPCRow`: one generated RPC handler, method, dispatch or gap row.
 //! - `Protocol`: the derived ExtHostRPC protocol tables.
-//! - `RouteRow`: one generated Water route row.
+//! - `RouteRow`: one Common Domain Route row.
 //!
 //! ## Limits
 //!

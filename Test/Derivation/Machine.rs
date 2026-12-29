@@ -1699,10 +1699,10 @@ fn KnowledgeDCE_Digests_Only_Equals_Full_Ingest() {
 	assert_eq!(Only, Full.Digests);
 
 	assert_eq!(
-		LibraryMaintain::KnowledgeDCE::Contract::Fingerprint_Of(&Only)
+		Generator::KnowledgeDCE::Contract::Fingerprint_Of(&Only)
 			.As_Bytes(),
 
-		LibraryMaintain::KnowledgeDCE::Contract::Fingerprint_Of(&Full.Digests)
+		Generator::KnowledgeDCE::Contract::Fingerprint_Of(&Full.Digests)
 			.As_Bytes()
 	);
 }

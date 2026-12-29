@@ -16,7 +16,7 @@
 //!
 //! ## Limits
 //!
-//! - Handler rows only: proto service/method entries live in `Water.proto`
+//! - Handler rows only: proto service/method entries live in `Protocol.proto`
 //!   written from the same rows; tonic services are not wired yet.
 //! - Covers only `ExtHostRPC/*` surfaces derived from the upstream
 //!   `extHost.protocol.ts` shape names and proxy order.

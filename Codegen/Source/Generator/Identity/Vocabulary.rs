@@ -36,6 +36,12 @@
 //!   `Constants::ContextKey_TypeScript`) so Rust and TS consume one generated
 //!   key set; `MUST NOT` emit TypeScript for the other vocabularies, which are
 //!   consumed through the typed Rust/store surface only.
+//! - Each module probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical identifier-input digest
+//!   (`Render::Digest(&Categories)`), renderer identity and producer before
+//!   rendering; a hit whose existing output still has its recorded SHA-256 skips
+//!   rendering and writing, and a miss renders, writes through the one write
+//!   stage and records the pre-render marker on a real run.
 //!
 //! ## Limits
 //!
@@ -68,32 +74,38 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Banned(LandRoot, &Categories).map_err(Enum::Manifest)?;
 
-	let Rust = Render::Rust::Fn(&Categories);
+	let Material = Render::Digest(&Categories);
 
 	let mut Emits:Vec<Emit::Struct::Struct> = Vec::new();
 
-	Emits.push(Emit::Write::Bytes::Fn(
+	Emits.push(Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(Constants::Rust),
-		Rust.into_bytes(),
 		Constants::Producer,
+		"Codegen::Generator::Identity::Vocabulary::RenderRust/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render::Rust::Fn(&Categories).into_bytes()),
 	)?);
 
-	Emits.push(Emit::Write::Bytes::Fn(
+	Emits.push(Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(Constants::ContextKey_Rust),
-		Render::ContextKey_Rust(&Categories).into_bytes(),
 		Constants::Producer,
+		"Codegen::Generator::Identity::Vocabulary::ContextKeyRust/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render::ContextKey_Rust(&Categories).into_bytes()),
 	)?);
 
-	Emits.push(Emit::Write::Bytes::Fn(
+	Emits.push(Emit::Skip::Fn(
+		LandRoot,
 		&LandRoot.join(Constants::ContextKey_TypeScript),
-		Render::ContextKey_TypeScript(&Categories).into_bytes(),
 		Constants::Producer,
+		"Codegen::Generator::Identity::Vocabulary::ContextKeyTypeScript/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(Render::ContextKey_TypeScript(&Categories).into_bytes()),
 	)?);
 
 	let Store_Changed =

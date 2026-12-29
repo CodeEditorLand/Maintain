@@ -16,7 +16,7 @@
 //!   `tunnel/provider-changed`), reported once per line per token.
 //! - The authored owner tables (`Common/Endpoint/Table.rs`,
 //!   `Common/Workbench/IPC/Channel.rs`, `Common/Workbench/IPC/SkyEvent.rs`),
-//!   the generated Wind mirrors (`Wind/Source/IPC/{Channel,SkyEvent}.ts`) and
+//!   the generated Wind mirrors (`Wind/Source/IPC/{Channel,Channel.Constants,Channel.Table,SkyEvent}.ts`) and
 //!   this validator are excluded.
 //! - Scanned roots: `Element` and `Substrate`. Test trees (`Test`, `tests`,
 //!   `TrackTest`), inline `#[cfg(test)]` Rust items, fixtures, generated
@@ -75,6 +75,8 @@ const Owner_Files:&[&str] = &[
 	"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 	"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 	"Element/Wind/Source/IPC/Channel.ts",
+	"Element/Wind/Source/IPC/Channel.Constants.ts",
+	"Element/Wind/Source/IPC/Channel.Table.ts",
 	"Element/Wind/Source/IPC/SkyEvent.ts",
 	"Element/Maintain/Configuration/Source/Validate/Check/Port_Channel_Literals.rs",
 ];

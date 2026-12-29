@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String>`: derive
-//!   one row per Water surface, RPC dispatch method, IPC handler, effect claim,
+//!   one row per surface, RPC dispatch method, IPC handler, effect claim,
 //!   reverse route, Track domain, Relay method, Sky event, Common channel, Rest
 //!   surface and Rest proxy from the committed tables and facts, merge the
 //!   override table over the generated surface table, mark the three RPC gaps
@@ -30,16 +30,19 @@
 //!   canonical row digest of each logical Rest fact key (`schemas`, `surfaces`,
 //!   `proxies`, `services`, `channels`, `events`, and `commands` read by the
 //!   transport derivation) resolved to its typed Store family through
-//!   `Read::JSON`, the derived protocol row sections (`DerivedProtocol`,
-//!   `DerivedMainThreadProtocol`) resolved through the provenance section
-//!   digest, the serialized `InFlight` overlay, the registry owner version
+//!   `Read::JSON`, the derived row sections (`DerivedSurface`,
+//!   `DerivedProtocol`, `DerivedMainThreadProtocol`) resolved through the
+//!   provenance section digest, the Common Domain Route source tables, the
+//!   serialized `InFlight` overlay, the registry owner version
 //!   (`ID@Version@Schema`), and the stage configuration digest.
 //! - `Write(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String>`: derive
 //!   the ledger and replace the typed `Derived::ImplementationState` rows in
 //!   `Target/Knowledge.redb`; no JSON artifact is written.
 //! - `MUST` derive every row from an existing table or fact; the ledger holds
-//!   no surface list of its own (mechanism: `Table`, `Claims`, `Wires`, `JSON`,
-//!   `Derive::Reverse::Fn` and `Codegen::Sync::Registry::SkyChannel::Fn`).
+//!   no surface list of its own (mechanism: the typed `Derived::Surface` and
+//!   `Derived::Protocol` rows, `Table`, `Claims`, `Wires`, `JSON`,
+//!   `Derive::Reverse::Fn`, `Codegen::Sync::Registry::SkyChannel::Fn` and
+//!   `Common::Domain::Route`).
 //! - `MUST` merge overrides by surface so one surface has one effective row;
 //!   the override provider wins and the stage records `Authored` (mechanism:
 //!   the `Effective` map insertion order).
@@ -49,10 +52,10 @@
 //! - `MUST` keep every evidence path relative to the Land root and check the
 //!   handler file exists before calling a handler `Implemented` (mechanism:
 //!   `LandRoot.join` and `is_file`).
-//! - `MUST` count unique surfaces in `ModuleTree` rows: the generated table's
-//!   `NATIVE` handler table repeats `SURFACES` rows, so `WaterRows` and
-//!   `Missing` are derived from the deduplicated surface set (mechanism:
-//!   `BTreeSet` over `GeneratedRows`).
+//! - `MUST` count unique surfaces in `ModuleTree` rows: the `NATIVE` handler
+//!   rows repeat `SURFACES` rows, so `WaterRows` and `Missing` are derived from
+//!   the deduplicated generated surface set (mechanism: `BTreeSet` over
+//!   `GeneratedRows`).
 //! - Refuses an unreadable or unparseable source as `Err(String)` naming the
 //!   path (mechanism: `Result`).
 //!

@@ -18,32 +18,91 @@
 /// table has an unexpected shape, or when a generated TypeScript array cannot
 /// be decoded.
 pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
-	let (GeneratedText, GeneratedSurfaces) =
-		Declared::Read_With_Path(LandRoot, "Water.Surfaces.Generated")?;
+	let Store_Path =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let GeneratedRows = Table(&GeneratedText, GeneratedSurfaces, "SURFACES")?;
+	let Surface_Rows = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::Surface,
+	)
+	.map_err(|Why| format!("implementation: derived Surface rows: {Why}"))?;
 
-	let NativeRows = Table(&GeneratedText, GeneratedSurfaces, "NATIVE")?;
+	if Surface_Rows.is_empty() {
+		return Err(String::from(
+			"implementation: derived Surface rows are absent from Target/Knowledge.redb; run `Maintain Codegen Surface`",
+		));
+	}
+
+	let mut GeneratedRows:Vec<BBTreeMap<String, String>> = Vec::new();
+
+	let mut OverrideRows:Vec<BBTreeMap<String, String>> = Vec::new();
+
+	let mut NativeRows:Vec<BBTreeMap<String, String>> = Vec::new();
+
+	for Row in &Surface_Rows {
+		match Cell(Row, "RowKind")?.as_str() {
+			"Generated" => GeneratedRows.push(Cells(Row)),
+
+			"Override" => OverrideRows.push(Cells(Row)),
+
+			"Native" => NativeRows.push(Cells(Row)),
+
+			"Summary" => {},
+
+			Other => {
+				return Err(format!(
+					"implementation: derived Surface row `{}` has unknown RowKind `{Other}`",
+					Row.Key
+				));
+			},
+		}
+	}
 
 	let NativeSet:BBTreeSet<String> = NativeRows
 		.iter()
 		.filter_map(|Each| Each.get("Surface").cloned())
 		.collect();
 
-	let (OverrideText, OverrideSurfaces) =
-		Declared::Read_With_Path(LandRoot, "Water.Surfaces.Override")?;
+	let Protocol_Rows = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::Protocol,
+	)
+	.map_err(|Why| format!("implementation: derived Protocol rows: {Why}"))?;
 
-	let OverrideRows = Table(&OverrideText, OverrideSurfaces, "SURFACES")?;
+	if Protocol_Rows.is_empty() {
+		return Err(String::from(
+			"implementation: derived Protocol rows are absent from Target/Knowledge.redb; run `Maintain Codegen Protocol`",
+		));
+	}
 
-	let (RPCText, RPC) = Declared::Read_With_Path(LandRoot, "Water.RPC")?;
+	let mut Handlers:Vec<BBTreeMap<String, String>> = Vec::new();
 
-	let Handlers = Table(&RPCText, RPC, "HANDLERS")?;
+	let mut Methods:Vec<BBTreeMap<String, String>> = Vec::new();
 
-	let Methods = Table(&RPCText, RPC, "METHODS")?;
+	let mut Dispatch:Vec<BBTreeMap<String, String>> = Vec::new();
 
-	let Dispatch = Table(&RPCText, RPC, "DISPATCH")?;
+	let mut Gaps:Vec<BBTreeMap<String, String>> = Vec::new();
 
-	let Gaps = Table(&RPCText, RPC, "GAPS")?;
+	for Row in &Protocol_Rows {
+		match Cell(Row, "RowKind")?.as_str() {
+			"Handler" => Handlers.push(Cells(Row)),
+
+			"Method" => Methods.push(Cells(Row)),
+
+			"Dispatch" => Dispatch.push(Cells(Row)),
+
+			"Gap" => Gaps.push(Cells(Row)),
+
+			"Summary" => {},
+
+			Other => {
+				return Err(format!(
+					"implementation: derived Protocol row `{}` has unknown RowKind `{Other}`",
+					Row.Key
+				));
+			},
+		}
+	}
 
 	let GapSet:BBTreeSet<String> =
 		Gaps.iter().filter_map(|Each| Each.get("Surface").cloned()).collect();
@@ -60,7 +119,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				(
 					Provider.clone(),
 					String::from("Generated"),
-					String::from(GeneratedSurfaces),
+					String::from("Target/Knowledge.redb#DerivedSurface"),
 				),
 			);
 		}
@@ -75,7 +134,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				(
 					Provider.clone(),
 					String::from("Authored"),
-					String::from(OverrideSurfaces),
+					String::from("Target/Knowledge.redb#DerivedSurface"),
 				),
 			);
 		}
@@ -167,7 +226,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Owner:String::from("Mountain"),
 
-			Path:String::from(RPC),
+			Path:String::from("Target/Knowledge.redb#DerivedProtocol"),
 
 			Evidence:vec![format!("Shape:{Shape}"), format!("Method:{Method}")],
 
@@ -740,40 +799,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let TileText = Declared::Read(LandRoot, "Mountain.Tile")?;
 
-	let (RouteText, Route) = Declared::Read_With_Path(LandRoot, "Water.Route")?;
+	let RoutePresets = Common::Domain::Route::Presets::Const.len();
 
-	let RouteTable = Table(&RouteText, Route, "ROUTES")?;
+	let RouteProfiles = Common::Domain::Route::Profiles::Const.len();
 
-	let RouteRows = RouteTable.len();
-
-	let RouteTotal = UsizeConst(&RouteText, "TOTAL_COUNT");
-
-	let RouteInvalid = UsizeConst(&RouteText, "INVALID_COUNT");
-
-	let RouteCombinationsValid = RouteTable
-		.iter()
-		.filter(|Each| {
-			Each.get("Kind").map(|Each| Each.as_str()) == Some("Combination")
-		})
-		.count();
-
-	let RouteProfiles = RouteTable
-		.iter()
-		.filter(|Each| {
-			Each.get("Kind").map(|Each| Each.as_str()) == Some("Profile")
-		})
-		.count();
-
-	let RouteOverlays = RouteTable
-		.iter()
-		.filter(|Each| {
-			Each.get("Kind").map(|Each| Each.as_str()) == Some("Overlay")
-		})
-		.count();
-
-	let PresetsText = Declared::Read(LandRoot, "Water.RoutePresets")?;
-
-	let RoutePresets = DeclaredLen(&PresetsText, "Const");
+	let RouteOverlays = Common::Domain::Route::Overlays::Const.len();
 
 	let GenerationRows = ::Generator::Registry::Generators().len();
 
@@ -1033,27 +1063,25 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let mut Pins:BBTreeMap<String, usize> = BBTreeMap::new();
 
-	Pins.insert(String::from("Water.Surfaces.Generated"), GeneratedRows.len());
+	Pins.insert(String::from("Surface.Generated"), GeneratedRows.len());
 
-	Pins.insert(String::from("Water.Surfaces.Override"), OverrideRows.len());
+	Pins.insert(String::from("Surface.Override"), OverrideRows.len());
 
-	Pins.insert(String::from("Water.Surfaces.Native"), NativeCount);
+	Pins.insert(String::from("Surface.Native"), NativeCount);
 
-	Pins.insert(String::from("Water.Surfaces.Relay"), RelayCount);
+	Pins.insert(String::from("Surface.Relay"), RelayCount);
 
-	Pins.insert(String::from("Water.Surfaces.Discard"), DiscardCount);
+	Pins.insert(String::from("Surface.Discard"), DiscardCount);
 
-	Pins.insert(String::from("Water.Surfaces.Passthrough"), PassthroughCount);
+	Pins.insert(String::from("Surface.Passthrough"), PassthroughCount);
 
-	Pins.insert(String::from("Water.RPC.Handlers"), Handlers.len());
+	Pins.insert(String::from("Protocol.Handlers"), Handlers.len());
 
-	Pins.insert(String::from("Water.RPC.Methods"), Methods.len());
+	Pins.insert(String::from("Protocol.Methods"), Methods.len());
 
-	Pins.insert(String::from("Water.RPC.Dispatch"), Dispatch.len());
+	Pins.insert(String::from("Protocol.Dispatch"), Dispatch.len());
 
-	Pins.insert(String::from("Water.RPC.Gaps"), Gaps.len());
-
-	Pins.insert(String::from("Water.Route.Rows"), RouteRows);
+	Pins.insert(String::from("Protocol.Gaps"), Gaps.len());
 
 	Pins.insert(String::from("Cocoon.MainThreadProtocol.Shapes"), MainShapes);
 
@@ -1144,46 +1172,37 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	);
 
 	Pins.insert(
-		String::from("Water.Surfaces.ShadowedOverrideRelay"),
+		String::from("Surface.ShadowedOverrideRelay"),
 		ShadowedRelay,
 	);
 
-	Pins.insert(String::from("Water.Surfaces.Override.Native"), OverrideNative);
+	Pins.insert(String::from("Surface.Override.Native"), OverrideNative);
 
-	Pins.insert(String::from("Water.Surfaces.Override.Relay"), OverrideRelay);
+	Pins.insert(String::from("Surface.Override.Relay"), OverrideRelay);
 
 	Pins.insert(
-		String::from("Water.Surfaces.Override.Discard"),
+		String::from("Surface.Override.Discard"),
 		OverrideDiscard,
 	);
 
 	Pins.insert(
-		String::from("Water.Surfaces.Override.Passthrough"),
+		String::from("Surface.Override.Passthrough"),
 		OverridePassthrough,
 	);
 
 	Pins.insert(
-		String::from("Water.Surfaces.Generated.Native"),
+		String::from("Surface.Generated.Native"),
 		GeneratedNative,
 	);
 
 	Pins.insert(
-		String::from("Water.Surfaces.Generated.Passthrough"),
+		String::from("Surface.Generated.Passthrough"),
 		GeneratedPassthrough,
 	);
 
-	Pins.insert(String::from("Water.Route.Total"), RouteTotal);
+	Pins.insert(String::from("Route.Profiles"), RouteProfiles);
 
-	Pins.insert(String::from("Water.Route.Invalid"), RouteInvalid);
-
-	Pins.insert(
-		String::from("Water.Route.CombinationsValid"),
-		RouteCombinationsValid,
-	);
-
-	Pins.insert(String::from("Water.Route.Profiles"), RouteProfiles);
-
-	Pins.insert(String::from("Water.Route.Overlays"), RouteOverlays);
+	Pins.insert(String::from("Route.Overlays"), RouteOverlays);
 
 	Pins.insert(String::from("Channel.DispatchPrefix"), ChannelPrefix);
 
@@ -1269,15 +1288,15 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		TransportClassified,
 	);
 
-	Pins.insert(String::from("Water.Route.Presets"), RoutePresets);
+	Pins.insert(String::from("Route.Presets"), RoutePresets);
 
-	Pins.insert(String::from("Water.Route.VineCocoon"), VineRoutes);
+	Pins.insert(String::from("Route.Vine"), VineRoutes);
 
-	Pins.insert(String::from("Water.Route.Cocoon"), CocoonPolicies);
+	Pins.insert(String::from("Route.Cocoon"), CocoonPolicies);
 
-	Pins.insert(String::from("Water.Route.Wind"), WindPresets);
+	Pins.insert(String::from("Route.Wind"), WindPresets);
 
-	Pins.insert(String::from("Water.Route.Transports"), RouteTransports);
+	Pins.insert(String::from("Route.Transports"), RouteTransports);
 
 	let RestSchemas = Declared::Path("Rest.Schemas")?;
 
@@ -1366,40 +1385,29 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Source {
-			ID:String::from("Water.Surfaces.Generated"),
+			ID:String::from("Surface.Rows"),
 
-			Kind:String::from("WaterGenerated"),
+			Kind:String::from("DerivedRow"),
 
-			Path:String::from(GeneratedSurfaces),
+			Path:String::from("Target/Knowledge.redb#DerivedSurface"),
 
-			Rows:GeneratedRows.len(),
+			Rows:GeneratedRows.len() + OverrideRows.len() + NativeRows.len(),
 
 			Role:format!(
-				"Generated product surface rows plus NATIVE handler rows ({}).",
+				"Typed Derived::Surface rows: {} generated, {} override, {} native handlers.",
+				GeneratedRows.len(),
+				OverrideRows.len(),
 				NativeSet.len(),
 			),
 		},
 		Source {
-			ID:String::from("Water.Surfaces.Override"),
+			ID:String::from("Protocol.Rows"),
 
-			Kind:String::from("WaterOverride"),
+			Kind:String::from("DerivedRow"),
 
-			Path:String::from(OverrideSurfaces),
+			Path:String::from("Target/Knowledge.redb#DerivedProtocol"),
 
-			Rows:OverrideRows.len(),
-
-			Role:String::from(
-				"Authored override rows merged over generated surfaces.",
-			),
-		},
-		Source {
-			ID:String::from("Water.RPC"),
-
-			Kind:String::from("WaterGenerated"),
-
-			Path:String::from(RPC),
-
-			Rows:Handlers.len(),
+			Rows:Handlers.len() + Methods.len() + Dispatch.len() + Gaps.len(),
 
 			Role:format!(
 				"{} handlers, {} methods, {} dispatch rows, {} gaps.",
@@ -1407,20 +1415,6 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				Methods.len(),
 				Dispatch.len(),
 				Gaps.len(),
-			),
-		},
-		Source {
-			ID:String::from("Water.Route"),
-
-			Kind:String::from("WaterGenerated"),
-
-			Path:String::from(Route),
-
-			Rows:RouteRows,
-
-			Role:format!(
-				"{} valid route rows ({} total, {} invalid).",
-				RouteRows, RouteTotal, RouteInvalid,
 			),
 		},
 		Source {
@@ -1756,7 +1750,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from("Element/Mountain/Configuration/Source/VSCodeAPI"),
-				String::from(GeneratedSurfaces),
+				String::from("Target/Knowledge.redb#DerivedSurface"),
 			],
 
 			Candidate:String::from("Grammar::ModuleTree!"),
@@ -1785,7 +1779,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				String::from(
 					"Element/Mountain/Configuration/Source/ExtHostRPC",
 				),
-				String::from(GeneratedSurfaces),
+				String::from("Target/Knowledge.redb#DerivedSurface"),
 			],
 
 			Candidate:String::from("Grammar::ModuleTree!"),
@@ -1836,8 +1830,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				String::from(
 					"Element/Mountain/Configuration/Source/ExtHostRPC",
 				),
-				String::from("Element/Water/Override/Water/Overrides.rs"),
-				String::from(GeneratedSurfaces),
+				String::from("Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs"),
+				String::from("Target/Knowledge.redb#DerivedSurface"),
 			],
 
 			Candidate:String::from(
@@ -2003,14 +1997,14 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Candidate {
-			ID:String::from("Water.Overrides"),
+			ID:String::from("Surface.Overrides"),
 
 			Declaration:format!(
 				"{} authored override rows",
 				OverrideRows.len(),
 			),
 
-			Path:String::from("Element/Water/Override/Water/Overrides.rs"),
+			Path:String::from("Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs"),
 
 			Rows:OverrideRows.len(),
 
@@ -2024,12 +2018,12 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 scan",
 			),
 
-			Owner:String::from("Water"),
+			Owner:String::from("Maintain"),
 
 			Status:format!(
-				"Authored source; {} = {} Discard / {} Native / {} Relay / {} \
-				 Passthrough; {} Relay rows shadowed by manual tiles; mirrored \
-				 to Override/Water/Surfaces.rs",
+				"Typed policy source; {} = {} Discard / {} Native / {} Relay / {} \
+				 Passthrough; {} Relay rows shadowed by manual tiles; emitted to \
+				 Override/Water/Surfaces.rs by Maintain.Codegen.Surface",
 				OverrideRows.len(),
 				OverrideDiscard,
 				OverrideNative,
@@ -2325,9 +2319,12 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	];
 
 	let Invariants:Vec<String> = vec![
-		String::from("Every Row has a Path that exists in the working tree."),
 		String::from(
-			"Water surfaces merge by Surface: override row wins over generated \
+			"Every Row has a Path that names a working-tree file or a \
+			 Target/Knowledge.redb derived section.",
+		),
+		String::from(
+			"Surface rows merge by Surface: override row wins over generated \
 			 row; one effective row per surface.",
 		),
 		String::from(
@@ -2413,29 +2410,29 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		.count();
 
 	Pins.insert(
-		String::from("Water.Surfaces.VSCodeAPI.Rows"),
+		String::from("Surface.VSCodeAPI.Rows"),
 		Effective
 			.keys()
 			.filter(|Surface| Surface.starts_with("VSCodeAPI/"))
 			.count(),
 	);
 
-	Pins.insert(String::from("Water.Surfaces.VSCodeAPI.Native"), VSCodeNative);
+	Pins.insert(String::from("Surface.VSCodeAPI.Native"), VSCodeNative);
 
-	Pins.insert(String::from("Water.Surfaces.VSCodeAPI.Relay"), VSCodeRelay);
+	Pins.insert(String::from("Surface.VSCodeAPI.Relay"), VSCodeRelay);
 
 	Pins.insert(
-		String::from("Water.Surfaces.VSCodeAPI.Discard"),
+		String::from("Surface.VSCodeAPI.Discard"),
 		VSCodeDiscard,
 	);
 
 	Pins.insert(
-		String::from("Water.Surfaces.VSCodeAPI.Passthrough"),
+		String::from("Surface.VSCodeAPI.Passthrough"),
 		VSCodePassthrough,
 	);
 
 	Pins.insert(
-		String::from("Water.Surfaces.VSCodeAPI.DispatchedNative"),
+		String::from("Surface.VSCodeAPI.DispatchedNative"),
 		Rows.iter()
 			.filter(|Each| {
 				Each.Kind == "Surface"
@@ -2446,7 +2443,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	);
 
 	Pins.insert(
-		String::from("Water.Surfaces.VSCodeAPI.DispatchedRelay"),
+		String::from("Surface.VSCodeAPI.DispatchedRelay"),
 		Rows.iter()
 			.filter(|Each| {
 				Each.Kind == "Surface"
@@ -2789,9 +2786,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 		Checked:vec![
 			String::from(
-				"Re-read Water Generated/Water/Surfaces.rs, \
-				 Override/Water/Surfaces.rs, RPC.rs, typed Route.rs constants \
-				 and MainThreadProtocol.ts.",
+				"Re-read the typed Derived::Surface and Derived::Protocol rows, \
+				 Common::Domain::Route tables and MainThreadProtocol.ts.",
 			),
 			String::from(
 				"Re-read Common Channel.rs, SkyEvent.rs, SkyChannels.ts, \
@@ -2821,12 +2817,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				VSCodeAPIFiles.len(),
 			),
 			format!(
-				"Cross-checked Route counts: {} valid rows of {} total, {} \
-				 invalid; {} valid combinations, {} profiles, {} overlays.",
-				RouteRows,
-				RouteTotal,
-				RouteInvalid,
-				RouteCombinationsValid,
+				"Cross-checked Common Domain Route counts: {} presets, {} \
+				 profiles, {} overlays.",
+				RoutePresets,
 				RouteProfiles,
 				RouteOverlays,
 			),
@@ -2899,7 +2892,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				ChannelUnmatched,
 			),
 			format!(
-				"Water surfaces: generated {} = {} Native / {} Passthrough; \
+				"Surface rows: generated {} = {} Native / {} Passthrough; \
 				 override {} = {} Discard / {} Native / {} Relay / {} \
 				 Passthrough; effective VSCodeAPI {} = {} Native / {} Relay / \
 				 {} Discard / {} Passthrough; ExtHostRPC {} Passthrough; Node 7 \
@@ -2944,14 +2937,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 			),
 			format!(
-				"Route counts: {} valid rows of {} total, {} invalid; {} \
-				 presets, {} valid combinations, {} profiles, {} overlays; \
+				"Route counts: {} presets, {} profiles, {} overlays; \
 				 {} Vine / {} Cocoon routes, {} Wind presets, {} transports.",
-				RouteRows,
-				RouteTotal,
-				RouteInvalid,
 				RoutePresets,
-				RouteCombinationsValid,
 				RouteProfiles,
 				RouteOverlays,
 				VineRoutes,
@@ -3029,7 +3017,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 (MainThreadCommandsShape/$executeCommand.rs) and does not map \
 				 to a Water shape row, so {} shape rows have no shape-level \
 				 tile; Common.Channel, Common.SkyEvent, Relay.MethodTable, \
-				 DispatchMatch, Tile.TILES and Water.Overrides remain authored \
+				 DispatchMatch, Tile.TILES and the Surface override policy remain authored \
 				 candidates; DispatchMatch coverage is a static text scan and \
 				 does not follow helper routers.",
 				Gaps.len(),
@@ -3058,9 +3046,10 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		Schema:String::from("Land.ImplementationState/1"),
 
 		Basis:String::from(
-			"Derived from Rest facts, Water generated/override tables, Mountain \
-			 handler/claim tables, Cocoon reverse routes, Common channel/SkyEvent \
-			 tables and the current source snapshot; static-only.",
+			"Derived from Rest facts, the typed Derived::Surface/Protocol tables, \
+			 Common Domain Route tables, Mountain handler/claim tables, Cocoon \
+			 reverse routes, Common channel/SkyEvent tables and the current \
+			 source snapshot; static-only.",
 		),
 
 		Revision:String::from("working-tree"),
@@ -3091,6 +3080,36 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	})
 }
 
+fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Result<String, String> {
+	let Some(Column) = Row.Values.iter().find(|Each| Each.Name == Name) else {
+		return Err(format!(
+			"implementation: derived row `{}` has no `{Name}` column",
+			Row.Key
+		));
+	};
+
+	match &Column.Value {
+		Store::Derived::Value::Enum::Text(Text) => Ok(Text.clone()),
+
+		_ => Err(format!(
+			"implementation: derived row `{}` column `{Name}` is not text",
+			Row.Key
+		)),
+	}
+}
+
+fn Cells(Row:&Store::Derived::Row::Type) -> BBTreeMap<String, String> {
+	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
+
+	for Column in &Row.Values {
+		if let Store::Derived::Value::Enum::Text(Text) = &Column.Value {
+			Out.insert(Column.Name.clone(), Text.clone());
+		}
+	}
+
+	Out
+}
+
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
@@ -3101,7 +3120,6 @@ use crate::{
 		CountLines::Fn as CountLines,
 		DeclaredLen::Fn as DeclaredLen,
 		Prefixes::Fn as Prefixes,
-		UsizeConst::Fn as UsizeConst,
 		Vocabulary::Fn as Vocabulary,
 		VocabularyRefs::Fn as VocabularyRefs,
 	},

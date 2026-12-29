@@ -20,8 +20,9 @@
 //!   table), the existence and content of every Common DTO family source
 //!   resolved from the typed `Derive::DTO::Manifest::Family` owner, and the
 //!   serialized `InFlight` overlay, and the `Target/Knowledge.redb#Derived*`
-//!   protocol row sections. File, tree, directory and derived-section rows are
-//!   classified and hashed through `::Generator::Provenance::Digest::Input`.
+//!   surface, protocol and MainThreadProtocol row sections. File, tree,
+//!   directory and derived-section rows are classified and hashed through
+//!   `::Generator::Provenance::Digest::Input`.
 //! - `Generator()`: the owner version identity read from the typed registry
 //!   row `Maintain.Derive.Implementation` (`ID@Version@Schema`).
 //! - `Identity(LandRoot, InFlight)`: the `Hosted::Stage::Cache::Identity` for
@@ -217,28 +218,16 @@ const Inputs:&[Input] = &[
 		Source_Kind:Some("RestFact"),
 	},
 	Input {
-		ID:"Water.Surfaces.Generated",
-		Path:GeneratedSurfaces,
+		ID:"Surface.Rows",
+		Path:"Target/Knowledge.redb#DerivedSurface",
 		Kind:Kind::File,
-		Source_Kind:Some("WaterGenerated"),
+		Source_Kind:Some("DerivedRow"),
 	},
 	Input {
-		ID:"Water.Surfaces.Override",
-		Path:OverrideSurfaces,
+		ID:"Protocol.Rows",
+		Path:"Target/Knowledge.redb#DerivedProtocol",
 		Kind:Kind::File,
-		Source_Kind:Some("WaterOverride"),
-	},
-	Input {
-		ID:"Water.RPC",
-		Path:RPC,
-		Kind:Kind::File,
-		Source_Kind:Some("WaterGenerated"),
-	},
-	Input {
-		ID:"Water.Route",
-		Path:Route,
-		Kind:Kind::File,
-		Source_Kind:Some("WaterGenerated"),
+		Source_Kind:Some("DerivedRow"),
 	},
 	Input {
 		ID:"Mountain.HandlerRegistry",
@@ -379,8 +368,20 @@ const Inputs:&[Input] = &[
 		Source_Kind:None,
 	},
 	Input {
-		ID:"Water.RoutePresets",
+		ID:"Common.RoutePresets",
 		Path:RoutePresets,
+		Kind:Kind::File,
+		Source_Kind:None,
+	},
+	Input {
+		ID:"Common.RouteProfiles",
+		Path:"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
+		Kind:Kind::File,
+		Source_Kind:None,
+	},
+	Input {
+		ID:"Common.RouteOverlays",
+		Path:"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
 		Kind:Kind::File,
 		Source_Kind:None,
 	},
@@ -713,15 +714,11 @@ use ::Derive::Implementation::Path::{
 		},
 		Routes::{
 			VineRoute::Const as VineRoute,
-			WindChannel::Const as WindChannel,
+			WindChannel::Table as WindChannel,
 			WindRoute::Const as WindRoute,
 			WindSkyEvent::Const as WindSkyEvent,
 		},
 		Water::{
-			GeneratedSurfaces::Const as GeneratedSurfaces,
-			OverrideSurfaces::Const as OverrideSurfaces,
-			RPC::Const as RPC,
-			Route::Const as Route,
 			RouteRecord::Const as RouteRecord,
 		},
 };

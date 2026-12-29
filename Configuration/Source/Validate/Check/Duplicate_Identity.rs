@@ -16,7 +16,7 @@
 //!   - `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/*.ts`: one row
 //!     per `Key`, `Channel`, `SkyEvent` and `Relay` in every `Sky*Channels`
 //!     table across the split family modules;
-//!   - `Element/Wind/Source/IPC/Channel.ts` and
+//!   - `Element/Wind/Source/IPC/Channel.Table.ts` and
 //!     `Element/Wind/Source/IPC/SkyEvent.ts`: one row per canonical key and one
 //!     row per wire value;
 //!   - static Sky shell pages (`Element/Sky/Source/**/*.astro`): no duplicate
@@ -84,7 +84,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		&Root,
 		&mut Out,
 		"wind-channel-mirror",
-		"Element/Wind/Source/IPC/Channel.ts",
+		"Element/Wind/Source/IPC/Channel.Table.ts",
 	);
 
 	Check_Object_Rows(

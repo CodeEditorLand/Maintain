@@ -10,8 +10,8 @@
 //!   source rows (`Classified`) that are not manifest rows; every row reuses
 //!   the `Common::Transport::Manifest::Entry` types, never a parallel row type.
 //! - `Classified`: one source row that is not a manifest row, carrying its
-//!   source table (`EffectClaim`, `Protocol`, `WaterRoute`, `ChannelServer`,
-//!   `RestChannel`, `Proxy`, `Surface`, `Command`, `MainContext`,
+//!   source table (`EffectClaim`, `Protocol`, `CommonRoute`, `ChannelServer`,
+//!   `RestChannel`, `Proxy`, `Surface`, `Command`, `MainThreadProtocol`,
 //!   `ChannelStub`), its source id and why it is not a manifest row.
 //! - `ClaimNames(Entries, Channels) -> BTreeSet<String>`: the transport-name
 //!   index an effect claim resolves against: handler wires, shape names,

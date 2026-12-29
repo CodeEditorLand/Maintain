@@ -15,6 +15,16 @@
 //! - `Write::Bytes::Fn(At, Bytes, Producer, DryRun, Store)`: the same for an
 //!   owned byte buffer, moved into the effect without copying; generators
 //!   that stream their output into a `Vec<u8>` use this entry.
+//! - `Skip::Begin(LandRoot, At, Producer, Renderer, Material) -> Decision` and
+//!   `Skip::Fn(LandRoot, At, Producer, Renderer, Material, DryRun, Render)`:
+//!   probe the shared `Hosted::Stage::Cache` before rendering one artifact; a
+//!   hit whose existing output still has its recorded SHA-256 returns unchanged
+//!   without calling the renderer, while a miss renders, writes through
+//!   `Write::Bytes::Fn` and records the pre-render marker on a real run.
+//! - `Skip::Ticket::{Record, Record_Bytes}`: publish the written output digest
+//!   of one pre-render miss; `Skip::Digest_Material`/`Digest_Rows`/`Digest_File`
+//!   and `Source_Digest` build the canonical rows/skeleton and renderer-source
+//!   identity.
 //! - `MUST` carry only the path and the change answer (mechanism: two-field
 //!   struct).
 //! - Refuses a count, a message or write behaviour: none has a field
@@ -27,6 +37,9 @@
 //! - `Apply`/`Write` do not render text, choose a path or implement the write
 //!   stage; the generator, `Eliminated::Stage` and
 //!   `Eliminate::Stage::Emit::Form::Fn` own those.
+//! - `Skip` does not render, choose rows or decide correctness beyond the
+//!   recorded identity and output digest; the renderer owns its row material
+//!   and the shared write stage owns forming, validation and bytes.
 //!
 //! Because: the dry run and the real run report through one renderer, so
 //! both need the same path-plus-changed pair.
@@ -35,6 +48,8 @@
 //! own.
 
 pub mod Apply;
+
+pub mod Skip;
 
 pub mod Struct;
 
