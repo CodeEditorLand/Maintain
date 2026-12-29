@@ -106,7 +106,7 @@ pub fn Fn() -> Vec<Type> {
 			),
 
 			Evidence:String::from(
-				"Element/Rest/Configuration/Source/Extension.rs:Scan",
+				"Element/Rest/Configuration/Source/Extension/Manifest/Scan.rs",
 			),
 
 			Status:String::from("Open"),
@@ -123,7 +123,7 @@ pub fn Fn() -> Vec<Type> {
 			Regime:Vec::new(),
 
 			Target:String::from(
-				"Element/Rest/Configuration/Source/Rewrite/Programs/Enablement",
+				"Element/Rest/Configuration/Source/Rewrite/Shapes/Program/Enablement.rs",
 			),
 
 			Mechanism:String::from("mirror"),
@@ -137,7 +137,7 @@ pub fn Fn() -> Vec<Type> {
 			Witness:String::from("Rest/Test/Enablement::Single_Owner"),
 
 			Evidence:String::from(
-				"Element/Rest/Configuration/Source/Rewrite/Enablement.rs",
+				"Element/Rest/Configuration/Source/Rewrite/Shapes/Program/Enablement.rs",
 			),
 
 			Status:String::from("Open"),
@@ -278,7 +278,7 @@ pub fn Fn() -> Vec<Type> {
 			Regime:Vec::new(),
 
 			Target:String::from(
-				"Element/Grove/Configuration/Source/Transport/WASMTransport.rs",
+				"Element/Grove/Configuration/Source/Transport/Channel/WASMTransport.rs",
 			),
 
 			Mechanism:String::from("stub"),
@@ -292,8 +292,8 @@ pub fn Fn() -> Vec<Type> {
 			Witness:String::from("Grove/Test/WASM::Invoke_Calls_Function"),
 
 			Evidence:String::from(
-				"Element/Grove/Configuration/Source/Transport/WASMTransport.\
-				 rs:395 (CallWASMFunction); Test/WASMTransport.\
+				"Element/Grove/Configuration/Source/Transport/Channel/\
+				 WASMTransport.rs:395 (CallWASMFunction); Test/WASMTransport.\
 				 test_call_wasm_function_invokes_export",
 			),
 
@@ -311,7 +311,7 @@ pub fn Fn() -> Vec<Type> {
 			Regime:Vec::new(),
 
 			Target:String::from(
-				"Element/Grove/Configuration/Source/WASM/HostBridge.rs",
+				"Element/Grove/Configuration/Source/WASM/Bridge/HostBridge.rs",
 			),
 
 			Mechanism:String::from("stub"),
@@ -323,7 +323,7 @@ pub fn Fn() -> Vec<Type> {
 			Witness:String::from("Grove/Test/HostBridge::Callbacks_Dispatch"),
 
 			Evidence:String::from(
-				"Element/Grove/Configuration/Source/WASM/HostBridge.rs:274 \
+				"Element/Grove/Configuration/Source/WASM/Bridge/HostBridge.rs:274 \
 				 (HostBridgeImpl::new); Test/HostBridge::test_send_to_wasm_roundtrip",
 			),
 
@@ -360,7 +360,8 @@ pub fn Fn() -> Vec<Type> {
 			Evidence:String::from(
 				"Element/Air/Configuration/Source/HealthCheck/Manager/\
 				 HealthCheckManager/New/Check/CheckAuthenticationService.rs:12; \
-				 ProbeServiceStatus.rs:18",
+				 Element/Air/Configuration/Source/HealthCheck/Manager/\
+				 HealthCheckManager/New/New/ProbeServiceStatus.rs:18",
 			),
 
 			Status:String::from("Retired"),
@@ -409,7 +410,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Target:String::from(
 				"Element/Mountain/Configuration/Source/ProcessManagement/\
-				 CocoonManagement/ResolveBootstrapScript.rs",
+				 CocoonManagement/Launch/ResolveBootstrapScript.rs",
 			),
 
 			Mechanism:String::from("probe"),
@@ -427,7 +428,7 @@ pub fn Fn() -> Vec<Type> {
 
 			Evidence:String::from(
 				"Element/Mountain/Configuration/Source/ProcessManagement/\
-				 CocoonManagement/ResolveBootstrapScript.rs:75",
+				 CocoonManagement/Launch/ResolveBootstrapScript.rs:75",
 			),
 
 			Status:String::from("Open"),
