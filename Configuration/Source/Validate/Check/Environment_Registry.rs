@@ -17,7 +17,8 @@
 //! - Generated accessor freshness (`Substrate/Hosted/Source/Environment/Typed.rs`
 //!   and `Element/Common/TypeScript/Generated/EnvironmentRegistry.ts` plus the
 //!   compact `Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts`
-//!   module re-exported by it) is owned
+//!   and per-owner `EnvironmentRegistry/<Owner>.ts` modules re-exported by it)
+//!   is owned
 //!   by the `Maintain.Codegen.EnvironmentRegistry` generator and checked by
 //!   `Gate::Check::Surface::Codegen_Check`; this validator no longer repeats
 //!   it.
