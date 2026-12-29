@@ -687,22 +687,16 @@ fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
 		Add(Root.join(Name));
 	}
 
-	let Element_Directory = Root.join("Element");
-
-	if Is_Directory(&Element_Directory) {
-		for (Name, Is_Dir, _) in List_Directory(&Element_Directory) {
-			if !Is_Dir {
-				continue;
-			}
-
-			for File in [
-				"package.json",
-				"tsconfig.json",
-				"tsconfig.check.json",
-				"jsconfig.json",
-			] {
-				Add(Element_Directory.join(&Name).join(File));
-			}
+	for Element in
+		crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(Root)
+	{
+		for File in [
+			"package.json",
+			"tsconfig.json",
+			"tsconfig.check.json",
+			"jsconfig.json",
+		] {
+			Add(Element.join(File));
 		}
 	}
 

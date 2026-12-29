@@ -764,10 +764,10 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 	for Member_Relative in &Members_List {
 		let Normalized = Member_Relative.replace('\\', "/");
 
-		if Excluded.iter().any(|Exclude| {
-			Normalized == *Exclude
-				|| Normalized.starts_with(&format!("{Exclude}/"))
-		}) {
+		if crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
+			&Excluded,
+			&Normalized,
+		) {
 			continue;
 		}
 

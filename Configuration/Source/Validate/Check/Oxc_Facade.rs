@@ -94,7 +94,6 @@ pub const Rule_Names:&[&str] = &[
 /// Scope buckets for the baseline's per-scope file counts.
 pub const Scope_Names:&[&str] = &[
 	"Element/Rest",
-	"Element/Water",
 	"Element/Maintain",
 	"Element/Other",
 	"Substrate",
@@ -129,8 +128,6 @@ fn Scope_Of(Relative:&str) -> &'static str {
 
 	match (First, Parts.next().unwrap_or("")) {
 		("Element", "Rest") => "Element/Rest",
-
-		("Element", "Water") => "Element/Water",
 
 		("Element", "Maintain") => "Element/Maintain",
 

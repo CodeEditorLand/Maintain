@@ -280,17 +280,15 @@ fn Element_Owner(Document:&str) -> Option<&str> {
 
 /// Sorted Element directory names under the repository root.
 fn Element_Names(Root:&std::path::Path) -> Vec<String> {
-	let mut Names:Vec<String> = Vec::new();
-
-	let Ok(Entries) = std::fs::read_dir(Root.join("Element")) else {
-		return Names;
-	};
-
-	for Entry in Entries.flatten() {
-		if Entry.file_type().map(|Kind| Kind.is_dir()).unwrap_or(false) {
-			Names.push(Entry.file_name().to_string_lossy().into_owned());
-		}
-	}
+	let mut Names:Vec<String> =
+		crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+			Root,
+		)
+		.into_iter()
+		.filter_map(|Each| {
+			Each.file_name().and_then(|Name| Name.to_str()).map(String::from)
+		})
+		.collect();
 
 	Names.sort();
 

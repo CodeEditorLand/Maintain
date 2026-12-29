@@ -1045,26 +1045,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
 	(
-		"Element/Water/Configuration/Source/CLI/Run.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Water/Flow/Source/Flow/Pass/Harness_Fn.rs",
-		3,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Water/Harness/Source/Harness/ExtHost/Session/Start.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Water/Harness/Source/Harness/Output/Live/Start_Unix.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
 		"Substrate/Console/Source/Telemetry/Runtime/Transport/Resolve.rs",
 		1,
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
