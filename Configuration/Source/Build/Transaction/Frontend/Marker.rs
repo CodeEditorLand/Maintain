@@ -3,28 +3,43 @@
 //! ## Contract
 //!
 //! - `Struct` is the typed record: the input fingerprint, the Sky pages content
-//!   digest and the materialized frontend metadata digest. A `-` value means
-//!   the corresponding tree was absent when the record was written.
+//!   digest, the materialized frontend metadata digest and the built Sky page
+//!   file rows (`Hosted::Stage::Cache::Output`: path relative to
+//!   `Element/Sky/Target` and content SHA-256). A `-` value means the
+//!   corresponding tree was absent when the record was written; a `-` Sky
+//!   digest requires an empty file row list.
 //! - `Read(Dir, Fingerprint) -> Option<Marker>`: `Hosted::Cache::Manager::Read`
 //!   under namespace `maintain-frontend`, slot `frontend`, producer `FORMAT`
 //!   and source `Fingerprint`. Only a hit whose payload has the expected shape
 //!   and names the requested fingerprint is returned; missing, stale (another
-//!   input fingerprint), corrupt or wrongly typed is `None`.
+//!   input fingerprint), corrupt, wrongly typed, or a record whose Sky rows
+//!   are empty, unsafe, duplicated, non-canonical or do not hash to the
+//!   recorded Sky digest is `None`.
 //! - `Write(Dir, Marker, Grace) -> (bool, u64)`: `Manager::Write` atomically
 //!   replaces the single slot, then `Manager::Collect_Keeping` sweeps stale
 //!   `.land-cache-*` temp files and refuses to evict the just-written slot.
 //!   Returns `(recorded, pruned)`; cache I/O never panics.
+//! - `Lease(Dir, Fingerprint, Grace) -> Option<Lease::Guard>`: advisory lease on
+//!   the single frontend slot for an in-flight hit, Sky restore, repair or
+//!   capture so a concurrent collection never evicts the record or its objects
+//!   under the run.
+//! - `Collect(Dir, Keep, Grace) -> u64`: `Manager::Collect_Keeping` keeps the
+//!   just-recorded slot and enforces the manager limits, then
+//!   `Hosted::Stage::Cache::Sweep_Objects` removes canonical Sky objects no
+//!   remaining valid `maintain-frontend` record references once older than
+//!   `Grace`, plus stale atomic-write temp files; returns removed files.
 //!
 //! ## Limits
 //!
 //! - The manager owns the entry layout (`entries/maintain-frontend/...`), the
 //!   lock and the temp sweep. The retired `frontend.rec` file is inert and
 //!   ignored; unknown files in the cache directory are never touched.
-//! - The record is one small typed entry with no read-modify-write; concurrent
-//!   frontend builds each publish a complete entry and the last rename wins.
+//! - The record is one typed entry (fingerprint, digests and Sky page rows) with
+//!   no read-modify-write; concurrent frontend builds each publish a complete
+//!   entry and the last rename wins.
 
 /// Marker format version; bump when the record semantics change.
-pub(crate) const FORMAT:&str = "land-frontend-cache/2";
+pub(crate) const FORMAT:&str = "land-frontend-cache/3";
 
 /// Cache namespace in `Hosted::Cache::Manager`.
 const NAMESPACE:&str = "maintain-frontend";
@@ -37,7 +52,8 @@ const SLOT:&str = "frontend";
 pub(crate) const TEMP_PREFIX:&str = Hosted::Cache::Manager::Temp_Prefix;
 
 /// One recorded frontend stage result: the input fingerprint, the Sky pages
-/// content digest and the materialized frontend metadata digest.
+/// content digest, the materialized frontend metadata digest and the Sky page
+/// file rows backing the Sky digest.
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub(crate) struct Marker {
 	pub(crate) Fingerprint:String,
@@ -45,6 +61,8 @@ pub(crate) struct Marker {
 	pub(crate) Sky:String,
 
 	pub(crate) Outputs:String,
+
+	pub(crate) Sky_Files:Vec<Hosted::Stage::Cache::Output>,
 }
 
 /// A marker value is `-` or a 64-character lower-case hex SHA-256.
@@ -56,11 +74,42 @@ fn Is_Value(Value:&str) -> bool {
 			}))
 }
 
-/// Whether every recorded value has the expected shape.
+/// Whether `At` is a safe Sky-root-relative path (no `#`, `..` or absolute).
+fn Safe_Relative(At:&str) -> bool {
+	Hosted::Stage::Cache::Output_Path(std::path::Path::new(""), At).is_some()
+}
+
+/// Whether every recorded value has the expected shape and the Sky rows are
+/// complete, safe, unique and hash to the recorded Sky digest.
 fn Valid(Marker:&Marker) -> bool {
-	Is_Value(&Marker.Fingerprint)
-		&& Is_Value(&Marker.Sky)
-		&& Is_Value(&Marker.Outputs)
+	if !Is_Value(&Marker.Fingerprint)
+		|| !Is_Value(&Marker.Sky)
+		|| !Is_Value(&Marker.Outputs)
+	{
+		return false;
+	}
+
+	if Marker.Sky == "-" {
+		return Marker.Sky_Files.is_empty();
+	}
+
+	if Marker.Sky_Files.is_empty() {
+		return false;
+	}
+
+	let mut Seen:std::collections::BTreeSet<&str> =
+		std::collections::BTreeSet::new();
+
+	for Each in &Marker.Sky_Files {
+		if !Safe_Relative(&Each.At)
+			|| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
+			|| !Seen.insert(Each.At.as_str())
+		{
+			return false;
+		}
+	}
+
+	super::Sky_Digest::From_Rows(&Marker.Sky_Files) == Marker.Sky
 }
 
 /// The manager key for one input fingerprint.
@@ -130,4 +179,75 @@ pub(crate) fn Write(
 	let Recorded = Manager.Write(&Key, Marker).is_ok();
 
 	(Recorded, Manager.Collect_Keeping(&Key).Temps_Removed)
+}
+
+/// Take an advisory lease on `Fingerprint`'s slot for the duration of one
+/// in-flight hit, Sky restore, repair or capture.
+pub(crate) fn Lease(
+	Dir:&std::path::Path,
+
+	Fingerprint:&str,
+
+	Grace:std::time::Duration,
+) -> Option<Hosted::Cache::Lease::Guard> {
+	let Key = Key_Of(Fingerprint)?;
+
+	Manager_Of(Dir, Grace).Lease(&Key)
+}
+
+/// Keep the `Keep` record, run the manager collection limits, and remove
+/// canonical Sky objects no remaining valid `maintain-frontend` record
+/// references once older than `Grace`; returns the number of files removed.
+pub(crate) fn Collect(
+	Dir:&std::path::Path,
+
+	Keep:&str,
+
+	Grace:std::time::Duration,
+) -> u64 {
+	let Manager = Manager_Of(Dir, Grace);
+
+	let Snapshot = match Key_Of(Keep) {
+		Some(Key) => Manager.Collect_Keeping(&Key),
+
+		None => Manager.Collect(),
+	};
+
+	let mut Removed = Snapshot
+		.Evicted
+		.saturating_add(Snapshot.Expired)
+		.saturating_add(Snapshot.Corrupt_Removed)
+		.saturating_add(Snapshot.Temps_Removed);
+
+	let mut Referenced:std::collections::BTreeSet<String> =
+		std::collections::BTreeSet::new();
+
+	for Entry in Manager.Entries() {
+		if Entry.Namespace != NAMESPACE {
+			continue;
+		}
+
+		let Ok(Parsed) = serde_json::from_value::<Marker>(Entry.Payload)
+		else {
+			continue;
+		};
+
+		if !Valid(&Parsed) {
+			continue;
+		}
+
+		for Each in &Parsed.Sky_Files {
+			if Hosted::Digest::Is_Canonical::Fn(&Each.Digest) {
+				Referenced.insert(Each.Digest.clone());
+			}
+		}
+	}
+
+	Removed = Removed.saturating_add(Hosted::Stage::Cache::Sweep_Objects(
+		&Manager,
+		&Referenced,
+		Grace,
+	));
+
+	Removed
 }

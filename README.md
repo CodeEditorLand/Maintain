@@ -627,7 +627,7 @@ Maintain/
 │   └── Source/
 │       ├── Library.rs
 │       ├── Lexeme.rs
-│       └── Runtime.rs + Runtime/
+│       └── Runtime/              # Library.rs declares Command, Pool, Project, Report, Root, Shell and Walk at the crate root
 ├── Codegen/                    # Code-generation leaf crate (Generator, Output, Product, Sync, Engine::Contract, Contract, Derivation::DTO)
 │   ├── Cargo.toml
 │   └── Source/

@@ -2458,6 +2458,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Mountain/Cargo.toml",
 					".config/land/generated/profiles",
 					"Element/Maintain/Configuration/Source/FeatureCore",
+					"Element/Maintain/FeatureCore/Source",
 					"Element/Maintain/Configuration/Source/FeatureMatrix",
 					"Element/Mountain/Configuration/Source",
 					"Target/Knowledge.redb#Upstream.VSCodeAPI",
@@ -2514,6 +2515,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Air/Cargo.toml",
 					".config/land/generated/profiles",
 					"Element/Maintain/Configuration/Source/FeatureCore",
+					"Element/Maintain/FeatureCore/Source",
 				],
 
 				Outputs:&[
@@ -2572,6 +2574,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Air/Cargo.toml",
 					".config/land/generated/profiles",
 					"Element/Maintain/Configuration/Source/FeatureCore",
+					"Element/Maintain/FeatureCore/Source",
 					"Element/Maintain/Configuration/Source/FeatureConformance",
 					"Element/Maintain/Configuration/FeatureConformance/Baseline.rs",
 				],
@@ -4439,6 +4442,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/FeatureMatrix"),
 				Declare_File("Element/Maintain/Configuration/Source/FeatureMatrix.rs"),
+				Declare_File("Element/Maintain/FeatureCore/Source"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor"),
 				Declare_File("Element/Common/Configuration/Source/Domain/Profile"),
 				Declare_File("Element/Mountain/Cargo.toml"),
@@ -4458,6 +4462,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 						Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/FeatureCore"),
+				Declare_File("Element/Maintain/FeatureCore/Source"),
 				Declare_File("Element/Maintain/Configuration/Source/FeatureCore.rs"),
 				Declare_File("Element/Common/Configuration/Source/Domain/Profile"),
 				Declare_File("Element/Mountain/Cargo.toml"),
@@ -4494,6 +4499,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/FeatureConformance"),
 				Declare_File("Element/Maintain/Configuration/Source/FeatureConformance.rs"),
+				Declare_File("Element/Maintain/FeatureCore/Source"),
 			],
 
 			Run:crate::Gate::Derivation::Feature_Conformance_Gate,
@@ -4746,6 +4752,8 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Common/Configuration/Source/Generated/Contract"),
 				Declare_File("Element/Maintain/Derive/Source/DTO"),
 				Declare_File("Element/Maintain/Codegen/Source/Generator/DTO"),
+				Declare_File("Element/Maintain/Codegen/Source/Derivation/DTO.rs"),
+				Declare_File("Element/Maintain/Codegen/Source/Contract"),
 				Declare_File("Element/Common/Configuration/Source/Contract"),
 				Declare_File("Element/Mountain/Configuration/Source"),
 			],

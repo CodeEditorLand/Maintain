@@ -13,12 +13,63 @@ use std::{
 
 use super::{
 	Fingerprint,
-	Marker::{Key_Of, Manager_Of, Marker as Record, Read, TEMP_PREFIX, Write},
+	Marker::{
+		Collect, Key_Of, Lease, Manager_Of, Marker as Record, Read, TEMP_PREFIX,
+		Write,
+	},
 	Outputs,
 	Run,
 	Run::{Context, Counters, Fn_With},
 	Sky_Digest,
 };
+
+/// One recorded Sky page row with the SHA-256 of `Bytes`.
+fn Sky_Row(At:&str, Bytes:&[u8]) -> Hosted::Stage::Cache::Output {
+	Hosted::Stage::Cache::Output {
+		At:At.to_string(),
+
+		Digest:Hosted::Digest::Bytes::Fn(Bytes),
+	}
+}
+
+/// A valid marker for `Fingerprint` whose Sky rows hash to its recorded Sky
+/// digest.
+fn Marker_Of(
+	Fingerprint:&str,
+
+	Rows:Vec<Hosted::Stage::Cache::Output>,
+
+	Outputs:&str,
+) -> Record {
+	let Sky = match Rows.is_empty() {
+		true => String::from("-"),
+
+		false => Sky_Digest::From_Rows(&Rows),
+	};
+
+	Record {
+		Fingerprint:Fingerprint.to_string(),
+
+		Sky,
+
+		Outputs:Outputs.to_string(),
+
+		Sky_Files:Rows,
+	}
+}
+
+/// A cache context rooted at an explicit cache directory and workspace.
+fn Context_At(Dir:&Path, Workspace:&Path) -> Context {
+	Context {
+		Dir:Dir.to_path_buf(),
+
+		Workspace:Workspace.to_path_buf(),
+
+		Temp_Grace:Duration::from_secs(300),
+
+		Counters:Arc::new(Counters::default()),
+	}
+}
 
 /// A unique scratch workspace removed on drop.
 struct Temp {
@@ -141,16 +192,76 @@ impl Temp {
 
 	/// A cache context rooted at this workspace.
 	fn Context(&self) -> Context {
-		Context {
-			Dir:self.Path("Target/build-reactor/frontend-cache"),
-
-			Workspace:self.Root.clone(),
-
-			Temp_Grace:Duration::from_secs(300),
-
-			Counters:Arc::new(Counters::default()),
-		}
+		Context_At(
+			&self.Path("Target/build-reactor/frontend-cache"),
+			&self.Root,
+		)
 	}
+}
+
+/// Remove the built Sky pages and materialized frontend of a worktree.
+fn Clear_Built(Temp:&Temp) {
+	let _ = std::fs::remove_dir_all(Temp.Path("Element/Sky/Target"));
+
+	let _ = std::fs::remove_dir_all(Temp.Path("Element/Mountain/Target/frontend"));
+}
+
+/// Recreate the built Sky pages and materialized frontend of a worktree with
+/// the stable fixture content.
+fn Rebuild_Built(Temp:&Temp) {
+	Temp.Write("Element/Sky/Target/index.html", "<html>v1</html>\n");
+
+	Temp.Write("Element/Sky/Target/_astro/app.js", "console.log(1);\n");
+
+	Temp.Write("Element/Mountain/Target/frontend/index.html", "<html>v1</html>\n");
+
+	Temp.Write(
+		"Element/Mountain/Target/frontend/Static/Application/product.json",
+		"{}\n",
+	);
+}
+
+/// Run the stage with a shared cache context and deterministic closures: `Full`
+/// rebuilds the fixture trees, `Materialize` rewrites only the frontend.
+fn Run_Stage(
+	Context:&Context,
+
+	Temp:&Temp,
+
+	Env:&HashMap<String, String>,
+
+	Full:&AtomicUsize,
+
+	Materialize:&AtomicUsize,
+) -> Result<(), String> {
+	Fn_With(
+		Context,
+		&Temp.Root,
+		Env,
+		None,
+		|| {
+			Full.fetch_add(1, Ordering::SeqCst);
+
+			Rebuild_Built(Temp);
+
+			Ok::<(), String>(())
+		},
+		|| {
+			Materialize.fetch_add(1, Ordering::SeqCst);
+
+			Temp.Write(
+				"Element/Mountain/Target/frontend/index.html",
+				"<html>v1</html>\n",
+			);
+
+			Temp.Write(
+				"Element/Mountain/Target/frontend/Static/Application/product.json",
+				"{}\n",
+			);
+
+			Ok::<(), String>(())
+		},
+	)
 }
 
 impl Drop for Temp {
@@ -388,13 +499,9 @@ fn Outputs_Manifest_Tracks_Presence_And_Size() {
 /// corrupt, wrongly typed or malformed payloads.
 #[test]
 fn Marker_Round_Trips_And_Rejects_Malformed() {
-	let Marker = Record {
-		Fingerprint:"a".repeat(64),
+	let Rows = vec![Sky_Row("index.html", b"<html>v1</html>\n")];
 
-		Sky:"b".repeat(64),
-
-		Outputs:"-".to_string(),
-	};
+	let Marker = Marker_Of(&"a".repeat(64), Rows.clone(), "-");
 
 	let Temp = Temp::New("marker-round-trip");
 
@@ -434,9 +541,57 @@ fn Marker_Round_Trips_And_Rejects_Malformed() {
 				Sky:"not-hex".to_string(),
 
 				Outputs:"-".to_string(),
+
+				Sky_Files:Vec::new(),
 			},
 		)
 		.expect("write bad value");
+
+	assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
+
+	// A canonical Sky digest with no rows is incomplete.
+	Manager
+		.Write(
+			&Key,
+			&Record {
+				Sky_Files:Vec::new(),
+
+				..Marker.clone()
+			},
+		)
+		.expect("write incomplete sky rows");
+
+	assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
+
+	// Rows that do not hash to the recorded Sky digest are rejected.
+	Manager
+		.Write(
+			&Key,
+			&Record {
+				Sky:"c".repeat(64),
+
+				Sky_Files:Rows.clone(),
+
+				..Marker.clone()
+			},
+		)
+		.expect("write tampered sky digest");
+
+	assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
+
+	// Duplicate Sky rows are rejected.
+	Manager
+		.Write(
+			&Key,
+			&Record {
+				Sky:Sky_Digest::From_Rows(&[Rows[0].clone(), Rows[0].clone()]),
+
+				Sky_Files:vec![Rows[0].clone(), Rows[0].clone()],
+
+				..Marker.clone()
+			},
+		)
+		.expect("write duplicate sky rows");
 
 	assert_eq!(None, Read(&Dir, &Marker.Fingerprint));
 
@@ -702,13 +857,7 @@ fn Marker_Write_Prunes_Only_Stale_Temps() {
 		.set_modified(std::time::SystemTime::now() - Duration::from_secs(600))
 		.expect("age temp");
 
-	let Marker = Record {
-		Fingerprint:"a".repeat(64),
-
-		Sky:"b".repeat(64),
-
-		Outputs:"c".repeat(64),
-	};
+	let Marker = Marker_Of(&"a".repeat(64), Vec::new(), &"c".repeat(64));
 
 	let (Recorded, Pruned) = Write(&Dir, &Marker, Duration::from_secs(300));
 
@@ -736,11 +885,511 @@ fn Sky_Digest_Tracks_Content() {
 
 	assert_eq!(Some(First.clone()), Sky_Digest::Fn(&Sky));
 
+	let Rows = vec![
+		Sky_Row("_astro/app.js", b"console.log(1);\n"),
+
+		Sky_Row("index.html", b"<html>v1</html>\n"),
+	];
+
+	assert_eq!(First, Sky_Digest::From_Rows(&Rows));
+
+	assert_eq!(
+		vec!["_astro/app.js".to_string(), "index.html".to_string()],
+		Sky_Digest::Relative_Files(&Sky)
+	);
+
 	Temp.Write("Element/Sky/Target/_astro/app.js", "console.log(2);\n");
 
 	assert_ne!(First, Sky_Digest::Fn(&Sky).expect("digest"));
 
 	assert_eq!(None, Sky_Digest::Fn(&Temp.Path("absent")));
+}
+
+/// A shared frontend marker restores missing Sky pages into another worktree
+/// from verified objects and takes the existing Materialize repair path.
+#[test]
+fn Stage_Restores_Sky_Pages_And_Repairs_From_Shared_Cache() {
+	let First = Temp::New("restore-first");
+
+	let Second = Temp::New("restore-second");
+
+	let Env = First.Env();
+
+	let Shared = First.Path("SharedCache");
+
+	let First_Context = Context_At(&Shared, &First.Root);
+
+	let Second_Context = Context_At(&Shared, &Second.Root);
+
+	let First_Full = AtomicUsize::new(0);
+
+	let First_Materialize = AtomicUsize::new(0);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(&First_Context, &First, &Env, &First_Full, &First_Materialize)
+	);
+
+	assert_eq!(1, First_Full.load(Ordering::SeqCst));
+
+	let Fingerprint =
+		Fingerprint::Fn(&First.Root, &Env, None).expect("fingerprint");
+
+	assert_eq!(
+		Some(Fingerprint.clone()),
+		Fingerprint::Fn(&Second.Root, &Env, None)
+	);
+
+	let Seen = Read(&Shared, &Fingerprint).expect("recorded marker");
+
+	assert_ne!("-", Seen.Sky.as_str());
+
+	assert_eq!(2, Seen.Sky_Files.len());
+
+	Clear_Built(&Second);
+
+	let Second_Full = AtomicUsize::new(0);
+
+	let Second_Materialize = AtomicUsize::new(0);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+	);
+
+	assert_eq!(0, Second_Full.load(Ordering::SeqCst));
+
+	assert_eq!(1, Second_Materialize.load(Ordering::SeqCst));
+
+	assert_eq!(
+		Some(Seen.Sky.clone()),
+		Sky_Digest::Fn(&Second.Path("Element/Sky/Target"))
+	);
+
+	assert_eq!(
+		"<html>v1</html>\n",
+		std::fs::read_to_string(Second.Path("Element/Sky/Target/index.html"))
+			.expect("restored index")
+	);
+
+	assert_eq!(
+		"console.log(1);\n",
+		std::fs::read_to_string(
+			Second.Path("Element/Sky/Target/_astro/app.js")
+		)
+		.expect("restored app")
+	);
+
+	let After = Second_Context.Counters.Snapshot();
+
+	assert_eq!(1, After.Repairs);
+
+	assert_eq!(0, After.Hits);
+
+	assert_eq!(0, After.Misses);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+	);
+
+	assert_eq!(0, Second_Full.load(Ordering::SeqCst));
+
+	assert_eq!(1, Second_Materialize.load(Ordering::SeqCst));
+
+	assert_eq!(1, Second_Context.Counters.Snapshot().Hits);
+}
+
+/// Corrupt or missing Sky objects are rejected and fall through to Full, which
+/// re-records and heals the archive.
+#[test]
+fn Stage_Rejects_Corrupt_And_Missing_Sky_Objects() {
+	let First = Temp::New("corrupt-first");
+
+	let Second = Temp::New("corrupt-second");
+
+	let Env = First.Env();
+
+	let Shared = First.Path("SharedCache");
+
+	let First_Context = Context_At(&Shared, &First.Root);
+
+	let Second_Context = Context_At(&Shared, &Second.Root);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(
+			&First_Context,
+			&First,
+			&Env,
+			&AtomicUsize::new(0),
+			&AtomicUsize::new(0)
+		)
+	);
+
+	let Fingerprint =
+		Fingerprint::Fn(&First.Root, &Env, None).expect("fingerprint");
+
+	let Seen = Read(&Shared, &Fingerprint).expect("marker");
+
+	let App = Seen
+		.Sky_Files
+		.iter()
+		.find(|Each| Each.At == "_astro/app.js")
+		.expect("app row")
+		.clone();
+
+	let App_Object = Shared.join("objects").join(&App.Digest);
+
+	assert!(App_Object.is_file());
+
+	std::fs::write(&App_Object, b"poisoned").expect("corrupt object");
+
+	Clear_Built(&Second);
+
+	let Second_Full = AtomicUsize::new(0);
+
+	let Second_Materialize = AtomicUsize::new(0);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+	);
+
+	assert_eq!(1, Second_Full.load(Ordering::SeqCst));
+
+	assert_eq!(0, Second_Materialize.load(Ordering::SeqCst));
+
+	let Healed = Read(&Shared, &Fingerprint).expect("healed marker");
+
+	assert_eq!(Seen.Sky, Healed.Sky);
+
+	assert!(App_Object.is_file());
+
+	let Index = Seen
+		.Sky_Files
+		.iter()
+		.find(|Each| Each.At == "index.html")
+		.expect("index row")
+		.clone();
+
+	std::fs::remove_file(Shared.join("objects").join(&Index.Digest))
+		.expect("remove object");
+
+	Clear_Built(&Second);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+	);
+
+	assert_eq!(2, Second_Full.load(Ordering::SeqCst));
+
+	assert_eq!(0, Second_Materialize.load(Ordering::SeqCst));
+}
+
+/// A tampered Sky digest is rejected by `Read`; tampered rows that are
+/// internally consistent still fail restore when the named object is absent.
+#[test]
+fn Stage_Rejects_Tampered_Sky_Digest_And_Rows() {
+	let First = Temp::New("tamper-first");
+
+	let Second = Temp::New("tamper-second");
+
+	let Env = First.Env();
+
+	let Shared = First.Path("SharedCache");
+
+	let First_Context = Context_At(&Shared, &First.Root);
+
+	let Second_Context = Context_At(&Shared, &Second.Root);
+
+	let Grace = Duration::from_secs(300);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(
+			&First_Context,
+			&First,
+			&Env,
+			&AtomicUsize::new(0),
+			&AtomicUsize::new(0)
+		)
+	);
+
+	let Fingerprint =
+		Fingerprint::Fn(&First.Root, &Env, None).expect("fingerprint");
+
+	let Seen = Read(&Shared, &Fingerprint).expect("marker");
+
+	let Mutated = Record { Sky:"0".repeat(64), ..Seen };
+
+	assert!(Write(&Shared, &Mutated, Grace).0);
+
+	assert_eq!(None, Read(&Shared, &Fingerprint));
+
+	Clear_Built(&Second);
+
+	let Second_Full = AtomicUsize::new(0);
+
+	let Second_Materialize = AtomicUsize::new(0);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+	);
+
+	assert_eq!(1, Second_Full.load(Ordering::SeqCst));
+
+	assert_eq!(0, Second_Materialize.load(Ordering::SeqCst));
+
+	let Valid = Read(&Shared, &Fingerprint).expect("marker after full");
+
+	let mut Tampered = Valid.Sky_Files.clone();
+
+	Tampered.first_mut().expect("row").Digest = "f".repeat(64);
+
+	let Mutated = Record {
+		Sky:Sky_Digest::From_Rows(&Tampered),
+
+		Sky_Files:Tampered,
+
+		..Valid
+	};
+
+	assert!(Write(&Shared, &Mutated, Grace).0);
+
+	assert!(Read(&Shared, &Fingerprint).is_some());
+
+	Clear_Built(&Second);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+	);
+
+	assert_eq!(2, Second_Full.load(Ordering::SeqCst));
+
+	assert_eq!(0, Second_Materialize.load(Ordering::SeqCst));
+}
+
+/// Stale extra files below the Sky pages root are removed before the restored
+/// tree digest is verified and the repair path runs.
+#[test]
+fn Stage_Removes_Stale_Sky_Extra_Files_Before_Repair() {
+	let First = Temp::New("stale-first");
+
+	let Second = Temp::New("stale-second");
+
+	let Env = First.Env();
+
+	let Shared = First.Path("SharedCache");
+
+	let First_Context = Context_At(&Shared, &First.Root);
+
+	let Second_Context = Context_At(&Shared, &Second.Root);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(
+			&First_Context,
+			&First,
+			&Env,
+			&AtomicUsize::new(0),
+			&AtomicUsize::new(0)
+		)
+	);
+
+	let Fingerprint =
+		Fingerprint::Fn(&First.Root, &Env, None).expect("fingerprint");
+
+	let Seen = Read(&Shared, &Fingerprint).expect("marker");
+
+	Clear_Built(&Second);
+
+	Second.Write("Element/Sky/Target/stale/old.html", "old\n");
+
+	Second.Write("Element/Sky/Target/leftover.js", "old\n");
+
+	let Second_Full = AtomicUsize::new(0);
+
+	let Second_Materialize = AtomicUsize::new(0);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+	);
+
+	assert_eq!(0, Second_Full.load(Ordering::SeqCst));
+
+	assert_eq!(1, Second_Materialize.load(Ordering::SeqCst));
+
+	assert!(!Second.Path("Element/Sky/Target/stale/old.html").exists());
+
+	assert!(!Second.Path("Element/Sky/Target/leftover.js").exists());
+
+	assert_eq!(
+		Some(Seen.Sky),
+		Sky_Digest::Fn(&Second.Path("Element/Sky/Target"))
+	);
+}
+
+/// An evicted frontend record is a miss and runs Full again.
+#[test]
+fn Stage_Runs_Full_When_Frontend_Record_Is_Evicted() {
+	let First = Temp::New("evict-first");
+
+	let Second = Temp::New("evict-second");
+
+	let Env = First.Env();
+
+	let Shared = First.Path("SharedCache");
+
+	let First_Context = Context_At(&Shared, &First.Root);
+
+	let Second_Context = Context_At(&Shared, &Second.Root);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(
+			&First_Context,
+			&First,
+			&Env,
+			&AtomicUsize::new(0),
+			&AtomicUsize::new(0)
+		)
+	);
+
+	let Fingerprint =
+		Fingerprint::Fn(&First.Root, &Env, None).expect("fingerprint");
+
+	let Key = Key_Of(&Fingerprint).expect("key");
+
+	let Manager = Manager_Of(&Shared, Duration::from_secs(300));
+
+	assert_eq!(
+		Hosted::Cache::Manager::Evict::Removed,
+		Manager.Evict(&Key)
+	);
+
+	assert_eq!(None, Read(&Shared, &Fingerprint));
+
+	Clear_Built(&Second);
+
+	let Second_Full = AtomicUsize::new(0);
+
+	let Second_Materialize = AtomicUsize::new(0);
+
+	assert_eq!(
+		Ok(()),
+		Run_Stage(&Second_Context, &Second, &Env, &Second_Full, &Second_Materialize)
+	);
+
+	assert_eq!(1, Second_Full.load(Ordering::SeqCst));
+
+	assert_eq!(0, Second_Materialize.load(Ordering::SeqCst));
+}
+
+/// Collection keeps referenced and leased Sky objects and removes only old
+/// unreferenced canonical objects; non-canonical names stay untouched.
+#[test]
+fn Marker_Collect_Sweeps_Orphan_Sky_Objects_And_Keeps_Leased() {
+	let Temp = Temp::New("collect");
+
+	let Dir = Temp.Path("cache");
+
+	let Grace = Duration::from_secs(300);
+
+	let Fingerprint = "a".repeat(64);
+
+	let Referenced_Bytes = b"<html>v1</html>\n";
+
+	let Row = Sky_Row("index.html", Referenced_Bytes);
+
+	let Marker = Marker_Of(&Fingerprint, vec![Row.clone()], "-");
+
+	let Manager = Manager_Of(&Dir, Grace);
+
+	assert!(Hosted::Stage::Cache::Store_Object(
+		&Manager,
+		&Row.Digest,
+		Referenced_Bytes
+	));
+
+	let Orphan_Bytes = b"orphan";
+
+	let Orphan_Digest = Hosted::Digest::Bytes::Fn(Orphan_Bytes);
+
+	assert!(Hosted::Stage::Cache::Store_Object(
+		&Manager,
+		&Orphan_Digest,
+		Orphan_Bytes
+	));
+
+	let Young_Bytes = b"young";
+
+	let Young_Digest = Hosted::Digest::Bytes::Fn(Young_Bytes);
+
+	assert!(Hosted::Stage::Cache::Store_Object(
+		&Manager,
+		&Young_Digest,
+		Young_Bytes
+	));
+
+	let Objects = Dir.join("objects");
+
+	let Old = std::time::SystemTime::now() - Duration::from_secs(600);
+
+	std::fs::OpenOptions::new()
+		.write(true)
+		.open(Objects.join(&Orphan_Digest))
+		.expect("open orphan")
+		.set_modified(Old)
+		.expect("age orphan");
+
+	let Non_Canonical = Objects.join("other");
+
+	std::fs::write(&Non_Canonical, b"other").expect("write non-canonical");
+
+	assert!(Write(&Dir, &Marker, Grace).0);
+
+	let Held = Lease(&Dir, &Fingerprint, Grace).expect("lease");
+
+	let Removed = Collect(&Dir, &Fingerprint, Grace);
+
+	assert_eq!(1, Removed);
+
+	assert!(Objects.join(&Row.Digest).is_file());
+
+	assert!(Objects.join(&Young_Digest).is_file());
+
+	assert!(!Objects.join(&Orphan_Digest).exists());
+
+	assert!(Non_Canonical.is_file());
+
+	assert_eq!(Some(Marker.clone()), Read(&Dir, &Fingerprint));
+
+	drop(Held);
+
+	let Key = Key_Of(&Fingerprint).expect("key");
+
+	assert_eq!(
+		Hosted::Cache::Manager::Evict::Removed,
+		Manager.Evict(&Key)
+	);
+
+	std::fs::OpenOptions::new()
+		.write(true)
+		.open(Objects.join(&Row.Digest))
+		.expect("open referenced")
+		.set_modified(Old)
+		.expect("age referenced");
+
+	let Removed = Collect(&Dir, &Fingerprint, Grace);
+
+	assert_eq!(1, Removed);
+
+	assert!(!Objects.join(&Row.Digest).exists());
 }
 
 /// `Run` with the reactor build flag unset calls the full stage directly.

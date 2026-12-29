@@ -1194,7 +1194,14 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 				&Manager,
 				Root,
 				&Identity,
-				|Outputs| Hosted::Stage::Cache::Files_Current_At(Root, Outputs),
+				|Outputs| {
+					Hosted::Derivation::Verify_Outputs::<D>(
+						Root,
+						Input,
+						&Derived.Value,
+						Outputs,
+					)
+				},
 			);
 
 			match Probe {
@@ -1202,14 +1209,13 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 					let Emitted = Marker
 						.Outputs
 						.iter()
-						.map(|Each| Emitted {
-							Path:match Path::new(&Each.At).is_absolute() {
-								true => PathBuf::from(&Each.At),
+						.filter_map(|Each| {
+							Hosted::Stage::Cache::Output_Path(Root, &Each.At)
+								.map(|Path| Emitted {
+									Path,
 
-								false => Root.join(&Each.At),
-							},
-
-							Changed:false,
+									Changed:false,
+								})
 						})
 						.collect();
 
@@ -1222,55 +1228,94 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 					)
 				},
 
-				Hosted::Stage::Cache::Probe::Miss { Cache, Why } => {
+				Hosted::Stage::Cache::Probe::Miss {
+					Cache:Probed_Cache,
+					Why:Probed_Why,
+				} => {
 					let Outcome = Machine.Emit::<D>(Input);
 
 					let mut Output_Digest = None;
+
+					let mut Cache = Probed_Cache;
+
+					let mut Why = Probed_Why;
 
 					if let Ok(Emission) = &Outcome {
 						// Record every emitted artifact path, with an empty
 						// digest when the file cannot be digested: omitting a
 						// path would let a partial emission become a hit.
+						// A zero-artifact derivation records its verified
+						// output digest row instead of an empty list, so the
+						// marker can only hit when the freshly derived value
+						// still matches. A domain with neither artifacts nor
+						// a verifiable output identity stays uncached.
 						let Outputs:Vec<Hosted::Stage::Cache::Output> =
-							Emission
-								.Emitted
-								.iter()
-								.map(|Each| Hosted::Stage::Cache::Output {
-									At:Each
-										.Path
-										.strip_prefix(Root)
-										.map(|Relative| {
-											Hosted::Path::Slash::Fn(
-												&Relative.to_string_lossy(),
-											)
-										})
-										.unwrap_or_else(|_| {
-											Each
+							match Emission.Emitted.is_empty() {
+								true => {
+									Hosted::Derivation::Output_Identity_Row::<D>(
+										&Emission.Value,
+									)
+									.into_iter()
+									.collect()
+								},
+
+								false => Emission
+									.Emitted
+									.iter()
+									.map(|Each| {
+										Hosted::Stage::Cache::Output {
+											At:Each
 												.Path
-												.to_string_lossy()
-												.into_owned()
-										}),
+												.strip_prefix(Root)
+												.map(|Relative| {
+													Hosted::Path::Slash::Fn(
+														&Relative
+															.to_string_lossy(),
+													)
+												})
+												.unwrap_or_else(
+													|_| {
+														Each
+															.Path
+															.to_string_lossy()
+															.into_owned()
+													},
+												),
 
-									Digest:Hosted::Digest::File::Fn(&Each.Path)
-										.unwrap_or_default(),
-								})
-								.collect();
+											Digest:Hosted::Digest::File::Fn(
+												&Each.Path,
+											)
+											.unwrap_or_default(),
+										}
+									})
+									.collect(),
+							};
 
-						let Digest =
-							Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+						if Outputs.is_empty() {
+							Cache =
+								Hosted::Stage::Cache_Status::Uncached;
 
-						let Marker = Hosted::Stage::Cache::Marker::New(
-							D::ID,
-							&Identity,
-							&Digest,
-							Outputs,
-						);
+							Why =
+								Hosted::Stage::Why_Rebuilt::Always_Run;
+						} else {
+							let Digest = Hosted::Stage::Cache::Digest_Outputs(
+								&Outputs,
+							);
 
-						let _ = Hosted::Stage::Cache::Record(
-							&Manager, Root, &Identity, &Marker,
-						);
+							let Marker =
+								Hosted::Stage::Cache::Marker::New(
+									D::ID,
+									&Identity,
+									&Digest,
+									Outputs,
+								);
 
-						Output_Digest = Some(Digest);
+							let _ = Hosted::Stage::Cache::Record(
+								&Manager, Root, &Identity, &Marker,
+							);
+
+							Output_Digest = Some(Digest);
+						}
 					}
 
 					(
@@ -1373,7 +1418,14 @@ fn Check_Domain<D:Hosted::Derivation::Domain>(
 			let Probe = Hosted::Stage::Cache::Probe(
 				&Manager,
 				&Identity,
-				|Outputs| Hosted::Stage::Cache::Files_Current_At(Root, Outputs),
+				|Outputs| {
+					Hosted::Derivation::Verify_Outputs::<D>(
+						Root,
+						Input,
+						&Derived.Value,
+						Outputs,
+					)
+				},
 			);
 
 			match Probe {
@@ -1388,25 +1440,52 @@ fn Check_Domain<D:Hosted::Derivation::Domain>(
 					)
 				},
 
-				Hosted::Stage::Cache::Probe::Miss { Cache, Why } => {
+				Hosted::Stage::Cache::Probe::Miss {
+					Cache:Probed_Cache,
+					Why:Probed_Why,
+				} => {
 					let Artifacts = D::Artifacts(Input, &Derived.Value);
+
+					let Identity_Row =
+						Hosted::Derivation::Output_Identity_Row::<D>(
+							&Derived.Value,
+						);
 
 					let Emitted =
 						Hosted::Derivation::Drift::Check_Artifacts(&Artifacts);
 
 					let Changed = Emitted.iter().any(|Each| Each.Changed);
 
-					let Output = match Derived.Certificate.Outputs.is_empty() {
-						true => {
-							Hosted::Stage::Digest_Text(Derived.Key.As_Str())
-						},
-
-						false => {
-							Hosted::Stage::Digest_Rows(
-								&Derived.Certificate.Outputs,
+					let Output = match &Identity_Row {
+						Some(Row)
+							if Artifacts.is_empty()
+								&& Derived.Certificate.Outputs.is_empty() =>
+						{
+							Hosted::Stage::Cache::Digest_Outputs(
+								std::slice::from_ref(Row),
 							)
 						},
+
+						_ => match Derived.Certificate.Outputs.is_empty() {
+							true => Hosted::Stage::Digest_Text(
+								Derived.Key.As_Str(),
+							),
+
+							false => Hosted::Stage::Digest_Rows(
+								&Derived.Certificate.Outputs,
+							),
+						},
 					};
+
+					let (Cache, Why) =
+						match Artifacts.is_empty() && Identity_Row.is_none() {
+							true => (
+								Hosted::Stage::Cache_Status::Uncached,
+								Hosted::Stage::Why_Rebuilt::Always_Run,
+							),
+
+							false => (Probed_Cache, Probed_Why),
+						};
 
 					(
 						Ok(Emitted
@@ -1622,7 +1701,844 @@ pub fn Check_One(
 }
 
 /// Convenience root type for callers that hold a repository path.
-pub fn Root(Path:&Path) -> PathBuf { Path.to_path_buf() }
+pub fn Root(Path:&Path) -> PathBuf { Path::to_path_buf() }
+
+#[cfg(test)]
+mod Test {
+	use std::{
+		path::{Path, PathBuf},
+		sync::{
+			Mutex,
+			atomic::{AtomicUsize, Ordering},
+		},
+	};
+
+	use Hosted::Derivation::{
+		Artifact,
+		Context,
+		Domain as Derivation_Domain,
+		Error,
+		Fingerprint,
+		Machine,
+	};
+
+	static STAGE_LOCK:Mutex<()> = Mutex::new(());
+
+	static CAPTURED:Mutex<Vec<Hosted::Stage::Record>> = Mutex::new(Vec::new());
+
+	fn Capture(Record:&Hosted::Stage::Record) {
+		CAPTURED
+			.lock()
+			.unwrap_or_else(|Each| Each.into_inner())
+			.push(Record.clone());
+	}
+
+	struct Capture_Guard {
+		Previous:Option<Hosted::Stage::Sink>,
+	}
+
+	impl Capture_Guard {
+		fn Install() -> Self {
+			let Previous = Hosted::Stage::Current_Sink();
+
+			Hosted::Stage::Set_Sink(Some(Capture));
+
+			Capture_Guard { Previous }
+		}
+	}
+
+	impl Drop for Capture_Guard {
+		fn drop(&mut self) {
+			Hosted::Stage::Set_Sink(self.Previous);
+		}
+	}
+
+	fn Captured_Stage(Stage:&str) -> Hosted::Stage::Record {
+		CAPTURED
+			.lock()
+			.unwrap_or_else(|Each| Each.into_inner())
+			.iter()
+			.rev()
+			.find(|Each| Each.Stage == Stage)
+			.cloned()
+			.unwrap_or_else(|| panic!("stage record {Stage} missing"))
+	}
+
+	struct ZeroDomain;
+
+	#[derive(Clone)]
+	struct ZeroInput {
+		Source:String,
+	}
+
+	#[derive(Clone, Debug, PartialEq, Eq)]
+	struct ZeroOutput {
+		Value:String,
+	}
+
+	impl Derivation_Domain for ZeroDomain {
+		type Input = ZeroInput;
+
+		type Output = ZeroOutput;
+
+		const ID:&'static str = "Maintain.Test.ZeroArtifact";
+
+		const VERSION:&'static str = "1";
+
+		fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+			let mut Fp = Fingerprint::New();
+
+			Fp.Text(Self::ID);
+
+			Fp.Text(Self::VERSION);
+
+			Fp.Text(&Input.Source);
+
+			Ok(Fp)
+		}
+
+		fn Derive(
+			Input:&Self::Input,
+
+			_Context:&Context<'_>,
+		) -> Result<Self::Output, Error> {
+			Ok(ZeroOutput { Value:Input.Source.to_uppercase() })
+		}
+
+		fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+			Some(Output.Value.as_bytes().to_vec())
+		}
+
+		fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+			String::from_utf8(Bytes.to_vec())
+				.ok()
+				.map(|Value| ZeroOutput { Value })
+		}
+	}
+
+	struct DriftDomain;
+
+	#[derive(Clone)]
+	struct DriftInput {
+		File:PathBuf,
+	}
+
+	#[derive(Clone, Debug, PartialEq, Eq)]
+	struct DriftOutput {
+		Value:String,
+	}
+
+	impl Derivation_Domain for DriftDomain {
+		type Input = DriftInput;
+
+		type Output = DriftOutput;
+
+		const ID:&'static str = "Maintain.Test.DriftZeroArtifact";
+
+		const VERSION:&'static str = "1";
+
+		fn Fingerprint(_Input:&Self::Input) -> Result<Fingerprint, Error> {
+			let mut Fp = Fingerprint::New();
+
+			Fp.Text(Self::ID);
+
+			Fp.Text(Self::VERSION);
+
+			Ok(Fp)
+		}
+
+		fn Derive(
+			Input:&Self::Input,
+
+			_Context:&Context<'_>,
+		) -> Result<Self::Output, Error> {
+			let Value = std::fs::read_to_string(&Input.File)
+				.map_err(|Why| Error::Fn(Self::ID, Why.to_string()))?;
+
+			Ok(DriftOutput { Value:Value.trim().to_string() })
+		}
+
+		fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+			Some(Output.Value.as_bytes().to_vec())
+		}
+
+		fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+			String::from_utf8(Bytes.to_vec())
+				.ok()
+				.map(|Value| DriftOutput { Value })
+		}
+	}
+
+	struct OpaqueDomain;
+
+	impl Derivation_Domain for OpaqueDomain {
+		type Input = String;
+
+		type Output = usize;
+
+		const ID:&'static str = "Maintain.Test.OpaqueZeroArtifact";
+
+		const VERSION:&'static str = "1";
+
+		fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+			let mut Fp = Fingerprint::New();
+
+			Fp.Text(Self::ID);
+
+			Fp.Text(Self::VERSION);
+
+			Fp.Text(Input);
+
+			Ok(Fp)
+		}
+
+		fn Derive(
+			_Input:&Self::Input,
+
+			_Context:&Context<'_>,
+		) -> Result<Self::Output, Error> {
+			Ok(1)
+		}
+	}
+
+	struct ConditionalDomain;
+
+	#[derive(Clone)]
+	struct ConditionalInput {
+		Root:PathBuf,
+
+		Emit:bool,
+	}
+
+	impl Derivation_Domain for ConditionalDomain {
+		type Input = ConditionalInput;
+
+		type Output = String;
+
+		const ID:&'static str = "Maintain.Test.ConditionalZeroArtifact";
+
+		const VERSION:&'static str = "1";
+
+		fn Fingerprint(_Input:&Self::Input) -> Result<Fingerprint, Error> {
+			let mut Fp = Fingerprint::New();
+
+			Fp.Text(Self::ID);
+
+			Fp.Text(Self::VERSION);
+
+			Ok(Fp)
+		}
+
+		fn Derive(
+			_Input:&Self::Input,
+
+			_Context:&Context<'_>,
+		) -> Result<Self::Output, Error> {
+			Ok(String::from("conditional"))
+		}
+
+		fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+			Some(Output.as_bytes().to_vec())
+		}
+
+		fn Artifacts(
+			Input:&Self::Input,
+
+			Output:&Self::Output,
+		) -> Vec<Artifact> {
+			match Input.Emit {
+				true => vec![Artifact::New(
+					Input.Root.join("conditional.txt"),
+					Output.clone(),
+				)],
+
+				false => Vec::new(),
+			}
+		}
+	}
+
+	fn Identity_For<D:Derivation_Domain>(
+		Derived:&Hosted::Derivation::Outcome<D::Output>,
+
+		Machine:&Machine,
+	) -> Hosted::Stage::Cache::Identity {
+		Hosted::Stage::Cache::Identity::New(
+			"maintain-derivation",
+			D::ID,
+			&format!("{}@{}", D::ID, D::VERSION),
+		)
+		.With_Input(&Derived.Key.0)
+		.With_Configuration(
+			&crate::Provenance::Digest::Configuration_Digest(&[
+				("stage", "maintain-derivation"),
+				("machine", Machine.Version()),
+			]),
+		)
+	}
+
+	fn Read_Marker<D:Derivation_Domain>(
+		Root:&Path,
+
+		Input:&D::Input,
+	) -> Hosted::Stage::Cache::Marker {
+		let Machine = Machine::New();
+
+		let Derived = Machine.Derive::<D>(Input).expect("derive for marker");
+
+		let Identity = Identity_For::<D>(&Derived, &Machine);
+
+		let Key = Identity.Key().expect("identity key");
+
+		match Hosted::Stage::Cache::Manager_Of(Root)
+			.Read::<Hosted::Stage::Cache::Marker>(&Key)
+		{
+			Hosted::Cache::Manager::Read::Hit(Marker) => Marker,
+
+			_ => panic!("stage marker missing for {}", D::ID),
+		}
+	}
+
+	struct Temp {
+		Root:PathBuf,
+	}
+
+	impl Temp {
+		fn Create(Label:&str) -> Self {
+			static NEXT:AtomicUsize = AtomicUsize::new(0);
+
+			let Root = std::env::temp_dir().join(format!(
+				"land-derivation-stage-cache-{Label}-{}-{}",
+				std::process::id(),
+				NEXT.fetch_add(1, Ordering::Relaxed)
+			));
+
+			let _ = std::fs::remove_dir_all(&Root);
+
+			std::fs::create_dir_all(Root.join("Target"))
+				.expect("temp target");
+
+			Temp { Root }
+		}
+	}
+
+	impl Drop for Temp {
+		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+	}
+
+	#[test]
+	fn ZeroArtifactEmitRecordsVerifiedIdentityAndHitsWhenUnchanged() {
+		let _Serial = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		CAPTURED.lock().unwrap_or_else(|Each| Each.into_inner()).clear();
+
+		let _Capture = Capture_Guard::Install();
+
+		let Temp = Temp::Create("zero-hit");
+
+		let Root = &Temp.Root;
+
+		let Input = ZeroInput { Source:String::from("alpha") };
+
+		let First = super::Emit_Domain::<ZeroDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("first emit");
+
+		assert!(First.is_empty());
+
+		let Derived =
+			Machine::New().Derive::<ZeroDomain>(&Input).expect("derive");
+
+		let Expected = Hosted::Derivation::Output_Identity_Row::<ZeroDomain>(
+			&Derived.Value,
+		)
+		.expect("identity row");
+
+		let Marker = Read_Marker::<ZeroDomain>(Root, &Input);
+
+		assert_eq!(Marker.Outputs, vec![Expected.clone()]);
+
+		assert_eq!(
+			Marker.Output_Digest,
+			Hosted::Stage::Cache::Digest_Outputs(&[Expected])
+		);
+
+		let First_Record = Captured_Stage(ZeroDomain::ID);
+
+		assert_eq!(First_Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(First_Record.Why_Rebuilt, Hosted::Stage::Why_Rebuilt::Cold);
+
+		assert_eq!(
+			First_Record.Output_Digest,
+			Some(Marker.Output_Digest.clone())
+		);
+
+		assert!(First_Record.Success);
+
+		let Second = super::Emit_Domain::<ZeroDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("second emit");
+
+		assert!(Second.is_empty());
+
+		let Second_Record = Captured_Stage(ZeroDomain::ID);
+
+		assert_eq!(Second_Record.Cache, Hosted::Stage::Cache_Status::Hit);
+
+		assert_eq!(
+			Second_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Current
+		);
+
+		assert_eq!(
+			Second_Record.Output_Digest,
+			Some(Marker.Output_Digest)
+		);
+	}
+
+	#[test]
+	fn ZeroArtifactOutputDriftWithSameKeyMissesAndHeals() {
+		let _Serial = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		CAPTURED.lock().unwrap_or_else(|Each| Each.into_inner()).clear();
+
+		let _Capture = Capture_Guard::Install();
+
+		let Temp = Temp::Create("zero-drift");
+
+		let Root = &Temp.Root;
+
+		let File = Root.join("drift.txt");
+
+		std::fs::write(&File, b"alpha").expect("write drift source");
+
+		let Input = DriftInput { File:File.clone() };
+
+		let First = super::Emit_Domain::<DriftDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("first emit");
+
+		assert!(First.is_empty());
+
+		let Alpha_Marker = Read_Marker::<DriftDomain>(Root, &Input);
+
+		assert_eq!(Alpha_Marker.Outputs.len(), 1);
+
+		assert_eq!(
+			Alpha_Marker.Outputs[0].At,
+			Hosted::Derivation::Output_Identity_At(DriftDomain::ID)
+		);
+
+		let Second = super::Emit_Domain::<DriftDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("second emit");
+
+		assert!(Second.is_empty());
+
+		let Second_Record = Captured_Stage(DriftDomain::ID);
+
+		assert_eq!(Second_Record.Cache, Hosted::Stage::Cache_Status::Hit);
+
+		assert_eq!(
+			Second_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Current
+		);
+
+		// The fingerprint omits the file, so the content address stays the
+		// same while the typed output changes: the recorded identity row
+		// cannot hide the drift.
+		std::fs::write(&File, b"beta").expect("drift source");
+
+		let Drifted = super::Emit_Domain::<DriftDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("drifted emit");
+
+		assert!(Drifted.is_empty());
+
+		let Drifted_Record = Captured_Stage(DriftDomain::ID);
+
+		assert_eq!(Drifted_Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(
+			Drifted_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Output_Changed
+		);
+
+		let Beta_Marker = Read_Marker::<DriftDomain>(Root, &Input);
+
+		assert_ne!(
+			Beta_Marker.Outputs[0].Digest,
+			Alpha_Marker.Outputs[0].Digest
+		);
+
+		assert_eq!(
+			Beta_Marker.Outputs[0].Digest,
+			Hosted::Derivation::Digest_Output::<DriftDomain>(
+				&DriftOutput { Value:String::from("beta") }
+			)
+			.expect("beta identity")
+		);
+
+		let Healed = super::Emit_Domain::<DriftDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("healed emit");
+
+		assert!(Healed.is_empty());
+
+		assert_eq!(
+			Captured_Stage(DriftDomain::ID).Cache,
+			Hosted::Stage::Cache_Status::Hit
+		);
+	}
+
+	#[test]
+	fn ZeroArtifactWithoutOutputIdentityStaysUncached() {
+		let _Serial = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		CAPTURED.lock().unwrap_or_else(|Each| Each.into_inner()).clear();
+
+		let _Capture = Capture_Guard::Install();
+
+		let Temp = Temp::Create("opaque");
+
+		let Root = &Temp.Root;
+
+		let Input = String::from("opaque");
+
+		let First = super::Emit_Domain::<OpaqueDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("first emit");
+
+		assert!(First.is_empty());
+
+		let First_Record = Captured_Stage(OpaqueDomain::ID);
+
+		assert_eq!(First_Record.Cache, Hosted::Stage::Cache_Status::Uncached);
+
+		assert_eq!(
+			First_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Always_Run
+		);
+
+		assert_eq!(First_Record.Output_Digest, None);
+
+		let Machine = Machine::New();
+
+		let Derived =
+			Machine.Derive::<OpaqueDomain>(&Input).expect("derive");
+
+		let Identity = Identity_For::<OpaqueDomain>(&Derived, &Machine);
+
+		let Key = Identity.Key().expect("identity key");
+
+		assert!(matches!(
+			Hosted::Stage::Cache::Manager_Of(Root)
+				.Read::<Hosted::Stage::Cache::Marker>(&Key),
+			Hosted::Cache::Manager::Read::Miss
+		));
+
+		let Second = super::Emit_Domain::<OpaqueDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("second emit");
+
+		assert!(Second.is_empty());
+
+		let Second_Record = Captured_Stage(OpaqueDomain::ID);
+
+		assert_eq!(Second_Record.Cache, Hosted::Stage::Cache_Status::Uncached);
+
+		assert_eq!(
+			Second_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Always_Run
+		);
+	}
+
+	#[test]
+	fn PoisonedIdentityMarkerCannotHitAndEmitHealsIt() {
+		let _Serial = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		CAPTURED.lock().unwrap_or_else(|Each| Each.into_inner()).clear();
+
+		let _Capture = Capture_Guard::Install();
+
+		let Temp = Temp::Create("poison");
+
+		let Root = &Temp.Root;
+
+		let Input = ZeroInput { Source:String::from("alpha") };
+
+		let Machine = Machine::New();
+
+		let Derived =
+			Machine.Derive::<ZeroDomain>(&Input).expect("derive");
+
+		let Identity = Identity_For::<ZeroDomain>(&Derived, &Machine);
+
+		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+		let Poisoned = Hosted::Stage::Cache::Output {
+			At:Hosted::Derivation::Output_Identity_At(ZeroDomain::ID),
+
+			Digest:Hosted::Digest::Bytes::Fn(b"poisoned"),
+		};
+
+		let Digest = Hosted::Stage::Cache::Digest_Outputs(&[Poisoned.clone()]);
+
+		let Marker = Hosted::Stage::Cache::Marker::New(
+			ZeroDomain::ID,
+			&Identity,
+			&Digest,
+			vec![Poisoned],
+		);
+
+		assert!(Hosted::Stage::Cache::Record(
+			&Manager, Root, &Identity, &Marker
+		));
+
+		let Emitted = super::Emit_Domain::<ZeroDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("emit after poison");
+
+		assert!(Emitted.is_empty());
+
+		let Record = Captured_Stage(ZeroDomain::ID);
+
+		assert_eq!(Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(
+			Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Output_Changed
+		);
+
+		let Healed = Read_Marker::<ZeroDomain>(Root, &Input);
+
+		assert_eq!(
+			Healed.Outputs,
+			vec![
+				Hosted::Derivation::Output_Identity_Row::<ZeroDomain>(
+					&Derived.Value
+				)
+				.expect("identity row")
+			]
+		);
+	}
+
+	#[test]
+	fn ConditionalArtifactsCannotBeHiddenByIdentityOnlyMarker() {
+		let _Serial = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		CAPTURED.lock().unwrap_or_else(|Each| Each.into_inner()).clear();
+
+		let _Capture = Capture_Guard::Install();
+
+		let Temp = Temp::Create("conditional");
+
+		let Root = &Temp.Root;
+
+		let Quiet = ConditionalInput { Root:Root.clone(), Emit:false };
+
+		let First = super::Emit_Domain::<ConditionalDomain>(
+			Root,
+			&Machine::New(),
+			&Quiet,
+		)
+		.expect("quiet emit");
+
+		assert!(First.is_empty());
+
+		let Marker = Read_Marker::<ConditionalDomain>(Root, &Quiet);
+
+		assert_eq!(Marker.Outputs.len(), 1);
+
+		assert_eq!(
+			Marker.Outputs[0].At,
+			Hosted::Derivation::Output_Identity_At(ConditionalDomain::ID)
+		);
+
+		// The same content address now declares an artifact: the identity-only
+		// marker must miss and the artifact must be written.
+		let Loud = ConditionalInput { Root:Root.clone(), Emit:true };
+
+		let Second = super::Emit_Domain::<ConditionalDomain>(
+			Root,
+			&Machine::New(),
+			&Loud,
+		)
+		.expect("loud emit");
+
+		assert_eq!(Second.len(), 1);
+
+		assert_eq!(Second[0].Path, Root.join("conditional.txt"));
+
+		assert!(Second[0].Changed);
+
+		assert_eq!(
+			std::fs::read_to_string(Root.join("conditional.txt"))
+				.expect("artifact"),
+			"conditional"
+		);
+
+		let Second_Record = Captured_Stage(ConditionalDomain::ID);
+
+		assert_eq!(Second_Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(
+			Second_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Output_Changed
+		);
+
+		let Marker = Read_Marker::<ConditionalDomain>(Root, &Loud);
+
+		assert_eq!(Marker.Outputs.len(), 1);
+
+		assert_eq!(Marker.Outputs[0].At, "conditional.txt");
+
+		let Third = super::Emit_Domain::<ConditionalDomain>(
+			Root,
+			&Machine::New(),
+			&Loud,
+		)
+		.expect("cached emit");
+
+		assert_eq!(Third.len(), 1);
+
+		assert!(!Third[0].Changed);
+
+		let Third_Record = Captured_Stage(ConditionalDomain::ID);
+
+		assert_eq!(Third_Record.Cache, Hosted::Stage::Cache_Status::Hit);
+
+		assert_eq!(
+			Third_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Current
+		);
+	}
+
+	#[test]
+	fn CheckZeroArtifactUsesVerifiedIdentityAndNeverWritesMarkers() {
+		let _Serial = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		CAPTURED.lock().unwrap_or_else(|Each| Each.into_inner()).clear();
+
+		let _Capture = Capture_Guard::Install();
+
+		let Temp = Temp::Create("zero-check");
+
+		let Root = &Temp.Root;
+
+		let Input = ZeroInput { Source:String::from("alpha") };
+
+		let Cold = super::Check_Domain::<ZeroDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("cold check");
+
+		assert!(Cold.is_empty());
+
+		let Check_Stage = format!("{}.Check", ZeroDomain::ID);
+
+		let Cold_Record = Captured_Stage(&Check_Stage);
+
+		assert_eq!(Cold_Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(Cold_Record.Why_Rebuilt, Hosted::Stage::Why_Rebuilt::Cold);
+
+		let Machine = Machine::New();
+
+		let Derived =
+			Machine.Derive::<ZeroDomain>(&Input).expect("derive");
+
+		let Identity = Identity_For::<ZeroDomain>(&Derived, &Machine);
+
+		let Key = Identity.Key().expect("identity key");
+
+		assert!(matches!(
+			Hosted::Stage::Cache::Manager_Of(Root)
+				.Read::<Hosted::Stage::Cache::Marker>(&Key),
+			Hosted::Cache::Manager::Read::Miss
+		));
+
+		let _ = super::Emit_Domain::<ZeroDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("emit");
+
+		let Warm = super::Check_Domain::<ZeroDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("warm check");
+
+		assert!(Warm.is_empty());
+
+		let Warm_Record = Captured_Stage(&Check_Stage);
+
+		assert_eq!(Warm_Record.Cache, Hosted::Stage::Cache_Status::Hit);
+
+		assert_eq!(
+			Warm_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Current
+		);
+
+		let Marker = Read_Marker::<ZeroDomain>(Root, &Input);
+
+		assert_eq!(
+			Warm_Record.Output_Digest,
+			Some(Marker.Output_Digest)
+		);
+
+		let Opaque = super::Check_Domain::<OpaqueDomain>(
+			Root,
+			&Machine::New(),
+			&String::from("opaque"),
+		)
+		.expect("opaque check");
+
+		assert!(Opaque.is_empty());
+
+		let Opaque_Record =
+			Captured_Stage(&format!("{}.Check", OpaqueDomain::ID));
+
+		assert_eq!(Opaque_Record.Cache, Hosted::Stage::Cache_Status::Uncached);
+
+		assert_eq!(
+			Opaque_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Always_Run
+		);
+	}
+}
 
 use std::path::{Path, PathBuf};
 

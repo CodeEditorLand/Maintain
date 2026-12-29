@@ -215,12 +215,12 @@ fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 			break;
 		};
 
-		let Id = After[..End].to_string();
+		let ID = After[..End].to_string();
 
 		Count += 1;
 
-		if !Seen.insert(Id.clone()) {
-			Duplicates.push(Id);
+		if !Seen.insert(ID.clone()) {
+			Duplicates.push(ID);
 		}
 
 		Rest = &After[End..];

@@ -275,7 +275,7 @@ fn Render_TypeScript() -> String {
 			Environment.join(", "),
 			u8::from(Each.AutoDetected),
 			Intern(&mut Pool, &mut Seen, Each.Upstream),
-		);
+		));
 	}
 
 	let mut DefaultSteps:Vec<String> = Vec::new();
@@ -290,7 +290,7 @@ fn Render_TypeScript() -> String {
 			Intern(&mut Pool, &mut Seen, Each.Profile),
 			Intern(&mut Pool, &mut Seen, Each.Name),
 			Intern(&mut Pool, &mut Seen, Each.Upstream),
-		);
+		));
 	}
 
 	let mut Environments:Vec<String> = Vec::new();
@@ -306,7 +306,7 @@ fn Render_TypeScript() -> String {
 			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Platform)),
 			u8::from(Each.Implemented),
 			Intern(&mut Pool, &mut Seen, Each.Upstream),
-		);
+		));
 	}
 
 	let mut OSCs:Vec<String> = Vec::new();
@@ -325,7 +325,7 @@ fn Render_TypeScript() -> String {
 			Intern(&mut Pool, &mut Seen, &format!("{:?}", Each.Nonce)),
 			u8::from(Each.Handled),
 			Intern(&mut Pool, &mut Seen, Each.Upstream),
-		);
+		));
 	}
 
 	let mut PTYBackends:Vec<String> = Vec::new();
@@ -340,7 +340,7 @@ fn Render_TypeScript() -> String {
 			Intern(&mut Pool, &mut Seen, Each.Owner),
 			Intern(&mut Pool, &mut Seen, Each.Spawn),
 			Intern(&mut Pool, &mut Seen, Each.Upstream),
-		);
+		));
 	}
 
 	let mut Persistence:Vec<String> = Vec::new();
@@ -359,7 +359,7 @@ fn Render_TypeScript() -> String {
 			u8::from(Each.Implemented),
 			Intern(&mut Pool, &mut Seen, Each.Owner),
 			Intern(&mut Pool, &mut Seen, Each.Upstream),
-		);
+		));
 	}
 
 	let Strings:Vec<String> =

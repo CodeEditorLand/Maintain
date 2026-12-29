@@ -199,11 +199,15 @@ impl Decision {
 ///
 /// Enabled by default (set `LAND_REACTOR_BUILD=0` to disable): with a stable
 /// fingerprint, skips `Full` when the marker still matches the inputs, the Sky
-/// pages and the materialized frontend; repairs by running only `Materialize`
-/// when the Sky pages are unchanged but the frontend tree is missing or
-/// altered; otherwise runs `Full` and records the marker on success. When
-/// explicitly disabled, calls `Full` directly and touches no cache file. Cache
-/// I/O never fails the stage.
+/// pages and the materialized frontend; restores missing or altered Sky pages
+/// from the verified content-addressed archive (removing stale extras and
+/// re-verifying the recorded Sky digest) before the repair path; repairs by
+/// running only `Materialize` when the Sky pages are unchanged but the frontend
+/// tree is missing or altered; otherwise runs `Full`, captures the built Sky
+/// pages as verified objects and records the marker on success. A corrupt,
+/// missing or incomplete archive falls through to `Full`. When explicitly
+/// disabled, calls `Full` directly and touches no cache file. Cache I/O never
+/// fails the stage.
 pub(crate) fn Fn<E>(
 	Root:&Path,
 
@@ -338,11 +342,32 @@ fn Fn_With_Decision<E>(
 
 	let Output = Root.join("Element/Mountain/Target/frontend");
 
+	let Manager = Marker::Manager_Of(&Context.Dir, Context.Temp_Grace);
+
+	// Hold an advisory slot lease for the whole decision, Sky restore, repair
+	// or capture so a concurrent collection never evicts the record or its
+	// objects under this run.
+	let _Lease = Marker::Lease(&Context.Dir, &Fingerprint, Context.Temp_Grace);
+
 	let Seen = Marker::Read(&Context.Dir, &Fingerprint);
 
 	let Current_Outputs = Outputs::Fn(&Output);
 
-	let Current_Sky = Sky_Digest::Fn(&Sky);
+	let mut Current_Sky = Sky_Digest::Fn(&Sky);
+
+	if let Some(Seen) = &Seen {
+		if Current_Sky.as_deref() != Some(Seen.Sky.as_str())
+			&& Seen.Sky != "-"
+			&& Outputs::Restore_Sky(&Manager, &Sky, Seen)
+		{
+			Current_Sky = Some(Seen.Sky.clone());
+
+			Trace(&format!(
+				"repair: restored Sky pages from verified cache objects (key {})",
+				Short(&Fingerprint)
+			));
+		}
+	}
 
 	if let Some(Seen) = &Seen {
 		let Pages_Match = Current_Sky.as_deref() == Some(Seen.Sky.as_str());
@@ -393,17 +418,31 @@ fn Fn_With_Decision<E>(
 
 				Outputs:Outputs::Fn(&Output)
 					.unwrap_or_else(|| String::from("-")),
+
+				Sky_Files:Seen.Sky_Files.clone(),
 			};
 
 			let (Recorded, Temps) =
 				Marker::Write(&Context.Dir, &Refreshed, Context.Temp_Grace);
 
+			let Collected = Marker::Collect(
+				&Context.Dir,
+				&Refreshed.Fingerprint,
+				Context.Temp_Grace,
+			);
+
 			Context.Counters.Repair();
 
-			Context.Counters.Pruned(Temps);
+			Context.Counters.Pruned(Temps + Collected);
 
 			if Temps > 0 {
 				Trace(&format!("gc: pruned {Temps} temp file(s)"));
+			}
+
+			if Collected > 0 {
+				Trace(&format!(
+					"gc: collected {Collected} orphan Sky object(s)"
+				));
 			}
 
 			if !Recorded {
@@ -444,23 +483,41 @@ fn Fn_With_Decision<E>(
 		);
 	}
 
+	let (Sky_Value, Sky_Files) = match Outputs::Capture_Sky(&Manager, &Sky) {
+		Some((Digest, Rows)) => (Digest, Rows),
+
+		None => (String::from("-"), Vec::new()),
+	};
+
 	let Recorded = Record {
 		Fingerprint,
 
-		Sky:Sky_Digest::Fn(&Sky).unwrap_or_else(|| String::from("-")),
+		Sky:Sky_Value,
 
 		Outputs:Outputs::Fn(&Output).unwrap_or_else(|| String::from("-")),
+
+		Sky_Files,
 	};
 
 	let (Written, Temps) =
 		Marker::Write(&Context.Dir, &Recorded, Context.Temp_Grace);
 
+	let Collected = Marker::Collect(
+		&Context.Dir,
+		&Recorded.Fingerprint,
+		Context.Temp_Grace,
+	);
+
 	Context.Counters.Miss();
 
-	Context.Counters.Pruned(Temps);
+	Context.Counters.Pruned(Temps + Collected);
 
 	if Temps > 0 {
 		Trace(&format!("gc: pruned {Temps} temp file(s)"));
+	}
+
+	if Collected > 0 {
+		Trace(&format!("gc: collected {Collected} orphan Sky object(s)"));
 	}
 
 	if Written {

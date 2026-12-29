@@ -81,10 +81,10 @@ Identity = { workspace = true }
 # The typed construction exchange between an Element build and Maintain: the
 # request, reply and record shapes `Query::Exchange` reads and writes.
 Intake = { workspace = true, optional = true }
-Knowledge = { workspace = true }
 # The common library below every substrate: the fixpoint driver that drives
 # Knowledge::Round.
 Kernel = { workspace = true }
+Knowledge = { workspace = true }
 Lexeme = { workspace = true }
 Lower = { workspace = true }
 Operational = { workspace = true }

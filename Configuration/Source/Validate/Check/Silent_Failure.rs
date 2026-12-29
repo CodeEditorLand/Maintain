@@ -1511,7 +1511,7 @@ impl<'t> Silent_TypeScript_Visitor<'t> {
 
 impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 	fn visit_function(&mut self, It:&Function<'a>, Flags:ScopeFlags) {
-		let Pushed = It.id.as_ref().map(|Id| Id.name.to_string());
+		let Pushed = It.id.as_ref().map(|ID| ID.name.to_string());
 
 		if let Some(Name) = &Pushed {
 			self.Functions.push(Name.clone());
@@ -1541,12 +1541,12 @@ impl<'a, 't> Visit<'a> for Silent_TypeScript_Visitor<'t> {
 	fn visit_variable_declarator(&mut self, It:&VariableDeclarator<'a>) {
 		let Pushed = match (&It.id, &It.init) {
 			(
-				BindingPattern::BindingIdentifier(Id),
+				BindingPattern::BindingIdentifier(ID),
 				Some(
 					Expression::ArrowFunctionExpression(_)
 					| Expression::FunctionExpression(_),
 				),
-			) => Some(Id.name.to_string()),
+			) => Some(ID.name.to_string()),
 
 			_ => None,
 		};

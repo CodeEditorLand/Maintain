@@ -12,6 +12,10 @@
 //!   changes; `Derive` recomputes the typed manifest without writing.
 //! - `Machine::Emit::<Domain>` writes no file; `Provenance::Run::Fn` publishes
 //!   the typed rows only when they differ.
+//! - `Output_Identity` returns the canonical `Manifest::JSON` text bytes, so
+//!   the zero-artifact stage cache verifies a `Maintain.Provenance` marker
+//!   against the freshly derived manifest digest instead of an empty output
+//!   list.
 //! - `Provenance` stamps the canonical `Land.Certificate/1` fields: generator
 //!   `Maintain Provenance`, the contract regeneration command, `CheckedIn`
 //!   policy, one `File` output row for the rendered manifest and entry counts
@@ -127,5 +131,9 @@ impl Domain_Trait for Domain {
 		let _ = (Input, Output);
 
 		Vec::new()
+	}
+
+	fn Output_Identity(Output:&Self::Output) -> Option<Vec<u8>> {
+		super::Manifest::JSON(Output).ok().map(String::into_bytes)
 	}
 }

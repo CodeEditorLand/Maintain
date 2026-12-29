@@ -1001,19 +1001,19 @@ fn Evaluate_Status_Item_Once(
 		.iter()
 		.copied()
 		.filter(|Entry| {
-			let Id = Text_At(Entry, "id");
+			let ID = Text_At(Entry, "id");
 
-			Id == Item_ID || Id.ends_with(&Suffix)
+			ID == Item_ID || ID.ends_with(&Suffix)
 		})
 		.collect();
 
-	let Ids:Vec<String> = Entries
+	let IDs:Vec<String> = Entries
 		.iter()
 		.map(|Entry| Text_At(Entry, "id"))
-		.filter(|Id| !Id.is_empty())
+		.filter(|ID| !ID.is_empty())
 		.collect();
 
-	let Duplicate_IDs = Duplicate_Values(&Ids);
+	let Duplicate_IDs = Duplicate_Values(&IDs);
 
 	let mut Problems:Vec<String> = Vec::new();
 
@@ -1134,7 +1134,7 @@ fn Evaluate_Statusbar_Duplicates(
 
 	let mut Texts:Vec<String> = Vec::new();
 
-	let mut Ids:Vec<String> = Vec::new();
+	let mut IDs:Vec<String> = Vec::new();
 
 	for Entry in &Entries {
 		let Normalized =
@@ -1150,7 +1150,7 @@ fn Evaluate_Statusbar_Duplicates(
 
 		Texts.push(Normalize_Whitespace(&Text_At(Entry, "text")));
 
-		Ids.push(Text_At(Entry, "id"));
+		IDs.push(Text_At(Entry, "id"));
 	}
 
 	let Duplicate_Aria = Duplicate_Values(&Aria);
@@ -1159,7 +1159,7 @@ fn Evaluate_Statusbar_Duplicates(
 
 	let Duplicate_Texts = Duplicate_Values(&Texts);
 
-	let Duplicate_IDs = Duplicate_Values(&Ids);
+	let Duplicate_IDs = Duplicate_Values(&IDs);
 
 	let mut Problems:Vec<String> = Vec::new();
 
@@ -1211,12 +1211,12 @@ fn Evaluate_Dom_IDs(
 
 	let Root = Bool_At(Observed, "rootPresent").unwrap_or(false);
 
-	let Ids:Vec<String> = Array_At(Observed, "ids")
+	let IDs:Vec<String> = Array_At(Observed, "ids")
 		.iter()
 		.map(|Item| Item.as_str().unwrap_or("").to_string())
 		.collect();
 
-	let Duplicates = Duplicate_Values(&Ids);
+	let Duplicates = Duplicate_Values(&IDs);
 
 	let mut Problems:Vec<String> = Vec::new();
 
@@ -1224,7 +1224,7 @@ fn Evaluate_Dom_IDs(
 		Problems.push(String::from("workbench root missing"));
 	}
 
-	if Ids.is_empty() {
+	if IDs.is_empty() {
 		Problems.push(String::from("no DOM ids observed"));
 	}
 
@@ -1235,8 +1235,8 @@ fn Evaluate_Dom_IDs(
 	Finalize(
 		Expected,
 		json!({
-			"count": Ids.len(),
-			"distinct": Distinct_Count(&Ids),
+			"count": IDs.len(),
+			"distinct": Distinct_Count(&IDs),
 			"duplicates": Duplicates,
 			"rootPresent": Root,
 		}),
@@ -1267,7 +1267,7 @@ fn Evaluate_Scm_Provider_Once(
 
 	let Repositories = Array_At(Observed, "repositories");
 
-	let Provider_Ids:Vec<String> = Repositories
+	let Provider_IDs:Vec<String> = Repositories
 		.iter()
 		.map(|Repository| Text_At(Repository, "id"))
 		.filter(|Value| !Value.is_empty())
@@ -1321,11 +1321,11 @@ fn Evaluate_Scm_Provider_Once(
 			.push(format!("repositories={} (expected 1)", Repositories.len()));
 	}
 
-	if Provider_Ids.len() != 1 || Distinct_Count(&Provider_Ids) != 1 {
+	if Provider_IDs.len() != 1 || Distinct_Count(&Provider_IDs) != 1 {
 		Problems.push(format!(
 			"distinct provider ids={} ({})",
-			Distinct_Count(&Provider_Ids),
-			Provider_Ids.join(", ")
+			Distinct_Count(&Provider_IDs),
+			Provider_IDs.join(", ")
 		));
 	}
 
@@ -1383,7 +1383,7 @@ fn Evaluate_Scm_Provider_Once(
 			"handles": Handles,
 			"providerCount": Number_At(Observed, "providerCount"),
 			"providerCountContextKey": Number_At(Observed, "providerCountContextKey"),
-			"providerIds": Provider_Ids,
+			"providerIds": Provider_IDs,
 			"providerRows": Provider_Rows,
 			"repositoryCount": Number_At(Observed, "repositoryCount"),
 			"rootUris": Root_Uris,
@@ -2219,7 +2219,7 @@ fn Evaluate_Effect_Counters(
 
 	let mut Invalid_Counters:usize = 0;
 
-	let mut Missing_Ids:usize = 0;
+	let mut Missing_IDs:usize = 0;
 
 	for Entry in &Entries {
 		let Kind = Text_At(Entry, "kind");
@@ -2228,13 +2228,13 @@ fn Evaluate_Effect_Counters(
 			Unknown_Kinds.push(Kind.clone());
 		}
 
-		let Id = Text_At(Entry, "id");
+		let ID = Text_At(Entry, "id");
 
-		if Id.is_empty() {
-			Missing_Ids += 1;
+		if ID.is_empty() {
+			Missing_IDs += 1;
 		}
 
-		let Key = format!("{Kind}|{Id}");
+		let Key = format!("{Kind}|{ID}");
 
 		match Effect_Count(Entry) {
 			Some(0) | None => {
@@ -2278,8 +2278,8 @@ fn Evaluate_Effect_Counters(
 		));
 	}
 
-	if Missing_Ids > 0 {
-		Problems.push(format!("{Missing_Ids} effect entry(s) have no id"));
+	if Missing_IDs > 0 {
+		Problems.push(format!("{Missing_IDs} effect entry(s) have no id"));
 	}
 
 	if !Non_Unit_Counters.is_empty() {
@@ -2302,7 +2302,7 @@ fn Evaluate_Effect_Counters(
 			"duplicateTargets": Duplicates,
 			"entryCount": Entries.len(),
 			"invalidCounters": Invalid_Counters,
-			"missingIds": Missing_Ids,
+			"missingIds": Missing_IDs,
 			"nonUnitCounters": Non_Unit_Counters,
 			"unknownKinds": Unknown_Kinds,
 		}),

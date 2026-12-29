@@ -163,7 +163,7 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 
 	Out.push_str("// MainThread ownership rows derived by Maintain Build Mountain from the\n// typed Store::Derived::MainThreadProtocol rows.\n// Do not edit by hand.\n\n");
 
-	Out.push_str("const KEYS: &[&str] = &[\n");
+	Out.push_str("/// Ownership lookup keys sorted by key.\nconst KEYS: &[&str] = &[\n");
 
 	for Row in &Rows {
 		Out.push_str(&format!("    {:?},\n", Row.0));
@@ -209,15 +209,15 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 		Flags.push(Flag);
 	}
 
-	Push_Strings(&mut Out, "OWNERS", &Owners);
+	Push_Strings(&mut Out, "Shared ownership owner names.", "OWNERS", &Owners);
 
-	Push_Column(&mut Out, "OWNER_INDEX", &Owner_Index);
+	Push_Column(&mut Out, "Row index into the owner pool.", "OWNER_INDEX", &Owner_Index);
 
-	Push_Strings(&mut Out, "SIDE_EFFECTS", &SideEffects);
+	Push_Strings(&mut Out, "Shared side-effect names.", "SIDE_EFFECTS", &SideEffects);
 
-	Push_Column(&mut Out, "SIDE_EFFECT_INDEX", &SideEffect_Index);
+	Push_Column(&mut Out, "Row index into the side-effect pool.", "SIDE_EFFECT_INDEX", &SideEffect_Index);
 
-	Push_Column(&mut Out, "FLAGS", &Flags);
+	Push_Column(&mut Out, "Packed raw-relay and mountain-forward flags per row.", "FLAGS", &Flags);
 
 	let Count = Rows.len();
 
@@ -231,15 +231,15 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 }
 
 /// Append one `&[&str]` declaration on one line.
-fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
+fn Push_Strings(Out:&mut String, Doc:&str, Name:&str, Values:&[&str]) {
 	let Joined:Vec<String> = Values.iter().map(|Each| format!("{Each:?}")).collect();
 
-	Out.push_str(&format!("const {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
+	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
 }
 
 /// Append one `&[u8]` column declaration, sixteen values per line.
-fn Push_Column(Out:&mut String, Name:&str, Values:&[u8]) {
-	Out.push_str(&format!("const {Name}: &[u8] = &[\n"));
+fn Push_Column(Out:&mut String, Doc:&str, Name:&str, Values:&[u8]) {
+	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[u8] = &[\n"));
 
 	for Chunk in Values.chunks(16) {
 		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();

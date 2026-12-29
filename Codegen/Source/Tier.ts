@@ -1,4 +1,4 @@
-// Source: Element/Maintain/Configuration/Source/Codegen/Output/Tier.rs
+// Source: Element/Maintain/Codegen/Source/Output/Tier.rs
 
 // Allowed values per capability.
 

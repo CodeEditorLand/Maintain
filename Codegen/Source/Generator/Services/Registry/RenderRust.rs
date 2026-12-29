@@ -58,7 +58,7 @@ pub enum ServiceIdentifier {
 		));
 	}
 
-	Out.push_str("}\n\nconst IDENTIFIERS:&[ServiceIdentifier] = &[\n");
+	Out.push_str("}\n\n/// Every generated identifier in manifest order.\nconst IDENTIFIERS:&[ServiceIdentifier] = &[\n");
 
 	for Row in Rows {
 		Out.push_str(&format!("\tServiceIdentifier::{},\n", Row.Identifier));
@@ -124,7 +124,7 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 		Modules.push(Intern(&mut Pool, &Row.Module));
 	}
 
-	Out.push_str("const STRINGS:&[&'static str] = &[\n");
+	Out.push_str("/// Shared service string pool.\nconst STRINGS:&[&'static str] = &[\n");
 
 	for Value in &Pool {
 		Out.push_str(&format!("\t{:?},\n", Value));
@@ -138,7 +138,7 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 		("SYMBOL", &Symbols),
 		("MODULE", &Modules),
 	] {
-		Out.push_str(&format!("const {}:&[u16] = &[\n", Name));
+		Out.push_str(&format!("/// Packed column {Name} in row order.\nconst {Name}:&[u16] = &[\n"));
 
 		for Chunk in Values.chunks(16) {
 			let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();

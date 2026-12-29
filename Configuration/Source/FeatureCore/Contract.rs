@@ -119,6 +119,7 @@ pub const FingerprintFiles:&[&str] = &[
 pub const FingerprintDirectories:&[&str] = &[
 	".config/land/generated/profiles",
 	"Element/Maintain/Configuration/Source/FeatureCore",
+	"Element/Maintain/FeatureCore/Source",
 ];
 
 /// Join a repository-relative, forward-slashed path onto the Land root.

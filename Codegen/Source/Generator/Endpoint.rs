@@ -5,11 +5,15 @@
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: validate
 //!   `Common::Endpoint::Table::Rows`, render the typed Rust projection
 //!   `Element/Common/Configuration/Source/Generated/Endpoint.rs`, render the
-//!   one TypeScript projection
-//!   `Element/Common/TypeScript/Generated/Endpoint.ts`, write each only when
-//!   its bytes differ and `DryRun` is false, and return whether any file
-//!   changed. Consumers import the TypeScript projection through
-//!   `@codeeditorland/common/Generated/Endpoint.js`.
+//!   TypeScript projection
+//!   `Element/Common/TypeScript/Generated/Endpoint.ts` and the compact scalar
+//!   constants module
+//!   `Element/Common/TypeScript/Generated/Endpoint/Constants.ts` re-exported
+//!   by that projection, write each only when its bytes differ and `DryRun` is
+//!   false, and return whether any file changed. Consumers import the
+//!   TypeScript projection through
+//!   `@codeeditorland/common/Generated/Endpoint.js`; constant-only consumers
+//!   import `@codeeditorland/common/Generated/Endpoint/Constants.js`.
 //! - `MUST` derive every output from `Common::Endpoint::Table::Rows` and
 //!   `Common::Endpoint::Validate::Fn` (mechanism: single table read and
 //!   validation call).
@@ -32,6 +36,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TypeScriptText = Render_TypeScript(Rows);
 
+	let TypeScriptConstantsText = Render_TypeScript_Constants(Rows);
+
 	let Producer = "Maintain Codegen Endpoint";
 
 	let mut Changed = Emit::Write::Fn(
@@ -47,6 +53,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	Changed |= Emit::Write::Fn(
 		&LandRoot.join("Element/Common/TypeScript/Generated/Endpoint.ts"),
 		&TypeScriptText,
+		Producer,
+		DryRun,
+		None,
+	)?
+	.Changed;
+
+	Changed |= Emit::Write::Fn(
+		&LandRoot.join(
+			"Element/Common/TypeScript/Generated/Endpoint/Constants.ts",
+		),
+		&TypeScriptConstantsText,
 		Producer,
 		DryRun,
 		None,
@@ -102,7 +119,7 @@ fn Render_Rust(Rows:&[Common::Endpoint::Row::Row]) -> String {
 
 fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	let mut Out = String::from(
-		"/**\n * # Endpoint: generated fixed-endpoint constants\n *\n * Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`.\n * Do not edit by hand.\n */\n\nexport interface EndpointRow {\n\treadonly Service: string;\n\n\treadonly DefaultPort: number;\n\n\treadonly Host: string;\n\n\treadonly EnvironmentOverride: string;\n\n\treadonly Aliases: readonly string[];\n\n\treadonly Protocol: string;\n\n\treadonly Owner: string;\n}\n\nexport const Endpoints: readonly EndpointRow[] = [\n",
+		"/**\n * # Endpoint: generated fixed-endpoint table and resolvers\n *\n * Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`.\n * Do not edit by hand. The scalar endpoint constants live in `Endpoint/Constants.ts`\n * and are re-exported here for existing consumers.\n */\n\nexport * from \"./Endpoint/Constants.js\";\n\nexport interface EndpointRow {\n\treadonly Service: string;\n\n\treadonly DefaultPort: number;\n\n\treadonly Host: string;\n\n\treadonly EnvironmentOverride: string;\n\n\treadonly Aliases: readonly string[];\n\n\treadonly Protocol: string;\n\n\treadonly Owner: string;\n}\n\nexport const Endpoints: readonly EndpointRow[] = [\n",
 	);
 
 	for Each in Rows {
@@ -127,6 +144,17 @@ fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 
 	Out.push_str("];\n\n");
 
+	Out.push_str("const Find = (Service: string): EndpointRow => {\n\tconst Row = Endpoints.find((Each) => Each.Service === Service);\n\n\tif (Row === undefined) {\n\t\tthrow new Error(`Endpoint:Unknown:${Service}`);\n\t}\n\n\treturn Row;\n};\n\nexport const EndpointDefaultPort = (Service: string): number =>\n\tFind(Service).DefaultPort;\n\nexport const EndpointEnvironmentOverride = (Service: string): string =>\n\tFind(Service).EnvironmentOverride;\n");
+
+	Out
+}
+
+/// Render the compact scalar constants module re-exported by the main projection.
+fn Render_TypeScript_Constants(Rows:&[Common::Endpoint::Row::Row]) -> String {
+	let mut Out = String::from(
+		"/**\n * # Endpoint/Constants: generated fixed-endpoint scalar constants\n *\n * Projected from `Common::Endpoint::Table` by `Maintain Codegen Endpoint`.\n * Do not edit by hand. The main `Endpoint.ts` projection re-exports this module\n * so existing consumers keep one import path.\n */\n\n",
+	);
+
 	for Each in Rows {
 		Out.push_str(&format!(
 			"export const {}_DefaultPort = {};\n\nexport const {}_DefaultHost = {:?};\n\nexport const {}_DefaultAddress = {:?};\n\nexport const {}_LoopbackV6Address = {:?};\n\nexport const {}_EnvironmentOverride = {:?};\n\n",
@@ -142,8 +170,6 @@ fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 			Each.EnvironmentOverride
 		));
 	}
-
-	Out.push_str("const Find = (Service: string): EndpointRow => {\n\tconst Row = Endpoints.find((Each) => Each.Service === Service);\n\n\tif (Row === undefined) {\n\t\tthrow new Error(`Endpoint:Unknown:${Service}`);\n\t}\n\n\treturn Row;\n};\n\nexport const EndpointDefaultPort = (Service: string): number =>\n\tFind(Service).DefaultPort;\n\nexport const EndpointEnvironmentOverride = (Service: string): string =>\n\tFind(Service).EnvironmentOverride;\n");
 
 	Out
 }

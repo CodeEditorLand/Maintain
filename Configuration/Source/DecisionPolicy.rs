@@ -20,7 +20,7 @@
 //!   (`MainThreadMethodRows`, generated from the typed policy owner
 //!   `Element/Maintain/Codegen/Source/Generator/
 //!   MainThreadProtocol/Policy.rs` by `Maintain
-//!   Codegen/Generator/MainThreadProtocol.rs`). Consumers of ownership read
+//!   Codegen/Source/Generator/MainThreadProtocol.rs`). Consumers of ownership read
 //!   that artifact; do not add an ownership table here.
 //! - `Derive` implements `Hosted::Derivation::Domain`
 //!   (`Maintain.DecisionPolicy`, `decision-policy/3`) and `Validate_Fn`, which

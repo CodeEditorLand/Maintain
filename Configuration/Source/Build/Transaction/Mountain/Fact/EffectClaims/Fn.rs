@@ -91,33 +91,33 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 		Kind_Start.push(Kind_Rows.len() as u16);
 	}
 
-	Push_Strings(&mut Out, "EXACT_DOMAINS", &Exact_Domains);
+	Push_Strings(&mut Out, "Domains that claim at least one exact method.", "EXACT_DOMAINS", &Exact_Domains);
 
-	Push_Column(&mut Out, "EXACT_START", &Exact_Start);
+	Push_Column(&mut Out, "Prefix offsets into EXACT_ROWS per exact domain.", "EXACT_START", &Exact_Start);
 
-	Push_Column(&mut Out, "EXACT_ROWS", &Exact_Rows);
+	Push_Column(&mut Out, "Row indices of exact claims grouped by domain.", "EXACT_ROWS", &Exact_Rows);
 
 	let Exact_Count = Exact_Rows.len();
 
 	Out.push_str(&format!("const fn Build_Exact() -> [&'static str; {Exact_Count}] {{\n    let mut Out:[&'static str; {Exact_Count}] = [\"\"; {Exact_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Exact_Count} {{\n        Out[Index] = Rows[EXACT_ROWS[Index] as usize].1;\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"));
 
-	Out.push_str("const EXACT_METHODS: &[&'static str] = &Build_Exact();\n\n");
+	Out.push_str("/// Exact methods grouped by domain.\nconst EXACT_METHODS: &[&'static str] = &Build_Exact();\n\n");
 
-	Push_Strings(&mut Out, "KIND_DOMAINS", &Kind_Domains);
+	Push_Strings(&mut Out, "Domains that make at least one claim.", "KIND_DOMAINS", &Kind_Domains);
 
-	Push_Column(&mut Out, "KIND_START", &Kind_Start);
+	Push_Column(&mut Out, "Prefix offsets into KIND_ROWS per claim domain.", "KIND_START", &Kind_Start);
 
-	Push_Column(&mut Out, "KIND_ROWS", &Kind_Rows);
+	Push_Column(&mut Out, "Row indices of all claims grouped by domain.", "KIND_ROWS", &Kind_Rows);
 
 	let Kind_Count = Kind_Rows.len();
 
 	Out.push_str(&format!("const fn Build_Kinds() -> [(&'static str, &'static str); {Kind_Count}] {{\n    let mut Out:[(&'static str, &'static str); {Kind_Count}] = [(\"\", \"\"); {Kind_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Kind_Count} {{\n        let Row = Rows[KIND_ROWS[Index] as usize];\n\n        Out[Index] = (Row.1, Row.2);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"));
 
-	Out.push_str("const KIND_ITEMS: &[(&'static str, &'static str)] = &Build_Kinds();\n\n");
+	Out.push_str("/// `(method, kind)` claims grouped by domain.\nconst KIND_ITEMS: &[(&'static str, &'static str)] = &Build_Kinds();\n\n");
 
-	Out.push_str("/// The exact methods `Domain` claims.\npub fn Claims(Domain: &str) -> &'static [&'static str] {\n    let mut Index = 0usize;\n\n    while Index < EXACT_DOMAINS.len() {\n        if EXACT_DOMAINS[Index] == Domain {\n            let Start = EXACT_START[Index] as usize;\n\n            let End = EXACT_START[Index + 1] as usize;\n\n            return &EXACT_METHODS[Start..End];\n        }\n\n        Index += 1;\n    }\n\n    &[]\n}\n");
+	Out.push_str("/// The exact methods `Domain` claims.\npub fn Claims(Domain: &str) -> &'static [&'static str] {\n    let mut Index = 0usize;\n\n    while Index < EXACT_DOMAINS.len() {\n        if EXACT_DOMAINS[Index] == Domain {\n            return &EXACT_METHODS[EXACT_START[Index] as usize..EXACT_START[Index + 1] as usize];\n        }\n\n        Index += 1;\n    }\n\n    &[]\n}\n");
 
-	Out.push_str("/// The `(method, kind)` claims `Domain` makes.\npub fn Kinds(Domain: &str) -> &'static [(&'static str, &'static str)] {\n    let mut Index = 0usize;\n\n    while Index < KIND_DOMAINS.len() {\n        if KIND_DOMAINS[Index] == Domain {\n            let Start = KIND_START[Index] as usize;\n\n            let End = KIND_START[Index + 1] as usize;\n\n            return &KIND_ITEMS[Start..End];\n        }\n\n        Index += 1;\n    }\n\n    &[]\n}\n");
+	Out.push_str("/// The `(method, kind)` claims `Domain` makes.\npub fn Kinds(Domain: &str) -> &'static [(&'static str, &'static str)] {\n    let mut Index = 0usize;\n\n    while Index < KIND_DOMAINS.len() {\n        if KIND_DOMAINS[Index] == Domain {\n            return &KIND_ITEMS[KIND_START[Index] as usize..KIND_START[Index + 1] as usize];\n        }\n\n        Index += 1;\n    }\n\n    &[]\n}\n");
 
 	Out.push_str(Tail);
 
@@ -125,15 +125,15 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 }
 
 /// Append one `&[&str]` declaration on one line.
-fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
+fn Push_Strings(Out:&mut String, Doc:&str, Name:&str, Values:&[&str]) {
 	let Joined:Vec<String> = Values.iter().map(|Each| format!("{Each:?}")).collect();
 
-	Out.push_str(&format!("const {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
+	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
 }
 
 /// Append one `&[u16]` column declaration, sixteen values per line.
-fn Push_Column(Out:&mut String, Name:&str, Values:&[u16]) {
-	Out.push_str(&format!("const {Name}: &[u16] = &[\n"));
+fn Push_Column(Out:&mut String, Doc:&str, Name:&str, Values:&[u16]) {
+	Out.push_str(&format!("/// {Doc}\nconst {Name}: &[u16] = &[\n"));
 
 	for Chunk in Values.chunks(16) {
 		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();

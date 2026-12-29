@@ -63,7 +63,7 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 		Modules.push(Intern(&mut Pool, &Each.Module));
 	}
 
-	Text.push_str("const STRINGS: &[&'static str] = &[\n");
+	Text.push_str("/// Shared handler string pool.\nconst STRINGS: &[&'static str] = &[\n");
 
 	for Value in &Pool {
 		Text.push_str(&format!("\t{},\n", RustString(Value)));
@@ -77,7 +77,7 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 		("FILE", &Files),
 		("MODULE", &Modules),
 	] {
-		Text.push_str(&format!("const {}: &[u16] = &[\n", Name));
+		Text.push_str(&format!("/// Packed column {Name} in row order.\nconst {Name}: &[u16] = &[\n"));
 
 		for Chunk in Values.chunks(16) {
 			let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();

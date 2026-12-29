@@ -6,9 +6,11 @@
 //!   `Common::URI::Scheme::Table::Rows`, render the typed Rust projection
 //!   `Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs`,
 //!   render the TypeScript projection
-//!   `Element/Common/TypeScript/Generated/URISchemeRegistry.ts`, write each
-//!   only when its bytes differ and `DryRun` is false, and return whether any
-//!   file changed.
+//!   `Element/Common/TypeScript/Generated/URISchemeRegistry.ts`, render the
+//!   compact scheme-symbol and policy-predicate module
+//!   `Element/Common/TypeScript/Generated/URISchemeRegistry/Constants.ts`
+//!   re-exported by that projection, write each only when its bytes differ and
+//!   `DryRun` is false, and return whether any file changed.
 //! - `MUST` derive every output from `Common::URI::Scheme::Table::Rows` and
 //!   `Common::URI::Scheme::Validate::Table` (mechanism: single table read and
 //!   validation call).
@@ -31,6 +33,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TypeScriptText = Render_TypeScript(Rows);
 
+	let TypeScriptConstantsText = Render_TypeScript_Constants(Rows);
+
 	let Producer = "Maintain Codegen URISchemeRegistry";
 
 	let mut Changed = Emit::Write::Fn(
@@ -48,6 +52,17 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&LandRoot
 			.join("Element/Common/TypeScript/Generated/URISchemeRegistry.ts"),
 		&TypeScriptText,
+		Producer,
+		DryRun,
+		None,
+	)?
+	.Changed;
+
+	Changed |= Emit::Write::Fn(
+		&LandRoot.join(
+			"Element/Common/TypeScript/Generated/URISchemeRegistry/Constants.ts",
+		),
+		&TypeScriptConstantsText,
 		Producer,
 		DryRun,
 		None,
@@ -87,8 +102,11 @@ fn Render_TypeScript(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
  * # URISchemeRegistry: generated URI-scheme, authority/path, handler and origin policy table
  *
  * Projected from `Common::URI::Scheme::Table` by `Maintain Codegen URISchemeRegistry`.
- * Do not edit by hand.
+ * Do not edit by hand. The scheme symbol constants and compact policy predicate sets live in
+ * `URISchemeRegistry/Constants.ts` and are re-exported here for existing consumers.
  */
+
+export * from "./URISchemeRegistry/Constants.js";
 
 export type URISchemeFamily =
 	| "File"
@@ -213,16 +231,6 @@ export const FindURISchemeRow = (Scheme: string): URISchemeRow => {
 	return FindExact(Lower) ?? FindPrefix(Lower) ?? FindFallback();
 };
 
-export const IsURISchemeSyntax = (Scheme: string): boolean =>
-	/^[A-Za-z][A-Za-z0-9+.-]*$/.test(Scheme);
-
-export const IsWebviewReservedScheme = (Scheme: string): boolean =>
-	FindExact(Scheme.toLowerCase())?.Reserved === true;
-
-export const IsExternalOpenScheme = (Scheme: string): boolean =>
-	FindExact(Scheme.toLowerCase())?.Capabilities.includes("ExternalOpen") ===
-	true;
-
 export const URISchemeOriginAllows = (
 	Scheme: string,
 	Origin: URISchemeOrigin,
@@ -270,6 +278,53 @@ export const ValidateURISchemeAuthorityPath = (
 "#;
 		Eliminated
 	});
+
+	Out
+}
+
+/// Render the compact scheme-symbol constants and policy predicate module.
+fn Render_TypeScript_Constants(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
+	let mut Out = String::from(
+		"/**\n * # URISchemeRegistry/Constants: generated URI-scheme symbols and compact policy sets\n *\n * Projected from `Common::URI::Scheme::Table` by `Maintain Codegen URISchemeRegistry`.\n * Do not edit by hand. The main `URISchemeRegistry.ts` projection re-exports this\n * module so existing consumers keep one import path; constant-only and predicate\n * consumers import this compact module directly.\n */\n\n",
+	);
+
+	for Each in Rows {
+		Out.push_str(&format!(
+			"export const {} = {:?};\n\n",
+			Each.Symbol, Each.Scheme
+		));
+	}
+
+	Out.push_str("export const ExternalOpenSchemes: readonly string[] = [\n");
+
+	for Each in Rows {
+		if Each.Match == Common::URI::Scheme::Row::Match::Exact
+			&& Each.Capabilities.iter().any(|Capability| {
+				*Capability
+					== Common::URI::Scheme::Capability::Enum::ExternalOpen
+			})
+		{
+			Out.push_str(&format!("\t{:?},\n", Each.Scheme));
+		}
+	}
+
+	Out.push_str("];\n\n");
+
+	Out.push_str("export const ReservedSchemes: readonly string[] = [\n");
+
+	for Each in Rows {
+		if Each.Match == Common::URI::Scheme::Row::Match::Exact && Each.Reserved {
+			Out.push_str(&format!("\t{:?},\n", Each.Scheme));
+		}
+	}
+
+	Out.push_str("];\n\n");
+
+	Out.push_str("export const IsURISchemeSyntax = (Scheme: string): boolean =>\n\t/^[A-Za-z][A-Za-z0-9+.-]*$/.test(Scheme);\n\n");
+
+	Out.push_str("export const IsWebviewReservedScheme = (Scheme: string): boolean =>\n\tReservedSchemes.includes(Scheme.toLowerCase());\n\n");
+
+	Out.push_str("export const IsExternalOpenScheme = (Scheme: string): boolean =>\n\tExternalOpenSchemes.includes(Scheme.toLowerCase());\n\n");
 
 	Out
 }
