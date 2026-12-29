@@ -19,6 +19,9 @@
 pub fn Fn(Root:&Path) -> Result<Vec<(String, Struct)>, String> {
 	let mut Out:Vec<(String, Struct)> = Vec::new();
 
+	let Excluded =
+		crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(Root);
+
 	for Group in ["Element", "Substrate"] {
 		let Directory = Root.join(Group);
 
@@ -34,6 +37,16 @@ pub fn Fn(Root:&Path) -> Result<Vec<(String, Struct)>, String> {
 			let Entry = M!(Take_Ok_Or(Entry, Entry, _, continue));
 
 			let Path = Entry.path();
+
+			if Group == "Element"
+				&& crate::Build::Resolution::WorkspaceTopology::Member::Excludes_Path(
+					Root,
+					&Excluded,
+					&Path,
+				)
+			{
+				continue;
+			}
 
 			if !Path.is_dir() || !Path.join("Cargo.toml").is_file() {
 				continue;
