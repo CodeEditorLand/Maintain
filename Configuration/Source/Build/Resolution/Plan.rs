@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Resolve(LandRoot, Name, Overrides, Supplied, Config) -> Type<Context>`:
+//! - `Resolve(LandRoot, Name, Overrides, Supplied, Configuration) -> Type<Context>`:
 //!   the sole resolver for `Maintain Build`, `Run`, `ShowProfile`,
 //!   `ValidateProfile`, `Resolve`, `Plan`, `--DryRun` and packaging. It follows
 //!   a profile alias, resolves the `-reactor` variation of a route profile, and
