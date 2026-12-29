@@ -39,7 +39,7 @@ fn scan_text_accepts_facade_paths_and_ignores_comments() {
 	let mut Counts = Counts::default();
 
 	Scan_Text(
-		"Element/Water/Source/Sample.rs",
+		"Element/Echo/Source/Sample.rs",
 		"use Syntactic::TypeScript::Oxc::Ast::ast::Program;\nuse Syntactic::TypeScript::Traverse::{Visit, walk};\n// oxc_ast::ast::Program in a line comment\n/* oxc_span::Span in a block comment */\n",
 		&mut Counts,
 	);
