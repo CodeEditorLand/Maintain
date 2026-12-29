@@ -28,16 +28,19 @@
 //! - `Render` emits only typed projections:
 //!   `Element/Common/TypeScript/Generated/DecisionPolicy/DecisionPolicy.ts` and
 //!   `Element/Mountain/Configuration/Generated/DecisionPolicy/DecisionPolicy.
-//!   rs`. No JSON artifact is emitted; the in-memory `Output` is a typed
-//!   `BTreeMap`.
+//!   rs`; `Rows` projects the same decisions to typed
+//!   `Store::Derived::Kind::Enum::DecisionPolicy` rows and publishes them to
+//!   `Target/Knowledge.redb` at the catalog emit boundary. No JSON artifact is
+//!   emitted; the in-memory `Output` is a typed `BTreeMap`.
 //!
 //! ## Limits
 //!
-//! - Registered in `Derivation::Catalog` as a `CheckedIn` domain by
-//!   maintain-codegen-unification. `Machine::Emit::<Derive::Domain>` is the
-//!   only write path; regenerate with `cargo run -q -p Maintain --
-//!   DecisionPolicy`, never by hand. Consumers must delete their hand-written
-//!   timeout literals once migrated to the generated operation-class lookup.
+//! - Registered in `Derivation::Catalog`; its emit writes the checked-in
+//!   projections through `Machine::Emit::<Derive::Domain>` and publishes the
+//!   typed rows through `Rows::Publish_To`. Regenerate with `cargo run -q -p
+//!   Maintain -- DecisionPolicy`, never by hand. Consumers must delete their
+//!   hand-written timeout literals once migrated to the generated
+//!   operation-class lookup.
 
 pub mod Derive;
 
@@ -48,6 +51,8 @@ pub mod Model;
 pub mod Policy;
 
 pub mod Render;
+
+pub mod Rows;
 
 #[cfg(test)]
 mod Tests;

@@ -17,10 +17,7 @@ pub(crate) fn Fn() -> String {
 	let Seed = format!(
 		"{}{}",
 		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
+		Hosted::Time::Now_Nanos::Fn()
 	);
 
 	crate::Script::Build::Capture::Support::Hex::Fn(Seed.as_bytes())

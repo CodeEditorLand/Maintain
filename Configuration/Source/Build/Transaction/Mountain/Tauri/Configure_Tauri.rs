@@ -70,10 +70,8 @@ pub(crate) fn Fn(
 	// rewriting identical bytes would bump its mtime on every build, re-run
 	// the build script and force Cargo to recompile Mountain each time. Write
 	// only when the effective config actually changed.
-	if std::fs::read_to_string(File).ok().as_deref() != Some(Rendered.as_str())
-	{
-		std::fs::write(File, Rendered)?;
-	}
+	Hosted::File::WriteChanged::Fn(std::path::Path::new(File), &Rendered)
+		.map_err(std::io::Error::other)?;
 
 	Ok(())
 }

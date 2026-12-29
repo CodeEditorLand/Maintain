@@ -130,7 +130,8 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 		},
 
 		false => {
-			fs::write(FilePath, Rewritten)?;
+			Hosted::File::WriteChanged::Fn(FilePath, &Rewritten)
+				.map_err(std::io::Error::other)?;
 		},
 	}
 

@@ -467,10 +467,7 @@ fn Civil_From_Days(Days:i64) -> (i64, i64, i64) {
 
 /// Current UTC calendar date as `YYYY-MM-DD`.
 pub fn Today_UTC() -> String {
-	let Millis = SystemTime::now()
-		.duration_since(UNIX_EPOCH)
-		.map(|Each| Each.as_millis() as i64)
-		.unwrap_or(0);
+	let Millis = Hosted::Time::Now_Millis::Fn() as i64;
 
 	let (Year, Month, Day) = Civil_From_Days(Millis.div_euclid(86_400_000));
 

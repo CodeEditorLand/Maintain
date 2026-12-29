@@ -2,19 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the projection context `Channel`, `Command`,
-//!   `DTO`, `Define`, `Discard`, `Editor`, `Diff`, `Handler`, `IPC`,
-//!   `Implementation`, `Provider`, `Registration`, `Relay`, `Reverse`, `Run`,
-//!   `Runtime`, `SkyChannel`, `Stub`, `Table`, `Track` and `Transport`.
+//! - `Schema index`: declares the projection contexts that stay in Maintain:
+//!   `DTO`, `FactKeys`, `Implementation`, `Reverse`, `Run`, `Runtime`, `Track`
+//!   and `Transport`. The self-contained contexts `Channel`, `Command`,
+//!   `Diff`, `Discard`, `Editor`, `Define`, `Handler`, `IPC`, `Provider`,
+//!   `Registration`, `Relay`, `SkyChannel`, `Stub` and `Table` live in the
+//!   `Derive` leaf crate (`Element/Maintain/Derive`) and are consumed as
+//!   `::Derive::<Child>`.
 //! - `MUST` every projection hand over owned facts that outlive the parse;
-//!   `Editor::Parse` owns the OXC arena for one call.
+//!   `::Derive::Editor::Parse` owns the OXC arena for one call.
 //! - Declares four category routers and re-exports each so `Derive::<Child>`
-//!   keeps naming every projection context directly:
-//!   - `Wire`: `Channel`, `SkyChannel`, `Relay`, `Reverse` and `Transport`.
-//!   - `Analysis`: `Discard`, `Editor`, `Diff`, `Table` and `Track`.
-//!   - `Projection`: `Command`, `DTO`, `Define`, `Handler`, `Implementation`,
-//!     `IPC`, `Provider` and `Registration`.
-//!   - `Lifecycle`: `Run`, `Runtime` and `Stub`.
+//!   keeps naming every remaining projection context directly:
+//!   - `Wire`: `Reverse` and `Transport`.
+//!   - `Analysis`: `Track`.
+//!   - `Projection`: `DTO` and `Implementation`.
+//!   - `Lifecycle`: `Run` and `Runtime`.
 //!
 //! ## Limits
 //!

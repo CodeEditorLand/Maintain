@@ -160,6 +160,11 @@ pub const DEFAULT_MIME_TABLE:&str =
 /// The knowledge store holding the typed `Store::Upstream::TauriConfig` rows.
 pub const TAURI_CONFIG_FACT:&str = "Target/Knowledge.redb";
 
+/// Canonical section input recorded in the certificate: the Tauri
+/// configuration fact rows, not the whole store file.
+pub const TAURI_CONFIG_FACT_SECTION:&str =
+	"Target/Knowledge.redb#Upstream.TauriConfig";
+
 /// The one command that regenerates every artefact.
 pub const REGENERATE_COMMAND:&str =
 	"cargo run -q -p Maintain -- Tools TauriSurface Generate";
@@ -663,15 +668,7 @@ fn Certificate(
 
 	match Out {
 		Some(Path) => {
-			if let Some(Parent) = Path.parent() {
-				if !Parent.as_os_str().is_empty() {
-					std::fs::create_dir_all(Parent).map_err(|Cause| {
-						format!("{}: {Cause}", Parent.display())
-					})?;
-				}
-			}
-
-			std::fs::write(&Path, Text)
+			Hosted::File::WriteChanged::Fn(&Path, &Text)
 				.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
 			println!("wrote {}", Path.display());
@@ -2618,11 +2615,12 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 	{
 		match Hosted::Certificate::Parse(CertificateText) {
 			Ok(Fresh) => {
-				for Finding in Hosted::Derivation::Drift::Verify_Certificate(
+				for Finding in Hosted::Derivation::Drift::Verify_Certificate_With(
 					Root,
 					CERTIFICATE,
 					&Fresh,
 					&Certificate_Generator(),
+					Resolve_Section,
 				) {
 					Result.Errors.push(Finding.Detail);
 				}
@@ -4007,6 +4005,7 @@ fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
 pub fn Fingerprint_Files(Root:&std::path::Path) -> Result<Vec<String>, String> {
 	let Roots:Vec<std::path::PathBuf> = Input_Roots(Root)?
 		.into_iter()
+		.filter(|Relative| Relative != TAURI_CONFIG_FACT)
 		.map(|Relative| Root.join(Relative))
 		.collect();
 
@@ -4057,6 +4056,20 @@ pub fn Input_Rows(
 			continue;
 		}
 
+		if Relative == TAURI_CONFIG_FACT {
+			if let Ok((SHA, Bytes)) = Tauri_Config_Section_Digest(Root) {
+				Rows.push(Hosted::Certificate::DigestRow {
+					Path:String::from(TAURI_CONFIG_FACT_SECTION),
+					Kind:String::from("Section"),
+					SHA256:SHA,
+					Bytes,
+					Policy:String::new(),
+				});
+			}
+
+			continue;
+		}
+
 		let At = Root.join(&Relative);
 
 		if At.is_file() {
@@ -4080,6 +4093,40 @@ pub fn Input_Rows(
 	}
 
 	Ok(Rows)
+}
+
+/// Resolve the generator-owned `Section` input row for the Tauri config fact.
+///
+/// The certificate records the typed `Upstream.TauriConfig` fact rows rather
+/// than the whole `Target/Knowledge.redb` file, so the certificate verifier
+/// needs this digest convention instead of `Hosted::Digest::Tree`. Returns
+/// `None` for every other row so the canonical verifier handles it.
+fn Resolve_Section(
+	Row:&Hosted::Certificate::DigestRow,
+	Root:&std::path::Path,
+) -> Option<Result<(String, u64), String>> {
+	if Row.Path != TAURI_CONFIG_FACT_SECTION {
+		return None;
+	}
+
+	Some(Tauri_Config_Section_Digest(Root))
+}
+
+/// Canonical digest and byte length of the typed `Upstream.TauriConfig` fact
+/// rows, shared by the certificate input row and the derivation fingerprint so
+/// unrelated store writes never stale the Tauri surface certificate.
+pub fn Tauri_Config_Section_Digest(
+	Root:&std::path::Path,
+) -> Result<(String, u64), String> {
+	let Store = Root.join(TAURI_CONFIG_FACT);
+
+	let Fact = Store::Upstream::TauriConfig::Read(&Store)
+		.map_err(|Why| format!("tauri config fact section: {Why}"))?;
+
+	let Bytes = serde_json::to_vec(&Fact)
+		.map_err(|Why| format!("tauri config fact section: {Why}"))?;
+
+	Ok((Hosted::Digest::Bytes::Fn(&Bytes), Bytes.len() as u64))
 }
 
 /// Render the canonical `Land.Certificate/1` provenance for one rendered

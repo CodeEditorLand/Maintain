@@ -7,7 +7,9 @@
 //!   manifest, typed source, verification report and `land.package-ledger/1`
 //!   row types), `Source` (plan -> typed `Package_Source` derivation), `Copy`
 //!   (safe `app/` staging, symlink/junction dereference and replacement),
-//!   `Stage` (derive -> copy -> manifest -> atomic write -> verify), `Checksum`
+//!   `Digest` (content digest of every copy input and of the complete `app/`
+//!   tree), `Stage` (derive -> cached copy -> manifest -> atomic write ->
+//!   verify), `Checksum`
 //!   (deterministic sorted SHA-256 sums), `Emit` (plan projection, counts,
 //!   hashes and atomic `BUILD.json`/`SHA256SUMS.txt` writing), `Verify`
 //!   (read-only package verification), `Ledger` (typed export-ledger
@@ -40,6 +42,8 @@ pub mod Schema;
 pub mod Source;
 
 pub mod Copy;
+
+pub mod Digest;
 
 pub mod Stage;
 

@@ -109,12 +109,6 @@ pub fn Generate(
 
 	let mut Changed = Vec::new();
 
-	if Mode == Mode::Write {
-		std::fs::create_dir_all(Output).map_err(|Cause| {
-			format!("icon output {}: {Cause}", Output.display())
-		})?;
-	}
-
 	for (Name, Bytes) in &Entries {
 		let Target = Output.join(Name);
 
@@ -132,7 +126,8 @@ pub fn Generate(
 			Changed.push(Name.clone());
 
 			if Mode == Mode::Write {
-				std::fs::write(&Target, Bytes).map_err(|Cause| {
+				Hosted::File::WriteChangedBytes::Fn(&Target, Bytes)
+					.map_err(|Cause| {
 					format!("icon write {}: {Cause}", Target.display())
 				})?;
 			}

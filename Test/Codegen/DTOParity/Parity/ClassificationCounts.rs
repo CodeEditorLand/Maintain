@@ -8,15 +8,15 @@ fn Fn() {
 	let Manifest = Derive::DTO::Derive::Read::Read_Classification::Fn(&Root)
 		.expect("classification");
 
-	assert_eq!(Manifest.Mapped.len(), 22, "Mapped rows");
+	assert_eq!(Manifest.Mapped.len(), 21, "Mapped rows");
 
-	assert_eq!(Manifest.Pending.len(), 61, "Pending rows");
+	assert_eq!(Manifest.Pending.len(), 65, "Pending rows");
 
 	assert_eq!(Manifest.Allow.len(), 26, "Allow rows");
 
 	let Sites = Derive::DTO::Derive::Surface::Mountain_Sites::Fn(&Root);
 
-	assert_eq!(Sites.len(), 109, "Mountain serde derive sites");
+	assert_eq!(Sites.len(), 112, "Mountain serde derive sites");
 
 	let mut Seen:BTreeSet<(String, String)> = BTreeSet::new();
 

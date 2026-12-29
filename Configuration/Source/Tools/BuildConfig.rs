@@ -4,8 +4,10 @@
 //!
 //! - `.cargo/config.toml` owns no `[profile.release]` table and no `lto`
 //!   setting (Cargo config profile keys would silently override the manifest).
-//! - `.cargo/config.toml` leaves `[build] jobs` unset, keeps `target-dir =
-//!   "Target"` and keeps `[profile.dev.package."*"] incremental = false`.
+//! - `.cargo/config.toml` bounds `[build] jobs` to an explicit positive worker
+//!   count (memory-aware bounded parallelism; never unbounded auto-detection
+//!   and never an oversized hardcode), keeps `target-dir = "Target"` and keeps
+//!   `[profile.dev.package."*"] incremental = false`.
 //! - `Cargo.toml` `[profile.release]` keeps `lto = false`, `codegen-units = 1`,
 //!   `panic = "abort"` and `strip = true`.
 //! - Maintain's Tauri `--config` override blanks `build.beforeBuildCommand`,
@@ -109,11 +111,14 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	let Build = CargoConfig.get("build");
 
 	Report.Check(
-		".cargo/config.toml leaves [build] jobs unset (Cargo auto-detects logical CPUs)",
+		".cargo/config.toml bounds [build] jobs to an explicit positive worker count",
 
-		Build.and_then(|Each| Each.get("jobs")).is_none(),
+		Build
+			.and_then(|Each| Each.get("jobs"))
+			.and_then(|Each| Each.as_integer())
+			.is_some_and(|Jobs| Jobs >= 1),
 
-		"hardcoding jobs under-uses hosts with more cores",
+		"set an explicit bounded jobs value (or CARGO_BUILD_JOBS) so builds stay memory-aware and never oversubscribe the host",
 	);
 
 	Report.Check(

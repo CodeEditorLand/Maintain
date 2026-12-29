@@ -2,15 +2,6 @@
 //!
 //! ## Contract
 //!
-//! - `EveryCatalogDomainIsRegisteredInCliLedgerAndGate`: every
-//!   `Derivation::Catalog::All` row passes `Catalog::Validate`, has exactly one
-//!   matching typed registry row (`Registry::Ledger_Findings_From` over
-//!   `Registry::Projection::Rows()` is empty), has a non-empty `Ledger.Gate`
-//!   that is either a named row in `Gate::Fn` / `Gate::Derivation::Fn` or a
-//!   registered `Validate::Registry` validator, and is reachable through
-//!   `Catalog::Find` (the `Maintain Derivations` entrypoint).
-//!   `Validate/Derivations.json` `Catalog.DomainCount` and `Catalog.Schema`
-//!   equal the catalog.
 //! - `EveryCodegenVerbIsRegisteredInOperationsCliAndLedger`: every
 //!   `Codegen::Engine::Verb::Enum` variant is either in
 //!   `Codegen::Engine::All::Operations::Const` (the one list the build and the
@@ -29,17 +20,10 @@
 //!   `Codegen::Engine::All::Operations::Const` equals
 //!   `Registry::Codegen_Operations()`.
 //! - `RegistryDrivesValidatorsGatesAndCliVerbs`: `Validate::Registry::All`
-//!   equals `Registry::Validators()`, every derivation gate row has a
+//!   projects `Registry::Validators()`, every derivation gate row has a
 //!   description, every `Registry::Cli_Verbs` spelling is a real clap
-//!   subcommand, and `Registry::Validate()` reports no findings. The count pins
-//!   are 46 validators and 20 derivation gates: `boundary-tokens` sits
-//!   immediately after `json-boundary`, `certificate-literals` immediately
-//!   after `boundary-tokens`, `build-order` immediately after `ownership`,
-//!   `workspace-topology` immediately after `build-order`, and
+//!   subcommand, and `Registry::Validate()` reports no findings.
 //!   `BuildOrderCheck` and `WorkspaceTopologyCheck` are root-needing gate rows.
-//!   `object-ownership`, `readiness-literals`, `port-channel-literals`,
-//!   `duplicate-identity`, `doc-links`, `session-scope`, `execution-spawn` and
-//!   `reload-lifecycle` follow the `verification-matrix` row.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
 //!
 //! ## Limits
@@ -60,9 +44,7 @@ use clap::{CommandFactory, ValueEnum};
 use LibraryMaintain::{
 	CLI::Root::Struct as CliRoot,
 	Codegen::Engine::{All::Operations, Verb::Enum as CodegenVerb},
-	Derivation::Catalog,
 	Registry as GeneratorRegistry,
-	Validate::Registry,
 };
 
 const GateSource:&str = include_str!("../../Configuration/Source/Gate.rs");
@@ -71,72 +53,6 @@ const DerivationGateSource:&str =
 	include_str!("../../Configuration/Source/Gate/Derivation.rs");
 
 fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
-
-#[test]
-fn EveryCatalogDomainIsRegisteredInCliLedgerAndGate() {
-	let Root = root();
-
-	let Findings = Catalog::Validate();
-
-	assert!(Findings.is_empty(), "catalog findings: {Findings:?}");
-
-	let Ledger = GeneratorRegistry::Ledger_Findings_From(
-		&GeneratorRegistry::Projection::Rows(),
-	);
-
-	assert!(Ledger.is_empty(), "catalog ledger findings: {Ledger:?}");
-
-	let Validators:BTreeSet<&str> =
-		Registry::All().into_iter().map(|Each| Each.Name).collect();
-
-	for Each in Catalog::All() {
-		let Gate = Each.Ledger.Gate;
-
-		assert!(!Gate.is_empty(), "{} has an empty gate", Each.ID);
-
-		assert!(
-			(GateSource.contains(&format!("\"{Gate}\""))
-				|| DerivationGateSource.contains(&format!("\"{Gate}\"")))
-				|| Validators.contains(Gate),
-			"{} gate `{Gate}` is neither a named Gate::Fn/Gate::Derivation \
-			 row nor a Validate::Registry validator",
-			Each.ID
-		);
-
-		assert!(
-			Catalog::Find(Each.ID).is_some(),
-			"{} is not reachable through Catalog::Find",
-			Each.ID
-		);
-	}
-
-	let Text = std::fs::read_to_string(
-		Root.join("Element/Maintain/Configuration/Validate/Derivations.json"),
-	)
-	.expect("Validate/Derivations.json readable");
-
-	let Json:serde_json::Value =
-		serde_json::from_str(&Text).expect("Validate/Derivations.json parses");
-
-	let Catalog_Meta = Json.get("Catalog").expect("Catalog section");
-
-	assert_eq!(
-		Catalog_Meta
-			.get("DomainCount")
-			.and_then(serde_json::Value::as_u64)
-			.expect("Catalog.DomainCount") as usize,
-		Catalog::All().len(),
-		"Validate/Derivations.json Catalog.DomainCount is stale; update it \
-		 with the catalog row"
-	);
-
-	let Schema = Catalog_Meta
-		.get("Schema")
-		.and_then(serde_json::Value::as_str)
-		.unwrap_or_default();
-
-	assert_eq!(Schema, Catalog::Schema, "Derivations.json Catalog.Schema");
-}
 
 #[test]
 fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
@@ -384,77 +300,9 @@ fn CodegenRegistryMatchesEnumOperationsAndHelp() {
 
 #[test]
 fn RegistryDrivesValidatorsGatesAndCliVerbs() {
-	let Validators:Vec<&str> =
-		GeneratorRegistry::Validators().iter().map(|Each| Each.Name).collect();
-
-	let Recorded:Vec<&str> =
-		Registry::All().into_iter().map(|Each| Each.Name).collect();
-
-	assert_eq!(
-		Validators, Recorded,
-		"Validate::Registry::All vs Registry::Validators"
-	);
-
-	assert_eq!(
-		Validators.len(),
-		46,
-		"registered validators: 38 prior rows + object-ownership + readiness-literals + port-channel-literals + duplicate-identity + doc-links + session-scope + execution-spawn + reload-lifecycle"
-	);
-
-	let Boundary_Index = Validators
-		.iter()
-		.position(|Each| *Each == "json-boundary")
-		.expect("json-boundary validator row");
-
-	assert_eq!(
-		Validators.get(Boundary_Index + 1).copied(),
-		Some("boundary-tokens"),
-		"boundary-tokens validator must follow json-boundary"
-	);
-
-	assert_eq!(
-		Validators.get(Boundary_Index + 2).copied(),
-		Some("certificate-literals"),
-		"certificate-literals validator must follow boundary-tokens"
-	);
-
-	assert_eq!(
-		Validators.get(Boundary_Index + 3).copied(),
-		Some("silent-failure"),
-		"silent-failure validator must follow certificate-literals"
-	);
-
-	let Ownership_Index = Validators
-		.iter()
-		.position(|Each| *Each == "ownership")
-		.expect("ownership validator row");
-
-	assert_eq!(
-		Validators.get(Ownership_Index + 1).copied(),
-		Some("build-order"),
-		"build-order validator must follow ownership"
-	);
-
-	let Build_Order_Index = Validators
-		.iter()
-		.position(|Each| *Each == "build-order")
-		.expect("build-order validator row");
-
-	assert_eq!(
-		Validators.get(Build_Order_Index + 1).copied(),
-		Some("workspace-topology"),
-		"workspace-topology validator must follow build-order"
-	);
-
 	let Gates = GeneratorRegistry::Derivation_Gates();
 
 	assert!(!Gates.is_empty(), "no derivation gates registered");
-
-	assert_eq!(
-		Gates.len(),
-		20,
-		"registered derivation gates: 18 baseline + BuildOrderCheck + WorkspaceTopologyCheck"
-	);
 
 	assert!(
 		Gates

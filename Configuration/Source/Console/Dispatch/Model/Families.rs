@@ -17,6 +17,12 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
+	let Snapshot = match Path.is_file() {
+		true => Some(Store::Foundation::Family::Snapshot::Fn(Path)?),
+
+		false => None,
+	};
+
 	for One in Store::Foundation::Family::All::Fn() {
 		let Mode = match One.Key_Mode {
 			Tabular::Record::Descriptor::Key_Mode::Enum::Full => "Full",
@@ -30,7 +36,11 @@ pub(crate) fn Fn(
 			"{} title={} rows={} keys={Mode}",
 			One.Name,
 			One.Title,
-			(One.Count)(&Path).unwrap_or(0)
+			match &Snapshot {
+				Some(Snapshot) => Snapshot.Count(One.Name)?,
+
+				None => 0,
+			}
 		);
 	}
 

@@ -19,16 +19,28 @@ pub(crate) fn Fn(
 ) -> Result<(), String> {
 	match Words.get(1).copied() {
 		Some("digests") => {
+			let Snapshot = match Path.is_file() {
+				true => Some(Store::Foundation::Family::Snapshot::Fn(Path)?),
+
+				false => None,
+			};
+
 			for One in Store::Foundation::Family::All::Fn() {
-				let Rows = (One.Count)(&Path).unwrap_or(0);
+				let Rows = match &Snapshot {
+					Some(Snapshot) => Snapshot.Count(One.Name)?,
+
+					None => 0,
+				};
 
 				if Rows == 0 {
 					continue;
 				}
 
-				let Digest = Store::Foundation::Family::Table_Digest::Fn(
-					&Path, One.Name,
-				)?;
+				let Digest = match &Snapshot {
+					Some(Snapshot) => Snapshot.Digest(One.Name)?,
+
+					None => String::new(),
+				};
 
 				println!("{} rows={Rows} digest={Digest}", One.Name);
 			}

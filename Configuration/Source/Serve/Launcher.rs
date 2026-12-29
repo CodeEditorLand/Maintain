@@ -77,7 +77,8 @@ pub fn Stage(
 
 	let Serve = Rest_Tree.join("serve.js");
 
-	std::fs::write(&Serve, Render(&Name))?;
+	Hosted::File::WriteChanged::Fn(&Serve, &Render(&Name))
+		.map_err(std::io::Error::other)?;
 
 	Ok(Serve)
 }

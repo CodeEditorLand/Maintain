@@ -146,15 +146,6 @@ pub const Const:&[Struct] = &[
 		Mode:"Alias",
 	},
 	Struct {
-		Path:"Element/Mountain/Configuration/Source/ApplicationState/DTO/Marker/MarkerDataDTO.rs",
-
-		Struct:"Struct",
-
-		Common:"Diagnostic::DTO::MarkerData::Struct",
-
-		Mode:"Alias",
-	},
-	Struct {
 		Path:"Element/Mountain/Configuration/Source/ApplicationState/DTO/Document/RPCModelContentChangeDTO.rs",
 
 		Struct:"Struct",

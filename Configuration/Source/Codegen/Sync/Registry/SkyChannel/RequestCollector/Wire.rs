@@ -8,7 +8,7 @@ impl Struct<'_> {
 	/// The `sky://` wire an expression resolves to, when it resolves.
 	pub(super) fn Wire(&self, Expression:&syn::Expr) -> Option<String> {
 		match Expression {
-			syn::Expr::Lit(_) => crate::Derive::Table::Str::Fn(Expression),
+			syn::Expr::Lit(_) => ::Derive::Table::Str::Fn(Expression),
 
 			syn::Expr::Paren(Value) => self.Wire(&Value.expr),
 

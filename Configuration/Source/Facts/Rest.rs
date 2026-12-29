@@ -127,6 +127,33 @@ fn Refuse_Unsuccessful(
 /// Returns the missing-binary instruction, or the spawn, wait or non-zero
 /// exit detail with the binary path.
 pub fn Run(Root:&Path) -> Result<(), String> {
+	let (Outcome, Measured) = Hosted::Stage::Measure(|| Run_Inner(Root));
+
+	let Detail = match &Outcome {
+		Ok(()) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Miss,
+			Hosted::Stage::Why_Rebuilt::Input_Changed,
+		)
+		.With_Changed(true),
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Miss,
+			Hosted::Stage::Why_Rebuilt::Unknown,
+		)
+		.With_Success(false),
+	};
+
+	crate::Stage::Record(
+		"Rest.Fact",
+		"Element/Maintain/Configuration/Source/Facts/Rest.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
+}
+
+fn Run_Inner(Root:&Path) -> Result<(), String> {
 	let Binary = Binary(Root).ok_or_else(|| {
 		format!(
 			"Rest binary not found (looked in Element/Rest/Target and Target); \
@@ -159,6 +186,34 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 /// Returns the missing-binary instruction, the spawn/wait error, the non-zero
 /// exit detail or the cancellation message.
 pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
+	let (Outcome, Measured) =
+		Hosted::Stage::Measure(|| Run_Cancellable_Inner(Root, Cancel));
+
+	let Detail = match &Outcome {
+		Ok(()) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Miss,
+			Hosted::Stage::Why_Rebuilt::Input_Changed,
+		)
+		.With_Changed(true),
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Miss,
+			Hosted::Stage::Why_Rebuilt::Unknown,
+		)
+		.With_Success(false),
+	};
+
+	crate::Stage::Record(
+		"Rest.Fact",
+		"Element/Maintain/Configuration/Source/Facts/Rest.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
+}
+
+fn Run_Cancellable_Inner(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
 	let Binary = Binary(Root).ok_or_else(|| {
 		format!(
 			"Rest binary not found (looked in Element/Rest/Target and Target); \

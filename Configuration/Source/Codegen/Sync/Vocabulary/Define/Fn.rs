@@ -31,7 +31,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	let Text = super::super::super::Read::Fn(&At)?;
 
-	let Rows = crate::Derive::Define::Extract::Fn::Fn(
+	let Rows = ::Derive::Define::Extract::Fn::Fn(
 		&Text,
 		super::Constants::Source::Const,
 	)
@@ -51,8 +51,6 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 }
 
 use std::path::Path;
-
-use crate::{
-	Derive::Define::Project::Row,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Derive::Define::Project::Row;
+use crate::Runtime::Error::Enum;
+use crate::Runtime::Error::Result::Type;

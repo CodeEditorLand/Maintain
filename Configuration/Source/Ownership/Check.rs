@@ -119,6 +119,10 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 			}
 
 			for Literal in Quoted_Literals(Line) {
+				if Literal.chars().any(char::is_whitespace) {
+					continue;
+				}
+
 				if !Literal.contains("Generated/")
 					&& !Literal.contains(".config/land/generated")
 				{
@@ -599,11 +603,11 @@ fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
 
 		let Name = Name.to_string_lossy();
 
-		if Name.ends_with(".rs")
+		if (Name.ends_with(".rs")
 			|| Name.ends_with(".ts")
 			|| Name.ends_with(".tsx")
 			|| Name.ends_with(".mts")
-			|| Name.ends_with(".cts")
+			|| Name.ends_with(".cts"))
 				&& !(Name.ends_with("Tests.rs")
 					|| Name.ends_with("Test.rs")
 					|| Name.contains(".test.")

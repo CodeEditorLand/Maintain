@@ -24,5 +24,5 @@ pub(in crate::Codegen::Sync::Registry::SkyChannel) struct Struct<'a> {
 }
 
 use bbtree::unsync::BBTreeMap;
-
-use crate::Derive::{Channel::Project::Event, SkyChannel::Project::Emit};
+use ::Derive::Channel::Project::Event;
+use ::Derive::SkyChannel::Project::Emit;

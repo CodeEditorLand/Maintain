@@ -9,9 +9,7 @@ fn Fn() {
 		"RenderRust.rs",
 		"Entry.rs",
 		"Channel.rs",
-		"Classified.rs",
-		"Wires.rs",
-		"Names.rs",
+		"Table.rs",
 	] {
 		let Source = Root
 			.join("Element/Maintain/Configuration/Source/Codegen/Output/Transport/Rust")

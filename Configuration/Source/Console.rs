@@ -78,10 +78,7 @@ pub fn Fn(Store:Option<String>) -> Result<(), String> {
 
 	let Session = format!(
 		"session-{}",
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_secs())
-			.unwrap_or(0)
+		Hosted::Time::Now_Seconds::Fn()
 	);
 
 	let Selection = M!(Store::Contract::Selection::Active::Fn(&Path).map(|Each| Each.Composition) |> Default);

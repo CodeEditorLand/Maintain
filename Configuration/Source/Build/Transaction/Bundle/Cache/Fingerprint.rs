@@ -45,12 +45,7 @@ pub(crate) fn Fn(
 		return None;
 	}
 
-	let Mtime = Meta
-		.modified()
-		.ok()?
-		.duration_since(std::time::UNIX_EPOCH)
-		.ok()?
-		.as_nanos();
+	let Mtime = Hosted::Time::Unix_Nanos::Fn(Meta.modified().ok()?);
 
 	// The explicit test-build identity is part of the bundle cache key: a
 	// test-staged Rest tree must not reuse a product bundle (and vice versa).

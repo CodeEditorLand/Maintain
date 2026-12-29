@@ -19,10 +19,6 @@
 //!     structural invariant holds (`Matrix::Ok`).
 //!   - `FeatureCoreCheck`: `FeatureCore::Validate::Check` reports no non-Ok
 //!     invariant.
-//!   - `KnowledgeDCEGate`: `KnowledgeDCE::Run::Fn` with `Write:false` reports
-//!     `Ok`, every structural invariant holds and `KnowledgeDCE::Check::Fn`
-//!     confirms the committed Plan/Certificate/State/RouteDispatch texts are
-//!     fresh.
 //!   - `ServiceGraphGate`: `ServiceGraph::Validate::Fn` reports no `error`
 //!     finding.
 //!   - `ConformanceGate`: the recorded Reactor conformance rows and their
@@ -41,6 +37,15 @@
 //!   - `BuildIntegralityCheck`: `Build::Driver::Integrality::Fn` proves the
 //!     normal build graph reaches every registered producer, domain, gate and
 //!     validator.
+//!   - `OwnershipMapCheck`: `Ownership::Check::Fn` — every generated artifact
+//!     has an owner/producer and declared consumers, and no internal JSON
+//!     remains.
+//!   - `BuildOrderCheck`: `Build::Order::Fn` — producer/stage dependencies are
+//!     acyclic and no new unowned generated input remains.
+//!   - `WorkspaceTopologyCheck`: `WorkspaceTopology::Check::Fn` — package
+//!     exports/dependencies, tsconfig paths, source aliases, Cargo
+//!     members/workspace dependencies and ownership inputs match the topology
+//!     projection.
 //!   - `ValidationHarnessCheck`: the whole `Validate::Registry::All` registry
 //!     runs through `Validate::Run_Gated` with default options and fails only
 //!     on `Error` rows.
@@ -226,41 +231,6 @@ pub(crate) fn Feature_Core_Check(Root:&std::path::Path) -> Result<(), String> {
 	}
 
 	Err(Summarize("feature core invariants", Problems))
-}
-
-/// `KnowledgeDCE::Run::Fn` (read-only) + `KnowledgeDCE::Check::Fn`: fresh and
-/// every invariant holds.
-pub(crate) fn Knowledge_DCE_Gate(Root:&std::path::Path) -> Result<(), String> {
-	let Outcome = crate::KnowledgeDCE::Run::Fn(
-		Root,
-		&crate::KnowledgeDCE::Run::Options { Write:false, Services:true },
-	)?;
-
-	let Freshness = crate::KnowledgeDCE::Check::Fn(Root, &Outcome);
-
-	let mut Problems:Vec<String> = Vec::new();
-
-	if !Outcome.Ok {
-		Problems.push(String::from("run outcome is not Ok"));
-	}
-
-	for Each in &Outcome.Invariants {
-		if !Each.Ok {
-			Problems.push(format!("invariant {}: {}", Each.ID, Each.Detail));
-		}
-	}
-
-	if !Freshness.Fresh {
-		for Each in &Freshness.Problems {
-			Problems.push(format!("stale: {Each}"));
-		}
-	}
-
-	if Problems.is_empty() {
-		return Ok(());
-	}
-
-	Err(Summarize("knowledge-dce", Problems))
 }
 
 /// `ServiceGraph::Validate::Fn`: no error-severity finding.

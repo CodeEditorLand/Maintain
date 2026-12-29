@@ -5,9 +5,6 @@
 //! - Holds the ownership map schema, derivation identity, projection path,
 //!   owner/crate spelling and the closed format/storage/finding vocabulary
 //!   shared by the collector, renderer, emitter and gate.
-//! - `Derived_Producer`: names the producer of each `Store::Derived::Kind`
-//!   runtime table, so redb rows are owned by the same generator/derivation
-//!   ledger as checked-in files.
 //! - `Host`: the Element/crate whose tree or runtime compiles the artifact.
 //!
 //! ## Limits
@@ -99,39 +96,4 @@ pub fn Is_Certificate(Path:&str) -> bool {
 	let Name = Path.rsplit('/').next().unwrap_or(Path);
 
 	Name.ends_with(".certificate.json") || Name == "Certificate.json"
-}
-
-/// The producer row that owns one runtime `Store::Derived` table.
-pub fn Derived_Producer(Name:&str) -> &'static str {
-	match Name {
-		"DecisionPolicy" => "Maintain.DecisionPolicy",
-
-		"StateAuthority" => "Maintain.StateAuthority",
-
-		"CrossLanguage" => "Maintain.Codegen.DTO",
-
-		"MainThreadProtocol" => "Maintain.Codegen.MainThreadProtocol",
-
-		"ConfigurationModel" => {
-			"Rest.Fact.Upstream.Contribution.ConfigurationModel"
-		},
-
-		"FeatureGraph" => "Maintain.FeatureCore",
-
-		"KnowledgeDCEPlan" | "KnowledgeDCEState" => "Maintain.KnowledgeDCE",
-
-		"ContributionGraphReport" => "Maintain.ContributionGraph",
-
-		"ProvenanceLedger" => "Maintain.Provenance",
-
-		"IdentifierVocabulary" => "Maintain.Codegen.Identity",
-
-		"WaterEmitState" => "Water.Emit",
-
-		"ReactorConformanceCertificate" => "Mountain.ReactorConformance",
-
-		"GenerationRegistry" => "Maintain.Registry",
-
-		_ => "Store.Derived",
-	}
 }

@@ -12,7 +12,7 @@
 //!   `Element/Maintain/Configuration/Validate/**`.
 //! - `Rules`: the explicit, justified classification table. `External` and
 //!   `Fixture` rules allow JSON that is genuinely an external boundary manifest
-//!   or a golden/validator fixture. `Legacy` rules ratchet the internal JSON
+//!   or a validator fixture. `Legacy` rules ratchet the internal JSON
 //!   artifacts that already existed when the gate landed; they are reported as
 //!   one `Warning` summary plus one `Info` row per rule so `--Strict` keeps
 //!   tracking the debt while the normal `Maintain Validate` and `Maintain Gate`
@@ -49,7 +49,7 @@ pub enum Class {
 	/// External wire boundary or export manifest: JSON is the contract.
 	External,
 
-	/// Golden snapshot, validator harness configuration or test fixture.
+	/// Validator harness configuration, ratchet baseline or test fixture.
 	Fixture,
 
 	/// Legacy internal derivation/cache/handoff artifact ratcheted out.
@@ -81,7 +81,7 @@ pub const Rules:&[Rule] = &[
 
 		Owner:"Maintain.Validate",
 
-		Justification:"Validator harness configuration (Derivations.json), golden snapshot (Golden/GeneratedArtifacts.json) and ratchet baselines (Baseline/*.json); read only by Maintain Validate, never a derivation hand-off.",
+		Justification:"Validator harness configuration (Derivations.json) and ratchet baselines (Baseline/*.json); read only by Maintain Validate, never a derivation hand-off.",
 	},
 	Rule {
 		Pattern:"**/BUILD.json",

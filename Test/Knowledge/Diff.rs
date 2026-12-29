@@ -85,4 +85,4 @@ fn ReadsSelectableBackends() {
 
 use std::path::PathBuf;
 
-use LibraryMaintain::Derive::Diff::Extract;
+use Derive::Diff::Extract;

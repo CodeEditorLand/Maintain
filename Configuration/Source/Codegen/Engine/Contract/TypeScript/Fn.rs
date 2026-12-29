@@ -90,4 +90,4 @@ use Syntactic::TypeScript::Model::{
 	Value::Enum as Value,
 };
 
-use crate::Derive::IPC::Project::Operation::Struct as Operation;
+use ::Derive::IPC::Project::Operation::Struct as Operation;

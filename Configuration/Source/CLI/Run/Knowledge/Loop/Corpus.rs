@@ -79,8 +79,8 @@ pub fn Fn(
 
 		let At = Dir.join(format!("{ID}.jsonl"));
 
-		match std::fs::write(&At, Text) {
-			Ok(()) => {
+		match Hosted::File::WriteChanged::Fn(&At, &Text) {
+			Ok(_) => {
 				Written += 1;
 
 				println!("corpus {} -> {}", ID, At.display());

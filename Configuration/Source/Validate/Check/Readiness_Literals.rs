@@ -146,9 +146,9 @@ const Legacy_Files:&[Legacy_File] = &[
 
 		Timers:&[],
 
-		Literals:&["const DefaultBudgetMilliseconds = 1000;"],
+		Literals:&["BudgetMilliseconds: number = 1000,"],
 
-		Reason:"LSP relay document-readiness default budget owned by the relay/session lane; candidate for an authored operation-class row",
+		Reason:"LSP relay document-readiness default budget (parameter default) owned by the relay/session lane; candidate for an authored operation-class row",
 	},
 	Legacy_File {
 		Path:"Element/Cocoon/Source/Protocol/Relay/Function/Flow/Limits.ts",

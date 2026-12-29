@@ -322,23 +322,25 @@ fn Write_If_Different(
 
 	Written:&mut Vec<PathBuf>,
 ) -> Result<(), String> {
-	if std::fs::read(Path).ok().as_deref() == Some(Bytes.as_bytes()) {
-		return Ok(());
-	}
-
-	if Create {
+	if !Create {
 		if let Some(Parent) = Path.parent() {
-			std::fs::create_dir_all(Parent).map_err(|Cause| {
-				format!("workbench icon dir {}: {Cause}", Parent.display())
-			})?;
+			if !Parent.exists() {
+				return Err(format!(
+					"workbench icon write {}: parent directory {} is absent",
+					Path.display(),
+					Parent.display()
+				));
+			}
 		}
 	}
 
-	std::fs::write(Path, Bytes).map_err(|Cause| {
+	let Changed = Hosted::File::WriteChanged::Fn(Path, Bytes).map_err(|Cause| {
 		format!("workbench icon write {}: {Cause}", Path.display())
 	})?;
 
-	Written.push(Path.to_path_buf());
+	if Changed {
+		Written.push(Path.to_path_buf());
+	}
 
 	Ok(())
 }

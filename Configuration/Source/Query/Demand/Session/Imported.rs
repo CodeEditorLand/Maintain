@@ -75,7 +75,7 @@ impl super::Struct {
 		Text:&str,
 	) -> Result<Vec<(String, String, Vec<String>)>, String> {
 		let Bindings =
-			crate::Derive::Editor::Extract::Import::ReadBindings::Fn(
+			::Derive::Editor::Extract::Import::ReadBindings::Fn(
 				Text, Locator,
 			)
 			.map_err(|Errors| {
@@ -94,7 +94,7 @@ impl super::Struct {
 				Kind::Default => vec![(Each.Name.clone(), true)],
 
 				Kind::Namespace => {
-					crate::Derive::Editor::Extract::Import::Usage::Fn(
+					::Derive::Editor::Extract::Import::Usage::Fn(
 						Text, Locator, &Each.Name,
 					)
 					.map_err(|Errors| {
@@ -204,7 +204,7 @@ impl super::Struct {
 
 		Visiting:&mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
-		let Exports = crate::Derive::Editor::Extract::Import::ReadExports::Fn(
+		let Exports = ::Derive::Editor::Extract::Import::ReadExports::Fn(
 			Text, Locator,
 		)
 		.map_err(|Errors| {
@@ -287,7 +287,7 @@ impl super::Struct {
 
 		Visiting:&mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
-		let Exports = crate::Derive::Editor::Extract::Import::ReadExports::Fn(
+		let Exports = ::Derive::Editor::Extract::Import::ReadExports::Fn(
 			Text, Locator,
 		)
 		.map_err(|Errors| {
@@ -450,11 +450,8 @@ impl super::Struct {
 		Ok(())
 	}
 }
-
-use crate::{
-	Derive::Editor::Extract::Import::Kind::Enum as Kind,
-	Query::Demand::Evaluation::Dependency::Struct as Dependency,
-};
+use ::Derive::Editor::Extract::Import::Kind::Enum as Kind;
+use crate::Query::Demand::Evaluation::Dependency::Struct as Dependency;
 
 #[cfg(test)]
 mod Tests {

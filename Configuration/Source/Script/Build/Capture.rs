@@ -72,10 +72,7 @@ pub fn Fn(
 
 	let Span = format!("{:0>16}", &Trace[..16]);
 
-	let Now = std::time::SystemTime::now()
-		.duration_since(std::time::UNIX_EPOCH)
-		.map(|Each| Each.as_nanos())
-		.unwrap_or(0);
+	let Now = Hosted::Time::Now_Nanos::Fn();
 
 	let Payload = format!(
 		concat!(

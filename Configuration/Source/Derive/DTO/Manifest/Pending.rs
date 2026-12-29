@@ -702,4 +702,48 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::DNS",
 	},
+	Struct {
+		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/DiagnosticProvider/History/Entry.rs",
+
+		Struct:"Struct",
+
+		Family:"Diagnostic",
+
+		Missing:"Common Diagnostic::DTO lacks the bounded diagnostic history entry shape (Entry).",
+
+		Owner:"Common::Diagnostic",
+	},
+	Struct {
+		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/DiagnosticProvider/Suppression/Rule.rs",
+
+		Struct:"Struct",
+
+		Family:"Diagnostic",
+
+		Missing:"Common Diagnostic::DTO lacks the diagnostic suppression rule shape (Rule).",
+
+		Owner:"Common::Diagnostic",
+	},
+	Struct {
+		Path:"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider/TerminalDataEvent.rs",
+
+		Struct:"Struct",
+
+		Family:"Terminal",
+
+		Missing:"Common Terminal DTO lacks the sky://terminal/data event payload shape (TerminalDataEvent).",
+
+		Owner:"Common::Terminal",
+	},
+	Struct {
+		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs",
+
+		Struct:"Struct",
+
+		Family:"IPC",
+
+		Missing:"Common IPC::DTO lacks the host environment descriptor shape (EnvironmentDescriptor).",
+
+		Owner:"Common::IPC",
+	},
 ];

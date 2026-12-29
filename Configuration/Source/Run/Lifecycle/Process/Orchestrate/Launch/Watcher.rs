@@ -156,21 +156,12 @@ pub(crate) fn Attach(Root:&std::path::Path) -> Type<Attachment> {
 	let Shared = Arc::clone(&Counter);
 
 	let Callback = move || {
-		if let Some(Parent) = Signal.parent() {
-			if let Err(Why) = std::fs::create_dir_all(Parent) {
-				Hosted::BestEffort_Stderr!(
-					"hot-reload signal directory {}: {Why}\n",
-					Parent.display()
-				);
-			}
-		}
+		let Stamp = Hosted::Time::Now_Seconds::Fn();
 
-		let Stamp = std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_secs())
-			.unwrap_or(0);
-
-		if let Err(Why) = std::fs::write(&Signal, format!("reload {Stamp}\n")) {
+		if let Err(Why) = Hosted::File::WriteChanged::Fn(
+			&Signal,
+			&format!("reload {Stamp}\n"),
+		) {
 			Hosted::BestEffort_Stderr!(
 				"hot-reload signal {}: {Why}\n",
 				Signal.display()

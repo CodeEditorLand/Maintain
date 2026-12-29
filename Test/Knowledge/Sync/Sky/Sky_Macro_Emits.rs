@@ -107,11 +107,9 @@ fn Fn() {
 }
 
 use std::path::{Path, PathBuf};
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
+use Derive::Channel::Extract;
+use Derive::Channel::Extract::RouteTable;
+use Derive::Define;
+use Derive::Handler;
+use Derive::SkyChannel;
+use Derive::Stub;

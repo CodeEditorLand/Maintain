@@ -13,7 +13,9 @@
 //!   hand-maintained artifact table lives in this module.
 //! - `MUST` scan `.config/land/generated/**` and every `Generated` directory
 //!   under `Element/**` except `Documentation`, `Target`, `node_modules`,
-//!   `.git` and `Test` harness trees.
+//!   `.git` and `Test` harness trees, authored Rust module directories named
+//!   `Generated` (a sibling `Generated.rs` module index whose files carry no
+//!   `Hosted::Provenance` banner) and vendored `.d.ts`-only declaration trees.
 //! - `MUST` sort producers by id and artifacts by path for deterministic
 //!   rendering.
 //!
@@ -399,7 +401,7 @@ fn Collect_Runtime(
 	for Kind in Store::Derived::Kind::All() {
 		let Name = Kind.Name();
 
-		let Producer = super::Contract::Derived_Producer(Name);
+		let Producer = Store::Derived::Schema::For::Fn(Kind).Producer;
 
 		let Owner = Producer.split('.').next().unwrap_or("Store").to_string();
 
@@ -619,6 +621,10 @@ fn Walk_Element_Generated(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
 
 			Walk_Files(&Path, &mut Files);
 
+			if Is_Authored_Generated(&Path, &Files) {
+				continue;
+			}
+
 			for File in Files {
 				Out.push(Relative_Path(Root, &File));
 			}
@@ -628,6 +634,36 @@ fn Walk_Element_Generated(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
 
 		Walk_Element_Generated(&Path, Root, Out);
 	}
+}
+
+/// Whether a directory named `Generated` is authored source rather than an
+/// emitted output tree: a Rust module directory with a sibling `Generated.rs`
+/// index whose files carry no canonical provenance banner, or a vendored
+/// `.d.ts`-only declaration tree. Such files are owned by their authored
+/// module, not by a generator row.
+fn Is_Authored_Generated(Directory:&Path, Files:&[PathBuf]) -> bool {
+	let Module_Dir = Directory.with_file_name("Generated.rs").is_file();
+
+	let Declaration_Only = !Files.is_empty()
+		&& Files.iter().all(|File| {
+			File.file_name()
+				.map(|Name| Name.to_string_lossy().ends_with(".d.ts"))
+				.unwrap_or(false)
+		});
+
+	if !Module_Dir && !Declaration_Only {
+		return false;
+	}
+
+	!Files.iter().any(|File| {
+		std::fs::read_to_string(File)
+			.map(|Text| {
+				Text.lines()
+					.take(64)
+					.any(|Line| Hosted::Provenance::Parse::Fn(Line).is_some())
+			})
+			.unwrap_or(false)
+	})
 }
 
 fn Walk_Files(Directory:&Path, Out:&mut Vec<PathBuf>) {

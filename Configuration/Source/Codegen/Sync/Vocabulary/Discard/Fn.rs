@@ -46,7 +46,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 					return Ok(Vec::new());
 				}
 
-				crate::Derive::Discard::Extract::Fn::Fn(
+				::Derive::Discard::Extract::Fn::Fn(
 					&super::super::super::Read::Fn(At)?,
 					&super::super::super::Relative::Fn(LandRoot, At),
 				)
@@ -67,8 +67,6 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 }
 
 use std::path::{Path, PathBuf};
-
-use crate::{
-	Derive::Discard::Project::Record,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Derive::Discard::Project::Record;
+use crate::Runtime::Error::Enum;
+use crate::Runtime::Error::Result::Type;

@@ -643,12 +643,7 @@ fn Store_Fingerprint(Knowledge:&Path) -> Option<String> {
 
 	let Len = Meta.len();
 
-	let Mtime = Meta
-		.modified()
-		.ok()?
-		.duration_since(std::time::UNIX_EPOCH)
-		.ok()?
-		.as_nanos();
+	let Mtime = Hosted::Time::Unix_Nanos::Fn(Meta.modified().ok()?);
 
 	let mut File = std::fs::File::open(Knowledge).ok()?;
 
@@ -959,34 +954,7 @@ fn Write_Record(Context:&Context, Stage:&str, Record:&Record) {
 		return;
 	}
 
-	let _ = Write_Atomic(&At, Text.as_bytes());
-}
-
-/// Write `Bytes` to a sibling temporary file and rename it over `At`.
-fn Write_Atomic(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
-	if let Some(Parent) = At.parent() {
-		std::fs::create_dir_all(Parent)?;
-	}
-
-	let Name = At.file_name().and_then(|Each| Each.to_str()).unwrap_or("file");
-
-	let Temp = At.with_file_name(format!(
-		".{Name}.land-registry-tmp-{}-{}",
-		std::process::id(),
-		NEXT.fetch_add(1, Ordering::Relaxed)
-	));
-
-	std::fs::write(&Temp, Bytes)?;
-
-	match std::fs::rename(&Temp, At) {
-		Ok(()) => Ok(()),
-
-		Err(Why) => {
-			let _ = std::fs::remove_file(&Temp);
-
-			Err(Why)
-		},
-	}
+	let _ = Hosted::File::WriteAtomicBytes::Fn(&At, Text.as_bytes());
 }
 
 /// The held cache lock; removes its file on drop only while it still carries
@@ -1218,8 +1186,7 @@ fn Collect(Context:&Context, Keep:&str) {
 
 			let Name = Name.to_string_lossy();
 
-			let Temp =
-				Name.starts_with('.') && Name.contains(".land-registry-tmp-");
+			let Temp = Hosted::File::WriteAtomicBytes::Is_Temp(&Name);
 
 			if (Hosted::Digest::Is_Canonical::Fn(&Name)
 				&& !Referenced.contains(&*Name))
@@ -1236,7 +1203,7 @@ fn Collect(Context:&Context, Keep:&str) {
 
 			let Name = Name.to_string_lossy();
 
-			if Name.starts_with('.') && Name.contains(".land-registry-tmp-") {
+			if Hosted::File::WriteAtomicBytes::Is_Temp(&Name) {
 				let _ = std::fs::remove_file(Entry.path());
 			}
 		}
@@ -1335,7 +1302,7 @@ fn Try_Hit(
 	}
 
 	for (At, Bytes) in &Repair {
-		Write_Atomic(At, Bytes).ok()?;
+		Hosted::File::WriteAtomicBytes::Fn(At, Bytes).ok()?;
 	}
 
 	for Each in &Record.Rerun {
@@ -1418,7 +1385,7 @@ fn Capture(
 		let Blob = Context.Dir.join("blobs").join(&Digest);
 
 		if !Blob_Matches(&Blob, Size, &Digest) {
-			let _ = Write_Atomic(&Blob, &Bytes);
+			let _ = Hosted::File::WriteAtomicBytes::Fn(&Blob, &Bytes);
 		}
 
 		Outputs.push(Output { Place:*Place, Name:Name.clone(), Size, Digest });

@@ -650,7 +650,7 @@ pub fn Publish(Root:&Path) -> Result<usize, String> {
 
 /// Fill the canonical certificate provenance fields from the typed graph.
 pub fn Stamp(
-	Input:&Input,
+	_Input:&Input,
 
 	Graph:&Graph,
 
@@ -665,20 +665,12 @@ pub fn Stamp(
 	Certificate.Inputs = Graph
 		.Inputs
 		.iter()
-		.map(|Each| {
-			match std::fs::read(Input.Root.join(&Each.Path)) {
-				Ok(Bytes) => DigestRow::From_Bytes(&Each.Path, "File", &Bytes),
-
-				Err(_) => {
-					DigestRow {
-						Path:Each.Path.clone(),
-						Kind:String::from("Missing"),
-						SHA256:String::new(),
-						Bytes:0,
-						Policy:String::new(),
-					}
-				},
-			}
+		.map(|Each| DigestRow {
+			Path:Each.Path.clone(),
+			Kind:String::from("File"),
+			SHA256:Each.SHA256.clone(),
+			Bytes:0,
+			Policy:String::new(),
 		})
 		.collect();
 

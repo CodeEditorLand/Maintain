@@ -101,21 +101,8 @@ pub fn ReadText(Root:&Path, Relative:&str) -> Result<String, String> {
 /// Write `Text` only when the on-disk bytes differ; returns `true` when
 /// written.
 pub fn WriteIfChanged(Path:&Path, Text:&str) -> Result<bool, String> {
-	if let Ok(Existing) = std::fs::read_to_string(Path) {
-		if Existing == Text {
-			return Ok(false);
-		}
-	}
-
-	if let Some(Parent) = Path.parent() {
-		std::fs::create_dir_all(Parent)
-			.map_err(|Cause| format!("{}: {Cause}", Parent.display()))?;
-	}
-
-	std::fs::write(Path, Text.as_bytes())
-		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
-
-	Ok(true)
+	Hosted::File::WriteChanged::Fn(Path, Text)
+		.map_err(|Cause| format!("{}: {Cause}", Path.display()))
 }
 
 /// A JSON string value.

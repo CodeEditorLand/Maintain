@@ -1,25 +1,16 @@
-//! # Derive::Analysis: discard, editor, diff, table and track projection contexts
+//! # Derive::Analysis: the track projection context
 //!
 //! ## Contract
 //!
-//! - Declares the `Analysis` children of `Derive`: `Discard`, `Editor`, `Diff`,
-//!   `Table` and `Track`; each is read from `Derive/<Child>.rs`.
+//! - Declares the `Analysis` child of `Derive` that stays in Maintain:
+//!   `Track`; it is read from `Derive/Track.rs`.
+//! - `Discard`, `Editor`, `Diff` and `Table` are self-contained derivation
+//!   contexts owned by the `Derive` leaf crate and consumed as
+//!   `::Derive::<Child>`.
 //!
 //! ## Limits
 //!
 //! - Declaration file; the leaves own the projection contexts.
-
-#[path = "Discard.rs"]
-pub mod Discard;
-
-#[path = "Editor.rs"]
-pub mod Editor;
-
-#[path = "Diff.rs"]
-pub mod Diff;
-
-#[path = "Table.rs"]
-pub mod Table;
 
 #[path = "Track.rs"]
 pub mod Track;

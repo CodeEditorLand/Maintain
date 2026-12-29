@@ -137,7 +137,8 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			continue;
 		}
 
-		fs::write(&File, &Outcome.Rendered).map_err(Enum::IO)?;
+		Hosted::File::WriteChanged::Fn(&File, &Outcome.Rendered)
+			.map_err(|Cause| Enum::IO(std::io::Error::other(Cause)))?;
 	}
 
 	Report::Detail(

@@ -383,7 +383,7 @@ fn Check_Refuses_Unowned_Generated_Input() {
 }
 
 #[test]
-fn Check_Ratchets_Known_Legacy_Unowned_Input() {
+fn Check_Blocks_Unowned_Legacy_Input_After_Ratchet_Burndown() {
 	let Path = "Element/Rest/Generated/Fact/manifest.json";
 
 	let Map = Map_Of(
@@ -395,13 +395,12 @@ fn Check_Ratchets_Known_Legacy_Unowned_Input() {
 
 	assert!(Graph.Findings.iter().any(|Each| {
 		Each.Kind == Finding_Unowned_Artifact
-			&& !Each.Blocking
-			&& Each.Detail.contains("ratcheted legacy")
+			&& Each.Blocking
 	}));
 
-	assert!(Graph.Accepts());
+	assert!(!Graph.Accepts());
 
-	assert!(Check_Map(&Map).is_ok());
+	assert!(Check_Map(&Map).is_err());
 }
 
 use super::*;

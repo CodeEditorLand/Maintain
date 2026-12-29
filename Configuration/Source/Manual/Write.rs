@@ -133,11 +133,9 @@ fn Read_Existing(Path:&Path) -> Result<Option<String>, String> {
 }
 
 fn Write_Text(Path:&Path, Text:&str) -> Result<(), String> {
-	if let Some(Parent) = Path.parent() {
-		M!((std::fs::create_dir_all(Parent)) |> Context(Parent.display()))?;
-	}
-
-	M!((std::fs::write(Path, Text)) |> Context(Path.display()))
+	Hosted::File::WriteChanged::Fn(Path, Text)
+		.map(|_| ())
+		.map_err(|Cause| format!("{}: {Cause}", Path.display()))
 }
 
 fn Stale_Markdown(

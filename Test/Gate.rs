@@ -1,21 +1,23 @@
-//! # LibraryMaintain::Test::Gate: gate outcome test
+//! # LibraryMaintain::Test::Gate: gate negative controls and profile invariants
 //!
 //! ## Contract
 //!
-//! - `Gate::Fn() -> Vec<...>`: returns a non-empty list of gate outcomes, each
-//!   with a `Passed` flag, `Name` and `Detail`; `MountainEffectClaimsCheck`,
-//!   `TrackModelCheck` and `TypeScriptValidity` are named outcomes.
-//! - `Mountain_Effect_Claims_Check` / `Track_Model_Check`: the committed
-//!   `EffectClaims.rs` and `TrackModel.rs` match a fresh derivation.
 //! - `Require_Fact(<missing>)`: refuses an absent effectClaims fact instead of
 //!   reusing the committed generated file.
-//! - `MUST` report every gate as passed.
+//! - `Profile_Invariants`: mutated descriptors prove each pure profile
+//!   invariant predicate rejects a contradictory Reactor, feature, route-gate,
+//!   host or Electron mapping with a named reason.
+//! - `Generation`: synthetic ledger views prove the generation registry,
+//!   collision, splice and provenance checks refuse duplicate, missing,
+//!   retired, stale, colliding, unallowlisted and unbannered rows.
 //!
 //! ## Limits
 //!
-//! - Proves only the aggregate gate result on this checkout; it does not
-//!   isolate which check failed or test a failing gate.
-//! - Nothing at this level: a failing gate or empty list fails the test.
+//! - The aggregate `Gate::Fn` run belongs to `Gate::Derivation`'s
+//!   `ValidationHarnessCheck`; the wiring of every named gate outcome is
+//!   pinned by `Build::Driver::Integrality::Fn`.
+//! - Synthetic views mutate one field at a time; they do not regenerate
+//!   artifacts or run the live tree gates.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -36,8 +38,8 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-#[path = "Gate/Committed.rs"]
-pub mod Committed;
-
 #[path = "Gate/Gate.rs"]
 pub mod Gate;
+
+#[path = "Gate/Generation.rs"]
+pub mod Generation;

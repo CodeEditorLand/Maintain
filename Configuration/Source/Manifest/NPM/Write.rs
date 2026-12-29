@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not preserve original key order beyond what serde emits, and does not
-//!   create parent directories.
+//! - Does not preserve original key order beyond what serde emits; parent
+//!   creation and atomic replacement belong to `Hosted::File::WriteChanged`.
 //!
 //! Because: a JSON rewrite is a whole-file rewrite, so the comparison against
 //! `File.Text` is the only guard against churn.
@@ -34,14 +34,12 @@ pub fn Fn(File:&File::Struct) -> Type<bool> {
 		return Ok(false);
 	}
 
-	fs::write(&File.Path, Next).map_err(|Cause| {
+	Hosted::File::WriteChanged::Fn(&File.Path, &Next).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", File.Path.display(), Cause))
 	})?;
 
 	Ok(true)
 }
-
-use std::fs;
 
 use crate::{
 	Manifest::NPM::File,

@@ -5,15 +5,14 @@
 //! - `Fn(Model:&Project::Model) -> String`: render the Rust manifest module
 //!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` from the
 //!   derived `Project::Model` as `quote!` tokens printed through
-//!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`,
-//!   `CLASSIFIED_COUNT`, the `Classified` row struct with its const `New`
-//!   constructor, the `CLASSIFIED` const, the compact borrowed `RAW_ENTRIES`
-//!   and `RAW_CHANNELS` const tables over
-//!   `Common::Transport::Manifest::Entry::Compact`, the thin `Entries()` and
-//!   `Channels()` wrappers that delegate to the Common compact builder, and
-//!   `Catalog()`.
+//!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`, the private
+//!   `ENTRY_STRINGS`/`CHANNEL_STRINGS` pools, the packed `ENTRY_COLUMNS` and
+//!   `CHANNEL_COLUMNS` const tables over
+//!   `Common::Transport::Manifest::Entry::Compact::Columns`, the thin
+//!   `Entries()` and `Channels()` wrappers that delegate to the Common compact
+//!   builder, and `Catalog()`.
 //! - `MUST` keep the `use` aliases at the end of the generated module so the
-//!   rows never repeat the `Common::Transport::Manifest::Entry` paths.
+//!   columns never repeat the `Common::Transport::Manifest::Entry` paths.
 //! - `MUST` reuse the `Common::Transport::Manifest::Entry` types and spellings
 //!   (`Wire::AsStr`, `Plane::AsStr`, `PriorityName`) rather than a second enum
 //!   table.
@@ -23,28 +22,48 @@
 //!
 //! ## Limits
 //!
-//! - The compact tables are borrowed static rows (`&'static str`, Copy enums
-//!   and `&'static` slices); `Entries()` and `Channels()` still build the owned
-//!   rows one row at a time because `Entry::Transports`, `Channel::Methods` and
-//!   `Channel::Events` are owned vectors.
+//! - The column tables are static data (`Strings` pools, `u16` indices, Copy
+//!   enums and flat index lists); `Entries()` and `Channels()` still build the
+//!   owned rows one row at a time because `Entry::Transports`,
+//!   `Channel::Methods` and `Channel::Events` are owned vectors.
+//! - Source rows that are not manifest rows stay in
+//!   `Derive::Transport::Project::Model::Classified` as generation-time
+//!   diagnostics; they are not compiled into the Mountain manifest module.
 //! - Does not validate the rendered Rust; `Run::Fn` parses it with `syn`.
 
 /// Render the generated Rust manifest module.
 pub fn Fn(Model:&Project::Model::Struct) -> String {
-	let Entries:Vec<TokenStream> =
-		Model.Entries.iter().map(super::Entry::Fn).collect();
+	let EntryTable = super::Entry::Fn(&Model.Entries);
 
-	let Channels:Vec<TokenStream> =
-		Model.Channels.iter().map(super::Channel::Fn).collect();
+	let ChannelTable = super::Channel::Fn(&Model.Channels);
 
-	let Classified:Vec<TokenStream> =
-		Model.Classified.iter().map(super::Classified::Fn).collect();
+	let EntryStrings = EntryTable.Strings();
+
+	let ChannelStrings = ChannelTable.Strings();
+
+	let EntryColumns:Vec<TokenStream> = EntryTable
+		.Columns()
+		.iter()
+		.map(|(Name, Values)| {
+			let Name = format_ident!("{}", Name);
+
+			quote! { #Name: #Values }
+		})
+		.collect();
+
+	let ChannelColumns:Vec<TokenStream> = ChannelTable
+		.Columns()
+		.iter()
+		.map(|(Name, Values)| {
+			let Name = format_ident!("{}", Name);
+
+			quote! { #Name: #Values }
+		})
+		.collect();
 
 	let EntryCount = Model.Entries.len();
 
 	let ChannelCount = Model.Channels.len();
-
-	let ClassifiedCount = Model.Classified.len();
 
 	Hosted::Code::Pretty::Fn(
 		quote! {
@@ -54,52 +73,36 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 			/// The number of generated manifest channels.
 			pub const CHANNEL_COUNT: usize = #ChannelCount;
 
-			/// The number of classified source rows.
-			pub const CLASSIFIED_COUNT: usize = #ClassifiedCount;
+			/// The shared entry string pool; index 0 is the empty string.
+			const ENTRY_STRINGS: &[&str] = &[#(#EntryStrings),*];
 
-			/// One classified source row that is not a manifest row.
-			#[derive(Clone, Copy, Debug)]
-			pub struct Classified {
-				/// The source table (`EffectClaim`, `WaterRPC`, `WaterRoute`, ...).
-				pub Source: &'static str,
-				/// The source row identifier.
-				pub ID: &'static str,
-				/// Why the row is not a manifest row.
-				pub Reason: &'static str,
-			}
+			/// The shared channel string pool; index 0 is the empty string.
+			const CHANNEL_STRINGS: &[&str] = &[#(#ChannelStrings),*];
 
-			impl Classified {
-				/// A classified source row.
-				pub const fn New(
-					Source: &'static str,
+			/// Every generated manifest entry, packed as columns in declaration
+			/// order.
+			pub const ENTRY_COLUMNS: EntryColumns = EntryColumns {
+				Strings: ENTRY_STRINGS,
 
-					ID: &'static str,
+				#(#EntryColumns),*
+			};
 
-					Reason: &'static str,
-				) -> Self {
-					Self { Source, ID, Reason }
-				}
-			}
+			/// Every generated manifest channel, packed as columns in declaration
+			/// order.
+			pub const CHANNEL_COLUMNS: ChannelColumns = ChannelColumns {
+				Strings: CHANNEL_STRINGS,
 
-			/// Every classified source row, sorted by source then id.
-			pub const CLASSIFIED: &[Classified] = &[#(#Classified),*];
-
-			/// Every generated manifest entry in compact borrowed form, in
-			/// declaration order.
-			pub const RAW_ENTRIES: &[CompactEntry] = &[#(#Entries),*];
-
-			/// Every generated manifest channel in compact borrowed form, in
-			/// declaration order.
-			pub const RAW_CHANNELS: &[CompactChannel] = &[#(#Channels),*];
+				#(#ChannelColumns),*
+			};
 
 			/// Every generated manifest entry, in declaration order.
 			pub fn Entries() -> Vec<Entry> {
-				CompactBuild::Entries::Fn(RAW_ENTRIES)
+				CompactBuild::Entries::Fn(&ENTRY_COLUMNS)
 			}
 
 			/// Every generated manifest channel, in declaration order.
 			pub fn Channels() -> Vec<Channel> {
-				CompactBuild::Channels::Fn(RAW_CHANNELS)
+				CompactBuild::Channels::Fn(&CHANNEL_COLUMNS)
 			}
 
 			/// The validated manifest catalog.
@@ -115,19 +118,9 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 
 			use Common::Transport::Manifest::Entry::Compact::Build as CompactBuild;
 
-			use Common::Transport::Manifest::Entry::Compact::Channel::Struct as CompactChannel;
+			use Common::Transport::Manifest::Entry::Compact::Columns::Channel::Struct as ChannelColumns;
 
-			use Common::Transport::Manifest::Entry::Compact::Entry::Struct as CompactEntry;
-
-			use Common::Transport::Manifest::Entry::Compact::Reference::{
-				EffectClaim as CompactEffectClaim,
-
-				Handler as CompactHandler,
-
-				Proxy as CompactProxy,
-
-				Shape as CompactShape,
-			};
+			use Common::Transport::Manifest::Entry::Compact::Columns::Entry::Struct as EntryColumns;
 
 			use Common::Transport::Manifest::Entry::{
 				Channel, ChannelKind, Direction, Entry, Kind, Plane, ShapeSource, Wire,
@@ -140,6 +133,6 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 }
 
 use proc_macro2::TokenStream;
-use quote::quote;
+use quote::{format_ident, quote};
 
 use crate::Derive::Transport::Project;

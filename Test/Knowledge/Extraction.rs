@@ -87,8 +87,5 @@ fn Stat() {
 }
 
 use std::path::PathBuf;
-
-use LibraryMaintain::{
-	Codegen::Engine::Contract::TypeScript,
-	Derive::IPC::Extract,
-};
+use LibraryMaintain::Codegen::Engine::Contract::TypeScript;
+use Derive::IPC::Extract;

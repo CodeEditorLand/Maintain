@@ -19,7 +19,9 @@ pub fn Fn() -> Result<(), String> {
 
 	let Ledger = crate::Derive::Implementation::Derive::Fn::Fn(&LandRoot, &[])?;
 
-	let Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
+	let mut Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
+
+	Fresh.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
 
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);

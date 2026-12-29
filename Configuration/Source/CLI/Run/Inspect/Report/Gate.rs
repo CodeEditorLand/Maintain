@@ -81,8 +81,9 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 
 	match Out {
 		Some(Out) => {
-			std::fs::write(&Out, Lines)
-				.map_err(crate::Runtime::Error::Enum::IO)?;
+			Hosted::File::WriteChanged::Fn(&Out, &Lines).map_err(|Cause| {
+				crate::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
+			})?;
 		},
 
 		None => {},

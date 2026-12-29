@@ -382,7 +382,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Ok(Some(Flags)) => {
 				Report.Check(
-					"Sky define block spreads ResolveDefines(process.env)",
+					"Sky define block spreads ResolveDefines over the build environment (process.env or ReadEnvironment())",
 					Flags.Spreads_Resolve,
 					"",
 				);
@@ -416,7 +416,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		match Parse::Extract_Sky_Baked_Flags(&Astro) {
 			Ok(Flags) => {
 				Report.Check(
-					"BakedRoute is resolved at build time from ResolveRoute(process.env)",
+					"BakedRoute is resolved at build time from ResolveRoute over the build environment (process.env or ReadEnvironment())",
 					Flags.Baked_Route,
 					"",
 				);

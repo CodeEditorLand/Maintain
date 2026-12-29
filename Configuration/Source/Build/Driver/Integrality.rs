@@ -19,7 +19,11 @@
 //!     freshness-gated by `TemplateCheck` in `Gate::Fn`); every operation in
 //!     `Operations::Const` names a declared verb and no name repeats;
 //!   - `Gate::Fn` still calls `Codegen_Check::Fn`, `Template_Check::Fn` and
-//!     `Gate::Derivation::Fn`;
+//!     `Gate::Derivation::Fn`, names the committed `MountainEffectClaimsCheck`,
+//!     `TrackModelCheck` and `TypeScriptValidity` outcomes, the
+//!     `Services_Parity` outcome and the four generation checks
+//!     (`GenerationRegistryCheck`, `GenerationCollisionCheck`,
+//!     `GenerationSpliceCheck`, `GenerationProvenanceCheck`);
 //!   - `Gate::Derivation::Fn` still calls `Catalog::Validate`,
 //!     `Catalog::Ledger_Findings` and `Validation_Harness_Check`, and
 //!     `Validation_Harness_Check` still runs `Validate::Run_Gated`;
@@ -183,6 +187,38 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		(
 			"Gate::Derivation::Fn()",
 			"the derivation catalog, generation ledger and `Validate` harness are not gated",
+		),
+		(
+			"MountainEffectClaimsCheck",
+			"the committed EffectClaims freshness gate is not wired into Gate::Fn",
+		),
+		(
+			"TrackModelCheck",
+			"the committed TrackModel freshness gate is not wired into Gate::Fn",
+		),
+		(
+			"TypeScriptValidity",
+			"generated TypeScript validity is not wired into Gate::Fn",
+		),
+		(
+			"Services_Parity",
+			"the Services manifest parity gate is not wired into Gate::Fn",
+		),
+		(
+			"GenerationRegistryCheck",
+			"the generation registry check is not wired into Gate::Fn",
+		),
+		(
+			"GenerationCollisionCheck",
+			"the generation output-collision check is not wired into Gate::Fn",
+		),
+		(
+			"GenerationSpliceCheck",
+			"the generation splice allowlist check is not wired into Gate::Fn",
+		),
+		(
+			"GenerationProvenanceCheck",
+			"the generated-output provenance banner check is not wired into Gate::Fn",
 		),
 	] {
 		if !Gate_Source.contains(Needle) {

@@ -141,11 +141,11 @@ pub fn Fn(
 	// Write the file if any change was made.
 	match Modified {
 		true => {
-			fs::write(
-				File,
-				Tabular::Record::JSON::Encode::Tabbed::Fn(&Parsed)
-					.map_err(|Cause| Enum::IO(std::io::Error::other(Cause)))?,
-			)?;
+			let Encoded = Tabular::Record::JSON::Encode::Tabbed::Fn(&Parsed)
+				.map_err(|Cause| Enum::IO(std::io::Error::other(Cause)))?;
+
+			Hosted::File::WriteChanged::Fn(File, &Encoded)
+				.map_err(std::io::Error::other)?;
 
 			Report::Detail(
 				Word::Changed,

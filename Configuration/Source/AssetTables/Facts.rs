@@ -48,6 +48,11 @@ pub const Gallery_Keys:&[&str] =
 pub const Contribution_Path:&str =
 	Common::Profile::Layout::Build::StoreFile::Const;
 
+/// Canonical section input recorded in the certificate: the contribution
+/// fact rows, not the whole store file.
+pub const Contribution_Fact:&str =
+	"Target/Knowledge.redb#Upstream.Contribution";
+
 /// Relative path of the single authored MIME extension table.
 pub const MIME_Path:&str = "Substrate/Hosted/Source/MIME/FromExtension.rs";
 
@@ -309,7 +314,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 
 	let mut Inputs = vec![
 		Digest_Of(MIME_Path, &MIME_Bytes),
-		Digest_Of(Contribution_Path, &Contribution_Bytes),
+		Digest_Of(Contribution_Fact, &Contribution_Bytes),
 	];
 
 	let mut NLS:BTreeMap<String, Option<String>> = BTreeMap::new();

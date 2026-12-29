@@ -108,7 +108,7 @@ fn Fn() {
 			"$registerWebviewViewProvider",
 			"webview.registerView",
 		),
-		("ExtHostRPC/MainThreadStatusBarShape", "$setEntry", "$statusBar:set"),
+		("ExtHostRPC/MainThreadStatusBarShape", "$setEntry", "setEntry"),
 		(
 			"ExtHostRPC/MainThreadOutputServiceShape",
 			"$register",
@@ -192,4 +192,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Derive::Relay;
+use Derive::Relay;

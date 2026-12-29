@@ -33,6 +33,10 @@
 				}
 			]
 		},
+		"SCM": {
+			"Shape": "MainThreadSCMShape",
+			"HandleKeys": ["handle", "scmHandle", "sourceControlHandle"]
+		},
 		"LanguageFeatures": {
 			"Shape": "MainThreadLanguageFeaturesShape",
 			"Channels": [

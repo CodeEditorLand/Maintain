@@ -15,14 +15,12 @@ pub(in crate::Receipt) fn Fn(
 
 	Receipt:&Type::Struct,
 ) -> Result<Type::Struct, Fault::Enum> {
-	std::fs::write(
-		Path,
-		Hosted::Line::End::Fn(
-			&serde_json::to_string_pretty(Receipt)
-				.map_err(|Each| Fault::Enum::Write(format!("{Each}")))?,
-		),
-	)
-	.map_err(|Each| {
+	let Rendered = Hosted::Line::End::Fn(
+		&serde_json::to_string_pretty(Receipt)
+			.map_err(|Each| Fault::Enum::Write(format!("{Each}")))?,
+	);
+
+	Hosted::File::WriteChanged::Fn(Path, &Rendered).map_err(|Each| {
 		Fault::Enum::Write(format!("{}: {Each}", Path.display()))
 	})?;
 

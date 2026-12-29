@@ -88,7 +88,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		))
 	})?;
 
-	let MethodInventory = crate::Derive::Relay::Source::MainContext::Fn::Fn(
+	let MethodInventory = ::Derive::Relay::Source::MainContext::Fn::Fn(
 		&MethodInventoryText,
 		Transport_Path::MainThreadProtocolPath::Const,
 	)
@@ -106,7 +106,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		))
 	})?;
 
-	let ClaimRows = crate::Derive::Relay::Source::Claims::Fn(
+	let ClaimRows = ::Derive::Relay::Source::Claims::Fn(
 		&ClaimText,
 		Transport_Path::EffectClaimsPath::Const,
 	)

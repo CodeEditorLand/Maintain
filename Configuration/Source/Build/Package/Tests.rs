@@ -3,6 +3,7 @@
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},
+	sync::Mutex,
 	time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -24,6 +25,16 @@ use super::{
 	Stage,
 	Verify,
 };
+
+static STAGE_LOCK:Mutex<()> = Mutex::new(());
+
+fn Last_Copy_Record() -> Hosted::Stage::Record {
+	Hosted::Stage::Read()
+		.into_iter()
+		.rev()
+		.find(|Each| Each.Stage == "Maintain.Package.Copy")
+		.expect("Maintain.Package.Copy stage record")
+}
 
 struct Temp {
 	Path:PathBuf,
@@ -909,6 +920,8 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 #[test]
 fn Stages_Tauri_Fixture_And_Cleans_Stale_App() {
+	let _Stage = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
 	let Temp = Temp::New("stage-tauri");
 
 	let (Source, Plan) = Tauri_Stage_Source(&Temp, "tauri");
@@ -967,6 +980,8 @@ fn Stages_Tauri_Fixture_And_Cleans_Stale_App() {
 
 #[test]
 fn Stages_Rest_Fixture_With_Serve_Entrypoint() {
+	let _Stage = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
 	let Temp = Temp::New("stage-rest");
 
 	let (Source, Plan) = Rest_Stage_Source(&Temp, "rest");
@@ -1000,6 +1015,8 @@ fn Stages_Rest_Fixture_With_Serve_Entrypoint() {
 
 #[test]
 fn Refuses_Missing_Executable_Node_Resource_And_Unsafe_Destination() {
+	let _Stage = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
 	let Temp = Temp::New("stage-refuse");
 
 	let (Source, Plan) = Tauri_Stage_Source(&Temp, "refuse");
@@ -1076,6 +1093,8 @@ fn Refuses_Missing_Executable_Node_Resource_And_Unsafe_Destination() {
 
 #[test]
 fn Dereferences_Symlinks_And_Refuses_Cycles() {
+	let _Stage = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
 	let Temp = Temp::New("stage-symlink");
 
 	let (Source, Plan) = Tauri_Stage_Source(&Temp, "symlink");

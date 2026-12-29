@@ -377,6 +377,105 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	Out
 }
 
+/// Mountain consumers of build/profile keys and the generated table contract.
+#[cfg(test)]
+mod Test {
+	use std::path::{Path, PathBuf};
+
+	fn Root() -> PathBuf {
+		Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+	}
+
+	fn Mountain_Source(Relative:&str) -> String {
+		let At = Root().join("Element/Mountain/Configuration/Source").join(Relative);
+
+		std::fs::read_to_string(&At)
+			.unwrap_or_else(|Cause| panic!("read {}: {Cause}", At.display()))
+	}
+
+	/// Mountain product/tier decisions resolve through the generated
+	/// `Environment.rs` snapshot (`LandFixTier::Resolve`), never a raw process
+	/// env read that ignores the resolved profile/overlay env.
+	#[test]
+	fn mountain_consumers_resolve_the_generated_environment() {
+		for (Relative, Raw) in [
+			(
+				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Frozen_Identity.rs",
+				"std::env::var(\"ProductFlavor\")",
+			),
+			(
+				"ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
+				"env::var(\"ProductFlavor\")",
+			),
+			("Binary/Main/Entry/Setup.rs", "env::var(\"TierWebSocket\")"),
+			(
+				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
+				"env::var(\"TierWebSocket\")",
+			),
+			(
+				"Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
+				"env::var(\"TierCommandEventBroadcast\")",
+			),
+			(
+				"IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+				"env::var(\"TierIPC\")",
+			),
+		] {
+			let Text = Mountain_Source(Relative);
+
+			assert!(
+				!Text.contains(Raw),
+				"{Relative} still reads the raw process env: {Raw}"
+			);
+
+			assert!(
+				Text.contains("LandFixTier::Resolve("),
+				"{Relative} must resolve through LandFixTier::Resolve"
+			);
+		}
+	}
+
+	/// Cocoon WebSocket configuration only activates when `MistWebSocket` is
+	/// compiled.
+	#[test]
+	fn cocoon_websocket_config_requires_mist_websocket_feature() {
+		assert!(
+			Mountain_Source(
+				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
+			)
+			.contains("cfg!(feature = \"MistWebSocket\")"),
+			"Cocoon WebSocket config must only activate when MistWebSocket is compiled"
+		);
+	}
+
+	/// The Mountain build script watches the resolved profile keys it bakes.
+	#[test]
+	fn build_script_watches_the_resolved_profile_keys() {
+		let At = Root().join("Element/Mountain/Configuration/Build.rs");
+
+		let Text = std::fs::read_to_string(&At)
+			.unwrap_or_else(|Cause| panic!("read {}: {Cause}", At.display()));
+
+		for Key in [
+			"ProductFlavor",
+			"TierIPC",
+			"TierWebSocket",
+			"TierCommandEventBroadcast",
+			"MistDNS",
+		] {
+			assert!(
+				Text.contains(&format!("\"{Key}\"")),
+				"Build.rs must watch the resolved profile key {Key}"
+			);
+		}
+
+		assert!(
+			Text.contains("cargo:rerun-if-env-changed={Key}"),
+			"Build.rs must emit rerun-if-env-changed for the resolved profile keys"
+		);
+	}
+}
+
 /// Compare the generated Rust projection by significant tokens: whitespace,
 /// `///` doc markers and rustfmt doc wrapping are ignored, while every
 /// identifier, string literal, constant and function body is compared exactly.

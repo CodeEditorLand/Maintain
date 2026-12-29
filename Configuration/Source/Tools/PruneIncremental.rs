@@ -58,9 +58,8 @@
 //!   the build.
 //!
 //! Because: Cargo never garbage-collects sessions of other feature/metadata
-//! hashes, and one `LibraryMountain-*` session can be several GiB. The
-//! canonical surface is `Maintain Clean`; `Maintain Tools PruneIncremental`
-//! remains as a compatibility entry point over the same engine.
+//! hashes, and one `LibraryMountain-*` session can be several GiB. The only
+//! CLI surface is `Maintain Clean`, which runs `Execute` over this engine.
 
 use std::{
 	collections::BTreeMap,
@@ -644,39 +643,6 @@ pub fn Execute(Root:&Path, Options:&Options) -> i32 {
 /// (the `println!` in `Execute` adds the newline).
 pub fn Render_JSON(Report:&Report) -> Result<String, serde_json::Error> {
 	serde_json::to_string_pretty(Report)
-}
-
-/// Compatibility entry point for `Maintain Tools PruneIncremental`.
-///
-/// # Errors
-///
-/// Never returns an error; the exit code is in `Ok`.
-pub fn Run(
-	Root:&Path,
-	Apply:bool,
-	Force:bool,
-	Keep:usize,
-	TargetDir:Option<PathBuf>,
-) -> Result<i32, String> {
-	let Options = Options {
-		Scope:Scope::Incremental,
-
-		Apply,
-
-		Force,
-
-		Keep,
-
-		TargetDir,
-
-		Profile:None,
-
-		Budget:None,
-
-		JSON:false,
-	};
-
-	Ok(Execute(Root, &Options))
 }
 
 /// Whether the opt-in `Maintain Build` GC hook is active.
@@ -1505,8 +1471,7 @@ fn Mtime_Ms(Path:&Path) -> u64 {
 	std::fs::symlink_metadata(Path)
 		.and_then(|Each| Each.modified())
 		.ok()
-		.and_then(|Each| Each.duration_since(UNIX_EPOCH).ok())
-		.map(|Each| u64::try_from(Each.as_millis()).unwrap_or(u64::MAX))
+		.map(Hosted::Time::Unix_Millis::Fn)
 		.unwrap_or(0)
 }
 

@@ -14,7 +14,9 @@
 //!   ownership backlog here.
 //! - `Domain` implements `Hosted::Derivation::Domain`
 //!   (`Maintain.DecisionPolicy`, `decision-policy/3`); `Artifacts` emits only
-//!   the typed TypeScript and Rust projections (no JSON artifact).
+//!   the typed TypeScript and Rust projections (no JSON artifact); `Rows`
+//!   projects the same decisions to typed `Derived::DecisionPolicy` rows
+//!   published at the catalog emit boundary.
 //!
 //! ## Limits
 //!

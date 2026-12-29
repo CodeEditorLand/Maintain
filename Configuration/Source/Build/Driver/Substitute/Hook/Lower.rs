@@ -192,20 +192,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let At = Context.Root.join("Target/Substitute/Provider.rs");
 
-	match At.parent() {
-		Some(Parent) => {
-			std::fs::create_dir_all(Parent).map_err(|Cause| {
-				format!(
-					"lower refused: cannot create `{}`: {Cause}",
-					Parent.display()
-				)
-			})?;
-		},
-
-		None => {},
-	}
-
-	std::fs::write(&At, &Out).map_err(|Cause| {
+	Hosted::File::WriteChanged::Fn(&At, &Out).map_err(|Cause| {
 		format!("lower refused: cannot write `{}`: {Cause}", At.display())
 	})?;
 

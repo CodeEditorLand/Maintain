@@ -17,7 +17,6 @@ use super::{
 	Options,
 	Parse_Bytes,
 	Render_JSON,
-	Run,
 	Run_With_Probe,
 	Scope,
 	Session_Pattern,
@@ -95,8 +94,27 @@ fn MissingTargetDirectoryReturnsOne() {
 	let Root = TempDirectory("missing");
 
 	assert_eq!(
-		Run(&Root, false, true, 1, Some(Root.join("NoSuchTarget")))
-			.expect("run"),
+		Run_Quiet(
+			&Root,
+			&Options {
+				Scope:Scope::Incremental,
+
+				Apply:false,
+
+				Force:true,
+
+				Keep:1,
+
+				TargetDir:Some(Root.join("NoSuchTarget")),
+
+				Profile:None,
+
+				Budget:None,
+
+				JSON:false,
+			},
+		)
+		.ExitCode,
 		1
 	);
 

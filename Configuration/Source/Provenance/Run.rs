@@ -63,6 +63,52 @@ fn Groups(Manifest:&Manifest) -> usize {
 
 /// Write or check the provenance manifest.
 pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
+	let (Outcome, Measured) =
+		Hosted::Stage::Measure(|| Run_Inner(Root, Check));
+
+	let Detail = match &Outcome {
+		Ok(Result) => {
+			let mut Detail = Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Miss,
+				match Result.Changed {
+					true => Hosted::Stage::Why_Rebuilt::Output_Changed,
+
+					false => Hosted::Stage::Why_Rebuilt::Current,
+				},
+			)
+			.With_Input(Result.Input_Key.clone())
+			.With_Output(Result.Key.clone())
+			.With_Changed(Result.Changed);
+
+			if Check {
+				Detail = Detail.With_Changed(false);
+			}
+
+			Detail
+		},
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Miss,
+			Hosted::Stage::Why_Rebuilt::Unknown,
+		)
+		.With_Success(false),
+	};
+
+	crate::Stage::Record(
+		match Check {
+			true => "Maintain.Provenance.Check",
+
+			false => "Maintain.Provenance",
+		},
+		"Element/Maintain/Configuration/Source/Provenance/Run.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
+}
+
+fn Run_Inner(Root:&Path, Check:bool) -> Result<Outcome, String> {
 	let Machine = Hosted::Derivation::Machine::New();
 
 	let Input = super::Domain::Input { Root:Root.to_path_buf() };

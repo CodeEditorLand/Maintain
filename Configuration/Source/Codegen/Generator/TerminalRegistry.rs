@@ -90,13 +90,13 @@ fn Render_Rust() -> String {
 
 	for Each in Common::Terminal::Table::EnvironmentRows {
 		Out.push_str(&format!(
-			"/// `{}` environment key ({:?}).\npub const Env_{}:&str = {:?};\n\n",
+			"/// `{}` environment key ({:?}).\npub const Environment_{}:&str = {:?};\n\n",
 			Each.Key, Each.Kind, Each.Symbol, Each.Key
 		));
 
 		if Each.Kind == Common::Terminal::Environment::Kind::Set {
 			Out.push_str(&format!(
-				"/// Fixed value for `{}`.\npub const EnvValue_{}:&str = {:?};\n\n",
+				"/// Fixed value for `{}`.\npub const EnvironmentValue_{}:&str = {:?};\n\n",
 				Each.Symbol, Each.Symbol, Each.Value
 			));
 		}
@@ -104,7 +104,7 @@ fn Render_Rust() -> String {
 
 	for Each in Common::Terminal::Table::PtyRows {
 		Out.push_str(&format!(
-			"/// `{}` PTY backend ({:?}).\npub const Pty_{}:&str = {:?};\n\n",
+			"/// `{}` PTY backend ({:?}).\npub const PTY_{}:&str = {:?};\n\n",
 			Each.ID, Each.Status, Each.Symbol, Each.ID
 		));
 	}
@@ -119,7 +119,7 @@ fn Render_Rust() -> String {
 	}
 
 	Out.push_str(&format!(
-		"/// Number of shell rows.\npub const ShellCount:usize = {};\n\n/// Number of profile rows.\npub const ProfileCount:usize = {};\n\n/// Number of default-step rows.\npub const DefaultStepCount:usize = {};\n\n/// Number of environment rows.\npub const EnvironmentCount:usize = {};\n\n/// Number of OSC rows.\npub const OscCount:usize = {};\n\n/// Number of PTY backend rows.\npub const PtyCount:usize = {};\n\n/// Number of persistence rows.\npub const PersistenceCount:usize = {};\n",
+		"/// Number of shell rows.\npub const ShellCount:usize = {};\n\n/// Number of profile rows.\npub const ProfileCount:usize = {};\n\n/// Number of default-step rows.\npub const DefaultStepCount:usize = {};\n\n/// Number of environment rows.\npub const EnvironmentCount:usize = {};\n\n/// Number of OSC rows.\npub const OscCount:usize = {};\n\n/// Number of PTY backend rows.\npub const PTYCount:usize = {};\n\n/// Number of persistence rows.\npub const PersistenceCount:usize = {};\n",
 		Common::Terminal::Table::ShellRows.len(),
 		Common::Terminal::Table::ProfileRows.len(),
 		Common::Terminal::Table::DefaultStepRows.len(),
@@ -159,9 +159,9 @@ export type TerminalShellLandType =
 	| "Zsh";
 
 export type TerminalInjectionKind =
-	| "ArgsAfter"
+	| "ArgumentsAfter"
 	| "InitCommand"
-	| "ZdotDir"
+	| "ZdotDirectory"
 	| "PowerShell";
 
 export interface TerminalIntegration {
@@ -405,8 +405,8 @@ export type TerminalOscProtocol =
 	| "FinalTerm"
 	| "VSCode"
 	| "ITerm"
-	| "SetCwd"
-	| "SetWindowsFriendlyCwd";
+	| "SetCWD"
+	| "SetWindowsFriendlyCWD";
 
 export type TerminalOscAction =
 	| "PromptStart"
@@ -426,7 +426,7 @@ export type TerminalOscAction =
 	| "EnvironmentEntry"
 	| "EnvironmentEnd"
 	| "CurrentDirectory"
-	| "SetWindowsFriendlyCwd";
+	| "SetWindowsFriendlyCWD";
 
 export type TerminalOscNonce = "None" | "Optional" | "Required";
 

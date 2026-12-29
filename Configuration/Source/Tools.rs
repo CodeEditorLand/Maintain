@@ -11,8 +11,7 @@
 //!   the single Tauri `beforeBuildCommand` owner), `NLS` (generated NLS
 //!   artefact validation), `CoverageMatrix` (derived coverage summary tables)
 //!   and `PruneIncremental` (the target cache cleanup engine behind the
-//!   canonical `Maintain Clean` verb and the legacy `Tools PruneIncremental`
-//!   entry point).
+//!   canonical `Maintain Clean` verb).
 //! - `Verb::Enum`: the closed set of `Maintain Tools <Name>` operations.
 //! - `Fn(<Verb>) -> Type<()>`: dispatch one operation; validators return exit
 //!   code 1 on findings, utilities keep their original exit codes.
@@ -30,8 +29,7 @@
 //!   (`Element/Mountain/Test/App/TauriIPCTransport.test.mjs`) because it
 //!   genuinely exercises JS; every static check lives in `TauriScripts`.
 //! - `PruneIncremental` is the single cleanup engine that deletes target
-//!   entries, and only with `--Apply`; `Maintain Clean` is its canonical CLI
-//!   and `Tools PruneIncremental` remains as a compatibility entry point.
+//!   entries, and only with `--Apply`; `Maintain Clean` is its only CLI.
 //!
 //! Because: static analysis, derivation, code generation and validation belong
 //! to Rust; the removed `Script/*.mjs` helpers were only ad-hoc entry points.
@@ -108,26 +106,6 @@ pub enum Verb {
 		Matrix:Option<std::path::PathBuf>,
 	},
 
-	/// Bound Cargo's per-feature-set incremental sessions (dry run by default).
-	/// Prefer the canonical `Maintain Clean` verb for new callers.
-	#[command(name = "PruneIncremental")]
-	PruneIncremental {
-		/// Delete the stale sessions instead of only reporting them.
-		#[arg(long = "Apply", alias = "apply")]
-		Apply:bool,
-
-		/// Prune even while cargo/rustc/Maintain/Rest processes are running.
-		#[arg(long = "Force", alias = "force")]
-		Force:bool,
-
-		/// Newest sessions to keep per crate.
-		#[arg(long = "Keep", alias = "keep", default_value_t = 1)]
-		Keep:usize,
-
-		/// The target directory; defaults to `Target` under the Land root.
-		#[arg(long = "TargetDir", alias = "target-dir")]
-		TargetDir:Option<std::path::PathBuf>,
-	},
 }
 
 /// Dispatch one `Tools` operation to the module that owns it.
@@ -137,8 +115,7 @@ pub enum Verb {
 /// Returns `Runtime::Error::Enum` when the Land root cannot be resolved or an
 /// operation reports a failure through the runtime error type. Validators
 /// with findings exit the process with status 1 (matching the removed
-/// scripts); `PruneIncremental` exits 2 when a build process is running and
-/// `--Force` was not passed. The same engine backs `Maintain Clean`.
+/// scripts). Target cache cleanup is only reachable through `Maintain Clean`.
 pub fn Fn(Operation:Verb) -> crate::Runtime::Error::Result::Type<()> {
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
@@ -242,17 +219,5 @@ pub fn Fn(Operation:Verb) -> crate::Runtime::Error::Result::Type<()> {
 			Ok(())
 		},
 
-		Verb::PruneIncremental { Apply, Force, Keep, TargetDir } => {
-			let Code = crate::Tools::PruneIncremental::Run(
-				&Root, Apply, Force, Keep, TargetDir,
-			)
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
-
-			if Code != 0 {
-				std::process::exit(Code);
-			}
-
-			Ok(())
-		},
 	}
 }

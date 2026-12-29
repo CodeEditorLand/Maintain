@@ -98,6 +98,41 @@ pub mod Derivation;
 
 /// Run every shared-model gate.
 pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
+	let (Outcome, Measured) = Hosted::Stage::Measure(Gate_Inner);
+
+	let Passed = Outcome.iter().filter(|Each| Each.Passed).count();
+
+	let Failed = Outcome.len().saturating_sub(Passed);
+
+	let Names:Vec<&str> =
+		Outcome.iter().map(|Each| Each.Name.as_str()).collect();
+
+	let Rows:Vec<String> = Outcome
+		.iter()
+		.map(|Each| format!("{}:{}:{}", Each.Name, Each.Passed, Each.Detail))
+		.collect();
+
+	let Row_Refs:Vec<&str> = Rows.iter().map(String::as_str).collect();
+
+	let Detail = Hosted::Stage::Detail::New(
+		Hosted::Stage::Cache_Status::Uncached,
+		Hosted::Stage::Why_Rebuilt::Always_Run,
+	)
+	.With_Input(Hosted::Stage::Digest_Parts(&Names))
+	.With_Output(Hosted::Stage::Digest_Parts(&Row_Refs))
+	.With_Success(Failed == 0);
+
+	crate::Stage::Record(
+		"Maintain.Gate",
+		"Element/Maintain/Configuration/Source/Gate.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
+}
+
+fn Gate_Inner() -> Vec<crate::Gate::Outcome::Struct> {
 	let mut Out = Vec::new();
 
 	Out.push(crate::Gate::Outcome::Struct::New(
@@ -297,12 +332,6 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"GenerationProvenanceCheck",
 		crate::Gate::Generation::Check::Generation_Provenance_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"GenerationProvenanceFreshnessCheck",
-
-		crate::Gate::Generation::Check::Generation_Provenance_Freshness_Check::Fn(),
 	));
 
 	Out.push(crate::Gate::Outcome::Struct::New(

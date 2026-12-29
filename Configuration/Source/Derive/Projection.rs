@@ -1,35 +1,19 @@
-//! # Derive::Projection: command, DTO, define, handler, implementation, IPC, provider and registration contexts
+//! # Derive::Projection: the DTO and implementation projection contexts
 //!
 //! ## Contract
 //!
-//! - Declares the `Projection` children of `Derive`: `Command`, `DTO`,
-//!   `Define`, `Handler`, `Implementation`, `IPC`, `Provider` and
-//!   `Registration`; each is read from `Derive/<Child>.rs`.
+//! - Declares the `Projection` children of `Derive` that stay in Maintain:
+//!   `DTO` and `Implementation`; each is read from `Derive/<Child>.rs`.
+//! - `Command`, `Define`, `Handler`, `IPC`, `Provider` and `Registration` are
+//!   self-contained derivation contexts owned by the `Derive` leaf crate and
+//!   consumed as `::Derive::<Child>`.
 //!
 //! ## Limits
 //!
 //! - Declaration file; the leaves own the projection contexts.
 
-#[path = "Command.rs"]
-pub mod Command;
-
 #[path = "DTO.rs"]
 pub mod DTO;
 
-#[path = "Define.rs"]
-pub mod Define;
-
-#[path = "Handler.rs"]
-pub mod Handler;
-
 #[path = "Implementation.rs"]
 pub mod Implementation;
-
-#[path = "IPC.rs"]
-pub mod IPC;
-
-#[path = "Provider.rs"]
-pub mod Provider;
-
-#[path = "Registration.rs"]
-pub mod Registration;

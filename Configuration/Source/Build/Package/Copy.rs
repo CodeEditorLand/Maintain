@@ -467,7 +467,7 @@ fn Remove_Tree(At:&Path) -> Result<(), String> {
 }
 
 /// Whether one metadata record describes a symbolic link or Windows junction.
-fn Is_Link(Meta:&std::fs::Metadata) -> bool {
+pub(super) fn Is_Link(Meta:&std::fs::Metadata) -> bool {
 	let Kind = Meta.file_type();
 
 	if Kind.is_symlink() {

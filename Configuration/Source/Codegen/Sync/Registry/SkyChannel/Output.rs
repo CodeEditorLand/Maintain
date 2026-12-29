@@ -13,5 +13,5 @@ pub struct Struct {
 	/// The joined channel rows, in wire-name order.
 	pub Channels:Vec<Channel::Struct>,
 }
-
-use crate::{Codegen::Sync::Artefact, Derive::SkyChannel::Project::Channel};
+use crate::Codegen::Sync::Artefact;
+use ::Derive::SkyChannel::Project::Channel;

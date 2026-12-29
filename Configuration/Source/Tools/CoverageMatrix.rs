@@ -275,7 +275,9 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 		Lines.splice(From..To, NewLines);
 	}
 
-	if let Err(Cause) = std::fs::write(&Path, Lines.join(&Evaluation.Eol)) {
+	if let Err(Cause) =
+		Hosted::File::WriteChanged::Fn(&Path, &Lines.join(&Evaluation.Eol))
+	{
 		eprintln!("error: {}: {Cause}", Path.display());
 
 		return 1;

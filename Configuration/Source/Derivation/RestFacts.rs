@@ -97,6 +97,17 @@ impl DerivationDomain for Domain {
 
 		Fp.Text(&Snapshot_Text);
 
+		let Store_Snapshot = Store::Foundation::Family::Snapshot::Fn(&Store)
+			.map_err(|Why| {
+				Error::Input(
+					Self::ID,
+					format!(
+						"store snapshot: {Why} (regenerate: {})",
+						crate::Facts::Regen_Instruction()
+					),
+				)
+			})?;
+
 		for Name in [
 			"Service",
 			"Consumer",
@@ -114,16 +125,15 @@ impl DerivationDomain for Domain {
 			"Mined",
 		] {
 			let Digest =
-				Store::Foundation::Family::Table_Digest::Fn(&Store, Name)
-					.map_err(|Why| {
-						Error::Input(
-							Self::ID,
-							format!(
-								"store table {Name}: {Why} (regenerate: {})",
-								crate::Facts::Regen_Instruction()
-							),
-						)
-					})?;
+				Store_Snapshot.Digest(Name).map_err(|Why| {
+					Error::Input(
+						Self::ID,
+						format!(
+							"store table {Name}: {Why} (regenerate: {})",
+							crate::Facts::Regen_Instruction()
+						),
+					)
+				})?;
 
 			Fp.Text(Name);
 

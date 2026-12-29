@@ -8,17 +8,14 @@ pub(crate) fn Fn(At:&Path, Before:&str, Document:&DocumentMut) -> Type<bool> {
 		return Ok(false);
 	}
 
-	fs::write(At, Next).map_err(|Cause| {
+	Hosted::File::WriteChanged::Fn(At, &Next).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 
 	Ok(true)
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use toml_edit::{DocumentMut, Item, Table, Value, value};
 

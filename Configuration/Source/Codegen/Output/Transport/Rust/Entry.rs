@@ -1,149 +1,230 @@
-//! # Codegen::Output::Transport::Rust::Entry: render one entry as a compact Rust struct literal
+//! # Codegen::Output::Transport::Rust::Entry: pack the manifest entries into column tokens
 //!
 //! ## Contract
 //!
-//! - `Fn(Row:&Entry) -> TokenStream`: render one entry as a compact borrowed
-//!   struct literal through `quote!`, spelling the `Kind`, `Direction`, `Wire`,
-//!   `Priority` and `Plane` variants from `AsStr`/`PriorityName` and the
-//!   compact reference structs with `&'static str` literals.
+//! - `Fn(Rows:&[Entry]) -> super::Table::Struct`: intern every entry string
+//!   into the shared pool and emit one `&[...]` column token list per
+//!   `Common::Transport::Manifest::Entry::Compact::Columns::Entry::Struct`
+//!   field, in field order: `ID`, `Kind`, `Direction`, `Wire`, `ShapeSource`,
+//!   `ShapeName`, `ShapeSchemaID`, `ProxyID`, `ProxyInterface`, `HandlerWire`,
+//!   `HandlerModule`, `HandlerFunction`, `EffectClaimDomain`,
+//!   `EffectClaimMethod`, `ChannelID`, `Priority`, `Owner`, `TransportStart`
+//!   and `Transports`.
+//! - `MUST` spell the vocabulary variants from `Debug`/`Rust()`/`AsStr()` and
+//!   `PriorityName`, flatten every row's `Transports` in row order, and map an
+//!   absent optional reference to index 0.
 //!
 //! ## Limits
 //!
-//! - Does not validate the row; the model was validated before rendering.
+//! - Does not validate the rows; the model was validated before rendering.
 
-/// Render one entry as a compact Rust struct literal.
-pub fn Fn(Row:&Entry) -> TokenStream {
-	let Shape = match Row.Shape.Source {
-		Common::Transport::Manifest::Entry::ShapeSource::None => {
-			quote! { None }
-		},
+/// Pack every manifest entry into column tokens.
+pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
+	let mut Table = super::Table::Struct::New();
 
-		Source => {
-			let Name = &Row.Shape.Name;
+	let ID:Vec<TokenStream> =
+		Rows.iter().map(|Row| Table.Index(&Row.ID)).collect();
 
-			let SchemaID = &Row.Shape.SchemaID;
+	Table.Column("ID", ID);
 
-			let Source = format_ident!("{}", format!("{:?}", Source));
+	let Kind:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Variant = format_ident!("{}", format!("{:?}", Row.Kind));
 
-			quote! {
-				Some(CompactShape {
-					Name: #Name,
+			quote! { Kind::#Variant }
+		})
+		.collect();
 
-					SchemaID: #SchemaID,
+	Table.Column("Kind", Kind);
 
-					Source: ShapeSource::#Source,
-				})
-			}
-		},
-	};
+	let Direction:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Variant = format_ident!("{}", format!("{:?}", Row.Direction));
 
-	let Proxy = match &Row.Proxy {
-		Some(Value) => {
-			let ID = &Value.ID;
+			quote! { Direction::#Variant }
+		})
+		.collect();
 
-			let Interface = &Value.Interface;
+	Table.Column("Direction", Direction);
 
-			quote! {
-				Some(CompactProxy {
-					ID: #ID,
+	let Wire:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Variant = format_ident!("{}", Row.Wire.Rust());
 
-					Interface: #Interface,
-				})
-			}
-		},
+			quote! { Wire::#Variant }
+		})
+		.collect();
 
-		None => quote! { None },
-	};
+	Table.Column("Wire", Wire);
 
-	let Handler = {
-		let Wire = &Row.Handler.Wire;
+	let ShapeSource:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Variant =
+				format_ident!("{}", format!("{:?}", Row.Shape.Source));
 
-		let Module = &Row.Handler.Module;
+			quote! { ShapeSource::#Variant }
+		})
+		.collect();
 
-		let Function = &Row.Handler.Function;
+	Table.Column("ShapeSource", ShapeSource);
 
-		quote! {
-			CompactHandler {
-				Wire: #Wire,
+	let ShapeName:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match Row.Shape.Source {
+			ShapeSource::None => Table.OptionalIndex(None),
 
-				Module: #Module,
+			_ => Table.Index(&Row.Shape.Name),
+		})
+		.collect();
 
-				Function: #Function,
-			}
+	Table.Column("ShapeName", ShapeName);
+
+	let ShapeSchemaID:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match Row.Shape.Source {
+			ShapeSource::None => Table.OptionalIndex(None),
+
+			_ => Table.Index(&Row.Shape.SchemaID),
+		})
+		.collect();
+
+	Table.Column("ShapeSchemaID", ShapeSchemaID);
+
+	let ProxyID:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match &Row.Proxy {
+			Some(Value) => Table.Index(&Value.ID),
+
+			None => Table.OptionalIndex(None),
+		})
+		.collect();
+
+	Table.Column("ProxyID", ProxyID);
+
+	let ProxyInterface:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match &Row.Proxy {
+			Some(Value) => Table.Index(&Value.Interface),
+
+			None => Table.OptionalIndex(None),
+		})
+		.collect();
+
+	Table.Column("ProxyInterface", ProxyInterface);
+
+	let HandlerWire:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| Table.Index(&Row.Handler.Wire))
+		.collect();
+
+	Table.Column("HandlerWire", HandlerWire);
+
+	let HandlerModule:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| Table.Index(&Row.Handler.Module))
+		.collect();
+
+	Table.Column("HandlerModule", HandlerModule);
+
+	let HandlerFunction:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| Table.Index(&Row.Handler.Function))
+		.collect();
+
+	Table.Column("HandlerFunction", HandlerFunction);
+
+	let EffectClaimDomain:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match &Row.EffectClaim {
+			Some(Value) => Table.Index(&Value.Domain),
+
+			None => Table.OptionalIndex(None),
+		})
+		.collect();
+
+	Table.Column("EffectClaimDomain", EffectClaimDomain);
+
+	let EffectClaimMethod:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match &Row.EffectClaim {
+			Some(Value) => Table.Index(&Value.Method),
+
+			None => Table.OptionalIndex(None),
+		})
+		.collect();
+
+	Table.Column("EffectClaimMethod", EffectClaimMethod);
+
+	let ChannelID:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match &Row.ChannelID {
+			Some(Value) => Table.Index(Value.AsStr()),
+
+			None => Table.OptionalIndex(None),
+		})
+		.collect();
+
+	Table.Column("ChannelID", ChannelID);
+
+	let Priority:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Variant = format_ident!("{}", PriorityName(&Row.Priority));
+
+			quote! { Priority::#Variant }
+		})
+		.collect();
+
+	Table.Column("Priority", Priority);
+
+	let Owner:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Variant = format_ident!("{}", Row.Owner.AsStr());
+
+			quote! { Plane::#Variant }
+		})
+		.collect();
+
+	Table.Column("Owner", Owner);
+
+	let mut TransportStart:Vec<TokenStream> = Vec::with_capacity(Rows.len() + 1);
+
+	let Zero = Literal::u16_unsuffixed(0);
+
+	TransportStart.push(quote! { #Zero });
+
+	let mut Transports:Vec<TokenStream> = Vec::new();
+
+	let mut Offset:usize = 0;
+
+	for Row in Rows {
+		for Each in &Row.Transports {
+			let Variant = format_ident!("{}", Each.Rust());
+
+			Transports.push(quote! { Wire::#Variant });
+
+			Offset += 1;
 		}
-	};
 
-	let EffectClaim = match &Row.EffectClaim {
-		Some(Value) => {
-			let Domain = &Value.Domain;
+		let Literal = Literal::u16_unsuffixed(u16::try_from(Offset).unwrap_or_else(|_| {
+			panic!("transport manifest transports exceed u16::MAX entries")
+		}));
 
-			let Method = &Value.Method;
-
-			quote! {
-				Some(CompactEffectClaim {
-					Domain: #Domain,
-
-					Method: #Method,
-				})
-			}
-		},
-
-		None => quote! { None },
-	};
-
-	let ChannelID = match &Row.ChannelID {
-		Some(Value) => {
-			let ID = Value.AsStr();
-
-			quote! { Some(#ID) }
-		},
-
-		None => quote! { None },
-	};
-
-	let Kind = format_ident!("{}", format!("{:?}", Row.Kind));
-
-	let Direction = format_ident!("{}", format!("{:?}", Row.Direction));
-
-	let Wire = format_ident!("{}", Row.Wire.Rust());
-
-	let Priority = format_ident!("{}", PriorityName(&Row.Priority));
-
-	let Owner = format_ident!("{}", Row.Owner.AsStr());
-
-	let ID = &Row.ID;
-
-	let Transports = super::Wires::Fn(&Row.Transports);
-
-	quote! {
-		CompactEntry {
-			ID: #ID,
-
-			Kind: Kind::#Kind,
-
-			Direction: Direction::#Direction,
-
-			Wire: Wire::#Wire,
-
-			Shape: #Shape,
-
-			Proxy: #Proxy,
-
-			Handler: #Handler,
-
-			EffectClaim: #EffectClaim,
-
-			ChannelID: #ChannelID,
-
-			Priority: Priority::#Priority,
-
-			Owner: Plane::#Owner,
-
-			Transports: #Transports,
-		}
+		TransportStart.push(quote! { #Literal });
 	}
+
+	Table.Column("TransportStart", TransportStart);
+
+	Table.Column("Transports", Transports);
+
+	Table
 }
 
-use Common::Transport::Manifest::Entry::{Entry, PriorityName};
-use proc_macro2::TokenStream;
+use Common::Transport::Manifest::Entry::{Entry, PriorityName, ShapeSource};
+use proc_macro2::{Literal, TokenStream};
 use quote::{format_ident, quote};

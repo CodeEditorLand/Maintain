@@ -306,6 +306,19 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 			},
 		};
 
+	let Store_Snapshot = match Store::Foundation::Family::Snapshot::Fn(Store) {
+		Ok(Snapshot) => Snapshot,
+
+		Err(Why) => {
+			Problems.push(Problem::New(
+				"store-table-digest",
+				format!("store snapshot: {Why}"),
+			));
+
+			return Problems;
+		},
+	};
+
 	for Family in [
 		"Service",
 		"Consumer",
@@ -327,7 +340,7 @@ fn Verify_Store_Digests(Store:&Path) -> Vec<Problem> {
 			.and_then(serde_json::Value::as_str)
 			.unwrap_or("");
 
-		match Store::Foundation::Family::Table_Digest::Fn(Store, Family) {
+		match Store_Snapshot.Digest(Family) {
 			Ok(Actual) => {
 				if !Actual.eq_ignore_ascii_case(Recorded) {
 					Problems.push(Problem::New(
@@ -363,10 +376,7 @@ pub fn Fn(Root:&Path, Deep:bool) -> Report {
 				Metadata
 					.modified()
 					.ok()
-					.and_then(|Each| {
-						Each.duration_since(std::time::UNIX_EPOCH).ok()
-					})
-					.map(|Each| Each.as_nanos())
+					.map(Hosted::Time::Unix_Nanos::Fn)
 					.unwrap_or(0)
 			)
 		},

@@ -16,10 +16,12 @@
 //!   3. every `Derivation::Catalog::All()` domain through
 //!      `(Entry.Emit)(Catalog::Shared_Machine(), LandRoot)` (write-if-changed,
 //!      atomic through `Machine::Emit`), printing one `derived` line per
-//!      artifact that changed. `BuildOnly` domains (`Store.Freeze.Platform`,
-//!      `Maintain.TestBuildContract`) are certificates for the build itself,
-//!      not repository artifacts, so they are not written here; their `Run`
-//!      stays reached by `Gate::Derivation::Fn`. Domain order is derived by
+//!      artifact that changed. `BuildOnly` domains whose outputs are
+//!      certificates for the build itself (`Store.Freeze.Platform`,
+//!      `Maintain.TestBuildContract`) are not written here; their `Run` stays
+//!      reached by `Gate::Derivation::Fn`. A `BuildOnly` row whose outputs are
+//!      runtime rows in `Target/Knowledge.redb` (`Maintain.Provenance`) is
+//!      still a build producer and is emitted here. Domain order is derived by
 //!      `Build::Order` from declared inputs/outputs (dependencies first,
 //!      independent domains in catalog order, aggregate producers such as
 //!      `Maintain.Provenance` last);
@@ -94,10 +96,23 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 	// `Maintain.Provenance` after every producer whose outputs they digest.
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
 
+	// A `BuildOnly` row whose outputs live in the runtime derived store
+	// (`Target/Knowledge.redb#...`) is still a build producer: its rows are
+	// what consumers read, not a per-build certificate. Only `BuildOnly`
+	// certificate rows (`Target/land-test/...`) are left to their gate.
+	let Emits_Runtime_Store = |Each:&crate::Derivation::Catalog::Entry| {
+		Each.Ledger
+			.Outputs
+			.iter()
+			.any(|Output| Output.starts_with("Target/Knowledge.redb#"))
+	};
+
 	let Entries:Vec<crate::Derivation::Catalog::Entry> =
 		crate::Derivation::Catalog::All()
 			.into_iter()
-			.filter(|Each| Each.Ledger.Policy != "BuildOnly")
+			.filter(|Each| {
+				Each.Ledger.Policy != "BuildOnly" || Emits_Runtime_Store(Each)
+			})
 			.collect();
 
 	let Preferred:Vec<String> =

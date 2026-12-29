@@ -164,17 +164,21 @@ impl DerivationDomain for Domain {
 
 		let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
+		let Store_Snapshot = Store::Foundation::Family::Snapshot::Fn(&Store)
+			.map_err(|Cause| {
+				Error::Fn(Self::ID, format!("store snapshot: {Cause}"))
+			})?;
+
 		for (Table, Family) in
 			[("services", "Service"), ("consumers", "Consumer")]
 		{
 			let Digest =
-				Store::Foundation::Family::Table_Digest::Fn(&Store, Family)
-					.map_err(|Cause| {
-						Error::Fn(
-							Self::ID,
-							format!("store table {Table}: {Cause}"),
-						)
-					})?;
+				Store_Snapshot.Digest(Family).map_err(|Cause| {
+					Error::Fn(
+						Self::ID,
+						format!("store table {Table}: {Cause}"),
+					)
+				})?;
 
 			Parts.push(Part::Text(Table));
 

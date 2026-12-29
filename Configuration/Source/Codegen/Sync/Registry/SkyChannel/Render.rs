@@ -58,8 +58,6 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 }
 
 use Syntactic::TypeScript::{Machine::Entry::Run, Model::Value::Enum as Value};
-
-use crate::{
-	Derive::SkyChannel::Project::Channel,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Derive::SkyChannel::Project::Channel;
+use crate::Runtime::Error::Enum;
+use crate::Runtime::Error::Result::Type;

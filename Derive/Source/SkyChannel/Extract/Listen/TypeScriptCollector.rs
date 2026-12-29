@@ -1,0 +1,27 @@
+//! # Derive::SkyChannel::Extract::Listen::TypeScriptCollector: The OXC visitor that collects listener uses.
+//!
+//! ## Contract
+//!
+//! - `Struct`: the OXC visitor that collects listener uses.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::SkyChannel::Extract::Listen`; the parent module owns
+//!   the shared contract.
+
+/// The OXC visitor that collects listener uses.
+pub struct Struct<'a> {
+	/// The event table that resolves a `SkyEvent.<Variant>` reference.
+	pub Events:&'a [Event::Struct],
+
+	/// The repository-relative file the uses were read from.
+	pub File:&'a str,
+
+	/// The listener uses found, in source order.
+	pub Found:Vec<Listen::Struct>,
+}
+
+#[path = "TypeScriptCollector/ImplVisit.rs"]
+pub mod ImplVisit;
+
+use crate::{Channel::Project::Event, SkyChannel::Project::Listen};

@@ -176,8 +176,17 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 	);
 
+	// The canonical certificate sorts invariants by ID (then Ok, Detail), while
+	// the recomputation returns them in evaluation order; compare the same
+	// canonical order.
+	let mut Recomputed_Invariant_Rows = Recomputed.Invariants.clone();
+
+	Recomputed_Invariant_Rows.sort_by(|A, B| {
+		A.ID.cmp(&B.ID).then(A.Ok.cmp(&B.Ok)).then(A.Detail.cmp(&B.Detail))
+	});
+
 	let Recomputed_Invariants = serde_json::Value::Array(
-		Recomputed.Invariants.iter().map(|Each| Each.JSON()).collect(),
+		Recomputed_Invariant_Rows.iter().map(|Each| Each.JSON()).collect(),
 	);
 
 	let Cert_Invariants =
@@ -245,10 +254,19 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- Typed artifact parity against the recomputation -------------------
 
-	let Expected_Plan_Rows = crate::KnowledgeDCE::Rows::Plan_Rows(
+	// The store returns rows sorted by key while the flatten order follows the
+	// JSON object order (escaping can reorder siblings), so compare both sides
+	// in the store's key order.
+	let mut Plan_Rows = Plan_Rows;
+
+	Plan_Rows.sort_by(|A, B| A.Key.cmp(&B.Key));
+
+	let mut Expected_Plan_Rows = crate::KnowledgeDCE::Rows::Plan_Rows(
 		&Recomputed.Plan,
 		&Recomputed_Plan_Digest,
 	);
+
+	Expected_Plan_Rows.sort_by(|A, B| A.Key.cmp(&B.Key));
 
 	Report.Check(
 		"Derived::KnowledgeDCEPlan rows equal the recomputed plan",
@@ -271,10 +289,16 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	);
 
 	if let Some(State_Rows) = &State_Rows {
-		let Expected_State_Rows = crate::KnowledgeDCE::Rows::State_Rows(
+		let mut Stored_State_Rows = State_Rows.clone();
+
+		Stored_State_Rows.sort_by(|A, B| A.Key.cmp(&B.Key));
+
+		let mut Expected_State_Rows = crate::KnowledgeDCE::Rows::State_Rows(
 			&Recomputed.State,
 			&Recomputed_Plan_Digest,
 		);
+
+		Expected_State_Rows.sort_by(|A, B| A.Key.cmp(&B.Key));
 
 		let State = State.clone().unwrap_or(serde_json::Value::Null);
 
@@ -302,7 +326,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				),
 			),
 			(
-				State_Rows != &Expected_State_Rows,
+				Stored_State_Rows != Expected_State_Rows,
 				format!(
 					"DerivedKnowledgeDCEState rows differ from the recomputed state (stored={} recomputed={})",
 					State_Rows.len(),

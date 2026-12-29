@@ -208,7 +208,9 @@ impl Domain for TauriSurfaceDomain {
 /// Canonical checkout-independent fingerprint of the Tauri surface inputs:
 /// the domain id/version, then every source file from
 /// `Tools::TauriSurface::Fingerprint_Files` as its relative path followed by
-/// its raw bytes. No absolute root or missing-path spelling enters the key.
+/// its raw bytes, then the typed `Upstream.TauriConfig` fact section digest
+/// instead of the whole `Target/Knowledge.redb` file. No absolute root or
+/// missing-path spelling enters the key.
 ///
 /// # Errors
 ///
@@ -230,6 +232,18 @@ pub fn TauriSurface_Fingerprint(Root:&Path) -> Result<Fingerprint, Error> {
 	for Relative in &Files {
 		Parts.push(Part::Labeled(Relative.clone(), Root.join(Relative)));
 	}
+
+	let (Section_SHA, Section_Bytes) =
+		crate::Tools::TauriSurface::Tauri_Config_Section_Digest(Root)
+			.map_err(|Cause| Error::Fn(TAURI_SURFACE_DOMAIN_ID, Cause))?;
+
+	Parts.push(Part::Text(
+		crate::Tools::TauriSurface::TAURI_CONFIG_FACT_SECTION,
+	));
+
+	Parts.push(Part::Text(&Section_SHA));
+
+	Parts.push(Part::Text(&Section_Bytes.to_string()));
 
 	// Ordered raw-byte parts are byte-identical to the previous
 	// `Text(id)`, `Text(version)`, `Text(relative)`, `Path(file)` loop. The

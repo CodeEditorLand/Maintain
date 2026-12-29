@@ -188,31 +188,36 @@ cannot be added to the parser and forgotten.
 
 - **Codegen.**
 
-    `Codegen` runs one generator over the tree: `Product`, `Identity`, `Sync`,
-    `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`, `Transport` or
-    `DTO`. Every TypeScript output is rendered by the OXC TypeScript machine
-    (parse, OXC codegen, round-trip, tsrs gate) from typed
-    `Syntactic::TypeScript::Model` values or OXC-parsed authored text, never by
-    a hand-written printer. `Reverse` renders
-    `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` and splices the
-    generated `RouteFacts` section into
-    `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` from the
-    policy's authored tables, [Rest][Rest] ⛱️ proxies/schemas and the sender
-    scan (688 rows: 347 notifications, 341 requests, 684 distinct keys).
-    `Services` renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the
-    [Sky][Sky] 🌌 services manifest and [Rest][Rest] ⛱️ facts. `Transport`
-    renders the Rust and TypeScript transport manifest tables (2121 entries, 266
-    channels, 717 classified rows). `DTO` renders the 26 [Common][Common] 🧑🏻‍🏭 DTO
-    families (207 names, 55 outputs: 26 [Sky][Sky] 🌌 `.d.ts`, 26
-    [Mountain][Mountain] ⛰️ `.rs`, the two cross-language contract modules and
-    the contract module index; classification Mapped 22 / Pending 61 / Allow 26
-    = 109 [Mountain][Mountain] ⛰️ serde derive sites). The generator registry is
-    the typed `Registry` tables in `Configuration/Source/Registry.rs` plus
-    `Configuration/Source/Registry/` (36 generators, 114 outputs owned by
-    [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
-    [Common][Common] 🧑🏻‍🏭); the typed ledger view is `Registry::Ledger::Fn()`, and
-    `Registry::Projection::Publish` publishes the
-    `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
+    `Codegen` runs one generator over the tree: `Product`, `Identity`,
+    `Endpoint`, `Sync`, `Contract`, `Reconcile`, `Tier`, `DirectoryFence`,
+    `Reverse`, `Services`, `Transport`, `DTO`, `Profiles`, `MainThreadProtocol`,
+    `SkyBridgeAdapters`, `DiagnosticRegistry`, `EnvironmentRegistry`,
+    `URISchemeRegistry`, `TerminalRegistry`, `ValueConverters`,
+    `ObjectOwnership`, `PathLayout` or `EnvironmentDescriptor` (the full set is
+    `Codegen::Engine::Verb::Enum`; `Reconcile` compares a Plan with an Export
+    and emits nothing, `Profiles` is emitted by `Template::Profiles::Project`
+    and gated by `TemplateCheck`, and every other verb is an operation in
+    `Codegen::Engine::All::Operations::Const`). Every TypeScript output is
+    rendered by the OXC TypeScript machine (parse, OXC codegen, round-trip,
+    tsrs gate) from typed `Syntactic::TypeScript::Model` values or OXC-parsed
+    authored text, never by a hand-written printer. `Reverse` renders
+    `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` (the generated
+    module exports its row, route, notification and request counts),
+    `ReverseAdapters.ts` and `ReverseProtocol.ts`, and splices the generated
+    `RouteFacts` section into `ReversePolicy.ts` from the policy's authored
+    tables, [Rest][Rest] ⛱️ proxies/schemas and the sender scan. `Services`
+    renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] 🌌
+    services manifest and [Rest][Rest] ⛱️ facts. `Transport` renders the Rust and
+    TypeScript transport manifest tables from `Derive::Transport`. `DTO` renders
+    the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] 🌌 `.d.ts` and
+    [Mountain][Mountain] ⛰️ `.rs` outputs plus the folded cross-language contract
+    modules and the contract module index, with one DTO certificate; the
+    classification counts are derived by `Derive::DTO` and checked by
+    `DTOParity`. The generator registry is the typed `Registry` tables in
+    `Configuration/Source/Registry.rs` plus `Configuration/Source/Registry/`
+    (the owner, generator, output, gate and validator rows); the typed ledger
+    view is `Registry::Ledger::Fn()`, and `Registry::Projection::Publish`
+    publishes the `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
     [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`. It
     supports `--DryRun` and `--Check`.
 
@@ -335,7 +340,7 @@ cannot be added to the parser and forgotten.
     covers profiles, workbench, node version, environment and dependency; the
     build covers TOML/JSON/plist editing and target detection. `Build` names
     what it builds in two ways: `Maintain Build --Profile <name>` builds one
-    named profile (39 profiles mapped onto 23 named route presets, including
+    named profile (96 profiles mapped onto 23 named route presets, including
     `debug`, `debug-electron`, `debug-mountain`, `production`, `release`,
     `web-browser`, `bundler-preparation`, `oxc-bundle`, `swc-bundle` and
     route/alias profiles), and `Maintain Build --Variant <name>` builds one
@@ -481,7 +486,7 @@ graph LR
 | Repository    | `Configuration/Source/Repository.rs`, `Configuration/Source/Repository/`       | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save. |
 | Update        | `Configuration/Source/Update.rs`, `Configuration/Source/Update/`               | The plan/apply/refuse decision and the tooling inventory (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                                                                                                 |
 | Format        | `Configuration/Source/Format.rs`, `Configuration/Source/Format/`               | The six format passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`), line endings, Markdown tables and the report.                                                                                       |
-| Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/`             | The generators (`Product`, `Identity`, `Sync`, `Contract`, `Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`) and the emitted table.                                                                          |
+| Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/`             | The generators declared by `Codegen::Engine::Verb::Enum` (see the Codegen section) and the emitted table.                                                                                                                  |
 | Documentation | `Configuration/Source/Documentation.rs`, `Configuration/Source/Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Configuration/Source/Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Manual        | `Configuration/Source/Manual.rs`, `Configuration/Source/Manual/`               | The generated build manual: catalog, Topcoat-rendered pages, JSON index and icon publication for every profile, flavor, shell and preset.                                                                                  |
@@ -547,7 +552,7 @@ Maintain/
 │       ├── Main.rs             # Binary entry
 │       ├── CLI/                # Verb.rs, Root.rs, Version.rs, Build.rs, Run/, Eliminate.rs + Eliminate/
 │       ├── Build/              # Contract, Driver, Resolution, Transaction: profiles, variants, flavors, lock, Tauri, editing
-│       ├── Codegen/            # Engine, Generator, Output, Product, Sync: Product, Identity, Sync, Contract, Reconcile, Tier, Reverse, Services, Transport, DTO
+│       ├── Codegen/            # Engine, Generator, Output, Product, Sync: the verbs declared by Codegen::Engine::Verb::Enum
 │       ├── Configuration/      # .vscode/land-config.json model
 │       ├── Derive/             # Channel, Command, Diff, Editor, Handler, IPC, Registration, Relay, Reverse, Runtime, SkyChannel, Track
 │       ├── Documentation/      # rustdoc render, verify, policy, scope, tree
@@ -602,7 +607,7 @@ Maintain/
 ├── Model/                      # Changes.md, Features.md, Reductions.md
 ├── Source/
 │   └── Template.rs             # The template source rendered by Grammar::Template!
-├── Test/                       # Assembly, Boundary, Census, DispatchRoutes, DTOManifest, Export, Gate, GenerationEffect, GenerationRegistry, Icon, Infer, Oracle, RelayTable, Report, Reverse, Static, Substitute, TypeScript, TypeScriptValidation; Build/, Codegen/, Documentation/, Format/, Identity/, Knowledge/, Repository/ and the remaining suite subdirectories
+├── Test/                       # Assembly, Boundary, Census, DispatchRoutes, DTOManifest, Export, Gate, GenerationEffect, Icon, Infer, Oracle, RelayTable, Report, Reverse, Static, Substitute, TypeScript, TypeScriptValidation; Build/, Codegen/, Documentation/, Format/, Identity/, Knowledge/, Repository/ and the remaining suite subdirectories
 ├── Documentation/              # GitHub/ (Architecture.md, DeepDive.md, README.md) and Rust/doc
 ├── Cargo.toml
 └── README.md
@@ -713,14 +718,14 @@ cargo test -p Maintain --test Knowledge
 cargo test -p Maintain --test Documentation
 cargo test -p Maintain --test RelayTable
 cargo test -p Maintain --test DispatchRoutes
-cargo test -p Maintain --test GenerationRegistry
 cargo test -p Maintain --test Reverse
 cargo test -p Maintain --test Icon
 cargo test -p Maintain --test TypeScript
 
-# RelayTable validates Cocoon Relay's 67-entry MethodTable against the
-# generated MainContext (89 shapes / 565 methods) and the Mountain wire
-# vocabulary (62 resolve, 5 known unresolved keys)
+# RelayTable validates Cocoon Relay's 570-entry MethodTable (565 upstream +
+# 5 explicit legacy rows) against the generated MainThreadProtocol
+# (86 shapes with methods / 565 methods) and the Mountain wire vocabulary
+# (5 known unresolved legacy keys)
 
 # Run with logging
 RUST_LOG=debug cargo test

@@ -36,7 +36,7 @@ pub const ROWS:&[Struct] = &[
 	Struct {
 		Path:"Dependency",
 
-		Revision:"78eef0b495eb960e0e07734350ea0848001f8bbf",
+		Revision:"194f942c052e57b685ea760ece500227b91adf8f",
 
 		URL:"ssh://git@github.com/DependencyCodeEditorLand/Dependency.git",
 
@@ -56,7 +56,7 @@ pub const ROWS:&[Struct] = &[
 	Struct {
 		Path:"Documentation/Rust",
 
-		Revision:"98b2bf37779c3c6905b8ba16ceb565af656608fb",
+		Revision:"65a19bff255ddbf67a989b17d162c5a15e0df197",
 
 		URL:"ssh://git@github.com/DocumentationCodeEditorLand/RustDocumentationLand.git",
 

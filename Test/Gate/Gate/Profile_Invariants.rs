@@ -2,30 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - `All_Descriptors_Pass_Invariants`: every one of the 96 generated
-//!   descriptors passes the pure const predicates and `Check` returns no
-//!   reason.
-//! - `Rest_Kind_Reactor_Profiles_Select_RestReactorBuild`: every Rest-kind
-//!   (`Browser`/`Node` shell) `-reactor` profile selects `RestReactorBuild`
-//!   exactly once and no other profile selects it; every feature is declared by
-//!   its owning Cargo manifest.
 //! - `Invalid_Combinations_Are_Refused`: mutated descriptors prove each rule
 //!   rejects a contradictory Reactor, feature, route-gate, host or Electron
 //!   mapping with a named reason instead of passing silently.
-//! - `Mountain_Umbrella_And_Route_Gates_Are_Enforced`: the actual Mountain
-//!   feature table passes; removing a route gate or a Reactor umbrella member
-//!   is refused.
+//! - `Mountain_Umbrella_And_Route_Gates_Are_Enforced`: removing a route gate
+//!   or a Reactor umbrella member from the Mountain feature table is refused.
 //! - `Host_Facts_Apply_Only_To_Tauri_Shells`: a capability or plugin fact
 //!   failure names every Tauri-shell profile and leaves Electron/Browser/Node
 //!   profiles alone.
-//! - `Generated_Descriptors_Carry_Compile_Time_Assertions`: the generated table
-//!   emits one `const _: () = assert!(...)` per profile and predicate.
 //!
 //! ## Limits
 //!
 //! - Does not run cargo or regenerate descriptors; reads the current generated
-//!   table and manifests. The compile-time assertions themselves are proved by
-//!   compiling Maintain.
+//!   table and manifests. The positive live-tree pass is the `ProfileMatrixCheck`
+//!   gate (`Gate::Check::Surface::Profile_Matrix_Check`), and the generated
+//!   compile-time assertions are proved by compiling Maintain.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -72,92 +63,6 @@ fn Features_Of(Relative:&str) -> BTreeMap<String, Vec<String>> {
 fn Descriptor_Named(Name:&str) -> Descriptor {
 	*LibraryMaintain::Build::Resolution::Profile_Descriptor::Find(Name)
 		.unwrap_or_else(|| panic!("descriptor {Name} exists"))
-}
-
-#[test]
-fn All_Descriptors_Pass_Invariants() {
-	let Descriptors =
-		LibraryMaintain::Build::Resolution::Profile_Descriptor::All();
-
-	assert_eq!(Descriptors.len(), 96, "48 base + 48 -reactor profiles");
-
-	let Findings = Invariants::Check_All(Descriptors);
-
-	assert!(
-		Findings.is_empty(),
-		"profile invariant failures:\n{}",
-		Findings.join("\n")
-	);
-
-	for Descriptor in Descriptors {
-		assert!(
-			Invariants::Check(Descriptor).is_empty(),
-			"{}: {:?}",
-			Descriptor.Name,
-			Invariants::Check(Descriptor)
-		);
-	}
-}
-
-#[test]
-fn Rest_Kind_Reactor_Profiles_Select_RestReactorBuild() {
-	let Descriptors =
-		LibraryMaintain::Build::Resolution::Profile_Descriptor::All();
-
-	let Mountain = Features_Of("Element/Mountain/Cargo.toml");
-
-	let Rest = Features_Of("Element/Rest/Cargo.toml");
-
-	let Mountain_Names:BTreeSet<String> = Mountain.keys().cloned().collect();
-
-	let Rest_Names:BTreeSet<String> = Rest.keys().cloned().collect();
-
-	assert!(Rest_Names.contains("RestReactorBuild"));
-
-	let mut Rest_Reactors = 0usize;
-
-	for Descriptor in Descriptors {
-		let Is_Rest_Reactor = Invariants::Rest_Reactor(Descriptor);
-
-		assert_eq!(
-			Descriptor
-				.Features
-				.iter()
-				.filter(|Each| **Each == "RestReactorBuild")
-				.count(),
-			match Is_Rest_Reactor {
-				true => 1,
-
-				false => 0,
-			},
-			"{}: RestReactorBuild count",
-			Descriptor.Name
-		);
-
-		assert!(
-			!Descriptor.Route_Features.contains(&"RestReactorBuild"),
-			"{}: RestReactorBuild must not be a Route_Feature",
-			Descriptor.Name
-		);
-
-		if Is_Rest_Reactor {
-			Rest_Reactors += 1;
-		}
-	}
-
-	assert_eq!(Rest_Reactors, 8, "four Browser/Node bases x -reactor");
-
-	let Findings = Invariants::Check_All_Declared(
-		Descriptors,
-		&Mountain_Names,
-		&Rest_Names,
-	);
-
-	assert!(
-		Findings.is_empty(),
-		"declared feature failures:\n{}",
-		Findings.join("\n")
-	);
 }
 
 #[test]
@@ -312,12 +217,6 @@ fn Invalid_Combinations_Are_Refused() {
 fn Mountain_Umbrella_And_Route_Gates_Are_Enforced() {
 	let Mountain = Features_Of("Element/Mountain/Cargo.toml");
 
-	assert!(
-		Invariants::Check_Mountain_Features(&Mountain).is_empty(),
-		"{:?}",
-		Invariants::Check_Mountain_Features(&Mountain)
-	);
-
 	let mut Missing_Gate = Mountain.clone();
 
 	Missing_Gate.remove("RouteEmbedded");
@@ -412,33 +311,4 @@ fn Host_Facts_Apply_Only_To_Tauri_Shells() {
 	let Tauri = Descriptor_Named("production");
 
 	assert_eq!(Invariants::Check_Host_Facts(&Tauri, &Facts).len(), 2);
-}
-
-#[test]
-fn Generated_Descriptors_Carry_Compile_Time_Assertions() {
-	let Text = std::fs::read_to_string(
-		Root().join(".config/land/generated/Profile_Descriptors.rs"),
-	)
-	.expect("read generated descriptors");
-
-	assert_eq!(
-		Text.matches("const _: () = assert!(super::Invariants::").count(),
-		96 * 7,
-		"each of the 96 descriptors emits one const assertion per invariant predicate"
-	);
-
-	for Predicate in [
-		"Name_Reactor_Consistent",
-		"Feature_Composition_Consistent",
-		"Route_Gates_Consistent",
-		"Host_Consistent",
-		"Tauri_Consistent",
-		"Electron_Consistent",
-		"Rest_Reactor_Consistent",
-	] {
-		assert!(
-			Text.contains(&format!("super::Invariants::{Predicate}(&Const[")),
-			"generated descriptors emit {Predicate} assertions"
-		);
-	}
 }

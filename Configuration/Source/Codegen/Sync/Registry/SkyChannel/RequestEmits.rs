@@ -22,7 +22,7 @@ pub fn Fn(
 
 	Events:&[Event::Struct],
 ) -> Result<Vec<Emit::Struct>, String> {
-	if crate::Derive::SkyChannel::Extract::Emit::Legacy::Fn(Text) {
+	if ::Derive::SkyChannel::Extract::Emit::Legacy::Fn(Text) {
 		return Ok(Vec::new());
 	}
 
@@ -43,6 +43,6 @@ pub fn Fn(
 
 	Ok(Collector.Found)
 }
-
-use crate::Derive::{Channel::Project::Event, SkyChannel::Project::Emit};
+use ::Derive::Channel::Project::Event;
+use ::Derive::SkyChannel::Project::Emit;
 use super::RequestCollector::Struct::Struct as RequestCollector;

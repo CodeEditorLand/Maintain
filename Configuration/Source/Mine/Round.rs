@@ -185,10 +185,7 @@ pub fn Fn(
 				} else {
 					let Output = M!(Store::Foundation::Replay::Fn(Store).map(|One| One.Digest) |> Default);
 
-					let Now = std::time::SystemTime::now()
-						.duration_since(std::time::UNIX_EPOCH)
-						.map(|Each| Each.as_secs())
-						.unwrap_or(0);
+					let Now = Hosted::Time::Now_Seconds::Fn();
 
 					let Session = format!("mine-{Now}");
 

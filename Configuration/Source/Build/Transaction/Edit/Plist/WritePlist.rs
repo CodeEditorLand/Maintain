@@ -18,23 +18,15 @@ pub(crate) fn Fn(File:&Path, Root:&Value) -> Result<bool, Enum> {
 		},
 	}
 
-	// Compare the bytes before replacing the file.
-	let Existing = fs::read(File).ok();
+	// Publish atomically through the shared file owner; identical bytes are
+	// left untouched.
+	let Written = Hosted::File::WriteChangedBytes::Fn(File, &Buffer)
+		.map_err(std::io::Error::other)?;
 
-	match Existing.as_ref() == Some(&Buffer) {
-		true => {
-			return Ok(false);
-		},
-
-		false => {},
-	}
-
-	fs::write(File, &Buffer)?;
-
-	Ok(true)
+	Ok(Written)
 }
 
-use std::{fs, path::Path};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 use plist::{Dictionary, Value, XmlWriteOptions};

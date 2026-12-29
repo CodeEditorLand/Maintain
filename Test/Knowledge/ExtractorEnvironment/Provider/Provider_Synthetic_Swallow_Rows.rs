@@ -33,7 +33,7 @@ fn Fn() {
 	)
 	.expect("writes the fixture channel module");
 
-	let Rows = LibraryMaintain::Derive::Provider::Fn::Fn(&Root)
+	let Rows = Derive::Provider::Fn::Fn(&Root)
 		.expect("the provider rows derive");
 
 	assert_eq!(Rows.len(), 2, "every swallow row becomes one provider row");
@@ -76,17 +76,16 @@ fn Fn() {
 }
 
 use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::Extract as ChannelExtract,
-	Command::Extract as CommandExtract,
-	Define::Extract as DefineExtract,
-	Diff::Extract as DiffExtract,
-	Discard::Extract as DiscardExtract,
-	Handler::Extract as HandlerExtract,
-	Registration::Extract as RegistrationExtract,
-	Runtime::{Extract as RuntimeExtract, Resolve},
-	SkyChannel::Extract as SkyChannelExtract,
-	Stub::Extract as StubExtract,
-	Track::{Extract as TrackExtract, Project::Predicate},
-};
+use Derive::Channel::Extract as ChannelExtract;
+use Derive::Command::Extract as CommandExtract;
+use Derive::Define::Extract as DefineExtract;
+use Derive::Diff::Extract as DiffExtract;
+use Derive::Discard::Extract as DiscardExtract;
+use Derive::Handler::Extract as HandlerExtract;
+use Derive::Registration::Extract as RegistrationExtract;
+use LibraryMaintain::Derive::Runtime::Extract as RuntimeExtract;
+use LibraryMaintain::Derive::Runtime::Resolve;
+use Derive::SkyChannel::Extract as SkyChannelExtract;
+use Derive::Stub::Extract as StubExtract;
+use LibraryMaintain::Derive::Track::Extract as TrackExtract;
+use LibraryMaintain::Derive::Track::Project::Predicate;

@@ -14,6 +14,10 @@
 //!   name, ok, strict, counts, results }` or the line-oriented report
 //!   (`PASS`/`INFO`/`WARN`/`FAIL` rows and a summary line), and returns whether
 //!   the run passed.
+//! - `Report::To_JSON_With(Strict, Extra)` and
+//!   `Report::Print_With(JSON, Quiet, Strict, Extra)`: the same projections with
+//!   one optional extra top-level key (the `selection` plan of a change-impact
+//!   run); the plain `To_JSON`/`Print` forms stay unchanged for full runs.
 //! - `MUST` preserve row order and every detail verbatim so the Rust CLI
 //!   reports the same findings as the JavaScript validators it replaces
 //!   (mechanism: one `Results` vector, no filtering in `Print`).
@@ -198,6 +202,53 @@ impl Report {
 			"results": Rows,
 			"strict": Strict,
 		})
+	}
+
+	/// The `--JSON` object with one optional extra top-level key; an existing
+	/// key with the same name is replaced.
+	pub fn To_JSON_With(
+		&self,
+
+		Strict:bool,
+
+		Extra:Option<(&str, serde_json::Value)>,
+	) -> serde_json::Value {
+		let mut Value = self.To_JSON(Strict);
+
+		if let (Some((Key, Extra)), Some(Object)) =
+			(Extra, Value.as_object_mut())
+		{
+			Object.insert(Key.to_string(), Extra);
+		}
+
+		Value
+	}
+
+	/// Print the report with one optional extra top-level JSON key; the plain
+	/// text form is delegated to `Print` unchanged.
+	pub fn Print_With(
+		&self,
+
+		JSON:bool,
+
+		Quiet:bool,
+
+		Strict:bool,
+
+		Extra:Option<(&str, serde_json::Value)>,
+	) -> bool {
+		if !JSON {
+			return self.Print(false, Quiet, Strict);
+		}
+
+		let Passed = self.Ok(Strict);
+
+		let Text = serde_json::to_string_pretty(&self.To_JSON_With(Strict, Extra))
+			.unwrap_or_else(|_| String::from("{}"));
+
+		println!("{Text}");
+
+		Passed
 	}
 
 	/// Print the report and return whether it passed.

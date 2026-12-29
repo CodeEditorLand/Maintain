@@ -28,7 +28,7 @@ pub(crate) fn Fn(
 
 use std::path::{Path, PathBuf};
 
-use crate::Derive::Editor::{
+use ::Derive::Editor::{
 	Extract,
 	Project::{
 		Contract::{

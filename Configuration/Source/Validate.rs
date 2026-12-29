@@ -26,16 +26,22 @@
 //!   validators through `Proactor::Run` only when this build has the `Reactor`
 //!   feature and `LAND_REACTOR_VALIDATE` is truthy; otherwise it calls `Run`
 //!   unchanged, so the default synchronous pipeline is untouched.
-//! - `MUST` keep the ten validators read-only unless `--Update` (golden) or
-//!   `--UpdateBaseline` (ratchet baseline) is set; those two are the only
-//!   writers (mechanism: `Check::Golden` and `Check::Shared_Framework` own the
-//!   only `Write_JSON` calls).
+//! - `Select`: the deterministic change-impact selection over the existing
+//!   `Registry` generator/derivation rows and `VerificationMatrix` rows; it
+//!   selects impacted validators, gates, unit/vitest anchors, scenarios and
+//!   packaged probes from `--Changed`, `--Affected`, `--Owner` and
+//!   `--Generator`, explains every selected check and falls back to the full
+//!   matrix for unmapped changed files.
+//! - `MUST` keep every validator read-only unless `--UpdateBaseline` (ratchet
+//!   baseline) is set; the baseline owners are the only writers (mechanism:
+//!   `Check::Shared_Framework` and the ratchet baseline writers own the only
+//!   `Write_JSON` calls).
 //! - `MUST` reuse the repository's real parsers: `toml`, `serde_json`, `syn`
 //!   and the shared OXC `Syntactic::TypeScript::Parse::File` boundary; no
 //!   validator pattern-matches source text where a parser answers.
 //! - `MUST NOT` duplicate the Node `Script/Validate/**` scripts: they were
-//!   removed when this module landed; the golden and baseline data now live
-//!   under `Element/Maintain/Configuration/Validate/{Golden,Baseline}`.
+//!   removed when this module landed; the baseline data now lives under
+//!   `Element/Maintain/Configuration/Validate/Baseline`.
 //!
 //! ## Limits
 //!
@@ -63,6 +69,8 @@ pub mod Registry;
 pub mod Report;
 
 pub mod Repository;
+
+pub mod Select;
 
 #[cfg(feature = "Reactor")]
 pub mod Proactor;

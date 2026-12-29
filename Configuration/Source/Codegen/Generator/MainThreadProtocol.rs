@@ -30,11 +30,16 @@
 //!   facts and the typed policy owner are inputs only, and the typed TypeScript
 //!   projection stays the compile-time consumer surface.
 //! - The emitted module keeps the `MainThreadMethodRows`,
-//!   `MainThreadRawMethodContracts` and `MainThreadMethodTable` literals but
-//!   derives `MainThreadParameterShapes` and `MainThreadPayloadByMethod` at
-//!   load from `MainThreadMethodRows` (plus the small
+//!   `MainThreadRawMethodContracts` and `MainThreadMethodTable` exports, but
+//!   the two row tables are emitted as positional value arrays
+//!   (`MainThreadMethodRowValues`, `MainThreadRawMethodContractValues`) and
+//!   decoded at load by the thin `DecodeMainThreadMethodRow` and
+//!   `DecodeMainThreadRawMethodContract` helpers into the same exported row
+//!   objects; `MainThreadParameterShapes` and `MainThreadPayloadByMethod` are
+//!   derived at load from `MainThreadMethodRows` (plus the small
 //!   `MainThreadLegacyPayloadAliases` table for legacy payload-only aliases),
-//!   so the parameter-shape and payload tables are never emitted twice.
+//!   so the field names, parameter-shape and payload tables are never emitted
+//!   twice.
 //! - `MUST` refuse an unreviewed MainThread shape, a stale wire override or
 //!   legacy row, a payload mapping whose argument index is out of range without
 //!   an explicit `AllowOutOfRangeArguments` drift flag, an ambiguous bare-name
@@ -1355,6 +1360,17 @@ fn Render(
 		}
 	}
 
+	// --- row key coherence: the record key is Shape/Method ----------------
+	for (Key, Row) in &Rows {
+		let Derived_Key = format!("{}/{}", Str(Row, "Shape"), Str(Row, "Method"));
+
+		if *Key != Derived_Key {
+			Errors.push(format!(
+				"MainThreadMethodRows.{Key}: row key {Derived_Key} must equal Shape/Method"
+			));
+		}
+	}
+
 	// --- explicit raw-method contracts (shape-less raw ext-host lookup) ---
 	let mut Raw_Method_Rows:BTreeMap<String, Vec<&Value>> = BTreeMap::new();
 
@@ -1738,24 +1754,119 @@ fn Render(
 		Json(&Provenance)
 	);
 
-	let RowsLine = format!(
-		"export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = {};",
-		Json(&Value::Object(
-			Rows.iter()
-				.map(|(Key, Value)| (Key.clone(), Value.clone()))
-				.collect()
-		))
-	);
+	let RowsBody = Rows
+		.iter()
+		.map(|(_, Row)| format!("\t{},", Method_Row_Positional(Row)))
+		.collect::<Vec<String>>()
+		.join("\n");
 
-	let RawContractsLine = format!(
-		"export const MainThreadRawMethodContracts: Readonly<Record<string, MainThreadRawMethodContract>> = {};",
-		Json(&Value::Object(
-			Raw_Method_Table
-				.iter()
-				.map(|(Key, Value)| (Key.clone(), Value.clone()))
-				.collect()
-		))
-	);
+	let RowsLine = [
+		"type MainThreadMethodRowValues = readonly [",
+		"\tShape: string,",
+		"\tMethod: string,",
+		"\tWire: string,",
+		"\tOwner: MainThreadOwner,",
+		"\tReason: string,",
+		"\tParameters: readonly (readonly [Name: string, Type: string, Optional: boolean, Rest: boolean])[],",
+		"\tTypeNames: readonly string[],",
+		"\tReturnType: string,",
+		"\tReturnVoid: boolean,",
+		"\tEvent: boolean,",
+		"\tRegister: boolean,",
+		"\tPayload: MainThreadPayloadMapping,",
+		"\tRawRelay: boolean,",
+		"\tMountainForward: boolean,",
+		"\tStockReply: MainThreadStockReply,",
+		"\tMountainReply: MainThreadMountainReply,",
+		"\tRequiresReplyRouting: boolean,",
+		"\tEventForwarding: MainThreadEventForwarding,",
+		"\tRefresh: MainThreadRefreshRoute | null,",
+		"\tSideEffect: MainThreadSideEffect,",
+		"\tProviderIdOwner: MainThreadProviderIdOwner | null,",
+		"\tObjectKey: string,",
+		"\tGuard: MainThreadGuard | null,",
+		"\tOrigin: MainThreadOrigin,",
+		"];",
+		"",
+		"const MainThreadMethodRowValues: readonly MainThreadMethodRowValues[] = [",
+		RowsBody.as_str(),
+		"];",
+		"",
+		"const DecodeMainThreadMethodRow = (Values: MainThreadMethodRowValues): [string, MainThreadMethodRow] => {",
+		"\tconst [Shape, Method, Wire, Owner, Reason, Parameters, TypeNames, ReturnType, ReturnVoid, Event, Register, Payload, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, Refresh, SideEffect, ProviderIdOwner, ObjectKey, Guard, Origin] = Values;",
+		"",
+		"\treturn [",
+		"\t\t`${Shape}/${Method}`,",
+		"\t\t{",
+		"\t\t\tShape,",
+		"\t\t\tMethod,",
+		"\t\t\tWire,",
+		"\t\t\tOwner,",
+		"\t\t\tReason,",
+		"\t\t\tParameters: Parameters.map(([Name, Type, Optional, Rest]) => ({ Name, Type, Optional, Rest })),",
+		"\t\t\tTypeNames,",
+		"\t\t\tReturnType,",
+		"\t\t\tReturnVoid,",
+		"\t\t\tEvent,",
+		"\t\t\tRegister,",
+		"\t\t\tPayload,",
+		"\t\t\tRawRelay,",
+		"\t\t\tMountainForward,",
+		"\t\t\tStockReply,",
+		"\t\t\tMountainReply,",
+		"\t\t\tRequiresReplyRouting,",
+		"\t\t\tEventForwarding,",
+		"\t\t\tRefresh,",
+		"\t\t\tSideEffect,",
+		"\t\t\tProviderIdOwner,",
+		"\t\t\tObjectKey,",
+		"\t\t\tGuard,",
+		"\t\t\tOrigin,",
+		"\t\t},",
+		"\t];",
+		"};",
+		"",
+		"export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = Object.fromEntries(MainThreadMethodRowValues.map(DecodeMainThreadMethodRow));",
+	]
+	.join("\n");
+
+	let ContractsBody = Raw_Method_Table
+		.iter()
+		.map(|(Key, Value)| format!("\t{},", Raw_Contract_Positional(Key, Value)))
+		.collect::<Vec<String>>()
+		.join("\n");
+
+	let RawContractsLine = [
+		"type MainThreadRawMethodContractValues = readonly [",
+		"\tKey: string,",
+		"\tOwner: MainThreadOwner,",
+		"\tShapes: readonly string[],",
+		"\tAmbiguous: boolean,",
+		"\tRawRelay: boolean,",
+		"\tMountainForward: boolean,",
+		"\tStockReply: MainThreadStockReply,",
+		"\tMountainReply: MainThreadMountainReply,",
+		"\tRequiresReplyRouting: boolean,",
+		"\tEventForwarding: MainThreadEventForwarding,",
+		"\tSideEffect: MainThreadSideEffect,",
+		"\tGuard: MainThreadGuard | null,",
+		"\tOrigin: MainThreadOrigin,",
+		"\tReason: string,",
+		"];",
+		"",
+		"const MainThreadRawMethodContractValues: readonly MainThreadRawMethodContractValues[] = [",
+		ContractsBody.as_str(),
+		"];",
+		"",
+		"const DecodeMainThreadRawMethodContract = (Values: MainThreadRawMethodContractValues): [string, MainThreadRawMethodContract] => {",
+		"\tconst [Key, Owner, Shapes, Ambiguous, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, SideEffect, Guard, Origin, Reason] = Values;",
+		"",
+		"\treturn [Key, { Owner, Shapes, Ambiguous, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, SideEffect, Guard, Origin, Reason }];",
+		"};",
+		"",
+		"export const MainThreadRawMethodContracts: Readonly<Record<string, MainThreadRawMethodContract>> = Object.fromEntries(MainThreadRawMethodContractValues.map(DecodeMainThreadRawMethodContract));",
+	]
+	.join("\n");
 
 	let MethodTableLine = format!(
 		"export const MainThreadMethodTable: Readonly<Record<string, string>> = {};",
@@ -2614,6 +2725,84 @@ fn InferStockCustomers(
 	Ok(ByShape)
 }
 
+fn Json_Row(Value:&Value) -> String {
+	serde_json::to_string(Value).unwrap_or_default()
+}
+
+fn Row_Field(Row:&Value, Name:&str) -> String {
+	Json_Row(Row.get(Name).unwrap_or(&Value::Null))
+}
+
+fn Parameters_Positional(Value:&Value) -> String {
+	let mut Items:Vec<String> = Vec::new();
+
+	if let Some(Parameters) = Value.as_array() {
+		for Parameter in Parameters {
+			Items.push(format!(
+				"[{}, {}, {}, {}]",
+				Row_Field(Parameter, "Name"),
+				Row_Field(Parameter, "Type"),
+				Row_Field(Parameter, "Optional"),
+				Row_Field(Parameter, "Rest"),
+			));
+		}
+	}
+
+	format!("[{}]", Items.join(", "))
+}
+
+fn Method_Row_Positional(Row:&Value) -> String {
+	let Fields = [
+		Row_Field(Row, "Shape"),
+		Row_Field(Row, "Method"),
+		Row_Field(Row, "Wire"),
+		Row_Field(Row, "Owner"),
+		Row_Field(Row, "Reason"),
+		Parameters_Positional(Row.get("Parameters").unwrap_or(&Value::Null)),
+		Row_Field(Row, "TypeNames"),
+		Row_Field(Row, "ReturnType"),
+		Row_Field(Row, "ReturnVoid"),
+		Row_Field(Row, "Event"),
+		Row_Field(Row, "Register"),
+		Row_Field(Row, "Payload"),
+		Row_Field(Row, "RawRelay"),
+		Row_Field(Row, "MountainForward"),
+		Row_Field(Row, "StockReply"),
+		Row_Field(Row, "MountainReply"),
+		Row_Field(Row, "RequiresReplyRouting"),
+		Row_Field(Row, "EventForwarding"),
+		Row_Field(Row, "Refresh"),
+		Row_Field(Row, "SideEffect"),
+		Row_Field(Row, "ProviderIdOwner"),
+		Row_Field(Row, "ObjectKey"),
+		Row_Field(Row, "Guard"),
+		Row_Field(Row, "Origin"),
+	];
+
+	format!("[{}]", Fields.join(", "))
+}
+
+fn Raw_Contract_Positional(Key:&str, Row:&Value) -> String {
+	let Fields = [
+		Json_Row(&Value::String(Key.to_string())),
+		Row_Field(Row, "Owner"),
+		Row_Field(Row, "Shapes"),
+		Row_Field(Row, "Ambiguous"),
+		Row_Field(Row, "RawRelay"),
+		Row_Field(Row, "MountainForward"),
+		Row_Field(Row, "StockReply"),
+		Row_Field(Row, "MountainReply"),
+		Row_Field(Row, "RequiresReplyRouting"),
+		Row_Field(Row, "EventForwarding"),
+		Row_Field(Row, "SideEffect"),
+		Row_Field(Row, "Guard"),
+		Row_Field(Row, "Origin"),
+		Row_Field(Row, "Reason"),
+	];
+
+	format!("[{}]", Fields.join(", "))
+}
+
 fn Json(Value:&Value) -> String {
 	let mut Bytes:Vec<u8> = Vec::new();
 
@@ -3097,6 +3286,18 @@ mod Tests {
 		assert!(!Own.contains(concat!("ParameterShapes", ".into_iter()")));
 
 		assert!(!Own.contains(concat!("PayloadByMethod", ".into_iter()")));
+
+		assert!(Own.contains(concat!(
+			"const MainThreadMethodRowValues: readonly MainThreadMethodRowValues[] = ["
+		)));
+
+		assert!(Own.contains(concat!(
+			"const DecodeMainThreadMethodRow = (Values: MainThreadMethodRowValues)"
+		)));
+
+		assert!(Own.contains(concat!(
+			"const DecodeMainThreadRawMethodContract = (Values: MainThreadRawMethodContractValues)"
+		)));
 	}
 }
 

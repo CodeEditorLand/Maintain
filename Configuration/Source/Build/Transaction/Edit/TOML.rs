@@ -157,7 +157,8 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 
 	match PackageChange || LibraryChange || BinaryChange || DefaultChange {
 		true => {
-			fs::write(File, Parsed.to_string())?;
+			Hosted::File::WriteChanged::Fn(File, &Parsed.to_string())
+				.map_err(std::io::Error::other)?;
 
 			let mut ModifiedItems = Vec::new();
 

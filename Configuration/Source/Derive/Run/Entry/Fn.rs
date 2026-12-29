@@ -89,8 +89,8 @@ pub fn Fn(
 
 		let Identity = Record(LandRoot, &Path);
 
-		let Dep = crate::Derive::Editor::Extract::Projection::Fn::Fn(
-			&crate::Derive::Editor::Extract::Contract::Request::Struct {
+		let Dep = ::Derive::Editor::Extract::Projection::Fn::Fn(
+			&::Derive::Editor::Extract::Contract::Request::Struct {
 				Known:&Known,
 
 				Path:&Identity,
@@ -128,8 +128,8 @@ pub fn Fn(
 		}
 	}
 
-	let mut Projection = crate::Derive::Editor::Extract::Projection::Fn::Fn(
-		&crate::Derive::Editor::Extract::Contract::Request::Struct {
+	let mut Projection = ::Derive::Editor::Extract::Projection::Fn::Fn(
+		&::Derive::Editor::Extract::Contract::Request::Struct {
 			Known:&Known,
 
 			Path:&Identity,
@@ -271,36 +271,19 @@ pub fn Fn(
 }
 
 use std::path::{Path, PathBuf};
-
-use crate::Derive::{
-	Editor::{
-		Extract,
-		Project::{
-			Contract::{
-				Fingerprint::Struct as Fingerprint,
-				SourceIdentity::Struct as SourceIdentity,
-				Span::Struct as Span,
-			},
-			Expression::{
-				Expression::Enum as Expression,
-				Instruction::Enum as Instruction,
-			},
-			Model::Type::Struct as Type,
-		},
-	},
-	Run::{
-		Analyse::Closure::Fn as Closure,
-		Entry::{
-			Imported::Fn as Imported,
-			Record::Fn as Record,
-			Resolve::Fn as Resolve,
-			Split::Fn as Split,
-		},
-		Fingerprint::{
-			Behaviour::Fn as Behaviour,
-			Comments::Fn as Comments,
-			Contract::Fn as Contract,
-			Digest::Fn as Digest,
-		},
-	},
-};
+use ::Derive::Editor::Extract;
+use ::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
+use ::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
+use ::Derive::Editor::Project::Contract::Span::Struct as Span;
+use ::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use ::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use ::Derive::Editor::Project::Model::Type::Struct as Type;
+use crate::Derive::Run::Analyse::Closure::Fn as Closure;
+use crate::Derive::Run::Entry::Imported::Fn as Imported;
+use crate::Derive::Run::Entry::Record::Fn as Record;
+use crate::Derive::Run::Entry::Resolve::Fn as Resolve;
+use crate::Derive::Run::Entry::Split::Fn as Split;
+use crate::Derive::Run::Fingerprint::Behaviour::Fn as Behaviour;
+use crate::Derive::Run::Fingerprint::Comments::Fn as Comments;
+use crate::Derive::Run::Fingerprint::Contract::Fn as Contract;
+use crate::Derive::Run::Fingerprint::Digest::Fn as Digest;

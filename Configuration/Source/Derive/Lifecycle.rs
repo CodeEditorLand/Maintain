@@ -1,9 +1,11 @@
-//! # Derive::Lifecycle: run, runtime and stub projection contexts
+//! # Derive::Lifecycle: run and runtime projection contexts
 //!
 //! ## Contract
 //!
-//! - Declares the `Lifecycle` children of `Derive`: `Run`, `Runtime` and
-//!   `Stub`; each is read from `Derive/<Child>.rs`.
+//! - Declares the `Lifecycle` children of `Derive` that stay in Maintain:
+//!   `Run` and `Runtime`; each is read from `Derive/<Child>.rs`.
+//! - `Stub` is a self-contained derivation context owned by the `Derive` leaf
+//!   crate and consumed as `::Derive::Stub`.
 //!
 //! ## Limits
 //!
@@ -14,6 +16,3 @@ pub mod Run;
 
 #[path = "Runtime.rs"]
 pub mod Runtime;
-
-#[path = "Stub.rs"]
-pub mod Stub;

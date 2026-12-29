@@ -10,6 +10,9 @@
 //!   internal dependency edges, and runs `Audit` against the checked-in
 //!   manifests.
 //! - `Audit(Root, &mut Map)`: appends one `Finding` per drift; never writes.
+//!   An ownership input classified `BuildTree` is a build output tree produced
+//!   by its owning build, so its absence on a clean checkout is not drift; the
+//!   remaining ownership inputs must exist on disk.
 //! - `Ownership_Inputs(Root)`: the typed ownership-map inputs.
 //! - `MUST` derive member crates from `Cargo.toml` facts (a crate whose
 //!   manifest declares its own `[workspace]` is not a member; the root
@@ -791,7 +794,10 @@ fn Audit_Ownership_Inputs(
 	Findings:&mut Vec<super::Model::Finding>,
 ) {
 	for Input in &Map.Ownership_Inputs {
-		if !Root.join(&Input.Path).exists() {
+		// A `BuildTree` location is a build output tree (for example
+		// `Element/Wind/Target`): it is produced by the owning build, not
+		// checked in, so its absence on a clean checkout is not drift.
+		if Input.Kind != "BuildTree" && !Root.join(&Input.Path).exists() {
 			Push(
 				Findings,
 				super::Contract::Finding_Ownership_Input_Missing,

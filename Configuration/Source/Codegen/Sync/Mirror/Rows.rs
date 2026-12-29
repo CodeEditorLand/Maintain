@@ -35,7 +35,7 @@ pub fn Fn(
 
 	let Text = super::super::Read::Fn(&At)?;
 
-	let Events = crate::Derive::Channel::Extract::Fn::Fn(&Text, Source, Macro)
+	let Events = ::Derive::Channel::Extract::Fn::Fn(&Text, Source, Macro)
 		.map_err(|Each| Enum::Manifest(Each.join("; ")))?;
 
 	if Events.is_empty() {
@@ -50,8 +50,6 @@ pub fn Fn(
 }
 
 use std::path::Path;
-
-use crate::{
-	Derive::Channel::Project::Event,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Derive::Channel::Project::Event;
+use crate::Runtime::Error::Enum;
+use crate::Runtime::Error::Result::Type;

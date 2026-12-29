@@ -94,11 +94,11 @@ pub fn Fn(
 			false => std::env::current_dir()?.join(Out),
 		};
 
-		if let Some(Parent) = Out.parent() {
-			std::fs::create_dir_all(Parent)?;
-		}
-
-		std::fs::write(&Out, Result.Texts.Plan.as_bytes())?;
+		Hosted::File::WriteChangedBytes::Fn(
+			&Out,
+			Result.Texts.Plan.as_bytes(),
+		)
+		.map_err(std::io::Error::other)?;
 	}
 
 	if Profile.is_some() || Variant.is_some() {

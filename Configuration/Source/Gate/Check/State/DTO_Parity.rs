@@ -22,11 +22,11 @@
 /// Returns the first uncovered site, stale row, unresolved target, parity
 /// mismatch, missing field or stale generated output.
 pub fn Fn() -> Result<(), String> {
-	const EXPECTED_SITES:usize = 109;
+	const EXPECTED_SITES:usize = 112;
 
-	const EXPECTED_MAPPED:usize = 22;
+	const EXPECTED_MAPPED:usize = 21;
 
-	const EXPECTED_PENDING:usize = 61;
+	const EXPECTED_PENDING:usize = 65;
 
 	const EXPECTED_ALLOW:usize = 26;
 

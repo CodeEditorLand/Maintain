@@ -26,7 +26,7 @@ impl super::Struct {
 		match Demand.Family == "Type.Resolve"
 			&& Demand.Source == "VSCode"
 			&& Demand.Representation
-				== crate::Derive::Editor::Project::Contract::Schema::Const
+				== ::Derive::Editor::Project::Contract::Schema::Const
 			&& !Demand.Required.is_empty()
 			&& !Demand.Type.is_empty()
 		{
@@ -36,7 +36,7 @@ impl super::Struct {
 				return Err(format!(
 					"unsupported demand: this pilot answers Type.Resolve over \
 					 VSCode at {}",
-					crate::Derive::Editor::Project::Contract::Schema::Const
+					::Derive::Editor::Project::Contract::Schema::Const
 				));
 			},
 		}
@@ -88,7 +88,7 @@ impl super::Struct {
 			},
 		};
 
-		let Types:Vec<&crate::Derive::Editor::Project::Model::Type::Struct> =
+		let Types:Vec<&::Derive::Editor::Project::Model::Type::Struct> =
 			Projection
 				.Module
 				.Type
@@ -109,7 +109,7 @@ impl super::Struct {
 
 		for Each in &Demand.Required {
 			let Members:Vec<
-				&crate::Derive::Editor::Project::Model::Operation::Struct,
+				&::Derive::Editor::Project::Model::Operation::Struct,
 			> = Types[0]
 				.Operation
 				.iter()
@@ -147,7 +147,7 @@ impl super::Struct {
 	}
 }
 
-use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
+use ::Derive::Editor::Project::Contract::Projection::Struct as Projection;
 use super::super::{
 	Contract::{
 		Reply::Struct as Reply,

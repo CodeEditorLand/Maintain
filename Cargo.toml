@@ -61,6 +61,7 @@ Compositional = { workspace = true }
 # Console flips it on live.
 Console = { workspace = true }
 Constructive = { workspace = true }
+Derive = { workspace = true }
 # The single-use inliner as a library: any emitter calls it on its own output.
 Eliminate = { workspace = true }
 # One record vocabulary below the Elements: Maintain, Factory reports and dev
@@ -131,18 +132,13 @@ salsa = { workspace = true, optional = true }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-syn = { workspace = true, features = [
-	"full",
-	"visit",
-	"visit-mut",
-	"extra-traits",
-] }
+syn = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true }
 tokio-tungstenite = { workspace = true }
 toml = { workspace = true }
 toml_edit = { workspace = true }
-topcoat = { workspace = true, default-features = false, features = ["view"] }
+topcoat = { workspace = true }
 walkdir = { workspace = true }
 
 [build-dependencies]
@@ -344,10 +340,6 @@ name = "TypeScript"
 path = "Test/TypeScript.rs"
 
 [[test]]
-name = "GenerationRegistry"
-path = "Test/GenerationRegistry.rs"
-
-[[test]]
 name = "TypeScriptValidation"
 path = "Test/TypeScriptValidation.rs"
 
@@ -437,10 +429,6 @@ path = "Test/DCEConsumers.rs"
 [[test]]
 name = "CertificateSchema"
 path = "Test/CertificateSchema.rs"
-
-[[test]]
-name = "BuildEnvReads"
-path = "Test/BuildEnvReads.rs"
 
 [[test]]
 name = "OxcFacade"

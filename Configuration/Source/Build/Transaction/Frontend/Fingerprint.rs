@@ -150,11 +150,7 @@ pub(crate) fn Fn(
 			Material.extend_from_slice(
 				&Meta
 					.modified()
-					.ok()
-					.and_then(|Time| {
-						Time.duration_since(std::time::UNIX_EPOCH).ok()
-					})
-					.map(|Age| Age.as_nanos())
+					.map(Hosted::Time::Unix_Nanos::Fn)
 					.unwrap_or(0)
 					.to_be_bytes(),
 			);

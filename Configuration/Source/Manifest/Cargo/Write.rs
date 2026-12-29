@@ -10,8 +10,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not create parent directories or preserve file permissions beyond
-//!   `fs::write`.
+//! - Does not preserve file permissions; parent creation and atomic
+//!   replacement belong to `Hosted::File::WriteChanged`.
 //!
 //! Because: a version pass opens every manifest and changes very few, so an
 //! unchanged file must not be rewritten.
@@ -28,14 +28,12 @@ pub fn Fn(File:&File::Struct, Original:&str) -> Type<bool> {
 		return Ok(false);
 	}
 
-	fs::write(&File.Path, Next).map_err(|Cause| {
+	Hosted::File::WriteChanged::Fn(&File.Path, &Next).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", File.Path.display(), Cause))
 	})?;
 
 	Ok(true)
 }
-
-use std::fs;
 
 use crate::{
 	Manifest::Cargo::File,

@@ -23,7 +23,9 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 	let Ledger = crate::Derive::Implementation::Derive::Fn::Fn(&LandRoot, &[])
 		.map_err(crate::Runtime::Error::Enum::Refused)?;
 
-	let Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
+	let mut Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
+
+	Fresh.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
 
 	let Changed = Store::Derived::Read::Fn(
 		&Store_Path,

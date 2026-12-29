@@ -12,8 +12,18 @@
 pub fn Fn(Path:&std::path::Path) -> Result<(), String> {
 	let mut Parts:Vec<String> = Vec::new();
 
+	let Snapshot = match Path.is_file() {
+		true => Some(Store::Foundation::Family::Snapshot::Fn(Path)?),
+
+		false => None,
+	};
+
 	for One in Store::Foundation::Family::All::Fn() {
-		let Count = (One.Count)(Path).unwrap_or(0);
+		let Count = match &Snapshot {
+			Some(Snapshot) => Snapshot.Count(One.Name)?,
+
+			None => 0,
+		};
 
 		Parts.push(format!("{} {}", One.Name, Count));
 	}

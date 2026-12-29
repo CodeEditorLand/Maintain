@@ -187,7 +187,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::FactKeys::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::FactKeys::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -196,7 +196,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::FactKeys::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::FactKeys::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -215,7 +215,7 @@ fn Behaviors() -> Vec<Behavior> {
 			Emit:|Machine, Root| {
 				let Emitted =
 					Emit_Domain::<crate::Derivation::KnowledgeDCE::Domain>(
-						Machine,
+						Root, Machine,
 						&crate::Derivation::KnowledgeDCE::Input::New(
 							Root.to_path_buf(),
 						),
@@ -230,7 +230,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::KnowledgeDCE::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::KnowledgeDCE::Input::New(
 						Root.to_path_buf(),
 					),
@@ -248,7 +248,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::ServiceGraph::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::ServiceGraph::Input {
 						Root:Root.to_path_buf(),
 
@@ -259,7 +259,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::ServiceGraph::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::ServiceGraph::Input {
 						Root:Root.to_path_buf(),
 
@@ -279,14 +279,14 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::FeatureMatrix::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::FeatureMatrix::Derive::Input::New(Root),
 				)
 			},
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::FeatureMatrix::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::FeatureMatrix::Derive::Input::New(Root),
 				)
 			},
@@ -302,7 +302,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				let Emitted = Emit_Domain::<crate::FeatureCore::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::FeatureCore::Derive::Input::New(Root),
 				)?;
 
@@ -314,7 +314,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::FeatureCore::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::FeatureCore::Derive::Input::New(Root),
 				)
 			},
@@ -330,14 +330,14 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::FeatureConformance::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::FeatureConformance::Derive::Input::New(Root),
 				)
 			},
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::FeatureConformance::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::FeatureConformance::Derive::Input::New(Root),
 				)
 			},
@@ -355,7 +355,7 @@ fn Behaviors() -> Vec<Behavior> {
 				Emit_Domain::<
 					Store::Build::Freeze::Platform::Derivation::PlatformFreeze,
 				>(
-					Machine,
+					Root, Machine,
 					&Store::Build::Freeze::Platform::Derivation::Input {
 						Root:Root.to_path_buf(),
 
@@ -383,7 +383,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Tools::Derive::TauriSurfaceDomain>(
-					Machine,
+					Root, Machine,
 					&crate::Tools::Derive::TauriSurfaceInput {
 						Root:Root.to_path_buf(),
 					},
@@ -392,7 +392,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Tools::Derive::TauriSurfaceDomain>(
-					Machine,
+					Root, Machine,
 					&crate::Tools::Derive::TauriSurfaceInput {
 						Root:Root.to_path_buf(),
 					},
@@ -410,7 +410,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Tools::Derive::BuildConfigDomain>(
-					Machine,
+					Root, Machine,
 					&crate::Tools::Derive::BuildConfigInput {
 						Root:Root.to_path_buf(),
 					},
@@ -419,7 +419,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Tools::Derive::BuildConfigDomain>(
-					Machine,
+					Root, Machine,
 					&crate::Tools::Derive::BuildConfigInput {
 						Root:Root.to_path_buf(),
 					},
@@ -437,7 +437,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Tools::Derive::NLSDomain>(
-					Machine,
+					Root, Machine,
 					&crate::Tools::Derive::NLSInput {
 						Root:Root.to_path_buf(),
 
@@ -450,7 +450,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Tools::Derive::NLSDomain>(
-					Machine,
+					Root, Machine,
 					&crate::Tools::Derive::NLSInput {
 						Root:Root.to_path_buf(),
 
@@ -476,7 +476,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				let Emitted = Emit_Domain::<crate::Provenance::Domain::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Provenance::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -491,7 +491,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Provenance::Domain::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Provenance::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -509,7 +509,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::RestFacts::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::RestFacts::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -518,7 +518,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::RestFacts::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::RestFacts::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -537,7 +537,7 @@ fn Behaviors() -> Vec<Behavior> {
 			Emit:|Machine, Root| {
 				let Emitted =
 					Emit_Domain::<crate::ContributionGraph::Derive::Domain>(
-						Machine,
+						Root, Machine,
 						&crate::ContributionGraph::Derive::Input::New(Root),
 					)?;
 
@@ -555,7 +555,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::ContributionGraph::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::ContributionGraph::Derive::Input::New(Root),
 				)
 			},
@@ -571,7 +571,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::Conformance::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::Conformance::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -580,7 +580,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::Conformance::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::Conformance::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -598,14 +598,14 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::LanguageAssociations::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::LanguageAssociations::Derive::Input::New(Root),
 				)
 			},
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::LanguageAssociations::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::LanguageAssociations::Derive::Input::New(Root),
 				)
 			},
@@ -621,14 +621,14 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::AssetTables::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::AssetTables::Derive::Input::New(Root),
 				)
 			},
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::AssetTables::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::AssetTables::Derive::Input::New(Root),
 				)
 			},
@@ -655,7 +655,7 @@ fn Behaviors() -> Vec<Behavior> {
 			// does the same after a real `Machine::Emit`).
 			Emit:|Machine, Root| {
 				let Emitted = Emit_Domain::<crate::Derivation::DTO::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::DTO::Input::New(Root),
 				)?;
 
@@ -667,7 +667,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::DTO::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::DTO::Input::New(Root),
 				)
 			},
@@ -692,7 +692,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::ReactorDescriptors::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::ReactorDescriptors::Input::New(
 						Root.to_path_buf(),
 					),
@@ -701,7 +701,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Derivation::ReactorDescriptors::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::ReactorDescriptors::Input::New(
 						Root.to_path_buf(),
 					),
@@ -723,14 +723,14 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::CommandWire::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::CommandWire::Derive::Input::New(Root),
 				)
 			},
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::CommandWire::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::CommandWire::Derive::Input::New(Root),
 				)
 			},
@@ -746,7 +746,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Derivation::TestBuild::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Derivation::TestBuild::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -768,16 +768,34 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Run:Run_DecisionPolicy,
 
+			// Emit writes the typed TypeScript/Rust projections and publishes
+			// the same decisions as typed `Derived::DecisionPolicy` rows into
+			// `Target/Knowledge.redb`, so the build's catalog emit loop
+			// populates the derived-knowledge store too. `Publish_To` takes
+			// the memoized typed output instead of deriving a second time.
 			Emit:|Machine, Root| {
-				Emit_Domain::<crate::DecisionPolicy::Derive::Domain>(
-					Machine,
+				let Emitted = Emit_Domain::<crate::DecisionPolicy::Derive::Domain>(
+					Root, Machine,
 					&crate::DecisionPolicy::Derive::Input::New(Root),
+				)?;
+
+				let Outcome = Machine.Derive::<crate::DecisionPolicy::Derive::Domain>(
+					&crate::DecisionPolicy::Derive::Input::New(Root),
+				)?;
+
+				crate::DecisionPolicy::Rows::Publish_To(
+					&Root
+						.join(Common::Profile::Layout::Build::StoreFile::Const),
+					&Outcome.Value,
 				)
+				.map_err(|Why| Error::Fn("Maintain.DecisionPolicy", Why))?;
+
+				Ok(Emitted)
 			},
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::DecisionPolicy::Derive::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::DecisionPolicy::Derive::Input::New(Root),
 				)
 			},
@@ -798,7 +816,7 @@ fn Behaviors() -> Vec<Behavior> {
 			// a second time.
 			Emit:|Machine, Root| {
 				let Emitted = Emit_Domain::<crate::StateAuthority::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::StateAuthority::Input::New(Root),
 				)?;
 
@@ -818,7 +836,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::StateAuthority::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::StateAuthority::Input::New(Root),
 				)
 			},
@@ -843,7 +861,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<crate::Ownership::Domain::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Ownership::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -852,7 +870,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<crate::Ownership::Domain::Domain>(
-					Machine,
+					Root, Machine,
 					&crate::Ownership::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
@@ -889,7 +907,7 @@ fn Behaviors() -> Vec<Behavior> {
 					crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
 
 				>(
-					Machine,
+					Root, Machine,
 
 					&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
 						Root:Root.to_path_buf(),
@@ -902,7 +920,7 @@ fn Behaviors() -> Vec<Behavior> {
 					crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
 
 				>(
-					Machine,
+					Root, Machine,
 
 					&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
 						Root:Root.to_path_buf(),
@@ -1133,26 +1151,319 @@ fn Run_TestBuildContract(
 /// Shared emit body: write-if-changed through the engine, returning the
 /// per-artifact report.
 fn Emit_Domain<D:Hosted::Derivation::Domain>(
+	Root:&Path,
+
 	Machine:&Machine,
 
 	Input:&D::Input,
 ) -> Result<Vec<Emitted>, Error> {
-	Ok(Machine.Emit::<D>(Input)?.Emitted)
+	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
+		Hosted::Stage::Measure(|| {
+			let Derived = match Machine.Derive::<D>(Input) {
+				Ok(Derived) => Derived,
+
+				Err(Why) => {
+					return (
+						Err(Why),
+						Hosted::Stage::Cache_Status::Miss,
+						Hosted::Stage::Why_Rebuilt::Unknown,
+						None,
+						None,
+					);
+				},
+			};
+
+			let Input_Digest = Derived.Key.0.clone();
+
+			let Identity = Hosted::Stage::Cache::Identity::New(
+				"maintain-derivation",
+				D::ID,
+				&format!("{}@{}", D::ID, D::VERSION),
+			)
+			.With_Input(&Input_Digest)
+			.With_Configuration(
+				&crate::Provenance::Digest::Configuration_Digest(&[
+					("stage", "maintain-derivation"),
+					("machine", Machine.Version()),
+				]),
+			);
+
+			let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+			let Probe = Hosted::Stage::Cache::Probe(
+				&Manager,
+				&Identity,
+				Hosted::Stage::Cache::Files_Current,
+			);
+
+			match Probe {
+				Hosted::Stage::Cache::Probe::Hit(Marker) => {
+					let Emitted = Marker
+						.Outputs
+						.iter()
+						.map(|Each| Emitted {
+							Path:PathBuf::from(&Each.At),
+
+							Changed:false,
+						})
+						.collect();
+
+					(
+						Ok(Emitted),
+						Hosted::Stage::Cache_Status::Hit,
+						Hosted::Stage::Why_Rebuilt::Current,
+						Some(Input_Digest),
+						Some(Marker.Output_Digest),
+					)
+				},
+
+				Hosted::Stage::Cache::Probe::Miss { Cache, Why } => {
+					let Outcome = Machine.Emit::<D>(Input);
+
+					let mut Output_Digest = None;
+
+					if let Ok(Emission) = &Outcome {
+						let Outputs:Vec<Hosted::Stage::Cache::Output> =
+							Emission
+								.Emitted
+								.iter()
+								.filter_map(|Each| {
+									Hosted::Digest::File::Fn(&Each.Path)
+										.ok()
+										.map(|Digest| {
+											Hosted::Stage::Cache::Output {
+												At:Each
+													.Path
+													.to_string_lossy()
+													.into_owned(),
+
+												Digest,
+											}
+										})
+								})
+								.collect();
+
+						let Parts:Vec<String> = Outputs
+							.iter()
+							.map(|Each| {
+								format!("{}\t{}", Each.At, Each.Digest)
+							})
+							.collect();
+
+						let Refs:Vec<&str> =
+							Parts.iter().map(String::as_str).collect();
+
+						let Digest = Hosted::Stage::Digest_Parts(&Refs);
+
+						let Marker = Hosted::Stage::Cache::Marker::New(
+							D::ID,
+							&Identity,
+							&Digest,
+							Outputs,
+						);
+
+						let _ = Hosted::Stage::Cache::Record(
+							&Manager, &Identity, &Marker,
+						);
+
+						Output_Digest = Some(Digest);
+					}
+
+					(
+						Outcome.map(|Emission| Emission.Emitted),
+						Cache,
+						Why,
+						Some(Input_Digest),
+						Output_Digest,
+					)
+				},
+			}
+		});
+
+	let Detail = match &Outcome {
+		Ok(Emitted) => {
+			let Changed = Emitted.iter().any(|Each| Each.Changed);
+
+			let mut Detail =
+				Hosted::Stage::Detail::New(Cache, Why).With_Changed(Changed);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			if let Some(Digest) = Output_Digest {
+				Detail = Detail.With_Output(Digest);
+			}
+
+			Detail
+		},
+
+		Err(_) => {
+			let mut Detail = Hosted::Stage::Detail::New(
+				Cache,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			Detail
+		},
+	};
+
+	crate::Stage::Record(
+		D::ID,
+		"Element/Maintain/Configuration/Source/Derivation/Catalog.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
 }
 
 /// Shared check body: compare the rendered artifacts with disk without
 /// writing and name every stale or missing path.
 fn Check_Domain<D:Hosted::Derivation::Domain>(
+	Root:&Path,
+
 	Machine:&Machine,
 
 	Input:&D::Input,
 ) -> Result<Vec<String>, Error> {
-	Ok(Machine
-		.Check::<D>(Input)?
-		.into_iter()
-		.filter(|Each| Each.Changed)
-		.map(|Each| format!("{}: stale or missing", Each.Path.display()))
-		.collect())
+	let ((Outcome, Cache, Why, Input_Digest, Output_Digest, Changed), Measured) =
+		Hosted::Stage::Measure(|| {
+			let Derived = match Machine.Derive::<D>(Input) {
+				Ok(Derived) => Derived,
+
+				Err(Why) => {
+					return (
+						Err(Why),
+						Hosted::Stage::Cache_Status::Miss,
+						Hosted::Stage::Why_Rebuilt::Unknown,
+						None,
+						None,
+						false,
+					);
+				},
+			};
+
+			let Input_Digest = Derived.Key.0.clone();
+
+			let Identity = Hosted::Stage::Cache::Identity::New(
+				"maintain-derivation",
+				D::ID,
+				&format!("{}@{}", D::ID, D::VERSION),
+			)
+			.With_Input(&Input_Digest)
+			.With_Configuration(
+				&crate::Provenance::Digest::Configuration_Digest(&[
+					("stage", "maintain-derivation"),
+					("machine", Machine.Version()),
+				]),
+			);
+
+			let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+			let Probe = Hosted::Stage::Cache::Probe(
+				&Manager,
+				&Identity,
+				Hosted::Stage::Cache::Files_Current,
+			);
+
+			match Probe {
+				Hosted::Stage::Cache::Probe::Hit(Marker) => {
+					(
+						Ok(Vec::new()),
+						Hosted::Stage::Cache_Status::Hit,
+						Hosted::Stage::Why_Rebuilt::Current,
+						Some(Input_Digest),
+						Some(Marker.Output_Digest),
+						false,
+					)
+				},
+
+				Hosted::Stage::Cache::Probe::Miss { Cache, Why } => {
+					let Artifacts = D::Artifacts(Input, &Derived.Value);
+
+					let Emitted =
+						Hosted::Derivation::Drift::Check_Artifacts(&Artifacts);
+
+					let Changed = Emitted.iter().any(|Each| Each.Changed);
+
+					let Output = match Derived.Certificate.Outputs.is_empty() {
+						true => {
+							Hosted::Stage::Digest_Text(Derived.Key.As_Str())
+						},
+
+						false => {
+							Hosted::Stage::Digest_Rows(
+								&Derived.Certificate.Outputs,
+							)
+						},
+					};
+
+					(
+						Ok(Emitted
+							.into_iter()
+							.filter(|Each| Each.Changed)
+							.map(|Each| {
+								format!(
+									"{}: stale or missing",
+									Each.Path.display()
+								)
+							})
+							.collect()),
+						Cache,
+						Why,
+						Some(Input_Digest),
+						Some(Output),
+						Changed,
+					)
+				},
+			}
+		});
+
+	let Detail = match &Outcome {
+		Ok(_) => {
+			let mut Detail = Hosted::Stage::Detail::New(Cache, Why)
+				.With_Changed(Changed);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			if let Some(Digest) = Output_Digest {
+				Detail = Detail.With_Output(Digest);
+			}
+
+			Detail
+		},
+
+		Err(_) => {
+			let mut Detail = Hosted::Stage::Detail::New(
+				Cache,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			Detail
+		},
+	};
+
+	crate::Stage::Record(
+		&format!("{}.Check", D::ID),
+		"Element/Maintain/Configuration/Source/Derivation/Catalog.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
 }
 
 /// Fallback used when a registry derivation has no behaviour adapter yet.

@@ -5,12 +5,12 @@
 #[test]
 fn Fn() {
 	let Events = vec![
-		LibraryMaintain::Derive::Channel::Project::Event::Struct {
+		Derive::Channel::Project::Event::Struct {
 			Variant:"DocumentsOpen".to_string(),
 
 			Wire:"sky://documents/open".to_string(),
 		},
-		LibraryMaintain::Derive::Channel::Project::Event::Struct {
+		Derive::Channel::Project::Event::Struct {
 			Variant:"TreeViewCreate".to_string(),
 
 			Wire:"sky://treeview/create".to_string(),
@@ -72,11 +72,9 @@ fn Fn() {
 }
 
 use std::path::PathBuf;
-
-use LibraryMaintain::Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
+use Derive::Channel::Extract;
+use Derive::Channel::Extract::RouteTable;
+use Derive::Define;
+use Derive::Handler;
+use Derive::SkyChannel;
+use Derive::Stub;

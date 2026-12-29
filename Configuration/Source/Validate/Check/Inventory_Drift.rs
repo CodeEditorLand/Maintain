@@ -14,9 +14,6 @@
 //!     explicit generated legacy row, and every stripped name shared by several
 //!     shapes must be classified by an explicit row or
 //!     `MainThreadAmbiguousNames`.
-//!   - `scm-history`: every `SCMHistoryMethodTable.ts` payload decoder's
-//!     derived `scm.<bare>` wire/proxy pair must match a generated reverse
-//!     route fact with shape `ExtHostSCM`, kind `Request` and proxy `$<bare>`.
 //!   - `swallow-map`: the generated DispatchGraph `Swallow/<pattern>` policy
 //!     rows must equal the projection of Common's single `Route::Swallow`
 //!     declaration; Common rows absent from the policy rows are reported as
@@ -42,10 +39,10 @@
 //!
 //! ## Limits
 //!
-//! - SCM history proxies are checked against the generated reverse route facts
-//!   in `ReversePolicy.ts` (derived from the typed `Store::Contract::Proxy` and
-//!   `Store::Contract::Schema` rows in `Target/Knowledge.redb`), not against a
-//!   raw schema table.
+//! - `SCMHistoryMethodTable.ts` is a pure derivation of the generated
+//!   `ReverseAdapters.ts` codec rows and `ReversePolicy.ts` route facts (it
+//!   throws on a missing or ambiguous route fact at load), so it is not
+//!   restated here; the generated reverse artifacts own that parity.
 //! - Generated table digests are not recomputed; row sets are compared.
 //! - The handler helper allowlist `Derive::Handler::Extract::Contract::Skip` is
 //!   an authored decomposition list, not a fact projection, and is not
@@ -72,8 +69,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if !Canonical.Shapes.is_empty() {
 		Check_Relay(&Root, &Canonical, &mut Out);
 	}
-
-	Check_SCM_History(&Root, &mut Out);
 
 	Check_Swallow(&Root, &mut Out);
 
@@ -134,7 +129,7 @@ fn Check_Relay(
 		},
 	};
 
-	let Table = match crate::Derive::Relay::Record::Table::Fn::Fn(
+	let Table = match ::Derive::Relay::Record::Table::Fn::Fn(
 		&Table_Text,
 		"MainThreadProtocol.ts",
 	) {
@@ -149,7 +144,7 @@ fn Check_Relay(
 		},
 	};
 
-	let Context = match crate::Derive::Relay::Source::MainContext::Fn::Fn(
+	let Context = match ::Derive::Relay::Source::MainContext::Fn::Fn(
 		&Table_Text,
 		"MainThreadProtocol.ts",
 	) {
@@ -394,147 +389,6 @@ fn Check_Relay(
 	}
 }
 
-/// Validate `SCMHistoryMethodTable.ts` against generated reverse route facts.
-fn Check_SCM_History(Root:&std::path::Path, Out:&mut Report::Report) {
-	let Table_Path =
-		Root.join("Element/Cocoon/Source/Protocol/Reverse/SCM/History/Value/SCMHistoryMethodTable.ts");
-
-	let Table_Text = match Read_Text(&Table_Path) {
-		Ok(Text) => Text,
-
-		Err(Why) => {
-			Out.Error(
-				"scm-history",
-				&format!("SCMHistoryMethodTable.ts: {Why}"),
-			);
-
-			return;
-		},
-	};
-
-	let Policy_Path =
-		Root.join("Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts");
-
-	let Policy_Text = match Read_Text(&Policy_Path) {
-		Ok(Text) => Text,
-
-		Err(Why) => {
-			Out.Error("scm-history", &format!("ReversePolicy.ts: {Why}"));
-
-			return;
-		},
-	};
-
-	let mut Routes:BTreeMap<String, (String, String, String)> = BTreeMap::new();
-
-	let After_Facts = Policy_Text
-		.split("export const RouteFacts")
-		.nth(1)
-		.unwrap_or(&Policy_Text);
-
-	let Facts_Block =
-		After_Facts.split("\nexport const ").next().unwrap_or(After_Facts);
-
-	for Block in Facts_Block.split("\"Key\": \"").skip(1) {
-		let Key = Block.split('"').next().unwrap_or("");
-
-		let Kind =
-			Read_Between(Block, "\"Kind\": \"", "\"").unwrap_or_default();
-
-		let Shape =
-			Read_Between(Block, "\"Shape\": \"", "\"").unwrap_or_default();
-
-		let Proxy =
-			Read_Between(Block, "\"Proxy\": \"", "\"").unwrap_or_default();
-
-		if !Key.is_empty()
-			&& !Kind.is_empty()
-			&& !Shape.is_empty()
-			&& !Proxy.is_empty()
-		{
-			Routes.insert(Key.to_string(), (Kind, Shape, Proxy));
-		}
-	}
-
-	let mut Proxies:Vec<String> = Vec::new();
-
-	for Line in Table_Text.lines() {
-		let Trimmed = Line.trim();
-
-		if !Trimmed.contains("(Payload, Method)") {
-			continue;
-		}
-
-		let Some(Rest) = Trimmed.strip_prefix('$') else {
-			continue;
-		};
-
-		let Some((Name, _)) = Rest.split_once(':') else {
-			continue;
-		};
-
-		if Name.is_empty()
-			|| !Name.chars().all(|Character| {
-				Character.is_ascii_alphanumeric() || Character == '_'
-			}) {
-			continue;
-		}
-
-		Proxies.push(format!("${Name}"));
-	}
-
-	let mut Problems:Vec<String> = Vec::new();
-
-	if Proxies.is_empty() {
-		Problems.push(format!(
-			"SCMHistoryMethodTable.ts: no `(Payload, Method)` payload decoders found"
-		));
-	}
-
-	for Proxy in &Proxies {
-		let Wire = format!(
-			"scm.{}",
-			Proxy.strip_prefix('$').unwrap_or(Proxy.as_str())
-		);
-
-		match Routes.get(&Wire) {
-			None => {
-				Problems.push(format!(
-					"stale SCM history wire {Wire}: no generated reverse route fact"
-				))
-			},
-
-			Some((Kind, Shape, Route_Proxy)) => {
-				if Kind != "Request"
-					|| Shape != "ExtHostSCM"
-					|| Route_Proxy != Proxy
-				{
-					Problems.push(format!(
-						"SCM history route {Wire}: decoder proxy {Proxy}, generated {Kind}/{Shape}/{Route_Proxy}"
-					));
-				}
-			},
-		}
-	}
-
-	if Problems.is_empty() {
-		Out.Pass(
-			"scm-history",
-
-			&format!(
-				"{} SCM history payload decoders derive wires/proxies that match generated ExtHostSCM request route facts",
-
-				Proxies.len()
-			),
-		);
-	} else {
-		for Problem in &Problems {
-			Out.Error("scm-history", Problem);
-		}
-	}
-}
-
-/// Validate the generated DispatchGraph swallow policy rows against Common's
 /// declaration.
 fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Common_Path = Root.join(
@@ -573,16 +427,41 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	let mut Graph_Rows:Vec<(String, String, String)> = Vec::new();
 
 	for Line in Graph_Text.lines() {
-		let Trimmed = Line.trim();
+		let Trimmed = Line.trim().trim_end_matches(',');
 
-		if !Trimmed.starts_with("{\"Key\":\"Swallow/") {
-			continue;
-		}
+		let (Pattern, Label) = if Trimmed.starts_with("{\"Key\":\"Swallow/") {
+			let (Some(Pattern), Some(Label)) = (
+				Read_Between(Trimmed, "\"Method\":\"", "\""),
+				Read_Between(Trimmed, "\"Swallow\":\"", "\""),
+			) else {
+				continue;
+			};
 
-		let (Some(Pattern), Some(Label)) = (
-			Read_Between(Trimmed, "\"Method\":\"", "\""),
-			Read_Between(Trimmed, "\"Swallow\":\"", "\""),
-		) else {
+			(Pattern.to_string(), Label.to_string())
+		} else if Trimmed.starts_with("[\"Swallow/") {
+			let Ok(Value) = serde_json::from_str::<serde_json::Value>(Trimmed)
+			else {
+				continue;
+			};
+
+			let Some(Items) = Value.as_array() else {
+				continue;
+			};
+
+			let (Some(Key), Some(Method), Some(Swallow)) = (
+				Items.first().and_then(serde_json::Value::as_str),
+				Items.get(2).and_then(serde_json::Value::as_str),
+				Items.get(8).and_then(serde_json::Value::as_str),
+			) else {
+				continue;
+			};
+
+			if !Key.starts_with("Swallow/") {
+				continue;
+			}
+
+			(Method.to_string(), Swallow.to_string())
+		} else {
 			continue;
 		};
 

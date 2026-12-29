@@ -62,7 +62,7 @@ scripts.
 | `Repository`                                               | Closed git operations over the whole tree                                                        | `Configuration/Source/Repository.rs`                                                                                                                                           |
 | `Format`                                                   | Shell, Rust, Prettier, Python, Markdown and Dos2Unix passes; line endings and Markdown tables    | `Configuration/Source/Format.rs`                                                                                                                                               |
 | `Transfer` / `Test`                                        | Copy trees or move repositories; cargo test/check wrapper and built-output telemetry scan        | `Configuration/Source/Transfer.rs`, `Configuration/Source/Test.rs`                                                                                                             |
-| `Codegen`                                                  | Product, Identity, Sync, Contract, Reconcile, Tier, Reverse, Services, Transport, DTO generators | `Configuration/Source/Codegen.rs`                                                                                                                                              |
+| `Codegen`                                                  | Generators declared by `Codegen::Engine::Verb::Enum` (Product, Identity, Endpoint, Sync, Contract, Reconcile, Tier, DirectoryFence, Reverse, Services, Transport, DTO, Profiles, MainThreadProtocol, SkyBridgeAdapters, DiagnosticRegistry, EnvironmentRegistry, URISchemeRegistry, TerminalRegistry, ValueConverters, ObjectOwnership, PathLayout, EnvironmentDescriptor) | `Configuration/Source/Codegen.rs`                                                                                                                                              |
 | `Template` / `Documentation` / `Derive`                    | Render templates, build/verify rustdoc, project behavioural IR                                   | `Configuration/Source/Template.rs`, `Configuration/Source/Documentation.rs`, `Configuration/Source/Derive.rs`                                                                  |
 | `Build` / `Run`                                            | Configuration-driven builds (`--Profile`, `--Variant`) and development runs                      | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`                                                                                                                 |
 | `Container` / `Icon`                                       | Development container stacks and app icon sets                                                   | `Configuration/Source/Container.rs`, `Configuration/Source/Icon.rs`                                                                                                            |
@@ -201,23 +201,27 @@ enum exhaustively and hands each arm to its handler.
 
 ### Codegen and the Generator Registry 🧩
 
-`Codegen` runs one generator (`Product`, `Identity`, `Sync`, `Contract`,
-`Reconcile`, `Tier`, `Reverse`, `Services`, `Transport`, `DTO`) with `--DryRun`
-and `--Check`. TypeScript outputs are rendered by the OXC TypeScript machine
-(parse, OXC codegen, round-trip, tsrs gate). `Reverse` renders the
-[Cocoon][Cocoon] 🦋 reverse route manifest (688 rows: 347 notifications, 341
-requests, 684 distinct keys) from the policy's authored tables, [Rest][Rest] ⛱️
-proxies/schemas and the sender scan; the generated `RouteFacts` section is an
-output, not an input. `Services` renders the [Sky][Sky] 🌌 bridge
-`Services.d.ts` from the [Sky][Sky] 🌌 services manifest and [Rest][Rest] ⛱️
-facts. `Transport` renders the Rust and TypeScript transport manifest tables
-(2121 entries, 266 channels, 717 classified rows). `DTO` renders the 26
-[Common][Common] 🧑🏻‍🏭 DTO families (207 names, 55 outputs; classification Mapped
-22 / Pending 61 / Allow 26 = 109 serde sites).
+`Codegen` runs one generator declared by `Codegen::Engine::Verb::Enum` with
+`--DryRun` and `--Check` (`Reconcile` compares a Plan with an Export and emits
+nothing; `Profiles` is emitted by `Template::Profiles::Project` and gated by
+`TemplateCheck`; every other verb is an operation in
+`Codegen::Engine::All::Operations::Const`). TypeScript outputs are rendered by
+the OXC TypeScript machine (parse, OXC codegen, round-trip, tsrs gate).
+`Reverse` renders the [Cocoon][Cocoon] 🦋 reverse route manifest and adapters
+(the generated module exports its row, route, notification and request counts)
+from the policy's authored tables, [Rest][Rest] ⛱️ proxies/schemas and the
+sender scan; the generated `RouteFacts` section is an output, not an input.
+`Services` renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the
+[Sky][Sky] 🌌 services manifest and [Rest][Rest] ⛱️ facts. `Transport` renders the
+Rust and TypeScript transport manifest tables from `Derive::Transport`. `DTO`
+renders the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] 🌌 `.d.ts` and
+[Mountain][Mountain] ⛰️ `.rs` outputs plus the folded cross-language contract
+modules and the contract module index; the classification counts are derived
+by `Derive::DTO` and checked by `DTOParity`.
 
 The typed `Registry` tables in `Configuration/Source/Registry.rs` plus
 `Configuration/Source/Registry/` are the generator registry: 40 generators and
-118 outputs, owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
+120 outputs, owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
 [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish`
 publishes the typed `Target/Knowledge.redb#DerivedGenerationRegistry` rows;
 [Exchange][Exchange] 🔁 reads them through `Exchange::Generation::Fn`, which

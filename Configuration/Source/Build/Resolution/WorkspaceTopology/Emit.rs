@@ -222,26 +222,14 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 	for (Relative, Text) in Projected_Texts(Root, &Map)? {
 		let At = Root.join(&Relative);
 
-		if let Ok(Previous) = std::fs::read_to_string(&At) {
-			if Previous == Text {
-				continue;
-			}
-		}
-
-		if let Some(Parent) = At.parent() {
-			std::fs::create_dir_all(Parent).map_err(|Why| {
-				format!(
-					"create workspace topology projection directory {}: {Why}",
-					Parent.display()
-				)
-			})?;
-		}
-
-		std::fs::write(&At, Text.as_bytes()).map_err(|Why| {
+		let Written =
+			Hosted::File::WriteChanged::Fn(&At, &Text).map_err(|Why| {
 			format!("write workspace topology projection {Relative}: {Why}")
 		})?;
 
-		Changed.push(Relative);
+		if Written {
+			Changed.push(Relative);
+		}
 	}
 
 	Ok(Changed)

@@ -93,13 +93,145 @@ pub fn Resolve_Certificate_Row(
 		false => None,
 	};
 
+	let Root = Root.to_path_buf();
+
 	move |Row, _| {
-		if Row.Kind != "Glob" {
-			return None;
+		if Row.Kind == "Glob" {
+			return Digests
+				.as_ref()?
+				.get(&Row.Path)
+				.map(|SHA| Ok((SHA.clone(), 0)));
 		}
 
-		Digests.as_ref()?.get(&Row.Path).map(|SHA| Ok((SHA.clone(), 0)))
+		if Row.Kind == "File" || Row.Kind == "Section" {
+			if let Some(Value) = Section_Digest(&Root, &Row.Path) {
+				return Some(Value);
+			}
+		}
+
+		None
 	}
+}
+
+/// Canonical digest of a `Target/Knowledge.redb#<Section>` input row whose
+/// owning reader defines a stable section digest: the protocol fact, the
+/// contribution fact, the Tauri configuration fact and the contribution
+/// graph's typed store tables. Every other row falls through to the canonical
+/// `Hosted::Digest::Tree` verifier.
+fn Section_Digest(
+	Root:&Path,
+
+	Path:&str,
+) -> Option<Result<(String, u64), String>> {
+	let Section = Path.strip_prefix("Target/Knowledge.redb#")?;
+
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Bytes = match Section {
+		"Upstream.VSCodeProtocol" => {
+			Store::Upstream::VSCodeProtocol::Canonical_Text(&Store)
+				.map(String::into_bytes)
+		},
+
+		"Upstream.Contribution" => {
+			Store::Upstream::Contribution::Value(&Store).and_then(|Value| {
+				serde_json::to_vec(&Value).map_err(|Why| Why.to_string())
+			})
+		},
+
+		"Upstream.TauriConfig" => {
+			Store::Upstream::TauriConfig::Read(&Store).and_then(|Rows| {
+				serde_json::to_vec(&Rows).map_err(|Why| Why.to_string())
+			})
+		},
+
+		_ if Section.starts_with("Derived") => {
+			let Name = &Section["Derived".len()..];
+
+			let Some(Kind) = Store::Derived::Kind::All()
+				.into_iter()
+				.find(|Kind| Kind.Name() == Name)
+			else {
+				return None;
+			};
+
+			let Rows = match Store::Derived::Read::Fn(&Store, Kind) {
+				Ok(Rows) => Rows,
+
+				Err(Why) => return Some(Err(Why)),
+			};
+
+			let mut Text = String::new();
+
+			for Row in &Rows {
+				Text.push_str(&Encode_Derived_Row(Row));
+
+				Text.push('\n');
+			}
+
+			Ok(Text.into_bytes())
+		},
+
+		_ => {
+			let Tables = match crate::ContributionGraph::Facts::Store_Rows(Root) {
+				Ok(Tables) => Tables,
+
+				Err(Why) => return Some(Err(Why)),
+			};
+
+			let Some((_, Bytes)) =
+				Tables.into_iter().find(|(Name, _)| *Name == Section)
+			else {
+				return None;
+			};
+
+			return Some(Ok((
+				Hosted::Digest::Bytes::Fn(&Bytes),
+				Bytes.len() as u64,
+			)));
+		},
+	};
+
+	Some(Bytes.map(|Bytes| {
+		(Hosted::Digest::Bytes::Fn(&Bytes), Bytes.len() as u64)
+	}))
+}
+
+/// Deterministic text encoding of one derived row for a stable section digest.
+fn Encode_Derived_Row(Row:&Store::Derived::Row::Type) -> String {
+	let mut Out = format!(
+		"{}\t{}\t{}\t{}",
+		Row.Kind.Name(),
+		Row.Key,
+		Row.Provenance,
+		Row.Source_Digest
+	);
+
+	for Column in &Row.Values {
+		Out.push('\t');
+
+		Out.push_str(&Column.Name);
+
+		Out.push('=');
+
+		match &Column.Value {
+			Store::Derived::Value::Enum::Text(Text) => Out.push_str(Text),
+
+			Store::Derived::Value::Enum::Flag(Flag) => {
+				Out.push_str(if *Flag { "true" } else { "false" })
+			},
+
+			Store::Derived::Value::Enum::Unsigned(Number) => {
+				Out.push_str(&Number.to_string())
+			},
+
+			Store::Derived::Value::Enum::TextList(Items) => {
+				Out.push_str(&Items.join("\u{1f}"))
+			},
+		}
+	}
+
+	Out
 }
 
 fn Symbolic(Path:&str) -> super::Model::Digest_Row::Struct {
@@ -153,6 +285,22 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 		|| (Path.contains(' ') && !Path.contains('/'))
 	{
 		return Symbolic(Path);
+	}
+
+	if Path.starts_with("Target/Knowledge.redb#") {
+		if let Some(Ok((SHA, Bytes))) = Section_Digest(Root, Path) {
+			return super::Model::Digest_Row::Struct {
+				Path:Path.to_string(),
+
+				Kind:String::from("File"),
+
+				SHA256:SHA,
+
+				Bytes,
+
+				Policy:String::new(),
+			};
+		}
 	}
 
 	let Full = Root.join(Path);
@@ -228,7 +376,14 @@ pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 
 	let Full = Root.join(Path);
 
-	let (Kind, SHA, Bytes) = if Full.is_file() {
+	let (Kind, SHA, Bytes) =
+		if Section && Path == "Target/Knowledge.redb" {
+			match Section_Digest(Root, Declared) {
+				Some(Ok((SHA, Bytes))) => ("Section", SHA, Bytes),
+
+				_ => ("Missing", String::new(), 0),
+			}
+		} else if Full.is_file() {
 		match File(&Full) {
 			Ok((SHA, Bytes)) => {
 				(
@@ -265,4 +420,107 @@ pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 
 		Policy:Policy.to_string(),
 	}
+}
+
+/// SHA-256 over the declared input rows in declaration order, including
+/// symbolic declarations (which carry no digest but still identify the
+/// generator's input contract).
+///
+/// This is the input identity a stage cache records for a generator or
+/// derivation whose inputs are declared in the typed registry ledger.
+pub fn Declared_Inputs_Digest(Root:&Path, Declared:&[&str]) -> String {
+	let Parts:Vec<String> = Declared
+		.iter()
+		.map(|Each| {
+			let Row = Input(Root, Each);
+
+			format!("{}\t{}\t{}\t{}", Row.Path, Row.Kind, Row.SHA256, Row.Bytes)
+		})
+		.collect();
+
+	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+
+	Hosted::Stage::Digest_Parts(&Refs)
+}
+
+/// The recorded stage outputs of a declared output list: every declared output
+/// that currently exists (kind is not `Missing`) with its current digest.
+pub fn Declared_Outputs(
+	Root:&Path,
+
+	Declared:&[&str],
+) -> Vec<Hosted::Stage::Cache::Output> {
+	Declared
+		.iter()
+		.filter_map(|Each| {
+			let Row = Output(Root, Each);
+
+			match Row.Kind.as_str() {
+				"Missing" => None,
+
+				_ => {
+					Some(Hosted::Stage::Cache::Output {
+						At:(*Each).to_string(),
+
+						Digest:Row.SHA256,
+					})
+				},
+			}
+		})
+		.collect()
+}
+
+/// Whether every recorded declared output still exists with its recorded
+/// digest.
+pub fn Declared_Outputs_Current(
+	Root:&Path,
+
+	Outputs:&[Hosted::Stage::Cache::Output],
+) -> Hosted::Stage::Cache::Output_State {
+	let mut State = Hosted::Stage::Cache::Output_State::Current;
+
+	for Each in Outputs {
+		let Row = Output(Root, &Each.At);
+
+		if Row.Kind == "Missing" {
+			return Hosted::Stage::Cache::Output_State::Missing;
+		}
+
+		if Row.SHA256 != Each.Digest {
+			State = Hosted::Stage::Cache::Output_State::Changed;
+		}
+	}
+
+	State
+}
+
+/// SHA-256 of the process configuration relevant to stage outputs: the sorted
+/// `LAND_*` and `LandBuild*` environment variables plus the caller's explicit
+/// `(name, value)` configuration pairs.
+///
+/// Only a digest is recorded; no environment value is stored or printed.
+pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
+	let mut Parts:Vec<String> = Configuration
+		.iter()
+		.map(|(Name, Value)| format!("{Name}={Value}"))
+		.collect();
+
+	let mut Environment:Vec<(String, String)> = std::env::vars_os()
+		.filter_map(|(Name, Value)| {
+			let Name = Name.to_string_lossy().into_owned();
+
+			(Name.starts_with("LAND_") || Name.starts_with("LandBuild"))
+				.then(|| (Name, Value.to_string_lossy().into_owned()))
+		})
+		.collect();
+
+	Environment.sort();
+
+	for (Name, Value) in Environment {
+		Parts.push(format!("environment:{Name}={Value}"));
+	}
+
+	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+
+	Hosted::Stage::Digest_Parts(&Refs)
 }

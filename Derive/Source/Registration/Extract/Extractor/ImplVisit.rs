@@ -1,0 +1,31 @@
+//! # Derive::Registration::Extract::Extractor::ImplVisit: `Parse::Visit<Found> for Extractor` implementation
+//!
+//! ## Contract
+//!
+//! - `impl `Parse::Visit<Found> for Extractor``: walks each top-level statement
+//!   for service registrations.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Registration::Extract::Extractor`; the parent module
+//!   owns the shared contract.
+
+impl crate::Editor::Parse::Visit::Trait<Found> for Struct {
+	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
+		let mut Out = Found { Candidate:0, Records:Vec::new() };
+
+		for Each in &Program.body {
+			Statement(Each, &mut Out);
+		}
+
+		Ok(Out)
+	}
+}
+
+use Syntactic::TypeScript::Oxc::Ast::ast;
+
+use crate::Registration::Extract::{
+	Extractor::Struct,
+	Found::Struct as Found,
+	Walk::Statement::Fn as Statement,
+};

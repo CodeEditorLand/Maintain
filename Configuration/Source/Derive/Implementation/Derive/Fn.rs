@@ -2535,7 +2535,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Note:String::from(
 				"Services/Contract/Identity/Tier/SwallowRules converted to \
-				 tsrs/OXC; Services.d.ts regeneration follow-up remains.",
+				 tsrs/OXC.",
 			),
 		},
 		Completed {
@@ -2576,8 +2576,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Task:String::from("Water Emit tables/SurfaceTree conversion"),
 
 			Note:String::from(
-				"Water Emit tables/SurfaceTree converted to tsrs/OXC; \
-				 MainContext.ts regeneration follow-up remains.",
+				"Water Emit tables/SurfaceTree converted to tsrs/OXC.",
 			),
 		},
 		Completed {
@@ -2632,16 +2631,15 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Task:String::from("OXC output reconciliation"),
 
 			Note:String::from(
-				"OXC AST/codegen rendering restored; committed Services.d.ts \
-				 and MainContext.ts regeneration follow-ups documented.",
+				"OXC AST/codegen rendering restored.",
 			),
 		},
 		Completed {
 			Task:String::from("Codegen DTO"),
 
 			Note:String::from(
-				"Codegen DTO; 26 families / 207 names / 52 outputs; 22 Mapped \
-				 / 61 Pending / 26 Allow = 109 sites.",
+				"Codegen DTO; 26 families / 207 names / 52 outputs; 21 Mapped \
+				 / 61 Pending / 26 Allow = 108 sites.",
 			),
 		},
 		Completed {
@@ -2934,13 +2932,6 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				"tsrs naming: zero legacy compiler-name occurrences remain in \
 				 Element, Substrate and Documentation; the renderer/gate label \
 				 is tsrs.",
-			),
-			String::from(
-				"Committed-output regeneration follow-ups: Services.d.ts and \
-				 MainContext.ts still carry the pre-OXC layout; rerun Maintain \
-				 Codegen Services and Water Emit before comparing committed \
-				 bytes (Maintain and Water READMEs; Codegen/Generator/Services.rs and \
-				 Water/Emit/Source/Protocol/Cocoon.rs Limits).",
 			),
 			format!(
 				"Relay MethodTable {} entries; DispatchMatch parsed {} prefix \

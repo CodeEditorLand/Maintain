@@ -1,0 +1,70 @@
+//! # Derive::Editor::Lower::Operator::Intrinsic_: Lower one qualified intrinsic: `Math.max` or `Math.min`.
+//!
+//! ## Contract
+//!
+//! - `Fn`: Lower one qualified intrinsic: `Math.max` or `Math.min`.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Editor::Lower::Operator`; the parent module owns the
+//!   shared contract.
+
+/// Lower one qualified intrinsic: `Math.max` or `Math.min`.
+pub fn Fn(
+	Call:&ast::CallExpression<'_>,
+
+	Method:&str,
+
+	Scope:&Scope,
+) -> Result<Expression, Refusal> {
+	let Intrinsic = match Method {
+		"max" => {
+			crate::Editor::Project::Expression::Intrinsic::Enum::Max
+		},
+
+		"min" => {
+			crate::Editor::Project::Expression::Intrinsic::Enum::Min
+		},
+
+		Other => {
+			return Err(Refusal::New(format!(
+				"`Math.{Other}(..)` is outside the P0 vocabulary: only \
+				 `Math.max` is modelled"
+			)));
+		},
+	};
+
+	let Argument = Argument_(Call, Scope)?;
+
+	match Argument.len() == 2 {
+		true => Ok(crate::Editor::Project::Expression::Expression::Enum::Intrinsic { Argument, Intrinsic }),
+
+		false => {
+			Err(Refusal::New(format!(
+				"`Math.max(..)` takes two arguments in this vocabulary, not {}",
+
+				Argument.len()
+			)))
+		},
+	}
+}
+
+use Syntactic::TypeScript::Oxc::Ast::ast;
+
+use crate::Editor::{
+	Lower::{
+		Contract::{Refusal::Struct as Refusal, Scope::Struct as Scope},
+		Operator::Argument_::Fn as Argument_,
+	},
+	Project::{
+		Expression::{
+			Arithmetic::Enum as Arithmetic,
+			Comparison::Enum as Comparison,
+			Expression::Enum as Expression,
+			Instruction::Enum as Instruction,
+			Intrinsic::Enum as Intrinsic,
+			Logic::Enum as Logic,
+		},
+		Model::RecordField::Struct as RecordField,
+	},
+};

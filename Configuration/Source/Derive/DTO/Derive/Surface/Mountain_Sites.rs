@@ -16,6 +16,30 @@ pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 
 	let mut Sites = Vec::new();
 
+	let Ok(Derive) =
+		Hosted::Regex::Cache::Fn(r"(?s)#\[derive\(([^)]*)\)\]")
+	else {
+		return Sites;
+	};
+
+	let Ok(Serde) =
+		Hosted::Regex::Cache::Fn(r"\b(?:Serialize|Deserialize)\b")
+	else {
+		return Sites;
+	};
+
+	let Ok(Skip) = Hosted::Regex::Cache::Fn(
+		r"(?s)\A(?:\s+|//[^\n]*|/\*.*?\*/|#\[(?:[^\[\]]|\[[^\]]*\])*\])*",
+	) else {
+		return Sites;
+	};
+
+	let Ok(Item) = Hosted::Regex::Cache::Fn(
+		r"(?s)\A(?:pub(?:\([^)]*\))?\s+)?(struct|enum)\s+(\w+)",
+	) else {
+		return Sites;
+	};
+
 	for Entry in WalkDir::new(&Source_Root) {
 		let Ok(Entry) = Entry else {
 			continue;
@@ -69,34 +93,11 @@ pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 	Sites
 }
 
-/// The four static patterns, compiled once rather than per call.
-static Derive:LazyLock<Regex> = LazyLock::new(|| {
-	Regex::new(r"(?s)#\[derive\(([^)]*)\)\]").expect("static derive regex")
-});
-
-static Serde:LazyLock<Regex> = LazyLock::new(|| {
-	Regex::new(r"\b(?:Serialize|Deserialize)\b").expect("static serde regex")
-});
-
-static Skip:LazyLock<Regex> = LazyLock::new(|| {
-	Regex::new(
-		r"(?s)\A(?:\s+|//[^\n]*|/\*.*?\*/|#\[(?:[^\[\]]|\[[^\]]*\])*\])*",
-	)
-	.expect("static skip regex")
-});
-
-static Item:LazyLock<Regex> = LazyLock::new(|| {
-	Regex::new(r"(?s)\A(?:pub(?:\([^)]*\))?\s+)?(struct|enum)\s+(\w+)")
-		.expect("static item regex")
-});
-
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
-	sync::LazyLock,
 };
 
-use regex::Regex;
 use syn::{
 	Attribute,
 	Fields,

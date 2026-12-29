@@ -10,7 +10,7 @@
 //! - One leaf of `Derive::Transport::Extract::Record::ReverseExtractor`; the
 //!   parent module owns the shared contract.
 
-impl crate::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
+impl ::Derive::Editor::Parse::Visit::Trait<Vec<Reverse>> for Struct {
 	fn Fn(
 		&self,
 

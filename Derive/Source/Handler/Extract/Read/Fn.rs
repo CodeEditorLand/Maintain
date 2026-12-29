@@ -1,0 +1,32 @@
+//! # Derive::Handler::Extract::Read::Fn: Read every handler symbol in one Rust module, deriving ARRT wires from
+//!
+//! ## Contract
+//!
+//! - `Fn`: Read every handler symbol in one Rust module, deriving ARRT wires
+//!   from
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the
+//!   shared contract.
+
+/// Read every handler symbol in one Rust module, deriving ARRT wires from
+/// the module path alone.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse.
+pub fn Fn(
+	Text:&str,
+
+	Path:&str,
+) -> Result<Vec<crate::Handler::Project::Handler::Struct>, Vec<String>>
+{
+	Read(Text, Path, None)
+}
+
+use crate::Handler::{
+	Extract::Read::Read::Fn as Read,
+	Override,
+	Project::{Handler, Wire},
+};

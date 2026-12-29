@@ -155,6 +155,8 @@ pub mod Serve;
 
 pub mod ServiceGraph;
 
+pub mod Stage;
+
 pub mod StateAuthority;
 
 pub mod Template;

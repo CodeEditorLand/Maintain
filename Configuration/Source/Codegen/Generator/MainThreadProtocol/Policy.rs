@@ -448,24 +448,6 @@ pub static Authored:Type = Type {
 				Provenance:None,
 			},
 			WireOverride {
-				Key:"MainThreadStatusBarShape/$disposeEntry",
-
-				Wire:"$statusBar:dispose",
-
-				Reason:Override_Reason,
-
-				Provenance:None,
-			},
-			WireOverride {
-				Key:"MainThreadStatusBarShape/$setEntry",
-
-				Wire:"$statusBar:set",
-
-				Reason:Override_Reason,
-
-				Provenance:None,
-			},
-			WireOverride {
 				Key:"MainThreadTerminalServiceShape/$createTerminal",
 
 				Wire:"$terminal:create",

@@ -31,6 +31,11 @@ use super::Model::{InputDigest, Supplemental_Schema};
 /// Relative path of the knowledge store holding the typed contribution rows.
 pub const Contribution_Path:&str = "Target/Knowledge.redb";
 
+/// Canonical section input recorded in the certificate: the contribution
+/// fact rows, not the whole store file.
+pub const Contribution_Fact:&str =
+	"Target/Knowledge.redb#Upstream.Contribution";
+
 /// Relative path of the authored supplemental manifest.
 pub const Supplemental_Path:&str =
 	"Element/Mountain/Configuration/LanguageAssociations.json";
@@ -168,7 +173,7 @@ pub fn From_Facts(
 		Contributions,
 		Supplemental,
 		Inputs:vec![
-			Digest_Of(Contribution_Path, Contribution_Bytes),
+			Digest_Of(Contribution_Fact, Contribution_Bytes),
 			Digest_Of(Supplemental_Path, Supplemental_Text.as_bytes()),
 		],
 	})

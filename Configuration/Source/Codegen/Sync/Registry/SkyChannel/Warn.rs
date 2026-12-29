@@ -48,4 +48,4 @@ pub fn Fn(Found:&[Channel::Struct]) {
 	}
 }
 
-use crate::Derive::SkyChannel::Project::Channel;
+use ::Derive::SkyChannel::Project::Channel;

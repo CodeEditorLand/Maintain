@@ -110,16 +110,10 @@ fn Fn() {
 }
 
 use std::{collections::BTreeSet, path::PathBuf};
-
-use LibraryMaintain::{
-	Codegen::Sync::{
-		Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
-		Relative,
-		Walk,
-	},
-	Derive::{
-		Channel::Extract,
-		Handler::Extract as HandlerExtract,
-		SkyChannel::Extract as SkyChannelExtract,
-	},
-};
+use LibraryMaintain::Codegen::Sync::Registry::Channel as ChannelMirror;
+use LibraryMaintain::Codegen::Sync::Registry::SkyEvent as SkyEventMirror;
+use LibraryMaintain::Codegen::Sync::Relative;
+use LibraryMaintain::Codegen::Sync::Walk;
+use Derive::Channel::Extract;
+use Derive::Handler::Extract as HandlerExtract;
+use Derive::SkyChannel::Extract as SkyChannelExtract;

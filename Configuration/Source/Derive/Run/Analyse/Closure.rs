@@ -42,22 +42,11 @@ pub(crate) fn Fn(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
 }
 
 use bbtree::unsync::BBTreeSet;
-
-use crate::Derive::{
-	Editor::{
-		Extract,
-		Project::{
-			Contract::{
-				Fingerprint::Struct as Fingerprint,
-				SourceIdentity::Struct as SourceIdentity,
-				Span::Struct as Span,
-			},
-			Expression::{
-				Expression::Enum as Expression,
-				Instruction::Enum as Instruction,
-			},
-			Model::Type::Struct as Type,
-		},
-	},
-	Run::Analyse::Named::Fn as Named,
-};
+use ::Derive::Editor::Extract;
+use ::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
+use ::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
+use ::Derive::Editor::Project::Contract::Span::Struct as Span;
+use ::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use ::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use ::Derive::Editor::Project::Model::Type::Struct as Type;
+use crate::Derive::Run::Analyse::Named::Fn as Named;

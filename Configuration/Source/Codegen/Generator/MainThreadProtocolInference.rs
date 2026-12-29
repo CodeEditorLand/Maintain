@@ -858,9 +858,11 @@ pub fn DeriveAmbiguousNames(
 }
 
 /// Read the SCM surface selection from policy. The selection stays authored
-/// because Mountain's `$scm:` vocabulary also accepts `$scm:onDidChange` for
-/// decorations, so literal presence alone cannot distinguish SCM shapes from
-/// other shapes sharing a bare method name.
+/// because `$scm:<bare>` is the shared relay wire convention for the SCM and
+/// QuickDiff surfaces (Cocoon's `RelayMethod` fallback emits it and Wind's
+/// `ChannelRouteMap` routes the `$scm:` prefix), so every `$` method of a
+/// listed shape is relayed as `$scm:<bare>` regardless of which Mountain
+/// handler currently names that wire.
 pub fn DeriveSCMSurfaces(Policy:&ProtocolPolicy::Type) -> BTreeSet<String> {
 	Policy
 		.WireDerivation
@@ -1520,15 +1522,10 @@ pub fn InferWithIndex(
 		}
 
 		if !Upstream.values().any(|(Candidate, Method, _)| {
-			Candidate == Shape
-				&& Method.starts_with('$')
-				&& Index.Literals.contains_key(&format!(
-					"$scm:{}",
-					Method.strip_prefix('$').unwrap_or(Method)
-				))
+			Candidate == Shape && Method.starts_with('$')
 		}) {
 			Result.Errors.push(format!(
-				"SCMSurfaces.{Shape}: stale shape; no Mountain customer accepts a $scm:<bare> wire for its methods"
+				"SCMSurfaces.{Shape}: stale shape; no upstream `$` method is relayed as a $scm:<bare> wire"
 			));
 		}
 	}

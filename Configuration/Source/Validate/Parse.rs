@@ -282,7 +282,8 @@ pub struct Resolve_Flags {
 /// Flags read from the `define: { ... }` object of `astro.config.ts`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Sky_Define_Flags {
-	/// `...ResolveDefines(process.env)` spread appears.
+	/// `...ResolveDefines(<build environment>)` spread appears, where the
+	/// environment is `process.env` or the shared `ReadEnvironment()` owner.
 	pub Spreads_Resolve:bool,
 
 	/// `__LAND_ROUTE__: JSON.stringify(BakedRoute)` appears.
@@ -301,7 +302,8 @@ pub struct Sky_Define_Flags {
 /// Flags read from the whole `astro.config.ts`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Sky_Baked_Flags {
-	/// `BakedRoute = ResolveRoute(process.env)` appears.
+	/// `BakedRoute = ResolveRoute(<build environment>)` appears, where the
+	/// environment is `process.env` or the shared `ReadEnvironment()` owner.
 	pub Baked_Route:bool,
 
 	/// `BakedRoute.Tiers["Shim"] ?? "None"` appears in the shim initialiser.
@@ -1107,7 +1109,7 @@ pub fn Extract_Rust_Define_Table(
 
 	Path:&str,
 ) -> Result<Vec<Define_Row>, String> {
-	let Rows = crate::Derive::Define::Extract::Fn::Fn(Source, Path)
+	let Rows = ::Derive::Define::Extract::Fn::Fn(Source, Path)
 		.map_err(|Each| Each.join("; "))?;
 
 	Ok(Rows
@@ -1589,6 +1591,45 @@ fn Argument_Is_Process_Env(Arg:&Argument<'_>) -> bool {
 
 		Argument::ParenthesizedExpression(Paren) => {
 			Is_Process_Env(&Paren.expression)
+		},
+
+		_ => false,
+	}
+}
+
+/// Whether `Arg` is the build environment: the raw `process.env` expression
+/// or the shared generated `ReadEnvironment()` owner (Common's
+/// `EnvironmentRegistry` projection), which is the sanctioned build-time
+/// environment reader.
+fn Argument_Is_Environment_Owner(Arg:&Argument<'_>) -> bool {
+	if Argument_Is_Process_Env(Arg) {
+		return true;
+	}
+
+	match Arg {
+		Argument::CallExpression(Call) => {
+			Is_Ident(&Call.callee, "ReadEnvironment")
+				&& Call.arguments.is_empty()
+		},
+
+		Argument::ParenthesizedExpression(Paren) => {
+			Is_Environment_Owner(&Paren.expression)
+		},
+
+		_ => false,
+	}
+}
+
+/// Whether `Expr` is a call to the shared `ReadEnvironment()` owner.
+fn Is_Environment_Owner(Expr:&Expression<'_>) -> bool {
+	match Expr {
+		Expression::CallExpression(Call) => {
+			Is_Ident(&Call.callee, "ReadEnvironment")
+				&& Call.arguments.is_empty()
+		},
+
+		Expression::ParenthesizedExpression(Paren) => {
+			Is_Environment_Owner(&Paren.expression)
 		},
 
 		_ => false,
@@ -2520,14 +2561,12 @@ impl<'a> Visit<'a> for Define_Block_Visitor {
 	fn visit_spread_element(&mut self, It:&SpreadElement<'a>) {
 		if let Expression::CallExpression(Call) = &It.argument {
 			if Is_Ident(&Call.callee, "ResolveDefines") {
-				if let Some(Argument::StaticMemberExpression(Member)) =
-					Call.arguments.first()
+				if Call
+					.arguments
+					.first()
+					.is_some_and(Argument_Is_Environment_Owner)
 				{
-					if Member.property.name.as_str() == "env"
-						&& Is_Ident(&Member.object, "process")
-					{
-						self.Flags.Spreads_Resolve = true;
-					}
+					self.Flags.Spreads_Resolve = true;
 				}
 			}
 		}
@@ -2669,7 +2708,7 @@ impl<'a> Visit<'a> for Baked_Visitor {
 							&& Call
 								.arguments
 								.first()
-								.is_some_and(Argument_Is_Process_Env)
+								.is_some_and(Argument_Is_Environment_Owner)
 						{
 							self.Flags.Baked_Route = true;
 						}

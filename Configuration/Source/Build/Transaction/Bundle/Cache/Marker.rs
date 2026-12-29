@@ -161,7 +161,40 @@ pub(crate) fn Write(
 
 	let Recorded = Manager.Write(&Key, Marker).is_ok();
 
-	(Recorded, Manager.Collect_Keeping(&Key).Temps_Removed)
+	(
+		Recorded,
+		Manager.Collect_Keeping(&Key).Temps_Removed
+			+ Sweep_Hosted_Temps(Dir, Grace),
+	)
+}
+
+/// Remove stale sibling temporaries left by
+/// `Hosted::File::WriteAtomicBytes` in `Dir` and `Dir/blobs`.
+fn Sweep_Hosted_Temps(Dir:&std::path::Path, Grace:std::time::Duration) -> u64 {
+	let mut Removed = 0u64;
+
+	for Each in [Dir.to_path_buf(), Dir.join("blobs")] {
+		let Ok(Entries) = std::fs::read_dir(&Each) else {
+			continue;
+		};
+
+		for Entry in Entries.flatten() {
+			let Name = Entry.file_name();
+
+			if !Hosted::File::WriteAtomicBytes::Is_Temp(&Name.to_string_lossy())
+			{
+				continue;
+			}
+
+			if Older_Than(&Entry.path(), Grace)
+				&& std::fs::remove_file(Entry.path()).is_ok()
+			{
+				Removed += 1;
+			}
+		}
+	}
+
+	Removed
 }
 
 /// Take an advisory lease on `Fingerprint`'s slot for the duration of one
@@ -259,6 +292,8 @@ pub(crate) fn Collect(
 			}
 		}
 	}
+
+	Removed += Sweep_Hosted_Temps(Dir, Grace);
 
 	Removed
 }

@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Pure unit tests: the declared matrix has no coverage finding; a row with
-//!   no gate, test or probe fails with `InvariantWithoutCheck`; a probe with no
-//!   negative control fails with `ProbeWithoutNegativeControl`; a probe with a
-//!   negative control passes; every registered validator and packaged scenario
-//!   is mapped; Markdown rendering is deterministic; gaps are typed and not
-//!   claimed as covered rows.
+//! - Pure unit tests: a row with no gate, test or probe fails with
+//!   `InvariantWithoutCheck`; a probe with no negative control fails with
+//!   `ProbeWithoutNegativeControl`; a probe with a negative control passes;
+//!   Markdown rendering is deterministic; gaps are typed and not claimed as
+//!   covered rows. Live-tree coverage (declared rows, every registered
+//!   validator, every packaged scenario) is proved by
+//!   `VerificationMatrix::Gate::Check` inside `Gate::Fn`.
 //! - `MUST NOT` write to the repository or execute a packaged probe.
 
 const NO_GATES:&[Gate_Reference] = &[];
@@ -44,32 +45,6 @@ fn Empty_Row(ID:&'static str) -> Row {
 
 		Negative_Controls:NO_CONTROLS,
 	}
-}
-
-#[test]
-fn Every_Declared_Row_Has_A_Check() {
-	let Matrix = Evaluate::Derive(Registry::Rows(), Registry::Gaps());
-
-	assert!(
-		Matrix.Findings.is_empty(),
-		"declared matrix findings: {:?}",
-		Matrix.Findings
-	);
-
-	assert!(
-		Matrix.Coverage.Total_Rows >= 40,
-		"matrix rows: {}",
-		Matrix.Coverage.Total_Rows
-	);
-
-	assert!(
-		Matrix.Coverage.Rows_With_Structural_Gate > 0
-			&& Matrix.Coverage.Rows_With_Unit_Test > 0
-			&& Matrix.Coverage.Rows_With_Vitest_Test > 0
-			&& Matrix.Coverage.Rows_With_Probe > 0,
-		"matrix must cover every verification column: {}",
-		Matrix.Coverage.Summary()
-	);
 }
 
 #[test]
@@ -196,58 +171,6 @@ fn Probe_With_Negative_Control_Passes() {
 	assert_eq!(Matrix.Coverage.Probes_With_Negative_Control, 1);
 
 	assert_eq!(Matrix.Coverage.Rows_With_Negative_Control, 1);
-}
-
-#[test]
-fn Registry_Maps_Every_Registered_Validator() {
-	let Mapped:BTreeSet<&str> = Registry::Rows()
-		.iter()
-		.flat_map(|Row| Row.Structural_Gates.iter())
-		.filter(|Gate| Gate.Kind == Gate_Kind::Validator)
-		.map(|Gate| Gate.Name)
-		.collect();
-
-	for Validator in crate::Registry::Validators() {
-		assert!(
-			Mapped.contains(Validator.Name),
-			"registered validator `{}` is not mapped by the verification matrix",
-			Validator.Name
-		);
-	}
-
-	assert!(
-		Mapped.contains("verification-matrix"),
-		"the matrix validator must map itself"
-	);
-}
-
-#[test]
-fn Registry_Maps_Every_Packaged_Scenario() {
-	let Probed:BTreeSet<&str> = Registry::Rows()
-		.iter()
-		.flat_map(|Row| Row.Packaged_Probes.iter())
-		.map(|Probe| Probe.Scenario)
-		.collect();
-
-	for ID in crate::Test::Scenario::Builtin::Identifiers() {
-		if ID == "runner-selftest" || ID == "runner-negative-control" {
-			continue;
-		}
-
-		assert!(
-			Probed.contains(ID),
-			"built-in scenario `{ID}` is not mapped as a packaged probe"
-		);
-	}
-
-	assert!(
-		Registry::Rows()
-			.iter()
-			.flat_map(|Row| Row.Packaged_Probes.iter())
-			.flat_map(|Probe| Probe.Negative_Controls.iter())
-			.any(|Control| Control.Reference == "runner-negative-control"),
-		"runner-negative-control must be referenced"
-	);
 }
 
 #[test]
@@ -409,7 +332,6 @@ use super::{
 		Evidence_Reference,
 		Finding_Kind,
 		Gap,
-		Gate_Kind,
 		Gate_Reference,
 		Invariant_Kind,
 		Negative_Control,

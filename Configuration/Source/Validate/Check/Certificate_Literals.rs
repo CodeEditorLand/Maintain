@@ -26,10 +26,20 @@
 //! - Only certificate construction and direct certificate JSON rendering are
 //!   gated; generator-specific `Metadata` and `Inputs`/`Outputs` assembly stay
 //!   with each generator.
+//! - This validator's own file is excluded from the scan: its lexical tokens
+//!   and negative-control tests name the literal builders but never construct
+//!   a certificate.
+
+/// This validator's own source. Its lexical tokens and negative-control tests
+/// name the literal builders without constructing a certificate, so the
+/// machinery file is not a consumer and is excluded from the scan.
+const Self_Path:&str =
+	"Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs";
 
 /// First-party Rust source roots scanned for literal certificate builders.
 const Roots:&[&str] = &[
 	"Element/Maintain/Configuration/Source",
+	"Element/Maintain/Derive/Source",
 	"Element/Rest/Configuration/Source",
 	"Element/Common/Configuration/Source",
 	"Element/Exchange/Configuration/Source",
@@ -78,6 +88,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	for Base in Roots {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
+
+			if Relative == Self_Path {
+				continue;
+			}
 
 			let Text = match std::fs::read_to_string(&File) {
 				Ok(Text) => Text,

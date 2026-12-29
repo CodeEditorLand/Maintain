@@ -28,7 +28,7 @@ pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
 
 			Values,
 
-			Provenance:"Maintain.Implementation@Land.ImplementationState/1"
+			Provenance:"Maintain.Derive.Implementation@Land.ImplementationState/1"
 				.to_string(),
 
 			Source_Digest:String::new(),
@@ -239,25 +239,172 @@ pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
 ///
 /// Returns `Err` when the derivation fails or the store refuses the rows.
 pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
-	let Ledger = super::Fn::Fn(LandRoot, InFlight)?;
+	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
+		Hosted::Stage::Measure(|| {
+			let Ledger = match super::Fn::Fn(LandRoot, InFlight) {
+				Ok(Ledger) => Ledger,
 
-	let Store_Path =
-		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+				Err(Why) => {
+					return (
+						Err(Why),
+						Hosted::Stage::Cache_Status::Miss,
+						Hosted::Stage::Why_Rebuilt::Unknown,
+						None,
+						None,
+					);
+				},
+			};
 
-	if let Some(Parent) = Store_Path.parent() {
-		std::fs::create_dir_all(Parent).map_err(|Why| {
-			format!(
-				"implementation: cannot create store directory `{}`: {Why}",
-				Parent.display()
+			let Rows = Fn(&Ledger);
+
+			let Sources = serde_json::to_string(&Ledger.Sources).unwrap_or_default();
+
+			let In_Flight = serde_json::to_string(InFlight).unwrap_or_default();
+
+			let Input_Digest = Hosted::Stage::Digest_Parts(&[
+				"land.implementation-publish/1",
+				Sources.as_str(),
+				In_Flight.as_str(),
+			]);
+
+			let Identity = Hosted::Stage::Cache::Identity::New(
+				"maintain-implementation",
+				"publish",
+				&format!("Maintain.Implementation@{}", Ledger.Schema),
 			)
-		})?;
-	}
+			.With_Input(&Input_Digest)
+			.With_Configuration(
+				&crate::Provenance::Digest::Configuration_Digest(&[
+					("stage", "maintain-implementation-publish"),
+					(
+						"section",
+						"Target/Knowledge.redb#DerivedImplementationState",
+					),
+				]),
+			);
 
-	Store::Derived::Replace::Fn(
-		&Store_Path,
-		Store::Derived::Kind::Enum::ImplementationState,
-		&Fn(&Ledger),
-	)
+			let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
+
+			let Decision = Hosted::Stage::Cache::Probe(
+				&Manager,
+				&Identity,
+				|Outputs| {
+					crate::Provenance::Digest::Declared_Outputs_Current(
+						LandRoot, Outputs,
+					)
+				},
+			);
+
+			if let Hosted::Stage::Cache::Probe::Hit(Marker) = &Decision {
+				return (
+					Ok(0),
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					Some(Input_Digest),
+					Some(Marker.Output_Digest.clone()),
+				);
+			}
+
+			let (Cache, Why) = (Decision.Cache(), Decision.Why());
+
+			let Store_Path = LandRoot
+				.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+			if let Some(Parent) = Store_Path.parent() {
+				if let Err(Why) = std::fs::create_dir_all(Parent) {
+					return (
+						Err(format!(
+							"implementation: cannot create store directory `{}`: {Why}",
+							Parent.display()
+						)),
+						Cache,
+						Hosted::Stage::Why_Rebuilt::Unknown,
+						Some(Input_Digest),
+						None,
+					);
+				}
+			}
+
+			let Outcome = Store::Derived::Replace::Fn(
+				&Store_Path,
+				Store::Derived::Kind::Enum::ImplementationState,
+				&Rows,
+			);
+
+			let mut Output_Digest = None;
+
+			if Outcome.is_ok() {
+				let Outputs =
+					crate::Provenance::Digest::Declared_Outputs(
+						LandRoot,
+						&["Target/Knowledge.redb#DerivedImplementationState"],
+					);
+
+				let Parts:Vec<String> = Outputs
+					.iter()
+					.map(|Each| format!("{}\t{}", Each.At, Each.Digest))
+					.collect();
+
+				let Refs:Vec<&str> =
+					Parts.iter().map(String::as_str).collect();
+
+				let Digest = Hosted::Stage::Digest_Parts(&Refs);
+
+				let Marker = Hosted::Stage::Cache::Marker::New(
+					"Maintain.Implementation",
+					&Identity,
+					&Digest,
+					Outputs,
+				);
+
+				let _ =
+					Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker);
+
+				Output_Digest = Some(Digest);
+			}
+
+			(Outcome, Cache, Why, Some(Input_Digest), Output_Digest)
+		});
+
+	let Detail = match &Outcome {
+		Ok(Rows) => {
+			let mut Detail =
+				Hosted::Stage::Detail::New(Cache, Why).With_Changed(*Rows > 0);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			if let Some(Digest) = Output_Digest {
+				Detail = Detail.With_Output(Digest);
+			}
+
+			Detail
+		},
+
+		Err(_) => {
+			let mut Detail = Hosted::Stage::Detail::New(
+				Cache,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			Detail
+		},
+	};
+
+	crate::Stage::Record(
+		"Maintain.Implementation",
+		"Element/Maintain/Configuration/Source/Derive/Implementation/Derive/Rows.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
 }
 
 fn Column(

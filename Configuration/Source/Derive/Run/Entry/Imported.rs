@@ -29,7 +29,7 @@ pub(crate) fn Fn(
 	let mut Out:Vec<String> = Vec::new();
 
 	for Each in
-		crate::Derive::Editor::Extract::Import::Read::Fn(Text, &Identity)
+		::Derive::Editor::Extract::Import::Read::Fn(Text, &Identity)
 			.map_err(|Errors| {
 				crate::Runtime::Error::Enum::Refused(format!(
 					"Derive: {Identity} did not parse:\n{}",
@@ -59,7 +59,7 @@ pub(crate) fn Fn(
 
 		let Relative = Record(LandRoot, &File);
 
-		match crate::Derive::Editor::Extract::Import::Has::Fn(
+		match ::Derive::Editor::Extract::Import::Has::Fn(
 			&Declared, &Relative, &Each.Name,
 		)
 		.map_err(|Errors| {
@@ -78,22 +78,11 @@ pub(crate) fn Fn(
 }
 
 use std::path::{Path, PathBuf};
-
-use crate::Derive::{
-	Editor::{
-		Extract,
-		Project::{
-			Contract::{
-				Fingerprint::Struct as Fingerprint,
-				SourceIdentity::Struct as SourceIdentity,
-				Span::Struct as Span,
-			},
-			Expression::{
-				Expression::Enum as Expression,
-				Instruction::Enum as Instruction,
-			},
-			Model::Type::Struct as Type,
-		},
-	},
-	Run::Entry::Record::Fn as Record,
-};
+use ::Derive::Editor::Extract;
+use ::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
+use ::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
+use ::Derive::Editor::Project::Contract::Span::Struct as Span;
+use ::Derive::Editor::Project::Expression::Expression::Enum as Expression;
+use ::Derive::Editor::Project::Expression::Instruction::Enum as Instruction;
+use ::Derive::Editor::Project::Model::Type::Struct as Type;
+use crate::Derive::Run::Entry::Record::Fn as Record;

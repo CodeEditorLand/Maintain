@@ -16,15 +16,15 @@
 
 /// Render the channel route metadata mirror as TypeScript.
 pub fn Fn(
-	Aliases:&[crate::Derive::Channel::Project::Alias::Struct],
+	Aliases:&[::Derive::Channel::Project::Alias::Struct],
 
-	Predicates:&[crate::Derive::Channel::Project::Predicate::Struct],
+	Predicates:&[::Derive::Channel::Project::Predicate::Struct],
 
-	Tiers:&[crate::Derive::Channel::Project::Tier::Struct],
+	Tiers:&[::Derive::Channel::Project::Tier::Struct],
 
-	Swallows:&[crate::Derive::Channel::Project::Swallow::Struct],
+	Swallows:&[::Derive::Channel::Project::Swallow::Struct],
 ) -> Type<String> {
-	let mut SortedAliases:Vec<&crate::Derive::Channel::Project::Alias::Struct> =
+	let mut SortedAliases:Vec<&::Derive::Channel::Project::Alias::Struct> =
 		Aliases.iter().collect();
 
 	SortedAliases.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));
@@ -35,7 +35,7 @@ pub fn Fn(
 		.collect();
 
 	let mut SortedPredicates:Vec<
-		&crate::Derive::Channel::Project::Predicate::Struct,
+		&::Derive::Channel::Project::Predicate::Struct,
 	> = Predicates.iter().collect();
 
 	SortedPredicates.sort_by(|Left, Right| Left.Prefix.cmp(&Right.Prefix));
@@ -45,7 +45,7 @@ pub fn Fn(
 		.map(|Each| Value::String(Each.Prefix.clone()))
 		.collect();
 
-	let mut SortedTiers:Vec<&crate::Derive::Channel::Project::Tier::Struct> =
+	let mut SortedTiers:Vec<&::Derive::Channel::Project::Tier::Struct> =
 		Tiers.iter().collect();
 
 	SortedTiers.sort_by(|Left, Right| Left.Prefix.cmp(&Right.Prefix));
@@ -58,7 +58,7 @@ pub fn Fn(
 		.collect();
 
 	let mut SortedSwallows:Vec<
-		&crate::Derive::Channel::Project::Swallow::Struct,
+		&::Derive::Channel::Project::Swallow::Struct,
 	> = Swallows.iter().collect();
 
 	SortedSwallows.sort_by(|Left, Right| Left.Channel.cmp(&Right.Channel));

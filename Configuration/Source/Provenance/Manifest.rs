@@ -483,7 +483,11 @@ pub fn Write(Root:&Path, Manifest:&Manifest) -> Result<bool, String> {
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let New = Rows(Manifest);
+	let mut New = Rows(Manifest);
+
+	// `Derived::Read` returns rows sorted by key; sort the fresh rows the same
+	// way so the changed answer compares equal on an unchanged manifest.
+	New.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
 
 	let Previous = match Store_Path.is_file() {
 		true => {

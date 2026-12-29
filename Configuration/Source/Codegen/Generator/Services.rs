@@ -48,11 +48,6 @@
 //!   row.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
-//! - The committed `Services.d.ts` predates the OXC `Module` codegen format:
-//!   `Codegen_DryRun_Unchanged` compares it with the renderer at check time,
-//!   and a `Maintain Codegen Services` run is the regeneration follow-up
-//!   (interface members collapse to one line, object type literals expand to
-//!   one member per line, blank lines and trailing commas drop).
 //!
 //! Because: the service bag is a projection of the authored manifest plus the
 //! Rest fact tree, so the generator, the parity gate and `Codegen --Check`

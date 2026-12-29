@@ -1,91 +1,177 @@
-//! # Codegen::Output::Transport::Rust::Channel: render one channel as a compact Rust struct literal
+//! # Codegen::Output::Transport::Rust::Channel: pack the manifest channels into column tokens
 //!
 //! ## Contract
 //!
-//! - `Fn(Row:&Channel) -> TokenStream`: render one channel as a compact
-//!   borrowed struct literal through `quote!`, spelling the `Wire` and `Kind`
-//!   variants from `AsStr`/`Debug` and the compact reference structs with
-//!   `&'static str` literals.
+//! - `Fn(Rows:&[Channel]) -> super::Table::Struct`: intern every channel
+//!   string into the shared pool and emit one `&[...]` column token list per
+//!   `Common::Transport::Manifest::Entry::Compact::Columns::Channel::Struct`
+//!   field, in field order: `ID`, `Wire`, `NumericID`, `Kind`, `MethodStart`,
+//!   `Methods`, `EventStart`, `Events`, `ProxyID`, `ProxyInterface`,
+//!   `HandlerWire`, `HandlerModule` and `HandlerFunction`.
+//! - `MUST` spell the vocabulary variants from `Rust()`/`Debug`, flatten every
+//!   row's `Methods` and `Events` behind prefix sums, and map an absent proxy
+//!   or handler to index 0.
 //!
 //! ## Limits
 //!
-//! - Does not validate the row; the model was validated before rendering.
+//! - Does not validate the rows; the model was validated before rendering.
 
-/// Render one channel as a compact Rust struct literal.
-pub fn Fn(Row:&Channel) -> TokenStream {
-	let Proxy = match &Row.Proxy {
-		Some(Value) => {
-			let ID = &Value.ID;
+/// Pack every manifest channel into column tokens.
+pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {
+	let mut Table = super::Table::Struct::New();
 
-			let Interface = &Value.Interface;
+	let ID:Vec<TokenStream> =
+		Rows.iter().map(|Row| Table.Index(Row.ID.AsStr())).collect();
 
-			quote! {
-				Some(CompactProxy {
-					ID: #ID,
+	Table.Column("ID", ID);
 
-					Interface: #Interface,
-				})
-			}
-		},
+	let Wire:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Variant = format_ident!("{}", Row.Wire.Rust());
 
-		None => quote! { None },
-	};
+			quote! { Wire::#Variant }
+		})
+		.collect();
 
-	let Handler = match &Row.Handler {
-		Some(Value) => {
-			let Wire = &Value.Wire;
+	Table.Column("Wire", Wire);
 
-			let Module = &Value.Module;
+	let NumericID:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Literal = Literal::u32_unsuffixed(Row.NumericID);
 
-			let Function = &Value.Function;
+			quote! { #Literal }
+		})
+		.collect();
 
-			quote! {
-				Some(CompactHandler {
-					Wire: #Wire,
+	Table.Column("NumericID", NumericID);
 
-					Module: #Module,
+	let Kind:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| {
+			let Variant = format_ident!("{}", format!("{:?}", Row.Kind));
 
-					Function: #Function,
-				})
-			}
-		},
+			quote! { ChannelKind::#Variant }
+		})
+		.collect();
 
-		None => quote! { None },
-	};
+	Table.Column("Kind", Kind);
 
-	let ID = Row.ID.AsStr();
+	let mut MethodStart:Vec<TokenStream> = Vec::with_capacity(Rows.len() + 1);
 
-	let Wire = format_ident!("{}", Row.Wire.Rust());
+	let Zero = Literal::u16_unsuffixed(0);
 
-	let NumericID = Row.NumericID;
+	MethodStart.push(quote! { #Zero });
 
-	let Kind = format_ident!("{}", format!("{:?}", Row.Kind));
+	let mut Methods:Vec<TokenStream> = Vec::new();
 
-	let Methods = super::Names::Fn(&Row.Methods);
+	let mut MethodOffset:usize = 0;
 
-	let Events = super::Names::Fn(&Row.Events);
+	for Row in Rows {
+		for Name in &Row.Methods {
+			Methods.push(Table.Index(Name));
 
-	quote! {
-		CompactChannel {
-			ID: #ID,
-
-			Wire: Wire::#Wire,
-
-			NumericID: #NumericID,
-
-			Kind: ChannelKind::#Kind,
-
-			Methods: #Methods,
-
-			Events: #Events,
-
-			Proxy: #Proxy,
-
-			Handler: #Handler,
+			MethodOffset += 1;
 		}
+
+		let Literal =
+			Literal::u16_unsuffixed(u16::try_from(MethodOffset).unwrap_or_else(|_| {
+				panic!("transport manifest channel methods exceed u16::MAX entries")
+			}));
+
+		MethodStart.push(quote! { #Literal });
 	}
+
+	Table.Column("MethodStart", MethodStart);
+
+	Table.Column("Methods", Methods);
+
+	let mut EventStart:Vec<TokenStream> = Vec::with_capacity(Rows.len() + 1);
+
+	EventStart.push(quote! { #Zero });
+
+	let mut Events:Vec<TokenStream> = Vec::new();
+
+	let mut EventOffset:usize = 0;
+
+	for Row in Rows {
+		for Name in &Row.Events {
+			Events.push(Table.Index(Name));
+
+			EventOffset += 1;
+		}
+
+		let Literal =
+			Literal::u16_unsuffixed(u16::try_from(EventOffset).unwrap_or_else(|_| {
+				panic!("transport manifest channel events exceed u16::MAX entries")
+			}));
+
+		EventStart.push(quote! { #Literal });
+	}
+
+	Table.Column("EventStart", EventStart);
+
+	Table.Column("Events", Events);
+
+	let ProxyID:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match &Row.Proxy {
+			Some(Value) => Table.Index(&Value.ID),
+
+			None => Table.OptionalIndex(None),
+		})
+		.collect();
+
+	Table.Column("ProxyID", ProxyID);
+
+	let ProxyInterface:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match &Row.Proxy {
+			Some(Value) => Table.Index(&Value.Interface),
+
+			None => Table.OptionalIndex(None),
+		})
+		.collect();
+
+	Table.Column("ProxyInterface", ProxyInterface);
+
+	let HandlerWire:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match &Row.Handler {
+			Some(Value) => Table.Index(&Value.Wire),
+
+			None => Table.OptionalIndex(None),
+		})
+		.collect();
+
+	Table.Column("HandlerWire", HandlerWire);
+
+	let HandlerModule:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match &Row.Handler {
+			Some(Value) => Table.Index(&Value.Module),
+
+			None => Table.OptionalIndex(None),
+		})
+		.collect();
+
+	Table.Column("HandlerModule", HandlerModule);
+
+	let HandlerFunction:Vec<TokenStream> = Rows
+		.iter()
+		.map(|Row| match &Row.Handler {
+			Some(Value) => Table.Index(&Value.Function),
+
+			None => Table.OptionalIndex(None),
+		})
+		.collect();
+
+	Table.Column("HandlerFunction", HandlerFunction);
+
+	Table
 }
 
 use Common::Transport::Manifest::Entry::Channel;
-use proc_macro2::TokenStream;
+use proc_macro2::{Literal, TokenStream};
 use quote::{format_ident, quote};

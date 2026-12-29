@@ -68,6 +68,33 @@ pub struct Outcome {
 /// In-process serialization of ensure calls.
 static SERIAL:Mutex<()> = Mutex::new(());
 
+thread_local! {
+	static ENSURE_DEPTH:std::cell::Cell<u32> = std::cell::Cell::new(0);
+}
+
+/// Reentrancy guard for the explicit freshness-check telemetry record.
+struct Ensure_Guard;
+
+impl Ensure_Guard {
+	fn Enter() -> Self {
+		ENSURE_DEPTH.with(|Depth| {
+			Depth.set(Depth.get().saturating_add(1));
+		});
+
+		Ensure_Guard
+	}
+}
+
+impl Drop for Ensure_Guard {
+	fn drop(&mut self) {
+		ENSURE_DEPTH.with(|Depth| {
+			Depth.set(Depth.get().saturating_sub(1));
+		});
+	}
+}
+
+fn In_Ensure() -> bool { ENSURE_DEPTH.with(|Depth| Depth.get() > 0) }
+
 /// Lock wait before refusing.
 const Lock_Wait:Duration = Duration::from_secs(1800);
 
@@ -121,6 +148,60 @@ pub(crate) fn Effective_Mode() -> String {
 /// Returns the freshness summary and the regeneration instruction when any
 /// problem is present.
 pub fn Check(Root:&Path) -> Result<Outcome, String> {
+	let (Outcome, Measured) = Hosted::Stage::Measure(|| Check_Inner(Root));
+
+	if !In_Ensure() {
+		let (Input_Digest, Output_Digest) = Snapshot_Digests(Root);
+
+		let Detail = match &Outcome {
+			Ok(_) => {
+				let mut Detail = Hosted::Stage::Detail::New(
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+				);
+
+				if let Some(Digest) = Input_Digest {
+					Detail = Detail.With_Input(Digest);
+				}
+
+				if let Some(Digest) = Output_Digest {
+					Detail = Detail.With_Output(Digest);
+				}
+
+				Detail
+			},
+
+			Err(_) => {
+				let mut Detail = Hosted::Stage::Detail::New(
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Unknown,
+				)
+				.With_Success(false);
+
+				if let Some(Digest) = Input_Digest {
+					Detail = Detail.With_Input(Digest);
+				}
+
+				if let Some(Digest) = Output_Digest {
+					Detail = Detail.With_Output(Digest);
+				}
+
+				Detail
+			},
+		};
+
+		crate::Stage::Record(
+			"Rest.Facts.Check",
+			"Element/Maintain/Configuration/Source/Facts/Ensure.rs",
+			Measured,
+			Detail,
+		);
+	}
+
+	Outcome
+}
+
+fn Check_Inner(Root:&Path) -> Result<Outcome, String> {
 	let Report = crate::Facts::Check::Fn(Root, true);
 
 	if Report.Fresh {
@@ -191,6 +272,131 @@ pub(crate) fn Auto_Cancellable(
 }
 
 fn Auto_With_Cancel(
+	Root:&Path,
+
+	Requested_Mode:&str,
+
+	Cancel:Option<&AtomicBool>,
+) -> Result<Outcome, String> {
+	let Mode = Requested_Mode.to_string();
+
+	let (Outcome, Measured) = Hosted::Stage::Measure(|| {
+		let _Guard = Ensure_Guard::Enter();
+
+		Auto_With_Cancel_Inner(Root, &Mode, Cancel)
+	});
+
+	let Should_Record = Mode != "auto"
+		|| matches!(&Outcome, Ok(Result) if Result.Regenerated)
+		|| Outcome.is_err();
+
+	if Should_Record {
+		let (Input_Digest, Output_Digest) = Snapshot_Digests(Root);
+
+		let Detail = match &Outcome {
+			Ok(Result) => {
+				let (Cache, Why) =
+					match (Mode.as_str(), Result.Regenerated) {
+						("off", _) => (
+							Hosted::Stage::Cache_Status::Skip,
+							Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+						),
+
+						("check", _) => (
+							Hosted::Stage::Cache_Status::Hit,
+							Hosted::Stage::Why_Rebuilt::Current,
+						),
+
+						(_, true) => (
+							Hosted::Stage::Cache_Status::Miss,
+							Hosted::Stage::Why_Rebuilt::Input_Changed,
+						),
+
+						(_, false) => (
+							Hosted::Stage::Cache_Status::Hit,
+							Hosted::Stage::Why_Rebuilt::Current,
+						),
+					};
+
+				let mut Detail = Hosted::Stage::Detail::New(Cache, Why)
+					.With_Changed(Result.Regenerated);
+
+				if let Some(Digest) = Input_Digest {
+					Detail = Detail.With_Input(Digest);
+				}
+
+				if let Some(Digest) = Output_Digest {
+					Detail = Detail.With_Output(Digest);
+				}
+
+				Detail
+			},
+
+			Err(_) => {
+				let mut Detail = Hosted::Stage::Detail::New(
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Unknown,
+				)
+				.With_Success(false);
+
+				if let Some(Digest) = Input_Digest {
+					Detail = Detail.With_Input(Digest);
+				}
+
+				if let Some(Digest) = Output_Digest {
+					Detail = Detail.With_Output(Digest);
+				}
+
+				Detail
+			},
+		};
+
+		crate::Stage::Record(
+			"Rest.Facts",
+			"Element/Maintain/Configuration/Source/Facts/Ensure.rs",
+			Measured,
+			Detail,
+		);
+	}
+
+	Outcome
+}
+
+/// Digest the upstream identity and side-pass inputs from the stored fact
+/// snapshot manifest, and the table digests as the output digest.
+fn Snapshot_Digests(Root:&Path) -> (Option<String>, Option<String>) {
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Ok(Manifest) = Store::Upstream::FactSnapshot::Read_Manifest(&Store) else {
+		return (None, None);
+	};
+
+	let mut Input_Parts:Vec<String> = vec![
+		Manifest.Upstream.Root.clone(),
+		Manifest.Upstream.Commit.clone(),
+	];
+
+	for (Path, Digest) in &Manifest.Inputs {
+		Input_Parts.push(format!("{Path}:{Digest}"));
+	}
+
+	let mut Output_Parts:Vec<String> = Vec::new();
+
+	for (Name, Table) in &Manifest.Tables {
+		Output_Parts.push(format!("{Name}:{}:{}", Table.Rows, Table.SHA256));
+	}
+
+	let Input_Refs:Vec<&str> = Input_Parts.iter().map(String::as_str).collect();
+
+	let Output_Refs:Vec<&str> = Output_Parts.iter().map(String::as_str).collect();
+
+	(
+		Some(Hosted::Stage::Digest_Parts(&Input_Refs)),
+		Some(Hosted::Stage::Digest_Parts(&Output_Refs)),
+	)
+}
+
+fn Auto_With_Cancel_Inner(
 	Root:&Path,
 
 	Requested_Mode:&str,

@@ -756,24 +756,63 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 		"/// One upstream extension manifest NLS message.\n#[derive(Clone, Copy, Debug, PartialEq, Eq)]\npub struct Row {\n\tpub Extension:&'static str,\n\tpub Locale:&'static str,\n\tpub Key:&'static str,\n\tpub Message:&'static str,\n\tpub Comment:&'static str,\n}\n\n",
 	);
 
-	Out.push_str(
-		"/// Every upstream extension manifest NLS message, sorted by extension, locale and key.\n",
-	);
+	let mut Strings:Vec<String> = vec![String::new()];
 
-	Out.push_str("pub const ROWS:&[Row] = &[\n");
+	let mut Seen:BTreeMap<String, u16> = BTreeMap::new();
+
+	Seen.insert(String::new(), 0);
+
+	let mut Extension:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+
+	let mut Locale:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+
+	let mut Key:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+
+	let mut Message:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+
+	let mut Comment:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
 	for Row in &Derived.Packages {
-		Out.push_str(&format!(
-			"\tRow {{ Extension:{}, Locale:{}, Key:{}, Message:{}, Comment:{} }},\n",
-			Rust_String(&Row.Extension),
-			Rust_String(&Row.Locale),
-			Rust_String(&Row.Key),
-			Rust_String(&Row.Message),
-			Rust_String(&Row.Comment),
-		));
+		Extension.push(Intern(&Row.Extension, &mut Strings, &mut Seen));
+
+		Locale.push(Intern(&Row.Locale, &mut Strings, &mut Seen));
+
+		Key.push(Intern(&Row.Key, &mut Strings, &mut Seen));
+
+		Message.push(Intern(&Row.Message, &mut Strings, &mut Seen));
+
+		Comment.push(Intern(&Row.Comment, &mut Strings, &mut Seen));
 	}
 
+	Out.push_str("/// The shared NLS string pool; index 0 is the empty string.\nconst STRINGS:&[&str] = &[\n");
+
+	let Pool:Vec<String> =
+		Strings.iter().map(|Value| Rust_String(Value)).collect();
+
+	Push_Packed(&mut Out, &Pool);
+
 	Out.push_str("];\n\n");
+
+	for (Name, Values) in [
+		("EXTENSION", &Extension),
+		("LOCALE", &Locale),
+		("KEY", &Key),
+		("MESSAGE", &Message),
+		("COMMENT", &Comment),
+	] {
+		let Tokens:Vec<String> =
+			Values.iter().map(|Value| Value.to_string()).collect();
+
+		Out.push_str(&format!("const {Name}:&[u16] = &[\n"));
+
+		Push_Packed(&mut Out, &Tokens);
+
+		Out.push_str("];\n\n");
+	}
+
+	Out.push_str("const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
+	Out.push_str("const fn Build_Rows() -> [Row; KEY_COUNT] {\n\tlet mut Rows: [Row; KEY_COUNT] = [Row {\n\t\tExtension: \"\",\n\t\tLocale: \"\",\n\t\tKey: \"\",\n\t\tMessage: \"\",\n\t\tComment: \"\",\n\t}; KEY_COUNT];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < KEY_COUNT {\n\t\tRows[Index] = Row {\n\t\t\tExtension: Text(STRINGS, EXTENSION, Index),\n\t\t\tLocale: Text(STRINGS, LOCALE, Index),\n\t\t\tKey: Text(STRINGS, KEY, Index),\n\t\t\tMessage: Text(STRINGS, MESSAGE, Index),\n\t\t\tComment: Text(STRINGS, COMMENT, Index),\n\t\t};\n\n\t\tIndex += 1;\n\t}\n\n\tRows\n}\n\n");
+	Out.push_str("/// Every upstream extension manifest NLS message, sorted by extension, locale and key.\npub const ROWS:&[Row] = &Build_Rows();\n\n");
 
 	Out.push_str(
 		"/// One validated extension manifest NLS message key.\n#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub struct Message_Key(pub &'static str);\n\nimpl Message_Key {\n\t/// The key text.\n\tpub fn As_Str(self) -> &'static str { self.0 }\n}\n\n",
@@ -957,17 +996,12 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 		"/** One upstream extension manifest NLS message. */\nexport type PackageNLSRow = {\n\treadonly Extension: string;\n\treadonly Locale: string;\n\treadonly Key: string;\n\treadonly Message: string;\n\treadonly Comment: string;\n};\n\n",
 	);
 
-	Out.push_str(
-		"/** Every upstream extension manifest NLS message, sorted by extension, locale and key. */\n",
-	);
-
-	Out.push_str(
-		"export const PACKAGE_NLS_ROWS: readonly PackageNLSRow[] = [\n",
-	);
+	Out.push_str("type PackageNLSRowValues = readonly [\n\tExtension: string,\n\tLocale: string,\n\tKey: string,\n\tMessage: string,\n\tComment: string,\n];\n\n");
+	Out.push_str("const PackageNLSRowValues: readonly PackageNLSRowValues[] = [\n");
 
 	for Row in &Derived.Packages {
 		Out.push_str(&format!(
-			"\t{{ Extension: {}, Locale: {}, Key: {}, Message: {}, Comment: {} }},\n",
+			"\t[{}, {}, {}, {}, {}],\n",
 			TypeScript_String(&Row.Extension),
 			TypeScript_String(&Row.Locale),
 			TypeScript_String(&Row.Key),
@@ -977,34 +1011,23 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 	}
 
 	Out.push_str("];\n\n");
-
+	Out.push_str("const DecodePackageNLSRow = (Values: PackageNLSRowValues): PackageNLSRow => {\n\tconst [Extension, Locale, Key, Message, Comment] = Values;\n\n\treturn { Extension, Locale, Key, Message, Comment };\n};\n\n");
 	Out.push_str(
-		"/** One validated extension manifest NLS message key. */\nexport type PackageNLSKey =\n",
+		"/** Every upstream extension manifest NLS message, sorted by extension, locale and key. */\nexport const PACKAGE_NLS_ROWS: readonly PackageNLSRow[] = PackageNLSRowValues.map(DecodePackageNLSRow);\n\n",
 	);
 
-	let Last_Key = Message_Keys.len().saturating_sub(1);
-
-	for (Index, Key) in Message_Keys.iter().enumerate() {
-		let Terminator = match Index == Last_Key {
-			true => ";",
-
-			false => "",
-		};
-
-		Out.push_str(&format!("\t| {}{Terminator}\n", TypeScript_String(Key)));
-	}
-
-	Out.push('\n');
-
 	Out.push_str(
-		"/** Every distinct message key across the pinned extension bundles, sorted. */\nexport const PACKAGE_NLS_KEYS: readonly PackageNLSKey[] = [\n",
+		"/** Every distinct message key across the pinned extension bundles, sorted. */\nexport const PACKAGE_NLS_KEYS = [\n",
 	);
 
 	for Key in &Message_Keys {
 		Out.push_str(&format!("\t{},\n", TypeScript_String(Key)));
 	}
 
-	Out.push_str("];\n\n");
+	Out.push_str("] as const;\n\n");
+	Out.push_str(
+		"/** One validated extension manifest NLS message key. */\nexport type PackageNLSKey = (typeof PACKAGE_NLS_KEYS)[number];\n\n",
+	);
 
 	Out.push_str(
 		"/** The typed key for one key text, or `undefined` when no pinned bundle uses it. */\nexport function FindPackageNLSKey(Text: string): PackageNLSKey | undefined {\n\treturn PACKAGE_NLS_KEYS.find((Key) => Key === Text);\n}\n\n",
@@ -1115,6 +1138,54 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 
 	Out
 }
+
+/// Intern one string into the shared NLS pool and return its `u16` index.
+fn Intern(
+	Value:&str,
+	Strings:&mut Vec<String>,
+	Seen:&mut BTreeMap<String, u16>,
+) -> u16 {
+	if let Some(Index) = Seen.get(Value) {
+		return *Index;
+	}
+
+	let Index = u16::try_from(Strings.len()).unwrap_or_else(|_| {
+		panic!("NLS package bundle string pool exceeds u16::MAX entries")
+	});
+
+	Strings.push(Value.to_string());
+
+	Seen.insert(Value.to_string(), Index);
+
+	Index
+}
+
+/// Append greedily packed tokens, one line per ~100 columns.
+fn Push_Packed(Out:&mut String, Tokens:&[String]) {
+	let mut Line = String::from("\t");
+
+	for Token in Tokens {
+		if Line.len() > 1 && Line.len() + Token.len() + 2 > 100 {
+			Out.push_str(&Line);
+
+			Out.push('\n');
+
+			Line = String::from("\t");
+		}
+
+		Line.push_str(Token);
+
+		Line.push_str(", ");
+	}
+
+	if Line.len() > 1 {
+		Out.push_str(&Line);
+
+		Out.push('\n');
+	}
+}
+
+use std::collections::BTreeMap;
 
 use Syntactic::TypeScript::{
 	Oxc::Ast::ast::{

@@ -1,0 +1,45 @@
+//! # Derive::Relay::Check::Vocabulary::Resolve: Resolve one wire method name to its matching vocabulary evidence.
+//!
+//! ## Contract
+//!
+//! - `Method `Resolve``: Resolve one wire method name to its matching
+//!   vocabulary evidence.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::Relay::Check::Vocabulary`; the parent module owns the
+//!   shared contract.
+
+impl Struct {
+	/// Resolve one wire method name to its matching vocabulary evidence.
+	pub fn Resolve(&self, Wire:&str) -> Option<String> {
+		if self.Channel.contains(Wire) {
+			return Some(format!("Channel:{Wire}"));
+		}
+
+		for Each in &self.Claims {
+			if match Each.Kind.as_str() {
+				"Exact" => Wire == Each.Pattern.as_str(),
+
+				"Prefix" => Wire.starts_with(Each.Pattern.as_str()),
+
+				"Suffix" => Wire.ends_with(Each.Pattern.as_str()),
+
+				_ => false,
+			} {
+				return Some(format!(
+					"Claim:{}:{}:{}",
+					Each.Domain, Each.Pattern, Each.Kind
+				));
+			}
+		}
+
+		if self.Routes.contains(Wire) {
+			return Some(format!("Route:{Wire}"));
+		}
+
+		None
+	}
+}
+
+use crate::Relay::Check::Vocabulary::Struct;

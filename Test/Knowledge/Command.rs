@@ -77,4 +77,4 @@ fn Registration() {
 
 use std::path::PathBuf;
 
-use LibraryMaintain::Derive::Command::Extract;
+use Derive::Command::Extract;

@@ -14,18 +14,16 @@ use Common::{
 		Validate,
 	},
 };
-use LibraryMaintain::{
-	Build::Contract::Fact,
-	Codegen::{
-		Engine::{All, Run, Verb},
-		Output::Transport as TransportCodegen,
-	},
-	Derive::{
-		Relay,
-		Transport,
-		Transport::{Extract, Policy, Project},
-	},
-};
+use LibraryMaintain::Build::Contract::Fact;
+use LibraryMaintain::Codegen::Engine::All;
+use LibraryMaintain::Codegen::Engine::Run;
+use LibraryMaintain::Codegen::Engine::Verb;
+use LibraryMaintain::Codegen::Output::Transport as TransportCodegen;
+use Derive::Relay;
+use LibraryMaintain::Derive::Transport;
+use LibraryMaintain::Derive::Transport::Extract;
+use LibraryMaintain::Derive::Transport::Policy;
+use LibraryMaintain::Derive::Transport::Project;
 
 /// The committed Rust manifest carries the producer banner and the counts.
 #[test]
@@ -58,41 +56,38 @@ fn Fn() {
 	);
 
 	assert!(
-		Rust.contains(&format!(
-			"pub const CLASSIFIED_COUNT: usize = {}usize;",
-			Model.Classified.len()
-		)),
-		"Rust classified count matches the derived classified rows"
+		Rust.contains("const ENTRY_STRINGS: &[&str]"),
+		"Rust entry string pool"
 	);
 
 	assert!(
-		Rust.contains("pub const RAW_ENTRIES: &[CompactEntry]"),
-		"Rust compact entry table"
+		Rust.contains("const CHANNEL_STRINGS: &[&str]"),
+		"Rust channel string pool"
 	);
 
 	assert!(
-		Rust.contains("pub const RAW_CHANNELS: &[CompactChannel]"),
-		"Rust compact channel table"
+		Rust.contains("pub const ENTRY_COLUMNS: EntryColumns"),
+		"Rust packed entry columns"
 	);
 
 	assert!(
-		Rust.contains("pub const fn New("),
-		"Rust Classified carries the const New constructor"
+		Rust.contains("pub const CHANNEL_COLUMNS: ChannelColumns"),
+		"Rust packed channel columns"
 	);
 
 	assert!(
-		Rust.contains("Classified::New("),
-		"Rust classified rows use the const New constructor"
-	);
-
-	assert!(
-		Rust.contains("CompactBuild::Entries::Fn(RAW_ENTRIES)"),
+		Rust.contains("CompactBuild::Entries::Fn(&ENTRY_COLUMNS)"),
 		"Rust Entries wrapper delegates to the compact builder"
 	);
 
 	assert!(
-		Rust.contains("CompactBuild::Channels::Fn(RAW_CHANNELS)"),
+		Rust.contains("CompactBuild::Channels::Fn(&CHANNEL_COLUMNS)"),
 		"Rust Channels wrapper delegates to the compact builder"
+	);
+
+	assert!(
+		!Rust.contains("CLASSIFIED") && !Rust.contains("RAW_ENTRIES"),
+		"classified rows stay in the Maintain model and are not compiled into the manifest module"
 	);
 
 	assert!(Rust.contains("pub fn Entries()"), "Rust Entries");

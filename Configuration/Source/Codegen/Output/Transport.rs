@@ -5,12 +5,12 @@
 //! - `Rust::RenderRust::Fn(Model) -> String`: render the Rust manifest module
 //!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` from the
 //!   derived `Project::Model` as `quote!` tokens printed through
-//!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`,
-//!   `CLASSIFIED_COUNT`, the `Classified` row struct with its const `New`
-//!   constructor and `CLASSIFIED` const, the compact borrowed `RAW_ENTRIES` and
-//!   `RAW_CHANNELS` const tables over
-//!   `Common::Transport::Manifest::Entry::Compact`, the thin `Entries()` and
-//!   `Channels()` wrappers over the Common compact builder, and `Catalog()`.
+//!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`, the
+//!   `ENTRY_STRINGS`/`CHANNEL_STRINGS` pools, the packed `ENTRY_COLUMNS` and
+//!   `CHANNEL_COLUMNS` const tables over
+//!   `Common::Transport::Manifest::Entry::Compact::Columns`, the thin
+//!   `Entries()` and `Channels()` wrappers over the Common compact builder, and
+//!   `Catalog()`.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model
 //!   through `Derive::Transport::Fn`, validate it with
 //!   `Common::Transport::Manifest::Validate::Manifest`, render the Rust
@@ -32,9 +32,12 @@
 //!
 //! ## Limits
 //!
-//! - The compact tables are borrowed static rows; `Entries()` and `Channels()`
-//!   still allocate the owned rows because `Entry::Transports`,
-//!   `Channel::Methods` and `Channel::Events` are owned vectors.
+//! - The column tables are static data; `Entries()` and `Channels()` still
+//!   allocate the owned rows because `Entry::Transports`, `Channel::Methods`
+//!   and `Channel::Events` are owned vectors.
+//! - Source rows that are not manifest rows stay in
+//!   `Derive::Transport::Project::Model::Classified`; they are generation-time
+//!   diagnostics and are not compiled into the Mountain manifest module.
 //! - Does not switch a runtime dispatcher to the generated rows; the manifest
 //!   is a declaration table and the adapters consume it later.
 //! - Does not verify that a row's handler executes or that a wire is mounted;

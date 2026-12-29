@@ -35,7 +35,7 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 	let Text = super::super::super::Read::Fn(&At)?;
 
 	let (Aliases, Predicates, ..) =
-		crate::Derive::Channel::Extract::RouteTable::Fn::Fn(
+		::Derive::Channel::Extract::RouteTable::Fn::Fn(
 			LandRoot,
 			&Text,
 			ChannelSource::Const,
@@ -100,11 +100,9 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 }
 
 use std::path::Path;
-
-use crate::{
-	Derive::SkyChannel::Project::Channel as ChannelRow,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Derive::SkyChannel::Project::Channel as ChannelRow;
+use crate::Runtime::Error::Enum;
+use crate::Runtime::Error::Result::Type;
 use super::{
 	Bindings,
 	Constants::{ChannelMacro, ChannelSource, SkyEventSource},

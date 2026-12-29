@@ -10,8 +10,6 @@
 //! - `Manifest_Facts_Resolve`: every interface/bag fact row resolves by ID,
 //!   module, line and `SourceSHA256` and every `FactMember` exists in its
 //!   upstream schema.
-//! - `Parity_Gate_Passes`: `Gate::Check::Surface::Services_Parity::Fn` accepts
-//!   the committed pair.
 //! - `Codegen_DryRun_Unchanged`: `Codegen::Generator::Services::Run::Fn(root,
 //!   true)` reports no change, so the committed `Services.d.ts` equals the
 //!   generator output.
@@ -19,8 +17,7 @@
 //!   produces the service-bag interfaces and the global `declare var` through
 //!   the OXC TypeScript codegen path. `Codegen_DryRun_Unchanged` is the
 //!   check-time gate that compares the committed `Services.d.ts` against that
-//!   renderer output; the OXC formatting reconciliation is a `Maintain Codegen
-//!   Services` regeneration follow-up.
+//!   renderer output.
 //! - `TypeScript_Module_Renders_Typed_Declarations`: the TypeScript
 //!   `Module`/`Declare` renderer emits a typed type alias, documented interface
 //!   and `declare var` exactly, and `Machine::Entry::Run::Fn` round-trips an

@@ -182,6 +182,39 @@ impl Counters {
 	}
 }
 
+/// Cache decision of one bundle stage run.
+struct Decision {
+	Cache:Hosted::Stage::Cache_Status,
+
+	Why:Hosted::Stage::Why_Rebuilt,
+
+	Fingerprint:Option<String>,
+
+	Output_Digest:Option<String>,
+}
+
+impl Decision {
+	fn New(
+		Cache:Hosted::Stage::Cache_Status,
+
+		Why:Hosted::Stage::Why_Rebuilt,
+	) -> Self {
+		Decision { Cache, Why, Fingerprint:None, Output_Digest:None }
+	}
+
+	fn With_Fingerprint(mut self, Fingerprint:String) -> Self {
+		self.Fingerprint = Some(Fingerprint);
+
+		self
+	}
+
+	fn With_Output(mut self, Output:String) -> Self {
+		self.Output_Digest = Some(Output);
+
+		self
+	}
+}
+
 /// Run the workbench bundle stage with the content-addressed skip cache.
 ///
 /// Enabled by default (set `LAND_REACTOR_BUILD=0` to disable): with a stable
@@ -211,13 +244,72 @@ pub(crate) fn Fn<E>(
 
 	Validate:impl Fn() -> Result<String, E>,
 ) -> Result<String, E> {
-	if !Enabled() {
-		return Full();
-	}
+	let ((Outcome, Decision), Measured) = Hosted::Stage::Measure(|| {
+		if !Enabled() {
+			let Outcome = Full();
 
-	let Context = Context::Of(Root);
+			let Decision = Decision::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+			);
 
-	Fn_With(&Context, Request, Out_Dir, Out_Rel, Generator, Env, Full, Validate)
+			return (Outcome, Decision);
+		}
+
+		let Context = Context::Of(Root);
+
+		Fn_With_Decision(
+			&Context, Request, Out_Dir, Out_Rel, Generator, Env, Full, Validate,
+		)
+	});
+
+	let Detail = match &Outcome {
+		Ok(Digest) => {
+			let mut Detail = Hosted::Stage::Detail::New(
+				Decision.Cache,
+				Decision.Why,
+			)
+			.With_Changed(matches!(
+				Decision.Cache,
+				Hosted::Stage::Cache_Status::Miss
+					| Hosted::Stage::Cache_Status::Repair
+			))
+			.With_Output(Digest.clone());
+
+			if let Some(Fingerprint) = &Decision.Fingerprint {
+				Detail = Detail.With_Input(Fingerprint.clone());
+			}
+
+			Detail
+		},
+
+		Err(_) => {
+			let mut Detail = Hosted::Stage::Detail::New(
+				Decision.Cache,
+				Decision.Why,
+			)
+			.With_Success(false);
+
+			if let Some(Fingerprint) = &Decision.Fingerprint {
+				Detail = Detail.With_Input(Fingerprint.clone());
+			}
+
+			if let Some(Digest) = &Decision.Output_Digest {
+				Detail = Detail.With_Output(Digest.clone());
+			}
+
+			Detail
+		},
+	};
+
+	crate::Stage::Record(
+		"Maintain.Bundle",
+		"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Run.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
 }
 
 /// `Fn` with an explicit context; the testable core without env reads.
@@ -238,6 +330,30 @@ pub(crate) fn Fn_With<E>(
 
 	Validate:impl Fn() -> Result<String, E>,
 ) -> Result<String, E> {
+	Fn_With_Decision(
+		Context, Request, Out_Dir, Out_Rel, Generator, Env, Full, Validate,
+	)
+	.0
+}
+
+/// `Fn_With` that also returns the cache decision for stage telemetry.
+fn Fn_With_Decision<E>(
+	Context:&Context,
+
+	Request:&Request,
+
+	Out_Dir:&Path,
+
+	Out_Rel:&str,
+
+	Generator:Option<&Path>,
+
+	Env:&HashMap<String, String>,
+
+	Full:impl FnOnce() -> Result<String, E>,
+
+	Validate:impl Fn() -> Result<String, E>,
+) -> (Result<String, E>, Decision) {
 	let Some(Fingerprint) = Fingerprint::Fn(Request, Out_Rel, Generator, Env)
 	else {
 		Context.Counters.Skip();
@@ -247,7 +363,15 @@ pub(crate) fn Fn_With<E>(
 			 fingerprint inputs",
 		);
 
-		return Full();
+		let Outcome = Full();
+
+		return (
+			Outcome,
+			Decision::New(
+				Hosted::Stage::Cache_Status::Skip,
+				Hosted::Stage::Why_Rebuilt::Uncacheable,
+			),
+		);
 	};
 
 	// Hold an advisory slot lease for the whole decision, restore or capture so
@@ -271,7 +395,14 @@ pub(crate) fn Fn_With<E>(
 					Short(&Fingerprint)
 				));
 
-				return Ok(Digest);
+				return (
+					Ok(Digest),
+					Decision::New(
+						Hosted::Stage::Cache_Status::Hit,
+						Hosted::Stage::Why_Rebuilt::Current,
+					)
+					.With_Fingerprint(Fingerprint),
+				);
 			}
 		}
 
@@ -303,7 +434,15 @@ pub(crate) fn Fn_With<E>(
 							Trace("repair: marker not recorded");
 						}
 
-						return Ok(Digest);
+						return (
+							Ok(Digest.clone()),
+							Decision::New(
+								Hosted::Stage::Cache_Status::Repair,
+								Hosted::Stage::Why_Rebuilt::Output_Missing,
+							)
+							.With_Fingerprint(Fingerprint)
+							.With_Output(Digest),
+						);
 					}
 				}
 			}
@@ -316,9 +455,25 @@ pub(crate) fn Fn_With<E>(
 		Some(_) => "bundle outputs missing or changed",
 	};
 
+	let Why = match &Seen {
+		None => Hosted::Stage::Why_Rebuilt::Cold,
+
+		Some(_) => Hosted::Stage::Why_Rebuilt::Output_Changed,
+	};
+
 	Trace(&format!("miss: {Reason} (key {})", Short(&Fingerprint)));
 
-	let Digest = Full()?;
+	let Digest = match Full() {
+		Ok(Digest) => Digest,
+
+		Err(Error) => {
+			return (
+				Err(Error),
+				Decision::New(Hosted::Stage::Cache_Status::Miss, Why)
+					.With_Fingerprint(Fingerprint),
+			);
+		},
+	};
 
 	match Outputs::Capture(&Context.Dir, Out_Dir, &Fingerprint, &Digest) {
 		Some(Recorded) => {
@@ -360,5 +515,10 @@ pub(crate) fn Fn_With<E>(
 		},
 	}
 
-	Ok(Digest)
+	(
+		Ok(Digest.clone()),
+		Decision::New(Hosted::Stage::Cache_Status::Miss, Why)
+			.With_Fingerprint(Fingerprint)
+			.With_Output(Digest),
+	)
 }

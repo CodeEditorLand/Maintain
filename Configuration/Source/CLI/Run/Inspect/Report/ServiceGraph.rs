@@ -68,13 +68,10 @@ pub fn Fn(
 	})?;
 
 	if let Some(Out) = &Out {
-		if let Some(Parent) = Out.parent() {
-			std::fs::create_dir_all(Parent)
-				.map_err(crate::Runtime::Error::Enum::IO)?;
-		}
-
-		std::fs::write(Out, format!("{Rendered}\n"))
-			.map_err(crate::Runtime::Error::Enum::IO)?;
+		Hosted::File::WriteChanged::Fn(Out, &format!("{Rendered}\n"))
+			.map_err(|Cause| {
+				crate::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
+			})?;
 	}
 
 	if JSON {

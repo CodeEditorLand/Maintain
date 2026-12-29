@@ -13,7 +13,7 @@ impl Struct {
 	/// Compile the scan patterns.
 	pub(crate) fn Fn() -> Type<Self> {
 		let Build = |Source:&str| -> Type<Regex> {
-			Regex::new(Source)
+			Hosted::Regex::Compile::Fn(Source)
 				.map_err(|Why| Enum::Manifest(format!("reverse sender: {Why}")))
 		};
 

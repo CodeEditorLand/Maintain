@@ -22,7 +22,7 @@ pub(crate) fn Fn(
 		regex::escape(Variable)
 	);
 
-	let Pattern = Regex::new(&Source).ok()?;
+	let Pattern = Hosted::Regex::Compile::Fn(&Source).ok()?;
 
 	let mut Found:Option<(usize, String)> = None;
 
@@ -40,5 +40,3 @@ pub(crate) fn Fn(
 
 	Found
 }
-
-use regex::Regex;

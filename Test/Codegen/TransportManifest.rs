@@ -35,8 +35,8 @@
 //!   classified exactly once.
 //! - `Generated_Files_Carry_Manifest`: the committed Rust manifest carries the
 //!   producer banner, the derived row counts, parses as Rust and declares the
-//!   compact `RAW_ENTRIES`/`RAW_CHANNELS` tables, the `Classified::New` const
-//!   constructor and the `Entries()`, `Channels()` and `Catalog()` exports.
+//!   packed `ENTRY_COLUMNS`/`CHANNEL_COLUMNS` tables, the shared string pools
+//!   and the `Entries()`, `Channels()` and `Catalog()` exports.
 //! - `Codegen_DryRun_Unchanged`: `Codegen::Output::Transport::Fn::Fn(root,
 //!   true)` reports no change and leaves the Rust manifest byte-identical; the
 //!   generator is wired into `Codegen::Engine::All::Operations::Const` and

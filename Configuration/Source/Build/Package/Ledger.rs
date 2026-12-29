@@ -223,15 +223,8 @@ pub fn Write_Ledger(Out:&Path, Projection:&Ledger) -> Result<(), String> {
 
 	Text.push('\n');
 
-	if let Some(Parent) = Out.parent() {
-		if !Parent.as_os_str().is_empty() {
-			std::fs::create_dir_all(Parent).map_err(|Why| {
-				format!("create ledger directory {}: {Why}", Parent.display())
-			})?;
-		}
-	}
-
-	std::fs::write(Out, Text.as_bytes())
+	Hosted::File::WriteChangedBytes::Fn(Out, Text.as_bytes())
+		.map(|_| ())
 		.map_err(|Why| format!("write package ledger {}: {Why}", Out.display()))
 }
 

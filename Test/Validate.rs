@@ -16,9 +16,6 @@
 //! - Repository/report tests: `Diff_Sets`, `Sample`, `Line_At`, `Walk`,
 //!   `Read_JSON`/`Write_JSON`, severity counts, strict-mode pass/fail and
 //!   unknown `--Only` names.
-//! - Validator smoke tests: every core validator reports no hard error on the
-//!   current tree and produces at least one result (warnings are tracked debt
-//!   and do not fail the test, matching the removed JavaScript suite).
 //! - `MUST NOT` write to the repository: only the `Write_JSON` helper test
 //!   writes, and only inside a temporary directory.
 //!
@@ -26,9 +23,10 @@
 //!
 //! - Property generators are deterministic (Mulberry32) and seeded like the
 //!   removed JavaScript tests; they are not a proof of parser equivalence.
-//! - The smoke test includes the extra `derivations` and Tauri tooling
-//!   validators only through the registry names listed below; tooling checks
-//!   keep their own crate tests.
+//! - Current-tree validator runs belong to `Gate::Derivation`'s
+//!   `ValidationHarnessCheck` (the whole `Validate::Registry::All` through
+//!   `Validate::Run_Gated`); this target keeps the synthetic-fixture
+//!   validator negatives and the parser/report unit tests.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 #![allow(
@@ -53,9 +51,9 @@ use LibraryMaintain::Validate::{
 	Check,
 	Options,
 	Parse,
-	Registry,
 	Report,
 	Repository,
+	Select,
 };
 
 fn Root() -> std::path::PathBuf {
@@ -1457,7 +1455,7 @@ fn only_names_split_trim_and_drop_empty_entries() {
 	let Options = Options::Struct {
 		Only:Some(vec![
 			String::from(" profiles "),
-			String::from("golden"),
+			String::from("defines"),
 			String::new(),
 		]),
 		..Options::Struct::default()
@@ -1465,7 +1463,7 @@ fn only_names_split_trim_and_drop_empty_entries() {
 
 	assert_eq!(
 		Options.Only_Names(),
-		Some(vec![String::from("profiles"), String::from("golden")])
+		Some(vec![String::from("profiles"), String::from("defines")])
 	);
 
 	assert!(Options::Struct::default().Only_Names().is_none());
@@ -1493,56 +1491,6 @@ fn run_reports_unknown_validator_names_as_errors() {
 	assert!(Errors.iter().any(|Each| {
 		Each.Check.contains("unknown validator 'does-not-exist'")
 	}));
-}
-
-// ---------------------------------------------------------------------------
-// Validator smoke tests on the current tree
-// ---------------------------------------------------------------------------
-
-#[test]
-fn every_core_validator_reports_no_hard_error_on_the_current_tree() {
-	let Options = Default_Options();
-
-	for Name in [
-		"profiles",
-		"golden",
-		"defines",
-		"tauri-config",
-		"dto-contracts",
-		"runtime-ts",
-		"fact-keys",
-		"knowledge-dce",
-		"shared-framework",
-		"silent-failure",
-		"bundle-dce",
-		"derivations",
-		"boundary-tokens",
-		"object-ownership",
-		"readiness-literals",
-		"port-channel-literals",
-		"duplicate-identity",
-		"doc-links",
-		"session-scope",
-		"execution-spawn",
-		"reload-lifecycle",
-	] {
-		let Checker = Registry::Find(Name).expect("registered validator");
-
-		let Outcome = (Checker.Run)(&Options);
-
-		let Errors:Vec<String> = Outcome
-			.Results
-			.iter()
-			.filter(|Each| Each.Level == Report::Level::Error)
-			.map(|Each| format!("{}: {}", Each.Check, Each.Detail))
-			.collect();
-
-		assert!(Errors.is_empty(), "{Name}:\n{}", Errors.join("\n"));
-
-		assert!(!Outcome.Results.is_empty(), "{Name} must report something");
-
-		assert_eq!(Outcome.Counts().Error, 0, "{Name}: summarised error count");
-	}
 }
 
 // ---------------------------------------------------------------------------
@@ -1833,6 +1781,452 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+// ---------------------------------------------------------------------------
+// Change-impact verification selection (Validate::Select)
+// ---------------------------------------------------------------------------
+
+fn Impact(Affected:&[&str]) -> Select::Plan {
+	let Request = Select::Request {
+		Changed:false,
+		Affected:Affected.iter().map(|Each| Each.to_string()).collect(),
+		Owners:Vec::new(),
+		Generators:Vec::new(),
+	};
+
+	Select::Build(&Root(), &Request).expect("impact plan")
+}
+
+fn Names(List:&[Select::Selected]) -> Vec<String> {
+	List.iter().map(|Each| Each.Name.clone()).collect()
+}
+
+#[test]
+fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
+	let Plan = Impact(&[
+		"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+	]);
+
+	assert_eq!(Plan.Mode, Select::Mode::Selected);
+
+	assert!(Plan.Unmapped.is_empty(), "{:?}", Plan.Unmapped);
+
+	assert_eq!(Names(&Plan.Validators), vec!["silent-failure".to_string()]);
+
+	assert!(
+		Plan.Rows.iter().any(|Each| {
+			Each.Name == "bugclass.silent-failure"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("Silent_Failure.rs")
+						&& Reason.contains("matches matrix row")
+				})
+		}),
+		"{:?}",
+		Plan.Rows
+	);
+
+	assert!(
+		Plan.Validators.iter().any(|Each| {
+			Each.Name == "silent-failure"
+				&& Each
+					.Reasons
+					.iter()
+					.any(|Reason| Reason.contains("bugclass.silent-failure"))
+		}),
+		"{:?}",
+		Plan.Validators
+	);
+
+	assert!(
+		Plan.Unit_Tests.iter().any(|Each| {
+			Each.Name
+				== "Element/Maintain/Test/Validate.rs#silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_baseline"
+		}),
+		"{:?}",
+		Plan.Unit_Tests
+	);
+}
+
+#[test]
+fn impact_selection_maps_generator_input_to_generator_and_gate() {
+	let Plan =
+		Impact(&["Element/Common/Configuration/Source/Endpoint/Table.rs"]);
+
+	assert_eq!(Plan.Mode, Select::Mode::Selected);
+
+	assert!(
+		Plan.Generators.iter().any(|Each| {
+			Each.Name == "Maintain.Codegen.Endpoint"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("Endpoint/Table.rs")
+						&& Reason.contains("input")
+				})
+		}),
+		"{:?}",
+		Plan.Generators
+	);
+
+	assert!(
+		Plan.Gates.iter().any(|Each| Each.Name == "CodegenCheck"),
+		"{:?}",
+		Plan.Gates
+	);
+
+	assert!(
+		Plan.Gates.iter().any(|Each| {
+			Each.Name == "CodegenCheck"
+				&& Each
+					.Reasons
+					.iter()
+					.any(|Reason| Reason.contains("Maintain.Codegen.Endpoint"))
+		}),
+		"{:?}",
+		Plan.Gates
+	);
+}
+
+#[test]
+fn impact_selection_maps_ledger_input_to_validators() {
+	let Plan = Impact(&["Element/Mountain/tauri.conf.json"]);
+
+	assert_eq!(Plan.Mode, Select::Mode::Selected);
+
+	let Validators = Names(&Plan.Validators);
+
+	for Expected in ["derivations", "tauri-surface", "build-config"] {
+		assert!(
+			Validators.iter().any(|Each| Each == Expected),
+			"expected validator {Expected}; got {Validators:?}"
+		);
+	}
+
+	assert!(
+		Plan.Generators.iter().any(|Each| {
+			Each.Name == "Rest.Fact.TauriConfig"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("tauri.conf.json")
+						&& Reason.contains("input")
+				})
+		}),
+		"{:?}",
+		Plan.Generators
+	);
+
+	assert!(
+		Plan.Validators.iter().any(|Each| {
+			Each.Name == "derivations"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("Rest.Fact.TauriConfig")
+						&& Reason.contains("resolves to validator")
+				})
+		}),
+		"{:?}",
+		Plan.Validators
+	);
+}
+
+#[test]
+fn impact_selection_maps_scenario_definition_to_probes_and_negative_control() {
+	let Plan = Impact(&[
+		"Element/Maintain/Configuration/Source/Test/Scenario/Definition/ConformanceStatusBar.toml",
+	]);
+
+	assert_eq!(Plan.Mode, Select::Mode::Selected);
+
+	let Scenarios = Names(&Plan.Scenarios);
+
+	assert!(
+		Scenarios
+			.iter()
+			.any(|Each| Each == "conformance-statusbar-prettier"),
+		"{Scenarios:?}"
+	);
+
+	assert!(
+		Scenarios.iter().any(|Each| Each == "runner-negative-control"),
+		"{Scenarios:?}"
+	);
+
+	let Probes = Names(&Plan.Probes);
+
+	assert!(
+		Probes
+			.iter()
+			.any(|Each| Each == "conformance-statusbar-prettier#status-item-once"),
+		"{Probes:?}"
+	);
+
+	assert!(
+		Probes.iter().any(|Each| {
+			Each == "conformance-statusbar-prettier#statusbar-duplicates-absent"
+		}),
+		"{Probes:?}"
+	);
+
+	assert!(
+		Plan.Scenarios.iter().any(|Each| {
+			Each.Name == "conformance-statusbar-prettier"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("ConformanceStatusBar.toml")
+						&& Reason.contains("definition")
+				})
+		}),
+		"{:?}",
+		Plan.Scenarios
+	);
+}
+
+#[test]
+fn impact_selection_falls_back_to_full_matrix_for_unmapped_file() {
+	let Unmapped =
+		"Element/Maintain/Configuration/Source/Validate/Check/Unmapped_Example.rs";
+
+	let Plan = Impact(&[Unmapped]);
+
+	assert_eq!(Plan.Mode, Select::Mode::Full_Fallback);
+
+	assert_eq!(Plan.Unmapped, vec![Unmapped.to_string()]);
+
+	assert_eq!(
+		Plan.Validators.len(),
+		LibraryMaintain::Registry::Validators().len()
+	);
+
+	assert_eq!(
+		Plan.Validators.len(),
+		LibraryMaintain::Validate::Registry::All().len()
+	);
+
+	assert!(!Plan.Unit_Tests.is_empty());
+
+	assert_eq!(
+		Plan.Scenarios.len(),
+		LibraryMaintain::Test::Scenario::Builtin::Identifiers().len()
+	);
+
+	assert!(
+		Plan.Validators.iter().all(|Each| {
+			Each.Reasons.iter().any(|Reason| {
+				Reason.contains("full-matrix fallback")
+					&& Reason.contains(Unmapped)
+			})
+		}),
+		"every fallback validator must explain the unmapped file"
+	);
+}
+
+#[test]
+fn impact_selection_is_deterministic_and_every_check_has_a_reason() {
+	let First = Impact(&[
+		"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+		"Element/Mountain/tauri.conf.json",
+	]);
+
+	let Second = Impact(&[
+		"Element/Mountain/tauri.conf.json",
+		"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+	]);
+
+	assert_eq!(First.To_JSON(), Second.To_JSON());
+
+	assert_eq!(First.Changed, Second.Changed);
+
+	assert!(First.Changed.windows(2).all(|Pair| Pair[0] <= Pair[1]));
+
+	let Registry_Order:Vec<String> = LibraryMaintain::Registry::Validators()
+		.iter()
+		.map(|Each| Each.Name.to_string())
+		.collect();
+
+	let Selected_Order:Vec<String> = Names(&First.Validators);
+
+	let Filtered:Vec<String> = Registry_Order
+		.into_iter()
+		.filter(|Each| Selected_Order.iter().any(|Name| Name == Each))
+		.collect();
+
+	assert_eq!(Selected_Order, Filtered);
+
+	for List in [
+		&First.Rows,
+		&First.Generators,
+		&First.Validators,
+		&First.Gates,
+		&First.Unit_Tests,
+		&First.Vitest_Tests,
+		&First.Scenarios,
+		&First.Probes,
+	] {
+		for Each in List {
+			assert!(
+				!Each.Reasons.is_empty(),
+				"selected check {} has no reason",
+				Each.Name
+			);
+		}
+	}
+}
+
+#[test]
+fn impact_selection_owner_and_generator_inputs_are_validated() {
+	let Owner_Request = Select::Request {
+		Changed:false,
+		Affected:Vec::new(),
+		Owners:vec![String::from("Maintain")],
+		Generators:Vec::new(),
+	};
+
+	let Owner_Plan =
+		Select::Build(&Root(), &Owner_Request).expect("owner plan");
+
+	assert_eq!(Owner_Plan.Mode, Select::Mode::Selected);
+
+	assert_eq!(
+		Owner_Plan.Validators.len(),
+		LibraryMaintain::Registry::Validators().len()
+	);
+
+	assert!(!Owner_Plan.Generators.is_empty());
+
+	let Generator_Request = Select::Request {
+		Changed:false,
+		Affected:Vec::new(),
+		Owners:Vec::new(),
+		Generators:vec![String::from("Maintain.Codegen.Endpoint")],
+	};
+
+	let Generator_Plan =
+		Select::Build(&Root(), &Generator_Request).expect("generator plan");
+
+	assert!(
+		Names(&Generator_Plan.Generators)
+			.iter()
+			.any(|Each| Each == "Maintain.Codegen.Endpoint")
+	);
+
+	assert!(
+		Names(&Generator_Plan.Gates)
+			.iter()
+			.any(|Each| Each == "CodegenCheck")
+	);
+
+	let Unknown_Owner = Select::Request {
+		Changed:false,
+		Affected:Vec::new(),
+		Owners:vec![String::from("Missing")],
+		Generators:Vec::new(),
+	};
+
+	let Owner_Error = Select::Build(&Root(), &Unknown_Owner)
+		.expect_err("unknown owner must be refused");
+
+	assert!(Owner_Error.contains("unknown owner 'Missing'"), "{Owner_Error}");
+
+	let Unknown_Generator = Select::Request {
+		Changed:false,
+		Affected:Vec::new(),
+		Owners:Vec::new(),
+		Generators:vec![String::from("Maintain.Missing")],
+	};
+
+	let Generator_Error = Select::Build(&Root(), &Unknown_Generator)
+		.expect_err("unknown generator must be refused");
+
+	assert!(
+		Generator_Error.contains("unknown generator 'Maintain.Missing'"),
+		"{Generator_Error}"
+	);
+}
+
+#[test]
+fn impact_selection_parses_porcelain_lines_and_full_request() {
+	assert_eq!(
+		Select::Parse_Porcelain(
+			" M Element/Maintain/Configuration/Source/Validate/Select.rs"
+		),
+		vec!["Element/Maintain/Configuration/Source/Validate/Select.rs"]
+	);
+
+	assert_eq!(
+		Select::Parse_Porcelain("?? Element/New File.rs"),
+		vec!["Element/New File.rs"]
+	);
+
+	assert_eq!(
+		Select::Parse_Porcelain("R  old.rs -> new.rs"),
+		vec!["old.rs", "new.rs"]
+	);
+
+	let Full = Select::Build(&Root(), &Select::Request::default())
+		.expect("full plan");
+
+	assert_eq!(Full.Mode, Select::Mode::Full);
+
+	assert_eq!(
+		Full.Validators.len(),
+		LibraryMaintain::Registry::Validators().len()
+	);
+
+	assert_eq!(
+		Full.Scenarios.len(),
+		LibraryMaintain::Test::Scenario::Builtin::Identifiers().len()
+	);
+
+	assert!(Full.Changed.is_empty());
+
+	assert!(Full.Unmapped.is_empty());
+}
+
+#[test]
+fn validate_cli_accepts_impact_selection_flags() {
+	use clap::Parser;
+
+	use LibraryMaintain::CLI::{
+		Root::Struct as CliRoot,
+		Verb::Enum as Verb,
+	};
+
+	let Parsed = CliRoot::try_parse_from([
+		"Maintain",
+		"Validate",
+		"--Changed",
+		"--Affected",
+		"a.rs,b.rs",
+		"--Owner",
+		"Maintain",
+		"--Generator",
+		"Maintain.Codegen.Endpoint",
+		"--Plan",
+		"--JSON",
+	])
+	.expect("Validate selection flags parse");
+
+	match Parsed.Verb {
+		Some(Verb::Validate {
+			Changed,
+			Affected,
+			Owner,
+			Generator,
+			Plan,
+			JSON,
+			..
+		}) => {
+			assert!(Changed);
+
+			assert_eq!(Affected, vec!["a.rs", "b.rs"]);
+
+			assert_eq!(Owner, vec!["Maintain"]);
+
+			assert_eq!(Generator, vec!["Maintain.Codegen.Endpoint"]);
+
+			assert!(Plan);
+
+			assert!(JSON);
+		},
+
+		Other => panic!("expected Validate verb, got {Other:?}"),
+	}
 }
 
 #[test]
@@ -3858,230 +4252,6 @@ fn generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generate
 	let _ = std::fs::remove_dir_all(&Fixture);
 
 	let _ = std::fs::remove_dir_all(&Clean);
-}
-
-#[test]
-fn golden_matches_snapshot_and_reports_drift_and_missing_snapshot() {
-	use Check::Golden::{Golden_Relative, Run};
-
-	let Fixture = Scratch("golden");
-
-	let Artifact = ".config/land/generated/feature-core/Certificate.json";
-
-	Write_Fixture(&Fixture, Artifact, "{\"Schema\":\"Land.Certificate/1\"}\n");
-
-	Write_Fixture(
-		&Fixture,
-		".config/land/generated/knowledge-dce/Certificate.json",
-		"{\"Excluded\":true}\n",
-	);
-
-	let Artifact_Path = Fixture.join(Artifact);
-
-	let Hash =
-		Repository::SHA256_File(&Artifact_Path).expect("artifact digest");
-
-	let Bytes =
-		std::fs::metadata(&Artifact_Path).expect("artifact metadata").len();
-
-	let mut Artifact_Map = serde_json::Map::new();
-
-	Artifact_Map.insert(
-		Artifact.to_string(),
-		serde_json::json!({ "bytes": Bytes, "sha256": Hash }),
-	);
-
-	Write_Fixture(
-		&Fixture,
-		Golden_Relative,
-		&serde_json::to_string(&serde_json::json!({
-			"Artifacts": serde_json::Value::Object(Artifact_Map),
-			"Schema": 1
-		}))
-		.expect("golden json"),
-	);
-
-	let Options = Options::Struct {
-		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
-	};
-
-	let Matched = Run(&Options);
-
-	assert_eq!(Matched.Counts().Error, 0, "{:?}", Matched.Results);
-
-	assert!(
-		Matched.Results.iter().any(|Each| {
-			Each.Level == Report::Level::Pass
-				&& Each.Check
-					== "all 1 generated artifacts match their golden SHA-256"
-		}),
-		"{:?}",
-		Matched.Results
-	);
-
-	let Snapshot_Before =
-		std::fs::read_to_string(Fixture.join(Golden_Relative))
-			.expect("golden readable");
-
-	Write_Fixture(
-		&Fixture,
-		Artifact,
-		"{\"Schema\":\"Land.Certificate/1\",\"Changed\":true}\n",
-	);
-
-	let Drifted = Run(&Options);
-
-	let Errors:Vec<String> = Drifted
-		.Results
-		.iter()
-		.filter(|Each| Each.Level == Report::Level::Error)
-		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
-		.collect();
-
-	assert!(
-		Errors.iter().any(|Each| {
-			Each.contains("generated artifact drifted from golden")
-				&& Each.contains(Artifact)
-		}),
-		"{Errors:?}"
-	);
-
-	assert_eq!(
-		std::fs::read_to_string(Fixture.join(Golden_Relative))
-			.expect("golden readable"),
-		Snapshot_Before,
-		"a non-update run must not rewrite the golden snapshot"
-	);
-
-	std::fs::remove_file(Fixture.join(Golden_Relative))
-		.expect("remove golden snapshot");
-
-	let Missing = Run(&Options);
-
-	assert!(
-		Missing.Results.iter().any(|Each| {
-			Each.Level == Report::Level::Error
-				&& Each.Check == "golden snapshot exists"
-				&& Each
-					.Detail
-					.contains("Maintain Validate --Only golden --Update")
-		}),
-		"{:?}",
-		Missing.Results
-	);
-
-	let mut Extra_Map = serde_json::Map::new();
-
-	Extra_Map.insert(
-		Artifact.to_string(),
-		serde_json::json!({ "bytes": Bytes, "sha256": Hash }),
-	);
-
-	Extra_Map.insert(
-		String::from(".config/land/generated/extra/Other.ts"),
-		serde_json::json!({ "bytes": 1, "sha256": "00" }),
-	);
-
-	Write_Fixture(
-		&Fixture,
-		Golden_Relative,
-		&serde_json::to_string(&serde_json::json!({
-			"Artifacts": serde_json::Value::Object(Extra_Map),
-			"Schema": 1
-		}))
-		.expect("golden json"),
-	);
-
-	Write_Fixture(&Fixture, Artifact, "{\"Schema\":\"Land.Certificate/1\"}\n");
-
-	let Extra_Outcome = Run(&Options);
-
-	assert!(
-		Extra_Outcome.Results.iter().any(|Each| {
-			Each.Level == Report::Level::Error
-				&& Each.Check
-					== "generated artifact set matches the golden snapshot"
-				&& Each
-					.Detail
-					.contains("missing=[.config/land/generated/extra/Other.ts]")
-		}),
-		"{:?}",
-		Extra_Outcome.Results
-	);
-
-	let _ = std::fs::remove_dir_all(&Fixture);
-}
-
-#[test]
-fn golden_update_writes_the_snapshot_only_when_requested() {
-	use Check::Golden::{Golden_Relative, Run};
-
-	let Fixture = Scratch("golden-update");
-
-	Write_Fixture(
-		&Fixture,
-		".config/land/generated/feature-core/Certificate.json",
-		"{\"Schema\":\"Land.Certificate/1\"}\n",
-	);
-
-	Write_Fixture(
-		&Fixture,
-		".config/land/generated/knowledge-dce/Certificate.json",
-		"{\"Excluded\":true}\n",
-	);
-
-	let Updated = Run(&Options::Struct {
-		Root:Some(Fixture.clone()),
-		Update:true,
-		..Options::Struct::default()
-	});
-
-	assert_eq!(Updated.Counts().Error, 0, "{:?}", Updated.Results);
-
-	assert!(
-		Updated.Results.iter().any(|Each| {
-			Each.Level == Report::Level::Info
-				&& Each.Check == "golden updated"
-				&& Each.Detail == format!("1 artifact(s) -> {Golden_Relative}")
-		}),
-		"{:?}",
-		Updated.Results
-	);
-
-	let Written:serde_json::Value = serde_json::from_str(
-		&std::fs::read_to_string(Fixture.join(Golden_Relative))
-			.expect("golden written"),
-	)
-	.expect("golden json");
-
-	let Artifacts = Written
-		.get("Artifacts")
-		.and_then(serde_json::Value::as_object)
-		.expect("artifacts object");
-
-	assert_eq!(Artifacts.len(), 1);
-
-	assert!(
-		Artifacts.contains_key(
-			".config/land/generated/feature-core/Certificate.json"
-		)
-	);
-
-	assert!(
-		!Artifacts.contains_key(
-			".config/land/generated/knowledge-dce/Certificate.json"
-		)
-	);
-
-	let Checked = Run(&Options::Struct {
-		Root:Some(Fixture.clone()),
-		..Options::Struct::default()
-	});
-
-	assert_eq!(Checked.Counts().Error, 0, "{:?}", Checked.Results);
-
-	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
 #[test]

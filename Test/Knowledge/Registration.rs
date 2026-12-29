@@ -121,4 +121,4 @@ fn ReadsUpstreamRegistrations() {
 
 use std::path::PathBuf;
 
-use LibraryMaintain::Derive::Registration::Extract;
+use Derive::Registration::Extract;

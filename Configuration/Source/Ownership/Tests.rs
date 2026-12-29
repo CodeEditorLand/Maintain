@@ -16,7 +16,7 @@ use std::path::PathBuf;
 struct Fixture {
 	Root:PathBuf,
 
-	View:LibraryMaintain::Registry::Ledger::Struct,
+	View:crate::Registry::Ledger::Struct,
 }
 
 impl Fixture {
@@ -31,7 +31,7 @@ impl Fixture {
 		Fixture {
 			Root,
 
-			View:LibraryMaintain::Registry::Ledger::Struct::default(),
+			View:crate::Registry::Ledger::Struct::default(),
 		}
 	}
 
@@ -48,9 +48,9 @@ impl Fixture {
 	fn Ledger(
 		&mut self,
 
-		Producers:&[LibraryMaintain::Registry::Ledger::Row::Struct],
+		Producers:&[crate::Registry::Ledger::Row::Struct],
 	) {
-		self.View = LibraryMaintain::Registry::Ledger::Struct {
+		self.View = crate::Registry::Ledger::Struct {
 			Schema:String::from("Land.Generation/1"),
 
 			Generators:Producers.to_vec(),
@@ -74,8 +74,8 @@ fn Generator(
 	Inputs:&[&str],
 
 	Outputs:&[&str],
-) -> LibraryMaintain::Registry::Ledger::Row::Struct {
-	LibraryMaintain::Registry::Ledger::Row::Struct {
+) -> crate::Registry::Ledger::Row::Struct {
+	crate::Registry::Ledger::Row::Struct {
 		ID:ID.to_string(),
 
 		Owner:Owner.to_string(),
@@ -180,6 +180,38 @@ fn Check_Refuses_Artifact_Without_Producer() {
 				Each.Kind == super::Contract::Finding_Artifact_Without_Producer
 					&& Each.Path == "Element/Sky/Source/Generated/Orphan.ts"
 			})
+	);
+}
+
+#[test]
+fn Check_Skips_Authored_Generated_Module_And_Declaration_Directories() {
+	let mut Fixture = Fixture::New("authored");
+
+	Fixture.Ledger(&[]);
+
+	Fixture.Write(
+		"Element/Mountain/Configuration/Source/RPC/Generated.rs",
+		"pub mod Dispatch;\n",
+	);
+
+	Fixture.Write(
+		"Element/Mountain/Configuration/Source/RPC/Generated/Dispatch.rs",
+		"//! # Dispatch\npub struct Struct;\n",
+	);
+
+	Fixture.Write(
+		"Element/Wind/Source/Types/Rest/Generated/base/common/uri.d.ts",
+		"export declare class URI {}\n",
+	);
+
+	let Findings =
+		super::Check::Findings_From(&Fixture.Root, &Fixture.View).unwrap();
+
+	assert!(
+		Findings
+			.iter()
+			.all(|Each| Each.Kind != super::Contract::Finding_Artifact_Without_Producer),
+		"{Findings:?}"
 	);
 }
 

@@ -21,4 +21,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Derive::Relay;
+use Derive::Relay;

@@ -1494,12 +1494,161 @@ pub fn Publish_To(
 
 /// Derive and publish the typed StateAuthority rows to `Target/Knowledge.redb`.
 pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
-	let Output = Fn(Root)?;
+	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
+		Hosted::Stage::Measure(|| {
+			let Input_Digest = Hosted::Derivation::Machine::New()
+				.Key_Of::<Domain>(&Input::New(Root))
+				.ok()
+				.map(|Key| Key.0);
 
-	Publish_To(
-		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
-		&Output,
-	)
+			let Identity = Input_Digest.as_deref().map(|Input| {
+				Hosted::Stage::Cache::Identity::New(
+					"maintain-state-authority",
+					"publish",
+					&format!("{}@{}@{}", Domain_ID, Version, Generator),
+				)
+				.With_Input(Input)
+				.With_Configuration(
+					&crate::Provenance::Digest::Configuration_Digest(&[
+						("stage", "maintain-state-authority-publish"),
+						(
+							"section",
+							"Target/Knowledge.redb#DerivedStateAuthority",
+						),
+					]),
+				)
+			});
+
+			let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+			let Decision = match &Identity {
+				Some(Identity) => Hosted::Stage::Cache::Probe(
+					&Manager,
+					Identity,
+					|Outputs| {
+						crate::Provenance::Digest::Declared_Outputs_Current(
+							Root, Outputs,
+						)
+					},
+				),
+
+				None => {
+					Hosted::Stage::Cache::Probe::Miss {
+						Cache:Hosted::Stage::Cache_Status::Uncached,
+
+						Why:Hosted::Stage::Why_Rebuilt::Uncacheable,
+					}
+				},
+			};
+
+			if let Hosted::Stage::Cache::Probe::Hit(Marker) = &Decision {
+				return (
+					Ok(0),
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					Input_Digest,
+					Some(Marker.Output_Digest.clone()),
+				);
+			}
+
+			let (Cache, Why) = (Decision.Cache(), Decision.Why());
+
+			let Output = match Fn(Root) {
+				Ok(Output) => Output,
+
+				Err(Why) => {
+					return (
+						Err(Why),
+						Cache,
+						Hosted::Stage::Why_Rebuilt::Unknown,
+						Input_Digest,
+						None,
+					);
+				},
+			};
+
+			let Outcome = Publish_To(
+				&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
+				&Output,
+			);
+
+			let mut Output_Digest = None;
+
+			if Outcome.is_ok() {
+				if let Some(Identity) = &Identity {
+					let Outputs =
+						crate::Provenance::Digest::Declared_Outputs(
+							Root,
+							&["Target/Knowledge.redb#DerivedStateAuthority"],
+						);
+
+					let Parts:Vec<String> = Outputs
+						.iter()
+						.map(|Each| format!("{}\t{}", Each.At, Each.Digest))
+						.collect();
+
+					let Refs:Vec<&str> =
+						Parts.iter().map(String::as_str).collect();
+
+					let Digest = Hosted::Stage::Digest_Parts(&Refs);
+
+					let Marker = Hosted::Stage::Cache::Marker::New(
+						"Maintain.StateAuthority",
+						Identity,
+						&Digest,
+						Outputs,
+					);
+
+					let _ = Hosted::Stage::Cache::Record(
+						&Manager, Identity, &Marker,
+					);
+
+					Output_Digest = Some(Digest);
+				}
+			}
+
+			(Outcome, Cache, Why, Input_Digest, Output_Digest)
+		});
+
+	let Detail = match &Outcome {
+		Ok(Rows) => {
+			let mut Detail =
+				Hosted::Stage::Detail::New(Cache, Why).With_Changed(*Rows > 0);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			if let Some(Digest) = Output_Digest {
+				Detail = Detail.With_Output(Digest);
+			}
+
+			Detail
+		},
+
+		Err(_) => {
+			let mut Detail = Hosted::Stage::Detail::New(
+				Cache,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			Detail
+		},
+	};
+
+	crate::Stage::Record(
+		"Maintain.StateAuthority",
+		"Element/Maintain/Configuration/Source/StateAuthority.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
 }
 
 /// The state-authority derivation domain.
@@ -1604,6 +1753,32 @@ impl Hosted::Derivation::Domain for Domain {
 /// Returns the drift findings naming the derivation error or stale/missing
 /// artifact with the exact regeneration command.
 pub fn Check(Root:&std::path::Path) -> Result<(), String> {
+	let (Outcome, Measured) = Hosted::Stage::Measure(|| Check_Inner(Root));
+
+	let Detail = match &Outcome {
+		Ok(()) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+		),
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Uncached,
+			Hosted::Stage::Why_Rebuilt::Unknown,
+		)
+		.With_Success(false),
+	};
+
+	crate::Stage::Record(
+		"Maintain.StateAuthority.Check",
+		"Element/Maintain/Configuration/Source/StateAuthority.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
+}
+
+fn Check_Inner(Root:&std::path::Path) -> Result<(), String> {
 	let Outcome = Hosted::Derivation::Machine::New()
 		.Derive::<Domain>(&Input::New(Root))
 		.map_err(|Why| Why.to_string())?;

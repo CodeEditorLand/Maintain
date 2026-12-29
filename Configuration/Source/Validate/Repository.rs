@@ -16,8 +16,8 @@
 //!   `Relative_To`, `Resolve`: pure helpers with the same observable results as
 //!   the JavaScript `lib/Repository.mjs` functions.
 //! - `Write_JSON`: deterministic tab-indented JSON with a trailing newline;
-//!   only the golden snapshot and the ratchet baseline are ever written, and
-//!   only under the explicit `--Update` / `--UpdateBaseline` flags.
+//!   only the ratchet baselines are ever written, and
+//!   only under the explicit `--UpdateBaseline` flag.
 //! - `MUST NOT` write any other file (mechanism: every other helper is a read
 //!   or a pure function).
 //!
@@ -268,14 +268,8 @@ pub fn Write_JSON(Path:&Path, Value:&serde_json::Value) -> Result<(), String> {
 
 	Buffer.push(b'\n');
 
-	if let Some(Parent) = Path.parent() {
-		if !Parent.as_os_str().is_empty() {
-			std::fs::create_dir_all(Parent)
-				.map_err(|Error| format!("{}: {Error}", Parent.display()))?;
-		}
-	}
-
-	std::fs::write(Path, Buffer)
+	Hosted::File::WriteChangedBytes::Fn(Path, &Buffer)
+		.map(|_| ())
 		.map_err(|Error| format!("{}: {Error}", Path.display()))
 }
 

@@ -493,7 +493,7 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
-					"Check_Ratchets_Known_Legacy_Unowned_Input",
+					"Check_Blocks_Unowned_Legacy_Input_After_Ratchet_Burndown",
 				),
 			],
 
@@ -657,42 +657,6 @@ pub fn Rows() -> &'static [Row] {
 			)],
 		},
 		Row {
-			ID:"contract.golden",
-
-			Kind:Invariant_Kind::Contract_Invariant,
-
-			Statement:"Generated artifacts match the reviewed golden digest snapshot.",
-
-			Source:"Element/Maintain/Configuration/Source/Validate/Check/Golden.rs",
-
-			Structural_Gates:&[Validator("golden")],
-
-			Unit_Tests:&[
-				Test(
-					VALIDATE_TESTS,
-					"golden_matches_snapshot_and_reports_drift_and_missing_snapshot",
-				),
-				Test(
-					VALIDATE_TESTS,
-					"golden_update_writes_the_snapshot_only_when_requested",
-				),
-				Test(
-					VALIDATE_TESTS,
-					"every_core_validator_reports_no_hard_error_on_the_current_tree",
-				),
-			],
-
-			Vitest_Tests:&[],
-
-			Packaged_Probes:&[],
-
-			Evidence:&[],
-
-			Negative_Controls:&[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#golden_matches_snapshot_and_reports_drift_and_missing_snapshot",
-			)],
-		},
-		Row {
 			ID:"contract.feature-matrix",
 
 			Kind:Invariant_Kind::Contract_Invariant,
@@ -743,10 +707,6 @@ pub fn Rows() -> &'static [Row] {
 				Test(
 					VALIDATE_TESTS,
 					"bundle_dce_flags_markers_and_budgets_in_built_assets",
-				),
-				Test(
-					VALIDATE_TESTS,
-					"every_core_validator_reports_no_hard_error_on_the_current_tree",
 				),
 			],
 
@@ -928,10 +888,6 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Test/KnowledgeDCE.rs",
 					"knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts",
 				),
-				Test(
-					VALIDATE_TESTS,
-					"every_core_validator_reports_no_hard_error_on_the_current_tree",
-				),
 			],
 
 			Vitest_Tests:&[],
@@ -977,10 +933,6 @@ pub fn Rows() -> &'static [Row] {
 					VALIDATE_TESTS,
 					"shared_framework_update_baseline_locks_in_the_measured_counts",
 				),
-				Test(
-					VALIDATE_TESTS,
-					"every_core_validator_reports_no_hard_error_on_the_current_tree",
-				),
 			],
 
 			Vitest_Tests:&[],
@@ -1017,10 +969,6 @@ pub fn Rows() -> &'static [Row] {
 				Test(
 					VALIDATE_TESTS,
 					"derivations_flags_wrong_catalog_metadata_and_missing_ledger",
-				),
-				Test(
-					VALIDATE_TESTS,
-					"every_core_validator_reports_no_hard_error_on_the_current_tree",
 				),
 			],
 
@@ -1083,10 +1031,6 @@ pub fn Rows() -> &'static [Row] {
 					VALIDATE_TESTS,
 					"dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
 				),
-				Test(
-					VALIDATE_TESTS,
-					"every_core_validator_reports_no_hard_error_on_the_current_tree",
-				),
 			],
 
 			Vitest_Tests:&[],
@@ -1122,10 +1066,6 @@ pub fn Rows() -> &'static [Row] {
 				Test(
 					VALIDATE_TESTS,
 					"runtime_ts_flags_runtime_parser_calls_and_client_imports",
-				),
-				Test(
-					VALIDATE_TESTS,
-					"every_core_validator_reports_no_hard_error_on_the_current_tree",
 				),
 			],
 
@@ -1459,6 +1399,18 @@ pub fn Rows() -> &'static [Row] {
 				Test(
 					VALIDATE_TESTS,
 					"environment_registry_ratchets_known_areas_below_baseline",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
+					"mountain_consumers_resolve_the_generated_environment",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
+					"cocoon_websocket_config_requires_mist_websocket_feature",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
+					"build_script_watches_the_resolved_profile_keys",
 				),
 			],
 
@@ -2151,8 +2103,6 @@ pub fn Rows() -> &'static [Row] {
 			],
 
 			Unit_Tests:&[
-				Test(MATRIX_TESTS, "Every_Declared_Row_Has_A_Check"),
-				Test(MATRIX_TESTS, "Registry_Maps_Every_Registered_Validator"),
 				Test(MATRIX_TESTS, "Probe_Without_Negative_Control_Fails"),
 			],
 
@@ -2295,10 +2245,6 @@ pub fn Rows() -> &'static [Row] {
 				Test(
 					VALIDATE_TESTS,
 					"port_channel_literals_flags_raw_literals_and_skips_tests_and_comments",
-				),
-				Test(
-					VALIDATE_TESTS,
-					"every_core_validator_reports_no_hard_error_on_the_current_tree",
 				),
 			],
 

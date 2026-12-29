@@ -1,0 +1,34 @@
+//! # Derive::SkyChannel::Extract::Listen::TypeScript: Read every listener use in one TypeScript module.
+//!
+//! ## Contract
+//!
+//! - `Fn`: read every listener use in one TypeScript module.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Derive::SkyChannel::Extract::Listen`; the parent module owns
+//!   the shared contract.
+
+/// Read every listener use in one TypeScript module.
+///
+/// # Errors
+///
+/// Returns `Err` when `Text` does not parse.
+pub fn Fn(
+	Text:&str,
+
+	Path:&str,
+
+	Events:&[Event::Struct],
+) -> Result<Vec<Listen::Struct>, Vec<String>> {
+	Parse::Fn::Fn(Text, Path, TypeScriptExtractor { Events, File:Path })
+}
+
+use crate::{
+	Channel::Project::Event,
+	Editor::Parse,
+	SkyChannel::{
+		Extract::Listen::TypeScriptExtractor::Struct as TypeScriptExtractor,
+		Project::Listen,
+	},
+};

@@ -37,7 +37,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		&LandRoot.join(super::Constants::Aliases::Const),
 	)?;
 
-	let Pairs = crate::Derive::Channel::Extract::Aliases::Fn(
+	let Pairs = ::Derive::Channel::Extract::Aliases::Fn(
 		&AliasesText,
 		super::Constants::Aliases::Const,
 		"Const",

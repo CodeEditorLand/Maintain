@@ -84,9 +84,9 @@ pub fn Fn(
 
 	match Out {
 		Some(Out) => {
-			std::fs::write(
+			Hosted::File::WriteChanged::Fn(
 				&Out,
-				format!(
+				&format!(
 					"{}\n{}\n{}\n",
 					Evidential::Record::Text::Fn(
 						Evidential::Record::Word::Enum::Enum::Kind,
@@ -107,7 +107,9 @@ pub fn Fn(
 					)
 				),
 			)
-			.map_err(crate::Runtime::Error::Enum::IO)?;
+			.map_err(|Cause| {
+				crate::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
+			})?;
 		},
 
 		None => {},

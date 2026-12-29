@@ -154,18 +154,26 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 	let mut Artifacts:Vec<(usize, super::Ledger::Artifact::Struct)> =
 		Vec::new();
 
+	let mut Owners:Vec<(usize, super::Ledger::Owner::Struct)> = Vec::new();
+
+	let mut Findings:Vec<(usize, super::Ledger::Finding::Struct)> =
+		Vec::new();
+
 	for Each in Rows {
 		match Column_Text(Each, "Kind").as_str() {
 			"Header" => Out.Schema = Column_Text(Each, "Schema"),
 
 			"Owner" => {
-				Out.Owners.push(super::Ledger::Owner::Struct {
-					Name:Column_Text(Each, "Name"),
+				Owners.push((
+					Column_Unsigned(Each, "Order"),
+					super::Ledger::Owner::Struct {
+						Name:Column_Text(Each, "Name"),
 
-					Root:Column_Text(Each, "Root"),
+						Root:Column_Text(Each, "Root"),
 
-					Provides:Column_List(Each, "Provides"),
-				})
+						Provides:Column_List(Each, "Provides"),
+					},
+				))
 			},
 
 			"Generator" => {
@@ -249,15 +257,18 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 			},
 
 			"Finding" => {
-				Out.Findings.push(super::Ledger::Finding::Struct {
-					ID:Column_Text(Each, "ID"),
+				Findings.push((
+					Column_Unsigned(Each, "Order"),
+					super::Ledger::Finding::Struct {
+						ID:Column_Text(Each, "ID"),
 
-					Mode:Column_Text(Each, "Mode"),
+						Mode:Column_Text(Each, "Mode"),
 
-					Detail:Column_Text(Each, "Detail"),
+						Detail:Column_Text(Each, "Detail"),
 
-					Writers:Column_List(Each, "Writers"),
-				})
+						Writers:Column_List(Each, "Writers"),
+					},
+				))
 			},
 
 			"Overlap" => Out.Overlaps.push(Column_Text(Each, "Path")),
@@ -272,6 +283,14 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 
 	Artifacts.sort_by_key(|(Order, _)| *Order);
 
+	Owners.sort_by_key(|(Order, _)| *Order);
+
+	Findings.sort_by_key(|(Order, _)| *Order);
+
+	Out.Owners = Owners.into_iter().map(|(_, Value)| Value).collect();
+
+	Out.Findings = Findings.into_iter().map(|(_, Value)| Value).collect();
+
 	Out.Generators = Generators.into_iter().map(|(_, Value)| Value).collect();
 
 	Out.Artifacts = Artifacts.into_iter().map(|(_, Value)| Value).collect();
@@ -282,37 +301,169 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 /// Publish the typed registry rows to `Target/Knowledge.redb`; answer whether
 /// they changed.
 pub fn Publish(Root:&Path) -> Result<bool, String> {
-	let Store_Path =
-		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
+		Hosted::Stage::Measure(|| {
+			let Store_Path = Root
+				.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let New = Rows();
+			let mut New = Rows();
 
-	let Previous = match Store_Path.is_file() {
-		true => {
-			Store::Derived::Read::Fn(
-				&Store_Path,
-				Store::Derived::Kind::Enum::GenerationRegistry,
+			// `Derived::Read` returns rows sorted by key; sort the fresh rows
+			// the same way so the changed answer compares equal on an
+			// unchanged registry.
+			New.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
+
+			let Input_Digest = crate::Stage::Digest_Derived_Rows(&New);
+
+			let Identity = Hosted::Stage::Cache::Identity::New(
+				"maintain-registry-projection",
+				"publish",
+				&format!(
+					"Maintain.Registry.Projection@{}",
+					super::Generation_Schema
+				),
 			)
-			.ok()
+			.With_Input(&Input_Digest)
+			.With_Configuration(
+				&crate::Provenance::Digest::Configuration_Digest(&[
+					("stage", "maintain-registry-projection"),
+					(
+						"section",
+						"Target/Knowledge.redb#DerivedGenerationRegistry",
+					),
+				]),
+			);
+
+			let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+			let Decision = Hosted::Stage::Cache::Probe(
+				&Manager,
+				&Identity,
+				|Outputs| {
+					crate::Provenance::Digest::Declared_Outputs_Current(
+						Root, Outputs,
+					)
+				},
+			);
+
+			if let Hosted::Stage::Cache::Probe::Hit(Marker) = &Decision {
+				return (
+					Ok(false),
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					Some(Input_Digest),
+					Some(Marker.Output_Digest.clone()),
+				);
+			}
+
+			let (Cache, Why) = (Decision.Cache(), Decision.Why());
+
+			let Previous = match Store_Path.is_file() {
+				true => {
+					Store::Derived::Read::Fn(
+						&Store_Path,
+						Store::Derived::Kind::Enum::GenerationRegistry,
+					)
+					.ok()
+				},
+
+				false => None,
+			};
+
+			let Changed = Previous.as_deref() != Some(New.as_slice());
+
+			if let Some(Parent) = Store_Path.parent() {
+				if let Err(Why) = std::fs::create_dir_all(Parent) {
+					return (
+						Err(format!(
+							"create derived store directory {}: {Why}",
+							Parent.display()
+						)),
+						Cache,
+						Hosted::Stage::Why_Rebuilt::Unknown,
+						Some(Input_Digest),
+						None,
+					);
+				}
+			}
+
+			let Outcome =
+				Store::Derived::Publish::Fn(&Store_Path, &New).map(|_| Changed);
+
+			let mut Output_Digest = None;
+
+			if Outcome.is_ok() {
+				let Outputs =
+					crate::Provenance::Digest::Declared_Outputs(
+						Root,
+						&["Target/Knowledge.redb#DerivedGenerationRegistry"],
+					);
+
+				let Parts:Vec<String> = Outputs
+					.iter()
+					.map(|Each| format!("{}\t{}", Each.At, Each.Digest))
+					.collect();
+
+				let Refs:Vec<&str> =
+					Parts.iter().map(String::as_str).collect();
+
+				let Digest = Hosted::Stage::Digest_Parts(&Refs);
+
+				let Marker = Hosted::Stage::Cache::Marker::New(
+					"Maintain.Registry.Projection",
+					&Identity,
+					&Digest,
+					Outputs,
+				);
+
+				let _ =
+					Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker);
+
+				Output_Digest = Some(Digest);
+			}
+
+			(Outcome, Cache, Why, Some(Input_Digest), Output_Digest)
+		});
+
+	let Detail = match &Outcome {
+		Ok(Changed) => {
+			let mut Detail = Hosted::Stage::Detail::New(Cache, Why)
+				.With_Changed(*Changed);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			if let Some(Digest) = Output_Digest {
+				Detail = Detail.With_Output(Digest);
+			}
+
+			Detail
 		},
 
-		false => None,
+		Err(_) => {
+			let mut Detail = Hosted::Stage::Detail::New(
+				Cache,
+				Hosted::Stage::Why_Rebuilt::Unknown,
+			)
+			.With_Success(false);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			Detail
+		},
 	};
 
-	let Changed = Previous.as_deref() != Some(New.as_slice());
+	crate::Stage::Record(
+		"Maintain.Registry.Projection",
+		"Element/Maintain/Configuration/Source/Registry/Projection.rs",
+		Measured,
+		Detail,
+	);
 
-	if let Some(Parent) = Store_Path.parent() {
-		std::fs::create_dir_all(Parent).map_err(|Why| {
-			format!(
-				"create derived store directory {}: {Why}",
-				Parent.display()
-			)
-		})?;
-	}
-
-	Store::Derived::Publish::Fn(&Store_Path, &New)?;
-
-	Ok(Changed)
+	Outcome
 }
 
 fn Column(

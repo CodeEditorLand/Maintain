@@ -430,10 +430,7 @@ fn Snapshot_Digest(Root:&Path) -> String {
 				Metadata
 					.modified()
 					.ok()
-					.and_then(|Each| {
-						Each.duration_since(std::time::UNIX_EPOCH).ok()
-					})
-					.map(|Each| Each.as_nanos())
+					.map(Hosted::Time::Unix_Nanos::Fn)
 					.unwrap_or(0)
 			)
 		},

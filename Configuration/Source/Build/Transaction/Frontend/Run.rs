@@ -176,6 +176,39 @@ impl Counters {
 	}
 }
 
+/// Cache decision of one frontend stage run.
+struct Decision {
+	Cache:Hosted::Stage::Cache_Status,
+
+	Why:Hosted::Stage::Why_Rebuilt,
+
+	Fingerprint:Option<String>,
+
+	Output_Digest:Option<String>,
+}
+
+impl Decision {
+	fn New(
+		Cache:Hosted::Stage::Cache_Status,
+
+		Why:Hosted::Stage::Why_Rebuilt,
+	) -> Self {
+		Decision { Cache, Why, Fingerprint:None, Output_Digest:None }
+	}
+
+	fn With_Fingerprint(mut self, Fingerprint:String) -> Self {
+		self.Fingerprint = Some(Fingerprint);
+
+		self
+	}
+
+	fn With_Output(mut self, Output:Option<String>) -> Self {
+		self.Output_Digest = Output;
+
+		self
+	}
+}
+
 /// Run the frontend stage with the content-addressed skip cache.
 ///
 /// Enabled by default (set `LAND_REACTOR_BUILD=0` to disable): with a stable
@@ -196,13 +229,73 @@ pub(crate) fn Fn<E>(
 
 	Materialize:impl FnOnce() -> Result<(), E>,
 ) -> Result<(), E> {
-	if !Enabled() {
-		return Full();
-	}
+	let ((Outcome, Decision), Measured) = Hosted::Stage::Measure(|| {
+		if !Enabled() {
+			let Outcome = Full();
 
-	let Context = Context::Of(Root);
+			let Decision = Decision::New(
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+			);
 
-	Fn_With(&Context, Root, Env, Generator, Full, Materialize)
+			return (Outcome, Decision);
+		}
+
+		let Context = Context::Of(Root);
+
+		Fn_With_Decision(&Context, Root, Env, Generator, Full, Materialize)
+	});
+
+	let Detail = match &Outcome {
+		Ok(()) => {
+			let mut Detail = Hosted::Stage::Detail::New(
+				Decision.Cache,
+				Decision.Why,
+			)
+			.With_Changed(matches!(
+				Decision.Cache,
+				Hosted::Stage::Cache_Status::Miss
+					| Hosted::Stage::Cache_Status::Repair
+			));
+
+			if let Some(Digest) = &Decision.Fingerprint {
+				Detail = Detail.With_Input(Digest.clone());
+			}
+
+			if let Some(Digest) = &Decision.Output_Digest {
+				Detail = Detail.With_Output(Digest.clone());
+			}
+
+			Detail
+		},
+
+		Err(_) => {
+			let mut Detail = Hosted::Stage::Detail::New(
+				Decision.Cache,
+				Decision.Why,
+			)
+			.With_Success(false);
+
+			if let Some(Digest) = &Decision.Fingerprint {
+				Detail = Detail.With_Input(Digest.clone());
+			}
+
+			if let Some(Digest) = &Decision.Output_Digest {
+				Detail = Detail.With_Output(Digest.clone());
+			}
+
+			Detail
+		},
+	};
+
+	crate::Stage::Record(
+		"Maintain.Frontend",
+		"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Run.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
 }
 
 /// `Fn` with an explicit context; the testable core without env reads.
@@ -219,6 +312,23 @@ pub(crate) fn Fn_With<E>(
 
 	Materialize:impl FnOnce() -> Result<(), E>,
 ) -> Result<(), E> {
+	Fn_With_Decision(Context, Root, Env, Generator, Full, Materialize).0
+}
+
+/// `Fn_With` that also returns the cache decision for stage telemetry.
+fn Fn_With_Decision<E>(
+	Context:&Context,
+
+	Root:&Path,
+
+	Env:&HashMap<String, String>,
+
+	Generator:Option<&Path>,
+
+	Full:impl FnOnce() -> Result<(), E>,
+
+	Materialize:impl FnOnce() -> Result<(), E>,
+) -> (Result<(), E>, Decision) {
 	let Some(Fingerprint) = Fingerprint::Fn(Root, Env, Generator) else {
 		Context.Counters.Skip();
 
@@ -227,7 +337,15 @@ pub(crate) fn Fn_With<E>(
 			 tree absent)",
 		);
 
-		return Full();
+		let Outcome = Full();
+
+		return (
+			Outcome,
+			Decision::New(
+				Hosted::Stage::Cache_Status::Skip,
+				Hosted::Stage::Why_Rebuilt::Uncacheable,
+			),
+		);
 	};
 
 	let Sky = Root.join("Element/Sky/Target");
@@ -253,7 +371,15 @@ pub(crate) fn Fn_With<E>(
 				Short(&Fingerprint)
 			));
 
-			return Ok(());
+			return (
+				Ok(()),
+				Decision::New(
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+				)
+				.With_Fingerprint(Fingerprint)
+				.With_Output(Current_Outputs),
+			);
 		}
 
 		if Pages_Match {
@@ -263,7 +389,16 @@ pub(crate) fn Fn_With<E>(
 				Short(&Fingerprint)
 			));
 
-			Materialize()?;
+			if let Err(Why) = Materialize() {
+				return (
+					Err(Why),
+					Decision::New(
+						Hosted::Stage::Cache_Status::Repair,
+						Hosted::Stage::Why_Rebuilt::Output_Missing,
+					)
+					.With_Fingerprint(Fingerprint),
+				);
+			}
 
 			let Refreshed = Record {
 				Fingerprint:Fingerprint.clone(),
@@ -289,7 +424,15 @@ pub(crate) fn Fn_With<E>(
 				Trace("repair: marker not recorded");
 			}
 
-			return Ok(());
+			return (
+				Ok(()),
+				Decision::New(
+					Hosted::Stage::Cache_Status::Repair,
+					Hosted::Stage::Why_Rebuilt::Output_Missing,
+				)
+				.With_Fingerprint(Fingerprint)
+				.With_Output(Some(Refreshed.Outputs)),
+			);
 		}
 	}
 
@@ -299,9 +442,21 @@ pub(crate) fn Fn_With<E>(
 		Some(_) => "Sky pages or frontend outputs changed",
 	};
 
+	let Why = match &Seen {
+		None => Hosted::Stage::Why_Rebuilt::Cold,
+
+		Some(_) => Hosted::Stage::Why_Rebuilt::Output_Changed,
+	};
+
 	Trace(&format!("miss: {Reason} (key {})", Short(&Fingerprint)));
 
-	Full()?;
+	if let Err(Error) = Full() {
+		return (
+			Err(Error),
+			Decision::New(Hosted::Stage::Cache_Status::Miss, Why)
+				.With_Fingerprint(Fingerprint),
+		);
+	}
 
 	let Recorded = Record {
 		Fingerprint,
@@ -328,5 +483,10 @@ pub(crate) fn Fn_With<E>(
 		Trace("miss: not recorded");
 	}
 
-	Ok(())
+	(
+		Ok(()),
+		Decision::New(Hosted::Stage::Cache_Status::Miss, Why)
+			.With_Fingerprint(Recorded.Fingerprint)
+			.With_Output(Some(Recorded.Outputs)),
+	)
 }

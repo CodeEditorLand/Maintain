@@ -29,8 +29,8 @@
 //!   `Operations` permits. Neither check ever waits inside the actor loop.
 //! - Single-flight: jobs with the same `(Name, Root, Options_Key)` share one
 //!   in-flight operation and one reply. `Options_Key` is the caller-computed
-//!   fingerprint of every run-affecting option (`Strict`, `Update`,
-//!   `Update_Baseline`, `Dir`, the bundle budgets, `Require`, `Production`);
+//!   fingerprint of every run-affecting option (`Strict`, `Update_Baseline`,
+//!   `Dir`, the bundle budgets, `Require`, `Production`);
 //!   `JSON`/`Quiet`/`Only` affect only printing or selection and are not part
 //!   of the key. Distinct names, roots, options or session generations never
 //!   share work. Only in-flight work is coalesced: a settled validator is not
@@ -42,8 +42,8 @@
 //! - Read-only guarantee: every validator job enters `Facts::Read_Only` on its
 //!   blocking worker thread, so any shared Deriver prelude reached by a
 //!   validator verifies facts read-only and never runs `Rest Fact`; the only
-//!   writes a validation run can make remain the documented `--Update` (golden
-//!   snapshot) and `--UpdateBaseline` (ratchet baseline) flags.
+//!   writes a validation run can make remain the documented `--UpdateBaseline`
+//!   (ratchet baseline) flag.
 //! - Cancellation/timeout: `Cancel`, `Cancel_All`, `Invalidate` and handle drop
 //!   settle live operations as `Cancelled`; `Options::Timeout` settles them
 //!   `Timed_Out`. A validator is synchronous CPU/IO, so cancellation stops
@@ -557,9 +557,8 @@ fn Slot_Lock(
 /// validator computes; `Root` is a separate part of the flight key.
 pub fn Fingerprint(Options:&crate::Validate::Options::Struct) -> String {
 	format!(
-		"strict={};update={};update-baseline={};dir={:?};max-total={:?};max-file={:?};require={};production={}",
+		"strict={};update-baseline={};dir={:?};max-total={:?};max-file={:?};require={};production={}",
 		Options.Strict,
-		Options.Update,
 		Options.Update_Baseline,
 		Options.Dir,
 		Options.Max_Total_Bytes,

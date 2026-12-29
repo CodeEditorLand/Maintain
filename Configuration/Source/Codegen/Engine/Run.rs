@@ -5,6 +5,16 @@
 //! - `Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool>`:
 //!   dispatch one codegen operation to the `Run` pointer of its
 //!   `Registry::Codegen_Verbs` row and return whether any artefact changed.
+//! - Every registered generator operation is wrapped by the shared
+//!   content-addressed stage cache (`Hosted::Stage::Cache`): the key is the
+//!   generator's declared inputs digested through `Provenance::Digest`, the
+//!   generator identity and version, and the relevant configuration (`DryRun`,
+//!   schema and the `LAND_*`/`LandBuild*` environment). A hit requires the key
+//!   to match and every recorded declared output to still exist with its
+//!   recorded digest; the operation then returns `Ok(false)` without running
+//!   the generator. A miss runs the generator (which writes write-if-changed)
+//!   and records the declared outputs unless `DryRun` is set. Cache outcomes
+//!   are reported through `Hosted::Stage::Detail`.
 //! - `MUST` cover every `Verb::Enum` variant (mechanism: `Registry::Validate()`
 //!   reports `UnregisteredCodegenVariant` and `Test/Derivation/Registration.rs`
 //!   fails when the enum and registry sets differ).
@@ -37,16 +47,168 @@
 /// write its artefact, or `Enum::Refused` when the operation has no
 /// `Registry::Codegen_Verbs` row.
 pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
-	match crate::Registry::Find_Codegen(Operation) {
-		Some(Row) => (Row.Run)(LandRoot, DryRun),
+	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
+		Hosted::Stage::Measure(|| {
+			let Some(Row) = crate::Registry::Find_Codegen(Operation) else {
+				return (
+					Err(Enum::Refused(format!(
+						"codegen operation `{Operation:?}` is not registered \
+						 in Registry::Codegen_Verbs"
+					))),
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Always_Run,
+					None,
+					None,
+				);
+			};
 
-		None => {
-			Err(Enum::Refused(format!(
-				"codegen operation `{Operation:?}` is not registered in \
-			 Registry::Codegen_Verbs"
-			)))
+			let Generator = crate::Registry::Generators()
+				.iter()
+				.find(|Each| Each.ID == Row.Ledger_ID);
+
+			let Some(Generator) = Generator else {
+				let Outcome = (Row.Run)(LandRoot, DryRun);
+
+				let (Cache, Why) = match &Outcome {
+					Ok(true) => (
+						Hosted::Stage::Cache_Status::Uncached,
+						Hosted::Stage::Why_Rebuilt::Output_Changed,
+					),
+
+					Ok(false) => (
+						Hosted::Stage::Cache_Status::Uncached,
+						Hosted::Stage::Why_Rebuilt::Current,
+					),
+
+					Err(_) => (
+						Hosted::Stage::Cache_Status::Uncached,
+						Hosted::Stage::Why_Rebuilt::Unknown,
+					),
+				};
+
+				return (Outcome, Cache, Why, None, None);
+			};
+
+			let Input_Digest = crate::Provenance::Digest::Declared_Inputs_Digest(
+				LandRoot,
+				Generator.Inputs,
+			);
+
+			let Configuration =
+				crate::Provenance::Digest::Configuration_Digest(&[
+					("stage", "maintain-codegen"),
+					("operation", Row.Name),
+					("schema", Generator.Schema),
+					("dry-run", if DryRun { "true" } else { "false" }),
+				]);
+
+			let Identity = Hosted::Stage::Cache::Identity::New(
+				"maintain-codegen",
+				Row.Name,
+				&format!("{}@{}", Generator.ID, Generator.Version),
+			)
+			.With_Input(&Input_Digest)
+			.With_Configuration(&Configuration);
+
+			let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
+
+			let Probe = Hosted::Stage::Cache::Probe(
+				&Manager,
+				&Identity,
+				|Outputs| {
+					crate::Provenance::Digest::Declared_Outputs_Current(
+						LandRoot, Outputs,
+					)
+				},
+			);
+
+			match Probe {
+				Hosted::Stage::Cache::Probe::Hit(Marker) => {
+					(
+						Ok(false),
+						Hosted::Stage::Cache_Status::Hit,
+						Hosted::Stage::Why_Rebuilt::Current,
+						Some(Input_Digest),
+						Some(Marker.Output_Digest),
+					)
+				},
+
+				Hosted::Stage::Cache::Probe::Miss { Cache, Why } => {
+					let Outcome = (Row.Run)(LandRoot, DryRun);
+
+					let mut Output_Digest = None;
+
+					if Outcome.is_ok() && !DryRun {
+						let Outputs =
+							crate::Provenance::Digest::Declared_Outputs(
+								LandRoot,
+								Generator.Outputs,
+							);
+
+						let Parts:Vec<String> = Outputs
+							.iter()
+							.map(|Each| {
+								format!("{}\t{}", Each.At, Each.Digest)
+							})
+							.collect();
+
+						let Refs:Vec<&str> =
+							Parts.iter().map(String::as_str).collect();
+
+						let Digest = Hosted::Stage::Digest_Parts(&Refs);
+
+						let Marker = Hosted::Stage::Cache::Marker::New(
+							&format!("Codegen.{}", Row.Name),
+							&Identity,
+							&Digest,
+							Outputs,
+						);
+
+						let _ =
+							Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker);
+
+						Output_Digest = Some(Digest);
+					}
+
+					(Outcome, Cache, Why, Some(Input_Digest), Output_Digest)
+				},
+			}
+		});
+
+	let Detail = match &Outcome {
+		Ok(Changed) => Hosted::Stage::Detail::New(
+			Cache,
+			Why,
+		)
+		.With_Changed(*Changed),
+
+		Err(_) => Hosted::Stage::Detail::New(
+			Cache,
+			Hosted::Stage::Why_Rebuilt::Unknown,
+		)
+		.With_Success(false),
+	};
+
+	let Detail = match (Input_Digest, Output_Digest) {
+		(Some(Input), Some(Output)) => {
+			Detail.With_Input(Input).With_Output(Output)
 		},
-	}
+
+		(Some(Input), None) => Detail.With_Input(Input),
+
+		(None, Some(Output)) => Detail.With_Output(Output),
+
+		(None, None) => Detail,
+	};
+
+	crate::Stage::Record(
+		&format!("Codegen.{Operation:?}"),
+		"Element/Maintain/Configuration/Source/Codegen/Engine/Run.rs",
+		Measured,
+		Detail,
+	);
+
+	Outcome
 }
 
 use std::path::Path;

@@ -24,4 +24,4 @@ pub struct Struct {
 
 use serde::Serialize;
 
-use crate::Derive::Editor::Project::Contract::Projection::Struct as Projection;
+use ::Derive::Editor::Project::Contract::Projection::Struct as Projection;

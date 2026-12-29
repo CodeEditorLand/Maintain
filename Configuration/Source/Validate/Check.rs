@@ -44,8 +44,6 @@ pub mod Facts;
 
 pub mod Generator_Scripts;
 
-pub mod Golden;
-
 pub mod Inventory_Drift;
 
 pub mod JSON_Boundary;

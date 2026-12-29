@@ -1265,10 +1265,6 @@ pub enum Enum {
 		#[arg(long = "Quiet", alias = "quiet")]
 		Quiet:bool,
 
-		/// Update golden outputs instead of comparing.
-		#[arg(long = "Update", alias = "update")]
-		Update:bool,
-
 		/// Update the baseline instead of comparing.
 		#[arg(long = "UpdateBaseline", aliases = ["updatebaseline", "update-baseline"])]
 		UpdateBaseline:bool,
@@ -1292,6 +1288,30 @@ pub enum Enum {
 		/// Run in production mode.
 		#[arg(long = "Production", alias = "production")]
 		Production:bool,
+
+		/// Select validators impacted by uncommitted changes in the Land tree
+		/// and its nested submodules.
+		#[arg(long = "Changed", alias = "changed")]
+		Changed:bool,
+
+		/// Select checks impacted by these changed files; repeatable and
+		/// comma-separated, Land-root relative or absolute under the root.
+		#[arg(long = "Affected", value_delimiter = ',', alias = "affected")]
+		Affected:Vec<String>,
+
+		/// Select checks owned by these `Registry::Owners` names; repeatable
+		/// and comma-separated.
+		#[arg(long = "Owner", value_delimiter = ',', alias = "owner")]
+		Owner:Vec<String>,
+
+		/// Select checks for these generation-ledger generator or derivation
+		/// ids; repeatable and comma-separated.
+		#[arg(long = "Generator", value_delimiter = ',', alias = "generator")]
+		Generator:Vec<String>,
+
+		/// Print the impact selection plan and run no validator.
+		#[arg(long = "Plan", alias = "plan")]
+		Plan:bool,
 	},
 
 	/// Run the environment-driven legacy build path.

@@ -3,8 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the public `RenderRust` renderer and its private
-//!   `Wires`, `Names`, `Entry`, `Channel` and `Classified` helpers; owns no
-//!   definition.
+//!   `Table`, `Entry` and `Channel` helpers; owns no definition.
 //!
 //! ## Limits
 //!
@@ -16,10 +15,6 @@ pub mod RenderRust;
 
 mod Channel;
 
-mod Classified;
-
 mod Entry;
 
-mod Names;
-
-mod Wires;
+mod Table;

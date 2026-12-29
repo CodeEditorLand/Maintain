@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: one option bag shared by every validator: repository root,
-//!   severity/printing flags, golden and baseline update switches, the `--Only`
+//!   severity/printing flags, the baseline update switch, the `--Only`
 //!   selector and the bundle DCE budget switches.
 //! - `Root_Path`: the explicit root, or the Land root found by walking up from
 //!   the working directory through `Runtime::Root::Fn::Fn`; a missing root
@@ -37,9 +37,6 @@ pub struct Struct {
 
 	/// Suppress `Pass` and `Info` rows.
 	pub Quiet:bool,
-
-	/// Refresh the golden generated-artifact snapshot.
-	pub Update:bool,
 
 	/// Refresh the shared-framework ratchet baseline.
 	pub Update_Baseline:bool,

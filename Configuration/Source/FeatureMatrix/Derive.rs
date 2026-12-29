@@ -182,6 +182,14 @@ impl Hosted::Derivation::Domain for Domain {
 
 		let Store = Contract::Join(&Input.Root, "Target/Knowledge.redb");
 
+		let Store_Snapshot = Store::Foundation::Family::Snapshot::Fn(&Store)
+			.map_err(|Cause| {
+				Hosted::Derivation::Error::Fn(
+					Self::ID,
+					format!("store snapshot: {Cause}"),
+				)
+			})?;
+
 		for (Table, Family) in [
 			("services", "Service"),
 			("channels", "Channel"),
@@ -196,14 +204,12 @@ impl Hosted::Derivation::Domain for Domain {
 			("mined", "Mined"),
 			("vscode-api", "VSCodeAPI"),
 		] {
-			let Digest =
-				Store::Foundation::Family::Table_Digest::Fn(&Store, Family)
-					.map_err(|Cause| {
-						Hosted::Derivation::Error::Fn(
-							Self::ID,
-							format!("store table {Table}: {Cause}"),
-						)
-					})?;
+			let Digest = Store_Snapshot.Digest(Family).map_err(|Cause| {
+				Hosted::Derivation::Error::Fn(
+					Self::ID,
+					format!("store table {Table}: {Cause}"),
+				)
+			})?;
 
 			Parts.push(Part::Text(Table));
 

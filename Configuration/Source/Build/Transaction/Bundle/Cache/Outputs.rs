@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::Marker::{File_Row, Marker, TEMP_PREFIX};
+use super::Marker::{File_Row, Marker};
 
 /// Validate and parse the manifest's `files` rows into `(path, sha256)` pairs.
 /// Rejects a missing or non-array `files`, unsafe paths, malformed digests,
@@ -93,7 +93,11 @@ pub(crate) fn Capture(
 	std::fs::create_dir_all(&Blobs).ok()?;
 
 	if !Blob_Matches(&Blobs.join(Manifest_Digest), Manifest_Digest) {
-		Write_Atomic(&Blobs.join(Manifest_Digest), Text.as_bytes()).ok()?;
+		Hosted::File::WriteAtomicBytes::Fn(
+			&Blobs.join(Manifest_Digest),
+			Text.as_bytes(),
+		)
+		.ok()?;
 	}
 
 	let mut Files:Vec<File_Row> = Vec::with_capacity(Rows.len());
@@ -108,7 +112,7 @@ pub(crate) fn Capture(
 		let Blob = Blobs.join(&Digest);
 
 		if !Blob_Matches(&Blob, &Digest) {
-			Write_Atomic(&Blob, &Bytes).ok()?;
+			Hosted::File::WriteAtomicBytes::Fn(&Blob, &Bytes).ok()?;
 		}
 
 		Files.push(File_Row { Path, Size:Bytes.len() as u64, Digest });
@@ -141,7 +145,7 @@ pub(crate) fn Restore(
 	let Manifest_At = Out_Dir.join("manifest.json");
 
 	if !Matches_Digest(&Manifest_At, &Marker.Manifest) {
-		Write_Atomic(
+		Hosted::File::WriteAtomicBytes::Fn(
 			&Manifest_At,
 			&Read_Verified(&Blobs.join(&Marker.Manifest), &Marker.Manifest)?,
 		)
@@ -170,7 +174,7 @@ pub(crate) fn Restore(
 			return None;
 		}
 
-		Write_Atomic(&At, &Bytes).ok()?;
+		Hosted::File::WriteAtomicBytes::Fn(&At, &Bytes).ok()?;
 
 		Restored += 1;
 	}
@@ -191,33 +195,3 @@ fn Read_Verified(At:&Path, Digest:&str) -> Option<Vec<u8>> {
 
 	Some(Bytes)
 }
-
-/// Write `Bytes` to a sibling temp file and rename it over `At`. The temp
-/// name uses this cache's temp prefix so a leftover in `blobs/` is swept by
-/// the marker writer; failures remove the temp file.
-pub(crate) fn Write_Atomic(At:&Path, Bytes:&[u8]) -> std::io::Result<()> {
-	if let Some(Parent) = At.parent() {
-		std::fs::create_dir_all(Parent)?;
-	}
-
-	let Temp = At.with_file_name(format!(
-		"{TEMP_PREFIX}{}-{}",
-		std::process::id(),
-		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-	));
-
-	std::fs::write(&Temp, Bytes)?;
-
-	match std::fs::rename(&Temp, At) {
-		Ok(()) => Ok(()),
-
-		Err(Why) => {
-			let _ = std::fs::remove_file(&Temp);
-
-			Err(Why)
-		},
-	}
-}
-
-/// Distinguishes sibling temp files written by one process.
-static NEXT:std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
