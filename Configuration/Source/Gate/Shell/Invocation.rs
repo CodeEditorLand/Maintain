@@ -12,11 +12,9 @@
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
 
-	for Entry in Hosted::Walk::Entries::Fn(&LandRoot.join("Element")) {
-		if !Entry.is_dir() {
-			continue;
-		}
-
+	for Entry in crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+		LandRoot,
+	) {
 		let Package = Entry.join("package.json");
 
 		if !Package.is_file() {
