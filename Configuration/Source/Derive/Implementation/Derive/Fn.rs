@@ -378,7 +378,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let SkyChannels = Declared::Path("Sky.SkyChannels")?;
 
-	let SkyRows = crate::Codegen::Sync::Registry::SkyChannel::Fn::Fn(LandRoot)
+	let SkyRows = ::Codegen::Sync::Registry::SkyChannel::Fn::Fn(LandRoot)
 		.map_err(|Why| format!("sky channel derive: {Why}"))?
 		.Channels;
 

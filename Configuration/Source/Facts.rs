@@ -50,9 +50,6 @@ pub mod Rest;
 /// the synthetic test fixture root).
 pub const Directory:&str = "Element/Rest/Generated/Fact";
 
-/// Upstream source root relative to the Land root.
-pub const Upstream_Root:&str = "Dependency/Microsoft/Dependency/Editor";
-
 /// Upstream TypeScript source root relative to the Land root.
 pub const Source_Root:&str = "Dependency/Microsoft/Dependency/Editor/src";
 

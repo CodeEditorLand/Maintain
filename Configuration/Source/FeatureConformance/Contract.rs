@@ -73,6 +73,7 @@ pub const Non_Product_Cargo_Features:&[(&str, &str)] = &[
 pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/Configuration/Source",
 	"Element/Maintain/Generator/Source",
+	"Element/Maintain/Runtime/Source",
 	"Element/Mountain/Configuration/Source",
 ];
 

@@ -5331,7 +5331,7 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 		"export const Rows = [\n\t{\"Key\":\"Swallow/statusbar:set\",\"Method\":\"statusbar:set\",\"Swallow\":\"SWALLOW:Wind\"},\n\t{\"Key\":\"Swallow/telemetry:*\",\"Method\":\"telemetry:*\",\"Swallow\":\"DISCARD:Wind\"},\n];\n",
 	);
 
-	let Shared = "Element/Maintain/Configuration/Source/Runtime/Walk/Skip";
+	let Shared = "Element/Maintain/Runtime/Source/Runtime/Walk/Skip";
 
 	Write_Fixture(
 		&Fixture,

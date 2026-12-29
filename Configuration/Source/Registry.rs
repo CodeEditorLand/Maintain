@@ -687,7 +687,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model:"Runtime::Walk::Skip::Build::Const, Dependency::Const, Generated::Const and Cache::Const",
 
-			Inputs:&["Element/Maintain/Configuration/Source/Runtime/Walk/Skip"],
+			Inputs:&["Element/Maintain/Runtime/Source/Runtime/Walk/Skip"],
 
 			Outputs:&[
 				"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
@@ -2290,7 +2290,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Producer:"Maintain FactKeys",
 
-				Source:"Element/Maintain/Configuration/Source/Derive/FactKeys/Compute.rs",
+				Source:"Element/Maintain/Derive/Source/FactKeys/Compute.rs",
 
 				Version:"1.0.0",
 
@@ -5122,11 +5122,11 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts"),
 				Declare_File("Element/Wind/Source/Transport/Generated/DispatchGraph.ts"),
 				Declare_File("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Derive/Transport/Policy/Pin/EffectClaimCount.rs"),
+				Declare_File("Element/Maintain/Derive/Source/Transport/Policy/Pin/EffectClaimCount.rs"),
 				Declare_File("Element/Sky/Source/Generated/Asset/Themes.ts"),
 				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
 				Declare_File("Element/Mountain/Configuration/Generated/Asset/Tables.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Runtime/Walk/Skip"),
+				Declare_File("Element/Maintain/Runtime/Source/Runtime/Walk/Skip"),
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs"),
 				Declare_File("Element/Exchange/Configuration/Source/Atlas/Skip.rs"),

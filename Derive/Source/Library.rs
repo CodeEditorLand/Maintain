@@ -5,12 +5,12 @@
 //! - Declares the projection contexts that turn one upstream source module into
 //!   owned facts and the behavioural IR without depending on Maintain's
 //!   registry, CLI or build driver: `Channel`, `Command`, `Diff`, `Discard`,
-//!   `DTO`, `Editor`, `Define`, `FactKeys`, `Handler`, `IPC`, `Provider`,
-//!   `Registration`, `Relay`, `Reverse`, `Run`, `Runtime`, `SkyChannel`,
-//!   `Stub`, `Table`, `Track` and `Transport`.
+//!   `DTO`, `Editor`, `Define`, `FactKeys`, `Handler`, `Implementation::Path`,
+//!   `IPC`, `Provider`, `Registration`, `Relay`, `Reverse`, `Run`, `Runtime`,
+//!   `SkyChannel`, `Stub`, `Table`, `Track` and `Transport`.
 //! - `MUST` keep every context reachable from `Maintain` through the external
 //!   crate path (`::Derive::<Context>`); Maintain owns the remaining
-//!   `Implementation` context and the registry/CLI/build wiring.
+//!   `Implementation` derivation context and the registry/CLI/build wiring.
 //! - `MUST NOT` depend on `Maintain`; this crate sits below Maintain so a
 //!   change to a Maintain generator, validator or driver never recompiles the
 //!   derivation cluster, and a change to one context recompiles only this
@@ -62,6 +62,8 @@ pub mod Define;
 pub mod FactKeys;
 
 pub mod Handler;
+
+pub mod Implementation;
 
 pub mod IPC;
 

@@ -567,7 +567,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 		.join("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs");
 
 	let Pin_Path = Root.join(
-		"Element/Maintain/Configuration/Source/Derive/Transport/Policy/Pin/EffectClaimCount.rs",
+		"Element/Maintain/Derive/Source/Transport/Policy/Pin/EffectClaimCount.rs",
 	);
 
 	let (Generated_Text, Pin_Text) =
@@ -820,7 +820,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 /// owner.
 fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Shared_Directory =
-		Root.join("Element/Maintain/Configuration/Source/Runtime/Walk/Skip");
+		Root.join("Element/Maintain/Runtime/Source/Runtime/Walk/Skip");
 
 	let mut Shared:BTreeSet<String> = BTreeSet::new();
 

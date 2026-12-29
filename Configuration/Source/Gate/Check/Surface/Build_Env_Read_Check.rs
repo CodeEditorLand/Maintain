@@ -138,7 +138,7 @@ pub struct Row {
 /// tightening this table.
 pub const ALLOW:&[Row] = &[
 	Row {
-		Path:"Element/Maintain/Configuration/Source/Build/Contract/Fact/Legacy.rs",
+		Path:"Element/Maintain/Generator/Source/Fact/Legacy.rs",
 
 		Key:"LAND_STORE_LEGACY",
 

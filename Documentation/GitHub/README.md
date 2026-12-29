@@ -118,7 +118,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Configuration/Source/Codegen.rs`                                   | Generator context (`Engine`, `Generator`, `Output`, `Product`, `Sync`) |
 | `Configuration/Source/Template.rs`                                  | Template rendering                                                     |
 | `Configuration/Source/Documentation.rs`                             | Rustdoc render and verify                                              |
-| `Configuration/Source/Derive.rs`                                    | Behavioural IR derivation                                              |
+| `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/` | Behavioural IR derivation (the `Implementation` ledger in Maintain; other contexts in the `Derive` leaf crate) |
 | `Configuration/Source/Script.rs`, `Configuration/Source/Release.rs` | Environment/release scripts and version planning                       |
 | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`      | Configuration-driven build and dev run                                 |
 | `Configuration/Source/Container.rs`, `Configuration/Source/Icon.rs` | Compose stacks and icon sets                                           |

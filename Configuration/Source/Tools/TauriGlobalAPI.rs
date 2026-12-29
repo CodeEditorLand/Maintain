@@ -36,6 +36,7 @@ pub const SOURCE_ROOTS:&[&str] = &[
 	"Element/Mountain/Configuration/Source",
 	"Element/Maintain/Configuration/Source",
 	"Element/Maintain/Generator/Source",
+	"Element/Maintain/Runtime/Source",
 ];
 
 /// Directories skipped by the authored-source walk.

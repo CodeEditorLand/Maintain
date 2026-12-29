@@ -41,6 +41,7 @@ const Roots:&[&str] = &[
 	"Element/Maintain/Configuration/Source",
 	"Element/Maintain/Derive/Source",
 	"Element/Maintain/Generator/Source",
+	"Element/Maintain/Runtime/Source",
 	"Element/Rest/Configuration/Source",
 	"Element/Common/Configuration/Source",
 	"Element/Exchange/Configuration/Source",

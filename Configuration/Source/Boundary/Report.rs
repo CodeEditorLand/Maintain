@@ -64,6 +64,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 		Root.join("Configuration/Source"),
 		Root.join("Derive/Source"),
 		Root.join("Generator/Source"),
+	Root.join("Runtime/Source"),
 		Root.join("Configuration/Override"),
 		Root.join("Configuration/Generated"),
 	];

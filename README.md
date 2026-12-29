@@ -483,7 +483,7 @@ graph LR
 | CLI Root      | `Configuration/Source/CLI/Root.rs`                                             | The clap root parser named [`Maintain`][Maintain] 💪🏻; it owns one optional verb.                                                                                                                                           |
 | CLI Dispatch  | `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                            | The exhaustive verb dispatch, re-exported as `CLI::Run::Fn`.                                                                                                                                                               |
 | CLI Version   | `Configuration/Source/CLI/Version.rs`                                          | The version line the binary reports.                                                                                                                                                                                       |
-| Runtime       | `Configuration/Source/Runtime.rs`, `Configuration/Source/Runtime/`             | The one process seam (`Command`), the root resolver (`Root`), the shell resolver (`Shell`) and the directory walk (`Walk`); the one `Error` enum lives in the `Generator` leaf crate (`Element/Maintain/Generator/Source/Runtime/Error.rs`). |
+| Runtime       | `Element/Maintain/Runtime/Source/Library.rs`, `Element/Maintain/Runtime/Source/Runtime/` | The shared runtime leaf crate: the process seam (`Command`), the ordered and blocking pools (`Pool`), the root resolver (`Root`), the shell resolver (`Shell`), the directory walk (`Walk`), the report vocabulary (`Report`) and the generated-file write (`Project`); the one `Error` enum lives in the `Generator` leaf crate (`Element/Maintain/Generator/Source/Runtime/Error.rs`). |
 | Policy        | `Configuration/Source/Policy.rs`, `Configuration/Source/Policy/`               | The compiled policy: its sections and defaults.                                                                                                                                                                            |
 | Configuration | `Configuration/Source/Configuration.rs`, `Configuration/Source/Configuration/` | `.vscode/land-config.json`: the profile, workbench, feature and environment model.                                                                                                                                         |
 | Repository    | `Configuration/Source/Repository.rs`, `Configuration/Source/Repository/`       | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save. |
@@ -493,8 +493,8 @@ graph LR
 | Documentation | `Configuration/Source/Documentation.rs`, `Configuration/Source/Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Configuration/Source/Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Manual        | `Configuration/Source/Manual.rs`, `Configuration/Source/Manual/`               | The generated build manual: catalog, Topcoat-rendered pages, JSON index and icon publication for every profile, flavor, shell and preset.                                                                                  |
-| Derive        | `Configuration/Source/Derive.rs`, `Configuration/Source/Derive/`, `Element/Maintain/Derive/Source/` | Project one upstream module into the behavioural IR; `FactKeys`, `Implementation`, `Reverse`, `Run`, `Runtime`, `Track` and `Transport` stay in Maintain, while `Channel`, `Command`, `Diff`, `Discard`, `DTO`, `Editor`, `Define`, `Handler`, `IPC`, `Provider`, `Registration`, `Relay`, `SkyChannel`, `Stub` and `Table` live in the `Derive` leaf crate. |
-| Generator     | `Element/Maintain/Generator/Source/`                                          | The shared generator support leaf crate: `Runtime::Error` (`Enum`, `Result::Type`), `Codegen::Engine::{`Emit`, `Show`, `Table`}`, `Codegen::Output::Eliminated` (`Fn`, `Prepare`, `Stage`, `ValidateScript`) and `TypeCheck` (`Fn`, `Text`, `Is_Script`, `Counts`, `Gate`). |
+| Derive        | `Configuration/Source/Derive.rs`, `Configuration/Source/Derive/`, `Element/Maintain/Derive/Source/` | Project one upstream module into the behavioural IR; `Implementation` stays in Maintain, while `Channel`, `Command`, `Diff`, `Discard`, `DTO`, `Editor`, `Define`, `FactKeys`, `Handler`, `IPC`, `Provider`, `Registration`, `Relay`, `Reverse`, `Run`, `Runtime`, `SkyChannel`, `Stub`, `Table`, `Track`, `Transport` and `Implementation::Path` live in the `Derive` leaf crate. |
+| Generator     | `Element/Maintain/Generator/Source/`                                          | The shared generator support leaf crate: `Runtime::Error` (`Enum`, `Result::Type`), `Codegen::Engine::{`Emit`, `Show`, `Table`}`, `Codegen::Output::Eliminated` (`Fn`, `Prepare`, `Stage`, `ValidateScript`), `TypeCheck` (`Fn`, `Text`, `Is_Script`, `Counts`, `Gate`), `Render::Template::Fill`, `Fact::{Read, Legacy, Regen_Instruction, Upstream_Root}` and `Stage` (`Record`, `Digest_Derived_Rows`, `Emit`, `Attributes`). |
 | Script        | `Configuration/Source/Script.rs`, `Configuration/Source/Script/`               | The eight environment and release operations (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`) and the `Profile` action surface.                                                     |
 | Release       | `Configuration/Source/Release.rs`, `Configuration/Source/Release/`             | The version, the members and the notes, from a `--From`/`--To` range.                                                                                                                                                      |
 | Integration   | `Configuration/Source/Integration.rs`                                          | The branch-state plan every integration decision reads.                                                                                                                                                                    |
@@ -537,9 +537,10 @@ graph LR
 | ------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`Maintain`][Maintain] 💪🏻 | `Configuration/Source` | [Maintain][Maintain] itself (rlib + bin): the bounded contexts, the CLI and the `Maintain::*` module paths.                                                       |
 | `Derive`                  | `Derive`               | The self-contained source-derivation leaf crate: the moved projection contexts over upstream modules.                                                             |
-| `Generator`               | `Generator`            | The shared generator support leaf crate: the one error enum, emit record, table template, codegen write stage and TypeScript type-check gate.                    |
+| `Generator`               | `Generator`            | The shared generator support leaf crate: the one error enum, emit record, table template, codegen write stage, TypeScript type-check gate, template filler, typed fact reader, regeneration instruction and stage telemetry bridge. |
 | `Grammar`                 | `Grammar`              | Proc-macro crate: `Grammar::Closed_Forms!` (the closed Console command grammar), `Grammar::Template!` (the Element template registry) and `Grammar::ModuleTree!`. |
 | `Intake`                  | `Intake`               | The typed construction exchange between an Element build and [Maintain][Maintain] 💪🏻 (lib plus the `Feature` bin).                                                |
+| `Runtime`                 | `Runtime`              | The shared runtime leaf crate: the process seam, ordered/blocking pools, root resolver, shell resolver, directory walk, report vocabulary and generated-file write. |
 
 `Grammar` is a proc-macro crate with one consumer, so it lives with
 [Maintain][Maintain] 💪🏻; `Intake` is a lib plus a `Feature` binary at
@@ -560,7 +561,7 @@ Maintain/
 │       ├── Build/              # Contract, Driver, Resolution, Transaction: profiles, variants, flavors, lock, Tauri, editing
 │       ├── Codegen/            # Engine, Generator, Output, Product, Sync: the verbs declared by Codegen::Engine::Verb::Enum
 │       ├── Configuration/      # .vscode/land-config.json model
-│       ├── Derive/             # Channel, Command, Diff, Editor, Handler, IPC, Registration, Relay, Reverse, Runtime, SkyChannel, Track
+│       ├── Derive/             # Implementation (the registry/provenance-dependent ledger); other contexts live in Derive/Source
 │       ├── Documentation/      # rustdoc render, verify, policy, scope, tree
 │       ├── Format/             # Shell, Rust, Prettier, Python, Markdown, Dos2Unix, line endings, tables
 │       ├── Inventory/          # Fork, Manifest, Row
@@ -571,7 +572,6 @@ Maintain/
 │       ├── Release/            # Version, members, notes
 │       ├── Repository/         # Git operations (Status ... Save)
 │       ├── Run/                # Development server, environment merge, profiles
-│       ├── Runtime/            # Command, Root, Shell, Walk
 │       ├── Script/             # Profile, Environment, Marker, Clean, Capture, Sign, Notarize, Updater
 │       ├── Template/           # Registry, model rendering (Grammar::Template!)
 │       ├── Test/               # Cargo test/check wrapper and telemetry scan
@@ -603,18 +603,27 @@ Maintain/
 ├── Grammar/                    # Proc-macro crate (Closed_Forms!, Template!, ModuleTree!)
 │   ├── Cargo.toml
 │   └── Source/Library.rs
-├── Generator/                  # Shared generator support leaf crate (Runtime::Error, Codegen::Engine::{Emit,Show,Table}, Codegen::Output::Eliminated, TypeCheck)
+├── Generator/                  # Shared generator support leaf crate (Runtime::Error, Codegen::Engine::{Emit,Show,Table}, Codegen::Output::Eliminated, TypeCheck, Render::Template, Fact, Stage)
 │   ├── Cargo.toml
 │   └── Source/
 │       ├── Library.rs
 │       ├── Lexeme.rs
+│       ├── Fact.rs + Fact/{Read,Legacy}
+│       ├── Render.rs + Render/Template
 │       ├── Runtime.rs
 │       ├── Runtime/Error.rs
+│       ├── Stage.rs
 │       ├── TypeCheck.rs
 │       └── Codegen/
 │           ├── Table.ts
 │           ├── Engine.rs + Engine/{Emit,Show,Table}
 │           └── Output.rs + Output/Eliminated
+├── Runtime/                    # Shared runtime leaf crate (Command, Pool, Report, Root, Project, Shell, Walk)
+│   ├── Cargo.toml
+│   └── Source/
+│       ├── Library.rs
+│       ├── Lexeme.rs
+│       └── Runtime.rs + Runtime/
 ├── Intake/                     # Typed construction exchange (lib + Feature bin)
 │   ├── Cargo.toml
 │   └── Configuration/Source/

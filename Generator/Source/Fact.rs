@@ -9,6 +9,8 @@
 //!   enabled (`LAND_STORE_LEGACY=1`).
 //! - `Regen_Instruction() -> String`: the exact command to regenerate the
 //!   scanned Rest facts with the existing Rest generator.
+//! - `Upstream_Root`: the upstream VS Code source root relative to the Land
+//!   root that the product proposal merge scans.
 //!
 //! ## Limits
 //!
@@ -16,6 +18,9 @@
 //!   `Facts::Ensure::Auto` verify and regenerate it through `Rest Fact`.
 //! - No generated JSON table fallback: the scanned Rest facts live only as
 //!   typed redb rows written by `Rest Inspect Fact`.
+
+/// Upstream source root relative to the Land root.
+pub const Upstream_Root:&str = "Dependency/Microsoft/Dependency/Editor";
 
 pub mod Legacy;
 
