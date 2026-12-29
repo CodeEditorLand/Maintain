@@ -210,10 +210,10 @@ cannot be added to the parser and forgotten.
     skips OXC/prettyplease rendering, extraction and writing; a miss renders,
     writes through the one write stage and records the pre-render marker on a
     real run (dry runs never record). `MainThreadProtocol` derives its rows
-    through the pure `Derived_Rows` step on every real run and still publishes
-    `DerivedMainThreadProtocol` on a pre-render hit; only its TypeScript `Render`
-    is skipped, and a dry run may skip that render on a hit without recording.
-    `Reverse` renders
+    through the pure `Derived_Rows` step on every run and still publishes
+    `DerivedMainThreadProtocol` on every real run (including a pre-render hit);
+    only its TypeScript `Render` is skipped on a hit, and a dry run may skip
+    that render without recording. `Reverse` renders
     `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` (the generated
     module exports its row, route, notification and request counts),
     `ReverseAdapters.ts` and `ReverseProtocol.ts`, and splices the generated
