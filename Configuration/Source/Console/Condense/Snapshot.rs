@@ -21,17 +21,15 @@ pub(in crate::Console) fn Fn(
 
 	match Element {
 		"all" | "All" => {
-			match std::fs::read_dir(Root.join("Element")) {
-				Ok(Entries) => {
-					for Each in Entries.flatten() {
-						crate::Console::Condense::Snapshot_Dir::Fn(
-							&Each.path().join("Model"),
-							&mut Out,
-						);
-					}
-				},
-
-				Err(_) => {},
+			for Each in
+				crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+					Root,
+				)
+			{
+				crate::Console::Condense::Snapshot_Dir::Fn(
+					&Each.join("Model"),
+					&mut Out,
+				);
 			}
 
 			crate::Console::Condense::Snapshot_Dir::Fn(
