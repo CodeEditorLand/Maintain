@@ -91,12 +91,11 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 
 	let mut Failed:Vec<String> = Vec::new();
 
-	let Executable_Exists = Package
+
+	Record("executableExists", Package
 		.get("executableExists")
 		.and_then(Value::as_bool)
-		.unwrap_or(false);
-
-	Record("executableExists", Executable_Exists, &mut Checks, &mut Failed);
+		.unwrap_or(false), &mut Checks, &mut Failed);
 
 	let Executable_SHA = Package
 		.get("executableSHA256")
@@ -137,12 +136,11 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 	}
 
 	if Request.Require_Launch {
-		let Launched = Package
+
+		Record("launchExecuted", Package
 			.get("launchExecuted")
 			.and_then(Value::as_bool)
-			.unwrap_or(false);
-
-		Record("launchExecuted", Launched, &mut Checks, &mut Failed);
+			.unwrap_or(false), &mut Checks, &mut Failed);
 	}
 
 	let Observed_Process_ID = Request.Process_ID.or_else(|| {
@@ -171,12 +169,10 @@ pub fn Evaluate(Package:&Value, Extensions:&Value, Request:&Request) -> Gate {
 		Record("processIDRecorded", Observed > 0, &mut Checks, &mut Failed);
 	}
 
-	let Extension_Exists =
-		Extensions.get("exists").and_then(Value::as_bool).unwrap_or(false);
 
 	Record(
 		"extensionDirectoryExists",
-		Extension_Exists,
+		Extensions.get("exists").and_then(Value::as_bool).unwrap_or(false),
 		&mut Checks,
 		&mut Failed,
 	);

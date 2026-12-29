@@ -32,23 +32,6 @@ pub fn Fn(
 			|| (Side == "unknown" && Profile.IncludeUnknown)
 	};
 
-	let PruneCandidates = Validation
-		.Analysis
-		.Unused
-		.iter()
-		.filter(|Service| Reachable(&Service.side))
-		.map(|Service| {
-			crate::ServiceGraph::ProfileResult::PruneCandidate {
-				id:Service.id.clone(),
-
-				module:Service.module.clone(),
-
-				side:Service.side.clone(),
-
-				registrations:Service.registrations.clone(),
-			}
-		})
-		.collect();
 
 	let DisabledImpact = match Profile.DisabledModules.is_empty() {
 		true => Vec::new(),
@@ -64,7 +47,23 @@ pub fn Fn(
 	crate::ServiceGraph::ProfileResult::Struct {
 		reachableSides:Sides,
 
-		pruneCandidates:PruneCandidates,
+		pruneCandidates:Validation
+		.Analysis
+		.Unused
+		.iter()
+		.filter(|Service| Reachable(&Service.side))
+		.map(|Service| {
+			crate::ServiceGraph::ProfileResult::PruneCandidate {
+				id:Service.id.clone(),
+
+				module:Service.module.clone(),
+
+				side:Service.side.clone(),
+
+				registrations:Service.registrations.clone(),
+			}
+		})
+		.collect(),
 
 		disabledImpact:DisabledImpact,
 	}

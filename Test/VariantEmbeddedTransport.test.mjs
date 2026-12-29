@@ -25,8 +25,7 @@ const Read = (relative) =>
 const Exists = (relative) => existsSync(path.join(RepositoryRoot, relative));
 
 const Profile = (name) => {
-	const relative = `.config/land/generated/profiles/${name}.toml`;
-	const text = Read(relative);
+	const text = Read(`.config/land/generated/profiles/${name}.toml`);
 	const values = {};
 	for (const line of text.split(/\r?\n/)) {
 		const match = /^([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"([^"]*)"\s*$/.exec(
@@ -130,11 +129,10 @@ test("Wind resolves the transport from LandTransport and the gRPC routes select 
 	);
 	assert.match(select, /Route\.Transport === "ElectronIPC"/);
 
-	const factory = Read(
-		"Element/Wind/Source/Service/RendererRegistry/Function/DefaultRendererFactory.ts",
-	);
 	assert.match(
-		factory,
+		Read(
+		"Element/Wind/Source/Service/RendererRegistry/Function/DefaultRendererFactory.ts",
+	),
 		/if \(Selected === "gRPCChannelClient"\)\s*\{\s*return CreategRPCChannelClient\(\);/,
 	);
 });
@@ -192,10 +190,9 @@ test("Wind factories resolve Rest's compiled modules at runtime instead of a har
 		/TauriChannelClient unavailable: Rest compiled base modules could not be loaded/,
 	);
 	assert.match(channelClient, /parts\/ipc\/common\/ipc\.js/);
-	const options = Read(
+	assert.match(Read(
 		"Element/Wind/Source/Service/TauriChannelClient/Type/TauriChannelOptions.ts",
-	);
-	assert.match(options, /readonly RestBase\?: string \| undefined;/);
+	), /readonly RestBase\?: string \| undefined;/);
 });
 
 test("Sky maps gRPC routes to its gRPC bridge and Tauri routes to the Tauri invoke bridge", () => {
@@ -388,8 +385,7 @@ test("generated profiles declare honest extension hosts for embedded, minimal, s
 		["debug-electron-bundled", "ServerNode", "Electron"],
 	];
 	for (const [name, extensionHost, workbench] of expectations) {
-		const relative = `.config/land/generated/profiles/${name}.toml`;
-		if (!Exists(relative)) continue;
+		if (!Exists(`.config/land/generated/profiles/${name}.toml`)) continue;
 		const { values } = Profile(name);
 		assert.equal(
 			values.LandExtensionHost,
@@ -402,15 +398,13 @@ test("generated profiles declare honest extension hosts for embedded, minimal, s
 			`${name}: LandBundleRoute`,
 		);
 	}
-	const minimal = Profile("debug-minimal").values;
 	assert.equal(
-		minimal.Compile,
+		Profile("debug-minimal").values.Compile,
 		"false",
 		"minimal debug is not compiled as a release",
 	);
-	const embedded = Profile("production-embedded").values;
 	assert.equal(
-		embedded.LandBundleMode,
+		Profile("production-embedded").values.LandBundleMode,
 		"bundled",
 		"production embedded uses the bundled workbench",
 	);
@@ -424,11 +418,10 @@ test("ElectronIPC label is gated honestly as unsupported at runtime, not claimed
 	assert.match(window, /legacy Electron-compat label: no Electron runtime/);
 	assert.match(window, /unsupported at/);
 
-	const postSetup = Read(
-		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs",
-	);
 	assert.match(
-		postSetup,
+		Read(
+		"Element/Mountain/Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs",
+	),
 		/Shell=Electron is a legacy Electron-compat label: no Electron runtime is launched, no window is opened and no ElectronIPC renderer transport is constructed/,
 	);
 
@@ -442,10 +435,9 @@ test("ElectronIPC label is gated honestly as unsupported at runtime, not claimed
 		/renderer-to-backend traffic uses Tauri events through the Electron-shaped shim/,
 	);
 
-	const opensWindow = Read(
+	const opensWindowBody = Between(Read(
 		"Element/Mountain/Configuration/Source/Route/Branch/Predicate/Opens_Window.rs",
-	);
-	const opensWindowBody = Between(opensWindow, "pub fn Fn", "use crate");
+	), "pub fn Fn", "use crate");
 	assert.match(opensWindowBody, /Route\.Shell == Shell::Enum::Enum::Tauri/);
 	assert.doesNotMatch(opensWindowBody, /Electron/);
 });

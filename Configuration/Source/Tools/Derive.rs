@@ -151,18 +151,16 @@ impl Domain for TauriSurfaceDomain {
 		let Rendered = TauriSurface::RenderArtifacts(&Input.Root)
 			.map_err(|Cause| Error::Fn(Self::ID, Cause))?;
 
-		let Manifest = TauriSurface::ManifestFrom(&Input.Root, &Rendered)
-			.map_err(|Cause| Error::Fn(Self::ID, Cause))?;
 
-		let Files = Rendered
+
+		Ok(TauriSurfaceOutput { Manifest: TauriSurface::ManifestFrom(&Input.Root, &Rendered)
+			.map_err(|Cause| Error::Fn(Self::ID, Cause))?, Files: Rendered
 			.Files
 			.iter()
 			.map(|(Path, Text)| {
 				RenderedFile { Path:Path.clone(), Text:Text.clone() }
 			})
-			.collect::<Vec<_>>();
-
-		Ok(TauriSurfaceOutput { Manifest, Files })
+			.collect::<Vec<_>>() })
 	}
 
 	fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
@@ -194,12 +192,11 @@ impl Domain for TauriSurfaceDomain {
 
 		Certificate:&mut Hosted::Derivation::Certificate,
 	) {
-		let Rendered = Output
+
+		if let Some(Rendered) = Output
 			.Files
 			.iter()
-			.find(|Each| Each.Path == crate::Tools::TauriSurface::CERTIFICATE);
-
-		if let Some(Rendered) = Rendered {
+			.find(|Each| Each.Path == crate::Tools::TauriSurface::CERTIFICATE) {
 			if let Ok(Parsed) = Hosted::Certificate::Parse(&Rendered.Text) {
 				Hosted::Certificate::Attach(Certificate, &Parsed);
 			}
@@ -540,7 +537,8 @@ impl Domain for NLSDomain {
 /// Record every non-pass validator row as a derivation finding.
 fn Record_Checks(Context:&Context<'_>, Checks:&[CheckRow]) {
 	for Each in Checks {
-		let Severity = match Each.Level.as_str() {
+
+		Context.Finding(match Each.Level.as_str() {
 			"error" => Hosted::Derivation::Severity::Error,
 
 			"warning" => Hosted::Derivation::Severity::Warning,
@@ -548,9 +546,7 @@ fn Record_Checks(Context:&Context<'_>, Checks:&[CheckRow]) {
 			"info" => Hosted::Derivation::Severity::Note,
 
 			_ => continue,
-		};
-
-		Context.Finding(Severity, &Each.Check, &Each.Detail, None);
+		}, &Each.Check, &Each.Detail, None);
 	}
 }
 

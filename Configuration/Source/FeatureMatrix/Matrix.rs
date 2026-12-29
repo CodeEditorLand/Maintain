@@ -142,14 +142,13 @@ pub fn Stamp(
 ) {
 	use Hosted::Certificate::{DigestRow, Invariant};
 
-	let Generator = Hosted::Provenance::Emit::Generator::New(
+
+	Hosted::Provenance::Emit::Attach(&Hosted::Provenance::Emit::Generator::New(
 		"Maintain FeatureMatrix",
 		super::Contract::Version,
 		super::Contract::DomainID,
 		"cargo run -q -p Maintain -- FeatureMatrix",
-	);
-
-	Hosted::Provenance::Emit::Attach(&Generator, Certificate);
+	), Certificate);
 
 	let Missing = |Path:&str| {
 		DigestRow {

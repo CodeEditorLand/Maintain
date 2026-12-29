@@ -109,15 +109,14 @@ fn Apply_Profile_Capability(
 ) -> Result<(), String> {
 	let Flag = |Value:&str| matches!(Value, "1" | "true" | "TRUE" | "True");
 
-	let Opt_In = Environment
+
+	if !(Environment
 		.get(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
 		.map(|Value| Flag(Value.as_str()))
 		.unwrap_or(false)
 		|| std::env::var(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
 			.map(|Value| Flag(Value.as_str()))
-			.unwrap_or(false);
-
-	if !Opt_In {
+			.unwrap_or(false)) {
 		return Ok(());
 	}
 

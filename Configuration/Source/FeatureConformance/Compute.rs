@@ -432,9 +432,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		// Orphan Cargo features: a profile composes a Cargo feature the
 		// canonical registry does not classify.
 		for Cargo in &Snapshot.CargoFeatures {
-			let Known = Source.Features.iter().any(|Row| &Row.ID == Cargo);
 
-			if !Known {
+			if !Source.Features.iter().any(|Row| &Row.ID == Cargo) {
 				Finding(
 					&mut Findings,
 					"Error",
@@ -457,10 +456,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 			let Registry = &Source.Features[Index];
 
-			let Hook =
-				Snapshot.Hooks.iter().find(|Each| Each.Feature == Registry.ID);
 
-			match Hook {
+			match Snapshot.Hooks.iter().find(|Each| Each.Feature == Registry.ID) {
 				None => {
 					Finding(
 						&mut Findings,
@@ -507,15 +504,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			}
 		}
 
-		let AvailableFeatures = FeatureMap
-			.values()
-			.filter(|Each| Is_Available(&Each.Availability))
-			.count();
 
-		let AvailableCapabilities = CapabilityMap
-			.values()
-			.filter(|Each| Is_Available(&Each.Availability))
-			.count();
 
 		Profiles.push(ProfileRow {
 			Name:Snapshot.Profile.clone(),
@@ -529,9 +518,15 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			Transport:Snapshot.Transport.clone(),
 			Features:Snapshot.CargoFeatures.clone(),
 			Tiers:Snapshot.Capabilities.clone(),
-			AvailableFeatures,
+			AvailableFeatures: FeatureMap
+			.values()
+			.filter(|Each| Is_Available(&Each.Availability))
+			.count(),
 			TotalFeatures:Source.Features.len(),
-			AvailableCapabilities,
+			AvailableCapabilities: CapabilityMap
+			.values()
+			.filter(|Each| Is_Available(&Each.Availability))
+			.count(),
 			TotalCapabilities:Source.Capabilities.len(),
 		});
 
@@ -879,16 +874,15 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		};
 
 		for Flavor in Flavor::All() {
-			let Parity_Row = Parity_Of(
+
+			Parity.push(Parity_Of(
 				"Feature",
 				&Key,
 				Flavor,
 				Legacy(Flavor),
 				Reactor(Flavor),
 				&Registry.Policy,
-			);
-
-			Parity.push(Parity_Row);
+			));
 		}
 
 		Features.push(FeatureRow {
@@ -1073,7 +1067,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 	// Parity findings for the error statuses.
 	for Row in &Parity {
-		let Code = match Row.Status.as_str() {
+
+		if let Some(Code) = match Row.Status.as_str() {
 			Contract::Parity_ReactorDropped => Some("parity-reactor-dropped"),
 
 			Contract::Parity_LegacyDropped => Some("parity-legacy-dropped"),
@@ -1085,9 +1080,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			Contract::Parity_Unclassified => Some("parity-unclassified"),
 
 			_ => None,
-		};
-
-		if let Some(Code) = Code {
+		} {
 			Finding(
 				&mut Findings,
 				"Error",
@@ -1170,13 +1163,16 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		Matrix.Regressions = super::Baseline::Diff(Accepted, &Matrix);
 
 		for Regression in &Matrix.Regressions {
-			let Severity = match Regression.Status.as_str() {
+
+
+			Finding(
+				&mut Findings,
+				match Regression.Status.as_str() {
 				Contract::Regression_StrategyChanged => "Warning",
 
 				_ => "Error",
-			};
-
-			let Code = format!(
+			},
+				&format!(
 				"regression-{}",
 				Regression
 					.Status
@@ -1190,12 +1186,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 					})
 					.collect::<String>()
 					.trim_start_matches('-')
-			);
-
-			Finding(
-				&mut Findings,
-				Severity,
-				&Code,
+			),
 				Regression.Reason.clone(),
 				format!(
 					"{}:{}:{}:{}",
@@ -1454,11 +1445,9 @@ fn Parity_Of(
 
 	Policy:&str,
 ) -> ParityRow {
-	let Legacy_Available = Is_Available(&Legacy.Availability);
 
-	let Reactor_Available = Is_Available(&Reactor.Availability);
 
-	let Status = match (Legacy_Available, Reactor_Available) {
+	let Status = match (Is_Available(&Legacy.Availability), Is_Available(&Reactor.Availability)) {
 		(true, true) => Contract::Parity_Both,
 
 		(false, true) => {

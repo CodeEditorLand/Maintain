@@ -260,16 +260,15 @@ fn Collect_Declared(
 		}
 
 		if Relative.starts_with("Target/Knowledge.redb#") {
-			let Exists = Root
-				.join(Common::Profile::Layout::Build::StoreFile::Const)
-				.is_file();
 
 			Insert_Declared(
 				Artifacts,
 				&Relative,
 				Producer,
 				"RuntimeStore",
-				Exists,
+				Root
+				.join(Common::Profile::Layout::Build::StoreFile::Const)
+				.is_file(),
 			);
 
 			if let Some(Row) = Artifacts.get_mut(&Relative) {
@@ -305,9 +304,8 @@ fn Collect_Declared(
 			}
 
 			for File in Files {
-				let Child = Relative_Path(Root, &File);
 
-				Insert_Declared(Artifacts, &Child, Producer, "File", true);
+				Insert_Declared(Artifacts, &Relative_Path(Root, &File), Producer, "File", true);
 			}
 
 			continue;
@@ -319,9 +317,8 @@ fn Collect_Declared(
 			continue;
 		}
 
-		let Storage = super::Contract::Storage(&Relative);
 
-		if Storage == super::Contract::Storage_CheckedIn {
+		if super::Contract::Storage(&Relative) == super::Contract::Storage_CheckedIn {
 			Insert_Declared(Artifacts, &Relative, Producer, "Missing", false);
 		} else {
 			Insert_Declared(
@@ -580,9 +577,8 @@ fn Walk_Generated(
 
 			Walk_Generated(&Path, Root, Out, Skip_Test);
 		} else if File_Type.is_file() {
-			let Name = Entry.file_name();
 
-			if Is_Transient_File(&Name.to_string_lossy()) {
+			if Is_Transient_File(&Entry.file_name().to_string_lossy()) {
 				continue;
 			}
 
@@ -662,9 +658,8 @@ fn Walk_Files(Directory:&Path, Out:&mut Vec<PathBuf>) {
 
 			Walk_Files(&Path, Out);
 		} else if File_Type.is_file() {
-			let Name = Entry.file_name();
 
-			if Is_Transient_File(&Name.to_string_lossy()) {
+			if Is_Transient_File(&Entry.file_name().to_string_lossy()) {
 				continue;
 			}
 

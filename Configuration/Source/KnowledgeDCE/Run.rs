@@ -213,7 +213,6 @@ fn Prepared(
 		false => None,
 	};
 
-	let Derived = super::Derive::Fn(Root, Ingested, Services.as_ref())?;
 
 	let super::Derive::Derived {
 		Plan,
@@ -231,7 +230,7 @@ fn Prepared(
 		Graph,
 
 		Decisions,
-	} = Derived;
+	} = super::Derive::Fn(Root, Ingested, Services.as_ref())?;
 
 	let ArtifactRoot = Join(Root, ArtifactDirectory);
 
@@ -248,9 +247,8 @@ fn Prepared(
 	};
 
 	if Options.Write {
-		let Plan_Digest = super::JSON::SHA256(&Texts.Plan);
 
-		super::Rows::Publish_Derived(Root, &Plan, &State, &Plan_Digest)?;
+		super::Rows::Publish_Derived(Root, &Plan, &State, &super::JSON::SHA256(&Texts.Plan))?;
 	}
 
 	let Passed = Invariants.iter().all(|Each| Each.Ok);

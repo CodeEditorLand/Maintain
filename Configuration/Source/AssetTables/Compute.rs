@@ -188,14 +188,13 @@ pub fn Localize_Label(
 
 	NLS:Option<&serde_json::Value>,
 ) -> String {
-	let Placeholder = Raw.len() > 2
+
+	if Raw.len() > 2
 		&& Raw.starts_with('%')
 		&& Raw.ends_with('%')
 		&& Raw[1..Raw.len() - 1]
 			.chars()
-			.all(|Each| Each != '\n' && Each != '\r');
-
-	if Placeholder {
+			.all(|Each| Each != '\n' && Each != '\r') {
 		let Key = &Raw[1..Raw.len() - 1];
 
 		if let Some(Value) =
@@ -405,13 +404,12 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 			});
 		}
 
-		let Declared = Assets.iter().any(|Asset| {
+
+		if !Assets.iter().any(|Asset| {
 			Asset.Path == Icon.Source
 				&& Asset.Kind == "icon-source"
 				&& Asset.Present
-		});
-
-		if !Declared {
+		}) {
 			Findings.push(Finding {
 				Severity:String::from("Error"),
 				Code:String::from("MissingVariantSource"),

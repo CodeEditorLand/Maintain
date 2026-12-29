@@ -341,14 +341,6 @@ fn Parse_Activation(Line:&str) -> Option<Activation_Event> {
 
 	let (Event, Rest) = Rest.split_once('\'')?;
 
-	let Root_Cause = Rest
-		.strip_prefix(", root cause: ")
-		.and_then(|Tail| {
-			Tail.split(|Value:char| Value == ',' || Value.is_whitespace())
-				.next()
-		})
-		.filter(|Value| !Value.is_empty())
-		.map(str::to_string);
 
 	Some(Activation_Event {
 		Timestamp:Timestamp.to_string(),
@@ -359,7 +351,14 @@ fn Parse_Activation(Line:&str) -> Option<Activation_Event> {
 
 		Activation_Event:Event.to_string(),
 
-		Root_Cause,
+		Root_Cause: Rest
+		.strip_prefix(", root cause: ")
+		.and_then(|Tail| {
+			Tail.split(|Value:char| Value == ',' || Value.is_whitespace())
+				.next()
+		})
+		.filter(|Value| !Value.is_empty())
+		.map(str::to_string),
 	})
 }
 
@@ -370,9 +369,8 @@ fn Parse_Failure(Line:&str) -> Option<(String, String)> {
 	let Rest = Line[Timestamp.len()..]
 		.strip_prefix(" [error] Activating extension ")?;
 
-	let Marker = " failed due to an error:";
 
-	let Position = Rest.find(Marker)?;
+	let Position = Rest.find(" failed due to an error:")?;
 
 	let Extension = Rest[..Position].trim();
 
@@ -577,18 +575,17 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 				Detail.push_str(Entry);
 			}
 
-			let Message = Detail_Lines
-				.iter()
-				.find(|Entry| !Entry.trim().is_empty())
-				.map(|Entry| Truncate(&Strip_Prefix(Entry), 500))
-				.unwrap_or_default();
 
 			Failed_Activations.push(Failed_Activation {
 				Timestamp,
 
 				Extension,
 
-				Message,
+				Message: Detail_Lines
+				.iter()
+				.find(|Entry| !Entry.trim().is_empty())
+				.map(|Entry| Truncate(&Strip_Prefix(Entry), 500))
+				.unwrap_or_default(),
 
 				Proposal:Extract_Proposal(&Detail),
 
@@ -601,9 +598,8 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 		}
 
 		if let Some(Timestamp) = Timestamp_Prefix(Line) {
-			let Rest = &Line[Timestamp.len()..];
 
-			if let Some(After_Error) = Rest.strip_prefix(" [error] ") {
+			if let Some(After_Error) = (&Line[Timestamp.len()..]).strip_prefix(" [error] ") {
 				if After_Error.contains("provider FAILED") {
 					let Entry = Provider_Failure {
 						Timestamp:Timestamp.to_string(),
@@ -668,9 +664,8 @@ pub fn Parse(Text:&str, Maximum_Samples:usize) -> Segment {
 		}
 
 		if let Some(Timestamp) = Timestamp_Prefix(Line) {
-			let Rest = &Line[Timestamp.len()..];
 
-			if let Some(Message) = Rest.strip_prefix(" [error] ") {
+			if let Some(Message) = (&Line[Timestamp.len()..]).strip_prefix(" [error] ") {
 				if !Message.is_empty() {
 					let Message = Truncate(Message, 500);
 

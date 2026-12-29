@@ -146,12 +146,11 @@ pub fn Fn(
 				None => {
 					let Bytes = Call.symbol.as_bytes();
 
-					let LooksLikeDecorator = (Bytes.len() >= 2
+
+					if (Bytes.len() >= 2
 						&& Bytes[0] == b'I'
 						&& Bytes[1].is_ascii_uppercase())
-						|| BySymbol.contains_key(&Call.symbol);
-
-					if LooksLikeDecorator {
+						|| BySymbol.contains_key(&Call.symbol) {
 						Unresolved.push(
 							crate::ServiceGraph::Model::Unresolved {
 								kind:String::from("registerSingleton"),

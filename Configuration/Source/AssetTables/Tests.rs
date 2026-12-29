@@ -450,9 +450,8 @@ fn Detects_Missing_And_Unconsumed_Assets() {
 		Each.Severity == "Error" && Each.Code == "MissingVariantSource"
 	}));
 
-	let Invariants = Render::Invariants(&Computed);
 
-	assert!(Invariants.iter().any(|Each| Each.ID == "Graph" && !Each.Ok));
+	assert!(Render::Invariants(&Computed).iter().any(|Each| Each.ID == "Graph" && !Each.Ok));
 }
 
 #[test]
@@ -499,7 +498,8 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 			std::fs::create_dir_all(Parent).expect("asset dir");
 		}
 
-		let Text = if Relative == Facts::Gallery_Product_Path {
+
+		std::fs::write(Target, if Relative == Facts::Gallery_Product_Path {
 			serde_json::json!({
 				"extensionsGallery": {
 					"itemUrl":"https://example.invalid/item",
@@ -510,9 +510,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 			.to_string()
 		} else {
 			String::from("// fixture asset\n")
-		};
-
-		std::fs::write(Target, Text).expect("write fixture asset");
+		}).expect("write fixture asset");
 	}
 
 	std::fs::write(Root.join(Facts::MIME_Path), "// fixture MIME table\n")
@@ -520,12 +518,10 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	std::fs::create_dir_all(Root.join("Target")).expect("store dir");
 
-	let Contribution_Value:serde_json::Value =
-		serde_json::from_str(&Fact_Text()).expect("fixture fact value");
 
 	Rest::Fact::Upstream::Contribution::Write::Fn(
 		&Root.join(Facts::Contribution_Path),
-		&Contribution_Value,
+		&{ let Eliminated: serde_json::Value = serde_json::from_str(&Fact_Text()).expect("fixture fact value"); Eliminated },
 	)
 	.expect("publish fact");
 
@@ -574,10 +570,9 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 		],
 	);
 
-	let Parsed = Hosted::Certificate::Parse(&Certificate_Text)
-		.expect("parse certificate");
 
-	assert_eq!(Parsed, First.Certificate);
+	assert_eq!(Hosted::Certificate::Parse(&Certificate_Text)
+		.expect("parse certificate"), First.Certificate);
 
 	assert!(
 		Hosted::Certificate::Verify(&First.Certificate).is_empty(),
@@ -587,19 +582,14 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	let Store_Root = Root.join("cache");
 
-	let Store:Arc<dyn Hosted::Derivation::Store> =
-		Arc::new(FileStore::New(&Store_Root));
 
-	let Stored = Machine::With_Store(Store)
+
+	assert_eq!(Machine::With_Store({ let Eliminated: Arc<dyn Hosted::Derivation::Store> = Arc::new(FileStore::New(&Store_Root)); Eliminated })
 		.Derive::<Domain>(&Input)
-		.expect("stored derive");
+		.expect("stored derive").Cache, Cache::Computed);
 
-	assert_eq!(Stored.Cache, Cache::Computed);
 
-	let Store:Arc<dyn Hosted::Derivation::Store> =
-		Arc::new(FileStore::New(&Store_Root));
-
-	let Replayed = Machine::With_Store(Store)
+	let Replayed = Machine::With_Store({ let Eliminated: Arc<dyn Hosted::Derivation::Store> = Arc::new(FileStore::New(&Store_Root)); Eliminated })
 		.Derive::<Domain>(&Input)
 		.expect("replayed derive");
 
@@ -613,9 +603,8 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 
 	assert!(Emission.Emitted.iter().all(|Each| Each.Changed));
 
-	let No_Op = Machine.Emit::<Domain>(&Input).expect("no-op emit");
 
-	assert!(No_Op.Emitted.iter().all(|Each| !Each.Changed));
+	assert!(Machine.Emit::<Domain>(&Input).expect("no-op emit").Emitted.iter().all(|Each| !Each.Changed));
 
 	assert_eq!(
 		std::fs::read_to_string(
@@ -625,9 +614,8 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 		Certificate_Text
 	);
 
-	let Checked = Machine.Check::<Domain>(&Input).expect("check");
 
-	assert!(Checked.iter().all(|Each| !Each.Changed));
+	assert!(Machine.Check::<Domain>(&Input).expect("check").iter().all(|Each| !Each.Changed));
 
 	assert!(
 		Hosted::Certificate::Fresh(&First.Certificate, &Root).is_empty(),

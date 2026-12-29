@@ -945,7 +945,7 @@ fn Conformance_Manifest() -> serde_json::Value {
 fn Row_Column(
 	Name:&str,
 
-	Value:::Store::Derived::Value::Enum,
+	Value: ::Store::Derived::Value::Enum,
 ) -> ::Store::Derived::Column::Type {
 	::Store::Derived::Column::Type { Name:Name.to_string(), Value }
 }
@@ -988,7 +988,7 @@ fn Conformance_Rows(
 		let Family = Entry["family"].as_str().expect("family").to_string();
 
 		Rows.push(::Store::Derived::Row::Type {
-			Kind:::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+			Kind: ::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 
 			Key:format!("Certificate/{Surface}\u{1f}{Family}"),
 
@@ -1034,7 +1034,7 @@ fn Conformance_Rows(
 	let Counts = &Manifest["counts"];
 
 	Rows.push(::Store::Derived::Row::Type {
-		Kind:::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+		Kind: ::Store::Derived::Kind::Enum::ReactorConformanceCertificate,
 
 		Key:String::from(LibraryMaintain::Derivation::Conformance::Summary_Key),
 

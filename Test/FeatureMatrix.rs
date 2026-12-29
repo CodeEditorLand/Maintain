@@ -149,11 +149,9 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 	let Core = LibraryMaintain::FeatureCore::Derive::Fn(&root())
 		.expect("canonical feature core");
 
-	let WebSocket =
-		LibraryMaintain::FeatureCore::Registry::Find_Capability("WebSocket")
-			.expect("WebSocket capability");
 
-	assert_eq!(WebSocket.Default, "Disabled");
+	assert_eq!(LibraryMaintain::FeatureCore::Registry::Find_Capability("WebSocket")
+			.expect("WebSocket capability").Default, "Disabled");
 
 	assert_eq!(
 		LibraryMaintain::FeatureCore::Registry::Tier_Feature_Rows()
@@ -237,21 +235,17 @@ fn matrix_is_deterministic_and_artifacts_are_stable() {
 fn domain_adapter_fingerprints_round_trips_and_renders_artifacts() {
 	let Input = Input::New(root());
 
-	let Fingerprint =
-		<Domain as Hosted::Derivation::Domain>::Fingerprint(&Input)
-			.expect("fingerprint");
 
-	let _ = Fingerprint;
+	let _ = <Domain as Hosted::Derivation::Domain>::Fingerprint(&Input)
+			.expect("fingerprint");
 
 	let Matrix = Derive(&root()).expect("matrix");
 
 	let Bytes = <Domain as Hosted::Derivation::Domain>::Encode(&Matrix)
 		.expect("encode");
 
-	let Decoded =
-		<Domain as Hosted::Derivation::Domain>::Decode(&Bytes).expect("decode");
 
-	assert_eq!(Decoded, Matrix);
+	assert_eq!(<Domain as Hosted::Derivation::Domain>::Decode(&Bytes).expect("decode"), Matrix);
 
 	let Artifacts =
 		<Domain as Hosted::Derivation::Domain>::Artifacts(&Input, &Matrix);

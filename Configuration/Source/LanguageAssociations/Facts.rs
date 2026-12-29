@@ -164,12 +164,11 @@ pub fn From_Facts(
 		));
 	}
 
-	let Inputs = vec![
+
+	Ok(InputFacts { Contributions, Supplemental, Inputs: vec![
 		Digest_Of(Contribution_Path, Contribution_Bytes),
 		Digest_Of(Supplemental_Path, Supplemental_Text.as_bytes()),
-	];
-
-	Ok(InputFacts { Contributions, Supplemental, Inputs })
+	] })
 }
 
 /// Read both canonical inputs under `Root`.

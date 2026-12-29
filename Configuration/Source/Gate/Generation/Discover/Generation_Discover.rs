@@ -300,7 +300,6 @@ pub fn Fn(
 		);
 
 		if matches!(Name.as_str(), "Emit" | "Cocoon" | "Vine" | "SurfaceTree") {
-			let Producer = "Water";
 
 			let Source = match Name.as_str() {
 				"Emit" => "Element/Water/Emit/Source/Stage/Emit.rs",
@@ -318,7 +317,7 @@ pub fn Fn(
 
 			Out.push(crate::Gate::Generation::Discover::Generation_Discovered::Struct {
 				ID:format!("Water.Emit.{Name}"),
-				Producer:Producer.to_string(),
+				Producer:"Water".to_string(),
 				Source:Source.to_string(),
 			});
 		} else if !Helper {

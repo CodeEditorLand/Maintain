@@ -220,13 +220,12 @@ fn Check_Relay(
 		Table.Entry.iter().map(|Each| Each.Key.clone()).collect();
 
 	for Entry in &Table.Entry {
-		let Known = Canonical
+
+		if Canonical
 			.Shapes
 			.get(&Entry.Shape)
 			.map(|Methods| Methods.contains(&Entry.Method))
-			.unwrap_or(false);
-
-		if Known {
+			.unwrap_or(false) {
 			if Table.Legacy.contains_key(&Entry.Key) {
 				Problems.push(format!(
 					"stale legacy MainThreadProtocol row {}: the method is now declared in the typed protocol rows; remove it from the legacy policy",
@@ -304,9 +303,8 @@ fn Check_Relay(
 
 	for (Shape, Methods) in &Canonical.Shapes {
 		for Method in Methods {
-			let Bare = Method.strip_prefix('$').unwrap_or(Method);
 
-			Stripped.entry(Bare.to_string()).or_default().insert(Shape.clone());
+			Stripped.entry(Method.strip_prefix('$').unwrap_or(Method).to_string()).or_default().insert(Shape.clone());
 		}
 	}
 
@@ -730,9 +728,8 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 			continue;
 		}
 
-		let Values = Read_Quoted(Trimmed);
 
-		if let [Domain, Method, Kind] = Values.as_slice() {
+		if let [Domain, Method, Kind] = Read_Quoted(Trimmed).as_slice() {
 			Generated_Rows.push((Domain.clone(), Method.clone(), Kind.clone()));
 		}
 	}
@@ -762,10 +759,9 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 
-	let Pin_Value = Read_Between(&Pin_Text, "pub const Const:usize = ", ";")
-		.and_then(|Value| Value.trim().parse::<usize>().ok());
 
-	match Pin_Value {
+	match Read_Between(&Pin_Text, "pub const Const:usize = ", ";")
+		.and_then(|Value| Value.trim().parse::<usize>().ok()) {
 		Some(Value) if Value == Fact_Rows.len() => {},
 
 		Some(Value) => {
@@ -880,10 +876,8 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		Problems.push(format!("Themes.ts stale theme row {Extra}"));
 	}
 
-	let MIME_Tail =
-		MIME_Text.split("pub const ROWS").nth(1).unwrap_or(&MIME_Text);
 
-	let MIME_Values = Read_Quoted(MIME_Tail);
+	let MIME_Values = Read_Quoted(MIME_Text.split("pub const ROWS").nth(1).unwrap_or(&MIME_Text));
 
 	let mut Source_MIME:BTreeSet<(String, String)> = BTreeSet::new();
 
@@ -902,9 +896,8 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 			continue;
 		}
 
-		let Values = Read_Quoted(Trimmed);
 
-		if let [Extension, Media_Type, _Bare] = Values.as_slice() {
+		if let [Extension, Media_Type, _Bare] = Read_Quoted(Trimmed).as_slice() {
 			Generated_MIME.insert((Extension.clone(), Media_Type.clone()));
 		}
 	}
@@ -969,7 +962,8 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 
-	let Lists:[(&str, &str); 4] = [
+
+	for (Label, Relative) in { let Eliminated: [(&str, &str); 4] = [
 		(
 			"Gate/Shell/Skip.rs",
 			"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
@@ -986,9 +980,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 			"Water/ResearchKeys/Boundary/Contract/Skip.rs",
 			"Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs",
 		),
-	];
-
-	for (Label, Relative) in Lists {
+	]; Eliminated } {
 		let Text = match Read_Text(&Root.join(Relative)) {
 			Ok(Text) => Text,
 
@@ -999,13 +991,12 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 			},
 		};
 
-		let Tail = if Text.contains("matches!(") {
+
+		let Names:BTreeSet<String> = Read_Quoted(if Text.contains("matches!(") {
 			Text.split("matches!(").nth(1).unwrap_or(&Text)
 		} else {
 			Text.split("const Const").nth(1).unwrap_or(&Text)
-		};
-
-		let Names:BTreeSet<String> = Read_Quoted(Tail).into_iter().collect();
+		}).into_iter().collect();
 
 		let Missing:Vec<String> = Shared.difference(&Names).cloned().collect();
 

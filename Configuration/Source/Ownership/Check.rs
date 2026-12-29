@@ -424,7 +424,6 @@ fn Quoted_Literals(Line:&str) -> Vec<String> {
 			continue;
 		}
 
-		let Quote = Current;
 
 		Index += 1;
 
@@ -443,7 +442,7 @@ fn Quoted_Literals(Line:&str) -> Vec<String> {
 				continue;
 			}
 
-			if Each == Quote {
+			if Each == Current {
 				Closed = true;
 
 				Index += 1;
@@ -571,12 +570,10 @@ fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
 		};
 
 		if File_Type.is_dir() {
-			let Name = Entry.file_name();
 
-			let Name = Name.to_string_lossy();
 
 			if matches!(
-				Name.as_ref(),
+				Entry.file_name().to_string_lossy().as_ref(),
 				"Generated"
 					| "Test"
 					| "Tests"
@@ -601,18 +598,16 @@ fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
 
 		let Name = Name.to_string_lossy();
 
-		let Is_Source = Name.ends_with(".rs")
+
+
+		if Name.ends_with(".rs")
 			|| Name.ends_with(".ts")
 			|| Name.ends_with(".tsx")
 			|| Name.ends_with(".mts")
-			|| Name.ends_with(".cts");
-
-		let Is_Test = Name.ends_with("Tests.rs")
+			|| Name.ends_with(".cts") && !(Name.ends_with("Tests.rs")
 			|| Name.ends_with("Test.rs")
 			|| Name.contains(".test.")
-			|| Name.ends_with(".spec.ts");
-
-		if Is_Source && !Is_Test {
+			|| Name.ends_with(".spec.ts")) {
 			Out.push(Path);
 		}
 	}

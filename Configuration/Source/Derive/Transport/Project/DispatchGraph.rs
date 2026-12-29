@@ -165,7 +165,8 @@ pub fn Fn(Model:&super::Model::Struct) -> Result<Vec<Row>, String> {
 
 /// The classified origin families of a manifest entry, or an error.
 fn Origins(EntryRow:&Entry) -> Result<Vec<String>, String> {
-	let Family = [
+
+	let Some((_, Origin)) = [
 		("IPC/", "CommonIPC"),
 		("Handler/", "HandlerRegistry"),
 		("SkyEvent/", "SkyEvent"),
@@ -173,9 +174,7 @@ fn Origins(EntryRow:&Entry) -> Result<Vec<String>, String> {
 		("Water/Dispatch/", "WaterRPC"),
 	]
 	.iter()
-	.find(|(Prefix, _)| EntryRow.ID.starts_with(Prefix));
-
-	let Some((_, Origin)) = Family else {
+	.find(|(Prefix, _)| EntryRow.ID.starts_with(Prefix)) else {
 		return Err(format!(
 			"dispatch-graph: unclassified route `{}`: no origin family (expected IPC/, Handler/, SkyEvent/, Reverse/ or Water/Dispatch/)",
 			EntryRow.ID
@@ -211,9 +210,8 @@ fn Origins(EntryRow:&Entry) -> Result<Vec<String>, String> {
 /// provider-policy declaration wins.
 fn Swallow(Method:&str) -> String {
 	for &(Pattern, Kind, Owner) in Common::IPC::Channel::Route::Swallow {
-		let Prefix = Pattern.strip_suffix('*').unwrap_or(Pattern);
 
-		if !Method.starts_with(Prefix) {
+		if !Method.starts_with(Pattern.strip_suffix('*').unwrap_or(Pattern)) {
 			continue;
 		}
 

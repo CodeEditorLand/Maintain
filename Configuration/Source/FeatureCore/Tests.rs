@@ -202,12 +202,11 @@ fn Registry_Declares_Unique_Features_And_Capabilities() {
 fn Registry_Defaults_To_Upstream_TypeScript_Shim() {
 	assert_eq!(Strategy::DEFAULT, Strategy::UpstreamTypeScriptShim);
 
-	let Shims = Registry::Features()
+
+	assert!(Registry::Features()
 		.iter()
 		.filter(|Each| Each.Strategy == Strategy::UpstreamTypeScriptShim)
-		.count();
-
-	assert!(Shims > 0, "no feature uses the default upstream shim strategy");
+		.count() > 0, "no feature uses the default upstream shim strategy");
 
 	// Native Rust is reserved for the host boundary, build/control plane and
 	// performance paths: every native row names a reactor/host implementation.
@@ -312,10 +311,8 @@ fn Validate_Accepts_A_Registry_Shaped_Snapshot_And_Rejects_Drift() {
 	let (Invariants, _) =
 		Validate::Fn(Features, Capabilities, &Profiles, &Broken);
 
-	let Declared =
-		Invariants.iter().find(|Each| Each.ID == "declared-features").unwrap();
 
-	assert!(!Declared.Ok);
+	assert!(!Invariants.iter().find(|Each| Each.ID == "declared-features").unwrap().Ok);
 }
 
 #[test]
@@ -449,18 +446,15 @@ fn Graph_Projects_Closure_And_Publishes_Typed_Rows() {
 
 	let _ = std::fs::remove_file(&Store_Path);
 
-	let Published =
-		super::Graph::Publish_To(&Store_Path, &Core).expect("publish graph");
 
-	assert_eq!(Published, Rows.len());
+	assert_eq!(super::Graph::Publish_To(&Store_Path, &Core).expect("publish graph"), Rows.len());
 
-	let Read = Store::Derived::Read::Fn(
+
+	assert_eq!(Store::Derived::Read::Fn(
 		&Store_Path,
 		Store::Derived::Kind::Enum::FeatureGraph,
 	)
-	.expect("read graph");
-
-	assert_eq!(Read.len(), Rows.len());
+	.expect("read graph").len(), Rows.len());
 
 	let _ = std::fs::remove_file(&Store_Path);
 }
@@ -713,10 +707,9 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 		);
 	}
 
-	let Defines = Render::Render_TS(&Core);
 
 	assert!(
-		Defines.contains(
+		Render::Render_TS(&Core).contains(
 			"export * from \"@codeeditorland/common/Generated/FeatureCore/Runtime.js\";"
 		),
 		"Sky defines must re-export the one Common runtime API"

@@ -264,11 +264,10 @@ fn ValidateDir(
 	);
 
 	if ScriptFile.exists() {
-		let ScriptResult = std::fs::read_to_string(&ScriptFile)
-			.map_err(|Cause| Cause.to_string())
-			.and_then(|Source| ParseScriptMessages(&Source));
 
-		match ScriptResult {
+		match std::fs::read_to_string(&ScriptFile)
+			.map_err(|Cause| Cause.to_string())
+			.and_then(|Source| ParseScriptMessages(&Source)) {
 			Err(Cause) => {
 				Report.Check(
 					&format!("{Label}: nls.messages.js runs"),
@@ -505,13 +504,12 @@ fn ValidateDir(
 
 		let MetaKeysText = MetaKeys.iter().map(KeyText).collect::<Vec<_>>();
 
-		let SameKeys = MetaKeysText.len() == KeysText.len()
+
+		if !(MetaKeysText.len() == KeysText.len()
 			&& MetaKeysText
 				.iter()
 				.zip(KeysText.iter())
-				.all(|(Left, Right)| Left == Right);
-
-		if !SameKeys {
+				.all(|(Left, Right)| Left == Right)) {
 			KeyOrderMismatches += 1;
 
 			Report.Check(
@@ -527,9 +525,8 @@ fn ValidateDir(
 			);
 		}
 
-		let SameCount = MetaMessages.len() == KeysText.len();
 
-		if !SameCount {
+		if !(MetaMessages.len() == KeysText.len()) {
 			MessageCountMismatches += 1;
 
 			Report.Check(
@@ -643,13 +640,12 @@ fn ValidateDir(
 			.map(JsDisplay)
 			.unwrap_or_else(|| "undefined".to_string());
 
-		let KeysText = Row
+
+		for Key in Row
 			.get(1)
 			.and_then(|Each| Each.as_array())
 			.map(|Each| Each.iter().map(KeyText).collect::<Vec<_>>())
-			.unwrap_or_default();
-
-		for Key in KeysText {
+			.unwrap_or_default() {
 			Slots.push((ModuleID.clone(), Key));
 		}
 	}
@@ -680,12 +676,11 @@ fn ValidateDir(
 					for Index in 0..Messages.len() {
 						let Value = Translated.get(Index);
 
-						let Present = Value
+
+						if !Value
 							.and_then(|Each| Each.as_str())
 							.map(|Each| !Each.is_empty())
-							.unwrap_or(false);
-
-						if !Present {
+							.unwrap_or(false) {
 							let (ModuleID, Key) = match Slots.get(Index) {
 								Some((ModuleID, Key)) => {
 									(
@@ -816,14 +811,13 @@ pub fn ParseScriptMessages(Source:&str) -> Result<Option<Vec<String>>, String> {
 			continue;
 		};
 
-		let IsGlobal = matches!(
+
+		if !matches!(
 			&Member.object,
 
 			Expression::Identifier(Identifier)
 				if Identifier.name.as_str() == "globalThis"
-		);
-
-		if !IsGlobal || Member.property.name.as_str() != "_VSCODE_NLS_MESSAGES"
+		) || Member.property.name.as_str() != "_VSCODE_NLS_MESSAGES"
 		{
 			continue;
 		}
@@ -903,10 +897,9 @@ fn JsDisplay(Value:&serde_json::Value) -> String {
 
 /// Read and parse one JSON file.
 fn ReadJSONFile(Path:&Path) -> Result<serde_json::Value, String> {
-	let Text = std::fs::read_to_string(Path)
-		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
-	serde_json::from_str(&Text)
+	serde_json::from_str(&std::fs::read_to_string(Path)
+		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?)
 		.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
 }
 

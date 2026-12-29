@@ -354,11 +354,10 @@ fn CheckReportsStaleDriftedMissingAndHeaderFindings() {
 		"wrong banner is a HeaderMismatch: {Header:?}"
 	);
 
-	let Gate_Findings = Provenance::Check::Fn_From(&Root, &Ledger)
-		.expect("gate findings");
 
 	assert!(
-		!Gate_Findings.is_empty(),
+		!Provenance::Check::Fn_From(&Root, &Ledger)
+		.expect("gate findings").is_empty(),
 		"the gate fails while findings remain"
 	);
 
@@ -659,10 +658,8 @@ fn CertificateCoveredRowCountsAsCertificateCovered() {
 
 	let Certificate = Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);
 
-	let Text =
-		Hosted::Provenance::Emit::JSON(&Certificate).expect("certificate");
 
-	Write(&Root.join("Element/Test/Certificate.json"), &Text);
+	Write(&Root.join("Element/Test/Certificate.json"), &Hosted::Provenance::Emit::JSON(&Certificate).expect("certificate"));
 
 	Rewrite_Ledger(&mut Ledger, |Ledger| {
 		Ledger.Generators[0].Certificate =
@@ -748,14 +745,10 @@ fn CheckReportsTypedCoverageAndCertificateKinds() {
 		"cargo run -q -p Maintain -- Test",
 	);
 
-	let Key = Hosted::Derivation::Key::Of(&[b"typed-finding"]);
 
-	let Certificate = Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);
 
-	let Text =
-		Hosted::Provenance::Emit::JSON(&Certificate).expect("certificate");
 
-	Write(&Root.join("Element/Test/Certificate.json"), &Text);
+	Write(&Root.join("Element/Test/Certificate.json"), &Hosted::Provenance::Emit::JSON(&Hosted::Provenance::Emit::Draft(&Generator, &Hosted::Derivation::Key::Of(&[b"typed-finding"]), &[])).expect("certificate"));
 
 	Rewrite_Ledger(&mut Ledger, |Ledger| {
 		Ledger.Generators[0].Outputs = vec![

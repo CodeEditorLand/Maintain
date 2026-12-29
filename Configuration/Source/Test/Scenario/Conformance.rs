@@ -986,13 +986,12 @@ fn Evaluate_Status_Item_Once(
 		"text": Text,
 	});
 
-	let Observed = match Named_Observation(Observations, Observation) {
+
+	let Entries = Array_At(match Named_Observation(Observations, Observation) {
 		Ok(Value) => Value,
 
 		Err(Message) => return (Expected, Value::Null, false, Message),
-	};
-
-	let Entries = Array_At(Observed, "entries");
+	}, "entries");
 
 	let Suffix = format!(".{Item_ID}");
 
@@ -1048,10 +1047,9 @@ fn Evaluate_Status_Item_Once(
 			let Normalized =
 				Normalize_Whitespace(&Text_At(First, "ariaLabelNormalized"));
 
-			let Raw = Normalize_Whitespace(&Text_At(First, "ariaLabel"));
 
 			let Effective =
-				if Normalized.is_empty() { Raw } else { Normalized };
+				if Normalized.is_empty() { Normalize_Whitespace(&Text_At(First, "ariaLabel")) } else { Normalized };
 
 			if !Effective.contains(Contains) {
 				Problems.push(format!(
@@ -1064,10 +1062,9 @@ fn Evaluate_Status_Item_Once(
 			let Normalized =
 				Normalize_Whitespace(&Text_At(First, "ariaLabelNormalized"));
 
-			let Raw = Normalize_Whitespace(&Text_At(First, "ariaLabel"));
 
 			let Effective =
-				if Normalized.is_empty() { Raw } else { Normalized };
+				if Normalized.is_empty() { Normalize_Whitespace(&Text_At(First, "ariaLabel")) } else { Normalized };
 
 			let Expected_Normalized = Normalize_Whitespace(Expected_Aria);
 
@@ -1093,13 +1090,12 @@ fn Evaluate_Status_Item_Once(
 		}
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"duplicateIds": Duplicate_IDs,
 		"matchCount": Matches.len(),
 		"matches": Matches,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Statusbar_Duplicates(
@@ -1114,13 +1110,12 @@ fn Evaluate_Statusbar_Duplicates(
 		"duplicateTitles": [],
 	});
 
-	let Observed = match Named_Observation(Observations, Observation) {
+
+	let Entries = Array_At(match Named_Observation(Observations, Observation) {
 		Ok(Value) => Value,
 
 		Err(Message) => return (Expected, Value::Null, false, Message),
-	};
-
-	let Entries = Array_At(Observed, "entries");
+	}, "entries");
 
 	let mut Aria:Vec<String> = Vec::new();
 
@@ -1134,9 +1129,8 @@ fn Evaluate_Statusbar_Duplicates(
 		let Normalized =
 			Normalize_Whitespace(&Text_At(Entry, "ariaLabelNormalized"));
 
-		let Raw = Normalize_Whitespace(&Text_At(Entry, "ariaLabel"));
 
-		Aria.push(if Normalized.is_empty() { Raw } else { Normalized });
+		Aria.push(if Normalized.is_empty() { Normalize_Whitespace(&Text_At(Entry, "ariaLabel")) } else { Normalized });
 
 		Titles.push(Normalize_Whitespace(&Text_At(Entry, "title")));
 
@@ -1176,14 +1170,13 @@ fn Evaluate_Statusbar_Duplicates(
 		Problems.push(format!("duplicate ids: {}", Duplicate_IDs.join(", ")));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"duplicateAriaLabels": Duplicate_Aria,
 		"duplicateIds": Duplicate_IDs,
 		"duplicateTexts": Duplicate_Texts,
 		"duplicateTitles": Duplicate_Titles,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Dom_IDs(
@@ -1222,14 +1215,13 @@ fn Evaluate_Dom_IDs(
 		Problems.push(format!("duplicate DOM ids: {}", Duplicates.join(", ")));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"count": Ids.len(),
 		"distinct": Distinct_Count(&Ids),
 		"duplicates": Duplicates,
 		"rootPresent": Root,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Scm_Provider_Once(
@@ -1363,7 +1355,8 @@ fn Evaluate_Scm_Provider_Once(
 		));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"domHandleIds": Dom_Handles,
 		"handleKeys": Handle_Keys,
 		"handles": Handles,
@@ -1373,9 +1366,7 @@ fn Evaluate_Scm_Provider_Once(
 		"providerRows": Provider_Rows,
 		"repositoryCount": Number_At(Observed, "repositoryCount"),
 		"rootUris": Root_Uris,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Scm_Rows_Match_Git(
@@ -1444,9 +1435,8 @@ fn Evaluate_Scm_Rows_Match_Git(
 
 		let Name = Text_At(Row, "name");
 
-		let Has_Resource = Bool_At(Row, "hasResource").unwrap_or(false);
 
-		if Group || (!Has_Resource && Name.is_empty()) {
+		if Group || (!Bool_At(Row, "hasResource").unwrap_or(false) && Name.is_empty()) {
 			continue;
 		}
 
@@ -1515,14 +1505,13 @@ fn Evaluate_Scm_Rows_Match_Git(
 		Problems.push(format!("duplicate rows: {}", Duplicates.join(", ")));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"duplicates": Duplicates,
 		"extra": Extra,
 		"missing": Missing,
 		"rows": Actual_Rows,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Git_Round_Trip(
@@ -1616,15 +1605,14 @@ fn Evaluate_Git_Round_Trip(
 		));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"stageCachedPaths": Stage_Cached,
 		"stageIndexStatus": Stage_Index,
 		"unstageCachedPaths": Unstage_Cached,
 		"unstageIndexStatus": Unstage_Index,
 		"unstageWorktreeStatus": Unstage_Worktree,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Edit_Once(
@@ -1708,7 +1696,8 @@ fn Evaluate_Edit_Once(
 		));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"afterLength": After.len(),
 		"afterText": After,
 		"afterVersionId": After_Version,
@@ -1717,9 +1706,7 @@ fn Evaluate_Edit_Once(
 		"markerOccurrences": Occurrences,
 		"settledText": Settled,
 		"settledVersionId": Settled_Version,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Format_Once(
@@ -1791,16 +1778,15 @@ fn Evaluate_Format_Once(
 		}
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"afterVersionId": After_Version,
 		"beforeText": Before,
 		"beforeVersionId": Before_Version,
 		"formattedText": Formatted,
 		"secondAfterVersionId": Second_Version,
 		"secondFormattedText": Second,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Toast_Once(
@@ -1841,13 +1827,12 @@ fn Evaluate_Toast_Once(
 		Problems.push(format!("ledger count={Ledger:?} (expected 1)"));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"ledgerCount": Ledger,
 		"matchingToasts": Matching,
 		"toastCount": Toasts.len(),
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Dialog_Once(
@@ -1898,14 +1883,13 @@ fn Evaluate_Dialog_Once(
 		Problems.push(format!("ledger count={Ledger:?} (expected 1)"));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"dialogCount": Count,
 		"dialogs": Dialogs.len(),
 		"ledgerCount": Ledger,
 		"matchingDialogs": Matching,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Command_Once(
@@ -1945,12 +1929,11 @@ fn Evaluate_Command_Once(
 			.push(format!("command execution count={Ledger:?} (expected 1)"));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"executionCount": Ledger,
 		"registered": Registered.iter().any(|Item| Item == Command_ID),
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Effect_Kind_Valid(Kind:&str) -> bool {
@@ -2131,14 +2114,13 @@ fn Evaluate_Effect_Once(
 		));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"entries": Matching,
 		"invalidCounts": Invalid_Counts,
 		"matchingEntries": Matching.len(),
 		"totalCount": Total_Count,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Effect_Counters(
@@ -2265,16 +2247,15 @@ fn Evaluate_Effect_Counters(
 		));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"duplicateTargets": Duplicates,
 		"entryCount": Entries.len(),
 		"invalidCounters": Invalid_Counters,
 		"missingIds": Missing_Ids,
 		"nonUnitCounters": Non_Unit_Counters,
 		"unknownKinds": Unknown_Kinds,
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Language_Providers(
@@ -2308,7 +2289,12 @@ fn Evaluate_Language_Providers(
 		},
 	};
 
-	let Gated = [
+
+	let mut Problems:Vec<String> = Vec::new();
+
+	let mut Summary:serde_json::Map<String, Value> = serde_json::Map::new();
+
+	for Name in [
 		"hoverProvider",
 		"completionProvider",
 		"definitionProvider",
@@ -2317,13 +2303,7 @@ fn Evaluate_Language_Providers(
 		"renameProvider",
 		"codeActionProvider",
 		"workspaceSymbolProvider",
-	];
-
-	let mut Problems:Vec<String> = Vec::new();
-
-	let mut Summary:serde_json::Map<String, Value> = serde_json::Map::new();
-
-	for Name in Gated {
+	] {
 		let Registry = Registries.get(Name).cloned().unwrap_or(Value::Null);
 
 		let Present = Bool_At(&Registry, "present").unwrap_or(false);
@@ -2401,9 +2381,8 @@ fn Evaluate_Language_Providers(
 		);
 	}
 
-	let Actual = json!({"registries": Summary});
 
-	Finalize(Expected, Actual, Problems)
+	Finalize(Expected, json!({"registries": Summary}), Problems)
 }
 
 fn Evaluate_Extension_Host_Clean(
@@ -2468,7 +2447,8 @@ fn Evaluate_Extension_Host_Clean(
 		Problems.push(String::from("Prettier extension was not activated"));
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"analyzerErrorLineCount": Number_At(Observed, "analyzerErrorLineCount"),
 		"documentRetrievalFailureCount": Number_At(Observed, "documentRetrievalFailureCount"),
 		"duplicateRegistrationCount": Number_At(Observed, "duplicateRegistrationCount"),
@@ -2481,9 +2461,7 @@ fn Evaluate_Extension_Host_Clean(
 		"providerFailedCount": Number_At(Observed, "providerFailedCount"),
 		"relayTimeoutCount": Number_At(Observed, "relayTimeoutCount"),
 		"segmentFound": Bool_At(Observed, "segmentFound"),
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Evaluate_Package_Binding(
@@ -2600,20 +2578,20 @@ fn Evaluate_Package_Binding(
 			.map(|Planned| Text_At(Planned, "effectiveExtensionRoot"))
 			.unwrap_or_default();
 
-		let Matches = Normalize_Path(Expected_Root)
+
+		if !(Normalize_Path(Expected_Root)
 			== Normalize_Path(&Actual_Root)
 			|| (!Planned_Root.is_empty()
 				&& Normalize_Path(Expected_Root)
-					== Normalize_Path(&Planned_Root));
-
-		if !Matches {
+					== Normalize_Path(&Planned_Root))) {
 			Problems.push(format!(
 				"extension root `{Actual_Root}`/`{Planned_Root}` != expected `{Expected_Root}`"
 			));
 		}
 	}
 
-	let Actual = json!({
+
+	Finalize(Expected, json!({
 		"declaredExecutableSHA256": if Declared.is_empty() { Value::Null } else { Value::String(Declared.to_string()) },
 		"executableSHA256": if Actual_SHA.is_empty() { Value::Null } else { Value::String(Actual_SHA.clone()) },
 		"extensionDirectory": Text_At(Extensions, "directory"),
@@ -2621,9 +2599,7 @@ fn Evaluate_Package_Binding(
 		"prettierExtensionPresent": Bool_At(Extensions, "prettierExtensionPresent"),
 		"prettierExtensionValid": Prettier_Valid,
 		"prettierExtensionVersion": Extensions.get("prettierExtensionVersion").cloned().unwrap_or(Value::Null),
-	});
-
-	Finalize(Expected, Actual, Problems)
+	}), Problems)
 }
 
 fn Finalize(

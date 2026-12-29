@@ -82,7 +82,8 @@ pub fn Fn(
 			continue;
 		}
 
-		let Message = match &Exposed.service {
+
+		Error(&mut Findings, "di-exposed-service-unregistered", match &Exposed.service {
 			None => {
 				format!(
 					"CELExposeAccessor resolves {} which matches no service fact",
@@ -96,9 +97,7 @@ pub fn Fn(
 					Exposed.symbol
 				)
 			},
-		};
-
-		Error(&mut Findings, "di-exposed-service-unregistered", Message);
+		});
 	}
 
 	for Call in &Graph.Unresolved {

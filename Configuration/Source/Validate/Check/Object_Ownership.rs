@@ -248,9 +248,8 @@ fn All_Body(Text:&str) -> Option<String> {
 
 	let After = &Text[Start..];
 
-	let Open = After.find("= &[")?;
 
-	let Body_Start = Start + Open + "= &[".len();
+	let Body_Start = Start + After.find("= &[")? + "= &[".len();
 
 	let Close = Text[Body_Start..].find("];")?;
 

@@ -172,12 +172,11 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 		&Root.join("Element/Maintain/Configuration/Validate/Derivations.json"),
 	)?;
 
-	let Facts = Registry
-		.get("Facts")
-		.ok_or_else(|| String::from("Derivations.json has no Facts section"))?;
 
 	let Generator_Relative =
-		String_Field(Facts, "Generator").unwrap_or_else(|| {
+		String_Field(Registry
+		.get("Facts")
+		.ok_or_else(|| String::from("Derivations.json has no Facts section"))?, "Generator").unwrap_or_else(|| {
 			String::from(
 				"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/FactTable/Tree.rs",
 			)
@@ -214,9 +213,8 @@ fn Fact_Inventory_Of(Root:&Path) -> Result<Fact_Inventory, String> {
 		None => (false, String::from("Rest fact scan coverage row is missing")),
 	};
 
-	let Snapshot_Ok = Snapshot.iter().any(|Row| !Row.Schema.is_empty());
 
-	let (Present, Missing) = match Snapshot_Ok {
+	let (Present, Missing) = match Snapshot.iter().any(|Row| !Row.Schema.is_empty()) {
 		true => (1, Vec::new()),
 
 		false => (0, vec![String::from("FactSnapshot")]),
@@ -261,9 +259,8 @@ fn Check_Certificate_Catalog(
 		return Ok(None);
 	}
 
-	let Path = Root.join(Relative);
 
-	if !Is_File(&Path) {
+	if !Is_File(&Root.join(Relative)) {
 		return Ok(None);
 	}
 
@@ -642,10 +639,9 @@ impl Provider for Shared_Provider {
 /// Resolves the Land root through `Runtime::Root::Fn::Fn`; returns `None` when
 /// the root cannot be resolved so callers keep their file-artifact readers.
 pub fn Shared() -> Option<Box<dyn Provider>> {
-	let Root = crate::Runtime::Root::Fn::Fn().ok()?;
 
 	Some(Box::new(Shared_Provider {
-		Root,
+		Root: crate::Runtime::Root::Fn::Fn().ok()?,
 		Machine:Hosted::Derivation::Machine::New(),
 	}))
 }

@@ -490,17 +490,16 @@ pub fn Stamp(
 		.Findings
 		.iter()
 		.map(|Each| {
-			let Severity = match Each.Severity.as_str() {
+
+			Hosted::Derivation::Finding::New(
+				Asset_Tables_Domain_ID,
+				match Each.Severity.as_str() {
 				"Error" => Hosted::Derivation::Severity::Error,
 
 				"Warning" => Hosted::Derivation::Severity::Warning,
 
 				_ => Hosted::Derivation::Severity::Note,
-			};
-
-			Hosted::Derivation::Finding::New(
-				Asset_Tables_Domain_ID,
-				Severity,
+			},
 				Each.Code.as_str(),
 				Each.Message.as_str(),
 				Each.Subject.as_deref(),

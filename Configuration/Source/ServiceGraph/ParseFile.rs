@@ -212,16 +212,13 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 				{
 					let Raw = Slice(self.Text, Node.arguments[1].span());
 
-					let Trimmed = Raw.trim();
 
-					let Implementation:String =
-						Trimmed.chars().take(80).collect();
 
 					self.Parsed.Sets.push(
 						crate::ServiceGraph::Model::CollectionCall {
 							symbol:Ident.name.to_string(),
 
-							implementation:Implementation,
+							implementation:{ let Eliminated: String = Raw.trim().chars().take(80).collect(); Eliminated },
 						},
 					);
 				}
@@ -341,7 +338,8 @@ fn ModeOf(
 fn IsCollection(
 	Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
 ) -> bool {
-	let Name = match Object {
+
+	matches!((match Object {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) => {
 			Some(Ident.name.as_str())
 		},
@@ -351,9 +349,7 @@ fn IsCollection(
 		},
 
 		_ => None,
-	};
-
-	matches!(Name, Some("serviceCollection" | "services" | "collection"))
+	}), Some("serviceCollection" | "services" | "collection"))
 }
 
 fn ModuleName(

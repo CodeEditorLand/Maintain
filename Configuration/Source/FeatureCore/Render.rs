@@ -353,7 +353,6 @@ pub fn Render_Rust(Core:&Core) -> String {
 		Report_Order.push_str(&format!("\t{},\n", R(Name)));
 	}
 
-	let Classification = super::Model::Runtime_Classification;
 
 	let Schema_Text = Core.Schema.as_str();
 
@@ -378,7 +377,7 @@ pub fn Render_Rust(Core:&Core) -> String {
 	crate::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[
-			("CLASSIFICATION", Classification),
+			("CLASSIFICATION", super::Model::Runtime_Classification),
 			("SCHEMA_TEXT", Schema_Text),
 			("SCHEMA", Schema.as_str()),
 			("PROFILE_COUNT", Profile_Count.as_str()),
@@ -419,15 +418,14 @@ fn Ident(Text:&str) -> String {
 		Out.push_str("Feature");
 	}
 
-	const KEYWORDS:&[&str] = &[
+
+	if { let Eliminated: &[&str] = &[
 		"as", "async", "await", "break", "const", "continue", "crate", "dyn",
 		"else", "enum", "extern", "false", "fn", "for", "if", "impl", "in",
 		"let", "loop", "match", "mod", "move", "mut", "pub", "ref", "return",
 		"self", "Self", "static", "struct", "super", "trait", "true", "type",
 		"unsafe", "use", "where", "while",
-	];
-
-	if KEYWORDS.contains(&Out.as_str()) {
+	]; Eliminated }.contains(&Out.as_str()) {
 		Out.push('_');
 	}
 
@@ -515,10 +513,8 @@ fn Runtime_Rust(Core:&Core) -> String {
 
 	Out.push_str("\t\t/// Declared capability names in registry order.\n\t\tpub const NAMES:&[&str] = &[");
 
-	let Names:Vec<String> =
-		Core.Capabilities.iter().map(|Each| R(&Each.Name)).collect();
 
-	Out.push_str(&Names.join(", "));
+	Out.push_str(&{ let Eliminated: Vec<String> = Core.Capabilities.iter().map(|Each| R(&Each.Name)).collect(); Eliminated }.join(", "));
 
 	Out.push_str("];\n\n");
 
@@ -844,7 +840,6 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 		));
 	}
 
-	let Classification = super::Model::Runtime_Classification;
 
 	let Schema_Text = Core.Schema.as_str();
 
@@ -861,7 +856,7 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 	crate::Render::Template::Fill(
 		include_str!("Render/TypeScriptRuntime.template"),
 		&[
-			("CLASSIFICATION", Classification),
+			("CLASSIFICATION", super::Model::Runtime_Classification),
 			("SCHEMA_TEXT", Schema_Text),
 			("SCHEMA", Schema.as_str()),
 			("VERSION", Version.as_str()),
@@ -892,13 +887,12 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 /// re-export of the Common runtime capability API (one generated projection,
 /// no second per-profile table).
 pub fn Render_TS(Core:&Core) -> String {
-	let Classification = super::Model::Runtime_Classification;
 
 	let Schema_Text = Core.Schema.as_str();
 
 	crate::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
-		&[("CLASSIFICATION", Classification), ("SCHEMA_TEXT", Schema_Text)],
+		&[("CLASSIFICATION", super::Model::Runtime_Classification), ("SCHEMA_TEXT", Schema_Text)],
 	)
 }
 
@@ -912,14 +906,13 @@ pub fn Stamp(
 ) {
 	use Hosted::Certificate::{DigestRow, Invariant};
 
-	let Generator = Hosted::Provenance::Emit::Generator::New(
+
+	Hosted::Provenance::Emit::Attach(&Hosted::Provenance::Emit::Generator::New(
 		"Maintain FeatureCore",
 		Contract::Version,
 		Contract::DomainID,
 		"cargo run -q -p Maintain -- FeatureCore",
-	);
-
-	Hosted::Provenance::Emit::Attach(&Generator, Certificate);
+	), Certificate);
 
 	let Missing = |Path:&str| {
 		DigestRow {

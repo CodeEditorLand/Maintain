@@ -324,10 +324,8 @@ fn extract_generate_handler_reads_cfg_gated_and_unconditional_commands() {
 
 #[test]
 fn extract_generate_handler_returns_none_without_a_handler_block() {
-	let Handler =
-		Parse::Extract_Generate_Handler("fn Main() {}").expect("syn parses");
 
-	assert!(Handler.is_none());
+	assert!(Parse::Extract_Generate_Handler("fn Main() {}").expect("syn parses").is_none());
 }
 
 #[test]
@@ -682,7 +680,10 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 
 #[test]
 fn icon_keys_visitor_descends_into_nested_method_calls() {
-	let Source = r#"fn From_Key(Key:&str) -> Option<u8> {
+
+
+	assert_eq!(
+		Parse::Extract_Icon_Keys(r#"fn From_Key(Key:&str) -> Option<u8> {
 	if Key.eq_ignore_ascii_case("Alpha") {
 		return Some(0);
 	}
@@ -691,19 +692,15 @@ fn icon_keys_visitor_descends_into_nested_method_calls() {
 
 	None
 }
-"#;
-
-	let Keys = Parse::Extract_Icon_Keys(Source).expect("syn parses icon keys");
-
-	assert_eq!(
-		Keys.iter().cloned().collect::<Vec<String>>(),
+"#).expect("syn parses icon keys").iter().cloned().collect::<Vec<String>>(),
 		vec!["alpha", "beta"]
 	);
 }
 
 #[test]
 fn runtime_rust_hits_extract_use_trees_calls_and_nested_paths() {
-	let Source = r#"use Rest::Transpile::Helper;
+
+	let Hits = Parse::Extract_Runtime_Rust_Hits(r#"use Rest::Transpile::Helper;
 use Syntactic::Parse;
 use std::collections::BTreeSet;
 
@@ -714,9 +711,7 @@ fn Sample() {
 	let _ = Outer(Script::Bind("nested"));
 	let _: Option<Syntactic::Parse::Node> = None;
 }
-"#;
-
-	let Hits = Parse::Extract_Runtime_Rust_Hits(Source)
+"#)
 		.expect("syn parses runtime rust source");
 
 	let Observed:Vec<(String, usize)> =
@@ -738,7 +733,8 @@ fn Sample() {
 
 #[test]
 fn runtime_rust_hits_ignore_value_bindings_named_like_parser_crates() {
-	let Source = r#"use Theme::StyleOf;
+
+	let Hits = Parse::Extract_Runtime_Rust_Hits(r#"use Theme::StyleOf;
 
 struct LocalStyle { Foreground: u32 }
 
@@ -750,9 +746,7 @@ fn Sample(Scope: u8, Style: LocalStyle) {
 	let _ = Syntactic.Foreground;
 	let _ = Syntactic::Parse::Fn("real parser call");
 }
-"#;
-
-	let Hits = Parse::Extract_Runtime_Rust_Hits(Source)
+"#)
 		.expect("syn parses runtime rust source");
 
 	let Observed:Vec<(String, usize)> =
@@ -766,18 +760,16 @@ fn Sample(Scope: u8, Style: LocalStyle) {
 
 #[test]
 fn tauri_plugins_extract_expression_and_type_paths() {
-	let Source = r#"fn Sample() {
+
+
+	assert_eq!(
+		Parse::Extract_Tauri_Plugins(r#"fn Sample() {
 	let _ = tauri_plugin_fs::read();
 	let _: Option<tauri_plugin_shell::Shell> = None;
 	tauri_plugin_dialog::Dialog::new();
 }
-"#;
-
-	let Plugins = Parse::Extract_Tauri_Plugins(Source)
-		.expect("syn parses tauri plugin source");
-
-	assert_eq!(
-		Plugins.into_iter().collect::<Vec<String>>(),
+"#)
+		.expect("syn parses tauri plugin source").into_iter().collect::<Vec<String>>(),
 		vec![
 			String::from("tauri-plugin-dialog"),
 			String::from("tauri-plugin-fs"),
@@ -788,9 +780,8 @@ fn tauri_plugins_extract_expression_and_type_paths() {
 
 #[test]
 fn extract_import_meta_env_classifies_dot_bracket_dynamic_and_bare_reads() {
-	let Source = "import.meta.env.DEV; import.meta.env.TierIPC; import.meta.env['X']; import.meta.env[Key]; import.meta.env;";
 
-	let Accesses = Parse::Extract_Import_Meta_Env(Source, "Sample.ts")
+	let Accesses = Parse::Extract_Import_Meta_Env("import.meta.env.DEV; import.meta.env.TierIPC; import.meta.env['X']; import.meta.env[Key]; import.meta.env;", "Sample.ts")
 		.expect("OXC parses");
 
 	let Observed:Vec<(Parse::Env_Kind, Option<String>)> =
@@ -810,13 +801,12 @@ fn extract_import_meta_env_classifies_dot_bracket_dynamic_and_bare_reads() {
 
 #[test]
 fn extract_process_env_finds_process_env_reads() {
-	let Offsets = Parse::Extract_Process_Env(
+
+	assert_eq!(Parse::Extract_Process_Env(
 		"process.env.A; notprocess.env; process.env;",
 		"Sample.ts",
 	)
-	.expect("OXC parses");
-
-	assert_eq!(Offsets.len(), 2);
+	.expect("OXC parses").len(), 2);
 }
 
 #[test]
@@ -1164,10 +1154,9 @@ fn property_comment_stripping_never_changes_strings_containing_hash_or_bracket()
 			Escape_Basic(&Value)
 		);
 
-		let Parsed = Parse::TOML(&Text, "comment.toml").expect("valid TOML");
 
 		assert_eq!(
-			Parsed
+			Parse::TOML(&Text, "comment.toml").expect("valid TOML")
 				.get("table")
 				.and_then(|Each| Each.get(&Key))
 				.and_then(toml::Value::as_str),
@@ -1214,14 +1203,13 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		48
 	);
 
-	let Aliases = Parse::TOML(
+
+	assert_eq!(
+		Parse::TOML(
 		&Read(".config/land/generated/aliases.toml"),
 		"aliases.toml",
 	)
-	.expect("aliases");
-
-	assert_eq!(
-		Aliases
+	.expect("aliases")
 			.get("alias")
 			.and_then(toml::Value::as_table)
 			.map(|Each| Each.len()),
@@ -1239,12 +1227,11 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 		.and_then(toml::Value::as_array)
 		.expect("permission array");
 
-	let Allow = Parse::Get_Path(&Permission_Rows[0], &["commands", "allow"])
-		.and_then(toml::Value::as_array)
-		.expect("allow list");
 
 	assert!(
-		Allow
+		Parse::Get_Path(&Permission_Rows[0], &["commands", "allow"])
+		.and_then(toml::Value::as_array)
+		.expect("allow list")
 			.iter()
 			.filter_map(toml::Value::as_str)
 			.any(|Each| Each == "MountainIPCInvoke")
@@ -1256,13 +1243,11 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 	)
 	.expect("mountain manifest");
 
-	let Reactor_Backend =
-		Parse::Get_Path(&Mountain, &["features", "ReactorBackend"])
-			.and_then(toml::Value::as_array)
-			.expect("ReactorBackend feature");
 
 	assert!(
-		Reactor_Backend
+		Parse::Get_Path(&Mountain, &["features", "ReactorBackend"])
+			.and_then(toml::Value::as_array)
+			.expect("ReactorBackend feature")
 			.iter()
 			.filter_map(toml::Value::as_str)
 			.any(|Each| Each == "ReactorIPC")
@@ -1721,7 +1706,10 @@ fn acronym_naming_normalizes_boundary_words_and_preserves_canonical_ones() {
 fn acronym_naming_scan_skips_comments_strings_and_environment_names() {
 	use Check::Acronym_Naming::{Counts, Scan_Text};
 
-	let Source = r##"
+
+	let mut Counts = Counts::default();
+
+	Scan_Text("Element/Example/Source/Library.rs", r##"
 // BadJson in a line comment
 /* BadGrpc in a block comment */
 const Text:&str = "BadOtel";
@@ -1731,11 +1719,7 @@ const GITHUB_TOKEN:&str = "y";
 fn GoodUserID() { let _ = "BadWebsocket"; }
 fn ParseJson() { let _ = 1; }
 fn Identity() {}
-"##;
-
-	let mut Counts = Counts::default();
-
-	Scan_Text("Element/Example/Source/Library.rs", Source, &mut Counts);
+"##, &mut Counts);
 
 	let Words:Vec<&str> = Counts.Words.keys().map(String::as_str).collect();
 
@@ -1824,9 +1808,8 @@ fn acronym_naming_ratchet_reports_only_words_absent_from_the_baseline() {
 		..Options::Struct::default()
 	};
 
-	let Updated = Run(&Update);
 
-	assert_eq!(Updated.Counts().Error, 0);
+	assert_eq!(Run(&Update).Counts().Error, 0);
 
 	let Second = Run(&Options);
 
@@ -2344,9 +2327,8 @@ fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_b
 		..Options::Struct::default()
 	};
 
-	let Missing = Run(&Options);
 
-	assert!(Missing.Counts().Error > 0, "a missing baseline must fail");
+	assert!(Run(&Options).Counts().Error > 0, "a missing baseline must fail");
 
 	let Update = Options::Struct {
 		Root:Some(Fixture.clone()),
@@ -2369,9 +2351,8 @@ fn silent_failure_ratchet_flags_regressions_and_requires_an_explicit_justified_b
 		"try { Run(); } catch {}\ntry { Run(); } catch {}\n",
 	);
 
-	let Regressed = Run(&Options);
 
-	assert!(Regressed.Counts().Error > 0, "new silent debt must fail");
+	assert!(Run(&Options).Counts().Error > 0, "new silent debt must fail");
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
@@ -3565,19 +3546,6 @@ fn workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dep
 		.find(|Each| Each.Package == "Common")
 		.expect("Common export declaration");
 
-	let Package = Topology_Model::Package {
-		Key:Package_Spec.Key.to_string(),
-
-		Name:Package_Spec.Name.to_string(),
-
-		Version:Package_Spec.Version.to_string(),
-
-		Directory:Package_Spec.Directory.to_string(),
-
-		Manifest:Package_Spec.Manifest.to_string(),
-
-		Private:Package_Spec.Private,
-	};
 
 	let Export = Topology_Model::Export_Rule {
 		Package:Export_Spec.Package.to_string(),
@@ -3594,7 +3562,19 @@ fn workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dep
 
 		Generator:Topology_Contract::Generator.to_string(),
 
-		Packages:vec![Package],
+		Packages:vec![Topology_Model::Package {
+		Key:Package_Spec.Key.to_string(),
+
+		Name:Package_Spec.Name.to_string(),
+
+		Version:Package_Spec.Version.to_string(),
+
+		Directory:Package_Spec.Directory.to_string(),
+
+		Manifest:Package_Spec.Manifest.to_string(),
+
+		Private:Package_Spec.Private,
+	}],
 
 		Exports:vec![Export],
 
@@ -3903,15 +3883,14 @@ fn golden_matches_snapshot_and_reports_drift_and_missing_snapshot() {
 		serde_json::json!({ "bytes": Bytes, "sha256": Hash }),
 	);
 
-	let Golden = serde_json::json!({
-		"Artifacts": serde_json::Value::Object(Artifact_Map),
-		"Schema": 1
-	});
 
 	Write_Fixture(
 		&Fixture,
 		Golden_Relative,
-		&serde_json::to_string(&Golden).expect("golden json"),
+		&serde_json::to_string(&serde_json::json!({
+		"Artifacts": serde_json::Value::Object(Artifact_Map),
+		"Schema": 1
+	})).expect("golden json"),
 	);
 
 	let Options = Options::Struct {
@@ -3996,15 +3975,14 @@ fn golden_matches_snapshot_and_reports_drift_and_missing_snapshot() {
 		serde_json::json!({ "bytes": 1, "sha256": "00" }),
 	);
 
-	let Extra = serde_json::json!({
-		"Artifacts": serde_json::Value::Object(Extra_Map),
-		"Schema": 1
-	});
 
 	Write_Fixture(
 		&Fixture,
 		Golden_Relative,
-		&serde_json::to_string(&Extra).expect("golden json"),
+		&serde_json::to_string(&serde_json::json!({
+		"Artifacts": serde_json::Value::Object(Extra_Map),
+		"Schema": 1
+	})).expect("golden json"),
 	);
 
 	Write_Fixture(&Fixture, Artifact, "{\"Schema\":\"Land.Certificate/1\"}\n");
@@ -4460,15 +4438,14 @@ fn shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions() {
 		Rules.insert((*ID).to_string(), serde_json::json!(0));
 	}
 
-	let Baseline = serde_json::json!({
-		"Rules": serde_json::Value::Object(Rules),
-		"Schema": 1
-	});
 
 	Write_Fixture(
 		&Fixture,
 		Baseline_Relative,
-		&serde_json::to_string(&Baseline).expect("baseline json"),
+		&serde_json::to_string(&serde_json::json!({
+		"Rules": serde_json::Value::Object(Rules),
+		"Schema": 1
+	})).expect("baseline json"),
 	);
 
 	Write_Fixture(
@@ -4672,13 +4649,12 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 
 	let Fixture = Scratch("inventory-drift");
 
-	let Swallow = "Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs";
 
 	let Graph = "Element/Wind/Source/Transport/Generated/DispatchGraph.ts";
 
 	Write_Fixture(
 		&Fixture,
-		Swallow,
+		"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
 		"pub const Const:&[(&str, &str, &str)] = &[\n\t(\"statusbar:set\", \"Native\", \"Wind\"),\n\t(\"telemetry:*\", \"Discard\", \"Wind\"),\n];\n",
 	);
 
@@ -4814,15 +4790,14 @@ fn defines_flags_forbidden_client_env_reads_and_missing_define_owners() {
 
 	let Fixture = Scratch("defines");
 
-	let Real_Table = std::fs::read_to_string(Root().join(
-		"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
-	))
-	.expect("real define table");
 
 	Write_Fixture(
 		&Fixture,
 		"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
-		&Real_Table,
+		&std::fs::read_to_string(Root().join(
+		"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
+	))
+	.expect("real define table"),
 	);
 
 	Write_Fixture(

@@ -373,14 +373,13 @@ pub fn Fn(
 		("Services", State_Services),
 	]);
 
-	let StateText = Pretty(&State);
 
 	let Texts = Texts {
 		Plan:PlanText,
 
 		Certificate:CertificateText,
 
-		State:StateText,
+		State:Pretty(&State),
 
 		RouteDispatch:RouteDispatchText,
 	};

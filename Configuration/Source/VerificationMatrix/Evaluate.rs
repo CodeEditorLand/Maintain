@@ -83,13 +83,12 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 
 		Coverage.Total_Negative_Controls += Row.Negative_Controls.len();
 
-		let Has_Evidence = !Row.Evidence.is_empty()
+
+		if !Row.Evidence.is_empty()
 			|| Row
 				.Packaged_Probes
 				.iter()
-				.any(|Probe| !Probe.Evidence.is_empty());
-
-		if Has_Evidence {
+				.any(|Probe| !Probe.Evidence.is_empty()) {
 			Coverage.Rows_With_Evidence += 1;
 		}
 

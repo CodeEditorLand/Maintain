@@ -29,9 +29,8 @@ pub fn Fn(RepoRoot:&std::path::Path) -> Result<usize, String> {
 	] {
 		let Absolute = RepoRoot.join(Relative);
 
-		let Current = std::fs::read_to_string(&Absolute).ok();
 
-		if Current.as_deref() == Some(Text) {
+		if std::fs::read_to_string(&Absolute).ok().as_deref() == Some(Text) {
 			println!("unchanged {Relative}");
 
 			continue;

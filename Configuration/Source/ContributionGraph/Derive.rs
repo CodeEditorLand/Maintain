@@ -100,16 +100,15 @@ impl DeriveDomain for Domain {
 		let Computed = Compute::Fn(&Facts, &Profiles);
 
 		for Each in &Computed.Findings {
-			let Severity = match Each.Severity {
+
+			Context.Finding(
+				match Each.Severity {
 				"Error" => Hosted::Derivation::Severity::Error,
 
 				"Warning" => Hosted::Derivation::Severity::Warning,
 
 				_ => Hosted::Derivation::Severity::Note,
-			};
-
-			Context.Finding(
-				Severity,
+			},
 				Each.Code.as_str(),
 				Each.Message.as_str(),
 				Each.Subject.as_deref(),

@@ -178,7 +178,9 @@ fn Runs_The_No_Launch_Selftest_Scenario() {
 
 #[test]
 fn Parses_The_Last_Run_Segment() {
-	let Text = concat!(
+
+	let Segment =
+		LibraryMaintain::Test::Scenario::Log::Segment::Parse(concat!(
 		"2026-12-28 09:00:00.000 [info] Extension host with pid 1000 started\n",
 		"2026-12-28 09:00:01.000 [error] stale old run error\n",
 		"2026-12-28 10:00:00.000 [info] Extension host with pid 4321 started\n",
@@ -190,10 +192,7 @@ fn Parses_The_Last_Run_Segment() {
 		"2026-12-28 10:00:05.000 [warn] Extension 'ms-vscode.js-debug' CANNOT use API proposal: debugVisualization\n",
 		"2026-12-28 10:00:06.000 [error] Prettier server crashed\n",
 		"2026-12-28 10:00:07.000 [error] Prettier server crashed\n",
-	);
-
-	let Segment =
-		LibraryMaintain::Test::Scenario::Log::Segment::Parse(Text, 40);
+	), 40);
 
 	assert!(Segment.Found);
 
@@ -371,10 +370,9 @@ fn Exposes_The_Observer_Catalog() {
 	assert_eq!(Identifiers.len(), 11);
 
 	for Name in Identifiers {
-		let Expression = Observer::Expression(Name)
-			.expect("every observer has an expression");
 
-		assert!(!Expression.trim().is_empty());
+		assert!(!Observer::Expression(Name)
+			.expect("every observer has an expression").trim().is_empty());
 	}
 
 	assert!(Observer::Expression("statusbar").is_some());
@@ -800,13 +798,12 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 
 	assert_eq!(Stage.Argument("scm_path"), Some("src/app.js"));
 
-	let Staged = Scm
+
+	assert_eq!(Scm
 		.Steps
 		.iter()
 		.find(|Step| Step.ID == "git-staged")
-		.expect("git-staged step");
-
-	assert_eq!(Staged.Argument("ready_when"), Some("assertions"));
+		.expect("git-staged step").Argument("ready_when"), Some("assertions"));
 
 	let Roundtrip = Builtin::Find("conformance-extension-roundtrip")
 		.expect("roundtrip scenario parses");
@@ -876,14 +873,13 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 			&& Step.Argument("ready_when") == Some("assertions")
 	}));
 
-	let Seeded = Prettier
+
+	assert!(
+		Prettier
 		.Steps
 		.iter()
 		.find(|Step| Step.ID == "fixture-workspace")
-		.expect("prettier fixture step");
-
-	assert!(
-		Seeded
+		.expect("prettier fixture step")
 			.Argument("modified_content")
 			.unwrap_or("")
 			.contains("const  value=1")

@@ -171,11 +171,9 @@ test(
 
 			while (Date.now() < Deadline) {
 				try {
-					const Response = await fetch(`${Base}/`, {
+					if ((await fetch(`${Base}/`, {
 						signal: AbortSignal.timeout(1000),
-					});
-
-					if (Response.status === 200) {
+					})).status === 200) {
 						Healthy = true;
 						break;
 					}
@@ -237,9 +235,7 @@ test(
 
 			assert.equal(await Head.text(), "");
 
-			const Missing = await fetch(`${Base}/missing.js`);
-
-			assert.equal(Missing.status, 404);
+			assert.equal((await fetch(`${Base}/missing.js`)).status, 404);
 
 			const Post = await fetch(`${Base}/`, { method: "POST" });
 
@@ -254,10 +250,8 @@ test(
 				"/rewrite/anything.json",
 				"/Serve/Maintain.exe",
 			]) {
-				const Response = await fetch(`${Base}${Negative}`);
-
 				assert.equal(
-					Response.status,
+					(await fetch(`${Base}${Negative}`)).status,
 					404,
 					`${Negative} must be refused`,
 				);

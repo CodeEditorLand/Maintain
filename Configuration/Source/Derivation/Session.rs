@@ -580,9 +580,8 @@ fn Map_Event(Source:BrokerEvent<Flight_Key, Error>, Timeout:Duration) -> Event {
 				},
 			};
 
-			let Message = Message_Of(cause, error.as_ref(), Timeout);
 
-			Event::Settled { Op:op, ID, Kind, Outcome, Message }
+			Event::Settled { Op:op, ID, Kind, Outcome, Message: Message_Of(cause, error.as_ref(), Timeout) }
 		},
 
 		BrokerEvent::Stale { op } => Event::Stale { Op:op },
@@ -703,9 +702,7 @@ impl Handle {
 
 		let Engine = self.Inner.Engine.clone();
 
-		let Task_ID = ID;
 
-		let Task_Root = Root;
 
 		let Outcome = self
 			.Inner
@@ -713,7 +710,7 @@ impl Handle {
 			.submit(Key, move |_Token:CancelToken| {
 				async move {
 					tokio::task::spawn_blocking(move || {
-						Run_Work(&Engine, &Task_ID, &Task_Root, Kind)
+						Run_Work(&Engine, &ID, &Root, Kind)
 					})
 					.await
 					.map_err(|Why| {
@@ -934,11 +931,10 @@ mod Tests {
 			Handle.Derive("tools.build-config", Root.clone()),
 		);
 
-		let First = First.expect("first derive");
 
 		let Second = Second.expect("second derive");
 
-		assert_eq!(First.Key, Second.Key, "both callers share one outcome");
+		assert_eq!(First.expect("first derive").Key, Second.Key, "both callers share one outcome");
 
 		let View = Handle.Snapshot();
 

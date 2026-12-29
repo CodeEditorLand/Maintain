@@ -23,12 +23,8 @@ import process from "node:process";
 
 const VERSION = "1.0.0";
 const DEFAULT_TIMEOUT_MS = 60_000;
-const HEALTH_POLL_MS = 200;
-const REQUEST_TIMEOUT_MS = 10_000;
 const LOG_LIMIT = 2_000_000;
 const IMPORT_FILE_LIMIT = 300;
-const IMPORT_DEPTH_LIMIT = 4;
-
 const BROWSER_SHELL_VARIANTS = ["WorkerBrowser", "GroveWeb"];
 const BROWSER_SHELL_PROFILES = [
 	"debug-browser-bundled",
@@ -60,7 +56,106 @@ imports), worker-iframe, worker-descriptor-rewrite, vs-alias, tree-aliases,
 negative-/out/vs/..., negative-/serve.js, negative-/Host/index.html,
 port-closed.`;
 
-function parseArguments(argv) {
+const sleep = (milliseconds) =>
+	new Promise((resolve) => setTimeout(resolve, milliseconds));
+
+function isPortOpen(port, host = "127.0.0.1", timeoutMilliseconds = 700) {
+	return new Promise((resolve) => {
+		const socket = net.connect({ host, port });
+		let settled = false;
+		const finish = (open) => {
+			if (settled) return;
+			settled = true;
+			socket.destroy();
+			resolve(open);
+		};
+		socket.setTimeout(timeoutMilliseconds);
+		socket.once("connect", () => finish(true));
+		socket.once("timeout", () => finish(false));
+		socket.once("error", () => finish(false));
+	});
+}
+
+function extractAssetReferences(html, baseURL) {
+	const references = [];
+	const seen = new Set();
+	const origin = new URL(baseURL).origin;
+	let match;
+	while ((match = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi.exec(html)) !== null) {
+		const raw = (match[1] ?? match[2] ?? "").trim();
+		if (
+			!raw ||
+			raw.startsWith("#") ||
+			raw.startsWith("data:") ||
+			raw.startsWith("blob:") ||
+			raw.startsWith("javascript:") ||
+			raw.includes("{{")
+		)
+			continue;
+		let url;
+		try {
+			url = new URL(raw, baseURL);
+		} catch {
+			continue;
+		}
+		if (url.origin !== origin || seen.has(url.href)) continue;
+		seen.add(url.href);
+		references.push({ raw, url: url.href });
+	}
+	return references;
+}
+
+function tail(text, maximum = 4000) {
+	return text.length > maximum ? text.slice(-maximum) : text;
+}
+
+function waitForExit(child, timeoutMilliseconds) {
+	return new Promise((resolve) => {
+		if (child.exitCode !== null || child.signalCode !== null) {
+			resolve(true);
+			return;
+		}
+		let done = false;
+		const finish = (exited) => {
+			if (done) return;
+			done = true;
+			clearTimeout(timer);
+			resolve(exited);
+		};
+		const timer = setTimeout(() => finish(false), timeoutMilliseconds);
+		child.once("exit", () => finish(true));
+	});
+}
+
+async function stopChild(child) {
+	if (!child || child.exitCode !== null || child.signalCode !== null) return;
+	try {
+		if (process.platform === "win32") {
+			spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
+				stdio: "ignore",
+				timeout: 10_000,
+				windowsHide: true,
+			});
+		} else {
+			child.kill("SIGTERM");
+		}
+	} catch {
+		/* fall through to kill */
+	}
+	if (!(await waitForExit(child, 8000))) {
+		try {
+			child.kill("SIGKILL");
+		} catch {
+			/* ignore */
+		}
+		await waitForExit(child, 3000);
+	}
+}
+
+async function main() {
+	let arguments_;
+	try {
+		arguments_ = ((argv) => {
 	const result = {
 		help: false,
 		json: false,
@@ -118,47 +213,19 @@ function parseArguments(argv) {
 		);
 	}
 	return result;
-}
-
-const sleep = (milliseconds) =>
-	new Promise((resolve) => setTimeout(resolve, milliseconds));
-
-function isPortOpen(port, host = "127.0.0.1", timeoutMilliseconds = 700) {
-	return new Promise((resolve) => {
-		const socket = net.connect({ host, port });
-		let settled = false;
-		const finish = (open) => {
-			if (settled) return;
-			settled = true;
-			socket.destroy();
-			resolve(open);
-		};
-		socket.setTimeout(timeoutMilliseconds);
-		socket.once("connect", () => finish(true));
-		socket.once("timeout", () => finish(false));
-		socket.once("error", () => finish(false));
-	});
-}
-
-async function getFreePort() {
-	for (let attempt = 0; attempt < 20; attempt += 1) {
-		const port = await new Promise((resolve, reject) => {
-			const server = net.createServer();
-			server.unref();
-			server.once("error", reject);
-			server.listen(0, "127.0.0.1", () => {
-				const address = server.address();
-				const found =
-					typeof address === "object" && address ? address.port : 0;
-				server.close(() => resolve(found));
-			});
-		});
-		if (port > 0) return port;
+})(process.argv.slice(2));
+	} catch (error) {
+		console.error(`browser-host-smoke: ${error.message}\n\n${USAGE}`);
+		process.exitCode = 2;
+		return;
 	}
-	throw new Error("Could not pick a free loopback port");
-}
+	if (arguments_.help) {
+		console.log(USAGE);
+		return;
+	}
 
-function resolveApplicationDirectory(packageArgument) {
+	const startedAt = Date.now();
+	const applicationDirectory = ((packageArgument) => {
 	const absolute = path.resolve(packageArgument);
 	if (
 		existsSync(path.join(absolute, "serve.js")) &&
@@ -172,117 +239,7 @@ function resolveApplicationDirectory(packageArgument) {
 	)
 		return nested;
 	return absolute;
-}
-
-function extractAssetReferences(html, baseURL) {
-	const references = [];
-	const seen = new Set();
-	const origin = new URL(baseURL).origin;
-	const expression = /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi;
-	let match;
-	while ((match = expression.exec(html)) !== null) {
-		const raw = (match[1] ?? match[2] ?? "").trim();
-		if (
-			!raw ||
-			raw.startsWith("#") ||
-			raw.startsWith("data:") ||
-			raw.startsWith("blob:") ||
-			raw.startsWith("javascript:") ||
-			raw.includes("{{")
-		)
-			continue;
-		let url;
-		try {
-			url = new URL(raw, baseURL);
-		} catch {
-			continue;
-		}
-		if (url.origin !== origin || seen.has(url.href)) continue;
-		seen.add(url.href);
-		references.push({ raw, url: url.href });
-	}
-	return references;
-}
-
-function extractStaticImports(text) {
-	const specifiers = new Set();
-	for (const expression of [
-		/from\s*["']([^"']+)["']/g,
-		/import\s*["']([^"']+)["']/g,
-	]) {
-		let match;
-		while ((match = expression.exec(text)) !== null) {
-			const specifier = match[1];
-			if (specifier.startsWith(".") || specifier.startsWith("/"))
-				specifiers.add(specifier);
-		}
-	}
-	return [...specifiers];
-}
-
-function tail(text, maximum = 4000) {
-	return text.length > maximum ? text.slice(-maximum) : text;
-}
-
-function waitForExit(child, timeoutMilliseconds) {
-	return new Promise((resolve) => {
-		if (child.exitCode !== null || child.signalCode !== null) {
-			resolve(true);
-			return;
-		}
-		let done = false;
-		const finish = (exited) => {
-			if (done) return;
-			done = true;
-			clearTimeout(timer);
-			resolve(exited);
-		};
-		const timer = setTimeout(() => finish(false), timeoutMilliseconds);
-		child.once("exit", () => finish(true));
-	});
-}
-
-async function stopChild(child) {
-	if (!child || child.exitCode !== null || child.signalCode !== null) return;
-	try {
-		if (process.platform === "win32") {
-			spawnSync("taskkill", ["/PID", String(child.pid), "/T", "/F"], {
-				stdio: "ignore",
-				timeout: 10_000,
-				windowsHide: true,
-			});
-		} else {
-			child.kill("SIGTERM");
-		}
-	} catch {
-		/* fall through to kill */
-	}
-	if (!(await waitForExit(child, 8000))) {
-		try {
-			child.kill("SIGKILL");
-		} catch {
-			/* ignore */
-		}
-		await waitForExit(child, 3000);
-	}
-}
-
-async function main() {
-	let arguments_;
-	try {
-		arguments_ = parseArguments(process.argv.slice(2));
-	} catch (error) {
-		console.error(`browser-host-smoke: ${error.message}\n\n${USAGE}`);
-		process.exitCode = 2;
-		return;
-	}
-	if (arguments_.help) {
-		console.log(USAGE);
-		return;
-	}
-
-	const startedAt = Date.now();
-	const applicationDirectory = resolveApplicationDirectory(
+})(
 		arguments_.package,
 	);
 	const nodeExecutable = path.join(applicationDirectory, "node.exe");
@@ -381,7 +338,23 @@ async function main() {
 	let port = arguments_.port;
 	if (port === 0) {
 		try {
-			port = await getFreePort();
+			port = await (async () => {
+	for (let attempt = 0; attempt < 20; attempt += 1) {
+		const port = await new Promise((resolve, reject) => {
+			const server = net.createServer();
+			server.unref();
+			server.once("error", reject);
+			server.listen(0, "127.0.0.1", () => {
+				const address = server.address();
+				const found =
+					typeof address === "object" && address ? address.port : 0;
+				server.close(() => resolve(found));
+			});
+		});
+		if (port > 0) return port;
+	}
+	throw new Error("Could not pick a free loopback port");
+})();
 		} catch (error) {
 			addCheck("port-selection", false, true, error.message);
 			result.durationMs = Date.now() - startedAt;
@@ -464,7 +437,7 @@ async function main() {
 		} catch (error) {
 			lastHealthError = error.message;
 		}
-		await sleep(HEALTH_POLL_MS);
+		await sleep(200);
 	}
 	if (!healthOk) {
 		addCheck(
@@ -487,7 +460,7 @@ async function main() {
 		try {
 			const response = await fetch(url, {
 				redirect: "manual",
-				signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+				signal: AbortSignal.timeout(10_000),
 			});
 			const buffer = Buffer.from(await response.arrayBuffer());
 			return {
@@ -529,7 +502,8 @@ async function main() {
 					`${new URL(reference.url).pathname}(${asset.status ?? asset.error})`,
 				);
 		}
-		const rootOk =
+		addCheck(
+			"root-html",
 			root.status === 200 &&
 			root.contentType.toLowerCase().includes("text/html") &&
 			markers.contentSecurityPolicy &&
@@ -538,10 +512,7 @@ async function main() {
 			markers.moduleScript &&
 			markers.astroChunk &&
 			markers.noUnresolvedTemplate &&
-			missingReferences.length === 0;
-		addCheck(
-			"root-html",
-			rootOk,
+			missingReferences.length === 0,
 			true,
 			`GET / -> HTTP ${root.status ?? "ERR"} content-type=${root.contentType || "none"}; markers=${Object.entries(
 				markers,
@@ -642,8 +613,22 @@ async function main() {
 				);
 				continue;
 			}
-			if (next.depth >= IMPORT_DEPTH_LIMIT) continue;
-			for (const specifier of extractStaticImports(
+			if (next.depth >= 4) continue;
+			for (const specifier of ((text) => {
+	const specifiers = new Set();
+	for (const expression of [
+		/from\s*["']([^"']+)["']/g,
+		/import\s*["']([^"']+)["']/g,
+	]) {
+		let match;
+		while ((match = expression.exec(text)) !== null) {
+			const specifier = match[1];
+			if (specifier.startsWith(".") || specifier.startsWith("/"))
+				specifiers.add(specifier);
+		}
+	}
+	return [...specifiers];
+})(
 				fetched.buffer.toString("utf8"),
 			)) {
 				let target;
@@ -670,13 +655,11 @@ async function main() {
 		const iframePath =
 			"/Static/Application/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html";
 		const iframe = await httpGet(iframePath);
-		const iframeOk =
-			iframe.status === 200 &&
-			iframe.contentType.toLowerCase().includes("text/html") &&
-			iframe.buffer.toString("utf8").includes("<html");
 		addCheck(
 			"worker-iframe",
-			iframeOk,
+			iframe.status === 200 &&
+			iframe.contentType.toLowerCase().includes("text/html") &&
+			iframe.buffer.toString("utf8").includes("<html"),
 			true,
 			`GET ${iframePath} -> HTTP ${iframe.status ?? "ERR"} content-type=${iframe.contentType || "none"} ${iframe.buffer.length} bytes`,
 		);
@@ -712,13 +695,11 @@ async function main() {
 		const vsAlias = await httpGet(
 			"/vs/workbench/api/worker/extensionHostWorkerMain.js",
 		);
-		const vsAliasOk =
-			vsAlias.status === 200 &&
-			vsAlias.contentType.toLowerCase().includes("javascript") &&
-			vsAlias.buffer.length > 0;
 		addCheck(
 			"vs-alias",
-			vsAliasOk,
+			vsAlias.status === 200 &&
+			vsAlias.contentType.toLowerCase().includes("javascript") &&
+			vsAlias.buffer.length > 0,
 			true,
 			`GET /vs/workbench/api/worker/extensionHostWorkerMain.js -> HTTP ${vsAlias.status ?? "ERR"} content-type=${vsAlias.contentType || "none"} ${vsAlias.buffer.length} bytes`,
 		);
@@ -740,14 +721,12 @@ async function main() {
 		} catch {
 			/* reported below */
 		}
-		const treeAliasesOk =
+		addCheck(
+			"tree-aliases",
 			seti.status === 200 &&
 			setiName === "theme-seti" &&
 			product.status === 200 &&
-			Boolean(productName);
-		addCheck(
-			"tree-aliases",
-			treeAliasesOk,
+			Boolean(productName),
 			true,
 			`/Static/Application/extensions/theme-seti/package.json -> HTTP ${seti.status ?? "ERR"} name=${setiName ?? "unreadable"}; /Static/Application/product.json -> HTTP ${product.status ?? "ERR"} nameShort=${productName ?? "unreadable"}`,
 		);

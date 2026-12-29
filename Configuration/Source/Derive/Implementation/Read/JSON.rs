@@ -22,7 +22,8 @@ pub(crate) fn Fn<T:serde::de::DeserializeOwned>(
 ) -> Result<Vec<T>, String> {
 	let Store = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Table:Option<Result<Vec<serde_json::Value>, String>> = match Relative {
+
+	if let Some(Table) = { let Eliminated: Option<Result<Vec<serde_json::Value>, String>> = match Relative {
 		"Element/Rest/Generated/Fact/schemas.json" => {
 			Some(Store::Contract::Schema::JSON_Rows(&Store))
 		},
@@ -48,16 +49,12 @@ pub(crate) fn Fn<T:serde::de::DeserializeOwned>(
 		},
 
 		_ => None,
-	};
+	}; Eliminated } {
 
-	if let Some(Table) = Table {
-		let Values = Table
-			.map_err(|Why| format!("implementation: {Relative}: {Why}"))?;
 
-		let Text = serde_json::to_string(&Values)
-			.map_err(|Why| format!("implementation: {Relative}: {Why}"))?;
-
-		return serde_json::from_str(&Text)
+		return serde_json::from_str(&serde_json::to_string(&Table
+			.map_err(|Why| format!("implementation: {Relative}: {Why}"))?)
+			.map_err(|Why| format!("implementation: {Relative}: {Why}"))?)
 			.map_err(|Why| format!("implementation: {Relative}: {Why}"));
 	}
 

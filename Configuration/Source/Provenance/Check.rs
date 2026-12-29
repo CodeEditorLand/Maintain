@@ -960,15 +960,14 @@ pub fn Fn_From(
 			if Recorded.Kind != Current.Kind
 				|| Recorded.SHA256 != Current.SHA256
 			{
-				let Finding_Kind = match Current.Kind == "Missing" {
-					true => Kind::MissingInput,
-
-					false => Kind::StaleInput,
-				};
 
 				Findings.push(Finding(
 					&Spec.ID,
-					Finding_Kind,
+					match Current.Kind == "Missing" {
+					true => Kind::MissingInput,
+
+					false => Kind::StaleInput,
+				},
 					Path,
 					format!(
 						"input `{Path}`: recorded {} {} now {} {}",

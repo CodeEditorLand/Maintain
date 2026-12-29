@@ -148,11 +148,7 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 /// derivation from the current contribution, command, menu, keybinding and
 /// route rows in `Target/Knowledge.redb`.
 fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
-	const Rust_Relative:&str =
-		Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path;
 
-	const TypeScript_Relative:&str =
-		Rest::Fact::Upstream::Contribution::Projection::TypeScript_Artifact_Path;
 
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -182,7 +178,7 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 			.map_err(|Why| format!("{Relative}: {Why}"))
 	};
 
-	let Rust_Committed = match Read(Rust_Relative) {
+	let Rust_Committed = match Read({ let Eliminated: &str = Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path; Eliminated }) {
 		Ok(Text) => Text,
 
 		Err(Why) => {
@@ -192,7 +188,7 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let TypeScript_Committed = match Read(TypeScript_Relative) {
+	let TypeScript_Committed = match Read({ let Eliminated: &str = Rest::Fact::Upstream::Contribution::Projection::TypeScript_Artifact_Path; Eliminated }) {
 		Ok(Text) => Text,
 
 		Err(Why) => {

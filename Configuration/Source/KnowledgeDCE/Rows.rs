@@ -101,14 +101,13 @@ fn Flatten(
 			Out.push(Row(Values));
 
 			for (Key, Child) in Map_Value {
-				let Child_Path = format!("{Path}/{}", Escape(Key));
 
 				Flatten(
 					Kind,
 					Provenance,
 					Source_Digest,
 					Section,
-					&Child_Path,
+					&format!("{Path}/{}", Escape(Key)),
 					Child,
 					Out,
 				);
@@ -123,14 +122,13 @@ fn Flatten(
 			Out.push(Row(Values));
 
 			for (Index, Child) in Items.iter().enumerate() {
-				let Child_Path = format!("{Path}/{Index:08}");
 
 				Flatten(
 					Kind,
 					Provenance,
 					Source_Digest,
 					Section,
-					&Child_Path,
+					&format!("{Path}/{Index:08}"),
 					Child,
 					Out,
 				);
@@ -389,9 +387,8 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 				let mut Map_Value = Map::new();
 
 				for (Segment, Child_Path) in Children_Of(Path) {
-					let Key = Unescape(&Segment);
 
-					Map_Value.insert(Key, Build(&Child_Path, Nodes, Children)?);
+					Map_Value.insert(Unescape(&Segment), Build(&Child_Path, Nodes, Children)?);
 				}
 
 				Some(Value::Object(Map_Value))

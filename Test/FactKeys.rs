@@ -111,11 +111,9 @@ fn SCM_Methods_Strip_Merge_Sort_Dedupe() {
 		},
 	]);
 
-	let Methods =
-		FactKeys::SCMMethods::Fn(&Protocol).expect("collects both channels");
 
 	assert_eq!(
-		Methods,
+		FactKeys::SCMMethods::Fn(&Protocol).expect("collects both channels"),
 		vec![
 			"registerQuickDiffProvider",
 			"registerSourceControl",
@@ -135,7 +133,8 @@ fn SCM_Methods_Refuse_Missing_Protocol_Or_Channel() {
 		"{MissingProtocol}"
 	);
 
-	let MissingChannel = FactKeys::SCMMethods::Fn(&Protocol_Fact(vec![
+
+	assert!(FactKeys::SCMMethods::Fn(&Protocol_Fact(vec![
 		Store::Upstream::VSCodeProtocolChannel::Type {
 			Name:"MainThreadSCM".to_string(),
 
@@ -146,14 +145,15 @@ fn SCM_Methods_Refuse_Missing_Protocol_Or_Channel() {
 			Methods:Vec::new(),
 		},
 	]))
-	.expect_err("missing MainThreadQuickDiff is refused");
-
-	assert!(MissingChannel.contains("MainThreadQuickDiff"));
+	.expect_err("missing MainThreadQuickDiff is refused").contains("MainThreadQuickDiff"));
 }
 
 #[test]
 fn Language_Feature_Channels_Keep_First_Appearance_Order() {
-	let Source = r#"
+
+
+	assert_eq!(
+		FactKeys::LanguageFeatureChannels::Fn(r#"
 /// "language:docOnly" is documentation, not a channel.
 fn Route(Command:&str) -> i32 {
 	match Command {
@@ -167,13 +167,7 @@ fn Route(Command:&str) -> i32 {
 		_ => 0,
 	}
 }
-"#;
-
-	let Channels =
-		FactKeys::LanguageFeatureChannels::Fn(Source).expect("parses Route.rs");
-
-	assert_eq!(
-		Channels,
+"#).expect("parses Route.rs"),
 		vec![
 			"language:provideHover",
 			"language:provideDefinition",
@@ -206,9 +200,8 @@ fn Render_Emits_Both_Tables_And_Empty_Tables() {
 
 	assert!(Text.ends_with('\n'));
 
-	let Empty = FactKeys::Render::Fn(&[], &[]);
 
-	assert_eq!(Empty.matches("pub const Const:&[&str] = &[];").count(), 2);
+	assert_eq!(FactKeys::Render::Fn(&[], &[]).matches("pub const Const:&[&str] = &[];").count(), 2);
 }
 
 #[test]
@@ -366,13 +359,11 @@ fn Route(Command:&str) -> i32 {
 fn Write_Is_If_Changed_And_Check_Detects_Stale() {
 	let Root = Temp_Root("write");
 
-	let First = FactKeys::Write::Fn(&Root).expect("writes both artifacts");
 
-	assert_eq!(First, 2);
+	assert_eq!(FactKeys::Write::Fn(&Root).expect("writes both artifacts"), 2);
 
-	let Second = FactKeys::Write::Fn(&Root).expect("second write is a no-op");
 
-	assert_eq!(Second, 0);
+	assert_eq!(FactKeys::Write::Fn(&Root).expect("second write is a no-op"), 0);
 
 	FactKeys::Check::At::Fn(&Root).expect("temp artifacts are fresh");
 

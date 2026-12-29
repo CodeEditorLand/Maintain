@@ -190,7 +190,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Scanned_Files:usize = 0;
 
-	let Ignore_File:&dyn Fn(&str) -> bool = &Ignored_File;
 
 	for Base in Roots {
 		let Walk_Options = Walk_Options {
@@ -198,7 +197,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Ignore_Dirs,
 
-			Ignore_File:Some(Ignore_File),
+			Ignore_File:Some({ let Eliminated: &dyn Fn(&str) -> bool = &Ignored_File; Eliminated }),
 
 			Max_Bytes:None,
 		};
@@ -237,10 +236,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				continue;
 			}
 
-			let Allowance =
-				Legacy.iter().find(|(Path, ..)| *Path == Relative.as_str());
 
-			match Allowance {
+			match Legacy.iter().find(|(Path, ..)| *Path == Relative.as_str()) {
 				Some((_, Max, _)) => {
 					Matched.insert(Relative.clone());
 
@@ -455,9 +452,8 @@ fn Code_Text(Line:&str, In_Block:&mut bool) -> String {
 
 /// Whether a file name is a test module or test file (excluded by policy).
 fn Ignored_File(Name:&str) -> bool {
-	let Stem = Name.rsplit_once('.').map(|(Before, _)| Before).unwrap_or(Name);
 
-	matches!(Stem, "Test" | "Tests" | "tests")
+	matches!(Name.rsplit_once('.').map(|(Before, _)| Before).unwrap_or(Name), "Test" | "Tests" | "tests")
 		|| Name.contains(".test.")
 		|| Name.contains(".spec.")
 }

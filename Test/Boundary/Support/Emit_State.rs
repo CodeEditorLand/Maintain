@@ -10,7 +10,8 @@ pub(crate) fn Fn(Root:&Path, Entries:&[(&str, &str)]) {
 		std::fs::create_dir_all(Parent).expect("create Target");
 	}
 
-	let Rows:Vec<Store::Derived::Row::Type> = Entries
+
+	Store::Derived::Publish::Fn(&Store_Path, &{ let Eliminated: Vec<Store::Derived::Row::Type> = Entries
 		.iter()
 		.map(|(Tree, File)| {
 			Store::Derived::Row::Type {
@@ -40,9 +41,7 @@ pub(crate) fn Fn(Root:&Path, Entries:&[(&str, &str)]) {
 				Source_Digest:String::new(),
 			}
 		})
-		.collect();
-
-	Store::Derived::Publish::Fn(&Store_Path, &Rows)
+		.collect(); Eliminated })
 		.expect("publish typed emit state");
 }
 

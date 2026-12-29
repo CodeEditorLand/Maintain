@@ -240,9 +240,8 @@ pub(crate) fn Test_Item_Ranges(Text:&str) -> Vec<(usize, usize)> {
 					.min()
 					.unwrap_or_else(|| Item.span().start().line);
 
-				let End = Item.span().end().line;
 
-				self.Ranges.push((Start, End));
+				self.Ranges.push((Start, Item.span().end().line));
 
 				return;
 			}
@@ -264,9 +263,8 @@ pub(crate) fn Test_Item_Ranges(Text:&str) -> Vec<(usize, usize)> {
 
 fn Find_Fcd(Text:&str) -> Option<usize> {
 	for (Index, _) in Text.match_indices(".fcd") {
-		let Next = Text.as_bytes().get(Index + 4).copied();
 
-		let Boundary = match Next {
+		let Boundary = match Text.as_bytes().get(Index + 4).copied() {
 			None => true,
 
 			Some(Byte) => !(Byte.is_ascii_alphanumeric() || Byte == b'_'),
@@ -385,11 +383,10 @@ pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
 
 		let File = Root.join(&Name);
 
-		let Small = std::fs::metadata(&File)
-			.map(|Metadata| Metadata.len() <= 2 * 1024 * 1024)
-			.unwrap_or(false);
 
-		if Small {
+		if std::fs::metadata(&File)
+			.map(|Metadata| Metadata.len() <= 2 * 1024 * 1024)
+			.unwrap_or(false) {
 			Scan_Fcd_File(Root, &File, &mut Hits);
 		}
 	}
@@ -789,14 +786,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					let Path_Spec =
 						Spec.get("path").and_then(toml::Value::as_str);
 
-					let Path_Is_Element = Path_Spec
+
+					if Path_Spec
 						.map(|Path| {
 							Path.starts_with("Element/")
 								|| Path.contains("/Element/")
 						})
-						.unwrap_or(false);
-
-					if Path_Is_Element || Element_Names.contains(Key) {
+						.unwrap_or(false) || Element_Names.contains(Key) {
 						Layering_Violations.push(format!(
 							"{} depends on Element crate '{Key}'{}",
 							Relative_To(&Root, &Manifest_Path),

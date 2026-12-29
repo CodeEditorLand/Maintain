@@ -260,7 +260,6 @@ pub(crate) fn Visit_Identifiers(
 		}
 
 		if Script && (Byte == b'\'' || Byte == b'`') {
-			let Quote = Byte;
 
 			Index += 1;
 
@@ -275,7 +274,7 @@ pub(crate) fn Visit_Identifiers(
 					Line += 1;
 				}
 
-				if Bytes[Index] == Quote {
+				if Bytes[Index] == Byte {
 					Index += 1;
 
 					break;
@@ -400,9 +399,8 @@ pub(crate) fn Visit_Identifiers(
 
 /// Scan one source file's identifiers and record non-canonical words.
 pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
-	let Script = !Relative.ends_with(".rs");
 
-	Visit_Identifiers(Text, Script, &mut |Identifier, Line| {
+	Visit_Identifiers(Text, !Relative.ends_with(".rs"), &mut |Identifier, Line| {
 		if Find_Improper(Identifier).is_some() {
 			Record(Identifier, &format!("{Relative}:{Line}"), Counts);
 		}
@@ -414,9 +412,8 @@ fn Scan_Path(Relative:&str, Counts:&mut Counts) {
 	let Components:Vec<&str> = Relative.split('/').collect();
 
 	for (Position, Component) in Components.iter().enumerate() {
-		let Last = Position + 1 == Components.len();
 
-		let Stem = match Last {
+		let Stem = match Position + 1 == Components.len() {
 			true => {
 				Component
 					.rsplit_once('.')
@@ -525,16 +522,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	if Is_File(&Baseline_Path) {
 		match Read_JSON(&Baseline_Path) {
 			Ok(Value) => {
-				let Words = Value
+
+				match Value
 					.get("Words")
 					.and_then(serde_json::Value::as_array)
 					.map(|Rows| {
 						Rows.iter()
 							.filter_map(|Row| Row.as_str().map(str::to_string))
 							.collect::<BTreeSet<String>>()
-					});
-
-				match Words {
+					}) {
 					Some(Words) => Allowed = Some(Words),
 
 					None => {

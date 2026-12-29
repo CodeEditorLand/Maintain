@@ -474,29 +474,25 @@ fn Parse_Channels(Source:&str) -> Result<Vec<Channel_Entry>, String> {
 			continue;
 		};
 
-		let Is_Channels = Invocation
+
+		if !Invocation
 			.mac
 			.path
 			.segments
 			.last()
-			.is_some_and(|Segment| Segment.ident == "DefineChannels");
-
-		if !Is_Channels {
+			.is_some_and(|Segment| Segment.ident == "DefineChannels") {
 			continue;
 		}
 
-		let Parser = syn::punctuated::Punctuated::<
+
+
+		return Ok(syn::parse::Parser::parse2(syn::punctuated::Punctuated::<
 			Channel_Entry,
 
 			syn::Token![,],
 
-		>::parse_terminated;
-
-		let Entries =
-			syn::parse::Parser::parse2(Parser, Invocation.mac.tokens.clone())
-				.map_err(|Why| format!("DefineChannels!: {Why}"))?;
-
-		return Ok(Entries
+		>::parse_terminated, Invocation.mac.tokens.clone())
+				.map_err(|Why| format!("DefineChannels!: {Why}"))?
 			.into_iter()
 			.map(|Each| Channel_Entry { Variant:Each.Variant, Wire:Each.Wire })
 			.collect());
@@ -619,7 +615,8 @@ fn Parse_Source_Rows(
 		syn::parse_file(Source).map_err(|Why| format!("{Label}: {Why}"))?;
 
 	for Item in &File.items {
-		let Expression = match Item {
+
+		let Array = Array_Of(match Item {
 			syn::Item::Const(Constant) if Constant.ident == "ROWS" => {
 				&Constant.expr
 			},
@@ -627,9 +624,7 @@ fn Parse_Source_Rows(
 			syn::Item::Static(Value) if Value.ident == "ROWS" => &Value.expr,
 
 			_ => continue,
-		};
-
-		let Array = Array_Of(Expression)
+		})
 			.map_err(|Why| format!("{Label}: ROWS: {Why}"))?;
 
 		let mut Rows:Vec<Source_Row> = Vec::new();
@@ -1169,9 +1164,8 @@ fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
 				));
 			}
 		} else if Argument.Source.starts_with("Field {") {
-			let Expected = format!("Field {{ index:{Index},");
 
-			if !Argument.Source.starts_with(&Expected) {
+			if !Argument.Source.starts_with(&format!("Field {{ index:{Index},")) {
 				return Some(format!(
 					"argument `{}` field source {} is not at its own index",
 					Argument.Name, Argument.Source

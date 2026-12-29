@@ -179,11 +179,9 @@ fn Decode(Text:&str) -> Option<String> {
 				return None;
 			}
 
-			let High = Parse_Hex(Bytes[Index + 1])?;
 
-			let Low = Parse_Hex(Bytes[Index + 2])?;
 
-			Out.push((High << 4) | Low);
+			Out.push((Parse_Hex(Bytes[Index + 1])? << 4) | Parse_Hex(Bytes[Index + 2])?);
 
 			Index += 3;
 		} else {

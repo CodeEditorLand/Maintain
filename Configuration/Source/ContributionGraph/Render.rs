@@ -222,7 +222,6 @@ fn Strings(Name:&str, Value:&[String]) -> Store::Derived::Column::Type {
 /// prune-candidate, gate, finding and input row is keyed by its section
 /// identity. No JSON is emitted.
 pub fn Rows(Graph:&Graph) -> Vec<Store::Derived::Row::Type> {
-	let Provenance = "Maintain.ContributionGraph@contribution-graph/1";
 
 	let Source_Digest = Graph.Digest.as_str();
 
@@ -234,7 +233,7 @@ pub fn Rows(Graph:&Graph) -> Vec<Store::Derived::Row::Type> {
 
 			Values,
 
-			Provenance:Provenance.to_string(),
+			Provenance:"Maintain.ContributionGraph@contribution-graph/1".to_string(),
 
 			Source_Digest:Source_Digest.to_string(),
 		}
@@ -757,17 +756,16 @@ pub fn Stamp(
 		.Findings
 		.iter()
 		.map(|Each| {
-			let Severity = match Each.Severity.as_str() {
+
+			Hosted::Derivation::Finding::New(
+				Domain_ID,
+				match Each.Severity.as_str() {
 				"Error" => Hosted::Derivation::Severity::Error,
 
 				"Warning" => Hosted::Derivation::Severity::Warning,
 
 				_ => Hosted::Derivation::Severity::Note,
-			};
-
-			Hosted::Derivation::Finding::New(
-				Domain_ID,
-				Severity,
+			},
 				Each.Code.as_str(),
 				Each.Message.as_str(),
 				Each.Subject.as_deref(),

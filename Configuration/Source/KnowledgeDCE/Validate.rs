@@ -272,13 +272,12 @@ pub fn Fn(
 				format!("__LandTier_{Capability}__"),
 				format!("import.meta.env.Tier{Capability}"),
 			] {
-				let Actual = Planned
+
+				if Planned
 					.and_then(|Each| Each.get("Defines"))
 					.and_then(|Each| Each.get(&Define))
 					.and_then(Value::as_str)
-					.map(str::to_string);
-
-				if Actual != Expected {
+					.map(str::to_string) != Expected {
 					Bad_Variant_Defines.push(format!("{Name}:{Define}"));
 				}
 			}
@@ -293,12 +292,11 @@ pub fn Fn(
 			.map(|(Capability, Value)| (Capability.clone(), Value.clone()))
 			.collect();
 
-		let Planned_Changed = Planned
+
+		if Canonical(&Planned
 			.and_then(|Each| Each.get("ChangedTiers"))
 			.cloned()
-			.unwrap_or_else(|| Value::Object(serde_json::Map::new()));
-
-		if Canonical(&Planned_Changed) != Canonical(&StrMap(&Filtered)) {
+			.unwrap_or_else(|| Value::Object(serde_json::Map::new()))) != Canonical(&StrMap(&Filtered)) {
 			Bad_Variant_Defines.push(format!("{Name}:changed-tiers"));
 		}
 	}
@@ -486,14 +484,13 @@ pub fn Fn(
 		}
 
 		if Full {
-			let Prefixes:Value = Decision
+
+			if Canonical(&{ let Eliminated: Value = Decision
 				.Defines
 				.get("__LAND_ROUTE_PREFIXES__")
 				.and_then(|Each| Each.as_deref())
 				.and_then(|Each| serde_json::from_str(Each).ok())
-				.unwrap_or_else(|| Value::Array(Vec::new()));
-
-			if Canonical(&Prefixes)
+				.unwrap_or_else(|| Value::Array(Vec::new())); Eliminated })
 				!= Canonical(&Strings(&Values.ChannelPrefixes))
 			{
 				Bad.push(format!("{Name}:prefixes"));
@@ -538,23 +535,20 @@ pub fn Fn(
 			.cloned()
 			.unwrap_or_else(|| Decision.Descriptor.Preset.clone());
 
-		let Embedded_Preset = Preset == "Embedded" || Preset == "Minimal";
 
-		let Product = Env
+
+
+		let Expected_Host = match () {
+			_ if Env
 			.get("Product")
 			.cloned()
-			.unwrap_or_else(|| Decision.Descriptor.Product.clone());
+			.unwrap_or_else(|| Decision.Descriptor.Product.clone()) == "Server" || Preset == "Remote" => "Tauri-Server",
 
-		let Scheme_Assets = Decision
+			_ if Decision
 			.Tiers
 			.get("SchemeAssets")
 			.cloned()
-			.unwrap_or_else(|| "Embedded".to_string());
-
-		let Expected_Host = match () {
-			_ if Product == "Server" || Preset == "Remote" => "Tauri-Server",
-
-			_ if Scheme_Assets == "FileSystem" && !Embedded_Preset => "Tauri",
+			.unwrap_or_else(|| "Embedded".to_string()) == "FileSystem" && !(Preset == "Embedded" || Preset == "Minimal") => "Tauri",
 
 			_ => "Tauri-Embed",
 		};
@@ -602,15 +596,14 @@ pub fn Fn(
 		.and_then(|Each| Each.get("ProfileIPCTiers"))
 		.and_then(Value::as_object);
 
-	let Asset_Keys:Vec<String> = Assets_Summary
-		.map(|Map| Map.keys().cloned().collect())
-		.unwrap_or_default();
 
 	let IPC_Keys:Vec<String> = IPC_Summary
 		.map(|Map| Map.keys().cloned().collect())
 		.unwrap_or_default();
 
-	if Asset_Keys != Graph.ProfileNames {
+	if { let Eliminated: Vec<String> = Assets_Summary
+		.map(|Map| Map.keys().cloned().collect())
+		.unwrap_or_default(); Eliminated } != Graph.ProfileNames {
 		Summary_Issues.push("profile-assets-keys".to_string());
 	}
 
@@ -633,23 +626,21 @@ pub fn Fn(
 			),
 		]);
 
-		let Actual_Assets = Assets_Summary
+
+		if Canonical(&Assets_Summary
 			.and_then(|Map| Map.get(Name))
 			.cloned()
-			.unwrap_or(Value::Null);
-
-		if Canonical(&Actual_Assets) != Canonical(&Expected_Assets) {
+			.unwrap_or(Value::Null)) != Canonical(&Expected_Assets) {
 			Summary_Issues.push(format!("{Name}:assets"));
 		}
 
 		let Expected_IPC = super::Plan::IPC_Tiers(Decision);
 
-		let Actual_IPC = IPC_Summary
+
+		if Canonical(&IPC_Summary
 			.and_then(|Map| Map.get(Name))
 			.cloned()
-			.unwrap_or(Value::Null);
-
-		if Canonical(&Actual_IPC) != Canonical(&Expected_IPC) {
+			.unwrap_or(Value::Null)) != Canonical(&Expected_IPC) {
 			Summary_Issues.push(format!("{Name}:ipc"));
 		}
 	}

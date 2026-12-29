@@ -97,13 +97,12 @@ fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 
 	let Store_Path = Root.join("Target").join("Knowledge.redb");
 
-	let Typed:Vec<Store::Contract::Command::Type> = Rows
+
+	Store::Contract::Command::Write(&Store_Path, &{ let Eliminated: Vec<Store::Contract::Command::Type> = Rows
 		.iter()
 		.filter(|Each| Each["ID"].as_str().is_some_and(|ID| !ID.is_empty()))
 		.map(|Each| serde_json::from_value(Each.clone()).expect("command row"))
-		.collect();
-
-	Store::Contract::Command::Write(&Store_Path, &Typed)
+		.collect(); Eliminated })
 		.expect("command store write");
 
 	let Command_Digest =
@@ -128,7 +127,8 @@ fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 
 	std::fs::write(Directory.join("meta.json"), Bytes).expect("meta write");
 
-	let Scan = Store::Upstream::FactScan::Type {
+
+	Store::Upstream::FactScan::Write(&Store_Path, &[Store::Upstream::FactScan::Type {
 		Key:String::from("Rest.Fact"),
 
 		Matched:Vec::new(),
@@ -136,9 +136,7 @@ fn Fixture(Root:&PathBuf, Rows:&[serde_json::Value]) {
 		Scanned:0,
 
 		Skipped:0,
-	};
-
-	Store::Upstream::FactScan::Write(&Store_Path, &[Scan])
+	}])
 		.expect("scan row write");
 
 	let mut Manifest = Manifest::New("test", "1");
@@ -155,21 +153,19 @@ fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 
 	let Store_Path = Root.join("Knowledge.redb");
 
-	let Rows = vec![
+
+
+	Store::Contract::Command::Write(&Store_Path, &{ let Eliminated: Vec<Store::Contract::Command::Type> = vec![
 		Row("addRootFolder", "vs/a.ts", 1, "browser", None),
 		Row("addRootFolder", "vs/b.ts", 2, "browser", None),
 		Row("agentPlugin.install", "vs/c.ts", 3, "node", None),
 		Row("Restart", "vs/e.ts", 4, "browser", None),
 		Row("", "vs/d.ts", 5, "browser", None),
-	];
-
-	let Typed:Vec<Store::Contract::Command::Type> = Rows
+	]
 		.iter()
 		.filter(|Each| Each["ID"].as_str().is_some_and(|ID| !ID.is_empty()))
 		.map(|Each| serde_json::from_value(Each.clone()).expect("command row"))
-		.collect();
-
-	Store::Contract::Command::Write(&Store_Path, &Typed)
+		.collect(); Eliminated })
 		.expect("write commands");
 
 	let Text =
@@ -217,7 +213,6 @@ fn Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift() {
 
 	std::fs::write(&Source, Original).expect("source write");
 
-	let Hash = Hosted::Digest::Bytes::Fn(Original.as_bytes());
 
 	Fixture(
 		&Root,
@@ -226,7 +221,7 @@ fn Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift() {
 			"vs/test.ts",
 			1,
 			"browser",
-			Some(Hash.as_str()),
+			Some(Hosted::Digest::Bytes::Fn(Original.as_bytes()).as_str()),
 		)],
 	);
 
@@ -562,7 +557,6 @@ mod Proactor_Tests {
 
 		std::fs::write(&Source, Original).expect("source write");
 
-		let Hash = Hosted::Digest::Bytes::Fn(Original.as_bytes());
 
 		Fixture(
 			&Root,
@@ -571,7 +565,7 @@ mod Proactor_Tests {
 				"vs/test.ts",
 				1,
 				"browser",
-				Some(Hash.as_str()),
+				Some(Hosted::Digest::Bytes::Fn(Original.as_bytes()).as_str()),
 			)],
 		);
 

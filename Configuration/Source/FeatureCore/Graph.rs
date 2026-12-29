@@ -253,9 +253,8 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::Type> {
 	for Row in Registry::Tier_Feature_Rows() {
 		let Key = Gate_Key(Row.Key);
 
-		let Capability = Row.Key.strip_prefix("Tier").unwrap_or(Row.Key);
 
-		let Capability_Node = Capability_Key(Capability);
+		let Capability_Node = Capability_Key(Row.Key.strip_prefix("Tier").unwrap_or(Row.Key));
 
 		let Feature = Feature_Key("Mountain", Row.Feature);
 
@@ -466,9 +465,8 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 				let From =
 					Column_Text(Row, "From").unwrap_or_default().to_string();
 
-				let To = Column_Text(Row, "To").unwrap_or_default().to_string();
 
-				Edge_Triples.insert((Kind, From, To));
+				Edge_Triples.insert((Kind, From, Column_Text(Row, "To").unwrap_or_default().to_string()));
 			},
 
 			_ => {
@@ -641,9 +639,8 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 	for Row in Registry::Tier_Feature_Rows() {
 		let Gate = Gate_Key(Row.Key);
 
-		let Capability = Row.Key.strip_prefix("Tier").unwrap_or(Row.Key);
 
-		let Capability_Node = Capability_Key(Capability);
+		let Capability_Node = Capability_Key(Row.Key.strip_prefix("Tier").unwrap_or(Row.Key));
 
 		let Feature = Feature_Key("Mountain", Row.Feature);
 

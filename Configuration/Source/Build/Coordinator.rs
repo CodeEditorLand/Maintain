@@ -300,7 +300,8 @@ impl Plan {
 	/// Stable fingerprint of the plan's ordered stages; identical plans share
 	/// one live run through single-flight.
 	pub fn Key(&self) -> String {
-		let Parts:Vec<String> = self
+
+		{ let Eliminated: Vec<String> = self
 			.Stages
 			.iter()
 			.map(|Each| {
@@ -311,9 +312,7 @@ impl Plan {
 					Each.Timeout
 				)
 			})
-			.collect();
-
-		Parts.join("|")
+			.collect(); Eliminated }.join("|")
 	}
 
 	/// The first stage that is not read-only, if any.
@@ -1222,8 +1221,6 @@ impl Owner {
 
 		let Count = Plan.Stages.len();
 
-		let Kinds:Vec<Stage_Kind> =
-			Plan.Stages.iter().map(|Each| Each.Kind.clone()).collect();
 
 		self.Active = Some(Run_State {
 			Run,
@@ -1251,7 +1248,7 @@ impl Owner {
 			Run,
 			Generation:self.Generation,
 			Plan_Key:Key,
-			Stages:Kinds,
+			Stages:{ let Eliminated: Vec<Stage_Kind> = Plan.Stages.iter().map(|Each| Each.Kind.clone()).collect(); Eliminated },
 		});
 
 		self.Publish();

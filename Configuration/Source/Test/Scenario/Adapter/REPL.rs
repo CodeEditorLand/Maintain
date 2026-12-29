@@ -157,11 +157,10 @@ impl Client {
 			{
 				let Raw:Vec<u8> = self.Buffer.drain(..=Position).collect();
 
-				let Text = String::from_utf8_lossy(&Raw[..Raw.len() - 1])
-					.trim_end_matches('\r')
-					.to_string();
 
-				return Ok(Text);
+				return Ok(String::from_utf8_lossy(&Raw[..Raw.len() - 1])
+					.trim_end_matches('\r')
+					.to_string());
 			}
 
 			let mut Chunk = [0u8; 8192];
@@ -200,13 +199,12 @@ impl Client {
 		let Elapsed = Started.elapsed().as_millis() as u64;
 
 		if let Some(Rest) = Raw.strip_prefix("ok ") {
-			let Value = serde_json::from_str::<Value>(Rest)
-				.unwrap_or_else(|_| Value::String(Rest.to_string()));
 
 			return Reply {
 				OK:true,
 
-				Value:Some(Value),
+				Value:Some(serde_json::from_str::<Value>(Rest)
+				.unwrap_or_else(|_| Value::String(Rest.to_string()))),
 
 				Error:None,
 
@@ -223,15 +221,14 @@ impl Client {
 		}
 
 		if let Some(Rest) = Raw.strip_prefix("err ") {
-			let Error = serde_json::from_str::<Value>(Rest)
-				.unwrap_or_else(|_| Value::String(Rest.to_string()));
 
 			return Reply {
 				OK:false,
 
 				Value:None,
 
-				Error:Some(Error),
+				Error:Some(serde_json::from_str::<Value>(Rest)
+				.unwrap_or_else(|_| Value::String(Rest.to_string()))),
 
 				Raw,
 
@@ -288,9 +285,8 @@ impl Client {
 	) -> Result<Reply, String> {
 		let Started = Instant::now();
 
-		let Raw = self.Send_Line(Payload, Timeout)?;
 
-		Ok(Self::Parse_Raw(Raw, Started))
+		Ok(Self::Parse_Raw(self.Send_Line(Payload, Timeout)?, Started))
 	}
 
 	/// Evaluates JavaScript in the live WebView main world.

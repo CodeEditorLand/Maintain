@@ -54,7 +54,6 @@ pub fn Fn(
 ) -> Type<()> {
 	let Preset = Row.Preset.as_str();
 
-	let Variant = Row.Variant.as_str();
 
 	let Document = crate::Codegen::Product::Read::Fn(LandRoot)?;
 
@@ -113,7 +112,7 @@ pub fn Fn(
 
 		Preset,
 
-		Variant,
+		Variant: Row.Variant.as_str(),
 
 		Product:&Product,
 

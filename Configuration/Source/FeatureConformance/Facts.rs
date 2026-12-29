@@ -304,9 +304,8 @@ pub fn From_Core(
 		});
 	}
 
-	let Baseline = super::Baseline::Read(Root)?;
 
-	Ok(Struct { Features, Capabilities, Snapshots, Baseline, ForkFindings })
+	Ok(Struct { Features, Capabilities, Snapshots, Baseline: super::Baseline::Read(Root)?, ForkFindings })
 }
 
 /// Read the behavior-loss baseline from `Root`: `Ok(None)` when the ratchet

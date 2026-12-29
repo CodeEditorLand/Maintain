@@ -202,7 +202,11 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	let mut Replacements:Vec<(usize, usize, Vec<String>)> = Vec::new();
 
 	if let Some(Table) = &Evaluation.StatusTable {
-		let Rows = Evaluation
+
+		Replacements.push((
+			Table.HeaderLine,
+			Table.EndLine,
+			Render(&Table.Header, &Evaluation
 			.Vocabulary
 			.iter()
 			.filter(|Status| {
@@ -219,17 +223,16 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 						.to_string(),
 				]
 			})
-			.collect::<Vec<_>>();
-
-		Replacements.push((
-			Table.HeaderLine,
-			Table.EndLine,
-			Render(&Table.Header, &Rows),
+			.collect::<Vec<_>>()),
 		));
 	}
 
 	if let Some(Table) = &Evaluation.NamespaceTable {
-		let Rows = Evaluation
+
+		Replacements.push((
+			Table.HeaderLine,
+			Table.EndLine,
+			Render(&Table.Header, &Evaluation
 			.Groups
 			.iter()
 			.map(|Group| {
@@ -243,12 +246,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 					Expected.Partial.to_string(),
 				]
 			})
-			.collect::<Vec<_>>();
-
-		Replacements.push((
-			Table.HeaderLine,
-			Table.EndLine,
-			Render(&Table.Header, &Rows),
+			.collect::<Vec<_>>()),
 		));
 	}
 
@@ -560,9 +558,8 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			Listed.remove(&Group.Key);
 		}
 
-		let Keys = Listed.keys().cloned().collect::<Vec<_>>();
 
-		for Key in Keys {
+		for Key in Listed.keys().cloned().collect::<Vec<_>>() {
 			Evaluation.Drifts.push(format!(
 				"namespace table: group `{Key}` has no section in section 1"
 			));
@@ -578,9 +575,8 @@ fn Evaluate(Path:&Path) -> Evaluation {
 			if let Some(Capture) = TotalPattern.captures(&Lines[Index]) {
 				Evaluation.TotalLine = Some(Index);
 
-				let Listed = Capture[1].parse::<usize>().unwrap_or(usize::MAX);
 
-				if Listed != Evaluation.Total {
+				if Capture[1].parse::<usize>().unwrap_or(usize::MAX) != Evaluation.Total {
 					Evaluation.Drifts.push(format!(
 						"summary prose: lists {} operations, section 1 has {}",
 						&Capture[1], Evaluation.Total

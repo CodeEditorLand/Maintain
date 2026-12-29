@@ -161,16 +161,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
-	let Workspace_Deps = Root_Cargo
-		.as_ref()
-		.and_then(|Manifest| Manifest.get("workspace"))
-		.and_then(|Workspace| Workspace.get("dependencies"))
-		.and_then(toml::Value::as_table);
 
 	let mut Alias_To_Package:std::collections::BTreeMap<String, String> =
 		std::collections::BTreeMap::new();
 
-	if let Some(Dependencies) = Workspace_Deps {
+	if let Some(Dependencies) = Root_Cargo
+		.as_ref()
+		.and_then(|Manifest| Manifest.get("workspace"))
+		.and_then(|Workspace| Workspace.get("dependencies"))
+		.and_then(toml::Value::as_table) {
 		for (Alias, Spec) in Dependencies {
 			let Package_Name = Spec
 				.get("package")

@@ -100,10 +100,9 @@ fn Validate_Gate(Gate:&Gate_Reference, Errors:&mut Vec<String>) {
 		Gate_Kind::Gate => {
 			let Needle = format!("\"{}\"", Gate.Name);
 
-			let Named = include_str!("../Gate.rs").contains(&Needle)
-				|| include_str!("../Gate/Derivation.rs").contains(&Needle);
 
-			if !Named {
+			if !(include_str!("../Gate.rs").contains(&Needle)
+				|| include_str!("../Gate/Derivation.rs").contains(&Needle)) {
 				Errors.push(format!(
 					"gate `{}` referenced by the matrix is not a named Gate::Fn or Gate::Derivation::Fn row",
 
@@ -123,9 +122,8 @@ fn Validate_Unit_Test(
 ) {
 	match std::fs::read_to_string(Root.join(Test.Path)) {
 		Ok(Text) => {
-			let Needle = format!("fn {}(", Test.Name);
 
-			if !Text.contains(&Needle) {
+			if !Text.contains(&format!("fn {}(", Test.Name)) {
 				Errors.push(format!(
 					"unit test anchor `{}#{}` is not present in the file",
 					Test.Path, Test.Name
@@ -276,12 +274,11 @@ fn Validate_Control(
 		Control_Kind::Scenario => {
 			match crate::Test::Scenario::Builtin::Find(Control.Reference) {
 				Some(Definition) => {
-					let Has_Failing_Step = Definition
+
+					if !Definition
 						.Steps
 						.iter()
-						.any(|Step| Step.Expect.as_deref() == Some("fail"));
-
-					if !Has_Failing_Step {
+						.any(|Step| Step.Expect.as_deref() == Some("fail")) {
 						Errors.push(format!(
 							"negative-control scenario `{}` on row `{}` has no Expect=fail step",
 							Control.Reference, Row_ID
@@ -376,7 +373,8 @@ fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		}
 	}
 
-	let Has_Negative_Control = Matrix
+
+	if !Matrix
 		.Rows
 		.iter()
 		.flat_map(|Row| Row.Packaged_Probes.iter())
@@ -384,9 +382,7 @@ fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		.any(|Control| {
 			Control.Kind == Control_Kind::Scenario
 				&& Control.Reference == "runner-negative-control"
-		});
-
-	if !Has_Negative_Control {
+		}) {
 		Errors.push(String::from(
 			"the runner-negative-control scenario is not referenced by any probe",
 		));

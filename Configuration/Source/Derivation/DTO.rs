@@ -171,9 +171,8 @@ fn Input_Files(Root:&Path) -> Result<Vec<String>, String> {
 	for Family in &Manifest.Families {
 		Files.insert(Family.Source.to_string());
 
-		let Prefix = Family.Source.strip_suffix(".rs").unwrap_or(Family.Source);
 
-		Collect_Dir(Root, Prefix, &mut Files)?;
+		Collect_Dir(Root, Family.Source.strip_suffix(".rs").unwrap_or(Family.Source), &mut Files)?;
 	}
 
 	Files.insert(String::from(Contract_Source_Root));
@@ -403,14 +402,13 @@ impl DerivationDomain for Domain {
 				crate::Codegen::Generator::DTO::RenderTs::Fn(Root, Family)
 					.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
-			let Ts_Text = crate::Codegen::Output::Eliminated::Fn::Fn(
-				&Ts_Path, &Ts_Raw, Producer,
-			)
-			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
 			Artifacts.push(Rendered {
 				Relative:Family.Outputs.Sky.to_string(),
-				Text:Ts_Text,
+				Text:crate::Codegen::Output::Eliminated::Fn::Fn(
+				&Ts_Path, &Ts_Raw, Producer,
+			)
+			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
 			});
 
 			let Rust_Path = Root.join(&Family.Outputs.Mountain);
@@ -420,14 +418,13 @@ impl DerivationDomain for Domain {
 			)
 			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
-			let Rust_Text = crate::Codegen::Output::Eliminated::Fn::Fn(
-				&Rust_Path, &Rust_Raw, Producer,
-			)
-			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
 
 			Artifacts.push(Rendered {
 				Relative:Family.Outputs.Mountain.to_string(),
-				Text:Rust_Text,
+				Text:crate::Codegen::Output::Eliminated::Fn::Fn(
+				&Rust_Path, &Rust_Raw, Producer,
+			)
+			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
 			});
 		}
 
@@ -493,8 +490,6 @@ impl DerivationDomain for Domain {
 		)
 		.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
-		let Certificate_Text = Hosted::Provenance::Emit::JSON(&Certificate)
-			.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
 		Ok(Output {
 			Families:Project.Families.len(),
@@ -503,7 +498,8 @@ impl DerivationDomain for Domain {
 			Contract_Contracts:Contract_Names.len(),
 			Contract_Checks,
 			Artifacts,
-			Certificate:Certificate_Text,
+			Certificate:Hosted::Provenance::Emit::JSON(&Certificate)
+			.map_err(|Why| Error::Fn(Self::ID, Why))?,
 		})
 	}
 

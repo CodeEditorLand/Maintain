@@ -61,9 +61,8 @@ test("Grove gRPC host adapter source files exist and are gated on grpc + wasm", 
 	for (const Relative of SERVER_FILES) {
 		assert.ok(Exists(`${GROVE_SOURCE}/${Relative}`), `${Relative} exists`);
 	}
-	const Host = GroveRead("Host.rs");
 	assert.match(
-		Host,
+		GroveRead("Host.rs"),
 		/#\[cfg\(all\(feature = "grpc", feature = "wasm", not\(target_arch = "wasm32"\)\)\)\]\s*pub mod Server;/,
 		"Host declares the Server adapter behind grpc + wasm + non-wasm32",
 	);

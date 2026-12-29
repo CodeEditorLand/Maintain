@@ -149,14 +149,13 @@ pub fn Baseline_Projection(Baseline:&BaselineModel) -> String {
 pub fn Report(Matrix:&Matrix) -> String {
 	let mut Out = String::new();
 
-	let Generator = Hosted::Provenance::Emit::Generator::New(
+
+	Out.push_str(&Hosted::Provenance::Emit::Generator::New(
 		Contract::Generator,
 		Contract::Version,
 		Contract::DomainID,
 		Contract::Regen,
-	);
-
-	Out.push_str(&Generator.Markdown_Preamble());
+	).Markdown_Preamble());
 
 	let _ = writeln!(Out, "# Feature conformance matrix");
 
@@ -314,7 +313,8 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	for Row in &Matrix.Features {
 		let Vector = |Plan:Plan| -> String {
-			let Marks:Vec<&str> = Flavor::All()
+
+			{ let Eliminated: Vec<&str> = Flavor::All()
 				.iter()
 				.map(|Flavor| {
 					Row.Cells
@@ -325,9 +325,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 						.map(Mark)
 						.unwrap_or("?")
 				})
-				.collect();
-
-			Marks.join(" ")
+				.collect(); Eliminated }.join(" ")
 		};
 
 		let _ = writeln!(
@@ -592,14 +590,13 @@ pub fn Stamp(
 ) {
 	use Hosted::Certificate::{DigestRow, Invariant};
 
-	let Generator = Hosted::Provenance::Emit::Generator::New(
+
+	Hosted::Provenance::Emit::Attach(&Hosted::Provenance::Emit::Generator::New(
 		Contract::Generator,
 		Contract::Version,
 		Contract::DomainID,
 		Contract::Regen,
-	);
-
-	Hosted::Provenance::Emit::Attach(&Generator, Certificate);
+	), Certificate);
 
 	let mut Inputs:Vec<DigestRow> = Vec::new();
 
@@ -647,17 +644,16 @@ pub fn Stamp(
 		.Findings
 		.iter()
 		.map(|Each| {
-			let Severity = match Each.Severity.as_str() {
+
+			Hosted::Derivation::Finding::New(
+				Contract::DomainID,
+				match Each.Severity.as_str() {
 				"Error" => Hosted::Derivation::Severity::Error,
 
 				"Warning" => Hosted::Derivation::Severity::Warning,
 
 				_ => Hosted::Derivation::Severity::Note,
-			};
-
-			Hosted::Derivation::Finding::New(
-				Contract::DomainID,
-				Severity,
+			},
 				Each.Code.as_str(),
 				Each.Message.as_str(),
 				Some(Each.Subject.as_str()),

@@ -101,44 +101,40 @@ pub fn Fn() -> Result<(), String> {
 			}
 		}
 
-		let Expected_Define = crate::KnowledgeDCE::JSON::Compact(
-			&crate::KnowledgeDCE::JSON::StrMap(Dispatch),
-		);
 
-		let Define = Decision
+
+		if Decision
 			.Defines
 			.get("__LAND_ROUTE_DISPATCH__")
-			.and_then(|Each| Each.as_deref());
-
-		if Define != Some(Expected_Define.as_str()) {
+			.and_then(|Each| Each.as_deref()) != Some(crate::KnowledgeDCE::JSON::Compact(
+			&crate::KnowledgeDCE::JSON::StrMap(Dispatch),
+		).as_str()) {
 			Findings.push(format!(
 				"profile `{Name}`: __LAND_ROUTE_DISPATCH__ define differs \
 				 from the typed RouteDispatch table"
 			));
 		}
 
-		let Expected_Node:Vec<String> = Dispatch
+
+		if Decision.NodePrefixes != { let Eliminated: Vec<String> = Dispatch
 			.iter()
 			.filter(|(_, Each)| {
 				Each.as_str() == "Node" || Each.as_str() == "NodeDeferred"
 			})
 			.map(|(Prefix, _)| Prefix.clone())
-			.collect();
-
-		if Decision.NodePrefixes != Expected_Node {
+			.collect(); Eliminated } {
 			Findings.push(format!(
 				"profile `{Name}`: NodePrefixes differ from the Node/\
 				 NodeDeferred dispatch entries"
 			));
 		}
 
-		let Expected_WebSocket:Vec<String> = Dispatch
+
+		if Decision.WebSocketPrefixes != { let Eliminated: Vec<String> = Dispatch
 			.iter()
 			.filter(|(_, Each)| Each.as_str() == "WebSocket")
 			.map(|(Prefix, _)| Prefix.clone())
-			.collect();
-
-		if Decision.WebSocketPrefixes != Expected_WebSocket {
+			.collect(); Eliminated } {
 			Findings.push(format!(
 				"profile `{Name}`: WebSocketPrefixes differ from the \
 				 WebSocket dispatch entries"
@@ -147,7 +143,9 @@ pub fn Fn() -> Result<(), String> {
 
 		let Row = crate::KnowledgeDCE::Plan::IPC_Tiers(Decision);
 
-		let Reachable:Vec<String> = Row
+
+
+		if { let Eliminated: Vec<String> = Row
 			.get("ReachableRoutePrefixes")
 			.and_then(|Each| Each.as_array())
 			.map(|Each| {
@@ -155,25 +153,24 @@ pub fn Fn() -> Result<(), String> {
 					.filter_map(|Item| Item.as_str().map(str::to_string))
 					.collect()
 			})
-			.unwrap_or_default();
-
-		let Expected_Reachable:Vec<String> = Dispatch
+			.unwrap_or_default(); Eliminated } != { let Eliminated: Vec<String> = Dispatch
 			.iter()
 			.filter(|(_, Each)| {
 				crate::KnowledgeDCE::Contract::HostTiers
 					.contains(&Each.as_str())
 			})
 			.map(|(Prefix, _)| Prefix.clone())
-			.collect();
-
-		if Reachable != Expected_Reachable {
+			.collect(); Eliminated } {
 			Findings.push(format!(
 				"profile `{Name}`: ReachableRoutePrefixes differ from the \
 				 host-tier dispatch entries"
 			));
 		}
 
-		let Prefixes:Vec<String> = Row
+
+		let Dispatch_Keys:Vec<String> = Dispatch.keys().cloned().collect();
+
+		if { let Eliminated: Vec<String> = Row
 			.get("Prefixes")
 			.and_then(|Each| Each.as_array())
 			.map(|Each| {
@@ -181,11 +178,7 @@ pub fn Fn() -> Result<(), String> {
 					.filter_map(|Item| Item.as_str().map(str::to_string))
 					.collect()
 			})
-			.unwrap_or_default();
-
-		let Dispatch_Keys:Vec<String> = Dispatch.keys().cloned().collect();
-
-		if Prefixes != Dispatch_Keys {
+			.unwrap_or_default(); Eliminated } != Dispatch_Keys {
 			Findings.push(format!(
 				"profile `{Name}`: IPC_Tiers.Prefixes differ from the typed \
 				 RouteDispatch keys"
@@ -212,10 +205,8 @@ pub fn Fn() -> Result<(), String> {
 		&Ingested.Digests,
 	);
 
-	let Path =
-		LandRoot.join(crate::KnowledgeDCE::Contract::RouteDispatchGenerated);
 
-	match std::fs::read_to_string(&Path) {
+	match std::fs::read_to_string(&LandRoot.join(crate::KnowledgeDCE::Contract::RouteDispatchGenerated)) {
 		Ok(Text) if Text == Expected => {},
 
 		Ok(_) => {

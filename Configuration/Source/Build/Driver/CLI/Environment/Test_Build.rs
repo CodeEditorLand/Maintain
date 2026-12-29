@@ -216,7 +216,8 @@ pub(crate) fn Read(Env:&BTreeMap<String, String>) -> Result<Contract, String> {
 		));
 	}
 
-	let Harness = match Env
+
+	Ok(Contract::Enabled(Descriptor { Roots, Harness: match Env
 		.get("LandTestHarness")
 		.map(|Value| Value.trim())
 		.filter(|Value| !Value.is_empty())
@@ -224,9 +225,7 @@ pub(crate) fn Read(Env:&BTreeMap<String, String>) -> Result<Contract, String> {
 		Some(Value) => Normalize_Harness(Value),
 
 		None => Default_Harness_Path(),
-	};
-
-	Ok(Contract::Enabled(Descriptor { Roots, Harness }))
+	} }))
 }
 
 /// Resolve the axis for one build, refusing an enabled test selection for a
@@ -339,10 +338,9 @@ fn Normalize_Harness(Raw:&str) -> String {
 
 	let Trimmed = Normalized.trim_end_matches('/');
 
-	let Keep = Trimmed.is_empty()
-		|| (Trimmed.len() == 2 && Trimmed.as_bytes()[1] == b':');
 
-	match Keep {
+	match Trimmed.is_empty()
+		|| (Trimmed.len() == 2 && Trimmed.as_bytes()[1] == b':') {
 		true => Normalized,
 
 		false => Trimmed.to_string(),
@@ -653,10 +651,9 @@ mod Tests {
 
 		assert_eq!(Full.Identity(), Unit.Identity());
 
-		let Default = Read(&Env(&[("LandTestMode", "1")])).expect("default");
 
 		assert_ne!(
-			Default.Identity(),
+			Read(&Env(&[("LandTestMode", "1")])).expect("default").Identity(),
 			Full.Identity(),
 			"the full-suite selector must not share the default batch identity"
 		);

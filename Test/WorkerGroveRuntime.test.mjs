@@ -67,11 +67,10 @@ const GROVE_HOST_NOTE =
 	"# Extension host: GroveWASM (experimental/unavailable: no runnable Grove host is launched; extensions disabled)";
 
 test("generated WebWorker profiles declare their host and carry no Grove note", () => {
-	const Profiles = GeneratedProfileNames().map((Name) => ({
+	const WebWorker = GeneratedProfileNames().map((Name) => ({
 		Name,
 		...ParseProfile(Name),
-	}));
-	const WebWorker = Profiles.filter(
+	})).filter(
 		({ Values }) => Values.LandExtensionHost === "WebWorker",
 	);
 	assert.deepEqual(
@@ -163,11 +162,10 @@ test("generated GroveWASM profiles stay explicitly experimental/unavailable", ()
 });
 
 test("Mountain marks only GroveWASM unavailable and keeps WebWorker on worker-window", () => {
-	const Predicate = Read(
-		"Element/Mountain/Configuration/Source/Route/Branch/Predicate/Extension_Host_Available.rs",
-	);
 	assert.match(
-		Predicate,
+		Read(
+		"Element/Mountain/Configuration/Source/Route/Branch/Predicate/Extension_Host_Available.rs",
+	),
 		/!matches!\(\s*Route\.ExtensionHost,\s*ExtensionHost::Enum::Enum::GroveWASM\s*\)/,
 		"Extension_Host_Available is false only for GroveWASM",
 	);
@@ -202,20 +200,18 @@ test("Mountain marks only GroveWASM unavailable and keeps WebWorker on worker-wi
 		/Fallback::Notice[\s\S]{0,400}"grove"/,
 		"FeatureAvailability emits a grove fallback notice",
 	);
-	const RuntimePath = Read(
-		"Element/Mountain/Configuration/Source/Route/Branch/Path/Runtime_Path.rs",
-	);
 	assert.match(
-		RuntimePath,
+		Read(
+		"Element/Mountain/Configuration/Source/Route/Branch/Path/Runtime_Path.rs",
+	),
 		/Route\.ExtensionHost == ExtensionHost::Enum::Enum::WebWorker[\s\S]{0,120}return "worker-window"/,
 		"WebWorker keeps the worker-window runtime path",
 	);
-	const SpawnsCocoon = Read(
-		"Element/Mountain/Configuration/Source/Route/Branch/Predicate/Spawns_Cocoon.rs",
-	);
 	const SpawnMatch =
 		/matches!\(\s*Route\.ExtensionHost,([\s\S]*?)\)\s*\}/.exec(
-			SpawnsCocoon,
+			Read(
+		"Element/Mountain/Configuration/Source/Route/Branch/Predicate/Spawns_Cocoon.rs",
+	),
 		);
 	assert.ok(SpawnMatch, "Spawns_Cocoon match arms found");
 	assert.match(
@@ -281,11 +277,10 @@ test("Grove crate has a gRPC host adapter but no built binary or Mountain launch
 			`GroveService.${Method} is implemented`,
 		);
 	}
-	const Events = Read(
-		"Element/Grove/Configuration/Source/Host/Server/Methods/Events.rs",
-	);
 	assert.match(
-		Events,
+		Read(
+		"Element/Grove/Configuration/Source/Host/Server/Methods/Events.rs",
+	),
 		/impl GroveEventStream for HostService/,
 		"the generated GroveEventStream server trait is implemented",
 	);
@@ -371,19 +366,17 @@ test("Maintain never claims a runnable Grove host and emits the preset host", ()
 		/Extensions run in the Grove WASM host/,
 		"no stale runnable-Grove claim remains in the manual",
 	);
-	const Resolve = Read(
-		"Element/Maintain/Configuration/Source/Template/Profiles/Resolve.rs",
-	);
 	assert.match(
-		Resolve,
+		Read(
+		"Element/Maintain/Configuration/Source/Template/Profiles/Resolve.rs",
+	),
 		/Environment\.insert\(\s*String::from\("LandExtensionHost"\),\s*Preset_Row\.ExtensionHost\.clone\(\),\s*\)/,
 		"profile composer emits the preset's extension host",
 	);
-	const RenderProfile = Read(
-		"Element/Maintain/Configuration/Source/Template/Profiles/Render/Profile.rs",
-	);
 	assert.ok(
-		RenderProfile.includes(GROVE_HOST_NOTE.replace(/^# /, "").trim()),
+		Read(
+		"Element/Maintain/Configuration/Source/Template/Profiles/Render/Profile.rs",
+	).includes(GROVE_HOST_NOTE.replace(/^# /, "").trim()),
 		"GroveWASM profiles render the honest header",
 	);
 	assert.ok(
@@ -472,9 +465,8 @@ test("Cocoon refuses GroveWASM and its browser worker host transfers ArrayBuffer
 		/vs\/workbench\/api\/node\/extensionHostProcess\.js/,
 		"ResolveWorkerEntry falls back to the Node host",
 	);
-	const VariantsTest = Read("Element/Cocoon/Test/Variants.test.ts");
 	assert.match(
-		VariantsTest,
+		Read("Element/Cocoon/Test/Variants.test.ts"),
 		/not-array-buffer/,
 		"browser worker regression test rejects non-ArrayBuffer transfers",
 	);
@@ -498,10 +490,8 @@ const WorkerClosure = (VsRoot) => {
 			continue;
 		}
 		const Text = readFileSync(File, "utf8");
-		const Pattern =
-			/(?:from\s+|import\s*\(\s*|import\s+)["'](\.[^"']+)["']/g;
 		let Match;
-		while ((Match = Pattern.exec(Text)) !== null) {
+		while ((Match = /(?:from\s+|import\s*\(\s*|import\s+)["'](\.[^"']+)["']/g.exec(Text)) !== null) {
 			Imports += 1;
 			const Specifier = Match[1].split("?")[0].split("#")[0];
 			const Target = path.posix.normalize(

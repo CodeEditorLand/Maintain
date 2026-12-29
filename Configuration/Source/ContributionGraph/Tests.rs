@@ -141,7 +141,9 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 		ImportedBy:vec![String::from("vs/workbench/workbench.desktop.main.ts")],
 	});
 
-	let Facts = InputFacts {
+
+
+	(InputFacts {
 		Commands:vec![
 			Store::Contract::Command::Type {
 				ID:String::from("test.cmd"),
@@ -190,14 +192,10 @@ fn Fixture() -> (InputFacts, Vec<ProfileRow>) {
 		Contributions,
 
 		Inputs:Vec::new(),
-	};
-
-	let Profiles = vec![
+	}, vec![
 		Profile("desktop", "Tauri", "Bundled", "CocoonNode"),
 		Profile("headless", "Browser", "None", "None"),
-	];
-
-	(Facts, Profiles)
+	])
 }
 
 #[test]
@@ -265,13 +263,12 @@ fn join_resolves_references_and_flags_orphans() {
 
 	assert_eq!(Dead.LiveProfiles, 0);
 
-	let Implicit = Graph
+
+	assert!(!Graph
 		.ActivationEvents
 		.iter()
 		.find(|Each| Each.Event == "onCommand:test.cmd")
-		.expect("implicit onCommand activation");
-
-	assert!(!Implicit.Declared);
+		.expect("implicit onCommand activation").Declared);
 
 	let Unresolved = Graph
 		.Menus
@@ -345,9 +342,8 @@ fn joins_rest_normalized_terminal_profile_and_uri_activation_events() {
 
 	assert!(!Terminal.Declared, "terminal profile event is implicit");
 
-	let Uri = Event("onUri:test.ext");
 
-	assert!(Uri.Declared, "declared `onUri` normalizes to the scoped event");
+	assert!(Event("onUri:test.ext").Declared, "declared `onUri` normalizes to the scoped event");
 
 	assert!(Event("onDebugResolve:node").Declared);
 
@@ -616,9 +612,8 @@ fn dce_plan_keeps_graph_provable_modules_and_marks_only_unreachable_candidates()
 
 	assert!(DCE::Plan::Validate(&Plan).is_ok());
 
-	let Again = DCE::Plan::Fn(&Graph);
 
-	assert_eq!(Again, Plan, "the plan is deterministic");
+	assert_eq!(DCE::Plan::Fn(&Graph), Plan, "the plan is deterministic");
 
 	let Rendered = DCE::Render::Rust(&Plan);
 

@@ -226,13 +226,12 @@ impl Lease {
 
 	/// Attaches an owned lease to `PID` and holds it under the lease name.
 	pub fn Record(&self, PID:u32, Grace:Duration) -> Result<(), String> {
-		let Lease = Hosted::Platform::Process::Lease::Attach(
+
+		let _ = Hosted::Platform::Process::Registry::Hold(&self.Name, Hosted::Platform::Process::Lease::Attach(
 			PID,
 			Hosted::Platform::Process::Policy::Owned,
 			Grace,
-		)?;
-
-		let _ = Hosted::Platform::Process::Registry::Hold(&self.Name, Lease);
+		)?);
 
 		Ok(())
 	}

@@ -354,18 +354,18 @@ fn Collect_TS(
 	for (Index, Line) in Text.lines().enumerate() {
 		let Trim = Line.trim_start();
 
-		let Is_Top_Level = match Line.chars().next() {
-			Some(Character) => !Character.is_whitespace(),
-
-			None => false,
-		};
 
 		let mut Hit = false;
 
-		if Is_Top_Level
+		if match Line.chars().next() {
+			Some(Character) => !Character.is_whitespace(),
+
+			None => false,
+		}
 			&& (Line.starts_with("const ") || Line.starts_with("let "))
 		{
-			let Has_Map = [
+
+			if [
 				"new Map<",
 				"new Map(",
 				"new WeakMap<",
@@ -376,15 +376,12 @@ fn Collect_TS(
 				"new WeakSet(",
 			]
 			.iter()
-			.any(|Token| Line.contains(Token));
+			.any(|Token| Line.contains(Token)) {
 
-			if Has_Map {
-				let Is_Literal_Or_Readonly = Line.contains("new Set([")
+				if !(Line.contains("new Set([")
 					|| Line.contains("ReadonlySet")
 					|| Line.contains("ReadonlyMap")
-					|| Line.contains("readonly");
-
-				if !Is_Literal_Or_Readonly {
+					|| Line.contains("readonly")) {
 					Hit = true;
 				}
 			} else {
@@ -454,9 +451,8 @@ fn Collect_Rust(
 	*Scanned += 1;
 
 	for (Index, Line) in Text.lines().enumerate() {
-		let Trim = Line.trim_start();
 
-		if !Trim.contains("static ") {
+		if !Line.trim_start().contains("static ") {
 			continue;
 		}
 

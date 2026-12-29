@@ -302,9 +302,8 @@ fn Read(Root:&std::path::Path, Relative:&str) -> Result<String, String> {
 			Ok(Text) => return Ok(Text),
 
 			Err(Cause) => {
-				let Busy = matches!(Cause.raw_os_error(), Some(32) | Some(33));
 
-				if Busy && Attempt < 4 {
+				if matches!(Cause.raw_os_error(), Some(32) | Some(33)) && Attempt < 4 {
 					std::thread::sleep(std::time::Duration::from_millis(100));
 
 					continue;

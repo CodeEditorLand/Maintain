@@ -50,13 +50,12 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 }
 
 fn Insert(Names:&mut std::collections::BTreeSet<String>, Name:&str) {
-	let Upper = Name
+
+	if Name
 		.chars()
 		.next()
 		.map(|Character| Character.is_ascii_uppercase())
-		.unwrap_or(false);
-
-	if Upper {
+		.unwrap_or(false) {
 		Names.insert(Name.to_string());
 	}
 }

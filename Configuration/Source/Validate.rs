@@ -99,12 +99,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			}
 		}
 
-		let Outcome =
-			std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-				(Checker.Run)(Options)
-			}));
 
-		match Outcome {
+		match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+				(Checker.Run)(Options)
+			})) {
 			Ok(Report) => {
 				Ran.push(Checker.Name.to_string());
 

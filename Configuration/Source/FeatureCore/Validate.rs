@@ -603,12 +603,11 @@ pub fn Fn(
 	let mut Problems:Vec<String> = Vec::new();
 
 	for Snapshot in Profiles {
-		let Has_Umbrella = Snapshot
+
+		if Snapshot.Reactor && !Snapshot
 			.CargoFeatures
 			.iter()
-			.any(|Each| Each.as_str() == "ReactorBackend");
-
-		if Snapshot.Reactor && !Has_Umbrella {
+			.any(|Each| Each.as_str() == "ReactorBackend") {
 			Problems.push(format!(
 				"{}: -reactor profile does not select ReactorBackend",
 				Snapshot.Profile

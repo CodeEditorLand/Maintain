@@ -186,9 +186,8 @@ fn Is_Authored_Document(Relative:&str) -> bool {
 
 /// Clean one candidate token: strip fragments and trailing prose punctuation.
 fn Clean_Token(Token:&str) -> String {
-	let Without_Fragment = Token.split('#').next().unwrap_or(Token);
 
-	Without_Fragment
+	Token.split('#').next().unwrap_or(Token)
 		.trim()
 		.trim_end_matches(|Character| {
 			matches!(Character, ')' | ',' | '.' | ';' | ':')
@@ -270,9 +269,8 @@ fn Candidates(Token:&str, Document:&str, Root:&std::path::Path) -> Vec<String> {
 /// Owning Element directory name when the document lives under
 /// `Element/<Owner>/`.
 fn Element_Owner(Document:&str) -> Option<&str> {
-	let Rest = Document.strip_prefix("Element/")?;
 
-	Rest.split('/').next().filter(|Each| !Each.is_empty())
+	Document.strip_prefix("Element/")?.split('/').next().filter(|Each| !Each.is_empty())
 }
 
 /// Sorted Element directory names under the repository root.

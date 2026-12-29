@@ -2,11 +2,9 @@
 
 /// Resolve the Land root and load the typed manifest.
 pub(crate) fn Fn() -> (std::path::PathBuf, Services::Record::Manifest::Struct) {
-	let Root = Root::Fn::Fn().expect("land root");
 
-	let Manifest = Services::Record::Manifest::Fn();
 
-	(Root, Manifest)
+	(Root::Fn::Fn().expect("land root"), Services::Record::Manifest::Fn())
 }
 
 use std::collections::BTreeSet;

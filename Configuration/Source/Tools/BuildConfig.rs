@@ -125,18 +125,17 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		"",
 	);
 
-	let DevIncremental = CargoConfig
+
+	Report.Check(
+		".cargo/config.toml keeps dev dependencies non-incremental",
+
+		CargoConfig
 		.get("profile")
 		.and_then(|Each| Each.get("dev"))
 		.and_then(|Each| Each.get("package"))
 		.and_then(|Each| Each.get("*"))
 		.and_then(|Each| Each.get("incremental"))
-		.and_then(|Each| Each.as_bool());
-
-	Report.Check(
-		".cargo/config.toml keeps dev dependencies non-incremental",
-
-		DevIncremental == Some(false),
+		.and_then(|Each| Each.as_bool()) == Some(false),
 
 		"per-crate incremental state for third-party dependencies is the disk blow-up",
 	);
@@ -154,9 +153,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 			.and_then(|Each| Each.as_integer())
 	};
 
-	let ReleasePanic = Release
-		.and_then(|Each| Each.get("panic"))
-		.and_then(|Each| Each.as_str());
 
 	Report.Check(
 		"Cargo.toml [profile.release] keeps lto = false (rustc thin_lto ICE workaround)",
@@ -174,7 +170,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	Report.Check(
 		"Cargo.toml [profile.release] keeps panic = \"abort\"",
-		ReleasePanic == Some("abort"),
+		Release
+		.and_then(|Each| Each.get("panic"))
+		.and_then(|Each| Each.as_str()) == Some("abort"),
 		"",
 	);
 
@@ -187,7 +185,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	// ---- 3. Tauri beforeBuildCommand is not run twice ----
 	let OverridePath = Root.join(OVERRIDE);
 
-	let ExecutePath = Root.join(EXECUTE);
 
 	let TauriConfigPath = Root.join(TAURI_CONFIG);
 
@@ -197,7 +194,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		"",
 	);
 
-	Report.Check("Maintain Execute.rs exists", ExecutePath.exists(), "");
+	Report.Check("Maintain Execute.rs exists", Root.join(EXECUTE).exists(), "");
 
 	Report.Check(
 		"Mountain tauri.conf.json exists",
@@ -230,29 +227,27 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		"tauri-cli skips an empty HookCommand; without it the Sky turbo build runs twice per Tauri profile",
 	);
 
-	let SkyBuild = Hosted::Regex::Compile::Fn(
-		r#"(?s)"run".{0,80}"prepublishOnly".{0,120}"--filter=@codeeditorland/sky""#,
-	)
-	.expect("sky build regex is valid");
 
 	Report.Check(
 		"Maintain's Execute stage still builds Sky pages before the Tauri CLI",
 
-		SkyBuild.is_match(&ExecuteText)
+		Hosted::Regex::Compile::Fn(
+		r#"(?s)"run".{0,80}"prepublishOnly".{0,120}"--filter=@codeeditorland/sky""#,
+	)
+	.expect("sky build regex is valid").is_match(&ExecuteText)
 			&& ExecuteText.contains("Frontend::Run::Fn"),
 
 		"blanking beforeBuildCommand is only safe while Maintain owns the one Sky build",
 	);
 
-	let BeforeBuild = Configs
-		.BeforeBuildCommand()
-		.map(|Each| !Each.trim().is_empty())
-		.unwrap_or(false);
 
 	Report.Check(
 		"tauri.conf.json still declares the tracked beforeBuildCommand Maintain overrides",
 
-		BeforeBuild,
+		Configs
+		.BeforeBuildCommand()
+		.map(|Each| !Each.trim().is_empty())
+		.unwrap_or(false),
 
 		"if the tracked hook is removed, delete the override and this check together",
 	);

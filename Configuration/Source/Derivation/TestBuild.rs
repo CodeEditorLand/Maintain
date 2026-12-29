@@ -377,9 +377,8 @@ fn Digest_Rows(Root:&Path) -> Vec<DigestRow> {
 }
 
 fn Read_Text(Root:&Path, Relative:&str) -> Result<String, Error> {
-	let At = Root.join(Relative);
 
-	std::fs::read_to_string(&At).map_err(|Why| {
+	std::fs::read_to_string(&Root.join(Relative)).map_err(|Why| {
 		Error::Input(
 			Domain_ID,
 			format!("test-build contract input `{Relative}`: {Why}"),
@@ -437,9 +436,8 @@ fn Extract_String_Array(Source:&str, Anchor:&str) -> Option<Vec<String>> {
 fn Extract_Const_String(Source:&str, Anchor:&str) -> Option<String> {
 	let At = Source.find(Anchor)?;
 
-	let Rest = &Source[At + Anchor.len()..];
 
-	Quoted_Strings(Rest).into_iter().next()
+	Quoted_Strings(&Source[At + Anchor.len()..]).into_iter().next()
 }
 
 /// Collect every regular file below `Dir` as forward-slash relative paths.
@@ -942,7 +940,8 @@ fn Check_Applicability(
 					for (Key, Value) in Map {
 						match Key.as_str() {
 							"brandProfile" | "variant" => {
-								let Valid = match Value {
+
+								if !(match Value {
 									serde_json::Value::String(Text) => {
 										!Text.trim().is_empty()
 									},
@@ -959,9 +958,7 @@ fn Check_Applicability(
 									},
 
 									_ => false,
-								};
-
-								if !Valid {
+								}) {
 									Problems.push(format!(
 										"applicability-rule: {Label}: \
 										 requires.{Key} must be a non-empty \
@@ -971,16 +968,15 @@ fn Check_Applicability(
 							},
 
 							"capabilities" => {
-								let Valid = Value.as_object().is_some_and(
+
+								if !Value.as_object().is_some_and(
 									|Capabilities| {
 										!Capabilities.is_empty()
 											&& Capabilities.values().all(
 												serde_json::Value::is_boolean,
 											)
 									},
-								);
-
-								if !Valid {
+								) {
 									Problems.push(format!(
 										"applicability-rule: {Label}: \
 										 requires.capabilities must map \
@@ -990,16 +986,16 @@ fn Check_Applicability(
 							},
 
 							"fixture" => {
-								let Valid =
-									Value.as_object().is_some_and(|Fixture| {
-										let Path_Ok = Fixture
+
+								if !Value.as_object().is_some_and(|Fixture| {
+
+
+										Fixture
 											.get("path")
 											.and_then(serde_json::Value::as_str)
 											.is_some_and(|Path| {
 												!Path.trim().is_empty()
-											});
-
-										let SHA_Ok = Fixture
+											}) && Fixture
 											.get("sha256")
 											.and_then(serde_json::Value::as_str)
 											.is_some_and(|SHA| {
@@ -1010,12 +1006,8 @@ fn Check_Applicability(
 																.is_ascii_uppercase(
 																)
 													})
-											});
-
-										Path_Ok && SHA_Ok
-									});
-
-								if !Valid {
+											})
+									}) {
 									Problems.push(format!(
 										"applicability-rule: {Label}: \
 										 requires.fixture must be {{ path, \
@@ -1055,11 +1047,6 @@ fn Program_String<'a>(Value:&'a serde_json::Value, Key:&str) -> &'a str {
 /// Validate the element-local test program declarations (Rest build program,
 /// Mountain/Cocoon consumers) and their default-off gating.
 fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
-	let Declarations:[(&str, &str); 3] = [
-		("Rest", Rest_Program_Relative),
-		("Mountain", Mountain_Program_Relative),
-		("Cocoon", Cocoon_Program_Relative),
-	];
 
 	let mut Seen_IDs:BTreeSet<String> = BTreeSet::new();
 
@@ -1067,7 +1054,11 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 
 	let mut Rest_Build_Found = false;
 
-	for (Element, Relative) in Declarations {
+	for (Element, Relative) in { let Eliminated: [(&str, &str); 3] = [
+		("Rest", Rest_Program_Relative),
+		("Mountain", Mountain_Program_Relative),
+		("Cocoon", Cocoon_Program_Relative),
+	]; Eliminated } {
 		let Text = match std::fs::read_to_string(Root.join(Relative)) {
 			Ok(Text) => Text,
 
@@ -1206,11 +1197,11 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 					));
 				}
 
-				let Gate = Program
-					.get("featureGate")
-					.and_then(serde_json::Value::as_object);
 
-				let Gate_Ok = Gate.is_some_and(|Gate| {
+
+				if !Program
+					.get("featureGate")
+					.and_then(serde_json::Value::as_object).is_some_and(|Gate| {
 					Gate.get("cargo").and_then(serde_json::Value::as_str)
 						== Some("TestStage")
 						&& Gate
@@ -1219,9 +1210,7 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 							== Some(false)
 						&& Gate.get("env").and_then(serde_json::Value::as_str)
 							== Some("LandTestMode")
-				});
-
-				if !Gate_Ok {
+				}) {
 					Problems.push(format!(
 						"test-program-rest-build: {Label}: featureGate must be \
 						 {{ cargo: TestStage, default: false, env: \
@@ -1254,11 +1243,11 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 					));
 				}
 
-				let Schemas = Program
-					.get("schemas")
-					.and_then(serde_json::Value::as_object);
 
-				let Schemas_Ok = Schemas.is_some_and(|Schemas| {
+
+				if !Program
+					.get("schemas")
+					.and_then(serde_json::Value::as_object).is_some_and(|Schemas| {
 					Schemas.get("artifact").and_then(serde_json::Value::as_u64)
 						== Some(1)
 						&& Schemas
@@ -1273,9 +1262,7 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 							.get("certificate")
 							.and_then(serde_json::Value::as_str)
 							== Some("Land.Certificate/1")
-				});
-
-				if !Schemas_Ok {
+				}) {
 					Problems.push(format!(
 						"test-program-rest-build: {Label}: schemas must be \
 						 artifact 1, manifest 2, runtime 1, certificate \
@@ -1283,18 +1270,16 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 					));
 				}
 
-				let Consumers = Program
-					.get("consumers")
-					.and_then(serde_json::Value::as_array);
 
-				let Consumers_Ok = Consumers.is_some_and(|Items| {
+
+				if !Program
+					.get("consumers")
+					.and_then(serde_json::Value::as_array).is_some_and(|Items| {
 					Items.iter().any(|Item| Item.as_str() == Some("Mountain"))
 						&& Items
 							.iter()
 							.any(|Item| Item.as_str() == Some("Cocoon"))
-				});
-
-				if !Consumers_Ok {
+				}) {
 					Problems.push(format!(
 						"test-program-rest-build: {Label}: consumers must \
 						 include Mountain and Cocoon"
@@ -1303,11 +1288,11 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 			}
 
 			if Element != "Rest" {
-				let Consumes = Program
-					.get("consumes")
-					.and_then(serde_json::Value::as_object);
 
-				let Consumes_Ok = Consumes.is_some_and(|Consumes| {
+
+				if Program
+					.get("consumes")
+					.and_then(serde_json::Value::as_object).is_some_and(|Consumes| {
 					Consumes.get("manifest").and_then(serde_json::Value::as_str)
 						== Some("out/vs/land-test/manifest.json")
 						&& Consumes
@@ -1335,9 +1320,7 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 										.and_then(serde_json::Value::as_u64)
 										== Some(1)
 							})
-				});
-
-				if Consumes_Ok {
+				}) {
 					Consumer = true;
 				}
 			}
@@ -1372,11 +1355,9 @@ fn Check_Defaults(
 
 	Problems:&mut Vec<String>,
 ) {
-	let Maintain_Roots = Extract_Const_String(Test_Axis, "const DEFAULT_ROOTS");
 
-	let Rest_Roots = Extract_Const_String(Roots, "pub const Const:&str");
 
-	match (Maintain_Roots, Rest_Roots) {
+	match (Extract_Const_String(Test_Axis, "const DEFAULT_ROOTS"), Extract_Const_String(Roots, "pub const Const:&str")) {
 		(Some(Maintain), Some(Rest))
 			if Maintain == Rest && !Maintain.is_empty() => {},
 
@@ -1399,9 +1380,8 @@ fn Check_Defaults(
 
 	match Extract_Const_String(Test_Axis, "const DEFAULT_HARNESS_REL") {
 		Some(Relative) => {
-			let Dir = Root.join("Element").join(&Relative);
 
-			if !Dir.join("harness.html").is_file() {
+			if !Root.join("Element").join(&Relative).join("harness.html").is_file() {
 				Problems.push(format!(
 					"default-harness-drift: Maintain DEFAULT_HARNESS_REL \
 					 `{Relative}` does not resolve to \

@@ -86,13 +86,11 @@ pub fn Collect_Artifacts(
 			continue;
 		}
 
-		let Bytes = std::fs::metadata(&File)
+
+
+		Artifacts.insert(Relative, Artifact { Bytes: std::fs::metadata(&File)
 			.map_err(|Error| format!("{}: {Error}", File.display()))?
-			.len();
-
-		let SHA256 = SHA256_File(&File)?;
-
-		Artifacts.insert(Relative, Artifact { Bytes, SHA256 });
+			.len(), SHA256: SHA256_File(&File)? });
 	}
 
 	Ok(Artifacts)
@@ -211,13 +209,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			continue;
 		};
 
-		let Expected_Hash = Expected
+
+		if Current.SHA256 != Expected
 			.get(Relative)
 			.and_then(|Each| Each.get("sha256"))
 			.and_then(serde_json::Value::as_str)
-			.unwrap_or("");
-
-		if Current.SHA256 != Expected_Hash {
+			.unwrap_or("") {
 			Changed.push(Relative.clone());
 		}
 	}

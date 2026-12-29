@@ -69,9 +69,8 @@ pub fn Expected_Policy(Outputs:&[String]) -> &'static str {
 	let mut Checked = 0usize;
 
 	for Output in Outputs {
-		let Path = Output.split('#').next().unwrap_or(Output.as_str());
 
-		if Is_Build_Only(Path) {
+		if Is_Build_Only(Output.split('#').next().unwrap_or(Output.as_str())) {
 			Build += 1;
 		} else {
 			Checked += 1;

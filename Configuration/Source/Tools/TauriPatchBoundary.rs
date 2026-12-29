@@ -516,11 +516,6 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		})
 		.unwrap_or_default();
 
-	let RegisteredPlugins = [
-		("dialog", BuildRs.contains("tauri_plugin_dialog::init()")),
-		("fs", BuildRs.contains("tauri_plugin_fs::init()")),
-		("log", BuildRs.contains("LoggingPluginFn(")),
-	];
 
 	// A registered Rust plugin only needs a capability grant when an authored
 	// webview source actually invokes one of its commands. `TauriSurface`
@@ -531,16 +526,19 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		.map(|Rendered| Rendered.Required)
 		.unwrap_or_default();
 
-	for (Plugin, Registered) in RegisteredPlugins {
+	for (Plugin, Registered) in [
+		("dialog", BuildRs.contains("tauri_plugin_dialog::init()")),
+		("fs", BuildRs.contains("tauri_plugin_fs::init()")),
+		("log", BuildRs.contains("LoggingPluginFn(")),
+	] {
 		if !Registered {
 			continue;
 		}
 
-		let Needed = RequiredWebviewPermissions
-			.keys()
-			.any(|Permission| Permission.starts_with(&format!("{Plugin}:")));
 
-		if !Needed {
+		if !RequiredWebviewPermissions
+			.keys()
+			.any(|Permission| Permission.starts_with(&format!("{Plugin}:"))) {
 			Report.Pass(
 				&format!(
 					"mountain: capability grants at least one {Plugin}:* permission for the registered plugin"

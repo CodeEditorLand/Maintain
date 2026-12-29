@@ -397,10 +397,9 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 
 	let Matrix = Compute::Fn(&Facts).expect("derive");
 
-	let Failed = Failed_Invariants(&Matrix);
 
 	assert_eq!(
-		Failed,
+		Failed_Invariants(&Matrix),
 		vec![String::from("Baseline")],
 		"only the missing baseline fails: {:?}",
 		Matrix.Invariants
@@ -433,13 +432,12 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 
 	for Flavor in FlavorEnum::All() {
 		for Plan in Plan::All() {
-			let Count = Matrix
+
+			assert_eq!(Matrix
 				.Profiles
 				.iter()
 				.filter(|Each| Each.Plan == Plan && Each.Flavor == Flavor)
-				.count();
-
-			assert_eq!(Count, 6, "{} / {}", Plan.Label(), Flavor.Label());
+				.count(), 6, "{} / {}", Plan.Label(), Flavor.Label());
 		}
 	}
 
@@ -717,15 +715,14 @@ fn Accepted_Baseline_Makes_The_Matrix_Green_And_Roundtrips() {
 			})
 			.collect();
 
-	let Projected = Baseline::From_Rows(
+
+	assert_eq!(Baseline::From_Rows(
 		&Baseline.Schema,
 		&Baseline.Domain,
 		&Baseline.Version,
 		&Baseline.Digest,
 		&Projected_Rows,
-	);
-
-	assert_eq!(Projected, *Baseline);
+	), *Baseline);
 
 	let Projection = Render::Baseline_Projection(Baseline);
 
@@ -758,9 +755,8 @@ fn Accepted_Baseline_Makes_The_Matrix_Green_And_Roundtrips() {
 fn Baseline_Detects_Dropped_Feature_And_Availability_Loss() {
 	let mut Facts = Fixture();
 
-	let Green = Accepted(&mut Facts);
 
-	assert!(Green.Ok());
+	assert!(Accepted(&mut Facts).Ok());
 
 	// 1. Drop DevLog from the registry and every snapshot.
 	let mut Dropped = Facts.clone();
@@ -910,11 +906,9 @@ fn Reactor_Parity_Drop_Fails() {
 
 	let Matrix = Compute::Fn(&Facts).expect("derive");
 
-	let Row =
-		Matrix.Features.iter().find(|Each| Each.Key == "DevLog").expect("row");
 
 	assert!(
-		Row.Cells
+		Matrix.Features.iter().find(|Each| Each.Key == "DevLog").expect("row").Cells
 			.iter()
 			.filter(|Each| Each.Plan == Plan::Reactor)
 			.all(|Each| Each.Available == 0)
@@ -978,7 +972,8 @@ fn Declared_Unavailable_Default_Feature_Fails() {
 
 	let Matrix = Compute::Fn(&Broken).expect("derive");
 
-	let Omission = Matrix
+
+	assert_eq!(Matrix
 		.Omissions
 		.iter()
 		.find(|Each| {
@@ -986,9 +981,7 @@ fn Declared_Unavailable_Default_Feature_Fails() {
 				&& Each.Plan == Plan::Legacy
 				&& Each.Flavor == FlavorEnum::Tauri
 		})
-		.expect("omission");
-
-	assert_eq!(Omission.Policy, Contract::Omission_DeclaredUnavailable);
+		.expect("omission").Policy, Contract::Omission_DeclaredUnavailable);
 
 	let Failed = Failed_Invariants(&Matrix);
 

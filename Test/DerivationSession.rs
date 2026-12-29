@@ -80,12 +80,11 @@ async fn Session_Derive_And_Check_Through_Owned_Machine() {
 		"certificate key must be canonical"
 	);
 
-	let Stale = Handle
+
+	assert!(Handle
 		.Check("tools.build-config", Root())
 		.await
-		.expect("check tools.build-config");
-
-	assert!(Stale.is_empty(), "validator-row domain emits no artifacts");
+		.expect("check tools.build-config").is_empty(), "validator-row domain emits no artifacts");
 
 	let View = Handle.Snapshot();
 

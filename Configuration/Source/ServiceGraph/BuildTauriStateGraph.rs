@@ -289,9 +289,8 @@ impl<'a> TauriAnalysis<'a> {
 	fn ResolveTypeIn(&self, RelativePath:&str, Token:&str) -> String {
 		let Clean = Token.trim();
 
-		let AfterArc = Clean.strip_prefix("Arc").map(|Rest| Rest.trim_start());
 
-		if matches!(AfterArc, Some(Rest) if Rest.starts_with('<')) {
+		if matches!(Clean.strip_prefix("Arc").map(|Rest| Rest.trim_start()), Some(Rest) if Rest.starts_with('<')) {
 			return Clean.split_whitespace().collect::<Vec<_>>().join(" ");
 		}
 
@@ -346,11 +345,9 @@ impl<'a> TauriAnalysis<'a> {
 			return Some(self.ResolveTypeIn(RelativePath, &Annotation));
 		}
 
-		let Init = Init?;
 
-		let Expression = syn::parse_str::<syn::Expr>(&Init).ok()?;
 
-		if let syn::Expr::Call(Call) = &Expression {
+		if let syn::Expr::Call(Call) = &syn::parse_str::<syn::Expr>(&Init?).ok()? {
 			if let syn::Expr::Path(Callee) = &*Call.func {
 				let Segments:Vec<String> = Callee
 					.path
@@ -373,15 +370,14 @@ impl<'a> TauriAnalysis<'a> {
 					}
 				}
 
-				let Upper = Segments
-					.first()
-					.and_then(|Each| Each.chars().next())
-					.map(|Character| Character.is_ascii_uppercase())
-					.unwrap_or(false);
 
 				let Last = Segments.last().map(|Each| Each.as_str());
 
-				if Upper
+				if Segments
+					.first()
+					.and_then(|Each| Each.chars().next())
+					.map(|Character| Character.is_ascii_uppercase())
+					.unwrap_or(false)
 					&& Segments.len() >= 2
 					&& (Last == Some("new") || Last == Some("Struct"))
 				{
@@ -406,9 +402,8 @@ impl<'a> TauriAnalysis<'a> {
 			return None;
 		}
 
-		let Expression = syn::parse_str::<syn::Expr>(ExpressionText).ok()?;
 
-		match &Expression {
+		match &syn::parse_str::<syn::Expr>(ExpressionText).ok()? {
 			syn::Expr::Call(Call) => {
 				if let syn::Expr::Path(Callee) = &*Call.func {
 					let Segments:Vec<String> = Callee
@@ -432,15 +427,14 @@ impl<'a> TauriAnalysis<'a> {
 						}
 					}
 
-					let Upper = Segments
-						.first()
-						.and_then(|Each| Each.chars().next())
-						.map(|Character| Character.is_ascii_uppercase())
-						.unwrap_or(false);
 
 					let Last = Segments.last().map(|Each| Each.as_str());
 
-					if Upper
+					if Segments
+						.first()
+						.and_then(|Each| Each.chars().next())
+						.map(|Character| Character.is_ascii_uppercase())
+						.unwrap_or(false)
 						&& Segments.len() >= 2
 						&& (Last == Some("Struct") || Last == Some("new"))
 					{
@@ -468,9 +462,8 @@ impl<'a> TauriAnalysis<'a> {
 				match &*Method.receiver {
 					syn::Expr::Field(Member) => {
 						if let syn::Member::Named(Field) = &Member.member {
-							let Field = Field.to_string();
 
-							if let Some(Info) = self.FieldTypes.get(&Field) {
+							if let Some(Info) = self.FieldTypes.get(&Field.to_string()) {
 								return Some(
 									self.ResolveTypeIn(&Info.file, &Info.type_),
 								);
@@ -534,13 +527,12 @@ impl<'a> TauriAnalysis<'a> {
 
 				let Word = &ExpressionText[Start..Index];
 
-				let Upper = Word
+
+				if Word
 					.chars()
 					.next()
 					.map(|Character| Character.is_ascii_uppercase())
-					.unwrap_or(false);
-
-				if Upper && self.DeclaredTypes.contains(Word) {
+					.unwrap_or(false) && self.DeclaredTypes.contains(Word) {
 					return Some(Word.to_string());
 				}
 			} else {

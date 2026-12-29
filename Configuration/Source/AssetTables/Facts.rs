@@ -377,16 +377,15 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 	// Theme files: one declared asset per contributed theme or icon theme.
 	for Extension in &Contributions.Extensions {
 		for Theme in &Extension.Themes {
-			let Relative = format!(
-				"{Editor_Extensions_Path}/{}/{}",
-				Extension.Directory,
-				Theme.Path.trim_start_matches("./")
-			);
 
 			Push_Asset(
 				&mut Assets,
 				Root,
-				&Relative,
+				&format!(
+				"{Editor_Extensions_Path}/{}/{}",
+				Extension.Directory,
+				Theme.Path.trim_start_matches("./")
+			),
 				"theme-file",
 				&["Sky::Bridge::InstallIconThemes"],
 			);
@@ -424,14 +423,13 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 
 	Assets.sort_by(|Left, Right| Left.Path.cmp(&Right.Path));
 
-	let Gallery = Read_Gallery(Root);
 
 	Ok(InputFacts {
 		Contributions,
 		NLS,
 		Absent_Optional_Inputs,
 		Assets,
-		Gallery,
+		Gallery: Read_Gallery(Root),
 		Inputs,
 	})
 }

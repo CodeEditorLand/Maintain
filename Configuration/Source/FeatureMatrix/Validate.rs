@@ -79,10 +79,9 @@ pub fn Fn(
 	for Profile in &Core.Profiles {
 		for Feature in &Profile.ProfileFeatures {
 			if Feature == "RestReactorBuild" {
-				let Rest_Kind = Profile.Reactor
-					&& matches!(Profile.Shell.as_str(), "Browser" | "Node");
 
-				if !Rest_Kind {
+				if !(Profile.Reactor
+					&& matches!(Profile.Shell.as_str(), "Browser" | "Node")) {
 					Problems.push(format!(
 						"{}: `RestReactorBuild` is selected by a non-Rest \
 						 profile (Shell={}, Reactor={}); only Browser/Node \
@@ -214,14 +213,12 @@ pub fn Fn(
 	//     descriptors.
 	let Descriptors = crate::Build::Resolution::Profile_Descriptor::All();
 
-	let Problems =
-		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_All(
-			Descriptors,
-		);
 
 	Invariants.push(Check(
 		"profile-descriptor-invariants",
-		Problems,
+		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_All(
+			Descriptors,
+		),
 		format!(
 			"{} generated descriptors pass the intrinsic invariants",
 			Descriptors.len()
@@ -467,16 +464,15 @@ pub fn Fn(
 
 		let Feature = Row.Feature;
 
-		let Profiles_With:Vec<&str> = Core
+
+		if { let Eliminated: Vec<&str> = Core
 			.Profiles
 			.iter()
 			.filter(|Each| {
 				Each.DerivedFeatures.iter().any(|F| F.as_str() == Feature)
 			})
 			.map(|Each| Each.Profile.as_str())
-			.collect();
-
-		if Profiles_With.is_empty() {
+			.collect(); Eliminated }.is_empty() {
 			Gaps.push(GapRow {
 				ID:format!("overlay-only-tier-feature:{Feature}"),
 				Detail:format!(

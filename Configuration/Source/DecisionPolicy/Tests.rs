@@ -19,31 +19,6 @@
 
 fn Derive() -> Output { Fn(std::path::Path::new(".")).expect("derive policy") }
 
-const Expected:&[(&str, u64, u64)] = &[
-	("Rpc.Request", 15_000, 0),
-	("Rpc.Notification", 5_000, 0),
-	("Rpc.EditorFlow.ResolveEditorIDForURI", 4_000, 0),
-	("Rpc.ReactorBestEffort.Backoff", 0, 25),
-	("Boot.ServiceReadiness", 5_000, 0),
-	("Bridge.ServiceReadiness.Retry", 0, 500),
-	("Bridge.WiringRetry", 0, 250),
-	("ProblemMatcher.Ready", 1_500, 0),
-	("Storage.Flush", 1_500, 0),
-	("Search.CancelPoll", 25, 0),
-	("Telemetry.RetryBase", 0, 100),
-	("Telemetry.RetryCap", 0, 2_000),
-	("DebugREPL.Eval", 5_000, 0),
-	("DebugREPL.Call", 30_000, 0),
-	("DebugREPL.UI", 15_000, 0),
-	("DebugREPL.Snapshot", 5_000, 0),
-	("DebugREPL.Snapshot.Documents", 2_000, 0),
-	("Document.MissingRetry", 400, 80),
-	("Relay.Request", 5_000, 0),
-	("Relay.ShowMessage", 300_000, 0),
-	("Relay.Activation", 30_000, 0),
-	("Relay.RetryBase", 0, 20),
-	("Relay.RetryCap", 0, 200),
-];
 
 #[test]
 fn Fn_Derives_Only_Operation_Class_Decisions() {
@@ -121,9 +96,8 @@ fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
 		.Provenance
 		.clear();
 
-	let Findings = Validate_Fn(&Output);
 
-	assert!(Findings.iter().any(|Each| {
+	assert!(Validate_Fn(&Output).iter().any(|Each| {
 		Each.Code == "decision-empty-provenance" && Each.Severity == "Error"
 	}));
 
@@ -131,9 +105,8 @@ fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
 
 	Output.Summary.Total += 1;
 
-	let Findings = Validate_Fn(&Output);
 
-	assert!(Findings.iter().any(|Each| {
+	assert!(Validate_Fn(&Output).iter().any(|Each| {
 		Each.Code == "decision-summary-drift" && Each.Severity == "Error"
 	}));
 
@@ -141,9 +114,8 @@ fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
 
 	Output.Summary.OperationClasses += 1;
 
-	let Findings = Validate_Fn(&Output);
 
-	assert!(Findings.iter().any(|Each| {
+	assert!(Validate_Fn(&Output).iter().any(|Each| {
 		Each.Code == "decision-summary-drift" && Each.Severity == "Error"
 	}));
 
@@ -156,9 +128,8 @@ fn Validate_Rejects_Empty_Provenance_Key_Drift_And_Summary_Drift() {
 
 	Output.Decisions.insert(String::from("OperationClass/WrongKey"), Row);
 
-	let Findings = Validate_Fn(&Output);
 
-	assert!(Findings.iter().any(|Each| {
+	assert!(Validate_Fn(&Output).iter().any(|Each| {
 		Each.Code == "decision-key-drift" && Each.Severity == "Error"
 	}));
 }
@@ -274,9 +245,8 @@ fn Operation_Class_Exceptions_Are_Unique_Complete_And_Shared_With_Hosted() {
 		assert!(!Each.Reason.trim().is_empty());
 	}
 
-	let Rows = Policy::Operation_Class_Decisions();
 
-	assert_eq!(Rows.len(), Policy::Operation_Classes.len());
+	assert_eq!(Policy::Operation_Class_Decisions().len(), Policy::Operation_Classes.len());
 
 	let Actual:Vec<(&str, u64, u64)> = Policy::Operation_Classes
 		.iter()
@@ -285,7 +255,31 @@ fn Operation_Class_Exceptions_Are_Unique_Complete_And_Shared_With_Hosted() {
 		})
 		.collect();
 
-	assert_eq!(Actual, Expected, "timeout/retry budgets must stay unchanged");
+	assert_eq!(Actual, ({ let Eliminated: &[(&str, u64, u64)] = &[
+	("Rpc.Request", 15_000, 0),
+	("Rpc.Notification", 5_000, 0),
+	("Rpc.EditorFlow.ResolveEditorIDForURI", 4_000, 0),
+	("Rpc.ReactorBestEffort.Backoff", 0, 25),
+	("Boot.ServiceReadiness", 5_000, 0),
+	("Bridge.ServiceReadiness.Retry", 0, 500),
+	("Bridge.WiringRetry", 0, 250),
+	("ProblemMatcher.Ready", 1_500, 0),
+	("Storage.Flush", 1_500, 0),
+	("Search.CancelPoll", 25, 0),
+	("Telemetry.RetryBase", 0, 100),
+	("Telemetry.RetryCap", 0, 2_000),
+	("DebugREPL.Eval", 5_000, 0),
+	("DebugREPL.Call", 30_000, 0),
+	("DebugREPL.UI", 15_000, 0),
+	("DebugREPL.Snapshot", 5_000, 0),
+	("DebugREPL.Snapshot.Documents", 2_000, 0),
+	("Document.MissingRetry", 400, 80),
+	("Relay.Request", 5_000, 0),
+	("Relay.ShowMessage", 300_000, 0),
+	("Relay.Activation", 30_000, 0),
+	("Relay.RetryBase", 0, 20),
+	("Relay.RetryCap", 0, 200),
+]; Eliminated }), "timeout/retry budgets must stay unchanged");
 }
 
 use super::{

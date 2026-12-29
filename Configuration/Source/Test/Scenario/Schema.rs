@@ -429,13 +429,12 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 		}
 
 		if matches!(Step.Action, Action::Assert) {
-			let Present = Step
+
+			if !Step
 				.Arguments
 				.get("assertions")
 				.map(|Text| !Text.trim().is_empty())
-				.unwrap_or(false);
-
-			if !Present {
+				.unwrap_or(false) {
 				return Err(format!(
 					"scenario {} step {} action assert needs an assertions argument",
 					Value.ID, Step.ID
@@ -455,13 +454,12 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 		}
 
 		if matches!(Step.Action, Action::ConformanceAssert) {
-			let Present = Step
+
+			if !Step
 				.Arguments
 				.get("invariants")
 				.map(|Text| !Text.trim().is_empty())
-				.unwrap_or(false);
-
-			if !Present {
+				.unwrap_or(false) {
 				return Err(format!(
 					"scenario {} step {} action conformance-assert needs an invariants argument",
 					Value.ID, Step.ID
@@ -470,13 +468,12 @@ pub fn Validate(Value:&Definition) -> Result<(), String> {
 		}
 
 		if matches!(Step.Action, Action::Observe) {
-			let Observer_Name = Step
+
+			if super::Observer::Expression(Step
 				.Arguments
 				.get("observer")
 				.map(String::as_str)
-				.unwrap_or("");
-
-			if super::Observer::Expression(Observer_Name).is_none() {
+				.unwrap_or("")).is_none() {
 				return Err(format!(
 					"scenario {} step {} observe needs a known observer: {}",
 					Value.ID,

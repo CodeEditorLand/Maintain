@@ -23,9 +23,7 @@ const Pick = <T extends string>(
 	FromEnv: string | undefined,
 ): T => {
 	if (typeof __DEV__ !== "undefined" && __DEV__) {
-		const Injected = (globalThis as unknown as LandTierGlobals).__LandTiers;
-
-		const FromInjected = Injected?.[Capability];
+		const FromInjected = (globalThis as unknown as LandTierGlobals).__LandTiers?.[Capability];
 
 		if (typeof FromInjected === "string" && FromInjected.length > 0) {
 			return FromInjected as T;

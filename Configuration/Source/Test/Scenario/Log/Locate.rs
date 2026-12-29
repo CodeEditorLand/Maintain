@@ -483,9 +483,8 @@ fn Pointer_From_JSON(
 
 /// Whether the pointer schema is absent or the supported `land.exthost-run/1`.
 fn Schema_Accepted(JSON:&Value) -> bool {
-	let Value = JSON.get("Schema").or_else(|| JSON.get("schema"));
 
-	match Value {
+	match JSON.get("Schema").or_else(|| JSON.get("schema")) {
 		None | Some(Value::Null) => true,
 
 		Some(Value::String(Text)) => Text == "land.exthost-run/1",
@@ -560,9 +559,8 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 		Environment.Land_Logs_Directory.clone(),
 	);
 
-	let Init = Cocoon_Locate(None, Environment);
 
-	if let Some(Selected) = &Init.Selected {
+	if let Some(Selected) = &Cocoon_Locate(None, Environment).Selected {
 		if let Ok(Text) = std::fs::read_to_string(&Selected.Path) {
 			if let Ok(JSON) = serde_json::from_str::<Value>(&Text) {
 				if let Some(Location) = Find_Logs_Location(&JSON, 0) {
@@ -591,15 +589,14 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 		}
 	}
 
-	let Temporary = Environment
-		.Temporary
-		.clone()
-		.unwrap_or_else(|| std::env::temp_dir().display().to_string());
 
 	Add_Logs_Dir(
 		&mut Logs_Directories,
 		Some(
-			Path::new(&Temporary)
+			Path::new(&Environment
+		.Temporary
+		.clone()
+		.unwrap_or_else(|| std::env::temp_dir().display().to_string()))
 				.join("land-exthost-logs")
 				.display()
 				.to_string(),
@@ -706,12 +703,11 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 		if Runs_Dir.exists() {
 			if let Ok(Entries) = std::fs::read_dir(&Runs_Dir) {
 				for Entry in Entries.flatten() {
-					let Is_Directory = Entry
+
+					if !Entry
 						.file_type()
 						.map(|Kind| Kind.is_dir())
-						.unwrap_or(false);
-
-					if !Is_Directory {
+						.unwrap_or(false) {
 						continue;
 					}
 
@@ -786,13 +782,10 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 
 	let Explicit = Newest("explicit");
 
-	let Pointer = Newest("pointer");
 
-	let Run_Directory = Newest("run-directory");
 
-	let Legacy = Newest("legacy");
 
-	let Selected = Explicit.or(Pointer).or(Run_Directory).or(Legacy);
+	let Selected = Explicit.or(Newest("pointer")).or(Newest("run-directory")).or(Newest("legacy"));
 
 	Located {
 		Candidates,

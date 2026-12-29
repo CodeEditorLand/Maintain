@@ -91,9 +91,8 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 			}
 		}
 
-		let At = Root.as_deref().unwrap_or_else(|| std::path::Path::new(""));
 
-		Out.push(crate::Gate::Outcome::Struct::New(Each.Name, (Each.Run)(At)));
+		Out.push(crate::Gate::Outcome::Struct::New(Each.Name, (Each.Run)(Root.as_deref().unwrap_or_else(|| std::path::Path::new("")))));
 	}
 
 	Out
@@ -108,12 +107,11 @@ pub(crate) fn Catalog_Check(_Root:&std::path::Path) -> Result<(), String> {
 		return Ok(());
 	}
 
-	let Lines:Vec<String> = Findings
+
+	Err(Summarize("catalog", { let Eliminated: Vec<String> = Findings
 		.iter()
 		.map(|Each| format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message))
-		.collect();
-
-	Err(Summarize("catalog", Lines))
+		.collect(); Eliminated }))
 }
 
 /// `Catalog::Ledger_Findings`: the generation ledger mirrors the registry
@@ -125,12 +123,11 @@ pub(crate) fn Ledger_Check(Root:&std::path::Path) -> Result<(), String> {
 		return Ok(());
 	}
 
-	let Lines:Vec<String> = Findings
+
+	Err(Summarize("derivation ledger", { let Eliminated: Vec<String> = Findings
 		.iter()
 		.map(|Each| format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message))
-		.collect();
-
-	Err(Summarize("derivation ledger", Lines))
+		.collect(); Eliminated }))
 }
 
 /// `Maintain.FeatureConformance`: the generated feature x strategy x flavor
@@ -193,14 +190,13 @@ pub(crate) fn Feature_Matrix_Check(
 		return Ok(());
 	}
 
-	let Failed:Vec<String> = Matrix
+
+	Err(Summarize("feature matrix invariants", { let Eliminated: Vec<String> = Matrix
 		.Invariants
 		.iter()
 		.filter(|Each| !Each.Ok)
 		.map(|Each| format!("{}: {}", Each.ID, Each.Detail))
-		.collect();
-
-	Err(Summarize("feature matrix invariants", Failed))
+		.collect(); Eliminated }))
 }
 
 /// `FeatureCore::Validate::Check`: derive the unified feature core and fail on

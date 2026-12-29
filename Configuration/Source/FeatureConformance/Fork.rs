@@ -52,9 +52,8 @@ pub fn Registry_Forks(Root:&Path) -> Result<Vec<Finding>, String> {
 	let Scanner = Contract::Join(Root, Contract::Scanner_Directory);
 
 	for Relative in Contract::Fork_Scan_Roots {
-		let At = Contract::Join(Root, Relative);
 
-		let mut Pending = vec![At];
+		let mut Pending = vec![Contract::Join(Root, Relative)];
 
 		while let Some(Directory) = Pending.pop() {
 			let Entries = std::fs::read_dir(&Directory)
@@ -134,9 +133,8 @@ fn Fork_Signatures(Text:&str) -> Vec<String> {
 			Push("CapabilityRow::New(");
 		}
 
-		let Table = Line.contains("const ") || Line.contains("static ");
 
-		if Table {
+		if Line.contains("const ") || Line.contains("static ") {
 			for Signature in [
 				":&[FeatureRow]",
 				":&[CapabilityRow]",

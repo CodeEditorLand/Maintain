@@ -55,13 +55,12 @@ fn Fingerprint_File(
 
 	Path:&Path,
 ) {
-	let Relative = Path
-		.strip_prefix(Root)
-		.map(|Each| Each.to_string_lossy().into_owned())
-		.unwrap_or_else(|_| Path.to_string_lossy().into_owned());
 
 	Parts.push(Hosted::Derivation::Incremental::Part::Labeled(
-		Relative,
+		Path
+		.strip_prefix(Root)
+		.map(|Each| Each.to_string_lossy().into_owned())
+		.unwrap_or_else(|_| Path.to_string_lossy().into_owned()),
 		Path.to_path_buf(),
 	));
 }
@@ -239,15 +238,14 @@ impl DerivationDomain for Domain {
 			.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
 		for Each in &Output.Findings {
-			let Severity = match Each.severity.as_str() {
+
+			Context.Finding(match Each.severity.as_str() {
 				"error" => Hosted::Derivation::Severity::Error,
 
 				"warning" => Hosted::Derivation::Severity::Warning,
 
 				_ => Hosted::Derivation::Severity::Note,
-			};
-
-			Context.Finding(Severity, &Each.id, &Each.message, None);
+			}, &Each.id, &Each.message, None);
 		}
 
 		Ok(Output)

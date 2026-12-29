@@ -369,9 +369,8 @@ fn Table_Body<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
 
 	let After = &Text[Start + Marker.len()..];
 
-	let Open = After.find("= [")?;
 
-	let Body_Start = Start + Marker.len() + Open + "= [".len();
+	let Body_Start = Start + Marker.len() + After.find("= [")? + "= [".len();
 
 	let Rest = &Text[Body_Start..];
 
@@ -464,9 +463,8 @@ fn Attribute_Values(Text:&str, Attribute:&str) -> Vec<String> {
 			{
 				let At = Search_From + Relative;
 
-				let Before = Line[..At].chars().next_back();
 
-				if matches!(Before, None | Some(' ') | Some('\t') | Some('<')) {
+				if matches!(Line[..At].chars().next_back(), None | Some(' ') | Some('\t') | Some('<')) {
 					let After = &Line[At + Prefix.len()..];
 
 					if let Some(End) = After.find(Quote) {
@@ -525,9 +523,8 @@ mod Tests {
 
 	#[test]
 	fn TableBodyReadsGeneratedRows() {
-		let Text = "export const Rows: readonly Row[] = [\n\t{ Family: \"alpha\" },\n\t{ Family: \"beta\" }\n];\n";
 
-		let Body = Table_Body(Text, "export const Rows").expect("table body");
+		let Body = Table_Body("export const Rows: readonly Row[] = [\n\t{ Family: \"alpha\" },\n\t{ Family: \"beta\" }\n];\n", "export const Rows").expect("table body");
 
 		assert_eq!(
 			Field_Values(Body, "Family"),
@@ -537,10 +534,9 @@ mod Tests {
 
 	#[test]
 	fn ObjectRowsReadKeysAndWireValues() {
-		let Text = "export default ({\n\tAlpha: \"alpha:wire\",\n\tBeta: \"beta:wire\"\n} as const) satisfies Readonly<Record<string, string>>;";
 
 		let Rows =
-			Parse_Object_Rows(Text, "export default ({", "\n} as const)")
+			Parse_Object_Rows("export default ({\n\tAlpha: \"alpha:wire\",\n\tBeta: \"beta:wire\"\n} as const) satisfies Readonly<Record<string, string>>;", "export default ({", "\n} as const)")
 				.expect("object rows");
 
 		assert_eq!(Rows.len(), 2);
@@ -552,10 +548,9 @@ mod Tests {
 
 	#[test]
 	fn AttributeValuesReadBothQuoteStyles() {
-		let Text = "<div id=\"alpha\"></div>\n<span id='beta'></span>";
 
 		assert_eq!(
-			Attribute_Values(Text, "id"),
+			Attribute_Values("<div id=\"alpha\"></div>\n<span id='beta'></span>", "id"),
 			vec![String::from("alpha"), String::from("beta")]
 		);
 	}

@@ -223,7 +223,8 @@ pub fn Snapshot(
 			},
 
 			(false, true) => {
-				let Reason = match Row.Policy {
+
+				(Availability::Unavailable, match Row.Policy {
 					Policy::Default => {
 						String::from(
 							"default member not selected by this profile's feature list",
@@ -235,9 +236,7 @@ pub fn Snapshot(
 							"available opt-in; not selected by this profile",
 						)
 					},
-				};
-
-				(Availability::Unavailable, Reason)
+				})
 			},
 
 			(false, false) => {

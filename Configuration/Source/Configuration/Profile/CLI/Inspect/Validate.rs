@@ -23,11 +23,10 @@ pub fn From_Plan(
 
 	Check_Workbench:bool,
 ) -> Type<()> {
-	let Resolved = Context.Plan.Profile.as_str();
 
 	let Entry = &Context.Entry;
 
-	println!("\nValidating Profile:: {}", Resolved.green());
+	println!("\nValidating Profile:: {}", Context.Plan.Profile.as_str().green());
 
 	println!("{}\n", "=".repeat(50));
 

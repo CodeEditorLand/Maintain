@@ -96,12 +96,10 @@ pub fn Shared_Machine() -> &'static Machine {
 
 		match (Policy.Mode, Policy.Root) {
 			(Mode::Auto, Some(Root)) => {
-				let Store:std::sync::Arc<dyn Hosted::Derivation::Store> =
-					std::sync::Arc::new(Hosted::Derivation::FileStore::New(
-						Root.join("store"),
-					));
 
-				Machine::With_Prelude_And_Store(Prelude, Store)
+				Machine::With_Prelude_And_Store(Prelude, { let Eliminated: std::sync::Arc<dyn Hosted::Derivation::Store> = std::sync::Arc::new(Hosted::Derivation::FileStore::New(
+						Root.join("store"),
+					)); Eliminated })
 			},
 
 			_ => Machine::With_Prelude(Prelude),

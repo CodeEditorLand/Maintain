@@ -51,20 +51,17 @@ fn DriftIsDetectedAndFixedOnlyInDerivedTables() {
 
 	let Path = Directory.join("Matrix.md");
 
-	let Drifted = FIXTURE.replace(
+
+	std::fs::write(&Path, &FIXTURE.replace(
 		"| `a.two` | x | Working (limits) |",
 		"| `a.two` | x | Working |",
-	);
+	)).expect("write drifted fixture");
 
-	std::fs::write(&Path, &Drifted).expect("write drifted fixture");
 
-	let Before = Evaluate(&Path);
+	assert!(!Evaluate(&Path).Drifts.is_empty());
 
-	assert!(!Before.Drifts.is_empty());
 
-	let Code = Run(&Directory, Some(Path.clone()), true);
-
-	assert_eq!(Code, 0);
+	assert_eq!(Run(&Directory, Some(Path.clone()), true), 0);
 
 	let After = Evaluate(&Path);
 
@@ -89,17 +86,15 @@ fn DuplicateOperationIsAStructuralError() {
 
 	let Path = Directory.join("Matrix.md");
 
-	let Duplicated = FIXTURE.replace(
+
+	std::fs::write(&Path, &FIXTURE.replace(
 		"| `b.one` | x | Partial |",
 		"| `b.one` | x | Partial |\n| `b.one` | x | Partial |",
-	);
+	)).expect("write fixture");
 
-	std::fs::write(&Path, &Duplicated).expect("write fixture");
-
-	let Evaluation = Evaluate(&Path);
 
 	assert!(
-		Evaluation
+		Evaluate(&Path)
 			.Errors
 			.iter()
 			.any(|Each| Each.contains("duplicate operation `b.one`"))

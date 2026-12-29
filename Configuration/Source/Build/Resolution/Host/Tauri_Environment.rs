@@ -34,14 +34,12 @@ pub fn Fn(
 
 	Environment:&HashMap<String, String>,
 ) -> Type<BBTreeMap<String, String>> {
-	let Release =
-		crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
-			Environment,
-		);
 
 	let Resolved =
 		crate::Codegen::Product::Environment::WithProduction::Fn(
-			LandRoot, Release,
+			LandRoot, crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
+			Environment,
+		),
 		)?;
 
 	let Pick = |Key:&str, Default:&str| -> String {

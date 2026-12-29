@@ -25,9 +25,8 @@ use super::{
 
 /// Build the machine-readable report.
 pub fn Fn(RunResult:&RunOutcome, Freshness:&Freshness, Check:bool) -> Value {
-	let Failed = RunResult.Invariants.iter().any(|Each| !Each.Ok);
 
-	let Passed = !Failed && Freshness.Fresh;
+	let Passed = !RunResult.Invariants.iter().any(|Each| !Each.Ok) && Freshness.Fresh;
 
 	let Written = match Check {
 		true => Object(Vec::new()),

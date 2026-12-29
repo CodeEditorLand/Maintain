@@ -861,9 +861,8 @@ impl ReactorTrait for Session {
 				match tokio::runtime::Handle::try_current() {
 					Ok(Runtime) => {
 						Runtime.spawn(async move {
-							let Won = Operations.cancel(Op).await;
 
-							let _ = Reply.send(Won);
+							let _ = Reply.send(Operations.cancel(Op).await);
 						});
 					},
 
@@ -883,9 +882,8 @@ impl ReactorTrait for Session {
 				match tokio::runtime::Handle::try_current() {
 					Ok(Runtime) => {
 						Runtime.spawn(async move {
-							let Count = Operations.cancel_all().await;
 
-							let _ = Reply.send(Count);
+							let _ = Reply.send(Operations.cancel_all().await);
 						});
 					},
 
@@ -969,9 +967,8 @@ impl Drop for Handle_Inner {
 impl Handle {
 	/// The newest published session snapshot (lock-free, never awaits).
 	pub fn Snapshot(&self) -> Snapshot {
-		let View = self.Inner.View.borrow();
 
-		(**View).clone()
+		(**self.Inner.View.borrow()).clone()
 	}
 
 	/// Whether the session command port refuses new requests.
@@ -1129,9 +1126,8 @@ pub fn Start(
 		Options.Completion_Capacity,
 		Options.Max_In_Flight,
 		move |Completion| {
-			let Target = Slot_Lock(&Slot_For_Sink).clone();
 
-			let Some(Actor) = Target else {
+			let Some(Actor) = Slot_Lock(&Slot_For_Sink).clone() else {
 				return;
 			};
 

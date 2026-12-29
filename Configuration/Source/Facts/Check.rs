@@ -210,7 +210,8 @@ fn Verify_Store_Sources(
 				continue;
 			}
 
-			let Observed = match Cache.get(Module.as_str()) {
+
+			match match Cache.get(Module.as_str()) {
 				Some(Value) => Value.clone(),
 
 				None => {
@@ -230,13 +231,10 @@ fn Verify_Store_Sources(
 
 					Value
 				},
-			};
-
-			match Observed {
+			} {
 				None => {
-					let Key = format!("missing:{Module}");
 
-					if Reported.insert(Key) {
+					if Reported.insert(format!("missing:{Module}")) {
 						Problems.push(Problem::New(
 							"source-missing",
 							format!("{Name}: {Module} is missing"),
@@ -246,9 +244,8 @@ fn Verify_Store_Sources(
 
 				Some(Actual) => {
 					if !Actual.eq_ignore_ascii_case(Recorded) {
-						let Key = format!("digest:{Module}");
 
-						if Reported.insert(Key) {
+						if Reported.insert(format!("digest:{Module}")) {
 							Problems.push(Problem::New(
 								"source-digest",
 								format!(
@@ -262,9 +259,8 @@ fn Verify_Store_Sources(
 		}
 	}
 
-	let Files = Cache.values().filter(|Each| Each.is_some()).count();
 
-	(Problems, Rows_Checked, Files)
+	(Problems, Rows_Checked, Cache.values().filter(|Each| Each.is_some()).count())
 }
 
 /// Compare every store-backed scanned table's canonical digest with the
@@ -390,9 +386,8 @@ pub fn Fn(Root:&Path, Deep:bool) -> Report {
 	);
 
 	if !Key.is_empty() {
-		let Cache = CACHE.lock().unwrap_or_else(|Each| Each.into_inner());
 
-		if let Some((Cached_Key, Cached)) = Cache.as_ref() {
+		if let Some((Cached_Key, Cached)) = CACHE.lock().unwrap_or_else(|Each| Each.into_inner()).as_ref() {
 			if Cached_Key == &Key {
 				return Report {
 					Fresh:Cached.Fresh,

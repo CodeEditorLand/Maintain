@@ -500,14 +500,13 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 			Problems.push(format!("duplicate type {}", Type.Name));
 		}
 
-		let Valid_Name = Type
+
+		if !(Type
 			.Name
 			.chars()
 			.next()
 			.is_some_and(|First| First.is_ascii_uppercase())
-			&& Type.Name.chars().all(|Each| Each.is_ascii_alphanumeric());
-
-		if !Valid_Name {
+			&& Type.Name.chars().all(|Each| Each.is_ascii_alphanumeric())) {
 			Problems.push(format!("type name {} is not PascalCase", Type.Name));
 		}
 
@@ -524,7 +523,8 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 						));
 					}
 
-					let Valid_Field = Field
+
+					if !(Field
 						.Name
 						.chars()
 						.next()
@@ -532,9 +532,7 @@ pub fn Validate_Schema(Types:&[Type_Def]) -> Vec<String> {
 						&& Field
 							.Name
 							.chars()
-							.all(|Each| Each.is_ascii_alphanumeric());
-
-					if !Valid_Field {
+							.all(|Each| Each.is_ascii_alphanumeric())) {
 						Problems.push(format!(
 							"{}.{}: wire name is not camelCase",
 							Type.Name, Field.Name
@@ -686,9 +684,8 @@ fn Upstream_Type(Text:&str, Name:&str) -> Result<Vec<Upstream_Field>, String> {
 	let mut Fields:Vec<Upstream_Field> = Vec::new();
 
 	for Raw_Line in Body.lines() {
-		let Without_Line_Comment = Raw_Line.split("//").next().unwrap_or("");
 
-		let Cleaned = Strip_Block_Comments(Without_Line_Comment);
+		let Cleaned = Strip_Block_Comments(Raw_Line.split("//").next().unwrap_or(""));
 
 		let Trimmed = Cleaned.trim();
 
@@ -949,9 +946,8 @@ fn Check_Emit_Keys(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 		)];
 	};
 
-	let Open = Start + "json!(".len();
 
-	let Body = match Balanced(Text, Open, b'{', b'}') {
+	let Body = match Balanced(Text, Start + "json!(".len(), b'{', b'}') {
 		Ok(Body) => Body,
 
 		Err(Why) => return vec![format!("{}: {Why}", Type.Name)],
@@ -972,9 +968,8 @@ fn Check_Emit_Keys(Text:&str, Pin:&Pin, Type:&Type_Def) -> Vec<String> {
 
 		let Key = &Rest[..End];
 
-		let After = Rest[End + 1..].trim_start();
 
-		if After.starts_with(':') && Is_Identifier(Key) {
+		if Rest[End + 1..].trim_start().starts_with(':') && Is_Identifier(Key) {
 			Emitted.push(Key.to_string());
 		}
 	}
@@ -1072,9 +1067,8 @@ fn Rust_Schema_Type(Raw:&str) -> Option<Type_Expr> {
 		"f64" | "u32" | "u64" | "i64" => Some(Primitive("number")),
 
 		_ => {
-			let Inner = Clean.strip_prefix("Vec<")?.strip_suffix('>')?;
 
-			Some(Array_Of(Rust_Schema_Type(Inner)?))
+			Some(Array_Of(Rust_Schema_Type(Clean.strip_prefix("Vec<")?.strip_suffix('>')?)?))
 		},
 	}
 }

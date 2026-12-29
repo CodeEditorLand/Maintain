@@ -290,15 +290,14 @@ fn Register_Singleton_Function_Definition_Is_Not_A_Call() {
 
 #[test]
 fn Collection_Sets_And_Register_Instance() {
-	let Calls = ServiceGraph::ParseCollectionSets::Fn(
+
+	assert_eq!(
+		ServiceGraph::ParseCollectionSets::Fn(
 		"serviceCollection.set(IFoo, Foo);\n\
 		 options.services.set(IBar, { value: 1 });\n\
 		 this.collection.set(IBaz, value);\n\
 		 registerInstance(IQuux, instance);",
-	);
-
-	assert_eq!(
-		Calls,
+	),
 		vec![
 			ServiceGraph::Model::CollectionCall {
 				symbol:String::from("IFoo"),
@@ -364,16 +363,15 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 		),
 	);
 
-	let CommonText = "import { refineServiceDecorator } from \"../../../../platform/instantiation/common/instantiation.js\";\n\
-		import { IThemeService } from \"../../../../platform/theme/common/themeService.js\";\n\
-		export const IWorkbenchThemeService = refineServiceDecorator<IThemeService, IWorkbenchThemeService>(IThemeService);";
 
 	let mut RefinedByModule:BTreeMap<String, BTreeMap<String, String>> =
 		BTreeMap::new();
 
 	RefinedByModule.insert(
 		CommonModule.to_string(),
-		ServiceGraph::ParseRefinedDecorators::Fn(CommonText),
+		ServiceGraph::ParseRefinedDecorators::Fn("import { refineServiceDecorator } from \"../../../../platform/instantiation/common/instantiation.js\";\n\
+		import { IThemeService } from \"../../../../platform/theme/common/themeService.js\";\n\
+		export const IWorkbenchThemeService = refineServiceDecorator<IThemeService, IWorkbenchThemeService>(IThemeService);"),
 	);
 
 	assert_eq!(
@@ -385,19 +383,17 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 		"IThemeService"
 	);
 
-	let Resolver = ServiceGraph::CreateDecoratorResolver::Fn(
+
+
+	assert_eq!(ServiceGraph::CreateDecoratorResolver::Fn(
 		&ByModule,
 		&BySymbol,
 		&ImportsByModule,
 		&RefinedByModule,
 		"/repo/vs",
-	);
-
-	let Hit = Resolver
+	)
 		.ResolveIn(BrowserModule, "IWorkbenchThemeService")
-		.expect("alias resolves across modules");
-
-	assert_eq!(Hit.ID, "themeService");
+		.expect("alias resolves across modules").ID, "themeService");
 }
 
 #[test]
@@ -478,24 +474,21 @@ fn Accessor_Bag_Keys_Recognizes_Object_Literal_Getters() {
 
 #[test]
 fn Accessor_Bag_Keys_Sees_The_Lazy_MainThreadLanguages_Getter() {
-	let Accessor = include_str!(
-		"../../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"
-	);
 
-	let Keys = ServiceGraph::ParseAccessorBagKeys::Fn(Accessor);
 
 	assert!(
-		Keys.iter().any(|Key| Key == "MainThreadLanguages"),
+		ServiceGraph::ParseAccessorBagKeys::Fn(include_str!(
+		"../../Rest/Configuration/Source/Rewrite/Program/Payload/CELExposeAccessor.ts"
+	)).iter().any(|Key| Key == "MainThreadLanguages"),
 		"CELExposeAccessor's `get MainThreadLanguages()` getter must count as a populated __CEL_SERVICES__ key"
 	);
 }
 
 #[test]
 fn Accessor_Resolves_List_Distinct_Decorators() {
-	let Text = "Resolve(InstantiationService, IFileService); Resolve( InstantiationService, IFileService ); Resolve(InstantiationService, IProductService,);";
 
 	assert_eq!(
-		ServiceGraph::ParseAccessorResolves::Fn(Text),
+		ServiceGraph::ParseAccessorResolves::Fn("Resolve(InstantiationService, IFileService); Resolve( InstantiationService, IFileService ); Resolve(InstantiationService, IProductService,);"),
 		vec!["IFileService", "IProductService"]
 	);
 }
@@ -638,7 +631,9 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 		},
 	];
 
-	let Impact = ServiceGraph::DisabledImpact::Fn(
+
+	assert_eq!(
+		ServiceGraph::DisabledImpact::Fn(
 		&Graph,
 		&[
 			String::from(
@@ -648,10 +643,7 @@ fn Disabled_Impact_Reports_Service_Left_Without_Registrant() {
 				"workbench/contrib/update/browser/update.contribution.js",
 			),
 		],
-	);
-
-	assert_eq!(
-		Impact,
+	),
 		vec![ServiceGraph::DisabledImpactEntry::Struct {
 			service:String::from("workbenchIssueService"),
 
@@ -846,7 +838,10 @@ fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
 
 #[test]
 fn Profile_Reachability_Filters_Unused_Services_By_Side() {
-	let Unused = vec![
+
+
+	let Result = Result_With(ServiceGraph::Analysis::Struct {
+		Unused: vec![
 		ServiceGraph::Model::UnusedService {
 			id:String::from("browserOnly"),
 
@@ -897,10 +892,7 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 
 			registrations:Vec::new(),
 		},
-	];
-
-	let Analysis = ServiceGraph::Analysis::Struct {
-		Unused,
+	],
 
 		DynamicOnly:Vec::new(),
 
@@ -909,9 +901,7 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 		DuplicateSymbols:Vec::new(),
 
 		MultiRegistrant:Vec::new(),
-	};
-
-	let Result = Result_With(Analysis, Empty_Graph());
+	}, Empty_Graph());
 
 	let Browser = ServiceGraph::ProfileReachability::Fn(
 		&Result,
@@ -934,17 +924,16 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 
 	assert!(Browser.disabledImpact.is_empty());
 
-	let Node = ServiceGraph::ProfileReachability::Fn(
+
+	assert_eq!(
+		ServiceGraph::ProfileReachability::Fn(
 		&Result,
 		&ServiceGraph::Profile::Struct {
 			ReachableSides:vec![String::from("node")],
 			DisabledModules:Vec::new(),
 			IncludeUnknown:true,
 		},
-	);
-
-	assert_eq!(
-		Node.pruneCandidates
+	).pruneCandidates
 			.iter()
 			.map(|Candidate| Candidate.id.clone())
 			.collect::<Vec<_>>(),

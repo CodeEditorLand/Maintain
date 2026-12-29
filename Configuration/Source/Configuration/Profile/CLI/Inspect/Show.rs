@@ -26,11 +26,10 @@ pub fn From_Plan(
 
 	Build_Command:bool,
 ) -> Type<()> {
-	let Resolved = Context.Plan.Profile.as_str();
 
 	let Entry = &Context.Entry;
 
-	println!("\nProfile:: {}", Resolved.green());
+	println!("\nProfile:: {}", Context.Plan.Profile.as_str().green());
 
 	println!("{}\n", "=".repeat(50));
 

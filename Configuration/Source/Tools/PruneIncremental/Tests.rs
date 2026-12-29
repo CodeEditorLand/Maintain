@@ -94,10 +94,9 @@ fn Run_Quiet(Root:&Path, Options:&Options) -> super::Report {
 fn MissingTargetDirectoryReturnsOne() {
 	let Root = TempDirectory("missing");
 
-	let Code = Run(&Root, false, true, 1, Some(Root.join("NoSuchTarget")))
-		.expect("run");
 
-	assert_eq!(Code, 1);
+	assert_eq!(Run(&Root, false, true, 1, Some(Root.join("NoSuchTarget")))
+		.expect("run"), 1);
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
@@ -242,14 +241,12 @@ fn NoTwelveSessionCapRemovesEveryStaleSession() {
 	let mut Sessions:Vec<PathBuf> = Vec::new();
 
 	for Index in 0..21u32 {
-		let Name = format!("LibraryMountain-{Index:08x}-debug");
 
-		Sessions.push(Create_Session(&Incremental, &Name, 64));
+		Sessions.push(Create_Session(&Incremental, &format!("LibraryMountain-{Index:08x}-debug"), 64));
 
 		Tick();
 	}
 
-	let Newest = Sessions.last().cloned().expect("newest session");
 
 	let Report = Run_Quiet(&Root, &Quiet_Options(Scope::Incremental, true));
 
@@ -263,7 +260,7 @@ fn NoTwelveSessionCapRemovesEveryStaleSession() {
 
 	assert_eq!(Report.Failed, 0);
 
-	assert!(Newest.exists());
+	assert!(Sessions.last().cloned().expect("newest session").exists());
 
 	for Session in Sessions.iter().take(20) {
 		assert!(
@@ -273,12 +270,11 @@ fn NoTwelveSessionCapRemovesEveryStaleSession() {
 		);
 	}
 
-	let Remaining = std::fs::read_dir(&Incremental)
+
+	assert_eq!(std::fs::read_dir(&Incremental)
 		.expect("read incremental")
 		.filter_map(Result::ok)
-		.count();
-
-	assert_eq!(Remaining, 1);
+		.count(), 1);
 
 	assert!(!Root.join("Target").join(Trash_Directory).exists());
 
@@ -401,18 +397,16 @@ fn ActiveBuildGuardRechecksImmediatelyBeforeDeleting() {
 
 #[test]
 fn ActiveProcessParsingExcludesOwnPID() {
-	let Text = concat!(
+
+
+	assert_eq!(
+		super::Parse_Windows_Tasklist(concat!(
 		"\"cargo.exe\",\"4242\",\"Console\",\"1\",\"10,000 K\"\r\n",
 		"\"maintain.exe\",\"100\",\"Console\",\"1\",\"10,000 K\"\r\n",
 		"\"Rest.exe\",\"77\",\"Console\",\"1\",\"10,000 K\"\r\n",
 		"\"notepad.exe\",\"88\",\"Console\",\"1\",\"10,000 K\"\r\n",
 		"\"rustc.exe\",\"99\",\"Console\",\"1\",\"10,000 K\"\r\n"
-	);
-
-	let Found = super::Parse_Windows_Tasklist(Text, 100);
-
-	assert_eq!(
-		Found,
+	), 100),
 		vec![
 			"cargo.exe(4242)".to_string(),
 			"rest.exe(77)".to_string(),
@@ -751,10 +745,8 @@ fn AllScopeCleansIncrementalTempAndCacheTogether() {
 
 	Write_File(&Junk, 2048);
 
-	let CacheFile =
-		Target.join("build-reactor").join("bundle-cache").join("cache.bin");
 
-	Write_File(&CacheFile, 2048);
+	Write_File(&Target.join("build-reactor").join("bundle-cache").join("cache.bin"), 2048);
 
 	let Artifact = Target.join("debug").join("build").join("keep.bin");
 
@@ -910,10 +902,8 @@ fn ApplyIsIdempotentAndRetriesLeftoverTrash() {
 	let Newer =
 		Create_Session(&Incremental, "LibraryMountain-bbbbbbbb-debug", 512);
 
-	let Leftover =
-		Target.join(Trash_Directory).join("run-old").join("leftover.bin");
 
-	Write_File(&Leftover, 512);
+	Write_File(&Target.join(Trash_Directory).join("run-old").join("leftover.bin"), 512);
 
 	let First = Run_Quiet(&Root, &Quiet_Options(Scope::Incremental, true));
 
@@ -982,9 +972,8 @@ fn RemoveCandidateRejectsPathOutsideExpectedParent() {
 
 	let RunDir = Target.join(Trash_Directory).join("run-test");
 
-	let Outcome = super::Remove_Candidate(&Target, &Candidate, &RunDir, 1);
 
-	assert!(Outcome.is_err());
+	assert!(super::Remove_Candidate(&Target, &Candidate, &RunDir, 1).is_err());
 
 	assert!(Outside.exists());
 
@@ -1015,18 +1004,16 @@ fn ParallelSizeScanMatchesSequentialDirectoryBytes() {
 
 	let Target = Root.join("Target");
 
-	let Profiles = ["debug", "release"];
 
-	let Crates = ["LibraryMountain", "LibraryRest", "LibraryMaintain"];
 
 	let mut Expected:Vec<(String, u64)> = Vec::new();
 
 	let mut Sequence = 0u64;
 
-	for Profile in Profiles {
+	for Profile in ["debug", "release"] {
 		let Incremental = Target.join(Profile).join("incremental");
 
-		for Crate in Crates {
+		for Crate in ["LibraryMountain", "LibraryRest", "LibraryMaintain"] {
 			for Session in 0..3u32 {
 				let Name = format!("{Crate}-{Session:08x}-{Profile}");
 

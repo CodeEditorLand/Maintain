@@ -173,9 +173,8 @@ fn host_resolution_follows_typed_knowledge_dce_decisions() {
 	] {
 		let Decision = &Decisions.Profiles[Name];
 
-		let Env = &Ingested.Values.ProfileEnvs[Name];
 
-		let (Host, EmbeddedAssets, FrontendDist) = resolved(Env);
+		let (Host, EmbeddedAssets, FrontendDist) = resolved(&Ingested.Values.ProfileEnvs[Name]);
 
 		assert_eq!(Host, Decision.Host, "profile {Name}: host");
 
@@ -251,16 +250,15 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 			);
 		}
 
-		let Define = Decision
-			.Defines
-			.get("__LAND_ROUTE_DISPATCH__")
-			.and_then(|Each| Each.as_deref())
-			.expect("__LAND_ROUTE_DISPATCH__ define");
 
 		let Expected = JSON::Compact(&JSON::StrMap(&Decision.RouteDispatch));
 
 		assert_eq!(
-			Define, Expected,
+			Decision
+			.Defines
+			.get("__LAND_ROUTE_DISPATCH__")
+			.and_then(|Each| Each.as_deref())
+			.expect("__LAND_ROUTE_DISPATCH__ define"), Expected,
 			"profile {Name}: define is the compact dispatch literal"
 		);
 
@@ -290,12 +288,10 @@ fn typed_route_dispatch_feeds_the_generated_wind_helper() {
 		);
 	}
 
-	let OnDisk =
-		std::fs::read_to_string(root().join(Contract::RouteDispatchGenerated))
-			.expect("generated RouteDispatch.ts");
 
 	assert_eq!(
-		OnDisk,
+		std::fs::read_to_string(root().join(Contract::RouteDispatchGenerated))
+			.expect("generated RouteDispatch.ts"),
 		Render::RouteDispatch(&Ingested.Values, &Ingested.Digests),
 		"the Wind helper Sky and _ResolveTierForRoute.ts consume equals the typed render; run `Maintain KnowledgeDCE` to regenerate"
 	);

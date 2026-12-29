@@ -47,13 +47,12 @@ fn CollectTree(
 ) {
 	match Tree {
 		syn::UseTree::Path(Path) => {
-			let Next = match Prefix.is_empty() {
+
+			CollectTree(&(match Prefix.is_empty() {
 				true => Path.ident.to_string(),
 
 				false => format!("{}::{}", Prefix, Path.ident),
-			};
-
-			CollectTree(&Next, &Path.tree, Aliases);
+			}), &Path.tree, Aliases);
 		},
 
 		syn::UseTree::Rename(Rename) => {

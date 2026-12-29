@@ -94,11 +94,10 @@ fn EveryCatalogDomainIsRegisteredInCliLedgerAndGate() {
 
 		assert!(!Gate.is_empty(), "{} has an empty gate", Each.ID);
 
-		let Named = GateSource.contains(&format!("\"{Gate}\""))
-			|| DerivationGateSource.contains(&format!("\"{Gate}\""));
 
 		assert!(
-			Named || Validators.contains(Gate),
+			(GateSource.contains(&format!("\"{Gate}\""))
+			|| DerivationGateSource.contains(&format!("\"{Gate}\""))) || Validators.contains(Gate),
 			"{} gate `{Gate}` is neither a named Gate::Fn/Gate::Derivation \
 			 row nor a Validate::Registry validator",
 			Each.ID
@@ -121,13 +120,12 @@ fn EveryCatalogDomainIsRegisteredInCliLedgerAndGate() {
 
 	let Catalog_Meta = Json.get("Catalog").expect("Catalog section");
 
-	let Count = Catalog_Meta
-		.get("DomainCount")
-		.and_then(serde_json::Value::as_u64)
-		.expect("Catalog.DomainCount");
 
 	assert_eq!(
-		Count as usize,
+		Catalog_Meta
+		.get("DomainCount")
+		.and_then(serde_json::Value::as_u64)
+		.expect("Catalog.DomainCount") as usize,
 		Catalog::All().len(),
 		"Validate/Derivations.json Catalog.DomainCount is stale; update it \
 		 with the catalog row"
@@ -170,12 +168,11 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 	for Variant in &Variants {
 		let Name = Variant.as_str();
 
-		let In_Operations = Operation_Names.contains(Name);
 
 		let Is_Non_Operation = Non_Operations.contains(&Name);
 
 		assert!(
-			In_Operations ^ Is_Non_Operation,
+			Operation_Names.contains(Name) ^ Is_Non_Operation,
 			"Codegen verb `{Name}` must be either in \
 			 Codegen::Engine::All::Operations::Const (build + CodegenCheck \
 			 gate) or in the explicit non-operation list"
@@ -265,10 +262,8 @@ fn DedicatedDomainVerbsAreRegisteredInCli() {
 /// Parse the hand-declared `Verb::Enum` from source: `(variant, clap name,
 /// help)`.
 fn Verb_Source_Variants() -> Vec<(String, String, String)> {
-	let Text =
-		include_str!("../../Configuration/Source/Codegen/Engine/Verb.rs");
 
-	let Ast = syn::parse_file(Text).expect("Verb.rs parses");
+	let Ast = syn::parse_file(include_str!("../../Configuration/Source/Codegen/Engine/Verb.rs")).expect("Verb.rs parses");
 
 	let mut Out:Vec<(String, String, String)> = Vec::new();
 
@@ -282,7 +277,6 @@ fn Verb_Source_Variants() -> Vec<(String, String, String)> {
 		}
 
 		for Variant in Enum.variants {
-			let Ident = Variant.ident.to_string();
 
 			let mut Name = String::new();
 
@@ -292,9 +286,8 @@ fn Verb_Source_Variants() -> Vec<(String, String, String)> {
 				if Attr.path().is_ident("value") {
 					let _ = Attr.parse_nested_meta(|Meta| {
 						if Meta.path.is_ident("name") {
-							let Literal:syn::LitStr = Meta.value()?.parse()?;
 
-							Name = Literal.value();
+							Name = { let Eliminated: syn::LitStr = Meta.value()?.parse()?; Eliminated }.value();
 						}
 
 						Ok(())
@@ -314,14 +307,13 @@ fn Verb_Source_Variants() -> Vec<(String, String, String)> {
 				}
 			}
 
-			let Description = Docs
+
+			Out.push((Variant.ident.to_string(), Name, Docs
 				.iter()
 				.map(|Each| Each.trim())
 				.filter(|Each| !Each.is_empty())
 				.collect::<Vec<_>>()
-				.join(" ");
-
-			Out.push((Ident, Name, Description));
+				.join(" ")));
 		}
 	}
 

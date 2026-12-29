@@ -53,14 +53,13 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 		) = &Node.callee
 		{
 			if Callee.name.as_str() == "Resolve" && Node.arguments.len() == 2 {
-				let First = matches!(
+
+				if matches!(
 					&Node.arguments[0],
 
 					Syntactic::TypeScript::Oxc::Ast::ast::Argument::Identifier(Ident)
 						if Ident.name.as_str() == "InstantiationService"
-				);
-
-				if First {
+				) {
 					if let Syntactic::TypeScript::Oxc::Ast::ast::Argument::Identifier(Symbol) =
 						&Node.arguments[1]
 					{

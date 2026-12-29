@@ -5103,7 +5103,8 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 		);
 	}
 
-	let Expected_Owners:Vec<crate::Registry::Ledger::Owner::Struct> = Owners()
+
+	if Ledger.Owners != { let Eliminated: Vec<crate::Registry::Ledger::Owner::Struct> = Owners()
 		.iter()
 		.map(|Row| crate::Registry::Ledger::Owner::Struct {
 			Name:Row.Name.to_string(),
@@ -5116,9 +5117,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 				.map(|Each| (*Each).to_string())
 				.collect(),
 		})
-		.collect();
-
-	if Ledger.Owners != Expected_Owners {
+		.collect(); Eliminated } {
 		Push(
 			&mut Findings,
 			"LedgerSectionDrift",
@@ -5130,8 +5129,8 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 		);
 	}
 
-	let Expected_Findings:Vec<crate::Registry::Ledger::Finding::Struct> =
-		crate::Registry::Findings()
+
+	if Ledger.Findings != { let Eliminated: Vec<crate::Registry::Ledger::Finding::Struct> = crate::Registry::Findings()
 			.iter()
 			.map(|Row| crate::Registry::Ledger::Finding::Struct {
 				ID:Row.ID.to_string(),
@@ -5146,9 +5145,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 					.map(|Each| (*Each).to_string())
 					.collect(),
 			})
-			.collect();
-
-	if Ledger.Findings != Expected_Findings {
+			.collect(); Eliminated } {
 		Push(
 			&mut Findings,
 			"LedgerSectionDrift",
@@ -5160,10 +5157,8 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 		);
 	}
 
-	let Expected_Overlaps:Vec<String> =
-		Overlaps().iter().map(|Each| (*Each).to_string()).collect();
 
-	if Ledger.Overlaps != Expected_Overlaps {
+	if Ledger.Overlaps != { let Eliminated: Vec<String> = Overlaps().iter().map(|Each| (*Each).to_string()).collect(); Eliminated } {
 		Push(
 			&mut Findings,
 			"LedgerSectionDrift",
@@ -5175,10 +5170,8 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 		);
 	}
 
-	let Expected_Splice:Vec<String> =
-		Splice_Allow().iter().map(|Each| (*Each).to_string()).collect();
 
-	if Ledger.SpliceAllow != Expected_Splice {
+	if Ledger.SpliceAllow != { let Eliminated: Vec<String> = Splice_Allow().iter().map(|Each| (*Each).to_string()).collect(); Eliminated } {
 		Push(
 			&mut Findings,
 			"LedgerSectionDrift",
@@ -6017,12 +6010,11 @@ pub fn Validate() -> Vec<Finding> {
 	for Row in Derivations() {
 		let Gate = Row.Ledger.Gate;
 
-		let Named = Gate_Source.contains(&format!("\"{Gate}\""))
-			|| Derivation_Gate_Source.contains(&format!("\"{Gate}\""));
 
 		if !(Seen_Gates.contains(Gate)
 			|| Seen_Validators.contains(Gate)
-			|| Named)
+			|| (Gate_Source.contains(&format!("\"{Gate}\""))
+			|| Derivation_Gate_Source.contains(&format!("\"{Gate}\""))))
 		{
 			Push(
 				&mut Findings,

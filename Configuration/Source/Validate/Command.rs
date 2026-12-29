@@ -55,10 +55,9 @@ pub fn Fn(
 
 	Production:bool,
 ) -> Type<()> {
-	let LandRoot = Root::Fn::Fn()?;
 
 	let Options = crate::Validate::Options::Struct {
-		Root:Some(LandRoot),
+		Root:Some(Root::Fn::Fn()?),
 
 		Strict,
 

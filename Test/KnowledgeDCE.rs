@@ -70,12 +70,11 @@ fn overlays_parse_nested_tiers_and_product_flavor() {
 
 #[test]
 fn pins_and_shim_levels_parse_the_authored_typescript() {
-	let Pins = Parse::Pins(
-		"const S: ReadonlySet<string> = new Set([\n\t\"nativeHost\",\n\t\"window\",\n\t\"dialog\",\n\t\"nativeDialog\",\n]);\nexport default (P: string | null): boolean => P !== null && S.has(P);",
-	);
 
 	assert_eq!(
-		Pins,
+		Parse::Pins(
+		"const S: ReadonlySet<string> = new Set([\n\t\"nativeHost\",\n\t\"window\",\n\t\"dialog\",\n\t\"nativeDialog\",\n]);\nexport default (P: string | null): boolean => P !== null && S.has(P);",
+	),
 		vec![
 			"dialog".to_string(),
 			"nativeDialog".to_string(),
@@ -84,12 +83,11 @@ fn pins_and_shim_levels_parse_the_authored_typescript() {
 		]
 	);
 
-	let Levels = Parse::ShimLevels(
-		"type Type = \"None\" | \"Proxy\" | \"Replace\" | \"Own\" | \"Preempt\";\nexport type { Type as default };",
-	);
 
 	assert_eq!(
-		Levels,
+		Parse::ShimLevels(
+		"type Type = \"None\" | \"Proxy\" | \"Replace\" | \"Own\" | \"Preempt\";\nexport type { Type as default };",
+	),
 		vec![
 			"None".to_string(),
 			"Proxy".to_string(),
@@ -516,12 +514,11 @@ fn stage_keys_change_when_a_decision_changes() {
 	let Invariants =
 		Validate::Fn(&Graph, &Tampered, &Plan_Value, &Ingested.Values, None);
 
-	let Projection = Invariants
+
+	assert!(!Invariants
 		.iter()
 		.find(|Each| Each.ID == "route-projection")
-		.expect("route-projection invariant");
-
-	assert!(!Projection.Ok);
+		.expect("route-projection invariant").Ok);
 }
 
 #[test]

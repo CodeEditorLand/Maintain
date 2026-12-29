@@ -346,7 +346,8 @@ pub fn Feature_Table(Manifest:&toml::Value) -> BTreeMap<String, Vec<String>> {
 		Manifest.get("features").and_then(toml::Value::as_table)
 	{
 		for (Name, Value) in Features {
-			let Items = match Value.as_array() {
+
+			Out.insert(Name.clone(), match Value.as_array() {
 				Some(Array) => {
 					Array
 						.iter()
@@ -356,9 +357,7 @@ pub fn Feature_Table(Manifest:&toml::Value) -> BTreeMap<String, Vec<String>> {
 				},
 
 				None => Vec::new(),
-			};
-
-			Out.insert(Name.clone(), Items);
+			});
 		}
 	}
 
@@ -844,13 +843,12 @@ pub fn Extract_Descriptor_Entries(
 				continue;
 			};
 
-			let Is_Descriptor = Structure
+
+			if !Structure
 				.path
 				.segments
 				.last()
-				.is_some_and(|Segment| Segment.ident == "Descriptor");
-
-			if !Is_Descriptor {
+				.is_some_and(|Segment| Segment.ident == "Descriptor") {
 				continue;
 			}
 
@@ -1269,13 +1267,12 @@ impl<'ast> syn::visit::Visit<'ast> for Handler_Visitor {
 			return;
 		}
 
-		let Is_Handler = Node
+
+		if Node
 			.path
 			.segments
 			.last()
-			.is_some_and(|Segment| Segment.ident == "generate_handler");
-
-		if Is_Handler {
+			.is_some_and(|Segment| Segment.ident == "generate_handler") {
 			self.Found = true;
 
 			self.Entries = Parse_Handler_Tokens(Node.tokens.clone());
@@ -1297,14 +1294,13 @@ pub fn Extract_Generate_Handler(
 
 	match Visitor.Found {
 		true => {
-			let Start_Line = Source
+
+			Ok(Some(Generate_Handler { Entries:Visitor.Entries, Start_Line: Source
 				.find("generate_handler")
 				.map(|Index| {
 					crate::Validate::Repository::Line_At(Source, Index)
 				})
-				.unwrap_or(1);
-
-			Ok(Some(Generate_Handler { Entries:Visitor.Entries, Start_Line }))
+				.unwrap_or(1) }))
 		},
 
 		false => Ok(None),
@@ -1498,9 +1494,8 @@ impl<'ast> syn::visit::Visit<'ast> for Language_Arms_Visitor {
 		match Node {
 			syn::Pat::Lit(Literal) => {
 				if let syn::Lit::Str(Text) = &Literal.lit {
-					let Value = Text.value();
 
-					if let Some(Rest) = Value.strip_prefix("language:") {
+					if let Some(Rest) = Text.value().strip_prefix("language:") {
 						if self.Seen.insert(Rest.to_string()) {
 							self.Arms.push(Rest.to_string());
 						}
@@ -1721,9 +1716,8 @@ pub fn Extract_Define_Table(Source:&str) -> Result<Vec<Define_Row>, String> {
 	);
 
 	if !Parsed.diagnostics.is_empty() {
-		let Messages = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
 
-		return Err(format!("Defines.ts: {}", Messages.join("; ")));
+		return Err(format!("Defines.ts: {}", Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")));
 	}
 
 	let mut Visitor = Define_Table_Visitor { Rows:Vec::new(), Found:false };
@@ -1770,15 +1764,14 @@ impl<'a> Visit<'a> for Env_Visitor {
 		It:&ComputedMemberExpression<'a>,
 	) {
 		if let Some(Start) = Env_Base_Start(&It.object) {
-			let Key = match &It.expression {
+
+			self.Brackets.push((Start, match &It.expression {
 				Expression::StringLiteral(Text) => {
 					Text.value.as_str().map(str::to_string)
 				},
 
 				_ => None,
-			};
-
-			self.Brackets.push((Start, Key));
+			}));
 		}
 
 		walk::walk_computed_member_expression(self, It);
@@ -1968,9 +1961,8 @@ struct Runtime_Ts_Visitor {
 
 impl<'a> Visit<'a> for Runtime_Ts_Visitor {
 	fn visit_import_declaration(&mut self, It:&ImportDeclaration<'a>) {
-		let Source = It.source.value.as_str().unwrap_or("");
 
-		let ID = match Source {
+		let ID = match It.source.value.as_str().unwrap_or("") {
 			"typescript" => Some("typescript import"),
 
 			"@babel/parser" => Some("@babel/parser import"),
@@ -2105,9 +2097,8 @@ impl<'a> Visit<'a> for Tier_Unions_Visitor {
 
 		It:&TSTypeAliasDeclaration<'a>,
 	) {
-		let Name = It.id.name.as_str();
 
-		if let Some(Middle) = Name
+		if let Some(Middle) = It.id.name.as_str()
 			.strip_prefix("Tier")
 			.and_then(|Rest| Rest.strip_suffix("Value"))
 		{
@@ -2152,9 +2143,8 @@ pub fn Extract_Tier_Unions(
 		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Source, "Tier.ts");
 
 	if !Parsed.diagnostics.is_empty() {
-		let Messages = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
 
-		return Err(format!("Tier.ts: {}", Messages.join("; ")));
+		return Err(format!("Tier.ts: {}", Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")));
 	}
 
 	let mut Visitor = Tier_Unions_Visitor { Unions:BTreeMap::new() };
@@ -2201,7 +2191,13 @@ impl<'a> Visit<'a> for Tier_Defaults_Visitor {
 						_ => None,
 					};
 
-					let Type_Name = Call
+
+					if let (
+						Some(Capability),
+						Some(Key),
+						Some(Default),
+						Some(Type_Name),
+					) = (Capability, Key, Default, Call
 						.type_arguments
 						.as_ref()
 						.and_then(|Arguments| Arguments.params.first())
@@ -2224,14 +2220,7 @@ impl<'a> Visit<'a> for Tier_Defaults_Visitor {
 							Name.strip_prefix("Tier")
 								.and_then(|Rest| Rest.strip_suffix("Value"))
 								.map(str::to_string)
-						});
-
-					if let (
-						Some(Capability),
-						Some(Key),
-						Some(Default),
-						Some(Type_Name),
-					) = (Capability, Key, Default, Type_Name)
+						}))
 					{
 						self.Defaults.insert(
 							Capability,
@@ -2256,9 +2245,8 @@ pub fn Extract_Tier_Defaults(
 		Syntactic::TypeScript::Parse::File::Fn(&Allocator, Source, "Tier.ts");
 
 	if !Parsed.diagnostics.is_empty() {
-		let Messages = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
 
-		return Err(format!("Tier.ts: {}", Messages.join("; ")));
+		return Err(format!("Tier.ts: {}", Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")));
 	}
 
 	let mut Visitor = Tier_Defaults_Visitor { Defaults:BTreeMap::new() };
@@ -2296,15 +2284,14 @@ impl<'a> Visit<'a> for Channel_Route_Visitor {
 							_ => None,
 						};
 
-						let Value = match &Property.value {
+
+						if let (Some(Key), Some(Value)) = (Key, match &Property.value {
 							Expression::StringLiteral(Text) => {
 								Text.value.as_str().map(str::to_string)
 							},
 
 							_ => None,
-						};
-
-						if let (Some(Key), Some(Value)) = (Key, Value) {
+						}) {
 							self.Routes.insert(Key, Value);
 						}
 					}
@@ -2329,9 +2316,8 @@ pub fn Extract_Channel_Route_Tier(
 	);
 
 	if !Parsed.diagnostics.is_empty() {
-		let Messages = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
 
-		return Err(format!("ChannelRouteMap.ts: {}", Messages.join("; ")));
+		return Err(format!("ChannelRouteMap.ts: {}", Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")));
 	}
 
 	let mut Visitor = Channel_Route_Visitor { Routes:BTreeMap::new() };
@@ -2467,9 +2453,8 @@ pub fn Extract_Resolve_Flags(Source:&str) -> Result<Resolve_Flags, String> {
 	);
 
 	if !Parsed.diagnostics.is_empty() {
-		let Messages = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
 
-		return Err(format!("Defines.ts: {}", Messages.join("; ")));
+		return Err(format!("Defines.ts: {}", Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")));
 	}
 
 	let mut Visitor = Resolve_Visitor { Flags:Resolve_Flags::default() };
@@ -2547,10 +2532,8 @@ impl<'a> Visit<'a> for Define_Block_Visitor {
 	}
 
 	fn visit_template_literal(&mut self, It:&TemplateLiteral<'a>) {
-		let Raw =
-			It.quasis.first().map(|Each| Each.value.raw.as_str()).unwrap_or("");
 
-		if Raw == "import.meta.env.Tier" {
+		if It.quasis.first().map(|Each| Each.value.raw.as_str()).unwrap_or("") == "import.meta.env.Tier" {
 			if let Some(Expression::Identifier(Ident)) = It.expressions.first()
 			{
 				if Ident.name.as_str() == "Capability" {
@@ -2569,9 +2552,8 @@ struct Define_Block_Finder {
 
 impl<'a> Visit<'a> for Define_Block_Finder {
 	fn visit_object_property(&mut self, It:&ObjectProperty<'a>) {
-		let Is_Define = matches!(&It.key, PropertyKey::StaticIdentifier(Key) if Key.name.as_str() == "define");
 
-		if Is_Define {
+		if matches!(&It.key, PropertyKey::StaticIdentifier(Key) if Key.name.as_str() == "define") {
 			if let Expression::ObjectExpression(Object) = &It.value {
 				if self.Flags.is_none() {
 					let mut Inner = Define_Block_Visitor {
@@ -2603,9 +2585,8 @@ pub fn Extract_Sky_Define_Flags(
 	);
 
 	if !Parsed.diagnostics.is_empty() {
-		let Messages = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
 
-		return Err(format!("astro.config.ts: {}", Messages.join("; ")));
+		return Err(format!("astro.config.ts: {}", Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")));
 	}
 
 	let mut Visitor = Define_Block_Finder { Flags:None };
@@ -2626,7 +2607,10 @@ impl<'a> Visit<'a> for Shim_Fallback_Visitor {
 		It:&Syntactic::TypeScript::Oxc::Ast::ast::LogicalExpression<'a>,
 	) {
 		if It.operator == LogicalOperator::Coalesce {
-			let Left_Ok = match &It.left {
+
+
+
+			if (match &It.left {
 				Expression::ComputedMemberExpression(Computed) => {
 					(Is_Ident(&Computed.object, "BakedRoute")
 						|| Is_Member(&Computed.object, "BakedRoute", "Tiers"))
@@ -2634,9 +2618,7 @@ impl<'a> Visit<'a> for Shim_Fallback_Visitor {
 				},
 
 				_ => false,
-			};
-
-			let Left_Ok = Left_Ok
+			})
 				|| match &It.left {
 					Expression::ComputedMemberExpression(Computed) => {
 						Is_Member(&Computed.object, "BakedRoute", "Tiers")
@@ -2644,11 +2626,7 @@ impl<'a> Visit<'a> for Shim_Fallback_Visitor {
 					},
 
 					_ => false,
-				};
-
-			let Right_Ok = matches!(&It.right, Expression::StringLiteral(Text) if Text.value.as_str() == Some("None"));
-
-			if Left_Ok && Right_Ok {
+				} && matches!(&It.right, Expression::StringLiteral(Text) if Text.value.as_str() == Some("None")) {
 				self.Found = true;
 			}
 		}
@@ -2709,9 +2687,8 @@ pub fn Extract_Sky_Baked_Flags(Source:&str) -> Result<Sky_Baked_Flags, String> {
 	);
 
 	if !Parsed.diagnostics.is_empty() {
-		let Messages = Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed);
 
-		return Err(format!("astro.config.ts: {}", Messages.join("; ")));
+		return Err(format!("astro.config.ts: {}", Syntactic::TypeScript::Parse::Diagnostics::Fn(&Parsed).join("; ")));
 	}
 
 	let mut Visitor = Baked_Visitor { Flags:Sky_Baked_Flags::default() };
@@ -3028,9 +3005,8 @@ struct Tauri_Plugin_Visitor {
 impl<'ast> syn::visit::Visit<'ast> for Tauri_Plugin_Visitor {
 	fn visit_path(&mut self, Node:&'ast syn::Path) {
 		if let Some(First) = Node.segments.first() {
-			let Name = First.ident.to_string();
 
-			if let Some(Rest) = Name.strip_prefix("tauri_plugin_") {
+			if let Some(Rest) = First.ident.to_string().strip_prefix("tauri_plugin_") {
 				self.Plugins
 					.insert(format!("tauri-plugin-{}", Rest.replace('_', "-")));
 			}
@@ -3076,12 +3052,10 @@ fn Collect_Table_Macro_Names(
 							if Group.delimiter()
 								== proc_macro2::Delimiter::Parenthesis
 							{
-								let Inner:Vec<proc_macro2::TokenTree> =
-									Group.stream().into_iter().collect();
 
 								if let Some(proc_macro2::TokenTree::Literal(
 									Literal,
-								)) = Inner.first()
+								)) = { let Eliminated: Vec<proc_macro2::TokenTree> = Group.stream().into_iter().collect(); Eliminated }.first()
 								{
 									let Text = Literal.to_string();
 

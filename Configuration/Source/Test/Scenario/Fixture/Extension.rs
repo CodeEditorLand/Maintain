@@ -250,11 +250,10 @@ fn Copy_Directory(Source:&Path, Destination:&Path) -> Result<(), String> {
 
 		let To = Destination.join(Entry.file_name());
 
-		let Metadata = std::fs::metadata(&From).map_err(|Error| {
-			format!("stat extension entry {}: {Error}", From.display())
-		})?;
 
-		if Metadata.is_dir() {
+		if std::fs::metadata(&From).map_err(|Error| {
+			format!("stat extension entry {}: {Error}", From.display())
+		})?.is_dir() {
 			Hosted::File::Ensure::Fn(&To)?;
 
 			Copy_Directory(&From, &To)?;

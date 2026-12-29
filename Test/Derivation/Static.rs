@@ -209,9 +209,8 @@ fn Resolve_ID(
 						}
 					}
 
-					let Candidate = Base.join("/");
 
-					By_Path.get(&(Candidate, Name.clone())).cloned().or_else(
+					By_Path.get(&(Base.join("/"), Name.clone())).cloned().or_else(
 						|| All.get(&(Module.clone(), Name.clone())).cloned(),
 					)
 				},
@@ -242,13 +241,12 @@ fn Every_Maintain_Domain_Is_Registered() {
 		let Text = std::fs::read_to_string(File)
 			.unwrap_or_else(|Why| panic!("{}: {Why}", File.display()));
 
-		let Stem = File
+
+		Texts.push((File
 			.file_stem()
 			.and_then(|Each| Each.to_str())
 			.unwrap_or_default()
-			.to_string();
-
-		Texts.push((Stem, File.clone(), Text));
+			.to_string(), File.clone(), Text));
 	}
 
 	let mut All_Consts:BTreeMap<(String, String), String> = BTreeMap::new();
@@ -263,10 +261,8 @@ fn Every_Maintain_Domain_Is_Registered() {
 	let mut By_Path:BTreeMap<(String, String), String> = BTreeMap::new();
 
 	for (_, File, Text) in &Texts {
-		let Key =
-			Relative(&Source, File).trim_end_matches(".rs").replace('\\', "/");
 
-		Collect_Consts(&Key, Text, &mut By_Path);
+		Collect_Consts(&Relative(&Source, File).trim_end_matches(".rs").replace('\\', "/"), Text, &mut By_Path);
 	}
 
 	let Registered:BTreeSet<String> =
@@ -313,30 +309,26 @@ fn Every_Maintain_Domain_Is_Registered() {
 				continue;
 			};
 
-			let Last = Trait
+
+			if !Trait
 				.0
 				.segments
 				.last()
 				.map(|Each| Each.ident.to_string())
-				.unwrap_or_default();
-
-			if !Last.contains("Domain") {
+				.unwrap_or_default().contains("Domain") {
 				continue;
 			}
 
-			let Has_ID = Impl.items.iter().any(
+
+
+
+			if !(Impl.items.iter().any(
 				|Each| matches!(Each, syn::ImplItem::Const(Const) if Const.ident == "ID"),
-			);
-
-			let Has_Version = Impl.items.iter().any(|Each| {
+			) && Impl.items.iter().any(|Each| {
 				matches!(Each, syn::ImplItem::Const(Const) if Const.ident == "VERSION")
-			});
-
-			let Has_Fingerprint = Impl.items.iter().any(|Each| {
+			}) && Impl.items.iter().any(|Each| {
 				matches!(Each, syn::ImplItem::Fn(Fn) if Fn.sig.ident == "Fingerprint")
-			});
-
-			if !(Has_ID && Has_Version && Has_Fingerprint) {
+			})) {
 				continue;
 			}
 

@@ -2,32 +2,29 @@ use super::Fill;
 
 #[test]
 fn Fn_Replaces_Every_Known_Slot() {
-	let Filled = Fill(
+
+	assert_eq!(Fill(
 		"head __LAND_TEMPLATE_A__ mid __LAND_TEMPLATE_B__ tail",
 		&[("A", "one"), ("B", "two")],
-	);
-
-	assert_eq!(Filled, "head one mid two tail");
+	), "head one mid two tail");
 }
 
 #[test]
 fn Fn_Does_Not_Rescan_Inserted_Values() {
-	let Filled = Fill(
+
+	assert_eq!(Fill(
 		"__LAND_TEMPLATE_A____LAND_TEMPLATE_B__",
 		&[("A", "__LAND_TEMPLATE_B__"), ("B", "changed")],
-	);
-
-	assert_eq!(Filled, "__LAND_TEMPLATE_B__changed");
+	), "__LAND_TEMPLATE_B__changed");
 }
 
 #[test]
 fn Fn_Keeps_Unknown_Slots_Verbatim() {
-	let Filled = Fill(
+
+	assert_eq!(Fill(
 		"__LAND_TEMPLATE_A__ __LAND_TEMPLATE_MISSING__",
 		&[("A", "value")],
-	);
-
-	assert_eq!(Filled, "value __LAND_TEMPLATE_MISSING__");
+	), "value __LAND_TEMPLATE_MISSING__");
 }
 
 #[test]

@@ -158,7 +158,10 @@ fn Canonical_Certificate_Serialization_Is_Stable() {
 		&Text[..Text.len().min(240)]
 	);
 
-	let Fields = [
+
+	let mut At = 0usize;
+
+	for Field in [
 		"\"Schema\"",
 		"\"Machine\"",
 		"\"Domain\"",
@@ -175,11 +178,7 @@ fn Canonical_Certificate_Serialization_Is_Stable() {
 		"\"Regen\"",
 		"\"Policy\"",
 		"\"Metadata\"",
-	];
-
-	let mut At = 0usize;
-
-	for Field in Fields {
+	] {
 		let Found = Text[At..]
 			.find(&format!("\n  {Field}:"))
 			.unwrap_or_else(|| panic!("field {Field} missing or out of order"));
@@ -375,7 +374,10 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 fn Committed_Domain_Certificates_Share_One_Schema() {
 	let Root = Repo_Root();
 
-	let Cases = [
+
+	let mut Domains:Vec<String> = Vec::new();
+
+	for (Relative, Domain, Generator) in [
 		(
 			"Element/Mountain/Configuration/Generated/Fact/Keys.certificate.json",
 			"Maintain.FactKeys",
@@ -391,11 +393,7 @@ fn Committed_Domain_Certificates_Share_One_Schema() {
 			"tools.tauri-surface",
 			"Maintain Tools TauriSurface",
 		),
-	];
-
-	let mut Domains:Vec<String> = Vec::new();
-
-	for (Relative, Domain, Generator) in Cases {
+	] {
 		let Cert = Hosted::Certificate::Read(&Root, Relative)
 			.unwrap_or_else(|Why| panic!("{Relative}: {Why}"));
 
@@ -498,9 +496,8 @@ impl Domain for Upper {
 	}
 
 	fn Derive(_Input:&(), Context:&Context<'_>) -> Result<String, Error> {
-		let Leaf_Outcome = Context.Derive::<Leaf>(&())?;
 
-		Ok(format!("{}:upper", Leaf_Outcome.Value))
+		Ok(format!("{}:upper", Context.Derive::<Leaf>(&())?.Value))
 	}
 
 	fn Provenance(_Input:&(), Output:&String, Certificate:&mut Certificate) {
@@ -562,10 +559,8 @@ fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
 	let Text = Hosted::Certificate::JSON(&Upper_Outcome.Certificate)
 		.expect("engine certificate serialises");
 
-	let Parsed =
-		Hosted::Certificate::Parse(&Text).expect("engine certificate parses");
 
-	assert_eq!(Parsed, Upper_Outcome.Certificate);
+	assert_eq!(Hosted::Certificate::Parse(&Text).expect("engine certificate parses"), Upper_Outcome.Certificate);
 
 	let Root = Repo_Root();
 

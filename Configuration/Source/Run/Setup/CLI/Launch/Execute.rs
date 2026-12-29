@@ -67,12 +67,11 @@ pub(crate) fn Fn(
 	// falls back to the localhost plugin (no `devUrl`) resolves the embedded
 	// `frontendDist` and resource map instead of an empty asset map.
 	if IsDebug {
-		let Extra = crate::Build::Driver::CLI::Stage::Prepare_Tauri_Dev::Fn(
+
+		CommandArgs.extend(crate::Build::Driver::CLI::Stage::Prepare_Tauri_Dev::Fn(
 			&LandRoot,
 			&EnvironmentVariables,
-		)?;
-
-		CommandArgs.extend(Extra);
+		)?);
 	}
 
 	// `pnpm tauri dev` reads `--features` from the command line, not the

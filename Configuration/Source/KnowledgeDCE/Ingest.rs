@@ -129,9 +129,8 @@ fn Parse_Facts(Raw:&BTreeMap<String, String>) -> Result<Facts, String> {
 		Out.Services = Rows.len();
 
 		for Row in Rows {
-			let Side = Fact_String(Row.get("Side"));
 
-			*Out.ServicesBySide.entry(Side).or_insert(0) += 1;
+			*Out.ServicesBySide.entry(Fact_String(Row.get("Side"))).or_insert(0) += 1;
 
 			Out.ServiceIDs.push(Fact_String(Row.get("ID")));
 		}
@@ -144,12 +143,11 @@ fn Parse_Facts(Raw:&BTreeMap<String, String>) -> Result<Facts, String> {
 		("channels", &mut Out.Channels),
 		("commands", &mut Out.Commands),
 	] {
-		let Parsed:Value = serde_json::from_str(
+
+		*Target = Fact_Length(&{ let Eliminated: Value = serde_json::from_str(
 			Raw.get(Name).map(String::as_str).unwrap_or("null"),
 		)
-		.map_err(|Cause| format!("{FactsDirectory}/{Name}.json: {Cause}"))?;
-
-		*Target = Fact_Length(&Parsed);
+		.map_err(|Cause| format!("{FactsDirectory}/{Name}.json: {Cause}"))?; Eliminated });
 	}
 
 	Ok(Out)
@@ -176,7 +174,8 @@ fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
 				)
 			})?;
 
-		let Meta = serde_json::json!({
+
+		return serde_json::to_string(&serde_json::json!({
 			"matched": Row
 				.Matched
 				.iter()
@@ -184,13 +183,13 @@ fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
 				.collect::<Vec<_>>(),
 			"scanned": Row.Scanned,
 			"skipped": Row.Skipped,
-		});
-
-		return serde_json::to_string(&Meta)
+		}))
 			.map_err(|Cause| format!("Rest fact scan coverage: {Cause}"));
 	}
 
-	let Rows:Result<Vec<Value>, String> = match Name {
+
+
+	serde_json::to_string(&{ let Eliminated: Result<Vec<Value>, String> = match Name {
 		"services" => Store::Contract::Service::JSON_Rows(&Store),
 
 		"consumers" => Store::Projection::Consumer::JSON_Rows(&Store),
@@ -204,13 +203,9 @@ fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
 				"{FactsDirectory}/{Other}.json: unknown Rest fact table"
 			));
 		},
-	};
-
-	let Rows = Rows.map_err(|Cause| {
+	}; Eliminated }.map_err(|Cause| {
 		format!("Rest fact table {Name} in {}: {Cause}", Store.display())
-	})?;
-
-	serde_json::to_string(&Rows)
+	})?)
 		.map_err(|Cause| format!("Rest fact table {Name}: {Cause}"))
 }
 
@@ -393,9 +388,8 @@ pub fn Digests_Only(Root:&Path) -> Result<BTreeMap<String, String>, String> {
 
 	if let Ok(Entries) = std::fs::read_dir(&Env_Directory) {
 		for Entry in Entries.flatten() {
-			let Name = Entry.file_name().to_string_lossy().to_string();
 
-			if let Some(Stem) = Name.strip_suffix(".toml") {
+			if let Some(Stem) = Entry.file_name().to_string_lossy().to_string().strip_suffix(".toml") {
 				Env_Names.push(Stem.to_string());
 			}
 		}
@@ -464,9 +458,8 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	if let Ok(Entries) = std::fs::read_dir(&Env_Directory) {
 		for Entry in Entries.flatten() {
-			let Name = Entry.file_name().to_string_lossy().to_string();
 
-			if let Some(Stem) = Name.strip_suffix(".toml") {
+			if let Some(Stem) = Entry.file_name().to_string_lossy().to_string().strip_suffix(".toml") {
 				Env_Names.push(Stem.to_string());
 			}
 		}
@@ -526,7 +519,8 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 		Raw.get(OverlaysSource).map(String::as_str).unwrap_or(""),
 	);
 
-	let Values = Values {
+
+	Ok(Ingested { Values: Values {
 		ProfileDescriptors:Profile_Descriptors(),
 
 		ProfileEnvs:Env_Raw
@@ -560,7 +554,5 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 		DefineTable:Define_Rows(),
 
 		Facts:Parse_Facts(&Fact_Raw)?,
-	};
-
-	Ok(Ingested { Values, Digests })
+	}, Digests })
 }

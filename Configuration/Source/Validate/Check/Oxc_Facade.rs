@@ -118,9 +118,8 @@ fn Is_Test_File(Name:&str) -> bool {
 /// and may need a direct OXC dependency when a facade build-dependency is not
 /// wanted.
 fn Is_Allowed_Build_Script(Relative:&str) -> bool {
-	let Name = Relative.rsplit('/').next().unwrap_or(Relative);
 
-	Name == "build.rs" || Relative.contains("/Configuration/Build/")
+	Relative.rsplit('/').next().unwrap_or(Relative) == "build.rs" || Relative.contains("/Configuration/Build/")
 }
 
 fn Scope_Of(Relative:&str) -> &'static str {
@@ -128,9 +127,8 @@ fn Scope_Of(Relative:&str) -> &'static str {
 
 	let First = Parts.next().unwrap_or("");
 
-	let Second = Parts.next().unwrap_or("");
 
-	match (First, Second) {
+	match (First, Parts.next().unwrap_or("")) {
 		("Element", "Rest") => "Element/Rest",
 
 		("Element", "Water") => "Element/Water",
@@ -248,9 +246,8 @@ pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
 			continue;
 		}
 
-		let Is_Use = Use_Regex.is_match(Line) || Extern_Regex.is_match(Line);
 
-		if Is_Use {
+		if Use_Regex.is_match(Line) || Extern_Regex.is_match(Line) {
 			Counts.Direct_Import_Lines += 1;
 
 			File_Has_Direct = true;
@@ -298,10 +295,8 @@ pub fn Scan_Text(Relative:&str, Text:&str, Counts:&mut Counts) {
 			Counts.Direct_Samples.push(Relative.to_string());
 		}
 
-		let Entry =
-			Counts.Scopes.entry(Scope_Of(Relative).to_string()).or_insert(0);
 
-		*Entry += 1;
+		*Counts.Scopes.entry(Scope_Of(Relative).to_string()).or_insert(0) += 1;
 	}
 
 	if File_Has_Ast_Visit {

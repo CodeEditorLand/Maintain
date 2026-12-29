@@ -212,21 +212,19 @@ fn Compact(
 	let mut BySides:Vec<(String, Value)> = Vec::new();
 
 	for SideKey in &SideKeys {
-		let Sides:Vec<String> = match SideKey.is_empty() {
+
+		let Profile = crate::ServiceGraph::Profile::Struct {
+			ReachableSides:{ let Eliminated: Vec<String> = match SideKey.is_empty() {
 			true => Vec::new(),
 
 			false => SideKey.split('+').map(str::to_string).collect(),
-		};
-
-		let Profile = crate::ServiceGraph::Profile::Struct {
-			ReachableSides:Sides,
+		}; Eliminated },
 			..Default::default()
 		};
 
-		let Reach =
-			crate::ServiceGraph::ProfileReachability::Fn(Validation, &Profile);
 
-		let Candidates:Vec<Value> = Reach
+
+		BySides.push((SideKey.clone(), Value::Array({ let Eliminated: Vec<Value> = crate::ServiceGraph::ProfileReachability::Fn(Validation, &Profile)
 			.pruneCandidates
 			.iter()
 			.map(|Each| {
@@ -236,9 +234,7 @@ fn Compact(
 					("side", Text(&Each.side)),
 				])
 			})
-			.collect();
-
-		BySides.push((SideKey.clone(), Value::Array(Candidates)));
+			.collect(); Eliminated })));
 	}
 
 	let BySidesValue = Object(

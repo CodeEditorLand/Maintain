@@ -190,9 +190,8 @@ impl Owned {
 		{
 			use std::os::windows::process::CommandExt;
 
-			const CREATE_NO_WINDOW:u32 = 0x0800_0000;
 
-			Command.creation_flags(CREATE_NO_WINDOW);
+			Command.creation_flags({ let Eliminated: u32 = 0x0800_0000; Eliminated });
 		}
 
 		let mut Child = Command.spawn().map_err(|Error| {

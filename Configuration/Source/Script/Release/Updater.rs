@@ -273,14 +273,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			fs::create_dir_all(Parent)?;
 		}
 
-		let Text =
-			serde_json::to_string_pretty(&Manifest).map_err(|Cause| {
+
+		fs::write(&ManifestPath, Hosted::Line::End::Fn(&serde_json::to_string_pretty(&Manifest).map_err(|Cause| {
 				Enum::Refused(format!(
 					"updater manifest could not be serialized: {Cause}"
 				))
-			})?;
-
-		fs::write(&ManifestPath, Hosted::Line::End::Fn(&Text))?;
+			})?))?;
 	}
 
 	match std::env::var("LAND_UPDATER_PUBLISH_DIR")

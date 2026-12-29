@@ -70,7 +70,8 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 						) = &Node.right
 						{
 							for Property in &Object.properties {
-								let Key = match Property {
+
+								if let Some(Key) = match Property {
 									Syntactic::TypeScript::Oxc::Ast::ast::ObjectPropertyKind::ObjectProperty(
 										Property,
 									) => Some(&Property.key),
@@ -89,9 +90,7 @@ impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'a> {
 									},
 
 									_ => None,
-								};
-
-								if let Some(Key) = Key {
+								} {
 									if let Some(Name) = PropertyName(Key) {
 										if self.Seen.insert(Name.clone()) {
 											self.Keys.push(Name);
