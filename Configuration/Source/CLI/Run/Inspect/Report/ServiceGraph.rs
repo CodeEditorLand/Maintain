@@ -28,7 +28,7 @@ pub fn Fn(
 	let LandRoot = match Root {
 		Some(Root) => {
 			dunce::canonicalize(&Root)
-				.map_err(crate::Runtime::Error::Enum::IO)?
+				.map_err(::Generator::Runtime::Error::Enum::IO)?
 		},
 
 		None => Root::Fn::Fn()?,
@@ -37,7 +37,7 @@ pub fn Fn(
 	// `ServiceGraph` is a read-only report/check: verify facts and refuse stale
 	// ones with the regeneration instruction; never write or run Rest here.
 	crate::Facts::Ensure::Check(&LandRoot)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Options = crate::ServiceGraph::Options::Struct {
 		Witness:!NoWitness,
@@ -46,7 +46,7 @@ pub fn Fn(
 	};
 
 	let Result = crate::ServiceGraph::Validate::Fn(&LandRoot, &Options)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Errors:Vec<&crate::ServiceGraph::Model::Finding> = Result
 		.Findings
@@ -64,13 +64,13 @@ pub fn Fn(
 		crate::ServiceGraph::Report::JSON::Fn(&Result, &Disabled, &Sides);
 
 	let Rendered = serde_json::to_string_pretty(&Report).map_err(|Why| {
-		crate::Runtime::Error::Enum::Refused(format!("report: {Why}"))
+		::Generator::Runtime::Error::Enum::Refused(format!("report: {Why}"))
 	})?;
 
 	if let Some(Out) = &Out {
 		Hosted::File::WriteChanged::Fn(Out, &format!("{Rendered}\n"))
 			.map_err(|Cause| {
-				crate::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
+				::Generator::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
 			})?;
 	}
 
@@ -215,7 +215,7 @@ pub fn Fn(
 		true => Ok(()),
 
 		false => {
-			Err(crate::Runtime::Error::Enum::Refused(format!(
+			Err(::Generator::Runtime::Error::Enum::Refused(format!(
 				"service graph: {} error(s), {} warning(s)",
 				Errors.len(),
 				Warnings.len()
@@ -224,4 +224,5 @@ pub fn Fn(
 	}
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

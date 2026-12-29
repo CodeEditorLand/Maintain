@@ -29,4 +29,4 @@ pub fn Fn(Argument:crate::CLI::Eliminate::Struct) -> Type<()> {
 	})
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

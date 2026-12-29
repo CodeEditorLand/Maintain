@@ -86,7 +86,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Projection = match Places.first() {
 		Some(First) => {
-			crate::Codegen::Output::Eliminated::Fn::Fn(
+			::Generator::Codegen::Output::Eliminated::Fn::Fn(
 				First,
 				&Rendered,
 				super::Constants::Producer::Const,
@@ -115,7 +115,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				None => true,
 			}) || Places.iter().try_fold(false, |Any, Each| {
 				Ok::<bool, Enum>(
-					Any || crate::Codegen::Engine::Emit::Write::Fn(
+					Any || ::Generator::Codegen::Engine::Emit::Write::Fn(
 						Each,
 						&Rendered,
 						super::Constants::Producer::Const,
@@ -174,7 +174,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			])?;
 
 			for Each in &Places {
-				crate::Codegen::Engine::Emit::Write::Fn(
+				::Generator::Codegen::Engine::Emit::Write::Fn(
 					Each,
 					&Rendered,
 					super::Constants::Producer::Const,
@@ -209,5 +209,5 @@ use crate::Knowledge::Export;
 use crate::Knowledge::ReadOnly;
 use crate::Knowledge::Record;
 use crate::Knowledge::Scope;
-use crate::Runtime::Error::Enum;
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;

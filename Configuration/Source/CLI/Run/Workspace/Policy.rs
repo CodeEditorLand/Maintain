@@ -17,4 +17,4 @@ pub fn Fn() -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

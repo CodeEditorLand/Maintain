@@ -21,7 +21,7 @@ pub(crate) fn Fn(
 	let Artefact = crate::Codegen::Sync::Registry::Route::Fn::Fn(&LandRoot)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
-	if crate::Codegen::Engine::Emit::Write::Fn(
+	if ::Generator::Codegen::Engine::Emit::Write::Fn(
 		&Artefact.Path,
 		&Artefact.Text,
 		"Maintain Codegen Sync",

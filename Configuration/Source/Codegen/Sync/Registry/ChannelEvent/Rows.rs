@@ -101,8 +101,8 @@ pub fn Fn(LandRoot:&Path, Emitted:&[ChannelRow::Struct]) -> Type<Vec<Row>> {
 
 use std::path::Path;
 use ::Derive::SkyChannel::Project::Channel as ChannelRow;
-use crate::Runtime::Error::Enum;
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;
 use super::{
 	Bindings,
 	Constants::{ChannelMacro, ChannelSource, SkyEventSource},

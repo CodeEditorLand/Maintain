@@ -29,4 +29,5 @@ pub fn Fn(DryRun:bool, Check:bool, Out:Option<std::path::PathBuf>) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

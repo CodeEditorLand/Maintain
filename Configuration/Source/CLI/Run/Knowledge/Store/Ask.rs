@@ -38,7 +38,7 @@ pub fn Fn(
 			(Some(Element), Some(Kind)) => (Element, Kind),
 
 			_ => {
-				return Err(crate::Runtime::Error::Enum::Refused(
+				return Err(::Generator::Runtime::Error::Enum::Refused(
 					"--Digest names one artefact: pass --Element \
 						 and --Kind"
 						.to_string(),
@@ -53,7 +53,7 @@ pub fn Fn(
 				Element,
 				Kind,
 			)
-			.map_err(crate::Runtime::Error::Enum::Knowledge)?
+			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?
 			.Digest
 		);
 
@@ -64,7 +64,7 @@ pub fn Fn(
 		std::path::Path::new(&Store),
 		Element.as_deref(),
 	)
-	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+	.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	let Artefacts:Vec<_> = Artefacts
 		.into_iter()
@@ -89,4 +89,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

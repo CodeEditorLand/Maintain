@@ -59,4 +59,5 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

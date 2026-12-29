@@ -2776,7 +2776,7 @@ pub fn Run_Legacy(
 	BuildArgs:&[String],
 
 	Request:&crate::Build::Package::Stage::Request,
-) -> Option<crate::Runtime::Error::Result::Type<()>> {
+) -> Option<::Generator::Runtime::Error::Result::Type<()>> {
 	if tokio::runtime::Handle::try_current().is_ok() {
 		return None;
 	}
@@ -2800,7 +2800,7 @@ pub fn Run_Legacy(
 		Ok(Stages) => Stages,
 
 		Err(Why) => {
-			return Some(Err(crate::Runtime::Error::Enum::Refused(format!(
+			return Some(Err(::Generator::Runtime::Error::Enum::Refused(format!(
 				"build order: {Why}"
 			))));
 		},
@@ -2841,7 +2841,7 @@ pub fn Run_Legacy(
 
 	let Request = Request.clone();
 
-	let Slot:Arc<Mutex<Option<crate::Runtime::Error::Enum>>> =
+	let Slot:Arc<Mutex<Option<::Generator::Runtime::Error::Enum>>> =
 		Arc::new(Mutex::new(None));
 
 	let Slot_For_Runner = Arc::clone(&Slot);
@@ -2943,7 +2943,7 @@ pub fn Run_Legacy(
 				Slot.lock().unwrap_or_else(|Each| Each.into_inner()).take();
 
 			Some(Err(Stored.unwrap_or_else(|| {
-				crate::Runtime::Error::Enum::Refused(Why.Message)
+				::Generator::Runtime::Error::Enum::Refused(Why.Message)
 			})))
 		},
 	}

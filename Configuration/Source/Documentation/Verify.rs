@@ -72,7 +72,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
 	let Checked = crate::Runtime::Pool::Ordered::Fn::Fn(
 		Targets,
 		|Target:&Scope::Struct| {
-			Ok::<Result<(), String>, crate::Runtime::Error::Enum>(
+			Ok::<Result<(), String>, ::Generator::Runtime::Error::Enum>(
 				crate::Documentation::Verify::Check::Fn(
 					Target, &Active, &Wanted,
 				),

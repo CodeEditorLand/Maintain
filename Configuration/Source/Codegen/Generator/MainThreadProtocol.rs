@@ -115,12 +115,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Render(LandRoot, &Facts, &Policy::Authored, &Source_Digest)
 			.map_err(Enum::Manifest)?;
 
-	let Text = crate::Codegen::Engine::Table::Validate::Fn(
+	let Text = ::Generator::Codegen::Engine::Table::Validate::Fn(
 		"MainThreadProtocol",
 		&Rendered,
 	)?;
 
-	let Emitted = crate::Codegen::Engine::Emit::Write::Fn(
+	let Emitted = ::Generator::Codegen::Engine::Emit::Write::Fn(
 		&LandRoot.join(Constants::Target),
 		&Text,
 		Constants::Producer,
@@ -3309,4 +3309,4 @@ use std::{
 use serde::Serialize;
 use serde_json::{Map, Value, json};
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

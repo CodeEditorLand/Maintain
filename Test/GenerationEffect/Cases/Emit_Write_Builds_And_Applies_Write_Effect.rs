@@ -34,6 +34,6 @@ fn Fn() {
 	);
 }
 
-use LibraryMaintain::Codegen::Engine::Emit;
+use ::Generator::Codegen::Engine::Emit;
 
 use crate::Support::Scratch::Struct as Scratch;

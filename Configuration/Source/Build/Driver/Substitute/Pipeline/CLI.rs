@@ -15,7 +15,7 @@ pub fn Fn(
 	Service:&str,
 
 	DryRun:bool,
-) -> crate::Runtime::Error::Result::Type<()> {
+) -> ::Generator::Runtime::Error::Result::Type<()> {
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -26,14 +26,14 @@ pub fn Fn(
 		.into_iter()
 		.find(|Each| Each.ID == "Procedure/Substitute")
 		.ok_or_else(|| {
-			crate::Runtime::Error::Enum::Refused(String::from(
+			::Generator::Runtime::Error::Enum::Refused(String::from(
 				"substitute plan refused: port `Procedure/Substitute` is not \
 				 declared",
 			))
 		})?;
 
 	let Plan = Store::Workflow::Procedure::Plan::Fn(&Port, &Profile, Service)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	if DryRun {
 		println!(
@@ -62,7 +62,7 @@ pub fn Fn(
 		Store::Contract::Service::Read,
 	)
 	.map_err(|Cause| {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"substitute {Service}: services unreadable: {Cause}"
 		))
 	})?;
@@ -73,7 +73,7 @@ pub fn Fn(
 			.find(|Each| format!("{}@{}", Each.ID, Each.Module) == Service),
 		Row,
 		{
-			return Err(crate::Runtime::Error::Enum::Refused(format!(
+			return Err(::Generator::Runtime::Error::Enum::Refused(format!(
 				"substitute {Service}: service is not declared in the store"
 			)));
 		}
@@ -81,7 +81,7 @@ pub fn Fn(
 
 	let Boundaries =
 		Store::Interface::Boundary::Read(&Knowledge).map_err(|Cause| {
-			crate::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::Enum::Refused(format!(
 				"substitute {Service}: boundaries unreadable: {Cause}"
 			))
 		})?;
@@ -98,7 +98,7 @@ pub fn Fn(
 		Store::Projection::Consumer::Read,
 	)
 	.map_err(|Cause| {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"substitute {Service}: consumers unreadable: {Cause}"
 		))
 	})?;

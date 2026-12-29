@@ -73,14 +73,14 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 	// Reject producer/stage cycles and new unowned generated inputs before any
 	// facts refresh or generated artifact is emitted.
 	let Order = crate::Build::Order::Check(LandRoot)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	// Every mirror below is derived from the tree; the Rest fact snapshot it
 	// reads must be current first (auto-regenerated when stale). `Auto_Gated`
 	// is `Auto` unless the opt-in `Reactor` feature + `LAND_REACTOR_FACTS`
 	// route the ensure through `Facts::Proactor::Ensure_Sync`.
 	crate::Facts::Ensure::Auto_Gated(LandRoot)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Changed = crate::Codegen::Engine::All::Fn::Fn(LandRoot, false)?;
 
@@ -129,7 +129,7 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 	// derived store (`Target/Knowledge.redb`) after the artifacts are emitted,
 	// so consumers read the typed rows the same build just derived.
 	crate::StateAuthority::Publish(LandRoot).map_err(|Why| {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"Maintain.StateAuthority: {Why}"
 		))
 	})?;
@@ -138,7 +138,7 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 	// redb derived store so cross-Element consumers (Exchange Generation) read
 	// the same rows this build derived and validated.
 	crate::Registry::Projection::Publish(LandRoot).map_err(|Why| {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"Maintain.Registry: {Why}"
 		))
 	})?;
@@ -146,7 +146,7 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 	// Static reachability: fail before the gate when this hook stops reaching
 	// a registered generator, catalog domain, gate row or validator.
 	crate::Build::Driver::Integrality::Fn(LandRoot)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	// The shared gate harness runs before packaging: codegen freshness (dry
 	// run), the generation ledger and provenance checks, template/profile
@@ -161,7 +161,7 @@ pub fn Fn(LandRoot:&Path) -> Type<()> {
 	}
 
 	if !Failed.is_empty() {
-		return Err(crate::Runtime::Error::Enum::Refused(format!(
+		return Err(::Generator::Runtime::Error::Enum::Refused(format!(
 			"build gate failed: {}",
 			Failed.join("; ")
 		)));
@@ -185,7 +185,7 @@ fn Emit_Entry(
 	LandRoot:&Path,
 ) -> Type<()> {
 	let Emitted = (Entry.Emit)(Machine, LandRoot).map_err(|Why| {
-		crate::Runtime::Error::Enum::Refused(format!("{}: {Why}", Entry.ID))
+		::Generator::Runtime::Error::Enum::Refused(format!("{}: {Why}", Entry.ID))
 	})?;
 
 	for Each in Emitted {
@@ -199,4 +199,4 @@ fn Emit_Entry(
 
 use std::path::Path;
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

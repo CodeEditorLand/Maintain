@@ -1,0 +1,50 @@
+//! # Generator: the shared generator support leaf of Maintain
+//!
+//! ## Contract
+//!
+//! - Declares the support modules every Maintain generator writes through:
+//!   `Runtime::Error` (the one error enum and `Result::Type`),
+//!   `Codegen::Engine::{Emit, Show, Table}`, `Codegen::Output::Eliminated`
+//!   and `TypeCheck`.
+//! - `MUST` keep every support module reachable from `Maintain` through the
+//!   external crate path (`::Generator::<Path>`); Maintain owns dispatch,
+//!   registry rows, CLI verbs, gates and the generator bodies.
+//! - `MUST NOT` depend on `Maintain`; this crate sits below Maintain so a
+//!   change to a Maintain generator, validator or driver never recompiles the
+//!   shared error, write-stage and TypeScript-template support, and a change
+//!   to one support module recompiles only this crate and its dependents.
+//! - `Lexeme` registers the local `M!` lexeme name against the shared Factory
+//!   lexicon; it owns no shape.
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: crate root; each module owns its own contract.
+//! - Does not own dispatch, registry rows, CLI verbs, gates or the generator
+//!   bodies; `Maintain` keeps those owners.
+
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
+
+#[macro_use]
+pub mod Lexeme;
+
+pub mod Codegen;
+
+pub mod Runtime;
+
+pub mod TypeCheck;

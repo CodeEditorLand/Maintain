@@ -34,6 +34,6 @@ fn Fn() {
 	assert!(!Empty.exists(), "the empty dry run does not create the file");
 }
 
-use LibraryMaintain::Codegen::Engine::Emit;
+use ::Generator::Codegen::Engine::Emit;
 
 use crate::Support::{Scratch::Struct as Scratch, Write_At::Fn as Write_At};

@@ -11,4 +11,4 @@ pub fn Fn(Value:&serde_json::Value) -> Type<String> {
 		.map_err(|Cause| Enum::Manifest(Cause.to_string()))
 }
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

@@ -176,7 +176,7 @@ pub fn Fn(Rows:&[Route]) -> Type<String> {
 
 	Out.push_str("] as const;\n");
 
-	crate::Codegen::Engine::Table::Validate::Fn("ReverseAdapters", &Out)
+	::Generator::Codegen::Engine::Table::Validate::Fn("ReverseAdapters", &Out)
 }
 
 use crate::{

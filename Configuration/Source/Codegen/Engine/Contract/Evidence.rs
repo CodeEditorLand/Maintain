@@ -51,4 +51,4 @@ use Identity::Digest;
 use ::Derive::IPC::Project::Operation::Struct as Operation;
 use crate::Knowledge::Export;
 use crate::Knowledge::Record;
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

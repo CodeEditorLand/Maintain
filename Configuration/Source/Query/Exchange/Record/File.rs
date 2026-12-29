@@ -26,5 +26,5 @@ use std::path::{Path, PathBuf};
 
 use Identity::Digest;
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;
 use super::super::Contract::Error::Fn as Error;

@@ -16,7 +16,7 @@ pub fn Fn(Path:std::path::PathBuf, All:bool) -> Type<()> {
 
 	if All {
 		let Rows = Factory::Declaration::All::Fn(&Text)
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		crate::Runtime::Report::Line::Fn(
 			Evidential::Record::Word::Enum::Enum::Kind,
@@ -34,7 +34,7 @@ pub fn Fn(Path:std::path::PathBuf, All:bool) -> Type<()> {
 	}
 
 	let Errors = Factory::Declaration::Errors::Fn(&Text)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
@@ -51,4 +51,4 @@ pub fn Fn(Path:std::path::PathBuf, All:bool) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

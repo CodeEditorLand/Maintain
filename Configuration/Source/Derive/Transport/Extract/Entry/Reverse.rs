@@ -24,4 +24,4 @@ pub fn Fn(
 }
 
 use std::path::Path;
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

@@ -41,4 +41,4 @@ pub fn Fn(Argument:crate::CLI::Build::Argument::Struct) -> Type<()> {
 	Outcome
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

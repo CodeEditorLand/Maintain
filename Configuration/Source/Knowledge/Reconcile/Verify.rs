@@ -29,5 +29,5 @@ use std::path::Path;
 
 use Identity::Digest;
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;
 use super::Verdict::Enum as Verdict;

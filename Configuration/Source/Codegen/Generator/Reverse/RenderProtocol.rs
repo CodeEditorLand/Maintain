@@ -95,7 +95,7 @@ pub fn Fn(Protocol:&Projection) -> Type<String> {
 
 	Out.push_str("] as const;\n");
 
-	crate::Codegen::Engine::Table::Validate::Fn("ReverseProtocol", &Out)
+	::Generator::Codegen::Engine::Table::Validate::Fn("ReverseProtocol", &Out)
 }
 
 use crate::{

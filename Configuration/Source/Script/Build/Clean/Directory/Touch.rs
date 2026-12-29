@@ -23,7 +23,5 @@ use std::{
 	path::{Component, Path, PathBuf},
 };
 
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::Walk::Entry::Struct as Entry;

@@ -31,4 +31,4 @@ pub fn Fn(Handle:&git2::Repository) -> Type<crate::Repository::Struct> {
 	Ok(crate::Repository::Struct { Name:super::Name::Fn(&Root), Path:Root })
 }
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

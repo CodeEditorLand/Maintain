@@ -23,7 +23,7 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 
 	let (Count, Obligations) =
 		crate::Knowledge::Workaround::Fn::Fn(std::path::Path::new(&Store))
-			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	println!(
 		"workarounds	{Count} written, obligations	{Obligations} \
@@ -33,4 +33,5 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

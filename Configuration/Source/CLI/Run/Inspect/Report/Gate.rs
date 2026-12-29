@@ -82,7 +82,7 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 	match Out {
 		Some(Out) => {
 			Hosted::File::WriteChanged::Fn(&Out, &Lines).map_err(|Cause| {
-				crate::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
+				::Generator::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
 			})?;
 		},
 
@@ -93,7 +93,7 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 		true => Ok(()),
 
 		false => {
-			Err(crate::Runtime::Error::Enum::Refused(format!(
+			Err(::Generator::Runtime::Error::Enum::Refused(format!(
 				"gates failed: {}",
 				Failed.join(", ")
 			)))
@@ -101,4 +101,5 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 	}
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

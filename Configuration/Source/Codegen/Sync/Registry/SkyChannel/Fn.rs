@@ -197,5 +197,5 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 use std::path::{Path, PathBuf};
 use ::Derive::SkyChannel::Project::Emit;
 use ::Derive::SkyChannel::Project::Listen;
-use crate::Runtime::Error::Enum;
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;

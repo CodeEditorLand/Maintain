@@ -33,13 +33,13 @@ pub fn Fn(
 	});
 
 	let Element = Element.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Publish needs --Element <name>",
 		))
 	})?;
 
 	let At = At.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Publish needs --At <address>",
 		))
 	})?;
@@ -52,7 +52,7 @@ pub fn Fn(
 		&Variant,
 		0,
 	)
-	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+	.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	println!(
 		"published {} {} at {} digest {}",
@@ -62,4 +62,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

@@ -23,7 +23,7 @@ pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
 
 	let Outcome =
 		crate::Knowledge::Dispatch::Fn::Fn(std::path::Path::new(&Store), Cap)
-			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	println!(
 		"dispatch	{} round(s), {} producer(s) ran, {} claim(s) waiting",
@@ -45,4 +45,5 @@ pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

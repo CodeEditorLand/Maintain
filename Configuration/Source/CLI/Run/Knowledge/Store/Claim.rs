@@ -37,7 +37,7 @@ pub fn Fn(
 		let Count = crate::Knowledge::Claim::Declare_All::Declare_All(
 			std::path::Path::new(&Store),
 		)
-		.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+		.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 		println!("claims	{Count} declared");
 
@@ -45,13 +45,13 @@ pub fn Fn(
 	}
 
 	let Element = Element.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Claim needs --Element <name>",
 		))
 	})?;
 
 	let From = From.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Claim needs --From <producer>",
 		))
 	})?;
@@ -63,7 +63,7 @@ pub fn Fn(
 		&Kind,
 		&Variant,
 	)
-	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+	.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	println!(
 		"claimed {} needs {} from {}",
@@ -73,4 +73,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

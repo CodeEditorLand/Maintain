@@ -67,4 +67,4 @@ pub fn Fn(
 }
 
 use super::Project::{Entry, Resolution};
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

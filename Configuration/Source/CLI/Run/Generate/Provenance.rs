@@ -31,7 +31,7 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 	};
 
 	let Outcome = crate::Provenance::Run::Fn(&Root, Check)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Groups = crate::Provenance::Run::Group_Count(&Outcome);
 
@@ -43,7 +43,7 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 		);
 
 		let Text = serde_json::to_string_pretty(&Value).map_err(|Why| {
-			crate::Runtime::Error::Enum::Refused(Why.to_string())
+			::Generator::Runtime::Error::Enum::Refused(Why.to_string())
 		})?;
 
 		println!("{Text}");
@@ -66,4 +66,5 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

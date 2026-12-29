@@ -19,7 +19,7 @@ impl Type {
 		&self,
 
 		Table:redb::TableDefinition<'static, &'static str, &'static [u8]>,
-	) -> crate::Runtime::Error::Result::Type<Vec<(String, Vec<u8>)>> {
+	) -> ::Generator::Runtime::Error::Result::Type<Vec<(String, Vec<u8>)>> {
 		self.Store.Each(Table)
 	}
 }

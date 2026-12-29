@@ -101,7 +101,7 @@ pub fn Fn(Found:&[Channel::Struct]) -> Type<String> {
 		],
 	);
 
-	crate::Codegen::Engine::Table::Validate::Fn("SkyChannels", &Rendered)
+	::Generator::Codegen::Engine::Table::Validate::Fn("SkyChannels", &Rendered)
 }
 
 /// Intern one string in the shared pool, returning its index.
@@ -133,4 +133,4 @@ fn Quote(Text:&str) -> String {
 use std::collections::BTreeMap;
 
 use ::Derive::SkyChannel::Project::Channel;
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

@@ -15,4 +15,4 @@ pub fn Fn(Argument:crate::CLI::Run::Contract::Argument::Struct) -> Type<()> {
 	crate::Run::Setup::CLI::Fn(&Argument, Argument.Command.clone())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

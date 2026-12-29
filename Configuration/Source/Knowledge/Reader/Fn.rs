@@ -24,7 +24,7 @@ pub fn Fn(
 	Path:&Path,
 
 	Scope:Scope::Enum,
-) -> crate::Runtime::Error::Result::Type<Type> {
+) -> ::Generator::Runtime::Error::Result::Type<Type> {
 	let Store = ReadOnly::Type::Open(Path)?;
 
 	let Bytes = M!(Take_Some_Or(
@@ -76,7 +76,7 @@ pub fn Fn(
 		},
 	}
 
-	use crate::Runtime::Error::Enum;
+	use ::Generator::Runtime::Error::Enum;
 
 	Ok(Type { Metadata, Store })
 }

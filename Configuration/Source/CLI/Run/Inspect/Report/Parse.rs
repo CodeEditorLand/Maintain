@@ -13,14 +13,14 @@
 /// Summarise one source file: its declarations and imports.
 pub fn Fn(At:Option<String>) -> Type<()> {
 	let At = At.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Parse needs --At <file>",
 		))
 	})?;
 
 	let Summary =
 		Syntactic::Fn::Fn(std::path::Path::new(&At)).map_err(|Each| {
-			crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+			::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
 		})?;
 
 	println!(
@@ -39,9 +39,9 @@ pub fn Fn(At:Option<String>) -> Type<()> {
 		println!("  import     {Each}");
 	}
 
-	match crate::TypeCheck::Is_Script(std::path::Path::new(&At)) {
+	match ::Generator::TypeCheck::Is_Script(std::path::Path::new(&At)) {
 		true => {
-			match crate::TypeCheck::Fn(std::path::Path::new(&At), false, true) {
+			match ::Generator::TypeCheck::Fn(std::path::Path::new(&At), false, true) {
 				Ok(Checked) => {
 					println!(
 						"  type check: {} error(s), {} warning(s) \
@@ -74,4 +74,4 @@ pub fn Fn(At:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

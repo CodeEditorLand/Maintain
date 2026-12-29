@@ -21,7 +21,7 @@ impl Type {
 		Table:redb::TableDefinition<'static, &'static str, &'static [u8]>,
 
 		Key:&str,
-	) -> crate::Runtime::Error::Result::Type<Option<Vec<u8>>> {
+	) -> ::Generator::Runtime::Error::Result::Type<Option<Vec<u8>>> {
 		self.Store.Read(Table, Key)
 	}
 }

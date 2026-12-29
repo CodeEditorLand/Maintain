@@ -57,7 +57,7 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 		return Ok(());
 	}
 
-	match Refresh(&LandRoot).map_err(crate::Runtime::Error::Enum::Refused)? {
+	match Refresh(&LandRoot).map_err(::Generator::Runtime::Error::Enum::Refused)? {
 		0 => println!("implementation: current {}", Store_Path.display()),
 
 		_ => println!("implementation: updated {}", Store_Path.display()),
@@ -69,7 +69,7 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 /// Derive the ledger fresh and report whether the stored kind differs.
 fn Compare(LandRoot:&Path, Store_Path:&Path) -> Type<bool> {
 	let Ledger = crate::Derive::Implementation::Derive::Fn::Fn(LandRoot, &[])
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let mut Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
 
@@ -95,4 +95,5 @@ mod Test;
 
 use std::path::Path;
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

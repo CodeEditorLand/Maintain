@@ -67,4 +67,4 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	Ok(format!("wrote {} submodule URLs", Count))
 }
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

@@ -44,4 +44,4 @@ pub(in crate::Integration) fn Fn(
 
 use std::fmt::Write as _;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

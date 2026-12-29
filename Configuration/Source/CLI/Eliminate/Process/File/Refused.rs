@@ -8,6 +8,6 @@
 /// Map a library failure into the CLI's runtime error.
 pub(super) fn Fn(
 	Cause:Eliminate::Contract::Error::Enum,
-) -> crate::Runtime::Error::Enum {
-	crate::Runtime::Error::Enum::Refused(Cause.to_string())
+) -> ::Generator::Runtime::Error::Enum {
+	::Generator::Runtime::Error::Enum::Refused(Cause.to_string())
 }

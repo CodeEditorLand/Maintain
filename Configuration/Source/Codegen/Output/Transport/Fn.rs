@@ -79,7 +79,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&DispatchRows,
 	);
 
-	let DispatchTs = crate::Codegen::Engine::Table::Validate::Fn(
+	let DispatchTs = ::Generator::Codegen::Engine::Table::Validate::Fn(
 		"DispatchGraph",
 		&DispatchTs,
 	)?;
@@ -93,7 +93,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let DispatchTsPath = LandRoot
 		.join("Element/Wind/Source/Transport/Generated/DispatchGraph.ts");
 
-	let RustEmit = crate::Codegen::Engine::Emit::Write::Fn(
+	let RustEmit = ::Generator::Codegen::Engine::Emit::Write::Fn(
 		&RustPath,
 		&Rust,
 		super::Constants::Producer::Const,
@@ -101,7 +101,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		None,
 	)?;
 
-	let DispatchRustEmit = crate::Codegen::Engine::Emit::Write::Fn(
+	let DispatchRustEmit = ::Generator::Codegen::Engine::Emit::Write::Fn(
 		&DispatchRustPath,
 		&DispatchRust,
 		super::Constants::Producer::Const,
@@ -109,7 +109,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		None,
 	)?;
 
-	let DispatchTsEmit = crate::Codegen::Engine::Emit::Write::Fn(
+	let DispatchTsEmit = ::Generator::Codegen::Engine::Emit::Write::Fn(
 		&DispatchTsPath,
 		&DispatchTs,
 		super::Constants::Producer::Const,
@@ -122,4 +122,4 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 use std::path::Path;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

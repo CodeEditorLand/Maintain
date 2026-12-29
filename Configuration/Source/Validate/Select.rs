@@ -23,6 +23,15 @@
 //!   selected gate expands to every matrix row that declares it; a ledger
 //!   `Gate` that names a registered validator selects that validator and a
 //!   named gate selects the gate.
+//! - Explicit validator/gate input declarations (`Registry::Validators`,
+//!   `Registry::Derivation_Gates`, `VerificationMatrix::Registry::Gate_Inputs`)
+//!   are `File` (path/directory/glob), `Owner` (`Registry::Owners` name) and
+//!   `Digest` (ledger input/output selector) declarations. A changed file or
+//!   explicit `--Owner` that matches a declared input selects that validator or
+//!   gate directly; a selected generator/ledger entry matches declarations by
+//!   its `Source`, `Inputs`, `Outputs`, owner and selectors. Broad generator
+//!   changes therefore narrow to the validators and gates that declare their
+//!   inputs instead of falling back to the full matrix.
 //! - `Full_Fallback`: any changed file with no matrix row, generator, ledger or
 //!   scenario mapping selects the complete matrix (every validator, gate,
 //!   unit/vitest anchor, scenario and packaged probe) and lists the file in
@@ -35,10 +44,11 @@
 //!
 //! ## Limits
 //!
-//! - Impact is declared by the existing metadata. A file that no matrix row,
-//!   generator row or ledger row names is reported as unmapped and falls back
-//!   to the full matrix; the selector does not guess by scanning validator
-//!   source text.
+//! - Impact is declared by the existing metadata and the explicit validator/gate
+//!   input declarations. A file that no matrix row, generator row, ledger row,
+//!   scenario definition or declared input names is reported as unmapped and
+//!   falls back to the full matrix; the selector does not guess by scanning
+//!   validator source text.
 //! - `--Changed` reads `git status --porcelain --untracked-files=all` in the
 //!   root repository and every nested `.gitmodules` path; a missing git or a
 //!   failing status is an error, not an empty selection.
@@ -446,6 +456,159 @@ fn Entries() -> Vec<Entry> {
 	Out
 }
 
+/// One explicit validator or gate input declaration flattened for matching.
+#[derive(Clone, Copy)]
+struct Declared_Input {
+	Is_Validator:bool,
+
+	Name:&'static str,
+
+	Input:&'static Input_Declaration,
+}
+
+fn Declarations() -> Vec<Declared_Input> {
+	let mut Out:Vec<Declared_Input> = Vec::new();
+
+	for Validator in crate::Registry::Validators() {
+		for Input in Validator.Inputs {
+			Out.push(Declared_Input {
+				Is_Validator:true,
+
+				Name:Validator.Name,
+
+				Input,
+			});
+		}
+	}
+
+	for Gate in crate::Registry::Derivation_Gates() {
+		for Input in Gate.Inputs {
+			Out.push(Declared_Input {
+				Is_Validator:false,
+
+				Name:Gate.Name,
+
+				Input,
+			});
+		}
+	}
+
+	for Gate in crate::VerificationMatrix::Registry::Gate_Inputs() {
+		for Input in Gate.Inputs {
+			Out.push(Declared_Input {
+				Is_Validator:false,
+
+				Name:Gate.Name,
+
+				Input,
+			});
+		}
+	}
+
+	Out
+}
+
+fn Declaration_Kind(Declaration:&Declared_Input) -> &'static str {
+	match Declaration.Is_Validator {
+		true => "validator",
+
+		false => "gate",
+	}
+}
+
+fn Add_Declaration(
+	Acc:&mut Accum,
+
+	Declaration:&Declared_Input,
+
+	Reason:String,
+) -> bool {
+	match Declaration.Is_Validator {
+		true => Add(&mut Acc.Validators, Declaration.Name, Reason),
+
+		false => Add(&mut Acc.Gates, Declaration.Name, Reason),
+	}
+}
+
+fn Owner_Root(Name:&str) -> Option<&'static str> {
+	crate::Registry::Owners()
+		.iter()
+		.find(|Each| Each.Name == Name)
+		.map(|Each| Each.Root)
+}
+
+fn Declaration_Matches_File(Input:&Input_Declaration, File:&str) -> bool {
+	match Input.Kind {
+		Input_Kind::File => Input_Matches(Input.Value, File),
+
+		Input_Kind::Owner => Owner_Root(Input.Value)
+			.map(|Root| Path_Matches(File, Root))
+			.unwrap_or(false),
+
+		Input_Kind::Digest => {
+			let Path = Input.Value.split('#').next().unwrap_or("").trim();
+
+			!Path.is_empty() && Path_Matches(File, Path)
+		},
+	}
+}
+
+fn Declaration_Matches_Owner(
+	Input:&Input_Declaration,
+
+	Owner:&crate::Registry::Owner,
+) -> bool {
+	match Input.Kind {
+		Input_Kind::File => Path_Matches(Input.Value, Owner.Root),
+
+		Input_Kind::Owner => Input.Value == Owner.Name,
+
+		Input_Kind::Digest => {
+			let Path = Input.Value.split('#').next().unwrap_or("").trim();
+
+			!Path.is_empty() && Path_Matches(Path, Owner.Root)
+		},
+	}
+}
+
+fn Declaration_Matches_Entry(
+	Input:&Input_Declaration,
+
+	Entry:&Entry,
+) -> bool {
+	match Input.Kind {
+		Input_Kind::File => {
+			Input_Matches(Input.Value, Entry.Source)
+				|| Source_Matches(Input.Value, Entry.Source)
+				|| Entry.Inputs.iter().any(|Each| {
+					Input_Matches(Input.Value, Each)
+						|| Input_Matches(Each, Input.Value)
+				})
+				|| Entry
+					.Outputs
+					.iter()
+					.any(|Each| Output_Matches(Each, Input.Value))
+		},
+
+		Input_Kind::Owner => {
+			Entry.Owner == Input.Value
+				|| Owner_Root(Input.Value)
+					.map(|Root| {
+						Path_Matches(Entry.Source, Root)
+							|| Source_Matches(Entry.Source, Root)
+					})
+					.unwrap_or(false)
+		},
+
+		Input_Kind::Digest => {
+			Entry.Inputs.iter().chain(Entry.Outputs.iter()).any(|Each| {
+				Selector_Matches(Each, Input.Value)
+					|| Selector_Matches(Input.Value, Each)
+			})
+		},
+	}
+}
+
 #[derive(Default)]
 struct Accum {
 	Rows:BTreeMap<String, BTreeSet<String>>,
@@ -535,6 +698,8 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 	let Changed:Vec<String> = Changed_Set.iter().cloned().collect();
 
 	let Rows = crate::VerificationMatrix::Registry::Rows();
+
+	let Declared = Declarations();
 
 	let mut Acc = Accum::default();
 
@@ -703,6 +868,25 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 			}
 		}
 
+		for Declaration in &Declared {
+			if Declaration_Matches_File(Declaration.Input, File) {
+				Hit = true;
+
+				let Kind = Declaration_Kind(Declaration);
+
+				Add_Declaration(
+					&mut Acc,
+					Declaration,
+					format!(
+						"changed file {File} matches {Kind} {} declared {} input {}",
+						Declaration.Name,
+						Declaration.Input.Kind.Label(),
+						Declaration.Input.Value
+					),
+				);
+			}
+		}
+
 		if !Hit {
 			Unmapped.push(File.clone());
 		}
@@ -779,6 +963,23 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 					&mut Acc,
 					ID,
 					format!("owner {Name} owns built-in scenario {ID}"),
+				);
+			}
+		}
+
+		for Declaration in &Declared {
+			if Declaration_Matches_Owner(Declaration.Input, Owner) {
+				let Kind = Declaration_Kind(Declaration);
+
+				Add_Declaration(
+					&mut Acc,
+					Declaration,
+					format!(
+						"owner {Name} matches {Kind} {} declared {} input {}",
+						Declaration.Name,
+						Declaration.Input.Kind.Label(),
+						Declaration.Input.Value
+					),
 				);
 			}
 		}
@@ -957,6 +1158,27 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 					);
 
 					Changed_Any = true;
+				}
+			}
+
+			for Declaration in &Declared {
+				if Declaration_Matches_Entry(Declaration.Input, Entry) {
+					let Kind = Declaration_Kind(Declaration);
+
+					if Add_Declaration(
+						&mut Acc,
+						Declaration,
+						format!(
+							"{} {} matches {Kind} {} declared {} input {}",
+							Entry.Kind.Label(),
+							Entry.ID,
+							Declaration.Name,
+							Declaration.Input.Kind.Label(),
+							Declaration.Input.Value
+						),
+					) {
+						Changed_Any = true;
+					}
 				}
 			}
 		}
@@ -1258,6 +1480,14 @@ fn Gate_Order(Rows:&[Row], Entries:&[Entry]) -> Vec<String> {
 		if !Entry.Gate.is_empty() && !Is_Validator(Entry.Gate) {
 			Push(Entry.Gate);
 		}
+	}
+
+	for Gate in crate::Registry::Derivation_Gates() {
+		Push(Gate.Name);
+	}
+
+	for Gate in crate::VerificationMatrix::Registry::Gate_Inputs() {
+		Push(Gate.Name);
 	}
 
 	Out
@@ -1837,6 +2067,8 @@ use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 };
+
+use crate::Registry::{Input_Declaration, Input_Kind};
 
 use crate::VerificationMatrix::Model::{
 	Control_Kind,

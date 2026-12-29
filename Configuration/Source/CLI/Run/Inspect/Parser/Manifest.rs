@@ -13,9 +13,9 @@
 /// Read a Factory expansion manifest, check it and print its digest.
 pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 	let Parsed = Factory::Report::Manifest::Struct::Read(&Path)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-	Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
+	Parsed.Check().map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
@@ -25,4 +25,4 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

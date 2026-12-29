@@ -23,7 +23,7 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 
 	let Groups =
 		crate::Knowledge::Duplicate::Fn::Fn(std::path::Path::new(&Store))
-			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	if Groups.is_empty() {
 		println!("no duplicate digests: every artefact has its own bytes");
@@ -40,4 +40,5 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

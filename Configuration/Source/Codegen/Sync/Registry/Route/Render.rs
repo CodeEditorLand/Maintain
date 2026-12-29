@@ -90,9 +90,9 @@ pub fn Fn(
 	let Rendered = Run::Fn(&Skeleton, &Patches)
 		.map_err(|Each| Enum::Manifest(format!("ChannelRouteMap: {Each}")))?;
 
-	crate::Codegen::Engine::Table::Validate::Fn("ChannelRouteMap", &Rendered)
+	::Generator::Codegen::Engine::Table::Validate::Fn("ChannelRouteMap", &Rendered)
 }
 
 use Syntactic::TypeScript::{Machine::Entry::Run, Model::Value::Enum as Value};
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

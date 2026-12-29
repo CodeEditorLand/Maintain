@@ -19,12 +19,12 @@ pub fn Fn(
 	ByCrate:bool,
 ) -> Type<()> {
 	let Root = M!(Take_Some_Or(Tree, Path, {
-		std::env::current_dir().map_err(crate::Runtime::Error::Enum::IO)?
+		std::env::current_dir().map_err(::Generator::Runtime::Error::Enum::IO)?
 	}));
 
 	if ByCrate {
 		let Rows = crate::Census::By_Crate::Fn(&Root)
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		for (Name, Each) in &Rows {
 			crate::Runtime::Report::Line::Fn(
@@ -42,7 +42,7 @@ pub fn Fn(
 	}
 
 	let Counts = crate::Census::Fn::Fn(&Root)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
@@ -108,7 +108,7 @@ pub fn Fn(
 				),
 			)
 			.map_err(|Cause| {
-				crate::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
+				::Generator::Runtime::Error::Enum::IO(std::io::Error::other(Cause))
 			})?;
 		},
 
@@ -118,4 +118,4 @@ pub fn Fn(
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

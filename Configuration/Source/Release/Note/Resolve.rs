@@ -13,4 +13,4 @@ pub(crate) fn Fn(Handle:&git2::Repository, Rev:&str) -> Type<git2::Oid> {
 	Ok(Commit.id())
 }
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

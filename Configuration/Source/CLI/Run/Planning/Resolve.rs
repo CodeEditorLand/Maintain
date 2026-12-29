@@ -13,13 +13,13 @@
 /// Rank the node-side services a fact declares: the substitution queue.
 pub fn Fn(Facts:Option<String>) -> Type<()> {
 	let Facts = Facts.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Resolve needs --Facts <services.json>",
 		))
 	})?;
 
 	let Queue = crate::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(
-		|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")),
+		|Each| ::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}")),
 	)?;
 
 	println!("resolved {} candidate(s) on the node side", Queue.len());
@@ -37,4 +37,4 @@ pub fn Fn(Facts:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

@@ -23,16 +23,17 @@ pub fn Fn(Store:Option<String>, Publish:bool, Run:bool) -> Type<()> {
 
 				false => crate::Viewer::Publish::Fn::Fn(&LandRoot),
 			}
-			.map_err(crate::Runtime::Error::Enum::Refused)
+			.map_err(::Generator::Runtime::Error::Enum::Refused)
 		},
 
 		(false, false) => {
 			crate::Console::Fn(Store)
-				.map_err(crate::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			Ok(())
 		},
 	}
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

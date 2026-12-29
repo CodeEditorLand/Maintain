@@ -34,10 +34,10 @@ pub fn Fn(Check:bool) -> Type<()> {
 	if Check {
 		// Read-only check: verify facts, never regenerate inside `--Check`.
 		crate::Facts::Ensure::Check(&LandRoot)
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		crate::AssetTables::Gate::Check(&LandRoot)
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		println!("asset tables: current");
 
@@ -47,15 +47,15 @@ pub fn Fn(Check:bool) -> Type<()> {
 	// A plain generator run refreshes stale facts through the existing Rest
 	// generator before deriving.
 	crate::Facts::Ensure::Auto(&LandRoot)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, Machine, &LandRoot)
 		.ok_or_else(|| {
-			crate::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::Enum::Refused(format!(
 				"derivation `{ID}` is not registered"
 			))
 		})?
-		.map_err(|Why| crate::Runtime::Error::Enum::Refused(Why.to_string()))?;
+		.map_err(|Why| ::Generator::Runtime::Error::Enum::Refused(Why.to_string()))?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 
@@ -64,4 +64,5 @@ pub fn Fn(Check:bool) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

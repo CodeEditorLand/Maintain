@@ -26,7 +26,7 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {
 	if Show {
 		let (Count, Keys) =
 			crate::Knowledge::Ingest::Show::Fn(std::path::Path::new(&Store))
-				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+				.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 		println!("store {} holds {} service record(s)", Store, Count);
 
@@ -38,7 +38,7 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {
 	}
 
 	let Ingest = Ingest.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Knowledge needs --Ingest <facts.json> or --Show",
 		))
 	})?;
@@ -49,11 +49,12 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {
 			std::path::Path::new(&Store),
 			std::path::Path::new(&Ingest),
 		)
-		.map_err(crate::Runtime::Error::Enum::Knowledge)?,
+		.map_err(::Generator::Runtime::Error::Enum::Knowledge)?,
 		Store
 	);
 
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

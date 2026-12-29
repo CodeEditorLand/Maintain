@@ -80,7 +80,5 @@ pub(crate) fn Fn(
 
 use Evidential::Record::Word::Enum::Enum as Word;
 
-use crate::Runtime::{
-	Error::{Enum, Result::Type},
-	Walk::Entry::Struct as Entry,
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::Walk::Entry::Struct as Entry;

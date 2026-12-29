@@ -43,7 +43,7 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 	FilePath:&Path,
 
 	Options:&crate::CLI::Eliminate::Struct,
-) -> crate::Runtime::Error::Result::Type<(
+) -> ::Generator::Runtime::Error::Result::Type<(
 	crate::CLI::Eliminate::Stats::Struct,
 	Option<String>,
 )> {
@@ -69,7 +69,7 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 				&Source,
 				&FilePath.display().to_string(),
 				&Rules,
-				crate::TypeCheck::Counts,
+				::Generator::TypeCheck::Counts,
 			)
 			.map_err(super::Refused::Fn)?
 		},

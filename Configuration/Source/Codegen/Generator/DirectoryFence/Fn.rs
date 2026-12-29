@@ -22,11 +22,11 @@
 ///
 /// Returns `Enum::Manifest` when a target cannot be compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let mut Emits:Vec<crate::Codegen::Engine::Emit::Struct::Struct> =
+	let mut Emits:Vec<::Generator::Codegen::Engine::Emit::Struct::Struct> =
 		Vec::new();
 
 	for Target in super::Constants::Targets::Const {
-		Emits.push(crate::Codegen::Engine::Emit::Write::Fn(
+		Emits.push(::Generator::Codegen::Engine::Emit::Write::Fn(
 			&LandRoot.join(Target.Path),
 			&super::Render::Fn(Target),
 			super::Constants::Producer::Const,
@@ -35,9 +35,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		)?);
 	}
 
-	Ok(crate::Codegen::Engine::Show::Fn("directory-fence", &Emits))
+	Ok(::Generator::Codegen::Engine::Show::Fn("directory-fence", &Emits))
 }
 
 use std::path::Path;
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

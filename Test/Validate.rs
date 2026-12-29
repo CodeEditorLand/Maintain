@@ -1669,7 +1669,19 @@ fn impact_selection_maps_matrix_owner_source_to_validator_tests_and_probes() {
 
 	assert!(Plan.Unmapped.is_empty(), "{:?}", Plan.Unmapped);
 
-	assert_eq!(Names(&Plan.Validators), vec!["silent-failure".to_string()]);
+	assert!(
+		Names(&Plan.Validators)
+			.iter()
+			.any(|Each| Each == "silent-failure"),
+		"silent-failure must be selected: {:?}",
+		Plan.Validators
+	);
+
+	assert!(
+		Plan.Validators.len()
+			< LibraryMaintain::Registry::Validators().len(),
+		"declared inputs must narrow the selection below the full validator registry"
+	);
 
 	assert!(
 		Plan.Rows.iter().any(|Each| {
@@ -1836,8 +1848,7 @@ fn impact_selection_maps_scenario_definition_to_probes_and_negative_control() {
 
 #[test]
 fn impact_selection_falls_back_to_full_matrix_for_unmapped_file() {
-	let Unmapped =
-		"Element/Maintain/Configuration/Source/Validate/Check/Unmapped_Example.rs";
+	let Unmapped = "Script/Unmapped_Example.rs";
 
 	let Plan = Impact(&[Unmapped]);
 
@@ -1871,6 +1882,190 @@ fn impact_selection_falls_back_to_full_matrix_for_unmapped_file() {
 		}),
 		"every fallback validator must explain the unmapped file"
 	);
+}
+
+#[test]
+fn impact_selection_maps_declared_validator_input_without_full_fallback() {
+	let Plan = Impact(&[
+		"Element/Maintain/Configuration/Source/Validate/Check/Defines.rs",
+	]);
+
+	assert_eq!(Plan.Mode, Select::Mode::Selected);
+
+	assert!(Plan.Unmapped.is_empty(), "{:?}", Plan.Unmapped);
+
+	assert!(
+		Plan.Validators.iter().any(|Each| {
+			Each.Name == "defines"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("Defines.rs")
+						&& Reason.contains("declared file input")
+				})
+		}),
+		"declared validator input must select defines: {:?}",
+		Plan.Validators
+	);
+
+	assert!(
+		Plan.Validators.len()
+			< LibraryMaintain::Registry::Validators().len(),
+		"declared inputs must narrow a validator source change below the full registry"
+	);
+}
+
+#[test]
+fn impact_selection_narrows_broad_generator_change_to_declared_checks() {
+	let Plan = Impact(&[
+		"Element/Maintain/Configuration/Source/Codegen/Engine/Run.rs",
+	]);
+
+	assert_eq!(Plan.Mode, Select::Mode::Selected);
+
+	assert!(Plan.Unmapped.is_empty(), "{:?}", Plan.Unmapped);
+
+	assert!(
+		Plan.Validators.iter().any(|Each| {
+			Each.Name == "derivations"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("Codegen")
+						&& Reason.contains("declared file input")
+				})
+		}),
+		"declared generator input must select derivations: {:?}",
+		Plan.Validators
+	);
+
+	assert!(
+		Plan.Gates.iter().any(|Each| {
+			Each.Name == "CodegenCheck"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("Codegen")
+						&& Reason.contains("declared file input")
+				})
+		}),
+		"declared generator input must select CodegenCheck: {:?}",
+		Plan.Gates
+	);
+
+	assert!(
+		Plan.Validators.len()
+			< LibraryMaintain::Registry::Validators().len(),
+		"a broad generator change must narrow below the full validator registry"
+	);
+}
+
+#[test]
+fn impact_selection_maps_generator_output_to_declared_validator_input() {
+	let Plan = Impact(&["Element/Wind/Source/Configuration/Defines.ts"]);
+
+	assert_eq!(Plan.Mode, Select::Mode::Selected);
+
+	assert!(
+		Plan.Generators.iter().any(|Each| {
+			Each.Name == "Maintain.Codegen.Sync"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("Defines.ts") && Reason.contains("output")
+				})
+		}),
+		"Defines.ts must select Maintain.Codegen.Sync: {:?}",
+		Plan.Generators
+	);
+
+	assert!(
+		Plan.Validators.iter().any(|Each| {
+			Each.Name == "defines"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("Maintain.Codegen.Sync")
+						&& Reason.contains("declared file input")
+						&& Reason.contains("Defines.ts")
+				})
+		}),
+		"generator output must map to the validator declaring it: {:?}",
+		Plan.Validators
+	);
+}
+
+#[test]
+fn impact_selection_uses_declared_owner_and_digest_inputs() {
+	let Owner_Request = Select::Request {
+		Changed:false,
+		Affected:Vec::new(),
+		Owners:vec![String::from("Exchange")],
+		Generators:Vec::new(),
+	};
+
+	let Owner_Plan =
+		Select::Build(&Root(), &Owner_Request).expect("owner plan");
+
+	assert_eq!(Owner_Plan.Mode, Select::Mode::Selected);
+
+	assert!(
+		Owner_Plan.Validators.iter().any(|Each| {
+			Each.Name == "ownership"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("owner Exchange")
+						&& Reason.contains("declared owner input Exchange")
+				})
+		}),
+		"declared owner input must map Exchange to ownership: {:?}",
+		Owner_Plan.Validators
+	);
+
+	let Generator_Request = Select::Request {
+		Changed:false,
+		Affected:Vec::new(),
+		Owners:Vec::new(),
+		Generators:vec![String::from("Maintain.Registry")],
+	};
+
+	let Generator_Plan =
+		Select::Build(&Root(), &Generator_Request).expect("generator plan");
+
+	assert_eq!(Generator_Plan.Mode, Select::Mode::Selected);
+
+	assert!(
+		Generator_Plan.Validators.iter().any(|Each| {
+			Each.Name == "derivations"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("Maintain.Registry")
+						&& Reason.contains("declared digest input")
+						&& Reason.contains("DerivedGenerationRegistry")
+				})
+		}),
+		"declared digest input must map Maintain.Registry to derivations: {:?}",
+		Generator_Plan.Validators
+	);
+}
+
+#[test]
+fn impact_selection_declarations_cover_every_registered_check() {
+	for Validator in LibraryMaintain::Registry::Validators() {
+		assert!(
+			!Validator.Inputs.is_empty(),
+			"validator {} declares no inputs",
+			Validator.Name
+		);
+	}
+
+	for Gate in LibraryMaintain::Registry::Derivation_Gates() {
+		assert!(
+			!Gate.Inputs.is_empty(),
+			"derivation gate {} declares no inputs",
+			Gate.Name
+		);
+	}
+
+	let Named = LibraryMaintain::VerificationMatrix::Registry::Gate_Inputs();
+
+	assert!(!Named.is_empty());
+
+	for Gate in Named {
+		assert!(
+			!Gate.Inputs.is_empty(),
+			"named gate {} declares no inputs",
+			Gate.Name
+		);
+	}
 }
 
 #[test]

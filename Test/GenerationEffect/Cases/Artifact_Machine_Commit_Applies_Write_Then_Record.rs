@@ -62,7 +62,7 @@ fn Fn() {
 	assert_eq!(Receipt::Read(&Store).expect("receipts").len(), 1);
 }
 
-use LibraryMaintain::Codegen::Engine::Emit;
+use ::Generator::Codegen::Engine::Emit;
 use Store::{Build::Generation::Artifact, Workflow::Receipt};
 
 use crate::Support::{Echo::Struct as Echo, Scratch::Struct as Scratch};

@@ -19,11 +19,11 @@ pub(crate) fn Fn(
 	LandRoot:&std::path::Path,
 
 	Environment:&std::collections::HashMap<String, String>,
-) -> crate::Runtime::Error::Result::Type<Vec<String>> {
+) -> ::Generator::Runtime::Error::Result::Type<Vec<String>> {
 	crate::Build::Transaction::Mountain::Tauri::Clear_Resource_Destination::Report(
 		LandRoot, true,
 	)
-	.map_err(crate::Runtime::Error::Enum::Refused)?;
+	.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	crate::Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn(
 		LandRoot,
@@ -38,7 +38,7 @@ pub(crate) fn Fn(
 		Environment,
 		Icons.as_ref(),
 	)
-	.map_err(crate::Runtime::Error::Enum::Refused)?;
+	.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	Ok(vec!["--config".to_string(), Override])
 }

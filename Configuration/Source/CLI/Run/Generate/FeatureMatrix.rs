@@ -32,14 +32,14 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 		false => crate::Facts::Ensure::Auto(&LandRoot),
 	}
-	.map_err(crate::Runtime::Error::Enum::Refused)?;
+	.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
 
 	let ID = <crate::FeatureMatrix::Derive::Domain as Hosted::Derivation::Domain>::ID;
 
 	let Missing = || {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"derivation `{ID}` is not registered"
 		))
 	};
@@ -54,11 +54,11 @@ pub fn Fn(Check:bool) -> Type<()> {
 			crate::Derivation::Catalog::Check_One(ID, Machine, &LandRoot)
 				.ok_or_else(Missing)?
 				.map_err(|Why| {
-					crate::Runtime::Error::Enum::Refused(Why.to_string())
+					::Generator::Runtime::Error::Enum::Refused(Why.to_string())
 				})?;
 
 		if !Stale.is_empty() {
-			return Err(crate::Runtime::Error::Enum::Refused(format!(
+			return Err(::Generator::Runtime::Error::Enum::Refused(format!(
 				"feature matrix artifacts are stale: {}",
 				Stale.join("; ")
 			)));
@@ -71,7 +71,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, Machine, &LandRoot)
 		.ok_or_else(Missing)?
-		.map_err(|Why| crate::Runtime::Error::Enum::Refused(Why.to_string()))?;
+		.map_err(|Why| ::Generator::Runtime::Error::Enum::Refused(Why.to_string()))?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 
@@ -80,4 +80,5 @@ pub fn Fn(Check:bool) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

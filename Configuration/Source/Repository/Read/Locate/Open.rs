@@ -35,4 +35,4 @@ pub fn Fn(From:&Path) -> Type<crate::Repository::Struct> {
 
 use std::path::Path;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

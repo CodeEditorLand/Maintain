@@ -51,5 +51,5 @@ pub fn Fn(
 
 use std::path::Path;
 use ::Derive::Channel::Project::Event;
-use crate::Runtime::Error::Enum;
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;

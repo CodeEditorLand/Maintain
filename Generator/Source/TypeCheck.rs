@@ -15,11 +15,13 @@
 //!   validator `Eliminate` and `Codegen::Output::Eliminated` hand to the
 //!   `Eliminate` library.
 //! - `Gate(<Label>, <Source>, <Path>) -> Result<(), String>`: the shared tsrs
-//!   type-check gate for generated TypeScript, re-exported from
-//!   `Syntactic::TypeScript::Validate`.
+//!   type-check gate for generated TypeScript, delegated to
+//!   `Syntactic::TypeScript::Validate::Gate::Fn`.
+//! - `Report` and `Diagnostic`: the shared report and diagnostic shapes,
+//!   aliased from `Syntactic::TypeScript::Validate`.
 //! - `MUST` reuse the one tsrs session in `Syntactic::TypeScript::Validate`,
-//!   never open a second compiler system or sink (mechanism: `pub use`
-//!   re-exports below and `Syntactic::TypeScript::Validate::Gate::Fn` for
+//!   never open a second compiler system or sink (mechanism: the forwarding
+//!   functions below and `Syntactic::TypeScript::Validate::Gate::Fn` for
 //!   generated TypeScript).
 //! - Refuses a directory without `tsconfig.json`: `Fn` returns `Err`
 //!   (mechanism: `Result`).
@@ -53,13 +55,59 @@ pub fn Is_Script(Path:&Path) -> bool {
 	)
 }
 
-use std::path::Path;
+/// Type-check a script file or a project directory in-process.
+///
+/// # Errors
+///
+/// Returns `Err` when the current directory cannot be read, or when `Path` is
+/// a directory without `tsconfig.json`.
+pub fn Fn(Path:&Path, Fast:bool, SkipLibCheck:bool) -> Result<Report, String> {
+	Syntactic::TypeScript::Validate::Fn::Fn(Path, Fast, SkipLibCheck)
+}
 
-pub use Syntactic::TypeScript::Validate::{
-	Counts::Fn as Counts,
-	Diagnostic::Struct as Diagnostic,
-	Fn::Fn,
-	Gate::Fn as Gate,
-	Report::Struct as Report,
-	Text::Fn as Text,
-};
+/// Type-check a script text as if it were the file at `Path`, in memory.
+///
+/// # Errors
+///
+/// Returns `Err` when the current directory cannot be read.
+pub fn Text(
+	Source:&str,
+
+	Path:&Path,
+
+	Fast:bool,
+
+	SkipLibCheck:bool,
+) -> Result<Report, String> {
+	Syntactic::TypeScript::Validate::Text::Fn(Source, Path, Fast, SkipLibCheck)
+}
+
+/// Error codes and their counts for one script text, or `None` when the
+/// checker cannot run.
+pub fn Counts(
+	Source:&str,
+
+	Path:&Path,
+) -> Option<bbtree::unsync::BBTreeMap<String, usize>> {
+	Syntactic::TypeScript::Validate::Counts::Fn(Source, Path)
+}
+
+/// Type-check one generated script and refuse every tsrs error with structured
+/// diagnostics filtered to the generated file.
+///
+/// # Errors
+///
+/// Returns `Err` with the label and every structured error diagnostic for the
+/// generated file when the compiler reports an error or a non-success status,
+/// and when the checker cannot run.
+pub fn Gate(Label:&str, Source:&str, Path:&Path) -> Result<(), String> {
+	Syntactic::TypeScript::Validate::Gate::Fn(Label, Source, Path)
+}
+
+/// What one check reported.
+pub type Report = Syntactic::TypeScript::Validate::Report::Struct;
+
+/// One diagnostic reported by `tsrs`.
+pub type Diagnostic = Syntactic::TypeScript::Validate::Diagnostic::Struct;
+
+use std::path::Path;

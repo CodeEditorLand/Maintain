@@ -37,7 +37,7 @@ pub fn Fn(
 	Pattern:&str,
 
 	Options:&crate::CLI::Eliminate::Struct,
-) -> crate::Runtime::Error::Result::Type<crate::CLI::Eliminate::Stats::Struct> {
+) -> ::Generator::Runtime::Error::Result::Type<crate::CLI::Eliminate::Stats::Struct> {
 	let Matcher = super::Glob::Fn(Pattern)?;
 
 	let Files = super::Collect::Fn::Fn(Root, &Matcher);

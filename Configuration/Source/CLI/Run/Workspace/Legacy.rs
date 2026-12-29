@@ -18,7 +18,7 @@ pub fn Fn(Command:Vec<String>) -> Type<()> {
 		Some((Program, Args)) => (Program, Args),
 
 		None => {
-			return Err(crate::Runtime::Error::Enum::Refused(
+			return Err(::Generator::Runtime::Error::Enum::Refused(
 				"legacy: name a command after `--`".to_string(),
 			));
 		},
@@ -34,7 +34,7 @@ pub fn Fn(Command:Vec<String>) -> Type<()> {
 		0 => Ok(()),
 
 		Code => {
-			Err(crate::Runtime::Error::Enum::Refused(format!(
+			Err(::Generator::Runtime::Error::Enum::Refused(format!(
 				"legacy: {} exited {}",
 				Program, Code
 			)))
@@ -42,4 +42,5 @@ pub fn Fn(Command:Vec<String>) -> Type<()> {
 	}
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

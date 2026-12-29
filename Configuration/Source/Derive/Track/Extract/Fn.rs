@@ -31,7 +31,7 @@ pub fn Fn(Root:&Path) -> Result<Vec<Domain::Struct>, Vec<String>> {
 
 	let Done = match crate::Runtime::Pool::Ordered::Fn::Fn(
 		&Order,
-		|Name:&String| -> crate::Runtime::Error::Result::Type<
+		|Name:&String| -> ::Generator::Runtime::Error::Result::Type<
 			Result<Domain::Struct, Vec<String>>,
 		> { Ok(Module(&Base, Name)) },
 	) {

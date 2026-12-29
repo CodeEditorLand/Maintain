@@ -26,11 +26,12 @@ pub fn Fn(Variant:String, Store:Option<String>) -> Type<()> {
 		std::path::Path::new(&Store),
 		&Variant,
 	)
-	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+	.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	println!("{Summary}");
 
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

@@ -116,7 +116,7 @@ pub enum Verb {
 /// operation reports a failure through the runtime error type. Validators
 /// with findings exit the process with status 1 (matching the removed
 /// scripts). Target cache cleanup is only reachable through `Maintain Clean`.
-pub fn Fn(Operation:Verb) -> crate::Runtime::Error::Result::Type<()> {
+pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
 	match Operation {
@@ -130,19 +130,19 @@ pub fn Fn(Operation:Verb) -> crate::Runtime::Error::Result::Type<()> {
 					Check: true,
 				} => {
 					crate::Facts::Ensure::Check(&Root)
-						.map_err(crate::Runtime::Error::Enum::Refused)?;
+						.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 				},
 
 				crate::Tools::TauriSurface::Verb::Enum::Generate {
 					Check: false,
 				} => {
 					crate::Facts::Ensure::Auto(&Root)
-						.map_err(crate::Runtime::Error::Enum::Refused)?;
+						.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 				},
 
 				_ => {
 					crate::Facts::Ensure::Check(&Root)
-						.map_err(crate::Runtime::Error::Enum::Refused)?;
+						.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 				},
 			}
 

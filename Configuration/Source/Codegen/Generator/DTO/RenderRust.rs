@@ -116,4 +116,4 @@ use ::Derive::DTO::Model::{
 	Project::Struct as Project,
 };
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

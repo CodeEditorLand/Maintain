@@ -47,10 +47,10 @@ pub fn Fn(Rows:&[Row::Struct]) -> Type<String> {
 	let Rendered = Run::Fn(&Skeleton, &Patches)
 		.map_err(|Each| Enum::Manifest(format!("Defines: {Each}")))?;
 
-	crate::Codegen::Engine::Table::Validate::Fn("Defines", &Rendered)
+	::Generator::Codegen::Engine::Table::Validate::Fn("Defines", &Rendered)
 }
 
 use Syntactic::TypeScript::{Machine::Entry::Run, Model::Value::Enum as Value};
 use ::Derive::Define::Project::Row;
-use crate::Runtime::Error::Enum;
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Result::Type;

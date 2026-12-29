@@ -33,7 +33,7 @@ fn Fn() {
 		Eliminate::Stage::Emit::Form::Checked::Fn(
 			&At,
 			Source,
-			LibraryMaintain::TypeCheck::Counts,
+			::Generator::TypeCheck::Counts,
 			"Test",
 		)
 		.expect("form"),
@@ -46,6 +46,6 @@ fn Fn() {
 	);
 }
 
-use LibraryMaintain::Codegen::Engine::Emit;
+use ::Generator::Codegen::Engine::Emit;
 
 use crate::Support::Scratch::Struct as Scratch;

@@ -21,7 +21,7 @@ pub(crate) fn Fn(
 	Source:&Path,
 
 	Text:&str,
-) -> crate::Runtime::Error::Result::Type<Vec<String>> {
+) -> ::Generator::Runtime::Error::Result::Type<Vec<String>> {
 	let Identity = Record(LandRoot, Source);
 
 	let Dir = Source.parent().unwrap_or(LandRoot);
@@ -31,7 +31,7 @@ pub(crate) fn Fn(
 	for Each in
 		::Derive::Editor::Extract::Import::Read::Fn(Text, &Identity)
 			.map_err(|Errors| {
-				crate::Runtime::Error::Enum::Refused(format!(
+				::Generator::Runtime::Error::Enum::Refused(format!(
 					"Derive: {Identity} did not parse:\n{}",
 					Errors.join("\n")
 				))
@@ -51,7 +51,7 @@ pub(crate) fn Fn(
 		let File = M!(Take_Some_Or(Candidate, File, continue));
 
 		let Declared = std::fs::read_to_string(&File).map_err(|Error| {
-			crate::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::Enum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
 				File.display()
 			))
@@ -63,7 +63,7 @@ pub(crate) fn Fn(
 			&Declared, &Relative, &Each.Name,
 		)
 		.map_err(|Errors| {
-			crate::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::Enum::Refused(format!(
 				"Derive: {Relative} did not parse:\n{}",
 				Errors.join("\n")
 			))

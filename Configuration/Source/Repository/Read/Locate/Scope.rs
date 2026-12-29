@@ -36,4 +36,4 @@ pub fn Fn(Root:&Path, Tree:bool) -> Type<Vec<crate::Repository::Struct>> {
 
 use std::path::Path;
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

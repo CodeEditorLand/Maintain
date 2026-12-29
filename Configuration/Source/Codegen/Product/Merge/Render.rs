@@ -19,4 +19,4 @@ pub fn Fn(Data:&serde_json::Value) -> Type<String> {
 	Ok(Text)
 }
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

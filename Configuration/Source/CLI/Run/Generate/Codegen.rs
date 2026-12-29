@@ -26,12 +26,12 @@ pub fn Fn(
 	match Check {
 		true => {
 			crate::Facts::Ensure::Check(&LandRoot)
-				.map_err(crate::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 		},
 
 		false => {
 			crate::Facts::Ensure::Auto(&LandRoot)
-				.map_err(crate::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 		},
 	}
 
@@ -49,4 +49,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

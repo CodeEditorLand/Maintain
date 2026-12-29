@@ -92,4 +92,4 @@ use Tabular::Storage::Table;
 use Identity::Profile;
 
 use super::super::{Database, ReadOnly, Record, Scope};
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

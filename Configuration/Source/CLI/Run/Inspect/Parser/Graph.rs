@@ -21,17 +21,17 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 					&Text,
 				)
 				.map_err(|Why| {
-					crate::Runtime::Error::Enum::Refused(Why.Text())
+					::Generator::Runtime::Error::Enum::Refused(Why.Text())
 				})?;
 
 			M!(Guard(
 				Parsed.Check_Digest(),
-				crate::Runtime::Error::Enum::Refused(
+				::Generator::Runtime::Error::Enum::Refused(
 					"graph digest does not match its text".to_string()
 				)
 			));
 
-			Parsed.Validate().map_err(crate::Runtime::Error::Enum::Refused)?;
+			Parsed.Validate().map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			crate::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Done,
@@ -43,7 +43,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 		None => {
 			let Out = crate::Assembly::Graph()
-				.map_err(crate::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			crate::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Done,
@@ -107,4 +107,4 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

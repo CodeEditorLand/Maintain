@@ -1,17 +1,20 @@
-//! # Codegen::Engine: the shared dispatch, effect and template support
+//! # Codegen::Engine: the shared dispatch and contract support
 //!
 //! ## Contract
 //!
 //! - `Schema index`: declares the shared codegen children `All`, `Contract`,
-//!   `Emit`, `Reconcile`, `Run`, `Show`, `Table` and `Verb`; owns no
-//!   definition.
+//!   `Reconcile`, `Run` and `Verb`; owns no definition.
+//! - The write effect (`Emit`), the output lines (`Show`) and the TypeScript
+//!   table template (`Table`) live in the lower `Generator` crate's
+//!   `Codegen::Engine`; consumers import them through
+//!   `::Generator::Codegen::Engine::{Emit, Show, Table}`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
 //!
-//! Because: the generators share one dispatch list, one write effect and one
-//! template validator, so the support lives in one category.
+//! Because: the generators share one dispatch list and one contract surface,
+//! so the dispatch support lives in one category.
 //!
 //! Schema index: `Engine` declares the shared codegen support modules.
 
@@ -19,14 +22,8 @@ pub mod All;
 
 pub mod Contract;
 
-pub mod Emit;
-
 pub mod Reconcile;
 
 pub mod Run;
-
-pub mod Show;
-
-pub mod Table;
 
 pub mod Verb;

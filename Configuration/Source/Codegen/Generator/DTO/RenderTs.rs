@@ -72,4 +72,4 @@ use Syntactic::TypeScript::{
 
 use ::Derive::DTO::Model::Family_Model::Struct as Family_Model;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

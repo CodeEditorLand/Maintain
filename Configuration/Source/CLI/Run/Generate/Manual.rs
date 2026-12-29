@@ -4,7 +4,7 @@
 /// icon.
 pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 	let Changed = crate::Manual::Run::Fn(&Root::Fn::Fn()?, DryRun, Check)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	if Check && Changed {
 		eprintln!(
@@ -17,4 +17,5 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

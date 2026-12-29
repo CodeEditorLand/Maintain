@@ -52,4 +52,4 @@ pub(crate) fn Fn(
 	Ok(Some(Report.Set))
 }
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

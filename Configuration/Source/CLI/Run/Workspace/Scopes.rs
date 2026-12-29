@@ -19,4 +19,5 @@ pub fn Fn() -> Type<()> {
 	crate::Policy::Scope::Show::Fn(&LandRoot, &Resolved, None)
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

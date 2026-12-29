@@ -74,5 +74,5 @@ use Syntactic::TypeScript::Model::{
 	Value::Enum as Value,
 };
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use super::Record::Manifest::Struct as Manifest;

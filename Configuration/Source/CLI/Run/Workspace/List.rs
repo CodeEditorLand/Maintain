@@ -25,4 +25,5 @@ pub fn Fn(Fork:bool, Org:String, DryRun:bool) -> Type<()> {
 	}
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

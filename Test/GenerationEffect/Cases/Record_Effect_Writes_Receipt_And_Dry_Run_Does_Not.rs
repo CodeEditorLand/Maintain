@@ -51,7 +51,7 @@ fn Fn() {
 	assert_eq!(Rows[0].Verdict, "recorded");
 }
 
-use LibraryMaintain::Codegen::Engine::Emit;
+use ::Generator::Codegen::Engine::Emit;
 use Store::{Build::Generation::Effect, Workflow::Receipt};
 
 use crate::Support::Scratch::Struct as Scratch;

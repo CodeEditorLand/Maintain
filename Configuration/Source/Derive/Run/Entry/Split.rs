@@ -12,14 +12,14 @@
 /// Split one `path:Type` dependency argument.
 pub(crate) fn Fn(
 	Written:&str,
-) -> crate::Runtime::Error::Result::Type<(String, String)> {
+) -> ::Generator::Runtime::Error::Result::Type<(String, String)> {
 	match Written.rsplit_once(':') {
 		Some((Path, Type)) if !Path.is_empty() && !Type.is_empty() => {
 			Ok((Path.to_string(), Type.to_string()))
 		},
 
 		_ => {
-			Err(crate::Runtime::Error::Enum::Refused(format!(
+			Err(::Generator::Runtime::Error::Enum::Refused(format!(
 				"Derive: `--Dependency {Written}` is not `path:Type`"
 			)))
 		},

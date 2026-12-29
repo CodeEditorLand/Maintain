@@ -128,7 +128,7 @@ export const ReverseRequestCount = {};\n",
 		Request,
 	));
 
-	crate::Codegen::Engine::Table::Validate::Fn("ReverseRoutes", &Out)
+	::Generator::Codegen::Engine::Table::Validate::Fn("ReverseRoutes", &Out)
 }
 
 /// Intern one string in the shared pool, returning its index.

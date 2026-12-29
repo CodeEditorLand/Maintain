@@ -21,4 +21,4 @@ fn Fn() {
 	);
 }
 
-use LibraryMaintain::Codegen::Engine::Table;
+use ::Generator::Codegen::Engine::Table;

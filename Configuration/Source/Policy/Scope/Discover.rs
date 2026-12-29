@@ -76,7 +76,7 @@ pub fn Fn(
 	let mut Found:Vec<Struct> = crate::Runtime::Pool::Ordered::Fn::Fn(
 		&Walked.Paths,
 		|At:&std::path::PathBuf| {
-			Ok::<Option<Struct>, crate::Runtime::Error::Enum>(
+			Ok::<Option<Struct>, ::Generator::Runtime::Error::Enum>(
 				crate::Policy::Scope::Discover::Support::Walk::Record::Fn(
 					LandRoot, At,
 				),

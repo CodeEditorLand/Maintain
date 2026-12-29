@@ -6,4 +6,4 @@
 
 /// Compiled `Table.ts` template (Rest, build time).
 pub const Const:&str =
-	Compile::Template!("Configuration/Source/Codegen/Table.ts");
+	Compile::Template!("Source/Codegen/Table.ts");

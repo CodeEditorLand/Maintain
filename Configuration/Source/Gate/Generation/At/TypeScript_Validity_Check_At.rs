@@ -64,7 +64,7 @@ pub fn Check(
 						continue;
 					};
 
-					crate::TypeCheck::Gate(
+					::Generator::TypeCheck::Gate(
 						&format!("Gate {}", Relative.display()),
 						&Text,
 						&File,
@@ -84,7 +84,7 @@ pub fn Check(
 				continue;
 			};
 
-			crate::TypeCheck::Gate(&format!("Gate {Path}"), &Text, &At)?;
+			::Generator::TypeCheck::Gate(&format!("Gate {Path}"), &Text, &At)?;
 
 			Checked += 1;
 		}

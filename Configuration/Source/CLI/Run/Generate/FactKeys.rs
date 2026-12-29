@@ -27,7 +27,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 		<crate::Derivation::FactKeys::Domain as Hosted::Derivation::Domain>::ID;
 
 	let Missing = || {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"derivation `{ID}` is not registered"
 		))
 	};
@@ -35,7 +35,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 	if Check {
 		// Read-only check: verify facts, never regenerate inside `--Check`.
 		crate::Facts::Ensure::Check(&LandRoot)
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		// Keep the shared machine's facts prelude read-only for the whole
 		// check: a fact change between the ensure above and the derivation
@@ -46,7 +46,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 			crate::Derivation::Catalog::Check_One(ID, Machine, &LandRoot)
 				.ok_or_else(Missing)?
 				.map_err(|Why| {
-					crate::Runtime::Error::Enum::Refused(Why.to_string())
+					::Generator::Runtime::Error::Enum::Refused(Why.to_string())
 				})?;
 
 		if !Stale.is_empty() {
@@ -60,7 +60,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 				})
 				.collect();
 
-			return Err(crate::Runtime::Error::Enum::Refused(format!(
+			return Err(::Generator::Runtime::Error::Enum::Refused(format!(
 				"stale: {} generated key artifact(s) differ: {}; run `Maintain FactKeys`",
 				Names.len(),
 				Names.join(", ")
@@ -75,11 +75,11 @@ pub fn Fn(Check:bool) -> Type<()> {
 	// A plain generator run refreshes stale facts through the existing Rest
 	// generator before deriving.
 	crate::Facts::Ensure::Auto(&LandRoot)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, Machine, &LandRoot)
 		.ok_or_else(Missing)?
-		.map_err(|Why| crate::Runtime::Error::Enum::Refused(Why.to_string()))?;
+		.map_err(|Why| ::Generator::Runtime::Error::Enum::Refused(Why.to_string()))?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 
@@ -88,4 +88,5 @@ pub fn Fn(Check:bool) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

@@ -31,7 +31,7 @@ pub fn Fn(
 		false => {
 			crate::Repository::Read::Locate::Open::Fn(
 				&std::env::current_dir()
-					.map_err(crate::Runtime::Error::Enum::IO)?,
+					.map_err(::Generator::Runtime::Error::Enum::IO)?,
 			)?
 			.Path
 		},
@@ -46,4 +46,5 @@ pub fn Fn(
 	)
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

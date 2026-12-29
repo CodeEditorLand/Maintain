@@ -11,7 +11,7 @@
 //!   (Vec<Store::Workflow::Step::Type>, Result<(), String>)`: folds the plan
 //!   through `Store::Workflow::Procedure::Advance::Fn` in order, marking `Ran`
 //!   on `Ok` and `Refused` plus a stop on `Err`.
-//! - `CLI(bool) -> Result<(), crate::Runtime::Error::Enum>`: the `Maintain
+//! - `CLI(bool) -> Result<(), ::Generator::Runtime::Error::Enum>`: the `Maintain
 //!   Infer [--DryRun]` entry point.
 //! - `MUST` a dry run print the plan and change nothing.
 //! - `MUST` stop on the first refusal so later steps never claim to have run.
@@ -44,7 +44,7 @@
 /// Returns `Runtime::Error::Enum::Refused` when the port is absent, the plan
 /// cannot be derived, the fold refuses, or a store write, settle, receipt,
 /// reduction or key refresh fails.
-pub fn Fn(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
+pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::Type<()> {
 	let Root = crate::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -55,7 +55,7 @@ pub fn Fn(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 		.into_iter()
 		.find(|Each| Each.ID == "Procedure/Infer")
 		.ok_or_else(|| {
-			crate::Runtime::Error::Enum::Refused(String::from(
+			::Generator::Runtime::Error::Enum::Refused(String::from(
 				"infer plan refused: port `Procedure/Infer` is not declared",
 			))
 		})?;
@@ -63,7 +63,7 @@ pub fn Fn(DryRun:bool) -> crate::Runtime::Error::Result::Type<()> {
 	let Input = String::from("working-tree");
 
 	let Plan = Store::Workflow::Procedure::Plan::Fn(&Port, &Profile, &Input)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	if DryRun {
 		println!(

@@ -24,11 +24,11 @@
 /// values, the mirror cannot be rendered, or the mirror cannot be compared or
 /// written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let mut Emits:Vec<crate::Codegen::Engine::Emit::Struct::Struct> =
+	let mut Emits:Vec<::Generator::Codegen::Engine::Emit::Struct::Struct> =
 		Vec::new();
 
 	for (Element, Relative) in super::Table::Mirrors::Const {
-		Emits.push(crate::Codegen::Engine::Emit::Write::Fn(
+		Emits.push(::Generator::Codegen::Engine::Emit::Write::Fn(
 			&LandRoot.join(Relative),
 			&super::Render::Fn(Element)?,
 			super::Constants::Producer::Const,
@@ -37,9 +37,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		)?);
 	}
 
-	Ok(crate::Codegen::Engine::Show::Fn("tier", &Emits))
+	Ok(::Generator::Codegen::Engine::Show::Fn("tier", &Emits))
 }
 
 use std::path::Path;
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

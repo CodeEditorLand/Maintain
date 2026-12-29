@@ -202,7 +202,7 @@ pub struct Codegen_Verb {
 
 	/// Dispatch target called by `Codegen::Engine::Run::Fn`.
 	pub Run:
-		fn(&std::path::Path, bool) -> crate::Runtime::Error::Result::Type<bool>,
+		fn(&std::path::Path, bool) -> ::Generator::Runtime::Error::Result::Type<bool>,
 }
 
 /// One catalog derivation domain and its ledger projection.
@@ -6937,7 +6937,7 @@ fn Run_DTO(Root:&Path, DryRun:bool) -> Type<bool> {
 
 fn Run_Profiles(Root:&Path, DryRun:bool) -> Type<bool> {
 	crate::Template::Profiles::Project::Fn(Root, DryRun)
-		.map_err(crate::Runtime::Error::Enum::Refused)
+		.map_err(::Generator::Runtime::Error::Enum::Refused)
 }
 
 fn Run_DiagnosticRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
@@ -6977,4 +6977,4 @@ use std::{collections::BTreeSet, path::Path};
 use clap::ValueEnum;
 use Hosted::Derivation::{Finding, Severity};
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

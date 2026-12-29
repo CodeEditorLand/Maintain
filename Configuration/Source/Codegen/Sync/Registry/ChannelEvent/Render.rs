@@ -58,10 +58,10 @@ pub fn Fn(Rows:&[Row]) -> Type<String> {
 	let Rendered = Run::Fn(super::Constants::Template::Const, &Patches)
 		.map_err(|Each| Enum::Manifest(format!("ChannelEvent: {Each}")))?;
 
-	crate::Codegen::Engine::Table::Validate::Fn("ChannelEvent", &Rendered)
+	::Generator::Codegen::Engine::Table::Validate::Fn("ChannelEvent", &Rendered)
 }
 
 use Syntactic::TypeScript::{Machine::Entry::Run, Model::Value::Enum as Value};
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use super::Row::Struct as Row;

@@ -27,7 +27,8 @@
 //! - `--AcceptBaseline` is an explicit, deliberate acceptance of the current
 //!   matrix as the new ratchet; never called by `Machine::Emit`.
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;
 
 /// Derive, emit or check the feature x strategy x flavor conformance matrix.
 pub fn Fn(Check:bool, AcceptBaseline:bool) -> Type<()> {
@@ -38,7 +39,7 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> Type<()> {
 	let ID = <crate::FeatureConformance::Derive::Domain as Hosted::Derivation::Domain>::ID;
 
 	let Missing = || {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"derivation `{ID}` is not registered"
 		))
 	};
@@ -49,20 +50,20 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> Type<()> {
 				&crate::FeatureConformance::Derive::Input::New(&LandRoot),
 			)
 			.map_err(|Why| {
-				crate::Runtime::Error::Enum::Refused(Why.to_string())
+				::Generator::Runtime::Error::Enum::Refused(Why.to_string())
 			})?;
 
 		let Baseline = crate::FeatureConformance::Baseline::Write(
 			&LandRoot,
 			&Outcome.Value,
 		)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		let Emitted =
 			crate::Derivation::Catalog::Emit_One(ID, &Machine, &LandRoot)
 				.ok_or_else(Missing)?
 				.map_err(|Why| {
-					crate::Runtime::Error::Enum::Refused(Why.to_string())
+					::Generator::Runtime::Error::Enum::Refused(Why.to_string())
 				})?;
 
 		let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
@@ -78,7 +79,7 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> Type<()> {
 
 	if Check {
 		crate::FeatureConformance::Gate::Check(&LandRoot)
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		println!("feature conformance: current");
 
@@ -87,7 +88,7 @@ pub fn Fn(Check:bool, AcceptBaseline:bool) -> Type<()> {
 
 	let Emitted = crate::Derivation::Catalog::Emit_One(ID, &Machine, &LandRoot)
 		.ok_or_else(Missing)?
-		.map_err(|Why| crate::Runtime::Error::Enum::Refused(Why.to_string()))?;
+		.map_err(|Why| ::Generator::Runtime::Error::Enum::Refused(Why.to_string()))?;
 
 	let Changed = Emitted.iter().filter(|Each| Each.Changed).count();
 

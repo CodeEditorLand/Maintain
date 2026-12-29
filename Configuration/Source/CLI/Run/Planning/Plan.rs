@@ -21,14 +21,14 @@ pub fn Fn(
 	Check:bool,
 ) -> Type<()> {
 	let Out = Out.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Plan needs --Out <plan.json>",
 		))
 	})?;
 
 	if Check {
 		let Plan = crate::Plan::Check::Fn(std::path::Path::new(&Out)).map_err(
-			|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")),
+			|Each| ::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}")),
 		)?;
 
 		println!(
@@ -43,17 +43,17 @@ pub fn Fn(
 	}
 
 	let Facts = Facts.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Plan needs --Facts <services.json>",
 		))
 	})?;
 
 	let Queue = crate::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(
-		|Each| crate::Runtime::Error::Enum::Knowledge(format!("{Each}")),
+		|Each| ::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}")),
 	)?;
 
 	let Bytes =
-		std::fs::read(&Facts).map_err(crate::Runtime::Error::Enum::IO)?;
+		std::fs::read(&Facts).map_err(::Generator::Runtime::Error::Enum::IO)?;
 
 	let Inputs = vec![crate::Plan::Input::Struct {
 		ID:Facts.clone(),
@@ -81,7 +81,7 @@ pub fn Fn(
 		Selection,
 	)
 	.map_err(|Each| {
-		crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+		::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
 	})?;
 
 	println!(
@@ -94,4 +94,4 @@ pub fn Fn(
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

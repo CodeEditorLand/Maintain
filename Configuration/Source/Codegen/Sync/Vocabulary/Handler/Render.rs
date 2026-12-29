@@ -62,4 +62,4 @@ fn RustString(Text:&str) -> String {
 	format!("\"{}\"", Hosted::Escape::Rust::Fn(Text))
 }
 use ::Derive::Handler::Project::Handler as Record;
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

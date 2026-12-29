@@ -12,8 +12,8 @@
 
 /// Type-check a TypeScript file or project with the tsrs compiler.
 pub fn Fn(Path:std::path::PathBuf, Fast:bool, SkipLibCheck:bool) -> Type<()> {
-	let Checked = crate::TypeCheck::Fn(&Path, Fast, SkipLibCheck)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+	let Checked = ::Generator::TypeCheck::Fn(&Path, Fast, SkipLibCheck)
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	for Each in &Checked.Diagnostics {
 		println!(
@@ -36,7 +36,7 @@ pub fn Fn(Path:std::path::PathBuf, Fast:bool, SkipLibCheck:bool) -> Type<()> {
 		0 => Ok(()),
 
 		_ => {
-			Err(crate::Runtime::Error::Enum::Refused(format!(
+			Err(::Generator::Runtime::Error::Enum::Refused(format!(
 				"{} type error(s)",
 				Checked.Errors
 			)))
@@ -44,4 +44,4 @@ pub fn Fn(Path:std::path::PathBuf, Fast:bool, SkipLibCheck:bool) -> Type<()> {
 	}
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

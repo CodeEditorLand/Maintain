@@ -16,12 +16,12 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 
 	let Parsed = Composite::Material::Material::Struct::Parse(&Text)
 		.ok_or_else(|| {
-			crate::Runtime::Error::Enum::Refused(
+			::Generator::Runtime::Error::Enum::Refused(
 				"material text did not parse".to_string(),
 			)
 		})?;
 
-	Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
+	Parsed.Check().map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Address = M!(Parsed.Address() |> Default);
 
@@ -33,4 +33,4 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

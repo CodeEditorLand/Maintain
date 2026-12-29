@@ -34,7 +34,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		&Text,
 		super::Constants::Source::Const,
 	)
-	.map_err(|Each| crate::Runtime::Error::Enum::Manifest(Each.join("; ")))?;
+	.map_err(|Each| ::Generator::Runtime::Error::Enum::Manifest(Each.join("; ")))?;
 
 	Ok(super::super::super::Artefact::Struct {
 		Path:LandRoot.join(super::Constants::Destination::Const),
@@ -44,4 +44,4 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 use std::path::Path;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

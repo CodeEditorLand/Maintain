@@ -420,7 +420,7 @@ impl DerivationDomain for Domain {
 
 			Artifacts.push(Rendered {
 				Relative:Family.Outputs.Sky.to_string(),
-				Text:crate::Codegen::Output::Eliminated::Fn::Fn(
+				Text:::Generator::Codegen::Output::Eliminated::Fn::Fn(
 					&Ts_Path, &Ts_Raw, Producer,
 				)
 				.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
@@ -435,7 +435,7 @@ impl DerivationDomain for Domain {
 
 			Artifacts.push(Rendered {
 				Relative:Family.Outputs.Mountain.to_string(),
-				Text:crate::Codegen::Output::Eliminated::Fn::Fn(
+				Text:::Generator::Codegen::Output::Eliminated::Fn::Fn(
 					&Rust_Path, &Rust_Raw, Producer,
 				)
 				.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
@@ -485,7 +485,7 @@ impl DerivationDomain for Domain {
 		Artifacts.push(Rendered {
 			Relative:String::from(crate::Contract::Render::Module_Path),
 
-			Text:crate::Codegen::Output::Eliminated::Fn::Fn(
+			Text:::Generator::Codegen::Output::Eliminated::Fn::Fn(
 				&Root.join(crate::Contract::Render::Module_Path),
 				&crate::Contract::Render::Module(),
 				Producer,

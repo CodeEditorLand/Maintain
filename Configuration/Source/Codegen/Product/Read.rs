@@ -40,5 +40,5 @@ pub fn Fn(LandRoot:&Path) -> Type<Struct> {
 
 use std::{fs, path::Path};
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use super::Struct::Struct;

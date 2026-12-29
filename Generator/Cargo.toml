@@ -1,0 +1,43 @@
+# Generator - the shared generator support leaf of Maintain.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Generator 🧩 - The generator support leaf crate: the one error enum, the emit record, the TypeScript table template, the codegen write stage and the TypeScript type-check gate every Maintain generator shares."
+edition.workspace = true
+license.workspace = true
+name = "Generator"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Generator"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+# The build-time TypeScript template compiler: folds and validates `Table.ts`
+# into the table renderer.
+Compile = { workspace = true }
+# The single-use inliner the codegen write stage hands every generated text.
+Eliminate = { workspace = true }
+# The provenance, derivation and changed-write builders the emit path stamps.
+Hosted = { workspace = true }
+# The local `M!` lexeme name resolved against the shared Factory lexicon.
+Lexeme = { workspace = true }
+# The generation effect and its apply stage the emit path drives.
+Store = { workspace = true }
+# The one TypeScript parse/type-check machine the table template gates through.
+Syntactic = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+thiserror = { workspace = true }

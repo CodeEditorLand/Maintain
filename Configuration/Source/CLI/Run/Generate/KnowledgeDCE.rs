@@ -52,12 +52,12 @@ pub fn Fn(
 	match Check {
 		true => {
 			crate::Facts::Ensure::Check(&Root)
-				.map_err(crate::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 		},
 
 		false => {
 			crate::Facts::Ensure::Auto(&Root)
-				.map_err(crate::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 		},
 	}
 
@@ -68,7 +68,7 @@ pub fn Fn(
 	};
 
 	let Result = crate::KnowledgeDCE::Run::Fn(&Root, &Options)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Freshness = match Check {
 		true => crate::KnowledgeDCE::Check::Fn(&Root, &Result),
@@ -273,4 +273,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

@@ -197,13 +197,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	for (Relative, Rendered) in Modules {
 		let At = LandRoot.join(Constants::Directory).join(&Relative);
 
-		let Text = crate::Codegen::Engine::Table::ValidateAt::Fn(
+		let Text = ::Generator::Codegen::Engine::Table::ValidateAt::Fn(
 			"SkyBridgeAdapters",
 			&At,
 			&Rendered,
 		)?;
 
-		let Emitted = crate::Codegen::Engine::Emit::Write::Fn(
+		let Emitted = ::Generator::Codegen::Engine::Emit::Write::Fn(
 			&At,
 			&Text,
 			Constants::Producer,
@@ -1495,4 +1495,4 @@ use std::{
 
 use serde_json::{Map, Value};
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

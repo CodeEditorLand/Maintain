@@ -268,7 +268,7 @@ pub(crate) fn With_Supplied_Environment(
 		// `Auto_Gated` is `Auto` unless the opt-in `Reactor` feature +
 		// `LAND_REACTOR_FACTS` route the ensure through `Facts::Proactor`.
 		crate::Facts::Ensure::Auto_Gated(&LandRoot)
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		crate::Build::Driver::Derive::Fn(&LandRoot)?;
 

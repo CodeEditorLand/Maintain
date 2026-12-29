@@ -58,7 +58,7 @@ pub fn Fn(
 	match Split {
 		Some(Units) => {
 			let Text = crate::Mine::Split::Fn(Path, Units, &Dir)
-				.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+				.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 			println!("{Text}");
 
@@ -97,4 +97,5 @@ pub fn Fn(
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

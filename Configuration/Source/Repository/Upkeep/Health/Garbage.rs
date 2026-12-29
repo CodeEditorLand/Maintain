@@ -38,4 +38,4 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	Ok(crate::Repository::Read::Command::Outcome::Fn("gc --prune=now", &Done))
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

@@ -36,7 +36,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	if Check {
 		crate::Facts::Ensure::Check(&LandRoot)
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		println!("facts: fresh");
 
@@ -44,7 +44,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 	}
 
 	let Outcome = crate::Facts::Ensure::Auto(&LandRoot)
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	println!(
 		"facts: {}",
@@ -69,7 +69,7 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
 		Ok(Runtime) => Runtime,
 
 		Err(Why) => {
-			return Err(crate::Runtime::Error::Enum::Refused(format!(
+			return Err(::Generator::Runtime::Error::Enum::Refused(format!(
 				"facts proactor runtime: {Why}"
 			)));
 		},
@@ -85,7 +85,7 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
 			Handle
 				.Check(LandRoot)
 				.await
-				.map_err(crate::Runtime::Error::Enum::Refused)?;
+				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			println!("facts: fresh");
 
@@ -95,7 +95,7 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
 		let Outcome = Handle
 			.Ensure(LandRoot)
 			.await
-			.map_err(crate::Runtime::Error::Enum::Refused)?;
+			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		println!(
 			"facts: {}",
@@ -110,4 +110,5 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
 	})
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

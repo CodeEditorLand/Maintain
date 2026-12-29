@@ -288,7 +288,7 @@ use std::{
 
 use serde_json::{Map, Value};
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 #[cfg(test)]
 mod Tests {

@@ -31,13 +31,13 @@ pub fn Fn(
 	Dependency:&[String],
 
 	DryRun:bool,
-) -> crate::Runtime::Error::Result::Type<()> {
+) -> ::Generator::Runtime::Error::Result::Type<()> {
 	let SourcePath = Resolve(LandRoot, Source);
 
 	let OutPath = Resolve(LandRoot, Out);
 
 	let Text = std::fs::read_to_string(&SourcePath).map_err(|Error| {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"Derive: cannot read `{}`: {Error}",
 			SourcePath.display()
 		))
@@ -81,7 +81,7 @@ pub fn Fn(
 		let Path = Resolve(LandRoot, &Written);
 
 		let Text = std::fs::read_to_string(&Path).map_err(|Error| {
-			crate::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::Enum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
 				Path.display()
 			))
@@ -107,7 +107,7 @@ pub fn Fn(
 			},
 		)
 		.map_err(|Errors| {
-			crate::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::Enum::Refused(format!(
 				"Derive: {Identity} did not parse:\n{}",
 				Errors.join("\n")
 			))
@@ -142,7 +142,7 @@ pub fn Fn(
 		},
 	)
 	.map_err(|Errors| {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"Derive: {Identity} did not parse:\n{}",
 			Errors.join("\n")
 		))
@@ -223,7 +223,7 @@ pub fn Fn(
 	// and a build file read alike.
 	let mut Text = Tabular::Record::JSON::Encode::Tabbed::Fn(&Projection)
 		.map_err(|Error| {
-			crate::Runtime::Error::Enum::Refused(format!(
+			::Generator::Runtime::Error::Enum::Refused(format!(
 				"Derive: cannot serialise the projection: {Error}"
 			))
 		})?;
@@ -244,7 +244,7 @@ pub fn Fn(
 			match OutPath.parent() {
 				Some(Parent) => {
 					std::fs::create_dir_all(Parent).map_err(|Error| {
-						crate::Runtime::Error::Enum::Refused(format!(
+						::Generator::Runtime::Error::Enum::Refused(format!(
 							"Derive: cannot create `{}`: {Error}",
 							Parent.display()
 						))
@@ -257,7 +257,7 @@ pub fn Fn(
 			Eliminate::Stage::Emit::Write(&OutPath, &Text, "Maintain Derive")
 				.map(|_| ())
 				.map_err(|Error| {
-					crate::Runtime::Error::Enum::Refused(format!(
+					::Generator::Runtime::Error::Enum::Refused(format!(
 						"Derive: cannot write `{}`: {Error}",
 						OutPath.display()
 					))

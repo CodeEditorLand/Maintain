@@ -11,7 +11,7 @@
 //!   (Vec<Store::Workflow::Step::Type>, Result<(), String>)`: folds the plan
 //!   through `Store::Workflow::Procedure::Advance::Fn` in order, marking `Ran`
 //!   on `Ok` and `Refused` plus a stop on `Err`.
-//! - `CLI(&str, bool) -> Result<(), crate::Runtime::Error::Enum>`: the
+//! - `CLI(&str, bool) -> Result<(), ::Generator::Runtime::Error::Enum>`: the
 //!   `Maintain Substitute --Service <ID@Module> [--DryRun]` entry point.
 //! - `MUST` a dry run print the plan and change nothing.
 //! - `MUST` stop on the first refusal so later steps never claim to have run.

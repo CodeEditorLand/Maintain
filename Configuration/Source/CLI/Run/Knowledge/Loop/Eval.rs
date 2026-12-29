@@ -29,8 +29,9 @@ pub fn Fn(Out:Option<String>, Store:Option<String>) -> Type<()> {
 			Ok(())
 		},
 
-		Err(Why) => Err(crate::Runtime::Error::Enum::Knowledge(Why)),
+		Err(Why) => Err(::Generator::Runtime::Error::Enum::Knowledge(Why)),
 	}
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

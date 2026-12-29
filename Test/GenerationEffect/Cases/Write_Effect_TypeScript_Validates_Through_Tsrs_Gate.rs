@@ -51,6 +51,6 @@ fn Fn() {
 	assert!(Written.contains("export const Value: number = 1;"));
 }
 
-use LibraryMaintain::Codegen::Engine::Emit;
+use ::Generator::Codegen::Engine::Emit;
 
 use crate::Support::{Scratch::Struct as Scratch, Write_At::Fn as Write_At};

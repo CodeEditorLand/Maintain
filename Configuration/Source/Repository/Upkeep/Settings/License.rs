@@ -177,8 +177,8 @@ use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::Runtime::{
-	Error::{Enum, Result::Type},
 	Pool,
 	Report,
 	Walk::Entry::Struct as Entry,

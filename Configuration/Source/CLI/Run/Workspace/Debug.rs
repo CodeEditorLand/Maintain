@@ -17,4 +17,5 @@ pub fn Fn() -> Type<()> {
 	crate::Debug::Fn::Fn(&LandRoot)
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

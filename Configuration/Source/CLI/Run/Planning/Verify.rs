@@ -13,13 +13,13 @@
 /// Compare two trees byte for byte: the replay gate.
 pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
 	let A = A.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Verify needs --A <tree>",
 		))
 	})?;
 
 	let B = B.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Verify needs --B <tree>",
 		))
 	})?;
@@ -29,7 +29,7 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
 		std::path::Path::new(&B),
 	)
 	.map_err(|Each| {
-		crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+		::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
 	})?;
 
 	if Report.Identical {
@@ -56,10 +56,10 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
 	}
 
 	// A gate that reports a divergence must fail, or it is a log line.
-	Err(crate::Runtime::Error::Enum::Refused(format!(
+	Err(::Generator::Runtime::Error::Enum::Refused(format!(
 		"replay diverged: {} file(s)",
 		Report.Divergences.len()
 	)))
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

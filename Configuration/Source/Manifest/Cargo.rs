@@ -114,4 +114,4 @@ pub fn Fn(At:&Path) -> Type<File::Struct> {
 
 use std::{fs, path::Path};
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

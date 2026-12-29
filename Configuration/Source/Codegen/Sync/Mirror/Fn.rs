@@ -43,7 +43,7 @@ pub fn Fn(
 		Left.1.cmp(&Right.1).then_with(|| Left.0.cmp(&Right.0))
 	});
 
-	let Table = crate::Codegen::Engine::Table::Render::Fn(
+	let Table = ::Generator::Codegen::Engine::Table::Render::Fn(
 		Request.Source,
 		&Pairs,
 		Request.Tail,
@@ -59,7 +59,7 @@ pub fn Fn(
 	})?;
 
 	let Rendered =
-		crate::Codegen::Engine::Table::Validate::Fn(Request.Tag, &Table)?;
+		::Generator::Codegen::Engine::Table::Validate::Fn(Request.Tag, &Table)?;
 
 	Ok(super::super::Artefact::Struct {
 		Path:LandRoot.join(Request.Destination),
@@ -70,4 +70,4 @@ pub fn Fn(
 
 use std::path::Path;
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

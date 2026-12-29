@@ -23,17 +23,17 @@
 ///
 /// Returns `Err` when the pattern is not a valid glob, as reported by
 /// `globset`.
-pub(super) fn Fn(Pattern:&str) -> crate::Runtime::Error::Result::Type<GlobSet> {
+pub(super) fn Fn(Pattern:&str) -> ::Generator::Runtime::Error::Result::Type<GlobSet> {
 	let mut Builder = GlobSetBuilder::new();
 
 	Builder.add(globset::Glob::new(Pattern).map_err(|Why| {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"Glob pattern error: {Why}"
 		))
 	})?);
 
 	Builder.build().map_err(|Why| {
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"Glob pattern error: {Why}"
 		))
 	})

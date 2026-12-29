@@ -27,7 +27,8 @@
 //!   feature and `LAND_REACTOR_VALIDATE` is truthy; otherwise it calls `Run`
 //!   unchanged, so the default synchronous pipeline is untouched.
 //! - `Select`: the deterministic change-impact selection over the existing
-//!   `Registry` generator/derivation rows and `VerificationMatrix` rows; it
+//!   `Registry` generator/derivation rows, `VerificationMatrix` rows and the
+//!   explicit validator/gate input declarations (files, owners, digests); it
 //!   selects impacted validators, gates, unit/vitest anchors, scenarios and
 //!   packaged probes from `--Changed`, `--Affected`, `--Owner` and
 //!   `--Generator`, explains every selected check and falls back to the full

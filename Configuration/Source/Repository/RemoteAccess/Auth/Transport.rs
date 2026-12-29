@@ -105,7 +105,7 @@ pub mod Promisor {
 
 	use bbtree::unsync::BBTreeSet;
 
-	use crate::Runtime::Error::{Enum, Result::Type};
+	use ::Generator::Runtime::Error::{Enum, Result::Type};
 }
 
 /// Rewrite every GitHub HTTPS URL of `Target`'s remotes onto `ssh://`.
@@ -293,4 +293,4 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 	}
 }
 
-use crate::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::{Enum, Result::Type};

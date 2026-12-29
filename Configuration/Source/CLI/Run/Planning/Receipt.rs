@@ -25,7 +25,7 @@ pub fn Fn(
 	Show:bool,
 ) -> Type<()> {
 	let Out = Out.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Receipt needs --Out <receipt.json>",
 		))
 	})?;
@@ -33,7 +33,7 @@ pub fn Fn(
 	if Show {
 		let Receipt = crate::Receipt::Show::Fn(std::path::Path::new(&Out))
 			.map_err(|Each| {
-				crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+				::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
 			})?;
 
 		println!(
@@ -49,7 +49,7 @@ pub fn Fn(
 	}
 
 	let Tree = Tree.ok_or_else(|| {
-		crate::Runtime::Error::Enum::Refused(String::from(
+		::Generator::Runtime::Error::Enum::Refused(String::from(
 			"Receipt needs --Tree <path>",
 		))
 	})?;
@@ -76,7 +76,7 @@ pub fn Fn(
 		},
 	}
 	.map_err(|Each| {
-		crate::Runtime::Error::Enum::Knowledge(format!("{Each}"))
+		::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
 	})?;
 
 	println!(
@@ -90,4 +90,4 @@ pub fn Fn(
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

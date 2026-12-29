@@ -15,4 +15,4 @@ pub fn Fn(Service:String, DryRun:bool) -> Type<()> {
 	crate::Build::Driver::Substitute::Pipeline::CLI::Fn(&Service, DryRun)
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

@@ -16,12 +16,12 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 
 	let Parsed = Composite::Material::Provider::Provider::Struct::Parse(&Text)
 		.ok_or_else(|| {
-			crate::Runtime::Error::Enum::Refused(
+			::Generator::Runtime::Error::Enum::Refused(
 				"provider text did not parse".to_string(),
 			)
 		})?;
 
-	Parsed.Check().map_err(crate::Runtime::Error::Enum::Refused)?;
+	Parsed.Check().map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	crate::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Done,
@@ -31,4 +31,4 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

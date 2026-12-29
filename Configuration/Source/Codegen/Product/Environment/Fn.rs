@@ -30,4 +30,4 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

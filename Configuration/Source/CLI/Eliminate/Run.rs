@@ -30,7 +30,7 @@
 /// `Runtime::Error::Enum::Refused` for a transform or pattern failure.
 pub fn Fn(
 	Options:&crate::CLI::Eliminate::Struct,
-) -> crate::Runtime::Error::Result::Type<()> {
+) -> ::Generator::Runtime::Error::Result::Type<()> {
 	let Stats = super::Process::Run::Fn(&Options.Path, &Options.Glob, Options)?;
 
 	match Options.Verbose || Options.DryRun {

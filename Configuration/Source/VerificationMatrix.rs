@@ -17,7 +17,8 @@
 //!   and validates every referenced gate, test anchor, scenario, probe token,
 //!   evidence artifact and negative control against the tree. It also fails
 //!   when a registered validator or packaged conformance scenario is absent
-//!   from the matrix.
+//!   from the matrix, and when a validator, derivation gate or named gate has
+//!   no explicit input declaration (or an owner/digest input does not resolve).
 //! - `Render`: deterministic Markdown and JSON projections of the matrix for
 //!   reports and evidence review.
 //! - `Gaps`: typed missing-check findings for known bug-class rules whose

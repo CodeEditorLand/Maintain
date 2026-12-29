@@ -57,7 +57,7 @@ fn Fn() {
 	Table::Validate::Fn("Test", &First).expect("the rendered table validates");
 }
 
-use LibraryMaintain::Codegen::Engine::Table;
+use ::Generator::Codegen::Engine::Table;
 use Syntactic::TypeScript::{
 	Machine::Entry::Run::Fn as Run,
 	Model::{Type::Enum as Type, Value::Enum as Value},

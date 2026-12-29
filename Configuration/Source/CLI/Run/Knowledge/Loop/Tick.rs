@@ -25,13 +25,13 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 		std::path::Path::new(&Store),
 		Facts.as_ref().map(|Each| std::path::Path::new(Each)),
 	)
-	.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+	.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	println!("{Outcome}");
 
 	let (Ready, Waiting) =
 		crate::Knowledge::Claim::Ready::Ready(std::path::Path::new(&Store))
-			.map_err(crate::Runtime::Error::Enum::Knowledge)?;
+			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	println!("{} claim(s) ready, {} waiting", Ready.len(), Waiting.len());
 
@@ -46,7 +46,7 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 	// An unsettled or oscillating automaton is a failure, not a report.
 	M!(Guard(
 		Outcome.Converged,
-		crate::Runtime::Error::Enum::Refused(format!(
+		::Generator::Runtime::Error::Enum::Refused(format!(
 			"the loop did not settle: {Outcome}"
 		))
 	));
@@ -54,4 +54,5 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

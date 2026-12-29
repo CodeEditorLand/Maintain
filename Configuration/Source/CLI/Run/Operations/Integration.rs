@@ -17,4 +17,5 @@ pub fn Fn(Apply:bool) -> Type<()> {
 	crate::Integration::Fn::Fn(&LandRoot, Apply)
 }
 
-use crate::Runtime::{Error::Result::Type, Root};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Runtime::Root;

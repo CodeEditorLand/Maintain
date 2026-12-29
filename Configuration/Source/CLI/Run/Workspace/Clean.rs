@@ -27,4 +27,4 @@ pub fn Fn(Options:crate::Tools::PruneIncremental::Options) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

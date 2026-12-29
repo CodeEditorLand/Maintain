@@ -21,4 +21,4 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 	)
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

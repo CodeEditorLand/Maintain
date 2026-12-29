@@ -13,7 +13,7 @@
 /// Print every Division/Operation address in the Composite catalogue.
 pub fn Fn() -> Type<()> {
 	Composite::Vocabulary::Catalogue::Validate::Fn()
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
+		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Addresses =
 		Composite::Vocabulary::Catalogue::Lookup::All_Addresses::Fn();
@@ -43,4 +43,4 @@ pub fn Fn() -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

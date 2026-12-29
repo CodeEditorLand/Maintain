@@ -163,8 +163,6 @@ pub mod Template;
 
 pub mod Tools;
 
-pub mod TypeCheck;
-
 pub mod Test;
 
 pub mod Transfer;

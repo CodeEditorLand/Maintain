@@ -46,15 +46,15 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 		match Stage {
 			super::Stage::Enum::RestInspectFact => {
 				crate::Facts::Rest::Run(&Root)
-					.map_err(crate::Runtime::Error::Enum::Refused)?;
+					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 			},
 
 			super::Stage::Enum::MaintainCodegen => {
 				crate::Build::Order::Check(&Root)
-					.map_err(crate::Runtime::Error::Enum::Refused)?;
+					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 				crate::Facts::Ensure::Auto_Gated(&Root)
-					.map_err(crate::Runtime::Error::Enum::Refused)?;
+					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 				let Changed =
 					crate::Codegen::Engine::All::Fn::Fn(&Root, false)?;
@@ -66,7 +66,7 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 
 			super::Stage::Enum::MaintainDerivations => {
 				let Order = crate::Build::Order::Check(&Root)
-					.map_err(crate::Runtime::Error::Enum::Refused)?;
+					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 				let Machine = crate::Derivation::Catalog::Shared_Machine();
 
@@ -90,7 +90,7 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 					{
 						let Emitted =
 							(Entry.Emit)(Machine, &Root).map_err(|Why| {
-								crate::Runtime::Error::Enum::Refused(format!(
+								::Generator::Runtime::Error::Enum::Refused(format!(
 									"{}: {Why}",
 									Entry.ID
 								))
@@ -109,7 +109,7 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 				}
 
 				crate::StateAuthority::Publish(&Root).map_err(|Why| {
-					crate::Runtime::Error::Enum::Refused(format!(
+					::Generator::Runtime::Error::Enum::Refused(format!(
 						"Maintain.StateAuthority: {Why}"
 					))
 				})?;
@@ -119,7 +119,7 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 				println!(
 					"provenance: changed={}",
 					crate::Provenance::Run::Fn(&Root, false)
-						.map_err(crate::Runtime::Error::Enum::Refused)?
+						.map_err(::Generator::Runtime::Error::Enum::Refused)?
 						.Changed
 				);
 			},
@@ -137,7 +137,7 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 				}
 
 				if !Failed.is_empty() {
-					return Err(crate::Runtime::Error::Enum::Refused(format!(
+					return Err(::Generator::Runtime::Error::Enum::Refused(format!(
 						"regenerate gate failed: {}",
 						Failed.join("; ")
 					)));
@@ -148,14 +148,14 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 
 			super::Stage::Enum::MaintainImplementation => {
 				crate::Derive::Implementation::Derive::Write::Fn(&Root, &[])
-					.map_err(crate::Runtime::Error::Enum::Refused)?;
+					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 				println!("implementation: updated");
 			},
 
 			super::Stage::Enum::MaintainManual => {
 				let Changed = crate::Manual::Run::Fn(&Root, false, false)
-					.map_err(crate::Runtime::Error::Enum::Refused)?;
+					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 				println!("manual: changed={Changed}");
 			},
@@ -167,4 +167,4 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-use crate::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::Result::Type;

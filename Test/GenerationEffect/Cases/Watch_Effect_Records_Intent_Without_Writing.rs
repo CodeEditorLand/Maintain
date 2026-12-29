@@ -29,7 +29,7 @@ fn Fn() {
 	assert!(!At.exists(), "a watch intent must not create the file");
 }
 
-use LibraryMaintain::Codegen::Engine::Emit;
+use ::Generator::Codegen::Engine::Emit;
 use Store::Build::Generation::Effect;
 
 use crate::Support::Scratch::Struct as Scratch;

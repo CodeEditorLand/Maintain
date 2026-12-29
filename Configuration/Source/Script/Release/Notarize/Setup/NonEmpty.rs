@@ -10,7 +10,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Runtime::{
-	Command::{self, Output::Struct as Output},
-	Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Runtime::Command::{self, Output::Struct as Output};

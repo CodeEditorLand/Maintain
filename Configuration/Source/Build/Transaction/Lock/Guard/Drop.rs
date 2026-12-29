@@ -10,5 +10,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Runtime::Error::Enum;
+use ::Generator::Runtime::Error::Enum;
 use super::Struct;
