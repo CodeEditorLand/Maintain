@@ -151,6 +151,7 @@ fn Parse_Facts(Raw:&BTreeMap<String, String>) -> Result<Facts, String> {
 			.map_err(|Cause| {
 				format!("{FactsDirectory}/{Name}.json: {Cause}")
 			})?;
+
 			Eliminated
 		});
 	}
@@ -208,6 +209,7 @@ fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
 					));
 				},
 			};
+
 			Eliminated
 		}
 		.map_err(|Cause| {

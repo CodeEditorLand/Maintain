@@ -529,6 +529,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 		&{
 			let Eliminated:serde_json::Value =
 				serde_json::from_str(&Fact_Text()).expect("fixture fact value");
+
 			Eliminated
 		},
 	)
@@ -597,6 +598,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 		Machine::With_Store({
 			let Eliminated:Arc<dyn Hosted::Derivation::Store> =
 				Arc::new(FileStore::New(&Store_Root));
+
 			Eliminated
 		})
 		.Derive::<Domain>(&Input)
@@ -608,6 +610,7 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	let Replayed = Machine::With_Store({
 		let Eliminated:Arc<dyn Hosted::Derivation::Store> =
 			Arc::new(FileStore::New(&Store_Root));
+
 		Eliminated
 	})
 	.Derive::<Domain>(&Input)

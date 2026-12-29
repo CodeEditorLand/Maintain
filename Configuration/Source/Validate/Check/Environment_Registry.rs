@@ -283,6 +283,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				} else {
 					TS_Tokens
 				};
+
 				Eliminated
 			});
 

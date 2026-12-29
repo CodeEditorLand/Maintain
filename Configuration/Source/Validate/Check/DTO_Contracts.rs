@@ -77,6 +77,7 @@ fn Check_Row(
 
 	if !{
 		let Eliminated:&[&str] = &["Enum", "Struct"];
+
 		Eliminated
 	}
 	.contains(&Struct)
@@ -103,6 +104,7 @@ fn Check_Row(
 
 		if !{
 			let Eliminated:&[&str] = &["Adapt", "Alias"];
+
 			Eliminated
 		}
 		.contains(&Mode)
@@ -478,6 +480,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 											)
 										})
 										.collect();
+
 									Eliminated
 								},
 								&mut Problems,

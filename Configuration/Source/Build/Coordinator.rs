@@ -313,6 +313,7 @@ impl Plan {
 					)
 				})
 				.collect();
+
 			Eliminated
 		}
 		.join("|")
@@ -1253,6 +1254,7 @@ impl Owner {
 			Stages:{
 				let Eliminated:Vec<Stage_Kind> =
 					Plan.Stages.iter().map(|Each| Each.Kind.clone()).collect();
+
 				Eliminated
 			},
 		});

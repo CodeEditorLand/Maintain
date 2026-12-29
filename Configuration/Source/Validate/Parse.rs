@@ -3080,6 +3080,7 @@ fn Collect_Table_Macro_Names(
 								)) = {
 									let Eliminated:Vec<proc_macro2::TokenTree> =
 										Group.stream().into_iter().collect();
+
 									Eliminated
 								}
 								.first()

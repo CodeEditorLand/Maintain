@@ -30,6 +30,7 @@ impl Fixture {
 
 		Fixture {
 			Root,
+
 			View:LibraryMaintain::Registry::Ledger::Struct::default(),
 		}
 	}
@@ -46,6 +47,7 @@ impl Fixture {
 
 	fn Ledger(
 		&mut self,
+
 		Producers:&[LibraryMaintain::Registry::Ledger::Row::Struct],
 	) {
 		self.View = LibraryMaintain::Registry::Ledger::Struct {

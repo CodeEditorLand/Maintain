@@ -983,6 +983,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 				"Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs",
 			),
 		];
+
 		Eliminated
 	} {
 		let Text = match Read_Text(&Root.join(Relative)) {

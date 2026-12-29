@@ -198,6 +198,7 @@ fn Visit_Files(
 							Each.as_os_str().to_string_lossy().into_owned()
 						})
 						.collect();
+
 					Eliminated
 				}
 				.join("/"),
@@ -352,6 +353,7 @@ fn Safe_Relative(Path:&str) -> bool {
 
 	if {
 		let Eliminated:Vec<&str> = Path.split('/').collect();
+
 		Eliminated
 	}
 	.iter()

@@ -570,6 +570,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					Array.iter().filter_map(serde_json::Value::as_str).collect()
 				})
 				.unwrap_or_default();
+
 			Eliminated
 		} {
 			Report.Check(

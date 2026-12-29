@@ -423,6 +423,7 @@ fn Ident(Text:&str) -> String {
 			"ref", "return", "self", "Self", "static", "struct", "super",
 			"trait", "true", "type", "unsafe", "use", "where", "while",
 		];
+
 		Eliminated
 	}
 	.contains(&Out.as_str())
@@ -518,6 +519,7 @@ fn Runtime_Rust(Core:&Core) -> String {
 		&{
 			let Eliminated:Vec<String> =
 				Core.Capabilities.iter().map(|Each| R(&Each.Name)).collect();
+
 			Eliminated
 		}
 		.join(", "),

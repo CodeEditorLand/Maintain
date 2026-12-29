@@ -582,9 +582,13 @@ fn Map_Event(Source:BrokerEvent<Flight_Key, Error>, Timeout:Duration) -> Event {
 
 			Event::Settled {
 				Op:op,
+
 				ID,
+
 				Kind,
+
 				Outcome,
+
 				Message:Message_Of(cause, error.as_ref(), Timeout),
 			}
 		},

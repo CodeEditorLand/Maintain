@@ -328,6 +328,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 							.unwrap_or("?")
 					})
 					.collect();
+
 				Eliminated
 			}
 			.join(" ")

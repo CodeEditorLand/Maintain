@@ -125,6 +125,7 @@ pub fn Fn() -> Result<(), String> {
 				})
 				.map(|(Prefix, _)| Prefix.clone())
 				.collect();
+
 			Eliminated
 		} {
 			Findings.push(format!(
@@ -139,6 +140,7 @@ pub fn Fn() -> Result<(), String> {
 				.filter(|(_, Each)| Each.as_str() == "WebSocket")
 				.map(|(Prefix, _)| Prefix.clone())
 				.collect();
+
 			Eliminated
 		} {
 			Findings.push(format!(
@@ -159,6 +161,7 @@ pub fn Fn() -> Result<(), String> {
 						.collect()
 				})
 				.unwrap_or_default();
+
 			Eliminated
 		} != {
 			let Eliminated:Vec<String> = Dispatch
@@ -169,6 +172,7 @@ pub fn Fn() -> Result<(), String> {
 				})
 				.map(|(Prefix, _)| Prefix.clone())
 				.collect();
+
 			Eliminated
 		} {
 			Findings.push(format!(
@@ -189,6 +193,7 @@ pub fn Fn() -> Result<(), String> {
 						.collect()
 				})
 				.unwrap_or_default();
+
 			Eliminated
 		} != Dispatch_Keys
 		{

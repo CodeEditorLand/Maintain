@@ -1173,6 +1173,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			Ignore_File:Some({
 				let Eliminated:&dyn Fn(&str) -> bool = &Ignored_File;
+
 				Eliminated
 			}),
 

@@ -24,7 +24,9 @@ pub fn Fn(Text:&str) -> Vec<String> {
 
 	let mut Collector = Collector {
 		Source:crate::ServiceGraph::RustSource::Struct::New(Text),
+
 		Types:Vec::new(),
+
 		Calls:Vec::new(),
 	};
 

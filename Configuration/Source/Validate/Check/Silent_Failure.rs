@@ -1870,6 +1870,7 @@ fn Compute_Test_Ranges(Tokens:&[TokenTree]) -> Vec<(usize, usize)> {
 			Ranges.extend(Compute_Test_Ranges(&{
 				let Eliminated:Vec<TokenTree> =
 					Group.stream().into_iter().collect();
+
 				Eliminated
 			}));
 		}
@@ -1950,6 +1951,7 @@ fn Is_Call_Like_Tokens(Tokens:&[TokenTree]) -> bool {
 						if Is_Call_Like_Tokens(&{
 							let Eliminated:Vec<TokenTree> =
 								Group.stream().into_iter().collect();
+
 							Eliminated
 						}) {
 							return true;
@@ -2027,6 +2029,7 @@ fn Tokens_Contain_Sink(Tokens:&[TokenTree]) -> bool {
 				if Tokens_Contain_Sink(&{
 					let Eliminated:Vec<TokenTree> =
 						Group.stream().into_iter().collect();
+
 					Eliminated
 				}) {
 					return true;
@@ -2196,6 +2199,7 @@ fn Scan_Rust_List(
 				&{
 					let Eliminated:Vec<TokenTree> =
 						Group.stream().into_iter().collect();
+
 					Eliminated
 				},
 				Relative,
@@ -2225,6 +2229,7 @@ pub fn Scan_Rust(Relative:&str, Text:&str) -> Result<Vec<Finding>, String> {
 		Relative,
 		&{
 			let Eliminated:Vec<&str> = Text.lines().collect();
+
 			Eliminated
 		},
 		&Test_Ranges,

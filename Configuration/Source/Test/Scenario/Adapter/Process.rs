@@ -192,6 +192,7 @@ impl Owned {
 
 			Command.creation_flags({
 				let Eliminated:u32 = 0x0800_0000;
+
 				Eliminated
 			});
 		}

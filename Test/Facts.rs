@@ -171,6 +171,7 @@ fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 		.filter(|Each| Each["ID"].as_str().is_some_and(|ID| !ID.is_empty()))
 		.map(|Each| serde_json::from_value(Each.clone()).expect("command row"))
 		.collect();
+
 		Eliminated
 	})
 	.expect("write commands");

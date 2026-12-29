@@ -36,6 +36,7 @@ fn Empty_Row(ID:&'static str) -> Row {
 
 		Packaged_Probes:{
 			let Eliminated:&[Probe_Reference] = &[];
+
 			Eliminated
 		},
 
@@ -177,6 +178,7 @@ fn Probe_With_Negative_Control_Passes() {
 
 				Negative_Controls:CONTROLS,
 			}];
+
 			Eliminated
 		},
 

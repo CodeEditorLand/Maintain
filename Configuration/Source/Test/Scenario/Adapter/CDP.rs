@@ -316,6 +316,7 @@ fn Record_Event(Message:&Value, Events:&mut Events, Capture_Timestamps:bool) {
 
 				Text:{
 					let Eliminated:String = Joined.chars().take(1000).collect();
+
 					Eliminated
 				},
 
@@ -595,6 +596,7 @@ impl Client {
 						.chars()
 						.take(self.Max_Error_Length)
 						.collect();
+
 					Eliminated
 				}),
 			});

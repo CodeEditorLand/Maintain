@@ -1734,7 +1734,7 @@ fn Render(
 	});
 
 	let ProvenanceLine = format!(
-		"export const MainThreadProtocolProvenance: MainThreadProtocolProvenance = {};",
+		"export const MainThreadProtocolProvenance: MainThreadProtocolProvenanceRecord = {};",
 		Json(&Provenance)
 	);
 
@@ -1980,7 +1980,7 @@ fn Render(
 		"\treadonly Reason: string;",
 		"}",
 		"",
-		"export interface MainThreadProtocolProvenance {",
+		"export interface MainThreadProtocolProvenanceRecord {",
 		"\treadonly Schema: string;",
 		"\treadonly ContractSchema: string;",
 		"\treadonly FactsPath: string;",

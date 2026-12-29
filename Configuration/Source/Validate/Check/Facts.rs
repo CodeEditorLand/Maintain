@@ -179,6 +179,7 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Rust_Committed = match Read({
 		let Eliminated:&str =
 			Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path;
+
 		Eliminated
 	}) {
 		Ok(Text) => Text,
@@ -192,6 +193,7 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let TypeScript_Committed = match Read({
 		let Eliminated: &str = Rest::Fact::Upstream::Contribution::Projection::TypeScript_Artifact_Path;
+
 		Eliminated
 	}) {
 		Ok(Text) => Text,

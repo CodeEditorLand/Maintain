@@ -102,6 +102,7 @@ pub fn Shared_Machine() -> &'static Machine {
 					> = std::sync::Arc::new(
 						Hosted::Derivation::FileStore::New(Root.join("store")),
 					);
+
 					Eliminated
 				})
 			},

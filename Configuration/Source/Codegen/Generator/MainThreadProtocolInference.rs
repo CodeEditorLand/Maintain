@@ -1149,6 +1149,7 @@ fn InferPayload(
 
 				_ => None,
 			};
+
 			Eliminated
 		} {
 			if Fields.iter().all(|(_, Position)| *Position < Parameters.len())

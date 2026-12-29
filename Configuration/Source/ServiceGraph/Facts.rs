@@ -45,6 +45,7 @@ pub fn Fn(
 					Store::Contract::Service::Read,
 				)
 				.map_err(|Why| format!("services: {Why}"))?;
+
 			Eliminated
 		},
 		{
@@ -55,6 +56,7 @@ pub fn Fn(
 					Store::Projection::Consumer::Read,
 				)
 				.map_err(|Why| format!("consumers: {Why}"))?;
+
 			Eliminated
 		},
 	))

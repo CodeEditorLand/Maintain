@@ -1053,6 +1053,7 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 			("Mountain", Mountain_Program_Relative),
 			("Cocoon", Cocoon_Program_Relative),
 		];
+
 		Eliminated
 	} {
 		let Text = match std::fs::read_to_string(Root.join(Relative)) {

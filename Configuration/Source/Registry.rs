@@ -5242,6 +5242,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 				}
 			})
 			.collect();
+
 		Eliminated
 	} {
 		Push(
@@ -5275,6 +5276,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 					}
 				})
 				.collect();
+
 		Eliminated
 	} {
 		Push(
@@ -5291,6 +5293,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 	if Ledger.Overlaps != {
 		let Eliminated:Vec<String> =
 			Overlaps().iter().map(|Each| (*Each).to_string()).collect();
+
 		Eliminated
 	} {
 		Push(
@@ -5307,6 +5310,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 	if Ledger.SpliceAllow != {
 		let Eliminated:Vec<String> =
 			Splice_Allow().iter().map(|Each| (*Each).to_string()).collect();
+
 		Eliminated
 	} {
 		Push(

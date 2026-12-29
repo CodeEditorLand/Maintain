@@ -494,6 +494,7 @@ pub fn Fn(
 					.and_then(|Each| Each.as_deref())
 					.and_then(|Each| serde_json::from_str(Each).ok())
 					.unwrap_or_else(|| Value::Array(Vec::new()));
+
 				Eliminated
 			}) != Canonical(&Strings(&Values.ChannelPrefixes))
 			{
@@ -615,6 +616,7 @@ pub fn Fn(
 		let Eliminated:Vec<String> = Assets_Summary
 			.map(|Map| Map.keys().cloned().collect())
 			.unwrap_or_default();
+
 		Eliminated
 	} != Graph.ProfileNames
 	{

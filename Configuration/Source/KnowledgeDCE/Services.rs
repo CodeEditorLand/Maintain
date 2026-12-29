@@ -219,6 +219,7 @@ fn Compact(
 
 					false => SideKey.split('+').map(str::to_string).collect(),
 				};
+
 				Eliminated
 			},
 			..Default::default()
@@ -241,6 +242,7 @@ fn Compact(
 						])
 					})
 					.collect();
+
 				Eliminated
 			}),
 		));

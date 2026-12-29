@@ -91,6 +91,7 @@ fn Write_Tauri(
 fn Splice_Version(Text:&str, Version:&str) -> Option<String> {
 	if {
 		let Eliminated:serde_json::Value = serde_json::from_str(Text).ok()?;
+
 		Eliminated
 	}
 	.get("version")?

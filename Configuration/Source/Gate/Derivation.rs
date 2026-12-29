@@ -118,6 +118,7 @@ pub(crate) fn Catalog_Check(_Root:&std::path::Path) -> Result<(), String> {
 				format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message)
 			})
 			.collect();
+
 		Eliminated
 	}))
 }
@@ -138,6 +139,7 @@ pub(crate) fn Ledger_Check(Root:&std::path::Path) -> Result<(), String> {
 				format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message)
 			})
 			.collect();
+
 		Eliminated
 	}))
 }
@@ -209,6 +211,7 @@ pub(crate) fn Feature_Matrix_Check(
 			.filter(|Each| !Each.Ok)
 			.map(|Each| format!("{}: {}", Each.ID, Each.Detail))
 			.collect();
+
 		Eliminated
 	}))
 }

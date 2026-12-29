@@ -282,6 +282,7 @@ pub fn Read_Manifests(
 						|Cause| format!("{}: {Cause}", At.display()),
 					)?)
 					.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
+
 				Eliminated
 			}
 			.get("features")
@@ -293,6 +294,7 @@ pub fn Read_Manifests(
 			.filter(|Key| Key.as_str() != "default")
 			.cloned()
 			.collect();
+
 			Eliminated
 		});
 	}
