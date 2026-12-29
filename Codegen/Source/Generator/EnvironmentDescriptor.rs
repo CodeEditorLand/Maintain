@@ -50,10 +50,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	})
 }
 
-#[path = "../../../../../Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs"]
+#[path = "../../../../Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs"]
 mod Schema;
 
-#[path = "../../../../../Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Project.rs"]
+#[path = "../../../../Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Project.rs"]
 mod Project;
 
 use std::path::Path;

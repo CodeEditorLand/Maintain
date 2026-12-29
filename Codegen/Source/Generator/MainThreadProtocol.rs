@@ -3253,12 +3253,12 @@ mod Tests {
 		assert!(!Own.contains(concat!("MainThreadProtocol", ".json")));
 
 		assert!(
-			include_str!("../Engine/Run.rs")
+			include_str!("../../../Configuration/Source/Codegen/Engine/Run.rs")
 				.contains("MainThreadProtocol::Fn::Fn(LandRoot, DryRun)")
 		);
 
 		assert!(
-			include_str!("../../Build/Driver/Derive.rs")
+			include_str!("../../../Configuration/Source/Build/Driver/Derive.rs")
 				.contains("Codegen::Engine::All::Fn::Fn(LandRoot, false)")
 		);
 	}

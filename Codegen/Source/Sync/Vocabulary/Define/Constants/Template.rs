@@ -6,4 +6,4 @@
 
 /// Compiled `Defines.ts` template (Rest, build time).
 pub const Const:&str =
-	Compile::Template!("Configuration/Source/Codegen/Sync/Defines.ts");
+	Compile::Template!("Source/Sync/Defines.ts");

@@ -650,7 +650,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model:"Codegen::Output::Tier::Capability rows (name, allowed values, default)",
 
-			Inputs:&["Element/Maintain/Configuration/Source/Codegen/Tier.ts"],
+			Inputs:&["Element/Maintain/Codegen/Source/Tier.ts"],
 
 			Outputs:&["Element/Wind/Source/Utility/Tier.ts"],
 
@@ -4866,6 +4866,9 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File("Element/Maintain/Configuration/Source/Codegen"),
+				Declare_File("Element/Maintain/Codegen/Source"),
+				Declare_File("Element/Maintain/FeatureCore/Source"),
+				Declare_File("Element/Maintain/Knowledge/Source"),
 				Declare_File("Element/Rest/Generated/Fact"),
 				Declare_File("Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/FactTable/Tree.rs"),
 				Declare_File("Element/Mountain/Cargo.toml"),

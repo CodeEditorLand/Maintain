@@ -74,13 +74,16 @@ pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/Configuration/Source",
 	"Element/Maintain/Generator/Source",
 	"Element/Maintain/Runtime/Source",
+	"Element/Maintain/Codegen/Source",
+	"Element/Maintain/FeatureCore/Source",
+	"Element/Maintain/Knowledge/Source",
 	"Element/Mountain/Configuration/Source",
 ];
 
 /// Source directory whose own files are allowed to declare the canonical
 /// feature registry.
 pub const Canonical_Registry_Directory:&str =
-	"Element/Maintain/Configuration/Source/FeatureCore";
+	"Element/Maintain/FeatureCore/Source";
 
 /// The fork scanner's own source directory: it holds the signature literals
 /// it looks for, not a feature table, so the lexical scan skips it.

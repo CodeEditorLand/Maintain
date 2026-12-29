@@ -345,7 +345,7 @@ pub fn Fn(
 /// `Engine/<Name>.rs` or `Codegen/<Name>.rs`); discovery must name that same
 /// file, never a path that does not exist.
 fn Codegen_Source(LandRoot:&Path, Name:&str) -> Result<String, String> {
-	let Base = "Element/Maintain/Configuration/Source/Codegen";
+	let Base = "Element/Maintain/Codegen/Source";
 
 	for Relative in [
 		format!("Generator/{Name}/Fn.rs"),

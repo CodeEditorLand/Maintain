@@ -6,4 +6,4 @@
 
 /// Compiled `SkyChannels.ts` template (Rest, build time).
 pub const Const:&str =
-	Compile::Template!("Configuration/Source/Codegen/Sync/SkyChannels.ts");
+	Compile::Template!("Source/Sync/SkyChannels.ts");

@@ -6,4 +6,4 @@
 
 /// Compiled `ChannelEvent.ts` skeleton (Rest, build time).
 pub const Const:&str =
-	Compile::Template!("Configuration/Source/Codegen/Sync/ChannelEvent.ts");
+	Compile::Template!("Source/Sync/ChannelEvent.ts");

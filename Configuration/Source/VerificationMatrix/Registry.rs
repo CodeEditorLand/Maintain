@@ -2529,6 +2529,9 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 			Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Codegen_Check.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Codegen"),
+				Declare_File("Element/Maintain/Codegen/Source"),
+				Declare_File("Element/Maintain/FeatureCore/Source"),
+				Declare_File("Element/Maintain/Knowledge/Source"),
 				Declare_Owner("Maintain"),
 			],
 		},
