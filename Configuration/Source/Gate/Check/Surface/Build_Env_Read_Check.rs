@@ -60,6 +60,8 @@
 //!   `vendor`, `Harness` and `TestHarness` directories are skipped. Compile-time
 //!   `env!`/`option_env!` and `import.meta.env` defines are not raw process
 //!   reads and are not reported.
+//! - Paths excluded by the root Cargo workspace (`[workspace] exclude`, for
+//!   example retained research assets) are skipped by both scans.
 
 /// Exact build/profile keys that are not covered by the `Tier*` / `Product*`
 /// family prefixes.
@@ -392,11 +394,6 @@ pub const BASELINE:&[(&str, usize, &str)] = &[
 		"CLI/Bin reads owned by the active CLI lane, the Flag! macro and the server Serve.ts entry await follow-up",
 	),
 	(
-		"Element/Water",
-		15,
-		"Water subcrates without a Hosted dependency (Addon, Compile, Events, Node, Shock) and build/TS probe reads await follow-up",
-	),
-	(
 		"Element/Wind",
 		2,
 		"preload local process shim environment read cannot use the global generated ReadEnvironment(); the shim read and the process.env assignment await a generated shim/write helper",
@@ -473,11 +470,14 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 	let mut Actual:std::collections::BTreeMap<(String, String), Vec<usize>> =
 		std::collections::BTreeMap::new();
 
+	let Excluded =
+		crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(Root);
+
 	for Sub in ["Element", "Substrate"] {
 		let At = Root.join(Sub);
 
 		if At.is_dir() {
-			Visit(&At, Root, &mut Actual);
+			Visit(&At, Root, &Excluded, &mut Actual);
 		}
 	}
 
@@ -553,6 +553,8 @@ fn Visit(
 
 	Root:&std::path::Path,
 
+	Excluded:&[String],
+
 	Out:&mut std::collections::BTreeMap<(String, String), Vec<usize>>,
 ) {
 	let Ok(Entries) = std::fs::read_dir(At) else {
@@ -569,6 +571,14 @@ fn Visit(
 			Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 		if Path.is_dir() {
+			if crate::Build::Resolution::WorkspaceTopology::Member::Excludes_Path(
+				Root,
+				Excluded,
+				&Path,
+			) {
+				continue;
+			}
+
 			if !{
 				let Eliminated:&[&str] = &[
 					"Target",
@@ -588,7 +598,7 @@ fn Visit(
 			}
 			.contains(&Name)
 			{
-				Visit(&Path, Root, Out);
+				Visit(&Path, Root, Excluded, Out);
 			}
 
 			continue;

@@ -237,7 +237,7 @@ pub fn Fn() -> Result<(), String> {
 	let mut Diff:Vec<String> = Vec::new();
 
 	// `LAND_REPORT_ALL_GENERATED=1` includes the authored files in the diff so
-	// the Water canonical fact-coverage burn-down can be measured.
+	// the canonical fact-coverage burn-down can be measured.
 	let Report_All = std::env::var("LAND_REPORT_ALL_GENERATED")
 		.map(|Value| Value == "1")
 		.unwrap_or(false);
