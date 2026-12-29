@@ -10,15 +10,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	let mut Targets:Vec<(std::path::PathBuf, bool)> =
 		vec![(LandRoot.join(".cargo/config.toml"), true)];
 
-	let ElementRoot = LandRoot.join("Element");
-
-	for Entry in Hosted::Walk::Entries::Fn(&ElementRoot) {
-		let Name = Entry.file_name().and_then(|Each| Each.to_str());
-
-		if !Entry.is_dir() || Name.unwrap_or("").starts_with('.') {
-			continue;
-		}
-
+	for Entry in crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+		LandRoot,
+	) {
 		let Config = Entry.join(".cargo/config.toml");
 
 		if Config.is_file() {
