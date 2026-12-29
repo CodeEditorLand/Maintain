@@ -10,5 +10,5 @@
 //!   owns the shared contract.
 
 /// The generated Mountain transport manifest.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Mountain/Configuration/Generated/Transport/Manifest.rs";

@@ -10,4 +10,4 @@
 //!   the shared contract.
 
 /// The Rest surface fact.
-pub(crate) const Const:&str = "Element/Rest/Generated/Fact/surfaces.json";
+pub const Const:&str = "Element/Rest/Generated/Fact/surfaces.json";

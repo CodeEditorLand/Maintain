@@ -22,7 +22,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::{
-	Codegen::Generator::Reverse as ReverseCodegen,
-	Derive::Reverse,
-};
+use ::Codegen::Generator::Reverse as ReverseCodegen;
+use Derive::Reverse;

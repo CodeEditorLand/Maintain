@@ -10,5 +10,5 @@
 //!   the shared contract.
 
 /// The Water generated MainContext shape metadata table.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Cocoon/Configuration/Generated/MainContext.ts";

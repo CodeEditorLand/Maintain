@@ -14,4 +14,4 @@
 
 /// The legacy logical key for the Rest schema fact rows in
 /// `Target/Knowledge.redb`; not a file.
-pub(crate) const Const:&str = "Element/Rest/Generated/Fact/schemas.json";
+pub const Const:&str = "Element/Rest/Generated/Fact/schemas.json";

@@ -10,5 +10,5 @@
 //!   owns the shared contract.
 
 /// The generated Wind IPC handler registry.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs";

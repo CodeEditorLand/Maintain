@@ -10,4 +10,4 @@
 //!   the shared contract.
 
 /// The generated Wind channel mirror.
-pub(crate) const Const:&str = "Element/Wind/Source/IPC/Channel.ts";
+pub const Const:&str = "Element/Wind/Source/IPC/Channel.ts";

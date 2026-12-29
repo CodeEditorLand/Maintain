@@ -10,5 +10,5 @@
 //!   the shared contract.
 
 /// The authored Water route matrix transports.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Water/Policy/Source/Surface/RouteRecord/Constants/Transports.rs";

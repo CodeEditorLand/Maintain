@@ -10,5 +10,5 @@
 //!   owns the shared contract.
 
 /// The generated Track model.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs";

@@ -10,5 +10,5 @@
 //!   the shared contract.
 
 /// The authored reverse policy table.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts";

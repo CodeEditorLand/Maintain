@@ -10,5 +10,5 @@
 //!   the shared contract.
 
 /// The generated Cocoon reverse route table.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts";

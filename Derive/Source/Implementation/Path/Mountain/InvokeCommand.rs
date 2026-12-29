@@ -10,5 +10,5 @@
 //!   owns the shared contract.
 
 /// The Tauri invoke entry for the Wind IPC path.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Mountain/Configuration/Source/Binary/IPC/Message/InvokeCommand.rs";

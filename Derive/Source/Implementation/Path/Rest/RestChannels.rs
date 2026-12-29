@@ -10,4 +10,4 @@
 //!   the shared contract.
 
 /// The Rest channel fact.
-pub(crate) const Const:&str = "Element/Rest/Generated/Fact/channels.json";
+pub const Const:&str = "Element/Rest/Generated/Fact/channels.json";

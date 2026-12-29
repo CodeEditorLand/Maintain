@@ -10,5 +10,5 @@
 //!   the shared contract.
 
 /// The generated Cocoon MainThread protocol table.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts";

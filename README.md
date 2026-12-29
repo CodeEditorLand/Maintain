@@ -489,7 +489,7 @@ graph LR
 | Repository    | `Configuration/Source/Repository.rs`, `Configuration/Source/Repository/`       | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save. |
 | Update        | `Configuration/Source/Update.rs`, `Configuration/Source/Update/`               | The plan/apply/refuse decision and the tooling inventory (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                                                                                                 |
 | Format        | `Configuration/Source/Format.rs`, `Configuration/Source/Format/`               | The six format passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`), line endings, Markdown tables and the report.                                                                                       |
-| Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/`             | The generators declared by `Codegen::Engine::Verb::Enum` (see the Codegen section) and the emitted table; the shared write effect, output lines, table template and write stage live in the `Generator` leaf crate.        |
+| Codegen       | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/Engine/`, `Element/Maintain/Codegen/Source/` | The generators declared by `Codegen::Engine::Verb::Enum` (see the Codegen section) live in the `Codegen` leaf crate; Maintain keeps the dispatch (`Engine::All`, `Reconcile`, `Run`, `Verb`). The shared write effect, output lines, table template and write stage live in the `Generator` leaf crate. |
 | Documentation | `Configuration/Source/Documentation.rs`, `Configuration/Source/Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Configuration/Source/Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Manual        | `Configuration/Source/Manual.rs`, `Configuration/Source/Manual/`               | The generated build manual: catalog, Topcoat-rendered pages, JSON index and icon publication for every profile, flavor, shell and preset.                                                                                  |
@@ -505,7 +505,8 @@ graph LR
 | Build         | `Configuration/Source/Build.rs`, `Configuration/Source/Build/`                 | The configuration-driven build: profiles, shell variants, flavors, the build lock, Tauri invocation, TOML/JSON/plist editing, target detection, infer and substitute.                                                      |
 | Run           | `Configuration/Source/Run.rs`, `Configuration/Source/Run/`                     | The development run: the dev server, environment merge, profile resolution, process handling.                                                                                                                              |
 | Eliminate     | `Configuration/Source/CLI/Eliminate.rs`, `Configuration/Source/CLI/Eliminate/` | [Maintain][Maintain] 💪🏻's filesystem layer for the inliner (walk, format, verb); the text transform is the `Eliminate` library crate (`Eliminate::Stage::Source::Fn`).                                                     |
-| Knowledge     | `Configuration/Source/Knowledge.rs`, `Configuration/Source/Knowledge/`         | The knowledge store verbs: `Ask`, `Claim`, `Dispatch` and the store round trip.                                                                                                                                            |
+| Knowledge     | `Configuration/Source/Knowledge.rs`, `Configuration/Source/Knowledge/`, `Element/Maintain/Knowledge/Source/` | The knowledge store verbs (`Ask`, `Claim`, `Dispatch`, `Reader`, `Reconcile`); the lower database, export, read-only, record, scope and identity owners live in the `Knowledge` leaf crate. |
+| FeatureCore   | `Configuration/Source/FeatureCore.rs`, `Configuration/Source/FeatureCore/`, `Element/Maintain/FeatureCore/Source/` | The unified feature and capability core: the canonical `Registry` and `Model` live in the `FeatureCore` leaf crate; Maintain keeps `Derive`, `Resolve`, `Graph`, `Render`, `Validate` and `Contract`. |
 | Console       | `Configuration/Source/Console.rs`, `Configuration/Source/Code.rs`              | The live Console over the Knowledge store and its typed code mode.                                                                                                                                                         |
 | Mine          | `Configuration/Source/Mine.rs`                                                 | One miner round over the assembly port (begin, derive, gate, measure, apply, settle, retire).                                                                                                                              |
 | Oracle        | `Configuration/Source/Oracle.rs`                                               | The declaration surface of upstream source, read from pinned text.                                                                                                                                                         |
@@ -536,10 +537,13 @@ graph LR
 | Crate                     | Path                   | Role                                                                                                                                                              |
 | ------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`Maintain`][Maintain] 💪🏻 | `Configuration/Source` | [Maintain][Maintain] itself (rlib + bin): the bounded contexts, the CLI and the `Maintain::*` module paths.                                                       |
+| `Codegen`                 | `Codegen`              | The code-generation leaf crate: the product, protocol, DTO, transport, tier and sync generators, the contract generator, the cross-language contract codec and the `Maintain.Codegen.DTO` derivation domain. |
 | `Derive`                  | `Derive`               | The self-contained source-derivation leaf crate: the moved projection contexts over upstream modules.                                                             |
+| `FeatureCore`             | `FeatureCore`          | The canonical feature and capability registry leaf crate: the declared feature rows, capability rows and typed model. |
 | `Generator`               | `Generator`            | The shared generator support leaf crate: the one error enum, emit record, table template, codegen write stage, TypeScript type-check gate, template filler, typed fact reader, regeneration instruction and stage telemetry bridge. |
 | `Grammar`                 | `Grammar`              | Proc-macro crate: `Grammar::Closed_Forms!` (the closed Console command grammar), `Grammar::Template!` (the Element template registry) and `Grammar::ModuleTree!`. |
 | `Intake`                  | `Intake`               | The typed construction exchange between an Element build and [Maintain][Maintain] 💪🏻 (lib plus the `Feature` bin).                                                |
+| `Knowledge`               | `Knowledge`            | The typed knowledge-database leaf crate: the database, export, read-only, record, scope and identity owners over the `Knowledge.redb` records. |
 | `Runtime`                 | `Runtime`              | The shared runtime leaf crate: the process seam, ordered/blocking pools, root resolver, shell resolver, directory walk, report vocabulary and generated-file write. |
 
 `Grammar` is a proc-macro crate with one consumer, so it lives with
@@ -559,13 +563,13 @@ Maintain/
 │       ├── Main.rs             # Binary entry
 │       ├── CLI/                # Verb.rs, Root.rs, Version.rs, Build.rs, Run/, Eliminate.rs + Eliminate/
 │       ├── Build/              # Contract, Driver, Resolution, Transaction: profiles, variants, flavors, lock, Tauri, editing
-│       ├── Codegen/            # Engine, Generator, Output, Product, Sync: the verbs declared by Codegen::Engine::Verb::Enum
+│       ├── Codegen/            # Engine (All, Reconcile, Run, Verb): the dispatch declared by Codegen::Engine::Verb::Enum; generators live in Codegen/Source
 │       ├── Configuration/      # .vscode/land-config.json model
 │       ├── Derive/             # Implementation (the registry/provenance-dependent ledger); other contexts live in Derive/Source
 │       ├── Documentation/      # rustdoc render, verify, policy, scope, tree
 │       ├── Format/             # Shell, Rust, Prettier, Python, Markdown, Dos2Unix, line endings, tables
 │       ├── Inventory/          # Fork, Manifest, Row
-│       ├── Knowledge/          # Ask, Claim, Dispatch and the store round trip
+│       ├── Knowledge/          # Ask, Claim, Dispatch, Reader, Reconcile and the store round trip
 │       ├── Manifest/           # Cargo, NPM and Python manifest model
 │       ├── Policy/             # compiled policy and defaults
 │       ├── Query/              # Typed construction exchange (feature "Query")
@@ -624,6 +628,28 @@ Maintain/
 │       ├── Library.rs
 │       ├── Lexeme.rs
 │       └── Runtime.rs + Runtime/
+├── Codegen/                    # Code-generation leaf crate (Generator, Output, Product, Sync, Engine::Contract, Contract, Derivation::DTO)
+│   ├── Cargo.toml
+│   └── Source/
+│       ├── Library.rs
+│       ├── Lexeme.rs
+│       ├── Engine.rs + Engine/Contract
+│       ├── Generator.rs + Generator/
+│       ├── Output.rs + Output/{Tier,Transport}
+│       ├── Product.rs + Product/
+│       ├── Sync.rs + Sync/
+│       └── Contract.rs + Contract/ + Derivation/DTO.rs
+├── FeatureCore/                # Canonical feature and capability registry leaf crate (Model, Registry)
+│   ├── Cargo.toml
+│   └── Source/
+│       ├── Library.rs
+│       ├── Model.rs
+│       └── Registry.rs
+├── Knowledge/                  # Typed knowledge-database leaf crate (Database, Export, Identity, ReadOnly, Record, Scope)
+│   ├── Cargo.toml
+│   └── Source/
+│       ├── Library.rs
+│       └── Database/ + Export/ + Identity/ + ReadOnly/ + Record/ + Scope/
 ├── Intake/                     # Typed construction exchange (lib + Feature bin)
 │   ├── Cargo.toml
 │   └── Configuration/Source/
@@ -831,7 +857,7 @@ cargo run -p Maintain -- Run --Profile debug-mountain
 cargo run -p Maintain -- Eliminate --Path ./Source --Glob '**/*.rs' --DryRun
 
 # type-check a TypeScript file with the tsrs compiler library
-cargo run -p Maintain -- TypeCheck --Path ./Configuration/Source/Codegen/ProductIdentity.ts
+cargo run -p Maintain -- TypeCheck --Path ./Codegen/Source/ProductIdentity.ts
 
 # fill the knowledge store, then poll what was published
 cargo run -p Maintain -- Knowledge --Ingest ./Fact.json

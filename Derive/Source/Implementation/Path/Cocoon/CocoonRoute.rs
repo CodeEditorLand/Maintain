@@ -10,5 +10,5 @@
 //!   the shared contract.
 
 /// The authored Cocoon route policy table.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts";

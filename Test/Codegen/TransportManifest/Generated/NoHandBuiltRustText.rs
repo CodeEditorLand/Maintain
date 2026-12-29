@@ -31,7 +31,6 @@ fn Fn() {
 		);
 	}
 
-
 	assert!(
 		std::fs::read_to_string(
 		Root.join(

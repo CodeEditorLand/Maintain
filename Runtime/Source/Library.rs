@@ -47,4 +47,23 @@
 #[macro_use]
 pub mod Lexeme;
 
-pub mod Runtime;
+#[path = "Runtime/Command.rs"]
+pub mod Command;
+
+#[path = "Runtime/Pool.rs"]
+pub mod Pool;
+
+#[path = "Runtime/Project.rs"]
+pub mod Project;
+
+#[path = "Runtime/Report.rs"]
+pub mod Report;
+
+#[path = "Runtime/Root.rs"]
+pub mod Root;
+
+#[path = "Runtime/Shell.rs"]
+pub mod Shell;
+
+#[path = "Runtime/Walk.rs"]
+pub mod Walk;

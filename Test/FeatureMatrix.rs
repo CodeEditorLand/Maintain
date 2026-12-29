@@ -8,15 +8,13 @@
 use std::{collections::BTreeMap, path::PathBuf};
 
 use Hosted::Derivation::Domain as _;
-use LibraryMaintain::{
-	Codegen::Output::Tier::CargoFeatures,
-	FeatureMatrix::{
-		Cargo::{Manifest, Read},
-		Contract,
-		Derive::{Domain, Fn as Derive, Input},
-		Facts,
-		Matrix::Digest_Of,
-	},
+use ::Codegen::Output::Tier::CargoFeatures;
+use LibraryMaintain::FeatureMatrix::{
+	Cargo::{Manifest, Read},
+	Contract,
+	Derive::{Domain, Fn as Derive, Input},
+	Facts,
+	Matrix::Digest_Of,
 };
 
 fn root() -> PathBuf {
@@ -150,14 +148,14 @@ fn matrix_derives_all_profiles_features_capabilities_and_knowledge() {
 		.expect("canonical feature core");
 
 	assert_eq!(
-		LibraryMaintain::FeatureCore::Registry::Find_Capability("WebSocket")
+		::FeatureCore::Registry::Find_Capability("WebSocket")
 			.expect("WebSocket capability")
 			.Default,
 		"Disabled"
 	);
 
 	assert_eq!(
-		LibraryMaintain::FeatureCore::Registry::Tier_Feature_Rows()
+		::FeatureCore::Registry::Tier_Feature_Rows()
 			.iter()
 			.filter(|Each| Each.Key == "TierWebSocket")
 			.map(|Each| Each.Feature)

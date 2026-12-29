@@ -7,4 +7,4 @@ pub(crate) fn Fn() -> PathBuf {
 
 use std::{collections::BTreeSet, path::PathBuf};
 
-use LibraryMaintain::{Derive, Gate};
+use LibraryMaintain::{Gate};

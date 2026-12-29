@@ -10,5 +10,5 @@
 //!   the shared contract.
 
 /// The authored Vine route table.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Vine/Configuration/Source/Route/Table/Routes.rs";

@@ -12,7 +12,7 @@
 //!   owns the shared contract.
 
 /// The authored Wind IPC dispatch table.
-pub(crate) const Const:&str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs";
+pub const Const:&str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs";
 
 /// The companion module directory read beside the dispatch table.
 pub(crate) const Directory:&str =

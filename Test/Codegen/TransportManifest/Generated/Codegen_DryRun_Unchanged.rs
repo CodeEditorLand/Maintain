@@ -30,7 +30,6 @@ use Derive::Transport::Project;
 fn Fn() {
 	let Root = crate::Support::Root::Fn();
 
-
 	assert!(All::Operations::Const.iter().any(|(Name, Operation)| {
 		*Name == "Transport" && *Operation == Verb::Enum::Transport
 	}), "Transport is in Codegen::Engine::All::Operations");

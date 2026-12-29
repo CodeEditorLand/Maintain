@@ -10,5 +10,5 @@
 //!   the shared contract.
 
 /// The Water generated route table.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Mountain/Configuration/Generated/Water/Route.rs";

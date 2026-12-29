@@ -11,5 +11,5 @@
 //!   owns the shared contract.
 
 /// The authored named route presets owned by Common.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Common/Configuration/Source/Domain/Route/Presets.rs";

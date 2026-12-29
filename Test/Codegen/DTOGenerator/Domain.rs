@@ -82,7 +82,7 @@ fn Fn() {
 	);
 }
 
-use LibraryMaintain::{Derivation::DTO, Derive};
+use ::Codegen::Derivation::DTO;
 
 /// The SCM provider additions and the QuickPick live-controller fields are
 /// derived from the Rust serde attributes, and the aliases are retained on the

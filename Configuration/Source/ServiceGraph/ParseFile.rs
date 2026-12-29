@@ -212,8 +212,6 @@ impl<'t, 'a> Syntactic::TypeScript::Traverse::Visit<'a> for Collector<'t, 'a> {
 				{
 					let Raw = Slice(self.Text, Node.arguments[1].span());
 
-
-
 					self.Parsed.Sets.push(
 						crate::ServiceGraph::Model::CollectionCall {
 							symbol:Ident.name.to_string(),

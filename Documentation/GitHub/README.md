@@ -115,7 +115,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Configuration/Source/Format.rs`                                    | Format passes, line endings and Markdown tables                        |
 | `Configuration/Source/Transfer.rs`                                  | Tree copy and repository moves                                         |
 | `Configuration/Source/Test.rs`                                      | Cargo test/check wrapper and telemetry scan                            |
-| `Configuration/Source/Codegen.rs`                                   | Generator context (`Engine`, `Generator`, `Output`, `Product`, `Sync`) |
+| `Configuration/Source/Codegen.rs`, `Element/Maintain/Codegen/Source/` | Codegen dispatch (`Engine`); generators, contract and DTO derivation in the `Codegen` leaf crate |
 | `Configuration/Source/Template.rs`                                  | Template rendering                                                     |
 | `Configuration/Source/Documentation.rs`                             | Rustdoc render and verify                                              |
 | `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/` | Behavioural IR derivation (the `Implementation` ledger in Maintain; other contexts in the `Derive` leaf crate) |

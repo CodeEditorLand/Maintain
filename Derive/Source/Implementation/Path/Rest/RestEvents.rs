@@ -10,4 +10,4 @@
 //!   the shared contract.
 
 /// The Rest event fact.
-pub(crate) const Const:&str = "Element/Rest/Generated/Fact/events.json";
+pub const Const:&str = "Element/Rest/Generated/Fact/events.json";

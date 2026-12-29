@@ -14,4 +14,4 @@
 
 /// The legacy logical key for the Rest command fact rows in
 /// `Target/Knowledge.redb`; not a file.
-pub(crate) const Const:&str = "Element/Rest/Generated/Fact/commands.json";
+pub const Const:&str = "Element/Rest/Generated/Fact/commands.json";

@@ -10,4 +10,4 @@
 //!   the shared contract.
 
 /// The generated Wind sky event mirror.
-pub(crate) const Const:&str = "Element/Wind/Source/IPC/SkyEvent.ts";
+pub const Const:&str = "Element/Wind/Source/IPC/SkyEvent.ts";

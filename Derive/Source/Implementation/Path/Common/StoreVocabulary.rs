@@ -10,4 +10,4 @@
 //!   the shared contract.
 
 /// The authored Store IPC wire vocabulary.
-pub(crate) const Const:&str = "Substrate/Store/Source/Foundation/Vocabulary.rs";
+pub const Const:&str = "Substrate/Store/Source/Foundation/Vocabulary.rs";

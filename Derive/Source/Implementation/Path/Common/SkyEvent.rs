@@ -10,5 +10,5 @@
 //!   the shared contract.
 
 /// The authored Common sky event registry.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs";

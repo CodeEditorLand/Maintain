@@ -10,5 +10,5 @@
 //!   the shared contract.
 
 /// The Water authored override surface table.
-pub(crate) const Const:&str =
+pub const Const:&str =
 	"Element/Mountain/Configuration/Override/Water/Surfaces.rs";
