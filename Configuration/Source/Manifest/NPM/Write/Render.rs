@@ -19,7 +19,5 @@ pub fn Fn(Data:&serde_json::Value) -> Type<String> {
 	Ok(Text)
 }
 
-use crate::{
-	Manifest::NPM::File,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Manifest::NPM::File;

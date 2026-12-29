@@ -31,9 +31,9 @@ pub(crate) fn Fn(
 
 use std::path::Path;
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Manifest::Kind,
-	Runtime::Error::Result::Type,
 	Update::{
 		Contract::Verb,
 		Execution::{Apply, Show},

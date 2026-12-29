@@ -175,6 +175,7 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Derive::Reverse::Sender::{
 		Found::Struct as Found,
@@ -192,5 +193,4 @@ use crate::{
 			Walk::Fn as Walk,
 		},
 	},
-	Runtime::Error::{Enum, Result::Type},
 };

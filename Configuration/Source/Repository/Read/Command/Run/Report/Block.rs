@@ -153,10 +153,10 @@ pub fn Fn(
 	Ok(Out)
 }
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Repository::Read::Command::{
 		Run::Report::{Line, Show},
 		Verb,
 	},
-	Runtime::Error::Result::Type,
 };

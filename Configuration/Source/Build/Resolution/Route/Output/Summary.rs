@@ -20,6 +20,7 @@ pub fn Fn(Row:&Route_Row) -> String {
 
 use std::{path::Path, sync::OnceLock};
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Resolution::Route::{
 		Output::Env_Pairs::Fn as Env_Pairs,
@@ -70,6 +71,5 @@ use crate::{
 			Tables::Struct as Tables,
 		},
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Fn as Summary;

@@ -23,7 +23,5 @@ use std::{fs, path::Path};
 
 use toml_edit::{DocumentMut, Item, TableLike, Value};
 
-use crate::{
-	Manifest::Kind,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Manifest::Kind;

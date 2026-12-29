@@ -201,7 +201,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 	);
 
 	assert!(Hosted::Stage::Cache::Record(
-		&Manager, &Identity, &Marker
+		&Manager, Root, &Identity, &Marker
 	));
 
 	let Decision = Hosted::Stage::Cache::Probe(
@@ -402,7 +402,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers() 
 		Present,
 	);
 
-	assert!(Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker));
+	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
 	let Hit = Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
 		crate::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)
@@ -439,6 +439,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers() 
 
 	assert!(Hosted::Stage::Cache::Record(
 		&Manager,
+		Root,
 		&Identity,
 		&Partial_Marker
 	));
@@ -465,6 +466,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers() 
 
 	assert!(!Hosted::Stage::Cache::Record(
 		&Manager,
+		Root,
 		&Identity,
 		&Empty_Marker
 	));
@@ -503,7 +505,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert!(super::Rows::Publish(Root, &[]).is_err());
 
-	assert!(Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker));
+	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
 	assert_eq!(super::Rows::Publish(Root, &[]).expect("re-recorded hit"), 0);
 
@@ -513,7 +515,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert!(super::Rows::Publish(Root, &[]).is_err());
 
-	assert!(Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker));
+	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
 	// A marker built for another identity written under this key is poison.
 	let mut Other = Identity.clone();
@@ -539,7 +541,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert!(super::Rows::Publish(Root, &[]).is_err());
 
-	assert!(Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker));
+	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
 	// A tampered recorded output digest is refused.
 	let mut Tampered = Marker.clone();
@@ -552,7 +554,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert!(super::Rows::Publish(Root, &[]).is_err());
 
-	assert!(Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker));
+	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
 	// An empty output marker written directly never hits.
 	let Empty = Hosted::Stage::Cache::Marker::New(
@@ -574,7 +576,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert!(super::Rows::Publish(Root, &[]).is_err());
 
-	assert!(Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker));
+	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
 	// A generator/owner version bump changes the producer identity and misses
 	// with Generator_Changed instead of hitting the previous marker.
@@ -608,7 +610,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 	assert!(super::Rows::Publish(Root, &[]).is_err());
 
-	assert!(Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker));
+	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
 	// The output must still be current: removing the store section misses.
 	std::fs::remove_file(&Store_Path).expect("remove store");
@@ -653,7 +655,7 @@ fn Seed_Implementation_Hit(
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	assert!(Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker));
+	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
 	(Identity, Marker, Store_Path)
 }

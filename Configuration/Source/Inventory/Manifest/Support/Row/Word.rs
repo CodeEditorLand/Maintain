@@ -20,7 +20,5 @@ pub fn Fn(Kind:&Kind::Enum) -> &'static str {
 	}
 }
 
-use crate::{
-	Manifest::Kind,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Manifest::Kind;

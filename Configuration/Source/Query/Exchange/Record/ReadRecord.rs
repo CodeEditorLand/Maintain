@@ -67,10 +67,8 @@ use serde::Serialize;
 use Tabular::Storage::Table::Structure::Record::Receipt::Const as Receipt;
 use Intake::Contract::Schema::Const as Schema;
 
-use crate::{
-	Knowledge::{Reader, Scope},
-	Runtime::Error::Result::Type,
-};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Knowledge::{Reader, Scope};
 use super::{
 	super::Contract::{Derivation::Const as Derivation, Error::Fn as Error},
 	File::Fn as File,

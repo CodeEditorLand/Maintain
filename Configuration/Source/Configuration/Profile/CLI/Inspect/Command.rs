@@ -48,8 +48,8 @@ pub fn Fn(Name:&str, Config:&Configuration::Struct) -> String {
 	}
 }
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
 };

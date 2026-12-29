@@ -370,6 +370,7 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Derive::Reverse::{
 		Extract,
@@ -384,5 +385,4 @@ use crate::{
 		Sender,
 		Validate,
 	},
-	Runtime::Error::{Enum, Result::Type},
 };

@@ -147,11 +147,11 @@ use prun::Crawl::{
 	Request::{Respect, Struct as Request},
 };
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Format::{
 		Context::{Dispatch, Generated},
 		Kind,
 		Target,
 	},
-	Runtime::Error::Result::Type,
 };

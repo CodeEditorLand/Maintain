@@ -41,7 +41,5 @@ pub fn Fn(File:&File::Struct) -> Type<bool> {
 	Ok(true)
 }
 
-use crate::{
-	Manifest::NPM::File,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Manifest::NPM::File;

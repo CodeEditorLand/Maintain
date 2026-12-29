@@ -181,8 +181,6 @@ use Tabular::Storage::Table::Structure::Record::{
 	Receipt::Const as ReceiptTable,
 };
 
-use crate::{
-	Knowledge::{Reader, Record, Scope},
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Knowledge::{Reader, Record, Scope};
 use super::Verdict::Enum as Verdict;

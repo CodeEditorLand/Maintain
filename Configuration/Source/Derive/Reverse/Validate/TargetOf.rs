@@ -88,7 +88,5 @@ pub(crate) fn Fn(
 	)))
 }
 
-use crate::{
-	Derive::Reverse::{Project::Policy, Protocol::Struct::Struct as Protocol},
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Derive::Reverse::{Project::Policy, Protocol::Struct::Struct as Protocol};

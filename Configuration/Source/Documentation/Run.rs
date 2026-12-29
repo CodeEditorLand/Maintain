@@ -37,7 +37,5 @@ pub fn Fn(
 
 use std::path::Path;
 
-use crate::{
-	Documentation::{Render, Scope, Verb, Verify},
-	Runtime::Error::Result::Type,
-};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Documentation::{Render, Scope, Verb, Verify};

@@ -21,7 +21,5 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::{
-	Codegen::Product,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Codegen::Product;

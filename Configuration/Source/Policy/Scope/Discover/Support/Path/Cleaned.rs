@@ -28,7 +28,5 @@ use prun::Crawl::{
 	Request::{Respect, Struct as Request},
 };
 
-use crate::{
-	Manifest::{Kind, Struct},
-	Runtime::Error::Result::Type,
-};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Manifest::{Kind, Struct};

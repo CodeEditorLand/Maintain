@@ -27,7 +27,5 @@ pub fn Fn(At:&Path) -> Type<(Option<String>, Option<String>)> {
 
 use std::{fs, path::Path};
 
-use crate::{
-	Manifest::Kind,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Manifest::Kind;

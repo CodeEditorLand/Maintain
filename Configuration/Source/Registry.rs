@@ -36,8 +36,9 @@
 //! - `Validate()`: structural and cross-table checks (duplicates, empty
 //!   columns, policy vs outputs, certificate in outputs, codegen verb links,
 //!   operation/enum order, gate resolution, behavior domain id/version).
-//! - `JSON()`: machine-readable registry projection (rows, gates, validators,
-//!   CLI verbs) for consumers that previously kept hand lists.
+//! - `JSON()`: machine-readable registry projection (rows, gates and validators
+//!   with their declared inputs, CLI verbs) for consumers that previously kept
+//!   hand lists.
 //!
 //! ## Limits
 //!
@@ -4744,6 +4745,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Common/TypeScript/Generated/Contract"),
 				Declare_File("Element/Common/Configuration/Source/Generated/Contract"),
 				Declare_File("Element/Maintain/Derive/Source/DTO"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen/Generator/DTO"),
 				Declare_File("Element/Common/Configuration/Source/Contract"),
 				Declare_File("Element/Mountain/Configuration/Source"),
 			],
@@ -5353,6 +5355,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen/Generator/ObjectOwnership.rs"),
 				Declare_File("Element/Common/Configuration/Source/Generated/ObjectOwnership.rs"),
 				Declare_File("Element/Common/TypeScript/Generated/ObjectOwnership.ts"),
 				Declare_File("Element/Mountain/Configuration/Generated/Rest/Commands.rs"),
@@ -5413,6 +5416,9 @@ pub fn Validators() -> &'static [Validator] {
 
 						Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Identity.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen/Generator/ObjectOwnership.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen/Generator/SkyBridgeAdapters.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Codegen/Sync.rs"),
 				Declare_File("Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts"),
 				Declare_File("Element/Common/TypeScript/Generated/ObjectOwnership.ts"),
 				Declare_File("Element/Wind/Source/IPC/Channel.ts"),
@@ -6889,6 +6895,7 @@ pub fn JSON() -> serde_json::Value {
 			.iter()
 			.map(|Each| serde_json::json!({
 				"Description":Each.Description,
+				"Inputs":Inputs_JSON(Each.Inputs),
 				"Name":Each.Name,
 			}))
 			.collect::<Vec<_>>(),
@@ -6898,10 +6905,23 @@ pub fn JSON() -> serde_json::Value {
 			.iter()
 			.map(|Each| serde_json::json!({
 				"Description":Each.Description,
+				"Inputs":Inputs_JSON(Each.Inputs),
 				"Name":Each.Name,
 			}))
 			.collect::<Vec<_>>(),
 	})
+}
+
+fn Inputs_JSON(Inputs:&[Input_Declaration]) -> Vec<serde_json::Value> {
+	Inputs
+		.iter()
+		.map(|Each| {
+			serde_json::json!({
+				"Kind":Each.Kind.Label(),
+				"Value":Each.Value,
+			})
+		})
+		.collect()
 }
 
 fn Run_Product(Root:&Path, DryRun:bool) -> Type<bool> {

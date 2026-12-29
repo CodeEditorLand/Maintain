@@ -62,6 +62,7 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Derive::Reverse::Sender::Scan::{
 		Markers::Const as Markers,
@@ -69,5 +70,4 @@ use crate::{
 		Relative::Fn as Relative,
 		Walk::Fn as Walk,
 	},
-	Runtime::Error::{Enum, Result::Type},
 };

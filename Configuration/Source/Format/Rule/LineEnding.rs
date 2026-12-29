@@ -56,7 +56,5 @@ pub fn Fn(Target:&Target::Struct) -> Type<Outcome::Struct> {
 
 use std::fs;
 
-use crate::{
-	Format::{Outcome, Target},
-	Runtime::Error::Result::Type,
-};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Format::{Outcome, Target};

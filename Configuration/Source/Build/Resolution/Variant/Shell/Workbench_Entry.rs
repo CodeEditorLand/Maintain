@@ -44,6 +44,7 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Resolution::Variant::{
 		Flavor::{
@@ -75,6 +76,5 @@ use crate::{
 			Shell_Page::Fn as Shell_Page,
 		},
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Fn as Workbench_Entry;

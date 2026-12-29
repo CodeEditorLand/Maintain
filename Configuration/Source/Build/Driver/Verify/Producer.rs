@@ -8,6 +8,7 @@ use std::{collections::HashMap, fs, path::Path};
 
 use serde::Serialize;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::{
 		Driver::Verify::{
@@ -22,6 +23,5 @@ use crate::{
 		},
 		Resolution::Route::Table::Route_Row::Struct,
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Const as Producer;

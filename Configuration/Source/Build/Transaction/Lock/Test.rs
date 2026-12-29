@@ -79,4 +79,56 @@ fn StaleLockFileFromADeadBuildIsTakenOver() {
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
+#[test]
+fn SharedLeaseIsRefusedAcrossWorktreesAndReleasedOnDrop() {
+	let Base = std::env::temp_dir().join(format!(
+		"maintain-build-shared-lease-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Base);
+
+	let Workspace = Base.join("Workspace");
+
+	let First_Root = Workspace.join("Worktree-A");
+
+	let Second_Root = Workspace.join("Worktree-B");
+
+	for Root in [&First_Root, &Second_Root] {
+		std::fs::create_dir_all(Root.join("Target")).expect("worktree target");
+	}
+
+	std::fs::write(
+		Workspace.join("Cargo.toml"),
+		"[workspace]\nmembers = []\n",
+	)
+	.expect("workspace manifest");
+
+	let First = Fn(&First_Root).expect("first worktree lock");
+
+	let Second = Fn(&Second_Root);
+
+	assert!(Second.is_err(), "second worktree build must be refused");
+
+	let Message = Second.err().unwrap().to_string();
+
+	assert!(
+		Message.contains("holds the shared build lease"),
+		"refusal names the shared lease: {Message}"
+	);
+
+	assert!(
+		Message.contains(&std::process::id().to_string()),
+		"refusal names the owner pid: {Message}"
+	);
+
+	drop(First);
+
+	let Third = Fn(&Second_Root).expect("shared lease is free after drop");
+
+	drop(Third);
+
+	let _ = std::fs::remove_dir_all(&Base);
+}
+
 use super::*;

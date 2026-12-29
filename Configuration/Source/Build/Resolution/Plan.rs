@@ -1925,6 +1925,7 @@ use std::{collections::HashMap, path::Path};
 
 use serde::Serialize;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::{
 		Contract::Decision::Struct as Decision_Row,
@@ -1932,5 +1933,4 @@ use crate::{
 	},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
 };

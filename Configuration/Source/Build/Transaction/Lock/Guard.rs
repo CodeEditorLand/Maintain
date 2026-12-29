@@ -8,6 +8,12 @@ pub struct Struct {
 	/// The open file whose advisory lock is held; closing it releases the
 	/// lock.
 	pub(super) _File:File,
+
+	/// The shared-cache build lease file path, when one was acquired.
+	pub(super) Shared_Path:Option<PathBuf>,
+
+	/// The open shared-cache build lease file; closing it releases the lease.
+	pub(super) _Shared:Option<File>,
 }
 
 pub mod Drop;

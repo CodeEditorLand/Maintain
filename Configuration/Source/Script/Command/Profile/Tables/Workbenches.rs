@@ -97,8 +97,8 @@ pub(crate) fn Fn() {
 
 use std::path::Path;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Configuration,
-	Runtime::Error::{Enum, Result::Type},
 	Script::Contract::Action,
 };

@@ -22,6 +22,7 @@ pub(crate) fn Fn(Value:&str) -> Type<String> {
 
 use std::collections::{BTreeMap, HashMap};
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Contract::Decision::{
 		Env_Pairs::Fn as Env_Pairs,
@@ -31,6 +32,5 @@ use crate::{
 		Summary::Fn as Summary,
 		Variant_Plan::Fn as Variant_Plan,
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Fn as Normalize_Variant;

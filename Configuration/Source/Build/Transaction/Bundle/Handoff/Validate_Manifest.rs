@@ -201,6 +201,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::{
 		Contract::Decision,
@@ -220,6 +221,5 @@ use crate::{
 			},
 		},
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Fn as Validate_Manifest;

@@ -44,7 +44,5 @@ pub fn Fn(
 
 use std::{fs, path::Path};
 
-use crate::{
-	Format::{Outcome, Target},
-	Runtime::Error::Result::Type,
-};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Format::{Outcome, Target};

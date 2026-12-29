@@ -16,6 +16,7 @@ pub fn Fn(Command:&str, Key:&str) -> Outcome {
 
 use std::path::Path;
 
+use ::Generator::Runtime::Error::Enum;
 use crate::{
 	Build::Driver::Procedure::{
 		Finish::Fn as Finish,
@@ -25,6 +26,5 @@ use crate::{
 		Settle::Struct as Settle,
 		Verify::Fn as Verify,
 	},
-	Runtime::Error::Enum,
 };
 use self::Fn as Settle_Outcome;

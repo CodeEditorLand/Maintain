@@ -24,6 +24,7 @@ fn Fn() {
 }
 
 use bbtree::unsync::BBTreeMap;
+use ::Generator::Runtime::Error::Enum;
 use LibraryMaintain::{
 	Build::Resolution::Variant::{
 		Route::{
@@ -34,5 +35,4 @@ use LibraryMaintain::{
 		},
 		Shell::Apply_Shell::Fn as Apply_Shell,
 	},
-	Runtime::Error::Enum,
 };

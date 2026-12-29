@@ -14,6 +14,7 @@ use std::{collections::HashMap, fs, path::Path};
 
 use serde::Serialize;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Driver::Verify::{
 		Allow_Noop::Fn as Allow_Noop,
@@ -25,6 +26,5 @@ use crate::{
 		Manifest::Struct as Manifest,
 		Producer::Const as Producer,
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Struct as Resources;

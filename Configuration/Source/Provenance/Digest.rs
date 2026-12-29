@@ -665,6 +665,12 @@ pub fn Declared_Outputs_Current(
 /// `LAND_*` and `LandBuild*` environment variables plus the caller's explicit
 /// `(name, value)` configuration pairs.
 ///
+/// Cache location, cache gate and cache tuning variables (`Cache_Location`)
+/// are excluded: they select where cached artifacts live or how much is kept,
+/// never the bytes a stage produces, so worktrees and agents that share one
+/// cache with different cache paths or limits still compute the same stage
+/// identity.
+///
 /// Only a digest is recorded; no environment value is stored or printed.
 pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
 	let mut Parts:Vec<String> = Configuration
@@ -676,7 +682,8 @@ pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
 		.filter_map(|(Name, Value)| {
 			let Name = Name.to_string_lossy().into_owned();
 
-			(Name.starts_with("LAND_") || Name.starts_with("LandBuild"))
+			((Name.starts_with("LAND_") || Name.starts_with("LandBuild"))
+				&& !Cache_Location(&Name))
 				.then(|| (Name, Value.to_string_lossy().into_owned()))
 		})
 		.collect();
@@ -690,4 +697,28 @@ pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
 	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Hosted::Stage::Digest_Parts(&Refs)
+}
+
+/// Whether an environment variable only selects where cached artifacts live,
+/// whether caching is enabled, or cache tuning, and therefore never changes
+/// the bytes a stage produces.
+fn Cache_Location(Name:&str) -> bool {
+	matches!(Name, "LAND_SHARED_CACHE" | "LAND_DERIVER_CACHE")
+		|| [
+			"LAND_STAGE_CACHE",
+			"LAND_REACTOR_REST_CACHE",
+			"LAND_REACTOR_FRONTEND_CACHE",
+			"LAND_REACTOR_BUNDLE_CACHE",
+			"LAND_REACTOR_EMIT_CACHE",
+			"LAND_REACTOR_BUILD",
+			"LAND_FACT_CACHE",
+			"LAND_FACT_SCAN_THREADS",
+		]
+		.iter()
+		.any(|Prefix| {
+			Name == *Prefix
+				|| Name
+					.strip_prefix(Prefix)
+					.is_some_and(|Rest| Rest.starts_with('_'))
+		})
 }

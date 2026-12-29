@@ -35,7 +35,5 @@ pub fn Fn(File:&File::Struct, Original:&str) -> Type<bool> {
 	Ok(true)
 }
 
-use crate::{
-	Manifest::Cargo::File,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Manifest::Cargo::File;

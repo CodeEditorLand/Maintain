@@ -69,8 +69,8 @@ pub fn Fn(
 
 use std::path::Path;
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
-	Runtime::Error::Result::Type,
 	Script::{
 		Build::{Capture, Clean, Environment, Marker},
 		Contract::{Action, Verb},

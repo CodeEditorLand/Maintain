@@ -47,6 +47,7 @@ pub(crate) fn Fn(Source:&str, Name:&str, File:&Path) -> Type<String> {
 
 use std::{path::Path, sync::OnceLock};
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Resolution::Route::{
 		Output::{Env_Pairs::Fn as Env_Pairs, Summary::Fn as Summary},
@@ -95,6 +96,5 @@ use crate::{
 			Tables::Struct as Tables,
 		},
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Fn as Block;

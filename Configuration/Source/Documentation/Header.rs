@@ -50,7 +50,5 @@ pub fn Fn(LandRoot:&Path, Directory:&Path) -> Type<()> {
 
 use std::path::Path;
 
-use crate::{
-	Documentation::{Policy, Tree},
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Documentation::{Policy, Tree};

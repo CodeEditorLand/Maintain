@@ -800,6 +800,7 @@ use Common::{
 	},
 };
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Derive::Transport::{
 		Extract,
@@ -808,5 +809,4 @@ use crate::{
 		Project,
 		Project::Classified::Struct as ClassifiedRow,
 	},
-	Runtime::Error::{Enum, Result::Type},
 };

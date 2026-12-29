@@ -87,7 +87,5 @@ pub fn Fn(
 
 use std::path::Path;
 
-use crate::{
-	Release::{Bump, Note, Struct},
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Release::{Bump, Note, Struct};

@@ -140,7 +140,7 @@ fn Seed_Hit(Root:&Path) -> PathBuf {
 		Outputs,
 	);
 
-	assert!(Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker));
+	assert!(Hosted::Stage::Cache::Record(&Manager, Root, &Identity, &Marker));
 
 	Store_Path
 }

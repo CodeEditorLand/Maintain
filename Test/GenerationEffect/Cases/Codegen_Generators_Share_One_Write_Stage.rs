@@ -25,7 +25,7 @@ fn Fn() {
 
 		assert!(
 			Text.contains("Emit::Write") || Text.contains("Emit::Apply"),
-			"{Name} does not write through Codegen::Engine::Emit"
+			"{Name} does not write through Generator::Codegen::Engine::Emit"
 		);
 	}
 
@@ -48,12 +48,6 @@ fn Fn() {
 			.to_string_lossy()
 			.replace('\\', "/");
 
-		// The interpreter and its stage are the one write path; every other
-		// generator must call them instead of touching files itself.
-		if Name == "Engine/Emit.rs" || Name == "Output/Eliminated.rs" {
-			continue;
-		}
-
 		let Text = std::fs::read_to_string(At)
 			.unwrap_or_else(|Cause| panic!("{Name}: {Cause}"));
 
@@ -65,7 +59,7 @@ fn Fn() {
 		] {
 			assert!(
 				!Text.contains(Forbidden),
-				"{Name} still calls {Forbidden}; use Codegen::Engine::Emit"
+				"{Name} still calls {Forbidden}; use Generator::Codegen::Engine::Emit"
 			);
 		}
 
@@ -78,7 +72,7 @@ fn Fn() {
 		} else {
 			assert!(
 				!Text.contains("std::fs::write"),
-				"{Name} writes a file outside the Codegen::Engine::Emit stage"
+				"{Name} writes a file outside the Generator::Codegen::Engine::Emit stage"
 			);
 		}
 	}

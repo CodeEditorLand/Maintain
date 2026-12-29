@@ -69,11 +69,11 @@ pub(crate) fn Fn(
 	Ok(Sorted)
 }
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Derive::Reverse::{
 		Project::Policy,
 		Protocol::Struct::Struct as Protocol,
 		Sender::Found::Struct as Sender,
 	},
-	Runtime::Error::{Enum, Result::Type},
 };

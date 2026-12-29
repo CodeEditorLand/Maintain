@@ -191,7 +191,5 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 
 use std::{fs, path::Path};
 
-use crate::{
-	Codegen::Engine::Emit,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Codegen::Engine::Emit;
+use ::Generator::Runtime::Error::{Enum, Result::Type};

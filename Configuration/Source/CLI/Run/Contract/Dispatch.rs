@@ -439,6 +439,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 	}
 }
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	CLI::{
 		Run::{
@@ -539,5 +540,4 @@ use crate::{
 		Verb::Enum,
 	},
 	Regenerate,
-	Runtime::Error::Result::Type,
 };

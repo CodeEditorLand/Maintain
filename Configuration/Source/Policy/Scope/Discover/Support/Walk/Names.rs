@@ -17,7 +17,5 @@ pub const Const:[(&str, Kind::Enum); 3] = [
 	("pyproject.toml", Kind::Enum::Python),
 ];
 
-use crate::{
-	Manifest::{Kind, Struct},
-	Runtime::Error::Result::Type,
-};
+use ::Generator::Runtime::Error::Result::Type;
+use crate::Manifest::{Kind, Struct};

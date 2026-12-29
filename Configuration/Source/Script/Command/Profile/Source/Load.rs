@@ -9,8 +9,8 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<Configuration::Struct> {
 
 use std::path::Path;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Configuration,
-	Runtime::Error::{Enum, Result::Type},
 	Script::Contract::Action,
 };

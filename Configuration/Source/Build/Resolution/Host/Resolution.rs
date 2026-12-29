@@ -23,6 +23,7 @@ pub struct Struct {
 
 use bbtree::unsync::BBTreeMap;
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Resolution::Host::{
 		Needed::Fn as Needed,
@@ -31,6 +32,5 @@ use crate::{
 		Server_Entry::Fn as Server_Entry,
 		Workbench_Route::Fn as Workbench_Route,
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Struct as Resolution;

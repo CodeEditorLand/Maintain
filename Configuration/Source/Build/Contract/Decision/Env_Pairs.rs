@@ -25,6 +25,7 @@ pub fn Fn(Plan:&Struct) -> Vec<(&'static str, String)> {
 
 use std::collections::{BTreeMap, HashMap};
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Contract::Decision::{
 		Normalize_Mode::Fn as Normalize_Mode,
@@ -34,6 +35,5 @@ use crate::{
 		Summary::Fn as Summary,
 		Variant_Plan::Fn as Variant_Plan,
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Fn as Env_Pairs;

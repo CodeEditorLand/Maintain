@@ -32,6 +32,7 @@ pub(crate) fn Fn(Variant:&str) -> (Vec<String>, Vec<String>) {
 
 use std::collections::{BTreeMap, HashMap};
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Contract::Decision::{
 		Env_Pairs::Fn as Env_Pairs,
@@ -41,6 +42,5 @@ use crate::{
 		Struct,
 		Summary::Fn as Summary,
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Fn as Variant_Plan;

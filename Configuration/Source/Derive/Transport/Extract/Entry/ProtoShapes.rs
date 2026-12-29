@@ -42,10 +42,10 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 
 use std::path::Path;
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Derive::Transport::Extract::{
 		Path::VineProto::Const as VineProtoPath,
 		Source::Read::Fn as Read,
 	},
-	Runtime::Error::Result::Type,
 };

@@ -43,7 +43,5 @@ use std::path::Path;
 
 use Tabular::Storage::Table;
 
-use crate::{
-	Knowledge::Database,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Knowledge::Database;

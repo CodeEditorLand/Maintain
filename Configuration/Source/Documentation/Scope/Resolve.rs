@@ -98,7 +98,5 @@ pub fn Fn(
 
 use std::path::{Path, PathBuf};
 
-use crate::{
-	Documentation::Tree,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use crate::Documentation::Tree;

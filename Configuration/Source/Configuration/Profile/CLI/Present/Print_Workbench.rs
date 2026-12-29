@@ -52,8 +52,8 @@ pub fn Fn(Found:&crate::Configuration::Workbench::Feature::Struct) {
 	}
 }
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Error::{Enum, Result::Type},
 };

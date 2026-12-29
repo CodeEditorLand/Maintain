@@ -20,6 +20,7 @@ pub struct Struct {
 
 use std::{path::Path, sync::OnceLock};
 
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
 	Build::Resolution::Route::{
 		Output::{Env_Pairs::Fn as Env_Pairs, Summary::Fn as Summary},
@@ -69,6 +70,5 @@ use crate::{
 			Tables::Struct as Tables,
 		},
 	},
-	Runtime::Error::{Enum, Result::Type},
 };
 use self::Struct as Route_Row;

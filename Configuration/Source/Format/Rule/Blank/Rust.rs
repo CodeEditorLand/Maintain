@@ -75,11 +75,11 @@ use std::{
 	path::{Component, Path},
 };
 
+use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Format::{
 		Outcome,
 		Rule::Blank::{Insert, Scan, State, Step},
 		Target,
 	},
-	Runtime::Error::Result::Type,
 };
