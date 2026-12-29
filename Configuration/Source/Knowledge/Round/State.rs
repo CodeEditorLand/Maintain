@@ -57,4 +57,4 @@ use Tabular::Storage::Table::{
 };
 use Identity::Digest;
 
-use crate::Knowledge::ReadOnly;
+use ::Knowledge::ReadOnly;

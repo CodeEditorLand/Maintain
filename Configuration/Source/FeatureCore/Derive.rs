@@ -30,8 +30,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use super::{
-	Contract,
+use ::FeatureCore::{
 	Model::{
 		Capability_Def,
 		Core,
@@ -42,10 +41,8 @@ use super::{
 		InvariantRow,
 	},
 	Registry,
-	Render,
-	Resolve,
-	Validate,
 };
+use super::{Contract, Render, Resolve, Validate};
 
 /// Input of the domain: the Land root.
 #[derive(Clone, Debug)]
@@ -85,13 +82,13 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 	let Upstream_Shim_Strategies:usize = Features
 		.iter()
 		.filter(|Each| {
-			Each.Strategy == super::Model::Strategy::UpstreamTypeScriptShim
+			Each.Strategy == ::FeatureCore::Model::Strategy::UpstreamTypeScriptShim
 		})
 		.count()
 		+ Capabilities
 			.iter()
 			.filter(|Each| {
-				Each.Strategy == super::Model::Strategy::UpstreamTypeScriptShim
+				Each.Strategy == ::FeatureCore::Model::Strategy::UpstreamTypeScriptShim
 			})
 			.count();
 
@@ -121,7 +118,7 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 
 		Domain:Contract::DomainID.to_string(),
 
-		Classification:super::Model::Runtime_Classification.to_string(),
+		Classification:::FeatureCore::Model::Runtime_Classification.to_string(),
 
 		Features:Features.iter().map(Feature_Def).collect(),
 

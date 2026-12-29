@@ -2,7 +2,7 @@
 
 /// The generated discard vocabulary, relative to the Land root.
 pub(crate) const Const:&str =
-	crate::Codegen::Sync::Vocabulary::Discard::Constants::Destination::Const;
+	::Codegen::Sync::Vocabulary::Discard::Constants::Destination::Const;
 
 use std::{collections::HashMap, fs, path::Path};
 

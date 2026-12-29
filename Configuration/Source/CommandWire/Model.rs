@@ -56,7 +56,7 @@ pub struct Output {
 	pub Tables:Vec<Table>,
 
 	/// One check row per invariant; `Level` is `pass` or `error`.
-	pub Checks:Vec<crate::Tools::Derive::CheckRow>,
+	pub Checks:Vec<::Generator::Validate::CheckRow>,
 
 	/// Every error row's message, in check order.
 	pub Problems:Vec<String>,

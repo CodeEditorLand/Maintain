@@ -10,7 +10,7 @@
 //! - Creates the parent directory when absent; propagates database errors.
 
 /// Write the metadata and the receipt into one database.
-pub(in crate::Knowledge) fn Fn(
+pub(in crate::Export) fn Fn(
 	Export:&Path,
 
 	Key:&str,

@@ -15,8 +15,7 @@
 
 use std::collections::BTreeMap;
 
-use super::{
-	Contract,
+use ::FeatureCore::{
 	Model::{
 		Availability,
 		Capability_Def,
@@ -30,9 +29,8 @@ use super::{
 		Strategy,
 	},
 	Registry,
-	Render,
-	Validate,
 };
+use super::{Contract, Render, Validate};
 
 fn Manifests() -> BTreeMap<String, Vec<String>> {
 	let mut Out:BTreeMap<String, Vec<String>> = BTreeMap::new();
@@ -84,7 +82,7 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 			false => String::from("test"),
 		};
 
-		Features.push(super::Model::SnapshotFeature {
+		Features.push(::FeatureCore::Model::SnapshotFeature {
 			ID:Row.ID.to_string(),
 			Owner:Row.Owner.to_string(),
 			Enabled,
@@ -96,12 +94,12 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 		});
 	}
 
-	let Conformance:Vec<super::Model::ConformanceHook> = Registry::Features()
+	let Conformance:Vec<::FeatureCore::Model::ConformanceHook> = Registry::Features()
 		.iter()
 		.zip(Features.iter())
 		.filter(|(_, Row)| Row.Enabled)
 		.map(|(Def, Row)| {
-			super::Model::ConformanceHook {
+			::FeatureCore::Model::ConformanceHook {
 				Feature:Def.ID.to_string(),
 				Family:Def.TestHooks.join(","),
 				Availability:Row.Availability,

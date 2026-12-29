@@ -68,4 +68,4 @@ use std::path::Path;
 
 use Tabular::Storage::Table;
 
-use crate::Knowledge::Database;
+use ::Knowledge::Database;

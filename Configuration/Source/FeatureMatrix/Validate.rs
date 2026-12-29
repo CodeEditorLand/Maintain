@@ -23,7 +23,7 @@ use super::{
 
 /// Evaluate the invariants and gaps of one derived view.
 pub fn Fn(
-	Core:&crate::FeatureCore::Model::Core,
+	Core:&::FeatureCore::Model::Core,
 
 	Features:&[FeatureGateRow],
 
@@ -137,11 +137,11 @@ pub fn Fn(
 	let Is_Composition_Gate = |Name:&str| -> bool {
 		Name == "FeatureCore"
 			|| matches!(
-				crate::FeatureCore::Registry::Find_Feature(Name)
+				::FeatureCore::Registry::Find_Feature(Name)
 					.map(|Row| Row.Policy),
 				Some(
-					crate::FeatureCore::Model::Policy::ReactorUmbrella
-						| crate::FeatureCore::Model::Policy::BuildOnly
+					::FeatureCore::Model::Policy::ReactorUmbrella
+						| ::FeatureCore::Model::Policy::BuildOnly
 				)
 			)
 	};
@@ -229,7 +229,7 @@ pub fn Fn(
 
 	for Profile in &Core.Profiles {
 		for (Name, Value) in &Profile.Capabilities {
-			match crate::FeatureCore::Registry::Find_Capability(Name) {
+			match ::FeatureCore::Registry::Find_Capability(Name) {
 				Some(Capability) => {
 					if !Capability
 						.Values
@@ -266,7 +266,7 @@ pub fn Fn(
 	// 8. Every capability default is one of its values.
 	let mut Problems:Vec<String> = Vec::new();
 
-	for Capability in crate::FeatureCore::Registry::Capabilities() {
+	for Capability in ::FeatureCore::Registry::Capabilities() {
 		if !Capability.Values.iter().any(|Each| *Each == Capability.Default) {
 			Problems.push(format!(
 				"{}: default `{}` not in allowed values",
@@ -285,7 +285,7 @@ pub fn Fn(
 	//    capability (or the truthy MistDNS flag handled by CargoFeatures::Of).
 	let mut Problems:Vec<String> = Vec::new();
 
-	for Row in crate::FeatureCore::Registry::Tier_Feature_Rows() {
+	for Row in ::FeatureCore::Registry::Tier_Feature_Rows() {
 		let Key = Row.Key;
 
 		let Feature = Row.Feature;
@@ -298,7 +298,7 @@ pub fn Fn(
 
 		match Key.strip_prefix("Tier") {
 			Some(Capability) => {
-				if crate::FeatureCore::Registry::Find_Capability(Capability)
+				if ::FeatureCore::Registry::Find_Capability(Capability)
 					.is_none()
 				{
 					Problems.push(format!(
@@ -456,7 +456,7 @@ pub fn Fn(
 		});
 	}
 
-	for Row in crate::FeatureCore::Registry::Tier_Feature_Rows() {
+	for Row in ::FeatureCore::Registry::Tier_Feature_Rows() {
 		let Key = Row.Key;
 
 		let Value = Row.Value;

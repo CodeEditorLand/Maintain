@@ -48,7 +48,7 @@ fn Fn() {
 
 	assert_eq!(
 		One.Schema,
-		LibraryMaintain::Knowledge::Record::Artefact::Schema::Const
+		::Knowledge::Record::Artefact::Schema::Const
 	);
 
 	let Absent = LibraryMaintain::Knowledge::Ask::One::One(&Store_Path, "Rest", "Absent")

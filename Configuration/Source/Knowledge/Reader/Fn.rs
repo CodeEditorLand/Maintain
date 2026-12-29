@@ -85,11 +85,9 @@ use std::path::Path;
 
 use Tabular::Storage::Table;
 
-use super::{
-	super::{
-		ReadOnly,
-		Record::{Metadata, Schema},
-		Scope,
-	},
-	Type,
+use ::Knowledge::{
+	ReadOnly,
+	Record::{Metadata, Schema},
+	Scope,
 };
+use super::Type;

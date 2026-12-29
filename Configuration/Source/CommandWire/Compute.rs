@@ -50,10 +50,10 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 		));
 	}
 
-	let mut Checks:Vec<crate::Tools::Derive::CheckRow> = Vec::new();
+	let mut Checks:Vec<::Generator::Validate::CheckRow> = Vec::new();
 
 	if Descriptors.Problems.is_empty() {
-		Checks.push(crate::Tools::Derive::CheckRow {
+		Checks.push(::Generator::Validate::CheckRow {
 			Check:String::from("Descriptors"),
 			Detail:format!(
 				"{} descriptor table(s) derive with 0 problems",
@@ -62,7 +62,7 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 			Level:String::from("pass"),
 		});
 	} else {
-		Checks.push(crate::Tools::Derive::CheckRow {
+		Checks.push(::Generator::Validate::CheckRow {
 			Check:String::from("Descriptors"),
 			Detail:Descriptors.Problems.join("; "),
 			Level:String::from("error"),
@@ -246,7 +246,7 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 
 /// Record one pass/error check row for a table invariant.
 fn Push_Check(
-	Checks:&mut Vec<crate::Tools::Derive::CheckRow>,
+	Checks:&mut Vec<::Generator::Validate::CheckRow>,
 
 	Table:&str,
 
@@ -259,7 +259,7 @@ fn Push_Check(
 	let Check = format!("{Table}.{Invariant}");
 
 	if Violations.is_empty() {
-		Checks.push(crate::Tools::Derive::CheckRow {
+		Checks.push(::Generator::Validate::CheckRow {
 			Check,
 			Detail:Pass_Detail,
 			Level:String::from("pass"),
@@ -268,7 +268,7 @@ fn Push_Check(
 		return;
 	}
 
-	Checks.push(crate::Tools::Derive::CheckRow {
+	Checks.push(::Generator::Validate::CheckRow {
 		Check,
 		Detail:Violations.join("; "),
 		Level:String::from("error"),

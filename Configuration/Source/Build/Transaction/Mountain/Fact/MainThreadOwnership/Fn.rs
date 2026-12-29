@@ -5,15 +5,15 @@
 //! - `Fn(At:&Path) -> Result<String, String>`: render
 //!   `Configuration/Generated/Rest/MainThreadOwnership.rs` from the typed
 //!   `Store::Derived::MainThreadProtocol` rows of `At`
-//!   (`Target/Knowledge.redb`) as `quote!` tokens printed through
-//!   `Hosted::Code::Pretty`.
+//!   (`Target/Knowledge.redb`) as deterministic Rust text.
 //! - `MUST` key every row by `Shape.Method`, `$method`, bare raw-contract name
 //!   and wire name; a key that maps to two different ownership contracts is
 //!   omitted so ambiguous bare names never silently choose a shape.
 //! - `MUST` refuse a missing derived kind or a row without explicit `RawRelay`,
 //!   `MountainForward`, `Guard` or `Origin`.
-//! - `MUST NOT` splice the Rust text by hand: every item is a token tree built
-//!   with `quote!` and formatted by `prettyplease`.
+//! - `MUST` pack the sorted rows into a direct key array, small owner and
+//!   side-effect pools, byte index columns and a flag column decoded by the
+//!   const `Build_Rows` builder, keeping the exported `Rows`/`Row` API.
 //!
 //! ## Limits
 //!
@@ -149,33 +149,105 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 		})
 		.collect();
 
-	let RowTokens:Vec<TokenStream> = Rows
-		.iter()
-		.map(|Row| {
-			let (Key, Owner, RawRelay, MountainForward, SideEffect) = *Row;
+	let mut Owners:Vec<&str> = Vec::new();
 
-			quote! { (#Key, #Owner, #RawRelay, #MountainForward, #SideEffect) }
-		})
-		.collect();
+	let mut SideEffects:Vec<&str> = Vec::new();
 
-	Ok(Hosted::Code::Pretty::Fn(
-		quote! {
-			/// Every ownership lookup row: `(key, owner, raw_relay,
-			/// mountain_forward, side_effect)` sorted by key.
-			pub const Rows: &[(&str, &str, bool, bool, &str)] = &[#(#RowTokens),*];
+	let mut Owner_Index:Vec<u8> = Vec::new();
 
-			/// Look up the generated MainThread ownership contract by wire
-			/// method (`Shape.Method`, `$method`, bare method or wire name).
-			pub fn Row(Method: &str) -> Option<(&'static str, bool, bool, &'static str)> {
-				Rows
-					.binary_search_by(|Each| Each.0.cmp(Method))
-					.ok()
-					.map(|Index| (Rows[Index].1, Rows[Index].2, Rows[Index].3, Rows[Index].4))
-			}
-		},
-		"// MainThread ownership rows derived by Maintain Build Mountain from the\n\
-		 // typed Store::Derived::MainThreadProtocol rows.\n// Do not edit by hand.\n",
-	))
+	let mut SideEffect_Index:Vec<u8> = Vec::new();
+
+	let mut Flags:Vec<u8> = Vec::new();
+
+	let mut Out = String::new();
+
+	Out.push_str("// MainThread ownership rows derived by Maintain Build Mountain from the\n// typed Store::Derived::MainThreadProtocol rows.\n// Do not edit by hand.\n\n");
+
+	Out.push_str("const KEYS: &[&str] = &[\n");
+
+	for Row in &Rows {
+		Out.push_str(&format!("    {:?},\n", Row.0));
+	}
+
+	Out.push_str("];\n\n");
+
+	for Row in &Rows {
+		let Owner = match Owners.iter().position(|Each| *Each == Row.1) {
+			Some(Index) => Index,
+
+			None => {
+				Owners.push(Row.1);
+
+				Owners.len() - 1
+			},
+		};
+
+		Owner_Index.push(Owner as u8);
+
+		let SideEffect = match SideEffects.iter().position(|Each| *Each == Row.4) {
+			Some(Index) => Index,
+
+			None => {
+				SideEffects.push(Row.4);
+
+				SideEffects.len() - 1
+			},
+		};
+
+		SideEffect_Index.push(SideEffect as u8);
+
+		let mut Flag = 0u8;
+
+		if Row.2 {
+			Flag |= 1;
+		}
+
+		if Row.3 {
+			Flag |= 2;
+		}
+
+		Flags.push(Flag);
+	}
+
+	Push_Strings(&mut Out, "OWNERS", &Owners);
+
+	Push_Column(&mut Out, "OWNER_INDEX", &Owner_Index);
+
+	Push_Strings(&mut Out, "SIDE_EFFECTS", &SideEffects);
+
+	Push_Column(&mut Out, "SIDE_EFFECT_INDEX", &SideEffect_Index);
+
+	Push_Column(&mut Out, "FLAGS", &Flags);
+
+	let Count = Rows.len();
+
+	Out.push_str(&format!("const fn Build_Rows() -> [(&'static str, &'static str, bool, bool, &'static str); {Count}] {{\n    let mut Out:[(&'static str, &'static str, bool, bool, &'static str); {Count}] = [(\"\", \"\", false, false, \"\"); {Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Count} {{\n        Out[Index] = (KEYS[Index], OWNERS[OWNER_INDEX[Index] as usize], FLAGS[Index] & 1 != 0, FLAGS[Index] & 2 != 0, SIDE_EFFECTS[SIDE_EFFECT_INDEX[Index] as usize]);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"));
+
+	Out.push_str("/// Every ownership lookup row: `(key, owner, raw_relay,\n/// mountain_forward, side_effect)` sorted by key.\npub const Rows: &[(&str, &str, bool, bool, &str)] = &Build_Rows();\n\n");
+
+	Out.push_str(Tail);
+
+	Ok(Out)
+}
+
+/// Append one `&[&str]` declaration on one line.
+fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
+	let Joined:Vec<String> = Values.iter().map(|Each| format!("{Each:?}")).collect();
+
+	Out.push_str(&format!("const {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
+}
+
+/// Append one `&[u8]` column declaration, sixteen values per line.
+fn Push_Column(Out:&mut String, Name:&str, Values:&[u8]) {
+	Out.push_str(&format!("const {Name}: &[u8] = &[\n"));
+
+	for Chunk in Values.chunks(16) {
+		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+
+		Out.push_str(&format!("    {},\n", Line.join(", ")));
+	}
+
+	Out.push_str("];\n\n");
 }
 
 fn Insert_Alias(
@@ -224,10 +296,18 @@ fn Flag(Row:&Store::Derived::Row::Type, Name:&str) -> Option<bool> {
 	})
 }
 
+/// The static lookup tail over the generated `Rows` table.
+const Tail:&str = r##"/// Look up the generated MainThread ownership contract by wire
+/// method (`Shape.Method`, `$method`, bare method or wire name).
+pub fn Row(Method: &str) -> Option<(&'static str, bool, bool, &'static str)> {
+    Rows
+        .binary_search_by(|Each| Each.0.cmp(Method))
+        .ok()
+        .map(|Index| (Rows[Index].1, Rows[Index].2, Rows[Index].3, Rows[Index].4))
+}
+"##;
+
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::Path,
 };
-
-use proc_macro2::TokenStream;
-use quote::quote;

@@ -14,4 +14,5 @@ impl Type {
 	pub fn Metadata(&self) -> &Metadata::Type { &self.Metadata }
 }
 
-use super::{super::Record::Metadata, Type};
+use ::Knowledge::Record::Metadata;
+use super::Type;

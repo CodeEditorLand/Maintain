@@ -34,7 +34,7 @@ pub fn Fn(
 
 	Environment:&HashMap<String, String>,
 ) -> Type<BBTreeMap<String, String>> {
-	let Resolved = crate::Codegen::Product::Environment::WithProduction::Fn(
+	let Resolved = ::Codegen::Product::Environment::WithProduction::Fn(
 		LandRoot,
 		crate::Build::Resolution::Profile_Descriptor::Environment_Is_Release(
 			Environment,

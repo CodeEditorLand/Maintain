@@ -60,7 +60,7 @@ pub fn Build_Info_For(
 
 	Created_At:&str,
 ) -> Option<Identity::BuildInfo::Struct> {
-	let Document = crate::Codegen::Product::Read::Fn(Land_Root).ok()?;
+	let Document = ::Codegen::Product::Read::Fn(Land_Root).ok()?;
 
 	let Text = |Key:&str| -> Option<String> {
 		Document

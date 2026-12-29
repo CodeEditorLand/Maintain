@@ -56,7 +56,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 
 	println!(
 		"environment	CargoFeatures	{}",
-		crate::Codegen::Output::Tier::Features::Fn(&Environment)
+		::Codegen::Output::Tier::Features::Fn(&Environment)
 	);
 
 	println!(

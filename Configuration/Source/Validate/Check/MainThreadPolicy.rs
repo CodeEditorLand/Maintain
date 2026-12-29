@@ -47,7 +47,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 	};
 
-	match crate::Codegen::Generator::MainThreadProtocolInference::Infer(
+	match ::Codegen::Generator::MainThreadProtocolInference::Infer(
 		&Root,
 		&Facts,
 		&Policy::Authored,
@@ -83,7 +83,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				),
 			);
 
-			match crate::Codegen::Generator::MainThreadProtocol::Fn(
+			match ::Codegen::Generator::MainThreadProtocol::Fn(
 				&Root, true,
 			) {
 				Ok(_) => Output.Pass(

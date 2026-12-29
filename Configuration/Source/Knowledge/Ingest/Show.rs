@@ -25,4 +25,4 @@ use std::path::Path;
 
 use Tabular::Storage::Table::Contract::Service::Service::Const as Service;
 
-use crate::Knowledge::ReadOnly;
+use ::Knowledge::ReadOnly;

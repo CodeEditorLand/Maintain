@@ -38,11 +38,8 @@
 
 use std::{collections::BTreeMap, path::Path};
 
-use super::{
-	Contract,
-	Model::{Core, FeatureDef, FeatureRow, FeatureSnapshot, Policy},
-	Resolve,
-};
+use ::FeatureCore::Model::{Core, FeatureDef, FeatureRow, FeatureSnapshot, Policy};
+use super::{Contract, Resolve};
 
 /// Digest of the core with `Digest` cleared (compact JSON, SHA-256).
 ///
@@ -99,13 +96,13 @@ fn Bytes(Values:&[u8]) -> String {
 /// A Rust expression for one implementation string: the shared defaults
 /// reference the generated constants so each long literal appears once.
 fn Implementation_Expression(Text:&str) -> String {
-	if Text == super::Model::Shim_Non_Reactor {
+	if Text == ::FeatureCore::Model::Shim_Non_Reactor {
 		String::from("SHIM_NON_REACTOR")
-	} else if Text == super::Model::Shim_Reactor {
+	} else if Text == ::FeatureCore::Model::Shim_Reactor {
 		String::from("SHIM_REACTOR")
-	} else if Text == super::Model::Host_Non_Reactor {
+	} else if Text == ::FeatureCore::Model::Host_Non_Reactor {
 		String::from("HOST_NON_REACTOR")
-	} else if Text == super::Model::Host_Reactor {
+	} else if Text == ::FeatureCore::Model::Host_Reactor {
 		String::from("HOST_REACTOR")
 	} else {
 		R(Text)
@@ -167,7 +164,7 @@ pub(super) fn Compact_Profile(
 		};
 
 		let Inactive_Flag =
-			Feature.Availability == super::Model::Availability::Unavailable;
+			Feature.Availability == ::FeatureCore::Model::Availability::Unavailable;
 
 		let (Implementation, Availability) =
 			Runtime_Fields(&Def.Owner, &Def.ID);
@@ -354,7 +351,7 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let mut Report_Order = String::new();
 
-	for Name in super::Registry::REPORT_ORDER {
+	for Name in ::FeatureCore::Registry::REPORT_ORDER {
 		Report_Order.push_str(&format!("\t{},\n", R(Name)));
 	}
 
@@ -372,16 +369,16 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let Implementations = format!(
 		"pub const SHIM_NON_REACTOR:&str = {};\npub const SHIM_REACTOR:&str = {};\npub const HOST_NON_REACTOR:&str = {};\npub const HOST_REACTOR:&str = {};\n",
-		R(super::Model::Shim_Non_Reactor),
-		R(super::Model::Shim_Reactor),
-		R(super::Model::Host_Non_Reactor),
-		R(super::Model::Host_Reactor),
+		R(::FeatureCore::Model::Shim_Non_Reactor),
+		R(::FeatureCore::Model::Shim_Reactor),
+		R(::FeatureCore::Model::Host_Non_Reactor),
+		R(::FeatureCore::Model::Host_Reactor),
 	);
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[
-			("CLASSIFICATION", super::Model::Runtime_Classification),
+			("CLASSIFICATION", ::FeatureCore::Model::Runtime_Classification),
 			("SCHEMA_TEXT", Schema_Text),
 			("SCHEMA", Schema.as_str()),
 			("PROFILE_COUNT", Profile_Count.as_str()),
@@ -399,7 +396,7 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 /// Look up the registry row of one feature by its unique `(Owner, ID)` key.
 fn Registry_Row(Owner:&str, ID:&str) -> Option<&'static FeatureRow> {
-	super::Registry::Find_Feature_Of(Owner, ID)
+	::FeatureCore::Registry::Find_Feature_Of(Owner, ID)
 }
 
 /// A deterministic Rust identifier for a registry feature ID.
@@ -461,7 +458,7 @@ fn Quoted(Values:&[String]) -> String {
 /// projection: compile-time feature constants plus profile/kind/flavor/build
 /// and capability queries.
 fn Runtime_Rust(Core:&Core) -> String {
-	let Mountain:Vec<&super::Model::FeatureDef> =
+	let Mountain:Vec<&::FeatureCore::Model::FeatureDef> =
 		Core.Features.iter().filter(|Each| Each.Owner == "Mountain").collect();
 
 	let mut Out = String::new();
@@ -747,7 +744,7 @@ pub fn Render_Capability_TS(Core:&Core) -> String {
 	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScriptCapability.template"),
 		&[
-			("CLASSIFICATION", super::Model::Runtime_Classification),
+			("CLASSIFICATION", ::FeatureCore::Model::Runtime_Classification),
 			("SCHEMA_TEXT", Schema_Text),
 			("SCHEMA", Schema.as_str()),
 			("CAPABILITY_NAME_OBJECT", Capability_Object.as_str()),
@@ -978,7 +975,7 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScriptRuntime.template"),
 		&[
-			("CLASSIFICATION", super::Model::Runtime_Classification),
+			("CLASSIFICATION", ::FeatureCore::Model::Runtime_Classification),
 			("SCHEMA_TEXT", Schema_Text),
 			("SCHEMA", Schema.as_str()),
 			("VERSION", Version.as_str()),
@@ -1011,7 +1008,7 @@ pub fn Render_TS(Core:&Core) -> String {
 	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
 		&[
-			("CLASSIFICATION", super::Model::Runtime_Classification),
+			("CLASSIFICATION", ::FeatureCore::Model::Runtime_Classification),
 			("SCHEMA_TEXT", Schema_Text),
 		],
 	)

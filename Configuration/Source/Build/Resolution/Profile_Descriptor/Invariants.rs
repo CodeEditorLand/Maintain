@@ -960,7 +960,7 @@ pub fn Check_Mountain_Features(
 	let mut Findings:Vec<String> = Vec::new();
 
 	let Core_Requires:&[&str] =
-		crate::FeatureCore::Registry::Find_Feature("FeatureCore")
+		::FeatureCore::Registry::Find_Feature("FeatureCore")
 			.map(|Row| Row.Requires)
 			.unwrap_or(&[]);
 
@@ -989,10 +989,10 @@ pub fn Check_Mountain_Features(
 	}
 
 	let Umbrella_Members:&[&str] =
-		crate::FeatureCore::Registry::Reactor_Umbrella_Members;
+		::FeatureCore::Registry::Reactor_Umbrella_Members;
 
 	let Not_Umbrella:&[&str] =
-		crate::FeatureCore::Registry::Reactor_Not_Umbrella;
+		::FeatureCore::Registry::Reactor_Not_Umbrella;
 
 	match Features.get("ReactorBackend") {
 		Some(Umbrella) => {

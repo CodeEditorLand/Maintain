@@ -53,10 +53,10 @@ pub fn Fn(
 ) -> Type<()> {
 	let Preset = Row.Preset.as_str();
 
-	let Document = crate::Codegen::Product::Read::Fn(LandRoot)?;
+	let Document = ::Codegen::Product::Read::Fn(LandRoot)?;
 
 	let Build_Info =
-		crate::Codegen::Generator::Identity::BuildInfo::Collect::From_Product(
+		::Codegen::Generator::Identity::BuildInfo::Collect::From_Product(
 			LandRoot,
 			&Document.Data,
 		)?;

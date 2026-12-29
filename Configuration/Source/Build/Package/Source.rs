@@ -357,7 +357,7 @@ fn Commit_Of(Root:&Path) -> String {
 		}
 	}
 
-	if let Ok(Document) = crate::Codegen::Product::Read::Fn(Root) {
+	if let Ok(Document) = ::Codegen::Product::Read::Fn(Root) {
 		if let Some(Commit) =
 			Document.Data.get("commit").and_then(serde_json::Value::as_str)
 		{

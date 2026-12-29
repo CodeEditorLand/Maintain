@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Identity`, `Ask`, `Claim`,
+//! - Nothing at this level: declaration file; `Ask`, `Claim`,
 //!   `Dispatch`, `Duplicate`, `Ingest`, `Publish`, `Round`, `Placement`,
 //!   `Pages`, `Workaround`, `Reader` and `Reconcile` own the records and
 //!   operations. The lower database, export, read-only, record and scope
@@ -15,7 +15,7 @@
 //!
 //! ## Categories
 //!
-//! - `Store` groups `Identity`, `Reader` and `Reconcile`.
+//! - `Store` groups `Reader` and `Reconcile`.
 //! - `Flow` groups `Ask`, `Claim`, `Dispatch`, `Duplicate`, `Ingest` and
 //!   `Publish`.
 //! - `Cycle` groups `Round`, `Placement`, `Pages` and `Workaround`.

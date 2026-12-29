@@ -636,14 +636,14 @@ fn Behaviors() -> Vec<Behavior> {
 		Behavior {
 			ID:"Maintain.Codegen.DTO",
 
-			Domain_ID:|| crate::Derivation::DTO::Domain_ID,
+			Domain_ID:|| ::Codegen::Derivation::DTO::Domain_ID,
 
-			Version:|| crate::Derivation::DTO::Domain_Version,
+			Version:|| ::Codegen::Derivation::DTO::Domain_Version,
 
 			Run:|Machine, Root| {
 				let Outcome = Machine
-					.Derive::<crate::Derivation::DTO::Domain>(
-						&crate::Derivation::DTO::Input::New(Root),
+					.Derive::<::Codegen::Derivation::DTO::Domain>(
+						&::Codegen::Derivation::DTO::Input::New(Root),
 					)?;
 
 				Ok(Outcome.Certificate)
@@ -654,21 +654,21 @@ fn Behaviors() -> Vec<Behavior> {
 			// rows into `Target/Knowledge.redb` (the `Codegen DTO` generator
 			// does the same after a real `Machine::Emit`).
 			Emit:|Machine, Root| {
-				let Emitted = Emit_Domain::<crate::Derivation::DTO::Domain>(
+				let Emitted = Emit_Domain::<::Codegen::Derivation::DTO::Domain>(
 					Root, Machine,
-					&crate::Derivation::DTO::Input::New(Root),
+					&::Codegen::Derivation::DTO::Input::New(Root),
 				)?;
 
-				crate::Contract::Derived::Publish(Root)
+				::Codegen::Contract::Derived::Publish(Root)
 					.map_err(|Why| Error::Fn("Maintain.Codegen.DTO", Why))?;
 
 				Ok(Emitted)
 			},
 
 			Check:|Machine, Root| {
-				Check_Domain::<crate::Derivation::DTO::Domain>(
+				Check_Domain::<::Codegen::Derivation::DTO::Domain>(
 					Root, Machine,
-					&crate::Derivation::DTO::Input::New(Root),
+					&::Codegen::Derivation::DTO::Input::New(Root),
 				)
 			},
 		},

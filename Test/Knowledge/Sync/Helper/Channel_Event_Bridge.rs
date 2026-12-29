@@ -10,11 +10,11 @@ fn Fn() {
 		Root.parent().and_then(|Each| Each.parent()).expect("land root");
 
 	let Output =
-		LibraryMaintain::Codegen::Sync::Registry::SkyChannel::Fn::Fn(LandRoot)
+		::Codegen::Sync::Registry::SkyChannel::Fn::Fn(LandRoot)
 			.expect("the sky channels render");
 
 	let Rows =
-		LibraryMaintain::Codegen::Sync::Registry::ChannelEvent::Rows::Fn(
+		::Codegen::Sync::Registry::ChannelEvent::Rows::Fn(
 			LandRoot,
 			&Output.Channels,
 		)

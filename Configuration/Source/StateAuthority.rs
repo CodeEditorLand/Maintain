@@ -61,7 +61,7 @@ pub const TS_Artifact:&str =
 /// Tree-relative source path of the typed Services manifest owner; the matrix
 /// reads its rows in-process and hashes this source for `SourceDigests`.
 const ServicesPath:&str =
-	crate::Codegen::Generator::Services::Constants::ManifestPath::Const;
+	::Codegen::Generator::Services::Constants::ManifestPath::Const;
 
 /// Store-relative label of the typed MainThreadProtocol derived rows read from
 /// `Target/Knowledge.redb`.
@@ -803,7 +803,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	let InlineCompletions =
 		Read(Root, &format!("{BridgeDirectory}/InstallInlineCompletions.ts"))?;
 
-	let Services = crate::Codegen::Generator::Services::Record::Manifest::Fn();
+	let Services = ::Codegen::Generator::Services::Record::Manifest::Fn();
 
 	let EventByChannel = ParseEventNames(&SkyEventSource);
 
@@ -1792,4 +1792,4 @@ fn Check_Inner(Root:&std::path::Path) -> Result<(), String> {
 	.Into_Result()
 }
 
-use crate::Codegen::Generator::Services::Record::Manifest::Struct as ServicesManifest;
+use ::Codegen::Generator::Services::Record::Manifest::Struct as ServicesManifest;

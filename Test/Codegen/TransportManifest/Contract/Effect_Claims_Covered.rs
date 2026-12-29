@@ -81,7 +81,7 @@ use Generator::Fact;
 use LibraryMaintain::Codegen::Engine::All;
 use LibraryMaintain::Codegen::Engine::Run;
 use LibraryMaintain::Codegen::Engine::Verb;
-use LibraryMaintain::Codegen::Output::Transport as TransportCodegen;
+use ::Codegen::Output::Transport as TransportCodegen;
 use Derive::Relay;
 use Derive::Transport;
 use Derive::Transport::Extract;

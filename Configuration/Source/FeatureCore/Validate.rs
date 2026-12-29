@@ -21,7 +21,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use super::{
+use ::FeatureCore::{
 	Model::{
 		CapabilityRow,
 		FeatureRow,

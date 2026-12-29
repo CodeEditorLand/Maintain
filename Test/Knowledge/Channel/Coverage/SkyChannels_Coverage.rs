@@ -19,7 +19,7 @@ fn Fn() {
 
 	assert_eq!(Events.len(), 192, "the Sky event table pin changed");
 
-	let Rows = LibraryMaintain::Codegen::Sync::Registry::SkyChannel::Fn::Fn(
+	let Rows = ::Codegen::Sync::Registry::SkyChannel::Fn::Fn(
 		&Land,
 	)
 	.expect("the Sky channel rows derive")
@@ -130,10 +130,10 @@ fn Fn() {
 }
 
 use std::{collections::BTreeSet, path::PathBuf};
-use LibraryMaintain::Codegen::Sync::Registry::Channel as ChannelMirror;
-use LibraryMaintain::Codegen::Sync::Registry::SkyEvent as SkyEventMirror;
-use LibraryMaintain::Codegen::Sync::Relative;
-use LibraryMaintain::Codegen::Sync::Walk;
+use ::Codegen::Sync::Registry::Channel as ChannelMirror;
+use ::Codegen::Sync::Registry::SkyEvent as SkyEventMirror;
+use ::Codegen::Sync::Relative;
+use ::Codegen::Sync::Walk;
 use Derive::Channel::Extract;
 use Derive::Handler::Extract as HandlerExtract;
 use Derive::SkyChannel::Extract as SkyChannelExtract;

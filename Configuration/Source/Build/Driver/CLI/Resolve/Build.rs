@@ -226,7 +226,7 @@ pub(crate) fn With_Supplied_Environment(
 	// published `CargoFeatures` list, so the flavor overlay that declares the
 	// tier cannot compile its implementation out.
 	let Tier_Features =
-		crate::Codegen::Output::Tier::CargoFeatures::Of(|Key| {
+		::Codegen::Output::Tier::CargoFeatures::Of(|Key| {
 			EnvironmentVariables.get(Key).map(String::as_str)
 		});
 

@@ -520,10 +520,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				}
 			}
 
-			let Input = crate::Derivation::DTO::Input::New(Root.clone());
+			let Input = ::Codegen::Derivation::DTO::Input::New(Root.clone());
 
 			match Hosted::Derivation::Machine::New()
-				.Derive::<crate::Derivation::DTO::Domain>(&Input)
+				.Derive::<::Codegen::Derivation::DTO::Domain>(&Input)
 			{
 				Err(Why) => {
 					Report.Error(
@@ -534,7 +534,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				Ok(Outcome) => {
 					let Generator =
-						crate::Derivation::DTO::Provenance_Generator();
+						::Codegen::Derivation::DTO::Provenance_Generator();
 
 					let Declaration =
 						Hosted::Derivation::Drift::Declaration::New(
@@ -542,7 +542,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						)
 						.With_Label("dto artifact")
 						.With_Outputs(
-							<crate::Derivation::DTO::Domain as Hosted::Derivation::Domain>::Artifacts(
+							<::Codegen::Derivation::DTO::Domain as Hosted::Derivation::Domain>::Artifacts(
 								&Input,
 
 								&Outcome.Value,
@@ -557,7 +557,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						])
 						.With_Findings(&Outcome.Findings)
 						.With_Certificate(
-							crate::Derivation::DTO::Certificate_Path,
+							::Codegen::Derivation::DTO::Certificate_Path,
 						)
 						.With_Fresh_Certificate(Outcome.Certificate.clone());
 

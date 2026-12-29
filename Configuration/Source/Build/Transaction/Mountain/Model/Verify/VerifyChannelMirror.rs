@@ -18,7 +18,7 @@ pub(crate) fn Fn(
 		|Each| -> Box<dyn std::error::Error> { Each.to_string().into() },
 	)?;
 
-	let Artefact = crate::Codegen::Sync::Registry::Route::Fn::Fn(&LandRoot)
+	let Artefact = ::Codegen::Sync::Registry::Route::Fn::Fn(&LandRoot)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;
 
 	if ::Generator::Codegen::Engine::Emit::Write::Fn(

@@ -40,6 +40,8 @@ pub mod Database;
 
 pub mod Export;
 
+pub mod Identity;
+
 pub mod ReadOnly;
 
 pub mod Record;

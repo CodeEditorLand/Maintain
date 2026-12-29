@@ -172,7 +172,7 @@ pub struct Output {
 	pub Tables:Vec<Table>,
 
 	/// One check row per table invariant; `Level` is `pass` or `error`.
-	pub Checks:Vec<crate::Tools::Derive::CheckRow>,
+	pub Checks:Vec<::Generator::Validate::CheckRow>,
 
 	/// Every error row's message, in check order.
 	pub Problems:Vec<String>,
@@ -433,7 +433,7 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 		&Facts,
 	)?;
 
-	let Checks:Vec<crate::Tools::Derive::CheckRow> =
+	let Checks:Vec<::Generator::Validate::CheckRow> =
 		File_Checks.into_iter().chain(Domain_Checks).collect();
 
 	let Problems:Vec<String> = Checks
@@ -835,10 +835,10 @@ fn Derive_Table(
 	Sources:&[Source_Row],
 
 	Facts:&Table_Facts<'_>,
-) -> Result<(Table, Vec<crate::Tools::Derive::CheckRow>), String> {
+) -> Result<(Table, Vec<::Generator::Validate::CheckRow>), String> {
 	let mut Rows:Vec<Row> = Vec::new();
 
-	let mut Checks:Vec<crate::Tools::Derive::CheckRow> = Vec::new();
+	let mut Checks:Vec<::Generator::Validate::CheckRow> = Vec::new();
 
 	let Feature_Gate = match Kind {
 		Table_Kind::File => "ReactorCommands",
@@ -1080,7 +1080,7 @@ fn Derive_Table(
 
 /// Record one pass/error check row for a table invariant.
 fn Push_Check(
-	Checks:&mut Vec<crate::Tools::Derive::CheckRow>,
+	Checks:&mut Vec<::Generator::Validate::CheckRow>,
 
 	Table:&str,
 
@@ -1093,7 +1093,7 @@ fn Push_Check(
 	let Check = format!("{Table}.{Invariant}");
 
 	if Violations.is_empty() {
-		Checks.push(crate::Tools::Derive::CheckRow {
+		Checks.push(::Generator::Validate::CheckRow {
 			Check,
 			Detail:Pass_Detail,
 			Level:String::from("pass"),
@@ -1102,7 +1102,7 @@ fn Push_Check(
 		return;
 	}
 
-	Checks.push(crate::Tools::Derive::CheckRow {
+	Checks.push(::Generator::Validate::CheckRow {
 		Check,
 		Detail:Violations.join("; "),
 		Level:String::from("error"),

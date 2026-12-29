@@ -123,7 +123,7 @@ use Tabular::Storage::Table::{
 use Intake::Contract::Schema::Const as Schema;
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Knowledge::{Database, Record, Scope};
+use ::Knowledge::{Database, Record, Scope};
 use super::{
 	super::Contract::{Derivation::Const as Derivation, Error::Fn as Error},
 	File::Fn as File,

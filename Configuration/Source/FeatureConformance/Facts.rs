@@ -168,7 +168,7 @@ pub fn Fn(Root:&Path) -> Result<Struct, String> {
 /// Returns a message naming the source when the baseline cannot be read, a
 /// snapshot row disagrees with the registry or the fork scan fails.
 pub fn From_Core(
-	Core:&crate::FeatureCore::Model::Core,
+	Core:&::FeatureCore::Model::Core,
 
 	Root:&Path,
 ) -> Result<Struct, String> {

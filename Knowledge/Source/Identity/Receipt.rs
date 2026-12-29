@@ -25,4 +25,4 @@ pub fn Fn(Profile:Profile::Enum, Value:&Receipt::Type) -> Digest::Type {
 
 use Identity::{Digest, Domain, Profile, Schema, Seal};
 
-use crate::Knowledge::Record::Receipt;
+use crate::Record::Receipt;

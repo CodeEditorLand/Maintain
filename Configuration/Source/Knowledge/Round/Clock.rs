@@ -25,4 +25,4 @@ use Tabular::Storage::Table::Foundation::Identity::{
 	ClockKey::Const as ClockKey,
 };
 
-use crate::Knowledge::{Database, Record};
+use ::Knowledge::{Database, Record};

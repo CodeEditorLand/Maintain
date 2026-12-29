@@ -6925,24 +6925,24 @@ fn Inputs_JSON(Inputs:&[Input_Declaration]) -> Vec<serde_json::Value> {
 }
 
 fn Run_Product(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Product::Merge::Fn::Fn(Root, DryRun)
+	::Codegen::Product::Merge::Fn::Fn(Root, DryRun)
 		.map(|Each| Each.Changed)
 }
 
 fn Run_Identity(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::Identity::Fn::Fn(Root, DryRun)
+	::Codegen::Generator::Identity::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Endpoint(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::Endpoint::Fn(Root, DryRun)
+	::Codegen::Generator::Endpoint::Fn(Root, DryRun)
 }
 
 fn Run_Sync(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Sync::Run::Fn::Fn(Root, DryRun)
+	::Codegen::Sync::Run::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Contract(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Engine::Contract::Fn::Fn(Root, DryRun)
+	::Codegen::Engine::Contract::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Reconcile(Root:&Path, _DryRun:bool) -> Type<bool> {
@@ -6950,35 +6950,35 @@ fn Run_Reconcile(Root:&Path, _DryRun:bool) -> Type<bool> {
 }
 
 fn Run_Tier(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Output::Tier::Fn::Fn(Root, DryRun)
+	::Codegen::Output::Tier::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DirectoryFence(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::DirectoryFence::Fn::Fn(Root, DryRun)
+	::Codegen::Generator::DirectoryFence::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Reverse(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::Reverse::Fn::Fn(Root, DryRun)
+	::Codegen::Generator::Reverse::Fn::Fn(Root, DryRun)
 }
 
 fn Run_MainThreadProtocol(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::MainThreadProtocol::Fn(Root, DryRun)
+	::Codegen::Generator::MainThreadProtocol::Fn(Root, DryRun)
 }
 
 fn Run_SkyBridgeAdapters(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)
+	::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)
 }
 
 fn Run_Services(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::Services::Run::Fn(Root, DryRun)
+	::Codegen::Generator::Services::Run::Fn(Root, DryRun)
 }
 
 fn Run_Transport(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Output::Transport::Fn::Fn(Root, DryRun)
+	::Codegen::Output::Transport::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DTO(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::DTO::Fn::Fn(Root, DryRun)
+	::Codegen::Generator::DTO::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Profiles(Root:&Path, DryRun:bool) -> Type<bool> {
@@ -6987,35 +6987,35 @@ fn Run_Profiles(Root:&Path, DryRun:bool) -> Type<bool> {
 }
 
 fn Run_DiagnosticRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::DiagnosticRegistry::Fn(Root, DryRun)
+	::Codegen::Generator::DiagnosticRegistry::Fn(Root, DryRun)
 }
 
 fn Run_EnvironmentRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::EnvironmentRegistry::Fn(Root, DryRun)
+	::Codegen::Generator::EnvironmentRegistry::Fn(Root, DryRun)
 }
 
 fn Run_URISchemeRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::URISchemeRegistry::Fn(Root, DryRun)
+	::Codegen::Generator::URISchemeRegistry::Fn(Root, DryRun)
 }
 
 fn Run_TerminalRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::TerminalRegistry::Fn(Root, DryRun)
+	::Codegen::Generator::TerminalRegistry::Fn(Root, DryRun)
 }
 
 fn Run_ValueConverters(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::ValueConverters::Fn(Root, DryRun)
+	::Codegen::Generator::ValueConverters::Fn(Root, DryRun)
 }
 
 fn Run_ObjectOwnership(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::ObjectOwnership::Fn(Root, DryRun)
+	::Codegen::Generator::ObjectOwnership::Fn(Root, DryRun)
 }
 
 fn Run_PathLayout(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::PathLayout::Fn(Root, DryRun)
+	::Codegen::Generator::PathLayout::Fn(Root, DryRun)
 }
 
 fn Run_EnvironmentDescriptor(Root:&Path, DryRun:bool) -> Type<bool> {
-	crate::Codegen::Generator::EnvironmentDescriptor::Fn(Root, DryRun)
+	::Codegen::Generator::EnvironmentDescriptor::Fn(Root, DryRun)
 }
 
 use std::{collections::BTreeSet, path::Path};

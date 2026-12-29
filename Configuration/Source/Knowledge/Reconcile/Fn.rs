@@ -182,5 +182,6 @@ use Tabular::Storage::Table::Structure::Record::{
 };
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Knowledge::{Reader, Record, Scope};
+use crate::Knowledge::{Reader};
+use ::Knowledge::{Record, Scope};
 use super::Verdict::Enum as Verdict;

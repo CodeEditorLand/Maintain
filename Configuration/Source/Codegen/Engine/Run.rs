@@ -209,7 +209,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 		(None, None) => Detail,
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		&format!("Codegen.{Operation:?}"),
 		"Element/Maintain/Configuration/Source/Codegen/Engine/Run.rs",
 		Measured,

@@ -8,7 +8,7 @@ fn Fn() {
 	);
 
 	let Events =
-		LibraryMaintain::Codegen::Sync::Registry::SkyEvent::Spelled::Fn(
+		::Codegen::Sync::Registry::SkyEvent::Spelled::Fn(
 			&crate::Support::LandRoot::Fn(),
 		)
 		.expect("the event table reads");

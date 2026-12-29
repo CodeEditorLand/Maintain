@@ -25,11 +25,11 @@
 
 use std::{collections::BTreeSet, path::Path};
 
-use super::{
-	Contract,
+use ::FeatureCore::{
 	Model::{Core, FeatureDef, FeatureSnapshot, InvariantRow, Policy},
 	Registry,
 };
+use super::Contract;
 
 fn Feature_Key(Owner:&str, ID:&str) -> String {
 	format!("Feature/{Owner}::{ID}")

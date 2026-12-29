@@ -4,18 +4,18 @@
 //!
 //! - `Fn(At:&Path) -> Result<String, String>`: render
 //!   `Configuration/Generated/Rest/EffectClaims.rs` from the typed
-//!   `Store::Upstream::EffectClaim` rows of `At` (`Target/Knowledge.redb`) as
-//!   `quote!` tokens printed through `Hosted::Code::Pretty`.
-//! - `MUST` emit every fact row in fact order as `(domain, method, kind)`,
-//!   group the exact methods and the `(method, kind)` rows per domain in sorted
-//!   `BTreeMap` order, and keep the `Matches`, `Claimed` and `Domain` lookups.
-//! - `MUST NOT` splice the Rust text by hand: every item is a token tree built
-//!   with `quote!` and formatted by `prettyplease`.
+//!   `Store::Upstream::EffectClaim` rows of `At` (`Target/Knowledge.redb`).
+//! - `MUST` emit every fact row in fact order as `(domain, method, kind)` in
+//!   the literal `Rows` table, and derive the `Claims` and `Kinds` slices from
+//!   `Rows` through packed domain/index columns and const builders, keeping the
+//!   `Matches`, `Claimed` and `Domain` lookups.
+//! - Deterministic: the same rows yield identical text; no timestamps.
 //!
 //! ## Limits
 //!
 //! - Does not write the file; `EmitEffectClaims` owns the path and write.
-//! - The leading file comments are passed as the header string, not as tokens.
+//! - The leading file comments are the header; the static lookup tail is one
+//!   constant.
 
 /// Render the generated module from the typed store rows.
 ///
@@ -23,13 +23,8 @@
 ///
 /// Returns a message naming the store when the rows cannot be read.
 pub fn Fn(At:&Path) -> Result<String, String> {
-	let Parsed = Store::Upstream::EffectClaim::Read(At).map_err(|Each| {
-		let mut Message = String::new();
-
-		let _ = write!(Message, "{}: {Each}", At.display());
-
-		Message
-	})?;
+	let Parsed = Store::Upstream::EffectClaim::Read(At)
+		.map_err(|Each| format!("{}: {Each}", At.display()))?;
 
 	let mut Exact:BTreeMap<&str, Vec<&str>> = BTreeMap::new();
 
@@ -49,124 +44,154 @@ pub fn Fn(At:&Path) -> Result<String, String> {
 			.push((Each.Method.as_str(), Each.Kind.as_str()));
 	}
 
-	let RowTokens:Vec<TokenStream> = Parsed
-		.iter()
-		.map(|Each| {
-			let Domain = Each.Domain.as_str();
+	let mut Out = String::new();
 
-			let Method = Each.Method.as_str();
+	Out.push_str("// Effect claims derived by Maintain Build Mountain from Rest's effectClaims fact.\n// Do not edit by hand.\n\n");
 
-			let Kind = Each.Kind.as_str();
+	Out.push_str("/// Every claim row: `(domain, method, kind)` with `kind` one of\n/// `Exact`, `Prefix`, `Suffix` or `Gate`.\npub const Rows: &[(&str, &str, &str)] = &[\n");
 
-			quote! { (#Domain, #Method, #Kind) }
-		})
-		.collect();
+	for Each in &Parsed {
+		Out.push_str(&format!(
+			"    ({:?}, {:?}, {:?}),\n",
+			Each.Domain, Each.Method, Each.Kind
+		));
+	}
 
-	let ExactArms:Vec<TokenStream> = Exact
-		.iter()
-		.map(|(Domain, Methods)| {
-			let Domain = *Domain;
+	Out.push_str("];\n");
 
-			let Methods:Vec<&str> = Methods.to_vec();
+	let Exact_Domains:Vec<&str> = Exact.keys().copied().collect();
 
-			quote! { #Domain => &[#(#Methods),*], }
-		})
-		.collect();
+	let mut Exact_Start:Vec<u16> = vec![0];
 
-	let KindArms:Vec<TokenStream> = Kinds
-		.iter()
-		.map(|(Domain, Rows)| {
-			let Domain = *Domain;
+	let mut Exact_Rows:Vec<u16> = Vec::new();
 
-			let Rows:Vec<TokenStream> = Rows
-				.iter()
-				.map(|Pair| {
-					let (Method, Kind) = *Pair;
-
-					quote! { (#Method, #Kind) }
-				})
-				.collect();
-
-			quote! { #Domain => &[#(#Rows),*], }
-		})
-		.collect();
-
-	Ok(Hosted::Code::Pretty::Fn(
-		quote! {
-			/// Every claim row: `(domain, method, kind)` with `kind` one of
-			/// `Exact`, `Prefix`, `Suffix` or `Gate`.
-			pub const Rows: &[(&str, &str, &str)] = &[#(#RowTokens),*];
-
-			/// The exact methods `Domain` claims.
-			pub fn Claims(Domain: &str) -> &'static [&'static str] {
-				match Domain {
-					#(#ExactArms)*
-					_ => &[],
-				}
+	for Domain in &Exact_Domains {
+		for (Index, Each) in Parsed.iter().enumerate() {
+			if Each.Domain == *Domain && Each.Kind == "Exact" {
+				Exact_Rows.push(Index as u16);
 			}
+		}
 
-			/// The `(method, kind)` claims `Domain` makes.
-			pub fn Kinds(Domain: &str) -> &'static [(&'static str, &'static str)] {
-				match Domain {
-					#(#KindArms)*
-					_ => &[],
-				}
+		Exact_Start.push(Exact_Rows.len() as u16);
+	}
+
+	let Kind_Domains:Vec<&str> = Kinds.keys().copied().collect();
+
+	let mut Kind_Start:Vec<u16> = vec![0];
+
+	let mut Kind_Rows:Vec<u16> = Vec::new();
+
+	for Domain in &Kind_Domains {
+		for (Index, Each) in Parsed.iter().enumerate() {
+			if Each.Domain == *Domain {
+				Kind_Rows.push(Index as u16);
 			}
+		}
 
-			/// Whether `Domain` claims `MethodName` under its claim kind.
-			pub fn Matches(Domain: &str, MethodName: &str) -> bool {
-				Kinds(Domain).iter().any(|(Method, Kind)| match *Kind {
-					"Exact" => *Method == MethodName,
-					"Prefix" => MethodName.starts_with(Method),
-					"Suffix" => MethodName.ends_with(Method),
-					"Gate" => true,
-					_ => false,
-				})
-			}
+		Kind_Start.push(Kind_Rows.len() as u16);
+	}
 
-			/// Whether any domain claims `MethodName`.
-			pub fn Claimed(MethodName: &str) -> bool {
-				Rows.iter().any(|Row| {
-					let (_, Method, Kind) = *Row;
+	Push_Strings(&mut Out, "EXACT_DOMAINS", &Exact_Domains);
 
-					match Kind {
-						"Exact" => Method == MethodName,
-						"Prefix" => MethodName.starts_with(Method),
-						"Suffix" => MethodName.ends_with(Method),
-						"Gate" => true,
-						_ => false,
-					}
-				})
-			}
+	Push_Column(&mut Out, "EXACT_START", &Exact_Start);
 
-			/// The first domain whose claim accepts `MethodName`.
-			pub fn Domain(MethodName: &str) -> Option<&'static str> {
-				Rows.iter().find_map(|Row| {
-					let (Domain, Method, Kind) = *Row;
+	Push_Column(&mut Out, "EXACT_ROWS", &Exact_Rows);
 
-					match Kind {
-						"Exact" if Method == MethodName => Some(Domain),
-						"Prefix" if MethodName.starts_with(Method) => Some(Domain),
-						"Suffix" if MethodName.ends_with(Method) => Some(Domain),
-						_ => None,
-					}
-				})
-			}
-		},
-		"// Effect claims derived by Maintain Build Mountain from Rest's \
-		 effectClaims fact.\n// Do not edit by hand.\n",
-	))
+	let Exact_Count = Exact_Rows.len();
+
+	Out.push_str(&format!("const fn Build_Exact() -> [&'static str; {Exact_Count}] {{\n    let mut Out:[&'static str; {Exact_Count}] = [\"\"; {Exact_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Exact_Count} {{\n        Out[Index] = Rows[EXACT_ROWS[Index] as usize].1;\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"));
+
+	Out.push_str("const EXACT_METHODS: &[&'static str] = &Build_Exact();\n\n");
+
+	Push_Strings(&mut Out, "KIND_DOMAINS", &Kind_Domains);
+
+	Push_Column(&mut Out, "KIND_START", &Kind_Start);
+
+	Push_Column(&mut Out, "KIND_ROWS", &Kind_Rows);
+
+	let Kind_Count = Kind_Rows.len();
+
+	Out.push_str(&format!("const fn Build_Kinds() -> [(&'static str, &'static str); {Kind_Count}] {{\n    let mut Out:[(&'static str, &'static str); {Kind_Count}] = [(\"\", \"\"); {Kind_Count}];\n\n    let mut Index = 0usize;\n\n    while Index < {Kind_Count} {{\n        let Row = Rows[KIND_ROWS[Index] as usize];\n\n        Out[Index] = (Row.1, Row.2);\n\n        Index += 1;\n    }}\n\n    Out\n}}\n\n"));
+
+	Out.push_str("const KIND_ITEMS: &[(&'static str, &'static str)] = &Build_Kinds();\n\n");
+
+	Out.push_str("/// The exact methods `Domain` claims.\npub fn Claims(Domain: &str) -> &'static [&'static str] {\n    let mut Index = 0usize;\n\n    while Index < EXACT_DOMAINS.len() {\n        if EXACT_DOMAINS[Index] == Domain {\n            let Start = EXACT_START[Index] as usize;\n\n            let End = EXACT_START[Index + 1] as usize;\n\n            return &EXACT_METHODS[Start..End];\n        }\n\n        Index += 1;\n    }\n\n    &[]\n}\n");
+
+	Out.push_str("/// The `(method, kind)` claims `Domain` makes.\npub fn Kinds(Domain: &str) -> &'static [(&'static str, &'static str)] {\n    let mut Index = 0usize;\n\n    while Index < KIND_DOMAINS.len() {\n        if KIND_DOMAINS[Index] == Domain {\n            let Start = KIND_START[Index] as usize;\n\n            let End = KIND_START[Index + 1] as usize;\n\n            return &KIND_ITEMS[Start..End];\n        }\n\n        Index += 1;\n    }\n\n    &[]\n}\n");
+
+	Out.push_str(Tail);
+
+	Ok(Out)
 }
+
+/// Append one `&[&str]` declaration on one line.
+fn Push_Strings(Out:&mut String, Name:&str, Values:&[&str]) {
+	let Joined:Vec<String> = Values.iter().map(|Each| format!("{Each:?}")).collect();
+
+	Out.push_str(&format!("const {Name}: &[&str] = &[{}];\n\n", Joined.join(", ")));
+}
+
+/// Append one `&[u16]` column declaration, sixteen values per line.
+fn Push_Column(Out:&mut String, Name:&str, Values:&[u16]) {
+	Out.push_str(&format!("const {Name}: &[u16] = &[\n"));
+
+	for Chunk in Values.chunks(16) {
+		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+
+		Out.push_str(&format!("    {},\n", Line.join(", ")));
+	}
+
+	Out.push_str("];\n\n");
+}
+
+/// The static kind-aware lookup tail over `Rows`, `Kinds` and `Claims`.
+const Tail:&str = r##"/// Whether `Domain` claims `MethodName` under its claim kind.
+pub fn Matches(Domain: &str, MethodName: &str) -> bool {
+    Kinds(Domain)
+        .iter()
+        .any(|(Method, Kind)| match *Kind {
+            "Exact" => *Method == MethodName,
+            "Prefix" => MethodName.starts_with(Method),
+            "Suffix" => MethodName.ends_with(Method),
+            "Gate" => true,
+            _ => false,
+        })
+}
+/// Whether any domain claims `MethodName`.
+pub fn Claimed(MethodName: &str) -> bool {
+    Rows.iter()
+        .any(|Row| {
+            let (_, Method, Kind) = *Row;
+            match Kind {
+                "Exact" => Method == MethodName,
+                "Prefix" => MethodName.starts_with(Method),
+                "Suffix" => MethodName.ends_with(Method),
+                "Gate" => true,
+                _ => false,
+            }
+        })
+}
+/// The first domain whose claim accepts `MethodName`.
+pub fn Domain(MethodName: &str) -> Option<&'static str> {
+    Rows.iter()
+        .find_map(|Row| {
+            let (Domain, Method, Kind) = *Row;
+            match Kind {
+                "Exact" if Method == MethodName => Some(Domain),
+                "Prefix" if MethodName.starts_with(Method) => Some(Domain),
+                "Suffix" if MethodName.ends_with(Method) => Some(Domain),
+                _ => None,
+            }
+        })
+}
+"##;
 
 use std::{
 	collections::BTreeMap,
-	fmt::Write as _,
 	path::{Path, PathBuf},
 };
 
 use Compositional::Build::Build::Struct as Build;
-use proc_macro2::TokenStream;
-use quote::quote;
 
 use crate::Build::Transaction::Mountain::{
 	Fact::EffectClaims::{

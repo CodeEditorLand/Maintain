@@ -235,7 +235,7 @@ use Intake::{
 use Identity::Digest;
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Knowledge::Scope;
+use ::Knowledge::Scope;
 use super::super::{
 	super::Demand::Session::Struct as Session,
 	Artifact::{

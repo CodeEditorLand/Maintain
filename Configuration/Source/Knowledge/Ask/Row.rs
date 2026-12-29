@@ -31,4 +31,4 @@ pub(in crate::Knowledge) fn Fn(
 	}
 }
 
-use crate::Knowledge::Record;
+use ::Knowledge::Record;

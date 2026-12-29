@@ -25,4 +25,4 @@ pub fn Fn(Profile:Profile::Enum, Value:&Metadata::Type) -> Digest::Type {
 
 use Identity::{Digest, Domain, Profile, Schema, Seal};
 
-use crate::Knowledge::Record::Metadata;
+use crate::Record::Metadata;
