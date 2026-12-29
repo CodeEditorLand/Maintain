@@ -12,7 +12,7 @@
 /// One owner row of the generation-ledger view.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Struct {
-	/// Owner name (`Maintain`, `Water`, `Exchange`, `Common`).
+	/// Owner name (`Maintain`, `Exchange`, `Common`).
 	pub Name:String,
 
 	/// Owner root relative to the Land root (`Element/<Name>`).

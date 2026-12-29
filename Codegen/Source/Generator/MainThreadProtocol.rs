@@ -3430,7 +3430,8 @@ mod Tests {
 		)));
 
 		assert!(Own.contains(concat!(
-			"let Derived = Derived_Rows(LandRoot, &Facts, &Policy::Authored, &Source_Digest)"
+			"let Derived = Derived_Rows(LandRoot, ",
+			"&Facts, &Policy::Authored, &Source_Digest)"
 		)));
 
 		assert!(Own.contains(concat!(

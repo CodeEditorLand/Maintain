@@ -217,7 +217,7 @@ pub fn Fn() -> Result<(), String> {
 	// The fact-derived mirrors match the facts-tree emit; these fifteen are
 	// store-authored or reducer-derived rows the facts tree does not supply
 	// yet (the committed mirrors keep the richer legacy rows). They stay
-	// documented as the Water canonical fact-coverage follow-up and are not
+	// documented as the canonical fact-coverage follow-up and are not
 	// compared here.
 	const Authored:[&str; 12] = [
 		"Columns.rs",

@@ -16,7 +16,7 @@ pub struct Struct {
 	/// Stable artifact-family id (`<Domain>.<Surface>.<Name>`).
 	pub ID:String,
 
-	/// Owning domain label (`Maintain`, `Rest`, `Water`, ...).
+	/// Owning domain label (`Maintain`, `Store`, `Rest`, `Common`, `Mountain`).
 	pub Domain:String,
 
 	/// Provenance producer named by the artifact's banner and certificate.
