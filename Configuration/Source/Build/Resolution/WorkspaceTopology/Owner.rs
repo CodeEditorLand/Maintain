@@ -224,6 +224,11 @@ pub struct Dependency_Spec {
 
 /// Internal package edges projected as workspace-version dependencies.
 pub const Dependencies:&[Dependency_Spec] = &[
+	Dependency_Spec {
+		Package:"Root",
+		Group:"devDependencies",
+		Target:"Common",
+	},
 	Dependency_Spec { Package:"Root", Group:"devDependencies", Target:"Rest" },
 	Dependency_Spec { Package:"Wind", Group:"dependencies", Target:"Common" },
 	Dependency_Spec { Package:"Wind", Group:"dependencies", Target:"Rest" },
