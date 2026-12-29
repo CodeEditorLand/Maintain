@@ -5677,7 +5677,7 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 }
 
 #[test]
-fn defines_flags_forbidden_client_env_reads_and_missing_define_owners() {
+fn defines_flags_forbidden_client_environment_reads_and_missing_define_owners() {
 	use Check::Defines::Run;
 
 	let Fixture = Scratch("defines");

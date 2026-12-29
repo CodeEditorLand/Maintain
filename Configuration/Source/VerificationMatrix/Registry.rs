@@ -770,7 +770,7 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Test(
 					VALIDATE_TESTS,
-					"defines_flags_forbidden_client_env_reads_and_missing_define_owners",
+					"defines_flags_forbidden_client_environment_reads_and_missing_define_owners",
 				),
 				Test(
 					VALIDATE_TESTS,
@@ -793,7 +793,7 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#defines_flags_forbidden_client_env_reads_and_missing_define_owners",
+					"Element/Maintain/Test/Validate.rs#defines_flags_forbidden_client_environment_reads_and_missing_define_owners",
 				),
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#bundle_dce_flags_markers_and_budgets_in_built_assets",
