@@ -12,9 +12,11 @@
 /// Discover every generator the tree declares:
 /// `Codegen::Engine::All::Operations::Const` (each resolved to its concrete
 /// source file under `Codegen/`) and the `Build::Transaction::Mountain`
-/// pipeline. The Exchange catalog and generation summaries are typed in-memory
-/// projections with no emitted artifact, so they have no generator row to
-/// discover.
+/// pipeline. A pipeline emitter is recognized whether it is called directly or
+/// wrapped inline in a `Timed(..., || ...)` closure; directive-only underscore
+/// emitters are skipped, and an unmapped or repeated emitter is refused. The
+/// Exchange catalog and generation summaries are typed in-memory projections
+/// with no emitted artifact, so they have no generator row to discover.
 pub fn Fn(
 	LandRoot:&Path,
 ) -> Result<
@@ -76,30 +78,9 @@ pub fn Fn(
 			continue;
 		}
 
-		let Some(At) = Trimmed.find('(') else {
+		let Some(Name) = Emitter_Name(Trimmed) else {
 			continue;
 		};
-
-		let Name = Trimmed[..At].trim();
-
-		if !(Name.starts_with("Emit")
-			|| Name.starts_with("Settle")
-			|| Name.starts_with("Prewarm")
-			|| Name == "Configure_Tauri")
-		{
-			continue;
-		}
-
-		// Directive-only emitters (`Emit_Route_Features`, `Emit_Tiers`,
-		// `Emit_Profile`, `Emit_Telemetry`) have no output file and no row.
-		if Name.contains('_') && Name != "Configure_Tauri" {
-			continue;
-		}
-
-		if !Name.chars().all(|Each| Each.is_ascii_alphanumeric() || Each == '_')
-		{
-			continue;
-		}
 
 		let (ID, Source, Producer) = match Name {
 			"PrewarmEnvironment" => {
@@ -178,7 +159,7 @@ pub fn Fn(
 				(
 					"Maintain.Build.Mountain.Commands",
 					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Commands/Fn.rs",
-					"Mountain Build",
+					crate::Build::Transaction::Mountain::Fact::Commands::Producer,
 				)
 			},
 
@@ -265,6 +246,47 @@ fn Codegen_Source(LandRoot:&Path, Name:&str) -> Result<String, String> {
 	}
 
 	Err(format!("codegen generator `{Name}` has no source file under `{Base}`"))
+}
+
+/// Name the pipeline emitter a source line calls, when it calls one. A line
+/// may invoke the emitter directly or wrap it inline in a `Timed(..., || ...)`
+/// closure; the wrapped form's call follows the closure bars (and an optional
+/// opening brace). Directive-only underscore emitters and non-emitter calls
+/// return `None`.
+fn Emitter_Name(Line:&str) -> Option<&str> {
+	let Candidate = match Line.strip_prefix("Timed(") {
+		Some(Rest) => {
+			let Closure = Rest.split_once("||")?.1.trim_start();
+
+			Closure.strip_prefix('{').unwrap_or(Closure).trim_start()
+		}
+
+		None => Line,
+	};
+
+	let At = Candidate.find('(')?;
+
+	let Name = Candidate[..At].trim();
+
+	if !(Name.starts_with("Emit")
+		|| Name.starts_with("Settle")
+		|| Name.starts_with("Prewarm")
+		|| Name == "Configure_Tauri")
+	{
+		return None;
+	}
+
+	// Directive-only emitters (`Emit_Route_Features`, `Emit_Tiers`,
+	// `Emit_Profile`, `Emit_Telemetry`) have no output file and no row.
+	if Name.contains('_') && Name != "Configure_Tauri" {
+		return None;
+	}
+
+	if !Name.chars().all(|Each| Each.is_ascii_alphanumeric() || Each == '_') {
+		return None;
+	}
+
+	Some(Name)
 }
 
 use std::path::{Path, PathBuf};
