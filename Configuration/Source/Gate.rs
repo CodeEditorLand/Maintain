@@ -122,7 +122,7 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	.With_Output(Hosted::Stage::Digest_Parts(&Row_Refs))
 	.With_Success(Failed == 0);
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Maintain.Gate",
 		"Element/Maintain/Configuration/Source/Gate.rs",
 		Measured,
@@ -381,7 +381,7 @@ fn Gate_Inner() -> Vec<crate::Gate::Outcome::Struct> {
 
 	Out.push(crate::Gate::Outcome::Struct::New(
 		"VerificationMatrixCheck",
-		match crate::Runtime::Root::Fn::Fn() {
+		match ::Runtime::Root::Fn::Fn() {
 			Ok(LandRoot) => crate::VerificationMatrix::Gate::Check(&LandRoot),
 
 			Err(Why) => Err(Why.to_string()),

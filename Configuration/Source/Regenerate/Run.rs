@@ -15,7 +15,7 @@
 
 /// Print or execute the one ordered regeneration pipeline.
 pub fn Fn(DryRun:bool) -> Type<()> {
-	let Root = crate::Runtime::Root::Fn::Fn()?;
+	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	if DryRun {
 		for Stage in super::Stage::Enum::All() {

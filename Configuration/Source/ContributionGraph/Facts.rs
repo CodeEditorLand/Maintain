@@ -381,28 +381,28 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 		));
 	}
 
-	let Commands = crate::Build::Contract::Fact::Read::Fn(
+	let Commands = ::Generator::Fact::Read::Fn(
 		&Store,
 		"commands",
 		Store::Contract::Command::Read,
 	)
 	.map_err(|Why| format!("contribution commands fact: {Why}"))?;
 
-	let Menus = crate::Build::Contract::Fact::Read::Fn(
+	let Menus = ::Generator::Fact::Read::Fn(
 		&Store,
 		"menus",
 		Store::Inventory::Menu::Read,
 	)
 	.map_err(|Why| format!("contribution menus fact: {Why}"))?;
 
-	let Keybindings = crate::Build::Contract::Fact::Read::Fn(
+	let Keybindings = ::Generator::Fact::Read::Fn(
 		&Store,
 		"keybindings",
 		Store::Inventory::Keybinding::Read,
 	)
 	.map_err(|Why| format!("contribution keybindings fact: {Why}"))?;
 
-	let ExtensionPoints = crate::Build::Contract::Fact::Read::Fn(
+	let ExtensionPoints = ::Generator::Fact::Read::Fn(
 		&Store,
 		"extensionpoints",
 		Store::Interface::ExtensionPoint::Read,

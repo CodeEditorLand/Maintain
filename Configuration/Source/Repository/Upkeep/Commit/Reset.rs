@@ -133,7 +133,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 					Name,
 					&crate::Repository::Read::Walk::Short::Fn(Wanted)
 				),
-				crate::Runtime::Report::Phase::Fn(
+				::Runtime::Report::Phase::Fn(
 					DryRun,
 					"would reset",
 					"reset",
@@ -150,7 +150,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 				Word::Branch,
 				&[
 					"Previous",
-					crate::Runtime::Report::Phase::Fn(
+					::Runtime::Report::Phase::Fn(
 						DryRun,
 						"would retire",
 						"retire",
@@ -176,7 +176,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 						Word::Branch,
 						&[
 							"Integration",
-							crate::Runtime::Report::Phase::Fn(
+							::Runtime::Report::Phase::Fn(
 								DryRun,
 								"would keep",
 								"kept",
@@ -251,7 +251,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Moved.to_string(),
-			crate::Runtime::Report::Phase::Fn(DryRun, "to reset", "reset"),
+			::Runtime::Report::Phase::Fn(DryRun, "to reset", "reset"),
 			&Skipped.to_string(),
 			"without a Parent",
 			&Pinned.to_string(),
@@ -269,4 +269,4 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Report;
+use ::Runtime::Report;

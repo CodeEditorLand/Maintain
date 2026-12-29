@@ -78,7 +78,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Vec<Target::Struct>> {
 	// targets are built on the pool and merged in walk order; the stable sort
 	// below keeps a Markdown file's two passes in the order they were pushed.
 	let PerFile:Vec<Vec<Target::Struct>> =
-		crate::Runtime::Pool::Ordered::Fn::Fn(
+		::Runtime::Pool::Ordered::Fn::Fn(
 			&Walk.Paths,
 			|At:&std::path::PathBuf| -> Type<Vec<Target::Struct>> {
 				let mut Out:Vec<Target::Struct> = Vec::new();

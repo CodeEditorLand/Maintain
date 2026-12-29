@@ -25,12 +25,12 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 			Parsed.Check().map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-			crate::Runtime::Report::Line::Fn(
+			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Done,
 				&[&Path.display().to_string(), &Parsed.Digest()],
 			);
 
-			crate::Runtime::Report::Line::Fn(
+			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Note,
 				&[
 					"Declaration",
@@ -55,7 +55,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 				Declaration.Name.clone(),
 			);
 
-			crate::Runtime::Report::Line::Fn(
+			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Kind,
 				&[
 					"Assembly",
@@ -67,7 +67,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 				],
 			);
 
-			crate::Runtime::Report::Line::Fn(
+			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Note,
 				&[
 					"Declaration",

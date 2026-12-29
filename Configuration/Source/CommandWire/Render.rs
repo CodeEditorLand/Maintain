@@ -186,7 +186,7 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 			format!("Self::{}", Row.Variant)
 		};
 
-		Wire_Arms.push_str(&crate::Render::Template::Fill(
+		Wire_Arms.push_str(&::Generator::Render::Template::Fill(
 			include_str!("Render/Wire_Arm.template"),
 			&[
 				("PATTERN", Pattern.as_str()),
@@ -196,7 +196,7 @@ fn Render_Table(Out:&mut String, Spec:&Table_Spec, Table:&Table) {
 		));
 	}
 
-	Out.push_str(&crate::Render::Template::Fill(
+	Out.push_str(&::Generator::Render::Template::Fill(
 		include_str!("Render/Table.template"),
 		&[
 			("LABEL", Label),

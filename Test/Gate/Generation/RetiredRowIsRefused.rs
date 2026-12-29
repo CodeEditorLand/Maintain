@@ -3,7 +3,7 @@
 /// A discovered generator marked Retired is refused.
 #[test]
 fn Fn() {
-	let Root = LibraryMaintain::Runtime::Root::Fn::Fn().expect("Land root");
+	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();
 

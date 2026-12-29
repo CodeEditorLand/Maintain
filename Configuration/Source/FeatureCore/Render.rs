@@ -378,7 +378,7 @@ pub fn Render_Rust(Core:&Core) -> String {
 		R(super::Model::Host_Reactor),
 	);
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[
 			("CLASSIFICATION", super::Model::Runtime_Classification),
@@ -744,7 +744,7 @@ pub fn Render_Capability_TS(Core:&Core) -> String {
 
 	let Schema = R(&Core.Schema);
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScriptCapability.template"),
 		&[
 			("CLASSIFICATION", super::Model::Runtime_Classification),
@@ -975,7 +975,7 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 	let Capability_Count = Core.Capabilities.len().to_string();
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScriptRuntime.template"),
 		&[
 			("CLASSIFICATION", super::Model::Runtime_Classification),
@@ -1008,7 +1008,7 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 pub fn Render_TS(Core:&Core) -> String {
 	let Schema_Text = Core.Schema.as_str();
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
 		&[
 			("CLASSIFICATION", super::Model::Runtime_Classification),

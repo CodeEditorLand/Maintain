@@ -22,7 +22,7 @@ pub fn Fn(ID:&str) -> Result<String, String> {
 		},
 	};
 
-	let Root = crate::Runtime::Root::Fn::Fn()
+	let Root = ::Runtime::Root::Fn::Fn()
 		.map_err(|Error| format!("Land root unresolved: {Error:?}"))?;
 
 	let Candidates = [

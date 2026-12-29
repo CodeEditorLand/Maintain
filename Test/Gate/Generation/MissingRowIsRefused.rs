@@ -3,7 +3,7 @@
 /// A discovered generator with no registry row is refused.
 #[test]
 fn Fn() {
-	let Root = LibraryMaintain::Runtime::Root::Fn::Fn().expect("Land root");
+	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Ledger = LibraryMaintain::Registry::Ledger::Fn();
 

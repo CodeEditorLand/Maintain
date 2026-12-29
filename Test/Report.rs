@@ -49,5 +49,5 @@ fn Report_Capture_Drains() {
 	assert_eq!(Drained[0].Field, vec!["one".to_string()]);
 }
 
-use LibraryMaintain::Runtime::Report;
+use Runtime::Report;
 use Evidential::Record::Word::Enum::Enum as Word;

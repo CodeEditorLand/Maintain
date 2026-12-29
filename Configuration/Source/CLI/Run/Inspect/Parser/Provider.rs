@@ -23,7 +23,7 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 
 	Parsed.Check().map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-	crate::Runtime::Report::Line::Fn(
+	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Done,
 		&[&Path.display().to_string(), &Parsed.Name, &Parsed.Operation],
 	);

@@ -32,7 +32,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		return Ok("would run git commit-graph write --reachable".to_string());
 	}
 
-	let Done = crate::Runtime::Command::Run::Fn(
+	let Done = ::Runtime::Command::Run::Fn(
 		"git",
 		&["commit-graph", "write", "--reachable", "--changed-paths"],
 		&Target.Path,

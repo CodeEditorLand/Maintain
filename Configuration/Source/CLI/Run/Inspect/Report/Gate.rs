@@ -65,7 +65,7 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 			false => Evidential::Record::Word::Enum::Enum::Fail,
 		};
 
-		crate::Runtime::Report::Line::Fn(Word, &[&Each.Name, &Each.Detail]);
+		::Runtime::Report::Line::Fn(Word, &[&Each.Name, &Each.Detail]);
 
 		Lines.push_str(&Evidential::Record::Text::Fn(
 			Word,
@@ -102,4 +102,4 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Runtime::Root;
+use ::Runtime::Root;

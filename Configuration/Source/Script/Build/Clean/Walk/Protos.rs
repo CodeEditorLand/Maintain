@@ -2,7 +2,7 @@
 
 /// Every `.proto` file the shell bumped, outside a vendor or build tree.
 pub(crate) fn Fn(LandRoot:&Path) -> Vec<PathBuf> {
-	crate::Runtime::Walk::Fn::Fn(
+	::Runtime::Walk::Fn::Fn(
 		&LandRoot.join("Element"),
 		|Entry:&Entry| {
 			crate::Script::Build::Clean::Walk::Keep::Fn(&Entry.Path, LandRoot)
@@ -22,4 +22,4 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Walk::Entry::Struct as Entry;
+use ::Runtime::Walk::Entry::Struct as Entry;

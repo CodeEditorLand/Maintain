@@ -25,7 +25,7 @@ pub(crate) fn Fn(
 		CWD:LandRoot.to_path_buf(),
 		Ecosystem:Kind::Enum::NPM,
 		Label:format!("verify: {}", Resolved.Verify.Command),
-		Program:crate::Runtime::Shell::Resolve::Program::Fn(),
+		Program:::Runtime::Shell::Resolve::Program::Fn(),
 	});
 }
 

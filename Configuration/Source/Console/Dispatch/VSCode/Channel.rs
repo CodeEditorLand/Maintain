@@ -23,7 +23,7 @@ pub(crate) fn Fn(
 		return Ok(());
 	}
 
-	let Rows = crate::Build::Contract::Fact::Read::Fn(
+	let Rows = ::Generator::Fact::Read::Fn(
 		&Path,
 		"channels",
 		Store::Contract::Channel::Read,

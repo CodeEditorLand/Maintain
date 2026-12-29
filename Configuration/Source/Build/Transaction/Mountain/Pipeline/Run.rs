@@ -37,7 +37,7 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	// fact-derived table below. A missing Rest binary or a failed regeneration
 	// refuses the build with the exact instruction.
 	Timed(&mut Trace, "Fact::Ensure", || {
-		crate::Runtime::Root::Fn::Fn()
+		::Runtime::Root::Fn::Fn()
 			.map_err(|Why| -> Box<dyn std::error::Error> {
 				Why.to_string().into()
 			})

@@ -19,15 +19,15 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-	let Commands = M!(crate::Build::Contract::Fact::Read::Fn(&Path, "commands", Store::Contract::Command::Read) |> Default).len();
+	let Commands = M!(::Generator::Fact::Read::Fn(&Path, "commands", Store::Contract::Command::Read) |> Default).len();
 
-	let Services = M!(crate::Build::Contract::Fact::Read::Fn(&Path, "services", Store::Contract::Service::Read) |> Default).len();
+	let Services = M!(::Generator::Fact::Read::Fn(&Path, "services", Store::Contract::Service::Read) |> Default).len();
 
-	let Channels = M!(crate::Build::Contract::Fact::Read::Fn(&Path, "channels", Store::Contract::Channel::Read) |> Default).len();
+	let Channels = M!(::Generator::Fact::Read::Fn(&Path, "channels", Store::Contract::Channel::Read) |> Default).len();
 
-	let Schemas = M!(crate::Build::Contract::Fact::Read::Fn(&Path, "schemas", Store::Contract::Schema::Read) |> Default).len();
+	let Schemas = M!(::Generator::Fact::Read::Fn(&Path, "schemas", Store::Contract::Schema::Read) |> Default).len();
 
-	let Proxies = M!(crate::Build::Contract::Fact::Read::Fn(&Path, "proxies", Store::Contract::Proxy::Read) |> Default).len();
+	let Proxies = M!(::Generator::Fact::Read::Fn(&Path, "proxies", Store::Contract::Proxy::Read) |> Default).len();
 
 	let Conditions =
 		M!(Store::Contract::Condition::Read(&Path) |> Default).len();

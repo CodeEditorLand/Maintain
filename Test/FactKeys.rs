@@ -45,7 +45,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use LibraryMaintain::Derive::FactKeys;
+use Derive::FactKeys;
 
 /// A typed protocol fact carrying only the given channels.
 fn Protocol_Fact(
@@ -212,7 +212,7 @@ fn Render_Emits_Both_Tables_And_Empty_Tables() {
 
 #[test]
 fn Committed_Keys_And_Certificate_Are_Fresh() {
-	let Root = LibraryMaintain::Runtime::Root::Fn::Fn()
+	let Root = Runtime::Root::Fn::Fn()
 		.expect("Land root is above the test working directory");
 
 	let Artifacts = FactKeys::Compute::Fn(&Root).expect("derives both tables");

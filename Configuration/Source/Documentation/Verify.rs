@@ -69,7 +69,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct]) -> Type<()> {
 
 	// Every tree is one file read and one comparison, and no tree depends on
 	// another, so the checks run on the pool and are reported in plan order.
-	let Checked = crate::Runtime::Pool::Ordered::Fn::Fn(
+	let Checked = ::Runtime::Pool::Ordered::Fn::Fn(
 		Targets,
 		|Target:&Scope::Struct| {
 			Ok::<Result<(), String>, ::Generator::Runtime::Error::Enum>(
@@ -122,5 +122,5 @@ use ::Generator::Runtime::Error::Enum;
 use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Documentation::{Policy, Scope, Tree},
-	Runtime::Report,
 };
+use ::Runtime::Report;

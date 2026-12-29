@@ -42,7 +42,7 @@ pub fn Fn(
 
 	let Files = super::Collect::Fn::Fn(Root, &Matcher);
 
-	let Done = crate::Runtime::Pool::Ordered::Each::Fn(
+	let Done = ::Runtime::Pool::Ordered::Each::Fn(
 		&Files,
 		|FilePath:&std::path::PathBuf| super::File::Fn::Fn(FilePath, Options),
 	)?;
@@ -97,4 +97,4 @@ use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
 
-use crate::Runtime::Report;
+use ::Runtime::Report;

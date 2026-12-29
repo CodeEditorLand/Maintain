@@ -2,7 +2,7 @@
 
 /// Build one shell variant through the single-name resolution path.
 pub(crate) fn Fn(Argument:&Struct, Config:&Configuration::Struct) -> Type<()> {
-	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 	let Shell = match crate::Build::Resolution::Variant::Resolution::Resolve::Fn(
 		&LandRoot,
@@ -102,6 +102,6 @@ use crate::{
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Command::Stream,
 };
+use ::Runtime::Command::Stream;
 use self::Fn as VariantBuild;

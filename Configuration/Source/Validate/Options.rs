@@ -69,7 +69,7 @@ impl Struct {
 			Some(Path) => Path.clone(),
 
 			None => {
-				crate::Runtime::Root::Fn::Fn().unwrap_or_else(|_| {
+				::Runtime::Root::Fn::Fn().unwrap_or_else(|_| {
 					std::env::current_dir()
 						.unwrap_or_else(|_| PathBuf::from("."))
 				})

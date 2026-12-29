@@ -20,7 +20,7 @@ pub(crate) fn Fn(
 
 	if !Line.is_empty() {
 		return crate::Update::Inventory::Tool::Install::Launch::Fn(
-			&crate::Runtime::Shell::Resolve::Program::Fn(),
+			&::Runtime::Shell::Resolve::Program::Fn(),
 			&["-c", Line],
 			LandRoot,
 			Program,
@@ -68,9 +68,9 @@ use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::Enum;
 use ::Generator::Runtime::Error::Result::Type;
 use crate::{
-	Runtime::{
-		Command,
-		Pool,
-	},
 	Update::Inventory::Require::{Kind, Package, Status, Struct},
 };
+use ::Runtime::{
+		Command,
+		Pool,
+	};

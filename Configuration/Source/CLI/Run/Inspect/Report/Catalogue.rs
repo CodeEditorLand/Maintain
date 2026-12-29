@@ -18,7 +18,7 @@ pub fn Fn() -> Type<()> {
 	let Addresses =
 		Composite::Vocabulary::Catalogue::Lookup::All_Addresses::Fn();
 
-	crate::Runtime::Report::Line::Fn(
+	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
 		&[
 			"Catalogue",
@@ -27,14 +27,14 @@ pub fn Fn() -> Type<()> {
 	);
 
 	for Each in Composite::Vocabulary::Catalogue::Division::Enum::All() {
-		crate::Runtime::Report::Line::Fn(
+		::Runtime::Report::Line::Fn(
 			Evidential::Record::Word::Enum::Enum::Note,
 			&[Each.Number(), Each.Name(), &Each.Operations().len().to_string()],
 		);
 	}
 
 	for Each in &Addresses {
-		crate::Runtime::Report::Line::Fn(
+		::Runtime::Report::Line::Fn(
 			Evidential::Record::Word::Enum::Enum::Note,
 			&[Each],
 		);

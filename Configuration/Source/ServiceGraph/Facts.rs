@@ -39,7 +39,7 @@ pub fn Fn(
 	Ok((
 		{
 			let Eliminated:Vec<crate::ServiceGraph::Model::Service> =
-				crate::Build::Contract::Fact::Read::Fn(
+				::Generator::Fact::Read::Fn(
 					&StorePath,
 					"services",
 					Store::Contract::Service::Read,
@@ -50,7 +50,7 @@ pub fn Fn(
 		},
 		{
 			let Eliminated:Vec<crate::ServiceGraph::Model::Consumer> =
-				crate::Build::Contract::Fact::Read::Fn(
+				::Generator::Fact::Read::Fn(
 					&StorePath,
 					"consumers",
 					Store::Projection::Consumer::Read,

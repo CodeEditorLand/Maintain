@@ -257,7 +257,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 			continue;
 		}
 
-		let Done = crate::Runtime::Command::Run::Fn(
+		let Done = ::Runtime::Command::Run::Fn(
 			"git",
 			&[
 				"config",
@@ -281,7 +281,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		"{} remotes, {} {}, {} already ssh, {} other",
 		Count,
 		Changes.len(),
-		crate::Runtime::Report::Phase::Fn(DryRun, "to rewrite", "rewritten"),
+		::Runtime::Report::Phase::Fn(DryRun, "to rewrite", "rewritten"),
 		Clean,
 		Other
 	);

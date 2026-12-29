@@ -17,5 +17,5 @@ use ::Generator::Runtime::Error::Enum;
 use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Codegen::Product,
-	Runtime::Command,
 };
+use ::Runtime::Command;

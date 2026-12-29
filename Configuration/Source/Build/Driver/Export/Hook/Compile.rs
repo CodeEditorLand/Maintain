@@ -9,7 +9,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 		.collect();
 
-	let Code = M!((crate::Runtime::Command::Stream::Fn(
+	let Code = M!((::Runtime::Command::Stream::Fn(
 		&Context.Rest,
 
 		&[Rest::CLI::Parser::Registry::Server],

@@ -69,7 +69,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Moved.to_string(),
-			crate::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
+			::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
 			&Refused.to_string(),
 			"kept (LICENSE present)",
 		],
@@ -178,7 +178,7 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::{
+use ::Runtime::{
 	Pool,
 	Report,
 	Walk::Entry::Struct as Entry,

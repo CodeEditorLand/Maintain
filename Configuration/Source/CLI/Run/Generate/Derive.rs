@@ -27,7 +27,7 @@ pub fn Fn(
 ) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	crate::Derive::Run::Entry::Fn::Fn(
+	::Derive::Run::Entry::Fn::Fn(
 		&LandRoot,
 		&Source,
 		&Out,
@@ -39,4 +39,4 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Runtime::Root;
+use ::Runtime::Root;

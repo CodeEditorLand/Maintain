@@ -40,7 +40,7 @@ pub fn Fn(A:&Path, B:&Path) -> Result<Report::Struct, Fault::Enum> {
 	let Ordered:Vec<String> = Keys.iter().map(|Each| (*Each).clone()).collect();
 
 	let Checked:Vec<Option<Divergence::Struct>> =
-		crate::Runtime::Pool::Ordered::Each::Fn(
+		::Runtime::Pool::Ordered::Each::Fn(
 			&Ordered,
 			|Key:&String| -> Result<Option<Divergence::Struct>, Fault::Enum> {
 				let L = Left.get(Key);

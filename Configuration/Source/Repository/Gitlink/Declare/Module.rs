@@ -101,7 +101,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 				Word::Write,
 				&[
 					&File.display().to_string(),
-					crate::Runtime::Report::Phase::Fn(
+					::Runtime::Report::Phase::Fn(
 						DryRun,
 						"would add",
 						"added",
@@ -125,7 +125,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 			Word::Write,
 			&[
 				&File.display().to_string(),
-				crate::Runtime::Report::Phase::Fn(
+				::Runtime::Report::Phase::Fn(
 					DryRun,
 					"would normalise",
 					"normalised",
@@ -145,7 +145,7 @@ pub fn Fn(Root:&Path, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Written.to_string(),
-			crate::Runtime::Report::Phase::Fn(DryRun, "to write", "written"),
+			::Runtime::Report::Phase::Fn(DryRun, "to write", "written"),
 			&Clean.to_string(),
 			"already",
 			&Added.to_string(),
@@ -166,7 +166,7 @@ use bbtree::unsync::BBTreeSet;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::{
+use ::Runtime::{
 	Pool,
 	Report,
 };

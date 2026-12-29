@@ -399,7 +399,7 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 		},
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		crate::Derive::Implementation::Declared::Stage,
 		"Element/Maintain/Configuration/Source/Derive/Implementation/Derive/Rows.rs",
 		Measured,

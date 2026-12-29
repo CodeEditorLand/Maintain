@@ -44,7 +44,7 @@ pub fn Fn(
 			}
 		},
 
-		None => crate::Runtime::Root::Fn::Fn()?,
+		None => ::Runtime::Root::Fn::Fn()?,
 	};
 
 	// `--Check` is read-only and refuses stale facts with the regeneration
@@ -274,4 +274,4 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Runtime::Root;
+use ::Runtime::Root;

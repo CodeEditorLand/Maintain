@@ -25,18 +25,36 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+# The typed IPC, transport and DTO rows the Transport context reads and validates.
+Common = { workspace = true }
+# The single-use inliner the Run plan write hands its tabbed text.
+Eliminate = { workspace = true }
+# The shared error enum, fact reader, template filler and stage bridge the contexts call.
+Generator = { workspace = true }
 Hosted = { workspace = true }
 Identity = { workspace = true }
 Lexeme = { workspace = true }
+# The shared root resolver and ordered executor the FactKeys and Track contexts call.
+Runtime = { workspace = true }
+# The root-relative path normalizer the Run plan records.
+Spatial = { workspace = true }
 Store = { workspace = true }
+# The shared key-sorting comment rule the Run fingerprint calls.
+Style = { workspace = true }
 Syntactic = { workspace = true }
+# The tabbed JSON encoder the Run plan renders through.
+Tabular = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }
 proc-macro2 = { workspace = true }
 quote = { workspace = true }
+regex = { workspace = true }
 serde = { workspace = true }
+serde_json = { workspace = true }
 syn = { workspace = true }
+# The lossless rust-analyzer syntax tree the Run fingerprint reads comments from.
+syntax = { workspace = true }
 walkdir = { workspace = true }
 
 [build-dependencies]

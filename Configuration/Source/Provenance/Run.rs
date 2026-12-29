@@ -96,7 +96,7 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 		.With_Success(false),
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		match Check {
 			true => "Maintain.Provenance.Check",
 

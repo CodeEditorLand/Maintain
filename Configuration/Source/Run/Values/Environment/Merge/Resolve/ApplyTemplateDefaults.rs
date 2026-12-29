@@ -6,7 +6,7 @@ pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
 	// under SideCar for this host; the shell, profile and overrides still win.
 	if !Environment.contains_key("NODE_VERSION") {
 		if let (Ok(Root), Ok(Triple)) = (
-			crate::Runtime::Root::Fn::Fn(),
+			::Runtime::Root::Fn::Fn(),
 			crate::Build::Contract::Target::Detect::Fn(),
 		) {
 			if let Ok(Version) =

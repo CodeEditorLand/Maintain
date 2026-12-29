@@ -165,7 +165,7 @@ pub fn Rust(Output:&Output) -> String {
 
 	let Digest = Rust_Str(&Output.Digest);
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[
 			("SCHEMA", Schema.as_str()),

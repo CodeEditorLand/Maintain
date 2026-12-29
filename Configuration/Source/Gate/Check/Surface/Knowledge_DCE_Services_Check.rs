@@ -36,7 +36,7 @@
 /// graph's own refusal when the facts cannot be analysed.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Options = crate::ServiceGraph::Options::Struct {
 		Witness:false,

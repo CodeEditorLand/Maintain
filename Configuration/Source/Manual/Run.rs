@@ -187,7 +187,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 		},
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Maintain.Manual",
 		"Element/Maintain/Configuration/Source/Manual/Run.rs",
 		Measured,

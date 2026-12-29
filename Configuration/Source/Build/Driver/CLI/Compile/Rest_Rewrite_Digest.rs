@@ -127,6 +127,6 @@ use crate::{
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Command::Stream,
 };
+use ::Runtime::Command::Stream;
 use self::Fn as Rest_Rewrite_Digest;

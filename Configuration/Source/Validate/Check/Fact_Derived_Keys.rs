@@ -12,7 +12,7 @@
 //!     Counts }`
 //! - This validator does not re-derive protocol methods or `Route.rs` channels
 //!   itself. It calls the owning Rust API
-//!   `crate::Derive::FactKeys::Check::At::Fn(&Root)` — which recomputes both
+//!   `::Derive::FactKeys::Check::At::Fn(&Root)` — which recomputes both
 //!   artifacts through `Compute::Fn` and compares the committed `Keys.rs` and
 //!   certificate text (including their input/output digests, sorted/unique
 //!   first-appearance `LanguageFeatureChannels` and counts) — and maps a
@@ -74,7 +74,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// Freshness, certificate digests, SCM method parity and language-channel
 	// parity are all owned by the FactKeys derivation machine. One call, one
 	// finding; no second derivation here.
-	match crate::Derive::FactKeys::Check::At::Fn(&Root) {
+	match ::Derive::FactKeys::Check::At::Fn(&Root) {
 		Ok(()) => Report.Pass(
 			"Keys.rs and Keys.certificate.json equal a fresh derivation from parsed VS Code facts and Route.rs match arms",
 

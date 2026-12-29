@@ -161,7 +161,7 @@ pub fn Stage_Package(
 		},
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Maintain.Package",
 		"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
 		Measured,
@@ -384,7 +384,7 @@ fn Materialize(
 		},
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Maintain.Package.Copy",
 		"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
 		Measured,

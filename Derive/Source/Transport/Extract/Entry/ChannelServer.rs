@@ -25,7 +25,7 @@ use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
-	Derive::Transport::Extract::{
+	Transport::Extract::{
 		Path::ChannelServer::Const as ChannelServerPath,
 		Source::{Pairs::Fn as Pairs, Read::Fn as Read},
 	},

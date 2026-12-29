@@ -44,7 +44,7 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	let Shell = crate::Runtime::Shell::Resolve::Program::Fn();
+	let Shell = ::Runtime::Shell::Resolve::Program::Fn();
 
 	let Done = Command::Limit::Fn::Fn(
 		&Shell,
@@ -65,4 +65,4 @@ pub fn Fn(
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Command;
+use ::Runtime::Command;

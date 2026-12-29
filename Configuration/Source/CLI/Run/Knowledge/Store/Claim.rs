@@ -74,4 +74,4 @@ pub fn Fn(
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Runtime::Root;
+use ::Runtime::Root;

@@ -11,7 +11,7 @@
 //! - `MUST` name the short input digests in the header so the generated helper
 //!   states which mirror it came from (mechanism:
 //!   `Render/RouteDispatch.template` real template asset filled through
-//!   `crate::Render::Template::Fill`).
+//!   `::Generator::Render::Template::Fill`).
 //! - `MUST` emit the static TypeScript helper from the real template asset, not
 //!   from Rust string literals.
 //!
@@ -56,7 +56,7 @@ pub fn RouteDispatch(
 		Pins.push_str(&format!("\t{},\n", Literal(Prefix)));
 	}
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/RouteDispatch.template"),
 		&[
 			("CHANNEL_ROUTE_MAP", ChannelRouteMap.as_str()),

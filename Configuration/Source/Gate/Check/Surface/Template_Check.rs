@@ -32,7 +32,7 @@
 /// stale, or the renderer's error when a projection cannot be read.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	match crate::Template::Run::Fn::Fn(&LandRoot, true, None) {
 		Ok(false) => Ok(()),

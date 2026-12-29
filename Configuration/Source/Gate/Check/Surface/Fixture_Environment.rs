@@ -14,7 +14,7 @@
 /// detection and the test-fixture exclusion.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	crate::Fixture::Environment::Check(
 		&LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const),

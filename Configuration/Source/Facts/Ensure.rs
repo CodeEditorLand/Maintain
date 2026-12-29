@@ -190,7 +190,7 @@ pub fn Check(Root:&Path) -> Result<Outcome, String> {
 			},
 		};
 
-		crate::Stage::Record(
+		::Generator::Stage::Record(
 			"Rest.Facts.Check",
 			"Element/Maintain/Configuration/Source/Facts/Ensure.rs",
 			Measured,
@@ -211,7 +211,7 @@ fn Check_Inner(Root:&Path) -> Result<Outcome, String> {
 	Err(format!(
 		"Rest facts are stale: {}\nregenerate: {}",
 		Report.Summary(),
-		crate::Facts::Regen_Instruction()
+		::Generator::Fact::Regen_Instruction()
 	))
 }
 
@@ -351,7 +351,7 @@ fn Auto_With_Cancel(
 			},
 		};
 
-		crate::Stage::Record(
+		::Generator::Stage::Record(
 			"Rest.Facts",
 			"Element/Maintain/Configuration/Source/Facts/Ensure.rs",
 			Measured,
@@ -484,7 +484,7 @@ fn Auto_With_Cancel_Inner(
 				format!(
 					"Rest facts are stale: {}\n{Why}\nregenerate: {}",
 					Report.Summary(),
-					crate::Facts::Regen_Instruction()
+					::Generator::Fact::Regen_Instruction()
 				)
 			})?;
 
@@ -496,7 +496,7 @@ fn Auto_With_Cancel_Inner(
 				return Err(format!(
 					"Rest facts are still stale after `Rest Fact`: {}\nregenerate: {}",
 					Report.Summary(),
-					crate::Facts::Regen_Instruction()
+					::Generator::Fact::Regen_Instruction()
 				));
 			}
 

@@ -92,6 +92,8 @@ Reactor = { workspace = true, optional = true }
 # The Rest Element's library: the effectClaims fact reflection the Mountain
 # EffectClaims gate re-runs from the domain sources and Channel.rs.
 Rest = { workspace = true }
+# The shared process, pool and root runtime seam every Maintain pass reaches through the external crate path.
+Runtime = { workspace = true }
 Spatial = { workspace = true }
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.

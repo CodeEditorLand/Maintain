@@ -45,5 +45,5 @@ use crate::{
 		Rule::{Blank, Keys, LineEnding, Markdown},
 		Target,
 	},
-	Runtime::Pool,
 };
+use ::Runtime::Pool;

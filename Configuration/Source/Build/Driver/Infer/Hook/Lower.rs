@@ -14,7 +14,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Revision = Upstream_Revision(&Context.Root);
 
-	M!((crate::Derive::Run::Entry::Fn::Fn(
+	M!((::Derive::Run::Entry::Fn::Fn(
 		&Context.Root,
 
 		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/\

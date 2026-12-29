@@ -706,7 +706,7 @@ fn Generate(Root:&std::path::Path, Check:bool) -> Result<i32, String> {
 			continue;
 		}
 
-		crate::Runtime::Project::Fn(&AbsolutePath, Text)?;
+		::Runtime::Project::Fn(&AbsolutePath, Text)?;
 
 		println!("wrote {RelativePath}");
 	}

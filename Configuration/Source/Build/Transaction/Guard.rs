@@ -62,5 +62,5 @@ use crate::{
 		Contract::Error::Enum,
 		Transaction::Guard::BackupSuffix::Const as BackupSuffix,
 	},
-	Runtime::Report,
 };
+use ::Runtime::Report;

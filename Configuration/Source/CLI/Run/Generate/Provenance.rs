@@ -27,7 +27,7 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 			}
 		},
 
-		None => crate::Runtime::Root::Fn::Fn()?,
+		None => ::Runtime::Root::Fn::Fn()?,
 	};
 
 	let Outcome = crate::Provenance::Run::Fn(&Root, Check)
@@ -67,4 +67,4 @@ pub fn Fn(Root:Option<std::path::PathBuf>, Check:bool, JSON:bool) -> Type<()> {
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Runtime::Root;
+use ::Runtime::Root;

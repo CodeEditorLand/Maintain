@@ -24,6 +24,6 @@ use crate::{
 		Contract::Error::Enum,
 		Transaction::Edit::Plist::WritePlist::Fn as WritePlist,
 	},
-	Runtime::Report,
 };
+use ::Runtime::Report;
 use self::Fn as BuildEnvironmentDict;

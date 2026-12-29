@@ -4,7 +4,7 @@
 /// report-mode allowlisted.
 #[test]
 fn Fn() {
-	let Root = LibraryMaintain::Runtime::Root::Fn::Fn().expect("Land root");
+	let Root = Runtime::Root::Fn::Fn().expect("Land root");
 
 	let Output = String::from("Element/Synthetic/Output.rs");
 

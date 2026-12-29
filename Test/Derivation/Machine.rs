@@ -143,7 +143,7 @@ fn FactKeys_Domain_Matches_Compute_And_Reuses() {
 
 	let Input = FactKeys::Input { Root:Root.clone() };
 
-	let Direct = LibraryMaintain::Derive::FactKeys::Compute::Fn(&Root)
+	let Direct = Derive::FactKeys::Compute::Fn(&Root)
 		.expect("direct compute");
 
 	let First =
@@ -1647,7 +1647,7 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 	.expect("protocol fact");
 
 	let Route = std::fs::read(Root.join(
-		LibraryMaintain::Derive::FactKeys::Constants::LanguageRouteSource,
+		Derive::FactKeys::Constants::LanguageRouteSource,
 	))
 	.expect("language route source");
 

@@ -9,4 +9,4 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Walk::Entry::Struct as Entry;
+use ::Runtime::Walk::Entry::Struct as Entry;

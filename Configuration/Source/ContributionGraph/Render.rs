@@ -142,7 +142,7 @@ pub fn Rust(Graph:&Graph) -> String {
 
 	let Digest = format!("{:?}", Graph.Digest);
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[("DIGEST", Digest.as_str()), ("COUNTS", Counts.as_str())],
 	)
@@ -157,7 +157,7 @@ pub fn TypeScript(Graph:&Graph) -> String {
 
 	let Counts = Ts_Value(&Graph.Counts);
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
 		&[("DIGEST", Digest.as_str()), ("COUNTS", Counts.as_str())],
 	)
@@ -254,7 +254,7 @@ pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 
 	let Gates_Text = Gates.join("\n");
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/Liveness.template"),
 		&[
 			("DIGEST", Digest.as_str()),

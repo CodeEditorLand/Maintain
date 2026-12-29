@@ -31,7 +31,7 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 		false => {},
 	}
 
-	crate::Runtime::Walk::Fn::Fn(
+	::Runtime::Walk::Fn::Fn(
 		Root,
 		|Entry:&Entry| {
 			match Entry.Name.to_str() {
@@ -49,4 +49,4 @@ use std::path::{Path, PathBuf};
 
 use globset::GlobSet;
 
-use crate::Runtime::Walk::Entry::Struct as Entry;
+use ::Runtime::Walk::Entry::Struct as Entry;

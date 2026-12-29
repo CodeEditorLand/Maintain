@@ -9,7 +9,7 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> bool {
 	// R17: the store is legacy-only. Unless `LAND_STORE_LEGACY=1` the build
 	// treats the store path as absent and uses the generated trees instead;
 	// the store stays read-only/legacy.
-	if !crate::Build::Contract::Fact::Legacy::Fn() {
+	if !::Generator::Fact::Legacy::Fn() {
 		return true;
 	}
 

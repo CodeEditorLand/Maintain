@@ -11,7 +11,7 @@ pub(crate) fn Fn(
 
 	Args:&[&str],
 ) -> Result<(), String> {
-	let Done = crate::Runtime::Command::Run::Fn(Program, Args, &Context.Root)
+	let Done = ::Runtime::Command::Run::Fn(Program, Args, &Context.Root)
 		.map_err(|Cause| {
 		format!("{Setting} but {Program} could not run: {Cause}")
 	})?;

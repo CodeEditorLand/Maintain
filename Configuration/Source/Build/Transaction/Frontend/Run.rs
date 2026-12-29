@@ -274,7 +274,7 @@ pub(crate) fn Fn<E>(
 		},
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Maintain.Frontend",
 		"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Run.rs",
 		Measured,

@@ -19,7 +19,7 @@ fn Fn() {
 	let Wires = HandlerExtract::Record::WireTable::Fn(&Vocabulary, &Channel);
 
 	let Rows =
-		LibraryMaintain::Derive::Transport::Extract::Entry::Handlers::Fn(
+		Derive::Transport::Extract::Entry::Handlers::Fn(
 			&Root.join("../.."),
 		)
 		.expect("the handler registry is readable");

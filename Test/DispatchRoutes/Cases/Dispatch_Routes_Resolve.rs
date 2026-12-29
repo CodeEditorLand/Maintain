@@ -45,7 +45,7 @@ fn Fn() {
 		.unwrap_or_else(|Cause| panic!("Channel.rs did not parse: {Cause}"));
 
 	let HandlerRows =
-		LibraryMaintain::Derive::Transport::Extract::Entry::Handlers::Fn(
+		Derive::Transport::Extract::Entry::Handlers::Fn(
 			&Root.join("../.."),
 		)
 		.unwrap_or_else(|Cause| {

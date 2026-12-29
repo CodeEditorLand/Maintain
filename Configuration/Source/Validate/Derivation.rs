@@ -19,7 +19,7 @@
 //!   mismatches.
 //! - `Shared`: the machine-backed provider over the landed
 //!   `Hosted::Derivation::Machine` and the typed Maintain domains
-//!   (`crate::Derivation::FactKeys::Domain`,
+//!   (`::Derive::FactKeys::Domain::Domain`,
 //!   `crate::Derivation::KnowledgeDCE::Domain`). It resolves the root through
 //!   `Runtime::Root::Fn::Fn` and returns `None` when the root cannot be found,
 //!   so `Derivations::Run` falls back to its file readers instead of failing.
@@ -641,7 +641,7 @@ impl Provider for Shared_Provider {
 /// the root cannot be resolved so callers keep their file-artifact readers.
 pub fn Shared() -> Option<Box<dyn Provider>> {
 	Some(Box::new(Shared_Provider {
-		Root:crate::Runtime::Root::Fn::Fn().ok()?,
+		Root:::Runtime::Root::Fn::Fn().ok()?,
 		Machine:Hosted::Derivation::Machine::New(),
 	}))
 }

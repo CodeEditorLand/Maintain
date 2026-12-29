@@ -30,7 +30,7 @@ pub(crate) fn With_Supplied_Environment(
 	// alias, selects the `-reactor` variation, resolves the Route row, the
 	// Decision row, the canonical features, Air features, icon and output
 	// paths, and validates the generated artifacts and manual overrides.
-	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 	if !Argument.Package
 		&& (Argument.PackageRoot.is_some()
@@ -710,6 +710,6 @@ use crate::{
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Command::Stream,
 };
+use ::Runtime::Command::Stream;
 use self::Fn as Build;

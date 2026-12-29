@@ -42,7 +42,7 @@ pub fn Fn(
 		Ok(()) => Ok(()),
 
 		Err(Cause) if Cause.class() == git2::ErrorClass::Ssh => {
-			let Done = crate::Runtime::Command::Run::Fn(
+			let Done = ::Runtime::Command::Run::Fn(
 				"git",
 				&["push", Remote, RefSpec],
 				Handle.workdir().unwrap_or_else(|| Handle.path()),

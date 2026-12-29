@@ -83,7 +83,7 @@ impl DerivationDomain for Domain {
 					Self::ID,
 					format!(
 						"{Why} (regenerate: {})",
-						crate::Facts::Regen_Instruction()
+						::Generator::Fact::Regen_Instruction()
 					),
 				)
 			})?;
@@ -103,7 +103,7 @@ impl DerivationDomain for Domain {
 					Self::ID,
 					format!(
 						"store snapshot: {Why} (regenerate: {})",
-						crate::Facts::Regen_Instruction()
+						::Generator::Fact::Regen_Instruction()
 					),
 				)
 			})?;
@@ -130,7 +130,7 @@ impl DerivationDomain for Domain {
 						Self::ID,
 						format!(
 							"store table {Name}: {Why} (regenerate: {})",
-							crate::Facts::Regen_Instruction()
+							::Generator::Fact::Regen_Instruction()
 						),
 					)
 				})?;
@@ -172,7 +172,7 @@ impl DerivationDomain for Domain {
 	) {
 		Certificate.Generator = String::from("Maintain.RestFacts");
 
-		Certificate.Regen = crate::Facts::Regen_Instruction();
+		Certificate.Regen = ::Generator::Fact::Regen_Instruction();
 
 		// Closed certificate policy vocabulary: this domain emits no artifact,
 		// so it is directive-only (the previous custom spelling failed

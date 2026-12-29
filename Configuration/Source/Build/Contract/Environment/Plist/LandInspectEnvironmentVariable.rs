@@ -15,6 +15,6 @@ use crate::{
 		LandRecordEnvironmentVariable::Const as LandRecordEnvironmentVariable,
 		LandTraceEnvironmentVariable::Const as LandTraceEnvironmentVariable,
 	},
-	Runtime::Report,
 };
+use ::Runtime::Report;
 use self::Const as LandInspectEnvironmentVariable;

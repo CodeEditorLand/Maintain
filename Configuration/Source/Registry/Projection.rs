@@ -313,7 +313,7 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 			// unchanged registry.
 			New.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
 
-			let Input_Digest = crate::Stage::Digest_Derived_Rows(&New);
+			let Input_Digest = ::Generator::Stage::Digest_Derived_Rows(&New);
 
 			let Identity = Hosted::Stage::Cache::Identity::New(
 				"maintain-registry-projection",
@@ -449,7 +449,7 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 		},
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Maintain.Registry.Projection",
 		"Element/Maintain/Configuration/Source/Registry/Projection.rs",
 		Measured,

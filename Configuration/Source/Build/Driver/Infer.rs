@@ -45,7 +45,7 @@
 /// cannot be derived, the fold refuses, or a store write, settle, receipt,
 /// reduction or key refresh fails.
 pub fn Fn(DryRun:bool) -> ::Generator::Runtime::Error::Result::Type<()> {
-	let Root = crate::Runtime::Root::Fn::Fn()?;
+	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 

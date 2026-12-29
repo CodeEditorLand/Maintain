@@ -31,7 +31,7 @@ pub fn Fn() -> Result<(), String> {
 	const EXPECTED_ALLOW:usize = 26;
 
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Project = ::Derive::DTO::Derive::Surface::Fn::Fn(&LandRoot)?;
 

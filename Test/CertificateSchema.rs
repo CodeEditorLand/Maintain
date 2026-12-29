@@ -564,8 +564,8 @@ fn Engine_Stamps_Canonical_Provenance_Across_Domains() {
 	let Root = Repo_Root();
 
 	let FactKeys = Machine
-		.Derive::<LibraryMaintain::Derivation::FactKeys::Domain>(
-			&LibraryMaintain::Derivation::FactKeys::Input { Root:Root.clone() },
+		.Derive::<Derive::FactKeys::Domain::Domain>(
+			&Derive::FactKeys::Domain::Input { Root:Root.clone() },
 		)
 		.expect("FactKeys derives");
 

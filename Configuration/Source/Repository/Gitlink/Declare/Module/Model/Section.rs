@@ -22,7 +22,7 @@ use bbtree::unsync::BBTreeSet;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::{
+use ::Runtime::{
 	Pool,
 	Report,
 };

@@ -14,7 +14,7 @@ pub fn Fn(At:&Path) -> bool {
 	for Each in At.components() {
 		match Each {
 			Component::Normal(Name) => {
-				if crate::Runtime::Walk::Skip::Directory::Fn(
+				if ::Runtime::Walk::Skip::Directory::Fn(
 					&Name.to_string_lossy(),
 				) {
 					return false;

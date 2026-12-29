@@ -296,5 +296,5 @@ use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{
 	Run::Entry::Error::{Enum, Result::Type},
-	Runtime::Report,
 };
+use ::Runtime::Report;

@@ -1634,7 +1634,7 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 		},
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Maintain.StateAuthority",
 		"Element/Maintain/Configuration/Source/StateAuthority.rs",
 		Measured,
@@ -1761,7 +1761,7 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 		.With_Success(false),
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Maintain.StateAuthority.Check",
 		"Element/Maintain/Configuration/Source/StateAuthority.rs",
 		Measured,

@@ -14,7 +14,7 @@
 /// would write (emits to a temp tree and compares; ~410 files).
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Mountain = LandRoot.join("Element/Mountain");
 

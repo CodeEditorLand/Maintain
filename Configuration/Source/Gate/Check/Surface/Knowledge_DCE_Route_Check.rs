@@ -39,7 +39,7 @@
 /// ingest error when the authored facts cannot be read.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Ingested = crate::KnowledgeDCE::Ingest::Fn(&LandRoot)?;
 

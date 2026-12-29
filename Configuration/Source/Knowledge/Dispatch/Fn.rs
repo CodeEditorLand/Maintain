@@ -15,7 +15,7 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 		));
 	}
 
-	let Root = crate::Runtime::Root::Fn::Fn().map_err(|Error| {
+	let Root = ::Runtime::Root::Fn::Fn().map_err(|Error| {
 		format!("dispatch: Land root unresolved: {Error:?}")
 	})?;
 
@@ -72,15 +72,15 @@ pub fn Fn(Store:&Path, Cap:u32) -> Result<super::Outcome::Struct, String> {
 				})?;
 
 			let mut Child = std::process::Command::new(
-				crate::Runtime::Shell::Resolve::Program::Fn(),
+				::Runtime::Shell::Resolve::Program::Fn(),
 			);
 
 			Child.arg("-c").arg(Command).current_dir(&Root);
 
-			if crate::Runtime::Shell::Resolve::Present::Fn() {
+			if ::Runtime::Shell::Resolve::Present::Fn() {
 				Child.env(
 					"PATH",
-					crate::Runtime::Shell::Environment::Path::Fn(&[]),
+					::Runtime::Shell::Environment::Path::Fn(&[]),
 				);
 			}
 

@@ -64,7 +64,7 @@ use bbtree::unsync::BBTreeMap;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
-	Derive::Reverse::Sender::Scan::{
+	Reverse::Sender::Scan::{
 		Markers::Const as Markers,
 		Mountain::Const as Mountain,
 		Relative::Fn as Relative,

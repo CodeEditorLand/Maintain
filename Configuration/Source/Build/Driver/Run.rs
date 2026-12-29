@@ -59,5 +59,5 @@ use Evidential::Record::Word::Enum::Enum as Word;
 
 use crate::{
 	Build::{Contract::Argument::Struct, Transaction::Process::Fn as Process},
-	Runtime::Report,
 };
+use ::Runtime::Report;

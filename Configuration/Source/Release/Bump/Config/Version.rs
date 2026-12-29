@@ -14,5 +14,5 @@ use ::Generator::Runtime::Error::Enum;
 use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Release::Member::Struct,
-	Runtime::Pool,
 };
+use ::Runtime::Pool;

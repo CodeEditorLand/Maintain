@@ -192,11 +192,11 @@ use ::Derive::Editor::Extract;
 use ::Derive::Editor::Project::Contract::Fingerprint::Struct as Fingerprint;
 use ::Derive::Editor::Project::Contract::SourceIdentity::Struct as SourceIdentity;
 use ::Derive::Editor::Project::Model::Type::Struct as Type;
-use crate::Derive::Run::Analyse::Closure::Fn as Closure;
-use crate::Derive::Run::Fingerprint::Behaviour::Fn as Behaviour;
-use crate::Derive::Run::Fingerprint::Comments::Fn as Comments;
-use crate::Derive::Run::Fingerprint::Contract::Fn as Contract;
-use crate::Derive::Run::Fingerprint::Digest::Fn as Digest;
+use ::Derive::Run::Analyse::Closure::Fn as Closure;
+use ::Derive::Run::Fingerprint::Behaviour::Fn as Behaviour;
+use ::Derive::Run::Fingerprint::Comments::Fn as Comments;
+use ::Derive::Run::Fingerprint::Contract::Fn as Contract;
+use ::Derive::Run::Fingerprint::Digest::Fn as Digest;
 use super::{
 	Dependency::Struct as Dependency,
 	Lowered::Enum as Lowered,

@@ -36,4 +36,4 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Command::{self, Output::Struct as Output};
+use ::Runtime::Command::{self, Output::Struct as Output};

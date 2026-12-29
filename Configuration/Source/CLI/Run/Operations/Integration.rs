@@ -18,4 +18,4 @@ pub fn Fn(Apply:bool) -> Type<()> {
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Runtime::Root;
+use ::Runtime::Root;

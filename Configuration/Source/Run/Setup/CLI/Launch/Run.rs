@@ -26,7 +26,7 @@ pub(crate) fn Fn(
 
 	HotReload:bool,
 ) -> Type<()> {
-	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 	// The same explicit override pairs `Maintain Build` hands the canonical
 	// resolver, so a conflicting `--Env` or flag is refused by the one plan
@@ -170,5 +170,5 @@ use crate::{
 	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Command::Stream,
 };
+use ::Runtime::Command::Stream;

@@ -12,7 +12,7 @@ pub(crate) fn Fn(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	let Knowledge = std::path::Path::new("../../Target/Knowledge.redb");
 
-	if !crate::Build::Contract::Fact::Legacy::Fn() || !Knowledge.is_file() {
+	if !::Generator::Fact::Legacy::Fn() || !Knowledge.is_file() {
 		println!(
 			"note: registry store absent or legacy disabled ({}); keeping \
 			 existing Generated tables",

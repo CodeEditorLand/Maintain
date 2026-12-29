@@ -46,5 +46,5 @@ use ::Generator::Runtime::Error::Enum;
 use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Documentation::{Policy, Scope, Tree},
-	Runtime::Report,
 };
+use ::Runtime::Report;

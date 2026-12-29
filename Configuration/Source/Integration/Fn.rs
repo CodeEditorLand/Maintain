@@ -51,5 +51,5 @@ use ::Generator::Runtime::Error::Enum;
 use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Repository::Read::Walk::Tree,
-	Runtime::Pool,
 };
+use ::Runtime::Pool;

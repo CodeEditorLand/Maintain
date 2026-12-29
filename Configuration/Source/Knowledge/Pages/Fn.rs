@@ -232,7 +232,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 		Environment.push(("MaintainBinary", SelfBinary.as_str()));
 	}
 
-	let Code = M!((crate::Runtime::Command::Stream::Fn(
+	let Code = M!((::Runtime::Command::Stream::Fn(
 		"pnpm",
 
 		&["exec", "astro", "build", "--outDir", OutDir.as_str()],

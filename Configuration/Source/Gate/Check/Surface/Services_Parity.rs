@@ -19,7 +19,7 @@
 /// interface or bag key repeats.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Manifest = crate::Codegen::Generator::Services::Record::Manifest::Fn();
 

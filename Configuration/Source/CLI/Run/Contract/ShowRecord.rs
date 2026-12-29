@@ -29,7 +29,7 @@ pub(in crate::CLI::Run) fn Fn<Item>(
 
 	Check(&Parsed).map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-	crate::Runtime::Report::Line::Fn(
+	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Done,
 		&[&Path.display().to_string(), &Digest(&Parsed)],
 	);

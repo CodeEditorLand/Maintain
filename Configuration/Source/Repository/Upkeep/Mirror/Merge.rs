@@ -128,7 +128,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 					&crate::Repository::Read::Walk::Short::Fn(Wanted),
 					&crate::Repository::Read::Walk::Short::Fn(Head.id())
 				),
-				crate::Runtime::Report::Phase::Fn(
+				::Runtime::Report::Phase::Fn(
 					DryRun,
 					"would merge",
 					"merged",
@@ -251,7 +251,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Merged.to_string(),
-			crate::Runtime::Report::Phase::Fn(DryRun, "to merge", "merged"),
+			::Runtime::Report::Phase::Fn(DryRun, "to merge", "merged"),
 			&Already.to_string(),
 			"already",
 			&Conflicted.to_string(),
@@ -269,4 +269,4 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Report;
+use ::Runtime::Report;

@@ -17,7 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-	for Each in crate::Build::Contract::Fact::Read::Fn(
+	for Each in ::Generator::Fact::Read::Fn(
 		&Path,
 		"channels",
 		Store::Contract::Channel::Read,

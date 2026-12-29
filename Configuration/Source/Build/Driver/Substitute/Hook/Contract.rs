@@ -37,7 +37,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		.map(|Each| Each.Schemas.clone())
 		|> Default);
 
-	let All_Schemas = M!(crate::Build::Contract::Fact::Read::Fn(&Context.Knowledge, "schemas", Store::Contract::Schema::Read) |> Default);
+	let All_Schemas = M!(::Generator::Fact::Read::Fn(&Context.Knowledge, "schemas", Store::Contract::Schema::Read) |> Default);
 
 	let Own:Vec<&Store::Contract::Schema::Type> = All_Schemas
 		.iter()

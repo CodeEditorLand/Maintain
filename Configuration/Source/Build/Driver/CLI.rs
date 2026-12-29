@@ -124,7 +124,7 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 	// mid-ingest.
 	let _BuildLock = match (Subcommand.is_none(), Argument.DryRun) {
 		(true, false) => {
-			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+			let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 			Some(crate::Build::Transaction::Lock::Fn(&LandRoot)?)
 		},
@@ -215,5 +215,5 @@ use crate::{
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Command::Stream,
 };
+use ::Runtime::Command::Stream;

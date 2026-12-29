@@ -41,7 +41,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		&[
 			"init",
 			"recursive",
-			crate::Runtime::Report::Phase::Fn(DryRun, "dry-run", "apply"),
+			::Runtime::Report::Phase::Fn(DryRun, "dry-run", "apply"),
 		],
 	);
 
@@ -72,4 +72,4 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Report;
+use ::Runtime::Report;

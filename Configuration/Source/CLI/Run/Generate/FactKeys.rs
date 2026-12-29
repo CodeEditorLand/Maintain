@@ -24,7 +24,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
 
 	let ID =
-		<crate::Derivation::FactKeys::Domain as Hosted::Derivation::Domain>::ID;
+		<::Derive::FactKeys::Domain::Domain as Hosted::Derivation::Domain>::ID;
 
 	let Missing = || {
 		::Generator::Runtime::Error::Enum::Refused(format!(
@@ -89,4 +89,4 @@ pub fn Fn(Check:bool) -> Type<()> {
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Runtime::Root;
+use ::Runtime::Root;

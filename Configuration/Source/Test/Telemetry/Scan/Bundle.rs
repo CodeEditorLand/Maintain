@@ -20,7 +20,7 @@ pub(crate) fn Fn(
 		return Ok((0, 0));
 	}
 
-	let Found = crate::Runtime::Walk::Fn::Fn(
+	let Found = ::Runtime::Walk::Fn::Fn(
 		Directory,
 		// The two trees are pruned at the directory rather than filtered by
 		// path after every entry has already been paid for.
@@ -36,7 +36,7 @@ pub(crate) fn Fn(
 
 	// Every bundle file is one read and one pattern scan, so the checks run
 	// on the pool and the offenders are collected in walk order.
-	let Clean = crate::Runtime::Pool::Ordered::Fn::Fn(
+	let Clean = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Found.Paths,
 		|At:&PathBuf| -> Type<bool> {
 			let Bytes = fs::read(At).map_err(Enum::IO)?;
@@ -89,4 +89,4 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Walk::Entry::Struct as Entry;
+use ::Runtime::Walk::Entry::Struct as Entry;

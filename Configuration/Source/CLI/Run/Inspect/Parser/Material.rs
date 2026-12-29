@@ -25,7 +25,7 @@ pub fn Fn(Path:std::path::PathBuf) -> Type<()> {
 
 	let Address = M!(Parsed.Address() |> Default);
 
-	crate::Runtime::Report::Line::Fn(
+	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Done,
 		&[&Path.display().to_string(), &Address],
 	);

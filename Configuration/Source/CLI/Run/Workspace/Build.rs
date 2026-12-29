@@ -24,7 +24,7 @@ pub fn Fn(Argument:crate::CLI::Build::Argument::Struct) -> Type<()> {
 			|| Argument.Flavor.is_some());
 
 	if Gc_Eligible {
-		if let Ok(Root) = crate::Runtime::Root::Fn::Fn() {
+		if let Ok(Root) = ::Runtime::Root::Fn::Fn() {
 			crate::Tools::PruneIncremental::Run_Build_Gc(&Root, "pre-build");
 		}
 	}
@@ -33,7 +33,7 @@ pub fn Fn(Argument:crate::CLI::Build::Argument::Struct) -> Type<()> {
 		crate::Build::Driver::CLI::Fn(&Argument, Argument.Command.clone());
 
 	if Gc_Eligible {
-		if let Ok(Root) = crate::Runtime::Root::Fn::Fn() {
+		if let Ok(Root) = ::Runtime::Root::Fn::Fn() {
 			crate::Tools::PruneIncremental::Run_Build_Gc(&Root, "post-build");
 		}
 	}

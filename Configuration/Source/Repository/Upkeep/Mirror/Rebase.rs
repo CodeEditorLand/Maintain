@@ -130,7 +130,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 					&format!("fast-forward {} commit(s)", Distance.Behind),
 
-					crate::Runtime::Report::Phase::Fn(
+					::Runtime::Report::Phase::Fn(
 						DryRun, "planned", "done",
 					),
 				],
@@ -173,7 +173,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 
 				&format!("replay {} commit(s) onto {}", Distance.Ahead, crate::Repository::Upkeep::Mirror::Rebase::Branch::Mirror::Const),
 
-				crate::Runtime::Report::Phase::Fn(DryRun, "planned", "done"),
+				::Runtime::Report::Phase::Fn(DryRun, "planned", "done"),
 			],
 		);
 
@@ -205,13 +205,13 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Moved.to_string(),
-			crate::Runtime::Report::Phase::Fn(
+			::Runtime::Report::Phase::Fn(
 				DryRun,
 				"to fast-forward",
 				"fast-forwarded",
 			),
 			&Replayed.to_string(),
-			crate::Runtime::Report::Phase::Fn(DryRun, "to replay", "replayed"),
+			::Runtime::Report::Phase::Fn(DryRun, "to replay", "replayed"),
 			&Already.to_string(),
 			"already",
 			&Skipped.to_string(),
@@ -231,4 +231,4 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Runtime::Report;
+use ::Runtime::Report;

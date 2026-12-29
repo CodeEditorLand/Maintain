@@ -19,7 +19,7 @@ pub(crate) fn Fn(
 
 	Name:&str,
 ) -> Result<Vec<BBTreeMap<String, String>>, String> {
-	crate::Derive::Transport::Extract::Source::Table::Fn(Text, Path, Name)
+	::Derive::Transport::Extract::Source::Table::Fn(Text, Path, Name)
 }
 
 use bbtree::unsync::BBTreeMap;

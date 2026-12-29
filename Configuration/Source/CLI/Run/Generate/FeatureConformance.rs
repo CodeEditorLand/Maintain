@@ -28,7 +28,7 @@
 //!   matrix as the new ratchet; never called by `Machine::Emit`.
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Runtime::Root;
+use ::Runtime::Root;
 
 /// Derive, emit or check the feature x strategy x flavor conformance matrix.
 pub fn Fn(Check:bool, AcceptBaseline:bool) -> Type<()> {

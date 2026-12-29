@@ -39,7 +39,7 @@ pub fn Fn(LandRoot:&Path, Check:bool, DryRun:bool) -> Type<()> {
 		return Ok(());
 	}
 
-	let Done = crate::Runtime::Command::Run::Fn("cargo", &Args, LandRoot)?;
+	let Done = ::Runtime::Command::Run::Fn("cargo", &Args, LandRoot)?;
 
 	print!("{}{}", Done.Stdout, Done.Stderr);
 

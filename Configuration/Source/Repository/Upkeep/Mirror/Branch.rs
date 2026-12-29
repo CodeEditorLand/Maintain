@@ -145,7 +145,7 @@ pub fn Fn(Root:&Path, Whole:bool, Name:&str, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Moved.to_string(),
-			crate::Runtime::Report::Phase::Fn(DryRun, "to move", "moved"),
+			::Runtime::Report::Phase::Fn(DryRun, "to move", "moved"),
 			&Already.to_string(),
 			"already",
 			&Refused.to_string(),
@@ -161,4 +161,4 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Report;
+use ::Runtime::Report;

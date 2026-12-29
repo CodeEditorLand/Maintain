@@ -42,9 +42,9 @@ use std::{path::Path, sync::Arc};
 use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Documentation::{Header, Scope, Tree},
-	Runtime::{
+};
+use ::Runtime::{
 		Command::Run,
 		Pool,
 		Report::{self, Phase},
-	},
-};
+	};

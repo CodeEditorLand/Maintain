@@ -28,7 +28,7 @@ pub(crate) fn Fn(
 
 	let Here = Target.Path.clone();
 
-	let Found = crate::Runtime::Walk::Fn::Fn(
+	let Found = ::Runtime::Walk::Fn::Fn(
 		&Here,
 		|Entry:&Entry| !super::Prune::Fn(&Entry.Path, &Here),
 		|Entry:&Entry| Entry.File && super::Wanted::Fn(&Entry.Path),
@@ -58,7 +58,7 @@ pub(crate) fn Fn(
 			&[
 				&At.display().to_string(),
 				&Destination.display().to_string(),
-				crate::Runtime::Report::Phase::Fn(
+				::Runtime::Report::Phase::Fn(
 					DryRun,
 					"would rename",
 					"renamed",
@@ -81,4 +81,4 @@ pub(crate) fn Fn(
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Walk::Entry::Struct as Entry;
+use ::Runtime::Walk::Entry::Struct as Entry;

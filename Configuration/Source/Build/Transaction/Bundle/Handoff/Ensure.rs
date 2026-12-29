@@ -126,7 +126,7 @@ pub fn Fn(
 		Some(Path::new(&Program)),
 		&*Environment,
 		|| {
-			let Code = crate::Runtime::Command::Stream::Fn(
+			let Code = ::Runtime::Command::Stream::Fn(
 				&Program, &Args, LandRoot, &Pairs,
 			)
 			.map_err(|Cause| {

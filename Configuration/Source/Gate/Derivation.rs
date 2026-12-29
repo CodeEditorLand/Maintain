@@ -78,7 +78,7 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 		}
 
 		if Root.is_none() {
-			match crate::Runtime::Root::Fn::Fn() {
+			match ::Runtime::Root::Fn::Fn() {
 				Ok(At) => Root = Some(At),
 
 				Err(Why) => {

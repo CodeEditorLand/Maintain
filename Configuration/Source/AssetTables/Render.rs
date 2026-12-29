@@ -195,7 +195,7 @@ pub fn Rust(Output:&Output) -> String {
 	let Header = Generator()
 		.Code_Preamble(None, &[String::from(Asset_Tables_Rust_Source)]);
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[
 			("HEADER", Header.as_str()),
@@ -263,7 +263,7 @@ pub fn TypeScript(Output:&Output) -> String {
 	let Header = Generator()
 		.Code_Preamble(None, &[String::from(Asset_Tables_TypeScript_Source)]);
 
-	crate::Render::Template::Fill(
+	::Generator::Render::Template::Fill(
 		include_str!("Render/TypeScript.template"),
 		&[
 			("HEADER", Header.as_str()),

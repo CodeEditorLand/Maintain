@@ -57,7 +57,7 @@
 /// or the read/resolve error when the authored sources cannot be resolved.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Pairings = crate::Template::Profiles::Source::Fn(&LandRoot)?;
 

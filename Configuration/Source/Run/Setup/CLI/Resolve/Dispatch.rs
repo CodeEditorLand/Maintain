@@ -27,7 +27,7 @@ pub(crate) fn Fn(
 		},
 
 		Verb::ShowProfile { Profile } => {
-			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+			let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 			let Context = crate::Build::Resolution::Plan::Resolve(
 				&LandRoot,
@@ -43,7 +43,7 @@ pub(crate) fn Fn(
 		},
 
 		Verb::ValidateProfile { Profile } => {
-			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+			let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 			let Context = crate::Build::Resolution::Plan::Resolve(
 				&LandRoot,
@@ -59,7 +59,7 @@ pub(crate) fn Fn(
 		},
 
 		Verb::Resolve { Profile, Format } => {
-			let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+			let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 			let Context = crate::Build::Resolution::Plan::Resolve(
 				&LandRoot,
@@ -86,5 +86,5 @@ use crate::{
 	CLI::Run::Contract::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Command::Stream,
 };
+use ::Runtime::Command::Stream;

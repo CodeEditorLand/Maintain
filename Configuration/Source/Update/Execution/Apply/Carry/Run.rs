@@ -14,7 +14,7 @@ pub(crate) fn Fn(
 ) -> Type<bool> {
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
-	let Done = crate::Runtime::Command::Run::Fn(Program, &Borrowed, CWD)?;
+	let Done = ::Runtime::Command::Run::Fn(Program, &Borrowed, CWD)?;
 
 	if Done.Code == 0 {
 		println!("  $ {}", Label);
@@ -38,6 +38,6 @@ use std::path::Path;
 use ::Generator::Runtime::Error::Result::Type;
 use crate::{
 	Manifest::{Cargo, Kind, NPM},
-	Runtime::Command::Output,
 	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
 };
+use ::Runtime::Command::Output;

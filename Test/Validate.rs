@@ -57,7 +57,7 @@ use LibraryMaintain::Validate::{
 };
 
 fn Root() -> std::path::PathBuf {
-	LibraryMaintain::Runtime::Root::Fn::Fn().expect("Land root")
+	Runtime::Root::Fn::Fn().expect("Land root")
 }
 
 fn Default_Options() -> Options::Struct {

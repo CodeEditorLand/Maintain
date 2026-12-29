@@ -117,7 +117,7 @@ pub enum Verb {
 /// with findings exit the process with status 1 (matching the removed
 /// scripts). Target cache cleanup is only reachable through `Maintain Clean`.
 pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
-	let Root = crate::Runtime::Root::Fn::Fn()?;
+	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	match Operation {
 		Verb::TauriSurface { Operation } => {

@@ -946,7 +946,7 @@ fn Profile_Reachability_Filters_Unused_Services_By_Side() {
 
 #[test]
 fn Validate_Land_Root_Reports_Summary() {
-	let Root = LibraryMaintain::Runtime::Root::Fn::Fn()
+	let Root = Runtime::Root::Fn::Fn()
 		.expect("Land root is above the test working directory");
 
 	let Options = ServiceGraph::Options::Struct::default();

@@ -10,7 +10,7 @@ pub(crate) fn Fn(
 
 	Overrides:&[(String, String)],
 ) -> Type<()> {
-	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 	let Context = crate::Build::Resolution::Plan::Resolve(
 		&LandRoot,
@@ -57,7 +57,7 @@ pub(crate) fn Resolve(
 
 	Format:&crate::Configuration::Output::Format::Enum,
 ) -> Type<()> {
-	let LandRoot = crate::Runtime::Root::Fn::Fn()?;
+	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
 	let Context = crate::Build::Resolution::Plan::Resolve(
 		&LandRoot,

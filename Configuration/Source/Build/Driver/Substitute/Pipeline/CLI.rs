@@ -16,7 +16,7 @@ pub fn Fn(
 
 	DryRun:bool,
 ) -> ::Generator::Runtime::Error::Result::Type<()> {
-	let Root = crate::Runtime::Root::Fn::Fn()?;
+	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let Knowledge = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -56,7 +56,7 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	let Services = crate::Build::Contract::Fact::Read::Fn(
+	let Services = ::Generator::Fact::Read::Fn(
 		&Knowledge,
 		"services",
 		Store::Contract::Service::Read,
@@ -92,7 +92,7 @@ pub fn Fn(
 		.map(|Each| Each.Holes)
 		.unwrap_or(0);
 
-	let Consumers = crate::Build::Contract::Fact::Read::Fn(
+	let Consumers = ::Generator::Fact::Read::Fn(
 		&Knowledge,
 		"consumers",
 		Store::Projection::Consumer::Read,

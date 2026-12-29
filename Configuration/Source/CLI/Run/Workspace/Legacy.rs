@@ -26,7 +26,7 @@ pub fn Fn(Command:Vec<String>) -> Type<()> {
 
 	let Borrowed:Vec<&str> = Args.iter().map(|Each| Each.as_str()).collect();
 
-	let Done = crate::Runtime::Command::Run::Fn(Program, &Borrowed, &LandRoot)?;
+	let Done = ::Runtime::Command::Run::Fn(Program, &Borrowed, &LandRoot)?;
 
 	print!("{}{}", Done.Stdout, Done.Stderr);
 
@@ -43,4 +43,4 @@ pub fn Fn(Command:Vec<String>) -> Type<()> {
 }
 
 use ::Generator::Runtime::Error::Result::Type;
-use crate::Runtime::Root;
+use ::Runtime::Root;

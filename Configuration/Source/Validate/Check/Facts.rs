@@ -61,7 +61,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			&format!(
 				"facts are stale ({} problem(s)); regenerate: {}",
 				Report.Problems.len(),
-				crate::Facts::Regen_Instruction()
+				::Generator::Fact::Regen_Instruction()
 			),
 		);
 	}

@@ -34,7 +34,7 @@ pub(in crate::Census) fn Fn(
 		let Name = Name.to_string_lossy();
 
 		if Path.is_dir() {
-			if crate::Runtime::Walk::Skip::Build::Fn(Name.as_ref()) {
+			if ::Runtime::Walk::Skip::Build::Fn(Name.as_ref()) {
 				continue;
 			}
 

@@ -87,7 +87,7 @@ pub fn Fn(Source:&dyn Source) -> Corpus {
 				})
 				.collect();
 
-			M!(crate::Runtime::Pool::Ordered::Each::Fn(
+			M!(::Runtime::Pool::Ordered::Each::Fn(
 				&Tasks,
 
 				|(Index, Relative, Text):&(usize, &String, &String)| -> Result<

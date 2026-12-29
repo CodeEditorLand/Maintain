@@ -17,7 +17,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-	let Rows = crate::Build::Contract::Fact::Read::Fn(
+	let Rows = ::Generator::Fact::Read::Fn(
 		&Path,
 		"schemas",
 		Store::Contract::Schema::Read,

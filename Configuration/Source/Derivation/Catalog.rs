@@ -179,25 +179,25 @@ fn Behaviors() -> Vec<Behavior> {
 		Behavior {
 			ID:"Maintain.FactKeys",
 
-			Domain_ID:|| crate::Derivation::FactKeys::Domain::ID,
+			Domain_ID:|| ::Derive::FactKeys::Domain::Domain::ID,
 
-			Version:|| crate::Derivation::FactKeys::Domain::VERSION,
+			Version:|| ::Derive::FactKeys::Domain::Domain::VERSION,
 
 			Run:Run_FactKeys,
 
 			Emit:|Machine, Root| {
-				Emit_Domain::<crate::Derivation::FactKeys::Domain>(
+				Emit_Domain::<::Derive::FactKeys::Domain::Domain>(
 					Root, Machine,
-					&crate::Derivation::FactKeys::Input {
+					&::Derive::FactKeys::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
 
 			Check:|Machine, Root| {
-				Check_Domain::<crate::Derivation::FactKeys::Domain>(
+				Check_Domain::<::Derive::FactKeys::Domain::Domain>(
 					Root, Machine,
-					&crate::Derivation::FactKeys::Input {
+					&::Derive::FactKeys::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
@@ -932,8 +932,8 @@ fn Behaviors() -> Vec<Behavior> {
 }
 
 fn Run_FactKeys(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
-	let Outcome = Machine.Derive::<crate::Derivation::FactKeys::Domain>(
-		&crate::Derivation::FactKeys::Input { Root:Root.to_path_buf() },
+	let Outcome = Machine.Derive::<::Derive::FactKeys::Domain::Domain>(
+		&::Derive::FactKeys::Domain::Input { Root:Root.to_path_buf() },
 	)?;
 
 	Ok(Outcome.Certificate)
@@ -1317,7 +1317,7 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 		},
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		D::ID,
 		"Element/Maintain/Configuration/Source/Derivation/Catalog.rs",
 		Measured,
@@ -1460,7 +1460,7 @@ fn Check_Domain<D:Hosted::Derivation::Domain>(
 		},
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		&format!("{}.Check", D::ID),
 		"Element/Maintain/Configuration/Source/Derivation/Catalog.rs",
 		Measured,

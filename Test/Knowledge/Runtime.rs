@@ -79,4 +79,4 @@ fn ResolvesPinnedRuntime() {
 
 use std::path::PathBuf;
 
-use LibraryMaintain::Derive::Runtime::{Extract, Resolve};
+use Derive::Runtime::{Extract, Resolve};

@@ -29,7 +29,7 @@ pub fn Fn(Target:&crate::Repository::Struct, DryRun:bool) -> Type<String> {
 		return Ok("would run git gc --prune=now".to_string());
 	}
 
-	let Done = crate::Runtime::Command::Run::Fn(
+	let Done = ::Runtime::Command::Run::Fn(
 		"git",
 		&["gc", "--prune=now"],
 		&Target.Path,

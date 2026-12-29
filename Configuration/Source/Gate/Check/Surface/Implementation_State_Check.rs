@@ -15,7 +15,7 @@
 /// The stored implementation-state rows equal a fresh derivation.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Ledger = crate::Derive::Implementation::Derive::Fn::Fn(&LandRoot, &[])?;
 

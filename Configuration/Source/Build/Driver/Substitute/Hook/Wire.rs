@@ -16,7 +16,7 @@
 /// `Channel::Reach`; refuse when none does, else render the wiring note into
 /// `Target/Substitute/Wire.rs` and digest it.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
-	let Channels = M!((crate::Build::Contract::Fact::Read::Fn(
+	let Channels = M!((::Generator::Fact::Read::Fn(
 		&Context.Knowledge,
 
 		"channels",
@@ -24,7 +24,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		Store::Contract::Channel::Read,
 	)) |> Context("wire refused: channels unreadable"))?;
 
-	let Services = M!((crate::Build::Contract::Fact::Read::Fn(
+	let Services = M!((::Generator::Fact::Read::Fn(
 		&Context.Knowledge,
 
 		"services",
@@ -68,7 +68,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 				.map(|Each| Each.Side == "node")
 				.unwrap_or(false);
 
-			let Consumers = crate::Build::Contract::Fact::Read::Fn(
+			let Consumers = ::Generator::Fact::Read::Fn(
 				&Context.Knowledge,
 				"consumers",
 				Store::Projection::Consumer::Read,

@@ -11,7 +11,7 @@
 //! - `MUST` emit identical text for identical plans (mechanism: row order is
 //!   the plan's sorted order and every pool literal is Rust-debug escaped).
 //! - `MUST` take the static Rust scaffolding from the real
-//!   `Render/Rust.template` asset through `crate::Render::Template::Fill`.
+//!   `Render/Rust.template` asset through `::Generator::Render::Template::Fill`.
 //! - Refuses nothing: an empty plan renders empty `ROWS` and `ELIGIBLE`.
 //!
 //! ## Limits
@@ -146,7 +146,7 @@ pub fn Rust(Plan:&Plan) -> String {
 
 	Out.push('\n');
 
-	Out.push_str(&crate::Render::Template::Fill(
+	Out.push_str(&::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[
 			("SCHEMA", Schema.as_str()),

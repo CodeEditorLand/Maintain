@@ -50,7 +50,7 @@ pub(crate) fn Fn(
 	// and prepend the resolved POSIX shell's directory, so a plain
 	// cmd/PowerShell host without Git for Windows on `PATH` can still run the
 	// script and the package scripts it starts.
-	let CocoonPath = crate::Runtime::Shell::Environment::Path::Fn(&[
+	let CocoonPath = ::Runtime::Shell::Environment::Path::Fn(&[
 		CocoonDirectory.join("node_modules").join(".bin"),
 		Root.join("node_modules").join(".bin"),
 	]);
@@ -69,7 +69,7 @@ pub(crate) fn Fn(
 	};
 
 	let Status = std::process::Command::new(
-		crate::Runtime::Shell::Resolve::Program::Fn(),
+		::Runtime::Shell::Resolve::Program::Fn(),
 	)
 	.arg("Source/prepublishOnly.sh")
 	.current_dir(&CocoonDirectory)
@@ -131,6 +131,6 @@ use crate::{
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Command::Stream,
 };
+use ::Runtime::Command::Stream;
 use self::Fn as Compile_Cocoon;

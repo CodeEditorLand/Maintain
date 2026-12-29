@@ -13,7 +13,7 @@ pub(crate) fn Fn(Context:&Context, Args:&[&str]) -> Result<(), String> {
 
 	let Command = format!("Rest {}", Args.join(" "));
 
-	let Code = crate::Runtime::Command::Stream::Fn(
+	let Code = ::Runtime::Command::Stream::Fn(
 		&Context.Rest,
 		Args,
 		&Directory,

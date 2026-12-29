@@ -125,7 +125,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 			&[
 				&format!("{}/{}", Owner, Name),
 				&Wanted,
-				crate::Runtime::Report::Phase::Fn(
+				::Runtime::Report::Phase::Fn(
 					DryRun,
 					"would rename",
 					"renamed",
@@ -163,7 +163,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Renamed.to_string(),
-			crate::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
+			::Runtime::Report::Phase::Fn(DryRun, "to rename", "renamed"),
 			&Already.to_string(),
 			"already",
 			&Failed.to_string(),
@@ -181,4 +181,4 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Report;
+use ::Runtime::Report;

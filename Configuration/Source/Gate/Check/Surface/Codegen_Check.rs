@@ -14,7 +14,7 @@
 /// must be what the generator would write.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Changed = crate::Codegen::Engine::All::Fn::Fn(&LandRoot, true)
 		.map_err(|Each| Each.to_string())?;

@@ -27,7 +27,7 @@ pub fn Fn(
 			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		for (Name, Each) in &Rows {
-			crate::Runtime::Report::Line::Fn(
+			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Note,
 				&[
 					Name,
@@ -44,7 +44,7 @@ pub fn Fn(
 	let Counts = crate::Census::Fn::Fn(&Root)
 		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-	crate::Runtime::Report::Line::Fn(
+	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
 		&[
 			"Census",
@@ -64,7 +64,7 @@ pub fn Fn(
 		&Counts.Unimplementeds.to_string(),
 	];
 
-	crate::Runtime::Report::Line::Fn(
+	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Note,
 		&Panic,
 	);
@@ -77,7 +77,7 @@ pub fn Fn(
 		&Counts.Materials.to_string(),
 	];
 
-	crate::Runtime::Report::Line::Fn(
+	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
 		&Central,
 	);

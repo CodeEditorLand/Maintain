@@ -27,7 +27,7 @@
 /// uncompiled `Events.rs` mirror is neither emitted nor compared.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Temp = LandRoot
 		.join("Target")

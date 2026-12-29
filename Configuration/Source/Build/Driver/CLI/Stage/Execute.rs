@@ -232,8 +232,8 @@ pub(crate) fn Fn(
 
 	// The Tauri child (and the package scripts it starts) needs the resolved
 	// POSIX shell's directory on `PATH`; build it with the host separator.
-	let SeamPath = match crate::Runtime::Shell::Resolve::Present::Fn() {
-		true => Some(crate::Runtime::Shell::Environment::Path::Fn(&[])),
+	let SeamPath = match ::Runtime::Shell::Resolve::Present::Fn() {
+		true => Some(::Runtime::Shell::Environment::Path::Fn(&[])),
 
 		false => None,
 	};
@@ -385,6 +385,6 @@ use crate::{
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Command::Stream,
 };
+use ::Runtime::Command::Stream;
 use self::Fn as Execute;

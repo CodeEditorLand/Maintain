@@ -10,9 +10,9 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<Vec<String>> {
 	let At = LandRoot.join(Discard);
 
 	let Text =
-		crate::Derive::Transport::Extract::Source::Read::Fn(LandRoot, Discard)?;
+		::Derive::Transport::Extract::Source::Read::Fn(LandRoot, Discard)?;
 
-	let Rows = crate::Derive::Transport::Extract::Source::Table::Fn(
+	let Rows = ::Derive::Transport::Extract::Source::Table::Fn(
 		&Text, Discard, "REASONS",
 	)
 	.map_err(|Cause| Enum::Manifest(format!("{}: {Cause}", At.display())))?;

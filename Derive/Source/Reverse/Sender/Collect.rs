@@ -177,7 +177,7 @@ use bbtree::unsync::BBTreeMap;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use crate::{
-	Derive::Reverse::Sender::{
+	Reverse::Sender::{
 		Found::Struct as Found,
 		Patterns::Struct as Patterns,
 		Resolve::{

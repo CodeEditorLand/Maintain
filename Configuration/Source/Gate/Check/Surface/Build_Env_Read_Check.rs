@@ -447,7 +447,7 @@ pub fn Is_Build_Key(Key:&str) -> bool {
 /// directory.
 pub fn Fn() -> Result<(), String> {
 	let Root =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Findings = Check(&Root);
 

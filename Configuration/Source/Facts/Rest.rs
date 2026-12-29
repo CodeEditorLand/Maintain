@@ -143,7 +143,7 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 		.With_Success(false),
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Rest.Fact",
 		"Element/Maintain/Configuration/Source/Facts/Rest.rs",
 		Measured,
@@ -203,7 +203,7 @@ pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
 		.With_Success(false),
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Rest.Fact",
 		"Element/Maintain/Configuration/Source/Facts/Rest.rs",
 		Measured,

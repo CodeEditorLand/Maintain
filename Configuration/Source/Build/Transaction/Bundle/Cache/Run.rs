@@ -289,7 +289,7 @@ pub(crate) fn Fn<E>(
 		},
 	};
 
-	crate::Stage::Record(
+	::Generator::Stage::Record(
 		"Maintain.Bundle",
 		"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Run.rs",
 		Measured,

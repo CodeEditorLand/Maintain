@@ -6,7 +6,7 @@
 pub(crate) fn Fn() -> String {
 	let Fallback = "Binary/node".to_string();
 
-	let Ok(Root) = crate::Runtime::Root::Fn::Fn() else {
+	let Ok(Root) = ::Runtime::Root::Fn::Fn() else {
 		return Fallback;
 	};
 
@@ -57,6 +57,6 @@ use crate::{
 			},
 		},
 	},
-	Runtime::Report,
 };
+use ::Runtime::Report;
 use self::Fn as ExternalBinNode;

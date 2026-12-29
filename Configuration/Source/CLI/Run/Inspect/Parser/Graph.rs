@@ -33,7 +33,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 
 			Parsed.Validate().map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-			crate::Runtime::Report::Line::Fn(
+			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Done,
 				&[&Path.display().to_string(), &Parsed.Digest],
 			);
@@ -45,7 +45,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 			let Out = crate::Assembly::Graph()
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-			crate::Runtime::Report::Line::Fn(
+			::Runtime::Report::Line::Fn(
 				Evidential::Record::Word::Enum::Enum::Done,
 				&["Maintain", &Out.Digest],
 			);
@@ -54,7 +54,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 		},
 	};
 
-	crate::Runtime::Report::Line::Fn(
+	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Kind,
 		&[
 			"Graph",
@@ -74,7 +74,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 			Parsed.Closure(Each).len()
 		);
 
-		crate::Runtime::Report::Line::Fn(
+		::Runtime::Report::Line::Fn(
 			Evidential::Record::Word::Enum::Enum::Note,
 			&[&format!("{Each:?}"), &Degree],
 		);
@@ -94,12 +94,12 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 		.collect::<Vec<_>>()
 		.join(", ");
 
-	crate::Runtime::Report::Line::Fn(
+	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Note,
 		&["Roots", &Roots],
 	);
 
-	crate::Runtime::Report::Line::Fn(
+	::Runtime::Report::Line::Fn(
 		Evidential::Record::Word::Enum::Enum::Note,
 		&["Leaves", &Leaves],
 	);

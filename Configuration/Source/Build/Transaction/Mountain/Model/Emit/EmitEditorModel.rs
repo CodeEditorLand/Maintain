@@ -31,7 +31,7 @@ pub(crate) fn Fn(
 	// With the legacy store disabled the stage only reuses the existing
 	// module; it must never hit or repair a record left by a legacy-enabled
 	// run, so the cache is bypassed entirely on this non-emitting path.
-	if !crate::Build::Contract::Fact::Legacy::Fn() {
+	if !::Generator::Fact::Legacy::Fn() {
 		Directives.Watch(&Knowledge.to_string_lossy());
 
 		println!(

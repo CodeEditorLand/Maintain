@@ -149,7 +149,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 						&Target.Name,
 						&Key,
 						&Value,
-						crate::Runtime::Report::Phase::Fn(
+						::Runtime::Report::Phase::Fn(
 							DryRun,
 							"would cache",
 							"cached",
@@ -177,7 +177,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Written.to_string(),
-			crate::Runtime::Report::Phase::Fn(DryRun, "to cache", "cached"),
+			::Runtime::Report::Phase::Fn(DryRun, "to cache", "cached"),
 			&Clean.to_string(),
 			"already",
 			&Unknown.to_string(),
@@ -193,4 +193,4 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Report;
+use ::Runtime::Report;

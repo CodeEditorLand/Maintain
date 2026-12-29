@@ -187,7 +187,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 						&[
 							&Target.Name,
 							&URL,
-							crate::Runtime::Report::Phase::Fn(
+							::Runtime::Report::Phase::Fn(
 								DryRun,
 								"would add Parent",
 								"added Parent",
@@ -214,7 +214,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 		Word::Done,
 		&[
 			&Written.to_string(),
-			crate::Runtime::Report::Phase::Fn(
+			::Runtime::Report::Phase::Fn(
 				DryRun,
 				"to configure",
 				"configured",
@@ -236,4 +236,4 @@ use std::path::Path;
 use Evidential::Record::Word::Enum::Enum as Word;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Report;
+use ::Runtime::Report;

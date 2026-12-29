@@ -15,7 +15,7 @@
 /// alongside `CodegenCheck`.
 pub fn Fn() -> Result<(), String> {
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let Name = format!("Water{}", std::env::consts::EXE_SUFFIX);
 

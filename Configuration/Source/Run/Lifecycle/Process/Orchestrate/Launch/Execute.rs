@@ -39,7 +39,7 @@ pub(crate) fn Fn(
 	// Resolve a bare name with the host's executable suffixes (Windows
 	// `pnpm.cmd`) and carry the resolved POSIX shell's directory on `PATH`, so
 	// the package scripts the dev command starts can find `sh`.
-	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
+	let Resolved = ::Runtime::Command::Resolve::Fn::Fn(Program);
 
 	let ProgramOwned = Resolved.clone();
 
@@ -58,9 +58,9 @@ pub(crate) fn Fn(
 			.envs(EnvironmentOwned.iter())
 			.env("MAINTAIN_RUN_MODE", "true");
 
-		if crate::Runtime::Shell::Resolve::Present::Fn() {
+		if ::Runtime::Shell::Resolve::Present::Fn() {
 			Command
-				.env("PATH", crate::Runtime::Shell::Environment::Path::Fn(&[]));
+				.env("PATH", ::Runtime::Shell::Environment::Path::Fn(&[]));
 		}
 
 		Command.spawn()
@@ -68,9 +68,9 @@ pub(crate) fn Fn(
 
 	let Status = match Reload {
 		Some(Generation) => {
-			let Policy = crate::Runtime::Command::Supervise::Policy::Fn();
+			let Policy = ::Runtime::Command::Supervise::Policy::Fn();
 
-			crate::Runtime::Command::Supervise::Fn(
+			::Runtime::Command::Supervise::Fn(
 				&mut Spawn,
 				&**Generation,
 				&Policy,

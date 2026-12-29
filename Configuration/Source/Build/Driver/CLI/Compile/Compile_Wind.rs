@@ -14,7 +14,7 @@ pub(crate) fn Fn(
 	// Same child `PATH` rule as Cocoon: host separator and the resolved shell
 	// directory, never a literal `:`.
 	let WindPath =
-		crate::Runtime::Shell::Environment::Path::Fn(&[WindDirectory
+		::Runtime::Shell::Environment::Path::Fn(&[WindDirectory
 			.join("node_modules")
 			.join(".bin")]);
 
@@ -32,7 +32,7 @@ pub(crate) fn Fn(
 	};
 
 	let WindStatus = std::process::Command::new(
-		crate::Runtime::Shell::Resolve::Program::Fn(),
+		::Runtime::Shell::Resolve::Program::Fn(),
 	)
 	.arg("Source/prepublishOnly.sh")
 	.current_dir(&WindDirectory)
@@ -92,6 +92,6 @@ use crate::{
 	CLI::Build::{Argument::Struct, Verb::Enum as Verb},
 	Configuration,
 	Configuration::Profile::Struct as Profile,
-	Runtime::Command::Stream,
 };
+use ::Runtime::Command::Stream;
 use self::Fn as Compile_Wind;

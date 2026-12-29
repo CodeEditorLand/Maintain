@@ -26,7 +26,7 @@ use LibraryMaintain::Build::Resolution::Profile_Descriptor::{
 };
 
 fn Root() -> std::path::PathBuf {
-	LibraryMaintain::Runtime::Root::Fn::Fn().expect("Land root")
+	Runtime::Root::Fn::Fn().expect("Land root")
 }
 
 fn Features_Of(Relative:&str) -> BTreeMap<String, Vec<String>> {

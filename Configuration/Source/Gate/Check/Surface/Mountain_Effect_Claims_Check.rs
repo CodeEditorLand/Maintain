@@ -24,7 +24,7 @@ pub fn Fn() -> Result<(), String> {
 		std::sync::atomic::AtomicU64::new(0);
 
 	let LandRoot =
-		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
+		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
 	let ID = Sequence.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
 

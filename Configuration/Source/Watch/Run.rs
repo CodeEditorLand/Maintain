@@ -29,7 +29,7 @@
 /// resolved, the Tokio runtime cannot start, the Rest `Watch --Live` verb
 /// cannot be parsed, or the watcher returns an error.
 pub fn Fn(Port:Option<u16>, Variant:Option<String>) -> Type<()> {
-	let Root = crate::Runtime::Root::Fn::Fn()?;
+	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	let From_Env = Hosted::Environment::Read::String("LiveReloadPort");
 

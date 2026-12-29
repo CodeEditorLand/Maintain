@@ -160,6 +160,6 @@ use Evidential::Record::Word::Enum::Enum as Word;
 use ::Generator::Runtime::Error::Enum;
 use ::Generator::Runtime::Error::Result::Type;
 use crate::{
-	Runtime::Report,
 	Template::{Index, Model, Registry},
 };
+use ::Runtime::Report;
