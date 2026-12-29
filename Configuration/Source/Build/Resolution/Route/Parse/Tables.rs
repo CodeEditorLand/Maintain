@@ -2,7 +2,7 @@
 
 /// Parse the Route record tables from the authored table files under
 /// `Element/Common/Configuration/Source/Domain/Route/` (`Presets.rs`,
-/// `Profiles.rs`, `Overlays.rs`), the one owner Mountain, Vine and Water
+/// `Profiles.rs`, `Overlays.rs`), the one owner Mountain and Vine
 /// re-export.
 ///
 /// # Errors
