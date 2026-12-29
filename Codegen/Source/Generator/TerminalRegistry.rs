@@ -38,32 +38,32 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen TerminalRegistry";
 
-	let mut Changed = Emit::Write::Fn(
+	let mut Changed = Emit::Write::Bytes::Fn(
 		&LandRoot.join(
 			"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
 		),
-		&RustText,
+		RustText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Fn(
+	Changed |= Emit::Write::Bytes::Fn(
 		&LandRoot
 			.join("Element/Common/TypeScript/Generated/TerminalRegistry.ts"),
-		&TypeScriptText,
+		TypeScriptText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Fn(
+	Changed |= Emit::Write::Bytes::Fn(
 		&LandRoot.join(
 			"Element/Common/TypeScript/Generated/TerminalRegistry/Constants.ts",
 		),
-		&TypeScriptConstantsText,
+		TypeScriptConstantsText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
@@ -79,27 +79,27 @@ fn Render_Rust() -> String {
 	);
 
 	for Each in Common::Terminal::Table::ShellRows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` ({}) shell family.\npub const Shell_{}:&str = {:?};\n\n",
 			Each.ID, Each.UpstreamName, Each.Symbol, Each.ID
 		);
 	}
 
 	for Each in Common::Terminal::Table::ProfileRows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` profile.\npub const Profile_{}:&str = {:?};\n\n",
 			Each.Name, Each.Symbol, Each.Name
 		);
 	}
 
 	for Each in Common::Terminal::Table::OSCRows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` ({:?} {}).\npub const OSC_{}:&str = {:?};\n\n",
 			Each.Format, Each.Protocol, Each.Ps, Each.Symbol, Each.Code
 		);
 
 		if Each.LandCode != Each.Code {
-			let _ = write!(Out, 
+			let _ = write!(Out,
 				"/// Land parser code for `{}`.\npub const OSCLand_{}:&str = {:?};\n\n",
 				Each.Symbol, Each.Symbol, Each.LandCode
 			);
@@ -107,13 +107,13 @@ fn Render_Rust() -> String {
 	}
 
 	for Each in Common::Terminal::Table::EnvironmentRows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` environment key ({:?}).\npub const Environment_{}:&str = {:?};\n\n",
 			Each.Key, Each.Kind, Each.Symbol, Each.Key
 		);
 
 		if Each.Kind == Common::Terminal::Environment::Kind::Set {
-			let _ = write!(Out, 
+			let _ = write!(Out,
 				"/// Fixed value for `{}`.\npub const EnvironmentValue_{}:&str = {:?};\n\n",
 				Each.Symbol, Each.Symbol, Each.Value
 			);
@@ -121,7 +121,7 @@ fn Render_Rust() -> String {
 	}
 
 	for Each in Common::Terminal::Table::PTYRows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` PTY backend ({:?}).\npub const PTY_{}:&str = {:?};\n\n",
 			Each.ID, Each.Status, Each.Symbol, Each.ID
 		);
@@ -129,14 +129,14 @@ fn Render_Rust() -> String {
 
 	for Each in Common::Terminal::Table::PersistenceRows {
 		if !Each.Key.is_empty() {
-			let _ = write!(Out, 
+			let _ = write!(Out,
 				"/// `{}` persistence key ({:?}).\npub const Setting_{}:&str = {:?};\n\n",
 				Each.Key, Each.Kind, Each.Symbol, Each.Key
 			);
 		}
 	}
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"/// Number of shell rows.\npub const ShellCount:usize = {};\n\n/// Number of profile rows.\npub const ProfileCount:usize = {};\n\n/// Number of default-step rows.\npub const DefaultStepCount:usize = {};\n\n/// Number of environment rows.\npub const EnvironmentCount:usize = {};\n\n/// Number of OSC rows.\npub const OSCCount:usize = {};\n\n/// Number of PTY backend rows.\npub const PTYCount:usize = {};\n\n/// Number of persistence rows.\npub const PersistenceCount:usize = {};\n",
 		Common::Terminal::Table::ShellRows.len(),
 		Common::Terminal::Table::ProfileRows.len(),
@@ -217,7 +217,7 @@ fn Push_Table(
 
 	Decoder:&str,
 ) {
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"const {Name}Values: readonly (readonly [{Tuple_Type}])[] = [\n{}\n];\n\n{Decoder}\n\nexport const {Name}: readonly {Type_Name}[] = {Name}Values.map(Decode{Type_Name});\n\n",
 		Rows.join("\n"),
 	);
@@ -447,7 +447,7 @@ export interface TerminalShellRow {
 
 "#);
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"const TerminalRegistryStrings: readonly string[] = [\n{}\n];\n\n",
 		Strings_Text,
 	);
@@ -955,7 +955,7 @@ fn Render_TypeScript_Constants() -> String {
 		.map(|Each| Each.Ps)
 		.unwrap_or(633);
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"export const TerminalOSCPrefix = \"\\x1b]\";\n\nexport const TerminalOSCBell = \"\\x07\";\n\nexport const TerminalOSCVSCodePs = {};\n\nexport const TerminalOSCVSCodePrefix = \"\\x1b]{};\";\n\n",
 		VSCodePs, VSCodePs
 	);
@@ -964,7 +964,7 @@ fn Render_TypeScript_Constants() -> String {
 
 	for Each in Common::Terminal::Table::OSCRows {
 		if Each.Protocol == Common::Terminal::OSC::Protocol::VSCode {
-			let _ = write!(Out, 
+			let _ = write!(Out,
 				"\t{:?}: {},\n",
 				Each.Action,
 				Quote(Each.LandCode)

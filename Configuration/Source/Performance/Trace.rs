@@ -68,7 +68,7 @@ pub fn Collect(
 			let Report:crate::Test::Scenario::Report::Report = serde_json::from_str(&Text)
 				.map_err(|Why| format!("{}: scenario report {}: {Why}", Row.ID, At.display()))?;
 
-			if Report.Schema != crate::Test::Scenario::Model::REPORT_SCHEMA {
+			if Report.Schema.as_str() != crate::Test::Scenario::Model::REPORT_SCHEMA {
 				return Err(format!("{}: scenario report {} has schema `{}`", Row.ID, At.display(), Report.Schema));
 			}
 
@@ -81,7 +81,7 @@ pub fn Collect(
 			let Values:Vec<u64> = Report
 				.Results
 				.iter()
-				.filter(|Each| Each.ID == Prefix || Each.ID.starts_with(&Prefixed))
+				.filter(|Each| Each.ID == Prefix || Each.ID.starts_with(Prefixed.as_str()))
 				.map(|Each| Each.Duration_Milliseconds)
 				.collect();
 

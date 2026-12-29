@@ -39,6 +39,9 @@
 //!   - `ValidationHarnessCheck`: the whole `Validate::Registry::All` registry
 //!     runs through `Validate::Run_Gated` with default options and fails only
 //!     on `Error` rows.
+//!   - `PerformanceBudgetCheck`: `Performance::Gate::Check` validates the
+//!     portable relative benchmark catalog and fails only on meaningful
+//!     regressions recorded under `Target/performance`.
 //! - `Derivation::Catalog::Validate()` and
 //!   `Derivation::Catalog::Ledger_Findings(Root)` are owned by the
 //!   `derivations` validator (the single catalog/ledger/certificate/matrix

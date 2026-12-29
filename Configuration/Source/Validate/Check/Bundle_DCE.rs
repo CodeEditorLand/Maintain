@@ -40,7 +40,7 @@ use crate::Validate::{
 };
 
 /// Built output directories, relative to the repository root.
-const Default_Directories:&[&str] =
+pub const Default_Directories:&[&str] =
 	&["Element/Sky/Target/Static", "Element/Rest/Target/Static"];
 
 /// Markers that should be folded out of a product client bundle.

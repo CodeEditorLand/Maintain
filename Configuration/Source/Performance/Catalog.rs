@@ -11,8 +11,8 @@
 //! - `Plan_JSON()`: deterministic machine-readable catalog projection for
 //!   `Maintain Performance --Plan --JSON`.
 //! - `MUST` keep generated/bundle size rows pointing at the size owner's typed
-//!   `Hosted::Stage::Budget::Report` samples (`size.generated`, `size.bundle`)
-//!   instead of maintaining a second size inventory.
+//!   `Ownership::Size::Model::Report` entries instead of maintaining a second
+//!   size inventory.
 //!
 //! ## Limits
 //!
@@ -201,9 +201,9 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Unit:"bytes",
 
-			Regression_Basis_Points:1_000,
+			Regression_Basis_Points:500,
 
-			Improvement_Basis_Points:1_000,
+			Improvement_Basis_Points:500,
 
 			Minimum_Samples:1,
 
@@ -288,9 +288,9 @@ pub fn Validate() -> Vec<String> {
 		}
 	}
 
-	for Dimension in Dimension::All() {
-		if !Rows().iter().any(|Each| Each.Dimension == Dimension) {
-			Findings.push(format!("dimension `{}` has no benchmark row", Dimension.As_Str()));
+	for Each_Dimension in Dimension::All() {
+		if !Rows().iter().any(|Each| Each.Dimension == Each_Dimension) {
+			Findings.push(format!("dimension `{}` has no benchmark row", Each_Dimension.As_Str()));
 		}
 	}
 

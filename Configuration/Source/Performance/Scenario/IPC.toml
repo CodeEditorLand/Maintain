@@ -1,0 +1,59 @@
+# Performance benchmark: IPC round-trip latency.
+#
+# Attach-only repeated DebugREPL requests through the existing scenario runner;
+# the `ipc-round-trip-*` step durations are extracted by:
+#   Maintain Performance --Sample ipc.round-trip=Target/performance/ipc.json
+#   Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/IPC.toml --Output Target/performance/ipc.json
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "performance-ipc"
+Title = "IPC round-trip latency benchmark"
+Adapter = "runtime-probe"
+Description = "Prime the DebugREPL connection and measure repeated `ipc-round-trip-*` request durations for the `ipc.round-trip` relative budget."
+
+[Metadata]
+lane = "performance"
+mode = "attach"
+post_hold_command = "Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/IPC.toml --Output Target/performance/ipc.json"
+
+[[Steps]]
+ID = "ipc-warmup"
+Area = "ipc"
+Title = "Prime the DebugREPL connection before measuring"
+Action = "repl-request"
+Arguments = { payload = "state", timeout_ms = "10000" }
+
+[[Steps]]
+ID = "ipc-round-trip-1"
+Area = "ipc"
+Title = "IPC round-trip sample 1"
+Action = "repl-request"
+Arguments = { payload = "state", timeout_ms = "10000" }
+
+[[Steps]]
+ID = "ipc-round-trip-2"
+Area = "ipc"
+Title = "IPC round-trip sample 2"
+Action = "repl-request"
+Arguments = { payload = "state", timeout_ms = "10000" }
+
+[[Steps]]
+ID = "ipc-round-trip-3"
+Area = "ipc"
+Title = "IPC round-trip sample 3"
+Action = "repl-request"
+Arguments = { payload = "state", timeout_ms = "10000" }
+
+[[Steps]]
+ID = "ipc-round-trip-4"
+Area = "ipc"
+Title = "IPC round-trip sample 4"
+Action = "repl-request"
+Arguments = { payload = "state", timeout_ms = "10000" }
+
+[[Steps]]
+ID = "ipc-round-trip-5"
+Area = "ipc"
+Title = "IPC round-trip sample 5"
+Action = "repl-request"
+Arguments = { payload = "state", timeout_ms = "10000" }

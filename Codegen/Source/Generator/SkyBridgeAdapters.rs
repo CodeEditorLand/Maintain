@@ -203,9 +203,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			&Rendered,
 		)?;
 
-		let Emitted = ::Generator::Codegen::Engine::Emit::Write::Fn(
+		let Emitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 			&At,
-			&Text,
+			Text.into_bytes(),
 			Constants::Producer,
 			DryRun,
 			None,
@@ -769,14 +769,14 @@ fn Render_Family(
 	let Channel_Lines:Vec<String> =
 		Channels.iter().map(|Row| Render_Channel(Row, "\t")).collect();
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"export const Sky{Family}Channels: readonly SkyBridgeChannelRow[] = [\n{}\n];\n\n",
 
 		Channel_Lines.join(",\n"),
 	);
 
 	// --- owner/origin guard ----------------------------------------------
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"export const Sky{Family}NativeYieldToStock: boolean = {Native_Yield_To_Stock};\n\n\
 export const Sky{Family}ShouldProject = (Owner: string, NativeExtensionHostOwns: boolean): boolean => {{\n\
 \tif (NativeExtensionHostOwns && Sky{Family}NativeYieldToStock) {{\n\
@@ -787,7 +787,7 @@ export const Sky{Family}ShouldProject = (Owner: string, NativeExtensionHostOwns:
 }};\n\n"
 	);
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"export const Sky{Family}StockOwnsExtHost: boolean = {Stock_Owns};\n\n\
 export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}StockOwnsExtHost && IsNativeExtensionHostRPC();\n\n"
 	);
@@ -856,7 +856,7 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 			));
 		}
 
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"export type SkyLanguageFeatureRegistryKey = {};\n\n\
 export interface SkyLanguageFeatureProviderRow {{\n\
 \treadonly RegistryKey: SkyLanguageFeatureRegistryKey;\n\
@@ -958,7 +958,7 @@ export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProvider
 
 	Properties.push(format!("\tShouldProject: Sky{Family}ShouldProject"));
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"export const Sky{Family}Adapter = {{\n{}\n}} as const;\n\n",
 		Properties.join(",\n"),
 	);
@@ -1123,11 +1123,11 @@ export interface SkyBridgeAdaptersProvenanceRecord {\n\
 }\n\n",
 	);
 
-	let _ = write!(Shared, 
+	let _ = write!(Shared,
 		"export const SkyBridgeProviderMintedOwnerPrefix: string | null = {Provider_Minted_Prefix};\n\n"
 	);
 
-	let _ = write!(Shared, 
+	let _ = write!(Shared,
 		"export const SkyBridgeAdaptersProvenance: SkyBridgeAdaptersProvenanceRecord = {{\n\
 \t\"Schema\": {},\n\
 \t\"Producer\": {},\n\
@@ -1301,7 +1301,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 		"import type { SkyBridgeMethodRow } from \"./Shared.js\";\n\n",
 	);
 
-	let _ = write!(Rows_Module, 
+	let _ = write!(Rows_Module,
 		"const SkyBridgeMethodStrings: readonly string[] = [\n{}\n];\n\n",
 		Pool_Lines.join("\n"),
 	);
@@ -1323,7 +1323,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 ];\n\n",
 	);
 
-	let _ = write!(Rows_Module, 
+	let _ = write!(Rows_Module,
 		"const SkyBridgeMethodRowValues: readonly SkyBridgeMethodRowValues[] = [\n{}\n];\n\n",
 		Row_Values.join("\n"),
 	);
@@ -1408,7 +1408,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 			Shared_Imports.push("type SkyBridgeParameter".to_string());
 		}
 
-		let _ = write!(Family_Module, 
+		let _ = write!(Family_Module,
 			"import {{ {} }} from \"./Shared.js\";\n\n",
 			Shared_Imports.join(", "),
 		);
@@ -1434,7 +1434,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 	// --- compatibility barrel --------------------------------------------
 	let mut Barrel = String::new();
 
-	let _ = write!(Barrel, 
+	let _ = write!(Barrel,
 		"// Run: {}\n\
 // Check: {} --Check\n\
 //\n\
@@ -1479,7 +1479,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 	Barrel.push_str("export * from \"./SkyBridgeAdapters/MethodRows.js\";\n\n");
 
 	for Family in Constants::Family_Order {
-		let _ = write!(Barrel, 
+		let _ = write!(Barrel,
 			"export * from \"./SkyBridgeAdapters/{Family}.js\";\n\n"
 		);
 	}

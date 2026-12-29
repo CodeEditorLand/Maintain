@@ -12,16 +12,21 @@
 //!   declared for it).
 //! - `Fn(Root) -> Result<(), String>`: fail with every finding rendered in
 //!   deterministic order; pass when every remaining finding is accepted by the
-//!   shrink-only `Ratchet` baseline, and block every new finding.
+//!   shrink-only `Ratchet` baseline, and block every new finding. Also runs the
+//!   `Ownership::Size` relative size budget gate over the same derived map, so
+//!   a missing baseline, unexplained size regression or invalid allowance
+//!   fails the ownership gate and `Ownership --Check`.
 //! - `Findings(Root) -> Result<Vec<Finding>, String>`: the typed finding list
 //!   from the typed generation-ledger view (`Registry::Ledger::Fn()`).
 //! - `Findings_From(Root, &Ledger)`: the typed finding list over an explicit
 //!   ledger view.
 //! - `Blocking(Root) -> Result<Vec<Finding>, String>`: findings outside the
 //!   legacy ratchet; only these fail the gate.
-//! - `Validate(Options) -> Report`: adapter for `Validate::Registry::All`.
-//! - `Fn_From`, `Blocking_From` and `Validate_From`: the same over an explicit
-//!   ledger view.
+//! - `Validate(Options) -> Report`: adapter for `Validate::Registry::All`;
+//!   appends the `Ownership::Size` validator rows (baseline/findings/shrink/pass).
+//! - `Fn_From`, `Blocking_From` and `Validate_From`: the ownership-only seams
+//!   over an explicit ledger view used by fixture tests; public `Fn`/`Validate`
+//!   add the size budget gate.
 //! - `MUST` never stop at the first finding and never write.
 //!
 //! ## Limits
@@ -226,10 +231,17 @@ pub fn Blocking_From(
 		.collect())
 }
 
-/// Fail with every new ownership finding; accepted legacy findings stay
-/// visible in `Findings`/`Validate` as ratcheted warnings.
+/// Fail with every new ownership finding and every size budget failure;
+/// accepted legacy findings stay visible in `Findings`/`Validate` as
+/// ratcheted warnings.
 pub fn Fn(Root:&Path) -> Result<(), String> {
-	Fn_From(Root, &crate::Registry::Ledger::Fn())
+	let Ledger = crate::Registry::Ledger::Fn();
+
+	let Map = super::Collect::Build_From(Root, &Ledger)?;
+
+	Ownership_Failure(&Blocking_Of(&Map))?;
+
+	super::Size::Check::Fn_From_Map(Root, &Map)
 }
 
 /// Fail with every new ownership finding over an explicit ledger view.
@@ -238,8 +250,71 @@ pub fn Fn_From(
 
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<(), String> {
-	let Findings = Blocking_From(Root, Ledger)?;
+	let Map = super::Collect::Build_From(Root, Ledger)?;
 
+	Ownership_Failure(&Blocking_Of(&Map))
+}
+
+/// Run the ownership and size budget validators and map every failure to a
+/// report error.
+pub fn Validate(
+	Options:&crate::Validate::Options::Struct,
+) -> crate::Validate::Report::Report {
+	let Ledger = crate::Registry::Ledger::Fn();
+
+	let Root = Options.Root_Path();
+
+	let mut Report = crate::Validate::Report::Report::New("ownership");
+
+	match super::Collect::Build_From(&Root, &Ledger) {
+		Err(Error) => Report.Error("build ownership map", &Error),
+
+		Ok(Map) => {
+			Append_Ownership_Validation(&mut Report, &Map);
+
+			match super::Size::Collect::Report_From_Map(&Root, &Map) {
+				Err(Error) => {
+					Report.Error("measure artifact sizes", &Error)
+				},
+
+				Ok(Size) => {
+					super::Size::Check::Append_Validation(&mut Report, &Size)
+				},
+			}
+		},
+	}
+
+	Report
+}
+
+/// Run the ownership validator over an explicit ledger view.
+pub fn Validate_From(
+	Options:&crate::Validate::Options::Struct,
+
+	Ledger:&crate::Registry::Ledger::Struct,
+) -> crate::Validate::Report::Report {
+	let Root = Options.Root_Path();
+
+	let mut Report = crate::Validate::Report::Report::New("ownership");
+
+	match super::Collect::Build_From(&Root, Ledger) {
+		Err(Error) => Report.Error("build ownership map", &Error),
+
+		Ok(Map) => Append_Ownership_Validation(&mut Report, &Map),
+	}
+
+	Report
+}
+
+fn Blocking_Of(Map:&super::Model::Map) -> Vec<super::Model::Finding> {
+	Map.Findings
+		.iter()
+		.filter(|Each| !super::Ratchet::Accepts_Finding(*Each))
+		.cloned()
+		.collect()
+}
+
+fn Ownership_Failure(Findings:&[super::Model::Finding]) -> Result<(), String> {
 	if Findings.is_empty() {
 		return Ok(());
 	}
@@ -257,89 +332,66 @@ pub fn Fn_From(
 	Err(Lines.join("\n"))
 }
 
-/// Run the ownership validator and map every finding to a report error.
-pub fn Validate(
-	Options:&crate::Validate::Options::Struct,
-) -> crate::Validate::Report::Report {
-	Validate_From(Options, &crate::Registry::Ledger::Fn())
-}
+fn Append_Ownership_Validation(
+	Report:&mut crate::Validate::Report::Report,
 
-/// Run the ownership validator over an explicit ledger view.
-pub fn Validate_From(
-	Options:&crate::Validate::Options::Struct,
+	Map:&super::Model::Map,
+) {
+	let Blocking:Vec<&super::Model::Finding> = Map
+		.Findings
+		.iter()
+		.filter(|Each| !super::Ratchet::Accepts_Finding(*Each))
+		.collect();
 
-	Ledger:&crate::Registry::Ledger::Struct,
-) -> crate::Validate::Report::Report {
-	let Root = Options.Root_Path();
+	let Ratcheted = Map.Findings.len() - Blocking.len();
 
-	let mut Report = crate::Validate::Report::Report::New("ownership");
-
-	match super::Collect::Build_From(&Root, Ledger) {
-		Err(Error) => Report.Error("build ownership map", &Error),
-
-		Ok(Map) => {
-			let Blocking:Vec<&super::Model::Finding> = Map
-				.Findings
-				.iter()
-				.filter(|Each| !super::Ratchet::Accepts_Finding(*Each))
-				.collect();
-
-			let Ratcheted = Map.Findings.len() - Blocking.len();
-
-			for Finding in &Map.Findings {
-				if super::Ratchet::Accepts_Finding(Finding) {
-					Report.Warn(
-						&format!(
-							"ownership {} [{}] (ratcheted legacy)",
-							Finding.Path, Finding.Kind
-						),
-						&format!(
-							"producer={} consumer={}: {}",
-							Finding.Producer, Finding.Consumer, Finding.Detail
-						),
-					);
-				}
-			}
-
-			if Blocking.is_empty() {
-				Report.Pass(
-					"every new generated artifact has an owner/producer and \
-					 declared consumers; legacy findings are ratcheted",
-					&format!(
-						"artifacts={} producers={} checked-in={} build-only={} \
-						 runtime-redb={} ratcheted-findings={Ratcheted}",
-						Map.Artifacts.len(),
-						Map.Producers.len(),
-						Map.Storage_Count(super::Contract::Storage_CheckedIn),
-						Map.Storage_Count(super::Contract::Storage_BuildOnly),
-						Map.Storage_Count(super::Contract::Storage_RuntimeRedb),
-					),
-				);
-			} else {
-				for Finding in &Blocking {
-					let Finding = *Finding;
-
-					Report.Error(
-						&format!(
-							"ownership {} [{}]",
-							Finding.Path, Finding.Kind
-						),
-						&format!(
-							"producer={} consumer={}: {}",
-							Finding.Producer, Finding.Consumer, Finding.Detail
-						),
-					);
-				}
-
-				Report.Info(
-					"regenerate the ownership map after intentional changes",
-					super::Contract::Regen_Command,
-				);
-			}
-		},
+	for Finding in &Map.Findings {
+		if super::Ratchet::Accepts_Finding(Finding) {
+			Report.Warn(
+				&format!(
+					"ownership {} [{}] (ratcheted legacy)",
+					Finding.Path, Finding.Kind
+				),
+				&format!(
+					"producer={} consumer={}: {}",
+					Finding.Producer, Finding.Consumer, Finding.Detail
+				),
+			);
+		}
 	}
 
-	Report
+	if Blocking.is_empty() {
+		Report.Pass(
+			"every new generated artifact has an owner/producer and \
+			 declared consumers; legacy findings are ratcheted",
+			&format!(
+				"artifacts={} producers={} checked-in={} build-only={} \
+				 runtime-redb={} ratcheted-findings={Ratcheted}",
+				Map.Artifacts.len(),
+				Map.Producers.len(),
+				Map.Storage_Count(super::Contract::Storage_CheckedIn),
+				Map.Storage_Count(super::Contract::Storage_BuildOnly),
+				Map.Storage_Count(super::Contract::Storage_RuntimeRedb),
+			),
+		);
+	} else {
+		for Finding in &Blocking {
+			let Finding = *Finding;
+
+			Report.Error(
+				&format!("ownership {} [{}]", Finding.Path, Finding.Kind),
+				&format!(
+					"producer={} consumer={}: {}",
+					Finding.Producer, Finding.Consumer, Finding.Detail
+				),
+			);
+		}
+
+		Report.Info(
+			"regenerate the ownership map after intentional changes",
+			super::Contract::Regen_Command,
+		);
+	}
 }
 
 fn Output_Covers(Outputs:&[String], Literal:&str) -> bool {

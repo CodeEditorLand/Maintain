@@ -93,25 +93,25 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let DispatchTsPath = LandRoot
 		.join("Element/Wind/Source/Transport/Generated/DispatchGraph.ts");
 
-	let RustEmit = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let RustEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&RustPath,
-		&Rust,
+		Rust.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let DispatchRustEmit = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let DispatchRustEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&DispatchRustPath,
-		&DispatchRust,
+		DispatchRust.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let DispatchTsEmit = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let DispatchTsEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&DispatchTsPath,
-		&DispatchTs,
+		DispatchTs.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,

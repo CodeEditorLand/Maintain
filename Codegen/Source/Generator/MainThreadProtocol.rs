@@ -120,9 +120,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&Rendered,
 	)?;
 
-	let Emitted = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let Emitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&LandRoot.join(Constants::Target),
-		&Text,
+		Text.into_bytes(),
 		Constants::Producer,
 		DryRun,
 		None,

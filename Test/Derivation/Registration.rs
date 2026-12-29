@@ -318,6 +318,13 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 		"WorkspaceTopologyCheck gate row with Needs_Root"
 	);
 
+	assert!(
+		Gates
+			.iter()
+			.any(|Each| Each.Name == "PerformanceBudgetCheck" && Each.Needs_Root),
+		"PerformanceBudgetCheck gate row with Needs_Root"
+	);
+
 	for Gate in Gates {
 		assert!(!Gate.Name.is_empty(), "derivation gate with empty name");
 

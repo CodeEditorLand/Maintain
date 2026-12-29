@@ -1,0 +1,24 @@
+# Performance benchmark: packaged startup latency.
+#
+# Launches the packaged Mountain app through the existing scenario runner and
+# records the `startup` step duration; extract it with:
+#   Maintain Performance --Sample startup.packaged=Target/performance/startup.json
+#   Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/Startup.toml --Scenario-Argument package_directory=<pkg> --Output Target/performance/startup.json
+
+Schema = "land.scenario-runner.scenario/1"
+ID = "performance-startup"
+Title = "Packaged startup latency benchmark"
+Adapter = "packaged-tauri-cdp"
+Description = "Launch the packaged Mountain app and measure the `startup` step duration for the `startup.packaged` relative budget."
+
+[Metadata]
+lane = "performance"
+mode = "packaged"
+post_hold_command = "Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/Startup.toml --Scenario-Argument package_directory=<pkg> --Output Target/performance/startup.json"
+
+[[Steps]]
+ID = "startup"
+Area = "startup"
+Title = "Launch packaged Mountain and wait for DebugREPL and CDP readiness"
+Action = "packaged-launch"
+Arguments = { name = "packaged-mountain" }

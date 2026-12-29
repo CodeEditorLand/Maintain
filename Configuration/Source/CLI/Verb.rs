@@ -1123,13 +1123,18 @@ pub enum Enum {
 		Check:bool,
 	},
 
-	/// Derive or check the generated artifact ownership map.
+	/// Derive or check the generated artifact ownership map and size budgets.
 	#[command(name = "Ownership")]
 	Ownership {
-		/// Fail when the committed ownership map or its projections differ;
-		/// write nothing.
+		/// Fail when the committed ownership map or its projections differ or
+		/// when the size budget gate fails; write nothing.
 		#[arg(long = "Check", alias = "check")]
 		Check:bool,
+
+		/// Accept the current measured artifact/bundle/package/database/cache
+		/// sizes as the new relative size-budget baseline.
+		#[arg(long = "AcceptSizeBaseline", alias = "accept-size-baseline")]
+		AcceptSizeBaseline:bool,
 	},
 
 	/// Derive or check the typed workspace topology projections and owned

@@ -50,32 +50,32 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen ValueConverters";
 
-	let mut Changed = Emit::Write::Fn(
+	let mut Changed = Emit::Write::Bytes::Fn(
 		&LandRoot.join(
 			"Element/Common/Configuration/Source/Generated/ValueConverters.rs",
 		),
-		&RustText,
+		RustText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Fn(
+	Changed |= Emit::Write::Bytes::Fn(
 		&LandRoot
 			.join("Element/Common/TypeScript/Generated/ValueConverters.ts"),
-		&TypeScriptText,
+		TypeScriptText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Fn(
+	Changed |= Emit::Write::Bytes::Fn(
 		&LandRoot.join(
 			"Element/Common/TypeScript/Generated/ValueConverters/Shared.ts",
 		),
-		&TypeScriptSharedText,
+		TypeScriptSharedText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
@@ -83,12 +83,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	.Changed;
 
 	for Row in Rows {
-		Changed |= Emit::Write::Fn(
+		Changed |= Emit::Write::Bytes::Fn(
 			&LandRoot.join(format!(
 				"Element/Common/TypeScript/Generated/ValueConverters/{}.ts",
 				Row.Family
 			)),
-			&Render_TypeScript_Family(Row, Rows),
+			Render_TypeScript_Family(Row, Rows).into_bytes(),
 			Producer,
 			DryRun,
 			None,
@@ -419,14 +419,14 @@ fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 	for Row in Rows.iter().filter(|Each| Each.Rust) {
 		let DTO = DTO_Path(Row);
 
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// Convert one extHost `{}` wire value into `{}`.\npub fn {}_FromWire(Value:&Value) -> Option<{}> {{\n\tSome({} {{\n",
 
 			Row.Family, DTO, Row.Family, DTO, DTO
 		);
 
 		for Field in Row.Fields {
-			let _ = write!(Out, 
+			let _ = write!(Out,
 				"\t\t{}:{},\n",
 				Field.DTO,
 				Rust_From_Expr(Field)
@@ -439,7 +439,7 @@ fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 
 		Out.push_str("\t})\n}\n\n");
 
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// Convert one `{}` DTO into the extHost `{}` wire value.\npub fn {}_ToWire(From:&{}) -> Value {{\n\tlet mut Out = Map::new();\n\n",
 
 			DTO, Row.Family, Row.Family, DTO
@@ -452,7 +452,7 @@ fn Render_Rust(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 		Out.push_str("\tValue::Object(Out)\n}\n\n");
 	}
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"/// Number of generated wire converter families.\npub const Count:usize = {};\n\n",
 
 		Rows.iter().filter(|Each| Each.Rust).count()
@@ -652,7 +652,7 @@ fn Render_TypeScript_Family(
 ) -> String {
 	let mut Body = String::new();
 
-	let _ = write!(Body, 
+	let _ = write!(Body,
 		"export const {}FromUpstream = (Value: any): any | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: any = {{}};\n\n",
 		Row.Family
 	);
@@ -671,7 +671,7 @@ fn Render_TypeScript_Family(
 
 	Body.push_str("\treturn Out;\n};\n\n");
 
-	let _ = write!(Body, 
+	let _ = write!(Body,
 		"export const {}ToUpstream = (Value: any): any | undefined => {{\n\tif (Value === null || Value === undefined || typeof Value !== \"object\") return undefined;\n\n\tconst Out: any = {{}};\n\n",
 		Row.Family
 	);
@@ -706,7 +706,7 @@ fn Render_TypeScript_Family(
 		.collect();
 
 	if !Used_Helpers.is_empty() {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"import {{ {} }} from \"./Shared.js\";\n\n",
 			Used_Helpers.join(", ")
 		);
@@ -728,7 +728,7 @@ fn Render_TypeScript_Family(
 		}
 
 		if !Names.is_empty() {
-			let _ = write!(Out, 
+			let _ = write!(Out,
 				"import {{ {} }} from \"./{}.js\";\n\n",
 				Names.join(", "),
 				Other.Family
@@ -748,7 +748,7 @@ fn Render_TypeScript(Rows:&[Common::Value::Converter::Row::Struct]) -> String {
 	);
 
 	for Row in Rows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"export * from \"./ValueConverters/{}.js\";\n\n",
 			Row.Family
 		);

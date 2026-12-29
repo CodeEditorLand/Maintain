@@ -19,27 +19,27 @@ pub fn Fn(
 
 	let Producer = super::Constants::Producer::Const;
 
-	let mut Changed = Emit::Write::Fn(
+	let mut Changed = Emit::Write::Bytes::Fn(
 		&LandRoot.join(super::Constants::Destination::Rust),
-		&::Identity::BuildInfo::Render::Rust::Fn(&Info),
+		::Identity::BuildInfo::Render::Rust::Fn(&Info).into_bytes(),
 		Producer,
 		DryRun,
 		None,
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Fn(
+	Changed |= Emit::Write::Bytes::Fn(
 		&LandRoot.join(super::Constants::Destination::TypeScript),
-		&::Identity::BuildInfo::Render::TypeScript::Fn(&Info),
+		::Identity::BuildInfo::Render::TypeScript::Fn(&Info).into_bytes(),
 		Producer,
 		DryRun,
 		None,
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Fn(
+	Changed |= Emit::Write::Bytes::Fn(
 		&LandRoot.join(super::Constants::Destination::Docs),
-		&::Identity::BuildInfo::Render::Docs::Fn(&Info),
+		::Identity::BuildInfo::Render::Docs::Fn(&Info).into_bytes(),
 		Producer,
 		DryRun,
 		None,
@@ -73,9 +73,9 @@ fn Write_Tauri(
 		return Ok(false);
 	}
 
-	let Emitted = Emit::Write::Fn(
+	let Emitted = Emit::Write::Bytes::Fn(
 		&At,
-		&Next,
+		Next.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,

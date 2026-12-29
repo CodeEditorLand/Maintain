@@ -53,73 +53,73 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let StubPlan = Stub::Fn::Fn(LandRoot)?;
 
-	let HandlerEmit = Emit::Write::Fn(
+	let HandlerEmit = Emit::Write::Bytes::Fn(
 		&HandlerPlan.Path,
-		&HandlerPlan.Text,
+		HandlerPlan.Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let SkyChannelEmit = Emit::Write::Fn(
+	let SkyChannelEmit = Emit::Write::Bytes::Fn(
 		&SkyChannelOutput.Plan.Path,
-		&SkyChannelOutput.Plan.Text,
+		SkyChannelOutput.Plan.Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let SkyEventEmit = Emit::Write::Fn(
+	let SkyEventEmit = Emit::Write::Bytes::Fn(
 		&SkyEventPlan.Path,
-		&SkyEventPlan.Text,
+		SkyEventPlan.Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let ChannelEmit = Emit::Write::Fn(
+	let ChannelEmit = Emit::Write::Bytes::Fn(
 		&ChannelPlan.Path,
-		&ChannelPlan.Text,
+		ChannelPlan.Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let ChannelEventEmit = Emit::Write::Fn(
+	let ChannelEventEmit = Emit::Write::Bytes::Fn(
 		&ChannelEventPlan.Path,
-		&ChannelEventPlan.Text,
+		ChannelEventPlan.Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let RouteEmit = Emit::Write::Fn(
+	let RouteEmit = Emit::Write::Bytes::Fn(
 		&RoutePlan.Path,
-		&RoutePlan.Text,
+		RoutePlan.Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let DefineEmit = Emit::Write::Fn(
+	let DefineEmit = Emit::Write::Bytes::Fn(
 		&DefinePlan.Path,
-		&DefinePlan.Text,
+		DefinePlan.Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let DiscardEmit = Emit::Write::Fn(
+	let DiscardEmit = Emit::Write::Bytes::Fn(
 		&DiscardPlan.Path,
-		&DiscardPlan.Text,
+		DiscardPlan.Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let StubEmit = Emit::Write::Fn(
+	let StubEmit = Emit::Write::Bytes::Fn(
 		&StubPlan.Path,
-		&StubPlan.Text,
+		StubPlan.Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,

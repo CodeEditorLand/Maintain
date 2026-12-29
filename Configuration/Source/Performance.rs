@@ -9,7 +9,8 @@
 //! - `Trace`: extracts benchmark samples from existing owners only —
 //!   `Hosted::Stage` trace JSONL, `Test::Scenario::Report` reports,
 //!   `Test::Scenario::Log::Segment` extension-host logs, Mountain startup log
-//!   lines and the typed size report owned by the size-budget task.
+//!   lines and the typed `Ownership::Size::Model::Report` owned by the
+//!   size-budget task.
 //! - `Evaluate`: compares baseline and measured samples through
 //!   `Hosted::Stage::Budget::Policy` and reports meaningful regressions only
 //!   (relative ratios, never host-specific absolute ceilings).
@@ -30,8 +31,9 @@
 //! - Measurement is deferred under the build hold; `Command` only consumes
 //!   traces/reports produced by existing owners.
 //! - Generated/bundle size measurement and baselines remain owned by task-103;
-//!   this module ingests their typed `Hosted::Stage::Budget::Report` samples
-//!   (`size.generated`, `size.bundle`) rather than maintaining a size table.
+//!   this module sums their typed `Ownership::Size::Model::Report` categories
+//!   (`generated-rust`/`generated-typescript`/`manifest`, `bundle`/`package`)
+//!   rather than maintaining a size table.
 //! - Ratios compare same-benchmark baseline and measured samples; a missing
 //!   baseline or too few samples is `Incomparable`, never a regression.
 

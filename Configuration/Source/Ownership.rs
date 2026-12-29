@@ -19,6 +19,12 @@
 //! - `Ratchet`: shrink-only typed baseline of accepted legacy findings;
 //!   `Check::Fn` and `Check::Validate` block only findings outside it while
 //!   keeping every accepted finding visible as a warning.
+//! - `Size`: relative size budgets for generated Rust/TS tables, manifests,
+//!   bundles, packages, databases and shared cache outputs; derived from this
+//!   map plus existing bundle/package/cache owners, evaluated against a typed
+//!   ratchet baseline (`SizeBaseline.rs`) accepted only by
+//!   `Ownership --AcceptSizeBaseline`, with authored relative allowances.
+//!   `Check::Fn`/`Check::Validate` include its gate rows.
 //! - `Domain`: `Hosted::Derivation::Domain` adapter (`Maintain.Ownership`).
 //!
 //! ## Limits
@@ -44,6 +50,8 @@ pub mod Model;
 pub mod Ratchet;
 
 pub mod Render;
+
+pub mod Size;
 
 #[cfg(test)]
 mod Tests;

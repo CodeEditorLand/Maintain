@@ -256,6 +256,9 @@ const SCENARIO_PARSE_TESTS:&[Test_Reference] = &[
 const OWNERSHIP_TESTS:&str =
 	"Element/Maintain/Configuration/Source/Ownership/Tests.rs";
 
+const SIZE_BUDGET_TESTS:&str =
+	"Element/Maintain/Configuration/Source/Ownership/Size/Tests.rs";
+
 const VALIDATE_TESTS:&str = "Element/Maintain/Test/Validate.rs";
 
 const PROVENANCE_TESTS:&str = "Element/Maintain/Test/Provenance.rs";
@@ -462,6 +465,51 @@ pub fn Rows() -> &'static [Row] {
 			Negative_Controls:&[Unit_Control(
 				"Element/Maintain/Configuration/Source/Ownership/Tests.rs#Check_Refuses_Artifact_Without_Producer",
 			)],
+		},
+		Row {
+			ID:"ownership.size-budget",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"Generated Rust/TS tables, manifests, bundles, packages, databases and shared cache outputs stay within portable relative size ratchets; growth above tolerance requires an explicit relative allowance or baseline acceptance.",
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Size/Contract.rs",
+
+			Structural_Gates:&[Validator("ownership")],
+
+			Unit_Tests:&[
+				Test(
+					SIZE_BUDGET_TESTS,
+					"Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance",
+				),
+				Test(
+					SIZE_BUDGET_TESTS,
+					"Baseline_Rejects_Tampered_Digest_And_Unknown_Category",
+				),
+				Test(
+					SIZE_BUDGET_TESTS,
+					"Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache",
+				),
+				Test(
+					SIZE_BUDGET_TESTS,
+					"Allowance_Rejects_Missing_Reason_Invalid_Expiry_And_Expired_Rows",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Ownership/Size/Tests.rs#Evaluate_Flags_Unexplained_Growth_And_Accepts_Explained_Allowance",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Ownership/Size/Tests.rs#Baseline_Rejects_Tampered_Digest_And_Unknown_Category",
+				),
+			],
 		},
 		Row {
 			ID:"ownership.build-order",

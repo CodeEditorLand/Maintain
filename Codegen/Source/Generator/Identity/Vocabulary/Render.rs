@@ -288,7 +288,7 @@ pub fn ContextKey_Rust(Input:&Facts::Categories) -> String {
 		"//! # ContextKey: generated shared context-key catalog for pinned upstream VS Code\n//!\n//! One sorted table of every context key declared by pinned upstream VS Code\n//! (`new RawContextKey('id', ...)`), projected from `Target/Knowledge.redb`\n//! `Upstream.ContributionContextKey` rows by `Maintain Codegen Identity`.\n//! Do not edit by hand.\n//!\n//! ## Contract\n//!\n//! - `CONTEXT_KEYS`: every declared context key id, sorted by exact string.\n//! - `Contains`: whether pinned upstream VS Code declares the context key id.\n\n",
 	);
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"/// Number of context keys declared by pinned upstream VS Code.\npub const CONTEXT_KEY_COUNT:usize = {};\n\n/// Every declared context key id, sorted by exact string.\npub const CONTEXT_KEYS:&[&str] = &[\n",
 		Keys.len()
 	);
@@ -313,7 +313,7 @@ pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
 		"/**\n * # ContextKey: generated shared context-key catalog for pinned upstream VS Code\n *\n * One sorted table of every context key declared by pinned upstream VS Code\n * (`new RawContextKey('id', ...)`), projected from `Target/Knowledge.redb`\n * `Upstream.ContributionContextKey` rows by `Maintain Codegen Identity`.\n * Do not edit by hand.\n */\n\n",
 	);
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"export const ContextKeyCount = {} as const;\n\n",
 		Keys.len()
 	);
@@ -321,7 +321,7 @@ pub fn ContextKey_TypeScript(Input:&Facts::Categories) -> String {
 	Out.push_str("export const ContextKeys: readonly string[] = [\n");
 
 	for Raw in &Keys {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"\t{},\n",
 			serde_json::to_string(Raw).unwrap_or_else(|_| String::from("\"\""))
 		);
@@ -339,7 +339,7 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	Out.push_str("/// One store-backed identifier vocabulary whose rows live in redb.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum Vocabulary {\n");
 
 	for Each in &Stored {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"\t/// `{}`: {} identifiers.\n\t{},\n",
 			Each.Type_Name, Each.Label, Each.Type_Name
 		);
@@ -354,7 +354,7 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	Out.push_str("\t];\n\n\t/// The vocabulary's stable name and redb row-key prefix.\n\tpub const fn Name(self) -> &'static str {\n\t\tmatch self {\n");
 
 	for Each in &Stored {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"\t\t\tVocabulary::{} => \"{}\",\n",
 			Each.Type_Name, Each.Type_Name
 		);
@@ -363,7 +363,7 @@ fn Rust_Vocabulary(Out:&mut String, Input:&Facts::Categories) {
 	Out.push_str("\t\t}\n\t}\n\n\t/// The vocabulary's human-readable label.\n\tpub const fn Label(self) -> &'static str {\n\t\tmatch self {\n");
 
 	for Each in &Stored {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"\t\t\tVocabulary::{} => \"{}\",\n",
 			Each.Type_Name, Each.Label
 		);
@@ -378,7 +378,7 @@ fn Rust_Section(Out:&mut String, Each:&Category<'_>) {
 
 	let Label = Each.Label;
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"/// One typed {Label} identifier from the generated vocabulary.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]\npub enum {Type_Name} {{\n"
 	);
 

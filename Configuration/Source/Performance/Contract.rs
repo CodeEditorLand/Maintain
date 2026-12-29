@@ -54,6 +54,23 @@ pub const Incremental_Build_Trace_Command:&str =
 pub const Scenario_Report_Command:&str =
 	"Maintain Test --Scenario <benchmark-scenario.toml> --Scenario-Argument package_directory=<pkg> --Output Target/performance/scenario.json";
 
+/// Exact packaged startup benchmark command (existing scenario runner owner).
+pub const Startup_Command:&str =
+	"Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/Startup.toml --Scenario-Argument package_directory=<pkg> --Output Target/performance/startup.json";
+
+/// Exact attach-only IPC round-trip benchmark command (existing scenario runner
+/// owner).
+pub const IPC_Command:&str =
+	"Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/IPC.toml --Output Target/performance/ipc.json";
+
+/// Exact sample-record commands for every benchmark dimension; paths under
+/// `Target/performance` are produced by the existing owner commands above.
+pub const Record_Commands:&[&str] = &[
+	"Maintain Performance --Sample build.cold=Target/performance/build-cold.jsonl --Sample build.warm=Target/performance/build-warm.jsonl --Sample build.incremental-change-to-package=Target/performance/build-incremental.jsonl --Sample memory.build-peak=Target/performance/build-cold.jsonl --Sample startup.packaged=Target/performance/startup.json --Sample ipc.round-trip=Target/performance/ipc.json --Sample activation.extension-host=<extension-host.log> --Sample size.generated --Sample size.bundle --Output Target/performance/Report.json",
+	"Maintain Performance --Check",
+	"Maintain Performance --AcceptBaseline",
+];
+
 /// Join a forward-slashed repository-relative path onto the Land root.
 pub fn Join(Root:&std::path::Path, Relative:&str) -> std::path::PathBuf {
 	let mut Out = Root.to_path_buf();

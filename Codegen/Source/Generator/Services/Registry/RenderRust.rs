@@ -52,7 +52,7 @@ pub enum ServiceIdentifier {
 	);
 
 	for Row in Rows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"\t/// `{}` from the services manifest.\n\t{},\n",
 			Row.Key, Row.Identifier
 		);
@@ -156,7 +156,7 @@ const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str 
 		.map(|Row| Row.Identifier.as_str())
 		.unwrap_or("Notification");
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"const fn Build_Registry() -> [Entry; {}] {{\n\tlet mut Rows:[Entry; {}] = [Entry {{\n\t\tKey:\"\",\n\t\tIdentifier:ServiceIdentifier::{},\n\t\tServiceID:\"\",\n\t\tSymbol:\"\",\n\t\tModule:\"\",\n\t}}; {}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {} {{\n\t\tRows[Index] = Entry {{\n\t\t\tKey:Text(STRINGS, KEY, Index),\n\t\t\tIdentifier:IDENTIFIERS[Index],\n\t\t\tServiceID:Text(STRINGS, SERVICE_ID, Index),\n\t\t\tSymbol:Text(STRINGS, SYMBOL, Index),\n\t\t\tModule:Text(STRINGS, MODULE, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n",
 		Count, Count, First, Count, Count
 	);

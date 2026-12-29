@@ -516,6 +516,7 @@ graph LR
 | Resolve       | `Configuration/Source/Resolve.rs`                                              | The query that turns facts into a work queue.                                                                                                                                                                              |
 | Census        | `Configuration/Source/Census.rs`                                               | Counts over the Land Rust tree: files, lines, tests, panic-prone tokens.                                                                                                                                                   |
 | Gate          | `Configuration/Source/Gate.rs`                                                 | Re-runnable checks over the shared models, returning `Outcome` rows.                                                                                                                                                       |
+| Performance   | `Configuration/Source/Performance.rs`, `Configuration/Source/Performance/`     | Portable relative performance budgets and benchmarks over existing traces: `Catalog`, `Trace`, `Evaluate`, `Gate` (`PerformanceBudgetCheck`) and the `Performance` verb.                                                 |
 | Assembly      | `Configuration/Source/Assembly.rs`                                             | The [Maintain][Maintain] 💪🏻 Element's `Composite` assembly declaration.                                                                                                                                                    |
 | Adapter       | `Configuration/Source/Adapter.rs`                                              | How [Maintain][Maintain] 💪🏻 is derived, gated, measured and applied.                                                                                                                                                       |
 | Boundary      | `Configuration/Source/Boundary.rs`                                             | The maintenance-plane boundary gate (`MaintainBoundary`).                                                                                                                                                                  |
@@ -837,6 +838,12 @@ cargo run -p Maintain -- Release --Version 1.2.0 --From v1.1.0 --To Current --Dr
 
 # run the shared-model gates
 cargo run -p Maintain -- Gate
+
+# print the portable relative performance benchmark catalog
+cargo run -p Maintain -- Performance --Plan
+
+# evaluate recorded traces against the accepted baseline and fail only on meaningful regressions
+cargo run -p Maintain -- Performance --Sample build.warm=Target/performance/build-warm.jsonl --Check
 
 # count the tree, per Element and Substrate crate
 cargo run -p Maintain -- Census --By-Crate --Out Target/Census.json

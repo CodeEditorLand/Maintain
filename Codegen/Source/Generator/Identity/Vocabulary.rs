@@ -72,25 +72,25 @@ pub fn Emit(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let mut Emits:Vec<Emit::Struct::Struct> = Vec::new();
 
-	Emits.push(Emit::Write::Fn(
+	Emits.push(Emit::Write::Bytes::Fn(
 		&LandRoot.join(Constants::Rust),
-		&Rust,
+		Rust.into_bytes(),
 		Constants::Producer,
 		DryRun,
 		None,
 	)?);
 
-	Emits.push(Emit::Write::Fn(
+	Emits.push(Emit::Write::Bytes::Fn(
 		&LandRoot.join(Constants::ContextKey_Rust),
-		&Render::ContextKey_Rust(&Categories),
+		Render::ContextKey_Rust(&Categories).into_bytes(),
 		Constants::Producer,
 		DryRun,
 		None,
 	)?);
 
-	Emits.push(Emit::Write::Fn(
+	Emits.push(Emit::Write::Bytes::Fn(
 		&LandRoot.join(Constants::ContextKey_TypeScript),
-		&Render::ContextKey_TypeScript(&Categories),
+		Render::ContextKey_TypeScript(&Categories).into_bytes(),
 		Constants::Producer,
 		DryRun,
 		None,

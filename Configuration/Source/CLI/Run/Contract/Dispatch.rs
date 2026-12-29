@@ -324,7 +324,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::CommandWire { Check }) => CommandWire::Fn(Check),
 
-		Some(Enum::Ownership { Check }) => Ownership::Fn(Check),
+		Some(Enum::Ownership { Check, AcceptSizeBaseline }) => {
+			Ownership::Fn(Check, AcceptSizeBaseline)
+		},
 
 		Some(Enum::WorkspaceTopology { Check }) => WorkspaceTopology::Fn(Check),
 

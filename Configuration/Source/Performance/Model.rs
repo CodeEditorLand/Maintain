@@ -146,7 +146,7 @@ pub enum Extract {
 	/// Startup-ready milliseconds parsed from Mountain development log lines.
 	Mountain_Startup,
 
-	/// Samples of one benchmark ID from a size report.
+	/// Bytes summed over the size owner's report categories.
 	Size_Categories { Categories:&'static [&'static str] },
 }
 

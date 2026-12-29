@@ -17,12 +17,12 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	);
 	Text.push_str("// Do not edit by hand; run `Maintain Codegen Sync`.\n\n");
 
-	let _ = write!(Text, 
+	let _ = write!(Text,
 		"/// The generator that wrote this table.\npub const SOURCE: &str = {};\n\n",
 		RustString(super::Constants::Producer::Const),
 	);
 
-	let _ = write!(Text, 
+	let _ = write!(Text,
 		"/// Number of acknowledgement rows.\npub const COUNT: usize = {}usize;\n\n",
 		Found.len(),
 	);
@@ -37,7 +37,7 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	);
 
 	for Each in Found {
-		let _ = write!(Text, 
+		let _ = write!(Text,
 			"\tRow {{ Reason: {}, File: {} }},\n",
 			RustString(&Each.Reason),
 			RustString(&Each.File),

@@ -169,9 +169,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 
 	let Next = super::Render::Fn(&Data)?;
 
-	let Emitted = Emit::Write::Fn(
+	let Emitted = Emit::Write::Bytes::Fn(
 		&At,
-		&Next,
+		Next.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,

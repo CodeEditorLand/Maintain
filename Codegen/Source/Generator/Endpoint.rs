@@ -40,30 +40,30 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen Endpoint";
 
-	let mut Changed = Emit::Write::Fn(
+	let mut Changed = Emit::Write::Bytes::Fn(
 		&LandRoot
 			.join("Element/Common/Configuration/Source/Generated/Endpoint.rs"),
-		&RustText,
+		RustText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Fn(
+	Changed |= Emit::Write::Bytes::Fn(
 		&LandRoot.join("Element/Common/TypeScript/Generated/Endpoint.ts"),
-		&TypeScriptText,
+		TypeScriptText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Fn(
+	Changed |= Emit::Write::Bytes::Fn(
 		&LandRoot.join(
 			"Element/Common/TypeScript/Generated/Endpoint/Constants.ts",
 		),
-		&TypeScriptConstantsText,
+		TypeScriptConstantsText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
@@ -79,37 +79,37 @@ fn Render_Rust(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	);
 
 	for Each in Rows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` ({}) default port owned by {}.\npub const {}_DefaultPort:u16 = {};\n\n",
 			Each.Service, Each.Protocol, Each.Owner, Each.Service, Each.DefaultPort
 		);
 
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` default loopback host.\npub const {}_DefaultHost:&str = {:?};\n\n",
 			Each.Service, Each.Service, Each.Host
 		);
 
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` default loopback address (`host:port`).\npub const {}_DefaultAddress:&str = {:?};\n\n",
 			Each.Service,
 			Each.Service,
 			format!("{}:{}", Each.Host, Each.DefaultPort)
 		);
 
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` loopback IPv6 address (`[::1]:port`).\npub const {}_LoopbackV6Address:&str = {:?};\n\n",
 			Each.Service,
 			Each.Service,
 			format!("[::1]:{}", Each.DefaultPort)
 		);
 
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` primary environment override.\npub const {}_EnvironmentOverride:&str = {:?};\n\n",
 			Each.Service, Each.Service, Each.EnvironmentOverride
 		);
 	}
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"/// Number of fixed endpoints.\npub const Count:usize = {};\n",
 		Rows.len()
 	);
@@ -130,7 +130,7 @@ fn Render_TypeScript(Rows:&[Common::Endpoint::Row::Row]) -> String {
 			.collect::<Vec<_>>()
 			.join(", ");
 
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"\t{{ Service: {:?}, DefaultPort: {}, Host: {:?}, EnvironmentOverride: {:?}, Aliases: [{}], Protocol: {:?}, Owner: {:?} }},\n",
 			Each.Service,
 			Each.DefaultPort,
@@ -156,7 +156,7 @@ fn Render_TypeScript_Constants(Rows:&[Common::Endpoint::Row::Row]) -> String {
 	);
 
 	for Each in Rows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"export const {}_DefaultPort = {};\n\nexport const {}_DefaultHost = {:?};\n\nexport const {}_DefaultAddress = {:?};\n\nexport const {}_LoopbackV6Address = {:?};\n\nexport const {}_EnvironmentOverride = {:?};\n\n",
 			Each.Service,
 			Each.DefaultPort,

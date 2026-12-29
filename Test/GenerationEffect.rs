@@ -23,6 +23,10 @@
 //! - `Write_Effect_TypeScript_Validates_Through_Tsrs_Gate`: a `.ts` write
 //!   refuses a tsrs type error on both the real and dry run without writing,
 //!   and writes a valid script through the `Eliminate::Emit` gate.
+//! - `Write_Effect_Repairs_Tampered_Output_Through_Skip_Cache`: an on-disk
+//!   output altered after the emit skip cache recorded its digest is a miss
+//!   that restores the formed bytes; a dry run reports changed without writing
+//!   and a clean rerun reports unchanged.
 //! - `Delete_Effect_Removes_File_And_Dry_Run_Keeps_It`: a dry-run `Delete`
 //!   reports whether the file exists and keeps it; a real `Delete` removes it
 //!   and a second delete reports `Changed:false`.

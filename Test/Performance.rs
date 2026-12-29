@@ -100,7 +100,7 @@ fn Evaluate_Fails_Only_On_Meaningful_Regression() {
 
 	let mut Regressed = BTreeMap::new();
 
-	Regressed.insert(String::from("build.warm"), vec![130, 131, 132]);
+	Regressed.insert(String::from("build.warm"), vec![130, 130, 130]);
 
 	let Report = LibraryMaintain::Performance::Evaluate::Build_Report(
 		Rows,

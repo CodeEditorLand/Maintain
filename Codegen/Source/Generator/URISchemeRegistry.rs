@@ -37,32 +37,32 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Producer = "Maintain Codegen URISchemeRegistry";
 
-	let mut Changed = Emit::Write::Fn(
+	let mut Changed = Emit::Write::Bytes::Fn(
 		&LandRoot.join(
 			"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",
 		),
-		&RustText,
+		RustText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Fn(
+	Changed |= Emit::Write::Bytes::Fn(
 		&LandRoot
 			.join("Element/Common/TypeScript/Generated/URISchemeRegistry.ts"),
-		&TypeScriptText,
+		TypeScriptText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
 	)?
 	.Changed;
 
-	Changed |= Emit::Write::Fn(
+	Changed |= Emit::Write::Bytes::Fn(
 		&LandRoot.join(
 			"Element/Common/TypeScript/Generated/URISchemeRegistry/Constants.ts",
 		),
-		&TypeScriptConstantsText,
+		TypeScriptConstantsText.into_bytes(),
 		Producer,
 		DryRun,
 		None,
@@ -78,7 +78,7 @@ fn Render_Rust(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
 	);
 
 	for Each in Rows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"/// `{}` ({}) owned by {}.\npub const {}:&str = {:?};\n\n",
 			Each.Scheme,
 			format!("{:?}", Each.Family),
@@ -88,7 +88,7 @@ fn Render_Rust(Rows:&[Common::URI::Scheme::Row::Row]) -> String {
 		);
 	}
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"/// Number of URI-scheme rows.\npub const Count:usize = {};\n",
 		Rows.len()
 	);
@@ -189,7 +189,7 @@ export const URISchemes: readonly URISchemeRow[] = [
 			.collect::<Vec<_>>()
 			.join(", ");
 
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"\t{{ Scheme: {:?}, Symbol: {:?}, Family: {:?}, Match: {:?}, Authority: {:?}, Path: {:?}, Owner: {:?}, Capabilities: [{}], Origins: [{}], Navigation: {:?}, Reserved: {}, Docs: {:?} }},\n",
 			Each.Scheme,
 			Each.Symbol,
@@ -289,7 +289,7 @@ fn Render_TypeScript_Constants(Rows:&[Common::URI::Scheme::Row::Row]) -> String 
 	);
 
 	for Each in Rows {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"export const {} = {:?};\n\n",
 			Each.Symbol, Each.Scheme
 		);

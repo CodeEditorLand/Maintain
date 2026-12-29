@@ -73,9 +73,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let PolicyChanged = PolicyText != Current;
 
-	let RouteEmit = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let RouteEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&TargetPath,
-		&Text,
+		Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
@@ -83,9 +83,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let RouteChanged = RouteEmit.Changed;
 
-	let AdaptersEmit = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let AdaptersEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&AdaptersPath,
-		&AdaptersText,
+		AdaptersText.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
@@ -93,9 +93,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let AdaptersChanged = AdaptersEmit.Changed;
 
-	let ProtocolEmit = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let ProtocolEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&ProtocolPath,
-		&ProtocolText,
+		ProtocolText.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,

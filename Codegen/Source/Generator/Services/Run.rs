@@ -62,25 +62,25 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TargetPath = LandRoot.join(super::Constants::Target::Const);
 
-	let Emitted = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let Emitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&TargetPath,
-		&Text,
+		Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let RegistryTypeScriptEmitted = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let RegistryTypeScriptEmitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&LandRoot.join(super::Constants::RegistryTypeScript::Const),
-		&RegistryTypeScriptText,
+		RegistryTypeScriptText.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
 	)?;
 
-	let RegistryRustEmitted = ::Generator::Codegen::Engine::Emit::Write::Fn(
+	let RegistryRustEmitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 		&LandRoot.join(super::Constants::RegistryRust::Const),
-		&RegistryRust,
+		RegistryRust.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,

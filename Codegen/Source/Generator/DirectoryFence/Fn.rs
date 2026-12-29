@@ -26,9 +26,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Vec::new();
 
 	for Target in super::Constants::Targets::Const {
-		Emits.push(::Generator::Codegen::Engine::Emit::Write::Fn(
+		Emits.push(::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 			&LandRoot.join(Target.Path),
-			&super::Render::Fn(Target),
+			super::Render::Fn(Target).into_bytes(),
 			super::Constants::Producer::Const,
 			DryRun,
 			None,

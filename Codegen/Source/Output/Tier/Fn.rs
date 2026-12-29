@@ -28,9 +28,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Vec::new();
 
 	for (Element, Relative) in super::Table::Mirrors::Const {
-		Emits.push(::Generator::Codegen::Engine::Emit::Write::Fn(
+		Emits.push(::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
 			&LandRoot.join(Relative),
-			&super::Render::Fn(Element)?,
+			super::Render::Fn(Element)?.into_bytes(),
 			super::Constants::Producer::Const,
 			DryRun,
 			None,

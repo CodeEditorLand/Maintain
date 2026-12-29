@@ -11,6 +11,7 @@
 //!   `Watch_Effect_Records_Intent_Without_Writing`,
 //!   `Write_Effect_Compares_Bytes_Exactly`,
 //!   `Write_Effect_Dry_Run_Compares_Without_Writing`,
+//!   `Write_Effect_Repairs_Tampered_Output_Through_Skip_Cache`,
 //!   `Write_Effect_TypeScript_Validates_Through_Tsrs_Gate`,
 //!   `Write_Effect_Writes_Through_Eliminate_And_Reports_Change`.
 //!
@@ -41,6 +42,9 @@ pub mod Write_Effect_Compares_Bytes_Exactly;
 
 #[path = "Cases/Write_Effect_Dry_Run_Compares_Without_Writing.rs"]
 pub mod Write_Effect_Dry_Run_Compares_Without_Writing;
+
+#[path = "Cases/Write_Effect_Repairs_Tampered_Output_Through_Skip_Cache.rs"]
+pub mod Write_Effect_Repairs_Tampered_Output_Through_Skip_Cache;
 
 #[path = "Cases/Write_Effect_TypeScript_Validates_Through_Tsrs_Gate.rs"]
 pub mod Write_Effect_TypeScript_Validates_Through_Tsrs_Gate;

@@ -4660,7 +4660,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 		Gate {
 			Name:"OwnershipMapCheck",
 
-			Description:"Ownership::Check::Fn: every generated artifact has an owner/producer and declared consumers; no internal JSON remains",
+			Description:"Ownership::Check::Fn: every generated artifact has an owner/producer and declared consumers; no internal JSON remains; generated/bundle/package/database/cache sizes stay within relative ratchets or explicit allowances",
 
 			Needs_Root:true,
 
@@ -4668,8 +4668,15 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
 				Declare_File("Element/Maintain/Configuration/Source/Ownership.rs"),
+				Declare_File("Element/Maintain/Configuration/Ownership/SizeBaseline.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Size"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology"),
+				Declare_File("Substrate/Hosted/Source/Cache/Shared.rs"),
+				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
 				Declare_Owner("Maintain"),
 				Declare_Owner("Water"),
 				Declare_Owner("Exchange"),
@@ -5321,14 +5328,21 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"ownership",
 
-			Description:"Generated artifact ownership map, declared consumers and internal-JSON drift",
+			Description:"Generated artifact ownership map, declared consumers, internal-JSON drift and relative size budgets/ratchets",
 
 			Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Ownership"),
 				Declare_File("Element/Maintain/Configuration/Source/Ownership.rs"),
+				Declare_File("Element/Maintain/Configuration/Ownership/SizeBaseline.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Size"),
+				Declare_File("Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology"),
+				Declare_File("Substrate/Hosted/Source/Cache/Shared.rs"),
+				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
 				Declare_File(".config/land/generated"),
 				Declare_Owner("Maintain"),
 				Declare_Owner("Water"),

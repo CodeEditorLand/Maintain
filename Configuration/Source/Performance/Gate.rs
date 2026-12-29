@@ -49,10 +49,11 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 		return Ok(());
 	};
 
-	let Baseline_Map = Baseline
-		.as_ref()
-		.map(|Each| super::Evaluate::Sample_Map(&Each.Measured))
-		.unwrap_or_default();
+	let Baseline_Map = match &Baseline {
+		Some(Each) => super::Evaluate::Sample_Map(&Each.Measured),
+
+		None => super::Evaluate::Sample_Map(&Current.Baseline),
+	};
 
 	let Measured_Map = super::Evaluate::Sample_Map(&Current.Measured);
 

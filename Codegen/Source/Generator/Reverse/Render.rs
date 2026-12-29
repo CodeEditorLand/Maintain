@@ -117,7 +117,7 @@ const DecodeReverseRouteRow = (Values: readonly [string, 0 | 1, number, number, 
 export const ReverseRoutes: readonly ReverseRouteRow[] = ReverseRouteValues.map(DecodeReverseRouteRow);\n\n",
 	);
 
-	let _ = write!(Out, 
+	let _ = write!(Out,
 		"export const ReverseRowCount = {};\n\n\
 export const ReverseRouteCount = {};\n\n\
 export const ReverseNotificationCount = {};\n\n\

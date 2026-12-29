@@ -547,7 +547,7 @@ pub fn TypeScript(Output:&Output) -> String {
 	Out.push_str("export * from \"./CrossLanguage/Shared.js\";\n\n");
 
 	for Family in &Families {
-		let _ = write!(Out, 
+		let _ = write!(Out,
 			"export * from \"./CrossLanguage/{Family}.js\";\n\n"
 		);
 	}
