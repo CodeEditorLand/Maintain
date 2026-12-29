@@ -45,7 +45,7 @@
 //!   is the canonical family table digest read from one
 //!   `Store::Foundation::Family::Snapshot`.
 //! - The typed `Derive::Reverse::Fn` and
-//!   `Codegen::Sync::Registry::SkyChannel::Fn` owners' scanned source roots and
+//!   `Codegen::Sync::Registry::SkyChannel` owners' scanned source roots and
 //!   template are declared conservatively; the generated `ReverseRoutes.ts` and
 //!   `SkyChannels.ts` remain declared evidence paths.
 

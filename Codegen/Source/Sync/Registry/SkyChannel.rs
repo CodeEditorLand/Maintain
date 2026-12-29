@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot:&Path) -> Type<Output::Struct>`: read the
+//! - `Rows::Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>>`: read the
 //!   `DefineSkyEvents!` table for the variant-to-wire map, scan the Mountain
 //!   and Vine Rust call sites through
 //!   `Derive::SkyChannel::Extract::Emit::Rust::Fn` with that table plus the
@@ -14,7 +14,8 @@
 //!   against the scanned files' module paths through
 //!   `Derive::SkyChannel::Extract::Helper::Resolve::Fn` so a live dispatcher
 //!   caller is recorded in `EmittedFrom`, join them with
-//!   `Derive::SkyChannel::Extract::Join::Fn`, and render `SkyChannels.ts`.
+//!   `Derive::SkyChannel::Extract::Join::Fn`; the rows feed `Render::Fn`,
+//!   `ChannelEvent::Rows::Fn` and `Warn::Fn`.
 //!   `Emit::Rust::Fn` narrows a `format!("sky://...")` literal prefix (directly
 //!   or through a local binding) to the suffix literals named in the module
 //!   when any match a table wire, otherwise to every table wire that starts
@@ -28,21 +29,29 @@
 //!   emitting file once per channel. A `//! ## Legacy` module contributes no
 //!   rows, and a module-level `const EVENT` wire (a VSCodeAPI relay tile)
 //!   contributes one row for that file.
+//! - `Render::Fn(Found:&[Channel::Struct]) -> Type<String>`: fill the sibling
+//!   `SkyChannels.ts` template through `Render::Template::Fill`: a shared
+//!   segment pool over the `EmittedFrom` paths, one path table of segment
+//!   indices, the channel name tuple and positional rows decoded at load by
+//!   `DecodeSkyChannelRow`. `SkyChannelName` derives from the generated name
+//!   tuple instead of a second generated union, and the exported rows keep
+//!   their names, emitter paths, listener flags and order.
 //! - `Warn::Fn(Found:&[Channel::Struct])`: print every channel with an emitter
 //!   and no listener, or a listener and no emitter, without dropping it.
 //! - `MUST` every channel name come from parsed syntax or the event table,
 //!   never from a regex over the file text (mechanism: the extract calls and
 //!   `RequestEmits::Fn`'s `syn` parse).
-//! - `MUST` render through the sibling `SkyChannels.ts` template and
-//!   `Render::Template::Fill`: a shared segment pool over the `EmittedFrom`
-//!   paths, one path table of segment indices, the channel name tuple and
-//!   positional rows decoded at load by `DecodeSkyChannelRow`. `SkyChannelName`
-//!   derives from the generated name tuple instead of a second generated
-//!   union, and the exported rows keep their names, emitter paths, listener
-//!   flags and order.
+//! - `MUST` key the rendered mirror through
+//!   `Generator::Codegen::Engine::Emit::Skip` in `Sync::Run::Fn` on the
+//!   canonical row digest plus the authored template source digest, with
+//!   renderer identity/version
+//!   `Codegen::Sync::Registry::SkyChannel::Render/1` and the Sync producer: a
+//!   hit skips the template fill while the scanned rows still reach
+//!   `ChannelEvent` and the warnings (mechanism: the one `Emit::Skip::Begin`).
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
-//! - `MUST NOT` write; the caller owns the dry-run and write decision
-//!   (mechanism: returns an `Output::Struct` holding the `Artefact`).
+//! - `MUST NOT` write; the caller owns the pre-render, dry-run and write
+//!   decision (mechanism: `Rows::Fn` returns rows and `Render::Fn` returns the
+//!   template text).
 //!
 //! ## Limits
 //!
@@ -77,10 +86,12 @@
 //! Schema index: `SkyChannel` declares its children and owns no definition of
 //! its own.
 
+pub(crate) mod Constants;
+
+pub mod Render;
+
+pub mod Rows;
+
 mod Support;
-
-pub mod Fn;
-
-pub mod Output;
 
 pub mod Warn;

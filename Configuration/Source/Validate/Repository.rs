@@ -9,8 +9,10 @@
 //!   panicking, so one malformed manifest cannot hide the rest.
 //! - `SHA256_File`: lowercase SHA-256 hex through `Hosted::Digest::File::Fn`.
 //! - `Walk`: recursive, name-sorted file listing with extension suffixes,
-//!   ignored directory names, an optional file-name predicate and an optional
-//!   byte cap; absent directories yield no files.
+//!   ignored directory names, workspace-excluded paths skipped (derived from
+//!   the nearest Cargo workspace root's `[workspace] exclude` list), an
+//!   optional file-name predicate and an optional byte cap; absent directories
+//!   yield no files.
 //! - `List_Directory`: name-sorted `(name, is_dir, is_file)` entries.
 //! - `Diff_Sets`, `Sample`, `Line_At`, `Human_Bytes`, `To_Posix`,
 //!   `Relative_To`, `Resolve`: pure helpers with the same observable results as
@@ -29,6 +31,9 @@
 //!   behaviour of the bundle validator's ignore list.
 //! - `Line_At` takes a UTF-8 byte offset; newline positions agree with the
 //!   JavaScript UTF-16 offset for every line start.
+//! - Workspace exclusion is path-based only; a walk whose start is itself
+//!   excluded yields no files, and a missing workspace manifest excludes
+//!   nothing.
 
 use std::{
 	collections::BTreeSet,
@@ -156,6 +161,10 @@ fn Visit(
 
 	Options:&Walk_Options<'_>,
 
+ 	Workspace_Prefix:&str,
+
+ 	Excluded:&[String],
+
 	Found:&mut Vec<PathBuf>,
 ) {
 	let Reader = match std::fs::read_dir(Directory) {
@@ -194,7 +203,27 @@ fn Visit(
 				continue;
 			}
 
-			Visit(&Path, &Relative_Path, Options, Found);
+ 			let Workspace_Relative = match Workspace_Prefix.is_empty() {
+ 				true => Relative_Path.clone(),
+
+ 				false => format!("{Workspace_Prefix}/{Relative_Path}"),
+ 			};
+
+ 			if crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
+ 				Excluded,
+ 				&Workspace_Relative,
+ 			) {
+ 				continue;
+ 			}
+
+ 			Visit(
+ 				&Path,
+ 				&Relative_Path,
+ 				Options,
+ 				Workspace_Prefix,
+ 				Excluded,
+ 				Found,
+ 			);
 
 			continue;
 		}
@@ -232,7 +261,31 @@ pub fn Walk(Start:&Path, Options:&Walk_Options<'_>) -> Vec<PathBuf> {
 	let mut Found:Vec<PathBuf> = Vec::new();
 
 	if Is_Directory(Start) {
-		Visit(Start, "", Options, &mut Found);
+ 		let (Workspace_Prefix, Excluded) =
+ 			match Hosted::File::Workspace_Root::Fn(Start) {
+ 				Some(Root) => (
+ 					Relative_To(&Root, Start),
+ 					crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(
+ 						&Root,
+ 					),
+ 				),
+
+ 				None => (String::new(), Vec::new()),
+ 			};
+
+ 		if !crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
+ 			&Excluded,
+ 			&Workspace_Prefix,
+ 		) {
+ 			Visit(
+ 				Start,
+ 				"",
+ 				Options,
+ 				&Workspace_Prefix,
+ 				&Excluded,
+ 				&mut Found,
+ 			);
+ 		}
 	}
 
 	Found

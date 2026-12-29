@@ -10,7 +10,7 @@
 //!   `Configuration/Generated/Surface/RPC.rs`, Vine's
 //!   `Configuration/Generated/RPC.rs`, `Module.rs` and `Protocol.proto` from that
 //!   one row set (`Render`), write each file through
-//!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
+//!   `Codegen::Engine::Emit::Skip::Fn` only when bytes differ and `DryRun` is
 //!   false, and publish the same rows as typed
 //!   `Store::Derived::Kind::Protocol` rows after a real emit.
 //! - `MUST` derive every row from the upstream protocol fact and the typed
@@ -19,8 +19,16 @@
 //! - `MUST` emit Mountain's handler table, Vine's handler table and Vine's
 //!   proto service from the same handler rows and digest (mechanism: one
 //!   `Rows::Struct` passed to every renderer).
-//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives
-//!   `DryRun`, and the derived store is published only when `DryRun` is false).
+//! - Each rendered file probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical protocol-fact/policy material (the
+//!   serialized upstream protocol fact digest and the `Policy::Path` source
+//!   digest), its renderer identity/version and the generator producer before
+//!   rendering; a hit whose existing output still has its recorded SHA-256
+//!   skips rendering and writing, and a miss renders, writes through the one
+//!   write stage and records the pre-render marker on a real run.
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
+//!   `DryRun`, `Ticket::Record` is a no-op on a dry run, and the derived store
+//!   is published only when `DryRun` is false).
 //! - Refuses an absent or malformed protocol fact, an invalid policy row, a
 //!   duplicate or malformed surface and a write failure as `Enum::Manifest`.
 //!

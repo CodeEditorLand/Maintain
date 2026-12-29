@@ -122,7 +122,7 @@ pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
 				Text("Family", &Each.Family),
 				Unsigned("Implemented", Each.Implemented),
 				Unsigned("Missing", Each.Missing),
-				Unsigned("WaterRows", Each.WaterRows),
+				Unsigned("SurfaceRows", Each.SurfaceRows),
 				Text("Note", &Each.Note),
 			],
 		));

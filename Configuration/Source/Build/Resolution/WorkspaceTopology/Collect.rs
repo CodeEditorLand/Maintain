@@ -897,30 +897,7 @@ fn Discover_Crates(
 	),
 	String,
 > {
-	let Manifest_Path = Root.join(super::Contract::Cargo_Manifest_Relative);
-
-	let Text = std::fs::read_to_string(&Manifest_Path)
-		.map_err(|Why| format!("read Cargo.toml: {Why}"))?;
-
-	let Value:toml::Value = toml::from_str(&Text)
-		.map_err(|Why| format!("parse Cargo.toml: {Why}"))?;
-
-	let Workspace = Value
-		.as_table()
-		.and_then(|Each| Each.get("workspace"))
-		.and_then(|Each| Each.as_table())
-		.ok_or_else(|| String::from("Cargo.toml has no [workspace] table"))?;
-
-	let Excluded:Vec<String> = Workspace
-		.get("exclude")
-		.and_then(|Each| Each.as_array())
-		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(|Each| Each.as_str().map(String::from))
-				.collect()
-		})
-		.unwrap_or_default();
+	let Excluded = super::Member::Read(Root)?.Excluded;
 
 	let mut Findings:Vec<super::Model::Finding> = Vec::new();
 
@@ -1180,9 +1157,7 @@ fn Walk_Crates(
 ) {
 	let Relative = Workspace_Relative(Root, Directory);
 
-	if Excluded.iter().any(|Each| {
-		Relative == *Each || Relative.starts_with(&format!("{Each}/"))
-	}) {
+	if super::Member::Excludes(Excluded, &Relative) {
 		return;
 	}
 

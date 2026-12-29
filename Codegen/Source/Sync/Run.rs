@@ -8,10 +8,13 @@
 //!   and the channel warnings, and return whether any output changed. The
 //!   channel mirror artefact owns three output files (`Channel.ts`,
 //!   `Channel.Constants.ts` and `Channel.Table.ts`) printed under the one
-//!   `sync-channel-mirror` class.
-//! - `MUST` render every artefact before the first write, so a failure in one
-//!   generator leaves the tree untouched (mechanism: all `Plan` calls precede
-//!   `Emit::Write`).
+//!   `sync-channel-mirror` class. The Sky channel mirror scans its channel rows
+//!   before the pre-render probe because they feed `ChannelEvent` and the
+//!   warnings; a pre-render hit skips only the `SkyChannels.ts` template fill.
+//! - `MUST` probe the pre-render cache for every artefact and render every miss
+//!   before the first write, so a failure in one generator leaves the tree
+//!   untouched (mechanism: all `Emit::Skip::Begin`/`Prepare` probes and miss
+//!   renders precede the first `Emit::Write`).
 //! - `MUST` keep the printed class order `sync-handlers`, `sync-channels`,
 //!   `sync-sky-events`, `sync-channel-mirror`, `sync-channel-event`,
 //!   `sync-channel-route`, `sync-defines`, `sync-channel-stub`,

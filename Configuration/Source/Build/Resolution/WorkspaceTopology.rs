@@ -11,6 +11,9 @@
 //!   manifests, projects root `[workspace] members` and internal
 //!   `[workspace.dependencies]` entries, and audits every checked-in manifest
 //!   for drift.
+//! - `Member`: root `[workspace] members`/`exclude` parsing and the shared
+//!   excluded-Element directory filter used by Element scanners and template
+//!   writers.
 //! - `Splice`: JSON member and marked-block section splicing that keeps every
 //!   external dependency entry, key order and authored comment byte-identical.
 //! - `Render`: deterministic typed Rust and TypeScript projections plus the
@@ -49,6 +52,8 @@ pub mod Contract;
 pub mod Domain;
 
 pub mod Emit;
+
+pub mod Member;
 
 pub mod Model;
 

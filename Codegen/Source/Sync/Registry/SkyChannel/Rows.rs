@@ -1,45 +1,41 @@
-//! # Codegen::Sync::Registry::SkyChannel::Fn: render the Sky channel mirror and return the channel rows
+//! # Codegen::Sync::Registry::SkyChannel::Rows: derive the Sky channel rows from Mountain, Vine and Sky syntax
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Output::Struct>`: read the `DefineSkyEvents!`
-//!   table for the variant-to-wire map, scan the Mountain and Vine Rust call
-//!   sites through `Derive::SkyChannel::Extract::Emit::Rust::Fn` with that
-//!   table plus the `SendUserInterfaceRequest` helper scan
-//!   (`RequestEmits::Fn`), scan the Sky TypeScript uses through
+//! - `Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>>`: read the
+//!   `DefineSkyEvents!` table for the variant-to-wire map, scan the Mountain
+//!   and Vine Rust call sites through
+//!   `Derive::SkyChannel::Extract::Emit::Rust::Fn` with that table plus the
+//!   `SendUserInterfaceRequest` helper scan (`RequestEmits::Fn`), scan the Sky
+//!   TypeScript uses through
 //!   `Derive::SkyChannel::Extract::Listen::TypeScript::Fn`, read each Rust
 //!   file's `...::<Module>::Fn` helper references through
 //!   `Derive::SkyChannel::Extract::Helper::Helpers::Fn` and resolve them
 //!   against the scanned files' module paths through
 //!   `Derive::SkyChannel::Extract::Helper::Resolve::Fn` so a live dispatcher
-//!   caller is recorded in `EmittedFrom`, join them with
-//!   `Derive::SkyChannel::Extract::Join::Fn`, and render `SkyChannels.ts`.
-//!   `Emit::Rust::Fn` narrows a `format!("sky://...")` literal prefix (directly
-//!   or through a local binding) to the suffix literals named in the module
-//!   when any match a table wire, otherwise to every table wire that starts
-//!   with it, resolves module-level `const` channels and `match` expressions
-//!   whose arms name `sky://` wires, reads
-//!   `SendNotification::Fn`/`RelayToSky::Fn` channel arguments, reads an
-//!   `Emit*` helper's argument-1 channel (`EmitSky(handle, channel, payload)`)
-//!   when argument 0 does not resolve, and resolves a `LogSkyEmit` channel
-//!   bound by destructuring a tuple-returning helper in the same module (`let
-//!   (Channel, Payload) = AlreadyOpenEvent(uri)`); `Join::Fn` lists each
-//!   emitting file once per channel. A `//! ## Legacy` module contributes no
-//!   rows, and a module-level `const EVENT` wire (a VSCodeAPI relay tile)
-//!   contributes one row for that file.
+//!   caller is recorded in `EmittedFrom`, and join them with
+//!   `Derive::SkyChannel::Extract::Join::Fn`. `Emit::Rust::Fn` narrows a
+//!   `format!("sky://...")` literal prefix (directly or through a local
+//!   binding) to the suffix literals named in the module when any match a
+//!   table wire, otherwise to every table wire that starts with it, resolves
+//!   module-level `const` channels and `match` expressions whose arms name
+//!   `sky://` wires, reads `SendNotification::Fn`/`RelayToSky::Fn` channel
+//!   arguments, reads an `Emit*` helper's argument-1 channel (`EmitSky(handle,
+//!   channel, payload)`) when argument 0 does not resolve, and resolves a
+//!   `LogSkyEmit` channel bound by destructuring a tuple-returning helper in
+//!   the same module (`let (Channel, Payload) = AlreadyOpenEvent(uri)`);
+//!   `Join::Fn` lists each emitting file once per channel. A `//! ## Legacy`
+//!   module contributes no rows, and a module-level `const EVENT` wire (a
+//!   VSCodeAPI relay tile) contributes one row for that file.
 //! - `MUST` every channel name come from parsed syntax or the event table,
 //!   never from a regex over the file text (mechanism: the extract calls and
 //!   `RequestEmits::Fn`'s `syn` parse).
-//! - `MUST` render through the sibling `SkyChannels.ts` template and
-//!   `Render::Template::Fill`: a shared segment pool over the `EmittedFrom`
-//!   paths, one path table of segment indices, the channel name tuple and
-//!   positional rows decoded at load by `DecodeSkyChannelRow`. `SkyChannelName`
-//!   derives from the generated name tuple instead of a second generated
-//!   union, and the exported rows keep their names, emitter paths, listener
-//!   flags and order.
+//! - `MUST` keep the emitter files in scan order and return one row per
+//!   channel with the listener flag from the Sky scan; the rows feed
+//!   `Render::Fn`, `ChannelEvent::Rows::Fn` and `Warn::Fn`.
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
-//! - `MUST NOT` write; the caller owns the dry-run and write decision
-//!   (mechanism: returns an `Output::Struct` holding the `Artefact`).
+//! - `MUST NOT` render or write; `Render::Fn` fills the template and
+//!   `Sync::Run::Fn` owns the pre-render probe, dry-run and write decision.
 //!
 //! ## Limits
 //!
@@ -71,13 +67,13 @@
 //! Because: both sides of a channel are derived from their own syntax, so the
 //! build can render the mirror without a human running a generator.
 
-/// Render the Sky channel mirror and return the channel rows.
+/// Derive the Sky channel rows from the Mountain, Vine and Sky syntax.
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when a source cannot be read or parsed, the event
-/// table is empty, or the rendered TypeScript does not parse.
-pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
+/// Returns `Enum::Manifest` when a source cannot be read or parsed or the event
+/// table is empty.
+pub fn Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>> {
 	// The listener scan matches the TypeScript property the code writes, so
 	// resolve `SkyEvent.<Variant>` through the mirror's spelling; the Rust
 	// scan resolves `SkyEvent::Enum::<Variant>` through the raw variant names.
@@ -87,11 +83,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 
 	let MountainPaths = {
 		let mut Paths = super::super::super::Walk::Fn::Fn(
-			&LandRoot.join(super::Support::Constants::Mountain::Const),
+			&LandRoot.join(super::Constants::Mountain::Const),
 		);
 
 		Paths.extend(super::super::super::Walk::Fn::Fn(
-			&LandRoot.join(super::Support::Constants::Vine::Const),
+			&LandRoot.join(super::Constants::Vine::Const),
 		));
 
 		Paths
@@ -144,7 +140,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 	)?;
 
 	let SkyPaths = super::super::super::Walk::Fn::Fn(
-		&LandRoot.join(super::Support::Constants::Sky::Const),
+		&LandRoot.join(super::Constants::Sky::Const),
 	);
 
 	let SkyFound:Vec<Vec<Listen::Struct>> =
@@ -182,19 +178,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 	let Channels =
 		::Derive::SkyChannel::Extract::Join::Fn(&Emits, &Listens);
 
-	let Rendered = super::Support::Render::Fn(&Channels)?;
-
-	Ok(super::Output::Struct {
-		Plan:super::super::super::Artefact::Struct {
-			Path:LandRoot.join(super::Support::Constants::Destination::Const),
-			Text:Rendered,
-		},
-
-		Channels,
-	})
+	Ok(Channels)
 }
 
 use std::path::{Path, PathBuf};
+use ::Derive::SkyChannel::Project::Channel;
 use ::Derive::SkyChannel::Project::Emit;
 use ::Derive::SkyChannel::Project::Listen;
 use ::Generator::Runtime::Error::Enum;

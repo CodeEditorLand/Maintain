@@ -21,6 +21,8 @@
 //!
 //! - Rust output is formatted by `Hosted::Code::Pretty` (prettyplease).
 //! - Does not emit `RPC.rs`; `Codegen::Generator::Protocol` renders it.
+//! - Does not probe the pre-render cache or write; `Fn::Fn` owns that through
+//!   `Codegen::Engine::Emit::Skip`.
 
 /// Render the generated surface table.
 pub fn Surfaces(Rows:&Rows::Struct) -> String {

@@ -29,6 +29,8 @@
 //!   output is plain text because proto has no Rust formatter.
 //! - Method rows are not emitted as proto RPCs; per-method `<Shape>__<method>`
 //!   RPCs stay pruned.
+//! - Does not probe the pre-render cache or write; `Fn::Fn` owns that through
+//!   `Codegen::Engine::Emit::Skip`.
 
 /// Render Mountain's generated `RPC.rs`.
 pub fn Mountain_RPC(Rows:&Rows::Struct) -> String {
@@ -409,4 +411,3 @@ use proc_macro2::TokenStream;
 use quote::quote;
 
 use super::Rows;
-

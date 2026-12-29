@@ -19,11 +19,8 @@ fn Fn() {
 
 	assert_eq!(Events.len(), 192, "the Sky event table pin changed");
 
-	let Rows = ::Codegen::Sync::Registry::SkyChannel::Fn::Fn(
-		&Land,
-	)
-	.expect("the Sky channel rows derive")
-	.Channels;
+	let Rows = ::Codegen::Sync::Registry::SkyChannel::Rows::Fn(&Land)
+		.expect("the Sky channel rows derive");
 
 	assert_eq!(Rows.len(), 194, "the SkyChannels row pin changed");
 

@@ -28,8 +28,8 @@
 //! - `Fn` derives and publishes the same derived rows into the shared redb
 //!   derived-knowledge store (`<LandRoot>/Target/Knowledge.redb`,
 //!   `Kind::MainThreadProtocol`) through `Store::Derived::Publish::Fn` on every
-//!   real run (`DryRun` false), including a pre-render hit. One row per protocol method id
-//!   (`Shape/Method`) carries `Direction`, `Request`, `Response`,
+//!   real run (`DryRun` false), including a pre-render hit. One row per protocol
+//!   method id (`Shape/Method`) carries `Direction`, `Request`, `Response`,
 //!   `ParameterShape` (text list), `Owner`, `Policy`, `Async` (flag),
 //!   `Channels` (text list) plus `Shape`, `Method`, `Wire`, `TypeNames`,
 //!   `ReturnVoid`, `Event`, `Register`, `Payload`, `RawRelay`,
@@ -707,7 +707,46 @@ fn ValidatePayload(
 	}
 }
 
-fn Render(
+/// Pure derived MainThread protocol rows plus the render inputs they carry.
+struct Derived {
+	Rows:BTreeMap<String, Value>,
+
+	Raw_Method_Table:BTreeMap<String, Value>,
+
+	Shape_Rows:Map<String, Value>,
+
+	Protocol_Digest:String,
+
+	Provenance:Value,
+
+	Method_Table:BTreeMap<String, String>,
+
+	Legacy_Payload_Aliases:BTreeMap<String, String>,
+
+	Legacy_Wire_Table:Map<String, Value>,
+
+	SCM_Surfaces:Vec<String>,
+
+	Ambiguous_Names:Vec<String>,
+
+	Drift_Methods:Vec<String>,
+
+	Stock_Count:usize,
+
+	Mountain_Count:usize,
+
+	Split_Count:usize,
+
+	Await_Renderer_Count:usize,
+
+	Reply_Routing_Count:usize,
+
+	Authored_Ownership_Count:usize,
+
+	Store_Rows:Vec<Store::Derived::Row::Type>,
+}
+
+fn Derived_Rows(
 	LandRoot:&Path,
 
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
@@ -715,7 +754,7 @@ fn Render(
 	Authored:&Policy::Type,
 
 	Source_Digest:&str,
-) -> Result<(String, Vec<Store::Derived::Row::Type>), String> {
+) -> Result<Derived, String> {
 	let mut Errors:Vec<String> = Vec::new();
 
 	let mut Upstream:BTreeMap<
@@ -1124,7 +1163,7 @@ fn Render(
 	// --- rows ------------------------------------------------------------
 	let mut Rows:BTreeMap<String, Value> = BTreeMap::new();
 
-	let mut Derived_Rows:Vec<Store::Derived::Row::Type> = Vec::new();
+	let mut Store_Rows:Vec<Store::Derived::Row::Type> = Vec::new();
 
 	for (Key, (Shape, Method, Fact)) in &Upstream {
 		let Customer = StockCustomers.get(Shape).and_then(|Customers| {
@@ -1352,7 +1391,7 @@ fn Render(
 
 		Validate_Contract(Key, &Row, &mut Errors);
 
-		Derived_Rows.push(Derived_Row(
+		Store_Rows.push(Derived_Row(
 			Key,
 			Shape,
 			Method,
@@ -1805,12 +1844,43 @@ fn Render(
 		"StockOnlyRowCount": StockCount,
 	});
 
+	let mut DriftMethods:Vec<String> = PayloadPolicy
+		.iter()
+		.filter(|Row| Row.AllowOutOfRangeArguments)
+		.map(|Row| Row.Method.to_string())
+		.collect();
+
+	DriftMethods.sort();
+
+	Ok(Derived {
+		Rows,
+		Raw_Method_Table,
+		Shape_Rows,
+		Protocol_Digest,
+		Provenance,
+		Method_Table:MethodTable,
+		Legacy_Payload_Aliases,
+		Legacy_Wire_Table:LegacyWireTable,
+		SCM_Surfaces:SCMSurfaces,
+		Ambiguous_Names:AmbiguousNames,
+		Drift_Methods:DriftMethods,
+		Stock_Count:StockCount,
+		Mountain_Count:MountainCount,
+		Split_Count:SplitCount,
+		Await_Renderer_Count:AwaitRendererCount,
+		Reply_Routing_Count:ReplyRoutingCount,
+		Authored_Ownership_Count,
+		Store_Rows,
+	})
+}
+
+fn Render(Derived:&Derived) -> String {
 	let ProvenanceLine = format!(
 		"export const MainThreadProtocolProvenance: MainThreadProtocolProvenanceRecord = {};",
-		Json(&Provenance)
+		Json(&Derived.Provenance)
 	);
 
-	let RowsBody = Rows
+	let RowsBody = Derived.Rows
 		.iter()
 		.map(|(_, Row)| format!("\t{},", Method_Row_Positional(Row)))
 		.collect::<Vec<String>>()
@@ -1886,7 +1956,7 @@ fn Render(
 	]
 	.join("\n");
 
-	let ContractsBody = Raw_Method_Table
+	let ContractsBody = Derived.Raw_Method_Table
 		.iter()
 		.map(|(Key, Value)| format!("\t{},", Raw_Contract_Positional(Key, Value)))
 		.collect::<Vec<String>>()
@@ -1927,9 +1997,9 @@ fn Render(
 	let MethodTableLine = format!(
 		"export const MainThreadMethodTable: Readonly<Record<string, string>> = {};",
 		Json(&Value::Object(
-			MethodTable
-				.into_iter()
-				.map(|(Key, Wire)| (Key, json!(Wire)))
+			Derived.Method_Table
+				.iter()
+				.map(|(Key, Wire)| (Key.clone(), json!(Wire)))
 				.collect()
 		))
 	);
@@ -1937,9 +2007,12 @@ fn Render(
 	let LegacyPayloadAliasesLine = format!(
 		"const MainThreadLegacyPayloadAliases: Readonly<Record<string, string>> = {};",
 		Json(&Value::Object(
-			Legacy_Payload_Aliases
-				.into_iter()
-				.map(|(Method, AliasOf)| (Method, Value::String(AliasOf)))
+			Derived.Legacy_Payload_Aliases
+				.iter()
+				.map(|(Method, AliasOf)| (
+					Method.clone(),
+					Value::String(AliasOf.clone()),
+				))
 				.collect()
 		))
 	);
@@ -2012,51 +2085,49 @@ fn Render(
 
 	let LegacyLine = format!(
 		"export const MainThreadLegacyWireRows: Readonly<Record<string, string>> = {};",
-		Json(&Value::Object(LegacyWireTable))
+		Json(&Value::Object(Derived.Legacy_Wire_Table.clone()))
 	);
 
 	let SCMLine = format!(
 		"export const MainThreadSCMSurfaces: readonly string[] = {};",
 		Json(&Value::Array(
-			SCMSurfaces.into_iter().map(Value::String).collect()
+			Derived.SCM_Surfaces.iter().cloned().map(Value::String).collect()
 		))
 	);
 
 	let AmbiguousLine = format!(
 		"export const MainThreadAmbiguousNames: readonly string[] = {};",
 		Json(&Value::Array(
-			AmbiguousNames.into_iter().map(Value::String).collect()
+			Derived.Ambiguous_Names.iter().cloned().map(Value::String).collect()
 		))
 	);
-
-	let mut DriftMethods:Vec<String> = PayloadPolicy
-		.iter()
-		.filter(|Row| Row.AllowOutOfRangeArguments)
-		.map(|Row| Row.Method.to_string())
-		.collect();
-
-	DriftMethods.sort();
 
 	let DriftMethodsLine = format!(
 		"export const MainThreadPayloadDriftMethods: readonly string[] = {};",
 		Json(&Value::Array(
-			DriftMethods.into_iter().map(Value::String).collect()
+			Derived.Drift_Methods.iter().cloned().map(Value::String).collect()
 		))
 	);
 
 	let OwnershipCounts = format!(
-		"// Ownership counts: StockRenderer={StockCount} Mountain={MountainCount} Split={SplitCount} AwaitRenderer={AwaitRendererCount} ReplyRoutingRequired={ReplyRoutingCount} AuthoredOwnershipExceptions={Authored_Ownership_Count}"
+		"// Ownership counts: StockRenderer={} Mountain={} Split={} AwaitRenderer={} ReplyRoutingRequired={} AuthoredOwnershipExceptions={}",
+		Derived.Stock_Count,
+		Derived.Mountain_Count,
+		Derived.Split_Count,
+		Derived.Await_Renderer_Count,
+		Derived.Reply_Routing_Count,
+		Derived.Authored_Ownership_Count
 	);
 
 	let ShapeRowsLine = [
 		format!(
 			"export const MainThreadShapeRows: Readonly<Record<string, MainThreadShapeRow>> = {};",
-			Json(&Value::Object(Shape_Rows))
+			Json(&Value::Object(Derived.Shape_Rows.clone()))
 		),
 		"",
 		format!(
 			"export const MainThreadProtocolDigest: string = {};",
-			Json(&Value::String(Protocol_Digest.clone()))
+			Json(&Value::String(Derived.Protocol_Digest.clone()))
 		),
 	]
 	.join("\n");
@@ -2218,7 +2289,7 @@ fn Render(
 		"",
 	];
 
-	Ok((Header.join("\n"), Derived_Rows))
+	Header.join("\n")
 }
 
 fn Column(

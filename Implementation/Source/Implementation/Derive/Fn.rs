@@ -437,9 +437,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let SkyChannels = Declared::Path("Sky.SkyChannels")?;
 
-	let SkyRows = ::Codegen::Sync::Registry::SkyChannel::Fn::Fn(LandRoot)
-		.map_err(|Why| format!("sky channel derive: {Why}"))?
-		.Channels;
+	let SkyRows = ::Codegen::Sync::Registry::SkyChannel::Rows::Fn(LandRoot)
+		.map_err(|Why| format!("sky channel derive: {Why}"))?;
 
 	let Listened:BBTreeMap<String, bool> = SkyRows
 		.iter()
@@ -725,7 +724,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Missing:GenVSCode.len().saturating_sub(VSCodeAPIFiles.len()),
 
-			WaterRows:GenVSCode.len(),
+			SurfaceRows:GenVSCode.len(),
 
 			Note:format!(
 				"Unique Surface rows (SURFACES; the NATIVE handler table repeats \
@@ -749,7 +748,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Missing:GenExtHost.len().saturating_sub(ExtHostFiles.len()),
 
-			WaterRows:GenExtHost.len(),
+			SurfaceRows:GenExtHost.len(),
 
 			Note:format!(
 				"{} unique shape rows, {} method tile file.",
@@ -770,7 +769,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Missing:0,
 
-			WaterRows:0,
+			SurfaceRows:0,
 
 			Note:String::from(
 				"No surface table carries VSCode/* rows; Source file set is the \

@@ -28,7 +28,7 @@ pub struct Struct {
 	pub Missing:usize,
 
 	/// The unique surface rows for the family.
-	pub WaterRows:usize,
+	pub SurfaceRows:usize,
 
 	/// The static note for the tree.
 	pub Note:String,

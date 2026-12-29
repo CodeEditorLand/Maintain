@@ -41,7 +41,7 @@
 //! - `MUST` derive every row from an existing table or fact; the ledger holds
 //!   no surface list of its own (mechanism: the typed `Derived::Surface` and
 //!   `Derived::Protocol` rows, `Table`, `Claims`, `Wires`, `JSON`,
-//!   `Derive::Reverse::Fn`, `Codegen::Sync::Registry::SkyChannel::Fn` and
+//!   `Derive::Reverse::Fn`, `Codegen::Sync::Registry::SkyChannel::Rows` and
 //!   `Common::Domain::Route`).
 //! - `MUST` merge overrides by surface so one surface has one effective row;
 //!   the override provider wins and the stage records `Authored` (mechanism:
@@ -53,7 +53,7 @@
 //!   handler file exists before calling a handler `Implemented` (mechanism:
 //!   `LandRoot.join` and `is_file`).
 //! - `MUST` count unique surfaces in `ModuleTree` rows: the `NATIVE` handler
-//!   rows repeat `SURFACES` rows, so `WaterRows` and `Missing` are derived from
+//!   rows repeat `SURFACES` rows, so `SurfaceRows` and `Missing` are derived from
 //!   the deduplicated generated surface set (mechanism: `BTreeSet` over
 //!   `GeneratedRows`).
 //! - Refuses an unreadable or unparseable source as `Err(String)` naming the
@@ -81,7 +81,7 @@
 //!   and never accept a cached result.
 //! - Reverse route rows come from the typed `Derive::Reverse::Fn` owner and
 //!   Sky channel listener rows from the typed
-//!   `Codegen::Sync::Registry::SkyChannel::Fn` owner; the generated
+//!   `Codegen::Sync::Registry::SkyChannel::Rows` owner; the generated
 //!   `ReverseRoutes.ts` and `SkyChannels.ts` text formats are not parsed here.
 //!
 //! Because: the implementation state is a projection of the tables the owners

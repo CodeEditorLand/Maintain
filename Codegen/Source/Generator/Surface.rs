@@ -11,7 +11,7 @@
 //!   render Mountain's `Configuration/Generated/Surface/Surfaces.rs`,
 //!   `Contract.rs`, slim `Module.rs` and `Configuration/Override/Surface/
 //!   Surfaces.rs` (`Render`), write each file through
-//!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
+//!   `Codegen::Engine::Emit::Skip::Fn` only when bytes differ and `DryRun` is
 //!   false, and publish the same rows as typed `Store::Derived::Kind::Surface`
 //!   rows after a real emit.
 //! - `MUST` derive every row from the upstream facts and the typed policy, never
@@ -23,8 +23,16 @@
 //!   `State`, the `Contract::Registry` `Find`/`Native`/`Handle` dispatch and
 //!   the precedence Manual tile -> override row -> generated row -> relay
 //!   (mechanism: the rendered contract and row tables keep the exact shapes).
-//! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`,
-//!   and the derived store is published only when `DryRun` is false).
+//! - Each rendered file probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical facts/policy material (the serialized
+//!   protocol, d.ts surface and schema fact digests and the `Policy::Path`
+//!   source digest), its renderer identity/version and the generator producer
+//!   before rendering; a hit whose existing output still has its recorded
+//!   SHA-256 skips rendering and writing, and a miss renders, writes through the
+//!   one write stage and records the pre-render marker on a real run.
+//! - `MUST NOT` write in a dry run (mechanism: `Emit::Skip::Fn` receives
+//!   `DryRun`, `Ticket::Record` is a no-op on a dry run, and the derived store
+//!   is published only when `DryRun` is false).
 //! - Refuses an absent or malformed fact, an invalid policy row, an override or
 //!   shortcut surface that is not declared, a duplicate row and a write or
 //!   publish failure as `Enum::Manifest`.

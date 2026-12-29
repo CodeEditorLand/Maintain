@@ -1,10 +1,4 @@
-//! # Codegen::Sync::Registry::SkyChannel::Support: private child modules
-
-#[path = "Constants.rs"]
-pub(super) mod Constants;
-
-#[path = "Render.rs"]
-pub(super) mod Render;
+//! # Codegen::Sync::Registry::SkyChannel::Support: private request-selection child modules
 
 #[path = "RequestCollector.rs"]
 pub(super) mod RequestCollector;

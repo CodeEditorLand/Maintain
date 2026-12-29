@@ -9,19 +9,21 @@
 //!   channel mirror artefact owns three output files (`Channel.ts`,
 //!   `Channel.Constants.ts` and `Channel.Table.ts`) printed under the one
 //!   `sync-channel-mirror` class.
-//! - Every artefact except the Sky channel mirror probes the shared
-//!   `Hosted::Stage::Cache` through `Emit::Skip::Begin` before extracting rows
-//!   and rendering: the material is the canonical digest of the source files or
-//!   derived rows the artefact reads, the renderer identity/version names its
-//!   renderer, and the producer is the Sync producer. A hit whose existing
-//!   output still has its recorded SHA-256 skips extraction, rendering and
-//!   writing; a miss extracts and renders before the first write, then writes
+//! - Every artefact probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Begin` before rendering: the material is the canonical digest
+//!   of the source files or derived rows the artefact reads, the renderer
+//!   identity/version names its renderer, and the producer is the Sync
+//!   producer. A hit whose existing output still has its recorded SHA-256 skips
+//!   rendering and writing; a miss renders before the first write, then writes
 //!   through the one write stage and records the pre-render marker on a real
-//!   run. The Sky channel mirror always scans because its channel rows feed
-//!   `ChannelEvent` and the warnings.
+//!   run. The Sky channel mirror scans its channel rows first because they feed
+//!   `ChannelEvent` and the warnings, then keys the `SkyChannels.ts` template
+//!   render on the canonical row digest plus the authored template source
+//!   digest: a hit skips the template render while the rows still reach
+//!   `ChannelEvent` and `Warn`.
 //! - `MUST` render every artefact before the first write, so a failure in one
 //!   generator leaves the tree untouched (mechanism: every `Prepare`/`Begin` and
-//!   artefact render precedes the first `Emit::Write`).
+//!   miss render precedes the first `Emit::Write`).
 //! - `MUST` keep the printed class order `sync-handlers`, `sync-channels`,
 //!   `sync-sky-events`, `sync-channel-mirror`, `sync-channel-event`,
 //!   `sync-channel-route`, `sync-defines`, `sync-channel-stub`,
@@ -40,8 +42,11 @@
 //!   `Emit::Write` write stage gates each changed `.ts` output once at its real
 //!   path.
 //! - The material over-approximates rows with the source-file or directory
-//!   digest the artefact reads; an unrelated edit in the handler tree causes a
-//!   miss, never a stale hit.
+//!   digest most artefacts read; an unrelated edit in the handler tree causes a
+//!   miss, never a stale hit. The Sky channel mirror's material is its canonical
+//!   row digest plus the authored template source digest; a template edit
+//!   invalidates the hit even though the compiled template is not a `.rs`
+//!   source row.
 
 /// One artefact prepared before the first write.
 enum Prepared {
@@ -117,7 +122,7 @@ fn Emit_Prepared(
 	}
 }
 
-/// Write one decided channel-mirror artefact: a hit stays unchanged, a miss
+/// Write one decided mirror artefact: a hit stays unchanged, a miss
 /// writes its rendered text and records the pre-render marker.
 fn Emit_Decided(
 	At:&Path,
@@ -207,12 +212,43 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&LandRoot.join(Stub::Constants::Source::Const),
 	);
 
-	let SkyChannelOutput = SkyChannel::Fn::Fn(LandRoot)?;
+	let SkyChannelRows = SkyChannel::Rows::Fn(LandRoot)?;
+
+	let SkyChannel_Row_Material =
+		Emit::Skip::Digest_Rows("sync-channels", &SkyChannelRows);
+
+	let SkyChannel_Template_Material = Emit::Skip::Digest_Material(&[
+		SkyChannel::Constants::TemplateSource::Const,
+	]);
+
+	let SkyChannel_Material = Emit::Skip::Digest_Material(&[
+		SkyChannel_Row_Material.as_str(),
+		SkyChannel_Template_Material.as_str(),
+	]);
+
+	let SkyChannel_At =
+		LandRoot.join(SkyChannel::Constants::Destination::Const);
+
+	let SkyChannel_Decision = Emit::Skip::Begin(
+		LandRoot,
+		&SkyChannel_At,
+		super::Constants::Producer::Const,
+		"Codegen::Sync::Registry::SkyChannel::Render/1",
+		&SkyChannel_Material,
+	);
+
+	let SkyChannel_Text = match &SkyChannel_Decision {
+		Emit::Skip::Decision::Miss(_) => {
+			SkyChannel::Render::Fn(&SkyChannelRows)?
+		},
+
+		Emit::Skip::Decision::Hit => String::new(),
+	};
 
 	let ChannelEvent_Material = Emit::Skip::Digest_Material(&[
 		&Emit::Skip::Digest_Rows(
 			"sync-channel-event",
-			&SkyChannelOutput.Channels,
+			&SkyChannelRows,
 		),
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(ChannelEvent::Constants::ChannelSource::Const),
@@ -306,9 +342,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&LandRoot.join(ChannelEvent::Constants::Destination::Const),
 		"Codegen::Sync::Registry::ChannelEvent::Render/1",
 		&ChannelEvent_Material,
-		|| {
-			Ok(ChannelEvent::Fn::Fn(LandRoot, &SkyChannelOutput.Channels)?.Text)
-		},
+		|| Ok(ChannelEvent::Fn::Fn(LandRoot, &SkyChannelRows)?.Text),
 	)?;
 
 	let Route_Prepared = Prepare(
@@ -346,12 +380,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	// Every artefact is rendered above before the first write below.
 	let HandlerEmit = Emit_Prepared(Handler_Prepared, DryRun)?;
 
-	let SkyChannelEmit = Emit::Write::Bytes::Fn(
-		&SkyChannelOutput.Plan.Path,
-		SkyChannelOutput.Plan.Text.into_bytes(),
-		super::Constants::Producer::Const,
+	let SkyChannelEmit = Emit_Decided(
+		&SkyChannel_At,
+		SkyChannel_Text,
+		SkyChannel_Decision,
 		DryRun,
-		None,
 	)?;
 
 	let SkyEventEmit = Emit_Prepared(SkyEvent_Prepared, DryRun)?;
@@ -409,7 +442,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let DiscardChanged = Show::Fn("sync-discard-vocabulary", &[DiscardEmit]);
 
-	SkyChannel::Warn::Fn(&SkyChannelOutput.Channels);
+	SkyChannel::Warn::Fn(&SkyChannelRows);
 
 	Ok(HandlerChanged
 		|| ChannelChanged

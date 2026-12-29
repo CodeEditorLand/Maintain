@@ -8,11 +8,8 @@ fn Fn() {
 
 	let Land = Root.join("../..");
 
-	let Rows = ::Codegen::Sync::Registry::SkyChannel::Fn::Fn(
-		&Land,
-	)
-	.expect("the Sky channel rows derive")
-	.Channels;
+	let Rows = ::Codegen::Sync::Registry::SkyChannel::Rows::Fn(&Land)
+		.expect("the Sky channel rows derive");
 
 	for (Wire, Caller) in {
 		let Eliminated:[(&str, &str); 4] = [
