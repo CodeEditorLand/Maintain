@@ -13,7 +13,8 @@
 //!   entry into typed `Derived::ProvenanceLedger` rows.
 //! - `Read::Fn(Root) -> Manifest`: read and rebuild the manifest from the typed
 //!   rows in `Target/Knowledge.redb`, naming the regeneration command when the
-//!   rows are missing or malformed.
+//!   rows are missing or malformed. `Read_With(Root, Snapshot)` does the same
+//!   through a caller-owned derived read snapshot.
 //! - `Write::Fn(Root, &Manifest) -> bool`: publish the typed rows through
 //!   `Store::Derived::Publish::Fn` and answer whether they changed.
 //! - `Publish::Fn(Root) -> usize`: build the manifest and publish its rows.

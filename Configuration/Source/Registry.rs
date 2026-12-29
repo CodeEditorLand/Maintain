@@ -3602,6 +3602,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 					"Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts",
 					"Element/Common/TypeScript/Generated/TransportPolicy.ts",
 					"Element/Common/TypeScript/Generated/TransportPolicy/Constants.ts",
+					"Element/Common/TypeScript/Generated/TransportPolicy/Policy.ts",
 					"Element/Common/TypeScript/Function/ErrorTaxonomy.ts",
 				],
 

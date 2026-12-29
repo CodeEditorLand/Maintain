@@ -218,6 +218,266 @@ pub fn Alias_Block(
 	Ok(Out)
 }
 
+/// One projected slice column: prefix-sum starts, raw items for Rust and pool
+/// indices for TypeScript.
+struct Slice_Data {
+	Starts:Vec<u16>,
+
+	Items:Vec<String>,
+
+	Indices:Vec<u16>,
+}
+
+/// One projected table column.
+enum Data {
+	Text(Vec<u16>),
+
+	Bool(Vec<u8>),
+
+	Slice(Slice_Data),
+}
+
+/// One projected table: exported name, struct/interface name, column prefix,
+/// doc comment and ordered columns.
+struct Table {
+	Name:&'static str,
+
+	Struct:&'static str,
+
+	Prefix:&'static str,
+
+	Doc:&'static str,
+
+	Fields:Vec<(&'static str, Data)>,
+}
+
+/// Intern one string in the shared pool, returning its `u16` index.
+fn Intern(
+	Pool:&mut Vec<String>,
+
+	Seen:&mut BTreeMap<String, usize>,
+
+	Text:&str,
+) -> u16 {
+	if let Some(At) = Seen.get(Text) {
+		return u16::try_from(*At).unwrap_or_else(|_| {
+			panic!("workspace topology string pool exceeds u16::MAX entries")
+		});
+	}
+
+	let At = Pool.len();
+
+	Pool.push(Text.to_string());
+
+	Seen.insert(Text.to_string(), At);
+
+	u16::try_from(At).unwrap_or_else(|_| {
+		panic!("workspace topology string pool exceeds u16::MAX entries")
+	})
+}
+
+fn Text_Column(
+	Values:&[String],
+
+	Pool:&mut Vec<String>,
+
+	Seen:&mut BTreeMap<String, usize>,
+) -> Data {
+	Data::Text(
+		Values.iter().map(|Each| Intern(Pool, Seen, Each)).collect(),
+	)
+}
+
+fn Bool_Column(Values:&[bool]) -> Data {
+	Data::Bool(Values.iter().map(|Each| u8::from(*Each)).collect())
+}
+
+fn Slice_Column(
+	Values:&[Vec<String>],
+
+	Pool:&mut Vec<String>,
+
+	Seen:&mut BTreeMap<String, usize>,
+) -> Data {
+	let mut Starts:Vec<u16> = Vec::with_capacity(Values.len() + 1);
+
+	let mut Items:Vec<String> = Vec::new();
+
+	let mut Indices:Vec<u16> = Vec::new();
+
+	let mut Count:usize = 0;
+
+	Starts.push(0);
+
+	for Each in Values {
+		for Item in Each {
+			Items.push(Item.clone());
+
+			Indices.push(Intern(Pool, Seen, Item));
+
+			Count += 1;
+		}
+
+		Starts.push(u16::try_from(Count).unwrap_or_else(|_| {
+			panic!("workspace topology slice exceeds u16::MAX entries")
+		}));
+	}
+
+	Data::Slice(Slice_Data { Starts, Items, Indices })
+}
+
+fn Rust_Array(Out:&mut String, Decl:&str, Values:&[String]) {
+	Out.push_str(Decl);
+
+	Out.push_str(" = &[\n");
+
+	for Each in Values {
+		Out.push_str("\t");
+
+		Out.push_str(Each);
+
+		Out.push_str(",\n");
+	}
+
+	Out.push_str("];\n\n");
+}
+
+fn Column_Count(Fields:&[(&'static str, Data)]) -> usize {
+	match Fields.first() {
+		Some((_, Data::Text(Values))) => Values.len(),
+
+		Some((_, Data::Bool(Values))) => Values.len(),
+
+		Some((_, Data::Slice(Slice))) => Slice.Starts.len().saturating_sub(1),
+
+		None => 0,
+	}
+}
+
+fn Rust_Table(Out:&mut String, Table:&Table) {
+	for (Name, Data) in &Table.Fields {
+		match Data {
+			Data::Text(Indices) => {
+				let Values:Vec<String> =
+					Indices.iter().map(ToString::to_string).collect();
+
+				Rust_Array(
+					Out,
+					&format!(
+						"const {}_{}:&[u16]",
+						Table.Prefix,
+						Name.to_uppercase()
+					),
+					&Values,
+				);
+			},
+
+			Data::Bool(Values) => {
+				let Values:Vec<String> =
+					Values.iter().map(ToString::to_string).collect();
+
+				Rust_Array(
+					Out,
+					&format!(
+						"const {}_{}:&[u8]",
+						Table.Prefix,
+						Name.to_uppercase()
+					),
+					&Values,
+				);
+			},
+
+			Data::Slice(Slice) => {
+				let Start_Values:Vec<String> =
+					Slice.Starts.iter().map(ToString::to_string).collect();
+
+				Rust_Array(
+					Out,
+					&format!("const {}_START:&[u16]", Table.Prefix),
+					&Start_Values,
+				);
+
+				let Item_Values:Vec<String> = Slice
+					.Items
+					.iter()
+					.map(|Each| format!("{Each:?}"))
+					.collect();
+
+				Rust_Array(
+					Out,
+					&format!("static {}_ITEMS:&[&str]", Table.Prefix),
+					&Item_Values,
+				);
+
+				Out.push_str(&format!(
+					"const fn Slice_{Prefix}(Index:usize) -> &'static [&'static str] {{\n\
+\t&{Prefix}_ITEMS[{Prefix}_START[Index] as usize..{Prefix}_START[Index + 1] as usize]\n\
+}}\n\n",
+					Prefix = Table.Prefix,
+				));
+			},
+		}
+	}
+
+	let Count = Column_Count(&Table.Fields);
+
+	Out.push_str(&format!(
+		"const fn Build_{Struct}() -> [{Struct}; {Count}] {{\n\
+\tlet mut Rows: [{Struct}; {Count}] = [{Struct} {{\n",
+		Struct = Table.Struct,
+		Count = Count,
+	));
+
+	for (Name, Data) in &Table.Fields {
+		let Default = match Data {
+			Data::Text(_) => "\"\"",
+
+			Data::Bool(_) => "false",
+
+			Data::Slice(_) => "&[]",
+		};
+
+		Out.push_str(&format!("\t\t{Name}:{Default},\n"));
+	}
+
+	Out.push_str(&format!(
+		"}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = {Struct} {{\n",
+		Struct = Table.Struct,
+		Count = Count,
+	));
+
+	for (Name, Data) in &Table.Fields {
+		let Expr = match Data {
+			Data::Text(_) => format!(
+				"Text(STRINGS, {}_{}, Index)",
+				Table.Prefix,
+				Name.to_uppercase()
+			),
+
+			Data::Bool(_) => {
+				format!(
+					"{}_{}[Index] != 0",
+					Table.Prefix,
+					Name.to_uppercase()
+				)
+			},
+
+			Data::Slice(_) => {
+				format!("Slice_{}(Index)", Table.Prefix)
+			},
+		};
+
+		Out.push_str(&format!("\t\t\t{Name}:{Expr},\n"));
+	}
+
+	Out.push_str(&format!(
+		"\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n/// {Doc}\npub static {Name}:&[{Struct}] = &Build_{Struct}();\n\n",
+		Doc = Table.Doc,
+		Name = Table.Name,
+		Struct = Table.Struct,
+	));
+}
+
 /// Render the typed Rust projection.
 pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 	let Generator = Hosted::Provenance::Emit::Generator::New(
@@ -251,50 +511,35 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		 \tpub Directory:&'static str,\n\
 		 \tpub Manifest:&'static str,\n\
 		 \tpub Private:bool,\n\
-		 }\n\n",
-	);
-
-	Out.push_str(
-		"/// One projected package.json exports entry.\n\
+		 }\n\n\
+		 /// One projected package.json exports entry.\n\
 		 pub struct PackageExport {\n\
 		 \tpub Package:&'static str,\n\
 		 \tpub Subpath:&'static str,\n\
 		 \tpub Types:&'static str,\n\
 		 \tpub Default:&'static str,\n\
-		 }\n\n",
-	);
-
-	Out.push_str(
-		"/// One projected internal package dependency edge.\n\
+		 }\n\n\
+		 /// One projected internal package dependency edge.\n\
 		 pub struct PackageDependency {\n\
 		 \tpub Package:&'static str,\n\
 		 \tpub Group:&'static str,\n\
 		 \tpub Name:&'static str,\n\
 		 \tpub Specifier:&'static str,\n\
-		 }\n\n",
-	);
-
-	Out.push_str(
-		"/// One published internal pin kept verbatim.\n\
+		 }\n\n\
+		 /// One published internal pin kept verbatim.\n\
 		 pub struct ExternalPin {\n\
 		 \tpub Package:&'static str,\n\
 		 \tpub Group:&'static str,\n\
 		 \tpub Name:&'static str,\n\
 		 \tpub Specifier:&'static str,\n\
-		 }\n\n",
-	);
-
-	Out.push_str(
-		"/// One projected compilerOptions.paths entry.\n\
+		 }\n\n\
+		 /// One projected compilerOptions.paths entry.\n\
 		 pub struct TsconfigPath {\n\
 		 \tpub File:&'static str,\n\
 		 \tpub Specifier:&'static str,\n\
 		 \tpub Target:&'static str,\n\
-		 }\n\n",
-	);
-
-	Out.push_str(
-		"/// One projected source-alias entry.\n\
+		 }\n\n\
+		 /// One projected source-alias entry.\n\
 		 pub struct SourceAlias {\n\
 		 \tpub File:&'static str,\n\
 		 \tpub Directory:&'static str,\n\
@@ -302,30 +547,21 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		 \tpub Specifier:&'static str,\n\
 		 \tpub Target:&'static str,\n\
 		 \tpub Relative:&'static str,\n\
-		 }\n\n",
-	);
-
-	Out.push_str(
-		"/// One discovered Cargo workspace member crate.\n\
+		 }\n\n\
+		 /// One discovered Cargo workspace member crate.\n\
 		 pub struct Crate {\n\
 		 \tpub Name:&'static str,\n\
 		 \tpub Directory:&'static str,\n\
 		 \tpub Manifest:&'static str,\n\
 		 \tpub Group:&'static str,\n\
-		 }\n\n",
-	);
-
-	Out.push_str(
-		"/// One projected internal workspace dependency entry.\n\
+		 }\n\n\
+		 /// One projected internal workspace dependency entry.\n\
 		 pub struct WorkspaceDependency {\n\
 		 \tpub Key:&'static str,\n\
 		 \tpub Package:&'static str,\n\
 		 \tpub Path:&'static str,\n\
-		 }\n\n",
-	);
-
-	Out.push_str(
-		"/// One internal dependency edge declared by a member crate.\n\
+		 }\n\n\
+		 /// One internal dependency edge declared by a member crate.\n\
 		 pub struct CrateEdge {\n\
 		 \tpub From:&'static str,\n\
 		 \tpub FromCrate:&'static str,\n\
@@ -333,11 +569,8 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		 \tpub ToCrate:&'static str,\n\
 		 \tpub Section:&'static str,\n\
 		 \tpub Via:&'static str,\n\
-		 }\n\n",
-	);
-
-	Out.push_str(
-		"/// One generated-artifact location, export, alias and consumer set \
+		 }\n\n\
+		 /// One generated-artifact location, export, alias and consumer set \
 		 handed to the ownership map.\n\
 		 pub struct OwnershipInput {\n\
 		 \tpub Path:&'static str,\n\
@@ -358,243 +591,622 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 		Rust_Quote(&Map.Schema)?
 	));
 
+	let mut Pool:Vec<String> = Vec::new();
+
+	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
+
+	let Packages:Vec<(&'static str, Data)> = vec![
+		(
+			"Key",
+			Text_Column(
+				&Map.Packages.iter().map(|Each| Each.Key.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Name",
+			Text_Column(
+				&Map.Packages.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Version",
+			Text_Column(
+				&Map.Packages.iter().map(|Each| Each.Version.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Directory",
+			Text_Column(
+				&Map.Packages.iter().map(|Each| Each.Directory.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Manifest",
+			Text_Column(
+				&Map.Packages.iter().map(|Each| Each.Manifest.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Private",
+			Bool_Column(
+				&Map.Packages.iter().map(|Each| Each.Private).collect::<Vec<_>>(),
+			),
+		),
+	];
+
+	let Package_Exports:Vec<(&'static str, Data)> = vec![
+		(
+			"Package",
+			Text_Column(
+				&Map.Exports.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Subpath",
+			Text_Column(
+				&Map.Exports.iter().map(|Each| Each.Subpath.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Types",
+			Text_Column(
+				&Map.Exports.iter().map(|Each| Each.Types.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Default",
+			Text_Column(
+				&Map.Exports.iter().map(|Each| Each.Default.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let Package_Dependencies:Vec<(&'static str, Data)> = vec![
+		(
+			"Package",
+			Text_Column(
+				&Map.Dependencies.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Group",
+			Text_Column(
+				&Map.Dependencies.iter().map(|Each| Each.Group.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Name",
+			Text_Column(
+				&Map.Dependencies.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Specifier",
+			Text_Column(
+				&Map.Dependencies.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let External_Pins:Vec<(&'static str, Data)> = vec![
+		(
+			"Package",
+			Text_Column(
+				&Map.Pins.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Group",
+			Text_Column(
+				&Map.Pins.iter().map(|Each| Each.Group.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Name",
+			Text_Column(
+				&Map.Pins.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Specifier",
+			Text_Column(
+				&Map.Pins.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let Tsconfig_Paths:Vec<(&'static str, Data)> = vec![
+		(
+			"File",
+			Text_Column(
+				&Map.Tsconfig_Paths.iter().map(|Each| Each.File.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Specifier",
+			Text_Column(
+				&Map.Tsconfig_Paths.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Target",
+			Text_Column(
+				&Map.Tsconfig_Paths.iter().map(|Each| Each.Target.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let Source_Aliases:Vec<(&'static str, Data)> = vec![
+		(
+			"File",
+			Text_Column(
+				&Map.Source_Aliases.iter().map(|Each| Each.File.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Directory",
+			Text_Column(
+				&Map.Source_Aliases.iter().map(|Each| Each.Directory.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Indent",
+			Text_Column(
+				&Map.Source_Aliases.iter().map(|Each| Each.Indent.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Specifier",
+			Text_Column(
+				&Map.Source_Aliases.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Target",
+			Text_Column(
+				&Map.Source_Aliases.iter().map(|Each| Each.Target.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Relative",
+			Text_Column(
+				&Map.Source_Aliases.iter().map(|Each| Each.Relative.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let Crates:Vec<(&'static str, Data)> = vec![
+		(
+			"Name",
+			Text_Column(
+				&Map.Crates.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Directory",
+			Text_Column(
+				&Map.Crates.iter().map(|Each| Each.Directory.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Manifest",
+			Text_Column(
+				&Map.Crates.iter().map(|Each| Each.Manifest.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Group",
+			Text_Column(
+				&Map.Crates.iter().map(|Each| Each.Group.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let Workspace_Dependencies:Vec<(&'static str, Data)> = vec![
+		(
+			"Key",
+			Text_Column(
+				&Map.Workspace_Dependencies.iter().map(|Each| Each.Key.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Package",
+			Text_Column(
+				&Map.Workspace_Dependencies.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Path",
+			Text_Column(
+				&Map.Workspace_Dependencies.iter().map(|Each| Each.Path.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let Crate_Edges:Vec<(&'static str, Data)> = vec![
+		(
+			"From",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.From.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"FromCrate",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.From_Crate.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"To",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.To.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"ToCrate",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.To_Crate.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Section",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.Section.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Via",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.Via.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let Ownership_Inputs:Vec<(&'static str, Data)> = vec![
+		(
+			"Path",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Path.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Owner",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Owner.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Crate",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Crate.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Package",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"ExportSubpath",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Export_Subpath.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Alias",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Alias.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Runtime",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Runtime.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Kind",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Kind.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Generated",
+			Bool_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Generated).collect::<Vec<_>>(),
+			),
+		),
+		(
+			"Consumers",
+			Slice_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Consumers.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let Tables:Vec<Table> = vec![
+		Table {
+			Name:"Packages",
+			Struct:"Package",
+			Prefix:"PACKAGE",
+			Doc:"Every npm workspace package in topology order.",
+			Fields:Packages,
+		},
+		Table {
+			Name:"PackageExports",
+			Struct:"PackageExport",
+			Prefix:"PACKAGE_EXPORT",
+			Doc:"Every projected package.json exports entry.",
+			Fields:Package_Exports,
+		},
+		Table {
+			Name:"PackageDependencies",
+			Struct:"PackageDependency",
+			Prefix:"PACKAGE_DEPENDENCY",
+			Doc:"Every projected internal package dependency edge.",
+			Fields:Package_Dependencies,
+		},
+		Table {
+			Name:"ExternalPins",
+			Struct:"ExternalPin",
+			Prefix:"EXTERNAL_PIN",
+			Doc:"Every published internal pin kept verbatim.",
+			Fields:External_Pins,
+		},
+		Table {
+			Name:"TsconfigPaths",
+			Struct:"TsconfigPath",
+			Prefix:"TSCONFIG_PATH",
+			Doc:"Every projected compilerOptions.paths entry.",
+			Fields:Tsconfig_Paths,
+		},
+		Table {
+			Name:"SourceAliases",
+			Struct:"SourceAlias",
+			Prefix:"SOURCE_ALIAS",
+			Doc:"Every projected source-alias entry.",
+			Fields:Source_Aliases,
+		},
+		Table {
+			Name:"Crates",
+			Struct:"Crate",
+			Prefix:"CRATE",
+			Doc:"Every discovered Cargo workspace member crate.",
+			Fields:Crates,
+		},
+		Table {
+			Name:"WorkspaceDependencies",
+			Struct:"WorkspaceDependency",
+			Prefix:"WORKSPACE_DEPENDENCY",
+			Doc:"Every projected internal workspace dependency entry.",
+			Fields:Workspace_Dependencies,
+		},
+		Table {
+			Name:"CrateEdges",
+			Struct:"CrateEdge",
+			Prefix:"CRATE_EDGE",
+			Doc:"Every internal dependency edge declared by a member crate.",
+			Fields:Crate_Edges,
+		},
+		Table {
+			Name:"OwnershipInputs",
+			Struct:"OwnershipInput",
+			Prefix:"OWNERSHIP_INPUT",
+			Doc:"Every ownership-map input.",
+			Fields:Ownership_Inputs,
+		},
+	];
+
+	let Pool_Values:Vec<String> = Pool
+		.iter()
+		.map(|Each| Rust_Quote(Each))
+		.collect::<Result<Vec<String>, String>>()?;
+
+	Rust_Array(&mut Out, "const STRINGS:&[&str]", &Pool_Values);
+
 	Out.push_str(
-		"/// Every npm workspace package in topology order.\n\
-		 pub static Packages:&[Package] = &[\n",
+		"const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {\n\
+\tPool[Column[Index] as usize]\n\
+}\n\n",
 	);
 
-	for Row in &Map.Packages {
-		Out.push_str("\tPackage {\n");
-
-		for (Name, Value) in [
-			("Key", Row.Key.as_str()),
-			("Name", Row.Name.as_str()),
-			("Version", Row.Version.as_str()),
-			("Directory", Row.Directory.as_str()),
-			("Manifest", Row.Manifest.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
-		}
-
-		Out.push_str(&format!("\t\tPrivate:{},\n", Row.Private));
-
-		Out.push_str("\t},\n");
+	for Each in &Tables {
+		Rust_Table(&mut Out, Each);
 	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"/// Every projected package.json exports entry.\n\
-		 pub static PackageExports:&[PackageExport] = &[\n",
-	);
-
-	for Row in &Map.Exports {
-		Out.push_str("\tPackageExport {\n");
-
-		for (Name, Value) in [
-			("Package", Row.Package.as_str()),
-			("Subpath", Row.Subpath.as_str()),
-			("Types", Row.Types.as_str()),
-			("Default", Row.Default.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"/// Every projected internal package dependency edge.\n\
-		 pub static PackageDependencies:&[PackageDependency] = &[\n",
-	);
-
-	for Row in &Map.Dependencies {
-		Out.push_str("\tPackageDependency {\n");
-
-		for (Name, Value) in [
-			("Package", Row.Package.as_str()),
-			("Group", Row.Group.as_str()),
-			("Name", Row.Name.as_str()),
-			("Specifier", Row.Specifier.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"/// Every published internal pin kept verbatim.\n\
-		 pub static ExternalPins:&[ExternalPin] = &[\n",
-	);
-
-	for Row in &Map.Pins {
-		Out.push_str("\tExternalPin {\n");
-
-		for (Name, Value) in [
-			("Package", Row.Package.as_str()),
-			("Group", Row.Group.as_str()),
-			("Name", Row.Name.as_str()),
-			("Specifier", Row.Specifier.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"/// Every projected compilerOptions.paths entry.\n\
-		 pub static TsconfigPaths:&[TsconfigPath] = &[\n",
-	);
-
-	for Row in &Map.Tsconfig_Paths {
-		Out.push_str("\tTsconfigPath {\n");
-
-		for (Name, Value) in [
-			("File", Row.File.as_str()),
-			("Specifier", Row.Specifier.as_str()),
-			("Target", Row.Target.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"/// Every projected source-alias entry.\n\
-		 pub static SourceAliases:&[SourceAlias] = &[\n",
-	);
-
-	for Row in &Map.Source_Aliases {
-		Out.push_str("\tSourceAlias {\n");
-
-		for (Name, Value) in [
-			("File", Row.File.as_str()),
-			("Directory", Row.Directory.as_str()),
-			("Indent", Row.Indent.as_str()),
-			("Specifier", Row.Specifier.as_str()),
-			("Target", Row.Target.as_str()),
-			("Relative", Row.Relative.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"/// Every discovered Cargo workspace member crate.\n\
-		 pub static Crates:&[Crate] = &[\n",
-	);
-
-	for Row in &Map.Crates {
-		Out.push_str("\tCrate {\n");
-
-		for (Name, Value) in [
-			("Name", Row.Name.as_str()),
-			("Directory", Row.Directory.as_str()),
-			("Manifest", Row.Manifest.as_str()),
-			("Group", Row.Group.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"/// Every projected internal workspace dependency entry.\n\
-		 pub static WorkspaceDependencies:&[WorkspaceDependency] = &[\n",
-	);
-
-	for Row in &Map.Workspace_Dependencies {
-		Out.push_str("\tWorkspaceDependency {\n");
-
-		for (Name, Value) in [
-			("Key", Row.Key.as_str()),
-			("Package", Row.Package.as_str()),
-			("Path", Row.Path.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"/// Every internal dependency edge declared by a member crate.\n\
-		 pub static CrateEdges:&[CrateEdge] = &[\n",
-	);
-
-	for Row in &Map.Crate_Edges {
-		Out.push_str("\tCrateEdge {\n");
-
-		for (Name, Value) in [
-			("From", Row.From.as_str()),
-			("FromCrate", Row.From_Crate.as_str()),
-			("To", Row.To.as_str()),
-			("ToCrate", Row.To_Crate.as_str()),
-			("Section", Row.Section.as_str()),
-			("Via", Row.Via.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"/// Every ownership-map input.\n\
-		 pub static OwnershipInputs:&[OwnershipInput] = &[\n",
-	);
-
-	for Row in &Map.Ownership_Inputs {
-		Out.push_str("\tOwnershipInput {\n");
-
-		for (Name, Value) in [
-			("Path", Row.Path.as_str()),
-			("Owner", Row.Owner.as_str()),
-			("Crate", Row.Crate.as_str()),
-			("Package", Row.Package.as_str()),
-			("ExportSubpath", Row.Export_Subpath.as_str()),
-			("Alias", Row.Alias.as_str()),
-			("Runtime", Row.Runtime.as_str()),
-			("Kind", Row.Kind.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}:{},\n", Rust_Quote(Value)?));
-		}
-
-		Out.push_str(&format!("\t\tGenerated:{},\n", Row.Generated));
-
-		Out.push_str(&format!(
-			"\t\tConsumers:&{},\n",
-			Rust_Array(&Row.Consumers)?
-		));
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n");
 
 	Ok(Out)
+}
+
+fn Ts_Table(
+	Out:&mut String,
+
+	Name:&str,
+
+	Type_Name:&str,
+
+	Fields:&[(&'static str, Data)],
+) {
+	let mut Types:Vec<String> = Vec::new();
+
+	let mut Decode_Lines:Vec<String> = Vec::new();
+
+	let mut Params:Vec<String> = Vec::new();
+
+	for (Field, Data) in Fields {
+		Params.push((*Field).to_string());
+
+		match Data {
+			Data::Text(_) => {
+				Types.push("number".to_string());
+
+				Decode_Lines
+					.push(format!("\t\t{Field}: WorkspaceTopologyStrings[{Field}]!,"));
+			},
+
+			Data::Bool(_) => {
+				Types.push("0 | 1".to_string());
+
+				Decode_Lines.push(format!("\t\t{Field}: {Field} === 1,"));
+			},
+
+			Data::Slice(_) => {
+				Types.push("readonly number[]".to_string());
+
+				Decode_Lines.push(format!(
+					"\t\t{Field}: {Field}.map((Each) => WorkspaceTopologyStrings[Each]!),"
+				));
+			},
+		}
+	}
+
+	let Count = Column_Count(Fields);
+
+	let mut Row_Values:Vec<String> = Vec::new();
+
+	for Index in 0..Count {
+		let mut Cells:Vec<String> = Vec::new();
+
+		for (_, Data) in Fields {
+			match Data {
+				Data::Text(Values) => {
+					Cells.push(Values[Index].to_string());
+				},
+
+				Data::Bool(Values) => {
+					Cells.push(Values[Index].to_string());
+				},
+
+				Data::Slice(Slice) => {
+					let Start = Slice.Starts[Index] as usize;
+
+					let End = Slice.Starts[Index + 1] as usize;
+
+					let Cells_Slice:Vec<String> = Slice.Indices[Start..End]
+						.iter()
+						.map(ToString::to_string)
+						.collect();
+
+					Cells.push(format!("[{}]", Cells_Slice.join(", ")));
+				},
+			}
+		}
+
+		Row_Values.push(format!("\t[{}],", Cells.join(", ")));
+	}
+
+	Out.push_str(&format!(
+		"const {Name}Values: readonly (readonly [{}])[] = [\n{}\n];\n\n",
+		Types.join(", "),
+		Row_Values.join("\n"),
+	));
+
+	Out.push_str(&format!(
+		"const Decode{Type_Name} = (Values: readonly [{}]): {Type_Name} => {{\n\tconst [{}] = Values;\n\n\treturn {{\n{}\n\t}};\n}};\n\n",
+		Types.join(", "),
+		Params.join(", "),
+		Decode_Lines.join("\n"),
+	));
+
+	Out.push_str(&format!(
+		"export const {Name}: readonly {Type_Name}[] = {Name}Values.map(Decode{Type_Name});\n\n",
+	));
 }
 
 /// Render the typed TypeScript projection.
@@ -691,33 +1303,341 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 		 }\n\n",
 	);
 
-	Out.push_str(
-		"export const TopologyPackages: readonly TopologyPackage[] = [\n",
-	);
+	let mut Pool:Vec<String> = Vec::new();
 
-	for Row in &Map.Packages {
-		Out.push_str("\t{\n");
+	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
 
-		for (Name, Value) in [
-			("Key", Row.Key.as_str()),
-			("Name", Row.Name.as_str()),
-			("Version", Row.Version.as_str()),
-			("Directory", Row.Directory.as_str()),
-			("Manifest", Row.Manifest.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
-		}
+	let Packages:Vec<(&'static str, Data)> = vec![
+		(
+			"Key",
+			Text_Column(
+				&Map.Packages.iter().map(|Each| Each.Key.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Name",
+			Text_Column(
+				&Map.Packages.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Version",
+			Text_Column(
+				&Map.Packages.iter().map(|Each| Each.Version.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Directory",
+			Text_Column(
+				&Map.Packages.iter().map(|Each| Each.Directory.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Manifest",
+			Text_Column(
+				&Map.Packages.iter().map(|Each| Each.Manifest.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Private",
+			Bool_Column(
+				&Map.Packages.iter().map(|Each| Each.Private).collect::<Vec<_>>(),
+			),
+		),
+	];
 
-		Out.push_str(&format!("\t\tPrivate: {},\n", Row.Private));
+	let Dependencies:Vec<(&'static str, Data)> = vec![
+		(
+			"Package",
+			Text_Column(
+				&Map.Dependencies.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Manifest",
+			Text_Column(
+				&Map.Dependencies
+					.iter()
+					.map(|Each| {
+						Map.Package(&Each.Package)
+							.map(|Each| Each.Manifest.clone())
+							.unwrap_or_default()
+					})
+					.collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Group",
+			Text_Column(
+				&Map.Dependencies.iter().map(|Each| Each.Group.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Name",
+			Text_Column(
+				&Map.Dependencies.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Specifier",
+			Text_Column(
+				&Map.Dependencies.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
 
-		Out.push_str("\t},\n");
-	}
+	let Pins:Vec<(&'static str, Data)> = vec![
+		(
+			"Package",
+			Text_Column(
+				&Map.Pins.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Manifest",
+			Text_Column(
+				&Map.Pins
+					.iter()
+					.map(|Each| {
+						Map.Package(&Each.Package)
+							.map(|Each| Each.Manifest.clone())
+							.unwrap_or_default()
+					})
+					.collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Group",
+			Text_Column(
+				&Map.Pins.iter().map(|Each| Each.Group.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Name",
+			Text_Column(
+				&Map.Pins.iter().map(|Each| Each.Name.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Specifier",
+			Text_Column(
+				&Map.Pins.iter().map(|Each| Each.Specifier.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
 
-	Out.push_str("];\n\n");
+	let Workspace_Dependencies:Vec<(&'static str, Data)> = vec![
+		(
+			"Key",
+			Text_Column(
+				&Map.Workspace_Dependencies.iter().map(|Each| Each.Key.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Package",
+			Text_Column(
+				&Map.Workspace_Dependencies.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Path",
+			Text_Column(
+				&Map.Workspace_Dependencies.iter().map(|Each| Each.Path.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
 
-	Out.push_str(
-		"export const PackageExports: readonly TopologyPackageExport[] = [\n",
-	);
+	let Crate_Edges:Vec<(&'static str, Data)> = vec![
+		(
+			"From",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.From.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"FromCrate",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.From_Crate.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"To",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.To.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"ToCrate",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.To_Crate.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Section",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.Section.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Via",
+			Text_Column(
+				&Map.Crate_Edges.iter().map(|Each| Each.Via.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let Ownership_Inputs:Vec<(&'static str, Data)> = vec![
+		(
+			"Path",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Path.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Owner",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Owner.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Crate",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Crate.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Package",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Package.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"ExportSubpath",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Export_Subpath.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Alias",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Alias.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Runtime",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Runtime.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Kind",
+			Text_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Kind.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+		(
+			"Generated",
+			Bool_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Generated).collect::<Vec<_>>(),
+			),
+		),
+		(
+			"Consumers",
+			Slice_Column(
+				&Map.Ownership_Inputs.iter().map(|Each| Each.Consumers.clone()).collect::<Vec<_>>(),
+				&mut Pool,
+				&mut Seen,
+			),
+		),
+	];
+
+	let Member_Indices:Vec<String> = Map
+		.Crates
+		.iter()
+		.map(|Each| Intern(&mut Pool, &mut Seen, &Each.Directory).to_string())
+		.collect();
+
+	let Pool_Values:Vec<String> = Pool
+		.iter()
+		.map(|Each| JSON_Quote(Each))
+		.collect::<Result<Vec<String>, String>>()?;
+
+	Out.push_str(&format!(
+		"const WorkspaceTopologyStrings: readonly string[] = [\n{}\n];\n\n",
+		Pool_Values
+			.iter()
+			.map(|Each| format!("\t{Each},"))
+			.collect::<Vec<String>>()
+			.join("\n"),
+	));
+
+	Ts_Table(&mut Out, "TopologyPackages", "TopologyPackage", &Packages);
+
+	Out.push_str("export const PackageExports: readonly TopologyPackageExport[] = [\n");
 
 	for Package in &Map.Packages {
 		let Rules = Map.Exports_Of(&Package.Key);
@@ -747,59 +1667,14 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 	Out.push_str("];\n\n");
 
-	Out.push_str(
-		"export const PackageInternalDependencies: readonly TopologyPackageDependency[] = [\n",
+	Ts_Table(
+		&mut Out,
+		"PackageInternalDependencies",
+		"TopologyPackageDependency",
+		&Dependencies,
 	);
 
-	for Row in &Map.Dependencies {
-		let Manifest = Map
-			.Package(&Row.Package)
-			.map(|Each| Each.Manifest.as_str())
-			.unwrap_or("");
-
-		Out.push_str("\t{\n");
-
-		for (Name, Value) in [
-			("Package", Row.Package.as_str()),
-			("Manifest", Manifest),
-			("Group", Row.Group.as_str()),
-			("Name", Row.Name.as_str()),
-			("Specifier", Row.Specifier.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"export const ExternalPins: readonly TopologyExternalPin[] = [\n",
-	);
-
-	for Row in &Map.Pins {
-		let Manifest = Map
-			.Package(&Row.Package)
-			.map(|Each| Each.Manifest.as_str())
-			.unwrap_or("");
-
-		Out.push_str("\t{\n");
-
-		for (Name, Value) in [
-			("Package", Row.Package.as_str()),
-			("Manifest", Manifest),
-			("Group", Row.Group.as_str()),
-			("Name", Row.Name.as_str()),
-			("Specifier", Row.Specifier.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
+	Ts_Table(&mut Out, "ExternalPins", "TopologyExternalPin", &Pins);
 
 	Out.push_str(
 		"export const TsconfigPaths: readonly TopologyTsconfigPaths[] = [\n",
@@ -880,101 +1755,32 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 	Out.push_str("];\n\n");
 
-	Out.push_str("export const CargoWorkspaceMembers: readonly string[] = [\n");
+	Out.push_str(&format!(
+		"const CargoWorkspaceMemberValues: readonly number[] = [{}];\n\n\
+export const CargoWorkspaceMembers: readonly string[] = CargoWorkspaceMemberValues.map((Each) => WorkspaceTopologyStrings[Each]!);\n\n",
+		Member_Indices.join(", "),
+	));
 
-	for Row in &Map.Crates {
-		Out.push_str(&format!("\t{},\n", JSON_Quote(&Row.Directory)?));
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"export const CargoWorkspaceDependencies: readonly TopologyWorkspaceDependency[] = [\n",
+	Ts_Table(
+		&mut Out,
+		"CargoWorkspaceDependencies",
+		"TopologyWorkspaceDependency",
+		&Workspace_Dependencies,
 	);
 
-	for Row in &Map.Workspace_Dependencies {
-		Out.push_str("\t{\n");
+	Ts_Table(&mut Out, "CrateEdges", "TopologyCrateEdge", &Crate_Edges);
 
-		for (Name, Value) in [
-			("Key", Row.Key.as_str()),
-			("Package", Row.Package.as_str()),
-			("Path", Row.Path.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str("export const CrateEdges: readonly TopologyCrateEdge[] = [\n");
-
-	for Row in &Map.Crate_Edges {
-		Out.push_str("\t{\n");
-
-		for (Name, Value) in [
-			("From", Row.From.as_str()),
-			("FromCrate", Row.From_Crate.as_str()),
-			("To", Row.To.as_str()),
-			("ToCrate", Row.To_Crate.as_str()),
-			("Section", Row.Section.as_str()),
-			("Via", Row.Via.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
-		}
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n\n");
-
-	Out.push_str(
-		"export const OwnershipInputs: readonly TopologyOwnershipInput[] = [\n",
+	Ts_Table(
+		&mut Out,
+		"OwnershipInputs",
+		"TopologyOwnershipInput",
+		&Ownership_Inputs,
 	);
-
-	for Row in &Map.Ownership_Inputs {
-		Out.push_str("\t{\n");
-
-		for (Name, Value) in [
-			("Path", Row.Path.as_str()),
-			("Owner", Row.Owner.as_str()),
-			("Crate", Row.Crate.as_str()),
-			("Package", Row.Package.as_str()),
-			("ExportSubpath", Row.Export_Subpath.as_str()),
-			("Alias", Row.Alias.as_str()),
-			("Runtime", Row.Runtime.as_str()),
-			("Kind", Row.Kind.as_str()),
-		] {
-			Out.push_str(&format!("\t\t{Name}: {},\n", JSON_Quote(Value)?));
-		}
-
-		Out.push_str(&format!("\t\tGenerated: {},\n", Row.Generated));
-
-		Out.push_str(&format!(
-			"\t\tConsumers: {},\n",
-			JSON_Array(&Row.Consumers)?
-		));
-
-		Out.push_str("\t},\n");
-	}
-
-	Out.push_str("];\n");
 
 	Ok(Out)
 }
 
 fn Rust_Quote(Text:&str) -> Result<String, String> { Ok(format!("{Text:?}")) }
-
-fn Rust_Array(Items:&[String]) -> Result<String, String> {
-	let mut Parts:Vec<String> = Vec::new();
-
-	for Each in Items {
-		Parts.push(Rust_Quote(Each)?);
-	}
-
-	Ok(format!("[{}]", Parts.join(", ")))
-}
 
 /// Quote one string as a JSON/TypeScript string literal.
 pub fn JSON_Quote(Text:&str) -> Result<String, String> {
@@ -982,12 +1788,4 @@ pub fn JSON_Quote(Text:&str) -> Result<String, String> {
 		.map_err(|Why| format!("workspace topology render: {Why}"))
 }
 
-fn JSON_Array(Items:&[String]) -> Result<String, String> {
-	let mut Parts:Vec<String> = Vec::new();
-
-	for Each in Items {
-		Parts.push(JSON_Quote(Each)?);
-	}
-
-	Ok(format!("[{}]", Parts.join(", ")))
-}
+use std::collections::BTreeMap;

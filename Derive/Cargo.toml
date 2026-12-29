@@ -26,6 +26,7 @@ path = "Source/Library.rs"
 [dependencies]
 # --- Workspace crates ---
 Hosted = { workspace = true }
+Identity = { workspace = true }
 Lexeme = { workspace = true }
 Store = { workspace = true }
 Syntactic = { workspace = true }
