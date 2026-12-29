@@ -161,9 +161,9 @@ fn Visit(
 
 	Options:&Walk_Options<'_>,
 
- 	Workspace_Prefix:&str,
+	Workspace_Prefix:&str,
 
- 	Excluded:&[String],
+	Excluded:&[String],
 
 	Found:&mut Vec<PathBuf>,
 ) {
@@ -203,27 +203,27 @@ fn Visit(
 				continue;
 			}
 
- 			let Workspace_Relative = match Workspace_Prefix.is_empty() {
- 				true => Relative_Path.clone(),
+			let Workspace_Relative = match Workspace_Prefix.is_empty() {
+				true => Relative_Path.clone(),
 
- 				false => format!("{Workspace_Prefix}/{Relative_Path}"),
- 			};
+				false => format!("{Workspace_Prefix}/{Relative_Path}"),
+			};
 
- 			if crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
- 				Excluded,
- 				&Workspace_Relative,
- 			) {
- 				continue;
- 			}
+			if crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
+				Excluded,
+				&Workspace_Relative,
+			) {
+				continue;
+			}
 
- 			Visit(
- 				&Path,
- 				&Relative_Path,
- 				Options,
- 				Workspace_Prefix,
- 				Excluded,
- 				Found,
- 			);
+			Visit(
+				&Path,
+				&Relative_Path,
+				Options,
+				Workspace_Prefix,
+				Excluded,
+				Found,
+			);
 
 			continue;
 		}
@@ -261,31 +261,31 @@ pub fn Walk(Start:&Path, Options:&Walk_Options<'_>) -> Vec<PathBuf> {
 	let mut Found:Vec<PathBuf> = Vec::new();
 
 	if Is_Directory(Start) {
- 		let (Workspace_Prefix, Excluded) =
- 			match Hosted::File::Workspace_Root::Fn(Start) {
- 				Some(Root) => (
- 					Relative_To(&Root, Start),
- 					crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(
- 						&Root,
- 					),
- 				),
+		let (Workspace_Prefix, Excluded) =
+			match Hosted::File::Workspace_Root::Fn(Start) {
+				Some(Root) => (
+					Relative_To(&Root, Start),
+					crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(
+						&Root,
+					),
+				),
 
- 				None => (String::new(), Vec::new()),
- 			};
+				None => (String::new(), Vec::new()),
+			};
 
- 		if !crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
- 			&Excluded,
- 			&Workspace_Prefix,
- 		) {
- 			Visit(
- 				Start,
- 				"",
- 				Options,
- 				&Workspace_Prefix,
- 				&Excluded,
- 				&mut Found,
- 			);
- 		}
+		if !crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
+			&Excluded,
+			&Workspace_Prefix,
+		) {
+			Visit(
+				Start,
+				"",
+				Options,
+				&Workspace_Prefix,
+				&Excluded,
+				&mut Found,
+			);
+		}
 	}
 
 	Found

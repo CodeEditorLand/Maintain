@@ -3417,6 +3417,72 @@ mod Tests {
 	}
 
 	#[test]
+	fn Pre_Render_Skip_Wraps_Only_The_TypeScript_Render() {
+		let Own = include_str!("MainThreadProtocol.rs");
+
+		assert!(Own.contains(concat!("struct ", "Derived {")));
+
+		assert!(Own.contains(concat!("fn ", "Derived_Rows(")));
+
+		assert!(Own.contains(concat!(
+			"fn Render(Derived:&Derived) -> ",
+			"String {"
+		)));
+
+		assert!(Own.contains(concat!(
+			"let Derived = Derived_Rows(LandRoot, &Facts, &Policy::Authored, &Source_Digest)"
+		)));
+
+		assert!(Own.contains(concat!(
+			"::Generator::Codegen::Engine::Emit::",
+			"Skip::Fn("
+		)));
+
+		assert!(Own.contains(concat!(
+			"\"Codegen::Generator::MainThreadProtocol::",
+			"Render/1\""
+		)));
+
+		assert!(Own.contains(concat!(
+			"Constants::Producer,",
+			"\n\t\tConstants::Renderer,",
+			"\n\t\t&Source_Digest,",
+			"\n\t\tDryRun,",
+			"\n\t\t|| Ok(Render(&Derived).into_bytes()),"
+		)));
+
+		assert!(Own.contains(concat!(
+			"if !DryRun {",
+			"\n\t\tPublish(&Store_Path, &Derived.Store_Rows)"
+		)));
+
+		let Derive = Own
+			.find(concat!("fn ", "Derived_Rows("))
+			.expect("derived rows step");
+
+		let Skip = Own
+			.find(concat!("Emit::", "Skip::Fn("))
+			.expect("pre-render probe");
+
+		let Render = Own
+			.find(concat!("|| Ok(Render(", "&Derived).into_bytes())"))
+			.expect("render closure");
+
+		let Publish = Own
+			.find(concat!("Publish(&Store_Path, ", "&Derived.Store_Rows)"))
+			.expect("row publish");
+
+		assert!(Derive < Skip, "rows derive before the pre-render probe");
+
+		assert!(Skip < Render, "the pre-render probe wraps the text render");
+
+		assert!(
+			Render < Publish,
+			"real runs publish derived rows after a hit or miss"
+		);
+	}
+
+	#[test]
 	fn Emitted_Module_Derives_Parameter_Shapes_And_Payloads_At_Load() {
 		let Own = include_str!("MainThreadProtocol.rs");
 

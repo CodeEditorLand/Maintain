@@ -67,7 +67,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Policy_Digest = Emit::Skip::Digest_File(&LandRoot.join(Policy::Path));
 
-	let Material = Emit::Skip::Digest_Material(&[&Facts_Digest, &Policy_Digest]);
+	let Material = Emit::Skip::Digest_Material(&[
+		Facts_Digest.as_str(),
+		Policy_Digest.as_str(),
+	]);
 
 	let mut Changed = false;
 
