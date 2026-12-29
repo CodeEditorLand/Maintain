@@ -11,14 +11,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let mut Targets:Vec<std::path::PathBuf> = vec![LandRoot.join(".npmrc")];
 
-	let ElementRoot = LandRoot.join("Element");
-
-	for Entry in Hosted::Walk::Entries::Fn(&ElementRoot) {
-		let Name = Entry.file_name().and_then(|Each| Each.to_str());
-
-		if Entry.is_dir() && !Name.unwrap_or("").starts_with('.') {
-			Targets.push(Entry.join(".npmrc"));
-		}
+	for Entry in crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+		LandRoot,
+	) {
+		Targets.push(Entry.join(".npmrc"));
 	}
 
 	let mut Changed = false;
