@@ -1239,7 +1239,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			"no new naming debt",
 
 			&format!(
-				"{Legacy_Total} legacy baseline entr(y/ies) remain allowed; {Stale_Total} stale baseline entry(ies) can be removed with --UpdateBaseline"
+				"{Legacy_Total} legacy baseline entries remain allowed; {Stale_Total} stale baseline entries can be removed with --UpdateBaseline"
 			),
 		);
 	} else {
