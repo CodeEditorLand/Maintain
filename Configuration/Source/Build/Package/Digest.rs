@@ -12,16 +12,16 @@
 //! - `Output(App_Root) -> Result<String, String>`: content digest of the
 //!   complete materialized `app/` tree: every regular file and directory,
 //!   including `out/`, `node_modules/`, `dist/`, `bin/` and `obj/`, sorted by
-//!   forward-slashed relative path. A symbolic link or junction anywhere in
-//!   the tree is refused because `Copy` materializes regular files only.
+//!   forward-slashed relative path. A symbolic link or junction anywhere in the
+//!   tree is refused because `Copy` materializes regular files only.
 //! - `Outputs_Current(Outputs) -> Output_State`: shared stage-cache output
 //!   checker for the recorded `app/` root rows: `Missing` when the root is
 //!   absent or unreadable, `Changed` when it is a link, not a directory or its
 //!   tree digest differs from the recorded digest, `Current` otherwise.
 //! - `MUST` mirror the `Copy` traversal: symbolic links and junctions are
 //!   followed while digesting copy inputs (as `Copy` dereferences them), a
-//!   directory cycle is refused, entries are visited in sorted order, and
-//!   every regular file is hashed through `Hosted::Digest::File`.
+//!   directory cycle is refused, entries are visited in sorted order, and every
+//!   regular file is hashed through `Hosted::Digest::File`.
 //! - `MUST NOT` reuse `Hosted::Digest::Tree::Directory` for package trees: its
 //!   build/cache pruning (`Target`, `target`, `node_modules`, `.git`, `bin`,
 //!   `obj`, `dist`, `out`) omits directories a portable package ships.
@@ -47,8 +47,9 @@ pub fn Input(Source:&Package_Source) -> Result<String, String> {
 			let Executable_Path = match &Source.Executable_Path {
 				Some(Path) => PathBuf::from(Path),
 
-				None => PathBuf::from(&Source.Target_Dir)
-					.join(&Executable.Name),
+				None => {
+					PathBuf::from(&Source.Target_Dir).join(&Executable.Name)
+				},
 			};
 
 			Parts.push(format!(
@@ -63,14 +64,13 @@ pub fn Input(Source:&Package_Source) -> Result<String, String> {
 				File_Digest(Path::new(&Source.Node.Source), "node executable")?
 			));
 
-			let Root = std::fs::canonicalize(&Source.Land_Root).map_err(
-				|Why| {
+			let Root =
+				std::fs::canonicalize(&Source.Land_Root).map_err(|Why| {
 					format!(
 						"canonicalize package Land root {}: {Why}",
 						Source.Land_Root
 					)
-				},
-			)?;
+				})?;
 
 			let Map = Source.Map.as_object().ok_or_else(|| {
 				String::from("package resource map is not a JSON object")
@@ -177,7 +177,7 @@ pub fn Output(App_Root:&Path) -> Result<String, String> {
 
 /// Shared stage-cache output checker for the recorded `app/` root rows.
 pub fn Outputs_Current(
-	Outputs:&[Hosted::Stage::Cache::Output]
+	Outputs:&[Hosted::Stage::Cache::Output],
 ) -> Hosted::Stage::Cache::Output_State {
 	if Outputs.is_empty() {
 		return Output_State::Missing;
@@ -249,6 +249,15 @@ fn Walk_Input(
 			));
 		}
 
+		Rows.push((
+			match Relative.is_empty() {
+				true => String::from("."),
+
+				false => Relative.to_string(),
+			},
+			String::from("directory"),
+		));
+
 		let mut Entries:Vec<PathBuf> = Vec::new();
 
 		for Entry in std::fs::read_dir(From).map_err(|Why| {
@@ -312,9 +321,8 @@ fn Walk_Output(
 
 	Rows:&mut Vec<(String, String)>,
 ) -> Result<(), String> {
-	let Meta = std::fs::symlink_metadata(At).map_err(|Why| {
-		format!("package app entry {}: {Why}", At.display())
-	})?;
+	let Meta = std::fs::symlink_metadata(At)
+		.map_err(|Why| format!("package app entry {}: {Why}", At.display()))?;
 
 	if super::Copy::Is_Link(&Meta) {
 		return Err(format!(
@@ -324,11 +332,20 @@ fn Walk_Output(
 	}
 
 	if Meta.is_dir() {
+		Rows.push((
+			match Relative.is_empty() {
+				true => String::from("."),
+
+				false => Relative.to_string(),
+			},
+			String::from("directory"),
+		));
+
 		let mut Entries:Vec<PathBuf> = Vec::new();
 
-		for Entry in std::fs::read_dir(At).map_err(|Why| {
-			format!("read directory {}: {Why}", At.display())
-		})? {
+		for Entry in std::fs::read_dir(At)
+			.map_err(|Why| format!("read directory {}: {Why}", At.display()))?
+		{
 			let Entry = Entry.map_err(|Why| {
 				format!("read directory {}: {Why}", At.display())
 			})?;
@@ -340,7 +357,10 @@ fn Walk_Output(
 
 		for Entry in Entries {
 			let Name = Entry.file_name().ok_or_else(|| {
-				format!("package app entry {} has no file name", Entry.display())
+				format!(
+					"package app entry {} has no file name",
+					Entry.display()
+				)
 			})?;
 
 			let Child = match Relative.is_empty() {
@@ -376,7 +396,8 @@ fn Walk_Output(
 	}
 }
 
-/// Canonical digest of sorted `<relative-path> TAB <file-sha256>` rows.
+/// Canonical digest of sorted `<relative-path> TAB <file-sha256|directory>`
+/// rows.
 fn Rows_Digest(Rows:&[(String, String)]) -> String {
 	let mut Sorted:Vec<&(String, String)> = Rows.iter().collect();
 
@@ -398,8 +419,9 @@ fn File_Digest(At:&Path, Label:&str) -> Result<String, String> {
 		return Err(format!("package {Label} is missing: {}", At.display()));
 	}
 
-	Hosted::Digest::File::Fn(At)
-		.map_err(|Why| format!("digest package {Label} {}: {Why}", At.display()))
+	Hosted::Digest::File::Fn(At).map_err(|Why| {
+		format!("digest package {Label} {}: {Why}", At.display())
+	})
 }
 
 use std::{

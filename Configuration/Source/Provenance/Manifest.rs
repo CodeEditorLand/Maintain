@@ -47,6 +47,8 @@ fn Entry(
 	Inputs:&[String],
 
 	Outputs:&[String],
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
 ) -> super::Model::Entry::Struct {
 	let mut Seen:BTreeSet<&str> = BTreeSet::new();
 
@@ -57,7 +59,7 @@ fn Entry(
 			continue;
 		}
 
-		Recorded_Inputs.push(super::Digest::Input(Root, Input));
+		Recorded_Inputs.push(super::Digest::Input_With(Root, Input, Snapshot));
 	}
 
 	let mut Recorded_Outputs:Vec<super::Model::Digest_Row::Struct> = Vec::new();
@@ -79,7 +81,7 @@ fn Entry(
 			continue;
 		}
 
-		Recorded_Outputs.push(super::Digest::Output(Root, Output));
+		Recorded_Outputs.push(super::Digest::Output_With(Root, Output, Snapshot));
 	}
 
 	// A canonical `Land.Certificate/1` certificate carries the Deriver identity
@@ -144,6 +146,12 @@ pub fn Build_From(
 
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<Manifest, String> {
+	let Snapshot = match Uses_Derived(Ledger) {
+		true => super::Digest::Open_Derived_Snapshot(Root),
+
+		false => None,
+	};
+
 	let mut Generators:Vec<super::Model::Entry::Struct> = Vec::new();
 
 	for Row in &Ledger.Generators {
@@ -162,6 +170,7 @@ pub fn Build_From(
 			&Row.Policy,
 			&Row.Inputs,
 			&Row.Outputs,
+			Snapshot.as_ref(),
 		));
 	}
 
@@ -179,6 +188,7 @@ pub fn Build_From(
 			&Row.Policy,
 			&Row.Inputs,
 			&Row.Outputs,
+			Snapshot.as_ref(),
 		));
 	}
 
@@ -191,6 +201,19 @@ pub fn Build_From(
 		Generators,
 		Artifacts,
 	})
+}
+
+fn Uses_Derived(Ledger:&crate::Registry::Ledger::Struct) -> bool {
+	Ledger
+		.Generators
+		.iter()
+		.chain(Ledger.Artifacts.iter())
+		.any(|Row| {
+			Row.Inputs
+				.iter()
+				.chain(Row.Outputs.iter())
+				.any(|Path| super::Digest::Derived_Section_Path(Path))
+		})
 }
 
 /// Render the manifest as deterministic pretty text for in-memory digests.
@@ -439,25 +462,47 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Manifest> {
 
 /// Read the typed manifest rows from `Target/Knowledge.redb`.
 pub fn Read(Root:&Path) -> Result<Manifest, String> {
+	Read_With(Root, None)
+}
+
+/// Read the typed manifest rows from `Target/Knowledge.redb`, using a
+/// caller-owned derived read snapshot when present.
+pub fn Read_With(
+	Root:&Path,
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+) -> Result<Manifest, String> {
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Rows = match Store_Path.is_file() {
-		true => {
-			Store::Derived::Read::Fn(
-				&Store_Path,
-				Store::Derived::Kind::Enum::ProvenanceLedger,
-			)
+	let Rows = match Snapshot {
+		Some(Snapshot) => Snapshot
+			.Read(Store::Derived::Kind::Enum::ProvenanceLedger)
 			.map_err(|Why| {
 				format!(
 					"provenance manifest {}: {Why}; regenerate with: {}",
 					super::Contract::Manifest_Relative,
 					super::Contract::Regen_Command
 				)
-			})?
-		},
+			})?,
 
-		false => Vec::new(),
+		None => match Store_Path.is_file() {
+			true => {
+				Store::Derived::Read::Fn(
+					&Store_Path,
+					Store::Derived::Kind::Enum::ProvenanceLedger,
+				)
+				.map_err(|Why| {
+					format!(
+						"provenance manifest {}: {Why}; regenerate with: {}",
+						super::Contract::Manifest_Relative,
+						super::Contract::Regen_Command
+					)
+				})?
+			},
+
+			false => Vec::new(),
+		},
 	};
 
 	if Rows.is_empty() {

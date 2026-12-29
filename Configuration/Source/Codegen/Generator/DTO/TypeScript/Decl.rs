@@ -91,7 +91,7 @@ use Syntactic::TypeScript::Model::{
 	Type::Enum as Type_Model,
 };
 
-use crate::Derive::DTO::Model::{
+use ::Derive::DTO::Model::{
 	Item_Kind::Enum as Item_Kind,
 	Item_Model::Struct as Item_Model,
 };

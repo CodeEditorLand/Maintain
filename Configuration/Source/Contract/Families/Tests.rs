@@ -109,7 +109,7 @@ fn Fold_Appends_One_Schema_Without_Duplicates() {
 
 	let Types:Vec<Type_Def> = Facts::Types();
 
-	assert_eq!(Types.len(), 78);
+	assert_eq!(Types.len(), 77);
 
 	assert!(Facts::Validate_Schema(&Types).is_empty());
 

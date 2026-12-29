@@ -212,7 +212,7 @@ cannot be added to the parser and forgotten.
     the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] 🌌 `.d.ts` and
     [Mountain][Mountain] ⛰️ `.rs` outputs plus the folded cross-language contract
     modules and the contract module index, with one DTO certificate; the
-    classification counts are derived by `Derive::DTO` and checked by
+    classification counts are derived by `::Derive::DTO` and checked by
     `DTOParity`. The generator registry is the typed `Registry` tables in
     `Configuration/Source/Registry.rs` plus `Configuration/Source/Registry/`
     (the owner, generator, output, gate and validator rows); the typed ledger
@@ -490,7 +490,7 @@ graph LR
 | Documentation | `Configuration/Source/Documentation.rs`, `Configuration/Source/Documentation/` | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                    |
 | Template      | `Configuration/Source/Template.rs`, `Configuration/Source/Template/`           | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                   |
 | Manual        | `Configuration/Source/Manual.rs`, `Configuration/Source/Manual/`               | The generated build manual: catalog, Topcoat-rendered pages, JSON index and icon publication for every profile, flavor, shell and preset.                                                                                  |
-| Derive        | `Configuration/Source/Derive.rs`, `Configuration/Source/Derive/`               | Project one upstream module into the behavioural IR (`Channel`, `Command`, `Diff`, `Editor`, `Handler`, `IPC`, `Registration`, `Relay`, `Reverse`, `Runtime`, `SkyChannel`, `Track`).                                      |
+| Derive        | `Configuration/Source/Derive.rs`, `Configuration/Source/Derive/`, `Element/Maintain/Derive/Source/` | Project one upstream module into the behavioural IR; `FactKeys`, `Implementation`, `Reverse`, `Run`, `Runtime`, `Track` and `Transport` stay in Maintain, while `Channel`, `Command`, `Diff`, `Discard`, `DTO`, `Editor`, `Define`, `Handler`, `IPC`, `Provider`, `Registration`, `Relay`, `SkyChannel`, `Stub` and `Table` live in the `Derive` leaf crate. |
 | Script        | `Configuration/Source/Script.rs`, `Configuration/Source/Script/`               | The eight environment and release operations (`Profile`, `Environment`, `Marker`, `Clean`, `Capture`, `Sign`, `Notarize`, `Updater`) and the `Profile` action surface.                                                     |
 | Release       | `Configuration/Source/Release.rs`, `Configuration/Source/Release/`             | The version, the members and the notes, from a `--From`/`--To` range.                                                                                                                                                      |
 | Integration   | `Configuration/Source/Integration.rs`                                          | The branch-state plan every integration decision reads.                                                                                                                                                                    |

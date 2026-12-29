@@ -217,7 +217,7 @@ Rust and TypeScript transport manifest tables from `Derive::Transport`. `DTO`
 renders the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] 🌌 `.d.ts` and
 [Mountain][Mountain] ⛰️ `.rs` outputs plus the folded cross-language contract
 modules and the contract module index; the classification counts are derived
-by `Derive::DTO` and checked by `DTOParity`.
+by `::Derive::DTO` and checked by `DTOParity`.
 
 The typed `Registry` tables in `Configuration/Source/Registry.rs` plus
 `Configuration/Source/Registry/` are the generator registry: 40 generators and

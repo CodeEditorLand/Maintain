@@ -1,5 +1,112 @@
 //! # Template::Profiles::Validate: validate the generated profile matrix against the source tables
 
+/// The authored route-preset table exposes exactly these named presets
+/// (`Element/Common/Configuration/Source/Domain/Route/Presets.rs`, whose
+/// `Const` array length is the same policy literal).
+pub const Expected_Preset_Count:usize = 23;
+
+/// Validate the authored source tables the generated profile matrix derives
+/// from: the named route presets, the stable icon variant keys and the
+/// authored icon art files.
+///
+/// This is the one owner of the preset/icon checks that used to live in the
+/// removed `profiles` validator: the template generator, `Maintain Template
+/// --Check`, `TemplateCheck` and `ProfileMatrixCheck` all read the same
+/// `Template::Profiles::Validate` predicates.
+///
+/// # Errors
+///
+/// Returns a message naming the disagreeing source table, preset, icon key or
+/// missing authored icon art file.
+pub fn Validate_Source_Tables(LandRoot:&Path) -> Result<(), String> {
+	let Tables = crate::Build::Resolution::Route::Parse::Tables::Fn(LandRoot)
+		.map_err(|Cause| format!("profile matrix: route tables: {Cause}"))?;
+
+	if Tables.Presets.len() != Expected_Preset_Count {
+		return Err(format!(
+			"profile matrix: Presets.rs exposes {} named route presets; expected {Expected_Preset_Count}",
+			Tables.Presets.len()
+		));
+	}
+
+	let mut Seen_Presets:BTreeSet<&str> = BTreeSet::new();
+
+	for Preset in &Tables.Presets {
+		if Preset.Name.is_empty() || !Seen_Presets.insert(Preset.Name.as_str()) {
+			return Err(format!(
+				"profile matrix: route preset `{}` is empty or declared more than once in Presets.rs",
+				Preset.Name
+			));
+		}
+	}
+
+	let mut Seen_Icons:BTreeSet<&str> = BTreeSet::new();
+
+	for Variant in crate::Icon::Variant::Enum::All {
+		let Key = Variant.Key();
+
+		if !Seen_Icons.insert(Key)
+			|| crate::Icon::Variant::Enum::From_Key(Key) != Some(*Variant)
+		{
+			return Err(format!(
+				"profile matrix: icon variant key `{Key}` is not a unique stable Icon/Variant.rs key"
+			));
+		}
+
+		let Art = LandRoot.join("Element/Mountain").join(Variant.Source_File());
+
+		if !Art.is_file() {
+			return Err(format!(
+				"profile matrix: authored icon art {} is missing",
+				Art.display()
+			));
+		}
+	}
+
+	Ok(())
+}
+
+/// Validate one resolved profile's Cargo profile declaration and the
+/// `NODE_ENV` it publishes: the profile must name a root Cargo `[profile.*]`
+/// key, and release builds publish `production` while every other build
+/// publishes `development` (the build/export stages fall back to `NODE_ENV`
+/// when a stage runs without the generated descriptor).
+///
+/// # Errors
+///
+/// Returns a message naming the profile, Cargo profile or `NODE_ENV`
+/// disagreement.
+pub fn Validate_Cargo_Profile(
+	Name:&str,
+
+	Cargo_Profile:&str,
+
+	Node_Env:Option<&str>,
+
+	Cargo_Profiles:&BTreeSet<String>,
+) -> Result<(), String> {
+	if !Cargo_Profiles.contains(Cargo_Profile) {
+		return Err(format!(
+			"profile matrix: `{Name}` cargo profile `{Cargo_Profile}` is not declared in root Cargo.toml [profile.*]"
+		));
+	}
+
+	let Expected_Node_Env = match Cargo_Profile {
+		"release" => "production",
+
+		_ => "development",
+	};
+
+	match Node_Env {
+		Some(Actual) if Actual == Expected_Node_Env => Ok(()),
+
+		Actual => Err(format!(
+			"profile matrix: `{Name}` env NODE_ENV `{}` disagrees with Cargo profile `{Cargo_Profile}` (expected `{Expected_Node_Env}`)",
+			Actual.unwrap_or("undefined")
+		)),
+	}
+}
+
 /// Validate every resolved profile and its generated descriptor against the
 /// Route record, preset table, feature composer and icon resolver.
 ///
@@ -23,6 +130,8 @@ pub fn Fn(
 		));
 	}
 
+	Validate_Source_Tables(LandRoot)?;
+
 	// The compiled generated table is checked by the same pure invariants the
 	// gate and the generated compile-time assertions use, so source validation
 	// and the buildability gate cannot disagree about the committed matrix.
@@ -41,6 +150,18 @@ pub fn Fn(
 	let mut Seen:BTreeSet<String> = BTreeSet::new();
 
 	let mut Warnings:Vec<String> = Vec::new();
+
+	let Cargo_Manifest = std::fs::read_to_string(LandRoot.join("Cargo.toml"))
+		.map_err(|Cause| format!("profile matrix: root Cargo.toml: {Cause}"))?;
+
+	let Cargo_Value:toml::Value = toml::from_str(&Cargo_Manifest)
+		.map_err(|Cause| format!("profile matrix: root Cargo.toml: {Cause}"))?;
+
+	let Cargo_Profiles:BTreeSet<String> = Cargo_Value
+		.get("profile")
+		.and_then(toml::Value::as_table)
+		.map(|Table| Table.keys().cloned().collect())
+		.unwrap_or_default();
 
 	for Profile in Profiles {
 		let Name = Profile.Name.as_str();
@@ -67,6 +188,13 @@ pub fn Fn(
 				Profile.Base
 			));
 		}
+
+		Validate_Cargo_Profile(
+			Name,
+			&Profile.Cargo_Profile,
+			Profile.Environment.get("NODE_ENV").map(String::as_str),
+			&Cargo_Profiles,
+		)?;
 
 		let Row = Route_Profile::Fn(LandRoot, &Profile.Base)
 			.map_err(|Cause| format!("profile {Name}: route table: {Cause}"))?

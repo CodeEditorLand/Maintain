@@ -7,20 +7,10 @@
 //!   declare `Needs_Root` resolve the Land root once through
 //!   `Runtime::Root::Fn::Fn`; a root failure pushes `DerivationRoot` and stops.
 //!   The registry rows are:
-//!   - `DerivationCatalogCheck`: `Derivation::Catalog::Validate()` — registry
-//!     structural and cross-table checks (domain ids/versions, ledger columns,
-//!     policies vs outputs, codegen verb links/order, gate resolution, behavior
-//!     domain id/version agreement).
-//!   - `DerivationLedgerCheck`: `Derivation::Catalog::Ledger_Findings(Root)` —
-//!     every published `DerivedGenerationRegistry` row equals the typed
-//!     `Registry` tables, no row is missing, duplicated or unexpected, and
-//!     every non-row section matches.
 //!   - `FeatureMatrixCheck`: `FeatureMatrix::Derive::Fn` succeeds and every
 //!     structural invariant holds (`Matrix::Ok`).
 //!   - `FeatureCoreCheck`: `FeatureCore::Validate::Check` reports no non-Ok
 //!     invariant.
-//!   - `ServiceGraphGate`: `ServiceGraph::Validate::Fn` reports no `error`
-//!     finding.
 //!   - `ConformanceGate`: the recorded Reactor conformance rows and their
 //!     checked-in canonical certificate match a fresh derivation.
 //!   - `FeatureConformanceGate`: `FeatureConformance::Gate::Check` derives the
@@ -49,6 +39,12 @@
 //!   - `ValidationHarnessCheck`: the whole `Validate::Registry::All` registry
 //!     runs through `Validate::Run_Gated` with default options and fails only
 //!     on `Error` rows.
+//! - `Derivation::Catalog::Validate()` and
+//!   `Derivation::Catalog::Ledger_Findings(Root)` are owned by the
+//!   `derivations` validator (the single catalog/ledger/certificate/matrix
+//!   owner), which `ValidationHarnessCheck` runs; `ServiceGraph::Validate::Fn`
+//!   is owned by the `service-graph` validator and
+//!   `KnowledgeDCEServicesCheck`, so no derivation gate repeats them.
 //! - `MUST` return one named outcome per registry row and never stop at the
 //!   first failure (mechanism: every row is pushed before `Fn` returns).
 //! - `MUST NOT` write: every row is a read-only derivation or validation run.
@@ -105,48 +101,6 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	}
 
 	Out
-}
-
-/// `Derivation::Catalog::Validate`: structural and cross-table validity of the
-/// registry.
-pub(crate) fn Catalog_Check(_Root:&std::path::Path) -> Result<(), String> {
-	let Findings = crate::Derivation::Catalog::Validate();
-
-	if Findings.is_empty() {
-		return Ok(());
-	}
-
-	Err(Summarize("catalog", {
-		let Eliminated:Vec<String> = Findings
-			.iter()
-			.map(|Each| {
-				format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message)
-			})
-			.collect();
-
-		Eliminated
-	}))
-}
-
-/// `Catalog::Ledger_Findings`: the generation ledger mirrors the registry
-/// exactly.
-pub(crate) fn Ledger_Check(Root:&std::path::Path) -> Result<(), String> {
-	let Findings = crate::Derivation::Catalog::Ledger_Findings(Root);
-
-	if Findings.is_empty() {
-		return Ok(());
-	}
-
-	Err(Summarize("derivation ledger", {
-		let Eliminated:Vec<String> = Findings
-			.iter()
-			.map(|Each| {
-				format!("{} [{}] {}", Each.Domain, Each.Code, Each.Message)
-			})
-			.collect();
-
-		Eliminated
-	}))
 }
 
 /// `Maintain.FeatureConformance`: the generated feature x strategy x flavor
@@ -231,27 +185,6 @@ pub(crate) fn Feature_Core_Check(Root:&std::path::Path) -> Result<(), String> {
 	}
 
 	Err(Summarize("feature core invariants", Problems))
-}
-
-/// `ServiceGraph::Validate::Fn`: no error-severity finding.
-pub(crate) fn Service_Graph_Gate(Root:&std::path::Path) -> Result<(), String> {
-	let Result = crate::ServiceGraph::Validate::Fn(
-		Root,
-		&crate::ServiceGraph::Options::Struct::default(),
-	)?;
-
-	let Errors:Vec<String> = Result
-		.Findings
-		.iter()
-		.filter(|Each| Each.severity == "error")
-		.map(|Each| format!("{}: {}", Each.id, Each.message))
-		.collect();
-
-	if Errors.is_empty() {
-		return Ok(());
-	}
-
-	Err(Summarize("service graph", Errors))
 }
 
 /// `Maintain.Conformance`: the recorded conformance rows are

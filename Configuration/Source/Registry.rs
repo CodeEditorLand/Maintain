@@ -1636,8 +1636,8 @@ pub fn Generators() -> &'static [Generator] {
 			Model:"Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over the typed Derive::DTO::Manifest tables (Family, Mapped, Pending, Allow), folded with Contract::{Derive,Render} (typed schema in Contract/Facts.rs) for the cross-language contract codecs",
 
 			Inputs:&[
-				"Element/Maintain/Configuration/Source/Derive/DTO/Manifest.rs",
-				"Element/Maintain/Configuration/Source/Derive/DTO/Manifest",
+				"Element/Maintain/Derive/Source/DTO/Manifest.rs",
+				"Element/Maintain/Derive/Source/DTO/Manifest",
 				"Element/Common/Configuration/Source",
 				"Element/Mountain/Configuration/Source",
 				"Element/Maintain/Configuration/Source/Contract.rs",
@@ -1654,6 +1654,24 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Generated/DTO",
 				"Element/Sky/Source/Generated/DTO/Certificate.json",
 				"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/StatusBar.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/SourceControl.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Storage.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Terminal.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Task.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Debug.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Notebook.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Comments.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Webview.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Authentication.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Telemetry.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/TreeView.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Output.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Configuration.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Workspace.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Chat.ts",
+				"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Testing.ts",
 				"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
 				"Element/Common/Configuration/Source/Generated/Contract.rs",
 				"Target/Knowledge.redb#DerivedCrossLanguage",
@@ -1661,7 +1679,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderer:"tsrs",
 
-			Effect:"Emit the Sky TypeScript DTO declarations and Mountain Rust DTO aliases plus the folded cross-language contract codecs when their bytes differ, certify the combined domain in one DTO certificate, and publish typed CrossLanguage rows to Target/Knowledge.redb",
+			Effect:"Emit the Sky TypeScript DTO declarations and Mountain Rust DTO aliases plus the folded cross-language contract codecs (shared runtime module, one module per contract family and the compatibility barrel) when their bytes differ, certify the combined domain in one DTO certificate, and publish typed CrossLanguage rows to Target/Knowledge.redb",
 
 			Gate:"DTOParity",
 
@@ -1788,11 +1806,27 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Shared.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/MethodRows.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Diagnostics.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/SCM.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/LanguageFeatures.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Commands.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Dialogs.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Messages.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Decorations.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/EditorAndOutput.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/EditorOperations.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Debug.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Testing.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Task.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/Terminal.ts",
+				"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/WebView.ts",
 			],
 
 			Renderer:"tsrs",
 
-			Effect:"Render the typed Sky bridge adapter module (registration tables, DTO decoders, handle map and owner/origin guards) from facts, protocol rows and policy when bytes differ",
+			Effect:"Render the typed Sky bridge adapter modules (shared runtime, method rows, one module per family and the compatibility barrel; registration tables, DTO decoders, handle map and owner/origin guards) from facts, protocol rows and policy when bytes differ",
 
 			Gate:"CodegenCheck",
 
@@ -2006,7 +2040,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Value/Converter/Transform.rs",
 				"Element/Common/Configuration/Source/Value/Converter/Kind.rs",
 				"Element/Common/Configuration/Source/Value/Converter/Validate.rs",
-				"Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Family.rs",
+				"Element/Maintain/Derive/Source/DTO/Manifest/Family.rs",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/position.ts",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/range.ts",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/selection.ts",
@@ -2322,7 +2356,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Certificate_Policy:"DirectiveOnly",
 
-				Gate:"ServiceGraphGate",
+				Gate:"service-graph",
 			},
 		},
 		Derivation {
@@ -2533,7 +2567,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Certificate_Policy:"Canonical",
 
-				Gate:"DerivationCatalogCheck",
+				Gate:"derivations",
 			},
 		},
 		Derivation {
@@ -3006,9 +3040,9 @@ pub fn Derivations() -> &'static [Derivation] {
 		Derivation {
 			ID:"Maintain.Codegen.DTO",
 
-			Version:"dto/5",
+			Version:"dto/6",
 
-			Description:"Common DTO Sky declarations and Mountain aliases derived from Rust DTO sources, plus the folded cross-language contract codecs and DTO certificate",
+			Description:"Common DTO Sky declarations and Mountain aliases derived from Rust DTO sources, plus the folded cross-language contract codecs (shared module, one module per contract family and compatibility barrel) and DTO certificate",
 
 			Verb:"Codegen",
 
@@ -3032,8 +3066,8 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate:"Element/Sky/Source/Generated/DTO/Certificate.json",
 
 				Inputs:&[
-					"Element/Maintain/Configuration/Source/Derive/DTO/Manifest.rs",
-					"Element/Maintain/Configuration/Source/Derive/DTO/Manifest",
+					"Element/Maintain/Derive/Source/DTO/Manifest.rs",
+					"Element/Maintain/Derive/Source/DTO/Manifest",
 					"Element/Common/Configuration/Source",
 					"Element/Mountain/Configuration/Source",
 					"Element/Maintain/Configuration/Source/Contract.rs",
@@ -3050,6 +3084,24 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Mountain/Configuration/Generated/DTO",
 					"Element/Sky/Source/Generated/DTO/Certificate.json",
 					"Element/Common/TypeScript/Generated/Contract/CrossLanguage.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/StatusBar.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/SourceControl.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Storage.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Terminal.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Task.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Debug.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Notebook.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Comments.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Webview.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Authentication.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Telemetry.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/TreeView.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Output.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Configuration.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Workspace.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Chat.ts",
+					"Element/Common/TypeScript/Generated/Contract/CrossLanguage/Testing.ts",
 					"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
 					"Element/Common/Configuration/Source/Generated/Contract.rs",
 					"Target/Knowledge.redb#DerivedCrossLanguage",
@@ -3549,6 +3601,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 					"Element/Common/TypeScript/Generated/TelemetrySchema.ts",
 					"Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts",
 					"Element/Common/TypeScript/Generated/TransportPolicy.ts",
+					"Element/Common/TypeScript/Generated/TransportPolicy/Constants.ts",
 					"Element/Common/TypeScript/Function/ErrorTaxonomy.ts",
 				],
 
@@ -3896,7 +3949,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Certificate_Policy:"GateOnly",
 
-				Gate:"DerivationLedgerCheck",
+				Gate:"derivations",
 			},
 		},
 	];
@@ -4307,24 +4360,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 pub fn Derivation_Gates() -> &'static [Gate] {
 	static ROWS:&[Gate] = &[
 		Gate {
-			Name:"DerivationCatalogCheck",
-
-			Description:"Derivation::Catalog::Validate: structural validity of the domain registry",
-
-			Needs_Root:false,
-
-			Run:crate::Gate::Derivation::Catalog_Check,
-		},
-		Gate {
-			Name:"DerivationLedgerCheck",
-
-			Description:"Catalog::Ledger_Findings: the generation ledger mirrors the registry exactly",
-
-			Needs_Root:true,
-
-			Run:crate::Gate::Derivation::Ledger_Check,
-		},
-		Gate {
 			Name:"FeatureMatrixCheck",
 
 			Description:"FeatureMatrix::Derive::Fn succeeds and every structural invariant holds",
@@ -4341,15 +4376,6 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 			Needs_Root:true,
 
 			Run:crate::Gate::Derivation::Feature_Core_Check,
-		},
-		Gate {
-			Name:"ServiceGraphGate",
-
-			Description:"ServiceGraph::Validate::Fn reports no error-severity finding",
-
-			Needs_Root:true,
-
-			Run:crate::Gate::Derivation::Service_Graph_Gate,
 		},
 		Gate {
 			Name:"ConformanceGate",
@@ -4485,13 +4511,6 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 /// Every `Validate::Registry::All` checker in execution order.
 pub fn Validators() -> &'static [Validator] {
 	static ROWS:&[Validator] = &[
-		Validator {
-			Name:"profiles",
-
-			Description:"Profile descriptors, pairings and aliases agree with their authored sources",
-
-			Run:crate::Validate::Check::Profiles::Run,
-		},
 		Validator {
 			Name:"defines",
 
@@ -4733,7 +4752,7 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"environment-registry",
 
-			Description:"Generated environment accessors are fresh and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read",
+			Description:"Environment registry rows are unique and raw std::env::var/process.env reads stay ratcheted outside Hosted::Environment::Read (the raw-read scan/baselines are owned by Build_Env_Read_Check)",
 
 			Run:crate::Validate::Check::Environment_Registry::Run,
 		},

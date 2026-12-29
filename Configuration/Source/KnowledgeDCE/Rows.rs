@@ -17,6 +17,10 @@
 //! - `Read_Plan` / `Read_State` rebuild the typed `serde_json::Value` from the
 //!   stored rows (containers, arrays in index order, object keys unescaped); an
 //!   absent store or absent kind yields `None`.
+//! - `Open_Snapshot` opens one verified `Store::Derived::Read::Snapshot` for
+//!   operations that read both the plan and state kinds; `Read_Kind_From`
+//!   reads one kind from that snapshot with the same rows and errors as
+//!   `Read_Kind`.
 //! - `Value_From_Rows` is pure and shared by both readers and by the parity
 //!   checks.
 //!
@@ -406,13 +410,34 @@ pub fn Read_Kind(
 
 	Kind:Store::Derived::Kind::Enum,
 ) -> Result<Option<Vec<Store::Derived::Row::Type>>, String> {
+	match Open_Snapshot(Root)? {
+		Some(Snapshot) => Read_Kind_From(&Snapshot, Kind),
+
+		None => Ok(None),
+	}
+}
+
+/// Open one verified derived read snapshot for the plan and state kinds;
+/// `None` when the store file is absent.
+pub fn Open_Snapshot(
+	Root:&Path,
+) -> Result<Option<Store::Derived::Read::Snapshot::Type>, String> {
 	let Store_Path = Store_Path(Root);
 
 	if !Store_Path.is_file() {
 		return Ok(None);
 	}
 
-	let Rows = Store::Derived::Read::Fn(&Store_Path, Kind)?;
+	Store::Derived::Read::Snapshot::Fn(&Store_Path).map(Some)
+}
+
+/// Read one derived kind from an open snapshot; `None` when the kind is empty.
+pub fn Read_Kind_From(
+	Snapshot:&Store::Derived::Read::Snapshot::Type,
+
+	Kind:Store::Derived::Kind::Enum,
+) -> Result<Option<Vec<Store::Derived::Row::Type>>, String> {
+	let Rows = Snapshot.Read(Kind)?;
 
 	if Rows.is_empty() {
 		return Ok(None);

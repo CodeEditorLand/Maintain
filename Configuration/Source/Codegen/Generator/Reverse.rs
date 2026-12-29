@@ -2,22 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - `Render::Fn(Rows:&[Route::Struct]) -> Type<String>`: compose the derived
-//!   rows as `Syntactic::TypeScript::Model::Value::Enum::Array` of
-//!   `ReverseRouteRow` objects and run the TypeScript `Read -> Compose ->
-//!   Validate -> Render -> Diff` machine over the authored `Reverse.ts`
-//!   skeleton, where OXC AST codegen owns the row layout, replacing
-//!   `ReverseRoutes` (`as const` typed rows), `ReverseRowCount`,
+//! - `Render::Fn(Rows:&[Route::Struct]) -> Type<String>`: render the
+//!   `ReverseRoutes` module as one shared string pool over the repeated
+//!   `Shape`/`Proxy`/`Source` columns plus positional rows decoded at load by
+//!   `DecodeReverseRouteRow`, deriving `Family` and `HandlerID` from the row
+//!   exactly as `Derive::Reverse` does, and emit `ReverseRowCount`,
 //!   `ReverseRouteCount`, `ReverseNotificationCount` and `ReverseRequestCount`
 //!   from the same row list.
 //! - `RenderPolicy::Fn(Rows:&[Route::Struct], Current:&str) -> Type<String>`:
-//!   compose the derived rows as a
-//!   `Syntactic::TypeScript::Model::Value::Enum::Array` of `RouteFacts` objects
-//!   and run the TypeScript `Read -> Compose -> Validate -> Render -> Diff`
-//!   machine over the current `ReversePolicy.ts` text. OXC parses the module,
-//!   constructs the `RouteFacts` initialiser AST, renders it through
-//!   `oxc_codegen`, round-trips it and replaces only that initialiser span,
-//!   leaving the authored policy sections unchanged.
+//!   render the `RouteFacts` initialiser as a shared string pool over
+//!   `Shape`/`Proxy` plus positional rows and splice only that initialiser
+//!   span through `Syntactic::TypeScript::Rewrite::Fn::Fn`, leaving the
+//!   authored policy sections byte-identical.
 //! - `RenderProtocol::Fn(Protocol:&Project::Protocol::Struct) -> Type<String>`:
 //!   render the typed `ReverseProtocol` projection (`ReverseProtocolProxies`
 //!   and `ReverseProtocolShapes`) from the ExtHost protocol projection selected
@@ -50,9 +46,8 @@
 //!   parity test proves the derived metadata still equals it.
 //! - Does not verify that every route key has sender evidence; `Source` records
 //!   `HandTable` when no witness is found.
-//! - The TypeScript machine patches existing declaration initialisers; a
-//!   skeleton without one of the five declarations or its initialiser is
-//!   refused.
+//! - `RenderPolicy` rewrites only the `RouteFacts` declaration initialiser; a
+//!   policy text without that declaration or its initialiser is refused.
 //! - Does not check the result of `create_dir_all`; the generated directory
 //!   already exists in the tree.
 //! - `ReversePolicy.ts` is authored except for the generated `RouteFacts`

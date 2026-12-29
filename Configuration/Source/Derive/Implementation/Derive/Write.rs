@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot, InFlight) -> Result<(), String>`: derive the ledger and
-//!   replace the typed `Derived::ImplementationState` rows in
-//!   `Target/Knowledge.redb`; no JSON artifact is written.
+//! - `Fn(LandRoot, InFlight) -> Result<(), String>`: delegate to
+//!   `Rows::Publish`, which probes the declared stage-cache identity and skips
+//!   the derivation scan when the recorded `Derived::ImplementationState`
+//!   output is current; otherwise it derives the ledger and replaces the typed
+//!   rows in `Target/Knowledge.redb`. No JSON artifact is written.
 //!
 //! ## Limits
 //!

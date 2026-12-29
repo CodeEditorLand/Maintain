@@ -9,8 +9,8 @@
 //! - `Stage_Package(Root, Plan, Environment, Request) -> Result<Outcome,
 //!   String>`: derive the typed `Package_Source` with
 //!   `Build::Package::Source::Derive`, materialize `app/` through the shared
-//!   content-addressed stage cache (`Build::Package::Digest` owns the input
-//!   and `app/` tree digests, `Build::Package::Copy::Fn` owns the atomic
+//!   content-addressed stage cache (`Build::Package::Digest` owns the input and
+//!   `app/` tree digests, `Build::Package::Copy::Fn` owns the atomic
 //!   replacement), build the manifest with
 //!   `Build::Package::Emit::Build_Manifest`, write `BUILD.json` and
 //!   `SHA256SUMS.txt` atomically with `Build::Package::Emit::Write_Manifest`,
@@ -19,10 +19,10 @@
 //! - `Stage_Source(Source, Plan) -> Result<Outcome, String>`: the same cached
 //!   copy -> emit -> verify sequence for an already derived `Package_Source`
 //!   (the unit-test seam; `Stage_Package` calls it after derivation). Only the
-//!   `Copy::Fn` materialization is skippable: an unchanged package source and
-//!   a current recorded `app/` tree digest skip the copy, while manifest emit,
-//!   atomic write and package verification always run and the real `Outcome`
-//!   is returned.
+//!   `Copy::Fn` materialization is skippable: an unchanged package source and a
+//!   current recorded `app/` tree digest skip the copy, while manifest emit,
+//!   atomic write and package verification always run and the real `Outcome` is
+//!   returned.
 //! - The copy stage uses `Hosted::Stage::Cache::Manager_Of(Land_Root)` only;
 //!   its identity is `Maintain.Package.Copy@<package version>` over the content
 //!   digest of every copy input and the configuration digest of the package
@@ -86,6 +86,18 @@ pub struct Outcome {
 
 	/// The verification report of the written package.
 	pub Verification:Verify_Report,
+}
+
+/// Cache decision of the `app/` copy materialization; the package tests read
+/// its fields, while production callers use the emitted stage record.
+#[allow(dead_code)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) struct Copy_Decision {
+	/// Cache outcome of the copy stage (`Hit`, `Miss`, `Skip` or `Uncached`).
+	pub(super) Cache:Hosted::Stage::Cache_Status,
+
+	/// Why the copy ran or was skipped.
+	pub(super) Why:Hosted::Stage::Why_Rebuilt,
 }
 
 /// Derive, copy, emit and verify one portable package.
@@ -165,36 +177,55 @@ pub fn Stage_Source(
 
 	Plan:&crate::Build::Resolution::Plan::Struct,
 ) -> Result<Outcome, String> {
-	Materialize(Source, Plan)?;
+	Stage_Source_With_Decision(Source, Plan).0
+}
 
-	let Created_At = chrono::Local::now()
-		.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, false);
+/// Copy, emit and verify one already derived package source and return the
+/// copy cache decision alongside the outcome (the package test seam).
+pub(super) fn Stage_Source_With_Decision(
+	Source:&Package_Source,
 
-	let Manifest = Emit::Build_Manifest(Source, Plan, &Created_At)?;
+	Plan:&crate::Build::Resolution::Plan::Struct,
+) -> (Result<Outcome, String>, Copy_Decision) {
+	let (Copied, Decision) = Materialize(Source, Plan);
 
-	let Emitted = Emit::Write_Manifest(&Manifest)?;
-
-	let Verification = Verify::Verify_Package(Path::new(&Source.Package_Root));
-
-	if !Verification.Verified {
-		return Err(format!(
-			"package verification failed for {}: {}",
-			Source.Package_Root,
-			Verification.Errors.join("; ")
-		));
+	if let Err(Why) = Copied {
+		return (Err(Why), Decision);
 	}
 
-	Ok(Outcome {
-		Manifest:Emitted.Manifest,
+	let Emitted = (|| -> Result<Outcome, String> {
+		let Created_At = chrono::Local::now()
+			.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, false);
 
-		Manifest_SHA256:Emitted.Manifest_SHA256,
+		let Manifest = Emit::Build_Manifest(Source, Plan, &Created_At)?;
 
-		Sums_SHA256:Emitted.Sums_SHA256,
+		let Emitted = Emit::Write_Manifest(&Manifest)?;
 
-		Sums_Entries:Emitted.Sums_Entries,
+		let Verification =
+			Verify::Verify_Package(Path::new(&Source.Package_Root));
 
-		Verification,
-	})
+		if !Verification.Verified {
+			return Err(format!(
+				"package verification failed for {}: {}",
+				Source.Package_Root,
+				Verification.Errors.join("; ")
+			));
+		}
+
+		Ok(Outcome {
+			Manifest:Emitted.Manifest,
+
+			Manifest_SHA256:Emitted.Manifest_SHA256,
+
+			Sums_SHA256:Emitted.Sums_SHA256,
+
+			Sums_Entries:Emitted.Sums_Entries,
+
+			Verification,
+		})
+	})();
+
+	(Emitted, Decision)
 }
 
 /// Materialize the package `app/` tree through the shared stage cache.
@@ -208,7 +239,7 @@ fn Materialize(
 	Source:&Package_Source,
 
 	Plan:&crate::Build::Resolution::Plan::Struct,
-) -> Result<(), String> {
+) -> (Result<(), String>, Copy_Decision) {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest, Changed), Measured) =
 		Hosted::Stage::Measure(|| {
 			let Root = std::fs::canonicalize(&Source.Land_Root)
@@ -227,6 +258,19 @@ fn Materialize(
 					true,
 				);
 			};
+
+			if !Hosted::Cache::Enabled::Fn() {
+				let Outcome = Copy::Fn(Source);
+
+				return (
+					Outcome,
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+					None,
+					None,
+					true,
+				);
+			}
 
 			let Input_Digest = match Digest::Input(Source) {
 				Ok(Digest) => Digest,
@@ -324,8 +368,8 @@ fn Materialize(
 		},
 
 		Err(_) => {
-			let mut Detail = Hosted::Stage::Detail::New(Cache, Why)
-				.With_Success(false);
+			let mut Detail =
+				Hosted::Stage::Detail::New(Cache, Why).With_Success(false);
 
 			if let Some(Digest) = Input_Digest {
 				Detail = Detail.With_Input(Digest);
@@ -342,7 +386,7 @@ fn Materialize(
 		Detail,
 	);
 
-	Outcome
+	(Outcome, Copy_Decision { Cache, Why })
 }
 
 /// Digest of the copy-relevant configuration: package source shape, labels,
@@ -352,13 +396,33 @@ fn Configuration(
 
 	Plan:&crate::Build::Resolution::Plan::Struct,
 ) -> String {
-	let Map = Source.Map.to_string();
+	let Map = match Source.Map.as_object() {
+		Some(Entries) => {
+			let mut Sorted:Vec<(&String, &serde_json::Value)> =
+				Entries.iter().collect();
 
-	let Executable = Source
-		.Executable
-		.as_ref()
-		.map(|Each| Each.Name.as_str())
-		.unwrap_or("");
+			Sorted.sort_by(|Left, Right| Left.0.cmp(Right.0));
+
+			Sorted
+				.iter()
+				.map(|(Key, Value)| {
+					format!(
+						"{Key}\t{}",
+						Value
+							.as_str()
+							.map(str::to_string)
+							.unwrap_or_else(|| Value.to_string())
+					)
+				})
+				.collect::<Vec<String>>()
+				.join("\n")
+		},
+
+		None => Source.Map.to_string(),
+	};
+
+	let Executable =
+		Source.Executable.as_ref().map(|Each| Each.Name.as_str()).unwrap_or("");
 
 	crate::Provenance::Digest::Configuration_Digest(&[
 		("stage", "maintain-package-copy"),

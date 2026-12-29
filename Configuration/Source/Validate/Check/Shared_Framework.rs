@@ -29,6 +29,23 @@
 //!     codec definitions (the baseline is `Hosted::Escape::Record::Unescape`);
 //!   - `local_wildcard_backtracking`: local `(mut Star, mut Mark)` wildcard
 //!     backtracking loops (the baseline is the three `Hosted::Glob` matchers).
+//!   - `direct_fs_write`: direct `fs::write` calls outside `Hosted::File`;
+//!   - `raw_regex_compile`: direct `Regex::new` outside `Hosted::Regex`;
+//!   - `ambient_clock`: ambient `Instant::now()`/`SystemTime::now()` outside
+//!     `Hosted::Time` and the process owners;
+//!   - `epoch_conversion`: `duration_since(UNIX_EPOCH)` conversions outside
+//!     `Hosted::Time` and `Hosted::File`;
+//!   - `default_hasher`: `DefaultHasher::new()` outside the allowlisted
+//!     persisted/external ID sites;
+//!   - `local_atomic_write`: local `Write_Atomic`/`Write_Atomic_Bytes` helper
+//!     definitions outside `Hosted::File`;
+//!   - `raw_ts_clock`: TypeScript `Date.now()`, `performance.now()` and
+//!     zero-argument `new Date()` outside `Common::Clock`;
+//!   - `raw_ts_timer`: TypeScript `setTimeout`/`setInterval` outside
+//!     `Common::Clock` and the Wind timer proxy.
+//! - The baseline is removal-only: a count above its allowance is an `Error`,
+//!   and `--UpdateBaseline` only lowers or preserves existing allowances; it
+//!   refuses to raise a count or add an unmeasured allowance.
 //! - Baseline update (only after reviewing the reduction): `Maintain Validate
 //!   --Only shared-framework --UpdateBaseline`; the baseline lives at
 //!   `Element/Maintain/Configuration/Validate/Baseline/shared-framework.json`.
@@ -41,10 +58,16 @@
 //! ## Limits
 //!
 //! - The ratchet patterns are line-oriented Rust `regex` scans over production
-//!   Rust: test files, items carrying `#[cfg(test)]` (parsed with `syn` for
-//!   their line ranges), comment lines and this validator's own source are
+//!   Rust and TypeScript/JavaScript. Rust scans `Element`, `Substrate` and
+//!   `Container`; TypeScript scans `Element/Sky/Source`,
+//!   `Element/Cocoon/Source`, `Element/Wind/Source` and
+//!   `Element/Common/TypeScript`. Test files, items carrying `#[cfg(test)]`
+//!   (parsed with `syn` for their line ranges), generated output, test-harness
+//!   and vendored trees, comment lines and this validator's own source are
 //!   skipped so test assertions, doc snippets and the pattern table never count
-//!   as production debt.
+//!   as production debt. Per-rule `Allowed_Paths` allowlists name the
+//!   Hosted/Common owners and legitimate exceptions: persisted or external ID
+//!   hashing, the Wind timer proxy and Hosted process monotonic deadlines.
 //! - The `.fcd` scan covers the authored trees (`Element`, `Substrate`,
 //!   `Container`, `Script`, `Documentation`, `Model`, `Require`, `.config`,
 //!   `.github`, `.vscode`, `.cargo`) plus the top-level authored files, while
@@ -83,53 +106,210 @@ use crate::Validate::{
 pub const Baseline_Relative:&str =
 	"Element/Maintain/Configuration/Validate/Baseline/shared-framework.json";
 
+/// Language scanned by one ratchet rule.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Ratchet_Language {
+	/// Production Rust under `Element`, `Substrate` and `Container`.
+	Rust,
+
+	/// Production TypeScript/JavaScript under the shared TypeScript roots.
+	TypeScript,
+}
+
+/// One production anti-pattern ratchet (single-line regex).
+pub struct Ratchet_Rule {
+	/// Stable rule ID used as the baseline key and in report rows.
+	pub ID:&'static str,
+
+	/// Single-line regex pattern.
+	pub Pattern:&'static str,
+
+	/// Replacement owner or policy named in the failure detail.
+	pub Why:&'static str,
+
+	/// Language whose production files are scanned.
+	pub Language:Ratchet_Language,
+
+	/// Repository-relative owner files or directory prefixes (ending in `/`)
+	/// that legitimately contain the pattern.
+	pub Allowed_Paths:&'static [&'static str],
+}
+
+/// Hosted file owner: the only production code that calls `fs::write` directly.
+const Hosted_File_Allowed_Paths:&[&str] = &["Substrate/Hosted/Source/File/"];
+
+/// Hosted regex owner: the only production code that calls `Regex::new`.
+const Hosted_Regex_Allowed_Paths:&[&str] = &["Substrate/Hosted/Source/Regex/"];
+
+/// Hosted time and process owners: ambient clocks are owned here, and process
+/// supervision uses monotonic deadlines directly.
+const Hosted_Time_And_Process_Allowed_Paths:&[&str] = &[
+	"Substrate/Hosted/Source/Time/",
+	"Substrate/Hosted/Source/Process/",
+	"Substrate/Hosted/Source/Platform/Process.rs",
+	"Substrate/Hosted/Source/Platform/Process/",
+];
+
+/// Hosted time and file owners: epoch conversion is owned here.
+const Hosted_Time_And_File_Allowed_Paths:&[&str] = &[
+	"Substrate/Hosted/Source/Time/",
+	"Substrate/Hosted/Source/File/",
+];
+
+/// Hosted digest owner plus persisted or external ID sites that keep
+/// `DefaultHasher` because their value is an external contract or already
+/// persisted identifier.
+const Default_Hasher_Allowed_Paths:&[&str] = &[
+	"Substrate/Hosted/Source/Digest/",
+	"Element/Grove/Configuration/Source/API/VSCode/ExtensionSurface/Environment/Methods/Identity/MachineID.rs",
+	"Element/Mountain/Configuration/Source/ApplicationState/State/ApplicationState/GetWorkSpaceIdentifier.rs",
+	"Element/Mountain/Configuration/Source/ApplicationState/State/WorkspaceState/WorkSpaceDelta/WorkspaceWire.rs",
+	"Element/Mountain/Configuration/Source/Environment/Core/EnvironmentProvider.rs",
+	"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/Methods/Documents/GetEncodedLanguageIDImpl.rs",
+	"Element/Mountain/Configuration/Source/IPC/WindAdvancedSync/Operations/ApplyDocumentChange/ContentHash.rs",
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Editor/Workspaces/WorkSpacesRouter.rs",
+];
+
+/// Common clock owner: the only production TypeScript code that reads ambient
+/// clocks or schedules host timers directly.
+const Common_Clock_Allowed_Paths:&[&str] =
+	&["Element/Common/TypeScript/Function/Clock.ts"];
+
+/// Common clock plus the Wind timer proxy owner.
+const TypeScript_Timer_Allowed_Paths:&[&str] = &[
+	"Element/Common/TypeScript/Function/Clock.ts",
+	"Element/Wind/Source/Shim/AsyncProxy.ts",
+];
+
+/// Test-harness trees that live under production `Source` directories but are
+/// not product code; they are excluded from every Rust ratchet.
+const Test_Harness_Allowed_Paths:&[&str] = &[
+	"Element/Mountain/Configuration/Source/IPC/ReactorConformance/",
+	"Element/Mountain/Lower/Configuration/Source/TrackTest/",
+	"Substrate/Constructive/Source/Requirement/Requirements_Test/",
+];
+
 /// Production anti-pattern ratchets (single-line regexes).
-pub const Ratchet_Rules:&[(&str, &str, &str)] = &[
-	(
-		"lock_unwrap",
-		r"\.(lock|read|write)\(\)\s*\.(unwrap|expect)\(",
-		"use Hosted::Poison::Recover::Fn with unwrap_or_else",
-	),
-	(
-		"ignored_io_write",
-		r"let _ = (std::)?fs::(write|rename|create_dir_all|copy)",
-		"propagate or log required IO; use Hosted::File::WriteAtomic::Fn",
-	),
-	(
-		"empty_object_fallback",
-		r#"unwrap_or_else\(\|_\| "\{\}"\)"#,
-		"do not replace a serialization failure with {} before persistence",
-	),
-	(
-		"reqwest_client_new",
-		r"reqwest::Client::new\(\)",
-		"build the client with an explicit timeout",
-	),
-	(
-		"chars_next_unwrap",
-		r"\.chars\(\)\.next\(\)\.unwrap\(\)",
-		"use Hosted::Text::Next_Char::Fn for a checked UTF-8 advance",
-	),
-	(
-		"to_string_pretty_fallback",
-		r#"to_string_pretty.*unwrap_or_else\(\|_\| "\{\}"\)"#,
-		"do not write {} when pretty serialization fails",
-	),
-	(
-		"hex_outside_hosted",
-		r"hex::(encode|decode)\(",
-		"use Hosted::Hex::Fn or Hosted::Hex::Decode::{Fn,Strict}; only Hosted::Hex owns the hex crate call",
-	),
-	(
-		"local_record_escape_codec",
-		r"fn (Escape|Unescape)\(\s*Value\s*:\s*&str\s*\)\s*->\s*(String|Option<String>)",
-		"use Hosted::Escape::Record::{Fn,Unescape}; only the Hosted record codec owns backslash record escaping",
-	),
-	(
-		"local_wildcard_backtracking",
-		r"let \(mut Star, mut Mark\)",
-		"use Hosted::Glob::{Match,Match_Escaped,Match_Segments}; only Hosted::Glob owns wildcard backtracking",
-	),
+pub const Ratchet_Rules:&[Ratchet_Rule] = &[
+	Ratchet_Rule {
+		ID:"lock_unwrap",
+		Pattern:r"\.(lock|read|write)\(\)\s*\.(unwrap|expect)\(",
+		Why:"use Hosted::Poison::Recover::Fn with unwrap_or_else",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:&[],
+	},
+	Ratchet_Rule {
+		ID:"ignored_io_write",
+		Pattern:r"let _ = (std::)?fs::(write|rename|create_dir_all|copy)",
+		Why:"propagate or log required IO; use Hosted::File::WriteAtomic::Fn",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:&[],
+	},
+	Ratchet_Rule {
+		ID:"empty_object_fallback",
+		Pattern:r#"unwrap_or_else\(\|_\| "\{\}"\)"#,
+		Why:"do not replace a serialization failure with {} before persistence",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:&[],
+	},
+	Ratchet_Rule {
+		ID:"reqwest_client_new",
+		Pattern:r"reqwest::Client::new\(\)",
+		Why:"build the client with an explicit timeout",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:&[],
+	},
+	Ratchet_Rule {
+		ID:"chars_next_unwrap",
+		Pattern:r"\.chars\(\)\.next\(\)\.unwrap\(\)",
+		Why:"use Hosted::Text::Next_Char::Fn for a checked UTF-8 advance",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:&[],
+	},
+	Ratchet_Rule {
+		ID:"to_string_pretty_fallback",
+		Pattern:r#"to_string_pretty.*unwrap_or_else\(\|_\| "\{\}"\)"#,
+		Why:"do not write {} when pretty serialization fails",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:&[],
+	},
+	Ratchet_Rule {
+		ID:"hex_outside_hosted",
+		Pattern:r"hex::(encode|decode)\(",
+		Why:"use Hosted::Hex::Fn or Hosted::Hex::Decode::{Fn,Strict}; only Hosted::Hex owns the hex crate call",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:&[],
+	},
+	Ratchet_Rule {
+		ID:"local_record_escape_codec",
+		Pattern:r"fn (Escape|Unescape)\(\s*Value\s*:\s*&str\s*\)\s*->\s*(String|Option<String>)",
+		Why:"use Hosted::Escape::Record::{Fn,Unescape}; only the Hosted record codec owns backslash record escaping",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:&[],
+	},
+	Ratchet_Rule {
+		ID:"local_wildcard_backtracking",
+		Pattern:r"let \(mut Star, mut Mark\)",
+		Why:"use Hosted::Glob::{Match,Match_Escaped,Match_Segments}; only Hosted::Glob owns wildcard backtracking",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:&[],
+	},
+	Ratchet_Rule {
+		ID:"direct_fs_write",
+		Pattern:r"\bfs::write\s*\(",
+		Why:"use Hosted::File::{WriteAtomic,WriteAtomicBytes,WriteChanged,WriteChangedBytes}; only Hosted::File owns file writes",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:Hosted_File_Allowed_Paths,
+	},
+	Ratchet_Rule {
+		ID:"raw_regex_compile",
+		Pattern:r"\bRegex::new\s*\(",
+		Why:"use Hosted::Regex::{Compile::Fn,Cache::Fn}; only Hosted::Regex owns regex compilation",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:Hosted_Regex_Allowed_Paths,
+	},
+	Ratchet_Rule {
+		ID:"ambient_clock",
+		Pattern:r"\b(?:Instant|SystemTime)::now\s*\(",
+		Why:"use Hosted::Time::{Now_Millis,Now_Seconds,Now_Micros,Now_Nanos,Unix_Millis,Unix_Nanos,Clock}; only Hosted::Time reads ambient clocks",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:Hosted_Time_And_Process_Allowed_Paths,
+	},
+	Ratchet_Rule {
+		ID:"epoch_conversion",
+		Pattern:r"duration_since\s*\(\s*(?:std::time::)?(?:SystemTime::)?UNIX_EPOCH",
+		Why:"use Hosted::Time::{Unix_Millis::Fn,Unix_Nanos::Fn}; only Hosted::Time converts epoch timestamps",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:Hosted_Time_And_File_Allowed_Paths,
+	},
+	Ratchet_Rule {
+		ID:"default_hasher",
+		Pattern:r"\bDefaultHasher::(?:new|default)\s*\(",
+		Why:"use Hosted::Digest::{Fnv64,Stream,SHA256}; persisted/external ID sites are allowlisted",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:Default_Hasher_Allowed_Paths,
+	},
+	Ratchet_Rule {
+		ID:"local_atomic_write",
+		Pattern:r"\bfn\s+Write_Atomic(?:_Bytes)?\b",
+		Why:"use Hosted::File::{WriteAtomic,WriteAtomicBytes,WriteChanged,WriteChangedBytes}; only Hosted::File owns temporary files and rename",
+		Language:Ratchet_Language::Rust,
+		Allowed_Paths:Hosted_File_Allowed_Paths,
+	},
+	Ratchet_Rule {
+		ID:"raw_ts_clock",
+		Pattern:r"\b(?:Date\.now|performance\.now)\s*\(|\bnew\s+Date\s*\(\s*\)",
+		Why:"use Common Clock SystemClock.WallMillis/Uptime; only Common Clock reads ambient TypeScript clocks",
+		Language:Ratchet_Language::TypeScript,
+		Allowed_Paths:Common_Clock_Allowed_Paths,
+	},
+	Ratchet_Rule {
+		ID:"raw_ts_timer",
+		Pattern:r"\b(?:window\.)?(?:setTimeout|setInterval)\s*\(",
+		Why:"use Common Clock ScheduleTimeout/ScheduleInterval/Sleep; only Common Clock and the Wind timer proxy own host timers",
+		Language:Ratchet_Language::TypeScript,
+		Allowed_Paths:TypeScript_Timer_Allowed_Paths,
+	},
 ];
 
 /// Production Rust roots scanned by the ratchets.
@@ -163,6 +343,103 @@ fn Is_Test_File(Name:&str) -> bool {
 		|| Lower.ends_with(".tests.rs")
 		|| Lower.ends_with("-test.rs")
 		|| Lower.ends_with("-tests.rs")
+}
+
+/// Production TypeScript/JavaScript roots scanned by the TypeScript ratchets.
+const TypeScript_Roots:&[&str] = &[
+	"Element/Sky/Source",
+	"Element/Cocoon/Source",
+	"Element/Wind/Source",
+	"Element/Common/TypeScript",
+];
+
+/// TypeScript/JavaScript source suffixes.
+const TypeScript_Extensions:&[&str] =
+	&[".ts", ".tsx", ".mts", ".cts", ".mjs", ".cjs", ".js", ".jsx"];
+
+/// Directories never scanned as production TypeScript/JavaScript.
+const TypeScript_Ignore_Dirs:&[&str] = &[
+	"Target",
+	"target",
+	"node_modules",
+	".git",
+	"Test",
+	"Tests",
+	"tests",
+	"__tests__",
+	"TestHarness",
+	"vendor",
+	"vendored",
+	"third_party",
+	"Generated",
+	"generated",
+	"dist",
+	"Documentation",
+	"fixtures",
+	"fixture",
+	"testdata",
+	"coverage",
+	".turbo",
+	".astro",
+	"Dependency",
+	"doc",
+];
+
+fn Is_TypeScript_Test_File(Name:&str) -> bool {
+	let Lower = Name.to_ascii_lowercase();
+
+	if Lower.ends_with(".d.ts") {
+		return true;
+	}
+
+	for Suffix in [
+		".test.ts",
+		".spec.ts",
+		".test.tsx",
+		".spec.tsx",
+		".test.js",
+		".spec.js",
+		".test.mjs",
+		".spec.mjs",
+		".test.cjs",
+		".spec.cjs",
+	] {
+		if Lower.ends_with(Suffix) {
+			return true;
+		}
+	}
+
+	if Lower.starts_with("test.")
+		|| Lower.starts_with("test_")
+		|| Lower.starts_with("test-")
+	{
+		return true;
+	}
+
+	matches!(Lower.as_str(), "test.ts" | "tests.ts" | "test.js" | "tests.js")
+}
+
+/// Whether one repository-relative path is allowed for a ratchet rule.
+fn Ratchet_Path_Allowed(Rule:&Ratchet_Rule, Relative:&str) -> bool {
+	Rule.Allowed_Paths.iter().any(|Allowed| {
+		Relative == *Allowed
+			|| (Allowed.ends_with('/') && Relative.starts_with(Allowed))
+	})
+}
+
+/// Parse one baseline count as a non-negative whole number.
+fn Baseline_Count(Value:&serde_json::Value) -> Option<usize> {
+	match Value {
+		serde_json::Value::Number(Number) => {
+			Number.as_u64().map(|Each| Each as usize)
+		},
+
+		serde_json::Value::String(Text) => {
+			Text.trim().parse::<usize>().ok()
+		},
+
+		_ => None,
+	}
 }
 
 /// The validator's own source names every ratchet pattern in its docs and
@@ -816,19 +1093,33 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// ---- 6. Production anti-pattern ratchets -------------------------------
 
 	let mut Counts:std::collections::BTreeMap<&str, usize> =
-		Ratchet_Rules.iter().map(|(ID, ..)| (*ID, 0usize)).collect();
+		Ratchet_Rules.iter().map(|Rule| (Rule.ID, 0usize)).collect();
 
 	let mut Samples:std::collections::BTreeMap<&str, Vec<String>> =
-		Ratchet_Rules.iter().map(|(ID, ..)| (*ID, Vec::new())).collect();
+		Ratchet_Rules.iter().map(|Rule| (Rule.ID, Vec::new())).collect();
 
-	let Rules:Vec<(&str, regex::Regex, &str)> = Ratchet_Rules
+	let Rules:Vec<(&Ratchet_Rule, regex::Regex)> = Ratchet_Rules
 		.iter()
-		.filter_map(|(ID, Pattern, Why)| {
-			Hosted::Regex::Compile::Fn(Pattern)
+		.filter_map(|Rule| {
+			Hosted::Regex::Compile::Fn(Rule.Pattern)
 				.ok()
-				.map(|Regex| (*ID, Regex, *Why))
+				.map(|Regex| (Rule, Regex))
 		})
 		.collect();
+
+	let mut Rust_Rules:Vec<(&Ratchet_Rule, regex::Regex)> = Vec::new();
+
+	let mut TypeScript_Rules:Vec<(&Ratchet_Rule, regex::Regex)> = Vec::new();
+
+	for (Rule, Regex) in Rules {
+		match Rule.Language {
+			Ratchet_Language::Rust => Rust_Rules.push((Rule, Regex)),
+
+			Ratchet_Language::TypeScript => {
+				TypeScript_Rules.push((Rule, Regex))
+			},
+		}
+	}
 
 	let mut Rust_Files_Scanned:usize = 0;
 
@@ -854,7 +1145,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		for File in Walk(&Start, &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
 
-			if Ratchet_Allowed_Paths.contains(&Relative.as_str()) {
+			if Ratchet_Allowed_Paths.contains(&Relative.as_str())
+				|| Test_Harness_Allowed_Paths
+					.iter()
+					.any(|Prefix| Relative.starts_with(Prefix))
+			{
 				continue;
 			}
 
@@ -880,20 +1175,26 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					continue;
 				}
 
-				for (ID, Regex, _) in &Rules {
-					let Matches = Regex.find_iter(Line).count();
+				for Each in &Rust_Rules {
+					let Rule = Each.0;
+
+					if Ratchet_Path_Allowed(Rule, &Relative) {
+						continue;
+					}
+
+					let Matches = Each.1.find_iter(Line).count();
 
 					if Matches == 0 {
 						continue;
 					}
 
-					if let Some(Count) = Counts.get_mut(ID) {
+					if let Some(Count) = Counts.get_mut(Rule.ID) {
 						*Count += Matches;
 					}
 
-					if let Some(Samples) = Samples.get_mut(ID) {
+					if let Some(Samples) = Samples.get_mut(Rule.ID) {
 						if Samples.len() < 5 {
-							Samples.push(format!("{}:{}", Relative, Index + 1));
+							Samples.push(format!("{}:{}", Relative, Number));
 						}
 					}
 				}
@@ -906,19 +1207,217 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		&format!("{Rust_Files_Scanned} production Rust file(s) scanned"),
 	);
 
+	let mut TypeScript_Files_Scanned:usize = 0;
+
+	let Ignore_TypeScript = |Name:&str| Is_TypeScript_Test_File(Name);
+
+	for Directory in TypeScript_Roots {
+		let Start = Root.join(Directory);
+
+		if !Is_Directory(&Start) {
+			continue;
+		}
+
+		let Walk_Options = Walk_Options {
+			Extensions:Some(TypeScript_Extensions),
+
+			Ignore_Dirs:TypeScript_Ignore_Dirs,
+
+			Ignore_File:Some(&Ignore_TypeScript),
+
+			Max_Bytes:None,
+		};
+
+		for File in Walk(&Start, &Walk_Options) {
+			let Relative = Relative_To(&Root, &File);
+
+			if Ratchet_Allowed_Paths.contains(&Relative.as_str())
+				|| Test_Harness_Allowed_Paths
+					.iter()
+					.any(|Prefix| Relative.starts_with(Prefix))
+			{
+				continue;
+			}
+
+			let Ok(Text) = Read_Text(&File) else {
+				continue;
+			};
+
+			TypeScript_Files_Scanned += 1;
+
+			let mut In_Block_Comment = false;
+
+			for (Index, Line) in Text.lines().enumerate() {
+				let Number = Index + 1;
+
+				let Trimmed = Line.trim_start();
+
+				if In_Block_Comment {
+					if Line.contains("*/") {
+						In_Block_Comment = false;
+					}
+
+					continue;
+				}
+
+				if Trimmed.starts_with("/*") {
+					if !Line.contains("*/") {
+						In_Block_Comment = true;
+					}
+
+					continue;
+				}
+
+				if Trimmed.starts_with("//") || Trimmed.starts_with('*') {
+					continue;
+				}
+
+				for Each in &TypeScript_Rules {
+					let Rule = Each.0;
+
+					if Ratchet_Path_Allowed(Rule, &Relative) {
+						continue;
+					}
+
+					let Matches = Each.1.find_iter(Line).count();
+
+					if Matches == 0 {
+						continue;
+					}
+
+					if let Some(Count) = Counts.get_mut(Rule.ID) {
+						*Count += Matches;
+					}
+
+					if let Some(Samples) = Samples.get_mut(Rule.ID) {
+						if Samples.len() < 5 {
+							Samples.push(format!("{}:{}", Relative, Number));
+						}
+					}
+				}
+			}
+		}
+	}
+
+	Report.Info(
+		"typescript scan",
+		&format!(
+			"{TypeScript_Files_Scanned} production TypeScript file(s) scanned"
+		),
+	);
+
 	if Options.Update_Baseline {
+		let mut Existing_Rules:std::collections::BTreeMap<String, usize> =
+			std::collections::BTreeMap::new();
+
+		let mut Baseline_Present = false;
+
+		if Is_File(&Baseline_Path) {
+			Baseline_Present = true;
+
+			match Read_JSON(&Baseline_Path) {
+				Ok(Value) => {
+					if let Some(Rules) = Value
+						.get("Rules")
+						.and_then(serde_json::Value::as_object)
+					{
+						for (Key, Each) in Rules {
+							if let Some(Count) = Baseline_Count(Each) {
+								Existing_Rules.insert(Key.clone(), Count);
+							}
+						}
+					}
+				},
+
+				Err(Error) => {
+					Report.Error(
+						"update ratchet baseline",
+						&format!(
+							"the existing baseline is invalid; fix it before updating: {Error}"
+						),
+					);
+
+					return Report;
+				},
+			}
+		}
+
+		let mut Refused = false;
+
+		if Baseline_Present {
+			for Rule in Ratchet_Rules {
+				let Count = Counts.get(Rule.ID).copied().unwrap_or(0);
+
+				match Existing_Rules.get(Rule.ID) {
+					Some(Allowed) if Count > *Allowed => {
+						let Rule_Samples = Samples
+							.get(Rule.ID)
+							.cloned()
+							.unwrap_or_default();
+
+						Report.Error(
+							&format!("ratchet {} grew", Rule.ID),
+							&format!(
+								"{Count} occurrence(s) > baseline {Allowed} (+{}); removal-only baseline refuses to raise an allowance; {}; samples: {}",
+								Count - *Allowed,
+								Rule.Why,
+								Sample(&Rule_Samples, 8)
+							),
+						);
+
+						Refused = true;
+					},
+
+					None if Count > 0 => {
+						let Rule_Samples = Samples
+							.get(Rule.ID)
+							.cloned()
+							.unwrap_or_default();
+
+						Report.Error(
+							&format!(
+								"ratchet {} is not in the baseline",
+								Rule.ID
+							),
+							&format!(
+								"{Count} occurrence(s) with no measured allowance; add the measured baseline entry before updating; {}; samples: {}",
+								Rule.Why,
+								Sample(&Rule_Samples, 8)
+							),
+						);
+
+						Refused = true;
+					},
+
+					_ => {},
+				}
+			}
+		}
+
+		if Refused {
+			Report.Error(
+				"baseline not updated",
+				"removal-only ratchet: --UpdateBaseline only lowers or preserves existing counts and never adds unmeasured allowances",
+			);
+
+			return Report;
+		}
+
 		let mut Rule_Counts = serde_json::Map::new();
 
-		for (ID, ..) in Ratchet_Rules {
+		for Rule in Ratchet_Rules {
 			Rule_Counts.insert(
-				(*ID).to_string(),
-				serde_json::json!(Counts.get(ID).copied().unwrap_or(0)),
+				Rule.ID.to_string(),
+				serde_json::json!(
+					Counts.get(Rule.ID).copied().unwrap_or(0)
+				),
 			);
 		}
 
 		let Value = serde_json::json!({
 			"GeneratedBy": "Maintain Validate --Only shared-framework --UpdateBaseline",
-			"Note": "Per-rule occurrence counts for production Rust outside tests. Lowering a count is progress; re-run --UpdateBaseline to lock it in.",
+			"Note": "Per-rule occurrence counts for production Rust and TypeScript/JavaScript outside tests. Removal-only: --UpdateBaseline only lowers or preserves existing counts and never adds unmeasured allowances; re-run it to lock in a reduction.",
+			"Policy": "removal-only",
 			"Rules": Rule_Counts,
 			"Schema": 1,
 		});
@@ -957,55 +1456,46 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		);
 	}
 
-	for (ID, _, Why) in Ratchet_Rules {
+	for Rule in Ratchet_Rules {
+		let ID = Rule.ID;
+
 		let Count = Counts.get(ID).copied().unwrap_or(0);
 
-		let Allowed:Option<f64> = match &Baseline {
-			Some(Rules) => {
-				Some(
-					Rules
-						.get(*ID)
-						.map(|Value| {
-							match Value {
-								serde_json::Value::Number(Number) => {
-									Number.as_f64().unwrap_or(0.0)
-								},
-
-								serde_json::Value::String(Text) => {
-									Text.trim().parse::<f64>().unwrap_or(0.0)
-								},
-
-								_ => 0.0,
-							}
-						})
-						.unwrap_or(0.0),
-				)
-			},
-
-			None => None,
-		};
-
-		let Some(Allowed) = Allowed else {
+		let Some(Rules) = &Baseline else {
 			Report.Warn(
 				&format!("ratchet {ID}"),
-				&format!("{Count} occurrence(s); no baseline ({Why})"),
+				&format!("{Count} occurrence(s); no baseline ({})", Rule.Why),
 			);
 
 			continue;
 		};
 
-		if Count as f64 > Allowed {
-			let Samples = Samples.get(ID).cloned().unwrap_or_default();
+		let Some(Value) = Rules.get(ID) else {
+			Report.Error(
+				&format!("ratchet {ID} baseline"),
+				&format!(
+					"rule {ID} is missing from {Baseline_Relative}; record its measured count (0 when clean)"
+				),
+			);
+
+			continue;
+		};
+
+		let Allowed = Baseline_Count(Value).unwrap_or(0);
+
+		if Count > Allowed {
+			let Rule_Samples = Samples.get(ID).cloned().unwrap_or_default();
 
 			Report.Error(
 				&format!("ratchet {ID} regressed"),
 				&format!(
-					"{Count} occurrence(s) > baseline {Allowed} (+{}); {Why}; samples: {}",
-					Count as f64 - Allowed,
-					Sample(&Samples, 8)
+					"{Count} occurrence(s) > baseline {Allowed} (+{}); {}; samples: {}",
+					Count - Allowed,
+					Rule.Why,
+					Sample(&Rule_Samples, 8)
 				),
 			);
-		} else if (Count as f64) < Allowed {
+		} else if Count < Allowed {
 			Report.Info(
 				&format!("ratchet {ID}"),
 

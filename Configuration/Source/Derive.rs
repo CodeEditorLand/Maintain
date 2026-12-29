@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares the projection contexts that stay in Maintain:
-//!   `DTO`, `FactKeys`, `Implementation`, `Reverse`, `Run`, `Runtime`, `Track`
-//!   and `Transport`. The self-contained contexts `Channel`, `Command`,
-//!   `Diff`, `Discard`, `Editor`, `Define`, `Handler`, `IPC`, `Provider`,
+//!   `FactKeys`, `Implementation`, `Reverse`, `Run`, `Runtime`, `Track` and
+//!   `Transport`. The self-contained contexts `Channel`, `Command`, `Diff`,
+//!   `Discard`, `DTO`, `Editor`, `Define`, `Handler`, `IPC`, `Provider`,
 //!   `Registration`, `Relay`, `SkyChannel`, `Stub` and `Table` live in the
 //!   `Derive` leaf crate (`Element/Maintain/Derive`) and are consumed as
 //!   `::Derive::<Child>`.
@@ -15,7 +15,7 @@
 //!   keeps naming every remaining projection context directly:
 //!   - `Wire`: `Reverse` and `Transport`.
 //!   - `Analysis`: `Track`.
-//!   - `Projection`: `DTO` and `Implementation`.
+//!   - `Projection`: `Implementation`.
 //!   - `Lifecycle`: `Run` and `Runtime`.
 //!
 //! ## Limits

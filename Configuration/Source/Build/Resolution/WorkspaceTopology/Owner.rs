@@ -19,9 +19,10 @@
 //!   the authored alias blocks of the vitest and Astro configuration files.
 //! - `Standalone_Crates`: member crates that are not shared through
 //!   `[workspace.dependencies]` (`Addon`, the two `Example*` binaries and
-//!   `Extension`, which `Harness` reaches by direct path). Every other
-//!   discovered member gets an internal workspace dependency entry keyed by its
-//!   crate name and pointing at its directory.
+//!   `Extension`, which `Harness` reaches by direct path; and `Connective`,
+//!   `Exchange`, `Grove`, `Mountain` and `SideCar`, which no member manifest
+//!   depends on). Every other discovered member gets an internal workspace
+//!   dependency entry keyed by its crate name and pointing at its directory.
 //! - `Ownership_Inputs`: the generated-artifact locations, export subpaths,
 //!   alias specifiers and consumer packages handed to the ownership map.
 //! - `Host`: the one host classification shared with the ownership map.
@@ -725,9 +726,22 @@ pub const Ownership_Inputs:&[Ownership_Input_Spec] = &[
 /// Member crates not shared through `[workspace.dependencies]`.
 ///
 /// The two Water examples and the Addon are leaf build targets; `Extension`
-/// is reached by `Harness` through a direct relative path dependency.
+/// is reached by `Harness` through a direct relative path dependency. The
+/// `Connective`, `Exchange`, `Grove`, `Mountain` and `SideCar` member crates
+/// are unreferenced by any member manifest, so they keep no root
+/// `[workspace.dependencies]` entry.
 pub const Standalone_Crates:&[&str] =
-	&["Addon", "ExamplePassthrough", "ExampleRecord", "Extension"];
+	&[
+		"Addon",
+		"Connective",
+		"ExamplePassthrough",
+		"ExampleRecord",
+		"Exchange",
+		"Extension",
+		"Grove",
+		"Mountain",
+		"SideCar",
+	];
 
 /// Whether a member crate is shared through `[workspace.dependencies]`.
 pub fn Is_Workspace_Dependency_Crate(Name:&str) -> bool {

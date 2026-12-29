@@ -72,7 +72,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 /// Check every mapped/defaulted DTO field against the derived DTO contract.
 fn Validate_DTO(LandRoot:&Path) -> Type<()> {
-	let Project = crate::Derive::DTO::Derive::Surface::Fn::Fn(LandRoot)
+	let Project = ::Derive::DTO::Derive::Surface::Fn::Fn(LandRoot)
 		.map_err(|Cause| {
 			Enum::Manifest(format!("value converters DTO project: {Cause}"))
 		})?;

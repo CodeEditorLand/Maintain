@@ -5,6 +5,8 @@ import {
 	FailBoundary,
 } from "@codeeditorland/common/Target/Function/Boundary.js";
 
+import { SystemClock } from "@codeeditorland/common/Target/Function/Clock.js";
+
 export type DefineKind = "Dev" | "Build" | "Env";
 
 export const DefineTable: ReadonlyArray<{
@@ -72,7 +74,7 @@ export function ResolveDefines(
 				? Supplied
 				: Production
 					? "Unversioned"
-					: String(Date.now());
+					: String(SystemClock.WallMillis());
 
 		return `${Production ? "PRODUCTION" : "DEVELOPMENT"}-${ID}`;
 	})();

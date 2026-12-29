@@ -75,9 +75,6 @@ export const ProfileNames: readonly string[] = [
 __LAND_TEMPLATE_PROFILE_NAMES__
 ];
 
-export const ProfileDefines: Record<string, Record<string, string>> = {
-__LAND_TEMPLATE_PROFILE_DEFINES__};
-
 export const ProfileFlavor: Record<string, string> = {
 __LAND_TEMPLATE_PROFILE_FLAVOR__};
 
@@ -90,14 +87,27 @@ __LAND_TEMPLATE_PROFILE_BASE__};
 export const ProfileKind: Record<string, ProfileKind> = {
 __LAND_TEMPLATE_PROFILE_KIND__};
 
-export const ProfileBuild: Record<string, ProfileBuild> = {
+__LAND_TEMPLATE_PROFILE_BUILD_VALUES__export const ProfileBuild: Record<string, ProfileBuild> = {
 __LAND_TEMPLATE_PROFILE_BUILD__};
 
-export const ProfileCapabilities: Record<string, Record<string, string>> = {
+__LAND_TEMPLATE_PROFILE_CAPABILITY_VALUES__export const ProfileCapabilities: Record<string, Record<string, string>> = {
 __LAND_TEMPLATE_PROFILE_CAPABILITIES__};
 
-export const ProfileFeatures: Record<string, readonly string[]> = {
+__LAND_TEMPLATE_PROFILE_FEATURE_VALUES__export const ProfileFeatures: Record<string, readonly string[]> = {
 __LAND_TEMPLATE_PROFILE_FEATURES__};
+
+/** Build-define map derived at load from the capability values and reactor flag. */
+export const ProfileDefines: Record<string, Record<string, string>> = Object.fromEntries(
+	Object.entries(ProfileCapabilities).map(([Profile, Capabilities]): [string, Record<string, string>] => {
+		const Defines: Record<string, string> = { __LandReactorBackend__: String(ProfileReactor[Profile] ?? false) };
+		for (const Capability of Object.keys(Capabilities).sort()) {
+			const Value = Capabilities[Capability];
+			if (Value === undefined) continue;
+			Defines[`__LandTier_${Capability}__`] = Value;
+		}
+		return [Profile, Defines];
+	}),
+);
 
 /** Resolved kind of one generated profile; unknown profile names return `undefined`. */
 export function KindOf(Profile: string): ProfileKind | undefined {

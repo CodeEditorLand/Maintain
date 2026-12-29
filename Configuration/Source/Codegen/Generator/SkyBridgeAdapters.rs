@@ -8,12 +8,16 @@
 //!   `Store::Derived::Kind::Enum::MainThreadProtocol`
 //!   (`Target/Knowledge.redb`), and the authored
 //!   `Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json`;
-//!   render one TypeScript adapter module with per-family registration tables,
-//!   DTO decoders, a typed handle map, and owner/origin guards; write
-//!   `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts` through
-//!   `Codegen::Engine::Table::ValidateAt` (at the real Sky output path so
-//!   relative imports resolve) and `Codegen::Engine::Emit::Write` only
-//!   when bytes differ and `DryRun` is false.
+//!   render the typed Sky bridge adapter projection as split TypeScript
+//!   modules with per-family registration tables, DTO decoders, a typed handle
+//!   map, and owner/origin guards; write the compatibility barrel
+//!   `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts` plus
+//!   `SkyBridgeAdapters/Shared.ts`, `SkyBridgeAdapters/MethodRows.ts` and one
+//!   `SkyBridgeAdapters/<Family>.ts` module per policy family through
+//!   `Codegen::Engine::Table::ValidateAt` (at each real Sky output path so
+//!   relative imports resolve) and `Codegen::Engine::Emit::Write` only when
+//!   bytes differ and `DryRun` is false. Shared is emitted first so later
+//!   modules can resolve `./Shared.js` on a clean tree.
 //! - `MUST` derive every method row (parameters, return type, register/event
 //!   flags, wire name, owner, explicit `RawRelay`/`MountainForward`/`Guard`/
 //!   `Origin`) from the Rest facts plus the generated MainThreadProtocol rows,
@@ -30,7 +34,10 @@
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives
 //!   `DryRun`).
 //! - No JSON artifact is emitted: the policy is an authored input overlay and
-//!   the typed TypeScript projection is the consumer surface.
+//!   the typed TypeScript projections are the consumer surface. The barrel
+//!   re-exports every split module so existing consumers keep their imports;
+//!   family-specific consumers import the family module directly to avoid
+//!   evaluating the other families and the method-row table.
 //!
 //! ## Limits
 //!
@@ -50,8 +57,8 @@ mod Constants {
 	pub const Policy:&str =
 		"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json";
 
-	pub const Target:&str =
-		"Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts";
+	pub const Directory:&str =
+		"Element/Sky/Source/Generated/Bridge";
 
 	pub const Producer:&str = "Maintain Codegen SkyBridgeAdapters";
 
@@ -179,24 +186,35 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let ProtocolRows = Read_Protocol_Rows(&Store_Path)
 		.map_err(|Why| Enum::Manifest(format!("sky bridge adapters: {Why}")))?;
 
-	let Rendered =
+	let Modules =
 		Render(&Facts, &Policy, &ProtocolRows).map_err(Enum::Manifest)?;
 
-	let Text = crate::Codegen::Engine::Table::ValidateAt::Fn(
-		"SkyBridgeAdapters",
-		&LandRoot.join(Constants::Target),
-		&Rendered,
-	)?;
+	let mut Changed = false;
 
-	let Emitted = crate::Codegen::Engine::Emit::Write::Fn(
-		&LandRoot.join(Constants::Target),
-		&Text,
-		Constants::Producer,
-		DryRun,
-		None,
-	)?;
+	// Shared runtime first, then the method-row module, the family modules and
+	// the compatibility barrel. The order lets each later module's relative
+	// import resolve against the modules already emitted on disk.
+	for (Relative, Rendered) in Modules {
+		let At = LandRoot.join(Constants::Directory).join(&Relative);
 
-	Ok(Emitted.Changed)
+		let Text = crate::Codegen::Engine::Table::ValidateAt::Fn(
+			"SkyBridgeAdapters",
+			&At,
+			&Rendered,
+		)?;
+
+		let Emitted = crate::Codegen::Engine::Emit::Write::Fn(
+			&At,
+			&Text,
+			Constants::Producer,
+			DryRun,
+			None,
+		)?;
+
+		Changed |= Emitted.Changed;
+	}
+
+	Ok(Changed)
 }
 
 fn Str(Value:&Value, Key:&str) -> String {
@@ -315,19 +333,6 @@ fn Render_Guard(Guard:&Option<(String, String)>, Field_Indent:&str) -> String {
 fn Provider_Minted(Row:&Protocol_Row) -> bool {
 	Row.Provider_Minted_By.as_deref() == Some("Stock")
 		&& Row.Origin.as_deref() == Some("ExtHost")
-}
-
-fn Render_Protocol_Fields(Row:&Method_Row, Indent:&str) -> String {
-	format!(
-		"{Indent}\t\"RawRelay\": {},\n\
-{Indent}\t\"MountainForward\": {},\n\
-{Indent}\t\"Guard\": {},\n\
-{Indent}\t\"Origin\": {},\n",
-		Row.RawRelay,
-		Row.MountainForward,
-		Render_Guard(&Row.Guard, &format!("{Indent}\t")),
-		Quote(&Row.Origin),
-	)
 }
 
 fn Parameters(
@@ -467,61 +472,31 @@ fn Render_Parameters(Parameters:&[Parameter_Row], Indent:&str) -> String {
 	format!("[\n{}\n{Indent}]", Lines.join(",\n"))
 }
 
-fn Render_Method_Row(Row:&Method_Row, Indent:&str) -> String {
-	format!(
-		"{Indent}{}: {{\n\
-{Indent}\t\"Shape\": {},\n\
-{Indent}\t\"Method\": {},\n\
-{Indent}\t\"Wire\": {},\n\
-{Indent}\t\"Owner\": {},\n\
-{}\
-{Indent}\t\"Register\": {},\n\
-{Indent}\t\"Event\": {},\n\
-{Indent}\t\"Parameters\": {},\n\
-{Indent}\t\"ReturnType\": {}\n\
-{Indent}}}",
-		Quote(&format!("{}/{}", Row.Shape, Row.Method)),
-		Quote(&Row.Shape),
-		Quote(&Row.Method),
-		Quote(&Row.Wire),
-		Quote(&Row.Owner),
-		Render_Protocol_Fields(Row, Indent),
-		Row.Register,
-		Row.Event,
-		Render_Parameters(&Row.Parameters, &format!("{Indent}\t")),
-		Quote(&Row.Return_Type),
-	)
-}
-
-fn Render_Method_Item(Row:&Method_Row, Indent:&str) -> String {
-	format!(
-		"{Indent}{{\n\
-{Indent}\t\"Shape\": {},\n\
-{Indent}\t\"Method\": {},\n\
-{Indent}\t\"Wire\": {},\n\
-{Indent}\t\"Owner\": {},\n\
-{}\
-{Indent}\t\"Register\": {},\n\
-{Indent}\t\"Event\": {},\n\
-{Indent}\t\"Parameters\": {},\n\
-{Indent}\t\"ReturnType\": {}\n\
-{Indent}}}",
-		Quote(&Row.Shape),
-		Quote(&Row.Method),
-		Quote(&Row.Wire),
-		Quote(&Row.Owner),
-		Render_Protocol_Fields(Row, Indent),
-		Row.Register,
-		Row.Event,
-		Render_Parameters(&Row.Parameters, &format!("{Indent}\t")),
-		Quote(&Row.Return_Type),
-	)
-}
-
 fn Uniform_Owner(Rows:&[Method_Row]) -> Option<String> {
 	let First = Rows.first()?.Owner.clone();
 
 	Rows.iter().all(|Row| Row.Owner == First).then_some(First)
+}
+
+/// Intern one string in the shared generated pool, returning its index.
+fn Intern(
+	Pool:&mut Vec<String>,
+
+	Index:&mut BTreeMap<String, usize>,
+
+	Text:&str,
+) -> usize {
+	if let Some(At) = Index.get(Text) {
+		return *At;
+	}
+
+	let At = Pool.len();
+
+	Pool.push(Text.to_string());
+
+	Index.insert(Text.to_string(), At);
+
+	At
 }
 
 fn Render_Channel(Row:&Value, Indent:&str) -> String {
@@ -997,7 +972,7 @@ fn Render(
 	Policy:&Value,
 
 	ProtocolRows:&BTreeMap<String, Protocol_Row>,
-) -> Result<String, String> {
+) -> Result<Vec<(String, String)>, String> {
 	if Policy.get("Schema").and_then(Value::as_str)
 		!= Some(Constants::Policy_Schema)
 	{
@@ -1089,46 +1064,22 @@ fn Render(
 			"null"
 		};
 
-	let mut Out = String::new();
-
-	Out.push_str(&format!(
-		"// Run: {}\n\
-// Check: {} --Check\n\
-//\n\
-// Source facts: {} (protocol.shapes)\n\
-// Ownership rows: {}\n\
-// Authored policy: {}\n\
-// Schema: {}\n\
-// Shapes: {}\n\
-// Methods: {}; registration rows: {}\n\
-//\n\
-// Every method row (parameters, return type, register/event flags, wire name,\n\
-// owner, RawRelay, MountainForward, Guard and Origin) is derived from the Rest\n\
-// facts and the generated MainThreadProtocol\n\
-// rows; the authored policy only names Sky channels, DOM relays, registry keys\n\
-// and payload field paths. Do not add hand rows here.\n\n",
+	let Module_Header = format!(
+		"// Run: {}\n// Check: {} --Check\n//\n// Split from the Sky bridge adapter projection; do not edit by hand.\n\n",
 		Constants::Producer,
 
 		Constants::Producer,
+	);
 
-		Constants::Facts,
+	let mut Modules:Vec<(String, String)> = Vec::new();
 
-		Constants::Protocol,
+	// --- shared runtime, types and helpers -------------------------------
+	let mut Shared = String::new();
 
-		Constants::Policy,
+	Shared.push_str(&Module_Header);
 
-		Constants::Schema,
-
-		Family_Shapes.join(", "),
-
-		Methods.len(),
-
-		Methods.iter().filter(|Row| Row.Registration()).count(),
-	));
-
-	Out.push_str(
-		"import { IsNativeExtensionHostRPC } from \"../../Function/Sky/Bridge/NativeExtensionHostRPC.js\";\n\n\
-export type SkyBridgeOwner = \"StockRenderer\" | \"Mountain\" | \"Split\";\n\n\
+	Shared.push_str(
+		"export type SkyBridgeOwner = \"StockRenderer\" | \"Mountain\" | \"Split\";\n\n\
 export type SkyBridgeOrigin = \"ExtHost\" | \"MountainNative\" | \"Wind\" | \"Test\" | \"Native\" | \"Any\";\n\n\
 export interface SkyBridgeGuard {\n\
 \treadonly Condition: \"NativeExtensionHostRPC\" | \"OriginExtHost\";\n\
@@ -1172,11 +1123,11 @@ export interface SkyBridgeAdaptersProvenanceRecord {\n\
 }\n\n",
 	);
 
-	Out.push_str(&format!(
+	Shared.push_str(&format!(
 		"export const SkyBridgeProviderMintedOwnerPrefix: string | null = {Provider_Minted_Prefix};\n\n"
 	));
 
-	Out.push_str(&format!(
+	Shared.push_str(&format!(
 		"export const SkyBridgeAdaptersProvenance: SkyBridgeAdaptersProvenanceRecord = {{\n\
 \t\"Schema\": {},\n\
 \t\"Producer\": {},\n\
@@ -1187,36 +1138,21 @@ export interface SkyBridgeAdaptersProvenanceRecord {\n\
 \t\"RegistrationCount\": {}\n\
 }};\n\n",
 		Quote(Constants::Schema),
+
 		Quote(Constants::Producer),
+
 		Quote(Constants::Facts),
+
 		Quote(Constants::Protocol),
+
 		Quote(Constants::Policy),
+
 		Methods.len(),
+
 		Methods.iter().filter(|Row| Row.Registration()).count(),
 	));
 
-	let Method_Lines:Vec<String> =
-		Methods.iter().map(|Row| Render_Method_Row(Row, "\t")).collect();
-
-	Out.push_str(&format!(
-		"export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> = {{\n{}\n}};\n\n",
-
-		Method_Lines.join(",\n"),
-	));
-
-	let Registration_Lines:Vec<String> = Methods
-		.iter()
-		.filter(|Row| Row.Registration())
-		.map(|Row| Render_Method_Item(Row, "\t"))
-		.collect();
-
-	Out.push_str(&format!(
-		"export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = [\n{}\n];\n\n",
-
-		Registration_Lines.join(",\n"),
-	));
-
-	Out.push_str(
+	Shared.push_str(
 		"export class SkyBridgeHandleMap<TKey, TValue> {\n\
 \tprivate readonly Entries: Map<TKey, TValue> = new Map<TKey, TValue>();\n\n\
 \tpublic get size(): number {\n\
@@ -1284,6 +1220,156 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 };\n\n",
 	);
 
+	Modules.push(("SkyBridgeAdapters/Shared.ts".to_string(), Shared));
+
+	// --- method and registration rows ------------------------------------
+	// One shared string pool and positional rows decoded at load keep the
+	// method table compact; the registration rows are derived from the same
+	// decoded rows with the same `Registration` predicate the provenance count
+	// uses, so the two tables cannot drift.
+	let mut Pool:Vec<String> = vec![String::new()];
+
+	let mut Pool_Index:BTreeMap<String, usize> = BTreeMap::new();
+
+	Pool_Index.insert(String::new(), 0);
+
+	let mut Row_Values:Vec<String> = Vec::new();
+
+	for Row in &Methods {
+		let Shape = Intern(&mut Pool, &mut Pool_Index, &Row.Shape);
+
+		let Method = Intern(&mut Pool, &mut Pool_Index, &Row.Method);
+
+		let Wire = Intern(&mut Pool, &mut Pool_Index, &Row.Wire);
+
+		let Owner = Intern(&mut Pool, &mut Pool_Index, &Row.Owner);
+
+		let Guard = match &Row.Guard {
+			Some((Condition, YieldTo)) => format!(
+				"[{}, {}]",
+				Intern(&mut Pool, &mut Pool_Index, Condition),
+				Intern(&mut Pool, &mut Pool_Index, YieldTo),
+			),
+
+			None => "null".to_string(),
+		};
+
+		let Origin = Intern(&mut Pool, &mut Pool_Index, &Row.Origin);
+
+		let Parameters:Vec<String> = Row
+			.Parameters
+			.iter()
+			.map(|Parameter| {
+				format!(
+					"[{}, {}, {}, {}]",
+					Intern(&mut Pool, &mut Pool_Index, &Parameter.Name),
+					Intern(&mut Pool, &mut Pool_Index, &Parameter.Type),
+					u8::from(Parameter.Optional),
+					u8::from(Parameter.Rest),
+				)
+			})
+			.collect();
+
+		let Return_Type =
+			Intern(&mut Pool, &mut Pool_Index, &Row.Return_Type);
+
+		Row_Values.push(format!(
+			"\t[{}, {}, {}, {}, {}, {}, {}, {}, {}, {}, [{}], {}],",
+			Shape,
+			Method,
+			Wire,
+			Owner,
+			u8::from(Row.RawRelay),
+			u8::from(Row.MountainForward),
+			Guard,
+			Origin,
+			u8::from(Row.Register),
+			u8::from(Row.Event),
+			Parameters.join(", "),
+			Return_Type,
+		));
+	}
+
+	let Pool_Lines:Vec<String> =
+		Pool.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
+
+	let mut Rows_Module = String::new();
+
+	Rows_Module.push_str(&Module_Header);
+
+	Rows_Module.push_str(
+		"import type { SkyBridgeMethodRow } from \"./Shared.js\";\n\n",
+	);
+
+	Rows_Module.push_str(&format!(
+		"const SkyBridgeMethodStrings: readonly string[] = [\n{}\n];\n\n",
+		Pool_Lines.join("\n"),
+	));
+
+	Rows_Module.push_str(
+		"type SkyBridgeMethodRowValues = readonly [\n\
+\tShape: number,\n\
+\tMethod: number,\n\
+\tWire: number,\n\
+\tOwner: number,\n\
+\tRawRelay: 0 | 1,\n\
+\tMountainForward: 0 | 1,\n\
+\tGuard: readonly [Condition: number, YieldTo: number] | null,\n\
+\tOrigin: number,\n\
+\tRegister: 0 | 1,\n\
+\tEvent: 0 | 1,\n\
+\tParameters: readonly (readonly [Name: number, Type: number, Optional: 0 | 1, Rest: 0 | 1])[],\n\
+\tReturnType: number,\n\
+];\n\n",
+	);
+
+	Rows_Module.push_str(&format!(
+		"const SkyBridgeMethodRowValues: readonly SkyBridgeMethodRowValues[] = [\n{}\n];\n\n",
+		Row_Values.join("\n"),
+	));
+
+	Rows_Module.push_str(
+		"const DecodeSkyBridgeMethodRow = (Values: SkyBridgeMethodRowValues): SkyBridgeMethodRow => {\n\
+\tconst [Shape, Method, Wire, Owner, RawRelay, MountainForward, Guard, Origin, Register, Event, Parameters, ReturnType] = Values;\n\
+\n\
+\treturn {\n\
+\t\tShape: SkyBridgeMethodStrings[Shape]!,\n\
+\t\tMethod: SkyBridgeMethodStrings[Method]!,\n\
+\t\tWire: SkyBridgeMethodStrings[Wire]!,\n\
+\t\tOwner: SkyBridgeMethodStrings[Owner]! as SkyBridgeMethodRow[\"Owner\"],\n\
+\t\tRawRelay: RawRelay === 1,\n\
+\t\tMountainForward: MountainForward === 1,\n\
+\t\tGuard: Guard === null ? null : {\n\
+\t\t\tCondition: SkyBridgeMethodStrings[Guard[0]]! as NonNullable<SkyBridgeMethodRow[\"Guard\"]>[\"Condition\"],\n\
+\t\t\tYieldTo: SkyBridgeMethodStrings[Guard[1]]! as NonNullable<SkyBridgeMethodRow[\"Guard\"]>[\"YieldTo\"],\n\
+\t\t},\n\
+\t\tOrigin: SkyBridgeMethodStrings[Origin]! as SkyBridgeMethodRow[\"Origin\"],\n\
+\t\tRegister: Register === 1,\n\
+\t\tEvent: Event === 1,\n\
+\t\tParameters: Parameters.map(([Name, Type, Optional, Rest]) => ({ Name: SkyBridgeMethodStrings[Name]!, Type: SkyBridgeMethodStrings[Type]!, Optional: Optional === 1, Rest: Rest === 1 })),\n\
+\t\tReturnType: SkyBridgeMethodStrings[ReturnType]!,\n\
+\t};\n\
+};\n\n",
+	);
+
+	Rows_Module.push_str(
+		"const SkyBridgeMethodEntries: readonly SkyBridgeMethodRow[] = SkyBridgeMethodRowValues.map(DecodeSkyBridgeMethodRow);\n\n",
+	);
+
+	Rows_Module.push_str(
+		"export const SkyBridgeMethodRows: Readonly<Record<string, SkyBridgeMethodRow>> = Object.fromEntries(SkyBridgeMethodEntries.map((Row): [string, SkyBridgeMethodRow] => [`${Row.Shape}/${Row.Method}`, Row]));\n\n",
+	);
+
+	Rows_Module.push_str(
+		"export const SkyBridgeRegistrationRows: readonly SkyBridgeMethodRow[] = SkyBridgeMethodEntries.filter((Row) => {\n\
+\tconst Bare = Row.Method.replace(/^\\$+/, \"\").toLowerCase();\n\
+\treturn Row.Register || Bare.startsWith(\"register\") || Bare.startsWith(\"unregister\");\n\
+});\n\n",
+	);
+
+	Modules.push(("SkyBridgeAdapters/MethodRows.ts".to_string(), Rows_Module));
+
+	// --- one generated module per family ---------------------------------
 	for Family in Constants::Family_Order {
 		let Some(Family_Policy) = Families.get(Family) else {
 			continue;
@@ -1293,16 +1379,115 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 			continue;
 		};
 
-		Out.push_str(&Render_Family(Family, Family_Policy, Rows, &mut Errors));
+		let mut Family_Module = String::new();
+
+		Family_Module.push_str(&Module_Header);
+
+		Family_Module.push_str(
+			"import { IsNativeExtensionHostRPC } from \"../../../Function/Sky/Bridge/NativeExtensionHostRPC.js\";\n\n",
+		);
+
+		let mut Shared_Imports = vec![
+			"SkyBridgeProviderMintedOwnerPrefix".to_string(),
+			"type SkyBridgeChannelRow".to_string(),
+		];
+
+		if Family == "SCM" {
+			Shared_Imports.push("DecodeBridgeHandle".to_string());
+		}
+
+		if Family == "LanguageFeatures" {
+			Shared_Imports.push("DecodeSkyProviderHandle".to_string());
+
+			Shared_Imports.push("type SkyBridgeGuard".to_string());
+
+			Shared_Imports.push("type SkyBridgeOrigin".to_string());
+
+			Shared_Imports.push("type SkyBridgeOwner".to_string());
+
+			Shared_Imports.push("type SkyBridgeParameter".to_string());
+		}
+
+		Family_Module.push_str(&format!(
+			"import {{ {} }} from \"./Shared.js\";\n\n",
+			Shared_Imports.join(", "),
+		));
+
+		Family_Module.push_str(&Render_Family(
+			Family,
+			Family_Policy,
+			Rows,
+			&mut Errors,
+		));
+
+		Modules.push((
+			format!("SkyBridgeAdapters/{Family}.ts"),
+
+			Family_Module,
+		));
 	}
 
 	if !Errors.is_empty() {
 		return Err(Errors.join("; "));
 	}
 
-	Ok(Out)
-}
+	// --- compatibility barrel --------------------------------------------
+	let mut Barrel = String::new();
 
+	Barrel.push_str(&format!(
+		"// Run: {}\n\
+// Check: {} --Check\n\
+//\n\
+// Source facts: {} (protocol.shapes)\n\
+// Ownership rows: {}\n\
+// Authored policy: {}\n\
+// Schema: {}\n\
+// Shapes: {}\n\
+// Methods: {}; registration rows: {}\n\
+//\n\
+// Every method row (parameters, return type, register/event flags, wire name,\n\
+// owner, RawRelay, MountainForward, Guard and Origin) is derived from the Rest\n\
+// facts and the generated MainThreadProtocol\n\
+// rows; the authored policy only names Sky channels, DOM relays, registry keys\n\
+// and payload field paths. Do not add hand rows here.\n\
+//\n\
+// Split layout: Shared.ts (types, provenance, handle map and shared decoders),\n\
+// MethodRows.ts (all method and registration rows), and one module per family.\n\
+// Consumers that only need one family import that family module directly; this\n\
+// barrel re-exports every module for existing consumers.\n\n",
+		Constants::Producer,
+
+		Constants::Producer,
+
+		Constants::Facts,
+
+		Constants::Protocol,
+
+		Constants::Policy,
+
+		Constants::Schema,
+
+		Family_Shapes.join(", "),
+
+		Methods.len(),
+
+		Methods.iter().filter(|Row| Row.Registration()).count(),
+	));
+
+	Barrel.push_str("export * from \"./SkyBridgeAdapters/Shared.js\";\n\n");
+
+	Barrel.push_str("export * from \"./SkyBridgeAdapters/MethodRows.js\";\n\n");
+
+	for Family in Constants::Family_Order {
+		Barrel.push_str(&format!(
+			"export * from \"./SkyBridgeAdapters/{Family}.js\";\n\n"
+		));
+	}
+
+	Modules.push(("SkyBridgeAdapters.ts".to_string(), Barrel));
+
+	Ok(Modules)
+}
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::Path,

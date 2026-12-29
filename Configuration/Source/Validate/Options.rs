@@ -38,7 +38,9 @@ pub struct Struct {
 	/// Suppress `Pass` and `Info` rows.
 	pub Quiet:bool,
 
-	/// Refresh the shared-framework ratchet baseline.
+	/// Refresh the shared-framework ratchet baseline; removal-only, so the
+	/// update only lowers or preserves existing counts and never adds an
+	/// unmeasured allowance.
 	pub Update_Baseline:bool,
 
 	/// Run only these validator names; every validator when `None`.

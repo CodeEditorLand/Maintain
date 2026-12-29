@@ -11,12 +11,26 @@
 //!   declared by the `ImplementationState` schema.
 //! - `Publish(&LandRoot, &[Flight]) -> Result<usize, String>`: derive once and
 //!   replace the `ImplementationState` kind in `Target/Knowledge.redb`.
+//! - `Publish` is the `Maintain.Implementation` stage: it builds the stage
+//!   identity from `Declared::Identity` (the declared input list digest,
+//!   logical Rest fact row digests, serialized `InFlight`, registry owner
+//!   version and stage configuration), probes `Hosted::Stage::Cache` with
+//!   `Provenance::Digest::Declared_Outputs_Current` on
+//!   `Target/Knowledge.redb#DerivedImplementationState` before calling
+//!   `Derive::Fn::Fn`, and returns `Ok(0)` with telemetry
+//!   `Hit`/`Current`/`Changed:false` on a hit. A miss runs the existing
+//!   derivation and `Store::Derived::Replace` and records the marker; a
+//!   missing or changed output, changed input, changed generator version or
+//!   changed configuration therefore always re-derives.
 //!
 //! ## Limits
 //!
 //! - Replaces the whole kind; no JSON artifact is written.
 //! - `InFlight` rows are only present when the caller supplies an active change
 //!   overlay; the gate and CLI pass an empty slice.
+//! - The cache is advisory and stores only the stage marker under
+//!   `Hosted::Stage::Cache::Manager_Of(LandRoot)`; it never writes outputs.
+//!   A marker is recorded only when the declared output is present.
 
 /// Project one derived ledger into typed `Derived::ImplementationState` rows.
 pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
@@ -241,47 +255,24 @@ pub fn Fn(Ledger:&Ledger) -> Vec<Store::Derived::Row::Type> {
 pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
-			let Ledger = match super::Fn::Fn(LandRoot, InFlight) {
-				Ok(Ledger) => Ledger,
+			let Identity =
+				match crate::Derive::Implementation::Declared::Identity(
+					LandRoot, InFlight,
+				) {
+					Ok(Identity) => Identity,
 
-				Err(Why) => {
-					return (
-						Err(Why),
-						Hosted::Stage::Cache_Status::Miss,
-						Hosted::Stage::Why_Rebuilt::Unknown,
-						None,
-						None,
-					);
-				},
-			};
+					Err(Why) => {
+						return (
+							Err(Why),
+							Hosted::Stage::Cache_Status::Uncached,
+							Hosted::Stage::Why_Rebuilt::Uncacheable,
+							None,
+							None,
+						);
+					},
+				};
 
-			let Rows = Fn(&Ledger);
-
-			let Sources = serde_json::to_string(&Ledger.Sources).unwrap_or_default();
-
-			let In_Flight = serde_json::to_string(InFlight).unwrap_or_default();
-
-			let Input_Digest = Hosted::Stage::Digest_Parts(&[
-				"land.implementation-publish/1",
-				Sources.as_str(),
-				In_Flight.as_str(),
-			]);
-
-			let Identity = Hosted::Stage::Cache::Identity::New(
-				"maintain-implementation",
-				"publish",
-				&format!("Maintain.Implementation@{}", Ledger.Schema),
-			)
-			.With_Input(&Input_Digest)
-			.With_Configuration(
-				&crate::Provenance::Digest::Configuration_Digest(&[
-					("stage", "maintain-implementation-publish"),
-					(
-						"section",
-						"Target/Knowledge.redb#DerivedImplementationState",
-					),
-				]),
-			);
+			let Input_Digest = Identity.Input_Digest.clone();
 
 			let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
 
@@ -306,6 +297,22 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 			}
 
 			let (Cache, Why) = (Decision.Cache(), Decision.Why());
+
+			let Ledger = match super::Fn::Fn(LandRoot, InFlight) {
+				Ok(Ledger) => Ledger,
+
+				Err(Why) => {
+					return (
+						Err(Why),
+						Cache,
+						Hosted::Stage::Why_Rebuilt::Unknown,
+						Some(Input_Digest),
+						None,
+					);
+				},
+			};
+
+			let Rows = Fn(&Ledger);
 
 			let Store_Path = LandRoot
 				.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -337,30 +344,33 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 				let Outputs =
 					crate::Provenance::Digest::Declared_Outputs(
 						LandRoot,
-						&["Target/Knowledge.redb#DerivedImplementationState"],
+						&[crate::Derive::Implementation::Declared::Output],
 					);
 
-				let Parts:Vec<String> = Outputs
-					.iter()
-					.map(|Each| format!("{}\t{}", Each.At, Each.Digest))
-					.collect();
+				if !Outputs.is_empty() {
+					let Parts:Vec<String> = Outputs
+						.iter()
+						.map(|Each| format!("{}\t{}", Each.At, Each.Digest))
+						.collect();
 
-				let Refs:Vec<&str> =
-					Parts.iter().map(String::as_str).collect();
+					let Refs:Vec<&str> =
+						Parts.iter().map(String::as_str).collect();
 
-				let Digest = Hosted::Stage::Digest_Parts(&Refs);
+					let Digest = Hosted::Stage::Digest_Parts(&Refs);
 
-				let Marker = Hosted::Stage::Cache::Marker::New(
-					"Maintain.Implementation",
-					&Identity,
-					&Digest,
-					Outputs,
-				);
+					let Marker = Hosted::Stage::Cache::Marker::New(
+						crate::Derive::Implementation::Declared::Stage,
+						&Identity,
+						&Digest,
+						Outputs,
+					);
 
-				let _ =
-					Hosted::Stage::Cache::Record(&Manager, &Identity, &Marker);
+					let _ = Hosted::Stage::Cache::Record(
+						&Manager, &Identity, &Marker,
+					);
 
-				Output_Digest = Some(Digest);
+					Output_Digest = Some(Digest);
+				}
 			}
 
 			(Outcome, Cache, Why, Some(Input_Digest), Output_Digest)
@@ -398,7 +408,7 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 	};
 
 	crate::Stage::Record(
-		"Maintain.Implementation",
+		crate::Derive::Implementation::Declared::Stage,
 		"Element/Maintain/Configuration/Source/Derive/Implementation/Derive/Rows.rs",
 		Measured,
 		Detail,

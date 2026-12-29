@@ -110,7 +110,7 @@ colored = { workspace = true }
 crossbeam-deque = { workspace = true }
 crossbeam-queue = { workspace = true }
 dunce = { workspace = true }
-futures-util = { workspace = true, features = ["sink", "std"] }
+futures-util = { workspace = true, features = ["sink"] }
 git2 = { workspace = true }
 globset = { workspace = true }
 icns = { workspace = true }
@@ -134,7 +134,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 syn = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true }
+tokio = { workspace = true, features = ["net", "rt", "rt-multi-thread", "sync", "time"] }
 tokio-tungstenite = { workspace = true }
 toml = { workspace = true }
 toml_edit = { workspace = true }
@@ -148,6 +148,9 @@ Identity = { workspace = true }
 Lexeme = { workspace = true }
 
 # --- External crates ---
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros"] }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
 [[test]]

@@ -655,11 +655,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
 	(
-		"Element/Mountain/Configuration/Source/Environment/Runtime/DebugProvider/SpawnExecutableAdapter.rs",
-		3,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
 		"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs",
 		7,
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
@@ -856,7 +851,7 @@ const Legacy:&[(&str, usize, &str)] = &[
 	),
 	(
 		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Power/PowerSaveBlocker/Start.rs",
-		3,
+		1,
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
 	(
@@ -880,11 +875,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
 	(
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/SourceControl/Git/Process/Handle.rs",
-		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
 		"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs",
 		6,
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
@@ -897,11 +887,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 	(
 		"Element/Mountain/Configuration/Source/ProcessManagement/CocoonManagement/Launch/SweepStaleCocoon/Fn.rs",
 		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/ProcessManagement/HiddenCommand.rs",
-		4,
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
 	(
@@ -927,11 +912,6 @@ const Legacy:&[(&str, usize, &str)] = &[
 	(
 		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/MainThread/MainThreadServices/Support/Power/EnsurePowerMonitor.rs",
 		1,
-		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
-	),
-	(
-		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Task/Execution/SpawnLocalTask.rs",
-		3,
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
 	(

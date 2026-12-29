@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `RoundTrip`,
-//!   `reader_refuses_a_database_without_metadata`.
+//!   `reader_refuses_a_database_without_metadata`,
+//!   `ask_one_matches_the_full_read`.
 //!
 //! ## Limits
 //!
@@ -14,3 +15,6 @@ pub mod RoundTrip;
 
 #[path = "Cases/reader_refuses_a_database_without_metadata.rs"]
 pub mod reader_refuses_a_database_without_metadata;
+
+#[path = "Cases/ask_one_matches_the_full_read.rs"]
+pub mod ask_one_matches_the_full_read;

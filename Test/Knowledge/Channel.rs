@@ -12,11 +12,11 @@
 //! - `Alias_Parity`: the channel and Sky event generators read Common's `const
 //!   Aliases` through `Derive::Channel::Extract::Aliases::Fn` and apply the
 //!   declared TypeScript spelling; the source tables keep 588 and 192 rows.
-//! - `SkyChannels_Coverage`: every `DefineSkyEvents!` wire appears in
-//!   `SkyChannels.ts` or the explicit `NoLiveEmitter` allowlist, every row has
-//!   at least one `EmittedFrom` path, every `EmittedFrom` path exists,
-//!   `ListenedFromSky` agrees with a fresh Sky listener scan, and the row and
-//!   count pins stay 192 and 194.
+//! - `SkyChannels_Coverage`: every `DefineSkyEvents!` wire appears in the
+//!   derived Sky channel rows or the explicit `NoLiveEmitter` allowlist, every
+//!   row has at least one `EmittedFrom` path, every `EmittedFrom` path exists,
+//!   `ListenedFromSky` agrees with a fresh Sky listener scan, and the event and
+//!   row pins stay 192 and 194.
 //! - `Sky_Live_Caller_Provenance`: the four rows that previously named only
 //!   legacy helpers name their live dispatcher or tile callers, and the dead
 //!   task channels are absent; the webview find-in-frame rows name their
@@ -36,9 +36,10 @@
 //!   longer a CI/test gate (the source stays).
 //! - `Alias_Parity` pins the Common alias pairs by their declared spellings; it
 //!   does not compare the checked-in Wind mirror bytes.
-//! - `SkyChannels_Coverage` scans with the same `Derive::SkyChannel::Extract`
-//!   visitor the generator uses; it is independent of the generator module, not
-//!   of the syntax reader.
+//! - `SkyChannels_Coverage` reads the derived channel rows from the generator
+//!   owner and scans listeners with the same `Derive::SkyChannel::Extract`
+//!   visitor the generator uses; generated artifact freshness is enforced by
+//!   `Maintain Codegen Sync --Check`, not by this test.
 //!
 //! Because: neither side writes the wire literal, so the join is derived from
 //! the shared event table.
@@ -70,12 +71,6 @@ pub mod Coverage;
 
 #[path = "Channel/Handler.rs"]
 pub mod Handler;
-
-#[path = "Channel/Model.rs"]
-pub mod Model;
-
-#[path = "Channel/Support.rs"]
-pub mod Support;
 
 #[path = "Channel/Table.rs"]
 pub mod Table;

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `RestChannels`, `RestEvents`, `RestProxies`,
-//!   `RestSchemas`, `RestServices`, `RestSurfaces`.
+//! - `Schema index`: declares `RestChannels`, `RestCommands`, `RestEvents`,
+//!   `RestProxies`, `RestSchemas`, `RestServices`, `RestSurfaces`.
 //!
 //! ## Limits
 //!
@@ -11,6 +11,9 @@
 
 #[path = "Rest/RestChannels.rs"]
 pub mod RestChannels;
+
+#[path = "Rest/RestCommands.rs"]
+pub mod RestCommands;
 
 #[path = "Rest/RestEvents.rs"]
 pub mod RestEvents;

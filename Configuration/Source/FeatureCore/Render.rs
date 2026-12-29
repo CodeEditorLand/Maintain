@@ -756,7 +756,17 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 		.collect::<Vec<String>>()
 		.join(",\n");
 
-	let mut Profile_Defines = String::new();
+	let mut Cargo_Feature_Values:Vec<Vec<String>> = Vec::new();
+
+	let mut Cargo_Feature_Index:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Capability_Values:Vec<Vec<(String, String)>> = Vec::new();
+
+	let mut Capability_Index:BTreeMap<String, usize> = BTreeMap::new();
+
+	let mut Feature_Values:Vec<Vec<String>> = Vec::new();
+
+	let mut Feature_Index:BTreeMap<String, usize> = BTreeMap::new();
 
 	let mut Profile_Flavor = String::new();
 
@@ -773,18 +783,6 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 	let mut Profile_Features = String::new();
 
 	for Snapshot in &Core.Profiles {
-		let Defines:Vec<String> = Snapshot
-			.Defines
-			.iter()
-			.map(|(Key, Value)| format!("{}: {}", R(Key), R(Value)))
-			.collect();
-
-		Profile_Defines.push_str(&format!(
-			"\t{}: {{ {} }},\n",
-			R(&Snapshot.Profile),
-			Defines.join(", ")
-		));
-
 		Profile_Flavor.push_str(&format!(
 			"\t{}: {},\n",
 			R(&Snapshot.Profile),
@@ -812,40 +810,124 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 			R(&Snapshot.Transport)
 		));
 
-		let Features:Vec<String> =
-			Snapshot.CargoFeatures.iter().map(|Each| R(Each)).collect();
+		let Features:Vec<String> = Snapshot.CargoFeatures.clone();
+
+		let Feature_Key = Features.join("\u{1}");
+
+		let Feature_Ref = match Cargo_Feature_Index.get(&Feature_Key) {
+			Some(Index) => *Index,
+
+			None => {
+				let Index = Cargo_Feature_Values.len();
+
+				Cargo_Feature_Values.push(Features);
+
+				Cargo_Feature_Index.insert(Feature_Key, Index);
+
+				Index
+			},
+		};
 
 		Profile_Build.push_str(&format!(
-			"\t{}: {{ CargoProfile: {}, Reactor: {}, CargoFeatures: [{}] }},\n",
+			"\t{}: {{ CargoProfile: {}, Reactor: {}, CargoFeatures: [...CargoFeatures_{Feature_Ref}] }},\n",
 			R(&Snapshot.Profile),
 			R(&Snapshot.CargoProfile),
 			Snapshot.Reactor,
-			Features.join(", ")
 		));
 
-		let Capabilities:Vec<String> = Snapshot
+		let Capability_Rows:Vec<(String, String)> = Snapshot
 			.Capabilities
 			.iter()
-			.map(|(Key, Value)| format!("{}: {}", R(Key), R(Value)))
+			.map(|(Key, Value)| (Key.clone(), Value.clone()))
 			.collect();
 
+		let Capability_Key = Capability_Rows
+			.iter()
+			.map(|(Key, Value)| format!("{Key}={Value}"))
+			.collect::<Vec<String>>()
+			.join("\u{1}");
+
+		let Capability_Ref = match Capability_Index.get(&Capability_Key) {
+			Some(Index) => *Index,
+
+			None => {
+				let Index = Capability_Values.len();
+
+				Capability_Values.push(Capability_Rows);
+
+				Capability_Index.insert(Capability_Key, Index);
+
+				Index
+			},
+		};
+
 		Profile_Capabilities.push_str(&format!(
-			"\t{}: {{ {} }},\n",
-			R(&Snapshot.Profile),
-			Capabilities.join(", ")
+			"\t{}: {{ ...ProfileCapabilities_{Capability_Ref} }},\n",
+			R(&Snapshot.Profile)
 		));
 
 		let Enabled:Vec<String> = Snapshot
 			.Features
 			.iter()
 			.filter(|Each| Each.Enabled)
-			.map(|Each| R(&Each.ID))
+			.map(|Each| Each.ID.clone())
 			.collect();
 
+		let Enabled_Key = Enabled.join("\u{1}");
+
+		let Enabled_Ref = match Feature_Index.get(&Enabled_Key) {
+			Some(Index) => *Index,
+
+			None => {
+				let Index = Feature_Values.len();
+
+				Feature_Values.push(Enabled);
+
+				Feature_Index.insert(Enabled_Key, Index);
+
+				Index
+			},
+		};
+
 		Profile_Features.push_str(&format!(
-			"\t{}: [{}],\n",
-			R(&Snapshot.Profile),
-			Enabled.join(", ")
+			"\t{}: [...ProfileFeatures_{Enabled_Ref}],\n",
+			R(&Snapshot.Profile)
+		));
+	}
+
+	let mut Cargo_Feature_Consts = String::new();
+
+	for (Index, Values) in Cargo_Feature_Values.iter().enumerate() {
+		let Rendered:Vec<String> = Values.iter().map(|Each| R(Each)).collect();
+
+		Cargo_Feature_Consts.push_str(&format!(
+			"const CargoFeatures_{Index}: readonly string[] = [{}];\n\n",
+			Rendered.join(", ")
+		));
+	}
+
+	let mut Capability_Consts = String::new();
+
+	for (Index, Values) in Capability_Values.iter().enumerate() {
+		let Rendered:Vec<String> = Values
+			.iter()
+			.map(|(Key, Value)| format!("{}: {}", R(Key), R(Value)))
+			.collect();
+
+		Capability_Consts.push_str(&format!(
+			"const ProfileCapabilities_{Index}: Record<string, string> = {{ {} }};\n\n",
+			Rendered.join(", ")
+		));
+	}
+
+	let mut Feature_Consts = String::new();
+
+	for (Index, Values) in Feature_Values.iter().enumerate() {
+		let Rendered:Vec<String> = Values.iter().map(|Each| R(Each)).collect();
+
+		Feature_Consts.push_str(&format!(
+			"const ProfileFeatures_{Index}: readonly string[] = [{}];\n\n",
+			Rendered.join(", ")
 		));
 	}
 
@@ -879,14 +961,16 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 			("CAPABILITY_DEFAULT", Capability_Default.as_str()),
 			("CAPABILITY_VALUES", Capability_Values.as_str()),
 			("PROFILE_NAMES", Profile_Names.as_str()),
-			("PROFILE_DEFINES", Profile_Defines.as_str()),
 			("PROFILE_FLAVOR", Profile_Flavor.as_str()),
 			("PROFILE_REACTOR", Profile_Reactor.as_str()),
 			("PROFILE_BASE", Profile_Base.as_str()),
 			("PROFILE_KIND", Profile_Kind.as_str()),
 			("PROFILE_BUILD", Profile_Build.as_str()),
+			("PROFILE_BUILD_VALUES", Cargo_Feature_Consts.as_str()),
 			("PROFILE_CAPABILITIES", Profile_Capabilities.as_str()),
+			("PROFILE_CAPABILITY_VALUES", Capability_Consts.as_str()),
 			("PROFILE_FEATURES", Profile_Features.as_str()),
+			("PROFILE_FEATURE_VALUES", Feature_Consts.as_str()),
 		],
 	)
 }

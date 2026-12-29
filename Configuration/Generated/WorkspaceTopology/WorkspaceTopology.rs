@@ -1182,11 +1182,6 @@ pub static WorkspaceDependencies:&[WorkspaceDependency] = &[
 		Path:"Element/Water/Events",
 	},
 	WorkspaceDependency {
-		Key:"Exchange",
-		Package:"Exchange",
-		Path:"Element/Exchange",
-	},
-	WorkspaceDependency {
 		Key:"Flow",
 		Package:"Flow",
 		Path:"Element/Water/Flow",
@@ -1195,11 +1190,6 @@ pub static WorkspaceDependencies:&[WorkspaceDependency] = &[
 		Key:"Grammar",
 		Package:"Grammar",
 		Path:"Element/Maintain/Grammar",
-	},
-	WorkspaceDependency {
-		Key:"Grove",
-		Package:"Grove",
-		Path:"Element/Grove",
 	},
 	WorkspaceDependency {
 		Key:"Harness",
@@ -1230,11 +1220,6 @@ pub static WorkspaceDependencies:&[WorkspaceDependency] = &[
 		Key:"Mist",
 		Package:"Mist",
 		Path:"Element/Mist",
-	},
-	WorkspaceDependency {
-		Key:"Mountain",
-		Package:"Mountain",
-		Path:"Element/Mountain",
 	},
 	WorkspaceDependency {
 		Key:"Node",
@@ -1277,11 +1262,6 @@ pub static WorkspaceDependencies:&[WorkspaceDependency] = &[
 		Path:"Element/Water/Shock",
 	},
 	WorkspaceDependency {
-		Key:"SideCar",
-		Package:"SideCar",
-		Path:"Element/SideCar",
-	},
-	WorkspaceDependency {
 		Key:"Surface",
 		Package:"Surface",
 		Path:"Element/Water/Surface",
@@ -1310,11 +1290,6 @@ pub static WorkspaceDependencies:&[WorkspaceDependency] = &[
 		Key:"Compositional",
 		Package:"Compositional",
 		Path:"Substrate/Compositional",
-	},
-	WorkspaceDependency {
-		Key:"Connective",
-		Package:"Connective",
-		Path:"Substrate/Connective",
 	},
 	WorkspaceDependency {
 		Key:"Console",

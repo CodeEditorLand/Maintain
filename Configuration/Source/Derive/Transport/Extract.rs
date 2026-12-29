@@ -4,10 +4,10 @@
 //!
 //! - `Handlers(LandRoot)`: reads the typed `HandlerRegistry.rs` table into
 //!   `Handler { FunctionName, WireName, File, Module }` rows.
-//! - `Reverse(LandRoot)`: reads the `ReverseRoutes` array of
-//!   `Generated/ReverseRoutes.ts` into `Reverse { Key, Kind, Shape, Proxy,
-//!   Family, HandlerID, Source }` rows through the OXC parser, never by text
-//!   scanning.
+//! - `Reverse(LandRoot)`: returns the typed `Derive::Reverse::Fn::Fn` rows
+//!   (`Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerID`, `Source`), the
+//!   same derivation that renders `Generated/ReverseRoutes.ts`, never by
+//!   parsing the generated text.
 //! - `WaterRPC(LandRoot)`: reads `HANDLERS`, `METHODS`, `DISPATCH` and `GAPS`
 //!   from the generated `Water/RPC.rs` through `syn` into `RPCRow` rows.
 //! - `WaterRoute(LandRoot)`: reads `ROUTES` from the generated `Water/Route.rs`

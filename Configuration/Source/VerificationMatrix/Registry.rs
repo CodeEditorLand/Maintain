@@ -666,7 +666,8 @@ pub fn Rows() -> &'static [Row] {
 			Source:"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
 
 			Structural_Gates:&[
-				Validator("profiles"),
+				Gate("TemplateCheck"),
+				Gate("ProfileMatrixCheck"),
 				Validator("defines"),
 				Validator("bundle-dce"),
 			],
@@ -1381,20 +1382,23 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Contract_Invariant,
 
-			Statement:"Generated environment accessors are fresh and raw environment reads stay ratcheted outside Hosted::Environment::Read.",
+			Statement:"Environment registry rows are unique and raw environment reads stay ratcheted outside Hosted::Environment::Read; generated accessor freshness is owned by CodegenCheck.",
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
 
-			Structural_Gates:&[Validator("environment-registry")],
+			Structural_Gates:&[
+				Validator("environment-registry"),
+				Gate("BuildEnvReadCheck"),
+			],
 
 			Unit_Tests:&[
 				Test(
 					VALIDATE_TESTS,
-					"environment_registry_accepts_fresh_accessors_and_owner_reads",
+					"environment_registry_accepts_owner_reads_and_unique_rows",
 				),
 				Test(
 					VALIDATE_TESTS,
-					"environment_registry_flags_stale_accessors_and_new_raw_reads",
+					"environment_registry_flags_new_raw_reads",
 				),
 				Test(
 					VALIDATE_TESTS,
@@ -1412,6 +1416,30 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Configuration/Source/Validate/Check/Environment_Registry.rs",
 					"build_script_watches_the_resolved_profile_keys",
 				),
+				Test(
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs",
+					"build_keys_are_classified",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs",
+					"allowlist_rows_are_unique_and_justified",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs",
+					"tree_matches_the_build_env_read_ratchet",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs",
+					"mountain_profile_reads_use_the_resolved_environment",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"build_env_read_ratchet_flags_unallowlisted_and_stale_build_reads",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs",
+					"area_baseline_flags_new_raw_reads_and_below_baseline_areas",
+				),
 			],
 
 			Vitest_Tests:&[],
@@ -1422,10 +1450,16 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#environment_registry_flags_stale_accessors_and_new_raw_reads",
+					"Element/Maintain/Test/Validate.rs#environment_registry_flags_new_raw_reads",
 				),
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#environment_registry_ratchets_known_areas_below_baseline",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#build_env_read_ratchet_flags_unallowlisted_and_stale_build_reads",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Env_Read_Check.rs#area_baseline_flags_new_raw_reads_and_below_baseline_areas",
 				),
 			],
 		},

@@ -5,11 +5,11 @@
 //! - Extractor unit and property tests: `Strip_Comments` preserves byte length
 //!   and newline count; `Mask_Strings` blanks literal contents; the
 //!   `generate_handler!` token walk reads cfg-gated and unconditional commands;
-//!   `Parse_Alias` accepts only the generated command shape; OXC extractors
-//!   classify `import.meta.env` and `process.env` reads.
+//!   OXC extractors classify `import.meta.env` and `process.env` reads.
 //! - Parser-backed extractor tests: generated descriptors parse into 96
-//!   entries, presets into 23 rows, icon keys into 7, and the Rust/TS define
-//!   tables agree on 11 rows.
+//!   entries and the Rust/TS define tables agree on 11 rows; the typed
+//!   `Icon::Variant` resolver is exercised through its public enum instead of
+//!   the retired source-text icon-key scanner.
 //! - TOML tests: tables, dotted keys, inline tables and arrays parse; duplicate
 //!   keys and malformed documents are refused; seeded random documents
 //!   round-trip; repository manifests have their expected shapes.
@@ -379,98 +379,6 @@ fn property_random_blank_lines_and_comments_do_not_change_the_handler_list() {
 }
 
 #[test]
-fn parse_alias_accepts_only_the_generated_command_shape() {
-	let Parsed = Parse::Parse_Alias(
-		"--config .config/land/generated/profiles/production.toml build -p Mountain --features RouteWindow,RouteIPC",
-	)
-	.expect("valid alias");
-
-	assert_eq!(
-		Parsed.Config,
-		".config/land/generated/profiles/production.toml"
-	);
-
-	assert_eq!(Parsed.Verb, "build");
-
-	assert_eq!(Parsed.Package, "Mountain");
-
-	assert_eq!(
-		Parsed.Features,
-		vec![String::from("RouteWindow"), String::from("RouteIPC")]
-	);
-
-	let Checked = Parse::Parse_Alias(
-		"--config .config/land/generated/profiles/production.toml check -p Mountain --features RouteWindow",
-	)
-	.expect("valid check alias");
-
-	assert_eq!(Checked.Verb, "check");
-
-	assert_eq!(Checked.Features, vec![String::from("RouteWindow")]);
-
-	let Rest = Parse::Parse_Alias(
-		"--config .config/land/generated/profiles/debug-headless-reactor.toml build -p Rest --features RestReactorBuild",
-	)
-	.expect("valid Rest alias");
-
-	assert_eq!(Rest.Package, "Rest");
-
-	assert_eq!(Rest.Features, vec![String::from("RestReactorBuild")]);
-
-	for Bad in [
-		"",
-		"--config x build -p Other --features A",
-		"--config x test -p Mountain --features A",
-		"build -p Mountain",
-		"--config x build -p Mountain --features A B",
-	] {
-		assert!(Parse::Parse_Alias(Bad).is_none(), "{Bad}");
-	}
-}
-
-#[test]
-fn property_random_feature_lists_round_trip_through_the_alias_shape() {
-	let mut Random = Mulberry32(0xA11A5);
-
-	for _ in 0..100 {
-		let Count = RandomInt(&mut Random, 1, 6);
-
-		let Features:Vec<String> = (0..Count)
-			.map(|Index| {
-				format!(
-					"{}{Index}",
-					RandomWord(&mut Random, 5, "ABCDEFGHIJKLMNOPQRSTUVWXYZ")
-				)
-			})
-			.collect();
-
-		let Verb = match Random() > 0.5 {
-			true => "build",
-
-			false => "check",
-		};
-
-		let Config = format!(
-			".config/land/generated/profiles/{}.toml",
-			RandomWord(&mut Random, 8, "abcdefghijklmnopqrstuvwxyz")
-		);
-
-		let Raw = format!(
-			"--config {Config} {Verb} -p Mountain --features {}",
-			Features.join(",")
-		);
-
-		let Parsed = Parse::Parse_Alias(&Raw).expect("valid alias");
-
-		assert_eq!(Parsed.Config, Config);
-
-		assert_eq!(Parsed.Verb, Verb);
-
-		assert_eq!(Parsed.Features, Features);
-	}
-}
-
-#[test]
 fn split_csv_trims_and_drops_empty_items() {
 	assert_eq!(Parse::Split_Csv(" A, B ,,C "), vec!["A", "B", "C"]);
 
@@ -576,50 +484,16 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 }
 
 #[test]
-fn route_presets_parse_into_23_rows() {
-	let Presets = Parse::Extract_Preset_Rows(&Read(
-		"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
-	))
-	.expect("syn parses presets");
+fn icon_variant_derivation_follows_of_environment_precedence() {
+	let mut Keys:Vec<String> = LibraryMaintain::Icon::Variant::Enum::All
+		.iter()
+		.map(|Each| Each.Key().to_string())
+		.collect();
 
-	assert_eq!(Presets.len(), 23);
-
-	let Sidecar = Presets.get("Sidecar").expect("Sidecar");
-
-	assert_eq!(Sidecar.Extension_Host, "CocoonNode");
-
-	assert_eq!(Sidecar.Preset_Compile, "Static,ExtensionHost");
-
-	assert_eq!(Sidecar.Shell, "Tauri");
-
-	assert_eq!(Sidecar.Transport, "TauriIPC");
-
-	assert_eq!(Sidecar.Workbench, "Static");
-
-	let Server_Browser = Presets.get("ServerBrowser").expect("ServerBrowser");
-
-	assert_eq!(Server_Browser.Extension_Host, "ServerNode");
-
-	assert_eq!(Server_Browser.Preset_Compile, "Server");
-
-	assert_eq!(Server_Browser.Shell, "Browser");
-
-	assert_eq!(Server_Browser.Transport, "ServerWS");
-
-	assert_eq!(Server_Browser.Workbench, "Server");
-}
-
-#[test]
-fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
-	let Keys = Parse::Extract_Icon_Keys(&Read(
-		"Element/Maintain/Configuration/Source/Icon/Variant.rs",
-	))
-	.expect("syn parses icon variants");
-
-	let Observed:Vec<String> = Keys.iter().cloned().collect();
+	Keys.sort();
 
 	assert_eq!(
-		Observed,
+		Keys,
 		vec![
 			"bundled",
 			"default",
@@ -631,17 +505,24 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 		]
 	);
 
-	let Base = Parse::TOML(
-		"LandPreset = \"Sidecar\"\nPack = \"\"\nVariant = \"Mountain\"\n",
-		"base",
-	)
-	.expect("toml")
-	.as_table()
-	.expect("table")
-	.clone();
+	for Variant in LibraryMaintain::Icon::Variant::Enum::All {
+		assert_eq!(
+			LibraryMaintain::Icon::Variant::Enum::From_Key(Variant.Key()),
+			Some(*Variant)
+		);
+	}
 
-	let Derive = |Environment:&toml::value::Table| {
-		Check::Profiles::Derive_Icon(Environment, &Keys)
+	let Base:std::collections::HashMap<String, String> = [
+		("LandPreset", "Sidecar"),
+		("Pack", ""),
+		("Variant", "Mountain"),
+	]
+	.into_iter()
+	.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
+	.collect();
+
+	let Derive = |Environment:&std::collections::HashMap<String, String>| {
+		LibraryMaintain::Icon::Variant::Enum::Of_Environment(Environment).Key()
 	};
 
 	assert_eq!(Derive(&Base), "rustonly");
@@ -649,8 +530,7 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 	let Mutate = |Key:&str, Value:&str| {
 		let mut Environment = Base.clone();
 
-		Environment
-			.insert(Key.to_string(), toml::Value::String(Value.to_string()));
+		Environment.insert(Key.to_string(), Value.to_string());
 
 		Environment
 	};
@@ -677,29 +557,6 @@ fn icon_keys_parse_and_derive_icon_follows_of_environment_precedence() {
 	assert_eq!(Derive(&Mutate("Variant", "Electron")), "full");
 
 	assert_eq!(Derive(&Mutate("Variant", "Other")), "default");
-}
-
-#[test]
-fn icon_keys_visitor_descends_into_nested_method_calls() {
-	assert_eq!(
-		Parse::Extract_Icon_Keys(
-			r#"fn From_Key(Key:&str) -> Option<u8> {
-	if Key.eq_ignore_ascii_case("Alpha") {
-		return Some(0);
-	}
-
-	let _ = Key.to_owned().eq_ignore_ascii_case("Beta");
-
-	None
-}
-"#
-		)
-		.expect("syn parses icon keys")
-		.iter()
-		.cloned()
-		.collect::<Vec<String>>(),
-		vec!["alpha", "beta"]
-	);
 }
 
 #[test]
@@ -1454,7 +1311,7 @@ fn report_severities_summarise_and_strict_mode_only_affects_passing() {
 fn only_names_split_trim_and_drop_empty_entries() {
 	let Options = Options::Struct {
 		Only:Some(vec![
-			String::from(" profiles "),
+			String::from(" derivations "),
 			String::from("defines"),
 			String::new(),
 		]),
@@ -1463,7 +1320,7 @@ fn only_names_split_trim_and_drop_empty_entries() {
 
 	assert_eq!(
 		Options.Only_Names(),
-		Some(vec![String::from("profiles"), String::from("defines")])
+		Some(vec![String::from("derivations"), String::from("defines")])
 	);
 
 	assert!(Options::Struct::default().Only_Names().is_none());
@@ -3306,27 +3163,11 @@ fn reload_lifecycle_reports_pending_handler_migration_as_warning() {
 // Environment registry validator (contract.environment-registry)
 // ---------------------------------------------------------------------------
 
-fn Write_Environment_Accessors(Root:&std::path::Path) {
-	Write_Fixture(
-		Root,
-		"Substrate/Hosted/Source/Environment/Typed.rs",
-		&Hosted::Environment::Render::Rust(),
-	);
-
-	Write_Fixture(
-		Root,
-		"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
-		&Hosted::Environment::Render::TypeScript(),
-	);
-}
-
 #[test]
-fn environment_registry_accepts_fresh_accessors_and_owner_reads() {
+fn environment_registry_accepts_owner_reads_and_unique_rows() {
 	use Check::Environment_Registry::Run;
 
 	let Fixture = Scratch("environment-registry-fresh");
-
-	Write_Environment_Accessors(&Fixture);
 
 	Write_Fixture(
 		&Fixture,
@@ -3343,12 +3184,7 @@ fn environment_registry_accepts_fresh_accessors_and_owner_reads() {
 
 	assert_eq!(Outcome.Counts().Error, 0, "{:?}", Outcome.Results);
 
-	for Check_Name in [
-		"generated-rust-fresh",
-		"generated-typescript-fresh",
-		"registry-rows",
-		"no-raw-environment-reads",
-	] {
+	for Check_Name in ["registry-rows", "no-raw-environment-reads"] {
 		assert!(
 			Outcome.Results.iter().any(|Each| {
 				Each.Check == Check_Name && Each.Level == Report::Level::Pass
@@ -3362,22 +3198,10 @@ fn environment_registry_accepts_fresh_accessors_and_owner_reads() {
 }
 
 #[test]
-fn environment_registry_flags_stale_accessors_and_new_raw_reads() {
+fn environment_registry_flags_new_raw_reads() {
 	use Check::Environment_Registry::Run;
 
 	let Fixture = Scratch("environment-registry-stale");
-
-	Write_Fixture(
-		&Fixture,
-		"Substrate/Hosted/Source/Environment/Typed.rs",
-		"// stale typed accessors\n",
-	);
-
-	Write_Fixture(
-		&Fixture,
-		"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
-		"// stale generated accessors\n",
-	);
 
 	Write_Fixture(
 		&Fixture,
@@ -3399,28 +3223,17 @@ fn environment_registry_flags_stale_accessors_and_new_raw_reads() {
 		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
 		.collect();
 
-	assert_eq!(Errors.len(), 3, "{Errors:?}");
+	assert_eq!(Errors.len(), 1, "{Errors:?}");
 
+	// Generated accessor freshness is owned by CodegenCheck; the validator
+	// must not carry a second freshness check.
 	assert!(
-		Errors.iter().any(|Each| {
-			Each.contains("generated-rust-fresh")
-				&& Each.contains("is stale")
-				&& Each.contains(
-					"cargo run -q -p Maintain -- Codegen EnvironmentRegistry",
-				)
+		Outcome.Results.iter().all(|Each| {
+			Each.Check != "generated-rust-fresh"
+				&& Each.Check != "generated-typescript-fresh"
 		}),
-		"{Errors:?}"
-	);
-
-	assert!(
-		Errors.iter().any(|Each| {
-			Each.contains("generated-typescript-fresh")
-				&& Each.contains("is stale")
-				&& Each.contains(
-					"cargo run -q -p Maintain -- Codegen EnvironmentRegistry",
-				)
-		}),
-		"{Errors:?}"
+		"{:?}",
+		Outcome.Results
 	);
 
 	assert!(
@@ -3440,8 +3253,6 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 	use Check::Environment_Registry::Run;
 
 	let Fixture = Scratch("environment-registry-ratchet");
-
-	Write_Environment_Accessors(&Fixture);
 
 	Write_Fixture(
 		&Fixture,
@@ -3509,6 +3320,156 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+// ---------------------------------------------------------------------------
+// Template::Profiles::Validate folded Presets/Icon checks
+// ---------------------------------------------------------------------------
+
+fn Write_Profile_Source_Tables(Root:&std::path::Path, Preset_Count:usize) {
+	let mut Presets = String::from(
+		"pub const Const:[(&str, &str, &str, &str, &str, &str); 23] = [\n",
+	);
+
+	for Index in 0..Preset_Count {
+		Presets.push_str(&format!(
+			"\t(\"Preset{Index}\", \"Tauri\", \"Static\", \"CocoonNode\", \"TauriIPC\", \"Static\"),\n"
+		));
+	}
+
+	Presets.push_str("];\n");
+
+	Write_Fixture(
+		Root,
+		"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
+		&Presets,
+	);
+
+	Write_Fixture(
+		Root,
+		"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
+		"pub const Const:[(&str, &str); 0] = [];\n",
+	);
+
+	Write_Fixture(
+		Root,
+		"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
+		"pub const Const:[(&str, &str); 0] = [];\n",
+	);
+
+	Write_Fixture(Root, "Element/Mountain/app-icon.svg", "<svg></svg>\n");
+
+	Write_Fixture(
+		Root,
+		"Element/Mountain/app-icon-reactor.svg",
+		"<svg></svg>\n",
+	);
+}
+
+#[test]
+fn template_profile_validation_folds_the_preset_and_icon_checks() {
+	use LibraryMaintain::Template::Profiles::Validate::{
+		Validate_Cargo_Profile,
+		Validate_Source_Tables,
+	};
+
+	let Fixture = Scratch("template-profile-sources");
+
+	Write_Profile_Source_Tables(&Fixture, 23);
+
+	Validate_Source_Tables(&Fixture).expect("23 presets, 7 icon keys and both icon art files");
+
+	std::fs::remove_file(Fixture.join("Element/Mountain/app-icon-reactor.svg"))
+		.expect("remove reactor icon art");
+
+	let Missing_Art =
+		Validate_Source_Tables(&Fixture).expect_err("missing icon art is refused");
+
+	assert!(
+		Missing_Art.contains("app-icon-reactor.svg"),
+		"{Missing_Art}"
+	);
+
+	Write_Profile_Source_Tables(&Fixture, 22);
+
+	let Missing_Preset =
+		Validate_Source_Tables(&Fixture).expect_err("22 presets are refused");
+
+	assert!(
+		Missing_Preset.contains("22") && Missing_Preset.contains("23"),
+		"{Missing_Preset}"
+	);
+
+	let Cargo_Profiles:std::collections::BTreeSet<String> =
+		["dev", "release"].into_iter().map(str::to_string).collect();
+
+	Validate_Cargo_Profile("debug", "dev", Some("development"), &Cargo_Profiles)
+		.expect("declared Cargo profile and matching NODE_ENV");
+
+	let Undeclared = Validate_Cargo_Profile(
+		"debug",
+		"custom",
+		Some("development"),
+		&Cargo_Profiles,
+	)
+	.expect_err("undeclared Cargo profile is refused");
+
+	assert!(
+		Undeclared.contains("not declared in root Cargo.toml"),
+		"{Undeclared}"
+	);
+
+	let Wrong_Node_Env =
+		Validate_Cargo_Profile("release", "release", Some("development"), &Cargo_Profiles)
+			.expect_err("NODE_ENV disagreeing with the Cargo profile is refused");
+
+	assert!(Wrong_Node_Env.contains("NODE_ENV"), "{Wrong_Node_Env}");
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+// ---------------------------------------------------------------------------
+// Build_Env_Read_Check per-(Path, Key) exact ratchet negative control
+// ---------------------------------------------------------------------------
+
+#[test]
+fn build_env_read_ratchet_flags_unallowlisted_and_stale_build_reads() {
+	use LibraryMaintain::Gate::Check::Surface::Build_Env_Read_Check::Check;
+
+	let Fixture = Scratch("build-env-read-ratchet");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Read.rs",
+		"pub fn Read() -> Option<String> {\n\tstd::env::var(\"ProductFlavor\").ok()\n}\n",
+	);
+
+	let Findings = Check(&Fixture);
+
+	assert!(
+		Findings.iter().any(|Each| {
+			Each.contains("unallowlisted runtime read of build/profile env `ProductFlavor`")
+				&& Each.contains("Element/Sample/Source/Read.rs")
+		}),
+		"{Findings:?}"
+	);
+
+	let Stale = Scratch("build-env-read-ratchet-stale");
+
+	std::fs::create_dir_all(Stale.join("Element")).expect("mkdir");
+
+	let Stale_Findings = Check(&Stale);
+
+	assert!(
+		Stale_Findings.iter().any(|Each| {
+			Each.contains("stale ALLOW row") && Each.contains("found 0")
+		}),
+		"{Stale_Findings:?}"
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+
+	let _ = std::fs::remove_dir_all(&Stale);
 }
 
 // ---------------------------------------------------------------------------
@@ -4599,27 +4560,36 @@ fn runtime_ts_flags_runtime_parser_calls_and_client_imports() {
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
-#[test]
-fn shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions() {
-	use Check::Shared_Framework::{Baseline_Relative, Ratchet_Rules, Run};
-
-	let Fixture = Scratch("shared-framework");
+fn Shared_Framework_Baseline(Overrides:&[(&str, usize)]) -> String {
+	use Check::Shared_Framework::Ratchet_Rules;
 
 	let mut Rules = serde_json::Map::new();
 
-	for (ID, ..) in Ratchet_Rules {
-		Rules.insert((*ID).to_string(), serde_json::json!(0));
+	for Rule in Ratchet_Rules {
+		let Count = Overrides
+			.iter()
+			.find(|(ID, _)| *ID == Rule.ID)
+			.map(|(_, Count)| *Count)
+			.unwrap_or(0);
+
+		Rules.insert(Rule.ID.to_string(), serde_json::json!(Count));
 	}
 
-	Write_Fixture(
-		&Fixture,
-		Baseline_Relative,
-		&serde_json::to_string(&serde_json::json!({
-			"Rules": serde_json::Value::Object(Rules),
-			"Schema": 1
-		}))
-		.expect("baseline json"),
-	);
+	serde_json::to_string(&serde_json::json!({
+		"Policy": "removal-only",
+		"Rules": serde_json::Value::Object(Rules),
+		"Schema": 1
+	}))
+	.expect("baseline json")
+}
+
+#[test]
+fn shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions() {
+	use Check::Shared_Framework::{Baseline_Relative, Run};
+
+	let Fixture = Scratch("shared-framework");
+
+	Write_Fixture(&Fixture, Baseline_Relative, &Shared_Framework_Baseline(&[]));
 
 	Write_Fixture(
 		&Fixture,
@@ -4812,6 +4782,336 @@ fn shared_framework_update_baseline_locks_in_the_measured_counts() {
 		"{:?}",
 		Checked.Results
 	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn shared_framework_extended_ratchets_flag_debt_and_respect_allowlists() {
+	use Check::Shared_Framework::{Baseline_Relative, Run};
+
+	let Fixture = Scratch("shared-framework-extended");
+
+	Write_Fixture(&Fixture, Baseline_Relative, &Shared_Framework_Baseline(&[]));
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Rest/Configuration/Source/Rewrite/Shapes/Payload/Table/Payload_Table.rs",
+		"pub(crate) const Disabled:&[&str] = &[\"PartZIndex\"];\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Debt.rs",
+		"pub fn Debt() {\n\tstd::fs::write(\"a\", \"b\").unwrap();\n\tlet _ = regex::Regex::new(\"a\").unwrap();\n\tlet _ = std::time::Instant::now();\n\tlet _ = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);\n\tlet mut Hasher = std::collections::hash_map::DefaultHasher::new();\n\tfn Write_Atomic() {}\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Sample/Debt.ts",
+		"export const Debt = () => {\n\tconst Now = Date.now();\n\tconst Mono = performance.now();\n\tconst Current = new Date();\n\tconst Timer = setTimeout(() => {}, 1);\n\tconst Interval = setInterval(() => {}, 1);\n\treturn { Now, Mono, Current, Timer, Interval };\n};\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Cocoon/Source/Sample/Format.ts",
+		"export const Format = (Millis: number) => new Date(Millis).toISOString();\n",
+	);
+
+	// Hosted/Common owners and legitimate exceptions are allowlisted.
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Hosted/Source/Time/System_Clock.rs",
+		"pub fn Now() { let _ = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH); }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Hosted/Source/File/Port/Local.rs",
+		"pub fn Write() { std::fs::write(\"a\", \"b\").unwrap(); }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/ApplicationState/State/ApplicationState/GetWorkSpaceIdentifier.rs",
+		"pub fn ID() { let mut Hasher = DefaultHasher::new(); }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/ApplicationState/State/ApplicationState/Other.rs",
+		"pub fn Other() { let mut Hasher = DefaultHasher::new(); }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Common/TypeScript/Function/Clock.ts",
+		"export const Now = () => Date.now() + performance.now();\nexport const Timer = () => setTimeout(() => {}, 1);\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Wind/Source/Shim/AsyncProxy.ts",
+		"export const Timer = () => setTimeout(() => {}, 1);\n",
+	);
+
+	// Generated, test, vendored and test-harness files never count.
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Workbench/TestHarness/vendor/xterm.mjs",
+		"export const Now = Date.now();\nconst Timer = setTimeout(() => {}, 1);\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Generated/Sample.ts",
+		"export const Now = Date.now();\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sky/Source/Sample/Debt.test.ts",
+		"export const Now = Date.now();\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Sample.rs",
+		"pub fn Fixture() { std::fs::write(\"a\", \"b\").unwrap(); }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Ignored.rs",
+		"#[cfg(test)]\nmod Test {\n\tfn Leak() {\n\t\tlet _ = reqwest::Client::new();\n\t\tstd::fs::write(\"a\", \"b\").unwrap();\n\t}\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Leak_Test.rs",
+		"pub fn Leak() { let _ = std::fs::write(\"a\", \"b\"); }\n",
+	);
+
+	let Outcome = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	});
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	let Expected = [
+		("direct_fs_write", "Element/Sample/Source/Debt.rs:2"),
+		("raw_regex_compile", "Element/Sample/Source/Debt.rs:3"),
+		("ambient_clock", "Element/Sample/Source/Debt.rs:4"),
+		("epoch_conversion", "Element/Sample/Source/Debt.rs:5"),
+		("default_hasher", "Element/Sample/Source/Debt.rs:6"),
+		(
+			"default_hasher",
+			"Element/Mountain/Configuration/Source/ApplicationState/State/ApplicationState/Other.rs:1",
+		),
+		("local_atomic_write", "Element/Sample/Source/Debt.rs:7"),
+		("raw_ts_clock", "Element/Sky/Source/Sample/Debt.ts:2"),
+		("raw_ts_timer", "Element/Sky/Source/Sample/Debt.ts:5"),
+	];
+
+	for (ID, Location) in Expected {
+		assert!(
+			Errors.iter().any(|Each| {
+				Each.contains(&format!("ratchet {ID} regressed"))
+					&& Each.contains(Location)
+			}),
+			"{ID}: {Errors:?}"
+		);
+	}
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("ratchet ambient_clock regressed")
+				&& Each.contains("2 occurrence(s) > baseline 0")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("ratchet raw_ts_clock regressed")
+				&& Each.contains("3 occurrence(s) > baseline 0")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("ratchet raw_ts_timer regressed")
+				&& Each.contains("2 occurrence(s) > baseline 0")
+		}),
+		"{Errors:?}"
+	);
+
+	let Ignored = [
+		"System_Clock.rs",
+		"File/Port/Local.rs",
+		"GetWorkSpaceIdentifier.rs",
+		"Function/Clock.ts",
+		"Shim/AsyncProxy.ts",
+		"xterm.mjs",
+		"Generated/Sample.ts",
+		"Debt.test.ts",
+		"ReactorConformance/Sample.rs",
+		"Ignored.rs",
+		"Leak_Test.rs",
+		"Sample/Format.ts",
+	];
+
+	for Path in Ignored {
+		assert!(
+			!Errors.iter().any(|Each| Each.contains(Path)),
+			"{Path}: {Errors:?}"
+		);
+	}
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn shared_framework_update_baseline_is_removal_only() {
+	use Check::Shared_Framework::{Baseline_Relative, Run};
+
+	let Fixture = Scratch("shared-framework-removal-only");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Rest/Configuration/Source/Rewrite/Shapes/Payload/Table/Payload_Table.rs",
+		"pub(crate) const Disabled:&[&str] = &[\"PartZIndex\"];\n",
+	);
+
+	Write_Fixture(&Fixture, Baseline_Relative, &Shared_Framework_Baseline(&[]));
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Growth.rs",
+		"pub fn Growth() {\n\tlet _ = reqwest::Client::new();\n\tstd::fs::write(\"a\", \"b\").unwrap();\n}\n",
+	);
+
+	let Growth = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		Update_Baseline:true,
+		..Options::Struct::default()
+	});
+
+	let Growth_Errors:Vec<String> = Growth
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Growth_Errors.iter().any(|Each| {
+			Each.contains("ratchet reqwest_client_new grew")
+				&& Each.contains(
+					"removal-only baseline refuses to raise an allowance",
+				)
+		}),
+		"{Growth_Errors:?}"
+	);
+
+	assert!(
+		Growth_Errors
+			.iter()
+			.any(|Each| Each.contains("baseline not updated")),
+		"{Growth_Errors:?}"
+	);
+
+	let Unchanged:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Fixture.join(Baseline_Relative))
+			.expect("baseline present"),
+	)
+	.expect("baseline json");
+
+	assert_eq!(Unchanged["Rules"]["reqwest_client_new"].as_u64(), Some(0));
+
+	assert_eq!(Unchanged["Rules"]["direct_fs_write"].as_u64(), Some(0));
+
+	// A reduction is accepted and locked in; existing allowances never rise.
+	Write_Fixture(
+		&Fixture,
+		Baseline_Relative,
+		&Shared_Framework_Baseline(&[
+			("reqwest_client_new", 2),
+			("direct_fs_write", 1),
+		]),
+	);
+
+	let Reduced = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		Update_Baseline:true,
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Reduced.Counts().Error, 0, "{:?}", Reduced.Results);
+
+	let Locked:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Fixture.join(Baseline_Relative))
+			.expect("baseline present"),
+	)
+	.expect("baseline json");
+
+	assert_eq!(Locked["Rules"]["reqwest_client_new"].as_u64(), Some(1));
+
+	assert_eq!(Locked["Rules"]["direct_fs_write"].as_u64(), Some(1));
+
+	// A rule with no measured baseline entry is refused instead of added.
+	Write_Fixture(
+		&Fixture,
+		Baseline_Relative,
+		&serde_json::to_string(&serde_json::json!({
+			"Policy": "removal-only",
+			"Rules": { "reqwest_client_new": 1 },
+			"Schema": 1
+		}))
+		.expect("baseline json"),
+	);
+
+	let Missing = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		Update_Baseline:true,
+		..Options::Struct::default()
+	});
+
+	let Missing_Errors:Vec<String> = Missing
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Missing_Errors.iter().any(|Each| {
+			Each.contains("ratchet direct_fs_write is not in the baseline")
+		}),
+		"{Missing_Errors:?}"
+	);
+
+	assert!(
+		Missing_Errors
+			.iter()
+			.any(|Each| Each.contains("baseline not updated")),
+		"{Missing_Errors:?}"
+	);
+
+	let Not_Added:serde_json::Value = serde_json::from_str(
+		&std::fs::read_to_string(Fixture.join(Baseline_Relative))
+			.expect("baseline present"),
+	)
+	.expect("baseline json");
+
+	assert!(Not_Added["Rules"].get("direct_fs_write").is_none());
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }

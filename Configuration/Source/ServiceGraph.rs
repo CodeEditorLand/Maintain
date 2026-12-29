@@ -149,6 +149,4 @@ pub mod Derive;
 
 pub mod Report;
 
-pub mod Gate;
-
 pub mod Check;

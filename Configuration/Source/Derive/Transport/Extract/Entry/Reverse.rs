@@ -1,33 +1,27 @@
-//! # Derive::Transport::Extract::Entry::Reverse: Read the generated reverse route rows through OXC.
+//! # Derive::Transport::Extract::Entry::Reverse: Read the reverse route rows from the typed reverse owner.
 //!
 //! ## Contract
 //!
-//! - `Fn`: read the generated reverse route rows through OXC.
+//! - `Fn`: return the rows of `Derive::Reverse::Fn::Fn` (the same typed
+//!   derivation that renders `ReverseRoutes.ts`), never by parsing the
+//!   generated TypeScript text.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
-/// Read the generated reverse route rows through OXC.
+/// Read the reverse route rows from the typed reverse owner.
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when the table is unreadable, does not parse or
-/// misses a row field.
-pub fn Fn(LandRoot:&Path) -> Type<Vec<Reverse>> {
-	let Text = Read(LandRoot, ReversePath)?;
-
-	Parse::Fn::Fn(&Text, ReversePath, ReverseExtractor).map_err(|Errors| {
-		Enum::Manifest(format!("transport: {}", Errors.join("; ")))
-	})
+/// Returns `Enum::Manifest` when the reverse derivation refuses the policy,
+/// Rest facts or sender scan.
+pub fn Fn(
+	LandRoot:&Path,
+) -> Type<Vec<crate::Derive::Reverse::Project::Route::Struct::Struct>> {
+	crate::Derive::Reverse::Fn::Fn(LandRoot)
 }
 
 use std::path::Path;
-use ::Derive::Editor::Parse;
-use crate::Derive::Transport::Extract::Path::Reverse::Const as ReversePath;
-use crate::Derive::Transport::Extract::Record::Reverse::Struct as Reverse;
-use crate::Derive::Transport::Extract::Record::ReverseExtractor::Struct as ReverseExtractor;
-use crate::Derive::Transport::Extract::Source::Read::Fn as Read;
-use crate::Runtime::Error::Enum;
 use crate::Runtime::Error::Result::Type;

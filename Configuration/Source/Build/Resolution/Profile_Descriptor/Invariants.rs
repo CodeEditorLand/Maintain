@@ -36,7 +36,7 @@
 //!
 //! - The predicates validate generated descriptors and caller-supplied facts.
 //!   Source-table agreement (`profiles.toml`, pairings, aliases) stays in
-//!   `Validate::Check::Profiles`, `Template::Profiles::Validate` and
+//!   `Template::Profiles::Validate` and
 //!   `Gate::Check::Surface::Profile_Matrix_Check`.
 //! - `RestReactorBuild` is a Rest feature; every other feature in a descriptor
 //!   is a Mountain feature.

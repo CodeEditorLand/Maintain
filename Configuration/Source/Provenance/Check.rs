@@ -383,6 +383,8 @@ fn Validate_Metadata(
 	Source:&str,
 
 	Findings:&mut Vec<Finding>,
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
 ) {
 	let Regen = match Row.Regen.is_empty() {
 		true => super::Contract::Regen_Command,
@@ -566,8 +568,8 @@ fn Validate_Metadata(
 
 							for Problem in Hosted::Certificate::Verify(&Cert)
 								.into_iter()
-								.chain(super::Digest::Fresh_Certificate(
-									&Cert, Root,
+								.chain(super::Digest::Fresh_Certificate_With(
+									&Cert, Root, Snapshot,
 								)) {
 								let Problem_Regen =
 									match Problem.Regen.is_empty() {
@@ -691,6 +693,10 @@ pub fn Fn_From(
 ) -> Result<Vec<Finding>, String> {
 	let mut Findings:Vec<Finding> = Vec::new();
 
+	// Read every derived section named by the ledger through one verified
+	// Store::Derived read transaction.
+	let Snapshot = super::Digest::Open_Derived_Snapshot(Root);
+
 	let mut Specs:Vec<Spec> = Vec::new();
 
 	let mut Seen_IDs:BTreeMap<String, ()> = BTreeMap::new();
@@ -734,7 +740,13 @@ pub fn Fn_From(
 			Outputs:Row.Outputs.clone(),
 		};
 
-		Validate_Metadata(Root, &Spec, &Row.Source, &mut Findings);
+		Validate_Metadata(
+			Root,
+			&Spec,
+			&Row.Source,
+			&mut Findings,
+			Snapshot.as_ref(),
+		);
 
 		Specs.push(Spec);
 	}
@@ -774,12 +786,18 @@ pub fn Fn_From(
 			Outputs:Row.Outputs.clone(),
 		};
 
-		Validate_Metadata(Root, &Spec, &Row.Source, &mut Findings);
+		Validate_Metadata(
+			Root,
+			&Spec,
+			&Row.Source,
+			&mut Findings,
+			Snapshot.as_ref(),
+		);
 
 		Specs.push(Spec);
 	}
 
-	let Manifest = match super::Manifest::Read(Root) {
+	let Manifest = match super::Manifest::Read_With(Root, Snapshot.as_ref()) {
 		Ok(Manifest) => Manifest,
 
 		Err(Why) => {
@@ -939,7 +957,8 @@ pub fn Fn_From(
 				continue;
 			};
 
-			let Current = super::Digest::Input(Root, Declared);
+			let Current =
+				super::Digest::Input_With(Root, Declared, Snapshot.as_ref());
 
 			if Recorded.Kind == "Symbolic" || Current.Kind == "Symbolic" {
 				if Recorded.Kind != Current.Kind {
@@ -1045,7 +1064,8 @@ pub fn Fn_From(
 				));
 			}
 
-			let Current = super::Digest::Output(Root, Path);
+			let Current =
+				super::Digest::Output_With(Root, Path, Snapshot.as_ref());
 
 			if Recorded.Policy == "BuildOnly" && Current.Kind == "Missing" {
 				continue;

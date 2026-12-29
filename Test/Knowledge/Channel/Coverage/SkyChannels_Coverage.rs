@@ -1,6 +1,6 @@
-//! # Test::Knowledge::Channel::Coverage::SkyChannels_Coverage: The generated SkyChannels rows cover every SkyEvent wire, name existing
+//! # Test::Knowledge::Channel::Coverage::SkyChannels_Coverage: The derived Sky channel rows cover every SkyEvent wire, name existing
 
-/// The generated SkyChannels rows cover every SkyEvent wire, name existing
+/// The derived Sky channel rows cover every SkyEvent wire, name existing
 /// emitter files, and agree with a fresh Sky listener scan.
 #[test]
 fn Fn() {
@@ -19,20 +19,13 @@ fn Fn() {
 
 	assert_eq!(Events.len(), 192, "the Sky event table pin changed");
 
-	let Mirror =
-		Land.join("Element/Sky/Source/Function/Generated/SkyChannels.ts");
-
-	let Text =
-		std::fs::read_to_string(&Mirror).expect("SkyChannels.ts is readable");
-
-	let Rows = crate::Support::SkyChannelRows::Fn(&Text);
+	let Rows = LibraryMaintain::Codegen::Sync::Registry::SkyChannel::Fn::Fn(
+		&Land,
+	)
+	.expect("the Sky channel rows derive")
+	.Channels;
 
 	assert_eq!(Rows.len(), 194, "the SkyChannels row pin changed");
-
-	assert!(
-		Text.contains("export const SkyChannelCount = 194;"),
-		"the SkyChannels count pin changed"
-	);
 
 	let Names:BTreeSet<&str> =
 		Rows.iter().map(|Each| Each.Name.as_str()).collect();
@@ -60,7 +53,7 @@ fn Fn() {
 
 	assert!(
 		Missing.is_empty(),
-		"{} SkyEvent wires are absent from SkyChannels.ts and not allowlisted: \
+		"{} SkyEvent wires are absent from SkyChannels and not allowlisted: \
 		 {Missing:?}",
 		Missing.len()
 	);

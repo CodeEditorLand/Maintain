@@ -3,7 +3,6 @@
 use std::{
 	collections::HashMap,
 	path::{Path, PathBuf},
-	sync::Mutex,
 	time::{SystemTime, UNIX_EPOCH},
 };
 
@@ -25,16 +24,6 @@ use super::{
 	Stage,
 	Verify,
 };
-
-static STAGE_LOCK:Mutex<()> = Mutex::new(());
-
-fn Last_Copy_Record() -> Hosted::Stage::Record {
-	Hosted::Stage::Read()
-		.into_iter()
-		.rev()
-		.find(|Each| Each.Stage == "Maintain.Package.Copy")
-		.expect("Maintain.Package.Copy stage record")
-}
 
 struct Temp {
 	Path:PathBuf,
@@ -920,8 +909,6 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 #[test]
 fn Stages_Tauri_Fixture_And_Cleans_Stale_App() {
-	let _Stage = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
-
 	let Temp = Temp::New("stage-tauri");
 
 	let (Source, Plan) = Tauri_Stage_Source(&Temp, "tauri");
@@ -980,8 +967,6 @@ fn Stages_Tauri_Fixture_And_Cleans_Stale_App() {
 
 #[test]
 fn Stages_Rest_Fixture_With_Serve_Entrypoint() {
-	let _Stage = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
-
 	let Temp = Temp::New("stage-rest");
 
 	let (Source, Plan) = Rest_Stage_Source(&Temp, "rest");
@@ -1015,8 +1000,6 @@ fn Stages_Rest_Fixture_With_Serve_Entrypoint() {
 
 #[test]
 fn Refuses_Missing_Executable_Node_Resource_And_Unsafe_Destination() {
-	let _Stage = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
-
 	let Temp = Temp::New("stage-refuse");
 
 	let (Source, Plan) = Tauri_Stage_Source(&Temp, "refuse");
@@ -1093,8 +1076,6 @@ fn Refuses_Missing_Executable_Node_Resource_And_Unsafe_Destination() {
 
 #[test]
 fn Dereferences_Symlinks_And_Refuses_Cycles() {
-	let _Stage = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
-
 	let Temp = Temp::New("stage-symlink");
 
 	let (Source, Plan) = Tauri_Stage_Source(&Temp, "symlink");
@@ -1131,6 +1112,288 @@ fn Dereferences_Symlinks_And_Refuses_Cycles() {
 	let Cause = Stage::Stage_Source(&Source, &Plan).unwrap_err();
 
 	assert!(Cause.contains("cycle"), "{Cause}");
+}
+
+#[test]
+fn Skips_Unchanged_Package_Copy_And_Still_Verifies() {
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	let Temp = Temp::New("cache-hit");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "cache-hit");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let (First, First_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let First = First.expect("first stage");
+
+	assert!(First.Verification.Verified, "{:?}", First.Verification.Errors);
+
+	assert_eq!(First_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(First_Decision.Why, Hosted::Stage::Why_Rebuilt::Cold);
+
+	// A hit skips only the app copy: manifest emit, atomic write and package
+	// verification must still recreate both package-root files and verify.
+	std::fs::remove_file(Package_Root.join("BUILD.json"))
+		.expect("remove BUILD.json");
+
+	std::fs::remove_file(Package_Root.join("SHA256SUMS.txt"))
+		.expect("remove SHA256SUMS.txt");
+
+	let (Second, Second_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Second = Second.expect("second stage");
+
+	assert_eq!(Second_Decision.Cache, Hosted::Stage::Cache_Status::Hit);
+
+	assert_eq!(Second_Decision.Why, Hosted::Stage::Why_Rebuilt::Current);
+
+	assert!(Second.Verification.Verified, "{:?}", Second.Verification.Errors);
+
+	assert_eq!(Second.Verification.Sums.Entries as usize, Second.Sums_Entries);
+
+	assert!(Package_Root.join("BUILD.json").is_file());
+
+	assert!(Package_Root.join("SHA256SUMS.txt").is_file());
+
+	assert_eq!(First.Sums_Entries, Second.Sums_Entries);
+}
+
+#[test]
+fn Copy_Cache_Invalidates_On_Changed_Binary_Resource_And_Rest_Tree() {
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	let Temp = Temp::New("cache-input");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "cache-input");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let Land = Temp.Path.join("land");
+
+	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
+
+	Stage::Stage_Source(&Source, &Plan).expect("first Tauri stage");
+
+	Write_File(
+		&Land,
+		&format!("Target/debug/{Binary}"),
+		b"mountain-executable-updated",
+	);
+
+	let (Changed_Binary, Changed_Binary_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Changed_Binary = Changed_Binary.expect("changed binary");
+
+	assert!(
+		Changed_Binary.Verification.Verified,
+		"{:?}",
+		Changed_Binary.Verification.Errors
+	);
+
+	assert_eq!(
+		Changed_Binary_Decision.Cache,
+		Hosted::Stage::Cache_Status::Miss
+	);
+
+	assert_eq!(
+		Changed_Binary_Decision.Why,
+		Hosted::Stage::Why_Rebuilt::Input_Changed
+	);
+
+	assert_eq!(
+		std::fs::read(Package_Root.join("app").join(&Binary))
+			.expect("updated binary"),
+		b"mountain-executable-updated"
+	);
+
+	Write_File(
+		&Land,
+		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js",
+		b"module.exports = 'cocoon-updated';\n",
+	);
+
+	let (Changed_Resource, Changed_Resource_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Changed_Resource = Changed_Resource.expect("changed resource");
+
+	assert!(
+		Changed_Resource.Verification.Verified,
+		"{:?}",
+		Changed_Resource.Verification.Errors
+	);
+
+	assert_eq!(
+		Changed_Resource_Decision.Cache,
+		Hosted::Stage::Cache_Status::Miss
+	);
+
+	assert_eq!(
+		Changed_Resource_Decision.Why,
+		Hosted::Stage::Why_Rebuilt::Input_Changed
+	);
+
+	assert_eq!(
+		std::fs::read(Package_Root.join(
+			"app/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js"
+		))
+		.expect("updated resource"),
+		b"module.exports = 'cocoon-updated';\n"
+	);
+
+	let (Rest_Source, Rest_Plan) = Rest_Stage_Source(&Temp, "cache-rest");
+
+	let Rest_Root = PathBuf::from(&Rest_Source.Package_Root);
+
+	let First_Rest = Stage::Stage_Source(&Rest_Source, &Rest_Plan)
+		.expect("first Rest stage");
+
+	assert!(First_Rest.Verification.Verified);
+
+	// A file under `out/` is part of the package even though generic tree
+	// digests prune that directory name.
+	Write_File(
+		&Land,
+		"Element/Rest/Target/Microsoft/VSCode/out/main.js",
+		b"main('updated');\n",
+	);
+
+	let (Changed_Rest, Changed_Rest_Decision) =
+		Stage::Stage_Source_With_Decision(&Rest_Source, &Rest_Plan);
+
+	let Changed_Rest = Changed_Rest.expect("changed Rest tree");
+
+	assert!(
+		Changed_Rest.Verification.Verified,
+		"{:?}",
+		Changed_Rest.Verification.Errors
+	);
+
+	assert_eq!(
+		Changed_Rest_Decision.Cache,
+		Hosted::Stage::Cache_Status::Miss
+	);
+
+	assert_eq!(
+		Changed_Rest_Decision.Why,
+		Hosted::Stage::Why_Rebuilt::Input_Changed
+	);
+
+	assert_eq!(
+		std::fs::read(Rest_Root.join("app/out/main.js")).expect("updated out"),
+		b"main('updated');\n"
+	);
+}
+
+#[test]
+fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	let Temp = Temp::New("cache-output");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "cache-output");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let App_Root = Package_Root.join("app");
+
+	Stage::Stage_Source(&Source, &Plan).expect("first stage");
+
+	let Resource = App_Root.join("Favicon/favicon.ico");
+
+	assert!(Resource.is_file());
+
+	std::fs::remove_file(&Resource).expect("remove app resource");
+
+	let (Restored, Restored_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Restored = Restored.expect("restore removed output");
+
+	assert!(
+		Restored.Verification.Verified,
+		"{:?}",
+		Restored.Verification.Errors
+	);
+
+	assert_eq!(Restored_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(
+		Restored_Decision.Why,
+		Hosted::Stage::Why_Rebuilt::Output_Missing
+	);
+
+	assert_eq!(std::fs::read(&Resource).expect("restored resource"), b"icon");
+
+	Write_File(&App_Root, "Favicon/favicon.ico", b"tampered");
+
+	let (Repaired, Repaired_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Repaired = Repaired.expect("repair changed output");
+
+	assert!(
+		Repaired.Verification.Verified,
+		"{:?}",
+		Repaired.Verification.Errors
+	);
+
+	assert_eq!(Repaired_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(
+		Repaired_Decision.Why,
+		Hosted::Stage::Why_Rebuilt::Output_Changed
+	);
+
+	assert_eq!(std::fs::read(&Resource).expect("repaired resource"), b"icon");
+
+	Write_File(&App_Root, "out/extra.js", b"extra();\n");
+
+	let (Cleaned, Cleaned_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Cleaned = Cleaned.expect("clean added output");
+
+	assert!(Cleaned.Verification.Verified, "{:?}", Cleaned.Verification.Errors);
+
+	assert_eq!(Cleaned_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(
+		Cleaned_Decision.Why,
+		Hosted::Stage::Why_Rebuilt::Output_Changed
+	);
+
+	assert!(!App_Root.join("out/extra.js").exists());
+
+	std::fs::remove_dir_all(&App_Root).expect("remove app root");
+
+	let (Rebuilt, Rebuilt_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Rebuilt = Rebuilt.expect("rebuild missing app root");
+
+	assert!(Rebuilt.Verification.Verified, "{:?}", Rebuilt.Verification.Errors);
+
+	assert_eq!(Rebuilt_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(
+		Rebuilt_Decision.Why,
+		Hosted::Stage::Why_Rebuilt::Output_Missing
+	);
+
+	assert!(App_Root.join("Favicon/favicon.ico").is_file());
 }
 
 fn Create_Symlink_File(From:&Path, To:&Path) -> bool {

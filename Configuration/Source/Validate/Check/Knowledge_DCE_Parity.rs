@@ -60,14 +60,33 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Certificate_Path = Directory.join("Certificate.json");
 
-	let Plan_Rows = match crate::KnowledgeDCE::Rows::Read_Plan_Rows(&Root) {
-		Ok(Rows) => Rows,
+	// Read the plan and state kinds through one verified Store::Derived read
+	// transaction.
+	let Snapshot = match crate::KnowledgeDCE::Rows::Open_Snapshot(&Root) {
+		Ok(Snapshot) => Snapshot,
 
 		Err(Error) => {
 			Report.Error("read Derived::KnowledgeDCEPlan rows", &Error);
 
 			return Report;
 		},
+	};
+
+	let Plan_Rows = match &Snapshot {
+		Some(Snapshot) => match crate::KnowledgeDCE::Rows::Read_Kind_From(
+			Snapshot,
+			Store::Derived::Kind::Enum::KnowledgeDCEPlan,
+		) {
+			Ok(Rows) => Rows,
+
+			Err(Error) => {
+				Report.Error("read Derived::KnowledgeDCEPlan rows", &Error);
+
+				return Report;
+			},
+		},
+
+		None => None,
 	};
 
 	if !Is_File(&Certificate_Path) && Plan_Rows.is_none() {
@@ -119,10 +138,30 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		},
 	};
 
-	let State_Rows = match crate::KnowledgeDCE::Rows::Read_State_Rows(&Root) {
-		Ok(Some(Rows)) => Some(Rows),
+	let State_Rows = match &Snapshot {
+		Some(Snapshot) => match crate::KnowledgeDCE::Rows::Read_Kind_From(
+			Snapshot,
+			Store::Derived::Kind::Enum::KnowledgeDCEState,
+		) {
+			Ok(Some(Rows)) => Some(Rows),
 
-		Ok(None) => {
+			Ok(None) => {
+				Report.Info(
+					"Derived::KnowledgeDCEState rows",
+					"not present; cache metadata check skipped",
+				);
+
+				None
+			},
+
+			Err(Error) => {
+				Report.Error("read Derived::KnowledgeDCEState rows", &Error);
+
+				None
+			},
+		},
+
+		None => {
 			Report.Info(
 				"Derived::KnowledgeDCEState rows",
 				"not present; cache metadata check skipped",
@@ -130,13 +169,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			None
 		},
-
-		Err(Error) => {
-			Report.Error("read Derived::KnowledgeDCEState rows", &Error);
-
-			None
-		},
 	};
+
+	drop(Snapshot);
 
 	let Plan = crate::KnowledgeDCE::Rows::Value_From_Rows(&Plan_Rows);
 

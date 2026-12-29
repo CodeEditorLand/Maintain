@@ -55,47 +55,91 @@ pub fn Fn(Root:&Path, RunResult:&RunOutcome) -> Freshness {
 
 	let mut Row_Sets:Vec<Hosted::Derivation::Drift::RowSet> = Vec::new();
 
-	match super::Rows::Read_Plan_Rows(Root) {
+	// Read both KnowledgeDCE kinds through one verified Store::Derived read
+	// transaction.
+	let Snapshot = super::Rows::Open_Snapshot(Root);
+
+	match &Snapshot {
 		Err(Why) => {
 			Problems.push(format!(
 				"DerivedKnowledgeDCEPlan rows are unreadable: {Why}"
 			))
 		},
 
-		Ok(Actual) => {
-			Row_Sets.push(
-				Hosted::Derivation::Drift::RowSet::New(
-					"DerivedKnowledgeDCEPlan",
-				)
-				.With_Expected(Row_Map(&super::Rows::Plan_Rows(
-					&RunResult.Plan,
-					&Plan_Digest,
-				)))
-				.With_Actual(Row_Map(Actual.as_deref().unwrap_or(&[]))),
-			)
+		Ok(Open) => {
+			let Read = match Open {
+				Some(Snapshot) => super::Rows::Read_Kind_From(
+					Snapshot,
+					Store::Derived::Kind::Enum::KnowledgeDCEPlan,
+				),
+
+				None => Ok(None),
+			};
+
+			match Read {
+				Err(Why) => {
+					Problems.push(format!(
+						"DerivedKnowledgeDCEPlan rows are unreadable: {Why}"
+					))
+				},
+
+				Ok(Actual) => {
+					Row_Sets.push(
+						Hosted::Derivation::Drift::RowSet::New(
+							"DerivedKnowledgeDCEPlan",
+						)
+						.With_Expected(Row_Map(&super::Rows::Plan_Rows(
+							&RunResult.Plan,
+							&Plan_Digest,
+						)))
+						.With_Actual(Row_Map(Actual.as_deref().unwrap_or(&[]))),
+					)
+				},
+			}
 		},
 	}
 
-	match super::Rows::Read_State_Rows(Root) {
+	match &Snapshot {
 		Err(Why) => {
 			Problems.push(format!(
 				"DerivedKnowledgeDCEState rows are unreadable: {Why}"
 			))
 		},
 
-		Ok(Actual) => {
-			Row_Sets.push(
-				Hosted::Derivation::Drift::RowSet::New(
-					"DerivedKnowledgeDCEState",
-				)
-				.With_Expected(Row_Map(&super::Rows::State_Rows(
-					&RunResult.State,
-					&Plan_Digest,
-				)))
-				.With_Actual(Row_Map(Actual.as_deref().unwrap_or(&[]))),
-			)
+		Ok(Open) => {
+			let Read = match Open {
+				Some(Snapshot) => super::Rows::Read_Kind_From(
+					Snapshot,
+					Store::Derived::Kind::Enum::KnowledgeDCEState,
+				),
+
+				None => Ok(None),
+			};
+
+			match Read {
+				Err(Why) => {
+					Problems.push(format!(
+						"DerivedKnowledgeDCEState rows are unreadable: {Why}"
+					))
+				},
+
+				Ok(Actual) => {
+					Row_Sets.push(
+						Hosted::Derivation::Drift::RowSet::New(
+							"DerivedKnowledgeDCEState",
+						)
+						.With_Expected(Row_Map(&super::Rows::State_Rows(
+							&RunResult.State,
+							&Plan_Digest,
+						)))
+						.With_Actual(Row_Map(Actual.as_deref().unwrap_or(&[]))),
+					)
+				},
+			}
 		},
 	}
+
+	drop(Snapshot);
 
 	Problems.extend(
 		Hosted::Derivation::Drift::Verify(

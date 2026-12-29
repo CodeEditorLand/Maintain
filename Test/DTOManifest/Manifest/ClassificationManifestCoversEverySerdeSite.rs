@@ -123,4 +123,4 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Derive::DTO;
+use Derive::DTO;

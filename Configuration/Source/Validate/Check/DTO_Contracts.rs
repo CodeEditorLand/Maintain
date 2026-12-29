@@ -193,9 +193,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// ---- 1. Common family table ---------------------------------------------
 
 	{
-		let Families = crate::Derive::DTO::Manifest::Family::Const;
+		let Families = ::Derive::DTO::Manifest::Family::Const;
 
-		let Schema = crate::Derive::DTO::Manifest::Family_Manifest::Schema;
+		let Schema = ::Derive::DTO::Manifest::Family_Manifest::Schema;
 
 		let mut Problems:Vec<String> = Vec::new();
 
@@ -311,7 +311,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// ---- 2. Mountain classification tables ---------------------------------
 
 	{
-		let Schema = crate::Derive::DTO::Manifest::Classification::Schema;
+		let Schema = ::Derive::DTO::Manifest::Classification::Schema;
 
 		let mut Problems:Vec<String> = Vec::new();
 
@@ -321,7 +321,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let mut Path_Owners:BTreeMap<String, &'static str> = BTreeMap::new();
 
-		let Mapped = crate::Derive::DTO::Manifest::Mapped::Const;
+		let Mapped = ::Derive::DTO::Manifest::Mapped::Const;
 
 		{
 			let mut Seen:BTreeSet<String> = BTreeSet::new();
@@ -343,7 +343,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Report.Info("Mapped rows", &format!("{} checked", Mapped.len()));
 		}
 
-		let Pending = crate::Derive::DTO::Manifest::Pending::Const;
+		let Pending = ::Derive::DTO::Manifest::Pending::Const;
 
 		{
 			let mut Seen:BTreeSet<String> = BTreeSet::new();
@@ -369,7 +369,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Report.Info("Pending rows", &format!("{} checked", Pending.len()));
 		}
 
-		let Allow = crate::Derive::DTO::Manifest::Allow::Const;
+		let Allow = ::Derive::DTO::Manifest::Allow::Const;
 
 		{
 			let mut Seen:BTreeSet<String> = BTreeSet::new();
@@ -417,7 +417,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- 3. Canonical Rust DTO contract and generated freshness ------------
 
-	match crate::Derive::DTO::Derive::Surface::Fn::Fn(&Root) {
+	match ::Derive::DTO::Derive::Surface::Fn::Fn(&Root) {
 		Err(Error) => {
 			Report.Error("derive Common DTO contract", &Error);
 		},
@@ -434,7 +434,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					let Where = format!("{}.{}", Family.Name, Item.Name);
 
 					match Item.Kind {
-						crate::Derive::DTO::Model::Item_Kind::Enum::Struct => {
+						::Derive::DTO::Model::Item_Kind::Enum::Struct => {
 							Fields += Item.Fields.len();
 
 							let Entries:Vec<(String, String, Vec<String>)> =
@@ -459,7 +459,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 							Check_Names(&Where, &Entries, &mut Problems);
 						},
 
-						crate::Derive::DTO::Model::Item_Kind::Enum::Enum => {
+						::Derive::DTO::Model::Item_Kind::Enum::Enum => {
 							Variants += Item.Variants.len();
 
 							Check_Names(

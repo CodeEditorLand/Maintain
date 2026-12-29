@@ -11,4 +11,4 @@
 
 /// The typed Common DTO family table.
 pub(crate) const Const:&str =
-	"Element/Maintain/Configuration/Source/Derive/DTO/Manifest/Family.rs";
+	"Element/Maintain/Derive/Source/DTO/Manifest/Family.rs";

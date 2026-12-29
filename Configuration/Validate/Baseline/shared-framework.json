@@ -1,7 +1,8 @@
 {
 	"Schema": 1,
-	"Note": "Per-rule occurrence counts for production Rust outside tests. Lowering a count is progress; re-run --UpdateBaseline to lock it in.",
+	"Note": "Per-rule occurrence counts for production Rust and TypeScript/JavaScript outside tests. Removal-only: --UpdateBaseline only lowers or preserves existing counts and never adds unmeasured allowances; re-run it to lock in a reduction.",
 	"GeneratedBy": "Maintain Validate --Only shared-framework --UpdateBaseline",
+	"Policy": "removal-only",
 	"Rules": {
 		"lock_unwrap": 0,
 		"ignored_io_write": 0,
@@ -11,6 +12,14 @@
 		"to_string_pretty_fallback": 0,
 		"hex_outside_hosted": 1,
 		"local_record_escape_codec": 1,
-		"local_wildcard_backtracking": 0
+		"local_wildcard_backtracking": 0,
+		"direct_fs_write": 51,
+		"raw_regex_compile": 0,
+		"ambient_clock": 297,
+		"epoch_conversion": 74,
+		"default_hasher": 9,
+		"local_atomic_write": 0,
+		"raw_ts_clock": 0,
+		"raw_ts_timer": 0
 	}
 }

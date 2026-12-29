@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `RestProxyRow`, `RestSurfaceRow`, `ReverseRow`,
-//!   `SkyChannelRow`.
+//! - `Schema index`: declares `RestProxyRow` and `RestSurfaceRow`.
 //!
 //! ## Limits
 //!
@@ -14,9 +13,3 @@ pub mod RestProxyRow;
 
 #[path = "Table/RestSurfaceRow.rs"]
 pub mod RestSurfaceRow;
-
-#[path = "Table/ReverseRow.rs"]
-pub mod ReverseRow;
-
-#[path = "Table/SkyChannelRow.rs"]
-pub mod SkyChannelRow;

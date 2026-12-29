@@ -33,7 +33,7 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		crate::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Project = crate::Derive::DTO::Derive::Surface::Fn::Fn(&LandRoot)?;
+	let Project = ::Derive::DTO::Derive::Surface::Fn::Fn(&LandRoot)?;
 
 	let Manifest = &Project.Classification;
 
@@ -85,12 +85,12 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let Target = crate::Derive::DTO::Derive::Surface::Common_Target::Fn(
+		let Target = ::Derive::DTO::Derive::Surface::Common_Target::Fn(
 			&Project,
 			&Each.Common,
 		)?;
 
-		let Mountain = crate::Derive::DTO::Derive::Surface::Mountain_Item::Fn(
+		let Mountain = ::Derive::DTO::Derive::Surface::Mountain_Item::Fn(
 			&LandRoot,
 			&Each.Path,
 			&Each.Struct,
@@ -105,10 +105,10 @@ pub fn Fn() -> Result<(), String> {
 
 		let (Expected, Actual, Label) = match Each.Mode {
 			"Alias" => match Target.Kind {
-				crate::Derive::DTO::Model::Item_Kind::Enum::Struct => {
+				::Derive::DTO::Model::Item_Kind::Enum::Struct => {
 					(
 						Set(
-							&crate::Derive::DTO::Wire::Fields::Wire_Fields::Fn(
+							&::Derive::DTO::Wire::Fields::Wire_Fields::Fn(
 								Target,
 							),
 						),
@@ -117,8 +117,8 @@ pub fn Fn() -> Result<(), String> {
 					)
 				},
 
-				crate::Derive::DTO::Model::Item_Kind::Enum::Enum => (
-					Set(&crate::Derive::DTO::Wire::Fields::Wire_Variants::Fn(
+				::Derive::DTO::Model::Item_Kind::Enum::Enum => (
+					Set(&::Derive::DTO::Wire::Fields::Wire_Variants::Fn(
 						Target,
 					)),
 					Set(&Mountain.Wire_Variants),
@@ -127,10 +127,10 @@ pub fn Fn() -> Result<(), String> {
 			},
 
 			"Adapt" => match Target.Kind {
-				crate::Derive::DTO::Model::Item_Kind::Enum::Struct => {
+				::Derive::DTO::Model::Item_Kind::Enum::Struct => {
 					(
 						Set(
-							&crate::Derive::DTO::Wire::Fields::Rust_Fields::Fn(
+							&::Derive::DTO::Wire::Fields::Rust_Fields::Fn(
 								Target,
 							),
 						),
@@ -139,8 +139,8 @@ pub fn Fn() -> Result<(), String> {
 					)
 				},
 
-				crate::Derive::DTO::Model::Item_Kind::Enum::Enum => (
-					Set(&crate::Derive::DTO::Wire::Fields::Rust_Variants::Fn(
+				::Derive::DTO::Model::Item_Kind::Enum::Enum => (
+					Set(&::Derive::DTO::Wire::Fields::Rust_Variants::Fn(
 						Target,
 					)),
 					Set(&Mountain.Rust_Variants),
@@ -223,7 +223,7 @@ pub fn Fn() -> Result<(), String> {
 	}
 
 	let Sites =
-		crate::Derive::DTO::Derive::Surface::Mountain_Sites::Fn(&LandRoot);
+		::Derive::DTO::Derive::Surface::Mountain_Sites::Fn(&LandRoot);
 
 	if Sites.len() != EXPECTED_SITES {
 		return Err(format!(

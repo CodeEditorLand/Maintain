@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `JSON`, `JSONArray`, `JSONValue`, `Quoted`,
-//!   `Read`, `Section`, `Tree`.
+//! - `Schema index`: declares `JSON`, `Quoted`, `Read`, `Section`, `Tree`.
 //!
 //! ## Limits
 //!
@@ -11,12 +10,6 @@
 
 #[path = "Read/JSON.rs"]
 pub mod JSON;
-
-#[path = "Read/JSONArray.rs"]
-pub mod JSONArray;
-
-#[path = "Read/JSONValue.rs"]
-pub mod JSONValue;
 
 #[path = "Read/Quoted.rs"]
 pub mod Quoted;

@@ -8,13 +8,11 @@ fn Fn() {
 
 	let Land = Root.join("../..");
 
-	let Mirror =
-		Land.join("Element/Sky/Source/Function/Generated/SkyChannels.ts");
-
-	let Text =
-		std::fs::read_to_string(&Mirror).expect("SkyChannels.ts is readable");
-
-	let Rows = crate::Support::SkyChannelRows::Fn(&Text);
+	let Rows = LibraryMaintain::Codegen::Sync::Registry::SkyChannel::Fn::Fn(
+		&Land,
+	)
+	.expect("the Sky channel rows derive")
+	.Channels;
 
 	for (Wire, Caller) in {
 		let Eliminated:[(&str, &str); 4] = [

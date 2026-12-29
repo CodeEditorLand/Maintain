@@ -12,16 +12,12 @@
 /// The manual tile file for one surface, when it exists.
 pub(crate) fn Fn(LandRoot:&Path, Surface:&str) -> Option<String> {
 	let Relative = match Surface.strip_prefix("VSCodeAPI/") {
-		Some(Rest) => {
-			format!("Element/Mountain/Configuration/Source/VSCodeAPI/{Rest}.rs")
-		},
+		Some(Rest) => format!("{}/{Rest}.rs", VSCodeAPI_Directory),
 
 		None => {
 			match Surface.strip_prefix("ExtHostRPC/") {
 				Some(Rest) => {
-					format!(
-						"Element/Mountain/Configuration/Source/ExtHostRPC/{Rest}.rs"
-					)
+					format!("{}/{Rest}.rs", ExtHostRPC_Directory)
 				},
 
 				None => return None,
@@ -39,4 +35,9 @@ pub(crate) fn Fn(LandRoot:&Path, Surface:&str) -> Option<String> {
 use std::{
 	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
+};
+
+use crate::Derive::Implementation::Declared::{
+	ExtHostRPC_Directory,
+	VSCodeAPI_Directory,
 };

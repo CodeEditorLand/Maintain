@@ -103,16 +103,11 @@ const Legacy_Files:&[Legacy_File] = &[
 	Legacy_File {
 		Path:"Element/Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
 
-		Timers:&[
-			"setTimeout(Resolve, 200 * (Attempt + 1));",
-			"setTimeout(Resolve, 250);",
-			"setTimeout(() => {",
-			"setTimeout(() => {",
-		],
+		Timers:&[],
 
 		Literals:&["Attempts = 3,"],
 
-		Reason:"Legacy terminal custom-PTY retry waits (200/250 ms), delayed output/instance flush timers and InvokeMountainWithRetry attempt ceiling; the page-lifetime provider poll and 500 ms coalescer were deleted in task-205; collapse the retry tables to an activation policy in the terminal installer follow-up",
+		Reason:"Legacy InvokeMountainWithRetry attempt ceiling; the retry waits, delayed output/instance flush timers and the page-lifetime provider poll now schedule through Common Clock and the 500 ms coalescer was deleted in task-205; collapse the retry tables to an activation policy in the terminal installer follow-up",
 	},
 	Legacy_File {
 		Path:"Element/Sky/Source/Function/Sky/Bridge/InstallTaskService.ts",
@@ -126,20 +121,11 @@ const Legacy_Files:&[Legacy_File] = &[
 	Legacy_File {
 		Path:"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
 
-		Timers:&["setTimeout(InstallDiagnosticsProbes, 0);"],
+		Timers:&[],
 
 		Literals:&["const MAX_WIRING_RETRIES = 40;"],
 
-		Reason:"Wiring retry attempt ceiling (the delay now comes from Bridge.WiringRetry) and the zero-delay diagnostics probe deferral, which is not a readiness wait",
-	},
-	Legacy_File {
-		Path:"Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
-
-		Timers:&["const FallbackTimer = window.setTimeout(() => {"],
-
-		Literals:&[],
-
-		Reason:"UI showMessage fallback timer (UI hide-after/timeout, not a readiness wait); the quickInput poll timeout and failure backoff now come from the authored policy",
+		Reason:"Wiring retry attempt ceiling (the delay now comes from Bridge.WiringRetry); the zero-delay diagnostics probe deferral now schedules through Common Clock",
 	},
 	Legacy_File {
 		Path:"Element/Cocoon/Source/Protocol/Server/Function/ExtHost/DocumentRelayReadiness.ts",
@@ -160,22 +146,13 @@ const Legacy_Files:&[Legacy_File] = &[
 		Reason:"Relay flow-controller attempt ceiling of 3 matches the authored Hosted::Backoff::Policy Activation class ceiling; the retry base and delay ceiling now come from Relay.RetryBase/Relay.RetryCap; the TypeScript consumer awaits the generated DecisionPolicy projection of Class_Ceilings.Max_Attempts",
 	},
 	Legacy_File {
-		Path:"Element/Cocoon/Source/Bootstrap/Implementation/Cocoon/Main.ts",
-
-		Timers:&["setTimeout(() => {", "setTimeout(() => {"],
-
-		Literals:&[],
-
-		Reason:"Cocoon bootstrap lifecycle timers (process/parent shutdown), not readiness waits; clock adoption for the Cocoon bootstrap is deferred to its owner; the storage-flush budget now comes from Storage.Flush",
-	},
-	Legacy_File {
 		Path:"Element/Cocoon/Source/Telemetry/OTLPBridge/Function/CaptureSpan.ts",
 
-		Timers:&["RetryTimer = setTimeout(() => {"],
+		Timers:&[],
 
 		Literals:&["const MAX_ATTEMPTS = 4;", "timeout: 200,"],
 
-		Reason:"Telemetry exporter attempt ceiling and HTTP request timeout; the retry base/cap now come from Telemetry.RetryBase/Telemetry.RetryCap; the raw timer keeps its unref (never keep the ext host alive for telemetry) until Clock.Timer supports unref; request timeout is a candidate policy row",
+		Reason:"Telemetry exporter attempt ceiling and HTTP request timeout; the retry base/cap now come from Telemetry.RetryBase/Telemetry.RetryCap and the retry timer schedules through Common Clock with Timer.Unreference() so it never keeps the ext host alive; request timeout is a candidate policy row",
 	},
 ];
 

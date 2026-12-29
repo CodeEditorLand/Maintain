@@ -2,16 +2,28 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<DryRun>, <Check>) -> Type<()>`: the `Implementation` verb: derive the
-//!   implementation-state ledger from the committed tables and facts, publish
-//!   the typed `Derived::ImplementationState` rows to `Target/Knowledge.redb`
-//!   when they differ, or compare them under `--DryRun`/`--Check`.
+//! - `Fn(<DryRun>, <Check>) -> Type<()>`: the `Implementation` verb:
+//!   - Without `--DryRun`/`--Check`, refresh through
+//!     `Derive::Implementation::Derive::Rows::Publish`, the
+//!     `Maintain.Implementation` stage owner, which probes the declared
+//!     `Hosted::Stage::Cache` identity before deriving. A hit prints `current`
+//!     and skips the derivation scan; a miss derives the ledger from the
+//!     committed tables and facts, replaces the typed
+//!     `Derived::ImplementationState` rows in `Target/Knowledge.redb` and
+//!     prints `updated`.
+//!   - With `--DryRun` or `--Check`, always derive the ledger fresh, project
+//!     the rows and compare them with the stored kind: a difference prints
+//!     `would change` (and `--Check` exits 1); an equal kind prints `current`.
+//!     Verification never accepts a cached pass.
 //!
 //! ## Limits
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 //! - Passes an empty in-flight scope; an active change overlay is not read.
+//! - The stage cache is owned by `Hosted::Stage::Cache` and the declared input
+//!   identity by `Derive::Implementation::Declared`; this handler adds no cache
+//!   and no second derivation.
 
 /// Refresh the implementation-state rows from the committed tables and facts.
 pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
@@ -20,30 +32,18 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 	let Store_Path =
 		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Ledger = crate::Derive::Implementation::Derive::Fn::Fn(&LandRoot, &[])
-		.map_err(crate::Runtime::Error::Enum::Refused)?;
-
-	let mut Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
-
-	Fresh.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
-
-	let Changed = Store::Derived::Read::Fn(
-		&Store_Path,
-		Store::Derived::Kind::Enum::ImplementationState,
-	)
-	.unwrap_or_default()
-		!= Fresh;
-
-	if Check && Changed {
-		eprintln!(
-			"implementation: the stored implementation-state rows are not what \
-			 a fresh derivation publishes"
-		);
-
-		std::process::exit(1);
-	}
-
 	if DryRun || Check {
+		let Changed = Compare(&LandRoot, &Store_Path)?;
+
+		if Check && Changed {
+			eprintln!(
+				"implementation: the stored implementation-state rows are not \
+				 what a fresh derivation publishes"
+			);
+
+			std::process::exit(1);
+		}
+
 		println!(
 			"implementation: {} ({})",
 			match Changed {
@@ -57,20 +57,42 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 		return Ok(());
 	}
 
-	match Changed {
-		true => {
-			crate::Derive::Implementation::Derive::Write::Fn(&LandRoot, &[])
-				.map_err(crate::Runtime::Error::Enum::Refused)?;
+	match Refresh(&LandRoot).map_err(crate::Runtime::Error::Enum::Refused)? {
+		0 => println!("implementation: current {}", Store_Path.display()),
 
-			println!("implementation: updated {}", Store_Path.display());
-		},
-
-		false => {
-			println!("implementation: current {}", Store_Path.display());
-		},
+		_ => println!("implementation: updated {}", Store_Path.display()),
 	}
 
 	Ok(())
 }
+
+/// Derive the ledger fresh and report whether the stored kind differs.
+fn Compare(LandRoot:&Path, Store_Path:&Path) -> Type<bool> {
+	let Ledger = crate::Derive::Implementation::Derive::Fn::Fn(LandRoot, &[])
+		.map_err(crate::Runtime::Error::Enum::Refused)?;
+
+	let mut Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
+
+	Fresh.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
+
+	let Stored = Store::Derived::Read::Fn(
+		Store_Path,
+		Store::Derived::Kind::Enum::ImplementationState,
+	)
+	.unwrap_or_default();
+
+	Ok(Stored != Fresh)
+}
+
+/// Refresh the stored rows through the stage-cache owner; `Ok(0)` is a hit.
+fn Refresh(LandRoot:&Path) -> Result<usize, String> {
+	crate::Derive::Implementation::Derive::Rows::Publish(LandRoot, &[])
+}
+
+#[cfg(test)]
+#[path = "../../../../../Test/Implementation/Cache.rs"]
+mod Test;
+
+use std::path::Path;
 
 use crate::Runtime::{Error::Result::Type, Root};

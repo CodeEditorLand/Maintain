@@ -18,7 +18,8 @@
 /// table has an unexpected shape, or when a generated TypeScript array cannot
 /// be decoded.
 pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
-	let GeneratedText = Read(LandRoot, GeneratedSurfaces)?;
+	let (GeneratedText, GeneratedSurfaces) =
+		Declared::Read_With_Path(LandRoot, "Water.Surfaces.Generated")?;
 
 	let GeneratedRows = Table(&GeneratedText, GeneratedSurfaces, "SURFACES")?;
 
@@ -29,11 +30,12 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		.filter_map(|Each| Each.get("Surface").cloned())
 		.collect();
 
-	let OverrideText = Read(LandRoot, OverrideSurfaces)?;
+	let (OverrideText, OverrideSurfaces) =
+		Declared::Read_With_Path(LandRoot, "Water.Surfaces.Override")?;
 
 	let OverrideRows = Table(&OverrideText, OverrideSurfaces, "SURFACES")?;
 
-	let RPCText = Read(LandRoot, RPC)?;
+	let (RPCText, RPC) = Declared::Read_With_Path(LandRoot, "Water.RPC")?;
 
 	let Handlers = Table(&RPCText, RPC, "HANDLERS")?;
 
@@ -175,7 +177,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		});
 	}
 
-	let RegistryText = Read(LandRoot, HandlerRegistry)?;
+	let (RegistryText, HandlerRegistry) =
+		Declared::Read_With_Path(LandRoot, "Mountain.HandlerRegistry")?;
 
 	let HandlersRegistry = Table(&RegistryText, HandlerRegistry, "HANDLERS")?;
 
@@ -226,7 +229,10 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		});
 	}
 
-	let ClaimRows = Claims(&Read(LandRoot, EffectClaims)?, EffectClaims)?;
+	let (EffectClaimText, EffectClaims) =
+		Declared::Read_With_Path(LandRoot, "Mountain.EffectClaims")?;
+
+	let ClaimRows = Claims(&EffectClaimText, EffectClaims)?;
 
 	for (Domain, Pattern, Kind) in &ClaimRows {
 		Rows.push(Row {
@@ -256,10 +262,10 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		});
 	}
 
-	let ReverseText = Read(LandRoot, ReverseRoutes)?;
+	let ReverseRoutes = Declared::Path("Cocoon.ReverseRoutes")?;
 
-	let ReverseRows:Vec<ReverseRow> =
-		JSONArray(&ReverseText, "export const ReverseRoutes")?;
+	let ReverseRows = crate::Derive::Reverse::Fn::Fn(LandRoot)
+		.map_err(|Why| format!("reverse derive: {Why}"))?;
 
 	let mut ReverseKeys:BBTreeSet<String> = BBTreeSet::new();
 
@@ -295,7 +301,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		});
 	}
 
-	let TrackText = Read(LandRoot, TrackModel)?;
+	let (TrackText, TrackModel) =
+		Declared::Read_With_Path(LandRoot, "Mountain.TrackModel")?;
 
 	let TrackDomains = Quoted(&TrackText, "pub fn Order()", "}");
 
@@ -323,7 +330,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		});
 	}
 
-	let RelayText = Read(LandRoot, Relay)?;
+	let (RelayText, Relay) =
+		Declared::Read_With_Path(LandRoot, "Cocoon.Relay")?;
 
 	let RelayStrings = Quoted(&RelayText, "const MethodTable", "};");
 
@@ -362,17 +370,17 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		RelayPairs += 1;
 	}
 
-	let SkyWires = Wires(
-		&Read(LandRoot, SkyEvent)?,
-		SkyEvent,
-		"DefineSkyEvents",
-		Some("sky://"),
-	)?;
+	let (SkyEventText, SkyEvent) =
+		Declared::Read_With_Path(LandRoot, "Common.SkyEvent")?;
 
-	let SkyText = Read(LandRoot, SkyChannels)?;
+	let SkyWires =
+		Wires(&SkyEventText, SkyEvent, "DefineSkyEvents", Some("sky://"))?;
 
-	let SkyRows:Vec<SkyChannelRow> =
-		JSONArray(&SkyText, "export const SkyChannels")?;
+	let SkyChannels = Declared::Path("Sky.SkyChannels")?;
+
+	let SkyRows = crate::Codegen::Sync::Registry::SkyChannel::Fn::Fn(LandRoot)
+		.map_err(|Why| format!("sky channel derive: {Why}"))?
+		.Channels;
 
 	let Listened:BBTreeMap<String, bool> = SkyRows
 		.iter()
@@ -408,16 +416,23 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		});
 	}
 
-	let ChannelWires =
-		Wires(&Read(LandRoot, Channel)?, Channel, "DefineChannels", None)?;
+	let (ChannelText, Channel) =
+		Declared::Read_With_Path(LandRoot, "Common.Channel")?;
 
-	let DispatchText = Tree(LandRoot, DispatchMatch)?;
+	let ChannelWires =
+		Wires(&ChannelText, Channel, "DefineChannels", None)?;
+
+	let DispatchMatch = Declared::Path("Mountain.DispatchMatch")?;
+
+	let DispatchText = Declared::Read(LandRoot, "Mountain.DispatchMatch")?;
 
 	let DispatchPrefixes = Prefixes(&DispatchText);
 
 	let DispatchLiterals = ArmLiterals(&DispatchText);
 
-	let VocabularyText = Read(LandRoot, StoreVocabulary)?;
+	let StoreVocabulary = Declared::Path("Store.Vocabulary")?;
+
+	let VocabularyText = Declared::Read(LandRoot, "Store.Vocabulary")?;
 
 	let VocabularyRows = Vocabulary(&VocabularyText);
 
@@ -429,7 +444,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			})
 			.collect();
 
-	let InvokeText = Read(LandRoot, InvokeCommand)?;
+	let InvokeText = Declared::Read(LandRoot, "Mountain.InvokeCommand")?;
 
 	let InvokeEntry = InvokeText.contains("pub async fn MountainIPCInvoke");
 
@@ -524,6 +539,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		});
 	}
 
+	let RestSurfaces = Declared::Path("Rest.Surfaces")?;
+
 	let SurfaceRows:Vec<RestSurfaceRow> = JSON(LandRoot, RestSurfaces)?;
 
 	for Each in &SurfaceRows {
@@ -554,6 +571,8 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Task:String::new(),
 		});
 	}
+
+	let RestProxies = Declared::Path("Rest.Proxies")?;
 
 	let ProxyRows:Vec<RestProxyRow> = JSON(LandRoot, RestProxies)?;
 
@@ -588,28 +607,34 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Mark(&mut Rows, InFlight);
 
+	let RestServices = Declared::Path("Rest.Services")?;
+
 	let ServiceCount = JSON::<serde_json::Value>(LandRoot, RestServices)?.len();
+
+	let RestChannels = Declared::Path("Rest.Channels")?;
 
 	let RestChannelCount =
 		JSON::<serde_json::Value>(LandRoot, RestChannels)?.len();
+
+	let RestEvents = Declared::Path("Rest.Events")?;
 
 	let EventCount = JSON::<serde_json::Value>(LandRoot, RestEvents)?.len();
 
 	let VSCodeAPIFiles = SurfaceFiles(
 		LandRoot,
-		"Element/Mountain/Configuration/Source/VSCodeAPI",
+		Declared::Path("Mountain.SurfaceFiles.VSCodeAPI")?,
 		"VSCodeAPI",
 	)?;
 
 	let ExtHostFiles = SurfaceFiles(
 		LandRoot,
-		"Element/Mountain/Configuration/Source/ExtHostRPC",
+		Declared::Path("Mountain.SurfaceFiles.ExtHostRPC")?,
 		"ExtHostRPC",
 	)?;
 
 	let VSCodeFiles = SurfaceFiles(
 		LandRoot,
-		"Element/Mountain/Configuration/Source/VSCode",
+		Declared::Path("Mountain.SurfaceFiles.VSCode")?,
 		"VSCode",
 	)?;
 
@@ -632,7 +657,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Module:String::from("VSCodeAPI"),
 
 			Directory:String::from(
-				"Element/Mountain/Configuration/Source/VSCodeAPI",
+				Declared::Path("Mountain.SurfaceFiles.VSCodeAPI")?,
 			),
 
 			Family:String::from("VSCodeAPI"),
@@ -656,7 +681,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Module:String::from("ExtHostRPC"),
 
 			Directory:String::from(
-				"Element/Mountain/Configuration/Source/ExtHostRPC",
+				Declared::Path("Mountain.SurfaceFiles.ExtHostRPC")?,
 			),
 
 			Family:String::from("ExtHostRPC"),
@@ -677,7 +702,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Module:String::from("VSCode"),
 
 			Directory:String::from(
-				"Element/Mountain/Configuration/Source/VSCode",
+				Declared::Path("Mountain.SurfaceFiles.VSCode")?,
 			),
 
 			Family:String::from("VSCode"),
@@ -695,7 +720,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		},
 	];
 
-	let MainContextText = Read(LandRoot, MainContext)?;
+	let MainContext = Declared::Path("Water.MainContext")?;
+
+	let MainContextText = Declared::Read(LandRoot, "Water.MainContext")?;
 
 	let MainShapes = MainContextText
 		.lines()
@@ -707,11 +734,15 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		.filter(|Line| Line.starts_with("\t{ Evidence:"))
 		.count();
 
-	let PolicyText = Read(LandRoot, ReversePolicy)?;
+	let ReversePolicy = Declared::Path("Cocoon.ReversePolicy")?;
 
-	let TileText = Read(LandRoot, Tile)?;
+	let PolicyText = Declared::Read(LandRoot, "Cocoon.ReversePolicy")?;
 
-	let RouteText = Read(LandRoot, Route)?;
+	let Tile = Declared::Path("Mountain.Tile")?;
+
+	let TileText = Declared::Read(LandRoot, "Mountain.Tile")?;
+
+	let (RouteText, Route) = Declared::Read_With_Path(LandRoot, "Water.Route")?;
 
 	let RouteTable = Table(&RouteText, Route, "ROUTES")?;
 
@@ -742,7 +773,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		})
 		.count();
 
-	let PresetsText = Read(LandRoot, RoutePresetsPath)?;
+	let PresetsText = Declared::Read(LandRoot, "Water.RoutePresets")?;
 
 	let RoutePresets = DeclaredLen(&PresetsText, "Const");
 
@@ -766,7 +797,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	};
 
 	let CommonDTOFamilies =
-		crate::Derive::DTO::Derive::Read::Read_Families::Fn(LandRoot)?;
+		::Derive::DTO::Derive::Read::Read_Families::Fn(LandRoot)?;
 
 	let DTOFamilyCount = CommonDTOFamilies.Families.len();
 
@@ -780,7 +811,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	let DTOOutputs:usize = DTOFamilyCount * 2;
 
 	let MountainDTOClassification =
-		crate::Derive::DTO::Derive::Read::Read_Classification::Fn(LandRoot)?;
+		::Derive::DTO::Derive::Read::Read_Classification::Fn(LandRoot)?;
 
 	let DTOMapped = MountainDTOClassification.Mapped.len();
 
@@ -790,27 +821,34 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let DTOSites = DTOMapped + DTOPending + DTOAllow;
 
-	let TransportText = Read(LandRoot, TransportManifest)?;
+	let TransportModel = crate::Derive::Transport::Fn::Fn(LandRoot)
+		.map_err(|Why| format!("transport manifest derive: {Why}"))?;
 
-	let TransportEntries = UsizeConst(&TransportText, "ENTRY_COUNT");
+	let TransportEntries = TransportModel.Entries.len();
 
-	let TransportChannels = UsizeConst(&TransportText, "CHANNEL_COUNT");
+	let TransportChannels = TransportModel.Channels.len();
 
-	let TransportClassified = UsizeConst(&TransportText, "CLASSIFIED_COUNT");
+	let TransportClassified = TransportModel.Classified.len();
 
-	let VineRouteText = Read(LandRoot, VineRoute)?;
+	let VineRoute = Declared::Path("Water.VineRoute")?;
+
+	let VineRouteText = Declared::Read(LandRoot, "Water.VineRoute")?;
 
 	let VineRoutes = Section(&VineRouteText, "pub const Const")
 		.map(|Each| CountLines(Each, "\t(\""))
 		.unwrap_or(0);
 
-	let CocoonRouteText = Read(LandRoot, CocoonRoute)?;
+	let CocoonRoute = Declared::Path("Water.CocoonRoute")?;
+
+	let CocoonRouteText = Declared::Read(LandRoot, "Water.CocoonRoute")?;
 
 	let CocoonPolicies = Section(&CocoonRouteText, "const RoutePolicies")
 		.map(|Each| CountLines(Each, "\t[\""))
 		.unwrap_or(0);
 
-	let WindRouteText = Read(LandRoot, WindRoute)?;
+	let WindRoute = Declared::Path("Water.WindRoute")?;
+
+	let WindRouteText = Declared::Read(LandRoot, "Water.WindRoute")?;
 
 	let WindPresets = Section(&WindRouteText, "const Value")
 		.map(|Each| {
@@ -824,7 +862,9 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		})
 		.unwrap_or(0);
 
-	let RouteRecordText = Read(LandRoot, RouteRecord)?;
+	let RouteRecord = Declared::Path("Water.RouteRecord")?;
+
+	let RouteRecordText = Declared::Read(LandRoot, "Water.RouteRecord")?;
 
 	let RouteTransports = DeclaredLen(&RouteRecordText, "Const");
 
@@ -1241,6 +1281,20 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(String::from("Water.Route.Transports"), RouteTransports);
 
+	let RestSchemas = Declared::Path("Rest.Schemas")?;
+
+	let WindSkyEvent = Declared::Path("Wind.SkyEvent")?;
+
+	let WindChannel = Declared::Path("Wind.Channel")?;
+
+	let CommonDTO = Declared::Path("Common.DTO")?;
+
+	let MountainDTO = Declared::Path("Mountain.DTO")?;
+
+	let TransportManifest = Declared::Path("Mountain.Transport.Manifest")?;
+
+	let RegistrySource = Declared::Path("Maintain.Generation")?;
+
 	let Sources:Vec<Source> = vec![
 		Source {
 			ID:String::from("Rest.Surfaces"),
@@ -1562,9 +1616,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Kind:String::from("TypedRegistry"),
 
-			Path:String::from(
-				"Element/Maintain/Configuration/Source/Registry.rs",
-			),
+			Path:String::from(RegistrySource),
 
 			Rows:GenerationRows,
 
@@ -1680,6 +1732,31 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 	];
+
+	let Declared_Sources:BBTreeSet<&str> = Declared::All()
+		.iter()
+		.filter(|Each| Each.Source_Kind.is_some())
+		.map(|Each| Each.ID)
+		.collect();
+
+	for Each in &Sources {
+		if Declared::Path(&Each.ID)? != Each.Path.as_str() {
+			return Err(format!(
+				"implementation: ledger source `{}` path differs from its declared input",
+				Each.ID
+			));
+		}
+	}
+
+	if Declared_Sources.len() != Sources.len()
+		|| Sources
+			.iter()
+			.any(|Each| !Declared_Sources.contains(Each.ID.as_str()))
+	{
+		return Err(String::from(
+			"implementation: ledger Sources and declared Source entries differ",
+		));
+	}
 
 	let Candidates:Vec<Candidate> = vec![
 		Candidate {
@@ -3044,62 +3121,11 @@ use crate::Derive::Implementation::{
 		Vocabulary::Fn as Vocabulary,
 		VocabularyRefs::Fn as VocabularyRefs,
 	},
-	Path::{
-		Cocoon::{
-			CocoonRoute::Const as CocoonRoute,
-			MainContext::Const as MainContext,
-			Relay::Const as Relay,
-			ReversePolicy::Const as ReversePolicy,
-			ReverseRoutes::Const as ReverseRoutes,
-		},
-		Common::{
-			Channel::Const as Channel,
-			CommonDTO::Const as CommonDTO,
-			SkyChannels::Const as SkyChannels,
-			SkyEvent::Const as SkyEvent,
-			StoreVocabulary::Const as StoreVocabulary,
-		},
-		Maintain::MountainDTO::Const as MountainDTO,
-		Mountain::{
-			DispatchMatch::Const as DispatchMatch,
-			EffectClaims::Const as EffectClaims,
-			HandlerRegistry::Const as HandlerRegistry,
-			InvokeCommand::Const as InvokeCommand,
-			RoutePresets::Const as RoutePresetsPath,
-			Tile::Const as Tile,
-			TrackModel::Const as TrackModel,
-			TransportManifest::Const as TransportManifest,
-		},
-		Rest::{
-			RestChannels::Const as RestChannels,
-			RestEvents::Const as RestEvents,
-			RestProxies::Const as RestProxies,
-			RestSchemas::Const as RestSchemas,
-			RestServices::Const as RestServices,
-			RestSurfaces::Const as RestSurfaces,
-		},
-		Routes::{
-			VineRoute::Const as VineRoute,
-			WindChannel::Const as WindChannel,
-			WindRoute::Const as WindRoute,
-			WindSkyEvent::Const as WindSkyEvent,
-		},
-		Water::{
-			GeneratedSurfaces::Const as GeneratedSurfaces,
-			OverrideSurfaces::Const as OverrideSurfaces,
-			RPC::Const as RPC,
-			Route::Const as Route,
-			RouteRecord::Const as RouteRecord,
-		},
-	},
+	Declared,
 	Read::{
 		JSON::Fn as JSON,
-		JSONArray::Fn as JSONArray,
-		JSONValue::Fn as JSONValue,
 		Quoted::Fn as Quoted,
-		Read::Fn as Read,
 		Section::Fn as Section,
-		Tree::Fn as Tree,
 	},
 	Record::{
 		Document::{
@@ -3120,8 +3146,6 @@ use crate::Derive::Implementation::{
 		Table::{
 			RestProxyRow::Struct as RestProxyRow,
 			RestSurfaceRow::Struct as RestSurfaceRow,
-			ReverseRow::Struct as ReverseRow,
-			SkyChannelRow::Struct as SkyChannelRow,
 		},
 	},
 	Surface::{

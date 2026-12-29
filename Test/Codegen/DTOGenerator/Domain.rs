@@ -20,7 +20,7 @@ fn Fn() {
 
 	assert_eq!(First.Value.Items, 207);
 
-	assert_eq!(First.Value.Artifacts.len(), 55);
+	assert_eq!(First.Value.Artifacts.len(), 73);
 
 	assert!(First.Key.Is_Canonical());
 

@@ -265,18 +265,38 @@ build/smoke scripts (`prepublishOnly.sh`, and `Run.sh` where present), alongside
 ### Shared-Model Gates 🚧
 
 `Gate` runs every check and returns one named `Outcome` per check; it never
-stops at the first failure. The checks include:
+stops at the first failure. `Gate::Fn()` builds the shared-model rows and
+appends every `Registry::Derivation_Gates()` row; the CLI adds the shell
+decisions and `MaintainBoundary`/`ElementBoundary`. The checks include:
 
 - `Catalogue` and `CatalogueCount` (the `Composite` catalogue has 48 addresses)
 - `AssemblyDeclaration`, `AssemblyGraph`, `ConnectiveFold`, `FactoryManifest`,
   `CfgRoundTrip`, `ProviderQualified`, `ReportMessage`, `PulseRing`,
   `ErrorDeclarations`, the round-trip checks, `StoreDigest`, `StoreEmit` and
   `FactoryLocal`
-- `CodegenCheck`, `Services_Parity`, `FixtureEnvironment`, `WaterSelfcheck`,
+- `CodegenCheck`, `ImplementationStateCheck`, `Services_Parity`,
+  `FixtureEnvironment`, `WaterSelfcheck`, `WaterEmitCheck`,
   `MountainSourceGeneratedCheck`, `MountainEffectClaimsCheck`,
-  `TrackModelCheck`, the generation checks and `DTOParity`
+  `TrackModelCheck`, `GenerationRegistryCheck`, `GenerationCollisionCheck`,
+  `GenerationSpliceCheck`, `GenerationProvenanceCheck`, `TypeScriptValidity`,
+  `DTOParity`, `TemplateCheck`, `ProfileMatrixCheck`,
+  `KnowledgeDCEServicesCheck`, `KnowledgeDCEProfileCheck`,
+  `KnowledgeDCERouteCheck`, `ContributionGraphCheck`, `BuildEnvReadCheck` and
+  `VerificationMatrixCheck`
+- Derivation rows: `FeatureMatrixCheck`, `FeatureCoreCheck`,
+  `ConformanceGate`, `FeatureConformanceGate`, `ReactorDescriptorsCheck`,
+  `TestBuildContractCheck`, `LanguageAssociationsGate`, `AssetTablesGate`,
+  `CommandWireCheck`, `DecisionPolicyCheck`, `StateAuthorityCheck`,
+  `BuildIntegralityCheck`, `OwnershipMapCheck`, `BuildOrderCheck`,
+  `WorkspaceTopologyCheck` and `ValidationHarnessCheck` (the whole `Validate`
+  registry through `Validate::Run_Gated`, non-strict). The catalog/ledger and
+  certificate drift checks live in the `derivations` validator, the service
+  graph adapter in the `service-graph` validator and the profile presets/icon
+  checks in `Template::Profiles::Validate::Validate_Source_Tables`; no
+  duplicate derivation gate rows remain.
 - Shell decisions: `ShellAllowlist`, `ShellShebang` and `ShellInvocation` over
   the Element and Substrate tree
+- Boundary gates: `MaintainBoundary` and `ElementBoundary`
 
 `MountainEffectClaimsCheck` byte-compares [Mountain][Mountain] ⛰️'s committed
 `EffectClaims.rs` with a fresh `Rest::Fact::Upstream::EffectClaims::Fn::Fn`
@@ -289,6 +309,18 @@ when `--Path` is absent. `Census` counts Rust files, lines, tests and
 panic-prone tokens; `--Out` writes a report and `--By-Crate` reports one line
 per crate. `Catalogue` prints every Division/Operation address in the
 `Composite` catalogue.
+
+`Maintain Validate` is the separate static validator harness; its
+`shared-framework` validator runs the hard rules and the 17 production
+ratchets (`lock_unwrap`, `ignored_io_write`, `empty_object_fallback`,
+`reqwest_client_new`, `chars_next_unwrap`, `to_string_pretty_fallback`,
+`hex_outside_hosted`, `local_record_escape_codec`,
+`local_wildcard_backtracking`, `direct_fs_write`, `raw_regex_compile`,
+`ambient_clock`, `epoch_conversion`, `default_hasher`, `local_atomic_write`,
+`raw_ts_clock` and `raw_ts_timer`) against the removal-only baseline at
+`Element/Maintain/Configuration/Validate/Baseline/shared-framework.json`; see
+[`../Rust/Validate.md`](../Rust/Validate.md) for the rule table, scan scope,
+allowlists and baseline semantics.
 
 ---
 

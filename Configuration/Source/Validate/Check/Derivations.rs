@@ -40,6 +40,11 @@
 //! - `MUST` skip cleanly (info) when a registered artifact has not been
 //!   generated yet (for example a fresh checkout before `Maintain FactKeys`).
 //! - `MUST NOT` write; this validator only reads and compares.
+//! - This validator is the single owner of `Catalog::Validate`, the
+//!   generation-ledger correspondence (`Catalog::Ledger_Findings`), generic
+//!   canonical certificate drift and profile/feature matrix parity; the
+//!   duplicate `DerivationCatalogCheck` and `DerivationLedgerCheck` gate rows
+//!   were removed so the catalog and ledger are checked once per `Gate::Fn`.
 //!
 //! ## Limits
 //!

@@ -33,13 +33,13 @@
 //! - `MUST` every channel name come from parsed syntax or the event table,
 //!   never from a regex over the file text (mechanism: the extract calls and
 //!   `RequestEmits::Fn`'s `syn` parse).
-//! - `MUST` render through the sibling `SkyChannels.ts` skeleton and the
-//!   TypeScript `Syntactic::TypeScript::Machine`: the `SkyChannels` rows are
-//!   composed as a `Model::Value::Enum::Array` wrapped in `AsConst`, the count
-//!   as a `Model::Value::Enum::Number`, and both are patched at their OXC spans
-//!   (mechanism: one `Machine::Entry::Run::Fn` call). `SkyChannelName` derives
-//!   from the rendered rows (`(typeof SkyChannels)[number]["Name"]`) instead of
-//!   a second generated union.
+//! - `MUST` render through the sibling `SkyChannels.ts` template and
+//!   `Render::Template::Fill`: a shared segment pool over the `EmittedFrom`
+//!   paths, one path table of segment indices, the channel name tuple and
+//!   positional rows decoded at load by `DecodeSkyChannelRow`. `SkyChannelName`
+//!   derives from the generated name tuple instead of a second generated
+//!   union, and the exported rows keep their names, emitter paths, listener
+//!   flags and order.
 //! - `MUST` fail on an unreadable file (mechanism: `Read::Fn`).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Output::Struct` holding the `Artefact`).

@@ -28,7 +28,7 @@
 pub fn Fn(LandRoot:&Path, Family:&Family_Model) -> Type<String> {
 	let mut Sections:Vec<Section> = vec![Section::Text(String::from(
 		"// Common DTO declarations generated from \
-		 Element/Maintain/Configuration/Source/Derive/DTO/Manifest.\n// Do not \
+		 Element/Maintain/Derive/Source/DTO/Manifest.\n// Do not \
 		 edit by hand; run `Maintain Codegen DTO`.\n",
 	))];
 
@@ -70,7 +70,6 @@ use Syntactic::TypeScript::{
 	},
 };
 
-use crate::{
-	Derive::DTO::Model::Family_Model::Struct as Family_Model,
-	Runtime::Error::{Enum, Result::Type},
-};
+use ::Derive::DTO::Model::Family_Model::Struct as Family_Model;
+
+use crate::Runtime::Error::{Enum, Result::Type};

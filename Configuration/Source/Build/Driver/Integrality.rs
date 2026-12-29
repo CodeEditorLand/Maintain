@@ -24,9 +24,13 @@
 //!     `Services_Parity` outcome and the four generation checks
 //!     (`GenerationRegistryCheck`, `GenerationCollisionCheck`,
 //!     `GenerationSpliceCheck`, `GenerationProvenanceCheck`);
-//!   - `Gate::Derivation::Fn` still calls `Catalog::Validate`,
-//!     `Catalog::Ledger_Findings` and `Validation_Harness_Check`, and
-//!     `Validation_Harness_Check` still runs `Validate::Run_Gated`;
+//!   - `Gate::Derivation::Fn` still calls `Validation_Harness_Check`, and
+//!     `Validation_Harness_Check` still runs `Validate::Run_Gated`; the
+//!     registered `derivations` validator still owns `Catalog::Validate`,
+//!     `Catalog::Ledger_Findings` and the certificate/profile-matrix checks,
+//!     and the `service-graph` and `environment-registry` validators stay
+//!     registered (their raw-read owner `Build_Env_Read_Check` is a named
+//!     `Gate::Fn` row);
 //!   - `Validate::Run_Gated` / `Validate::Run` still iterate
 //!     `Validate::Registry::All()`, and the registry still exposes `All()`.
 //! - `MUST` name every missing link in the error (mechanism: `Problems` is
@@ -205,6 +209,10 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 			"the Services manifest parity gate is not wired into Gate::Fn",
 		),
 		(
+			"BuildEnvReadCheck",
+			"the raw environment-read ratchet owner is not wired into Gate::Fn",
+		),
+		(
 			"GenerationRegistryCheck",
 			"the generation registry check is not wired into Gate::Fn",
 		),
@@ -228,16 +236,11 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		}
 	}
 
-	// 4. The derivation rows reach the catalog ledger and the validator
-	//    harness.
+	// 4. The derivation rows reach the validator harness, and the registered
+	//    `derivations` validator still owns the catalog and generation ledger.
 	let Derivation_Gate = include_str!("../../Gate/Derivation.rs");
 
 	for (Needle, Missing) in [
-		("Catalog::Validate()", "catalog structural validation is not gated"),
-		(
-			"Catalog::Ledger_Findings(",
-			"generation-ledger correspondence is not gated",
-		),
 		("Validation_Harness_Check", "the `Validate` registry is not gated"),
 		(
 			"crate::Validate::Run_Gated(",
@@ -247,6 +250,48 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		if !Derivation_Gate.contains(Needle) {
 			Problems.push(format!(
 				"Gate::Derivation::Fn no longer reaches `{Needle}`: {Missing}"
+			));
+		}
+	}
+
+	let Derivations_Validator = include_str!("../../Validate/Check/Derivations.rs");
+
+	for (Needle, Missing) in [
+		(
+			"Catalog::Validate()",
+			"the `derivations` validator no longer checks catalog structure",
+		),
+		(
+			"Catalog::Ledger_Findings(",
+			"the `derivations` validator no longer checks generation-ledger correspondence",
+		),
+	] {
+		if !Derivations_Validator.contains(Needle) {
+			Problems.push(format!(
+				"Validate::Check::Derivations no longer reaches `{Needle}`: {Missing}"
+			));
+		}
+	}
+
+	let Registry_Source = include_str!("../../Registry.rs");
+
+	for (Needle, Missing) in [
+		(
+			"crate::Validate::Check::Derivations::Run",
+			"the `derivations` validator (catalog, ledger, certificates, matrix) is not registered",
+		),
+		(
+			"crate::Validate::Registry::Service_Graph",
+			"the `service-graph` validator is not registered",
+		),
+		(
+			"crate::Validate::Check::Environment_Registry::Run",
+			"the `environment-registry` validator (registry rows and raw-read baseline report) is not registered",
+		),
+	] {
+		if !Registry_Source.contains(Needle) {
+			Problems.push(format!(
+				"Registry::Validators no longer contains `{Needle}`: {Missing}"
 			));
 		}
 	}

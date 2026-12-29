@@ -3,7 +3,6 @@
 //! ## Contract
 //!
 //! - `HandlerRegistry`: the HandlerRegistry table relative to the Land root.
-//! - `Reverse`: the generated reverse route table relative to the Land root.
 //! - `WaterRPC`: the generated Water RPC table relative to the Land root.
 //! - `WaterRoute`: the generated Water route table relative to the Land root.
 //! - `VineRPC`: the generated Vine RPC table relative to the Land root.
@@ -23,9 +22,6 @@ pub mod ChannelServer;
 
 #[path = "Path/HandlerRegistry.rs"]
 pub mod HandlerRegistry;
-
-#[path = "Path/Reverse.rs"]
-pub mod Reverse;
 
 #[path = "Path/VineProto.rs"]
 pub mod VineProto;

@@ -1,7 +1,23 @@
-//! # Gate::Check::Surface::Build_Env_Read_Check: ratchet runtime reads of build/profile env keys
+//! # Gate::Check::Surface::Build_Env_Read_Check: ratchet runtime reads of build/profile env keys and raw environment reads
 //!
 //! ## Contract
 //!
+//! - The one raw-environment-read ratchet owner. It owns two complementary
+//!   ratchets over first-party sources:
+//!   - the per-`(Path, Key)` exact `ALLOW` ratchet below for runtime reads of
+//!     build/profile keys in authored Rust (`Fn`/`Check`), and
+//!   - the per-area total `BASELINE` ratchet (`Raw_Read_Scan`) for every raw
+//!     Rust `env::var(`/`env::var_os(`/`env::vars(`/`env::vars_os(` and
+//!     TypeScript `process.env` read outside `OWNER_FILES`, one entry per
+//!     `Element/<Name>` or `Substrate/<Name>` area with its recorded hit count
+//!     and the reason the area is not migrated yet. A hit beyond the recorded
+//!     count is a finding; a count below the baseline is a stale-baseline
+//!     notice so the baseline is lowered. Shrinking the baseline is progress;
+//!     migrating an area deletes its row. Do not add rows to hide new raw
+//!     reads.
+//!   `Validate::Check::Environment_Registry::Run` maps `Raw_Read_Scan` into
+//!   its `Validate::Report` rows; the scan, `OWNER_FILES`, token lists, ignore
+//!   directories and `BASELINE` live here only.
 //! - `Fn() -> Result<(), String>`: scans authored, non-test, non-generated Rust
 //!   sources under `Element/*` and `Substrate/*` for runtime `env::var` /
 //!   `env::var_os` reads of build/profile keys (`Product*`, `Tier*`, and the
@@ -32,10 +48,18 @@
 //!   macro-generated calls are not matched here.
 //! - Comments (`//` lines) are ignored; test modules/directories, generated
 //!   trees, build scripts and the build-script exchange/harness crates are
-//!   excluded (see `SKIP_DIRS`, `SKIP_FILES` and the path filters in `Visit`).
+//!   excluded (see the directory/file filters and path checks in `Visit`).
 //! - This check only ratchets reads; it does not prove the generated
 //!   `Environment.rs` table is fresh for a given build (the build script owns
 //!   regeneration and `cargo:rerun-if-env-changed` watching).
+//! - The `BASELINE` scan is line-oriented (`Hosted::Boundary::Scan`), not an
+//!   AST: a token inside a string literal on a code line is reported, and `//`
+//!   inside a string literal truncates that line. Block comments are not
+//!   stripped. Scanned roots are `Substrate` and `Element`; `Generated`,
+//!   `Test`, `Target`, `node_modules`, `Documentation`, `dist`, `Fixtures`,
+//!   `vendor`, `Harness` and `TestHarness` directories are skipped. Compile-time
+//!   `env!`/`option_env!` and `import.meta.env` defines are not raw process
+//!   reads and are not reported.
 
 /// Exact build/profile keys that are not covered by the `Tier*` / `Product*`
 /// family prefixes.
@@ -565,6 +589,86 @@ pub const ALLOW:&[Row] = &[
 	},
 ];
 
+/// The only files allowed to read the process environment directly.
+pub const OWNER_FILES:&[&str] = &[
+	"Substrate/Hosted/Source/Environment/Read.rs",
+	"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
+];
+
+/// Legacy raw-read areas, each paired with its recorded hit count and the
+/// reason it is not yet migrated to `Hosted::Environment::Read`/generated
+/// accessors.
+pub const BASELINE:&[(&str, usize, &str)] = &[
+	(
+		"Element/Cocoon",
+		36,
+		"blocked process.env assignments await a generated write helper; NODE_ENV define/fold reads, Smoke.mjs, documentation-comment and define-key hits and the Configuration mirrors await follow-up",
+	),
+	(
+		"Element/Grove",
+		5,
+		"Grove build scripts have no Hosted build-dependency; the Configuration build reads await that edge",
+	),
+	(
+		"Element/Maintain",
+		73,
+		"validator token literals, generated-code templates, active-lane CLI/Validate/Resolution files and remaining script reads await follow-up",
+	),
+	(
+		"Element/Mountain",
+		76,
+		"remaining host/runtime reads including active-lane DebugREPL, MountainIPCInvoke and Setup files await follow-up",
+	),
+	(
+		"Element/Rest",
+		14,
+		"CLI/Bin reads owned by the active CLI lane, the Flag! macro and the server Serve.ts entry await follow-up",
+	),
+	(
+		"Element/Water",
+		15,
+		"Water subcrates without a Hosted dependency (Addon, Compile, Events, Node, Shock) and build/TS probe reads await follow-up",
+	),
+	(
+		"Element/Wind",
+		2,
+		"preload local process shim environment read cannot use the global generated ReadEnvironment(); the shim read and the process.env assignment await a generated shim/write helper",
+	),
+	("Substrate/Fact", 1, "proc-macro crate without a Hosted dependency"),
+	("Substrate/Factory", 1, "Lexeme crate without a Hosted dependency"),
+	(
+		"Substrate/Hosted",
+		1,
+		"Code/EnvKeys marker literal list names the raw tokens it scans for",
+	),
+];
+
+/// Raw Rust process-environment read tokens for the per-area baseline scan.
+const RUST_RAW_TOKENS:&[&str] =
+	&["env::var(", "env::var_os(", "env::vars(", "env::vars_os("];
+
+/// Raw TypeScript process-environment read token for the per-area baseline scan.
+const TS_RAW_TOKENS:&[&str] = &["process.env"];
+
+/// Directory names never descended into while scanning source roots for the
+/// per-area raw-read baseline.
+const RAW_IGNORE_DIRS:&[&str] = &[
+	"node_modules",
+	"Target",
+	"target",
+	"Generated",
+	"generated",
+	"Documentation",
+	"Test",
+	"tests",
+	"dist",
+	"Fixtures",
+	"vendor",
+	"Harness",
+	"TestHarness",
+	".git",
+];
+
 /// Whether `Key` is a build/profile key whose runtime read must be baked or
 /// allowlisted.
 pub fn Is_Build_Key(Key:&str) -> bool {
@@ -842,6 +946,141 @@ fn Find(Haystack:&[u8], Needle:&[u8]) -> Option<usize> {
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }
 
+/// Result of the per-area all-raw-read baseline scan.
+pub struct Raw_Read_Report {
+	/// Source files scanned under `Substrate` and `Element`.
+	pub Scanned:usize,
+
+	/// New raw-read hits beyond the recorded per-area baseline, each already
+	/// carrying the file, line, token and migration guidance.
+	pub New_Hits:Vec<String>,
+
+	/// Areas whose actual count is below the recorded baseline as
+	/// `(Area, Actual, Expected)`.
+	pub Below:Vec<(String, usize, usize)>,
+
+	/// Raw reads remaining in ratcheted areas.
+	pub Total:usize,
+
+	/// Areas that still have at least one raw read.
+	pub Active:usize,
+}
+
+/// Scan every first-party Rust/TypeScript source for raw environment reads and
+/// compare per-area counts against `BASELINE`.
+pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
+	let Walk_Options = Walk_Options {
+		Extensions:Some(&[".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs"]),
+
+		Ignore_Dirs:RAW_IGNORE_DIRS,
+
+		Ignore_File:None,
+
+		Max_Bytes:None,
+	};
+
+	let mut Counts:std::collections::BTreeMap<String, usize> =
+		std::collections::BTreeMap::new();
+
+	let mut Hits_By_Area:std::collections::BTreeMap<String, Vec<String>> =
+		std::collections::BTreeMap::new();
+
+	let mut Scanned:usize = 0;
+
+	for Base in ["Substrate", "Element"] {
+		for File in Walk(&Root.join(Base), &Walk_Options) {
+			let Relative = Relative_To(Root, &File);
+
+			if OWNER_FILES.contains(&Relative.as_str()) {
+				continue;
+			}
+
+			let Text = match std::fs::read_to_string(&File) {
+				Ok(Text) => Text,
+
+				Err(_) => continue,
+			};
+
+			Scanned += 1;
+
+			let Hits = Hosted::Boundary::Scan::Fn(&Text, {
+				let Eliminated:&[&str] = if File
+					.extension()
+					.and_then(|Each| Each.to_str())
+					.unwrap_or("")
+					== "rs"
+				{
+					RUST_RAW_TOKENS
+				} else {
+					TS_RAW_TOKENS
+				};
+
+				Eliminated
+			});
+
+			if Hits.is_empty() {
+				continue;
+			}
+
+			let Area =
+				Relative.split('/').take(2).collect::<Vec<_>>().join("/");
+
+			*Counts.entry(Area.clone()).or_insert(0) += Hits.len();
+
+			let Bucket = Hits_By_Area.entry(Area).or_default();
+
+			for Hit in Hits {
+				Bucket.push(format!(
+					"{Relative}:{}: raw `{}`",
+					Hit.Line, Hit.Token
+				));
+			}
+		}
+	}
+
+	let mut New_Hits:Vec<String> = Vec::new();
+
+	for (Area, Hits) in &Hits_By_Area {
+		let Recorded = BASELINE
+			.iter()
+			.find(|(Name, ..)| *Name == Area.as_str())
+			.map(|(_, Count, _)| *Count)
+			.unwrap_or(0);
+
+		if Hits.len() <= Recorded {
+			continue;
+		}
+
+		for Hit in Hits.iter().skip(Recorded) {
+			New_Hits.push(format!(
+				"{Hit}: raw environment read outside Hosted::Environment::Read; use the generated Hosted::Environment::Typed accessor or the generated TypeScript EnvironmentRegistry accessor (or lower an existing ratchet only after migrating it)"
+			));
+		}
+	}
+
+	let mut Total:usize = 0;
+
+	let mut Active:usize = 0;
+
+	let mut Below:Vec<(String, usize, usize)> = Vec::new();
+
+	for (Area, Expected, _) in BASELINE {
+		let Actual = Counts.get(*Area).copied().unwrap_or(0);
+
+		Total += Actual;
+
+		if Actual > 0 {
+			Active += 1;
+		}
+
+		if Actual < *Expected {
+			Below.push(((*Area).to_string(), Actual, *Expected));
+		}
+	}
+
+	Raw_Read_Report { Scanned, New_Hits, Below, Total, Active }
+}
+
 #[cfg(test)]
 mod Test {
 	use super::{ALLOW, Check, Is_Build_Key};
@@ -962,4 +1201,47 @@ mod Test {
 			);
 		}
 	}
+
+	/// Synthetic negative control for the per-area baseline: a raw read in an
+	/// area without a recorded baseline is a new hit; a zero-read area is
+	/// reported below its recorded baseline.
+	#[test]
+	fn area_baseline_flags_new_raw_reads_and_below_baseline_areas() {
+		let Root = std::env::temp_dir().join(format!(
+			"land-raw-read-area-baseline-{}",
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		let Source = Root.join("Element/NewArea/Source/Sample.ts");
+
+		std::fs::create_dir_all(Source.parent().unwrap()).unwrap();
+
+		std::fs::write(&Source, "export const Read = process.env.LAND_NEW;\n")
+			.unwrap();
+
+		let Report = super::Raw_Read_Scan(&Root);
+
+		assert!(
+			Report.New_Hits.iter().any(|Each| {
+				Each.contains("Element/NewArea/Source/Sample.ts:1")
+					&& Each.contains("process.env")
+			}),
+			"{:?}",
+			Report.New_Hits
+		);
+
+		assert!(
+			Report.Below.iter().any(|(Area, Actual, Expected)| {
+				Area == "Element/Cocoon" && *Actual == 0 && *Expected == 36
+			}),
+			"{:?}",
+			Report.Below
+		);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
 }
+
+use crate::Validate::Repository::{Relative_To, Walk, Walk_Options};

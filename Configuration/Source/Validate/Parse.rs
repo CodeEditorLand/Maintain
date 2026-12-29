@@ -6,8 +6,8 @@
 //!   through `syn::parse_file`, and TypeScript/JavaScript through the shared
 //!   `Syntactic::TypeScript::Parse::File` OXC boundary. No validator
 //!   pattern-matches raw source text when a parser can answer the question.
-//! - `Extract_Descriptor_Entries`, `Extract_Preset_Rows`, `Extract_Icon_Keys`,
-//!   `Extract_Rust_Define_Table`, `Extract_Generate_Handler`,
+//! - `Extract_Descriptor_Entries`, `Extract_Rust_Define_Table`,
+//!   `Extract_Generate_Handler`,
 //!   `Extract_String_Array`, `Extract_Language_Arms` read Rust AST nodes.
 //! - `Extract_Define_Table`, `Extract_Import_Meta_Env`, `Extract_Process_Env`,
 //!   `Extract_Land_Tiers_Reads`, `Extract_Runtime_Ts_Hits`,
@@ -148,25 +148,6 @@ pub struct Descriptor {
 	pub Features:Vec<String>,
 }
 
-/// One named route preset row.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Preset_Row {
-	/// Shell dimension.
-	pub Shell:String,
-
-	/// Workbench dimension.
-	pub Workbench:String,
-
-	/// Extension-host dimension.
-	pub Extension_Host:String,
-
-	/// Transport dimension.
-	pub Transport:String,
-
-	/// Preset compile set.
-	pub Preset_Compile:String,
-}
-
 /// One entry of a `generate_handler![...]` command list.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Generate_Entry {
@@ -186,22 +167,6 @@ pub struct Generate_Handler {
 
 	/// 1-based line of the `generate_handler` macro.
 	pub Start_Line:usize,
-}
-
-/// One generated Cargo alias value.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Alias {
-	/// Profile TOML path.
-	pub Config:String,
-
-	/// `build` or `check`.
-	pub Verb:String,
-
-	/// Cargo package the alias targets (`Mountain` or `Rest`).
-	pub Package:String,
-
-	/// Features after `--features`.
-	pub Features:Vec<String>,
 }
 
 /// How an `import.meta.env` access was spelled.
@@ -376,56 +341,6 @@ pub fn Split_Csv(Value:&str) -> Vec<String> {
 		.filter(|Each| !Each.is_empty())
 		.map(str::to_string)
 		.collect()
-}
-
-/// Parse one generated Cargo alias value, e.g.
-/// `--config <path> build -p Mountain|Rest --features A,B`.
-pub fn Parse_Alias(Value:&str) -> Option<Alias> {
-	let Tokens:Vec<&str> = Value.split_whitespace().collect();
-
-	if Tokens.len() < 5
-		|| Tokens[0] != "--config"
-		|| Tokens[3] != "-p"
-		|| !matches!(Tokens[4], "Mountain" | "Rest")
-	{
-		return None;
-	}
-
-	let Verb = Tokens[2];
-
-	if Verb != "build" && Verb != "check" {
-		return None;
-	}
-
-	let mut Features:Vec<String> = Vec::new();
-
-	if Tokens.len() == 5 {
-		// No `--features` clause.
-	} else if Tokens.len() == 7 && Tokens[5] == "--features" {
-		let Raw = Tokens[6];
-
-		if Raw.is_empty()
-			|| !Raw.bytes().all(|Byte| {
-				Byte.is_ascii_alphanumeric() || Byte == b'_' || Byte == b','
-			}) {
-			return None;
-		}
-
-		Features = Raw
-			.split(',')
-			.filter(|Each| !Each.is_empty())
-			.map(str::to_string)
-			.collect();
-	} else {
-		return None;
-	}
-
-	Some(Alias {
-		Config:Tokens[1].to_string(),
-		Verb:Verb.to_string(),
-		Package:Tokens[4].to_string(),
-		Features,
-	})
 }
 
 // ---------------------------------------------------------------------------
@@ -979,127 +894,6 @@ pub fn Extract_Descriptor_Entries(
 	}
 
 	Ok(Entries)
-}
-
-/// Parse the named route presets from `Presets.rs` into name → row.
-pub fn Extract_Preset_Rows(
-	Source:&str,
-) -> Result<BTreeMap<String, Preset_Row>, String> {
-	let File = syn::parse_file(Source)
-		.map_err(|Error| format!("Presets.rs: {Error}"))?;
-
-	let mut Rows:BTreeMap<String, Preset_Row> = BTreeMap::new();
-
-	for Item in &File.items {
-		let syn::Item::Const(Value) = Item else {
-			continue;
-		};
-
-		if Value.ident != "Const" {
-			continue;
-		}
-
-		let syn::Expr::Array(Array) = Unwrap_Reference(&Value.expr) else {
-			continue;
-		};
-
-		for Each in &Array.elems {
-			let syn::Expr::Tuple(Tuple) = Each else {
-				continue;
-			};
-
-			let mut Texts:Vec<String> = Vec::new();
-
-			for Field in &Tuple.elems {
-				let Some(Text) = Str_Lit(Field) else {
-					Texts.clear();
-
-					break;
-				};
-
-				Texts.push(Text);
-			}
-
-			if let [
-				Name,
-				Shell,
-				Workbench,
-				Extension_Host,
-				Transport,
-				Preset_Compile,
-			] = Texts.as_slice()
-			{
-				Rows.insert(
-					Name.clone(),
-					Preset_Row {
-						Shell:Shell.clone(),
-						Workbench:Workbench.clone(),
-						Extension_Host:Extension_Host.clone(),
-						Transport:Transport.clone(),
-						Preset_Compile:Preset_Compile.clone(),
-					},
-				);
-			}
-		}
-	}
-
-	Ok(Rows)
-}
-
-struct Icon_Keys_Visitor {
-	Keys:BTreeSet<String>,
-}
-
-impl<'ast> syn::visit::Visit<'ast> for Icon_Keys_Visitor {
-	fn visit_expr_method_call(&mut self, Node:&'ast syn::ExprMethodCall) {
-		if Node.method == "eq_ignore_ascii_case" {
-			if let Some(syn::Expr::Lit(Literal)) = Node.args.first() {
-				if let syn::Lit::Str(Text) = &Literal.lit {
-					self.Keys.insert(Text.value().to_ascii_lowercase());
-				}
-			}
-		}
-
-		syn::visit::visit_expr_method_call(self, Node);
-	}
-}
-
-/// Parse the stable icon variant keys from Maintain's `Icon/Variant.rs`.
-pub fn Extract_Icon_Keys(Source:&str) -> Result<BTreeSet<String>, String> {
-	let File = syn::parse_file(Source)
-		.map_err(|Error| format!("Icon/Variant.rs: {Error}"))?;
-
-	let mut Visitor = Icon_Keys_Visitor { Keys:BTreeSet::new() };
-
-	for Item in &File.items {
-		match Item {
-			syn::Item::Impl(Implementation) => {
-				for Each in &Implementation.items {
-					if let syn::ImplItem::Fn(Function) = Each {
-						if Function.sig.ident == "From_Key" {
-							syn::visit::Visit::visit_block(
-								&mut Visitor,
-								&Function.block,
-							);
-						}
-					}
-				}
-			},
-
-			syn::Item::Fn(Function) => {
-				if Function.sig.ident == "From_Key" {
-					syn::visit::Visit::visit_block(
-						&mut Visitor,
-						&Function.block,
-					);
-				}
-			},
-
-			_ => {},
-		}
-	}
-
-	Ok(Visitor.Keys)
 }
 
 /// Read `Build::Define::Table` rows from Common's `Table.rs` through the

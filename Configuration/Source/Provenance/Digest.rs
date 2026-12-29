@@ -13,6 +13,13 @@
 //!   one ledger input/output. Inputs are `File`, `Directory`, `Glob`, `Missing`
 //!   or `Symbolic`; outputs are `File`, `Directory`, `Section`, `Missing` and
 //!   carry their `CheckedIn`/`BuildOnly` policy.
+//! - `Input_With` / `Output_With` and `Fresh_Certificate_With` /
+//!   `Resolve_Certificate_Row_With` accept one caller-owned
+//!   `Store::Derived::Read::Snapshot` so an operation verifies every derived
+//!   section through one read transaction; `Declared_Inputs_Digest`,
+//!   `Declared_Outputs`, `Declared_Outputs_Current`, `Fresh_Certificate` and
+//!   `Resolve_Certificate_Row` open one snapshot per call when a derived
+//!   section is named.
 //! - `Clean(Declared)`: the canonical declared-input path: trimmed, with a
 //!   trailing ` (annotation)` description removed. Both `Input` (which records
 //!   the cleaned path in the manifest) and `Provenance::Check` (which compares
@@ -58,10 +65,28 @@ pub fn Fresh_Certificate(
 
 	Root:&Path,
 ) -> Vec<Hosted::Certificate::Problem> {
+	let Snapshot = match Certificate_Uses_Derived(Certificate) {
+		true => Open_Derived_Snapshot(Root),
+
+		false => None,
+	};
+
+	Fresh_Certificate_With(Certificate, Root, Snapshot.as_ref())
+}
+
+/// Freshness verification with one caller-owned derived read snapshot shared
+/// by every certificate row resolved in the operation.
+pub fn Fresh_Certificate_With(
+	Certificate:&Hosted::Derivation::Certificate,
+
+	Root:&Path,
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+) -> Vec<Hosted::Certificate::Problem> {
 	Hosted::Certificate::Fresh_With(
 		Certificate,
 		Root,
-		Resolve_Certificate_Row(Certificate, Root),
+		Resolve_Certificate_Row_With(Certificate, Root, Snapshot),
 	)
 }
 
@@ -84,32 +109,107 @@ pub fn Resolve_Certificate_Row(
 ) -> Option<Result<(String, u64), String>>
 + Sync
 + 'static {
-	let Digests = match Certificate.Domain
-		== crate::KnowledgeDCE::Contract::Domain_ID
+	let Snapshot = match Certificate_Uses_Derived(Certificate) {
+		true => Open_Derived_Snapshot(Root),
+
+		false => None,
+	};
+
+	let Digests = Certificate_Digests(Certificate, Root);
+
+	let Root = Root.to_path_buf();
+
+	move |Row, _| {
+		Resolve_Certificate_Digest(Row, &Digests, &Root, Snapshot.as_ref())
+	}
+}
+
+/// The owning generator's digest resolver over a caller-owned derived read
+/// snapshot shared by every row resolved in the operation.
+pub fn Resolve_Certificate_Row_With<'a>(
+	Certificate:&Hosted::Derivation::Certificate,
+
+	Root:&'a Path,
+
+	Snapshot:Option<&'a Store::Derived::Read::Snapshot::Type>,
+) -> impl Fn(
+	&Hosted::Certificate::DigestRow,
+
+	&Path,
+) -> Option<Result<(String, u64), String>>
+ + Sync
+ + 'a {
+	let Digests = Certificate_Digests(Certificate, Root);
+
+	move |Row, _| Resolve_Certificate_Digest(Row, &Digests, Root, Snapshot)
+}
+
+fn Certificate_Digests(
+	Certificate:&Hosted::Derivation::Certificate,
+
+	Root:&Path,
+) -> Option<std::collections::BTreeMap<String, String>> {
+	match Certificate.Domain == crate::KnowledgeDCE::Contract::Domain_ID
 		&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob")
 	{
 		true => crate::KnowledgeDCE::Ingest::Digests_Only(Root).ok(),
 
 		false => None,
-	};
+	}
+}
 
-	let Root = Root.to_path_buf();
+fn Certificate_Uses_Derived(
+	Certificate:&Hosted::Derivation::Certificate,
+) -> bool {
+	Certificate
+		.Inputs
+		.iter()
+		.chain(Certificate.Outputs.iter())
+		.any(|Row| Derived_Section_Path(&Row.Path))
+}
 
-	move |Row, _| {
-		if Row.Kind == "Glob" {
-			return Digests
-				.as_ref()?
-				.get(&Row.Path)
-				.map(|SHA| Ok((SHA.clone(), 0)));
+fn Resolve_Certificate_Digest(
+	Row:&Hosted::Certificate::DigestRow,
+
+	Digests:&Option<std::collections::BTreeMap<String, String>>,
+
+	Root:&Path,
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+) -> Option<Result<(String, u64), String>> {
+	if Row.Kind == "Glob" {
+		return Digests
+			.as_ref()?
+			.get(&Row.Path)
+			.map(|SHA| Ok((SHA.clone(), 0)));
+	}
+
+	if Row.Kind == "File" || Row.Kind == "Section" {
+		if let Some(Value) = Section_Digest(Root, &Row.Path, Snapshot) {
+			return Some(Value);
 		}
+	}
 
-		if Row.Kind == "File" || Row.Kind == "Section" {
-			if let Some(Value) = Section_Digest(&Root, &Row.Path) {
-				return Some(Value);
-			}
-		}
+	None
+}
 
-		None
+/// Whether a declared path names a `Target/Knowledge.redb#Derived<Kind>`
+/// section.
+pub(super) fn Derived_Section_Path(Path:&str) -> bool {
+	Clean(Path).starts_with("Target/Knowledge.redb#Derived")
+}
+
+/// Open one derived read snapshot when the store file exists; `None` when it
+/// is absent or cannot be opened so callers keep the per-kind error path.
+pub(super) fn Open_Derived_Snapshot(
+	Root:&Path,
+) -> Option<Store::Derived::Read::Snapshot::Type> {
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	match Store.is_file() {
+		true => Store::Derived::Read::Snapshot::Fn(&Store).ok(),
+
+		false => None,
 	}
 }
 
@@ -122,6 +222,8 @@ fn Section_Digest(
 	Root:&Path,
 
 	Path:&str,
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
 ) -> Option<Result<(String, u64), String>> {
 	let Section = Path.strip_prefix("Target/Knowledge.redb#")?;
 
@@ -155,7 +257,13 @@ fn Section_Digest(
 				return None;
 			};
 
-			let Rows = match Store::Derived::Read::Fn(&Store, Kind) {
+			let Rows = match Snapshot {
+				Some(Snapshot) => Snapshot.Read(Kind),
+
+				None => Store::Derived::Read::Fn(&Store, Kind),
+			};
+
+			let Rows = match Rows {
 				Ok(Rows) => Rows,
 
 				Err(Why) => return Some(Err(Why)),
@@ -276,6 +384,18 @@ pub(super) fn Clean(Declared:&str) -> &str {
 
 /// Classify and digest one declared input.
 pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
+	Input_With(Root, Declared, None)
+}
+
+/// Classify and digest one declared input, reading derived sections from one
+/// caller-owned snapshot when present.
+pub fn Input_With(
+	Root:&Path,
+
+	Declared:&str,
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+) -> super::Model::Digest_Row::Struct {
 	let Path = Clean(Declared);
 
 	let Has_Glob = Path.contains('*') || Path.contains('?');
@@ -288,7 +408,7 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 	}
 
 	if Path.starts_with("Target/Knowledge.redb#") {
-		if let Some(Ok((SHA, Bytes))) = Section_Digest(Root, Path) {
+		if let Some(Ok((SHA, Bytes))) = Section_Digest(Root, Path, Snapshot) {
 			return super::Model::Digest_Row::Struct {
 				Path:Path.to_string(),
 
@@ -362,6 +482,18 @@ pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 
 /// Classify and digest one declared output.
 pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
+	Output_With(Root, Declared, None)
+}
+
+/// Classify and digest one declared output, reading derived sections from one
+/// caller-owned snapshot when present.
+pub fn Output_With(
+	Root:&Path,
+
+	Declared:&str,
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+) -> super::Model::Digest_Row::Struct {
 	let (Path, Section) = match Declared.split_once('#') {
 		Some((Path, _)) => (Path, true),
 
@@ -378,7 +510,7 @@ pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 
 	let (Kind, SHA, Bytes) =
 		if Section && Path == "Target/Knowledge.redb" {
-			match Section_Digest(Root, Declared) {
+			match Section_Digest(Root, Declared, Snapshot) {
 				Some(Ok((SHA, Bytes))) => ("Section", SHA, Bytes),
 
 				_ => ("Missing", String::new(), 0),
@@ -429,10 +561,19 @@ pub fn Output(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 /// This is the input identity a stage cache records for a generator or
 /// derivation whose inputs are declared in the typed registry ledger.
 pub fn Declared_Inputs_Digest(Root:&Path, Declared:&[&str]) -> String {
+	let Snapshot = match Declared
+		.iter()
+		.any(|Each| Derived_Section_Path(Each))
+	{
+		true => Open_Derived_Snapshot(Root),
+
+		false => None,
+	};
+
 	let Parts:Vec<String> = Declared
 		.iter()
 		.map(|Each| {
-			let Row = Input(Root, Each);
+			let Row = Input_With(Root, Each, Snapshot.as_ref());
 
 			format!("{}\t{}\t{}\t{}", Row.Path, Row.Kind, Row.SHA256, Row.Bytes)
 		})
@@ -450,10 +591,19 @@ pub fn Declared_Outputs(
 
 	Declared:&[&str],
 ) -> Vec<Hosted::Stage::Cache::Output> {
+	let Snapshot = match Declared
+		.iter()
+		.any(|Each| Derived_Section_Path(Each))
+	{
+		true => Open_Derived_Snapshot(Root),
+
+		false => None,
+	};
+
 	Declared
 		.iter()
 		.filter_map(|Each| {
-			let Row = Output(Root, Each);
+			let Row = Output_With(Root, Each, Snapshot.as_ref());
 
 			match Row.Kind.as_str() {
 				"Missing" => None,
@@ -477,10 +627,17 @@ pub fn Declared_Outputs_Current(
 
 	Outputs:&[Hosted::Stage::Cache::Output],
 ) -> Hosted::Stage::Cache::Output_State {
+	let Snapshot = match Outputs.iter().any(|Each| Derived_Section_Path(&Each.At))
+	{
+		true => Open_Derived_Snapshot(Root),
+
+		false => None,
+	};
+
 	let mut State = Hosted::Stage::Cache::Output_State::Current;
 
 	for Each in Outputs {
-		let Row = Output(Root, &Each.At);
+		let Row = Output_With(Root, &Each.At, Snapshot.as_ref());
 
 		if Row.Kind == "Missing" {
 			return Hosted::Stage::Cache::Output_State::Missing;

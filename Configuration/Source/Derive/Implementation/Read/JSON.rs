@@ -3,15 +3,64 @@
 //! ## Contract
 //!
 //! - `Fn`: the legacy logical keys under `Element/Rest/Generated/Fact/`
-//!   (`schemas`, `surfaces`, `proxies`, `services`, `channels`, `events`) are
-//!   derivation identifiers, not files: each resolves to its typed `Store`
-//!   family rows in `Target/Knowledge.redb` through `JSON_Rows`. Any other
-//!   repository-relative path is read as a JSON array file.
+//!   (`schemas`, `surfaces`, `proxies`, `services`, `channels`, `events`,
+//!   `commands`) are derivation identifiers, not files: each resolves to its
+//!   typed `Store` family rows in `Target/Knowledge.redb` through `Family` and
+//!   the family's `JSON_Rows`. Any other repository-relative path is read as a
+//!   JSON array file.
+//! - `Digest`: the canonical row digest of every requested logical Rest fact
+//!   key, read from one `Store::Foundation::Family::Snapshot` over the same
+//!   family resolved by `Family`. Unknown keys are skipped.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Derive::Implementation::Read`; the parent module owns the
 //!   shared contract.
+
+type Rows_Reader = fn(&Path) -> Result<Vec<serde_json::Value>, String>;
+
+/// Resolve one legacy logical Rest fact key to its typed Store family name and
+/// row reader.
+fn Family(Relative:&str) -> Option<(&'static str, Rows_Reader)> {
+	match Relative {
+		"Element/Rest/Generated/Fact/schemas.json" => Some((
+			Store::Contract::Schema::Descriptor().Name,
+			Store::Contract::Schema::JSON_Rows as Rows_Reader,
+		)),
+
+		"Element/Rest/Generated/Fact/surfaces.json" => Some((
+			Store::Inventory::Surface::Descriptor().Name,
+			Store::Inventory::Surface::JSON_Rows as Rows_Reader,
+		)),
+
+		"Element/Rest/Generated/Fact/proxies.json" => Some((
+			Store::Contract::Proxy::Descriptor().Name,
+			Store::Contract::Proxy::JSON_Rows as Rows_Reader,
+		)),
+
+		"Element/Rest/Generated/Fact/services.json" => Some((
+			Store::Contract::Service::Descriptor().Name,
+			Store::Contract::Service::JSON_Rows as Rows_Reader,
+		)),
+
+		"Element/Rest/Generated/Fact/channels.json" => Some((
+			Store::Contract::Channel::Descriptor().Name,
+			Store::Contract::Channel::JSON_Rows as Rows_Reader,
+		)),
+
+		"Element/Rest/Generated/Fact/events.json" => Some((
+			Store::Lifecycle::Event::Descriptor().Name,
+			Store::Lifecycle::Event::JSON_Rows as Rows_Reader,
+		)),
+
+		"Element/Rest/Generated/Fact/commands.json" => Some((
+			Store::Contract::Command::Descriptor().Name,
+			Store::Contract::Command::JSON_Rows as Rows_Reader,
+		)),
+
+		_ => None,
+	}
+}
 
 /// Resolve one legacy logical Rest fact key to typed redb rows, or read one
 /// JSON array file for any other repository-relative path.
@@ -22,51 +71,48 @@ pub(crate) fn Fn<T:serde::de::DeserializeOwned>(
 ) -> Result<Vec<T>, String> {
 	let Store = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	if let Some(Table) = {
-		let Eliminated:Option<Result<Vec<serde_json::Value>, String>> =
-			match Relative {
-				"Element/Rest/Generated/Fact/schemas.json" => {
-					Some(Store::Contract::Schema::JSON_Rows(&Store))
-				},
+	if let Some((_, Rows)) = Family(Relative) {
+		let Table = Rows(&Store)
+			.map_err(|Why| format!("implementation: {Relative}: {Why}"))?;
 
-				"Element/Rest/Generated/Fact/surfaces.json" => {
-					Some(Store::Inventory::Surface::JSON_Rows(&Store))
-				},
-
-				"Element/Rest/Generated/Fact/proxies.json" => {
-					Some(Store::Contract::Proxy::JSON_Rows(&Store))
-				},
-
-				"Element/Rest/Generated/Fact/services.json" => {
-					Some(Store::Contract::Service::JSON_Rows(&Store))
-				},
-
-				"Element/Rest/Generated/Fact/channels.json" => {
-					Some(Store::Contract::Channel::JSON_Rows(&Store))
-				},
-
-				"Element/Rest/Generated/Fact/events.json" => {
-					Some(Store::Lifecycle::Event::JSON_Rows(&Store))
-				},
-
-				_ => None,
-			};
-
-		Eliminated
-	} {
 		return serde_json::from_str(
-			&serde_json::to_string(
-				&Table.map_err(|Why| {
-					format!("implementation: {Relative}: {Why}")
-				})?,
-			)
-			.map_err(|Why| format!("implementation: {Relative}: {Why}"))?,
+			&serde_json::to_string(&Table)
+				.map_err(|Why| format!("implementation: {Relative}: {Why}"))?,
 		)
 		.map_err(|Why| format!("implementation: {Relative}: {Why}"));
 	}
 
 	serde_json::from_str(&Read(LandRoot, Relative)?)
 		.map_err(|Why| format!("implementation: {Relative}: {Why}"))
+}
+
+/// Canonical row digests of the legacy logical Rest fact keys in `Keys`,
+/// resolved to their typed Store family tables through one family snapshot.
+pub(crate) fn Digest(
+	LandRoot:&Path,
+
+	Keys:&[&str],
+) -> Result<Vec<(String, String)>, String> {
+	let Store = LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Snapshot = Store::Foundation::Family::Snapshot::Fn(&Store)
+		.map_err(|Why| format!("implementation: Rest fact store: {Why}"))?;
+
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	for Key in Keys {
+		let Some((Family_Name, _)) = Family(*Key) else {
+			continue;
+		};
+
+		let Digest = Snapshot
+			.Digest(Family_Name)
+			.map_err(|Why| format!("implementation: {Key}: {Why}"))?;
+
+		Out.push(((*Key).to_string(), Digest));
+	}
+
+	Ok(Out)
 }
 
 use std::{

@@ -6,11 +6,12 @@
 //!   reads every published artefact, or only one Element's, through
 //!   `Store::Runtime::Ask::Fn` and `Store::Inventory::Query::Artefact::All`.
 //! - `One::Fn(Store, Element, Kind) -> Result<Record::Artefact::Type, String>`:
-//!   returns one artefact by element and kind, or an error naming the missing
-//!   pair.
+//!   returns one artefact by element and kind through the keyed
+//!   `Store::Runtime::Ask::One::Fn`, or an error naming the missing pair.
 //! - `MUST` read only; neither function writes to the store.
 //! - Refuses an absent or unreadable store and a malformed record (mechanism:
-//!   `Result<_, String>` from `Store::Runtime::Ask::Fn` or the query).
+//!   `Result<_, String>` from `Store::Runtime::Ask::Fn`,
+//!   `Store::Runtime::Ask::One::Fn`, or the query).
 //! - Refuses a missing `Element`/`Kind` pair in `One::Fn` (mechanism:
 //!   `Result<_, String>`).
 //!

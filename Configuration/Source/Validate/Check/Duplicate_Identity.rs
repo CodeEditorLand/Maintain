@@ -13,8 +13,9 @@
 //!     ownership `Family` and one row per `DomPrefix`;
 //!   - `Element/Sky/Source/Function/Generated/SkyChannels.ts`: one row per
 //!     channel `Name`;
-//!   - `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts`: one row per
-//!     `Key`, `Channel`, `SkyEvent` and `Relay` in every `Sky*Channels` table;
+//!   - `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters/*.ts`: one row
+//!     per `Key`, `Channel`, `SkyEvent` and `Relay` in every `Sky*Channels`
+//!     table across the split family modules;
 //!   - `Element/Wind/Source/IPC/Channel.ts` and
 //!     `Element/Wind/Source/IPC/SkyEvent.ts`: one row per canonical key and one
 //!     row per wire value;
@@ -156,82 +157,113 @@ fn Check_Table(
 	}
 }
 
-/// Check every `Sky*Channels` table in the generated Sky bridge adapters.
+/// Check every `Sky*Channels` table in the generated Sky bridge adapter family modules.
 fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
-	let Path = "Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts";
+	let Directory = "Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters";
 
-	let Text = match std::fs::read_to_string(Root.join(Path)) {
-		Ok(Text) => Text,
+	let Entries = match std::fs::read_dir(Root.join(Directory)) {
+		Ok(Entries) => Entries,
 
 		Err(Error) => {
-			Out.Error("sky-bridge-channels", &format!("{Path}: {Error}"));
+			Out.Error("sky-bridge-channels", &format!("{Directory}: {Error}"));
 
 			return;
 		},
 	};
 
-	let Lines:Vec<&str> = Text.lines().collect();
+	let mut Paths:Vec<std::path::PathBuf> = Entries
+		.filter_map(|Each| Each.ok())
+		.map(|Each| Each.path())
+		.filter(|Each| {
+			Each.extension().and_then(|Ext| Ext.to_str()) == Some("ts")
+		})
+		.collect();
 
-	let mut Index = 0usize;
+	Paths.sort();
 
 	let mut Arrays = 0usize;
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	while Index < Lines.len() {
-		let Line = Lines[Index].trim_start();
+	for File in Paths {
+		let Path = File
+			.strip_prefix(Root)
+			.unwrap_or(&File)
+			.display()
+			.to_string()
+			.replace('\\', "/");
 
-		if Line.starts_with("export const ")
-			&& Line.contains("Channels: readonly SkyBridgeChannelRow[] = [")
-		{
-			let Name = Line["export const ".len()..]
-				.split(':')
-				.next()
-				.unwrap_or("Channels")
-				.trim();
+		let Text = match std::fs::read_to_string(&File) {
+			Ok(Text) => Text,
 
-			let mut Body = String::new();
+			Err(Error) => {
+				Out.Error("sky-bridge-channels", &format!("{Path}: {Error}"));
 
-			Index += 1;
+				continue;
+			},
+		};
 
-			while Index < Lines.len() {
-				if Lines[Index].trim_start().starts_with(']') {
-					break;
-				}
+		let Lines:Vec<&str> = Text.lines().collect();
 
-				Body.push_str(Lines[Index]);
+		let mut Index = 0usize;
 
-				Body.push('\n');
+		while Index < Lines.len() {
+			let Line = Lines[Index].trim_start();
+
+			if Line.starts_with("export const ")
+				&& Line.contains(
+					"Channels: readonly SkyBridgeChannelRow[] = [",
+				)
+			{
+				let Name = Line["export const ".len()..]
+					.split(':')
+					.next()
+					.unwrap_or("Channels")
+					.trim();
+
+				let mut Body = String::new();
 
 				Index += 1;
-			}
 
-			Arrays += 1;
+				while Index < Lines.len() {
+					if Lines[Index].trim_start().starts_with(']') {
+						break;
+					}
 
-			for Field in ["Key", "Channel", "SkyEvent", "Relay"] {
-				let Values = Field_Values(&Body, Field);
+					Body.push_str(Lines[Index]);
 
-				for Duplicate in Find_Duplicates(&Values) {
-					Problems.push(format!(
-						"{Path}: duplicate {Field} `{Duplicate}` in `{Name}`"
-					));
+					Body.push('\n');
+
+					Index += 1;
+				}
+
+				Arrays += 1;
+
+				for Field in ["Key", "Channel", "SkyEvent", "Relay"] {
+					let Values = Field_Values(&Body, Field);
+
+					for Duplicate in Find_Duplicates(&Values) {
+						Problems.push(format!(
+							"{Path}: duplicate {Field} `{Duplicate}` in `{Name}`"
+						));
+					}
 				}
 			}
-		}
 
-		Index += 1;
+			Index += 1;
+		}
 	}
 
 	if Arrays == 0 {
 		Out.Error(
 			"sky-bridge-channels",
-			&format!("{Path}: no channel tables found"),
+			&format!("{Directory}: no channel tables found"),
 		);
 	} else if Problems.is_empty() {
 		Out.Pass(
 			"sky-bridge-channels",
 			&format!(
-				"{Path}: {Arrays} channel table(s) carry unique identities"
+				"{Directory}: {Arrays} channel table(s) carry unique identities"
 			),
 		);
 	} else {
@@ -240,7 +272,6 @@ fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 }
-
 /// Check one generated Wind object mirror's keys and wire values.
 fn Check_Object_Rows(
 	Root:&std::path::Path,

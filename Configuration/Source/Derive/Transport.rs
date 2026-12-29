@@ -16,8 +16,9 @@
 //!     `services`/`events` rows giving each classified channel its service and
 //!     event count, and the `surfaces`/`commands` rows classified as inventory
 //!     facts;
-//!   - `Generated/ReverseRoutes.ts` through `Extract::Entry::Reverse::Fn` (688
-//!     rows: 347 notifications and 341 requests over 684 keys);
+//!   - the typed `Derive::Reverse::Fn::Fn` rows through
+//!     `Extract::Entry::Reverse::Fn` (the same derivation that renders
+//!     `Generated/ReverseRoutes.ts`);
 //!   - `Generated/Water/RPC.rs` through `Extract::Entry::WaterRPC::Fn` (172
 //!     handlers, 1037 methods, 565 dispatch rows, 3 gaps),
 //!     `Generated/Water/Route.rs` through `Extract::Entry::WaterRoute::Fn`

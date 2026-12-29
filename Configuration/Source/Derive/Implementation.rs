@@ -13,12 +13,31 @@
 //!   verification record.
 //! - `Rows::Fn(&Ledger) -> Vec<Store::Derived::Row::Type>`: project every
 //!   ledger section into typed `Derived::ImplementationState` rows.
+//! - `Rows::Publish(LandRoot, InFlight) -> Result<usize, String>`: the
+//!   `Maintain.Implementation` stage. It derives one declared input identity
+//!   (`Declared::Identity`) from the single declared input list
+//!   (`Declared::All`, also used by `Derive::Fn` for its `Sources` and reads),
+//!   probes `Hosted::Stage::Cache` with
+//!   `Provenance::Digest::Declared_Outputs_Current` on
+//!   `Target/Knowledge.redb#DerivedImplementationState`, and skips the
+//!   derivation scan when the identity matches and the recorded output is
+//!   current (stage telemetry `Hit`/`Current`/`Changed:false`, `Ok(0)`). A
+//!   cold, input-changed, generator-changed, configuration-changed or
+//!   output-missing/changed probe runs the derivation and
+//!   `Store::Derived::Replace` as before and records the marker in
+//!   `Hosted::Stage::Cache::Manager_Of(LandRoot)` (no parallel cache).
+//!   The input identity covers every declared file/tree/directory digest, the
+//!   canonical row digest of each logical Rest fact key (`schemas`, `surfaces`,
+//!   `proxies`, `services`, `channels`, `events`, and `commands` read by the
+//!   transport derivation) resolved to its typed Store family through
+//!   `Read::JSON`, the serialized `InFlight` overlay, the registry owner
+//!   version (`ID@Version@Schema`), and the stage configuration digest.
 //! - `Write(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String>`: derive
 //!   the ledger and replace the typed `Derived::ImplementationState` rows in
 //!   `Target/Knowledge.redb`; no JSON artifact is written.
 //! - `MUST` derive every row from an existing table or fact; the ledger holds
-//!   no surface list of its own (mechanism: `Table`, `Claims`, `Wires`,
-//!   `JSONArray`, `JSON`).
+//!   no surface list of its own (mechanism: `Table`, `Claims`, `Wires`, `JSON`,
+//!   `Derive::Reverse::Fn` and `Codegen::Sync::Registry::SkyChannel::Fn`).
 //! - `MUST` merge overrides by surface so one surface has one effective row;
 //!   the override provider wins and the stage records `Authored` (mechanism:
 //!   the `Effective` map insertion order).
@@ -50,6 +69,15 @@
 //!   overlay.
 //! - Rest schemas (105 MB) and the large events/services/channels facts are
 //!   counted, not row-enumerated.
+//! - The stage cache is advisory and keyed by declared input content: a
+//!   changed input row, file, directory or in-flight overlay changes the key
+//!   and forces a fresh derivation; a missing or changed output section also
+//!   forces a fresh derivation and republish. Gate checks always derive fresh
+//!   and never accept a cached result.
+//! - Reverse route rows come from the typed `Derive::Reverse::Fn` owner and
+//!   Sky channel listener rows from the typed
+//!   `Codegen::Sync::Registry::SkyChannel::Fn` owner; the generated
+//!   `ReverseRoutes.ts` and `SkyChannels.ts` text formats are not parsed here.
 //!
 //! Because: the implementation state is a projection of the tables the owners
 //! already generate; duplicating those lists in a monitor would create a
@@ -57,6 +85,9 @@
 
 #[path = "Implementation/Derive.rs"]
 pub mod Derive;
+
+#[path = "Implementation/Declared.rs"]
+pub mod Declared;
 
 #[path = "Implementation/Parse.rs"]
 pub mod Parse;

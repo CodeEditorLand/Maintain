@@ -58,8 +58,6 @@ pub mod Oxc_Facade;
 
 pub mod Port_Channel_Literals;
 
-pub mod Profiles;
-
 pub mod Provenance;
 
 pub mod Readiness_Literals;
