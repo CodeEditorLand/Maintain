@@ -254,6 +254,107 @@ fn Check_Refuses_Producer_Cycle() {
 }
 
 #[test]
+fn Redb_Row_Kind_Outputs_Do_Not_Satisfy_Whole_Store_Inputs() {
+	let Map = Map_Of(
+		vec![
+			Producer_Row(
+				"Maintain.Test.EffectClaims",
+				"Maintain",
+				&["Target/Knowledge.redb"],
+				&[
+					"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+				],
+			),
+			Producer_Row(
+				"Maintain.Test.Implementation",
+				"Maintain",
+				&[
+					"Target/Knowledge.redb",
+					"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+				],
+				&["Target/Knowledge.redb#DerivedImplementationState"],
+			),
+		],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	assert!(
+		!Graph.Findings.iter().any(|Each| Each.Kind == Finding_Cycle),
+		"derived row output must not satisfy a whole-store input: {:?}",
+		Graph.Findings
+	);
+
+	let Order = Graph.Producer_Order();
+
+	let Effect = Order
+		.iter()
+		.position(|Each| Each == "Maintain.Test.EffectClaims")
+		.unwrap();
+
+	let Implementation = Order
+		.iter()
+		.position(|Each| Each == "Maintain.Test.Implementation")
+		.unwrap();
+
+	assert!(Effect < Implementation, "{Order:?}");
+}
+
+#[test]
+fn Redb_Row_Kind_Inputs_Match_Same_Kind_And_Whole_Store_Producers() {
+	let Map = Map_Of(
+		vec![
+			Producer_Row(
+				"Maintain.Test.Facts",
+				"Rest",
+				&["Element/Sky/Public/product.json"],
+				&["Target/Knowledge.redb"],
+			),
+			Producer_Row(
+				"Maintain.Test.Protocol",
+				"Maintain",
+				&["Target/Knowledge.redb#Upstream.VSCodeProtocol"],
+				&["Target/Knowledge.redb#DerivedMainThreadProtocol"],
+			),
+			Producer_Row(
+				"Maintain.Test.Adapters",
+				"Maintain",
+				&[
+					"Target/Knowledge.redb#Upstream.VSCodeProtocol",
+					"Target/Knowledge.redb#DerivedMainThreadProtocol",
+				],
+				&[
+					"Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts",
+				],
+			),
+		],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	assert!(
+		!Graph.Findings.iter().any(|Each| Each.Kind == Finding_Cycle),
+		"row-kind inputs must resolve to their owners: {:?}",
+		Graph.Findings
+	);
+
+	let Order = Graph.Producer_Order();
+
+	let Facts =
+		Order.iter().position(|Each| Each == "Maintain.Test.Facts").unwrap();
+
+	let Protocol =
+		Order.iter().position(|Each| Each == "Maintain.Test.Protocol").unwrap();
+
+	let Adapters =
+		Order.iter().position(|Each| Each == "Maintain.Test.Adapters").unwrap();
+
+	assert!(Facts < Protocol && Protocol < Adapters, "{Order:?}");
+}
+
+#[test]
 fn Check_Refuses_Unowned_Generated_Input() {
 	let Map = Map_Of(
 		vec![Producer_Row(

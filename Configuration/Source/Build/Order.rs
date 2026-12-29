@@ -269,7 +269,7 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 				}
 
 				for Raw_Output in &From.Outputs {
-					if Selector_Matches(&Clean_Output(Raw_Output), &Input) {
+					if Selector_Matches(&Producer_Output(Raw_Output), &Input) {
 						if let Some(Set) = Depends.get_mut(&To.ID) {
 							Set.insert(From.ID.clone());
 						}
@@ -1152,10 +1152,6 @@ fn Normalize_Input(Raw:&str) -> String {
 		}
 	}
 
-	if Text.starts_with("Target/Knowledge.redb#") {
-		return String::from("Target/Knowledge.redb");
-	}
-
 	Text.replace('\\', "/").trim_end_matches('/').to_string()
 }
 
@@ -1165,6 +1161,19 @@ fn Clean_Output(Raw:&str) -> String {
 	Base.trim_end_matches('/').replace('\\', "/")
 }
 
+/// The selector key of one producer output: a store row kind keeps its `#Kind`
+/// suffix so it is distinct from the whole store; every other output keeps the
+/// file path only.
+fn Producer_Output(Raw:&str) -> String {
+	let Trimmed = Raw.trim();
+
+	if Trimmed.starts_with("Target/Knowledge.redb#") {
+		return Trimmed.replace('\\', "/");
+	}
+
+	Clean_Output(Trimmed)
+}
+
 fn Selector_Matches(Output:&str, Input:&str) -> bool {
 	let Output = Output.trim();
 
@@ -1172,6 +1181,33 @@ fn Selector_Matches(Output:&str, Input:&str) -> bool {
 
 	if Output.is_empty() || Input.is_empty() {
 		return false;
+	}
+
+	// Store row-kind granularity: a derived row publisher satisfies only the
+	// same row-kind input, never an unqualified whole-store input; a
+	// whole-store publisher satisfies both the whole store and any row kind.
+	if let Some((Out_File, Out_Kind)) = Output.split_once('#') {
+		if Out_File == "Target/Knowledge.redb" {
+			return match Input.split_once('#') {
+				Some((In_File, In_Kind)) => {
+					In_File == Out_File && In_Kind == Out_Kind
+				},
+
+				None => false,
+			};
+		}
+	}
+
+	if let Some((In_File, In_Kind)) = Input.split_once('#') {
+		if In_File == "Target/Knowledge.redb" {
+			return match Output.split_once('#') {
+				Some((Out_File, Out_Kind)) => {
+					Out_File == In_File && Out_Kind == In_Kind
+				},
+
+				None => Output == In_File,
+			};
+		}
 	}
 
 	if Output == Input {
