@@ -4,8 +4,10 @@
 //!
 //! - `Schema index`: declares `All_Elements_Declare_Boundary`,
 //!   `Element_Boundary_Refuses_All_New_Violations`,
-//!   `Excluded_Elements_Are_Skipped`, `Listed_Elements_Share_Boundary_Coverage`,
-//!   `Maintain_Boundary_Passes`.
+//!   `Element_Declaration_Accepts_Canonical_Plane_Owner_Forms`,
+//!   `Excluded_Elements_Are_Skipped`,
+//!   `Facade_Rule_Allows_Barrels_And_Refuses_Cross_Plane`,
+//!   `Listed_Elements_Share_Boundary_Coverage`, `Maintain_Boundary_Passes`.
 //!
 //! ## Limits
 //!
@@ -17,8 +19,14 @@ pub mod All_Elements_Declare_Boundary;
 #[path = "Boundary/Element_Boundary_Refuses_All_New_Violations.rs"]
 pub mod Element_Boundary_Refuses_All_New_Violations;
 
+#[path = "Boundary/Element_Declaration_Accepts_Canonical_Plane_Owner_Forms.rs"]
+pub mod Element_Declaration_Accepts_Canonical_Plane_Owner_Forms;
+
 #[path = "Boundary/Excluded_Elements_Are_Skipped.rs"]
 pub mod Excluded_Elements_Are_Skipped;
+
+#[path = "Boundary/Facade_Rule_Allows_Barrels_And_Refuses_Cross_Plane.rs"]
+pub mod Facade_Rule_Allows_Barrels_And_Refuses_Cross_Plane;
 
 #[path = "Boundary/Listed_Elements_Share_Boundary_Coverage.rs"]
 pub mod Listed_Elements_Share_Boundary_Coverage;

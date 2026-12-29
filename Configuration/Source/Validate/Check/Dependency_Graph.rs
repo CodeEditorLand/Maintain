@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Reads the root `Cargo.toml` `[workspace]` (`members`, `exclude`,
-//!   `[workspace.dependencies]`) and every member manifest, then classifies
+//! - Reads the root `Cargo.toml` `[workspace]` (`members` and `exclude`
+//!   through `Hosted::Workspace::Parse`; `[workspace.dependencies]` values for
+//!   the consistency checks) and every member manifest, then classifies
 //!   each member `.rs` file into normal, test or build scope:
 //!   - test scope: any path component `Test`, `Tests`, `tests`, `TestHarness`
 //!     or a test-shaped file name;
@@ -732,24 +733,24 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 	let Workspace_Manifest = TOML(&Text, "Cargo.toml")?;
 
-	let Workspace = Workspace_Manifest
-		.get("workspace")
-		.ok_or_else(|| String::from("Cargo.toml has no [workspace] table"))?;
+	let Workspace = Hosted::Workspace::Parse(&Workspace_Manifest)?;
 
-	let Members_List = String_Array(Workspace.get("members"));
+	let Members_List = Workspace.Members;
 
-	let Excluded = String_Array(Workspace.get("exclude"));
+	let Excluded = Workspace.Excluded;
 
-	let Workspace_Dependencies:BTreeMap<String, toml::Value> = Workspace
-		.get("dependencies")
-		.and_then(toml::Value::as_table)
-		.map(|Table| {
-			Table
-				.iter()
-				.map(|(Key, Value)| (Key.clone(), Value.clone()))
-				.collect()
-		})
-		.unwrap_or_default();
+	let Workspace_Dependencies:BTreeMap<String, toml::Value> =
+		Workspace_Manifest
+			.get("workspace")
+			.and_then(|Each| Each.get("dependencies"))
+			.and_then(toml::Value::as_table)
+			.map(|Table| {
+				Table
+					.iter()
+					.map(|(Key, Value)| (Key.clone(), Value.clone()))
+					.collect()
+			})
+			.unwrap_or_default();
 
 	let mut Findings = Findings::default();
 
@@ -764,7 +765,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 	for Member_Relative in &Members_List {
 		let Normalized = Member_Relative.replace('\\', "/");
 
-		if crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
+		if Hosted::Workspace::Excludes(
 			&Excluded,
 			&Normalized,
 		) {

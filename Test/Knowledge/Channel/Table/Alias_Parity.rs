@@ -114,11 +114,9 @@ fn Fn() {
 			.expect("the Sky event aliases are extracted");
 
 	assert!(
-		SkyEventAliases.contains(&(
-			"TerminalProcessID".to_string(),
-			"TerminalProcessId".to_string(),
-		)),
-		"the Sky event alias ledger is the one Common declares"
+		SkyEventAliases.is_empty(),
+		"the Sky event alias ledger is the one Common declares and has no \
+		 remaining spelling differences"
 	);
 
 	assert_eq!(

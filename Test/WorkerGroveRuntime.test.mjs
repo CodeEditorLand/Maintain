@@ -392,27 +392,27 @@ test("Cocoon refuses GroveWASM and its browser worker host transfers ArrayBuffer
 	const Hosting = Read(
 		"Element/Cocoon/Source/Configuration/Variants/Value/HostingVariants.ts",
 	);
-	const WasmStart = Hosting.indexOf("WASM: {");
-	const WebWorkerStart = Hosting.indexOf("WebWorker: {", WasmStart);
+	const WASMStart = Hosting.indexOf("WASM: {");
+	const WebWorkerStart = Hosting.indexOf("WebWorker: {", WASMStart);
 	assert.ok(
-		WasmStart >= 0 && WebWorkerStart > WasmStart,
+		WASMStart >= 0 && WebWorkerStart > WASMStart,
 		"hosting rows found",
 	);
-	const WasmRow = Hosting.slice(WasmStart, WebWorkerStart);
-	assert.match(WasmRow, /Entry: "None"/, "WASM row entry is None");
+	const WASMRow = Hosting.slice(WASMStart, WebWorkerStart);
+	assert.match(WASMRow, /Entry: "None"/, "WASM row entry is None");
 	assert.match(
-		WasmRow,
+		WASMRow,
 		/ExtensionHost: \["GroveWASM"\]/,
 		"WASM row maps GroveWASM",
 	);
 	assert.match(
-		WasmRow,
+		WASMRow,
 		/Mode: "Unsupported"/,
 		"WASM row mode is Unsupported",
 	);
-	assert.match(WasmRow, /Supported: false/, "WASM row is not supported");
+	assert.match(WASMRow, /Supported: false/, "WASM row is not supported");
 	assert.match(
-		WasmRow,
+		WASMRow,
 		/Cocoon:Hosting:WASM:Unsupported/,
 		"WASM row refuses explicitly",
 	);
@@ -628,13 +628,13 @@ test("bundled workbench chunks resolve workers through the rewritten Static/Appl
 			const Chunks = readdirSync(Directory).filter(
 				(Name) => Name.endsWith(".js") && !Name.startsWith("nls."),
 			);
-			let WorkerUrls = 0;
-			let IframeUrls = 0;
+			let WorkerURLs = 0;
+			let IframeURLs = 0;
 			let RawDescriptors = 0;
 			for (const Chunk of Chunks) {
 				const Text = readFileSync(path.join(Directory, Chunk), "utf8");
-				WorkerUrls += Text.split(WORKER_MAIN_URL).length - 1;
-				IframeUrls += Text.split(WORKER_IFRAME_URL).length - 1;
+				WorkerURLs += Text.split(WORKER_MAIN_URL).length - 1;
+				IframeURLs += Text.split(WORKER_IFRAME_URL).length - 1;
 				RawDescriptors += (
 					Text.match(
 						/FileAccess\.asBrowserUri\(\s*["'`]vs\/workbench\/api\/worker\/extensionHostWorkerMain\.js/gi,
@@ -642,11 +642,11 @@ test("bundled workbench chunks resolve workers through the rewritten Static/Appl
 				).length;
 			}
 			assert.ok(
-				WorkerUrls >= 1,
+				WorkerURLs >= 1,
 				`${Directory}: bundled worker main URL present`,
 			);
 			assert.ok(
-				IframeUrls >= 1,
+				IframeURLs >= 1,
 				`${Directory}: bundled worker iframe URL present`,
 			);
 			assert.equal(

@@ -130,7 +130,7 @@ pub enum Invariant {
 	/// distinct provider ids/roots, handles, DOM provider rows and DOM handle
 	/// ids all agree on one provider.
 	#[serde(rename = "scm-provider-once")]
-	ScmProviderOnce {
+	SCMProviderOnce {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
 		ID:Option<String>,
@@ -143,7 +143,7 @@ pub enum Invariant {
 	/// Exact SCM DOM row multiset (`basename|untracked|staged|modified`) versus
 	/// the real Git porcelain observation.
 	#[serde(rename = "scm-rows-match-git")]
-	ScmRowsMatchGit {
+	SCMRowsMatchGit {
 		/// Optional stable invariant identifier.
 		#[serde(rename = "id", default)]
 		ID:Option<String>,
@@ -438,9 +438,9 @@ impl Invariant {
 
 			Self::DomIDsUnique { .. } => "dom-ids-unique",
 
-			Self::ScmProviderOnce { .. } => "scm-provider-once",
+			Self::SCMProviderOnce { .. } => "scm-provider-once",
 
-			Self::ScmRowsMatchGit { .. } => "scm-rows-match-git",
+			Self::SCMRowsMatchGit { .. } => "scm-rows-match-git",
 
 			Self::GitActionRoundTrip { .. } => "git-action-round-trip",
 
@@ -472,8 +472,8 @@ impl Invariant {
 			Self::StatusItemOnce { ID, .. }
 			| Self::StatusbarDuplicatesAbsent { ID, .. }
 			| Self::DomIDsUnique { ID, .. }
-			| Self::ScmProviderOnce { ID, .. }
-			| Self::ScmRowsMatchGit { ID, .. }
+			| Self::SCMProviderOnce { ID, .. }
+			| Self::SCMRowsMatchGit { ID, .. }
 			| Self::GitActionRoundTrip { ID, .. }
 			| Self::EditOnce { ID, .. }
 			| Self::FormatOnce { ID, .. }
@@ -499,12 +499,12 @@ impl Invariant {
 
 			Self::StatusbarDuplicatesAbsent { Observation, .. }
 			| Self::DomIDsUnique { Observation, .. }
-			| Self::ScmProviderOnce { Observation, .. }
+			| Self::SCMProviderOnce { Observation, .. }
 			| Self::LanguageProvidersUnique { Observation, .. } => {
 				Require_Text(self.Kind(), "observation", Observation)
 			},
 
-			Self::ScmRowsMatchGit { Observation, Git_Observation, .. } => {
+			Self::SCMRowsMatchGit { Observation, Git_Observation, .. } => {
 				Require_Text("scm-rows-match-git", "observation", Observation)?;
 
 				Require_Text(
@@ -829,12 +829,12 @@ fn Evaluate_Rule(
 			Evaluate_Dom_IDs(Observations, Observation)
 		},
 
-		Invariant::ScmProviderOnce { Observation, .. } => {
-			Evaluate_Scm_Provider_Once(Observations, Observation)
+		Invariant::SCMProviderOnce { Observation, .. } => {
+			Evaluate_SCM_Provider_Once(Observations, Observation)
 		},
 
-		Invariant::ScmRowsMatchGit { Observation, Git_Observation, .. } => {
-			Evaluate_Scm_Rows_Match_Git(
+		Invariant::SCMRowsMatchGit { Observation, Git_Observation, .. } => {
+			Evaluate_SCM_Rows_Match_Git(
 				Observations,
 				Observation,
 				Git_Observation,
@@ -1244,7 +1244,7 @@ fn Evaluate_Dom_IDs(
 	)
 }
 
-fn Evaluate_Scm_Provider_Once(
+fn Evaluate_SCM_Provider_Once(
 	Observations:&BTreeMap<String, Value>,
 
 	Observation:&str,
@@ -1273,7 +1273,7 @@ fn Evaluate_Scm_Provider_Once(
 		.filter(|Value| !Value.is_empty())
 		.collect();
 
-	let Root_Uris:Vec<String> = Repositories
+	let Root_URIs:Vec<String> = Repositories
 		.iter()
 		.map(|Repository| Normalize_Path(&Text_At(Repository, "rootURI")))
 		.filter(|Value| !Value.is_empty())
@@ -1329,9 +1329,9 @@ fn Evaluate_Scm_Provider_Once(
 		));
 	}
 
-	if Root_Uris.len() != 1 || Distinct_Count(&Root_Uris) != 1 {
+	if Root_URIs.len() != 1 || Distinct_Count(&Root_URIs) != 1 {
 		Problems
-			.push(format!("distinct root URIs={}", Distinct_Count(&Root_Uris)));
+			.push(format!("distinct root URIs={}", Distinct_Count(&Root_URIs)));
 	}
 
 	if Handles.len() != 1 || Distinct_Count(&Handles) != 1 {
@@ -1386,13 +1386,13 @@ fn Evaluate_Scm_Provider_Once(
 			"providerIds": Provider_IDs,
 			"providerRows": Provider_Rows,
 			"repositoryCount": Number_At(Observed, "repositoryCount"),
-			"rootUris": Root_Uris,
+			"rootUris": Root_URIs,
 		}),
 		Problems,
 	)
 }
 
-fn Evaluate_Scm_Rows_Match_Git(
+fn Evaluate_SCM_Rows_Match_Git(
 	Observations:&BTreeMap<String, Value>,
 
 	Observation:&str,
@@ -1441,13 +1441,13 @@ fn Evaluate_Scm_Rows_Match_Git(
 
 	let Expected = json!({"rows": Expected_Rows});
 
-	let Scm = match Named_Observation(Observations, Observation) {
+	let SCM = match Named_Observation(Observations, Observation) {
 		Ok(Value) => Value,
 
 		Err(Message) => return (Expected, Value::Null, false, Message),
 	};
 
-	let Document = Scm.get("document").cloned().unwrap_or(Value::Null);
+	let Document = SCM.get("document").cloned().unwrap_or(Value::Null);
 
 	let mut Actual_Rows:Vec<String> = Vec::new();
 
@@ -1468,7 +1468,7 @@ fn Evaluate_Scm_Rows_Match_Git(
 		Actual_Rows.push(format!(
 			"{}|{}",
 			Name.to_lowercase(),
-			Scm_Row_State(Row, &Name)
+			SCM_Row_State(Row, &Name)
 		));
 	}
 
@@ -2761,7 +2761,7 @@ fn Duplicate_Values(Values:&[String]) -> Vec<String> {
 		.collect()
 }
 
-fn Scm_Row_State(Row:&Value, Name:&str) -> &'static str {
+fn SCM_Row_State(Row:&Value, Name:&str) -> &'static str {
 	let mut Identity = format!(
 		"{} {} {}",
 		Text_At(Row, "tooltip"),

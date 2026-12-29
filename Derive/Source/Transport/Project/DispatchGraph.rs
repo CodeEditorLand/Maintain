@@ -477,9 +477,9 @@ pub fn RenderTs(Rows:&[Row]) -> String {
 		let _ = write!(
 			Text,
 			"\t[{}, {}, {}, [",
-			Json_String(&Each.Key),
-			Json_String(&Each.Channel),
-			Json_String(&Each.Method),
+			JSON_String(&Each.Key),
+			JSON_String(&Each.Channel),
+			JSON_String(&Each.Method),
 		);
 
 		for (Index, Origin) in Each.Origins.iter().enumerate() {
@@ -487,18 +487,18 @@ pub fn RenderTs(Rows:&[Row]) -> String {
 				Text.push_str(", ");
 			}
 
-			let _ = write!(Text, "{}", Json_String(Origin));
+			let _ = write!(Text, "{}", JSON_String(Origin));
 		}
 
 		let _ = write!(
 			Text,
 			"], {}, {}, {}, {}, {}, {}],\n",
-			Json_String(&Each.Owner),
-			Json_String(&Each.Request),
-			Json_String(&Each.Response),
-			Json_String(&Each.Handler),
-			Json_String(&Each.Swallow),
-			Json_String(&Each.Timeout),
+			JSON_String(&Each.Owner),
+			JSON_String(&Each.Request),
+			JSON_String(&Each.Response),
+			JSON_String(&Each.Handler),
+			JSON_String(&Each.Swallow),
+			JSON_String(&Each.Timeout),
 		);
 	}
 
@@ -513,7 +513,7 @@ pub fn RenderTs(Rows:&[Row]) -> String {
 }
 
 /// One JSON string literal for the TypeScript projection.
-fn Json_String(Value:&str) -> String {
+fn JSON_String(Value:&str) -> String {
 	serde_json::to_string(Value).unwrap_or_else(|_| String::from("\"\""))
 }
 

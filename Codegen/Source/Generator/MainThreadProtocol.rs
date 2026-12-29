@@ -1881,7 +1881,7 @@ fn Derived_Rows(
 fn Render(Derived:&Derived) -> String {
 	let ProvenanceLine = format!(
 		"export const MainThreadProtocolProvenance: MainThreadProtocolProvenanceRecord = {};",
-		Json(&Derived.Provenance)
+		JSON(&Derived.Provenance)
 	);
 
 	let RowsBody = Derived.Rows
@@ -2000,7 +2000,7 @@ fn Render(Derived:&Derived) -> String {
 
 	let MethodTableLine = format!(
 		"export const MainThreadMethodTable: Readonly<Record<string, string>> = {};",
-		Json(&Value::Object(
+		JSON(&Value::Object(
 			Derived.Method_Table
 				.iter()
 				.map(|(Key, Wire)| (Key.clone(), json!(Wire)))
@@ -2010,7 +2010,7 @@ fn Render(Derived:&Derived) -> String {
 
 	let LegacyPayloadAliasesLine = format!(
 		"const MainThreadLegacyPayloadAliases: Readonly<Record<string, string>> = {};",
-		Json(&Value::Object(
+		JSON(&Value::Object(
 			Derived.Legacy_Payload_Aliases
 				.iter()
 				.map(|(Method, AliasOf)| (
@@ -2089,26 +2089,26 @@ fn Render(Derived:&Derived) -> String {
 
 	let LegacyLine = format!(
 		"export const MainThreadLegacyWireRows: Readonly<Record<string, string>> = {};",
-		Json(&Value::Object(Derived.Legacy_Wire_Table.clone()))
+		JSON(&Value::Object(Derived.Legacy_Wire_Table.clone()))
 	);
 
 	let SCMLine = format!(
 		"export const MainThreadSCMSurfaces: readonly string[] = {};",
-		Json(&Value::Array(
+		JSON(&Value::Array(
 			Derived.SCM_Surfaces.iter().cloned().map(Value::String).collect()
 		))
 	);
 
 	let AmbiguousLine = format!(
 		"export const MainThreadAmbiguousNames: readonly string[] = {};",
-		Json(&Value::Array(
+		JSON(&Value::Array(
 			Derived.Ambiguous_Names.iter().cloned().map(Value::String).collect()
 		))
 	);
 
 	let DriftMethodsLine = format!(
 		"export const MainThreadPayloadDriftMethods: readonly string[] = {};",
-		Json(&Value::Array(
+		JSON(&Value::Array(
 			Derived.Drift_Methods.iter().cloned().map(Value::String).collect()
 		))
 	);
@@ -2126,12 +2126,12 @@ fn Render(Derived:&Derived) -> String {
 	let ShapeRowsLine = [
 		format!(
 			"export const MainThreadShapeRows: Readonly<Record<string, MainThreadShapeRow>> = {};",
-			Json(&Value::Object(Derived.Shape_Rows.clone()))
+			JSON(&Value::Object(Derived.Shape_Rows.clone()))
 		),
 		"",
 		format!(
 			"export const MainThreadProtocolDigest: string = {};",
-			Json(&Value::String(Derived.Protocol_Digest.clone()))
+			JSON(&Value::String(Derived.Protocol_Digest.clone()))
 		),
 	]
 	.join("\n");
@@ -2882,12 +2882,12 @@ fn InferStockCustomers(
 	Ok(ByShape)
 }
 
-fn Json_Row(Value:&Value) -> String {
+fn JSON_Row(Value:&Value) -> String {
 	serde_json::to_string(Value).unwrap_or_default()
 }
 
 fn Row_Field(Row:&Value, Name:&str) -> String {
-	Json_Row(Row.get(Name).unwrap_or(&Value::Null))
+	JSON_Row(Row.get(Name).unwrap_or(&Value::Null))
 }
 
 fn Parameters_Positional(Value:&Value) -> String {
@@ -2941,7 +2941,7 @@ fn Method_Row_Positional(Row:&Value) -> String {
 
 fn Raw_Contract_Positional(Key:&str, Row:&Value) -> String {
 	let Fields = [
-		Json_Row(&Value::String(Key.to_string())),
+		JSON_Row(&Value::String(Key.to_string())),
 		Row_Field(Row, "Owner"),
 		Row_Field(Row, "Shapes"),
 		Row_Field(Row, "Ambiguous"),
@@ -2960,7 +2960,7 @@ fn Raw_Contract_Positional(Key:&str, Row:&Value) -> String {
 	format!("[{}]", Fields.join(", "))
 }
 
-fn Json(Value:&Value) -> String {
+fn JSON(Value:&Value) -> String {
 	let mut Bytes:Vec<u8> = Vec::new();
 
 	let mut Serializer = serde_json::Serializer::with_formatter(

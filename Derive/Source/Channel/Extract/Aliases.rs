@@ -15,6 +15,9 @@
 /// module item (as in `Channel/Test/Support/Aliases.rs`) or a local item inside
 /// a function (as in `SkyEvent.rs`'s parity test); both are read.
 ///
+/// An existing empty table is a valid alias ledger and returns `Ok(vec![])`;
+/// only a missing table is refused.
+///
 /// # Errors
 ///
 /// Returns `Err` when `Text` does not parse or no table named `Name` exists.
@@ -34,7 +37,7 @@ pub fn Fn(
 		Name:&'a str,
 
 		/// The pairs of the last matching declaration seen.
-		Found:Vec<(String, String)>,
+		Found:Option<Vec<(String, String)>>,
 	}
 
 	impl<'ast, 'a> syn::visit::Visit<'ast> for Collector<'a> {
@@ -44,7 +47,7 @@ pub fn Fn(
 				if let Some(Pairs) =
 					crate::Channel::Extract::AliasPairs::Fn(&Node.expr)
 				{
-					self.Found = Pairs;
+					self.Found = Some(Pairs);
 				}
 			}
 
@@ -52,13 +55,13 @@ pub fn Fn(
 		}
 	}
 
-	let mut Collector = Collector { Name, Found:Vec::new() };
+	let mut Collector = Collector { Name, Found:None };
 
 	syn::visit::Visit::visit_file(&mut Collector, &Source);
 
-	if Collector.Found.is_empty() {
-		return Err(vec![format!("{Path}: no `{Name}` table")]);
-	}
+	match Collector.Found {
+		Some(Pairs) => Ok(Pairs),
 
-	Ok(Collector.Found)
+		None => Err(vec![format!("{Path}: no `{Name}` table")]),
+	}
 }

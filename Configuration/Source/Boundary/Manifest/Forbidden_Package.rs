@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Name) -> bool`: whether a package name crosses the research/keys/Water
+//! - `Fn(Name) -> bool`: whether a package name crosses the research/keys
 //!   boundary.
 //!
 //! ## Limits
@@ -10,7 +10,7 @@
 //! - Reads `Contract::ForbiddenPackageTokens::Const`; `researchkeys` is refused
 //!   regardless of separators.
 
-/// Whether a package name crosses the research/keys/Water boundary.
+/// Whether a package name crosses the research/keys boundary.
 pub(in crate::Boundary) fn Fn(Name:&str) -> bool {
 	let Lower = Name.to_ascii_lowercase();
 

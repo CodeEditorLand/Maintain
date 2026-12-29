@@ -141,9 +141,9 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	assert!(First_Shared.contains("from \"../../../Function/Boundary.js\";"));
 
-	assert!(First_Shared.contains("type JsonValue,"));
+	assert!(First_Shared.contains("type JSONValue,"));
 
-	assert!(First_Shared.contains("export type { JsonValue };"));
+	assert!(First_Shared.contains("export type { JSONValue };"));
 
 	assert!(First_Shared.contains("export interface Codec<T>"));
 
@@ -171,7 +171,7 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	assert!(First_StatusBar.contains("type Codec,"));
 
-	assert!(First_StatusBar.contains("type JsonValue,"));
+	assert!(First_StatusBar.contains("type JSONValue,"));
 
 	assert!(
 		First_StatusBar
@@ -185,14 +185,14 @@ fn Renderers_Are_Deterministic_And_Provenanced() {
 
 	assert!(!First_StatusBar.contains("export const SCMRawResourceCodec"));
 
-	assert!(!First_StatusBar.contains("export type { JsonValue };"));
+	assert!(!First_StatusBar.contains("export type { JSONValue };"));
 
 	assert!(!First_StatusBar.contains("export interface Codec<T>"));
 
 	let First_SourceControl = Render::TypeScript_Family(&Output, "SourceControl");
 
 	assert!(First_SourceControl.contains(
-		"export type SCMRawResource = [handle: number, resourceUri: JsonValue,"
+		"export type SCMRawResource = [handle: number, resourceUri: JSONValue,"
 	));
 
 	assert!(First_SourceControl.contains("export const SCMGroupFeaturesCodec"));

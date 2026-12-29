@@ -386,16 +386,32 @@ pub fn Fn() -> Vec<Type> {
 			Retire:String::from(
 				"move the three writeFile patches (WorkbenchJS, \
 				 DesktopMainJS, page HTML) into Rest Rewrite modules with \
-				 markers and idempotence tests",
+				 markers and idempotence tests (landed: Rest \
+				 Rewrite::Shapes::Payload prepends the workbench payloads, \
+				 Rewrite::Shapes::Program owns the desktop.main.js sets and \
+				 Rewrite::Shapes::Webview owns the pre/index.html patches; \
+				 Sky keeps only its InjectModulePreload page-shell step)",
 			),
 
 			Witness:String::from(
 				"Rest/Test/Rewrite::Transforms_Are_Idempotent",
 			),
 
-			Evidence:String::from("Element/Sky/astro.config.ts:518"),
+			Evidence:String::from(
+				"Element/Rest/Configuration/Source/Rewrite/Shapes/Payload/\
+				 Entry/Workbench_Entries.rs:8; Element/Rest/Configuration/\
+				 Source/Rewrite/Shapes/Program/Contract/Sets.rs:6; \
+				 Element/Rest/Configuration/Source/Rewrite/Shapes/Webview/\
+				 Contract/Pre_Index_Suffix.rs:5; Element/Rest/Configuration/\
+				 Source/Rewrite/Shapes/Payload/Tests/\
+				 Apply_Prepends_All_Entry_Payload_Once.rs:47; \
+				 Element/Rest/Test/Rewrite/Program/Checkpoint/\
+				 CheckpointMarksWrapEveryAnchorOnce.rs:41; Element/Rest/\
+				 Configuration/Source/Rewrite/Shapes/Webview/Tests/\
+				 Pre_Index_Rewrites_Every_Patch_And_Second_Run_Is_Satisfied.rs:69",
+			),
 
-			Status:String::from("Open"),
+			Status:String::from("Retired"),
 
 			Derivation:String::from("maintain:workaround"),
 		},
@@ -428,7 +444,8 @@ pub fn Fn() -> Vec<Type> {
 
 			Evidence:String::from(
 				"Element/Mountain/Configuration/Source/ProcessManagement/\
-				 CocoonManagement/Launch/ResolveBootstrapScript.rs:75",
+				 CocoonManagement/Launch/ResolveBootstrapScript.rs:79 \
+				 (Candidates.iter().find)",
 			),
 
 			Status:String::from("Open"),

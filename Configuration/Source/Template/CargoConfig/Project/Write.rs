@@ -11,7 +11,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	let mut Targets:Vec<(std::path::PathBuf, bool)> =
 		vec![(LandRoot.join(".cargo/config.toml"), true)];
 
-	for Entry in crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+	for Entry in Hosted::Workspace::Element_Directories(
 		LandRoot,
 	) {
 		let Config = Entry.join(".cargo/config.toml");

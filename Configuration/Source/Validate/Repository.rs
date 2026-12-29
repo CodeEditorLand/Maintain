@@ -209,7 +209,7 @@ fn Visit(
 				false => format!("{Workspace_Prefix}/{Relative_Path}"),
 			};
 
-			if crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
+			if Hosted::Workspace::Excludes(
 				Excluded,
 				&Workspace_Relative,
 			) {
@@ -265,7 +265,7 @@ pub fn Walk(Start:&Path, Options:&Walk_Options<'_>) -> Vec<PathBuf> {
 			match Hosted::File::Workspace_Root::Fn(Start) {
 				Some(Root) => (
 					Relative_To(&Root, Start),
-					crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(
+					Hosted::Workspace::Exclude_List(
 						&Root,
 					),
 				),
@@ -273,7 +273,7 @@ pub fn Walk(Start:&Path, Options:&Walk_Options<'_>) -> Vec<PathBuf> {
 				None => (String::new(), Vec::new()),
 			};
 
-		if !crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
+		if !Hosted::Workspace::Excludes(
 			&Excluded,
 			&Workspace_Prefix,
 		) {

@@ -5,7 +5,7 @@
 # No step launches, stops or mutates a process. Run after the build hold is
 # lifted against a packaged Mountain with the real Prettier extension:
 #   Maintain Test --Scenario conformance-statusbar-prettier --Output <report.json>
-# (add --Scenario-Argument cdp_port=<port> when the default 9229 differs).
+# (add --Scenario-Argument cdp_port=<port> when the default 9222 differs).
 
 Schema = "land.scenario-runner.scenario/1"
 ID = "conformance-statusbar-prettier"

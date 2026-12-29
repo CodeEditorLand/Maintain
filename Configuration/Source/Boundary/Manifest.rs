@@ -8,7 +8,7 @@
 //! - `Package_Deps_Of::Fn(Manifest) -> Vec<String>`: forbidden package names
 //!   declared in a `package.json` manifest.
 //! - `Forbidden_Package::Fn(Name) -> bool`: whether a package name crosses the
-//!   research/keys/Water boundary.
+//!   research/keys boundary.
 //!
 //! ## Limits
 //!

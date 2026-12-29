@@ -282,7 +282,7 @@ fn Element_Owner(Document:&str) -> Option<&str> {
 /// Sorted Element directory names under the repository root.
 fn Element_Names(Root:&std::path::Path) -> Vec<String> {
 	let mut Names:Vec<String> =
-		crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+		Hosted::Workspace::Element_Directories(
 			Root,
 		)
 		.into_iter()

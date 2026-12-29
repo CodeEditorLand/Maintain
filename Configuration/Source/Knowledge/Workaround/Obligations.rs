@@ -214,19 +214,20 @@ pub fn Fn() -> Vec<Obligation> {
 			Element:String::from("Rest"),
 
 			Subject:String::from(
-				"Sky's astro.config.ts still patches WorkbenchJS, \
+				"Sky's astro.config.ts previously patched WorkbenchJS, \
 				 DesktopMainJS and page HTML with inline writeFile calls",
 			),
 
 			Detail:String::from(
-				"move the three transforms into Rest Rewrite modules with \
-				 markers and idempotence tests; the Sky hook only invokes \
-				 Rest.",
+				"the three transforms now live in Rest Rewrite modules with \
+				 markers and idempotence tests (Rewrite::Shapes::Payload, \
+				 Program and Webview); Sky's astro.config.ts keeps only its \
+				 InjectModulePreload page-shell step (migration landed).",
 			),
 
 			Gate:String::from("cargo test -p Rest --test Realize"),
 
-			Status:String::from("Open"),
+			Status:String::from("Closed"),
 		},
 		Obligation {
 			ID:String::from("Packaging::Layout_Authority"),

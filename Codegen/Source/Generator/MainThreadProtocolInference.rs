@@ -988,10 +988,10 @@ fn WireCandidates(
 	}
 
 	if Shape == "MainThreadFileSystemShape" {
-		let FsWire = format!("fs.{Bare}");
+		let FSWire = format!("fs.{Bare}");
 
-		if Index.Literals.contains_key(&FsWire) {
-			Add(&FsWire, format!("vocabulary:{FsWire}"));
+		if Index.Literals.contains_key(&FSWire) {
+			Add(&FSWire, format!("vocabulary:{FSWire}"));
 		}
 	}
 
@@ -1047,14 +1047,14 @@ fn WireCandidates(
 	}
 
 	if Shape == "MainThreadFileSystemShape" {
-		let FsCandidates:BTreeSet<String> = Candidates
+		let FSCandidates:BTreeSet<String> = Candidates
 			.keys()
 			.filter(|Wire| Wire.starts_with("fs."))
 			.cloned()
 			.collect();
 
-		if !FsCandidates.is_empty() {
-			Candidates.retain(|Wire, _| FsCandidates.contains(Wire));
+		if !FSCandidates.is_empty() {
+			Candidates.retain(|Wire, _| FSCandidates.contains(Wire));
 		}
 	}
 

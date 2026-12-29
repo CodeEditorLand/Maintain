@@ -645,7 +645,7 @@ fn Builds_And_Validates_The_Conformance_Environment() {
 			"C:\\w",
 			None,
 			"live",
-			Some(Environment::Ports { CDP:9229, REPL:9229 }),
+			Some(Environment::Ports { CDP:9333, REPL:9333 }),
 		)
 		.is_err()
 	);
@@ -781,20 +781,20 @@ fn Generates_The_Conformance_Extension_Text() {
 fn Orders_The_Packaged_Conformance_Scenarios() {
 	use LibraryMaintain::Test::Scenario::{Builtin, Model::Action};
 
-	let Scm = Builtin::Find("conformance-scm-git-changes")
+	let SCM = Builtin::Find("conformance-scm-git-changes")
 		.expect("scm scenario parses");
 
-	let Scm_Actions:Vec<&str> =
-		Scm.Steps.iter().map(|Step| Step.Action.Label()).collect();
+	let SCM_Actions:Vec<&str> =
+		SCM.Steps.iter().map(|Step| Step.Action.Label()).collect();
 
-	assert!(Scm_Actions.contains(&"packaged-launch"));
+	assert!(SCM_Actions.contains(&"packaged-launch"));
 
-	assert!(!Scm_Actions.contains(&"git-stage"));
+	assert!(!SCM_Actions.contains(&"git-stage"));
 
-	assert!(!Scm_Actions.contains(&"git-unstage"));
+	assert!(!SCM_Actions.contains(&"git-unstage"));
 
 	let Stage =
-		Scm.Steps.iter().find(|Step| Step.ID == "stage").expect("stage step");
+		SCM.Steps.iter().find(|Step| Step.ID == "stage").expect("stage step");
 
 	assert_eq!(Stage.Action, Action::WorkbenchCommand);
 
@@ -803,7 +803,7 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 	assert_eq!(Stage.Argument("scm_path"), Some("src/app.js"));
 
 	assert_eq!(
-		Scm.Steps
+		SCM.Steps
 			.iter()
 			.find(|Step| Step.ID == "git-staged")
 			.expect("git-staged step")
@@ -1027,7 +1027,7 @@ fn Evaluates_Conformance_Invariants() {
 		}),
 	);
 
-	let Scm_Rules = Conformance::Parse_List(
+	let SCM_Rules = Conformance::Parse_List(
 		r#"[
 			{"id":"provider.once","kind":"scm-provider-once","observation":"scm"},
 			{"id":"rows.match-git","kind":"scm-rows-match-git","observation":"scm","gitObservation":"git"}
@@ -1035,10 +1035,10 @@ fn Evaluates_Conformance_Invariants() {
 	)
 	.expect("scm invariants parse");
 
-	let Scm =
-		Conformance::Evaluate_Outcome(&Observations, &Scm_Rules, "test", "scm");
+	let SCM =
+		Conformance::Evaluate_Outcome(&Observations, &SCM_Rules, "test", "scm");
 
-	assert_eq!(Scm.Verdict, "PASS", "{}", Conformance::Summary_Text(&Scm));
+	assert_eq!(SCM.Verdict, "PASS", "{}", Conformance::Summary_Text(&SCM));
 
 	Observations.insert(
 		String::from("scm"),
@@ -1063,12 +1063,12 @@ fn Evaluates_Conformance_Invariants() {
 		}),
 	);
 
-	let Bad_Scm =
-		Conformance::Evaluate_Outcome(&Observations, &Scm_Rules, "test", "scm");
+	let Bad_SCM =
+		Conformance::Evaluate_Outcome(&Observations, &SCM_Rules, "test", "scm");
 
-	assert_eq!(Bad_Scm.Verdict, "FAIL");
+	assert_eq!(Bad_SCM.Verdict, "FAIL");
 
-	assert!(Bad_Scm.Results.iter().all(|Item| !Item.Pass));
+	assert!(Bad_SCM.Results.iter().all(|Item| !Item.Pass));
 
 	// Edit-once and format-once over inline observations.
 	Observations.insert(

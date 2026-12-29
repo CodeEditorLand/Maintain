@@ -1,13 +1,14 @@
-//! # Build::Driver::Verify: the verification manifest the harness compares against
+//! # Build::Driver::Verify: the verification manifest derived from the build's facts
 //!
 //! ## Contract
 //!
 //! - `Fn(LandRoot, Profile, Row, Environment) -> Type<()>`: write
-//!   `Target/Verify/Manifest.json` with the facts
-//!   `Element/Water/Harness/Script/ App.mjs` compares (schema
-//!   `Manifest.schema.json`): `Profile`, `Preset`, `Variant`, `Product`,
-//!   `RouteBanner`, `DocumentMarker`, `Resources` (`Min`/`Required`),
-//!   `Sidecars`, `IPC.AllowNoop` and the typed `BuildInfo` record.
+//!   `Target/Verify/Manifest.json` (`Common::Profile::Layout::TestOutput::
+//!   VerifyManifestFile`; `Element/Maintain/Test/Build/Verify.rs` checks the
+//!   document against the owning registries) with the facts `Profile`,
+//!   `Preset`, `Variant`, `Product`, `RouteBanner`, `DocumentMarker`,
+//!   `Resources` (`Min`/`Required`), `Sidecars`, `IPC.AllowNoop` and the typed
+//!   `BuildInfo` record.
 //! - `MUST` derive every field from its owning registry: the Route row
 //!   (`Build::Resolution::Route`), the typed build info
 //!   (`Codegen::Generator::Identity::BuildInfo::Collect`), the host resolution
@@ -25,15 +26,15 @@
 //!
 //! ## Limits
 //!
-//! - `IPC.AllowNoop` carries the derived discard reasons (`<Family>:<Method>`);
-//!   the harness matches them against the `done: <command>` names, so a reason
-//!   only masks a failure when the two spellings coincide.
+//! - `IPC.AllowNoop` carries the derived discard reasons (`<Family>:<Method>`)
+//!   from the generated discard vocabulary; no active verifier matches them
+//!   against runtime `done: <command>` names.
 //! - `Resources.Required` lists the host resource destinations, not every file
 //!   the bundle embeds.
 //!
-//! Because: the harness compared hand-copied expectations; the build already
-//! knows the route, product, host resolution and discard vocabulary, so the
-//! manifest is derived once and stored instead of re-declared in the script.
+//! Because: the build already knows the route, product, host resolution and
+//! discard vocabulary, so the manifest is derived once from the owning
+//! registries and stored instead of re-declared by hand.
 
 /// Write the verification manifest for one build.
 ///

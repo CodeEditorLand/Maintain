@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Dir, Names, Out)`: collects files under `Dir` whose path contains one
+//! - `Fn(Directory, Names, Out)`: collects files under `Directory` whose path contains one
 //!   of `Names`, skipping `Target`, `node_modules` and `.git`.
 //!
 //! ## Limits
 //!
 //! - Walks the filesystem; an unreadable directory is skipped.
 
-/// Collects files under `Dir` whose path contains one of `Names`.
-pub(in crate::Boundary) fn Fn(Dir:&Path, Names:&[&str], Out:&mut Vec<String>) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
+/// Collects files under `Directory` whose path contains one of `Names`.
+pub(in crate::Boundary) fn Fn(Directory:&Path, Names:&[&str], Out:&mut Vec<String>) {
+	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
 

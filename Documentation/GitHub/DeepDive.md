@@ -110,7 +110,7 @@ docs are the architecture.
 | `Configuration/Source/Build/Contract/Target/Supported.rs`           | Four supported release platforms                                                        |
 | `Configuration/Source/Build/Contract/Target/Current.rs`             | Compile-time host platform                                                              |
 | `Configuration/Source/Registry.rs`                                  | Typed codegen verb, derivation gate and validator registry                              |
-| `Model/ImplementationState.json`                                    | Static implementation-state snapshot                                                    |
+| `Target/Knowledge.redb#DerivedImplementationState`                  | Typed implementation-state rows (`Maintain.Derive.Implementation`)                      |
 | `Source/Template.rs`                                                | Element template source                                                                 |
 | `Test/Assembly.rs`, `Test/Boundary.rs`                              | Assembly and boundary tests                                                             |
 
@@ -290,8 +290,10 @@ decisions and `MaintainBoundary`/`ElementBoundary`. The checks include:
   `TestBuildContractCheck`, `LanguageAssociationsGate`, `AssetTablesGate`,
   `CommandWireCheck`, `DecisionPolicyCheck`, `StateAuthorityCheck`,
   `BuildIntegralityCheck`, `OwnershipMapCheck`, `BuildOrderCheck`,
-  `WorkspaceTopologyCheck` and `ValidationHarnessCheck` (the whole `Validate`
-  registry through `Validate::Run_Gated`, non-strict). The catalog/ledger and
+  `WorkspaceTopologyCheck`, `ValidationHarnessCheck` (the whole `Validate`
+  registry through `Validate::Run_Gated`, non-strict) and
+  `PerformanceBudgetCheck` (portable relative performance budgets). The
+  catalog/ledger and
   certificate drift checks live in the `derivations` validator, the service
   graph adapter in the `service-graph` validator and the profile presets/icon
   checks in `Template::Profiles::Validate::Validate_Source_Tables`; no

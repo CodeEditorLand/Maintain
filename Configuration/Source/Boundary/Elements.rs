@@ -5,8 +5,10 @@
 //! - `Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`: audits
 //!   every workspace Element for its README plane/owner declaration, forbidden
 //!   references, files, `Cargo.toml` dependencies, `package.json` dependencies
-//!   and `pub use` facades; Element directories excluded by the root
-//!   `Cargo.toml` `[workspace] exclude` list are skipped.
+//!   and cross-plane `pub use` facades through the shared
+//!   `Common::Boundary::Rule::{FacadeRoot, FacadeAllowed}` rule and exception
+//!   owner; local barrel re-exports are allowed. Element directories excluded
+//!   by the root `Cargo.toml` `[workspace] exclude` list are skipped.
 //! - `ElementSummary::Struct`: `Passed` is true when the Element declares its
 //!   plane and carries no forbidden artifacts.
 //!
@@ -19,6 +21,8 @@
 pub mod ElementSummary;
 
 /// Audit every Element for its plane/owner declaration and forbidden artifacts.
+/// Only cross-plane `pub use` facades are refused; local barrel re-exports are
+/// allowed and allowlisted cross-crate re-exports are skipped.
 ///
 /// # Errors
 ///
@@ -27,7 +31,7 @@ pub mod ElementSummary;
 pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 	let mut Out = Vec::new();
 
-	for Entry in crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+	for Entry in Hosted::Workspace::Element_Directories(
 		LandRoot,
 	) {
 		let Some(Name) = Entry.file_name().and_then(|Each| Each.to_str())
@@ -127,15 +131,18 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 					.push(format!("{}:{Line}: {Token}", File.display()));
 			}
 
-			for (Index, Line) in Text.lines().enumerate() {
-				if Line.trim_start().starts_with("pub use ") {
-					Facades.push(format!(
-						"{}:{}: {}",
-						File.display(),
-						Index + 1,
-						Line.trim()
-					));
+			let Relative = Relative_Text::Fn(&Entry, &File);
+
+			for (Line, Facade) in Facades_Of::Fn(&Text) {
+				let Allowed = FacadeRoot::Fn(&Facade).is_some_and(|Facade_Root| {
+					FacadeAllowed::Fn(&Relative, &Facade_Root)
+				});
+
+				if Allowed {
+					continue;
 				}
+
+				Facades.push(format!("{}:{Line}: {Facade}", File.display()));
 			}
 		}
 
@@ -163,9 +170,11 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 use std::path::Path;
 
+use Common::Boundary::Rule::{FacadeAllowed, FacadeRoot};
+
 use super::{
 	Contract::{ElementForbiddenFiles, ElementForbiddenTokens},
 	Manifest::{Deps_Of, Package_Deps_Of},
 	Report::{Allowed_File, Relative_Text},
-	Scan::Scan_Tokens,
+	Scan::{Facades_Of, Scan_Tokens},
 };

@@ -272,10 +272,9 @@ pub(crate) fn With_Supplied_Environment(
 
 		crate::Build::Driver::Derive::Fn(&LandRoot)?;
 
-		// The verification manifest is the stored expectation the Water harness
-		// compares against; derive it from the Route row, product identity,
-		// host resolution and discard vocabulary before the build consumes
-		// them.
+		// The verification manifest is the stored expectation derived from the
+		// Route row, product identity, host resolution and discard vocabulary
+		// before the build consumes them.
 		if let Some(Row) = &Context.Route {
 			crate::Build::Driver::Verify::Fn(
 				&LandRoot,

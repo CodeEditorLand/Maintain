@@ -22,7 +22,7 @@
 //! - `Publish(&Context, &mut Environment)`: publish the resolved Route row,
 //!   Decision row, Cargo features, icon key and Air features into one build
 //!   environment.
-//! - `Fn(LandRoot, Name, Overrides) -> Type<Struct>` / `With_Config(...)`: the
+//! - `Fn(LandRoot, Name, Overrides) -> Type<Struct>` / `With_Configuration(...)`: the
 //!   plan-only projections for scripts, `Maintain Build Plan` and the package
 //!   emitter.
 //! - `JSON(&Struct) -> Result<String, String>`: render the plan as one
@@ -252,7 +252,7 @@ pub fn Fn(
 ///
 /// Returns `Enum::Refused` when the profile is unknown or the resolved
 /// artifacts disagree with each other.
-pub fn With_Config(
+pub fn With_Configuration(
 	LandRoot:&Path,
 
 	Name:&str,
@@ -353,26 +353,26 @@ fn Resolve_Generated(
 
 	Config:&Configuration::Struct,
 ) -> Type<Context> {
-	let Toml_Path = LandRoot
+	let TOML_Path = LandRoot
 		.join(Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const)
 		.join(format!("{Name}.toml"));
 
-	let Toml_Text = std::fs::read_to_string(&Toml_Path).map_err(|Cause| {
+	let TOML_Text = std::fs::read_to_string(&TOML_Path).map_err(|Cause| {
 		Enum::Refused(format!(
 			"build plan: read {}: {Cause}",
-			Toml_Path.display()
+			TOML_Path.display()
 		))
 	})?;
 
-	let Toml_Value:toml::Value =
-		toml::from_str(&Toml_Text).map_err(|Cause| {
+	let TOML_Value:toml::Value =
+		toml::from_str(&TOML_Text).map_err(|Cause| {
 			Enum::Refused(format!(
 				"build plan: parse {}: {Cause}",
-				Toml_Path.display()
+				TOML_Path.display()
 			))
 		})?;
 
-	let Build_Profile = Toml_Value
+	let Build_Profile = TOML_Value
 		.get("build")
 		.and_then(|Each| Each.get("profile"))
 		.and_then(toml::Value::as_str)
@@ -386,7 +386,7 @@ fn Resolve_Generated(
 		)));
 	}
 
-	let Env_Table = Toml_Value
+	let Environment_Table = TOML_Value
 		.get("env")
 		.and_then(toml::Value::as_table)
 		.ok_or_else(|| {
@@ -396,7 +396,7 @@ fn Resolve_Generated(
 		})?;
 
 	let Get = |Key:&str| -> Option<String> {
-		Env_Table.get(Key).and_then(toml::Value::as_str).map(str::to_string)
+		Environment_Table.get(Key).and_then(toml::Value::as_str).map(str::to_string)
 	};
 
 	let Snapshots =
@@ -469,7 +469,7 @@ fn Resolve_Generated(
 		)));
 	}
 
-	let Toml_Features:Vec<String> = Get("CargoFeatures")
+	let TOML_Features:Vec<String> = Get("CargoFeatures")
 		.unwrap_or_default()
 		.split(',')
 		.map(str::trim)
@@ -477,9 +477,9 @@ fn Resolve_Generated(
 		.map(str::to_string)
 		.collect();
 
-	if !Toml_Features.is_empty() && Toml_Features != Canonical_Features {
+	if !TOML_Features.is_empty() && TOML_Features != Canonical_Features {
 		return Err(Enum::Refused(format!(
-			"build plan: {Name}: generated TOML CargoFeatures {Toml_Features:?} \
+			"build plan: {Name}: generated TOML CargoFeatures {TOML_Features:?} \
 			 != canonical composer {Canonical_Features:?}"
 		)));
 	}
@@ -604,7 +604,7 @@ fn Resolve_Generated(
 		None => Canonical_Features.clone(),
 	};
 
-	let Toml_Air_Features:Vec<String> = Get("AirFeatures")
+	let TOML_Air_Features:Vec<String> = Get("AirFeatures")
 		.unwrap_or_default()
 		.split(',')
 		.map(str::trim)
@@ -619,9 +619,9 @@ fn Resolve_Generated(
 			None,
 		);
 
-	if Toml_Air_Features != Expected_Air {
+	if TOML_Air_Features != Expected_Air {
 		return Err(Enum::Refused(format!(
-			"build plan: {Name}: generated TOML AirFeatures {Toml_Air_Features:?} != \
+			"build plan: {Name}: generated TOML AirFeatures {TOML_Air_Features:?} != \
 			 canonical composer {Expected_Air:?}"
 		)));
 	}
@@ -635,23 +635,23 @@ fn Resolve_Generated(
 
 	Air_Rows.sort();
 
-	let mut Expected_Air_Sorted = Toml_Air_Features.clone();
+	let mut Expected_Air_Sorted = TOML_Air_Features.clone();
 
 	Expected_Air_Sorted.sort();
 
 	if Air_Rows != Expected_Air_Sorted {
 		return Err(Enum::Refused(format!(
-			"build plan: {Name}: AirFeatures {Toml_Air_Features:?} != FeatureCore \
+			"build plan: {Name}: AirFeatures {TOML_Air_Features:?} != FeatureCore \
 			 enabled Air rows {Air_Rows:?}"
 		)));
 	}
 
 	if (Get("LAND_REACTOR_INDEXING").as_deref() == Some("1"))
-		!= !Toml_Air_Features.is_empty()
+		!= !TOML_Air_Features.is_empty()
 	{
 		return Err(Enum::Refused(format!(
 			"build plan: {Name}: LAND_REACTOR_INDEXING does not match \
-			 AirFeatures {Toml_Air_Features:?}"
+			 AirFeatures {TOML_Air_Features:?}"
 		)));
 	}
 
@@ -665,7 +665,7 @@ fn Resolve_Generated(
 	let Supplied_Air = Supplied_Value(Supplied, "AirFeatures");
 
 	let Air_Features = match (Reactor_Plan == Descriptor.Reactor, Supplied_Air) {
-		(true, None) => Toml_Air_Features.clone(),
+		(true, None) => TOML_Air_Features.clone(),
 
 		_ => crate::Build::Resolution::Route::Output::Cargo_Features::Air_Features(
 			Reactor_Plan,
@@ -753,10 +753,10 @@ fn Resolve_Generated(
 		match Key {
 			"CargoFeatures" => Some(Canonical_Features.join(",")),
 
-			"AirFeatures" => Some(Toml_Air_Features.join(",")),
+			"AirFeatures" => Some(TOML_Air_Features.join(",")),
 
 			"LAND_REACTOR_INDEXING" => {
-				Some(match Toml_Air_Features.is_empty() {
+				Some(match TOML_Air_Features.is_empty() {
 					true => String::new(),
 
 					false => String::from("1"),
@@ -1806,7 +1806,7 @@ mod Tests {
 	/// resolver instead of resolving aliases, routes, features or Decision rows
 	/// separately; Run and ValidateProfile do too.
 	#[test]
-	fn CliDelegatesToPlan() {
+	fn CLIDelegatesToPlan() {
 		let Source = Root().join(
 			"Element/Maintain/Configuration/Source/Build/Driver/CLI/Resolve",
 		);

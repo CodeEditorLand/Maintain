@@ -6,9 +6,11 @@
 //!   `Configuration/Source`, the `Derive`, `Generator` and `Runtime` leaf
 //!   crates' `Source` (and `Override`/`Generated` when present) and
 //!   `Cargo.toml`, checks forbidden references, files, dependencies and
-//!   `pub use` facades.
+//!   cross-plane `pub use` facades through the shared
+//!   `Common::Boundary::Rule::{FacadeRoot, FacadeAllowed}` rule and exception
+//!   owner; local barrel re-exports are allowed.
 //! - `Summary::Struct`: `Passed` is true when no forbidden references, files,
-//!   dependencies or facades.
+//!   dependencies or cross-plane facades.
 //! - `Crate_Root::Fn(LandRoot)`: resolves the Maintain crate root from either
 //!   LandRoot or MaintainRoot.
 //! - `Relative_Text::Fn(Root, Path)`: relative path with forward slashes.
@@ -98,15 +100,21 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 					.push(format!("{}:{Line}: {Token}", File.display()));
 			}
 
-			for (Index, Line) in Text.lines().enumerate() {
-				if Line.trim_start().starts_with("pub use ") {
-					Summary.Facades.push(format!(
-						"{}:{}: {}",
-						File.display(),
-						Index + 1,
-						Line.trim()
-					));
+			let Relative = Relative_Text::Fn(&Root, &File);
+
+			for (Line, Facade) in Facades_Of::Fn(&Text) {
+				let Allowed = FacadeRoot::Fn(&Facade).is_some_and(|Facade_Root| {
+					FacadeAllowed::Fn(&Relative, &Facade_Root)
+				});
+
+				if Allowed {
+					continue;
 				}
+
+				Summary.Facades.push(format!(
+					"{}:{Line}: {Facade}",
+					File.display()
+				));
 			}
 		}
 	}
@@ -124,8 +132,10 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 
 use std::path::Path;
 
+use Common::Boundary::Rule::{FacadeAllowed, FacadeRoot};
+
 use super::{
 	Contract::ForbiddenDeps,
 	Manifest::Deps_Of,
-	Scan::{Named_Files, Scan_Text},
+	Scan::{Facades_Of, Named_Files, Scan_Text},
 };

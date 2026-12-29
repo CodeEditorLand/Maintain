@@ -68,10 +68,8 @@ pub fn Build_From(
 			Regen:super::Contract::Regen_Command.to_string(),
 			Policy:String::from("CheckedIn"),
 			Inputs:vec![
-				String::from(
-					"Element/Maintain/Configuration/Source/Registry.rs",
-					"Element/Maintain/Generator/Source/Registry.rs",
-				),
+				String::from("Element/Maintain/Configuration/Source/Registry.rs"),
+				String::from("Element/Maintain/Generator/Source/Registry.rs"),
 				String::from("Element/Maintain/Configuration/Source/Registry"),
 				String::from(
 					"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
@@ -97,7 +95,7 @@ pub fn Build_From(
 	Walk_Generated(&Root.join(".config/land/generated"), Root, &mut Disk, true);
 
 	let Excluded =
-		crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(Root);
+		Hosted::Workspace::Exclude_List(Root);
 
 	Walk_Element_Generated(&Root.join("Element"), Root, &Excluded, &mut Disk);
 
@@ -617,7 +615,7 @@ fn Walk_Element_Generated(
 			continue;
 		}
 
-		if crate::Build::Resolution::WorkspaceTopology::Member::Excludes_Path(
+		if Hosted::Workspace::Excludes_Path(
 			Root,
 			Excluded,
 			&Path,

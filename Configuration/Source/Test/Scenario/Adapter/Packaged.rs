@@ -54,7 +54,8 @@ pub struct Request {
 	/// Loopback host for CDP and DebugREPL.
 	pub Host:String,
 
-	/// Leased CDP remote-debugging port.
+	/// Leased WebView2 CDP remote-debugging port (`CdpPort`; the runner defaults
+	/// it to `Common::Generated::Endpoint::WebView2CDP_DefaultPort`).
 	pub CDP_Port:u16,
 
 	/// Leased DebugREPL TCP port.

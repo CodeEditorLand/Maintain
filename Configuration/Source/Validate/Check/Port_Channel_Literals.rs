@@ -8,7 +8,7 @@
 //!   from `Common::IPC::Channel` / `Common::IPC::SkyEvent` and their generated
 //!   Wind TypeScript mirrors.
 //! - Banned port literals: `50050`, `50051`, `50052`, `50053`, `5051`, `5052`,
-//!   `9222`, `9229`, matched as standalone numeric tokens on code lines (so
+//!   `9222`, matched as standalone numeric tokens on code lines (so
 //!   `"127.0.0.1:50051"` and `ws://127.0.0.1:5051` are reported).
 //! - Banned channel tokens: the raw `cocoon:` prefix and the nine `sky://`
 //!   wires registered in `SkyEvent.rs` (`chat/*` x6,
@@ -52,7 +52,7 @@
 
 /// Fixed endpoint port literals owned by `Common::Endpoint::Table`.
 const Ports:&[&str] =
-	&["50050", "50051", "50052", "50053", "5051", "5052", "9222", "9229"];
+	&["50050", "50051", "50052", "50053", "5051", "5052", "9222"];
 
 /// Canonical channel tokens owned by `Common::IPC::Channel` / `SkyEvent`.
 const Channel_Tokens:&[&str] = &[

@@ -26,12 +26,13 @@ pub struct Struct {
 	/// `file:line: token` rows where a code line references a forbidden token.
 	pub Forbidden_Refs:Vec<String>,
 
-	/// `Keys`/`Research`/Water ledger files found under `Configuration`.
+	/// `Keys`/research ledger files found under `Configuration`.
 	pub Research_Files:Vec<String>,
 
 	/// Forbidden dependency names declared in `Cargo.toml`.
 	pub Forbidden_Deps:Vec<String>,
 
-	/// `pub use` facade lines found under `Configuration/Source`.
+	/// Cross-plane `pub use` facade lines found under Maintain source (local
+	/// barrel re-exports are allowed).
 	pub Facades:Vec<String>,
 }

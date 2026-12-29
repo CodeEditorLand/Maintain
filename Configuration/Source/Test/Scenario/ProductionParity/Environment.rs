@@ -12,7 +12,8 @@
 //!   `Pass`, the failed check names in check order and each check's boolean.
 //! - `Profile`: the lane vocabulary. `ProductionParity` keeps the original
 //!   `FORBIDDEN`/`ALLOWED` tables unchanged; `Conformance` additionally allows
-//!   `CdpPort`, `DebugREPL` and `DebugREPLPort` for a packaged launch.
+//!   `CdpPort` (the `Common::Endpoint::Table` `WebView2CDP` override),
+//!   `DebugREPL` and `DebugREPLPort` for a packaged launch.
 //! - `Build_For(Profile, Workspace, Extension_Root, Mode, Ports)` and
 //!   `Validate_For(Profile, Map, Mode)`: the one owner for both launch
 //!   vocabularies; `Build`/`Validate` are the production-parity wrappers.

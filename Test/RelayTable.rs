@@ -46,8 +46,8 @@
 //!
 //! - Reads source at test time; does not execute `RelayMethod` or
 //!   `RelayParameters`.
-//! - Does not read Rest's `Target/Protocol.json` or Water's `Target`; the
-//!   generated `MainThreadProtocol.ts` is the only protocol fact read.
+//! - Does not read Rest's `Target/Protocol.json`; the generated
+//!   `MainThreadProtocol.ts` is the only protocol fact read.
 //! - Does not validate `MainThreadMethodTable` keys against Rest facts beyond
 //!   the generated table at test time, so the five explicit legacy keys are
 //!   still reported rather than proven absent here; they were checked

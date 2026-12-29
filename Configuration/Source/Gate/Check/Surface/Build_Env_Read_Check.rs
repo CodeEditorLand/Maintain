@@ -471,7 +471,7 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 		std::collections::BTreeMap::new();
 
 	let Excluded =
-		crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(Root);
+		Hosted::Workspace::Exclude_List(Root);
 
 	for Sub in ["Element", "Substrate"] {
 		let At = Root.join(Sub);
@@ -571,7 +571,7 @@ fn Visit(
 			Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
 
 		if Path.is_dir() {
-			if crate::Build::Resolution::WorkspaceTopology::Member::Excludes_Path(
+			if Hosted::Workspace::Excludes_Path(
 				Root,
 				Excluded,
 				&Path,

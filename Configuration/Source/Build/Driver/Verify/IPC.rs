@@ -1,6 +1,6 @@
-//! # Build::Driver::Verify::IPC: IPC expectations for the harness activity check.
+//! # Build::Driver::Verify::IPC: IPC expectations recorded in the verification manifest.
 
-/// IPC expectations for the harness activity check.
+/// IPC expectations recorded in the verification manifest.
 #[derive(Debug, Serialize)]
 pub(crate) struct Struct<'a> {
 	/// DEV:IPC done names allowed to log `ok=false`.

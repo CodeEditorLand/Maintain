@@ -15,5 +15,5 @@
 pub const Const:&str = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch.rs";
 
 /// The companion module directory read beside the dispatch table.
-pub(crate) const Directory:&str =
+pub const Directory:&str =
 	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch";

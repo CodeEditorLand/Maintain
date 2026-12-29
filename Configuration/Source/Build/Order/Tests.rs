@@ -403,5 +403,127 @@ fn Check_Blocks_Unowned_Legacy_Input_After_Ratchet_Burndown() {
 	assert!(Check_Map(&Map).is_err());
 }
 
+#[test]
+fn Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle() {
+	let Path = "Element/Mountain/tauri.conf.json";
+
+	let Map = Map_Of(
+		vec![
+			Producer_Row(
+				"Maintain.Test.Identity",
+				"Maintain",
+				&[Path, "Element/Sky/Public/product.json"],
+				&[Path, "Element/Common/TypeScript/Generated/BuildInfo.ts"],
+			),
+			Producer_Row(
+				"Maintain.Test.Tauri",
+				"Maintain",
+				&[Path, "Element/Mountain/Cargo.toml"],
+				&[Path, "Element/Sky/Target/Static/Application"],
+			),
+		],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	assert!(
+		!Graph.Findings.iter().any(|Each| Each.Kind == Finding_Cycle),
+		"allowlisted duplicate-producer read-write path must not create a cycle: {:?}",
+		Graph.Findings
+	);
+
+	assert!(Graph.Accepts());
+
+	for ID in ["Maintain.Test.Identity", "Maintain.Test.Tauri"] {
+		let Node = Graph
+			.Producers
+			.iter()
+			.find(|Each| Each.ID == ID)
+			.unwrap();
+
+		assert!(Node.Depends_On.is_empty(), "{ID}: {:?}", Node.Depends_On);
+	}
+
+	assert!(
+		!Graph.Dependencies.iter().any(|Each| {
+			(Each.From == "Maintain.Test.Identity"
+				&& Each.To == "Maintain.Test.Tauri")
+				|| (Each.From == "Maintain.Test.Tauri"
+					&& Each.To == "Maintain.Test.Identity")
+		}),
+		"{:?}",
+		Graph.Dependencies
+	);
+}
+
+#[test]
+fn Reader_Of_Allowlisted_Output_Keeps_Producer_Dependency() {
+	let Path = "Element/Mountain/tauri.conf.json";
+
+	let Map = Map_Of(
+		vec![
+			Producer_Row(
+				"Maintain.Test.Identity",
+				"Maintain",
+				&[Path],
+				&[Path, "Element/Common/TypeScript/Generated/BuildInfo.ts"],
+			),
+			Producer_Row(
+				"Maintain.Test.Tauri",
+				"Maintain",
+				&[Path],
+				&[Path, "Element/Sky/Target/Static/Application"],
+			),
+			Producer_Row(
+				"Maintain.Test.Reader",
+				"Maintain",
+				&[Path],
+				&["Element/Mountain/Configuration/Generated/Reader.rs"],
+			),
+		],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	assert!(
+		!Graph.Findings.iter().any(|Each| Each.Kind == Finding_Cycle),
+		"{:?}",
+		Graph.Findings
+	);
+
+	let Reader = Graph
+		.Producers
+		.iter()
+		.find(|Each| Each.ID == "Maintain.Test.Reader")
+		.unwrap();
+
+	assert!(Reader.Depends_On.contains(&String::from("Maintain.Test.Identity")));
+
+	assert!(Reader.Depends_On.contains(&String::from("Maintain.Test.Tauri")));
+}
+
+#[test]
+fn Non_Allowlisted_Duplicate_Producer_Read_Write_Path_Still_Cycles() {
+	let Path = "Element/Sky/Source/Generated/Shared.ts";
+
+	let Map = Map_Of(
+		vec![
+			Producer_Row("Maintain.Test.A", "Maintain", &[Path], &[Path]),
+			Producer_Row("Maintain.Test.B", "Maintain", &[Path], &[Path]),
+		],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	assert!(Graph.Findings.iter().any(|Each| {
+		Each.Kind == Finding_Cycle && Each.Blocking && Each.Layer == "Producer"
+	}));
+
+	assert!(Check_Map(&Map).is_err());
+}
+
 use super::*;
 use crate::Ownership::Model::{Artifact, Map, Producer};

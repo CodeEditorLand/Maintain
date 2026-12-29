@@ -22,7 +22,7 @@ pub(in crate::Console) fn Fn(
 	match Element {
 		"all" | "All" => {
 			for Each in
-				crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+				Hosted::Workspace::Element_Directories(
 					Root,
 				)
 			{

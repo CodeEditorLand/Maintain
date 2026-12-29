@@ -40,6 +40,7 @@ pub struct Struct {
 	/// Forbidden package names declared in its `package.json`.
 	pub Forbidden_Packages:Vec<String>,
 
-	/// `pub use` facade lines found under the Element tree.
+	/// Cross-plane `pub use` facade lines found under the Element tree (local
+	/// barrel re-exports are allowed).
 	pub Facades:Vec<String>,
 }

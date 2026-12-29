@@ -2235,11 +2235,11 @@ fn validate_cli_accepts_impact_selection_flags() {
 	use clap::Parser;
 
 	use LibraryMaintain::CLI::{
-		Root::Struct as CliRoot,
+		Root::Struct as CLIRoot,
 		Verb::Enum as Verb,
 	};
 
-	let Parsed = CliRoot::try_parse_from([
+	let Parsed = CLIRoot::try_parse_from([
 		"Maintain",
 		"Validate",
 		"--Changed",

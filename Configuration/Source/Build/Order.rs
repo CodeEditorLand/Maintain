@@ -18,9 +18,13 @@
 //!   replaces hand-ordered stage lists in build callers.
 //! - `Validate(Options)` is the `Validate::Registry` adapter: blocking findings
 //!   are errors, accepted legacy findings are warnings.
-//! - `MUST` derive every edge from declarations or the ownership map; the only
-//!   authored facts are stage input/output selectors, stage read-only flags and
-//!   the aggregate-producer classification (`Maintain.Provenance`).
+//! - An allowlisted duplicate-producer output (`Registry::Overlaps()`) written
+//!   by both producers of a read-modify-write pair does not create a producer
+//!   ordering edge; every other input/output match still does.
+//! - `MUST` derive every edge from declarations or the ownership map except
+//!   allowlisted duplicate-producer read-modify-write paths; the only authored
+//!   facts are stage input/output selectors, stage read-only flags and the
+//!   aggregate-producer classification (`Maintain.Provenance`).
 //! - `MUST NOT` write or emit anything; callers run `Check` before emit.
 //!
 //! ## Limits
@@ -255,6 +259,11 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 	let mut Edge_Artifacts:BTreeMap<(String, String), BTreeSet<String>> =
 		BTreeMap::new();
 
+	let Overlaps:Vec<String> = ::Generator::Registry::Overlaps()
+		.iter()
+		.map(|Each| Clean_Output(Each))
+		.collect();
+
 	for To in &Map.Producers {
 		for Raw_Input in &To.Inputs {
 			let Input = Normalize_Input(Raw_Input);
@@ -270,6 +279,14 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 
 				for Raw_Output in &From.Outputs {
 					if Selector_Matches(&Producer_Output(Raw_Output), &Input) {
+						if Shares_Allowlisted_Output(
+							Raw_Output,
+							To,
+							&Overlaps,
+						) {
+							continue;
+						}
+
 						if let Some(Set) = Depends.get_mut(&To.ID) {
 							Set.insert(From.ID.clone());
 						}
@@ -1161,6 +1178,27 @@ fn Clean_Output(Raw:&str) -> String {
 	let Base = Raw.split('#').next().unwrap_or(Raw).trim();
 
 	Base.trim_end_matches('/').replace('\\', "/")
+}
+
+/// Whether the matched producer output is an allowlisted duplicate-producer
+/// path that the dependent producer also writes: both producers read and write
+/// the shared output, so the read is a read-modify-write, not an ordering edge.
+fn Shares_Allowlisted_Output(
+	Raw_Output:&str,
+
+	To:&Model::Producer,
+
+	Overlaps:&[String],
+) -> bool {
+	let Output = Clean_Output(Raw_Output);
+
+	if !Overlaps.iter().any(|Each| Each == &Output) {
+		return false;
+	}
+
+	To.Outputs
+		.iter()
+		.any(|Raw_To_Output| Clean_Output(Raw_To_Output) == Output)
 }
 
 /// The selector key of one producer output: a store row kind keeps its `#Kind`

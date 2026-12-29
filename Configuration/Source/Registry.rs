@@ -10,9 +10,9 @@
 //! - The pure generation-registry data tables (`Schema`/`Generation_Schema`,
 //!   `Owner`, `Ledger_Finding`, `Section`, `Ledger_Row`, `Generator`,
 //!   `Derivation`, `Extra_Artifact`, `Input_Kind`/`Input_Declaration` and
-//!   `Declare_*`, `Cli_Kind`/`Cli_Verb`, `Owners()`, `Findings()`,
+//!   `Declare_*`, `CLI_Kind`/`CLI_Verb`, `Owners()`, `Findings()`,
 //!   `Overlaps()`, `Splice_Allow()`, `Generators()`, `Derivations()`,
-//!   `Other_Artifacts()`, `Find_Derivation()`, `Cli_Verbs()`,
+//!   `Other_Artifacts()`, `Find_Derivation()`, `CLI_Verbs()`,
 //!   `Generator_Value()`, `Ledger_Value()`) live in the lower
 //!   `::Generator::Registry` owner so the `Implementation` leaf crate and
 //!   every other lower consumer read them without Maintain.
@@ -1163,7 +1163,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs"),
 			],
 
-			Run:crate::Validate::Registry::Tool_Build_Config,
+			Run:crate::Validate::Registry::Tool_Build_Configuration,
 		},
 		Validator {
 			Name:"nls",
@@ -2940,10 +2940,10 @@ pub fn Validate() -> Vec<Finding> {
 		}
 	}
 
-	let mut Seen_Cli:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen_CLI:BTreeSet<&'static str> = BTreeSet::new();
 
-	for Each in Cli_Verbs() {
-		if Each.Name.is_empty() || !Seen_Cli.insert(Each.Name) {
+	for Each in CLI_Verbs() {
+		if Each.Name.is_empty() || !Seen_CLI.insert(Each.Name) {
 			Push(
 				&mut Findings,
 				"DuplicateCliVerb",
@@ -2963,7 +2963,7 @@ pub fn Validate() -> Vec<Finding> {
 /// hand-maintained lists.
 pub fn JSON() -> serde_json::Value {
 	serde_json::json!({
-		"Cli_Verbs":Cli_Verbs()
+		"CLI_Verbs":CLI_Verbs()
 			.iter()
 			.map(|Each| serde_json::json!({
 				"Description":Each.Description,
@@ -3139,9 +3139,9 @@ use Hosted::Derivation::{Finding, Severity};
 use ::Generator::Runtime::Error::Result::Type;
 
 use ::Generator::Registry::{
-	Cli_Kind,
-	Cli_Verb,
-	Cli_Verbs,
+	CLI_Kind,
+	CLI_Verb,
+	CLI_Verbs,
 	Declare_Digest,
 	Declare_File,
 	Declare_Owner,

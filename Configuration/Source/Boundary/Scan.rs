@@ -2,12 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Scan_Text`, `Scan_Tokens` and `Named_Files`.
+//! - Declares `Facades_Of`, `Named_Files`, `Scan_Text` and `Scan_Tokens`.
+//! - `Facades_Of::Fn(Text) -> Vec<(usize, String)>`: cross-plane `pub use`
+//!   facade lines; delegates to `Common::Boundary::Scan::Facades_Of::Fn`.
 //! - `Scan_Text::Fn(Text) -> Vec<(usize, &'static str)>`: line-numbered hits of
 //!   a forbidden token in code lines; `//` comments are not facts.
 //! - `Scan_Tokens::Fn(Text, Tokens) -> Vec<(usize, &'static str)>`:
 //!   line-numbered hits of any token in `Tokens` in code lines.
-//! - `Named_Files::Fn(Dir, Names, Out)`: collects files under `Dir` whose path
+//! - `Named_Files::Fn(Directory, Names, Out)`: collects files under `Directory` whose path
 //!   contains one of `Names`.
 //!
 //! ## Limits
@@ -17,6 +19,8 @@
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
+
+pub mod Facades_Of;
 
 pub mod Named_Files;
 

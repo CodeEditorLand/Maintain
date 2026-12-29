@@ -7,10 +7,10 @@
 //!   `Implementation` leaf crate: the `Schema`/`Generation_Schema` tags,
 //!   `Owner`, `Ledger_Finding`, `Section`, `Ledger_Row`, `Generator`,
 //!   `Derivation`, `Extra_Artifact`, `Input_Kind`/`Input_Declaration` with
-//!   `Declare_File`/`Declare_Owner`/`Declare_Digest`, `Cli_Kind`/`Cli_Verb`,
+//!   `Declare_File`/`Declare_Owner`/`Declare_Digest`, `CLI_Kind`/`CLI_Verb`,
 //!   and the committed tables `Owners()`, `Findings()`, `Overlaps()`,
 //!   `Splice_Allow()`, `Generators()`, `Derivations()`, `Other_Artifacts()`,
-//!   `Find_Derivation()` and `Cli_Verbs()`.
+//!   `Find_Derivation()` and `CLI_Verbs()`.
 //! - `Generator_Value(Row)` and `Ledger_Value(Row)` render one row for the
 //!   machine-readable registry JSON; `Strings(Values)` is the shared
 //!   string-array renderer.
@@ -229,7 +229,7 @@ pub const fn Declare_Digest(Value:&'static str) -> Input_Declaration {
 
 /// Which CLI surface exposes a registry verb.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Cli_Kind {
+pub enum CLI_Kind {
 	Codegen,
 
 	Derivations,
@@ -239,12 +239,12 @@ pub enum Cli_Kind {
 
 /// One registry-backed CLI verb.
 #[derive(Clone, Copy)]
-pub struct Cli_Verb {
+pub struct CLI_Verb {
 	pub Name:&'static str,
 
 	pub Description:&'static str,
 
-	pub Kind:Cli_Kind,
+	pub Kind:CLI_Kind,
 }
 
 /// Every owner row in committed generation-ledger order.
@@ -278,15 +278,95 @@ pub fn Findings() -> &'static [Ledger_Finding] {
 }
 
 /// Output paths whose duplicate producer is allowlisted in report mode.
+///
+/// `Build::Order::Build_From` also consults this table: an allowlisted path
+/// written by two producers is a duplicate-producer read-modify-write pair, so
+/// neither producer's read of that path creates a producer ordering edge.
 pub fn Overlaps() -> &'static [&'static str] {
 	&["Element/Mountain/tauri.conf.json"]
 }
 
 /// Sources whose splice calls are allowlisted; every current splicing source
 /// is listed explicitly and must name a registered generator source.
+///
+/// Each entry records why its pattern is legitimate: refusal-message text
+/// (`format!`), deterministic rendering of typed owner rows, static template
+/// fragments, or `.find(`/`.replace(` inside generated TypeScript text and
+/// row-field lookups. No entry duplicates another owner's knowledge.
 pub fn Splice_Allow() -> &'static [&'static str] {
 	&[
+		// Reverse: `format!` in the policy-read refusal message only.
 		"Element/Maintain/Codegen/Source/Generator/Reverse/Fn.rs",
+
+		// EffectClaims: refusal text plus the compact generated Rust table
+		// (static header/tail fragments and row literals) rendered from the
+		// typed EffectClaim store rows.
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/EffectClaims/Fn.rs",
+
+		// MainThreadOwnership: refusal text, the compact generated ownership
+		// table rendered from the derived MainThreadProtocol rows, and `.find(`
+		// row-field lookups.
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/MainThreadOwnership/Fn.rs",
+
+		// Commands: `format!` in the store-read refusal messages only; the
+		// command table text is rendered by Store::Build::Emit::Command_Registry.
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Commands/Fn.rs",
+
+		// DTO: `format!` in the derivation refusal messages only; declarations
+		// are rendered by the typed DTO renderers.
+		"Element/Maintain/Codegen/Source/Generator/DTO/Fn.rs",
+
+		// MainThreadProtocol: validation and refusal text, derived-row and
+		// canonical digest rendering, and `.find(` data lookups.
+		"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs",
+
+		// Protocol: `format!` in the fact, policy and derived-store refusal
+		// messages only.
+		"Element/Maintain/Codegen/Source/Generator/Protocol/Fn.rs",
+
+		// Surface: `format!` in the fact, policy and derived-store refusal
+		// messages only.
+		"Element/Maintain/Codegen/Source/Generator/Surface/Fn.rs",
+
+		// LanguageFeatureSurface: `format!` in the fact, source and derived
+		// refusal messages only.
+		"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Fn.rs",
+
+		// Endpoint: refusal text, rendered endpoint rows and addresses, static
+		// generated TypeScript template fragments, and `.find(` in the
+		// generated TypeScript lookup.
+		"Element/Maintain/Codegen/Source/Generator/Endpoint.rs",
+
+		// SkyBridgeAdapters: refusal text, generated TypeScript row and module
+		// rendering, static template fragments, `.replace(` inside the generated
+		// TypeScript text, and `.find(` data lookups.
+		"Element/Maintain/Codegen/Source/Generator/SkyBridgeAdapters.rs",
+
+		// EnvironmentRegistry: `format!` builds the per-owner output path only;
+		// the bytes are rendered by Hosted::Environment::Render.
+		"Element/Maintain/Codegen/Source/Generator/EnvironmentRegistry.rs",
+
+		// URISchemeRegistry: refusal text, rendered scheme rows, static generated
+		// TypeScript template fragments, and `.find(` inside the generated
+		// TypeScript lookup.
+		"Element/Maintain/Codegen/Source/Generator/URISchemeRegistry.rs",
+
+		// TerminalRegistry: refusal text, rendered terminal rows, static
+		// generated TypeScript template fragments, `.find(` inside the generated
+		// TypeScript lookup, and `.find(` row lookups.
+		"Element/Maintain/Codegen/Source/Generator/TerminalRegistry.rs",
+
+		// ValueConverters: refusal text, rendered Rust and TypeScript converter
+		// expressions, static template fragments, the helper-export rewrite, and
+		// `.find(` DTO lookups.
+		"Element/Maintain/Codegen/Source/Generator/ValueConverters.rs",
+
+		// ObjectOwnership: `format!` in the table and runtime-registry refusal
+		// messages only.
+		"Element/Maintain/Codegen/Source/Generator/ObjectOwnership.rs",
+
+		// PathLayout: `format!` in the table-validation refusal message only.
+		"Element/Maintain/Codegen/Source/Generator/PathLayout.rs",
 	]
 }
 
@@ -320,7 +400,26 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Sky/Public/product.json",
+				".env.Land",
+				".env.Land.Production",
+				".env.Land.Node",
+				".env.Land.Extensions",
+				".env.Land.Telemetry",
+				".env.Land.Diagnostics",
+				".env.Land.Bundled",
+				".env.Land.Shim",
+				".env.Land.Production.Node",
+				".env.Land.Production.Extensions",
+				".env.Land.Production.Telemetry",
+				".env.Land.Production.Diagnostics",
+				".env.Land.Production.Bundled",
+				".env.Land.Production.Shim",
 				"Product* environment variables",
+				"Dependency/Microsoft/Dependency/Editor/extensions/*/package.json",
+				"Dependency/Microsoft/Dependency/Editor/product.json",
+				"Element/Rest/Target/Microsoft/VSCode/extensions/*/package.json",
+				"Element/Rest/Configuration/Source/Exclude/Family.rs",
+				"Element/Common/Configuration/Source/Runtime/Environment/Keys/Caller.rs",
 			],
 
 			Outputs:&["Element/Sky/Public/product.json"],
@@ -361,6 +460,21 @@ pub fn Generators() -> &'static [Generator] {
 			Inputs:&[
 				"Element/Sky/Public/product.json",
 				"Element/Maintain/Codegen/Source/ProductIdentity.ts",
+				"Element/Common/Configuration/Source/Runtime/Environment/Keys/Caller.rs",
+				".env.Land",
+				".env.Land.Production",
+				".env.Land.Node",
+				".env.Land.Extensions",
+				".env.Land.Telemetry",
+				".env.Land.Diagnostics",
+				".env.Land.Bundled",
+				".env.Land.Shim",
+				".env.Land.Production.Node",
+				".env.Land.Production.Extensions",
+				".env.Land.Production.Telemetry",
+				".env.Land.Production.Diagnostics",
+				".env.Land.Production.Bundled",
+				".env.Land.Production.Shim",
 				"Target/Knowledge.redb#Contract.Command",
 				"Target/Knowledge.redb#Inventory.Menu",
 				"Target/Knowledge.redb#Inventory.Keybinding",
@@ -368,7 +482,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/LanguageAssociations.json",
 				"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/SyntaxHighlighting/Languages.rs",
 				"Element/Mountain/tauri.conf.json",
-				".env.Land*",
 				"LandBuildDate/LandBuildKind/LandBuildPlatform/LandBuildFeatures environment variables",
 			],
 
@@ -532,7 +645,10 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model:"Codegen::Output::Tier::Capability rows (name, allowed values, default)",
 
-			Inputs:&["Element/Maintain/Codegen/Source/Tier.ts"],
+			Inputs:&[
+				"Element/Maintain/Codegen/Source/Tier.ts",
+				"Element/Maintain/FeatureCore/Source/Registry.rs",
+			],
 
 			Outputs:&["Element/Wind/Source/Utility/Tier.ts"],
 
@@ -569,7 +685,12 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model:"Runtime::Walk::Skip::Build::Const, Dependency::Const, Generated::Const and Cache::Const",
 
-			Inputs:&["Element/Maintain/Runtime/Source/Runtime/Walk/Skip"],
+			Inputs:&[
+				"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Build.rs",
+				"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Dependency.rs",
+				"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Generated.rs",
+				"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Cache.rs",
+			],
 
 			Outputs:&[
 				"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
@@ -713,16 +834,19 @@ pub fn Generators() -> &'static [Generator] {
 				"Target/Knowledge.redb#Lifecycle.Event",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
-				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Alias.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Predicate.rs",
 				"Target/Knowledge.redb#DerivedProtocol",
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
 				"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
 				"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
 				"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
-				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
+				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts",
+				"Element/Mountain/Configuration/Source",
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-				"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry.rs",
+				"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry/Channels.rs",
 			],
 
 			Outputs:&[
@@ -767,6 +891,22 @@ pub fn Generators() -> &'static [Generator] {
 			Inputs:&[
 				"Resolved .env.Land* environment",
 				"Discovered environment keys",
+				".env.Land",
+				".env.Land.Production",
+				".env.Land.Node",
+				".env.Land.Extensions",
+				".env.Land.Telemetry",
+				".env.Land.Diagnostics",
+				".env.Land.Bundled",
+				".env.Land.Shim",
+				".env.Land.Production.Node",
+				".env.Land.Production.Extensions",
+				".env.Land.Production.Telemetry",
+				".env.Land.Production.Diagnostics",
+				".env.Land.Production.Bundled",
+				".env.Land.Production.Shim",
+				"Element/Common/Configuration/Source/Runtime/Environment/Keys/Caller.rs",
+				"Substrate/Compositional/Source/Environment.md",
 			],
 
 			Outputs:&[
@@ -895,7 +1035,18 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model:"Constructive::Emit::Emit_Cfg_Flags over the active rails in Knowledge.redb",
 
-			Inputs:&["Target/Knowledge.redb#Contract.Selection"],
+			Inputs:&[
+				"Target/Knowledge.redb#Contract.Selection",
+				"Target/Knowledge.redb#Contract.Capability",
+				"Target/Knowledge.redb#Contract.Composition",
+				"Target/Knowledge.redb#Contract.Route",
+				"Target/Knowledge.redb#Flow.Rail",
+				"Target/Knowledge.redb#Projection.Subscription",
+				"Substrate/Store/Source/Contract/Capability/Defaults_Decl.rs",
+				"Substrate/Store/Source/Contract/Composition/Defaults_Decl.rs",
+				"Substrate/Store/Source/Contract/Constraint/Defaults_Decl.rs",
+				"Substrate/Store/Source/Contract/Selection/Defaults_Decl.rs",
+			],
 
 			Outputs:&[],
 
@@ -932,7 +1083,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model:"Common::Agent::Directory::Row joined with Common::Agent::Directory policy",
 
-			Inputs:&["Target/Knowledge.redb#Upstream.PromptLocation"],
+			Inputs:&[
+				"Target/Knowledge.redb#Upstream.PromptLocation",
+				"Element/Common/Configuration/Source/Domain/Agent/Directory/Table/Rules.rs",
+				"Element/Common/Configuration/Source/Domain/Agent/Directory/Table/Extras.rs",
+				"Element/Common/Configuration/Source/Domain/Agent/Directory/Table/Origin_Extras.rs",
+				"Element/Common/Configuration/Source/Domain/Agent/Directory/Toggle/Toggle_MCP.rs",
+			],
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Rest/AgentDirectories.rs",
@@ -1351,8 +1508,21 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Mountain/tauri.conf.json",
+				"Element/Mountain/tauri.conf.json5",
 				"Element/Mountain/Cargo.toml",
-				"Element/Sky/Target/Static",
+				"Element/Mountain/Proto/Vine.proto",
+				"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon",
+				"Substrate/Store/Source/Interface/Host/Declaration/Entry.rs",
+				"Element/Sky/Target",
+				"Element/Rest/Target/Microsoft/VSCode/out/vs",
+				"Element/Rest/Target/Microsoft/VSCode/extensions",
+				"Element/Rest/Target/Microsoft/VSCode/extensions.manifest.json",
+				"Element/Rest/Target/Microsoft/VSCode/node_modules.asar",
+				"Element/Rest/Target/Microsoft/VSCode/product.json",
+				"Element/Rest/Target/Microsoft/VSCode/node_modules",
+				"Element/Worker/Target/Worker.js",
+				"Element/Worker/Target/Worker",
+				"Element/Worker/Target/Telemetry",
 			],
 
 			Outputs:&[
@@ -1395,23 +1565,76 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Target/Knowledge.redb#Contract.Channel",
+				"Target/Knowledge.redb#Contract.Command",
 				"Target/Knowledge.redb#Contract.Proxy",
 				"Target/Knowledge.redb#Contract.Schema",
 				"Target/Knowledge.redb#Contract.Service",
+				"Target/Knowledge.redb#Inventory.Surface",
+				"Target/Knowledge.redb#Lifecycle.Event",
 				"Target/Knowledge.redb#DerivedSurface",
 				"Target/Knowledge.redb#DerivedProtocol",
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
+				"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Configuration/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Debug/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Decoration/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Diagnostic/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Document/DTO.rs",
+				"Element/Common/Configuration/Source/Runtime/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/Localization/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/Notebook/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/Progress/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/StatusBar/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/Storage/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/Tasks/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Quality/Testing/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/Webview/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/Window/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO.rs",
 				"Element/Common/Configuration/Source/Domain/Route/Presets.rs",
 				"Element/Common/Configuration/Source/Domain/Route/Profiles.rs",
 				"Element/Common/Configuration/Source/Domain/Route/Overlays.rs",
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
-				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
-				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts",
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
-				"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
-				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
-				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+				"Element/Cocoon/Source/Configuration/Route/Value/RoutePolicies.ts",
+				"Element/Wind/Source/IPC/SkyEvent.ts",
+				"Element/Wind/Source/IPC/Channel.ts",
+				"Element/Wind/Source/Configuration/Route/Value/RoutePresets.ts",
+				"Element/Vine/Configuration/Source/Route/Table/Routes.rs",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
+				"Element/Sky/Source",
+				"Element/Maintain/Codegen/Source/Sync/SkyChannels.ts",
+				"Element/Mountain/Configuration/Source",
+				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
+				"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry/Channels.rs",
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers",
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch",
+				"Element/Mountain/Configuration/Source/VSCodeAPI",
+				"Element/Mountain/Configuration/Source/ExtHostRPC",
+				"Element/Mountain/Configuration/Source/VSCode",
+				"Element/Mountain/Configuration/Source/Tile/Registry/Tiles.rs",
+				"Element/Mountain/Configuration/Source/Binary/IPC/Message/InvokeCommand.rs",
+				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+				"Element/Mountain/Configuration/Generated/Rest/TrackModel.rs",
+				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/Channel",
+				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub",
+				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
+				"Substrate/Store/Source/Foundation/Vocabulary.rs",
+				"Element/Maintain/Generator/Source/Registry.rs",
+				"Element/Maintain/Derive/Source/DTO/Manifest",
+				"Element/Vine/Configuration/Source",
 			],
 
 			Outputs:&["Target/Knowledge.redb#DerivedImplementationState"],
@@ -1452,12 +1675,62 @@ pub fn Generators() -> &'static [Generator] {
 			Inputs:&[
 				"Element/Maintain/Derive/Source/DTO/Manifest.rs",
 				"Element/Maintain/Derive/Source/DTO/Manifest",
-				"Element/Common/Configuration/Source",
-				"Element/Mountain/Configuration/Source",
+				"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Configuration/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Debug/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Decoration/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Diagnostic/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Document/DTO.rs",
+				"Element/Common/Configuration/Source/Runtime/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/Localization/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/Notebook/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/Progress/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/StatusBar/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/Storage/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/Tasks/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Quality/Testing/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/Webview/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/Window/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Authentication/DTO",
+				"Element/Common/Configuration/Source/Contract/Chat/DTO",
+				"Element/Common/Configuration/Source/Contract/Comments/DTO",
+				"Element/Common/Configuration/Source/Contract/Configuration/DTO",
+				"Element/Common/Configuration/Source/Contract/Debug/DTO",
+				"Element/Common/Configuration/Source/Contract/Diagnostic/DTO",
+				"Element/Common/Configuration/Source/Contract/Document/DTO",
+				"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO",
+				"Element/Common/Configuration/Source/Workbench/IPC/DTO",
+				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO",
+				"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO",
+				"Element/Common/Configuration/Source/Workbench/Localization/DTO",
+				"Element/Common/Configuration/Source/Workbench/Notebook/DTO",
+				"Element/Common/Configuration/Source/Workbench/Progress/DTO",
+				"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO",
+				"Element/Common/Configuration/Source/Services/Project/Storage/DTO",
+				"Element/Common/Configuration/Source/Services/Project/Tasks/DTO",
+				"Element/Common/Configuration/Source/Services/Quality/Testing/DTO",
+				"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO",
+				"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO",
+				"Element/Common/Configuration/Source/Services/Surface/Window/DTO",
+				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO",
+				"Element/Common/Configuration/Source/Runtime/Environment/Values/DTO/TelemetryConfiguration.rs",
 				"Element/Maintain/Codegen/Source/Contract.rs",
 				"Element/Maintain/Codegen/Source/Contract",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/shared/tasks.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib/testing/common/testTypes.ts",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/common/views.ts",
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
 				"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
@@ -1527,6 +1800,7 @@ pub fn Generators() -> &'static [Generator] {
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs",
+				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser/mainThread*.ts",
 			],
 
 			Outputs:&[
@@ -1570,6 +1844,10 @@ pub fn Generators() -> &'static [Generator] {
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Element/Maintain/Codegen/Source/Generator/Protocol/Policy.rs",
+				"Element/Maintain/Codegen/Source/Generator/Protocol/Rpc.md",
+				"Element/Maintain/Codegen/Source/Generator/Protocol/Vine.md",
+				"Element/Maintain/Codegen/Source/Generator/Protocol/VineModule.md",
+				"Element/Maintain/Codegen/Source/Generator/Protocol/VineProto.md",
 			],
 
 			Outputs:&[
@@ -1618,6 +1896,10 @@ pub fn Generators() -> &'static [Generator] {
 				"Target/Knowledge.redb#Upstream.VSCodeSchema",
 				"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
 				"Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs",
+				"Element/Maintain/Codegen/Source/Generator/Surface/Surfaces.md",
+				"Element/Maintain/Codegen/Source/Generator/Surface/Contract.md",
+				"Element/Maintain/Codegen/Source/Generator/Surface/Module.md",
+				"Element/Maintain/Codegen/Source/Generator/Surface/OverrideSurfaces.md",
 			],
 
 			Outputs:&[
@@ -1653,7 +1935,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Regen:"cargo run -q -p Maintain -- Codegen LanguageFeatureSurface",
 
-			Policy:"Mixed",
+			Policy:"CheckedIn",
 
 			Certificate_Policy:"GateOnly",
 
@@ -1666,6 +1948,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType.rs",
 				"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Policy.rs",
+				"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/LanguageFeatureSurface.md",
 			],
 
 			Outputs:&[
@@ -1754,7 +2037,6 @@ pub fn Generators() -> &'static [Generator] {
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
 				"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
-				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 			],
 
 			Outputs:&[
@@ -1810,7 +2092,11 @@ pub fn Generators() -> &'static [Generator] {
 
 			Model:"Hosted::Diagnostic::CodeRegistry authored rows rendered to TypeScript",
 
-			Inputs:&["Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs"],
+			Inputs:&[
+				"Substrate/Hosted/Source/Diagnostic/CodeRegistry.rs",
+				"Substrate/Hosted/Source/Diagnostic/MessageCatalog.rs",
+				"Substrate/Hosted/Source/ErrorTaxonomy.rs",
+			],
 
 			Outputs:&[
 				"Element/Common/TypeScript/Function/DiagnosticRegistry.ts",
@@ -2014,6 +2300,55 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Value/Converter/Kind.rs",
 				"Element/Common/Configuration/Source/Value/Converter/Validate.rs",
 				"Element/Maintain/Derive/Source/DTO/Manifest/Family.rs",
+				"Element/Maintain/Derive/Source/DTO/Manifest",
+				"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Configuration/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Debug/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Decoration/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Diagnostic/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Document/DTO.rs",
+				"Element/Common/Configuration/Source/Runtime/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/IPC/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/Localization/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/Notebook/DTO.rs",
+				"Element/Common/Configuration/Source/Workbench/Progress/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/StatusBar/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/Storage/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/Tasks/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Quality/Testing/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/Webview/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Surface/Window/DTO.rs",
+				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO.rs",
+				"Element/Common/Configuration/Source/Contract/Authentication/DTO",
+				"Element/Common/Configuration/Source/Contract/Chat/DTO",
+				"Element/Common/Configuration/Source/Contract/Comments/DTO",
+				"Element/Common/Configuration/Source/Contract/Configuration/DTO",
+				"Element/Common/Configuration/Source/Contract/Debug/DTO",
+				"Element/Common/Configuration/Source/Contract/Diagnostic/DTO",
+				"Element/Common/Configuration/Source/Contract/Document/DTO",
+				"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO",
+				"Element/Common/Configuration/Source/Workbench/IPC/DTO",
+				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO",
+				"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO",
+				"Element/Common/Configuration/Source/Workbench/Localization/DTO",
+				"Element/Common/Configuration/Source/Workbench/Notebook/DTO",
+				"Element/Common/Configuration/Source/Workbench/Progress/DTO",
+				"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO",
+				"Element/Common/Configuration/Source/Services/Project/Storage/DTO",
+				"Element/Common/Configuration/Source/Services/Project/Tasks/DTO",
+				"Element/Common/Configuration/Source/Services/Quality/Testing/DTO",
+				"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO",
+				"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO",
+				"Element/Common/Configuration/Source/Services/Surface/Window/DTO",
+				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/position.ts",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/range.ts",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHostTypes/selection.ts",
@@ -2079,6 +2414,28 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/ObjectOwnership/Row.rs",
 				"Element/Common/Configuration/Source/ObjectOwnership/Validate.rs",
 				"Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
+				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Diagnostics/Markers.rs",
+				"Element/Mountain/Configuration/Source/Environment/Interface/StatusBarProvider/EntryManagement/SetStatusBarEntryImpl.rs",
+				"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
+				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
+				"Element/Mountain/Test/App/FunctionalSmoke.mjs",
+				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
+				"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+				"Element/Mountain/Configuration/Source/Command/Registry.rs",
+				"Element/Mountain/Configuration/Source/Command/Bootstrap/Registration/RegisterNativeCommands.rs",
+				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Surface/Webviews/WebviewState.rs",
+				"Element/Mountain/Configuration/Source/Environment/Interface/WebviewProvider/Contract/ImplWebviewProvider.rs",
+				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Surface/Terminals.rs",
+				"Element/Mountain/Configuration/Source/Environment/Runtime/TerminalProvider/Contract/ImplTerminalProvider.rs",
+				"Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider/Contract/ImplTesting.rs",
+				"Element/Mountain/Configuration/Source/Environment/Runtime/TestProvider.rs",
+				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/MainThreadFeatures/Testing/TestingState.rs",
+				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/MainThreadFeatures/Features/ServiceState.rs",
+				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/DebugState.rs",
+				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Runtime/Debug/DebugState/RegisterDebugConfigurationProvider.rs",
+				"Element/Mountain/Configuration/Source/ApplicationState/State/ExtensionState/ProviderRegistration.rs",
+				"Element/Mountain/Configuration/Source/ApplicationState/State/ExtensionState/ProviderRegistration/RegisterProvider.rs",
+				"Element/Mountain/Configuration/Source/Environment/Language/LanguageFeatureProvider/Registration/RegisterProvider.rs",
 			],
 
 			Outputs:&[
@@ -2120,11 +2477,7 @@ pub fn Generators() -> &'static [Generator] {
 			Model:"Common::Profile::Layout::Table::Rows::All validated by Common::Profile::Layout::Validate::Fn and rendered through Common::Profile::Layout::Project::Fn",
 
 			Inputs:&[
-				"Element/Common/Configuration/Source/Domain/Profile/Layout/Table.rs",
-				"Element/Common/Configuration/Source/Domain/Profile/Layout/Row.rs",
-				"Element/Common/Configuration/Source/Domain/Profile/Layout/Resolve.rs",
-				"Element/Common/Configuration/Source/Domain/Profile/Layout/Validate.rs",
-				"Element/Common/Configuration/Source/Domain/Profile/Layout/Project.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout",
 			],
 
 			Outputs:&["Element/Common/TypeScript/Generated/PathLayout.ts"],
@@ -2166,8 +2519,13 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Resolve.rs",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Project.rs",
-				"Element/Common/Configuration/Source/Domain/Profile/Layout/Table.rs",
-				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/DefaultProfileID.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/DefaultProfileName.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/UserDir.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/ProfilesDir.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Table/Resources.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Resolve.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Row.rs",
 			],
 
 			Outputs:&[
@@ -2328,7 +2686,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				"Element/Wind/Source",
 				"Element/Mountain/Configuration/Source",
 				"Target/Knowledge.redb#Contract.Service",
-				"Target/Knowledge.redb#Foundation.Consumer",
+				"Target/Knowledge.redb#Projection.Consumer",
 				"Element/Rest/Generated/Fact",
 			],
 
@@ -3058,12 +3416,62 @@ pub fn Derivations() -> &'static [Derivation] {
 				Inputs:&[
 					"Element/Maintain/Derive/Source/DTO/Manifest.rs",
 					"Element/Maintain/Derive/Source/DTO/Manifest",
-					"Element/Common/Configuration/Source",
-					"Element/Mountain/Configuration/Source",
+					"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
+					"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
+					"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
+					"Element/Common/Configuration/Source/Contract/Configuration/DTO.rs",
+					"Element/Common/Configuration/Source/Contract/Debug/DTO.rs",
+					"Element/Common/Configuration/Source/Contract/Decoration/DTO.rs",
+					"Element/Common/Configuration/Source/Contract/Diagnostic/DTO.rs",
+					"Element/Common/Configuration/Source/Contract/Document/DTO.rs",
+					"Element/Common/Configuration/Source/Runtime/DTO.rs",
+					"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO.rs",
+					"Element/Common/Configuration/Source/Workbench/IPC/DTO.rs",
+					"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO.rs",
+					"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO.rs",
+					"Element/Common/Configuration/Source/Workbench/Localization/DTO.rs",
+					"Element/Common/Configuration/Source/Workbench/Notebook/DTO.rs",
+					"Element/Common/Configuration/Source/Workbench/Progress/DTO.rs",
+					"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO.rs",
+					"Element/Common/Configuration/Source/Services/Surface/StatusBar/DTO.rs",
+					"Element/Common/Configuration/Source/Services/Project/Storage/DTO.rs",
+					"Element/Common/Configuration/Source/Services/Project/Tasks/DTO.rs",
+					"Element/Common/Configuration/Source/Services/Quality/Testing/DTO.rs",
+					"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO.rs",
+					"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO.rs",
+					"Element/Common/Configuration/Source/Services/Surface/Webview/DTO.rs",
+					"Element/Common/Configuration/Source/Services/Surface/Window/DTO.rs",
+					"Element/Common/Configuration/Source/Services/Project/Workspace/DTO.rs",
+					"Element/Common/Configuration/Source/Contract/Authentication/DTO",
+					"Element/Common/Configuration/Source/Contract/Chat/DTO",
+					"Element/Common/Configuration/Source/Contract/Comments/DTO",
+					"Element/Common/Configuration/Source/Contract/Configuration/DTO",
+					"Element/Common/Configuration/Source/Contract/Debug/DTO",
+					"Element/Common/Configuration/Source/Contract/Diagnostic/DTO",
+					"Element/Common/Configuration/Source/Contract/Document/DTO",
+					"Element/Common/Configuration/Source/Workbench/FileSystem/Contract/DTO",
+					"Element/Common/Configuration/Source/Workbench/IPC/DTO",
+					"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO",
+					"Element/Common/Configuration/Source/Workbench/LanguageModel/DTO",
+					"Element/Common/Configuration/Source/Workbench/Localization/DTO",
+					"Element/Common/Configuration/Source/Workbench/Notebook/DTO",
+					"Element/Common/Configuration/Source/Workbench/Progress/DTO",
+					"Element/Common/Configuration/Source/Services/Project/SourceControlManagement/DTO",
+					"Element/Common/Configuration/Source/Services/Project/Storage/DTO",
+					"Element/Common/Configuration/Source/Services/Project/Tasks/DTO",
+					"Element/Common/Configuration/Source/Services/Quality/Testing/DTO",
+					"Element/Common/Configuration/Source/Services/Surface/TreeView/DTO",
+					"Element/Common/Configuration/Source/Services/Surface/UserInterface/DTO",
+					"Element/Common/Configuration/Source/Services/Surface/Window/DTO",
+					"Element/Common/Configuration/Source/Services/Project/Workspace/DTO",
+					"Element/Common/Configuration/Source/Runtime/Environment/Values/DTO/TelemetryConfiguration.rs",
 					"Element/Maintain/Codegen/Source/Contract.rs",
 					"Element/Maintain/Codegen/Source/Contract",
 					"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
 					"Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
+					"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/shared/tasks.ts",
+					"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/contrib/testing/common/testTypes.ts",
+					"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/common/views.ts",
 					"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageEntry.rs",
 					"Element/Common/Configuration/Source/Services/Project/Storage/DTO/StorageChangeEvent.rs",
 					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Sky/Fn.rs",
@@ -3887,21 +4295,21 @@ pub fn Find_Derivation(ID:&str) -> Option<&'static Derivation> {
 
 /// Registry-backed CLI verbs derived from `Codegen`, `Derivations` and the
 /// `Verb` of every derivation row.
-pub fn Cli_Verbs() -> Vec<Cli_Verb> {
-	let mut Out:Vec<Cli_Verb> = vec![
-		Cli_Verb {
+pub fn CLI_Verbs() -> Vec<CLI_Verb> {
+	let mut Out:Vec<CLI_Verb> = vec![
+		CLI_Verb {
 			Name:"Codegen",
 
 			Description:"Run one code generator over the tree",
 
-			Kind:Cli_Kind::Codegen,
+			Kind:CLI_Kind::Codegen,
 		},
-		Cli_Verb {
+		CLI_Verb {
 			Name:"Derivations",
 
 			Description:"List, emit or check the registered derivation domains",
 
-			Kind:Cli_Kind::Derivations,
+			Kind:CLI_Kind::Derivations,
 		},
 	];
 
@@ -3912,10 +4320,10 @@ pub fn Cli_Verbs() -> Vec<Cli_Verb> {
 			continue;
 		}
 
-		Out.push(Cli_Verb {
+		Out.push(CLI_Verb {
 			Name:Each.Verb,
 			Description:Each.Description,
-			Kind:Cli_Kind::Domain,
+			Kind:CLI_Kind::Domain,
 		});
 	}
 

@@ -20,7 +20,7 @@ fn Fn() {
 		Water.join("Configuration/Source/Library.rs"),
 		"pub use Hosted::File;\n",
 	)
-	.expect("write forbidden Water facade");
+	.expect("write forbidden cross-plane Water facade");
 
 	let Summaries = Boundary::Elements::Fn(&Root).expect("elements audit");
 

@@ -26,7 +26,7 @@
 //!   serialized shapes are not pinned by the shared narrow parser: only the
 //!   declared body is compared, so extended DTOs are left for a later wave
 //!   instead of authoring a body that would drop inherited wire fields.
-//! - `json` fields are opaque (`serde_json::Value` / `JsonValue`); their inner
+//! - `json` fields are opaque (`serde_json::Value` / `JSONValue`); their inner
 //!   shape is owned by the URI, enum and markdown codecs.
 //! - `Output` bridge payloads are first-party wire contracts owned by this
 //!   schema and carry no external pin: Mountain/Vine producers construct the

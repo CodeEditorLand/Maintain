@@ -547,6 +547,18 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
 					"Check_Blocks_Unowned_Legacy_Input_After_Ratchet_Burndown",
 				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
+					"Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
+					"Reader_Of_Allowlisted_Output_Keeps_Producer_Dependency",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs",
+					"Non_Allowlisted_Duplicate_Producer_Read_Write_Path_Still_Cycles",
+				),
 			],
 
 			Vitest_Tests:&[],
@@ -561,6 +573,9 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs#Check_Refuses_Unowned_Generated_Input",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Build/Order/Tests.rs#Non_Allowlisted_Duplicate_Producer_Read_Write_Path_Still_Cycles",
 				),
 			],
 		},
@@ -582,7 +597,7 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
-					"Splice_Replaces_Nested_Json_Member_And_Keeps_External_Entries",
+					"Splice_Replaces_Nested_JSON_Member_And_Keeps_External_Entries",
 				),
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
@@ -1024,7 +1039,7 @@ pub fn Rows() -> &'static [Row] {
 			Unit_Tests:&[
 				Test(
 					"Element/Maintain/Test/Derivation/Registration.rs",
-					"RegistryDrivesValidatorsGatesAndCliVerbs",
+					"RegistryDrivesValidatorsGatesAndCLIVerbs",
 				),
 				Test(
 					VALIDATE_TESTS,
@@ -1884,7 +1899,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"Exactly one SCM provider is observed across service counts, context key, repository rows, handles and DOM rows.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#ScmProviderOnce",
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#SCMProviderOnce",
 
 			Structural_Gates:&[],
 
@@ -1905,7 +1920,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"SCM resource rows match the real Git porcelain status multiset.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#ScmRowsMatchGit",
+			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#SCMRowsMatchGit",
 
 			Structural_Gates:&[],
 

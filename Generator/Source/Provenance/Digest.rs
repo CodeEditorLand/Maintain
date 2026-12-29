@@ -270,7 +270,7 @@ fn Section_Digest(
 			Store::Build::Plan::Read(&Store).and_then(|Rows| {
 				let Selected:Vec<&Store::Build::Plan::Type> = Rows
 					.iter()
-					.filter(|Each| Each.ID == ID)
+					.filter(|Each| Each.ID.as_str() == ID)
 					.collect();
 
 				serde_json::to_vec(&Selected).map_err(|Why| Why.to_string())
@@ -367,6 +367,8 @@ fn Family_Table(Store:&Path, Section:&str) -> Option<Result<Vec<u8>, String>> {
 		"Contract.Condition" => JSON_Rows(Store::Contract::Condition::Read(Store)),
 
 		"Contract.Proxy" => JSON_Rows(Store::Contract::Proxy::Read(Store)),
+
+		"Contract.Route" => JSON_Rows(Store::Contract::Route::Read(Store)),
 
 		"Contract.Schema" => JSON_Rows(Store::Contract::Schema::Read(Store)),
 

@@ -595,7 +595,7 @@ fn Match_Artifacts(Map:&super::Model::Map, Candidate:&str) -> Vec<String> {
 fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
 	let mut Files:Vec<PathBuf> = Vec::new();
 
-	for Base in crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+	for Base in Hosted::Workspace::Element_Directories(
 		Root,
 	) {
 		for Sub in [

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `EveryCodegenVerbIsRegisteredInOperationsCliAndLedger`: every
+//! - `EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger`: every
 //!   `Codegen::Engine::Verb::Enum` variant is either in
 //!   `Codegen::Engine::All::Operations::Const` (the one list the build and the
 //!   `CodegenCheck` gate run) or in the explicit non-operation set (`Reconcile`
@@ -11,7 +11,7 @@
 //!   exactly one `Maintain.Codegen.<Name>` ledger row with the discovered
 //!   producer, gate `CodegenCheck` and an existing source file; no
 //!   `Maintain.Codegen.*` generator row exists without an operation.
-//! - `DedicatedDomainVerbsAreRegisteredInCli`: clap's command tree exposes
+//! - `DedicatedDomainVerbsAreRegisteredInCLI`: clap's command tree exposes
 //!   `Codegen`, `Derivations` and the dedicated domain verbs `DecisionPolicy`,
 //!   `StateAuthority`, `Ownership` and `WorkspaceTopology`.
 //! - `CodegenRegistryMatchesEnumOperationsAndHelp`: the hand-declared
@@ -19,9 +19,9 @@
 //!   and doc-comment help equal `Registry::Codegen_Verbs()` in order, and
 //!   `Codegen::Engine::All::Operations::Const` equals
 //!   `Registry::Codegen_Operations()`.
-//! - `RegistryDrivesValidatorsGatesAndCliVerbs`: `Validate::Registry::All`
+//! - `RegistryDrivesValidatorsGatesAndCLIVerbs`: `Validate::Registry::All`
 //!   projects `Registry::Validators()`, every derivation gate row has a
-//!   description, every `Registry::Cli_Verbs` spelling is a real clap
+//!   description, every `Registry::CLI_Verbs` spelling is a real clap
 //!   subcommand, and `Registry::Validate()` reports no findings.
 //!   `BuildOrderCheck` and `WorkspaceTopologyCheck` are root-needing gate rows.
 //! - `MUST NOT` accept an unregistered generator or domain (the asserts above).
@@ -42,7 +42,7 @@ use std::{
 
 use clap::{CommandFactory, ValueEnum};
 use LibraryMaintain::{
-	CLI::Root::Struct as CliRoot,
+	CLI::Root::Struct as CLIRoot,
 	Codegen::Engine::{All::Operations, Verb::Enum as CodegenVerb},
 	Registry as GeneratorRegistry,
 };
@@ -55,7 +55,7 @@ const DerivationGateSource:&str =
 fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 #[test]
-fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
+fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 	let Root = root();
 
 	let Operation_Names:BTreeSet<&str> =
@@ -148,8 +148,8 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 }
 
 #[test]
-fn DedicatedDomainVerbsAreRegisteredInCli() {
-	let Command = CliRoot::command();
+fn DedicatedDomainVerbsAreRegisteredInCLI() {
+	let Command = CLIRoot::command();
 
 	let Names:BTreeSet<String> = Command
 		.get_subcommands()
@@ -299,7 +299,7 @@ fn CodegenRegistryMatchesEnumOperationsAndHelp() {
 }
 
 #[test]
-fn RegistryDrivesValidatorsGatesAndCliVerbs() {
+fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 	let Gates = GeneratorRegistry::Derivation_Gates();
 
 	assert!(!Gates.is_empty(), "no derivation gates registered");
@@ -331,14 +331,14 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 		assert!(!Gate.Description.is_empty(), "{} gate description", Gate.Name);
 	}
 
-	let Command = CliRoot::command();
+	let Command = CLIRoot::command();
 
 	let Names:BTreeSet<String> = Command
 		.get_subcommands()
 		.map(|Each| Each.get_name().to_string())
 		.collect();
 
-	for Verb in ::Generator::Registry::Cli_Verbs() {
+	for Verb in ::Generator::Registry::CLI_Verbs() {
 		assert!(
 			Names.contains(Verb.Name),
 			"registry CLI verb `{}` is not a Maintain subcommand; registered: {Names:?}",

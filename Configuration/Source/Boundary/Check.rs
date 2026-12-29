@@ -19,7 +19,7 @@ pub mod Check_Elements;
 /// # Errors
 ///
 /// Returns the boundary detail when any forbidden reference, file, dependency
-/// or facade is present, or when the report cannot be produced.
+/// or cross-plane facade is present, or when the report cannot be produced.
 pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 	let Summary = Report::Fn(LandRoot)?;
 

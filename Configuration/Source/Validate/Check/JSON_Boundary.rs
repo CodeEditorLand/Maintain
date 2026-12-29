@@ -186,14 +186,14 @@ pub const Rules:&[Rule] = &[
 ];
 
 /// Roots walked for `.json` artifacts outside `Element/**/Generated/**`.
-const Config_Roots:&[&str] = &[
+const Configuration_Roots:&[&str] = &[
 	Common::Profile::Layout::Build::GeneratedDirectory::Const,
 	"Element/Maintain/Model",
 	"Element/Maintain/Configuration/Validate",
 ];
 
 /// Directory names never descended into while looking for generated artifacts.
-const Element_Ignore_Dirs:&[&str] = &[
+const Element_Ignore_Directories:&[&str] = &[
 	"node_modules",
 	"Target",
 	"target",
@@ -217,7 +217,7 @@ const Element_Ignore_Dirs:&[&str] = &[
 ];
 
 /// Directory names never descended into under `.config/land`.
-const Config_Ignore_Dirs:&[&str] =
+const Configuration_Ignore_Directories:&[&str] =
 	&["node_modules", "Target", "target", ".git", "dist", "coverage", ".turbo"];
 
 /// Report internal JSON artifacts that are new, and ratchet the legacy ones.
@@ -226,12 +226,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Out = Report::Report::New("json-boundary");
 
-	let mut Json_Files:Vec<String> = Vec::new();
+	let mut JSON_Files:Vec<String> = Vec::new();
 
 	let Element_Options = Walk_Options {
 		Extensions:Some(&[".json"]),
 
-		Ignore_Dirs:Element_Ignore_Dirs,
+		Ignore_Dirs:Element_Ignore_Directories,
 
 		Ignore_File:None,
 
@@ -242,29 +242,29 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Relative = Relative_To(&Root, &File);
 
 		if Relative.split('/').any(|Segment| Segment == "Generated") {
-			Json_Files.push(Relative);
+			JSON_Files.push(Relative);
 		}
 	}
 
-	let Config_Options = Walk_Options {
+	let Configuration_Options = Walk_Options {
 		Extensions:Some(&[".json"]),
 
-		Ignore_Dirs:Config_Ignore_Dirs,
+		Ignore_Dirs:Configuration_Ignore_Directories,
 
 		Ignore_File:None,
 
 		Max_Bytes:None,
 	};
 
-	for Prefix in Config_Roots {
-		for File in Walk(&Root.join(*Prefix), &Config_Options) {
-			Json_Files.push(Relative_To(&Root, &File));
+	for Prefix in Configuration_Roots {
+		for File in Walk(&Root.join(*Prefix), &Configuration_Options) {
+			JSON_Files.push(Relative_To(&Root, &File));
 		}
 	}
 
-	Json_Files.sort();
+	JSON_Files.sort();
 
-	Json_Files.dedup();
+	JSON_Files.dedup();
 
 	let mut New_Files:Vec<String> = Vec::new();
 
@@ -273,7 +273,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Allowed:usize = 0;
 
-	for Relative in &Json_Files {
+	for Relative in &JSON_Files {
 		let Matched = Rules
 			.iter()
 			.enumerate()
@@ -312,7 +312,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			&format!(
 				"{} JSON artifact(s) under internal scopes classified; 0 new internal derivation artifacts ({} external/fixture allowed, {} legacy ratcheted)",
 
-				Json_Files.len(),
+				JSON_Files.len(),
 
 				Allowed,
 
@@ -360,7 +360,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Script_Options = Walk_Options {
 		Extensions:Some(&[".mjs", ".js", ".cjs"]),
 
-		Ignore_Dirs:Config_Ignore_Dirs,
+		Ignore_Dirs:Configuration_Ignore_Directories,
 
 		Ignore_File:None,
 

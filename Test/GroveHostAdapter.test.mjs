@@ -435,16 +435,16 @@ test("profiles and Mountain stay honestly unavailable until a binary is built an
 	const Hosting = Read(
 		"Element/Cocoon/Source/Configuration/Variants/Value/HostingVariants.ts",
 	);
-	const WasmStart = Hosting.indexOf("WASM: {");
-	const WebWorkerStart = Hosting.indexOf("WebWorker: {", WasmStart);
-	const WasmRow = Hosting.slice(WasmStart, WebWorkerStart);
+	const WASMStart = Hosting.indexOf("WASM: {");
+	const WebWorkerStart = Hosting.indexOf("WebWorker: {", WASMStart);
+	const WASMRow = Hosting.slice(WASMStart, WebWorkerStart);
 	assert.match(
-		WasmRow,
+		WASMRow,
 		/Mode: "Unsupported"/,
 		"Cocoon WASM row still refuses",
 	);
 	assert.match(
-		WasmRow,
+		WASMRow,
 		/Supported: false/,
 		"Cocoon WASM row stays unsupported",
 	);

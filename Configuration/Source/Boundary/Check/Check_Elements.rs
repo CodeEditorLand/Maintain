@@ -14,7 +14,8 @@
 /// # Errors
 ///
 /// Returns the failing Element details when any Element is undeclared or
-/// carries forbidden references/files/dependencies/packages/facades.
+/// carries forbidden references/files/dependencies/packages/cross-plane
+/// facades.
 pub fn Fn(LandRoot:&Path) -> Result<String, String> {
 	let Summaries = Elements::Fn(LandRoot)?;
 

@@ -49,7 +49,7 @@ fn Relative_Path_Resolves_Source_Alias_Targets() {
 }
 
 #[test]
-fn Splice_Replaces_Nested_Json_Member_And_Keeps_External_Entries() {
+fn Splice_Replaces_Nested_JSON_Member_And_Keeps_External_Entries() {
 	let Replaced = super::Splice::Replace_Member(
 		"{\n\t\"name\": \"@codeeditorland/sky\",\n\t\"dependencies\": {\n\t\t\"external\": \"1.2.3\",\n\t\t\"@codeeditorland/common\": \"0.0.1\"\n\t},\n\t\"compilerOptions\": {\n\t\t\"paths\": {\n\t\t\t\"@Old/*\": [\"./Old/*\"]\n\t\t},\n\t\t\"strict\": true\n\t}\n}\n",
 
@@ -373,27 +373,6 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 		}),
 		"Maintain -> Rest edge is missing"
 	);
-}
-
-#[test]
-fn Member_Excludes_Matches_Workspace_Path_Boundaries() {
-	let Excluded = vec![
-		String::from("Element/Water"),
-		String::from("Dependency/Development/Dependency/node"),
-	];
-
-	assert!(super::Member::Excludes(&Excluded, "Element/Water"));
-
-	assert!(super::Member::Excludes(&Excluded, "Element/Water/Core"));
-
-	assert!(super::Member::Excludes(
-		&Excluded,
-		"Element\\Water\\Core"
-	));
-
-	assert!(!super::Member::Excludes(&Excluded, "Element/Waterfall"));
-
-	assert!(!super::Member::Excludes(&Excluded, "Element/Air"));
 }
 
 use std::{

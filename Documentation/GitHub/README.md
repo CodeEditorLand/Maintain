@@ -134,7 +134,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Configuration/Source/CLI/Build/Argument.rs`                        | Build argument set                                                     |
 | `Configuration/Source/Build/Resolution/Variant.rs`                  | Shell variant and flavor resolution                                    |
 | `Configuration/Source/Registry.rs`                                  | Typed codegen verb, derivation gate and validator registry             |
-| `Model/ImplementationState.json`                                    | Static implementation-state snapshot                                   |
+| `Target/Knowledge.redb#DerivedImplementationState`                  | Typed implementation-state rows (`Maintain.Derive.Implementation`)     |
 | `Source/Template.rs`                                                | Element template source                                                |
 | `Test/Assembly.rs`, `Test/Boundary.rs`                              | Assembly and boundary tests                                            |
 
@@ -153,7 +153,8 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Driver`). `Test/Boundary.rs` pins it.
 - [Maintain][Maintain] 💪🏻 never reads `Research/Keys` or Water/Route ledgers to
   decide a maintenance act; the gate is a static boundary check over
-  [Maintain][Maintain] 💪🏻 itself and every Element.
+  [Maintain][Maintain] 💪🏻 itself and every workspace Element (root `Cargo.toml`
+  `[workspace] exclude` research assets skipped).
 - [Rest][Rest] ⛱️ owns the compiled VS Code tree consumed by [Cocoon][Cocoon] 🦋
   and [Sky][Sky] 🌌. There is no separate compiled-tree Element, and
   [Maintain][Maintain] 💪🏻 does not invoke a shell script for that step.

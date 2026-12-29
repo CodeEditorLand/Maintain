@@ -4,13 +4,13 @@
 /// workspace-excluded tree.
 pub(crate) fn Fn(LandRoot:&Path) -> Vec<PathBuf> {
 	let Excluded =
-		crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(LandRoot);
+		Hosted::Workspace::Exclude_List(LandRoot);
 
 	::Runtime::Walk::Fn::Fn(
 		&LandRoot.join("Element"),
 		|Entry:&Entry| {
 			crate::Script::Build::Clean::Walk::Keep::Fn(&Entry.Path, LandRoot)
-				&& !crate::Build::Resolution::WorkspaceTopology::Member::Excludes_Path(
+				&& !Hosted::Workspace::Excludes_Path(
 					LandRoot,
 					&Excluded,
 					&Entry.Path,

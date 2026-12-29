@@ -47,7 +47,7 @@ use super::{
 
 /// Canonical JSON text of one ingested Rest fact: every row table and the scan
 /// coverage metadata come from the shared `Knowledge.redb` store.
-fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
+pub fn Fact_Text(Root:&Path, Name:&str) -> Result<String, String> {
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	if Name == "meta" {

@@ -1,10 +1,11 @@
 # Attach-only runtime probe scenario.
 #
 # Connects to an already running Mountain: DebugREPL on repl_port (default
-# 5052), CDP on cdp_port (default 9229) and the extension-host log located
-# through the pointer-first reader. It never launches, reloads or stops a
-# process. Override endpoints with --Scenario-Argument repl_port=...,
-# cdp_port=..., logs_directory=... or explicit_path=...
+# 5052), WebView2 CDP on cdp_port (default 9222, the CdpPort default of the
+# Common Endpoint WebView2CDP row) and the extension-host log located through
+# the pointer-first reader. It never launches, reloads or stops a process.
+# Override endpoints with --Scenario-Argument repl_port=..., cdp_port=...,
+# logs_directory=... or explicit_path=...
 
 Schema = "land.scenario-runner.scenario/1"
 ID = "runtime-probe-attach"

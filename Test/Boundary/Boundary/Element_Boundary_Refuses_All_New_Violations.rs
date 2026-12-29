@@ -1,7 +1,7 @@
-//! # Test::Boundary::Boundary::Element_Boundary_Refuses_All_New_Violations: The Element scan refuses forbidden files, Cargo/npm dependencies, facades
+//! # Test::Boundary::Boundary::Element_Boundary_Refuses_All_New_Violations: The Element scan refuses forbidden files, Cargo/npm dependencies and cross-plane facades
 
 /// The Element scan refuses forbidden files, Cargo/npm dependencies and
-/// facades.
+/// cross-plane facades; barrel re-exports are allowed.
 #[test]
 fn Fn() {
 	let Root = crate::Support::Temp_Root::Fn("violations");
@@ -29,7 +29,7 @@ fn Fn() {
 
 	std::fs::write(
 		Air.join("Configuration/Source/Library.rs"),
-		"pub use Hosted::File;\n",
+		"pub use Hosted::File;\npub use Local::*;\npub use crate::Other::Thing;\n",
 	)
 	.expect("write Library.rs");
 
@@ -83,6 +83,8 @@ fn Fn() {
 		"{:?}",
 		Summary.Facades
 	);
+
+	assert_eq!(Summary.Facades.len(), 1, "{:?}", Summary.Facades);
 
 	assert!(!Summary.Passed(), "{}", Summary.Detail());
 

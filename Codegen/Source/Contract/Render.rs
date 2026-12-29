@@ -4,16 +4,16 @@
 //!
 //! - `TypeScript_Shared(&Output)`: renders
 //!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/Shared.ts` —
-//!   the shared `Codec`/`JsonValue` runtime surface plus the DTO types
+//!   the shared `Codec`/`JSONValue` runtime surface plus the DTO types
 //!   referenced by another contract family (closed over the shared types'
-//!   own references), importing the used runtime helpers and `JsonValue`
+//!   own references), importing the used runtime helpers and `JSONValue`
 //!   from the shared Common Boundary owner
 //!   (`Element/Common/TypeScript/Function/Boundary.ts`) instead of inlining
 //!   them.
 //! - `TypeScript_Family(&Output, <Family>)`: renders one contract family as
 //!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/<Family>.ts`
 //!   — only that family's generated interfaces/tuple types plus strict
-//!   runtime `encode`/`decode` codecs, importing `Codec`, `JsonValue` and any
+//!   runtime `encode`/`decode` codecs, importing `Codec`, `JSONValue` and any
 //!   shared DTO types from `./Shared.js` and only the Boundary helpers the
 //!   family uses.
 //! - `TypeScript(&Output)`: renders the compatibility barrel
@@ -149,7 +149,7 @@ fn Ts_Type(Type:&Type_Expr) -> String {
 
 				"boolean" => String::from("boolean"),
 
-				_ => String::from("JsonValue"),
+				_ => String::from("JSONValue"),
 			}
 		},
 
@@ -221,7 +221,7 @@ fn Ts_Decode(Type:&Type_Expr, Accessor:&str, Path_Expr:&str) -> String {
 	}
 }
 
-fn Is_Json(Type:&Type_Expr) -> bool {
+fn Is_JSON(Type:&Type_Expr) -> bool {
 	matches!(Type, Type_Expr::Primitive(Name) if Name == "json")
 }
 
@@ -245,16 +245,16 @@ fn Used_Helpers(Body:&str) -> Vec<&'static str> {
 		.collect()
 }
 
-/// Import the used Boundary helpers (and `JsonValue` for the shared module).
-fn Boundary_Import(Helpers:&[&str], Include_JsonValue:bool) -> String {
+/// Import the used Boundary helpers (and `JSONValue` for the shared module).
+fn Boundary_Import(Helpers:&[&str], Include_JSONValue:bool) -> String {
 	let mut Out = String::from("import {\n");
 
 	for Helper in Helpers {
 		let _ = write!(Out, "\t{Helper},\n");
 	}
 
-	if Include_JsonValue {
-		Out.push_str("\ttype JsonValue,\n");
+	if Include_JSONValue {
+		Out.push_str("\ttype JSONValue,\n");
 	}
 
 	Out.push_str("} from \"../../../Function/Boundary.js\";\n\n");
@@ -268,7 +268,7 @@ fn Shared_Import(
 
 	Needs_Codec:bool,
 
-	Needs_JsonValue:bool,
+	Needs_JSONValue:bool,
 ) -> String {
 	let mut Specifiers:Vec<(String, String)> = Vec::new();
 
@@ -282,9 +282,9 @@ fn Shared_Import(
 		Specifiers.push((String::from("Codec"), String::from("type Codec")));
 	}
 
-	if Needs_JsonValue {
+	if Needs_JSONValue {
 		Specifiers
-			.push((String::from("JsonValue"), String::from("type JsonValue")));
+			.push((String::from("JSONValue"), String::from("type JSONValue")));
 	}
 
 	Specifiers.sort();
@@ -410,7 +410,7 @@ fn Trim_Trailing_Blank(Out:&mut String) {
 	}
 }
 
-/// Render the shared TypeScript module: the `Codec`/`JsonValue` runtime surface
+/// Render the shared TypeScript module: the `Codec`/`JSONValue` runtime surface
 /// and the DTO types referenced across contract families.
 pub fn TypeScript_Shared(Output:&Output) -> String {
 	let Shared = Shared_Names(Output);
@@ -443,7 +443,7 @@ pub fn TypeScript_Shared(Output:&Output) -> String {
 
 	Out.push_str(&Boundary_Import(&Helpers, true));
 
-	Out.push_str("export type { JsonValue };\n\n");
+	Out.push_str("export type { JSONValue };\n\n");
 
 	Out.push_str(
 		"/** Runtime codec: encode validates and emits canonical wire JSON; \
@@ -451,7 +451,7 @@ pub fn TypeScript_Shared(Output:&Output) -> String {
 	);
 
 	Out.push_str(
-		"export interface Codec<T> {\n\tencode(Value: T): JsonValue;\n\t\
+		"export interface Codec<T> {\n\tencode(Value: T): JSONValue;\n\t\
 		 decode(Wire: unknown): T;\n}\n\n",
 	);
 
@@ -493,7 +493,7 @@ pub fn TypeScript_Family(Output:&Output, Family:&str) -> String {
 
 	let Needs_Codec = Body.contains("Codec<");
 
-	let Needs_JsonValue = Body.contains("JsonValue");
+	let Needs_JSONValue = Body.contains("JSONValue");
 
 	let mut Out = Generator().Code_Preamble(
 		None,
@@ -511,8 +511,8 @@ pub fn TypeScript_Family(Output:&Output, Family:&str) -> String {
 		Out.push_str(&Boundary_Import(&Helpers, false));
 	}
 
-	if Needs_Codec || Needs_JsonValue || !Refs.is_empty() {
-		Out.push_str(&Shared_Import(&Refs, Needs_Codec, Needs_JsonValue));
+	if Needs_Codec || Needs_JSONValue || !Refs.is_empty() {
+		Out.push_str(&Shared_Import(&Refs, Needs_Codec, Needs_JSONValue));
 	}
 
 	Out.push_str(&Body);
@@ -582,9 +582,9 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 		&format!("export const {}Codec: Codec<{}> = {{", Type.Name, Type.Name),
 	);
 
-	Line(Out, &format!("\tencode(Value: {}): JsonValue {{", Type.Name));
+	Line(Out, &format!("\tencode(Value: {}): JSONValue {{", Type.Name));
 
-	Line(Out, "\t\tconst Wire: Record<string, JsonValue> = {};");
+	Line(Out, "\t\tconst Wire: Record<string, JSONValue> = {};");
 
 	for Field in &Type.Fields {
 		let Accessor = format!("Value.{}", Field.Name);
@@ -596,7 +596,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 		let Encoded = Ts_Encode(&Field.Type, &Accessor, &Path_Expr);
 
 		let Omit_Null =
-			Field.Optional && (Field.Nullable || Is_Json(&Field.Type));
+			Field.Optional && (Field.Nullable || Is_JSON(&Field.Type));
 
 		if Omit_Null {
 			Line(
@@ -690,7 +690,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 			);
 		}
 
-		if Field.Optional && (Field.Nullable || Is_Json(&Field.Type)) {
+		if Field.Optional && (Field.Nullable || Is_JSON(&Field.Type)) {
 			Line(
 				Out,
 				&format!(
@@ -709,7 +709,7 @@ fn Render_Ts_Struct(Out:&mut String, Type:&Type_Def) {
 				Out,
 				&format!("\t\t\tif (Raw !== undefined) {Assign}{Decoded};"),
 			);
-		} else if Field.Nullable || Is_Json(&Field.Type) {
+		} else if Field.Nullable || Is_JSON(&Field.Type) {
 			Line(
 				Out,
 				&format!(
@@ -769,7 +769,7 @@ fn Render_Ts_Tuple(Out:&mut String, Type:&Type_Def) {
 		&format!("export const {}Codec: Codec<{}> = {{", Type.Name, Type.Name),
 	);
 
-	Line(Out, &format!("\tencode(Value: {}): JsonValue {{", Type.Name));
+	Line(Out, &format!("\tencode(Value: {}): JSONValue {{", Type.Name));
 
 	Line(
 		Out,

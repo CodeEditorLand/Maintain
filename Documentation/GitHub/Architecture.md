@@ -293,9 +293,10 @@ unsupported pairs report `Triple = "unknown"`, `Name = "Unknown"` and
 | Telemetry scan       | `Test --Telemetry` scans release output for forbidden telemetry symbols                                 |
 
 - The boundary gate scans [Maintain][Maintain] 💪🏻's `Configuration/Source` and
-  `Cargo.toml`, plus every Element, for research, driver and [Water][Water] 💧
-  artifacts and for forbidden crates; it refuses `Keys.json`, `Keys.rs`,
-  `Research/`, ledgers and generated contracts
+  `Cargo.toml`, plus every workspace Element (root `Cargo.toml` `[workspace]
+  exclude` research assets such as `Element/Water` are skipped), for research,
+  driver and [Water][Water] 💧 artifacts and for forbidden crates; it refuses
+  `Keys.json`, `Keys.rs`, `Research/`, ledgers and generated contracts
 - `Boundary` is a static text gate, not a Rust AST check; it strips `//`
   comments and skips `Target`, `node_modules` and `.git`
 - `Test/Boundary.rs` pins the boundary

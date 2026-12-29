@@ -688,7 +688,7 @@ fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
 	}
 
 	for Element in
-		crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(Root)
+		Hosted::Workspace::Element_Directories(Root)
 	{
 		for File in [
 			"package.json",

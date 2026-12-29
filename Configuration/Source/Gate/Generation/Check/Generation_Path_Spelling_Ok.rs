@@ -40,12 +40,6 @@ pub fn Fn(Path:&str) -> bool {
 
 	let Tail = &Path[At..];
 
-	if Tail.starts_with("Configuration/Generated/Water")
-		|| Tail.starts_with("Configuration/Override/Water")
-	{
-		return false;
-	}
-
 	Roots.iter().any(|Root| {
 		Tail == *Root
 			|| Tail

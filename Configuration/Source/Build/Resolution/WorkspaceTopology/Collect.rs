@@ -16,7 +16,8 @@
 //! - `Ownership_Inputs(Root)`: the typed ownership-map inputs.
 //! - `MUST` derive member crates from `Cargo.toml` facts (a crate whose
 //!   manifest declares its own `[workspace]` is not a member; the root
-//!   `[workspace] exclude` list owned by `Member` is honoured) and never
+//!   `[workspace] exclude` list owned by `Hosted::Workspace` is honoured) and
+//!   never
 //!   rewrite external dependency entries.
 //! - `MUST` sort crates in root `[workspace] members` order (`Substrate/`
 //!   first, then `Element/`, each lexicographic) and edges deterministically.
@@ -897,7 +898,9 @@ fn Discover_Crates(
 	),
 	String,
 > {
-	let Excluded = super::Member::Read(Root)?.Excluded;
+	let Workspace = Hosted::Workspace::Read(Root)?;
+
+	let Excluded = Workspace.Excluded.clone();
 
 	let mut Findings:Vec<super::Model::Finding> = Vec::new();
 
@@ -960,11 +963,8 @@ fn Discover_Crates(
 	let Internal_Names:BTreeSet<String> =
 		Crates.iter().map(|Each| Each.Name.clone()).collect();
 
-	let All_Workspace_Keys:BTreeSet<String> = Workspace
-		.get("dependencies")
-		.and_then(|Each| Each.as_table())
-		.map(|Each| Each.keys().cloned().collect())
-		.unwrap_or_default();
+	let All_Workspace_Keys:BTreeSet<String> =
+		Workspace.Dependencies.iter().cloned().collect();
 
 	let mut Edges:Vec<super::Model::Crate_Edge> = Vec::new();
 
@@ -1157,7 +1157,7 @@ fn Walk_Crates(
 ) {
 	let Relative = Workspace_Relative(Root, Directory);
 
-	if super::Member::Excludes(Excluded, &Relative) {
+	if Hosted::Workspace::Excludes(Excluded, &Relative) {
 		return;
 	}
 

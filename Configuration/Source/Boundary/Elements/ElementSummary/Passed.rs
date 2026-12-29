@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> bool`: whether the Element declares its plane and carries
-//!   no forbidden artifacts.
+//!   no forbidden artifacts (including cross-plane facades).
 //!
 //! ## Limits
 //!
@@ -11,7 +11,7 @@
 
 impl Struct {
 	/// Whether the Element declares its plane and carries no forbidden
-	/// artifacts.
+	/// artifacts (including cross-plane facades).
 	pub fn Passed(&self) -> bool {
 		self.Declared
 			&& self.Forbidden_Refs.is_empty()

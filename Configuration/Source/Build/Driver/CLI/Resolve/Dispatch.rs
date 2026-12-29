@@ -58,7 +58,7 @@ pub(crate) fn Fn(
 		Verb::Plan { Profile } => {
 			let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
-			let Plan = crate::Build::Resolution::Plan::With_Config(
+			let Plan = crate::Build::Resolution::Plan::With_Configuration(
 				&LandRoot,
 				Profile,
 				&Argument.EnvironmentOverride,

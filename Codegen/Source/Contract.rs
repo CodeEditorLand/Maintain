@@ -10,7 +10,7 @@
 //! - `Render` emits two typed projections from that schema:
 //!   the split TypeScript layout under
 //!   `Element/Common/TypeScript/Generated/Contract/CrossLanguage/`
-//!   (`Shared.ts` owns the `Codec`/`JsonValue` surface and cross-family DTO
+//!   (`Shared.ts` owns the `Codec`/`JSONValue` surface and cross-family DTO
 //!   types; one `<Family>.ts` module holds each contract family's interfaces
 //!   plus strict runtime `encode`/`decode` codecs that import the used
 //!   `Expect*`/`FailBoundary` helpers from the shared Common Boundary owner)
@@ -35,7 +35,7 @@
 //! - The generated Rust module is wired as
 //!   `Common::Generated::Contract::CrossLanguage`; Mountain/Vine Output
 //!   producers construct its structs.
-//! - `json` slots are opaque `serde_json::Value` / `JsonValue`; the shared URI
+//! - `json` slots are opaque `serde_json::Value` / `JSONValue`; the shared URI
 //!   codec owns their inner shape.
 //! - Bump `Derivation::DTO::Domain_Version` when the renderer or schema
 //!   semantics change the emitted bytes.

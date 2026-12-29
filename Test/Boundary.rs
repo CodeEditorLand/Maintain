@@ -3,17 +3,19 @@
 //! ## Contract
 //!
 //! - `Boundary::Check::Fn` passes on the Maintain tree with no forbidden
-//!   references, files, dependencies or `pub use` facades.
+//!   references, files, dependencies or cross-plane `pub use` facades.
 //! - `Boundary::Scan::Scan_Text::Fn` reports a forbidden token in a code line
 //!   and ignores one in a `//` comment.
 //! - `Boundary::Manifest::Deps_Of::Fn` and
 //!   `Boundary::Manifest::Package_Deps_Of::Fn` report only forbidden Cargo and
 //!   npm dependencies.
-//! - `Boundary::Elements::Fn` audits every Element for its README declaration,
-//!   forbidden references, files, `Cargo.toml`/`package.json` dependencies and
-//!   `pub use` facades.
+//! - `Boundary::Elements::Fn` audits every workspace Element for its README
+//!   declaration, forbidden references, files, `Cargo.toml`/`package.json`
+//!   dependencies and cross-plane `pub use` facades.
 //! - Synthetic Element trees prove the file-presence, package dependency and
-//!   facade checks refuse violations.
+//!   cross-plane facade checks refuse violations while barrel re-exports and
+//!   allowlisted cross-crate re-exports are allowed; canonical linked-owner
+//!   README declarations are accepted.
 //! - The 16 workspace Elements are audited by `Boundary::Elements::Fn`; the
 //!   listed Elements share boundary coverage and workspace-excluded research
 //!   assets are skipped while real Elements stay audited.

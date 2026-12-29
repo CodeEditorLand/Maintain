@@ -4,7 +4,8 @@
 //!
 //! - `Variant(Raw) -> String`: deterministic PascalCase member name from one
 //!   exact identifier string (non-alphanumerics split segments, a leading digit
-//!   gets an `ID` prefix, `Self` gets an `ID` suffix).
+//!   gets an `ID` prefix, `Self` gets an `ID` suffix, and canonical acronym
+//!   casing through `Store::Build::Emit::Command_Registry::Acronym`).
 //! - `Names(Raw_IDs) -> Vec<(String, String)>`: `(member, exact)` rows in
 //!   sorted exact-string order; colliding members get a deterministic numeric
 //!   suffix (`Name2`, `Name3`, ...).
@@ -119,7 +120,8 @@ pub fn Stored(Input:&Facts::Categories) -> Vec<Category<'_>> {
 		.collect()
 }
 
-/// Deterministic member name from one exact identifier string.
+/// Deterministic member name from one exact identifier string with canonical
+/// acronym casing.
 pub fn Variant(Raw:&str) -> String {
 	let mut Name = String::new();
 
@@ -151,7 +153,7 @@ pub fn Variant(Raw:&str) -> String {
 		Name.push_str("ID");
 	}
 
-	Name
+	Acronym::Normalize(&Name)
 }
 
 /// `(member, exact)` rows with deterministic collision suffixes.
@@ -540,10 +542,75 @@ mod Test {
 				.contains("\t\"alpha\",\n\t\"alpha \",\n\t\"zeta\",\n")
 		);
 	}
+
+	#[test]
+	fn Variant_Uses_Canonical_Acronyms() {
+		for (Raw, Expected) in [
+			("json", "JSON"),
+			("jsonc", "JSONC"),
+			("yaml", "YAML"),
+			("toml", "TOML"),
+			("css", "CSS"),
+			("html", "HTML"),
+			("xml", "XML"),
+			("sql", "SQL"),
+			("jsonl", "Jsonl"),
+			("javascript", "Javascript"),
+		] {
+			assert_eq!(Variant(Raw), Expected, "Variant({Raw})");
+		}
+
+		let Input = Facts::Categories {
+			LanguageID:vec![
+				"json".to_string(),
+				"jsonc".to_string(),
+				"yaml".to_string(),
+				"toml".to_string(),
+				"css".to_string(),
+				"html".to_string(),
+				"xml".to_string(),
+				"sql".to_string(),
+			],
+
+			..Facts::Categories::default()
+		};
+
+		let Text = Rust::Fn(&Input);
+
+		for (Raw, Member) in [
+			("json", "JSON"),
+			("jsonc", "JSONC"),
+			("yaml", "YAML"),
+			("toml", "TOML"),
+			("css", "CSS"),
+			("html", "HTML"),
+			("xml", "XML"),
+			("sql", "SQL"),
+		] {
+			assert!(
+				Text.contains(&format!("\t{Member},\n")),
+				"enum {Member}"
+			);
+
+			assert!(
+				Text.contains(&format!(
+					"LanguageID::{Member} => {Raw:?},\n"
+				)),
+				"As_Str {Member} -> {Raw}"
+			);
+
+			assert!(
+				Text.contains(&format!("\t\tLanguageID::{Member},\n")),
+				"All {Member}"
+			);
+		}
+	}
 }
 
 use std::fmt::Write as _;
 
 use std::collections::BTreeSet;
+
+use Store::Build::Emit::Command_Registry::Acronym;
 
 use super::{Constants, Facts};

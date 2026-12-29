@@ -24,7 +24,7 @@ pub fn Fn(
 	let mut Names:Vec<String> = Vec::new();
 
 	let Excluded =
-		crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(LandRoot);
+		Hosted::Workspace::Exclude_List(LandRoot);
 
 	for Entry in std::fs::read_dir(&ElementRoot)? {
 		let Entry = Entry?;
@@ -39,7 +39,7 @@ pub fn Fn(
 
 		match Entry.file_name().to_str() {
 			Some(Name) => {
-				if !crate::Build::Resolution::WorkspaceTopology::Member::Excludes(
+				if !Hosted::Workspace::Excludes(
 					&Excluded,
 					&format!("Element/{Name}"),
 				) {

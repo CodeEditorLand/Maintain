@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Struct) -> bool`: whether every Maintain boundary condition holds.
+//! - `Fn(&Struct) -> bool`: whether every Maintain boundary condition holds
+//!   (no forbidden references, files, dependencies or cross-plane facades).
 //!
 //! ## Limits
 //!

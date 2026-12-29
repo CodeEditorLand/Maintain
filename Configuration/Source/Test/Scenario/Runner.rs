@@ -21,6 +21,10 @@
 //! - `Artifacts`: structured artifacts steps recorded (for example
 //!   `parity_report`), returned beside the report so the command can write
 //!   them.
+//! - Default probe endpoints come from `Common::Generated::Endpoint`:
+//!   `WebView2CDP_DefaultPort` for `cdp_port` and
+//!   `MountainDebugREPLProbe_DefaultPort` for `repl_port`; `--Scenario-Argument`
+//!   overrides them.
 //! - `MUST` route every side effect through `Test::Scenario::Adapter`,
 //!   `Test::Scenario::Fixture`, `Test::Scenario::Log` or
 //!   `Test::Scenario::ProductionParity`; the runner declares no socket, child
@@ -863,7 +867,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				match Adapter::CDP::Client::Connect(
 					Arg(Step, Context, "port")
 						.and_then(|Value| Value.parse::<u16>().ok())
-						.unwrap_or(Context.Port("cdp_port", 9229)),
+						.unwrap_or(Context.Port("cdp_port", Endpoint::WebView2CDP_DefaultPort)),
 					&Host,
 					Duration::from_millis(15000),
 					Duration::from_millis(20000),
@@ -1007,7 +1011,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 					&Host,
 					Arg(Step, Context, "port")
 						.and_then(|Value| Value.parse::<u16>().ok())
-						.unwrap_or(Context.Port("repl_port", 5052)),
+						.unwrap_or(Context.Port("repl_port", Endpoint::MountainDebugREPLProbe_DefaultPort)),
 				);
 
 				if let Err(Error_Text) =
@@ -1091,7 +1095,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 					&Host,
 					Arg(Step, Context, "port")
 						.and_then(|Value| Value.parse::<u16>().ok())
-						.unwrap_or(Context.Port("repl_port", 5052)),
+						.unwrap_or(Context.Port("repl_port", Endpoint::MountainDebugREPLProbe_DefaultPort)),
 				);
 
 				if let Err(Error_Text) =
@@ -1178,7 +1182,7 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 				match Adapter::CDP::Client::Connect(
 					Arg(Step, Context, "port")
 						.and_then(|Value| Value.parse::<u16>().ok())
-						.unwrap_or(Context.Port("cdp_port", 9229)),
+						.unwrap_or(Context.Port("cdp_port", Endpoint::WebView2CDP_DefaultPort)),
 					&Host,
 					Duration::from_millis(15000),
 					Duration::from_millis(20000),
@@ -1299,9 +1303,9 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let Host = Arg_Or(Step, Context, "host", &Context.Host());
 
-			let REPL_Port = Context.Port("repl_port", 5052);
+			let REPL_Port = Context.Port("repl_port", Endpoint::MountainDebugREPLProbe_DefaultPort);
 
-			let CDP_Port = Context.Port("cdp_port", 9229);
+			let CDP_Port = Context.Port("cdp_port", Endpoint::WebView2CDP_DefaultPort);
 
 			if let Some(Relative) = Arg(Step, Context, "workspace_file") {
 				let Root = if let Some(Launched) = State.Launched.as_ref() {
@@ -2029,11 +2033,11 @@ fn Execute(Step:&Step, Context:&Context, State:&mut State) -> Outcome {
 
 			let CDP_Port = Arg(Step, Context, "cdp_port")
 				.and_then(|Value| Value.parse::<u16>().ok())
-				.unwrap_or(Context.Port("cdp_port", 9229));
+				.unwrap_or(Context.Port("cdp_port", Endpoint::WebView2CDP_DefaultPort));
 
 			let REPL_Port = Arg(Step, Context, "repl_port")
 				.and_then(|Value| Value.parse::<u16>().ok())
-				.unwrap_or(Context.Port("repl_port", 5052));
+				.unwrap_or(Context.Port("repl_port", Endpoint::MountainDebugREPLProbe_DefaultPort));
 
 			let Ready_Timeout =
 				Millis(Step, Context, "ready_timeout_ms", 60000);
@@ -3268,6 +3272,8 @@ use std::{
 	path::{Path, PathBuf},
 	time::{Duration, Instant},
 };
+
+use Common::Generated::Endpoint;
 
 use serde_json::Value;
 

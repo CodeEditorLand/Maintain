@@ -12,7 +12,7 @@
 pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
 
-	for Entry in crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+	for Entry in Hosted::Workspace::Element_Directories(
 		LandRoot,
 	) {
 		let Package = Entry.join("package.json");
