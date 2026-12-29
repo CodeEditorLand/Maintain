@@ -5,16 +5,17 @@
 //! - `Path`: the one source-path table for every implementation ledger row
 //!   (Common, Cocoon, Maintain, Mountain, Rest, Routes and Water). The pure
 //!   constants have no dependency on Maintain, so the Codegen::Sync leaf and
-//!   Maintain's `Implementation` context read the same paths as
+//!   the `Implementation` leaf crate read the same paths as
 //!   `::Derive::Implementation::Path::<Family>::<Leaf>::Const`.
-//! - `MUST` keep every path here a single authored constant; the Maintain
-//!   `Implementation` context owns the derivation and ledger rows that consume
-//!   these paths.
+//! - `MUST` keep every path here a single authored constant; the
+//!   `Implementation` leaf crate owns the derivation and ledger rows that
+//!   consume these paths.
 //!
 //! ## Limits
 //!
-//! - Does not derive, read or validate any implementation row; the Maintain
-//!   `Derive::Implementation` context owns the ledger and its inputs.
+//! - Does not derive, read or validate any implementation row; the
+//!   `Implementation` leaf crate (`::Implementation`) owns the ledger and its
+//!   inputs.
 //!
 //! Schema index: `Implementation` declares the path table owned by the leaf.
 

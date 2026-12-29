@@ -40,6 +40,7 @@ const Self_Path:&str =
 const Roots:&[&str] = &[
 	"Element/Maintain/Configuration/Source",
 	"Element/Maintain/Derive/Source",
+	"Element/Maintain/Implementation/Source",
 	"Element/Maintain/Generator/Source",
 	"Element/Maintain/Runtime/Source",
 	"Element/Maintain/Codegen/Source",

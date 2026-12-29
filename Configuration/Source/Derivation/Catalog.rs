@@ -4,7 +4,7 @@
 //!
 //! - `Entry { ID, Version, Description, Ledger, Run, Emit, Check }`: one
 //!   registered domain. Identity, version, description and the
-//!   generation-ledger projection come from `crate::Registry::Derivations()`;
+//!   generation-ledger projection come from `::Generator::Registry::Derivations()`;
 //!   this module owns only the typed behaviour adapters (`Behaviors`:
 //!   Run/Emit/Check closures and the implemented domain id/version accessors).
 //! - `All()`: every `Registry::Derivations()` row paired with its behaviour, in
@@ -1597,7 +1597,7 @@ fn Missing_Version() -> &'static str { "" }
 pub fn All() -> Vec<Entry> {
 	let Behaviors = Behaviors();
 
-	crate::Registry::Derivations()
+	::Generator::Registry::Derivations()
 		.iter()
 		.map(|Row| {
 			let Found = Behaviors
@@ -2568,4 +2568,4 @@ use Hosted::Derivation::{
 	Machine,
 };
 
-pub use crate::Registry::Ledger_Row;
+pub use ::Generator::Registry::Ledger_Row;

@@ -8,14 +8,11 @@
 //!   (`Key`, `Kind`, `Shape`, `Proxy`, `Family`, `HandlerID`, `Source`), the
 //!   same derivation that renders `Generated/ReverseRoutes.ts`, never by
 //!   parsing the generated text.
-//! - `WaterRPC(LandRoot)`: reads `HANDLERS`, `METHODS`, `DISPATCH` and `GAPS`
-//!   from the generated `Water/RPC.rs` through `syn` into `RPCRow` rows.
+//! - `Protocol(LandRoot)`: reads the typed `Store::Derived::Kind::Protocol`
+//!   rows from `Target/Knowledge.redb` into handler, method, dispatch and gap
+//!   `RPCRow`s.
 //! - `WaterRoute(LandRoot)`: reads `ROUTES` from the generated `Water/Route.rs`
 //!   through `syn` into `RouteRow { ID, Kind, Transport, Route }` rows.
-//! - `VineShapes(LandRoot)`: reads the `HANDLERS` shapes of Vine's generated
-//!   `RPC.rs`; `ProtoShapes(LandRoot)`: reads the `rpc <Shape>(` names of
-//!   Vine's generated `Water.proto`. Both are parity inputs for the Water RPC
-//!   handler table, never a second manifest row source.
 //! - `ChannelServer(LandRoot)`: reads the `(vanilla, Mountain prefix)` pairs of
 //!   `ChannelServer/Registry.rs` `CHANNELS` through `syn`.
 //! - Refuses an unreadable, unparseable or malformed source with
@@ -25,11 +22,8 @@
 //!
 //! - Reads only the named constants and arrays; a differently named table is
 //!   refused, never guessed.
-//! - `WaterRPC` keeps the string cells only; numeric or computed fields are
-//!   ignored.
-//! - `ProtoShapes` reads `rpc` declarations line by line; a computed or
-//!   multi-line rpc name is not supported (the generated proto never emits
-//!   one).
+//! - `Protocol` keeps the string cells only; the `Summary` row and its digests
+//!   are skipped.
 
 #[path = "Extract/Entry.rs"]
 pub mod Entry;

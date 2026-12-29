@@ -324,14 +324,14 @@ fn Is_Declared(Candidate:&str) -> bool {
 			|| Declared.starts_with(&format!("{Candidate}/"))
 	};
 
-	for Each in crate::Registry::Generators() {
+	for Each in ::Generator::Registry::Generators() {
 		if Each.Outputs.iter().chain(Each.Inputs.iter()).any(|Raw| Covered(Raw))
 		{
 			return true;
 		}
 	}
 
-	for Each in crate::Registry::Derivations() {
+	for Each in ::Generator::Registry::Derivations() {
 		if Each
 			.Ledger
 			.Outputs
@@ -343,7 +343,7 @@ fn Is_Declared(Candidate:&str) -> bool {
 		}
 	}
 
-	for Each in crate::Registry::Other_Artifacts() {
+	for Each in ::Generator::Registry::Other_Artifacts() {
 		if Each
 			.Ledger
 			.Outputs

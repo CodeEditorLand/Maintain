@@ -4,7 +4,7 @@
 //!
 //! - `Fn`: The typed `Derived::ImplementationState` rows in
 //!   `Target/Knowledge.redb` equal a fresh
-//!   `Derive::Implementation::Derive::Rows` derivation with an empty in-flight
+//!   `Implementation::Derive::Rows` derivation with an empty in-flight
 //!   scope; a difference names `Maintain Implementation`.
 //!
 //! ## Limits
@@ -17,9 +17,9 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Ledger = crate::Derive::Implementation::Derive::Fn::Fn(&LandRoot, &[])?;
+	let Ledger = ::Implementation::Derive::Fn::Fn(&LandRoot, &[])?;
 
-	let mut Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
+	let mut Fresh = ::Implementation::Derive::Rows::Fn(&Ledger);
 
 	Fresh.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
 

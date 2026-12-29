@@ -3,12 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, Request::Struct) -> Type<Artefact::Struct>`: read the
-//!   rows, apply the aliases, render the `default` table through
-//!   `Generator::Codegen::Engine::Table::Render` (TypeScript `Model::Value::Enum` through
-//!   the `Machine` without the tsrs gate); the shared write stage gates the
-//!   emitted `.ts` once at its real path.
-//! - `MUST` sort the pairs by wire name, then variant, so the mirror is
-//!   independent of declaration order (mechanism: `sort_by`).
+//!   sorted pairs through `Pairs::Fn`, render the `default` table through
+//!   `Render::Fn` (`Generator::Codegen::Engine::Table::Render`; TypeScript
+//!   `Model::Value::Enum` through the `Machine` without the tsrs gate) and
+//!   attach the destination; the shared write stage gates the emitted `.ts`
+//!   once at its real path.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
 //!   (mechanism: returns an `Artefact`).
 //! - Refuses an unreadable source, an empty table or a rendered TypeScript that
@@ -30,34 +29,20 @@ pub fn Fn(
 
 	Request:super::Request::Struct<'_>,
 ) -> Type<super::super::Artefact::Struct> {
-	let Events =
-		super::Rows::Fn(LandRoot, Request.Source, Request.Macro, Request.Kind)?;
+	let Pairs = super::Pairs::Fn(
+		LandRoot,
+		Request.Source,
+		Request.Macro,
+		Request.Kind,
+		Request.Aliases,
+	)?;
 
-	let mut Pairs:Vec<(String, String)> = Events
-		.iter()
-		.map(|Each| {
-			(super::Name::Fn(&Each.Variant, Request.Aliases), Each.Wire.clone())
-		})
-		.collect();
-
-	Pairs.sort_by(|Left, Right| {
-		Left.1.cmp(&Right.1).then_with(|| Left.0.cmp(&Right.0))
-	});
-
-	let Rendered = ::Generator::Codegen::Engine::Table::Render::Fn(
+	let Rendered = super::Render::Fn(
 		Request.Source,
 		&Pairs,
 		Request.Tail,
-	)
-	.map_err(|Each| {
-		match Each {
-			Enum::Manifest(Cause) => {
-				Enum::Manifest(format!("{}: {Cause}", Request.Tag))
-			},
-
-			Other => Enum::Manifest(format!("{}: {Other}", Request.Tag)),
-		}
-	})?;
+		Request.Tag,
+	)?;
 
 	Ok(super::super::Artefact::Struct {
 		Path:LandRoot.join(Request.Destination),
@@ -68,4 +53,4 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Generator::Runtime::Error::Result::Type;

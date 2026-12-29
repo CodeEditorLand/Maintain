@@ -49,3 +49,260 @@ pub mod Row;
 
 pub mod Rows;
 
+#[cfg(test)]
+mod Test {
+	use super::{Derived, Policy, Render, Row, Rows};
+
+	fn Facts() -> Store::Upstream::VSCodeProtocol::Fact {
+		Store::Upstream::VSCodeProtocol::Fact {
+			Channels:Vec::new(),
+
+			Shapes:Vec::new(),
+
+			Methods:Vec::new(),
+
+			Aliases:Vec::new(),
+
+			ProxyOrder:vec![
+				Store::Upstream::VSCodeProtocolProxyOrder::Type {
+					Index:0,
+
+					Name:String::from("MainThreadBetaShape"),
+				},
+				Store::Upstream::VSCodeProtocolProxyOrder::Type {
+					Index:1,
+
+					Name:String::from("MainThreadEmptyShape"),
+				},
+			],
+
+			Proxies:Vec::new(),
+
+			Inventory:Store::Upstream::VSCodeProtocolInventory::Type {
+				Key:String::from("protocol"),
+
+				Shapes:2,
+
+				ShapeNames:vec![
+					String::from("ExtHostAlphaShape"),
+					String::from("MainThreadEmptyShape"),
+				],
+
+				ShapeMethods:[
+					(
+						String::from("ExtHostAlphaShape"),
+						vec![
+							String::from("$ping"),
+							String::from("$pong"),
+						],
+					),
+					(
+						String::from("MainThreadBetaShape"),
+						vec![String::from("$go")],
+					),
+					(
+						String::from("MainThreadEmptyShape"),
+						Vec::new(),
+					),
+				]
+				.into_iter()
+				.collect(),
+
+				DollarMethods:3,
+
+				RegisterMethods:0,
+
+				ProxyIdentifiers:0,
+			},
+		}
+	}
+
+	#[test]
+	fn Derives_Handler_Method_Dispatch_And_Gap_Rows() {
+		let Rows = Rows::Derive(&Facts(), &Policy::Authored).expect("derive rows");
+
+		assert_eq!(Rows.Handlers.len(), 3, "handler rows");
+
+		assert_eq!(Rows.Methods.len(), 3, "method rows");
+
+		assert_eq!(Rows.Dispatch.len(), 1, "dispatch rows");
+
+		assert_eq!(Rows.Gaps.len(), 1, "gap rows");
+
+		assert_eq!(Rows.Gaps[0].Surface, "ExtHostRPC/MainThreadEmptyShape");
+
+		assert_eq!(Rows.Gaps[0].Reason, "EmptyShapeMethods");
+
+		assert_eq!(Rows.Handlers[0].Surface, "ExtHostRPC/ExtHostAlphaShape");
+
+		assert_eq!(Rows.Handlers[0].Side, "ExtHost");
+
+		assert_eq!(Rows.Handlers[0].Tile, "Mountain/ExtHostRPC/ExtHostAlphaShape");
+
+		assert_eq!(Rows.Handlers[1].Side, "MainThread");
+
+		assert_eq!(Rows.Digests.Handler.len(), 64);
+
+		assert_eq!(Rows.Digests.Method.len(), 64);
+
+		assert_eq!(Rows.Digests.Dispatch.len(), 64);
+
+		assert_eq!(Rows.Digests.Gap.len(), 64);
+	}
+
+	#[test]
+	fn Applies_Policy_Overrides_And_Exclusions() {
+		let Policy = Policy::Type {
+			DefaultProvider:"Passthrough",
+
+			DefaultMatch:"exact",
+
+			DefaultState:"ProductTile",
+
+			TilePrefix:"Mountain",
+
+			ProviderOverrides:&[Policy::ProviderOverride {
+				Surface:"ExtHostRPC/ExtHostAlphaShape",
+
+				Provider:"Native",
+			}],
+
+			ExcludedShapes:&["MainThreadBetaShape"],
+		};
+
+		let Rows = Rows::Derive(&Facts(), &Policy).expect("derive rows");
+
+		assert_eq!(Rows.Handlers.len(), 2, "excluded shape removed");
+
+		assert_eq!(Rows.Handlers[0].Provider, "Native", "provider override");
+
+		assert!(Rows.Dispatch.is_empty(), "excluded shape has no dispatch");
+	}
+
+	#[test]
+	fn Refuses_Invalid_Policy() {
+		let Invalid = Policy::Type {
+			DefaultProvider:"Bogus",
+
+			DefaultMatch:"exact",
+
+			DefaultState:"ProductTile",
+
+			TilePrefix:"Mountain",
+
+			ProviderOverrides:&[],
+
+			ExcludedShapes:&[],
+		};
+
+		assert!(Rows::Derive(&Facts(), &Invalid).is_err());
+
+		let Unknown = Policy::Type {
+			DefaultProvider:"Passthrough",
+
+			DefaultMatch:"exact",
+
+			DefaultState:"ProductTile",
+
+			TilePrefix:"Mountain",
+
+			ProviderOverrides:&[Policy::ProviderOverride {
+				Surface:"ExtHostRPC/UnknownShape",
+
+				Provider:"Native",
+			}],
+
+			ExcludedShapes:&[],
+		};
+
+		assert!(Rows::Derive(&Facts(), &Unknown).is_err());
+	}
+
+	#[test]
+	fn Renders_One_Row_Set_With_Shared_Handler_Digest() {
+		let Rows = Rows::Derive(&Facts(), &Policy::Authored).expect("derive rows");
+
+		let Mountain = Render::Mountain_RPC(&Rows);
+
+		let Vine = Render::Vine_RPC(&Rows);
+
+		let Proto = Render::Vine_Proto(&Rows);
+
+		let Module = Render::Vine_Module();
+
+		assert!(Mountain.contains("COUNT: usize = 3usize"));
+
+		assert!(Mountain.contains("METHOD_COUNT: usize = 3usize"));
+
+		assert!(Mountain.contains("DISPATCH_COUNT: usize = 1usize"));
+
+		assert!(Mountain.contains("GAP_COUNT: usize = 1usize"));
+
+		let Digest = format!("DIGEST:&str = \"{}\"", Rows.Digests.Handler);
+
+		assert!(Mountain.contains(&Digest.replace(":&str", ": &str")));
+
+		assert!(Vine.contains(&Digest.replace(":&str", ": &str")));
+
+		assert!(Proto.contains("rpc ExtHostAlphaShape(RPCRequest) returns (RPCResponse);"));
+
+		assert!(Proto.contains("rpc MainThreadBetaShape(RPCRequest) returns (RPCResponse);"));
+
+		assert!(!Proto.contains("MainThreadEmptyShape(RPCRequest)"));
+
+		assert!(Module.contains("pub mod RPC;"));
+	}
+
+	#[test]
+	fn Projects_Valid_Derived_Protocol_Rows() {
+		let Rows = Rows::Derive(&Facts(), &Policy::Authored).expect("derive rows");
+
+		let Derived = Derived::Rows(&Rows, &"a".repeat(64));
+
+		assert_eq!(Derived.len(), 3 + 3 + 1 + 1 + 1);
+
+		for Each in &Derived {
+			assert_eq!(Each.Kind, Store::Derived::Kind::Enum::Protocol);
+
+			assert_eq!(Each.Provenance, "Maintain.Codegen.Protocol");
+
+			Store::Derived::Schema::Validate::Fn(Each)
+				.expect("derived Protocol row validates");
+
+			let Bytes = Store::Derived::Codec::Encode(Each).expect("encode row");
+
+			let Decoded =
+				Store::Derived::Codec::Decode(&Bytes).expect("decode row");
+
+			assert_eq!(&Decoded, Each);
+		}
+
+		let Summary = Derived
+			.iter()
+			.find(|Each| Each.Key == "Summary")
+			.expect("summary row");
+
+		assert!(Summary.Values.iter().any(|Each| {
+			Each.Name == "HandlerCount"
+				&& Each.Value == Store::Derived::Value::Enum::Unsigned(3)
+		}));
+	}
+
+	#[test]
+	fn Classifies_Sides_And_Method_Names() {
+		assert_eq!(Row::Side_Of("MainThreadFooShape"), "MainThread");
+
+		assert_eq!(Row::Side_Of("ExtHostFooShape"), "ExtHost");
+
+		assert_eq!(Row::Side_Of("IExtHostFooShape"), "ExtHost");
+
+		assert_eq!(Row::Side_Of("OtherShape"), "Other");
+
+		assert!(Row::Valid_Method("$ping"));
+
+		assert!(!Row::Valid_Method("ping"));
+
+		assert!(!Row::Valid_Method("$"));
+	}
+}
+

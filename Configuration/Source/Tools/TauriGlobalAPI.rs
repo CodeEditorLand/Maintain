@@ -35,6 +35,7 @@ pub const SOURCE_ROOTS:&[&str] = &[
 	"Element/Worker/Source",
 	"Element/Mountain/Configuration/Source",
 	"Element/Maintain/Configuration/Source",
+	"Element/Maintain/Implementation/Source",
 	"Element/Maintain/Generator/Source",
 	"Element/Maintain/Runtime/Source",
 	"Element/Maintain/Codegen/Source",

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `CocoonRoute`, `MainContext`, `Relay`,
-//!   `ReversePolicy`, `ReverseRoutes`.
+//! - `Schema index`: declares `CocoonRoute`, `Relay`, `ReversePolicy`,
+//!   `ReverseRoutes`.
 //!
 //! ## Limits
 //!
@@ -11,9 +11,6 @@
 
 #[path = "Cocoon/CocoonRoute.rs"]
 pub mod CocoonRoute;
-
-#[path = "Cocoon/MainContext.rs"]
-pub mod MainContext;
 
 #[path = "Cocoon/Relay.rs"]
 pub mod Relay;

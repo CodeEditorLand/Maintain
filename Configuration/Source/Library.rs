@@ -78,8 +78,6 @@ pub mod DecisionPolicy;
 
 pub mod Dependency;
 
-pub mod Derive;
-
 pub mod Derivation;
 
 pub mod Documentation;

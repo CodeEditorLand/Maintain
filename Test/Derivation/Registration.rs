@@ -93,12 +93,12 @@ fn EveryCodegenVerbIsRegisteredInOperationsCliAndLedger() {
 		);
 	}
 
-	let Rows = GeneratorRegistry::Generators();
+	let Rows = ::Generator::Registry::Generators();
 
 	for &(Name, _) in Operations::Const {
 		let ID = format!("Maintain.Codegen.{Name}");
 
-		let Matches:Vec<&GeneratorRegistry::Generator> =
+		let Matches:Vec<&::Generator::Registry::Generator> =
 			Rows.iter().filter(|Each| Each.ID == ID.as_str()).collect();
 
 		assert_eq!(
@@ -338,7 +338,7 @@ fn RegistryDrivesValidatorsGatesAndCliVerbs() {
 		.map(|Each| Each.get_name().to_string())
 		.collect();
 
-	for Verb in GeneratorRegistry::Cli_Verbs() {
+	for Verb in ::Generator::Registry::Cli_Verbs() {
 		assert!(
 			Names.contains(Verb.Name),
 			"registry CLI verb `{}` is not a Maintain subcommand; registered: {Names:?}",

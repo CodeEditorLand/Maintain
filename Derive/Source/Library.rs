@@ -9,8 +9,8 @@
 //!   `IPC`, `Provider`, `Registration`, `Relay`, `Reverse`, `Run`, `Runtime`,
 //!   `SkyChannel`, `Stub`, `Table`, `Track` and `Transport`.
 //! - `MUST` keep every context reachable from `Maintain` through the external
-//!   crate path (`::Derive::<Context>`); Maintain owns the remaining
-//!   `Implementation` derivation context and the registry/CLI/build wiring.
+//!   crate path (`::Derive::<Context>`); the `Implementation` leaf crate owns
+//!   the ledger derivation and Maintain owns the registry/CLI/build wiring.
 //! - `MUST NOT` depend on `Maintain`; this crate sits below Maintain so a
 //!   change to a Maintain generator, validator or driver never recompiles the
 //!   derivation cluster, and a change to one context recompiles only this

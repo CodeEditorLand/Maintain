@@ -7,11 +7,12 @@
 //!   macro), `Aliases` (the Rust-to-TypeScript spelling pairs), `Kind` (the
 //!   empty-table label), `Tag` (the refusal label) and `Tail` (the
 //!   `satisfies` type).
-//! - Declares the leaves: `Rows` (read one macro table), `Fn` (render one macro
-//!   table as a mirror through `Generator::Codegen::Engine::Table::Render::Fn`) and `Name`
-//!   (one variant's TS spelling).
+//! - Declares the leaves: `Rows` (read one macro table), `Pairs` (sorted
+//!   TypeScript-name/wire pairs), `Render` (render sorted pairs through
+//!   `Generator::Codegen::Engine::Table::Render::Fn`), `Fn` (one complete
+//!   mirror artefact) and `Name` (one variant's TS spelling).
 //! - `MUST` sort the pairs by wire name, then variant, so the mirror is
-//!   independent of declaration order (mechanism: `Fn::Fn`).
+//!   independent of declaration order (mechanism: `Pairs::Fn`).
 //! - `MUST` read the table through the syntax-aware extractor, never a regex
 //!   over the file text (mechanism: the one `Derive::Channel::Extract::Fn::Fn`
 //!   call in `Rows::Fn`).
@@ -34,6 +35,10 @@
 pub mod Fn;
 
 pub mod Name;
+
+pub mod Pairs;
+
+pub mod Render;
 
 pub mod Request;
 

@@ -295,7 +295,7 @@ fn Validate_Policy(Authored:&Policy::Type) -> Result<(), String> {
 	let mut Seen_Excluded:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Shape in Authored.ExcludedShapes {
-		if !Seen_Excluded.insert(Shape) {
+		if !Seen_Excluded.insert(*Shape) {
 			return Err(format!(
 				"ProtocolPolicy.ExcludedShapes: duplicate shape `{Shape}`"
 			));
@@ -378,4 +378,3 @@ use super::{
 		Valid_Method,
 	},
 };
-

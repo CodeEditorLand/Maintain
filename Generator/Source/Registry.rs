@@ -272,8 +272,7 @@ pub fn Owners() -> &'static [Owner] {
 
 /// Every report-mode overlap finding in committed generation-ledger order.
 pub fn Findings() -> &'static [Ledger_Finding] {
-	static ROWS:&[Ledger_Finding] = &[
-	];
+	static ROWS:&[Ledger_Finding] = &[];
 
 	ROWS
 }
@@ -680,7 +679,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Common::Transport::Manifest::Entry rows derived by Derive::Transport from the Rest facts, Common IPC/SkyEvent registries, Water RPC/Route/MainContext tables, Vine RPC/proto, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
+			Model:"Common::Transport::Manifest::Entry rows derived by Derive::Transport from the Rest facts, Common IPC/SkyEvent registries, the derived ExtHostRPC protocol rows (Target/Knowledge.redb#DerivedProtocol), the derived MainThreadProtocol rows (Target/Knowledge.redb#DerivedMainThreadProtocol), the Water route table, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Contract.Channel",
@@ -693,11 +692,9 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub.rs",
-				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
+				"Target/Knowledge.redb#DerivedProtocol",
+				"Target/Knowledge.redb#DerivedMainThreadProtocol",
 				"Element/Mountain/Configuration/Generated/Water/Route.rs",
-				"Element/Cocoon/Configuration/Generated/MainContext.ts",
-				"Element/Vine/Configuration/Generated/RPC.rs",
-				"Element/Vine/Configuration/Generated/Water.proto",
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
@@ -1331,7 +1328,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Land.ImplementationState/1 static snapshot derived from Rest facts, Water Generated/Override Surfaces, RPC/Route/MainContext, HandlerRegistry, EffectClaims, ReverseRoutes, TrackModel, Relay.ts, Channel/SkyEvent, SkyChannels and Rest surfaces/proxies",
+			Model:"Land.ImplementationState/1 static snapshot derived from Rest facts, Water Generated/Override Surfaces, RPC/Route/MainThreadProtocol, HandlerRegistry, EffectClaims, ReverseRoutes, TrackModel, Relay.ts, Channel/SkyEvent, SkyChannels and Rest surfaces/proxies",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Contract.Channel",
@@ -1342,7 +1339,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Override/Water/Surfaces.rs",
 				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
 				"Element/Mountain/Configuration/Generated/Water/Route.rs",
-				"Element/Cocoon/Configuration/Generated/MainContext.ts",
+				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				"Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts",
@@ -1479,6 +1476,52 @@ pub fn Generators() -> &'static [Generator] {
 			Gate:"CodegenCheck",
 
 			Verb:"MainThreadProtocol",
+		},
+		Generator {
+			ID:"Maintain.Codegen.Protocol",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen Protocol",
+
+			Source:"Element/Maintain/Codegen/Source/Generator/Protocol.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.Protocol/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen Protocol",
+
+			Policy:"Mixed",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus the typed Codegen::Generator::Protocol::Policy owner (provider overrides, excluded shapes, default provider/match/state and tile prefix); emits the ExtHostRPC handler, method, dispatch and gap rows shared by Mountain RPC.rs, Vine RPC.rs/Module.rs/Water.proto and the typed Derived::Protocol rows",
+
+			Inputs:&[
+				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
+				"Element/Maintain/Codegen/Source/Generator/Protocol/Policy.rs",
+			],
+
+			Outputs:&[
+				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
+				"Element/Vine/Configuration/Generated/RPC.rs",
+				"Element/Vine/Configuration/Generated/Module.rs",
+				"Element/Vine/Configuration/Generated/Water.proto",
+				"Target/Knowledge.redb#DerivedProtocol",
+			],
+
+			Renderer:"Quote",
+
+			Effect:"Emit the Mountain and Vine RPC handler, method, dispatch and gap tables and the Vine proto from Rest protocol facts and the typed protocol policy when bytes differ, and publish the same rows as typed Derived::Protocol rows",
+
+			Gate:"CodegenCheck",
+
+			Verb:"Protocol",
 		},
 		Generator {
 			ID:"Maintain.Codegen.Endpoint",
@@ -2559,6 +2602,9 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Maintain/Configuration/Source/Registry.rs",
 					"Element/Maintain/Configuration/Source/Registry",
 					"Element/Maintain/Configuration/Source/Provenance",
+					"Element/Maintain/Generator/Source/Registry.rs",
+					"Element/Maintain/Generator/Source/Registry",
+					"Element/Maintain/Generator/Source/Provenance",
 				],
 
 				Outputs:&[
@@ -3657,6 +3703,8 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 					"Element/Maintain/Configuration/Source/Registry.rs",
 					"Element/Maintain/Configuration/Source/Registry",
 					"Element/Maintain/Configuration/Source/Registry/Projection.rs",
+					"Element/Maintain/Generator/Source/Registry.rs",
+					"Element/Maintain/Generator/Source/Registry",
 				],
 
 				Outputs:&[

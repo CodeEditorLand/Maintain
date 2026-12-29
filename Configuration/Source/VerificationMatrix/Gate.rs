@@ -394,7 +394,7 @@ fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 }
 fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 	let Owners:Vec<&str> =
-		crate::Registry::Owners().iter().map(|Each| Each.Name).collect();
+		::Generator::Registry::Owners().iter().map(|Each| Each.Name).collect();
 
 	let Validators:Vec<&str> = crate::Registry::Validators()
 		.iter()
@@ -408,19 +408,19 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 
 	let mut Selectors:BTreeSet<&str> = BTreeSet::new();
 
-	for Row in crate::Registry::Generators() {
+	for Row in ::Generator::Registry::Generators() {
 		for Each in Row.Inputs.iter().chain(Row.Outputs.iter()) {
 			Selectors.insert(*Each);
 		}
 	}
 
-	for Row in crate::Registry::Derivations() {
+	for Row in ::Generator::Registry::Derivations() {
 		for Each in Row.Ledger.Inputs.iter().chain(Row.Ledger.Outputs.iter()) {
 			Selectors.insert(*Each);
 		}
 	}
 
-	for Row in crate::Registry::Other_Artifacts() {
+	for Row in ::Generator::Registry::Other_Artifacts() {
 		for Each in Row.Ledger.Inputs.iter().chain(Row.Ledger.Outputs.iter()) {
 			Selectors.insert(*Each);
 		}
@@ -472,7 +472,7 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		}
 	}
 
-	for Row in crate::Registry::Generators() {
+	for Row in ::Generator::Registry::Generators() {
 		if !Row.Gate.is_empty()
 			&& !Validators.contains(&Row.Gate)
 			&& !Derivation_Gates.contains(&Row.Gate)
@@ -481,7 +481,7 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		}
 	}
 
-	for Row in crate::Registry::Derivations() {
+	for Row in ::Generator::Registry::Derivations() {
 		let Gate = Row.Ledger.Gate;
 
 		if !Gate.is_empty()
@@ -492,7 +492,7 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		}
 	}
 
-	for Row in crate::Registry::Other_Artifacts() {
+	for Row in ::Generator::Registry::Other_Artifacts() {
 		let Gate = Row.Ledger.Gate;
 
 		if !Gate.is_empty()
@@ -603,4 +603,4 @@ fn Validate_Declared_Inputs(
 	}
 }
 
-use crate::Registry::{Input_Declaration, Input_Kind};
+use ::Generator::Registry::{Input_Declaration, Input_Kind};

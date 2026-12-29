@@ -4,7 +4,7 @@
 //!
 //! - `Const`: the legacy logical key for the Rest command fact; the path string
 //!   names the typed `Store::Contract::Command` rows in `Target/Knowledge.redb`,
-//!   not a file. `Derive::Implementation::Read::JSON` resolves it to those
+//!   not a file. `Implementation::Read::JSON` resolves it to those
 //!   rows.
 //!
 //! ## Limits

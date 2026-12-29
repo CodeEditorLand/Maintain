@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `ChannelServer_Covered`, `Effect_Claims_Covered`,
-//!   `Rest_Facts_Classified`, `Water_Vine_MainContext_Covered`.
+//!   `Protocol_MainThread_Covered`, `Rest_Facts_Classified`.
 //!
 //! ## Limits
 //!
@@ -18,5 +18,5 @@ pub mod Effect_Claims_Covered;
 #[path = "Contract/Rest_Facts_Classified.rs"]
 pub mod Rest_Facts_Classified;
 
-#[path = "Contract/Water_Vine_MainContext_Covered.rs"]
-pub mod Water_Vine_MainContext_Covered;
+#[path = "Contract/Protocol_MainThread_Covered.rs"]
+pub mod Protocol_MainThread_Covered;

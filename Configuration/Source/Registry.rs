@@ -281,7 +281,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Sky bridge service-bag declarations from the authored manifest and the Rest fact rows.",
 
-			Operation_Order:Some(11),
+			Operation_Order:Some(12),
 
 			Non_Operation:"",
 
@@ -296,9 +296,9 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Name:"Transport",
 
-			Description:"Emit the Rust transport manifest table and the Rust and TypeScript dispatch graphs from the Rest facts, Common IPC/SkyEvent registries, Water/Vine tables and Maintain reverse, handler and effect-claim tables.",
+			Description:"Emit the Rust transport manifest table and the Rust and TypeScript dispatch graphs from the Rest facts, Common IPC/SkyEvent registries, the derived ExtHostRPC protocol rows and Maintain reverse, handler and effect-claim tables.",
 
-			Operation_Order:Some(12),
+			Operation_Order:Some(13),
 
 			Non_Operation:"",
 
@@ -315,7 +315,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Sky DTO declarations and Mountain DTO aliases from the Common DTO family manifest and the Mountain DTO classification.",
 
-			Operation_Order:Some(13),
+			Operation_Order:Some(14),
 
 			Non_Operation:"",
 
@@ -360,19 +360,36 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Run:Run_MainThreadProtocol,
 		},
 		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::Protocol,
+
+			Name:"Protocol",
+
+			Description:"Emit the Mountain/Vine RPC tables and Vine proto from Rest protocol facts and the typed protocol policy.",
+
+			Operation_Order:Some(10),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.Protocol",
+
+			Enum_Order:15,
+
+			Run:Run_Protocol,
+		},
+		Codegen_Verb {
 			Enum:crate::Codegen::Engine::Verb::Enum::SkyBridgeAdapters,
 
 			Name:"SkyBridgeAdapters",
 
 			Description:"Emit the typed Sky bridge adapter module (registration tables, DTO decoders, handle map and owner guards) from Rest protocol facts, the generated MainThreadProtocol rows and the authored bridge policy.",
 
-			Operation_Order:Some(10),
+			Operation_Order:Some(11),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.SkyBridgeAdapters",
 
-			Enum_Order:15,
+			Enum_Order:16,
 
 			Run:Run_SkyBridgeAdapters,
 		},
@@ -383,13 +400,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the generated TypeScript diagnostic code registry from the Hosted authored rows.",
 
-			Operation_Order:Some(14),
+			Operation_Order:Some(15),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.DiagnosticRegistry",
 
-			Enum_Order:16,
+			Enum_Order:17,
 
 			Run:Run_DiagnosticRegistry,
 		},
@@ -400,13 +417,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the typed Rust and TypeScript environment accessors from the Hosted environment-variable registry.",
 
-			Operation_Order:Some(15),
+			Operation_Order:Some(16),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.EnvironmentRegistry",
 
-			Enum_Order:17,
+			Enum_Order:18,
 
 			Run:Run_EnvironmentRegistry,
 		},
@@ -417,13 +434,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust and TypeScript URI-scheme registry projections from the Common URI-scheme table.",
 
-			Operation_Order:Some(16),
+			Operation_Order:Some(17),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.URISchemeRegistry",
 
-			Enum_Order:18,
+			Enum_Order:19,
 
 			Run:Run_URISchemeRegistry,
 		},
@@ -434,13 +451,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust and TypeScript terminal registry projections from the Common terminal table.",
 
-			Operation_Order:Some(17),
+			Operation_Order:Some(18),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.TerminalRegistry",
 
-			Enum_Order:19,
+			Enum_Order:20,
 
 			Run:Run_TerminalRegistry,
 		},
@@ -451,13 +468,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust wire converters and TypeScript upstream converters from the Common value-type conversion table.",
 
-			Operation_Order:Some(18),
+			Operation_Order:Some(19),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.ValueConverters",
 
-			Enum_Order:20,
+			Enum_Order:21,
 
 			Run:Run_ValueConverters,
 		},
@@ -468,13 +485,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the Rust and TypeScript per-object ownership projections from the Common object-ownership table.",
 
-			Operation_Order:Some(19),
+			Operation_Order:Some(20),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.ObjectOwnership",
 
-			Enum_Order:21,
+			Enum_Order:22,
 
 			Run:Run_ObjectOwnership,
 		},
@@ -485,13 +502,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the TypeScript path-layout projection from the Common path-layout table.",
 
-			Operation_Order:Some(20),
+			Operation_Order:Some(21),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.PathLayout",
 
-			Enum_Order:22,
+			Enum_Order:23,
 
 			Run:Run_PathLayout,
 		},
@@ -502,13 +519,13 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Description:"Emit the TypeScript environment-descriptor projection from the Mountain descriptor schema and the Common path layout.",
 
-			Operation_Order:Some(21),
+			Operation_Order:Some(22),
 
 			Non_Operation:"",
 
 			Ledger_ID:"Maintain.Codegen.EnvironmentDescriptor",
 
-			Enum_Order:23,
+			Enum_Order:24,
 
 			Run:Run_EnvironmentDescriptor,
 		},
@@ -708,7 +725,9 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Derivation.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 			],
 
 			Run:crate::Build::Driver::Integrality::Fn,
@@ -726,7 +745,9 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File("Element/Maintain/Configuration/Source/Ownership.rs"),
 				Declare_File("Element/Maintain/Configuration/Ownership/SizeBaseline.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Driver/CLI/Size"),
@@ -752,7 +773,9 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 			],
 
 			Run:crate::Build::Order::Fn,
@@ -791,7 +814,9 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File("Element/Maintain/Configuration/Source/Validate"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 			],
 
 			Run:crate::Gate::Derivation::Validation_Harness_Check,
@@ -937,6 +962,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Knowledge_DCE_Parity.rs"),
 				Declare_File("Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts"),
 				Declare_File("Element/Maintain/Configuration/Source/KnowledgeDCE"),
+				Declare_File("Element/Maintain/Generator/Source/KnowledgeDCE"),
 				Declare_Digest("Target/Knowledge.redb#DerivedKnowledgeDCEPlan"),
 				Declare_Digest("Target/Knowledge.redb#DerivedKnowledgeDCEState"),
 			],
@@ -983,7 +1009,9 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/Configuration/Validate/Derivations.json"),
 				Declare_File("Element/Maintain/Configuration/Source/Derivation"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 				Declare_File("Element/Maintain/Configuration/Source/Codegen"),
 				Declare_File("Element/Maintain/Codegen/Source"),
 				Declare_File("Element/Maintain/FeatureCore/Source"),
@@ -1006,8 +1034,11 @@ pub fn Validators() -> &'static [Validator] {
 			Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Provenance.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Provenance"),
+				Declare_File("Element/Maintain/Generator/Source/Provenance"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 				Declare_Owner("Maintain"),
 				Declare_Owner("Exchange"),
 				Declare_Owner("Common"),
@@ -1330,6 +1361,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Certificate_Literals.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/"),
 				Declare_File("Element/Maintain/Derive/Source"),
+				Declare_File("Element/Maintain/Implementation/Source"),
 				Declare_File("Element/Rest/Configuration/Source"),
 				Declare_File("Element/Common/Configuration/Source"),
 				Declare_File("Element/Exchange/Configuration/Source"),
@@ -1389,7 +1421,9 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/Configuration/Source/Ownership.rs"),
 				Declare_File("Element/Maintain/Configuration/Ownership/SizeBaseline.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs"),
@@ -1414,7 +1448,9 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Build/Order"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 				Declare_File(".config/land/generated"),
 			],
 
@@ -1468,7 +1504,9 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix"),
 				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 				Declare_File("Element/Maintain/Configuration/Source/Test/Scenario/Builtin.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Test/Scenario/Definition"),
 			],
@@ -1577,7 +1615,9 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/**/Generated/**"),
 				Declare_File(".config/land/generated"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 			],
 
 			Run:crate::Validate::Check::Doc_Links::Run,
@@ -1880,7 +1920,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 
 	if Ledger.Findings != {
 		let Eliminated:Vec<crate::Registry::Ledger::Finding::Struct> =
-			crate::Registry::Findings()
+			::Generator::Registry::Findings()
 				.iter()
 				.map(|Row| {
 					crate::Registry::Ledger::Finding::Struct {
@@ -3001,6 +3041,10 @@ fn Run_MainThreadProtocol(Root:&Path, DryRun:bool) -> Type<bool> {
 	::Codegen::Generator::MainThreadProtocol::Fn(Root, DryRun)
 }
 
+fn Run_Protocol(Root:&Path, DryRun:bool) -> Type<bool> {
+	::Codegen::Generator::Protocol::Fn::Fn(Root, DryRun)
+}
+
 fn Run_SkyBridgeAdapters(Root:&Path, DryRun:bool) -> Type<bool> {
 	::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)
 }
@@ -3062,6 +3106,7 @@ use Hosted::Derivation::{Finding, Severity};
 use ::Generator::Runtime::Error::Result::Type;
 
 use ::Generator::Registry::{
+	Cli_Kind,
 	Cli_Verb,
 	Cli_Verbs,
 	Declare_Digest,
@@ -3070,6 +3115,7 @@ use ::Generator::Registry::{
 	Derivation,
 	Derivations,
 	Extra_Artifact,
+	Find_Derivation,
 	Findings,
 	Generation_Schema,
 	Generator,

@@ -23,12 +23,12 @@
 //! - `ChannelServer_Covered`: every one of the 76 ChannelServer `CHANNELS`
 //!   pairs either aliases an `IPC/<prefix>` channel (71) or is a classified
 //!   `ChannelServer` row (5).
-//! - `Water_Vine_MainContext_Covered`: the 172 Water RPC handlers (167
+//! - `Protocol_MainThread_Covered`: the 172 derived ExtHostRPC handlers (167
 //!   channels, 5 classified empty shapes), 1037 methods, 565 dispatch entries
-//!   and 3 gaps are covered; Vine's `RPC.rs` handler shapes and `Water.proto`
-//!   rpc names equal the Water shape set; all 176 Water route rows are
-//!   classified; all 89 MainContext shapes and 565 method rows are a
-//!   channel/gap and a dispatch row.
+//!   and 3 gaps are covered; every method and dispatch row names a handler
+//!   shape and every gap names a handler surface; all 176 Water route rows are
+//!   classified; all 86 MainThreadProtocol shapes with methods and 565 derived
+//!   MainThreadProtocol rows are a channel/gap and a dispatch row.
 //! - `Rest_Facts_Classified`: the 99 Rest channel rows (60 ChannelServer
 //!   aliases, 39 classified), 170 proxy rows (62 reverse-referenced, 108
 //!   classified), 136 surface rows and 196 command rows are each covered or

@@ -10,7 +10,7 @@
 //! - `MUST` use the existing owners: `Facts::Rest::Run`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog`,
 //!   `Provenance::Run::Fn`, `Gate::Fn`,
-//!   `Derive::Implementation::Derive::Write::Fn` and `Manual::Run::Fn`.
+//!   `Implementation::Derive::Write::Fn` and `Manual::Run::Fn`.
 //! - `MUST NOT` reimplement a generator, gate or ledger.
 
 /// Print or execute the one ordered regeneration pipeline.
@@ -147,7 +147,7 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 			},
 
 			super::Stage::Enum::MaintainImplementation => {
-				crate::Derive::Implementation::Derive::Write::Fn(&Root, &[])
+				::Implementation::Derive::Write::Fn(&Root, &[])
 					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 				println!("implementation: updated");

@@ -78,6 +78,8 @@ Grammar = { workspace = true }
 # emission: every output is composed through this crate, never by hand.
 Hosted = { workspace = true }
 Identity = { workspace = true }
+# The implementation-state ledger leaf: the derived surface, handler, claim, route and channel rows.
+Implementation = { workspace = true }
 # The typed construction exchange between an Element build and Maintain: the
 # request, reply and record shapes `Query::Exchange` reads and writes.
 Intake = { workspace = true, optional = true }

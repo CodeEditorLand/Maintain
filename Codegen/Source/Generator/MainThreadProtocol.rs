@@ -1694,7 +1694,7 @@ fn Render(
 			json!({
 				"Corroborated": true,
 				"Product": true,
-				"Shape": Shape.Name,
+				"Shape": Shape.Name.clone(),
 				"State": "ProductTile",
 				"Surface": format!("ExtHostRPC/{}", Shape.Name),
 			}),

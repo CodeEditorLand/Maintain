@@ -115,7 +115,7 @@ impl Enum {
 			},
 
 			Self::MaintainImplementation => {
-				"Element/Maintain/Configuration/Source/Derive/Implementation/Derive/Write.rs"
+				"Element/Maintain/Implementation/Source/Implementation/Derive/Write.rs"
 			},
 
 			Self::MaintainManual => {

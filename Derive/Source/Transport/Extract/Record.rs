@@ -4,7 +4,7 @@
 //!
 //! - `Handler`: one HandlerRegistry row.
 //! - `RPCRow`: one generated RPC handler, method, dispatch or gap row.
-//! - `WaterRPC`: the generated Water RPC tables.
+//! - `Protocol`: the derived ExtHostRPC protocol tables.
 //! - `RouteRow`: one generated Water route row.
 //!
 //! ## Limits
@@ -24,5 +24,5 @@ pub mod RouteRow;
 #[path = "Record/RPCRow.rs"]
 pub mod RPCRow;
 
-#[path = "Record/WaterRPC.rs"]
-pub mod WaterRPC;
+#[path = "Record/Protocol.rs"]
+pub mod Protocol;

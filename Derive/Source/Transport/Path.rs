@@ -4,7 +4,8 @@
 //!
 //! - `StorePath`: the store path used to locate the generated fact tree.
 //! - `MainThreadProtocolPath`: the generated MainThread protocol method
-//!   inventory (sole method/ownership/wire inventory).
+//!   inventory path retained as a declared-input evidence path; the transport
+//!   derivation reads the typed `Derived::MainThreadProtocol` rows instead.
 //! - `EffectClaimsPath`: the generated Mountain effect claim table.
 //!
 //! ## Limits

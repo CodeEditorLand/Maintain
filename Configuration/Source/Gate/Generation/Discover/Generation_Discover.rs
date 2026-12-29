@@ -44,7 +44,7 @@ pub fn Fn(
 
 	// Maintain Derive: the static implementation-state snapshot emitter.
 	let Implementation = LandRoot
-		.join("Element/Maintain/Configuration/Source/Derive/Implementation.rs");
+		.join("Element/Maintain/Implementation/Source/Library.rs");
 
 	if Implementation.is_file() {
 		Out.push(
@@ -52,7 +52,7 @@ pub fn Fn(
 				ID:String::from("Maintain.Derive.Implementation"),
 				Producer:String::from("Maintain Implementation"),
 				Source:String::from(
-					"Element/Maintain/Configuration/Source/Derive/Implementation.rs",
+					"Element/Maintain/Implementation/Source/Library.rs",
 				),
 			},
 		);

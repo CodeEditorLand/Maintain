@@ -191,7 +191,7 @@ cannot be added to the parser and forgotten.
     `Codegen` runs one generator over the tree: `Product`, `Identity`,
     `Endpoint`, `Sync`, `Contract`, `Reconcile`, `Tier`, `DirectoryFence`,
     `Reverse`, `Services`, `Transport`, `DTO`, `Profiles`, `MainThreadProtocol`,
-    `SkyBridgeAdapters`, `DiagnosticRegistry`, `EnvironmentRegistry`,
+    `Protocol`, `SkyBridgeAdapters`, `DiagnosticRegistry`, `EnvironmentRegistry`,
     `URISchemeRegistry`, `TerminalRegistry`, `ValueConverters`,
     `ObjectOwnership`, `PathLayout` or `EnvironmentDescriptor` (the full set is
     `Codegen::Engine::Verb::Enum`; `Reconcile` compares a Plan with an Export
@@ -208,14 +208,19 @@ cannot be added to the parser and forgotten.
     `RouteFacts` section into `ReversePolicy.ts` from the policy's authored
     tables, [Rest][Rest] ⛱️ proxies/schemas and the sender scan. `Services`
     renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] 🌌
-    services manifest and [Rest][Rest] ⛱️ facts. `Transport` renders the Rust and
+    services manifest and [Rest][Rest] ⛱️ facts. `Protocol` renders [Mountain][Mountain] ⛰️'s
+    RPC handler, method, dispatch and gap tables plus [Vine][Vine] 🌿's RPC table,
+    module index and proto from the [Rest][Rest] ⛱️ protocol fact and its typed
+    policy, and publishes the same rows as `DerivedProtocol` for `Derive::Transport`.
+    `Transport` renders the Rust and
     TypeScript transport manifest tables from `Derive::Transport`. `DTO` renders
     the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] 🌌 `.d.ts` and
     [Mountain][Mountain] ⛰️ `.rs` outputs plus the folded cross-language contract
     modules and the contract module index, with one DTO certificate; the
     classification counts are derived by `::Derive::DTO` and checked by
     `DTOParity`. The generator registry is the typed `Registry` tables in
-    `Configuration/Source/Registry.rs` plus `Configuration/Source/Registry/`
+    `Element/Maintain/Generator/Source/Registry.rs` (pure data tables) plus
+    `Configuration/Source/Registry.rs` and `Configuration/Source/Registry/`
     (the owner, generator, output, gate and validator rows); the typed ledger
     view is `Registry::Ledger::Fn()`, and `Registry::Projection::Publish`
     publishes the `Target/Knowledge.redb#DerivedGenerationRegistry` rows that

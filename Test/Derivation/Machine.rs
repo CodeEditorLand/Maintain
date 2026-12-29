@@ -458,7 +458,7 @@ fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 
 	assert_eq!(IDs.len(), 24);
 
-	assert_eq!(IDs.len(), LibraryMaintain::Registry::Derivations().len());
+	assert_eq!(IDs.len(), Generator::Registry::Derivations().len());
 
 	for ID in &IDs {
 		let Entry = Catalog::Find(ID).unwrap_or_else(|| panic!("missing {ID}"));

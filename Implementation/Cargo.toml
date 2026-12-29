@@ -1,0 +1,49 @@
+# Implementation - the implementation-state ledger leaf of Maintain.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Implementation 🧭 - The implementation-state ledger leaf crate: the derived surface, handler, claim, route and channel rows published as typed DerivedImplementationState rows."
+edition.workspace = true
+license.workspace = true
+name = "Implementation"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Implementation"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+# The typed Sky channel listener rows the implementation derivation projects.
+Codegen = { workspace = true }
+# The store layout constant and the typed Rest fact readers the ledger reads.
+Common = { workspace = true }
+# The typed Transport, Reverse, DTO and Implementation::Path owners the ledger projects.
+Derive = { workspace = true }
+# The stage bridge, declared-digest and generation-registry data owners the ledger calls.
+Generator = { workspace = true }
+# The stage cache, derived store, digest and path helpers every leaf calls.
+Hosted = { workspace = true }
+# The local `M!` lexeme name resolved against the shared Factory lexicon.
+Lexeme = { workspace = true }
+# The typed derived rows the ledger publishes and the Rest facts it reads.
+Store = { workspace = true }
+# The tabbed JSON encoder the ledger render calls.
+Tabular = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+proc-macro2 = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+syn = { workspace = true }

@@ -1,0 +1,34 @@
+//! # Implementation::Parse::VocabularyRefs: Every `Store::Foundation::Vocabulary::IPC::<Name>` reference in a source text.
+//!
+//! ## Contract
+//!
+//! - `Fn`: Every `Store::Foundation::Vocabulary::IPC::<Name>` reference in a
+//!   source text.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Implementation::Parse`; the parent module owns the
+//!   shared contract.
+
+/// Every `Store::Foundation::Vocabulary::IPC::<Name>` reference in a source
+/// text.
+pub fn Fn(Text:&str) -> BBTreeSet<String> {
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+
+	for Part in Text.split("Store::Foundation::Vocabulary::IPC::").skip(1) {
+		let Name:String = Part
+			.chars()
+			.take_while(|Each| Each.is_ascii_alphanumeric() || *Each == '_')
+			.collect();
+
+		if !Name.is_empty() {
+			Out.insert(Name);
+		}
+	}
+
+	Out
+}
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;

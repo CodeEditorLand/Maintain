@@ -199,6 +199,7 @@ artifact-producing verbs are:
 | `DTO`       | Renders the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] `.d.ts` and [Mountain][Mountain] `.rs` outputs plus the folded cross-language contract modules     |
 
 The remaining verbs are `Endpoint`, `DirectoryFence`, `MainThreadProtocol`,
+`Protocol`,
 `SkyBridgeAdapters`, `DiagnosticRegistry`, `EnvironmentRegistry`,
 `URISchemeRegistry`, `TerminalRegistry`, `ValueConverters`, `ObjectOwnership`,
 `PathLayout` and `EnvironmentDescriptor`; `Reconcile` compares a Plan with an

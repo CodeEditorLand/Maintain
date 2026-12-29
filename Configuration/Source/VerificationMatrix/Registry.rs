@@ -2604,6 +2604,7 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File("Element/Maintain/Configuration/Source/Template"),
 				Declare_File("Element/Maintain/Configuration/Source/Template.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 			],
 		},
 		Gate_Input {
@@ -2642,7 +2643,8 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 
 			Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/Surface/Implementation_State_Check.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Derive/Implementation"),
+				Declare_File("Element/Maintain/Implementation/Source/Library.rs"),
+				Declare_File("Element/Maintain/Implementation/Source/Implementation"),
 				Declare_Digest("Target/Knowledge.redb#DerivedImplementationState"),
 			],
 		},
@@ -2686,7 +2688,9 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix"),
 				Declare_File("Element/Maintain/Configuration/Source/VerificationMatrix.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry.rs"),
+				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
+				Declare_File("Element/Maintain/Generator/Source/Registry"),
 				Declare_File("Element/Maintain/Configuration/Source/Test/Scenario"),
 			],
 		},

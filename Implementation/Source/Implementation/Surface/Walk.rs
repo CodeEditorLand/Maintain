@@ -1,0 +1,58 @@
+//! # Implementation::Surface::Walk: Walk one directory tree collecting `.rs` surface files.
+//!
+//! ## Contract
+//!
+//! - `Fn`: Walk one directory tree collecting `.rs` surface files.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Implementation::Surface`; the parent module owns the
+//!   shared contract.
+
+/// Walk one directory tree collecting `.rs` surface files.
+pub fn Fn(
+	Base:&Path,
+
+	At:&Path,
+
+	Family:&str,
+
+	Out:&mut Vec<String>,
+) -> Result<(), String> {
+	let Entries = std::fs::read_dir(At).map_err(|Why| {
+		format!("implementation: cannot read `{}`: {Why}", At.display())
+	})?;
+
+	let mut Paths:Vec<PathBuf> =
+		Entries.flatten().map(|Each| Each.path()).collect();
+
+	Paths.sort();
+
+	for Path in Paths {
+		if Path.is_dir() {
+			Fn(Base, &Path, Family, Out)?;
+
+			continue;
+		}
+
+		if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
+			continue;
+		}
+
+		let Relative = M!((Path
+			.strip_prefix(Base)) |> Context("implementation"))?;
+
+		let Mut = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+
+		let Stem = Mut.strip_suffix(".rs").unwrap_or(Mut.as_str());
+
+		Out.push(format!("{Family}/{Stem}"));
+	}
+
+	Ok(())
+}
+
+use std::{
+	collections::{BTreeMap, BTreeSet},
+	path::{Path, PathBuf},
+};

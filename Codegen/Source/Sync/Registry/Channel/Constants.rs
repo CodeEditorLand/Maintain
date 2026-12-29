@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Aliases`, `Destination`, `Macro` and `Source`;
-//!   owns no definition.
+//! - `Schema index`: declares `Aliases`, `Compact`, `Destination`, `Macro`,
+//!   `Source`, `Startup` and `Table`; owns no definition.
 //!
 //! ## Limits
 //!
@@ -13,8 +13,14 @@
 
 pub mod Aliases;
 
+pub mod Compact;
+
 pub mod Destination;
 
 pub mod Macro;
 
 pub mod Source;
+
+pub mod Startup;
+
+pub mod Table;

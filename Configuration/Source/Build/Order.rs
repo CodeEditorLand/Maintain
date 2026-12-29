@@ -662,6 +662,7 @@ fn Resolve_Stages(
 
 					Inputs:&[
 						"Element/Maintain/Configuration/Source/Registry.rs",
+						"Element/Maintain/Generator/Source/Registry.rs",
 					],
 
 					Outputs:&["Stage/Export/resolve"],
@@ -678,7 +679,9 @@ fn Resolve_Stages(
 					Inputs:&[
 						"Stage/Export/resolve",
 						"Element/Maintain/Configuration/Source/Registry.rs",
+						"Element/Maintain/Generator/Source/Registry.rs",
 						"Element/Maintain/Configuration/Source/Registry",
+						"Element/Maintain/Generator/Source/Registry",
 						"Dependency/Microsoft/Dependency/Editor/**",
 					],
 

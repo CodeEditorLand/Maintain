@@ -64,6 +64,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 	let Sources = [
 		Root.join("Configuration/Source"),
 		Root.join("Derive/Source"),
+		Root.join("Implementation/Source"),
 		Root.join("Generator/Source"),
 		Root.join("Runtime/Source"),
 		Root.join("Codegen/Source"),

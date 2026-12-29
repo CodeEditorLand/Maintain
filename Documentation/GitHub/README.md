@@ -45,7 +45,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - **Codegen.** `Codegen` runs the generators declared by
   `Codegen::Engine::Verb::Enum` (`Product`, `Identity`, `Endpoint`, `Sync`,
   `Contract`, `Reconcile`, `Tier`, `DirectoryFence`, `Reverse`, `Services`,
-  `Transport`, `DTO`, `Profiles`, `MainThreadProtocol`, `SkyBridgeAdapters`,
+  `Transport`, `DTO`, `Profiles`, `MainThreadProtocol`, `Protocol`, `SkyBridgeAdapters`,
   `DiagnosticRegistry`, `EnvironmentRegistry`, `URISchemeRegistry`,
   `TerminalRegistry`, `ValueConverters`, `ObjectOwnership`, `PathLayout` and
   `EnvironmentDescriptor`) with `--DryRun` and `--Check`. `Reconcile` compares

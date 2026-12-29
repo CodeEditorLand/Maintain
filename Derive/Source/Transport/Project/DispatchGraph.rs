@@ -26,7 +26,7 @@
 //!   `Request`/`ChannelCall`.
 //! - `MUST` refuse an unclassified route: an entry whose id is not one of the
 //!   five classified families (`IPC/`, `Handler/`, `SkyEvent/`, `Reverse/`,
-//!   `Water/Dispatch/`) is an error, so the generator and the build gate fail
+//!   `Protocol/Dispatch/`) is an error, so the generator and the build gate fail
 //!   instead of emitting a row without an origin (mechanism: `Origins` returns
 //!   `Err`).
 //! - Rows are sorted by `Key`; `RenderRust` emits the Mountain projection as
@@ -173,12 +173,12 @@ fn Origins(EntryRow:&Entry) -> Result<Vec<String>, String> {
 		("Handler/", "HandlerRegistry"),
 		("SkyEvent/", "SkyEvent"),
 		("Reverse/", "Reverse"),
-		("Water/Dispatch/", "WaterRPC"),
+		("Protocol/Dispatch/", "Protocol"),
 	]
 	.iter()
 	.find(|(Prefix, _)| EntryRow.ID.starts_with(Prefix)) else {
 		return Err(format!(
-			"dispatch-graph: unclassified route `{}`: no origin family (expected IPC/, Handler/, SkyEvent/, Reverse/ or Water/Dispatch/)",
+			"dispatch-graph: unclassified route `{}`: no origin family (expected IPC/, Handler/, SkyEvent/, Reverse/ or Protocol/Dispatch/)",
 			EntryRow.ID
 		));
 	};

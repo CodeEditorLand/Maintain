@@ -54,7 +54,7 @@ pub struct Struct {
 pub fn Fn() -> Struct {
 	let mut Artifacts:Vec<(u8, &Ledger_Row)> = Vec::new();
 
-	for Each in crate::Registry::Derivations() {
+	for Each in ::Generator::Registry::Derivations() {
 		if Each.Section == Section::Artifacts {
 			if let Some(Order) = Each.Artifact_Order {
 				Artifacts.push((Order, &Each.Ledger));
@@ -62,16 +62,16 @@ pub fn Fn() -> Struct {
 		}
 	}
 
-	for Each in crate::Registry::Other_Artifacts() {
+	for Each in ::Generator::Registry::Other_Artifacts() {
 		Artifacts.push((Each.Order, &Each.Ledger));
 	}
 
 	Artifacts.sort_by_key(|(Order, _)| *Order);
 
 	Struct {
-		Schema:crate::Registry::Generation_Schema.to_string(),
+		Schema: ::Generator::Registry::Generation_Schema.to_string(),
 
-		Owners:crate::Registry::Owners()
+		Owners: ::Generator::Registry::Owners()
 			.iter()
 			.map(|Value| {
 				Owner::Struct {
@@ -88,7 +88,7 @@ pub fn Fn() -> Struct {
 			})
 			.collect(),
 
-		Generators:crate::Registry::Generators()
+		Generators: ::Generator::Registry::Generators()
 			.iter()
 			.map(|Value| {
 				Row::Struct {
@@ -178,7 +178,7 @@ pub fn Fn() -> Struct {
 			})
 			.collect(),
 
-		Findings:crate::Registry::Findings()
+		Findings: ::Generator::Registry::Findings()
 			.iter()
 			.map(|Value| {
 				Finding::Struct {
@@ -197,16 +197,16 @@ pub fn Fn() -> Struct {
 			})
 			.collect(),
 
-		Overlaps:crate::Registry::Overlaps()
+		Overlaps: ::Generator::Registry::Overlaps()
 			.iter()
 			.map(|Each| (*Each).to_string())
 			.collect(),
 
-		SpliceAllow:crate::Registry::Splice_Allow()
+		SpliceAllow: ::Generator::Registry::Splice_Allow()
 			.iter()
 			.map(|Each| (*Each).to_string())
 			.collect(),
 	}
 }
 
-use super::{Ledger_Row, Section};
+use ::Generator::Registry::{Ledger_Row, Section};

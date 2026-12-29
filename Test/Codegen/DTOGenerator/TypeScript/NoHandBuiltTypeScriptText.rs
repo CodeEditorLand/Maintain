@@ -29,7 +29,7 @@ fn Fn() {
 	}
 
 	assert!(
-		!LibraryMaintain::Registry::Splice_Allow().iter().any(|Each| {
+		!Generator::Registry::Splice_Allow().iter().any(|Each| {
 			*Each
 				== "Element/Maintain/Codegen/Source/Generator/DTO/RenderTs.rs"
 		}),

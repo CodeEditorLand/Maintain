@@ -393,7 +393,7 @@ struct Entry {
 fn Entries() -> Vec<Entry> {
 	let mut Out:Vec<Entry> = Vec::new();
 
-	for Each in crate::Registry::Generators() {
+	for Each in ::Generator::Registry::Generators() {
 		Out.push(Entry {
 			Kind:Entry_Kind::Generator,
 
@@ -413,7 +413,7 @@ fn Entries() -> Vec<Entry> {
 		});
 	}
 
-	for Each in crate::Registry::Derivations() {
+	for Each in ::Generator::Registry::Derivations() {
 		Out.push(Entry {
 			Kind:Entry_Kind::Derivation,
 
@@ -433,7 +433,7 @@ fn Entries() -> Vec<Entry> {
 		});
 	}
 
-	for Each in crate::Registry::Other_Artifacts() {
+	for Each in ::Generator::Registry::Other_Artifacts() {
 		Out.push(Entry {
 			Kind:Entry_Kind::Artifact,
 
@@ -531,7 +531,7 @@ fn Add_Declaration(
 }
 
 fn Owner_Root(Name:&str) -> Option<&'static str> {
-	crate::Registry::Owners()
+	::Generator::Registry::Owners()
 		.iter()
 		.find(|Each| Each.Name == Name)
 		.map(|Each| Each.Root)
@@ -556,7 +556,7 @@ fn Declaration_Matches_File(Input:&Input_Declaration, File:&str) -> bool {
 fn Declaration_Matches_Owner(
 	Input:&Input_Declaration,
 
-	Owner:&crate::Registry::Owner,
+	Owner:&::Generator::Registry::Owner,
 ) -> bool {
 	match Input.Kind {
 		Input_Kind::File => Path_Matches(Input.Value, Owner.Root),
@@ -655,7 +655,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 	}
 
 	let Owner_Names:Vec<&str> =
-		crate::Registry::Owners().iter().map(|Each| Each.Name).collect();
+		::Generator::Registry::Owners().iter().map(|Each| Each.Name).collect();
 
 	for Name in &Request.Owners {
 		if !Owner_Names.iter().any(|Each| *Each == Name.as_str()) {
@@ -708,7 +708,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 	for File in &Changed_Set {
 		let mut Hit = false;
 
-		for Owner in crate::Registry::Owners() {
+		for Owner in ::Generator::Registry::Owners() {
 			if Path_Matches(File, Owner.Root) {
 				Acc.Owners
 					.entry(Owner.Name.to_string())
@@ -918,7 +918,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 	}
 
 	for Name in &Request.Owners {
-		let Some(Owner) = crate::Registry::Owners()
+		let Some(Owner) = ::Generator::Registry::Owners()
 			.iter()
 			.find(|Each| Each.Name == Name.as_str())
 		else {
@@ -1310,7 +1310,7 @@ fn Finalize(
 		Notes:Acc.Notes.into_iter().collect(),
 	};
 
-	for Owner in crate::Registry::Owners() {
+	for Owner in ::Generator::Registry::Owners() {
 		if let Some(Files) = Acc.Owners.get(Owner.Name) {
 			Out.Owners.push(Owner_Hit {
 				Name:Owner.Name.to_string(),
@@ -2068,7 +2068,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use crate::Registry::{Input_Declaration, Input_Kind};
+use ::Generator::Registry::{Input_Declaration, Input_Kind};
 
 use crate::VerificationMatrix::Model::{
 	Control_Kind,

@@ -65,7 +65,7 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 				);
 			};
 
-			let Generator = crate::Registry::Generators()
+			let Generator = ::Generator::Registry::Generators()
 				.iter()
 				.find(|Each| Each.ID == Row.Ledger_ID);
 

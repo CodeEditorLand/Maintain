@@ -2,21 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: render the
-//!   `DefineChannels!` table through `Codegen::Sync::Mirror`
-//!   (`Generator::Codegen::Engine::Table::Render`: the rows are a
-//!   `Model::Value::Enum::Object_Spaced` patched into the `default` table at
-//!   its OXC span) with the channel destination, aliases and `satisfies` type.
+//! - `Fn::Fn(LandRoot:&Path) -> Type<Output::Struct>`: render the
+//!   `DefineChannels!` table through `Codegen::Sync::Mirror` into the main
+//!   `Channel.ts` barrel, the compact `Channel.Constants.ts` startup
+//!   projection (`ChannelRoutePrefixes` plus the declared `Startup` variants)
+//!   and the lazy `Channel.Table.ts` full row table (`Generator::Codegen::Engine::Table::Render`:
+//!   the rows are a `Model::Value::Enum::Object_Spaced` patched into the
+//!   `default` table at its OXC span) with the channel destination, aliases and
+//!   `satisfies` type.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`
 //!   through `Derive::Channel::Extract::Aliases::Fn`, never from a local copy
 //!   (mechanism: the one `Extract::Aliases::Fn` call).
 //! - `MUST` derive the rows from `Derive::Channel::Extract::Fn::Fn` with the
 //!   `DefineChannels` macro, never from a regex over the file text (mechanism:
-//!   the one `Mirror::Fn::Fn` call).
+//!   the one `Mirror::Pairs::Fn` call).
 //! - `MUST` refuse an empty table naming the source path (mechanism: the
 //!   `Mirror::Rows::Fn` check).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
-//!   (mechanism: returns an `Artefact`).
+//!   (mechanism: returns an `Output::Struct` holding the three `Artefact`s).
 //!
 //! ## Limits
 //!
@@ -34,3 +37,7 @@
 mod Constants;
 
 pub mod Fn;
+
+pub mod Output;
+
+pub mod Render;

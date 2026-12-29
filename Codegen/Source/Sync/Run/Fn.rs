@@ -4,8 +4,11 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render every artefact
 //!   from its derived facts, hand each one to `Generator::Codegen::Engine::Emit::Write`
-//!   (which compares and writes unless `DryRun`), print one line per artefact
-//!   and the channel warnings, and return whether any artefact changed.
+//!   (which compares and writes unless `DryRun`), print one line per output file
+//!   and the channel warnings, and return whether any output changed. The
+//!   channel mirror artefact owns three output files (`Channel.ts`,
+//!   `Channel.Constants.ts` and `Channel.Table.ts`) printed under the one
+//!   `sync-channel-mirror` class.
 //! - `MUST` render every artefact before the first write, so a failure in one
 //!   generator leaves the tree untouched (mechanism: all `Plan` calls precede
 //!   `Emit::Write`).
@@ -78,8 +81,24 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	)?;
 
 	let ChannelEmit = Emit::Write::Bytes::Fn(
-		&ChannelPlan.Path,
-		ChannelPlan.Text.into_bytes(),
+		&ChannelPlan.Main.Path,
+		ChannelPlan.Main.Text.into_bytes(),
+		super::Constants::Producer::Const,
+		DryRun,
+		None,
+	)?;
+
+	let ChannelCompactEmit = Emit::Write::Bytes::Fn(
+		&ChannelPlan.Compact.Path,
+		ChannelPlan.Compact.Text.into_bytes(),
+		super::Constants::Producer::Const,
+		DryRun,
+		None,
+	)?;
+
+	let ChannelTableEmit = Emit::Write::Bytes::Fn(
+		&ChannelPlan.Table.Path,
+		ChannelPlan.Table.Text.into_bytes(),
 		super::Constants::Producer::Const,
 		DryRun,
 		None,
@@ -131,7 +150,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let SkyEventChanged = Show::Fn("sync-sky-events", &[SkyEventEmit]);
 
-	let ChannelMirrorChanged = Show::Fn("sync-channel-mirror", &[ChannelEmit]);
+	let ChannelMirrorChanged = Show::Fn(
+		"sync-channel-mirror",
+		&[ChannelEmit, ChannelCompactEmit, ChannelTableEmit],
+	);
 
 	let ChannelEventChanged =
 		Show::Fn("sync-channel-event", &[ChannelEventEmit]);

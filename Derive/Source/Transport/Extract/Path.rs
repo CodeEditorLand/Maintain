@@ -3,10 +3,7 @@
 //! ## Contract
 //!
 //! - `HandlerRegistry`: the HandlerRegistry table relative to the Land root.
-//! - `WaterRPC`: the generated Water RPC table relative to the Land root.
 //! - `WaterRoute`: the generated Water route table relative to the Land root.
-//! - `VineRPC`: the generated Vine RPC table relative to the Land root.
-//! - `VineProto`: the generated Vine proto relative to the Land root.
 //! - `ChannelServer`: the Mountain ChannelServer registry relative to the Land
 //!   root.
 //!
@@ -23,14 +20,5 @@ pub mod ChannelServer;
 #[path = "Path/HandlerRegistry.rs"]
 pub mod HandlerRegistry;
 
-#[path = "Path/VineProto.rs"]
-pub mod VineProto;
-
-#[path = "Path/VineRPC.rs"]
-pub mod VineRPC;
-
 #[path = "Path/WaterRoute.rs"]
 pub mod WaterRoute;
-
-#[path = "Path/WaterRPC.rs"]
-pub mod WaterRPC;

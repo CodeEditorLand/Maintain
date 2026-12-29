@@ -21,7 +21,7 @@
 //! - The synthetic root deliberately omits every derivation input: a miss
 //!   therefore returns `Err` when the derivation scan starts, which is what
 //!   proves the hit path skipped that scan. Full ledger derivation stays with
-//!   `Derive::Implementation::Derive::Test`.
+//!   `Implementation::Derive::Test`.
 
 #[test]
 fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
@@ -196,4 +196,4 @@ use std::{
 	sync::atomic::{AtomicUsize, Ordering},
 };
 
-use crate::Derive::Implementation::Declared;
+use ::Implementation::Declared;

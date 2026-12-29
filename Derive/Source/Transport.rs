@@ -19,16 +19,14 @@
 //!   - the typed `Derive::Reverse::Fn::Fn` rows through
 //!     `Extract::Entry::Reverse::Fn` (the same derivation that renders
 //!     `Generated/ReverseRoutes.ts`);
-//!   - `Generated/Water/RPC.rs` through `Extract::Entry::WaterRPC::Fn` (172
-//!     handlers, 1037 methods, 565 dispatch rows, 3 gaps),
+//!   - the typed `Store::Derived::Kind::Protocol` rows published by
+//!     `Maintain.Codegen.Protocol` through `Extract::Entry::Protocol::Fn` (172
+//!     handlers, 1037 methods, 565 dispatch rows, 3 gaps), the generated
 //!     `Generated/Water/Route.rs` through `Extract::Entry::WaterRoute::Fn`
-//!     (every `ROUTES` row; 176 at HEAD) and the generated
-//!     `MainThreadProtocol.ts` `MainThreadMethodRows` through
-//!     `Derive::Relay::Source::MainContext` (86 shapes with methods, 565
+//!     (every `ROUTES` row; 176 at HEAD) and the typed
+//!     `Store::Derived::Kind::MainThreadProtocol` rows published by
+//!     `Maintain.Codegen.MainThreadProtocol` (86 shapes with methods, 565
 //!     methods) as the coverage cross-check;
-//!   - `Generated/RPC.rs` and `Generated/Water.proto` of Vine through
-//!     `Extract::Entry::VineShapes::Fn`/`Extract::Entry::ProtoShapes::Fn` as
-//!     parity inputs for the Water RPC handler table;
 //!   - the typed `HandlerRegistry.rs` table through
 //!     `Extract::Entry::Handlers::Fn` (287 rows) and
 //!     `Generated/Rest/EffectClaims.rs` through `Derive::Relay::Source::Claims`
@@ -36,15 +34,15 @@
 //!   - `ChannelServer::Registry::CHANNELS` through
 //!     `Extract::Entry::ChannelServer::Fn` (76 pairs).
 //! - `Entries`: one row per IPC channel (588), one per handler-only wire (114),
-//!   one per Sky event (192), one per reverse route (688) and one per Water RPC
-//!   dispatch (565); an IPC row's `Handler` is the HandlerRegistry row for its
-//!   wire, or the `Unhandled` marker when none exists.
+//!   one per Sky event (192), one per reverse route (688) and one per derived
+//!   ExtHostRPC dispatch (565); an IPC row's `Handler` is the HandlerRegistry
+//!   row for its wire, or the `Unhandled` marker when none exists.
 //! - `Channels`: one `IPC/<prefix>` call channel per Common IPC prefix (98),
 //!   the `Reverse` duplex channel, and one `ExtHostRPC/<Shape>` call channel
-//!   per Water RPC handler with method rows (167); a shape with no methods is
-//!   classified, never emitted as an empty channel.
-//! - `Classified`: every source row that is not a manifest row: Water RPC
-//!   gaps/empty shapes, Water route rows, ChannelServer pairs with no IPC
+//!   per derived ExtHostRPC handler with method rows (167); a shape with no
+//!   methods is classified, never emitted as an empty channel.
+//! - `Classified`: every source row that is not a manifest row: derived
+//!   protocol gaps/empty shapes, Water route rows, ChannelServer pairs with no IPC
 //!   prefix, ChannelStub rows, Rest channels without a ChannelServer route,
 //!   proxies without a reverse route, surface/command inventory facts,
 //!   MainContext rows without a channel/dispatch row, and effect claims that
@@ -54,24 +52,23 @@
 //!   any malformed row: the model is validated with
 //!   `Common::Transport::Manifest::Validate::Manifest` before it is returned
 //!   (mechanism: `Result`).
-//! - `MUST` refuse a Vine RPC shape or proto rpc set that differs from the
-//!   Water RPC handler shape set: the three generated tables are one authority
-//!   and drift is an error, never a second manifest row set (mechanism: set
-//!   equality).
+//! - `MUST` refuse a derived protocol method row whose shape has no handler row
+//!   and a gap row whose surface has no handler row: the Mountain RPC table,
+//!   Vine RPC table and Vine proto are emitted from one row set by
+//!   `Maintain.Codegen.Protocol`, so the typed rows are the single authority.
 //! - Refuses an unreadable source, a malformed fact, an unparseable table or a
 //!   validation failure as `Enum::Manifest` naming the cause.
 //!
 //! ## Limits
 //!
-//! - `MainThreadProtocol.ts` `MainThreadMethodRows` is read through
-//!   `Derive::Relay::Source::MainContext`; its shape/method rows are a
-//!   cross-check, so the ExtHostRPC channel methods come from `Water/RPC.rs`
-//!   `METHODS` only and are not duplicated from the MainThreadProtocol table.
-//!   The three Water metadata-only shapes with no methods are handled by the
-//!   Water RPC empty-shape classification, not by this cross-check.
-//! - `Vine/Generated/RPC.rs` and `Vine/Generated/Water.proto` are parity
-//!   inputs, not a second row source; the manifest's ExtHostRPC rows come from
-//!   the Water RPC tables they mirror.
+//! - `Store::Derived::Kind::MainThreadProtocol` rows are a coverage
+//!   cross-check, so the ExtHostRPC channel methods come from the derived
+//!   `Protocol` method rows only and are not duplicated from the
+//!   MainThreadProtocol table. The three metadata-only shapes with no methods
+//!   are handled by the derived protocol empty-shape classification, not by
+//!   this cross-check.
+//! - The derived `Protocol` rows are read from `Target/Knowledge.redb`; no
+//!   generated Mountain or Vine text file is parsed for protocol rows.
 //! - An IPC wire with no HandlerRegistry row is still a manifest row, with the
 //!   `Unhandled` handler marker; it is not an error.
 //! - Water route rows are route-selection facts, not callable rows; they are

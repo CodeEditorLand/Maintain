@@ -1,0 +1,29 @@
+//! # Implementation::Derive::Render: render the implementation-state ledger text
+//!
+//! ## Contract
+//!
+//! - `Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<String, String>`: derive
+//!   the ledger and serialise it through
+//!   `Tabular::Record::JSON::Encode::Tabbed` with one trailing newline.
+//!
+//! ## Limits
+//!
+//! - Does not write; `Write::Fn`, the CLI and the gate compare the rendered
+//!   text.
+
+/// Render the implementation-state ledger text.
+///
+/// # Errors
+///
+/// Returns `Err` when the derivation fails or the ledger cannot be serialised.
+pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<String, String> {
+	let Ledger = super::Fn::Fn(LandRoot, InFlight)?;
+
+	let Text = M!((Tabular::Record::JSON::Encode::Tabbed::Fn(&Ledger)) |> Context("implementation: cannot serialise"))?;
+
+	Ok(Hosted::Line::End::Fn(&Text))
+}
+
+use std::path::Path;
+
+use crate::Record::State::Flight::Struct as Flight;

@@ -72,29 +72,42 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	let ReverseRows = Extract::Entry::Reverse::Fn(LandRoot)?;
 
-	let Water = Extract::Entry::WaterRPC::Fn(LandRoot)?;
+	let Protocol = Extract::Entry::Protocol::Fn(LandRoot)?;
 
 	let WaterRoutes = Extract::Entry::WaterRoute::Fn(LandRoot)?;
 
 	let ChannelServer = Extract::Entry::ChannelServer::Fn(LandRoot)?;
 
-	let MethodInventoryText = std::fs::read_to_string(
-		LandRoot.join(Transport_Path::MainThreadProtocolPath::Const),
+	let MethodRows = Store::Derived::Read::Fn(
+		&Knowledge,
+		Store::Derived::Kind::Enum::MainThreadProtocol,
 	)
 	.map_err(|Why| {
 		Enum::Manifest(format!(
-			"transport: cannot read `{}`: {Why}",
-			Transport_Path::MainThreadProtocolPath::Const
+			"transport: derived MainThreadProtocol rows: {Why}"
 		))
 	})?;
 
-	let MethodInventory = crate::Relay::Source::MainContext::Fn::Fn(
-		&MethodInventoryText,
-		Transport_Path::MainThreadProtocolPath::Const,
-	)
-	.map_err(|Errors| {
-		Enum::Manifest(format!("transport: {}", Errors.join("; ")))
-	})?;
+	if MethodRows.is_empty() {
+		return Err(Enum::Manifest(String::from(
+			"transport: derived MainThreadProtocol rows are absent from Target/Knowledge.redb; run `Maintain Codegen MainThreadProtocol`",
+		)));
+	}
+
+	let mut MethodInventory:BBTreeMap<String, BBTreeSet<String>> =
+		BBTreeMap::new();
+
+	for Row in &MethodRows {
+		let Shape = Protocol_Cell(Row, "Shape")?;
+
+		let Method = Protocol_Cell(Row, "Method")?;
+
+		if Method.is_empty() {
+			continue;
+		}
+
+		MethodInventory.entry(Shape).or_default().insert(Method);
+	}
 
 	let ClaimText = std::fs::read_to_string(
 		LandRoot.join(Transport_Path::EffectClaimsPath::Const),
@@ -418,10 +431,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		});
 	}
 
-	// --- Water RPC handler shapes: one call channel per shape with methods ---
+	// --- Derived ExtHostRPC protocol handler shapes: one call channel per
+	// shape with methods ---
 	let mut MethodsByShape:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
-	for Row in &Water.Methods {
+	for Row in &Protocol.Methods {
 		if Row.Method.is_empty() {
 			continue;
 		}
@@ -432,13 +446,13 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			.push(Row.Method.clone());
 	}
 
-	let GapReasons:BBTreeMap<String, String> = Water
+	let GapReasons:BBTreeMap<String, String> = Protocol
 		.Gaps
 		.iter()
 		.map(|Each| (Each.Surface.clone(), Each.Reason.clone()))
 		.collect();
 
-	for Row in &Water.Handlers {
+	for Row in &Protocol.Handlers {
 		let Methods =
 			MethodsByShape.get(&Row.Shape).cloned().unwrap_or_default();
 
@@ -449,7 +463,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 				.unwrap_or_else(|| String::from("NoMethodRows"));
 
 			Classified.push(ClassifiedRow {
-				Source:String::from("WaterRPC"),
+				Source:String::from("Protocol"),
 
 				ID:Row.Surface.clone(),
 
@@ -488,16 +502,16 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		});
 	}
 
-	for Row in &Water.Gaps {
+	for Row in &Protocol.Gaps {
 		if Classified
 			.iter()
-			.any(|Each| Each.Source == "WaterRPC" && Each.ID == Row.Surface)
+			.any(|Each| Each.Source == "Protocol" && Each.ID == Row.Surface)
 		{
 			continue;
 		}
 
 		Classified.push(ClassifiedRow {
-			Source:String::from("WaterRPC"),
+			Source:String::from("Protocol"),
 
 			ID:Row.Surface.clone(),
 
@@ -505,10 +519,11 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		});
 	}
 
-	// --- Water RPC dispatch rows: one ChannelCall entry per dispatch ---
-	for Row in &Water.Dispatch {
+	// --- Derived ExtHostRPC protocol dispatch rows: one ChannelCall entry per
+	// dispatch ---
+	for Row in &Protocol.Dispatch {
 		let mut EntryRow = Entry {
-			ID:format!("Water/Dispatch/{}", Row.Surface),
+			ID:format!("Protocol/Dispatch/{}", Row.Surface),
 
 			Kind:Kind::ChannelCall,
 
@@ -548,31 +563,30 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		Entries.push(EntryRow);
 	}
 
-	// --- Vine parity: the Water RPC shape set, Vine's handler shapes and the
-	// proto rpc names are one authority ---
-	let WaterShapes:BBTreeSet<String> =
-		Water.Handlers.iter().map(|Each| Each.Shape.clone()).collect();
+	// --- Derived protocol row consistency: every method row belongs to a
+	// resolved handler shape and every gap row names a resolved handler ---
+	let Handler_Surfaces:BBTreeSet<String> =
+		Protocol.Handlers.iter().map(|Each| Each.Surface.clone()).collect();
 
-	let VineShapes:BBTreeSet<String> =
-		Extract::Entry::VineShapes::Fn(LandRoot)?.into_iter().collect();
+	let Handler_Shapes:BBTreeSet<String> =
+		Protocol.Handlers.iter().map(|Each| Each.Shape.clone()).collect();
 
-	let ProtoShapes:BBTreeSet<String> =
-		Extract::Entry::ProtoShapes::Fn(LandRoot)?.into_iter().collect();
-
-	if WaterShapes != VineShapes {
-		return Err(Enum::Manifest(format!(
-			"transport: Vine RPC handler shapes differ from Water RPC ({} vs {})",
-			VineShapes.len(),
-			WaterShapes.len()
-		)));
+	for Row in &Protocol.Methods {
+		if !Handler_Shapes.contains(&Row.Shape) {
+			return Err(Enum::Manifest(format!(
+				"transport: derived Protocol method `{}` names shape `{}` with no handler row",
+				Row.Surface, Row.Shape
+			)));
+		}
 	}
 
-	if WaterShapes != ProtoShapes {
-		return Err(Enum::Manifest(format!(
-			"transport: Water.proto rpc names differ from Water RPC shapes ({} vs {})",
-			ProtoShapes.len(),
-			WaterShapes.len()
-		)));
+	for Row in &Protocol.Gaps {
+		if !Handler_Surfaces.contains(&Row.Surface) {
+			return Err(Enum::Manifest(format!(
+				"transport: derived Protocol gap `{}` names no handler row",
+				Row.Surface
+			)));
+		}
 	}
 
 	// --- Water route rows: route-selection facts, classified by kind ---
@@ -588,7 +602,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 
 	// --- MainThreadProtocol inventory cross-check: every shape with methods
 	// has a channel or is a gap and every method has a dispatch row ---
-	let DispatchSet:BBTreeSet<(String, String)> = Water
+	let DispatchSet:BBTreeSet<(String, String)> = Protocol
 		.Dispatch
 		.iter()
 		.map(|Each| (Each.Shape.clone(), Each.Method.clone()))
@@ -597,12 +611,12 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 	let ChannelIDs:BBTreeSet<String> =
 		Channels.iter().map(|Each| Each.ID.AsStr().to_string()).collect();
 
-	for (Shape, Methods) in &MethodInventory.Shapes {
+	for (Shape, Methods) in &MethodInventory {
 		let ID = format!("ExtHostRPC/{Shape}");
 
 		if !ChannelIDs.contains(&ID) {
 			Classified.push(ClassifiedRow {
-				Source:String::from("MainContext"),
+				Source:String::from("MainThreadProtocol"),
 
 				ID:ID.clone(),
 
@@ -616,7 +630,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 			}
 
 			Classified.push(ClassifiedRow {
-				Source:String::from("MainContext"),
+				Source:String::from("MainThreadProtocol"),
 
 				ID:format!("{ID}/{Method}"),
 
@@ -774,6 +788,24 @@ pub fn Fn(LandRoot:&Path) -> Type<Project::Model::Struct> {
 		.map_err(|Why| Enum::Manifest(format!("transport: {Why}")))?;
 
 	Ok(Project::Model::Struct { Entries, Channels, Classified })
+}
+
+fn Protocol_Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Type<String> {
+	let Some(Column) = Row.Values.iter().find(|Each| Each.Name == Name) else {
+		return Err(Enum::Manifest(format!(
+			"transport: derived MainThreadProtocol row `{}` has no `{Name}` column",
+			Row.Key
+		)));
+	};
+
+	match &Column.Value {
+		Store::Derived::Value::Enum::Text(Text) => Ok(Text.clone()),
+
+		_ => Err(Enum::Manifest(format!(
+			"transport: derived MainThreadProtocol row `{}` column `{Name}` is not text",
+			Row.Key
+		))),
+	}
 }
 
 use std::path::Path;

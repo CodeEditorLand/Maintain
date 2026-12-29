@@ -69,6 +69,7 @@ pub fn Build_From(
 			Inputs:vec![
 				String::from(
 					"Element/Maintain/Configuration/Source/Registry.rs",
+					"Element/Maintain/Generator/Source/Registry.rs",
 				),
 				String::from("Element/Maintain/Configuration/Source/Registry"),
 				String::from(

@@ -1,0 +1,27 @@
+//! # Implementation::Parse::Prefixes: Every `starts_with("...")` prefix literal in a source text.
+//!
+//! ## Contract
+//!
+//! - `Fn`: Every `starts_with("...")` prefix literal in a source text.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Implementation::Parse`; the parent module owns the
+//!   shared contract.
+
+/// Every `starts_with("...")` prefix literal in a source text.
+pub fn Fn(Text:&str) -> BBTreeSet<String> {
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
+
+	for Part in Text.split("starts_with(\"").skip(1) {
+		if let Some(End) = Part.find('"') {
+			Out.insert(Part[..End].to_string());
+		}
+	}
+
+	Out
+}
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;

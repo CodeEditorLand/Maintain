@@ -2,21 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: render the
-//!   `DefineChannels!` table through `Codegen::Sync::Mirror`
-//!   (`Generator::Codegen::Engine::Table::Render`: the rows are a
-//!   `Model::Value::Enum::Object_Spaced` patched into the `default` table at
-//!   its OXC span) with the channel destination, aliases and `satisfies` type.
+//! - `Fn(LandRoot:&Path) -> Type<Output::Struct>`: render the `DefineChannels!`
+//!   table once through `Mirror::Pairs::Fn` and emit three files: the main
+//!   `Channel.ts` barrel, the compact `Channel.Constants.ts` startup projection
+//!   (`ChannelRoutePrefixes` plus the declared `Startup` variants resolved from
+//!   the same rows) and the lazy `Channel.Table.ts` full row table rendered
+//!   through `Mirror::Render::Fn` with the channel `satisfies` type.
 //! - `MUST` read the alias pairs from the declared alias table through
 //!   `Derive::Channel::Extract::Aliases::Fn`, never from a local copy
 //!   (mechanism: the one `Extract::Aliases::Fn` call).
 //! - `MUST` derive the rows from `Derive::Channel::Extract::Fn::Fn` with the
 //!   `DefineChannels` macro, never from a regex over the file text (mechanism:
-//!   the one `Mirror::Fn::Fn` call).
+//!   the one `Mirror::Pairs::Fn` call).
 //! - `MUST` refuse an empty table naming the source path (mechanism: the
 //!   `Mirror::Rows::Fn` check).
+//! - `MUST` refuse a declared startup variant absent from the derived table or
+//!   listed twice, naming the variant (mechanism: the `Startup` lookup).
 //! - `MUST NOT` write; the caller owns the dry-run and write decision
-//!   (mechanism: returns an `Artefact`).
+//!   (mechanism: returns an `Output::Struct` holding the three `Artefact`s).
 //!
 //! ## Limits
 //!
@@ -25,14 +28,14 @@
 //! - Does not type-check the rendered TypeScript; the shared write stage gates
 //!   each changed `.ts` output once at its real path.
 
-/// Render the channel registry mirror.
+/// Render the channel barrel, compact startup projection and lazy row table.
 ///
 /// # Errors
 ///
 /// Returns `Enum::Manifest` when the source cannot be read or parsed, the table
-/// is empty, the alias table is missing, or the rendered TypeScript does not
-/// parse.
-pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
+/// is empty, the alias table is missing, a declared startup variant is absent
+/// or duplicated, or the rendered TypeScript does not parse.
+pub fn Fn(LandRoot:&Path) -> Type<super::Output::Struct> {
 	let AliasesText = super::super::super::Read::Fn(
 		&LandRoot.join(super::Constants::Aliases::Const),
 	)?;
@@ -49,24 +52,75 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 		.map(|(Rust, TypeScript)| (Rust.as_str(), TypeScript.as_str()))
 		.collect();
 
-	super::super::super::Mirror::Fn::Fn(
+	let Pairs = super::super::super::Mirror::Pairs::Fn(
 		LandRoot,
-		super::super::super::Mirror::Request::Struct {
-			Aliases:&Aliases,
+		super::Constants::Source::Const,
+		super::Constants::Macro::Const,
+		"channel",
+		&Aliases,
+	)?;
 
-			Destination:super::Constants::Destination::Const,
+	let mut StartupPairs:Vec<(String, String)> = Vec::new();
 
-			Kind:"channel",
+	for Variant in super::Constants::Startup::Const {
+		let TypeScriptName = super::super::super::Mirror::Name::Fn(Variant, &Aliases);
 
-			Macro:super::Constants::Macro::Const,
+		if StartupPairs
+			.iter()
+			.any(|(Name, _)| Name == &TypeScriptName)
+		{
+			return Err(Enum::Manifest(format!(
+				"Channel: startup variant `{Variant}` is listed twice"
+			)));
+		}
 
-			Source:super::Constants::Source::Const,
+		let Wire = Pairs
+			.iter()
+			.find(|(Name, _)| Name == &TypeScriptName)
+			.map(|(_, Wire)| Wire.clone())
+			.ok_or_else(|| {
+				Enum::Manifest(format!(
+					"Channel: startup variant `{Variant}` is not in the channel table"
+				))
+			})?;
 
-			Tag:"Channel",
+		StartupPairs.push((TypeScriptName, Wire));
+	}
 
-			Tail:"Readonly<Record<string, string>>",
+	let TableText = super::super::super::Mirror::Render::Fn(
+		super::Constants::Source::Const,
+		&Pairs,
+		"Readonly<Record<string, string>>",
+		"Channel",
+	)?;
+
+	let CompactText = super::Render::Compact(
+		super::Constants::Source::Const,
+		&Pairs,
+		&StartupPairs,
+	);
+
+	let MainText = super::Render::Main(super::Constants::Source::Const);
+
+	Ok(super::Output::Struct {
+		Main:super::super::super::Artefact::Struct {
+			Path:LandRoot.join(super::Constants::Destination::Const),
+
+			Text:MainText,
 		},
-	)
+
+		Compact:super::super::super::Artefact::Struct {
+			Path:LandRoot.join(super::Constants::Compact::Const),
+
+			Text:CompactText,
+		},
+
+		Table:super::super::super::Artefact::Struct {
+			Path:LandRoot.join(super::Constants::Table::Const),
+
+			Text:TableText,
+		},
+	})
 }
 
 use std::path::Path;

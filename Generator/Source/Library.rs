@@ -6,8 +6,12 @@
 //!   `Runtime::Error` (the one error enum and `Result::Type`),
 //!   `Codegen::Engine::{Emit, Show, Table}`, `Codegen::Output::Eliminated`,
 //!   `TypeCheck`, `Render::Template`, `Fact::{Read, Legacy, Regen_Instruction}`
-//!   `Stage` (the stage telemetry and derived-row digest bridge) and
-//!   `Validate::CheckRow` (the serialisable validator row).
+//!   `Stage` (the stage telemetry and derived-row digest bridge),
+//!   `Validate::CheckRow` (the serialisable validator row), `Registry` (the
+//!   pure generation-registry data tables), `Provenance::{Contract, Model,
+//!   Digest}`, `KnowledgeDCE::{Contract, JSON, Digest}` and
+//!   `ContributionGraph::Facts::Store_Rows` (the digest-only ingest and
+//!   contribution store-row helpers).
 //! - `MUST` keep every support module reachable from `Maintain` through the
 //!   external crate path (`::Generator::<Path>`); Maintain owns dispatch,
 //!   registry rows, CLI verbs, gates and the generator bodies.

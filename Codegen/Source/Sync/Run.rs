@@ -4,8 +4,11 @@
 //!
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render every artefact
 //!   from its derived facts, hand each one to `Generator::Codegen::Engine::Emit::Write`
-//!   (which compares and writes unless `DryRun`), print one line per artefact
-//!   and the channel warnings, and return whether any artefact changed.
+//!   (which compares and writes unless `DryRun`), print one line per output file
+//!   and the channel warnings, and return whether any output changed. The
+//!   channel mirror artefact owns three output files (`Channel.ts`,
+//!   `Channel.Constants.ts` and `Channel.Table.ts`) printed under the one
+//!   `sync-channel-mirror` class.
 //! - `MUST` render every artefact before the first write, so a failure in one
 //!   generator leaves the tree untouched (mechanism: all `Plan` calls precede
 //!   `Emit::Write`).

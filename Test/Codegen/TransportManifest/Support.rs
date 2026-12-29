@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `ChannelServer`, `Handlers`, `Model`, `Read`,
-//!   `Reverse`, `Root`, `Water`.
+//!   `Protocol`, `Reverse`, `Root`.
 //!
 //! ## Limits
 //!
@@ -27,5 +27,5 @@ pub mod Reverse;
 #[path = "Support/Root.rs"]
 pub mod Root;
 
-#[path = "Support/Water.rs"]
-pub mod Water;
+#[path = "Support/Protocol.rs"]
+pub mod Protocol;

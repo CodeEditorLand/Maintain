@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<DryRun>, <Check>) -> Type<()>`: the `Implementation` verb:
 //!   - Without `--DryRun`/`--Check`, refresh through
-//!     `Derive::Implementation::Derive::Rows::Publish`, the
+//!     `Implementation::Derive::Rows::Publish`, the
 //!     `Maintain.Implementation` stage owner, which probes the declared
 //!     `Hosted::Stage::Cache` identity before deriving. A hit prints `current`
 //!     and skips the derivation scan; a miss derives the ledger from the
@@ -22,7 +22,7 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 //! - Passes an empty in-flight scope; an active change overlay is not read.
 //! - The stage cache is owned by `Hosted::Stage::Cache` and the declared input
-//!   identity by `Derive::Implementation::Declared`; this handler adds no cache
+//!   identity by `Implementation::Declared`; this handler adds no cache
 //!   and no second derivation.
 
 /// Refresh the implementation-state rows from the committed tables and facts.
@@ -68,10 +68,10 @@ pub fn Fn(DryRun:bool, Check:bool) -> Type<()> {
 
 /// Derive the ledger fresh and report whether the stored kind differs.
 fn Compare(LandRoot:&Path, Store_Path:&Path) -> Type<bool> {
-	let Ledger = crate::Derive::Implementation::Derive::Fn::Fn(LandRoot, &[])
+	let Ledger = ::Implementation::Derive::Fn::Fn(LandRoot, &[])
 		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-	let mut Fresh = crate::Derive::Implementation::Derive::Rows::Fn(&Ledger);
+	let mut Fresh = ::Implementation::Derive::Rows::Fn(&Ledger);
 
 	Fresh.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
 
@@ -86,7 +86,7 @@ fn Compare(LandRoot:&Path, Store_Path:&Path) -> Type<bool> {
 
 /// Refresh the stored rows through the stage-cache owner; `Ok(0)` is a hit.
 fn Refresh(LandRoot:&Path) -> Result<usize, String> {
-	crate::Derive::Implementation::Derive::Rows::Publish(LandRoot, &[])
+	::Implementation::Derive::Rows::Publish(LandRoot, &[])
 }
 
 #[cfg(test)]
