@@ -7,8 +7,8 @@
 //!   "Land.Generation/1"`, declares unique owners whose root is
 //!   `Element/<Name>` and exists, and declares unique generator rows with a
 //!   known owner, an existing `Source`, non-empty `Inputs`, a known `Status`
-//!   and a known `Renderer`; the ledger holds 36 generators over 114 outputs
-//!   (10 `Registered`, 1 `Migrated`, 25 `Legacy`) and 40 artifact rows, and the
+//!   and a known `Renderer`; the ledger holds 39 generators over 118 outputs
+//!   (13 `Registered`, 1 `Migrated`, 25 `Legacy`) and 39 artifact rows, and the
 //!   seeded Maintain Codegen, Build/Mountain, Water Emit and
 //!   `Maintain.Codegen.DTO` rows are present (DTO now also owns the folded
 //!   cross-language contract codecs).

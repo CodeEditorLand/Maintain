@@ -216,8 +216,8 @@ facts. `Transport` renders the Rust and TypeScript transport manifest tables
 22 / Pending 61 / Allow 26 = 109 serde sites).
 
 The typed `Registry` tables in `Configuration/Source/Registry.rs` plus
-`Configuration/Source/Registry/` are the generator registry: 36 generators and
-114 outputs, owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
+`Configuration/Source/Registry/` are the generator registry: 39 generators and
+118 outputs, owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
 [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭.
 `Registry::Projection::Publish` publishes the typed
 `Target/Knowledge.redb#DerivedGenerationRegistry` rows; [Exchange][Exchange] 🔁

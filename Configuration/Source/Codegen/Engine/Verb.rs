@@ -115,6 +115,21 @@ pub enum Enum {
 	/// the Common value-type conversion table.
 	#[value(name = "ValueConverters")]
 	ValueConverters,
+
+	/// Emit the Rust and TypeScript per-object ownership projections from the
+	/// Common object-ownership table.
+	#[value(name = "ObjectOwnership")]
+	ObjectOwnership,
+
+	/// Emit the TypeScript path-layout projection from the Common path-layout
+	/// table.
+	#[value(name = "PathLayout")]
+	PathLayout,
+
+	/// Emit the TypeScript environment-descriptor projection from the Mountain
+	/// descriptor schema and the Common path layout.
+	#[value(name = "EnvironmentDescriptor")]
+	EnvironmentDescriptor,
 }
 
 use clap::ValueEnum;

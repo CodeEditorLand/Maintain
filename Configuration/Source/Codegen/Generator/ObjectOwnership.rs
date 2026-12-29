@@ -14,6 +14,10 @@
 //! - `MUST` derive every output from `Common::ObjectOwnership::Render` (the
 //!   single renderer shared with the `object-ownership` validator) and verify
 //!   the runtime registries named by the authored table.
+//! - `MUST` write the renderer bytes verbatim so the checked-in projections
+//!   stay byte-identical to the `object-ownership` validator (mechanism:
+//!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
+//!   the renderers own the canonical provenance lines).
 //! - Refuses an invalid table, an absent runtime registry path or symbol, or a
 //!   write failure as `Enum::Manifest`.
 //!
@@ -39,27 +43,34 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let TypeScriptText = Common::ObjectOwnership::Render::TypeScript();
 
-	let Producer = "Maintain Codegen ObjectOwnership";
+	let Rust_At =
+		LandRoot.join("Element/Common/Configuration/Source/Generated/ObjectOwnership.rs");
 
+	let TypeScript_At =
+		LandRoot.join("Element/Common/TypeScript/Generated/ObjectOwnership.ts");
 
+	if DryRun {
+		let Rust_Changed = std::fs::read_to_string(&Rust_At).ok().as_deref()
+			!= Some(RustText.as_str());
 
-	let mut Changed = Emit::Write::Fn(
-		&LandRoot.join("Element/Common/Configuration/Source/Generated/ObjectOwnership.rs"),
-		&RustText,
-		Producer,
-		DryRun,
-		None,
-	)?
-	.Changed;
+		let TypeScript_Changed =
+			std::fs::read_to_string(&TypeScript_At).ok().as_deref()
+				!= Some(TypeScriptText.as_str());
 
-	Changed |= Emit::Write::Fn(
-		&LandRoot.join("Element/Common/TypeScript/Generated/ObjectOwnership.ts"),
-		&TypeScriptText,
-		Producer,
-		DryRun,
-		None,
-	)?
-	.Changed;
+		return Ok(Rust_Changed || TypeScript_Changed);
+	}
+
+	let mut Changed = Hosted::File::WriteChanged::Fn(&Rust_At, &RustText)
+		.map_err(|Why| {
+			Enum::Manifest(format!("object-ownership rust projection: {Why}"))
+		})?;
+
+	Changed |= Hosted::File::WriteChanged::Fn(&TypeScript_At, &TypeScriptText)
+		.map_err(|Why| {
+			Enum::Manifest(format!(
+				"object-ownership typescript projection: {Why}"
+			))
+		})?;
 
 	Ok(Changed)
 }
@@ -94,7 +105,4 @@ pub fn Verify_Runtime_Registries(
 
 use std::path::Path;
 
-use crate::{
-	Codegen::Engine::Emit,
-	Runtime::Error::{Enum, Result::Type},
-};
+use crate::Runtime::Error::{Enum, Result::Type};

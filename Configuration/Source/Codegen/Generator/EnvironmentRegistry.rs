@@ -13,6 +13,10 @@
 //!   `Substrate/Hosted/Source/Environment/Registry.rs` (mechanism: the Hosted
 //!   renderers are the only source of text; no variable name, default or
 //!   allowed value is repeated here).
+//! - `MUST` write the renderer bytes verbatim so the checked-in projections
+//!   stay byte-identical to the `environment-registry` validator (mechanism:
+//!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
+//!   the renderers own the canonical provenance line).
 //! - Refuses a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -28,33 +32,46 @@
 
 /// Emit the generated Rust and TypeScript environment accessors.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Producer = "Maintain Codegen EnvironmentRegistry";
-
 	let Rust_Text = Hosted::Environment::Render::Rust();
-
 
 	let TypeScript_Text = Hosted::Environment::Render::TypeScript();
 
+	let Rust_At = LandRoot.join("Substrate/Hosted/Source/Environment/Typed.rs");
 
+	let TypeScript_At = LandRoot
+		.join("Element/Common/TypeScript/Generated/EnvironmentRegistry.ts");
 
+	if DryRun {
+		let Rust_Changed = std::fs::read_to_string(&Rust_At).ok().as_deref()
+			!= Some(Rust_Text.as_str());
 
-	Ok(Emit::Write::Fn(
-		&LandRoot.join("Substrate/Hosted/Source/Environment/Typed.rs"),
-		&Rust_Text,
-		Producer,
-		DryRun,
-		None,
-	)?
-	.Changed || Emit::Write::Fn(
-		&LandRoot.join("Element/Common/TypeScript/Generated/EnvironmentRegistry.ts"),
+		let TypeScript_Changed =
+			std::fs::read_to_string(&TypeScript_At).ok().as_deref()
+				!= Some(TypeScript_Text.as_str());
+
+		return Ok(Rust_Changed || TypeScript_Changed);
+	}
+
+	let mut Changed = Hosted::File::WriteChanged::Fn(&Rust_At, &Rust_Text)
+		.map_err(|Why| {
+			Enum::Manifest(format!(
+				"environment registry rust projection: {Why}"
+			))
+		})?;
+
+	Changed |= Hosted::File::WriteChanged::Fn(
+		&TypeScript_At,
 		&TypeScript_Text,
-		Producer,
-		DryRun,
-		None,
-	)?
-	.Changed)
+	)
+	.map_err(|Why| {
+		Enum::Manifest(format!(
+			"environment registry typescript projection: {Why}"
+		))
+	})?;
+
+	Ok(Changed)
 }
 
 use std::path::Path;
 
-use crate::{Codegen::Engine::Emit, Runtime::Error::Result::Type};
+use crate::Runtime::Error::{Enum, Result::Type};

@@ -1980,6 +1980,141 @@ pub fn Generators() -> &'static [Generator] {
 
 			Verb:"ValueConverters",
 		},
+		Generator {
+			ID:"Maintain.Codegen.ObjectOwnership",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen ObjectOwnership",
+
+			Source:"Element/Maintain/Configuration/Source/Codegen/Generator/ObjectOwnership.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.ObjectOwnership/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen ObjectOwnership",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Common::ObjectOwnership::Table::Rows validated by Common::ObjectOwnership::Validate::Table and rendered through Common::ObjectOwnership::Render",
+
+			Inputs:&[
+				"Element/Common/Configuration/Source/ObjectOwnership/Table.rs",
+				"Element/Common/Configuration/Source/ObjectOwnership/Row.rs",
+				"Element/Common/Configuration/Source/ObjectOwnership/Validate.rs",
+				"Element/Common/Configuration/Source/ObjectOwnership/Render.rs",
+			],
+
+			Outputs:&[
+				"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs",
+				"Element/Common/TypeScript/Generated/ObjectOwnership.ts",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Emit the Rust and TypeScript per-object ownership projections from the Common object-ownership table when their bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"ObjectOwnership",
+		},
+		Generator {
+			ID:"Maintain.Codegen.PathLayout",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen PathLayout",
+
+			Source:"Element/Maintain/Configuration/Source/Codegen/Generator/PathLayout.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.PathLayout/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen PathLayout",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Common::Profile::Layout::Table::Rows::All validated by Common::Profile::Layout::Validate::Fn and rendered through Common::Profile::Layout::Project::Fn",
+
+			Inputs:&[
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Table.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Row.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Resolve.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Validate.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Project.rs",
+			],
+
+			Outputs:&[
+				"Element/Common/TypeScript/Generated/PathLayout.ts",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Emit the TypeScript path-layout projection from the Common path-layout table when its bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"PathLayout",
+		},
+		Generator {
+			ID:"Maintain.Codegen.EnvironmentDescriptor",
+
+			Owner:"Maintain",
+
+			Producer:"Maintain Codegen EnvironmentDescriptor",
+
+			Source:"Element/Maintain/Configuration/Source/Codegen/Generator/EnvironmentDescriptor.rs",
+
+			Version:"1.0.0",
+
+			Schema:"Land.Codegen.EnvironmentDescriptor/1",
+
+			Certificate:"",
+
+			Regen:"cargo run -q -p Maintain -- Codegen EnvironmentDescriptor",
+
+			Policy:"CheckedIn",
+
+			Certificate_Policy:"GateOnly",
+
+			Status:"Registered",
+
+			Model:"Mountain EnvironmentDescriptor::{Schema, Project} compiled directly and rendered through the Mountain Project::Fn over Common::Profile::Layout",
+
+			Inputs:&[
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs",
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Resolve.rs",
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Project.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Table.rs",
+				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage.rs",
+			],
+
+			Outputs:&[
+				"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts",
+			],
+
+			Renderer:"Raw",
+
+			Effect:"Emit the TypeScript environment-descriptor projection from the Mountain descriptor schema and Common path layout when its bytes differ",
+
+			Gate:"CodegenCheck",
+
+			Verb:"EnvironmentDescriptor",
+		},
 	];
 
 	ROWS
@@ -3358,42 +3493,6 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 			},
 		},
 		Extra_Artifact {
-			Order:28,
-
-			Ledger:Ledger_Row {
-				ID:"Mountain.EnvironmentDescriptor",
-
-				Domain:"Mountain",
-
-				Producer:"Mountain EnvironmentDescriptor",
-
-				Source:"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Project.rs",
-
-				Version:"1",
-
-				Schema:"Land.EnvironmentDescriptor/1",
-
-				Certificate:"",
-
-				Inputs:&[
-					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs",
-					"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Resolve.rs",
-				],
-
-				Outputs:&[
-					"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts",
-				],
-
-				Regen:"cargo test -p Mountain --offline --lib -- EnvironmentDescriptor",
-
-				Policy:"CheckedIn",
-
-				Certificate_Policy:"GateOnly",
-
-				Gate:"ownership",
-			},
-		},
-		Extra_Artifact {
 			Order:29,
 
 			Ledger:Ledger_Row {
@@ -4257,6 +4356,57 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Enum_Order:20,
 
 			Run:Run_ValueConverters,
+		},
+		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::ObjectOwnership,
+
+			Name:"ObjectOwnership",
+
+			Description:"Emit the Rust and TypeScript per-object ownership projections from the Common object-ownership table.",
+
+			Operation_Order:Some(19),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.ObjectOwnership",
+
+			Enum_Order:21,
+
+			Run:Run_ObjectOwnership,
+		},
+		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::PathLayout,
+
+			Name:"PathLayout",
+
+			Description:"Emit the TypeScript path-layout projection from the Common path-layout table.",
+
+			Operation_Order:Some(20),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.PathLayout",
+
+			Enum_Order:22,
+
+			Run:Run_PathLayout,
+		},
+		Codegen_Verb {
+			Enum:crate::Codegen::Engine::Verb::Enum::EnvironmentDescriptor,
+
+			Name:"EnvironmentDescriptor",
+
+			Description:"Emit the TypeScript environment-descriptor projection from the Mountain descriptor schema and the Common path layout.",
+
+			Operation_Order:Some(21),
+
+			Non_Operation:"",
+
+			Ledger_ID:"Maintain.Codegen.EnvironmentDescriptor",
+
+			Enum_Order:23,
+
+			Run:Run_EnvironmentDescriptor,
 		},
 	];
 
@@ -6241,6 +6391,18 @@ fn Run_TerminalRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
 
 fn Run_ValueConverters(Root:&Path, DryRun:bool) -> Type<bool> {
 	crate::Codegen::Generator::ValueConverters::Fn(Root, DryRun)
+}
+
+fn Run_ObjectOwnership(Root:&Path, DryRun:bool) -> Type<bool> {
+	crate::Codegen::Generator::ObjectOwnership::Fn(Root, DryRun)
+}
+
+fn Run_PathLayout(Root:&Path, DryRun:bool) -> Type<bool> {
+	crate::Codegen::Generator::PathLayout::Fn(Root, DryRun)
+}
+
+fn Run_EnvironmentDescriptor(Root:&Path, DryRun:bool) -> Type<bool> {
+	crate::Codegen::Generator::EnvironmentDescriptor::Fn(Root, DryRun)
 }
 
 use std::{collections::BTreeSet, path::Path};

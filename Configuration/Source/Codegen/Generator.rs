@@ -20,6 +20,8 @@ pub mod DiagnosticRegistry;
 
 pub mod Endpoint;
 
+pub mod EnvironmentDescriptor;
+
 pub mod EnvironmentRegistry;
 
 pub mod DirectoryFence;
@@ -31,6 +33,8 @@ pub mod MainThreadProtocol;
 pub mod MainThreadProtocolInference;
 
 pub mod ObjectOwnership;
+
+pub mod PathLayout;
 
 pub mod Reverse;
 

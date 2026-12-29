@@ -44,10 +44,7 @@ pub fn Fn(
 		},
 	};
 
-	crate::ServiceGraph::ProfileResult::Struct {
-		reachableSides:Sides,
-
-		pruneCandidates:Validation
+	let PruneCandidates = Validation
 		.Analysis
 		.Unused
 		.iter()
@@ -63,7 +60,12 @@ pub fn Fn(
 				registrations:Service.registrations.clone(),
 			}
 		})
-		.collect(),
+		.collect();
+
+	crate::ServiceGraph::ProfileResult::Struct {
+		reachableSides:Sides,
+
+		pruneCandidates:PruneCandidates,
 
 		disabledImpact:DisabledImpact,
 	}
