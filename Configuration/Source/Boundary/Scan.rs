@@ -9,8 +9,8 @@
 //!   a forbidden token in code lines; `//` comments are not facts.
 //! - `Scan_Tokens::Fn(Text, Tokens) -> Vec<(usize, &'static str)>`:
 //!   line-numbered hits of any token in `Tokens` in code lines.
-//! - `Named_Files::Fn(Directory, Names, Out)`: collects files under `Directory` whose path
-//!   contains one of `Names`.
+//! - `Named_Files::Fn(Directory, Names, Out)`: collects files under
+//!   `Directory` whose path contains one of `Names`.
 //!
 //! ## Limits
 //!

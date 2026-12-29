@@ -67,7 +67,9 @@ pub(crate) fn Tool_Tauri_Patch_Boundary(
 	crate::Tools::TauriPatchBoundary::Check(&Options.Root_Path())
 }
 
-pub(crate) fn Tool_Build_Configuration(Options:&Options::Struct) -> Report::Report {
+pub(crate) fn Tool_Build_Configuration(
+	Options:&Options::Struct,
+) -> Report::Report {
 	crate::Tools::BuildConfig::Check(&Options.Root_Path())
 }
 

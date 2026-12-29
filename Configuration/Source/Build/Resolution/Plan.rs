@@ -22,9 +22,9 @@
 //! - `Publish(&Context, &mut Environment)`: publish the resolved Route row,
 //!   Decision row, Cargo features, icon key and Air features into one build
 //!   environment.
-//! - `Fn(LandRoot, Name, Overrides) -> Type<Struct>` / `With_Configuration(...)`: the
-//!   plan-only projections for scripts, `Maintain Build Plan` and the package
-//!   emitter.
+//! - `Fn(LandRoot, Name, Overrides) -> Type<Struct>` /
+//!   `With_Configuration(...)`: the plan-only projections for scripts,
+//!   `Maintain Build Plan` and the package emitter.
 //! - `JSON(&Struct) -> Result<String, String>`: render the plan as one
 //!   pretty-printed JSON object with the keys `schema`, `profile`, `base`,
 //!   `reactor`, `features`, `airFeatures`, `route`, `landRoute`, `variant`,
