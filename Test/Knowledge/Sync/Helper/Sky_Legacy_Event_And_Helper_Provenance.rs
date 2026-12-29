@@ -35,7 +35,7 @@ fn Fn() {
 		SkyChannel::Extract::Helper::Resolve::Fn(
 			&SkyChannel::Extract::Emit::Rust::Fn(
 				"pub fn Fn() { handle.emit(\"sky://fixture/helper\", payload); }\n",
-				"Element/Mountain/Configuration/Source/RPC/Providers/DecorationsChanged.rs",
+				"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Providers/DecorationsChanged.rs",
 				&[],
 			)
 			.expect("the emitter fixture parses"),
@@ -45,7 +45,7 @@ fn Fn() {
 					"	effect!(run_time, { Providers::DecorationsChanged::Fn(); });\n",
 					"}\n",
 				),
-				"Element/Mountain/Configuration/Source/RPC/Dispatcher.rs",
+				"Element/Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Dispatcher.rs",
 			)
 			.expect("the helper fixture parses")
 		)

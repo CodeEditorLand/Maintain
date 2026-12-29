@@ -109,7 +109,7 @@ docs are the architecture.
 | `Configuration/Source/CLI/Eliminate.rs`                             | Filesystem layer for the shared inliner                                                 |
 | `Configuration/Source/Build/Contract/Target/Supported.rs`           | Four supported release platforms                                                        |
 | `Configuration/Source/Build/Contract/Target/Current.rs`             | Compile-time host platform                                                              |
-| `Configuration/Source/Registry.rs`                                  | Typed generator/derivation/gate/validator registry                                      |
+| `Configuration/Source/Registry.rs`                                  | Typed codegen verb, derivation gate and validator registry                              |
 | `Model/ImplementationState.json`                                    | Static implementation-state snapshot                                                    |
 | `Source/Template.rs`                                                | Element template source                                                                 |
 | `Test/Assembly.rs`, `Test/Boundary.rs`                              | Assembly and boundary tests                                                             |
@@ -199,9 +199,9 @@ artifact-producing verbs are:
 | `DTO`       | Renders the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] `.d.ts` and [Mountain][Mountain] `.rs` outputs plus the folded cross-language contract modules     |
 
 The remaining verbs are `Endpoint`, `DirectoryFence`, `MainThreadProtocol`,
-`Protocol`,
-`SkyBridgeAdapters`, `DiagnosticRegistry`, `EnvironmentRegistry`,
-`URISchemeRegistry`, `TerminalRegistry`, `ValueConverters`, `ObjectOwnership`,
+`Protocol`, `Surface`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
+`DiagnosticRegistry`, `EnvironmentRegistry`, `URISchemeRegistry`,
+`TerminalRegistry`, `ValueConverters`, `ObjectOwnership`,
 `PathLayout` and `EnvironmentDescriptor`; `Reconcile` compares a Plan with an
 Export and emits nothing, and `Profiles` is emitted by
 `Template::Profiles::Project` and gated by `TemplateCheck`.
@@ -211,11 +211,11 @@ Export and emits nothing, and `Profiles` is emitted by
   values or OXC-parsed authored text
 - `--DryRun` prints what the generator would write; `--Check` fails when the
   tree differs from the generated output
-- The typed `Registry` tables in `Configuration/Source/Registry.rs` plus
-  `Configuration/Source/Registry/` are the generator registry: 40 generators and
-  120 outputs owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
-  [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; they also record owners,
-  three report-mode findings, one overlap and the splice allowlist
+- The pure data tables in `Element/Maintain/Generator/Source/Registry.rs` are
+  the generator registry: 39 generators and 194 outputs owned by
+  [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and
+  [Common][Common] 🧑🏻‍🏭; they also record owners,
+  zero report-mode findings, one overlap and the splice allowlist
 - `Registry::Projection::Publish` publishes the typed
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows;
   [Exchange][Exchange] 🔁 reads them through `Exchange::Generation::Fn` and

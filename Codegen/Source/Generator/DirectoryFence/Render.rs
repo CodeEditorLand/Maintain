@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(Target:&Target::Struct) -> String`: render one fence file from the
-//!   union of the four shared `Runtime::Walk::Skip` `Const` lists, sorted and
+//!   union of the shared `Runtime::Walk::Skip` `Const` lists, sorted and
 //!   deduplicated, as a `Const:&[&str]` table (plus `Fn(Name) -> bool` when the
 //!   target requests the wrapper).
 //! - `Material(Target:&Target::Struct) -> String`: the canonical pre-render
 //!   material over the target fields and the shared fence names.
-//! - `MUST` read only the shared `Runtime::Walk::Skip` lists (mechanism: four
+//! - `MUST` read only the shared `Runtime::Walk::Skip` lists (mechanism: one
 //!   `chain` calls over the shared `Const`s).
 //! - Deterministic: the same shared lists yield identical text; no timestamps.
 //!

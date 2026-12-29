@@ -27,7 +27,7 @@
 //! ## Limits
 //!
 //! - Rows come only from the typed upstream facts and the typed policy; no
-//!   Water ledger, probe ledger or generated module is read.
+//!   probe ledger or generated module is read.
 //! - Override rows never rewrite the generated table; runtime lookup prefers
 //!   the override table under `Surface_Override`.
 

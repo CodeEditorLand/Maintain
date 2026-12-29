@@ -21,6 +21,16 @@
 //!   the `syn` walk can reach, the `Contract/**` typed schema/renderer sources,
 //!   the `Contract::Facts::Inputs` and `Contract::Families::Definition::Inputs`
 //!   pinned upstream/Rust/Mountain sources. Absolute roots never enter the key.
+//! - Every family declaration/alias artifact and every cross-language contract
+//!   artifact probes the shared `Hosted::Stage::Cache` through
+//!   `Generator::Codegen::Engine::Emit::Skip::Begin` with the canonical family
+//!   or contract material, renderer identity and producer before rendering: a
+//!   hit whose existing output still has its recorded SHA-256 reads the existing
+//!   artifact bytes (the same final bytes the renderer and `Eliminated::Fn`
+//!   produced) and skips rendering, forming and the tsrs gate; a miss renders
+//!   and forms as before, runs the one tsrs gate on `.ts`, and records the
+//!   pre-render marker only when `Input.Record` is true (a real `Machine::Emit`
+//!   path, never a check or dry run).
 //! - `Derive` is read-only: it calls the single `Derive::DTO` implementation
 //!   (`Derive::DTO::Derive::Surface::Fn`), renders each family through
 //!   `Codegen::Generator::DTO::RenderTs` / `RenderRust`, and forms each
@@ -116,10 +126,23 @@ pub const Certificate_Path:&str =
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Input {
 	pub Root:PathBuf,
+
+	/// Whether a real emit may record pre-render skip markers; a check or dry
+	/// run keeps this false so it never writes cache state.
+	pub Record:bool,
 }
 
 impl Input {
-	pub fn New(Root:impl Into<PathBuf>) -> Self { Input { Root:Root.into() } }
+	pub fn New(Root:impl Into<PathBuf>) -> Self {
+		Input { Root:Root.into(), Record:false }
+	}
+
+	/// Mark this input as a real emit that may record pre-render markers.
+	pub fn With_Record(mut self, Record:bool) -> Self {
+		self.Record = Record;
+
+		self
+	}
 }
 
 /// One rendered, provenance-stamped artifact with its repository-relative
@@ -352,6 +375,47 @@ fn Stamp(
 	Ok(())
 }
 
+/// Probe one artifact before rendering: a pre-render hit reads the existing
+/// verified output bytes, a miss renders, records the pre-render marker when
+/// `Record` is true and returns the rendered bytes.
+fn Probe_Artifact(
+	Root:&Path,
+
+	Relative:&str,
+
+	Record:bool,
+
+	Renderer:&str,
+
+	Material:&str,
+
+	Render:impl FnOnce() -> Result<String, Error>,
+) -> Result<Rendered, Error> {
+	let At = Root.join(Relative);
+
+	let Text = match ::Generator::Codegen::Engine::Emit::Skip::Begin(
+		Root, &At, Producer, Renderer, Material,
+	) {
+		::Generator::Codegen::Engine::Emit::Skip::Decision::Hit => {
+			match std::fs::read_to_string(&At) {
+				Ok(Existing) => Existing,
+
+				Err(_) => Render()?,
+			}
+		},
+
+		::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(Ticket) => {
+			let Text = Render()?;
+
+			Ticket.Record_Bytes(Record, Text.as_bytes());
+
+			Text
+		},
+	};
+
+	Ok(Rendered { Relative:Relative.to_string(), Text })
+}
+
 impl DerivationDomain for Domain {
 	type Input = Input;
 
@@ -411,35 +475,68 @@ impl DerivationDomain for Domain {
 
 		let mut Artifacts:Vec<Rendered> = Vec::new();
 
+		let Project_Material =
+			::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+				"dto-project",
+				std::slice::from_ref(&Project),
+			);
+
 		for Family in Order {
-			let Ts_Path = Root.join(&Family.Outputs.Sky);
+			let Family_Material =
+				::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+					"dto-family",
+					std::slice::from_ref(Family),
+				);
 
-			let Ts_Raw =
-				crate::Generator::DTO::RenderTs::Fn(Family)
-					.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
+			let Rust_Material =
+				::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
+					&Project_Material,
+					&Family_Material,
+				]);
 
-			Artifacts.push(Rendered {
-				Relative:Family.Outputs.Sky.to_string(),
-				Text: ::Generator::Codegen::Output::Eliminated::Fn::Fn(
-					&Ts_Path, &Ts_Raw, Producer,
-				)
-				.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
-			});
+			Artifacts.push(Probe_Artifact(
+				Root,
+				&Family.Outputs.Sky,
+				Input.Record,
+				"Codegen::Generator::DTO::RenderTs/1",
+				&Family_Material,
+				|| {
+					let Ts_Path = Root.join(&Family.Outputs.Sky);
 
-			let Rust_Path = Root.join(&Family.Outputs.Mountain);
+					let Raw = crate::Generator::DTO::RenderTs::Fn(Family)
+						.map_err(|Each| {
+							Error::Fn(Domain_ID, Each.to_string())
+						})?;
 
-			let Rust_Raw = crate::Generator::DTO::RenderRust::Fn(
-				&Project, Family,
-			)
-			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?;
+					::Generator::Codegen::Output::Eliminated::Fn::Fn(
+						&Ts_Path, &Raw, Producer,
+					)
+					.map_err(|Each| Error::Fn(Domain_ID, Each.to_string()))
+				},
+			)?);
 
-			Artifacts.push(Rendered {
-				Relative:Family.Outputs.Mountain.to_string(),
-				Text: ::Generator::Codegen::Output::Eliminated::Fn::Fn(
-					&Rust_Path, &Rust_Raw, Producer,
-				)
-				.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
-			});
+			Artifacts.push(Probe_Artifact(
+				Root,
+				&Family.Outputs.Mountain,
+				Input.Record,
+				"Codegen::Generator::DTO::RenderRust/1",
+				&Rust_Material,
+				|| {
+					let Rust_Path = Root.join(&Family.Outputs.Mountain);
+
+					let Raw = crate::Generator::DTO::RenderRust::Fn(
+						&Project, Family,
+					)
+					.map_err(|Each| {
+						Error::Fn(Domain_ID, Each.to_string())
+					})?;
+
+					::Generator::Codegen::Output::Eliminated::Fn::Fn(
+						&Rust_Path, &Raw, Producer,
+					)
+					.map_err(|Each| Error::Fn(Domain_ID, Each.to_string()))
+				},
+			)?);
 		}
 
 		Artifacts.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
@@ -454,44 +551,75 @@ impl DerivationDomain for Domain {
 			));
 		}
 
-		Artifacts.push(Rendered {
-			Relative:String::from(crate::Contract::Render::TypeScript_Shared_Path),
+		let Contract_Material =
+			::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+				"dto-contract",
+				std::slice::from_ref(&Contract),
+			);
 
-			Text:crate::Contract::Render::TypeScript_Shared(&Contract),
-		});
+		Artifacts.push(Probe_Artifact(
+			Root,
+			crate::Contract::Render::TypeScript_Shared_Path,
+			Input.Record,
+			"Codegen::Contract::Render::TypeScriptShared/1",
+			&Contract_Material,
+			|| Ok(crate::Contract::Render::TypeScript_Shared(&Contract)),
+		)?);
 
 		for Family in crate::Contract::Render::Contract_Names(&Contract.Types) {
-			Artifacts.push(Rendered {
-				Relative:crate::Contract::Render::TypeScript_Path_Of(&Family),
+			let Family_Material =
+				::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
+					&Contract_Material,
+					&Family,
+				]);
 
-				Text:crate::Contract::Render::TypeScript_Family(
-					&Contract, &Family,
-				),
-			});
+			Artifacts.push(Probe_Artifact(
+				Root,
+				&crate::Contract::Render::TypeScript_Path_Of(&Family),
+				Input.Record,
+				"Codegen::Contract::Render::TypeScriptFamily/1",
+				&Family_Material,
+				|| {
+					Ok(crate::Contract::Render::TypeScript_Family(
+						&Contract, &Family,
+					))
+				},
+			)?);
 		}
 
-		Artifacts.push(Rendered {
-			Relative:String::from(crate::Contract::Render::TypeScript_Path),
+		Artifacts.push(Probe_Artifact(
+			Root,
+			crate::Contract::Render::TypeScript_Path,
+			Input.Record,
+			"Codegen::Contract::Render::TypeScript/1",
+			&Contract_Material,
+			|| Ok(crate::Contract::Render::TypeScript(&Contract)),
+		)?);
 
-			Text:crate::Contract::Render::TypeScript(&Contract),
-		});
+		Artifacts.push(Probe_Artifact(
+			Root,
+			crate::Contract::Render::Rust_Path,
+			Input.Record,
+			"Codegen::Contract::Render::Rust/1",
+			&Contract_Material,
+			|| Ok(crate::Contract::Render::Rust(&Contract)),
+		)?);
 
-		Artifacts.push(Rendered {
-			Relative:String::from(crate::Contract::Render::Rust_Path),
-
-			Text:crate::Contract::Render::Rust(&Contract),
-		});
-
-		Artifacts.push(Rendered {
-			Relative:String::from(crate::Contract::Render::Module_Path),
-
-			Text: ::Generator::Codegen::Output::Eliminated::Fn::Fn(
-				&Root.join(crate::Contract::Render::Module_Path),
-				&crate::Contract::Render::Module(),
-				Producer,
-			)
-			.map_err(|Each| Error::Fn(Self::ID, Each.to_string()))?,
-		});
+		Artifacts.push(Probe_Artifact(
+			Root,
+			crate::Contract::Render::Module_Path,
+			Input.Record,
+			"Codegen::Contract::Render::Module/1",
+			&Contract_Material,
+			|| {
+				::Generator::Codegen::Output::Eliminated::Fn::Fn(
+					&Root.join(crate::Contract::Render::Module_Path),
+					&crate::Contract::Render::Module(),
+					Producer,
+				)
+				.map_err(|Each| Error::Fn(Domain_ID, Each.to_string()))
+			},
+		)?);
 
 		Artifacts.sort_by(|Left, Right| Left.Relative.cmp(&Right.Relative));
 

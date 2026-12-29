@@ -23,7 +23,7 @@
 //! ## Limits
 //!
 //! - Rows come only from the typed upstream protocol fact and the typed
-//!   policy; no Water ledger or generated module is read.
+//!   policy; no probe ledger or generated module is read.
 //! - Method rows exist only for resolved shapes; dispatch rows cover only
 //!   `MainThread*Shape` methods; gap rows add no handlers or methods.
 

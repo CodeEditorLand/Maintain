@@ -14,6 +14,12 @@
 //! - `MUST` form and validate a projection only inside the shared write stage,
 //!   so an unchanged output forms no `Eliminated::Fn` text and runs no tsrs
 //!   gate (mechanism: `Emit::Write::Fn` and `Eliminate::Stage::Emit::Cache`).
+//! - Each projection place probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Begin` with the canonical record-bytes material, renderer
+//!   identity and producer before rendering; a hit whose existing projection
+//!   still has its recorded SHA-256 skips the render and the write stage, and a
+//!   miss renders once, writes through the one write stage and records the
+//!   pre-render marker on a real run.
 //! - Refuses a dry run that writes anything: `DryRun` prints the outcome and
 //!   returns before the database or file arms (mechanism: `match (DryRun,
 //!   Changed)`).
@@ -79,14 +85,47 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let MetadataBytes = serde_json::to_vec(&Metadata)
 		.map_err(|Each| Enum::Refused(format!("metadata record: {Each}")))?;
 
-	let Rendered = super::TypeScript::Fn::Fn(&Record)
-		.map_err(|Each| Enum::Refused(Each.join("; ")))?;
-
 	let Directory = LandRoot.join("Target/Knowledge/Plan");
 
 	let Plan = Directory.join("IPC.redb");
 
 	let Places = super::Places::Fn(LandRoot, &Directory);
+
+	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Material(
+		&[&Hosted::Digest::Bytes::Fn(&Bytes)],
+	);
+
+	let Renderer = "Codegen::Engine::Contract::TypeScript::Fn/1";
+
+	let Decisions:Vec<::Generator::Codegen::Engine::Emit::Skip::Decision> =
+		Places
+			.iter()
+			.map(|Each| {
+				::Generator::Codegen::Engine::Emit::Skip::Begin(
+					LandRoot,
+					Each,
+					super::Constants::Producer::Const,
+					Renderer,
+					&Material,
+				)
+			})
+			.collect();
+
+	let Needs_Render = Decisions.iter().any(|Each| {
+		matches!(
+			Each,
+			::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(_)
+		)
+	});
+
+	let Rendered = match Needs_Render {
+		true => Some(
+			super::TypeScript::Fn::Fn(&Record)
+				.map_err(|Each| Enum::Refused(Each.join("; ")))?,
+		),
+
+		false => None,
+	};
 
 	let Stored_Changed = match Plan.exists() {
 		true => {
@@ -137,28 +176,53 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	// and its tsrs gate runs once per changed `.ts` output.
 	let mut Places_Changed = false;
 
-	for Each in &Places {
-		Places_Changed |= ::Generator::Codegen::Engine::Emit::Write::Fn(
-			Each,
-			&Rendered,
-			super::Constants::Producer::Const,
-			DryRun,
-			None,
-		)?
-		.Changed;
+	for (Each, Decision) in Places.iter().zip(Decisions) {
+		match Decision {
+			::Generator::Codegen::Engine::Emit::Skip::Decision::Hit => {},
+
+			::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(Ticket) => {
+				let Rendered = Rendered.as_deref().ok_or_else(|| {
+					Enum::Manifest(
+						"contract: missing rendered projection".to_string(),
+					)
+				})?;
+
+				Places_Changed |=
+					::Generator::Codegen::Engine::Emit::Write::Fn(
+						Each,
+						Rendered,
+						super::Constants::Producer::Const,
+						DryRun,
+						None,
+					)?
+					.Changed;
+
+				Ticket.Record(DryRun);
+			},
+		}
 	}
 
 	let Changed = Stored_Changed || Places_Changed;
 
 	match (DryRun, Changed) {
 		(true, _) => {
+			let Rendered_Bytes = match &Rendered {
+				Some(Text) => Text.len(),
+
+				None => Places
+					.first()
+					.and_then(|Each| std::fs::metadata(Each).ok())
+					.map(|Meta| Meta.len() as usize)
+					.unwrap_or(0),
+			};
+
 			println!(
 				"contract\tDryRun\t{}\t{}\t{} bytes\t{} rendered \
 				 bytes\tchanged={}",
 				Record.Identity,
 				Key,
 				Bytes.len(),
-				Rendered.len(),
+				Rendered_Bytes,
 				Changed
 			);
 

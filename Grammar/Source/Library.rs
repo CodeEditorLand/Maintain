@@ -13,7 +13,7 @@
 //!   Surfaces?: "<file>") -> TokenStream`: scan `Directory` relative to the
 //!   calling crate's manifest and emit the inline module tree with one
 //!   `#[path]` leaf per `.rs` file, so no hand-authored module list is needed.
-//!   When `Surfaces` names a Water-generated table, every implemented file's
+//!   When `Surfaces` names a Maintain-generated surface table, every implemented file's
 //!   surface id must appear as a `Surface: "..."` row (filtered by `Family`); a
 //!   method tile `<Family>/<Shape>/$<method>` is covered by its
 //!   `<Family>/<Shape>` shape row. A missing row is a compile error. Emits
@@ -108,14 +108,14 @@ pub fn Template(Input:TokenStream) -> TokenStream {
 }
 
 /// Derive a module tree from the Source files under `Directory`, checked
-/// against the Water surface table when `Surfaces` is given.
+/// against the surface table when `Surfaces` is given.
 ///
 /// ```ignore
 /// Grammar::ModuleTree! {
 ///     Module: VSCodeAPI,
 ///     Directory: "Configuration/Source/VSCodeAPI",
 ///     Family: "VSCodeAPI",
-///     Surfaces: "Configuration/Generated/Water/Surfaces.rs",
+///     Surfaces: "Configuration/Generated/Surface/Surfaces.rs",
 /// }
 /// ```
 ///

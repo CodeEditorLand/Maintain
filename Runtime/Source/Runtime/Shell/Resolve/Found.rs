@@ -4,7 +4,7 @@
 pub(super) fn Fn() -> Option<PathBuf> {
 	#[cfg(windows)]
 	{
-		if let Some(Path) = crate::Runtime::Command::Resolve::Path::Fn("sh") {
+		if let Some(Path) = crate::Command::Resolve::Path::Fn("sh") {
 			return Some(Path);
 		}
 

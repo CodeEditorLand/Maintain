@@ -1,15 +1,15 @@
-//! # Implementation::Record::Document::ModuleTree: One derived module tree and its Water coverage.
+//! # Implementation::Record::Document::ModuleTree: One derived module tree and its surface coverage.
 //!
 //! ## Contract
 //!
-//! - `Struct`: One derived module tree and its Water coverage.
+//! - `Struct`: One derived module tree and its surface coverage.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Implementation::Record::Document`; the parent module
 //!   owns the shared contract.
 
-/// One derived module tree and its Water coverage.
+/// One derived module tree and its surface coverage.
 #[derive(Clone, Serialize)]
 pub struct Struct {
 	/// The module name.
@@ -24,10 +24,10 @@ pub struct Struct {
 	/// The number of implemented surface files.
 	pub Implemented:usize,
 
-	/// The unique Water surface rows with no implemented file.
+	/// The unique surface rows with no implemented file.
 	pub Missing:usize,
 
-	/// The unique Water rows for the family.
+	/// The unique surface rows for the family.
 	pub WaterRows:usize,
 
 	/// The static note for the tree.

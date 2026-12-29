@@ -21,6 +21,13 @@
 //!   `Emit::Write::Bytes::Fn` (the single Eliminate write stage, its one tsrs
 //!   gate and its emit skip cache) and records the pre-render marker through
 //!   `Ticket::Record` on a real run.
+//! - `Verbatim(LandRoot, At, Producer, Renderer, Material, DryRun, Label,
+//!   Render) -> Type<bool>`: the same pre-render probe for a verbatim artifact
+//!   that must be written without the Eliminate banner: a hit returns unchanged;
+//!   a miss calls `Render`, writes through `Hosted::File::WriteChanged::Fn`
+//!   (or compares without writing on a dry run) and records the pre-render
+//!   marker on a real run; a write failure is `Enum::Manifest` prefixed with
+//!   `Label`.
 //! - `Ticket::Record(DryRun)` / `Ticket::Record_Bytes(DryRun, Bytes)`: no-op on a
 //!   dry run, an uncacheable identity or (for `Record`) an unreadable output;
 //!   otherwise record one `Hosted::Stage::Cache::Output` for the root-relative
@@ -230,6 +237,57 @@ pub fn Fn(
 			Ticket.Record(DryRun);
 
 			Ok(Emitted)
+		},
+	}
+}
+
+/// Probe, render and write one verbatim (unstamped) artifact through
+/// `Hosted::File::WriteChanged::Fn`, recording the pre-render marker on a real
+/// run. A dry run compares without writing and never records.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` prefixed with `Label` when the write fails.
+pub fn Verbatim(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Producer:&str,
+
+	Renderer:&str,
+
+	Material:&str,
+
+	DryRun:bool,
+
+	Label:&str,
+
+	Render:impl FnOnce() -> String,
+) -> crate::Runtime::Error::Result::Type<bool> {
+	match Begin(LandRoot, At, Producer, Renderer, Material) {
+		Decision::Hit => Ok(false),
+
+		Decision::Miss(Ticket) => {
+			let Text = Render();
+
+			if DryRun {
+				return Ok(
+					std::fs::read_to_string(At).ok().as_deref()
+						!= Some(Text.as_str()),
+				);
+			}
+
+			let Changed =
+				Hosted::File::WriteChanged::Fn(At, &Text).map_err(|Why| {
+					crate::Runtime::Error::Enum::Manifest(format!(
+						"{Label}: {Why}"
+					))
+				})?;
+
+			Ticket.Record(false);
+
+			Ok(Changed)
 		},
 	}
 }

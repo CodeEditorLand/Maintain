@@ -8,7 +8,7 @@
 //!   policy source into the derivation source digest, derive the surface row set
 //!   (`Rows::Derive`), render Mountain's `Configuration/Generated/Surface/
 //!   Surfaces.rs`, `Contract.rs`, slim `Module.rs` and `Configuration/Override/
-//!   Water/Surfaces.rs` (`Render`), write each file through
+//!   Surface/Surfaces.rs` (`Render`), write each file through
 //!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
 //!   false, and publish the same rows as typed `Store::Derived::Kind::Surface`
 //!   rows through `Store::Derived::Publish::Fn` after a real emit.

@@ -15,7 +15,7 @@
 //!   sizing) and every worker gets the shared 64 MiB Rayon stack.
 
 /// The rayon pool, sized once from the Hosted Maintain topology.
-pub(in crate::Runtime::Pool) fn Fn() -> Option<&'static rayon::ThreadPool> {
+pub(in crate::Pool) fn Fn() -> Option<&'static rayon::ThreadPool> {
 	static Threads:OnceLock<Option<rayon::ThreadPool>> = OnceLock::new();
 
 	Threads

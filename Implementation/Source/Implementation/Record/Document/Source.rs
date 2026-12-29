@@ -15,7 +15,7 @@ pub struct Struct {
 	/// Stable source identifier.
 	pub ID:String,
 
-	/// The source family (`RestFact`, `WaterGenerated`, ...).
+	/// The source family (`RestFact`, `GeneratedTable`, ...).
 	pub Kind:String,
 
 	/// The repository-relative path.

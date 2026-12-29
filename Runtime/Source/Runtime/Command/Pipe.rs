@@ -34,7 +34,7 @@
 /// Returns `Enum::Command` when the program cannot be started or waited for,
 /// and `Enum::IO` when writing to standard input fails.
 pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Input:&str) -> Type<Struct> {
-	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
+	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let mut Specification = Hosted::Process::Specification::New(&Resolved)
 		.With_Arguments(Args.iter().copied())
@@ -44,10 +44,10 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Input:&str) -> Type<Struct> {
 	Specification.Stdin =
 		Hosted::Process::Stdin::Bytes(Input.as_bytes().to_vec());
 
-	if crate::Runtime::Shell::Resolve::Present::Fn() {
+	if crate::Shell::Resolve::Present::Fn() {
 		Specification.Environment.push((
 			String::from("PATH"),
-			crate::Runtime::Shell::Environment::Path::Fn(&[]),
+			crate::Shell::Environment::Path::Fn(&[]),
 		));
 	}
 
@@ -81,4 +81,4 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path, Input:&str) -> Type<Struct> {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Command::Output::Struct;
+use crate::Command::Output::Struct;

@@ -24,7 +24,7 @@ pub fn Fn(Program:&str, Args:&[&str]) -> String {
 	let CWD =
 		M!(Take_Ok_Or(std::env::current_dir(), CWD, _, PathBuf::from(".")));
 
-	match crate::Runtime::Command::Run::Fn(Program, Args, &CWD) {
+	match crate::Command::Run::Fn(Program, Args, &CWD) {
 		Ok(Done) if Done.Code == 0 => {
 			Done.Stdout.lines().next().unwrap_or("").trim().to_string()
 		},

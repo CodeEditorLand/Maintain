@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Cocoon`, `Common`, `Maintain`, `Mountain`,
-//!   `Rest`, `Routes`, `Water`.
+//!   `Rest`, `Routes`.
 //!
 //! ## Limits
 //!
@@ -26,6 +26,3 @@ pub mod Rest;
 
 #[path = "Path/Routes.rs"]
 pub mod Routes;
-
-#[path = "Path/Water.rs"]
-pub mod Water;

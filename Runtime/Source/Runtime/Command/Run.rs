@@ -33,7 +33,7 @@
 /// Returns `Enum::Command` when the program cannot be started or its output
 /// cannot be collected.
 pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> Type<Struct> {
-	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
+	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let mut Specification = Hosted::Process::Specification::New(&Resolved)
 		.With_Arguments(Args.iter().copied())
@@ -42,10 +42,10 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> Type<Struct> {
 
 	Specification.Stdin = Hosted::Process::Stdin::Null;
 
-	if crate::Runtime::Shell::Resolve::Present::Fn() {
+	if crate::Shell::Resolve::Present::Fn() {
 		Specification.Environment.push((
 			String::from("PATH"),
-			crate::Runtime::Shell::Environment::Path::Fn(&[]),
+			crate::Shell::Environment::Path::Fn(&[]),
 		));
 	}
 
@@ -75,4 +75,4 @@ pub fn Fn(Program:&str, Args:&[&str], CWD:&Path) -> Type<Struct> {
 use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Runtime::Command::Output::Struct;
+use crate::Command::Output::Struct;

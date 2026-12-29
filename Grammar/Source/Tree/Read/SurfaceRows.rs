@@ -1,9 +1,9 @@
-//! # Grammar::Tree::Read::SurfaceRows: the unique surface rows of a Water table
+//! # Grammar::Tree::Read::SurfaceRows: the unique surface rows of a surface table
 //!
 //! ## Contract
 //!
 //! - `Fn(File:&Path, Family:&str) -> syn::Result<Vec<String>>`: every unique
-//!   `Surface: "..."` row in a Water-generated table, filtered to `Family` when
+//!   `Surface: "..."` row in a Maintain-generated surface table, filtered to `Family` when
 //!   it is non-empty.
 //!
 //! ## Limits
@@ -11,7 +11,7 @@
 //! - One leaf of `Grammar::Tree::Read`; the parent module owns the shared
 //!   contract.
 
-/// Every unique `Surface: "..."` row in a Water-generated table, filtered to
+/// Every unique `Surface: "..."` row in a Maintain-generated surface table, filtered to
 /// `Family` when it is non-empty.
 ///
 /// The table repeats `SURFACES` rows inside its `NATIVE` handler table; one

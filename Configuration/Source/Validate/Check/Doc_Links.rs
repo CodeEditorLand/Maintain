@@ -16,7 +16,7 @@
 //!     `Documentation/` or `.config/`;
 //!   - Element-relative when the document lives under `Element/<Owner>/`;
 //!   - `Element/<reference>` and `Element/<Name>/<reference>` for every Element
-//!     (authored shorthand such as `Configuration/Generated/Water/`);
+//!     (authored shorthand such as `Configuration/Generated/Surface/`);
 //!   - document-directory-relative.
 //! - A resolved candidate is valid when it exists on disk (file or directory)
 //!   or is a declared ledger input/output (or a directory prefix of one).
@@ -456,25 +456,25 @@ mod Tests {
 	#[test]
 	fn BacktickedTokensReadInlineCodeSpans() {
 		let Tokens = Backticked_Tokens(
-			"the `Element/Mountain/Configuration/Generated/Water/` tree and `plain`",
+			"the `Element/Mountain/Configuration/Generated/Surface/` tree and `plain`",
 		);
 
 		assert_eq!(Tokens.len(), 2);
 
 		assert_eq!(
 			Tokens[0],
-			"Element/Mountain/Configuration/Generated/Water/"
+			"Element/Mountain/Configuration/Generated/Surface/"
 		);
 	}
 
 	#[test]
 	fn GeneratedReferencesExcludeTemplatesAndUpstreamPaths() {
 		assert!(Is_Generated_Reference(
-			"Element/Mountain/Configuration/Generated/Water/Surfaces.rs"
+			"Element/Mountain/Configuration/Generated/Surface/Surfaces.rs"
 		));
 
 		assert!(!Is_Generated_Reference(
-			"Element/Mountain/Configuration/Generated/Water/<surface>.rs"
+			"Element/Mountain/Configuration/Generated/Surface/<surface>.rs"
 		));
 
 		assert!(!Is_Generated_Reference(
@@ -507,9 +507,9 @@ mod Tests {
 	fn NormalizeResolvesParentSegments() {
 		assert_eq!(
 			Normalize(
-				"Element/Mountain/Configuration/../Configuration/Generated/Water"
+				"Element/Mountain/Configuration/../Configuration/Generated/Surface"
 			),
-			"Element/Mountain/Configuration/Generated/Water"
+			"Element/Mountain/Configuration/Generated/Surface"
 		);
 	}
 

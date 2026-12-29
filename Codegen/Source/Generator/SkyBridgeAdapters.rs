@@ -31,6 +31,12 @@
 //! - `MUST` derive `StockOwnsExtHost` from `RawRelay && !MountainForward` and
 //!   the native guard from the explicit `Guard`/`Origin` rows, never from an
 //!   `Owner` heuristic (mechanism: `Render_Family`).
+//! - Every split module probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Begin` with the canonical facts/policy/protocol-row material,
+//!   renderer identity and producer before rendering; when every module hits
+//!   whose existing output still has its recorded SHA-256 the render is skipped
+//!   entirely, and a miss renders, writes each missed module through the one
+//!   write stage and records the pre-render marker on a real run.
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives
 //!   `DryRun`).
 //! - No JSON artifact is emitted: the policy is an authored input overlay and
@@ -124,7 +130,7 @@ struct Method_Row {
 	Parameters:Vec<Parameter_Row>,
 }
 
-#[derive(Clone, Default)]
+#[derive(Clone, Debug, Default)]
 struct Protocol_Row {
 	Owner:Option<String>,
 
@@ -186,26 +192,94 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let ProtocolRows = Read_Protocol_Rows(&Store_Path)
 		.map_err(|Why| Enum::Manifest(format!("sky bridge adapters: {Why}")))?;
 
-	let Modules =
-		Render(&Facts, &Policy, &ProtocolRows).map_err(Enum::Manifest)?;
+	let Facts_Text = serde_json::to_string(&Facts).map_err(|Why| {
+		Enum::Manifest(format!("sky bridge adapters: facts invalid: {Why}"))
+	})?;
+
+	let Protocol_Debug = format!("{ProtocolRows:?}");
+
+	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Material(
+		&[
+			&Hosted::Digest::Bytes::Fn(Facts_Text.as_bytes()),
+			&Hosted::Digest::Bytes::Fn(PolicyText.as_bytes()),
+			&Protocol_Debug,
+		],
+	);
+
+	let Directory = LandRoot.join(Constants::Directory);
+
+	let mut Relatives:Vec<String> = vec![
+		String::from("SkyBridgeAdapters/Shared.ts"),
+		String::from("SkyBridgeAdapters/MethodRows.ts"),
+	];
+
+	for Family in Constants::Family_Order {
+		Relatives.push(format!("SkyBridgeAdapters/{Family}.ts"));
+	}
+
+	Relatives.push(String::from("SkyBridgeAdapters.ts"));
+
+	let Decisions:Vec<::Generator::Codegen::Engine::Emit::Skip::Decision> =
+		Relatives
+			.iter()
+			.map(|Relative| {
+				::Generator::Codegen::Engine::Emit::Skip::Begin(
+					LandRoot,
+					&Directory.join(Relative),
+					Constants::Producer,
+					"Codegen::Generator::SkyBridgeAdapters::Render/1",
+					&Material,
+				)
+			})
+			.collect();
+
+	let Needs_Render = Decisions.iter().any(|Each| {
+		matches!(
+			Each,
+			::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(_)
+		)
+	});
+
+	let Modules = match Needs_Render {
+		true => Render(&Facts, &Policy, &ProtocolRows)
+			.map_err(Enum::Manifest)?,
+
+		false => Vec::new(),
+	};
+
+	let Rendered:std::collections::BTreeMap<String, String> =
+		Modules.into_iter().collect();
 
 	let mut Changed = false;
 
 	// Shared runtime first, then the method-row module, the family modules and
 	// the compatibility barrel. The order lets each later module's relative
 	// import resolve against the modules already emitted on disk.
-	for (Relative, Rendered) in Modules {
-		let At = LandRoot.join(Constants::Directory).join(&Relative);
+	for (Relative, Decision) in Relatives.iter().zip(Decisions) {
+		match Decision {
+			::Generator::Codegen::Engine::Emit::Skip::Decision::Hit => {},
 
-		let Emitted = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
-			&At,
-			Rendered.into_bytes(),
-			Constants::Producer,
-			DryRun,
-			None,
-		)?;
+			::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(Ticket) => {
+				let Text = Rendered.get(Relative).ok_or_else(|| {
+					Enum::Manifest(format!(
+						"sky bridge adapters: rendered module {Relative} missing"
+					))
+				})?;
 
-		Changed |= Emitted.Changed;
+				let Emitted =
+					::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+						&Directory.join(Relative),
+						Text.clone().into_bytes(),
+						Constants::Producer,
+						DryRun,
+						None,
+					)?;
+
+				Ticket.Record(DryRun);
+
+				Changed |= Emitted.Changed;
+			},
+		}
 	}
 
 	Ok(Changed)

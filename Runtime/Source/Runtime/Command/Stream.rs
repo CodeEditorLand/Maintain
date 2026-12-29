@@ -44,7 +44,7 @@ fn Prepare(
 
 	Environment:&[(&str, &str)],
 ) -> (String, std::process::Command) {
-	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
+	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let Path = match Environment
 		.iter()
@@ -52,12 +52,12 @@ fn Prepare(
 		.map(|Pair| Pair.1)
 	{
 		Some(Base) => {
-			Some(crate::Runtime::Shell::Environment::Path_Value::Fn(Base, &[]))
+			Some(crate::Shell::Environment::Path_Value::Fn(Base, &[]))
 		},
 
 		None => {
-			match crate::Runtime::Shell::Resolve::Present::Fn() {
-				true => Some(crate::Runtime::Shell::Environment::Path::Fn(&[])),
+			match crate::Shell::Resolve::Present::Fn() {
+				true => Some(crate::Shell::Environment::Path::Fn(&[])),
 
 				false => None,
 			}
@@ -121,7 +121,7 @@ pub fn Supervised(
 
 	Generation:&AtomicU64,
 
-	Policy:&crate::Runtime::Command::Supervise::Policy::Struct,
+	Policy:&crate::Command::Supervise::Policy::Struct,
 ) -> Type<i32> {
 	let ProgramOwned = Program.to_string();
 
@@ -134,7 +134,7 @@ pub fn Supervised(
 			(Key.to_string(), Value.to_string())
 		}));
 
-	let Resolved = crate::Runtime::Command::Resolve::Fn::Fn(Program);
+	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let mut Spawn = move || -> std::io::Result<std::process::Child> {
 		let Args:Vec<&str> =
@@ -152,7 +152,7 @@ pub fn Supervised(
 	};
 
 	let Status =
-		crate::Runtime::Command::Supervise::Fn(&mut Spawn, Generation, Policy)
+		crate::Command::Supervise::Fn(&mut Spawn, Generation, Policy)
 			.map_err(|Cause| {
 				Enum::Command(format!("{}: {}", Resolved, Cause))
 			})?;

@@ -420,7 +420,7 @@ test("profiles and Mountain stay honestly unavailable until a binary is built an
 		"PostSetup still warns honestly",
 	);
 	const Registry = Read(
-		"Element/Maintain/Configuration/Source/FeatureCore/Registry.rs",
+		"Element/Maintain/FeatureCore/Source/Registry.rs",
 	);
 	assert.match(
 		Registry,

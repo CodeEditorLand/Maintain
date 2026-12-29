@@ -725,7 +725,7 @@ pub const Ownership_Inputs:&[Ownership_Input_Spec] = &[
 
 /// Member crates not shared through `[workspace.dependencies]`.
 ///
-/// The two Water examples and the Addon are leaf build targets; `Extension`
+/// The Water subtree is excluded from the workspace; `Extension`
 /// is reached by `Harness` through a direct relative path dependency. The
 /// `Connective`, `Exchange`, `Grove`, `Mountain` and `SideCar` member crates
 /// are unreferenced by any member manifest, so they keep no root

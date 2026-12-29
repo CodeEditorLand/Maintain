@@ -338,26 +338,20 @@ const Inputs:&[Input] = &[
 		Source_Kind:Some("GeneratedTable"),
 	},
 	Input {
-		ID:"Water.VineRoute",
+		ID:"Route.VineRoute",
 		Path:VineRoute,
 		Kind:Kind::File,
 		Source_Kind:Some("AuthoredTable"),
 	},
 	Input {
-		ID:"Water.CocoonRoute",
+		ID:"Route.CocoonRoute",
 		Path:CocoonRoute,
 		Kind:Kind::File,
 		Source_Kind:Some("AuthoredTable"),
 	},
 	Input {
-		ID:"Water.WindRoute",
+		ID:"Route.WindRoute",
 		Path:WindRoute,
-		Kind:Kind::File,
-		Source_Kind:Some("AuthoredTable"),
-	},
-	Input {
-		ID:"Water.RouteRecord",
-		Path:RouteRecord,
 		Kind:Kind::File,
 		Source_Kind:Some("AuthoredTable"),
 	},
@@ -717,9 +711,6 @@ use ::Derive::Implementation::Path::{
 			WindChannel::Table as WindChannel,
 			WindRoute::Const as WindRoute,
 			WindSkyEvent::Const as WindSkyEvent,
-		},
-		Water::{
-			RouteRecord::Const as RouteRecord,
 		},
 };
 

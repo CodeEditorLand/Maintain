@@ -45,7 +45,7 @@ fn Fn() {
 
 	// Documented limit: an ARRT export is recognised only under
 	// `WindServiceHandlers/`.
-	let Outside = "Element/Mountain/Configuration/Source/Model/TextfileRead.rs";
+	let Outside = "Element/Mountain/Configuration/Source/Route/Record.rs";
 
 	assert!(
 		HandlerExtract::Read::Fn::Fn(&Text, Outside)

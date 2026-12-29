@@ -5352,7 +5352,6 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
 		"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
 		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
-		"Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs",
 	];
 
 	for List in Lists {

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Path`: the one source-path table for every implementation ledger row
-//!   (Common, Cocoon, Maintain, Mountain, Rest, Routes and Water). The pure
+//!   (Common, Cocoon, Maintain, Mountain, Rest and Routes). The pure
 //!   constants have no dependency on Maintain, so the Codegen::Sync leaf and
 //!   the `Implementation` leaf crate read the same paths as
 //!   `::Derive::Implementation::Path::<Family>::<Leaf>::Const`.

@@ -18,6 +18,12 @@
 //!   stay byte-identical to the `object-ownership` validator (mechanism:
 //!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
 //!   the renderers own the canonical provenance lines).
+//! - Each projection probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Verbatim` with the canonical ownership-row material, renderer
+//!   identity and producer before rendering; a hit whose existing output still
+//!   has its recorded SHA-256 skips rendering and writing, and a miss renders,
+//!   writes verbatim through `Hosted::File::WriteChanged` (or compares on a dry
+//!   run) and records the pre-render marker on a real run.
 //! - Refuses an invalid table, an absent runtime registry path or symbol, or a
 //!   write failure as `Enum::Manifest`.
 //!
@@ -39,10 +45,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	Verify_Runtime_Registries(LandRoot, Rows)?;
 
-	let RustText = Common::ObjectOwnership::Render::Rust();
-
-	let TypeScriptText = Common::ObjectOwnership::Render::TypeScript();
-
 	let Rust_At = LandRoot.join(
 		"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs",
 	);
@@ -50,28 +52,34 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let TypeScript_At =
 		LandRoot.join("Element/Common/TypeScript/Generated/ObjectOwnership.ts");
 
-	if DryRun {
-		let Rust_Changed = std::fs::read_to_string(&Rust_At).ok().as_deref()
-			!= Some(RustText.as_str());
+	let Producer = "Maintain Codegen ObjectOwnership";
 
-		let TypeScript_Changed =
-			std::fs::read_to_string(&TypeScript_At).ok().as_deref()
-				!= Some(TypeScriptText.as_str());
+	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+		"object-ownership",
+		Rows,
+	);
 
-		return Ok(Rust_Changed || TypeScript_Changed);
-	}
+	let mut Changed = ::Generator::Codegen::Engine::Emit::Skip::Verbatim(
+		LandRoot,
+		&Rust_At,
+		Producer,
+		"Codegen::Generator::ObjectOwnership::RenderRust/1",
+		&Material,
+		DryRun,
+		"object-ownership rust projection",
+		|| Common::ObjectOwnership::Render::Rust(),
+	)?;
 
-	let mut Changed = Hosted::File::WriteChanged::Fn(&Rust_At, &RustText)
-		.map_err(|Why| {
-			Enum::Manifest(format!("object-ownership rust projection: {Why}"))
-		})?;
-
-	Changed |= Hosted::File::WriteChanged::Fn(&TypeScript_At, &TypeScriptText)
-		.map_err(|Why| {
-			Enum::Manifest(format!(
-				"object-ownership typescript projection: {Why}"
-			))
-		})?;
+	Changed |= ::Generator::Codegen::Engine::Emit::Skip::Verbatim(
+		LandRoot,
+		&TypeScript_At,
+		Producer,
+		"Codegen::Generator::ObjectOwnership::RenderTypeScript/1",
+		&Material,
+		DryRun,
+		"object-ownership typescript projection",
+		|| Common::ObjectOwnership::Render::TypeScript(),
+	)?;
 
 	Ok(Changed)
 }

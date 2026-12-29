@@ -52,7 +52,7 @@ pub enum Enum {
 	#[value(name = "Tier")]
 	Tier,
 
-	/// Emit the four per-owner directory fences from `Runtime::Walk::Skip`.
+	/// Emit the three per-owner directory fences from `Runtime::Walk::Skip`.
 	#[value(name = "DirectoryFence")]
 	DirectoryFence,
 

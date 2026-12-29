@@ -9,6 +9,9 @@
 //!   -> Render -> Diff` pass over the `export default` declaration named
 //!   `default`; the pass is render-only and the shared write stage gates the
 //!   emitted `.ts` at its real path.
+//! - Callers probe `Codegen::Engine::Emit::Skip` before calling `Render::Fn`
+//!   with the canonical row/skeleton material and renderer identity, so an
+//!   unchanged table artifact skips this OXC render on a verified cache hit.
 //! - `Validate::Fn(Label:&str, Text:&str) -> Type<String>`: read the emitted
 //!   TypeScript through the TypeScript machine (OXC parse plus declaration
 //!   collisions), then type-check it through `TypeCheck::Gate` (the shared

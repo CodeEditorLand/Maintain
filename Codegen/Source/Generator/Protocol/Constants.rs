@@ -29,11 +29,10 @@ pub const Vine_Module_Target:&str =
 
 /// Vine's generated proto path.
 pub const Vine_Proto_Target:&str =
-	"Element/Vine/Configuration/Generated/Surface.proto";
+	"Element/Vine/Configuration/Generated/Protocol.proto";
 
 /// The provenance banner producer stamped on every generated protocol file.
 pub const Producer:&str = "Maintain Codegen Protocol";
 
 /// The derived-row provenance of the protocol rows.
 pub const Provenance:&str = "Maintain.Codegen.Protocol";
-

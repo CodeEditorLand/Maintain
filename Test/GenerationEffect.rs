@@ -11,11 +11,16 @@
 //!   `Generator::Codegen::Engine::Emit::Write` builds the `Write` effect, reports the
 //!   changed answer and honors a dry run.
 //! - `Codegen_Generators_Share_One_Write_Stage`: every Codegen generator source
-//!   writes and compares through `Generator::Codegen::Engine::Emit::Write`/`Emit::Apply`;
+//!   writes and compares through `Generator::Codegen::Engine::Emit::Write`/`Emit::Apply`
+//!   or the `Emit::Skip` pre-render probe that delegates to it;
 //!   the generator tree contains no `Table::Differs`, `Table::Write`,
 //!   `Hosted::File::WriteChanged` or `WriteChangedBytes` call, and
 //!   `std::fs::write` appears only in `Generator/Reverse/Fn.rs` for the
 //!   authored `ReversePolicy.ts` section.
+//! - `Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache`: a pre-render
+//!   marker skips the renderer for an unchanged artifact, re-renders on a
+//!   changed material or tampered output, never records on a dry run, and
+//!   supports the two-phase `Begin`/`Ticket` and verbatim `Verbatim` paths.
 //! - `Write_Effect_Dry_Run_Compares_Without_Writing`: a dry-run `Write` reports
 //!   whether the bytes differ without creating the file.
 //! - `Write_Effect_Compares_Bytes_Exactly`: a passthrough extension writes and

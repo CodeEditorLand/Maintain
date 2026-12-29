@@ -45,17 +45,17 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - **Codegen.** `Codegen` runs the generators declared by
   `Codegen::Engine::Verb::Enum` (`Product`, `Identity`, `Endpoint`, `Sync`,
   `Contract`, `Reconcile`, `Tier`, `DirectoryFence`, `Reverse`, `Services`,
-  `Transport`, `DTO`, `Profiles`, `MainThreadProtocol`, `Protocol`, `SkyBridgeAdapters`,
-  `DiagnosticRegistry`, `EnvironmentRegistry`, `URISchemeRegistry`,
-  `TerminalRegistry`, `ValueConverters`, `ObjectOwnership`, `PathLayout` and
+  `Transport`, `DTO`, `Profiles`, `MainThreadProtocol`, `Protocol`, `Surface`,
+  `LanguageFeatureSurface`, `SkyBridgeAdapters`, `DiagnosticRegistry`,
+  `EnvironmentRegistry`, `URISchemeRegistry`, `TerminalRegistry`,
+  `ValueConverters`, `ObjectOwnership`, `PathLayout` and
   `EnvironmentDescriptor`) with `--DryRun` and `--Check`. `Reconcile` compares
   a Plan with an Export and emits nothing; `Profiles` is emitted by
   `Template::Profiles::Project` and gated by `TemplateCheck`; every other verb
-  is an operation in `Codegen::Engine::All::Operations::Const`. The typed
-  `Registry` tables in
-  `Configuration/Source/Registry.rs` plus `Configuration/Source/Registry/` are
-  the generator registry: 40 generators and 120 outputs owned by
-  [Maintain][Maintain] 💪🏻, [Water][Water] 💧, [Exchange][Exchange] 🔁 and
+  is an operation in `Codegen::Engine::All::Operations::Const`. The pure data
+  tables in `Element/Maintain/Generator/Source/Registry.rs` are the generator
+  registry: 39 generators and 194 outputs owned by
+  [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and
   [Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish` publishes the typed
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
   [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`, which
@@ -133,7 +133,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Configuration/Source/Build/Transaction/Lock.rs`                    | `Target/Build.lock` advisory build lock + shared-cache build lease     |
 | `Configuration/Source/CLI/Build/Argument.rs`                        | Build argument set                                                     |
 | `Configuration/Source/Build/Resolution/Variant.rs`                  | Shell variant and flavor resolution                                    |
-| `Configuration/Source/Registry.rs`                                  | Typed generator/derivation/gate/validator registry                     |
+| `Configuration/Source/Registry.rs`                                  | Typed codegen verb, derivation gate and validator registry             |
 | `Model/ImplementationState.json`                                    | Static implementation-state snapshot                                   |
 | `Source/Template.rs`                                                | Element template source                                                |
 | `Test/Assembly.rs`, `Test/Boundary.rs`                              | Assembly and boundary tests                                            |

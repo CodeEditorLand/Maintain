@@ -664,7 +664,8 @@ fn Behaviors() -> Vec<Behavior> {
 			Emit:|Machine, Root| {
 				let Emitted = Emit_Domain::<::Codegen::Derivation::DTO::Domain>(
 					Root, Machine,
-					&::Codegen::Derivation::DTO::Input::New(Root),
+					&::Codegen::Derivation::DTO::Input::New(Root)
+						.With_Record(true),
 				)?;
 
 				::Codegen::Contract::Derived::Publish(Root)

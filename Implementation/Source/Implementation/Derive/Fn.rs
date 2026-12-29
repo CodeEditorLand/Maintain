@@ -729,7 +729,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			Note:format!(
 				"Unique Surface rows (SURFACES; the NATIVE handler table repeats \
-				 rows and is deduplicated): {} Water rows, {} implemented, {} \
+				 rows and is deduplicated): {} surface rows, {} implemented, {} \
 				 missing.",
 				GenVSCode.len(),
 				VSCodeAPIFiles.len(),
@@ -773,7 +773,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			WaterRows:0,
 
 			Note:String::from(
-				"No Water table carries VSCode/* rows; Source file set is the \
+				"No surface table carries VSCode/* rows; Source file set is the \
 				 data.",
 			),
 		},
@@ -858,25 +858,25 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let TransportClassified = TransportModel.Classified.len();
 
-	let VineRoute = Declared::Path("Water.VineRoute")?;
+	let VineRoute = Declared::Path("Route.VineRoute")?;
 
-	let VineRouteText = Declared::Read(LandRoot, "Water.VineRoute")?;
+	let VineRouteText = Declared::Read(LandRoot, "Route.VineRoute")?;
 
 	let VineRoutes = Section(&VineRouteText, "pub const Const")
 		.map(|Each| CountLines(Each, "\t(\""))
 		.unwrap_or(0);
 
-	let CocoonRoute = Declared::Path("Water.CocoonRoute")?;
+	let CocoonRoute = Declared::Path("Route.CocoonRoute")?;
 
-	let CocoonRouteText = Declared::Read(LandRoot, "Water.CocoonRoute")?;
+	let CocoonRouteText = Declared::Read(LandRoot, "Route.CocoonRoute")?;
 
 	let CocoonPolicies = Section(&CocoonRouteText, "const RoutePolicies")
 		.map(|Each| CountLines(Each, "\t[\""))
 		.unwrap_or(0);
 
-	let WindRoute = Declared::Path("Water.WindRoute")?;
+	let WindRoute = Declared::Path("Route.WindRoute")?;
 
-	let WindRouteText = Declared::Read(LandRoot, "Water.WindRoute")?;
+	let WindRouteText = Declared::Read(LandRoot, "Route.WindRoute")?;
 
 	let WindPresets = Section(&WindRouteText, "const Value")
 		.map(|Each| {
@@ -889,12 +889,6 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				.count()
 		})
 		.unwrap_or(0);
-
-	let RouteRecord = Declared::Path("Water.RouteRecord")?;
-
-	let RouteRecordText = Declared::Read(LandRoot, "Water.RouteRecord")?;
-
-	let RouteTransports = DeclaredLen(&RouteRecordText, "Const");
 
 	let PolicyKeys = Section(&PolicyText, "export const RouteKeyGroups")
 		.map(|Each| {
@@ -1296,8 +1290,6 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	Pins.insert(String::from("Route.Wind"), WindPresets);
 
-	Pins.insert(String::from("Route.Transports"), RouteTransports);
-
 	let RestSchemas = Declared::Path("Rest.Schemas")?;
 
 	let WindSkyEvent = Declared::Path("Wind.SkyEvent")?;
@@ -1380,7 +1372,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Rows:0,
 
 			Role:String::from(
-				"105MB schema fact; consumed by Reverse/Water, not row-enumerated \
+				"105MB schema fact; consumed by Reverse and Maintain, not row-enumerated \
 				 by this ledger.",
 			),
 		},
@@ -1657,7 +1649,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Source {
-			ID:String::from("Water.VineRoute"),
+			ID:String::from("Route.VineRoute"),
 
 			Kind:String::from("AuthoredTable"),
 
@@ -1668,7 +1660,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Role:format!("Authored Vine route table; {} routes.", VineRoutes),
 		},
 		Source {
-			ID:String::from("Water.CocoonRoute"),
+			ID:String::from("Route.CocoonRoute"),
 
 			Kind:String::from("AuthoredTable"),
 
@@ -1682,7 +1674,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Source {
-			ID:String::from("Water.WindRoute"),
+			ID:String::from("Route.WindRoute"),
 
 			Kind:String::from("AuthoredTable"),
 
@@ -1693,20 +1685,6 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Role:format!(
 				"Authored Wind route presets; {} presets.",
 				WindPresets
-			),
-		},
-		Source {
-			ID:String::from("Water.RouteRecord"),
-
-			Kind:String::from("AuthoredTable"),
-
-			Path:String::from(RouteRecord),
-
-			Rows:RouteTransports,
-
-			Role:format!(
-				"Authored Water route matrix; {} transports.",
-				RouteTransports,
 			),
 		},
 	];
@@ -2023,7 +2001,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Status:format!(
 				"Typed policy source; {} = {} Discard / {} Native / {} Relay / {} \
 				 Passthrough; {} Relay rows shadowed by manual tiles; emitted to \
-				 Override/Water/Surfaces.rs by Maintain.Codegen.Surface",
+				 Override/Surface/Surfaces.rs by Maintain.Codegen.Surface",
 				OverrideRows.len(),
 				OverrideDiscard,
 				OverrideNative,
@@ -2077,7 +2055,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Name:String::from("Generated"),
 
 			Meaning:String::from(
-				"Produced by a generator (Water/Maintain) but not yet bound to a \
+				"Produced by a generator (Maintain) but not yet bound to a \
 				 provider.",
 			),
 		},
@@ -2340,7 +2318,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		),
 		String::from(
 			"No state list is duplicated in the ledger: rows are derived from \
-			 Rest/Water/Mountain/Cocoon/Common/Sky tables.",
+			 Rest/Mountain/Cocoon/Common/Sky tables.",
 		),
 	];
 
@@ -2631,10 +2609,10 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("Water Emit tables/SurfaceTree conversion"),
+			Task:String::from("Generated surface tables/SurfaceTree conversion"),
 
 			Note:String::from(
-				"Water Emit tables/SurfaceTree converted to tsrs/OXC.",
+				"Generated surface tables/SurfaceTree converted to tsrs/OXC.",
 			),
 		},
 		Completed {
@@ -2701,10 +2679,10 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 		},
 		Completed {
-			Task:String::from("Water Core/Extension/Store TS conversion"),
+			Task:String::from("Core/Extension/Store TS conversion"),
 
 			Note:String::from(
-				"Water Core SurfaceTable, Water Extension Synthetic and Store \
+				"Core SurfaceTable, Extension Synthetic and Store \
 				 Swallow_Map_Text converted to tsrs/OXC.",
 			),
 		},
@@ -2853,7 +2831,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			String::from(
 				"ModuleTree! SurfaceRows deduplicates by Surface: the 28 NATIVE \
 				 handler rows repeat SURFACES rows, so VSCodeAPI counts 223 \
-				 unique Water rows, 50 implemented and 173 missing; ExtHostRPC \
+				 unique surface rows, 50 implemented and 173 missing; ExtHostRPC \
 				 1 / 171; VSCode 11 / 0.",
 			),
 			format!(
@@ -2938,14 +2916,13 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 			format!(
 				"Route counts: {} presets, {} profiles, {} overlays; \
-				 {} Vine / {} Cocoon routes, {} Wind presets, {} transports.",
+				 {} Vine / {} Cocoon routes, {} Wind presets.",
 				RoutePresets,
 				RouteProfiles,
 				RouteOverlays,
 				VineRoutes,
 				CocoonPolicies,
 				WindPresets,
-				RouteTransports,
 			),
 			format!(
 				"Generation registry: {} generators, {} outputs, {} owners, {} \
@@ -3015,7 +2992,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 				 MainThreadMeteredConnectionShape, MainThreadThemingShape); the \
 				 ExtHostRPC tile is method-level \
 				 (MainThreadCommandsShape/$executeCommand.rs) and does not map \
-				 to a Water shape row, so {} shape rows have no shape-level \
+				 to a surface shape row, so {} shape rows have no shape-level \
 				 tile; Common.Channel, Common.SkyEvent, Relay.MethodTable, \
 				 DispatchMatch, Tile.TILES and the Surface override policy remain authored \
 				 candidates; DispatchMatch coverage is a static text scan and \

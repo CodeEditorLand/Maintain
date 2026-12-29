@@ -14,6 +14,12 @@
 //!   byte-identical to the Common drift test (mechanism:
 //!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
 //!   the renderer owns the canonical provenance line).
+//! - The projection probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Verbatim` with the canonical layout-owner source digest,
+//!   renderer identity and producer before rendering; a hit whose existing
+//!   output still has its recorded SHA-256 skips rendering and writing, and a
+//!   miss renders, writes verbatim (or compares on a dry run) and records the
+//!   pre-render marker on a real run.
 //! - Refuses an invalid table or a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -29,22 +35,28 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Enum::Manifest(format!("path-layout table: {Cause}"))
 	})?;
 
-	let TypeScriptText = Common::Profile::Layout::Project::Fn();
+	let At = LandRoot.join("Element/Common/TypeScript/Generated/PathLayout.ts");
 
-	if DryRun {
-		let At =
-			LandRoot.join("Element/Common/TypeScript/Generated/PathLayout.ts");
+	let Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Material(
+		&[
+			&::Generator::Provenance::Digest::Directory(&LandRoot.join(
+				"Element/Common/Configuration/Source/Domain/Profile/Layout",
+			))
+			.map(|(SHA, _)| SHA)
+			.unwrap_or_default(),
+		],
+	);
 
-		let Existing = std::fs::read_to_string(&At).ok();
-
-		return Ok(Existing.as_deref() != Some(TypeScriptText.as_str()));
-	}
-
-	Hosted::File::WriteChanged::Fn(
-		&LandRoot.join("Element/Common/TypeScript/Generated/PathLayout.ts"),
-		&TypeScriptText,
+	::Generator::Codegen::Engine::Emit::Skip::Verbatim(
+		LandRoot,
+		&At,
+		"Maintain Codegen PathLayout",
+		"Codegen::Generator::PathLayout::RenderTypeScript/1",
+		&Material,
+		DryRun,
+		"path-layout projection",
+		Common::Profile::Layout::Project::Fn,
 	)
-	.map_err(|Why| Enum::Manifest(format!("path-layout projection: {Why}")))
 }
 
 use std::path::Path;

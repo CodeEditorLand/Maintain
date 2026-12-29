@@ -24,6 +24,12 @@
 //!   stay byte-identical to the `environment-registry` validator (mechanism:
 //!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
 //!   the renderers own the canonical provenance line).
+//! - Each projection probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Verbatim` with the canonical registry material, renderer
+//!   identity and producer before rendering; a hit whose existing output still
+//!   has its recorded SHA-256 skips rendering and writing, and a miss renders,
+//!   writes verbatim through `Hosted::File::WriteChanged` (or compares on a dry
+//!   run) and records the pre-render marker on a real run.
 //! - Refuses a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -39,12 +45,6 @@
 
 /// Emit the generated Rust and TypeScript environment accessors.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Rust_Text = Hosted::Environment::Render::Rust();
-
-	let TypeScript_Text = Hosted::Environment::Render::TypeScript();
-
-	let TypeScript_Reader_Text = Hosted::Environment::Render::TypeScript_Reader();
-
 	let Rust_At = LandRoot.join("Substrate/Hosted/Source/Environment/Typed.rs");
 
 	let TypeScript_At = LandRoot
@@ -54,76 +54,67 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		"Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts",
 	);
 
-	let mut Owners:Vec<(String, String)> = Vec::new();
+	let Producer = "Maintain Codegen EnvironmentRegistry";
+
+	let Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
+			"environment-registry",
+		]);
+
+	let mut Changed = ::Generator::Codegen::Engine::Emit::Skip::Verbatim(
+		LandRoot,
+		&Rust_At,
+		Producer,
+		"Codegen::Generator::EnvironmentRegistry::RenderRust/1",
+		&Material,
+		DryRun,
+		"environment registry rust projection",
+		Hosted::Environment::Render::Rust,
+	)?;
+
+	Changed |= ::Generator::Codegen::Engine::Emit::Skip::Verbatim(
+		LandRoot,
+		&TypeScript_At,
+		Producer,
+		"Codegen::Generator::EnvironmentRegistry::RenderTypeScript/1",
+		&Material,
+		DryRun,
+		"environment registry typescript projection",
+		Hosted::Environment::Render::TypeScript,
+	)?;
+
+	Changed |= ::Generator::Codegen::Engine::Emit::Skip::Verbatim(
+		LandRoot,
+		&TypeScript_Reader_At,
+		Producer,
+		"Codegen::Generator::EnvironmentRegistry::RenderTypeScriptReader/1",
+		&Material,
+		DryRun,
+		"environment registry typescript reader projection",
+		Hosted::Environment::Render::TypeScript_Reader,
+	)?;
 
 	for Owner in Hosted::Environment::Render::Owners() {
-		Owners.push((
-			format!(
-				"Element/Common/TypeScript/Generated/EnvironmentRegistry/{Owner}.ts"
-			),
-			Hosted::Environment::Render::TypeScript_Owner(Owner),
-		));
-	}
+		let Relative = format!(
+			"Element/Common/TypeScript/Generated/EnvironmentRegistry/{Owner}.ts"
+		);
 
-	if DryRun {
-		let mut Changed = std::fs::read_to_string(&Rust_At).ok().as_deref()
-			!= Some(Rust_Text.as_str());
+		let Owner_Material =
+			::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
+				Material.as_str(),
+				Owner,
+			]);
 
-		Changed |=
-			std::fs::read_to_string(&TypeScript_At).ok().as_deref()
-				!= Some(TypeScript_Text.as_str());
-
-		Changed |=
-			std::fs::read_to_string(&TypeScript_Reader_At)
-				.ok()
-				.as_deref()
-				!= Some(TypeScript_Reader_Text.as_str());
-
-		for (Relative, Content) in &Owners {
-			Changed |=
-				std::fs::read_to_string(LandRoot.join(Relative))
-					.ok()
-					.as_deref()
-					!= Some(Content.as_str());
-		}
-
-		return Ok(Changed);
-	}
-
-	let mut Changed = Hosted::File::WriteChanged::Fn(&Rust_At, &Rust_Text)
-		.map_err(|Why| {
-			Enum::Manifest(format!(
-				"environment registry rust projection: {Why}"
-			))
-		})?;
-
-	Changed |= Hosted::File::WriteChanged::Fn(&TypeScript_At, &TypeScript_Text)
-		.map_err(|Why| {
-			Enum::Manifest(format!(
-				"environment registry typescript projection: {Why}"
-			))
-		})?;
-
-	Changed |= Hosted::File::WriteChanged::Fn(
-		&TypeScript_Reader_At,
-		&TypeScript_Reader_Text,
-	)
-	.map_err(|Why| {
-		Enum::Manifest(format!(
-			"environment registry typescript reader projection: {Why}"
-		))
-	})?;
-
-	for (Relative, Content) in &Owners {
-		Changed |= Hosted::File::WriteChanged::Fn(
-			&LandRoot.join(Relative),
-			Content,
-		)
-		.map_err(|Why| {
-			Enum::Manifest(format!(
-				"environment registry typescript owner projection: {Why}"
-			))
-		})?;
+		Changed |= ::Generator::Codegen::Engine::Emit::Skip::Verbatim(
+			LandRoot,
+			&LandRoot.join(&Relative),
+			Producer,
+			"Codegen::Generator::EnvironmentRegistry::RenderTypeScriptOwner/1",
+			&Owner_Material,
+			DryRun,
+			"environment registry typescript owner projection",
+			|| Hosted::Environment::Render::TypeScript_Owner(Owner),
+		)?;
 	}
 
 	Ok(Changed)

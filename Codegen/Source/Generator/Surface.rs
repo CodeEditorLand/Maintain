@@ -15,7 +15,7 @@
 //!   false, and publish the same rows as typed `Store::Derived::Kind::Surface`
 //!   rows after a real emit.
 //! - `MUST` derive every row from the upstream facts and the typed policy, never
-//!   from the committed generated modules, a Water ledger or a probe ledger
+//!   from the committed generated modules or a probe ledger
 //!   (mechanism: only facts and policy are read).
 //! - `MUST` emit every declared surface from facts, not a probe-corroborated
 //!   subset (mechanism: `Rows::Derive` reads the complete upstream fact sets).

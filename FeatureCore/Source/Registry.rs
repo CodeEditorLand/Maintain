@@ -146,8 +146,8 @@ pub const REPORT_ORDER:&[&str] = &[
 	"RouteEmbedded",
 	"RouteIPC",
 	"RouteCocoon",
-	"Water_Generated",
-	"Water_Override",
+	"Surface_Generated",
+	"Surface_Override",
 	"MistDNS",
 	"MistWebSocket",
 	"cocoon",
@@ -527,7 +527,7 @@ pub const FEATURES:&[FeatureRow] = &[
 	.Hooks(&["feature-gate-honesty", "terminal-conformance"]),
 
 	FeatureRow::New(
-		"Water_Generated",
+		"Surface_Generated",
 
 		"Mountain",
 
@@ -537,12 +537,12 @@ pub const FEATURES:&[FeatureRow] = &[
 
 		Policy::Default,
 
-		"Water ProductTile generated tree (default member)",
+		"Surface generated tree (default member)",
 	)
-	.Hooks(&["feature-gate-honesty", "water-tile-contract"]),
+	.Hooks(&["feature-gate-honesty", "surface-tile-contract"]),
 
 	FeatureRow::New(
-		"Water_Override",
+		"Surface_Override",
 
 		"Mountain",
 
@@ -552,10 +552,10 @@ pub const FEATURES:&[FeatureRow] = &[
 
 		Policy::Default,
 
-		"Water authored override tree (default member)",
+		"Surface authored override tree (default member)",
 	)
-	.Requires(&["Water_Generated"])
-	.Hooks(&["feature-gate-honesty", "water-tile-contract"]),
+	.Requires(&["Surface_Generated"])
+	.Hooks(&["feature-gate-honesty", "surface-tile-contract"]),
 
 	// --- Opt-in non-reactor features ----------------------------------------
 	FeatureRow::New(

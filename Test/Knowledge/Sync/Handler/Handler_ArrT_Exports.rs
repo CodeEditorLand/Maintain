@@ -14,7 +14,7 @@ fn Fn() {
 			"pub async fn helper() {}\n",
 		),
 
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Commands/Execute.rs",
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Dispatch/Commands/Execute.rs",
 	)
 	.expect("the fixture parses");
 
@@ -22,9 +22,9 @@ fn Fn() {
 
 	assert_eq!(Found[0].FunctionName, "Fn");
 
-	assert_eq!(Found[0].WireName, "commands:execute");
+	assert_eq!(Found[0].WireName, "dispatch:commands:execute");
 
-	assert_eq!(Found[0].Module, "Commands::Execute");
+	assert_eq!(Found[0].Module, "Dispatch::Commands::Execute");
 
 	assert_eq!(Found[1].FunctionName, "Route");
 

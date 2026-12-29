@@ -556,12 +556,11 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
 				"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
 				"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
-				"Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs",
 			],
 
 			Renderer:"Raw",
 
-			Effect:"Project the four per-owner directory fences from the one shared Runtime::Walk::Skip owner",
+			Effect:"Project the three per-owner directory fences from the one shared Runtime::Walk::Skip owner",
 
 			Gate:"CodegenCheck",
 
@@ -1506,7 +1505,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus the typed Codegen::Generator::Protocol::Policy owner (provider overrides, excluded shapes, default provider/match/state and tile prefix); emits the ExtHostRPC handler, method, dispatch and gap rows shared by Mountain RPC.rs, Vine RPC.rs/Module.rs/Water.proto and the typed Derived::Protocol rows",
+			Model:"Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus the typed Codegen::Generator::Protocol::Policy owner (provider overrides, excluded shapes, default provider/match/state and tile prefix); emits the ExtHostRPC handler, method, dispatch and gap rows shared by Mountain Generated/Surface/RPC.rs, Vine RPC.rs/Module.rs/Protocol.proto and the typed Derived::Protocol rows",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
@@ -1514,10 +1513,10 @@ pub fn Generators() -> &'static [Generator] {
 			],
 
 			Outputs:&[
-				"Element/Mountain/Configuration/Generated/Water/RPC.rs",
+				"Element/Mountain/Configuration/Generated/Surface/RPC.rs",
 				"Element/Vine/Configuration/Generated/RPC.rs",
 				"Element/Vine/Configuration/Generated/Module.rs",
-				"Element/Vine/Configuration/Generated/Water.proto",
+				"Element/Vine/Configuration/Generated/Protocol.proto",
 				"Target/Knowledge.redb#DerivedProtocol",
 			],
 
@@ -1552,7 +1551,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeProtocol, #Upstream.VSCodeSchema and #Upstream.VSCodeDTSSurface plus the typed Codegen::Generator::Surface::Policy owner (default provider/match/state/tile prefix, node builtins, recorded parity shortcuts and authored override rows); emits Mountain Generated/Water/Surfaces.rs, Contract.rs, slim Module.rs and Override/Water/Surfaces.rs and publishes the typed Derived::Surface rows",
+			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeProtocol, #Upstream.VSCodeSchema and #Upstream.VSCodeDTSSurface plus the typed Codegen::Generator::Surface::Policy owner (default provider/match/state/tile prefix, node builtins, recorded parity shortcuts and authored override rows); emits Mountain Generated/Surface/Surfaces.rs, Contract.rs, slim Module.rs and Override/Surface/Surfaces.rs and publishes the typed Derived::Surface rows",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
@@ -1562,10 +1561,10 @@ pub fn Generators() -> &'static [Generator] {
 			],
 
 			Outputs:&[
-				"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
-				"Element/Mountain/Configuration/Generated/Water/Contract.rs",
-				"Element/Mountain/Configuration/Generated/Water/Module.rs",
-				"Element/Mountain/Configuration/Override/Water/Surfaces.rs",
+				"Element/Mountain/Configuration/Generated/Surface/Surfaces.rs",
+				"Element/Mountain/Configuration/Generated/Surface/Contract.rs",
+				"Element/Mountain/Configuration/Generated/Surface/Module.rs",
+				"Element/Mountain/Configuration/Override/Surface/Surfaces.rs",
 				"Target/Knowledge.redb#DerivedSurface",
 			],
 
@@ -1600,7 +1599,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeSchema and #Upstream.VSCodeProtocol, the Common ProviderType DTO enum and the typed Codegen::Generator::LanguageFeatureSurface::Policy owner (variant -> schema field, provide method and prepare method tables); emits Mountain Generated/Water/ILanguageFeaturesService.rs",
+			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeSchema and #Upstream.VSCodeProtocol, the Common ProviderType DTO enum and the typed Codegen::Generator::LanguageFeatureSurface::Policy owner (variant -> schema field, provide method and prepare method tables); emits Mountain Generated/Surface/ILanguageFeaturesService.rs",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeSchema",
@@ -1610,7 +1609,7 @@ pub fn Generators() -> &'static [Generator] {
 			],
 
 			Outputs:&[
-				"Element/Mountain/Configuration/Generated/Water/ILanguageFeaturesService.rs",
+				"Element/Mountain/Configuration/Generated/Surface/ILanguageFeaturesService.rs",
 			],
 
 			Renderer:"Quote",
@@ -3649,7 +3648,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 
 				Inputs:&[
 					"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
-					"Element/Mountain/Configuration/Generated/Water/Surfaces.rs",
+					"Element/Mountain/Configuration/Generated/Surface/Surfaces.rs",
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
 				"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",

@@ -7,6 +7,7 @@
 //!   `Codegen_Generators_Share_One_Write_Stage`,
 //!   `Delete_Effect_Removes_File_And_Dry_Run_Keeps_It`,
 //!   `Emit_Write_Builds_And_Applies_Write_Effect`,
+//!   `Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache`,
 //!   `Record_Effect_Writes_Receipt_And_Dry_Run_Does_Not`,
 //!   `Watch_Effect_Records_Intent_Without_Writing`,
 //!   `Write_Effect_Compares_Bytes_Exactly`,
@@ -30,6 +31,9 @@ pub mod Delete_Effect_Removes_File_And_Dry_Run_Keeps_It;
 
 #[path = "Cases/Emit_Write_Builds_And_Applies_Write_Effect.rs"]
 pub mod Emit_Write_Builds_And_Applies_Write_Effect;
+
+#[path = "Cases/Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache.rs"]
+pub mod Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache;
 
 #[path = "Cases/Record_Effect_Writes_Receipt_And_Dry_Run_Does_Not.rs"]
 pub mod Record_Effect_Writes_Receipt_And_Dry_Run_Does_Not;

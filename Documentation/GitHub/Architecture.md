@@ -62,7 +62,7 @@ scripts.
 | `Repository`                                               | Closed git operations over the whole tree                                                        | `Configuration/Source/Repository.rs`                                                                                                                                           |
 | `Format`                                                   | Shell, Rust, Prettier, Python, Markdown and Dos2Unix passes; line endings and Markdown tables    | `Configuration/Source/Format.rs`                                                                                                                                               |
 | `Transfer` / `Test`                                        | Copy trees or move repositories; cargo test/check wrapper and built-output telemetry scan        | `Configuration/Source/Transfer.rs`, `Configuration/Source/Test.rs`                                                                                                             |
-| `Codegen`                                                  | Generators declared by `Codegen::Engine::Verb::Enum` (Product, Identity, Endpoint, Sync, Contract, Reconcile, Tier, DirectoryFence, Reverse, Services, Transport, DTO, Profiles, MainThreadProtocol, Protocol, SkyBridgeAdapters, DiagnosticRegistry, EnvironmentRegistry, URISchemeRegistry, TerminalRegistry, ValueConverters, ObjectOwnership, PathLayout, EnvironmentDescriptor) | `Configuration/Source/Codegen.rs` (dispatch) and `Element/Maintain/Codegen/Source/` (generators) |
+| `Codegen`                                                  | Generators declared by `Codegen::Engine::Verb::Enum` (Product, Identity, Endpoint, Sync, Contract, Reconcile, Tier, DirectoryFence, Reverse, Services, Transport, DTO, Profiles, MainThreadProtocol, Protocol, Surface, LanguageFeatureSurface, SkyBridgeAdapters, DiagnosticRegistry, EnvironmentRegistry, URISchemeRegistry, TerminalRegistry, ValueConverters, ObjectOwnership, PathLayout, EnvironmentDescriptor) | `Configuration/Source/Codegen.rs` (dispatch) and `Element/Maintain/Codegen/Source/` (generators) |
 | `Template` / `Documentation` / `Derive`                    | Render templates, build/verify rustdoc, project behavioural IR                                   | `Configuration/Source/Template.rs`, `Configuration/Source/Documentation.rs`, `Configuration/Source/Derive.rs` (the `Implementation` ledger), `Element/Maintain/Derive/Source/` (the leaf contexts) |
 | `Build` / `Run`                                            | Configuration-driven builds (`--Profile`, `--Variant`) and development runs                      | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`                                                                                                                 |
 | `Container` / `Icon`                                       | Development container stacks and app icon sets                                                   | `Configuration/Source/Container.rs`, `Configuration/Source/Icon.rs`                                                                                                            |
@@ -221,10 +221,10 @@ renders the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky]�
 modules and the contract module index; the classification counts are derived
 by `::Derive::DTO` and checked by `DTOParity`.
 
-The typed `Registry` tables in `Configuration/Source/Registry.rs` plus
-`Configuration/Source/Registry/` are the generator registry: 40 generators and
-120 outputs, owned by [Maintain][Maintain] 💪🏻, [Water][Water] 💧,
-[Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish`
+The pure data tables in `Element/Maintain/Generator/Source/Registry.rs` are the
+generator registry: 39 generators and 194 outputs, owned by
+[Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and
+[Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish`
 publishes the typed `Target/Knowledge.redb#DerivedGenerationRegistry` rows;
 [Exchange][Exchange] 🔁 reads them through `Exchange::Generation::Fn`, which
 returns the typed generation summary in memory with no generated JSON.

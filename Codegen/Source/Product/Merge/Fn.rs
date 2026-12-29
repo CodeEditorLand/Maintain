@@ -15,6 +15,12 @@
 //!   shipped built-in manifests on every run, so a grant cannot outlive its
 //!   shipped extension or lag its declared proposals (mechanism:
 //!   `Collect_Proposals::Collect` and the unconditional `Object::insert`).
+//! - The merged document probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Fn` with the canonical merged-document material, renderer
+//!   identity and producer before rendering the JSON; a hit whose existing
+//!   `product.json` still has its recorded SHA-256 skips rendering and writing,
+//!   and a miss renders, writes through the one write stage and records the
+//!   pre-render marker on a real run.
 //! - Refuses an environment resolution or JSON serialisation failure
 //!   (mechanism: `Enum::Refused` / `Enum::Manifest` via `Result`).
 //!
@@ -167,14 +173,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 
 	Object.insert("extensionEnabledApiProposals".into(), Proposals);
 
-	let Next = super::Render::Fn(&Data)?;
+	let Data_Bytes = serde_json::to_vec(&Data)
+		.map_err(|Each| Enum::Refused(format!("product: {Each}")))?;
 
-	let Emitted = Emit::Write::Bytes::Fn(
+	let Material = Emit::Skip::Digest_Material(&[
+		&Hosted::Digest::Bytes::Fn(&Data_Bytes),
+	]);
+
+	let Emitted = Emit::Skip::Fn(
+		LandRoot,
 		&At,
-		Next.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Product::Merge::Render/1",
+		&Material,
 		DryRun,
-		None,
+		|| Ok(super::Render::Fn(&Data)?.into_bytes()),
 	)?;
 
 	println!(

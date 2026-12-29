@@ -19,6 +19,9 @@
 //!   the emitted `.ts` once at its real path.
 //! - Does not write or compare files; `Codegen::Engine::Emit::Write` owns the
 //!   write and byte comparison.
+//! - Does not probe the pre-render cache itself; the calling generator probes
+//!   `Codegen::Engine::Emit::Skip` with the canonical row/skeleton material
+//!   before calling `Fn`, so an unchanged artifact skips this OXC render.
 
 /// Render a TypeScript object table mirroring a Rust registry.
 ///

@@ -4,7 +4,7 @@
 //!
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the shared
 //!   `Runtime::Walk::Skip::{Build,Dependency,Generated,Cache}::Const` name
-//!   lists, render the four per-owner fence files, write each through
+//!   lists, render the three per-owner fence files, write each through
 //!   `Codegen::Engine::Emit::Write` only when its bytes differ and `DryRun` is
 //!   false, and return whether any changed.
 //! - `MUST` derive every emitted name from the shared lists, never from a

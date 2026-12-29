@@ -857,10 +857,6 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 				"Exchange/Atlas/Skip.rs",
 				"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 			),
-			(
-				"Water/ResearchKeys/Boundary/Contract/Skip.rs",
-				"Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs",
-			),
 		];
 
 		Eliminated

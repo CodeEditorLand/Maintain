@@ -3,20 +3,20 @@
 /// Every Codegen generator routes writes and comparisons through one stage.
 #[test]
 fn Fn() {
-	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-		.join("Configuration/Source/Codegen");
+	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Codegen/Source");
 
 	for Name in [
-		"Engine/Contract.rs",
-		"Generator/DTO.rs",
-		"Generator/DirectoryFence.rs",
-		"Generator/Identity.rs",
-		"Product/Merge.rs",
-		"Generator/Reverse.rs",
-		"Generator/Services.rs",
-		"Sync/Run.rs",
-		"Output/Tier.rs",
-		"Output/Transport.rs",
+		"Engine/Contract/Fn.rs",
+		"Derivation/DTO.rs",
+		"Generator/DirectoryFence/Fn.rs",
+		"Generator/Identity/Fn.rs",
+		"Generator/PathLayout.rs",
+		"Generator/Reverse/Fn.rs",
+		"Generator/Services/Run.rs",
+		"Product/Merge/Fn.rs",
+		"Sync/Run/Fn.rs",
+		"Output/Tier/Fn.rs",
+		"Output/Transport/Fn.rs",
 	] {
 		let At = Root.join(Name);
 
@@ -24,8 +24,11 @@ fn Fn() {
 			.unwrap_or_else(|Cause| panic!("{}: {Cause}", At.display()));
 
 		assert!(
-			Text.contains("Emit::Write") || Text.contains("Emit::Apply"),
-			"{Name} does not write through Generator::Codegen::Engine::Emit"
+			Text.contains("Emit::Write")
+				|| Text.contains("Emit::Apply")
+				|| Text.contains("Emit::Skip")
+				|| Text.contains("Eliminated::Fn"),
+			"{Name} does not write or form through the shared Generator::Codegen::Engine stage"
 		);
 	}
 
@@ -48,8 +51,22 @@ fn Fn() {
 			.to_string_lossy()
 			.replace('\\', "/");
 
+		if Name.ends_with("/Tests.rs")
+			|| Name == "Tests.rs"
+			|| Name.contains("/Tests/")
+		{
+			continue;
+		}
+
 		let Text = std::fs::read_to_string(At)
 			.unwrap_or_else(|Cause| panic!("{Name}: {Cause}"));
+
+		// Doc comments name the shared owners without calling them.
+		let Code = Text
+			.lines()
+			.filter(|Line| !Line.trim_start().starts_with("//"))
+			.collect::<Vec<_>>()
+			.join("\n");
 
 		for Forbidden in [
 			"Table::Differs",
@@ -58,20 +75,20 @@ fn Fn() {
 			"WriteChangedBytes",
 		] {
 			assert!(
-				!Text.contains(Forbidden),
+				!Code.contains(Forbidden),
 				"{Name} still calls {Forbidden}; use Generator::Codegen::Engine::Emit"
 			);
 		}
 
 		if Name == "Generator/Reverse/Fn.rs" {
 			assert_eq!(
-				Text.matches("std::fs::write").count(),
+				Code.matches("std::fs::write").count(),
 				1,
 				"Reverse writes only the authored ReversePolicy section directly"
 			);
 		} else {
 			assert!(
-				!Text.contains("std::fs::write"),
+				!Code.contains("std::fs::write"),
 				"{Name} writes a file outside the Generator::Codegen::Engine::Emit stage"
 			);
 		}

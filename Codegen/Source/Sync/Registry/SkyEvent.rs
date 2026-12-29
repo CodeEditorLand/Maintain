@@ -40,7 +40,7 @@
 
 mod CommonAliases;
 
-mod Constants;
+pub(crate) mod Constants;
 
 pub mod Fn;
 

@@ -19,6 +19,11 @@
 //!   constants module stay byte-identical to the Hosted drift tests (mechanism:
 //!   `Hosted::File::WriteChanged` writes raw bytes, never a re-stamped banner;
 //!   the renderers own the canonical provenance lines).
+//! - Each module probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Verbatim` before rendering; a hit whose existing output still
+//!   has its recorded SHA-256 skips rendering and writing, and a miss renders,
+//!   writes verbatim through `Hosted::File::WriteChanged` (or compares on a dry
+//!   run) and records the pre-render marker on a real run.
 //! - Refuses a write failure as `Enum::Manifest`.
 //!
 //! ## Limits
@@ -34,11 +39,6 @@
 
 /// Emit the generated TypeScript diagnostic registry and its compact constants.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let TypeScriptText = Hosted::Diagnostic::CodeRegistry::Render_TypeScript();
-
-	let ConstantsText =
-		Hosted::Diagnostic::CodeRegistry::Render_TypeScript_Constants();
-
 	let At = LandRoot
 		.join("Element/Common/TypeScript/Function/DiagnosticRegistry.ts");
 
@@ -46,28 +46,34 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		"Element/Common/TypeScript/Function/DiagnosticRegistry/Constants.ts",
 	);
 
-	if DryRun {
-		let Existing = std::fs::read_to_string(&At).ok();
+	let Producer = "Maintain Codegen DiagnosticRegistry";
 
-		let ExistingConstants = std::fs::read_to_string(&ConstantsAt).ok();
+	let Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
+			"diagnostic-registry",
+		]);
 
-		return Ok(Existing.as_deref() != Some(TypeScriptText.as_str())
-			|| ExistingConstants.as_deref() != Some(ConstantsText.as_str()));
-	}
+	let Changed = ::Generator::Codegen::Engine::Emit::Skip::Verbatim(
+		LandRoot,
+		&At,
+		Producer,
+		"Codegen::Generator::DiagnosticRegistry::RenderTypeScript/1",
+		&Material,
+		DryRun,
+		"diagnostic registry projection",
+		|| Hosted::Diagnostic::CodeRegistry::Render_TypeScript(),
+	)?;
 
-	let Changed =
-		Hosted::File::WriteChanged::Fn(&At, &TypeScriptText).map_err(
-			|Why| Enum::Manifest(format!("diagnostic registry projection: {Why}")),
-		)?;
-
-	let ConstantsChanged =
-		Hosted::File::WriteChanged::Fn(&ConstantsAt, &ConstantsText).map_err(
-			|Why| {
-				Enum::Manifest(format!(
-					"diagnostic registry constants projection: {Why}"
-				))
-			},
-		)?;
+	let ConstantsChanged = ::Generator::Codegen::Engine::Emit::Skip::Verbatim(
+		LandRoot,
+		&ConstantsAt,
+		Producer,
+		"Codegen::Generator::DiagnosticRegistry::RenderTypeScriptConstants/1",
+		&Material,
+		DryRun,
+		"diagnostic registry constants projection",
+		|| Hosted::Diagnostic::CodeRegistry::Render_TypeScript_Constants(),
+	)?;
 
 	Ok(Changed || ConstantsChanged)
 }

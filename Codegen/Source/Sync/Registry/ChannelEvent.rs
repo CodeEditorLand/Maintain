@@ -45,7 +45,7 @@ mod Binding;
 
 mod Bindings;
 
-mod Constants;
+pub(crate) mod Constants;
 
 pub mod Fn;
 

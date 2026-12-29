@@ -11,6 +11,10 @@
 //!   whether any artifact changed.
 //! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO list
 //!   (mechanism: one `Domain`, one `Project`).
+//! - The DTO domain probes the shared `Hosted::Stage::Cache` per family and
+//!   contract artifact before rendering through `Emit::Skip::Begin`; a real
+//!   emit (`!DryRun`) marks the input `Record` so a miss records the pre-render
+//!   marker after its one tsrs gate, while a check or dry run never records.
 //! - `MUST NOT` write in a dry run (mechanism: `Machine::Check` never writes).
 //! - Refuses a derivation, render, parse, type-check or write failure as
 //!   `Enum::Manifest`.
@@ -29,7 +33,8 @@
 /// Returns `Enum::Manifest` when the DTO domain cannot be derived, rendered,
 /// type-checked, compared or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Input = crate::Derivation::DTO::Input::New(LandRoot);
+	let Input =
+		crate::Derivation::DTO::Input::New(LandRoot).With_Record(!DryRun);
 
 	let Machine = Hosted::Derivation::Machine::New();
 

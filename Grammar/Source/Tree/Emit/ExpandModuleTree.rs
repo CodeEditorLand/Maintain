@@ -138,8 +138,8 @@ pub(crate) fn Fn(Decl:ModuleTreeDecl) -> syn::Result<proc_macro2::TokenStream> {
 		/// compile time from the Source tree.
 		pub const Implemented:&[&str] = &[#(#Implemented_Literals),*];
 
-		/// Water surface rows with no Source file in this tree, derived at
-		/// compile time from the Water table.
+		/// surface rows with no Source file in this tree, derived at
+		/// compile time from the surface table.
 		pub const Missing:&[&str] = &[#(#Missing_Literals),*];
 	};
 

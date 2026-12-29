@@ -23,7 +23,7 @@
 //! - Variants absent from `VariantFields` or `ProvideMethods` are skipped (they
 //!   fall through to `_ => None`).
 //! - Reads only the typed schema and protocol facts, the Common ProviderType
-//!   source and the typed policy; no Water ledger or generated module is read.
+//!   source and the typed policy; no probe ledger or generated module is read.
 
 /// One emitted match arm pair.
 #[derive(Clone)]

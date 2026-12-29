@@ -25,7 +25,7 @@ where
 
 	let Scanned = AtomicUsize::new(0);
 
-	let Count = crate::Runtime::Pool::Capacity::Workers::Fn().max(1);
+	let Count = crate::Pool::Capacity::Workers::Fn().max(1);
 
 	let mut Deques:Vec<Worker<(PathBuf, PathBuf)>> = Vec::with_capacity(Count);
 

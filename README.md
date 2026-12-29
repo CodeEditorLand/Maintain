@@ -191,9 +191,10 @@ cannot be added to the parser and forgotten.
     `Codegen` runs one generator over the tree: `Product`, `Identity`,
     `Endpoint`, `Sync`, `Contract`, `Reconcile`, `Tier`, `DirectoryFence`,
     `Reverse`, `Services`, `Transport`, `DTO`, `Profiles`, `MainThreadProtocol`,
-    `Protocol`, `SkyBridgeAdapters`, `DiagnosticRegistry`, `EnvironmentRegistry`,
-    `URISchemeRegistry`, `TerminalRegistry`, `ValueConverters`,
-    `ObjectOwnership`, `PathLayout` or `EnvironmentDescriptor` (the full set is
+    `Protocol`, `Surface`, `LanguageFeatureSurface`, `SkyBridgeAdapters`,
+    `DiagnosticRegistry`, `EnvironmentRegistry`, `URISchemeRegistry`,
+    `TerminalRegistry`, `ValueConverters`, `ObjectOwnership`, `PathLayout` or
+    `EnvironmentDescriptor` (the full set is
     `Codegen::Engine::Verb::Enum`; `Reconcile` compares a Plan with an Export
     and emits nothing, `Profiles` is emitted by `Template::Profiles::Project`
     and gated by `TemplateCheck`, and every other verb is an operation in
@@ -201,7 +202,14 @@ cannot be added to the parser and forgotten.
     rendered by the OXC TypeScript machine (parse, OXC codegen, round-trip)
     from typed `Syntactic::TypeScript::Model` values or OXC-parsed authored
     text, never by a hand-written printer; the shared write stage applies the
-    one tsrs gate to each changed `.ts` output at its real path. `Reverse` renders
+    one tsrs gate to each changed `.ts` output at its real path. Every
+    generator probes the shared `Hosted::Stage::Cache` through
+    `Codegen::Engine::Emit::Skip` before rendering an artifact: the key is the
+    canonical derived rows/skeleton material, the renderer identity/version and
+    the producer, and a hit whose existing output still has its recorded SHA-256
+    skips OXC/prettyplease rendering, extraction and writing; a miss renders,
+    writes through the one write stage and records the pre-render marker on a
+    real run (dry runs never record). `Reverse` renders
     `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts` (the generated
     module exports its row, route, notification and request counts),
     `ReverseAdapters.ts` and `ReverseProtocol.ts`, and splices the generated
@@ -218,10 +226,11 @@ cannot be added to the parser and forgotten.
     [Mountain][Mountain] ⛰️ `.rs` outputs plus the folded cross-language contract
     modules and the contract module index, with one DTO certificate; the
     classification counts are derived by `::Derive::DTO` and checked by
-    `DTOParity`. The generator registry is the typed `Registry` tables in
-    `Element/Maintain/Generator/Source/Registry.rs` (pure data tables) plus
-    `Configuration/Source/Registry.rs` and `Configuration/Source/Registry/`
-    (the owner, generator, output, gate and validator rows); the typed ledger
+    `DTOParity`. The generator registry is the pure data tables in
+    `Element/Maintain/Generator/Source/Registry.rs` (owners, generators,
+    outputs, derivations and artifacts) plus `Configuration/Source/Registry.rs`
+    and `Configuration/Source/Registry/` (the codegen verb, gate and validator
+    rows); the typed ledger
     view is `Registry::Ledger::Fn()`, and `Registry::Projection::Publish`
     publishes the `Target/Knowledge.redb#DerivedGenerationRegistry` rows that
     [Exchange][Exchange] 🔁 reads through `Exchange::Generation::Fn`. It
@@ -437,7 +446,7 @@ graph LR
         KnowledgeStore["Target/Knowledge.redb - facts, rails, machines"]:::store
         PolicyFile[".vscode/land-config.json"]:::store
         Docs["Documentation/Rust/doc - rustdoc tree"]:::store
-        Registry["Configuration/Source/Registry.rs - typed generator registry"]:::store
+        Registry["Generator/Source/Registry.rs - typed generator registry"]:::store
     end
 
     Land["Land tree - Elements, Substrate, crates"]:::external

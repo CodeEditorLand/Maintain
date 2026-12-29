@@ -6,7 +6,7 @@ where
 	V: Fn(&Entry::Struct) -> bool + Sync,
 {
 	/// Scans directories from the local deque until no work is left anywhere.
-	pub(in crate::Runtime::Walk) fn Scan(
+	pub(in crate::Walk) fn Scan(
 		&self,
 
 		Identifier:usize,

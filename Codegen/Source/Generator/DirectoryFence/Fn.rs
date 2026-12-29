@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DirectoryFence::Fn: emit the four directory fence projections
+//! # Codegen::Generator::DirectoryFence::Fn: emit the three directory fence projections
 //!
 //! ## Contract
 //!
@@ -21,7 +21,7 @@
 //! - Does not verify the generated Rust compiles beyond `Emit::Write`'s Rust
 //!   parse; the fences are plain constant tables.
 
-/// Emit the four directory fence projections from the shared fence owner.
+/// Emit the three directory fence projections from the shared fence owner.
 ///
 /// # Errors
 ///

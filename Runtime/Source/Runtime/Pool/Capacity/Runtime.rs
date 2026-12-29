@@ -16,7 +16,7 @@
 //!   enabled by the shared builder.
 
 /// The tokio runtime, sized once from the Hosted Maintain topology.
-pub(in crate::Runtime::Pool) fn Fn() -> Option<&'static tokio::runtime::Runtime>
+pub(in crate::Pool) fn Fn() -> Option<&'static tokio::runtime::Runtime>
 {
 	static Tokio:OnceLock<Option<tokio::runtime::Runtime>> = OnceLock::new();
 

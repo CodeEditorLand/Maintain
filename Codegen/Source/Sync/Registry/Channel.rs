@@ -34,7 +34,7 @@
 //! Schema index: `Channel` declares its children and owns no definition of its
 //! own.
 
-mod Constants;
+pub(crate) mod Constants;
 
 pub mod Fn;
 

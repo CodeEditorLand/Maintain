@@ -20,6 +20,12 @@
 //!   policy differs from the authored file, so an unchanged policy is not
 //!   parsed or type-checked (mechanism: the `PolicyChanged` match). The policy
 //!   is written directly, so this `Table::Validate` call is its one tsrs gate.
+//! - Each rendered file probes the shared `Hosted::Stage::Cache` through
+//!   `Emit::Skip::Begin`/`Emit::Skip::Fn` with the canonical derived-row
+//!   material, renderer identity and producer before rendering; a hit whose
+//!   existing output still has its recorded SHA-256 skips rendering, validation
+//!   and writing, and a miss renders, validates the changed policy, writes and
+//!   records the pre-render marker on a real run.
 //! - Refuses a derivation, rendering, validation or write failure as
 //!   `Enum::Manifest` / `Enum::IO`.
 //!
@@ -47,7 +53,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let Rows = &Derived.Rows;
 
-	let Text = super::Render::Fn(Rows)?;
+	let Routes_Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+			"reverse-route",
+			Rows,
+		);
 
 	let TargetPath = LandRoot.join(super::Constants::Target::Const);
 
@@ -60,67 +70,92 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		))
 	})?;
 
-	let PolicyText = super::RenderPolicy::Fn(Rows, &Current)?;
-
-	let PolicyChanged = PolicyText != Current;
-
-	let PolicyText = match PolicyChanged {
-		true => ::Generator::Codegen::Engine::Table::Validate::Fn(
-			"ReversePolicy",
-			&PolicyText,
-		)?,
-
-		false => PolicyText,
-	};
-
-	let AdaptersText = super::RenderAdapters::Fn(Rows)?;
-
 	let AdaptersPath = LandRoot.join(super::Constants::AdaptersTarget::Const);
-
-	let ProtocolText = super::RenderProtocol::Fn(&Derived.Protocol)?;
 
 	let ProtocolPath = LandRoot.join(super::Constants::ProtocolTarget::Const);
 
-	let RouteEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let RouteEmit = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&TargetPath,
-		Text.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Generator::Reverse::Render/1",
+		&Routes_Material,
 		DryRun,
-		None,
+		|| Ok(super::Render::Fn(Rows)?.into_bytes()),
 	)?;
 
 	let RouteChanged = RouteEmit.Changed;
 
-	let AdaptersEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let AdaptersEmit = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&AdaptersPath,
-		AdaptersText.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Generator::Reverse::RenderAdapters/1",
+		&Routes_Material,
 		DryRun,
-		None,
+		|| Ok(super::RenderAdapters::Fn(Rows)?.into_bytes()),
 	)?;
 
 	let AdaptersChanged = AdaptersEmit.Changed;
 
-	let ProtocolEmit = ::Generator::Codegen::Engine::Emit::Write::Bytes::Fn(
+	let Protocol_Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+			"reverse-protocol",
+			std::slice::from_ref(&Derived.Protocol),
+		);
+
+	let ProtocolEmit = ::Generator::Codegen::Engine::Emit::Skip::Fn(
+		LandRoot,
 		&ProtocolPath,
-		ProtocolText.into_bytes(),
 		super::Constants::Producer::Const,
+		"Codegen::Generator::Reverse::RenderProtocol/1",
+		&Protocol_Material,
 		DryRun,
-		None,
+		|| Ok(super::RenderProtocol::Fn(&Derived.Protocol)?.into_bytes()),
 	)?;
 
 	let ProtocolChanged = ProtocolEmit.Changed;
 
-	if DryRun {
-		return Ok(RouteChanged
-			|| PolicyChanged
-			|| AdaptersChanged
-			|| ProtocolChanged);
-	}
+	let Policy_Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
+			&Routes_Material,
+			&Hosted::Digest::Bytes::Fn(Current.as_bytes()),
+		]);
 
-	if PolicyChanged {
-		std::fs::write(&PolicyPath, &PolicyText).map_err(Enum::IO)?;
-	}
+	let PolicyChanged = match ::Generator::Codegen::Engine::Emit::Skip::Begin(
+		LandRoot,
+		&PolicyPath,
+		super::Constants::Producer::Const,
+		"Codegen::Generator::Reverse::RenderPolicy/1",
+		&Policy_Material,
+	) {
+		::Generator::Codegen::Engine::Emit::Skip::Decision::Hit => false,
+
+		::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(Ticket) => {
+			let PolicyText = super::RenderPolicy::Fn(Rows, &Current)?;
+
+			let Changed = PolicyText != Current;
+
+			let PolicyText = match Changed {
+				true => {
+					::Generator::Codegen::Engine::Table::Validate::Fn(
+						"ReversePolicy",
+						&PolicyText,
+					)?
+				},
+
+				false => PolicyText,
+			};
+
+			if !DryRun && Changed {
+				std::fs::write(&PolicyPath, &PolicyText).map_err(Enum::IO)?;
+			}
+
+			Ticket.Record(DryRun);
+
+			Changed
+		},
+	};
 
 	Ok(RouteChanged || PolicyChanged || AdaptersChanged || ProtocolChanged)
 }

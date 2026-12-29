@@ -14,7 +14,7 @@
 //!   false, and publish the same rows as typed
 //!   `Store::Derived::Kind::Protocol` rows after a real emit.
 //! - `MUST` derive every row from the upstream protocol fact and the typed
-//!   policy, never from the committed generated modules or a Water ledger
+//!   policy, never from the committed generated modules or a probe ledger
 //!   (mechanism: only facts and policy are read).
 //! - `MUST` emit Mountain's handler table, Vine's handler table and Vine's
 //!   proto service from the same handler rows and digest (mechanism: one

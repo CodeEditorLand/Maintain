@@ -245,7 +245,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Name:"DirectoryFence",
 
-			Description:"Emit the four per-owner directory fences from `Runtime::Walk::Skip`.",
+			Description:"Emit the three per-owner directory fences from `Runtime::Walk::Skip`.",
 
 			Operation_Order:Some(7),
 
@@ -1316,7 +1316,6 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs"),
 				Declare_File("Element/Exchange/Configuration/Source/Atlas/Skip.rs"),
-				Declare_File("Element/Water/Research/Keys/Source/Boundary/Contract/Skip.rs"),
 				Declare_File("Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs"),
 				Declare_Digest("Target/Knowledge.redb#DerivedContributionRegistry"),
 				Declare_Digest("Target/Knowledge.redb#DerivedMainThreadProtocol"),
