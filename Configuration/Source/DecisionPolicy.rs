@@ -18,7 +18,7 @@
 //! - RPC method ownership is NOT owned here. The single ownership artifact is
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
 //!   (`MainThreadMethodRows`, generated from the typed policy owner
-//!   `Element/Maintain/Configuration/Source/Codegen/Generator/
+//!   `Element/Maintain/Codegen/Source/Generator/
 //!   MainThreadProtocol/Policy.rs` by `Maintain
 //!   Codegen/Generator/MainThreadProtocol.rs`). Consumers of ownership read
 //!   that artifact; do not add an ownership table here.

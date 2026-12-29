@@ -1084,7 +1084,7 @@ fn Fork_Scan_Reports_Parallel_Registry_And_Skips_Canonical_And_Scanner() {
 
 	std::fs::write(
 		Temp.join(
-			"Element/Maintain/Configuration/Source/FeatureCore/Registry.rs",
+			"Element/Maintain/FeatureCore/Source/Registry.rs",
 		),
 		"pub const FEATURES:&[FeatureRow] = &[FeatureRow::New(\"X\")];\n",
 	)

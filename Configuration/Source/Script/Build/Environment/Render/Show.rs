@@ -14,4 +14,4 @@ use std::path::Path;
 use bbtree::unsync::BBTreeMap;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use crate::Codegen::Product;
+use ::Codegen::Product;

@@ -54,6 +54,8 @@ use std::path::{Path, PathBuf};
 
 use Hosted::Derivation::{Artifact, Context, Domain, Error, Fingerprint};
 
+use ::Generator::Validate::CheckRow;
+
 /// Domain id of the Tauri surface derivation.
 pub const TAURI_SURFACE_DOMAIN_ID:&str = "tools.tauri-surface";
 
@@ -63,38 +65,21 @@ pub const BUILD_CONFIG_DOMAIN_ID:&str = "tools.build-config";
 /// Domain id of the NLS artefact validation derivation.
 pub const NLS_DOMAIN_ID:&str = "tools.nls";
 
-/// One serialisable validator row in an adapter output.
-#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct CheckRow {
-	/// Short check name.
-	pub Check:String,
+/// Map one shared `Validate::Report` into serialisable rows.
+pub fn Check_Rows(Report:&crate::Validate::Report::Report) -> Vec<CheckRow> {
+	Report
+		.Results
+		.iter()
+		.map(|Each| {
+			CheckRow {
+				Check:Each.Check.clone(),
 
-	/// Detail text.
-	pub Detail:String,
+				Detail:Each.Detail.clone(),
 
-	/// Severity spelling (`pass`, `error`, `warning`, `info`).
-	pub Level:String,
-}
-
-impl CheckRow {
-	/// Map one shared `Validate::Report` into serialisable rows.
-	pub fn FromReport(
-		Report:&crate::Validate::Report::Report,
-	) -> Vec<CheckRow> {
-		Report
-			.Results
-			.iter()
-			.map(|Each| {
-				CheckRow {
-					Check:Each.Check.clone(),
-
-					Detail:Each.Detail.clone(),
-
-					Level:Each.Level.As_Str().to_string(),
-				}
-			})
-			.collect()
-	}
+				Level:Each.Level.As_Str().to_string(),
+			}
+		})
+		.collect()
 }
 
 /// Input of the Tauri surface domain.
@@ -325,7 +310,7 @@ impl Domain for BuildConfigDomain {
 	) -> Result<Self::Output, Error> {
 		let Report = crate::Tools::BuildConfig::Check(&Input.Root);
 
-		let Output = BuildConfigOutput { Checks:CheckRow::FromReport(&Report) };
+		let Output = BuildConfigOutput { Checks:Check_Rows(&Report) };
 
 		Record_Checks(Context, &Output.Checks);
 
@@ -454,7 +439,7 @@ impl Domain for NLSDomain {
 			&Input.Directories,
 		);
 
-		let mut Checks = CheckRow::FromReport(&Report);
+		let mut Checks = Check_Rows(&Report);
 
 		let mut Files = Vec::new();
 

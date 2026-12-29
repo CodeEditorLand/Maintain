@@ -6,7 +6,7 @@ fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
 	let Source = Root.join(
-		"Element/Maintain/Configuration/Source/Codegen/Generator/DTO/RenderTs.rs",
+		"Element/Maintain/Codegen/Source/Generator/DTO/RenderTs.rs",
 	);
 
 	let Text = std::fs::read_to_string(&Source)
@@ -31,7 +31,7 @@ fn Fn() {
 	assert!(
 		!LibraryMaintain::Registry::Splice_Allow().iter().any(|Each| {
 			*Each
-				== "Element/Maintain/Configuration/Source/Codegen/Generator/DTO/RenderTs.rs"
+				== "Element/Maintain/Codegen/Source/Generator/DTO/RenderTs.rs"
 		}),
 		"Codegen/Generator/DTO/RenderTs.rs must not remain in SpliceAllow"
 	);

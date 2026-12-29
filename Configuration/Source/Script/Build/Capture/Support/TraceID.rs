@@ -29,7 +29,5 @@ use bbtree::unsync::BBTreeMap;
 
 use ::Generator::Runtime::Error::Enum;
 use ::Generator::Runtime::Error::Result::Type;
-use crate::{
-	Codegen::Product,
-};
+use ::Codegen::Product;
 use ::Runtime::Command;

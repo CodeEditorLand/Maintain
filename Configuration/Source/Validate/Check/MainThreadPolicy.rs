@@ -106,7 +106,5 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	Output
 }
 
-use crate::{
-	Codegen::Generator::MainThreadProtocol::Policy,
-	Validate::{Options, Report},
-};
+use ::Codegen::Generator::MainThreadProtocol::Policy;
+use crate::Validate::{Options, Report};

@@ -1344,11 +1344,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[
 				Test(
-					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs",
+					"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs",
 					"Contract_Rejects_Missing_Explicit_Contract_Fields",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs",
+					"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs",
 					"Contract_Accepts_Explicit_Non_Overlapping_Split",
 				),
 			],
@@ -1378,10 +1378,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[
 				Unit_Control(
-					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields",
+					"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields",
 				),
 				Unit_Control(
-					"Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol.rs#Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split",
+					"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs#Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split",
 				),
 				Vitest_Control(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts#keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
@@ -2537,7 +2537,7 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 
 						Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Gate/Check/State/DTO_Parity.rs"),
-				Declare_File("Element/Maintain/Configuration/Source/Codegen/Generator/DTO.rs"),
+				Declare_File("Element/Maintain/Codegen/Source/Generator/DTO.rs"),
 				Declare_File("Element/Maintain/Derive/Source/DTO"),
 				Declare_File("Element/Mountain/Configuration/Source"),
 				Declare_File("Element/Common/Configuration/Source/Contract"),

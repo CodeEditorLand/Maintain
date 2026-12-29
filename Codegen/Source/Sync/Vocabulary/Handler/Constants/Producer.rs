@@ -5,4 +5,4 @@
 //! - `Const`: the generator address the registry document names.
 
 /// The generator address the registry document names.
-pub const Const:&str = "Element/Maintain/Configuration/Source/Codegen/Sync.rs";
+pub const Const:&str = "Element/Maintain/Codegen/Source/Sync.rs";

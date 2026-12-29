@@ -118,7 +118,7 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 
 		Domain:Contract::DomainID.to_string(),
 
-		Classification:::FeatureCore::Model::Runtime_Classification.to_string(),
+		Classification: ::FeatureCore::Model::Runtime_Classification.to_string(),
 
 		Features:Features.iter().map(Feature_Def).collect(),
 

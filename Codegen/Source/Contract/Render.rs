@@ -93,7 +93,7 @@ pub fn Module() -> String {
 
 	Line(
 		&mut Out,
-		"//!   `Element/Maintain/Configuration/Source/Contract/{Facts,Families}` schema",
+		"//!   `Element/Maintain/Codegen/Source/Contract/{Facts,Families}` schema",
 	);
 
 	Line(

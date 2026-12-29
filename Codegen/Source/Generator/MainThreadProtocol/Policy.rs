@@ -23,7 +23,7 @@
 //!   live in the generator and inference owner.
 
 /// Provenance path of the typed authored policy relative to the Land root.
-pub const Path:&str = "Element/Maintain/Configuration/Source/Codegen/Generator/MainThreadProtocol/Policy.rs";
+pub const Path:&str = "Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs";
 
 /// Policy schema tag.
 pub const Schema:&str = "Land.MainThreadProtocolPolicy/1";

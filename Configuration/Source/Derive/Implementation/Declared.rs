@@ -151,7 +151,7 @@ pub(crate) const Sky_Source_Directory:&str = "Element/Sky/Source";
 
 /// The compiled SkyChannels.ts template read by the typed SkyChannel owner.
 pub(crate) const SkyChannel_Template_Path:&str =
-	"Element/Maintain/Configuration/Source/Codegen/Sync/SkyChannels.ts";
+	"Element/Maintain/Codegen/Source/Sync/SkyChannels.ts";
 
 /// Typed DTO mapped-site manifest.
 pub(crate) const DTO_Mapped_Path:&str =

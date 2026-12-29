@@ -102,11 +102,11 @@ pub const Manifest_Source_Directory:&str =
 /// Folded cross-language contract schema/renderer directory,
 /// repository-relative.
 pub const Contract_Source_Directory:&str =
-	"Element/Maintain/Configuration/Source/Contract";
+	"Element/Maintain/Codegen/Source/Contract";
 
 /// Folded cross-language contract module declaration, repository-relative.
 pub const Contract_Source_Root:&str =
-	"Element/Maintain/Configuration/Source/Contract.rs";
+	"Element/Maintain/Codegen/Source/Contract.rs";
 
 /// Checked-in derivation certificate, repository-relative.
 pub const Certificate_Path:&str =

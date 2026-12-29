@@ -30,7 +30,7 @@ use ::Generator::Validate::CheckRow;
 
 /// Authored schema module named by generated provenance headers.
 pub const Schema_Source:&str =
-	"Element/Maintain/Configuration/Source/Contract/Facts.rs";
+	"Element/Maintain/Codegen/Source/Contract/Facts.rs";
 
 /// Authoritative inputs, in fingerprint order. The schema itself is typed
 /// Rust (`Types()`), so its canonical digest enters the fingerprint separately.
