@@ -595,21 +595,9 @@ fn Match_Artifacts(Map:&super::Model::Map, Candidate:&str) -> Vec<String> {
 fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
 	let mut Files:Vec<PathBuf> = Vec::new();
 
-	let Ok(Elements) = std::fs::read_dir(Root.join("Element")) else {
-		return Files;
-	};
-
-	for Element in Elements.flatten() {
-		let Ok(File_Type) = Element.file_type() else {
-			continue;
-		};
-
-		if !File_Type.is_dir() {
-			continue;
-		}
-
-		let Base = Element.path();
-
+	for Base in crate::Build::Resolution::WorkspaceTopology::Member::Element_Directories(
+		Root,
+	) {
 		for Sub in [
 			"Configuration/Source",
 			"Source",

@@ -95,7 +95,10 @@ pub fn Build_From(
 
 	Walk_Generated(&Root.join(".config/land/generated"), Root, &mut Disk, true);
 
-	Walk_Element_Generated(&Root.join("Element"), Root, &mut Disk);
+	let Excluded =
+		crate::Build::Resolution::WorkspaceTopology::Member::Exclude_List(Root);
+
+	Walk_Element_Generated(&Root.join("Element"), Root, &Excluded, &mut Disk);
 
 	for Relative in Disk {
 		if Artifacts.contains_key(&Relative) {
@@ -589,7 +592,15 @@ fn Walk_Generated(
 	}
 }
 
-fn Walk_Element_Generated(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
+fn Walk_Element_Generated(
+	Directory:&Path,
+
+	Root:&Path,
+
+	Excluded:&[String],
+
+	Out:&mut Vec<String>,
+) {
 	let Ok(Entries) = std::fs::read_dir(Directory) else {
 		return;
 	};
@@ -602,6 +613,14 @@ fn Walk_Element_Generated(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
 		};
 
 		if !File_Type.is_dir() {
+			continue;
+		}
+
+		if crate::Build::Resolution::WorkspaceTopology::Member::Excludes_Path(
+			Root,
+			Excluded,
+			&Path,
+		) {
 			continue;
 		}
 
@@ -633,7 +652,7 @@ fn Walk_Element_Generated(Directory:&Path, Root:&Path, Out:&mut Vec<String>) {
 			continue;
 		}
 
-		Walk_Element_Generated(&Path, Root, Out);
+		Walk_Element_Generated(&Path, Root, Excluded, Out);
 	}
 }
 
