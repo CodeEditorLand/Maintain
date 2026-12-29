@@ -16,13 +16,13 @@
 pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	let mut Trace = Trace::Start();
 
-	if std::env::var("CARGO_FEATURE_WATER_GENERATED").is_ok() {
+	if std::env::var("CARGO_FEATURE_SURFACE_GENERATED").is_ok() {
 		println!(
 			"cargo:rerun-if-changed={}",
 			std::env::current_dir()?
 				.join("Configuration")
 				.join("Generated")
-				.join("Water")
+				.join("Surface")
 				.display()
 		);
 	}
