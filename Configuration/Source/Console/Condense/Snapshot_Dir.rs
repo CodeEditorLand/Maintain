@@ -22,7 +22,7 @@ pub(in crate::Console) fn Fn(Model:&Path, Out:&mut BBTreeMap<PathBuf, String>) {
 			continue;
 		}
 
-		match std::fs::read_to_string(&At) {
+		match Hosted::Scan::File::Text(&At) {
 			Ok(Text) => {
 				Out.insert(
 					At.canonicalize().unwrap_or_else(|_| At.clone()),

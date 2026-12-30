@@ -169,7 +169,7 @@ fn Push_Asset(
 
 /// Read the authored product gallery rows.
 fn Read_Gallery(Root:&Path) -> Vec<GalleryRow> {
-	let Ok(Text) = std::fs::read_to_string(Root.join(Gallery_Product_Path))
+	let Ok(Text) = Hosted::Scan::File::Text(&Root.join(Gallery_Product_Path))
 	else {
 		return Vec::new();
 	};
@@ -335,11 +335,14 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 
 		let File = Root.join(&Relative);
 
-		match std::fs::read_to_string(&File) {
+		match Hosted::Scan::File::Text(&File) {
 			Ok(Text) => {
 				Inputs.push(Digest_Of(&Relative, Text.as_bytes()));
 
-				NLS.insert(Extension.Directory.clone(), Some(Text));
+				NLS.insert(
+					Extension.Directory.clone(),
+					Some(Text.to_string()),
+				);
 			},
 
 			Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {

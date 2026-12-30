@@ -40,7 +40,7 @@ pub fn List() -> &'static [String] {
 		match ::Runtime::Root::Fn::Fn()
 			.ok()
 			.and_then(|LandRoot| {
-				std::fs::read_to_string(LandRoot.join(WIND_ROUTE_PRESETS)).ok()
+				Hosted::Scan::File::Text(&LandRoot.join(WIND_ROUTE_PRESETS)).ok()
 			})
 			.and_then(|Text| Names(&Text))
 		{

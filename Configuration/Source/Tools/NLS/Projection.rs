@@ -223,9 +223,9 @@ pub fn Drift(Root:&Path) -> Result<Vec<String>, String> {
 	let mut Drift = Vec::new();
 
 	for File in &Derived.Files {
-		match std::fs::read_to_string(&Root.join(&File.Path)) {
+		match Hosted::Scan::File::Text(&Root.join(&File.Path)) {
 			Ok(Committed) => {
-				if Committed != File.Text {
+				if Committed.as_ref() != File.Text.as_str() {
 					Drift.push(format!("stale: {}", File.Path));
 				}
 			},
@@ -365,7 +365,7 @@ fn Collect_Package_Rows(Root:&Path) -> Result<Vec<PackageRow>, String> {
 				continue;
 			};
 
-			let Text = std::fs::read_to_string(&File)
+			let Text = Hosted::Scan::File::Text(&File)
 				.map_err(|Cause| format!("{}: {Cause}", File.display()))?;
 
 			let Value:serde_json::Value = serde_json::from_str(&Text)
@@ -446,7 +446,7 @@ fn Collect_Package_Rows(Root:&Path) -> Result<Vec<PackageRow>, String> {
 fn Collect_Locale_Rows(Root:&Path) -> Result<Vec<LocaleRow>, String> {
 	let At = Root.join(UPSTREAM_I18N);
 
-	let Source = std::fs::read_to_string(&At)
+	let Source = Hosted::Scan::File::Text(&At)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();

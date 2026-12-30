@@ -844,13 +844,12 @@ pub fn Invalidate_Changed(Root:&Path, Changed:&[String]) -> usize {
 	crate::Test::Cache::Invalidate_Cross_Owner(Root, Changed)
 }
 
-/// Post-run verification cache prune for one watch cycle: one generic pass
-/// over every verification namespace (removed test-suite rows included).
+/// Post-run verification cache prune for one watch cycle: the shared test
+/// maintenance pass (removed test-suite and removed-manifest-scenario rows
+/// included) in one collection pass.
 pub fn Prune_Verification_Cache(Root:&Path) -> crate::Test::Cache::Prune_Report {
-	crate::Test::Cache::Prune(
+	crate::Test::Cache::Prune_Maintenance(
 		Root,
-		"",
-		None,
 		crate::Test::Cache::Maximum_Entries,
 	)
 }

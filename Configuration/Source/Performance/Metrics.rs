@@ -4058,11 +4058,11 @@ fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {
 	);
 
 	let Limits = Hosted::Cache::Limits {
-		Max_Entries:0,
+		Max_Entries:1,
 
 		Max_Age:None,
 
-		Max_Bytes:Some(1),
+		Max_Bytes:None,
 
 		Temp_Grace:std::time::Duration::ZERO,
 		..Hosted::Cache::Limits::default()

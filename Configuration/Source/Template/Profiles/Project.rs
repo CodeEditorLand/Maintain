@@ -29,13 +29,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let mut Stale:Vec<PathBuf> = Vec::new();
 
-	if let Ok(Entries) = std::fs::read_dir(&Profiles_Dir) {
-		for Entry in Entries.flatten() {
-			let Name = Entry.file_name().to_string_lossy().to_string();
+	for Entry in Hosted::Walk::Entries::Fn(&Profiles_Dir) {
+		let Name = Entry
+			.file_name()
+			.map(|Each| Each.to_string_lossy().to_string())
+			.unwrap_or_default();
 
-			if Name.ends_with(".toml") && !Expected.contains(&Name) {
-				Stale.push(Entry.path());
-			}
+		if Name.ends_with(".toml") && !Expected.contains(&Name) {
+			Stale.push(Entry);
 		}
 	}
 

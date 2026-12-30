@@ -1999,13 +1999,127 @@ fn Shard_Lanes_Partition_Independent_Vitest_And_TypeScript_Suites() {
 	for (Key, Members) in First.iter().skip(1) {
 		assert!(Key.starts_with("lane:"));
 
+		assert!(!Members.is_empty());
+
+		assert!(Members.iter().all(|Each| Each.Kind != Kind::Rust));
+	}
+}
+
 #[test]
-fn Verification_Prune_Reported_In_Metrics_JSONL_Budget_And_Last_Prune() {
+fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Digests() {
+	let _Serial = Serial::Fn();
+
+	let Temp = Temp("scenario-cache");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Scratch::Write::Fn(
+		&Temp.Root,
+		"CacheProbe.toml",
+		"Schema = \"land.scenario-runner.scenario/1\"\nID = \"cache-probe\"\nTitle = \"Cache probe\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = { actual = '{\"value\":1}', assertions = '[{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}]' }\n",
+	);
+
+	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{\"compilerOptions\":{}}\n");
+
+	Scratch::Write::Fn(&Temp.Root, "Override.txt", "one\n");
+
+	let Path = Root.join("CacheProbe.toml");
+
+	let Path_Str = Path.to_str().expect("scenario path");
+
+	let Overrides = bbtree::unsync::BBTreeMap::new();
+
+	Hosted::Stage::Reset();
+
+	let First = ::Scenario::Runner::Run(Root, Path_Str, false, &Overrides)
+		.expect("first scenario run");
+
+	assert_eq!(First.Report.Verdict, ::Scenario::Report::Verdict::Pass);
+
+	let Second = ::Scenario::Runner::Run(Root, Path_Str, false, &Overrides)
+		.expect("second scenario run");
+
+	assert_eq!(Second.Report.Verdict, ::Scenario::Report::Verdict::Pass);
+
+	let Report = LibraryMaintain::Performance::Metrics::Emit_Verification(
+		Root,
+		None,
+		None,
+		None,
+	)
+	.expect("emit verification metrics");
+
+	let Verification = Report.Verification.as_ref().expect("verification row");
+
+	assert_eq!(Verification.Scenario_Runs, 2);
+
+	assert_eq!(Verification.Scenario_Hits, 1);
+
+	assert_eq!(Verification.Scenario_Misses, 1);
+
+	assert_eq!(Verification.Scenario_Uncached, 0);
+
+	assert_eq!(Verification.Scenario_Failed, 0);
+
+	assert_eq!(Verification.Outcomes_Scenario, 1);
+
+	assert_eq!(Verification.Test_Runs, 0);
+
+	assert_eq!(
+		LibraryMaintain::Performance::Metrics::Budget::Value(
+			&Report,
+			"scenario.miss-count"
+		),
+		Some(1)
+	);
+
+	let mut Keyed = bbtree::unsync::BBTreeMap::new();
+
+	Keyed.insert(String::from("input"), String::from("Override.txt"));
+
+	let Third = ::Scenario::Runner::Run(Root, Path_Str, false, &Keyed)
+		.expect("override scenario run");
+
+	assert_eq!(Third.Report.Verdict, ::Scenario::Report::Verdict::Pass);
+
+	let Fourth = ::Scenario::Runner::Run(Root, Path_Str, false, &Keyed)
+		.expect("override scenario hit");
+
+	assert_eq!(Fourth.Report.Verdict, ::Scenario::Report::Verdict::Pass);
+
+	Scratch::Write::Fn(&Temp.Root, "Override.txt", "two\n");
+
+	let Fifth = ::Scenario::Runner::Run(Root, Path_Str, false, &Keyed)
+		.expect("override changed scenario run");
+
+	assert_eq!(Fifth.Report.Verdict, ::Scenario::Report::Verdict::Pass);
+
+	let After = LibraryMaintain::Performance::Metrics::Emit_Verification(
+		Root,
+		None,
+		None,
+		None,
+	)
+	.expect("emit metrics after override runs");
+
+	let Verification = After.Verification.as_ref().expect("verification row");
+
+	assert_eq!(Verification.Scenario_Runs, 5);
+
+	assert_eq!(Verification.Scenario_Hits, 2);
+
+	assert_eq!(Verification.Scenario_Misses, 3);
+}
+
+#[test]
+fn Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Owner() {
 	let _Serial = Serial::Fn();
 
 	Incremental::Reset_Prune_State();
 
-	let Temp = Temp("prune-metrics");
+	let Temp = Temp("test-cache-prune");
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
@@ -2021,8 +2135,125 @@ fn Verification_Prune_Reported_In_Metrics_JSONL_Budget_And_Last_Prune() {
 
 	assert!(Impact::Record(Root, &A, false));
 
+	assert!(Impact::Record(Root, &C, false));
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
+		"maintain-test",
+		"Corrupt_Slot",
+		"producer-corrupt",
+		"source-corrupt",
+	)
+	.expect("corrupt key");
+
+	assert!(Manager
+		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.is_ok());
+
+	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
+		.expect("remove suite C file");
+
+	let Report = LibraryMaintain::Test::Cache::Prune(
+		Root,
+		"Maintain.Test",
+		None,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Report.Corrupt, 1);
+
+	assert!(Report.Pruned >= 1);
+
+	assert!(Report.Kept >= 1);
+
+	assert_eq!(
+		Report
+			.Namespaces
+			.iter()
+			.filter(|Each| Each.Namespace == "maintain-test")
+			.count(),
+		1
+	);
+
+	let Json = Report.To_JSON();
+
+	assert_eq!(Json["schema"], "Land.VerificationCachePrune/1");
+
+	assert_eq!(Json["corrupt"], 1);
+
+	assert!(Impact::Cached(Root, &A, false));
+
+	assert!(!Impact::Cached(Root, &C, false));
+
 	assert!(
-		LibraryMaintain::Build::Pipeline::Invalidate_Verification(
+		LibraryMaintain::Test::Cache::Invalidate_Cross_Owner(
+			Root,
+			&[String::from("Element/Maintain/Configuration/Source/Registry.rs")],
+		) >= 1
+	);
+
+	assert!(!Impact::Cached(Root, &A, false));
+
+	assert_eq!(
+		LibraryMaintain::Test::Cache::Invalidate_Cross_Owner(
+			Root,
+			&[String::from("Element/Common/Source/Other.ts")],
+		),
+		0
+	);
+
+	assert!(Impact::Record(Root, &A, false));
+
+	let After = LibraryMaintain::Test::Cache::Prune(
+		Root,
+		"Maintain.Test",
+		None,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert!(After.Invalidated >= 1);
+
+	assert!(After
+		.Namespaces
+		.iter()
+		.any(|Each| Each.Namespace == "maintain-test" && Each.Kept >= 1));
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("watch-cache-invalidate");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	assert_eq!(
+		LibraryMaintain::Build::Watch::Invalidate_Changed(
+			Root,
+			&[String::from("Element/Common/Source/A.ts")],
+		),
+		0
+	);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	assert!(
+		LibraryMaintain::Build::Watch::Invalidate_Changed(
 			Root,
 			&[String::from(
 				"Element/Maintain/Configuration/Source/Registry.rs",
@@ -2030,123 +2261,271 @@ fn Verification_Prune_Reported_In_Metrics_JSONL_Budget_And_Last_Prune() {
 		) >= 1
 	);
 
+	assert!(!Impact::Cached(Root, &Suite, false));
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Report = LibraryMaintain::Build::Watch::Prune_Verification_Cache(Root);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert!(Report.Kept >= 1);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	std::fs::remove_file(Root.join("Element/Common/Source/A.ts"))
+		.expect("remove suite file");
+
+	let Pruned = LibraryMaintain::Build::Watch::Prune_Verification_Cache(Root);
+
+	assert!(Pruned.Pruned >= 1);
+
+	assert!(!Impact::Cached(Root, &Suite, false));
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("pipeline-cache");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let A = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+
 	assert!(Impact::Record(Root, &A, false));
 
 	assert!(Impact::Record(Root, &C, false));
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
+		"maintain-test",
+		"Corrupt_Slot",
+		"producer-corrupt",
+		"source-corrupt",
+	)
+	.expect("corrupt key");
+
+	assert!(Manager
+		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.is_ok());
 
 	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
 		.expect("remove suite C file");
 
 	let Report = LibraryMaintain::Build::Pipeline::Prune_Verification(Root);
 
-	assert_eq!(Report.Invalidated, 1);
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Report.Corrupt, 1);
 
 	assert!(Report.Pruned >= 1);
 
 	assert!(Report.Kept >= 1);
 
 	assert!(Report.Namespaces.iter().any(|Each| {
-		Each.Namespace == "maintain-test"
-			&& Each.Stage == "Maintain.Test"
-			&& Each.Scanned >= 1
+		Each.Namespace == "maintain-test" && Each.Stage == "Maintain.Test"
 	}));
 
-	let Json = Report.To_JSON();
+	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Report);
 
-	assert_eq!(Json["invalidated"], 1);
+	assert!(Hosted::Stage::Read()
+		.iter()
+		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
 
-	assert!(Json["namespaces"]
-		.as_array()
-		.is_some_and(|Each| !Each.is_empty()));
+	let Again = LibraryMaintain::Build::Pipeline::Prune_Verification(Root);
 
-	let Last = Incremental::Last_Prune().expect("last prune snapshot");
+	assert_eq!(Again.Corrupt, 0);
 
-	assert_eq!(Last, Report);
+	assert_eq!(Again.Pruned, 0);
 
-	let Metrics = LibraryMaintain::Performance::Metrics::Build(
-		&LibraryMaintain::Performance::Metrics::Sample {
-			Stages:Hosted::Stage::Read(),
-
-			Verification_Prune:Some(Report.clone()),
-
-			..Default::default()
-		},
-	);
-
-	let Stored = Metrics
-		.Verification_Prune
-		.as_ref()
-		.expect("verification prune row");
-
-	assert_eq!(Stored.Pruned, Report.Pruned);
-
-	assert_eq!(Stored.Invalidated, 1);
-
-	let Lines = LibraryMaintain::Performance::Metrics::Render_JSONL(&Metrics);
-
-	assert!(Lines
-		.lines()
-		.any(|Each| Each.contains("\"kind\":\"verification-prune\"")));
+	assert!(Again.Kept >= 1);
 
 	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
-			&Metrics,
-			"verification.prune-pruned"
+		LibraryMaintain::Build::Pipeline::Invalidate_Verification(
+			Root,
+			&[String::from("Element/Common/Source/Other.ts")],
 		),
-		Some(Report.Pruned)
+		0
 	);
 
-	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
-			&Metrics,
-			"verification.prune-corrupt"
-		),
-		Some(Report.Corrupt)
+	assert!(Impact::Cached(Root, &A, false));
+
+	Incremental::Reset_Prune_State();
+
+	LibraryMaintain::Build::Pipeline::Run_Stages_Deferred(Root, &[])
+		.expect("deferred stages");
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	assert!(!Hosted::Stage::Read()
+		.iter()
+		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+
+	assert!(
+		LibraryMaintain::Build::Pipeline::Invalidate_Verification(
+			Root,
+			&[String::from("Element/Maintain/Configuration/Source/Registry.rs")],
+		) >= 1
 	);
 
-	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
-			&Metrics,
-			"verification.invalidated"
-		),
-		Some(1)
-	);
+	assert!(!Impact::Cached(Root, &A, false));
 
-	let Empty = LibraryMaintain::Performance::Metrics::Build(
-		&LibraryMaintain::Performance::Metrics::Sample::default(),
-	);
+	assert!(Impact::Record(Root, &A, false));
 
-	assert_eq!(
-		LibraryMaintain::Performance::Metrics::Budget::Value(
-			&Empty,
-			"verification.prune-pruned"
-		),
-		None
-	);
+	LibraryMaintain::Build::Pipeline::Run_Stages(Root, &[]).expect("direct stages");
 
-	assert!(LibraryMaintain::Performance::Metrics::Process_Sample(None, None)
-		.Verification_Prune
-		.is_some());
+	let Pruned = Incremental::Last_Prune().expect("direct prune snapshot");
 
-	LibraryMaintain::Performance::Metrics::Emit_Verification(
-		Root,
-		None,
-		None,
-		None,
-	)
-	.expect("emit verification metrics");
+	assert!(Pruned.Invalidated >= 1);
 
-	let StoredReport = LibraryMaintain::Performance::Metrics::Read_Report(Root)
-		.expect("read metrics")
-		.expect("stored metrics");
+	assert!(Pruned.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Stage == "Maintain.Test"
+	}));
 
-	assert_eq!(
-		StoredReport
-			.Verification_Prune
-			.as_ref()
-			.map(|Each| Each.Invalidated),
-		Some(1)
-	);
+	LibraryMaintain::Build::Pipeline::Run_Stages_Full(Root, &[]).expect("full stages");
+
+	assert_eq!(Incremental::Last_Prune().expect("full run keeps snapshot"), Pruned);
 
 	Incremental::Reset_Prune_State();
 }
+
+#[test]
+fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("watch-bypass");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Repo_Root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+
+	let Selected = LibraryMaintain::Build::Watch::Map(
+		&Repo_Root,
+		&LibraryMaintain::Build::Watch::Batch::From_Paths(
+			&Repo_Root,
+			&[String::from(
+				"Element/Maintain/Configuration/Source/Registry.rs",
+			)],
+		),
+	)
+	.expect("selected watch plan");
+
+	assert!(!Selected.Bypasses_Cache());
+
+	let mut Full = Selected.clone();
+
+	Full.Full_Fallback = false;
+
+	Full.Verification.Mode = LibraryMaintain::Validate::Select::Mode::Full;
+
+	assert!(Full.Bypasses_Cache());
+
+	assert_eq!(
+		LibraryMaintain::Build::Watch::Invalidate_Plan(Root, &Full, false),
+		0
+	);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	assert_eq!(Incremental::Last_Prune(), None);
+
+	assert!(LibraryMaintain::Build::Watch::Prune_Plan(Root, &Full, false).is_none());
+
+	assert_eq!(Incremental::Last_Prune(), None);
+
+	assert_eq!(
+		LibraryMaintain::Build::Watch::Invalidate_Plan(Root, &Selected, true),
+		0
+	);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	assert!(LibraryMaintain::Build::Watch::Prune_Plan(Root, &Selected, true).is_none());
+
+	assert!(
+		LibraryMaintain::Build::Watch::Invalidate_Plan(Root, &Selected, false) >= 1
+	);
+
+	assert!(!Impact::Cached(Root, &Suite, false));
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Pruned = LibraryMaintain::Build::Watch::Prune_Plan(Root, &Selected, false)
+		.expect("cached prune report");
+
+	assert_eq!(Pruned.Failed, 0);
+
+	assert!(Pruned.Invalidated >= 1);
+
+	assert!(Pruned
+		.Namespaces
+		.iter()
+		.any(|Each| Each.Namespace == "maintain-test"));
+
+	assert!(Pruned.Namespaces.iter().all(|Each| {
+		Each.Namespace != "maintain-gate"
+			&& Each.Namespace != "maintain-typescript-validity"
+	}));
+
+	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Pruned);
+
+	let Test_Plan = LibraryMaintain::Test::Impact::Plan {
+		Mode:Mode::Selected,
+
+		Changed:vec![String::from(
+			"Element/Maintain/Configuration/Source/Registry.rs",
+		)],
+
+		Unmapped:Vec::new(),
+
+		Suites:Vec::new(),
+
+		Notes:Vec::new(),
+
+		Impact:Default::default(),
+	};
+
+	{
+		let _Deferred = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+
+		assert!(LibraryMaintain::Test::Cache::Maintenance_Deferred());
+
+		let Inside = LibraryMaintain::Test::Cache::Maintain(Root, &Test_Plan, false);
+
+		assert_eq!(Inside, Incremental::Prune_Report::default());
+	}
+
+	assert!(!LibraryMaintain::Test::Cache::Maintenance_Deferred());
+
+	let Outside = LibraryMaintain::Test::Cache::Maintain(Root, &Test_Plan, false);
+
+	assert_eq!(Outside.Failed, 0);
+
+	Incremental::Reset_Prune_State();
+}
+
+use TestSupport::{Environment, Scratch, Serial};

@@ -51,7 +51,7 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 		let Key = At.canonicalize().unwrap_or_else(|_| At.clone());
 
 		let Text =
-			M!(Take_Ok_Or(std::fs::read_to_string(&Key), Each, _, continue));
+			M!(Take_Ok_Or(Hosted::Scan::File::Text(&Key), Each, _, continue));
 
 		match Before.get(&Key) {
 			Some(Was) => {

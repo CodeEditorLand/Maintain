@@ -23,11 +23,16 @@
 //!   (`Options.No_Cache`) and ignore every impact-selection flag so the run
 //!   never narrows; an explicit `--Only` still selects names. `--Release` also
 //!   runs the uncached `Documentation::Run::Verify` after the validators pass.
-//! - Reports: `--JSON` adds the `selection`, `impact`, `outcomes`, `savings`,
+//! - Reports: `--JSON` adds the `selection`, `impact`, `outcomes`,
+//!   `shard_provenance`, `certificate_outcomes`, `savings`,
 //!   `verification_prune` and `full` keys through
-//!   `ValidateModel::Report::Print_With_Extras`; `--JSONL` prints the report's
-//!   canonical JSON lines plus the shared outcomes JSONL, one savings line and
-//!   one verification-prune line; `--Outcomes` prints the shared verification outcomes and a
+//!   `ValidateModel::Report::Print_With_Extras`; `shard_provenance` is
+//!   `Provenance::Shard::Report_JSON` (per-shard Merkle roots, shard outcomes,
+//!   certificate outcomes and certificate collector) and `certificate_outcomes`
+//!   is `Validate::Certificate::Outcomes_JSON`; `--JSONL` prints the report's
+//!   canonical JSON lines plus the shared outcomes JSONL, one `shard-provenance`
+//!   line, one `certificate-outcomes` line, one savings line and one
+//!   verification-prune line; `--Outcomes` prints the shared verification outcomes and a
 //!   selection/cache savings summary in text mode. Plain text output is
 //!   unchanged when the new flags are omitted.
 //! - Without any selection flag the handler is exactly the previous full

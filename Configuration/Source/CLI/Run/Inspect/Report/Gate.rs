@@ -22,11 +22,15 @@
 //!     failure is refused.
 //!   - `--JSON`: print the gate report through the shared
 //!     `ValidateModel::Report::Print_With_Extras` owner with `selection`, `impact`, `outcomes`,
-//!     `savings`, `verification_prune` and `full` keys; `--JSONL` prints the
-//!     report JSONL, the shared outcomes JSONL, one savings line and one
-//!     `verification-prune` line; `--Outcomes` prints the shared verification
-//!     outcomes, a selection/cache savings summary and the verification-prune
-//!     summary in text.
+//!     `shard_provenance`, `certificate_outcomes`, `savings`, `verification_prune` and `full` keys;
+//!     `shard_provenance` is `Provenance::Shard::Report_JSON` (per-shard Merkle
+//!     roots, shard outcomes, certificate outcomes and certificate collector)
+//!     and `certificate_outcomes` is `Validate::Certificate::Outcomes_JSON`;
+//!     `--JSONL` prints the report JSONL, the shared outcomes JSONL, one
+//!     `shard-provenance` line, one `certificate-outcomes` line, one savings
+//!     line and one `verification-prune` line; `--Outcomes` prints the shared
+//!     verification outcomes, a selection/cache savings summary and the
+//!     verification-prune summary in text.
 //!   - Non-`--Full`/`--Release` runs call the shared
 //!     `Validate::Incremental::Prune_Except` once after the gate outcomes,
 //!     excluding `Gate_Owned_Namespaces` because `Gate::Incremental`'s targeted

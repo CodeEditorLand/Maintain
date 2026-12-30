@@ -30,7 +30,7 @@
 /// Returns `Enum::ConfigNotFound` when `ConfigPath` cannot be read and
 /// `Enum::ConfigParse` when its text is not valid JSON.
 pub fn Fn(ConfigPath:&Path) -> Type<BBTreeMap<String, Profile>> {
-	let Content = std::fs::read_to_string(ConfigPath)
+	let Content = Hosted::Scan::File::Text(ConfigPath)
 		.map_err(|_Cause| Enum::ConfigNotFound(ConfigPath.to_path_buf()))?;
 
 	let Config:serde_json::Value = serde_json::from_str(&Content)

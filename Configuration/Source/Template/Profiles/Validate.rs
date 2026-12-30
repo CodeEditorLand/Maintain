@@ -157,7 +157,7 @@ pub fn Fn(
 
 	let mut Warnings:Vec<String> = Vec::new();
 
-	let Cargo_Manifest = std::fs::read_to_string(LandRoot.join("Cargo.toml"))
+	let Cargo_Manifest = Hosted::Scan::File::Text(&LandRoot.join("Cargo.toml"))
 		.map_err(|Cause| {
 		format!("profile matrix: root Cargo.toml: {Cause}")
 	})?;

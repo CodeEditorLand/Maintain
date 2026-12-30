@@ -494,7 +494,7 @@ fn Evaluate(Path:&Path) -> Evaluation {
 		TotalLine:None,
 	};
 
-	let Text = match std::fs::read_to_string(Path) {
+	let Text = match Hosted::Scan::File::Text(Path) {
 		Ok(Text) => Text,
 
 		Err(Cause) => {

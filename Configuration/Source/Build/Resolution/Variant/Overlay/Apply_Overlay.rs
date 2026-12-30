@@ -10,7 +10,7 @@ pub(crate) fn Fn(
 ) -> Type<()> {
 	let At = LandRoot.join(format!(".env.Land.{Name}"));
 
-	let Text = std::fs::read_to_string(&At).map_err(|Cause| {
+	let Text = Hosted::Scan::File::Text(&At).map_err(|Cause| {
 		Enum::Refused(format!(
 			"Flavor overlay {Name} is unreadable at {}: {Cause}",
 			At.display()

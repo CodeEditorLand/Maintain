@@ -9002,9 +9002,30 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 
 #[test]
 fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners() {
-	use Check::Whole_File_Read::Run;
+	use Check::Whole_File_Read::{Allowed, Run};
 
 	let Dirty = Scratch("whole-file-read-dirty");
+
+	let Paths:Vec<&str> = Allowed.iter().map(|(Path, _)| *Path).collect();
+
+	let mut Unique = Paths.clone();
+
+	Unique.sort();
+
+	Unique.dedup();
+
+	assert_eq!(Unique.len(), Paths.len(), "allowlist paths are unique");
+
+	for (Path, Reason) in Allowed {
+		assert!(
+			Path.starts_with("Element/") || Path.starts_with("Substrate/"),
+			"{Path}"
+		);
+
+		assert!(Path.ends_with(".rs"), "{Path}");
+
+		assert!(!Reason.is_empty(), "{Path} documents a reason");
+	}
 
 	Write_Fixture(
 		&Dirty,
@@ -9047,6 +9068,18 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 		"Element/Water/Source/Sample.rs",
 		"fn Excluded(Path:&Path) -> String {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tHosted::Digest::Bytes::Fn(&Bytes)\n}\n",
 	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Element/Air/Configuration/Source/Sample.rs",
+		"async fn Digest_It(Path:&Path) -> String {\n\tlet Bytes = tokio::fs::read(Path).await.expect(\"read\");\n\n\tHosted::Digest::Bytes::Fn(&Bytes)\n}\n",
+	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Substrate/Store/Source/Tests/Helper.rs",
+		"fn Unit(Path:&Path) {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tlet _ = Hosted::Digest::Bytes::Fn(&Bytes);\n}\n",
+	);
 
 	let Outcome = Run(&Options::Struct {
 		Root:Some(Dirty.clone()),
@@ -9086,6 +9119,19 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 	assert!(
 		!Errors.iter().any(|Each| Each.contains("Tests.rs")),
 		"unit-test files are outside the guard: {Errors:?}"
+	);
+	
+	assert!(
+		!Errors.iter().any(|Each| Each.contains("Substrate/Store/Source/Tests/Helper.rs")),
+		"unit-test directories are outside the guard: {Errors:?}"
+	);
+	
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("Element/Air/Configuration/Source/Sample.rs")
+				&& Each.contains("hash/scan")
+		}),
+		"tokio whole-file reads are scanned: {Errors:?}"
 	);
 	
 	for Expected in [
@@ -9140,6 +9186,18 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 		&Clean,
 		"Element/Maintain/Format/Source/Rule/Markdown.rs",
 		"fn Allowlisted(Path:&Path, Expected:&[u8]) -> bool {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tBytes == Expected\n}\n",
+	);
+	
+	Write_Fixture(
+		&Clean,
+		"Substrate/Store/Source/Decoder.rs",
+		"fn Decode(Decoder:&mut impl std::io::Read) -> Vec<u8> {\n\tlet mut Buffer = Vec::new();\n\n\tDecoder.read_to_end(&mut Buffer).expect(\"read\");\n\n\tBuffer\n}\n",
+	);
+	
+	Write_Fixture(
+		&Clean,
+		"Element/Common/Configuration/Source/Clean.rs",
+		"fn Stream_It(Path:&Path) -> String {\n\tlet (SHA256, _) = Hosted::Digest::Stream::Read(Path).expect(\"read\");\n\n\tSHA256\n}\n",
 	);
 
 	let Clean_Outcome = Run(&Options::Struct {

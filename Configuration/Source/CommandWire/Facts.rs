@@ -54,7 +54,8 @@ pub struct Variant {
 pub fn Read_Input(Root:&Path, Relative:&str) -> Result<String, String> {
 	let At = Root.join(Relative);
 
-	std::fs::read_to_string(&At)
+	Hosted::Scan::File::Text(&At)
+		.map(|Text| Text.to_string())
 		.map_err(|Why| format!("{}: {Why}", At.display()))
 }
 

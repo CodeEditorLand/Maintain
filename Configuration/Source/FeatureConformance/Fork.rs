@@ -82,7 +82,7 @@ pub fn Registry_Forks(Root:&Path) -> Result<Vec<Finding>, String> {
 					continue;
 				}
 
-				let Text = std::fs::read_to_string(&Path)
+				let Text = Hosted::Scan::File::Text(&Path)
 					.map_err(|Why| format!("{}: {Why}", Path.display()))?;
 
 				let Relative = Path

@@ -18,7 +18,7 @@ pub struct Pairing {
 pub fn Fn(LandRoot:&Path) -> Result<BBTreeMap<String, Pairing>, String> {
 	let At = LandRoot.join(SourcePath);
 
-	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
+	let Text = M!((Hosted::Scan::File::Text(&At)) |> Context(At.display()))?;
 
 	let Value:toml::Value =
 		M!((toml::from_str(&Text)) |> Context(At.display()))?;

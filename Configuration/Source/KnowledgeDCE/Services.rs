@@ -65,30 +65,20 @@ fn Tree_Scope(Tree:&str) -> (PathBuf, &'static [&'static str]) {
 
 /// Recursively list files under `Directory` whose name ends with an extension.
 fn Walk_Files(Directory:&Path, Extensions:&[&str], Output:&mut Vec<PathBuf>) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&[],
+		Suffixes:Extensions,
+		Skip_Directories:&[],
+		Skip_Directory_Prefix:&[],
+		Skip_File:None,
+		Excluded:&[],
+		Root:None,
+		Max_Bytes:None,
+		Follow_Links:true,
+		Refuse_Errors:false,
 	};
 
-	let mut Paths:Vec<PathBuf> =
-		Entries.flatten().map(|Entry| Entry.path()).collect();
-
-	Paths.sort();
-
-	for Full in Paths {
-		let Ok(Meta) = std::fs::metadata(&Full) else {
-			continue;
-		};
-
-		if Meta.is_dir() {
-			Walk_Files(&Full, Extensions, Output);
-		} else if let Some(Name) =
-			Full.file_name().and_then(|Each| Each.to_str())
-		{
-			if Extensions.iter().any(|Extension| Name.ends_with(Extension)) {
-				Output.push(Full);
-			}
-		}
-	}
+	Output.extend(Hosted::Scan::Files::Fn(Directory, &Options));
 }
 
 /// A content digest of one input tree, narrowed to the files the service graph

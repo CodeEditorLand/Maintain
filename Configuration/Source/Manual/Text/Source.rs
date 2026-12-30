@@ -73,5 +73,6 @@ pub fn Fn(LandRoot:&Path) -> Result<BBTreeMap<String, String>, String> {
 }
 
 fn Read(Path:&Path) -> Result<String, String> {
-	M!((std::fs::read_to_string(Path)) |> Context(Path.display()))
+	M!((Hosted::Scan::File::Text(Path)) |> Context(Path.display()))
+		.map(|Text| Text.to_string())
 }

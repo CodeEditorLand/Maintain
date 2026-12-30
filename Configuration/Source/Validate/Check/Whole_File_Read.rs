@@ -105,23 +105,23 @@ pub const Allowed:&[(&str, &str)] = &[
 	),
 	(
 		"Element/Rest/Configuration/Source/Artifact/Inline.rs",
-		"distinguishes non-NotFound and invalid-UTF-8 destination read errors before WriteChanged",
+		"distinguishes non-NotFound and invalid-UTF-8 destination read errors before WriteChanged; text equality is only the unchanged fast path",
 	),
 	(
 		"Element/Rest/Configuration/Source/Extension/Packages/Incremental.rs",
-		"Archive_Of reads placed file bytes for Tree_Archive::Encode after digest verification",
+		"Archive_Of verifies placed files and returns canonical Tree_Archive::Encode bytes stored in the shared tree-cache record; the archive payload is contract-required",
 	),
 	(
 		"Element/Rest/Configuration/Source/Fact/Scan/Run/Source.rs",
-		"the Source row contract carries the full UTF-8 Text alongside its digest",
+		"the Source row contract carries full UTF-8 Text consumed by collectors and parsers; the index fast path skips reads when unchanged",
 	),
 	(
 		"Element/Rest/Configuration/Source/Fact/Scan/Run/With.rs",
-		"the Source row contract carries the full UTF-8 Text alongside its digest",
+		"the Source row contract carries full UTF-8 Text consumed by collectors and parsers; the index fast path skips reads when unchanged",
 	),
 	(
 		"Element/Rest/Configuration/Source/Test/Build/Cache.rs",
-		"compiled code and source-map text are cached as content; their digests derive from the same text",
+		"compiled code and source-map text are cached as content and restored on cache hits; their digests derive from the same text",
 	),
 	(
 		"Substrate/Constructive/Source/Requirement/Requirements_Test/Models/maintain_model_current.rs",
@@ -129,7 +129,7 @@ pub const Allowed:&[(&str, &str)] = &[
 	),
 	(
 		"Substrate/Hosted/Source/Cache/Object.rs",
-		"Cache::Object::Read_In returns verified object bytes by contract; a Vec<u8> return must buffer the whole object",
+		"Cache::Object::Read_In returns verified object bytes by contract; a Vec<u8> return must buffer the whole object, while Store_Path and Matches stream",
 	),
 	(
 		"Substrate/Projective/Source/File/Gate.rs",

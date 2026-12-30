@@ -3,7 +3,7 @@
 /// Read one inventory file, or an empty inventory when it is absent.
 pub(crate) fn Fn(At:&Path) -> Type<Struct> {
 	serde_json::from_str(&M!(Take_Ok(
-		std::fs::read_to_string(At),
+		Hosted::Scan::File::Text(At),
 		Text,
 		Cause,
 		{

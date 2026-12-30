@@ -90,7 +90,7 @@ pub fn Rest_Features(
 ) -> Result<Vec<String>, String> {
 	let At = LandRoot.join("Element/Rest/Cargo.toml");
 
-	let Text = std::fs::read_to_string(&At)
+	let Text = Hosted::Scan::File::Text(&At)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
 	let Value:toml::Value = toml::from_str(&Text)

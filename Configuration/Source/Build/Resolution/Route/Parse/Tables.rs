@@ -19,7 +19,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Tables> {
 	let OverlaysAt = Directory.join("Overlays.rs");
 
 	let Read = |At:&Path| -> Type<String> {
-		std::fs::read_to_string(At).map_err(|Cause| {
+		Hosted::Scan::File::Text(At)
+			.map(|Text| Text.to_string())
+			.map_err(|Cause| {
 			Enum::Refused(format!(
 				"Route record table {} unreadable: {Cause}",
 				At.display()

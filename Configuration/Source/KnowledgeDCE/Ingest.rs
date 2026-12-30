@@ -310,16 +310,14 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	let mut Env_Names:Vec<String> = Vec::new();
 
-	if let Ok(Entries) = std::fs::read_dir(&Env_Directory) {
-		for Entry in Entries.flatten() {
-			if let Some(Stem) = Entry
-				.file_name()
-				.to_string_lossy()
-				.to_string()
-				.strip_suffix(".toml")
-			{
-				Env_Names.push(Stem.to_string());
-			}
+	for Entry in Hosted::Walk::Entries::Fn(&Env_Directory) {
+		if let Some(Stem) = Entry
+			.file_name()
+			.map(|Each| Each.to_string_lossy().to_string())
+			.as_deref()
+			.and_then(|Name| Name.strip_suffix(".toml"))
+		{
+			Env_Names.push(Stem.to_string());
 		}
 	}
 

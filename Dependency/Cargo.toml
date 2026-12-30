@@ -1,0 +1,34 @@
+# Dependency - The dependency-pin, drift and toolchain leaf crate: Cargo/extension/gitlink/upstream manifest pin checks, drift and project provenance, package managers and toolchains.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Dependency - The dependency-pin, drift and toolchain leaf crate: Cargo/extension/gitlink/upstream manifest pin checks, drift and project provenance, package managers and toolchains."
+edition.workspace = true
+license.workspace = true
+name = "Dependency"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Dependency"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+ValidateModel = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }

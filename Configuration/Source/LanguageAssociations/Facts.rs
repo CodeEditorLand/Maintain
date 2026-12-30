@@ -242,7 +242,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 
 	let Supplemental_File = Root.join(Supplemental_Path);
 
-	let Supplemental_Text = std::fs::read_to_string(&Supplemental_File)
+	let Supplemental_Text = Hosted::Scan::File::Text(&Supplemental_File)
 		.map_err(|Why| {
 			format!(
 				"language-association input {} is missing or unreadable: {Why}",

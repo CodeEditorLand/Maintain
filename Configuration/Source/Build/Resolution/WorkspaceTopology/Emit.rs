@@ -242,7 +242,9 @@ pub fn Check(Root:&Path) -> Result<Vec<String>, String> {
 }
 
 fn Read(At:&Path, Label:&str) -> Result<String, String> {
-	std::fs::read_to_string(At).map_err(|Why| format!("read {Label}: {Why}"))
+	Hosted::Scan::File::Text(At)
+		.map(|Text| Text.to_string())
+		.map_err(|Why| format!("read {Label}: {Why}"))
 }
 
 fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {

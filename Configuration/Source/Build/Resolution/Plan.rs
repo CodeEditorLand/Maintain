@@ -365,7 +365,7 @@ fn Resolve_Generated(
 		.join(Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const)
 		.join(format!("{Name}.toml"));
 
-	let TOML_Text = std::fs::read_to_string(&TOML_Path).map_err(|Cause| {
+	let TOML_Text = Hosted::Scan::File::Text(&TOML_Path).map_err(|Cause| {
 		Enum::Refused(format!(
 			"build plan: read {}: {Cause}",
 			TOML_Path.display()
