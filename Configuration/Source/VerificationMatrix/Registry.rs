@@ -1112,20 +1112,126 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Validator("dto-contracts")],
 
-			Unit_Tests:&[Test(
-				VALIDATE_TESTS,
-				"dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
-			)],
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
+				),
+				Test(
+					"Element/Maintain/Codegen/Source/Contract/Tests.rs",
+					"Renderers_Are_Deterministic_And_Provenanced",
+				),
+				Test(
+					"Element/Maintain/Codegen/Source/Contract/Tests.rs",
+					"Cross_Family_References_Stay_In_The_Shared_Module",
+				),
+				Test(
+					"Element/Maintain/Codegen/Source/Contract/Tests.rs",
+					"Schema_Rejects_Non_CamelCase_And_Alias_Collision",
+				),
+				Test(
+					"Element/Maintain/Test/Codegen/DTOGenerator/Domain.rs",
+					"Fn",
+				),
+				Test(
+					"Element/Maintain/Test/Codegen/DTOGenerator/Domain.rs",
+					"SCM_And_QuickPick_Wire_Fields_Are_Derived",
+				),
+				Test(
+					"Element/Maintain/Test/Codegen/DTOGenerator/Manifest/GeneratedOutputsAreFresh.rs",
+					"Fn",
+				),
+				Test(
+					"Element/Maintain/Test/Codegen/DTOParity/Parity/GateWiresDTOParity.rs",
+					"Fn",
+				),
+				Test(
+					"Element/Maintain/Test/Codegen/DTOParity/Parity/ParityPasses.rs",
+					"Fn",
+				),
+				Test(
+					"Element/Maintain/Test/Codegen/DTOParity/Parity/ClassificationCounts.rs",
+					"Fn",
+				),
+				Test(
+					"Element/Maintain/Test/Codegen/DTOParity/Parity/MappedTargetsResolve.rs",
+					"Fn",
+				),
+				Test(
+					"Element/Maintain/Test/DTOManifest/Manifest/ClassificationManifestCoversEverySerdeSite.rs",
+					"Fn",
+				),
+				Test(
+					"Element/Maintain/Test/DTOManifest/Manifest/FamilyManifestIsWellFormed.rs",
+					"Fn",
+				),
+				Test(
+					"Element/Maintain/Test/DTOManifest/Manifest/MappedCommonTargetsExist.rs",
+					"Fn",
+				),
+			],
 
-			Vitest_Tests:&[],
+			Vitest_Tests:&[
+				Test(
+					"Element/Common/tests/CrossLanguage.test.ts",
+					"decodes canonical and legacy Output payloads and encodes canonical wire JSON",
+				),
+				Test(
+					"Element/Common/tests/CrossLanguage.test.ts",
+					"preserves compact runtime boundary errors and omission semantics",
+				),
+				Test(
+					"Element/Common/tests/CrossLanguage.test.ts",
+					"carries only the Output family and not other contract families",
+				),
+				Test(
+					"Element/Common/tests/CrossLanguage.test.ts",
+					"re-exports the same codec bindings as the split modules",
+				),
+				Test(
+					"Element/Common/tests/CrossLanguage.test.ts",
+					"round-trips arrays, tuples and referenced codecs through the shared runtime",
+				),
+				Test(
+					"Element/Common/tests/CrossLanguage.test.ts",
+					"omits optional nullable fields on both sides",
+				),
+				Test(
+					"Element/Common/tests/CrossLanguage.test.ts",
+					"round-trips AccessibilityInformation and the TreeView payload that embeds it",
+				),
+				Test(
+					"Element/Common/tests/CrossLanguage.test.ts",
+					"accepts null for required JSON fields and round-trips referenced codecs",
+				),
+				Test(
+					"Element/Sky/Test/CrossLanguageSplit.test.ts",
+					"loads only the Output DTO family module from the Sky bridge installer",
+				),
+				Test(
+					"Element/Sky/Test/CrossLanguageSplit.test.ts",
+					"re-exports the shared module and every family module from the compatibility barrel",
+				),
+			],
 
 			Packaged_Probes:&[],
 
 			Evidence:&[],
 
-			Negative_Controls:&[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
-			)],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
+				),
+				Unit_Control(
+					"Element/Maintain/Codegen/Source/Contract/Tests.rs#Schema_Rejects_Non_CamelCase_And_Alias_Collision",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Codegen/DTOGenerator/Manifest/GeneratedOutputsAreFresh.rs#Fn",
+				),
+				Vitest_Control(
+					"Element/Common/tests/CrossLanguage.test.ts#preserves compact runtime boundary errors and omission semantics",
+				),
+			],
 		},
 		Row {
 			ID:"contract.runtime-typescript",

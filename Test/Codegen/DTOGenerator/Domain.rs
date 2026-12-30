@@ -1,6 +1,7 @@
 //! # Test::Codegen::DTOGenerator::Domain: the DTO projection runs through the shared derivation machine.
 
-/// The DTO domain renders the same artifacts as the legacy renderers, stamps a
+/// The DTO domain renders the same artifacts as the legacy renderers, includes
+/// the compact codec runtime module and the compatibility barrel, stamps a
 /// canonical certificate equal to the engine certificate, round-trips its
 /// encoded output, reuses the memory memo and reports the committed tree fresh.
 #[test]
@@ -21,6 +22,24 @@ fn Fn() {
 	assert_eq!(First.Value.Items, 207);
 
 	assert_eq!(First.Value.Artifacts.len(), 74);
+
+	assert!(
+		First.Value.Artifacts.iter().any(|Each| {
+			Each.Relative.as_str()
+				== ::Codegen::Contract::Render::TypeScript_Runtime_Path
+		}),
+		"DTO artifacts include the compact codec runtime module {}",
+		::Codegen::Contract::Render::TypeScript_Runtime_Path
+	);
+
+	assert!(
+		First.Value.Artifacts.iter().any(|Each| {
+			Each.Relative.as_str()
+				== ::Codegen::Contract::Render::TypeScript_Path
+		}),
+		"DTO artifacts include the cross-language compatibility barrel {}",
+		::Codegen::Contract::Render::TypeScript_Path
+	);
 
 	assert!(First.Key.Is_Canonical());
 
