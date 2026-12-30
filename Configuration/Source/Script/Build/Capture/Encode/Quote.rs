@@ -9,5 +9,5 @@ use std::{fs, io::Read, path::Path};
 
 use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
-use ::Codegen::Product;
+use ::CodegenProduct::Product;
 use ::Runtime::Command;
