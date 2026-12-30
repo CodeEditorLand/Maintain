@@ -6,24 +6,20 @@
 pub fn Fn(Root:&Path, Triple:&str) -> Vec<u32> {
 	let Directory = Root.join("Element/SideCar").join(Triple).join("NODE");
 
-	let mut Majors:Vec<u32> = match std::fs::read_dir(&Directory) {
-		Ok(Entries) => Entries
-			.flatten()
-			.filter_map(|Entry| {
-				let Name = Entry.file_name().to_string_lossy().to_string();
+	let mut Majors:Vec<u32> = Hosted::Walk::Entries::Fn(&Directory)
+		.into_iter()
+		.filter_map(|Entry| {
+			let Name = Entry.file_name()?.to_string_lossy().to_string();
 
-				let Major = Name.parse::<u32>().ok()?;
+			let Major = Name.parse::<u32>().ok()?;
 
-				match super::Executable::Fn(Root, Triple, &Name).is_file() {
-					true => Some(Major),
+			match super::Executable::Fn(Root, Triple, &Name).is_file() {
+				true => Some(Major),
 
-					false => None,
-				}
-			})
-			.collect(),
-
-		Err(_Cause) => Vec::new(),
-	};
+				false => None,
+			}
+		})
+		.collect();
 
 	Majors.sort_unstable();
 
