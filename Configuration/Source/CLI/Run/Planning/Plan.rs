@@ -54,13 +54,13 @@ pub fn Fn(
 		|Each| ::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}")),
 	)?;
 
-	let Bytes =
-		std::fs::read(&Facts).map_err(::Generator::Runtime::Error::Enum::IO)?;
+	let (Digest_Text, _) = Hosted::Digest::Stream::Read(std::path::Path::new(&Facts))
+		.map_err(::Generator::Runtime::Error::Enum::IO)?;
 
 	let Inputs = vec![::Plan::Input::Struct {
 		ID:Facts.clone(),
 
-		Digest:Identity::Digest::Type::Fn(&Bytes).Text().to_string(),
+		Digest:Digest_Text,
 	}];
 
 	let Selection = Queue
