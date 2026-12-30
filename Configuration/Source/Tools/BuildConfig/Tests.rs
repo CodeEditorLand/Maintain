@@ -777,3 +777,44 @@ fn CacheLayoutGuardAcceptsRepositoryAndRefusesDuplicatedRootOrPolicy() {
 		.is_empty()
 	);
 }
+
+#[test]
+fn CacheLayoutGuardKeepsDocumentedExceptionsAndReportsMissingLayout() {
+	let Registry_Legacy = "fn Limits_From_Env() { let _ = Env_U64(\"LAND_REACTOR_REGISTRY_CACHE_MAX_RECORDS\"); }\n";
+
+	assert!(
+		Cache_Layout_Source_Violations(
+			"Element/Mountain/Composition/Configuration/Source/Registry/SettleRegistries/Reactor.rs",
+			Registry_Legacy,
+		)
+		.is_empty(),
+		"the documented Registry legacy env adapter must stay allowed"
+	);
+
+	let Empty = std::env::temp_dir().join(format!(
+		"land-build-config-cache-layout-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Empty);
+
+	std::fs::create_dir_all(&Empty).expect("empty fixture root");
+
+	let Violations = Cache_Layout_Violations(&Empty);
+
+	assert!(
+		Violations
+			.iter()
+			.any(|Each| Each.contains("missing cache layout marker")),
+		"missing Layout markers must be reported: {Violations:?}"
+	);
+
+	assert!(
+		Violations.iter().any(|Each| {
+			Each.contains("documented OS-temp cache-root exception drifted")
+		}),
+		"missing Derivation temp-root exception markers must be reported: {Violations:?}"
+	);
+
+	let _ = std::fs::remove_dir_all(&Empty);
+}

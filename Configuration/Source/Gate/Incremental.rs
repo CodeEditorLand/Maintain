@@ -268,11 +268,34 @@ pub fn Run_Selected_Names(
 	}
 
 	if Cached && !Root.as_os_str().is_empty() && !crate::Validate::Incremental::Bypass_Active() {
-		let _ = crate::Validate::Incremental::Prune(
+		let Known:Vec<String> = crate::Gate::Checks::All()
+			.iter()
+			.map(|Each| Each.Name.to_string())
+			.chain(
+				crate::Registry::Derivation_Gates()
+					.iter()
+					.map(|Each| Each.Name.to_string()),
+			)
+			.collect();
+
+		let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
+			let Name = Entry.Name.as_str();
+
+			if let Some((Check, _)) = Name.split_once('/') {
+				return !Known.iter().any(|Each| Each == Check);
+			}
+
+			!Known.iter().any(|Each| Each == Name)
+		};
+
+		let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+
+		let _ = crate::Validate::Incremental::Prune_With_Dead(
 			Root,
 			crate::Validate::Incremental::Stage_Gate,
 			None,
 			crate::Validate::Incremental::Maximum_Entries,
+			Some(Extra_Ref),
 		);
 
 		let _ = crate::Validate::Incremental::Prune(

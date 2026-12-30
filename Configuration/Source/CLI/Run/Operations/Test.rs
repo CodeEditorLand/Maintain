@@ -14,8 +14,9 @@
 //!   `Test::Run::Fn` path is unchanged. A non-schema, non-dry scenario run
 //!   persists process-local verification metrics through
 //!   `Performance::Metrics::Emit_Verification` after `Scenario::Command::Fn`
-//!   returns (pass or failure); a metrics write failure is printed and never
-//!   changes the scenario verdict.
+//!   returns (pass or failure) with the full default Impact closure selection
+//!   counts (`Performance::Metrics::Selection::Full_With_Impact`); a metrics
+//!   write failure is printed and never changes the scenario verdict.
 //! - `--Changed`, `--Affected`, `--Owner`, `--Generator`, `--Shard`, `--Full`,
 //!   `--Release` or `--Plan` route through `Test::Impact::Build` and
 //!   `Test::Shard::Run` (bounded parallel per-shard lanes over the selected
@@ -28,7 +29,9 @@
 //!   non-unchanged selection the test summary, shard lane bound and
 //!   process-local verification outcomes are persisted into the single
 //!   `Performance::Metrics` report through `Test::Impact::Emit_Metrics`
-//!   (`Performance::Metrics::Emit_Verification`); a metrics write failure is
+//!   (`Performance::Metrics::Emit_Verification`) with selection counts from
+//!   `Performance::Metrics::Selection::For_Request` (Select counts plus Impact
+//!   closure counts); a metrics write failure is
 //!   printed and never fails the test verdict, and a failed suite run still
 //!   persists its telemetry with a failed summary.
 //! - `Scenario_Argument` entries are `Key=Value` context overrides; an entry

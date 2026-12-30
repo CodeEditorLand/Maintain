@@ -1712,7 +1712,9 @@ pub struct Prune_Namespace_Row {
 	/// Corrupt/invalid rows or missing report objects evicted in this namespace.
 	pub Corrupt:u64,
 
-	/// Evictions refused by leases/locks or filesystem failures.
+	/// Evictions refused by leases/locks or filesystem failures. Per-namespace
+	/// rows currently leave this zero; the aggregate `Prune_Report.Failed`
+	/// remains the authoritative failure count.
 	pub Failed:u64,
 }
 

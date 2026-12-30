@@ -26,17 +26,12 @@
 //!   unrelated digest/compare in that window can be reported and a comparison
 //!   farther away can be missed.
 //! - Generated, documentation, build and cache directories are not scanned.
+//! - `read_to_end` on decoders, pipes, archive entries and bounded readers is
+//!   not treated as a whole-file read; only `std::fs::read`, `fs::read`,
+//!   `std::fs::read_to_string` and `fs::read_to_string` sites are reported.
 //! - Inline `#[cfg(test)]` modules inside production files are not excluded;
 //!   contract tests that read bytes must be documented in `Allowed` or use the
 //!   streaming owners.
-
-/// Root directories governed by the guard.
-const Governed_Roots:&[&str] = &[
-	"Substrate/Hosted/Source",
-	"Substrate/Store/Source",
-	"Element/Rest/Configuration/Source",
-	"Element/Common/Configuration/Source",
-];
 
 /// Documented contract-required whole-file reads: `(relative path, reason)`.
 pub const Allowed:&[(&str, &str)] = &[
@@ -86,11 +81,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Violations:Vec<String> = Vec::new();
 
-	for Governed in Governed_Roots {
-		let Start = Root.join(*Governed);
-
+	for Source_Root in Source_Roots(&Root) {
 		for File in Walk(
-			&Start,
+			&Source_Root,
 			&Walk_Options {
 				Extensions:Some(&[".rs"]),
 
@@ -138,10 +131,6 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				let Joined = Window.join("\n");
 
 				let mut Reasons:Vec<String> = Vec::new();
-
-				if Masked[Index].contains("read_to_end(") {
-					Reasons.push(String::from("read_to_end"));
-				}
 
 				for Marker in [
 					"Digest::Bytes::Fn",
@@ -192,7 +181,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			true,
 
-			"no whole-file reads feed hash, compare or copy paths in Hosted/Store/Rest/Common",
+					"no whole-file reads feed hash, compare or copy paths in Element/Substrate Source",
 		);
 	} else {
 		for Each in &Violations {
@@ -226,7 +215,6 @@ fn Has_Read_Call(Line:&str) -> bool {
 		"std::fs::read_to_string(",
 		"fs::read(",
 		"fs::read_to_string(",
-		"read_to_end(",
 	]
 	.iter()
 	.any(|Needle| Contains_Call(Line, Needle))
@@ -248,6 +236,94 @@ fn Contains_Call(Line:&str, Needle:&str) -> bool {
 	}
 
 	false
+}
+
+/// Every `Source` and `Configuration/Source` directory below the `Element`
+/// and `Substrate` crate subtrees of `Root`, honoring workspace excludes.
+fn Source_Roots(Root:&Path) -> Vec<PathBuf> {
+	let Excluded = Hosted::Workspace::Exclude_List(Root);
+
+	let mut Out:Vec<PathBuf> = Vec::new();
+
+	for Parent in ["Element", "Substrate"] {
+		Discover(Root, &Root.join(Parent), 0, &Excluded, &mut Out);
+	}
+
+	Out.sort();
+
+	Out.dedup();
+
+	Out
+}
+
+/// Collect source roots under one crate subtree, skipping non-source trees.
+fn Discover(
+	Root:&Path,
+
+	At:&Path,
+
+	Depth:usize,
+
+	Excluded:&[String],
+
+	Out:&mut Vec<PathBuf>,
+) {
+	if Depth > 4 || !At.is_dir() {
+		return;
+	}
+
+	let Relative = Relative_To(Root, At);
+
+	if Hosted::Workspace::Excludes(Excluded, &Relative) {
+		return;
+	}
+
+	for Candidate in ["Configuration/Source", "Source"] {
+		let Dir = At.join(Candidate);
+
+		if Dir.is_dir()
+			&& !Hosted::Workspace::Excludes(
+				Excluded,
+				&Relative_To(Root, &Dir),
+			)
+		{
+			Out.push(Dir);
+		}
+	}
+
+	let Ok(Entries) = std::fs::read_dir(At) else {
+		return;
+	};
+
+	let mut Children:Vec<PathBuf> = Entries
+		.flatten()
+		.map(|Each| Each.path())
+		.filter(|Each| Each.is_dir())
+		.collect();
+
+	Children.sort();
+
+	for Child in Children {
+		let Some(Name) = Child.file_name().and_then(|Each| Each.to_str()) else {
+			continue;
+		};
+
+		if Ignore_Directories.contains(&Name)
+			|| matches!(
+				Name,
+				"Configuration"
+					| "Source"
+					| "Documentation"
+					| "Test"
+					| "tests"
+					| "Tests"
+			)
+		{
+			continue;
+		}
+
+		Discover(Root, &Child, Depth + 1, Excluded, Out);
+	}
 }
 
 /// Variable names bound to the read call on its line or first match arms.

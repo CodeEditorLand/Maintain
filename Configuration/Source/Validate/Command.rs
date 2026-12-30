@@ -23,10 +23,11 @@
 //!   (`Options.No_Cache`) and ignore every impact-selection flag so the run
 //!   never narrows; an explicit `--Only` still selects names. `--Release` also
 //!   runs the uncached `Documentation::Run::Verify` after the validators pass.
-//! - Reports: `--JSON` adds the `selection`, `impact`, `outcomes`, `savings` and `full`
-//!   keys through `Validate::Report::Print_With_Extras`; `--JSONL` prints the
-//!   report's canonical JSON lines plus the shared outcomes JSONL and one
-//!   savings line; `--Outcomes` prints the shared verification outcomes and a
+//! - Reports: `--JSON` adds the `selection`, `impact`, `outcomes`, `savings`,
+//!   `verification_prune` and `full` keys through
+//!   `Validate::Report::Print_With_Extras`; `--JSONL` prints the report's
+//!   canonical JSON lines plus the shared outcomes JSONL, one savings line and
+//!   one verification-prune line; `--Outcomes` prints the shared verification outcomes and a
 //!   selection/cache savings summary in text mode. Plain text output is
 //!   unchanged when the new flags are omitted.
 //! - Without any selection flag the handler is exactly the previous full

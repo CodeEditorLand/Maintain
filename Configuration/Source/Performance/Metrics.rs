@@ -19,8 +19,9 @@
 //!   `Performance::Metrics::Documentation` process-local collector: Template
 //!   index/card, Manual tree/page/icon and CoverageMatrix `--Fix` cache
 //!   hit/miss/why/reused pages/cards), `Selection` (counts from
-//!   `Validate::Select::Plan` through `Selection::From_Plan`, plus optional
-//!   `Impact_Selection` closure counts through `Selection::With_Closure`), `Test`
+//!   `Validate::Select::Plan` through `Selection::From_Plan`/`For_Plan`/
+//!   `For_Request`/`Full_With_Impact`, plus optional `Impact_Selection`
+//!   closure counts through `Selection::With_Closure`), `Test`
 //!   (`Test_Selection` from `Test::Impact::Plan`/`Summary`: selection vs
 //!   executed/cached/failed, Full/Release flags, negative controls) and
 //!   `Outcomes` (`Validate::Incremental::Outcomes` shared verification ledger

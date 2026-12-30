@@ -97,12 +97,14 @@ pub fn Prune(
 		Removed_Suite_Path(Root, &Entry.Name)
 	};
 
+	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+
 	crate::Validate::Incremental::Prune_With_Dead(
 		Root,
 		Stage,
 		Keep,
 		Max_Entries,
-		Some(&Dead),
+		Some(Dead_Ref),
 	)
 }
 
