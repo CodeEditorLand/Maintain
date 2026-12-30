@@ -5,12 +5,12 @@
 //! - `Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: walk the Mountain handler
 //!   tree, read every handler export (`pub async fn handle_*`, and the ARRT
 //!   `pub [async] fn Fn` / `Route` exports outside the helper skip table)
-//!   through `DeriveChannel::Handler::Extract::Read::Join::Fn`, sort the rows by wire
+//!   through `DeriveHandler::Handler::Extract::Read::Join::Fn`, sort the rows by wire
 //!   name and render the typed Rust `HandlerRegistry.rs` table.
-//! - `MUST` derive the rows from `DeriveChannel::Handler::Extract::Read::Join::Fn`,
+//! - `MUST` derive the rows from `DeriveHandler::Handler::Extract::Read::Join::Fn`,
 //!   never from a regex over the file text (mechanism: the one extract call).
 //! - `MUST` fail on an ARRT module whose wire has no unique vocabulary/channel
-//!   match and no `DeriveChannel::Handler::Override` row (mechanism: the one
+//!   match and no `DeriveHandler::Handler::Override` row (mechanism: the one
 //!   `Extract::Join::Fn` call).
 //! - `MUST` sort by `WireName` so the output is independent of walk order
 //!   (mechanism: `sort_by`).
@@ -22,7 +22,7 @@
 //!
 //! - The ARRT wire name resolves through `Store::Foundation::Vocabulary::IPC`
 //!   and `Common::IPC::Channel` by normalised module name; a module with no
-//!   unique match MUST have an explicit `DeriveChannel::Handler::Override` row, and a
+//!   unique match MUST have an explicit `DeriveHandler::Handler::Override` row, and a
 //!   module with neither fails generation instead of keeping a path-derived
 //!   wire.
 //! - Does not verify the router dispatches a derived wire name.
@@ -37,7 +37,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	let Paths = ::Runtime::Walk::Source::Fn(&Directory);
 
-	let Wires = ::DeriveChannel::Handler::Extract::Record::WireTable::Fn(
+	let Wires = ::DeriveHandler::Handler::Extract::Record::WireTable::Fn(
 		&super::super::super::Read::Fn(
 			&LandRoot.join(super::Constants::Vocabulary::Const),
 		)?,
@@ -58,7 +58,7 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 				return Ok(Vec::new());
 			}
 
-			::DeriveChannel::Handler::Extract::Read::Join::Fn(
+			::DeriveHandler::Handler::Extract::Read::Join::Fn(
 				&super::super::super::Read::Fn(At)?,
 				&::Spatial::Path::Relative_Or::Fn(LandRoot, At),
 				&Wires,
@@ -79,5 +79,5 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 use std::path::{Path, PathBuf};
 
-use ::DeriveChannel::Handler::Project::Handler as Record;
+use ::DeriveHandler::Handler::Project::Handler as Record;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

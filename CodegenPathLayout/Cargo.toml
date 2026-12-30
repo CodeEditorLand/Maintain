@@ -1,0 +1,30 @@
+# CodegenPathLayout - the path-layout generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenPathLayout - the path-layout generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenPathLayout"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenPathLayout"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Generator = { workspace = true }
+
+# --- External crates ---

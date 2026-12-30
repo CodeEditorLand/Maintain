@@ -37,6 +37,18 @@
 //!   and verify aggregate index links plus every per-Element publish manifest
 //!   across all trees for full-scope `Verify` (mechanism:
 //!   `Render::Crate::Shared_Complete` and `Publish::Cross`).
+//! - `MUST` emit GC/repair/cross verification stage records folded into the
+//!   shared `Performance::Metrics` Documentation row and budget rows, and report
+//!   cross failures per tree in `Verify` output (mechanism: `Render::Gc`,
+//!   `Publish::Repair`, `Publish::Cross` and `Run::Verify_Cross`).
+//! - `MUST` validate every published host/base URL through `Publish::Host::Validate`
+//!   (`rust.documentation.editor.land` and per-Element
+//!   `rust.documentation.<lowercase>.editor.land`), require the `_headers`
+//!   cache-control policy (`public, max-age=0, must-revalidate` for HTML and
+//!   `public, max-age=31536000, immutable` for `/static.files/*` and
+//!   `/search.index/*`) in every manifest and verification, and never hand-edit
+//!   generated rustdoc (mechanism: `Publish::Cache_Policy`, `Publish::Manifest`,
+//!   `Publish::Verify`).
 //! - `MUST` select full uncached verification for `--Full`/`--Release` (CLI
 //!   `Documentation` or `Run::Verify`) and emit one
 //!   `Maintain.Documentation.Verify.<tree>` stage record per tree with cache

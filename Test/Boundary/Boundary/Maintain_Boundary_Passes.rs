@@ -33,6 +33,16 @@ fn Fn() {
 	);
 
 	assert!(
+		Manifest.contains("Boundary = { workspace = true }"),
+		"the active Boundary leaf dependency must stay declared"
+	);
+
+	assert!(
+		Manifest.contains("StateAuthority = { workspace = true }"),
+		"the active StateAuthority leaf dependency must stay declared"
+	);
+
+	assert!(
 		Boundary::Manifest::Deps_Of::Fn(&Manifest).is_empty(),
 		"Maintain manifest must declare no forbidden dependency"
 	);

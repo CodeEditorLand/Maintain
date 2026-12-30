@@ -75,6 +75,8 @@ pub fn Fn(
 				))
 			},
 		)?;
+
+		let _ = Hosted::Scan::Cache::Invalidate_Any(Out);
 	}
 
 	if JSON {

@@ -846,26 +846,6 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 		let _ = write!(Feature_Object, "\t{}: {}", Each, R(Each));
 	}
 
-	let mut Feature_List = String::new();
-
-	for (Index, Each) in Feature_IDs.iter().enumerate() {
-		if Index > 0 {
-			Feature_List.push_str(",\n");
-		}
-
-		let _ = write!(Feature_List, "\t{}", R(Each));
-	}
-
-	let mut Profile_Names = String::new();
-
-	for (Index, Each) in Core.Profiles.iter().enumerate() {
-		if Index > 0 {
-			Profile_Names.push_str(",\n");
-		}
-
-		let _ = write!(Profile_Names, "\t{}", R(&Each.Profile));
-	}
-
 	let mut Cargo_Feature_Values:Vec<Vec<String>> = Vec::new();
 
 	let mut Cargo_Feature_Index:BBTreeMap<String, usize> = BBTreeMap::new();
@@ -1092,8 +1072,6 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 			("FEATURE_COUNT", Feature_Count.as_str()),
 			("CAPABILITY_COUNT", Capability_Count.as_str()),
 			("FEATURE_NAME_OBJECT", Feature_Object.as_str()),
-			("FEATURE_NAMES", Feature_List.as_str()),
-			("PROFILE_NAMES", Profile_Names.as_str()),
 			("PROFILE_FLAVOR", Profile_Flavor.as_str()),
 			("PROFILE_REACTOR", Profile_Reactor.as_str()),
 			("PROFILE_BASE", Profile_Base.as_str()),

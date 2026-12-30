@@ -44,6 +44,22 @@ fn Fn() {
 		"Repository",
 		"Runtime",
 		"Scenario",
+		"Boundary",
+		"Container",
+		"DecisionPolicy",
+		"Fixture",
+		"Manifest",
+		"Mine",
+		"Plan",
+		"Receipt",
+		"Reconcile",
+		"Resolve",
+		"Serve",
+		"StateAuthority",
+		"Transfer",
+		"Verify",
+		"Viewer",
+		"Watch",
 	];
 
 	let Root_Manifest = std::fs::read_to_string(Root.join("Cargo.toml"))
@@ -184,6 +200,13 @@ fn Fn() {
 		("CodegenOutput", "syn ="),
 		("CodegenOutput", "quote ="),
 		("CodegenGenerator", "chrono ="),
+		("Boundary", "toml ="),
+		("Fixture", "Syntactic ="),
+		("Manifest", "Generator ="),
+		("StateAuthority", "CodegenServices ="),
+		("Transfer", "prun ="),
+		("Viewer", "topcoat ="),
+		("Watch", "Rest ="),
 	] {
 		let Manifest =
 			std::fs::read_to_string(Maintain.join(Leaf).join("Cargo.toml"))

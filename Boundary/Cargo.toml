@@ -26,6 +26,7 @@ path = "Source/Library.rs"
 # --- Workspace crates ---
 Common = { workspace = true }
 Hosted = { workspace = true }
+Lexeme = { workspace = true }
 
 # --- External crates ---
 serde_json = { workspace = true }

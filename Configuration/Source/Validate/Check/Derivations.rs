@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - Reads `Element/Maintain/Configuration/Validate/Derivations.json` (Schema
-//!   1), the structured registry of derivations this harness consumes. Nothing
-//!   in this file hardcodes a fact-table, certificate or matrix path.
+//!   1), the fact-source and profile-matrix configuration this harness
+//!   consumes; the derivation catalog itself is the typed
+//!   `crate::Derivation::Catalog` owner. Nothing in this file hardcodes a
+//!   fact-table, certificate or matrix path.
 //! - Facts: parses `Facts.Generator` with `syn` to derive the fact-table names
 //!   emitted by Rest's `FactTable/Tree.rs` (`Table!("<name>", …)` macro
 //!   invocations), then requires `<Facts.Directory>/<name>.json` to exist and

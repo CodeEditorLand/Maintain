@@ -8,13 +8,16 @@
 //!   current tree (`Publish::Verify::Fn` with the recorded `Expected`), requires
 //!   the aggregate tree and proves its recorded manifest links every covered
 //!   Element host (`Publish::Host::Fn`) and that each Element manifest's host
-//!   mapping is current; reports every failing tree instead of stopping at the
-//!   first. When the root carries authored Element and GitHub documentation,
+//!   mapping is current (through `Publish::Verify::Fn` and `Publish::Host::Validate`);
+//!   reports every failing tree once instead of stopping at the first. When the
+//!   root carries authored Element and GitHub documentation,
 //!   also runs `Template::Docs::Verify::Fn` and records its failure as `docs`.
 //! - Emits `Maintain.Documentation.Publish.Cross` stage records for
 //!   `Performance::Metrics`: one successful record when every tree verified
-//!   (`Publish_Verified`), or one failed record per failure row
-//!   (`Publish_Failures`), with the verified/failure digest as output.
+//!   (`Publish_Verified`), or one failed record per non-docs failure row
+//!   (`Publish_Failures`); authored docs verification emits its own
+//!   `Maintain.Documentation.Publish.Docs` record, so the `docs` failure is
+//!   counted once through that record rather than duplicated here.
 //!
 //! ## Limits
 //!
@@ -59,13 +62,9 @@ pub fn Fn(LandRoot:&Path) -> Type<Outcome> {
 
 		let mut Aggregate_Seen = false;
 
-		let mut Elements:Vec<&crate::Documentation::Scope::Struct> = Vec::new();
-
 		for Target in &All {
 			if Target.Name == crate::Documentation::Render::Aggregate::Const {
 				Aggregate_Seen = true;
-			} else {
-				Elements.push(Target);
 			}
 
 			let Expected = super::Cache::Expected(LandRoot, &Target.Name);
@@ -95,27 +94,6 @@ pub fn Fn(LandRoot:&Path) -> Type<Outcome> {
 
 				Cause:String::from("aggregate tree missing"),
 			});
-		} else if let Some(Aggregate) = All
-			.iter()
-			.find(|Each| Each.Name == crate::Documentation::Render::Aggregate::Const)
-		{
-			if let Some(Expected) = super::Cache::Expected(LandRoot, &Aggregate.Name) {
-				for Element in &Elements {
-					let URL = super::Host::Fn(&Element.Name);
-
-					if !Expected
-						.Links
-						.iter()
-						.any(|Link| Link.Name == Element.Name && Link.URL == URL)
-					{
-						Out.Failures.push(Failure {
-							Tree:Aggregate.Name.clone(),
-
-							Cause:format!("aggregate manifest missing link: {}", Element.Name),
-						});
-					}
-				}
-			}
 		}
 
 		if LandRoot.join("Element").is_dir()
@@ -155,6 +133,12 @@ pub fn Fn(LandRoot:&Path) -> Type<Outcome> {
 			);
 		} else {
 			for Each in &Out.Failures {
+				// Template::Docs::Verify emits its own Publish.Docs record, so the
+				// docs failure is counted once through that record.
+				if Each.Tree == "docs" {
+					continue;
+				}
+
 				let Material = format!("{}: {}", Each.Tree, Each.Cause);
 
 				let Digest = Hosted::Digest::Bytes::Fn(Material.as_bytes());

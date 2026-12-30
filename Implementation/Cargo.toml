@@ -27,7 +27,7 @@ path = "Source/Library.rs"
 # The store layout constant and the typed Rest fact readers the ledger reads.
 Common = { workspace = true }
 # The typed Channel, Reverse, DTO, Transport and Implementation::Path owners the ledger projects.
-DeriveChannel = { workspace = true }
+DeriveSkyChannel = { workspace = true }
 DeriveDTO = { workspace = true }
 DeriveReverse = { workspace = true }
 DeriveTransport = { workspace = true }

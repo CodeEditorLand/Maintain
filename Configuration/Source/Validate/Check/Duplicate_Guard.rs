@@ -12,10 +12,13 @@
 //!   helpers whose body calls `fs::write` instead of
 //!   `TestSupport::Scratch::Write::Fn`.
 //! - Reports `no-duplicate-test-guards` for those redefinitions and
-//!   `no-ad-hoc-test-scratch-roots` for `std::env::temp_dir` use in the six
-//!   shared-fixture Test trees (`Element/Maintain/Test`, `Element/Rest/Test`,
-//!   `Element/Common/Test`, `Substrate/Hosted/Test`, `Substrate/Store/Test`,
-//!   `Substrate/TestSupport/Test`).
+//!   `no-ad-hoc-test-scratch-roots` for `std::env::temp_dir` use in the governed
+//!   shared-fixture Test trees: `Element/Maintain/Test`, `Element/Rest/Test`,
+//!   `Element/Common/Test`, `Element/Exchange/Test`, `Element/Vine/Test`,
+//!   `Element/Water/Test`, `Element/Cache/Test`, `Element/Mountain/Test`,
+//!   `Substrate/Hosted/Test`, `Substrate/Store/Test`,
+//!   `Substrate/Eliminate/Test`, `Substrate/Constructive/Test`,
+//!   `Substrate/Connective/Test`, `Substrate/TestSupport/Test`.
 //! - Shared TestSupport owners are the fix: `TestSupport::{Environment, Serial}`,
 //!   `TestSupport::Scratch::{Dir, File, Clean, Temp, Write}` and (with the
 //!   optional Hosted feature) `TestSupport::Stage::Capture`.
@@ -213,14 +216,22 @@ fn Is_Write_Helper(Line:&str, Lines:&[&str], Index:usize) -> bool {
 	Body.contains("fs::write(") && !Body.contains("TestSupport::Scratch::Write::Fn")
 }
 
-/// Whether `Relative` belongs to one of the six shared-fixture Test trees.
+/// Whether `Relative` belongs to one of the governed shared-fixture Test trees.
 fn Governed_Tree(Relative:&str) -> bool {
 	[
 		"Element/Maintain/Test/",
 		"Element/Rest/Test/",
 		"Element/Common/Test/",
+		"Element/Exchange/Test/",
+		"Element/Vine/Test/",
+		"Element/Water/Test/",
+		"Element/Cache/Test/",
+		"Element/Mountain/Test/",
 		"Substrate/Hosted/Test/",
 		"Substrate/Store/Test/",
+		"Substrate/Eliminate/Test/",
+		"Substrate/Constructive/Test/",
+		"Substrate/Connective/Test/",
 		"Substrate/TestSupport/Test/",
 	]
 	.iter()

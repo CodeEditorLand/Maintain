@@ -37,6 +37,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[macro_use]
+pub mod Lexeme;
+
 pub mod Bare;
 
 pub mod Cargo;

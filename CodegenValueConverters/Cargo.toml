@@ -1,0 +1,35 @@
+# CodegenValueConverters - the value-converter generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenValueConverters - the value-converter generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenValueConverters"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenValueConverters"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+CodegenOutput = { workspace = true }
+Common = { workspace = true }
+DeriveDTO = { workspace = true }
+Generator = { workspace = true }
+Runtime = { workspace = true }
+Syntactic = { workspace = true }
+
+# --- External crates ---
+serde_json = { workspace = true }

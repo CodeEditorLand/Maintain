@@ -27,8 +27,12 @@
 //!   and instead own a complete-digest outcome cache inside their check owner
 //!   (`TemplateCheck`, `ProfileMatrixCheck`, `VerificationMatrixCheck` use
 //!   `Gate::Complete_Inputs::Digest` over every read plus the shared
-//!   `Validate::Incremental`/`Hosted::Stage::Cache` ledger); selection still
-//!   narrows them by their `Inputs`.
+//!   `Validate::Incremental`/`Hosted::Stage::Cache` ledger). `ShardProvenanceCheck`
+//!   also stays `Cache: false`: it verifies the whole store through
+//!   `Provenance::Shard::All_Problems` and its per-shard pass outcomes are
+//!   recorded in the shared `Validate::Incremental` ledger by
+//!   `Provenance::Shard::Verify`; selection still narrows every row by its
+//!   `Inputs`.
 //! - `MUST NOT` weaken a check: every row calls the same existing owner
 //!   (`Gate::Check::*`, `Gate::Generation::Check::*`,
 //!   `VerificationMatrix::Gate`) with the same name and result as the former
@@ -46,7 +50,11 @@
 //!   bodies cache the pass outcome with a complete `Hosted::Scan` stamp-cached
 //!   input digest and never cache failures, and full/release runs bypass the
 //!   outcome cache through `LAND_GATE_OUTCOME_RECHECK` or
-//!   `LAND_REACTOR_BUILD=0`.
+//!   `LAND_REACTOR_BUILD=0`. `ShardProvenanceCheck` reads the whole
+//!   `Target/Knowledge.redb` through `Provenance::Shard::All_Problems`; its
+//!   per-shard pass outcomes are recorded in the shared `Validate::Incremental`
+//!   ledger (`Maintain.Provenance.Shard`) and failed shards are never
+//!   recorded.
 //! - Derivation gates are not rows here; `Registry::Derivation_Gates` owns them
 //!   and `Gate::Incremental` runs them after these rows in registry order.
 
@@ -565,6 +573,41 @@ fn Run_Verification_Matrix(Root:&std::path::Path) -> Result<(), String> {
 	}
 
 	Result
+}
+
+fn Run_Shard_Provenance_Check(Root:&std::path::Path) -> Result<(), String> {
+	let Problems = crate::Provenance::Shard::All_Problems(Root, true)
+		.map_err(|Why| format!("shard provenance: {Why}"))?;
+
+	if Problems.is_empty() {
+		return Ok(());
+	}
+
+	let Shown:Vec<String> = Problems
+		.iter()
+		.take(8)
+		.map(|Each| {
+			let Shard = match Each.Shard.is_empty() {
+				true => "Partition",
+
+				false => Each.Shard.as_str(),
+			};
+
+			let Family = match Each.Family.is_empty() {
+				true => String::new(),
+
+				false => format!("#{}", Each.Family),
+			};
+
+			format!("{Shard}{Family}: {}", Each.Reason)
+		})
+		.collect();
+
+	Err(format!(
+		"shard provenance: {} problem(s): {}",
+		Problems.len(),
+		Shown.join("; ")
+	))
 }
 
 /// Every bounded `Gate::Fn` check in execution order.
@@ -1462,6 +1505,27 @@ pub fn All() -> &'static [Check] {
 			Cache:false,
 
 			Run:Run_Verification_Matrix,
+		},
+		Check {
+			Name:"ShardProvenanceCheck",
+
+			Description:"Per-shard Store::Shard Merkle roots, manifests and digests verify clean",
+
+			Needs_Root:true,
+
+			Inputs:inputs!(
+				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+				"Element/Maintain/Configuration/Source/Provenance/Shard.rs",
+				"Element/Maintain/Configuration/Source/Provenance.rs",
+				"Substrate/Store/Source/Shard",
+				"Substrate/Store/Source/Shard.rs",
+				"Substrate/Store/Source/Foundation/Family",
+				"Substrate/Store/Source/Foundation/Family.rs",
+			),
+
+			Cache:false,
+
+			Run:Run_Shard_Provenance_Check,
 		},
 	];
 

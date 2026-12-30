@@ -1,0 +1,466 @@
+//! # Validate::Check::Whole_File_Read: whole-file reads must not feed pure hash, compare or copy paths
+//!
+//! ## Contract
+//!
+//! - Scans every first-party `.rs` file under `Substrate/Hosted/Source`,
+//!   `Substrate/Store/Source`, `Element/Rest/Configuration/Source` and
+//!   `Element/Common/Configuration/Source`, skipping unit-test files
+//!   (`Tests.rs`, `tests.rs`, `_Test.rs`, `/Tests/`).
+//! - Reports `no-whole-file-hash-compare-reads` for a whole-file read
+//!   (`std::fs::read`, `fs::read`, `std::fs::read_to_string`,
+//!   `fs::read_to_string`, `read_to_end`) whose statement window also feeds:
+//!   a digest or token scan (`Digest::Bytes::Fn`, `Hash::Digest(`,
+//!   `Hash_Bytes::Fn`, `Rest_Cache::Digest(`, `.windows(`, `File::Same::Fn`), a
+//!   comparison of the read-bound variable (`==`/`!=`), or a byte copy
+//!   (`WriteChangedBytes::Fn`, `WriteAtomicBytes::Fn`, `CopyChanged::Fn`).
+//! - `read_to_end(` is always reported: it has no streaming purpose here.
+//! - `Allowed` lists the documented contract-required bytes/text APIs that
+//!   legitimately read a whole file; every other hit must move to
+//!   `Hosted::Digest::Stream::{Read, Read_Into, Writer}`, `Hosted::File::Same`,
+//!   `Hosted::File::CopyChanged` or `Hosted::File::WriteChanged`.
+//!
+//! ## Limits
+//!
+//! - Heuristic line-window scan of masked code (string/char literals and line
+//!   comments removed); it looks 16 lines past the read call, so an
+//!   unrelated digest/compare in that window can be reported and a comparison
+//!   farther away can be missed.
+//! - Generated, documentation, build and cache directories are not scanned.
+//! - Inline `#[cfg(test)]` modules inside production files are not excluded;
+//!   contract tests that read bytes must be documented in `Allowed` or use the
+//!   streaming owners.
+
+/// Root directories governed by the guard.
+const Governed_Roots:&[&str] = &[
+	"Substrate/Hosted/Source",
+	"Substrate/Store/Source",
+	"Element/Rest/Configuration/Source",
+	"Element/Common/Configuration/Source",
+];
+
+/// Documented contract-required whole-file reads: `(relative path, reason)`.
+pub const Allowed:&[(&str, &str)] = &[
+	(
+		"Substrate/Hosted/Source/Cache/Object.rs",
+		"Cache::Object::Read_In returns verified object bytes by contract; a Vec<u8> return must buffer the whole object",
+	),
+	(
+		"Element/Rest/Configuration/Source/Artifact/Inline.rs",
+		"distinguishes non-NotFound and invalid-UTF-8 destination read errors before WriteChanged",
+	),
+	(
+		"Element/Rest/Configuration/Source/Extension/Packages/Incremental.rs",
+		"Archive_Of reads placed file bytes for Tree_Archive::Encode after digest verification",
+	),
+	(
+		"Element/Rest/Configuration/Source/Fact/Scan/Run/Source.rs",
+		"the Source row contract carries the full UTF-8 Text alongside its digest",
+	),
+	(
+		"Element/Rest/Configuration/Source/Fact/Scan/Run/With.rs",
+		"the Source row contract carries the full UTF-8 Text alongside its digest",
+	),
+	(
+		"Element/Rest/Configuration/Source/Test/Build/Cache.rs",
+		"compiled code and source-map text are cached as content; their digests derive from the same text",
+	),
+];
+
+/// Directory names never scanned.
+const Ignore_Directories:&[&str] = &[
+	"node_modules",
+	"Target",
+	"target",
+	".git",
+	"dist",
+	"Generated",
+	"Documentation",
+	"coverage",
+];
+
+/// Report whole-file reads that feed pure hash, compare or copy paths.
+pub fn Run(Options:&Options::Struct) -> Report::Report {
+	let Root = Options.Root_Path();
+
+	let mut Out = Report::Report::New("whole-file-read");
+
+	let mut Violations:Vec<String> = Vec::new();
+
+	for Governed in Governed_Roots {
+		let Start = Root.join(*Governed);
+
+		for File in Walk(
+			&Start,
+			&Walk_Options {
+				Extensions:Some(&[".rs"]),
+
+				Ignore_Directories,
+
+				Ignore_File:None,
+
+				Max_Bytes:None,
+			},
+		) {
+			let Relative = Relative_To(&Root, &File);
+
+			if Is_Unit_Test(&Relative) {
+				continue;
+			}
+
+			if Allowed.iter().any(|(Path, _)| *Path == Relative.as_str()) {
+				continue;
+			}
+
+			let Text = match Read_Text(&File) {
+				Ok(Text) => Text,
+
+				Err(Why) => {
+					Out.Check("readable", false, &Why);
+
+					continue;
+				},
+			};
+
+			let Raw:Vec<&str> = Text.lines().collect();
+
+			let Masked:Vec<String> =
+				Raw.iter().map(|Each| Mask(Each)).collect();
+
+			for Index in 0..Masked.len() {
+				if !Has_Read_Call(&Masked[Index]) {
+					continue;
+				}
+
+				let End = (Index + 16).min(Masked.len());
+
+				let Window = &Masked[Index..End];
+
+				let Joined = Window.join("\n");
+
+				let mut Reasons:Vec<String> = Vec::new();
+
+				if Masked[Index].contains("read_to_end(") {
+					Reasons.push(String::from("read_to_end"));
+				}
+
+				for Marker in [
+					"Digest::Bytes::Fn",
+					"Hash::Digest(",
+					"Hash_Bytes::Fn",
+					"Rest_Cache::Digest(",
+					".windows(",
+					"File::Same::Fn",
+				] {
+					if Joined.contains(Marker) {
+						Reasons.push(String::from("hash/scan"));
+
+						break;
+					}
+				}
+
+				for Variable in Bound_Variables(&Masked, Index, Window) {
+					if Window.iter().any(|Line| Compares(Line, &Variable)) {
+						Reasons.push(format!("compare:{Variable}"));
+					}
+
+					if Window.iter().any(|Line| Copies(Line, &Variable)) {
+						Reasons.push(format!("copy:{Variable}"));
+					}
+				}
+
+				Reasons.sort();
+
+				Reasons.dedup();
+
+				if !Reasons.is_empty() {
+					Violations.push(format!(
+						"{Relative}:{}: [{}] {}",
+						Index + 1,
+						Reasons.join(","),
+						Raw[Index].trim()
+					));
+				}
+			}
+		}
+	}
+
+	Violations.sort();
+
+	if Violations.is_empty() {
+		Out.Check(
+			"no-whole-file-hash-compare-reads",
+
+			true,
+
+			"no whole-file reads feed hash, compare or copy paths in Hosted/Store/Rest/Common",
+		);
+	} else {
+		for Each in &Violations {
+			Out.Check(
+				"no-whole-file-hash-compare-reads",
+
+				false,
+
+				&format!(
+					"{Each}: use Hosted::Digest::Stream::Read / Hosted::File::Same / CopyChanged / WriteChanged, or document the contract-required API in Whole_File_Read::Allowed"
+				),
+			);
+		}
+	}
+
+	Out
+}
+
+/// Whether `Relative` is a unit-test file outside the guard.
+fn Is_Unit_Test(Relative:&str) -> bool {
+	Relative.contains("/Tests/")
+		|| Relative.ends_with("/Tests.rs")
+		|| Relative.ends_with("/tests.rs")
+		|| Relative.ends_with("_Test.rs")
+}
+
+/// Whether one masked code line contains a whole-file read call.
+fn Has_Read_Call(Line:&str) -> bool {
+	[
+		"std::fs::read(",
+		"std::fs::read_to_string(",
+		"fs::read(",
+		"fs::read_to_string(",
+		"read_to_end(",
+	]
+	.iter()
+	.any(|Needle| Contains_Call(Line, Needle))
+}
+
+/// Whether `Line` contains `Needle` not preceded by an identifier character
+/// (so `fs::read(` does not match inside another path).
+fn Contains_Call(Line:&str, Needle:&str) -> bool {
+	let mut Rest = Line;
+
+	while let Some(At) = Rest.find(Needle) {
+		let Before = Rest[..At].chars().next_back();
+
+		if !Before.is_some_and(|Each| Each.is_alphanumeric() || Each == '_') {
+			return true;
+		}
+
+		Rest = &Rest[At + 1..];
+	}
+
+	false
+}
+
+/// Variable names bound to the read call on its line or first match arms.
+fn Bound_Variables(Masked:&[String], Index:usize, Window:&[String]) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	for Prefix in ["let ", "if let "] {
+		if let Some(At) = Masked[Index].find(Prefix) {
+			let mut Rest = &Masked[Index][At + Prefix.len()..];
+
+			Rest = Rest.trim_start();
+
+			Rest = Rest.strip_prefix("mut ").unwrap_or(Rest);
+
+			for Wrapper in ["Ok(", "Some("] {
+				Rest = Rest.strip_prefix(Wrapper).unwrap_or(Rest);
+			}
+
+			let Name:String = Rest
+				.chars()
+				.take_while(|Each| Each.is_alphanumeric() || *Each == '_')
+				.collect();
+
+			if !Name.is_empty() {
+				Out.push(Name);
+			}
+		}
+	}
+
+	for Line in Window.iter().take(4) {
+		for Wrapper in ["Ok(", "Some("] {
+			let mut Rest = Line.as_str();
+
+			while let Some(At) = Rest.find(Wrapper) {
+				let Tail = &Rest[At + Wrapper.len()..];
+
+				let Name:String = Tail
+					.chars()
+					.take_while(|Each| Each.is_alphanumeric() || *Each == '_')
+					.collect();
+
+				if !Name.is_empty() {
+					Out.push(Name);
+				}
+
+				Rest = Tail;
+			}
+		}
+	}
+
+	Out.sort();
+
+	Out.dedup();
+
+	Out
+}
+
+/// Whether `Line` compares `Variable` with `==` or `!=`.
+fn Compares(Line:&str, Variable:&str) -> bool {
+	let mut Rest = Line;
+
+	while let Some(At) = Rest.find(Variable) {
+		let Before = Rest[..At].chars().next_back();
+
+		let After = &Rest[At + Variable.len()..];
+
+		let After_Char = After.chars().next();
+
+		if !Before.is_some_and(|Each| Each.is_alphanumeric() || Each == '_')
+			&& !After_Char
+				.is_some_and(|Each| Each.is_alphanumeric() || Each == '_')
+		{
+			let Before = Rest[..At].trim_end();
+
+			let After = After.trim_start();
+
+			let After = After
+				.strip_prefix(".as_deref()")
+				.unwrap_or(After)
+				.trim_start();
+
+			if After.starts_with("==")
+				|| After.starts_with("!=")
+				|| Before.ends_with("==")
+				|| Before.ends_with("!=")
+			{
+				return true;
+			}
+		}
+
+		Rest = &Rest[At + 1..];
+	}
+
+	false
+}
+
+/// Whether `Line` passes `Variable` to a whole-byte write/copy owner.
+fn Copies(Line:&str, Variable:&str) -> bool {
+	let Mentions = [
+		"WriteChangedBytes::Fn",
+		"WriteAtomicBytes::Fn",
+		"CopyChanged::Fn",
+	]
+	.iter()
+		.any(|Marker| Line.contains(*Marker));
+
+	if !Mentions {
+		return false;
+	}
+
+	let mut Rest = Line;
+
+	while let Some(At) = Rest.find(Variable) {
+		let Before = Rest[..At].chars().next_back();
+
+		let After = &Rest[At + Variable.len()..];
+
+		let After_Char = After.chars().next();
+
+		if !Before.is_some_and(|Each| Each.is_alphanumeric() || Each == '_')
+			&& !After_Char
+				.is_some_and(|Each| Each.is_alphanumeric() || Each == '_')
+		{
+			return true;
+		}
+
+		Rest = &Rest[At + 1..];
+	}
+
+	false
+}
+
+/// Mask string/char literals and line comments so patterns match code only.
+fn Mask(Line:&str) -> String {
+	let mut Out = String::new();
+
+	let Chars:Vec<char> = Line.chars().collect();
+
+	let mut Index = 0usize;
+
+	let mut In_String = false;
+
+	while Index < Chars.len() {
+		let Current = Chars[Index];
+
+		let Next = Chars.get(Index + 1).copied();
+
+		if In_String {
+			if Current == '\\' {
+				Index += 2;
+
+				continue;
+			}
+
+			if Current == '"' {
+				In_String = false;
+
+				Out.push('"');
+			}
+
+			Index += 1;
+
+			continue;
+		}
+
+		if Current == '/' && Next == Some('/') {
+			break;
+		}
+
+		if Current == '"' {
+			In_String = true;
+
+			Out.push('"');
+
+			Index += 1;
+
+			continue;
+		}
+
+		if Current == '\'' {
+			if Chars.get(Index + 1) == Some(&'\\') {
+				Index += 3;
+
+				if Chars.get(Index) == Some(&'\'') {
+					Index += 1;
+				}
+
+				continue;
+			}
+
+			if Chars.get(Index + 2) == Some(&'\'') {
+				Index += 3;
+
+				continue;
+			}
+
+			Out.push(Current);
+
+			Index += 1;
+
+			continue;
+		}
+
+		Out.push(Current);
+
+		Index += 1;
+	}
+
+	Out
+}
+
+use crate::Validate::{
+	Options,
+	Report,
+	Repository::{Read_Text, Relative_To, Walk, Walk_Options},
+};

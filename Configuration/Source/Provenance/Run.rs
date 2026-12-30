@@ -164,6 +164,33 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 		Detail,
 	);
 
+	if Outcome.is_ok() && !crate::Validate::Incremental::Bypass_Active() {
+		let Shards = crate::Validate::Shard::Names();
+
+		let _ = crate::Validate::Incremental::Prune(
+			Root,
+			super::Shard::Stage,
+			Some(&Shards),
+			crate::Validate::Incremental::Maximum_Entries,
+		);
+
+		let Check_Name = String::from("check");
+
+		let _ = crate::Validate::Incremental::Prune(
+			Root,
+			"Maintain.Provenance.Check",
+			Some(std::slice::from_ref(&Check_Name)),
+			crate::Validate::Incremental::Maximum_Entries,
+		);
+
+		let _ = crate::Validate::Incremental::Prune(
+			Root,
+			"Maintain.Provenance.Certificate",
+			None,
+			crate::Validate::Incremental::Maximum_Entries,
+		);
+	}
+
 	Outcome
 }
 

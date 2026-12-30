@@ -1,0 +1,31 @@
+# CodegenObjectOwnership - the object-ownership generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenObjectOwnership - the object-ownership generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenObjectOwnership"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenObjectOwnership"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+CodegenOutput = { workspace = true }
+Common = { workspace = true }
+Generator = { workspace = true }
+
+# --- External crates ---

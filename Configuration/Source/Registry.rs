@@ -742,7 +742,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_Digest("Target/Knowledge.redb#DerivedDecisionPolicy"),
 			],
 
-			Run:::DecisionPolicy::Gate::Check,
+			Run: ::DecisionPolicy::Gate::Check,
 		},
 		Gate {
 			Name:"StateAuthorityCheck",
@@ -761,7 +761,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_Digest("Target/Knowledge.redb#DerivedStateAuthority"),
 			],
 
-			Run:::StateAuthority::Check,
+			Run: ::StateAuthority::Check,
 		},
 		Gate {
 			Name:"BuildIntegralityCheck",
@@ -2153,6 +2153,23 @@ pub fn Validators() -> &'static [Validator] {
 			],
 
 			Run:crate::Validate::Check::BBTree_Adoption::Run,
+		},
+		Validator {
+			Name:"whole-file-read",
+	
+			Description:"Whole-file reads in Hosted/Store/Rest/Common do not feed pure hash, compare or copy paths (streaming owners only; contract-required APIs allowlisted with reasons)",
+	
+			Inputs:&[
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Validate/Check/Whole_File_Read.rs",
+				),
+				Declare_File("Substrate/Hosted/Source"),
+				Declare_File("Substrate/Store/Source"),
+				Declare_File("Element/Rest/Configuration/Source"),
+				Declare_File("Element/Common/Configuration/Source"),
+			],
+	
+			Run:crate::Validate::Check::Whole_File_Read::Run,
 		},
 	];
 

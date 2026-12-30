@@ -28,3 +28,34 @@ pub fn Fn(Name:&str) -> String {
 		),
 	}
 }
+
+/// Validate that `URL` is exactly the published base URL of `Name` on the
+/// editor.land host.
+pub fn Validate(Name:&str, URL:&str) -> Result<(), String> {
+	if Name.is_empty()
+		|| Name
+			.chars()
+			.any(|Each| !(Each.is_ascii_alphanumeric() || Each == '-' || Each == '_'))
+	{
+		return Err(format!("invalid publish tree name: {Name}"));
+	}
+
+	let Expected = Fn(Name);
+
+	if URL != Expected {
+		return Err(format!(
+			"host mapping mismatch for {Name}: expected {Expected}, found {URL}"
+		));
+	}
+
+	if !URL.starts_with("https://rust.documentation.")
+		|| !URL.ends_with(".editor.land/")
+		|| URL.contains(' ')
+		|| URL.contains('\t')
+		|| URL.contains('\n')
+	{
+		return Err(format!("invalid publish host: {URL}"));
+	}
+
+	Ok(())
+}

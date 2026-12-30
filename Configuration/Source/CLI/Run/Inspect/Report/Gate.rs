@@ -129,6 +129,12 @@ pub fn Fn(
 
 		Result.Plan.Print(false);
 
+		crate::Validate::Impact::Print_Plan_Closure(
+			&LandRoot,
+			&Result.Plan,
+			false,
+		);
+
 		Outcomes = Result.Outcomes;
 
 		Selection = Some(Result.Plan);
@@ -306,6 +312,8 @@ pub fn Fn(
 					Cause,
 				))
 			})?;
+
+			let _ = Hosted::Scan::Cache::Invalidate_Any(&Out);
 		},
 
 		None => {},

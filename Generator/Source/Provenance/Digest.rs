@@ -1752,20 +1752,30 @@ pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
 /// whether caching is enabled, or cache tuning, and therefore never changes
 /// the bytes a stage produces.
 fn Cache_Location(Name:&str) -> bool {
-	matches!(Name, "LAND_SHARED_CACHE" | "LAND_DERIVER_CACHE")
-		|| [
-			"LAND_STAGE_CACHE",
-			"LAND_REACTOR_REST_CACHE",
-			"LAND_REACTOR_FRONTEND_CACHE",
-			"LAND_REACTOR_BUNDLE_CACHE",
-			"LAND_REACTOR_EMIT_CACHE",
-			"LAND_REACTOR_BUILD",
-			"LAND_FACT_CACHE",
-			"LAND_FACT_SCAN_THREADS",
-		]
+	const FIXED:&[&str] = &[
+		"LAND_SHARED_CACHE",
+		"LAND_DERIVER_CACHE",
+		"LAND_DERIVER_CACHE_DIR",
+		"LAND_REACTOR_BUILD",
+		"LAND_FACT_CACHE",
+		"LAND_FACT_CACHE_DIR",
+		"LAND_FACT_SCAN_THREADS",
+	];
+
+	// The family directory overrides and limits prefixes are owned by
+	// `Hosted::Cache::Layout`, so a new cache family can never drift out of the
+	// configuration-digest exclusion list.
+	let Layout_Prefixes = Hosted::Cache::Layout::All()
 		.iter()
+		.flat_map(|Kind| [Kind.Limits_Prefix(), Kind.Override_Env()])
+		.flatten();
+
+	FIXED
+		.iter()
+		.copied()
+		.chain(Layout_Prefixes)
 		.any(|Prefix| {
-			Name == *Prefix
+			Name == Prefix
 				|| Name
 					.strip_prefix(Prefix)
 					.is_some_and(|Rest| Rest.starts_with('_'))
@@ -2219,5 +2229,32 @@ mod Test {
 		}
 
 		assert_eq!(Session.Input("File.txt"), Session.Input("File.txt"));
+	}
+
+	#[test]
+	fn CacheLocationExcludesEveryLayoutFamilyPrefixAndOverride() {
+		for Kind in Hosted::Cache::Layout::All() {
+			for Prefix in [Kind.Limits_Prefix(), Kind.Override_Env()]
+				.into_iter()
+				.flatten()
+			{
+				assert!(Cache_Location(Prefix), "prefix {Prefix}");
+
+				assert!(
+					Cache_Location(&format!("{Prefix}_MAX_ENTRIES")),
+					"knob {Prefix}_MAX_ENTRIES"
+				);
+			}
+		}
+
+		assert!(Cache_Location("LAND_SCAN_CACHE"));
+
+		assert!(Cache_Location("LAND_MOUNTAIN_SCRIPT_CACHE"));
+
+		assert!(Cache_Location("LAND_REACTOR_BUILD_CACHE"));
+
+		assert!(Cache_Location("LAND_DERIVER_CACHE_DIR"));
+
+		assert!(!Cache_Location("LAND_SOMETHING_ELSE"));
 	}
 }

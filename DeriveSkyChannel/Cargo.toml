@@ -1,0 +1,44 @@
+# DeriveSkyChannel - the SkyChannel derivation cluster
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DeriveSkyChannel - the SkyChannel derivation cluster"
+edition.workspace = true
+license.workspace = true
+name = "DeriveSkyChannel"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DeriveSkyChannel"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Derive = { workspace = true }
+DeriveChannel = { workspace = true }
+DeriveDTO = { workspace = true }
+DeriveEditor = { workspace = true }
+Eliminate = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Runtime = { workspace = true }
+Spatial = { workspace = true }
+Syntactic = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+proc-macro2 = { workspace = true }
+quote = { workspace = true }
+serde = { workspace = true }
+syn = { workspace = true }

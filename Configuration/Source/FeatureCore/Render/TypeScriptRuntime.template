@@ -24,14 +24,12 @@ __LAND_TEMPLATE_FEATURE_NAME_OBJECT__
 
 export type FeatureName = (typeof FeatureName)[keyof typeof FeatureName];
 
-export const FeatureNames: readonly FeatureName[] = [
-__LAND_TEMPLATE_FEATURE_NAMES__
-];
+export const FeatureNames: readonly FeatureName[] = Object.values(FeatureName);
 
 export * from "./Capability.js";
 
 export function IsFeatureName(Value: string): Value is FeatureName {
-	return (FeatureNames as readonly string[]).includes(Value);
+	return Object.hasOwn(FeatureName, Value);
 }
 
 /** Typed shell/workbench/extension-host/transport kind of one profile. */
@@ -49,12 +47,10 @@ export interface ProfileBuild {
 	readonly CargoFeatures: readonly string[];
 }
 
-export const ProfileNames: readonly string[] = [
-__LAND_TEMPLATE_PROFILE_NAMES__
-];
-
 export const ProfileFlavor: Record<string, string> = {
 __LAND_TEMPLATE_PROFILE_FLAVOR__};
+
+export const ProfileNames: readonly string[] = Object.keys(ProfileFlavor);
 
 export const ProfileReactor: Record<string, boolean> = {
 __LAND_TEMPLATE_PROFILE_REACTOR__};

@@ -113,6 +113,8 @@ pub fn Fn(
 					Cause,
 				))
 			})?;
+
+			let _ = Hosted::Scan::Cache::Invalidate_Any(&Out);
 		},
 
 		None => {},

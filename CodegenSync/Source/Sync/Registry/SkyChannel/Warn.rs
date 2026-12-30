@@ -48,4 +48,4 @@ pub fn Fn(Found:&[Channel::Struct]) {
 	}
 }
 
-use ::DeriveChannel::SkyChannel::Project::Channel;
+use ::DeriveSkyChannel::SkyChannel::Project::Channel;

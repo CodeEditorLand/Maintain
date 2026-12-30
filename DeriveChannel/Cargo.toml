@@ -27,20 +27,13 @@ path = "Source/Library.rs"
 Compile = { workspace = true }
 Derive = { workspace = true }
 DeriveEditor = { workspace = true }
-DeriveDTO = { workspace = true }
 DeriveImplementation = { workspace = true }
-Eliminate = { workspace = true }
 Generator = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
-Runtime = { workspace = true }
-Spatial = { workspace = true }
 Store = { workspace = true }
 Syntactic = { workspace = true }
 
 # --- External crates ---
-bbtree = { workspace = true }
-proc-macro2 = { workspace = true }
-quote = { workspace = true }
 serde = { workspace = true }
 syn = { workspace = true }

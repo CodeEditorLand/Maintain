@@ -43,7 +43,7 @@
 //! - A logical Rest fact key names typed Store rows, never a file; its digest
 //!   is the canonical family table digest read from one
 //!   `Store::Foundation::Family::Snapshot`.
-//! - The typed `DeriveReverse::Reverse::Fn` and `DeriveChannel::SkyChannel::Rows`
+//! - The typed `DeriveReverse::Reverse::Fn` and `DeriveSkyChannel::SkyChannel::Rows`
 //!   owners' scanned source roots and template are declared conservatively; the
 //!   generated `ReverseRoutes.ts` and `SkyChannels.ts` remain declared evidence
 //!   paths.

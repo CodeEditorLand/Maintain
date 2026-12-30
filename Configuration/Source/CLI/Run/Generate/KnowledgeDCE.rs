@@ -96,6 +96,8 @@ pub fn Fn(
 
 		Hosted::File::WriteChangedBytes::Fn(&Out, Result.Texts.Plan.as_bytes())
 			.map_err(std::io::Error::other)?;
+
+		let _ = Hosted::Scan::Cache::Invalidate_Any(&Out);
 	}
 
 	if Profile.is_some() || Variant.is_some() {

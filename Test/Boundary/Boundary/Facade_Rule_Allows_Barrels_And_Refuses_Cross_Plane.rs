@@ -22,7 +22,7 @@ fn Elements_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 
 	let Air = crate::Support::Write_Element::Fn(&Root, "Air");
 
-	std::fs::create_dir_all(Air.join("Configuration/Source/DecisionPolicy"))
+	std::fs::create_dir_all(Air.join("DecisionPolicy/Source"))
 		.expect("create DecisionPolicy");
 
 	std::fs::create_dir_all(Air.join("Configuration/Source/Format/Rule"))
@@ -38,13 +38,13 @@ fn Elements_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 	.expect("write barrel Library.rs");
 
 	std::fs::write(
-		Air.join("Configuration/Source/DecisionPolicy/Policy.rs"),
+		Air.join("DecisionPolicy/Source/Policy.rs"),
 		"pub use Hosted::Backoff::Policy::{Operation_Class, Operation_Classes};\n",
 	)
 	.expect("write allowlisted Policy.rs");
 
 	std::fs::write(
-		Air.join("Configuration/Source/DecisionPolicy/Unlisted.rs"),
+		Air.join("DecisionPolicy/Source/Unlisted.rs"),
 		"pub use Hosted::File;\n",
 	)
 	.expect("write unlisted Hosted.rs");
@@ -124,7 +124,7 @@ fn Report_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 	let Maintain = Root.join("Element/Maintain");
 
 	std::fs::create_dir_all(
-		Maintain.join("Configuration/Source/DecisionPolicy"),
+		Maintain.join("DecisionPolicy/Source"),
 	)
 	.expect("create Maintain source");
 
@@ -141,13 +141,13 @@ fn Report_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 	.expect("write Library.rs");
 
 	std::fs::write(
-		Maintain.join("Configuration/Source/DecisionPolicy/Policy.rs"),
+		Maintain.join("DecisionPolicy/Source/Policy.rs"),
 		"pub use Hosted::Backoff::Policy::{Operation_Class, Operation_Classes};\n",
 	)
 	.expect("write Policy.rs");
 
 	std::fs::write(
-		Maintain.join("Configuration/Source/DecisionPolicy/Unlisted.rs"),
+		Maintain.join("DecisionPolicy/Source/Unlisted.rs"),
 		"pub use ::Store::Cache::FactScan::Clear;\n",
 	)
 	.expect("write Unlisted.rs");

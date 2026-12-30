@@ -265,6 +265,14 @@ pub fn Stage_Package(
 		Detail,
 	);
 
+	if Outcome.is_ok() {
+		let _ = crate::Build::Package::Cache::Prune(
+			Root,
+			None,
+			crate::Build::Package::Cache::Maximum_Entries,
+		);
+	}
+
 	Outcome
 }
 

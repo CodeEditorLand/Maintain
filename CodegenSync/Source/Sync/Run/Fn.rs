@@ -207,7 +207,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Stub_Material =
 		Emit::Skip::Digest_File(&LandRoot.join(Stub::Constants::Source::Const));
 
-	let SkyChannelRows = ::DeriveChannel::SkyChannel::Rows::Fn(LandRoot)?;
+	let SkyChannelRows = ::DeriveSkyChannel::SkyChannel::Rows::Fn(LandRoot)?;
 
 	let SkyChannel_Row_Material =
 		Emit::Skip::Digest_Rows("sync-channels", &SkyChannelRows);

@@ -10,7 +10,7 @@ fn Fn() {
 	let Maintain = Root.join("Element/Maintain");
 
 	for Relative in [
-		"Configuration/Source/Boundary/Contract",
+		"Boundary/Source/Contract",
 		"Configuration/Source/Console/Dispatch/Key",
 		"Derive/Source/FactKeys",
 		"Generator/Source",
@@ -29,7 +29,7 @@ fn Fn() {
 
 	for (Relative, Text) in [
 		(
-			"Configuration/Source/Boundary/Contract/ForbiddenTokens.rs",
+			"Boundary/Source/Contract/ForbiddenTokens.rs",
 			"pub const Const:[&str; 2] = [\"Keys.json\", \"Research/\"];\n",
 		),
 		(

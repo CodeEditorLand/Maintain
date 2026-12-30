@@ -4,6 +4,21 @@
 //!
 //! - Each test constructs the typed ownership rows directly (no filesystem or
 //!   `Target` writes) and checks one ordering, cycle or unowned-artifact rule.
+//! - `Stages_Derive_Export_And_Legacy_Order_From_Declarations`: Export/Legacy
+//!   stage order comes from declared selectors; Export includes
+//!   `extract-facts` (the Rest fact producer-scheduling stage) and `derive`.
+//! - `Build_Order_Stage_Ids_Are_Disjoint_From_Pipeline_Stage_Ids`: Order's
+//!   procedure stage namespace never resolves through
+//!   `Build::Pipeline::Stage::From_ID`, and semantic `facts` stays owned by
+//!   `Build::Pipeline::Stage::Facts`.
+//! - `Producer_Stages_Match_Export_Build_Order_Stage_Ids`: producer nodes name
+//!   only Export build-order stages.
+//! - `Topological_Order_Uses_Priority_Tie_Break_And_Reports_Cycles`: the
+//!   shared ordering helper breaks ties by priority then index and reports
+//!   cycles.
+//! - `Build_Order_Source_Change_Affects_Order_Check_And_Dependents`: a changed
+//!   `Build/Order.rs` selects semantic `OrderCheck` plus transitive
+//!   dependents, not `RestInspectFact` or Order procedure stage ids.
 //!
 //! ## Limits
 //!
@@ -119,7 +134,7 @@ fn Stages_Derive_Export_And_Legacy_Order_From_Declarations() {
 	assert_eq!(
 		Export_IDs,
 		vec![
-			"resolve", "facts", "derive", "compile", "stage", "build",
+			"resolve", "extract-facts", "derive", "compile", "stage", "build",
 			"package", "verify", "settle",
 		]
 	);
@@ -213,7 +228,7 @@ fn Build_Maps_Facts_And_Derive_Producers_To_Stages() {
 
 	let Export = Graph.Stage_Order(Pipeline::Export);
 
-	let Facts = Export.iter().find(|Each| Each.ID == "facts").unwrap();
+	let Facts = Export.iter().find(|Each| Each.ID == "extract-facts").unwrap();
 
 	let Derive = Export.iter().find(|Each| Each.ID == "derive").unwrap();
 
@@ -563,6 +578,145 @@ fn Duplicate_Producers_Of_Tauri_Config_Are_Refused() {
 	assert!(!Graph.Accepts());
 
 	assert!(Check_Map(&Map).is_err());
+}
+
+#[test]
+fn Build_Order_Stage_Ids_Are_Disjoint_From_Pipeline_Stage_Ids() {
+	let Pipeline_Stages = crate::Build::Pipeline::Stage::All();
+
+	for Procedure in Pipeline::All() {
+		let Stages = Stages(Procedure, None).unwrap();
+
+		assert!(!Stages.is_empty());
+
+		for Stage in &Stages {
+			assert!(
+				crate::Build::Pipeline::Stage::From_ID(&Stage.ID).is_none(),
+				"build-order stage {} must not resolve as a semantic pipeline stage id",
+				Stage.ID
+			);
+
+			assert!(
+				!Pipeline_Stages.iter().any(|Each| Each.ID() == Stage.ID.as_str()),
+				"build-order stage {} must not equal a semantic pipeline stage id",
+				Stage.ID
+			);
+		}
+	}
+
+	assert_eq!(crate::Build::Pipeline::Stage::Facts.ID(), "facts");
+
+	assert_eq!(
+		crate::Build::Pipeline::Stage::From_ID("facts"),
+		Some(crate::Build::Pipeline::Stage::Facts)
+	);
+
+	assert_eq!(
+		crate::Build::Pipeline::Stage::From_ID("extract-facts"),
+		None
+	);
+
+	assert!(Stages(Pipeline::Export, None)
+		.unwrap()
+		.iter()
+		.any(|Each| Each.ID == "extract-facts"));
+}
+
+#[test]
+fn Producer_Stages_Match_Export_Build_Order_Stage_Ids() {
+	let Map = Map_Of(
+		vec![
+			Producer_Row(
+				"Rest.Fact.Test",
+				"Rest",
+				&["Element/Sky/Public/product.json"],
+				&["Target/Knowledge.redb"],
+			),
+			Producer_Row(
+				"Maintain.Codegen.Test",
+				"Maintain",
+				&["Element/Sky/Public/product.json"],
+				&["Element/Sky/Public/product.json"],
+			),
+		],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	let Export = Graph.Stage_Order(Pipeline::Export);
+
+	let IDs:Vec<&str> = Export.iter().map(|Each| Each.ID.as_str()).collect();
+
+	for Node in &Graph.Producers {
+		assert!(
+			IDs.contains(&Node.Stage.as_str()),
+			"producer {} stage {} must be an Export build-order stage",
+			Node.ID,
+			Node.Stage
+		);
+	}
+
+	let Rest = Graph
+		.Producers
+		.iter()
+		.find(|Each| Each.ID == "Rest.Fact.Test")
+		.unwrap();
+
+	assert_eq!(Rest.Stage, "extract-facts");
+
+	let Derive = Graph
+		.Producers
+		.iter()
+		.find(|Each| Each.ID == "Maintain.Codegen.Test")
+		.unwrap();
+
+	assert_eq!(Derive.Stage, "derive");
+}
+
+#[test]
+fn Topological_Order_Uses_Priority_Tie_Break_And_Reports_Cycles() {
+	let (Ordered, Cyclic) =
+		super::Topological_Order(&[vec![], vec![0], vec![]], &[2, 1, 0]);
+
+	assert_eq!(Ordered, vec![2, 0, 1]);
+
+	assert!(Cyclic.is_empty());
+
+	let (Ordered, Cyclic) =
+		super::Topological_Order(&[vec![1], vec![0]], &[0, 1]);
+
+	assert!(Ordered.is_empty());
+
+	assert_eq!(Cyclic, vec![0, 1]);
+}
+
+#[test]
+fn Build_Order_Source_Change_Affects_Order_Check_And_Dependents() {
+	let Affected = crate::Build::Pipeline::Affected(
+		std::path::Path::new("."),
+		&[String::from("Element/Maintain/Configuration/Source/Build/Order.rs")],
+	)
+	.expect("affected order check");
+
+	assert!(Affected.contains(&crate::Build::Pipeline::Stage::OrderCheck));
+
+	assert!(Affected.contains(&crate::Build::Pipeline::Stage::Facts));
+
+	assert!(!Affected.contains(&crate::Build::Pipeline::Stage::RestInspectFact));
+
+	assert_eq!(
+		crate::Build::Pipeline::Stage::From_ID("extract-facts"),
+		None
+	);
+
+	for (Index, Node) in Affected.iter().enumerate() {
+		for Dep in Node.Dependencies() {
+			if let Some(At) = Affected.iter().position(|Each| Each == Dep) {
+				assert!(At < Index, "{} must precede {}", Dep.ID(), Node.ID());
+			}
+		}
+	}
 }
 
 use super::*;

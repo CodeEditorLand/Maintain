@@ -8359,6 +8359,133 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 }
 
 #[test]
+fn impact_closure_flows_into_validate_savings_json_and_summary() {
+	let Root = Root();
+
+	let Changed = vec![String::from(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+	)];
+
+	let Request = Select::Request {
+		Affected:Changed.clone(),
+		..Select::Request::default()
+	};
+
+	let Plan = Select::Build(&Root, &Request).expect("plan");
+
+	let Closure = LibraryMaintain::Validate::Impact::Query_Plan(&Root, &Plan)
+		.expect("query plan")
+		.Closure();
+
+	let Savings = LibraryMaintain::Validate::Incremental::Savings_JSON(
+		&Root,
+		Some(&Plan),
+		&[],
+		"Maintain.Validate",
+	);
+
+	assert!(Savings.get("cache").is_some());
+
+	assert!(Savings.get("run").is_some());
+
+	assert!(Savings.get("selection").is_some());
+
+	let Impact = &Savings["impact"];
+
+	assert_eq!(Impact["Owners"], serde_json::json!(Closure.Owners.len()));
+
+	assert_eq!(
+		Impact["Fact_Families"],
+		serde_json::json!(Closure.Fact_Families.len())
+	);
+
+	assert_eq!(Impact["Producers"], serde_json::json!(Closure.Producers.len()));
+
+	assert_eq!(Impact["Artifacts"], serde_json::json!(Closure.Artifacts.len()));
+
+	assert_eq!(Impact["Stages"], serde_json::json!(Closure.Stages.len()));
+
+	assert_eq!(Impact["Shards"], serde_json::json!(Closure.Shards.len()));
+
+	assert_eq!(
+		Impact["Cross_Owner"],
+		serde_json::json!(Closure.Cross_Owner.len())
+	);
+
+	assert_eq!(
+		Impact["Cross_Shard"],
+		serde_json::json!(Closure.Cross_Shard.len())
+	);
+
+	let Total = Closure.Owners.len()
+		+ Closure.Fact_Families.len()
+		+ Closure.Producers.len()
+		+ Closure.Artifacts.len()
+		+ Closure.Stages.len()
+		+ Closure.Shards.len()
+		+ Closure.Cross_Owner.len()
+		+ Closure.Cross_Shard.len();
+
+	assert_eq!(Impact["Total"], serde_json::json!(Total));
+
+	let Again = LibraryMaintain::Validate::Incremental::Savings_JSON(
+		&Root,
+		Some(&Plan),
+		&[],
+		"Maintain.Validate",
+	);
+
+	assert_eq!(Savings, Again);
+
+	let Text = LibraryMaintain::Validate::Incremental::Savings_Summary(
+		&Root,
+		Some(&Plan),
+		&[],
+		"Maintain.Validate",
+	);
+
+	assert!(Text.contains("impact_total="), "{Text}");
+
+	assert!(Text.contains("impact_producers="), "{Text}");
+
+	assert_eq!(
+		Text,
+		LibraryMaintain::Validate::Incremental::Savings_Summary(
+			&Root,
+			Some(&Plan),
+			&[],
+			"Maintain.Validate"
+		)
+	);
+
+	let Full = LibraryMaintain::Validate::Incremental::Savings_JSON(
+		&Root,
+		None,
+		&[],
+		"Maintain.Validate",
+	);
+
+	assert!(Full["selection"].is_null());
+
+	assert!(Full["impact"].is_object(), "{Full}");
+
+	let Full_Text = LibraryMaintain::Validate::Incremental::Savings_Summary(
+		&Root,
+		None,
+		&[],
+		"Maintain.Validate",
+	);
+
+	assert!(Full_Text.starts_with("selection=full "), "{Full_Text}");
+
+	assert!(Full_Text.contains("impact_total="), "{Full_Text}");
+
+	let Selection = Plan.Savings_JSON();
+
+	assert!(Selection.get("validators").is_some());
+}
+
+#[test]
 fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 	use Check::Duplicate_Guard::Run;
 
@@ -8368,6 +8495,16 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 		&Fixture,
 		"Element/Maintain/Test/Dirty.rs",
 		"struct Environment_Guard {\n\tName:&'static str,\n}\n\nstatic SERIAL:Mutex<()> = Mutex::new(());\n\nstruct Temp {\n\tRoot:PathBuf,\n}\n\nimpl Drop for Temp {\n\tfn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }\n}\n\nfn Write(Root:&Path, Relative:&str, Text:&str) {\n\tstd::fs::write(Root.join(Relative), Text).expect(\"write\");\n}\n\nfn Dirty() -> PathBuf { std::env::temp_dir().join(\"dirty\") }\n",
+	);
+	Write_Fixture(
+		&Fixture,
+		"Element/Exchange/Test/Dirty.rs",
+		"fn Dirty() -> PathBuf { std::env::temp_dir().join(\"dirty\") }\n",
+	);
+	Write_Fixture(
+		&Fixture,
+		"Element/Mountain/Test/Dirty.rs",
+		"fn Dirty() -> PathBuf { std::env::temp_dir().join(\"dirty\") }\n",
 	);
 
 	let Outcome = Run(&Options::Struct {
@@ -8412,6 +8549,20 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 		}),
 		"{Errors:?}"
 	);
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-ad-hoc-test-scratch-roots")
+				&& Each.contains("Element/Exchange/Test/Dirty.rs")
+		}),
+		"{Errors:?}"
+	);
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-ad-hoc-test-scratch-roots")
+				&& Each.contains("Element/Mountain/Test/Dirty.rs")
+		}),
+		"{Errors:?}"
+	);
 
 	let Clean = Scratch("duplicate-guard-clean");
 
@@ -8419,6 +8570,16 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 		&Clean,
 		"Element/Sample/Test/Clean.rs",
 		"use TestSupport::{Environment, Serial};\n\nfn Fixture(Root:&Path) {\n\tlet _Cache = Environment::Cache::Fn(Root, true);\n\tlet _Serial = Serial::Fn();\n\tlet _ = TestSupport::Scratch::Write::Fn(Root, \"a\", \"b\");\n}\n",
+	);
+	Write_Fixture(
+		&Clean,
+		"Element/Exchange/Test/Clean.rs",
+		"use TestSupport::Scratch;\n\nfn Fixture(Root:&Path) {\n\tlet _ = Scratch::Dir::Fn(\"clean\", \"tree\");\n}\n",
+	);
+	Write_Fixture(
+		&Clean,
+		"Element/Mountain/Test/Clean.rs",
+		"use TestSupport::Scratch;\n\nfn Fixture(Root:&Path) {\n\tlet _ = Scratch::Dir::Fn(\"clean\", \"tree\");\n}\n",
 	);
 
 	Write_Fixture(
@@ -8447,4 +8608,183 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 	TestSupport::Scratch::Clean::Fn(&Clean);
 }
 
+#[test]
+fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners() {
+	use Check::Whole_File_Read::Run;
+
+	let Dirty = Scratch("whole-file-read-dirty");
+
+	Write_Fixture(
+		&Dirty,
+		"Substrate/Hosted/Source/Sample.rs",
+		"fn Digest_It(Path:&Path) -> String {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tHosted::Digest::Bytes::Fn(&Bytes)\n}\n\nfn Compare_It(Path:&Path, Text:&str) -> bool {\n\tlet Ok(Existing) = std::fs::read_to_string(Path) else {\n\t\treturn false;\n\t};\n\n\tExisting == Text\n}\n\nfn Copy_It(From:&Path, To:&Path) {\n\tlet Bytes = std::fs::read(From).expect(\"read\");\n\n\tlet _ = Hosted::File::WriteChangedBytes::Fn(To, &Bytes);\n}\n",
+	);
+
+	Write_Fixture(
+		&Dirty,
+		"Substrate/Store/Source/Tests.rs",
+		"fn Unit(Path:&Path) {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tlet _ = Hosted::Digest::Bytes::Fn(&Bytes);\n}\n",
+	);
+
+	let Outcome = Run(&Options::Struct {
+		Root:Some(Dirty.clone()),
+		..Options::Struct::default()
+	});
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-whole-file-hash-compare-reads")
+				&& Each.contains("Substrate/Hosted/Source/Sample.rs")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| Each.contains("hash/scan")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| Each.contains("compare:Existing")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| Each.contains("copy:Bytes")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		!Errors.iter().any(|Each| Each.contains("Tests.rs")),
+		"unit-test files are outside the guard: {Errors:?}"
+	);
+
+	let Clean = Scratch("whole-file-read-clean");
+
+	Write_Fixture(
+		&Clean,
+		"Substrate/Hosted/Source/Clean.rs",
+		"fn Stream_It(Path:&Path) -> String {\n\tlet (SHA256, _) = Hosted::Digest::Stream::Read(Path).expect(\"read\");\n\n\tSHA256\n}\n\nfn Compare_It(Path:&Path, Text:&str) -> bool {\n\tHosted::File::Same::Fn(Path, Text.as_bytes())\n}\n\nfn Copy_It(From:&Path, To:&Path) {\n\tlet _ = Hosted::File::CopyChanged::Fn(From, To);\n}\n",
+	);
+
+	Write_Fixture(
+		&Clean,
+		"Substrate/Hosted/Source/Cache/Object.rs",
+		"fn Read_It(At:&Path) -> Option<String> {\n\tlet Bytes = std::fs::read(At).ok()?;\n\n\tSome(Hosted::Digest::Bytes::Fn(&Bytes))\n}\n",
+	);
+
+	let Clean_Outcome = Run(&Options::Struct {
+		Root:Some(Clean.clone()),
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
+
+	assert!(Clean_Outcome.Results.iter().any(|Each| {
+		Each.Level == Report::Level::Pass
+			&& Each.Check == "no-whole-file-hash-compare-reads"
+	}));
+
+	TestSupport::Scratch::Clean::Fn(&Dirty);
+
+	TestSupport::Scratch::Clean::Fn(&Clean);
+}
+
+#[test]
+fn provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance() {
+	use Check::Provenance::Scan_Generated;
+
+	let Fixture = Scratch("provenance-generated-markers");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Common/Configuration/Source/Generated/Contract/CrossLanguage.rs",
+		"// Generated by Maintain Codegen DTO; do not edit.\n// Source: Element/Maintain/Codegen/Source/Contract/Facts.rs\n/// stale marker mentions BTreeMap.\n// Ignored build path: Element/Sky/Target/Manifest.json\n// Ignored placeholder: Element/Example/<Name>.rs\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Common/Configuration/Source/Generated/ServiceRegistry.rs",
+		"// Generated by Maintain Codegen Services; do not edit.\n// Fresh: Element/Common/Configuration/Source/Generated/ServiceRegistry.rs\n",
+	);
+
+	let Scan = Scan_Generated(&Fixture);
+
+	assert_eq!(Scan.Scanned, 2, "{Scan:?}");
+
+	let Stale_Path:Vec<&Check::Provenance::Generated_Finding> = Scan
+		.Findings
+		.iter()
+		.filter(|Each| Each.Check == "generated-stale-path")
+		.collect();
+
+	assert_eq!(Stale_Path.len(), 1, "{:?}", Scan.Findings);
+
+	assert!(
+		Stale_Path[0].Output.ends_with("Contract/CrossLanguage.rs"),
+		"{:?}",
+		Stale_Path[0]
+	);
+
+	assert!(
+		Stale_Path[0]
+			.Detail
+			.contains("Element/Maintain/Codegen/Source/Contract/Facts.rs"),
+		"{:?}",
+		Stale_Path[0]
+	);
+
+	assert!(
+		Stale_Path[0]
+			.Detail
+			.contains("cargo run -q -p Maintain -- Codegen DTO"),
+		"{:?}",
+		Stale_Path[0]
+	);
+
+	assert!(
+		!Stale_Path[0].Detail.contains("Element/Sky/Target"),
+		"{:?}",
+		Stale_Path[0]
+	);
+
+	assert!(
+		!Stale_Path[0].Detail.contains("<Name>"),
+		"{:?}",
+		Stale_Path[0]
+	);
+
+	let Stale_Marker:Vec<&Check::Provenance::Generated_Finding> = Scan
+		.Findings
+		.iter()
+		.filter(|Each| Each.Check == "generated-stale-marker")
+		.collect();
+
+	assert_eq!(Stale_Marker.len(), 1, "{:?}", Scan.Findings);
+
+	assert!(Stale_Marker[0].Detail.contains("BTreeMap"), "{:?}", Stale_Marker[0]);
+
+	assert!(
+		Stale_Marker[0]
+			.Detail
+			.contains("cargo run -q -p Maintain -- Codegen DTO"),
+		"{:?}",
+		Stale_Marker[0]
+	);
+
+	assert!(
+		!Scan.Findings.iter().any(|Each| Each.Output.ends_with("ServiceRegistry.rs")),
+		"{:?}",
+		Scan.Findings
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
 use std::fmt::Write as _;

@@ -16,6 +16,23 @@
 //! - `Stages(Pipeline, Map)` returns the ordered typed stages for one pipeline
 //!   (`Export` or `Legacy`) derived from declared stage inputs/outputs; it
 //!   replaces hand-ordered stage lists in build callers.
+//! - Distinct-owner contract: `Build::Order` is the build-ordering owner
+//!   (`Land.BuildOrder/1`), not a second semantic stage table.
+//!   `Build::Pipeline` owns the 13 semantic build/regenerate/watch stages
+//!   (`Stage` enum) and their checkpoints; `Build::Order` owns producer
+//!   dependency ordering and the Export/Legacy procedure stage sequences
+//!   (`Pipeline::{Export, Legacy}`) derived from declared selectors. The two
+//!   stage-id namespaces are disjoint: Order stage ids (`resolve`,
+//!   `extract-facts`, `derive`, `compile`, `stage`, `build`, `package`,
+//!   `verify`, `settle`, `prepare`, `execute`, `size`) never resolve through
+//!   `Build::Pipeline::Stage::From_ID`. `extract-facts` and `derive` are
+//!   producer-scheduling labels (Rest fact producers vs derivation producers),
+//!   not the semantic `Facts`/`Derivations` stages. `Build::Pipeline` calls
+//!   `Build::Order::Check` in its `OrderCheck` stage and
+//!   `Build::Order::Sort_Producers` in `Derivations`, and shares the one
+//!   `Topological_Order` stage-ordering helper; neither owner derives its
+//!   stage table from the other (that would invert the dependency or conflate
+//!   producer scheduling with semantic stages).
 //! - `Validate(Options)` is the `Validate::Registry` adapter: blocking findings
 //!   are errors, accepted legacy findings are warnings.
 //! - An allowlisted duplicate-producer output (`Registry::Overlaps()`) written
@@ -37,6 +54,9 @@
 //! - Legacy ownership findings accepted by `Ownership::Ratchet` stay visible as
 //!   non-blocking findings; new findings block until their owner migrates them
 //!   or explicitly ratchets them.
+//! - Build-order stage ids are procedure/scheduling ids, not semantic
+//!   `Build::Pipeline::Stage` ids; callers select semantic stages through
+//!   `Build::Pipeline::Stage::From_ID`, never through Order stage ids.
 
 /// Build-order graph schema tag.
 pub const Schema:&str = "Land.BuildOrder/1";
@@ -47,7 +67,10 @@ pub const Finding_Cycle:&str = "DependencyCycle";
 /// Finding: a generated input has no producer or stage output owner.
 pub const Finding_Unowned_Artifact:&str = "UnownedArtifact";
 
-/// The two build-stage pipelines ordered by this owner.
+/// The two build-order procedure pipelines ordered by this owner: `Export`
+/// (export procedure stages) and `Legacy` (legacy profile stages). Distinct
+/// from `Build::Pipeline` and its `Selection::{Build, Regenerate}` semantic
+/// surfaces.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Pipeline {
 	/// The export procedure hooks (`resolve` through `settle`).
@@ -134,7 +157,9 @@ pub struct Producer_Node {
 /// One build stage in derived order.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Stage {
-	/// Stable stage id (`resolve`, `derive`, `prepare`, ...).
+	/// Stable build-order stage id (`resolve`, `extract-facts`, `derive`,
+	/// `prepare`, ...); a build-order namespace id, not a
+	/// `Build::Pipeline::Stage` id.
 	pub ID:String,
 
 	/// `export` or `legacy`.
@@ -237,6 +262,80 @@ struct Stage_Declaration {
 /// Producers that digest every other producer's outputs and therefore run
 /// after every producer with declared outputs.
 const Aggregate_Producers:&[&str] = &["Maintain.Provenance"];
+
+/// Export build-order stage id that schedules Rest fact producers. This is a
+/// build-order scheduling label, not `Build::Pipeline::Stage::Facts`.
+const Stage_Extract_Facts:&str = "extract-facts";
+
+/// Export build-order stage id that schedules derivation producers. This is a
+/// build-order scheduling label, not `Build::Pipeline::Stage::Derivations`.
+const Stage_Derive:&str = "derive";
+
+/// Deterministic topological order of stage indices: `Predecessors[To]`
+/// lists the indices that must run before `To`, `Priority[Index]` is the
+/// declaration-order tie-break (lower runs first), and the index breaks ties.
+/// Returns the ordered indices and the cyclic indices in index order. One
+/// ordering helper shared by `Build::Order`'s Export/Legacy stage DAGs and
+/// `Build::Pipeline`'s semantic stage DAG; each owner keeps its own stage
+/// declarations and dependency source.
+pub(crate) fn Topological_Order(
+	Predecessors:&[Vec<usize>],
+
+	Priority:&[usize],
+) -> (Vec<usize>, Vec<usize>) {
+	let Count = Predecessors.len();
+
+	let mut Indegree:Vec<usize> = vec![0; Count];
+
+	let mut Dependents:Vec<Vec<usize>> = vec![Vec::new(); Count];
+
+	for To in 0..Count {
+		let mut Seen:BBTreeSet<usize> = BBTreeSet::new();
+
+		for From in &Predecessors[To] {
+			if *From < Count && *From != To && Seen.insert(*From) {
+				Indegree[To] += 1;
+
+				Dependents[*From].push(To);
+			}
+		}
+	}
+
+	let Key = |Index:usize| -> (usize, usize) {
+		(Priority.get(Index).copied().unwrap_or(Index), Index)
+	};
+
+	let mut Ready:BBTreeSet<(usize, usize)> = BBTreeSet::new();
+
+	for Index in 0..Count {
+		if Indegree[Index] == 0 {
+			Ready.insert(Key(Index));
+		}
+	}
+
+	let mut Ordered:Vec<usize> = Vec::new();
+
+	while let Some((_, Index)) = Ready.iter().next().copied() {
+		Ready.remove(&Key(Index));
+
+		Ordered.push(Index);
+
+		for Next in &Dependents[Index] {
+			if Indegree[*Next] > 0 {
+				Indegree[*Next] -= 1;
+			}
+
+			if Indegree[*Next] == 0 {
+				Ready.insert(Key(*Next));
+			}
+		}
+	}
+
+	let Cyclic:Vec<usize> =
+		(0..Count).filter(|Index| !Ordered.contains(Index)).collect();
+
+	(Ordered, Cyclic)
+}
 
 /// Derive the build-order graph for one Land root.
 pub fn Build(Root:&Path) -> Result<Graph, String> {
@@ -696,7 +795,7 @@ fn Resolve_Stages(
 					From_Producers:false,
 				},
 				Stage_Declaration {
-					ID:"facts",
+					ID:Stage_Extract_Facts,
 
 					Pipeline:Pipeline::Export,
 
@@ -715,7 +814,7 @@ fn Resolve_Stages(
 					From_Producers:false,
 				},
 				Stage_Declaration {
-					ID:"derive",
+					ID:Stage_Derive,
 
 					Pipeline:Pipeline::Export,
 
@@ -949,55 +1048,30 @@ fn Resolve_Stages(
 		}
 	}
 
-	let mut Indegree:Vec<usize> = vec![0; Specs.len()];
+	let Predecessors:Vec<Vec<usize>> = (0..Specs.len())
+		.map(|To_Index| {
+			Depends[To_Index]
+				.iter()
+				.filter_map(|Dep| {
+					Specs
+						.iter()
+						.position(|Each| Each.1.ID == Dep.as_str())
+				})
+				.filter(|From_Index| *From_Index != To_Index)
+				.collect()
+		})
+		.collect();
 
-	let mut Dependents:Vec<Vec<usize>> = vec![Vec::new(); Specs.len()];
+	let Priority:Vec<usize> = (0..Specs.len()).collect();
 
-	for To_Index in 0..Specs.len() {
-		for Dep in &Depends[To_Index] {
-			if let Some(From_Index) =
-				Specs.iter().position(|Each| Each.1.ID == Dep.as_str())
-			{
-				if From_Index != To_Index {
-					Indegree[To_Index] += 1;
-
-					Dependents[From_Index].push(To_Index);
-				}
-			}
-		}
-	}
-
-	let mut Ready:BBTreeSet<usize> = BBTreeSet::new();
-
-	for Index in 0..Specs.len() {
-		if Indegree[Index] == 0 {
-			Ready.insert(Index);
-		}
-	}
-
-	let mut Ordered:Vec<usize> = Vec::new();
-
-	while let Some(Index) = Ready.iter().next().copied() {
-		Ready.remove(&Index);
-
-		Ordered.push(Index);
-
-		for Next in &Dependents[Index] {
-			if Indegree[*Next] > 0 {
-				Indegree[*Next] -= 1;
-			}
-
-			if Indegree[*Next] == 0 {
-				Ready.insert(*Next);
-			}
-		}
-	}
+	let (mut Ordered, Cyclic_Indices) =
+		Topological_Order(&Predecessors, &Priority);
 
 	let mut Findings:Vec<Finding> = Vec::new();
 
-	let Cyclic:Vec<String> = (0..Specs.len())
-		.filter(|Index| !Ordered.contains(Index))
-		.map(|Index| Specs[Index].1.ID.to_string())
+	let Cyclic:Vec<String> = Cyclic_Indices
+		.iter()
+		.map(|Index| Specs[*Index].1.ID.to_string())
 		.collect();
 
 	if !Cyclic.is_empty() {
@@ -1313,9 +1387,9 @@ fn Ratchet_Accepts(Path:&str) -> bool {
 
 fn Producer_Stage(Producer:&Model::Producer) -> &'static str {
 	if Producer.Owner == "Rest" || Producer.ID == "Maintain.RestFacts" {
-		"facts"
+		Stage_Extract_Facts
 	} else {
-		"derive"
+		Stage_Derive
 	}
 }
 

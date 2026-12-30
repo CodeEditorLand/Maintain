@@ -52,6 +52,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[macro_use]
+pub mod Lexeme;
+
 pub mod Cycle;
 
 pub mod Filter;

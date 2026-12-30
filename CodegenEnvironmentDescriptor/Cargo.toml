@@ -1,0 +1,30 @@
+# CodegenEnvironmentDescriptor - the environment-descriptor generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenEnvironmentDescriptor - the environment-descriptor generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenEnvironmentDescriptor"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenEnvironmentDescriptor"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Generator = { workspace = true }
+
+# --- External crates ---

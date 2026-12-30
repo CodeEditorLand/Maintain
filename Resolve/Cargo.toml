@@ -24,6 +24,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Lexeme = { workspace = true }
 
 # --- External crates ---
 serde = { workspace = true }

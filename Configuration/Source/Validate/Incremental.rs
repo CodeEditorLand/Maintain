@@ -82,17 +82,18 @@
 //!   example `gate:<Name>#Outcome` sections) stay with their owner.
 //!   `Prune_Report` reports scanned/kept/pruned/corrupt/failed entries and
 //!   reclaimed bytes, and one `Maintain.Verify.CachePrune` stage record is
-//!   emitted. It never records a pass outcome, never runs on behalf of a
-//!   failure and never fails a caller. `Prune_With_Dead(.., Extra)` is the
+//!   emitted. It never records a pass outcome and never fails a caller.
+//!   `Prune_With_Dead(.., Extra)` is the
 //!   same pass with an owner-supplied dead-row predicate (used by `Test::Cache`
 //!   for removed test-suite paths) so every consumer shares one collection
 //!   policy, count and reclaimed-byte computation.
 //! - `Invalidate(Root, Stage, Name) -> usize` /
 //!   `Invalidate_Stage(Root, Stage) -> usize` /
-//!   `Invalidate_Generator(Root, Stage, Generator) -> usize`: cross-owner
+//!   `Invalidate_Generator(Root, Stage, Name, Generator) -> usize`: cross-owner
 //!   invalidation hooks for a removed or changed slot, a stage family whose
 //!   owner or configuration changed (empty `Stage` = every verification
-//!   namespace) and rows recorded under a stale semantic generator identity.
+//!   namespace) and one slot recorded under a stale semantic generator
+//!   identity.
 //! - `Cross_Owner_Changed(Changed)` / `Invalidate_Cross_Owner(Root, Changed)
 //!   -> usize`: normalize changed paths and, when any Registry, Ownership,
 //!   WorkspaceTopology, Template, Configuration or workspace/package config
@@ -1492,22 +1493,62 @@ pub fn Run_Savings(
 	crate::Performance::Metrics::Run_Savings(&Report, Prefix)
 }
 
+/// Project one Select plan and its Impact closure counts into the shared
+/// Performance selection metrics; falls back to plain Select counts when the
+/// closure cannot be built.
+pub fn Selection_With_Impact(
+	Root:&std::path::Path,
+
+	Plan:&crate::Validate::Select::Plan,
+) -> crate::Performance::Metrics::Selection {
+	match crate::Validate::Impact::Query_Plan(Root, Plan) {
+		Ok(Query) => {
+			crate::Performance::Metrics::Selection::From_Plan_With_Closure(
+				Plan,
+				&Query.Closure(),
+			)
+		},
+
+		Err(_) => crate::Performance::Metrics::Selection::From_Plan(Plan),
+	}
+}
+
+fn Full_Selection_With_Impact(
+	Root:&std::path::Path,
+) -> Option<crate::Performance::Metrics::Selection> {
+	let Request = crate::Validate::Select::Request::default();
+
+	let Query = crate::Validate::Impact::Query_Request(Root, &Request).ok()?;
+
+	Some(crate::Performance::Metrics::Selection::From_Plan_With_Closure(
+		&Query.Plan,
+		&Query.Closure(),
+	))
+}
+
 /// Combined selection/cache savings object for JSON report extras. Delegates
-/// to the single `Performance::Metrics::Savings_JSON` projection.
+/// to the single `Performance::Metrics::Savings_JSON` projection, with the
+/// Impact closure counts attached for the selected plan or the full default
+/// plan when no selection plan was supplied.
 pub fn Savings_JSON(
 	Root:&std::path::Path,
 	Selection:Option<&crate::Validate::Select::Plan>,
 	Records:&[Hosted::Stage::Record],
 	Prefix:&str,
 ) -> serde_json::Value {
+	let Selection_Model = match Selection {
+		Some(Plan) => Some(Selection_With_Impact(Root, Plan)),
+
+		None => Full_Selection_With_Impact(Root),
+	};
+
 	let Report = crate::Performance::Metrics::Build(
 		&crate::Performance::Metrics::Sample {
 			Stages:Records.to_vec(),
 
 			Outcomes:Outcomes(Root),
 
-			Selection:Selection
-				.map(crate::Performance::Metrics::Selection::From_Plan),
+			Selection:Selection_Model,
 
 			..Default::default()
 		},
@@ -1523,21 +1564,27 @@ pub fn Savings_JSON(
 }
 
 /// One-line selection/cache savings summary for text reports. Delegates to the
-/// single `Performance::Metrics::Savings_Summary` projection.
+/// single `Performance::Metrics::Savings_Summary` projection, with the Impact
+/// closure counts attached for the selected plan or the full default plan.
 pub fn Savings_Summary(
 	Root:&std::path::Path,
 	Selection:Option<&crate::Validate::Select::Plan>,
 	Records:&[Hosted::Stage::Record],
 	Prefix:&str,
 ) -> String {
+	let Selection_Model = match Selection {
+		Some(Plan) => Some(Selection_With_Impact(Root, Plan)),
+
+		None => Full_Selection_With_Impact(Root),
+	};
+
 	let Report = crate::Performance::Metrics::Build(
 		&crate::Performance::Metrics::Sample {
 			Stages:Records.to_vec(),
 
 			Outcomes:Outcomes(Root),
 
-			Selection:Selection
-				.map(crate::Performance::Metrics::Selection::From_Plan),
+			Selection:Selection_Model,
 
 			..Default::default()
 		},
@@ -1629,9 +1676,9 @@ pub const Cross_Owner_Prefixes:&[&str] = &[
 
 	"Element/Maintain/Configuration/Source/Registry",
 
-	"Element/Maintain/Generator/Source/Registry.rs",
+	"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 
-	"Element/Maintain/Generator/Source/Registry",
+	"Element/Maintain/GeneratorRegistry",
 
 	"Element/Maintain/Configuration/Source/Ownership",
 
@@ -1781,8 +1828,9 @@ fn Is_Verification_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool 
 /// `Verification_Namespaces` entry when empty. Corrupt/invalid markers, report
 /// rows whose content-addressed report object is missing or corrupt, rows
 /// outside `Keep` (when supplied), rows matched by `Extra` and oldest rows over
-/// `Max_Entries` (`0` = no cap; ordered by `Updated`, namespace, name, producer
-/// and source) are evicted in one `Hosted::Stage::Cache::Collect_With_Dead` pass
+/// `Max_Entries` (`0` = no cap; bounded per scanned namespace, ordered by
+/// `Updated`, name, producer and source) are evicted in one
+/// `Hosted::Stage::Cache::Collect_With_Dead` pass
 /// (guarded `Manager::Evict`, leases respected) with the shared object sweep.
 /// Valid stage markers of other output classes in the same namespace (for
 /// example `gate:<Name>#Outcome` sections) are left to their stage owner and
@@ -1832,7 +1880,8 @@ pub fn Prune_With_Dead(
 		let mut Victims:BBTreeSet<(String, String, String, String)> =
 			BBTreeSet::new();
 
-		let mut Survivors:Vec<(u64, String, String, String, String)> = Vec::new();
+		let mut Survivors:BBTreeMap<String, Vec<(u64, String, String, String)>> =
+			BBTreeMap::new();
 
 		for Entry in Manager.Entries() {
 			let In_Target = if Stage.is_empty() {
@@ -1921,26 +1970,29 @@ pub fn Prune_With_Dead(
 				}
 			}
 
-			Survivors.push((
+			Survivors.entry(Entry.Namespace.clone()).or_default().push((
 				Entry.Updated,
-				Entry.Namespace.clone(),
 				Entry.Name.clone(),
 				Entry.Producer.clone(),
 				Entry.Source.clone(),
 			));
 		}
 
-		if Max_Entries > 0 && Survivors.len() > Max_Entries {
-			Survivors.sort();
+		if Max_Entries > 0 {
+			for (Namespace, mut Rows) in Survivors {
+				if Rows.len() <= Max_Entries {
+					continue;
+				}
 
-			let Excess = Survivors.len() - Max_Entries;
+				Rows.sort();
 
-			for (_, Namespace, Name, Producer, Source) in
-				Survivors.into_iter().take(Excess)
-			{
-				Pruned += 1;
+				let Excess = Rows.len() - Max_Entries;
 
-				Victims.insert((Namespace, Name, Producer, Source));
+				for (_, Name, Producer, Source) in Rows.into_iter().take(Excess) {
+					Pruned += 1;
+
+					Victims.insert((Namespace.clone(), Name, Producer, Source));
+				}
 			}
 		}
 
@@ -2067,37 +2119,32 @@ pub fn Invalidate_Stage(Root:&std::path::Path, Stage:&str) -> usize {
 	Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize
 }
 
-/// Evict verification rows of `Stage` (or every verification namespace when
-/// `Stage` is empty) whose recorded semantic generator identity differs from
-/// `Generator`; returns the number of rows removed. An empty `Generator` is a
-/// no-op so a caller without a current generator never wipes the ledger.
+/// Evict verification pass/report rows for one slot (`Stage`, `Name`) whose
+/// recorded semantic generator identity differs from `Generator`; returns the
+/// number of rows removed. Per-slot generator identities include the slot name
+/// in most families, so this hook is deliberately scoped to one slot; an empty
+/// `Stage`, `Name` or `Generator` is a no-op and never wipes the ledger. For a
+/// stage-wide generator or configuration change use `Invalidate_Stage` or
+/// prune with the active slot list.
 pub fn Invalidate_Generator(
 	Root:&std::path::Path,
 
 	Stage:&str,
 
+	Name:&str,
+
 	Generator:&str,
 ) -> usize {
-	if Generator.is_empty() {
+	if Stage.is_empty() || Name.is_empty() || Generator.is_empty() {
 		return 0;
 	}
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	let Target = match Stage.is_empty() {
-		true => None,
-
-		false => Some(Namespace_For_Stage(Stage)),
-	};
+	let Namespace = Namespace_For_Stage(Stage);
 
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
-		let In_Target = match &Target {
-			Some(Namespace) => Entry.Namespace == *Namespace,
-
-			None => Is_Verification_Namespace(&Entry.Namespace),
-		};
-
-		if !In_Target {
+		if Entry.Namespace != Namespace || Entry.Name != Name {
 			return false;
 		}
 
@@ -2107,15 +2154,10 @@ pub fn Invalidate_Generator(
 			return false;
 		};
 
-		if Marker.Schema != Hosted::Stage::Cache::Schema {
-			return false;
-		}
-
-		if !Stage.is_empty() && Marker.Stage != Stage {
-			return false;
-		}
-
-		Is_Verification_Row(&Marker, &Entry.Name) && Marker.Generator != Generator
+		Marker.Schema == Hosted::Stage::Cache::Schema
+			&& Marker.Stage == Stage
+			&& Is_Verification_Row(&Marker, &Entry.Name)
+			&& Marker.Generator != Generator
 	};
 
 	Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize

@@ -3,8 +3,10 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `PublishAggregateLinksMatchIndex`,
-//!   `PublishCrossVerifiesAllTrees`, `PublishGcPrunesStaleManifests`,
+//!   `PublishCrossMetrics`, `PublishCrossVerifiesAllTrees`,
+//!   `PublishGcPrunesStaleManifests`,
 //!   `PublishHostMapsAggregateAndElements`,
+//!   `PublishHeaderCachePolicy`,
 //!   `PublishManifestVerifiesLayoutHeadersAndHashes`,
 //!   `PublishRepairFixesExtraFilesAndTamper`, `PublishRepairSharedMetadata`.
 //!
@@ -15,6 +17,9 @@
 #[path = "Publish/PublishAggregateLinksMatchIndex.rs"]
 pub mod PublishAggregateLinksMatchIndex;
 
+#[path = "Publish/PublishCrossMetrics.rs"]
+pub mod PublishCrossMetrics;
+
 #[path = "Publish/PublishCrossVerifiesAllTrees.rs"]
 pub mod PublishCrossVerifiesAllTrees;
 
@@ -23,6 +28,9 @@ pub mod PublishHostMapsAggregateAndElements;
 
 #[path = "Publish/PublishGcPrunesStaleManifests.rs"]
 pub mod PublishGcPrunesStaleManifests;
+
+#[path = "Publish/PublishHeaderCachePolicy.rs"]
+pub mod PublishHeaderCachePolicy;
 
 #[path = "Publish/PublishManifestVerifiesLayoutHeadersAndHashes.rs"]
 pub mod PublishManifestVerifiesLayoutHeadersAndHashes;

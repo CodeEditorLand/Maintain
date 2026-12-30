@@ -1,0 +1,38 @@
+# CodegenReverse - the reverse-route generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenReverse - the reverse-route generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenReverse"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenReverse"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+CodegenOutput = { workspace = true }
+DeriveReverse = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Runtime = { workspace = true }
+Store = { workspace = true }
+Syntactic = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde_json = { workspace = true }

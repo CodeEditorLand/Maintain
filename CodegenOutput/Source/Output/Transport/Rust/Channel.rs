@@ -15,6 +15,9 @@
 //! ## Limits
 //!
 //! - Does not validate the rows; the model was validated before rendering.
+//! - Column token packing is intentionally serial: `Table::Index` mutates the
+//!   shared string pool and `proc_macro2::TokenStream` is `!Send`/`!Sync`;
+//!   independent output files are parallelized by `Output::Transport::Fn`.
 
 /// Pack every manifest channel into column tokens.
 pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {

@@ -18,6 +18,10 @@
 //!   (read-only package verification), `Ledger` (typed export-ledger
 //!   projection) and `Probe` (hardened manifest-digest and fresh-verification
 //!   probe).
+//! - `Cache` owns bounded GC/pruning, cross-owner invalidation and corruption
+//!   recovery for the two package stage-cache namespaces through
+//!   `Hosted::Stage::Cache` (`Collect_With_Dead`, `Manager_Of`) and
+//!   `Hosted::Cache::Manager` only.
 //! - `CLI` exposes the same owner as `Maintain Build Package
 //!   Stage|Verify|Probe|Ledger`; `Stage` derives and materializes the package
 //!   from `--Profile` (or the caller's `--PackageRoot`/`--BuiltRoot`/
@@ -49,6 +53,8 @@ pub mod Copy;
 pub mod Digest;
 
 pub mod Stage;
+
+pub mod Cache;
 
 pub mod Checksum;
 

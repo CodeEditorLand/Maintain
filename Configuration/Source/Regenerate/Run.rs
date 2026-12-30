@@ -87,10 +87,32 @@ pub fn Fn(
 		crate::Documentation::Run::Verify(&Root, &[], true)?;
 	}
 
+	if !Force && !crate::Validate::Incremental::Bypass_Active() {
+		let Active:Vec<String> = crate::Build::Pipeline::Stage::All()
+			.iter()
+			.map(|Each| Each.Checkpoint_Key().to_string())
+			.collect();
+
+		let _ = crate::Validate::Incremental::Prune(
+			&Root,
+			crate::Regenerate::Checkpoint::Stage_ID,
+			Some(&Active),
+			crate::Validate::Incremental::Maximum_Entries,
+		);
+	}
+
+	let Impact = crate::Validate::Impact::Closure_JSON(
+		&Root,
+		&crate::Validate::Select::Request::default(),
+	)
+	.unwrap_or_else(|Why| serde_json::json!({ "error": Why }));
+
 	if JSON {
 		let mut Value = Report.To_JSON();
 
 		if let Some(Object) = Value.as_object_mut() {
+			Object.insert(String::from("impact"), Impact.clone());
+
 			Object.insert(
 				String::from("outcomes"),
 				crate::Validate::Incremental::Outcomes_JSON(&Root),
@@ -114,6 +136,12 @@ pub fn Fn(
 		print!("{}", Report.To_JSONL());
 
 		print!("{}", crate::Validate::Incremental::Outcomes_JSONL(&Root));
+
+		if let Ok(Line) =
+			serde_json::to_string(&serde_json::json!({"kind":"impact","impact":Impact}))
+		{
+			println!("{Line}");
+		}
 	} else if Outcomes {
 		crate::Validate::Incremental::Print_Outcomes(&Root, false, false, false);
 

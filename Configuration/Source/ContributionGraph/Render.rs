@@ -779,10 +779,14 @@ pub fn Publish_To(Store_Path:&Path, Graph:&Graph) -> Result<usize, String> {
 pub fn Publish(Root:&Path) -> Result<usize, String> {
 	let Outcome = super::Derive::Derive(Root).map_err(|Why| Why.to_string())?;
 
-	Publish_To(
+	let Rows = Publish_To(
 		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
 		&Outcome.Value,
-	)
+	)?;
+
+	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
+
+	Ok(Rows)
 }
 
 /// Fill the canonical certificate provenance fields from the typed graph.

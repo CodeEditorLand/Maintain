@@ -229,11 +229,6 @@ pub struct Map {
 }
 
 impl Map {
-	/// The package row with the given topology key.
-	pub fn Package(&self, Key:&str) -> Option<&Package> {
-		self.Packages.iter().find(|Each| Each.Key == Key)
-	}
-
 	/// The export rows of one package key.
 	pub fn Exports_Of(&self, Package:&str) -> Vec<&Export_Rule> {
 		self.Exports.iter().filter(|Each| Each.Package == Package).collect()
@@ -245,10 +240,5 @@ impl Map {
 			.iter()
 			.filter(|Each| Each.Package == Package)
 			.collect()
-	}
-
-	/// Number of findings with the given kind.
-	pub fn Finding_Count(&self, Kind:&str) -> usize {
-		self.Findings.iter().filter(|Each| Each.Kind == Kind).count()
 	}
 }

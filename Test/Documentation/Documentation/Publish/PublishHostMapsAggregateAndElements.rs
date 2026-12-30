@@ -30,4 +30,38 @@ fn Fn() {
 		Host::Fn("SideCar"),
 		"https://rust.documentation.sidecar.editor.land/"
 	);
+
+	for Name in ["aggregate", "Water", "Mountain", "Common", "Maintain", "SideCar"] {
+		Host::Validate(Name, &Host::Fn(Name)).expect("host mapping");
+	}
+
+	assert!(Host::Validate(
+		"Water",
+		"https://rust.documentation.mountain.editor.land/"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"Water",
+		"http://rust.documentation.water.editor.land/"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"Water",
+		"https://rust.documentation.water.editor.land"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"Water",
+		"https://rust.documentation.WATER.editor.land/"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"aggregate",
+		"https://rust.documentation.editor.land/extra"
+	)
+	.is_err());
 }

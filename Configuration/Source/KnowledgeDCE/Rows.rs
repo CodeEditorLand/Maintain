@@ -512,7 +512,11 @@ pub fn Publish_Derived(
 
 	Plan_Digest:&str,
 ) -> Result<usize, String> {
-	Publish_To(&Store_Path(Root), Plan, State, Plan_Digest)
+	let Rows = Publish_To(&Store_Path(Root), Plan, State, Plan_Digest)?;
+
+	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
+
+	Ok(Rows)
 }
 
 /// Derive read-only and publish the plan/state rows to `Target/Knowledge.redb`.

@@ -27,8 +27,9 @@
 //!   current.
 //! - `DocsVerificationChecksLinksCountsAndStaleCacheMarkers`: authored Element
 //!   README/GitHub docs links and counts are verified against canonical
-//!   metadata; a wrong count, wrong reference link, missing index card or
-//!   stale Template index cache marker fails the read-only verification.
+//!   metadata; a wrong count, wrong reference link, missing index card, stale
+//!   removed-projection claim (Catalog::JSON/DerivationCatalog) or stale
+//!   Template index cache marker fails the read-only verification.
 //! - `MUST` use temporary directories only; no test writes the repository
 //!   index, the folded projections or runs a build.
 //!
@@ -418,6 +419,38 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 		),
 	)
 	.expect("restore github readme");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nCatalog::JSON() projects Land.DerivationCatalog/1.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("stale metadata claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("stale claim");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nGenerated from Element/Maintain/Generator/Source/Registry.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("deleted generator path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("deleted generator path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after stale claim");
 
 	let Air_Readme = Root.join("Element/Air/README.md");
 

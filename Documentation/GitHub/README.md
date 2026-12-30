@@ -116,7 +116,11 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Element/Maintain/Repository/Source/`                                     | Closed git operation set, remote access, upkeep and integration in the `Repository` leaf crate                                        |
 | `Element/Maintain/Format/Source/`                                         | Format passes, line endings and Markdown tables in the `Format` leaf crate                                                            |
 | `Element/Maintain/GeneratorRegistry/Source/`                              | Pure generation-registry data tables (owners, findings, overlaps, splice-allow, generators, derivations, artifacts, inputs, CLI verbs) in the `GeneratorRegistry` leaf crate |
-| `Configuration/Source/Transfer.rs`                                        | Tree copy and repository moves                                                                                                        |
+| `Element/Maintain/StateAuthority/Source/`, `Element/Maintain/DecisionPolicy/Source/` | State-authority matrix and decision-policy derivations in their leaf crates                                                          |
+| `Element/Maintain/Serve/Source/`, `Element/Maintain/Watch/Source/`        | Static HTTP host and incremental watch loop in their leaf crates                                                                      |
+| `Element/Maintain/Fixture/Source/`, `Element/Maintain/Manifest/Source/`   | Store fixture environment and manifest model in their leaf crates                                                                     |
+| `Element/Maintain/Mine/Source/`, `Element/Maintain/Plan/Source/`, `Element/Maintain/Receipt/Source/`, `Element/Maintain/Reconcile/Source/`, `Element/Maintain/Resolve/Source/`, `Element/Maintain/Verify/Source/`, `Element/Maintain/Viewer/Source/` | Miner round, plan/receipt/reconcile/resolve/verify and ConsoleViewer in their leaf crates |
+| `Element/Maintain/Transfer/Source/`                                       | Tree copy and repository moves in the `Transfer` leaf crate                                                                           |
 | `Configuration/Source/Test.rs`                                            | Cargo test/check wrapper and telemetry scan                                                                                           |
 | `Configuration/Source/Codegen.rs`, `Element/Maintain/Codegen/Source/`     | Codegen dispatch (`Engine`); generators, contract and DTO derivation in the `Codegen` leaf crate                                      |
 | `Configuration/Source/Template.rs`                                        | Template rendering                                                                                                                    |
@@ -124,13 +128,13 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/`       | Behavioural IR derivation (the `Implementation` ledger in the `Implementation` leaf crate; other contexts in the `Derive` leaf crate) |
 | `Configuration/Source/Script.rs`, `Element/Maintain/Release/Source/`      | Environment scripts; version planning in the `Release` leaf crate                                                                     |
 | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`            | Configuration-driven build and dev run                                                                                                |
-| `Configuration/Source/Container.rs`, `Element/Maintain/Icon/Source/`      | Compose stacks; icon sets in the `Icon` leaf crate                                                                                    |
+| `Element/Maintain/Container/Source/`, `Element/Maintain/Icon/Source/`     | Compose stacks in the `Container` leaf crate; icon sets in the `Icon` leaf crate                                                      |
 | `Configuration/Source/Knowledge.rs`, `Element/Maintain/Knowledge/Source/` | Knowledge store verbs; database, reader and records in the `Knowledge` leaf crate                                                     |
 | `Configuration/Source/Console.rs`, `Configuration/Source/Code.rs`         | Live Console and typed code mode                                                                                                      |
 | `Configuration/Source/Gate.rs`                                            | Shared-model gates                                                                                                                    |
 | `Configuration/Source/Assembly.rs`                                        | Twelve-material Element assembly                                                                                                      |
 | `Configuration/Source/Census.rs`                                          | Rust tree counts                                                                                                                      |
-| `Configuration/Source/Boundary.rs`                                        | Maintenance-plane boundary gate                                                                                                       |
+| `Element/Maintain/Boundary/Source/`                                       | Maintenance-plane boundary gate in the `Boundary` leaf crate                                                                          |
 | `Configuration/Source/Build/Contract/Target/Supported.rs`                 | Four supported release platforms                                                                                                      |
 | `Configuration/Source/Build/Contract/Target/Current.rs`                   | Compile-time host platform                                                                                                            |
 | `Configuration/Source/Build/Transaction/Lock.rs`                          | `Target/Build.lock` advisory build lock + shared-cache build lease                                                                    |
@@ -146,7 +150,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 - [Maintain][Maintain] 💪🏻 is the maintenance/control plane, not a product
   Element, a Research/Driver agent, a Probe, a Parity agent or a Water/Route
   owner. It acts on product repositories, manifests and maintenance outputs.
-- `Maintain::Boundary::Check::Fn` (reported as the `MaintainBoundary` gate)
+- `Boundary::Check::Fn` (reported as the `MaintainBoundary` gate)
   refuses forbidden research, driver and [Water][Water] 💧 artifacts
   (`Keys.json`, `Keys.rs`, `Research/`, `Classification.json`,
   `RouteState.json`, `Coverage.json`, `Parity.json`, `Replay.json`,

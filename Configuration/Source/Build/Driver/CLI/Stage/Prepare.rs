@@ -292,6 +292,8 @@ pub(crate) fn Fn(Environment:&BBTreeMap<String, String>) -> Type<()> {
 					"warn: [Prepare] could not write Rest/Tree marker {}: {Cause}",
 					Marker.display()
 				);
+			} else {
+				let _ = Hosted::Scan::Cache::Invalidate_Any(&Marker);
 			}
 
 			let Outputs = vec![Rest_Stage_Output(&MarkerValue)];

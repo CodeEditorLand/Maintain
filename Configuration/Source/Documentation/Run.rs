@@ -65,7 +65,15 @@ fn Verify_Cross(LandRoot:&Path) -> Type<()> {
 	let Cross = crate::Documentation::Publish::Cross::Fn(LandRoot)?;
 
 	if Cross.Passed() {
+		let VerifiedText = Cross.Verified.to_string();
+
+		Report::Detail(Word::Pass, &["documentation", VerifiedText.as_str(), "publish verified"]);
+
 		return Ok(());
+	}
+
+	for Each in &Cross.Failures {
+		Report::Warn(&Each.Tree, Word::Fail, &Each.Cause);
 	}
 
 	let Details:Vec<String> = Cross
@@ -94,6 +102,8 @@ fn Verify_Selection(
 
 use std::path::Path;
 
+use Evidential::Record::Word::Enum::Enum as Word;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Runtime::Report;
 
 use crate::Documentation::{Render, Scope, Verb, Verify};

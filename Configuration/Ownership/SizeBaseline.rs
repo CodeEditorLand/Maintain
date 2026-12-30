@@ -14,7 +14,7 @@ pub const Domain:&str = "Maintain.Ownership.Size";
 pub const Version:&str = "size-baseline/1";
 
 pub const Digest:&str =
-	"f6e31fc763d7b3685941dbd0ace010b20582a9eef42790ce339cf217d14d66a9";
+	"5be2b498715ef0b48eb36e21415c457d3c2b0008c5da8e103b364accc22a5947";
 
 pub static Entries:&[(&str, &str, u64)] = &[
 	("generated-rust", "Common.Build.Projections", 114742),
@@ -54,7 +54,6 @@ pub static Entries:&[(&str, &str, u64)] = &[
 	("generated-rust", "Maintain.LanguageAssociations", 36389),
 	("generated-rust", "Maintain.Template", 188756),
 	("generated-rust", "Maintain.Tools.TauriSurface", 37406),
-	("generated-rust", "Maintain.WorkspaceTopology", 33265),
 	("generated-rust", "Rest.Fact.Upstream.Contribution", 134736),
 	("generated-rust", "Rest.Fact.Upstream.VSCodeSchema", 52976),
 	("generated-rust", "tools.nls", 344861),
@@ -84,7 +83,6 @@ pub static Entries:&[(&str, &str, u64)] = &[
 	("generated-typescript", "Maintain.FeatureCore", 72619),
 	("generated-typescript", "Maintain.KnowledgeDCE", 1624),
 	("generated-typescript", "Maintain.StateAuthority", 18996),
-	("generated-typescript", "Maintain.WorkspaceTopology", 26423),
 	("generated-typescript", "Rest.Fact.Upstream.Contribution", 987),
 	("generated-typescript", "tools.nls", 377363),
 	("manifest", "Cargo.toml", 30509),
@@ -103,7 +101,6 @@ pub static Entries:&[(&str, &str, u64)] = &[
 	("manifest", "Element/Exchange/Cargo.toml", 1522),
 	("manifest", "Element/Grove/Cargo.toml", 3893),
 	("manifest", "Element/Maintain/Cargo.toml", 10452),
-	("manifest", "Element/Maintain/Codegen/Cargo.toml", 1944),
 	("manifest", "Element/Maintain/Compile/Cargo.toml", 738),
 	("manifest", "Element/Maintain/Derive/Cargo.toml", 2009),
 	("manifest", "Element/Maintain/FeatureCore/Cargo.toml", 1040),

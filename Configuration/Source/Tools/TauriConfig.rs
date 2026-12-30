@@ -83,11 +83,13 @@ impl Configs {
 
 		Configs.Store = ReadOptional(Root, STORE, &mut Configs.Errors);
 
-		Configs.Override =
-			std::fs::read_to_string(Root.join(OVERRIDE_SOURCE)).ok();
+		Configs.Override = Hosted::Scan::File::Text(&Root.join(OVERRIDE_SOURCE))
+			.ok()
+			.map(|Text| Text.to_string());
 
-		Configs.Execute =
-			std::fs::read_to_string(Root.join(EXECUTE_SOURCE)).ok();
+		Configs.Execute = Hosted::Scan::File::Text(&Root.join(EXECUTE_SOURCE))
+			.ok()
+			.map(|Text| Text.to_string());
 
 		Configs
 	}
@@ -125,11 +127,23 @@ impl Configs {
 /// Returns a message when the base config is missing, unreadable or invalid
 /// JSON.
 pub fn ReadBase(Root:&Path) -> Result<Value, String> {
-	serde_json::from_str(
-		&std::fs::read_to_string(&Root.join(BASE))
-			.map_err(|Cause| format!("{BASE}: {Cause}"))?,
+	let At = Root.join(BASE);
+
+	let Scanned = Hosted::Scan::File::Parsed::<Result<Value, String>>(
+		"maintain-tauri-config-json",
+		&At,
+		|Text| {
+			serde_json::from_str::<Value>(Text)
+				.map_err(|Cause| format!("{BASE}: invalid JSON ({Cause})"))
+		},
 	)
-	.map_err(|Cause| format!("{BASE}: invalid JSON ({Cause})"))
+	.map_err(|Cause| format!("{BASE}: {Cause}"))?;
+
+	match Scanned.as_ref() {
+		Ok(Value) => Ok(Value.clone()),
+
+		Err(Why) => Err(Why.clone()),
+	}
 }
 
 /// Read one optional config; missing files are skipped, existing invalid files
@@ -147,17 +161,22 @@ fn ReadOptional(
 		return None;
 	}
 
-	match std::fs::read_to_string(&Path) {
-		Ok(Text) => {
-			match serde_json::from_str::<Value>(&Text) {
-				Ok(Value) => Some(Value),
+	match Hosted::Scan::File::Parsed::<Result<Value, String>>(
+		"maintain-tauri-config-json",
+		&Path,
+		|Text| {
+			serde_json::from_str::<Value>(Text)
+				.map_err(|Cause| format!("{Relative}: invalid JSON ({Cause})"))
+		},
+	) {
+		Ok(Scanned) => match Scanned.as_ref() {
+			Ok(Value) => Some(Value.clone()),
 
-				Err(Cause) => {
-					Errors.push(format!("{Relative}: invalid JSON ({Cause})"));
+			Err(Why) => {
+				Errors.push(Why.clone());
 
-					None
-				},
-			}
+				None
+			},
 		},
 
 		Err(Cause) => {

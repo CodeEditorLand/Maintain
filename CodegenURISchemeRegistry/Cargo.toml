@@ -1,0 +1,32 @@
+# CodegenURISchemeRegistry - the URI-scheme registry generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenURISchemeRegistry - the URI-scheme registry generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenURISchemeRegistry"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenURISchemeRegistry"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+CodegenOutput = { workspace = true }
+Common = { workspace = true }
+Generator = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---

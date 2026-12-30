@@ -5,15 +5,17 @@
 //! - `Schema`: `land.documentation.publish/1`.
 //! - `Struct`: one tree's publish manifest: schema, tree name, base URL,
 //!   root-relative doc directory, `_headers` text and digest, sorted file
-//!   inventory (`Path`, `SHA256`, `Bytes`), `Files_Digest`, aggregate index
-//!   links (`Name`, `URL`) and the content-addressed `Cache_Key`.
+//!   inventory (`Path`, `SHA256`, `Bytes`), typed `_headers` cache policy
+//!   (`Cache_Policy`), `Files_Digest`, aggregate index links (`Name`, `URL`)
+//!   and the content-addressed `Cache_Key`.
 //! - `Fn(LandRoot, Target) -> Result<Struct, String>`: builds the manifest from
 //!   the tree's own `Documentation/Rust/doc` directory through
 //!   `Hosted::Digest::Tree::Manifest`/`Directory`, `Hosted::Digest::Bytes` and
-//!   `Hosted::Digest::File`; aggregate links come from `Scope::Resolve` and
-//!   `Host::Fn`.
+//!   `Hosted::Digest::File`; validates the `_headers` cache policy through
+//!   `Cache_Policy::From_Headers`; aggregate links come from `Scope::Resolve`
+//!   and `Host::Fn`.
 //! - `Cache_Key(&Struct) -> String`: canonical digest over schema, tree, base
-//!   URL, directory, headers digest, files digest and link rows.
+//!   URL, directory, headers digest, cache policy, files digest and link rows.
 //!
 //! ## Limits
 //!
@@ -67,6 +69,9 @@ pub struct Struct {
 	/// SHA-256 of `Headers`.
 	pub Headers_Digest:String,
 
+	/// Typed cache-control policy projected from `Headers`.
+	pub Cache_Policy:Cache_Policy::Struct,
+
 	/// Sorted published file inventory.
 	pub Files:Vec<File_Row>,
 
@@ -89,6 +94,9 @@ pub fn Cache_Key(Manifest:&Struct) -> String {
 		Manifest.Base_URL.clone(),
 		Manifest.Directory.clone(),
 		Manifest.Headers_Digest.clone(),
+		Manifest.Cache_Policy.HTML.clone(),
+		Manifest.Cache_Policy.Immutable.clone(),
+		Manifest.Cache_Policy.Immutable_Paths.join(","),
 		Manifest.Files_Digest.clone(),
 	];
 
@@ -112,6 +120,10 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Result<Struct, String> {
 		.map_err(|Why| format!("_headers: {Why}"))?;
 
 	let Headers_Digest = Hosted::Digest::Bytes::Fn(Headers.as_bytes());
+
+	let Cache_Policy =
+		crate::Documentation::Publish::Cache_Policy::From_Headers(&Headers)
+			.map_err(|Why| format!("_headers: {Why}"))?;
 
 	let (Files_Digest, _) = Hosted::Digest::Tree::Directory(&Doc)
 		.map_err(|Why| format!("doc tree: {Why}"))?;
@@ -163,6 +175,8 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Result<Struct, String> {
 
 		Headers_Digest,
 
+		Cache_Policy,
+
 		Files,
 
 		Files_Digest,
@@ -179,4 +193,4 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Result<Struct, String> {
 
 use std::path::Path;
 
-use crate::Documentation::Scope;
+use crate::Documentation::{Publish::Cache_Policy, Scope};

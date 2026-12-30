@@ -148,7 +148,19 @@ pub fn Run_Full_Uncached(
 		Detail,
 	);
 
-	let _ = crate::Performance::Metrics::Emit_Process(Root, None, None);
+	let Selection = crate::Validate::Impact::Query_Request(
+		Root,
+		&crate::Validate::Select::Request::default(),
+	)
+	.ok()
+	.map(|Query| {
+		crate::Performance::Metrics::Selection::From_Plan_With_Closure(
+			&Query.Plan,
+			&Query.Closure(),
+		)
+	});
+
+	let _ = crate::Performance::Metrics::Emit_Process(Root, Selection, None);
 
 	Outcomes
 }
@@ -262,6 +274,22 @@ pub fn Run_Selected_Names(
 
 	if !Validator_Names.is_empty() && !Harness_Selected {
 		Outcomes.push(Run_Validators(Root, Validator_Names));
+	}
+
+	if Cached && !Root.as_os_str().is_empty() && !crate::Validate::Incremental::Bypass_Active() {
+		let _ = crate::Validate::Incremental::Prune(
+			Root,
+			crate::Validate::Incremental::Stage_Gate,
+			None,
+			crate::Validate::Incremental::Maximum_Entries,
+		);
+
+		let _ = crate::Validate::Incremental::Prune(
+			Root,
+			"TypeScriptValidity",
+			None,
+			crate::Validate::Incremental::Maximum_Entries,
+		);
 	}
 
 	Outcomes

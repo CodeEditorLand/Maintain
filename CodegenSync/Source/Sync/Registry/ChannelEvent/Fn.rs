@@ -29,5 +29,5 @@ pub fn Fn(
 
 use std::path::Path;
 
-use ::DeriveChannel::SkyChannel::Project::Channel as ChannelRow;
+use ::DeriveSkyChannel::SkyChannel::Project::Channel as ChannelRow;
 use ::Generator::Runtime::Error::Result::Type;

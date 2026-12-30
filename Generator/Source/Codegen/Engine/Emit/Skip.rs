@@ -410,18 +410,1475 @@ pub fn Source_Digest(LandRoot:&Path) -> Result<String, String> {
 fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
 	let mut Material:Vec<u8> = Vec::new();
 
-	for (Crate, Relative) in [
-		("Eliminate", "Substrate/Eliminate/Source"),
-		("Hosted", "Substrate/Hosted/Source"),
-		("Syntactic", "Substrate/Syntactic/Source"),
-		("Generator", "Element/Maintain/Generator/Source"),
-		("CodegenEngine", "Element/Maintain/CodegenEngine/Source"),
-		("CodegenOutput", "Element/Maintain/CodegenOutput/Source"),
-		("CodegenProduct", "Element/Maintain/CodegenProduct/Source"),
-		("CodegenSync", "Element/Maintain/CodegenSync/Source"),
-		("CodegenContract", "Element/Maintain/CodegenContract/Source"),
-		("CodegenGenerator", "Element/Maintain/CodegenGenerator/Source"),
-	] {
+	let mut Roots:Vec<(String, String)> = vec![
+		("Eliminate".to_string(), "Substrate/Eliminate/Source".to_string()),
+		("Hosted".to_string(), "Substrate/Hosted/Source".to_string()),
+		("Syntactic".to_string(), "Substrate/Syntactic/Source".to_string()),
+		("Generator".to_string(), "Element/Maintain/Generator/Source".to_string()),
+	];
+
+	if let Ok(Entries) = std::fs::read_dir(LandRoot.join("Element/Maintain")) {
+		for Entry in Entries.flatten() {
+			let Name = Entry.file_name().to_string_lossy().into_owned();
+
+			if !Name.starts_with("Codegen") || !Entry.path().join("Source").is_dir()
+			{
+				continue;
+			}
+
+			Roots.push((Name.clone(), format!("Element/Maintain/{Name}/Source")));
+		}
+	}
+
+	Roots.sort();
+
+	for (Crate, Relative) in &Roots {
+		let Root = LandRoot.join(Relative);
+
+		let mut Files:Vec<String> = Vec::new();
+
+		if let Err(Why) =
+			Hosted::Cache::Collect_Sources::Fn(&Root, &Root, &mut Files)
+		{
+			let Absent = std::fs::metadata(&Root).err().is_some_and(|Error| {
+				Error.kind() == std::io::ErrorKind::NotFound
+			});
+
+			if !Absent {
+				return Err(Why);
+			}
+
+			Files.clear();
+		}
+
+		Files.sort();
+
+		for File in &Files {
+			let At = Root.join(File);
+
+			let Bytes = std::fs::read(&At)
+				.map_err(|Why| format!("{}: {Why}", At.display()))?;
+
+			Material.extend_from_slice(Crate.as_bytes());
+
+			Material.push(0);
+
+			Material.extend_from_slice(File.as_bytes());
+
+			Material.push(0);
+
+			Material.extend_from_slice(
+				Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
+			);
+
+			Material.push(b'\n');
+		}
+	}
+
+	if Material.is_empty() {
+		return Ok(String::new());
+	}
+
+	Ok(Hosted::Digest::Bytes::Fn(&Material))
+} # Codegen::Engine::Emit::Skip: skip rendering an unchanged artifact through the stage cache
+//!
+//! ## Contract
+//!
+//! - `Begin(LandRoot, At, Producer, Renderer, Material) -> Decision`: build the
+//!   pre-render identity of one artifact through `Hosted::Stage::Cache` and
+//!   probe it before the renderer runs. The identity uses the shared
+//!   stage-cache manager (`Hosted::Stage::Cache::Manager_Of(LandRoot)`),
+//!   namespace `maintain-codegen-render`, slot name the root-relative output
+//!   path, the renderer identity/version as its generator, the renderer's
+//!   derived rows/skeleton `Material` digest as its input, and a configuration
+//!   digest over the producer and `Source_Digest(LandRoot)`. `Decision::Hit`
+//!   means the recorded identity matches and the existing output file still has
+//!   its recorded SHA-256 (`Files_Current_At`), so the caller skips rendering
+//!   and reports unchanged; `Decision::Miss(Ticket)` means the caller renders
+//!   and writes the artifact and then records the pre-render marker.
+//! - `Fn(LandRoot, At, Producer, Renderer, Material, DryRun, Render) ->
+//!   Type<Emit::Struct>`: the one-step form for a generator that renders and
+//!   writes one artifact: a hit returns the unchanged `Emit::Struct` without
+//!   calling `Render`; a miss calls `Render`, writes the bytes through
+//!   `Emit::Write::Bytes::Fn` (the single Eliminate write stage, its one tsrs
+//!   gate and its emit skip cache) and records the pre-render marker through
+//!   `Ticket::Record` on a real run.
+//! - `Verbatim(LandRoot, At, Producer, Renderer, Material, DryRun, Label,
+//!   Render) -> Type<bool>`: the same pre-render probe for a verbatim artifact
+//!   that must be written without the Eliminate banner: a hit returns
+//!   unchanged; a miss calls `Render`, writes through
+//!   `Hosted::File::WriteChanged::Fn` (or compares without writing on a dry
+//!   run) and records the pre-render marker on a real run; a write failure is
+//!   `Enum::Manifest` prefixed with `Label`.
+//! - `Ticket::Record(DryRun)` / `Ticket::Record_Bytes(DryRun, Bytes)`: no-op on
+//!   a dry run, an uncacheable identity or (for `Record`) an unreadable output;
+//!   otherwise record one `Hosted::Stage::Cache::Output` for the root-relative
+//!   output with the written file's SHA-256 and publish the marker through
+//!   `Hosted::Stage::Cache::Record`, which stores the verified
+//!   content-addressed object and runs guarded collection. `Record_Bytes` is
+//!   for a derivation that derives before writing its artifacts: it records the
+//!   expected final digest and the marker can only hit once the written file
+//!   matches it.
+//! - `Digest_Material(&[&str]) -> String` / `Digest_Rows(Label, &[T: Debug]) ->
+//!   String` / `Digest_File(At) -> String`: canonical SHA-256 over the
+//!   renderer's ordered derived row parts through
+//!   `Hosted::Stage::Digest_Parts`; `Digest_Rows` hashes one labelled typed row
+//!   list's `Debug` projection (the same typed projection
+//!   `Generator::Stage::Digest_Derived_Rows` uses), and `Digest_File` hashes
+//!   one source file whose rows the renderer extracts (empty when unreadable).
+//! - `Source_Digest(LandRoot) -> Result<String, String>`: process-cached
+//!   SHA-256 over the sorted `.rs` source rows of
+//!   `Substrate/{Eliminate,Hosted,Syntactic}/Source`,
+//!   `Element/Maintain/Generator/Source` and the `Element/Maintain/Codegen*/Source` leaf crates
+//!   (the renderer, write stage and machine owners), so a renderer, formatter
+//!   or machine edit invalidates every pre-render marker without a manual
+//!   version bump. An unreadable source tree is refused as `Err`; `Begin` then
+//!   returns an uncacheable miss instead of keying on a partial tree.
+//! - `MUST` never change generated bytes: a hit returns unchanged only when the
+//!   output file on disk equals the recorded SHA-256 of a previous real write;
+//!   a miss renders and writes through the same write path as before.
+//! - `MUST NOT` record on a dry run or when the output cannot be hashed.
+//!
+//! ## Limits
+//!
+//! - One stage-cache slot per output path under namespace
+//!   `maintain-codegen-render`; it shares the manager root with the generator
+//!   stage cache (`maintain-codegen`) and the Eliminate emit cache
+//!   (`eliminate-emit`) and never adds a cache file or table.
+//! - `Source_Digest` is best effort: when the source trees are absent only the
+//!   declared `Renderer` identity/version distinguishes renderers; an
+//!   unreadable source tree makes the identity uncacheable so the renderer
+//!   still runs and nothing is recorded.
+//! - The pre-render key over-approximates rows when a caller passes a source
+//!   file or directory digest instead of typed rows; an over-approximation
+//!   causes a miss, never a stale hit.
+//! - A marker recorded before its output exists cannot hit until the output
+//!   file matches its recorded digest; the next miss restores the object.
+//! - `Begin` never writes; `Probe` only reads the manager entry and hashes the
+//!   existing output file.
+
+use std::{
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
+
+/// Schema tag folded into the pre-render configuration identity.
+const Schema:&str = "land.codegen-render/1";
+
+/// Cache namespace of pre-render records in the shared stage-cache manager.
+const Namespace:&str = "maintain-codegen-render";
+
+/// Pre-render decision for one artifact.
+pub enum Decision {
+	/// The recorded identity matches and the output file has its recorded
+	/// digest: skip rendering and writing, report unchanged.
+	Hit,
+
+	/// Render the artifact, write or compare it through the existing path, then
+	/// call `Ticket::Record` on a real run.
+	Miss(Ticket),
+}
+
+/// One pre-render cache miss awaiting its rendered and written output.
+pub struct Ticket {
+	LandRoot:PathBuf,
+
+	At:PathBuf,
+
+	Relative:String,
+
+	Stage:String,
+
+	Identity:Hosted::Stage::Cache::Identity,
+
+	Cacheable:bool,
+}
+
+/// Probe the shared stage cache for one artifact before rendering it.
+///
+/// Returns `Decision::Hit` only when the recorded pre-render identity matches
+/// and the existing output file still has its recorded SHA-256. Never renders,
+/// writes or panics.
+pub fn Begin(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Producer:&str,
+
+	Renderer:&str,
+
+	Material:&str,
+) -> Decision {
+	let Relative = At
+		.strip_prefix(LandRoot)
+		.ok()
+		.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
+		.unwrap_or_default();
+
+	let Cacheable = !Relative.is_empty()
+		&& !Relative.contains('\0')
+		&& !Renderer.is_empty()
+		&& !Producer.is_empty()
+		&& !Material.is_empty();
+
+	if !Cacheable {
+		return Uncacheable(LandRoot, At, Relative, Renderer);
+	}
+
+	let Source = match Source_Digest(LandRoot) {
+		Ok(Digest) => Digest,
+
+		Err(_) => return Uncacheable(LandRoot, At, Relative, Renderer),
+	};
+
+	let Configuration =
+		Hosted::Stage::Digest_Parts(&[Schema, Producer, Renderer, &Source]);
+
+	let Identity =
+		Hosted::Stage::Cache::Identity::New(Namespace, &Relative, Renderer)
+			.With_Input(Material)
+			.With_Configuration(&Configuration);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
+
+	let Probe = Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
+		Hosted::Stage::Cache::Files_Current_At(LandRoot, Outputs)
+	});
+
+	match Probe {
+		Hosted::Stage::Cache::Probe::Hit(_) => Decision::Hit,
+
+		Hosted::Stage::Cache::Probe::Miss { .. } => {
+			Decision::Miss(Ticket {
+				LandRoot:LandRoot.to_path_buf(),
+
+				At:At.to_path_buf(),
+
+				Stage:format!("Codegen.Render.{Relative}"),
+
+				Relative,
+
+				Identity,
+
+				Cacheable:true,
+			})
+		},
+	}
+}
+
+/// An uncacheable miss: the caller renders and writes, and `Ticket::Record`
+/// publishes nothing because the identity is incomplete.
+fn Uncacheable(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Relative:String,
+
+	Renderer:&str,
+) -> Decision {
+	Decision::Miss(Ticket {
+		LandRoot:LandRoot.to_path_buf(),
+
+		At:At.to_path_buf(),
+
+		Relative,
+
+		Stage:String::new(),
+
+		Identity:Hosted::Stage::Cache::Identity::New(
+			Namespace,
+			"uncacheable",
+			Renderer,
+		),
+
+		Cacheable:false,
+	})
+}
+
+/// Probe, render on a miss, write through the one write stage and record.
+///
+/// A hit returns the unchanged `Emit::Struct` without calling `Render`. A miss
+/// calls `Render`, writes the bytes through `Emit::Write::Bytes::Fn` (which
+/// stamps, gates and compares through the single Eliminate write stage) and
+/// records the pre-render marker on a real run.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when `Render` or the shared write stage refuses.
+pub fn Fn(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Producer:&str,
+
+	Renderer:&str,
+
+	Material:&str,
+
+	DryRun:bool,
+
+	Render:impl FnOnce() -> crate::Runtime::Error::Result::Type<Vec<u8>>,
+) -> crate::Runtime::Error::Result::Type<super::Struct::Struct> {
+	match Begin(LandRoot, At, Producer, Renderer, Material) {
+		Decision::Hit => {
+			Ok(super::Struct::Struct { Path:At.to_path_buf(), Changed:false })
+		},
+
+		Decision::Miss(Ticket) => {
+			let Bytes = Render()?;
+
+			let Emitted =
+				super::Write::Bytes::Fn(At, Bytes, Producer, DryRun, None)?;
+
+			Ticket.Record(DryRun);
+
+			Ok(Emitted)
+		},
+	}
+}
+
+/// Probe, render and write one verbatim (unstamped) artifact through
+/// `Hosted::File::WriteChanged::Fn`, recording the pre-render marker on a real
+/// run. A dry run compares without writing and never records.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` prefixed with `Label` when the write fails.
+pub fn Verbatim(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Producer:&str,
+
+	Renderer:&str,
+
+	Material:&str,
+
+	DryRun:bool,
+
+	Label:&str,
+
+	Render:impl FnOnce() -> String,
+) -> crate::Runtime::Error::Result::Type<bool> {
+	match Begin(LandRoot, At, Producer, Renderer, Material) {
+		Decision::Hit => Ok(false),
+
+		Decision::Miss(Ticket) => {
+			let Text = Render();
+
+			if DryRun {
+				return Ok(std::fs::read_to_string(At).ok().as_deref()
+					!= Some(Text.as_str()));
+			}
+
+			let Changed =
+				Hosted::File::WriteChanged::Fn(At, &Text).map_err(|Why| {
+					crate::Runtime::Error::Enum::Manifest(format!(
+						"{Label}: {Why}"
+					))
+				})?;
+
+			Ticket.Record(false);
+
+			Ok(Changed)
+		},
+	}
+}
+
+impl Ticket {
+	/// The artifact path this ticket was begun for.
+	pub fn Path(&self) -> &Path { &self.At }
+
+	/// Record the written output's digest and publish the pre-render marker on
+	/// a real run; a dry run, an uncacheable identity or an unreadable output
+	/// is a no-op.
+	pub fn Record(&self, DryRun:bool) {
+		if DryRun || !self.Cacheable {
+			return;
+		}
+
+		let Ok(Digest) = Hosted::Digest::File::Fn(&self.At) else {
+			return;
+		};
+
+		self.Publish(Digest);
+	}
+
+	/// Record the expected final digest of an artifact whose write happens
+	/// after derivation; a dry run or an uncacheable identity is a no-op.
+	pub fn Record_Bytes(&self, DryRun:bool, Bytes:&[u8]) {
+		if DryRun || !self.Cacheable {
+			return;
+		}
+
+		self.Publish(Hosted::Digest::Bytes::Fn(Bytes));
+	}
+
+	fn Publish(&self, Digest:String) {
+		let Outputs = vec![Hosted::Stage::Cache::Output {
+			At:self.Relative.clone(),
+
+			Digest,
+		}];
+
+		let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+
+		let Marker = Hosted::Stage::Cache::Marker::New(
+			&self.Stage,
+			&self.Identity,
+			&Output_Digest,
+			Outputs,
+		);
+
+		let Manager = Hosted::Stage::Cache::Manager_Of(&self.LandRoot);
+
+		let _ = Hosted::Stage::Cache::Record(
+			&Manager,
+			&self.LandRoot,
+			&self.Identity,
+			&Marker,
+		);
+	}
+}
+
+/// Canonical SHA-256 over the ordered row parts of one renderer's material.
+pub fn Digest_Material(Parts:&[&str]) -> String {
+	Hosted::Stage::Digest_Parts(Parts)
+}
+
+/// Canonical SHA-256 over one labelled typed row list's `Debug` projection.
+pub fn Digest_Rows<T:std::fmt::Debug>(Label:&str, Rows:&[T]) -> String {
+	let Encoded:Vec<String> =
+		Rows.iter().map(|Each| format!("{Each:?}")).collect();
+
+	let Refs:Vec<&str> = Encoded.iter().map(String::as_str).collect();
+
+	let mut Parts:Vec<&str> = Vec::with_capacity(Refs.len() + 1);
+
+	Parts.push(Label);
+
+	Parts.extend(Refs);
+
+	Digest_Material(&Parts)
+}
+
+/// SHA-256 of one source file whose rows a renderer extracts; empty when it
+/// cannot be read.
+pub fn Digest_File(At:&Path) -> String {
+	Hosted::Digest::File::Fn(At).unwrap_or_default()
+}
+
+/// SHA-256 of the renderer, write stage and machine source trees, cached per
+/// process; empty when those trees are absent, `Err` when a source tree
+/// cannot be read.
+pub fn Source_Digest(LandRoot:&Path) -> Result<String, String> {
+	static Cached:OnceLock<(PathBuf, Result<String, String>)> = OnceLock::new();
+
+	let Known = Cached.get_or_init(|| {
+		(LandRoot.to_path_buf(), Compute_Source_Digest(LandRoot))
+	});
+
+	if Known.0 == LandRoot {
+		Known.1.clone()
+	} else {
+		Compute_Source_Digest(LandRoot)
+	}
+}
+
+fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
+	let mut Material:Vec<u8> = Vec::new();
+
+	let mut Roots:Vec<(String, String)> = vec![
+		("Eliminate".to_string(), "Substrate/Eliminate/Source".to_string()),
+		("Hosted".to_string(), "Substrate/Hosted/Source".to_string()),
+		("Syntactic".to_string(), "Substrate/Syntactic/Source".to_string()),
+		("Generator".to_string(), "Element/Maintain/Generator/Source".to_string()),
+	];
+
+	if let Ok(Entries) = std::fs::read_dir(LandRoot.join("Element/Maintain")) {
+		for Entry in Entries.flatten() {
+			let Name = Entry.file_name().to_string_lossy().into_owned();
+
+			if !Name.starts_with("Codegen") || !Entry.path().join("Source").is_dir()
+			{
+				continue;
+			}
+
+			Roots.push((Name.clone(), format!("Element/Maintain/{Name}/Source")));
+		}
+	}
+
+	Roots.sort();
+
+	for (Crate, Relative) in &Roots {
+		let Root = LandRoot.join(Relative);
+
+		let mut Files:Vec<String> = Vec::new();
+
+		if let Err(Why) =
+			Hosted::Cache::Collect_Sources::Fn(&Root, &Root, &mut Files)
+		{
+			let Absent = std::fs::metadata(&Root).err().is_some_and(|Error| {
+				Error.kind() == std::io::ErrorKind::NotFound
+			});
+
+			if !Absent {
+				return Err(Why);
+			}
+
+			Files.clear();
+		}
+
+		Files.sort();
+
+		for File in &Files {
+			let At = Root.join(File);
+
+			let Bytes = std::fs::read(&At)
+				.map_err(|Why| format!("{}: {Why}", At.display()))?;
+
+			Material.extend_from_slice(Crate.as_bytes());
+
+			Material.push(0);
+
+			Material.extend_from_slice(File.as_bytes());
+
+			Material.push(0);
+
+			Material.extend_from_slice(
+				Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
+			);
+
+			Material.push(b'\n');
+		}
+	}
+
+	if Material.is_empty() {
+		return Ok(String::new());
+	}
+
+	Ok(Hosted::Digest::Bytes::Fn(&Material))
+} # Codegen::Engine::Emit::Skip: skip rendering an unchanged artifact through the stage cache
+//!
+//! ## Contract
+//!
+//! - `Begin(LandRoot, At, Producer, Renderer, Material) -> Decision`: build the
+//!   pre-render identity of one artifact through `Hosted::Stage::Cache` and
+//!   probe it before the renderer runs. The identity uses the shared
+//!   stage-cache manager (`Hosted::Stage::Cache::Manager_Of(LandRoot)`),
+//!   namespace `maintain-codegen-render`, slot name the root-relative output
+//!   path, the renderer identity/version as its generator, the renderer's
+//!   derived rows/skeleton `Material` digest as its input, and a configuration
+//!   digest over the producer and `Source_Digest(LandRoot)`. `Decision::Hit`
+//!   means the recorded identity matches and the existing output file still has
+//!   its recorded SHA-256 (`Files_Current_At`), so the caller skips rendering
+//!   and reports unchanged; `Decision::Miss(Ticket)` means the caller renders
+//!   and writes the artifact and then records the pre-render marker.
+//! - `Fn(LandRoot, At, Producer, Renderer, Material, DryRun, Render) ->
+//!   Type<Emit::Struct>`: the one-step form for a generator that renders and
+//!   writes one artifact: a hit returns the unchanged `Emit::Struct` without
+//!   calling `Render`; a miss calls `Render`, writes the bytes through
+//!   `Emit::Write::Bytes::Fn` (the single Eliminate write stage, its one tsrs
+//!   gate and its emit skip cache) and records the pre-render marker through
+//!   `Ticket::Record` on a real run.
+//! - `Verbatim(LandRoot, At, Producer, Renderer, Material, DryRun, Label,
+//!   Render) -> Type<bool>`: the same pre-render probe for a verbatim artifact
+//!   that must be written without the Eliminate banner: a hit returns
+//!   unchanged; a miss calls `Render`, writes through
+//!   `Hosted::File::WriteChanged::Fn` (or compares without writing on a dry
+//!   run) and records the pre-render marker on a real run; a write failure is
+//!   `Enum::Manifest` prefixed with `Label`.
+//! - `Ticket::Record(DryRun)` / `Ticket::Record_Bytes(DryRun, Bytes)`: no-op on
+//!   a dry run, an uncacheable identity or (for `Record`) an unreadable output;
+//!   otherwise record one `Hosted::Stage::Cache::Output` for the root-relative
+//!   output with the written file's SHA-256 and publish the marker through
+//!   `Hosted::Stage::Cache::Record`, which stores the verified
+//!   content-addressed object and runs guarded collection. `Record_Bytes` is
+//!   for a derivation that derives before writing its artifacts: it records the
+//!   expected final digest and the marker can only hit once the written file
+//!   matches it.
+//! - `Digest_Material(&[&str]) -> String` / `Digest_Rows(Label, &[T: Debug]) ->
+//!   String` / `Digest_File(At) -> String`: canonical SHA-256 over the
+//!   renderer's ordered derived row parts through
+//!   `Hosted::Stage::Digest_Parts`; `Digest_Rows` hashes one labelled typed row
+//!   list's `Debug` projection (the same typed projection
+//!   `Generator::Stage::Digest_Derived_Rows` uses), and `Digest_File` hashes
+//!   one source file whose rows the renderer extracts (empty when unreadable).
+//! - `Source_Digest(LandRoot) -> Result<String, String>`: process-cached
+//!   SHA-256 over the sorted `.rs` source rows of
+//!   `Substrate/{Eliminate,Hosted,Syntactic}/Source`,
+//!   `Element/Maintain/Generator/Source` and the `Element/Maintain/Codegen*/Source` leaf crates
+//!   (the renderer, write stage and machine owners), so a renderer, formatter
+//!   or machine edit invalidates every pre-render marker without a manual
+//!   version bump. An unreadable source tree is refused as `Err`; `Begin` then
+//!   returns an uncacheable miss instead of keying on a partial tree.
+//! - `MUST` never change generated bytes: a hit returns unchanged only when the
+//!   output file on disk equals the recorded SHA-256 of a previous real write;
+//!   a miss renders and writes through the same write path as before.
+//! - `MUST NOT` record on a dry run or when the output cannot be hashed.
+//!
+//! ## Limits
+//!
+//! - One stage-cache slot per output path under namespace
+//!   `maintain-codegen-render`; it shares the manager root with the generator
+//!   stage cache (`maintain-codegen`) and the Eliminate emit cache
+//!   (`eliminate-emit`) and never adds a cache file or table.
+//! - `Source_Digest` is best effort: when the source trees are absent only the
+//!   declared `Renderer` identity/version distinguishes renderers; an
+//!   unreadable source tree makes the identity uncacheable so the renderer
+//!   still runs and nothing is recorded.
+//! - The pre-render key over-approximates rows when a caller passes a source
+//!   file or directory digest instead of typed rows; an over-approximation
+//!   causes a miss, never a stale hit.
+//! - A marker recorded before its output exists cannot hit until the output
+//!   file matches its recorded digest; the next miss restores the object.
+//! - `Begin` never writes; `Probe` only reads the manager entry and hashes the
+//!   existing output file.
+
+use std::{
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
+
+/// Schema tag folded into the pre-render configuration identity.
+const Schema:&str = "land.codegen-render/1";
+
+/// Cache namespace of pre-render records in the shared stage-cache manager.
+const Namespace:&str = "maintain-codegen-render";
+
+/// Pre-render decision for one artifact.
+pub enum Decision {
+	/// The recorded identity matches and the output file has its recorded
+	/// digest: skip rendering and writing, report unchanged.
+	Hit,
+
+	/// Render the artifact, write or compare it through the existing path, then
+	/// call `Ticket::Record` on a real run.
+	Miss(Ticket),
+}
+
+/// One pre-render cache miss awaiting its rendered and written output.
+pub struct Ticket {
+	LandRoot:PathBuf,
+
+	At:PathBuf,
+
+	Relative:String,
+
+	Stage:String,
+
+	Identity:Hosted::Stage::Cache::Identity,
+
+	Cacheable:bool,
+}
+
+/// Probe the shared stage cache for one artifact before rendering it.
+///
+/// Returns `Decision::Hit` only when the recorded pre-render identity matches
+/// and the existing output file still has its recorded SHA-256. Never renders,
+/// writes or panics.
+pub fn Begin(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Producer:&str,
+
+	Renderer:&str,
+
+	Material:&str,
+) -> Decision {
+	let Relative = At
+		.strip_prefix(LandRoot)
+		.ok()
+		.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
+		.unwrap_or_default();
+
+	let Cacheable = !Relative.is_empty()
+		&& !Relative.contains('\0')
+		&& !Renderer.is_empty()
+		&& !Producer.is_empty()
+		&& !Material.is_empty();
+
+	if !Cacheable {
+		return Uncacheable(LandRoot, At, Relative, Renderer);
+	}
+
+	let Source = match Source_Digest(LandRoot) {
+		Ok(Digest) => Digest,
+
+		Err(_) => return Uncacheable(LandRoot, At, Relative, Renderer),
+	};
+
+	let Configuration =
+		Hosted::Stage::Digest_Parts(&[Schema, Producer, Renderer, &Source]);
+
+	let Identity =
+		Hosted::Stage::Cache::Identity::New(Namespace, &Relative, Renderer)
+			.With_Input(Material)
+			.With_Configuration(&Configuration);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
+
+	let Probe = Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
+		Hosted::Stage::Cache::Files_Current_At(LandRoot, Outputs)
+	});
+
+	match Probe {
+		Hosted::Stage::Cache::Probe::Hit(_) => Decision::Hit,
+
+		Hosted::Stage::Cache::Probe::Miss { .. } => {
+			Decision::Miss(Ticket {
+				LandRoot:LandRoot.to_path_buf(),
+
+				At:At.to_path_buf(),
+
+				Stage:format!("Codegen.Render.{Relative}"),
+
+				Relative,
+
+				Identity,
+
+				Cacheable:true,
+			})
+		},
+	}
+}
+
+/// An uncacheable miss: the caller renders and writes, and `Ticket::Record`
+/// publishes nothing because the identity is incomplete.
+fn Uncacheable(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Relative:String,
+
+	Renderer:&str,
+) -> Decision {
+	Decision::Miss(Ticket {
+		LandRoot:LandRoot.to_path_buf(),
+
+		At:At.to_path_buf(),
+
+		Relative,
+
+		Stage:String::new(),
+
+		Identity:Hosted::Stage::Cache::Identity::New(
+			Namespace,
+			"uncacheable",
+			Renderer,
+		),
+
+		Cacheable:false,
+	})
+}
+
+/// Probe, render on a miss, write through the one write stage and record.
+///
+/// A hit returns the unchanged `Emit::Struct` without calling `Render`. A miss
+/// calls `Render`, writes the bytes through `Emit::Write::Bytes::Fn` (which
+/// stamps, gates and compares through the single Eliminate write stage) and
+/// records the pre-render marker on a real run.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when `Render` or the shared write stage refuses.
+pub fn Fn(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Producer:&str,
+
+	Renderer:&str,
+
+	Material:&str,
+
+	DryRun:bool,
+
+	Render:impl FnOnce() -> crate::Runtime::Error::Result::Type<Vec<u8>>,
+) -> crate::Runtime::Error::Result::Type<super::Struct::Struct> {
+	match Begin(LandRoot, At, Producer, Renderer, Material) {
+		Decision::Hit => {
+			Ok(super::Struct::Struct { Path:At.to_path_buf(), Changed:false })
+		},
+
+		Decision::Miss(Ticket) => {
+			let Bytes = Render()?;
+
+			let Emitted =
+				super::Write::Bytes::Fn(At, Bytes, Producer, DryRun, None)?;
+
+			Ticket.Record(DryRun);
+
+			Ok(Emitted)
+		},
+	}
+}
+
+/// Probe, render and write one verbatim (unstamped) artifact through
+/// `Hosted::File::WriteChanged::Fn`, recording the pre-render marker on a real
+/// run. A dry run compares without writing and never records.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` prefixed with `Label` when the write fails.
+pub fn Verbatim(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Producer:&str,
+
+	Renderer:&str,
+
+	Material:&str,
+
+	DryRun:bool,
+
+	Label:&str,
+
+	Render:impl FnOnce() -> String,
+) -> crate::Runtime::Error::Result::Type<bool> {
+	match Begin(LandRoot, At, Producer, Renderer, Material) {
+		Decision::Hit => Ok(false),
+
+		Decision::Miss(Ticket) => {
+			let Text = Render();
+
+			if DryRun {
+				return Ok(std::fs::read_to_string(At).ok().as_deref()
+					!= Some(Text.as_str()));
+			}
+
+			let Changed =
+				Hosted::File::WriteChanged::Fn(At, &Text).map_err(|Why| {
+					crate::Runtime::Error::Enum::Manifest(format!(
+						"{Label}: {Why}"
+					))
+				})?;
+
+			Ticket.Record(false);
+
+			Ok(Changed)
+		},
+	}
+}
+
+impl Ticket {
+	/// The artifact path this ticket was begun for.
+	pub fn Path(&self) -> &Path { &self.At }
+
+	/// Record the written output's digest and publish the pre-render marker on
+	/// a real run; a dry run, an uncacheable identity or an unreadable output
+	/// is a no-op.
+	pub fn Record(&self, DryRun:bool) {
+		if DryRun || !self.Cacheable {
+			return;
+		}
+
+		let Ok(Digest) = Hosted::Digest::File::Fn(&self.At) else {
+			return;
+		};
+
+		self.Publish(Digest);
+	}
+
+	/// Record the expected final digest of an artifact whose write happens
+	/// after derivation; a dry run or an uncacheable identity is a no-op.
+	pub fn Record_Bytes(&self, DryRun:bool, Bytes:&[u8]) {
+		if DryRun || !self.Cacheable {
+			return;
+		}
+
+		self.Publish(Hosted::Digest::Bytes::Fn(Bytes));
+	}
+
+	fn Publish(&self, Digest:String) {
+		let Outputs = vec![Hosted::Stage::Cache::Output {
+			At:self.Relative.clone(),
+
+			Digest,
+		}];
+
+		let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+
+		let Marker = Hosted::Stage::Cache::Marker::New(
+			&self.Stage,
+			&self.Identity,
+			&Output_Digest,
+			Outputs,
+		);
+
+		let Manager = Hosted::Stage::Cache::Manager_Of(&self.LandRoot);
+
+		let _ = Hosted::Stage::Cache::Record(
+			&Manager,
+			&self.LandRoot,
+			&self.Identity,
+			&Marker,
+		);
+	}
+}
+
+/// Canonical SHA-256 over the ordered row parts of one renderer's material.
+pub fn Digest_Material(Parts:&[&str]) -> String {
+	Hosted::Stage::Digest_Parts(Parts)
+}
+
+/// Canonical SHA-256 over one labelled typed row list's `Debug` projection.
+pub fn Digest_Rows<T:std::fmt::Debug>(Label:&str, Rows:&[T]) -> String {
+	let Encoded:Vec<String> =
+		Rows.iter().map(|Each| format!("{Each:?}")).collect();
+
+	let Refs:Vec<&str> = Encoded.iter().map(String::as_str).collect();
+
+	let mut Parts:Vec<&str> = Vec::with_capacity(Refs.len() + 1);
+
+	Parts.push(Label);
+
+	Parts.extend(Refs);
+
+	Digest_Material(&Parts)
+}
+
+/// SHA-256 of one source file whose rows a renderer extracts; empty when it
+/// cannot be read.
+pub fn Digest_File(At:&Path) -> String {
+	Hosted::Digest::File::Fn(At).unwrap_or_default()
+}
+
+/// SHA-256 of the renderer, write stage and machine source trees, cached per
+/// process; empty when those trees are absent, `Err` when a source tree
+/// cannot be read.
+pub fn Source_Digest(LandRoot:&Path) -> Result<String, String> {
+	static Cached:OnceLock<(PathBuf, Result<String, String>)> = OnceLock::new();
+
+	let Known = Cached.get_or_init(|| {
+		(LandRoot.to_path_buf(), Compute_Source_Digest(LandRoot))
+	});
+
+	if Known.0 == LandRoot {
+		Known.1.clone()
+	} else {
+		Compute_Source_Digest(LandRoot)
+	}
+}
+
+fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
+	let mut Material:Vec<u8> = Vec::new();
+
+	let mut Roots:Vec<(String, String)> = vec![
+		("Eliminate".to_string(), "Substrate/Eliminate/Source".to_string()),
+		("Hosted".to_string(), "Substrate/Hosted/Source".to_string()),
+		("Syntactic".to_string(), "Substrate/Syntactic/Source".to_string()),
+		("Generator".to_string(), "Element/Maintain/Generator/Source".to_string()),
+	];
+
+	if let Ok(Entries) = std::fs::read_dir(LandRoot.join("Element/Maintain")) {
+		for Entry in Entries.flatten() {
+			let Name = Entry.file_name().to_string_lossy().into_owned();
+
+			if !Name.starts_with("Codegen") || !Entry.path().join("Source").is_dir()
+			{
+				continue;
+			}
+
+			Roots.push((Name.clone(), format!("Element/Maintain/{Name}/Source")));
+		}
+	}
+
+	Roots.sort();
+
+	for (Crate, Relative) in &Roots {
+		let Root = LandRoot.join(Relative);
+
+		let mut Files:Vec<String> = Vec::new();
+
+		if let Err(Why) =
+			Hosted::Cache::Collect_Sources::Fn(&Root, &Root, &mut Files)
+		{
+			let Absent = std::fs::metadata(&Root).err().is_some_and(|Error| {
+				Error.kind() == std::io::ErrorKind::NotFound
+			});
+
+			if !Absent {
+				return Err(Why);
+			}
+
+			Files.clear();
+		}
+
+		Files.sort();
+
+		for File in &Files {
+			let At = Root.join(File);
+
+			let Bytes = std::fs::read(&At)
+				.map_err(|Why| format!("{}: {Why}", At.display()))?;
+
+			Material.extend_from_slice(Crate.as_bytes());
+
+			Material.push(0);
+
+			Material.extend_from_slice(File.as_bytes());
+
+			Material.push(0);
+
+			Material.extend_from_slice(
+				Hosted::Digest::Bytes::Fn(&Bytes).as_bytes(),
+			);
+
+			Material.push(b'\n');
+		}
+	}
+
+	if Material.is_empty() {
+		return Ok(String::new());
+	}
+
+	Ok(Hosted::Digest::Bytes::Fn(&Material))
+} # Codegen::Engine::Emit::Skip: skip rendering an unchanged artifact through the stage cache
+//!
+//! ## Contract
+//!
+//! - `Begin(LandRoot, At, Producer, Renderer, Material) -> Decision`: build the
+//!   pre-render identity of one artifact through `Hosted::Stage::Cache` and
+//!   probe it before the renderer runs. The identity uses the shared
+//!   stage-cache manager (`Hosted::Stage::Cache::Manager_Of(LandRoot)`),
+//!   namespace `maintain-codegen-render`, slot name the root-relative output
+//!   path, the renderer identity/version as its generator, the renderer's
+//!   derived rows/skeleton `Material` digest as its input, and a configuration
+//!   digest over the producer and `Source_Digest(LandRoot)`. `Decision::Hit`
+//!   means the recorded identity matches and the existing output file still has
+//!   its recorded SHA-256 (`Files_Current_At`), so the caller skips rendering
+//!   and reports unchanged; `Decision::Miss(Ticket)` means the caller renders
+//!   and writes the artifact and then records the pre-render marker.
+//! - `Fn(LandRoot, At, Producer, Renderer, Material, DryRun, Render) ->
+//!   Type<Emit::Struct>`: the one-step form for a generator that renders and
+//!   writes one artifact: a hit returns the unchanged `Emit::Struct` without
+//!   calling `Render`; a miss calls `Render`, writes the bytes through
+//!   `Emit::Write::Bytes::Fn` (the single Eliminate write stage, its one tsrs
+//!   gate and its emit skip cache) and records the pre-render marker through
+//!   `Ticket::Record` on a real run.
+//! - `Verbatim(LandRoot, At, Producer, Renderer, Material, DryRun, Label,
+//!   Render) -> Type<bool>`: the same pre-render probe for a verbatim artifact
+//!   that must be written without the Eliminate banner: a hit returns
+//!   unchanged; a miss calls `Render`, writes through
+//!   `Hosted::File::WriteChanged::Fn` (or compares without writing on a dry
+//!   run) and records the pre-render marker on a real run; a write failure is
+//!   `Enum::Manifest` prefixed with `Label`.
+//! - `Ticket::Record(DryRun)` / `Ticket::Record_Bytes(DryRun, Bytes)`: no-op on
+//!   a dry run, an uncacheable identity or (for `Record`) an unreadable output;
+//!   otherwise record one `Hosted::Stage::Cache::Output` for the root-relative
+//!   output with the written file's SHA-256 and publish the marker through
+//!   `Hosted::Stage::Cache::Record`, which stores the verified
+//!   content-addressed object and runs guarded collection. `Record_Bytes` is
+//!   for a derivation that derives before writing its artifacts: it records the
+//!   expected final digest and the marker can only hit once the written file
+//!   matches it.
+//! - `Digest_Material(&[&str]) -> String` / `Digest_Rows(Label, &[T: Debug]) ->
+//!   String` / `Digest_File(At) -> String`: canonical SHA-256 over the
+//!   renderer's ordered derived row parts through
+//!   `Hosted::Stage::Digest_Parts`; `Digest_Rows` hashes one labelled typed row
+//!   list's `Debug` projection (the same typed projection
+//!   `Generator::Stage::Digest_Derived_Rows` uses), and `Digest_File` hashes
+//!   one source file whose rows the renderer extracts (empty when unreadable).
+//! - `Source_Digest(LandRoot) -> Result<String, String>`: process-cached
+//!   SHA-256 over the sorted `.rs` source rows of
+//!   `Substrate/{Eliminate,Hosted,Syntactic}/Source`,
+//!   `Element/Maintain/Generator/Source` and the `Element/Maintain/Codegen*/Source` leaf crates
+//!   (the renderer, write stage and machine owners), so a renderer, formatter
+//!   or machine edit invalidates every pre-render marker without a manual
+//!   version bump. An unreadable source tree is refused as `Err`; `Begin` then
+//!   returns an uncacheable miss instead of keying on a partial tree.
+//! - `MUST` never change generated bytes: a hit returns unchanged only when the
+//!   output file on disk equals the recorded SHA-256 of a previous real write;
+//!   a miss renders and writes through the same write path as before.
+//! - `MUST NOT` record on a dry run or when the output cannot be hashed.
+//!
+//! ## Limits
+//!
+//! - One stage-cache slot per output path under namespace
+//!   `maintain-codegen-render`; it shares the manager root with the generator
+//!   stage cache (`maintain-codegen`) and the Eliminate emit cache
+//!   (`eliminate-emit`) and never adds a cache file or table.
+//! - `Source_Digest` is best effort: when the source trees are absent only the
+//!   declared `Renderer` identity/version distinguishes renderers; an
+//!   unreadable source tree makes the identity uncacheable so the renderer
+//!   still runs and nothing is recorded.
+//! - The pre-render key over-approximates rows when a caller passes a source
+//!   file or directory digest instead of typed rows; an over-approximation
+//!   causes a miss, never a stale hit.
+//! - A marker recorded before its output exists cannot hit until the output
+//!   file matches its recorded digest; the next miss restores the object.
+//! - `Begin` never writes; `Probe` only reads the manager entry and hashes the
+//!   existing output file.
+
+use std::{
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
+
+/// Schema tag folded into the pre-render configuration identity.
+const Schema:&str = "land.codegen-render/1";
+
+/// Cache namespace of pre-render records in the shared stage-cache manager.
+const Namespace:&str = "maintain-codegen-render";
+
+/// Pre-render decision for one artifact.
+pub enum Decision {
+	/// The recorded identity matches and the output file has its recorded
+	/// digest: skip rendering and writing, report unchanged.
+	Hit,
+
+	/// Render the artifact, write or compare it through the existing path, then
+	/// call `Ticket::Record` on a real run.
+	Miss(Ticket),
+}
+
+/// One pre-render cache miss awaiting its rendered and written output.
+pub struct Ticket {
+	LandRoot:PathBuf,
+
+	At:PathBuf,
+
+	Relative:String,
+
+	Stage:String,
+
+	Identity:Hosted::Stage::Cache::Identity,
+
+	Cacheable:bool,
+}
+
+/// Probe the shared stage cache for one artifact before rendering it.
+///
+/// Returns `Decision::Hit` only when the recorded pre-render identity matches
+/// and the existing output file still has its recorded SHA-256. Never renders,
+/// writes or panics.
+pub fn Begin(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Producer:&str,
+
+	Renderer:&str,
+
+	Material:&str,
+) -> Decision {
+	let Relative = At
+		.strip_prefix(LandRoot)
+		.ok()
+		.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
+		.unwrap_or_default();
+
+	let Cacheable = !Relative.is_empty()
+		&& !Relative.contains('\0')
+		&& !Renderer.is_empty()
+		&& !Producer.is_empty()
+		&& !Material.is_empty();
+
+	if !Cacheable {
+		return Uncacheable(LandRoot, At, Relative, Renderer);
+	}
+
+	let Source = match Source_Digest(LandRoot) {
+		Ok(Digest) => Digest,
+
+		Err(_) => return Uncacheable(LandRoot, At, Relative, Renderer),
+	};
+
+	let Configuration =
+		Hosted::Stage::Digest_Parts(&[Schema, Producer, Renderer, &Source]);
+
+	let Identity =
+		Hosted::Stage::Cache::Identity::New(Namespace, &Relative, Renderer)
+			.With_Input(Material)
+			.With_Configuration(&Configuration);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
+
+	let Probe = Hosted::Stage::Cache::Probe(&Manager, &Identity, |Outputs| {
+		Hosted::Stage::Cache::Files_Current_At(LandRoot, Outputs)
+	});
+
+	match Probe {
+		Hosted::Stage::Cache::Probe::Hit(_) => Decision::Hit,
+
+		Hosted::Stage::Cache::Probe::Miss { .. } => {
+			Decision::Miss(Ticket {
+				LandRoot:LandRoot.to_path_buf(),
+
+				At:At.to_path_buf(),
+
+				Stage:format!("Codegen.Render.{Relative}"),
+
+				Relative,
+
+				Identity,
+
+				Cacheable:true,
+			})
+		},
+	}
+}
+
+/// An uncacheable miss: the caller renders and writes, and `Ticket::Record`
+/// publishes nothing because the identity is incomplete.
+fn Uncacheable(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Relative:String,
+
+	Renderer:&str,
+) -> Decision {
+	Decision::Miss(Ticket {
+		LandRoot:LandRoot.to_path_buf(),
+
+		At:At.to_path_buf(),
+
+		Relative,
+
+		Stage:String::new(),
+
+		Identity:Hosted::Stage::Cache::Identity::New(
+			Namespace,
+			"uncacheable",
+			Renderer,
+		),
+
+		Cacheable:false,
+	})
+}
+
+/// Probe, render on a miss, write through the one write stage and record.
+///
+/// A hit returns the unchanged `Emit::Struct` without calling `Render`. A miss
+/// calls `Render`, writes the bytes through `Emit::Write::Bytes::Fn` (which
+/// stamps, gates and compares through the single Eliminate write stage) and
+/// records the pre-render marker on a real run.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` when `Render` or the shared write stage refuses.
+pub fn Fn(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Producer:&str,
+
+	Renderer:&str,
+
+	Material:&str,
+
+	DryRun:bool,
+
+	Render:impl FnOnce() -> crate::Runtime::Error::Result::Type<Vec<u8>>,
+) -> crate::Runtime::Error::Result::Type<super::Struct::Struct> {
+	match Begin(LandRoot, At, Producer, Renderer, Material) {
+		Decision::Hit => {
+			Ok(super::Struct::Struct { Path:At.to_path_buf(), Changed:false })
+		},
+
+		Decision::Miss(Ticket) => {
+			let Bytes = Render()?;
+
+			let Emitted =
+				super::Write::Bytes::Fn(At, Bytes, Producer, DryRun, None)?;
+
+			Ticket.Record(DryRun);
+
+			Ok(Emitted)
+		},
+	}
+}
+
+/// Probe, render and write one verbatim (unstamped) artifact through
+/// `Hosted::File::WriteChanged::Fn`, recording the pre-render marker on a real
+/// run. A dry run compares without writing and never records.
+///
+/// # Errors
+///
+/// Returns `Enum::Manifest` prefixed with `Label` when the write fails.
+pub fn Verbatim(
+	LandRoot:&Path,
+
+	At:&Path,
+
+	Producer:&str,
+
+	Renderer:&str,
+
+	Material:&str,
+
+	DryRun:bool,
+
+	Label:&str,
+
+	Render:impl FnOnce() -> String,
+) -> crate::Runtime::Error::Result::Type<bool> {
+	match Begin(LandRoot, At, Producer, Renderer, Material) {
+		Decision::Hit => Ok(false),
+
+		Decision::Miss(Ticket) => {
+			let Text = Render();
+
+			if DryRun {
+				return Ok(std::fs::read_to_string(At).ok().as_deref()
+					!= Some(Text.as_str()));
+			}
+
+			let Changed =
+				Hosted::File::WriteChanged::Fn(At, &Text).map_err(|Why| {
+					crate::Runtime::Error::Enum::Manifest(format!(
+						"{Label}: {Why}"
+					))
+				})?;
+
+			Ticket.Record(false);
+
+			Ok(Changed)
+		},
+	}
+}
+
+impl Ticket {
+	/// The artifact path this ticket was begun for.
+	pub fn Path(&self) -> &Path { &self.At }
+
+	/// Record the written output's digest and publish the pre-render marker on
+	/// a real run; a dry run, an uncacheable identity or an unreadable output
+	/// is a no-op.
+	pub fn Record(&self, DryRun:bool) {
+		if DryRun || !self.Cacheable {
+			return;
+		}
+
+		let Ok(Digest) = Hosted::Digest::File::Fn(&self.At) else {
+			return;
+		};
+
+		self.Publish(Digest);
+	}
+
+	/// Record the expected final digest of an artifact whose write happens
+	/// after derivation; a dry run or an uncacheable identity is a no-op.
+	pub fn Record_Bytes(&self, DryRun:bool, Bytes:&[u8]) {
+		if DryRun || !self.Cacheable {
+			return;
+		}
+
+		self.Publish(Hosted::Digest::Bytes::Fn(Bytes));
+	}
+
+	fn Publish(&self, Digest:String) {
+		let Outputs = vec![Hosted::Stage::Cache::Output {
+			At:self.Relative.clone(),
+
+			Digest,
+		}];
+
+		let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+
+		let Marker = Hosted::Stage::Cache::Marker::New(
+			&self.Stage,
+			&self.Identity,
+			&Output_Digest,
+			Outputs,
+		);
+
+		let Manager = Hosted::Stage::Cache::Manager_Of(&self.LandRoot);
+
+		let _ = Hosted::Stage::Cache::Record(
+			&Manager,
+			&self.LandRoot,
+			&self.Identity,
+			&Marker,
+		);
+	}
+}
+
+/// Canonical SHA-256 over the ordered row parts of one renderer's material.
+pub fn Digest_Material(Parts:&[&str]) -> String {
+	Hosted::Stage::Digest_Parts(Parts)
+}
+
+/// Canonical SHA-256 over one labelled typed row list's `Debug` projection.
+pub fn Digest_Rows<T:std::fmt::Debug>(Label:&str, Rows:&[T]) -> String {
+	let Encoded:Vec<String> =
+		Rows.iter().map(|Each| format!("{Each:?}")).collect();
+
+	let Refs:Vec<&str> = Encoded.iter().map(String::as_str).collect();
+
+	let mut Parts:Vec<&str> = Vec::with_capacity(Refs.len() + 1);
+
+	Parts.push(Label);
+
+	Parts.extend(Refs);
+
+	Digest_Material(&Parts)
+}
+
+/// SHA-256 of one source file whose rows a renderer extracts; empty when it
+/// cannot be read.
+pub fn Digest_File(At:&Path) -> String {
+	Hosted::Digest::File::Fn(At).unwrap_or_default()
+}
+
+/// SHA-256 of the renderer, write stage and machine source trees, cached per
+/// process; empty when those trees are absent, `Err` when a source tree
+/// cannot be read.
+pub fn Source_Digest(LandRoot:&Path) -> Result<String, String> {
+	static Cached:OnceLock<(PathBuf, Result<String, String>)> = OnceLock::new();
+
+	let Known = Cached.get_or_init(|| {
+		(LandRoot.to_path_buf(), Compute_Source_Digest(LandRoot))
+	});
+
+	if Known.0 == LandRoot {
+		Known.1.clone()
+	} else {
+		Compute_Source_Digest(LandRoot)
+	}
+}
+
+fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
+	let mut Material:Vec<u8> = Vec::new();
+
+	let mut Roots:Vec<(String, String)> = vec![
+		("Eliminate".to_string(), "Substrate/Eliminate/Source".to_string()),
+		("Hosted".to_string(), "Substrate/Hosted/Source".to_string()),
+		("Syntactic".to_string(), "Substrate/Syntactic/Source".to_string()),
+		("Generator".to_string(), "Element/Maintain/Generator/Source".to_string()),
+	];
+
+	if let Ok(Entries) = std::fs::read_dir(LandRoot.join("Element/Maintain")) {
+		for Entry in Entries.flatten() {
+			let Name = Entry.file_name().to_string_lossy().into_owned();
+
+			if !Name.starts_with("Codegen") || !Entry.path().join("Source").is_dir()
+			{
+				continue;
+			}
+
+			Roots.push((Name.clone(), format!("Element/Maintain/{Name}/Source")));
+		}
+	}
+
+	Roots.sort();
+
+	for (Crate, Relative) in &Roots {
 		let Root = LandRoot.join(Relative);
 
 		let mut Files:Vec<String> = Vec::new();

@@ -50,6 +50,14 @@
 //!   `Hosted::Derivation::Incremental` is excluded by design: it is an opt-in
 //!   metadata-validated content-digest fast path with `verify`/`off` trust
 //!   modes, not a stage/generator key.
+//! - Cache layout invariants: every shared cache family resolves its root and
+//!   limits through `Hosted::Cache::Layout` (`Kind`, `Directory`/`Resolve`,
+//!   `Limits`, `Knob`); no cache owner repeats a family directory literal, a
+//!   family environment prefix, `Limits::From_Env` or `Shared::Root` outside
+//!   the Layout/Shared owners. Documented exceptions:
+//!   `Hosted::Derivation::Incremental` intentionally uses the OS temp root
+//!   (`LAND_DERIVER_CACHE_DIR`) and the Registry Reactor keeps its legacy
+//!   `LAND_REACTOR_REGISTRY_*` knob adapter.
 //! - Identity revision and dependency identity are package-scoped:
 //!   `Snapshot::Digest` seals `Snapshot.Tree` only (Reference/Commit are
 //!   provenance), `Snapshot::Read` builds the semantic package tree, and
@@ -345,6 +353,14 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		"stage, generator and cache keys use semantic identities only",
 		Cache_List.is_empty(),
 		&format!("{}", Cache_List.join("; ")),
+	);
+
+	let Cache_Layout_List = Cache_Layout_Violations(Root);
+
+	Report.Check(
+		"cache families resolve roots, limits and knobs through Hosted::Cache::Layout",
+		Cache_Layout_List.is_empty(),
+		&format!("{}", Cache_Layout_List.join("; ")),
 	);
 
 	let (Identity_Scoped, Identity_Scoped_Detail) = Identity_Scoped_Guard(Root);
@@ -1274,6 +1290,215 @@ fn Cache_Identity_Violations(Root:&Path) -> Vec<String> {
 				));
 			}
 		}
+	}
+
+	Out
+}
+
+/// Duplicate cache layout literals or owner calls in one cache owner source.
+fn Cache_Layout_Source_Violations(Relative:&str, Text:&str) -> Vec<String> {
+	let Code = Code_Text(Text);
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for Prefix in [
+		"LAND_STAGE_CACHE",
+		"LAND_REACTOR_EMIT_CACHE",
+		"LAND_REACTOR_REST_CACHE",
+		"LAND_REACTOR_FRONTEND_CACHE",
+		"LAND_REACTOR_BUNDLE_CACHE",
+		"LAND_SCAN_CACHE",
+		"LAND_MOUNTAIN_SCRIPT_CACHE",
+	] {
+		let Token = format!("\"{Prefix}");
+
+		if Code.contains(&Token) {
+			Out.push(format!(
+				"{Relative}: duplicated cache family prefix `{Prefix}` (use Hosted::Cache::Layout::Limits/Knob)"
+			));
+		}
+	}
+
+	for Directory in [
+		"stage-cache",
+		"emit-cache",
+		"fact-cache",
+		"rest-build-cache",
+		"rest-test-compile",
+		"frontend-cache",
+		"bundle-cache",
+		"registry-cache",
+		"scan-cache",
+		"land-build-reactor",
+	] {
+		let Token = format!("\"{Directory}\"");
+
+		if Code.contains(&Token) {
+			Out.push(format!(
+				"{Relative}: duplicated cache directory literal `{Directory}` (use Hosted::Cache::Layout::Directory/Resolve)"
+			));
+		}
+	}
+
+	if Code.contains("Limits::From_Env(") {
+		Out.push(format!(
+			"{Relative}: direct Limits::From_Env call (use Hosted::Cache::Layout::Limits)"
+		));
+	}
+
+	if Code.contains("Shared::Root(") {
+		Out.push(format!(
+			"{Relative}: direct Shared::Root call (use Hosted::Cache::Layout::Resolve)"
+		));
+	}
+
+	Out
+}
+
+/// Static guard that every shared cache family resolves through
+/// `Hosted::Cache::Layout` and no cache owner repeats a family root/policy
+/// literal. Documented exceptions: `Hosted::Derivation::Incremental` uses the
+/// OS temp root and the Registry Reactor keeps its legacy
+/// `LAND_REACTOR_REGISTRY_*` knob adapter.
+fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
+	const LAYOUT:&str = "Substrate/Hosted/Source/Cache/Layout.rs";
+
+	const LAYOUT_MARKERS:&[&str] = &[
+		"pub enum Kind",
+		"Kind::Stage",
+		"Kind::Emit",
+		"Kind::Fact",
+		"Kind::Rest_Build",
+		"Kind::Rest_Test_Compile",
+		"Kind::Frontend",
+		"Kind::Bundle",
+		"Kind::Registry",
+		"Kind::Scan",
+		"Kind::Mountain_Script",
+		"pub fn Limits(",
+		"pub fn Knob(",
+		"pub fn Directory(",
+		"pub fn Resolve(",
+		"pub fn All(",
+		"\"stage-cache\"",
+		"\"emit-cache\"",
+		"\"fact-cache\"",
+		"\"rest-build-cache\"",
+		"\"rest-test-compile\"",
+		"\"frontend-cache\"",
+		"\"bundle-cache\"",
+		"\"registry-cache\"",
+		"\"scan-cache\"",
+		"\"land-build-reactor\"",
+		"LAND_STAGE_CACHE",
+		"LAND_REACTOR_EMIT_CACHE",
+		"LAND_REACTOR_REST_CACHE",
+		"LAND_REACTOR_FRONTEND_CACHE",
+		"LAND_REACTOR_BUNDLE_CACHE",
+		"LAND_SCAN_CACHE",
+		"LAND_MOUNTAIN_SCRIPT_CACHE",
+	];
+
+	const OWNERS:&[(&str, &[&str])] = &[
+		(
+			"Substrate/Hosted/Source/Stage/Cache.rs",
+			&["Layout::Resolve", "Layout::Kind::Stage", "Layout::Limits"],
+		),
+		(
+			"Substrate/Eliminate/Source/Stage/Emit/Cache.rs",
+			&["Layout::Resolve", "Layout::Kind::Emit", "Layout::Limits"],
+		),
+		(
+			"Element/Rest/Configuration/Build/Cache.rs",
+			&["Layout::Resolve", "Layout::Kind::Rest_Build", "Layout::Limits"],
+		),
+		(
+			"Element/Rest/Configuration/Source/Test/Build/Cache.rs",
+			&[
+				"Layout::Directory",
+				"Layout::Kind::Rest_Test_Compile",
+				"Layout::Limits",
+			],
+		),
+		(
+			"Element/Rest/Configuration/Source/Bundler/Cache.rs",
+			&["Layout::Limits", "Layout::Kind::Rest_Build"],
+		),
+		(
+			"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Run.rs",
+			&["Layout::Resolve", "Layout::Kind::Frontend", "Layout::Knob"],
+		),
+		(
+			"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Run.rs",
+			&["Layout::Resolve", "Layout::Kind::Bundle", "Layout::Knob"],
+		),
+		(
+			"Element/Mountain/Composition/Configuration/Source/Registry/SettleRegistries/Reactor.rs",
+			&[
+				"Layout::Resolve",
+				"Layout::Kind::Registry",
+				"Limits_From_Env",
+			],
+		),
+		(
+			"Element/Rest/Configuration/Source/Fact/Scan/Cache/Config/From_Env.rs",
+			&["Layout::Directory", "Layout::Kind::Fact"],
+		),
+		(
+			"Substrate/Hosted/Source/Scan/Cache.rs",
+			&["Layout::Resolve", "Layout::Kind::Scan", "Layout::Limits"],
+		),
+		(
+			"Element/Mountain/Configuration/Build/Reactor/Manifest.rs",
+			&[
+				"Layout::Directory",
+				"Layout::Kind::Mountain_Script",
+				"Layout::Limits",
+			],
+		),
+	];
+
+	let mut Out:Vec<String> = Vec::new();
+
+	let Layout_Text = std::fs::read_to_string(Root.join(LAYOUT)).unwrap_or_default();
+
+	for &Marker in LAYOUT_MARKERS {
+		if !Layout_Text.contains(Marker) {
+			Out.push(format!("{LAYOUT}: missing cache layout marker `{Marker}`"));
+		}
+	}
+
+	for &(Relative, Markers) in OWNERS {
+		let Ok(Text) = std::fs::read_to_string(Root.join(Relative)) else {
+			Out.push(format!("{Relative}: missing cache owner source"));
+
+			continue;
+		};
+
+		let Code = Code_Text(&Text);
+
+		for &Marker in Markers {
+			if !Code.contains(Marker) {
+				Out.push(format!(
+					"{Relative}: cache owner does not resolve through Layout (`{Marker}` missing)"
+				));
+			}
+		}
+
+		Out.extend(Cache_Layout_Source_Violations(Relative, &Text));
+	}
+
+	let Derivation = std::fs::read_to_string(
+		Root.join("Substrate/Hosted/Source/Derivation/Incremental.rs"),
+	)
+	.unwrap_or_default();
+
+	if !Derivation.contains("land-deriver-cache-v1")
+		|| !Derivation.contains("LAND_DERIVER_CACHE_DIR")
+	{
+		Out.push(String::from(
+			"Substrate/Hosted/Source/Derivation/Incremental.rs: documented OS-temp cache-root exception drifted"
+		));
 	}
 
 	Out

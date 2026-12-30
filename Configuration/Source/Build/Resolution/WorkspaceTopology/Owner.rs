@@ -494,10 +494,3 @@ pub const Source_Aliases:&[Alias_Block_Spec] = &[
 		Aliases:Common_Source_Aliases,
 	},
 ];
-
-/// Whether a dependency section is a member crate dependency block.
-pub fn Is_Dependency_Section(Section:&str) -> bool {
-	Section == "dependencies"
-		|| Section == "build-dependencies"
-		|| Section == "dev-dependencies"
-}

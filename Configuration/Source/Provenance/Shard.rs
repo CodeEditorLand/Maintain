@@ -43,6 +43,12 @@
 //!   computes only the referenced shards' Merkle roots under one shared read
 //!   scope and reuses `Fold_Certificate_Shard_Digest`. Empty when the
 //!   certificate references no store section or the store file is absent.
+//! - Observability: `Snapshot(Root)` returns the per-shard roots and whole-store
+//!   root from one scan; `Roots_JSON`, `Verify_JSON` and `Report_JSON` project
+//!   the roots, per-shard verification results, the shared
+//!   `Maintain.Provenance.Shard`/`Maintain.Validate.Certificate` ledger rows and
+//!   the process-local `Performance::Metrics::Certificate` collector row for
+//!   Gate/Validate reports and metrics.
 //! - `MUST NOT` write repository artifacts: the only writes are passing
 //!   outcomes in the shared `Hosted::Stage::Cache` verification ledger through
 //!   `Validate::Incremental`; failed outcomes are never recorded.
@@ -156,6 +162,101 @@ pub fn Root_All(Root:&Path) -> Result<String, String> {
 	}
 
 	Ok(Store::Shard::Merkle::Root_All_From_Roots(&Roots))
+}
+
+/// Per-shard Merkle roots and the whole-store shard root from one root scan;
+/// empty roots and empty store root when the store file is absent.
+pub fn Snapshot(
+	Root:&Path,
+) -> Result<(Vec<(String, String)>, String), String> {
+	let Roots = Roots(Root)?;
+
+	if Roots.is_empty() {
+		return Ok((Roots, String::new()));
+	}
+
+	let Root_All = Store::Shard::Merkle::Root_All_From_Roots(&Roots);
+
+	Ok((Roots, Root_All))
+}
+
+/// Report projection of the current per-shard Merkle roots.
+pub fn Roots_JSON(Root:&Path) -> serde_json::Value {
+	let (Roots, Root_All) = Snapshot(Root).unwrap_or_default();
+
+	serde_json::json!({
+		"root_all": Root_All,
+		"shards": Roots
+			.iter()
+			.map(|(Shard, Root)| {
+				serde_json::json!({ "root": Root, "shard": Shard })
+			})
+			.collect::<Vec<_>>(),
+	})
+}
+
+/// Report projection of one per-shard verification run; verifies and records
+/// pass outcomes through the shared ledger like `Verify`.
+pub fn Verify_JSON(Root:&Path, Cached:bool) -> serde_json::Value {
+	match Verify(Root, Cached) {
+		Ok(Results) => {
+			let Roots:Vec<(String, String)> = Results
+				.iter()
+				.map(|Each| (Each.Shard.clone(), Each.Root.clone()))
+				.collect();
+
+			let Root_All = match Roots.is_empty() {
+				true => String::new(),
+
+				false => Store::Shard::Merkle::Root_All_From_Roots(&Roots),
+			};
+
+			serde_json::json!({
+				"root_all": Root_All,
+				"shards": Results
+					.iter()
+					.map(|Each| Each.To_JSON())
+					.collect::<Vec<_>>(),
+			})
+		},
+
+		Err(Why) => serde_json::json!({ "error": Why }),
+	}
+}
+
+/// One Gate/Validate report projection of shard provenance observability: the
+/// current per-shard Merkle roots, the shared `Maintain.Provenance.Shard` and
+/// `Maintain.Validate.Certificate` ledger rows, and the process-local
+/// certificate outcome cache collector row.
+pub fn Report_JSON(Root:&Path) -> serde_json::Value {
+	let (Roots, Root_All) = Snapshot(Root).unwrap_or_default();
+
+	let Outcomes = crate::Validate::Incremental::Outcomes(Root);
+
+	let Shard_Outcomes:Vec<serde_json::Value> = Outcomes
+		.iter()
+		.filter(|Each| Each.Stage == Stage)
+		.map(|Each| Each.To_JSON())
+		.collect();
+
+	let Certificate_Outcomes:Vec<serde_json::Value> = Outcomes
+		.iter()
+		.filter(|Each| Each.Stage == crate::Validate::Certificate::Stage)
+		.map(|Each| Each.To_JSON())
+		.collect();
+
+	serde_json::json!({
+		"certificate_cache": crate::Performance::Metrics::Certificate::Snapshot(),
+		"certificate_outcomes": Certificate_Outcomes,
+		"root_all": Root_All,
+		"shard_outcomes": Shard_Outcomes,
+		"shards": Roots
+			.iter()
+			.map(|(Shard, Root)| {
+				serde_json::json!({ "root": Root, "shard": Shard })
+			})
+			.collect::<Vec<_>>(),
+	})
 }
 
 /// Knowledge shards one certificate digest row path references.

@@ -81,3 +81,5 @@ pub mod Tauri_Config;
 pub mod Test_Applicability;
 
 pub mod Verification_Matrix;
+
+pub mod Whole_File_Read;

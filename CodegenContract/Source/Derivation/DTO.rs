@@ -30,7 +30,12 @@
 //!   `Eliminated::Fn` produced) and skips rendering, forming and the tsrs gate;
 //!   a miss renders and forms as before, runs the one tsrs gate on `.ts`, and
 //!   records the pre-render marker only when `Input.Record` is true (a real
-//!   `Machine::Emit` path, never a check or dry run).
+//!   `Machine::Emit` path, never a check or dry run). Family artifacts probe
+//!   and render misses concurrently through
+//!   `Runtime::Pool::Ordered::Each::Fn` (`Order` for the family TS/Mountain
+//!   pair, `Contract_Names` for the contract families); cache probes stay
+//!   read-only and the pre-render marker `Record_Bytes` run sequentially in
+//!   family order before the artifacts are sorted by relative path.
 //! - `Derive` is read-only: it calls the single `Derive::DTO` implementation
 //!   (`DeriveDTO::DTO::Derive::Surface::Fn`), renders each family through
 //!   `Codegen::Generator::DTO::RenderTs` / `RenderRust`, and forms each

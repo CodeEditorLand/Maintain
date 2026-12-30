@@ -10,9 +10,19 @@
 //!     directory; no cache artifact (`doc-cache`, `.land-cache`, `debug/`) is in
 //!     the publish inventory; `index.html` and `_headers` are present;
 //!   - headers: the manifest `_headers` text equals `Policy::Fn` and its digest;
+//!     the typed `Cache_Policy` projection validates CORS, frame-ancestor CSP,
+//!     `! X-Frame-Options`, revalidating HTML and immutable static/search-index
+//!     cache rules and matches the manifest;
+//!   - host: `Base_URL` and every aggregate link URL match `Host::Validate`
+//!     (`rust.documentation.editor.land` and per-Element
+//!     `rust.documentation.<element>.editor.land` on `editor.land`);
 //!   - hashes: every inventory row re-hashes through `Hosted::Digest::File` to
 //!     the recorded SHA-256 and byte length, `Files_Digest` equals the current
-//!     tree digest and `Cache_Key` matches the manifest fields;
+//!     tree digest, the inventory is sorted/unique and non-empty, and `Cache_Key`
+//!     matches the manifest fields;
+//!   - shared metadata: an Element tree under `Element/<Name>` with crate
+//!     targets must have complete shared rustdoc metadata
+//!     (`Render::Crate::Shared_Complete`);
 //!   - aggregate links: the manifest links every covered Element host and the
 //!     aggregate `index.html` contains every link URL; non-aggregate trees carry
 //!     no links;
@@ -31,6 +41,12 @@ pub fn Fn(
 	Expected:Option<&Manifest::Struct>,
 ) -> Result<Manifest::Struct, String> {
 	let Manifest = Manifest::Fn(LandRoot, Target)?;
+
+	if Manifest.Schema != Manifest::Schema {
+		return Err("publish manifest schema mismatch".to_string());
+	}
+
+	crate::Documentation::Publish::Host::Validate(&Target.Name, &Manifest.Base_URL)?;
 
 	let Doc = Target
 		.Directory
@@ -60,6 +76,15 @@ pub fn Fn(
 					"element tree merged into aggregate doc directory".to_string(),
 				);
 			}
+
+			let Targets = crate::Documentation::Render::Crate::Targets(&Target.Directory)
+ 				.map_err(|Why| Why.to_string())?;
+
+			if !Targets.is_empty()
+				&& !crate::Documentation::Render::Crate::Shared_Complete(Target)
+			{
+				return Err("shared rustdoc metadata incomplete".to_string());
+			}
 		}
 	}
 
@@ -74,12 +99,32 @@ pub fn Fn(
 		return Err("_headers digest mismatch".to_string());
 	}
 
+	let Cache_Policy =
+		crate::Documentation::Publish::Cache_Policy::From_Headers(&Manifest.Headers)?;
+
+	if Cache_Policy != Manifest.Cache_Policy {
+		return Err("_headers cache policy mismatch".to_string());
+	}
+
 	if !Manifest.Files.iter().any(|Each| Each.Path == "index.html") {
 		return Err("index.html missing from publish manifest".to_string());
 	}
 
 	if !Manifest.Files.iter().any(|Each| Each.Path == "_headers") {
 		return Err("_headers missing from publish manifest".to_string());
+	}
+
+	if Manifest.Files.is_empty() {
+		return Err("publish inventory empty".to_string());
+	}
+
+	for Window in Manifest.Files.windows(2) {
+		if Window[0].Path >= Window[1].Path {
+			return Err(format!(
+				"publish inventory not sorted or unique: {}",
+				Window[1].Path
+			));
+		}
 	}
 
 	for Row in &Manifest.Files {
@@ -130,6 +175,8 @@ pub fn Fn(
 		for Each in Covered {
 			let URL = crate::Documentation::Publish::Host::Fn(&Each.Name);
 
+			crate::Documentation::Publish::Host::Validate(&Each.Name, &URL)?;
+
 			if !Manifest
 				.Links
 				.iter()
@@ -142,6 +189,10 @@ pub fn Fn(
 				return Err(format!("aggregate index missing link: {URL}"));
 			}
 		}
+
+		for Link in &Manifest.Links {
+			crate::Documentation::Publish::Host::Validate(&Link.Name, &Link.URL)?;
+		}
 	} else if !Manifest.Links.is_empty() {
 		return Err("non-aggregate tree carries links".to_string());
 	}
@@ -153,6 +204,7 @@ pub fn Fn(
 			|| Expected.Directory != Manifest.Directory
 			|| Expected.Headers != Manifest.Headers
 			|| Expected.Headers_Digest != Manifest.Headers_Digest
+			|| Expected.Cache_Policy != Manifest.Cache_Policy
 			|| Expected.Files != Manifest.Files
 			|| Expected.Files_Digest != Manifest.Files_Digest
 			|| Expected.Links != Manifest.Links

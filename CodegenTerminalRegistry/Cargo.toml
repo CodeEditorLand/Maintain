@@ -1,0 +1,33 @@
+# CodegenTerminalRegistry - the terminal-registry generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenTerminalRegistry - the terminal-registry generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenTerminalRegistry"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenTerminalRegistry"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+CodegenOutput = { workspace = true }
+Common = { workspace = true }
+Generator = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }

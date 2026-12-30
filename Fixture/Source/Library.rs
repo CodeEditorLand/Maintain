@@ -30,4 +30,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[macro_use]
+pub mod Lexeme;
+
 pub mod Environment;

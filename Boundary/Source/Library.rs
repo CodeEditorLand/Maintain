@@ -29,9 +29,17 @@
 //!   `Classification.json`, ledgers and generated contracts); product `Keys.rs`
 //!   modules are allowed.
 //! - `Report::Fn(LandRoot) -> Result<Summary::Struct, String>`: scans
-//!   Maintain's `Configuration/Source` and all ten leaf crate sources
-//!   (`Codegen`, `Compile`, `Derive`, `FeatureCore`, `Generator`, `Grammar`,
-//!   `Implementation`, `Intake`, `Knowledge`, `Runtime`),
+//!   Maintain's `Configuration/Source` and every Maintain leaf crate source
+//!   (`Boundary/Source`, `Codegen*/Source`, `Compile/Source`,
+//!   `Container/Source`, `DecisionPolicy/Source`, `Derive*/Source`,
+//!   `FeatureCore/Source`, `Fixture/Source`, `Format/Source`,
+//!   `Generator/Source`, `GeneratorRegistry/Source`, `Grammar/Source`,
+//!   `Icon/Source`, `Implementation/Source`, `Intake/Configuration/Source`,
+//!   `Knowledge/Source`, `Manifest/Source`, `Mine/Source`, `Oracle/Source`,
+//!   `Plan/Source`, `Query/Source`, `Receipt/Source`, `Reconcile/Source`,
+//!   `Release/Source`, `Repository/Source`, `Resolve/Source`, `Runtime/Source`,
+//!   `Scenario/Source`, `Serve/Source`, `StateAuthority/Source`,
+//!   `Transfer/Source`, `Verify/Source`, `Viewer/Source`, `Watch/Source`),
 //!   `Override`/`Generated` when present, and `Cargo.toml`; skips Maintain's
 //!   own `Boundary` rule files and checks forbidden references, files,
 //!   dependencies and cross-plane `pub use` facades.
@@ -85,6 +93,9 @@
 	clippy::tabs_in_doc_comments,
 	clippy::unnecessary_lazy_evaluations
 )]
+
+#[macro_use]
+pub mod Lexeme;
 
 pub mod Check;
 

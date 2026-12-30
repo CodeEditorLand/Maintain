@@ -34,6 +34,12 @@
 //!   `Root`; parsed certificates and directory manifests persist there, and
 //!   `Hosted::Certificate`/`Digest::Session` reuse the persistent
 //!   stamp-validated file-digest owner, so unchanged rows need no byte read.
+//! - Observability: every probe records one `Hit` or `Miss` (or `Recheck`
+//!   when full/release/explicit recheck bypasses the cache) and every written
+//!   pass marker records `Recorded` in the shared process-local
+//!   `Performance::Metrics::Certificate` collector; `Outcomes_JSON(Root)`
+//!   projects the shared ledger rows of this stage beside that collector row.
+//!   The collector is counters only, never a second cache.
 //! - `MUST NOT` own a second cache, table or JSON artifact: the only writes
 //!   are passing markers in `Hosted::Stage::Cache` through
 //!   `Validate::Incremental`.
@@ -139,22 +145,43 @@ fn Identity_Key(
 impl Hosted::Derivation::Drift::Certificate_Outcome_Cache for Outcome_Cache<'_> {
 	fn Probe(&self, Identity:&str) -> bool {
 		if Force_Recheck() {
+			crate::Performance::Metrics::Certificate::Record(
+				self.Relative,
+				crate::Performance::Metrics::Certificate::Event::Recheck,
+			);
+
 			return false;
 		}
 
 		let Ok(Key) =
 			Identity_Key(self.Relative, Identity, &self.Shard_Digest)
 		else {
+			crate::Performance::Metrics::Certificate::Record(
+				self.Relative,
+				crate::Performance::Metrics::Certificate::Event::Miss,
+			);
+
 			return false;
 		};
 
-		crate::Validate::Incremental::Probe(
+		let Hit = crate::Validate::Incremental::Probe(
 			self.Root,
 			&Key,
 			Stage,
 			self.Relative,
 		)
-		.Is_Hit()
+		.Is_Hit();
+
+		crate::Performance::Metrics::Certificate::Record(
+			self.Relative,
+			match Hit {
+				true => crate::Performance::Metrics::Certificate::Event::Hit,
+
+				false => crate::Performance::Metrics::Certificate::Event::Miss,
+			},
+		);
+
+		Hit
 	}
 
 	fn Record(&self, Identity:&str) {
@@ -168,13 +195,34 @@ impl Hosted::Derivation::Drift::Certificate_Outcome_Cache for Outcome_Cache<'_> 
 			return;
 		};
 
-		let _ = crate::Validate::Incremental::Record(
+		if crate::Validate::Incremental::Record(
 			self.Root,
 			&Key,
 			Stage,
 			self.Relative,
-		);
+		) {
+			crate::Performance::Metrics::Certificate::Record(
+				self.Relative,
+				crate::Performance::Metrics::Certificate::Event::Recorded,
+			);
+		}
 	}
+}
+
+/// Shared certificate outcome ledger rows for this stage plus the process-local
+/// certificate outcome cache collector row, for Gate/Validate report extras.
+pub fn Outcomes_JSON(Root:&Path) -> serde_json::Value {
+	let Outcomes:Vec<serde_json::Value> =
+		crate::Validate::Incremental::Outcomes(Root)
+			.into_iter()
+			.filter(|Each| Each.Stage == Stage)
+			.map(|Each| Each.To_JSON())
+			.collect();
+
+	serde_json::json!({
+		"collector": crate::Performance::Metrics::Certificate::Snapshot(),
+		"outcomes": Outcomes,
+	})
 }
 
 /// Cached `Hosted::Derivation::Drift::Verify_Certificate_With` through the

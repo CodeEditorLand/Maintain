@@ -184,9 +184,29 @@ pub fn Fn(
 			},
 		};
 
+		let Select_Request = crate::Validate::Select::Request {
+			Changed:Request.Changed && Request.Changed_Files.is_none(),
+			Affected:Request.Affected.clone(),
+			Owners:Request.Owners.clone(),
+			Generators:Request.Generators.clone(),
+			Shards:Request.Shards.clone(),
+		};
+
+		let Selection = crate::Validate::Impact::Query_Request(
+			&LandRoot,
+			&Select_Request,
+		)
+		.ok()
+		.map(|Query| {
+			crate::Performance::Metrics::Selection::From_Plan_With_Closure(
+				&Query.Plan,
+				&Query.Closure(),
+			)
+		});
+
 		if let Err(Why) = crate::Test::Impact::Emit_Metrics(
 			&LandRoot,
-			None,
+			Selection,
 			&Selected,
 			&Report_Summary,
 			Release,

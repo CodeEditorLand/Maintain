@@ -129,7 +129,11 @@ pub fn Rows() -> &'static [Row] {
 		Row { ID:"documentation.template-card-misses", Title:"Template card cache misses", Unit:"cards", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"documentation.manual-page-misses", Title:"Manual page cache misses", Unit:"pages", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"documentation.coverage-matrix-misses", Title:"Coverage matrix Fix cache misses", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
-		Row { ID:"documentation.publish-failures", Title:"Documentation publish verification failures", Unit:"trees", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"documentation.publish-failures", Title:"Documentation publish, cross-tree and docs verification failures", Unit:"failures", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"documentation.gc-runs", Title:"Rustdoc cache garbage collection passes", Unit:"runs", Regression_Basis_Points:1_000, Improvement_Basis_Points:1_000 },
+		Row { ID:"documentation.gc-pruned", Title:"Rustdoc crate and shared metadata cache markers pruned", Unit:"markers", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"documentation.publish-gc-pruned", Title:"Documentation publish manifests pruned", Unit:"manifests", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"documentation.publish-repairs", Title:"Documentation publish trees repaired", Unit:"trees", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"package.copy-misses", Title:"Package copy cache misses", Unit:"stages", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"package.stage-misses", Title:"Package stage cache misses", Unit:"stages", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"package.copied-files", Title:"Package files copied on restage", Unit:"files", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
@@ -455,6 +459,22 @@ pub fn Value(Report:&super::Report, ID:&str) -> Option<u64> {
 
 		"documentation.publish-failures" => {
 			Some(Report.Documentation.as_ref()?.Publish_Failures)
+		},
+
+		"documentation.gc-runs" => {
+			Some(Report.Documentation.as_ref()?.Documentation_Gc_Runs)
+		},
+
+		"documentation.gc-pruned" => {
+			Some(Report.Documentation.as_ref()?.Documentation_Gc_Pruned)
+		},
+
+		"documentation.publish-gc-pruned" => {
+			Some(Report.Documentation.as_ref()?.Publish_Gc_Pruned)
+		},
+
+		"documentation.publish-repairs" => {
+			Some(Report.Documentation.as_ref()?.Publish_Repairs)
 		},
 
 		"package.copy-misses" => Some(Report.Package.as_ref()?.Copy_Misses),
@@ -913,6 +933,10 @@ mod Test {
 			"documentation.manual-page-misses",
 			"documentation.coverage-matrix-misses",
 			"documentation.publish-failures",
+			"documentation.gc-runs",
+			"documentation.gc-pruned",
+			"documentation.publish-gc-pruned",
+			"documentation.publish-repairs",
 		] {
 			assert_eq!(Value(&Empty, ID), None, "{ID}");
 		}
@@ -923,6 +947,10 @@ mod Test {
 				Manual_Page_Misses:3,
 				Coverage_Matrix_Fix_Misses:1,
 				Publish_Failures:1,
+				Documentation_Gc_Runs:1,
+				Documentation_Gc_Pruned:2,
+				Publish_Gc_Pruned:3,
+				Publish_Repairs:4,
 				..Default::default()
 			}),
 
@@ -939,6 +967,14 @@ mod Test {
 		);
 
 		assert_eq!(Value(&Report, "documentation.publish-failures"), Some(1));
+
+		assert_eq!(Value(&Report, "documentation.gc-runs"), Some(1));
+
+		assert_eq!(Value(&Report, "documentation.gc-pruned"), Some(2));
+
+		assert_eq!(Value(&Report, "documentation.publish-gc-pruned"), Some(3));
+
+		assert_eq!(Value(&Report, "documentation.publish-repairs"), Some(4));
 	}
 }
 

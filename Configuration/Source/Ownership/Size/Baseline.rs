@@ -241,6 +241,8 @@ pub fn Write(
 
 	Hosted::File::WriteAtomic::Fn(&At, &Text)?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
+
 	Ok(Baseline)
 }
 

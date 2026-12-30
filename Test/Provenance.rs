@@ -41,7 +41,16 @@
 //!   in another shard reuses the cached pass, a sibling table in the same shard
 //!   recomputes and records a new key, a stale referenced section fails without
 //!   recording, restoring the section replays the cached pass, and full-store
-//!   Verify equivalence holds.
+//!   Verify equivalence holds. The same test asserts the process-local
+//!   `Performance::Metrics::Certificate` collector (hit/miss/recheck/recorded),
+//!   `Performance::Metrics::Build` `Verification` shard roots/certificate outcome
+//!   rows/JSONL lines, and `Provenance::Shard::Report_JSON` /
+//!   `Validate::Certificate::Outcomes_JSON`.
+//! - `ShardProvenanceGateCheckAndVerificationMetricsAreObservable`: the
+//!   `ShardProvenanceCheck` Gate::Checks row verifies a sealed store, fails on an
+//!   unsealed shard, is selected by changed Store/Shard and shard-table files,
+//!   and `Performance::Metrics::Verification_Sample` exposes per-shard roots and
+//!   `Maintain.Provenance.Shard.<Shard>` hit/miss/recomputed rows.
 //!
 //! ## Limits
 //!
@@ -2504,6 +2513,8 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 	let _Reactor = Environment_Guard::Set("LAND_REACTOR_BUILD", Some("1"));
 
+	LibraryMaintain::Performance::Metrics::Certificate::Clear();
+
 	let Store_Path = Seed_Shard_Store(&Root);
 
 	let Selector = "Target/Knowledge.redb#Contract.Command";
@@ -2685,6 +2696,229 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 		Provenance::Shard::All_Problems(&Root, false).expect("shard problems"),
 		Store::Shard::Verify::Fn(&Store_Path).expect("full verify")
 	);
+
+	let Collector = LibraryMaintain::Performance::Metrics::Certificate::Snapshot()
+		.expect("certificate outcome cache collector");
+
+	assert_eq!(Collector.Hits, 3);
+
+	assert_eq!(Collector.Misses, 3);
+
+	assert_eq!(Collector.Rechecks, 0);
+
+	assert_eq!(Collector.Recorded, 2);
+
+	let Certificate_Row = Collector
+		.Certificates
+		.iter()
+		.find(|Each| Each.Name == "Cert.json")
+		.expect("certificate collector row");
+
+	assert_eq!(
+		(
+			Certificate_Row.Hits,
+			Certificate_Row.Misses,
+			Certificate_Row.Rechecks,
+			Certificate_Row.Recorded
+		),
+		(3, 3, 0, 2)
+	);
+
+	let Root_All = Provenance::Shard::Root_All(&Root).expect("store shard root");
+
+	let Metrics_Sample = LibraryMaintain::Performance::Metrics::Sample {
+		Certificate:Some(Collector.clone()),
+
+		Outcomes:LibraryMaintain::Validate::Incremental::Outcomes(&Root),
+
+		Shard_Roots:Roots.clone(),
+
+		Shard_Root_All:Root_All.clone(),
+
+		..Default::default()
+	};
+
+	let Report = LibraryMaintain::Performance::Metrics::Build(&Metrics_Sample);
+
+	let Verification = Report.Verification.as_ref().expect("verification metrics");
+
+	assert_eq!(Verification.Shard_Roots.len(), 13);
+
+	assert_eq!(Verification.Shard_Root_All, Root_All);
+
+	assert_eq!(
+		Verification
+			.Certificate
+			.as_ref()
+			.map(|Each| Each.Recorded),
+		Some(2)
+	);
+
+	assert!(
+		Verification
+			.Certificate_Outcomes
+			.iter()
+			.any(|Each| Each.Name == "Cert.json" && Each.Passed),
+		"{:?}",
+		Verification.Certificate_Outcomes
+	);
+
+	assert!(Verification.Certificate_Outcome_Passed >= 1);
+
+	assert!(
+		Verification.Certificate_Outcome_Hits
+			+ Verification.Certificate_Outcome_Misses
+			>= 1
+	);
+
+	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+
+	assert!(JSONL
+		.lines()
+		.any(|Each| Each.contains("\"kind\":\"certificate-outcome\"")));
+
+	assert!(JSONL
+		.lines()
+		.any(|Each| Each.contains("\"kind\":\"certificate\"")));
+
+	assert!(Store::Shard::Seal::All::Fn(&Store_Path).expect("seal all") > 0);
+
+	let Shard_Results = Provenance::Shard::Verify(&Root, true).expect("shard verify");
+
+	assert!(Shard_Results.iter().all(|Each| Each.Passed));
+
+	let Report_JSON = Provenance::Shard::Report_JSON(&Root);
+
+	assert_eq!(Report_JSON["shards"].as_array().map(Vec::len), Some(13));
+
+	assert_eq!(Report_JSON["root_all"], Root_All);
+
+	assert!(!Report_JSON["shard_outcomes"]
+		.as_array()
+		.expect("shard outcomes")
+		.is_empty());
+
+	assert!(!Report_JSON["certificate_outcomes"]
+		.as_array()
+		.expect("certificate outcomes")
+		.is_empty());
+
+	assert_eq!(Report_JSON["certificate_cache"]["Recorded"], 2);
+
+	let Certificate_JSON =
+		LibraryMaintain::Validate::Certificate::Outcomes_JSON(&Root);
+
+	assert!(!Certificate_JSON["outcomes"]
+		.as_array()
+		.expect("certificate outcomes json")
+		.is_empty());
+
+	assert_eq!(Certificate_JSON["collector"]["Recorded"], 2);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
+	let Root = Scratch("shard-provenance-gate-metrics");
+
+	let Store_Path = Seed_Shard_Store(&Root);
+
+	let Check = LibraryMaintain::Gate::Checks::Find("ShardProvenanceCheck")
+		.expect("ShardProvenanceCheck row");
+
+	assert!(Check.Needs_Root);
+
+	assert!(!LibraryMaintain::Gate::Checks::Inputs("ShardProvenanceCheck").is_empty());
+
+	assert!((Check.Run)(&Root).is_ok(), "a sealed store verifies clean");
+
+	let Verify_JSON = Provenance::Shard::Verify_JSON(&Root, true);
+
+	assert_eq!(Verify_JSON["shards"].as_array().map(Vec::len), Some(13));
+
+	assert!(Verify_JSON["root_all"].as_str().is_some_and(|Each| !Each.is_empty()));
+
+	assert!(Verify_JSON["shards"]
+		.as_array()
+		.expect("shard results")
+		.iter()
+		.all(|Each| Each["passed"] == true));
+
+	let Sample = LibraryMaintain::Performance::Metrics::Verification_Sample(
+		&Root, None, None, None,
+	);
+
+	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
+
+	let Verification = Report.Verification.as_ref().expect("verification metrics");
+
+	assert_eq!(Verification.Shard_Roots.len(), 13);
+
+	assert!(!Verification.Shard_Root_All.is_empty());
+
+	let Contract = Verification
+		.Shard_Provenance
+		.iter()
+		.find(|Each| Each.Shard == "Contract")
+		.expect("contract shard provenance row");
+
+	assert!(!Contract.Root.is_empty());
+
+	assert!(Contract.Runs >= 1);
+
+	assert_eq!(Contract.Recomputed, Contract.Runs.saturating_sub(Contract.Hits));
+
+	assert_eq!(
+		Verification.Shard_Provenance_Runs,
+		Verification
+			.Shard_Provenance
+			.iter()
+			.map(|Each| Each.Runs)
+			.sum::<u64>()
+	);
+
+	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+
+	assert!(JSONL
+		.lines()
+		.any(|Each| Each.contains("\"kind\":\"shard-provenance\"")));
+
+	// A direct write without resealing makes the dedicated gate check fail.
+	Store::Contract::Command::Write(
+		&Store_Path,
+		&[Command_Row("test.command", 1), Command_Row("test.command.two", 2)],
+	)
+	.expect("mutate contract shard");
+
+	let Failed = (Check.Run)(&Root).expect_err("an unsealed shard must fail");
+
+	assert!(Failed.contains("shard provenance"), "{Failed}");
+
+	// Changed Store/Shard and changed shard-table files select the gate row.
+	for File in [
+		"Substrate/Store/Source/Shard/Merkle.rs",
+		"Substrate/Store/Source/Contract/Service/Service.rs",
+	] {
+		let Plan = LibraryMaintain::Validate::Select::Build_With_Changed(
+			&Root,
+			&LibraryMaintain::Validate::Select::Request {
+				Changed:true,
+
+				..Default::default()
+			},
+			vec![String::from(File)],
+		)
+		.expect("impact plan");
+
+		assert!(
+			Plan.Gates
+				.iter()
+				.any(|Each| Each.Name == "ShardProvenanceCheck"),
+			"{File} must select ShardProvenanceCheck: {:?}",
+			Plan.Gates
+		);
+	}
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

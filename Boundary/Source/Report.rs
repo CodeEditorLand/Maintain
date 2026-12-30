@@ -4,12 +4,17 @@
 //!
 //! - `Fn(LandRoot) -> Result<Summary::Struct, String>`: scans Maintain's
 //!   `Configuration/Source` (skipping Maintain's own `Boundary` rule files and
-//!   `Boundary.rs`), every Maintain leaf crate's source (`Codegen/Source`,
-//!   `Compile/Source`, `Derive/Source`, `FeatureCore/Source`, `Format/Source`,
-//!   `Generator/Source`, `GeneratorRegistry/Source`, `Grammar/Source`, `Icon/Source`,
+//!   `Boundary.rs`), every Maintain leaf crate's source (`Boundary/Source`,
+//!   `Codegen*/Source`, `Compile/Source`, `Container/Source`,
+//!   `DecisionPolicy/Source`, `Derive*/Source`, `FeatureCore/Source`,
+//!   `Fixture/Source`, `Format/Source`, `Generator/Source`,
+//!   `GeneratorRegistry/Source`, `Grammar/Source`, `Icon/Source`,
 //!   `Implementation/Source`, `Intake/Configuration/Source`,
-//!   `Knowledge/Source`, `Oracle/Source`, `Query/Source`, `Release/Source`,
-//!   `Repository/Source`, `Runtime/Source`, `Scenario/Source`) plus
+//!   `Knowledge/Source`, `Manifest/Source`, `Mine/Source`, `Oracle/Source`,
+//!   `Plan/Source`, `Query/Source`, `Receipt/Source`, `Reconcile/Source`,
+//!   `Release/Source`, `Repository/Source`, `Resolve/Source`, `Runtime/Source`,
+//!   `Scenario/Source`, `Serve/Source`, `StateAuthority/Source`,
+//!   `Transfer/Source`, `Verify/Source`, `Viewer/Source`, `Watch/Source`) plus
 //!   `Configuration/Override` and `Configuration/Generated` when present, and
 //!   `Cargo.toml`; checks forbidden references, files, dependencies and
 //!   cross-plane `pub use` facades through the shared
@@ -67,6 +72,22 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 
 	let Sources = [
 		Root.join("Configuration/Source"),
+		Root.join("Boundary/Source"),
+		Root.join("Container/Source"),
+		Root.join("DecisionPolicy/Source"),
+		Root.join("Fixture/Source"),
+		Root.join("Manifest/Source"),
+		Root.join("Mine/Source"),
+		Root.join("Plan/Source"),
+		Root.join("Receipt/Source"),
+		Root.join("Reconcile/Source"),
+		Root.join("Resolve/Source"),
+		Root.join("Serve/Source"),
+		Root.join("StateAuthority/Source"),
+		Root.join("Transfer/Source"),
+		Root.join("Verify/Source"),
+		Root.join("Viewer/Source"),
+		Root.join("Watch/Source"),
 		Root.join("CodegenEngine/Source"),
 		Root.join("CodegenOutput/Source"),
 		Root.join("CodegenProduct/Source"),

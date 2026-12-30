@@ -52,13 +52,30 @@ TestStage = []
 [dependencies]
 # --- Workspace crates ---
 Boundary = { workspace = true }
-CodegenContract = { workspace = true }
-CodegenEngine = { workspace = true }
-CodegenGenerator = { workspace = true }
-CodegenOutput = { workspace = true }
-CodegenProduct = { workspace = true }
-CodegenSync = { workspace = true }
 Composite = { workspace = true }
+CodegenContract = { workspace = true }
+CodegenDiagnosticRegistry = { workspace = true }
+CodegenDirectoryFence = { workspace = true }
+CodegenEndpoint = { workspace = true }
+CodegenEngine = { workspace = true }
+CodegenEnvironmentDescriptor = { workspace = true }
+CodegenEnvironmentRegistry = { workspace = true }
+CodegenIdentity = { workspace = true }
+CodegenLanguageFeatureSurface = { workspace = true }
+CodegenMainThreadProtocol = { workspace = true }
+CodegenObjectOwnership = { workspace = true }
+CodegenOutput = { workspace = true }
+CodegenPathLayout = { workspace = true }
+CodegenProduct = { workspace = true }
+CodegenProtocol = { workspace = true }
+CodegenReverse = { workspace = true }
+CodegenServices = { workspace = true }
+CodegenSkyBridgeAdapters = { workspace = true }
+CodegenSurface = { workspace = true }
+CodegenSync = { workspace = true }
+CodegenTerminalRegistry = { workspace = true }
+CodegenURISchemeRegistry = { workspace = true }
+CodegenValueConverters = { workspace = true }
 Common = { workspace = true }
 # The build-time TypeScript template compiler: folds and validates a `.ts`
 # template into the generator crate.
@@ -75,6 +92,8 @@ DeriveChannel = { workspace = true }
 DeriveDTO = { workspace = true }
 DeriveReverse = { workspace = true }
 DeriveTransport = { workspace = true }
+DeriveHandler = { workspace = true }
+DeriveSkyChannel = { workspace = true }
 DeriveImplementation = { workspace = true }
 DeriveRun = { workspace = true }
 DeriveFactKeys = { workspace = true }
@@ -481,6 +500,10 @@ path = "Test/Regenerate.rs"
 [[test]]
 name = "TestImpact"
 path = "Test/TestImpact.rs"
+
+[[test]]
+name = "VerifyCacheGc"
+path = "Test/VerifyCacheGc.rs"
 
 [[test]]
 name = "Watch"

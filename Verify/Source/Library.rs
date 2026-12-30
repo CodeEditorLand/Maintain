@@ -47,6 +47,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[macro_use]
+pub mod Lexeme;
+
 pub mod Fault;
 
 pub mod Fn;

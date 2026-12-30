@@ -143,5 +143,5 @@ fn Intern<'a>(Pool:&mut Vec<&'a str>, Value:&'a str) -> u16 {
 
 use std::fmt::Write as _;
 
-use ::DeriveChannel::Handler::Project::Handler as Record;
+use ::DeriveHandler::Handler::Project::Handler as Record;
 use ::Generator::Runtime::Error::Result::Type;

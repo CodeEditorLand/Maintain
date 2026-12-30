@@ -27,6 +27,11 @@
 //!   rewrite nothing, tampering one output and dropping its object rewrites
 //!   only that output while sibling mtimes stay unchanged, and deleting one
 //!   output and its object restores only that output.
+//! - `Codegen::Engine::Run::Fn` single-output matrix (`PathLayout` and
+//!   `EnvironmentDescriptor`, both on shared `Emit::Skip::Verbatim`): cold
+//!   writes, warm hits without rewriting, tampering plus object removal
+//!   misses `Output_Changed`, and deleting plus object removal misses
+//!   `Output_Missing`; both restore the original bytes.
 //! - `Derivation::Catalog` `Emit_One`/`Check_One` on the registered
 //!   zero-artifact `tools.build-config` domain: the cold emit is `Miss`/`Cold`
 //!   and records the verified `derivation:tools.build-config#Output` identity
@@ -3258,6 +3263,217 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 	);
 
 	assert_eq!(Modified(&Original[0].0), Before_Delete, "sibling rewrote");
+}
+
+#[test]
+fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("codegen-path-layout");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	let Operation = LibraryMaintain::Codegen::Engine::Verb::Enum::PathLayout;
+
+	let Relative = "Element/Common/TypeScript/Generated/PathLayout.ts";
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("cold path-layout run"),
+		true
+	);
+
+	let Cold = Capture::Last::Fn("Codegen.PathLayout");
+
+	Assert_Stage(&Cold, Cache_Status::Miss, Why_Rebuilt::Cold, true);
+
+	let At = Root.join(Relative);
+
+	let Original = std::fs::read(&At).expect("path-layout output written");
+
+	let Before = Modified(&At);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("warm path-layout run"),
+		false
+	);
+
+	let Warm = Capture::Last::Fn("Codegen.PathLayout");
+
+	Assert_Stage(&Warm, Cache_Status::Hit, Why_Rebuilt::Current, false);
+
+	assert_eq!(Modified(&At), Before, "warm run rewrote the single output");
+
+	std::fs::write(&At, b"// tampered path layout\n").expect("tamper");
+
+	let (_, Marker) = Marker_For::Fn(Root, "maintain-codegen", "PathLayout")
+		.expect("path-layout marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Relative)
+		.expect("path-layout output row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("tampered path-layout run"),
+		true
+	);
+
+	let Changed = Capture::Last::Fn("Codegen.PathLayout");
+
+	Assert_Stage(&Changed, Cache_Status::Miss, Why_Rebuilt::Output_Changed, true);
+
+	assert_eq!(std::fs::read(&At).expect("restored"), Original);
+
+	std::fs::remove_file(&At).expect("delete path layout");
+
+	let (_, Marker) = Marker_For::Fn(Root, "maintain-codegen", "PathLayout")
+		.expect("updated path-layout marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Relative)
+		.expect("deleted path-layout output row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("deleted path-layout run"),
+		true
+	);
+
+	let Restored = Capture::Last::Fn("Codegen.PathLayout");
+
+	Assert_Stage(&Restored, Cache_Status::Miss, Why_Rebuilt::Output_Missing, true);
+
+	assert_eq!(std::fs::read(&At).expect("restored"), Original);
+}
+
+#[test]
+fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("codegen-environment-descriptor");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	let Operation =
+		LibraryMaintain::Codegen::Engine::Verb::Enum::EnvironmentDescriptor;
+
+	let Relative =
+		"Element/Common/TypeScript/Generated/EnvironmentDescriptor.ts";
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("cold environment-descriptor run"),
+		true
+	);
+
+	let Cold = Capture::Last::Fn("Codegen.EnvironmentDescriptor");
+
+	Assert_Stage(&Cold, Cache_Status::Miss, Why_Rebuilt::Cold, true);
+
+	let At = Root.join(Relative);
+
+	let Original = std::fs::read(&At).expect("environment-descriptor output written");
+
+	let Before = Modified(&At);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("warm environment-descriptor run"),
+		false
+	);
+
+	let Warm = Capture::Last::Fn("Codegen.EnvironmentDescriptor");
+
+	Assert_Stage(&Warm, Cache_Status::Hit, Why_Rebuilt::Current, false);
+
+	assert_eq!(Modified(&At), Before, "warm run rewrote the single output");
+
+	std::fs::write(&At, b"// tampered environment descriptor\n")
+		.expect("tamper");
+
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "EnvironmentDescriptor")
+			.expect("environment-descriptor marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Relative)
+		.expect("environment-descriptor output row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("tampered environment-descriptor run"),
+		true
+	);
+
+	let Changed = Capture::Last::Fn("Codegen.EnvironmentDescriptor");
+
+	Assert_Stage(&Changed, Cache_Status::Miss, Why_Rebuilt::Output_Changed, true);
+
+	assert_eq!(std::fs::read(&At).expect("restored"), Original);
+
+	std::fs::remove_file(&At).expect("delete environment descriptor");
+
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "EnvironmentDescriptor")
+			.expect("updated environment-descriptor marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Relative)
+		.expect("deleted environment-descriptor output row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("deleted environment-descriptor run"),
+		true
+	);
+
+	let Restored = Capture::Last::Fn("Codegen.EnvironmentDescriptor");
+
+	Assert_Stage(&Restored, Cache_Status::Miss, Why_Rebuilt::Output_Missing, true);
+
+	assert_eq!(std::fs::read(&At).expect("restored"), Original);
 }
 
 use TestSupport::Stage::{

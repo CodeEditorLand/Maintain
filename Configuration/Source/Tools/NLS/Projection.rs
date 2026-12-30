@@ -1008,39 +1008,55 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 		Message_Keys.len()
 	);
 
-	Out.push_str(
-		"/** One upstream extension manifest NLS message. */\nexport type PackageNLSRow = {\n\treadonly Extension: string;\n\treadonly Locale: string;\n\treadonly Key: string;\n\treadonly Message: string;\n\treadonly Comment: string;\n};\n\n",
-	);
+	Out.push_str("/** One upstream extension manifest NLS message. */\nexport type PackageNLSRow = {\n\treadonly Extension: string;\n\treadonly Locale: string;\n\treadonly Key: string;\n\treadonly Message: string;\n\treadonly Comment: string;\n};\n\n");
 
-	Out.push_str("type PackageNLSRowValues = readonly [\n\tExtension: string,\n\tLocale: string,\n\tKey: string,\n\tMessage: string,\n\tComment: string,\n];\n\n");
+	let mut Strings:Vec<String> = vec![String::new()];
 
-	Out.push_str(
-		"const PackageNLSRowValues: readonly PackageNLSRowValues[] = [\n",
-	);
+	let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();
 
-	for Row in &Derived.Packages {
-		let _ = write!(
-			Out,
-			"\t[{}, {}, {}, {}, {}],\n",
-			TypeScript_String(&Row.Extension),
-			TypeScript_String(&Row.Locale),
-			TypeScript_String(&Row.Key),
-			TypeScript_String(&Row.Message),
-			TypeScript_String(&Row.Comment),
-		);
+	Seen.insert(String::new(), 0);
+
+	let mut Key_Index:BBTreeMap<&str, u16> = BBTreeMap::new();
+
+	for (Index, Key) in Message_Keys.iter().enumerate() {
+		Key_Index.insert(*Key, Index as u16);
 	}
 
-	Out.push_str("];\n\n");
+	let mut Extensions:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	Out.push_str("const DecodePackageNLSRow = (Values: PackageNLSRowValues): PackageNLSRow => {\n\tconst [Extension, Locale, Key, Message, Comment] = Values;\n\n\treturn { Extension, Locale, Key, Message, Comment };\n};\n\n");
+	let mut Locales:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	Out.push_str(
-		"/** Every upstream extension manifest NLS message, sorted by extension, locale and key. */\nexport const PACKAGE_NLS_ROWS: readonly PackageNLSRow[] = PackageNLSRowValues.map(DecodePackageNLSRow);\n\n",
-	);
+	let mut Keys:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
 
-	Out.push_str(
-		"/** Every distinct message key across the pinned extension bundles, sorted. */\nexport const PACKAGE_NLS_KEYS = [\n",
-	);
+	let mut Messages:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+
+	let mut Comments:Vec<u16> = Vec::with_capacity(Derived.Packages.len());
+
+	for Row in &Derived.Packages {
+		Extensions.push(Intern(&Row.Extension, &mut Strings, &mut Seen));
+
+		Locales.push(Intern(&Row.Locale, &mut Strings, &mut Seen));
+
+		Keys.push(
+			*Key_Index.get(Row.Key.as_str()).unwrap_or_else(|| {
+				panic!("NLS package key is missing from PACKAGE_NLS_KEYS")
+			}),
+		);
+
+		Messages.push(Intern(&Row.Message, &mut Strings, &mut Seen));
+
+		Comments.push(Intern(&Row.Comment, &mut Strings, &mut Seen));
+	}
+
+	Out.push_str("const PackageNLSStrings = [\n");
+
+	for Value in &Strings {
+		let _ = write!(Out, "\t{},\n", TypeScript_String(Value));
+	}
+
+	Out.push_str("] as const;\n\n");
+
+	Out.push_str("/** Every distinct message key across the pinned extension bundles, sorted. */\nexport const PACKAGE_NLS_KEYS = [\n");
 
 	for Key in &Message_Keys {
 		let _ = write!(Out, "\t{},\n", TypeScript_String(Key));
@@ -1048,22 +1064,33 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 
 	Out.push_str("] as const;\n\n");
 
-	Out.push_str(
-		"/** One validated extension manifest NLS message key. */\nexport type PackageNLSKey = (typeof PACKAGE_NLS_KEYS)[number];\n\n",
-	);
+	Out.push_str("/** One validated extension manifest NLS message key. */\nexport type PackageNLSKey = (typeof PACKAGE_NLS_KEYS)[number];\n\n");
 
-	Out.push_str(
-		"/** The typed key for one key text, or `undefined` when no pinned bundle uses it. */\nexport function FindPackageNLSKey(Text: string): PackageNLSKey | undefined {\n\treturn PACKAGE_NLS_KEYS.find((Key) => Key === Text);\n}\n\n",
-	);
+	Out.push_str("type PackageNLSRowValues = readonly [\n\tExtension: number,\n\tLocale: number,\n\tKey: number,\n\tMessage: number,\n\tComment: number,\n];\n\n");
 
-	Out.push_str(
-		"/** The default-locale message for one extension directory and typed key. */\nexport function FindDefaultPackageMessage(\n\tExtension: string,\n\tKey: PackageNLSKey,\n): string | undefined {\n\treturn PACKAGE_NLS_ROWS.find(\n\t\t(Row) =>\n\t\t\tRow.Extension === Extension &&\n\t\t\tRow.Locale === \"default\" &&\n\t\t\tRow.Key === Key,\n\t)?.Message;\n}\n\n",
-	);
+	Out.push_str("const PackageNLSRowValues: readonly PackageNLSRowValues[] = [\n");
 
-	Out.push_str(
-		"/** The message for one extension directory, locale (or `default`) and typed key. */\nexport function FindPackageMessage(\n\tExtension: string,\n\tLocale: string,\n\tKey: PackageNLSKey,\n): string | undefined {\n\treturn PACKAGE_NLS_ROWS.find(\n\t\t(Row) =>\n\t\t\tRow.Extension === Extension &&\n\t\t\tRow.Locale === Locale &&\n\t\t\tRow.Key === Key,\n\t)?.Message;\n}\n",
-	);
+	let mut Rows:Vec<String> = Vec::with_capacity(Derived.Packages.len());
 
+	for Index in 0..Derived.Packages.len() {
+		Rows.push(format!("[{}, {}, {}, {}, {}]", Extensions[Index], Locales[Index], Keys[Index], Messages[Index], Comments[Index]));
+	}
+
+	Push_Packed(&mut Out, &Rows);
+
+	Out.push_str("];\n\n");
+
+	Out.push_str("const DecodePackageNLSRow = (Values: PackageNLSRowValues): PackageNLSRow => {\n\tconst [Extension, Locale, Key, Message, Comment] = Values;\n\n\treturn {\n\t\tExtension: PackageNLSStrings[Extension]!,\n\t\tLocale: PackageNLSStrings[Locale]!,\n\t\tKey: PACKAGE_NLS_KEYS[Key]!,\n\t\tMessage: PackageNLSStrings[Message]!,\n\t\tComment: PackageNLSStrings[Comment]!,\n\t};\n};\n\n");
+
+	Out.push_str("/** Every upstream extension manifest NLS message, sorted by extension, locale and key. */\nexport const PACKAGE_NLS_ROWS: readonly PackageNLSRow[] = PackageNLSRowValues.map(DecodePackageNLSRow);\n\n");
+
+	Out.push_str("/** The typed key for one key text, or `undefined` when no pinned bundle uses it. */\nexport function FindPackageNLSKey(Text: string): PackageNLSKey | undefined {\n\tlet Low = 0;\n\tlet High = PACKAGE_NLS_KEYS.length - 1;\n\twhile (Low <= High) {\n\t\tconst Middle = (Low + High) >>> 1;\n\t\tconst Current = PACKAGE_NLS_KEYS[Middle]!;\n\t\tif (Current === Text) return Current;\n\t\tif (Current < Text) Low = Middle + 1;\n\t\telse High = Middle - 1;\n\t}\n\treturn undefined;\n}\n\n");
+
+	Out.push_str("const FindPackageRow = (Extension: string, Locale: string, Key: PackageNLSKey): PackageNLSRow | undefined => {\n\tlet Low = 0;\n\tlet High = PACKAGE_NLS_ROWS.length - 1;\n\twhile (Low <= High) {\n\t\tconst Middle = (Low + High) >>> 1;\n\t\tconst Row = PACKAGE_NLS_ROWS[Middle]!;\n\t\tconst Comparison = Row.Extension !== Extension ? (Row.Extension < Extension ? -1 : 1) : Row.Locale !== Locale ? (Row.Locale < Locale ? -1 : 1) : Row.Key === Key ? 0 : (Row.Key < Key ? -1 : 1);\n\t\tif (Comparison === 0) return Row;\n\t\tif (Comparison < 0) Low = Middle + 1;\n\t\telse High = Middle - 1;\n\t}\n\treturn undefined;\n};\n\n");
+
+	Out.push_str("/** The default-locale message for one extension directory and typed key. */\nexport function FindDefaultPackageMessage(\n\tExtension: string,\n\tKey: PackageNLSKey,\n): string | undefined {\n\treturn FindPackageRow(Extension, \"default\", Key)?.Message;\n}\n\n");
+
+	Out.push_str("/** The message for one extension directory, locale (or `default`) and typed key. */\nexport function FindPackageMessage(\n\tExtension: string,\n\tLocale: string,\n\tKey: PackageNLSKey,\n): string | undefined {\n\treturn FindPackageRow(Extension, Locale, Key)?.Message;\n}\n");
 	Out
 }
 

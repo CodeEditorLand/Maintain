@@ -59,7 +59,7 @@ impl Manifest {
 pub fn Read(Root:&Path) -> Result<Manifest, String> {
 	let At = Root.join(super::Contract::MountainManifest);
 
-	let Text = std::fs::read_to_string(&At)
+	let Text = Hosted::Scan::File::Text(&At)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
 	let Value:toml::Value = toml::from_str(&Text)
@@ -101,29 +101,27 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 fn Cfg_Refs(At:&Path) -> Result<BBTreeMap<String, usize>, String> {
 	let mut Out:BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Pending = vec![At.to_path_buf()];
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&["rs"],
+		Suffixes:&[],
+		Skip_Directories:&[],
+		Skip_Directory_Prefix:&[],
+		Skip_File:None,
+		Excluded:&[],
+		Root:None,
+		Max_Bytes:None,
+		Follow_Links:true,
+		Refuse_Errors:true,
+	};
 
-	while let Some(Dir) = Pending.pop() {
-		let Entries = std::fs::read_dir(&Dir)
-			.map_err(|Cause| format!("{}: {Cause}", Dir.display()))?;
+	let Files = Hosted::Scan::Files::Try(At, &Options)
+		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
-		for Entry in Entries.flatten() {
-			let Path = Entry.path();
+	for Path in Files {
+		let Text = Hosted::Scan::File::Text(&Path)
+			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
-			if Path.is_dir() {
-				Pending.push(Path);
-
-				continue;
-			}
-
-			if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
-				continue;
-			}
-
-			let Text = std::fs::read_to_string(&Path)
-				.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
-
-			let Bytes = Text.as_bytes();
+		let Bytes = Text.as_bytes();
 
 			let Needle = b"feature";
 
@@ -193,7 +191,6 @@ fn Cfg_Refs(At:&Path) -> Result<BBTreeMap<String, usize>, String> {
 
 				From = End;
 			}
-		}
 	}
 
 	Ok(Out)

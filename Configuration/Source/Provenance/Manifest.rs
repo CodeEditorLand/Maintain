@@ -626,7 +626,11 @@ pub fn Publish(Root:&Path) -> Result<usize, String> {
 		})?;
 	}
 
-	Store::Derived::Publish::Fn(&Store_Path, &Rows(&Manifest))
+	let Rows = Store::Derived::Publish::Fn(&Store_Path, &Rows(&Manifest))?;
+
+	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
+
+	Ok(Rows)
 }
 
 use ::Generator::Provenance::Contract;

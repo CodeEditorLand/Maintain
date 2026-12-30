@@ -25,6 +25,7 @@ path = "Source/Library.rs"
 [dependencies]
 # --- Workspace crates ---
 Evidential = { workspace = true }
+Lexeme = { workspace = true }
 Runtime = { workspace = true }
 
 # --- External crates ---

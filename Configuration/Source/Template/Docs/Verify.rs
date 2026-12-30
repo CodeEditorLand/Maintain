@@ -10,8 +10,14 @@
 //! - `Verify(LandRoot) -> Result<Outcome, String>`: read-only checks:
 //!   canonical Element link map from `Element/*` directories plus Land/Editor;
 //!   `Element/README.md` card count/links against `Template::Registry`;
-//!   authored Element README self/Land links; authored GitHub docs known
-//!   reference links and Element count mentions; GitHub coverage matrix derived
+//!   authored Element README self/Land links; authored GitHub docs (including
+//!   nested subdirectories) known
+//!   reference links and Element count mentions; removed projection/metadata
+//!   claims (`Catalog::JSON`, `Catalog::Ledger_JSON`, `Catalog::Schema`,
+//!   `Land.DerivationCatalog/1`, `Registry::JSON`, `Generator_Value`,
+//!   `Ledger_Value`, `WorkspaceTopology::Render`/`Emit`, `Projection_Texts`,
+//!   `Owner::Ownership_Inputs`, deleted
+//!   `Element/Maintain/Generator/Source/Registry`); GitHub coverage matrix derived
 //!   counts through `Tools::CoverageMatrix::Verify_Path`; stale Template index,
 //!   Manual tree and CoverageMatrix `--Fix` cache markers (input digest or
 //!   recorded output mismatch) when the cache is enabled.
@@ -23,6 +29,22 @@ pub const Stage:&str = "Maintain.Documentation.Publish.Docs";
 
 /// Source owner path recorded on the docs verification stage record.
 pub const Owner:&str = "Element/Maintain/Configuration/Source/Template/Docs/Verify.rs";
+
+/// Removed projection/metadata claims that authored docs must no longer make.
+const Stale_Claims:&[&str] = &[
+	"Catalog::JSON",
+	"Catalog::Ledger_JSON",
+	"Catalog::Schema",
+	"Land.DerivationCatalog/1",
+	"Registry::JSON",
+	"Generator_Value",
+	"Ledger_Value",
+	"WorkspaceTopology::Render",
+	"WorkspaceTopology::Emit",
+	"Projection_Texts",
+	"Owner::Ownership_Inputs",
+	"Element/Maintain/Generator/Source/Registry",
+];
 
 /// Result of one authored-docs verification pass.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -157,6 +179,8 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 
 				Check_Definitions(&Path, &Definitions, &Canonical, &mut Out);
 
+				Check_Stale_Claims(&Path, &Text, &mut Out);
+
 				for Required in ["Land", Name.as_str()] {
 					match Definitions.get(Required) {
 						Some(Url) => {
@@ -188,17 +212,7 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 
 	let mut GitHub_Paths:Vec<std::path::PathBuf> = Vec::new();
 
-	for Entry in std::fs::read_dir(&GitHub)
-		.map_err(|Why| format!("{}: {Why}", GitHub.display()))?
-	{
-		let Entry = Entry.map_err(|Why| format!("{}: {Why}", GitHub.display()))?;
-
-		let Path = Entry.path();
-
-		if Path.extension().and_then(|Each| Each.to_str()) == Some("md") {
-			GitHub_Paths.push(Path);
-		}
-	}
+	Collect_Markdown(&GitHub, &mut GitHub_Paths)?;
 
 	GitHub_Paths.sort();
 
@@ -212,6 +226,8 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 				Check_Definitions(Path, &Definitions, &Canonical, &mut Out);
 
 				Check_Counts(Path, &Text, Elements.len(), &mut Out);
+
+				Check_Stale_Claims(Path, &Text, &mut Out);
 
 				if Path.file_name().and_then(|Each| Each.to_str())
 					== Some("VSCode-API-Coverage-Matrix.md")
@@ -234,6 +250,36 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 	Check_Caches(LandRoot, &mut Out);
 
 	Ok(Out)
+}
+
+fn Collect_Markdown(
+	Directory:&Path,
+
+	Out:&mut Vec<std::path::PathBuf>,
+) -> Result<(), String> {
+	let Entries = std::fs::read_dir(Directory)
+		.map_err(|Why| format!("{}: {Why}", Directory.display()))?;
+
+	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
+
+	for Entry in Entries {
+		let Entry = Entry
+			.map_err(|Why| format!("{}: {Why}", Directory.display()))?;
+
+		Paths.push(Entry.path());
+	}
+
+	Paths.sort();
+
+	for Path in Paths {
+		if Path.is_dir() {
+			Collect_Markdown(&Path, Out)?;
+		} else if Path.extension().and_then(|Each| Each.to_str()) == Some("md") {
+			Out.push(Path);
+		}
+	}
+
+	Ok(())
 }
 
 fn Check_Element_Index(
@@ -313,6 +359,8 @@ fn Check_Element_Index(
 			)),
 		}
 	}
+
+	Check_Stale_Claims(&Path, &Text, Out);
 
 	let Definitions = Reference_Definitions(&Text);
 
@@ -493,6 +541,19 @@ fn Check_Number(
 			"{}: unparsable count `{Digits}` before `{Marker}`",
 			Path.display()
 		)),
+	}
+}
+
+fn Check_Stale_Claims(Path:&Path, Text:&str, Out:&mut Outcome) {
+	Out.Counts += 1;
+
+	for Claim in Stale_Claims {
+		if Text.contains(Claim) {
+			Out.Failures.push(format!(
+				"{}: stale metadata claim `{Claim}`",
+				Path.display()
+			));
+		}
 	}
 }
 

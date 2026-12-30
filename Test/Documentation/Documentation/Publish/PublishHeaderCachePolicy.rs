@@ -1,0 +1,179 @@
+//! # Test::Documentation::Documentation::Publish::PublishHeaderCachePolicy: PublishHeaderCachePolicy
+
+#[test]
+fn Fn() {
+	let _Serial = crate::Support::Land::Serial();
+
+	let At = crate::Support::Land::Fn("documentation-publish-header-policy");
+
+	let _Environment = crate::Support::Land::Isolate(&At);
+
+	Hosted::Stage::Reset();
+
+	let Target = crate::Support::Land::Element(&At, "Water", "pub fn water() {}\n");
+
+	let Policy_Text = Policy::Fn(&At).expect("policy text");
+
+	assert!(Policy_Text.contains(Cache_Policy::HTML_Cache_Control));
+
+	assert!(Policy_Text.contains(Cache_Policy::Immutable_Cache_Control));
+
+	for Path in Cache_Policy::Immutable_Paths {
+		assert!(Policy_Text.contains(Path));
+	}
+
+	let Parsed = Cache_Policy::From_Headers(&Policy_Text).expect("cache policy");
+
+	assert_eq!(Parsed.HTML, Cache_Policy::HTML_Cache_Control);
+
+	assert_eq!(Parsed.Immutable, Cache_Policy::Immutable_Cache_Control);
+
+	assert_eq!(Parsed.Immutable_Paths.len(), 2);
+
+	assert!(Cache_Policy::From_Headers("/*\n  stale\n").is_err());
+
+	assert!(Cache_Policy::From_Headers(
+		&Policy_Text.replace(Cache_Policy::Immutable_Cache_Control, "")
+	)
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(
+		&Policy_Text.replace("/search.index/*", "/other/*")
+	)
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
+		"Content-Security-Policy: frame-ancestors https://editor.land https://*.editor.land",
+		"",
+	))
+	.is_err());
+
+	Host::Validate("aggregate", &Host::Fn("aggregate")).expect("aggregate host");
+
+	Host::Validate("Water", &Host::Fn("Water")).expect("water host");
+
+	Host::Validate("Mountain", &Host::Fn("Mountain")).expect("mountain host");
+
+	Host::Validate("Common", &Host::Fn("Common")).expect("common host");
+
+	assert!(Host::Validate(
+		"Water",
+		"https://rust.documentation.mountain.editor.land/"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"Water",
+		"http://rust.documentation.water.editor.land/"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"Water",
+		"https://rust.documentation.water.editor.land"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"Water",
+		"https://rust.documentation.WATER.editor.land/"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"aggregate",
+		"https://rust.documentation.editor.land/extra"
+	)
+	.is_err());
+
+	Header::Fn(&At, &Target.Directory).expect("write headers");
+
+	let Doc = Target.Directory.join(Tree::Path).join("doc");
+
+	fs::write(Doc.join("index.html"), "<p>water</p>").expect("index");
+
+	let Manifest = Publish::Manifest::Fn(&At, &Target).expect("manifest");
+
+	assert_eq!(Manifest.Cache_Policy, Parsed);
+
+	assert_eq!(
+		Manifest.Base_URL,
+		"https://rust.documentation.water.editor.land/"
+	);
+
+	assert_eq!(Manifest.Files.len(), 2);
+
+	Publish::Verify::Fn(&At, &Target, None).expect("verify");
+
+	assert!(Publish::Cache::Record(&At, &Manifest));
+
+	let Expected = Publish::Cache::Expected(&At, "Water").expect("recorded");
+
+	assert_eq!(Expected.Cache_Policy, Manifest.Cache_Policy);
+
+	let mut Tampered_Expected = Expected.clone();
+
+	Tampered_Expected.Cache_Policy.HTML = "public, max-age=60".to_string();
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Expected)).is_err()
+	);
+
+	let Headers_Path = Doc.join("_headers");
+
+	fs::write(&Headers_Path, "/*\n  stale\n").expect("stale headers");
+
+	assert!(Publish::Verify::Fn(&At, &Target, None).is_err());
+
+	fs::remove_file(&Headers_Path).expect("remove headers");
+
+	assert!(Publish::Verify::Fn(&At, &Target, None).is_err());
+
+	Header::Fn(&At, &Target.Directory).expect("restore headers");
+
+	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("verify restored");
+
+	{
+		let Unrecorded =
+			crate::Support::Land::Fn("documentation-publish-header-policy-unrecorded");
+
+		let _Other = crate::Support::Land::Isolate(&Unrecorded);
+
+		assert!(Publish::Cache::Expected(&Unrecorded, "Water").is_none());
+
+		let _ = fs::remove_dir_all(&Unrecorded);
+	}
+
+	let Source = At
+		.join("Element/Maintain/Configuration/Source/Documentation/_headers");
+
+	fs::create_dir_all(Source.parent().expect("parent")).expect("policy dir");
+
+	fs::write(
+		&Source,
+		"/*\n  Access-Control-Allow-Origin: *\n  ! X-Frame-Options\n  Content-Security-Policy: frame-ancestors https://editor.land https://*.editor.land\n",
+	)
+	.expect("custom policy");
+
+	Header::Fn(&At, &Target.Directory).expect("write custom headers");
+
+	assert!(Publish::Manifest::Fn(&At, &Target).is_err());
+
+	assert!(Publish::Verify::Fn(&At, &Target, None).is_err());
+
+	fs::remove_file(&Source).expect("remove custom policy");
+
+	Header::Fn(&At, &Target.Directory).expect("restore embedded headers");
+
+	Publish::Verify::Fn(&At, &Target, None).expect("verify embedded");
+
+	let _ = fs::remove_dir_all(&At);
+}
+
+use std::fs;
+
+use LibraryMaintain::Documentation::{
+	Header, Policy,
+	Publish::{self, Cache_Policy, Host},
+	Tree,
+};

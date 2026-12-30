@@ -1204,7 +1204,7 @@ pub enum Enum {
 	Container {
 		/// The stack operation to run.
 		#[arg(value_enum)]
-		Operation:::Container::Verb::Enum,
+		Operation: ::Container::Verb::Enum,
 	},
 
 	/// Derive or check the fact-derived key tables.

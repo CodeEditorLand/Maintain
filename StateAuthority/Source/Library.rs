@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Root) -> Result<Output, String>` reads the same source facts the
 //!   retired `.mjs` pair read: the typed Services manifest owned by
-//!   `Maintain::CodegenGenerator::Generator::Services::Record::Manifest::Fn` (bag keys
+//!   `Maintain::CodegenServices::Services::Record::Manifest::Fn` (bag keys
 //!   and their Rest service facts, read in-process with no JSON copy), the
 //!   typed `Store::Derived::Kind::Enum::MainThreadProtocol` rows in
 //!   `Target/Knowledge.redb`, Sky bridge gates/channels in
@@ -90,7 +90,7 @@ pub const TS_Artifact:&str =
 /// Tree-relative source path of the typed Services manifest owner; the matrix
 /// reads its rows in-process and hashes this source for `SourceDigests`.
 const ServicesPath:&str =
-	::CodegenGenerator::Generator::Services::Constants::ManifestPath::Const;
+	::CodegenServices::Services::Constants::ManifestPath::Const;
 
 /// Store-relative label of the typed MainThreadProtocol derived rows read from
 /// `Target/Knowledge.redb`.
@@ -1011,7 +1011,7 @@ pub fn Fn(Root:&std::path::Path) -> Result<Output, String> {
 	let InlineCompletions =
 		Read(Root, &format!("{BridgeDirectory}/InstallInlineCompletions.ts"))?;
 
-	let Services = ::CodegenGenerator::Generator::Services::Record::Manifest::Fn();
+	let Services = ::CodegenServices::Services::Record::Manifest::Fn();
 
 	let EventByChannel = ParseEventNames(&SkyEventSource);
 
@@ -1489,7 +1489,7 @@ pub fn TypeScript(Output:&Output) -> String {
 	Text.push_str("export const StateAuthorityMatrix = ");
 
 	Text.push_str(
-		&serde_json::to_string_pretty(Output)
+		&serde_json::to_string(Output)
 			.unwrap_or_else(|_| String::from("{}")),
 	);
 
@@ -2423,4 +2423,4 @@ await Register(SkyEvent.StatusBarUpdate, Handler);"#;
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use ::CodegenGenerator::Generator::Services::Record::Manifest::Struct as ServicesManifest;
+use ::CodegenServices::Services::Record::Manifest::Struct as ServicesManifest;

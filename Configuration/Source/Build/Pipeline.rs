@@ -10,6 +10,16 @@
 //!   `Owner_Inputs()` for its semantic owner digest. No second stage table
 //!   exists: `Regenerate::Stage` and `Build::Driver::Derive` are thin adapters
 //!   over this owner.
+//! - Distinct-owner contract: `Build::Order` owns the producer/build-order
+//!   graph (`Land.BuildOrder/1`) and the Export/Legacy procedure stage
+//!   sequences derived from declared selectors; those procedure stage ids
+//!   (`resolve`, `extract-facts`, `derive`, `compile`, `stage`, `build`,
+//!   `package`, `verify`, `settle`, `prepare`, `execute`, `size`) are a
+//!   separate namespace and never resolve through `Stage::From_ID`.
+//!   `Stage::OrderCheck` calls `Build::Order::Check`, `Stage::Derivations`
+//!   uses `Build::Order::Sort_Producers`, and `Order_Stages` delegates its
+//!   topological sort to `Build::Order::Topological_Order`; no second semantic
+//!   stage table exists.
 //! - `Selection::Stages()` selects the DAG subset of one CLI surface: Build
 //!   runs `OrderCheck -> Facts -> Codegen -> Derivations ->
 //!   StateAuthorityPublish -> Provenance -> RegistryProjectionPublish ->
@@ -32,8 +42,9 @@
 //!   by `--Full` / `--Release` adapters and full watch fallbacks) enter
 //!   `Validate::Incremental::Bypass_Scope`, probe/record no checkpoint, run
 //!   every selected stage body uncached and mark each ran outcome
-//!   `Cache_Disabled`; the full run never narrows the selected stages. Each stage's four semantic digests
-//!   (`Input`, `Owner`, `Generator`, `Configuration`) are computed from its
+//!   `Cache_Disabled`; the full run never narrows the selected stages. Each
+//!   stage's four semantic digests (`Input`, `Owner`, `Generator`,
+//!   `Configuration`) are computed from its
 //!   owning semantic inputs (`Rest::Fact::Stage::Input_Digest`,
 //!   `Gate::Stage::Input_Digest`, `Facts::Check::Store_Digest`,
 //!   `Provenance`/`StateAuthority` Deriver input keys,
@@ -1018,7 +1029,9 @@ impl Report {
 }
 
 /// Deterministic topological order of the selected stages; declaration order
-/// is the tie-break and an unselected dependency is ignored.
+/// is the tie-break and an unselected dependency is ignored. Delegates the
+/// ordering primitive to `Build::Order::Topological_Order` (the build-ordering
+/// owner); this owner keeps the semantic `Stage` set and declared dependencies.
 pub fn Order_Stages(Selected:&[Stage]) -> Result<Vec<Stage>, String> {
 	let mut Set:Vec<Stage> = Vec::new();
 
@@ -1032,67 +1045,26 @@ pub fn Order_Stages(Selected:&[Stage]) -> Result<Vec<Stage>, String> {
 		All_Stages.iter().position(|Each| *Each == Node).unwrap_or(usize::MAX)
 	};
 
-	let mut Indegree:BBTreeMap<Stage, usize> = BBTreeMap::new();
+	let Priority:Vec<usize> = Set.iter().map(|Each| Position(*Each)).collect();
 
-	let mut Dependents:BBTreeMap<Stage, Vec<Stage>> = BBTreeMap::new();
-
-	for Node in &Set {
-		Indegree.insert(*Node, 0);
-
-		Dependents.entry(*Node).or_default();
-	}
-
-	for Node in &Set {
-		for Dep in Node.Dependencies() {
-			if !Set.contains(Dep) || Dep == Node {
-				continue;
-			}
-
-			if let Some(Count) = Indegree.get_mut(Node) {
-				*Count += 1;
-			}
-
-			Dependents.entry(*Dep).or_default().push(*Node);
-		}
-	}
-
-	let mut Ready:Vec<Stage> = Set
-		.iter()
-		.copied()
-		.filter(|Each| Indegree.get(Each).copied().unwrap_or(0) == 0)
+	let Predecessors:Vec<Vec<usize>> = (0..Set.len())
+		.map(|To_Index| {
+			Set[To_Index]
+				.Dependencies()
+				.iter()
+				.filter_map(|Dep| Set.iter().position(|Each| Each == Dep))
+				.filter(|From_Index| *From_Index != To_Index)
+				.collect()
+		})
 		.collect();
 
-	Ready.sort_by_key(|Each| Position(*Each));
+	let (Ordered_Indices, Cyclic_Indices) =
+		crate::Build::Order::Topological_Order(&Predecessors, &Priority);
 
-	let mut Order:Vec<Stage> = Vec::new();
-
-	while !Ready.is_empty() {
-		let Node = Ready.remove(0);
-
-		Order.push(Node);
-
-		if let Some(Next) = Dependents.get(&Node) {
-			for Dependent in Next {
-				if let Some(Count) = Indegree.get_mut(Dependent) {
-					if *Count > 0 {
-						*Count -= 1;
-					}
-
-					if *Count == 0 && !Ready.contains(Dependent) {
-						Ready.push(*Dependent);
-					}
-				}
-			}
-		}
-
-		Ready.sort_by_key(|Each| Position(*Each));
-	}
-
-	if Order.len() != Set.len() {
-		let Cyclic:Vec<String> = Set
+	if !Cyclic_Indices.is_empty() {
+		let Cyclic:Vec<String> = Cyclic_Indices
 			.iter()
-			.filter(|Each| !Order.contains(Each))
-			.map(|Each| Each.ID().to_string())
+			.map(|Index| Set[*Index].ID().to_string())
 			.collect();
 
 		return Err(format!(
@@ -1101,7 +1073,7 @@ pub fn Order_Stages(Selected:&[Stage]) -> Result<Vec<Stage>, String> {
 		));
 	}
 
-	Ok(Order)
+	Ok(Ordered_Indices.into_iter().map(|Index| Set[Index]).collect())
 }
 
 /// The ordered selected stages of one CLI surface.
@@ -1158,6 +1130,38 @@ pub fn Affected(_Root:&Path, Changed:&[String]) -> Result<Vec<Stage>, String> {
 	}
 
 	Order_Stages(&Hit)
+}
+
+/// Prune the shared verification outcome ledger through its one generic owner
+/// (`Validate::Incremental::Prune`, every verification namespace).
+pub fn Prune_Verification(Root:&Path) -> crate::Validate::Incremental::Prune_Report {
+	crate::Validate::Incremental::Prune(
+		Root,
+		"",
+		None,
+		crate::Validate::Incremental::Maximum_Entries,
+	)
+}
+
+/// Cross-owner verification invalidation hook for callers that know changed
+/// root-relative paths; unrelated paths return zero.
+pub fn Invalidate_Verification(Root:&Path, Changed:&[String]) -> usize {
+	crate::Validate::Incremental::Invalidate_Cross_Owner(Root, Changed)
+}
+
+/// One direct pipeline run's verification cache maintenance: the shared generic
+/// prune evicts stale/corrupt/excess rows in one pass; Full/Release `Force`
+/// runs skip maintenance entirely to preserve uncached semantics. Ordinary
+/// generated-output changes stay identity-keyed; cross-owner invalidation is
+/// only driven by `Invalidate_Verification(Root, Changed)` with actual changed
+/// paths.
+
+fn Maintain_Verification(Root:&Path, Force:bool) {
+	if Force {
+		return;
+	}
+
+	let _ = Prune_Verification(Root);
 }
 
 /// Run one CLI surface with the real stage bodies and semantic checkpoints.
@@ -1237,23 +1241,39 @@ fn Run_Mode(
 
 	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
 
+	Maintain_Verification(Root, Force);
+
 	Ok(Report)
 }
 
 /// Run an arbitrary affected-stage subset in DAG order with checkpoint/resume.
 pub fn Run_Stages(Root:&Path, Stages:&[Stage]) -> Result<Report, String> {
-	Run_Stages_Mode(Root, Stages, false)
+	Run_Stages_Mode(Root, Stages, false, true)
 }
 
 /// Run an arbitrary stage subset with every checkpoint cache bypassed.
 pub fn Run_Stages_Full(Root:&Path, Stages:&[Stage]) -> Result<Report, String> {
-	Run_Stages_Mode(Root, Stages, true)
+	Run_Stages_Mode(Root, Stages, true, true)
+}
+
+/// Run an arbitrary stage subset with checkpoint/resume and verification cache
+/// maintenance deferred to the caller (Watch performs one combined
+/// invalidation/prune pass after its scenario and test phases).
+pub fn Run_Stages_Deferred(Root:&Path, Stages:&[Stage]) -> Result<Report, String> {
+	Run_Stages_Mode(Root, Stages, false, false)
+}
+
+/// `Run_Stages_Full` with verification cache maintenance deferred to the
+/// caller so a Watch cycle never prunes twice.
+pub fn Run_Stages_Full_Deferred(Root:&Path, Stages:&[Stage]) -> Result<Report, String> {
+	Run_Stages_Mode(Root, Stages, true, false)
 }
 
 fn Run_Stages_Mode(
 	Root:&Path,
 	Stages:&[Stage],
 	Force:bool,
+	Maintain:bool,
 ) -> Result<Report, String> {
 	let Bypass = match Force {
 		true => Some(crate::Validate::Incremental::Bypass_Scope::Enter()),
@@ -1282,6 +1302,10 @@ fn Run_Stages_Mode(
 	let _ = crate::Performance::Metrics::Emit_Pipeline(Root, &Report);
 
 	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
+
+	if Maintain {
+		Maintain_Verification(Root, Force);
+	}
 
 	Ok(Report)
 }
@@ -2035,5 +2059,3 @@ fn Execute_Stage(
 mod Tests;
 
 use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;

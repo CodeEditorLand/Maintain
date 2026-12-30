@@ -256,6 +256,185 @@ pub fn Verbatim<'a>(
 	Ok(Changed)
 }
 
+#[cfg(test)]
+mod Test {
+	use super::{Bytes, Job, Verbatim, Verbatim_Job};
+
+	use std::sync::atomic::{AtomicUsize, Ordering};
+
+	use ::Generator::Runtime::Error::Enum;
+
+	fn Scratch(Label:&str) -> std::path::PathBuf {
+		static NEXT:AtomicUsize = AtomicUsize::new(0);
+
+		let Root = std::env::temp_dir().join(format!(
+			"land-codegen-batch-{Label}-{}-{}",
+			std::process::id(),
+			NEXT.fetch_add(1, Ordering::Relaxed)
+		));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		std::fs::create_dir_all(&Root).expect("create scratch root");
+
+		Root
+	}
+
+	#[test]
+	fn BytesWritesMissesInOrderAndReportsFirstRenderErrorInJobOrder() {
+		let Root = Scratch("order");
+
+		let Written = Bytes(
+			&Root,
+			false,
+			vec![
+				Job {
+					At: Root.join("One.txt"),
+					Producer: "Test Producer",
+					Renderer: "Test::Batch::One/1",
+					Material: String::from("material-one"),
+					Render: Box::new(|| Ok(b"one".to_vec())),
+				},
+				Job {
+					At: Root.join("Two.txt"),
+					Producer: "Test Producer",
+					Renderer: "Test::Batch::Two/1",
+					Material: String::from("material-two"),
+					Render: Box::new(|| Ok(b"two".to_vec())),
+				},
+			],
+		)
+		.expect("ordered batch write");
+
+		assert!(Written, "cold batch writes changed files");
+
+		assert_eq!(
+			std::fs::read(Root.join("One.txt")).expect("one"),
+			b"one".to_vec()
+		);
+
+		assert_eq!(
+			std::fs::read(Root.join("Two.txt")).expect("two"),
+			b"two".to_vec()
+		);
+
+		assert!(
+			!Bytes(
+				&Root,
+				false,
+				vec![Job {
+					At: Root.join("One.txt"),
+					Producer: "Test Producer",
+					Renderer: "Test::Batch::One/1",
+					Material: String::from("material-one"),
+					Render: Box::new(|| Ok(b"one".to_vec())),
+				}],
+			)
+			.expect("unchanged batch"),
+			"an unchanged batch reports no change"
+		);
+
+		let Failed = Bytes(
+			&Root,
+			false,
+			vec![
+				Job {
+					At: Root.join("Good.txt"),
+					Producer: "Test Producer",
+					Renderer: "Test::Batch::Good/1",
+					Material: String::from("material-good"),
+					Render: Box::new(|| Ok(b"good".to_vec())),
+				},
+				Job {
+					At: Root.join("Bad.txt"),
+					Producer: "Test Producer",
+					Renderer: "Test::Batch::Bad/1",
+					Material: String::from("material-bad"),
+					Render: Box::new(|| {
+						Err(Enum::Refused(String::from("first render error")))
+					}),
+				},
+				Job {
+					At: Root.join("Later.txt"),
+					Producer: "Test Producer",
+					Renderer: "Test::Batch::Later/1",
+					Material: String::from("material-later"),
+					Render: Box::new(|| {
+						Err(Enum::Refused(String::from("later render error")))
+					}),
+				},
+			],
+		)
+		.expect_err("render failure");
+
+		assert!(
+			Failed.to_string().contains("first render error"),
+			"first failing job in order is reported: {Failed}"
+		);
+
+		assert!(
+			!Root.join("Good.txt").exists(),
+			"no write happens when the ordered render phase fails"
+		);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+
+	#[test]
+	fn VerbatimDryRunComparesWithoutWritingAndRealRunWritesInOrder() {
+		let Root = Scratch("verbatim");
+
+		let Job = |Name:&str, Text:&'static str| Verbatim_Job {
+			At: Root.join(Name),
+			Producer: "Test Producer",
+			Renderer: "Test::Batch::Verbatim/1",
+			Material: String::from("verbatim-material"),
+			Label: "test verbatim",
+			Render: Box::new(move || String::from(Text)),
+		};
+
+		assert!(
+			Verbatim(
+				&Root,
+				true,
+				vec![Job("One.txt", "one"), Job("Two.txt", "two")],
+			)
+			.expect("dry verbatim"),
+			"dry run reports missing outputs"
+		);
+
+		assert!(!Root.join("One.txt").exists());
+
+		assert!(!Root.join("Two.txt").exists());
+
+		assert!(
+			Verbatim(
+				&Root,
+				false,
+				vec![Job("One.txt", "one"), Job("Two.txt", "two")],
+			)
+			.expect("real verbatim"),
+			"real run writes missing outputs"
+		);
+
+		assert_eq!(std::fs::read_to_string(Root.join("One.txt")).expect("one"), "one");
+
+		assert_eq!(std::fs::read_to_string(Root.join("Two.txt")).expect("two"), "two");
+
+		assert!(
+			!Verbatim(
+				&Root,
+				true,
+				vec![Job("One.txt", "one"), Job("Two.txt", "two")],
+			)
+			.expect("dry verbatim current"),
+			"dry run compares current outputs"
+		);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}
+
 use std::path::{Path, PathBuf};
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};

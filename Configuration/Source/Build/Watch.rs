@@ -48,7 +48,8 @@
 //!     selected scenarios bypass their cache through the same
 //!     `Plan::Bypasses_Cache()` predicate;
 //!   - tests run the selected suites through `Test::Impact::Run` and never
-//!     narrow an unknown-affected change;
+//!     narrow an unknown-affected change; the emitted test metrics carry the
+//!     same `Plan::Bypasses_Cache()` release/bypass flag;
 //!   - `DryRun` writes nothing and invokes no stage, check or test executor;
 //!     the caller prints the plan with `Plan::Print`.
 //!   - a non-dry-run `Run` records the compact impact-graph rows best effort
@@ -856,10 +857,13 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 		DryRun,
 		|Stages| match Bypass {
 			true => {
-				crate::Build::Pipeline::Run_Stages_Full(Root, Stages).map(Some)
+				crate::Build::Pipeline::Run_Stages_Full_Deferred(Root, Stages)
+					.map(Some)
 			},
 
-			false => crate::Build::Pipeline::Run_Stages(Root, Stages).map(Some),
+			false => {
+				crate::Build::Pipeline::Run_Stages_Deferred(Root, Stages).map(Some)
+			},
 		},
 		|Selection| {
 			let mut Outcomes =
@@ -903,7 +907,7 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 			Some(Selection),
 			&Plan.Tests,
 			&Report_Summary,
-			false,
+			Bypass,
 			Some(crate::Test::Shard::Workers()),
 		) {
 			println!("  metrics\tunavailable\t{Why}");

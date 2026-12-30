@@ -137,5 +137,5 @@ fn Quote(Text:&str) -> String {
 }
 
 use bbtree::unsync::BBTreeMap;
-use ::DeriveChannel::SkyChannel::Project::Channel;
+use ::DeriveSkyChannel::SkyChannel::Project::Channel;
 use ::Generator::Runtime::Error::Result::Type;

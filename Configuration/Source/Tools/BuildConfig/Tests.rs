@@ -5,6 +5,8 @@ use std::path::{Path, PathBuf};
 use super::{
 	Boundary_Violations,
 	Build_Script_Watch_Violations,
+	Cache_Layout_Source_Violations,
+	Cache_Layout_Violations,
 	Cache_Source_Violations,
 	Check,
 	ContainsKey,
@@ -722,4 +724,56 @@ fn WorkspaceGraphViolationsAcceptCompleteMemberAndDependencyGraph() {
 	assert!(Violations.is_empty(), "complete graph was rejected: {Violations:?}");
 
 	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn CacheLayoutGuardAcceptsRepositoryAndRefusesDuplicatedRootOrPolicy() {
+	let Root = RepoRoot();
+
+	let Violations = Cache_Layout_Violations(&Root);
+
+	assert!(
+		Violations.is_empty(),
+		"cache layout guard failed: {Violations:?}"
+	);
+
+	let Bad = "fn Collect() {\n let Dir = Root.join(\"stage-cache\");\n let Limits = Hosted::Cache::Limits::From_Env(\"LAND_STAGE_CACHE\");\n let Shared = Hosted::Cache::Shared::Root(Root);\n}\n";
+
+	let Found = Cache_Layout_Source_Violations(
+		"Substrate/Hosted/Source/Stage/Cache.rs",
+		Bad,
+	);
+
+	for Expected in [
+		"stage-cache",
+		"LAND_STAGE_CACHE",
+		"Limits::From_Env",
+		"Shared::Root",
+	] {
+		assert!(
+			Found.iter().any(|Each| Each.contains(Expected)),
+			"missing `{Expected}` in {Found:?}"
+		);
+	}
+
+	let Commented = "// \"stage-cache\" LAND_STAGE_CACHE Limits::From_Env( Shared::Root(\nfn Fn() { let _ = Hosted::Cache::Layout::Resolve(Root, Hosted::Cache::Layout::Kind::Stage); }\n";
+
+	assert!(
+		Cache_Layout_Source_Violations(
+			"Substrate/Hosted/Source/Stage/Cache.rs",
+			Commented,
+		)
+		.is_empty(),
+		"comment prose must not trip the cache layout scan"
+	);
+
+	let Good = "fn Fn() { let _ = Hosted::Cache::Layout::Limits(Hosted::Cache::Layout::Kind::Stage); }\n";
+
+	assert!(
+		Cache_Layout_Source_Violations(
+			"Substrate/Hosted/Source/Stage/Cache.rs",
+			Good,
+		)
+		.is_empty()
+	);
 }

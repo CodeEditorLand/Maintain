@@ -43,6 +43,21 @@ fn Fn() {
 		Hosted::Digest::Bytes::Fn(Wanted.as_bytes())
 	);
 
+	assert_eq!(
+		Manifest.Cache_Policy,
+		Publish::Cache_Policy::From_Headers(&Wanted).expect("cache policy")
+	);
+
+	assert_eq!(
+		Manifest.Cache_Policy.HTML,
+		Publish::Cache_Policy::HTML_Cache_Control
+	);
+
+	assert_eq!(
+		Manifest.Cache_Policy.Immutable,
+		Publish::Cache_Policy::Immutable_Cache_Control
+	);
+
 	assert!(Manifest.Files.iter().any(|Each| Each.Path == "index.html"));
 
 	assert!(Manifest.Files.iter().any(|Each| Each.Path == "_headers"));

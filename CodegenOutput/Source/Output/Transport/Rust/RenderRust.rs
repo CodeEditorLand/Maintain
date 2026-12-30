@@ -30,6 +30,11 @@
 //!   `DeriveTransport::Transport::Project::Model::Classified` as generation-time
 //!   diagnostics; they are not compiled into the Mountain manifest module.
 //! - Does not validate the rendered Rust; `Run::Fn` parses it with `syn`.
+//! - Entry/channel column `quote!` construction is intentionally serial because
+//!   `proc_macro2::TokenStream` is `!Send`/`!Sync` and `Table::Index` mutates
+//!   the shared string pool; `Output::Transport::Fn` parallelizes the three
+//!   independent output files (manifest Rust, dispatch Rust, dispatch TS)
+//!   through `Output::Batch::Bytes` and parses Rust misses on those workers.
 
 /// Render the generated Rust manifest module.
 pub fn Fn(Model:&Project::Model::Struct) -> String {

@@ -437,7 +437,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let SkyChannels = Declared::Path("Sky.SkyChannels")?;
 
-	let SkyRows = ::DeriveChannel::SkyChannel::Rows::Fn(LandRoot)
+	let SkyRows = ::DeriveSkyChannel::SkyChannel::Rows::Fn(LandRoot)
 		.map_err(|Why| format!("sky channel derive: {Why}"))?;
 
 	let Listened:BBTreeMap<String, bool> = SkyRows
@@ -1913,11 +1913,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from(SkyChannels),
-				String::from("DeriveChannel::SkyChannel emitter scan"),
+				String::from("DeriveSkyChannel::SkyChannel emitter scan"),
 			],
 
 			Candidate:String::from(
-				"Derive from emitter scan (DeriveChannel::SkyChannel)",
+				"Derive from emitter scan (DeriveSkyChannel::SkyChannel)",
 			),
 
 			Owner:String::from("Common"),

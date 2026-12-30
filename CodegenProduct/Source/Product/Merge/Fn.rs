@@ -31,6 +31,9 @@
 //!   empty object and a real run writes the merged defaults over it.
 //! - Does not read through `Product::Read`, and does not validate the merged
 //!   document against a schema.
+//! - Single output stays on the shared `Emit::Skip::Fn`/`Emit::Write` path;
+//!   merge, proposal collection and JSON rendering are intentionally serial
+//!   (one artifact and one mutated document; no per-file fan-out).
 
 /// Merge the `Product*` variables into `product.json`.
 ///

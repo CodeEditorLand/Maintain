@@ -223,6 +223,13 @@ fn PlanBypassesCacheForFullFallbackAndFullSelection() {
 
 	assert_eq!(Selected.To_JSON()["bypass_cache"], false);
 
+	for ID in Selected.Stage_IDs() {
+		assert!(
+			LibraryMaintain::Build::Pipeline::Stage::From_ID(&ID).is_some(),
+			"watch stage {ID} must resolve through Build::Pipeline::Stage"
+		);
+	}
+
 	let Fallback = Map(
 		&Root,
 		&Batch::From_Paths(&Root, &[String::from("Unknown/Changed.txt")]),

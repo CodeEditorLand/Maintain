@@ -1,0 +1,42 @@
+# CodegenIdentity - the product identity generator family
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenIdentity - the product identity generator family"
+edition.workspace = true
+license.workspace = true
+name = "CodegenIdentity"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenIdentity"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+CodegenOutput = { workspace = true }
+CodegenProduct = { workspace = true }
+Common = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Identity = { workspace = true }
+Lexeme = { workspace = true }
+Runtime = { workspace = true }
+Store = { workspace = true }
+Syntactic = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+chrono = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

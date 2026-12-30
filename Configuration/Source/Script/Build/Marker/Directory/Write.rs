@@ -9,8 +9,11 @@ pub(crate) fn Fn(At:&Path, Text:&str, DryRun:bool) -> Type<()> {
 
 		false => {
 			Hosted::File::WriteChanged::Fn(At, Text)
-				.map(|_| ())
-				.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
+				.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+
+			let _ = Hosted::Scan::Cache::Invalidate_Any(At);
+
+			Ok(())
 		},
 	}
 }

@@ -729,10 +729,14 @@ pub fn Publish_To(StorePath:&Path, Core:&Core) -> Result<usize, String> {
 pub fn Publish(Root:&Path) -> Result<usize, String> {
 	let Core = super::Derive::Fn(Root)?;
 
-	Publish_To(
+	let Rows = Publish_To(
 		&Root.join(Common::Profile::Layout::Build::StoreFile::Const),
 		&Core,
-	)
+	)?;
+
+	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
+
+	Ok(Rows)
 }
 
 /// The resolved Cargo features of one profile from the graph's typed core,

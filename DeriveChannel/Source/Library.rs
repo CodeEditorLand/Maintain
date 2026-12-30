@@ -33,11 +33,7 @@ pub mod Lexeme;
 
 pub mod Channel;
 
-pub mod SkyChannel;
-
 pub mod SkyEvent;
-
-pub mod Handler;
 
 pub mod Stub;
 

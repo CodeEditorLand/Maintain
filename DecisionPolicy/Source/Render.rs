@@ -88,14 +88,14 @@ pub fn TypeScript(Output:&Output) -> String {
 
 	Out.push_str("export interface OperationClassDecision {\n\treadonly TimeoutMilliseconds: number;\n\treadonly RetryMilliseconds: number;\n\treadonly Reason: string;\n}\n\n");
 
-	Out.push_str("export const OperationClasses: Readonly<Record<string, OperationClassDecision>> = {\n");
+	Out.push_str("const OperationClassRows: readonly (readonly [string, number, number, string])[] = [\n");
 
 	for Row in Rows(Output, "OperationClass") {
 		let (Timeout, Retry) = Parse_Operation_Class(&Row.Value);
 
 		let _ = write!(
 			Out,
-			"\t{}: {{ TimeoutMilliseconds: {}, RetryMilliseconds: {}, Reason: {} }},\n",
+			"\t[{}, {}, {}, {}],\n",
 			Quote(&Row.Key),
 			Timeout,
 			Retry,
@@ -103,7 +103,7 @@ pub fn TypeScript(Output:&Output) -> String {
 		);
 	}
 
-	Out.push_str("};\n\n");
+	Out.push_str("];\n\nexport const OperationClasses: Readonly<Record<string, OperationClassDecision>> = Object.fromEntries(\n\tOperationClassRows.map(([Key, TimeoutMilliseconds, RetryMilliseconds, Reason]): [string, OperationClassDecision] => [Key, { TimeoutMilliseconds, RetryMilliseconds, Reason }]),\n);\n\n");
 
 	Out.push_str("export const LookupOperationClass = (Class: string): OperationClassDecision | undefined => OperationClasses[Class];\n");
 

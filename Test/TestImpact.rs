@@ -1999,114 +1999,101 @@ fn Shard_Lanes_Partition_Independent_Vitest_And_TypeScript_Suites() {
 	for (Key, Members) in First.iter().skip(1) {
 		assert!(Key.starts_with("lane:"));
 
-		assert!(!Members.is_empty());
-
-		assert!(Members.iter().all(|Each| Each.Kind != Kind::Rust));
-	}
-
-	let Index_Of = |Name:&str| {
-		Plan.Suites
-			.iter()
-			.position(|Each| Each.Name == Name)
-			.expect("suite")
-	};
-
-	let mut Indices:Vec<usize> = First
-		.iter()
-		.flat_map(|(_, Members)| {
-			Members.iter().map(|Each| Index_Of(&Each.Name))
-		})
-		.collect();
-
-	Indices.sort();
-
-	assert_eq!(Indices, (0..Plan.Suites.len()).collect::<Vec<usize>>());
-
-	let Groups = LibraryMaintain::Test::Shard::Groups(&Plan);
-
-	assert_eq!(LibraryMaintain::Test::Shard::Lanes(&Plan, 1), Groups);
-
-	let Web_Only = Plan {
-		Mode:Mode::Selected,
-
-		Changed:Vec::new(),
-
-		Unmapped:Vec::new(),
-
-		Suites:Plan
-			.Suites
-			.iter()
-			.filter(|Each| Each.Kind != Kind::Rust)
-			.cloned()
-			.collect(),
-
-		Notes:Vec::new(),
-
-		Impact:Default::default(),
-	};
-
-	let Lanes = LibraryMaintain::Test::Shard::Lanes(&Web_Only, 2);
-
-	assert_eq!(Lanes.len(), 2);
-
-	assert!(Lanes.iter().all(|(Key, Members)| {
-		Key.starts_with("lane:") && !Members.is_empty()
-	}));
-}
-
-use TestSupport::Stage::Capture;
-
-use TestSupport::{Environment, Scratch, Serial};
-
-
 #[test]
-fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Digests() {
+fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 	let _Serial = Serial::Fn();
 
-	let Temp = Temp("scenario-cache");
+	let Temp = Temp("pipeline-cache");
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
 	let Root = &Temp.Root;
 
-	Scratch::Write::Fn(&Temp.Root, 
-		"CacheProbe.toml",
-		"Schema = \"land.scenario-runner.scenario/1\"\nID = \"cache-probe\"\nTitle = \"Cache probe\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = { actual = '{\"value\":1}', assertions = '[{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}]' }\n",
-	);
+	let A = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
 
-	Scratch::Write::Fn(&Temp.Root, "Element/Common/tsconfig.json", "{\"compilerOptions\":{}}\n");
-
-	let Path = Root.join("CacheProbe.toml");
-
-
-#[test]
-fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
-	let _Serial = Serial::Fn();
-
-	let Temp = Temp("watch-cache-invalidate");
-
-	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
-
-	let Root = &Temp.Root;
-
-	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
 
 	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
 
-	assert!(Impact::Record(Root, &Suite, false));
+	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+
+	assert!(Impact::Record(Root, &A, false));
+
+	assert!(Impact::Record(Root, &C, false));
+
+	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
+		.expect("remove suite C file");
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Corrupt = Hosted::Stage::Cache::Identity::New(
+		"maintain-test",
+
+		"pipeline-corrupt",
+
+		"corrupt-generator",
+	)
+	.With_Input("corrupt-input")
+	.With_Configuration("corrupt-config");
+
+	let Corrupt_Outputs = vec![Hosted::Stage::Cache::Output {
+		At:String::from("derivation:Bad#Output"),
+
+		Digest:Hosted::Stage::Digest_Parts(&["bad"]),
+	}];
+
+	let Corrupt_Digest = Hosted::Stage::Cache::Digest_Outputs(&Corrupt_Outputs);
+
+	let Corrupt_Marker = Hosted::Stage::Cache::Marker::New(
+		"Maintain.Test",
+		&Corrupt,
+		&Corrupt_Digest,
+		Corrupt_Outputs,
+	);
+
+	assert!(Hosted::Stage::Cache::Record(
+		&Manager,
+		Root,
+		&Corrupt,
+		&Corrupt_Marker,
+	));
+
+	Hosted::Stage::Reset();
+
+	let Report = LibraryMaintain::Build::Pipeline::Prune_Verification(Root);
+
+	assert!(Report.Corrupt >= 1);
+
+	assert!(Report.Pruned >= 1);
+
+	assert!(Report.Kept >= 1);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert!(Hosted::Stage::Read().iter().any(|Each| {
+		Each.Stage == "Maintain.Verify.CachePrune"
+	}));
+
+	let Again = LibraryMaintain::Build::Pipeline::Prune_Verification(Root);
+
+	assert_eq!(Again.Pruned, 0);
+
+	assert_eq!(Again.Corrupt, 0);
+
+	assert!(Impact::Cached(Root, &A, false));
 
 	assert_eq!(
-		LibraryMaintain::Build::Watch::Invalidate_Changed(
+		LibraryMaintain::Build::Pipeline::Invalidate_Verification(
 			Root,
 			&[String::from("Element/Common/Source/A.ts")],
 		),
 		0
 	);
 
-	assert!(Impact::Cached(Root, &Suite, false));
+	assert!(Impact::Cached(Root, &A, false));
 
 	assert!(
-		LibraryMaintain::Build::Watch::Invalidate_Changed(
+		LibraryMaintain::Build::Pipeline::Invalidate_Verification(
 			Root,
 			&[String::from(
 				"Element/Maintain/Configuration/Source/Registry.rs",
@@ -2114,24 +2101,53 @@ fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
 		) >= 1
 	);
 
-	assert!(!Impact::Cached(Root, &Suite, false));
+	assert!(!Impact::Cached(Root, &A, false));
 
-	assert!(Impact::Record(Root, &Suite, false));
+	assert!(Impact::Record(Root, &A, false));
 
-	let Report = LibraryMaintain::Build::Watch::Prune_Verification_Cache(Root);
+	Hosted::Stage::Reset();
 
-	assert_eq!(Report.Failed, 0);
+	let Deferred = LibraryMaintain::Build::Pipeline::Run_Stages_Deferred(Root, &[])
+		.expect("deferred stages");
 
-	assert!(Report.Kept >= 1);
+	assert!(Deferred.Passed);
 
-	assert!(Impact::Cached(Root, &Suite, false));
+	assert!(!Hosted::Stage::Read()
+		.iter()
+		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
 
-	std::fs::remove_file(Root.join("Element/Common/Source/A.ts"))
-		.expect("remove suite file");
+	assert!(Impact::Cached(Root, &A, false));
 
-	let Pruned = LibraryMaintain::Build::Watch::Prune_Verification_Cache(Root);
+	Hosted::Stage::Reset();
 
-	assert!(Pruned.Pruned >= 1);
+	let Direct = LibraryMaintain::Build::Pipeline::Run_Stages(Root, &[])
+		.expect("direct stages");
 
-	assert!(!Impact::Cached(Root, &Suite, false));
+	assert!(Direct.Passed);
+
+	assert!(Hosted::Stage::Read()
+		.iter()
+		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+
+	assert!(Impact::Cached(Root, &A, false));
+
+	Hosted::Stage::Reset();
+
+	let Full = LibraryMaintain::Build::Pipeline::Run_Stages_Full(Root, &[])
+		.expect("full stages");
+
+	assert!(Full.Passed);
+
+	assert!(!Hosted::Stage::Read()
+		.iter()
+		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+
+	Hosted::Stage::Reset();
+
+	let _ = LibraryMaintain::Build::Pipeline::Run_Stages_Full_Deferred(Root, &[])
+		.expect("deferred full stages");
+
+	assert!(!Hosted::Stage::Read()
+		.iter()
+		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
 }

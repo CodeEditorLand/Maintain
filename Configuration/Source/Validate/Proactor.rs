@@ -1438,11 +1438,15 @@ pub fn Run(Bag:&crate::Validate::Options::Struct) -> Report {
 		Err(_) => return crate::Validate::Run(Bag),
 	};
 
-	Runtime.block_on(async {
+	let Report = Runtime.block_on(async {
 		let Handle = Start(Options::default(), |_| {});
 
 		Handle.Run(Bag).await
-	})
+	});
+
+	crate::Validate::Prune_Ledger(Bag);
+
+	Report
 }
 
 /// Spawn one validation session over the production registry runner.

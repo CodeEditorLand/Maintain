@@ -34,6 +34,10 @@
 //!   `Database::Replace`.
 //! - Does not rewrite unchanged files, but still records an Export receipt for
 //!   the run.
+//! - All projection `Places` share one rendered text: every place is probed
+//!   through `Emit::Skip::Begin` before the single shared render, then each
+//!   missed place is written through `Emit::Write::Fn` in `Places` order (no
+//!   parallel token or file rendering in this verb).
 //! - Does not verify the generated TypeScript beyond the shared write stage's
 //!   tsrs gate.
 

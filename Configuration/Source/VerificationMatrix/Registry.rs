@@ -724,7 +724,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Ownership_Invariant,
 
-			Statement:"Test targets reuse the shared TestSupport environment, serial, capture, scratch and write owners instead of redefining local guards.",
+			Statement:"Test targets across Element and Substrate Test trees (including Exchange, Vine, Water, Cache, Mountain, Eliminate, Constructive and Connective) reuse the shared TestSupport environment, serial, capture, scratch and write owners instead of redefining local guards or ad-hoc temp_dir roots.",
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
 
@@ -743,6 +743,32 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[Unit_Control(
 				"Element/Maintain/Test/Validate.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners",
+			)],
+		},
+		Row {
+			ID:"contract.whole-file-read-guard",
+	
+			Kind:Invariant_Kind::Contract_Invariant,
+	
+			Statement:"Whole-file reads in Hosted, Store, Rest and Common feed streaming owners (Digest::Stream, File::Same, CopyChanged, WriteChanged, BufReader parsers) instead of buffering purely to hash, compare or copy; contract-required bytes/text APIs are allowlisted with reasons.",
+	
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Whole_File_Read.rs",
+	
+			Structural_Gates:&[Validator("whole-file-read")],
+	
+			Unit_Tests:&[Test(
+				VALIDATE_TESTS,
+				"whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners",
+			)],
+	
+			Vitest_Tests:&[],
+	
+			Packaged_Probes:&[],
+	
+			Evidence:&[],
+	
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners",
 			)],
 		},
 		Row {
@@ -1095,7 +1121,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Contract_Invariant,
 
-			Statement:"Generated-artifact provenance manifest digests and certificate coverage are fresh.",
+			Statement:"Generated-artifact provenance manifest digests and certificate coverage are fresh, and declared generated outputs carry no stale source paths or template markers.",
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Provenance.rs",
 
@@ -1111,6 +1137,10 @@ pub fn Rows() -> &'static [Row] {
 					PROVENANCE_TESTS,
 					"CheckReportsTypedCoverageAndCertificateKinds",
 				),
+				Test(
+					VALIDATE_TESTS,
+					"provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance",
+				),
 			],
 
 			Vitest_Tests:&[],
@@ -1119,9 +1149,14 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[Unit_Control(
-				"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
-			)],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Test/Provenance.rs#CoverageRequiresExplicitCertificatePolicy",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_guidance",
+				),
+			],
 		},
 		Row {
 			ID:"contract.dto-contracts",

@@ -82,7 +82,7 @@ pub const Rules:&[Rule] = &[
 
 		Owner:"Maintain.Validate",
 
-		Justification:"Validator harness configuration (Derivations.json) and ratchet baselines (Baseline/*.json); read only by Maintain Validate, never a derivation hand-off.",
+		Justification:"Validator harness configuration (Derivations.json fact/profile-matrix metadata, no catalog copy) and ratchet baselines (Baseline/*.json); read only by Maintain Validate, never a derivation hand-off.",
 	},
 	Rule {
 		Pattern:"**/BUILD.json",
@@ -152,7 +152,7 @@ pub const Rules:&[Rule] = &[
 
 		Class:Class::Legacy,
 
-		Owner:"Maintain.PlatformFreeze",
+		Owner:"Store.Freeze.Platform",
 
 		Justification:"Platform-freeze certificate; keep provenance with the typed output.",
 	},
@@ -179,7 +179,7 @@ pub const Rules:&[Rule] = &[
 
 		Class:Class::Legacy,
 
-		Owner:"Maintain.DTO",
+		Owner:"Maintain.Codegen.DTO",
 
 		Justification:"DTO derivation certificate alongside the generated typed DTO projections.",
 	},

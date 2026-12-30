@@ -104,6 +104,44 @@ pub mod Shard;
 #[cfg(feature = "Reactor")]
 pub mod Proactor;
 
+/// Best-effort bounded GC over the shared verification ledger after a cached
+/// validation run: active validator rows are kept when every validator ran,
+/// removed validators and corrupt/excess rows are pruned, and certificate
+/// outcome rows are bounded. Full/Release (`No_Cache`) and bypass scopes never
+/// prune or record outcomes.
+pub(crate) fn Prune_Ledger(Options:&Options::Struct) {
+	if Options.No_Cache || Incremental::Bypass_Active() {
+		return;
+	}
+
+	let Root = Options.Root_Path();
+
+	let Active:Option<Vec<String>> = match Options.Only_Names() {
+		None => Some(
+			Registry::All()
+				.into_iter()
+				.map(|Each| Each.Name.to_string())
+				.collect(),
+		),
+
+		Some(_) => None,
+	};
+
+	let _ = Incremental::Prune(
+		&Root,
+		Incremental::Stage_Validate,
+		Active.as_deref(),
+		Incremental::Maximum_Entries,
+	);
+
+	let _ = Incremental::Prune(
+		&Root,
+		"Maintain.Validate.Certificate",
+		None,
+		Incremental::Maximum_Entries,
+	);
+}
+
 /// Run every selected validator and return one aggregated report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Only = Options.Only_Names();
@@ -191,7 +229,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
-	Report::Report { Name:format!("validate ({})", Ran.join(", ")), Results }
+	let Report = Report::Report {
+		Name:format!("validate ({})", Ran.join(", ")),
+
+		Results,
+	};
+
+	Prune_Ledger(Options);
+
+	Report
 }
 
 /// One validator's settled outcome, folded in registry order after the
