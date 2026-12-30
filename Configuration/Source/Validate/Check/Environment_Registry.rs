@@ -86,7 +86,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	let Raw =
-		crate::Gate::Check::Surface::Build_Environment_Read_Check::Raw_Read_Scan(Root);
+		crate::Gate::Check::Surface::Build_Environment_Read_Check::Raw_Read_Scan(&Root);
 
 	if Raw.New_Hits.is_empty() {
 		Out.Pass(

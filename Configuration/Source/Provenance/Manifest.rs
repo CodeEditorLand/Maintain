@@ -209,11 +209,17 @@ fn Uses_Derived(Ledger:&crate::Registry::Ledger::Struct) -> bool {
 	Ledger
 		.Generators
 		.iter()
-		.chain(Ledger.Artifacts.iter())
-		.any(|Row| {
-			Row.Inputs
+		.map(|Row| (&Row.Inputs, &Row.Outputs))
+		.chain(
+			Ledger
+				.Artifacts
 				.iter()
-				.chain(Row.Outputs.iter())
+				.map(|Artifact| (&Artifact.Inputs, &Artifact.Outputs)),
+		)
+		.any(|(Inputs, Outputs)| {
+			Inputs
+				.iter()
+				.chain(Outputs.iter())
 				.any(|Path| ::Generator::Provenance::Digest::Derived_Section_Path(Path))
 		})
 }

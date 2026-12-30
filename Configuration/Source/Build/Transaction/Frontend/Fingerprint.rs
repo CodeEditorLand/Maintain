@@ -168,7 +168,7 @@ fn Effective_Env(
 	Env:&std::collections::HashMap<String, String>,
 ) -> std::collections::BTreeMap<String, String> {
 	let mut Out:std::collections::BTreeMap<String, String> =
-		std::env::vars().collect();
+		Hosted::Environment::Read::Vars().into_iter().collect();
 
 	for (Key, Value) in Env {
 		Out.insert(Key.clone(), Value.clone());

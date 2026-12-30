@@ -469,7 +469,7 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 		100
 	));
 
-	if std::env::var("LAND_SHARED_CACHE").is_err() {
+	if Hosted::Environment::Read::String("LAND_SHARED_CACHE").is_none() {
 		assert!(Has(
 			super::Model::Category::Cache,
 			"SharedCache/emit-cache",

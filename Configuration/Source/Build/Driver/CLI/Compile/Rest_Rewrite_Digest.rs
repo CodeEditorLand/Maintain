@@ -1,4 +1,14 @@
 //! # Build::Driver::CLI::Compile::Rest_Rewrite_Digest: Digest of the Rest Rewrite program and polyfill sources: the Rest tree
+//!
+//! ## Contract
+//!
+//! - `Fn(Root) -> Result<String, String>`: FNV-1a 64-bit lowercase hex digest
+//!   over the sorted repository-relative paths and bytes of every Rest rewrite
+//!   asset, every non-test `.rs` under `Rest/Configuration/Source` (collected
+//!   through `Hosted::Cache::Collect_Sources`), Rest's `package.json` and the
+//!   workspace `pnpm-workspace.yaml`.
+//! - `MUST` propagate an unreadable directory, entry or file as `Err` so the
+//!   Rest tree marker can never be keyed on a partial input set.
 
 /// Digest of the Rest build inputs that shape the Rest tree: every asset
 /// under `Rewrite` (`.ts`/`.cts` programs, `.css` sheets, `.html`/`.md`
@@ -11,20 +21,21 @@
 /// and the Rust stages that apply them must invalidate the reuse marker; a
 /// stale marker previously reused an unflipped `editorOptions.js` after a
 /// `Configure` fix.
-pub(crate) fn Fn(Root:&std::path::Path) -> String {
-	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
-
+pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 	let mut Paths:Vec<std::path::PathBuf> = Vec::new();
 
 	Collect_Rewrite_Sources(
 		&Root.join("Element/Rest/Configuration/Source/Rewrite"),
 		&mut Paths,
-	);
+	)?;
 
-	Collect_Rust_Sources(
+	let mut Rust_Files:Vec<String> = Vec::new();
+
+	Hosted::Cache::Collect_Sources::Fn(
+		Root,
 		&Root.join("Element/Rest/Configuration/Source"),
-		&mut Paths,
-	);
+		&mut Rust_Files,
+	)?;
 
 	// Rest's manifest is a tree input: dependency pins decide what extension
 	// package placement copies. The runtime-only placement edges come from the
@@ -49,41 +60,30 @@ pub(crate) fn Fn(Root:&std::path::Path) -> String {
 		.map(|Path| (Spatial::Path::Relative_Or::Fn(Root, &Path), Path))
 		.collect();
 
+	for Relative in Rust_Files {
+		Entries.push((Relative.clone(), Root.join(&Relative)));
+	}
+
 	Entries.sort_by(|Left, Right| Left.0.cmp(&Right.0));
 
+	Entries.dedup_by(|Left, Right| Left.0 == Right.0);
+
+	let mut Material:Vec<u8> = Vec::new();
+
 	for (Relative, Path) in Entries {
-		std::hash::Hash::hash(&Relative, &mut Hasher);
+		let Bytes = std::fs::read(&Path)
+			.map_err(|Why| format!("{}: {Why}", Path.display()))?;
 
-		if let Ok(Bytes) = std::fs::read(&Path) {
-			std::hash::Hash::hash(&Bytes, &mut Hasher);
-		}
+		Material.extend_from_slice(Relative.as_bytes());
+
+		Material.push(0);
+
+		Material.extend_from_slice(&(Bytes.len() as u64).to_be_bytes());
+
+		Material.extend_from_slice(&Bytes);
 	}
 
-	format!("{:016x}", std::hash::Hasher::finish(&Hasher))
-}
-
-/// Collects every `.rs` source under `Dir` (the Rest compiler/configure
-/// stages) so changes outside `Rewrite` invalidate the Rest tree marker.
-fn Collect_Rust_Sources(
-	Dir:&std::path::Path,
-
-	Out:&mut Vec<std::path::PathBuf>,
-) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		if Path.is_dir() {
-			Collect_Rust_Sources(&Path, Out);
-		} else if Path.extension().and_then(|Extension| Extension.to_str())
-			== Some("rs")
-		{
-			Out.push(Path);
-		}
-	}
+	Ok(Hosted::Digest::Fnv64::Fn(&Material))
 }
 
 use std::{collections::HashMap, path::PathBuf};

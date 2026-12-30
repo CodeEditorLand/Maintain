@@ -9,8 +9,9 @@
 //! - `Trace`: extracts benchmark samples from existing owners only —
 //!   `Hosted::Stage` trace JSONL, `Test::Scenario::Report` reports,
 //!   `Test::Scenario::Log::Segment` extension-host logs, Mountain startup log
-//!   lines and the typed `Ownership::Size::Model::Report` owned by the
-//!   size-budget task.
+//!   lines, OTLP trace payloads captured from the existing Mountain/Cocoon
+//!   `otel_span!`/`otel_event!` emission (`/v1/traces`) and the typed
+//!   `Ownership::Size::Model::Report` owned by the size-budget task.
 //! - `Evaluate`: compares baseline and measured samples through
 //!   `Hosted::Stage::Budget::Policy` and reports meaningful regressions only
 //!   (relative ratios, never host-specific absolute ceilings).

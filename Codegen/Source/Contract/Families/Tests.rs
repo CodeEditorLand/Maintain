@@ -25,7 +25,7 @@ use super::{
 };
 
 fn Land_Root() -> PathBuf {
-	if let Some(Root) = std::env::var_os("LAND_ROOT") {
+	if let Some(Root) = Hosted::Environment::Read::OS("LAND_ROOT") {
 		return PathBuf::from(Root);
 	}
 

@@ -31,8 +31,8 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	// R17: with `Knowledge.redb` absent there is no Rest/Tree publication to
 	// read or poll; the Sky build still runs and the publish step below is an
 	// explicit no-op with a note.
-	let Increment:Option<String> = match std::env::var("Increment") {
-		Ok(Value) if !Value.trim().is_empty() => Some(Value.trim().to_string()),
+	let Increment:Option<String> = match Hosted::Environment::Read::String("Increment") {
+		Some(Value) if !Value.trim().is_empty() => Some(Value.trim().to_string()),
 
 		_ => {
 			match !crate::Build::Driver::Export::Store::Absent::Fn(Store) {
@@ -172,7 +172,8 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	]
 	.iter()
 	.filter_map(|Key| {
-		std::env::var(*Key).ok().map(|Value| ((*Key).to_string(), Value))
+		Hosted::Environment::Read::String(*Key)
+			.map(|Value| ((*Key).to_string(), Value))
 	})
 	.collect();
 
@@ -184,7 +185,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	// derivations stay in the Rust provider.
 	let (Final, Dev, Track, Defines) = {
 		let mut Env:std::collections::HashMap<String, String> =
-			std::env::vars().collect();
+			Hosted::Environment::Read::Vars().into_iter().collect();
 
 		if let Some(Increment) = &Increment {
 			Env.insert("Increment".to_string(), Increment.clone());
@@ -291,7 +292,8 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	})?;
 
 	// Record who produced the pages tree, at which profile, under which lock.
-	let ProductVariant = M!(std::env::var("ProductFlavor") |> Default);
+	let ProductVariant =
+		M!(Hosted::Environment::Read::String("ProductFlavor") |> Default);
 
 	let Lock_Digest =
 		Store::Knowledge::ProducedBy::Lock_Digest::Fn(Store, &ProductVariant);

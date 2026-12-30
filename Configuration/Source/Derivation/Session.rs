@@ -909,8 +909,7 @@ pub const Gate_Env:&str = "LAND_REACTOR_DERIVATIONS";
 /// (`LAND_REACTOR_DERIVATIONS` truthy: `1`, `true`, `on`, `yes` or `enabled`).
 /// Off by default, so the synchronous `Catalog` helpers stay the default path.
 pub fn Requested() -> bool {
-	std::env::var(Gate_Env)
-		.ok()
+	Hosted::Environment::Read::String(Gate_Env)
 		.is_some_and(|Value| Hosted::Text::Truthy::Fn(&Value))
 }
 

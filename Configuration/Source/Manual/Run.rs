@@ -12,8 +12,14 @@
 //!   `Maintain.Manual@<package version>` and the configuration is the stage id
 //!   and manual root. A hit requires the recorded `Documentation/Manual` tree
 //!   digest to match the current tree; the command then returns `Ok(false)`
-//!   without rendering or writing pages. A miss renders and writes
-//!   write-if-changed through `Manual::Write` and records the tree digest.
+//!   without rendering or writing pages. On a write-path miss the recorded
+//!   directory output is restored from its verified content-addressed tree
+//!   manifest and child file objects (`Probe_Restore`, re-checking the full
+//!   `Hosted::Digest::Tree::Directory` digest) before the command returns
+//!   `Ok(false)` on the restored hit; a missing or corrupt object or a stale
+//!   extra file misses, renders and writes write-if-changed through
+//!   `Manual::Write`, then records the tree digest and its manifest/child
+//!   objects through `Record`.
 //!   `--DryRun` and `--Check` always render and report without consulting or
 //!   writing the cache.
 //!
@@ -105,8 +111,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 			let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
 
-			let Decision = Hosted::Stage::Cache::Probe(
+			let Decision = Hosted::Stage::Cache::Probe_Restore(
 				&Manager,
+				LandRoot,
 				&Identity,
 				|Outputs| {
 					::Generator::Provenance::Digest::Declared_Outputs_Current(

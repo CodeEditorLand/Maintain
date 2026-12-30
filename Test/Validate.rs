@@ -1532,6 +1532,8 @@ const Text:&str = "BadOtel";
 const Raw:&str = r#"BadHttp in raw string"#;
 const OTEL_EXPORTER_OTLP_ENDPOINT:&str = "x";
 const GITHUB_TOKEN:&str = "y";
+const __LAND_GRPC_ENDPOINT__:&str = "x";
+const Wire:&str = "lifecycle:config:initialize mountain:exthost:request";
 fn GoodUserID() { let _ = "BadWebsocket"; }
 fn ParseJson() { let _ = 1; }
 fn Identity() {}
@@ -1553,15 +1555,28 @@ fn Identity() {}
 		"GITHUB_TOKEN",
 		"GoodUserID",
 		"Identity",
+		"__LAND_GRPC_ENDPOINT__",
+		"lifecycle:config:initialize",
+		"mountain:exthost:request",
 	] {
 		assert!(!Words.contains(&Skipped), "{Skipped} leaked into {Words:?}");
+	}
+
+	for Preserved in [
+		"__LAND_GRPC_ENDPOINT__",
+		"lifecycle:config:initialize",
+		"mountain:exthost:request",
+	] {
+		assert!(!Counts.Abbreviations.contains_key(Preserved), "{Preserved}");
+
+		assert!(!Counts.Action_Names.contains_key(Preserved), "{Preserved}");
 	}
 
 	let mut Script = Counts::default();
 
 	Scan_Text(
 		"Element/Example/Source/App.ts",
-		"// BadJson\nconst Greeting = 'BadGrpc';\nconst Clean = \"BadOtel\";\nfunction ParseJson() {}\n",
+		"// BadJson\nconst Greeting = 'BadGrpc';\nconst Clean = \"BadOtel\";\nconst Global = window.__LAND_GRPC_ENDPOINT__;\nconst Wire = \"lifecycle:config:initialize mountain:exthost:request\";\nfunction ParseJson() {}\n",
 		&mut Script,
 	);
 
@@ -1572,6 +1587,18 @@ fn Identity() {}
 	assert!(!Script.Words.contains_key("BadGrpc"));
 
 	assert!(!Script.Words.contains_key("BadOtel"));
+
+	for Preserved in [
+		"__LAND_GRPC_ENDPOINT__",
+		"lifecycle:config:initialize",
+		"mountain:exthost:request",
+	] {
+		assert!(!Script.Words.contains_key(Preserved), "{Preserved}");
+
+		assert!(!Script.Abbreviations.contains_key(Preserved), "{Preserved}");
+
+		assert!(!Script.Action_Names.contains_key(Preserved), "{Preserved}");
+	}
 }
 
 #[test]

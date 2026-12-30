@@ -787,7 +787,7 @@ fn Resolve_Generated(
 	}
 
 	for Key in Critical_Keys {
-		let Ok(Value) = std::env::var(Key) else {
+		let Some(Value) = Hosted::Environment::Read::String(Key) else {
 			continue;
 		};
 

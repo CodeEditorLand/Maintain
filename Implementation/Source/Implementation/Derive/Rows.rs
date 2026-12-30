@@ -18,10 +18,14 @@
 //!   `Provenance::Digest::Declared_Outputs_Current` on
 //!   `Target/Knowledge.redb#DerivedImplementationState` before calling
 //!   `Derive::Fn::Fn`, and returns `Ok(0)` with telemetry
-//!   `Hit`/`Current`/`Changed:false` on a hit. A miss runs the existing
-//!   derivation and `Store::Derived::Replace` and records the marker; a
-//!   missing or changed output, changed input, changed generator version or
-//!   changed configuration therefore always re-derives.
+//!   `Hit`/`Current`/`Changed:false` on a hit. On a write-path miss the
+//!   recorded section object is verified and restored through
+//!   `Provenance::Digest::Restore_Stage_Section` (decode, replace the typed
+//!   kind, re-read and re-verify the section digest) before the derivation
+//!   runs; a miss runs the existing derivation and `Store::Derived::Replace`
+//!   and records the section bytes through `Record_With`; a missing or
+//!   corrupt object, changed input, changed generator version, changed
+//!   configuration or disabled cache therefore always re-derives.
 //!
 //! ## Limits
 //!
@@ -277,12 +281,18 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 
 			let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
 
-			let Decision = Hosted::Stage::Cache::Probe(
+			let Decision = Hosted::Stage::Cache::Probe_Restore_With(
 				&Manager,
+				LandRoot,
 				&Identity,
 				|Outputs| {
 					::Generator::Provenance::Digest::Declared_Outputs_Current(
 						LandRoot, Outputs,
+					)
+				},
+				|Output, Bytes| {
+					::Generator::Provenance::Digest::Restore_Stage_Section(
+						LandRoot, Output, Bytes,
 					)
 				},
 			);
@@ -358,8 +368,16 @@ pub fn Publish(LandRoot:&Path, InFlight:&[Flight]) -> Result<usize, String> {
 					Outputs,
 				);
 
-				let _ = Hosted::Stage::Cache::Record(
-					&Manager, LandRoot, &Identity, &Marker,
+				let _ = Hosted::Stage::Cache::Record_With(
+					&Manager,
+					LandRoot,
+					&Identity,
+					&Marker,
+					|Output| {
+						::Generator::Provenance::Digest::Read_Stage_Section(
+							LandRoot, Output,
+						)
+					},
 				);
 
 				Output_Digest = Some(Digest);

@@ -178,7 +178,7 @@ pub fn Fn() -> Result<(), String> {
 
 	M!((std::fs::create_dir_all(&OutDir)) |> Context("mountain generated gate out dir"))?;
 
-	let Previous = std::env::var_os("OUT_DIR");
+	let Previous = Hosted::Environment::Read::OS("OUT_DIR");
 
 	unsafe {
 		std::env::set_var("OUT_DIR", &OutDir);
@@ -238,7 +238,7 @@ pub fn Fn() -> Result<(), String> {
 
 	// `LAND_REPORT_ALL_GENERATED=1` includes the authored files in the diff so
 	// the canonical fact-coverage burn-down can be measured.
-	let Report_All = std::env::var("LAND_REPORT_ALL_GENERATED")
+	let Report_All = Hosted::Environment::Read::String("LAND_REPORT_ALL_GENERATED")
 		.map(|Value| Value == "1")
 		.unwrap_or(false);
 

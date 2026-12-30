@@ -7,9 +7,14 @@
 //!   round-trip, peak memory, generated size and bundle size.
 //! - `Source`: the existing trace owner a benchmark row reads: `Hosted::Stage`
 //!   trace JSONL, scenario report, extension-host log, Mountain startup log or
-//!   the size owner's typed report.
+//!   the size owner's typed report, plus the OTLP JSON trace payloads the
+//!   existing Mountain/Cocoon `otel_span!`/`otel_event!` hooks post to the
+//!   collector (`/v1/traces`).
 //! - `Extract`: the typed value a row extracts from its source; no free-form
 //!   selectors or hidden parsing modes.
+//! - `OTLP_Point`: one addressable timestamp inside an OTLP trace payload:
+//!   either a span/event wire name or one `mountain:lifecycle:phase` event
+//!   selected by its generated `lifecycle.phase` attribute value.
 //! - `Benchmark`: one portable benchmark definition with stable ID, dimension,
 //!   unit, relative regression/improvement tolerances in basis points, minimum
 //!   samples, source and extractor.
@@ -109,6 +114,11 @@ pub enum Source {
 
 	/// Size owner's typed `Hosted::Stage::Budget::Report`.
 	Size_Report,
+
+	/// OTLP JSON trace payloads captured from the existing `/v1/traces`
+	/// emission (Mountain `lifecycle:*` spans, `mountain:lifecycle:phase`
+	/// events, `land:mountain:session:start`, Cocoon `maincontext.*` spans).
+	OTLP_Trace,
 }
 
 impl Source {
@@ -124,6 +134,35 @@ impl Source {
 			Source::Mountain_Log => "mountain-log",
 
 			Source::Size_Report => "size-report",
+
+			Source::OTLP_Trace => "otlp-trace",
+		}
+	}
+}
+
+/// One addressable timestamp inside an OTLP trace payload.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OTLP_Point {
+	/// The generated `land:<tier>:session:start` event of the Mountain tier
+	/// (`Common::Generated::TelemetrySchema::SessionStartName`).
+	Session_Start,
+
+	/// A `mountain:lifecycle:phase` event selected by its `lifecycle.phase`
+	/// attribute value (`setup`, `ready`, `restored`, `eventually`, `boot`).
+	Lifecycle_Phase(&'static str),
+}
+
+impl OTLP_Point {
+	/// Canonical label used in the catalog plan.
+	pub fn Label(self) -> String {
+		match self {
+			OTLP_Point::Session_Start => Common::Generated::TelemetrySchema::SessionStartName(
+				Common::Telemetry::Tier::Enum::Mountain.AsStr(),
+			),
+
+			OTLP_Point::Lifecycle_Phase(Phase) => {
+				format!("{}@{Phase}", Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID())
+			},
 		}
 	}
 }
@@ -148,6 +187,20 @@ pub enum Extract {
 
 	/// Bytes summed over the size owner's report categories.
 	Size_Categories { Categories:&'static [&'static str] },
+
+	/// Duration in milliseconds of every span of the generated telemetry
+	/// `Event` (`endTimeUnixNano - startTimeUnixNano`) in an OTLP trace
+	/// payload; the event name comes from `Event::ID()`, never a hand string.
+	OTLP_Span { Event:Common::Generated::TelemetrySchema::Event },
+
+	/// Milliseconds from each `From` timestamp to the first `To` timestamp at
+	/// or after it (and before the next `From`) in an OTLP trace payload.
+	OTLP_Offset { From:OTLP_Point, To:OTLP_Point },
+
+	/// Maximum latency in milliseconds from the extension-host start line to
+	/// the last activation whose activation event equals `Event` (for example
+	/// the `*` startup burst).
+	Extension_Activation_Event { Event:&'static str },
 }
 
 impl Extract {
@@ -166,6 +219,16 @@ impl Extract {
 
 			Extract::Size_Categories { Categories } => {
 				format!("size-categories:{}", Categories.join("+"))
+			},
+
+			Extract::OTLP_Span { Event } => format!("otlp-span:{}", Event.ID()),
+
+			Extract::OTLP_Offset { From, To } => {
+				format!("otlp-offset:{}->{}", From.Label(), To.Label())
+			},
+
+			Extract::Extension_Activation_Event { Event } => {
+				format!("extension-activation-event:{Event}")
 			},
 		}
 	}

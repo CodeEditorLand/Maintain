@@ -56,9 +56,11 @@ pub(crate) fn Fn(Environment:&HashMap<String, String>) -> Type<()> {
 
 	Compile_Wind(&Root, Environment, Release)?;
 
-	let WindIPCDigest = Wind_IPC_Digest(&Root);
+	let WindIPCDigest =
+		Wind_IPC_Digest(&Root).map_err(Enum::Refused)?;
 
-	let RewriteDigest = Rest_Rewrite_Digest(&Root);
+	let RewriteDigest =
+		Rest_Rewrite_Digest(&Root).map_err(Enum::Refused)?;
 
 	let MarkerValue = Marker_Value(
 		&Product,

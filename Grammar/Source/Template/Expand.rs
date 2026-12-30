@@ -19,13 +19,13 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 		Err(Why) => return Why.to_compile_error().into(),
 	};
 
-	let Root = match std::env::var("CARGO_MANIFEST_DIR") {
-		Ok(Each) => std::path::PathBuf::from(Each),
+	let Root = match Hosted::Environment::Read::String("CARGO_MANIFEST_DIR") {
+		Some(Each) => std::path::PathBuf::from(Each),
 
-		Err(Why) => {
+		None => {
 			return syn::Error::new(
 				proc_macro2::Span::call_site(),
-				format!("CARGO_MANIFEST_DIR unavailable: {Why}"),
+				"CARGO_MANIFEST_DIR unavailable",
 			)
 			.to_compile_error()
 			.into();

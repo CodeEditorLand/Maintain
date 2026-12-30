@@ -844,7 +844,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 
 	for (Label, Relative) in {
-		let Eliminated:[(&str, &str); 4] = [
+		let Eliminated:[(&str, &str); 3] = [
 			(
 				"Gate/Shell/Skip.rs",
 				"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",

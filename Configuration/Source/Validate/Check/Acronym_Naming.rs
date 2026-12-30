@@ -37,6 +37,12 @@
 //!   `OTEL_*`, `VSCODE_*`, `GITHUB_*` and `__LAND_*`) are preserved
 //!   verbatim. Product names (`Rest`, `Vine`, `Tauri`, `Sky`, ...) are not
 //!   acronyms and never match.
+//! - Observability wire identifiers are preserved by construction rather than
+//!   by baseline entries: telemetry event ids and OTel/1DS names are string
+//!   literals (never scanned), and renderer-injected `__LAND_GRPC_*` globals
+//!   are SCREAMING_SNAKE_CASE `__LAND_*` names skipped by
+//!   `Is_Environment_Style`. Their generated Rust/TS variant identifiers and
+//!   property constants are scanned and must follow this standard.
 //! - Generator-emitted names are covered: `Generated`/`generated` output
 //!   directories are scanned by a second pass with the same lexer and rules,
 //!   recorded in their own baseline families so upstream-generated legacy names

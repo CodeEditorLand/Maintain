@@ -1396,8 +1396,7 @@ fn Marker_Collect_Sweeps_Orphan_Sky_Objects_And_Keeps_Leased() {
 #[test]
 fn Disabled_Run_Calls_Full_Without_Cache() {
 	if !matches!(
-		std::env::var("LAND_REACTOR_BUILD")
-			.ok()
+		Hosted::Environment::Read::String("LAND_REACTOR_BUILD")
 			.as_deref()
 			.map(str::trim)
 			.map(str::to_ascii_lowercase)

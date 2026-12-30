@@ -411,7 +411,7 @@ fn Hot(Relative:&str) -> bool {
 /// Report one build-time note as a Cargo warning inside a build script and on
 /// stderr otherwise.
 fn Note(Message:&str) {
-	if std::env::var_os("CARGO").is_some() {
+	if Hosted::Environment::Read::OS("CARGO").is_some() {
 		println!("cargo:warning={Message}");
 	} else {
 		eprintln!("[land-asset-graph] {Message}");

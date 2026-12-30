@@ -2037,6 +2037,7 @@ pub fn Generators() -> &'static [Generator] {
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Target/Knowledge.redb#DerivedMainThreadProtocol",
+				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
 			],
 
@@ -2145,6 +2146,7 @@ pub fn Generators() -> &'static [Generator] {
 			Outputs:&[
 				"Substrate/Hosted/Source/Environment/Typed.rs",
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry.ts",
+				"Element/Common/TypeScript/Generated/EnvironmentRegistry",
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts",
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Hosted.ts",
 				"Element/Common/TypeScript/Generated/EnvironmentRegistry/Store.ts",
@@ -2364,6 +2366,7 @@ pub fn Generators() -> &'static [Generator] {
 			Outputs:&[
 				"Element/Common/Configuration/Source/Generated/ValueConverters.rs",
 				"Element/Common/TypeScript/Generated/ValueConverters.ts",
+				"Element/Common/TypeScript/Generated/ValueConverters",
 				"Element/Common/TypeScript/Generated/ValueConverters/Shared.ts",
 				"Element/Common/TypeScript/Generated/ValueConverters/Position.ts",
 				"Element/Common/TypeScript/Generated/ValueConverters/Range.ts",

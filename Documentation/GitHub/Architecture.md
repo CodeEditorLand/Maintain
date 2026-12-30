@@ -222,7 +222,7 @@ modules and the contract module index; the classification counts are derived
 by `::Derive::DTO` and checked by `DTOParity`.
 
 The pure data tables in `Element/Maintain/Generator/Source/Registry.rs` are the
-generator registry: 39 generators and 194 outputs, owned by
+generator registry: 39 generators and 197 outputs, owned by
 [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and
 [Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish`
 publishes the typed `Target/Knowledge.redb#DerivedGenerationRegistry` rows;

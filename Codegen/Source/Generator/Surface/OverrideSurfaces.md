@@ -13,7 +13,7 @@
 //!
 //! ## Limits
 //!
-//! - Override rows never rewrite `Generated/Surface/Surfaces.rs`; runtime lookup
+//! - Override rows never rewrite `Configuration/Generated/Surface/Surfaces.rs`; runtime lookup
 //!   prefers this table under `Surface_Override`.
 //!
 //! Schema index: this file declares the authored override surface table.

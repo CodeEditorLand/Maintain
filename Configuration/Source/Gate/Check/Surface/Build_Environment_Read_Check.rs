@@ -292,69 +292,6 @@ pub const ALLOW:&[Row] = &[
 
 		Reason:"Runtime file-watcher ignore configuration.",
 	},
-	Row {
-		Path:"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Fn.rs",
-
-		Key:"Variant",
-
-		Count:1,
-
-		Reason:"Rest CLI build-watch flag supplied per invocation.",
-	},
-	Row {
-		Path:"Element/Rest/Configuration/Source/CLI/Run/Build/Watch/Pipeline/Owner/Classify.rs",
-
-		Key:"TauriDev",
-
-		Count:1,
-
-		Reason:"Rest CLI build flag supplied per invocation.",
-	},
-	Row {
-		Path:"Element/Rest/Configuration/Source/CLI/Run/Build/WorkbenchBundle/Fn.rs",
-
-		Key:"LAND_REST_BUNDLE_REQUEST",
-
-		Count:1,
-
-		Reason:"Rest CLI bundle-request flag supplied per invocation.",
-	},
-	Row {
-		Path:"Element/Rest/Configuration/Source/CLI/Run/Inspect/Model.rs",
-
-		Key:"LAND_REVISION",
-
-		Count:1,
-
-		Reason:"Rest CLI revision override supplied per invocation.",
-	},
-	Row {
-		Path:"Element/Rest/Configuration/Source/CLI/Run/Service/Server/Model.rs",
-
-		Key:"LAND_REVISION",
-
-		Count:1,
-
-		Reason:"Rest CLI revision override supplied per invocation.",
-	},
-	Row {
-		Path:"Element/Rest/Configuration/Source/CLI/Run/Service/Server/Publish.rs",
-
-		Key:"Product",
-
-		Count:1,
-
-		Reason:"Rest CLI product mode supplied per invocation.",
-	},
-	Row {
-		Path:"Element/Rest/Configuration/Source/CLI/Run/Service/Store.rs",
-
-		Key:"LAND_STORE",
-
-		Count:1,
-
-		Reason:"Rest CLI store path supplied per invocation.",
-	},
 ];
 
 /// The only files allowed to read the process environment directly.

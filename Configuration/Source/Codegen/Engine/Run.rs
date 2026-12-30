@@ -12,12 +12,17 @@
 //!   schema and the `LAND_*`/`LandBuild*` environment). A hit requires the key
 //!   to match and every recorded declared output to still exist with its
 //!   recorded digest; the operation then returns `Ok(false)` without running
-//!   the generator. On a write path a recorded marker whose plain-file outputs
-//!   are missing or altered restores them from the shared cache's verified
-//!   content-addressed objects before re-checking; `DryRun` never restores or
-//!   writes. A miss runs the generator (which writes write-if-changed) and
-//!   records the declared outputs and their objects unless `DryRun` is set.
-//!   Cache outcomes are reported through `Hosted::Stage::Detail`.
+//!   the generator. On a write path a recorded marker whose plain-file,
+//!   file-section (`file#Selector`), directory or `Target/Knowledge.redb#...`
+//!   section outputs are missing or altered restores them from the shared
+//!   cache's verified content-addressed objects (sections through
+//!   `Provenance::Digest::Restore_Stage_Section`, which decodes, replaces and
+//!   re-verifies the typed derived kind) before re-checking; `DryRun` never
+//!   restores or writes. A miss runs the generator (which writes
+//!   write-if-changed) and records the declared outputs and their objects
+//!   (sections through `Provenance::Digest::Read_Stage_Section`) unless
+//!   `DryRun` is set. Cache outcomes are reported through
+//!   `Hosted::Stage::Detail`.
 //! - `MUST` cover every `Verb::Enum` variant (mechanism: `Registry::Validate()`
 //!   reports `UnregisteredCodegenVariant` and `Test/Derivation/Registration.rs`
 //!   fails when the enum and registry sets differ).
@@ -126,13 +131,18 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 					},
 				),
 
-				false => Hosted::Stage::Cache::Probe_Restore(
+				false => Hosted::Stage::Cache::Probe_Restore_With(
 					&Manager,
 					LandRoot,
 					&Identity,
 					|Outputs| {
 						::Generator::Provenance::Digest::Declared_Outputs_Current(
 							LandRoot, Outputs,
+						)
+					},
+					|Output, Bytes| {
+						::Generator::Provenance::Digest::Restore_Stage_Section(
+							LandRoot, Output, Bytes,
 						)
 					},
 				),
@@ -171,8 +181,16 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 							Outputs,
 						);
 
-						let _ = Hosted::Stage::Cache::Record(
-							&Manager, LandRoot, &Identity, &Marker,
+						let _ = Hosted::Stage::Cache::Record_With(
+							&Manager,
+							LandRoot,
+							&Identity,
+							&Marker,
+							|Output| {
+								::Generator::Provenance::Digest::Read_Stage_Section(
+									LandRoot, Output,
+								)
+							},
 						);
 
 						Output_Digest = Some(Digest);

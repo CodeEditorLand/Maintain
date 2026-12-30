@@ -2737,7 +2737,7 @@ pub fn Gaps() -> &'static [Gap] {
 	GAPS
 }
 
-use crate::Registry::{Declare_Digest, Declare_File, Declare_Owner};
+use ::Generator::Registry::{Declare_Digest, Declare_File, Declare_Owner};
 
 use super::Model::{
 	Control_Kind,

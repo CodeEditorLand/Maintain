@@ -114,7 +114,6 @@ use Tabular::Storage::Table::{
 	Foundation::Identity::Metadata::Const as MetadataTable,
 };
 
-use crate::{
-	Knowledge::{Database, Record},
-	Resolve,
-};
+use ::Knowledge::{Database, Record};
+
+use crate::Resolve;

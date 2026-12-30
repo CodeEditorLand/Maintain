@@ -1719,7 +1719,7 @@ pub fn Check_One(
 }
 
 /// Convenience root type for callers that hold a repository path.
-pub fn Root(Path:&Path) -> PathBuf { Path::to_path_buf() }
+pub fn Root(Path:&Path) -> PathBuf { Path.to_path_buf() }
 
 #[cfg(test)]
 mod Test {
@@ -2556,7 +2556,483 @@ mod Test {
 			Hosted::Stage::Why_Rebuilt::Always_Run
 		);
 	}
+
+	struct FileArtifactDomain;
+
+	#[derive(Clone)]
+	struct FileArtifactInput {
+		Root:PathBuf,
+
+		Source:PathBuf,
+	}
+
+	#[derive(Clone, Debug, PartialEq, Eq)]
+	struct FileArtifactOutput {
+		Value:String,
+	}
+
+	impl Derivation_Domain for FileArtifactDomain {
+		type Input = FileArtifactInput;
+
+		type Output = FileArtifactOutput;
+
+		const ID:&'static str = "Maintain.Test.FileArtifact";
+
+		const VERSION:&'static str = "1";
+
+		fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+			let mut Fp = Fingerprint::New();
+
+			Fp.Text(Self::ID);
+
+			Fp.Text(Self::VERSION);
+
+			Fp.Path(&Input.Source)?;
+
+			Ok(Fp)
+		}
+
+		fn Derive(
+			Input:&Self::Input,
+
+			_Context:&Context<'_>,
+		) -> Result<Self::Output, Error> {
+			let Value = std::fs::read_to_string(&Input.Source)
+				.map_err(|Why| Error::Fn(Self::ID, Why.to_string()))?;
+
+			Ok(FileArtifactOutput { Value:Value.trim().to_string() })
+		}
+
+		fn Encode(Output:&Self::Output) -> Option<Vec<u8>> {
+			Some(Output.Value.as_bytes().to_vec())
+		}
+
+		fn Decode(Bytes:&[u8]) -> Option<Self::Output> {
+			String::from_utf8(Bytes.to_vec())
+				.ok()
+				.map(|Value| FileArtifactOutput { Value })
+		}
+
+		fn Artifacts(
+			Input:&Self::Input,
+
+			Output:&Self::Output,
+		) -> Vec<Artifact> {
+			vec![Artifact::New(
+				Input.Root.join("file-artifact.txt"),
+				Output.Value.clone(),
+			)]
+		}
+	}
+
+	fn File_Artifact_Marker_Output(At:&Path) -> Hosted::Stage::Cache::Output {
+		Hosted::Stage::Cache::Output {
+			At:String::from("file-artifact.txt"),
+
+			Digest:Hosted::Digest::File::Fn(At).expect("artifact digest"),
+		}
+	}
+
+	fn File_Artifact_Probe(
+		Root:&Path,
+
+		Input:&FileArtifactInput,
+
+		Derived:&Hosted::Derivation::Outcome<FileArtifactOutput>,
+
+		Identity:&Hosted::Stage::Cache::Identity,
+	) -> Hosted::Stage::Cache::Probe {
+		Hosted::Stage::Cache::Probe(
+			&Hosted::Stage::Cache::Manager_Of(Root),
+			Identity,
+			|Outputs| {
+				Hosted::Derivation::Verify_Stage_Outputs::<FileArtifactDomain>(
+					Root,
+					Input,
+					&Derived.Value,
+					Outputs,
+				)
+			},
+		)
+	}
+
+	#[test]
+	fn FileArtifactEmitCachesColdWarmAndExplainsChanges() {
+		let _Serial = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		CAPTURED.lock().unwrap_or_else(|Each| Each.into_inner()).clear();
+
+		let _Capture = Capture_Guard::Install();
+
+		let Temp = Temp::Create("file-artifact");
+
+		let Root = &Temp.Root;
+
+		let Source = Root.join("source.txt");
+
+		std::fs::write(&Source, b"alpha").expect("write source");
+
+		let Input =
+			FileArtifactInput { Root:Root.clone(), Source:Source.clone() };
+
+		let At = Root.join("file-artifact.txt");
+
+		let First = super::Emit_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("first emit");
+
+		assert_eq!(First.len(), 1);
+
+		assert_eq!(First[0].Path, At);
+
+		assert!(First[0].Changed);
+
+		assert_eq!(std::fs::read_to_string(&At).expect("artifact"), "alpha");
+
+		let First_Record = Captured_Stage(FileArtifactDomain::ID);
+
+		assert_eq!(First_Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(First_Record.Why_Rebuilt, Hosted::Stage::Why_Rebuilt::Cold);
+
+		let Marker = Read_Marker::<FileArtifactDomain>(Root, &Input);
+
+		assert_eq!(Marker.Outputs, vec![File_Artifact_Marker_Output(&At)]);
+
+		let Before = std::fs::metadata(&At)
+			.and_then(|Each| Each.modified())
+			.expect("artifact metadata");
+
+		let Second = super::Emit_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("second emit");
+
+		assert_eq!(Second.len(), 1);
+
+		assert!(!Second[0].Changed);
+
+		let Second_Record = Captured_Stage(FileArtifactDomain::ID);
+
+		assert_eq!(Second_Record.Cache, Hosted::Stage::Cache_Status::Hit);
+
+		assert_eq!(
+			Second_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Current
+		);
+
+		assert_eq!(
+			std::fs::metadata(&At)
+				.and_then(|Each| Each.modified())
+				.expect("artifact metadata"),
+			Before
+		);
+
+		// Input change: the source file enters the fingerprint, so the stage
+		// misses with Input_Changed and rewrites the artifact.
+		std::fs::write(&Source, b"beta").expect("change source");
+
+		let Third = super::Emit_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("input-changed emit");
+
+		assert_eq!(Third.len(), 1);
+
+		assert!(Third[0].Changed);
+
+		assert_eq!(std::fs::read_to_string(&At).expect("artifact"), "beta");
+
+		let Third_Record = Captured_Stage(FileArtifactDomain::ID);
+
+		assert_eq!(Third_Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(
+			Third_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Input_Changed
+		);
+
+		let Machine = Machine::New();
+
+		let Derived = Machine
+			.Derive::<FileArtifactDomain>(&Input)
+			.expect("derive file artifact");
+
+		let Identity = Identity_For::<FileArtifactDomain>(&Derived, &Machine);
+
+		let Bumped_Generator = {
+			let mut Bumped = Identity.clone();
+
+			Bumped.Generator.push_str("+next");
+
+			Bumped
+		};
+
+		assert_eq!(
+			File_Artifact_Probe(Root, &Input, &Derived, &Bumped_Generator).Why(),
+			Hosted::Stage::Why_Rebuilt::Generator_Changed
+		);
+
+		let Bumped_Configuration = {
+			let mut Bumped = Identity.clone();
+
+			Bumped.Configuration_Digest.push_str("+next");
+
+			Bumped
+		};
+
+		assert_eq!(
+			File_Artifact_Probe(Root, &Input, &Derived, &Bumped_Configuration)
+				.Why(),
+			Hosted::Stage::Why_Rebuilt::Configuration_Changed
+		);
+
+		let Bumped_Input = {
+			let mut Bumped = Identity.clone();
+
+			Bumped.Input_Digest.push_str("+next");
+
+			Bumped
+		};
+
+		assert_eq!(
+			File_Artifact_Probe(Root, &Input, &Derived, &Bumped_Input).Why(),
+			Hosted::Stage::Why_Rebuilt::Input_Changed
+		);
+
+		// Output deletion with the verified object intact restores the file and
+		// hits without emitting changed bytes.
+		std::fs::remove_file(&At).expect("delete artifact");
+
+		let Restored = super::Emit_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("restored emit");
+
+		assert_eq!(Restored.len(), 1);
+
+		assert!(!Restored[0].Changed);
+
+		assert_eq!(std::fs::read_to_string(&At).expect("artifact"), "beta");
+
+		assert_eq!(
+			Captured_Stage(FileArtifactDomain::ID).Cache,
+			Hosted::Stage::Cache_Status::Hit
+		);
+
+		// Output deletion without its object misses with Output_Missing and the
+		// body rewrites the artifact.
+		std::fs::remove_file(&At).expect("delete artifact again");
+
+		let Current = Read_Marker::<FileArtifactDomain>(Root, &Input);
+
+		let Object = Hosted::Stage::Cache::Manager_Of(Root)
+			.Root()
+			.join("objects")
+			.join(&Current.Outputs[0].Digest);
+
+		if Object.is_file() {
+			std::fs::remove_file(&Object).expect("remove object");
+		}
+
+		let Missing = super::Emit_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("output-missing emit");
+
+		assert_eq!(Missing.len(), 1);
+
+		assert!(Missing[0].Changed);
+
+		assert_eq!(std::fs::read_to_string(&At).expect("artifact"), "beta");
+
+		let Missing_Record = Captured_Stage(FileArtifactDomain::ID);
+
+		assert_eq!(Missing_Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(
+			Missing_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Output_Missing
+		);
+
+		// Output byte change without its object misses with Output_Changed and
+		// the body rewrites the artifact.
+		std::fs::write(&At, b"tampered\n").expect("tamper artifact");
+
+		let Current = Read_Marker::<FileArtifactDomain>(Root, &Input);
+
+		let Object = Hosted::Stage::Cache::Manager_Of(Root)
+			.Root()
+			.join("objects")
+			.join(&Current.Outputs[0].Digest);
+
+		if Object.is_file() {
+			std::fs::remove_file(&Object).expect("remove object");
+		}
+
+		let Changed = super::Emit_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("output-changed emit");
+
+		assert_eq!(Changed.len(), 1);
+
+		assert!(Changed[0].Changed);
+
+		assert_eq!(std::fs::read_to_string(&At).expect("artifact"), "beta");
+
+		let Changed_Record = Captured_Stage(FileArtifactDomain::ID);
+
+		assert_eq!(Changed_Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(
+			Changed_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Output_Changed
+		);
+	}
+
+	#[test]
+	fn FileArtifactCheckUsesCacheWithoutWritingMarkers() {
+		let _Serial = STAGE_LOCK.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		CAPTURED.lock().unwrap_or_else(|Each| Each.into_inner()).clear();
+
+		let _Capture = Capture_Guard::Install();
+
+		let Temp = Temp::Create("file-artifact-check");
+
+		let Root = &Temp.Root;
+
+		let Source = Root.join("source.txt");
+
+		std::fs::write(&Source, b"alpha").expect("write source");
+
+		let Input =
+			FileArtifactInput { Root:Root.clone(), Source:Source.clone() };
+
+		let At = Root.join("file-artifact.txt");
+
+		let Cold = super::Check_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("cold check");
+
+		assert_eq!(Cold.len(), 1);
+
+		assert!(Cold[0].contains("stale or missing"));
+
+		let Check_Stage = format!("{}.Check", FileArtifactDomain::ID);
+
+		let Cold_Record = Captured_Stage(&Check_Stage);
+
+		assert_eq!(Cold_Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(Cold_Record.Why_Rebuilt, Hosted::Stage::Why_Rebuilt::Cold);
+
+		assert_eq!(
+			Hosted::Stage::Cache::Manager_Of(Root)
+				.Entries()
+				.into_iter()
+				.filter(|Each| {
+					Each.Namespace == "maintain-derivation"
+						&& Each.Name == FileArtifactDomain::ID
+				})
+				.count(),
+			0
+		);
+
+		let Emitted = super::Emit_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("emit");
+
+		assert!(Emitted[0].Changed);
+
+		let Marker = Read_Marker::<FileArtifactDomain>(Root, &Input);
+
+		let Warm = super::Check_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("warm check");
+
+		assert!(Warm.is_empty());
+
+		let Warm_Record = Captured_Stage(&Check_Stage);
+
+		assert_eq!(Warm_Record.Cache, Hosted::Stage::Cache_Status::Hit);
+
+		assert_eq!(
+			Warm_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Current
+		);
+
+		// A changed output is reported stale without writing bytes or a marker.
+		std::fs::write(&At, b"tampered\n").expect("tamper artifact");
+
+		let Stale = super::Check_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("stale check");
+
+		assert_eq!(Stale.len(), 1);
+
+		assert_eq!(
+			std::fs::read_to_string(&At).expect("artifact"),
+			"tampered\n"
+		);
+
+		let Stale_Record = Captured_Stage(&Check_Stage);
+
+		assert_eq!(Stale_Record.Cache, Hosted::Stage::Cache_Status::Miss);
+
+		assert_eq!(
+			Stale_Record.Why_Rebuilt,
+			Hosted::Stage::Why_Rebuilt::Output_Changed
+		);
+
+		assert_eq!(Read_Marker::<FileArtifactDomain>(Root, &Input), Marker);
+
+		// The next write run restores the recorded bytes from the verified
+		// object and hits.
+		let Restored = super::Emit_Domain::<FileArtifactDomain>(
+			Root,
+			&Machine::New(),
+			&Input,
+		)
+		.expect("restored emit");
+
+		assert!(!Restored[0].Changed);
+
+		assert_eq!(std::fs::read_to_string(&At).expect("artifact"), "alpha");
+
+		assert_eq!(
+			Captured_Stage(FileArtifactDomain::ID).Cache,
+			Hosted::Stage::Cache_Status::Hit
+		);
+	}
 }
+
 
 use std::path::{Path, PathBuf};
 

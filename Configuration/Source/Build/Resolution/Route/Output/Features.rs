@@ -114,21 +114,26 @@ pub fn Debug_REPL(Profile:&str) -> bool {
 
 /// Whether a real route Cargo feature is active for the running build script.
 pub fn Active() -> bool {
-	if std::env::var("CARGO_FEATURE_FEATURECORE").is_ok() {
+	if Hosted::Environment::Read::String("CARGO_FEATURE_FEATURECORE").is_some() {
 		return true;
 	}
 
 	["RouteServer", "RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"]
 		.iter()
 		.any(|Feature| {
-			std::env::var(format!("CARGO_FEATURE_{}", Feature.to_uppercase()))
-				.is_ok()
+			Hosted::Environment::Read::String(&format!(
+				"CARGO_FEATURE_{}",
+				Feature.to_uppercase()
+			))
+			.is_some()
 		})
 }
 
 /// Whether the real `DevLog` Cargo feature is active for the running build
 /// script.
-pub fn DevLog_Active() -> bool { std::env::var("CARGO_FEATURE_DEVLOG").is_ok() }
+pub fn DevLog_Active() -> bool {
+	Hosted::Environment::Read::String("CARGO_FEATURE_DEVLOG").is_some()
+}
 
 use std::path::Path;
 

@@ -135,8 +135,8 @@ pub(crate) fn Effective_Mode() -> String {
 		return String::from("check");
 	}
 
-	std::env::var("LAND_FACTS_MODE")
-		.unwrap_or_else(|_| String::from("auto"))
+	Hosted::Environment::Read::String("LAND_FACTS_MODE")
+		.unwrap_or_else(|| String::from("auto"))
 		.trim()
 		.to_ascii_lowercase()
 }

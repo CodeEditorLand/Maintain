@@ -88,7 +88,7 @@ pub fn Profile(Name:&str) -> Option<&'static ProfileSnapshot> {
 }
 
 pub fn Current() -> Option<&'static ProfileSnapshot> {
-	let Name = ["LAND_PROFILE", "LandProfile", "Profile"].iter().find_map(|Key| std::env::var(*Key).ok().filter(|Each| !Each.is_empty()))?;
+	let Name = ["LAND_PROFILE", "LandProfile", "Profile"].iter().find_map(|Key| Hosted::Environment::Read::String(*Key).filter(|Each| !Each.is_empty()))?;
 	Profile(&Name)
 }
 

@@ -144,7 +144,8 @@ impl Contract {
 pub(crate) fn Effective(
 	Environment:&HashMap<String, String>,
 ) -> BTreeMap<String, String> {
-	let mut Out:BTreeMap<String, String> = std::env::vars().collect();
+	let mut Out:BTreeMap<String, String> =
+		Hosted::Environment::Read::Vars().into_iter().collect();
 
 	for (Key, Value) in Environment {
 		Out.insert(Key.clone(), Value.clone());

@@ -11,7 +11,13 @@
 //! - `From_Rows(&[Row])`: rebuilds the owned `Registry::Ledger::Struct` view
 //!   from published rows for drift checks; missing columns decode as empty.
 //! - `Publish(Root)`: publishes the rows through `Store::Derived::Publish::Fn`
-//!   only when the previous rows differ; answers whether they changed.
+//!   only when the previous rows differ; answers whether they changed. It is
+//!   the `Maintain.Registry.Projection` stage: a current
+//!   `Target/Knowledge.redb#DerivedGenerationRegistry` section hits with
+//!   `Ok(false)`. On a write-path miss the recorded section object is verified
+//!   and restored through `Provenance::Digest::Restore_Stage_Section` before
+//!   the body runs; a miss publishes and records the section bytes through
+//!   `Record_With`.
 //!
 //! ## Limits
 //!
@@ -336,12 +342,18 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 
 			let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-			let Decision = Hosted::Stage::Cache::Probe(
+			let Decision = Hosted::Stage::Cache::Probe_Restore_With(
 				&Manager,
+				Root,
 				&Identity,
 				|Outputs| {
 					::Generator::Provenance::Digest::Declared_Outputs_Current(
 						Root, Outputs,
+					)
+				},
+				|Output, Bytes| {
+					::Generator::Provenance::Digest::Restore_Stage_Section(
+						Root, Output, Bytes,
 					)
 				},
 			);
@@ -408,8 +420,16 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 					Outputs,
 				);
 
-				let _ = Hosted::Stage::Cache::Record(
-					&Manager, Root, &Identity, &Marker,
+				let _ = Hosted::Stage::Cache::Record_With(
+					&Manager,
+					Root,
+					&Identity,
+					&Marker,
+					|Output| {
+						::Generator::Provenance::Digest::Read_Stage_Section(
+							Root, Output,
+						)
+					},
 				);
 
 				Output_Digest = Some(Digest);
@@ -546,6 +566,126 @@ fn Column_List(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
 			}
 		})
 		.unwrap_or_default()
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	struct Temp {
+		Root:std::path::PathBuf,
+	}
+
+	impl Temp {
+		fn Create(Label:&str) -> Self {
+			static NEXT:std::sync::atomic::AtomicUsize =
+				std::sync::atomic::AtomicUsize::new(0);
+
+			let Root = std::env::temp_dir().join(format!(
+				"land-registry-projection-cache-{Label}-{}-{}",
+				std::process::id(),
+				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+			));
+
+			let _ = std::fs::remove_dir_all(&Root);
+
+			std::fs::create_dir_all(Root.join("Target"))
+				.expect("create temporary root");
+
+			Temp { Root }
+		}
+	}
+
+	impl Drop for Temp {
+		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+	}
+
+	#[test]
+	fn PublishRestoresSectionObjectAndRepublishesOnCorruptObject() {
+		let Temp = Temp::Create("restore");
+
+		let Root = &Temp.Root;
+
+		let Store =
+			Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+		let mut Expected = Rows();
+
+		Expected.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
+
+		assert!(Publish(Root).expect("cold publish"));
+
+		assert_eq!(
+			Store::Derived::Read::Fn(
+				&Store,
+				Store::Derived::Kind::Enum::GenerationRegistry,
+			)
+			.expect("cold rows"),
+			Expected
+		);
+
+		// Clearing the section: Publish restores the verified object and
+		// reports no change.
+		Store::Derived::Replace::Fn(
+			&Store,
+			Store::Derived::Kind::Enum::GenerationRegistry,
+			&[],
+		)
+		.expect("clear rows");
+
+		assert!(!Publish(Root).expect("restored publish"));
+
+		assert_eq!(
+			Store::Derived::Read::Fn(
+				&Store,
+				Store::Derived::Kind::Enum::GenerationRegistry,
+			)
+			.expect("restored rows"),
+			Expected
+		);
+
+		// A corrupt section object refuses the restore; the body republishes
+		// the rows and heals the object.
+		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+		let Entry = Manager
+			.Entries()
+			.into_iter()
+			.find(|Each| {
+				Each.Namespace == "maintain-registry-projection"
+					&& Each.Name == "publish"
+			})
+			.expect("projection marker entry");
+
+		let Marker:Hosted::Stage::Cache::Marker =
+			serde_json::from_value(Entry.Payload).expect("marker payload");
+
+		let Object = Hosted::Stage::Cache::Object_Path(
+			&Manager,
+			&Marker.Outputs[0].Digest,
+		)
+		.expect("section object path");
+
+		std::fs::write(&Object, b"poisoned").expect("corrupt section object");
+
+		Store::Derived::Replace::Fn(
+			&Store,
+			Store::Derived::Kind::Enum::GenerationRegistry,
+			&[],
+		)
+		.expect("clear rows again");
+
+		assert!(Publish(Root).expect("republished"));
+
+		assert_eq!(
+			Store::Derived::Read::Fn(
+				&Store,
+				Store::Derived::Kind::Enum::GenerationRegistry,
+			)
+			.expect("republished rows"),
+			Expected
+		);
+	}
 }
 
 use std::path::Path;

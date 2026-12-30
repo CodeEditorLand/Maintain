@@ -37,7 +37,7 @@ pub fn Fn(
 	// Layer 2: merge the shell environment, when it was asked for.
 	match MergeEnvironment {
 		true => {
-			for (Key, Value) in std::env::vars() {
+			for (Key, Value) in Hosted::Environment::Read::Vars() {
 				match Relevant(&Key) {
 					true => {
 						Environment.insert(Key, Value);

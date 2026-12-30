@@ -1,27 +1,49 @@
 //! # Build::Driver::CLI::Compile::Wind_IPC_Digest: Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
+//!
+//! ## Contract
+//!
+//! - `Fn(Root) -> Result<String, String>`: FNV-1a 64-bit lowercase hex digest
+//!   over the sorted names and bytes of every file in `Element/Wind/Target/IPC`.
+//! - `MUST` propagate an unreadable directory, entry or file as `Err` so the
+//!   Rest tree marker can never be keyed on a partial IPC table set.
 
 /// Digest of Wind's compiled IPC tables: the Rest tree marker keys on it so a
 /// channel-registry change rebuilds the tree.
-pub(crate) fn Fn(Root:&std::path::Path) -> String {
-	let mut Hasher = std::collections::hash_map::DefaultHasher::new();
-
+pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 	let IPC = Root.join("Element/Wind/Target/IPC");
 
-	let mut Names:Vec<std::ffi::OsString> = std::fs::read_dir(&IPC)
-		.map(|Each| {
-			Each.filter_map(|Entry| Entry.ok().map(|E| E.file_name())).collect()
-		})
-		.unwrap_or_default();
+	let Entries = std::fs::read_dir(&IPC)
+		.map_err(|Why| format!("{}: {Why}", IPC.display()))?;
+
+	let mut Names:Vec<std::ffi::OsString> = Vec::new();
+
+	for Entry in Entries {
+		let Entry = Entry
+			.map_err(|Why| format!("{}: {Why}", IPC.display()))?;
+
+		Names.push(Entry.file_name());
+	}
 
 	Names.sort();
 
+	let mut Material:Vec<u8> = Vec::new();
+
 	for Name in Names {
-		if let Ok(Bytes) = std::fs::read(IPC.join(&Name)) {
-			std::hash::Hash::hash(&Bytes, &mut Hasher);
-		}
+		let Path = IPC.join(&Name);
+
+		let Bytes = std::fs::read(&Path)
+			.map_err(|Why| format!("{}: {Why}", Path.display()))?;
+
+		Material.extend_from_slice(Name.to_string_lossy().as_bytes());
+
+		Material.push(0);
+
+		Material.extend_from_slice(&(Bytes.len() as u64).to_be_bytes());
+
+		Material.extend_from_slice(&Bytes);
 	}
 
-	format!("{:016x}", std::hash::Hasher::finish(&Hasher))
+	Ok(Hosted::Digest::Fnv64::Fn(&Material))
 }
 
 use std::{collections::HashMap, path::PathBuf};

@@ -452,3 +452,7 @@ path = "Test/OxcFacade.rs"
 [[test]]
 name = "Scenario"
 path = "Test/Scenario.rs"
+
+[[test]]
+name = "StageCache"
+path = "Test/StageCache.rs"

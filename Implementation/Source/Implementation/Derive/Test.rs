@@ -626,6 +626,148 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 	assert!(super::Rows::Publish(Root, &[]).is_err());
 }
 
+#[test]
+fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
+	let Temp = Temp::Create("shared");
+
+	let Workspace = Temp.Root.join("Workspace");
+
+	let First = Workspace.join("First");
+
+	let Second = Workspace.join("Second");
+
+	std::fs::create_dir_all(&First).expect("first root");
+
+	std::fs::create_dir_all(&Second).expect("second root");
+
+	std::fs::create_dir_all(First.join("Target")).expect("first target");
+
+	std::fs::create_dir_all(Second.join("Target")).expect("second target");
+
+	std::fs::write(
+		Workspace.join("Cargo.toml"),
+		"[workspace]\nmembers = []\n",
+	)
+	.expect("workspace manifest");
+
+	let First_Store =
+		First.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Second_Store =
+		Second.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	Store::Lifecycle::Event::Write(&First_Store, &[]).expect("create first store");
+
+	Store::Lifecycle::Event::Write(&Second_Store, &[])
+		.expect("create second store");
+
+	let Rows = vec![Implementation_Row("Meta/Schema")];
+
+	Store::Derived::Replace::Fn(
+		&First_Store,
+		Store::Derived::Kind::Enum::ImplementationState,
+		&Rows,
+	)
+	.expect("seed first section");
+
+	let First_Identity = Declared::Identity(&First, &[]).expect("first identity");
+
+	let Second_Identity =
+		Declared::Identity(&Second, &[]).expect("second identity");
+
+	assert_eq!(First_Identity, Second_Identity);
+
+	let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+		&First,
+		&[Declared::Output],
+	);
+
+	let Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+
+	let Marker = Hosted::Stage::Cache::Marker::New(
+		Declared::Stage,
+		&First_Identity,
+		&Digest,
+		Outputs,
+	);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&First);
+
+	let Other = Hosted::Stage::Cache::Manager_Of(&Second);
+
+	assert_eq!(Manager.Root(), Other.Root());
+
+	assert!(Hosted::Stage::Cache::Record_With(
+		&Manager,
+		&First,
+		&First_Identity,
+		&Marker,
+		|Output| {
+			::Generator::Provenance::Digest::Read_Stage_Section(&First, Output)
+		},
+	));
+
+	assert!(Hosted::Stage::Cache::Object_Path(&Manager, &Digest)
+		.expect("section object path")
+		.is_file());
+
+	// The second worktree root has no section rows: Publish verifies and
+	// restores the recorded section object, then reports the hit.
+	assert_eq!(
+		super::Rows::Publish(&Second, &[]).expect("restored publish"),
+		0
+	);
+
+	assert_eq!(
+		Store::Derived::Read::Fn(
+			&Second_Store,
+			Store::Derived::Kind::Enum::ImplementationState,
+		)
+		.expect("restored rows"),
+		Rows
+	);
+
+	// Clearing the section again restores from the verified object.
+	Store::Derived::Replace::Fn(
+		&Second_Store,
+		Store::Derived::Kind::Enum::ImplementationState,
+		&[],
+	)
+	.expect("clear section");
+
+	assert_eq!(
+		super::Rows::Publish(&Second, &[]).expect("second restore"),
+		0
+	);
+
+	assert_eq!(
+		Store::Derived::Read::Fn(
+			&Second_Store,
+			Store::Derived::Kind::Enum::ImplementationState,
+		)
+		.expect("restored rows again"),
+		Rows
+	);
+
+	// A corrupt section object refuses the restore; the synthetic root then
+	// fails the derivation instead of reporting current.
+	std::fs::write(
+		Hosted::Stage::Cache::Object_Path(&Manager, &Digest)
+			.expect("section object path"),
+		b"poisoned",
+	)
+	.expect("corrupt section object");
+
+	Store::Derived::Replace::Fn(
+		&Second_Store,
+		Store::Derived::Kind::Enum::ImplementationState,
+		&[],
+	)
+	.expect("clear section again");
+
+	assert!(super::Rows::Publish(&Second, &[]).is_err());
+}
+
 fn Seed_Implementation_Hit(
 	Root:&std::path::Path,
 ) -> (Hosted::Stage::Cache::Identity, Hosted::Stage::Cache::Marker, PathBuf) {

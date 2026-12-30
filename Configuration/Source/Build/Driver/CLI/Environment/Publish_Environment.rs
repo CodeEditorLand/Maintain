@@ -70,7 +70,7 @@ pub(crate) fn Fn(
 	// (turbo, Sky, Cocoon, Tauri).
 	let (Increment, Dev, Track, Defines) = {
 		let mut Env:std::collections::HashMap<String, String> =
-			std::env::vars().collect();
+			Hosted::Environment::Read::Vars().into_iter().collect();
 
 		Env.extend(
 			Environment.iter().map(|(Key, Value)| (Key.clone(), Value.clone())),

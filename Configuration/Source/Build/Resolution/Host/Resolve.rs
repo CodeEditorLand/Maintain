@@ -181,7 +181,7 @@ pub fn Host_And_Embedded_Of_Process() -> (String, bool) {
 	let mut Environment:BBTreeMap<String, String> = Default::default();
 
 	for Key in ["LandPreset", "Product", "TierSchemeAssets"] {
-		if let Ok(Value) = std::env::var(Key) {
+		if let Some(Value) = Hosted::Environment::Read::String(Key) {
 			let _ = Environment.insert(String::from(Key), Value);
 		}
 	}

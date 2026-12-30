@@ -15,10 +15,10 @@
 pub(super) fn Fn(Literal:&syn::LitStr) -> Result<PathBuf, syn::Error> {
 	let Relative = Literal.value();
 
-	let Manifest = match std::env::var("CARGO_MANIFEST_DIR") {
-		Ok(Item) => PathBuf::from(Item),
+	let Manifest = match Hosted::Environment::Read::String("CARGO_MANIFEST_DIR") {
+		Some(Item) => PathBuf::from(Item),
 
-		Err(_) => {
+		None => {
 			return Err(syn::Error::new(
 				Literal.span(),
 				"CARGO_MANIFEST_DIR is not set",

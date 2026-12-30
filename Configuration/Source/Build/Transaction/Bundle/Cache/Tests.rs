@@ -928,8 +928,7 @@ fn Collect_Evicts_Old_Records_And_Orphan_Blobs() {
 #[test]
 fn Disabled_Run_Calls_Full_Without_Cache() {
 	if !matches!(
-		std::env::var("LAND_REACTOR_BUILD")
-			.ok()
+		Hosted::Environment::Read::String("LAND_REACTOR_BUILD")
 			.as_deref()
 			.map(str::trim)
 			.map(str::to_ascii_lowercase)

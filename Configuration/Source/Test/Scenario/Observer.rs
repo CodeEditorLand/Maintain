@@ -31,6 +31,10 @@
 //!   `globalThis.__LAND_CONFORMANCE__.effects` applied-effect ledger; missing
 //!   ledger yields `present: false` and fails the effect invariants.
 //! - `terminal`: `{ count, terminals, activeText, activeLines }`.
+//! - `sky-bridge`: `{ installed, workbenchRootPresent, readyState,
+//!   servicesPresent }` — whether the Sky webview bridge installed its
+//!   `window.__CEL_SKY_BRIDGE_CLEANUP__` cleanup hook (the install marker the
+//!   packaged `sky-bridge-install` startup benchmark polls for).
 //! - `Identifiers()` lists every observer name in catalog order.
 //! - `MUST` stay read-only: observers read the DOM and the workbench services
 //!   facade and never click, execute a command, write or navigate.
@@ -454,6 +458,18 @@ pub const TERMINAL:&str = r#"(() => {
   };
 })()"#;
 
+/// The Sky webview bridge observer expression.
+pub const SKY_BRIDGE:&str = r#"(() => {
+  const cleanup = window.__CEL_SKY_BRIDGE_CLEANUP__;
+  const services = globalThis.__CEL_SERVICES__ || {};
+  return {
+    installed: typeof cleanup === "function",
+    workbenchRootPresent: !!document.querySelector(".monaco-workbench"),
+    readyState: document.readyState,
+    servicesPresent: Object.keys(services).length > 0,
+  };
+})()"#;
+
 /// The observer names in catalog order.
 pub fn Identifiers() -> Vec<&'static str> {
 	vec![
@@ -468,6 +484,7 @@ pub fn Identifiers() -> Vec<&'static str> {
 		"commands",
 		"effects",
 		"terminal",
+		"sky-bridge",
 	]
 }
 
@@ -495,6 +512,8 @@ pub fn Expression(Name:&str) -> Option<&'static str> {
 		"effects" => Some(EFFECTS),
 
 		"terminal" => Some(TERMINAL),
+
+		"sky-bridge" => Some(SKY_BRIDGE),
 
 		_ => None,
 	}

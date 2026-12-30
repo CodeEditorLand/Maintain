@@ -54,7 +54,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Template::Profiles::Project` and gated by `TemplateCheck`; every other verb
   is an operation in `Codegen::Engine::All::Operations::Const`. The pure data
   tables in `Element/Maintain/Generator/Source/Registry.rs` are the generator
-  registry: 39 generators and 194 outputs owned by
+  registry: 39 generators and 197 outputs owned by
   [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and
   [Common][Common] 🧑🏻‍🏭. `Registry::Projection::Publish` publishes the typed
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows that

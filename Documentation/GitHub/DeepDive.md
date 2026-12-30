@@ -212,7 +212,7 @@ Export and emits nothing, and `Profiles` is emitted by
 - `--DryRun` prints what the generator would write; `--Check` fails when the
   tree differs from the generated output
 - The pure data tables in `Element/Maintain/Generator/Source/Registry.rs` are
-  the generator registry: 39 generators and 194 outputs owned by
+  the generator registry: 39 generators and 197 outputs owned by
   [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and
   [Common][Common] 🧑🏻‍🏭; they also record owners,
   zero report-mode findings, one overlap and the splice allowlist

@@ -34,6 +34,14 @@
 //!   filesystem-root `Land_Root`, an unfingerprintable input or a disabled
 //!   cache runs `Copy::Fn` uncached and never writes outside the package's own
 //!   Land root.
+//! - The recorded `app/` root is a directory output whose digest is owned by
+//!   `Build::Package::Digest::Output` (it keeps package directories such as
+//!   `node_modules`, `dist`, `bin`, `obj` and `out` that
+//!   `Hosted::Digest::Tree::Directory` prunes) and whose `At` is the package's
+//!   absolute path. It therefore stays local-verified: the generic
+//!   `Hosted::Stage::Cache` directory manifest cannot reproduce its digest, so
+//!   no directory object is stored and a missing/changed `app/` tree runs
+//!   `Copy::Fn` locally instead of being restored from another worktree.
 //! - `Outcome`: the written manifest, both file digests, the checksum row count
 //!   and the typed `land.package-verify/1` verification report.
 //! - `MUST` keep every schema, copy, hash and path rule in the sibling modules;

@@ -112,12 +112,12 @@ pub fn Fn() -> BBTreeMap<String, String> {
 			true => {},
 
 			false => {
-				match env::var(Key) {
-					Ok(Value) => {
+				match Hosted::Environment::Read::String(Key) {
+					Some(Value) => {
 						EnvironmentVariables.insert(Key.to_string(), Value);
 					},
 
-					Err(_) => {},
+					None => {},
 				}
 			},
 		}
@@ -134,7 +134,7 @@ pub mod LandInspectEnvironmentVariable;
 
 pub mod LandDisableEnvironmentVariable;
 
-use std::{env, fs, path::PathBuf};
+use std::{fs, path::PathBuf};
 
 use bbtree::unsync::BBTreeMap;
 use Evidential::Record::Word::Enum::Enum as Word;

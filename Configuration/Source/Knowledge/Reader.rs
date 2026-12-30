@@ -35,7 +35,7 @@ pub mod Read;
 
 /// One opened database, with the metadata that names it.
 pub struct Type {
-	Store:super::ReadOnly::Type,
+	Store: ::Knowledge::ReadOnly::Type,
 
-	Metadata:super::Record::Metadata::Type,
+	Metadata: ::Knowledge::Record::Metadata::Type,
 }

@@ -167,7 +167,7 @@ impl Limits {
 
 /// Parse one unsigned environment knob; unset or malformed is `None`.
 fn Env_U64(Name:&str) -> Option<u64> {
-	std::env::var(Name).ok()?.trim().parse::<u64>().ok()
+	Hosted::Environment::Read::String(Name)?.trim().parse::<u64>().ok()
 }
 
 /// Where one recorded output lives.
@@ -235,8 +235,8 @@ impl Context {
 
 		let Workspace = Hosted::File::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
 
-		let Dir = match std::env::var("LAND_REACTOR_REGISTRY_CACHE") {
-			Ok(Explicit) if !Explicit.trim().is_empty() => {
+		let Dir = match Hosted::Environment::Read::String("LAND_REACTOR_REGISTRY_CACHE") {
+			Some(Explicit) if !Explicit.trim().is_empty() => {
 				let Given = PathBuf::from(Explicit.trim());
 
 				if Given.is_absolute() { Given } else { Workspace.join(Given) }
@@ -249,7 +249,7 @@ impl Context {
 			Dir,
 			Workspace,
 			Generated:Generated.to_path_buf(),
-			Expanded:PathBuf::from(std::env::var_os("OUT_DIR")?)
+			Expanded:PathBuf::from(Hosted::Environment::Read::OS("OUT_DIR")?)
 				.join("Expanded"),
 			Limits:Limits::From_Env(),
 
@@ -260,7 +260,7 @@ impl Context {
 
 /// Whether the reactor build cache is enabled for this process.
 pub(crate) fn Enabled() -> bool {
-	!std::env::var("LAND_REACTOR_BUILD").ok().is_some_and(|Value| {
+	!Hosted::Environment::Read::String("LAND_REACTOR_BUILD").is_some_and(|Value| {
 		matches!(
 			Value.trim().to_ascii_lowercase().as_str(),
 			"0" | "false" | "off" | "no" | "disabled"

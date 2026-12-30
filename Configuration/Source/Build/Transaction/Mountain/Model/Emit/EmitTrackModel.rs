@@ -26,8 +26,8 @@ pub(crate) fn Fn(
 				"Configuration/Source/Track/Effect/CreateEffectForRequest",
 			);
 
-			let RootDirectory = std::env::var("CARGO_MANIFEST_DIR")
-				.map_err(|Each| Each.to_string())?;
+			let RootDirectory = Hosted::Environment::Read::String("CARGO_MANIFEST_DIR")
+				.ok_or_else(|| std::env::VarError::NotPresent.to_string())?;
 
 			let Model = Lower::Track::Pipeline::Emit::Fn::Fn(
 				std::path::Path::new(&RootDirectory),

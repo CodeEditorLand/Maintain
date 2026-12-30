@@ -20,6 +20,10 @@ path = "Source/Library.rs"
 proc-macro = true
 
 [dependencies]
+# --- Workspace crates ---
+# The shared process-environment owner for proc-macro manifest-root resolution.
+Hosted = { workspace = true }
+
 # --- External crates ---
 proc-macro2 = { workspace = true }
 quote = { workspace = true }

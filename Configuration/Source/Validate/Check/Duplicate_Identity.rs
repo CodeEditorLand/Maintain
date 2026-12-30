@@ -188,7 +188,7 @@ fn Check_Sky_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 			&format!("{Path}: `SkyChannelNames` names are unique"),
 		);
 	} else {
-		for Problem in Problems {
+		for Problem in &Problems {
 			Out.Error("sky-channels", Problem);
 		}
 	}

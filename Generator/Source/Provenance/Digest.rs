@@ -25,6 +25,17 @@
 //!   digest so a partial or absent regeneration is recorded as missing instead
 //!   of being omitted. `Declared_Outputs_Current` returns `Missing` when the
 //!   recorded list is empty or any recorded output is missing.
+//! - `Section_Bytes(Root, Path, Snapshot)` is the canonical bytes encoder for
+//!   `Target/Knowledge.redb#<Section>` selectors (derived row text, typed
+//!   family-table JSON rows, upstream facts and build-plan rows); the section
+//!   digest hashes exactly those bytes. `Read_Stage_Section(Root, Output)`
+//!   returns the canonical bytes for a recorded section output row, and
+//!   `Restore_Stage_Section(Root, Output, Bytes)` restores one
+//!   `Target/Knowledge.redb#Derived<Kind>` output from verified cache bytes by
+//!   decoding the canonical rows, requiring an exact re-encode round-trip,
+//!   replacing the typed kind through `Store::Derived::Replace` and re-reading
+//!   the section digest; any mismatch refuses the restore so the stage
+//!   re-derives. Other section selectors stay local-verified.
 //! - `Clean(Declared)`: the canonical declared-input path: trimmed, with a
 //!   trailing ` (annotation)` description removed. Both `Input` (which records
 //!   the cleaned path in the manifest) and `Provenance::Check` (which compares
@@ -218,20 +229,24 @@ pub fn Open_Derived_Snapshot(
 	}
 }
 
-/// Canonical digest of a `Target/Knowledge.redb#<Section>` input row whose
-/// owning reader defines a stable section digest: the protocol fact, the
+/// Canonical bytes of a `Target/Knowledge.redb#<Section>` selector whose
+/// owning reader defines a stable section encoding: the protocol fact, the
 /// contribution fact, the Tauri configuration fact, the VS Code schema fact,
 /// every typed `Store` family table named by a `<Family>.<Table>` selector,
 /// the Editor row of the derivation plan table and the contribution graph's
-/// typed store tables. Every other row falls through to the canonical
-/// `Hosted::Digest::Tree` verifier.
-fn Section_Digest(
+/// typed store tables. `None` when the selector names no such section.
+///
+/// The canonical bytes are both what `Section_Digest` hashes and the
+/// content-addressed object payload the stage cache stores for a section
+/// output; `Read_Stage_Section` and `Restore_Stage_Section` share this one
+/// encoder.
+pub fn Section_Bytes(
 	Root:&Path,
 
 	Path:&str,
 
 	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
-) -> Option<Result<(String, u64), String>> {
+) -> Option<Result<Vec<u8>, String>> {
 	let Section = Path.strip_prefix("Target/Knowledge.redb#")?;
 
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -327,17 +342,33 @@ fn Section_Digest(
 					return None;
 				};
 
-				return Some(Ok((
-					Hosted::Digest::Bytes::Fn(&Bytes),
-					Bytes.len() as u64,
-				)));
+				return Some(Ok(Bytes));
 			},
 		},
 	};
 
-	Some(Bytes.map(|Bytes| {
-		(Hosted::Digest::Bytes::Fn(&Bytes), Bytes.len() as u64)
-	}))
+	Some(Bytes)
+}
+
+/// Canonical digest of a `Target/Knowledge.redb#<Section>` input row whose
+/// owning reader defines a stable section digest: the protocol fact, the
+/// contribution fact, the Tauri configuration fact, the VS Code schema fact,
+/// every typed `Store` family table named by a `<Family>.<Table>` selector,
+/// the Editor row of the derivation plan table and the contribution graph's
+/// typed store tables. Every other row falls through to the canonical
+/// `Hosted::Digest::Tree` verifier.
+fn Section_Digest(
+	Root:&Path,
+
+	Path:&str,
+
+	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+) -> Option<Result<(String, u64), String>> {
+	Section_Bytes(Root, Path, Snapshot).map(|Bytes| {
+		Bytes.map(|Bytes| {
+			(Hosted::Digest::Bytes::Fn(&Bytes), Bytes.len() as u64)
+		})
+	})
 }
 
 /// Canonical bytes of one typed `Store` family table named by its
@@ -828,6 +859,189 @@ pub fn Declared_Outputs_Current(
 	State
 }
 
+/// Canonical section bytes for one recorded stage output row when the row
+/// names a `Target/Knowledge.redb#<Section>` selector; `None` for file,
+/// file-section, directory and virtual rows.
+pub fn Read_Stage_Section(
+	Root:&Path,
+
+	Output:&Hosted::Stage::Cache::Output,
+) -> Option<Vec<u8>> {
+	if !Output.At.starts_with("Target/Knowledge.redb#") {
+		return None;
+	}
+
+	Section_Bytes(Root, &Output.At, None).and_then(Result::ok)
+}
+
+/// Restore one recorded `Target/Knowledge.redb#Derived<Kind>` section output
+/// from verified canonical section bytes.
+///
+/// Decodes the canonical row text back into typed `Store::Derived::Row` rows,
+/// requires the decoded rows to re-encode to exactly `Bytes` (so an ambiguous
+/// or lossy text encoding is refused instead of reused), replaces the whole
+/// kind through `Store::Derived::Replace`, and re-reads the section digest to
+/// require equality with `Output.Digest`. Any failure returns `false` so the
+/// stage misses and re-derives. Other section selectors (family tables,
+/// upstream facts and build-plan selectors) have no typed restore hook here
+/// and stay local-verified.
+pub fn Restore_Stage_Section(
+	Root:&Path,
+
+	Output:&Hosted::Stage::Cache::Output,
+
+	Bytes:&[u8],
+) -> bool {
+	if Hosted::Digest::Bytes::Fn(Bytes) != Output.Digest {
+		return false;
+	}
+
+	let Some(Section) = Output.At.strip_prefix("Target/Knowledge.redb#") else {
+		return false;
+	};
+
+	let Some(Name) = Section.strip_prefix("Derived") else {
+		return false;
+	};
+
+	let Some(Kind) = Store::Derived::Kind::All()
+		.into_iter()
+		.find(|Kind| Kind.Name() == Name)
+	else {
+		return false;
+	};
+
+	let Some(Rows) = Decode_Derived_Rows(Kind, Bytes) else {
+		return false;
+	};
+
+	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	if let Some(Parent) = Store.parent() {
+		if std::fs::create_dir_all(Parent).is_err() {
+			return false;
+		}
+	}
+
+	if Store::Derived::Replace::Fn(&Store, Kind, &Rows).is_err() {
+		return false;
+	}
+
+	match Section_Bytes(Root, &Output.At, None) {
+		Some(Ok(Current)) => {
+			Hosted::Digest::Bytes::Fn(&Current) == Output.Digest
+		},
+
+		_ => false,
+	}
+}
+
+/// Decode canonical `Encode_Derived_Row` lines back into typed rows for one
+/// kind; requires the decoded rows to re-encode to exactly `Bytes`.
+fn Decode_Derived_Rows(
+	Kind:Store::Derived::Kind::Enum,
+
+	Bytes:&[u8],
+) -> Option<Vec<Store::Derived::Row::Type>> {
+	if Bytes.is_empty() {
+		return Some(Vec::new());
+	}
+
+	let Text = std::str::from_utf8(Bytes).ok()?;
+
+	let Body = Text.strip_suffix('\n')?;
+
+	let Schema = Store::Derived::Schema::For::Fn(Kind);
+
+	let mut Rows:Vec<Store::Derived::Row::Type> = Vec::new();
+
+	for Line in Body.split('\n') {
+		let Fields:Vec<&str> = Line.split('\t').collect();
+
+		if Fields.len() < 4 || Fields[0] != Kind.Name() {
+			return None;
+		}
+
+		let mut Values:Vec<Store::Derived::Column::Type> = Vec::new();
+
+		for Field in &Fields[4..] {
+			let (Name, Raw) = Field.split_once('=')?;
+
+			let Declared = Schema.Find(Name)?;
+
+			if Declared.Shapes.len() != 1 {
+				return None;
+			}
+
+			let Value = match Declared.Shapes[0] {
+				Store::Derived::Schema::Shape::Enum::Text => {
+					Store::Derived::Value::Enum::Text(Raw.to_string())
+				},
+
+				Store::Derived::Schema::Shape::Enum::Flag => {
+					Store::Derived::Value::Enum::Flag(match Raw {
+						"true" => true,
+
+						"false" => false,
+
+						_ => return None,
+					})
+				},
+
+				Store::Derived::Schema::Shape::Enum::Unsigned => {
+					Store::Derived::Value::Enum::Unsigned(Raw.parse().ok()?)
+				},
+
+				Store::Derived::Schema::Shape::Enum::TextList => {
+					Store::Derived::Value::Enum::TextList(match Raw.is_empty()
+					{
+						true => Vec::new(),
+
+						false => Raw
+							.split('\u{1f}')
+							.map(String::from)
+							.collect(),
+					})
+				},
+			};
+
+			Values.push(Store::Derived::Column::Type {
+				Name:Name.to_string(),
+
+				Value,
+			});
+		}
+
+		let Row = Store::Derived::Row::Type {
+			Kind,
+
+			Key:Fields[1].to_string(),
+
+			Values,
+
+			Provenance:Fields[2].to_string(),
+
+			Source_Digest:Fields[3].to_string(),
+		};
+
+		Row.Validate().ok()?;
+
+		Schema.Validate(&Row).ok()?;
+
+		Rows.push(Row);
+	}
+
+	let mut Encoded = String::new();
+
+	for Row in &Rows {
+		Encoded.push_str(&Encode_Derived_Row(Row));
+
+		Encoded.push('\n');
+	}
+
+	(Encoded.as_bytes() == Bytes).then_some(Rows)
+}
+
 /// SHA-256 of the process configuration relevant to stage outputs: the sorted
 /// `LAND_*` and `LandBuild*` environment variables plus the caller's explicit
 /// `(name, value)` configuration pairs.
@@ -888,4 +1102,294 @@ fn Cache_Location(Name:&str) -> bool {
 					.strip_prefix(Prefix)
 					.is_some_and(|Rest| Rest.starts_with('_'))
 		})
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	struct Temp {
+		Root:std::path::PathBuf,
+	}
+
+	impl Temp {
+		fn Create(Label:&str) -> Self {
+			static NEXT:std::sync::atomic::AtomicUsize =
+				std::sync::atomic::AtomicUsize::new(0);
+
+			let Root = std::env::temp_dir().join(format!(
+				"land-provenance-section-{Label}-{}-{}",
+				std::process::id(),
+				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+			));
+
+			let _ = std::fs::remove_dir_all(&Root);
+
+			std::fs::create_dir_all(Root.join("Target"))
+				.expect("create temporary root");
+
+			Temp { Root }
+		}
+	}
+
+	impl Drop for Temp {
+		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+	}
+
+	fn Row(Key:&str, Authority:&str, Channels:Vec<&str>, Deleted:u64) -> Store::Derived::Row::Type {
+		Store::Derived::Row::Type {
+			Kind:Store::Derived::Kind::Enum::StateAuthority,
+
+			Key:Key.to_string(),
+
+			Values:vec![
+				Store::Derived::Column::Type {
+					Name:String::from("Authority"),
+
+					Value:Store::Derived::Value::Enum::Text(Authority.to_string()),
+				},
+
+				Store::Derived::Column::Type {
+					Name:String::from("Channels"),
+
+					Value:Store::Derived::Value::Enum::TextList(
+						Channels.into_iter().map(String::from).collect(),
+					),
+				},
+
+				Store::Derived::Column::Type {
+					Name:String::from("Deleted"),
+
+					Value:Store::Derived::Value::Enum::Unsigned(Deleted),
+				},
+			],
+
+			Provenance:String::from("test@1"),
+
+			Source_Digest:String::new(),
+		}
+	}
+
+	#[test]
+	fn SectionBytesRoundTripRestoresDerivedKindAndRejectsInvalidBytes() {
+		let Temp = Temp::Create("restore");
+
+		let Root = &Temp.Root;
+
+		let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+		let Rows = vec![
+			Row("Authority", "Fixture", vec!["alpha", "beta"], 7),
+
+			Row("Second", "Other", Vec::new(), 0),
+		];
+
+		Store::Derived::Replace::Fn(
+			&Store,
+			Store::Derived::Kind::Enum::StateAuthority,
+			&Rows,
+		)
+		.expect("seed state authority rows");
+
+		let At = "Target/Knowledge.redb#DerivedStateAuthority";
+
+		let Bytes = Section_Bytes(Root, At, None)
+			.expect("section selector")
+			.expect("section bytes");
+
+		let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
+
+		let Output = Hosted::Stage::Cache::Output {
+			At:At.to_string(),
+
+			Digest:Digest.clone(),
+		};
+
+		assert_eq!(
+			Read_Stage_Section(Root, &Output).as_deref(),
+			Some(Bytes.as_slice())
+		);
+
+		// Clearing the kind changes the section; restore brings back the exact
+		// canonical bytes and typed rows.
+		Store::Derived::Replace::Fn(
+			&Store,
+			Store::Derived::Kind::Enum::StateAuthority,
+			&[],
+		)
+		.expect("clear state authority rows");
+
+		assert_ne!(
+			Section_Bytes(Root, At, None)
+				.expect("cleared selector")
+				.expect("cleared bytes"),
+			Bytes
+		);
+
+		assert!(Restore_Stage_Section(Root, &Output, &Bytes));
+
+		assert_eq!(
+			Store::Derived::Read::Fn(
+				&Store,
+				Store::Derived::Kind::Enum::StateAuthority,
+			)
+			.expect("restored rows"),
+			Rows
+		);
+
+		assert_eq!(
+			Read_Stage_Section(Root, &Output).as_deref(),
+			Some(Bytes.as_slice())
+		);
+
+		// A digest mismatch never touches the store.
+		let Mutated =
+			b"StateAuthority\tAuthority\tprovenance\t\tAuthority=Tampered\n"
+				.to_vec();
+
+		assert!(!Restore_Stage_Section(Root, &Output, &Mutated));
+
+		assert_eq!(
+			Store::Derived::Read::Fn(
+				&Store,
+				Store::Derived::Kind::Enum::StateAuthority,
+			)
+			.expect("rows unchanged"),
+			Rows
+		);
+
+		// Bytes that hash to their own digest but fail the typed decode or
+		// re-encode round-trip are refused and leave the store unchanged.
+		let Invalid =
+			b"StateAuthority\tAuthority\tprovenance\t\tUndeclared=Value\n"
+				.to_vec();
+
+		let Invalid_Output = Hosted::Stage::Cache::Output {
+			At:At.to_string(),
+
+			Digest:Hosted::Digest::Bytes::Fn(&Invalid),
+		};
+
+		assert!(!Restore_Stage_Section(Root, &Invalid_Output, &Invalid));
+
+		assert_eq!(
+			Store::Derived::Read::Fn(
+				&Store,
+				Store::Derived::Kind::Enum::StateAuthority,
+			)
+			.expect("rows still unchanged"),
+			Rows
+		);
+
+		// Non-derived selectors and unknown kinds have no typed restore hook.
+		let Family = Hosted::Stage::Cache::Output {
+			At:String::from("Target/Knowledge.redb#Contract.Command"),
+
+			Digest:Digest.clone(),
+		};
+
+		assert!(!Restore_Stage_Section(Root, &Family, &Bytes));
+
+		let Unknown = Hosted::Stage::Cache::Output {
+			At:String::from("Target/Knowledge.redb#DerivedNoSuchKind"),
+
+			Digest:Digest.clone(),
+		};
+
+		assert!(!Restore_Stage_Section(Root, &Unknown, &Bytes));
+
+		assert!(Read_Stage_Section(Root, &Family).is_none());
+
+		// A fresh worktree root without a store is created and published on
+		// restore, then re-read to the same section digest.
+		let Fresh = Temp::Create("fresh");
+
+		assert!(Restore_Stage_Section(&Fresh.Root, &Output, &Bytes));
+
+		assert_eq!(
+			Section_Bytes(&Fresh.Root, At, None)
+				.expect("fresh selector")
+				.expect("fresh bytes"),
+			Bytes
+		);
+	}
+
+	#[test]
+	fn DecodeRefusesAmbiguousMultiShapeColumnsAndNonCanonicalText() {
+		// FeatureGraph declares Reactor with both Text and Flag shapes; its
+		// canonical text is ambiguous and must be refused rather than guessed.
+		let Row = Store::Derived::Row::Type {
+			Kind:Store::Derived::Kind::Enum::FeatureGraph,
+
+			Key:String::from("Node"),
+
+			Values:vec![Store::Derived::Column::Type {
+				Name:String::from("Reactor"),
+
+				Value:Store::Derived::Value::Enum::Text(String::from("true")),
+			}],
+
+			Provenance:String::from("test@1"),
+
+			Source_Digest:String::new(),
+		};
+
+		let Text = format!("{}\n", Encode_Derived_Row(&Row));
+
+		assert!(
+			Decode_Derived_Rows(
+				Store::Derived::Kind::Enum::FeatureGraph,
+				Text.as_bytes(),
+			)
+			.is_none()
+		);
+
+		// A value containing a tab splits into an undeclared column and fails
+		// the exact re-encode round-trip.
+		let Tabbed = Store::Derived::Row::Type {
+			Kind:Store::Derived::Kind::Enum::StateAuthority,
+
+			Key:String::from("Authority"),
+
+			Values:vec![Store::Derived::Column::Type {
+				Name:String::from("Authority"),
+
+				Value:Store::Derived::Value::Enum::Text(String::from(
+					"alpha\tNotAColumn=1",
+				)),
+			}],
+
+			Provenance:String::from("test@1"),
+
+			Source_Digest:String::new(),
+		};
+
+		let Text = format!("{}\n", Encode_Derived_Row(&Tabbed));
+
+		assert!(
+			Decode_Derived_Rows(
+				Store::Derived::Kind::Enum::StateAuthority,
+				Text.as_bytes(),
+			)
+			.is_none()
+		);
+
+		// Non-canonical text (wrong kind label, missing trailing newline) is
+		// refused too.
+		assert!(
+			Decode_Derived_Rows(
+				Store::Derived::Kind::Enum::StateAuthority,
+				b"Other\tAuthority\ttest@1\t\tAuthority=x\n",
+			)
+			.is_none()
+		);
+
+		assert!(
+			Decode_Derived_Rows(
+				Store::Derived::Kind::Enum::StateAuthority,
+				b"StateAuthority\tAuthority\ttest@1\t\tAuthority=x",
+			)
+			.is_none()
+		);
+	}
 }

@@ -59,7 +59,7 @@ fn Candidates(Root:&Path) -> Vec<PathBuf> {
 
 /// The Rest executable to run, when one exists.
 pub fn Binary(Root:&Path) -> Option<PathBuf> {
-	if let Some(Override) = std::env::var_os("LAND_REST_BIN") {
+	if let Some(Override) = Hosted::Environment::Read::OS("LAND_REST_BIN") {
 		let Path = PathBuf::from(Override);
 
 		if Path.is_file() {

@@ -115,7 +115,7 @@ fn Apply_Profile_Capability(
 		.get(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
 		.map(|Value| Flag(Value.as_str()))
 		.unwrap_or(false)
-		|| std::env::var(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
+		|| Hosted::Environment::Read::String(crate::Tools::TauriSurface::PROFILE_ACL_ENV)
 			.map(|Value| Flag(Value.as_str()))
 			.unwrap_or(false))
 	{
@@ -125,7 +125,7 @@ fn Apply_Profile_Capability(
 	let Profile = Environment
 		.get("LandBundleProfile")
 		.cloned()
-		.or_else(|| std::env::var("LandBundleProfile").ok())
+		.or_else(|| Hosted::Environment::Read::String("LandBundleProfile"))
 		.ok_or_else(|| {
 			format!(
 				"TauriConfigOverride: {} requires LandBundleProfile in the build environment",

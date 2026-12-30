@@ -583,7 +583,7 @@ fn Runtime_Rust(Core:&Core) -> String {
 
 	Out.push_str("\t\t/// Resolved capability value for the running build: the runtime `Tier<Name>` environment override first, then the selected profile snapshot, then the registry default. Unknown capability names return `None`.\n");
 
-	Out.push_str("\t\tpub fn Resolve(Name:&str) -> Option<String> {\n\t\t\tlet Row = Find(Name)?;\n\t\t\tlet Key = format!(\"Tier{}\", Row.Name);\n\t\t\tif let Ok(Value) = std::env::var(&Key) {\n\t\t\t\tif !Value.is_empty() {\n\t\t\t\t\treturn Some(Value);\n\t\t\t\t}\n\t\t\t}\n\t\t\tif let Some(Selected) = super::Profile::Selected() {\n\t\t\t\tif let Some(Found) = Value(Selected.Profile, Name) {\n\t\t\t\t\treturn Some(Found.to_string());\n\t\t\t\t}\n\t\t\t}\n\t\t\tSome(Row.Default.to_string())\n\t\t}\n\n");
+	Out.push_str("\t\tpub fn Resolve(Name:&str) -> Option<String> {\n\t\t\tlet Row = Find(Name)?;\n\t\t\tlet Key = format!(\"Tier{}\", Row.Name);\n\t\t\tif let Some(Value) = Hosted::Environment::Read::String(&Key) {\n\t\t\t\tif !Value.is_empty() {\n\t\t\t\t\treturn Some(Value);\n\t\t\t\t}\n\t\t\t}\n\t\t\tif let Some(Selected) = super::Profile::Selected() {\n\t\t\t\tif let Some(Found) = Value(Selected.Profile, Name) {\n\t\t\t\t\treturn Some(Found.to_string());\n\t\t\t\t}\n\t\t\t}\n\t\t\tSome(Row.Default.to_string())\n\t\t}\n\n");
 
 	Out.push_str("\t\t/// Whether the running build resolves the declared capability `Name` to `Value`; unknown capabilities return `false`.\n\t\tpub fn Is(Name:&str, Value:&str) -> bool {\n\t\t\tResolve(Name).as_deref() == Some(Value)\n\t\t}\n");
 
@@ -615,7 +615,7 @@ fn Runtime_Rust(Core:&Core) -> String {
 
 	Out.push_str("\t\tpub fn Select(Flavor:Option<&str>) -> Option<Selection> {\n\t\t\tif let Some(Found) = super::super::Current() {\n\t\t\t\treturn Some(Selection { Profile:Found, Source:\"environment\", Ambiguous:false });\n\t\t\t}\n\t\t\tlet Candidates:Vec<Common::Domain::FeatureAvailability::SelectProfile::Candidate<'static>> = super::super::PROFILES.iter().map(|Each| Common::Domain::FeatureAvailability::SelectProfile::Candidate { Name:Each.Name, Flavor:Each.Flavor, CargoFeatures:Each.CargoFeatures }).collect();\n\t\t\tlet Compiled = |Name:&str| super::Feature::Compiled(Name);\n\t\t\tmatch Common::Domain::FeatureAvailability::SelectProfile::Fn(&Candidates, &Compiled, Flavor) {\n\t\t\t\tSome(Found) => super::super::PROFILES.get(Found.Index).map(|Each| Selection { Profile:Each, Source:\"compiled-features\", Ambiguous:Found.Ambiguous }),\n\t\t\t\tNone => None,\n\t\t\t}\n\t\t}\n\n");
 
-	Out.push_str("\t\t/// Select the generated profile for the running build using the `ProductFlavor` environment override as the tie-breaking flavor hint.\n\t\tpub fn Selected() -> Option<Selection> {\n\t\t\tlet Flavor = std::env::var(\"ProductFlavor\").ok();\n\t\t\tSelect(Flavor.as_deref())\n\t\t}\n\n");
+	Out.push_str("\t\t/// Select the generated profile for the running build using the `ProductFlavor` environment override as the tie-breaking flavor hint.\n\t\tpub fn Selected() -> Option<Selection> {\n\t\t\tlet Flavor = Hosted::Environment::Read::String(\"ProductFlavor\");\n\t\t\tSelect(Flavor.as_deref())\n\t\t}\n\n");
 
 	Out.push_str("\t\t/// Base profile name of one snapshot.\n\t\tpub fn Base(Profile:&super::super::ProfileSnapshot) -> &'static str { Profile.Base }\n\n");
 
@@ -710,7 +710,7 @@ fn Runtime_Rust(Core:&Core) -> String {
 
 	Out.push_str("\t\t/// Whether `Value` is a flavor present in the generated snapshots.\n\t\tpub fn Known(Value:&str) -> bool { ALL.iter().any(|Each| *Each == Value) }\n\n");
 
-	Out.push_str("\t\t/// The running build's product flavor: the `ProductFlavor` environment override, else the selected profile's flavor.\n\t\tpub fn Current() -> Option<String> {\n\t\t\tmatch std::env::var(\"ProductFlavor\") {\n\t\t\t\tOk(Value) if !Value.is_empty() => Some(Value),\n\t\t\t\t_ => super::Profile::Selected().map(|Each| Each.Profile.Flavor.to_string()),\n\t\t\t}\n\t\t}\n");
+	Out.push_str("\t\t/// The running build's product flavor: the `ProductFlavor` environment override, else the selected profile's flavor.\n\t\tpub fn Current() -> Option<String> {\n\t\t\tmatch Hosted::Environment::Read::String(\"ProductFlavor\") {\n\t\t\t\tSome(Value) if !Value.is_empty() => Some(Value),\n\t\t\t\t_ => super::Profile::Selected().map(|Each| Each.Profile.Flavor.to_string()),\n\t\t\t}\n\t\t}\n");
 
 	Out.push_str("\t}\n\n");
 

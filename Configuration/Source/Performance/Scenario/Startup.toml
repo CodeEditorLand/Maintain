@@ -1,15 +1,17 @@
 # Performance benchmark: packaged startup latency.
 #
 # Launches the packaged Mountain app through the existing scenario runner and
-# records the `startup` step duration; extract it with:
+# records the `startup` launch step and the `sky-bridge-install` observe step
+# (the Sky webview bridge cleanup-hook install); extract them with:
 #   Maintain Performance --Sample startup.packaged=Target/performance/startup.json
+#   Maintain Performance --Sample startup.sky-bridge-install=Target/performance/startup.json
 #   Maintain Test --Scenario Element/Maintain/Configuration/Source/Performance/Scenario/Startup.toml --Scenario-Argument package_directory=<pkg> --Output Target/performance/startup.json
 
 Schema = "land.scenario-runner.scenario/1"
 ID = "performance-startup"
 Title = "Packaged startup latency benchmark"
 Adapter = "packaged-tauri-cdp"
-Description = "Launch the packaged Mountain app and measure the `startup` step duration for the `startup.packaged` relative budget."
+Description = "Launch the packaged Mountain app and measure the `startup` launch step and the `sky-bridge-install` observe step for the `startup.packaged` and `startup.sky-bridge-install` relative budgets."
 
 [Metadata]
 lane = "performance"
@@ -22,3 +24,10 @@ Area = "startup"
 Title = "Launch packaged Mountain and wait for DebugREPL and CDP readiness"
 Action = "packaged-launch"
 Arguments = { name = "packaged-mountain" }
+
+[[Steps]]
+ID = "sky-bridge-install"
+Area = "startup"
+Title = "Wait until the Sky webview bridge installs its cleanup hook"
+Action = "observe"
+Arguments = { observer = "sky-bridge", ready_when = "assertions", assertions = '[{"kind":"equal","path":"installed","expected":true}]', ready_timeout_ms = "20000", timeout_ms = "10000" }

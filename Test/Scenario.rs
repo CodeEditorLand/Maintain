@@ -368,7 +368,7 @@ fn Exposes_The_Observer_Catalog() {
 
 	let Identifiers = Observer::Identifiers();
 
-	assert_eq!(Identifiers.len(), 11);
+	assert_eq!(Identifiers.len(), 12);
 
 	for Name in Identifiers {
 		assert!(
@@ -388,6 +388,8 @@ fn Exposes_The_Observer_Catalog() {
 	assert!(Observer::Expression("session-scope").is_some());
 
 	assert!(Observer::Expression("effects").is_some());
+
+	assert!(Observer::Expression("sky-bridge").is_some());
 
 	assert!(Observer::Expression("unknown-observer").is_none());
 }

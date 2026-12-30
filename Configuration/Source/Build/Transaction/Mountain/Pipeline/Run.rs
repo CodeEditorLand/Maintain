@@ -16,7 +16,8 @@
 pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 	let mut Trace = Trace::Start();
 
-	if std::env::var("CARGO_FEATURE_SURFACE_GENERATED").is_ok() {
+	if Hosted::Environment::Read::String("CARGO_FEATURE_SURFACE_GENERATED").is_some()
+	{
 		println!(
 			"cargo:rerun-if-changed={}",
 			std::env::current_dir()?
@@ -136,7 +137,7 @@ pub(crate) fn Fn(IsDev:bool) -> Result<(), Box<dyn std::error::Error>> {
 		Directives.Watch_Env("PROFILE");
 
 		if !crate::Build::Resolution::Route::Output::Features::DevLog_Active()
-			&& std::env::var("PROFILE").as_deref() == Ok("debug")
+			&& Hosted::Environment::Read::String("PROFILE").as_deref() == Some("debug")
 		{
 			Directives.Cfg_Value("feature", "DevLog");
 		}
@@ -197,7 +198,7 @@ impl Trace {
 		let Start = Clock.Uptime();
 
 		Self {
-			Enabled:!std::env::var("LAND_REACTOR_BUILD").ok().is_some_and(
+			Enabled:!Hosted::Environment::Read::String("LAND_REACTOR_BUILD").is_some_and(
 				|Value| {
 					matches!(
 						Value.trim().to_ascii_lowercase().as_str(),

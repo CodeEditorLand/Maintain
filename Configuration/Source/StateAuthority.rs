@@ -27,6 +27,15 @@
 //!   SourceDigests). `Publish(Root)` derives and publishes them through
 //!   `Store::Derived::Publish::Fn` to `Target/Knowledge.redb`;
 //!   `Publish_To(StorePath, Output)` takes an explicit store path.
+//! - `Publish` is the `Maintain.StateAuthority` stage: the key is the
+//!   derivation input key, the generator version and the section configuration;
+//!   a current `Target/Knowledge.redb#DerivedStateAuthority` section hits with
+//!   `Ok(0)`. On a write-path miss the recorded section object is verified and
+//!   restored through `Provenance::Digest::Restore_StageSection` (decode,
+//!   replace the typed kind, re-read and re-verify the section digest) before
+//!   the body runs; a miss derives and publishes, then records the section
+//!   bytes through `Record_With`. Missing or corrupt objects, stale keys and a
+//!   disabled cache always miss and re-derive.
 //! - Generator: `cargo run -q -p Maintain -- StateAuthority`; gate: `cargo run
 //!   -q -p Maintain -- StateAuthority --Check`.
 //!
@@ -1522,12 +1531,18 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 			let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 			let Decision = match &Identity {
-				Some(Identity) => Hosted::Stage::Cache::Probe(
+				Some(Identity) => Hosted::Stage::Cache::Probe_Restore_With(
 					&Manager,
+					Root,
 					Identity,
 					|Outputs| {
 						::Generator::Provenance::Digest::Declared_Outputs_Current(
 							Root, Outputs,
+						)
+					},
+					|Output, Bytes| {
+						::Generator::Provenance::Digest::Restore_Stage_Section(
+							Root, Output, Bytes,
 						)
 					},
 				),
@@ -1592,8 +1607,16 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 						Outputs,
 					);
 
-					let _ = Hosted::Stage::Cache::Record(
-						&Manager, Root, Identity, &Marker,
+					let _ = Hosted::Stage::Cache::Record_With(
+						&Manager,
+						Root,
+						Identity,
+						&Marker,
+						|Output| {
+							::Generator::Provenance::Digest::Read_Stage_Section(
+								Root, Output,
+							)
+						},
 					);
 
 					Output_Digest = Some(Digest);
@@ -1790,6 +1813,163 @@ fn Check_Inner(Root:&std::path::Path) -> Result<(), String> {
 			.With_Findings(&Outcome.Findings),
 	)
 	.Into_Result()
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	struct Temp {
+		Root:std::path::PathBuf,
+	}
+
+	impl Temp {
+		fn Create(Label:&str) -> Self {
+			static NEXT:std::sync::atomic::AtomicUsize =
+				std::sync::atomic::AtomicUsize::new(0);
+
+			let Root = std::env::temp_dir().join(format!(
+				"land-state-authority-cache-{Label}-{}-{}",
+				std::process::id(),
+				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+			));
+
+			let _ = std::fs::remove_dir_all(&Root);
+
+			std::fs::create_dir_all(Root.join("Target"))
+				.expect("create temporary root");
+
+			Temp { Root }
+		}
+	}
+
+	impl Drop for Temp {
+		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+	}
+
+	fn Row() -> Store::Derived::Row::Type {
+		Store::Derived::Row::Type {
+			Kind:Store::Derived::Kind::Enum::StateAuthority,
+
+			Key:String::from("Authority"),
+
+			Values:vec![Store::Derived::Column::Type {
+				Name:String::from("Authority"),
+
+				Value:Store::Derived::Value::Enum::Text(String::from("Fixture")),
+			}],
+
+			Provenance:String::from("test@1"),
+
+			Source_Digest:String::new(),
+		}
+	}
+
+	#[test]
+	fn PublishRestoresSectionFromVerifiedObjectAndReDerivesOnCorruptObject() {
+		let Temp = Temp::Create("restore");
+
+		let Root = &Temp.Root;
+
+		let Store_Path =
+			Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+		Store::Lifecycle::Event::Write(&Store_Path, &[]).expect("create store");
+
+		Store::Derived::Replace::Fn(
+			&Store_Path,
+			Store::Derived::Kind::Enum::StateAuthority,
+			&[Row()],
+		)
+		.expect("seed rows");
+
+		let Input = Hosted::Derivation::Machine::New()
+			.Key_Of::<Domain>(&super::Input::New(Root))
+			.expect("input key");
+
+		let Identity = Hosted::Stage::Cache::Identity::New(
+			"maintain-state-authority",
+			"publish",
+			&format!("{}@{}@{}", Domain_ID, Version, Generator),
+		)
+		.With_Input(&Input.0)
+		.With_Configuration(
+			&::Generator::Provenance::Digest::Configuration_Digest(&[
+				("stage", "maintain-state-authority-publish"),
+				(
+					"section",
+					"Target/Knowledge.redb#DerivedStateAuthority",
+				),
+			]),
+		);
+
+		let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
+			Root,
+			&["Target/Knowledge.redb#DerivedStateAuthority"],
+		);
+
+		let Marker = Hosted::Stage::Cache::Marker::New(
+			"Maintain.StateAuthority",
+			&Identity,
+			&Hosted::Stage::Cache::Digest_Outputs(&Outputs),
+			Outputs,
+		);
+
+		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+		assert!(Hosted::Stage::Cache::Record_With(
+			&Manager,
+			Root,
+			&Identity,
+			&Marker,
+			|Output| {
+				::Generator::Provenance::Digest::Read_Stage_Section(
+					Root, Output,
+				)
+			},
+		));
+
+		let Object = Hosted::Stage::Cache::Object_Path(
+			&Manager,
+			&Marker.Outputs[0].Digest,
+		)
+		.expect("section object path");
+
+		assert!(Object.is_file());
+
+		// Clearing the section: Publish verifies and restores the recorded
+		// object, then reports the hit with Ok(0).
+		Store::Derived::Replace::Fn(
+			&Store_Path,
+			Store::Derived::Kind::Enum::StateAuthority,
+			&[],
+		)
+		.expect("clear rows");
+
+		assert_eq!(Publish(Root).expect("restored publish"), 0);
+
+		assert_eq!(
+			Store::Derived::Read::Fn(
+				&Store_Path,
+				Store::Derived::Kind::Enum::StateAuthority,
+			)
+			.expect("restored rows"),
+			vec![Row()]
+		);
+
+		// A corrupt object refuses the restore; the synthetic root then fails
+		// the derivation instead of reporting current.
+		std::fs::write(&Object, b"poisoned").expect("corrupt section object");
+
+		Store::Derived::Replace::Fn(
+			&Store_Path,
+			Store::Derived::Kind::Enum::StateAuthority,
+			&[],
+		)
+		.expect("clear rows again");
+
+		assert!(Publish(Root).is_err());
+	}
 }
 
 use ::Codegen::Generator::Services::Record::Manifest::Struct as ServicesManifest;

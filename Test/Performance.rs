@@ -17,6 +17,16 @@
 //!   refused.
 //! - `Extension_Host_Log_Extraction_Computes_Max_Activation`: the existing
 //!   segment parser yields the maximum activation latency from host start.
+//! - `Extension_Host_Log_Burst_Extraction_Computes_Star_Activation`: the
+//!   activation-event extractor yields the `*` startup burst latency and
+//!   refuses a log without `*` activations.
+//! - `OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads`: concatenated
+//!   OTLP trace payloads yield span durations and phase offsets for the
+//!   startup phase rows; missing spans, broken JSON and empty payloads are
+//!   refused.
+//! - `Startup_Phase_Rows_Pin_Generated_Telemetry_Names`: every OTLP span name
+//!   and lifecycle phase literal in the catalog matches the generated
+//!   `Common::Generated::TelemetrySchema` owner.
 //! - `Gate_Validates_Catalog_And_Fails_Only_On_Regression`: missing recorded
 //!   reports pass, malformed reports fail and recorded regressions fail.
 //! - `MUST` write only temporary directories, never `Target` or the repository.
@@ -300,6 +310,236 @@ fn Extension_Host_Log_Extraction_Computes_Max_Activation() {
 	assert_eq!(Values, vec![750]);
 
 	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn Extension_Host_Log_Burst_Extraction_Computes_Star_Activation() {
+	let Root = Temporary("burst");
+
+	let Path = Root.join("exthost.log");
+
+	let Text = concat!(
+		"2026-12-29 21:00:00.000 [info] Extension host with pid 1234 started\n",
+		"2026-12-29 21:00:00.250 [info] ExtensionService#_doActivateExtension vscode.git, startup: true, activationEvent: 'onStartupFinished'\n",
+		"2026-12-29 21:00:00.600 [info] ExtensionService#_doActivateExtension vscode.npm, startup: true, activationEvent: '*'\n",
+		"2026-12-29 21:00:00.900 [info] ExtensionService#_doActivateExtension vscode.typescript-language-features, startup: true, activationEvent: '*'\n"
+	);
+
+	Hosted::File::WriteAtomic::Fn(&Path, Text).expect("write log");
+
+	let Row = LibraryMaintain::Performance::Catalog::Find("activation.extension-host.burst")
+		.expect("burst benchmark");
+
+	let Values = LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
+		.expect("collect burst samples");
+
+	assert_eq!(Values, vec![900]);
+
+	let Without_Burst = Root.join("without-burst.log");
+
+	Hosted::File::WriteAtomic::Fn(
+		&Without_Burst,
+		concat!(
+			"2026-12-29 21:00:00.000 [info] Extension host with pid 1234 started\n",
+			"2026-12-29 21:00:00.250 [info] ExtensionService#_doActivateExtension vscode.git, startup: true, activationEvent: 'onStartupFinished'\n"
+		),
+	)
+	.expect("write log without burst");
+
+	assert!(LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Without_Burst)).is_err());
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
+	let Root = Temporary("otlp");
+
+	let Path = Root.join("otlp.json");
+
+	let Base:u64 = 1_700_000_000_000_000_000;
+
+	let Timestamp = |Offset_Millis:u64| (Base + Offset_Millis * 1_000_000).to_string();
+
+	let Phase = |Offset_Millis:u64, Phase_Name:&str, Transition:&str| {
+		serde_json::json!({
+			"name":Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
+			"startTimeUnixNano":Timestamp(Offset_Millis),
+			"endTimeUnixNano":Timestamp(Offset_Millis),
+			"attributes":[
+				{"key":Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,"value":{"stringValue":Phase_Name}},
+				{"key":Common::Generated::TelemetrySchema::OTelAttributes::LifecycleTransition,"value":{"stringValue":Transition}},
+			],
+		})
+	};
+
+	let Span = |Name:&str, Start_Millis:u64, End_Millis:u64| {
+		serde_json::json!({
+			"name":Name,
+			"startTimeUnixNano":Timestamp(Start_Millis),
+			"endTimeUnixNano":Timestamp(End_Millis),
+			"attributes":[],
+		})
+	};
+
+	let Session_Start = Common::Generated::TelemetrySchema::SessionStartName("mountain");
+
+	let Head = serde_json::json!({
+		"resourceSpans":[{
+			"resource":{"attributes":[]},
+			"scopeSpans":[{
+				"scope":{"name":"land.mountain"},
+				"spans":[
+					Phase(0, "boot", "process->boot"),
+					Span(&Session_Start, 120, 120),
+					Phase(300, "setup", "boot->setup"),
+					Span(Common::Generated::TelemetrySchema::Event::LifecycleConfigurationInitialize.ID(), 400, 650),
+					Span(Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan.ID(), 400, 900),
+					Span(Common::Generated::TelemetrySchema::Event::LifecycleVineStart.ID(), 950, 1000),
+				],
+			}],
+		}],
+	})
+	.to_string();
+
+	let Tail = serde_json::json!({
+		"resourceSpans":[{
+			"scopeSpans":[{
+				"spans":[
+					Span(Common::Generated::TelemetrySchema::Event::LifecycleAirStart.ID(), 1000, 1010),
+					Span(Common::Generated::TelemetrySchema::Event::LifecycleCocoonStart.ID(), 1020, 1200),
+					Span(Common::Generated::TelemetrySchema::Event::LifecyclePostSetupComplete.ID(), 300, 1250),
+				],
+			}],
+		}],
+	})
+	.to_string();
+
+	Hosted::File::WriteAtomic::Fn(&Path, &format!("{Head}\n{Tail}\n")).expect("write OTLP trace");
+
+	let Collect = |ID:&str| {
+		let Row = LibraryMaintain::Performance::Catalog::Find(ID).expect("benchmark row");
+
+		LibraryMaintain::Performance::Trace::Collect(&Root, Row, Some(&Path))
+	};
+
+	assert_eq!(Collect("startup.phase.prelude").expect("prelude"), vec![120]);
+
+	assert_eq!(Collect("startup.phase.setup").expect("setup"), vec![180]);
+
+	assert_eq!(Collect("startup.phase.configuration-initialize").expect("configuration"), vec![250]);
+
+	assert_eq!(Collect("startup.phase.extensions-scan.cache-hit").expect("cache hit scan"), vec![500]);
+
+	assert_eq!(Collect("startup.phase.extensions-scan.live").expect("live scan"), vec![500]);
+
+	assert_eq!(Collect("startup.phase.vine-start").expect("vine"), vec![50]);
+
+	assert_eq!(Collect("startup.phase.air-start").expect("air"), vec![10]);
+
+	assert_eq!(Collect("startup.phase.cocoon-start").expect("cocoon"), vec![180]);
+
+	assert_eq!(Collect("startup.phase.post-setup").expect("post-setup"), vec![950]);
+
+	let Cocoon_Row = LibraryMaintain::Performance::Catalog::Find("startup.phase.cocoon-start")
+		.expect("cocoon benchmark");
+
+	let Partial = Root.join("partial.json");
+
+	Hosted::File::WriteAtomic::Fn(&Partial, &Head).expect("write partial trace");
+
+	assert!(LibraryMaintain::Performance::Trace::Collect(&Root, Cocoon_Row, Some(&Partial)).is_err());
+
+	let Broken = Root.join("broken.json");
+
+	Hosted::File::WriteAtomic::Fn(&Broken, "{\"resourceSpans\":").expect("write broken trace");
+
+	assert!(LibraryMaintain::Performance::Trace::Collect(&Root, Cocoon_Row, Some(&Broken)).is_err());
+
+	let Empty = Root.join("empty.json");
+
+	Hosted::File::WriteAtomic::Fn(&Empty, "{\"resourceSpans\":[]}").expect("write empty trace");
+
+	assert!(LibraryMaintain::Performance::Trace::Collect(&Root, Cocoon_Row, Some(&Empty)).is_err());
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn Startup_Phase_Rows_Pin_Generated_Telemetry_Names() {
+	use LibraryMaintain::Performance::Catalog;
+	use LibraryMaintain::Performance::Model::{Extract, OTLP_Point};
+
+	let Span_Event = |ID:&str| match Catalog::Find(ID).expect("row").Extract {
+		Extract::OTLP_Span { Event } => Event,
+
+		_ => panic!("{ID} must extract an OTLP span"),
+	};
+
+	assert_eq!(
+		Span_Event("startup.phase.configuration-initialize"),
+		Common::Generated::TelemetrySchema::Event::LifecycleConfigurationInitialize
+	);
+
+	assert_eq!(
+		Span_Event("startup.phase.extensions-scan.cache-hit"),
+		Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan
+	);
+
+	assert_eq!(
+		Span_Event("startup.phase.extensions-scan.live"),
+		Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan
+	);
+
+	assert_eq!(
+		Span_Event("startup.phase.vine-start"),
+		Common::Generated::TelemetrySchema::Event::LifecycleVineStart
+	);
+
+	assert_eq!(
+		Span_Event("startup.phase.air-start"),
+		Common::Generated::TelemetrySchema::Event::LifecycleAirStart
+	);
+
+	assert_eq!(
+		Span_Event("startup.phase.cocoon-start"),
+		Common::Generated::TelemetrySchema::Event::LifecycleCocoonStart
+	);
+
+	assert_eq!(
+		Span_Event("startup.phase.post-setup"),
+		Common::Generated::TelemetrySchema::Event::LifecyclePostSetupComplete
+	);
+
+	assert_eq!(
+		Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
+		"mountain:lifecycle:phase"
+	);
+
+	let Session_Start = Common::Generated::TelemetrySchema::SessionStartName("mountain");
+
+	let Offset = |ID:&str| match Catalog::Find(ID).expect("row").Extract {
+		Extract::OTLP_Offset { From, To } => (From, To),
+
+		_ => panic!("{ID} must extract an OTLP offset"),
+	};
+
+	let Prelude = Offset("startup.phase.prelude");
+
+	assert_eq!(Prelude.0, OTLP_Point::Lifecycle_Phase("boot"));
+
+	assert_eq!(Prelude.1, OTLP_Point::Session_Start);
+
+	let Setup = Offset("startup.phase.setup");
+
+	assert_eq!(Setup.0, OTLP_Point::Session_Start);
+
+	assert_eq!(Setup.1, OTLP_Point::Lifecycle_Phase("setup"));
+
+	assert_eq!(
+		OTLP_Point::Session_Start.Label(),
+		Session_Start
+	);
 }
 
 #[test]
