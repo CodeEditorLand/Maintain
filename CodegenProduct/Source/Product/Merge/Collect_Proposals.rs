@@ -312,7 +312,8 @@ mod Tests {
 	/// Every shipped built-in that declares `enabledApiProposals` is granted
 	/// exactly those proposals: git can use `workspaceFolderLocations`, npm
 	/// can use `terminalQuickFixProvider`, and the restored notebook and
-	/// authentication built-ins keep their declared proposals.
+	/// authentication built-ins (github and microsoft) keep their declared
+	/// proposals.
 	#[test]
 	fn grants_declared_proposals_for_shipped_builtins() {
 		let Grants = Collect(&land_root()).expect("collect proposals");
@@ -362,6 +363,18 @@ mod Tests {
 				"shareProvider"
 			])),
 			"the restored github built-in must keep every proposal it declares"
+		);
+
+		assert_eq!(
+			Map.get("vscode.microsoft-authentication"),
+			Some(&json!([
+				"authIssuers",
+				"authSessionExpiration",
+				"authenticationChallenges",
+				"nativeWindowHandle"
+			])),
+			"the restored Microsoft authentication built-in must grant every \
+			 proposal it declares"
 		);
 	}
 
@@ -476,7 +489,7 @@ mod Tests {
 
 		for Excluded in [
 			"github.copilot-chat",
-			"vscode.microsoft-authentication",
+			"vscode.tunnel-forwarding",
 			"vscode.vscode-api-tests",
 		] {
 			assert!(

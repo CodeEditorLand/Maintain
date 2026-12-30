@@ -11,7 +11,10 @@
 //!   tier-feature mapping, conformance hooks and capability references (unknown
 //!   capabilities or values are rejected).
 //! - `Check(Root)`: derive the core and return every failing invariant as a
-//!   problem string (used by the `FeatureCoreCheck` gate row).
+//!   problem string, then append the `Tier_Agreement(Root)` findings for the
+//!   Mountain tier resolver, the `MountainIPCInvoke` tier gates and the
+//!   Hosted environment-registry Tier rows (used by the `FeatureCoreCheck`
+//!   gate row).
 //! - `MUST` collect every finding before returning; nothing is short-circuited.
 //!
 //! ## Limits
@@ -29,6 +32,7 @@ use ::FeatureCore::{
 		InvariantRow,
 		Policy,
 		Strategy,
+		TierGate,
 	},
 	Registry,
 };
@@ -521,6 +525,75 @@ pub fn Fn(
 		),
 	));
 
+	// 6b. Capability strategy and tier default agree: a capability routed to
+	//     Mountain by default is Rust-native at the host boundary, a capability
+	//     routed to Node by default is the upstream TypeScript shim (or another
+	//     non-native strategy); a NodeDeferred default or any exception needs an
+	//     explicit typed TierRationale. TierGate and the MountainIPCInvoke gate
+	//     agreement are checked by Tier_Agreement(Root).
+	let mut Problems:Vec<String> = Vec::new();
+
+	let mut Mountain_Native:usize = 0;
+
+	let mut Node_Upstream:usize = 0;
+
+	let mut Rationales:usize = 0;
+
+	for Row in Capabilities {
+		if !Row.TierRationale.trim().is_empty() {
+			Rationales += 1;
+		}
+
+		match Row.Default {
+			"Mountain" => {
+				if Row.Strategy.Is_Native() {
+					Mountain_Native += 1;
+				} else if Row.TierRationale.trim().is_empty() {
+					Problems.push(format!(
+						"{}: default Mountain requires a Rust-native strategy (found {}) or an explicit TierRationale",
+
+						Row.Name,
+						Row.Strategy.Key()
+					));
+				}
+			},
+
+			"Node" => {
+				if !Row.Strategy.Is_Native() {
+					Node_Upstream += 1;
+				} else if Row.TierRationale.trim().is_empty() {
+					Problems.push(format!(
+						"{}: default Node requires a non-native strategy (found {}) or an explicit TierRationale",
+
+						Row.Name,
+						Row.Strategy.Key()
+					));
+				}
+			},
+
+			"NodeDeferred" => {
+				if Row.TierRationale.trim().is_empty() {
+					Problems.push(format!(
+						"{}: NodeDeferred default requires an explicit TierRationale",
+						Row.Name
+					));
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	Invariants.push(Checked(
+		"capability-strategy-tier-alignment",
+
+		Problems,
+
+		format!(
+			"{Mountain_Native} Mountain-default capabilities are Rust-native at the host boundary, {Node_Upstream} Node-default capabilities use the upstream TypeScript shim, and {Rationales} row(s) carry an explicit tier rationale"
+		),
+	));
+
 	// 7. Every generated profile is covered: base and `-reactor` variation for
 	//    every base, and every snapshot resolves every registry row.
 	let mut Problems:Vec<String> = Vec::new();
@@ -886,18 +959,257 @@ pub fn Fn(
 	(Invariants, Gaps)
 }
 
-/// Derive the core and return every failing invariant as a problem string.
+/// Mountain IPC dispatcher relative to the Land root; its
+/// `TierRoutesToNode` calls are the tier gates checked against
+/// `TierGate::Routed`.
+pub const Tier_Routing_Source:&str =
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs";
+
+/// Tier resolver relative to the Land root; it must derive the fallback from
+/// the generated FeatureCore capability default.
+pub const Tier_Resolver_Source:&str =
+	"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tier/Routing/ResolveRouteTier.rs";
+
+/// Hosted environment registry relative to the Land root; its `tier!` rows
+/// carry a default copy that must agree with the capability default.
+pub const Tier_Environment_Registry_Source:&str =
+	"Substrate/Hosted/Source/Environment/Registry.rs";
+
+/// Extract the capability names gated by `TierRoutesToNode("Tier<Name>")`
+/// calls. Comment lines are skipped; a non-literal gate call is rejected.
+/// A capability may be gated at several call sites (fast paths and the Echo
+/// dispatcher); the agreement check deduplicates the names.
+pub fn Gated_Capabilities(Source:&str) -> Result<Vec<&str>, String> {
+	let mut Out:Vec<&str> = Vec::new();
+
+	for Line in Source.lines() {
+		let Trimmed = Line.trim();
+
+		if Trimmed.starts_with("//") {
+			continue;
+		}
+
+		let Some(At) = Trimmed.find("TierRoutesToNode(") else {
+			continue;
+		};
+
+		let Rest = Trimmed[At + "TierRoutesToNode(".len()..].trim_start();
+
+		let Some(Quoted) = Rest.strip_prefix('"') else {
+			return Err(format!(
+				"TierRoutesToNode gate must pass a literal \"Tier<Capability>\" key: {Trimmed}"
+			));
+		};
+
+		let Some(End) = Quoted.find('"') else {
+			return Err(format!(
+				"TierRoutesToNode gate has an unterminated key literal: {Trimmed}"
+			));
+		};
+
+		let Key = &Quoted[..End];
+
+		let Some(Name) = Key.strip_prefix("Tier") else {
+			return Err(format!(
+				"TierRoutesToNode gate key `{Key}` is not a Tier<Capability> key"
+			));
+		};
+
+		Out.push(Name);
+	}
+
+	Ok(Out)
+}
+
+/// Extract the `tier!("Tier<Name>" | ReadTierName | "<Default>" | ...)` rows
+/// of the Hosted environment registry.
+pub fn Tier_Environment_Defaults(Source:&str) -> Vec<(String, String)> {
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	let mut Rest = Source;
+
+	while let Some(At) = Rest.find("tier!(") {
+		let Body = &Rest[At + "tier!(".len()..];
+
+		let Some(End) = Body.find(')') else {
+			break;
+		};
+
+		let Invocation = &Body[..End];
+
+		let Quoted:Vec<&str> = Invocation
+			.split('"')
+			.enumerate()
+			.filter_map(|(Index, Part)| (Index % 2 == 1).then_some(Part))
+			.collect();
+
+		if Quoted.len() >= 2 {
+			let Key = Quoted[0];
+
+			let Default = Quoted[1];
+
+			if let Some(Name) = Key.strip_prefix("Tier") {
+				Out.push((Name.to_string(), Default.to_string()));
+			}
+		}
+
+		Rest = &Body[End + 1..];
+	}
+
+	Out
+}
+
+/// Check the tier gate, Hosted environment default and resolver agreement
+/// against the capability rows. Pure over its inputs for unit tests.
+pub fn Tier_Agreement_Problems(
+	Capabilities:&[CapabilityRow],
+
+	Gated:&[&str],
+
+	Environment_Defaults:&[(String, String)],
+
+	Resolver:&str,
+) -> Vec<String> {
+	let mut Problems:Vec<String> = Vec::new();
+
+	let Routed:BBTreeSet<&str> = Capabilities
+		.iter()
+		.filter(|Each| Each.TierGate == TierGate::Routed)
+		.map(|Each| Each.Name)
+		.collect();
+
+	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
+
+	for Name in Gated {
+		if !Seen.insert(*Name) {
+			continue;
+		}
+
+		match Capabilities.iter().find(|Each| Each.Name == *Name) {
+			Some(Row) => {
+				if Row.TierGate != TierGate::Routed {
+					Problems.push(format!(
+						"tier gate names capability `{Name}` whose TierGate is {}",
+
+						Row.TierGate.Key()
+					));
+				}
+
+				if !Row.Values.contains(&"Node") {
+					Problems.push(format!(
+						"tier gate for `{Name}` routes to Node but Node is not an allowed value"
+					));
+				}
+			},
+
+			None => Problems.push(format!(
+				"tier gate names unknown capability `{Name}`"
+			)),
+		}
+	}
+
+	for Name in &Routed {
+		if !Seen.contains(*Name) {
+			Problems.push(format!(
+				"capability `{Name}` is TierGate::Routed but MountainIPCInvoke has no TierRoutesToNode(\"Tier{Name}\") gate"
+			));
+		}
+	}
+
+	for (Name, Default) in Environment_Defaults {
+		match Capabilities.iter().find(|Each| Each.Name == Name.as_str()) {
+			Some(Row) => {
+				if Row.Default != Default.as_str() {
+					Problems.push(format!(
+						"Hosted environment registry Tier{Name} default `{Default}` differs from FeatureCore default `{}`",
+
+						Row.Default
+					));
+				}
+			},
+
+			None => {},
+		}
+	}
+
+	for Row in Capabilities {
+		if !Environment_Defaults
+			.iter()
+			.any(|(Name, _)| Name.as_str() == Row.Name)
+		{
+			Problems.push(format!(
+				"Hosted environment registry has no Tier{} row for capability `{}`",
+				Row.Name, Row.Name
+			));
+		}
+	}
+
+	if Resolver.contains("BakedConst") || Resolver.contains("option_env!") {
+		Problems.push(String::from(
+			"ResolveRouteTier must derive its fallback from Generated_FeatureCore::Runtime::Capability::Default, not a hand-authored BakedConst/option_env! baseline",
+		));
+	}
+
+	if !Resolver.contains("Runtime::Capability::Default") {
+		Problems.push(String::from(
+			"ResolveRouteTier does not read Generated_FeatureCore::Runtime::Capability::Default",
+		));
+	}
+
+	Problems
+}
+
+/// Read the Mountain tier routing/resolver and Hosted environment registry
+/// sources and return every disagreement with the capability rows.
 ///
 /// # Errors
 ///
-/// Returns a message when the core cannot be derived.
+/// Returns a message naming the source when it cannot be read or a gate call
+/// is not a literal `Tier<Capability>` key.
+pub fn Tier_Agreement(Root:&std::path::Path) -> Result<Vec<String>, String> {
+	let Read = |Relative:&str| -> Result<String, String> {
+		Hosted::Scan::File::Text(&Root.join(Relative))
+			.map_err(|Cause| format!("{Relative}: {Cause}"))
+	};
+
+	let Routing = Read(Tier_Routing_Source)?;
+
+	let Resolver = Read(Tier_Resolver_Source)?;
+
+	let Environment = Read(Tier_Environment_Registry_Source)?;
+
+	let Gated = Gated_Capabilities(&Routing)?;
+
+	let Environment_Defaults = Tier_Environment_Defaults(&Environment);
+
+	Ok(Tier_Agreement_Problems(
+		Registry::Capabilities(),
+		&Gated,
+		&Environment_Defaults,
+		&Resolver,
+	))
+}
+
+/// Derive the core and return every failing invariant as a problem string,
+/// followed by the tier gate/resolver/environment agreement findings.
+///
+/// # Errors
+///
+/// Returns a message when the core cannot be derived or a tier source cannot
+/// be read.
 pub fn Check(Root:&std::path::Path) -> Result<Vec<String>, String> {
 	let Core = super::Derive::Fn(Root)?;
 
-	Ok(Core
+	let mut Problems:Vec<String> = Core
 		.Invariants
 		.iter()
 		.filter(|Each| !Each.Ok)
 		.map(|Each| format!("{}: {}", Each.ID, Each.Detail))
-		.collect())
+		.collect();
+
+	for Each in Tier_Agreement(Root)? {
+		Problems.push(format!("capability-tier-gate: {Each}"));
+	}
+
+	Ok(Problems)
 }

@@ -696,3 +696,36 @@ fn dce_plan_rejects_tampered_rows() {
 
 	assert!(DCE::Plan::Validate(&Reordered).is_err());
 }
+
+#[test]
+fn documentation_matches_the_generated_contract() {
+	let Module_Text = include_str!("../ContributionGraph.rs");
+
+	assert!(Module_Text.contains("Generator::Fact::Read::Fn"));
+
+	assert!(!Module_Text.contains("Build::Contract::Fact::Read::Fn"));
+
+	assert!(Module_Text.contains("Derived::ContributionGraphReport"));
+
+	let Leaf_Text = include_str!("../../../ContributionGraph/Source/Facts.rs");
+
+	assert!(Leaf_Text.contains("Generator::Fact::Read::Fn"));
+
+	assert!(!Leaf_Text.contains("Build::Contract::Fact::Read::Fn"));
+
+	let Generated_Text = include_str!("Generated.rs");
+
+	assert!(
+		Generated_Text.contains("`DIGEST`, `COUNTS` and `Counts` type")
+	);
+
+	assert!(
+		!Generated_Text.contains("row tables, ID constants and gate functions")
+	);
+
+	let Render_Text = include_str!("Render.rs");
+
+	assert!(Render_Text.contains("five write-if-changed artifacts"));
+
+	assert!(!Render_Text.contains("six write-if-changed artifacts"));
+}

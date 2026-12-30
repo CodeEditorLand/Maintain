@@ -1524,7 +1524,7 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 	let Fp = <FactKeys::Domain as DerivationDomain>::Fingerprint(&Input)
 		.expect("fact-keys fingerprint");
 
-	let Protocol = Store::Upstream::VSCodeProtocol::Canonical_Text(
+	let Protocol = ::Store::Upstream::VSCodeProtocol::Canonical_Text(
 		&Root.join("Target").join("Knowledge.redb"),
 	)
 	.expect("protocol fact");

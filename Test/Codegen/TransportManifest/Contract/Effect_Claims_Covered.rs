@@ -11,10 +11,15 @@ fn Fn() {
 
 	let Claims = Relay::Source::Claims::Fn(&Text, Path).expect("effect claims");
 
+	let Unique:BBTreeSet<String> = Claims
+		.iter()
+		.map(|Claim| format!("{}/{}/{}", Claim.Domain, Claim.Pattern, Claim.Kind))
+		.collect();
+
 	assert_eq!(
+		Unique.len(),
 		Claims.len(),
-		Policy::Pin::EffectClaimCount::Const,
-		"effect claims"
+		"EffectClaims rows are unique"
 	);
 
 	let Names = Project::Claim::ClaimNames::Fn(&Model.Entries, &Model.Channels);

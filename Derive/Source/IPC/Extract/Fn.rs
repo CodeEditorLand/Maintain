@@ -29,7 +29,6 @@ pub fn Fn(Request:&Request<'_>) -> Result<Operation, Vec<String>> {
 }
 
 use crate::{
-	Editor::Parse,
 	IPC::{
 		Extract::{
 			Constant::Fn as Constant,
@@ -45,3 +44,5 @@ use crate::{
 		},
 	},
 };
+
+use ::DeriveEditor::Editor::Parse;

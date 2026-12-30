@@ -306,7 +306,6 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 
 #[test]
 fn Evaluates_Typed_Assertion_Rules() {
-	use bbtree::unsync::BBTreeMap;
 	use ::Scenario::Assertion;
 
 	let Actual = serde_json::json!({
@@ -1818,3 +1817,5 @@ fn Resolves_Versioned_Prettier_Manifest() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use bbtree::unsync::BBTreeMap;

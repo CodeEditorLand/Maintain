@@ -62,6 +62,53 @@ const fn Build_MIME_Rows() -> [MIMERow; __LAND_TEMPLATE_MIME_COUNT__] {
 /// Extension rows in canonical `Hosted::MIME` order.
 pub const MIME_ROWS:&[MIMERow] = &Build_MIME_Rows();
 
+/// Theme row columns: STRINGS indices of ExtensionID, Publisher, Name, Directory, Kind, ID, Label, RawLabel, Path and UITheme.
+const THEME_COLUMNS:&[(u16, u16, u16, u16, u16, u16, u16, u16, u16, u16)] = &[
+__LAND_TEMPLATE_THEME_COLUMNS__];
+
+/// One built-in theme contribution with its resolved label.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ThemeRow {
+	pub ExtensionID:&'static str,
+	pub Publisher:&'static str,
+	pub Name:&'static str,
+	pub Directory:&'static str,
+	pub Kind:&'static str,
+	pub ID:&'static str,
+	pub Label:&'static str,
+	pub RawLabel:&'static str,
+	pub Path:&'static str,
+	pub UITheme:&'static str,
+}
+
+const fn Build_Theme_Rows() -> [ThemeRow; __LAND_TEMPLATE_THEME_COUNT__] {
+	let mut Rows = [ThemeRow { ExtensionID:"", Publisher:"", Name:"", Directory:"", Kind:"", ID:"", Label:"", RawLabel:"", Path:"", UITheme:"" }; __LAND_TEMPLATE_THEME_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < THEME_COLUMNS.len() {
+		Rows[Index] = ThemeRow {
+			ExtensionID:STRINGS[THEME_COLUMNS[Index].0 as usize],
+			Publisher:STRINGS[THEME_COLUMNS[Index].1 as usize],
+			Name:STRINGS[THEME_COLUMNS[Index].2 as usize],
+			Directory:STRINGS[THEME_COLUMNS[Index].3 as usize],
+			Kind:STRINGS[THEME_COLUMNS[Index].4 as usize],
+			ID:STRINGS[THEME_COLUMNS[Index].5 as usize],
+			Label:STRINGS[THEME_COLUMNS[Index].6 as usize],
+			RawLabel:STRINGS[THEME_COLUMNS[Index].7 as usize],
+			Path:STRINGS[THEME_COLUMNS[Index].8 as usize],
+			UITheme:STRINGS[THEME_COLUMNS[Index].9 as usize],
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
+/// Built-in theme contributions in extension-id and manifest order.
+pub const THEME_ROWS:&[ThemeRow] = &Build_Theme_Rows();
+
 /// Icon variant row columns: STRINGS indices of Key, Label, Source, Accent, MarkFill, MarkOpacity, CodeIcon, TitlebarDark and TitlebarLight.
 const ICON_COLUMNS:&[(u16, u16, u16, u16, u16, u16, u16, u16, u16)] = &[
 __LAND_TEMPLATE_ICON_COLUMNS__];

@@ -1500,7 +1500,7 @@ impl DerivationDomain for Domain {
 
 fn Problems_Without(Output:&Output, Prefixes:&[&str]) -> bool {
 	Output.Problems.iter().all(|Problem| {
-		!Prefixes.iter().any(|Prefix| Problem.starts_with(Prefix))
+		!Prefixes.iter().any(|Prefix| Problem.starts_with(*Prefix))
 	})
 }
 

@@ -1605,6 +1605,22 @@ pub fn Stamp(
 		.With_Policy("CheckedIn"),
 	);
 
+	Outputs.push(
+		DigestRow::From_Text(
+			Contract::ServicePlanModule,
+			&super::ServicePlan::Render_Rust(Core),
+		)
+		.With_Policy("CheckedIn"),
+	);
+
+	Outputs.push(
+		DigestRow::From_Text(
+			Contract::ServicePlanTypeScriptModule,
+			&super::ServicePlan::Render_TS(Core),
+		)
+		.With_Policy("CheckedIn"),
+	);
+
 	Certificate.Outputs = Outputs;
 
 	Certificate.Invariants = Core

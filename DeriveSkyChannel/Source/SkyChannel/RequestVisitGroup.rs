@@ -58,5 +58,7 @@ pub fn Fn(
 	false
 }
 
-use crate::{Channel::Project::Event, SkyChannel::Project::Emit};
+use crate::SkyChannel::Project::Emit;
+
+use ::DeriveChannel::Channel::Project::Event;
 use super::RequestCollector::Struct::Struct as RequestCollector;

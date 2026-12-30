@@ -3,10 +3,9 @@
 //! ## Contract
 //!
 //! - Every file that differs from a fork's pristine `Current` branch (tracked
-//!   diff plus untracked files) is listed in
-//!   `Element/Maintain/Configuration/Data/TauriPatchBoundary.json` (`patched`
-//!   or `pending`); every `patched` entry still differs; pending files that
-//!   became present are reported as a warning.
+//!   diff plus untracked files) is listed in the typed `FORKS` registry below
+//!   (`Patched` or `Pending`); every `Patched` entry still differs; pending
+//!   files that became present are reported as a warning.
 //! - Land markers (`Land patch boundary`, `// Land:`, `__LAND_*`) appear only
 //!   in files that differ from upstream.
 //! - The extracted helper modules exist, are declared and are the only place
@@ -33,9 +32,140 @@ use bbtree::unsync::BBTreeSet;
 
 use crate::Tools::TauriSurface;
 
-/// The patch-boundary registry path.
-pub const REGISTRY:&str =
-	"Element/Maintain/Configuration/Data/TauriPatchBoundary.json";
+/// Pattern of the Land markers that may appear only inside registered patch
+/// files.
+pub const MARKER_PATTERN:&str =
+	"Land patch boundary|__LAND_|// Land:|//! Land:|/// Land:|Land rewrite|Land change";
+
+/// One vendored fork's authored patch registry row.
+pub struct Fork {
+	/// Repository-relative fork path.
+	pub Path:&'static str,
+
+	/// Upstream branch the fork's pristine files live on.
+	pub Upstream_Branch:&'static str,
+
+	/// Files that differ from upstream and are registered as patched.
+	pub Patched:&'static [&'static str],
+
+	/// Pending patch files not yet folded into `Patched`.
+	pub Pending:&'static [&'static str],
+}
+
+/// Authored registry of every upstream file the vendored Tauri/Tao/Wry/plugin
+/// forks are allowed to touch. Update this table in the same change that adds
+/// or removes a Land patch; do not widen it silently.
+pub const FORKS:&[Fork] = &[
+	Fork {
+		Path:"Dependency/Tauri/Dependency/Tauri",
+
+		Upstream_Branch:"Current",
+
+		Patched:&[
+			"crates/tauri-build/src/lib.rs",
+			"crates/tauri-plugin/Cargo.toml",
+			"crates/tauri-plugin/src/build/mod.rs",
+			"crates/tauri-runtime-wry/Cargo.toml",
+			"crates/tauri-runtime-wry/src/lib.rs",
+			"crates/tauri-runtime/Cargo.toml",
+			"crates/tauri-runtime/src/lib.rs",
+			"crates/tauri-runtime/src/webview.rs",
+			"crates/tauri-utils/build.rs",
+			"crates/tauri-utils/src/config.rs",
+			"crates/tauri-utils/src/diagnostics.rs",
+			"crates/tauri-utils/src/lib.rs",
+			"crates/tauri/Cargo.toml",
+			"crates/tauri/build.rs",
+			"crates/tauri/scripts/core.js",
+			"crates/tauri/scripts/ipc-protocol.js",
+			"crates/tauri/src/app.rs",
+			"crates/tauri/src/image/mod.rs",
+			"crates/tauri/src/ipc/authority.rs",
+			"crates/tauri/src/ipc/mod.rs",
+			"crates/tauri/src/ipc/protocol.rs",
+			"crates/tauri/src/ipc/protocol/preflight.rs",
+			"crates/tauri/src/lib.rs",
+			"crates/tauri/src/manager/mod.rs",
+			"crates/tauri/src/manager/webview.rs",
+			"crates/tauri/src/plugin/mobile.rs",
+			"crates/tauri/src/test/mock_runtime.rs",
+			"crates/tauri/src/webview/mod.rs",
+			"crates/tauri/src/webview/webview_window.rs",
+		],
+
+		Pending:&[],
+	},
+	Fork {
+		Path:"Dependency/Tauri/Dependency/Wry",
+
+		Upstream_Branch:"Current",
+
+		Patched:&[
+			"Cargo.toml",
+			"src/android/binding.rs",
+			"src/android/main_pipe.rs",
+			"src/android/mod.rs",
+			"src/lib.rs",
+			"src/util.rs",
+			"src/web_context.rs",
+			"src/webview2/mod.rs",
+			"src/webview2/policy.rs",
+			"src/wkwebview/class/wry_navigation_delegate.rs",
+			"src/wkwebview/download.rs",
+		],
+
+		Pending:&[],
+	},
+	Fork {
+		Path:"Dependency/Tauri/Dependency/Tao",
+
+		Upstream_Branch:"Current",
+
+		Patched:&[
+			"Cargo.toml",
+			"src/platform_impl/android/mod.rs",
+			"src/platform_impl/android/ndk_glue.rs",
+			"src/platform_impl/windows/event_loop.rs",
+			"tao-macros/examples/android_fn.rs",
+			"tao-macros/src/lib.rs",
+		],
+
+		Pending:&[],
+	},
+	Fork {
+		Path:"Dependency/Tauri/Dependency/PluginsWorkspace",
+
+		Upstream_Branch:"Current",
+
+		Patched:&[
+			"Cargo.toml",
+			"plugins/localhost/src/lib.rs",
+			"plugins/localhost/src/pool.rs",
+			"plugins/log/src/best_effort.rs",
+			"plugins/log/src/lib.rs",
+		],
+
+		Pending:&[],
+	},
+	Fork {
+		Path:"Dependency/Tauri/Dependency/Muda",
+
+		Upstream_Branch:"Current",
+
+		Patched:&[],
+
+		Pending:&[],
+	},
+	Fork {
+		Path:"Dependency/Tauri/Dependency/TrayIcon",
+
+		Upstream_Branch:"Current",
+
+		Patched:&[],
+
+		Pending:&[],
+	},
+];
 
 /// The vendored Tauri crates root.
 const TAURI_CRATES:&str = "Dependency/Tauri/Dependency/Tauri/crates";
@@ -66,20 +196,6 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 	let Exists = |Relative:&str| -> bool { Root.join(Relative).exists() };
 
 	// ---- 1. Patch-boundary registry ----
-	let RegistryText = Hosted::Scan::File::Text(&Root.join(REGISTRY))
-		.map(|Text| Text.to_string())
-		.unwrap_or_default();
-
-	let Registry:serde_json::Value =
-		serde_json::from_str(&RegistryText).unwrap_or(serde_json::Value::Null);
-
-	if Registry.is_null() {
-		Report.Error(
-			"patch boundary registry readable",
-			&format!("{REGISTRY}: missing or invalid JSON"),
-		);
-	}
-
 	let GitAvailable = Git(Root, ".", &["--version"]).is_some();
 
 	if !GitAvailable {
@@ -89,166 +205,139 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		);
 	}
 
-	let MarkerPattern = Hosted::JSON::Field::Str::Fn(&Registry, "markerPattern").unwrap_or("");
+	let MarkerPattern = MARKER_PATTERN;
 
-	if let Some(Forks) = Registry.get("forks").and_then(|Each| Each.as_object())
-	{
-		for (Fork, Spec) in Forks {
-			let Patched = Spec
-				.get("patched")
-				.and_then(|Each| Each.as_array())
-				.map(|Items| {
-					Items
-						.iter()
-						.filter_map(|Each| Each.as_str().map(String::from))
-						.collect::<BBTreeSet<_>>()
-				})
-				.unwrap_or_default();
+	for Entry in FORKS {
+		let Fork = Entry.Path;
 
-			let mut Pending:BBTreeSet<String> = BBTreeSet::new();
+		let Patched:BBTreeSet<String> =
+			Entry.Patched.iter().map(|Each| (*Each).to_string()).collect();
 
-			if let Some(PendingMap) =
-				Spec.get("pending").and_then(|Each| Each.as_object())
-			{
-				for Values in PendingMap.values() {
-					if let Some(Items) = Values.as_array() {
-						for Item in Items {
-							if let Some(Text) = Item.as_str() {
-								Pending.insert(Text.to_string());
-							}
-						}
-					}
-				}
-			}
+		let Pending:BBTreeSet<String> =
+			Entry.Pending.iter().map(|Each| (*Each).to_string()).collect();
 
-			if !GitAvailable {
-				continue;
-			}
+		if !GitAvailable {
+			continue;
+		}
 
-			let UpstreamBranch = Hosted::JSON::Field::Str::Fn(Spec, "upstreamBranch").unwrap_or("");
+		let UpstreamBranch = Entry.Upstream_Branch;
 
-			let Some(Diff) =
-				Git(Root, Fork, &["diff", "--name-only", UpstreamBranch])
-			else {
-				Report.Warn(
-					&format!(
-						"{Fork}: upstream branch '{UpstreamBranch}' is not present; skipped boundary diff."
-					),
+		let Some(Diff) = Git(Root, Fork, &["diff", "--name-only", UpstreamBranch])
+		else {
+			Report.Warn(
+				&format!(
+					"{Fork}: upstream branch '{UpstreamBranch}' is not present; skipped boundary diff."
+				),
 
-					"",
-				);
+				"",
+			);
 
-				continue;
-			};
+			continue;
+		};
 
-			let Status = Git(
-				Root,
-				Fork,
-				&["status", "--porcelain", "--untracked-files=all"],
-			)
-			.unwrap_or_default();
+		let Status = Git(
+			Root,
+			Fork,
+			&["status", "--porcelain", "--untracked-files=all"],
+		)
+		.unwrap_or_default();
 
-			let Untracked = Status
-				.lines()
-				.filter(|Line| Line.starts_with("?? "))
-				.map(|Line| Line[3..].trim().to_string())
-				.filter(|Line| !Line.is_empty())
-				.collect::<Vec<_>>();
+		let Untracked = Status
+			.lines()
+			.filter(|Line| Line.starts_with("?? "))
+			.map(|Line| Line[3..].trim().to_string())
+			.filter(|Line| !Line.is_empty())
+			.collect::<Vec<_>>();
 
-			let Tracked = Diff
+		let Tracked = Diff
+			.lines()
+			.map(|Line| Line.trim().to_string())
+			.filter(|Line| !Line.is_empty())
+			.collect::<Vec<_>>();
+
+		let Actual = Tracked
+			.iter()
+			.chain(Untracked.iter())
+			.cloned()
+			.collect::<BBTreeSet<_>>();
+
+		let Unregistered = Actual
+			.iter()
+			.filter(|Each| {
+				!Patched.contains(*Each) && !Pending.contains(*Each)
+			})
+			.cloned()
+			.collect::<Vec<_>>();
+
+		let Stale = Patched
+			.iter()
+			.filter(|Each| !Actual.contains(*Each))
+			.cloned()
+			.collect::<Vec<_>>();
+
+		let PendingTouched = Actual
+			.iter()
+			.filter(|Each| Pending.contains(*Each) && !Patched.contains(*Each))
+			.cloned()
+			.collect::<Vec<_>>();
+
+		Report.Check(
+			&format!("{Fork}: every modified upstream file is registered"),
+			Unregistered.is_empty(),
+			&Unregistered.join(", "),
+		);
+
+		Report.Check(
+			&format!("{Fork}: every registry entry still differs from upstream"),
+			Stale.is_empty(),
+			&Stale.join(", "),
+		);
+
+		if !PendingTouched.is_empty() {
+			Report.Warn(
+				&format!(
+					"{Fork}: pending patch files are now present; fold them into `Patched` in Element/Maintain/Configuration/Source/Tools/TauriPatchBoundary.rs: {}",
+
+					PendingTouched.join(", ")
+				),
+
+				"",
+			);
+		}
+
+		if let Some(Grep) = Git(
+			Root,
+			Fork,
+			&[
+				"grep",
+				"-l",
+				"-E",
+				MarkerPattern,
+				"--",
+				"*.rs",
+				"*.js",
+				"*.ts",
+			],
+		) {
+			let Marked = Grep
 				.lines()
 				.map(|Line| Line.trim().to_string())
 				.filter(|Line| !Line.is_empty())
 				.collect::<Vec<_>>();
 
-			let Actual = Tracked
-				.iter()
-				.chain(Untracked.iter())
-				.cloned()
-				.collect::<BBTreeSet<_>>();
-
-			let Unregistered = Actual
-				.iter()
-				.filter(|Each| {
-					!Patched.contains(*Each) && !Pending.contains(*Each)
-				})
-				.cloned()
-				.collect::<Vec<_>>();
-
-			let Stale = Patched
+			let UnregisteredMarkers = Marked
 				.iter()
 				.filter(|Each| !Actual.contains(*Each))
 				.cloned()
 				.collect::<Vec<_>>();
 
-			let PendingTouched = Actual
-				.iter()
-				.filter(|Each| {
-					Pending.contains(*Each) && !Patched.contains(*Each)
-				})
-				.cloned()
-				.collect::<Vec<_>>();
-
-			Report.Check(
-				&format!("{Fork}: every modified upstream file is registered"),
-				Unregistered.is_empty(),
-				&Unregistered.join(", "),
-			);
-
 			Report.Check(
 				&format!(
-					"{Fork}: every registry entry still differs from upstream"
+					"{Fork}: Land markers stay inside registered patch files"
 				),
-				Stale.is_empty(),
-				&Stale.join(", "),
+				UnregisteredMarkers.is_empty(),
+				&UnregisteredMarkers.join(", "),
 			);
-
-			if !PendingTouched.is_empty() {
-				Report.Warn(
-					&format!(
-						"{Fork}: pending patch files are now present; fold them into 'patched' in Element/Maintain/Configuration/Data/TauriPatchBoundary.json: {}",
-
-						PendingTouched.join(", ")
-					),
-
-					"",
-				);
-			}
-
-			if let Some(Grep) = Git(
-				Root,
-				Fork,
-				&[
-					"grep",
-					"-l",
-					"-E",
-					MarkerPattern,
-					"--",
-					"*.rs",
-					"*.js",
-					"*.ts",
-				],
-			) {
-				let Marked = Grep
-					.lines()
-					.map(|Line| Line.trim().to_string())
-					.filter(|Line| !Line.is_empty())
-					.collect::<Vec<_>>();
-
-				let UnregisteredMarkers = Marked
-					.iter()
-					.filter(|Each| !Actual.contains(*Each))
-					.cloned()
-					.collect::<Vec<_>>();
-
-				Report.Check(
-					&format!(
-						"{Fork}: Land markers stay inside registered patch files"
-					),
-					UnregisteredMarkers.is_empty(),
-					&UnregisteredMarkers.join(", "),
-				);
-			}
 		}
 	}
 

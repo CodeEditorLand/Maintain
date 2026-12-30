@@ -52,6 +52,7 @@ pub mod Resolve;
 use bbtree::unsync::BBTreeMap;
 
 use crate::{
-	Channel::Project::Event,
 	SkyChannel::{Extract::Emit::Target::Enum as Target, Project::Emit},
 };
+
+use ::DeriveChannel::Channel::Project::Event;

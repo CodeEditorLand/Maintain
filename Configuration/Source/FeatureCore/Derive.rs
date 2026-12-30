@@ -272,6 +272,21 @@ impl Hosted::Derivation::Domain for Domain {
 			Text:Render::Render_Runtime_TS(Output),
 		});
 
+		Out.push(Hosted::Derivation::Artifact {
+			Path:Contract::Join(&Input.Root, Contract::ServicePlanModule),
+
+			Text:super::ServicePlan::Render_Rust(Output),
+		});
+
+		Out.push(Hosted::Derivation::Artifact {
+			Path:Contract::Join(
+				&Input.Root,
+				Contract::ServicePlanTypeScriptModule,
+			),
+
+			Text:super::ServicePlan::Render_TS(Output),
+		});
+
 		if let Ok(Text) = Render::Certificate_JSON(&Input.Root, Output) {
 			Out.push(Hosted::Derivation::Artifact {
 				Path:Dir.join("Certificate.json"),

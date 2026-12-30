@@ -1,14 +1,19 @@
-//! # DeriveTransport::Transport::Project::DispatchGraph: one typed dispatch row per transport entry
+//! # DeriveTransport::Transport::Project::DispatchGraph: the compact dispatch policy and SkyEvent rows
 //!
 //! ## Contract
 //!
-//! - `Fn(Model) -> Result<Vec<Row>, String>` projects every derived
-//!   `Transport::Manifest::Entry` into one `Row`: stable `Key` (entry id),
+//! - `Fn(Model) -> Result<Vec<Row>, String>` validates the classified origin of
+//!   every derived `Transport::Manifest::Entry`, then projects only the
+//!   `SkyEvent/` entries into one `Row` each: stable `Key` (`SkyEvent/<wire>`),
 //!   `Channel` (channel id or empty), `Method` (handler wire), sorted unique
 //!   `Origins`, `Owner` (plane), `Request` (payload shape name, `Name:SchemaID`
 //!   when a schema id is present, `None` when the entry carries no shape),
 //!   `Response` (`Reply` for `Request`/`ChannelCall`, `None` otherwise),
 //!   `Handler` (`Module::Function`), `Swallow` and `Timeout`.
+//! - The manifest already owns every non-SkyEvent entry row; the dispatch
+//!   projection does not repeat those rows. `IPC/`, `Handler/`, `Reverse/` and
+//!   `Protocol/Dispatch/` entries are validated for their origin and then
+//!   skipped.
 //! - `Swallow` evaluates `Common::IPC::Channel::Route::Swallow::Const` in its
 //!   declared order (first prefix match wins, trailing `*` ignored): `Native`
 //!   -> `SWALLOW:<Owner>`, `Discard` -> `DISCARD:<Owner>`, no match ->
@@ -86,10 +91,14 @@ pub struct Row {
 /// Returns a message naming the entry when its id belongs to no classified
 /// route family.
 pub fn Fn(Model:&super::Model::Struct) -> Result<Vec<Row>, String> {
-	let mut Rows:Vec<Row> = Vec::with_capacity(Model.Entries.len());
+	let mut Rows:Vec<Row> = Vec::new();
 
 	for EntryRow in &Model.Entries {
 		let Origins = Origins(EntryRow)?;
+
+		if !EntryRow.ID.starts_with("SkyEvent/") {
+			continue;
+		}
 
 		let Channel = EntryRow
 			.ChannelID
@@ -178,7 +187,7 @@ fn Origins(EntryRow:&Entry) -> Result<Vec<String>, String> {
 		("Protocol/Dispatch/", "Protocol"),
 	]
 	.iter()
-	.find(|(Prefix, _)| EntryRow.ID.starts_with(Prefix)) else {
+	.find(|(Prefix, _)| EntryRow.ID.starts_with(*Prefix)) else {
 		return Err(format!(
 			"dispatch-graph: unclassified route `{}`: no origin family (expected IPC/, Handler/, SkyEvent/, Reverse/ or Protocol/Dispatch/)",
 			EntryRow.ID
@@ -362,9 +371,9 @@ fn Build_Columns(Rows:&[Row]) -> Columns {
 pub fn RenderRust(Rows:&[Row]) -> String {
 	let mut Text = String::new();
 
-	Text.push_str("// One typed dispatch row per transport manifest entry, derived from Rest facts,\n");
+	Text.push_str("// SkyEvent dispatch rows and Swallow policy rows projected from the transport manifest model;\n");
 
-	Text.push_str("// Element registries, EffectClaims, HandlerRegistry, Maintain-generated protocol and Vine RPC rows, and reverse routes.\n");
+	Text.push_str("// every non-SkyEvent manifest entry is owned by Generated/Transport/Manifest.rs and is not repeated here.\n");
 
 	Text.push_str(
 		"// Do not edit by hand; run `Maintain Codegen Transport`.\n\n",
@@ -568,7 +577,7 @@ pub fn RenderTs(Rows:&[Row]) -> String {
 	let mut Text = String::new();
 
 	Text.push_str(
-		"// One typed dispatch row per transport manifest entry; see\n",
+		"// SkyEvent dispatch rows and Swallow policy rows projected from the transport manifest model; see\n",
 	);
 
 	Text.push_str("// Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs for the Rust projection.\n\n");
@@ -831,6 +840,69 @@ mod Tests {
 		assert_eq!(Row.Origins, vec![String::from("SwallowPolicy")]);
 
 		assert_eq!(Row.Swallow, "SWALLOW:Wind");
+	}
+
+	#[test]
+	fn Emits_Only_SkyEvent_And_Swallow_Policy_Rows() {
+		let Model = crate::Transport::Project::Model::Struct {
+			Entries:vec![
+				EntryRow(
+					"SkyEvent/sky://demo/changed",
+					"sky://demo/changed",
+					Kind::Event,
+				),
+				EntryRow(
+					"IPC/configuration:get",
+					"configuration:get",
+					Kind::ChannelCall,
+				),
+			],
+
+			Channels:Vec::new(),
+
+			Classified:Vec::new(),
+		};
+
+		let Rows = Fn(&Model).expect("dispatch rows derive");
+
+		assert_eq!(
+			Rows.len(),
+			1 + Common::IPC::Channel::Route::Swallow.len(),
+			"only the SkyEvent row and the Swallow policy rows are emitted"
+		);
+
+		let Sky = Rows
+			.iter()
+			.find(|Each| Each.Key == "SkyEvent/sky://demo/changed")
+			.expect("SkyEvent row");
+
+		assert_eq!(Sky.Method, "sky://demo/changed");
+
+		assert_eq!(Sky.Swallow, "PASSTHROUGH");
+
+		assert_eq!(Sky.Timeout, "NoReply");
+
+		assert!(
+			!Rows.iter().any(|Each| Each.Key == "IPC/configuration:get"),
+			"non-SkyEvent manifest entries are not duplicated in the dispatch graph"
+		);
+
+		let Bad = crate::Transport::Project::Model::Struct {
+			Entries:vec![EntryRow(
+				"Mystery/route",
+				"mystery",
+				Kind::Request,
+			)],
+
+			Channels:Vec::new(),
+
+			Classified:Vec::new(),
+		};
+
+		assert!(
+			Fn(&Bad).is_err(),
+			"unclassified routes are refused even when they are not emitted"
+		);
 	}
 
 	#[test]

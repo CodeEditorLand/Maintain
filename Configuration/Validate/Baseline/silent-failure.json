@@ -6,17 +6,17 @@
 	"Default_Expiry": "2027-06-30",
 	"Rules": {
 		"empty-catch": {
-			"Count": 454,
+			"Count": 453,
 			"Justification": "Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
 			"Expires": "2027-06-30"
 		},
 		"swallow-only-catch": {
-			"Count": 42,
+			"Count": 41,
 			"Justification": "Legacy catches whose body only swallows (return/continue/break/void/no-op statements). New debt must observe the failure or be marked as justified idempotent disposal.",
 			"Expires": "2027-06-30"
 		},
 		"promise-catch-swallow": {
-			"Count": 73,
+			"Count": 71,
 			"Justification": "Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker.",
 			"Expires": "2027-06-30"
 		},
@@ -2610,14 +2610,6 @@
 		},
 		{
 			"Rule": "empty-catch",
-			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallTunnelForwarding.ts",
-			"Line": 131,
-			"Fingerprint": "95c1c52d908679c8",
-			"Justification": "Legacy allowance in Element/Sky/Source/Function/Sky/Bridge/InstallTunnelForwarding.ts: Legacy first-party bridge/installer catches with an empty body (comment-only bodies are empty in the AST). New debt must record through RecordDiagnostic/Hosted::Diagnostic, rethrow, or carry a swallow-policy justified disposal marker.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "empty-catch",
 			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
 			"Line": 109,
 			"Fingerprint": "307ca129223a1acb",
@@ -3834,14 +3826,6 @@
 		},
 		{
 			"Rule": "swallow-only-catch",
-			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallTunnelForwarding.ts",
-			"Line": 159,
-			"Fingerprint": "8853e931cde00067",
-			"Justification": "Legacy allowance in Element/Sky/Source/Function/Sky/Bridge/InstallTunnelForwarding.ts: Legacy catches whose body only swallows (return/continue/break/void/no-op statements). New debt must observe the failure or be marked as justified idempotent disposal.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "swallow-only-catch",
 			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
 			"Line": 93,
 			"Fingerprint": "7bc55c23a4235f90",
@@ -4490,26 +4474,10 @@
 		},
 		{
 			"Rule": "promise-catch-swallow",
-			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallTunnelForwarding.ts",
-			"Line": 130,
-			"Fingerprint": "5413ce5c235c85ec",
-			"Justification": "Legacy allowance in Element/Sky/Source/Function/Sky/Bridge/InstallTunnelForwarding.ts: Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "promise-catch-swallow",
 			"Path": "Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts",
 			"Line": 108,
 			"Fingerprint": "138f83857e524747",
 			"Justification": "Legacy allowance in Element/Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts: Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker.",
-			"Expires": "2027-06-30"
-		},
-		{
-			"Rule": "promise-catch-swallow",
-			"Path": "Element/Wind/Source/Function/Install/Function/Install.ts",
-			"Line": 210,
-			"Fingerprint": "08da4a277449c59a",
-			"Justification": "Legacy allowance in Element/Wind/Source/Function/Install/Function/Install.ts: Legacy `.catch(() => {})` promise handlers with an empty or swallow-only block. New handlers must record the failure or carry a justified disposal marker.",
 			"Expires": "2027-06-30"
 		},
 		{

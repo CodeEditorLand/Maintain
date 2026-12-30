@@ -1,0 +1,893 @@
+//! # Validate::Check::Shape_Exhaustiveness: every VS Code shape maps to the SurfaceDescriptor primitive without functionality loss
+//!
+//! ## Contract
+//!
+//! - Derives the canonical `Common::Surface::Descriptor::Struct` rows through
+//!   `DeriveTransport::Transport::Fn` and
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn`, then checks
+//!   every canonical VS Code shape family has a descriptor row (fail closed):
+//!   `Store::Derived::MainThreadProtocol` shape members, transport manifest
+//!   entries and channels, generated `EffectClaims` rows, `ProviderRegistration`
+//!   families, `ObjectOwnership` families, `ContextKey` rows, `FeatureGraph`
+//!   build/profile/feature/capability rows, `VSCodeDTSSurface` declaration
+//!   rows, `Store::Derived::Surface` rows, `Common::IPC::Channel::Route::Swallow`
+//!   rows and the `Store::Upstream::Contribution` families.
+//! - A canonical member with no descriptor row, a descriptor row count that
+//!   differs from its canonical owner count, or an unrepresented VS Code
+//!   shape family is an `Error`; missing and extra rows fail closed.
+//! - Functionality-loss checks: a `Missing` or `Stub` implementation without
+//!   an owned `Disabled` decision is an `Error`; every enabled row must carry
+//!   a concrete `Tests` anchor and non-empty `Provenance`; `Disabled` rows are
+//!   reported separately as owned disable decisions.
+//! - Projection freshness: the generated
+//!   `Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs`
+//!   and `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts` must
+//!   equal `RenderRust`/`RenderTs` of the derived rows when present; missing
+//!   files are an `Info` pending generation. Published
+//!   `Store::Derived::SurfaceDescriptor` rows must match the derived row ids and
+//!   carry the `Summary` measurement row when present.
+//! - `MUST` be read-only; the validator never writes or regenerates.
+//!
+//! ## Limits
+//!
+//! - Static derivation and file/store reads only; it does not compile, run or
+//!   probe a packaged application. Upstream version/profile rows are reported
+//!   unrepresented until the version-agnostic fact flow and build-profile
+//!   projections fold them into `SurfaceDescriptor` (task-53/task-60/task-70).
+
+/// Report VS Code shape exhaustiveness and functionality-preservation faults.
+pub fn Run(Options:&Options::Struct) -> Report::Report {
+	let Root = Options.Root_Path();
+
+	let mut Out = Report::Report::New("shape-exhaustiveness");
+
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Model = match ::DeriveTransport::Transport::Fn::Fn(&Root) {
+		Ok(Model) => Model,
+
+		Err(Why) => {
+			Out.Error("derive", &format!("transport model: {Why:?}"));
+
+			return Out;
+		},
+	};
+
+	let Rows = match ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+		&Model,
+
+		&Root,
+	) {
+		Ok(Rows) => Rows,
+
+		Err(Why) => {
+			Out.Error("derive", &Why);
+
+			return Out;
+		},
+	};
+
+	match Common::Surface::Closure::Conform::Rows(&Rows) {
+		Ok(()) => Out.Pass(
+			"conformance",
+
+			&format!("{} SurfaceDescriptor rows pass closure conformance", Rows.len()),
+		),
+
+		Err(Why) => Out.Error("conformance", &Why),
+	}
+
+	let mut Ids:BBTreeSet<String> = BBTreeSet::new();
+
+	let mut By_Source:BBTreeMap<String, usize> = BBTreeMap::new();
+
+	for Row in &Rows {
+		Ids.insert(Row.ID.clone());
+
+		*By_Source.entry(Row.Source.clone()).or_insert(0) += 1;
+	}
+
+	let Source_Count = |Source:&str| -> usize {
+		By_Source.get(Source).copied().unwrap_or(0)
+	};
+
+	// --- MainThreadProtocol shapes ---
+	match Store::Derived::Read::Fn(
+		&Store_Path,
+
+		Store::Derived::Kind::Enum::MainThreadProtocol,
+	) {
+		Ok(Protocol) => {
+			let mut Required:Vec<String> = Vec::new();
+
+			for Row in &Protocol {
+				let Shape = Cell_Text(Row, "Shape");
+
+				if Shape.is_empty() {
+					continue;
+				}
+
+				let Method = match Cell_Text(Row, "Method") {
+					Text if !Text.is_empty() => Text,
+
+					_ => Row.Key.clone(),
+				};
+
+				if Method.is_empty() {
+					continue;
+				}
+
+				Required.push(Common::Surface::Validate::Key(
+					Common::Surface::Kind::Enum::MainThreadProtocol,
+
+					&Shape,
+
+					&Method,
+				));
+			}
+
+			for Address in Missing_Addresses(&Ids, &Required) {
+				Out.Error(
+					"main-thread-protocol",
+
+					&format!("VS Code MainThread shape member has no SurfaceDescriptor row (`{Address}`)"),
+				);
+			}
+
+			let Actual = Source_Count("Store::Derived::MainThreadProtocol");
+
+			if Actual != Required.len() {
+				Out.Error(
+					"main-thread-protocol",
+
+					&format!("MainThreadProtocol descriptor rows {Actual} != canonical Store::Derived rows {}", Required.len()),
+				);
+			} else {
+				Out.Pass(
+					"main-thread-protocol",
+
+					&format!("{} MainThread shape members mapped to SurfaceDescriptor", Required.len()),
+				);
+			}
+		},
+
+		Err(Why) => Out.Error("main-thread-protocol", &format!("Store::Derived::MainThreadProtocol: {Why}")),
+	}
+
+	// --- Transport manifest entries and channels ---
+	let mut Missing_Entries = 0usize;
+
+	for Entry in &Model.Entries {
+		let (Shape, Member) = Split_ID(&Entry.ID);
+
+		if !Rows.iter().any(|Row| Row.Shape == Shape && Row.Member == Member) {
+			Missing_Entries += 1;
+
+			if Missing_Entries <= 8 {
+				Out.Error(
+					"transport-entry",
+
+					&format!("transport manifest entry `{}` has no SurfaceDescriptor row (`{Shape}.{Member}`)", Entry.ID),
+				);
+			}
+		}
+	}
+
+	let Entry_Count = Source_Count("Transport::Manifest::Entry");
+
+	if Entry_Count != Model.Entries.len() {
+		Out.Error(
+			"transport-entry",
+
+			&format!("transport entry descriptor rows {Entry_Count} != manifest entries {}", Model.Entries.len()),
+		);
+	}
+
+	if Missing_Entries == 0 && Entry_Count == Model.Entries.len() {
+		Out.Pass(
+			"transport-entry",
+
+			&format!("{} transport manifest entries mapped to SurfaceDescriptor", Model.Entries.len()),
+		);
+	}
+
+	let mut Missing_Channels = 0usize;
+
+	for Channel in &Model.Channels {
+		let ID = Channel.ID.AsStr().to_string();
+
+		if !Rows.iter().any(|Row| Row.Shape == "Channel" && Row.Member == ID) {
+			Missing_Channels += 1;
+
+			if Missing_Channels <= 8 {
+				Out.Error(
+					"transport-channel",
+
+					&format!("transport channel `{ID}` has no SurfaceDescriptor row"),
+				);
+			}
+		}
+	}
+
+	let Channel_Count = Source_Count("Transport::Manifest::Channel");
+
+	if Channel_Count != Model.Channels.len() {
+		Out.Error(
+			"transport-channel",
+
+			&format!("transport channel descriptor rows {Channel_Count} != manifest channels {}", Model.Channels.len()),
+		);
+	}
+
+	if Missing_Channels == 0 && Channel_Count == Model.Channels.len() {
+		Out.Pass(
+			"transport-channel",
+
+			&format!("{} transport channels mapped to SurfaceDescriptor", Model.Channels.len()),
+		);
+	}
+
+	// --- EffectClaims shapes ---
+	let Claim_Path = Root.join(::DeriveTransport::Transport::Path::EffectClaimsPath::Const);
+
+	match std::fs::read_to_string(&Claim_Path) {
+		Ok(Claim_Text) => match ::Derive::Relay::Source::Claims::Fn(
+			&Claim_Text,
+
+			::DeriveTransport::Transport::Path::EffectClaimsPath::Const,
+		) {
+			Ok(Claims) => {
+				let mut Unique:Vec<(String, String, String)> = Claims
+					.iter()
+					.map(|Each| (Each.Domain.clone(), Each.Pattern.clone(), Each.Kind.clone()))
+					.collect();
+
+				Unique.sort();
+
+				Unique.dedup();
+
+				let mut Required:Vec<String> = Vec::new();
+
+				for (Domain, Pattern, Kind) in &Unique {
+					Required.push(Common::Surface::Validate::Key(
+						Common::Surface::Kind::Enum::Effect,
+
+						Domain,
+
+						&format!("{Pattern}:{Kind}"),
+					));
+				}
+
+				for Address in Missing_Addresses(&Ids, &Required) {
+					Out.Error(
+						"effect-claims",
+
+						&format!("EffectClaims row has no SurfaceDescriptor row (`{Address}`)"),
+					);
+				}
+
+				let Actual = Source_Count("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs");
+
+				if Actual != Unique.len() {
+					Out.Error(
+						"effect-claims",
+
+						&format!("EffectClaims descriptor rows {Actual} != canonical unique claims {}", Unique.len()),
+					);
+				} else {
+					Out.Pass(
+						"effect-claims",
+
+						&format!("{} unique EffectClaims rows mapped to SurfaceDescriptor", Unique.len()),
+					);
+				}
+			},
+
+			Err(Errors) => Out.Error("effect-claims", &format!("EffectClaims parse: {}", Errors.join("; "))),
+		},
+
+		Err(Why) => Out.Error("effect-claims", &format!("{}: {Why}", Claim_Path.display())),
+	}
+
+	// --- ProviderRegistration families ---
+	let Provider_Required:Vec<String> = Common::Provider::Registration::Rows
+		.iter()
+		.map(|ProviderRow| {
+			Common::Surface::Validate::Key(
+				Common::Surface::Kind::Enum::Provider,
+
+				"Provider",
+
+				ProviderRow.Name,
+			)
+		})
+		.collect();
+
+	for Address in Missing_Addresses(&Ids, &Provider_Required) {
+		Out.Error(
+			"provider-registration",
+
+			&format!("provider family has no SurfaceDescriptor row (`{Address}`)"),
+		);
+	}
+
+	let Provider_Count = Source_Count("Common::Provider::Registration");
+
+	if Provider_Count != Provider_Required.len() {
+		Out.Error(
+			"provider-registration",
+
+			&format!("provider descriptor rows {Provider_Count} != ProviderRegistration rows {}", Provider_Required.len()),
+		);
+	} else {
+		Out.Pass(
+			"provider-registration",
+
+			&format!("{} provider families mapped to SurfaceDescriptor", Provider_Required.len()),
+		);
+	}
+
+	// --- ObjectOwnership families ---
+	let Object_Count = Source_Count("Common::ObjectOwnership::Table::Rows");
+
+	if Object_Count != Common::ObjectOwnership::Table::Rows.len() {
+		Out.Error(
+			"object-ownership",
+
+			&format!("object-ownership descriptor rows {Object_Count} != ObjectOwnership rows {}", Common::ObjectOwnership::Table::Rows.len()),
+		);
+	} else {
+		Out.Pass(
+			"object-ownership",
+
+			&format!("{} object-ownership families mapped to SurfaceDescriptor", Object_Count),
+		);
+	}
+
+	// --- Context keys ---
+	let Context_Required:Vec<String> = Common::Generated::ContextKey::CONTEXT_KEYS
+		.iter()
+		.map(|Key| {
+			Common::Surface::Validate::Key(Common::Surface::Kind::Enum::State, "ContextKey", *Key)
+		})
+		.collect();
+
+	for Address in Missing_Addresses(&Ids, &Context_Required) {
+		Out.Error(
+			"context-key",
+
+			&format!("context key has no SurfaceDescriptor row (`{Address}`)"),
+		);
+	}
+
+	let Context_Count = Source_Count("Common::Generated::ContextKey::CONTEXT_KEYS");
+
+	if Context_Count != Context_Required.len() {
+		Out.Error(
+			"context-key",
+
+			&format!("context-key descriptor rows {Context_Count} != CONTEXT_KEYS {}", Context_Required.len()),
+		);
+	} else {
+		Out.Pass(
+			"context-key",
+
+			&format!("{} context keys mapped to SurfaceDescriptor", Context_Required.len()),
+		);
+	}
+
+	// --- FeatureGraph build/profile/feature/capability rows ---
+	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::Enum::FeatureGraph) {
+		Ok(Graph_Rows) => {
+			let mut Required:Vec<String> = Vec::new();
+
+			for Row in &Graph_Rows {
+				let Some((Prefix, Rest)) = Row.Key.split_once('/') else {
+					continue;
+				};
+
+				if Prefix == "Edge" {
+					continue;
+				}
+
+				Required.push(Common::Surface::Validate::Key(
+					Common::Surface::Kind::Enum::BuildDerivation,
+
+					Prefix,
+
+					Rest,
+				));
+			}
+
+			if Required.is_empty() {
+				Out.Error(
+					"build-profile-shape",
+
+					"FeatureGraph has no build/profile/feature/capability rows; run `Maintain Codegen Transport` / FeatureCore derive",
+				);
+			}
+
+			for Address in Missing_Addresses(&Ids, &Required) {
+				Out.Error(
+					"build-profile-shape",
+
+					&format!("FeatureGraph shape has no SurfaceDescriptor row (`{Address}`)"),
+				);
+			}
+
+			let Actual = Source_Count("Store::Derived::FeatureGraph");
+
+			if Actual != Required.len() {
+				Out.Error(
+					"build-profile-shape",
+
+					&format!("FeatureGraph descriptor rows {Actual} != canonical rows {}", Required.len()),
+				);
+			} else if !Required.is_empty() {
+				Out.Pass(
+					"build-profile-shape",
+
+					&format!("{} FeatureGraph build/profile/feature/capability rows mapped", Required.len()),
+				);
+			}
+		},
+
+		Err(Why) => Out.Error("build-profile-shape", &format!("Store::Derived::FeatureGraph: {Why}")),
+	}
+
+	// --- vscode.d.ts declaration kinds ---
+	match Store::Upstream::VSCodeDTSSurface::Read(&Store_Path) {
+		Ok(Dts_Rows) => {
+			let mut Required:Vec<String> = Vec::new();
+
+			for Dts in &Dts_Rows {
+				Required.push(Common::Surface::Validate::Key(
+					Common::Surface::Kind::Enum::ExtensionAPI,
+
+					&Dts.Namespace,
+
+					&format!("{}#{}", Dts.Name, Dts.Index),
+				));
+			}
+
+			for Address in Missing_Addresses(&Ids, &Required) {
+				Out.Error(
+					"vscode-dts",
+
+					&format!("vscode.d.ts declaration has no SurfaceDescriptor row (`{Address}`)"),
+				);
+			}
+
+			let Actual = Source_Count("Store::Upstream::VSCodeDTSSurface");
+
+			if Actual != Required.len() {
+				Out.Error(
+					"vscode-dts",
+
+					&format!("vscode.d.ts descriptor rows {Actual} != VSCodeDTSSurface rows {}", Required.len()),
+				);
+			} else {
+				Out.Pass(
+					"vscode-dts",
+
+					&format!("{} vscode.d.ts declaration rows mapped to SurfaceDescriptor", Required.len()),
+				);
+			}
+		},
+
+		Err(Why) => Out.Error("vscode-dts", &format!("Store::Upstream::VSCodeDTSSurface: {Why}")),
+	}
+
+	// --- Derived workbench/UI Surface rows ---
+	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::Enum::Surface) {
+		Ok(Surface_Rows) => {
+			let mut Expected = 0usize;
+
+			for Row in &Surface_Rows {
+				if Row.Key == "Summary" {
+					continue;
+				}
+
+				Expected += 1;
+
+				let (Shape, Member) = Split_ID(&Row.Key);
+
+				if !Rows.iter().any(|Each| Each.Shape == Shape && Each.Member == Member) {
+					Out.Error(
+						"surface-row",
+
+						&format!("derived Surface row `{}` has no SurfaceDescriptor row", Row.Key),
+					);
+				}
+			}
+
+			let Actual = Source_Count("Store::Derived::Surface");
+
+			if Actual != Expected {
+				Out.Error(
+					"surface-row",
+
+					&format!("Surface descriptor rows {Actual} != derived Surface rows {Expected}"),
+				);
+			} else {
+				Out.Pass(
+					"surface-row",
+
+					&format!("{Expected} derived Surface rows mapped to SurfaceDescriptor"),
+				);
+			}
+		},
+
+		Err(Why) => Out.Error("surface-row", &format!("Store::Derived::Surface: {Why}")),
+	}
+
+	// --- Swallow routing policy rows ---
+	let Swallow_Required:Vec<String> = Common::IPC::Channel::Route::Swallow
+		.iter()
+		.map(|(Pattern, _, _)| {
+			Common::Surface::Validate::Key(
+				Common::Surface::Kind::Enum::HostBoundaryIPC,
+
+				"Swallow",
+
+				*Pattern,
+			)
+		})
+		.collect();
+
+	for Address in Missing_Addresses(&Ids, &Swallow_Required) {
+		Out.Error(
+			"swallow-policy",
+
+			&format!("Swallow policy row has no SurfaceDescriptor row (`{Address}`)"),
+		);
+	}
+
+	let Swallow_Count = Source_Count("Common::IPC::Channel::Route::Swallow");
+
+	if Swallow_Count != Swallow_Required.len() {
+		Out.Error(
+			"swallow-policy",
+
+			&format!("Swallow descriptor rows {Swallow_Count} != Swallow rows {}", Swallow_Required.len()),
+		);
+	} else {
+		Out.Pass(
+			"swallow-policy",
+
+			&format!("{} Swallow policy rows mapped to SurfaceDescriptor", Swallow_Required.len()),
+		);
+	}
+
+	// --- Upstream contribution shapes (fail closed when unrepresented) ---
+	match Store::Upstream::Contribution::Read(&Store_Path) {
+		Ok(Fact) => {
+			let Total = Fact.ConfigurationKeys.len()
+				+ Fact.Views.len()
+				+ Fact.ViewContainers.len()
+				+ Fact.ContextKeys.len()
+				+ Fact.APIProposals.len()
+				+ Fact.WorkbenchModules.len();
+
+			let Represented = Source_Count("Store::Upstream::Contribution");
+
+			if Total > 0 && Represented == 0 {
+				Out.Error(
+					"unrepresented-shape",
+
+					&format!(
+						"VS Code contribution shapes ({Total} rows: ConfigurationKeys={}, Views={}, ViewContainers={}, ContextKeys={}, APIProposals={}, WorkbenchModules={}) have no SurfaceDescriptor rows; fold them into DeriveTransport::Transport::Project::SurfaceDescriptor (task-52/task-70)",
+						Fact.ConfigurationKeys.len(),
+						Fact.Views.len(),
+						Fact.ViewContainers.len(),
+						Fact.ContextKeys.len(),
+						Fact.APIProposals.len(),
+						Fact.WorkbenchModules.len(),
+					),
+				);
+			} else if Total > 0 {
+				Out.Pass(
+					"contribution-shapes",
+
+					&format!("{Represented} SurfaceDescriptor rows represent {Total} contribution shape rows"),
+				);
+			}
+
+			let mut Missing_Keys:Vec<String> = Vec::new();
+
+			for Context in &Fact.ContextKeys {
+				let Address = Common::Surface::Validate::Key(
+					Common::Surface::Kind::Enum::State,
+
+					"ContextKey",
+
+					&Context.ID,
+				);
+
+				if !Ids.contains(&Address) {
+					Missing_Keys.push(Context.ID.clone());
+				}
+			}
+
+			if !Missing_Keys.is_empty() {
+				Out.Error(
+					"unrepresented-shape",
+
+					&format!(
+						"{} contribution context key(s) have no SurfaceDescriptor row (first: {})",
+						Missing_Keys.len(),
+						Missing_Keys.iter().take(5).cloned().collect::<Vec<_>>().join(", ")
+					),
+				);
+			}
+		},
+
+		Err(Why) => Out.Error("contribution-shapes", &format!("Store::Upstream::Contribution: {Why}")),
+	}
+
+	// --- Upstream version shape ---
+	match Store::Upstream::FactSnapshot::Read_Manifest(&Store_Path) {
+		Ok(Manifest) => {
+			if Manifest.Version.trim().is_empty() {
+				Out.Error("version-shape", "fact snapshot has no upstream version");
+			} else {
+				let Represented = Rows.iter().any(|Row| {
+					Row.Source == "Store::Upstream::FactSnapshot"
+						|| Row.Provenance.contains(&Manifest.Version)
+				});
+
+				if !Represented {
+					Out.Error(
+						"version-shape",
+
+						&format!("upstream version `{}` is not represented in any SurfaceDescriptor row provenance/source; fold FactSnapshot version/digest provenance into SurfaceDescriptor (task-60/task-70)", Manifest.Version),
+					);
+				} else {
+					Out.Pass(
+						"version-shape",
+
+						&format!("upstream version `{}` represented in SurfaceDescriptor", Manifest.Version),
+					);
+				}
+			}
+		},
+
+		Err(Why) => Out.Error("version-shape", &format!("Store::Upstream::FactSnapshot: {Why}")),
+	}
+
+	// --- Functionality-loss and evidence checks ---
+	let mut Disabled = 0usize;
+
+	let mut Loss = 0usize;
+
+	for Row in &Rows {
+		if Row.Implementation.Is_Disabled() {
+			Disabled += 1;
+
+			continue;
+		}
+
+		if Row.Implementation.Is_Missing_Or_Stub() {
+			Loss += 1;
+
+			Out.Error(
+				"functionality-loss",
+
+				&format!(
+					"`{}` has implementation {} without an owned Disabled decision",
+					Row.ID,
+					Row.Implementation.As_Str()
+				),
+			);
+		}
+
+		if Row.Tests.trim().is_empty() || Row.Tests == "None" || Row.Tests == "Pending" {
+			Out.Error(
+				"evidence-missing",
+
+				&format!("`{}` has no concrete Tests anchor", Row.ID),
+			);
+		}
+
+		if Row.Provenance.trim().is_empty() {
+			Out.Error(
+				"provenance-missing",
+
+				&format!("`{}` has no provenance", Row.ID),
+			);
+		}
+	}
+
+	if Disabled > 0 {
+		Out.Info(
+			"disabled-owned",
+
+			&format!("{Disabled} SurfaceDescriptor row(s) are explicitly Disabled (owned disable decisions, excluded from Missing/Stub)"),
+		);
+	}
+
+	if Loss == 0 {
+		Out.Pass(
+			"functionality-loss",
+
+			"no Missing/Stub SurfaceDescriptor rows without owned Disabled decisions",
+		);
+	}
+
+	// --- Generated projection freshness ---
+	let Rust_Path = "Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs";
+
+	let Ts_Path = "Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts";
+
+	let Rust_Text = ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderRust(&Rows);
+
+	let Ts_Text = ::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderTs(&Rows);
+
+	for (Path, Expected) in [(Rust_Path, Rust_Text.as_str()), (Ts_Path, Ts_Text.as_str())] {
+		match Hosted::Scan::File::Text(&Root.join(Path)) {
+			Ok(Text) => {
+				if &*Text != Expected {
+					Out.Error(
+						"projection-stale",
+
+						&format!("{Path} differs from the fresh SurfaceDescriptor projection; run `cargo run -q -p Maintain -- Codegen Transport`"),
+					);
+				} else {
+					Out.Pass(
+						"projection-fresh",
+
+						&format!("{Path} equals the fresh SurfaceDescriptor projection"),
+					);
+				}
+			},
+
+			Err(_) => Out.Info(
+				"projection-pending",
+
+				&format!("{Path} is not generated yet; run `cargo run -q -p Maintain -- Codegen Transport`"),
+			),
+		}
+	}
+
+	// --- Published redb row parity ---
+	match Store::Derived::Read::Fn(&Store_Path, Store::Derived::Kind::Enum::SurfaceDescriptor) {
+		Ok(Stored) if !Stored.is_empty() => {
+			let mut Stored_Ids:BBTreeSet<String> = BBTreeSet::new();
+
+			let mut Has_Summary = false;
+
+			for Row in &Stored {
+				if Row.Key == "Summary" {
+					Has_Summary = true;
+				} else {
+					Stored_Ids.insert(Row.Key.clone());
+				}
+			}
+
+			let mut Missing = 0usize;
+
+			let mut Extra = 0usize;
+
+			for Row in &Rows {
+				if !Stored_Ids.contains(&Row.ID) {
+					Missing += 1;
+
+					if Missing <= 8 {
+						Out.Error(
+							"redb-parity",
+
+							&format!("derived row `{}` is missing from Store::Derived::SurfaceDescriptor", Row.ID),
+						);
+					}
+				}
+			}
+
+			for ID in &Stored_Ids {
+				if !Ids.contains(ID) {
+					Extra += 1;
+
+					if Extra <= 8 {
+						Out.Error(
+							"redb-parity",
+
+							&format!("stored SurfaceDescriptor row `{ID}` is not in the fresh derivation"),
+						);
+					}
+				}
+			}
+
+			if !Has_Summary {
+				Out.Error("redb-parity", "Store::Derived::SurfaceDescriptor has no Summary measurement row");
+			}
+
+			if Missing == 0 && Extra == 0 && Has_Summary {
+				Out.Pass(
+					"redb-parity",
+
+					&format!("{} stored SurfaceDescriptor rows match the fresh derivation", Stored_Ids.len()),
+				);
+			} else if Missing > 8 || Extra > 8 {
+				Out.Error(
+					"redb-parity",
+
+					&format!("Store::Derived::SurfaceDescriptor differs from the fresh derivation: {Missing} missing, {Extra} extra"),
+				);
+			}
+		},
+
+		Ok(_) => Out.Info(
+			"redb-pending",
+
+			"Store::Derived::SurfaceDescriptor is empty; run `cargo run -q -p Maintain -- Codegen Transport`",
+		),
+
+		Err(Why) => Out.Info(
+			"redb-pending",
+
+			&format!("Store::Derived::SurfaceDescriptor unavailable: {Why}"),
+		),
+	}
+
+	Out
+}
+
+/// Canonical addresses that have no derived descriptor row.
+fn Missing_Addresses(Ids:&BBTreeSet<String>, Required:&[String]) -> Vec<String> {
+	Required
+		.iter()
+		.filter(|Address| !Ids.contains(Address.as_str()))
+		.cloned()
+		.collect()
+}
+
+/// Split a source row id at its last `/` into shape and member.
+fn Split_ID(ID:&str) -> (String, String) {
+	match ID.rsplit_once('/') {
+		Some((Head, Tail)) => (Head.to_string(), Tail.to_string()),
+
+		None => ("Root".to_string(), ID.to_string()),
+	}
+}
+
+/// Read one text column of a derived row, or the empty string.
+fn Cell_Text(Row:&Store::Derived::Row::Type, Name:&str) -> String {
+	Row.Values
+		.iter()
+		.find(|Each| Each.Name == Name)
+		.map(|Column| match &Column.Value {
+			Store::Derived::Value::Enum::Text(Text) => Text.clone(),
+
+			_ => String::new(),
+		})
+		.unwrap_or_default()
+}
+
+#[cfg(test)]
+mod Test {
+	use super::Missing_Addresses;
+
+	use bbtree::unsync::BBTreeSet;
+
+	#[test]
+	fn Missing_Addresses_Reports_Missing_Shape_And_Accepts_Present_Shape() {
+		let mut Ids:BBTreeSet<String> = BBTreeSet::new();
+
+		Ids.insert(String::from("MainThreadProtocol:Shape.Method"));
+
+		let Required = vec![
+			String::from("MainThreadProtocol:Shape.Method"),
+
+			String::from("MainThreadProtocol:Shape.Missing"),
+		];
+
+		assert_eq!(
+			Missing_Addresses(&Ids, &Required),
+
+			vec![String::from("MainThreadProtocol:Shape.Missing")]
+		);
+	}
+}
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use ::ValidateModel::{Options, Report};

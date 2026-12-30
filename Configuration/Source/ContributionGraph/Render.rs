@@ -964,7 +964,7 @@ pub fn Stamp_Provenance(
 	);
 }
 
-/// Build the six write-if-changed artifacts rooted at the input root.
+/// Build the five write-if-changed artifacts rooted at the input root.
 pub fn Artifacts(
 	Input:&Input,
 

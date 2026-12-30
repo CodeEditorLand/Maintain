@@ -6,23 +6,25 @@
 //!   transport manifest model; every row validates through
 //!   `Common::Transport::Manifest::Validate::Manifest`, the catalog builds, and
 //!   no entry id, channel id or classification triple repeats.
-//! - `Common_IPC_Channels_Covered`: every one of the 588
-//!   `Common::IPC::Channel::Enum::All()` wires has an `IPC/<wire>` entry with
-//!   the channel's priority and an `IPC/<prefix>` channel declaring its method.
-//! - `Sky_Events_Covered`: every one of the 192
-//!   `Common::IPC::SkyEvent::Enum::All()` wires has a `SkyEvent/<wire>` Event
-//!   entry naming its variant.
-//! - `Reverse_Routes_Covered`: every one of the 688 generated reverse rows (347
-//!   notifications, 341 requests, 684 keys) has a `Reverse/<key>/<kind>` entry
-//!   and is a method/event of the `Reverse` duplex channel.
-//! - `Handlers_Covered`: every one of the 287 HandlerRegistry rows is the
-//!   `Handler.Wire` of some manifest entry.
-//! - `Effect_Claims_Covered`: every one of the 805 EffectClaims rows either
-//!   resolves against the manifest name index or is a classified `EffectClaim`
-//!   row; no claim is both.
-//! - `ChannelServer_Covered`: every one of the 76 ChannelServer `CHANNELS`
-//!   pairs either aliases an `IPC/<prefix>` channel (71) or is a classified
-//!   `ChannelServer` row (5).
+//! - `Common_IPC_Channels_Covered`: every `Common::IPC::Channel::Enum::All()`
+//!   wire has an `IPC/<wire>` entry with the channel's priority and an
+//!   `IPC/<prefix>` channel declaring its method; the expected count comes from
+//!   the SurfaceDescriptor measurement `IPC` family and the row-set coverage
+//!   helper detects missing or extra entries.
+//! - `Sky_Events_Covered`: every `Common::IPC::SkyEvent::Enum::All()` wire has
+//!   a `SkyEvent/<wire>` Event entry naming its variant; the expected count
+//!   comes from the SurfaceDescriptor measurement `SkyEvent` family.
+//! - `Reverse_Routes_Covered`: every derived reverse route row has a
+//!   `Reverse/<key>/<kind>` entry and is a method/event of the `Reverse`
+//!   duplex channel; notification/request counts are derived from the rows.
+//! - `Handlers_Covered`: every HandlerRegistry row is the `Handler.Wire` of
+//!   some manifest entry; the row-set coverage helper detects missing or extra
+//!   handler rows.
+//! - `Effect_Claims_Covered`: every EffectClaims row either resolves against
+//!   the manifest name index or is a classified `EffectClaim` row; no claim is
+//!   both.
+//! - `ChannelServer_Covered`: every ChannelServer `CHANNELS` pair either
+//!   aliases an `IPC/<prefix>` channel or is a classified `ChannelServer` row.
 //! - `Protocol_MainThread_Covered`: the 172 derived ExtHostRPC handlers (167
 //!   channels, 5 classified empty shapes), 1037 methods, 565 dispatch entries
 //!   and 3 gaps are covered; every method and dispatch row names a handler
@@ -36,6 +38,8 @@
 //! - `NoHandBuiltRustText`: the Rust transport renderer and its helpers build
 //!   `quote!` tokens formatted through `Hosted::Code::Pretty`, with no
 //!   `push_str`/`Hosted::Rust` text splicing.
+//! - `Coverage_Negative`: the row-set coverage helper rejects an empty
+//!   expectation and reports missing and extra rows (negative control).
 //! - `MUST` fail on any uncovered, duplicate or stale row (mechanism: equality
 //!   assertions and `expect`).
 //!

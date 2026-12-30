@@ -7,20 +7,25 @@ fn Fn() {
 
 	let Rows = crate::Support::Handlers::Fn();
 
-	assert_eq!(Rows.len(), Policy::Pin::HandlerCount::Const, "handler rows");
+	let Expected:BBTreeSet<String> = Rows
+		.iter()
+		.map(|Row| Row.WireName.clone())
+		.collect();
 
-	let Referenced:BBTreeSet<&str> =
-		Model.Entries.iter().map(|Each| Each.Handler.Wire.as_str()).collect();
+	let Actual:BBTreeSet<String> = Model
+		.Entries
+		.iter()
+		.filter(|Each| {
+			Each.Handler.Module != Policy::Handler::Unhandled::Const
+				&& Each.Handler.Module != Policy::Handler::ReverseModule::Const
+				&& Each.Handler.Module != Policy::Handler::SurfaceModule::Const
+				&& Each.Handler.Module != Policy::Handler::SkyEventModule::Const
+		})
+		.map(|Each| Each.Handler.Wire.clone())
+		.collect();
 
-	for Row in &Rows {
-		assert!(
-			Referenced.contains(Row.WireName.as_str()),
-			"handler {} is not referenced by any manifest entry",
-			Row.WireName
-		);
-	}
-
-	assert_eq!(Rows.len(), 287, "287 HandlerRegistry rows covered");
+	crate::Support::Coverage::Fn(&Expected, &Actual, "HandlerRegistry rows")
+		.expect("every HandlerRegistry row is referenced by a manifest entry");
 }
 
 use std::{

@@ -6,7 +6,11 @@
 //!   handler tree, read every handler export (`pub async fn handle_*`, and the
 //!   ARRT `pub [async] fn Fn` / `Route` exports outside the helper skip table)
 //!   through `DeriveHandler::Handler::Extract::Read::Join::Fn`, sort the rows by wire
-//!   name and render the typed Rust `HandlerRegistry.rs` table.
+//!   name and render the typed Rust `HandlerRegistry.rs` table; the same
+//!   artefact also carries the derived `WIRE_OWNERS` per-wire owner
+//!   classification and `STOCK_CHANNELS` stock main-process channel mapping
+//!   from `WireOwner::Fn`, and generation fails on an unowned wire or an
+//!   unmapped stock channel.
 //! - `MUST` derive the rows from `DeriveHandler::Handler::Extract::Read::Join::Fn`,
 //!   never from a regex over the file text (mechanism: the one extract call).
 //! - `MUST` fail on an ARRT module whose wire has no unique vocabulary/channel

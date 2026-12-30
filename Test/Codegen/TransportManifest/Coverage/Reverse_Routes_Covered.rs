@@ -8,24 +8,16 @@ fn Fn() {
 
 	let Rows = crate::Support::Reverse::Fn();
 
-	assert_eq!(Rows.len(), Policy::Pin::ReverseRowCount::Const, "reverse rows");
+	let Notifications =
+		Rows.iter().filter(|Each| Each.Kind == "Notification").count();
 
-	let Keys:BBTreeSet<&str> =
-		Rows.iter().map(|Each| Each.Key.as_str()).collect();
-
-	assert_eq!(
-		Rows.iter().filter(|Each| Each.Kind == "Notification").count(),
-		347,
-		"reverse notifications"
-	);
+	let Requests = Rows.iter().filter(|Each| Each.Kind == "Request").count();
 
 	assert_eq!(
-		Rows.iter().filter(|Each| Each.Kind == "Request").count(),
-		341,
-		"reverse requests"
+		Notifications + Requests,
+		Rows.len(),
+		"every reverse route row is Request or Notification"
 	);
-
-	assert_eq!(Keys.len(), 684, "reverse distinct keys");
 
 	let Channel = Model
 		.Channels
@@ -35,9 +27,24 @@ fn Fn() {
 
 	assert_eq!(Channel.Kind, ChannelKind::Duplex, "reverse channel kind");
 
-	assert_eq!(Channel.Methods.len(), 341, "reverse methods");
+	assert_eq!(Channel.Methods.len(), Requests, "reverse methods");
 
-	assert_eq!(Channel.Events.len(), 347, "reverse events");
+	assert_eq!(Channel.Events.len(), Notifications, "reverse events");
+
+	let Expected:BBTreeSet<String> = Rows
+		.iter()
+		.map(|Row| format!("Reverse/{}/{}", Row.Key, Row.Kind))
+		.collect();
+
+	let Actual:BBTreeSet<String> = Model
+		.Entries
+		.iter()
+		.filter(|Each| Each.ID.starts_with("Reverse/"))
+		.map(|Each| Each.ID.clone())
+		.collect();
+
+	crate::Support::Coverage::Fn(&Expected, &Actual, "reverse manifest entries")
+		.expect("every reverse route row has exactly one manifest entry");
 
 	for Row in &Rows {
 		let ID = format!("Reverse/{}/{}", Row.Key, Row.Kind);

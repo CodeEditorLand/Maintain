@@ -81,7 +81,6 @@ pub mod RustCollector;
 pub mod Visit_Group;
 
 use crate::{
-	Channel::Project::Event,
 	SkyChannel::{
 		Extract::Emit::{
 			Collect::{
@@ -96,3 +95,5 @@ use crate::{
 		Project::Emit,
 	},
 };
+
+use ::DeriveChannel::Channel::Project::Event;

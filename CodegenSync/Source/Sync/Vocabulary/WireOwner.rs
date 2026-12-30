@@ -1,0 +1,109 @@
+//! # CodegenSync::Sync::Vocabulary::WireOwner: typed per-wire IPC owner classification and stock-channel mapping
+//!
+//! ## Contract
+//!
+//! - `Rows`: the derived per-wire owner rows (`Wire`, `Class`, `Detail`) for
+//!   every `Common::IPC::Channel::Enum::All()` wire and the derived stock
+//!   main-process channel rows (`Channel`, `Disposition`, `Target`, `Reason`)
+//!   from the Rest `channels` fact.
+//! - `Fn(LandRoot, HandlerRows) -> Type<Rows>`: classifies each wire from the
+//!   existing owners, in precedence order: `cocoon:` -> `CocoonBridge`; the
+//!   Tauri invoke entry wire `MountainIPCInvoke` -> `MountainHandler`; a
+//!   `HandlerRegistry` row -> `MountainHandler`; the first matching
+//!   `MountainIPCInvoke` dispatch arm (tier gates evaluated against the
+//!   compile-time `Tier*` baselines) -> `NodeTier` when the arm forwards to
+//!   Cocoon, `CocoonBridge` when it calls Cocoon, `DiscardAck` when the arm
+//!   body only acknowledges with `Discard::Ack`, else `MountainPrefixArm`;
+//!   every other wire is `Unimplemented`.
+//! - `MUST` fail generation (and therefore `Maintain Codegen Sync --Check`,
+//!   `Maintain Gate` and `Maintain Build`) when any wire is `Unimplemented`
+//!   or when a Rest stock channel is neither a Land wire domain, an
+//!   `Common::IPC::Channel::Route::Alias` key nor a typed disable row in
+//!   `Common::IPC::Channel::Route::StockChannel`.
+//! - `MUST` derive the arm facts structurally from the Mountain dispatcher
+//!   token stream (`proc_macro2`), the handler facts from the existing
+//!   `DeriveHandler` rows, the stock channels from the Rest `channels` fact
+//!   and the tier defaults from the Mountain `Tier*` baseline sources; no
+//!   hand-maintained owner list exists.
+//!
+//! ## Limits
+//!
+//! - Classifies dispatch ownership statically; it does not execute a handler
+//!   or prove a request succeeds at runtime.
+//! - A tier gate arm is evaluated against the compile-time baseline default
+//!   (`Node`/`NodeDeferred` route to Cocoon); runtime environment overrides
+//!   are a runtime routing concern, not a static owner.
+
+#[path = "WireOwner/Constants.rs"]
+pub mod Constants;
+
+#[path = "WireOwner/Fn.rs"]
+pub mod Fn;
+
+#[path = "WireOwner/Render.rs"]
+pub mod Render;
+
+/// One derived per-wire owner row.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct WireRow {
+	/// The Common IPC wire string.
+	pub Wire:String,
+
+	/// The owner class (`MountainHandler`, `MountainPrefixArm`, `NodeTier`,
+	/// `CocoonBridge`, `DiscardAck` or `Unimplemented`).
+	pub Class:&'static str,
+
+	/// The owning handler, prefix arm, tier gate or bridge evidence.
+	pub Detail:String,
+}
+
+/// One derived stock main-process channel mapping row.
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct StockRow {
+	/// The upstream `registerChannel` channel id.
+	pub Channel:String,
+
+	/// `Mapped` when a Land wire domain or route alias owns the channel, or
+	/// `Disabled` when an explicit typed disable row owns it.
+	pub Disposition:&'static str,
+
+	/// The Land wire domain (or alias target) for a `Mapped` row, empty otherwise.
+	pub Target:String,
+
+	/// The typed disable reason for a `Disabled` row, empty otherwise.
+	pub Reason:String,
+}
+
+/// Every derived wire-owner and stock-channel row.
+#[derive(Debug, Clone, Default)]
+pub struct Rows {
+	/// One row per Common IPC wire, in registry order.
+	pub Wires:Vec<WireRow>,
+
+	/// One row per distinct Rest stock channel id, sorted by channel.
+	pub Stock:Vec<StockRow>,
+}
+
+/// The canonical class labels in gate order.
+pub const CLASSES:&[&str] = &[
+	"MountainHandler",
+	"MountainPrefixArm",
+	"NodeTier",
+	"CocoonBridge",
+	"DiscardAck",
+	"Unimplemented",
+];
+
+/// The typed disable reasons accepted by `Route::StockChannel`.
+pub const DISABLE_REASONS:&[&str] = &[
+	"AgentHostAbsent",
+	"ElectronMainOnly",
+	"GitHubServiceAbsent",
+	"NoLandBackend",
+	"PtyHostServerOnly",
+	"RemoteServerOnly",
+	"RemoteTunnelDisabled",
+	"SecondInstanceNodeIPC",
+	"SharedProcessOnly",
+	"TestFixture",
+];

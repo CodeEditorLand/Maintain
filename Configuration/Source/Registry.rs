@@ -33,7 +33,11 @@
 //!   and these typed tables (no JSON round-trip).
 //! - `Validate()`: structural and cross-table checks (duplicates, empty
 //!   columns, policy vs outputs, certificate in outputs, codegen verb links,
-//!   operation/enum order, gate resolution, behavior domain id/version).
+//!   operation/enum order, gate resolution, behavior domain id/version). It
+//!   covers `Generators()`, `Derivations()` and `Other_Artifacts()` (Rest
+//!   fact families, generated VS Code absorption consumers and the shared
+//!   template/build/registry artifacts), sharing one ledger-id namespace and
+//!   one gate-resolution table across derivations and other artifacts.
 
 //! ## Limits
 //!
@@ -833,7 +837,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Size",
 				),
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+					"Element/Maintain/WorkspaceTopology/Source",
 				),
 				Declare_File("Substrate/Hosted/Source/Cache/Shared.rs"),
 				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
@@ -882,7 +886,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+					"Element/Maintain/WorkspaceTopology/Source",
 				),
 				Declare_File("Cargo.toml"),
 				Declare_File("Element/Common/package.json"),
@@ -894,7 +898,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File("Element/Echo/package.json"),
 			],
 
-			Run:::WorkspaceTopology::Check::Fn,
+			Run: ::WorkspaceTopology::Check::Fn,
 		},
 		Gate {
 			Name:"ValidationHarnessCheck",
@@ -1328,9 +1332,6 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Tools/TauriPatchBoundary.rs",
 				),
-				Declare_File(
-					"Element/Maintain/Configuration/Data/TauriPatchBoundary.json",
-				),
 				Declare_File("Dependency/Tauri/Dependency/Tauri/crates"),
 				Declare_File("Dependency/Tauri/Dependency/Wry/src"),
 				Declare_File(
@@ -1395,16 +1396,24 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"coverage-matrix",
 
-			Description:"Derived coverage summary tables",
+			Description:"Derived coverage summary tables and the derived section 6 gap register",
 
 			Inputs:&[
 				Declare_File(
 					"Element/Maintain/ToolsCore/Source/CoverageMatrix.rs",
 				),
 				Declare_File(
+					"Element/Maintain/ToolsCore/Source/CoverageMatrix",
+				),
+				Declare_File(
 					"Documentation/GitHub/VSCode-API-Coverage-Matrix.md",
 				),
 				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeAPI"),
+				Declare_Digest("Target/Knowledge.redb#DerivedSurface"),
+				Declare_Digest("Target/Knowledge.redb#DerivedProtocol"),
+				Declare_Digest(
+					"Target/Knowledge.redb#DerivedReactorConformanceCertificate",
+				),
 			],
 
 			Run:crate::Validate::Registry::Tool_Coverage_Matrix,
@@ -1555,9 +1564,6 @@ pub fn Validators() -> &'static [Validator] {
 				),
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-				),
-				Declare_File(
-					"Element/Maintain/DeriveTransport/Source/Transport/Policy/Pin/EffectClaimCount.rs",
 				),
 				Declare_File("Element/Sky/Source/Generated/Asset/Themes.ts"),
 				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
@@ -1807,7 +1813,7 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Maintain/Configuration/Source/Build/Driver/CLI/Size",
 				),
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+					"Element/Maintain/WorkspaceTopology/Source",
 				),
 				Declare_File("Substrate/Hosted/Source/Cache/Shared.rs"),
 				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
@@ -1848,7 +1854,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:&[
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+					"Element/Maintain/WorkspaceTopology/Source",
 				),
 				Declare_File("Cargo.toml"),
 				Declare_File("Element/*/package.json"),
@@ -1863,7 +1869,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Echo/package.json"),
 			],
 
-			Run:::WorkspaceTopology::Check::Validate,
+			Run: ::WorkspaceTopology::Check::Validate,
 		},
 		Validator {
 			Name:"environment-registry",
@@ -2204,6 +2210,33 @@ pub fn Validators() -> &'static [Validator] {
 			],
 	
 			Run:crate::Validate::Check::Whole_File_Read::Run,
+		},
+		Validator {
+			Name:"surface-descriptor",
+
+			Description:"Canonical SurfaceDescriptor rows: every typed VS Code surface member has one row with owner, codec, policy, provenance, state and verification; generated projections are fresh; no hand-written Rust bridge struct exists outside Common::Surface::Runtime",
+
+			Inputs:&[
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Validate/Check/Surface_Descriptor.rs",
+				),
+				Declare_File("Element/Common/Configuration/Source/Surface.rs"),
+				Declare_File("Element/Common/Configuration/Source/Surface"),
+				Declare_File(
+					"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
+				),
+				Declare_File(
+					"Element/Maintain/CodegenTransport/Source/Output/Transport/Fn.rs",
+				),
+				Declare_File(
+					"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
+				),
+				Declare_File(
+					"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
+				),
+			],
+
+			Run:crate::Validate::Check::Surface_Descriptor::Run,
 		},
 	];
 
@@ -3098,6 +3131,172 @@ pub fn Validate() -> Vec<Finding> {
 		}
 	}
 
+
+	// Other artifacts: Rest fact families, generated VS Code absorption
+	// consumers and the shared template/build/registry artifacts. They share
+	// the ledger id namespace with the derivation rows above, so `Seen_Ledger`
+	// rejects duplicates within and across both tables.
+	let mut Seen_Artifact_Orders:BBTreeSet<u8> = BBTreeSet::new();
+
+	for Row in Other_Artifacts() {
+		let Ledger = Row.Ledger;
+
+		if Row.Order == 0 || !Seen_Artifact_Orders.insert(Row.Order) {
+			Push(
+				&mut Findings,
+				"InvalidArtifactOrder",
+				format!(
+					"artifact `{}` order {} is zero or repeated",
+					Ledger.ID, Row.Order
+				),
+				Some(Ledger.ID),
+			);
+		}
+
+		if !Ledger.ID.is_empty()
+			&& !Ledger.ID.chars().all(|Each| {
+				Each.is_ascii_alphanumeric()
+					|| matches!(Each, '.' | '_' | '-' | ':')
+			})
+		{
+			Push(
+				&mut Findings,
+				"InvalidArtifactID",
+				format!(
+					"artifact `{}` id must be ASCII letters, digits or . _ - :",
+					Ledger.ID
+				),
+				Some(Ledger.ID),
+			);
+		}
+
+		for (Field, Value) in [
+			("ID", Ledger.ID),
+			("Domain", Ledger.Domain),
+			("Producer", Ledger.Producer),
+			("Source", Ledger.Source),
+			("Version", Ledger.Version),
+			("Schema", Ledger.Schema),
+			("Regen", Ledger.Regen),
+			("Policy", Ledger.Policy),
+			("Gate", Ledger.Gate),
+			("CertificatePolicy", Ledger.Certificate_Policy),
+		] {
+			if Value.is_empty() {
+				Push(
+					&mut Findings,
+					"EmptyArtifactField",
+					format!(
+						"artifact `{}` field {Field} is empty",
+						Ledger.ID
+					),
+					Some(Ledger.ID),
+				);
+			}
+		}
+
+		if !Seen_Ledger.insert(Ledger.ID) {
+			Push(
+				&mut Findings,
+				"DuplicateLedgerID",
+				format!(
+					"artifact `{}` ledger id `{}` is projected more than once",
+					Ledger.ID, Ledger.ID
+				),
+				Some(Ledger.ID),
+			);
+		}
+
+		if Ledger.Inputs.is_empty() {
+			Push(
+				&mut Findings,
+				"EmptyArtifactInputs",
+				format!(
+					"artifact `{}` declares no inputs",
+					Ledger.ID
+				),
+				Some(Ledger.ID),
+			);
+		}
+
+		if !::Generator::Provenance::Contract::Policy_Allowed(Ledger.Policy) {
+			Push(
+				&mut Findings,
+				"UnknownArtifactPolicy",
+				format!(
+					"artifact `{}` policy `{}` is not CheckedIn, BuildOnly, Mixed or DirectiveOnly",
+					Ledger.ID, Ledger.Policy
+				),
+				Some(Ledger.ID),
+			);
+		} else {
+			let Outputs:Vec<String> =
+				Ledger.Outputs.iter().map(|Each| (*Each).to_string()).collect();
+
+			let Expected =
+				::Generator::Provenance::Contract::Expected_Policy(&Outputs);
+
+			if Ledger.Policy != Expected {
+				Push(
+					&mut Findings,
+					"ArtifactPolicyMismatch",
+					format!(
+						"artifact `{}` policy `{}` does not match its outputs (expected `{Expected}`)",
+						Ledger.ID, Ledger.Policy
+					),
+					Some(Ledger.ID),
+				);
+			}
+
+			let Expected_Certificate =
+				::Generator::Provenance::Contract::Expected_Certificate_Policy(
+					&Outputs,
+					Ledger.Certificate,
+					Ledger.Gate,
+				);
+
+			if !::Generator::Provenance::Contract::Certificate_Policy_Allowed(
+				Ledger.Certificate_Policy,
+			) {
+				Push(
+					&mut Findings,
+					"UnknownCertificatePolicy",
+					format!(
+						"artifact `{}` CertificatePolicy `{}` is not Canonical, GateOnly or DirectiveOnly",
+						Ledger.ID, Ledger.Certificate_Policy
+					),
+					Some(Ledger.ID),
+				);
+			} else if !Expected_Certificate.is_empty()
+				&& Ledger.Certificate_Policy != Expected_Certificate
+			{
+				Push(
+					&mut Findings,
+					"CertificatePolicyMismatch",
+					format!(
+						"artifact `{}` CertificatePolicy `{}` does not match its outputs, certificate and gate (expected `{Expected_Certificate}`)",
+						Ledger.ID, Ledger.Certificate_Policy
+					),
+					Some(Ledger.ID),
+				);
+			}
+		}
+
+		if !Ledger.Certificate.is_empty()
+			&& !Ledger.Outputs.iter().any(|Each| *Each == Ledger.Certificate)
+		{
+			Push(
+				&mut Findings,
+				"ArtifactCertificateNotOutput",
+				format!(
+					"artifact `{}` certificate `{}` is not one of its declared outputs",
+					Ledger.ID, Ledger.Certificate
+				),
+				Some(Ledger.ID),
+			);
+		}
+	}
+
 	// Codegen verbs: enum variants, names, order, operations and ledger links.
 	let mut Seen_Verbs:BBTreeSet<&'static str> = BBTreeSet::new();
 
@@ -3346,6 +3545,27 @@ pub fn Validate() -> Vec<Finding> {
 					Row.ID
 				),
 				Some(Row.ID),
+			);
+		}
+	}
+
+	for Row in Other_Artifacts() {
+		let Gate = Row.Ledger.Gate;
+
+		if !(Seen_Gates.contains(Gate)
+			|| Seen_Validators.contains(Gate)
+			|| (Gate_Source.contains(&format!("\"{Gate}\""))
+				|| Gate_Checks_Source.contains(&format!("\"{Gate}\""))
+				|| Derivation_Gate_Source.contains(&format!("\"{Gate}\""))))
+		{
+			Push(
+				&mut Findings,
+				"UnresolvedArtifactGate",
+				format!(
+					"artifact `{}` gate `{Gate}` is neither a derivation gate, a validator nor a named Gate::Fn row",
+					Row.Ledger.ID
+				),
+				Some(Row.Ledger.ID),
 			);
 		}
 	}

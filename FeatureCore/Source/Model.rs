@@ -127,6 +127,41 @@ impl Strategy {
 	}
 }
 
+/// How the capability's workbench IPC channel family is gated at the host boundary.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum TierGate {
+	/// No workbench IPC channel family is gated by this capability.
+	Unrouted,
+
+	/// `MountainIPCInvoke` routes the channel family to Cocoon when the
+	/// resolved tier is `Node`; `MountainIPCInvoke` carries one
+	/// `TierRoutesToNode("Tier<Name>")` gate for it.
+	Routed,
+
+	/// The channel family is served natively on Mountain even when a `Node`
+	/// override is set (native-only serving, no Cocoon forward gate).
+	PinnedNative,
+
+	/// The channel family is owned by the stock TypeScript/Node service
+	/// (Cocoon/external) and has no Mountain tier gate.
+	External,
+}
+
+impl TierGate {
+	/// Stable key used in diagnostics and generated tables.
+	pub fn Key(&self) -> &'static str {
+		match self {
+			TierGate::Unrouted => "unrouted",
+
+			TierGate::Routed => "routed",
+
+			TierGate::PinnedNative => "pinned-native",
+
+			TierGate::External => "external",
+		}
+	}
+}
+
 /// The selection policy of one feature.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Policy {
@@ -473,6 +508,15 @@ pub struct CapabilityRow {
 	/// Implementation strategy; default `UpstreamTypeScriptShim`.
 	pub Strategy:Strategy,
 
+	/// Workbench IPC family routing gate; default `TierGate::Unrouted`.
+	pub TierGate:TierGate,
+
+	/// Explicit typed rationale for a tier default that differs from the
+	/// strategy's routing expectation; empty when the default and strategy
+	/// agree. `FeatureCore::Validate` requires a non-empty rationale for every
+	/// `NodeDeferred` default and for every Mountain/Node mismatch.
+	pub TierRationale:&'static str,
+
 	/// Non-reactor implementation description/reference.
 	pub NonReactor:&'static str,
 
@@ -498,6 +542,10 @@ impl CapabilityRow {
 		Values:&[],
 
 		Strategy:Strategy::UpstreamTypeScriptShim,
+
+		TierGate:TierGate::Unrouted,
+
+		TierRationale:"",
 
 		NonReactor:Shim_Non_Reactor,
 
@@ -531,6 +579,10 @@ impl CapabilityRow {
 
 			Strategy:Strategy::UpstreamTypeScriptShim,
 
+			TierGate:TierGate::Unrouted,
+
+			TierRationale:"",
+
 			NonReactor:Shim_Non_Reactor,
 
 			Reactor:Shim_Reactor,
@@ -543,6 +595,18 @@ impl CapabilityRow {
 
 	pub const fn Strategy(mut self, Value:Strategy) -> Self {
 		self.Strategy = Value;
+
+		self
+	}
+
+	pub const fn Tier_Gate(mut self, Value:TierGate) -> Self {
+		self.TierGate = Value;
+
+		self
+	}
+
+	pub const fn Tier_Rationale(mut self, Value:&'static str) -> Self {
+		self.TierRationale = Value;
 
 		self
 	}

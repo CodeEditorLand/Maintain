@@ -28,6 +28,7 @@ Common = { workspace = true }
 Generator = { workspace = true }
 Hosted = { workspace = true }
 PerformanceDocumentation = { workspace = true }
+Store = { workspace = true }
 Syntactic = { workspace = true }
 TemplateCore = { workspace = true }
 ValidateModel = { workspace = true }

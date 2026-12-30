@@ -24,6 +24,7 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Common = { workspace = true }
 Compile = { workspace = true }
 Derive = { workspace = true }
 DeriveChannel = { workspace = true }
@@ -36,8 +37,12 @@ Generator = { workspace = true }
 Hosted = { workspace = true }
 Runtime = { workspace = true }
 Spatial = { workspace = true }
+Store = { workspace = true }
 Syntactic = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }
+proc-macro2 = { workspace = true }
+serde = { workspace = true }
 serde_json = { workspace = true }
+syn = { workspace = true }

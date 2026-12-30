@@ -42,9 +42,8 @@ pub fn Fn(Type:&Type) -> BBTreeSet<String> {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::{
-	Editor::{
-		Extract,
+use ::DeriveEditor::Editor::{
+	Extract,
 		Project::{
 			Contract::{
 				Fingerprint::Struct as Fingerprint,
@@ -57,6 +56,8 @@ use crate::{
 			},
 			Model::Type::Struct as Type,
 		},
-	},
+};
+
+use crate::{
 	Run::Analyse::{Bare::Fn as Bare, Walk::Fn as Walk},
 };

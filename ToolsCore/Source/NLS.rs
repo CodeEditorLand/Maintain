@@ -774,7 +774,6 @@ pub fn ParseScriptMessages(Source:&str) -> Result<Option<Vec<String>>, String> {
 			.join("; "));
 	}
 
-	use bbtree::unsync::BBTreeSet;
 	use Syntactic::TypeScript::Oxc::Ast::ast::{
 		ArrayExpressionElement,
 		AssignmentTarget,
@@ -963,3 +962,5 @@ pub fn Run(
 #[cfg(test)]
 #[path = "NLS/Tests.rs"]
 mod Tests;
+
+use bbtree::unsync::BBTreeSet;

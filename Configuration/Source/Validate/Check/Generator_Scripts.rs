@@ -80,7 +80,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if !(Text.starts_with("#!")
 				|| Text.contains("process.argv")
 				|| Text.contains("child_process")
-				|| Exec_Markers.iter().any(|Each| Text.contains(Each)))
+				|| Exec_Markers.iter().any(|Each| Text.contains(*Each)))
 			{
 				return Ok(Script_Class::Ignored);
 			}
@@ -99,7 +99,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				"emit",
 			]
 			.iter()
-			.any(|Each| Text.contains(Each))
+			.any(|Each| Text.contains(*Each))
 			{
 				Ok(Script_Class::Generator(Relative))
 			} else {
@@ -129,7 +129,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					if !(Text.starts_with("#!")
 						|| Text.contains("process.argv")
 						|| Text.contains("child_process")
-						|| Exec_Markers.iter().any(|Each| Text.contains(Each)))
+						|| Exec_Markers.iter().any(|Each| Text.contains(*Each)))
 					{
 						return Script_Class::Ignored;
 					}
@@ -148,7 +148,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						"emit",
 					]
 					.iter()
-					.any(|Each| Text.contains(Each))
+					.any(|Each| Text.contains(*Each))
 					{
 						Script_Class::Generator(Relative)
 					} else {

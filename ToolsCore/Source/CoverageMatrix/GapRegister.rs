@@ -1,0 +1,394 @@
+//! # ToolsCore::CoverageMatrix::GapRegister: derive the parity gap register from facts and certificates
+//!
+//! ## Contract
+//!
+//! - `Derive(Root) -> Result<Option<Vec<Row>>, String>` reads the Rest
+//!   `Store::Upstream::VSCodeAPI` fact and the Maintain derived
+//!   `Store::Derived` `Surface`, `Protocol` and
+//!   `ReactorConformanceCertificate` rows from `Target/Knowledge.redb` and
+//!   projects typed gap rows:
+//!   - a declared upstream API whose effective surface provider is
+//!     `Passthrough`, `Unknown`, `Missing`, `None` or absent;
+//!   - a `Protocol` gap row (`RowKind = Gap`);
+//!   - a `ReactorConformanceCertificate` certificate row with `Gaps > 0`.
+//! - `Render(Rows)` projects the rows into the Markdown `Status | Item |
+//!   Detail` table cells; `Compare` reports any drift between the derived rows
+//!   and the matrix table. No second JSON or derived table is written.
+//! - `Input_Digest(Root)` folds the upstream fact family digest and the
+//!   canonical digest of the three derived row kinds into the `--Fix` cache
+//!   input so a fact or certificate change invalidates a cached matrix.
+//! - `None` is returned when the knowledge store is absent; callers then keep
+//!   the structural checks only and never invent gap rows.
+//!
+//! ## Limits
+//!
+//! - Derives only the gap register rows; per-operation behavioral status in
+//!   section 1 remains the matrix author's statement.
+//! - Uses the existing `Surface`, `Protocol` and `ReactorConformanceCertificate`
+//!   owners; no parallel extraction or stored gap table.
+
+/// One derived parity gap row.
+pub(super) struct Row {
+	pub Kind:String,
+
+	pub ID:String,
+
+	pub Status:String,
+
+	pub Detail:String,
+}
+
+impl Row {
+	/// The three Markdown cells of this row.
+	pub(super) fn Cells(&self) -> Vec<String> {
+		vec![
+			self.Status.clone(),
+			format!("`{}`", self.ID),
+			self.Detail.clone(),
+		]
+	}
+}
+
+/// Derive the parity gap register from the knowledge store.
+///
+/// # Errors
+///
+/// Returns a message when the store exists but its facts or derived rows
+/// cannot be read.
+pub(super) fn Derive(Root:&Path) -> Result<Option<Vec<Row>>, String> {
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	if !Store_Path.is_file() {
+		return Ok(None);
+	}
+
+	let Facts = Store::Upstream::VSCodeAPI::Read(&Store_Path)
+		.map_err(|Why| format!("upstream VSCodeAPI facts: {Why}"))?;
+
+	let Derived = Store::Derived::Read::Snapshot::Fn(&Store_Path)
+		.map_err(|Why| format!("derived rows: {Why}"))?;
+
+	let Surface_Rows = Derived
+		.Read(Store::Derived::Kind::Enum::Surface)
+		.map_err(|Why| format!("derived Surface rows: {Why}"))?;
+
+	let Protocol_Rows = Derived
+		.Read(Store::Derived::Kind::Enum::Protocol)
+		.map_err(|Why| format!("derived Protocol rows: {Why}"))?;
+
+	let Certificate_Rows = Derived
+		.Read(Store::Derived::Kind::Enum::ReactorConformanceCertificate)
+		.map_err(|Why| format!("derived ReactorConformanceCertificate rows: {Why}"))?;
+
+	if Surface_Rows.is_empty() {
+		return Err(String::from(
+			"derived Surface rows are absent from Target/Knowledge.redb; run `Maintain Codegen Surface`",
+		));
+	}
+
+	if Protocol_Rows.is_empty() {
+		return Err(String::from(
+			"derived Protocol rows are absent from Target/Knowledge.redb; run `Maintain Codegen Protocol`",
+		));
+	}
+
+	let mut Effective:BBTreeMap<String, String> = BBTreeMap::new();
+
+	let mut Overrides:BBTreeMap<String, String> = BBTreeMap::new();
+
+	let mut Native:BBTreeSet<String> = BBTreeSet::new();
+
+	for Row in &Surface_Rows {
+		match Cell(Row, "RowKind").as_deref() {
+			Some("Generated") => {
+				if let (Some(Surface), Some(Provider)) =
+					(Cell(Row, "Surface"), Cell(Row, "Provider"))
+				{
+					Effective.insert(Surface, Provider);
+				}
+			},
+
+			Some("Override") => {
+				if let (Some(Surface), Some(Provider)) =
+					(Cell(Row, "Surface"), Cell(Row, "Provider"))
+				{
+					Overrides.insert(Surface, Provider);
+				}
+			},
+
+			Some("Native") => {
+				if let Some(Surface) = Cell(Row, "Surface") {
+					Native.insert(Surface);
+				}
+			},
+
+			_ => {},
+		}
+	}
+
+	for (Surface, Provider) in Overrides {
+		Effective.insert(Surface, Provider);
+	}
+
+	for Surface in &Native {
+		Effective.insert(Surface.clone(), String::from("Native"));
+	}
+
+	let mut Rows:Vec<Row> = Vec::new();
+
+	let mut Protocol_Gaps:BBTreeSet<String> = BBTreeSet::new();
+
+	for Row in &Protocol_Rows {
+		if Cell(Row, "RowKind").as_deref() != Some("Gap") {
+			continue;
+		}
+
+		let Surface = Cell(Row, "Surface").unwrap_or_default();
+
+		let Shape = Cell(Row, "Shape").unwrap_or_default();
+
+		let Reason = Cell(Row, "Reason").unwrap_or_default();
+
+		if Surface.is_empty() {
+			continue;
+		}
+
+		Protocol_Gaps.insert(Surface.clone());
+
+		Rows.push(Row {
+			Kind:String::from("Protocol"),
+
+			ID:format!("RPC/{Surface}"),
+
+			Status:String::from("Partial"),
+
+			Detail:format!(
+				"protocol gap `{Reason}` for shape `{Shape}` on surface `{Surface}`; evidence: `Derived.Protocol`"
+			),
+		});
+	}
+
+	for Surface in &Protocol_Gaps {
+		if !Native.contains(Surface) {
+			Effective.insert(Surface.clone(), String::from("Missing"));
+		}
+	}
+
+	for Fact in &Facts {
+		let Key = Fact.Key.clone();
+
+		if Key.is_empty() {
+			continue;
+		}
+
+		let Surface = format!("VSCodeAPI/{}", Key.replacen('.', "/", 1));
+
+		let Provider = Effective
+			.get(&Surface)
+			.cloned()
+			.unwrap_or_else(|| String::from("Absent"));
+
+		if !Is_Gap_Provider(&Provider) {
+			continue;
+		}
+
+		Rows.push(Row {
+			Kind:String::from("VSCodeAPI"),
+
+			ID:format!("vscode.{Key}"),
+
+			Status:String::from("Partial"),
+
+			Detail:format!(
+				"upstream VSCodeAPI fact `{Key}` maps to surface `{Surface}`, whose effective provider is `{Provider}`; evidence: `Upstream.VSCodeAPI` + `Derived.Surface`"
+			),
+		});
+	}
+
+	for Row in &Certificate_Rows {
+		if !Row.Key.starts_with("Certificate/") {
+			continue;
+		}
+
+		let Gaps = Unsigned(Row, "Gaps").unwrap_or(0);
+
+		if Gaps == 0 {
+			continue;
+		}
+
+		let Surface = Cell(Row, "Surface").unwrap_or_default();
+
+		let Family = Cell(Row, "Family").unwrap_or_default();
+
+		let Checks = Unsigned(Row, "Checks").unwrap_or(0);
+
+		let Failed = Unsigned(Row, "Failed").unwrap_or(0);
+
+		let Unsupported = Unsigned(Row, "Unsupported").unwrap_or(0);
+
+		Rows.push(Row {
+			Kind:String::from("Conformance"),
+
+			ID:format!("Conformance/{Surface}/{Family}"),
+
+			Status:String::from("Partial"),
+
+			Detail:format!(
+				"reactor conformance certificate `{Family}` for `{Surface}` records {Gaps} gap check(s), {Failed} failed and {Unsupported} unsupported of {Checks} checks; evidence: `Derived.ReactorConformanceCertificate`"
+			),
+		});
+	}
+
+	Rows.sort_by(|Left, Right| {
+		Left.Kind.cmp(&Right.Kind).then_with(|| Left.ID.cmp(&Right.ID))
+	});
+
+	Rows.dedup_by(|Left, Right| Left.ID == Right.ID);
+
+	Ok(Some(Rows))
+}
+
+/// Render the derived rows as Markdown table cells.
+pub(super) fn Render(Rows:&[Row]) -> Vec<Vec<String>> {
+	Rows.iter().map(Row::Cells).collect()
+}
+
+/// Compare the table rows read from the matrix with the derived rows.
+pub(super) fn Compare(Actual:&[Vec<String>], Expected:&[Vec<String>]) -> Vec<String> {
+	let Actual_Keys:Vec<String> = Actual
+		.iter()
+		.map(|Row| {
+			Row.iter()
+				.map(|Cell| Clean_Cell(Cell))
+				.collect::<Vec<_>>()
+				.join(" || ")
+		})
+		.collect();
+
+	let Expected_Keys:Vec<String> = Expected
+		.iter()
+		.map(|Row| {
+			Row.iter()
+				.map(|Cell| Clean_Cell(Cell))
+				.collect::<Vec<_>>()
+				.join(" || ")
+		})
+		.collect();
+
+	if Actual_Keys == Expected_Keys {
+		return Vec::new();
+	}
+
+	let mut Drifts:Vec<String> = Vec::new();
+
+	Drifts.push(format!(
+		"gap register: {} derived row(s), table lists {}; run --Fix",
+		Expected_Keys.len(),
+		Actual_Keys.len()
+	));
+
+	for Key in &Expected_Keys {
+		if !Actual_Keys.contains(Key) {
+			Drifts.push(format!("gap register: missing derived row `{Key}`"));
+		}
+	}
+
+	for Key in &Actual_Keys {
+		if !Expected_Keys.contains(Key) {
+			Drifts.push(format!("gap register: stale row `{Key}`"));
+		}
+	}
+
+	Drifts
+}
+
+/// Canonical digest of the fact and derived inputs the gap register reads.
+pub(super) fn Input_Digest(Root:&Path) -> Option<String> {
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	if !Store_Path.is_file() {
+		return None;
+	}
+
+	let Fact_Digest = {
+		let Facts = Store::Foundation::Family::Snapshot::Fn(&Store_Path).ok()?;
+		Facts
+			.Digest(Store::Upstream::VSCodeAPI::Descriptor().Name)
+			.ok()?
+	};
+
+	let Derived = Store::Derived::Read::Snapshot::Fn(&Store_Path).ok()?;
+
+	let mut Rows:Vec<(String, Vec<u8>)> = Vec::new();
+
+	for Kind in [
+		Store::Derived::Kind::Enum::Surface,
+		Store::Derived::Kind::Enum::Protocol,
+		Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+	] {
+		let Kind_Rows = Derived.Read(Kind).ok()?;
+
+		for Row in Kind_Rows {
+			let Bytes = Store::Derived::Codec::Encode(&Row).ok()?;
+
+			Rows.push((format!("{}/{}", Kind.Name(), Row.Key), Bytes));
+		}
+	}
+
+	let Derived_Digest = Hosted::Digest::Rows::Fn(&Rows);
+
+	Some(Hosted::Stage::Digest_Parts(&[
+		"land.coverage-matrix-gap-register/1",
+		Fact_Digest.as_str(),
+		Derived_Digest.as_str(),
+	]))
+}
+
+fn Is_Gap_Provider(Provider:&str) -> bool {
+	matches!(
+		Provider,
+		"Passthrough" | "Unknown" | "Missing" | "None" | "Absent"
+	)
+}
+
+fn Cell(Row:&Store::Derived::Row::Type, Name:&str) -> Option<String> {
+	Row.Values.iter().find_map(|Column| {
+		if Column.Name != Name {
+			return None;
+		}
+
+		match &Column.Value {
+			Store::Derived::Value::Enum::Text(Text) => Some(Text.clone()),
+
+			Store::Derived::Value::Enum::Unsigned(Number) => {
+				Some(Number.to_string())
+			},
+
+			Store::Derived::Value::Enum::Flag(Flag) => Some(Flag.to_string()),
+
+			Store::Derived::Value::Enum::TextList(_) => None,
+		}
+	})
+}
+
+fn Unsigned(Row:&Store::Derived::Row::Type, Name:&str) -> Option<usize> {
+	Row.Values.iter().find_map(|Column| {
+		if Column.Name != Name {
+			return None;
+		}
+
+		match &Column.Value {
+			Store::Derived::Value::Enum::Unsigned(Number) => {
+				Some(*Number as usize)
+			},
+
+			_ => None,
+		}
+	})
+}
+
+fn Clean_Cell(Cell:&str) -> String { Cell.replace('`', "").trim().to_string() }
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

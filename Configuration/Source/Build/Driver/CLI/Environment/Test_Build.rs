@@ -729,3 +729,5 @@ mod Tests {
 		assert!(ENABLED, "these tests only run with --features TestStage");
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -24,7 +24,7 @@ use std::path::Path;
 
 use super::{
 	Compute,
-	Derive::{Domain, Input},
+	Derive::Input,
 	Render,
 };
 

@@ -69,7 +69,6 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Syntactic::TypeScript::Oxc::Ast::ast;
 
 use crate::{
-	Editor::Parse,
 	Relay::Record::{
 		Entry,
 		Table::{
@@ -79,3 +78,5 @@ use crate::{
 		},
 	},
 };
+
+use ::DeriveEditor::Editor::Parse;

@@ -176,6 +176,7 @@ pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/ContributionGraph/Source",
 	"Element/Maintain/VerificationMatrix/Source",
 	"Element/Maintain/FeatureMatrix/Source",
+	"Element/Maintain/WorkspaceTopology/Source",
 	"Element/Maintain/Compile/Source",
 	"Element/Maintain/Grammar/Source",
 	"Element/Maintain/Intake/Configuration/Source",

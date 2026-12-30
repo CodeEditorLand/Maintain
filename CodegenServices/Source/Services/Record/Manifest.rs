@@ -2304,6 +2304,23 @@ pub fn Fn() -> Struct {
 
 						FactMember:None,
 					},
+
+					BagKey {
+						Name:"WorkingCopy".to_string(),
+
+						TS:"\tWorkingCopy?: Record<string, unknown>;".to_string(),
+
+						Fact:Some(FactRef {
+							Table:"services".to_string(),
+							ID:"workingCopyService".to_string(),
+							Symbol:"IWorkingCopyService".to_string(),
+							Module:"vs/workbench/services/workingCopy/common/workingCopyService.ts".to_string(),
+							Line:Some(15),
+							SourceSHA256:"d8cc788cc9777c8cf2337a7d4e4677740e5d2b290dceb963c1f2f65d60b5f0bc".to_string(),
+						}),
+
+						FactMember:None,
+					},
 				],
 			},
 
@@ -4916,7 +4933,7 @@ pub fn Fn() -> Struct {
 
 				Kind:"Interface".to_string(),
 
-				Doc:"/**\n * Minimal `INotebookKernel` shape: one registered kernel controller. Sky\n * builds this object from Mountain's `sky://notebook/kernel-*` payloads and\n * registers it with `INotebookKernelService.registerKernel`; the workbench\n * calls `executeNotebookCellsRequest`/`cancelNotebookCellExecution` when a\n * cell run or cancellation is requested.\n */".to_string(),
+				Doc:"/**\n * Minimal `INotebookKernel` shape: one registered kernel controller. Sky\n * registers it with `INotebookKernelService.registerKernel` from the live\n * notebook kernel state; the workbench calls\n * `executeNotebookCellsRequest`/`cancelNotebookCellExecution` when a cell run\n * or cancellation is requested.\n */".to_string(),
 
 				Fact:Some(FactRef {
 					Table:"schemas".to_string(),

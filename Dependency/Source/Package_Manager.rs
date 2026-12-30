@@ -66,6 +66,12 @@ pub struct Struct {
 /// The pinned `overrides` entries.
 pub const OVERRIDES:&[Override] = &[
 	Override {
+		Name:"@azure/msal-node-extensions@5.3.2>keytar",
+
+		Version:"file:Dependency/Microsoft/Dependency/Editor/extensions/microsoft-authentication/packageMocks/keytar",
+	},
+
+	Override {
 		Name:"@codeeditorland/rest-darwin-arm64:optional",
 
 		Version:"-",

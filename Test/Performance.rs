@@ -3369,7 +3369,7 @@ fn Metrics_Report_Text_Detail_Lines_Project_Remaining_Row_Subfields() {
 
 	for (Line, Prefix) in Text_Lines.iter().zip(Expected_Prefixes.iter()) {
 		assert!(
-			Line.starts_with(Prefix),
+			Line.starts_with(*Prefix),
 			"expected prefix {Prefix:?} in {Line:?}"
 		);
 	}
@@ -4227,7 +4227,7 @@ fn Metrics_Report_Text_Covers_CacheLayout_SidePass_SelectionImpact_ActiveShard_P
 
 	for (Line, Prefix) in Lines.iter().zip(Expected_Prefixes.iter()) {
 		assert!(
-			Line.starts_with(Prefix),
+			Line.starts_with(*Prefix),
 			"expected prefix {Prefix:?} in {Line:?}"
 		);
 	}

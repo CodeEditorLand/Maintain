@@ -904,7 +904,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderer:"tsrs",
 
-			Effect:"Render the Rust transport manifest table and the Rust and TypeScript dispatch graphs from the derived rows when their bytes differ",
+			Effect:"Render the Rust transport manifest table and the compact Rust and TypeScript SkyEvent plus Swallow policy dispatch rows from the derived model when their bytes differ",
 
 			Gate:"CodegenCheck",
 
@@ -927,13 +927,13 @@ pub fn Generators() -> &'static [Generator] {
 
 			Regen:"cargo run -p Maintain -- Build --Profile debug-mountain",
 
-			Policy:"CheckedIn",
+			Policy:"DirectiveOnly",
 
 			Certificate_Policy:"GateOnly",
 
 			Status:"Legacy",
 
-			Model:"Compositional::Environment::Prewarm rows over the resolved environment",
+			Model:"Compositional::Environment::Prewarm rows over the resolved environment, resolved through Hosted::Environment::Baked::Snapshot",
 
 			Inputs:&[
 				"Resolved .env.Land* environment",
@@ -956,13 +956,11 @@ pub fn Generators() -> &'static [Generator] {
 				"Substrate/Compositional/Source/Environment.md",
 			],
 
-			Outputs:&[
-				"Element/Mountain/Configuration/Generated/Rest/Environment.rs",
-			],
+			Outputs:&[],
 
 			Renderer:"Raw",
 
-			Effect:"Write the prewarmed environment module and fold environment directives into the build record",
+			Effect:"Emit environment build directives and write the OUT_DIR environment snapshot table consumed through Hosted::Environment::Baked",
 
 			Gate:"MountainSourceGeneratedCheck",
 
@@ -2850,6 +2848,8 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Sky/Source/Generated/FeatureCore/Defines.ts",
 					"Element/Common/TypeScript/Generated/FeatureCore/Capability.ts",
 					"Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts",
+					"Element/Mountain/Configuration/Generated/FeatureCore/ServicePlan.rs",
+					"Element/Common/TypeScript/Generated/FeatureCore/ServicePlan.ts",
 					"Target/Knowledge.redb#DerivedFeatureGraph",
 				],
 
@@ -3772,7 +3772,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Producer:"Maintain WorkspaceTopology",
 
-				Source:"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology.rs",
+				Source:"Element/Maintain/WorkspaceTopology/Source/Library.rs",
 
 				Version:"workspace-topology/1",
 
@@ -3781,7 +3781,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate:"",
 
 				Inputs:&[
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+					"Element/Maintain/WorkspaceTopology/Source",
 					"package.json",
 					"Element/Common/package.json",
 					"Element/Wind/package.json",

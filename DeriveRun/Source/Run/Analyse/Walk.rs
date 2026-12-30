@@ -58,9 +58,8 @@ pub fn Fn(Instruction:&Instruction, Into:&mut Vec<String>) {
 	}
 }
 
-use crate::{
-	Editor::{
-		Extract,
+use ::DeriveEditor::Editor::{
+	Extract,
 		Project::{
 			Contract::{
 				Fingerprint::Struct as Fingerprint,
@@ -73,6 +72,8 @@ use crate::{
 			},
 			Model::Type::Struct as Type,
 		},
-	},
+};
+
+use crate::{
 	Run::Analyse::Value_::Fn as Value_,
 };

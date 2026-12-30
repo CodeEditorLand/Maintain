@@ -20,6 +20,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Vec<Service::Struct>, Vec<String>> {
 }
 
 use crate::{
-	Editor::Parse,
 	Registration::{Extract::Extractor::Struct as Extractor, Project::Service},
 };
+
+use ::DeriveEditor::Editor::Parse;

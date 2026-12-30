@@ -450,7 +450,7 @@ fn Timing_Identifier(Identifier:&str) -> bool {
 		"budget", "deadline", "attempt", "attempts", "wait", "sleep", "timer",
 	]
 	.iter()
-	.any(|Key| Lower.contains(Key))
+	.any(|Key| Lower.contains(*Key))
 }
 
 /// Trailing identifier characters of `Prefix`.

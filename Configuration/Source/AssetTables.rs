@@ -36,8 +36,10 @@
 //!   emits a typed projection and policy columns, never a second extension
 //!   table. Unknown extensions keep each consumer's existing fallback.
 //! - Theme rows cover every built-in extension the contribution fact reports
-//!   with theme contributions; which of them the Sky fallback registers stays
-//!   Sky's shipped-directory selection policy.
+//!   with theme contributions. The Rust projection carries every row with its
+//!   `Kind`; Mountain's `themes:list` handler selects `Kind == "theme"` and
+//!   maps `UITheme` to the wire kind. Which extensions the Sky fallback
+//!   registers stays Sky's shipped-directory selection policy.
 //! - The generated tables are typed projections for Mountain and Sky; the
 //!   derivation itself never parses the generated files back.
 

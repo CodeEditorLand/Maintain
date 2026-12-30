@@ -81,7 +81,7 @@ const Legacy_Files:&[(&str, usize, &str, &str)] = &[
 		"Element/Wind/Source/FileSystem/Implementation/WatchRegistry.ts",
 		1,
 		"cache",
-		"GlobCache is a bounded pure parse cache (pattern plus ignoreCase to matcher); the watch Registry itself uses CreateSessionScope and ResetWatchRegistry clears it on every AcquireExtensionHostPort.",
+		"GlobCache is a bounded pure parse cache (pattern plus ignoreCase to matcher); the watch registrations themselves live in the shared ExtensionHostSessions scope (ExtensionHostSession.ts) cleared with the port session on every AcquireExtensionHostPort.",
 	),
 	(
 		"Element/Sky/Source/Function/Sky/Bridge/InstallComments.ts",
@@ -144,11 +144,15 @@ const Scope_Files:&[(&str, &str)] = &[
 	),
 	(
 		"Element/Wind/Source/Function/MessagePort/AcquireExtensionHostPort.ts",
+		"ExtensionHostSessions",
+	),
+	(
+		"Element/Wind/Source/Function/MessagePort/ExtensionHostSession.ts",
 		"CreateSessionScope",
 	),
 	(
 		"Element/Wind/Source/FileSystem/Implementation/WatchRegistry.ts",
-		"CreateSessionScope",
+		"ExtensionHostSession",
 	),
 ];
 
@@ -415,7 +419,7 @@ fn Collect_TS(
 				"new WeakSet(",
 			]
 			.iter()
-			.any(|Token| Line.contains(Token))
+			.any(|Token| Line.contains(*Token))
 			{
 				if !(Line.contains("new Set([")
 					|| Line.contains("ReadonlySet")
@@ -495,7 +499,7 @@ fn Collect_Rust(
 			continue;
 		}
 
-		if Rust_Tokens.iter().any(|Token| Line.contains(Token)) {
+		if Rust_Tokens.iter().any(|Token| Line.contains(*Token)) {
 			New_Hits.push(format!(
 				"{Relative}:{}: module-level static mutable map/set must use Hosted::SessionScope instead of OnceLock<Mutex<...>> or Mutex<...>; reset it on extension-host detach/restart",
 

@@ -35,6 +35,14 @@
 //!   re-exports the compact capability module), the Sky defines compatibility
 //!   re-export (`Generated/FeatureCore/Defines.ts`) and the canonical
 //!   certificate.
+//! - `ServicePlan` derives the Rust-eligible service plan from the same
+//!   capability rows plus tier defaults (`Hosted::Environment::Registry`),
+//!   operation budgets (`DecisionPolicy::Policy`) and ownership facts
+//!   (`Ownership::Contract::Owner_Crate`): one typed row per capability mapping
+//!   it to its Rust host owner, stock TS/Node owner, external service or
+//!   disabled state with rationale and follow-up, emitted as
+//!   `Generated/FeatureCore/ServicePlan.rs` and
+//!   `Generated/FeatureCore/ServicePlan.ts`.
 //! - `Validate` owns the invariants and gaps: unique IDs, resolvable
 //!   requirements, implementations, registry/manifest parity, ReactorBackend
 //!   umbrella membership, upstream-shim default, 96-profile coverage,
@@ -63,7 +71,11 @@ pub mod Graph;
 
 pub mod Render;
 
+pub mod ProfileSurfaces;
+
 pub mod Resolve;
+
+pub mod ServicePlan;
 
 pub mod Validate;
 

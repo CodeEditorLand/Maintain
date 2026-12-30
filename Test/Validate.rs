@@ -11646,6 +11646,7 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 		"Element/Maintain/Configuration/Source/FeatureMatrix/Contract",
 		"Element/Maintain/Configuration/Source/FeatureMatrix/Cargo",
 		"Element/Maintain/Configuration/Source/FeatureMatrix/Facts",
+		"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
 	];
 
 	let Is_Retired = |Path:&str| {
@@ -11790,6 +11791,10 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 
 	assert!(Is_Retired("Element/Maintain/Configuration/Source/FeatureMatrix/Facts.rs"));
 
+	assert!(Is_Retired("Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Model.rs"));
+
+	assert!(Is_Retired("Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology.rs"));
+
 	assert!(!Is_Retired("Element/Maintain/CodegenIdentity/Source/ProductIdentity.ts"));
 
 	assert!(!Is_Retired("Element/Maintain/CodegenProduct/Source/Product.rs"));
@@ -11927,6 +11932,10 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 	assert!(!Is_Retired("Element/Maintain/FeatureMatrix/Source/Cargo.rs"));
 
 	assert!(!Is_Retired("Element/Maintain/FeatureMatrix/Source/Facts.rs"));
+
+	assert!(!Is_Retired("Element/Maintain/WorkspaceTopology/Source/Model.rs"));
+
+	assert!(!Is_Retired("Element/Maintain/WorkspaceTopology/Source/Library.rs"));
 
 	assert!(!Is_Retired("Element/Maintain/RunResolve/Source/Library.rs"));
 
@@ -12502,6 +12511,7 @@ fn cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split
 		"ContributionGraph",
 		"VerificationMatrix",
 		"FeatureMatrix",
+		"WorkspaceTopology",
 		"RunProfileModel",
 		"RunResolve",
 		"RunConfig",
@@ -12522,7 +12532,7 @@ fn cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split
 		"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 		"Element/Maintain/GeneratorRegistry",
 		"Element/Maintain/Configuration/Source/Ownership",
-		"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+		"Element/Maintain/WorkspaceTopology",
 		"Element/Maintain/Configuration/Source/Template",
 		"Element/Maintain/Configuration/Source/Configuration",
 		"Element/Maintain/Configuration/Source/Validate/Registry.rs",
@@ -12622,6 +12632,7 @@ fn cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split
 			|| Prefix.contains("Configuration/Source/FeatureMatrix/Contract")
 			|| Prefix.contains("Configuration/Source/FeatureMatrix/Cargo")
 			|| Prefix.contains("Configuration/Source/FeatureMatrix/Facts")
+			|| Prefix.contains("Configuration/Source/Build/Resolution/WorkspaceTopology")
 			|| Prefix.contains("Configuration/Source/Run/Setup/Config")
 			|| Prefix.contains("Configuration/Source/Run/Lifecycle/Log")
 			|| Prefix.contains("Configuration/Source/Watch")
@@ -12797,6 +12808,7 @@ fn cross_owner_prefixes_exist_cover_verification_leaves_and_reject_retired_split
 		"Element/Maintain/ContributionGraph/Source/Model.rs",
 		"Element/Maintain/VerificationMatrix/Source/Model.rs",
 		"Element/Maintain/FeatureMatrix/Source/Contract.rs",
+		"Element/Maintain/WorkspaceTopology/Source/Model.rs",
 		"Element/Maintain/RunResolve/Source/Library.rs",
 		"Element/Maintain/RunLog/Source/Line/Start.rs",
 		"Element/Maintain/RunWatcher/Source/Changed.rs",

@@ -323,6 +323,7 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 		"Element/Maintain/ContributionGraph",
 		"Element/Maintain/VerificationMatrix",
 		"Element/Maintain/FeatureMatrix",
+		"Element/Maintain/WorkspaceTopology",
 		"Element/Maintain/RunResolve",
 		"Element/Maintain/RunLog",
 		"Element/Maintain/RunWatcher",

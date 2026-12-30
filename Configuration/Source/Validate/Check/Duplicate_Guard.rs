@@ -1100,7 +1100,7 @@ fn Is_Write_Helper(Line:&str, Lines:&[&str], Index:usize) -> bool {
 		"pub fn Write_Fixture(",
 	]
 	.iter()
-	.any(|Prefix| Line.starts_with(Prefix));
+	.any(|Prefix| Line.starts_with(*Prefix));
 
 	if !Signature {
 		return false;

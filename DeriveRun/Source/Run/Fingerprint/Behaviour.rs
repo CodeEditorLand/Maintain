@@ -31,9 +31,8 @@ pub fn Fn(Type:&[Type]) -> u64 {
 	}
 }
 
-use crate::{
-	Editor::{
-		Extract,
+use ::DeriveEditor::Editor::{
+	Extract,
 		Project::{
 			Contract::{
 				Fingerprint::Struct as Fingerprint,
@@ -46,6 +45,8 @@ use crate::{
 			},
 			Model::Type::Struct as Type,
 		},
-	},
+};
+
+use crate::{
 	Run::Fingerprint::Digest::Fn as Digest,
 };

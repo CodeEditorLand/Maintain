@@ -1980,7 +1980,9 @@ pub const Cross_Owner_Prefixes:&[&str] = &[
 
 	"Element/Maintain/Configuration/Source/Ownership.rs",
 
-	"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+	"Element/Maintain/WorkspaceTopology/Source",
+
+	"Element/Maintain/WorkspaceTopology/Cargo.toml",
 
 	"Element/Maintain/Configuration/Source/Build/Resolution",
 

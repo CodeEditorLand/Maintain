@@ -51,6 +51,15 @@ pub const RuntimeTypeScriptModule:&str =
 pub const CapabilityTypeScriptModule:&str =
 	"Element/Common/TypeScript/Generated/FeatureCore/Capability.ts";
 
+/// Generated Rust Rust-eligible service plan consumed by Mountain diagnostics
+/// and follow-up tracking (`FeatureCore::ServicePlan`).
+pub const ServicePlanModule:&str =
+	"Element/Mountain/Configuration/Generated/FeatureCore/ServicePlan.rs";
+
+/// Generated Common TypeScript Rust-eligible service plan projection.
+pub const ServicePlanTypeScriptModule:&str =
+	"Element/Common/TypeScript/Generated/FeatureCore/ServicePlan.ts";
+
 /// Generated profile descriptor projection consumed by Maintain's build
 /// resolver (`Template::Profiles::Project` owns the writer; the graph lists it
 /// so every consumer projection is declared once).
@@ -84,6 +93,20 @@ pub const Projections:&[(&str, &str, &str, &str, &str)] = &[
 	(
 		"Common.FeatureCore.Runtime",
 		RuntimeTypeScriptModule,
+		"Common",
+		"TypeScript",
+		"Maintain.FeatureCore",
+	),
+	(
+		"Mountain.FeatureCore.ServicePlan",
+		ServicePlanModule,
+		"Mountain",
+		"Rust",
+		"Maintain.FeatureCore",
+	),
+	(
+		"Common.FeatureCore.ServicePlan",
+		ServicePlanTypeScriptModule,
 		"Common",
 		"TypeScript",
 		"Maintain.FeatureCore",

@@ -20,16 +20,13 @@
 //! ## Limits
 //!
 //! - Does not read or write files; the derivation applies these spellings.
-//! - The pins (`ChannelCount`, `SkyEventCount`, `ReverseRowCount`,
-//!   `HandlerCount`, `EffectClaimCount`, `ChannelServerCount`) are the authored
-//!   coverage expectations; the Maintain tests compare them against the derived
-//!   tables and the source tables.
+//! - No hand-counted coverage pins live here: Maintain tests derive expected
+//!   counts from the SurfaceDescriptor measurement projection and the owner row
+//!   sets (Common::IPC tables, DeriveHandler/DeriveReverse/DeriveTransport
+//!   extractors), so added or removed versioned rows pass without hand edits.
 
 #[path = "Policy/Claim.rs"]
 pub mod Claim;
 
 #[path = "Policy/Handler.rs"]
 pub mod Handler;
-
-#[path = "Policy/Pin.rs"]
-pub mod Pin;

@@ -1,19 +1,20 @@
-//! # Derive::Build: emit the Maintain build identity for the derivation leaf
+//! # Derive::Build: inert build script for the derivation leaf
 //!
 //! ## Contract
 //!
-//! - `main() -> Result<(), Box<dyn std::error::Error>>`: captures the build
-//!   identity of the Maintain package this leaf belongs to and emits
-//!   `LAND_BUILD_IDENTITY` and `LAND_BUILD_IDENTITY_JSON`, so
-//!   `Editor::Project::Contract::GeneratorIdentity::Current` records the
-//!   producer program's identity exactly as it did before the leaf split.
-//! - `MUST` derive the identity through `Identity::Emit::Fn` on the Maintain
-//!   package directory (the parent of this crate), so the watch list and the
-//!   hashed list are the same list.
+//! - `main() -> Result<(), Box<dyn std::error::Error>>`: keeps the leaf's build
+//!   script inert.
+//! - `MUST NOT` capture or emit `LAND_BUILD_IDENTITY` here: `cargo:rustc-env`
+//!   applies only to this crate, no Derive source reads the identity, and
+//!   `DeriveEditor::Editor::Project::Contract::GeneratorIdentity::Current` is
+//!   compiled in the separate `DeriveEditor` package, so it never receives this
+//!   script's environment. Watching the whole Maintain package only reran this
+//!   script and changed an unused directive on every Maintain edit.
 //!
 //! ## Limits
 //!
-//! - Does not own the identity derivation; the `Identity` crate owns it.
+//! - Does not emit identity directives; a package-local consumer must own its
+//!   own build script if it needs a compile-time build identity.
 //! - Does not decide the package version; Cargo's manifest owns it.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -36,13 +37,5 @@
 )]
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-	let mut Directives = Compositional::Build::Build::Struct::New();
-
-	let Maintain = std::env::current_dir()?.join("..");
-
-	Identity::Emit::Fn(&mut Directives, &Maintain)?;
-
-	Directives.Emit()?;
-
 	Ok(())
 }

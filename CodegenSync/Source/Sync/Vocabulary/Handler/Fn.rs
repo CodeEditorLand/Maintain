@@ -71,9 +71,11 @@ pub fn Fn(LandRoot:&Path) -> Type<super::super::super::Artefact::Struct> {
 
 	Found.sort_by(|Left, Right| Left.WireName.cmp(&Right.WireName));
 
+	let Owners = super::super::WireOwner::Fn::Fn(LandRoot, &Found)?;
+
 	Ok(super::super::super::Artefact::Struct {
 		Path:LandRoot.join(super::Constants::Destination::Const),
-		Text:super::Render::Fn(&Found)?,
+		Text:super::Render::Fn(&Found, &Owners)?,
 	})
 }
 

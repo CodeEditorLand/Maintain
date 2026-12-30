@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Includes the generated `Configuration/Generated/ContributionGraph.rs`
-//!   projection as `Table` so its row tables, ID constants and gate functions
-//!   are compiled into Maintain and consumed by `Gate::Check`.
+//!   projection as `Table` so its `DIGEST`, `COUNTS` and `Counts` type are
+//!   compiled into Maintain and consumed by `Gate::Check`.
 //!
 //! ## Limits
 //!

@@ -1358,6 +1358,26 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	std::fs::write(
 		&GitHub_Readme,
 		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe workspace topology model lives at Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Model.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old workspace topology path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old workspace topology path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after workspace topology path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
 			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nSee [Missing](Missing.md).\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
 		),
 	)

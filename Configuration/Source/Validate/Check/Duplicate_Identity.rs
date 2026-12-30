@@ -761,6 +761,8 @@ mod Tests {
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
+
 use ::ValidateModel::{
 	Options,
 	Report,

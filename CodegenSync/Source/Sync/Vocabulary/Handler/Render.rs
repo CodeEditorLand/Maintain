@@ -12,8 +12,9 @@
 //!   a string.
 //! - `MUST NOT` write; the caller owns the dry-run and write decision.
 
-/// Render the handler registry as a typed Rust table.
-pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
+/// Render the handler registry as a typed Rust table, followed by the derived
+/// per-wire owner classification and stock main-process channel mapping tables.
+pub fn Fn(Found:&[Record::Struct], Owners:&super::super::WireOwner::Rows) -> Type<String> {
 	let mut Text = String::new();
 
 	Text.push_str(
@@ -121,6 +122,8 @@ pub fn Fn(Found:&[Record::Struct]) -> Type<String> {
 	Text.push_str(
 		"/// Every handler row, sorted by WireName.\npub const HANDLERS: &[Handler] = &Build_Handlers();\n",
 	);
+
+	Text.push_str(&super::super::WireOwner::Render::Fn(Owners));
 
 	Ok(Text)
 }

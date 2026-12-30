@@ -39,5 +39,7 @@ pub mod Model;
 
 pub mod Registry;
 
+pub mod Service;
+
 #[cfg(test)]
 mod Tests;

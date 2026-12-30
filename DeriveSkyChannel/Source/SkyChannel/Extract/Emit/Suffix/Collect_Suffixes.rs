@@ -62,6 +62,7 @@ pub fn Fn(Source:&syn::File, Events:&[Event::Struct]) -> Vec<String> {
 }
 
 use crate::{
-	Channel::Project::Event,
 	SkyChannel::Extract::Emit::Suffix::Suffix_Candidates::Fn as Suffix_Candidates,
 };
+
+use ::DeriveChannel::Channel::Project::Event;

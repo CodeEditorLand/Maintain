@@ -191,7 +191,6 @@ impl ::DeriveEditor::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 use Syntactic::TypeScript::Oxc::{Ast::ast, GetSpan};
 
 use crate::{
-	Editor::Parse,
 	IPC::{
 		Extract::{
 			Constant::Fn as Constant,
@@ -208,3 +207,5 @@ use crate::{
 		},
 	},
 };
+
+use ::DeriveEditor::Editor::Parse;

@@ -268,6 +268,7 @@ fn Decode_Rust_Tables(
 	Text:&str,
 ) -> (
 	Vec<::AssetTables::Model::MIMERow>,
+	Vec<::AssetTables::Model::ThemeRow>,
 	Vec<::AssetTables::Model::IconRow>,
 	Vec<::AssetTables::Model::AssetRow>,
 	Vec<::AssetTables::Model::GalleryRow>,
@@ -350,6 +351,37 @@ fn Decode_Rust_Tables(
 			Bare:Strings[Fields[2].parse::<usize>().expect("bare index")].clone(),
 			Cacheable:Fields[3] == "true",
 			AssetRequest:Fields[4] == "true",
+		}
+	})
+	.collect();
+
+	let Themes:Vec<::AssetTables::Model::ThemeRow> = Between(
+		"const THEME_COLUMNS:&[(u16, u16, u16, u16, u16, u16, u16, u16, u16, u16)] = &[",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		let Fields = Tuple_Fields(Line);
+
+		assert_eq!(Fields.len(), 10, "ten theme columns");
+
+		let Field = |Slot:usize| {
+			Strings[Fields[Slot].parse::<usize>().expect("theme index")].clone()
+		};
+
+		::AssetTables::Model::ThemeRow {
+			ExtensionID:Field(0),
+			Publisher:Field(1),
+			Name:Field(2),
+			Directory:Field(3),
+			Kind:Field(4),
+			ID:Field(5),
+			Label:Field(6),
+			RawLabel:Field(7),
+			Path:Field(8),
+			UITheme:Field(9),
 		}
 	})
 	.collect();
@@ -456,7 +488,7 @@ fn Decode_Rust_Tables(
 	})
 	.collect();
 
-	(MIME, Icons, Assets, Gallery)
+	(MIME, Themes, Icons, Assets, Gallery)
 }
 
 #[test]
@@ -595,6 +627,23 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 		"pub const MIME_ROWS:&[MIMERow] = &Build_MIME_Rows();"
 	));
 
+	assert!(Rust_First.contains(
+		"const THEME_COLUMNS:&[(u16, u16, u16, u16, u16, u16, u16, u16, u16, u16)] = &["
+	));
+
+	assert!(Rust_First.contains(&format!(
+		"const fn Build_Theme_Rows() -> [ThemeRow; {}]",
+		Computed.Themes.len()
+	)));
+
+	assert!(Rust_First.contains(
+		"pub const THEME_ROWS:&[ThemeRow] = &Build_Theme_Rows();"
+	));
+
+	assert!(!Rust_First.contains("ThemeRow { ExtensionID:\""));
+
+	assert!(Rust_First.contains("\t\"Acme Dark (Localized)\","));
+
 	assert!(!Rust_First.contains("MIMERow { Extension:\"js\""));
 
 	assert!(!Rust_First.contains("MIMERow { Extension:\"ico\""));
@@ -606,9 +655,11 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 		1
 	);
 
-	let (MIME, Icons, Assets, Gallery) = Decode_Rust_Tables(&Rust_First);
+	let (MIME, Themes, Icons, Assets, Gallery) = Decode_Rust_Tables(&Rust_First);
 
 	assert_eq!(MIME, Computed.MIME);
+
+	assert_eq!(Themes, Computed.Themes);
 
 	assert_eq!(Icons, Computed.Icons);
 
@@ -733,7 +784,9 @@ fn Projects_Icon_Variants_And_Asset_Graph() {
 
 	assert!(!Rust_Text.contains("GalleryRow { Key:\"serviceUrl\""));
 
-	let (_, Icons, Assets, Gallery) = Decode_Rust_Tables(&Rust_Text);
+	let (_, Themes, Icons, Assets, Gallery) = Decode_Rust_Tables(&Rust_Text);
+
+	assert_eq!(Themes, Computed.Themes);
 
 	assert_eq!(Icons, Computed.Icons);
 

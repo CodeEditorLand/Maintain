@@ -29,5 +29,6 @@ use crate::{
 		Contract::Found::Struct as Found,
 		Read::{Extractor::Struct, Statement::Fn as Statement},
 	},
-	Editor::Parse,
 };
+
+use ::DeriveEditor::Editor::Parse;

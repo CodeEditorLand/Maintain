@@ -158,7 +158,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
 			let Relative = Relative_To(&Root, &File);
 
-			if Owner_Prefixes.iter().any(|Each| Relative.starts_with(Each)) {
+			if Owner_Prefixes.iter().any(|Each| Relative.starts_with(*Each)) {
 				continue;
 			}
 

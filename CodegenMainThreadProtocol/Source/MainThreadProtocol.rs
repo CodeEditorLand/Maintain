@@ -265,7 +265,7 @@ fn Side_Effect_Of(
 		"trystart", "load", "lookup",
 	]
 	.iter()
-	.any(|Prefix| Lower.starts_with(Prefix))
+	.any(|Prefix| Lower.starts_with(*Prefix))
 		&& ![
 			"register",
 			"unregister",
@@ -335,7 +335,7 @@ fn Side_Effect_Of(
 			"join",
 		]
 		.iter()
-		.any(|Prefix| Lower.starts_with(Prefix))
+		.any(|Prefix| Lower.starts_with(*Prefix))
 	{
 		return "None".to_string();
 	}

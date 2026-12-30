@@ -147,9 +147,10 @@ mod Test {
 			.unwrap_or_else(|Cause| panic!("read {}: {Cause}", At.display()))
 	}
 
-	/// Mountain product/tier decisions resolve through the generated
-	/// `Environment.rs` snapshot (`LandFixTier::Resolve`), never a raw process
-	/// env read that ignores the resolved profile/overlay env.
+	/// Mountain product/tier decisions resolve through the baked environment
+	/// snapshot (`LandFixTier::Baked.Resolve`, owned by
+	/// `Hosted::Environment::Baked::Snapshot`), never a raw process env read that
+	/// ignores the resolved profile/overlay env.
 	#[test]
 	fn mountain_consumers_resolve_the_generated_environment() {
 		for (Relative, Raw) in [
@@ -186,8 +187,8 @@ mod Test {
 			);
 
 			assert!(
-				Text.contains("LandFixTier::Resolve("),
-				"{Relative} must resolve through LandFixTier::Resolve"
+				Text.contains("LandFixTier::Baked.Resolve("),
+				"{Relative} must resolve through LandFixTier::Baked.Resolve"
 			);
 		}
 	}
@@ -232,5 +233,7 @@ mod Test {
 		);
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
 
 use ::ValidateModel::{Options, Report};

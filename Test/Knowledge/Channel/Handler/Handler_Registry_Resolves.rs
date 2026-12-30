@@ -1,7 +1,8 @@
-//! # Test::Knowledge::Channel::Handler::Handler_Registry_Resolves: The handler registry keeps its 287-row pin and every ARRT row resolves to
+//! # Test::Knowledge::Channel::Handler::Handler_Registry_Resolves: The handler registry keeps its 285-row pin and every ARRT row resolves to
 
-/// The handler registry keeps its 287-row pin and every ARRT row resolves to
-/// the wire the registry records.
+/// The handler registry keeps its 285-row pin, every ARRT row resolves to
+/// the wire the registry records, and every generated IPC registry table is
+/// declared from the Mountain IPC module tree.
 #[test]
 fn Fn() {
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -22,7 +23,64 @@ fn Fn() {
 		DeriveTransport::Transport::Extract::Entry::Handlers::Fn(&Root.join("../.."))
 			.expect("the handler registry is readable");
 
-	assert_eq!(Rows.len(), 287, "the handler registry row pin changed");
+	assert_eq!(Rows.len(), 285, "the handler registry row pin changed");
+
+	let Mountain = Root.join("../../Element/Mountain/Configuration/Source");
+
+	let Ipc = std::fs::read_to_string(Mountain.join("IPC.rs"))
+		.expect("Mountain IPC.rs is readable");
+
+	assert!(
+		Ipc.contains("pub mod Generated;"),
+		"Mountain IPC.rs does not declare the generated IPC registry module"
+	);
+
+	let Module_Index = std::fs::read_to_string(Mountain.join("IPC/Generated.rs"))
+		.expect("Mountain IPC Generated.rs is readable");
+
+	assert!(
+		Declares_Module(&Module_Index, "HandlerRegistry"),
+		"HandlerRegistry.rs is not declared from IPC/Generated.rs"
+	);
+
+	assert!(
+		Declares_Module(&Module_Index, "DiscardVocabulary"),
+		"DiscardVocabulary.rs is not declared from IPC/Generated.rs"
+	);
+
+	assert!(
+		!Declares_Module(&Module_Index, "MissingNegativeControl"),
+		"negative control: an undeclared module must not match"
+	);
+
+	let mut Generated_Files = 0usize;
+
+	for Entry in std::fs::read_dir(Mountain.join("IPC/Generated"))
+		.expect("IPC/Generated directory is readable")
+	{
+		let Path = Entry.expect("generated IPC entry").path();
+
+		if Path.extension().and_then(|Ext| Ext.to_str()) != Some("rs") {
+			continue;
+		}
+
+		let Stem = Path
+			.file_stem()
+			.and_then(|Stem| Stem.to_str())
+			.expect("generated IPC module stem");
+
+		assert!(
+			Declares_Module(&Module_Index, Stem),
+			"generated IPC module {Stem} is not declared from IPC/Generated.rs"
+		);
+
+		Generated_Files += 1;
+	}
+
+	assert!(
+		Generated_Files >= 2,
+		"expected generated IPC registries under IPC/Generated"
+	);
 
 	let Base = "Element/Mountain/Configuration/Source/IPC/WindServiceHandlers";
 
@@ -65,6 +123,13 @@ fn Fn() {
 		"{} handler registry rows do not resolve to their wire: {Unresolved:?}",
 		Unresolved.len()
 	);
+}
+
+/// Whether `Module_Index` declares `Name` as a public module line.
+fn Declares_Module(Module_Index:&str, Name:&str) -> bool {
+	let Expected = format!("pub mod {Name};");
+
+	Module_Index.lines().any(|Line| Line.trim() == Expected.as_str())
 }
 
 use std::path::PathBuf;

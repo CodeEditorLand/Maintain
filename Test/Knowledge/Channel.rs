@@ -11,12 +11,12 @@
 //!   enclosing function into one route.
 //! - `Alias_Parity`: the channel and Sky event generators read Common's `const
 //!   Aliases` through `DeriveChannel::Channel::Extract::Aliases::Fn` and apply the
-//!   declared TypeScript spelling; the source tables keep 588 and 192 rows.
+//!   declared TypeScript spelling; the source tables keep 581 and 170 rows.
 //! - `SkyChannels_Coverage`: every `DefineSkyEvents!` wire appears in the
 //!   derived Sky channel rows or the explicit `NoLiveEmitter` allowlist, every
 //!   row has at least one `EmittedFrom` path, every `EmittedFrom` path exists,
 //!   `ListenedFromSky` agrees with a fresh Sky listener scan, and the event and
-//!   row pins stay 192 and 194.
+//!   row pins stay 170 and 172.
 //! - `Sky_Live_Caller_Provenance`: the four rows that previously named only
 //!   legacy helpers name their live dispatcher or tile callers, and the dead
 //!   task channels are absent; the webview find-in-frame rows name their
@@ -25,7 +25,7 @@
 //!   absent.
 //! - `Handler_Unresolved_Refused`: `DeriveHandler::Handler::Extract::Join` refuses an
 //!   ARRT module with neither a vocabulary/channel match nor an override row;
-//!   `Handler_Registry_Resolves` keeps the registry's 287 rows resolving.
+//!   `Handler_Registry_Resolves` keeps the registry's 285 rows resolving.
 //!
 //! ## Limits
 //!

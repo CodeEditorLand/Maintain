@@ -161,7 +161,6 @@ pub fn Fn(
 use bbtree::unsync::BBTreeMap;
 
 use crate::{
-	Channel::Project::Event,
 	SkyChannel::Extract::Emit::{
 		Resolve::{
 			Format_Expression::Fn as Format_Expression,
@@ -171,3 +170,5 @@ use crate::{
 		Target::Enum,
 	},
 };
+
+use ::DeriveChannel::Channel::Project::Event;

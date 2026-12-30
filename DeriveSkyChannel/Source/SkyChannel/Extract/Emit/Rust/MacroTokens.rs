@@ -71,7 +71,6 @@ pub fn Fn(
 use bbtree::unsync::BBTreeMap;
 
 use crate::{
-	Channel::Project::Event,
 	SkyChannel::{
 		Extract::Emit::{
 			Rust::Visit_Group::Fn as Visit_Group,
@@ -80,3 +79,5 @@ use crate::{
 		Project::Emit,
 	},
 };
+
+use ::DeriveChannel::Channel::Project::Event;

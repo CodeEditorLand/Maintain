@@ -19,7 +19,7 @@ pub fn Fn(Motif:&str) -> u8 {
 
 	if ["register", "define", "declare", "contribute", "provide", "appendmenu"]
 		.iter()
-		.any(|Each| Lower.starts_with(Each))
+		.any(|Each| Lower.starts_with(*Each))
 	{
 		0
 	} else if Lower.starts_with("create") {

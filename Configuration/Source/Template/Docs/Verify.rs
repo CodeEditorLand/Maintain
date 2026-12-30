@@ -25,7 +25,7 @@
 //!   Dependency/ServiceGraph, KnowledgeCore, TemplateCore,
 //!   PerformanceCore, PerformanceDocumentation, Manual, Facts, ToolsCore,
 //!   ConfigurationCore, Census, CLIEliminate, MaintainDeclaration and
-//!   DocumentationCore, RunFallback, RunVariable, RunArgument, RunSwitch, BuildVariable, BuildFallback, BuildTarget, BuildEnvironment, BuildManifest, BuildError, BuildArgument, RunError, RunRender, RunWorkbench, RunMerge, RunProfileModel, RunResolve, RunLog, RunWatcher, RunConfig, RunProfile, LanguageAssociations, AssetTables, ContributionGraph, VerificationMatrix and FeatureMatrix moved source paths and
+//!   DocumentationCore, RunFallback, RunVariable, RunArgument, RunSwitch, BuildVariable, BuildFallback, BuildTarget, BuildEnvironment, BuildManifest, BuildError, BuildArgument, RunError, RunRender, RunWorkbench, RunMerge, RunProfileModel, RunResolve, RunLog, RunWatcher, RunConfig, RunProfile, LanguageAssociations, AssetTables, ContributionGraph, VerificationMatrix, FeatureMatrix and WorkspaceTopology moved source paths and
 //!   `Validate::{Report,Options,Repository,Parse}` symbols, plus stale symbol
 //!   claims such as `Derive::DTO`, `Derive::Transport`, `Derive::*::Registry`,
 //!   `Codegen::Product::Environment`, `Codegen::Output::Tier`,
@@ -40,8 +40,9 @@
 //!   skipped), and in top-level `Documentation/GitHub/` docs must resolve under
 //!   `Element/Maintain/`; relative Markdown links in authored docs must resolve
 //!   relative to the doc directory or repo root (inline and reference-style
-//!   definitions; external/anchor/root links excluded); GitHub coverage matrix derived
-//!   counts through `ToolsCore::CoverageMatrix::Verify_Path`; stale Template index,
+//!   definitions; external/anchor/root links excluded); GitHub coverage matrix
+//!   derived counts and the fact/certificate-derived gap register through
+//!   `ToolsCore::CoverageMatrix::Verify_At`; stale Template index,
 //!   Manual tree and CoverageMatrix `--Fix` cache markers (input digest or
 //!   recorded output mismatch) when the cache is enabled.
 //! - `MUST` never write files or cache entries and never share or merge
@@ -217,6 +218,7 @@ const Stale_Claims:&[&str] = &[
 	"Element/Maintain/Configuration/Source/FeatureMatrix/Contract",
 	"Element/Maintain/Configuration/Source/FeatureMatrix/Cargo",
 	"Element/Maintain/Configuration/Source/FeatureMatrix/Facts",
+	"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
 ];
 
 /// Generator-crate codegen symbols that authored docs must qualify with `Generator::`.
@@ -438,7 +440,7 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 				if Path.file_name().and_then(|Each| Each.to_str())
 					== Some("VSCode-API-Coverage-Matrix.md")
 				{
-					match ::ToolsCore::CoverageMatrix::Verify_Path(Path) {
+					match ::ToolsCore::CoverageMatrix::Verify_At(LandRoot, Path) {
 						Ok(_) => Out.Counts += 1,
 
 						Err(Cause) => Out.Failures.push(format!(

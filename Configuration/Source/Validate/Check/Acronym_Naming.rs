@@ -927,7 +927,7 @@ pub fn Scan(Root:&Path) -> Counts {
 
 			if Ignored_Prefixes
 				.iter()
-				.any(|Prefix| Relative.starts_with(Prefix))
+				.any(|Prefix| Relative.starts_with(*Prefix))
 			{
 				continue;
 			}
@@ -983,7 +983,7 @@ pub fn Scan(Root:&Path) -> Counts {
 
 			if Ignored_Prefixes
 				.iter()
-				.any(|Prefix| Relative.starts_with(Prefix))
+				.any(|Prefix| Relative.starts_with(*Prefix))
 			{
 				continue;
 			}

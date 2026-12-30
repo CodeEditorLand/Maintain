@@ -15,7 +15,8 @@
 //!     TOML lacks the declared token, or whose evidence is missing;
 //!   - fails a negative-control scenario without an `Expect = "fail"` step or a
 //!     missing negative-control test anchor;
-//!   - fails when any registered validator is not mapped by a matrix row;
+//!   - fails when any registered validator or derivation gate is not mapped by
+//!     a matrix row;
 //!   - fails when any validator, derivation gate or named gate has no explicit
 //!     input declaration, when an owner or digest input names an unregistered
 //!     owner or unknown ledger selector, or when a named gate input declaration
@@ -55,6 +56,8 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 	}
 
 	Validate_Validator_Coverage(&Matrix, &mut Errors);
+
+	Validate_Derivation_Gate_Coverage(&Matrix, &mut Errors);
 
 	Validate_Scenario_Coverage(&Matrix, &mut Errors);
 
@@ -106,7 +109,12 @@ fn Validate_Gate(Gate:&Gate_Reference, Errors:&mut Vec<String>) {
 		Gate_Kind::Gate => {
 			let Needle = format!("\"{}\"", Gate.Name);
 
-			if !(include_str!("../Gate.rs").contains(&Needle)
+			let Registered = crate::Registry::Derivation_Gates()
+				.iter()
+				.any(|Each| Each.Name == Gate.Name);
+
+			if !(Registered
+				|| include_str!("../Gate.rs").contains(&Needle)
 				|| include_str!("../Gate/Checks.rs").contains(&Needle)
 				|| include_str!("../Gate/Derivation.rs").contains(&Needle))
 			{
@@ -359,6 +367,25 @@ fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 	}
 }
 
+pub(super) fn Validate_Derivation_Gate_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
+	let Mapped:BBTreeSet<&str> = Matrix
+		.Rows
+		.iter()
+		.flat_map(|Row| Row.Structural_Gates.iter())
+		.filter(|Gate| Gate.Kind == Gate_Kind::Gate)
+		.map(|Gate| Gate.Name)
+		.collect();
+
+	for Gate in crate::Registry::Derivation_Gates() {
+		if !Mapped.contains(Gate.Name) {
+			Errors.push(format!(
+				"registered derivation gate `{}` is not mapped by any verification matrix row",
+				Gate.Name
+			));
+		}
+	}
+}
+
 fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 	let Probed:BBTreeSet<&str> = Matrix
 		.Rows
@@ -466,7 +493,10 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 
 	for Row in &Matrix.Rows {
 		for Gate in Row.Structural_Gates {
-			if Gate.Kind == Gate_Kind::Gate {
+			if Gate.Kind == Gate_Kind::Gate
+				&& !Validators.contains(&Gate.Name)
+				&& !Derivation_Gates.contains(&Gate.Name)
+			{
 				Named.insert(Gate.Name);
 			}
 		}

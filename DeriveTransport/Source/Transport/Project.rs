@@ -2,10 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `DispatchGraph`: one typed dispatch row per manifest entry (`Key`,
+//! - `DispatchGraph`: the compact typed dispatch projection (`Key`,
 //!   `Channel`, `Method`, `Origins`, `Owner`, `Request`, `Response`, `Handler`,
-//!   `Swallow`, `Timeout`), projected from the same model and refusing an entry
-//!   whose route family is unclassified.
+//!   `Swallow`, `Timeout`): one row per `SkyEvent/` manifest entry plus one
+//!   `Swallow/<pattern>` policy row per Common `Route::Swallow` declaration,
+//!   projected from the same model and refusing any entry whose route family is
+//!   unclassified. Non-SkyEvent manifest entries stay owned by the manifest and
+//!   are not repeated.
 //! - `Model`: the derived manifest (`Entries`, `Channels`) and the classified
 //!   source rows (`Classified`) that are not manifest rows; every row reuses
 //!   the `Common::Transport::Manifest::Entry` types, never a parallel row type.
@@ -45,3 +48,6 @@ pub mod Model;
 
 #[path = "Project/Name.rs"]
 pub mod Name;
+
+#[path = "Project/SurfaceDescriptor.rs"]
+pub mod SurfaceDescriptor;

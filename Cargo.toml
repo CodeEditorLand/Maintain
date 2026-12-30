@@ -204,6 +204,7 @@ VerificationMatrix = { workspace = true }
 Verify = { workspace = true }
 Viewer = { workspace = true }
 Watch = { workspace = true }
+WorkspaceTopology = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }

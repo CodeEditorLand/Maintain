@@ -43,9 +43,8 @@ pub fn Fn(Primary:&[Type], Known:&[Type]) -> Vec<Type> {
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::{
-	Editor::{
-		Extract,
+use ::DeriveEditor::Editor::{
+	Extract,
 		Project::{
 			Contract::{
 				Fingerprint::Struct as Fingerprint,
@@ -58,6 +57,8 @@ use crate::{
 			},
 			Model::Type::Struct as Type,
 		},
-	},
+};
+
+use crate::{
 	Run::Analyse::Named::Fn as Named,
 };

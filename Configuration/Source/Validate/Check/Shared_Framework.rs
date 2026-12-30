@@ -491,7 +491,7 @@ fn Is_TypeScript_Test_File(Name:&str) -> bool {
 fn Ratchet_Path_Allowed(Rule:&Ratchet_Rule, Relative:&str) -> bool {
 	Rule.Allowed_Paths.iter().any(|Allowed| {
 		Relative == *Allowed
-			|| (Allowed.ends_with('/') && Relative.starts_with(Allowed))
+			|| (Allowed.ends_with('/') && Relative.starts_with(*Allowed))
 	})
 }
 
@@ -666,7 +666,7 @@ fn Scan_Fcd_File(
 ) {
 	let Relative = Relative_To(Root, File);
 
-	if Fcd_Allowed_Prefixes.iter().any(|Prefix| Relative.starts_with(Prefix)) {
+	if Fcd_Allowed_Prefixes.iter().any(|Prefix| Relative.starts_with(*Prefix)) {
 		return;
 	}
 
@@ -1360,7 +1360,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if Ratchet_Allowed_Paths.contains(&Relative.as_str())
 				|| Test_Harness_Allowed_Paths
 					.iter()
-					.any(|Prefix| Relative.starts_with(Prefix))
+					.any(|Prefix| Relative.starts_with(*Prefix))
 			{
 				continue;
 			}
@@ -1433,7 +1433,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			if Ratchet_Allowed_Paths.contains(&Relative.as_str())
 				|| Test_Harness_Allowed_Paths
 					.iter()
-					.any(|Prefix| Relative.starts_with(Prefix))
+					.any(|Prefix| Relative.starts_with(*Prefix))
 			{
 				continue;
 			}

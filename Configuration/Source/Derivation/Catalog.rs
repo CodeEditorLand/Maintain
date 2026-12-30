@@ -96,7 +96,6 @@ pub fn Shared_Machine() -> &'static Machine {
 	static SHARED:std::sync::OnceLock<Machine> = std::sync::OnceLock::new();
 
 	SHARED.get_or_init(|| {
-		use bbtree::unsync::BBTreeMap;
 		use Hosted::Derivation::Incremental::{Mode, Policy};
 
 		let Prelude:std::sync::Arc<dyn Hosted::Derivation::Prelude> =
@@ -3013,6 +3012,8 @@ mod Test {
 }
 
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use Hosted::Derivation::{
 	Certificate,

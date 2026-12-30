@@ -28,5 +28,6 @@ use crate::{
 		Extract::{Extractor::Struct as Extractor, Text::Fn as Text},
 		Project::{Contribution, Extraction, Registration},
 	},
-	Editor::Parse,
 };
+
+use ::DeriveEditor::Editor::Parse;

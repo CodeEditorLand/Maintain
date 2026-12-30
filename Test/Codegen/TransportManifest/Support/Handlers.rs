@@ -1,6 +1,6 @@
-//! # Test::Codegen::TransportManifest::Support::Handlers: The 287 HandlerRegistry rows.
+//! # Test::Codegen::TransportManifest::Support::Handlers: The 285 HandlerRegistry rows.
 
-/// The 287 HandlerRegistry rows.
+/// The 285 HandlerRegistry rows.
 pub(crate) fn Fn() -> Vec<Extract::Record::Handler::Struct> {
 	Extract::Entry::Handlers::Fn(&crate::Support::Root::Fn())
 		.expect("handler rows")

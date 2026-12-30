@@ -4,14 +4,16 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model through
 //!   `DeriveTransport::Transport::Fn`, validate it with
-//!   `Common::Transport::Manifest::Validate::Manifest`, project every entry
-//!   through `DeriveTransport::Transport::Project::DispatchGraph::Fn` into one typed
-//!   dispatch row, render the Rust manifest and both dispatch files, and write
+//!   `Common::Transport::Manifest::Validate::Manifest`, validate every entry's
+//!   classified origin and project the compact `SkyEvent/` and
+//!   `Swallow/<pattern>` rows through
+//!   `DeriveTransport::Transport::Project::DispatchGraph::Fn`, render the Rust
+//!   manifest and both compact dispatch files, and write
 //!   each through `Generator::Codegen::Engine::Emit::Write` only when its bytes
 //!   differ and `DryRun` is false; return whether any file changed. The
 //!   manifest is emitted as
 //!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` and the
-//!   dispatch graph is emitted as
+//!   compact dispatch projection is emitted as
 //!   `Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs` and
 //!   `Element/Wind/Source/Transport/Generated/DispatchGraph.ts`; the shared
 //!   write stage gates the changed `.ts` output once at its real path.
@@ -75,6 +77,25 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			&DispatchRows,
 		);
 
+	let SurfaceRows =
+		::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, LandRoot)
+			.map_err(|Why| Enum::Manifest(format!("surface-descriptor: {Why}")))?;
+
+	let SurfaceMeasured = Common::Surface::Measurement::Struct::Count(&SurfaceRows);
+
+	let Surface_Material =
+		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+			"surface-descriptor",
+			&SurfaceRows,
+		);
+
+	let SurfaceRustPath = LandRoot.join(
+		"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
+	);
+
+	let SurfaceTsPath = LandRoot
+		.join("Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts");
+
 	let RustPath = LandRoot.join(super::Constants::RustTarget::Const);
 
 	let DispatchRustPath = LandRoot.join(
@@ -84,7 +105,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let DispatchTsPath = LandRoot
 		.join("Element/Wind/Source/Transport/Generated/DispatchGraph.ts");
 
-	::CodegenOutput::Output::Batch::Bytes(
+	let Changed = ::CodegenOutput::Output::Batch::Bytes(
 		LandRoot,
 		DryRun,
 		vec![
@@ -137,8 +158,63 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 					.into_bytes())
 				}),
 			},
+			::CodegenOutput::Output::Batch::Job {
+				At: SurfaceRustPath,
+				Producer: super::Constants::Producer::Const,
+				Renderer: "Codegen::Output::Transport::SurfaceDescriptor::RenderRust/1",
+				Material: Surface_Material.clone(),
+				Render: Box::new(|| {
+					let SurfaceRust =
+						::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderRust(
+							&SurfaceRows,
+						);
+
+					syn::parse_file(&SurfaceRust).map_err(|Why| {
+						Enum::Manifest(format!(
+							"surface-descriptor: generated Rust does not parse: {Why}"
+						))
+					})?;
+
+					Ok(SurfaceRust.into_bytes())
+				}),
+			},
+			::CodegenOutput::Output::Batch::Job {
+				At: SurfaceTsPath,
+				Producer: super::Constants::Producer::Const,
+				Renderer: "Codegen::Output::Transport::SurfaceDescriptor::RenderTs/1",
+				Material: Surface_Material,
+				Render: Box::new(|| {
+					Ok(::DeriveTransport::Transport::Project::SurfaceDescriptor::RenderTs(
+						&SurfaceRows,
+					)
+					.into_bytes())
+				}),
+			},
 		],
-	)
+	)?;
+
+	if !DryRun {
+		let Store_Path =
+			LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+		let Source_Digest = Hosted::Digest::Bytes::Fn(
+			format!("{}:{}:{}", SurfaceRows.len(), SurfaceMeasured.Total, SurfaceMeasured.Weight)
+				.as_bytes(),
+		);
+
+		let Derived =
+			::DeriveTransport::Transport::Project::SurfaceDescriptor::Derived_Rows(
+				&SurfaceRows,
+				&SurfaceMeasured,
+				&Source_Digest,
+			);
+
+		Store::Derived::Publish::Fn(&Store_Path, &Derived).map_err(|Why| {
+			Enum::Manifest(format!("surface-descriptor: publish: {Why}"))
+		})?;
+	}
+
+	Ok(Changed)
 }
 
 use std::path::Path;

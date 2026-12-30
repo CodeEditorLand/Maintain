@@ -199,7 +199,6 @@ impl DerivationDomain for Domain {
 	const VERSION:&'static str = super::Model::Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
-		use bbtree::unsync::BBTreeMap;
 		use Hosted::Derivation::Incremental::Part;
 
 		let Parts = [
@@ -261,6 +260,8 @@ impl DerivationDomain for Domain {
 }
 
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use Hosted::Derivation::{
 	Artifact,

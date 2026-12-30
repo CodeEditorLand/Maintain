@@ -193,5 +193,6 @@ use crate::{
 		},
 		Project::{Contribution, Extraction, Registration},
 	},
-	Editor::Parse,
 };
+
+use ::DeriveEditor::Editor::Parse;

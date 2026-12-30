@@ -9,6 +9,13 @@
 /// When the caller supplies a generated icon set, the same override carries
 /// its ordered `bundle.icon` list and `app.trayIcon.iconPath`; Tauri's JSON
 /// Patch merge preserves the base tray fields.
+/// When `.vscode/land-config.json` enables `binary.updater` with a non-empty
+/// `pubkey` and endpoints, the override also emits `bundle.createUpdaterArtifacts:
+/// true` and `plugins.updater` (endpoints, pubkey, passive Windows install
+/// mode) from that single owner; otherwise the tracked
+/// `createUpdaterArtifacts: false` is preserved so unsigned bundle builds do
+/// not demand `TAURI_SIGNING_PRIVATE_KEY`.
+///
 /// The override also carries the product version
 /// (`Common::Generated::BuildInfo::Version`, projected from
 /// `Element/Sky/Public/product.json`) and blanks `build.beforeBuildCommand`:
@@ -87,6 +94,8 @@ pub(crate) fn Fn(
 	Blank_Before_Build(&mut Config);
 
 	Apply_Icons(&mut Config, Icons);
+
+	Apply_Updater(&mut Config, &CWD);
 
 	Ok(Config.to_string())
 }
@@ -187,6 +196,68 @@ fn Apply_Icons(
 	}
 }
 
+/// Project the single `binary.updater` owner onto Tauri's updater surface.
+///
+/// `bundle.createUpdaterArtifacts` and `plugins.updater` are emitted only when
+/// `.vscode/land-config.json` declares `binary.updater.enabled: true`, a
+/// non-empty `pubkey` and at least one endpoint. An unconfigured or unsigned
+/// build keeps the tracked `createUpdaterArtifacts: false`, so an ordinary
+/// bundle build never demands `TAURI_SIGNING_PRIVATE_KEY`. The endpoints,
+/// public key and Windows install mode come from that one owner, never from a
+/// second table in `tauri.conf.json`.
+fn Apply_Updater(Config:&mut serde_json::Value, CWD:&std::path::Path) {
+	let Loaded = crate::Configuration::Load::Fn(
+		&CWD.join(".vscode").join("land-config.json"),
+	)
+	.ok();
+
+	Apply_Updater_Settings(
+		Config,
+		Loaded
+			.as_ref()
+			.and_then(|Each| Each.Binary.as_ref())
+			.and_then(|Each| Each.Updater.as_ref()),
+	);
+}
+
+fn Apply_Updater_Settings(
+	Config:&mut serde_json::Value,
+
+	Updater:Option<&::ConfigurationCore::Binary::Updater::Struct>,
+) {
+	let Some(Updater) = Updater else {
+		return;
+	};
+
+	if Updater.Enabled != Some(true) {
+		return;
+	}
+
+	let Some(Pubkey) = Updater
+		.Pubkey
+		.as_deref()
+		.map(str::trim)
+		.filter(|Each| !Each.is_empty())
+	else {
+		return;
+	};
+
+	let Endpoints = Updater.Endpoints.clone().unwrap_or_default();
+
+	if Endpoints.is_empty() {
+		return;
+	}
+
+	Config["bundle"]["createUpdaterArtifacts"] = serde_json::json!(true);
+
+	Config["plugins"]["updater"] = serde_json::json!({
+		"dangerousInsecureTransportProtocol": false,
+		"endpoints": Endpoints,
+		"pubkey": Pubkey,
+		"windows": { "installMode": "passive" },
+	});
+}
+
 #[cfg(test)]
 mod tests {
 	use std::path::PathBuf;
@@ -194,7 +265,7 @@ mod tests {
 	use bbtree::unsync::BBTreeMap;
 	use ::Icon::{Set::Struct as IconSet, Variant::Enum as IconVariant};
 
-	use super::{Apply_Icons, Blank_Before_Build};
+	use super::{Apply_Icons, Apply_Updater_Settings, Blank_Before_Build};
 
 	#[test]
 	fn before_build_hook_is_blanked_so_tauri_does_not_rebuild_sky() {
@@ -244,9 +315,58 @@ mod tests {
 
 		assert!(Config["bundle"]["resources"].is_object());
 	}
+
+	#[test]
+	fn updater_override_requires_enabled_pubkey_and_endpoint() {
+		let Updater = |Enabled:bool, Pubkey:&str, Endpoints:Vec<String>| {
+			::ConfigurationCore::Binary::Updater::Struct {
+				Enabled:Some(Enabled),
+
+				Endpoints:Some(Endpoints),
+
+				Pubkey:Some(Pubkey.to_string()),
+			}
+		};
+
+		let mut Config = serde_json::json!({
+			"bundle": { "resources": {} },
+		});
+
+		Apply_Updater_Settings(
+			&mut Config,
+			Some(&Updater(true, "", vec![String::from("https://releases.editor.land")])),
+		);
+
+		assert!(Config["bundle"]["createUpdaterArtifacts"].is_null());
+
+		assert!(Config["plugins"]["updater"].is_null());
+
+		Apply_Updater_Settings(
+			&mut Config,
+			Some(&Updater(
+				true,
+				"RWQAAQIDBAUGBw==",
+				vec![String::from("https://releases.editor.land")],
+			)),
+		);
+
+		assert_eq!(Config["bundle"]["createUpdaterArtifacts"], true);
+
+		assert_eq!(
+			Config["plugins"]["updater"]["pubkey"],
+			"RWQAAQIDBAUGBw=="
+		);
+
+		assert_eq!(
+			Config["plugins"]["updater"]["endpoints"][0],
+			"https://releases.editor.land"
+		);
+	}
 }
 
 use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
 
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

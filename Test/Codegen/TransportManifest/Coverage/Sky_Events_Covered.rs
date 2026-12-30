@@ -7,10 +7,12 @@ fn Fn() {
 
 	let Events = IPCSkyEvent::Enum::All();
 
+	let Measured = crate::Support::Measurement::Fn();
+
 	assert_eq!(
 		Events.len(),
-		Policy::Pin::SkyEventCount::Const,
-		"Sky event wires"
+		Measured.ByFamily.get("SkyEvent").copied().unwrap_or(0),
+		"SurfaceDescriptor SkyEvent family count equals the Common Sky events"
 	);
 
 	for Variant in Events {
@@ -27,13 +29,28 @@ fn Fn() {
 		assert_eq!(Entry.Handler.Function, Variant.Name(), "{Wire} variant");
 	}
 
-	assert_eq!(Events.len(), 192, "192 Sky events covered");
+	let Expected:BBTreeSet<String> = Events
+		.iter()
+		.map(|Variant| format!("SkyEvent/{}", Variant.AsStr()))
+		.collect();
+
+	let Actual:BBTreeSet<String> = Model
+		.Entries
+		.iter()
+		.filter(|Each| Each.ID.starts_with("SkyEvent/"))
+		.map(|Each| Each.ID.clone())
+		.collect();
+
+	crate::Support::Coverage::Fn(&Expected, &Actual, "SkyEvent manifest entries")
+		.expect("every Common Sky event wire has exactly one manifest entry");
 }
 
 use std::{
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
+
+use bbtree::unsync::BBTreeSet;
 
 use Common::{
 	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},

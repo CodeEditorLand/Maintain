@@ -1840,7 +1840,11 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 					"Dependency/Microsoft/Dependency/Editor",
 				),
 
+				UpstreamVersion:String::new(),
+
 				UpstreamCommit:String::from("test"),
+
+				UpstreamDigest:String::new(),
 
 				Scanned:1,
 
@@ -4021,4 +4025,3 @@ fn ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass() {
 }
 
 use TestSupport::Environment;
-

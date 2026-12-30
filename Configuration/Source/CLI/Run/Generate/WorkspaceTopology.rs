@@ -34,7 +34,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 	let ID = "Maintain.WorkspaceTopology";
 
 	if Check {
-		crate::Build::Resolution::WorkspaceTopology::Check::Fn(&LandRoot)
+		::WorkspaceTopology::Check::Fn(&LandRoot)
 			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		println!("workspace-topology: current");

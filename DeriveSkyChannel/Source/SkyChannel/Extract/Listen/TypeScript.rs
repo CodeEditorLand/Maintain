@@ -25,10 +25,12 @@ pub fn Fn(
 }
 
 use crate::{
-	Channel::Project::Event,
-	Editor::Parse,
 	SkyChannel::{
 		Extract::Listen::TypeScriptExtractor::Struct as TypeScriptExtractor,
 		Project::Listen,
 	},
 };
+
+use ::DeriveChannel::Channel::Project::Event;
+
+use ::DeriveEditor::Editor::Parse;

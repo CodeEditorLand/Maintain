@@ -1,0 +1,1366 @@
+//! # DeriveTransport::Transport::Project::SurfaceDescriptor: the canonical SurfaceDescriptor projection
+//!
+//! ## Contract
+//!
+//! - `Fn(Model, LandRoot) -> Result<Vec<Descriptor::Struct>, String>` projects
+//!   one `Common::Surface::Descriptor::Struct` (SurfaceDescriptor/SurfaceUnit)
+//!   row per typed VS Code surface member from the existing owners:
+//!   transport manifest entries and channels, derived `MainThreadProtocol`
+//!   rows, EffectClaims rows, derived `Surface` rows, `ProviderRegistration`
+//!   families, `ObjectOwnership` families, `ContextKey` rows, `FeatureGraph`
+//!   nodes, `VSCodeDTSSurface` declarations and the Air daemon gRPC
+//!   `AirService` RPCs parsed from `Element/Air/Proto/Air.proto` (ExternalProtocol
+//!   / RequestResponse rows; no hand table).
+//! - Every row carries the closed `SurfaceKind` and `Pattern`, the typed
+//!   address `<SurfaceKind>:<Shape>.<Member>`, TS/contract type signature,
+//!   owner, codec, reply/effect/guard/scope policy, capability/tier,
+//!   provenance, tests anchor, family/source, Verified Contract Unit state
+//!   (`State`, `Implementation`, `Verification`) and portable `Weight`.
+//! - `Derived::Rows` maps the same rows to `Store::Derived::Kind::SurfaceDescriptor`
+//!   rows plus one `Summary` measurement row; `RenderRust` and `RenderTs` emit
+//!   the typed Rust and TypeScript projections from the same rows.
+//! - `MUST` derive only from upstream facts and existing typed owners; no
+//!   hand-maintained descriptor table exists (mechanism: reads `Store::Upstream`
+//!   and `Store::Derived` plus Common tables).
+//!
+//! ## Limits
+//!
+//! - Descriptor derivation only; emission and publishing live in
+//!   `CodegenTransport::Output::Transport::Fn` and validation lives in
+//!   `Common::Surface::Validate`.
+//! - Every row's `Provenance` carries the stored upstream fact identity
+//!   (`upstream=<version>@<digest>` from `Store::Upstream::FactSnapshot`) when
+//!   known; version overlays are classified by
+//!   `Rest::Fact::Upstream::Compatibility` (universal `Common::Surface::Graph`
+//!   nodes/edges), never a hand-maintained version table.
+
+use std::path::Path;
+
+use Common::Surface::{Descriptor, Kind, Measurement, Pattern, State, Validate};
+
+/// Derive one SurfaceDescriptor row per typed VS Code surface member.
+pub fn Fn(
+	Model:&super::Model::Struct,
+	LandRoot:&Path,
+) -> Result<Vec<Descriptor::Struct>, String> {
+	let Store_Path =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let mut Rows:Vec<Descriptor::Struct> = Vec::new();
+
+	let Provenance = match Store::Upstream::FactSnapshot::Read_Manifest(&Store_Path) {
+		Ok(Manifest)
+			if !Manifest.Upstream.Version.is_empty()
+				|| !Manifest.Upstream.Digest.is_empty() =>
+		{
+			format!(
+				"Maintain.Codegen.Transport@SurfaceDescriptor/1 upstream={}@{}",
+				Manifest.Upstream.Version, Manifest.Upstream.Digest
+			)
+		},
+
+		_ => String::from("Maintain.Codegen.Transport@SurfaceDescriptor/1"),
+	};
+
+	// --- Transport manifest entries: HostBoundaryIPC / WorkbenchService /
+	// Effect / ExternalProtocol / MainThreadProtocol members ---
+	for EntryRow in &Model.Entries {
+		let (KindValue, PatternValue) = Entry_Kind(&EntryRow.ID, EntryRow.Kind);
+
+		let (Shape, Member) = Split_ID(&EntryRow.ID);
+
+		let mut Row = Base(KindValue, PatternValue, &Shape, &Member, &Provenance);
+
+		Row.TypeSignature = format!(
+			"{}.{}({}) -> {}",
+			Shape,
+			Member,
+			EntryRow.Handler.Wire,
+			Reply_Class(EntryRow.Kind)
+		);
+
+		Row.Direction = match EntryRow.Direction {
+			Common::Transport::Manifest::Entry::Direction::ClientToHost => "ClientToHost",
+			Common::Transport::Manifest::Entry::Direction::HostToClient => "HostToClient",
+			Common::Transport::Manifest::Entry::Direction::Bidirectional => "Bidirectional",
+		}
+		.to_string();
+
+		Row.Request = EntryRow.Shape.Name.clone();
+
+		Row.Response = Reply_Class(EntryRow.Kind).to_string();
+
+		Row.Event = match EntryRow.Kind {
+			Common::Transport::Manifest::Entry::Kind::Event
+			| Common::Transport::Manifest::Entry::Kind::ChannelEvent => "Event".to_string(),
+			_ => "None".to_string(),
+		};
+
+		Row.Codec = Codec_Of_Wire(EntryRow.Wire).to_string();
+
+		Row.Owner = EntryRow.Owner.AsStr().to_string();
+
+		Row.ReplyPolicy = match EntryRow.Kind {
+			Common::Transport::Manifest::Entry::Kind::Request
+			| Common::Transport::Manifest::Entry::Kind::ChannelCall => "Reply".to_string(),
+			_ => "NoReply".to_string(),
+		};
+
+		Row.EffectPolicy = match EntryRow.EffectClaim.is_some() {
+			true => "EffectClaims".to_string(),
+			false => "None".to_string(),
+		};
+
+		Row.Guard = "OwnerGate".to_string();
+
+		Row.SessionScope = "Session".to_string();
+
+		Row.Capability = Capability_Of_Kind(KindValue).to_string();
+
+		Row.Tier = Tier_Of_Kind(KindValue).to_string();
+
+		Row.Family = match EntryRow.ID.starts_with("IPC/") {
+			true => "IPC",
+			false => Shape_Prefix(&EntryRow.ID),
+		}
+		.to_string();
+
+		Row.Source = "Transport::Manifest::Entry".to_string();
+
+		Row.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+
+		Row.State = State::Lifecycle::Enum::Described;
+
+		Row.Implementation = match KindValue {
+			Kind::Enum::MainThreadProtocol => State::Implementation::Enum::Stock,
+			Kind::Enum::Effect => State::Implementation::Enum::Stock,
+			_ => State::Implementation::Enum::Bridge,
+		};
+
+		Row.Verification = State::Verification::Enum::Static;
+
+		Row.Weight = 1;
+
+		Rows.push(Row);
+	}
+
+	// --- Transport channels: stream units ---
+	for Channel in &Model.Channels {
+		let ID = Channel.ID.AsStr();
+
+		let KindValue = match ID.starts_with("IPC/") {
+			true => Kind::Enum::HostBoundaryIPC,
+			false => match ID.starts_with("ExtHostRPC/") {
+				true => Kind::Enum::MainThreadProtocol,
+				false => Kind::Enum::ExternalProtocol,
+			},
+		};
+
+		let mut Row = Base(
+			KindValue,
+			Pattern::Enum::Stream,
+			"Channel",
+			ID,
+			&Provenance,
+		);
+
+		Row.TypeSignature = format!("Channel<{ID}>");
+
+		Row.Direction = "Bidirectional".to_string();
+
+		Row.Event = "ChannelEvent".to_string();
+
+		Row.Codec = Codec_Of_Wire(Channel.Wire).to_string();
+
+		Row.Owner = Tier_Of_Kind(KindValue).to_string();
+
+		Row.ReplyPolicy = "Reply".to_string();
+
+		Row.Guard = "OwnerGate".to_string();
+
+		Row.SessionScope = "Session".to_string();
+
+		Row.Capability = Capability_Of_Kind(KindValue).to_string();
+
+		Row.Tier = Tier_Of_Kind(KindValue).to_string();
+
+		Row.Family = "Channel".to_string();
+
+		Row.Source = "Transport::Manifest::Channel".to_string();
+
+		Row.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+
+		Row.State = State::Lifecycle::Enum::Described;
+
+		Row.Implementation = State::Implementation::Enum::Bridge;
+
+		Row.Verification = State::Verification::Enum::Static;
+
+		Row.Weight = 1;
+
+		Rows.push(Row);
+	}
+
+	// --- Derived MainThreadProtocol rows: one per protocol method/event ---
+	let Protocol_Rows = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::MainThreadProtocol,
+	)
+	.map_err(|Why| format!("surface-descriptor: MainThreadProtocol rows: {Why}"))?;
+
+	for Row in &Protocol_Rows {
+		let Shape = Cell_Text(Row, "Shape");
+
+		let Method = match Cell_Text(Row, "Method") {
+			true => Cell_Text_Value(Row, "Method"),
+			false => Row.Key.clone(),
+		};
+
+		if Shape.is_empty() || Method.is_empty() {
+			continue;
+		}
+
+		let Event = Cell_Flag(Row, "Event");
+
+		let PatternValue = match Event {
+			true => Pattern::Enum::Event,
+			false => Pattern::Enum::RequestResponse,
+		};
+
+		let mut Out = Base(
+			Kind::Enum::MainThreadProtocol,
+			PatternValue,
+			&Shape,
+			&Method,
+			"Maintain.Codegen.MainThreadProtocol",
+		);
+
+		let Request = Cell_Text_Value(Row, "Request");
+
+		let Response = Cell_Text_Value(Row, "Response");
+
+		Out.TypeSignature = format!("{Shape}.{Method}({Request}) -> {Response}");
+
+		Out.Direction = "Bidirectional".to_string();
+
+		Out.Request = Request;
+
+		Out.Response = Response;
+
+		Out.Event = match Event {
+			true => "Event".to_string(),
+			false => "None".to_string(),
+		};
+
+		Out.Codec = match Cell_List(Row, "TypeNames").is_empty() {
+			true => "Hosted::Boundary".to_string(),
+			false => "Contract::CrossLanguage".to_string(),
+		};
+
+		Out.Owner = match Cell_Text(Row, "Owner") {
+			true => Cell_Text_Value(Row, "Owner"),
+			false => "StockRenderer".to_string(),
+		};
+
+		Out.ReplyPolicy = match Cell_Flag(Row, "RequiresReplyRouting") {
+			true => "AwaitRenderer".to_string(),
+			false => "NoReply".to_string(),
+		};
+
+		Out.EffectPolicy = match Cell_Text(Row, "SideEffect") {
+			true => Cell_Text_Value(Row, "SideEffect"),
+			false => "None".to_string(),
+		};
+
+		Out.Guard = match Cell_Text(Row, "Guard") {
+			true => Cell_Text_Value(Row, "Guard"),
+			false => "OwnerGate".to_string(),
+		};
+
+		Out.SessionScope = "Session".to_string();
+
+		Out.Capability = "TierMainThread".to_string();
+
+		Out.Tier = "Stock".to_string();
+
+		Out.Family = "MainThreadProtocol".to_string();
+
+		Out.Source = "Store::Derived::MainThreadProtocol".to_string();
+
+		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Stock;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 2;
+
+		Rows.push(Out);
+	}
+
+	// --- EffectClaims rows: one Effect contract per upstream claim ---
+	let Claim_Rows = Store::Upstream::EffectClaim::Read(&Store_Path)
+		.map_err(|Why| format!("surface-descriptor: EffectClaim rows: {Why}"))?;
+
+	let mut Claims:Vec<(String, String, String)> = Claim_Rows
+		.iter()
+		.map(|Each| (Each.Domain.clone(), Each.Method.clone(), Each.Kind.clone()))
+		.collect();
+
+	Claims.sort();
+
+	Claims.dedup();
+
+	for (Domain, Method, ClaimKind) in &Claims {
+		let Member = format!("{Method}:{ClaimKind}");
+
+		let mut Out = Base(
+			Kind::Enum::Effect,
+			Pattern::Enum::Effect,
+			Domain,
+			&Member,
+			"Maintain.Codegen.Transport@EffectClaims",
+		);
+
+		Out.TypeSignature = format!("Effect<{Domain}:{Method}:{ClaimKind}>");
+
+		Out.Direction = "ClientToHost".to_string();
+
+		Out.Codec = "Hosted::Boundary".to_string();
+
+		Out.Owner = "Mountain".to_string();
+
+		Out.ReplyPolicy = "NoReply".to_string();
+
+		Out.EffectPolicy = "EffectClaims".to_string();
+
+		Out.Guard = "OwnerGate".to_string();
+
+		Out.SessionScope = "Session".to_string();
+
+		Out.Capability = "TierEffect".to_string();
+
+		Out.Tier = "Mountain".to_string();
+
+		Out.Family = "EffectClaims".to_string();
+
+		Out.Source = "Store::Upstream::EffectClaim".to_string();
+
+		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Stock;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+
+	// --- Derived Surface rows: workbench/UI surfaces ---
+	let Surface_Rows = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::Surface,
+	)
+	.map_err(|Why| format!("surface-descriptor: Surface rows: {Why}"))?;
+
+	for Row in &Surface_Rows {
+		if Row.Key == "Summary" {
+			continue;
+		}
+
+		let (Shape, Member) = Split_ID(&Row.Key);
+
+		let KindValue = match Member.starts_with("ExtHostRPC/") {
+			true => Kind::Enum::MainThreadProtocol,
+			false => match Member.starts_with("VSCodeAPI/") {
+				true => Kind::Enum::ExtensionAPI,
+				false => match Member.starts_with("Node/") {
+					true => Kind::Enum::WorkbenchService,
+					false => Kind::Enum::UserInterfaceLocalOnly,
+				},
+			},
+		};
+
+		let PatternValue = match KindValue {
+			Kind::Enum::MainThreadProtocol => Pattern::Enum::RequestResponse,
+			Kind::Enum::ExtensionAPI => Pattern::Enum::Callback,
+			Kind::Enum::WorkbenchService => Pattern::Enum::Command,
+			_ => Pattern::Enum::LocalOnly,
+		};
+
+		let mut Out = Base(KindValue, PatternValue, &Shape, &Member, "Maintain.Codegen.Surface");
+
+		Out.TypeSignature = format!("Surface<{Member}>");
+
+		Out.Direction = match KindValue {
+			Kind::Enum::UserInterfaceLocalOnly => "Local",
+			_ => "Bidirectional",
+		}
+		.to_string();
+
+		Out.Codec = match PatternValue {
+			Pattern::Enum::LocalOnly => "None".to_string(),
+			_ => "Hosted::Boundary".to_string(),
+		};
+
+		Out.Owner = "StockRenderer".to_string();
+
+		Out.ReplyPolicy = match PatternValue {
+			Pattern::Enum::LocalOnly => "None".to_string(),
+			_ => "Reply".to_string(),
+		};
+
+		Out.EffectPolicy = "None".to_string();
+
+		Out.Guard = "OwnerGate".to_string();
+
+		Out.SessionScope = "Window".to_string();
+
+		Out.Capability = "TierWorkbench".to_string();
+
+		Out.Tier = "Stock".to_string();
+
+		Out.Family = "Surface".to_string();
+
+		Out.Source = "Store::Derived::Surface".to_string();
+
+		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Stock;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+
+	// --- Swallow policy rows: one policy descriptor per authored swallow pattern ---
+	for &(Swallow_Pattern, Swallow_Kind, Swallow_Owner) in Common::IPC::Channel::Route::Swallow {
+		let mut Out = Base(
+			Kind::Enum::HostBoundaryIPC,
+			Pattern::Enum::Command,
+			"Swallow",
+			Swallow_Pattern,
+			"Common::IPC::Channel::Route::Swallow",
+		);
+
+		Out.TypeSignature = format!("Swallow<{Swallow_Pattern}>:{Swallow_Kind}");
+
+		Out.Direction = "ClientToHost".to_string();
+
+		Out.Codec = "Hosted::Boundary".to_string();
+
+		Out.Owner = Swallow_Owner.to_string();
+
+		Out.ReplyPolicy = "NoReply".to_string();
+
+		Out.EffectPolicy = "None".to_string();
+
+		Out.Guard = "SwallowPolicy".to_string();
+
+		Out.SessionScope = "Stateless".to_string();
+
+		Out.Capability = "TierIPC".to_string();
+
+		Out.Tier = "Mountain".to_string();
+
+		Out.Family = "SwallowPolicy".to_string();
+
+		Out.Source = "Common::IPC::Channel::Route::Swallow".to_string();
+
+		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Stock;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+	// --- ProviderRegistration families ---
+	for ProviderRow in Common::Provider::Registration::Rows {
+		let mut Out = Base(
+			Kind::Enum::Provider,
+			Pattern::Enum::ProviderRegistration,
+			"Provider",
+			ProviderRow.Name,
+			"Common::Provider::Registration",
+		);
+
+		Out.TypeSignature = format!("Provider<{}>", ProviderRow.Name);
+
+		Out.Direction = "ClientToHost".to_string();
+
+		Out.Codec = "Hosted::Boundary".to_string();
+
+		Out.Owner = ProviderRow.Owner.to_string();
+
+		Out.ReplyPolicy = "NoReply".to_string();
+
+		Out.EffectPolicy = "None".to_string();
+
+		Out.Guard = "Hosted::Registration::Broker".to_string();
+
+		Out.SessionScope = "Session".to_string();
+
+		Out.Capability = "TierProvider".to_string();
+
+		Out.Tier = "Mountain".to_string();
+
+		Out.Family = "ProviderRegistration".to_string();
+
+		Out.Source = "Common::Provider::Registration::Rows".to_string();
+
+		Out.Tests = "Element/Common/Configuration/Source/ObjectOwnership/Test.rs".to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Bridge;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+
+	// --- ObjectOwnership families ---
+	for OwnershipRow in Common::ObjectOwnership::Table::Rows {
+		let Slug = OwnershipRow.Family.As_Str();
+
+		let mut Out = Base(
+			Kind::Enum::ObjectHandle,
+			Pattern::Enum::ObjectHandle,
+			"Object",
+			Slug,
+			"Common::ObjectOwnership",
+		);
+
+		Out.TypeSignature = format!("ObjectHandle<{Slug}>");
+
+		Out.Direction = "ClientToHost".to_string();
+
+		Out.Codec = "Hosted::Boundary".to_string();
+
+		Out.Owner = OwnershipRow.Authority.to_string();
+
+		Out.ReplyPolicy = "NoReply".to_string();
+
+		Out.EffectPolicy = "None".to_string();
+
+		Out.Guard = "Hosted::Object::Registry".to_string();
+
+		Out.SessionScope = "Session".to_string();
+
+		Out.Capability = "TierObject".to_string();
+
+		Out.Tier = "Mountain".to_string();
+
+		Out.Family = "ObjectOwnership".to_string();
+
+		Out.Source = "Common::ObjectOwnership::Table::Rows".to_string();
+
+		Out.Tests = "Element/Common/Configuration/Source/ObjectOwnership/Test.rs".to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Bridge;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+
+	// --- Context keys: State/StateSnapshot rows ---
+	for Context_Key in Common::Generated::ContextKey::CONTEXT_KEYS {
+		let mut Out = Base(
+			Kind::Enum::State,
+			Pattern::Enum::StateSnapshot,
+			"ContextKey",
+			Context_Key,
+			"Maintain.Codegen.Identity@ContextKey",
+		);
+
+		Out.TypeSignature = format!("ContextKey<{Context_Key}>");
+
+		Out.Direction = "Local".to_string();
+
+		Out.Codec = "None".to_string();
+
+		Out.Owner = "StockRenderer".to_string();
+
+		Out.ReplyPolicy = "None".to_string();
+
+		Out.EffectPolicy = "None".to_string();
+
+		Out.Guard = "OwnerGate".to_string();
+
+		Out.SessionScope = "Window".to_string();
+
+		Out.Capability = "TierContextKey".to_string();
+
+		Out.Tier = "Stock".to_string();
+
+		Out.Family = "ContextKey".to_string();
+
+		Out.Source = "Common::Generated::ContextKey::CONTEXT_KEYS".to_string();
+
+		Out.Tests = "Element/Common/Test/Generated/ContextKey.rs".to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Stock;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+
+	// --- FeatureCore graph nodes: capabilities, features, profiles, gates and projections ---
+	let Feature_Rows = Store::Derived::Read::Fn(
+		&Store_Path,
+		Store::Derived::Kind::Enum::FeatureGraph,
+	)
+	.map_err(|Why| format!("surface-descriptor: FeatureGraph rows: {Why}"))?;
+
+	for Row in &Feature_Rows {
+		let Some((Prefix, Rest)) = Row.Key.split_once('/') else {
+			continue;
+		};
+
+		if Prefix == "Edge" {
+			continue;
+		}
+
+		let mut Out = Base(
+			Kind::Enum::BuildDerivation,
+			Pattern::Enum::Derivation,
+			Prefix,
+			Rest,
+			"Maintain.FeatureCore@FeatureGraph",
+		);
+
+		Out.TypeSignature = format!("FeatureGraph<{Prefix}:{Rest}>");
+
+		Out.Direction = "Local".to_string();
+
+		Out.Codec = "None".to_string();
+
+		Out.Owner = "Maintain".to_string();
+
+		Out.ReplyPolicy = "None".to_string();
+
+		Out.EffectPolicy = "None".to_string();
+
+		Out.Guard = "OwnerGate".to_string();
+
+		Out.SessionScope = "Stateless".to_string();
+
+		Out.Capability = match Prefix == "Capability" {
+			true => Rest.to_string(),
+			false => String::new(),
+		};
+
+		Out.Tier = "All".to_string();
+
+		Out.Family = Prefix.to_string();
+
+		Out.Source = "Store::Derived::FeatureGraph".to_string();
+
+		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Native;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = match Prefix {
+			"Capability" => 3,
+			"Feature" => 2,
+			_ => 1,
+		};
+
+		Rows.push(Out);
+	}
+
+	// --- vscode.d.ts declarations: ExtensionAPI rows ---
+	let Dts_Rows = Store::Upstream::VSCodeDTSSurface::Read(&Store_Path)
+		.map_err(|Why| format!("surface-descriptor: vscode.d.ts surface rows: {Why}"))?;
+
+	for Dts in &Dts_Rows {
+		let Member = format!("{}#{}", Dts.Name, Dts.Index);
+
+		let mut Out = Base(
+			Kind::Enum::ExtensionAPI,
+			Pattern::Enum::Callback,
+			&Dts.Namespace,
+			&Member,
+			"Rest.Fact.Upstream.VSCodeDTSSurface",
+		);
+
+		Out.TypeSignature = format!("vscode.{}.{}", Dts.Namespace, Dts.Name);
+
+		Out.Direction = "ClientToHost".to_string();
+
+		Out.Codec = "Contract::CrossLanguage".to_string();
+
+		Out.Owner = "Node".to_string();
+
+		Out.ReplyPolicy = "Reply".to_string();
+
+		Out.EffectPolicy = "None".to_string();
+
+		Out.Guard = "OwnerGate".to_string();
+
+		Out.SessionScope = "Session".to_string();
+
+		Out.Capability = "TierExtensionAPI".to_string();
+
+		Out.Tier = "Node".to_string();
+
+		Out.Family = "VSCodeAPI".to_string();
+
+		Out.Source = "Store::Upstream::VSCodeDTSSurface".to_string();
+
+		Out.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Stock;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+
+	// --- Air daemon gRPC service: ExternalProtocol / RequestResponse rows
+	// derived from the first-party proto surface (`Element/Air/Proto/Air.proto`).
+	let Air_Proto_Path = LandRoot.join("Element/Air/Proto/Air.proto");
+
+	let Air_Digest = Hosted::Digest::Stream::Read(&Air_Proto_Path)
+		.map(|(Digest, _)| Digest)
+		.unwrap_or_default();
+
+	let Air_Source = match Air_Digest.is_empty() {
+		true => String::from("Element/Air/Proto/Air.proto"),
+
+		false => format!("Element/Air/Proto/Air.proto#{Air_Digest}"),
+	};
+
+	for (RPC, Request_Type, Response_Type) in Air_Service_RPCs(&Air_Proto_Path)? {
+		let mut Row = Base(
+			Kind::Enum::ExternalProtocol,
+			Pattern::Enum::RequestResponse,
+			"AirService",
+			&RPC,
+			&Provenance,
+		);
+
+		Row.TypeSignature =
+			format!("AirService.{RPC}({Request_Type}) -> {Response_Type}");
+
+		Row.Direction = "ClientToHost".to_string();
+
+		Row.Request = Request_Type;
+
+		Row.Response = Response_Type;
+
+		Row.Codec = "Contract::CrossLanguage".to_string();
+
+		Row.Owner = "Mountain".to_string();
+
+		Row.ReplyPolicy = "Reply".to_string();
+
+		Row.EffectPolicy = "None".to_string();
+
+		Row.Guard = "OwnerGate".to_string();
+
+		Row.SessionScope = "Session".to_string();
+
+		Row.Capability =
+			Capability_Of_Kind(Kind::Enum::ExternalProtocol).to_string();
+
+		Row.Tier = Tier_Of_Kind(Kind::Enum::ExternalProtocol).to_string();
+
+		Row.Family = "AirService".to_string();
+
+		Row.Source = Air_Source.clone();
+
+		Row.Tests = "Element/Maintain/Test/Codegen/TransportManifest".to_string();
+
+		Row.State = State::Lifecycle::Enum::Described;
+
+		Row.Implementation = State::Implementation::Enum::Bridge;
+
+		Row.Verification = State::Verification::Enum::Static;
+
+		Row.Weight = 1;
+
+		Rows.push(Row);
+	}
+
+	Rows.sort_by(|Left, Right| Left.ID.cmp(&Right.ID));
+
+	Validate::Rows(&Rows)?;
+
+	Ok(Rows)
+}
+
+/// Parse the Air daemon gRPC service RPCs from the first-party proto source.
+///
+/// Returns `(RPC name, Request type, Response type)` in declaration order for
+/// every `rpc` inside `service AirService { ... }`; a streaming marker is
+/// stripped from the message type name.
+fn Air_Service_RPCs(Proto_Path:&Path) -> Result<Vec<(String, String, String)>, String> {
+	let Text = std::fs::read_to_string(Proto_Path).map_err(|Why| {
+		format!("surface-descriptor: read {}: {Why}", Proto_Path.display())
+	})?;
+
+	let mut Out:Vec<(String, String, String)> = Vec::new();
+
+	let mut Inside = false;
+
+	for Line in Text.lines() {
+		let Trimmed = Line.split("//").next().unwrap_or("").trim();
+
+		if !Inside {
+			if Trimmed.starts_with("service AirService") {
+				Inside = true;
+			}
+
+			continue;
+		}
+
+		if Trimmed.starts_with('}') {
+			break;
+		}
+
+		let Some(Rest) = Trimmed.strip_prefix("rpc ") else {
+			continue;
+		};
+
+		let Some((Name, Tail)) = Rest.split_once('(') else {
+			continue;
+		};
+
+		let Some((Request, After)) = Tail.split_once(')') else {
+			continue;
+		};
+
+		let Some((_, Response_Tail)) = After.split_once("returns") else {
+			continue;
+		};
+
+		let Some((Response_Inner, _)) = Response_Tail.split_once('(') else {
+			continue;
+		};
+
+		let Some((Response, _)) = Response_Inner.split_once(')') else {
+			continue;
+		};
+
+		let RPC = Name.trim().to_string();
+
+		let Request_Type = Request
+			.trim()
+			.trim_start_matches("stream ")
+			.trim()
+			.to_string();
+
+		let Response_Type = Response
+			.trim()
+			.trim_start_matches("stream ")
+			.trim()
+			.to_string();
+
+		if RPC.is_empty() || Request_Type.is_empty() || Response_Type.is_empty() {
+			continue;
+		}
+
+		Out.push((RPC, Request_Type, Response_Type));
+	}
+
+	if Out.is_empty() {
+		return Err(format!(
+			"surface-descriptor: {} declares no AirService rpc",
+			Proto_Path.display()
+		));
+	}
+
+	Ok(Out)
+}
+
+/// Build one descriptor row with the shared defaults.
+fn Base(
+	Surface_Kind:Kind::Enum,
+	Pattern_Value:Pattern::Enum,
+	Shape:&str,
+	Member:&str,
+	Provenance:&str,
+) -> Descriptor::Struct {
+	let Codec = match Pattern_Value {
+		Pattern::Enum::LocalOnly | Pattern::Enum::Derivation => "None",
+		_ => "Hosted::Boundary",
+	};
+
+	Descriptor::Struct {
+		ID:Validate::Key(Surface_Kind, Shape, Member),
+		Kind:Surface_Kind,
+		Pattern:Pattern_Value,
+		Shape:Shape.to_string(),
+		Member:Member.to_string(),
+		TypeSignature:String::new(),
+		Direction:"Bidirectional".to_string(),
+		Request:String::new(),
+		Response:String::new(),
+		Event:"None".to_string(),
+		Stream:"None".to_string(),
+		Handle:"None".to_string(),
+		Key:"string".to_string(),
+		Codec:Codec.to_string(),
+		Owner:"StockRenderer".to_string(),
+		ReplyPolicy:match Pattern_Value {
+			Pattern::Enum::LocalOnly | Pattern::Enum::Derivation => "None",
+			_ => "Reply",
+		}
+		.to_string(),
+		EffectPolicy:"None".to_string(),
+		Guard:"OwnerGate".to_string(),
+		SessionScope:"Session".to_string(),
+		Capability:String::new(),
+		Tier:"Stock".to_string(),
+		Provenance:Provenance.to_string(),
+		Certificate:"Land.SurfaceDescriptor/1".to_string(),
+		Tests:String::new(),
+		Family:String::new(),
+		Source:String::new(),
+		State:State::Lifecycle::Enum::Described,
+		Implementation:State::Implementation::Enum::Bridge,
+		Verification:State::Verification::Enum::Static,
+		Weight:1,
+	}
+}
+
+/// Split a source row id at its last `/` into shape and member.
+fn Split_ID(ID:&str) -> (String, String) {
+	match ID.rsplit_once('/') {
+		Some((Head, Tail)) => (Head.to_string(), Tail.to_string()),
+		None => ("Root".to_string(), ID.to_string()),
+	}
+}
+
+/// The leading `/` segment of a source row id.
+fn Shape_Prefix(ID:&str) -> &str {
+	ID.split('/').next().unwrap_or("Transport")
+}
+
+/// Map a manifest entry prefix and kind to the surface kind and pattern.
+fn Entry_Kind(ID:&str, Manifest_Kind:Common::Transport::Manifest::Entry::Kind) -> (Kind::Enum, Pattern::Enum) {
+	let PatternValue = match Manifest_Kind {
+		Common::Transport::Manifest::Entry::Kind::Request
+		| Common::Transport::Manifest::Entry::Kind::ChannelCall => Pattern::Enum::RequestResponse,
+		Common::Transport::Manifest::Entry::Kind::Notification => Pattern::Enum::Notification,
+		Common::Transport::Manifest::Entry::Kind::Event
+		| Common::Transport::Manifest::Entry::Kind::ChannelEvent => Pattern::Enum::Event,
+	};
+
+	if ID.starts_with("IPC/") {
+		let Command = match Manifest_Kind {
+			Common::Transport::Manifest::Entry::Kind::ChannelCall => Pattern::Enum::Command,
+			_ => PatternValue,
+		};
+
+		return (Kind::Enum::HostBoundaryIPC, Command);
+	}
+
+	if ID.starts_with("Handler/") {
+		return (Kind::Enum::WorkbenchService, PatternValue);
+	}
+
+	if ID.starts_with("SkyEvent/") {
+		return (Kind::Enum::Effect, Pattern::Enum::Event);
+	}
+
+	if ID.starts_with("Reverse/") {
+		return (Kind::Enum::ExternalProtocol, PatternValue);
+	}
+
+	if ID.starts_with("Protocol/Dispatch/") {
+		return (Kind::Enum::MainThreadProtocol, PatternValue);
+	}
+
+	(Kind::Enum::HostBoundaryIPC, PatternValue)
+}
+
+/// The response class of a manifest kind.
+fn Reply_Class(Kind:Common::Transport::Manifest::Entry::Kind) -> &'static str {
+	match Kind {
+		Common::Transport::Manifest::Entry::Kind::Request
+		| Common::Transport::Manifest::Entry::Kind::ChannelCall => "Reply",
+		_ => "None",
+	}
+}
+
+/// The codec identity of one transport wire.
+fn Codec_Of_Wire(Wire:Common::Transport::Manifest::Entry::Wire) -> &'static str {
+	match Wire {
+		Common::Transport::Manifest::Entry::Wire::gRPCNative
+		| Common::Transport::Manifest::Entry::Wire::gRPCWeb => "Contract::CrossLanguage",
+		_ => "Hosted::Boundary",
+	}
+}
+
+/// The capability label of one surface kind.
+fn Capability_Of_Kind(Surface_Kind:Kind::Enum) -> &'static str {
+	match Surface_Kind {
+		Kind::Enum::MainThreadProtocol => "TierMainThread",
+		Kind::Enum::HostBoundaryIPC => "TierIPC",
+		Kind::Enum::WorkbenchService => "TierWorkbench",
+		Kind::Enum::Effect => "TierEffect",
+		Kind::Enum::ExternalProtocol => "TierExternal",
+		_ => "",
+	}
+}
+
+/// The build tier of one surface kind.
+fn Tier_Of_Kind(Surface_Kind:Kind::Enum) -> &'static str {
+	match Surface_Kind {
+		Kind::Enum::MainThreadProtocol => "Stock",
+		Kind::Enum::ExtensionAPI => "Node",
+		_ => "Mountain",
+	}
+}
+
+/// Whether a derived row has a non-empty text column.
+fn Cell_Text(Row:&Store::Derived::Row::Type, Name:&str) -> bool {
+	!Cell_Text_Value(Row, Name).is_empty()
+}
+
+/// Read one text column of a derived row, or the empty string.
+fn Cell_Text_Value(Row:&Store::Derived::Row::Type, Name:&str) -> String {
+	match Row.Values.iter().find(|Each| Each.Name == Name) {
+		Some(Column) => match &Column.Value {
+			Store::Derived::Value::Enum::Text(Text) => Text.clone(),
+			_ => String::new(),
+		},
+		None => String::new(),
+	}
+}
+
+/// Read one flag column of a derived row.
+fn Cell_Flag(Row:&Store::Derived::Row::Type, Name:&str) -> bool {
+	match Row.Values.iter().find(|Each| Each.Name == Name) {
+		Some(Column) => match &Column.Value {
+			Store::Derived::Value::Enum::Flag(Flag) => *Flag,
+			_ => false,
+		},
+		None => false,
+	}
+}
+
+/// Read one text-list column of a derived row.
+fn Cell_List(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
+	match Row.Values.iter().find(|Each| Each.Name == Name) {
+		Some(Column) => match &Column.Value {
+			Store::Derived::Value::Enum::TextList(Items) => Items.clone(),
+			_ => Vec::new(),
+		},
+		None => Vec::new(),
+	}
+}
+
+/// Project descriptor rows to `Store::Derived::Kind::SurfaceDescriptor` rows
+/// plus one `Summary` measurement row.
+pub fn Derived_Rows(
+	Rows:&[Descriptor::Struct],
+	Measured:&Measurement::Struct,
+	Source_Digest:&str,
+) -> Vec<Store::Derived::Row::Type> {
+	let Provenance = "Maintain.Codegen.Transport@SurfaceDescriptor/1";
+
+	let mut Out:Vec<Store::Derived::Row::Type> = Vec::with_capacity(Rows.len() + 1);
+
+	for Row in Rows {
+		let Values = vec![
+			Text_Column("Capability", &Row.Capability),
+			Text_Column("Certificate", &Row.Certificate),
+			Text_Column("Codec", &Row.Codec),
+			Text_Column("Direction", &Row.Direction),
+			Text_Column("EffectPolicy", &Row.EffectPolicy),
+			Text_Column("Event", &Row.Event),
+			Text_Column("Family", &Row.Family),
+			Text_Column("Guard", &Row.Guard),
+			Text_Column("Handle", &Row.Handle),
+			Text_Column("ID", &Row.ID),
+			Text_Column("Implementation", Row.Implementation.As_Str()),
+			Text_Column("Key", &Row.Key),
+			Text_Column("Kind", Row.Kind.As_Str()),
+			Text_Column("Member", &Row.Member),
+			Text_Column("Owner", &Row.Owner),
+			Text_Column("Pattern", Row.Pattern.As_Str()),
+			Text_Column("Provenance", &Row.Provenance),
+			Text_Column("ReplyPolicy", &Row.ReplyPolicy),
+			Text_Column("Request", &Row.Request),
+			Text_Column("Response", &Row.Response),
+			Text_Column("RowKind", "Descriptor"),
+			Text_Column("SessionScope", &Row.SessionScope),
+			Text_Column("Shape", &Row.Shape),
+			Text_Column("Source", &Row.Source),
+			Text_Column("State", Row.State.As_Str()),
+			Text_Column("Stream", &Row.Stream),
+			Text_Column("Tests", &Row.Tests),
+			Text_Column("Tier", &Row.Tier),
+			Text_Column("TypeSignature", &Row.TypeSignature),
+			Text_Column("Verification", Row.Verification.As_Str()),
+			Unsigned_Column("Weight", u64::from(Row.Weight)),
+		];
+
+		Out.push(Store::Derived::Row::Type {
+			Kind:Store::Derived::Kind::Enum::SurfaceDescriptor,
+			Key:Row.ID.clone(),
+			Values,
+			Provenance:Provenance.to_string(),
+			Source_Digest:Source_Digest.to_string(),
+		});
+	}
+
+	Out.push(Store::Derived::Row::Type {
+		Kind:Store::Derived::Kind::Enum::SurfaceDescriptor,
+		Key:String::from("Summary"),
+		Values:vec![
+			Unsigned_Column("Disabled", Measured.Disabled as u64),
+			Unsigned_Column("MissingOrStub", Measured.Missing_Or_Stub as u64),
+			Text_Column("RowKind", "Summary"),
+			Text_Column("SupportScore", &format!("{:.2}", Measured.Support_Score)),
+			Unsigned_Column("Total", Measured.Total as u64),
+			Unsigned_Column("Weight", Measured.Weight),
+		],
+		Provenance:Provenance.to_string(),
+		Source_Digest:Source_Digest.to_string(),
+	});
+
+	Out
+}
+
+fn Text_Column(Name:&str, Value:&str) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type {
+		Name:Name.to_string(),
+		Value:Store::Derived::Value::Enum::Text(Value.to_string()),
+	}
+}
+
+fn Unsigned_Column(Name:&str, Value:u64) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type {
+		Name:Name.to_string(),
+		Value:Store::Derived::Value::Enum::Unsigned(Value),
+	}
+}
+
+const COLUMN_NAMES:&[&str] = &[
+	"ID",
+	"Kind",
+	"Pattern",
+	"Shape",
+	"Member",
+	"TypeSignature",
+	"Direction",
+	"Request",
+	"Response",
+	"Event",
+	"Stream",
+	"Handle",
+	"Key",
+	"Codec",
+	"Owner",
+	"ReplyPolicy",
+	"EffectPolicy",
+	"Guard",
+	"SessionScope",
+	"Capability",
+	"Tier",
+	"Provenance",
+	"Certificate",
+	"Tests",
+	"Family",
+	"Source",
+	"State",
+	"Implementation",
+	"Verification",
+];
+
+fn Field<'a>(Row:&'a Descriptor::Struct, Name:&str) -> &'a str {
+	match Name {
+		"ID" => &Row.ID,
+		"Kind" => Row.Kind.As_Str(),
+		"Pattern" => Row.Pattern.As_Str(),
+		"Shape" => &Row.Shape,
+		"Member" => &Row.Member,
+		"TypeSignature" => &Row.TypeSignature,
+		"Direction" => &Row.Direction,
+		"Request" => &Row.Request,
+		"Response" => &Row.Response,
+		"Event" => &Row.Event,
+		"Stream" => &Row.Stream,
+		"Handle" => &Row.Handle,
+		"Key" => &Row.Key,
+		"Codec" => &Row.Codec,
+		"Owner" => &Row.Owner,
+		"ReplyPolicy" => &Row.ReplyPolicy,
+		"EffectPolicy" => &Row.EffectPolicy,
+		"Guard" => &Row.Guard,
+		"SessionScope" => &Row.SessionScope,
+		"Capability" => &Row.Capability,
+		"Tier" => &Row.Tier,
+		"Provenance" => &Row.Provenance,
+		"Certificate" => &Row.Certificate,
+		"Tests" => &Row.Tests,
+		"Family" => &Row.Family,
+		"Source" => &Row.Source,
+		"State" => Row.State.As_Str(),
+		"Implementation" => Row.Implementation.As_Str(),
+		"Verification" => Row.Verification.As_Str(),
+		_ => "",
+	}
+}
+
+fn Column_Identifier(Name:&str) -> String { Name.to_uppercase() }
+
+/// Render the typed Rust SurfaceDescriptor projection.
+pub fn RenderRust(Rows:&[Descriptor::Struct]) -> String {
+	let mut Strings:Vec<String> = vec![String::new()];
+
+	let mut Seen:std::collections::BTreeMap<String, u16> = std::collections::BTreeMap::new();
+
+	Seen.insert(String::new(), 0);
+
+	let mut Intern = |Text:&str| -> u16 {
+		if let Some(Index) = Seen.get(Text) {
+			return *Index;
+		}
+
+		let Index = Strings.len() as u16;
+
+		Strings.push(Text.to_string());
+
+		Seen.insert(Text.to_string(), Index);
+
+		Index
+	};
+
+	let mut Columns:Vec<Vec<u16>> = Vec::new();
+
+	for Name in COLUMN_NAMES {
+		let mut Column:Vec<u16> = Vec::with_capacity(Rows.len());
+
+		for Row in Rows {
+			Column.push(Intern(Field(Row, Name)));
+		}
+
+		Columns.push(Column);
+	}
+
+	let mut Out = String::new();
+
+	Out.push_str("// Generated by Maintain Codegen Transport; do not edit.\n");
+	Out.push_str("// Canonical SurfaceDescriptor projection (Common::Surface::Descriptor::Struct).\n\n");
+	Out.push_str(&format!("/// Number of generated SurfaceDescriptor rows.\npub const ROW_COUNT:usize = {}usize;\n\n", Rows.len()));
+	Out.push_str("const STRINGS:&[&str] = &[\n");
+	for Text in &Strings {
+		Out.push_str(&format!("\t{},\n", Rust_String(Text)));
+	}
+	Out.push_str("];\n\n");
+	for (Position, Name) in COLUMN_NAMES.iter().enumerate() {
+		Out.push_str(&format!("const {}:&[u16] = &[\n\t", Column_Identifier(Name)));
+		for Index in &Columns[Position] {
+			Out.push_str(&format!("{Index},"));
+		}
+		Out.push_str("\n];\n\n");
+	}
+	Out.push_str("const WEIGHT:&[u32] = &[\n\t");
+	for Row in Rows {
+		Out.push_str(&format!("{},", Row.Weight));
+	}
+	Out.push_str("\n];\n\n");
+	Out.push_str("fn Text(Index:u16) -> String { STRINGS[usize::from(Index)].to_string() }\n\n");
+	Out.push_str("/// Every generated SurfaceDescriptor row.\npub fn Rows() -> Vec<Common::Surface::Descriptor::Struct> {\n\tlet mut Out:Vec<Common::Surface::Descriptor::Struct> = Vec::with_capacity(ROW_COUNT);\n\tfor Index in 0..ROW_COUNT {\n\t\tOut.push(Common::Surface::Descriptor::Struct {\n");
+	for Name in COLUMN_NAMES {
+		let Identifier = Column_Identifier(Name);
+		let Value = match *Name {
+			"Kind" => format!("Common::Surface::Kind::Enum::From_Str(&Text({Identifier}[Index])).unwrap_or(Common::Surface::Kind::Enum::WorkbenchService)"),
+			"Pattern" => format!("Common::Surface::Pattern::Enum::From_Str(&Text({Identifier}[Index])).unwrap_or(Common::Surface::Pattern::Enum::LocalOnly)"),
+			"State" => format!("Common::Surface::State::Lifecycle::Enum::From_Str(&Text({Identifier}[Index])).unwrap_or(Common::Surface::State::Lifecycle::Enum::Declared)"),
+			"Implementation" => format!("Common::Surface::State::Implementation::Enum::From_Str(&Text({Identifier}[Index])).unwrap_or(Common::Surface::State::Implementation::Enum::Missing)"),
+			"Verification" => format!("Common::Surface::State::Verification::Enum::From_Str(&Text({Identifier}[Index])).unwrap_or(Common::Surface::State::Verification::Enum::None)"),
+			_ => format!("Text({Identifier}[Index])"),
+		};
+		Out.push_str(&format!("\t\t\t{Name}:{Value},\n"));
+	}
+	Out.push_str("\t\t\tWeight:WEIGHT[Index],\n\t\t});\n\t}\n\tOut\n}\n\n");
+	Out.push_str("/// Measurement over the generated rows.\npub fn Measurement() -> Common::Surface::Measurement::Struct { Common::Surface::Measurement::Struct::Count(&Rows()) }\n\n");
+	Out.push_str("/// Every generated row of one surface kind.\npub fn By_Kind(Kind:Common::Surface::Kind::Enum) -> Vec<Common::Surface::Descriptor::Struct> { Rows().into_iter().filter(|Row| Row.Kind == Kind).collect() }\n\n");
+	Out.push_str("/// Every generated row of one measurement family.\npub fn By_Family(Family:&str) -> Vec<Common::Surface::Descriptor::Struct> { Rows().into_iter().filter(|Row| Row.Family == Family).collect() }\n");
+	Out
+}
+
+fn Rust_String(Text:&str) -> String { format!("{:?}", Text) }
+
+fn TS_String(Text:&str) -> String {
+	let mut Out = String::from("\"");
+
+	for Character in Text.chars() {
+		match Character {
+			'\\' => Out.push_str("\\\\"),
+			'"' => Out.push_str("\\\""),
+			'\n' => Out.push_str("\\n"),
+			'\r' => Out.push_str("\\r"),
+			'\t' => Out.push_str("\\t"),
+			_ => Out.push(Character),
+		}
+	}
+
+	Out.push('"');
+
+	Out
+}
+
+/// Render the typed TypeScript SurfaceDescriptor projection.
+pub fn RenderTs(Rows:&[Descriptor::Struct]) -> String {
+	let mut Out = String::new();
+
+	Out.push_str("// Generated by Maintain Codegen Transport; do not edit.\n");
+	Out.push_str("// Canonical SurfaceDescriptor projection (one row per typed VS Code surface member).\n\n");
+	Out.push_str("export interface SurfaceDescriptorRow {\n");
+	for Name in COLUMN_NAMES {
+		Out.push_str(&format!("\treadonly {Name}: string;\n"));
+	}
+	Out.push_str("\treadonly Weight: number;\n}\n\n");
+	Out.push_str("export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [\n");
+	for Row in Rows {
+		Out.push_str("\t{\n");
+		for Name in COLUMN_NAMES {
+			Out.push_str(&format!("\t\t{Name}: {},\n", TS_String(Field(Row, Name))));
+		}
+		Out.push_str(&format!("\t\tWeight: {},\n\t}},\n", Row.Weight));
+	}
+	Out.push_str("];\n\n");
+	Out.push_str(&format!("export const SurfaceDescriptorCount = {};\n", Rows.len()));
+	Out
+}

@@ -383,7 +383,7 @@ enum Catch_Class {
 pub fn Is_Justified_Marker(Text:&str) -> bool {
 	let Lower = Text.to_lowercase();
 
-	Justification_Phrases.iter().any(|Phrase| Lower.contains(Phrase))
+	Justification_Phrases.iter().any(|Phrase| Lower.contains(*Phrase))
 }
 
 /// 64-bit FNV-1a over the fingerprint material.
@@ -480,7 +480,7 @@ pub fn Today_UTC() -> String {
 pub fn Is_Disposal_Name(Name:&str) -> bool {
 	let Lower = Name.to_lowercase();
 
-	Disposal_Verbs.iter().any(|Verb| Lower.starts_with(Verb))
+	Disposal_Verbs.iter().any(|Verb| Lower.starts_with(*Verb))
 }
 
 /// Whether a TS/JS file name is a test or declaration file.

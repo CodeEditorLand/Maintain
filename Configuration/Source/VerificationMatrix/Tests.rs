@@ -312,6 +312,24 @@ fn Render_Markdown_Is_Deterministic() {
 }
 
 #[test]
+fn Unmapped_Derivation_Gates_Are_Rejected() {
+	let Matrix = Evaluate::Derive(&[], &[]);
+
+	let mut Errors:Vec<String> = Vec::new();
+
+	super::Gate::Validate_Derivation_Gate_Coverage(&Matrix, &mut Errors);
+
+	for Gate in crate::Registry::Derivation_Gates() {
+		assert!(
+			Errors.iter().any(|Each| Each.contains(Gate.Name)
+				&& Each.contains("is not mapped by any verification matrix row")),
+			"missing derivation-gate coverage error for `{}`: {Errors:?}",
+			Gate.Name
+		);
+	}
+}
+
+#[test]
 fn Render_JSON_Carries_The_Schema_And_Coverage() {
 	let Matrix = Evaluate::Derive(Registry::Rows(), Registry::Gaps());
 

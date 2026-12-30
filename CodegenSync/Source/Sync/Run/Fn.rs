@@ -168,6 +168,8 @@ fn Directory_Material(LandRoot:&Path, Relative:&str) -> String {
 /// no rows where the source requires them, or a generated file cannot be
 /// rendered, validated or written.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
+	let Stock_Channels = crate::Sync::Vocabulary::WireOwner::Fn::Stock_Rows(LandRoot)?;
+
 	let Handler_Material = Emit::Skip::Digest_Material(&[
 		&Directory_Material(LandRoot, Handler::Constants::Source::Const),
 		&Emit::Skip::Digest_File(
@@ -176,6 +178,20 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&Emit::Skip::Digest_File(
 			&LandRoot.join(Handler::Constants::Channel::Const),
 		),
+		&Emit::Skip::Digest_File(
+			&LandRoot.join(crate::Sync::Vocabulary::WireOwner::Constants::Invoke),
+		),
+		&Emit::Skip::Digest_File(&LandRoot.join(
+			"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Alias.rs",
+		)),
+		&Emit::Skip::Digest_File(&LandRoot.join(
+			"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/StockChannel.rs",
+		)),
+		&Directory_Material(
+			LandRoot,
+			crate::Sync::Vocabulary::WireOwner::Constants::TierBaseline,
+		),
+		&Emit::Skip::Digest_Rows("sync-stock-channels", &Stock_Channels),
 	]);
 
 	let SkyEvent_Material = Emit::Skip::Digest_File(

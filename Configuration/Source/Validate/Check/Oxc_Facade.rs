@@ -142,7 +142,7 @@ fn Scope_Of(Relative:&str) -> &'static str {
 }
 
 fn Is_Allowed(Relative:&str) -> bool {
-	Allowed_Prefixes.iter().any(|(Prefix, _)| Relative.starts_with(Prefix))
+	Allowed_Prefixes.iter().any(|(Prefix, _)| Relative.starts_with(*Prefix))
 		|| Is_Allowed_Build_Script(Relative)
 }
 

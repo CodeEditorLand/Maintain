@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Rust(&Output)`: renders the typed MIME, icon, asset and gallery rows into
-//!   `Element/Mountain/Configuration/Generated/Asset/Tables.rs` with the
-//!   producer banner, schema tag, table digest, row counts, one shared
+//! - `Rust(&Output)`: renders the typed MIME, theme, icon, asset and gallery
+//!   rows into `Element/Mountain/Configuration/Generated/Asset/Tables.rs` with
+//!   the producer banner, schema tag, table digest, row counts, one shared
 //!   `STRINGS` pool, numeric column tuples and const builders for the
-//!   `'static` row tables (`MIME_ROWS`, `ICON_ROWS`, `ASSET_ROWS`,
-//!   `GALLERY_ROWS`) preserving their row types and order. Deterministic: no
-//!   timestamps, stable row order, trailing newline.
+//!   `'static` row tables (`MIME_ROWS`, `THEME_ROWS`, `ICON_ROWS`,
+//!   `ASSET_ROWS`, `GALLERY_ROWS`) preserving their row types and order.
+//!   Deterministic: no timestamps, stable row order, trailing newline.
 //! - `TypeScript(&Output)`: renders the typed built-in theme rows into
 //!   `Element/Sky/Source/Generated/Asset/Themes.ts` (`THEME_SCHEMA`,
 //!   `THEME_DIGEST`, `THEME_COUNT`, `ThemeRow`, `THEME_ROWS`) as one shared
@@ -249,6 +249,35 @@ pub fn Rust(Output:&Output) -> String {
 		);
 	}
 
+	let mut Theme_Columns = String::new();
+
+	for Row in &Output.Themes {
+		let ExtensionID = Intern(&mut Pool, &mut Index, &Row.ExtensionID);
+
+		let Publisher = Intern(&mut Pool, &mut Index, &Row.Publisher);
+
+		let Name = Intern(&mut Pool, &mut Index, &Row.Name);
+
+		let Directory = Intern(&mut Pool, &mut Index, &Row.Directory);
+
+		let Kind = Intern(&mut Pool, &mut Index, &Row.Kind);
+
+		let ID = Intern(&mut Pool, &mut Index, &Row.ID);
+
+		let Label = Intern(&mut Pool, &mut Index, &Row.Label);
+
+		let RawLabel = Intern(&mut Pool, &mut Index, &Row.RawLabel);
+
+		let Path = Intern(&mut Pool, &mut Index, &Row.Path);
+
+		let UITheme = Intern(&mut Pool, &mut Index, &Row.UITheme);
+
+		let _ = writeln!(
+			Theme_Columns,
+			"\t({ExtensionID}, {Publisher}, {Name}, {Directory}, {Kind}, {ID}, {Label}, {RawLabel}, {Path}, {UITheme}),"
+		);
+	}
+
 	let mut Strings = String::new();
 
 	for Text in &Pool {
@@ -279,6 +308,8 @@ pub fn Rust(Output:&Output) -> String {
 
 	let Gallery_Count = Output.Gallery.len().to_string();
 
+	let Theme_Count = Output.Themes.len().to_string();
+
 	::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[
@@ -288,11 +319,13 @@ pub fn Rust(Output:&Output) -> String {
 			("COUNTS", Counts_Text.as_str()),
 			("STRINGS", Strings.as_str()),
 			("MIME_COLUMNS", MIME_Columns.as_str()),
+			("THEME_COLUMNS", Theme_Columns.as_str()),
 			("ICON_COLUMNS", Icon_Columns.as_str()),
 			("ASSET_COLUMNS", Asset_Columns.as_str()),
 			("GALLERY_COLUMNS", Gallery_Columns.as_str()),
 			("ASSET_CONSUMER_SETS", Consumer_Sets_Text.as_str()),
 			("MIME_COUNT", MIME_Count.as_str()),
+			("THEME_COUNT", Theme_Count.as_str()),
 			("ICON_COUNT", Icon_Count.as_str()),
 			("ASSET_COUNT", Asset_Count.as_str()),
 			("GALLERY_COUNT", Gallery_Count.as_str()),

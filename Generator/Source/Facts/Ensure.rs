@@ -370,8 +370,12 @@ fn Snapshot_Digests(Root:&Path) -> (Option<String>, Option<String>) {
 		return (None, None);
 	};
 
-	let mut Input_Parts:Vec<String> =
-		vec![Manifest.Upstream.Root.clone(), Manifest.Upstream.Commit.clone()];
+	let mut Input_Parts:Vec<String> = vec![
+		Manifest.Upstream.Root.clone(),
+		Manifest.Upstream.Version.clone(),
+		Manifest.Upstream.Commit.clone(),
+		Manifest.Upstream.Digest.clone(),
+	];
 
 	for (Path, Digest) in &Manifest.Inputs {
 		Input_Parts.push(format!("{Path}:{Digest}"));

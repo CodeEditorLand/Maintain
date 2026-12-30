@@ -6,15 +6,17 @@
 //!   keys, views/containers, context keys, API proposals, activation events,
 //!   extension dependencies, languages/grammars/themes, workbench modules,
 //!   edges, orphans, prune candidates, per-profile liveness and gates).
-//! - `Facts`: reads the canonical Rest fact tree (`commands`, `menus`,
-//!   `keybindings`, `extensionpoints`, `contributions`) through
-//!   `Build::Contract::Fact::Read::Fn`, never by re-scanning upstream source.
+//! - `Facts`: reads the canonical store-backed Rest fact tables (`commands`,
+//!   `menus`, `keybindings`, `extensionpoints`, `contributions`) from
+//!   `Target/Knowledge.redb` through `Generator::Fact::Read::Fn` with the typed
+//!   `Store` readers, never by re-scanning upstream source.
 //! - `Liveness`: evaluates contribution gates over the compiled profile
 //!   descriptors (`Build::Resolution::Profile_Descriptor::All`) so every
 //!   profile and its Cargo features share one gate table.
 //! - `Compute`: pure join/reachability/orphan computation over the typed rows.
-//! - `Render`: deterministic Rust and TypeScript typed projections plus a
-//!   structured report and certificate.
+//! - `Render`: deterministic Rust and TypeScript typed projections, the compact
+//!   per-profile liveness TypeScript projection, the Rest liveness table, the
+//!   provenance certificate and typed `Derived::ContributionGraphReport` rows.
 //! - `DCE`: the derived liveness plan Rest compiles in as the generated
 //!   `Element/Rest/Configuration/Generated/ContributionLiveness.rs` table; the
 //!   graph-provable keep rules (`required-entry`,

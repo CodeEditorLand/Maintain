@@ -285,7 +285,6 @@ fn Count(Output:&Output, Level:&str) -> usize {
 
 /// Computed structural invariants of the typed tables.
 pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
-	use bbtree::unsync::BBTreeMap;
 	use Hosted::Certificate::Invariant;
 
 	let Errors = Count(Output, "error");
@@ -458,3 +457,5 @@ pub fn Artifacts(
 }
 
 use std::fmt::Write as _;
+
+use bbtree::unsync::BBTreeMap;

@@ -118,7 +118,6 @@ pub fn Fn(
 use bbtree::unsync::BBTreeMap;
 
 use crate::{
-	Channel::Project::Event,
 	SkyChannel::{
 		Extract::Emit::{
 			Rust::RustCollector::Struct as RustCollector,
@@ -127,3 +126,5 @@ use crate::{
 		Project::Emit,
 	},
 };
+
+use ::DeriveChannel::Channel::Project::Event;

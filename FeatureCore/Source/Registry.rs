@@ -44,6 +44,7 @@ use super::Model::{
 	Host_Reactor,
 	Policy,
 	Strategy,
+	TierGate,
 };
 
 /// One row of the tier/flag to Cargo feature mapping.
@@ -215,6 +216,19 @@ pub const Owner_Manifests:&[(&str, &str)] = &[
 pub fn Features() -> &'static [FeatureRow] { FEATURES }
 
 /// Every declared tier capability, once.
+///
+/// One authoritative capability decision per row: `Strategy` names the
+/// implementation owner, `Default` names the default routing tier, and
+/// `TierGate` names whether the Mountain IPC family is gated by
+/// `MountainIPCInvoke`. `FeatureCore::Validate` enforces the agreement:
+/// a `Mountain` default is Rust-native at the host boundary, a `Node`
+/// default is the upstream TypeScript shim (or another non-native strategy),
+/// a `NodeDeferred` default needs an explicit typed `TierRationale`, and
+/// every `TierGate::Routed` row has exactly one
+/// `TierRoutesToNode("Tier<Name>")` gate in `MountainIPCInvoke`. The
+/// generated Wind `Tier.ts` defaults, the Mountain tier resolver fallback and
+/// the SurfaceDescriptor `Capability`/`Tier` columns all read these rows;
+/// no parallel capability table exists.
 pub fn Capabilities() -> &'static [CapabilityRow] { CAPABILITIES }
 
 /// The tier/flag to Cargo feature rows.
@@ -1911,10 +1925,11 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 		"Remote procedure call transport tier",
 	)
+	.Strategy(Strategy::RustNativeHostBoundary)
 	.Impl(
-		"Upstream VS Code RPC TypeScript via Rest/Sky/Wind; gRPC transport through the Wind shim",
+		"Upstream VS Code RPC TypeScript shim over the Vine gRPC host boundary",
 
-		"Same upstream TypeScript shim; ReactorRPC/ReactorDomainCommands on the host boundary",
+		"ReactorRPC/ReactorDomainCommands on the host boundary; upstream shim unchanged",
 	),
 
 	CapabilityRow::New(
@@ -1953,6 +1968,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 		"Filesystem provider layer",
 	)
 	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
 	.Impl(
 		Host_Non_Reactor,
 
@@ -2152,7 +2168,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 	)
 	.Strategy(Strategy::RustNativeHostBoundary)
 	.Impl(
-		"Upstream VS Code IPC TypeScript shim over the Tauri/Wind channel host boundary; legacy ElectronIPC profiles are Electron-shaped shims over Tauri events, not Electron IPC",
+		"Upstream VS Code IPC TypeScript shim over the Mountain Rust host boundary (Tauri/Wind channel IPC); legacy ElectronIPC profiles are Electron-shaped shims over Tauri events, not Electron IPC",
 
 		"Shared bounded Reactor::Ring outbound IPC queue compiled in every build; upstream TypeScript shim unchanged",
 	),
@@ -2169,6 +2185,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 		"Terminal PTY host tier",
 	)
 	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
 	.Impl(
 		"Upstream VS Code terminal TypeScript shim over the Mountain PTY host boundary",
 
@@ -2187,6 +2204,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 		"Source control host tier",
 	)
 	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
 	.Impl(
 		"Upstream VS Code SCM TypeScript shim over the Mountain git process host boundary",
 
@@ -2205,10 +2223,11 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 		"Debug adapter host tier",
 	)
 	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
 	.Impl(
-		"Upstream VS Code debug TypeScript shim over the Mountain DAP host boundary",
+		"Native renderer path: stock MainThreadDebugService owns ext-host debug sessions/breakpoints/focus/DAP; LibraryMountain owns the Mountain DAP host boundary (DebugProvider/Debug::Trait/Track Debug effects) as the non-native fallback gated by Common::Surface::Runtime::OwnerGate (NativeExtensionHostRPC::IsActive)",
 
-		"ReactorDebug slice; upstream shim unchanged",
+		"Mountain-native debug sessions and the parallel breakpoint/session store are refused via canonical Surface OwnerGate under native RPC; non-native shells keep the full fallback; ReactorDebug slice",
 	),
 
 	CapabilityRow::New(
@@ -2221,6 +2240,13 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 		&["Mountain", "Node"],
 
 		"Language-features provider tier",
+	)
+	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
+	.Impl(
+		"Upstream VS Code language-feature TypeScript shim over the Mountain LanguageFeatureProvider host boundary",
+
+		"ReactorProviders slices; upstream shim unchanged",
 	),
 
 	CapabilityRow::New(
@@ -2234,8 +2260,10 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 		"Search provider tier",
 	)
+	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
 	.Impl(
-		"Upstream VS Code search TypeScript",
+		"Upstream VS Code search service TypeScript; Mountain SearchRouter host boundary serves the search:* fallback channels (stock search service owns the native path)",
 
 		"ReactorSearch slice; upstream shim unchanged",
 	),
@@ -2251,8 +2279,10 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 		"Output channel tier",
 	)
+	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
 	.Impl(
-		"Upstream VS Code output channel TypeScript",
+		"Upstream VS Code output channel TypeScript shim over the Mountain OutputRouter host boundary",
 
 		"ReactorOutput slice; upstream shim unchanged",
 	),
@@ -2269,6 +2299,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 		"Native host command tier",
 	)
 	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::PinnedNative)
 	.Impl(Host_Non_Reactor, Host_Reactor),
 
 	CapabilityRow::New(
@@ -2282,8 +2313,10 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 		"Tree view provider tier",
 	)
+	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
 	.Impl(
-		"Upstream VS Code tree view TypeScript",
+		"Upstream VS Code tree view TypeScript shim over the Mountain tree-view bridge host boundary",
 
 		"ReactorSurfaceState/ReactorUIState slices; upstream shim unchanged",
 	),
@@ -2300,6 +2333,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 		"Storage host tier",
 	)
 	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
 	.Impl(
 		"Upstream VS Code storage TypeScript shim over the Mountain state host boundary",
 
@@ -2317,8 +2351,10 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 		"Editor model tier",
 	)
+	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
 	.Impl(
-		"Upstream VS Code editor model TypeScript",
+		"Upstream VS Code editor model TypeScript shim over the Mountain ModelRouter host boundary",
 
 		"ReactorDocuments/ReactorMementos slices; upstream shim unchanged",
 	),
@@ -2334,9 +2370,9 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 		"Task execution host tier",
 	)
-	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::External)
 	.Impl(
-		"Upstream VS Code tasks TypeScript shim over the Mountain process host boundary",
+		"Upstream VS Code tasks TypeScript shim in the stock Node/Cocoon extension host (TierTasks=Node default; Mountain Task path removed)",
 
 		"ReactorTasks slice; upstream shim unchanged",
 	),
@@ -2346,11 +2382,17 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 
 		"Host",
 
-		"Node",
+		"Mountain",
 
 		&["Mountain", "Node", "WebSocket"],
 
 		"Authentication host tier",
+	)
+	.Strategy(Strategy::RustNativeHostBoundary)
+	.Impl(
+		"Upstream VS Code authentication TypeScript shim over the Mountain authentication provider",
+
+		"AuthenticationProvider over the main-thread provider/session registries and the ExtHostAuthentication reverse routes; upstream shim unchanged",
 	),
 
 	CapabilityRow::New(
@@ -2365,6 +2407,7 @@ pub const CAPABILITIES:&[CapabilityRow] = &[
 		"Encryption host tier",
 	)
 	.Strategy(Strategy::RustNativeHostBoundary)
+	.Tier_Gate(TierGate::Routed)
 	.Impl(
 		"Upstream VS Code encryption TypeScript shim over the OS/Mountain keychain host boundary",
 

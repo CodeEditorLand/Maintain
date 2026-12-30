@@ -4,7 +4,7 @@
 //!
 //! - `Fn(<LandRoot>) -> Result<InputFacts, String>`: reads the `commands`,
 //!   `menus`, `keybindings` and `extensionpoints` rows from the typed
-//!   `Target/Knowledge.redb` tables through `Build::Contract::Fact::Read::Fn`
+//!   `Target/Knowledge.redb` tables through `Generator::Fact::Read::Fn`
 //!   with the typed `Store` row readers, and the typed contribution aggregate
 //!   (`Store::Upstream::Contribution`) published by
 //!   `Rest::Fact::Upstream::Contribution`; returns the rows plus SHA-256

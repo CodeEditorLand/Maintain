@@ -28,5 +28,6 @@ use crate::{
 		Extract::Read::Extractor::Struct as Extractor,
 		Project::{Realization, Receipt},
 	},
-	Editor::Parse,
 };
+
+use ::DeriveEditor::Editor::Parse;

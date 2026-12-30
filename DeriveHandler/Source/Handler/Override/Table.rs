@@ -180,46 +180,42 @@ pub const Const:&[(&str, &str)] = &[
 	),
 	("Process::MCP", "mCP"),
 	("Editor::Model::Document::ModelUpdateContent::Fn", "model:updateContent"),
-	("Native::NativeHost::Clipboard::ClipboardHas", "nativeHost:clipboardHas"),
-	(
-		"Native::NativeHost::Clipboard::ClipboardPNG::Fn",
-		"nativeHost:clipboardPNG",
-	),
+	("Native::NativeHost::Clipboard::ClipboardHas", "nativeHost:hasClipboard"),
 	(
 		"Native::NativeHost::Clipboard::ClipboardReadBuffer",
-		"nativeHost:clipboardReadBuffer",
+		"nativeHost:readClipboardBuffer",
 	),
 	(
 		"Native::NativeHost::Clipboard::ClipboardReadFindText",
-		"nativeHost:clipboardReadFindText",
+		"nativeHost:readClipboardFindText",
 	),
 	(
 		"Native::NativeHost::Clipboard::ClipboardReadImage",
-		"nativeHost:clipboardReadImage",
+		"nativeHost:readImage",
 	),
 	(
 		"Native::NativeHost::Clipboard::ClipboardReadText",
-		"nativeHost:clipboardReadText",
+		"nativeHost:readClipboardText",
 	),
 	(
 		"Native::NativeHost::Clipboard::ClipboardTriggerPaste",
-		"nativeHost:clipboardTriggerPaste",
+		"nativeHost:triggerPaste",
 	),
 	(
 		"Native::NativeHost::Clipboard::ClipboardWriteBuffer",
-		"nativeHost:clipboardWriteBuffer",
+		"nativeHost:writeClipboardBuffer",
 	),
 	(
 		"Native::NativeHost::Clipboard::ClipboardWriteFindText",
-		"nativeHost:clipboardWriteFindText",
+		"nativeHost:writeClipboardFindText",
 	),
 	(
 		"Native::NativeHost::Clipboard::ClipboardWriteImage::Fn",
-		"nativeHost:clipboardWriteImage",
+		"nativeHost:writeImage",
 	),
 	(
 		"Native::NativeHost::Clipboard::ClipboardWriteText",
-		"nativeHost:clipboardWriteText",
+		"nativeHost:writeClipboardText",
 	),
 	(
 		"Native::NativeHost::Window::Chrome::CloseWindow",
@@ -236,7 +232,7 @@ pub const Const:&[(&str, &str)] = &[
 	),
 	(
 		"Native::NativeHost::Host::Info::GetColorScheme::Fn",
-		"nativeHost:getColorScheme",
+		"nativeHost:getOSColorScheme",
 	),
 	(
 		"Native::NativeHost::Host::Info::GetEnvironmentPaths",
@@ -310,13 +306,16 @@ pub const Const:&[(&str, &str)] = &[
 	),
 	(
 		"Native::NativeHost::Host::Info::OSProperties::Fn",
-		"nativeHost:oSProperties",
+		"nativeHost:getOSProperties",
 	),
 	(
 		"Native::NativeHost::Host::Info::OSStatistics::Fn",
-		"nativeHost:oSStatistics",
+		"nativeHost:getOSStatistics",
 	),
-	("Native::NativeHost::Shell::Dialog::PickFolder", "nativeHost:pickFolder"),
+	(
+		"Native::NativeHost::Shell::Dialog::PickFolder",
+		"nativeHost:pickFolderAndOpen",
+	),
 	(
 		"Native::NativeHost::Window::Geometry::PositionWindow",
 		"nativeHost:positionWindow",
@@ -388,8 +387,6 @@ pub const Const:&[(&str, &str)] = &[
 	),
 	("Process::Playwright", "playwright"),
 	("Shared::Policy", "policy"),
-	("Process::ProcessTunnel", "processTunnel"),
-	("Process::RemoteTunnel", "remoteTunnel"),
 	("Editor::Search::FindInFiles::Fn", "search:findInFiles"),
 	(
 		"ExtensionManagement::SharedWebContentExtractor",

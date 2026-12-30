@@ -25,6 +25,7 @@ pub fn Fn(Text:&str, Path:&str) -> Result<Struct, Vec<String>> {
 }
 
 use crate::{
-	Editor::Parse,
 	Relay::Record::Table::{Extractor::Struct as Extractor, Struct},
 };
+
+use ::DeriveEditor::Editor::Parse;

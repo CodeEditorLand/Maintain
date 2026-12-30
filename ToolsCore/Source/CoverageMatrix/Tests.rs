@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::{Check, Evaluate, Expected_Input_Digest, Run, Verify_Path};
+use super::{Check, Evaluate, Expected_Input_Digest, Run, Verify_At, Verify_Path};
 
 const FIXTURE:&str = "# Coverage\n\n## Legend\n\n| Status | Meaning |\n| --- | --- |\n| Working | works |\n| Partial | partial |\n| Working (limits) | limits |\n| Working (always undefined) | folded |\n\n## 1. Operations\n\n### Alpha\u{2001}Group\n\n| Operation | Primary | Status |\n| --- | --- | --- |\n| `a.one` | x | Working |\n| `a.two` | x | Working (limits) |\n\n### Beta\n\n| Operation | Primary | Status |\n| --- | --- | --- |\n| `b.one` | x | Partial |\n\n## Coverage summary\n\nSummary: 3 operations.\n\n| Status | Operations |\n| --- | --- |\n| Working | 1 |\n| Partial | 1 |\n| Working (limits) | 1 |\n\n| Namespace group | Operations | Working | Working (limits) | Partial |\n| --- | --- | --- | --- | --- |\n| Alpha | 2 | 1 | 1 | 0 |\n| Beta | 1 | 0 | 0 | 1 |\n";
 
@@ -257,4 +257,313 @@ fn RepositoryCoverageMatrixIsConsistent() {
 		.collect::<Vec<_>>();
 
 	assert!(Failures.is_empty(), "coverage matrix drift: {Failures:?}");
+}
+
+fn Gap_Column(Name:&str, Value:Store::Derived::Value::Enum) -> Store::Derived::Column::Type {
+	Store::Derived::Column::Type { Name:Name.to_string(), Value }
+}
+
+fn Gap_Fact(ID:&str, Key:&str) -> Store::Upstream::VSCodeAPI::Type {
+	Store::Upstream::VSCodeAPI::Type {
+		ID:ID.to_string(),
+
+		Plane:String::from("RendererExtHost"),
+
+		Mechanism:String::from("vscode-api"),
+
+		Key:Key.to_string(),
+
+		Method:String::from("sample"),
+
+		Signature:String::from("sample()"),
+
+		Owner:String::new(),
+
+		Provider:String::from("Unknown"),
+
+		Source:String::from("vscode.d.ts"),
+
+		Status:String::from("Derived"),
+
+		Derivation:String::from("oxc:vscode-declared"),
+	}
+}
+
+fn Gap_Surface(RowKind:&str, Surface:&str, Provider:&str) -> Store::Derived::Row::Type {
+	Store::Derived::Row::Type {
+		Kind:Store::Derived::Kind::Enum::Surface,
+
+		Key:format!("{RowKind}/{Surface}"),
+
+		Values:vec![
+			Gap_Column("RowKind", Store::Derived::Value::Enum::Text(RowKind.to_string())),
+			Gap_Column("Surface", Store::Derived::Value::Enum::Text(Surface.to_string())),
+			Gap_Column("Provider", Store::Derived::Value::Enum::Text(Provider.to_string())),
+			Gap_Column("State", Store::Derived::Value::Enum::Text(String::from("ProductTile"))),
+		],
+
+		Provenance:String::from("test"),
+
+		Source_Digest:String::new(),
+	}
+}
+
+fn Gap_Protocol(Surface:&str, Shape:&str, Reason:&str) -> Store::Derived::Row::Type {
+	Store::Derived::Row::Type {
+		Kind:Store::Derived::Kind::Enum::Protocol,
+
+		Key:format!("Gap/{Surface}"),
+
+		Values:vec![
+			Gap_Column("RowKind", Store::Derived::Value::Enum::Text(String::from("Gap"))),
+			Gap_Column("Surface", Store::Derived::Value::Enum::Text(Surface.to_string())),
+			Gap_Column("Shape", Store::Derived::Value::Enum::Text(Shape.to_string())),
+			Gap_Column("Reason", Store::Derived::Value::Enum::Text(Reason.to_string())),
+		],
+
+		Provenance:String::from("test"),
+
+		Source_Digest:String::new(),
+	}
+}
+
+fn Gap_Certificate() -> Store::Derived::Row::Type {
+	Store::Derived::Row::Type {
+		Kind:Store::Derived::Kind::Enum::ReactorConformanceCertificate,
+
+		Key:String::from("Certificate/ExtHostRPC/MainThreadInteractiveShape\u{1f}RPC"),
+
+		Values:vec![
+			Gap_Column("Surface", Store::Derived::Value::Enum::Text(String::from("ExtHostRPC/MainThreadInteractiveShape"))),
+			Gap_Column("Family", Store::Derived::Value::Enum::Text(String::from("RPC"))),
+			Gap_Column("Checks", Store::Derived::Value::Enum::Unsigned(5)),
+			Gap_Column("Failed", Store::Derived::Value::Enum::Unsigned(1)),
+			Gap_Column("Unsupported", Store::Derived::Value::Enum::Unsigned(1)),
+			Gap_Column("Gaps", Store::Derived::Value::Enum::Unsigned(2)),
+		],
+
+		Provenance:String::from("test"),
+
+		Source_Digest:String::new(),
+	}
+}
+
+fn Gap_Store(Name:&str) -> PathBuf {
+	let Root = TempDirectory(Name);
+
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	if let Some(Parent) = Store_Path.parent() {
+		std::fs::create_dir_all(Parent).expect("create store directory");
+	}
+
+	Store::Lifecycle::Event::Write(&Store_Path, &[]).expect("create fact store");
+
+	Root
+}
+
+#[test]
+fn GapRegisterDerivesFactSurfaceAndCertificateRows() {
+	let Root = Gap_Store("gap-derive");
+
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	Store::Upstream::VSCodeAPI::Write(
+		&Store_Path,
+		&[
+			Gap_Fact("RendererExtHost/vscode-api/env.openExternal", "env.openExternal"),
+			Gap_Fact("RendererExtHost/vscode-api/commands.executeCommand", "commands.executeCommand"),
+		],
+	)
+	.expect("write vscode api facts");
+
+	let Surface_Rows = vec![
+		Gap_Surface("Generated", "VSCodeAPI/env/openExternal", "Passthrough"),
+		Gap_Surface("Generated", "VSCodeAPI/commands/executeCommand", "Passthrough"),
+		Gap_Surface("Override", "VSCodeAPI/commands/executeCommand", "Native"),
+	];
+
+	let Protocol_Rows = vec![Gap_Protocol(
+		"ExtHostRPC/MainThreadInteractiveShape",
+		"MainThreadInteractiveShape",
+		"EmptyShapeMethods",
+	)];
+
+	let mut Rows = Surface_Rows.clone();
+
+	Rows.extend(Protocol_Rows.clone());
+
+	Rows.push(Gap_Certificate());
+
+	Store::Derived::Publish::Fn(&Store_Path, &Rows).expect("publish derived rows");
+
+	let Derived = super::GapRegister::Derive(&Root)
+		.expect("derive gap register")
+		.expect("store present");
+
+	assert_eq!(Derived.len(), 3);
+
+	assert_eq!(Derived[0].Kind, "Conformance");
+
+	assert_eq!(Derived[0].ID, "Conformance/ExtHostRPC/MainThreadInteractiveShape/RPC");
+
+	assert!(Derived[0].Detail.contains("2 gap check(s)"), "{}", Derived[0].Detail);
+
+	assert_eq!(Derived[1].Kind, "Protocol");
+
+	assert_eq!(Derived[1].ID, "RPC/ExtHostRPC/MainThreadInteractiveShape");
+
+	assert!(Derived[1].Detail.contains("EmptyShapeMethods"), "{}", Derived[1].Detail);
+
+	assert_eq!(Derived[2].Kind, "VSCodeAPI");
+
+	assert_eq!(Derived[2].ID, "vscode.env.openExternal");
+
+	assert!(Derived[2].Detail.contains("Passthrough"), "{}", Derived[2].Detail);
+
+	assert!(!Derived.iter().any(|Row| Row.ID.contains("executeCommand")));
+
+	let Rendered = super::GapRegister::Render(&Derived);
+
+	assert_eq!(Rendered.len(), 3);
+
+	assert!(super::GapRegister::Compare(&Rendered, &Rendered).is_empty());
+
+	let mut Tampered = Rendered.clone();
+
+	Tampered[0][2].push_str(" stale");
+
+	let Drift = super::GapRegister::Compare(&Tampered, &Rendered);
+
+	assert!(Drift.iter().any(|Each| Each.contains("gap register")), "{Drift:?}");
+
+	let Before = super::GapRegister::Input_Digest(&Root).expect("input digest");
+
+	let mut Changed_Protocol = Protocol_Rows;
+
+	Changed_Protocol.push(Gap_Protocol(
+		"ExtHostRPC/MainThreadThemingShape",
+		"MainThreadThemingShape",
+		"EmptyShapeMethods",
+	));
+
+	Store::Derived::Publish::Fn(&Store_Path, &Changed_Protocol).expect("publish changed protocol");
+
+	let After = super::GapRegister::Input_Digest(&Root).expect("changed input digest");
+
+	assert_ne!(After, Before, "a derived row change invalidates the gap input");
+
+	TestSupport::Scratch::Clean::Fn(&Root);
+}
+
+#[test]
+fn GapRegisterTreatsAbsentSurfaceAsGap() {
+	let Root = Gap_Store("gap-absent");
+
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	Store::Upstream::VSCodeAPI::Write(
+		&Store_Path,
+		&[Gap_Fact("RendererExtHost/vscode-api/window.showTextDocument", "window.showTextDocument")],
+	)
+	.expect("write vscode api facts");
+
+	let Rows = vec![
+		Gap_Surface("Generated", "VSCodeAPI/commands/executeCommand", "Native"),
+		Gap_Protocol(
+			"ExtHostRPC/MainThreadCommandsShape",
+			"MainThreadCommandsShape",
+			"NoDispatchRows",
+		),
+	];
+
+	Store::Derived::Publish::Fn(&Store_Path, &Rows).expect("publish derived rows");
+
+	let Derived = super::GapRegister::Derive(&Root)
+		.expect("derive gap register")
+		.expect("store present");
+
+	let Target = Derived
+		.iter()
+		.find(|Row| Row.ID == "vscode.window.showTextDocument")
+		.expect("absent surface gap row");
+	
+	assert!(Target.Detail.contains("Absent"), "{}", Target.Detail);
+
+	TestSupport::Scratch::Clean::Fn(&Root);
+}
+
+#[test]
+fn GapRegisterReportsMissingStoreAsNone() {
+	let Root = TempDirectory("gap-missing");
+
+	assert!(super::GapRegister::Derive(&Root).expect("missing store is optional").is_none());
+
+	assert!(super::GapRegister::Input_Digest(&Root).is_none());
+
+	TestSupport::Scratch::Clean::Fn(&Root);
+}
+
+#[test]
+fn CoverageMatrixFixesDerivedGapRegister() {
+	let Root = Gap_Store("gap-matrix");
+
+	let Store_Path = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	Store::Upstream::VSCodeAPI::Write(
+		&Store_Path,
+		&[Gap_Fact("RendererExtHost/vscode-api/env.openExternal", "env.openExternal")],
+	)
+	.expect("write vscode api facts");
+
+	let Rows = vec![
+		Gap_Surface("Generated", "VSCodeAPI/env/openExternal", "Passthrough"),
+		Gap_Protocol(
+			"ExtHostRPC/MainThreadInteractiveShape",
+			"MainThreadInteractiveShape",
+			"EmptyShapeMethods",
+		),
+	];
+
+	Store::Derived::Publish::Fn(&Store_Path, &Rows).expect("publish derived rows");
+
+	let Derived = super::GapRegister::Derive(&Root)
+		.expect("derive gap register")
+		.expect("store present");
+
+	let Header = vec![
+		String::from("Status"),
+		String::from("Item"),
+		String::from("Detail"),
+	];
+
+	let Table = super::Render(&Header, &super::GapRegister::Render(&Derived)).join("\n");
+
+	let Matrix = format!("{FIXTURE}\n## 6. Gap register\n\n{Table}\n");
+
+	let Path = Root.join("Documentation/GitHub/VSCode-API-Coverage-Matrix.md");
+
+	std::fs::create_dir_all(Path.parent().expect("matrix parent")).expect("create matrix directory");
+
+	std::fs::write(&Path, &Matrix).expect("write matrix");
+
+	Verify_At(&Root, &Path).expect("consistent gap register");
+
+	let Tampered = Matrix.replacen("evidence: `Derived.Protocol`", "evidence: `stale`", 1);
+
+	assert_ne!(Tampered, Matrix);
+
+	std::fs::write(&Path, &Tampered).expect("write tampered gap register");
+
+	let Error = Verify_At(&Root, &Path).expect_err("stale gap register refused");
+
+	assert!(Error.contains("gap register"), "{Error}");
+
+	assert_eq!(Run(&Root, Some(Path.clone()), true), 0);
+
+	assert_eq!(std::fs::read_to_string(&Path).expect("read fixed"), Matrix);
+
+	Verify_At(&Root, &Path).expect("repaired gap register");
+
+	TestSupport::Scratch::Clean::Fn(&Root);
 }

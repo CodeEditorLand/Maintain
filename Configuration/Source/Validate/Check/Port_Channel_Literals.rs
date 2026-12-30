@@ -10,10 +10,12 @@
 //! - Banned port literals: `50050`, `50051`, `50052`, `50053`, `5051`, `5052`,
 //!   `9222`, matched as standalone numeric tokens on code lines (so
 //!   `"127.0.0.1:50051"` and `ws://127.0.0.1:5051` are reported).
-//! - Banned channel tokens: the raw `cocoon:` prefix and the nine `sky://`
-//!   wires registered in `SkyEvent.rs` (`chat/*` x6,
-//!   `language/computeFullSyntaxHighlighting`, `language/tokensAtPosition`,
-//!   `tunnel/provider-changed`), reported once per line per token.
+//! - Banned channel tokens: the raw `cocoon:` prefix and the two `sky://`
+//!   language wires registered in `SkyEvent.rs`
+//!   (`language/computeFullSyntaxHighlighting`, `language/tokensAtPosition`),
+//!   reported once per line per token. Removed `chat/*` and
+//!   `tunnel/provider-changed` wires are no longer registered and are not
+//!   gated.
 //! - The authored owner tables (`Common/Endpoint/Table.rs`,
 //!   `Common/Workbench/IPC/Channel.rs`, `Common/Workbench/IPC/SkyEvent.rs`),
 //!   the generated Wind mirrors
@@ -48,7 +50,7 @@
 //!   `Shared_Framework::Test_Item_Ranges`; a Rust file that does not parse has
 //!   no ranges, so its inline test hits are not skipped.
 //! - DOM `cel:`/`land:` CustomEvent relays and legacy `sky://` literals outside
-//!   the nine registered rows stay explicit and are not gated here; extend
+//!   the registered rows stay explicit and are not gated here; extend
 //!   `Channel_Tokens` only when their owner table exists.
 
 /// Fixed endpoint port literals owned by `Common::Endpoint::Table`.
@@ -58,15 +60,8 @@ const Ports:&[&str] =
 /// Canonical channel tokens owned by `Common::IPC::Channel` / `SkyEvent`.
 const Channel_Tokens:&[&str] = &[
 	"cocoon:",
-	"sky://chat/agent-registered",
-	"sky://chat/agent-updated",
-	"sky://chat/agent-unregistered",
-	"sky://chat/anchor-resolve",
-	"sky://chat/progress",
-	"sky://chat/progress-complete",
 	"sky://language/computeFullSyntaxHighlighting",
 	"sky://language/tokensAtPosition",
-	"sky://tunnel/provider-changed",
 ];
 
 /// Authored owner tables and generated mirrors that legitimately carry the

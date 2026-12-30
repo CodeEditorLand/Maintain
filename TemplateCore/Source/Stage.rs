@@ -50,7 +50,7 @@ pub fn Metadata_Digest(LandRoot:&Path) -> String {
 			"Element/Maintain/Configuration/Source/Registry.rs",
 			"Element/Maintain/Configuration/Source/Registry",
 			"Element/Maintain/Configuration/Source/Ownership",
-			"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+			"Element/Maintain/WorkspaceTopology/Source",
 			"Element/Maintain/Dependency/Source",
 		],
 	)

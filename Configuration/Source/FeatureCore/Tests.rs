@@ -18,6 +18,7 @@ use ::FeatureCore::{
 	Model::{
 		Availability,
 		Capability_Def,
+		CapabilityRow,
 		Core,
 		CountsRow,
 		Feature_Def,
@@ -25,6 +26,7 @@ use ::FeatureCore::{
 		FeatureSnapshot,
 		Policy,
 		Strategy,
+		TierGate,
 	},
 	Registry,
 };
@@ -961,6 +963,11 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 		("Sky.FeatureCore.Defines", Contract::DefinesModule),
 		("Common.FeatureCore.Capability", Contract::CapabilityTypeScriptModule),
 		("Common.FeatureCore.Runtime", Contract::RuntimeTypeScriptModule),
+		("Mountain.FeatureCore.ServicePlan", Contract::ServicePlanModule),
+		(
+			"Common.FeatureCore.ServicePlan",
+			Contract::ServicePlanTypeScriptModule,
+		),
 	] {
 		assert!(
 			Contract::Projections
@@ -1262,3 +1269,175 @@ fn Render_Preserves_Profile_Insertion_Order() {
 		"compact profile rows must follow the core profile insertion order"
 	);
 }
+
+#[test]
+fn Capability_Strategy_And_Tier_Default_Agree() {
+	let Capabilities = Registry::Capabilities();
+
+	let Profiles = vec![
+		Snapshot("debug", "debug", false),
+		Snapshot("debug-reactor", "debug", true),
+	];
+
+	let (Invariants, _) =
+		Validate::Fn(Registry::Features(), Capabilities, &Profiles, &Manifests());
+
+	let Aligned = Invariants
+		.iter()
+		.find(|Each| Each.ID == "capability-strategy-tier-alignment")
+		.expect("capability-strategy-tier-alignment invariant");
+
+	assert!(
+		Aligned.Ok,
+		"capability strategy/tier mismatch: {}",
+		Aligned.Detail
+	);
+
+	// Negative control: a Mountain-default capability using the upstream shim
+	// fails unless an explicit typed rationale explains the exception.
+	let mut Broken:Vec<CapabilityRow> = Capabilities.to_vec();
+
+	let Search = Broken
+		.iter_mut()
+		.find(|Each| Each.Name == "Search")
+		.expect("Search row");
+
+	*Search = CapabilityRow {
+		Strategy:Strategy::UpstreamTypeScriptShim,
+		..*Search
+	};
+
+	let (Invariants, _) =
+		Validate::Fn(Registry::Features(), &Broken, &Profiles, &Manifests());
+
+	let Aligned = Invariants
+		.iter()
+		.find(|Each| Each.ID == "capability-strategy-tier-alignment")
+		.expect("capability-strategy-tier-alignment invariant");
+
+	assert!(
+		!Aligned.Ok && Aligned.Detail.contains("Search"),
+		"Mountain default with shim strategy must be rejected: {}",
+		Aligned.Detail
+	);
+
+	let mut Rationale:Vec<CapabilityRow> = Capabilities.to_vec();
+
+	let Search = Rationale
+		.iter_mut()
+		.find(|Each| Each.Name == "Search")
+		.expect("Search row");
+
+	*Search = CapabilityRow {
+		Strategy:Strategy::UpstreamTypeScriptShim,
+		TierRationale:"explicit typed exception for test",
+		..*Search
+	};
+
+	let (Invariants, _) = Validate::Fn(
+		Registry::Features(),
+		&Rationale,
+		&Profiles,
+		&Manifests(),
+	);
+
+	let Aligned = Invariants
+		.iter()
+		.find(|Each| Each.ID == "capability-strategy-tier-alignment")
+		.expect("capability-strategy-tier-alignment invariant");
+
+	assert!(
+		Aligned.Ok,
+		"explicit TierRationale must explain the exception: {}",
+		Aligned.Detail
+	);
+}
+
+#[test]
+fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() {
+	let Capabilities = Registry::Capabilities();
+
+	let Gated:Vec<&str> = Capabilities
+		.iter()
+		.filter(|Each| Each.TierGate == TierGate::Routed)
+		.map(|Each| Each.Name)
+		.collect();
+
+	let Environment:Vec<(String, String)> = Capabilities
+		.iter()
+		.map(|Each| (Each.Name.to_string(), Each.Default.to_string()))
+		.collect();
+
+	let Resolver =
+		"let Fallback = crate::Generated_FeatureCore::Runtime::Capability::Default(Capability);";
+
+	assert!(
+		Validate::Tier_Agreement_Problems(Capabilities, &Gated, &Environment, Resolver)
+			.is_empty(),
+		"registry gates, environment defaults and derived resolver must agree"
+	);
+
+	// Negative control: a missing gate for a Routed capability.
+	let Missing:Vec<&str> = Gated
+		.iter()
+		.copied()
+		.filter(|Name| *Name != "Search")
+		.collect();
+
+	let Problems =
+		Validate::Tier_Agreement_Problems(Capabilities, &Missing, &Environment, Resolver);
+
+	assert!(
+		Problems.iter().any(|Each| Each.contains("Search")),
+		"missing Search gate must be reported: {Problems:?}"
+	);
+
+	// Negative control: a hand-authored fallback in the resolver.
+	let Problems = Validate::Tier_Agreement_Problems(
+		Capabilities,
+		&Gated,
+		&Environment,
+		"match option_env!(\"TierTasks\") { None => \"Node\" }",
+	);
+
+	assert!(
+		Problems.iter().any(|Each| Each.contains("option_env!")),
+		"hand-authored fallback must be rejected: {Problems:?}"
+	);
+
+	// Negative control: Hosted environment registry default drift.
+	let mut Drifted = Environment.clone();
+
+	if let Some(Row) = Drifted.iter_mut().find(|(Name, _)| Name == "Storage") {
+		Row.1 = String::from("Node");
+	}
+
+	let Problems =
+		Validate::Tier_Agreement_Problems(Capabilities, &Gated, &Drifted, Resolver);
+
+	assert!(
+		Problems.iter().any(|Each| Each.contains("TierStorage")),
+		"environment default drift must be reported: {Problems:?}"
+	);
+
+	// Gate parsing skips comments and rejects non-literal keys.
+	let Parsed = Validate::Gated_Capabilities(
+		"// TierRoutesToNode(\"TierIgnored\")\nif TierRoutesToNode(\"TierStorage\") {}\n",
+	)
+	.expect("parse gates");
+
+	assert_eq!(Parsed, vec!["Storage"]);
+
+	assert!(Validate::Gated_Capabilities("if TierRoutesToNode(TierStorage) {}").is_err());
+
+	// Environment registry parser reads tier! rows.
+	let Rows = Validate::Tier_Environment_Defaults(
+		"tier!(\"TierStorage\" | ReadTierStorage | \"Mountain\" | \"Storage tier.\"),",
+	);
+
+	assert_eq!(
+		Rows,
+		vec![(String::from("Storage"), String::from("Mountain"))]
+	);
+}
+

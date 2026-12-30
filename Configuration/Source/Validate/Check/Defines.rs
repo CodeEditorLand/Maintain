@@ -524,7 +524,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			if !Sky_Build_Time_Prefixes
 				.iter()
-				.any(|Prefix| Relative_To_Tree.starts_with(Prefix))
+				.any(|Prefix| Relative_To_Tree.starts_with(*Prefix))
 			{
 				match Parse::Extract_Process_Environment(
 					&Parse_Text,

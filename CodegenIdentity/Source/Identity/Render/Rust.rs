@@ -11,6 +11,10 @@
 //!   `ResourceURLTemplate` and the `TrustedSignerSHA256` pin slice), so
 //!   Common's `Probe::Gallery` reads one generated projection instead of
 //!   embedding the Sky product asset.
+//!   The module also projects `IdentityField`/`Identity_Fields`: every product
+//!   identity field with its product.json key, its `Product*` environment
+//!   override key, and the generated identity value (`BuildInfo` for version,
+//!   commit, channel and product name; `ProductIdentity` for the rest).
 //! - Deterministic: the same identity yields identical text; no timestamps.
 //!
 //! ## Limits
@@ -141,6 +145,79 @@ pub fn Fn(Identity:&Struct) -> String {
 
 		Out.push_str("];\n\n");
 	}
+
+	let Shared_Data_Folder_Name = Identity
+		.Configuration
+		.get("sharedDataFolderName")
+		.and_then(serde_json::Value::as_str)
+		.unwrap_or(&Identity.DataFolderName);
+
+	Out.push_str(
+		"/// One product identity field: the product.json key, the `Product*`\n/// environment override key, and the generated identity value.\npub struct IdentityField {\n\tpub Key:&'static str,\n\n\tpub Override:&'static str,\n\n\tpub Value:Option<&'static str>,\n}\n\n/// Every product identity field projected from Element/Sky/Public/product.json.\npub const Identity_Fields:&[IdentityField] = &[\n",
+	);
+
+	let mut Field = |Key:&str, Override:&str, Value:&str| {
+		let _ = writeln!(
+			Out,
+			"\tIdentityField {{ Key:{Key:?}, Override:{Override:?}, Value:{Value} }},"
+		);
+	};
+
+	Field(
+		"applicationName",
+		"ProductApplicationName",
+		"Some(ProductApplicationName)",
+	);
+
+	Field("commit", "ProductCommit", "Some(super::BuildInfo::Commit)");
+
+	Field(
+		"dataFolderName",
+		"ProductDataFolderName",
+		"Some(ProductDataFolderName)",
+	);
+
+	Field(
+		"embedderIdentifier",
+		"ProductEmbedderIdentifier",
+		match Identity.EmbedderIdentifier {
+			Some(_) => "Some(ProductEmbedderIdentifier)",
+
+			None => "None",
+		},
+	);
+
+	Field("nameLong", "ProductNameLong", "Some(ProductNameLong)");
+
+	Field("nameShort", "ProductNameShort", "Some(super::BuildInfo::Product)");
+
+	Field(
+		"quality",
+		"ProductQuality",
+		match Identity.Quality {
+			Some(_) => "Some(super::BuildInfo::Channel)",
+
+			None => "None",
+		},
+	);
+
+	Field(
+		"serverApplicationName",
+		"ProductServerApplicationName",
+		"Some(ProductServerApplicationName)",
+	);
+
+	Field(
+		"sharedDataFolderName",
+		"ProductDataFolderName",
+		&format!("Some({Shared_Data_Folder_Name:?})"),
+	);
+
+	Field("urlProtocol", "ProductURLProtocol", "Some(ProductURLProtocol)");
+
+	Field("version", "ProductVersion", "Some(super::BuildInfo::Version)");
+
+	Out.push_str("];\n\n");
 
 	if Out.ends_with("\n\n") {
 		Out.pop();

@@ -7,12 +7,6 @@ fn Fn() {
 
 	let Pairs = crate::Support::ChannelServer::Fn();
 
-	assert_eq!(
-		Pairs.len(),
-		Policy::Pin::ChannelServerCount::Const,
-		"ChannelServer rows"
-	);
-
 	let Classified:BBTreeSet<&str> = Model
 		.Classified
 		.iter()
@@ -24,13 +18,19 @@ fn Fn() {
 
 	let mut Missing = 0usize;
 
+	let mut Actual:BBTreeSet<String> = BBTreeSet::new();
+
 	for (Name, Prefix) in &Pairs {
 		match Model
 			.Channels
 			.iter()
 			.find(|Each| Each.ID.AsStr() == format!("IPC/{Prefix}"))
 		{
-			Some(_) => Aliased += 1,
+			Some(_) => {
+				Aliased += 1;
+
+				Actual.insert(Name.clone());
+			},
 
 			None => {
 				assert!(
@@ -39,15 +39,29 @@ fn Fn() {
 				);
 
 				Missing += 1;
+
+				Actual.insert(Name.clone());
 			},
 		}
 	}
 
-	assert_eq!(Aliased + Missing, 76, "76 ChannelServer pairs covered");
+	assert_eq!(
+		Aliased + Missing,
+		Pairs.len(),
+		"every ChannelServer pair is aliased or classified"
+	);
 
-	assert_eq!(Aliased, 71, "71 ChannelServer aliases");
+	assert_eq!(
+		Classified.len(),
+		Missing,
+		"every classified ChannelServer row names a declared pair"
+	);
 
-	assert_eq!(Missing, 5, "5 classified ChannelServer pairs");
+	let Expected:BBTreeSet<String> =
+		Pairs.iter().map(|(Name, _)| Name.clone()).collect();
+
+	crate::Support::Coverage::Fn(&Expected, &Actual, "ChannelServer pairs")
+		.expect("every ChannelServer pair is aliased or classified");
 }
 
 use std::{

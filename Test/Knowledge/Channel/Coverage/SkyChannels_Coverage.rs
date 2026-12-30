@@ -17,12 +17,12 @@ fn Fn() {
 	let Events = Extract::Fn::Fn(&Source, "SkyEvent.rs", "DefineSkyEvents")
 		.expect("the Sky event table is extracted");
 
-	assert_eq!(Events.len(), 192, "the Sky event table pin changed");
+	assert_eq!(Events.len(), 170, "the Sky event table pin changed");
 
 	let Rows = ::DeriveSkyChannel::SkyChannel::Rows::Fn(&Land)
 		.expect("the Sky channel rows derive");
 
-	assert_eq!(Rows.len(), 194, "the SkyChannels row pin changed");
+	assert_eq!(Rows.len(), 172, "the SkyChannels row pin changed");
 
 	let Names:BBTreeSet<&str> =
 		Rows.iter().map(|Each| Each.Name.as_str()).collect();

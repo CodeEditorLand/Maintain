@@ -6,11 +6,13 @@
 //!   summary` section whose counts are derived from the per-operation tables in
 //!   section 1. Recomputes those counts from the rows and compares them with
 //!   the summary, so an edit to a row cannot leave the summary stale.
-//! - `--Fix` rewrites only the derived numbers in the two summary tables and
-//!   the operation count in the summary prose; every other line is preserved.
+//! - `--Fix` rewrites the derived numbers in the two summary tables, the
+//!   operation count in the summary prose and the fact/certificate-derived
+//!   section 6 gap register rows; every other line is preserved.
 //! - `--Fix` is keyed by `Hosted::Stage::Cache` (`maintain-coverage-matrix`/`fix`)
-//!   with the semantic generator version, output selector, current file digest
-//!   and the Registry/Ownership/WorkspaceTopology/Dependency metadata digest. A
+//!   with the semantic generator version, output selector, current file digest,
+//!   the Registry/Ownership/WorkspaceTopology/Dependency metadata digest and the
+//!   upstream-fact/derived-row gap-register digest. A
 //!   verified hit skips evaluation and writing; a changed file or metadata edit
 //!   misses, repairs the derived tables through `Hosted::File::WriteChanged` and
 //!   records the verified file digest. Non-`--Fix` runs and `Check` stay uncached
@@ -19,26 +21,33 @@
 //! - Validates the status vocabulary, per-row shape, duplicate operations
 //!   inside a namespace group, the top-level status table, the namespace table
 //!   and the prose operation count.
+//! - Validates the section 6 gap register against typed rows derived from the
+//!   Rest `Store::Upstream::VSCodeAPI` fact and the Maintain derived
+//!   `Surface`, `Protocol` and `ReactorConformanceCertificate` rows; `--Fix`
+//!   rewrites that table from the derived rows. No second JSON or derived
+//!   gap table is written.
 //! - `Check(Root) -> ValidateModel::Report::Report` (registered as
 //!   `coverage-matrix`) runs the default matrix read-only.
 //!
 //! ## Limits
 //!
-//! - Does not verify that a status claim matches the implementation.
+//! - Does not verify that the per-operation behavioral status claims in
+//!   section 1 match the implementation; only the derived summary tables and
+//!   the fact/certificate-derived gap register are verified.
 //! - Writes only with `--Fix`.
 //!
 //! Because: derived summary counts drift silently when only a row is edited.
 
 use std::path::{Path, PathBuf};
 
-use bbtree::unsync::BBTreeMap;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// The default coverage matrix path below the Land root.
 pub const MATRIX:&str = "Documentation/GitHub/VSCode-API-Coverage-Matrix.md";
 
 /// Semantic generator identity of the `--Fix` refresh stage; bump only when the
 /// derived-count refresh behavior changes.
-pub const Generator:&str = "Maintain.Tools.CoverageMatrix@2";
+pub const Generator:&str = "Maintain.Tools.CoverageMatrix@3";
 
 /// `Working (always undefined)` folds into `Working (limits)` in the namespace
 /// table, as the matrix note beside the table says.
@@ -120,6 +129,12 @@ struct Evaluation {
 	NamespaceTable:Option<Table>,
 
 	TotalLine:Option<usize>,
+
+	GapTable:Option<Table>,
+
+	GapExpected:Vec<Vec<String>>,
+
+	GapDerived:bool,
 }
 
 /// Check the default coverage matrix and return the shared report.
@@ -130,7 +145,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 
 	let mut Report = Report::New("coverage-matrix");
 
-	let Evaluation = Evaluate(&Root.join(MATRIX));
+	let Evaluation = Evaluate_At(Root, &Root.join(MATRIX));
 
 	for Error in &Evaluation.Errors {
 		Report.Error(Error, "");
@@ -164,11 +179,12 @@ pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
 	let Metadata = ::TemplateCore::Stage::Metadata_Digest(Root);
 
 	Some(Hosted::Stage::Digest_Parts(&[
-		"land.coverage-matrix-fix/2",
+		"land.coverage-matrix-fix/3",
 		Generator,
 		&At,
 		&File_Digest,
 		&Metadata,
+		&GapRegister::Input_Digest(Root).unwrap_or_else(|| String::from("<missing>")),
 	]))
 }
 
@@ -180,6 +196,27 @@ pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
 /// Returns the structural errors or derived-count drifts of the matrix.
 pub fn Verify_Path(Path:&Path) -> Result<(usize, usize), String> {
 	let Evaluation = Evaluate(Path);
+
+	if !Evaluation.Errors.is_empty() {
+		return Err(Evaluation.Errors.join("; "));
+	}
+
+	if !Evaluation.Drifts.is_empty() {
+		return Err(Evaluation.Drifts.join("; "));
+	}
+
+	Ok((Evaluation.Total, Evaluation.Groups.len()))
+}
+
+/// Verify one coverage matrix file against its Rest facts and Maintain
+/// derived rows; structural errors, summary drifts and gap-register drifts are
+/// refused. A missing knowledge store keeps the structural checks only.
+///
+/// # Errors
+///
+/// Returns the structural errors or derived-table drifts of the matrix.
+pub fn Verify_At(Root:&Path, Path:&Path) -> Result<(usize, usize), String> {
+	let Evaluation = Evaluate_At(Root, Path);
 
 	if !Evaluation.Errors.is_empty() {
 		return Err(Evaluation.Errors.join("; "));
@@ -258,7 +295,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 		}
 	}
 
-	let Evaluation = Evaluate(&Path);
+	let Evaluation = Evaluate_At(Root, &Path);
 
 	if !Evaluation.Errors.is_empty() {
 		for Error in &Evaluation.Errors {
@@ -380,6 +417,16 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 		Replacements.push((Line, Line + 1, vec![Replaced]));
 	}
 
+	if Evaluation.GapDerived {
+		if let Some(Table) = &Evaluation.GapTable {
+			Replacements.push((
+				Table.HeaderLine,
+				Table.EndLine,
+				Render(&Table.Header, &Evaluation.GapExpected),
+			));
+		}
+	}
+
 	Replacements.sort_by(|Left, Right| Right.0.cmp(&Left.0));
 
 	for (From, To, NewLines) in Replacements {
@@ -467,7 +514,14 @@ fn Record_Fix(
 
 /// Evaluate one matrix file: structural errors, drift messages and derived
 /// counts.
-fn Evaluate(Path:&Path) -> Evaluation {
+fn Evaluate(Path:&Path) -> Evaluation { Evaluate_Inner(None, Path) }
+
+/// Evaluate one matrix against the Rest facts and Maintain derived rows.
+fn Evaluate_At(Root:&Path, Path:&Path) -> Evaluation {
+	Evaluate_Inner(Some(Root), Path)
+}
+
+fn Evaluate_Inner(Root:Option<&Path>, Path:&Path) -> Evaluation {
 	let mut Evaluation = Evaluation {
 		Path:Path.to_path_buf(),
 
@@ -492,6 +546,12 @@ fn Evaluate(Path:&Path) -> Evaluation {
 		NamespaceTable:None,
 
 		TotalLine:None,
+
+		GapTable:None,
+
+		GapExpected:Vec::new(),
+
+		GapDerived:false,
 	};
 
 	let Text = match Hosted::Scan::File::Text(Path) {
@@ -766,6 +826,8 @@ fn Evaluate(Path:&Path) -> Evaluation {
 		}
 	}
 
+	Evaluate_Gap_Register(Root, &mut Evaluation);
+
 	Evaluation
 }
 
@@ -784,6 +846,118 @@ fn CloneTable(Table:&Table) -> Table {
 
 		EndLine:Table.EndLine,
 	}
+}
+
+/// Validate the section 6 gap register against the typed rows derived from
+/// Rest facts and Maintain derived rows/certificates.
+fn Evaluate_Gap_Register(Root:Option<&Path>, Evaluation:&mut Evaluation) {
+	let Some(Root) = Root else {
+		return;
+	};
+
+	let Table = FindSection(&Evaluation.Lines, |Line| {
+		Line.starts_with("## 6. Gap register")
+	})
+	.and_then(|(Start, End)| {
+		Tables(&Evaluation.Lines, Start, End).into_iter().find(|Table| {
+			Table.Header.len() == 3
+				&& Table.Header[0] == "Status"
+				&& Table.Header[1] == "Item"
+				&& Table.Header[2] == "Detail"
+		})
+	})
+	.map(|Table| CloneTable(&Table));
+
+	let Derived = GapRegister::Derive(Root);
+
+	let mut Errors:Vec<String> = Vec::new();
+
+	let mut Drifts:Vec<String> = Vec::new();
+
+	match Derived {
+		Ok(Some(Rows)) => {
+			let Expected = GapRegister::Render(&Rows);
+
+			match &Table {
+				None => Errors.push(String::from(
+					"`## 6. Gap register` is missing the `| Status | Item | Detail |` table",
+				)),
+
+				Some(Table) => {
+					let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+
+					for Row in &Table.Rows {
+						if Row.Cells.len() != 3 {
+							Errors.push(format!(
+								"gap register line {}: row must have Status, Item and Detail",
+								Row.Line + 1
+							));
+
+							continue;
+						}
+
+						let Status = Clean(&Row.Cells[0]);
+
+						if !Evaluation.Vocabulary.contains(&Status) {
+							Errors.push(format!(
+								"gap register line {}: unknown status `{Status}`",
+								Row.Line + 1
+							));
+						}
+
+						let Item = Clean(&Row.Cells[1]);
+
+						if Item.is_empty() {
+							Errors.push(format!(
+								"gap register line {}: empty item",
+								Row.Line + 1
+							));
+						} else if !Seen.insert(Item.clone()) {
+							Errors.push(format!(
+								"gap register line {}: duplicate item `{Item}`",
+								Row.Line + 1
+							));
+						}
+					}
+
+					let Actual:Vec<Vec<String>> = Table
+						.Rows
+						.iter()
+						.map(|Row| Row.Cells.clone())
+						.collect();
+
+					Drifts.extend(GapRegister::Compare(&Actual, &Expected));
+
+					Evaluation.GapTable = Some(CloneTable(Table));
+
+					Evaluation.GapExpected = Expected;
+
+					Evaluation.GapDerived = true;
+				},
+			}
+		},
+
+		Ok(None) => {
+			if let Some(Table) = &Table {
+				for Row in &Table.Rows {
+					if Row.Cells.len() != 3 {
+						Errors.push(format!(
+							"gap register line {}: row must have Status, Item and Detail",
+							Row.Line + 1
+						));
+					}
+				}
+
+				Evaluation.GapTable = Some(CloneTable(Table));
+			}
+		},
+
+		Err(Cause) => Errors.push(format!("gap register: {Cause}")),
+	}
+
+	Evaluation.Errors.extend(Errors);
+
+	Evaluation.Drifts.extend(Drifts);
 }
 
 /// Split one Markdown table row into trimmed cells.
@@ -1172,3 +1346,5 @@ fn Render(Header:&[String], Rows:&[Vec<String>]) -> Vec<String> {
 #[cfg(test)]
 #[path = "CoverageMatrix/Tests.rs"]
 mod Tests;
+
+mod GapRegister;

@@ -20,7 +20,7 @@
 //!     warnings.
 //!   - `effect-claims`: generated Mountain `EffectClaims.rs` rows (resolved
 //!     through the compact `STRINGS` pool and `ROW_DOMAIN`/`ROW_METHOD`/
-//!     `ROW_KIND` columns) and the `EffectClaimCount` pin must equal the typed
+//!     `ROW_KIND` columns) must equal the typed
 //!     `Store::Upstream::EffectClaim` rows in `Target/Knowledge.redb`.
 //!   - `asset-tables`: generated `Asset/Tables.rs` compact MIME rows (through
 //!     its `STRINGS`/`MIME_COLUMNS` tables) must equal
@@ -676,20 +676,15 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Generated_Path = Root
 		.join("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs");
 
-	let Pin_Path = Root.join(
-		"Element/Maintain/DeriveTransport/Source/Transport/Policy/Pin/EffectClaimCount.rs",
-	);
+	let Generated_Text = match Read_Text(&Generated_Path) {
+		Ok(Generated) => Generated,
 
-	let (Generated_Text, Pin_Text) =
-		match (Read_Text(&Generated_Path), Read_Text(&Pin_Path)) {
-			(Ok(Generated), Ok(Pin)) => (Generated, Pin),
+		Err(Why) => {
+			Out.Error("effect-claims", &Why);
 
-			(Err(Why), _) | (_, Err(Why)) => {
-				Out.Error("effect-claims", &Why);
-
-				return;
-			},
-		};
+			return;
+		},
+	};
 
 	let Fact:Vec<Store::Upstream::EffectClaim::Type> =
 		match Store::Upstream::EffectClaim::Read(&Fact_Path) {
@@ -747,30 +742,12 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 
-	match Read_Between(&Pin_Text, "pub const Const:usize = ", ";")
-		.and_then(|Value| Value.trim().parse::<usize>().ok())
-	{
-		Some(Value) if Value == Fact_Rows.len() => {},
-
-		Some(Value) => {
-			Problems.push(format!(
-				"EffectClaimCount pin is {Value}; the EffectClaim table has {} rows",
-				Fact_Rows.len()
-			))
-		},
-
-		None => {
-			Problems
-				.push("EffectClaimCount pin is not a usize literal".to_string())
-		},
-	}
-
 	if Problems.is_empty() {
 		Out.Pass(
 			"effect-claims",
 
 			&format!(
-				"generated EffectClaims.rs and EffectClaimCount pin match all {} EffectClaim rows",
+				"generated EffectClaims.rs matches all {} EffectClaim rows",
 
 				Fact_Rows.len()
 			),

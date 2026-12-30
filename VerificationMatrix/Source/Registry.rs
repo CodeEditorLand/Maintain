@@ -4,8 +4,11 @@
 //!
 //! - `Rows()`: the single authored verification matrix. It maps every
 //!   registered `Validate::Registry::Validators` row (including the
-//!   `verification-matrix` validator itself) to an ownership invariant,
-//!   contract invariant or bug-class rule, and maps every packaged
+//!   `verification-matrix` validator itself) and every registered
+//!   `Registry::Derivation_Gates` row to an ownership invariant, contract
+//!   invariant or bug-class rule, maps the Rest fact families and the generated
+//!   VS Code absorption consumers (Rest.Fact.* and Mountain.Consumer.* ledger
+//!   rows) to their facts/derivations gates, and maps every packaged
 //!   conformance/probe scenario to its evidence and negative control.
 //! - `Gate_Inputs()`: explicit input declarations (files, owners, digests) for
 //!   every named `Gate::Fn` gate referenced by the matrix rows or ledger gates,
@@ -724,7 +727,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Ownership_Invariant,
 
-			Statement:"Test targets across every Element and Substrate crate Test tree at any crate depth (including Water subcrates, newly split Maintain leaf crates such as Dependency, ServiceGraph, KnowledgeCore, PerformanceDocumentation, PerformanceCore, TemplateCore, Manual, Facts, ToolsCore, ConfigurationCore, Census, CLIEliminate, MaintainDeclaration, DocumentationCore, RunFallback, RunVariable, RunArgument, RunSwitch, BuildVariable, BuildFallback, BuildTarget, BuildEnvironment, BuildManifest, BuildError, BuildArgument, RunError, RunRender, RunWorkbench, RunMerge, RunProfileModel, RunResolve, RunLog, RunWatcher, RunConfig, RunProfile, LanguageAssociations, AssetTables, ContributionGraph, VerificationMatrix, FeatureMatrix, ValidateModel and the Codegen/Derive clusters, Exchange, Vine, Cache, Mountain, Eliminate, Constructive and Connective) and inline Source unit tests in Maintain leaf crates (including nested Test/Tests directories, external #[cfg(test)] mod/path modules, nested external mod declarations and literal include! targets from test files or regions, and same-line or attribute-decorated #[cfg(test)], #[test] or #[tokio::test] modules, functions and other items) reuse the shared TestSupport environment, serial, capture, scratch and write owners instead of redefining local guards or ad-hoc temp_dir roots.",
+			Statement:"Test targets across every Element and Substrate crate Test tree at any crate depth (including Water subcrates, newly split Maintain leaf crates such as Dependency, ServiceGraph, KnowledgeCore, PerformanceDocumentation, PerformanceCore, TemplateCore, Manual, Facts, ToolsCore, ConfigurationCore, Census, CLIEliminate, MaintainDeclaration, DocumentationCore, RunFallback, RunVariable, RunArgument, RunSwitch, BuildVariable, BuildFallback, BuildTarget, BuildEnvironment, BuildManifest, BuildError, BuildArgument, RunError, RunRender, RunWorkbench, RunMerge, RunProfileModel, RunResolve, RunLog, RunWatcher, RunConfig, RunProfile, LanguageAssociations, AssetTables, ContributionGraph, VerificationMatrix, FeatureMatrix, WorkspaceTopology, ValidateModel and the Codegen/Derive clusters, Exchange, Vine, Cache, Mountain, Eliminate, Constructive and Connective) and inline Source unit tests in Maintain leaf crates (including nested Test/Tests directories, external #[cfg(test)] mod/path modules, nested external mod declarations and literal include! targets from test files or regions, and same-line or attribute-decorated #[cfg(test)], #[test] or #[tokio::test] modules, functions and other items) reuse the shared TestSupport environment, serial, capture, scratch and write owners instead of redefining local guards or ad-hoc temp_dir roots.",
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
 
@@ -2878,6 +2881,522 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Unit_Control(
 					"Element/Mountain/Configuration/Source/RunTime/Lifecycle/Test.rs#Failure_Is_Terminal_And_A_New_Generation_Resets_Completed",
+				),
+			],
+		},
+		Row {
+			ID:"contract.derivation.feature-matrix",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"FeatureMatrix derives every profile, feature, capability and knowledge row with stable artifacts.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("FeatureMatrixCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/FeatureMatrix.rs", "matrix_derives_all_profiles_features_capabilities_and_knowledge"),
+				Test("Element/Maintain/Test/Derivation/Machine.rs", "FeatureMatrix_Provenance_Equals_Rendered_Canonical_Certificate"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control("Element/Maintain/Test/FeatureMatrix.rs#feature_matrix_validate_rejects_tampered_capability_and_missing_feature")],
+		},
+		Row {
+			ID:"contract.derivation.feature-core",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"FeatureCore validates the unified feature core for every profile with no non-Ok invariant.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("FeatureCoreCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/FeatureRouting.rs", "composes_unified_core_for_every_profile"),
+				Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.derivation.conformance",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Reactor conformance rows and their committed canonical certificate match a fresh derivation.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("ConformanceGate")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Derivation/Machine.rs", "Conformance_Committed_Certificate_Equals_Derived_Outcome"),
+				Test("Element/Maintain/Test/Derivation/Machine.rs", "Conformance_Domain_Attests_Manifest_And_Reuses"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control("Element/Maintain/Test/Derivation/Machine.rs#Conformance_Rejects_Inconsistent_Manifest_In_Scratch")],
+		},
+		Row {
+			ID:"contract.derivation.feature-conformance",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Feature conformance derives the feature, strategy and flavor matrix and checks invariants and freshness.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("FeatureConformanceGate")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/FeatureConformance.rs", "conformance_gate_passes_on_the_repository"),
+				Test("Element/Maintain/Test/FeatureConformance.rs", "conformance_matrix_is_green_for_all_profiles_plans_and_flavors"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.derivation.reactor-descriptors",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Reactor descriptor metadata derivation reports no problems.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("ReactorDescriptorsCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Derivation/Machine.rs", "Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.derivation.test-build-contract",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The static test-build contract derivation reports no problems.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("TestBuildContractCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Derivation/TestBuildContract.rs", "TestBuildContract_Derives_Real_Contract_And_Reuses"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control("Element/Maintain/Test/Derivation/TestBuildContract.rs#TestBuildContract_Rejects_Drifted_Scratch_Tree")],
+		},
+		Row {
+			ID:"contract.derivation.language-associations",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"LanguageAssociations gate derives the typed language-association tables and verifies freshness and invariants.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("LanguageAssociationsGate")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+				Test("Element/Maintain/Test/Provenance.rs", "ManifestCoversEveryLedgerRow"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.derivation.asset-tables",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"AssetTables gate derives the typed MIME and shipped-theme tables and verifies freshness and invariants.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("AssetTablesGate")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+				Test("Element/Maintain/Test/Provenance.rs", "ManifestCoversEveryLedgerRow"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.derivation.command-wire",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"CommandWire gate derives the typed command-wire projection and verifies freshness and invariants.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("CommandWireCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/CommandWire.rs", "Domain_Derives_Typed_Command_Wire_Tables_And_Certificate"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control("Element/Maintain/Test/CommandWire.rs#Facts_Parse_Variants_Refuses_Undocumented_Variant")],
+		},
+		Row {
+			ID:"contract.derivation.decision-policy",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"DecisionPolicy gate derives the policy rows and verifies freshness and invariants.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("DecisionPolicyCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Derivation/Machine.rs", "Catalog_Registers_All_Domains_And_Is_Valid"),
+				Test("Element/Maintain/Test/Provenance.rs", "GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.derivation.state-authority",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"StateAuthority gate verifies the derived state-authority rows and their freshness.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("StateAuthorityCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Provenance.rs", "GateOnlyCoveragePolicyIsExplicitForDecisionPolicyStateAuthorityAndTestBuild"),
+				Test("Element/Maintain/Test/StageCache.rs", "StateAuthorityPublishCachesHitAndExplainsChanges"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"ownership.derivation.build-integrality",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"The normal build graph reaches every registered producer, gate and validator.",
+
+			Source:"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
+
+			Structural_Gates:&[Gate("BuildIntegralityCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
+				Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"ownership.derivation.ownership-map",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"Every generated artifact has a declared owner, producer and consumers with no internal JSON outside the declared ratchet.",
+
+			Source:"Element/Maintain/Configuration/Source/Ownership/Check.rs",
+
+			Structural_Gates:&[Gate("OwnershipMapCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Validate.rs", "ownership_flags_declared_checked_in_output_missing_on_disk"),
+				Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"ownership.derivation.build-order",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"The producer and stage build-order graph is acyclic and declares every generated input.",
+
+			Source:"Element/Maintain/Configuration/Source/Build/Order.rs",
+
+			Structural_Gates:&[Gate("BuildOrderCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+				Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"ownership.derivation.workspace-topology",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"Workspace package exports, tsconfig paths, source aliases, Cargo members and workspace dependencies are consistent.",
+
+			Source:"Element/Maintain/WorkspaceTopology/Source/Check.rs",
+
+			Structural_Gates:&[Gate("WorkspaceTopologyCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Validate.rs", "workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift"),
+				Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.derivation.validation-harness",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The validation harness runs every registered validator through its gated entry.",
+
+			Source:"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+
+			Structural_Gates:&[Gate("ValidationHarnessCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+				Test("Element/Maintain/Test/Gate/Gate/Incremental.rs", "GateIncrementalCacheableDerivationGates"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"ownership.derivation.performance-budget",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"Recorded performance samples stay within their relative budgets and the catalog invariants hold.",
+
+			Source:"Element/Maintain/Configuration/Source/Performance/Gate.rs",
+
+			Structural_Gates:&[Gate("PerformanceBudgetCheck")],
+
+			Unit_Tests:&[
+				Test("Element/Maintain/Test/Performance.rs", "Gate_Validates_Catalog_And_Fails_Only_On_Regression"),
+				Test("Element/Maintain/Test/Derivation/Registration.rs", "RegistryDrivesValidatorsGatesAndCLIVerbs"),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.rest-fact-families",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Every Rest fact family is declared once with its inputs and outputs, and its store-backed tables are fresh and represented in the generation ledger.",
+
+			Source:"Element/Rest/Configuration/Source/Fact/Family.rs",
+
+			Structural_Gates:&[Validator("facts"), Validator("derivations")],
+
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Test/Facts.rs",
+					"Fresh_Snapshot_Passes_Then_Detects_Source_And_Table_Drift",
+				),
+				Test(
+					"Element/Maintain/Test/Facts.rs",
+					"RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated",
+				),
+				Test(
+					"Element/Maintain/Test/Provenance.rs",
+					"ManifestCoversEveryLedgerRow",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Facts.rs#Read_Only_Ensure_Refuses_Stale_Facts_Without_Writing",
+			)],
+		},
+		Row {
+			ID:"contract.vscode-absorption-consumers",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Generated VS Code absorption consumers (Mountain RestConfigurationModel, RestContributionRegistry and RestVSCodeFacts) are declared in the generation ledger with their inputs and covered by the facts and derivations gates.",
+
+			Source:"Element/Maintain/GeneratorRegistry/Source/Library.rs",
+
+			Structural_Gates:&[Validator("derivations"), Validator("facts")],
+
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Test/Provenance.rs",
+					"ManifestCoversEveryLedgerRow",
+				),
+				Test(
+					"Element/Maintain/Test/Provenance.rs",
+					"LedgerRowsAreCertificateOrGateCovered",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[],
+		},
+		Row {
+			ID:"contract.surface-descriptor",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"Every typed VS Code surface member has one canonical SurfaceDescriptor row with owner, codec, policy, provenance, state, implementation, verification and weight; generated Rust/TS projections are fresh; no hand-written Rust Bridge struct exists outside Common::Surface::Runtime.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Surface_Descriptor.rs",
+
+			Structural_Gates:&[Validator("surface-descriptor")],
+
+			Unit_Tests:&[
+				Test(
+					"Element/Common/Configuration/Source/Surface/Test.rs",
+					"Descriptor_Validation_Refuses_Missing_Owner_And_Duplicate_Key",
+				),
+				Test(
+					"Element/Common/Configuration/Source/Surface/Test.rs",
+					"Local_Only_Surface_Has_No_Transport_Codec",
+				),
+				Test(
+					"Element/Common/Configuration/Source/Surface/Test.rs",
+					"Measurement_Counts_By_Kind_And_Keeps_Disabled_Separate",
+				),
+				Test(
+					"Element/Common/Configuration/Source/Surface/Test.rs",
+					"Bridge_Is_The_Communication_Specialization_Of_Surface",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/Test.rs#Descriptor_Validation_Refuses_Missing_Owner_And_Duplicate_Key",
+				),
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/Test.rs#Local_Only_Surface_Has_No_Transport_Codec",
 				),
 			],
 		},

@@ -1,0 +1,707 @@
+//! # FeatureCore::ProfileSurfaces: profile-parameterized Surface policy and variant coverage matrix
+//!
+//! ## Contract
+//!
+//! - `Capability_Name(Row, Capabilities) -> Option<&'static str>`: maps one
+//!   canonical `Common::Surface::Descriptor::Struct` row to the FeatureCore
+//!   capability that parameterizes it: the row's `Capability` label without the
+//!   `Tier` prefix when it names a registry capability, else the row's
+//!   `Family` or `Shape` when it names a capability; `None` means the row is
+//!   profile-independent (stock-renderer `MainThreadProtocol` rows, local-only
+//!   UI surfaces, provider/object/context-key families and other rows whose
+//!   behavior does not vary by build profile).
+//! - `Matrix(Root) -> Result<Matrix, String>`: resolves every generated
+//!   profile through `FeatureCore::Resolve::All` and
+//!   `Build::Resolution::Profile_Descriptor::All`, derives the canonical
+//!   SurfaceDescriptor rows through `DeriveTransport::Transport::Fn` +
+//!   `Project::SurfaceDescriptor::Fn`, projects them through the shared
+//!   `Common::Surface::Closure::Project::Rows` selector (canonical order,
+//!   validated), aggregates closure progress with
+//!   `Common::Surface::Closure::Report::Struct::Of`, validates conformance with
+//!   `Common::Surface::Closure::Conform::Rows`, and computes:
+//!   - one `ProfileRow` per generated profile: identity (base/reactor/preset/
+//!     shell/workbench/extension host/transport/variant/flavor), every
+//!     capability's resolved value plus effective host/owner
+//!     (`ServicePlan::Host_For_Value`/`Owner_For_Value`), surface totals,
+//!     owner-resolved/owner-overridden/profile-independent counts, explicit
+//!     disabled surfaces, lost surfaces, missing-or-stub rows, enabled/reachable
+//!     features and conformance hook count;
+//!   - one `VariantRow` per `(Variant, Shell, Workbench, Preset)` group of
+//!     generated descriptors with profile count, covered surface kinds and
+//!     aggregate verdict (covers Mountain Full/RustOnly/NodeFirst/Embedded/
+//!     Minimal and the Node/Browser server packages without naming them in a
+//!     hand-maintained table);
+//!   - one `InvariantRow` per coverage rule and the collected findings.
+//! - Invariants: `profile-descriptor-parity` (resolved profiles and generated
+//!   descriptors agree 1:1), `capability-values-valid` (every resolved value is
+//!   an allowed capability value), `no-implicit-disabled` (`Disabled` only for
+//!   capabilities whose registry default is `Disabled`), `no-functionality-loss`
+//!   (every canonical row is classified and every profile keeps every row: no
+//!   row is dropped, no row resolves to a disabled owner unless the capability
+//!   is explicitly disabled by its registry policy or the row is an explicit
+//!   `Implementation::Disabled` decision, and no row is Stub/Missing),
+//!   `variant-coverage` (every variant/shell/workbench/preset group has at
+//!   least one profile and every profile enables at least one feature),
+//!   `closure-conformance` (the shared Closure conformance accepts every
+//!   canonical row).
+//! - `Validate(Matrix)`: returns one joined message listing every finding.
+//! - `Summary(Matrix)`: portable one-line report for the gate check and
+//!   reports.
+//!
+//! ## Limits
+//!
+//! - Pure derivation over existing owners; writes no artifact and carries no
+//!   profile, feature or capability list of its own.
+//! - Per-(profile, row) policy is computed as compact aggregates plus
+//!   capability resolutions; it is not materialized as a second descriptor
+//!   table and does not duplicate rows per profile.
+//! - Profile-parameterized descriptor columns in the canonical row set remain
+//!   owned by `DeriveTransport::Transport::Project::SurfaceDescriptor`
+//!   (task-29); this module consumes the canonical rows and resolves their
+//!   capability/owner policy per profile.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+use ::FeatureCore::Model::{CapabilityRow, FeatureSnapshot, InvariantRow};
+use ::FeatureCore::Registry;
+
+use super::ServicePlan;
+
+/// One capability's resolved value and effective host/owner in one profile.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CapabilityResolution {
+	/// FeatureCore capability name (without the `Tier` prefix).
+	pub Name:String,
+
+	/// Resolved tier value in this profile.
+	pub Value:String,
+
+	/// Effective service host class from `ServicePlan::Host_For_Value`.
+	pub Host:&'static str,
+
+	/// Effective owner plane from `ServicePlan::Owner_For_Value`.
+	pub Owner:&'static str,
+
+	/// Whether the resolved value is one of the capability's allowed values.
+	pub Valid:bool,
+
+	/// Whether the capability is explicitly disabled by its registry default.
+	pub ExplicitDisabled:bool,
+}
+
+/// One generated profile's resolved surface coverage and owner policy.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProfileRow {
+	pub Profile:String,
+
+	pub Base:String,
+
+	pub Reactor:bool,
+
+	pub Preset:String,
+
+	pub Shell:String,
+
+	pub Workbench:String,
+
+	pub ExtensionHost:String,
+
+	pub Transport:String,
+
+	pub Variant:String,
+
+	pub Flavor:String,
+
+	pub Capabilities:Vec<CapabilityResolution>,
+
+	pub SurfaceTotal:usize,
+
+	pub OwnerResolved:usize,
+
+	pub OwnerOverridden:usize,
+
+	pub ProfileIndependent:usize,
+
+	pub DisabledSurfaces:usize,
+
+	pub LostSurfaces:usize,
+
+	pub MissingOrStub:usize,
+
+	pub EnabledFeatures:usize,
+
+	pub ReachableFeatures:usize,
+
+	pub ConformanceHooks:usize,
+
+	pub Ok:bool,
+}
+
+/// One variant/shell/workbench/preset group of generated profiles.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct VariantRow {
+	pub Variant:String,
+
+	pub Shell:String,
+
+	pub Workbench:String,
+
+	pub Preset:String,
+
+	pub Profiles:usize,
+
+	pub SurfaceKinds:Vec<String>,
+
+	pub Ok:bool,
+}
+
+/// The derived profile-parameterized surface matrix.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Matrix {
+	pub Profiles:Vec<ProfileRow>,
+
+	pub Variants:Vec<VariantRow>,
+
+	pub Rows:usize,
+
+	pub CapabilityLinked:usize,
+
+	pub ProfileIndependent:usize,
+
+	pub SupportScore:f64,
+
+	pub ClosureClosed:usize,
+
+	pub ClosureDisabled:usize,
+
+	pub ClosureGaps:usize,
+
+	pub Invariants:Vec<InvariantRow>,
+
+	pub Findings:Vec<String>,
+}
+
+/// Maps one canonical descriptor row to the FeatureCore capability that
+/// parameterizes it, or `None` when the row is profile-independent.
+pub fn Capability_Name<'a>(
+	Row:&Common::Surface::Descriptor::Struct,
+
+	Capabilities:&'a [CapabilityRow],
+) -> Option<&'a str> {
+	let Find = |Candidate:&str| {
+		Capabilities
+			.iter()
+			.find(|Each| Each.Name == Candidate)
+			.map(|Each| Each.Name)
+	};
+
+	let Trimmed = Row.Capability.strip_prefix("Tier").unwrap_or(&Row.Capability);
+
+	if let Some(Name) = Find(Trimmed) {
+		return Some(Name);
+	}
+
+	if let Some(Name) = Find(&Row.Capability) {
+		return Some(Name);
+	}
+
+	if let Some(Name) = Find(&Row.Family) {
+		return Some(Name);
+	}
+
+	Find(&Row.Shape)
+}
+
+/// One profile's lookup in a derived matrix.
+pub fn Profile<'a>(Matrix:&'a Matrix, Name:&str) -> Option<&'a ProfileRow> {
+	Matrix.Profiles.iter().find(|Each| Each.Profile == Name)
+}
+
+/// Derives the profile-parameterized surface policy and variant coverage matrix.
+///
+/// # Errors
+///
+/// Returns a message when the transport model or canonical SurfaceDescriptor
+/// rows cannot be derived or validated.
+pub fn Matrix(Root:&Path) -> Result<Matrix, String> {
+	let Snapshots:Vec<FeatureSnapshot> = super::Resolve::All(Root)?;
+
+	let Descriptors = crate::Build::Resolution::Profile_Descriptor::All();
+
+	let Capabilities = Registry::Capabilities();
+
+	let Model = ::DeriveTransport::Transport::Fn::Fn(Root)
+		.map_err(|Why| format!("profile-surfaces: transport model: {Why:?}"))?;
+
+	let Rows = ::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(
+		&Model,
+		Root,
+	)
+	.map_err(|Why| format!("profile-surfaces: surface descriptor rows: {Why}"))?;
+
+	let Selector = Common::Surface::Closure::Project::Selector {
+		Include_Disabled:true,
+
+		..Common::Surface::Closure::Project::Selector::default()
+	};
+
+	let Projected = Common::Surface::Closure::Project::Rows(&Rows, &Selector)
+		.map_err(|Why| format!("profile-surfaces: canonical rows: {Why}"))?;
+
+	let Report = Common::Surface::Closure::Report::Struct::Of(&Projected);
+
+	let Closure_Check = Common::Surface::Closure::Conform::Rows(&Projected);
+
+	let Row_Capabilities:Vec<Option<&'static str>> = Projected
+		.iter()
+		.map(|Row| Capability_Name(Row, Capabilities))
+		.collect();
+
+	let Capability_Linked = Row_Capabilities
+		.iter()
+		.filter(|Each| Each.is_some())
+		.count();
+
+	let Profile_Independent = Projected.len().saturating_sub(Capability_Linked);
+
+	let Surface_Kinds:Vec<String> = {
+		let mut Kinds:BTreeSet<String> = BTreeSet::new();
+
+		for Row in &Projected {
+			Kinds.insert(Row.Kind.As_Str().to_string());
+		}
+
+		Kinds.into_iter().collect()
+	};
+
+	let mut Profile_Rows:Vec<ProfileRow> = Vec::with_capacity(Snapshots.len());
+
+	let mut Variants:BTreeMap<(String, String, String, String), (usize, bool)> =
+		BTreeMap::new();
+
+	let mut Findings:Vec<String> = Vec::new();
+
+	let mut Invalid_Capabilities:usize = 0;
+
+	let mut Implicit_Disabled:usize = 0;
+
+	let mut Lost_Total:usize = 0;
+
+	let mut Missing_Total:usize = 0;
+
+	let mut Unclassified:usize = 0;
+
+	for Snapshot in &Snapshots {
+		let Descriptor =
+			crate::Build::Resolution::Profile_Descriptor::Find(&Snapshot.Profile);
+
+		let (Preset, Variant, Flavor) = match Descriptor {
+			Some(Each) => (
+				Each.Preset.to_string(),
+
+				Each.Variant.to_string(),
+
+				Each.Flavor.to_string(),
+			),
+
+			None => (
+				String::new(),
+
+				String::new(),
+
+				Snapshot.Flavor.clone(),
+			),
+		};
+
+		let mut Resolutions:Vec<CapabilityResolution> =
+			Vec::with_capacity(Capabilities.len());
+
+		for Capability in Capabilities {
+			let Value = Snapshot
+				.Capabilities
+				.get(Capability.Name)
+				.cloned()
+				.unwrap_or_else(|| Capability.Default.to_string());
+
+			let Valid = Capability.Values.iter().any(|Each| *Each == Value);
+
+			let Host = ServicePlan::Host_For_Value(&Value, Capability.Strategy);
+
+			let Owner =
+				ServicePlan::Owner_For_Value(Capability.Domain, &Value, Host);
+
+			let Explicit_Disabled =
+				Capability.Default == "Disabled" && Value == "Disabled";
+
+			if !Valid {
+				Invalid_Capabilities += 1;
+
+				Findings.push(format!(
+					"profile {}: capability {} resolved invalid value {Value}",
+					Snapshot.Profile, Capability.Name
+				));
+			}
+
+			if Value == "Disabled" && !Explicit_Disabled {
+				Implicit_Disabled += 1;
+
+				Findings.push(format!(
+					"profile {}: capability {} resolves Disabled but its registry default is {}",
+					Snapshot.Profile, Capability.Name, Capability.Default
+				));
+			}
+
+			Resolutions.push(CapabilityResolution {
+				Name:Capability.Name.to_string(),
+
+				Value,
+
+				Host,
+
+				Owner,
+
+				Valid,
+
+				ExplicitDisabled:Explicit_Disabled,
+			});
+		}
+
+		let mut Owner_Resolved:usize = 0;
+
+		let mut Owner_Overridden:usize = 0;
+
+		let mut Disabled_Surfaces:usize = 0;
+
+		let mut Lost_Surfaces:usize = 0;
+
+		let mut Missing:usize = 0;
+
+		for (Index, Row) in Projected.iter().enumerate() {
+			let Resolution = Row_Capabilities[Index].and_then(|Name| {
+				Resolutions.iter().find(|Each| Each.Name == Name)
+			});
+
+			if Row_Capabilities[Index].is_some() && Resolution.is_none() {
+				Unclassified += 1;
+
+				Findings.push(format!(
+					"profile {}: surface row {} names a capability with no resolution",
+					Snapshot.Profile, Row.ID
+				));
+			}
+
+			let Explicit_Disabled = Row.Implementation.Is_Disabled()
+				|| Resolution
+					.map(|Each| Each.Owner == "None" && Each.ExplicitDisabled)
+					.unwrap_or(false);
+
+			if Explicit_Disabled {
+				Disabled_Surfaces += 1;
+			}
+
+			if Row.Implementation.Is_Missing_Or_Stub() {
+				Missing += 1;
+			}
+
+			if let Some(Each) = Resolution {
+				Owner_Resolved += 1;
+
+				if Each.Owner != Row.Owner {
+					Owner_Overridden += 1;
+				}
+
+				if Each.Owner == "None"
+					&& !Each.ExplicitDisabled
+					&& !Row.Implementation.Is_Disabled()
+				{
+					Lost_Surfaces += 1;
+
+					Findings.push(format!(
+						"profile {}: surface row {} loses its owner (capability {} resolved {})",
+						Snapshot.Profile, Row.ID, Each.Name, Each.Value
+					));
+				}
+			} else if !Row.Implementation.Is_Disabled()
+				&& Row.Owner == "None"
+			{
+				Lost_Surfaces += 1;
+
+				Findings.push(format!(
+					"profile {}: surface row {} has no owner",
+					Snapshot.Profile, Row.ID
+				));
+			}
+		}
+
+		Lost_Total += Lost_Surfaces;
+
+		Missing_Total += Missing;
+
+		let Enabled_Features = Snapshot.Features.iter().filter(|Each| Each.Enabled).count();
+
+		let Reachable_Features = Snapshot
+			.Features
+			.iter()
+			.filter(|Each| Each.Reachable)
+			.count();
+
+		let Ok_Value = Resolutions.iter().all(|Each| Each.Valid)
+			&& Lost_Surfaces == 0
+			&& Missing == 0
+			&& Enabled_Features > 0;
+
+		if Enabled_Features == 0 {
+			Findings.push(format!(
+				"profile {}: enables no FeatureCore feature",
+				Snapshot.Profile
+			));
+		}
+
+		let Group_Key = (
+			Variant.clone(),
+			Snapshot.Shell.clone(),
+			Snapshot.Workbench.clone(),
+			Preset.clone(),
+		);
+
+		let Entry = Variants.entry(Group_Key).or_insert((0, true));
+
+		Entry.0 += 1;
+
+		Entry.1 = Entry.1 && Ok_Value;
+
+		Profile_Rows.push(ProfileRow {
+			Profile:Snapshot.Profile.clone(),
+
+			Base:Snapshot.Base.clone(),
+
+			Reactor:Snapshot.Reactor,
+
+			Preset,
+
+			Shell:Snapshot.Shell.clone(),
+
+			Workbench:Snapshot.Workbench.clone(),
+
+			ExtensionHost:Snapshot.ExtensionHost.clone(),
+
+			Transport:Snapshot.Transport.clone(),
+
+			Variant,
+
+			Flavor,
+
+			Capabilities:Resolutions,
+
+			SurfaceTotal:Projected.len(),
+
+			OwnerResolved:Owner_Resolved,
+
+			OwnerOverridden:Owner_Overridden,
+
+			ProfileIndependent:Projected.len().saturating_sub(Owner_Resolved),
+
+			DisabledSurfaces:Disabled_Surfaces,
+
+			LostSurfaces:Lost_Surfaces,
+
+			MissingOrStub:Missing,
+
+			EnabledFeatures:Enabled_Features,
+
+			ReachableFeatures:Reachable_Features,
+
+			ConformanceHooks:Snapshot.Conformance.len(),
+
+			Ok:Ok_Value,
+		});
+	}
+
+	let Variant_Rows:Vec<VariantRow> = Variants
+		.into_iter()
+		.map(|((Variant, Shell, Workbench, Preset), (Profiles, Ok_Value))| {
+			VariantRow {
+				Variant,
+
+				Shell,
+
+				Workbench,
+
+				Preset,
+
+				Profiles,
+
+				SurfaceKinds:Surface_Kinds.clone(),
+
+				Ok:Ok_Value,
+			}
+		})
+		.collect();
+
+	// ---- invariants ----
+
+	let Resolved_Names:BTreeSet<&str> = Snapshots
+		.iter()
+		.map(|Each| Each.Profile.as_str())
+		.collect();
+
+	let Descriptor_Names:BTreeSet<&str> =
+		Descriptors.iter().map(|Each| Each.Name).collect();
+
+	let Parity = Resolved_Names == Descriptor_Names;
+
+	if !Parity {
+		for Name in Resolved_Names.symmetric_difference(&Descriptor_Names) {
+			Findings.push(format!(
+				"profile-descriptor-parity: {} exists on only one side (resolved profiles vs generated Profile_Descriptors.rs)",
+				Name
+			));
+		}
+	}
+
+	let Invariants = vec![
+		Invariant(
+			"profile-descriptor-parity",
+			Parity,
+			format!(
+				"resolved profiles={} generated descriptors={}",
+				Resolved_Names.len(),
+				Descriptor_Names.len()
+			),
+		),
+
+		Invariant(
+			"capability-values-valid",
+			Invalid_Capabilities == 0,
+			format!(
+				"{} invalid capability resolutions across {} profiles",
+				Invalid_Capabilities,
+				Profile_Rows.len()
+			),
+		),
+
+		Invariant(
+			"no-implicit-disabled",
+			Implicit_Disabled == 0,
+			format!(
+				"{} implicit disabled capability resolutions (only registry-default Disabled is explicit)",
+				Implicit_Disabled
+			),
+		),
+
+		Invariant(
+			"no-functionality-loss",
+			Lost_Total == 0
+				&& Missing_Total == 0
+				&& Unclassified == 0
+				&& Capability_Linked + Profile_Independent == Projected.len(),
+			format!(
+				"rows={} capability_linked={} profile_independent={} lost={} missing_or_stub={} unclassified={}",
+				Projected.len(),
+				Capability_Linked,
+				Profile_Independent,
+				Lost_Total,
+				Missing_Total,
+				Unclassified
+			),
+		),
+
+		Invariant(
+			"variant-coverage",
+			!Variant_Rows.is_empty()
+				&& Variant_Rows.iter().all(|Each| Each.Ok)
+				&& Variant_Rows.iter().map(|Each| Each.Profiles).sum::<usize>()
+					== Descriptors.len()
+				&& Profile_Rows.iter().all(|Each| Each.EnabledFeatures > 0),
+			format!(
+				"variant_groups={} profiles={} descriptors={}",
+				Variant_Rows.len(),
+				Variant_Rows.iter().map(|Each| Each.Profiles).sum::<usize>(),
+				Descriptors.len()
+			),
+		),
+
+		Invariant(
+			"closure-conformance",
+			Closure_Check.is_ok(),
+			match &Closure_Check {
+				Ok(()) => format!("{} canonical rows conform", Projected.len()),
+
+				Err(Why) => Why.clone(),
+			},
+		),
+	];
+
+	let mut Findings_Final:Vec<String> = Findings;
+
+	for Row in &Invariants {
+		if !Row.Ok
+			&& !Findings_Final
+				.iter()
+				.any(|Each| Each.starts_with(&format!("{}:", Row.ID)))
+		{
+			Findings_Final.push(format!("{}: {}", Row.ID, Row.Detail));
+		}
+	}
+
+	Ok(Matrix {
+		Profiles:Profile_Rows,
+
+		Variants:Variant_Rows,
+
+		Rows:Projected.len(),
+
+		CapabilityLinked:Capability_Linked,
+
+		ProfileIndependent:Profile_Independent,
+
+		SupportScore:Report.Support_Score,
+
+		ClosureClosed:Report.Closed,
+
+		ClosureDisabled:Report.Disabled,
+
+		ClosureGaps:Report.Gaps,
+
+		Invariants,
+
+		Findings:Findings_Final,
+	})
+}
+
+/// Validates the derived matrix; returns one joined message listing every finding.
+///
+/// # Errors
+///
+/// Returns the joined findings when any invariant failed.
+pub fn Validate(Matrix:&Matrix) -> Result<(), String> {
+	if Matrix.Findings.is_empty() {
+		Ok(())
+	} else {
+		Err(Matrix.Findings.join("; "))
+	}
+}
+
+/// One-line human summary of the profile-parameterized surface matrix.
+pub fn Summary(Matrix:&Matrix) -> String {
+	let Failed = Matrix.Invariants.iter().filter(|Each| !Each.Ok).count();
+
+	format!(
+		"profile-surfaces profiles={} variants={} rows={} capability_linked={} profile_independent={} support={:.2} closure={}/{} invariants_ok={}/{}",
+		Matrix.Profiles.len(),
+		Matrix.Variants.len(),
+		Matrix.Rows,
+		Matrix.CapabilityLinked,
+		Matrix.ProfileIndependent,
+		Matrix.SupportScore,
+		Matrix.ClosureClosed,
+		Matrix.Rows,
+		Matrix.Invariants.len().saturating_sub(Failed),
+		Matrix.Invariants.len()
+	)
+}
+
+fn Invariant(ID:&str, Ok:bool, Detail:String) -> InvariantRow {
+	InvariantRow { ID:ID.to_string(), Ok, Detail }
+}

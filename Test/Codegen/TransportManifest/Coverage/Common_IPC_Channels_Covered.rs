@@ -7,10 +7,12 @@ fn Fn() {
 
 	let Wires = IPCChannel::Enum::All();
 
+	let Measured = crate::Support::Measurement::Fn();
+
 	assert_eq!(
 		Wires.len(),
-		Policy::Pin::ChannelCount::Const,
-		"IPC channel wires"
+		Measured.ByFamily.get("IPC").copied().unwrap_or(0),
+		"SurfaceDescriptor IPC family count equals the Common IPC wires"
 	);
 
 	for Variant in Wires {
@@ -51,13 +53,28 @@ fn Fn() {
 		);
 	}
 
-	assert_eq!(Wires.len(), 588, "588 Common IPC wires covered");
+	let Expected:BBTreeSet<String> = Wires
+		.iter()
+		.map(|Variant| format!("IPC/{}", Variant.AsStr()))
+		.collect();
+
+	let Actual:BBTreeSet<String> = Model
+		.Entries
+		.iter()
+		.filter(|Each| Each.ID.starts_with("IPC/"))
+		.map(|Each| Each.ID.clone())
+		.collect();
+
+	crate::Support::Coverage::Fn(&Expected, &Actual, "IPC manifest entries")
+		.expect("every Common IPC wire has exactly one manifest entry");
 }
 
 use std::{
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
+
+use bbtree::unsync::BBTreeSet;
 
 use Common::{
 	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},

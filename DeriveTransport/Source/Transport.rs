@@ -5,9 +5,9 @@
 //! - `Fn(LandRoot:&Path) -> Type<Project::Model::Struct>`: derives one
 //!   transport manifest from the existing source tables, reusing their row
 //!   types and readers instead of a parallel hand list:
-//!   - `Common::IPC::Channel::Enum::All()` (588 wires, their priority lane and
+//!   - `Common::IPC::Channel::Enum::All()` (581 wires, their priority lane and
 //!     `Channel::Route`/`ChannelStub::Table` policy) and
-//!     `Common::IPC::SkyEvent::Enum::All()` (192 wires);
+//!     `Common::IPC::SkyEvent::Enum::All()` (170 wires);
 //!   - the Rest fact tree through `Build::Contract::Fact::Read::Fn`
 //!     (`channels`, `proxies`, `services`, `schemas`, `surfaces`, `events`,
 //!     `commands`), with the `channels` rows resolved against
@@ -28,13 +28,13 @@
 //!     `Maintain.Codegen.MainThreadProtocol` (86 shapes with methods, 565
 //!     methods) as the coverage cross-check;
 //!   - the typed `HandlerRegistry.rs` table through
-//!     `Extract::Entry::Handlers::Fn` (287 rows) and
+//!     `Extract::Entry::Handlers::Fn` (285 rows) and
 //!     `Generated/Rest/EffectClaims.rs` through `Derive::Relay::Source::Claims`
-//!     (805 rows);
+//!     (694 rows);
 //!   - `ChannelServer::Registry::CHANNELS` through
-//!     `Extract::Entry::ChannelServer::Fn` (76 pairs).
-//! - `Entries`: one row per IPC channel (588), one per handler-only wire (114),
-//!   one per Sky event (192), one per reverse route (688) and one per derived
+//!     `Extract::Entry::ChannelServer::Fn` (75 pairs).
+//! - `Entries`: one row per IPC channel (581), one per handler-only wire (114),
+//!   one per Sky event (170), one per reverse route (688) and one per derived
 //!   ExtHostRPC dispatch (565); an IPC row's `Handler` is the HandlerRegistry
 //!   row for its wire, or the `Unhandled` marker when none exists.
 //! - `Channels`: one `IPC/<prefix>` call channel per Common IPC prefix (98),

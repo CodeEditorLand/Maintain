@@ -31,9 +31,10 @@
 //!   build/profile keys plus the `Tier*` (capability tiers) and `Product*`
 //!   (product identity) families.
 //! - A Mountain read of one of these keys must go through
-//!   `LandFixTier::Resolve(Key)` (runtime override first for dev, then the
-//!   generated `Configuration/Generated/Rest/Environment.rs` snapshot of the
-//!   resolved profile/overlay env, then the caller's default) or a compile-time
+//!   `LandFixTier::Baked.Resolve(Key)` (runtime override first for dev, then the
+//!   `OUT_DIR/EnvironmentSnapshot.rs` baked snapshot of the resolved
+//!   profile/overlay env bound through `Hosted::Environment::Baked::Snapshot`,
+//!   then the caller's default) or a compile-time
 //!   const / `option_env!` baked by `Configuration/Build.rs`. A raw
 //!   `std::env::var` ignores the resolved env whenever the packaged binary is
 //!   launched without re-exporting the build variables.
@@ -51,7 +52,7 @@
 //!   trees, build scripts and the build-script exchange/harness crates are
 //!   excluded (see the directory/file filters and path checks in `Visit`).
 //! - This check only ratchets reads; it does not prove the generated
-//!   `Environment.rs` table is fresh for a given build (the build script owns
+//!   environment snapshot table is fresh for a given build (the build script owns
 //!   regeneration and `cargo:rerun-if-env-changed` watching).
 //! - The `BASELINE` scan is line-oriented (`Hosted::Boundary::Scan`), not an
 //!   AST: a token inside a string literal on a code line is reported, and `//`
@@ -166,14 +167,9 @@ pub const BASELINE:&[(&str, usize, &str)] = &[
 		"three NODE_ENV build-define fold reads in Telemetry await the define-pass owner; Smoke.mjs is a standalone Node script outside the generated projection graph; BundlePlan.ts keeps the literal process.env.NODE_ENV define key, which also appears once in its Rest-compiled Configuration/BundlePlan.js mirror; the other Configuration/** Rest-compiled mirrors were regenerated through Rest Compile",
 	),
 	(
-		"Element/Mountain",
-		1,
-		"IPC/ReactorConformance/Report/Export.rs reads the write gate inside the active conformance lane (task-120)",
-	),
-	(
 		"Element/Rest",
-		2,
-		"Artifact/Server/Serve.ts is compiled to an embedded data:text/javascript server entry with no module graph for the generated @codeeditorland/common accessors",
+		1,
+		"Artifact/Server/Serve.ts is compiled to an embedded data:text/javascript server entry with no module graph for the generated @codeeditorland/common accessors; its InheritedEnvironment helper owns the single raw process.env read and every consumer calls it at use time",
 	),
 	(
 		"Substrate/Fact",
@@ -235,7 +231,7 @@ pub fn Fn() -> Result<(), String> {
 		false => {
 			Err(format!(
 				"build/profile env reads changed ({} finding(s)); route Mountain \
-				 runtime reads through LandFixTier::Resolve or a compile-time \
+				 runtime reads through LandFixTier::Baked.Resolve or a compile-time \
 				 const, or add/remove a justified ALLOW row:\n{}",
 				Findings.len(),
 				Findings.join("\n")
@@ -379,7 +375,7 @@ fn Compare(
 				Findings.push(format!(
 					"new runtime read of build/profile env `{Key}` at \
 					 {Path}:{Lines:?} (ALLOW expects {Expected}); route through \
-					 LandFixTier::Resolve / a compile-time const or add a \
+					 LandFixTier::Baked.Resolve / a compile-time const or add a \
 					 justified ALLOW row"
 				));
 			},
@@ -395,7 +391,7 @@ fn Compare(
 			None => {
 				Findings.push(format!(
 					"unallowlisted runtime read of build/profile env `{Key}` at \
-					 {Path}:{Lines:?}; route through LandFixTier::Resolve / a \
+					 {Path}:{Lines:?}; route through LandFixTier::Baked.Resolve / a \
 					 compile-time const or add a justified ALLOW row"
 				));
 			},
@@ -803,7 +799,7 @@ mod Test {
 	}
 
 	/// Mountain's product/tier decisions are resolved through the generated
-	/// Environment table (`LandFixTier::Resolve`), not a raw `env::var` that
+	/// Environment table (`LandFixTier::Baked.Resolve`), not a raw `env::var` that
 	/// would ignore the resolved profile/overlay env in a packaged launch.
 	#[test]
 	fn mountain_profile_reads_use_the_resolved_environment() {
@@ -815,28 +811,28 @@ mod Test {
 		for (Relative, Needle) in [
 			(
 				"IPC/WindServiceHandlers/Shared/Product/ProductRouter/Frozen_Identity.rs",
-				"LandFixTier::Resolve(\"ProductFlavor\")",
+				"LandFixTier::Baked.Resolve(\"ProductFlavor\")",
 			),
 			(
 				"ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs",
-				"LandFixTier::Resolve(\"ProductFlavor\")",
+				"LandFixTier::Baked.Resolve(\"ProductFlavor\")",
 			),
 			(
 				"IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
-				"LandFixTier::Resolve(\"TierIPC\")",
+				"LandFixTier::Baked.Resolve(\"TierIPC\")",
 			),
 			(
 				"Binary/Main/Entry/Setup.rs",
-				"LandFixTier::Resolve(\"TierWebSocket\")",
+				"LandFixTier::Baked.Resolve(\"TierWebSocket\")",
 			),
-			("Binary/Main/Entry/Setup.rs", "LandFixTier::Resolve(\"MistDNS\")"),
+			("Binary/Main/Entry/Setup.rs", "LandFixTier::Baked.Resolve(\"MistDNS\")"),
 			(
 				"ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs",
-				"LandFixTier::Resolve(\"TierWebSocket\")",
+				"LandFixTier::Baked.Resolve(\"TierWebSocket\")",
 			),
 			(
 				"Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
-				"LandFixTier::Resolve(",
+				"LandFixTier::Baked.Resolve(",
 			),
 		] {
 			assert!(
@@ -889,5 +885,7 @@ mod Test {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use ::ValidateModel::Repository::{Relative_To, Walk, Walk_Options};
