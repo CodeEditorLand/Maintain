@@ -41,14 +41,20 @@ pub(crate) fn Fn(
 		},
 	};
 
+	let Descriptor = Text.contains("const STRINGS:")
+		&& Text.contains("const MEMBER:")
+		&& Text.contains("const FAMILY:");
+
 	let Compact = Text.contains("const STRINGS:")
 		&& (Text.contains("const SURFACE_SURFACE:")
 			|| Text.contains("const NATIVE_SURFACE:"));
 
-	let mut Rows:Vec<String> = match Compact {
-		true => Compact_Rows(&Text)?,
+	let mut Rows:Vec<String> = match true {
+		_ if Descriptor => Descriptor_Rows(&Text)?,
 
-		false => Literal_Rows(&Text),
+		_ if Compact => Compact_Rows(&Text)?,
+
+		_ => Literal_Rows(&Text),
 	};
 
 	let Prefix = format!("{Family}/");
@@ -60,6 +66,70 @@ pub(crate) fn Fn(
 	Rows.sort();
 
 	Rows.dedup();
+
+	Ok(Rows)
+}
+
+/// Decode the canonical SurfaceDescriptor table (`STRINGS` pool + `MEMBER`/`FAMILY` columns).
+fn Descriptor_Rows(Text:&str) -> syn::Result<Vec<String>> {
+	let File = syn::parse_file(Text)?;
+
+	let mut Strings:Option<Vec<String>> = None;
+
+	let mut Member_Column:Option<Vec<usize>> = None;
+
+	let mut Family_Column:Option<Vec<usize>> = None;
+
+	for Item in &File.items {
+		let syn::Item::Const(Constant) = Item else {
+			continue;
+		};
+
+		match Constant.ident.to_string().as_str() {
+			"STRINGS" => Strings = Some(String_Array(&Constant.expr)?),
+
+			"MEMBER" => Member_Column = Some(Index_Array(&Constant.expr)?),
+
+			"FAMILY" => Family_Column = Some(Index_Array(&Constant.expr)?),
+
+			_ => {},
+		}
+	}
+
+	let (Some(Strings), Some(Member_Column), Some(Family_Column)) =
+		(Strings, Member_Column, Family_Column)
+	else {
+		return Err(syn::Error::new(
+			proc_macro2::Span::call_site(),
+			"Grammar::Tree::Read::SurfaceRows: descriptor table lacks STRINGS/MEMBER/FAMILY columns",
+		));
+	};
+
+	let mut Rows:Vec<String> = Vec::new();
+
+	for Index in 0..Member_Column.len() {
+		let Family = Family_Column
+			.get(Index)
+			.and_then(|Each| Strings.get(*Each))
+			.map(String::as_str)
+			.unwrap_or("");
+
+		if Family != "Surface" {
+			continue;
+		}
+
+		let Some(Member) = Member_Column
+			.get(Index)
+			.and_then(|Each| Strings.get(*Each))
+		else {
+			return Err(syn::Error::new(
+				proc_macro2::Span::call_site(),
+				"Grammar::Tree::Read::SurfaceRows: surface row index is outside the `STRINGS` pool",
+			));
+		};
+
+		Rows.push(Member.split('#').next().unwrap_or(Member).to_string());
+	}
 
 	Ok(Rows)
 }

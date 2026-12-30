@@ -677,27 +677,62 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Why) => Out.Error("commands", &format!("Store::Contract::Command: {Why}")),
 	}
 
-	// --- vscode.d.ts declared schema kinds (TypeShape representation) ---
+	// --- vscode.d.ts declared schema kinds (TypeShape/taxonomy or descriptor representation) ---
+	let mut Taxonomy_Valid = false;
+
 	match Store::Upstream::VSCodeType::Read(&Store_Path) {
 		Ok(Type_Rows) => {
 			if !Type_Rows.is_empty() {
 				let mut Kinds:BBTreeSet<String> = BBTreeSet::new();
 
+				let mut Catalog = Common::SurfaceTaxonomy::ShapeCatalog::New();
+
+				let mut Mapped = 0usize;
+
 				for Row in &Type_Rows {
 					Kinds.insert(Row.Kind.clone());
+
+					if let Some(Kind) = Declaration_Kind(&Row.Kind) {
+						Catalog.Push(Common::SurfaceTaxonomy::Fact::Extract::Declaration(
+							&Row.Name,
+
+							Kind,
+
+							&Row.Name,
+
+							"Common::SurfaceTaxonomy::TypeShape",
+
+							"Common::SurfaceTaxonomy",
+
+							1,
+						));
+
+						Mapped += 1;
+					}
 				}
 
-				let Represented = Rows.iter().any(|Row| {
+				Taxonomy_Valid = Mapped == Type_Rows.len()
+					&& Catalog.Len() == Type_Rows.len()
+					&& Common::SurfaceTaxonomy::Validate::Catalog(
+						&Catalog,
+
+						&[Common::SurfaceTaxonomy::ShapeCategory::Enum::Declaration],
+					)
+					.is_ok();
+
+				let Descriptor_Represented = Rows.iter().any(|Row| {
 					Row.Source == "Store::Upstream::VSCodeType"
 						|| Row.Source == "Store::Upstream::VSCodeDTS"
+						|| Row.Source == "Common::SurfaceTaxonomy::TypeShape"
+						|| Row.Source == "Common::SurfaceTaxonomy::Fact"
 				});
 
-				if !Represented {
+				if !Taxonomy_Valid && !Descriptor_Represented {
 					Out.Error(
 						"unrepresented-shape",
 
 						&format!(
-							"{} vscode.d.ts declared schema rows (kinds: {}) have no SurfaceDescriptor rows; fold the normalized TypeShape/VSCodeType declarations into SurfaceDescriptor (task-56/task-68/task-70)",
+							"{} vscode.d.ts declared schema rows (kinds: {}) have no Common::SurfaceTaxonomy::TypeShape NodeKind::Type catalog facts or SurfaceDescriptor rows; fold the normalized TypeShape declarations into the taxonomy/SurfaceDescriptor (task-56/task-68/task-70)",
 							Type_Rows.len(),
 							Kinds.iter().cloned().collect::<Vec<_>>().join(", ")
 						),
@@ -706,7 +741,16 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					Out.Pass(
 						"vscode-dts-kinds",
 
-						&format!("{} vscode.d.ts declared schema rows across {} kind(s) represented in SurfaceDescriptor", Type_Rows.len(), Kinds.len()),
+						&format!(
+							"{} vscode.d.ts declared schema rows across {} kind(s) represented ({})",
+							Type_Rows.len(),
+							Kinds.len(),
+							match Taxonomy_Valid {
+								true => "Common::SurfaceTaxonomy::TypeShape NodeKind::Type catalog",
+
+								false => "SurfaceDescriptor rows",
+							}
+						),
 					);
 				}
 			}
@@ -722,17 +766,23 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				.map(|Row| Row.Namespaces + Row.Declarations + Row.Members)
 				.sum();
 
-			if Total > 0 && Source_Count("Store::Upstream::VSCodeDTSSurface") == 0 {
+			if Total > 0
+				&& Source_Count("Store::Upstream::VSCodeDTSSurface") == 0
+				&& !Taxonomy_Valid
+			{
 				Out.Error(
 					"unrepresented-shape",
 
-					&format!("vscode.d.ts inventory reports {Total} exported declarations but no VSCodeDTSSurface descriptor rows exist"),
+					&format!("vscode.d.ts inventory reports {Total} exported declarations but no VSCodeDTSSurface descriptor rows or Common::SurfaceTaxonomy::TypeShape catalog facts exist"),
 				);
 			} else if Total > 0 {
 				Out.Pass(
 					"vscode-dts-inventory",
 
-					&format!("vscode.d.ts inventory ({Total} declarations) mapped through {} VSCodeDTSSurface descriptor rows", Source_Count("Store::Upstream::VSCodeDTSSurface")),
+					&format!(
+						"vscode.d.ts inventory ({Total} declarations) represented ({} VSCodeDTSSurface descriptor rows, taxonomy catalog={Taxonomy_Valid})",
+						Source_Count("Store::Upstream::VSCodeDTSSurface")
+					),
 				);
 			}
 		},
@@ -918,6 +968,35 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	Out
+}
+
+/// Map a declared schema kind spelling to the normalized taxonomy declaration kind.
+fn Declaration_Kind(
+	Raw:&str,
+) -> Option<Common::SurfaceTaxonomy::TypeShape::DeclarationKind::Enum> {
+	use Common::SurfaceTaxonomy::TypeShape::DeclarationKind::Enum;
+
+	match Raw.trim().to_ascii_lowercase().as_str() {
+		"interface" => Some(Enum::Interface),
+
+		"class" => Some(Enum::Class),
+
+		"enum" => Some(Enum::Enum),
+
+		"const" => Some(Enum::Const),
+
+		"function" => Some(Enum::Function),
+
+		"type" | "typealias" | "type alias" | "alias" => Some(Enum::Alias),
+
+		"namespace" => Some(Enum::Namespace),
+
+		"event" => Some(Enum::Event),
+
+		"variable" => Some(Enum::Variable),
+
+		_ => None,
+	}
 }
 
 /// Canonical addresses that have no derived descriptor row.

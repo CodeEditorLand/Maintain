@@ -305,33 +305,6 @@ const Baseline:&[Allowed] = &[
 		Follow_Up:"task-69",
 	},
 
-	Allowed {
-		Path:"Element/Common/Configuration/Source/Provider/Registration.rs",
-
-		Symbol:"*",
-
-		Reason:"authored provider-registration family table; generated Rust/TS projections derive from it; upstream derivation pending",
-
-		Owner:"Common::Provider::Registration",
-
-		Replacement:"Common::Provider::Registration",
-
-		Follow_Up:"task-69",
-	},
-
-	Allowed {
-		Path:"Element/Common/Configuration/Source/ObjectOwnership/Table.rs",
-
-		Symbol:"*",
-
-		Reason:"authored per-object ownership family table; generated projections derive from it; upstream derivation pending",
-
-		Owner:"Common::ObjectOwnership::Table",
-
-		Replacement:"Common::ObjectOwnership::Table",
-
-		Follow_Up:"task-69",
-	},
 ];
 
 /// Whether a workspace-relative path is test code rather than a fact owner.

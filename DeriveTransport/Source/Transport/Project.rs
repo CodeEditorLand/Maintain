@@ -45,6 +45,9 @@ pub mod Model;
 #[path = "Project/Name.rs"]
 pub mod Name;
 
+#[path = "Project/Process.rs"]
+pub mod Process;
+
 #[path = "Project/SurfaceDescriptor.rs"]
 pub mod SurfaceDescriptor;
 

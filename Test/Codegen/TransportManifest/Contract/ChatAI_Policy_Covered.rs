@@ -106,7 +106,7 @@ fn Fn() {
 	for Row in &Policy_Rows {
 		let (_, Key) = Resolved
 			.iter()
-			.find(|(Symbol, _)| *Symbol == Row.Member)
+			.find(|(Symbol, _)| Row.Member == *Symbol)
 			.expect("resolved upstream symbol");
 
 		assert!(Row.Source.contains(Key.as_str()));
