@@ -18,6 +18,18 @@
 //!   owner, codec, reply/effect/guard/scope policy, capability/tier,
 //!   provenance, tests anchor, family/source, Verified Contract Unit state
 //!   (`State`, `Implementation`, `Verification`) and portable `Weight`.
+//! - Policy rows formerly projected by the retired DispatchGraph live here:
+//!   - `SwallowPolicy` rows (Shape `Swallow`, Member = pattern, Family
+//!     `SwallowPolicy`) carry the routing label `SWALLOW:<Owner>` or
+//!     `DISCARD:<Owner>` in `Guard` and `SwallowPolicy` in `EffectPolicy`;
+//!   - `SkyEvent` rows (Shape `SkyEvent`, Member = wire, Family `SkyEvent`)
+//!     are the Sky bridge/dispatch event rows;
+//!   - `Reverse` rows carry the proxy ID in `Handle` and the proxy interface
+//!     in `Key` for `ReactorSchema::Reverse` / `ReactorParity`;
+//!   - `DisablePolicy` rows project `Common::Disable::Policy` (3 Witness
+//!     selections + 2 Retained suffixes) as `Implementation::Disabled`,
+//!     `State::Owned`, `Verification::None` owned disable decisions
+//!     (`Owner` Rest, `Source` `Common::Disable::Policy`).
 //! - `Derived::Rows` maps the same rows to `Store::Derived::Kind::SurfaceDescriptor`
 //!   rows plus one `Summary` measurement row; `RenderRust` and `RenderTs` emit
 //!   the typed Rust and TypeScript projections from the same rows.
@@ -78,17 +90,40 @@ pub fn Fn(
 	for EntryRow in &Model.Entries {
 		let (KindValue, PatternValue) = Entry_Kind(&EntryRow.ID, EntryRow.Kind);
 
-		let (Shape, Member) = Split_ID(&EntryRow.ID);
+		let (Shape, Member) = match EntryRow.ID.starts_with("SkyEvent/") {
+			true => (
+				String::from("SkyEvent"),
+				EntryRow.Handler.Wire.clone(),
+			),
+
+			false => Split_ID(&EntryRow.ID),
+		};
 
 		let mut Row = Base(KindValue, PatternValue, &Shape, &Member, &Provenance);
 
-		Row.TypeSignature = format!(
-			"{}.{}({}) -> {}",
-			Shape,
-			Member,
-			EntryRow.Handler.Wire,
-			Reply_Class(EntryRow.Kind)
-		);
+		Row.TypeSignature = match EntryRow.ID.starts_with("SkyEvent/") {
+			true => format!("SkyEvent<{}>", EntryRow.Handler.Wire),
+
+			false => format!(
+				"{}.{}({}) -> {}",
+				Shape,
+				Member,
+				EntryRow.Handler.Wire,
+				Reply_Class(EntryRow.Kind)
+			),
+		};
+
+		Row.Handle = EntryRow
+			.Proxy
+			.as_ref()
+			.map(|Each| Each.ID.clone())
+			.unwrap_or_else(|| String::from("None"));
+
+		Row.Key = EntryRow
+			.Proxy
+			.as_ref()
+			.map(|Each| Each.Interface.clone())
+			.unwrap_or_else(|| String::from("string"));
 
 		Row.Direction = match EntryRow.Direction {
 			Common::Transport::Manifest::Entry::Direction::ClientToHost => "ClientToHost",
@@ -583,9 +618,17 @@ pub fn Fn(
 
 		Out.ReplyPolicy = "NoReply".to_string();
 
-		Out.EffectPolicy = "None".to_string();
+		let Action = match Swallow_Kind {
+			"Discard" => "DISCARD",
 
-		Out.Guard = "SwallowPolicy".to_string();
+			"Native" => "SWALLOW",
+
+			Other => Other,
+		};
+
+		Out.EffectPolicy = "SwallowPolicy".to_string();
+
+		Out.Guard = format!("{Action}:{Swallow_Owner}");
 
 		Out.SessionScope = "Stateless".to_string();
 
@@ -609,6 +652,105 @@ pub fn Fn(
 
 		Rows.push(Out);
 	}
+	// --- Authored product-disable policy rows: owned Disabled decisions ---
+	for Witness in Common::Disable::Policy::Witness {
+		let Subject = match Witness.Subject {
+			Common::Disable::Policy::WitnessSubject::Capability(Name)
+			| Common::Disable::Policy::WitnessSubject::Contribution(Name) => {
+				Name
+			},
+		};
+
+		let mut Out = Base(
+			Kind::Enum::Contribution,
+			Pattern::Enum::LocalOnly,
+			"DisableWitness",
+			Witness.Module,
+			"Common::Disable::Policy",
+		);
+
+		Out.TypeSignature =
+			format!("DisableWitness<{Subject}>:{}", Witness.Module);
+
+		Out.Direction = "Local".to_string();
+
+		Out.Codec = "None".to_string();
+
+		Out.Owner = "Rest".to_string();
+
+		Out.ReplyPolicy = "None".to_string();
+
+		Out.EffectPolicy = "Disabled".to_string();
+
+		Out.Guard = "DisablePolicy".to_string();
+
+		Out.SessionScope = "Global".to_string();
+
+		Out.Capability = Subject.to_string();
+
+		Out.Tier = "All".to_string();
+
+		Out.Family = "DisablePolicy".to_string();
+
+		Out.Source = "Common::Disable::Policy".to_string();
+
+		Out.Tests = "Element/Rest/Test/Disable".to_string();
+
+		Out.State = State::Lifecycle::Enum::Owned;
+
+		Out.Implementation = State::Implementation::Enum::Disabled;
+
+		Out.Verification = State::Verification::Enum::None;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+
+	for Suffix in Common::Disable::Policy::Retained {
+		let mut Out = Base(
+			Kind::Enum::Contribution,
+			Pattern::Enum::LocalOnly,
+			"DisableRetained",
+			Suffix,
+			"Common::Disable::Policy",
+		);
+
+		Out.TypeSignature = format!("DisableRetained<{Suffix}>");
+
+		Out.Direction = "Local".to_string();
+
+		Out.Codec = "None".to_string();
+
+		Out.Owner = "Rest".to_string();
+
+		Out.ReplyPolicy = "None".to_string();
+
+		Out.EffectPolicy = "Retained".to_string();
+
+		Out.Guard = "DisablePolicy".to_string();
+
+		Out.SessionScope = "Global".to_string();
+
+		Out.Tier = "All".to_string();
+
+		Out.Family = "DisablePolicy".to_string();
+
+		Out.Source = "Common::Disable::Policy".to_string();
+
+		Out.Tests = "Element/Rest/Test/Disable".to_string();
+
+		Out.State = State::Lifecycle::Enum::Owned;
+
+		Out.Implementation = State::Implementation::Enum::Disabled;
+
+		Out.Verification = State::Verification::Enum::None;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+
 	// --- ProviderRegistration families ---
 	for ProviderRow in Common::Provider::Registration::Rows {
 		let mut Out = Base(

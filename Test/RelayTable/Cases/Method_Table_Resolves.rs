@@ -12,9 +12,7 @@ fn Fn() {
 		&Base.join("../Common/Configuration/Source/Workbench/IPC/Channel.rs"),
 	);
 
-	let ClaimsText = crate::Support::Read::Fn(
-		&Base.join("../Mountain/Configuration/Generated/Rest/EffectClaims.rs"),
-	);
+	let Store_Path = Base.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 	let RoutesText = crate::Support::Read::Fn(&Base.join(
 		"../Mountain/Configuration/Source/RPC/Cocoon/CocoonService/Protocol/GenericRequest/Dispatcher/Routes.rs",
@@ -38,11 +36,19 @@ fn Fn() {
 	)
 	.expect("Channel.rs wires extract");
 
-	let Claims = Relay::Source::Claims::Fn(
-		&ClaimsText,
-		"Mountain/Configuration/Generated/Rest/EffectClaims.rs",
-	)
-	.expect("EffectClaims.rs claims extract");
+	let Claim_Rows = Store::Upstream::EffectClaim::Read(&Store_Path)
+		.expect("Target/Knowledge.redb EffectClaim rows read");
+
+	let Claims:Vec<Relay::Record::Claim::Struct> = Claim_Rows
+		.iter()
+		.map(|Row| Relay::Record::Claim::Struct {
+			Domain:Row.Domain.clone(),
+
+			Pattern:Row.Method.clone(),
+
+			Kind:Row.Kind.clone(),
+		})
+		.collect();
 
 	let Routes = Relay::Source::Routes::Fn::Fn(
 		&RoutesText,
@@ -119,7 +125,10 @@ fn Fn() {
 		"no DefineChannels! wires read from Channel.rs"
 	);
 
-	assert!(!Vocabulary.Claims.is_empty(), "no EffectClaims::Rows claims read");
+	assert!(
+		!Vocabulary.Claims.is_empty(),
+		"no Store::Upstream::EffectClaim rows read"
+	);
 
 	assert!(
 		!Vocabulary.Routes.is_empty(),

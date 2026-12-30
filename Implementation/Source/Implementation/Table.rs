@@ -2,14 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Claims`, `Table`, `Wires`.
+//! - `Schema index`: declares `Table`, `Wires`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
-
-#[path = "Table/Claims.rs"]
-pub mod Claims;
 
 #[path = "Table/Table.rs"]
 pub mod Table;

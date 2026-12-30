@@ -288,10 +288,16 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 		});
 	}
 
-	let (EffectClaimText, EffectClaims) =
-		Declared::Read_With_Path(LandRoot, "Mountain.EffectClaims")?;
+	let EffectClaims = "Target/Knowledge.redb#Upstream.EffectClaim";
 
-	let ClaimRows = Claims(&EffectClaimText, EffectClaims)?;
+	let ClaimRows:Vec<(String, String, String)> =
+		Store::Upstream::EffectClaim::Read(&Store_Path)
+			.map_err(|Why| format!("implementation: effect claim rows: {Why}"))?
+			.iter()
+			.map(|Row| {
+				(Row.Domain.clone(), Row.Method.clone(), Row.Kind.clone())
+			})
+			.collect();
 
 	for (Domain, Pattern, Kind) in &ClaimRows {
 		Rows.push(Row {
@@ -1421,7 +1427,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Rows:ClaimRows.len(),
 
 			Role:String::from(
-				"Generated effect claim rows (Rest effectClaims fact).",
+				"Upstream effect claim rows (Store::Upstream::EffectClaim).",
 			),
 		},
 		Source {
@@ -3115,5 +3121,5 @@ use crate::{
 		Mark::Fn as Mark,
 		SurfaceFiles::Fn as SurfaceFiles,
 	},
-	Table::{Claims::Fn as Claims, Table::Fn as Table, Wires::Fn as Wires},
+	Table::{Table::Fn as Table, Wires::Fn as Wires},
 };

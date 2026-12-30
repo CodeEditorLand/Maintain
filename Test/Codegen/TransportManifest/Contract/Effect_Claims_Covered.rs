@@ -5,11 +5,22 @@
 fn Fn() {
 	let Model = crate::Support::Model::Fn();
 
-	let Path = "Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs";
+	let Store_Path = crate::Support::Root::Fn()
+		.join(Common::Profile::Layout::Build::StoreFile::Const);
 
-	let Text = crate::Support::Read::Fn(&crate::Support::Root::Fn().join(Path));
+	let Claim_Rows =
+		Store::Upstream::EffectClaim::Read(&Store_Path).expect("effect claims rows");
 
-	let Claims = Relay::Source::Claims::Fn(&Text, Path).expect("effect claims");
+	let Claims:Vec<Relay::Record::Claim::Struct> = Claim_Rows
+		.iter()
+		.map(|Row| Relay::Record::Claim::Struct {
+			Domain:Row.Domain.clone(),
+
+			Pattern:Row.Method.clone(),
+
+			Kind:Row.Kind.clone(),
+		})
+		.collect();
 
 	let Unique:BBTreeSet<String> = Claims
 		.iter()
