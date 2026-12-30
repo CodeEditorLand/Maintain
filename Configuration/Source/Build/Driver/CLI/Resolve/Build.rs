@@ -617,10 +617,10 @@ pub(crate) fn With_Supplied_Environment(
 		}
 	}
 
-	// The legacy stage order is derived by the one build-ordering owner from
-	// the declared stage inputs/outputs; this loop dispatches each ordered
-	// stage to its existing body (the same bodies as the former hand-ordered
-	// Prepare -> Execute -> Size sequence).
+	// The legacy stage order and ids are owned by the one build-ordering owner
+	// (`Build::Order::Stages(Pipeline::Legacy)` and its `Stage_*` constants);
+	// this loop dispatches each ordered stage to its existing body (the same
+	// bodies as the former hand-ordered Prepare -> Execute -> Size sequence).
 	let Stages = crate::Build::Order::Stages(
 		crate::Build::Order::Pipeline::Legacy,
 		None,
@@ -629,9 +629,9 @@ pub(crate) fn With_Supplied_Environment(
 
 	for Stage in Stages {
 		match Stage.ID.as_str() {
-			"prepare" => Prepare(&EnvironmentVariables)?,
+			crate::Build::Order::Stage_Prepare => Prepare(&EnvironmentVariables)?,
 
-			"execute" => {
+			crate::Build::Order::Stage_Execute => {
 				Execute(
 					&Resolved,
 					Config,
@@ -640,9 +640,9 @@ pub(crate) fn With_Supplied_Environment(
 				)?
 			},
 
-			"size" => Size(&Resolved, &EnvironmentVariables),
+			crate::Build::Order::Stage_Size => Size(&Resolved, &EnvironmentVariables),
 
-			"package" => {
+			crate::Build::Order::Stage_Package => {
 				if Package_Request.Requested {
 					crate::Build::Package::Stage::Stage_Package(
 						&LandRoot,
