@@ -6,7 +6,7 @@
 //!   the Rust `ServiceGraph::Validate::Fn` (`Witness: false`), reduce it to the
 //!   compact per-sides prune view the plan and state embed, and reuse the
 //!   previous `State.json` result when the content-addressed key still matches.
-//! - `MUST` call `crate::ServiceGraph::Validate`, `ProfileReachability`,
+//! - `MUST` call `::ServiceGraph::Validate`, `ProfileReachability`,
 //!   `DisableWitnessModules` and `DisabledImpact`; never a JavaScript script.
 //! - `Key = sha256(Canonical([MachineVersion, "services", factsDigest,
 //!   ServiceGraphVersion, InputDigests]))`, where `InputDigests` are content
@@ -142,7 +142,7 @@ fn Stage_Key(
 
 /// The compact per-sides prune view of one validated service graph.
 fn Compact(
-	Validation:&crate::ServiceGraph::Result::Struct,
+	Validation:&::ServiceGraph::Result::Struct,
 
 	Decisions:&super::Decide::Decisions,
 
@@ -199,7 +199,7 @@ fn Compact(
 	let mut BySides:Vec<(String, Value)> = Vec::new();
 
 	for SideKey in &SideKeys {
-		let Profile = crate::ServiceGraph::Profile::Struct {
+		let Profile = ::ServiceGraph::Profile::Struct {
 			ReachableSides:{
 				let Eliminated:Vec<String> = match SideKey.is_empty() {
 					true => Vec::new(),
@@ -216,7 +216,7 @@ fn Compact(
 			SideKey.clone(),
 			Value::Array({
 				let Eliminated:Vec<Value> =
-					crate::ServiceGraph::ProfileReachability::Fn(
+					::ServiceGraph::ProfileReachability::Fn(
 						Validation, &Profile,
 					)
 					.pruneCandidates
@@ -243,7 +243,7 @@ fn Compact(
 	);
 
 	let DisabledModules:Vec<String> =
-		crate::ServiceGraph::DisableWitnessModules::Const
+		::ServiceGraph::DisableWitnessModules::Const
 			.iter()
 			.map(|Each| (*Each).to_string())
 			.collect();
@@ -261,7 +261,7 @@ fn Compact(
 		.cloned()
 		.collect();
 
-	let Impact = crate::ServiceGraph::DisabledImpact::Fn(
+	let Impact = ::ServiceGraph::DisabledImpact::Fn(
 		&Validation.Graph,
 		&DisabledModules,
 	);
@@ -342,12 +342,12 @@ pub fn Analyze(
 		}
 	}
 
-	let Options = crate::ServiceGraph::Options::Struct {
+	let Options = ::ServiceGraph::Options::Struct {
 		Witness:false,
 		..Default::default()
 	};
 
-	match crate::ServiceGraph::Validate::Fn(Root, &Options) {
+	match ::ServiceGraph::Validate::Fn(Root, &Options) {
 		Ok(Validation) => {
 			ServicesOutcome {
 				Key,

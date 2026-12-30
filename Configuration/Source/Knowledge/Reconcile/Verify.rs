@@ -57,8 +57,8 @@ mod Tests {
 		let Record_Bytes = serde_json::to_vec(&Record).expect("record encode");
 
 		assert!(matches!(
-			Fn(&Root, &Record_Bytes).expect("match"),
-			Verdict::Match
+			Fn(&Root, &Record_Bytes),
+			Ok(Verdict::Match)
 		));
 
 		let Drifted = serde_json::json!({"Artifact":"artifact.bin","Attempt":"00"});
@@ -66,8 +66,8 @@ mod Tests {
 		let Drifted_Bytes = serde_json::to_vec(&Drifted).expect("drift encode");
 
 		assert!(matches!(
-			Fn(&Root, &Drifted_Bytes).expect("drift"),
-			Verdict::Drift
+			Fn(&Root, &Drifted_Bytes),
+			Ok(Verdict::Drift)
 		));
 
 		let Missing = serde_json::json!({"Artifact":"missing.bin","Attempt":"00"});
@@ -75,8 +75,8 @@ mod Tests {
 		let Missing_Bytes = serde_json::to_vec(&Missing).expect("missing encode");
 
 		assert!(matches!(
-			Fn(&Root, &Missing_Bytes).expect("missing"),
-			Verdict::Unreadable
+			Fn(&Root, &Missing_Bytes),
+			Ok(Verdict::Unreadable)
 		));
 
 		let _ = std::fs::remove_dir_all(&Root);

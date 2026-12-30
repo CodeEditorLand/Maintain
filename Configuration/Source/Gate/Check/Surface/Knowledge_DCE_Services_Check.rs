@@ -38,16 +38,16 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Options = crate::ServiceGraph::Options::Struct {
+	let Options = ::ServiceGraph::Options::Struct {
 		Witness:false,
 		..Default::default()
 	};
 
-	let Validation = crate::ServiceGraph::Validate::Fn(&LandRoot, &Options)?;
+	let Validation = ::ServiceGraph::Validate::Fn(&LandRoot, &Options)?;
 
 	let Witness = Rest::Disable::Witness::Fn();
 
-	let Projected = crate::ServiceGraph::DisableWitnessModules::Fn();
+	let Projected = ::ServiceGraph::DisableWitnessModules::Fn();
 
 	let EditorSource = LandRoot
 		.join("Dependency")
@@ -81,7 +81,7 @@ pub fn Fn() -> Result<(), String> {
 
 	// 2. Every impact registrant that is a witness selection is withheld.
 	let Impact =
-		crate::ServiceGraph::DisabledImpact::Fn(&Validation.Graph, &Projected);
+		::ServiceGraph::DisabledImpact::Fn(&Validation.Graph, &Projected);
 
 	for Row in &Impact {
 		for Registrant in &Row.registrants {
@@ -118,7 +118,7 @@ pub fn Fn() -> Result<(), String> {
 		Projected.iter().map(String::as_str).collect();
 
 	for Candidate in &Validation.Analysis.Unused {
-		let Module = crate::ServiceGraph::NormalizePath::Fn(&Candidate.module);
+		let Module = ::ServiceGraph::NormalizePath::Fn(&Candidate.module);
 
 		let Normalized = match Module.ends_with(".js") {
 			true => {

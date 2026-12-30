@@ -70,8 +70,6 @@ pub mod ContributionGraph;
 
 pub mod Debug;
 
-pub mod Dependency;
-
 pub mod Derivation;
 
 pub mod Documentation;
@@ -109,8 +107,6 @@ pub mod Registry;
 pub mod Run;
 
 pub mod Script;
-
-pub mod ServiceGraph;
 
 pub mod Template;
 

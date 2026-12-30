@@ -1212,7 +1212,7 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"provenance",
 
-			Description:"Generated-artifact provenance manifest digests are fresh",
+			Description:"Generated-artifact provenance manifest digests are fresh and declared generated outputs carry no stale paths or markers",
 
 			Inputs:&[
 				Declare_File(
@@ -1407,7 +1407,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:&[
 				Declare_File(
-					"Element/Maintain/Configuration/Source/ServiceGraph",
+					"Element/Maintain/ServiceGraph/Source",
 				),
 				Declare_File(
 					"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
@@ -1507,7 +1507,7 @@ pub fn Validators() -> &'static [Validator] {
 				),
 				Declare_File("Dependency/Microsoft/Dependency/Editor/.nvmrc"),
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Dependency",
+					"Element/Maintain/Dependency/Source",
 				),
 			],
 

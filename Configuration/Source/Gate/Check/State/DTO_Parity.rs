@@ -15,7 +15,7 @@
 /// row resolves to a Common DTO with field parity (wire names for `Alias`,
 /// Rust field names for `Adapt`), every `Pending` row names a missing shape
 /// and an owner, every `Allow` row names a reason, and the generated Sky and
-/// Mountain DTO outputs equal a fresh `Codegen::Generator::DTO` render.
+/// Mountain DTO outputs equal a fresh `CodegenDTO::Generator::DTO` render.
 ///
 /// # Errors
 ///
@@ -266,7 +266,7 @@ pub fn Fn() -> Result<(), String> {
 		.map_err(|Each| Each.to_string())?
 	{
 		return Err(String::from(
-			"generated DTO outputs differ from Codegen::Generator::DTO; run `Maintain \
+			"generated DTO outputs differ from CodegenDTO::Generator::DTO; run `Maintain \
 			 Codegen DTO`",
 		));
 	}

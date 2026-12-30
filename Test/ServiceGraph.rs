@@ -50,7 +50,7 @@
 )]
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use LibraryMaintain::ServiceGraph;
+use ::ServiceGraph;
 
 fn Make_Service(
 	ID:&str,

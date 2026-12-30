@@ -9080,6 +9080,36 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 		"Substrate/Store/Source/Tests/Helper.rs",
 		"fn Unit(Path:&Path) {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tlet _ = Hosted::Digest::Bytes::Fn(&Bytes);\n}\n",
 	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Element/Maintain/Dependency/Source/Sample.rs",
+		"fn Digest_It(Path:&Path) -> String {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tHosted::Digest::Bytes::Fn(&Bytes)\n}\n",
+	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Element/Maintain/ServiceGraph/Source/Sample.rs",
+		"fn Compare_It(Path:&Path, Text:&str) -> bool {\n\tlet Ok(Existing) = std::fs::read_to_string(Path) else {\n\t\treturn false;\n\t};\n\n\tExisting == Text\n}\n",
+	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Element/Maintain/ValidateModel/Source/Sample.rs",
+		"fn Copy_It(From:&Path, To:&Path) {\n\tlet Bytes = std::fs::read(From).expect(\"read\");\n\n\tlet _ = Hosted::File::WriteChangedBytes::Fn(To, &Bytes);\n}\n",
+	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Element/Maintain/Dependency/ServiceGraph/ValidateModel/Source/Sample.rs",
+		"fn Digest_It(Path:&Path) -> String {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tHosted::Digest::Bytes::Fn(&Bytes)\n}\n",
+	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Element/Maintain/Dependency/ServiceGraph/ValidateModel/TooDeep/Source/Sample.rs",
+		"fn Digest_It(Path:&Path) -> String {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tHosted::Digest::Bytes::Fn(&Bytes)\n}\n",
+	);
 
 	let Outcome = Run(&Options::Struct {
 		Root:Some(Dirty.clone()),
@@ -9136,6 +9166,10 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 	
 	for Expected in [
 		"Element/Maintain/CodegenContract/Source/Sample.rs",
+		"Element/Maintain/Dependency/Source/Sample.rs",
+		"Element/Maintain/ServiceGraph/Source/Sample.rs",
+		"Element/Maintain/ValidateModel/Source/Sample.rs",
+		"Element/Maintain/Dependency/ServiceGraph/ValidateModel/Source/Sample.rs",
 		"Substrate/Spatial/Source/Sample.rs",
 		"Element/Mountain/Composition/Configuration/Source/Sample.rs",
 	] {
@@ -9148,6 +9182,11 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 	assert!(
 		!Errors.iter().any(|Each| Each.contains("Element/Water/Source/Sample.rs")),
 		"workspace-excluded crates are outside the guard: {Errors:?}"
+	);
+	
+	assert!(
+		!Errors.iter().any(|Each| Each.contains("TooDeep/Source/Sample.rs")),
+		"Source roots deeper than four crate levels are outside discovery: {Errors:?}"
 	);
 
 	let Clean = Scratch("whole-file-read-clean");
@@ -9197,6 +9236,12 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 	Write_Fixture(
 		&Clean,
 		"Element/Common/Configuration/Source/Clean.rs",
+		"fn Stream_It(Path:&Path) -> String {\n\tlet (SHA256, _) = Hosted::Digest::Stream::Read(Path).expect(\"read\");\n\n\tSHA256\n}\n",
+	);
+	
+	Write_Fixture(
+		&Clean,
+		"Element/Maintain/ValidateModel/Source/Clean.rs",
 		"fn Stream_It(Path:&Path) -> String {\n\tlet (SHA256, _) = Hosted::Digest::Stream::Read(Path).expect(\"read\");\n\n\tSHA256\n}\n",
 	);
 

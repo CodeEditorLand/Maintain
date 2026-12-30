@@ -99,7 +99,7 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 		}
 	}
 
-	let Projected = LibraryMaintain::ServiceGraph::DisableWitnessModules::Fn();
+	let Projected = ::ServiceGraph::DisableWitnessModules::Fn();
 
 	assert_eq!(
 		Projected.len(),
@@ -130,20 +130,20 @@ fn rest_witness_has_no_stale_update_module_and_servicegraph_projection_follows_i
 
 #[test]
 fn disabled_impact_registrants_are_withheld_by_rest_retained() {
-	let Options = LibraryMaintain::ServiceGraph::Options::Struct {
+	let Options = ::ServiceGraph::Options::Struct {
 		Witness:false,
 		..Default::default()
 	};
 
 	let Validation =
-		LibraryMaintain::ServiceGraph::Validate::Fn(&root(), &Options)
+		::ServiceGraph::Validate::Fn(&root(), &Options)
 			.expect("service graph validates");
 
 	let Witness = Rest::Disable::Witness::Fn();
 
-	let Projected = LibraryMaintain::ServiceGraph::DisableWitnessModules::Fn();
+	let Projected = ::ServiceGraph::DisableWitnessModules::Fn();
 
-	let Impact = LibraryMaintain::ServiceGraph::DisabledImpact::Fn(
+	let Impact = ::ServiceGraph::DisabledImpact::Fn(
 		&Validation.Graph,
 		&Projected,
 	);

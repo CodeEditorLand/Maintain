@@ -6,14 +6,15 @@
 //!   `Configuration/Source` (skipping Maintain's own `Boundary` rule files and
 //!   `Boundary.rs`), every Maintain leaf crate's source (`Boundary/Source`,
 //!   `Codegen*/Source`, `Compile/Source`, `Container/Source`,
-//!   `DecisionPolicy/Source`, `Derive*/Source`, `FeatureCore/Source`,
+//!   `DecisionPolicy/Source`, `Dependency/Source`, `Derive*/Source`, `FeatureCore/Source`,
 //!   `Fixture/Source`, `Format/Source`, `Generator/Source`,
 //!   `GeneratorRegistry/Source`, `Grammar/Source`, `Icon/Source`,
 //!   `Implementation/Source`, `Intake/Configuration/Source`,
 //!   `Knowledge/Source`, `Manifest/Source`, `Mine/Source`, `Oracle/Source`,
 //!   `Plan/Source`, `Query/Source`, `Receipt/Source`, `Reconcile/Source`,
 //!   `Release/Source`, `Repository/Source`, `Resolve/Source`, `Runtime/Source`,
-//!   `Scenario/Source`, `Serve/Source`, `StateAuthority/Source`,
+//!   `Scenario/Source`, `Serve/Source`, `ServiceGraph/Source`,
+//!   `StateAuthority/Source`,
 //!   `Transfer/Source`, `ValidateModel/Source`, `Verify/Source`,
 //!   `Viewer/Source`, `Watch/Source`) plus
 //!   `Configuration/Override` and `Configuration/Generated` when present, and
@@ -74,6 +75,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 	let Sources = [
 		Root.join("Configuration/Source"),
 		Root.join("Boundary/Source"),
+		Root.join("Dependency/Source"),
 		Root.join("Container/Source"),
 		Root.join("DecisionPolicy/Source"),
 		Root.join("Fixture/Source"),
@@ -84,6 +86,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 		Root.join("Reconcile/Source"),
 		Root.join("Resolve/Source"),
 		Root.join("Serve/Source"),
+		Root.join("ServiceGraph/Source"),
 		Root.join("StateAuthority/Source"),
 		Root.join("Transfer/Source"),
 		Root.join("ValidateModel/Source"),

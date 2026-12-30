@@ -1183,17 +1183,33 @@ pub fn Affected(_Root:&Path, Changed:&[String]) -> Result<Vec<Stage>, String> {
 /// (`Validate::Incremental::Prune_With_Dead_Except`, every non-Gate-owned
 /// verification namespace; Gate-owned namespaces are pruned by
 /// `Gate::Incremental`). Retired `maintain-regenerate` rows whose name is not a
-/// current `Build::Pipeline::Stage::All()` checkpoint key are pruned in the
-/// same pass, so `Regenerate::Run` needs no separate stage-id prune.
+/// current `Build::Pipeline::Stage::All()` checkpoint key, removed-manifest
+/// `maintain-test` scenario rows and retired `maintain-validate-certificate`
+/// rows are pruned in the same pass, so `Regenerate::Run` needs no separate
+/// stage-id prune.
 pub fn Prune_Verification(Root:&Path) -> crate::Validate::Incremental::Prune_Report {
 	let Active_Keys:Vec<String> = Stage::All()
 		.iter()
 		.map(|Each| Each.Checkpoint_Key().to_string())
 		.collect();
 
+	let Active_Scenarios = ::Scenario::Cache::Active_Names(Root);
+
+	let Active_Certificates = crate::Validate::Certificate::Active_Paths();
+
 	let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
-		Entry.Namespace == "maintain-regenerate"
-			&& !Active_Keys.iter().any(|Each| Each == &Entry.Name)
+		(Entry.Namespace == "maintain-regenerate"
+			&& !Active_Keys.iter().any(|Each| Each == &Entry.Name))
+			|| (Entry.Namespace == "maintain-test"
+				&& ::Scenario::Cache::Removed(
+					&Entry.Name,
+					&Active_Scenarios,
+				))
+			|| (Entry.Namespace == "maintain-validate-certificate"
+				&& crate::Validate::Certificate::Removed(
+					&Entry.Name,
+					&Active_Certificates,
+				))
 	};
 
 	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;

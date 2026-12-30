@@ -122,26 +122,37 @@ pub(crate) fn Prune_Ledger(Options:&Options::Struct) {
 		Some(_) => None,
 	};
 
-	let _ = Incremental::Prune(
-		&Root,
-		Incremental::Stage_Validate,
-		Active.as_deref(),
-		Incremental::Maximum_Entries,
-	);
-
 	let Certificate_Paths = crate::Validate::Certificate::Active_Paths();
 
-	let Certificate_Keep = match Certificate_Paths.is_empty() {
-		true => None,
+	let Extra = |Entry:&Hosted::Cache::Entry::Entry| match Entry.Namespace.as_str() {
+		"maintain-validate" => Active
+			.as_ref()
+			.is_some_and(|Names| !Names.iter().any(|Each| Each == &Entry.Name)),
 
-		false => Some(Certificate_Paths.as_slice()),
+		"maintain-validate-certificate" => {
+			crate::Validate::Certificate::Removed(&Entry.Name, &Certificate_Paths)
+		},
+
+		_ => false,
 	};
 
-	let _ = Incremental::Prune(
+	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+
+	let Excluded:Vec<&str> = Incremental::Verification_Namespaces
+		.iter()
+		.copied()
+		.filter(|Each| {
+			!matches!(*Each, "maintain-validate" | "maintain-validate-certificate")
+		})
+		.collect();
+
+	let _ = Incremental::Prune_With_Dead_Except(
 		&Root,
-		"Maintain.Validate.Certificate",
-		Certificate_Keep,
+		"",
+		None,
 		Incremental::Maximum_Entries,
+		Some(Extra_Ref),
+		&Excluded,
 	);
 }
 

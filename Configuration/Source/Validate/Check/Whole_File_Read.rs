@@ -40,10 +40,6 @@ pub const Allowed:&[(&str, &str)] = &[
 		"stage state distinguishes a missing marker from stale marker text",
 	),
 	(
-		"Element/Maintain/Configuration/Source/Console/Condense.rs",
-		"digests rendered UTF-8 text through Projective::File::Digest_Of and reports change provenance, not raw bytes",
-	),
-	(
 		"Element/Maintain/Configuration/Source/Gate/Check/Surface/Mountain_Source_Generated_Check.rs",
 		"gate report distinguishes missing/unreadable from changed generated files",
 	),
@@ -62,10 +58,6 @@ pub const Allowed:&[(&str, &str)] = &[
 	(
 		"Element/Maintain/Configuration/Source/Template/TsconfigCheck/Write.rs",
 		"propagates read errors and compares rendered tsconfig text before WriteChanged",
-	),
-	(
-		"Element/Maintain/Configuration/Source/Tools/NLS/Projection.rs",
-		"drift report distinguishes missing, unreadable and stale projections",
 	),
 	(
 		"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",

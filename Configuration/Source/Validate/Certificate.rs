@@ -267,6 +267,12 @@ pub fn Active_Paths() -> Vec<String> {
 	Paths
 }
 
+/// Whether `Name` is a certificate slot path absent from the active manifest;
+/// an empty manifest is treated as unknown and never reports a path removed.
+pub fn Removed(Name:&str, Active:&[String]) -> bool {
+	!Active.is_empty() && !Active.iter().any(|Each| Each == Name)
+}
+
 /// Cached `Hosted::Derivation::Drift::Verify_Certificate_With` through the
 /// shared verification ledger and persistent scan/digest caches.
 pub fn Verify_Certificate_With<F>(

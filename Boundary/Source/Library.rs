@@ -38,7 +38,8 @@
 //!   `Knowledge/Source`, `Manifest/Source`, `Mine/Source`, `Oracle/Source`,
 //!   `Plan/Source`, `Query/Source`, `Receipt/Source`, `Reconcile/Source`,
 //!   `Release/Source`, `Repository/Source`, `Resolve/Source`, `Runtime/Source`,
-//!   `Scenario/Source`, `Serve/Source`, `StateAuthority/Source`,
+//!   `Scenario/Source`, `Serve/Source`, `ServiceGraph/Source`,
+//!   `StateAuthority/Source`,
 //!   `Transfer/Source`, `ValidateModel/Source`, `Verify/Source`,
 //!   `Viewer/Source`, `Watch/Source`),
 //!   `Override`/`Generated` when present, and `Cargo.toml`; skips Maintain's

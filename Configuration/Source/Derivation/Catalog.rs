@@ -206,10 +206,10 @@ fn Behaviors() -> Vec<Behavior> {
 				Emit_Domain::<crate::Derivation::ServiceGraph::Domain>(
 					Root,
 					Machine,
-					&crate::Derivation::ServiceGraph::Input {
+					&::ServiceGraph::Derive::Input {
 						Root:Root.to_path_buf(),
 
-						Options:crate::ServiceGraph::Options::Struct::default(),
+						Options: ::ServiceGraph::Options::Struct::default(),
 					},
 				)
 			},
@@ -218,10 +218,10 @@ fn Behaviors() -> Vec<Behavior> {
 				Check_Domain::<crate::Derivation::ServiceGraph::Domain>(
 					Root,
 					Machine,
-					&crate::Derivation::ServiceGraph::Input {
+					&::ServiceGraph::Derive::Input {
 						Root:Root.to_path_buf(),
 
-						Options:crate::ServiceGraph::Options::Struct::default(),
+						Options: ::ServiceGraph::Options::Struct::default(),
 					},
 				)
 			},
@@ -956,9 +956,9 @@ fn Run_ServiceGraph(
 	Root:&Path,
 ) -> Result<Certificate, Error> {
 	let Outcome = Machine.Derive::<crate::Derivation::ServiceGraph::Domain>(
-		&crate::Derivation::ServiceGraph::Input {
+		&::ServiceGraph::Derive::Input {
 			Root:Root.to_path_buf(),
-			Options:crate::ServiceGraph::Options::Struct::default(),
+			Options: ::ServiceGraph::Options::Struct::default(),
 		},
 	)?;
 

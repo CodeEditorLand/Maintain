@@ -642,7 +642,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"The static workbench DI, service bag and Tauri state graph resolve with no unowned registration.",
 
-			Source:"Element/Maintain/Configuration/Source/ServiceGraph/Check.rs",
+			Source:"Element/Maintain/ServiceGraph/Source/Check.rs",
 
 			Structural_Gates:&[Validator("service-graph")],
 
@@ -1733,19 +1733,19 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[
 				Test(
-					"Element/Maintain/Configuration/Source/Dependency/Drift.rs",
+					"Element/Maintain/Dependency/Source/Drift.rs",
 					"a_cargo_version_mismatch_and_an_extra_pin_are_reported",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Dependency/Project.rs",
+					"Element/Maintain/Dependency/Source/Project.rs",
 					"an_exact_pin_is_stripped",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Dependency/Project.rs",
+					"Element/Maintain/Dependency/Source/Project.rs",
 					"a_package_manager_is_split",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Dependency/Project.rs",
+					"Element/Maintain/Dependency/Source/Project.rs",
 					"the_pnpm_workspace_pins_are_read",
 				),
 			],
@@ -1757,7 +1757,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence:&[],
 
 			Negative_Controls:&[Unit_Control(
-				"Element/Maintain/Configuration/Source/Dependency/Drift.rs#a_cargo_version_mismatch_and_an_extra_pin_are_reported",
+				"Element/Maintain/Dependency/Source/Drift.rs#a_cargo_version_mismatch_and_an_extra_pin_are_reported",
 			)],
 		},
 		Row {

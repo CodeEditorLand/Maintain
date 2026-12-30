@@ -319,10 +319,10 @@ fn ServiceGraph_Domain_Returns_Typed_Result_And_Reuses() {
 	let Input = ServiceGraphDerivation::Input {
 		Root:Root.clone(),
 
-		Options:LibraryMaintain::ServiceGraph::Options::Struct::default(),
+		Options: ::ServiceGraph::Options::Struct::default(),
 	};
 
-	let Direct = LibraryMaintain::ServiceGraph::Derive::Fn(&Input)
+	let Direct = ::ServiceGraph::Derive::Fn(&Input)
 		.expect("direct derive");
 
 	let Machine = Machine::New();
@@ -400,7 +400,7 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 	let Input = ServiceGraphDerivation::Input {
 		Root:Root.clone(),
 
-		Options:LibraryMaintain::ServiceGraph::Options::Struct::default(),
+		Options: ::ServiceGraph::Options::Struct::default(),
 	};
 
 	let CacheDir = TestSupport::Scratch::Dir::Fn(

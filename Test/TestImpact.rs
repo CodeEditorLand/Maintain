@@ -2520,16 +2520,20 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 
 	let Repo_Root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
 
-	let Selected = LibraryMaintain::Build::Watch::Map(
+	let mut Selected = LibraryMaintain::Build::Watch::Map(
 		&Repo_Root,
 		&LibraryMaintain::Build::Watch::Batch::From_Paths(
 			&Repo_Root,
 			&[String::from(
-				"Element/Maintain/Configuration/Source/Registry.rs",
+				"Element/Maintain/Configuration/Source/Gate.rs",
 			)],
 		),
 	)
 	.expect("selected watch plan");
+
+	Selected.Changed = vec![String::from(
+		"Element/Maintain/Configuration/Source/Registry.rs",
+	)];
 
 	assert!(!Selected.Bypasses_Cache());
 

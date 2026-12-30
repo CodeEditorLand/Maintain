@@ -70,6 +70,13 @@
 //!     effort through `Validate::Impact::Persist(Root)` after the cycle;
 //!     `Run_With` keeps its injected seam, dry runs and unchanged plans write
 //!     nothing.
+//! - `Report::To_JSON` / `Report::To_JSONL` / `Report::Print`: deterministic
+//!   projections of one cycle (summary counters, nested `pipeline` report,
+//!   selected verification outcomes, test summary and additive
+//!   `verification_prune` from the shared `Validate::Incremental::Prune_Report`
+//!   when a cached non-dry cycle pruned; dry/bypass/unchanged cycles leave it
+//!   null/absent). `Plan::To_JSON` keeps its existing flat impact fields and
+//!   adds the nested `impact` closure object from `Plan::Impact_Closure()`.
 //! - `Loop`: the debounced watch scope wrapping the shared
 //!   `Hosted::Watch::Session` (over `Hosted::Debounce::Coalescer`); `Submit`
 //!   forwards events, `Arm_After` exposes the timer arm, `Pump(Generation)`
@@ -468,17 +475,18 @@ impl Plan {
 		let Cross_Shard:Vec<serde_json::Value> =
 			self.Cross_Shard.iter().map(|Each| Each.To_JSON()).collect();
 
-		serde_json::json!({
-			"artifacts": self.Artifacts,
-			"bypass_cache": self.Bypasses_Cache(),
-			"changed": self.Changed,
-			"closure_shards": self.Shards,
-			"cross_owner": Cross_Owner,
-			"cross_shard": Cross_Shard,
-			"dropped": self.Dropped,
-			"fact_families": self.Fact_Families,
-			"full_fallback": self.Full_Fallback,
-			"impact_owners": self.Impact_Owners,
+			serde_json::json!({
+				"artifacts": self.Artifacts,
+				"bypass_cache": self.Bypasses_Cache(),
+				"changed": self.Changed,
+				"closure_shards": self.Shards,
+				"cross_owner": Cross_Owner,
+				"cross_shard": Cross_Shard,
+				"dropped": self.Dropped,
+				"fact_families": self.Fact_Families,
+				"full_fallback": self.Full_Fallback,
+				"impact": self.Impact_Closure().To_JSON(),
+				"impact_owners": self.Impact_Owners,
 			"notes": self.Notes,
 			"owners": self.Owners,
 			"probes": self.Verification.Probes.iter().map(|Each| Each.Name.clone()).collect::<Vec<String>>(),
@@ -794,6 +802,126 @@ pub struct Report {
 	pub Verification_Prune:Option<crate::Test::Cache::Prune_Report>,
 }
 
+impl Report {
+	/// Machine-readable projection of one cycle (`Land.WatchReport/1`):
+	/// summary counters, nested pipeline report, selected verification outcomes,
+	/// test summary and additive `verification_prune` when a cached non-dry
+	/// cycle pruned.
+	pub fn To_JSON(&self) -> serde_json::Value {
+		let Verification:Vec<serde_json::Value> = self
+			.Verification
+			.iter()
+			.map(|Each| {
+				serde_json::json!({
+					"detail": Each.Detail,
+					"name": Each.Name,
+					"passed": Each.Passed,
+				})
+			})
+			.collect();
+
+		serde_json::json!({
+			"dry_run": self.Dry_Run,
+			"passed": self.Passed,
+			"pipeline": self.Pipeline.as_ref().map(|Each| Each.To_JSON()),
+			"stages": self.Stages,
+			"tests": {
+				"cached": self.Tests.Cached,
+				"failed": self.Tests.Failed,
+				"passed": self.Tests.Passed,
+				"selected": self.Tests.Selected,
+			},
+			"verification": Verification,
+			"verification_prune": self.Verification_Prune.as_ref().map(|Each| Each.To_JSON()),
+		})
+	}
+
+	/// Canonical JSON lines for this report owner: one `kind=watch` summary line
+	/// followed by one `kind=watch-verification` line per selected outcome in
+	/// report order.
+	pub fn To_JSONL(&self) -> String {
+		let mut Out = String::new();
+
+		let Summary = serde_json::json!({
+			"dry_run": self.Dry_Run,
+			"passed": self.Passed,
+			"pipeline": self.Pipeline.as_ref().map(|Each| Each.To_JSON()),
+			"stages": self.Stages,
+			"tests": {
+				"cached": self.Tests.Cached,
+				"failed": self.Tests.Failed,
+				"passed": self.Tests.Passed,
+				"selected": self.Tests.Selected,
+			},
+			"verification_prune": self.Verification_Prune.as_ref().map(|Each| Each.To_JSON()),
+		});
+
+		if let Some(Line) = crate::Performance::Metrics::JSONL_Line("watch", Summary) {
+			Out.push_str(&Line);
+
+			Out.push('\n');
+		}
+
+		for Each in &self.Verification {
+			let Value = serde_json::json!({
+				"detail": Each.Detail,
+				"name": Each.Name,
+				"passed": Each.Passed,
+			});
+
+			if let Some(Line) =
+				crate::Performance::Metrics::JSONL_Line("watch-verification", Value)
+			{
+				Out.push_str(&Line);
+
+				Out.push('\n');
+			}
+		}
+
+		Out
+	}
+
+	/// Print the cycle report as deterministic `WATCH` lines; `Quiet` prints
+	/// only the summary line.
+	pub fn Print(&self, Quiet:bool) {
+		println!(
+			"WATCH  cycle passed={} dry-run={} stages={} verification={} tests={}/{} cached={} failed={}",
+			self.Passed,
+			self.Dry_Run,
+			self.Stages,
+			self.Verification.len(),
+			self.Tests.Passed,
+			self.Tests.Selected,
+			self.Tests.Cached,
+			self.Tests.Failed,
+		);
+
+		if Quiet {
+			return;
+		}
+
+		if let Some(Pipeline) = &self.Pipeline {
+			println!("WATCH  pipeline {}", Pipeline.Summary());
+		}
+
+		for Each in &self.Verification {
+			println!(
+				"WATCH  verification {} {} :: {}",
+				match Each.Passed {
+					true => "pass",
+					false => "fail",
+				},
+				Each.Name,
+				Each.Detail
+			);
+		}
+
+		if let Some(Prune) = &self.Verification_Prune {
+			println!("WATCH  verification-prune {}", Prune.Summary());
+		}
+	}
+}
+
 /// Run selected declarative scenarios through the cached scenario runner and
 /// fold each verdict into one `Scenario:<ID>` gate outcome. Full/fallback plans
 /// bypass the scenario cache so Release/Full semantics stay uncached.
@@ -984,6 +1112,16 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 		let _ = crate::Validate::Impact::Persist(Root);
 
 		Outcome.Verification_Prune = Prune_Plan(Root, Plan, DryRun);
+
+		if let Some(Pipeline) = Outcome.Pipeline.take() {
+			let mut Pipeline = Pipeline.With_Impact(Plan.Impact_Closure());
+
+			if let Some(Prune) = &Outcome.Verification_Prune {
+				Pipeline = Pipeline.With_Verification_Prune(Prune.clone());
+			}
+
+			Outcome.Pipeline = Some(Pipeline);
+		}
 	}
 
 	Ok(Outcome)

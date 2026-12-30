@@ -28,13 +28,15 @@
 //!   outcome, unrelated paths return zero.
 //! - `Prune_Maintenance(Root, Max_Entries)` / `Prune_Maintenance_Except(Root,
 //!   Excluded, Max_Entries)`: prune `maintain-test` (or every verification
-//!   namespace except `Excluded` for Watch/Pipeline cycles) with both the
-//!   removed test-suite path predicate and the manifest-based removed scenario
-//!   predicate (`Scenario::Cache::Active_Names` / `Removed`: built-in
-//!   identifiers plus repository scenario TOML definitions), so retired
-//!   `scenario:<ID>` rows are evicted while active scenario rows and test-suite
-//!   slots stay. `Prune` / `Prune_Except` remain scenario-agnostic so an ad-hoc
-//!   CLI `--Scenario <file>` run keeps its freshly recorded cache row.
+//!   namespace except `Excluded` for Watch/Pipeline cycles) with the removed
+//!   test-suite path predicate, the manifest-based removed scenario predicate
+//!   (`Scenario::Cache::Active_Names` / `Removed`: built-in identifiers plus
+//!   repository scenario TOML definitions) and the manifest-based removed
+//!   certificate predicate (`Validate::Certificate::Active_Paths` / `Removed`),
+//!   so retired `scenario:<ID>` and certificate rows are evicted while active
+//!   rows and test-suite slots stay. `Prune` / `Prune_Except` remain
+//!   scenario/certificate-agnostic so an ad-hoc CLI `--Scenario <file>` run
+//!   keeps its freshly recorded cache row.
 //! - `Maintain(Root, Plan, DryRun)`: the one call made by `Test::Impact::Run`
 //!   and `Test::Shard::Run` before execution: a non-dry plan invalidates on
 //!   cross-owner changes and prunes stale/corrupt/excess/removed-scenario
@@ -167,9 +169,16 @@ pub fn Prune_Maintenance_Except(
 ) -> Prune_Report {
 	let Active = ::Scenario::Cache::Active_Names(Root);
 
+	let Active_Certificates = crate::Validate::Certificate::Active_Paths();
+
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
 		Removed_Suite_Path(Root, &Entry.Name)
 			|| ::Scenario::Cache::Removed(&Entry.Name, &Active)
+			|| (Entry.Namespace == "maintain-validate-certificate"
+				&& crate::Validate::Certificate::Removed(
+					&Entry.Name,
+					&Active_Certificates,
+				))
 	};
 
 	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;

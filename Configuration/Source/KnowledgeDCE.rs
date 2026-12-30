@@ -17,7 +17,7 @@
 //!   descriptors and Rest fact counts into one graph.
 //! - `Decide`: evaluate every profile and every profile x tier-changing overlay
 //!   (tiers, defines, dispatch, dead branches, host/assets).
-//! - `Services`: call `crate::ServiceGraph` for the static DI service graph and
+//! - `Services`: call `::ServiceGraph` for the static DI service graph and
 //!   reduce it to the compact per-sides prune view.
 //! - `Plan`: assemble the `knowledge-dce/5` plan; `Validate`: the seventeen
 //!   structural invariants; `Render`: the generated `RouteDispatch.ts` helper.

@@ -421,6 +421,128 @@ fn LoopForwardsEventsRejectsStaleTicksAndFlushesThePlan() {
 	assert!(Watch_Loop.Is_Closed());
 }
 
+#[test]
+fn UnchangedCycleSkipsImpactPersistAndVerificationPrune() {
+	let _Serial = TestSupport::Serial::Fn();
+
+	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
+
+	let Temp = Temp_Root("unchanged-cycle");
+
+	let _Cache = TestSupport::Environment::Cache::Fn(&Temp, true);
+
+	let Root = Repo_Root();
+
+	let Plan =
+		Map(&Root, &Batch::From_Paths(&Root, &[])).expect("unchanged plan");
+
+	assert!(Plan.Is_Unchanged());
+
+	assert!(!Plan.Bypasses_Cache());
+
+	assert_eq!(
+		LibraryMaintain::Build::Watch::Invalidate_Plan(&Temp, &Plan, false),
+		0
+	);
+
+	assert!(LibraryMaintain::Build::Watch::Prune_Plan(&Temp, &Plan, false)
+		.is_none());
+
+	let Report = LibraryMaintain::Build::Watch::Run(&Temp, &Plan, false)
+		.expect("unchanged run");
+
+	assert!(Report.Passed);
+
+	assert!(!Report.Dry_Run);
+
+	assert_eq!(Report.Stages, 0);
+
+	assert!(Report.Pipeline.is_none());
+
+	assert!(Report.Verification.is_empty());
+
+	assert!(Report.Verification_Prune.is_none());
+
+	assert!(LibraryMaintain::Validate::Incremental::Last_Prune().is_none());
+
+	assert!(!Hosted::Stage::Read()
+		.iter()
+		.any(|Each| Each.Stage == "Maintain.Verify.CachePrune"));
+
+	let Entries = Hosted::Stage::Cache::Manager_Of(&Temp).Entries();
+
+	assert!(!Entries.iter().any(|Each| Each.Namespace == "maintain-impact"));
+
+	let _ = std::fs::remove_dir_all(&Temp);
+}
+
+#[test]
+fn WatchPruneLeavesGateOwnedNamespacesToGateTargetedPass() {
+	let _Serial = TestSupport::Serial::Fn();
+
+	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
+
+	let Temp = Temp_Root("prune-gate-owned");
+
+	let _Cache = TestSupport::Environment::Cache::Fn(&Temp, true);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Temp);
+
+	for (Namespace, Name) in [
+		("maintain-gate", "Corrupt_Gate"),
+		("maintain-typescript-validity", "Corrupt_TypeScript"),
+		("maintain-test", "Corrupt_Test"),
+	] {
+		let Key = Hosted::Cache::Key::Key::Of(
+			Namespace,
+			Name,
+			"producer-corrupt",
+			"source-corrupt",
+		)
+		.expect("corrupt key");
+
+		assert!(Manager
+			.Write(&Key, &serde_json::json!({"Schema":"corrupt"}))
+			.is_ok());
+	}
+
+	let Report =
+		LibraryMaintain::Build::Watch::Prune_Verification_Cache(&Temp);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Report.Corrupt, 1);
+
+	assert!(Report.Namespaces.iter().all(|Each| {
+		Each.Namespace != "maintain-gate"
+			&& Each.Namespace != "maintain-typescript-validity"
+	}));
+
+	assert!(Report
+		.Namespaces
+		.iter()
+		.any(|Each| Each.Namespace == "maintain-test"));
+
+	let Remaining = Manager.Entries();
+
+	assert!(Remaining.iter().any(|Each| {
+		Each.Namespace == "maintain-gate" && Each.Name == "Corrupt_Gate"
+	}));
+
+	assert!(Remaining.iter().any(|Each| {
+		Each.Namespace == "maintain-typescript-validity"
+			&& Each.Name == "Corrupt_TypeScript"
+	}));
+
+	assert!(!Remaining.iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "Corrupt_Test"
+	}));
+
+	LibraryMaintain::Validate::Incremental::Reset_Prune_State();
+
+	let _ = std::fs::remove_dir_all(&Temp);
+}
+
 use std::{
 	cell::Cell,
 	path::{Path, PathBuf},

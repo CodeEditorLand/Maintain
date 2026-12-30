@@ -39,29 +39,29 @@ pub fn Fn(
 	crate::Facts::Ensure::Check(&LandRoot)
 		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-	let Options = crate::ServiceGraph::Options::Struct {
+	let Options = ::ServiceGraph::Options::Struct {
 		Witness:!NoWitness,
 
-		..crate::ServiceGraph::Options::Struct::default()
+		..::ServiceGraph::Options::Struct::default()
 	};
 
-	let Result = crate::ServiceGraph::Validate::Fn(&LandRoot, &Options)
+	let Result = ::ServiceGraph::Validate::Fn(&LandRoot, &Options)
 		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-	let Errors:Vec<&crate::ServiceGraph::Model::Finding> = Result
+	let Errors:Vec<&::ServiceGraph::Model::Finding> = Result
 		.Findings
 		.iter()
 		.filter(|Finding| Finding.severity == "error")
 		.collect();
 
-	let Warnings:Vec<&crate::ServiceGraph::Model::Finding> = Result
+	let Warnings:Vec<&::ServiceGraph::Model::Finding> = Result
 		.Findings
 		.iter()
 		.filter(|Finding| Finding.severity == "warning")
 		.collect();
 
 	let Report =
-		crate::ServiceGraph::Report::JSON::Fn(&Result, &Disabled, &Sides);
+		::ServiceGraph::Report::JSON::Fn(&Result, &Disabled, &Sides);
 
 	let Rendered = serde_json::to_string_pretty(&Report).map_err(|Why| {
 		::Generator::Runtime::Error::Enum::Refused(format!("report: {Why}"))
@@ -158,7 +158,7 @@ pub fn Fn(
 			true => Vec::new(),
 
 			false => {
-				crate::ServiceGraph::DisabledImpact::Fn(
+				::ServiceGraph::DisabledImpact::Fn(
 					&Result.Graph,
 					&Disabled,
 				)
@@ -193,7 +193,7 @@ pub fn Fn(
 		}
 
 		if !Sides.is_empty() {
-			let Profile = crate::ServiceGraph::Profile::Struct {
+			let Profile = ::ServiceGraph::Profile::Struct {
 				ReachableSides:Sides.clone(),
 
 				DisabledModules:Disabled.clone(),
@@ -202,7 +202,7 @@ pub fn Fn(
 			};
 
 			let Reachability =
-				crate::ServiceGraph::ProfileReachability::Fn(&Result, &Profile);
+				::ServiceGraph::ProfileReachability::Fn(&Result, &Profile);
 
 			println!(
 				"\nProfile sides=[{}]: {} prune candidates (zero-dependent services reachable on these sides)",

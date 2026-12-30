@@ -14,13 +14,16 @@
 //!     uncached as the release documentation check.
 //!   - `--JSON` prints the `Build::Pipeline::Report` JSON projection with the
 //!     shared `Validate::Incremental` `outcomes`, `savings` and additive
-//!     `impact` (full default Impact closure) and `verification_prune` keys;
-//!     `savings` keeps `cache`/`regenerate`/`selection:null` and adds additive
-//!     `impact` closure counts. `--JSONL` prints the report's canonical JSON
-//!     lines plus the shared outcomes JSONL, one `impact` line and (when a
-//!     prune ran) one `verification-prune` line. `--Outcomes` prints the shared
-//!     verification outcomes, selection/cache savings summary and (when a prune
-//!     ran) a `VERIFICATION-PRUNE` line. Plain text output is unchanged.
+//!     `impact` (from `Build::Pipeline::Report::Impact`, the full default
+//!     Impact closure) and `verification_prune` (from
+//!     `Build::Pipeline::Report::Verification_Prune`; null on Full/Release
+//!     bypass runs) keys; `savings` keeps `cache`/`regenerate`/`selection:null`
+//!     and adds additive `impact` closure counts. `--JSONL` prints the report's
+//!     canonical JSON lines plus the shared outcomes JSONL, one `impact` line
+//!     and (when a prune ran) one `verification-prune` line. `--Outcomes`
+//!     prints the shared verification outcomes, selection/cache savings summary
+//!     and (when a prune ran) a `VERIFICATION-PRUNE` line. Plain text output is
+//!     unchanged.
 //! - `MUST` use the existing owners through the DAG: `Facts::Rest::Run`,
 //!   `Build::Order::Check`, `Facts::Ensure::Auto_Gated`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog`,
@@ -91,29 +94,37 @@ pub fn Fn(
 		crate::Documentation::Run::Verify(&Root, &[], true)?;
 	}
 
-	let Full_Query = crate::Validate::Impact::Query_Request(
-		&Root,
-		&crate::Validate::Select::Request::default(),
-	);
+	let (Closure, Impact_Error) = match Report.Impact.clone() {
+		Some(Closure) => (Some(Closure), None),
 
-	let Impact = match &Full_Query {
-		Ok(Query) => Query.Closure_JSON(),
+		None => match crate::Validate::Impact::Query_Request(
+			&Root,
+			&crate::Validate::Select::Request::default(),
+		) {
+			Ok(Query) => (Some(Query.Closure()), None),
 
-		Err(Why) => serde_json::json!({ "error": Why }),
+			Err(Why) => (None, Some(Why)),
+		},
 	};
 
-	let Savings_Impact = match &Full_Query {
-		Ok(Query) => serde_json::to_value(
-			crate::Performance::Metrics::Impact_Selection::From_Closure(
-				&Query.Closure(),
-			),
+	let Impact = match (&Closure, &Impact_Error) {
+		(Some(Closure), _) => Closure.To_JSON(),
+
+		(None, Some(Why)) => serde_json::json!({ "error": Why }),
+
+		(None, None) => serde_json::json!({ "error": "impact closure unavailable" }),
+	};
+
+	let Savings_Impact = match &Closure {
+		Some(Closure) => serde_json::to_value(
+			crate::Performance::Metrics::Impact_Selection::From_Closure(Closure),
 		)
 		.unwrap_or(serde_json::Value::Null),
 
-		Err(_) => serde_json::Value::Null,
+		None => serde_json::Value::Null,
 	};
 
-	let Prune = crate::Validate::Incremental::Last_Prune();
+	let Prune = Report.Verification_Prune.clone();
 
 	if JSON {
 		let mut Value = Report.To_JSON();

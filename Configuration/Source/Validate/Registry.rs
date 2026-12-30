@@ -40,11 +40,11 @@ pub fn All() -> Vec<Checker> {
 		.collect()
 }
 
-/// `crate::ServiceGraph::Check::Run` maps every finding (error → Error,
+/// `::ServiceGraph::Check::Run` maps every finding (error → Error,
 /// warning → Warning, a pass row when there are no errors) and never
 /// suppresses the real stale-fact `di-unresolved-registration` error.
 pub(crate) fn Service_Graph(Options:&Options::Struct) -> Report::Report {
-	crate::ServiceGraph::Check::Run(&Options.Root_Path())
+	::ServiceGraph::Check::Run(&Options.Root_Path())
 }
 
 pub(crate) fn Tool_Tauri_Surface(Options:&Options::Struct) -> Report::Report {

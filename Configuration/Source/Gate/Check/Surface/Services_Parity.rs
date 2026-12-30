@@ -137,10 +137,10 @@ pub fn Fn() -> Result<(), String> {
 	// the accessor owns the populated key set, and an undeclared populated key
 	// is invisible to the bag graph and to `Services.d.ts`.
 	let Accessor =
-		LandRoot.join(crate::ServiceGraph::Constants::DefaultAccessorSource);
+		LandRoot.join(::ServiceGraph::Constants::DefaultAccessorSource);
 
 	if let Ok(Accessor_Text) = std::fs::read_to_string(&Accessor) {
-		for Key in crate::ServiceGraph::ParseAccessorBagKeys::Fn(&Accessor_Text)
+		for Key in ::ServiceGraph::ParseAccessorBagKeys::Fn(&Accessor_Text)
 		{
 			if Bag_Manifest.get(Key.as_str()).copied() != Some(1) {
 				return Err(format!(

@@ -862,11 +862,20 @@ fn Scenario_Manifest_And_Certificate_Manifest_Keep_Active_Prune_Retired() {
 		"gen-removed-cert",
 	));
 
-	let Certificate_Prune = Incremental::Prune(
+	assert!(!LibraryMaintain::Validate::Certificate::Removed(
+		&Active_Certificate,
+		&Active_Certificates,
+	));
+
+	assert!(LibraryMaintain::Validate::Certificate::Removed(
+		"Removed/Certificate.json",
+		&Active_Certificates,
+	));
+
+	let Certificate_Prune = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
 		Root,
-		"Maintain.Validate.Certificate",
-		Some(&Active_Certificates),
-		Incremental::Maximum_Entries,
+		Incremental::Gate_Owned_Namespaces,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
 	);
 
 	assert_eq!(Certificate_Prune.Failed, 0);

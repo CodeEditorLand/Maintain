@@ -90,6 +90,7 @@ Console = { workspace = true }
 Constructive = { workspace = true }
 Container = { workspace = true }
 DecisionPolicy = { workspace = true }
+Dependency = { workspace = true }
 Derive = { workspace = true }
 DeriveChannel = { workspace = true }
 DeriveDTO = { workspace = true }
@@ -156,6 +157,7 @@ Rest = { workspace = true }
 Runtime = { workspace = true }
 Scenario = { workspace = true }
 Serve = { workspace = true }
+ServiceGraph = { workspace = true }
 Spatial = { workspace = true }
 StateAuthority = { workspace = true }
 # The store's schema. Maintain keeps the verbs; the table names live below every

@@ -154,7 +154,7 @@ pub struct Struct {
 
 	/// The pinned toolchain requirements for the profile's build tools.
 	#[serde(rename = "toolchain")]
-	pub Toolchain:Vec<crate::Dependency::Toolchain::Row>,
+	pub Toolchain:Vec<::Dependency::Toolchain::Row>,
 }
 
 /// The resolved build context: the canonical plan plus the pieces the build
@@ -896,7 +896,7 @@ fn Resolve_Generated(
 
 		Build_ID:Decision.BuildID.clone(),
 
-		Toolchain:crate::Dependency::Toolchain::Rows(),
+		Toolchain: ::Dependency::Toolchain::Rows(),
 	};
 
 	let Entry =
@@ -1177,7 +1177,7 @@ fn Resolve_Custom(
 
 		Build_ID:Decision.BuildID.clone(),
 
-		Toolchain:crate::Dependency::Toolchain::Rows(),
+		Toolchain: ::Dependency::Toolchain::Rows(),
 	};
 
 	Ok(Context {

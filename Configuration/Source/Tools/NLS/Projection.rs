@@ -225,7 +225,7 @@ pub fn Drift(Root:&Path) -> Result<Vec<String>, String> {
 	for File in &Derived.Files {
 		match Hosted::Scan::File::Text(&Root.join(&File.Path)) {
 			Ok(Committed) => {
-				if Committed.as_ref() != File.Text.as_str() {
+				if &*Committed != File.Text.as_str() {
 					Drift.push(format!("stale: {}", File.Path));
 				}
 			},

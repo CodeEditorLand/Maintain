@@ -188,7 +188,10 @@ mod Tests {
 
 		std::fs::write(&File, Input).expect("config write");
 
-		assert!(Fn(&File, "New", "new.id", "1.0.0", None).expect("rewrite"));
+		assert!(matches!(
+			Fn(&File, "New", "new.id", "1.0.0", None),
+			Ok(true)
+		));
 
 		let Parsed:serde_json::Value = serde_json::from_str(
 			&std::fs::read_to_string(&File).expect("read config"),

@@ -690,7 +690,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Codegen::Output::Tier::Capability rows (name, allowed values, default)",
+			Model:"CodegenTier::Output::Tier::Table::Capability rows (name, allowed values, default)",
 
 			Inputs:&[
 				"Element/Maintain/CodegenTier/Source/Tier.ts",
@@ -1839,7 +1839,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus the typed Codegen::Generator::MainThreadProtocol::Policy owner (wire overrides, legacy rows, reviewed shapes, ownership rules, payload mappings); emits every MainThread method row plus all 89 upstream MainThread* shape metadata rows (including the three method-less shapes) and the canonical MainContext digest",
+			Model:"Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus the typed CodegenMainThreadProtocol::MainThreadProtocol::Policy owner (wire overrides, legacy rows, reviewed shapes, ownership rules, payload mappings); emits every MainThread method row plus all 89 upstream MainThread* shape metadata rows (including the three method-less shapes) and the canonical MainContext digest",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
@@ -1883,7 +1883,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus the typed Codegen::Generator::Protocol::Policy owner (provider overrides, excluded shapes, default provider/match/state and tile prefix); emits the ExtHostRPC handler, method, dispatch and gap rows shared by Mountain Generated/Surface/RPC.rs, Vine RPC.rs/Module.rs/Protocol.proto and the typed Derived::Protocol rows",
+			Model:"Rest protocol fact Target/Knowledge.redb#Upstream.VSCodeProtocol plus the typed CodegenProtocol::Protocol::Policy owner (provider overrides, excluded shapes, default provider/match/state and tile prefix); emits the ExtHostRPC handler, method, dispatch and gap rows shared by Mountain Generated/Surface/RPC.rs, Vine RPC.rs/Module.rs/Protocol.proto and the typed Derived::Protocol rows",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
@@ -1933,7 +1933,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeProtocol, #Upstream.VSCodeSchema and #Upstream.VSCodeDTSSurface plus the typed Codegen::Generator::Surface::Policy owner (default provider/match/state/tile prefix, node builtins, recorded parity shortcuts and authored override rows); emits Mountain Generated/Surface/Surfaces.rs, Contract.rs, slim Module.rs and Override/Surface/Surfaces.rs and publishes the typed Derived::Surface rows",
+			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeProtocol, #Upstream.VSCodeSchema and #Upstream.VSCodeDTSSurface plus the typed CodegenSurface::Surface::Policy owner (default provider/match/state/tile prefix, node builtins, recorded parity shortcuts and authored override rows); emits Mountain Generated/Surface/Surfaces.rs, Contract.rs, slim Module.rs and Override/Surface/Surfaces.rs and publishes the typed Derived::Surface rows",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
@@ -1985,7 +1985,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeSchema and #Upstream.VSCodeProtocol, the Common ProviderType DTO enum and the typed Codegen::Generator::LanguageFeatureSurface::Policy owner (variant -> schema field, provide method and prepare method tables); emits Mountain Generated/Surface/ILanguageFeaturesService.rs",
+			Model:"Rest facts Target/Knowledge.redb#Upstream.VSCodeSchema and #Upstream.VSCodeProtocol, the Common ProviderType DTO enum and the typed CodegenLanguageFeatureSurface::LanguageFeatureSurface::Policy owner (variant -> schema field, provide method and prepare method tables); emits Mountain Generated/Surface/ILanguageFeaturesService.rs",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeSchema",

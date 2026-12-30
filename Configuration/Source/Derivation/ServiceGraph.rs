@@ -44,7 +44,7 @@ use Hosted::Derivation::{
 	Fingerprint,
 };
 
-pub use crate::ServiceGraph::Derive::Input;
+use ::ServiceGraph::Derive::Input;
 
 /// The ServiceGraph domain registered with `Hosted::Derivation`.
 pub struct Domain;
@@ -93,7 +93,7 @@ fn Fingerprint_Path(
 impl DerivationDomain for Domain {
 	type Input = Input;
 
-	type Output = crate::ServiceGraph::Result::Struct;
+	type Output = ::ServiceGraph::Result::Struct;
 
 	const ID:&'static str = "Maintain.ServiceGraph";
 
@@ -233,7 +233,7 @@ impl DerivationDomain for Domain {
 
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let Output = crate::ServiceGraph::Derive::Fn(Input)
+		let Output = ::ServiceGraph::Derive::Fn(Input)
 			.map_err(|Why| Error::Fn(Self::ID, Why))?;
 
 		for Each in &Output.Findings {
