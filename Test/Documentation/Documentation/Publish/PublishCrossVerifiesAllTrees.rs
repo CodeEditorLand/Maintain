@@ -127,6 +127,42 @@ fn Fn() {
 		Each.Tree == "Gamma" && Each.Cause == "publish manifest not recorded"
 	}));
 
+	let _ = fs::remove_dir_all(&Gamma.Directory);
+
+	let Pruned = Publish::Gc::Fn(&At, &["Alpha".to_string(), "Beta".to_string()]);
+
+	assert_eq!(Pruned.Pruned_Trees, vec!["aggregate".to_string()]);
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross verify aggregate manifest missing");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross.Failures.iter().any(|Each| {
+		Each.Tree == "aggregate" && Each.Cause == "publish manifest not recorded"
+	}));
+
+	let Manifest = Publish::Manifest::Fn(&At, &Aggregate).expect("restore aggregate manifest");
+
+	assert!(Publish::Cache::Record(&At, &Manifest));
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross verify restored aggregate manifest");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 3);
+
+	fs::remove_dir_all(At.join(Tree::Path)).expect("remove aggregate tree");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross verify aggregate tree missing");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross.Failures.iter().any(|Each| {
+		Each.Tree == "aggregate" && Each.Cause == "aggregate tree missing"
+	}));
+
+	assert_eq!(Cross.Verified, 2);
+
 	let _ = fs::remove_dir_all(&At);
 }
 

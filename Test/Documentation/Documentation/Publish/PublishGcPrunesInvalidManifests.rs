@@ -30,6 +30,10 @@ fn Fn() {
 
 	assert!(Publish::Cache::Record(&At, &New));
 
+	assert!(Publish::Cache::Current(&At, &New));
+
+	assert!(!Publish::Cache::Current(&At, &Old));
+
 	assert!(Publish::Cache::Expected(&At, "Alpha")
 		.is_some_and(|Each| Each.Cache_Key == New.Cache_Key));
 
@@ -69,6 +73,8 @@ fn Fn() {
 		.is_ok());
 
 	assert!(Publish::Cache::Expected(&At, "Beta").is_none());
+
+	assert!(!Publish::Cache::Current(&At, &Beta_Old));
 
 	let Gc = Publish::Gc::Fn(&At, &["Alpha".to_string(), "Beta".to_string()]);
 
@@ -162,6 +168,75 @@ fn Fn() {
 	assert_eq!(Expected.Cache_Key, Gamma_Manifest.Cache_Key);
 
 	Publish::Verify::Fn(&At, &Gamma, Some(&Expected)).expect("gamma verified");
+
+	let Foreign_Key = Hosted::Cache::Key::Key::Of(
+		Publish::Cache::Namespace,
+		"Foreign",
+		&Producer(),
+		"foreign-source",
+	)
+	.expect("foreign key");
+
+	let Foreign_Payload = serde_json::to_value(&Gamma_Manifest).expect("foreign payload");
+
+	assert!(Hosted::Stage::Cache::Manager_Of(&At)
+		.Write_At(&Foreign_Key, &Foreign_Payload, 7)
+		.is_ok());
+
+	let Gc = Publish::Gc::Fn(
+		&At,
+		&["Alpha".to_string(), "Beta".to_string(), "Gamma".to_string()],
+	);
+
+	assert_eq!(Gc.Pruned_Manifests, 1);
+
+	assert_eq!(Gc.Pruned_Trees, vec!["Foreign".to_string()]);
+
+	let Other_Key = Hosted::Cache::Key::Key::Of(
+		"other-namespace",
+		"Alpha",
+		"foreign-producer",
+		"foreign-source",
+	)
+	.expect("other key");
+
+	assert!(Hosted::Stage::Cache::Manager_Of(&At)
+		.Write_At(&Other_Key, &serde_json::json!({ "keep":true }), 7)
+		.is_ok());
+
+	let Gc = Publish::Gc::Fn(
+		&At,
+		&["Alpha".to_string(), "Beta".to_string(), "Gamma".to_string()],
+	);
+
+	assert_eq!(Gc.Pruned_Manifests, 0);
+
+	assert!(Gc.Pruned_Trees.is_empty());
+
+	assert!(Hosted::Stage::Cache::Manager_Of(&At)
+		.Entries()
+		.iter()
+		.any(|Each| Each.Namespace == "other-namespace" && Each.Name == "Alpha"));
+
+	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+		.into_iter()
+		.filter(|Each| Each.Stage.starts_with("Maintain.Documentation"))
+		.collect();
+
+	let Report = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample {
+			Stages:Records,
+
+			..LibraryMaintain::Performance::Metrics::Sample::default()
+		},
+	);
+
+	let Documentation = Report
+		.Documentation
+		.as_ref()
+		.expect("documentation metrics row");
+
+	assert_eq!(Documentation.Publish_Gc_Pruned, 3);
 
 	let _ = fs::remove_dir_all(&At);
 }

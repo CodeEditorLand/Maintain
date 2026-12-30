@@ -40,6 +40,11 @@
 //!   `Performance::Metrics::Certificate` collector; `Outcomes_JSON(Root)`
 //!   projects the shared ledger rows of this stage beside that collector row.
 //!   The collector is counters only, never a second cache.
+//! - `Active_Paths() -> Vec<String>`: manifest of active certificate slot
+//!   paths for this stage: non-empty certificate paths from the generation
+//!   ledger's generator and artifact rows plus derivation-catalog ledger
+//!   entries, sorted and deduplicated. A removed declaration is omitted so its
+//!   pass row becomes a dead verification row for the shared ledger GC.
 //! - `MUST NOT` own a second cache, table or JSON artifact: the only writes
 //!   are passing markers in `Hosted::Stage::Cache` through
 //!   `Validate::Incremental`.
@@ -223,6 +228,43 @@ pub fn Outcomes_JSON(Root:&Path) -> serde_json::Value {
 		"collector": crate::Performance::Metrics::Certificate::Snapshot(),
 		"outcomes": Outcomes,
 	})
+}
+
+/// Active manifest certificate slot paths for `Maintain.Validate.Certificate`
+/// outcome rows: non-empty certificate paths from generation-ledger generator
+/// and artifact rows plus derivation-catalog ledger entries, sorted and
+/// deduplicated. A removed declaration is omitted so its pass row becomes a
+/// dead verification row for the shared ledger GC.
+pub fn Active_Paths() -> Vec<String> {
+	let Ledger = crate::Registry::Ledger::Fn();
+
+	let mut Paths:Vec<String> = Vec::new();
+
+	for Row in &Ledger.Generators {
+		if !Row.Certificate.is_empty() {
+			Paths.push(Row.Certificate.clone());
+		}
+	}
+
+	for Row in &Ledger.Artifacts {
+		if !Row.Certificate.is_empty() {
+			Paths.push(Row.Certificate.clone());
+		}
+	}
+
+	for Entry in crate::Derivation::Catalog::All() {
+		let Path = Entry.Ledger.Certificate;
+
+		if !Path.is_empty() {
+			Paths.push(Path.to_string());
+		}
+	}
+
+	Paths.sort();
+
+	Paths.dedup();
+
+	Paths
 }
 
 /// Cached `Hosted::Derivation::Drift::Verify_Certificate_With` through the
@@ -444,5 +486,16 @@ mod Test {
 		let Drifted = Check();
 
 		assert!(Drifted.iter().any(|Each| Each.Kind == Hosted::Derivation::Drift::Kind::CertificateDrift));
+	}
+
+	#[test]
+	fn Active_Paths_Are_Sorted_Unique_And_Non_Empty() {
+		let Paths = Active_Paths();
+
+		assert!(!Paths.is_empty());
+
+		assert!(Paths.iter().all(|Each| !Each.is_empty()));
+
+		assert!(Paths.windows(2).all(|Each| Each[0] < Each[1]));
 	}
 }

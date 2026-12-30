@@ -46,8 +46,8 @@
 //! - The registry owns declarations; the existing profile resolver
 //!   (`Template::Profiles::Resolve`) and Cargo manifests stay the build's
 //!   execution path and are checked for parity here. The compatibility adapters
-//!   `::CodegenOutput::Output::Tier::Table::Capabilities` and
-//!   `::CodegenOutput::Output::Tier::CargoFeatures` delegate to this core; per-flavor
+//!   `::CodegenTier::Output::Tier::Table::Capabilities` and
+//!   `::CodegenTier::Output::Tier::CargoFeatures` delegate to this core; per-flavor
 //!   forks are deleted only after parity tests pass.
 //! - `Maintain.FeatureCore` is a `CheckedIn` derivation: regenerate with `cargo
 //!   run -q -p Maintain -- FeatureCore`; never hand-edit its outputs.

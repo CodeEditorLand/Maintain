@@ -205,7 +205,7 @@ fn Profile_Descriptors() -> Vec<Descriptor> {
 fn Tier_Rows() -> BBTreeMap<String, TierRow> {
 	let mut Out:BBTreeMap<String, TierRow> = BBTreeMap::new();
 
-	for Capability in ::CodegenOutput::Output::Tier::Table::Capabilities::All() {
+	for Capability in ::CodegenTier::Output::Tier::Table::Capabilities::All() {
 		let mut Allowed:Vec<String> =
 			Capability.Values.iter().map(|Each| (*Each).to_string()).collect();
 

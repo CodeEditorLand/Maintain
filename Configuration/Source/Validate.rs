@@ -129,10 +129,18 @@ pub(crate) fn Prune_Ledger(Options:&Options::Struct) {
 		Incremental::Maximum_Entries,
 	);
 
+	let Certificate_Paths = crate::Validate::Certificate::Active_Paths();
+
+	let Certificate_Keep = match Certificate_Paths.is_empty() {
+		true => None,
+
+		false => Some(Certificate_Paths.as_slice()),
+	};
+
 	let _ = Incremental::Prune(
 		&Root,
 		"Maintain.Validate.Certificate",
-		None,
+		Certificate_Keep,
 		Incremental::Maximum_Entries,
 	);
 }

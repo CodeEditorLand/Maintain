@@ -247,6 +247,10 @@ fn Codegen_Source(LandRoot:&Path, Name:&str) -> Result<String, String> {
 		"Element/Maintain/CodegenOutput/Source",
 		"Element/Maintain/CodegenEngine/Source",
 		"Element/Maintain/CodegenContract/Source",
+		"Element/Maintain/CodegenDTO/Source",
+		"Element/Maintain/CodegenDTOModel/Source",
+		"Element/Maintain/CodegenTier/Source",
+		"Element/Maintain/CodegenTransport/Source",
 		"Element/Maintain/CodegenProduct/Source",
 		"Element/Maintain/CodegenSync/Source",
 	] {

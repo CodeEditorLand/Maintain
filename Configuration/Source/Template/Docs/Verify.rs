@@ -21,9 +21,11 @@
 //!   `Element/Maintain/Generator/Source/Registry` and old Maintain leaf-crate
 //!   paths such as `Codegen/Source`, `CodegenGenerator`, `Derive/Source/DTO`,
 //!   `Configuration/Source/Build/Transaction/Mountain` and the moved
-//!   `Configuration/Source/<Context>` paths, plus stale symbol claims such as
-//!   `Derive::DTO`, `Derive::Transport`, `Codegen::Product::Environment`,
-//!   `Codegen::Output::Tier` and `Codegen::Contract`); every `Element/Maintain/`
+//!   `Configuration/Source/<Context>` paths, old ValidateModel source paths and
+//!   `Validate::{Report,Options,Repository,Parse}` symbols, plus stale symbol
+//!   claims such as `Derive::DTO`, `Derive::Transport`,
+//!   `Codegen::Product::Environment`, `Codegen::Output::Tier` and
+//!   `Codegen::Contract`); every `Element/Maintain/`
 //!   source path mentioned in authored docs must exist in the tree (globs and
 //!   build outputs under `Element/Maintain/Target/` excluded); GitHub coverage matrix derived
 //!   counts through `Tools::CoverageMatrix::Verify_Path`; stale Template index,
@@ -81,10 +83,15 @@ const Stale_Claims:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Validate/Options",
 	"Element/Maintain/Configuration/Source/Validate/Repository",
 	"Element/Maintain/Configuration/Source/Validate/Parse",
+	"Validate::Report",
+	"Validate::Options",
+	"Validate::Repository",
+	"Validate::Parse",
 	"Element/Maintain/CodegenOutput/Source/Output/Tier",
 	"Element/Maintain/CodegenOutput/Source/Output/Transport",
 	"Element/Maintain/CodegenContract/Source/Derivation/DTO",
 	"Element/Maintain/CodegenContract/Source/Generator/DTO",
+	"Element/Maintain/CodegenProduct/Source/ProductIdentity.ts",
 	"Derive::DTO",
 	"Derive::Transport",
 	"Codegen::Product::Environment",
@@ -305,6 +312,8 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 				Check_Counts(Path, &Text, Elements.len(), &mut Out);
 
 				Check_Stale_Claims(Path, &Text, &mut Out);
+
+				Check_Source_Paths(LandRoot, Path, &Text, &mut Out);
 
 				if Path.file_name().and_then(|Each| Each.to_str())
 					== Some("VSCode-API-Coverage-Matrix.md")
@@ -628,6 +637,55 @@ fn Check_Stale_Claims(Path:&Path, Text:&str, Out:&mut Outcome) {
 		if Text.contains(Claim) {
 			Out.Failures.push(format!(
 				"{}: stale metadata claim `{Claim}`",
+				Path.display()
+			));
+		}
+	}
+}
+
+fn Check_Source_Paths(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome) {
+	Out.Counts += 1;
+
+	let Prefix = "Element/Maintain/";
+
+	let mut Rest = Text;
+
+	while let Some(Start) = Rest.find(Prefix) {
+		let Tail = &Rest[Start..];
+
+		let End = Tail
+			.char_indices()
+			.find(|(_, Each)| {
+				!(Each.is_ascii_alphanumeric()
+					|| matches!(Each, '_' | '.' | '/' | '-'))
+			})
+			.map(|(At, _)| At)
+			.unwrap_or(Tail.len());
+
+		let Token = Tail[..End]
+			.trim_end_matches(|Each| matches!(Each, '.' | ',' | ';' | ':' | ')'));
+
+		let After = Tail[End..].chars().next();
+
+		Rest = &Tail[End.max(1)..];
+
+		if After == Some('*')
+			|| After == Some('<')
+			|| After == Some('{')
+			|| Token.contains('*')
+			|| Token.contains('<')
+			|| Token.contains('>')
+			|| Token.contains('{')
+			|| Token.contains('}')
+			|| Token.contains("...")
+			|| Token.starts_with("Element/Maintain/Target/")
+		{
+			continue;
+		}
+
+		if !LandRoot.join(Token).exists() {
+			Out.Failures.push(format!(
+				"{}: missing Maintain source path `{Token}`",
 				Path.display()
 			));
 		}

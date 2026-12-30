@@ -996,9 +996,9 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Common/Configuration/Source/Generated/Contract",
 				),
 				Declare_File("Element/Maintain/DeriveDTO/Source/DTO"),
-				Declare_File("Element/Maintain/CodegenContract/Source/Generator/DTO"),
+				Declare_File("Element/Maintain/CodegenDTO/Source/Generator/DTO"),
 				Declare_File(
-					"Element/Maintain/CodegenContract/Source/Derivation/DTO.rs",
+					"Element/Maintain/CodegenDTO/Source/Derivation/DTO.rs",
 				),
 				Declare_File("Element/Maintain/CodegenContract/Source/Contract"),
 				Declare_File("Element/Common/Configuration/Source/Contract"),
@@ -1171,6 +1171,10 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/CodegenProduct/Source"),
 				Declare_File("Element/Maintain/CodegenSync/Source"),
 				Declare_File("Element/Maintain/CodegenContract/Source"),
+				Declare_File("Element/Maintain/CodegenDTO/Source"),
+				Declare_File("Element/Maintain/CodegenDTOModel/Source"),
+				Declare_File("Element/Maintain/CodegenTier/Source"),
+				Declare_File("Element/Maintain/CodegenTransport/Source"),
 				Declare_File("Element/Maintain/CodegenDiagnosticRegistry/Source"),
 				Declare_File("Element/Maintain/CodegenDirectoryFence/Source"),
 				Declare_File("Element/Maintain/CodegenEndpoint/Source"),
@@ -1250,10 +1254,10 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Mountain/Configuration/Generated/Tauri"),
 				Declare_File(".config/land/profiles.toml"),
 				Declare_File(
-					"Element/Maintain/CodegenOutput/Source/Output/Tier/CargoFeatures.rs",
+					"Element/Maintain/CodegenTier/Source/Output/Tier/CargoFeatures.rs",
 				),
 				Declare_File(
-					"Element/Maintain/CodegenOutput/Source/Output/Tier/Table/Capabilities.rs",
+					"Element/Maintain/CodegenTier/Source/Output/Tier/Table/Capabilities.rs",
 				),
 				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
 				Declare_Digest("Target/Knowledge.redb#Upstream.TauriConfig"),
@@ -3440,7 +3444,7 @@ fn Run_Reconcile(Root:&Path, _DryRun:bool) -> Type<bool> {
 }
 
 fn Run_Tier(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenOutput::Output::Tier::Fn::Fn(Root, DryRun)
+	::CodegenTier::Output::Tier::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DirectoryFence(Root:&Path, DryRun:bool) -> Type<bool> {
@@ -3476,11 +3480,11 @@ fn Run_Services(Root:&Path, DryRun:bool) -> Type<bool> {
 }
 
 fn Run_Transport(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenOutput::Output::Transport::Fn::Fn(Root, DryRun)
+	::CodegenTransport::Output::Transport::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DTO(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenContract::Generator::DTO::Fn::Fn(Root, DryRun)
+	::CodegenDTO::Generator::DTO::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Profiles(Root:&Path, DryRun:bool) -> Type<bool> {

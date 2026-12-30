@@ -225,7 +225,7 @@ pub(crate) fn With_Supplied_Environment(
 	// resolved environment the child build receives and merge them into the
 	// published `CargoFeatures` list, so the flavor overlay that declares the
 	// tier cannot compile its implementation out.
-	let Tier_Features = ::CodegenOutput::Output::Tier::CargoFeatures::Of(|Key| {
+	let Tier_Features = ::CodegenTier::Output::Tier::CargoFeatures::Of(|Key| {
 		EnvironmentVariables.get(Key).map(String::as_str)
 	});
 

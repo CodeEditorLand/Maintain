@@ -147,6 +147,6 @@ use Common::{
 };
 use Generator::Fact;
 use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::CodegenOutput::Output::Transport as TransportCodegen;
+use ::CodegenTransport::Output::Transport as TransportCodegen;
 use ::Derive::{Relay};
 use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};

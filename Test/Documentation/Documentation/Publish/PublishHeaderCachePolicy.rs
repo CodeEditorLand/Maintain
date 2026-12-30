@@ -30,6 +30,10 @@ fn Fn() {
 
 	assert_eq!(Parsed.Immutable_Paths.len(), 2);
 
+	let CRLF = Policy_Text.replace("\n", "\r\n");
+
+	assert_eq!(Cache_Policy::From_Headers(&CRLF).expect("crlf policy"), Parsed);
+
 	assert!(Cache_Policy::From_Headers("/*\n  stale\n").is_err());
 
 	assert!(Cache_Policy::From_Headers(
@@ -72,6 +76,28 @@ fn Fn() {
 
 	assert!(Cache_Policy::From_Headers(&format!(
 		"{Policy_Text}\n/assets/*\n  Cache-Control: no-store\n"
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
+		"  Cache-Control: public, max-age=0, must-revalidate",
+		"  cache-control: no-store",
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
+		"  Cache-Control: public, max-age=0, must-revalidate",
+		"  Cache-Control: public, max-age=31536000, immutable",
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&format!(
+		"{Policy_Text}\n/static.files/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n"
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&format!(
+		"{Policy_Text}\n/assets/*\n  cache-control: no-store\n"
 	))
 	.is_err());
 
@@ -127,6 +153,18 @@ fn Fn() {
 	)
 	.is_err());
 
+	assert!(Host::Validate(
+		"Water",
+		"https://rust.documentation.water.editor.land/ "
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"Water",
+		"https://rust.documentation.water.editor.land.evil/"
+	)
+	.is_err());
+
 	Header::Fn(&At, &Target.Directory).expect("write headers");
 
 	let Doc = Target.Directory.join(Tree::Path).join("doc");
@@ -145,6 +183,15 @@ fn Fn() {
 
 	assert_eq!(Manifest.Cache_Policy, Parsed);
 
+	let mut Changed_Policy = Manifest.clone();
+
+	Changed_Policy.Cache_Policy.HTML = "public, max-age=60".to_string();
+
+	assert_ne!(
+		Publish::Manifest::Cache_Key(&Changed_Policy),
+		Manifest.Cache_Key
+	);
+
 	assert_eq!(
 		Manifest.Base_URL,
 		"https://rust.documentation.water.editor.land/"
@@ -153,6 +200,19 @@ fn Fn() {
 	assert_eq!(Manifest.Files.len(), 2);
 
 	Publish::Verify::Fn(&At, &Target, None).expect("verify");
+
+	let Artifact_Directory = Doc.join("doc-cache");
+
+	fs::create_dir_all(&Artifact_Directory).expect("artifact directory");
+
+	fs::write(Artifact_Directory.join("entry"), "cache").expect("artifact file");
+
+	let Artifact =
+		Publish::Verify::Fn(&At, &Target, None).expect_err("cache artifact");
+
+	assert!(Artifact.contains("cache artifact in publish tree"), "{Artifact}");
+
+	fs::remove_dir_all(&Artifact_Directory).expect("remove artifact");
 
 	assert!(Publish::Cache::Record(&At, &Manifest));
 

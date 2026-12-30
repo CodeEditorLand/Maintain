@@ -373,7 +373,7 @@ pub fn Splice_Allow() -> &'static [&'static str] {
 		"Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
 		// DTO: `format!` in the derivation refusal messages only; declarations
 		// are rendered by the typed DTO renderers.
-		"Element/Maintain/CodegenContract/Source/Generator/DTO/Fn.rs",
+		"Element/Maintain/CodegenDTO/Source/Generator/DTO/Fn.rs",
 		// MainThreadProtocol: validation and refusal text, derived-row and
 		// canonical digest rendering, and `.find(` data lookups.
 		"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol.rs",
@@ -674,7 +674,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Tier",
 
-			Source:"Element/Maintain/CodegenOutput/Source/Output/Tier.rs",
+			Source:"Element/Maintain/CodegenTier/Source/Output/Tier.rs",
 
 			Version:"1.0.0",
 
@@ -693,7 +693,7 @@ pub fn Generators() -> &'static [Generator] {
 			Model:"Codegen::Output::Tier::Capability rows (name, allowed values, default)",
 
 			Inputs:&[
-				"Element/Maintain/CodegenOutput/Source/Tier.ts",
+				"Element/Maintain/CodegenTier/Source/Tier.ts",
 				"Element/Maintain/FeatureCore/Source/Registry.rs",
 			],
 
@@ -853,7 +853,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Transport",
 
-			Source:"Element/Maintain/CodegenOutput/Source/Output/Transport.rs",
+			Source:"Element/Maintain/CodegenTransport/Source/Output/Transport.rs",
 
 			Version:"1.0.0",
 
@@ -1697,7 +1697,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen DTO",
 
-			Source:"Element/Maintain/CodegenContract/Source/Generator/DTO/Fn.rs",
+			Source:"Element/Maintain/CodegenDTO/Source/Generator/DTO/Fn.rs",
 
 			Version:"1.0.0",
 
@@ -3007,8 +3007,8 @@ pub fn Derivations() -> &'static [Derivation] {
 					".config/land/generated/Profile_Descriptors.rs",
 					".config/land/generated/profiles",
 					"Element/Mountain/Cargo.toml",
-					"Element/Maintain/CodegenOutput/Source/Output/Tier/CargoFeatures.rs",
-					"Element/Maintain/CodegenOutput/Source/Output/Tier/Table/Capabilities.rs",
+					"Element/Maintain/CodegenTier/Source/Output/Tier/CargoFeatures.rs",
+					"Element/Maintain/CodegenTier/Source/Output/Tier/Table/Capabilities.rs",
 					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				],
 

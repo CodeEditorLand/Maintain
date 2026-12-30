@@ -33,8 +33,10 @@
 //!   untouched is only seen after `Invalidate()`. CLI invocations are one-shot,
 //!   so this is a long-lived-process caveat.
 //! - Per-row verification reads every row-bearing table from redb and hashes
-//!   each distinct upstream module once; the deep check reads the large
-//!   `schemas` table and is reserved for the validator.
+//!   each distinct upstream module once (concurrently through the shared
+//!   Hosted Rayon pool on native targets, wasm sequential) in first-appearance
+//!   order so reported problems stay deterministic; the deep check reads the
+//!   large `schemas` table and is reserved for the validator.
 
 use std::{
 	path::{Path, PathBuf},

@@ -54,6 +54,8 @@ TestStage = []
 Boundary = { workspace = true }
 Composite = { workspace = true }
 CodegenContract = { workspace = true }
+CodegenDTO = { workspace = true }
+CodegenDTOModel = { workspace = true }
 CodegenDiagnosticRegistry = { workspace = true }
 CodegenDirectoryFence = { workspace = true }
 CodegenEndpoint = { workspace = true }
@@ -73,6 +75,8 @@ CodegenServices = { workspace = true }
 CodegenSkyBridgeAdapters = { workspace = true }
 CodegenSurface = { workspace = true }
 CodegenSync = { workspace = true }
+CodegenTier = { workspace = true }
+CodegenTransport = { workspace = true }
 CodegenTerminalRegistry = { workspace = true }
 CodegenURISchemeRegistry = { workspace = true }
 CodegenValueConverters = { workspace = true }

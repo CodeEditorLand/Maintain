@@ -262,7 +262,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 	}
 
-	if ::CodegenContract::Generator::DTO::Fn::Fn(&LandRoot, true)
+	if ::CodegenDTO::Generator::DTO::Fn::Fn(&LandRoot, true)
 		.map_err(|Each| Each.to_string())?
 	{
 		return Err(String::from(

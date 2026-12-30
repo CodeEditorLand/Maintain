@@ -482,6 +482,26 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 
 	std::fs::remove_dir_all(&Nested).expect("remove nested github docs");
 
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe source lives at Element/Maintain/Missing/Source/Library.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("missing maintain path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing maintain path");
+
+	assert!(Error.contains("missing Maintain source path"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after missing path");
+
 	let Air_Readme = Root.join("Element/Air/README.md");
 
 	std::fs::write(&Air_Readme, "# Air\n\n[Land]: https://wrong.example/Land\n[Air]: https://wrong.example/Air\n")

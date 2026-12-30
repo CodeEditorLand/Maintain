@@ -619,14 +619,14 @@ fn Behaviors() -> Vec<Behavior> {
 		Behavior {
 			ID:"Maintain.Codegen.DTO",
 
-			Domain_ID:|| ::CodegenContract::Derivation::DTO::Domain_ID,
+			Domain_ID:|| ::CodegenDTOModel::Model::Domain_ID,
 
-			Version:|| ::CodegenContract::Derivation::DTO::Domain_Version,
+			Version:|| ::CodegenDTOModel::Model::Domain_Version,
 
 			Run:|Machine, Root| {
 				let Outcome = Machine
-					.Derive::<::CodegenContract::Derivation::DTO::Domain>(
-						&::CodegenContract::Derivation::DTO::Input::New(Root),
+					.Derive::<::CodegenDTO::Derivation::DTO::Domain>(
+						&::CodegenDTO::Derivation::DTO::Input::New(Root),
 					)?;
 
 				Ok(Outcome.Certificate)
@@ -637,10 +637,10 @@ fn Behaviors() -> Vec<Behavior> {
 			// rows into `Target/Knowledge.redb` (the `Codegen DTO` generator
 			// does the same after a real `Machine::Emit`).
 			Emit:|Machine, Root| {
-				let Emitted = Emit_Domain::<::CodegenContract::Derivation::DTO::Domain>(
+				let Emitted = Emit_Domain::<::CodegenDTO::Derivation::DTO::Domain>(
 					Root,
 					Machine,
-					&::CodegenContract::Derivation::DTO::Input::New(Root)
+					&::CodegenDTO::Derivation::DTO::Input::New(Root)
 						.With_Record(true),
 				)?;
 
@@ -651,10 +651,10 @@ fn Behaviors() -> Vec<Behavior> {
 			},
 
 			Check:|Machine, Root| {
-				Check_Domain::<::CodegenContract::Derivation::DTO::Domain>(
+				Check_Domain::<::CodegenDTO::Derivation::DTO::Domain>(
 					Root,
 					Machine,
-					&::CodegenContract::Derivation::DTO::Input::New(Root),
+					&::CodegenDTO::Derivation::DTO::Input::New(Root),
 				)
 			},
 		},

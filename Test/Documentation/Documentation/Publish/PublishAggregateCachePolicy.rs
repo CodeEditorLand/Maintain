@@ -55,6 +55,31 @@ fn Fn() {
 
 	assert_eq!(Cross.Verified, 3);
 
+	let Alpha_Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
+
+	let Beta_Expected = Publish::Cache::Expected(&At, "Beta").expect("beta expected");
+
+	let Aggregate_Expected =
+		Publish::Cache::Expected(&At, Render::Aggregate::Const).expect("aggregate expected");
+
+	assert!(Publish::Cache::Current(&At, &Alpha_Expected));
+
+	assert!(Publish::Cache::Current(&At, &Beta_Expected));
+
+	assert!(Publish::Cache::Current(&At, &Aggregate_Expected));
+
+	assert_ne!(Alpha_Expected.Cache_Key, Beta_Expected.Cache_Key);
+
+	assert_ne!(Alpha_Expected.Cache_Key, Aggregate_Expected.Cache_Key);
+
+	assert_ne!(Beta_Expected.Cache_Key, Aggregate_Expected.Cache_Key);
+
+	let Policy_Text = Policy::Fn(&At).expect("policy text");
+
+	for Manifest in [&Alpha_Expected, &Beta_Expected, &Aggregate_Expected] {
+		assert_eq!(Manifest.Headers, Policy_Text);
+	}
+
 	let Headers_Path = At.join(Tree::Path).join("doc").join("_headers");
 
 	fs::write(&Headers_Path, "/*\n  stale\n").expect("stale aggregate headers");
@@ -153,4 +178,4 @@ use std::{
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use LibraryMaintain::Documentation::{Header, Publish, Render, Scope, Tree};
+use LibraryMaintain::Documentation::{Header, Policy, Publish, Render, Scope, Tree};
