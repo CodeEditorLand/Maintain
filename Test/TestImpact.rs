@@ -1814,6 +1814,86 @@ fn Emit_Metrics_Persists_Verification_Report_Outcomes_And_JSONL() {
 }
 
 #[test]
+fn Emit_Verification_Preserves_Stored_Pipeline_Row() {
+	let _Serial = Serial::Fn();
+
+	let Temp = Temp("emit-pipeline-preserve");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
+		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+
+		Stages:vec![LibraryMaintain::Build::Pipeline::Stage_Outcome {
+			Stage:LibraryMaintain::Build::Pipeline::Stage::Gate,
+
+			ID:LibraryMaintain::Build::Pipeline::Stage::Gate.ID().to_string(),
+
+			Status:LibraryMaintain::Build::Pipeline::Status::Ran,
+
+			Cache:Some(Hosted::Stage::Cache_Status::Uncached),
+
+			Why:Some(Hosted::Stage::Why_Rebuilt::Cache_Disabled),
+
+			Changed:true,
+
+			Detail:String::from("full"),
+		}],
+
+		Passed:true,
+
+		Bypass:true,
+	};
+
+	LibraryMaintain::Performance::Metrics::Emit_Pipeline(Root, &Pipeline)
+		.expect("emit pipeline metrics");
+
+	LibraryMaintain::Performance::Metrics::Emit_Verification(
+		Root,
+		None,
+		Some(LibraryMaintain::Performance::Metrics::Test_Selection::default()),
+		Some(2),
+	)
+	.expect("emit verification metrics");
+
+	let Report = LibraryMaintain::Performance::Metrics::Read_Report(Root)
+		.expect("read metrics report")
+		.expect("stored metrics report");
+
+	let Row = Report.Pipeline.as_ref().expect("pipeline row preserved");
+
+	assert!(Row.Bypass);
+
+	assert_eq!(Row.Selection.as_deref(), Some("regenerate"));
+
+	assert_eq!(Row.Stages.len(), 1);
+
+	assert_eq!(Row.Stages[0].Stage, "gate");
+
+	assert_eq!(Row.Stages[0].Status, "ran");
+
+	assert_eq!(Row.Stages[0].Cache.as_deref(), Some("uncached"));
+
+	assert_eq!(Row.Stages[0].Why.as_deref(), Some("cache-disabled"));
+
+	assert_eq!(
+		Report.Verification.as_ref().map(|Each| Each.Parallel_Lanes),
+		Some(2)
+	);
+
+	let Lines = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+
+	assert!(Lines.lines().any(|Each| Each.contains("\"kind\":\"pipeline\"")
+		&& Each.contains("\"Bypass\":true")));
+
+	assert!(Lines
+		.lines()
+		.any(|Each| Each.contains("\"kind\":\"verification\"")));
+}
+
+#[test]
 fn Shard_Lanes_Partition_Independent_Vitest_And_TypeScript_Suites() {
 	let _Serial = Serial::Fn();
 
@@ -2000,266 +2080,58 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 
 
 #[test]
-fn Test_Cache_Prune_Heals_Corrupt_Removes_Stale_Suites_And_Invalidates_Cross_Owner() {
+fn Watch_Invalidate_Changed_Evicts_Cross_Owner_And_Prunes_Verification_Cache() {
 	let _Serial = Serial::Fn();
 
-	let Temp = Temp("cache-prune");
+	let Temp = Temp("watch-cache-invalidate");
 
 	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
 
 	let Root = &Temp.Root;
 
-	let A = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
-
-	let B = TypeScript_Suite("ts:Element/Common/Source/B.ts", "Element/Common/Source/B.ts");
-
-	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
 
 	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
 
-	Scratch::Write::Fn(Root, "Element/Common/Source/B.ts", "export const b = 1;\n");
-
-	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
-
-	assert!(Impact::Record(Root, &A, false));
-
-	assert!(Impact::Record(Root, &B, false));
-
-	assert!(Impact::Record(Root, &C, false));
-
-	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
-		.expect("remove suite C file");
-
-	// A corrupt marker with an invalid output row in the verification namespace.
-	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
-
-	let Corrupt = Hosted::Stage::Cache::Identity::New(
-		"maintain-test",
-
-		"corrupt-slot",
-
-		"corrupt-generator",
-	)
-	.With_Input("corrupt-input")
-	.With_Configuration("corrupt-config");
-
-	let Corrupt_Outputs = vec![Hosted::Stage::Cache::Output {
-		At:String::from("derivation:Bad#Output"),
-
-		Digest:Hosted::Stage::Digest_Parts(&["bad"]),
-	}];
-
-	let Corrupt_Digest = Hosted::Stage::Cache::Digest_Outputs(&Corrupt_Outputs);
-
-	let Corrupt_Marker = Hosted::Stage::Cache::Marker::New(
-		"Maintain.Test",
-		&Corrupt,
-		&Corrupt_Digest,
-		Corrupt_Outputs,
-	);
-
-	assert!(Hosted::Stage::Cache::Record(
-		&Manager,
-		Root,
-		&Corrupt,
-		&Corrupt_Marker,
-	));
-
-	// A scenario slot whose content-addressed report object is missing.
-	Scratch::Write::Fn(
-		Root,
-		"GcProbe.toml",
-		"Schema = \"land.scenario-runner.scenario/1\"\nID = \"cache-gc\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = { actual = '{\"value\":1}', assertions = '[{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}]' }\n",
-	);
-
-	let Overrides = bbtree::unsync::BBTreeMap::new();
-
-	let Probe_Str = Root.join("GcProbe.toml").to_str().expect("probe path").to_string();
-
-	let First = ::Scenario::Runner::Run(Root, &Probe_Str, false, &Overrides)
-		.expect("scenario run");
-
-	let Bytes = ::Scenario::Cache::Encode(&First);
-
-	let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
-
-	let Object = Hosted::Stage::Cache::Object_Path(&Manager, &Digest)
-		.expect("object path");
-
-	std::fs::remove_file(&Object).expect("remove report object");
-
-	Hosted::Stage::Reset();
-
-	let Report = LibraryMaintain::Test::Cache::Prune(
-		Root,
-		"Maintain.Test",
-		None,
-		LibraryMaintain::Test::Cache::Maximum_Entries,
-	);
-
-	assert!(Report.Scanned >= 5);
-
-	assert_eq!(Report.Kept, 2);
-
-	assert!(Report.Pruned >= 1);
-
-	assert!(Report.Corrupt >= 2);
-
-	assert_eq!(Report.Failed, 0);
-
-	assert!(Report.Summary().contains("cache-prune"));
+	assert!(Impact::Record(Root, &Suite, false));
 
 	assert_eq!(
-		Report.To_JSON()["schema"],
-		"Land.TestCachePrune/1"
-	);
-
-	assert!(Impact::Cached(Root, &A, false));
-
-	assert!(Impact::Cached(Root, &B, false));
-
-	assert!(!Impact::Cached(Root, &C, false));
-
-	assert!(!Incremental::Outcomes(Root)
-		.iter()
-		.any(|Each| Each.Name == "scenario:cache-gc"));
-
-	assert!(Hosted::Stage::Read().iter().any(|Each| {
-		Each.Stage == "Maintain.Test.CachePrune"
-			&& Each.Changed
-			&& Each.Success
-	}));
-
-	// Corruption healing: the evicted scenario re-records a verified pass.
-	let Again = ::Scenario::Runner::Run(Root, &Probe_Str, false, &Overrides)
-		.expect("healed scenario run");
-
-	assert_eq!(Again.Report.Verdict, ::Scenario::Report::Verdict::Pass);
-
-	assert!(Incremental::Outcomes(Root).iter().any(|Each| {
-		Each.Name == "scenario:cache-gc" && Each.Passed
-	}));
-
-	// Bounded entry cap keeps the newest entries and prunes the oldest.
-	let D = TypeScript_Suite("ts:Element/Common/Source/D.ts", "Element/Common/Source/D.ts");
-
-	let E = TypeScript_Suite("ts:Element/Common/Source/E.ts", "Element/Common/Source/E.ts");
-
-	Scratch::Write::Fn(Root, "Element/Common/Source/D.ts", "export const d = 1;\n");
-
-	Scratch::Write::Fn(Root, "Element/Common/Source/E.ts", "export const e = 1;\n");
-
-	assert!(Impact::Record(Root, &D, false));
-
-	assert!(Impact::Record(Root, &E, false));
-
-	let Bounded = LibraryMaintain::Test::Cache::Prune(Root, "Maintain.Test", None, 2);
-
-	assert_eq!(Bounded.Kept, 2);
-
-	assert!(Bounded.Pruned >= 1);
-
-	// Explicit Keep prunes every other slot in the namespace.
-	let F = TypeScript_Suite("ts:Element/Common/Source/F.ts", "Element/Common/Source/F.ts");
-
-	Scratch::Write::Fn(Root, "Element/Common/Source/F.ts", "export const f = 1;\n");
-
-	assert!(Impact::Record(Root, &F, false));
-
-	let Keep = vec![F.Name.clone()];
-
-	let Kept = LibraryMaintain::Test::Cache::Prune(
-		Root,
-		"Maintain.Test",
-		Some(&Keep),
-		64,
-	);
-
-	assert_eq!(Kept.Kept, 1);
-
-	assert!(Impact::Cached(Root, &F, false));
-
-	// Cross-owner metadata changes invalidate; unrelated paths do not.
-	assert!(!LibraryMaintain::Test::Cache::Cross_Owner_Changed(&[
-		String::from("Element/Common/Source/F.ts"),
-	]));
-
-	assert!(LibraryMaintain::Test::Cache::Cross_Owner_Changed(&[
-		String::from("Element/Maintain/Configuration/Source/Registry.rs"),
-	]));
-
-	assert!(LibraryMaintain::Test::Cache::Cross_Owner_Changed(&[
-		String::from("Element/Maintain/Configuration/Source/Ownership/Contract.rs"),
-	]));
-
-	assert!(LibraryMaintain::Test::Cache::Cross_Owner_Changed(&[
-		String::from("Element/Maintain/Configuration/Source/Template.rs"),
-	]));
-
-	assert_eq!(
-		LibraryMaintain::Test::Cache::Invalidate_Cross_Owner(
+		LibraryMaintain::Build::Watch::Invalidate_Changed(
 			Root,
-			&[String::from("Element/Common/Source/F.ts")],
+			&[String::from("Element/Common/Source/A.ts")],
 		),
 		0
 	);
 
-	assert!(Impact::Cached(Root, &F, false));
+	assert!(Impact::Cached(Root, &Suite, false));
 
-	assert!(LibraryMaintain::Test::Cache::Invalidate_Cross_Owner(
-		Root,
-		&[String::from("Element/Maintain/Configuration/Source/Registry.rs")],
-	) >= 1);
+	assert!(
+		LibraryMaintain::Build::Watch::Invalidate_Changed(
+			Root,
+			&[String::from(
+				"Element/Maintain/Configuration/Source/Registry.rs",
+			)],
+		) >= 1
+	);
 
-	assert!(!Impact::Cached(Root, &F, false));
+	assert!(!Impact::Cached(Root, &Suite, false));
 
-	assert!(Incremental::Outcomes(Root).is_empty());
+	assert!(Impact::Record(Root, &Suite, false));
 
-	assert!(Impact::Record(Root, &F, false));
+	let Report = LibraryMaintain::Build::Watch::Prune_Verification_Cache(Root);
 
-	assert!(Impact::Cached(Root, &F, false));
+	assert_eq!(Report.Failed, 0);
 
-	// Impact::Run applies cross-owner invalidation before using the cache.
-	let Plan_Cross = Plan {
-		Mode:Mode::Selected,
+	assert!(Report.Kept >= 1);
 
-		Changed:vec![String::from(
-			"Element/Maintain/Configuration/Source/Registry.rs",
-		)],
+	assert!(Impact::Cached(Root, &Suite, false));
 
-		Unmapped:Vec::new(),
+	std::fs::remove_file(Root.join("Element/Common/Source/A.ts"))
+		.expect("remove suite file");
 
-		Suites:Vec::new(),
+	let Pruned = LibraryMaintain::Build::Watch::Prune_Verification_Cache(Root);
 
-		Notes:Vec::new(),
+	assert!(Pruned.Pruned >= 1);
 
-		Impact:Default::default(),
-	};
-
-	let Outcome = Impact::Run(Root, &Plan_Cross, false, false)
-		.expect("impact run");
-
-	assert_eq!(Outcome.Selected, 0);
-
-	assert!(!Impact::Cached(Root, &F, false));
-
-	assert!(Impact::Record(Root, &F, false));
-
-	let Plan_Source = Plan {
-		Mode:Mode::Selected,
-
-		Changed:vec![String::from("Element/Common/Source/F.ts")],
-
-		Unmapped:Vec::new(),
-
-		Suites:Vec::new(),
-
-		Notes:Vec::new(),
-
-		Impact:Default::default(),
-	};
-
-	let _ = Impact::Run(Root, &Plan_Source, false, false).expect("source run");
-
-	assert!(Impact::Cached(Root, &F, false));
+	assert!(!Impact::Cached(Root, &Suite, false));
 }

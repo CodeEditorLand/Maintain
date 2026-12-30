@@ -142,6 +142,8 @@ pub fn Fn(
 	)
 	.map_err(|Message| Enum::IO(std::io::Error::other(Message)))?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&LandRoot.join(Destination));
+
 	Ok(())
 }
 

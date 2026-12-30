@@ -1,4 +1,4 @@
-//! # Derive::DTOcrate::Read::Collect_Imports: Record every cross-family named reference.
+//! # Derive::DTO::Derive::Read::Collect_Imports: Record every cross-family named reference.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTOcrate::Read`; the parent module owns the shared
+//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared
 //!   contract.
 
 /// Record every cross-family named reference.

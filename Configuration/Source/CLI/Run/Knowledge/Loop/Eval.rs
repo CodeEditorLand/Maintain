@@ -22,7 +22,7 @@ pub fn Fn(Out:Option<String>, Store:Option<String>) -> Type<()> {
 		None => LandRoot.join("Target").join("Sessions"),
 	};
 
-	match crate::Mine::Eval::Fn(&Dir) {
+	match ::Mine::Eval::Fn(&Dir) {
 		Ok(Text) => {
 			println!("{Text}");
 

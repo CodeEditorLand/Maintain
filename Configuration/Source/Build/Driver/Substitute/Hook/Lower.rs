@@ -196,6 +196,8 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		format!("lower refused: cannot write `{}`: {Cause}", At.display())
 	})?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
+
 	let Digest = Projective::File::Digest_Of::Fn(&Out);
 
 	Ok(Outcome {

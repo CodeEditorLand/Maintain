@@ -13,7 +13,7 @@ fn Fn() {
 	let Mined = M!(Store::Knowledge::Mined::Read(&Store) |> Default);
 
 	assert_eq!(
-		LibraryMaintain::Mine::Propose::Fn(&Store, &Mined, &[], true)
+		::Mine::Propose::Fn(&Store, &Mined, &[], true)
 			.expect("dry propose"),
 		vec![String::from("motif-registerFoo")]
 	);
@@ -24,7 +24,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		LibraryMaintain::Mine::Propose::Fn(&Store, &Mined, &[], false)
+		::Mine::Propose::Fn(&Store, &Mined, &[], false)
 			.expect("propose"),
 		vec![String::from("motif-registerFoo")]
 	);
@@ -42,7 +42,7 @@ fn Fn() {
 	assert_eq!(Candidates[0].Gate, "Rest-facts");
 
 	assert!(
-		LibraryMaintain::Mine::Propose::Fn(&Store, &Mined, &Candidates, false)
+		::Mine::Propose::Fn(&Store, &Mined, &Candidates, false)
 			.expect("second")
 			.is_empty(),
 		"an already proposed motif is not proposed again"

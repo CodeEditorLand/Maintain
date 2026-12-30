@@ -23,6 +23,10 @@ pub(crate) fn Fn(File:&Path, Root:&Value) -> Result<bool, Enum> {
 	let Written = Hosted::File::WriteChangedBytes::Fn(File, &Buffer)
 		.map_err(std::io::Error::other)?;
 
+	if Written {
+		let _ = Hosted::Scan::Cache::Invalidate_Any(File);
+	}
+
 	Ok(Written)
 }
 

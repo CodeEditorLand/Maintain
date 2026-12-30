@@ -1,4 +1,4 @@
-//! # Derive::DTOcrate::Surface: the DTO surface derivation
+//! # Derive::DTO::Derive::Surface: the DTO surface derivation
 //!
 //! ## Contract
 //!

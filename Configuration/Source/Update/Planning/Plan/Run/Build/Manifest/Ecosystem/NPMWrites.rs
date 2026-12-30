@@ -4,7 +4,7 @@
 pub(crate) fn Fn(
 	Resolved:&crate::Policy::Struct,
 
-	Target:&crate::Manifest::Struct,
+	Target:&::Manifest::Struct,
 
 	Out:&mut Struct,
 ) {

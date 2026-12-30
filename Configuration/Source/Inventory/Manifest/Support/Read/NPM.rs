@@ -11,7 +11,7 @@
 
 /// The name and version one `package.json` declares.
 pub fn Fn(At:&Path) -> Type<(Option<String>, Option<String>)> {
-	let File = crate::Manifest::NPM::Fn(At)?;
+	let File = ::Manifest::NPM::Fn(At)?;
 
 	let File = M!(Take_Some_Or(File, Each, return Ok((None, None))));
 
@@ -29,4 +29,4 @@ use std::{fs, path::Path};
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use crate::Manifest::Kind;
+use ::Manifest::Kind;

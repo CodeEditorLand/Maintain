@@ -121,4 +121,4 @@ fn Fn() {
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::Boundary;
+use ::Boundary;

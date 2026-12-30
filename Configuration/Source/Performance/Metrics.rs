@@ -1716,6 +1716,21 @@ pub fn Process_Sample(
 	}
 }
 
+/// Carry the last stored `Build::Pipeline` projection into a metrics sample
+/// that does not supply one, so verification/test/gate emitters never drop the
+/// pipeline rows written by `Emit_Pipeline` earlier in the same run (for
+/// example a watch cycle runs stages before emitting verification/test
+/// metrics). One stored report slot; no second cache or table.
+fn Preserve_Pipeline(Root:&std::path::Path, mut Sample:Sample) -> Sample {
+	if Sample.Pipeline.is_none() {
+		if let Ok(Some(Existing)) = Read_Report(Root) {
+			Sample.Pipeline = Existing.Pipeline;
+		}
+	}
+
+	Sample
+}
+
 /// Build and store the unified metrics report from in-process telemetry.
 ///
 /// Best effort for stage owners: the caller ignores the error so metrics never
@@ -1727,7 +1742,8 @@ pub fn Emit_Process(
 
 	Fact_Scan:Option<Hosted::FactScan::Stats::Struct>,
 ) -> Result<Report, String> {
-	let mut Sample = Process_Sample(Selection, Fact_Scan);
+	let mut Sample =
+		Preserve_Pipeline(Root, Process_Sample(Selection, Fact_Scan));
 
 	Sample.Outcomes = crate::Validate::Incremental::Outcomes(Root);
 
@@ -1792,8 +1808,10 @@ pub fn Emit_Verification(
 
 	Parallel_Lanes:Option<usize>,
 ) -> Result<Report, String> {
-	let Report =
-		Build(&Verification_Sample(Root, Selection, Test, Parallel_Lanes));
+	let Report = Build(&Preserve_Pipeline(
+		Root,
+		Verification_Sample(Root, Selection, Test, Parallel_Lanes),
+	));
 
 	Write_Report(Root, &Report)?;
 

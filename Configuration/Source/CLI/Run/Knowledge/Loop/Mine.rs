@@ -31,7 +31,7 @@ pub fn Fn(
 
 	let At = Ledger.map(std::path::PathBuf::from);
 
-	match crate::Mine::Round::Fn(
+	match ::Mine::Round::Fn(
 		std::path::Path::new(&Store),
 		At.as_deref(),
 		DryRun,

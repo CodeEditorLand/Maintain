@@ -24,4 +24,4 @@ use std::{fs, path::Path};
 use toml_edit::{DocumentMut, Item, TableLike, Value};
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use crate::Manifest::Kind;
+use ::Manifest::Kind;

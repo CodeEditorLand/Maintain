@@ -1058,7 +1058,7 @@ pub fn All() -> &'static [Check] {
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Fixture_Environment.rs",
-				"Element/Maintain/Configuration/Source/Fixture/Environment.rs",
+				"Element/Maintain/Fixture/Source/Environment.rs",
 				"Target/Knowledge.redb",
 				"Dependency/Microsoft/Dependency/Editor/src",
 			),

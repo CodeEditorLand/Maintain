@@ -413,6 +413,8 @@ pub(super) fn Write_Manifest_With(
 		Text.as_bytes(),
 	)?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&Package_Root.join(Manifest_File));
+
 	let Rows = match Known {
 		Some(Known) => {
 			crate::Build::Package::Checksum::Collect_Rows_Known(
@@ -431,6 +433,8 @@ pub(super) fn Write_Manifest_With(
 		&Package_Root.join(Sums_File),
 		Lines.as_bytes(),
 	)?;
+
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&Package_Root.join(Sums_File));
 
 	Ok(Outcome {
 		Manifest:Manifest.clone(),

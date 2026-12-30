@@ -224,8 +224,11 @@ pub fn Write_Ledger(Out:&Path, Projection:&Ledger) -> Result<(), String> {
 	Text.push('\n');
 
 	Hosted::File::WriteChangedBytes::Fn(Out, Text.as_bytes())
-		.map(|_| ())
-		.map_err(|Why| format!("write package ledger {}: {Why}", Out.display()))
+		.map_err(|Why| format!("write package ledger {}: {Why}", Out.display()))?;
+
+	let _ = Hosted::Scan::Cache::Invalidate_Any(Out);
+
+	Ok(())
 }
 
 fn Collect_Package_Roots(

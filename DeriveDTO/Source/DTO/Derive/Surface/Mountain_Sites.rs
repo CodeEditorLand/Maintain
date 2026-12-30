@@ -1,4 +1,4 @@
-//! # Derive::DTOcrate::Surface::Mountain_Sites: Read every `(Path, Struct)` serde derive site under Mountain's Source tree.
+//! # Derive::DTO::Derive::Surface::Mountain_Sites: Read every `(Path, Struct)` serde derive site under Mountain's Source tree.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTOcrate::Surface`; the parent module owns the shared
+//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared
 //!   contract.
 
 /// Read every `(Path, Struct)` serde derive site under Mountain's Source tree.

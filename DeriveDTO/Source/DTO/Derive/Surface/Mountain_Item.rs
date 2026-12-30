@@ -1,4 +1,4 @@
-//! # Derive::DTOcrate::Surface::Mountain_Item: Parse one mapped Mountain serde item.
+//! # Derive::DTO::Derive::Surface::Mountain_Item: Parse one mapped Mountain serde item.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTOcrate::Surface`; the parent module owns the shared
+//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared
 //!   contract.
 
 /// Parse one mapped Mountain serde item.

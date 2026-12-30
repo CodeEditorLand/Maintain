@@ -43,7 +43,7 @@ pub fn Fn(LandRoot:&Path, Resolved:&crate::Policy::Struct) -> Type<()> {
 	// order, which is the file a sequential pass would have named.
 	let Rows = ::Runtime::Pool::Ordered::Fn::Fn(
 		&Found,
-		|Each:&crate::Manifest::Struct| {
+		|Each:&::Manifest::Struct| {
 			crate::Inventory::Manifest::Support::Row::Identity::Fn(
 				Each,
 				Inherited.as_deref(),
@@ -74,4 +74,4 @@ use std::{fs, path::Path};
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use crate::Manifest::Kind;
+use ::Manifest::Kind;

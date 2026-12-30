@@ -295,7 +295,7 @@ fn Check_Element_Index(
 	for Name in crate::Template::Registry::Names {
 		let Expected = Canonical.get(*Name);
 
-		match Cards.iter().find(|(Card, _)| Card == Name) {
+		match Cards.iter().find(|(Card, _)| Card.as_str() == *Name) {
 			Some((_, Url)) => {
 				Out.Links += 1;
 

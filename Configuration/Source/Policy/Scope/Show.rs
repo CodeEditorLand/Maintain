@@ -59,4 +59,4 @@ use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use crate::Manifest::Kind;
+use ::Manifest::Kind;

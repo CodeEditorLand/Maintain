@@ -1,4 +1,4 @@
-//! # Derive::DTOcrate::Read::Expand_Flatten: Expand `#[serde(flatten)]` fields in every family struct.
+//! # Derive::DTO::Derive::Read::Expand_Flatten: Expand `#[serde(flatten)]` fields in every family struct.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTOcrate::Read`; the parent module owns the shared
+//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared
 //!   contract.
 
 /// Expand `#[serde(flatten)]` fields in every family struct.

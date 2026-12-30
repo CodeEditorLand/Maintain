@@ -6,7 +6,7 @@
 //!   defaults to the current directory; `Host`/`Port` override the values
 //!   parsed from `Arguments` (`--host`/`-H`/`--host=`,
 //!   `--port`/`-p`/`--port=`).
-//! - The static host owner is `crate::Serve`; this handler only forwards the
+//! - The static host owner is `::Serve`; this handler only forwards the
 //!   parsed verb arguments.
 //!
 //! ## Limits
@@ -24,7 +24,7 @@ pub fn Fn(
 
 	Arguments:Vec<String>,
 ) -> Type<()> {
-	crate::Serve::Command::Fn(Root, Host, Port, Arguments)
+	::Serve::Command::Fn(Root, Host, Port, Arguments)
 }
 
 use ::Generator::Runtime::Error::Result::Type;

@@ -22,7 +22,7 @@ pub fn Fn(Why:String, Store:Option<String>) -> Type<()> {
 			.to_string()
 	});
 
-	match crate::Mine::Triage::Fn(std::path::Path::new(&Store), &Why) {
+	match ::Mine::Triage::Fn(std::path::Path::new(&Store), &Why) {
 		Ok(Text) => {
 			println!("{Text}");
 

@@ -140,7 +140,7 @@ pub fn Fn(
 
 	Outcomes.extend(crate::Gate::Shell::Fn(&LandRoot));
 
-	match crate::Boundary::Check::Fn(&LandRoot) {
+	match ::Boundary::Check::Fn(&LandRoot) {
 		Ok(Detail) => {
 			Outcomes.push(crate::Gate::Outcome::Struct {
 				Detail,
@@ -158,7 +158,7 @@ pub fn Fn(
 		},
 	}
 
-	match crate::Boundary::Check::Check_Elements::Fn(&LandRoot) {
+	match ::Boundary::Check::Check_Elements::Fn(&LandRoot) {
 		Ok(Detail) => {
 			Outcomes.push(crate::Gate::Outcome::Struct {
 				Detail,

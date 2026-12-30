@@ -2,8 +2,8 @@
 
 /// Every Cargo manifest that owns a workspace, in discovery order.
 pub(crate) fn Fn(
-	Targets:&[crate::Manifest::Struct],
-) -> Vec<&crate::Manifest::Struct> {
+	Targets:&[::Manifest::Struct],
+) -> Vec<&::Manifest::Struct> {
 	crate::Update::Planning::Plan::Run::Build::Util::Of::Fn(
 		Targets,
 		Kind::Enum::Cargo,

@@ -7511,8 +7511,8 @@ fn bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings() {
 
 	Write_Fixture(
 		&Fixture,
-		"Element/Sample/Source/Generated/Generated.rs",
-		"pub fn Fn() -> std::collections::BTreeMap<String, String> { std::collections::BTreeMap::new() }\n",
+		"Element/Sample/Configuration/Generated/Stale.rs",
+		"pub fn Fn() -> std::collections::BTreeMap<String, String> { Default::default() }\n",
 	);
 
 	let Validate_Options = Options::Struct {
@@ -7529,7 +7529,7 @@ fn bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings() {
 		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
 		.collect();
 
-	assert_eq!(Errors.len(), 6, "{Errors:?}");
+	assert_eq!(Errors.len(), 7, "{Errors:?}");
 
 	assert!(
 		Errors.iter().any(|Each| Each.contains("Element/Sample/Source/Bad.rs")
@@ -7559,9 +7559,16 @@ fn bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings() {
 	);
 
 	assert!(
+		Errors.iter().any(|Each| Each.contains("Element/Sample/Configuration/Generated/Stale.rs")
+			&& Each.contains("no-generated-std-map")
+			&& Each.contains("BTreeMap")
+			&& Each.contains("BBTreeMap")),
+		"{Errors:?}"
+	);
+
+	assert!(
 		!Errors.iter().any(|Each| Each.contains("Policy/Registry.rs")
-			|| Each.contains("Good.rs")
-			|| Each.contains("Generated.rs")),
+			|| Each.contains("Good.rs")),
 		"{Errors:?}"
 	);
 
@@ -7600,6 +7607,15 @@ fn bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings() {
 		Clean_Outcome.Results
 	);
 
+	assert!(
+		Clean_Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check == "no-generated-std-map"
+		}),
+		"{:?}",
+		Clean_Outcome.Results
+	);
+
 	let _ = std::fs::remove_dir_all(&Fixture);
 
 	let _ = std::fs::remove_dir_all(&Clean);
@@ -7622,6 +7638,60 @@ fn bbtree_adoption_template_scan_flags_std_map_injection() {
 	assert!(!Hits.iter().any(|Each| Each.Name == "HashMap"), "{Hits:?}");
 
 	assert!(!Hits.iter().any(|Each| Each.Name == "BBTreeMap"), "{Hits:?}");
+}
+
+#[test]
+fn bbtree_adoption_generated_artifact_scan_flags_std_maps() {
+	use Check::BBTree_Adoption::Run;
+
+	let Fixture = Scratch("bbtree-adoption-generated");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Configuration/Generated/Stale.rs",
+		"pub fn Fn() -> std::collections::BTreeMap<String, String> { Default::default() }\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Configuration/Generated/Fresh.rs",
+		"pub fn Fn() -> bbtree::unsync::BBTreeMap<String, String> { bbtree::unsync::BBTreeMap::new() }\n",
+	);
+
+	let Outcome = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	});
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert_eq!(Errors.len(), 1, "{Errors:?}");
+
+	assert!(
+		Errors[0].contains("no-generated-std-map")
+			&& Errors[0].contains("Stale.rs")
+			&& Errors[0].contains("BTreeMap")
+			&& Errors[0].contains("BBTreeMap"),
+		"{Errors:?}"
+	);
+
+	assert!(!Errors[0].contains("Fresh.rs"), "{Errors:?}");
+
+	assert!(
+		Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check == "no-std-map-collection"
+		}),
+		"{:?}",
+		Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
 }
 
 #[test]
@@ -8238,6 +8308,8 @@ fn impact_closure_counts_project_into_performance_selection_and_budgets() {
 	}));
 
 	for (ID, Expected) in [
+		("selection.impact-total", Impact.Total),
+		("selection.impact-owners", Closure.Owners.len()),
 		("selection.impact-fact-families", Closure.Fact_Families.len()),
 		("selection.impact-producers", Closure.Producers.len()),
 		("selection.impact-artifacts", Closure.Artifacts.len()),

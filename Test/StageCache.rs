@@ -741,7 +741,7 @@ const StateAuthority_Section:&str =
 	"Target/Knowledge.redb#DerivedStateAuthority";
 
 fn Prepare_StateAuthority_Root(Root:&Path, Record_Marker:bool) -> Identity {
-	for &Relative in LibraryMaintain::StateAuthority::Inputs {
+	for &Relative in ::StateAuthority::Inputs {
 		Scratch::Write::Fn(Root, Relative, "// fixture input\n");
 	}
 
@@ -764,8 +764,8 @@ fn Prepare_StateAuthority_Root(Root:&Path, Record_Marker:bool) -> Identity {
 	.expect("seed StateAuthority rows");
 
 	let Key = Hosted::Derivation::Machine::New()
-		.Key_Of::<LibraryMaintain::StateAuthority::Domain>(
-			&LibraryMaintain::StateAuthority::Input::New(Root),
+		.Key_Of::<::StateAuthority::Domain>(
+			&::StateAuthority::Input::New(Root),
 		)
 		.expect("state authority input key");
 
@@ -774,9 +774,9 @@ fn Prepare_StateAuthority_Root(Root:&Path, Record_Marker:bool) -> Identity {
 		"publish",
 		&format!(
 			"{}@{}@{}",
-			LibraryMaintain::StateAuthority::Domain_ID,
-			LibraryMaintain::StateAuthority::Version,
-			LibraryMaintain::StateAuthority::Generator
+			::StateAuthority::Domain_ID,
+			::StateAuthority::Version,
+			::StateAuthority::Generator
 		),
 	)
 	.With_Input(&Key.0)
@@ -875,7 +875,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	Capture::Clear::Fn();
 
 	assert_eq!(
-		LibraryMaintain::StateAuthority::Publish(Root).expect("hit publish"),
+		::StateAuthority::Publish(Root).expect("hit publish"),
 		0
 	);
 
@@ -920,8 +920,8 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	);
 
 	let Changed_Key = Hosted::Derivation::Machine::New()
-		.Key_Of::<LibraryMaintain::StateAuthority::Domain>(
-			&LibraryMaintain::StateAuthority::Input::New(Root),
+		.Key_Of::<::StateAuthority::Domain>(
+			&::StateAuthority::Input::New(Root),
 		)
 		.expect("changed state authority key");
 
@@ -992,7 +992,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	Capture::Clear::Fn();
 
 	let Disabled_Outcome =
-		LibraryMaintain::StateAuthority::Publish(&Disabled.Root);
+		::StateAuthority::Publish(&Disabled.Root);
 
 	let Disabled_Record = Capture::Last::Fn("Maintain.StateAuthority");
 

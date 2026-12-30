@@ -138,6 +138,8 @@ pub(crate) fn Restore(
 
 		Hosted::File::WriteAtomicBytes::Fn(&Manifest_At, &Bytes).ok()?;
 
+		let _ = Hosted::Scan::Cache::Invalidate_Any(&Manifest_At);
+
 		Restored += 1;
 	}
 
@@ -162,6 +164,8 @@ pub(crate) fn Restore(
 		}
 
 		Hosted::File::WriteAtomicBytes::Fn(&At, &Bytes).ok()?;
+
+		let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
 
 		Restored += 1;
 	}

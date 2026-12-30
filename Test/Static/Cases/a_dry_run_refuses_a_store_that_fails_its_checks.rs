@@ -10,7 +10,7 @@ fn Fn() {
 
 	Seed(&Store);
 
-	let Err(Why) = LibraryMaintain::Mine::Round::Fn(&Store, None, true) else {
+	let Err(Why) = ::Mine::Round::Fn(&Store, None, true) else {
 		panic!("the round must be refused on an unseeded store");
 	};
 

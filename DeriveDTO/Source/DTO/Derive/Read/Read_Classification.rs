@@ -1,4 +1,4 @@
-//! # Derive::DTOcrate::Read::Read_Classification: Read the Mountain classification manifest.
+//! # Derive::DTO::Derive::Read::Read_Classification: Read the Mountain classification manifest.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTOcrate::Read`; the parent module owns the shared
+//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared
 //!   contract.
 
 /// Read the Mountain classification manifest.

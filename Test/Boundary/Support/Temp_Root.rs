@@ -7,4 +7,4 @@ pub(crate) fn Fn(Tag:&str) -> PathBuf {
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::Boundary;
+use ::Boundary;

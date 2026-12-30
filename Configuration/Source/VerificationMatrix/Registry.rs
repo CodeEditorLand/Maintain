@@ -1762,7 +1762,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Bug_Class_Rule,
 
-			Statement:"First-party stateful and derived collections use bbtree BBTreeMap/BBTreeSet; std BTreeMap/BTreeSet/HashMap/HashSet are rejected with documented exceptions only, and generated-code templates must emit bbtree maps.",
+			Statement:"First-party stateful and derived collections use bbtree BBTreeMap/BBTreeSet; std BTreeMap/BTreeSet/HashMap/HashSet are rejected with documented exceptions only, and generated-code templates and generated Rust outputs must emit bbtree maps.",
 
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/BBTree_Adoption.rs",
 
@@ -1780,6 +1780,10 @@ pub fn Rows() -> &'static [Row] {
 				Test(
 					VALIDATE_TESTS,
 					"bbtree_adoption_template_scan_flags_std_map_injection",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"bbtree_adoption_generated_artifact_scan_flags_std_maps",
 				),
 				Test(
 					VALIDATE_TESTS,

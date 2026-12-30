@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::{Check, Evaluate, Run};
+use super::{Check, Evaluate, Expected_Input_Digest, Run, Verify_Path};
 
 const FIXTURE:&str = "# Coverage\n\n## Legend\n\n| Status | Meaning |\n| --- | --- |\n| Working | works |\n| Partial | partial |\n| Working (limits) | limits |\n| Working (always undefined) | folded |\n\n## 1. Operations\n\n### Alpha\u{2001}Group\n\n| Operation | Primary | Status |\n| --- | --- | --- |\n| `a.one` | x | Working |\n| `a.two` | x | Working (limits) |\n\n### Beta\n\n| Operation | Primary | Status |\n| --- | --- | --- |\n| `b.one` | x | Partial |\n\n## Coverage summary\n\nSummary: 3 operations.\n\n| Status | Operations |\n| --- | --- |\n| Working | 1 |\n| Partial | 1 |\n| Working (limits) | 1 |\n\n| Namespace group | Operations | Working | Working (limits) | Partial |\n| --- | --- | --- | --- | --- |\n| Alpha | 2 | 1 | 1 | 0 |\n| Beta | 1 | 0 | 0 | 1 |\n";
 
@@ -149,6 +149,8 @@ fn FixCacheSkipsUnchangedAndRepairsChangedDerivedTables() {
 
 	assert_eq!(Warm.Groups.len(), 2, "namespace groups are preserved");
 
+	assert_eq!(Verify_Path(&Path).expect("verified path"), (3, 2));
+
 	let Tampered = Fixed.replacen(
 		"| Alpha | 2 | 2 | 0 | 0 |",
 		"| Alpha | 2 | 1 | 1 | 0 |",
@@ -158,6 +160,8 @@ fn FixCacheSkipsUnchangedAndRepairsChangedDerivedTables() {
 	assert_ne!(Tampered, Fixed);
 
 	std::fs::write(&Path, &Tampered).expect("write tampered derived table");
+
+	assert!(Verify_Path(&Path).is_err(), "drifted counts are refused");
 
 	assert_eq!(Run(&Directory, Some(Path.clone()), true), 0);
 
@@ -218,6 +222,11 @@ fn FixCacheSkipsUnchangedAndRepairsChangedDerivedTables() {
 		let After = Input(&Directory);
 
 		assert_ne!(After, Before, "metadata change invalidates the Fix cache");
+
+		assert_eq!(
+			After,
+			Expected_Input_Digest(&Directory, &Path).expect("expected digest")
+		);
 
 		assert!(
 			Hosted::Stage::Cache::Manager_Of(&Directory)

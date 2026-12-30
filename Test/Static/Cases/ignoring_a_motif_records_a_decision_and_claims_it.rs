@@ -10,7 +10,7 @@ fn Fn() {
 
 	Seed(&Store);
 
-	let Text = LibraryMaintain::Mine::Ignore::Fn(
+	let Text = ::Mine::Ignore::Fn(
 		&Store,
 		"registerFoo",
 		"not a fact kind",
@@ -42,7 +42,7 @@ fn Fn() {
 	);
 
 	assert!(
-		LibraryMaintain::Mine::Ignore::Fn(&Store, "absentMotif", "why")
+		::Mine::Ignore::Fn(&Store, "absentMotif", "why")
 			.is_err(),
 		"an absent motif is refused"
 	);

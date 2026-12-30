@@ -11,7 +11,7 @@
 
 /// The row one manifest contributes to the inventory.
 pub fn Fn(
-	Target:&crate::Manifest::Struct,
+	Target:&::Manifest::Struct,
 
 	Inherited:Option<&str>,
 ) -> Type<crate::Inventory::Row::Struct> {
@@ -65,4 +65,4 @@ use std::{fs, path::Path};
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use crate::Manifest::Kind;
+use ::Manifest::Kind;

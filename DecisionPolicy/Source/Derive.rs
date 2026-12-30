@@ -206,7 +206,7 @@ impl DerivationDomain for Domain {
 			Part::Text(Self::ID),
 			Part::Text(Self::VERSION),
 			Part::Bare(Input.Root.join(
-				"Element/Maintain/Configuration/Source/DecisionPolicy/Policy.rs",
+				"Element/Maintain/DecisionPolicy/Source/Policy.rs",
 			)),
 			Part::Bare(
 				Input.Root.join("Substrate/Hosted/Source/Backoff/Policy.rs"),

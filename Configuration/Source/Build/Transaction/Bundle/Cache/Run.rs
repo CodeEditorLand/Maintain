@@ -63,17 +63,18 @@ impl Context {
 
 			Workspace,
 
-			Temp_Grace:Hosted::Environment::Read::String(
-				"LAND_REACTOR_BUNDLE_CACHE_TEMP_GRACE_SECS",
+			Temp_Grace:Hosted::Cache::Layout::Knob(
+				Hosted::Cache::Layout::Kind::Bundle,
+				"TEMP_GRACE_SECS",
 			)
-			.and_then(|Value| Value.trim().parse::<u64>().ok())
 			.map(Duration::from_secs)
 			.unwrap_or_else(|| Duration::from_secs(DEFAULT_TEMP_GRACE_SECS)),
 
-			Max_Records:Hosted::Environment::Read::String(
-				"LAND_REACTOR_BUNDLE_CACHE_MAX_RECORDS",
+			Max_Records:Hosted::Cache::Layout::Knob(
+				Hosted::Cache::Layout::Kind::Bundle,
+				"MAX_RECORDS",
 			)
-			.and_then(|Value| Value.trim().parse::<usize>().ok())
+			.map(|Value| Value as usize)
 			.unwrap_or(DEFAULT_MAX_RECORDS),
 
 			Counters:Global_Counters(),

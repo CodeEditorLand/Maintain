@@ -25,6 +25,10 @@
 //!   the Registry metadata source changes the semantic index input digest and
 //!   invalidates the cache while the rendered bytes and reference links stay
 //!   current.
+//! - `DocsVerificationChecksLinksCountsAndStaleCacheMarkers`: authored Element
+//!   README/GitHub docs links and counts are verified against canonical
+//!   metadata; a wrong count, wrong reference link, missing index card or
+//!   stale Template index cache marker fails the read-only verification.
 //! - `MUST` use temporary directories only; no test writes the repository
 //!   index, the folded projections or runs a build.
 //!
@@ -319,6 +323,166 @@ fn MetadataChangeInvalidatesTemplateIndexCacheAndLinksStayCurrent() {
 
 	assert_ne!(Input(&Manager), After);
 }
+#[test]
+fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
+	let Scratch = Scratch("docs-verify");
+
+	let Root = &Scratch.Root;
+
+	let Names = crate::Template::Registry::Names;
+
+	let Repo = "https://GitHub.Com/CodeEditorLand";
+
+	let mut Elements:Vec<String> =
+		Names.iter().map(|Name| (*Name).to_string()).collect();
+
+	Elements.push(String::from("Water"));
+
+	Elements.sort();
+
+	for Name in &Elements {
+		let Dir = Root.join("Element").join(Name);
+
+		std::fs::create_dir_all(&Dir).expect("element directory");
+
+		std::fs::write(
+			Dir.join("README.md"),
+			format!(
+				"# {Name}\n\n[Land]: {Repo}/Land\n[{Name}]: {Repo}/{Name}\n"
+			),
+		)
+		.expect("element readme");
+	}
+
+	let mut Index = String::from("## Element\n\n## Reference Links\n\n");
+
+	for Name in &Elements {
+		Index.push_str(&format!("[{Name}]: {Repo}/{Name}\n"));
+	}
+
+	Index.push_str(&format!(
+		"[Land]: {Repo}/Land\n[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor\n\n"
+	));
+
+	for Name in Names {
+		Index.push_str(&format!("| [**{Name}**]({Repo}/{Name}) |\n"));
+	}
+
+	let Index_Path = Root.join("Element/README.md");
+
+	std::fs::write(&Index_Path, &Index).expect("element index");
+
+	let GitHub = Root.join("Documentation/GitHub");
+
+	std::fs::create_dir_all(&GitHub).expect("github docs");
+
+	let Count = Elements.len();
+
+	let GitHub_Readme = GitHub.join("README.md");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("github readme");
+
+	let Matrix = "# Coverage\n\n## Legend\n\n| Status | Meaning |\n| --- | --- |\n| Working | works |\n\n## 1. Operations\n\n### Alpha\n\n| Operation | Primary | Status |\n| --- | --- | --- |\n| `a.one` | x | Working |\n\n## Coverage summary\n\nSummary: 1 operations.\n\n| Status | Operations |\n| --- | --- |\n| Working | 1 |\n\n| Namespace group | Operations | Working | Working (limits) | Partial |\n| --- | --- | --- | --- | --- |\n| Alpha | 1 | 1 | 0 | 0 |\n";
+
+	std::fs::write(
+		GitHub.join("VSCode-API-Coverage-Matrix.md"),
+		Matrix,
+	)
+	.expect("coverage matrix");
+
+	crate::Template::Docs::Verify::Fn(Root).expect("valid docs fixture");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n",
+			Count - 1
+		),
+	)
+	.expect("wrong count");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("count mismatch");
+
+	assert!(Error.contains("count"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme");
+
+	let Air_Readme = Root.join("Element/Air/README.md");
+
+	std::fs::write(&Air_Readme, "# Air\n\n[Land]: https://wrong.example/Land\n[Air]: https://wrong.example/Air\n")
+		.expect("wrong element link");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("link mismatch");
+
+	assert!(Error.contains("reference link"), "{Error}");
+
+	std::fs::write(
+		&Air_Readme,
+		format!("# Air\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"),
+	)
+	.expect("restore element readme");
+
+	let Broken_Index = Index.replacen(
+		&format!("| [**Air**]({Repo}/Air) |\n"),
+		"",
+		1,
+	);
+
+	std::fs::write(&Index_Path, &Broken_Index).expect("broken index");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("card mismatch");
+
+	assert!(Error.contains("card"), "{Error}");
+
+	std::fs::write(&Index_Path, &Index).expect("restore index");
+
+	if Hosted::Cache::Enabled::Fn() {
+		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+		let Digest = Hosted::Digest::File::Fn(&Index_Path).expect("index digest");
+
+		let Identity = crate::Template::Stage::Identity(
+			"index",
+			&crate::Template::Stage::Input("index", "Element/README.md", "bogus"),
+		);
+
+		let Outputs = vec![Hosted::Stage::Cache::Output {
+			At:String::from("Element/README.md"),
+
+			Digest,
+		}];
+
+		let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+
+		let Marker = Hosted::Stage::Cache::Marker::New(
+			"Maintain.Template",
+			&Identity,
+			&Output_Digest,
+			Outputs,
+		);
+
+		Manager
+			.Write(&Identity.Key().expect("cache key"), &Marker)
+			.expect("write stale marker");
+
+		let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("stale cache");
+
+		assert!(Error.contains("stale"), "{Error}");
+	}
+}
+
 fn Scratch(Label:&str) -> TestSupport::Scratch::Temp::Guard {
 	static NEXT:AtomicUsize = AtomicUsize::new(0);
 

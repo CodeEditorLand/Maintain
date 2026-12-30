@@ -11,10 +11,10 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Bring up, tear down or inspect the development container stacks.
-pub fn Fn(Operation:crate::Container::Verb::Enum) -> Type<()> {
+pub fn Fn(Operation:::Container::Verb::Enum) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	crate::Container::Run::Fn(&LandRoot, Operation)
+	::Container::Run::Fn(&LandRoot, Operation)
 }
 
 use ::Generator::Runtime::Error::Result::Type;

@@ -396,6 +396,8 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 		return 1;
 	}
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
+
 	if let Some(Identity) = &Cache {
 		Record_Fix(&Manager, Root, Identity, &At, &Path);
 	}

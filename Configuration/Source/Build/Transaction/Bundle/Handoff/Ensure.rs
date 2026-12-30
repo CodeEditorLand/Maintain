@@ -84,6 +84,8 @@ pub fn Fn(
 		))
 	})?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&Request_Path);
+
 	let Program = match Rest.trim().is_empty() {
 		true => {
 			Constructive::Requirement::Binary::Fn("Rest", LandRoot, Release)

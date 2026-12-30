@@ -26,4 +26,4 @@ pub fn Fn(Rel:&str) -> Option<Kind::Enum> {
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use crate::Manifest::{Kind, Struct};
+use ::Manifest::{Kind, Struct};

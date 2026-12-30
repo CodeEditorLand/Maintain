@@ -115,4 +115,4 @@ use Tabular::Storage::Table::{
 };
 use ::Knowledge::{Database, Record};
 
-use crate::Resolve;
+use ::Resolve;

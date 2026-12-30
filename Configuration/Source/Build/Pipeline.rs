@@ -274,7 +274,7 @@ impl Stage {
 			},
 
 			Self::StateAuthorityPublish => {
-				"Element/Maintain/Configuration/Source/StateAuthority.rs"
+				"Element/Maintain/StateAuthority/Source/Library.rs"
 			},
 
 			Self::Provenance => {
@@ -556,7 +556,7 @@ impl Stage {
 
 			Self::StateAuthorityPublish => {
 				&[
-					"Element/Maintain/Configuration/Source/StateAuthority.rs",
+					"Element/Maintain/StateAuthority/Source/Library.rs",
 					"Element/Maintain/Configuration/Codegen/SkyBridgeAdaptersPolicy.json",
 					"Element/Sky/Source/Function/Sky/Bridge/**",
 					"Element/Wind/Source/IPC/SkyEvent.ts",
@@ -691,7 +691,7 @@ impl Stage {
 			},
 
 			Self::StateAuthorityPublish => {
-				&["Element/Maintain/Configuration/Source/StateAuthority.rs"]
+				&["Element/Maintain/StateAuthority/Source/Library.rs"]
 			},
 
 			Self::Provenance => {
@@ -1695,8 +1695,8 @@ fn Derivations_Inputs_Digest(Root:&Path) -> String {
 
 fn StateAuthority_Inputs_Digest(Root:&Path) -> Option<String> {
 	let Key = Hosted::Derivation::Machine::New()
-		.Key_Of::<crate::StateAuthority::Domain>(
-			&crate::StateAuthority::Input::New(Root),
+		.Key_Of::<::StateAuthority::Domain>(
+			&::StateAuthority::Input::New(Root),
 		)
 		.ok()?;
 
@@ -1705,7 +1705,7 @@ fn StateAuthority_Inputs_Digest(Root:&Path) -> Option<String> {
 		"Maintain.StateAuthority",
 		&[
 			"Target/Knowledge.redb#DerivedStateAuthority",
-			crate::StateAuthority::TS_Artifact,
+			::StateAuthority::TS_Artifact,
 		],
 	);
 
@@ -1938,7 +1938,7 @@ fn Execute_Stage(
 		},
 
 		Stage::StateAuthorityPublish => {
-			let Changed = crate::StateAuthority::Publish(Root)
+			let Changed = ::StateAuthority::Publish(Root)
 				.map_err(|Why| format!("Maintain.StateAuthority: {Why}"))?;
 
 			Ok(Stage_Result::New(Changed > 0, "state authority published"))

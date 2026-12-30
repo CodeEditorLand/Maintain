@@ -67,7 +67,7 @@ pub fn Fn(
 
 	Resolved:&crate::Policy::Struct,
 
-	Targets:&[crate::Manifest::Struct],
+	Targets:&[::Manifest::Struct],
 
 	Ecosystem:Option<Kind::Enum>,
 

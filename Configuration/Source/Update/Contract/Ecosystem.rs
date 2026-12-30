@@ -46,16 +46,16 @@ pub mod Keep {
 		}
 	}
 
-	use crate::Manifest::Kind;
+	use ::Manifest::Kind;
 }
 
 /// The manifests one scope covers, in discovery order.
 pub fn Fn(
-	Targets:&[crate::Manifest::Struct],
+	Targets:&[::Manifest::Struct],
 
 	Scope:Option<Kind::Enum>,
-) -> Vec<crate::Manifest::Struct> {
-	let mut Out:Vec<crate::Manifest::Struct> = Vec::new();
+) -> Vec<::Manifest::Struct> {
+	let mut Out:Vec<::Manifest::Struct> = Vec::new();
 
 	for Target in Targets {
 		if Keep::Fn(Target.Kind, Scope) {
@@ -66,4 +66,4 @@ pub fn Fn(
 	Out
 }
 
-use crate::Manifest::Kind;
+use ::Manifest::Kind;

@@ -132,6 +132,8 @@ pub(in crate::CLI::Eliminate::Process) fn Fn(
 		false => {
 			Hosted::File::WriteChanged::Fn(FilePath, &Rewritten)
 				.map_err(std::io::Error::other)?;
+
+			let _ = Hosted::Scan::Cache::Invalidate_Any(FilePath);
 		},
 	}
 

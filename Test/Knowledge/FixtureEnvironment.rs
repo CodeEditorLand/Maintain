@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - The checks live in `LibraryMaintain::Fixture::Environment` (also run by
+//! - The checks live in `::Fixture::Environment` (also run by
 //!   `Maintain Gate` as `FixtureEnvironment`); this target calls them one by
 //!   one so a failure names the check.
 //! - `Baseline`: fixture render twice is byte-identical and every ingested

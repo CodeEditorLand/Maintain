@@ -21,7 +21,7 @@ pub fn Fn(Motif:String, Why:String, Store:Option<String>) -> Type<()> {
 			.to_string()
 	});
 
-	match crate::Mine::Ignore::Fn(std::path::Path::new(&Store), &Motif, &Why) {
+	match ::Mine::Ignore::Fn(std::path::Path::new(&Store), &Motif, &Why) {
 		Ok(Text) => {
 			println!("{Text}");
 

@@ -1,4 +1,4 @@
-//! # Derive::Diff::Extractcrate::Fn: Read every selectable realization in one module.
+//! # Derive::Diff::Extract::Derive::Fn: Read every selectable realization in one module.
 //!
 //! ## Contract
 //!

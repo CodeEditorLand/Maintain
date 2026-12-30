@@ -27,7 +27,7 @@ pub fn Fn(
 	})?;
 
 	if Check {
-		let Plan = crate::Plan::Check::Fn(std::path::Path::new(&Out)).map_err(
+		let Plan = ::Plan::Check::Fn(std::path::Path::new(&Out)).map_err(
 			|Each| {
 				::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
 			},
@@ -50,14 +50,14 @@ pub fn Fn(
 		))
 	})?;
 
-	let Queue = crate::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(
+	let Queue = ::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(
 		|Each| ::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}")),
 	)?;
 
 	let Bytes =
 		std::fs::read(&Facts).map_err(::Generator::Runtime::Error::Enum::IO)?;
 
-	let Inputs = vec![crate::Plan::Input::Struct {
+	let Inputs = vec![::Plan::Input::Struct {
 		ID:Facts.clone(),
 
 		Digest:Identity::Digest::Type::Fn(&Bytes).Text().to_string(),
@@ -66,7 +66,7 @@ pub fn Fn(
 	let Selection = Queue
 		.iter()
 		.map(|Each| {
-			crate::Plan::Selection::Struct {
+			::Plan::Selection::Struct {
 				Digest:String::new(),
 
 				// Nothing is expected of a subject until it is observed
@@ -76,7 +76,7 @@ pub fn Fn(
 		})
 		.collect();
 
-	let Plan = crate::Plan::Write::Fn(
+	let Plan = ::Plan::Write::Fn(
 		std::path::Path::new(&Out),
 		&Variant,
 		Inputs,

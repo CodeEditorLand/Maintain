@@ -753,9 +753,9 @@ fn Behaviors() -> Vec<Behavior> {
 		Behavior {
 			ID:"Maintain.DecisionPolicy",
 
-			Domain_ID:|| crate::DecisionPolicy::Derive::Domain::ID,
+			Domain_ID:|| ::DecisionPolicy::Derive::Domain::ID,
 
-			Version:|| crate::DecisionPolicy::Derive::Domain::VERSION,
+			Version:|| ::DecisionPolicy::Derive::Domain::VERSION,
 
 			Run:Run_DecisionPolicy,
 
@@ -766,18 +766,18 @@ fn Behaviors() -> Vec<Behavior> {
 			// the memoized typed output instead of deriving a second time.
 			Emit:|Machine, Root| {
 				let Emitted =
-					Emit_Domain::<crate::DecisionPolicy::Derive::Domain>(
+					Emit_Domain::<::DecisionPolicy::Derive::Domain>(
 						Root,
 						Machine,
-						&crate::DecisionPolicy::Derive::Input::New(Root),
+						&::DecisionPolicy::Derive::Input::New(Root),
 					)?;
 
 				let Outcome = Machine
-					.Derive::<crate::DecisionPolicy::Derive::Domain>(
-						&crate::DecisionPolicy::Derive::Input::New(Root),
+					.Derive::<::DecisionPolicy::Derive::Domain>(
+						&::DecisionPolicy::Derive::Input::New(Root),
 					)?;
 
-				crate::DecisionPolicy::Rows::Publish_To(
+				::DecisionPolicy::Rows::Publish_To(
 					&Root
 						.join(Common::Profile::Layout::Build::StoreFile::Const),
 					&Outcome.Value,
@@ -788,19 +788,19 @@ fn Behaviors() -> Vec<Behavior> {
 			},
 
 			Check:|Machine, Root| {
-				Check_Domain::<crate::DecisionPolicy::Derive::Domain>(
+				Check_Domain::<::DecisionPolicy::Derive::Domain>(
 					Root,
 					Machine,
-					&crate::DecisionPolicy::Derive::Input::New(Root),
+					&::DecisionPolicy::Derive::Input::New(Root),
 				)
 			},
 		},
 		Behavior {
 			ID:"Maintain.StateAuthority",
 
-			Domain_ID:|| crate::StateAuthority::Domain::ID,
+			Domain_ID:|| ::StateAuthority::Domain::ID,
 
-			Version:|| crate::StateAuthority::Domain::VERSION,
+			Version:|| ::StateAuthority::Domain::VERSION,
 
 			Run:Run_StateAuthority,
 
@@ -810,17 +810,17 @@ fn Behaviors() -> Vec<Behavior> {
 			// `Publish_To` takes the memoized typed output instead of deriving
 			// a second time.
 			Emit:|Machine, Root| {
-				let Emitted = Emit_Domain::<crate::StateAuthority::Domain>(
+				let Emitted = Emit_Domain::<::StateAuthority::Domain>(
 					Root,
 					Machine,
-					&crate::StateAuthority::Input::New(Root),
+					&::StateAuthority::Input::New(Root),
 				)?;
 
-				let Outcome = Machine.Derive::<crate::StateAuthority::Domain>(
-					&crate::StateAuthority::Input::New(Root),
+				let Outcome = Machine.Derive::<::StateAuthority::Domain>(
+					&::StateAuthority::Input::New(Root),
 				)?;
 
-				crate::StateAuthority::Publish_To(
+				::StateAuthority::Publish_To(
 					&Root
 						.join(Common::Profile::Layout::Build::StoreFile::Const),
 					&Outcome.Value,
@@ -831,10 +831,10 @@ fn Behaviors() -> Vec<Behavior> {
 			},
 
 			Check:|Machine, Root| {
-				Check_Domain::<crate::StateAuthority::Domain>(
+				Check_Domain::<::StateAuthority::Domain>(
 					Root,
 					Machine,
-					&crate::StateAuthority::Input::New(Root),
+					&::StateAuthority::Input::New(Root),
 				)
 			},
 		},
@@ -1116,8 +1116,8 @@ fn Run_DecisionPolicy(
 
 	Root:&Path,
 ) -> Result<Certificate, Error> {
-	let Outcome = Machine.Derive::<crate::DecisionPolicy::Derive::Domain>(
-		&crate::DecisionPolicy::Derive::Input::New(Root),
+	let Outcome = Machine.Derive::<::DecisionPolicy::Derive::Domain>(
+		&::DecisionPolicy::Derive::Input::New(Root),
 	)?;
 
 	Ok(Outcome.Certificate)
@@ -1128,8 +1128,8 @@ fn Run_StateAuthority(
 
 	Root:&Path,
 ) -> Result<Certificate, Error> {
-	let Outcome = Machine.Derive::<crate::StateAuthority::Domain>(
-		&crate::StateAuthority::Input::New(Root),
+	let Outcome = Machine.Derive::<::StateAuthority::Domain>(
+		&::StateAuthority::Input::New(Root),
 	)?;
 
 	Ok(Outcome.Certificate)

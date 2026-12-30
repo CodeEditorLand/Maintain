@@ -672,7 +672,7 @@ test("browser host smoke pins the worker closure and rewrite checks", () => {
 		);
 	}
 	const Serve = Read(
-		"Element/Maintain/Configuration/Source/Serve/MapPath.rs",
+		"Element/Maintain/Serve/Source/MapPath.rs",
 	);
 	assert.match(
 		Serve,

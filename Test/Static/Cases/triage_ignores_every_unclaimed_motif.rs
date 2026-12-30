@@ -11,7 +11,7 @@ fn Fn() {
 	Seed(&Store);
 
 	let Text =
-		LibraryMaintain::Mine::Triage::Fn(&Store, "below declaration frontier")
+		::Mine::Triage::Fn(&Store, "below declaration frontier")
 			.expect("triage");
 
 	assert!(Text.contains("triage\tignored=1"), "{Text}");
@@ -34,7 +34,7 @@ fn Fn() {
 
 	assert_eq!(Row.Why, "below declaration frontier");
 
-	let Again = LibraryMaintain::Mine::Triage::Fn(&Store, "again")
+	let Again = ::Mine::Triage::Fn(&Store, "again")
 		.expect("second triage");
 
 	assert!(Again.contains("triage\tignored=0"), "{Again}");

@@ -2,7 +2,7 @@
  * # Maintain/Test/BrowserHost.test.mjs: end-to-end parity smoke for `Maintain Serve`
  *
  * The static browser host moved to the Rust `Maintain Serve` verb
- * (`Element/Maintain/Configuration/Source/Serve/**`). The path/MIME/HTTP parity
+ * (`Element/Maintain/Serve/Source/**`). The path/MIME/HTTP parity
  * cases live as Rust unit tests in `Serve/Tests.rs`; this file keeps the
  * package-entry smoke: it launches the built Maintain binary with the same
  * arguments the packaged `serve.js` launcher passes and exercises GET, HEAD,

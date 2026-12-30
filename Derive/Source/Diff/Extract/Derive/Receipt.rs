@@ -1,4 +1,4 @@
-//! # Derive::Diff::Extractcrate::Receipt: Count what one pass saw and what it could read.
+//! # Derive::Diff::Extract::Derive::Receipt: Count what one pass saw and what it could read.
 //!
 //! ## Contract
 //!

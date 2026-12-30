@@ -43,7 +43,7 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 
 	let Mined = M!(Store::Knowledge::Mined::Read(Path) |> Default);
 
-	let mut Open = crate::Mine::Unclaimed::Fn(&Mined);
+	let mut Open = ::Mine::Unclaimed::Fn(&Mined);
 
 	Open.truncate(10);
 

@@ -17,7 +17,7 @@ pub fn Fn(
 
 	Mode:Option<crate::Policy::Mode::Enum>,
 
-	Ecosystem:Option<crate::Manifest::Kind::Enum>,
+	Ecosystem:Option<::Manifest::Kind::Enum>,
 
 	DryRun:bool,
 

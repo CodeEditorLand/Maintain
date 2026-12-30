@@ -13,13 +13,13 @@
 //!     publishes the derived rows into `Target/Knowledge.redb` through the
 //!     catalog row's `Emit` closure), and prints the changed-artifact count.
 //! - `MUST` keep all source reading, derivation and rendering in
-//!   `crate::StateAuthority`; this handler only maps the verb to the catalog
+//!   `::StateAuthority`; this handler only maps the verb to the catalog
 //!   row / gate.
 //!
 //! ## Limits
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the derivation lives in
-//!   `crate::StateAuthority::Domain`.
+//!   `::StateAuthority::Domain`.
 //! - Emit is a write path (artifacts only change when bytes differ).
 
 /// Derive or check the generated state-authority matrix.
@@ -28,14 +28,14 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
 
-	let ID = <crate::StateAuthority::Domain as Hosted::Derivation::Domain>::ID;
+	let ID = <::StateAuthority::Domain as Hosted::Derivation::Domain>::ID;
 
 	if Check {
 		// Read-only check: verify facts, never regenerate inside `--Check`.
 		crate::Facts::Ensure::Check(&LandRoot)
 			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-		crate::StateAuthority::Check(&LandRoot)
+		::StateAuthority::Check(&LandRoot)
 			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		println!("state authority: current");

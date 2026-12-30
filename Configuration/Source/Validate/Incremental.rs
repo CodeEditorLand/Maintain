@@ -51,7 +51,10 @@
 //!   `Decode_Report`: exact validator report replay. The canonical JSON payload
 //!   is stored as a verified `Hosted::Stage::Cache::Store_Object` content
 //!   object and recorded as one virtual report row; a hit replays the exact
-//!   rows a fresh run produced, never a synthesized summary.
+//!   rows a fresh run produced, never a synthesized summary. The report marker
+//!   references the report object through `Hosted::Stage::Cache` content
+//!   collection so the object stays alive while the marker survives, and
+//!   `Prune` heals a missing or corrupt report object by evicting its marker.
 //! - `Run_Validator`: the one cached validator runner shared by `Validate::Run`
 //!   and `Validate::Proactor::Run_Registry`; it probes a passing report, runs
 //!   the existing `Checker.Run` on a miss, records only `Report::Ok(Strict)`
@@ -69,6 +72,36 @@
 //!   the `land.verification-outcome/1` schema, across Validate, Gate, Test,
 //!   Regenerate and Provenance stages, sorted by stage/name/namespace. It is a
 //!   projection of the existing ledger, never a second cache or store kind.
+//! - `Prune(Root, Stage, Keep: Option<&[String]>, Max_Entries) -> Prune_Report`:
+//!   bounded GC over the shared ledger for one stage namespace (every
+//!   `Verification_Namespaces` entry when `Stage` is empty). It evicts corrupt
+//!   or invalid markers, report rows whose report object is missing or corrupt,
+//!   slots outside `Keep` when supplied and oldest rows over `Max_Entries`
+//!   (`0` = no cap), through `Hosted::Stage::Cache::Collect_With_Dead` and the
+//!   shared object sweep; valid stage markers of other output classes (for
+//!   example `gate:<Name>#Outcome` sections) stay with their owner.
+//!   `Prune_Report` reports scanned/kept/pruned/corrupt/failed entries and
+//!   reclaimed bytes, and one `Maintain.Verify.CachePrune` stage record is
+//!   emitted. It never records a pass outcome, never runs on behalf of a
+//!   failure and never fails a caller. `Prune_With_Dead(.., Extra)` is the
+//!   same pass with an owner-supplied dead-row predicate (used by `Test::Cache`
+//!   for removed test-suite paths) so every consumer shares one collection
+//!   policy, count and reclaimed-byte computation.
+//! - `Invalidate(Root, Stage, Name) -> usize` /
+//!   `Invalidate_Stage(Root, Stage) -> usize` /
+//!   `Invalidate_Generator(Root, Stage, Generator) -> usize`: cross-owner
+//!   invalidation hooks for a removed or changed slot, a stage family whose
+//!   owner or configuration changed (empty `Stage` = every verification
+//!   namespace) and rows recorded under a stale semantic generator identity.
+//! - `Cross_Owner_Changed(Changed)` / `Invalidate_Cross_Owner(Root, Changed)
+//!   -> usize`: normalize changed paths and, when any Registry, Ownership,
+//!   WorkspaceTopology, Template, Configuration or workspace/package config
+//!   input changed, evict all verification outcome entries; unrelated paths
+//!   return zero. Scan-cache invalidation stays with
+//!   `Validate::Impact::Cross::Invalidate_Scan_Cache`.
+//! - `Verification_Namespaces` / `Namespace_For_Stage(Stage)`: the one list of
+//!   namespaces holding verification outcome rows and the stage-to-namespace
+//!   mapping shared with `Test::Cache` and other consumers.
 //! - `MUST NOT` weaken a check: an uncacheable identity, a disabled cache
 //!   (`LAND_REACTOR_BUILD` off), a missing or corrupt report object, a changed
 //!   input/owner/generator/configuration digest or a failed outcome always runs
@@ -1562,6 +1595,543 @@ pub fn Print_Outcomes(
 	}
 }
 
-use bbtree::unsync::BBTreeMap;
+/// Namespaces that hold shared verification pass/report outcome rows.
+pub const Verification_Namespaces:&[&str] = &[
+	"maintain-validate",
+
+	"maintain-validate-certificate",
+
+	"maintain-gate",
+
+	"maintain-regenerate",
+
+	"maintain-test",
+
+	"maintain-typescript-validity",
+
+	"maintain-provenance-certificate",
+
+	"maintain-provenance-check",
+
+	"maintain-provenance-shard",
+
+	"maintain-documentation-verify",
+
+	"maintain-verification",
+];
+
+/// Default bounded verification-ledger entry cap used by prune callers.
+pub const Maximum_Entries:usize = 4096;
+
+/// Cross-owner paths whose changes invalidate every verification outcome.
+pub const Cross_Owner_Prefixes:&[&str] = &[
+	"Element/Maintain/Configuration/Source/Registry.rs",
+
+	"Element/Maintain/Configuration/Source/Registry",
+
+	"Element/Maintain/Generator/Source/Registry.rs",
+
+	"Element/Maintain/Generator/Source/Registry",
+
+	"Element/Maintain/Configuration/Source/Ownership",
+
+	"Element/Maintain/Configuration/Source/Ownership.rs",
+
+	"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology",
+
+	"Element/Maintain/Configuration/Source/Build/Resolution",
+
+	"Element/Maintain/Configuration/Source/Template",
+
+	"Element/Maintain/Configuration/Source/Template.rs",
+
+	"Element/Maintain/Configuration/Source/Configuration",
+
+	"Element/Maintain/Configuration/Source/Configuration.rs",
+
+	"Element/Maintain/Configuration/Source/Validate/Registry.rs",
+
+	"Element/Maintain/Cargo.toml",
+
+	"Cargo.toml",
+
+	"Cargo.lock",
+
+	".config/land",
+];
+
+/// Counts and reclaimed bytes of one bounded verification-ledger prune pass.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Prune_Report {
+	/// Verification rows inspected (corrupt rows and invalid report rows included).
+	pub Scanned:u64,
+
+	/// Valid verification rows kept (`Scanned - Pruned - Corrupt`).
+	pub Kept:u64,
+
+	/// Valid stale rows selected for eviction (Keep, extra dead predicate, cap).
+	pub Pruned:u64,
+
+	/// Corrupt/invalid markers or report rows whose report object is missing/corrupt.
+	pub Corrupt:u64,
+
+	/// Intended evictions refused by leases, locks or filesystem failures.
+	pub Failed:u64,
+
+	/// Cache bytes reclaimed by the shared collection pass (entry envelopes and swept objects).
+	pub Reclaimed_Bytes:u64,
+}
+
+impl Prune_Report {
+	/// One-line deterministic summary.
+	pub fn Summary(&self) -> String {
+		format!(
+			"cache-prune scanned={} kept={} pruned={} corrupt={} failed={} reclaimed-bytes={}",
+			self.Scanned,
+			self.Kept,
+			self.Pruned,
+			self.Corrupt,
+			self.Failed,
+			self.Reclaimed_Bytes
+		)
+	}
+
+	/// Serialized prune report.
+	pub fn To_JSON(&self) -> serde_json::Value {
+		serde_json::json!({
+			"corrupt": self.Corrupt,
+			"failed": self.Failed,
+			"kept": self.Kept,
+			"pruned": self.Pruned,
+			"reclaimed_bytes": self.Reclaimed_Bytes,
+			"scanned": self.Scanned,
+			"schema": "Land.VerificationCachePrune/1",
+		})
+	}
+}
+
+const Telemetry_Owner:&str = "Element/Maintain/Configuration/Source/Validate/Incremental.rs";
+
+/// Whether `Namespace` holds shared verification pass/report outcome rows.
+pub fn Is_Verification_Namespace(Namespace:&str) -> bool {
+	Verification_Namespaces.iter().any(|Each| *Each == Namespace)
+}
+
+/// Cache namespace holding the verification outcome rows of `Stage`.
+pub fn Namespace_For_Stage(Stage:&str) -> String {
+	match Stage {
+		"TypeScriptValidity" | "Maintain.TypeScriptValidity" => {
+			String::from("maintain-typescript-validity")
+		},
+
+		_ => Namespace_Of(Stage),
+	}
+}
+
+fn Normalize_Changed(Text:&str) -> String {
+	let mut Out = Text.trim().replace('\\', "/");
+
+	while Out.starts_with("./") {
+		Out = Out[2..].to_string();
+	}
+
+	Out
+}
+
+/// Whether any changed path is a cross-owner metadata/config input whose
+/// change invalidates every verification outcome cache entry.
+pub fn Cross_Owner_Changed(Changed:&[String]) -> bool {
+	Changed.iter().any(|Each| {
+		let File = Normalize_Changed(Each);
+
+		!File.is_empty()
+			&& Cross_Owner_Prefixes.iter().any(|Prefix| {
+				File == *Prefix
+					|| File.starts_with(&format!("{Prefix}/"))
+					|| Prefix.starts_with(&format!("{File}/"))
+			})
+	})
+}
+
+fn Is_Pass_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+	let Expected = Pass_Output(&Marker.Stage, Name);
+
+	Marker.Outputs.len() == 1
+		&& Marker.Outputs[0].At == Expected.At
+		&& Marker.Outputs[0].Digest == Expected.Digest
+}
+
+fn Is_Report_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+	Marker.Outputs.len() == 1
+		&& Marker.Outputs[0].At == Report_At(&Marker.Stage, Name)
+		&& !Marker.Outputs[0].Digest.is_empty()
+}
+
+fn Is_Verification_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+	Marker.Schema == Hosted::Stage::Cache::Schema
+		&& !Marker.Outputs.is_empty()
+		&& Marker.Output_Digest
+			== Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs)
+		&& (Is_Pass_Row(Marker, Name) || Is_Report_Row(Marker, Name))
+}
+
+/// Bounded GC/pruning of the shared verification outcome ledger.
+///
+/// `Stage` selects one verification namespace (`Namespace_For_Stage`) or every
+/// `Verification_Namespaces` entry when empty. Corrupt/invalid markers, report
+/// rows whose content-addressed report object is missing or corrupt, rows
+/// outside `Keep` (when supplied), rows matched by `Extra` and oldest rows over
+/// `Max_Entries` (`0` = no cap; ordered by `Updated`, namespace, name, producer
+/// and source) are evicted in one `Hosted::Stage::Cache::Collect_With_Dead` pass
+/// (guarded `Manager::Evict`, leases respected) with the shared object sweep.
+/// Valid stage markers of other output classes in the same namespace (for
+/// example `gate:<Name>#Outcome` sections) are left to their stage owner and
+/// never treated as corrupt. Never records a pass outcome, never fails a
+/// caller, and emits one `Maintain.Verify.CachePrune` stage record.
+pub fn Prune(
+	Root:&std::path::Path,
+
+	Stage:&str,
+
+	Keep:Option<&[String]>,
+
+	Max_Entries:usize,
+) -> Prune_Report {
+	Prune_With_Dead(Root, Stage, Keep, Max_Entries, None)
+}
+
+/// `Prune` with an owner-supplied dead-row predicate applied to verification
+/// rows after corruption and report-object checks; matched rows are counted as
+/// `Pruned` in the same collection pass. `Test::Cache` uses it for removed
+/// test-suite paths without duplicating the prune policy or telemetry.
+pub fn Prune_With_Dead(
+	Root:&std::path::Path,
+
+	Stage:&str,
+
+	Keep:Option<&[String]>,
+
+	Max_Entries:usize,
+
+	Extra:Option<&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool>,
+) -> Prune_Report {
+	let (Report, Measured) = Hosted::Stage::Measure(|| {
+		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+		let Before = Manager.Stats();
+
+		let Active:Option<BBTreeSet<String>> = Keep
+			.map(|Names| Names.iter().cloned().collect());
+
+		let mut Scanned = 0u64;
+
+		let mut Pruned = 0u64;
+
+		let mut Corrupt = 0u64;
+
+		let mut Victims:BBTreeSet<(String, String, String, String)> =
+			BBTreeSet::new();
+
+		let mut Survivors:Vec<(u64, String, String, String, String)> = Vec::new();
+
+		for Entry in Manager.Entries() {
+			let In_Target = if Stage.is_empty() {
+				Is_Verification_Namespace(&Entry.Namespace)
+			} else {
+				Entry.Namespace == Namespace_For_Stage(Stage)
+			};
+
+			if !In_Target {
+				continue;
+			}
+
+			let Identity = (
+				Entry.Namespace.clone(),
+				Entry.Name.clone(),
+				Entry.Producer.clone(),
+				Entry.Source.clone(),
+			);
+
+			let Decoded = serde_json::from_value::<Hosted::Stage::Cache::Marker>(
+				Entry.Payload.clone(),
+			);
+
+			let Marker = match Decoded {
+				Ok(Marker)
+					if Marker.Schema == Hosted::Stage::Cache::Schema
+						&& !Marker.Outputs.is_empty()
+						&& Marker.Output_Digest
+							== Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs) =>
+				{
+					Marker
+				},
+
+				_ => {
+					Scanned += 1;
+
+					Corrupt += 1;
+
+					Victims.insert(Identity);
+
+					continue;
+				},
+			};
+
+			if !Stage.is_empty() && Marker.Stage != Stage {
+				continue;
+			}
+
+			if !Is_Verification_Row(&Marker, &Entry.Name) {
+				// Valid stage markers of other output classes (for example
+				// `gate:<Name>#Outcome` sections) stay with their stage owner.
+				continue;
+			}
+
+			Scanned += 1;
+
+			if Is_Report_Row(&Marker, &Entry.Name)
+				&& Hosted::Stage::Cache::Read_Object(
+					&Manager,
+					&Marker.Outputs[0].Digest,
+				)
+				.is_none()
+			{
+				Corrupt += 1;
+
+				Victims.insert(Identity);
+
+				continue;
+			}
+
+			if Extra.is_some_and(|Predicate| Predicate(&Entry)) {
+				Pruned += 1;
+
+				Victims.insert(Identity);
+
+				continue;
+			}
+
+			if let Some(Active) = &Active {
+				if !Active.contains(&Entry.Name) {
+					Pruned += 1;
+
+					Victims.insert(Identity);
+
+					continue;
+				}
+			}
+
+			Survivors.push((
+				Entry.Updated,
+				Entry.Namespace.clone(),
+				Entry.Name.clone(),
+				Entry.Producer.clone(),
+				Entry.Source.clone(),
+			));
+		}
+
+		if Max_Entries > 0 && Survivors.len() > Max_Entries {
+			Survivors.sort();
+
+			let Excess = Survivors.len() - Max_Entries;
+
+			for (_, Namespace, Name, Producer, Source) in
+				Survivors.into_iter().take(Excess)
+			{
+				Pruned += 1;
+
+				Victims.insert((Namespace, Name, Producer, Source));
+			}
+		}
+
+		let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+			Victims.contains(&(
+				Entry.Namespace.clone(),
+				Entry.Name.clone(),
+				Entry.Producer.clone(),
+				Entry.Source.clone(),
+			))
+		};
+
+		let Collected =
+			Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead);
+
+		let Failed = (Pruned + Corrupt).saturating_sub(Collected.Dead);
+
+		let Kept = Scanned.saturating_sub(Pruned + Corrupt);
+
+		let Reclaimed_Bytes =
+			Before.Bytes.saturating_sub(Collected.Snapshot.Bytes);
+
+		Prune_Report {
+			Scanned,
+
+			Kept,
+
+			Pruned,
+
+			Corrupt,
+
+			Failed,
+
+			Reclaimed_Bytes,
+		}
+	});
+
+	let mut Detail = Hosted::Stage::Detail::New(
+		Hosted::Stage::Cache_Status::Uncached,
+
+		Hosted::Stage::Why_Rebuilt::Always_Run,
+	)
+	.With_Success(Report.Failed == 0)
+	.With_Changed(Report.Pruned > 0 || Report.Corrupt > 0);
+
+	let Scanned = Report.Scanned.to_string();
+
+	let Kept = Report.Kept.to_string();
+
+	let Pruned = Report.Pruned.to_string();
+
+	let Corrupt = Report.Corrupt.to_string();
+
+	let Failed = Report.Failed.to_string();
+
+	let Output = Hosted::Stage::Digest_Parts(&[
+		"land.verification-cache-prune/1",
+		Scanned.as_str(),
+		Kept.as_str(),
+		Pruned.as_str(),
+		Corrupt.as_str(),
+		Failed.as_str(),
+	]);
+
+	Detail = Detail.With_Output(Output.as_str());
+
+	::Generator::Stage::Record(
+		"Maintain.Verify.CachePrune",
+		Telemetry_Owner,
+		Measured,
+		Detail,
+	);
+
+	Report
+}
+
+/// Evict one verification pass/report row slot in the namespace of `Stage`;
+/// returns the number of entries removed. Corrupt entries in the slot are
+/// healed; valid stage markers of other output classes are left alone.
+pub fn Invalidate(Root:&std::path::Path, Stage:&str, Name:&str) -> usize {
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Namespace = Namespace_For_Stage(Stage);
+
+	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+		if Entry.Namespace != Namespace || Entry.Name != Name {
+			return false;
+		}
+
+		match serde_json::from_value::<Hosted::Stage::Cache::Marker>(
+			Entry.Payload.clone(),
+		) {
+			Ok(Marker) if Marker.Schema == Hosted::Stage::Cache::Schema => {
+				Marker.Stage == Stage && Is_Verification_Row(&Marker, &Entry.Name)
+			},
+
+			_ => true,
+		}
+	};
+
+	Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize
+}
+
+/// Evict every entry in the verification namespace of `Stage` (every
+/// `Verification_Namespaces` entry when `Stage` is empty), then sweep
+/// unreferenced objects; returns the number of entries removed. Used when an
+/// owner, generator registry or configuration input changes and every cached
+/// outcome of the family must be recomputed.
+pub fn Invalidate_Stage(Root:&std::path::Path, Stage:&str) -> usize {
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Target = match Stage.is_empty() {
+		true => None,
+
+		false => Some(Namespace_For_Stage(Stage)),
+	};
+
+	let Dead = |Entry:&Hosted::Cache::Entry::Entry| match &Target {
+		Some(Namespace) => Entry.Namespace == *Namespace,
+
+		None => Is_Verification_Namespace(&Entry.Namespace),
+	};
+
+	Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize
+}
+
+/// Evict verification rows of `Stage` (or every verification namespace when
+/// `Stage` is empty) whose recorded semantic generator identity differs from
+/// `Generator`; returns the number of rows removed. An empty `Generator` is a
+/// no-op so a caller without a current generator never wipes the ledger.
+pub fn Invalidate_Generator(
+	Root:&std::path::Path,
+
+	Stage:&str,
+
+	Generator:&str,
+) -> usize {
+	if Generator.is_empty() {
+		return 0;
+	}
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Target = match Stage.is_empty() {
+		true => None,
+
+		false => Some(Namespace_For_Stage(Stage)),
+	};
+
+	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+		let In_Target = match &Target {
+			Some(Namespace) => Entry.Namespace == *Namespace,
+
+			None => Is_Verification_Namespace(&Entry.Namespace),
+		};
+
+		if !In_Target {
+			return false;
+		}
+
+		let Ok(Marker) = serde_json::from_value::<Hosted::Stage::Cache::Marker>(
+			Entry.Payload.clone(),
+		) else {
+			return false;
+		};
+
+		if Marker.Schema != Hosted::Stage::Cache::Schema {
+			return false;
+		}
+
+		if !Stage.is_empty() && Marker.Stage != Stage {
+			return false;
+		}
+
+		Is_Verification_Row(&Marker, &Entry.Name) && Marker.Generator != Generator
+	};
+
+	Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize
+}
+
+/// Invalidate every verification outcome entry when a cross-owner metadata or
+/// configuration path changed; unrelated changes return zero and leave the
+/// ledger intact.
+pub fn Invalidate_Cross_Owner(Root:&std::path::Path, Changed:&[String]) -> usize {
+	if !Cross_Owner_Changed(Changed) {
+		return 0;
+	}
+
+	Invalidate_Stage(Root, "")
+}
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use ::GeneratorRegistry::{Input_Declaration, Input_Kind};

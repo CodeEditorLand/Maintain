@@ -19,7 +19,7 @@
 //! ## Limits
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the derivation lives in
-//!   `crate::DecisionPolicy::Derive`.
+//!   `::DecisionPolicy::Derive`.
 //! - Emit is a write path (artifacts only change when bytes differ).
 
 /// Derive or check the generated decision policy.
@@ -29,14 +29,14 @@ pub fn Fn(Check:bool) -> Type<()> {
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
 
 	let ID =
-		<crate::DecisionPolicy::Derive::Domain as Hosted::Derivation::Domain>::ID;
+		<::DecisionPolicy::Derive::Domain as Hosted::Derivation::Domain>::ID;
 
 	if Check {
 		// Read-only check: verify facts, never regenerate inside `--Check`.
 		crate::Facts::Ensure::Check(&LandRoot)
 			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-		crate::DecisionPolicy::Gate::Check(&LandRoot)
+		::DecisionPolicy::Gate::Check(&LandRoot)
 			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		println!("decision policy: current");

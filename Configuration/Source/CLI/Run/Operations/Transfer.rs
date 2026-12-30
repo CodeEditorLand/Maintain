@@ -33,7 +33,7 @@ pub fn Fn(
 		false => {
 			let DestinationOrg = M!(DestinationOrg |> Default);
 
-			crate::Transfer::Repository::Fn(
+			::Transfer::Repository::Fn(
 				&LandRoot,
 				&SourceOrg,
 				&DestinationOrg,
@@ -47,7 +47,7 @@ pub fn Fn(
 
 			let Destination = M!(Destination |> Default);
 
-			crate::Transfer::Copy::Fn(
+			::Transfer::Copy::Fn(
 				std::path::Path::new(&Source),
 				std::path::Path::new(&Destination),
 				DryRun,

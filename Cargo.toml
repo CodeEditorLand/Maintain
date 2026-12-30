@@ -51,6 +51,7 @@ TestStage = []
 
 [dependencies]
 # --- Workspace crates ---
+Boundary = { workspace = true }
 CodegenContract = { workspace = true }
 CodegenEngine = { workspace = true }
 CodegenGenerator = { workspace = true }
@@ -67,6 +68,8 @@ Compositional = { workspace = true }
 # Console flips it on live.
 Console = { workspace = true }
 Constructive = { workspace = true }
+Container = { workspace = true }
+DecisionPolicy = { workspace = true }
 Derive = { workspace = true }
 DeriveChannel = { workspace = true }
 DeriveDTO = { workspace = true }
@@ -85,6 +88,7 @@ Eliminate = { workspace = true }
 Evidential = { workspace = true }
 Factory = { workspace = true }
 FeatureCore = { workspace = true }
+Fixture = { workspace = true }
 Format = { workspace = true }
 Generator = { workspace = true }
 # The pure generation-registry data tables: owners, findings, overlaps, splice-allow, generators,
@@ -107,28 +111,40 @@ Kernel = { workspace = true }
 Knowledge = { workspace = true }
 Lexeme = { workspace = true }
 Lower = { workspace = true }
+Manifest = { workspace = true }
+Mine = { workspace = true }
 MountainComposition = { workspace = true }
 Operational = { workspace = true }
 Oracle = { workspace = true }
+Plan = { workspace = true }
 Projective = { workspace = true }
 Pulse = { workspace = true }
 Query = { workspace = true, optional = true }
 # The shared stateful-acting substrate: opt-in facts/derivation proactors.
 Reactor = { workspace = true, optional = true }
+Receipt = { workspace = true }
+Reconcile = { workspace = true }
 Release = { workspace = true }
 Repository = { workspace = true }
+Resolve = { workspace = true }
 # The Rest Element's library: the effectClaims fact reflection the Mountain
 # EffectClaims gate re-runs from the domain sources and Channel.rs.
 Rest = { workspace = true }
 # The shared process, pool and root runtime seam every Maintain pass reaches through the external crate path.
 Runtime = { workspace = true }
 Scenario = { workspace = true }
+Serve = { workspace = true }
 Spatial = { workspace = true }
+StateAuthority = { workspace = true }
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.
 Store = { workspace = true }
 Syntactic = { workspace = true }
 Tabular = { workspace = true }
+Transfer = { workspace = true }
+Verify = { workspace = true }
+Viewer = { workspace = true }
+Watch = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }

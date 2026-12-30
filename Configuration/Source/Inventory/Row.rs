@@ -33,4 +33,4 @@ pub struct Struct {
 
 use std::path::PathBuf;
 
-use crate::Manifest::Kind;
+use ::Manifest::Kind;

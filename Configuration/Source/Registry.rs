@@ -734,15 +734,15 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Configuration/Source/DecisionPolicy",
+					"Element/Maintain/DecisionPolicy/Source",
 				),
 				Declare_File(
-					"Element/Maintain/Configuration/Source/DecisionPolicy.rs",
+					"Element/Maintain/DecisionPolicy/Source/Library.rs",
 				),
 				Declare_Digest("Target/Knowledge.redb#DerivedDecisionPolicy"),
 			],
 
-			Run:crate::DecisionPolicy::Gate::Check,
+			Run:::DecisionPolicy::Gate::Check,
 		},
 		Gate {
 			Name:"StateAuthorityCheck",
@@ -756,12 +756,12 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Configuration/Source/StateAuthority.rs",
+					"Element/Maintain/StateAuthority/Source/Library.rs",
 				),
 				Declare_Digest("Target/Knowledge.redb#DerivedStateAuthority"),
 			],
 
-			Run:crate::StateAuthority::Check,
+			Run:::StateAuthority::Check,
 		},
 		Gate {
 			Name:"BuildIntegralityCheck",
@@ -2141,7 +2141,7 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"bbtree-adoption",
 
-			Description:"First-party stateful and derived collections use bbtree BBTreeMap/BBTreeSet instead of std BTreeMap/BTreeSet/HashMap/HashSet (documented exceptions only), and generated templates emit bbtree maps",
+			Description:"First-party stateful and derived collections use bbtree BBTreeMap/BBTreeSet instead of std BTreeMap/BTreeSet/HashMap/HashSet (documented exceptions only), and generated templates and generated Rust outputs emit bbtree maps",
 
 			Inputs:&[
 				Declare_File(

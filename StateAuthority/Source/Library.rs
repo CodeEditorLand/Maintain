@@ -1857,7 +1857,7 @@ pub fn Publish(Root:&std::path::Path) -> Result<usize, String> {
 
 	::Generator::Stage::Record(
 		"Maintain.StateAuthority",
-		"Element/Maintain/Configuration/Source/StateAuthority.rs",
+		"Element/Maintain/StateAuthority/Source/Library.rs",
 		Measured,
 		Detail,
 	);
@@ -1977,7 +1977,7 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 
 	::Generator::Stage::Record(
 		"Maintain.StateAuthority.Check",
-		"Element/Maintain/Configuration/Source/StateAuthority.rs",
+		"Element/Maintain/StateAuthority/Source/Library.rs",
 		Measured,
 		Detail,
 	);

@@ -22,7 +22,7 @@ pub fn Fn(ID:String, Store:Option<String>) -> Type<()> {
 			.to_string()
 	});
 
-	match crate::Mine::Promote::Fn(std::path::Path::new(&Store), &ID) {
+	match ::Mine::Promote::Fn(std::path::Path::new(&Store), &ID) {
 		Ok(Text) => {
 			println!("{Text}");
 

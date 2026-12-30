@@ -19,4 +19,4 @@ pub const Const:[(&str, Kind::Enum); 3] = [
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use crate::Manifest::{Kind, Struct};
+use ::Manifest::{Kind, Struct};

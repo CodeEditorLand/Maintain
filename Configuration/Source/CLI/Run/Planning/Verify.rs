@@ -24,7 +24,7 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
 		))
 	})?;
 
-	let Report = crate::Verify::Fn::Fn(
+	let Report = ::Verify::Fn::Fn(
 		std::path::Path::new(&A),
 		std::path::Path::new(&B),
 	)
@@ -51,7 +51,7 @@ pub fn Fn(A:Option<String>, B:Option<String>) -> Type<()> {
 	if Report.Truncated {
 		println!(
 			"  (truncated at {} divergences)",
-			crate::Verify::Replay::Cap::Const
+			::Verify::Replay::Cap::Const
 		);
 	}
 

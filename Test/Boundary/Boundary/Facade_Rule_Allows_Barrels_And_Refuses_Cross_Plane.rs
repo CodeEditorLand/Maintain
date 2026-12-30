@@ -188,4 +188,4 @@ fn Report_Allows_Barrels_And_Exceptions_And_Refuses_Unlisted_Cross_Plane() {
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::Boundary;
+use ::Boundary;

@@ -160,6 +160,8 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 			Hosted::File::WriteChanged::Fn(File, &Parsed.to_string())
 				.map_err(std::io::Error::other)?;
 
+			let _ = Hosted::Scan::Cache::Invalidate_Any(File);
+
 			let mut ModifiedItems = Vec::new();
 
 			match PackageChange {

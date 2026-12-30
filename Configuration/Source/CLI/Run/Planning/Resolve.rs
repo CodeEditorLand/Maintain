@@ -18,7 +18,7 @@ pub fn Fn(Facts:Option<String>) -> Type<()> {
 		))
 	})?;
 
-	let Queue = crate::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(
+	let Queue = ::Resolve::Fn::Fn(std::path::Path::new(&Facts)).map_err(
 		|Each| ::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}")),
 	)?;
 

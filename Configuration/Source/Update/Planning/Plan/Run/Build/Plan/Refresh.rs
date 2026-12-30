@@ -2,7 +2,7 @@
 
 /// Plan the lock file refresh the `defined` mode allows.
 pub(crate) fn Fn(
-	Targets:&[crate::Manifest::Struct],
+	Targets:&[::Manifest::Struct],
 
 	Ecosystem:Option<Kind::Enum>,
 

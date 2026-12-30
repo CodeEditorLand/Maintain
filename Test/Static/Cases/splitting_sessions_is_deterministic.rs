@@ -36,11 +36,11 @@ fn Fn() {
 	let B = Fixture.Root.join("B");
 
 	let First =
-		LibraryMaintain::Mine::Split::Fn(&Store, 2, &A).expect("split A");
+		::Mine::Split::Fn(&Store, 2, &A).expect("split A");
 
 	assert_eq!(
 		First.split(" out=").next(),
-		LibraryMaintain::Mine::Split::Fn(&Store, 2, &B)
+		::Mine::Split::Fn(&Store, 2, &B)
 			.expect("split B")
 			.split(" out=")
 			.next(),
@@ -84,12 +84,12 @@ fn Fn() {
 	}
 
 	assert!(
-		LibraryMaintain::Mine::Split::Fn(&Store, 0, &A).is_err(),
+		::Mine::Split::Fn(&Store, 0, &A).is_err(),
 		"a zero split is refused"
 	);
 
 	let Evaluated =
-		LibraryMaintain::Mine::Eval::Fn(&A).expect("evaluates the split");
+		::Mine::Eval::Fn(&A).expect("evaluates the split");
 
 	assert!(Evaluated.contains("eval	sessions="), "{Evaluated}");
 

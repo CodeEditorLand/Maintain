@@ -181,7 +181,7 @@ test("Maintain BrowserHostSmoke keeps browser-shell metadata and static host che
 			`browser host smoke check ${Check}`,
 		);
 	}
-	const Host = Read("Element/Maintain/Configuration/Source/Serve/MapPath.rs");
+	const Host = Read("Element/Maintain/Serve/Source/MapPath.rs");
 	assert.match(Host, /Clean\.starts_with\("\/vs\/"\)/);
 	assert.match(Host, /Clean == "\/serve\.js"/);
 	assert.match(Host, /Clean\.starts_with\("\/Host\/"\)/);

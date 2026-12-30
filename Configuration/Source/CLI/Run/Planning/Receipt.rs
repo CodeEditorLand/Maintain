@@ -31,7 +31,7 @@ pub fn Fn(
 	})?;
 
 	if Show {
-		let Receipt = crate::Receipt::Show::Fn(std::path::Path::new(&Out))
+		let Receipt = ::Receipt::Show::Fn(std::path::Path::new(&Out))
 			.map_err(|Each| {
 				::Generator::Runtime::Error::Enum::Knowledge(format!("{Each}"))
 			})?;
@@ -56,7 +56,7 @@ pub fn Fn(
 
 	let Receipt = match &Facts {
 		Some(Facts) => {
-			crate::Receipt::Observe::Fn(
+			::Receipt::Observe::Fn(
 				std::path::Path::new(&Out),
 				&Subject,
 				&Variant,
@@ -66,7 +66,7 @@ pub fn Fn(
 		},
 
 		None => {
-			crate::Receipt::Write::Fn(
+			::Receipt::Write::Fn(
 				std::path::Path::new(&Out),
 				&Subject,
 				&Variant,

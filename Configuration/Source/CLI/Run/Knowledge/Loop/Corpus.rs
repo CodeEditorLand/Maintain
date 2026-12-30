@@ -57,7 +57,7 @@ pub fn Fn(
 
 	match Split {
 		Some(Units) => {
-			let Text = crate::Mine::Split::Fn(Path, Units, &Dir)
+			let Text = ::Mine::Split::Fn(Path, Units, &Dir)
 				.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 			println!("{Text}");
@@ -81,6 +81,8 @@ pub fn Fn(
 
 		match Hosted::File::WriteChanged::Fn(&At, &Text) {
 			Ok(_) => {
+				let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
+
 				Written += 1;
 
 				println!("corpus {} -> {}", ID, At.display());

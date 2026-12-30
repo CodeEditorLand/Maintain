@@ -674,6 +674,8 @@ fn Certificate(
 			Hosted::File::WriteChanged::Fn(&Path, &Text)
 				.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
 
+			let _ = Hosted::Scan::Cache::Invalidate_Any(&Path);
+
 			println!("wrote {}", Path.display());
 		},
 
@@ -710,6 +712,8 @@ fn Generate(Root:&std::path::Path, Check:bool) -> Result<i32, String> {
 		}
 
 		::Runtime::Project::Fn(&AbsolutePath, Text)?;
+
+		let _ = Hosted::Scan::Cache::Note_Write(Root, &[AbsolutePath.clone()]);
 
 		println!("wrote {RelativePath}");
 	}

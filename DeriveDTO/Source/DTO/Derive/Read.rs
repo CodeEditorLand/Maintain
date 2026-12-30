@@ -1,4 +1,4 @@
-//! # Derive::DTOcrate::Read: the DTO manifest readers
+//! # Derive::DTO::Derive::Read: the DTO manifest readers
 //!
 //! ## Contract
 //!

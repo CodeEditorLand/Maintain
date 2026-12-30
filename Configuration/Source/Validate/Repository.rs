@@ -232,8 +232,11 @@ pub fn Write_JSON(Path:&Path, Value:&serde_json::Value) -> Result<(), String> {
 	Buffer.push(b'\n');
 
 	Hosted::File::WriteChangedBytes::Fn(Path, &Buffer)
-		.map(|_| ())
-		.map_err(|Error| format!("{}: {Error}", Path.display()))
+		.map_err(|Error| format!("{}: {Error}", Path.display()))?;
+
+	let _ = Hosted::Scan::Cache::Invalidate_Any(Path);
+
+	Ok(())
 }
 
 /// Sorted missing and extra members between two string collections.

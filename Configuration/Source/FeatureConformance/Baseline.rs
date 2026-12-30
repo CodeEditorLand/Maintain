@@ -255,6 +255,8 @@ pub fn Write(Root:&Path, Matrix:&Matrix) -> Result<Baseline, String> {
 
 	Hosted::File::WriteAtomic::Fn(&At, &Text)?;
 
+	let _ = Hosted::Scan::Cache::Invalidate_Any(&At);
+
 	Ok(Baseline)
 }
 

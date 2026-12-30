@@ -3623,7 +3623,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Producer:"Maintain DecisionPolicy",
 
-				Source:"Element/Maintain/Configuration/Source/DecisionPolicy/Derive.rs",
+				Source:"Element/Maintain/DecisionPolicy/Source/Derive.rs",
 
 				Version:"decision-policy/3",
 
@@ -3632,7 +3632,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate:"",
 
 				Inputs:&[
-					"Element/Maintain/Configuration/Source/DecisionPolicy",
+					"Element/Maintain/DecisionPolicy/Source",
 					"Substrate/Hosted/Source/Backoff/Policy.rs",
 				],
 
@@ -3671,7 +3671,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Producer:"Maintain StateAuthority",
 
-				Source:"Element/Maintain/Configuration/Source/StateAuthority.rs",
+				Source:"Element/Maintain/StateAuthority/Source/Library.rs",
 
 				Version:"state-authority/1",
 

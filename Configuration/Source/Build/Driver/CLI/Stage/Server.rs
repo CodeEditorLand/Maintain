@@ -226,7 +226,7 @@ pub(crate) fn Fn(
 
 		println!(
 			"Browser host: {}",
-			crate::Serve::Launcher::Stage(
+			::Serve::Launcher::Stage(
 				&RestTree,
 				Path::new(&MaintainBinary),
 			)

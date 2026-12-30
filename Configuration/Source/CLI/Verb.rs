@@ -237,7 +237,7 @@ pub enum Enum {
 
 		/// Which ecosystem the plan covers, or all of them.
 		#[arg(long = "Ecosystem", value_enum, alias = "ecosystem")]
-		Ecosystem:Option<crate::Manifest::Kind::Enum>,
+		Ecosystem:Option<::Manifest::Kind::Enum>,
 
 		/// Print the plan and change nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
@@ -1204,7 +1204,7 @@ pub enum Enum {
 	Container {
 		/// The stack operation to run.
 		#[arg(value_enum)]
-		Operation:crate::Container::Verb::Enum,
+		Operation:::Container::Verb::Enum,
 	},
 
 	/// Derive or check the fact-derived key tables.

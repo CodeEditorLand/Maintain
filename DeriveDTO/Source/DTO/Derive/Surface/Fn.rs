@@ -1,4 +1,4 @@
-//! # Derive::DTOcrate::Surface::Fn: Derive the Common DTO project and the Mountain classification.
+//! # Derive::DTO::Derive::Surface::Fn: Derive the Common DTO project and the Mountain classification.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTOcrate::Surface`; the parent module owns the shared
+//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared
 //!   contract.
 
 /// Derive the Common DTO project and the Mountain classification.

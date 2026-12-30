@@ -12,12 +12,12 @@ fn Fn() {
 
 	let Mined = M!(Store::Knowledge::Mined::Read(&Store) |> Default);
 
-	let ID = LibraryMaintain::Mine::Propose::Fn(&Store, &Mined, &[], false)
+	let ID = ::Mine::Propose::Fn(&Store, &Mined, &[], false)
 		.expect("propose")
 		.remove(0);
 
 	assert!(
-		LibraryMaintain::Mine::Promote::Fn(&Store, &ID).is_err(),
+		::Mine::Promote::Fn(&Store, &ID).is_err(),
 		"a proposed candidate is not promoted before admission"
 	);
 
@@ -25,7 +25,7 @@ fn Fn() {
 		.expect("admits");
 
 	let Text =
-		LibraryMaintain::Mine::Promote::Fn(&Store, &ID).expect("promotes");
+		::Mine::Promote::Fn(&Store, &ID).expect("promotes");
 
 	assert!(Text.contains("promoted	candidate=motif-registerFoo"), "{Text}");
 

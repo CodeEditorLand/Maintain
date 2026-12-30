@@ -101,4 +101,4 @@ use prun::Crawl::{
 };
 use ::Generator::Runtime::Error::Result::Type;
 
-use crate::Manifest::{Kind, Struct};
+use ::Manifest::{Kind, Struct};

@@ -818,6 +818,25 @@ pub fn Scenario_Outcomes(
 		.collect()
 }
 
+/// Pre-run verification cache maintenance for one watch cycle: invalidate the
+/// shared scan cache and every cross-owner verification outcome for the
+/// changed paths (returns the number of verification entries evicted).
+pub fn Invalidate_Changed(Root:&Path, Changed:&[String]) -> usize {
+	let _ = crate::Validate::Impact::Cross::Invalidate_Scan_Cache(Root, Changed);
+
+	crate::Test::Cache::Invalidate_Cross_Owner(Root, Changed)
+}
+
+/// Post-run verification cache prune for one watch cycle.
+pub fn Prune_Verification_Cache(Root:&Path) -> crate::Test::Cache::Prune_Report {
+	crate::Test::Cache::Prune(
+		Root,
+		"Maintain.Test",
+		None,
+		crate::Test::Cache::Maximum_Entries,
+	)
+}
+
 /// Execute one change-driven plan with the real owners.
 ///
 /// # Errors
@@ -826,12 +845,7 @@ pub fn Scenario_Outcomes(
 /// build, when an affected stage fails, or when a selected test suite fails.
 pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 	if !DryRun {
-		let _ = crate::Validate::Impact::Cross::Invalidate_Scan_Cache(
-			Root,
-			&Plan.Changed,
-		);
-
-		let _ = crate::Test::Cache::Invalidate_Cross_Owner(Root, &Plan.Changed);
+		let _ = Invalidate_Changed(Root, &Plan.Changed);
 	}
 
 	let Bypass = Plan.Bypasses_Cache();
@@ -879,8 +893,10 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 			},
 		};
 
-		let Selection =
-			crate::Performance::Metrics::Selection::From_Plan(&Plan.Verification);
+		let Selection = crate::Performance::Metrics::Selection::From_Plan(
+			&Plan.Verification,
+		)
+		.With_Closure(&Plan.Impact_Closure());
 
 		if let Err(Why) = crate::Test::Impact::Emit_Metrics(
 			Root,
@@ -899,12 +915,7 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 	if !DryRun {
 		let _ = crate::Validate::Impact::Persist(Root);
 
-		let _ = crate::Test::Cache::Prune(
-			Root,
-			"Maintain.Test",
-			None,
-			crate::Test::Cache::Maximum_Entries,
-		);
+		let _ = Prune_Verification_Cache(Root);
 	}
 
 	Ok(Outcome)

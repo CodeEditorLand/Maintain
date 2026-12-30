@@ -147,6 +147,8 @@ pub fn Fn(
 			Hosted::File::WriteChanged::Fn(File, &Encoded)
 				.map_err(std::io::Error::other)?;
 
+			let _ = Hosted::Scan::Cache::Invalidate_Any(File);
+
 			Report::Detail(
 				Word::Changed,
 				&[&format!("Dynamically configured {}", File.display())],

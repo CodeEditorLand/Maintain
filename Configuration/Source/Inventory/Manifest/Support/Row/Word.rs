@@ -22,4 +22,4 @@ pub fn Fn(Kind:&Kind::Enum) -> &'static str {
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use crate::Manifest::Kind;
+use ::Manifest::Kind;

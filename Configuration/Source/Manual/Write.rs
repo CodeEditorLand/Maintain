@@ -295,8 +295,14 @@ fn Read_Existing(Path:&Path) -> Result<Option<String>, String> {
 }
 
 fn Write_Text(Path:&Path, Text:&str) -> Result<bool, String> {
-	Hosted::File::WriteChanged::Fn(Path, Text)
-		.map_err(|Cause| format!("{}: {Cause}", Path.display()))
+	let Written = Hosted::File::WriteChanged::Fn(Path, Text)
+		.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
+
+	if Written {
+		let _ = Hosted::Scan::Cache::Invalidate_Any(Path);
+	}
+
+	Ok(Written)
 }
 
 fn Stale_Markdown(

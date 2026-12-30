@@ -26,4 +26,4 @@ pub(crate) fn Fn(Root:&Path, Name:&str) -> PathBuf {
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::Boundary;
+use ::Boundary;

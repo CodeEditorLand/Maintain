@@ -15,4 +15,4 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use LibraryMaintain::Fixture::Environment;
+use ::Fixture::Environment;

@@ -8,4 +8,4 @@ pub(crate) fn Fn() -> PathBuf {
 
 use std::path::PathBuf;
 
-use LibraryMaintain::Fixture::Environment;
+use ::Fixture::Environment;

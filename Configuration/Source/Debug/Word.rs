@@ -19,4 +19,4 @@ pub(in crate::Debug) fn Fn(Kind:&Kind::Enum) -> &'static str {
 	}
 }
 
-use crate::Manifest::Kind;
+use ::Manifest::Kind;
