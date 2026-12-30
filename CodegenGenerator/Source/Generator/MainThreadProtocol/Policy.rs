@@ -24,7 +24,7 @@
 
 /// Provenance path of the typed authored policy relative to the Land root.
 pub const Path:&str =
-	"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs";
+	"Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol/Policy.rs";
 
 /// Policy schema tag.
 pub const Schema:&str = "Land.MainThreadProtocolPolicy/1";

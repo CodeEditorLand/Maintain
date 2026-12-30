@@ -35,7 +35,7 @@ pub const Const:&[super::super::Target::Struct] = &[
 
 		Header:"LibraryExchange::Atlas::Skip: directories never walked",
 
-		Visibility:"pub(super) const",
+		Visibility:"pub const",
 
 		Wrapper:false,
 	},

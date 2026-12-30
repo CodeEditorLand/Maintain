@@ -1,0 +1,30 @@
+# Resolve - The fact resolution leaf crate: candidate, schema, load and service resolution over typed facts.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Resolve - The fact resolution leaf crate: candidate, schema, load and service resolution over typed facts."
+edition.workspace = true
+license.workspace = true
+name = "Resolve"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Resolve"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+
+# --- External crates ---
+serde = { workspace = true }
+serde_json = { workspace = true }

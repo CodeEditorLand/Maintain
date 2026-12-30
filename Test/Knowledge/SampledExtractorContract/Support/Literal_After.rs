@@ -120,7 +120,4 @@ pub(crate) fn Fn(Text:&str, Callee:&str) -> Vec<String> {
 
 use std::path::PathBuf;
 
-use Derive::{
-	Command::Extract as CommandExtract,
-	Registration::Extract as RegistrationExtract,
-};
+use ::Derive::{Command::Extract as CommandExtract, Registration::Extract as RegistrationExtract};

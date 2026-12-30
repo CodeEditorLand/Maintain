@@ -5,12 +5,12 @@
 #[test]
 fn Fn() {
 	let Events = vec![
-		Derive::Channel::Project::Event::Struct {
+		DeriveChannel::Channel::Project::Event::Struct {
 			Variant:"DocumentsOpen".to_string(),
 
 			Wire:"sky://documents/open".to_string(),
 		},
-		Derive::Channel::Project::Event::Struct {
+		DeriveChannel::Channel::Project::Event::Struct {
 			Variant:"TreeViewCreate".to_string(),
 
 			Wire:"sky://treeview/create".to_string(),
@@ -44,7 +44,7 @@ fn Fn() {
 
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
-	let Raw = ::Derive::SkyEvent::Raw::Fn(
+	let Raw = ::DeriveChannel::SkyEvent::Raw::Fn(
 		Root.parent().and_then(|Each| Each.parent()).expect("land root"),
 	)
 	.expect("the event table reads");
@@ -73,10 +73,5 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
+use ::DeriveChannel::{Channel::{Extract, Extract::RouteTable}, Handler, SkyChannel, Stub};
+use ::Derive::{Define};

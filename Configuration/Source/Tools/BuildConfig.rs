@@ -34,6 +34,13 @@
 //!   one workspace); Substrate crates never depend on Element crates; no member
 //!   depends on the top-level `Maintain` consumer (leaf crates never depend on
 //!   their parent); and the normal/build dependency graph is acyclic.
+//! - Workspace graph completeness: every discovered crate manifest under
+//!   `Element/` and `Substrate/` (honouring `[workspace] exclude` and nested
+//!   workspaces) is listed in `[workspace] members` and every member has a
+//!   manifest; every member `workspace = true` dependency key resolves in
+//!   `[workspace.dependencies]`; every internal `[workspace.dependencies]`
+//!   path entry points at a current member and is referenced by at least one
+//!   member (no orphan leaf crates, missing keys or stale internal entries).
 //! - Semantic cache identity invariants: stage/generator/cache key sources
 //!   never put `CARGO_PKG_VERSION`, file modification time (`.modified()`),
 //!   file size (`file_size()`/`Meta.len`) or `rerun-if-changed` watches into
@@ -64,8 +71,9 @@
 //! Because: these invariants are easy to break silently and expensive to
 //! discover in a full matrix rebuild.
 
-use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 /// The Cargo config path.
 const CARGO_CONFIG:&str = ".cargo/config.toml";
@@ -321,6 +329,14 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		"workspace dependency, feature and profile boundaries hold",
 		Workspace_Boundary_List.is_empty(),
 		&format!("{}", Workspace_Boundary_List.join("; ")),
+	);
+
+	let Workspace_Graph_List = Workspace_Graph_Violations(Root, &Workspace_Members);
+
+	Report.Check(
+		"workspace members and internal dependency entries are complete",
+		Workspace_Graph_List.is_empty(),
+		&format!("{}", Workspace_Graph_List.join("; ")),
 	);
 
 	let Cache_List = Cache_Identity_Violations(Root);
@@ -1067,7 +1083,7 @@ fn Workspace_Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 
 		Edges:&[(String, Vec<String>)],
 
-		Color:&mut BTreeMap<String, u8>,
+		Color:&mut BBTreeMap<String, u8>,
 
 		Stack:&mut Vec<String>,
 
@@ -1114,7 +1130,7 @@ fn Workspace_Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 
 	let Names_List:Vec<String> = Edges.iter().map(|(Name, _)| Name.clone()).collect();
 
-	let mut Color:BTreeMap<String, u8> = BTreeMap::new();
+	let mut Color:BBTreeMap<String, u8> = BBTreeMap::new();
 
 	let mut Stack:Vec<String> = Vec::new();
 
@@ -1315,6 +1331,236 @@ fn Identity_Scoped_Guard(Root:&Path) -> (bool, String) {
 			false => format!("missing: {}", Missing.join(", ")),
 		},
 	)
+}
+
+/// Dependency keys a manifest references through `workspace = true`.
+fn Workspace_References(Manifest:&toml::Value) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut Collect = |Container:&toml::Value| {
+		for Table in ["dependencies", "build-dependencies", "dev-dependencies"] {
+			if let Some(Entries) =
+				Container.get(Table).and_then(|Each| Each.as_table())
+			{
+				for (Key, Value) in Entries {
+					if Value
+						.get("workspace")
+						.and_then(|Each| Each.as_bool())
+						== Some(true)
+					{
+						Out.push(Key.clone());
+					}
+				}
+			}
+		}
+	};
+
+	Collect(Manifest);
+
+	if let Some(Targets) = Manifest.get("target").and_then(|Each| Each.as_table())
+	{
+		for Target in Targets.values() {
+			Collect(Target);
+		}
+	}
+
+	Out.sort();
+
+	Out.dedup();
+
+	Out
+}
+
+/// Walk crate directories: a child counts as a crate when it carries a
+/// `Cargo.toml` (and is not a nested workspace); excluded prefixes prune the
+/// subtree, so documentation and node_modules trees are never walked.
+fn Walk_Crate_Directories(
+	Root:&Path,
+
+	Directory:&Path,
+
+	Excluded:&[String],
+
+	Out:&mut Vec<String>,
+
+	Is_Root:bool,
+) {
+	if !Is_Root && !Directory.join("Cargo.toml").is_file() {
+		return;
+	}
+
+	let Ok(Relative) = Directory.strip_prefix(Root) else {
+		return;
+	};
+
+	let Relative_Text = Hosted::Path::Slash::Fn(&Relative.to_string_lossy());
+
+	if Excluded
+		.iter()
+		.any(|Each| Relative_Text == *Each || Relative_Text.starts_with(&format!("{Each}/")))
+	{
+		return;
+	}
+
+	if !Is_Root {
+		if let Ok(Text) = std::fs::read_to_string(Directory.join("Cargo.toml"))
+		{
+			if toml::from_str::<toml::Value>(&Text)
+				.ok()
+				.and_then(|Each| Each.get("workspace").cloned())
+				.is_some()
+			{
+				return;
+			}
+		}
+
+		Out.push(Relative_Text);
+	}
+
+	let Ok(Entries) = std::fs::read_dir(Directory) else {
+		return;
+	};
+
+	let mut Paths:Vec<PathBuf> = Entries.flatten().map(|Each| Each.path()).collect();
+
+	Paths.sort();
+
+	for Path in Paths {
+		if Path.is_dir() {
+			Walk_Crate_Directories(Root, &Path, Excluded, Out, false);
+		}
+	}
+}
+
+/// Discover every crate manifest directory under `Element/` and `Substrate/`,
+/// honouring `[workspace] exclude` and nested workspaces.
+fn Discovered_Crate_Directories(Root:&Path, Manifest:&toml::Value) -> Vec<String> {
+	let Excluded:Vec<String> = Manifest
+		.get("workspace")
+		.and_then(|Each| Each.get("exclude"))
+		.and_then(|Each| Each.as_array())
+		.map(|Items| {
+			Items
+				.iter()
+				.filter_map(|Each| Each.as_str().map(String::from))
+				.collect()
+		})
+		.unwrap_or_default();
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for Group in ["Substrate", "Element"] {
+		Walk_Crate_Directories(Root, &Root.join(Group), &Excluded, &mut Out, true);
+	}
+
+	Out.sort();
+
+	Out.dedup();
+
+	Out
+}
+
+/// Workspace graph completeness: discovered crate manifests match
+/// `[workspace] members`, member `workspace = true` keys resolve in
+/// `[workspace.dependencies]`, and internal workspace dependency entries point
+/// at current members and are referenced by at least one member.
+fn Workspace_Graph_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
+	let Root_Text = std::fs::read_to_string(Root.join("Cargo.toml")).unwrap_or_default();
+
+	let Root_Manifest:Option<toml::Value> = toml::from_str(&Root_Text).ok();
+
+	let mut Out:Vec<String> = Vec::new();
+
+	if let Some(Manifest) = &Root_Manifest {
+		for Each in Discovered_Crate_Directories(Root, Manifest) {
+			if !Members.iter().any(|Member| *Member == Each) {
+				Out.push(format!(
+					"orphan crate manifest `{Each}/Cargo.toml` is not listed in [workspace] members"
+				));
+			}
+		}
+	}
+
+	for Member in Members {
+		if !Root.join(Member).join("Cargo.toml").is_file() {
+			Out.push(format!("workspace member `{Member}` has no Cargo.toml"));
+		}
+	}
+
+	let Dependencies = Root_Manifest
+		.as_ref()
+		.and_then(|Each| Each.get("workspace"))
+		.and_then(|Each| Each.get("dependencies"))
+		.and_then(|Each| Each.as_table());
+
+	let mut Keys:Vec<String> = Dependencies
+		.map(|Each| Each.keys().cloned().collect())
+		.unwrap_or_default();
+
+	Keys.sort();
+
+	let mut Referenced:Vec<String> = Vec::new();
+
+	for Member in Members {
+		let Some(Manifest) = Member_Manifest(Root, Member) else {
+			continue;
+		};
+
+		for Key in Workspace_References(&Manifest) {
+			if !Keys.contains(&Key) {
+				Out.push(format!(
+					"{Member}: dependency `{Key}` uses workspace = true but [workspace.dependencies] has no `{Key}`"
+				));
+			}
+
+			Referenced.push(Key);
+		}
+	}
+
+	Referenced.sort();
+
+	Referenced.dedup();
+
+	if let Some(Table) = Dependencies {
+		let mut Internal:Vec<String> = Vec::new();
+
+		for (Key, Value) in Table {
+			let Some(Path) = Value.get("path").and_then(|Each| Each.as_str())
+			else {
+				continue;
+			};
+
+			let Path_Text = Hosted::Path::Slash::Fn(Path);
+
+			if !(Path_Text.starts_with("Element/")
+				|| Path_Text.starts_with("Substrate/"))
+			{
+				continue;
+			}
+
+			Internal.push(Key.clone());
+
+			if !Members.iter().any(|Member| *Member == Path_Text) {
+				Out.push(format!(
+					"[workspace.dependencies] `{Key}` points at `{Path_Text}`, which is not a workspace member"
+				));
+			}
+		}
+
+		for Key in Internal {
+			if !Referenced.contains(&Key) {
+				Out.push(format!(
+					"internal [workspace.dependencies] `{Key}` is not referenced by any member"
+				));
+			}
+		}
+	}
+
+	Out.sort();
+
+	Out.dedup();
+
+	Out
 }
 
 /// Whether `Value` has a table key `Key` anywhere below it.

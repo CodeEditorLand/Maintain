@@ -5,6 +5,6 @@ pub(crate) fn Fn() -> (std::path::PathBuf, Services::Record::Manifest::Struct) {
 	(Root::Fn::Fn().expect("land root"), Services::Record::Manifest::Fn())
 }
 
-use ::Codegen::Generator::Services;
+use ::CodegenGenerator::Generator::Services;
 use ::Runtime::Root;
 use LibraryMaintain::Gate;

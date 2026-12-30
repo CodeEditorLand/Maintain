@@ -8,8 +8,8 @@
 //!     the topology, audits every owned manifest/alias section and reports
 //!     every drift finding); writes nothing.
 //!   - Otherwise runs `Catalog::Emit_One` (write-if-changed through
-//!     `Machine::Emit`: both typed projections and every owned manifest
-//!     section), and prints the changed-file count.
+//!     `Machine::Emit`: every owned manifest section), and prints the
+//!     changed-file count.
 //! - `MUST` keep all input reading, auditing, rendering and splicing in
 //!   `Build::Resolution::WorkspaceTopology::{Collect,Render,Splice,Check,
 //!   Emit}`; this handler only maps the verb to the registry row and gate.
@@ -20,8 +20,7 @@
 //!   `crate::Build::Resolution::WorkspaceTopology::Domain::Domain`.
 //! - Emit is a write path (owned files only change when bytes differ).
 
-/// Derive or check the typed workspace topology projections and owned manifest
-/// sections.
+/// Derive or check the owned workspace topology manifest sections.
 ///
 /// # Errors
 ///

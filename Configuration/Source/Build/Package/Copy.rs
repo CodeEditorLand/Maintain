@@ -63,6 +63,12 @@ pub(super) struct Stats {
 	/// Previous `app/` files absent from the new source and dropped by the
 	/// swap.
 	pub(super) Removed:usize,
+
+	/// Bytes of reused `app/` files.
+	pub(super) Reused_Bytes:u64,
+
+	/// Bytes of copied `app/` files.
+	pub(super) Copied_Bytes:u64,
 }
 
 /// Materialize one package source into its `app/` root.
@@ -191,6 +197,10 @@ pub(super) fn Materialize(
 
 		let mut Copied = 0usize;
 
+		let mut Reused_Bytes = 0u64;
+
+		let mut Copied_Bytes = 0u64;
+
 		for Entry in &Plan.Files {
 			let To = Staging.join(&Entry.Relative);
 
@@ -235,15 +245,21 @@ pub(super) fn Materialize(
 			if Reusable && std::fs::hard_link(&Existing_Path, &To).is_ok() {
 				Reused += 1;
 
+				Reused_Bytes +=
+					std::fs::metadata(&Existing_Path).map(|Meta| Meta.len()).unwrap_or(0);
+
 				continue;
 			}
 
 			Hosted::File::Copy::Fn(&Entry.Source, &To)?;
 
 			Copied += 1;
+
+			Copied_Bytes +=
+				std::fs::metadata(&To).map(|Meta| Meta.len()).unwrap_or(0);
 		}
 
-		Ok(Stats { Reused, Copied, Removed })
+		Ok(Stats { Reused, Copied, Removed, Reused_Bytes, Copied_Bytes })
 	})();
 
 	let Stats = match Built {

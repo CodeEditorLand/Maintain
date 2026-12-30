@@ -5,7 +5,4 @@ pub(crate) fn Fn() -> PathBuf { PathBuf::from(env!("CARGO_MANIFEST_DIR")) }
 
 use std::path::PathBuf;
 
-use Derive::{
-	Command::Extract as CommandExtract,
-	Registration::Extract as RegistrationExtract,
-};
+use ::Derive::{Command::Extract as CommandExtract, Registration::Extract as RegistrationExtract};

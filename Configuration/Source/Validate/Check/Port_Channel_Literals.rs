@@ -192,6 +192,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Scanned_Files:usize = 0;
 
+	let mut Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Base in Roots {
 		let Walk_Options = Walk_Options {
 			Extensions:Some(Extensions),
@@ -214,65 +216,109 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				continue;
 			}
 
-			let Text = match std::fs::read_to_string(&File) {
-				Ok(Text) => Text,
-
-				Err(_) => continue,
-			};
-
-			Scanned_Files += 1;
-
-			let mut Hits = Collect(&Text);
-
-			if Relative.ends_with(".rs") {
-				let Test_Ranges =
-					crate::Validate::Check::Shared_Framework::Test_Item_Ranges(
-						&Text,
-					);
-
-				Hits.retain(|(Line, _)| {
-					!Test_Ranges
-						.iter()
-						.any(|(Start, End)| *Line >= *Start && *Line <= *End)
-				});
-			}
-
-			if Hits.is_empty() {
-				continue;
-			}
-
-			match Legacy.iter().find(|(Path, ..)| *Path == Relative.as_str()) {
-				Some((_, Max, _)) => {
-					Matched.insert(Relative.clone());
-
-					Legacy_Hits += Hits.len().min(*Max);
-
-					if Hits.len() > *Max {
-						for (Line, Token) in Hits.iter().skip(*Max) {
-							New_Hits.push(format!(
-								"{Relative}:{Line}: raw `{Token}` beyond the legacy allowance of {Max}; use the generated endpoint or channel constant"
-							));
-						}
-					} else if Hits.len() < *Max {
-						Shrink_Notes.push(format!(
-							"{Relative}: {} -> {} hit(s); lower or delete its Legacy row",
-							Max,
-							Hits.len()
-						));
-					}
-				},
-
-				None => {
-					for (Line, Token) in &Hits {
-						New_Hits.push(format!(
-							"{Relative}:{Line}: raw `{Token}`; use the generated endpoint or channel constant (or add a justified Legacy row only for a non-migratable site)"
-						));
-					}
-				},
-			}
+			Candidates.push((Relative, File));
 		}
 	}
 
+	// Each file's read and token scan is independent; scan concurrently on the
+	// shared Maintain pool and fold in walk order below so scanned counts,
+	// legacy ratchet notes and new-hit rows keep the exact sequential order.
+	let Scans:Vec<Option<Vec<(usize, String)>>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(Relative, File)| {
+			let Hits = match std::fs::read_to_string(File) {
+				Ok(Text) => {
+					let mut Hits = Collect(&Text);
+
+					if Relative.ends_with(".rs") {
+						let Test_Ranges =
+							crate::Validate::Check::Shared_Framework::Test_Item_Ranges(
+								&Text,
+							);
+
+						Hits.retain(|(Line, _)| {
+							!Test_Ranges.iter().any(|(Start, End)| {
+								*Line >= *Start && *Line <= *End
+							})
+						});
+					}
+
+					Some(Hits)
+				},
+
+				Err(_) => None,
+			};
+
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Hits)
+		})
+		.unwrap_or_else(|_| {
+			Candidates
+				.iter()
+				.map(|(Relative, File)| match std::fs::read_to_string(File) {
+					Ok(Text) => {
+						let mut Hits = Collect(&Text);
+
+						if Relative.ends_with(".rs") {
+							let Test_Ranges =
+								crate::Validate::Check::Shared_Framework::Test_Item_Ranges(
+									&Text,
+								);
+
+							Hits.retain(|(Line, _)| {
+								!Test_Ranges.iter().any(|(Start, End)| {
+									*Line >= *Start && *Line <= *End
+								})
+							});
+						}
+
+						Some(Hits)
+					},
+
+					Err(_) => None,
+				})
+				.collect()
+		});
+
+	for ((Relative, _), Scan) in Candidates.into_iter().zip(Scans) {
+		let Some(Hits) = Scan else {
+			continue;
+		};
+
+		Scanned_Files += 1;
+
+		if Hits.is_empty() {
+			continue;
+		}
+
+		match Legacy.iter().find(|(Path, ..)| *Path == Relative.as_str()) {
+			Some((_, Max, _)) => {
+				Matched.insert(Relative.clone());
+
+				Legacy_Hits += Hits.len().min(*Max);
+
+				if Hits.len() > *Max {
+					for (Line, Token) in Hits.iter().skip(*Max) {
+						New_Hits.push(format!(
+							"{Relative}:{Line}: raw `{Token}` beyond the legacy allowance of {Max}; use the generated endpoint or channel constant"
+						));
+					}
+				} else if Hits.len() < *Max {
+					Shrink_Notes.push(format!(
+						"{Relative}: {} -> {} hit(s); lower or delete its Legacy row",
+						Max,
+						Hits.len()
+					));
+				}
+			},
+
+			None => {
+				for (Line, Token) in &Hits {
+					New_Hits.push(format!(
+						"{Relative}:{Line}: raw `{Token}`; use the generated endpoint or channel constant (or add a justified Legacy row only for a non-migratable site)"
+					));
+				}
+			},
+		}
+	}
 	for (Path, ..) in Legacy {
 		if !Matched.contains(*Path) {
 			Shrink_Notes.push(format!(

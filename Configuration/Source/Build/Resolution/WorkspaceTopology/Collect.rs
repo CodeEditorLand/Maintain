@@ -4,16 +4,12 @@
 //!
 //! - `Build(Root) -> Map`: materialises the authored `Owner` declarations
 //!   (packages, export maps, internal package edges, pins, tsconfig paths,
-//!   source-alias blocks, ownership inputs), discovers the Cargo workspace
-//!   members under `Substrate/` and `Element/`, projects the internal
+//!   source-alias blocks), discovers the Cargo workspace members under
+//!   `Substrate/` and `Element/`, projects the internal
 //!   `[workspace.dependencies]` entries declared by the root `Cargo.toml`,
 //!   reads every member manifest for its internal dependency edges, and runs
 //!   `Audit` against the checked-in manifests.
-//! - `Audit(Root, &mut Map)`: appends one `Finding` per drift; never writes. An
-//!   ownership input classified `BuildTree` is a build output tree produced by
-//!   its owning build, so its absence on a clean checkout is not drift; the
-//!   remaining ownership inputs must exist on disk.
-//! - `Ownership_Inputs(Root)`: the typed ownership-map inputs.
+//! - `Audit(Root, &mut Map)`: appends one `Finding` per drift; never writes.
 //! - `MUST` derive member crates from `Cargo.toml` facts (a crate whose
 //!   manifest declares its own `[workspace]` is not a member; the root
 //!   `[workspace] exclude` list owned by `Hosted::Workspace` is honoured) and
@@ -127,27 +123,6 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 	let (Crates, Workspace_Dependencies, Crate_Edges, mut Findings) =
 		Discover_Crates(Root)?;
 
-	let mut Ownership_Inputs:Vec<super::Model::Ownership_Input> = Vec::new();
-
-	for Spec in super::Owner::Ownership_Inputs {
-		Ownership_Inputs.push(super::Model::Ownership_Input {
-			Path:Spec.Path.to_string(),
-			Owner:Spec.Owner.to_string(),
-			Crate:Spec.Crate.to_string(),
-			Package:Spec.Package.to_string(),
-			Export_Subpath:Spec.Export_Subpath.to_string(),
-			Alias:Spec.Alias.to_string(),
-			Runtime:Spec.Runtime.to_string(),
-			Kind:Spec.Kind.to_string(),
-			Generated:Spec.Generated,
-			Consumers:Spec
-				.Consumers
-				.iter()
-				.map(|Each| (*Each).to_string())
-				.collect(),
-		});
-	}
-
 	let mut Map = super::Model::Map {
 		Schema:super::Contract::Schema.to_string(),
 
@@ -171,8 +146,6 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 
 		Crate_Edges,
 
-		Ownership_Inputs,
-
 		Findings:Vec::new(),
 	};
 
@@ -189,13 +162,6 @@ pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
 	Map.Findings.dedup();
 
 	Ok(Map)
-}
-
-/// The typed ownership-map inputs of one root.
-pub fn Ownership_Inputs(
-	Root:&Path,
-) -> Result<Vec<super::Model::Ownership_Input>, String> {
-	Ok(Build(Root)?.Ownership_Inputs)
 }
 
 /// Append every topology drift finding to the map.
@@ -253,8 +219,6 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 	Audit_Source_Aliases(Root, Map, &mut Findings);
 
 	Audit_Cargo(Root, Map, &mut Findings);
-
-	Audit_Ownership_Inputs(Root, Map, &mut Findings);
 
 	for Finding in Findings {
 		Map.Findings.push(Finding);
@@ -782,106 +746,6 @@ fn Audit_Cargo(
 					Edge.Section, Edge.To_Crate, Edge.Via
 				),
 			);
-		}
-	}
-}
-
-fn Audit_Ownership_Inputs(
-	Root:&Path,
-
-	Map:&super::Model::Map,
-
-	Findings:&mut Vec<super::Model::Finding>,
-) {
-	for Input in &Map.Ownership_Inputs {
-		// A `BuildTree` location is a build output tree (for example
-		// `Element/Wind/Target`): it is produced by the owning build, not
-		// checked in, so its absence on a clean checkout is not drift.
-		if Input.Kind != "BuildTree" && !Root.join(&Input.Path).exists() {
-			Push(
-				Findings,
-				super::Contract::Finding_Ownership_Input_Missing,
-				&Input.Path,
-				"ownership input location does not exist on disk",
-			);
-		}
-
-		if !Input.Package.is_empty()
-			&& !Map.Packages.iter().any(|Each| Each.Name == Input.Package)
-		{
-			Push(
-				Findings,
-				super::Contract::Finding_Ownership_Input_Drift,
-				&Input.Path,
-				&format!(
-					"ownership input package `{}` is not a topology package",
-					Input.Package
-				),
-			);
-		}
-
-		if !Input.Export_Subpath.is_empty() {
-			if Map
-				.Packages
-				.iter()
-				.find(|Each| Each.Name == Input.Package)
-				.map(|Each| Each.Key.as_str())
-				.map(|Key| {
-					Map.Exports.iter().any(|Each| {
-						Each.Package == Key
-							&& Each.Subpath == Input.Export_Subpath
-					})
-				})
-				!= Some(true)
-			{
-				Push(
-					Findings,
-					super::Contract::Finding_Ownership_Input_Drift,
-					&Input.Path,
-					&format!(
-						"export subpath `{}` is not in the projected export map of \
-						 `{}`",
-						Input.Export_Subpath, Input.Package
-					),
-				);
-			}
-		}
-
-		if !Input.Alias.is_empty() {
-			let Matching:Vec<&super::Model::Source_Alias> = Map
-				.Source_Aliases
-				.iter()
-				.filter(|Each| Each.Specifier == Input.Alias)
-				.collect();
-
-			if Matching.is_empty() {
-				Push(
-					Findings,
-					super::Contract::Finding_Ownership_Input_Drift,
-					&Input.Path,
-					&format!(
-						"alias `{}` is not projected into any source-alias block",
-						Input.Alias
-					),
-				);
-			}
-
-			for Alias in Matching {
-				let Consumer = Alias.File.split('/').nth(1).unwrap_or("");
-
-				if !Input.Consumers.iter().any(|Each| Each == Consumer) {
-					Push(
-						Findings,
-						super::Contract::Finding_Ownership_Input_Drift,
-						&Input.Path,
-						&format!(
-							"alias `{}` is consumed by `{Consumer}` but the \
-							 ownership input does not declare that consumer",
-							Input.Alias
-						),
-					);
-				}
-			}
 		}
 	}
 }

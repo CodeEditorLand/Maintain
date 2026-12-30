@@ -31,7 +31,7 @@ pub struct Type {
 }
 
 /// The authored language-feature surface policy path.
-pub const Path:&str = "Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Policy.rs";
+pub const Path:&str = "Element/Maintain/CodegenGenerator/Source/Generator/LanguageFeatureSurface/Policy.rs";
 
 /// The one typed policy `Maintain.Codegen.LanguageFeatureSurface` reads.
 pub const Authored:Type = Type {

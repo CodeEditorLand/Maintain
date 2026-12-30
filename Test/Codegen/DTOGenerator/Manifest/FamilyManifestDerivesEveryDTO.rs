@@ -6,10 +6,10 @@
 fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Manifest = Derive::DTO::Derive::Read::Read_Families::Fn(&Root)
+	let Manifest = DeriveDTO::DTO::Derive::Read::Read_Families::Fn(&Root)
 		.expect("Common DTO manifest");
 
-	let Project = Derive::DTO::Derive::Surface::Fn::Fn(&Root)
+	let Project = DeriveDTO::DTO::Derive::Surface::Fn::Fn(&Root)
 		.expect("derived DTO project");
 
 	assert_eq!(Manifest.Families.len(), 26, "Common DTO families");

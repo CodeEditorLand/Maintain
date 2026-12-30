@@ -26,9 +26,13 @@ path = "Source/Library.rs"
 # --- Workspace crates ---
 # The store layout constant and the typed Rest fact readers the ledger reads.
 Common = { workspace = true }
-# The typed Transport, Reverse, DTO and Implementation::Path owners the ledger projects.
-Derive = { workspace = true }
- # The stage bridge and declared-digest owners the ledger calls.
+# The typed Channel, Reverse, DTO, Transport and Implementation::Path owners the ledger projects.
+DeriveChannel = { workspace = true }
+DeriveDTO = { workspace = true }
+DeriveReverse = { workspace = true }
+DeriveTransport = { workspace = true }
+DeriveImplementation = { workspace = true }
+# The stage bridge and declared-digest owners the ledger calls.
 Generator = { workspace = true }
 # The typed generation-registry data tables the ledger counts and reads.
 GeneratorRegistry = { workspace = true }

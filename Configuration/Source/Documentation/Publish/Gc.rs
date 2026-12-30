@@ -66,6 +66,20 @@ pub fn Fn(LandRoot:&Path, Covered:&[String]) -> Outcome {
 			Removed.Pruned_Manifests += 1;
 
 			Removed.Pruned_Trees.push(Entry.Name.clone());
+
+			let Detail = Hosted::Stage::Detail::New(
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Output_Changed,
+			)
+			.With_Changed(true)
+			.With_Success(true);
+
+			let _ = ::Generator::Stage::Record(
+				"Maintain.Documentation.Publish.Gc.Pruned",
+				"Element/Maintain/Configuration/Source/Documentation/Publish/Gc.rs",
+				Hosted::Stage::Measured::default(),
+				Detail,
+			);
 		}
 	}
 

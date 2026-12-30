@@ -26,19 +26,19 @@ fn Fn() {
 	assert!(
 		First.Value.Artifacts.iter().any(|Each| {
 			Each.Relative.as_str()
-				== ::Codegen::Contract::Render::TypeScript_Runtime_Path
+				== ::CodegenContract::Contract::Render::TypeScript_Runtime_Path
 		}),
 		"DTO artifacts include the compact codec runtime module {}",
-		::Codegen::Contract::Render::TypeScript_Runtime_Path
+		::CodegenContract::Contract::Render::TypeScript_Runtime_Path
 	);
 
 	assert!(
 		First.Value.Artifacts.iter().any(|Each| {
 			Each.Relative.as_str()
-				== ::Codegen::Contract::Render::TypeScript_Path
+				== ::CodegenContract::Contract::Render::TypeScript_Path
 		}),
 		"DTO artifacts include the cross-language compatibility barrel {}",
-		::Codegen::Contract::Render::TypeScript_Path
+		::CodegenContract::Contract::Render::TypeScript_Path
 	);
 
 	assert!(First.Key.Is_Canonical());
@@ -102,7 +102,7 @@ fn Fn() {
 	);
 }
 
-use ::Codegen::Derivation::DTO;
+use ::CodegenContract::Derivation::DTO;
 
 /// The SCM provider additions and the QuickPick live-controller fields are
 /// derived from the Rust serde attributes, and the aliases are retained on the
@@ -111,7 +111,7 @@ use ::Codegen::Derivation::DTO;
 fn SCM_And_QuickPick_Wire_Fields_Are_Derived() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Project = Derive::DTO::Derive::Surface::Fn::Fn(&Root)
+	let Project = DeriveDTO::DTO::Derive::Surface::Fn::Fn(&Root)
 		.expect("derived DTO project");
 
 	let SCM = Project

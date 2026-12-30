@@ -69,6 +69,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	M!((Hosted::File::WriteChanged::Fn(&Target, &Text)) |> Context(Target.display()))?;
 
+	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.clone()]);
+
 	crate::Template::Stage::Record_File(
 		LandRoot, &Manager, &Identity, &At, &Target,
 	);

@@ -6,13 +6,13 @@
 //!   `SkyEvent.rs`.
 
 /// One authored channel-event binding; the wire is resolved from `SkyEvent.rs`.
-pub(super) struct Struct {
+pub struct Struct {
 	/// The Wind channel name the renderer service subscribes on.
-	pub(super) Channel:&'static str,
+	pub Channel:&'static str,
 
 	/// The channel event method name.
-	pub(super) Event:&'static str,
+	pub Event:&'static str,
 
 	/// The `SkyEvent::Enum` variant emitted by Mountain.
-	pub(super) Variant:&'static str,
+	pub Variant:&'static str,
 }

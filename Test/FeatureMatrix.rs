@@ -27,7 +27,7 @@ use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::Domain as _;
-use ::Codegen::Output::Tier::CargoFeatures;
+use ::CodegenOutput::Output::Tier::CargoFeatures;
 use LibraryMaintain::FeatureMatrix::{
 	Cargo::{Manifest, Read},
 	Contract,

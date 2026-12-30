@@ -2283,7 +2283,7 @@ fn Render(Derived:&Derived) -> String {
 		"//",
 		"// Source facts: Target/Knowledge.redb#Upstream.VSCodeProtocol (parsed extHost.protocol.ts)",
 		"// Ownership contract derived from stock MainThread customers under Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser/mainThread*.ts plus explicit authored Ownership exceptions (no catch-all Split)",
-		"// Authored policy: Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs (typed wire, payload and minimal non-inferable ownership exceptions)",
+		"// Authored policy: Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol/Policy.rs (typed wire, payload and minimal non-inferable ownership exceptions)",
 		OwnershipCounts.as_str(),
 		"//",
 		"// Every upstream MainThread*Shape method has one row here: wire name, explicit ownership",

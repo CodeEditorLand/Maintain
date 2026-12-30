@@ -272,14 +272,41 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Max_Bytes:None,
 	};
 
-	for File in Walk(&Mountain.join("Configuration/Source"), &Walk_Options) {
-		let Ok(Text) = Read_Text(&File) else {
-			continue;
-		};
+	// Each Mountain Rust source is parsed independently; extract plugins
+	// concurrently on the shared Maintain pool and fold into the set below.
+	let Rust_Files = Walk(&Mountain.join("Configuration/Source"), &Walk_Options);
 
-		if let Ok(Plugins) = Parse::Extract_Tauri_Plugins(&Text) {
-			Used_Plugins.extend(Plugins);
-		}
+	let Plugins_By_File:Vec<Vec<String>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Files, |File| {
+			let Plugins = match Read_Text(File) {
+				Ok(Text) => match Parse::Extract_Tauri_Plugins(&Text) {
+					Ok(Plugins) => Plugins,
+
+					Err(_) => Vec::new(),
+				},
+
+				Err(_) => Vec::new(),
+			};
+
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Plugins)
+		})
+		.unwrap_or_else(|_| {
+			Rust_Files
+				.iter()
+				.map(|File| match Read_Text(File) {
+					Ok(Text) => match Parse::Extract_Tauri_Plugins(&Text) {
+						Ok(Plugins) => Plugins,
+
+						Err(_) => Vec::new(),
+					},
+
+					Err(_) => Vec::new(),
+				})
+				.collect()
+		});
+
+	for Plugins in Plugins_By_File {
+		Used_Plugins.extend(Plugins);
 	}
 
 	for Plugin in &Used_Plugins {

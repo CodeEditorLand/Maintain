@@ -1391,6 +1391,8 @@ pub fn Run(
 
 	DryRun:bool,
 ) -> Result<Summary, String> {
+	let _ = super::Cache::Maintain(Root, Plan, DryRun);
+
 	Run_With(Root, Plan, Check, DryRun, |Suite| {
 		Execute(Root, Suite, Check, DryRun)
 	})

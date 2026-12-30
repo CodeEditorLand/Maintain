@@ -25,6 +25,8 @@ pub mod Index;
 
 pub mod CargoConfig;
 
+pub mod Docs;
+
 pub mod Model;
 
 pub mod NPMrc;

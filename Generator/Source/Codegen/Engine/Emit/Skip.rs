@@ -47,7 +47,7 @@
 //! - `Source_Digest(LandRoot) -> Result<String, String>`: process-cached
 //!   SHA-256 over the sorted `.rs` source rows of
 //!   `Substrate/{Eliminate,Hosted,Syntactic}/Source`,
-//!   `Element/Maintain/Generator/Source` and `Element/Maintain/Codegen/Source`
+//!   `Element/Maintain/Generator/Source` and the `Element/Maintain/Codegen*/Source` leaf crates
 //!   (the renderer, write stage and machine owners), so a renderer, formatter
 //!   or machine edit invalidates every pre-render marker without a manual
 //!   version bump. An unreadable source tree is refused as `Err`; `Begin` then
@@ -415,7 +415,12 @@ fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
 		("Hosted", "Substrate/Hosted/Source"),
 		("Syntactic", "Substrate/Syntactic/Source"),
 		("Generator", "Element/Maintain/Generator/Source"),
-		("Codegen", "Element/Maintain/Codegen/Source"),
+		("CodegenEngine", "Element/Maintain/CodegenEngine/Source"),
+		("CodegenOutput", "Element/Maintain/CodegenOutput/Source"),
+		("CodegenProduct", "Element/Maintain/CodegenProduct/Source"),
+		("CodegenSync", "Element/Maintain/CodegenSync/Source"),
+		("CodegenContract", "Element/Maintain/CodegenContract/Source"),
+		("CodegenGenerator", "Element/Maintain/CodegenGenerator/Source"),
 	] {
 		let Root = LandRoot.join(Relative);
 

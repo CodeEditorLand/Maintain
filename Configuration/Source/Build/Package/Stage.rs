@@ -296,6 +296,26 @@ pub(super) fn Stage_Source_With_Decisions(
 
 	Plan:&crate::Build::Resolution::Plan::Struct,
 ) -> (Result<Outcome, String>, Copy_Decision, Stage_Decision) {
+	let ((Outcome, Copy, Stage), Measured) = Hosted::Stage::Measure(|| {
+		Stage_Source_With_Decisions_Measured(Source, Plan)
+	});
+
+	crate::Performance::Metrics::Package::Record_Stage(
+		Stage.Cache,
+		Stage.Why,
+		Stage.Changed,
+		Measured.Wall_Millis,
+	);
+
+	(Outcome, Copy, Stage)
+}
+
+/// Measured body of `Stage_Source_With_Decisions`.
+fn Stage_Source_With_Decisions_Measured(
+	Source:&Package_Source,
+
+	Plan:&crate::Build::Resolution::Plan::Struct,
+) -> (Result<Outcome, String>, Copy_Decision, Stage_Decision) {
 	let Package_Root = PathBuf::from(&Source.Package_Root);
 
 	let Previous = Read_Previous_Manifest(&Package_Root);
@@ -600,7 +620,7 @@ fn Stage_Input_Digest(
 	let Plan_Digest = Hosted::Stage::Digest_Text(&Plan_Projection);
 
 	let Product_Digest =
-		match ::Codegen::Product::Read::Fn(Path::new(&Source.Land_Root)) {
+		match ::CodegenProduct::Product::Read::Fn(Path::new(&Source.Land_Root)) {
 			Ok(Document) => Hosted::Stage::Digest_Text(&Document.Text),
 
 			Err(_) => String::from("absent"),
@@ -856,8 +876,22 @@ fn Materialize(
 		};
 
 		if let Hosted::Stage::Cache::Probe::Hit(Marker) = &Decision {
-			let Stats =
-				Copy::Stats { Reused:Existing.len(), Copied:0, Removed:0 };
+			let Reused_Bytes:u64 = Existing
+				.keys()
+				.filter_map(|Relative| {
+					std::fs::metadata(Path::new(&Source.App_Root).join(Relative))
+						.ok()
+				})
+				.map(|Meta| Meta.len())
+				.sum();
+
+			let Stats = Copy::Stats {
+				Reused:Existing.len(),
+				Copied:0,
+				Removed:0,
+				Reused_Bytes,
+				Copied_Bytes:0,
+			};
 
 			return (
 				Ok(Materialized { Files:Existing, App_Digest }),
@@ -914,6 +948,18 @@ fn Materialize(
 
 		(Outcome, Cache, Why, Some(Input_Digest), Output_Digest, true, Stats)
 	});
+
+	crate::Performance::Metrics::Package::Record_Copy(
+		Cache,
+		Why,
+		Changed,
+		Stats.Reused as u64,
+		Stats.Copied as u64,
+		Stats.Removed as u64,
+		Stats.Reused_Bytes,
+		Stats.Copied_Bytes,
+		Measured.Wall_Millis,
+	);
 
 	let Detail = match &Outcome {
 		Ok(_) => {

@@ -5,7 +5,8 @@
 //! - `Schema index`: declares `RenderAggregateIndex`,
 //!   `RenderColdWarmInputChange`, `RenderCrateCache`, `RenderCrateSingleCrate`,
 //!   `RenderCrateTargets`, `RenderItemCache`, `RenderScheduleAffected`,
-//!   `RenderSharedMetadataFallback`, `RenderSingleTreeRerender`.
+//!   `RenderSharedMetadataFallback`, `RenderSharedMetadataGc`,
+//!   `RenderSingleTreeRerender`.
 //!
 //! ## Limits
 //!
@@ -34,6 +35,9 @@ pub mod RenderScheduleAffected;
 
 #[path = "Render/RenderSharedMetadataFallback.rs"]
 pub mod RenderSharedMetadataFallback;
+
+#[path = "Render/RenderSharedMetadataGc.rs"]
+pub mod RenderSharedMetadataGc;
 
 #[path = "Render/RenderSingleTreeRerender.rs"]
 pub mod RenderSingleTreeRerender;

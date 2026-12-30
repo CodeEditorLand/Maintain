@@ -12,16 +12,16 @@
 //!   categories own the names.
 
 /// One per-owner directory fence projection.
-pub(super) struct Struct {
+pub struct Struct {
 	/// Repository-relative path of the generated fence file.
-	pub(super) Path:&'static str,
+	pub Path:&'static str,
 
 	/// First `//! # ...` module-doc line of the generated file.
-	pub(super) Header:&'static str,
+	pub Header:&'static str,
 
 	/// Visibility prefix of the generated `Const` list.
-	pub(super) Visibility:&'static str,
+	pub Visibility:&'static str,
 
 	/// Whether the generated file also exposes `pub fn Fn(Name:&str) -> bool`.
-	pub(super) Wrapper:bool,
+	pub Wrapper:bool,
 }

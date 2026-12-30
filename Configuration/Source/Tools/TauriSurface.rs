@@ -143,8 +143,8 @@ const PROFILE_INPUT_ROOTS:&[&str] = &[
 	Common::Profile::Layout::Build::GeneratedProfileDescriptorsFile::Const,
 	Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const,
 	"Element/Mountain/Cargo.toml",
-	"Element/Maintain/Codegen/Source/Output/Tier/CargoFeatures.rs",
-	"Element/Maintain/Codegen/Source/Output/Tier/Table/Capabilities.rs",
+	"Element/Maintain/CodegenOutput/Source/Output/Tier/CargoFeatures.rs",
+	"Element/Maintain/CodegenOutput/Source/Output/Tier/Table/Capabilities.rs",
 ];
 
 /// The canonical `Land.Certificate/1` provenance certificate for this

@@ -100,20 +100,20 @@ pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
 
 /// Typed DTO manifest module declaration, repository-relative.
 pub const Manifest_Source_Root:&str =
-	"Element/Maintain/Derive/Source/DTO/Manifest.rs";
+	"Element/Maintain/DeriveDTO/Source/DTO/Manifest.rs";
 
 /// Typed DTO manifest owner directory, repository-relative.
 pub const Manifest_Source_Directory:&str =
-	"Element/Maintain/Derive/Source/DTO/Manifest";
+	"Element/Maintain/DeriveDTO/Source/DTO/Manifest";
 
 /// Folded cross-language contract schema/renderer directory,
 /// repository-relative.
 pub const Contract_Source_Directory:&str =
-	"Element/Maintain/Codegen/Source/Contract";
+	"Element/Maintain/CodegenContract/Source/Contract";
 
 /// Folded cross-language contract module declaration, repository-relative.
 pub const Contract_Source_Root:&str =
-	"Element/Maintain/Codegen/Source/Contract.rs";
+	"Element/Maintain/CodegenContract/Source/Contract.rs";
 
 /// Checked-in derivation certificate, repository-relative.
 pub const Certificate_Path:&str =
@@ -520,15 +520,18 @@ impl DerivationDomain for Domain {
 				std::slice::from_ref(&Project),
 			);
 
-		type Prepared = (
+		type Prepared_Artifact = (
 			Rendered,
 			Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>,
 		);
 
-		let Prepared:Vec<(Prepared, Prepared)> =
-			::Runtime::Pool::Ordered::Fn::Fn(
+		let Prepared_Families:Vec<(Prepared_Artifact, Prepared_Artifact)> =
+			::Runtime::Pool::Ordered::Each::Fn(
 				&Order,
-				|Family:&&Family_Model| -> Result<(Prepared, Prepared), Error> {
+				|Family:&&Family_Model| -> Result<
+					(Prepared_Artifact, Prepared_Artifact),
+					Error,
+				> {
 					let Family:&Family_Model = *Family;
 
 					let Family_Material =
@@ -588,7 +591,7 @@ impl DerivationDomain for Domain {
 				},
 			)?;
 
-		for (Ts, Rust) in Prepared {
+		for (Ts, Rust) in Prepared_Families {
 			Artifacts.push(Finish_Artifact(Ts, Input.Record));
 
 			Artifacts.push(Finish_Artifact(Rust, Input.Record));
@@ -636,7 +639,7 @@ impl DerivationDomain for Domain {
 		let Prepared_Contract:Vec<(
 			Rendered,
 			Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>,
-		)> = ::Runtime::Pool::Ordered::Fn::Fn(
+		)> = ::Runtime::Pool::Ordered::Each::Fn(
 			&Contract_Families,
 			|Family:&String| -> Result<
 				(Rendered, Option<::Generator::Codegen::Engine::Emit::Skip::Ticket>),
@@ -646,7 +649,7 @@ impl DerivationDomain for Domain {
 
 				let Family_Material =
 					::Generator::Codegen::Engine::Emit::Skip::Digest_Material(&[
-						&Contract_Material,
+						Contract_Material.as_str(),
 						Family,
 					]);
 

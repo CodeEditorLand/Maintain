@@ -23,6 +23,16 @@
 //!   share the common stage owners; Regenerate-only and Build-only stages stay
 //!   in their surface; the seven Regenerate groups map to the fine DAG stages
 //!   in group order.
+//! - `Stage_From_ID_Round_Trips_For_Impact_And_Watch_Selections`: every stage
+//!   id resolves through `Stage::From_ID` and unknown ids resolve to `None`.
+//! - `Report_Savings_And_JSONL_Use_Shared_Metrics_Owner`: report savings and
+//!   JSONL delegate to the shared `Performance::Metrics` aggregation/line
+//!   owner and carry the bypass flag.
+//! - `Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs`: an
+//!   incremental checkpoint hit resumes without running the body; a full bypass
+//!   run records `Bypass=true`, `uncached`/`cache-disabled`, runs the body and
+//!   never overwrites the recorded checkpoint; JSON/JSONL and
+//!   `Performance::Metrics::Pipeline_Row` carry the same bypass and savings.
 //! - `MUST` use temporary directories only, serialize every test and every
 //!   environment mutation through one guard, and restore every variable.
 
@@ -455,6 +465,8 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 		Passed:true,
 
+		Bypass:false,
+
 		Stages:vec![
 			super::Stage_Outcome {
 				Stage:Stage::OrderCheck,
@@ -531,6 +543,8 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 	assert_eq!(Json["passed"], true);
 
+	assert_eq!(Json["bypass"], false);
+
 	let Jsonl = Report.To_JSONL();
 
 	let Lines:Vec<serde_json::Value> = Jsonl
@@ -553,6 +567,142 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 	assert_eq!(Lines[3]["kind"], "savings");
 
 	assert_eq!(Lines[3]["savings"], Savings);
+
+	assert_eq!(Lines[3]["bypass"], false);
+}
+
+
+#[test]
+fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
+	let _Serial = Serial();
+
+	let Temp = Temp::Create("pipeline-bypass");
+
+	let Root = &Temp.Root;
+
+	let _Shared = Environment_Guard::Isolate(Root);
+
+	let _Reactor = Environment_Guard::Set("LAND_REACTOR_BUILD", Some("0"));
+
+	let Selected = [Stage::Gate];
+
+	let First = super::Run_Stages_With(
+		Root,
+		&Selected,
+		Test_Digests,
+		|Node, _Root| {
+			assert_eq!(Node, Stage::Gate);
+
+			Ok(Stage_Result::New(false, "ok"))
+		},
+	)
+	.expect("initial subset run");
+
+	assert!(!First.Bypass);
+
+	assert_eq!(First.Ran().len(), 1);
+
+	let Digests = Test_Digests(Root, Stage::Gate).expect("gate digests");
+
+	assert!(
+		Checkpoint::Is_Current(Root, Stage::Gate.Checkpoint_Key(), &Digests),
+		"a non-forced successful stage records its checkpoint"
+	);
+
+	let mut Second_Calls:Vec<Stage> = Vec::new();
+
+	let Second = super::Run_Stages_With(
+		Root,
+		&Selected,
+		Test_Digests,
+		|Node, _Root| {
+			Second_Calls.push(Node);
+
+			Ok(Stage_Result::New(false, "unexpected rerun"))
+		},
+	)
+	.expect("resumed subset run");
+
+	assert!(Second_Calls.is_empty(), "a current checkpoint skips the stage body");
+
+	assert!(!Second.Bypass);
+
+	assert_eq!(Second.Resumed().len(), 1);
+
+	let Resumed = Second.Outcome(Stage::Gate).expect("gate outcome");
+
+	assert_eq!(Resumed.Status, Status::Resumed);
+
+	assert_eq!(Resumed.Cache, Some(Hosted::Stage::Cache_Status::Hit));
+
+	assert_eq!(Resumed.Why, Some(Hosted::Stage::Why_Rebuilt::Current));
+
+	assert_eq!(Resumed.Detail, "checkpoint current");
+
+	let mut Full_Calls:Vec<Stage> = Vec::new();
+
+	let Full = super::Run_Stages_Full_With(
+		Root,
+		&Selected,
+		Test_Digests,
+		|Node, _Root| {
+			Full_Calls.push(Node);
+
+			Ok(Stage_Result::New(true, "full"))
+		},
+	)
+	.expect("full bypass subset run");
+
+	assert_eq!(Full_Calls, vec![Stage::Gate], "full bypass always runs the body");
+
+	assert!(Full.Bypass);
+
+	assert_eq!(Full.Ran().len(), 1);
+
+	let Ran = Full.Outcome(Stage::Gate).expect("full gate outcome");
+
+	assert_eq!(Ran.Status, Status::Ran);
+
+	assert_eq!(Ran.Cache, Some(Hosted::Stage::Cache_Status::Uncached));
+
+	assert_eq!(Ran.Why, Some(Hosted::Stage::Why_Rebuilt::Cache_Disabled));
+
+	assert!(
+		Checkpoint::Is_Current(Root, Stage::Gate.Checkpoint_Key(), &Digests),
+		"full bypass must not overwrite or clear the recorded checkpoint"
+	);
+
+	let Json = Full.To_JSON();
+
+	assert_eq!(Json["bypass"], true);
+
+	assert_eq!(Json["stages"][0]["status"], "ran");
+
+	assert_eq!(Json["stages"][0]["cache"], "uncached");
+
+	assert_eq!(Json["stages"][0]["why"], "cache-disabled");
+
+	assert_eq!(Second.To_JSON()["bypass"], false);
+
+	let Lines:Vec<serde_json::Value> = Full
+		.To_JSONL()
+		.lines()
+		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
+		.collect();
+
+	assert_eq!(Lines[1]["kind"], "savings");
+
+	assert_eq!(Lines[1]["bypass"], true);
+
+	assert_eq!(Lines[1]["savings"]["uncached"], 1);
+
+	let Row = crate::Performance::Metrics::Pipeline_Row::From_Report(&Full);
+
+	assert!(Row.Bypass);
+
+	assert_eq!(Row.Savings.Uncached, 1);
+
+	assert_eq!(Row.Savings.Ran, 1);
 }
 
 struct Environment_Guard {

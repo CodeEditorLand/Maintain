@@ -1,0 +1,35 @@
+# Receipt - The verification receipt leaf crate: observe, persist, show and write typed receipts over Resolve and Verify.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Receipt - The verification receipt leaf crate: observe, persist, show and write typed receipts over Resolve and Verify."
+edition.workspace = true
+license.workspace = true
+name = "Receipt"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Receipt"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+Identity = { workspace = true }
+Resolve = { workspace = true }
+Verify = { workspace = true }
+
+# --- External crates ---
+rayon = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

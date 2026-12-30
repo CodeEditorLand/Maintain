@@ -8,4 +8,4 @@
 
 /// The typed Services manifest owner that holds the interface rows.
 pub const Const:&str =
-	"Element/Maintain/Codegen/Source/Generator/Services/Record/Manifest.rs";
+	"Element/Maintain/CodegenGenerator/Source/Generator/Services/Record/Manifest.rs";

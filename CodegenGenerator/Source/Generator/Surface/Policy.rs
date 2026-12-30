@@ -90,7 +90,7 @@ pub struct Type {
 
 /// The authored surface policy path.
 pub const Path:&str =
-	"Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs";
+	"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Policy.rs";
 
 /// The one typed surface policy `Maintain.Codegen.Surface` reads.
 pub const Authored:Type = Type {

@@ -31,6 +31,12 @@
 //!   recorded manifest without merging per-Element trees (mechanism:
 //!   `Publish::Host`, `Publish::Manifest`, `Publish::Cache` and
 //!   `Publish::Verify` called from `Verify`).
+//! - `MUST` keep per-tree rustdoc shared metadata (`crates.js`, `src-files.js`,
+//!   `index.html`, `search.index`, `static.files`) complete across partial
+//!   crate renders, falling back to a full clean render when stale or missing,
+//!   and verify aggregate index links plus every per-Element publish manifest
+//!   across all trees for full-scope `Verify` (mechanism:
+//!   `Render::Crate::Shared_Complete` and `Publish::Cross`).
 //! - `MUST` select full uncached verification for `--Full`/`--Release` (CLI
 //!   `Documentation` or `Run::Verify`) and emit one
 //!   `Maintain.Documentation.Verify.<tree>` stage record per tree with cache

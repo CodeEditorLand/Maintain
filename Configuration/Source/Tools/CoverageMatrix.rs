@@ -154,6 +154,44 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	Report
 }
 
+/// The current semantic input digest of the `--Fix` refresh slot for one matrix
+/// path (file digest, output selector, generator and metadata digest).
+pub fn Expected_Input_Digest(Root:&Path, Path:&Path) -> Option<String> {
+	let File_Digest = Hosted::Digest::File::Fn(Path).ok()?;
+
+	let At = crate::Template::Stage::At(Root, Path);
+
+	let Metadata = crate::Template::Stage::Metadata_Digest(Root);
+
+	Some(Hosted::Stage::Digest_Parts(&[
+		"land.coverage-matrix-fix/2",
+		Generator,
+		&At,
+		&File_Digest,
+		&Metadata,
+	]))
+}
+
+/// Verify one coverage matrix file read-only: structural errors and derived
+/// count drifts are refused; answers `(operations, namespace groups)`.
+///
+/// # Errors
+///
+/// Returns the structural errors or derived-count drifts of the matrix.
+pub fn Verify_Path(Path:&Path) -> Result<(usize, usize), String> {
+	let Evaluation = Evaluate(Path);
+
+	if !Evaluation.Errors.is_empty() {
+		return Err(Evaluation.Errors.join("; "));
+	}
+
+	if !Evaluation.Drifts.is_empty() {
+		return Err(Evaluation.Drifts.join("; "));
+	}
+
+	Ok((Evaluation.Total, Evaluation.Groups.len()))
+}
+
 /// Run the `CoverageMatrix` operation; returns the process exit code.
 pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	let Path = match Matrix {
@@ -175,17 +213,7 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	let Cache = if Fix {
-		Hosted::Digest::File::Fn(&Path).ok().map(|File_Digest| {
-			let Metadata = crate::Template::Stage::Metadata_Digest(Root);
-
-			let Input = Hosted::Stage::Digest_Parts(&[
-				"land.coverage-matrix-fix/2",
-				Generator,
-				&At,
-				&File_Digest,
-				&Metadata,
-			]);
-
+		Expected_Input_Digest(Root, &Path).map(|Input| {
 			let Configuration =
 				::Generator::Provenance::Digest::Configuration_Digest(&[
 					("stage", "maintain-coverage-matrix"),

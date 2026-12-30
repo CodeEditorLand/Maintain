@@ -43,7 +43,7 @@
 //! - `MUST` derive every row from an existing table or fact; the ledger holds
 //!   no surface list of its own (mechanism: the typed `Derived::Surface` and
 //!   `Derived::Protocol` rows, `Table`, `Claims`, `Wires`, `JSON`,
-//!   `Derive::Reverse::Fn`, `Derive::SkyChannel::Rows` and
+//!   `DeriveReverse::Reverse::Fn`, `DeriveChannel::SkyChannel::Rows` and
 //!   `Common::Domain::Route`).
 //! - `MUST` merge overrides by surface so one surface has one effective row;
 //!   the override provider wins and the stage records `Authored` (mechanism:
@@ -81,8 +81,8 @@
 //!   a fresh derivation; a missing or changed output section also forces a
 //!   fresh derivation and republish. Gate checks always derive fresh and never
 //!   accept a cached result.
-//! - Reverse route rows come from the typed `Derive::Reverse::Fn` owner and Sky
-//!   channel listener rows from the typed `Derive::SkyChannel::Rows` owner; the
+//! - Reverse route rows come from the typed `DeriveReverse::Reverse::Fn` owner and Sky
+//!   channel listener rows from the typed `DeriveChannel::SkyChannel::Rows` owner; the
 //!   generated `ReverseRoutes.ts` and `SkyChannels.ts` text formats are not
 //!   parsed here.
 //!

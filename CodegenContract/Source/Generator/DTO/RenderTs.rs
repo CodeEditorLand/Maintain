@@ -27,7 +27,7 @@
 pub fn Fn(Family:&Family_Model) -> Type<String> {
 	let mut Sections:Vec<Section> = vec![Section::Text(String::from(
 		"// Common DTO declarations generated from \
-		 Element/Maintain/Derive/Source/DTO/Manifest.\n// Do not \
+		 Element/Maintain/DeriveDTO/Source/DTO/Manifest.\n// Do not \
 		 edit by hand; run `Maintain Codegen DTO`.\n",
 	))];
 

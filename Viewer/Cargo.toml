@@ -1,0 +1,33 @@
+# Viewer - The documentation viewer leaf crate: document, publish, asset compose and Dockerfile emission.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Viewer - The documentation viewer leaf crate: document, publish, asset compose and Dockerfile emission."
+edition.workspace = true
+license.workspace = true
+name = "Viewer"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Viewer"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Evidential = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+serde_json = { workspace = true }
+tokio = { workspace = true }
+topcoat = { workspace = true }

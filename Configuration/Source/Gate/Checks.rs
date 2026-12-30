@@ -18,8 +18,9 @@
 //!   and is worth caching. File-based checks with complete declared inputs
 //!   (including `FixtureEnvironment`, `GenerationRegistryCheck`,
 //!   `GenerationSpliceCheck`, `KnowledgeDCEServicesCheck`, the generation
-//!   provenance/TypeScript checks and the surface/profile checks whose
-//!   declarations cover every read) are `Cache: true`; fast pure in-memory
+//!   provenance/TypeScript checks, `GenerationCollisionCheck` whose
+//!   compiled-ledger inputs are declared in full and the surface/profile checks
+//!   whose declarations cover every read) are `Cache: true`; fast pure in-memory
 //!   checks and broad-read checks whose inputs are not fully represented by a
 //!   cheap digest set (`TemplateCheck`, `ProfileMatrixCheck`,
 //!   `VerificationMatrixCheck`) stay `Cache: false` in the declared-input slot
@@ -436,6 +437,60 @@ pub fn Verification_Matrix_Cache_Invalidate(Root:&std::path::Path) -> bool {
 
 		&Config,
 	)
+}
+
+/// Complete declared inputs of the template projection check.
+pub fn Template_Check_Inputs() -> &'static [&'static str] {
+	crate::Gate::Check::Surface::Template_Check::Declared_Inputs()
+}
+
+/// Complete semantic input digest of the template projection check.
+pub fn Template_Check_Input_Digest(Root:&std::path::Path) -> String {
+	crate::Gate::Check::Surface::Template_Check::Input_Digest(Root)
+}
+
+/// Probe the cached template-check outcome.
+pub fn Template_Check_Cache_Probe(
+	Root:&std::path::Path,
+) -> Result<Hosted::Stage::Cache::Probe, String> {
+	crate::Gate::Check::Surface::Template_Check::Cache_Probe(Root)
+}
+
+/// Record a passing template-check outcome.
+pub fn Template_Check_Cache_Record(Root:&std::path::Path) -> bool {
+	crate::Gate::Check::Surface::Template_Check::Cache_Record(Root)
+}
+
+/// Evict a recorded template-check outcome.
+pub fn Template_Check_Cache_Invalidate(Root:&std::path::Path) -> bool {
+	crate::Gate::Check::Surface::Template_Check::Cache_Invalidate(Root)
+}
+
+/// Complete declared inputs of the profile-matrix check.
+pub fn Profile_Matrix_Check_Inputs() -> &'static [&'static str] {
+	crate::Gate::Check::Surface::Profile_Matrix_Check::Declared_Inputs()
+}
+
+/// Complete semantic input digest of the profile-matrix check.
+pub fn Profile_Matrix_Check_Input_Digest(Root:&std::path::Path) -> String {
+	crate::Gate::Check::Surface::Profile_Matrix_Check::Input_Digest(Root)
+}
+
+/// Probe the cached profile-matrix outcome.
+pub fn Profile_Matrix_Check_Cache_Probe(
+	Root:&std::path::Path,
+) -> Result<Hosted::Stage::Cache::Probe, String> {
+	crate::Gate::Check::Surface::Profile_Matrix_Check::Cache_Probe(Root)
+}
+
+/// Record a passing profile-matrix outcome.
+pub fn Profile_Matrix_Check_Cache_Record(Root:&std::path::Path) -> bool {
+	crate::Gate::Check::Surface::Profile_Matrix_Check::Cache_Record(Root)
+}
+
+/// Evict a recorded profile-matrix outcome.
+pub fn Profile_Matrix_Check_Cache_Invalidate(Root:&std::path::Path) -> bool {
+	crate::Gate::Check::Surface::Profile_Matrix_Check::Cache_Invalidate(Root)
 }
 
 fn Run_Verification_Matrix(Root:&std::path::Path) -> Result<(), String> {
@@ -982,8 +1037,8 @@ pub fn All() -> &'static [Check] {
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Services_Parity.rs",
-				"Element/Maintain/Codegen/Source/Generator/Services",
-				"Element/Maintain/Codegen/Source/Generator/Services/Record/Manifest.rs",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Services",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Services/Record/Manifest.rs",
 				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
 				"Element/Rest/Generated/Fact",
 				"Target/Knowledge.redb",
@@ -1075,8 +1130,24 @@ pub fn All() -> &'static [Check] {
 				"Element/Maintain/Implementation/Source",
 				"Element/Maintain/Configuration/Source",
 				"Element/Maintain/Derive/Source",
+				"Element/Maintain/DeriveEditor/Source",
+				"Element/Maintain/DeriveChannel/Source",
+				"Element/Maintain/DeriveDTO/Source",
+				"Element/Maintain/DeriveReverse/Source",
+				"Element/Maintain/DeriveTransport/Source",
+				"Element/Maintain/DeriveImplementation/Source",
+				"Element/Maintain/DeriveRun/Source",
+				"Element/Maintain/DeriveFactKeys/Source",
+				"Element/Maintain/DeriveDiscard/Source",
+				"Element/Maintain/DeriveRuntime/Source",
+				"Element/Maintain/DeriveTrack/Source",
 				"Substrate/Store/Source/Build",
-				"Element/Maintain/Codegen/Source",
+				"Element/Maintain/CodegenEngine/Source",
+				"Element/Maintain/CodegenOutput/Source",
+				"Element/Maintain/CodegenProduct/Source",
+				"Element/Maintain/CodegenSync/Source",
+				"Element/Maintain/CodegenContract/Source",
+				"Element/Maintain/CodegenGenerator/Source",
 				"Element/Mountain/Composition/Configuration/Source",
 				"Element/Exchange/Configuration/Source",
 				"Element/Common/Configuration/Source",
@@ -1123,8 +1194,24 @@ pub fn All() -> &'static [Check] {
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 				"Element/Maintain/Configuration/Source/Registry",
 				"Element/Maintain/Configuration/Source",
-				"Element/Maintain/Codegen/Source",
+				"Element/Maintain/CodegenEngine/Source",
+				"Element/Maintain/CodegenOutput/Source",
+				"Element/Maintain/CodegenProduct/Source",
+				"Element/Maintain/CodegenSync/Source",
+				"Element/Maintain/CodegenContract/Source",
+				"Element/Maintain/CodegenGenerator/Source",
 				"Element/Maintain/Derive/Source",
+				"Element/Maintain/DeriveEditor/Source",
+				"Element/Maintain/DeriveChannel/Source",
+				"Element/Maintain/DeriveDTO/Source",
+				"Element/Maintain/DeriveReverse/Source",
+				"Element/Maintain/DeriveTransport/Source",
+				"Element/Maintain/DeriveImplementation/Source",
+				"Element/Maintain/DeriveRun/Source",
+				"Element/Maintain/DeriveFactKeys/Source",
+				"Element/Maintain/DeriveDiscard/Source",
+				"Element/Maintain/DeriveRuntime/Source",
+				"Element/Maintain/DeriveTrack/Source",
 				"Element/Mountain/Composition/Configuration/Source",
 				"Element/Maintain/Implementation/Source",
 				"Substrate/Store/Source/Build",

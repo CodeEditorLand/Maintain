@@ -1,0 +1,36 @@
+# StateAuthority 🧭 - The state-authority matrix derivation leaf crate: reads the shared service, protocol, Sky bridge and policy facts and emits the typed Land.StateAuthority/1 matrix, TypeScript projection, derived rows and gate.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "StateAuthority 🧭 - The state-authority matrix derivation leaf crate: reads the shared service, protocol, Sky bridge and policy facts and emits the typed Land.StateAuthority/1 matrix, TypeScript projection, derived rows and gate."
+edition.workspace = true
+license.workspace = true
+name = "StateAuthority"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "StateAuthority"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+CodegenGenerator = { workspace = true }
+Common = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

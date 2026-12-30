@@ -16,6 +16,16 @@
 //!   zero-finding result. A failed verification is never recorded, and any
 //!   changed certificate byte, fresh certificate, row digest, path, policy or
 //!   authority field changes the identity and misses.
+//! - Shard-aware identity: the Maintain cache key additionally folds
+//!   `Provenance::Shard::Certificate_Shard_Digest_For(Root, committed)`, the
+//!   per-shard `Store::Shard` Merkle roots of the shards named by the
+//!   certificate's `Target/Knowledge.redb#<Section>` input/output rows. A
+//!   changed shard therefore recomputes every certificate referencing that
+//!   shard even when the referenced section's own digest is unchanged, while a
+//!   change in another shard leaves the certificate key and its verified pass
+//!   reusable. The helper wraps the caller resolver's section identity with the
+//!   per-shard roots without changing the Hosted Drift verifier or adding a
+//!   Store dependency to Hosted.
 //! - Full/release bypass: `Validate::Incremental::Bypass_Active()`,
 //!   `LAND_CERTIFICATE_OUTCOME_RECHECK` or `LAND_GATE_OUTCOME_RECHECK`, and a
 //!   disabled shared cache (`LAND_REACTOR_BUILD=0`) all skip probing and
@@ -59,14 +69,38 @@ struct Outcome_Cache<'a> {
 	Root:&'a Path,
 
 	Relative:&'a str,
+
+	Shard_Digest:String,
+}
+
+impl<'a> Outcome_Cache<'a> {
+	fn New(Root:&'a Path, Relative:&'a str) -> Self {
+		let Shard_Digest = match Hosted::Certificate::Read(Root, Relative) {
+			Ok(Cert) => crate::Provenance::Shard::Certificate_Shard_Digest_For(
+				Root, &Cert,
+			),
+
+			Err(_) => String::new(),
+		};
+
+		Outcome_Cache { Root, Relative, Shard_Digest }
+	}
 }
 
 fn Identity_Key(
 	Relative:&str,
 
 	Identity:&str,
+
+	Shard_Digest:&str,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
 	let Name = Relative;
+
+	let Input = Hosted::Stage::Digest_Parts(&[
+		"land.certificate-outcome-input/1",
+		Identity,
+		Shard_Digest,
+	]);
 
 	let Owner = Hosted::Stage::Digest_Parts(&[
 		"land.certificate-outcome-owner/1",
@@ -95,7 +129,7 @@ fn Identity_Key(
 		&crate::Validate::Incremental::Namespace_Of(Stage),
 		Stage,
 		Name,
-		Identity,
+		Input.as_str(),
 		&Owner,
 		&Generator,
 		&Configuration,
@@ -108,7 +142,9 @@ impl Hosted::Derivation::Drift::Certificate_Outcome_Cache for Outcome_Cache<'_> 
 			return false;
 		}
 
-		let Ok(Key) = Identity_Key(self.Relative, Identity) else {
+		let Ok(Key) =
+			Identity_Key(self.Relative, Identity, &self.Shard_Digest)
+		else {
 			return false;
 		};
 
@@ -126,7 +162,9 @@ impl Hosted::Derivation::Drift::Certificate_Outcome_Cache for Outcome_Cache<'_> 
 			return;
 		}
 
-		let Ok(Key) = Identity_Key(self.Relative, Identity) else {
+		let Ok(Key) =
+			Identity_Key(self.Relative, Identity, &self.Shard_Digest)
+		else {
 			return;
 		};
 
@@ -158,7 +196,7 @@ where
 {
 	Hosted::Scan::Cache::Bind(Root);
 
-	let Cache = Outcome_Cache { Root, Relative };
+	let Cache = Outcome_Cache::New(Root, Relative);
 
 	Hosted::Derivation::Drift::Verify_Certificate_Cached(
 		Root, Relative, Fresh, Generator, Resolve, &Cache,
@@ -180,7 +218,7 @@ where
 
 	let Relative = Declaration.Certificate.as_deref().unwrap_or("");
 
-	let Cache = Outcome_Cache { Root:Declaration.Root.as_path(), Relative };
+	let Cache = Outcome_Cache::New(Declaration.Root.as_path(), Relative);
 
 	Hosted::Derivation::Drift::Verify_With_Cached(Declaration, Resolve, &Cache)
 }
@@ -327,7 +365,8 @@ mod Test {
 		)
 		.expect("identity");
 
-		let Key = Identity_Key("Cert.json", &Identity).expect("identity key");
+		let Key =
+			Identity_Key("Cert.json", &Identity, "").expect("identity key");
 
 		assert!(
 			crate::Validate::Incremental::Probe(Root, &Key, Stage, "Cert.json").Is_Hit()

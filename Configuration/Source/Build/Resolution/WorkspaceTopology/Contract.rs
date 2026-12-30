@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Holds the workspace topology schema, derivation identity, projection
-//!   paths, the alias-block markers and the closed finding vocabulary shared by
-//!   the collector, renderer, emitter and gate.
+//! - Holds the workspace topology schema, derivation identity, the
+//!   alias-block markers and the closed finding vocabulary shared by the
+//!   collector, renderer, emitter and gate.
 //! - `Alias_Begin` / `Alias_End`: the line markers that delimit a generated
 //!   source-alias block inside a TypeScript configuration file. JSON manifests
 //!   (`package.json`, `tsconfig*.json`, `Cargo.toml`) are owned by member key,
@@ -26,14 +26,8 @@ pub const Domain_Version:&str = "workspace-topology/1";
 /// Producer named in banners, certificates and the map header.
 pub const Generator:&str = "Maintain WorkspaceTopology";
 
-/// Exact command that regenerates the topology projections and manifests.
+/// Exact command that regenerates the owned workspace topology manifest sections.
 pub const Regen_Command:&str = "cargo run -q -p Maintain -- WorkspaceTopology";
-
-/// Typed Rust projection of the workspace topology.
-pub const Rust_Projection_Relative:&str = "Element/Maintain/Configuration/Generated/WorkspaceTopology/WorkspaceTopology.rs";
-
-/// Typed TypeScript projection of the workspace topology.
-pub const TypeScript_Projection_Relative:&str = "Element/Common/TypeScript/Generated/WorkspaceTopology/WorkspaceTopology.ts";
 
 /// Line marker opening a generated source-alias block.
 pub const Alias_Begin:&str = "// <workspace-topology:alias:begin>";
@@ -83,37 +77,12 @@ pub const Finding_Cargo_Workspace_Dependency_Drift:&str =
 /// projected workspace dependency or member crate.
 pub const Finding_Cargo_Internal_Edge_Invalid:&str = "CargoInternalEdgeInvalid";
 
-/// Finding: an ownership input location is absent on disk.
-pub const Finding_Ownership_Input_Missing:&str = "OwnershipInputMissing";
-
-/// Finding: an ownership input export/alias does not match the export map or
-/// source-alias projection.
-pub const Finding_Ownership_Input_Drift:&str = "OwnershipInputDrift";
-
 /// Finding: a manifest is absent or cannot be parsed.
 pub const Finding_Manifest_Unreadable:&str = "ManifestUnreadable";
 
 /// Finding: the authored topology definition itself is inconsistent
 /// (duplicate package key, export subpath or internal package edge).
 pub const Finding_Definition_Invalid:&str = "DefinitionInvalid";
-
-/// The Element owner of a workspace-relative path.
-pub fn Host(Path:&str) -> String {
-	if let Some(Rest) = Path.strip_prefix("Element/") {
-		return Rest
-			.split('/')
-			.next()
-			.filter(|Each| !Each.is_empty())
-			.unwrap_or("Maintain")
-			.to_string();
-	}
-
-	if Path.starts_with("Target/") {
-		return String::from("Runtime");
-	}
-
-	String::from("Maintain")
-}
 
 /// Whether a path is an internal workspace crate path (`Element/` or
 /// `Substrate/`).

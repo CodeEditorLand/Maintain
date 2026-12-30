@@ -28,6 +28,13 @@
 //!   an `Error` with check `no-generated-template-std-map`;
 //!   `Template_Exceptions` holds justified non-template literals such as a
 //!   `#[schemars(with = "...")]` schema annotation.
+//! - Generated Rust outputs under `Element/**/Generated/**` and
+//!   `.config/land/generated/**` are scanned with the same code scanner for
+//!   std collection type names; a stale artifact is an `Error` with check
+//!   `no-generated-std-map` telling the owner to regenerate from the
+//!   bbtree-emitting template (or fix the template), never to hand-edit the
+//!   artifact. `Generated_Exceptions` holds justified legacy artifact rows
+//!   (empty: every generated artifact must emit bbtree maps).
 //! - Any remaining occurrence is an `Error` naming `path:line` and the std
 //!   collection; the fix is `bbtree::unsync::{BBTreeMap, BBTreeSet}`. There is
 //!   no legacy ratchet: task-471 migrated the remaining Elements and the guard
@@ -47,11 +54,11 @@
 //!   traced.
 //! - `std::collections::hash_map::DefaultHasher` and other non-collection
 //!   helpers are not matched; only the four collection type names are.
-//! - Generated projections, rustdoc trees, vendored dependencies and
-//!   workspace-excluded research assets (`Element/Water`) are not scanned; the
-//!   generator templates that emit projections are scanned through their
-//!   string/raw-string literals, while test source (`Test`/`tests`/
-//!   `TestHarness`/fixture directories) is skipped by the template scan.
+//! - Rustdoc trees, vendored dependencies and workspace-excluded research
+//!   assets (`Element/Water`) are not scanned; generator templates are scanned
+//!   through their string/raw-string literals and generated Rust outputs are
+//!   scanned as code, while test source (`Test`/`tests`/`TestHarness`/fixture
+//!   directories) is skipped by the template scan.
 
 /// One documented file-path exception to the bbtree collection rule.
 #[derive(Debug, Clone, Copy)]
@@ -73,10 +80,14 @@ pub const Template_Exceptions:&[Exception] = &[Exception {
 	Reason:"#[schemars(with = ...)] schema annotation for the BBTreeMap field; the std type is the JsonSchema schema spelling, not generated code.",
 }];
 
+/// Documented generated-artifact exceptions; empty: every generated Rust
+/// artifact must emit bbtree maps.
+pub const Generated_Exceptions:&[Exception] = &[];
+
 /// The std collection type names rejected by this guard.
 pub const Rejected:&[&str] = &["BTreeMap", "BTreeSet", "HashMap", "HashSet"];
 
-/// Directory names never descended into by the scan.
+/// Directory names never descended into by the source scan.
 const Ignore_Directories:&[&str] = &[
 	"Target",
 	"target",
@@ -91,6 +102,22 @@ const Ignore_Directories:&[&str] = &[
 	"Documentation",
 	"Generated",
 	"generated",
+];
+
+/// Directory names never descended into by the generated-artifact walk
+/// (keeps `Generated`/`generated` reachable).
+const Generated_Ignore_Directories:&[&str] = &[
+	"Target",
+	"target",
+	"node_modules",
+	".git",
+	".turbo",
+	".astro",
+	"dist",
+	"coverage",
+	".ruff_cache",
+	".vitest-cache",
+	"Documentation",
 ];
 
 /// Scanned workspace roots.
@@ -189,6 +216,86 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				"no-std-map-collection",
 				&format!(
 					"{Relative}:{}: std `{}` in first-party code; use `bbtree::unsync::{Replacement}` instead (or add a justified Exception in Validate/Check/BBTree_Adoption.rs only when bbtree does not fit)",
+					Each.Line,
+					Each.Name
+				),
+			);
+		}
+	}
+
+	let Generated_Walk_Options = Walk_Options {
+		Extensions:Some(&[".rs"]),
+
+		Ignore_Directories:Generated_Ignore_Directories,
+
+		Ignore_File:None,
+
+		Max_Bytes:None,
+	};
+
+	let mut Generated_Files:Vec<(String, std::path::PathBuf)> = Vec::new();
+
+	for File in Walk(&Root.join("Element"), &Generated_Walk_Options) {
+		let Relative = Relative_To(&Root, &File);
+
+		if Is_Generated_Path(&Relative) {
+			Generated_Files.push((Relative, File));
+		}
+	}
+
+	if Root.join(".config/land/generated").is_dir() {
+		for File in Walk(&Root.join(".config/land/generated"), &Walk_Options)
+		{
+			Generated_Files.push((Relative_To(&Root, &File), File));
+		}
+	}
+
+	Generated_Files.sort_by(|Left, Right| Left.0.cmp(&Right.0));
+
+	Generated_Files.dedup_by(|Left, Right| Left.0 == Right.0);
+
+	let mut Generated_Scanned:usize = 0;
+
+	let mut Generated_Hits:Vec<(String, Hit)> = Vec::new();
+
+	for (Relative, File) in &Generated_Files {
+		if Generated_Exceptions
+			.iter()
+			.any(|Each| Each.Path == Relative.as_str())
+		{
+			continue;
+		}
+
+		let Ok(Text) = Read_Text(File) else {
+			continue;
+		};
+
+		Generated_Scanned += 1;
+
+		for Each in Scan_Text(&Text) {
+			Generated_Hits.push((Relative.clone(), Each));
+		}
+	}
+
+	if Generated_Hits.is_empty() {
+		Out.Pass(
+			"no-generated-std-map",
+			&format!(
+				"{Generated_Scanned} generated Rust artifact(s) scanned; 0 std BTreeMap/BTreeSet/HashMap/HashSet occurrences"
+			),
+		);
+	} else {
+		for (Relative, Each) in &Generated_Hits {
+			let Replacement = match Each.Name {
+				"BTreeMap" | "HashMap" => "BBTreeMap",
+
+				_ => "BBTreeSet",
+			};
+
+			Out.Error(
+				"no-generated-std-map",
+				&format!(
+					"{Relative}:{}: generated artifact contains std `{}`; regenerate it from its bbtree-emitting generator/template (or fix the generator template) instead of editing the artifact by hand; expected `bbtree::unsync::{Replacement}`",
 					Each.Line,
 					Each.Name
 				),
@@ -502,6 +609,14 @@ fn Character_Literal_End(Bytes:&[u8], Quote:usize) -> Option<usize> {
 	}
 
 	if Bytes.get(At) == Some(&b'\'') { Some(At + 1) } else { None }
+}
+
+/// Whether a root-relative path is a generated Rust output.
+fn Is_Generated_Path(Relative:&str) -> bool {
+	Relative.starts_with(".config/land/generated/")
+		|| Relative
+			.split('/')
+			.any(|Segment| Segment == "Generated" || Segment == "generated")
 }
 
 /// Whether a root-relative path is test or fixture source skipped by the

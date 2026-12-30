@@ -24,7 +24,8 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
-Derive = { workspace = true }
+DeriveEditor = { workspace = true }
+DeriveRun = { workspace = true }
 Generator = { workspace = true }
 Identity = { workspace = true }
 Intake = { workspace = true }

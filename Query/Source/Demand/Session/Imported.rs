@@ -75,7 +75,7 @@ impl super::Struct {
 		Text:&str,
 	) -> Result<Vec<(String, String, Vec<String>)>, String> {
 		let Bindings =
-			::Derive::Editor::Extract::Import::ReadBindings::Fn(Text, Locator)
+			::DeriveEditor::Editor::Extract::Import::ReadBindings::Fn(Text, Locator)
 				.map_err(|Errors| {
 					format!("{Locator} did not parse: {}", Errors.join("; "))
 				})?;
@@ -92,7 +92,7 @@ impl super::Struct {
 				Kind::Default => vec![(Each.Name.clone(), true)],
 
 				Kind::Namespace => {
-					::Derive::Editor::Extract::Import::Usage::Fn(
+					::DeriveEditor::Editor::Extract::Import::Usage::Fn(
 						Text, Locator, &Each.Name,
 					)
 					.map_err(|Errors| {
@@ -202,7 +202,7 @@ impl super::Struct {
 		Visiting:&mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
 		let Exports =
-			::Derive::Editor::Extract::Import::ReadExports::Fn(Text, Locator)
+			::DeriveEditor::Editor::Extract::Import::ReadExports::Fn(Text, Locator)
 				.map_err(|Errors| {
 				format!("{Locator} did not parse: {}", Errors.join("; "))
 			})?;
@@ -284,7 +284,7 @@ impl super::Struct {
 		Visiting:&mut Vec<String>,
 	) -> Result<Option<(String, String, String)>, String> {
 		let Exports =
-			::Derive::Editor::Extract::Import::ReadExports::Fn(Text, Locator)
+			::DeriveEditor::Editor::Extract::Import::ReadExports::Fn(Text, Locator)
 				.map_err(|Errors| {
 				format!("{Locator} did not parse: {}", Errors.join("; "))
 			})?;
@@ -446,7 +446,7 @@ impl super::Struct {
 	}
 }
 
-use ::Derive::Editor::Extract::Import::Kind::Enum as Kind;
+use ::DeriveEditor::Editor::Extract::Import::Kind::Enum as Kind;
 
 use crate::Demand::Evaluation::Dependency::Struct as Dependency;
 

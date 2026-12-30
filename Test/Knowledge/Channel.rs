@@ -10,7 +10,7 @@
 //! - `Extract::Closure::Fn(<Events>, <Calls>)`: joins variant, wire name and
 //!   enclosing function into one route.
 //! - `Alias_Parity`: the channel and Sky event generators read Common's `const
-//!   Aliases` through `Derive::Channel::Extract::Aliases::Fn` and apply the
+//!   Aliases` through `DeriveChannel::Channel::Extract::Aliases::Fn` and apply the
 //!   declared TypeScript spelling; the source tables keep 588 and 192 rows.
 //! - `SkyChannels_Coverage`: every `DefineSkyEvents!` wire appears in the
 //!   derived Sky channel rows or the explicit `NoLiveEmitter` allowlist, every
@@ -23,7 +23,7 @@
 //!   `IPC/WindServiceHandlers/Webview.rs` emitter and none of the dynamic
 //!   webview lifecycle files, and the dead terminal closed/opened channels are
 //!   absent.
-//! - `Handler_Unresolved_Refused`: `Derive::Handler::Extract::Join` refuses an
+//! - `Handler_Unresolved_Refused`: `DeriveChannel::Handler::Extract::Join` refuses an
 //!   ARRT module with neither a vocabulary/channel match nor an override row;
 //!   `Handler_Registry_Resolves` keeps the registry's 287 rows resolving.
 //!
@@ -37,7 +37,7 @@
 //! - `Alias_Parity` pins the Common alias pairs by their declared spellings; it
 //!   does not compare the checked-in Wind mirror bytes.
 //! - `SkyChannels_Coverage` reads the derived channel rows from the generator
-//!   owner and scans listeners with the same `Derive::SkyChannel::Extract`
+//!   owner and scans listeners with the same `DeriveChannel::SkyChannel::Extract`
 //!   visitor the generator uses; generated artifact freshness is enforced by
 //!   `Maintain Codegen Sync --Check`, not by this test.
 //!

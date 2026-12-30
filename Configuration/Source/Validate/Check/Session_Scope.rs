@@ -244,17 +244,41 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Max_Bytes:None,
 	};
 
+	let mut TS_Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Base in TS_Roots {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
-			let Relative = Relative_To(&Root, &File);
+			TS_Candidates.push((Relative_To(&Root, &File), File));
+		}
+	}
 
-			Collect_TS(
-				&File,
-				&Relative,
-				&mut New_Hits,
-				&mut Legacy_Counts,
-				&mut Scanned,
-			);
+	// Each TypeScript bridge/relay file is scanned independently; scan
+	// concurrently on the shared Maintain pool and fold in walk order below so
+	// scanned counts, legacy ratchets and new-hit rows keep the sequential order.
+	let TS_Scans:Vec<Option<(Vec<String>, Option<(usize, usize)>)>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&TS_Candidates, |(Relative, File)| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Collect_TS(
+				File, Relative,
+			))
+		})
+		.unwrap_or_else(|_| {
+			TS_Candidates
+				.iter()
+				.map(|(Relative, File)| Collect_TS(File, Relative))
+				.collect()
+		});
+
+	for Scan in TS_Scans {
+		let Some((Hits, Legacy)) = Scan else {
+			continue;
+		};
+
+		Scanned += 1;
+
+		New_Hits.extend(Hits);
+
+		if let Some((Row, Count)) = Legacy {
+			Legacy_Counts[Row] += Count;
 		}
 	}
 
@@ -268,12 +292,37 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Max_Bytes:None,
 	};
 
+	let mut Rust_Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Base in Rust_Roots {
 		for File in Walk(&Root.join(Base), &Rust_Walk_Options) {
-			let Relative = Relative_To(&Root, &File);
-
-			Collect_Rust(&File, &Relative, &mut New_Hits, &mut Scanned);
+			Rust_Candidates.push((Relative_To(&Root, &File), File));
 		}
+	}
+
+	// Each Rust bridge/relay file is scanned independently; scan concurrently
+	// on the shared Maintain pool and fold in walk order below.
+	let Rust_Scans:Vec<Option<Vec<String>>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Candidates, |(Relative, File)| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Collect_Rust(
+				File, Relative,
+			))
+		})
+		.unwrap_or_else(|_| {
+			Rust_Candidates
+				.iter()
+				.map(|(Relative, File)| Collect_Rust(File, Relative))
+				.collect()
+		});
+
+	for Scan in Rust_Scans {
+		let Some(Hits) = Scan else {
+			continue;
+		};
+
+		Scanned += 1;
+
+		New_Hits.extend(Hits);
 	}
 
 	let Legacy_Hits:usize = Legacy_Counts.iter().sum();
@@ -325,24 +374,19 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 }
 
 /// Scan one TypeScript file for module-level mutable maps/sets.
+///
+/// Returns `None` when the file cannot be read; otherwise the new hit rows and
+/// an optional `(legacy row index, hit count)` for the caller's ordered fold.
 fn Collect_TS(
 	Path:&std::path::Path,
 
 	Relative:&str,
-
-	New_Hits:&mut Vec<String>,
-
-	Legacy_Counts:&mut Vec<usize>,
-
-	Scanned:&mut usize,
-) {
+) -> Option<(Vec<String>, Option<(usize, usize)>)> {
 	let Text = match std::fs::read_to_string(Path) {
 		Ok(Text) => Text,
 
-		Err(_) => return,
+		Err(_) => return None,
 	};
-
-	*Scanned += 1;
 
 	let Has_State_Object =
 		Text.lines().any(|Line| Line.starts_with("const State"));
@@ -402,14 +446,14 @@ fn Collect_TS(
 	}
 
 	if Hits.is_empty() {
-		return;
+		return Some((Vec::new(), None));
 	}
+
+	let mut New_Hits:Vec<String> = Vec::new();
 
 	if let Some(Row) =
 		Legacy_Files.iter().position(|(Path, ..)| *Path == Relative)
 	{
-		Legacy_Counts[Row] += Hits.len();
-
 		let Expected = Legacy_Files[Row].1;
 
 		for Line in Hits.iter().skip(Expected) {
@@ -418,7 +462,7 @@ fn Collect_TS(
 			));
 		}
 
-		return;
+		return Some((New_Hits, Some((Row, Hits.len()))));
 	}
 
 	for Line in Hits {
@@ -426,25 +470,25 @@ fn Collect_TS(
 			"{Relative}:{Line}: module-level mutable map/set in a bridge/relay path is not registered session state; migrate it to Hosted::SessionScope/CreateSessionScope (or add a justified Legacy_Files row with the exact count)"
 		));
 	}
+
+	Some((New_Hits, None))
 }
 
 /// Scan one Rust file for static mutable maps/sets.
+///
+/// Returns `None` when the file cannot be read; otherwise its new hit rows.
 fn Collect_Rust(
 	Path:&std::path::Path,
 
 	Relative:&str,
-
-	New_Hits:&mut Vec<String>,
-
-	Scanned:&mut usize,
-) {
+) -> Option<Vec<String>> {
 	let Text = match std::fs::read_to_string(Path) {
 		Ok(Text) => Text,
 
-		Err(_) => return,
+		Err(_) => return None,
 	};
 
-	*Scanned += 1;
+	let mut New_Hits:Vec<String> = Vec::new();
 
 	for (Index, Line) in Text.lines().enumerate() {
 		if !Line.trim_start().contains("static ") {
@@ -459,6 +503,8 @@ fn Collect_Rust(
 			));
 		}
 	}
+
+	Some(New_Hits)
 }
 
 use crate::Validate::{

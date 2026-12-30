@@ -226,6 +226,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Max_Bytes:None,
 	};
 
+	let mut Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Base in Readiness_Roots {
 		let Start = Root.join(Base);
 
@@ -236,96 +238,72 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		};
 
 		for File in Files {
-			let Relative = Relative_To(&Root, &File);
-
-			let Text = match std::fs::read_to_string(&File) {
-				Ok(Text) => Text,
-
-				Err(_) => continue,
-			};
-
-			Scanned += 1;
-
-			let Is_TypeScript = Relative.ends_with(".ts")
-				|| Relative.ends_with(".tsx")
-				|| Relative.ends_with(".astro");
-
-			let Baseline =
-				Legacy_Files.iter().find(|Each| Each.Path == Relative);
-
-			let mut Remaining_Timers:Vec<&str> =
-				Baseline.map(|Row| Row.Timers.to_vec()).unwrap_or_default();
-
-			let mut Remaining_Literals:Vec<&str> =
-				Baseline.map(|Row| Row.Literals.to_vec()).unwrap_or_default();
-
-			if Is_TypeScript {
-				for Hit in Hosted::Boundary::Scan::Fn(&Text, TS_Timer_Tokens) {
-					let Code = Trimmed_Code(&Hit.Text);
-
-					if let Some(Index) =
-						Remaining_Timers.iter().position(|Each| *Each == Code)
-					{
-						Remaining_Timers.remove(Index);
-
-						Legacy_Remaining += 1;
-
-						continue;
-					}
-
-					New_Hits.push(format!(
-						"{Relative}:{}: raw timer `{}` in a readiness path; schedule through the shared Clock owner (or the policy-backed readiness helper)",
-
-						Hit.Line, Hit.Token
-					));
-				}
-			}
-
-			for (Index, Raw_Line) in Text.lines().enumerate() {
-				let Code = Trimmed_Code(Raw_Line);
-
-				let Some(Token) = Policy_Literal(Code, Is_TypeScript) else {
-					continue;
-				};
-
-				if let Some(Position) =
-					Remaining_Literals.iter().position(|Each| *Each == Code)
-				{
-					Remaining_Literals.remove(Position);
-
-					Legacy_Remaining += 1;
-
-					continue;
-				}
-
-				New_Hits.push(format!(
-					"{Relative}:{}: {Token} `{Code}` in a readiness path; read the authored Operation_Classes row or Class_Ceilings.Max_Attempts through Hosted::Backoff::Policy / ResolveOperationClass",
-
-					Index + 1
-				));
-			}
-
-			if Baseline.is_some()
-				&& Remaining_Timers.is_empty()
-				&& Remaining_Literals.is_empty()
-			{
-				// Entire row consumed: nothing to report.
-			} else if Baseline.is_some() {
-				for Left in Remaining_Timers {
-					Shrunk.push(format!(
-						"{Relative}: legacy timer baseline line migrated; delete `{Left}`"
-					));
-				}
-
-				for Left in Remaining_Literals {
-					Shrunk.push(format!(
-						"{Relative}: legacy literal baseline line migrated; delete `{Left}`"
-					));
-				}
-			}
+			Candidates.push((Relative_To(&Root, &File), File));
 		}
 	}
 
+	// Each readiness file is independent; scan concurrently on the shared
+	// Maintain pool and fold in walk order below so baseline consumption, new
+	// hits and shrink notes keep the exact sequential order.
+	let Scans:Vec<Option<(usize, Vec<String>, Vec<String>)>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(Relative, File)| {
+			let Scan = match std::fs::read_to_string(File) {
+				Ok(Text) => {
+					let Is_TypeScript = Relative.ends_with(".ts")
+						|| Relative.ends_with(".tsx")
+						|| Relative.ends_with(".astro");
+
+					let Baseline = Legacy_Files
+						.iter()
+						.find(|Each| Each.Path == Relative.as_str());
+
+					Some(Scan_Readiness(Relative, &Text, Is_TypeScript, Baseline))
+				},
+
+				Err(_) => None,
+			};
+
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan)
+		})
+		.unwrap_or_else(|_| {
+			Candidates
+				.iter()
+				.map(|(Relative, File)| match std::fs::read_to_string(File) {
+					Ok(Text) => {
+						let Is_TypeScript = Relative.ends_with(".ts")
+							|| Relative.ends_with(".tsx")
+							|| Relative.ends_with(".astro");
+
+						let Baseline = Legacy_Files
+							.iter()
+							.find(|Each| Each.Path == Relative.as_str());
+
+						Some(Scan_Readiness(
+							Relative,
+							&Text,
+							Is_TypeScript,
+							Baseline,
+						))
+					},
+
+					Err(_) => None,
+				})
+				.collect()
+		});
+
+	for Scan in Scans {
+		let Some((Remaining, Hits, Notes)) = Scan else {
+			continue;
+		};
+
+		Scanned += 1;
+
+		Legacy_Remaining += Remaining;
+
+		New_Hits.extend(Hits);
+
+		Shrunk.extend(Notes);
+	}
 	if New_Hits.is_empty() {
 		Out.Pass(
 			"no-new-readiness-literals",
@@ -369,6 +347,93 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	Out
+}
+
+/// Scan one readiness file against its optional legacy baseline row.
+fn Scan_Readiness(
+	Relative:&str,
+	Text:&str,
+	Is_TypeScript:bool,
+	Baseline:Option<&Legacy_File>,
+) -> (usize, Vec<String>, Vec<String>) {
+	let mut Remaining_Timers:Vec<&str> =
+		Baseline.map(|Row| Row.Timers.to_vec()).unwrap_or_default();
+
+	let mut Remaining_Literals:Vec<&str> =
+		Baseline.map(|Row| Row.Literals.to_vec()).unwrap_or_default();
+
+	let mut Legacy_Remaining = 0usize;
+
+	let mut New_Hits:Vec<String> = Vec::new();
+
+	let mut Shrunk:Vec<String> = Vec::new();
+
+	if Is_TypeScript {
+		for Hit in Hosted::Boundary::Scan::Fn(Text, TS_Timer_Tokens) {
+			let Code = Trimmed_Code(&Hit.Text);
+
+			if let Some(Index) =
+				Remaining_Timers.iter().position(|Each| *Each == Code)
+			{
+				Remaining_Timers.remove(Index);
+
+				Legacy_Remaining += 1;
+
+				continue;
+			}
+
+			New_Hits.push(format!(
+				"{Relative}:{}: raw timer `{}` in a readiness path; schedule through the shared Clock owner (or the policy-backed readiness helper)",
+
+				Hit.Line, Hit.Token
+			));
+		}
+	}
+
+	for (Index, Raw_Line) in Text.lines().enumerate() {
+		let Code = Trimmed_Code(Raw_Line);
+
+		let Some(Token) = Policy_Literal(Code, Is_TypeScript) else {
+			continue;
+		};
+
+		if let Some(Position) =
+			Remaining_Literals.iter().position(|Each| *Each == Code)
+		{
+			Remaining_Literals.remove(Position);
+
+			Legacy_Remaining += 1;
+
+			continue;
+		}
+
+		New_Hits.push(format!(
+			"{Relative}:{}: {Token} `{Code}` in a readiness path; read the authored Operation_Classes row or Class_Ceilings.Max_Attempts through Hosted::Backoff::Policy / ResolveOperationClass",
+
+			Index + 1
+		));
+	}
+
+	if Baseline.is_some()
+		&& Remaining_Timers.is_empty()
+		&& Remaining_Literals.is_empty()
+	{
+		// Entire row consumed: nothing to report.
+	} else if Baseline.is_some() {
+		for Left in Remaining_Timers {
+			Shrunk.push(format!(
+				"{Relative}: legacy timer baseline line migrated; delete `{Left}`"
+			));
+		}
+
+		for Left in Remaining_Literals {
+			Shrunk.push(format!(
+				"{Relative}: legacy literal baseline line migrated; delete `{Left}`"
+			));
+		}
+	}
+
+	(Legacy_Remaining, New_Hits, Shrunk)
 }
 
 /// Trimmed code portion of one source line (text before `//`).

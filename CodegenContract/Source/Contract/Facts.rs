@@ -32,7 +32,7 @@ use super::Model::{Field, Pin, Type_Def, Type_Expr};
 
 /// Authored schema module named by generated provenance headers.
 pub const Schema_Source:&str =
-	"Element/Maintain/Codegen/Source/Contract/Facts.rs";
+	"Element/Maintain/CodegenContract/Source/Contract/Facts.rs";
 
 /// Authoritative inputs, in fingerprint order. The schema itself is typed
 /// Rust (`Types()`), so its canonical digest enters the fingerprint separately.

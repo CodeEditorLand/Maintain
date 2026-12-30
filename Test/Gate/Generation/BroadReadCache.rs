@@ -2,6 +2,10 @@
 //!
 //! ## Contract
 //!
+//! - `FullReleaseBypassScopeDisablesOutcomeCaches`: entering
+//!   `Validate::Incremental::Bypass_Scope` (the Gate full/release bypass) makes
+//!   the complete-digest probes report `Uncached`/`Cache_Disabled` and skips
+//!   record writes without deleting the existing pass marker.
 //! - `CompleteInputsDigestTracksFilesDirectoriesGlobsAndStampCache`: the shared
 //!   `Gate::Complete_Inputs` digest changes when a file, directory or glob
 //!   input is created or edited and is stable across unchanged stamp-cached
@@ -50,7 +54,6 @@ use std::path::Path;
 
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
 
-use LibraryMaintain::Gate::Check::Surface::{Profile_Matrix_Check, Template_Check};
 use LibraryMaintain::Gate::Generation::At::Outcome_Cache;
 use LibraryMaintain::Gate::Checks;
 
@@ -62,6 +65,39 @@ fn Marker_Count(Root:&Path, Check:&str) -> usize {
 
 		&Outcome_Cache::Slot(Check, "outcome"),
 	)
+}
+
+#[test]
+fn FullReleaseBypassScopeDisablesOutcomeCaches() {
+	let _Serial = TestSupport::Serial::Fn();
+
+	let Root = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "bypass");
+
+	let _Environment = TestSupport::Environment::Cache::Fn(&Root, true);
+
+	let _Recheck = TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", None);
+
+	TestSupport::Scratch::Write::Fn(&Root, ".npmrc", "fixture");
+
+	assert!(Checks::Template_Check_Cache_Record(&Root));
+
+	assert!(Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
+
+	{
+		let _Bypass = LibraryMaintain::Validate::Incremental::Bypass_Scope::Enter();
+
+		let Probe = Checks::Template_Check_Cache_Probe(&Root).expect("probe");
+
+		assert_eq!(Probe.Cache(), Cache_Status::Uncached);
+
+		assert_eq!(Probe.Why(), Why_Rebuilt::Cache_Disabled);
+
+		assert!(!Checks::Template_Check_Cache_Record(&Root));
+	}
+
+	assert!(Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
+
+	let _ = std::fs::remove_dir_all(&Root);
 }
 
 #[test]
@@ -130,7 +166,7 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 		TestSupport::Scratch::Write::Fn(&Root, Path, "fixture");
 	}
 
-	let Declared = Template_Check::Declared_Inputs();
+	let Declared = Checks::Template_Check_Inputs();
 
 	for Expected in [
 		"Element/*/Source/Template.rs",
@@ -147,37 +183,37 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 		);
 	}
 
-	let First = Template_Check::Input_Digest(&Root);
+	let First = Checks::Template_Check_Input_Digest(&Root);
 
-	assert!(!Template_Check::Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(!Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
 
-	assert!(Template_Check::Cache_Record(&Root));
+	assert!(Checks::Template_Check_Cache_Record(&Root));
 
-	assert!(Template_Check::Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
 
 	assert_eq!(Marker_Count(&Root, "TemplateCheck"), 1);
 
 	TestSupport::Scratch::Write::Fn(&Root, ".config/land/profiles.toml", "edited");
 
-	let Changed = Template_Check::Input_Digest(&Root);
+	let Changed = Checks::Template_Check_Input_Digest(&Root);
 
 	assert_ne!(First, Changed, "profile source edit must change the digest");
 
-	let Probe = Template_Check::Cache_Probe(&Root).expect("probe");
+	let Probe = Checks::Template_Check_Cache_Probe(&Root).expect("probe");
 
 	assert!(!Probe.Is_Hit());
 
 	assert_eq!(Probe.Why(), Why_Rebuilt::Input_Changed);
 
-	assert!(Template_Check::Cache_Record(&Root));
+	assert!(Checks::Template_Check_Cache_Record(&Root));
 
-	assert!(Template_Check::Cache_Invalidate(&Root));
+	assert!(Checks::Template_Check_Cache_Invalidate(&Root));
 
-	assert!(!Template_Check::Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(!Checks::Template_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
 
 	let _Forced = TestSupport::Environment::Set::Fn("LAND_GATE_OUTCOME_RECHECK", Some("1"));
 
-	let Forced = Template_Check::Cache_Probe(&Root).expect("probe");
+	let Forced = Checks::Template_Check_Cache_Probe(&Root).expect("probe");
 
 	assert_eq!(Forced.Cache(), Cache_Status::Uncached);
 
@@ -194,13 +230,13 @@ fn TemplateCheckCompleteInputsAndOutcomeCache() {
 
 	TestSupport::Scratch::Write::Fn(&Disabled, ".npmrc", "fixture");
 
-	let Disabled_Probe = Template_Check::Cache_Probe(&Disabled).expect("probe");
+	let Disabled_Probe = Checks::Template_Check_Cache_Probe(&Disabled).expect("probe");
 
 	assert_eq!(Disabled_Probe.Cache(), Cache_Status::Uncached);
 
 	assert_eq!(Disabled_Probe.Why(), Why_Rebuilt::Cache_Disabled);
 
-	assert!(!Template_Check::Cache_Record(&Disabled));
+	assert!(!Checks::Template_Check_Cache_Record(&Disabled));
 
 	assert_eq!(Marker_Count(&Disabled, "TemplateCheck"), 0);
 
@@ -231,7 +267,7 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 		TestSupport::Scratch::Write::Fn(&Root, Path, "fixture");
 	}
 
-	let Declared = Profile_Matrix_Check::Declared_Inputs();
+	let Declared = Checks::Profile_Matrix_Check_Inputs();
 
 	for Expected in [
 		"Element/Mountain/Configuration",
@@ -250,13 +286,13 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 		);
 	}
 
-	let First = Profile_Matrix_Check::Input_Digest(&Root);
+	let First = Checks::Profile_Matrix_Check_Input_Digest(&Root);
 
-	assert!(!Profile_Matrix_Check::Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(!Checks::Profile_Matrix_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
 
-	assert!(Profile_Matrix_Check::Cache_Record(&Root));
+	assert!(Checks::Profile_Matrix_Check_Cache_Record(&Root));
 
-	assert!(Profile_Matrix_Check::Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(Checks::Profile_Matrix_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
 
 	assert_eq!(Marker_Count(&Root, "ProfileMatrixCheck"), 1);
 
@@ -268,33 +304,33 @@ fn ProfileMatrixCheckCompleteInputsAndOutcomeCache() {
 		"edited",
 	);
 
-	let Changed = Profile_Matrix_Check::Input_Digest(&Root);
+	let Changed = Checks::Profile_Matrix_Check_Input_Digest(&Root);
 
 	assert_ne!(First, Changed, "Tauri descriptor edit must change the digest");
 
-	let Probe = Profile_Matrix_Check::Cache_Probe(&Root).expect("probe");
+	let Probe = Checks::Profile_Matrix_Check_Cache_Probe(&Root).expect("probe");
 
 	assert!(!Probe.Is_Hit());
 
 	assert_eq!(Probe.Why(), Why_Rebuilt::Input_Changed);
 
-	assert!(Profile_Matrix_Check::Cache_Record(&Root));
+	assert!(Checks::Profile_Matrix_Check_Cache_Record(&Root));
 
-	assert!(Profile_Matrix_Check::Cache_Invalidate(&Root));
+	assert!(Checks::Profile_Matrix_Check_Cache_Invalidate(&Root));
 
-	assert!(!Profile_Matrix_Check::Cache_Probe(&Root).expect("probe").Is_Hit());
+	assert!(!Checks::Profile_Matrix_Check_Cache_Probe(&Root).expect("probe").Is_Hit());
 
 	let Disabled = TestSupport::Scratch::Dir::Fn("land-gate-broad-cache", "profile-disabled");
 
 	let _Disabled = TestSupport::Environment::Cache::Fn(&Disabled, false);
 
-	let Disabled_Probe = Profile_Matrix_Check::Cache_Probe(&Disabled).expect("probe");
+	let Disabled_Probe = Checks::Profile_Matrix_Check_Cache_Probe(&Disabled).expect("probe");
 
 	assert_eq!(Disabled_Probe.Cache(), Cache_Status::Uncached);
 
 	assert_eq!(Disabled_Probe.Why(), Why_Rebuilt::Cache_Disabled);
 
-	assert!(!Profile_Matrix_Check::Cache_Record(&Disabled));
+	assert!(!Checks::Profile_Matrix_Check_Cache_Record(&Disabled));
 
 	assert_eq!(Marker_Count(&Disabled, "ProfileMatrixCheck"), 0);
 

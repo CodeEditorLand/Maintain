@@ -6,7 +6,7 @@
 //!   once with a non-empty version/description and a canonical id, and
 //!   `Catalog::Validate` reports no structural findings.
 //! - `FactKeys_Domain_Matches_Compute_And_Reuses`: the typed domain output is
-//!   byte-identical to `Derive::FactKeys::Compute::Fn`, the leaf key equals its
+//!   byte-identical to `DeriveFactKeys::FactKeys::Compute::Fn`, the leaf key equals its
 //!   input key, and the second call is a memory hit.
 //! - `FactKeys_Persistent_Cache_Roundtrips_Typed_Output`: a second machine over
 //!   the same scratch `FileStore` returns the typed output from disk.
@@ -142,7 +142,7 @@ fn FactKeys_Domain_Matches_Compute_And_Reuses() {
 
 	let Input = FactKeys::Input { Root:Root.clone() };
 
-	let Direct = Derive::FactKeys::Compute::Fn(&Root).expect("direct compute");
+	let Direct = DeriveFactKeys::FactKeys::Compute::Fn(&Root).expect("direct compute");
 
 	let First =
 		Machine.Derive::<FactKeys::Domain>(&Input).expect("domain derive");
@@ -1530,7 +1530,7 @@ fn FactKeys_Fingerprint_Equals_Manual_Raw_Concatenation() {
 	.expect("protocol fact");
 
 	let Route = std::fs::read(
-		Root.join(Derive::FactKeys::Constants::LanguageRouteSource),
+		Root.join(DeriveFactKeys::FactKeys::Constants::LanguageRouteSource),
 	)
 	.expect("language route source");
 

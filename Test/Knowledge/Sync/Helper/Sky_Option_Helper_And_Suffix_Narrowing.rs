@@ -6,17 +6,17 @@
 #[test]
 fn Fn() {
 	let Events = vec![
-		Derive::Channel::Project::Event::Struct {
+		DeriveChannel::Channel::Project::Event::Struct {
 			Variant:"WebviewSetTitle".to_string(),
 
 			Wire:"sky://webview/setTitle".to_string(),
 		},
-		Derive::Channel::Project::Event::Struct {
+		DeriveChannel::Channel::Project::Event::Struct {
 			Variant:"WebviewSetHTML".to_string(),
 
 			Wire:"sky://webview/set-html".to_string(),
 		},
-		Derive::Channel::Project::Event::Struct {
+		DeriveChannel::Channel::Project::Event::Struct {
 			Variant:"WebviewFindInFrame".to_string(),
 
 			Wire:"sky://webview/findInFrame".to_string(),
@@ -71,10 +71,5 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
+use ::DeriveChannel::{Channel::{Extract, Extract::RouteTable}, Handler, SkyChannel, Stub};
+use ::Derive::{Define};

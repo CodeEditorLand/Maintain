@@ -6,8 +6,8 @@
 //! - `Fn(Root)`: fail with every finding rendered deterministically; pass only
 //!   when the checked-in `package.json` export maps and internal dependency
 //!   entries, `tsconfig*.json` path maps, vitest/Astro source-alias blocks,
-//!   root `Cargo.toml` workspace members and internal dependencies, member
-//!   crate internal edges and ownership inputs all match the projection.
+//!   root `Cargo.toml` workspace members and internal dependencies and member
+//!   crate internal edges all match the projection.
 //! - `Validate(Options)`: adapter for `Validate::Registry::All`.
 //! - `MUST` never stop at the first finding and never write.
 //!
@@ -57,13 +57,12 @@ pub fn Validate(
 			if Map.Findings.is_empty() {
 				Report.Pass(
 					"package exports, tsconfig paths, source aliases, Cargo \
-					 workspace members/dependencies and ownership inputs match \
+					 workspace members/dependencies and crate edges match \
 					 the topology projection",
 					&format!(
 						"packages={} exports={} package-edges={} pins={} \
 						 tsconfig-paths={} source-aliases={} crates={} \
-						 workspace-dependencies={} crate-edges={} \
-						 ownership-inputs={}",
+						 workspace-dependencies={} crate-edges={}",
 						Map.Packages.len(),
 						Map.Exports.len(),
 						Map.Dependencies.len(),
@@ -73,7 +72,6 @@ pub fn Validate(
 						Map.Crates.len(),
 						Map.Workspace_Dependencies.len(),
 						Map.Crate_Edges.len(),
-						Map.Ownership_Inputs.len(),
 					),
 				);
 			} else {

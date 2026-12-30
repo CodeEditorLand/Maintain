@@ -15,7 +15,7 @@ fn Fn() {
 		"Mountain Library.rs does not declare Generated_DTO"
 	);
 
-	let Manifest = Derive::DTO::Derive::Read::Read_Families::Fn(&Root)
+	let Manifest = DeriveDTO::DTO::Derive::Read::Read_Families::Fn(&Root)
 		.expect("Common DTO manifest");
 
 	for Family in &Manifest.Families {

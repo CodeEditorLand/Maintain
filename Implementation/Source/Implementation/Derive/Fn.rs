@@ -323,7 +323,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let ReverseRoutes = Declared::Path("Cocoon.ReverseRoutes")?;
 
-	let ReverseRows = ::Derive::Reverse::Fn::Fn(LandRoot)
+	let ReverseRows = ::DeriveReverse::Reverse::Fn::Fn(LandRoot)
 		.map_err(|Why| format!("reverse derive: {Why}"))?;
 
 	let mut ReverseKeys:BBTreeSet<String> = BBTreeSet::new();
@@ -437,7 +437,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let SkyChannels = Declared::Path("Sky.SkyChannels")?;
 
-	let SkyRows = ::Derive::SkyChannel::Rows::Fn(LandRoot)
+	let SkyRows = ::DeriveChannel::SkyChannel::Rows::Fn(LandRoot)
 		.map_err(|Why| format!("sky channel derive: {Why}"))?;
 
 	let Listened:BBTreeMap<String, bool> = SkyRows
@@ -823,7 +823,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	};
 
 	let CommonDTOFamilies =
-		::Derive::DTO::Derive::Read::Read_Families::Fn(LandRoot)?;
+		::DeriveDTO::DTO::Derive::Read::Read_Families::Fn(LandRoot)?;
 
 	let DTOFamilyCount = CommonDTOFamilies.Families.len();
 
@@ -837,7 +837,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 	let DTOOutputs:usize = DTOFamilyCount * 2;
 
 	let MountainDTOClassification =
-		::Derive::DTO::Derive::Read::Read_Classification::Fn(LandRoot)?;
+		::DeriveDTO::DTO::Derive::Read::Read_Classification::Fn(LandRoot)?;
 
 	let DTOMapped = MountainDTOClassification.Mapped.len();
 
@@ -847,7 +847,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 	let DTOSites = DTOMapped + DTOPending + DTOAllow;
 
-	let TransportModel = ::Derive::Transport::Fn::Fn(LandRoot)
+	let TransportModel = ::DeriveTransport::Transport::Fn::Fn(LandRoot)
 		.map_err(|Why| format!("transport manifest derive: {Why}"))?;
 
 	let TransportEntries = TransportModel.Entries.len();
@@ -1798,7 +1798,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 					"Element/Mountain/Configuration/Source/ExtHostRPC",
 				),
 				String::from(
-					"Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs",
+					"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Policy.rs",
 				),
 				String::from("Target/Knowledge.redb#DerivedSurface"),
 			],
@@ -1838,7 +1838,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			],
 
 			Candidate:String::from(
-				"Derive::Reverse (partially derived; audit-only exports \
+				"DeriveReverse::Reverse (partially derived; audit-only exports \
 				 UnmappedProtocolMethods 3, ProtocolShapeAliases 1)",
 			),
 
@@ -1913,11 +1913,11 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 
 			DerivedFrom:vec![
 				String::from(SkyChannels),
-				String::from("Derive::SkyChannel emitter scan"),
+				String::from("DeriveChannel::SkyChannel emitter scan"),
 			],
 
 			Candidate:String::from(
-				"Derive from emitter scan (Derive::SkyChannel)",
+				"Derive from emitter scan (DeriveChannel::SkyChannel)",
 			),
 
 			Owner:String::from("Common"),
@@ -1971,7 +1971,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 
 			Path:String::from(
-				"Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Policy.rs",
 			),
 
 			Rows:OverrideRows.len(),
@@ -2006,12 +2006,12 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Declaration:String::from("RenderPolicy RouteFacts splice"),
 
 			Path:String::from(
-				"Element/Maintain/Codegen/Source/Generator/Reverse.rs",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Reverse.rs",
 			),
 
 			Rows:ReverseRows.len(),
 
-			DerivedFrom:vec![String::from("Derive::Reverse rows")],
+			DerivedFrom:vec![String::from("DeriveReverse::Reverse rows")],
 
 			Candidate:String::from("tsrs render path"),
 

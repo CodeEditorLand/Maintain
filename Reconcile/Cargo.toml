@@ -1,0 +1,29 @@
+# Reconcile - The reconciliation leaf crate: typed delta, check and show over plan and export rows.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Reconcile - The reconciliation leaf crate: typed delta, check and show over plan and export rows."
+edition.workspace = true
+license.workspace = true
+name = "Reconcile"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Reconcile"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+
+# --- External crates ---
+bbtree = { workspace = true }

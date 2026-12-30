@@ -8,7 +8,7 @@
 //!   registered with the shared engine. The `Maintain.Codegen.DTO` domain lives
 //!   in the lower `Codegen` crate's `Derivation::DTO`.
 //! - Every adapter is a thin typed contract over the single domain
-//!   implementation (`Derive::FactKeys::Compute`, `KnowledgeDCE::Run`,
+//!   implementation (`DeriveFactKeys::FactKeys::Compute`, `KnowledgeDCE::Run`,
 //!   `ServiceGraph::Derive`); no adapter re-implements parsing, joining or
 //!   rendering.
 //! - `MUST` keep `Derive` pure and writes in `Artifacts`; `Machine::Emit` owns

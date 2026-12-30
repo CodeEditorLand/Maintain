@@ -42,7 +42,7 @@ pub fn Fn() -> Result<(), String> {
 		let Store = Temp.join("Knowledge.redb");
 
 		let Channel = LandRoot
-			.join(::Derive::Implementation::Path::Common::Channel::Const);
+			.join(::DeriveImplementation::Implementation::Path::Common::Channel::Const);
 
 		Rest::Fact::Upstream::EffectClaims::Contract::Write::Fn(
 			&Store,

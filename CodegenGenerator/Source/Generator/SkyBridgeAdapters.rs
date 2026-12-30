@@ -1464,7 +1464,7 @@ export const DecodeSkyProviderHandle = (Value: unknown): number | undefined => {
 		.collect();
 
 	let Rendered:Vec<(String, String, Vec<String>)> =
-		::Runtime::Pool::Ordered::Fn::Fn(
+		::Runtime::Pool::Ordered::Each::Fn(
 			&Tasks,
 			|(Family, Family_Policy, Rows)| -> Result<(String, String, Vec<String>), String> {
 				let Family:&str = *Family;

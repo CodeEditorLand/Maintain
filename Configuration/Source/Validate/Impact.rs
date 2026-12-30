@@ -229,6 +229,81 @@ impl Closure {
 			"stages": self.Stages,
 		})
 	}
+
+	/// The deterministic `IMPACT` text lines for `--Plan` output; `Quiet`
+	/// returns only the summary line.
+	pub fn Lines(&self, Quiet:bool) -> Vec<String> {
+		let mut Out:Vec<String> = vec![format!(
+			"IMPACT  mode={} full-fallback={} owners={} fact-families={} producers={} artifacts={} stages={} shards={} cross-owner={} cross-shard={} reasons={}",
+			self.Mode.Label(),
+			self.Full_Fallback,
+			self.Owners.len(),
+			self.Fact_Families.len(),
+			self.Producers.len(),
+			self.Artifacts.len(),
+			self.Stages.len(),
+			self.Shards.len(),
+			self.Cross_Owner.len(),
+			self.Cross_Shard.len(),
+			self.Reasons.len()
+		)];
+
+		if Quiet {
+			return Out;
+		}
+
+		for Owner in &self.Owners {
+			Out.push(format!("IMPACT  owner {Owner}"));
+		}
+
+		for Family in &self.Fact_Families {
+			Out.push(format!("IMPACT  fact-family {Family}"));
+		}
+
+		for Producer in &self.Producers {
+			Out.push(format!("IMPACT  producer {Producer}"));
+		}
+
+		for Artifact in &self.Artifacts {
+			Out.push(format!("IMPACT  artifact {Artifact}"));
+		}
+
+		for Stage in &self.Stages {
+			Out.push(format!("IMPACT  stage {Stage}"));
+		}
+
+		for Shard in &self.Shards {
+			Out.push(format!("IMPACT  shard {Shard}"));
+		}
+
+		for Edge in &self.Cross_Owner {
+			Out.push(format!(
+				"IMPACT  cross-owner {} -> {} via {}",
+				Edge.From, Edge.To, Edge.Via
+			));
+		}
+
+		for Edge in &self.Cross_Shard {
+			Out.push(format!(
+				"IMPACT  cross-shard {} -> {} via {}",
+				Edge.From, Edge.To, Edge.Via
+			));
+		}
+
+		for Reason in &self.Reasons {
+			Out.push(format!("IMPACT  reason {Reason}"));
+		}
+
+		Out
+	}
+
+	/// Print the closure as deterministic `IMPACT` lines for `--Plan` text;
+	/// `Quiet` prints only the summary line.
+	pub fn Print(&self, Quiet:bool) {
+		for Line in self.Lines(Quiet) {
+			println!("{Line}");
+		}
+	}
 }
 
 impl Query {
@@ -403,7 +478,7 @@ impl Query {
 	pub fn Stage_Reasons(&self, Stage_ID:&str) -> Vec<String> {
 		let mut Out:Vec<String> = Vec::new();
 
-		if Stage_ID == "rest-inspect-fact" {
+		if Stage_ID == Stage::RestInspectFact.ID() {
 			for Family in &self.Fact_Families {
 				Out.push(format!(
 					"impact closure: fact family {Family} is fed by changed inputs or selected ledger rows"
@@ -411,7 +486,7 @@ impl Query {
 			}
 		}
 
-		if Stage_ID == "gate"
+		if Stage_ID == Stage::Gate.ID()
 			&& (!self.Validators.is_empty()
 				|| !self.Gates.is_empty()
 				|| !self.Rows.is_empty())
@@ -592,6 +667,50 @@ pub fn Closure_From_Plan(
 	Plan:&crate::Validate::Select::Plan,
 ) -> Result<serde_json::Value, String> {
 	Ok(Query_Plan(Root, Plan)?.Closure_JSON())
+}
+
+/// The `--Plan` JSON object: the exact `Validate::Select` plan
+/// (`Land.ImpactSelection/1`) plus its Impact closure under `impact`
+/// (`Land.ImpactClosure/1`). The selection keys are unchanged.
+///
+/// # Errors
+///
+/// Returns a message when the metadata graph cannot be built.
+pub fn Plan_JSON(
+	Root:&std::path::Path,
+
+	Plan:&crate::Validate::Select::Plan,
+) -> Result<serde_json::Value, String> {
+	let Closure = Query_Plan(Root, Plan)?.Closure();
+
+	let mut Value = Plan.To_JSON();
+
+	if let Some(Object) = Value.as_object_mut() {
+		Object.insert(String::from("impact"), Closure.To_JSON());
+	}
+
+	Ok(Value)
+}
+
+/// Print the Impact closure for one `Validate::Select` plan after its
+/// `Select::Print` text in `--Plan` output; a closure build failure prints
+/// one deterministic error line unless `Quiet`.
+pub fn Print_Plan_Closure(
+	Root:&std::path::Path,
+
+	Plan:&crate::Validate::Select::Plan,
+
+	Quiet:bool,
+) {
+	match Query_Plan(Root, Plan) {
+		Ok(Query) => Query.Closure().Print(Quiet),
+
+		Err(Why) => {
+			if !Quiet {
+				println!("IMPACT  error {Why}");
+			}
+		},
+	}
 }
 
 fn Unchanged_Query() -> Query {
@@ -814,7 +933,7 @@ fn Resolve(
 	}
 
 	if !Fact_Families.is_empty() {
-		Stage_Set.insert(String::from("rest-inspect-fact"));
+		Stage_Set.insert(Stage::RestInspectFact.ID().to_string());
 	}
 
 	for Entry in Entries.iter().filter(|Each| Producer_Set.contains(Each.ID)) {
@@ -824,7 +943,7 @@ fn Resolve(
 	}
 
 	if !Plan.Validators.is_empty() || !Plan.Gates.is_empty() {
-		Stage_Set.insert(String::from("gate"));
+		Stage_Set.insert(Stage::Gate.ID().to_string());
 	}
 
 	let Stages:Vec<String> = crate::Build::Pipeline::Stage::All()

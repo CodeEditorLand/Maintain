@@ -3,11 +3,11 @@
 //! ## Contract
 //!
 //! - Validates the two typed DTO manifest tables without a build:
-//!   - `Derive::DTO::Manifest::Family::Const` (the Common family table): Schema
+//!   - `DeriveDTO::DTO::Manifest::Family::Const` (the Common family table): Schema
 //!     1, unique family names, every family Source exists, Structs is a
 //!     non-empty list, every Output (Sky `.d.ts`, Mountain `.rs`) exists, is
 //!     named after the family and is produced by exactly one family.
-//!   - `Derive::DTO::Manifest::{Mapped, Pending, Allow}::Const` (the Mountain
+//!   - `DeriveDTO::DTO::Manifest::{Mapped, Pending, Allow}::Const` (the Mountain
 //!     classification tables): Schema 1; every Mapped, Pending and Allow row
 //!     names an existing source file, a valid Struct kind (`Struct`/`Enum`),
 //!     non-empty Common/Family/Missing/Owner/Reason fields; paths are unique
@@ -16,7 +16,7 @@
 //! - `MUST` collect every problem in a manifest and report all of them
 //!   (Mountain caps at 60 rows plus a bounded sample).
 //! - Derives the canonical Common DTO project from the Rust sources
-//!   (`Derive::DTO::Derive::Surface::Fn`) and checks every struct field and
+//!   (`DeriveDTO::DTO::Derive::Surface::Fn`) and checks every struct field and
 //!   enum variant for an empty wire name, a duplicate wire name (serde casing
 //!   or rename collision), a redundant alias, and an alias that collides with
 //!   another field's canonical name or alias. It then derives
@@ -36,7 +36,7 @@
 //! - Does not regenerate outputs; freshness is reported as an error row.
 //! - Type shapes are compared through the rendered bytes of the canonical
 //!   domain, not through an independent TypeScript AST walk.
-//! - The manifest tables are typed Rust owned by `Derive::DTO::Manifest`; the
+//! - The manifest tables are typed Rust owned by `DeriveDTO::DTO::Manifest`; the
 //!   checks cover source/output existence and cross-row invariants, not JSON
 //!   shape.
 
@@ -199,9 +199,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// ---- 1. Common family table ---------------------------------------------
 
 	{
-		let Families = ::Derive::DTO::Manifest::Family::Const;
+		let Families = ::DeriveDTO::DTO::Manifest::Family::Const;
 
-		let Schema = ::Derive::DTO::Manifest::Family_Manifest::Schema;
+		let Schema = ::DeriveDTO::DTO::Manifest::Family_Manifest::Schema;
 
 		let mut Problems:Vec<String> = Vec::new();
 
@@ -315,7 +315,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// ---- 2. Mountain classification tables ---------------------------------
 
 	{
-		let Schema = ::Derive::DTO::Manifest::Classification::Schema;
+		let Schema = ::DeriveDTO::DTO::Manifest::Classification::Schema;
 
 		let mut Problems:Vec<String> = Vec::new();
 
@@ -325,7 +325,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let mut Path_Owners:BBTreeMap<String, &'static str> = BBTreeMap::new();
 
-		let Mapped = ::Derive::DTO::Manifest::Mapped::Const;
+		let Mapped = ::DeriveDTO::DTO::Manifest::Mapped::Const;
 
 		{
 			let mut Seen:BBTreeSet<String> = BBTreeSet::new();
@@ -347,7 +347,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Report.Info("Mapped rows", &format!("{} checked", Mapped.len()));
 		}
 
-		let Pending = ::Derive::DTO::Manifest::Pending::Const;
+		let Pending = ::DeriveDTO::DTO::Manifest::Pending::Const;
 
 		{
 			let mut Seen:BBTreeSet<String> = BBTreeSet::new();
@@ -373,7 +373,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Report.Info("Pending rows", &format!("{} checked", Pending.len()));
 		}
 
-		let Allow = ::Derive::DTO::Manifest::Allow::Const;
+		let Allow = ::DeriveDTO::DTO::Manifest::Allow::Const;
 
 		{
 			let mut Seen:BBTreeSet<String> = BBTreeSet::new();
@@ -421,7 +421,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- 3. Canonical Rust DTO contract and generated freshness ------------
 
-	match ::Derive::DTO::Derive::Surface::Fn::Fn(&Root) {
+	match ::DeriveDTO::DTO::Derive::Surface::Fn::Fn(&Root) {
 		Err(Error) => {
 			Report.Error("derive Common DTO contract", &Error);
 		},
@@ -438,7 +438,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					let Where = format!("{}.{}", Family.Name, Item.Name);
 
 					match Item.Kind {
-						::Derive::DTO::Model::Item_Kind::Enum::Struct => {
+						::DeriveDTO::DTO::Model::Item_Kind::Enum::Struct => {
 							Fields += Item.Fields.len();
 
 							let Entries:Vec<(String, String, Vec<String>)> =
@@ -463,7 +463,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 							Check_Names(&Where, &Entries, &mut Problems);
 						},
 
-						::Derive::DTO::Model::Item_Kind::Enum::Enum => {
+						::DeriveDTO::DTO::Model::Item_Kind::Enum::Enum => {
 							Variants += Item.Variants.len();
 
 							Check_Names(
@@ -524,10 +524,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				}
 			}
 
-			let Input = ::Codegen::Derivation::DTO::Input::New(Root.clone());
+			let Input = ::CodegenContract::Derivation::DTO::Input::New(Root.clone());
 
 			match Hosted::Derivation::Machine::New()
-				.Derive::<::Codegen::Derivation::DTO::Domain>(&Input)
+				.Derive::<::CodegenContract::Derivation::DTO::Domain>(&Input)
 			{
 				Err(Why) => {
 					Report.Error(
@@ -538,7 +538,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 				Ok(Outcome) => {
 					let Generator =
-						::Codegen::Derivation::DTO::Provenance_Generator();
+						::CodegenContract::Derivation::DTO::Provenance_Generator();
 
 					let Declaration =
 						Hosted::Derivation::Drift::Declaration::New(
@@ -546,7 +546,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						)
 						.With_Label("dto artifact")
 						.With_Outputs(
-							<::Codegen::Derivation::DTO::Domain as Hosted::Derivation::Domain>::Artifacts(
+							<::CodegenContract::Derivation::DTO::Domain as Hosted::Derivation::Domain>::Artifacts(
 								&Input,
 
 								&Outcome.Value,
@@ -561,7 +561,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						])
 						.With_Findings(&Outcome.Findings)
 						.With_Certificate(
-							::Codegen::Derivation::DTO::Certificate_Path,
+							::CodegenContract::Derivation::DTO::Certificate_Path,
 						)
 						.With_Fresh_Certificate(Outcome.Certificate.clone());
 

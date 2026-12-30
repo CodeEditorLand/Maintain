@@ -27,7 +27,7 @@ pub fn Fn(
 ) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	::Derive::Run::Entry::Fn::Fn(
+	::DeriveRun::Run::Entry::Fn::Fn(
 		&LandRoot,
 		&Source,
 		&Out,

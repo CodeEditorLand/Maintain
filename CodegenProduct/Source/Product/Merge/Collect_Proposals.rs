@@ -59,7 +59,7 @@ const PINNED_PROPOSALS:&[(&str, &str, &[&str])] = &[(
 ///
 /// Returns `Enum::Manifest` when the upstream extensions directory cannot be
 /// read.
-pub(super) fn Collect(LandRoot:&Path) -> Type<Value> {
+pub fn Collect(LandRoot:&Path) -> Type<Value> {
 	let Root =
 		LandRoot.join(::Generator::Fact::Upstream_Root).join("extensions");
 

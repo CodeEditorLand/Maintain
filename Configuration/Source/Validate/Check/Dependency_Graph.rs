@@ -1578,48 +1578,120 @@ fn Collect_Usage(
 		Add_Test_Root(&mut Test_Roots, Target);
 	}
 
+	// Each member Rust source is read and parsed independently; collect the
+	// module and include declarations concurrently on the shared Maintain pool
+	// and fold in walk order below so declaration order matches a sequential
+	// pass.
+	let File_Scans:Vec<(Vec<Module_Declaration>, Vec<Include_Declaration>)> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Files, |(Relative, File)| {
+			let mut Local_Modules:Vec<Module_Declaration> = Vec::new();
+
+			let mut Local_Includes:Vec<Include_Declaration> = Vec::new();
+
+			if Is_Build_Path(Relative, Build_Script) {
+				return Ok::<_, ::Generator::Runtime::Error::Enum>((
+					Local_Modules,
+					Local_Includes,
+				));
+			}
+
+			if let Ok(Text) = Read_Text(File) {
+				if !Relative.starts_with("Test/")
+					&& !Relative.starts_with("tests/")
+				{
+					Collect_Module_Declarations(
+						&Text,
+						Relative,
+						&mut Local_Modules,
+					);
+				}
+
+				if Text.contains("include!") {
+					let Test_Ranges =
+						match Text.contains("cfg(") && Text.contains("test") {
+							true => {
+								crate::Validate::Check::Shared_Framework::Test_Item_Ranges(
+									&Text,
+								)
+							},
+
+							false => Vec::new(),
+						};
+
+					Collect_Include_Declarations(
+						&Text,
+						Relative,
+						Member_Directory,
+						&Test_Ranges,
+						&mut Local_Includes,
+					);
+				}
+			}
+
+			Ok((Local_Modules, Local_Includes))
+		})
+		.unwrap_or_else(|_| {
+			Files
+				.iter()
+				.map(|(Relative, File)| {
+					let mut Local_Modules:Vec<Module_Declaration> =
+						Vec::new();
+
+					let mut Local_Includes:Vec<Include_Declaration> =
+						Vec::new();
+
+					if Is_Build_Path(Relative, Build_Script) {
+						return (Local_Modules, Local_Includes);
+					}
+
+					if let Ok(Text) = Read_Text(File) {
+						if !Relative.starts_with("Test/")
+							&& !Relative.starts_with("tests/")
+						{
+							Collect_Module_Declarations(
+								&Text,
+								Relative,
+								&mut Local_Modules,
+							);
+						}
+
+						if Text.contains("include!") {
+							let Test_Ranges = match Text.contains("cfg(")
+								&& Text.contains("test")
+							{
+								true => {
+									crate::Validate::Check::Shared_Framework::Test_Item_Ranges(
+										&Text,
+									)
+								},
+
+								false => Vec::new(),
+							};
+
+							Collect_Include_Declarations(
+								&Text,
+								Relative,
+								Member_Directory,
+								&Test_Ranges,
+								&mut Local_Includes,
+							);
+						}
+					}
+
+					(Local_Modules, Local_Includes)
+				})
+				.collect()
+		});
+
 	let mut Raw_Declarations:Vec<Module_Declaration> = Vec::new();
 
 	let mut Include_Declarations:Vec<Include_Declaration> = Vec::new();
 
-	for (Relative, File) in &Files {
-		if Is_Build_Path(Relative, Build_Script) {
-			continue;
-		}
+	for (Local_Modules, Local_Includes) in File_Scans {
+		Raw_Declarations.extend(Local_Modules);
 
-		if let Ok(Text) = Read_Text(File) {
-			if !Relative.starts_with("Test/") && !Relative.starts_with("tests/")
-			{
-				Collect_Module_Declarations(
-					&Text,
-					Relative,
-					&mut Raw_Declarations,
-				);
-			}
-
-			if Text.contains("include!") {
-				let Test_Ranges =
-					match Text.contains("cfg(") && Text.contains("test") {
-						true => {
-							crate::Validate::Check::Shared_Framework::Test_Item_Ranges(
-								&Text,
-							)
-						},
-
-						false => Vec::new(),
-					};
-
-				Collect_Include_Declarations(
-					&Text,
-					Relative,
-					Member_Directory,
-					&Test_Ranges,
-					&mut Include_Declarations,
-				);
-			}
-		}
+		Include_Declarations.extend(Local_Includes);
 	}
-
 	let Declarations = Resolve_Module_Declarations(
 		&Raw_Declarations,
 		&Member.Crate_Roots,

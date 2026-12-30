@@ -14,11 +14,18 @@
 //!   `Performance::Metrics::Documentation` process-local collector: Template
 //!   index/card, Manual tree/page/icon and CoverageMatrix `--Fix` cache
 //!   hit/miss/why/reused pages/cards), `Selection` (counts from
-//!   `Validate::Select::Plan` through `Selection::From_Plan`), `Test`
+//!   `Validate::Select::Plan` through `Selection::From_Plan`, plus optional
+//!   `Impact_Selection` closure counts through `Selection::With_Closure`), `Test`
 //!   (`Test_Selection` from `Test::Impact::Plan`/`Summary`: selection vs
 //!   executed/cached/failed, Full/Release flags, negative controls) and
 //!   `Outcomes` (`Validate::Incremental::Outcomes` shared verification ledger
 //!   rows) and `Pipeline` (`Pipeline_Row` from one `Build::Pipeline::Report`).
+//!   `Package` is the shared `Performance::Metrics::Package` process-local
+//!   collector (copy/stage cache hit/repair/miss/skip/uncached, why-rebuilt,
+//!   Reused/Copied/Removed counts and bytes, copy/stage wall milliseconds);
+//!   `Maintain.Package*` Stage rows are folded into the same row only when no
+//!   collector row is supplied, so process-local and trace-only reports never
+//!   double count.
 //!   `Verification` aggregates the `Maintain.Test` stage rows (hits,
 //!   misses, uncached, failed reruns, why-rebuilt, wall time, shard-origin
 //!   runs from the `Test/Shard.rs` owner), the test selection summary, the
@@ -30,13 +37,14 @@
 //!   updates, removals, renames and phase timings); Gate/Validate selection
 //!   counts and outcome reuse; documentation cache hit/miss/why and
 //!   reused/rendered pages/cards/icons (folding `Maintain.Documentation*`
-//!   Stage rows into the same row); execution lane snapshots; and build fan-out
+//!   Stage rows into the same row); package copy/stage cache/reuse/copy/wall
+//!   metrics; execution lane snapshots; and build fan-out
 //!   (`Stages`, `Owners`, `Runs`, `Failed`).
 //! - `Render_JSON(&Report) -> String`: deterministic pretty JSON with trailing
 //!   newline; `Render_JSONL(&Report) -> String`: one canonical JSON object per
 //!   metric row (`kind`: `stage`, `why`, `pipeline-stage`, `cache`, `fact-scan`,
 //!   `scan`, `documentation`, `selection`, `verification`, `pipeline`, `test`,
-//!   `execution`, `fanout`) in deterministic order. `JSONL_Line(Kind, Value)`
+//!   `package`, `execution`, `fanout`) in deterministic order. `JSONL_Line(Kind, Value)`
 //!   is the one JSONL row helper shared with `Build::Pipeline::Report::To_JSONL`.
 //! - `Stage_Cache_Counts`, `Stage_Outcome_Row`, `Stage_Outcome_Savings`: the one
 //!   stage cache-decision/savings aggregation owner. `Run_Savings`, the
@@ -48,7 +56,8 @@
 //!   metrics projection of one `Build::Pipeline::Report` (selection, pass flag,
 //!   summary, typed savings and per-stage status/cache/why/detail rows).
 //!   `Pipeline_Row::From_Report` projects the report without recomputing
-//!   statuses or savings; `Emit_Pipeline(Root, &Report)` stores the metrics
+//!   statuses or savings and carries `Bypass` (full/release/forced runs);
+//!   `Emit_Pipeline(Root, &Report)` stores the metrics
 //!   report with that projection in the existing `performance/metrics-report`
 //!   slot and is best effort for pipeline callers.
 //! - `Write_Report`/`Read_Report`/`Write_Baseline`/`Read_Baseline`: store the
@@ -71,7 +80,8 @@
 //!   stage ring, `Hosted::Cache::Metrics::Shared`, `Hosted::Scan::Metrics::Snapshot`,
 //!   `Performance::Metrics::Documentation::Snapshot`, execution lanes and
 //!   `Hosted::FactScan::Metrics::Shared().Snapshot()` when no
-//!   explicit `Fact_Scan` statistics are supplied; `Emit_Process` enriches the
+//!   explicit `Fact_Scan` statistics are supplied, plus
+//!   `Performance::Metrics::Package::Snapshot()`; `Emit_Process` enriches the
 //!   sample with `Validate::Incremental::Outcomes(Root)` and stores the report
 //!   in the existing `performance/metrics-report` slot. `Verification_Sample`
 //!   and `Emit_Verification` reuse `Process_Sample` plus test selection and
@@ -104,6 +114,19 @@ pub struct Why_Row {
 
 	/// Number of stage runs with this reason.
 	pub Count:u64,
+}
+
+/// Merge one why-rebuilt histogram into a sorted target histogram.
+pub(super) fn Merge_Why(Target:&mut Vec<Why_Row>, Why:&[Why_Row]) {
+	for Each in Why {
+		match Target.iter_mut().find(|Row| Row.Reason == Each.Reason) {
+			Some(Row) => Row.Count += Each.Count,
+
+			None => Target.push(Each.clone()),
+		}
+	}
+
+	Target.sort_by(|Left, Right| Left.Reason.cmp(&Right.Reason));
 }
 
 /// One `(Stage, Owner)` timing and cache outcome row.
@@ -340,6 +363,11 @@ pub struct Pipeline_Row {
 	/// Whether every selected stage passed.
 	pub Passed:bool,
 
+	/// Whether the run bypassed every checkpoint and nested verification cache
+	/// (`Build::Pipeline::Report::Bypass`, full/release/forced runs).
+	#[serde(default)]
+	pub Bypass:bool,
+
 	/// One-line outcome summary.
 	pub Summary:String,
 
@@ -372,6 +400,8 @@ impl Pipeline_Row {
 			Selection:Report.Selection.map(|Each| Each.Label().to_string()),
 
 			Passed:Report.Passed,
+
+			Bypass:Report.Bypass,
 
 			Summary:Report.Summary(),
 
@@ -488,6 +518,85 @@ pub struct Fact_Row {
 	pub Merge_Ms:u64,
 }
 
+/// Impact closure counts projected from `Validate::Impact::Closure`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Impact_Selection {
+	/// Impact closure mode label (`full`, `selected`, `fallback`, `unchanged`).
+	pub Mode:String,
+
+	/// Whether the selection owner fell back to the full matrix.
+	pub Full_Fallback:bool,
+
+	pub Owners:usize,
+	pub Fact_Families:usize,
+	pub Producers:usize,
+	pub Artifacts:usize,
+	pub Stages:usize,
+	pub Shards:usize,
+	pub Cross_Owner:usize,
+	pub Cross_Shard:usize,
+	pub Reasons:usize,
+
+	/// Sum of every closure count except `Reasons`.
+	pub Total:usize,
+}
+
+impl Impact_Selection {
+	/// Project the counts of one Impact closure.
+	pub fn From_Closure(Closure:&crate::Validate::Impact::Closure) -> Self {
+		let Owners = Closure.Owners.len();
+
+		let Fact_Families = Closure.Fact_Families.len();
+
+		let Producers = Closure.Producers.len();
+
+		let Artifacts = Closure.Artifacts.len();
+
+		let Stages = Closure.Stages.len();
+
+		let Shards = Closure.Shards.len();
+
+		let Cross_Owner = Closure.Cross_Owner.len();
+
+		let Cross_Shard = Closure.Cross_Shard.len();
+
+		let Total = Owners
+			+ Fact_Families
+			+ Producers
+			+ Artifacts
+			+ Stages
+			+ Shards
+			+ Cross_Owner
+			+ Cross_Shard;
+
+		Impact_Selection {
+			Mode:Closure.Mode.Label().to_string(),
+
+			Full_Fallback:Closure.Full_Fallback,
+
+			Owners,
+
+			Fact_Families,
+
+			Producers,
+
+			Artifacts,
+
+			Stages,
+
+			Shards,
+
+			Cross_Owner,
+
+			Cross_Shard,
+
+			Reasons:Closure.Reasons.len(),
+
+			Total,
+		}
+	}
+}
+
 /// Gate/Validate selection counts projected from `Validate::Select::Plan`.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Selection {
@@ -509,6 +618,10 @@ pub struct Selection {
 
 	/// Sum of every selected column.
 	pub Selected_Total:usize,
+
+	/// Impact closure counts, when the caller supplied the closure.
+	#[serde(default, skip_serializing_if = "Option::is_none")]
+	pub Impact:Option<Impact_Selection>,
 }
 
 impl Selection {
@@ -566,7 +679,27 @@ impl Selection {
 			Selected_Shards,
 
 			Selected_Total,
+
+			Impact:None,
 		}
+	}
+
+	/// Attach the Impact closure counts to this selection projection.
+	pub fn With_Closure(
+		mut self,
+		Closure:&crate::Validate::Impact::Closure,
+	) -> Self {
+		self.Impact = Some(Impact_Selection::From_Closure(Closure));
+
+		self
+	}
+
+	/// Project the selected columns and the Impact closure counts together.
+	pub fn From_Plan_With_Closure(
+		Plan:&crate::Validate::Select::Plan,
+		Closure:&crate::Validate::Impact::Closure,
+	) -> Self {
+		Self::From_Plan(Plan).With_Closure(Closure)
 	}
 }
 
@@ -824,6 +957,10 @@ pub struct Report {
 	/// Documentation cache hit/miss/why and reused pages/cards, when observed.
 	pub Documentation:Option<Documentation::Row>,
 
+	/// Package copy/stage cache, reuse, copy and wall metrics, when observed.
+	#[serde(default)]
+	pub Package:Option<Package::Row>,
+
 	/// Gate/Validate selection and outcome reuse, when supplied.
 	pub Selection:Option<Selection_Row>,
 
@@ -852,6 +989,9 @@ pub struct Sample {
 
 	/// Documentation cache metrics from the shared process-local collector.
 	pub Documentation:Option<Documentation::Row>,
+
+	/// Package copy/stage metrics from the shared process-local collector.
+	pub Package:Option<Package::Row>,
 
 	pub Execution:Option<Hosted::Execution::Metrics::Snapshot>,
 	pub Selection:Option<Selection>,
@@ -1312,7 +1452,13 @@ pub fn Build(Sample:&Sample) -> Report {
 		{
 			let Target = Row.get_or_insert_with(Default::default);
 
-			if Stage.Stage.starts_with("Maintain.Documentation.Publish") {
+			if Stage.Stage == "Maintain.Documentation.Gc" {
+				Target.Documentation_Gc_Runs += Stage.Runs;
+			} else if Stage.Stage == "Maintain.Documentation.Gc.Pruned" {
+				Target.Documentation_Gc_Pruned += Stage.Runs;
+			} else if Stage.Stage == "Maintain.Documentation.Publish.Gc.Pruned" {
+				Target.Publish_Gc_Pruned += Stage.Runs;
+			} else if Stage.Stage.starts_with("Maintain.Documentation.Publish") {
 				Target.Publish_Hits += Stage.Hits;
 
 				Target.Publish_Misses += Stage.Misses;
@@ -1320,7 +1466,7 @@ pub fn Build(Sample:&Sample) -> Report {
 				Target.Publish_Repairs += Stage.Repairs;
 
 				if Stage.Failed == 0 {
-					Target.Publish_Verified += Stage.Hits + Stage.Repairs;
+					Target.Publish_Verified += Stage.Runs;
 				} else {
 					Target.Publish_Failures += Stage.Failed;
 				}
@@ -1348,6 +1494,29 @@ pub fn Build(Sample:&Sample) -> Report {
 		Row
 	};
 
+	let Package = match Sample.Package.clone() {
+		Some(Row) => Some(Row),
+
+		None => {
+			let mut Row = Package::Row::default();
+
+			for Stage in Stages
+				.iter()
+				.filter(|Each| Each.Stage.starts_with("Maintain.Package"))
+			{
+				let Copy = Stage.Stage == "Maintain.Package.Copy";
+
+				Row.Fold_Stage_Row(Copy, Stage);
+			}
+
+			match Row.Is_Empty() {
+				true => None,
+
+				false => Some(Row),
+			}
+		},
+	};
+
 	Report {
 		Schema:String::from(Schema),
 
@@ -1360,6 +1529,8 @@ pub fn Build(Sample:&Sample) -> Report {
 		Scan:Sample.Scan.as_ref().map(Scan_Row::From),
 
 		Documentation,
+
+		Package,
 
 		Selection,
 
@@ -1528,6 +1699,8 @@ pub fn Process_Sample(
 		Scan:Some(Hosted::Scan::Metrics::Snapshot()),
 
 		Documentation:Documentation::Snapshot(),
+
+		Package:Package::Snapshot(),
 
 		Execution:Some(Hosted::Execution::Global::Fn().Metrics()),
 
@@ -1698,6 +1871,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 		("fact-scan", Report.Fact_Scan.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("scan", Report.Scan.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("documentation", Report.Documentation.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("package", Report.Package.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("selection", Report.Selection.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("verification", Report.Verification.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("pipeline", Report.Pipeline.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
@@ -1911,6 +2085,8 @@ pub mod Budget;
 
 pub mod Documentation;
 
+pub mod Package;
+
 #[cfg(test)]
 mod Test {
 	use super::{Build, Render_JSON, Render_JSONL, Sample, Schema, Selection};
@@ -2091,6 +2267,132 @@ mod Test {
 		assert_eq!(Render_JSONL(&Report), Render_JSONL(&Report));
 	}
 
+	#[test]
+	fn Build_Projects_Package_Copy_Stage_Reuse_Why_And_Budgets() {
+		let Row = super::Package::Row {
+			Copy_Hits:1,
+			Copy_Misses:1,
+			Stage_Hits:1,
+			Stage_Misses:1,
+			Reused:3,
+			Copied:2,
+			Removed:1,
+			Reused_Bytes:30,
+			Copied_Bytes:20,
+			Copy_Wall_Millis:5,
+			Copy_Wall_Millis_Max:4,
+			Stage_Wall_Millis:9,
+			Stage_Wall_Millis_Max:7,
+			Copy_Changed:1,
+			Stage_Changed:1,
+			Copy_Why:vec![super::Why_Row {
+				Reason:String::from("cold"),
+				Count:1,
+			}],
+			Stage_Why:vec![super::Why_Row {
+				Reason:String::from("input-changed"),
+				Count:1,
+			}],
+			..Default::default()
+		};
+
+		let Report = Build(&Sample {
+			Package:Some(Row.clone()),
+			..Default::default()
+		});
+
+		assert_eq!(Report.Package, Some(Row));
+
+		let JSONL = Render_JSONL(&Report);
+
+		assert!(JSONL.lines().any(|Each| Each.contains("\"kind\":\"package\"")));
+
+		assert_eq!(super::Budget::Value(&Report, "package.copy-misses"), Some(1));
+
+		assert_eq!(super::Budget::Value(&Report, "package.stage-misses"), Some(1));
+
+		assert_eq!(super::Budget::Value(&Report, "package.copied-files"), Some(2));
+
+		assert_eq!(super::Budget::Value(&Report, "package.copied-bytes"), Some(20));
+
+		assert_eq!(
+			super::Budget::Value(&Report, "package.copy-wall-millis"),
+			Some(5)
+		);
+
+		assert_eq!(
+			super::Budget::Value(&Report, "package.stage-wall-millis"),
+			Some(9)
+		);
+
+		assert_eq!(super::Budget::Value(&Report, "reuse.package-misses"), Some(2));
+
+		// Trace-only reports fold Maintain.Package* stage rows when no collector
+		// row was supplied, and never double-count when the collector row exists.
+		let Folded = Build(&Sample {
+			Stages:vec![
+				Record(
+					"Maintain.Package.Copy",
+					"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					3,
+				),
+				Record(
+					"Maintain.Package",
+					"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Cold,
+					7,
+				),
+			],
+			..Default::default()
+		});
+
+		let Package = Folded.Package.as_ref().expect("folded package row");
+
+		assert_eq!(Package.Copy_Hits, 1);
+
+		assert_eq!(Package.Stage_Misses, 1);
+
+		assert_eq!(Package.Copy_Wall_Millis, 3);
+
+		assert_eq!(Package.Stage_Wall_Millis, 7);
+
+		assert_eq!(Package.Stage_Wall_Millis_Max, 7);
+
+		assert!(Package.Copy_Why.iter().any(|Each| Each.Reason == "current"));
+
+		assert!(Package.Stage_Why.iter().any(|Each| Each.Reason == "cold"));
+
+		let With_Row = Build(&Sample {
+			Stages:vec![Record(
+				"Maintain.Package.Copy",
+				"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Input_Changed,
+				11,
+			)],
+			Package:Some(super::Package::Row { Copy_Hits:1, ..Default::default() }),
+			..Default::default()
+		});
+
+		let Package = With_Row.Package.as_ref().expect("collector row");
+
+		assert_eq!(Package.Copy_Hits, 1);
+
+		assert_eq!(Package.Copy_Misses, 0);
+
+		assert_eq!(Package.Copy_Wall_Millis, 0);
+
+		let Empty = Build(&Sample::default());
+
+		assert!(Empty.Package.is_none());
+
+		assert_eq!(super::Budget::Value(&Empty, "package.copy-misses"), None);
+
+		assert_eq!(super::Budget::Value(&Empty, "reuse.package-misses"), None);
+	}
 	#[test]
 	fn Build_Projects_Test_Verification_Outcomes_And_Full_Release_Reporting() {
 		let mut Failed = Record(
@@ -2503,6 +2805,34 @@ mod Test {
 					Hosted::Stage::Why_Rebuilt::Current,
 					3,
 				),
+				Record(
+					"Maintain.Documentation.Publish.Docs",
+					"Element/Maintain/Configuration/Source/Template/Docs/Verify.rs",
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Always_Run,
+					2,
+				),
+				Record(
+					"Maintain.Documentation.Gc",
+					"Element/Maintain/Configuration/Source/Documentation/Render/Gc.rs",
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Always_Run,
+					1,
+				),
+				Record(
+					"Maintain.Documentation.Gc.Pruned",
+					"Element/Maintain/Configuration/Source/Documentation/Render/Gc.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Output_Changed,
+					1,
+				),
+				Record(
+					"Maintain.Documentation.Publish.Gc.Pruned",
+					"Element/Maintain/Configuration/Source/Documentation/Publish/Gc.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Output_Changed,
+					1,
+				),
 			],
 
 			Documentation:Some(super::Documentation::Row {
@@ -2553,7 +2883,13 @@ mod Test {
 
 		assert_eq!(Documentation.Publish_Hits, 1);
 
-		assert_eq!(Documentation.Publish_Verified, 1);
+		assert_eq!(Documentation.Publish_Verified, 2);
+
+		assert_eq!(Documentation.Documentation_Gc_Runs, 1);
+
+		assert_eq!(Documentation.Documentation_Gc_Pruned, 1);
+
+		assert_eq!(Documentation.Publish_Gc_Pruned, 1);
 
 		assert!(Documentation.Why.iter().any(|Each| {
 			Each.Reason == "input-changed" && Each.Count == 1
@@ -2616,6 +2952,8 @@ mod Test {
 
 			Passed:true,
 
+			Bypass:true,
+
 			Stages:vec![
 				Stage_Outcome {
 					Stage:Pipeline_Stage::OrderCheck,
@@ -2643,6 +2981,8 @@ mod Test {
 		assert_eq!(Row.Selection.as_deref(), Some("regenerate"));
 
 		assert!(Row.Passed);
+
+		assert!(Row.Bypass);
 
 		assert_eq!(Row.Savings.Stages, 2);
 
@@ -2718,6 +3058,11 @@ mod Test {
 			.any(|Each| Each.contains("\"Stage\":\"order-check\"")));
 
 		assert!(Render_JSON(&Metrics).contains("\"Pipeline\""));
+
+		assert!(Render_JSONL(&Metrics)
+			.lines()
+			.any(|Each| Each.contains("\"kind\":\"pipeline\"")
+				&& Each.contains("\"Bypass\":true")));
 	}
 
 	#[test]

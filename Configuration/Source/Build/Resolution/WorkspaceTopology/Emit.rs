@@ -2,40 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - `Projected_Texts(Root, Map)`: every owned file's expected text: the typed
-//!   Rust and TypeScript projections, each `package.json` with only its owned
-//!   `exports` and internal dependency entries spliced, each `tsconfig*.json`
-//!   with only its owned `compilerOptions.paths` spliced, each vitest/Astro
-//!   configuration with only its marked alias block spliced, and root
-//!   `Cargo.toml` with only `[workspace] members` and internal
-//!   `[workspace.dependencies]` entries updated through `toml_edit`. A manifest
-//!   whose owned sections already match keeps its exact current text, so
-//!   external dependency entries, key order and comments stay byte-identical.
-//! - `Fn(Root)`: write every changed owned file, creating parent directories
-//!   for the typed projections; return the changed paths.
-//! - `Check(Root)`: report every owned file whose expected text differs from
+//! - `Projected_Texts(Root, Map)`: every owned manifest's expected text: each
+//!   `package.json` with only its owned `exports` and internal dependency
+//!   entries spliced, each `tsconfig*.json` with only its owned
+//!   `compilerOptions.paths` spliced, each vitest/Astro configuration with only
+//!   its marked alias block spliced, and root `Cargo.toml` with only
+//!   `[workspace] members` and internal `[workspace.dependencies]` entries
+//!   updated through `toml_edit`. A manifest whose owned sections already match
+//!   keeps its exact current text, so external dependency entries, key order and
+//!   comments stay byte-identical.
+//! - `Fn(Root)`: write every changed owned manifest; return the changed paths.
+//! - `Check(Root)`: report every owned manifest whose expected text differs from
 //!   disk without writing.
-//! - `Projection_Texts(Map)`: the two typed projections keyed by their
-//!   Land-relative paths.
 //!
 //! ## Limits
 //!
 //! - Never writes `Target`. Refuses to insert a source-alias block into a
 //!   configuration that lacks the marker lines; the markers are added once by
 //!   hand when a configuration is enrolled in the topology.
-
-/// Render the two typed projections keyed by their Land-relative paths.
-pub fn Projection_Texts(
-	Map:&super::Model::Map,
-) -> Result<Vec<(&'static str, String)>, String> {
-	Ok(vec![
-		(super::Contract::Rust_Projection_Relative, super::Render::Rust(Map)?),
-		(
-			super::Contract::TypeScript_Projection_Relative,
-			super::Render::TypeScript(Map)?,
-		),
-	])
-}
 
 /// Build every owned file's expected text.
 pub fn Projected_Texts(
@@ -44,10 +28,6 @@ pub fn Projected_Texts(
 	Map:&super::Model::Map,
 ) -> Result<Vec<(String, String)>, String> {
 	let mut Texts:Vec<(String, String)> = Vec::new();
-
-	for (Relative, Text) in Projection_Texts(Map)? {
-		Texts.push((Relative.to_string(), Text));
-	}
 
 	for Package in &Map.Packages {
 		let Text = Read(&Root.join(&Package.Manifest), &Package.Manifest)?;
@@ -219,6 +199,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 
 	let mut Changed:Vec<String> = Vec::new();
 
+	let mut Written_Paths:Vec<std::path::PathBuf> = Vec::new();
+
 	for (Relative, Text) in Projected_Texts(Root, &Map)? {
 		let At = Root.join(&Relative);
 
@@ -228,8 +210,14 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 			})?;
 
 		if Written {
+			Written_Paths.push(At);
+
 			Changed.push(Relative);
 		}
+	}
+
+	if !Written_Paths.is_empty() {
+		let _ = Hosted::Scan::Cache::Note_Write(Root, &Written_Paths);
 	}
 
 	Ok(Changed)

@@ -37,7 +37,7 @@
 //!     acyclic and no new unowned generated input remains.
 //!   - `WorkspaceTopologyCheck`: `WorkspaceTopology::Check::Fn` — package
 //!     exports/dependencies, tsconfig paths, source aliases, Cargo
-//!     members/workspace dependencies and ownership inputs match the topology
+//!     members/workspace dependencies and crate edges match the topology
 //!     projection.
 //!   - `ValidationHarnessCheck`: the whole `Validate::Registry::All` registry
 //!     runs through `Validate::Run_Gated` with default options and fails only

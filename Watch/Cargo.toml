@@ -1,0 +1,33 @@
+# Watch - The incremental watch leaf crate: debounced filesystem changes mapped to affected stages, knowledge shards and variants.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Watch - The incremental watch leaf crate: debounced filesystem changes mapped to affected stages, knowledge shards and variants."
+edition.workspace = true
+license.workspace = true
+name = "Watch"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Watch"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Rest = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+clap = { workspace = true }

@@ -5189,8 +5189,6 @@ fn workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dep
 
 		Crate_Edges:Vec::new(),
 
-		Ownership_Inputs:Vec::new(),
-
 		Findings:Vec::new(),
 	};
 
@@ -5444,7 +5442,7 @@ fn generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generate
 }
 
 #[test]
-fn derivations_flags_wrong_catalog_metadata_and_missing_ledger() {
+fn derivations_flags_missing_ledger_and_fact_problems() {
 	use Check::Derivations::Run_With;
 
 	let Fixture = Scratch("derivations");
@@ -5452,7 +5450,7 @@ fn derivations_flags_wrong_catalog_metadata_and_missing_ledger() {
 	Write_Fixture(
 		&Fixture,
 		"Element/Maintain/Configuration/Validate/Derivations.json",
-		"{\n\t\"Schema\": 1,\n\t\"Catalog\": {\n\t\t\"Schema\": \"Wrong.Catalog/1\",\n\t\t\"Ledger\": \"Wrong/Ledger.json\",\n\t\t\"DomainCount\": 0\n\t},\n\t\"Facts\": {\n\t\t\"Directory\": \"Element/Rest/Generated/Fact\",\n\t\t\"Generator\": \"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/FactTable/Tree.rs\",\n\t\t\"Meta\": \"meta.json\",\n\t\t\"MaxValueBytes\": 8388608\n\t},\n\t\"ProfileMatrix\": {\n\t\t\"Plan\": \"Target/Knowledge.redb#DerivedKnowledgeDCEPlan\",\n\t\t\"Descriptors\": \".config/land/generated/Profile_Descriptors.rs\",\n\t\t\"Pairings\": \".config/land/generated/pairings.toml\",\n\t\t\"MountainManifest\": \"Element/Mountain/Cargo.toml\"\n\t}\n}\n",
+		"{\n\t\"Schema\": 1,\n\t\"Facts\": {\n\t\t\"Directory\": \"Element/Rest/Generated/Fact\",\n\t\t\"Generator\": \"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact/FactTable/Tree.rs\",\n\t\t\"Meta\": \"meta.json\",\n\t\t\"MaxValueBytes\": 8388608\n\t},\n\t\"ProfileMatrix\": {\n\t\t\"Plan\": \"Target/Knowledge.redb#DerivedKnowledgeDCEPlan\",\n\t\t\"Descriptors\": \".config/land/generated/Profile_Descriptors.rs\",\n\t\t\"Pairings\": \".config/land/generated/pairings.toml\",\n\t\t\"MountainManifest\": \"Element/Mountain/Cargo.toml\"\n\t}\n}\n",
 	);
 
 	let Options = Options::Struct {
@@ -5471,34 +5469,6 @@ fn derivations_flags_wrong_catalog_metadata_and_missing_ledger() {
 
 	assert!(
 		Errors.iter().any(|Each| {
-			Each.contains(
-				"derivation registry Catalog.Schema equals the derivation catalog schema",
-			) && Each.contains("Wrong.Catalog/1")
-		}),
-		"{Errors:?}"
-	);
-
-	assert!(
-		Errors.iter().any(|Each| {
-			Each.contains(
-				"derivation registry Catalog.Ledger equals the provenance ledger path",
-			) && Each.contains("Wrong/Ledger.json")
-		}),
-		"{Errors:?}"
-	);
-
-	assert!(
-		Errors.iter().any(|Each| {
-			Each.contains(
-				"derivation registry Catalog.DomainCount equals the registered catalog domains",
-			) && Each.contains("declared=0")
-		}),
-
-		"{Errors:?}"
-	);
-
-	assert!(
-		Errors.iter().any(|Each| {
 			Each.contains("derivation catalog ledger")
 				&& Each.contains("LedgerRowsMissing")
 		}),
@@ -5512,15 +5482,6 @@ fn derivations_flags_wrong_catalog_metadata_and_missing_ledger() {
 				|| Each.contains("read fact")
 		}),
 		"{Errors:?}"
-	);
-
-	assert!(
-		!Outcome.Results.iter().any(|Each| {
-			Each.Level == Report::Level::Pass
-				&& Each.Check.contains("derivation registry Catalog")
-		}),
-		"{:?}",
-		Outcome.Results
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
@@ -8133,6 +8094,285 @@ fn impact_closure_json_is_ready_for_validate_and_gate_report_extras() {
 	assert!(Full["fact_families"].is_array(), "{Full}");
 
 	assert!(Full["reasons"].is_array(), "{Full}");
+}
+
+#[test]
+fn impact_plan_json_and_closure_lines_expose_closure_without_changing_selection() {
+	let Root = Root();
+
+	let Changed = vec![String::from(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+	)];
+
+	let Request = Select::Request {
+		Affected:Changed.clone(),
+		..Select::Request::default()
+	};
+
+	let Plan = Select::Build(&Root, &Request).expect("plan");
+
+	let Equivalent =
+		Select::Build_With_Changed(&Root, &Request, Vec::new()).expect("equivalent plan");
+
+	assert_eq!(Plan, Equivalent);
+
+	let JSON =
+		LibraryMaintain::Validate::Impact::Plan_JSON(&Root, &Plan).expect("plan json");
+
+	assert_eq!(JSON["schema"], "Land.ImpactSelection/1");
+
+	assert_eq!(JSON["impact"]["schema"], "Land.ImpactClosure/1");
+
+	assert!(JSON["impact"]["fact_families"].is_array());
+
+	assert!(JSON["impact"]["cross_shard"].is_array());
+
+	assert!(JSON["impact"]["cross_owner"].is_array());
+
+	assert!(JSON["impact"]["reasons"].is_array());
+
+	let Selection = Plan.To_JSON();
+
+	let mut Stripped = JSON.clone();
+
+	if let Some(Object) = Stripped.as_object_mut() {
+		Object.remove("impact");
+	}
+
+	assert_eq!(Stripped, Selection);
+
+	let Again =
+		LibraryMaintain::Validate::Impact::Plan_JSON(&Root, &Plan).expect("plan json again");
+
+	assert_eq!(JSON, Again);
+
+	let Closure = LibraryMaintain::Validate::Impact::Query_Plan(&Root, &Plan)
+		.expect("query plan")
+		.Closure();
+
+	let Lines = Closure.Lines(false);
+
+	assert!(Lines.iter().any(|Each| Each.contains("IMPACT  fact-family")));
+
+	assert!(Lines.iter().any(|Each| Each.contains("IMPACT  cross-shard")));
+
+	assert!(Lines.iter().any(|Each| Each.contains("IMPACT  reason")));
+
+	assert_eq!(Lines, Closure.Lines(false));
+
+	let Quiet = Closure.Lines(true);
+
+	assert_eq!(Quiet.len(), 1);
+
+	assert!(Quiet[0].starts_with("IMPACT  mode="));
+}
+
+#[test]
+fn impact_closure_counts_project_into_performance_selection_and_budgets() {
+	let Root = Root();
+
+	let Changed = vec![String::from(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+	)];
+
+	let Request = Select::Request {
+		Affected:Changed.clone(),
+		..Select::Request::default()
+	};
+
+	let Plan = Select::Build(&Root, &Request).expect("plan");
+
+	let Closure = LibraryMaintain::Validate::Impact::Query_Plan(&Root, &Plan)
+		.expect("query plan")
+		.Closure();
+
+	let Selection = LibraryMaintain::Performance::Metrics::Selection::From_Plan(&Plan)
+		.With_Closure(&Closure);
+
+	let Impact = Selection.Impact.as_ref().expect("impact counts");
+
+	assert_eq!(Impact.Mode, Closure.Mode.Label());
+
+	assert_eq!(Impact.Full_Fallback, Closure.Full_Fallback);
+
+	assert_eq!(Impact.Owners, Closure.Owners.len());
+
+	assert_eq!(Impact.Fact_Families, Closure.Fact_Families.len());
+
+	assert_eq!(Impact.Producers, Closure.Producers.len());
+
+	assert_eq!(Impact.Artifacts, Closure.Artifacts.len());
+
+	assert_eq!(Impact.Stages, Closure.Stages.len());
+
+	assert_eq!(Impact.Shards, Closure.Shards.len());
+
+	assert_eq!(Impact.Cross_Owner, Closure.Cross_Owner.len());
+
+	assert_eq!(Impact.Cross_Shard, Closure.Cross_Shard.len());
+
+	assert_eq!(Impact.Reasons, Closure.Reasons.len());
+
+	let Report = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample {
+			Selection:Some(Selection.clone()),
+			..Default::default()
+		},
+	);
+
+	let Row = Report.Selection.as_ref().expect("selection row");
+
+	assert_eq!(
+		Row.Selection.Impact.as_ref().expect("impact row").Producers,
+		Closure.Producers.len()
+	);
+
+	let JSON = LibraryMaintain::Performance::Metrics::Render_JSON(&Report);
+
+	assert!(JSON.contains("\"Impact\""));
+
+	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+
+	assert!(JSONL.lines().any(|Each| {
+		Each.contains("\"kind\":\"selection\"") && Each.contains("\"Impact\"")
+	}));
+
+	for (ID, Expected) in [
+		("selection.impact-fact-families", Closure.Fact_Families.len()),
+		("selection.impact-producers", Closure.Producers.len()),
+		("selection.impact-artifacts", Closure.Artifacts.len()),
+		("selection.impact-stages", Closure.Stages.len()),
+		("selection.impact-shards", Closure.Shards.len()),
+		("selection.impact-cross-owner", Closure.Cross_Owner.len()),
+		("selection.impact-cross-shard", Closure.Cross_Shard.len()),
+	] {
+		assert_eq!(
+			LibraryMaintain::Performance::Metrics::Budget::Value(&Report, ID),
+			Some(Expected as u64),
+			"{ID}"
+		);
+	}
+
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Rows()
+		.iter()
+		.any(|Each| Each.ID == "selection.impact-producers"));
+
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Validate().is_empty());
+
+	let Without = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample {
+			Selection:Some(
+				LibraryMaintain::Performance::Metrics::Selection::From_Plan(&Plan),
+			),
+			..Default::default()
+		},
+	);
+
+	assert_eq!(
+		LibraryMaintain::Performance::Metrics::Budget::Value(
+			&Without,
+			"selection.impact-producers"
+		),
+		None
+	);
+
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Value(
+		&Without,
+		"selection.selected-total"
+	)
+	.is_some());
+
+	assert!(!LibraryMaintain::Performance::Metrics::Render_JSON(&Without)
+		.contains("\"Impact\""));
+}
+
+#[test]
+fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
+	use Check::Duplicate_Guard::Run;
+
+	let Fixture = Scratch("duplicate-guard-dirty");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Maintain/Test/Dirty.rs",
+		"struct Environment_Guard {\n\tName:&'static str,\n}\n\nstatic SERIAL:Mutex<()> = Mutex::new(());\n\nstruct Temp {\n\tRoot:PathBuf,\n}\n\nimpl Drop for Temp {\n\tfn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }\n}\n\nfn Write(Root:&Path, Relative:&str, Text:&str) {\n\tstd::fs::write(Root.join(Relative), Text).expect(\"write\");\n}\n\nfn Dirty() -> PathBuf { std::env::temp_dir().join(\"dirty\") }\n",
+	);
+
+	let Outcome = Run(&Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	});
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-duplicate-test-guards")
+				&& Each.contains("Element/Maintain/Test/Dirty.rs")
+				&& Each.contains("Environment_Guard")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-duplicate-test-guards") && Each.contains("struct Temp {")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-duplicate-test-guards") && Each.contains("fn Write(")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-ad-hoc-test-scratch-roots")
+				&& Each.contains("std::env::temp_dir")
+		}),
+		"{Errors:?}"
+	);
+
+	let Clean = Scratch("duplicate-guard-clean");
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Test/Clean.rs",
+		"use TestSupport::{Environment, Serial};\n\nfn Fixture(Root:&Path) {\n\tlet _Cache = Environment::Cache::Fn(Root, true);\n\tlet _Serial = Serial::Fn();\n\tlet _ = TestSupport::Scratch::Write::Fn(Root, \"a\", \"b\");\n}\n",
+	);
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Source/Test/Inline.rs",
+		"struct Environment_Guard {\n\tName:&'static str,\n}\n",
+	);
+
+	let Clean_Outcome = Run(&Options::Struct {
+		Root:Some(Clean.clone()),
+		..Options::Struct::default()
+	});
+
+	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
+
+	assert!(Clean_Outcome.Results.iter().any(|Each| {
+		Each.Level == Report::Level::Pass && Each.Check == "no-duplicate-test-guards"
+	}));
+
+	assert!(Clean_Outcome.Results.iter().any(|Each| {
+		Each.Level == Report::Level::Pass && Each.Check == "no-ad-hoc-test-scratch-roots"
+	}));
+
+	TestSupport::Scratch::Clean::Fn(&Fixture);
+
+	TestSupport::Scratch::Clean::Fn(&Clean);
 }
 
 use std::fmt::Write as _;

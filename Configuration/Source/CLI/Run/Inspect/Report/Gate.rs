@@ -16,10 +16,12 @@
 //!     per-check) and ignore every selection flag; run
 //!     `Gate::Incremental::Run_Full_Uncached` so every check runs fresh and the
 //!     run never narrows.
-//!   - `--Plan`: print the plan only and run no gate; an unknown owner or
-//!     generator, a git failure or a plan build failure is refused.
+//!   - `--Plan`: print the Select plan plus its Impact closure in text mode,
+//!     or the plan JSON with the `impact` closure key under `--JSON`, and run
+//!     no gate; an unknown owner or generator, a git failure or a plan build
+//!     failure is refused.
 //!   - `--JSON`: print the gate report through the shared
-//!     `Validate::Report::Print_With_Extras` owner with `selection`, `outcomes`,
+//!     `Validate::Report::Print_With_Extras` owner with `selection`, `impact`, `outcomes`,
 //!     `savings` and `full` keys; `--JSONL` prints the report JSONL, the shared
 //!     outcomes JSONL and one savings line; `--Outcomes` prints the shared
 //!     verification outcomes and a selection/cache savings summary in text.
@@ -100,7 +102,24 @@ pub fn Fn(
 			let Selected = crate::Validate::Select::Build(&LandRoot, &Request)
 				.map_err(Enum::Refused)?;
 
-			Selected.Print(false);
+			if JSON {
+				let Value = crate::Validate::Impact::Plan_JSON(&LandRoot, &Selected)
+					.unwrap_or_else(|Why| serde_json::json!({ "error": Why }));
+
+				println!(
+					"{}",
+					serde_json::to_string_pretty(&Value)
+						.unwrap_or_else(|_| String::from("{}"))
+				);
+			} else {
+				Selected.Print(false);
+
+				crate::Validate::Impact::Print_Plan_Closure(
+					&LandRoot,
+					&Selected,
+					false,
+				);
+			}
 
 			return Ok(());
 		}

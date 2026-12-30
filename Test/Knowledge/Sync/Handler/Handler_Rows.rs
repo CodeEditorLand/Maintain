@@ -27,10 +27,5 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use Derive::{
-	Channel::{Extract, Extract::RouteTable},
-	Define,
-	Handler,
-	SkyChannel,
-	Stub,
-};
+use ::DeriveChannel::{Channel::{Extract, Extract::RouteTable}, Handler, SkyChannel, Stub};
+use ::Derive::{Define};

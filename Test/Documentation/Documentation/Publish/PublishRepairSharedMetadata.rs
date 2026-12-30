@@ -1,0 +1,152 @@
+//! # Test::Documentation::Documentation::Publish::PublishRepairSharedMetadata: PublishRepairSharedMetadata
+
+#[test]
+fn Fn() {
+	let _Serial = crate::Support::Land::Serial();
+
+	let At = crate::Support::Land::Fn("documentation-publish-shared-repair");
+
+	let _Environment = crate::Support::Land::Isolate(&At);
+
+	Hosted::Stage::Reset();
+
+	let Directory = At.join("Element").join("Alpha");
+
+	fs::create_dir_all(Directory.join("Configuration/Source")).expect("source");
+
+	fs::create_dir_all(Directory.join(Tree::Path).join("doc")).expect("doc");
+
+	fs::write(
+		Directory.join("Cargo.toml"),
+		"[package]\nname = \"Alpha\"\nversion = \"0.1.0\"\nautobins = false\n\n[lib]\nname = \"LibraryAlpha\"\npath = \"Configuration/Source/Library.rs\"\n",
+	)
+	.expect("manifest");
+
+	fs::write(
+		Directory.join("Configuration/Source/Library.rs"),
+		"pub fn alpha() {}\n",
+	)
+	.expect("lib");
+
+	let Target = Scope::Struct { Name:"Alpha".to_string(), Directory };
+
+	let Active = Runtime::Command::Version::Fn("rustdoc", &["--version"]);
+
+	let Active = Active.trim_start_matches("rustdoc ").trim().to_string();
+
+	assert!(!Crate::Shared_Complete(&Target));
+
+	let Restored = Active.clone();
+
+	let Repaired = Publish::Repair::Fn(
+		&At,
+		&Target,
+		move |Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			let Doc = Target.Directory.join(Tree::Path).join("doc");
+
+			fs::create_dir_all(&Doc).expect("doc");
+
+			fs::write(Doc.join("index.html"), format!("<p>{}</p>", Restored))
+				.expect("index");
+
+			fs::write(
+				Doc.join("crates.js"),
+				"window.ALL_CRATES = [{\"c\":\"LibraryAlpha\"}];",
+			)
+			.expect("crates");
+
+			fs::write(
+				Doc.join("src-files.js"),
+				"createSrcSidebar([[\"LibraryAlpha\",[]]]);",
+			)
+			.expect("sources");
+
+			fs::create_dir_all(Doc.join("search.index")).expect("search");
+
+			fs::write(
+				Doc.join("search.index/root.js"),
+				"// LibraryAlpha",
+			)
+			.expect("search root");
+
+			fs::create_dir_all(Doc.join("static.files")).expect("static");
+
+			fs::write(Doc.join("static.files/rustdoc.css"), "/* css */")
+				.expect("static css");
+
+			Header::Fn(Root, &Target.Directory).expect("policy");
+
+			Ok(Render::Outcome::Struct {
+				Name:Target.Name.clone(),
+
+				Code:0,
+
+				Stdout:String::new(),
+
+				Stderr:String::new(),
+
+				Cache:Hosted::Stage::Cache_Status::Uncached,
+
+				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+
+				Input_Digest:String::new(),
+
+				Output_Digest:None,
+
+				Changed:false,
+			})
+		},
+	)
+	.expect("repair shared metadata");
+
+	assert!(Repaired.Repaired);
+
+	assert!(Repaired.Recorded);
+
+	assert!(Repaired.Success);
+
+	assert_eq!(Repaired.Reason, "rebuilt incomplete shared metadata");
+
+	assert!(Crate::Shared_Complete(&Target));
+
+	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("expected");
+
+	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("publish current");
+
+	let Record = Hosted::Stage::Read()
+		.into_iter()
+		.rev()
+		.find(|Each| Each.Stage == "Maintain.Documentation.Publish.Alpha")
+		.expect("repair record");
+
+	assert_eq!(Record.Cache, Hosted::Stage::Cache_Status::Repair);
+
+	assert_eq!(Record.Why_Rebuilt, Hosted::Stage::Why_Rebuilt::Output_Changed);
+
+	assert!(Record.Success);
+
+	let Second = Publish::Repair::Fn(
+		&At,
+		&Target,
+		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			panic!("current shared metadata must not rebuild")
+		},
+	)
+	.expect("current repair");
+
+	assert!(!Second.Repaired);
+
+	assert!(Second.Success);
+
+	let _ = fs::remove_dir_all(&At);
+}
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use ::Generator::Runtime::Error::Result::Type;
+
+use LibraryMaintain::Documentation::{Header, Publish, Render, Scope, Tree};
+use LibraryMaintain::Documentation::Render::Crate;

@@ -535,6 +535,24 @@ fn Print_Metrics(Report:&super::Metrics::Report, JSON:bool) {
 			Selection.Outcome_Hits,
 			Selection.Outcome_Executed,
 		);
+
+		if let Some(Impact) = &Selection.Selection.Impact {
+			println!(
+				"  selection-impact: mode={} full_fallback={} owners={} fact_families={} producers={} artifacts={} stages={} shards={} cross_owner={} cross_shard={} reasons={} total={}",
+				Impact.Mode,
+				Impact.Full_Fallback,
+				Impact.Owners,
+				Impact.Fact_Families,
+				Impact.Producers,
+				Impact.Artifacts,
+				Impact.Stages,
+				Impact.Shards,
+				Impact.Cross_Owner,
+				Impact.Cross_Shard,
+				Impact.Reasons,
+				Impact.Total,
+			);
+		}
 	}
 
 	if let Some(Verification) = &Report.Verification {

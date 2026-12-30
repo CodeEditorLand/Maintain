@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Route_Facts_Derive`: calls `Derive::Reverse::Fn` on the repository root
+//! - `Route_Facts_Derive`: calls `DeriveReverse::Reverse::Fn` on the repository root
 //!   and asserts the derived table is 688 rows (347 notifications, 341
 //!   requests) over 684 distinct keys, with every `Key`, `Shape`, `Proxy`,
 //!   `Family`, `HandlerID` (`Reverse.ts#<Key>`) and `Source` family populated.

@@ -7,4 +7,4 @@ pub(crate) fn Fn(Root:&Path) -> Vec<(String, String)> {
 
 use std::path::{Path, PathBuf};
 
-use Derive::DTO;
+use DeriveDTO::DTO;

@@ -12,7 +12,7 @@
 
 /// Parse one module file under the Land root, naming the relative path in
 /// errors.
-pub(super) fn Fn(
+pub fn Fn(
 	LandRoot:&StdPath,
 
 	Relative:&str,

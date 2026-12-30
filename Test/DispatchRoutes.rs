@@ -4,7 +4,7 @@
 //!
 //! - `Extract`: parses `DispatchMatch.rs` with `syn`, descends the token groups
 //!   of every `Compositional::Trigger!` and `Compositional::Lookup!` invocation
-//!   (the same macro-token descent as `Derive::SkyChannel::Extract`), and
+//!   (the same macro-token descent as `DeriveChannel::SkyChannel::Extract`), and
 //!   records every `Store::Foundation::Vocabulary::IPC::<Name>` path reference
 //!   plus every string literal match-arm pattern in source order.
 //! - `MUST` read the `Rows` literal arms of a `Compositional::Trigger!` table

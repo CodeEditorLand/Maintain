@@ -7,4 +7,4 @@ pub(crate) fn Fn() -> PathBuf {
 
 use std::path::{Path, PathBuf};
 
-use Derive::DTO;
+use DeriveDTO::DTO;

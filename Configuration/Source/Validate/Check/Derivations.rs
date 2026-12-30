@@ -12,12 +12,13 @@
 //!   syntax-checked with `serde::de::IgnoredAny` instead of materialised as a
 //!   `Value`. `Facts.Meta` must carry `matched` (array), `scanned` and
 //!   `skipped` (numbers).
-//! - Catalog: the registry's `Catalog` section is metadata only (schema tag,
-//!   ledger path and domain count) and is validated against
-//!   `crate::Derivation::Catalog`; `Catalog::Ledger_Findings(Root)` enforces
-//!   that every registered domain has exactly one matching row in the published
-//!   `DerivedGenerationRegistry` rows of `Target/Knowledge.redb` (producer,
-//!   source, schema, certificate, inputs, outputs, regen, policy, gate).
+//! - Catalog: the derivation catalog is owned entirely by
+//!   `crate::Derivation::Catalog`; `Catalog::Validate()` checks its structure
+//!   and `Catalog::Ledger_Findings(Root)` enforces that every registered domain
+//!   has exactly one matching row in the published `DerivedGenerationRegistry`
+//!   rows of `Target/Knowledge.redb` (producer, source, schema, certificate,
+//!   inputs, outputs, regen, policy, gate). No catalog schema, ledger path or
+//!   domain count is mirrored in this JSON config.
 //! - Certificates: every catalog domain whose `Ledger.Certificate` is non-empty
 //!   is checked through one generic canonical path, with no per-domain shape
 //!   table: the typed provider derives through the registered domain, compares
@@ -83,8 +84,6 @@ fn Catalog_Certificates() -> Vec<String> {
 fn Report_Catalog(
 	Root:&std::path::Path,
 
-	Registry:&serde_json::Value,
-
 	Report:&mut Report::Report,
 ) {
 	let Findings = crate::Derivation::Catalog::Validate();
@@ -106,54 +105,7 @@ fn Report_Catalog(
 		}
 	}
 
-	// `Derivations.json` carries only catalog metadata, validated against the
-	// catalog itself: schema tag, ledger path and the registered domain count
-	// are never trusted as an independent list.
-	let Some(Metadata) = Registry.get("Catalog") else {
-		Report.Error(
-			"derivation registry catalog metadata",
-			"Derivations.json has no Catalog section",
-		);
-
-		return;
-	};
-
-	let Schema = String_Field(Metadata, "Schema").unwrap_or_default();
-
-	Report.Check(
-		"derivation registry Catalog.Schema equals the derivation catalog schema",
-		Schema == crate::Derivation::Catalog::Schema,
-		&format!(
-			"expected `{}`, found `{Schema}`",
-			crate::Derivation::Catalog::Schema
-		),
-	);
-
-	let Ledger = String_Field(Metadata, "Ledger").unwrap_or_default();
-
-	Report.Check(
-		"derivation registry Catalog.Ledger equals the provenance ledger path",
-		Ledger == ::Generator::Provenance::Contract::Ledger_Relative,
-		&format!(
-			"expected `{}`, found `{Ledger}`",
-			::Generator::Provenance::Contract::Ledger_Relative
-		),
-	);
-
-	let Declared = Metadata
-		.get("DomainCount")
-		.and_then(serde_json::Value::as_u64)
-		.unwrap_or(0) as usize;
-
 	let Actual = crate::Derivation::Catalog::All().len();
-
-	Report.Check(
-		"derivation registry Catalog.DomainCount equals the registered catalog domains",
-
-		Declared == Actual,
-
-		&format!("declared={Declared} catalog={Actual}"),
-	);
 
 	// The published generation-ledger rows must mirror the typed registry and
 	// catalog projection exactly (missing, duplicate or drifted rows fail).
@@ -824,7 +776,7 @@ pub fn Run_With(
 		return Report;
 	}
 
-	Report_Catalog(&Root, &Registry, &mut Report);
+	Report_Catalog(&Root, &mut Report);
 
 	// Typed path: the shared Deriver (or a test provider) answers directly;
 	// no generated file is parsed here.

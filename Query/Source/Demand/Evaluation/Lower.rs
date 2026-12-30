@@ -9,14 +9,14 @@
 //!   accumulated types as `Known`, so a type named across the module boundary
 //!   is resolved by the same extraction kernel.
 //! - `MUST` carry only the dependency types the demanded type actually names,
-//!   transitively (`Derive::Run::Analyse::Closure`), and record every
+//!   transitively (`DeriveRun::Run::Analyse::Closure`), and record every
 //!   dependency's provenance in `SourceIdentity::Dependency`.
 //! - `MUST` skip the demanded type when the demanded module reappears in its
 //!   own closure through an import cycle: the demanded type is projected once,
 //!   after every dependency, with the complete `Known` set (mechanism: the
 //!   `Each.Path == Locator && Name == Symbol` guard in the loop).
 //! - `MUST` stamp the same four fingerprints per carried type as
-//!   `Derive::Run::Entry::Fn`, so a consumer can scope invalidation.
+//!   `DeriveRun::Run::Entry::Fn`, so a consumer can scope invalidation.
 //!
 //! ## Limits
 //!
@@ -189,8 +189,7 @@ pub(in crate::Demand) fn Fn(
 	))
 }
 
-use ::Derive::{
-	Editor::{
+use ::DeriveEditor::{Editor::{
 		Extract,
 		Project::{
 			Contract::{
@@ -199,8 +198,8 @@ use ::Derive::{
 			},
 			Model::Type::Struct as Type,
 		},
-	},
-	Run::{
+	}};
+use ::DeriveRun::{Run::{
 		Analyse::Closure::Fn as Closure,
 		Fingerprint::{
 			Behaviour::Fn as Behaviour,
@@ -208,8 +207,7 @@ use ::Derive::{
 			Contract::Fn as Contract,
 			Digest::Fn as Digest,
 		},
-	},
-};
+	}};
 
 use super::{
 	Dependency::Struct as Dependency,

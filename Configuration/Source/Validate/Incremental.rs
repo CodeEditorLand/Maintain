@@ -117,8 +117,9 @@ pub fn Bypass_Active() -> bool {
 	BYPASS_DEPTH.with(|Depth| Depth.get() > 0)
 }
 
-/// Schema tag folded into every verification identity and outcome digest.
-pub const Schema:&str = "land.verification-outcome/1";
+/// Schema tag folded into every verification identity and outcome digest;
+/// owned by `Hosted::Stage::Cache::Verification`.
+pub const Schema:&str = Hosted::Stage::Cache::Verification::Schema;
 
 /// Namespace for validator pass outcomes.
 pub const Namespace_Validate:&str = "maintain-validate";
@@ -165,23 +166,17 @@ pub fn Namespace_Of(Stage:&str) -> String {
 
 /// The virtual stage-cache row location of one pass outcome.
 pub fn Outcome_At(Stage:&str, Name:&str) -> String {
-	Hosted::Derivation::Output_Identity_At(&format!(
-		"Verification.{Stage}.{Name}"
-	))
+	Hosted::Stage::Cache::Verification::Outcome_At(Stage, Name)
 }
 
 /// Canonical pass-outcome digest for `Stage`/`Name`.
 pub fn Outcome_Digest(Stage:&str, Name:&str) -> String {
-	Hosted::Stage::Digest_Parts(&[Schema, Stage, Name, "pass"])
+	Hosted::Stage::Cache::Verification::Outcome_Digest(Stage, Name)
 }
 
 /// The single recorded pass-outcome row for `Stage`/`Name`.
 pub fn Pass_Output(Stage:&str, Name:&str) -> Hosted::Stage::Cache::Output {
-	Hosted::Stage::Cache::Output {
-		At:Outcome_At(Stage, Name),
-
-		Digest:Outcome_Digest(Stage, Name),
-	}
+	Hosted::Stage::Cache::Verification::Pass_Output(Stage, Name)
 }
 
 /// Resolve one declaration to the declared path/digest selector or owner root.

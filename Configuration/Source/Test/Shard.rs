@@ -221,6 +221,8 @@ pub fn Run(
 		return Impact::Run(Root, Plan, Check, DryRun);
 	}
 
+	let _ = super::Cache::Maintain(Root, Plan, DryRun);
+
 	let mut Identities:Vec<Option<Hosted::Stage::Cache::Identity>> =
 		vec![None; Plan.Suites.len()];
 

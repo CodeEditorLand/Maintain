@@ -41,9 +41,6 @@
 //!   (never a generated copy) and publish the `DerivedGenerationRegistry` rows
 //!   with `Maintain Build` or `Maintain Provenance`.
 
-/// Schema tag of the catalog registry projection.
-pub const Schema:&str = "Land.DerivationCatalog/1";
-
 /// One registered derivation domain.
 #[derive(Clone, Copy)]
 pub struct Entry {
@@ -134,27 +131,27 @@ fn Behaviors() -> Vec<Behavior> {
 		Behavior {
 			ID:"Maintain.FactKeys",
 
-			Domain_ID:|| ::Derive::FactKeys::Domain::Domain::ID,
+			Domain_ID:|| ::DeriveFactKeys::FactKeys::Domain::Domain::ID,
 
-			Version:|| ::Derive::FactKeys::Domain::Domain::VERSION,
+			Version:|| ::DeriveFactKeys::FactKeys::Domain::Domain::VERSION,
 
 			Run:Run_FactKeys,
 
 			Emit:|Machine, Root| {
-				Emit_Domain::<::Derive::FactKeys::Domain::Domain>(
+				Emit_Domain::<::DeriveFactKeys::FactKeys::Domain::Domain>(
 					Root,
 					Machine,
-					&::Derive::FactKeys::Domain::Input {
+					&::DeriveFactKeys::FactKeys::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
 			},
 
 			Check:|Machine, Root| {
-				Check_Domain::<::Derive::FactKeys::Domain::Domain>(
+				Check_Domain::<::DeriveFactKeys::FactKeys::Domain::Domain>(
 					Root,
 					Machine,
-					&::Derive::FactKeys::Domain::Input {
+					&::DeriveFactKeys::FactKeys::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
@@ -622,14 +619,14 @@ fn Behaviors() -> Vec<Behavior> {
 		Behavior {
 			ID:"Maintain.Codegen.DTO",
 
-			Domain_ID:|| ::Codegen::Derivation::DTO::Domain_ID,
+			Domain_ID:|| ::CodegenContract::Derivation::DTO::Domain_ID,
 
-			Version:|| ::Codegen::Derivation::DTO::Domain_Version,
+			Version:|| ::CodegenContract::Derivation::DTO::Domain_Version,
 
 			Run:|Machine, Root| {
 				let Outcome = Machine
-					.Derive::<::Codegen::Derivation::DTO::Domain>(
-						&::Codegen::Derivation::DTO::Input::New(Root),
+					.Derive::<::CodegenContract::Derivation::DTO::Domain>(
+						&::CodegenContract::Derivation::DTO::Input::New(Root),
 					)?;
 
 				Ok(Outcome.Certificate)
@@ -640,24 +637,24 @@ fn Behaviors() -> Vec<Behavior> {
 			// rows into `Target/Knowledge.redb` (the `Codegen DTO` generator
 			// does the same after a real `Machine::Emit`).
 			Emit:|Machine, Root| {
-				let Emitted = Emit_Domain::<::Codegen::Derivation::DTO::Domain>(
+				let Emitted = Emit_Domain::<::CodegenContract::Derivation::DTO::Domain>(
 					Root,
 					Machine,
-					&::Codegen::Derivation::DTO::Input::New(Root)
+					&::CodegenContract::Derivation::DTO::Input::New(Root)
 						.With_Record(true),
 				)?;
 
-				::Codegen::Contract::Derived::Publish(Root)
+				::CodegenContract::Contract::Derived::Publish(Root)
 					.map_err(|Why| Error::Fn("Maintain.Codegen.DTO", Why))?;
 
 				Ok(Emitted)
 			},
 
 			Check:|Machine, Root| {
-				Check_Domain::<::Codegen::Derivation::DTO::Domain>(
+				Check_Domain::<::CodegenContract::Derivation::DTO::Domain>(
 					Root,
 					Machine,
-					&::Codegen::Derivation::DTO::Input::New(Root),
+					&::CodegenContract::Derivation::DTO::Input::New(Root),
 				)
 			},
 		},
@@ -934,8 +931,8 @@ fn Behaviors() -> Vec<Behavior> {
 }
 
 fn Run_FactKeys(Machine:&Machine, Root:&Path) -> Result<Certificate, Error> {
-	let Outcome = Machine.Derive::<::Derive::FactKeys::Domain::Domain>(
-		&::Derive::FactKeys::Domain::Input { Root:Root.to_path_buf() },
+	let Outcome = Machine.Derive::<::DeriveFactKeys::FactKeys::Domain::Domain>(
+		&::DeriveFactKeys::FactKeys::Domain::Input { Root:Root.to_path_buf() },
 	)?;
 
 	Ok(Outcome.Certificate)

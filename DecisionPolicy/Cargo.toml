@@ -1,0 +1,34 @@
+# DecisionPolicy 🧭 - The decision-policy derivation leaf crate: projects the authored operation-class timeout/retry rows into the typed Land.DecisionPolicy/1 decisions, TypeScript/Rust projections, derived rows and gate.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DecisionPolicy 🧭 - The decision-policy derivation leaf crate: projects the authored operation-class timeout/retry rows into the typed Land.DecisionPolicy/1 decisions, TypeScript/Rust projections, derived rows and gate."
+edition.workspace = true
+license.workspace = true
+name = "DecisionPolicy"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DecisionPolicy"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Hosted = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

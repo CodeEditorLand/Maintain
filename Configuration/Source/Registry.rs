@@ -866,7 +866,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 		Gate {
 			Name:"WorkspaceTopologyCheck",
 
-			Description:"WorkspaceTopology::Check::Fn: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and ownership inputs match the topology projection",
+			Description:"WorkspaceTopology::Check::Fn: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and crate edges match the topology projection",
 
 			Needs_Root:true,
 
@@ -994,12 +994,12 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Common/Configuration/Source/Generated/Contract",
 				),
-				Declare_File("Element/Maintain/Derive/Source/DTO"),
-				Declare_File("Element/Maintain/Codegen/Source/Generator/DTO"),
+				Declare_File("Element/Maintain/DeriveDTO/Source/DTO"),
+				Declare_File("Element/Maintain/CodegenContract/Source/Generator/DTO"),
 				Declare_File(
-					"Element/Maintain/Codegen/Source/Derivation/DTO.rs",
+					"Element/Maintain/CodegenContract/Source/Derivation/DTO.rs",
 				),
-				Declare_File("Element/Maintain/Codegen/Source/Contract"),
+				Declare_File("Element/Maintain/CodegenContract/Source/Contract"),
 				Declare_File("Element/Common/Configuration/Source/Contract"),
 				Declare_File("Element/Mountain/Configuration/Source"),
 			],
@@ -1165,7 +1165,12 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File("Element/Maintain/Configuration/Source/Codegen"),
-				Declare_File("Element/Maintain/Codegen/Source"),
+				Declare_File("Element/Maintain/CodegenEngine/Source"),
+				Declare_File("Element/Maintain/CodegenOutput/Source"),
+				Declare_File("Element/Maintain/CodegenProduct/Source"),
+				Declare_File("Element/Maintain/CodegenSync/Source"),
+				Declare_File("Element/Maintain/CodegenContract/Source"),
+				Declare_File("Element/Maintain/CodegenGenerator/Source"),
 				Declare_File("Element/Maintain/FeatureCore/Source"),
 				Declare_File("Element/Maintain/Knowledge/Source"),
 				Declare_File("Element/Rest/Generated/Fact"),
@@ -1227,10 +1232,10 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Mountain/Configuration/Generated/Tauri"),
 				Declare_File(".config/land/profiles.toml"),
 				Declare_File(
-					"Element/Maintain/Codegen/Source/Output/Tier/CargoFeatures.rs",
+					"Element/Maintain/CodegenOutput/Source/Output/Tier/CargoFeatures.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Codegen/Source/Output/Tier/Table/Capabilities.rs",
+					"Element/Maintain/CodegenOutput/Source/Output/Tier/Table/Capabilities.rs",
 				),
 				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
 				Declare_Digest("Target/Knowledge.redb#Upstream.TauriConfig"),
@@ -1521,7 +1526,7 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Derive/Source/Transport/Policy/Pin/EffectClaimCount.rs",
+					"Element/Maintain/DeriveTransport/Source/Transport/Policy/Pin/EffectClaimCount.rs",
 				),
 				Declare_File("Element/Sky/Source/Generated/Asset/Themes.ts"),
 				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),
@@ -1571,6 +1576,21 @@ pub fn Validators() -> &'static [Validator] {
 			],
 
 			Run:crate::Validate::Check::Generator_Scripts::Run,
+		},
+		Validator {
+			Name:"duplicate-guard",
+
+			Description:"No local test guard or fixture-helper redefinitions where shared TestSupport owners fit",
+
+			Inputs:&[
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
+				),
+				Declare_File("Element/*/Test/**"),
+				Declare_File("Substrate/*/Test/**"),
+			],
+
+			Run:crate::Validate::Check::Duplicate_Guard::Run,
 		},
 		Validator {
 			Name:"json-boundary",
@@ -1648,6 +1668,17 @@ pub fn Validators() -> &'static [Validator] {
 				),
 				Declare_File("Element/Maintain/Configuration/Source/"),
 				Declare_File("Element/Maintain/Derive/Source"),
+				Declare_File("Element/Maintain/DeriveEditor/Source"),
+				Declare_File("Element/Maintain/DeriveChannel/Source"),
+				Declare_File("Element/Maintain/DeriveDTO/Source"),
+				Declare_File("Element/Maintain/DeriveReverse/Source"),
+				Declare_File("Element/Maintain/DeriveTransport/Source"),
+				Declare_File("Element/Maintain/DeriveImplementation/Source"),
+				Declare_File("Element/Maintain/DeriveRun/Source"),
+				Declare_File("Element/Maintain/DeriveFactKeys/Source"),
+				Declare_File("Element/Maintain/DeriveDiscard/Source"),
+				Declare_File("Element/Maintain/DeriveRuntime/Source"),
+				Declare_File("Element/Maintain/DeriveTrack/Source"),
 				Declare_File("Element/Maintain/Implementation/Source"),
 				Declare_File("Element/Rest/Configuration/Source"),
 				Declare_File("Element/Common/Configuration/Source"),
@@ -1702,7 +1733,7 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol",
+					"Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol",
 				),
 				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeProtocol"),
 				Declare_Digest(
@@ -1780,7 +1811,7 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"workspace-topology",
 
-			Description:"Workspace topology projection: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and ownership inputs",
+			Description:"Workspace topology projection: package exports/dependencies, tsconfig paths, source aliases, Cargo members/workspace dependencies and crate edges",
 
 			Inputs:&[
 				Declare_File(
@@ -1797,12 +1828,6 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Rest/package.json"),
 				Declare_File("Element/Worker/package.json"),
 				Declare_File("Element/Echo/package.json"),
-				Declare_File(
-					"Element/Common/TypeScript/Generated/WorkspaceTopology/WorkspaceTopology.ts",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Generated/WorkspaceTopology/WorkspaceTopology.rs",
-				),
 			],
 
 			Run:crate::Build::Resolution::WorkspaceTopology::Check::Validate,
@@ -1864,7 +1889,7 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Codegen/Source/Generator/ObjectOwnership.rs",
+					"Element/Maintain/CodegenGenerator/Source/Generator/ObjectOwnership.rs",
 				),
 				Declare_File(
 					"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs",
@@ -1977,12 +2002,12 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Identity.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Codegen/Source/Generator/ObjectOwnership.rs",
+					"Element/Maintain/CodegenGenerator/Source/Generator/ObjectOwnership.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Codegen/Source/Generator/SkyBridgeAdapters.rs",
+					"Element/Maintain/CodegenGenerator/Source/Generator/SkyBridgeAdapters.rs",
 				),
-				Declare_File("Element/Maintain/Codegen/Source/Sync.rs"),
+				Declare_File("Element/Maintain/CodegenSync/Source/Sync.rs"),
 				Declare_File(
 					"Element/Common/TypeScript/Generated/ProviderRegistration/ProviderRegistration.ts",
 				),
@@ -3356,23 +3381,23 @@ pub fn Validate() -> Vec<Finding> {
 }
 
 fn Run_Product(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Product::Merge::Fn::Fn(Root, DryRun).map(|Each| Each.Changed)
+	::CodegenProduct::Product::Merge::Fn::Fn(Root, DryRun).map(|Each| Each.Changed)
 }
 
 fn Run_Identity(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::Identity::Fn::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::Identity::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Endpoint(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::Endpoint::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::Endpoint::Fn(Root, DryRun)
 }
 
 fn Run_Sync(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Sync::Run::Fn::Fn(Root, DryRun)
+	::CodegenSync::Sync::Run::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Contract(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Engine::Contract::Fn::Fn(Root, DryRun)
+	::CodegenEngine::Engine::Contract::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Reconcile(Root:&Path, _DryRun:bool) -> Type<bool> {
@@ -3380,47 +3405,47 @@ fn Run_Reconcile(Root:&Path, _DryRun:bool) -> Type<bool> {
 }
 
 fn Run_Tier(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Output::Tier::Fn::Fn(Root, DryRun)
+	::CodegenOutput::Output::Tier::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DirectoryFence(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::DirectoryFence::Fn::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::DirectoryFence::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Reverse(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::Reverse::Fn::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::Reverse::Fn::Fn(Root, DryRun)
 }
 
 fn Run_MainThreadProtocol(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::MainThreadProtocol::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::MainThreadProtocol::Fn(Root, DryRun)
 }
 
 fn Run_Protocol(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::Protocol::Fn::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::Protocol::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Surface(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::Surface::Fn::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::Surface::Fn::Fn(Root, DryRun)
 }
 
 fn Run_LanguageFeatureSurface(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::LanguageFeatureSurface::Fn::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::LanguageFeatureSurface::Fn::Fn(Root, DryRun)
 }
 
 fn Run_SkyBridgeAdapters(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::SkyBridgeAdapters::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::SkyBridgeAdapters::Fn(Root, DryRun)
 }
 
 fn Run_Services(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::Services::Run::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::Services::Run::Fn(Root, DryRun)
 }
 
 fn Run_Transport(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Output::Transport::Fn::Fn(Root, DryRun)
+	::CodegenOutput::Output::Transport::Fn::Fn(Root, DryRun)
 }
 
 fn Run_DTO(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::DTO::Fn::Fn(Root, DryRun)
+	::CodegenContract::Generator::DTO::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Profiles(Root:&Path, DryRun:bool) -> Type<bool> {
@@ -3429,35 +3454,35 @@ fn Run_Profiles(Root:&Path, DryRun:bool) -> Type<bool> {
 }
 
 fn Run_DiagnosticRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::DiagnosticRegistry::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::DiagnosticRegistry::Fn(Root, DryRun)
 }
 
 fn Run_EnvironmentRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::EnvironmentRegistry::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::EnvironmentRegistry::Fn(Root, DryRun)
 }
 
 fn Run_URISchemeRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::URISchemeRegistry::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::URISchemeRegistry::Fn(Root, DryRun)
 }
 
 fn Run_TerminalRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::TerminalRegistry::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::TerminalRegistry::Fn(Root, DryRun)
 }
 
 fn Run_ValueConverters(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::ValueConverters::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::ValueConverters::Fn(Root, DryRun)
 }
 
 fn Run_ObjectOwnership(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::ObjectOwnership::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::ObjectOwnership::Fn(Root, DryRun)
 }
 
 fn Run_PathLayout(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::PathLayout::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::PathLayout::Fn(Root, DryRun)
 }
 
 fn Run_EnvironmentDescriptor(Root:&Path, DryRun:bool) -> Type<bool> {
-	::Codegen::Generator::EnvironmentDescriptor::Fn(Root, DryRun)
+	::CodegenGenerator::Generator::EnvironmentDescriptor::Fn(Root, DryRun)
 }
 
 use std::path::Path;

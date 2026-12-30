@@ -2,7 +2,7 @@
 
 /// The `lower` hook: derive the `Editor` plan from the pinned source
 /// (`vs/editor/common/core/position.ts` -> `Position`) with
-/// `Derive::Run::Entry::Fn::Fn` into a plan file, ingest it as the `Editor` row
+/// `DeriveRun::Run::Entry::Fn::Fn` into a plan file, ingest it as the `Editor` row
 /// (`Store::Build::Plan::Ingest`) and digest it.
 pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	M!(Guard(
@@ -14,7 +14,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 
 	let Revision = Upstream_Revision(&Context.Root);
 
-	M!((::Derive::Run::Entry::Fn::Fn(
+	M!((::DeriveRun::Run::Entry::Fn::Fn(
 		&Context.Root,
 
 		"Dependency/Microsoft/Dependency/Editor/src/vs/editor/common/\
@@ -52,7 +52,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 		}));
 
 	Ok(Outcome {
-		Command:String::from("Derive::Run + Store::Build::Plan::Ingest"),
+		Command:String::from("DeriveRun::Run + Store::Build::Plan::Ingest"),
 
 		Digest:Plan.Digest.clone(),
 

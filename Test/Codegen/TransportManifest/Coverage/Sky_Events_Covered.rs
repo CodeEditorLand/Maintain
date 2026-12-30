@@ -45,9 +45,6 @@ use Common::{
 };
 use Generator::Fact;
 use LibraryMaintain::Codegen::Engine::{All, Run, Verb};
-use ::Codegen::Output::Transport as TransportCodegen;
-use Derive::{
-	Relay,
-	Transport,
-	Transport::{Extract, Policy, Project},
-};
+use ::CodegenOutput::Output::Transport as TransportCodegen;
+use ::Derive::{Relay};
+use ::DeriveTransport::{Transport, Transport::{Extract, Policy, Project}};

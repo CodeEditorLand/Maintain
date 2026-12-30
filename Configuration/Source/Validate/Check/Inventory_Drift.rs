@@ -44,7 +44,7 @@
 //!   throws on a missing or ambiguous route fact at load), so it is not
 //!   restated here; the generated reverse artifacts own that parity.
 //! - Generated table digests are not recomputed; row sets are compared.
-//! - The handler helper allowlist `Derive::Handler::Extract::Contract::Skip` is
+//! - The handler helper allowlist `DeriveChannel::Handler::Extract::Contract::Skip` is
 //!   an authored decomposition list, not a fact projection, and is not
 //!   classified here.
 
@@ -567,7 +567,7 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 		.join("Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs");
 
 	let Pin_Path = Root.join(
-		"Element/Maintain/Derive/Source/Transport/Policy/Pin/EffectClaimCount.rs",
+		"Element/Maintain/DeriveTransport/Source/Transport/Policy/Pin/EffectClaimCount.rs",
 	);
 
 	let (Generated_Text, Pin_Text) =

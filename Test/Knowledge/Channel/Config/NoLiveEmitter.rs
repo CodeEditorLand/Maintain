@@ -8,9 +8,5 @@ pub(crate) const Const:&[&str] = &[];
 
 use std::path::PathBuf;
 
-use ::Codegen::Sync::Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror};
-use Derive::{
-	Channel::Extract,
-	Handler::Extract as HandlerExtract,
-	SkyChannel::Extract as SkyChannelExtract,
-};
+use ::CodegenSync::Sync::Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror};
+use ::DeriveChannel::{Channel::Extract, Handler::Extract as HandlerExtract, SkyChannel::Extract as SkyChannelExtract};

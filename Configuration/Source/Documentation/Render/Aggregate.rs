@@ -87,8 +87,12 @@ pub fn Build(
 
 	std::fs::create_dir_all(&Doc)?;
 
-	Hosted::File::WriteChanged::Fn(&Doc.join("index.html"), &Page)
+	let Index = Doc.join("index.html");
+
+	Hosted::File::WriteChanged::Fn(&Index, &Page)
 		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+
+	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Index]);
 
 	crate::Documentation::Header::Fn(LandRoot, &Target.Directory)?;
 

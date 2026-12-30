@@ -334,7 +334,7 @@ fn Commit_Of(Root:&Path) -> String {
 		}
 	}
 
-	if let Ok(Document) = ::Codegen::Product::Read::Fn(Root) {
+	if let Ok(Document) = ::CodegenProduct::Product::Read::Fn(Root) {
 		if let Some(Commit) =
 			Document.Data.get("commit").and_then(serde_json::Value::as_str)
 		{
@@ -364,7 +364,7 @@ fn Node_Version(
 
 	if let Ok(Text) = std::fs::read_to_string(&Cache) {
 		if let Ok(Entries) =
-			::Derive::Runtime::Extract::Fn(&Text, &Cache.display().to_string())
+			::DeriveRuntime::Runtime::Extract::Fn(&Text, &Cache.display().to_string())
 		{
 			if let Ok(Major_Number) = Major.parse::<u32>() {
 				if let Some(Entry) = Entries.iter().find(|Each| {

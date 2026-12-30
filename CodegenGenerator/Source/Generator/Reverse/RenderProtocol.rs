@@ -53,15 +53,17 @@ pub fn Fn(Protocol:&Projection) -> Type<String> {
 		"export const ReverseProtocolProxies: readonly ReverseProtocolProxyRow[] = [\n",
 	);
 
-	for Row in &Protocol.Proxies {
-		Out.push_str("\t{\n");
+	let Proxy_Blocks:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
+		&Protocol.Proxies,
+		|Row:&::DeriveReverse::Reverse::Project::Protocol::Proxy::Struct| -> Type<String> {
+			Ok(format!(
+				"\t{{\n\t\t\"ID\": \"{}\",\n\t\t\"Interface\": \"{}\"\n\t}},\n",
+				Row.ID, Row.Interface,
+			))
+		},
+	)?;
 
-		let _ = write!(Out, "\t\t\"ID\": \"{}\",\n", Row.ID);
-
-		let _ = write!(Out, "\t\t\"Interface\": \"{}\"\n", Row.Interface);
-
-		Out.push_str("\t},\n");
-	}
+	Out.push_str(&Proxy_Blocks.join(""));
 
 	Out.push_str("] as const;\n\n");
 
@@ -69,27 +71,34 @@ pub fn Fn(Protocol:&Projection) -> Type<String> {
 		"export const ReverseProtocolShapes: readonly ReverseProtocolShapeRow[] = [\n",
 	);
 
-	for Row in &Protocol.Shapes {
-		Out.push_str("\t{\n");
+	let Shape_Blocks:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
+		&Protocol.Shapes,
+		|Row:&::DeriveReverse::Reverse::Project::Protocol::Shape::Struct| -> Type<String> {
+			let mut Block = String::from("\t{\n");
 
-		let _ = write!(Out, "\t\t\"Name\": \"{}\",\n", Row.Name);
+			let _ = write!(Block, "\t\t\"Name\": \"{}\",\n", Row.Name);
 
-		Out.push_str("\t\t\"Methods\": [\n");
+			Block.push_str("\t\t\"Methods\": [\n");
 
-		for (Index, Method) in Row.Methods.iter().enumerate() {
-			let Comma = match Index + 1 < Row.Methods.len() {
-				true => ",",
+			for (Index, Method) in Row.Methods.iter().enumerate() {
+				let Comma = match Index + 1 < Row.Methods.len() {
+					true => ",",
 
-				false => "",
-			};
+					false => "",
+				};
 
-			let _ = write!(Out, "\t\t\t\"{Method}\"{Comma}\n");
-		}
+				let _ = write!(Block, "\t\t\t\"{Method}\"{Comma}\n");
+			}
 
-		Out.push_str("\t\t]\n");
+			Block.push_str("\t\t]\n");
 
-		Out.push_str("\t},\n");
-	}
+			Block.push_str("\t},\n");
+
+			Ok(Block)
+		},
+	)?;
+
+	Out.push_str(&Shape_Blocks.join(""));
 
 	Out.push_str("] as const;\n");
 

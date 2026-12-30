@@ -137,13 +137,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		.map(|(_, Pattern, _)| Hosted::Regex::Compile::Fn(Pattern).ok())
 		.collect();
 
-	let mut Files:Vec<(u64, String)> = Vec::new();
-
-	let mut Total_Bytes:u64 = 0;
-
-	let mut Scanned:usize = 0;
-
-	let mut Hits:Vec<(usize, &str, String, &str)> = Vec::new();
+	let mut Candidates:Vec<std::path::PathBuf> = Vec::new();
 
 	for Directory in &Directories {
 		let Walk_Options = Walk_Options {
@@ -157,26 +151,38 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		};
 
 		for File in Walk(Directory, &Walk_Options) {
-			let Relative = Relative_To(&Root, &File);
+			Candidates.push(File);
+		}
+	}
 
-			let Size = match std::fs::metadata(&File) {
-				Ok(Metadata) => Metadata.len(),
+	// Each built asset is measured, read and marker-scanned independently; run
+	// concurrently on the shared Maintain pool and fold in walk order below so
+	// the size list, totals and marker hits keep the sequential order.
+	let Scans:Vec<(
+		bool,
+		u64,
+		String,
+		Vec<(usize, &'static str, String, &'static str)>,
+	)> = ::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |File| {
+		let Relative = Relative_To(&Root, File);
 
-				Err(_) => continue,
-			};
+		let Size = match std::fs::metadata(File) {
+			Ok(Metadata) => Metadata.len(),
 
-			Files.push((Size, Relative.clone()));
+			Err(_) => {
+				return Ok::<_, ::Generator::Runtime::Error::Enum>((
+					false,
+					0,
+					Relative,
+					Vec::new(),
+				));
+			},
+		};
 
-			Total_Bytes += Size;
+		let mut Hits:Vec<(usize, &'static str, String, &'static str)> =
+			Vec::new();
 
-			Scanned += 1;
-
-			let Text = match Read_Text(&File) {
-				Ok(Text) => Text,
-
-				Err(_) => continue,
-			};
-
+		if let Ok(Text) = Read_Text(File) {
 			for (Index, (ID, _, Why)) in Forbidden_Markers.iter().enumerate() {
 				let Some(Regex) = &Regexes[Index] else {
 					continue;
@@ -191,8 +197,68 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Hits.push((Count, *ID, Relative.clone(), *Why));
 			}
 		}
-	}
 
+		Ok((true, Size, Relative, Hits))
+	})
+	.unwrap_or_else(|_| {
+		Candidates
+			.iter()
+			.map(|File| {
+				let Relative = Relative_To(&Root, File);
+
+				let Size = match std::fs::metadata(File) {
+					Ok(Metadata) => Metadata.len(),
+
+					Err(_) => return (false, 0, Relative, Vec::new()),
+				};
+
+				let mut Hits:Vec<(usize, &'static str, String, &'static str)> =
+					Vec::new();
+
+				if let Ok(Text) = Read_Text(File) {
+					for (Index, (ID, _, Why)) in
+						Forbidden_Markers.iter().enumerate()
+					{
+						let Some(Regex) = &Regexes[Index] else {
+							continue;
+						};
+
+						let Count = Regex.find_iter(&Text).count();
+
+						if Count == 0 {
+							continue;
+						}
+
+						Hits.push((Count, *ID, Relative.clone(), *Why));
+					}
+				}
+
+				(true, Size, Relative, Hits)
+			})
+			.collect()
+	});
+
+	let mut Files:Vec<(u64, String)> = Vec::new();
+
+	let mut Total_Bytes:u64 = 0;
+
+	let mut Scanned:usize = 0;
+
+	let mut Hits:Vec<(usize, &str, String, &str)> = Vec::new();
+
+	for (Has_Metadata, Size, Relative, File_Hits) in Scans {
+		if !Has_Metadata {
+			continue;
+		}
+
+		Files.push((Size, Relative));
+
+		Total_Bytes += Size;
+
+		Scanned += 1;
+
+		Hits.extend(File_Hits);
+	}
 	if Scanned == 0 {
 		let Listed = Directories
 			.iter()

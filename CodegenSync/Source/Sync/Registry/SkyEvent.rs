@@ -38,6 +38,6 @@
 //! Schema index: `SkyEvent` declares its renderer and destination constant and
 //! owns no definition of its own.
 
-pub(crate) mod Constants;
+pub mod Constants;
 
 pub mod Fn;

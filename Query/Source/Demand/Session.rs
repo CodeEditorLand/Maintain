@@ -15,7 +15,7 @@
 //!   types reachable only through an import cycle.
 //! - `Evaluate::Fn(&self, Request, Name) -> Result::Type<Reply>`: answers one
 //!   named demand by lowering its type and import closure through
-//!   `Derive::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
+//!   `DeriveEditor::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
 //!   function.
 //!
 //! ## Limits

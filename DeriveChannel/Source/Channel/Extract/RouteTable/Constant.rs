@@ -12,7 +12,7 @@
 
 /// The initialiser of `Name` inside `Items`, following an out-of-line
 /// `#[path]` module's `Const` leaf when the constant lives in its own file.
-pub(super) fn Fn(
+pub fn Fn(
 	LandRoot:&StdPath,
 
 	Items:&[syn::Item],

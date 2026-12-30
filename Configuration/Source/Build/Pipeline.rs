@@ -28,7 +28,11 @@
 //!   returns the affected stages in DAG order.
 //! - `Run` / `Run_Stages`: execute the plan with checkpoint/resume through
 //!   `Regenerate::Checkpoint` (the shared `Validate::Incremental` pass-outcome
-//!   ledger over `Hosted::Stage::Cache`). Each stage's four semantic digests
+//!   ledger over `Hosted::Stage::Cache`). `Run_Full` / `Run_Stages_Full` (used
+//!   by `--Full` / `--Release` adapters and full watch fallbacks) enter
+//!   `Validate::Incremental::Bypass_Scope`, probe/record no checkpoint, run
+//!   every selected stage body uncached and mark each ran outcome
+//!   `Cache_Disabled`; the full run never narrows the selected stages. Each stage's four semantic digests
 //!   (`Input`, `Owner`, `Generator`, `Configuration`) are computed from its
 //!   owning semantic inputs (`Rest::Fact::Stage::Input_Digest`,
 //!   `Gate::Stage::Input_Digest`, `Facts::Check::Store_Digest`,
@@ -45,7 +49,10 @@
 //!   semantic digest function and stage-body closure; the production `Run` uses
 //!   the real `Stage_Digests` and `Execute_Stage`.
 //! - `Report` / `Stage_Outcome` / `Status`: one shared outcome shape for both
-//!   surfaces (ran/resumed/failed, changed, cache decision and detail).
+//!   surfaces (ran/resumed/failed, changed, cache decision and detail) plus
+//!   `Report::Bypass` recording whether the run used the full/release bypass
+//!   (also projected as `bypass` in JSON/JSONL and
+//!   `Performance::Metrics::Pipeline_Row::Bypass`).
 //!   `Report` remains the per-run stage-status owner; `Report::Cache_Savings`
 //!   delegates to `Performance::Metrics::Stage_Outcome_Savings` (the shared
 //!   `Stage_Cache_Counts` aggregation) and `Report::To_JSONL` uses
@@ -61,7 +68,8 @@
 //!   reimplements a generator, gate or ledger.
 //! - `MUST NOT` run on a dry run; `Regenerate::Run::Fn` prints the plan and
 //!   returns before calling `Run`.
-//! - After a successful real run (`Run`/`Run_Stages`) the DAG emits one
+//! - After a successful real run (`Run`/`Run_Full`/`Run_Stages`/
+//!   `Run_Stages_Full`) the DAG emits one
 //!   best-effort `Performance::Metrics::Emit_Pipeline(Root, &Report)` snapshot
 //!   of this run's stage status/cache/why rows and typed savings together with
 //!   the stage ring, shared cache/compaction counters and execution lanes into
@@ -869,6 +877,12 @@ pub struct Report {
 
 	/// Whether every selected stage passed.
 	pub Passed:bool,
+
+	/// Whether this run bypassed every checkpoint probe/record and nested
+	/// verification cache (the `Run_Full` / `Run_Stages_Full` path used by
+	/// `--Full` / `--Release` adapters); forced runs never resume a checkpoint
+	/// and mark every ran stage `cache=uncached` / `why=cache-disabled`.
+	pub Bypass:bool,
 }
 
 impl Report {
@@ -950,6 +964,7 @@ impl Report {
 			.collect();
 
 		serde_json::json!({
+			"bypass": self.Bypass,
 			"passed": self.Passed,
 			"savings": self.Cache_Savings(),
 			"selection": self.Selection.map(|Each| Each.Label()),
@@ -985,6 +1000,7 @@ impl Report {
 		}
 
 		let Savings = serde_json::json!({
+			"bypass": self.Bypass,
 			"savings": self.Cache_Savings(),
 			"summary": self.Summary(),
 		});
@@ -1207,10 +1223,19 @@ fn Run_Mode(
 
 	drop(Bypass);
 
-	let Report =
-		Report { Selection:Some(Selection_Kind), Stages:Outcomes, Passed:true };
+	let Report = Report {
+		Selection:Some(Selection_Kind),
+
+		Stages:Outcomes,
+
+		Passed:true,
+
+		Bypass:Force,
+	};
 
 	let _ = crate::Performance::Metrics::Emit_Pipeline(Root, &Report);
+
+	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
 
 	Ok(Report)
 }
@@ -1251,9 +1276,12 @@ fn Run_Stages_Mode(
 
 	drop(Bypass);
 
-	let Report = Report { Selection:None, Stages:Outcomes, Passed:true };
+	let Report =
+		Report { Selection:None, Stages:Outcomes, Passed:true, Bypass:Force };
 
 	let _ = crate::Performance::Metrics::Emit_Pipeline(Root, &Report);
+
+	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
 
 	Ok(Report)
 }
@@ -1363,7 +1391,15 @@ where
 		Outcomes.push(Outcome);
 	}
 
-	Ok(Report { Selection:Selection_Kind, Stages:Outcomes, Passed:true })
+	Ok(Report {
+		Selection:Selection_Kind,
+
+		Stages:Outcomes,
+
+		Passed:true,
+
+		Bypass:Force,
+	})
 }
 
 fn Run_One<D, F>(

@@ -11,4 +11,4 @@
 
 /// The typed Mountain DTO classification tables.
 pub const Const:&str =
-	"Element/Maintain/Derive/Source/DTO/Manifest/Classification.rs";
+	"Element/Maintain/DeriveDTO/Source/DTO/Manifest/Classification.rs";

@@ -37,6 +37,8 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 
 	let mut Changed:Vec<String> = Vec::new();
 
+	let mut Written:Vec<std::path::PathBuf> = Vec::new();
+
 	for (Relative, Text) in Texts(&Map)? {
 		let At = Root.join(Relative);
 
@@ -59,7 +61,13 @@ pub fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 			format!("write ownership projection {}: {Why}", At.display())
 		})?;
 
+		Written.push(At.clone());
+
 		Changed.push(Relative.to_string());
+	}
+
+	if !Written.is_empty() {
+		let _ = Hosted::Scan::Cache::Note_Write(Root, &Written);
 	}
 
 	Ok(Changed)

@@ -38,7 +38,12 @@ pub const SOURCE_ROOTS:&[&str] = &[
 	"Element/Maintain/Implementation/Source",
 	"Element/Maintain/Generator/Source",
 	"Element/Maintain/Runtime/Source",
-	"Element/Maintain/Codegen/Source",
+	"Element/Maintain/CodegenEngine/Source",
+	"Element/Maintain/CodegenOutput/Source",
+	"Element/Maintain/CodegenProduct/Source",
+	"Element/Maintain/CodegenSync/Source",
+	"Element/Maintain/CodegenContract/Source",
+	"Element/Maintain/CodegenGenerator/Source",
 	"Element/Maintain/FeatureCore/Source",
 	"Element/Maintain/Knowledge/Source",
 ];

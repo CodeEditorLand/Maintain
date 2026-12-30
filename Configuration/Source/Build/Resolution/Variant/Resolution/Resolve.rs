@@ -59,7 +59,7 @@ pub fn Fn(
 
 	Validate_Flavor(&Selected)?;
 
-	let Base = ::Codegen::Product::Environment::WithProduction::Fn(
+	let Base = ::CodegenProduct::Product::Environment::WithProduction::Fn(
 		LandRoot,
 		Profile.is_some_and(|Name| {
 			let Lower = Name.to_ascii_lowercase();

@@ -687,7 +687,16 @@ fn Clean_Crate(Element:&Scope::Struct, Crate:&Target) -> Type<()> {
 	Ok(())
 }
 
-fn Shared_Complete(Element:&Scope::Struct, Targets:&[Target]) -> bool {
+/// Whether one Element tree's shared rustdoc metadata is complete for its current crate targets.
+pub fn Shared_Complete(Element:&Scope::Struct) -> bool {
+	match Targets(&Element.Directory) {
+		Ok(Targets) if !Targets.is_empty() => Shared_Complete_For(Element, &Targets),
+
+		_ => false,
+	}
+}
+
+fn Shared_Complete_For(Element:&Scope::Struct, Targets:&[Target]) -> bool {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	let Crates = match std::fs::read_to_string(Doc.join("crates.js")) {
@@ -910,7 +919,7 @@ where
 
 	let Stale = Stale_Crates(Element, &Targets);
 
-	let Complete = Shared_Complete(Element, &Targets);
+	let Complete = Shared_Complete_For(Element, &Targets);
 
 	let Full = !Shared_Current || Stale || !Complete;
 
@@ -1055,7 +1064,7 @@ where
 
 	let mut Rendered:Vec<usize> = Missed;
 
-	if !Full && !Shared_Complete(Element, &Targets) {
+	if !Full && !Shared_Complete_For(Element, &Targets) {
 		crate::Documentation::Render::Clean::Fn(&Element.Directory)?;
 
 		let Full_Done = Execute(&Element.Directory, &Base_Arguments())?;
@@ -1103,7 +1112,7 @@ where
 		Rendered = (0..Targets.len()).collect();
 	}
 
-	if !Shared_Complete(Element, &Targets) {
+	if !Shared_Complete_For(Element, &Targets) {
 		return Err(Enum::Refused(format!(
 			"documentation: shared metadata incomplete for {}",
 			Element.Name

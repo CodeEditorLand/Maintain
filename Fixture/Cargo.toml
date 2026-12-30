@@ -1,0 +1,32 @@
+# Fixture - The store fixture environment leaf crate: scratch stores, cosmetic transforms, poison detection and provenance checks.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Fixture - The store fixture environment leaf crate: scratch stores, cosmetic transforms, poison detection and provenance checks."
+edition.workspace = true
+license.workspace = true
+name = "Fixture"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Fixture"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+Store = { workspace = true }
+Syntactic = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }

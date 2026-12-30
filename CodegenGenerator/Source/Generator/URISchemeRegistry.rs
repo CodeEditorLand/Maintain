@@ -182,57 +182,166 @@ export const URISchemes: readonly URISchemeRow[] = [
 		Eliminated
 	});
 
-	for Each in Rows {
-		let Capabilities = Each
-			.Capabilities
-			.iter()
-			.map(|Capability| format!("\"{:?}\"", Capability))
-			.collect::<Vec<_>>()
-			.join(", ");
+	let mut Pool:Vec<String> = Vec::new();
 
-		let Origins = Each
-			.Origins
+	let mut Scheme_Index:Vec<u16> = Vec::new();
+
+	let mut Symbol_Index:Vec<u16> = Vec::new();
+
+	let mut Family_Index:Vec<u16> = Vec::new();
+
+	let mut Match_Index:Vec<u16> = Vec::new();
+
+	let mut Authority_Index:Vec<u16> = Vec::new();
+
+	let mut Path_Index:Vec<u16> = Vec::new();
+
+	let mut Owner_Index:Vec<u16> = Vec::new();
+
+	let mut Capabilities_Index:Vec<Vec<u16>> = Vec::new();
+
+	let mut Origins_Index:Vec<Vec<u16>> = Vec::new();
+
+	let mut Navigation_Index:Vec<u16> = Vec::new();
+
+	let mut Reserved_Index:Vec<u16> = Vec::new();
+
+	let mut Docs_Index:Vec<u16> = Vec::new();
+
+	for Each in Rows {
+		Scheme_Index.push(Intern(&mut Pool, Each.Scheme));
+
+		Symbol_Index.push(Intern(&mut Pool, Each.Symbol));
+
+		Family_Index.push(Intern(&mut Pool, &format!("{:?}", Each.Family)));
+
+		Match_Index.push(Intern(&mut Pool, &format!("{:?}", Each.Match)));
+
+		Authority_Index.push(Intern(&mut Pool, &format!("{:?}", Each.Authority)));
+
+		Path_Index.push(Intern(&mut Pool, &format!("{:?}", Each.Path)));
+
+		Owner_Index.push(Intern(&mut Pool, Each.Owner));
+
+		let mut Capability_Row:Vec<u16> = Vec::new();
+
+		for Capability in Each.Capabilities.iter() {
+			Capability_Row.push(Intern(&mut Pool, &format!("{:?}", Capability)));
+		}
+
+		Capabilities_Index.push(Capability_Row);
+
+		let mut Origin_Row:Vec<u16> = Vec::new();
+
+		for Origin in Each.Origins.iter() {
+			Origin_Row.push(Intern(&mut Pool, &format!("{:?}", Origin)));
+		}
+
+		Origins_Index.push(Origin_Row);
+
+		Navigation_Index.push(Intern(&mut Pool, &format!("{:?}", Each.Navigation)));
+
+		Reserved_Index.push(if Each.Reserved { 1 } else { 0 });
+
+		Docs_Index.push(Intern(&mut Pool, Each.Docs));
+	}
+
+	Out.push_str("const URISchemeStrings = [\n");
+
+	for Value in &Pool {
+		let _ = write!(Out, "\t{:?},\n", Value);
+	}
+
+	Out.push_str("] as const;\n\n");
+
+	Out.push_str("const URISchemeRowsValues: readonly (readonly [number, number, number, number, number, number, number, readonly number[], readonly number[], number, 0 | 1, number])[] = [\n");
+
+	for (Index, Each) in Rows.iter().enumerate() {
+		let Capabilities:Vec<String> = Capabilities_Index[Index]
 			.iter()
-			.map(|Origin| format!("{:?}", Origin))
-			.collect::<Vec<_>>()
-			.join(", ");
+			.map(|One| One.to_string())
+			.collect();
+
+		let Origins:Vec<String> = Origins_Index[Index]
+			.iter()
+			.map(|One| One.to_string())
+			.collect();
 
 		let _ = write!(
 			Out,
-			"\t{{ Scheme: {:?}, Symbol: {:?}, Family: {:?}, Match: {:?}, Authority: {:?}, Path: {:?}, Owner: {:?}, Capabilities: [{}], Origins: [{}], Navigation: {:?}, Reserved: {}, Docs: {:?} }},\n",
-			Each.Scheme,
-			Each.Symbol,
-			format!("{:?}", Each.Family),
-			format!("{:?}", Each.Match),
-			format!("{:?}", Each.Authority),
-			format!("{:?}", Each.Path),
-			Each.Owner,
-			Capabilities,
-			Origins,
-			format!("{:?}", Each.Navigation),
-			Each.Reserved,
-			Each.Docs
+			"\t[{}, {}, {}, {}, {}, {}, {}, [{}], [{}], {}, {}, {}],\n",
+			Scheme_Index[Index],
+			Symbol_Index[Index],
+			Family_Index[Index],
+			Match_Index[Index],
+			Authority_Index[Index],
+			Path_Index[Index],
+			Owner_Index[Index],
+			Capabilities.join(", "),
+			Origins.join(", "),
+			Navigation_Index[Index],
+			Reserved_Index[Index],
+			Docs_Index[Index]
 		);
 	}
 
+	Out.push_str("];\n\n");
+
+	Out.push_str("const DecodeURISchemeRow = (Values: readonly [number, number, number, number, number, number, number, readonly number[], readonly number[], number, 0 | 1, number]): URISchemeRow => {\n\tconst [Scheme, Symbol, Family, Match, Authority, Path, Owner, Capabilities, Origins, Navigation, Reserved, Docs] = Values;\n\n\treturn {\n\t\tScheme: URISchemeStrings[Scheme]!,\n\t\tSymbol: URISchemeStrings[Symbol]!,\n\t\tFamily: URISchemeStrings[Family]! as URISchemeFamily,\n\t\tMatch: URISchemeStrings[Match]! as URISchemeMatch,\n\t\tAuthority: URISchemeStrings[Authority]! as URISchemeAuthority,\n\t\tPath: URISchemeStrings[Path]! as URISchemePath,\n\t\tOwner: URISchemeStrings[Owner]!,\n\t\tCapabilities: Capabilities.map((Each) => URISchemeStrings[Each]! as URISchemeCapability),\n\t\tOrigins: Origins.map((Each) => URISchemeStrings[Each]! as URISchemeOrigin),\n\t\tNavigation: URISchemeStrings[Navigation]! as URISchemeNavigation,\n\t\tReserved: Reserved === 1,\n\t\tDocs: URISchemeStrings[Docs]!,\n\t};\n};\n\nexport const URISchemes: readonly URISchemeRow[] = URISchemeRowsValues.map(DecodeURISchemeRow);\n\n");
+
+	let mut Exact_Order:Vec<usize> = (0..Rows.len())
+		.filter(|Index| format!("{:?}", Rows[*Index].Match) == "Exact")
+		.collect();
+
+	Exact_Order.sort_by(|Left, Right| Rows[*Left].Scheme.cmp(Rows[*Right].Scheme));
+
+	let Prefix_Order:Vec<usize> = (0..Rows.len())
+		.filter(|Index| format!("{:?}", Rows[*Index].Match) == "Prefix")
+		.collect();
+
+	let Fallback_Index = (0..Rows.len())
+		.find(|Index| format!("{:?}", Rows[*Index].Match) == "Fallback")
+		.unwrap_or(0);
+
+	Out.push_str("const URISchemeExactOrder: readonly number[] = [\n");
+
+	for Index in &Exact_Order {
+		let _ = writeln!(Out, "\t{Index},");
+	}
+
+	Out.push_str("];\n\nconst URISchemePrefixOrder: readonly number[] = [\n");
+
+	for Index in &Prefix_Order {
+		let _ = writeln!(Out, "\t{Index},");
+	}
+
+	Out.push_str("];\n\n");
+
+	let _ = writeln!(Out, "const URISchemeFallbackIndex = {Fallback_Index};\n");
+
 	Out.push_str({
-		let Eliminated:&str = r#"];
+		let Eliminated:&str = r#"const FindExact = (Scheme: string): URISchemeRow | undefined => {
+	let Low = 0;
+	let High = URISchemeExactOrder.length - 1;
+	while (Low <= High) {
+		const Middle = (Low + High) >>> 1;
+		const Row = URISchemes[URISchemeExactOrder[Middle]!]!;
+		if (Row.Scheme === Scheme) return Row;
+		if (Row.Scheme < Scheme) Low = Middle + 1;
+		else High = Middle - 1;
+	}
+	return undefined;
+};
 
-const FindExact = (Scheme: string): URISchemeRow | undefined =>
-	URISchemes.find(
-		(Each) => Each.Match === "Exact" && Each.Scheme === Scheme,
-	);
+const FindPrefix = (Scheme: string): URISchemeRow | undefined => {
+	for (const Index of URISchemePrefixOrder) {
+		const Row = URISchemes[Index]!;
+		if (Row.Match === "Prefix" && Row.Scheme.endsWith("*") && Scheme.startsWith(Row.Scheme.slice(0, -1))) return Row;
+	}
+	return undefined;
+};
 
-const FindPrefix = (Scheme: string): URISchemeRow | undefined =>
-	URISchemes.find(
-		(Each) =>
-			Each.Match === "Prefix" &&
-			Each.Scheme.endsWith("*") &&
-			Scheme.startsWith(Each.Scheme.slice(0, -1)),
-	);
-
-const FindFallback = (): URISchemeRow =>
-	URISchemes.find((Each) => Each.Match === "Fallback") as URISchemeRow;
+const FindFallback = (): URISchemeRow => URISchemes[URISchemeFallbackIndex]!;
 
 export const FindURISchemeRow = (Scheme: string): URISchemeRow => {
 	const Lower = Scheme.toLowerCase();
@@ -287,7 +396,6 @@ export const ValidateURISchemeAuthorityPath = (
 "#;
 		Eliminated
 	});
-
 	Out
 }
 
@@ -341,6 +449,16 @@ fn Render_TypeScript_Constants(
 	Out
 }
 
+/// Intern one string into the shared pool and return its `u16` index.
+fn Intern(Pool:&mut Vec<String>, Value:&str) -> u16 {
+	if let Some(Index) = Pool.iter().position(|Each| Each == Value) {
+		return Index as u16;
+	}
+
+	Pool.push(Value.to_string());
+
+	(Pool.len() - 1) as u16
+}
 use std::{fmt::Write as _, path::Path};
 
 use ::Generator::{

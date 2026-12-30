@@ -19,7 +19,7 @@
 //!   mismatches.
 //! - `Shared`: the machine-backed provider over the landed
 //!   `Hosted::Derivation::Machine` and the typed Maintain domains
-//!   (`::Derive::FactKeys::Domain::Domain`,
+//!   (`::DeriveFactKeys::FactKeys::Domain::Domain`,
 //!   `crate::Derivation::KnowledgeDCE::Domain`). It resolves the root through
 //!   `Runtime::Root::Fn::Fn` and returns `None` when the root cannot be found,
 //!   so `Derivations::Run` falls back to its file readers instead of failing.

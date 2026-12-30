@@ -62,6 +62,8 @@ pub mod Aggregate;
 
 pub mod Crate;
 
+pub mod Gc;
+
 pub mod Input;
 
 pub mod Item;
@@ -163,7 +165,9 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 		.map(|Each| Each.Name.clone())
 		.collect();
 
-	let _ = crate::Documentation::Publish::Gc::Fn(LandRoot, &Covered);
+	let _ = crate::Documentation::Render::Gc::Fn(LandRoot, &Covered)?;
+
+	let _ = Hosted::Scan::Cache::Collect_After_Write(LandRoot);
 
 	let (Rendered, Skipped, Failed) =
 		crate::Documentation::Render::Shown::Fn(&Done);
@@ -189,7 +193,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 	Ok(())
 }
 
-/// Repair one tree's publish tamper through the normal tree builder.
+/// Repair one tree's publish tamper or incomplete shared metadata through the normal tree builder.
 pub fn Repair(
 	LandRoot:&Path,
 	Target:&Scope::Struct,
@@ -215,7 +219,6 @@ pub fn Repair(
 		),
 	}
 }
-
 use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;

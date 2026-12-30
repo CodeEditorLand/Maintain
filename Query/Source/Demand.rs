@@ -10,7 +10,7 @@
 //! - `Session::Struct::Evaluate(&self, Request, Name) -> Result::Type<Reply>`:
 //!   answers one named demand by lowering its type and its class import closure
 //!   (named, default, namespace and re-exported) through
-//!   `Derive::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
+//!   `DeriveEditor::Editor::Extract::Projection::Fn::Fn` inside a tracked Salsa
 //!   function.
 //! - `Load::Fn(Path) -> Result::Type<Request>`: reads a `Require` TOML document
 //!   from disk.

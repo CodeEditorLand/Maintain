@@ -25,8 +25,9 @@
 //!   telemetry/tests.
 //! - `Force_Recheck`: reads `LAND_GATE_OUTCOME_RECHECK` through
 //!   `Hosted::Environment::Read::Boolean`; a true value bypasses the probe and
-//!   reruns the check body. `LAND_REACTOR_BUILD=0` disables the shared cache
-//!   (`Probe` reports `Uncached`/`Cache_Disabled`, `Record` writes nothing).
+//!   reruns the check body. A `Validate::Incremental::Bypass_Scope` (full/release
+//!   run) makes `Probe` report `Uncached`/`Cache_Disabled` and `Record` skip
+//!   writes. `LAND_REACTOR_BUILD=0` disables the shared cache likewise.
 //! - `MUST` treat the cache as advisory: a disabled cache, missing marker,
 //!   corrupt payload, invalid identity or stale key misses and runs the body.
 //!
@@ -91,8 +92,8 @@ pub fn Identity(
 	)
 }
 
-/// Probe one per-file Gate pass outcome; a forced recheck reports an uncached
-/// miss without consulting the marker.
+/// Probe one per-file Gate pass outcome; a forced recheck or a full/release
+/// bypass scope reports an uncached miss without consulting the marker.
 pub fn Probe(
 	LandRoot:&std::path::Path,
 
@@ -113,6 +114,14 @@ pub fn Probe(
 			Cache:Hosted::Stage::Cache_Status::Uncached,
 
 			Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+		});
+	}
+
+	if crate::Validate::Incremental::Bypass_Active() {
+		return Ok(Hosted::Stage::Cache::Probe::Miss {
+			Cache:Hosted::Stage::Cache_Status::Uncached,
+
+			Why:Hosted::Stage::Why_Rebuilt::Cache_Disabled,
 		});
 	}
 
@@ -155,6 +164,10 @@ pub fn Record(
 
 	Configuration:&[(&str, &str)],
 ) -> bool {
+	if crate::Validate::Incremental::Bypass_Active() {
+		return false;
+	}
+
 	let Slot = Slot(Check, Name);
 
 	let Ok(Identity) = Identity(

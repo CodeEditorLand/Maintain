@@ -36,6 +36,12 @@
 //! - `CertificateShardDigestTracksOnlyReferencedShardRoots`: certificate shard
 //!   digests include only referenced shard roots, so a change in one shard
 //!   invalidates only certificates referencing it.
+//! - `CertificateOutcomeCacheFoldsPerShardMerkleRoots`: the Maintain certificate
+//!   outcome cache key folds the per-shard Store::Shard Merkle roots; a change
+//!   in another shard reuses the cached pass, a sibling table in the same shard
+//!   recomputes and records a new key, a stale referenced section fails without
+//!   recording, restoring the section replays the cached pass, and full-store
+//!   Verify equivalence holds.
 //!
 //! ## Limits
 //!
@@ -2384,6 +2390,300 @@ fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
 	assert_eq!(
 		Provenance::Shard::Certificate_Shard_Digest(&Changed_Roots, &Upstream),
 		Upstream_Digest
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+fn Constant_Row(Name:&str) -> Store::Upstream::Constant::Type {
+	Store::Upstream::Constant::Type {
+		Name:Name.to_string(),
+
+		Value:String::from("value"),
+
+		Family:String::from("family"),
+
+		Origin:String::from("origin:1"),
+	}
+}
+
+fn Service_Row(ID:&str) -> Store::Contract::Service::Type {
+	Store::Contract::Service::Type {
+		Dependents:0,
+
+		Derivation:String::from("test"),
+
+		ID:ID.to_string(),
+
+		Line:Some(1),
+
+		Module:String::from("vs/test.ts"),
+
+		Resolution:Store::Contract::Service::Resolution {
+			Evidence:String::from("createDecorator('testService')"),
+
+			Key:String::from("ID"),
+
+			Mechanism:String::from("createDecorator"),
+
+			Module:String::from("vs/test.ts"),
+		},
+
+		Side:String::from("browser"),
+
+		SourceSHA256:None,
+
+		Symbol:String::from("ITestService"),
+
+		Type:String::new(),
+	}
+}
+
+fn Verified_Certificate(
+	Inputs:Vec<Hosted::Certificate::DigestRow>,
+) -> Hosted::Derivation::Certificate {
+	let Input_Key = Hosted::Derivation::Key::Of(&[b"certificate-test".as_slice()]);
+
+	let Key = Hosted::Derivation::Machine::Fold_Key(&Input_Key, &[]);
+
+	Hosted::Derivation::Certificate {
+		Schema:Hosted::Certificate::Schema.to_string(),
+
+		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
+		Domain:String::from("Maintain.Test"),
+
+		Generator:String::from("Maintain Test"),
+
+		Version:String::from("test/1"),
+
+		Input:Input_Key,
+
+		Key,
+
+		Dependencies:Vec::new(),
+
+		Stages:Vec::new(),
+
+		Inputs,
+
+		Outputs:Vec::new(),
+
+		Findings:Vec::new(),
+
+		Invariants:Vec::new(),
+
+		Regen:String::from("Maintain Test"),
+
+		Policy:String::from("CheckedIn"),
+
+		Metadata:Default::default(),
+	}
+}
+
+fn Certificate_Outcomes(
+	Root:&Path,
+) -> Vec<LibraryMaintain::Validate::Incremental::Outcome_Row> {
+	LibraryMaintain::Validate::Incremental::Outcomes(Root)
+		.into_iter()
+		.filter(|Each| {
+			Each.Stage == LibraryMaintain::Validate::Certificate::Stage
+				&& Each.Name == "Cert.json"
+		})
+		.collect()
+}
+
+#[test]
+fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
+	let Root = Scratch("certificate-shard-cache");
+
+	let _Shared = Environment_Guard::Set(
+		"LAND_SHARED_CACHE",
+		Some(&Root.join("Target/build-reactor").to_string_lossy()),
+	);
+
+	let _Reactor = Environment_Guard::Set("LAND_REACTOR_BUILD", Some("1"));
+
+	let Store_Path = Seed_Shard_Store(&Root);
+
+	let Selector = "Target/Knowledge.redb#Contract.Command";
+
+	let Section = ::Generator::Provenance::Digest::Input(&Root, Selector);
+
+	assert_eq!(Section.Kind, "File", "section selector resolves");
+
+	let Row = Hosted::Certificate::DigestRow {
+		Path:Selector.to_string(),
+
+		Kind:String::from("Section"),
+
+		SHA256:Section.SHA256.clone(),
+
+		Bytes:Section.Bytes,
+
+		Policy:String::from("CheckedIn"),
+	};
+
+	let Fresh = Verified_Certificate(vec![Row]);
+
+	let Text = Hosted::Certificate::JSON(&Fresh).expect("render certificate");
+
+	std::fs::write(Root.join("Cert.json"), &Text).expect("write certificate");
+
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Maintain Test",
+
+		"test/1",
+
+		"Maintain.Test",
+
+		"Maintain Test",
+	);
+
+	let Check = || {
+		let Resolve = ::Generator::Provenance::Digest::Resolve_Certificate_Row(
+			&Fresh, &Root,
+		);
+
+		LibraryMaintain::Validate::Certificate::Verify_Certificate_With(
+			&Root,
+			"Cert.json",
+			&Fresh,
+			&Generator,
+			Resolve,
+		)
+	};
+
+	let First = Check();
+
+	assert!(First.is_empty(), "{First:?}");
+
+	let Before = Certificate_Outcomes(&Root);
+
+	assert_eq!(Before.len(), 1, "the passing certificate outcome is recorded");
+
+	assert!(Before[0].Passed);
+
+	let Original_Input = Before[0].Input_Digest.clone();
+
+	let Original_Output = Before[0].Output_Digest.clone();
+
+	// Repeating the exact verification replays the cached pass.
+	assert!(Check().is_empty());
+
+	let Repeated = Certificate_Outcomes(&Root);
+
+	assert_eq!(Repeated.len(), 1);
+
+	assert_eq!(Repeated[0].Input_Digest, Original_Input);
+
+	assert_eq!(Repeated[0].Output_Digest, Original_Output);
+
+	// A change in another shard leaves the Contract shard root and the
+	// certificate's referenced section unchanged: the cached pass is reused.
+	Store::Upstream::Constant::Write(
+		&Store_Path,
+		&[Constant_Row("test.constant"), Constant_Row("test.constant.two")],
+	)
+	.expect("change upstream shard");
+
+	assert!(Check().is_empty(), "other-shard change keeps the certificate pass");
+
+	let Other = Certificate_Outcomes(&Root);
+
+	assert_eq!(Other.len(), 1);
+
+	assert_eq!(
+		Other[0].Input_Digest, Original_Input,
+		"another shard's change must not invalidate the certificate outcome"
+	);
+
+	// A sibling table in the same Contract shard changes the Contract Merkle
+	// root while Contract.Command's own section digest is unchanged: the
+	// shard-aware key misses and the certificate recomputes and passes.
+	Store::Contract::Service::Write(&Store_Path, &[Service_Row("test.service")])
+		.expect("change sibling contract table");
+
+	assert!(Check().is_empty(), "sibling table change still verifies");
+
+	let Shard_Changed = Certificate_Outcomes(&Root);
+
+	assert_eq!(Shard_Changed.len(), 1);
+
+	assert_ne!(
+		Shard_Changed[0].Input_Digest, Original_Input,
+		"a changed per-shard Merkle root must change the certificate outcome key"
+	);
+
+	let Shard_Input = Shard_Changed[0].Input_Digest.clone();
+
+	// The referenced section itself changes: verification fails and the failed
+	// outcome is never recorded, so the recorded pass stays the prior key.
+	Store::Contract::Command::Write(
+		&Store_Path,
+		&[Command_Row("test.command", 1), Command_Row("test.command.two", 2)],
+	)
+	.expect("change referenced section");
+
+	let Stale = Check();
+
+	assert!(
+		!Stale.is_empty(),
+		"a stale referenced section must fail certificate verification"
+	);
+
+	let Failed = Certificate_Outcomes(&Root);
+
+	assert_eq!(Failed.len(), 1);
+
+	assert_eq!(
+		Failed[0].Input_Digest, Shard_Input,
+		"a failed verification must not overwrite the recorded pass"
+	);
+
+	// Restoring the referenced section restores the prior identity and replays
+	// the cached pass without recomputing.
+	Store::Contract::Command::Write(&Store_Path, &[Command_Row("test.command", 1)])
+		.expect("restore referenced section");
+
+	assert!(Check().is_empty(), "restored section replays the cached pass");
+
+	let Restored = Certificate_Outcomes(&Root);
+
+	assert_eq!(Restored.len(), 1);
+
+	assert_eq!(Restored[0].Input_Digest, Shard_Input);
+
+	// The root-computing helper agrees with the precomputed-roots helper, and a
+	// certificate without store sections has no shard digest.
+	let Roots = Provenance::Shard::Roots(&Root).expect("shard roots");
+
+	assert_eq!(
+		Provenance::Shard::Certificate_Shard_Digest_For(&Root, &Fresh),
+		Provenance::Shard::Certificate_Shard_Digest(&Roots, &Fresh)
+	);
+
+	let Plain = Shard_Certificate(
+		vec![Hosted::Certificate::DigestRow {
+			Path:String::from("Element/Test/Input.txt"),
+
+			Kind:String::from("File"),
+
+			SHA256:String::from("x"),
+
+			Bytes:1,
+
+			Policy:String::from("CheckedIn"),
+		}],
+		Vec::new(),
+	);
+
+	assert!(Provenance::Shard::Certificate_Shard_Digest_For(&Root, &Plain).is_empty());
+
+	// Full-store Verify equivalence is preserved after the direct writes.
+	assert_eq!(
+		Provenance::Shard::All_Problems(&Root, false).expect("shard problems"),
+		Store::Shard::Verify::Fn(&Store_Path).expect("full verify")
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);

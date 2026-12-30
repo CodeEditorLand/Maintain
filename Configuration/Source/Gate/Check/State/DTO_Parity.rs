@@ -33,7 +33,7 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Project = ::Derive::DTO::Derive::Surface::Fn::Fn(&LandRoot)?;
+	let Project = ::DeriveDTO::DTO::Derive::Surface::Fn::Fn(&LandRoot)?;
 
 	let Manifest = &Project.Classification;
 
@@ -85,12 +85,12 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let Target = ::Derive::DTO::Derive::Surface::Common_Target::Fn(
+		let Target = ::DeriveDTO::DTO::Derive::Surface::Common_Target::Fn(
 			&Project,
 			&Each.Common,
 		)?;
 
-		let Mountain = ::Derive::DTO::Derive::Surface::Mountain_Item::Fn(
+		let Mountain = ::DeriveDTO::DTO::Derive::Surface::Mountain_Item::Fn(
 			&LandRoot,
 			&Each.Path,
 			&Each.Struct,
@@ -107,17 +107,17 @@ pub fn Fn() -> Result<(), String> {
 			match Each.Mode {
 				"Alias" => {
 					match Target.Kind {
-						::Derive::DTO::Model::Item_Kind::Enum::Struct => (
-							Set(&::Derive::DTO::Wire::Fields::Wire_Fields::Fn(
+						::DeriveDTO::DTO::Model::Item_Kind::Enum::Struct => (
+							Set(&::DeriveDTO::DTO::Wire::Fields::Wire_Fields::Fn(
 								Target,
 							)),
 							Set(&Mountain.Wire_Fields),
 							"wire field",
 						),
 
-						::Derive::DTO::Model::Item_Kind::Enum::Enum => (
+						::DeriveDTO::DTO::Model::Item_Kind::Enum::Enum => (
 							Set(
-								&::Derive::DTO::Wire::Fields::Wire_Variants::Fn(
+								&::DeriveDTO::DTO::Wire::Fields::Wire_Variants::Fn(
 									Target,
 								),
 							),
@@ -129,17 +129,17 @@ pub fn Fn() -> Result<(), String> {
 
 				"Adapt" => {
 					match Target.Kind {
-						::Derive::DTO::Model::Item_Kind::Enum::Struct => (
-							Set(&::Derive::DTO::Wire::Fields::Rust_Fields::Fn(
+						::DeriveDTO::DTO::Model::Item_Kind::Enum::Struct => (
+							Set(&::DeriveDTO::DTO::Wire::Fields::Rust_Fields::Fn(
 								Target,
 							)),
 							Set(&Mountain.Rust_Fields),
 							"Rust field",
 						),
 
-						::Derive::DTO::Model::Item_Kind::Enum::Enum => (
+						::DeriveDTO::DTO::Model::Item_Kind::Enum::Enum => (
 							Set(
-								&::Derive::DTO::Wire::Fields::Rust_Variants::Fn(
+								&::DeriveDTO::DTO::Wire::Fields::Rust_Variants::Fn(
 									Target,
 								),
 							),
@@ -223,7 +223,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 	}
 
-	let Sites = ::Derive::DTO::Derive::Surface::Mountain_Sites::Fn(&LandRoot);
+	let Sites = ::DeriveDTO::DTO::Derive::Surface::Mountain_Sites::Fn(&LandRoot);
 
 	if Sites.len() != EXPECTED_SITES {
 		return Err(format!(
@@ -262,7 +262,7 @@ pub fn Fn() -> Result<(), String> {
 		}
 	}
 
-	if ::Codegen::Generator::DTO::Fn::Fn(&LandRoot, true)
+	if ::CodegenContract::Generator::DTO::Fn::Fn(&LandRoot, true)
 		.map_err(|Each| Each.to_string())?
 	{
 		return Err(String::from(

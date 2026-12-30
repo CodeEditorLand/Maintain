@@ -104,7 +104,7 @@ pub fn Module() -> String {
 
 	Line(
 		&mut Out,
-		"//!   `Element/Maintain/Codegen/Source/Contract/{Facts,Families}` schema",
+		"//!   `Element/Maintain/CodegenContract/Source/Contract/{Facts,Families}` schema",
 	);
 
 	Line(

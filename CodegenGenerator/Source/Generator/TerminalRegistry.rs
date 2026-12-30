@@ -270,6 +270,12 @@ fn Push_Table(
 	);
 }
 
+/// Emit one sorted row-order index array for binary-search lookups.
+fn Push_Order(Out:&mut String, Name:&str, Order:&[usize]) {
+	let Values:Vec<String> = Order.iter().map(|Each| Each.to_string()).collect();
+
+	let _ = write!(Out, "const {Name}: readonly number[] = [{}];\n\n", Values.join(", "));
+}
 fn Render_TypeScript() -> String {
 	let mut Pool:Vec<String> = Vec::new();
 
@@ -887,6 +893,57 @@ export interface TerminalPersistenceRow {
 };"#,
 	);
 
+	let mut Shell_Order:Vec<usize> = (0..Common::Terminal::Table::ShellRows.len()).collect();
+
+	Shell_Order.sort_by(|Left, Right| {
+		Common::Terminal::Table::ShellRows[*Left]
+			.ID
+			.cmp(Common::Terminal::Table::ShellRows[*Right].ID)
+	});
+
+	let mut Profile_Order:Vec<usize> = (0..Common::Terminal::Table::ProfileRows.len()).collect();
+
+	Profile_Order.sort_by(|Left, Right| {
+		Common::Terminal::Table::ProfileRows[*Left]
+			.Name
+			.cmp(Common::Terminal::Table::ProfileRows[*Right].Name)
+	});
+
+	let mut Environment_Order:Vec<usize> =
+		(0..Common::Terminal::Table::EnvironmentRows.len()).collect();
+
+	Environment_Order.sort_by(|Left, Right| {
+		Common::Terminal::Table::EnvironmentRows[*Left]
+			.Symbol
+			.cmp(Common::Terminal::Table::EnvironmentRows[*Right].Symbol)
+	});
+
+	let mut PTY_Order:Vec<usize> = (0..Common::Terminal::Table::PTYRows.len()).collect();
+
+	PTY_Order.sort_by(|Left, Right| {
+		Common::Terminal::Table::PTYRows[*Left]
+			.ID
+			.cmp(Common::Terminal::Table::PTYRows[*Right].ID)
+	});
+
+	let mut Persistence_Order:Vec<usize> =
+		(0..Common::Terminal::Table::PersistenceRows.len()).collect();
+
+	Persistence_Order.sort_by(|Left, Right| {
+		Common::Terminal::Table::PersistenceRows[*Left]
+			.ID
+			.cmp(Common::Terminal::Table::PersistenceRows[*Right].ID)
+	});
+
+	Push_Order(&mut Out, "TerminalShellOrder", &Shell_Order);
+
+	Push_Order(&mut Out, "TerminalProfileOrder", &Profile_Order);
+
+	Push_Order(&mut Out, "TerminalEnvironmentOrder", &Environment_Order);
+
+	Push_Order(&mut Out, "TerminalPTYOrder", &PTY_Order);
+
+	Push_Order(&mut Out, "TerminalPersistenceOrder", &Persistence_Order);
 	Out.push_str(
 		r#"export type TerminalOperatingPlatform = "Windows" | "Unix";
 
@@ -908,10 +965,23 @@ export const TerminalPlatformMatches = (
 ): boolean =>
 	Required === "Any" || Required === ResolveTerminalPlatform(Platform);
 
+const FindTerminalRow = <Row,>(Rows: readonly Row[], Order: readonly number[], Key: string, Read: (Row: Row) => string): Row | undefined => {
+	let Low = 0;
+	let High = Order.length - 1;
+	while (Low <= High) {
+		const Middle = (Low + High) >>> 1;
+		const Row = Rows[Order[Middle]!]!;
+		const Current = Read(Row);
+		if (Current === Key) return Row;
+		if (Current < Key) Low = Middle + 1;
+		else High = Middle - 1;
+	}
+	return undefined;
+};
+
 export const FindTerminalShellByID = (
 	ID: string,
-): TerminalShellRow | undefined =>
-	TerminalShells.find((Each) => Each.ID === ID);
+): TerminalShellRow | undefined => FindTerminalRow(TerminalShells, TerminalShellOrder, ID, (Each) => Each.ID);
 
 export const FindTerminalShell = (
 	Name: string,
@@ -926,8 +996,7 @@ export const FindTerminalShell = (
 
 export const FindTerminalProfile = (
 	Name: string,
-): TerminalProfileRow | undefined =>
-	TerminalProfiles.find((Each) => Each.Name === Name);
+): TerminalProfileRow | undefined => FindTerminalRow(TerminalProfiles, TerminalProfileOrder, Name, (Each) => Each.Name);
 
 export const TerminalDefaultStepsFor = (
 	Platform: TerminalOperatingPlatform,
@@ -947,8 +1016,7 @@ export const TerminalFallbackFor = (
 
 export const FindTerminalEnvironmentRow = (
 	Symbol: string,
-): TerminalEnvironmentRow | undefined =>
-	TerminalEnvironmentRows.find((Each) => Each.Symbol === Symbol);
+): TerminalEnvironmentRow | undefined => FindTerminalRow(TerminalEnvironmentRows, TerminalEnvironmentOrder, Symbol, (Each) => Each.Symbol);
 
 export const FindTerminalOSCRow = (
 	Ps: number,
@@ -961,13 +1029,11 @@ export const FindTerminalOSCRow = (
 
 export const FindTerminalPTYBackend = (
 	ID: string,
-): TerminalPTYBackendRow | undefined =>
-	TerminalPTYBackends.find((Each) => Each.ID === ID);
+): TerminalPTYBackendRow | undefined => FindTerminalRow(TerminalPTYBackends, TerminalPTYOrder, ID, (Each) => Each.ID);
 
 export const FindTerminalPersistenceRow = (
 	ID: string,
-): TerminalPersistenceRow | undefined =>
-	TerminalPersistenceRows.find((Each) => Each.ID === ID);"#,
+): TerminalPersistenceRow | undefined => FindTerminalRow(TerminalPersistenceRows, TerminalPersistenceOrder, ID, (Each) => Each.ID);"#,
 	);
 
 	Out.push_str("\n\nexport * from \"./TerminalRegistry/Constants.js\";\n");

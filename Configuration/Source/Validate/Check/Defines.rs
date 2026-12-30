@@ -448,6 +448,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Violations:Vec<String> = Vec::new();
 
+	let mut Env_Candidates:Vec<(bool, String, std::path::PathBuf)> = Vec::new();
+
 	for Tree in Client_Trees {
 		let Directory = Root.join(Tree.Directory);
 
@@ -475,110 +477,158 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		};
 
 		for File in Walk(&Directory, &Walk_Options) {
-			let Relative = Relative_To(&Root, &File);
+			Env_Candidates.push((
+				Tree.Forbid_Process_Environment,
+				Relative_To(&Root, &File),
+				File,
+			));
+		}
+	}
 
-			let Text = match Read_Text(&File) {
-				Ok(Text) => Text,
+	// Each client module is parsed independently; scan concurrently on the
+	// shared Maintain pool and fold in walk order below so scanned counts,
+	// violations and parse warnings keep the exact sequential order.
+	let Scan_Env = |Relative:&str,
+	                Forbid:bool,
+	                File:&std::path::Path|
+	 -> (bool, Vec<String>, Vec<(String, String)>) {
+		let Text = match Read_Text(File) {
+			Ok(Text) => Text,
 
-				Err(Error) => {
-					Report.Warn(
-						"client file read skipped",
-						&format!("{Relative}: {Error}"),
+			Err(Error) => {
+				return (
+					false,
+					Vec::new(),
+					vec![(
+						String::from("client file read skipped"),
+						format!("{Relative}: {Error}"),
+					)],
+				);
+			},
+		};
+
+		let (Parse_Text, Parse_Path) = match Is_Astro(File) {
+			true => (Parse::Astro_Masked(&Text), String::from("AstroFile.ts")),
+
+			false => (Text.clone(), Relative.to_string()),
+		};
+
+		let mut Violations:Vec<String> = Vec::new();
+
+		let mut Warnings:Vec<(String, String)> = Vec::new();
+
+		if Forbid {
+			let Relative_To_Tree = Relative
+				.strip_prefix("Element/Sky/")
+				.unwrap_or(Relative);
+
+			if !Sky_Build_Time_Prefixes
+				.iter()
+				.any(|Prefix| Relative_To_Tree.starts_with(Prefix))
+			{
+				match Parse::Extract_Process_Environment(
+					&Parse_Text,
+					&Parse_Path,
+				) {
+					Ok(Offsets) => {
+						for Offset in Offsets {
+							Violations.push(format!(
+								"{Relative}:{} process.env read in a client runtime module",
+								Line_At(&Parse_Text, Offset)
+							));
+						}
+					},
+
+					Err(Error) => {
+						Warnings.push((
+							String::from("client file parse skipped"),
+							format!("{Relative}: {Error}"),
+						));
+					},
+				}
+			}
+		}
+
+		match Parse::Extract_Import_Meta_Environment(&Parse_Text, &Parse_Path) {
+			Ok(Accesses) => {
+				for Access in Accesses {
+					let Where = format!(
+						"{Relative}:{}",
+						Line_At(&Parse_Text, Access.Index)
 					);
 
-					continue;
-				},
-			};
+					match Access.Kind {
+						Parse::Environment_Kind::Bracket => {
+							Violations.push(format!(
+								"{Where} bracket import.meta.env[\"{}\"] is forbidden; use a dotted define key",
 
-			let (Parse_Text, Parse_Path) = match Is_Astro(&File) {
-				true => {
-					(Parse::Astro_Masked(&Text), String::from("AstroFile.ts"))
-				},
+								Access.Key.unwrap_or_default()
+							))
+						},
 
-				false => (Text.clone(), Relative.clone()),
-			};
+						Parse::Environment_Kind::Dynamic => {
+							Violations.push(format!(
+								"{Where} dynamic import.meta.env[expr] is forbidden; use a statically substituted key"
+							))
+						},
 
-			Scanned_Files += 1;
+						Parse::Environment_Kind::Dot => {
+							let Key = Access.Key.unwrap_or_default();
 
-			if Tree.Forbid_Process_Environment {
-				let Relative_To_Tree = Relative
-					.strip_prefix("Element/Sky/")
-					.unwrap_or(Relative.as_str());
-
-				if !Sky_Build_Time_Prefixes
-					.iter()
-					.any(|Prefix| Relative_To_Tree.starts_with(Prefix))
-				{
-					match Parse::Extract_Process_Environment(
-						&Parse_Text,
-						&Parse_Path,
-					) {
-						Ok(Offsets) => {
-							for Offset in Offsets {
+							if !Allowed_Environment_Keys.contains(&Key)
+								&& !Is_Tier_Key(&Key)
+							{
 								Violations.push(format!(
-									"{Relative}:{} process.env read in a client runtime module",
-									Line_At(&Parse_Text, Offset)
+									"{Where} import.meta.env.{Key} is not a build-time define, Vite built-in or Tier<Capability>"
 								));
 							}
 						},
 
-						Err(Error) => {
-							Report.Warn(
-								"client file parse skipped",
-								&format!("{Relative}: {Error}"),
-							)
-						},
+						Parse::Environment_Kind::Bare => {},
 					}
 				}
-			}
+			},
 
-			match Parse::Extract_Import_Meta_Environment(
-				&Parse_Text,
-				&Parse_Path,
-			) {
-				Ok(Accesses) => {
-					for Access in Accesses {
-						let Where = format!(
-							"{Relative}:{}",
-							Line_At(&Parse_Text, Access.Index)
-						);
+			Err(Error) => {
+				Warnings.push((
+					String::from("client file parse skipped"),
+					format!("{Relative}: {Error}"),
+				));
+			},
+		}
 
-						match Access.Kind {
-							Parse::Environment_Kind::Bracket => Violations.push(format!(
-								"{Where} bracket import.meta.env[\"{}\"] is forbidden; use a dotted define key",
+		(true, Violations, Warnings)
+	};
 
-								Access.Key.unwrap_or_default()
-							)),
+	let Env_Scans:Vec<(bool, Vec<String>, Vec<(String, String)>)> =
+		::Runtime::Pool::Ordered::Fn::Fn(
+			&Env_Candidates,
+			|(Forbid, Relative, File)| {
+				Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Env(
+					Relative, *Forbid, File,
+				))
+			},
+		)
+		.unwrap_or_else(|_| {
+			Env_Candidates
+				.iter()
+				.map(|(Forbid, Relative, File)| {
+					Scan_Env(Relative, *Forbid, File)
+				})
+				.collect()
+		});
 
-							Parse::Environment_Kind::Dynamic => Violations.push(format!(
-								"{Where} dynamic import.meta.env[expr] is forbidden; use a statically substituted key"
-							)),
+	for (Scanned, File_Violations, Warnings) in Env_Scans {
+		if Scanned {
+			Scanned_Files += 1;
+		}
 
-							Parse::Environment_Kind::Dot => {
-								let Key = Access.Key.unwrap_or_default();
+		Violations.extend(File_Violations);
 
-								if !Allowed_Environment_Keys.contains(&Key) && !Is_Tier_Key(&Key) {
-									Violations.push(format!(
-										"{Where} import.meta.env.{Key} is not a build-time define, Vite built-in or Tier<Capability>"
-									));
-								}
-							},
-
-							Parse::Environment_Kind::Bare => {},
-						}
-					}
-				},
-
-				Err(Error) => {
-					Report.Warn(
-						"client file parse skipped",
-						&format!("{Relative}: {Error}"),
-					)
-				},
-			}
+		for (Check, Detail) in Warnings {
+			Report.Warn(&Check, &Detail);
 		}
 	}
-
 	Report.Check(
 		"client modules were scanned for runtime env reads",
 		Scanned_Files > 0,
@@ -610,6 +660,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Tier_Reads:usize = 0;
 
+	let mut Tier_Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Tree in Client_Trees {
 		let Directory = Root.join(Tree.Directory);
 
@@ -639,57 +691,95 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				continue;
 			}
 
-			let Ok(Text) = Read_Text(&File) else {
-				continue;
-			};
-
-			if !Text.contains("__LandTiers") {
-				continue;
-			}
-
-			let Stripped = Parse::Strip_Comments(&Text);
-
-			let Masked = Parse::Mask_Strings(&Stripped);
-
-			let (Parse_Text, Parse_Path) = match Is_Astro(&File) {
-				true => {
-					(Parse::Astro_Masked(&Text), String::from("AstroFile.ts"))
-				},
-
-				false => (Text.clone(), Relative.clone()),
-			};
-
-			match Parse::Extract_Land_Tiers_Reads(&Parse_Text, &Parse_Path) {
-				Ok(Offsets) => {
-					for Offset in Offsets {
-						Tier_Reads += 1;
-
-						if !Masked
-							.as_bytes()
-							.get(Offset.saturating_sub(500)..Offset)
-							.unwrap_or(&[])
-							.windows(7)
-							.any(|Window| Window == b"__DEV__")
-						{
-							Gating_Violations.push(format!(
-								"{Relative}:{} reads globalThis.__LandTiers without a __DEV__ guard in the preceding 500 characters",
-
-								Line_At(&Masked, Offset)
-							));
-						}
-					}
-				},
-
-				Err(Error) => {
-					Report.Warn(
-						"client file parse skipped",
-						&format!("{Relative}: {Error}"),
-					)
-				},
-			}
+			Tier_Candidates.push((Relative, File));
 		}
 	}
 
+	// Each client module's __LandTiers reads are independent; scan
+	// concurrently on the shared Maintain pool and fold in walk order below so
+	// tier read counts, gating violations and parse warnings keep the exact
+	// sequential order.
+	let Scan_Tiers = |Relative:&str,
+	                  File:&std::path::Path|
+	 -> (usize, Vec<String>, Vec<(String, String)>) {
+		let Ok(Text) = Read_Text(File) else {
+			return (0, Vec::new(), Vec::new());
+		};
+
+		if !Text.contains("__LandTiers") {
+			return (0, Vec::new(), Vec::new());
+		}
+
+		let Stripped = Parse::Strip_Comments(&Text);
+
+		let Masked = Parse::Mask_Strings(&Stripped);
+
+		let (Parse_Text, Parse_Path) = match Is_Astro(File) {
+			true => (Parse::Astro_Masked(&Text), String::from("AstroFile.ts")),
+
+			false => (Text.clone(), Relative.to_string()),
+		};
+
+		let mut Tier_Reads = 0usize;
+
+		let mut Violations:Vec<String> = Vec::new();
+
+		let mut Warnings:Vec<(String, String)> = Vec::new();
+
+		match Parse::Extract_Land_Tiers_Reads(&Parse_Text, &Parse_Path) {
+			Ok(Offsets) => {
+				for Offset in Offsets {
+					Tier_Reads += 1;
+
+					if !Masked
+						.as_bytes()
+						.get(Offset.saturating_sub(500)..Offset)
+						.unwrap_or(&[])
+						.windows(7)
+						.any(|Window| Window == b"__DEV__")
+					{
+						Violations.push(format!(
+							"{Relative}:{} reads globalThis.__LandTiers without a __DEV__ guard in the preceding 500 characters",
+
+							Line_At(&Masked, Offset)
+						));
+					}
+				}
+			},
+
+			Err(Error) => {
+				Warnings.push((
+					String::from("client file parse skipped"),
+					format!("{Relative}: {Error}"),
+				));
+			},
+		}
+
+		(Tier_Reads, Violations, Warnings)
+	};
+
+	let Tier_Scans:Vec<(usize, Vec<String>, Vec<(String, String)>)> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Tier_Candidates, |(Relative, File)| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Tiers(
+				Relative, File,
+			))
+		})
+		.unwrap_or_else(|_| {
+			Tier_Candidates
+				.iter()
+				.map(|(Relative, File)| Scan_Tiers(Relative, File))
+				.collect()
+		});
+
+	for (Count, File_Violations, Warnings) in Tier_Scans {
+		Tier_Reads += Count;
+
+		Gating_Violations.extend(File_Violations);
+
+		for (Check, Detail) in Warnings {
+			Report.Warn(&Check, &Detail);
+		}
+	}
 	if Gating_Violations.is_empty() {
 		Report.Pass(
 			&format!(

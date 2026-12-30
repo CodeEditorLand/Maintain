@@ -1,0 +1,33 @@
+# Mine - The knowledge mining leaf crate: workflow cycle, filter, propose, rank, split, promote and triage over the Store.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Mine - The knowledge mining leaf crate: workflow cycle, filter, propose, rank, split, promote and triage over the Store."
+edition.workspace = true
+license.workspace = true
+name = "Mine"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Mine"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+Projective = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde_json = { workspace = true }

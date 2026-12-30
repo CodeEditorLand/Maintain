@@ -46,7 +46,7 @@
 )]
 
 use bbtree::unsync::BBTreeMap;
-use Derive::FactKeys;
+use DeriveFactKeys::FactKeys;
 
 /// A typed protocol fact carrying only the given channels.
 fn Protocol_Fact(

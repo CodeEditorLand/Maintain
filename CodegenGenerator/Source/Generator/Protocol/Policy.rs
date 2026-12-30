@@ -53,7 +53,7 @@ pub struct Type {
 
 /// The authored protocol policy path.
 pub const Path:&str =
-	"Element/Maintain/Codegen/Source/Generator/Protocol/Policy.rs";
+	"Element/Maintain/CodegenGenerator/Source/Generator/Protocol/Policy.rs";
 
 /// The one typed protocol policy `Maintain.Codegen.Protocol` reads.
 pub const Authored:Type = Type {

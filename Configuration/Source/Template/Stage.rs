@@ -140,6 +140,8 @@ where
 	Hosted::File::WriteChanged::Fn(&Absolute, &Text)
 		.map_err(|Cause| format!("{}: {Cause}", Absolute.display()))?;
 
+	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Absolute.clone()]);
+
 	Record_Files(
 		LandRoot,
 		Manager,

@@ -9,7 +9,8 @@
 //!   render error in that order; then write each miss through the one
 //!   `Emit::Write::Bytes::Fn` stage, record its pre-render marker through
 //!   `Ticket::Record`, and return whether any file changed. Hits render nothing
-//!   and write nothing.
+//!   and write nothing. `Bytes_Emits` is the same pipeline returning one
+//!   `Emit::Struct` per job in job order for verbs that print every artifact.
 //! - `Verbatim_Job` / `Verbatim(LandRoot, DryRun, Jobs) -> Type<bool>`: the same
 //!   probe/parallel-render/ordered-write pipeline for an unstamped verbatim
 //!   artifact written through `Hosted::File::WriteChanged::Fn`; a dry run

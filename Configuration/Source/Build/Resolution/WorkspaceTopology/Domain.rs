@@ -4,10 +4,9 @@
 //!
 //! - `Domain` implements `Hosted::Derivation::Domain` with `ID =
 //!   "Maintain.WorkspaceTopology"` and `Output = Model::Map`.
-//! - `Fingerprint` folds the schema and both rendered typed projections.
-//! - `Derive` collects the topology without writing; `Artifacts` returns the
-//!   typed projections plus every owned manifest text (write-if-changed through
-//!   `Machine::Emit`).
+//! - `Fingerprint` folds the schema and the derived topology map.
+//! - `Derive` collects the topology without writing; `Artifacts` returns every
+//!   owned manifest text (write-if-changed through `Machine::Emit`).
 //! - `Provenance` stamps the canonical `Land.Certificate/1` generator, regen,
 //!   policy, invariants and row counts.
 //!
@@ -39,19 +38,11 @@ impl Domain_Trait for Domain {
 		let Map = super::Collect::Build(&Input.Root)
 			.map_err(|Why| Error::Input(Self::ID, Why))?;
 
-		let Rust = super::Render::Rust(&Map)
-			.map_err(|Why| Error::Input(Self::ID, Why))?;
-
-		let TypeScript = super::Render::TypeScript(&Map)
-			.map_err(|Why| Error::Input(Self::ID, Why))?;
-
 		let mut Fingerprint = Fingerprint::New();
 
 		Fingerprint.Text(super::Contract::Schema);
 
-		Fingerprint.Text(&Rust);
-
-		Fingerprint.Text(&TypeScript);
+		Fingerprint.Text(&format!("{Map:?}"));
 
 		Ok(Fingerprint)
 	}
@@ -76,7 +67,7 @@ impl Domain_Trait for Domain {
 
 		Certificate.Regen = super::Contract::Regen_Command.to_string();
 
-		Certificate.Policy = String::from("CheckedIn");
+		Certificate.Policy = String::from("DirectiveOnly");
 
 		Certificate.Outputs = Vec::new();
 
@@ -110,7 +101,6 @@ impl Domain_Trait for Domain {
 			("Crates", Output.Crates.len()),
 			("WorkspaceDependencies", Output.Workspace_Dependencies.len()),
 			("CrateEdges", Output.Crate_Edges.len()),
-			("OwnershipInputs", Output.Ownership_Inputs.len()),
 		] {
 			Metadata.insert(Name.to_string(), serde_json::json!(Value));
 		}

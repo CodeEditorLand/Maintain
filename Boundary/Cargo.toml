@@ -1,0 +1,32 @@
+# Boundary - The maintenance-plane boundary leaf crate: forbidden token, file, dependency and cross-plane facade scans plus the Maintain boundary gate.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Boundary - The maintenance-plane boundary leaf crate: forbidden token, file, dependency and cross-plane facade scans plus the Maintain boundary gate."
+edition.workspace = true
+license.workspace = true
+name = "Boundary"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Boundary"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Hosted = { workspace = true }
+
+# --- External crates ---
+serde_json = { workspace = true }
+toml = { workspace = true }

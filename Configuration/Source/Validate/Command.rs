@@ -15,12 +15,15 @@
 //!   `--Only`; unknown `--Only` names stay in the set so `Validate::Run` still
 //!   reports them). The plan is printed in text mode and added as the
 //!   `selection` key of the JSON report. `--Plan` prints the plan only and runs
-//!   no validator; `--Plan` without a selection filter prints the full matrix.
+//!   no validator; it also prints the Impact closure (`Validate::Impact`:
+//!   fact families/producers/artifacts/stages/shards/cross-owner/cross-shard/
+//!   reasons) in text mode and adds the `impact` key to the `--Plan --JSON`
+//!   plan object. `--Plan` without a selection filter prints the full matrix.
 //! - `--Full` / `--Release`: bypass the shared verification pass-outcome cache
 //!   (`Options.No_Cache`) and ignore every impact-selection flag so the run
 //!   never narrows; an explicit `--Only` still selects names. `--Release` also
 //!   runs the uncached `Documentation::Run::Verify` after the validators pass.
-//! - Reports: `--JSON` adds the `selection`, `outcomes`, `savings` and `full`
+//! - Reports: `--JSON` adds the `selection`, `impact`, `outcomes`, `savings` and `full`
 //!   keys through `Validate::Report::Print_With_Extras`; `--JSONL` prints the
 //!   report's canonical JSON lines plus the shared outcomes JSONL and one
 //!   savings line; `--Outcomes` prints the shared verification outcomes and a
@@ -155,12 +158,21 @@ pub fn Fn(
 			}
 
 			if JSON {
-				let Text = serde_json::to_string_pretty(&Selected.To_JSON())
+				let Value = crate::Validate::Impact::Plan_JSON(&Land_Root, &Selected)
+					.unwrap_or_else(|Why| serde_json::json!({ "error": Why }));
+
+				let Text = serde_json::to_string_pretty(&Value)
 					.unwrap_or_else(|_| String::from("{}"));
 
 				println!("{Text}");
 			} else {
 				Selected.Print(Quiet);
+
+				crate::Validate::Impact::Print_Plan_Closure(
+					&Land_Root,
+					&Selected,
+					Quiet,
+				);
 			}
 
 			return Ok(());

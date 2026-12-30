@@ -51,7 +51,12 @@ TestStage = []
 
 [dependencies]
 # --- Workspace crates ---
-Codegen = { workspace = true }
+CodegenContract = { workspace = true }
+CodegenEngine = { workspace = true }
+CodegenGenerator = { workspace = true }
+CodegenOutput = { workspace = true }
+CodegenProduct = { workspace = true }
+CodegenSync = { workspace = true }
 Composite = { workspace = true }
 Common = { workspace = true }
 # The build-time TypeScript template compiler: folds and validates a `.ts`
@@ -63,6 +68,16 @@ Compositional = { workspace = true }
 Console = { workspace = true }
 Constructive = { workspace = true }
 Derive = { workspace = true }
+DeriveChannel = { workspace = true }
+DeriveDTO = { workspace = true }
+DeriveReverse = { workspace = true }
+DeriveTransport = { workspace = true }
+DeriveImplementation = { workspace = true }
+DeriveRun = { workspace = true }
+DeriveFactKeys = { workspace = true }
+DeriveDiscard = { workspace = true }
+DeriveRuntime = { workspace = true }
+DeriveTrack = { workspace = true }
 # The single-use inliner as a library: any emitter calls it on its own output.
 Eliminate = { workspace = true }
 # One record vocabulary below the Elements: Maintain, Factory reports and dev

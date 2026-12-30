@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `FamilyManifestIsWellFormed`: `Derive::DTO::Manifest::Family::Const`
+//! - `FamilyManifestIsWellFormed`: `DeriveDTO::DTO::Manifest::Family::Const`
 //!   builds a manifest with `Schema == 1`, declares unique family names, a
 //!   source file that exists, non-empty unique `Structs`, and non-empty
 //!   `Sky`/`Mountain` output paths.

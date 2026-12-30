@@ -73,6 +73,42 @@ fn Fn() {
 	)
 	.expect("remove extra");
 
+	fs::write(
+		Beta.Directory.join(Tree::Path).join("doc").join("_headers"),
+		"/*\n  stale\n",
+	)
+	.expect("stale headers");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross verify headers");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross.Failures.iter().any(|Each| Each.Tree == "Beta"));
+
+	Header::Fn(&At, &Beta.Directory).expect("restore headers");
+
+	let Index = At.join(Tree::Path).join("doc").join("index.html");
+
+	let Page = fs::read_to_string(&Index).expect("aggregate index");
+
+	let Tampered = Page.replace(&Publish::Host::Fn("Beta"), "https://example.invalid/");
+
+	assert_ne!(Tampered, Page);
+
+	fs::write(&Index, Tampered).expect("tamper aggregate index");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross verify aggregate link");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross.Failures.iter().any(|Each| Each.Tree == "aggregate"));
+
+	Render::Aggregate::Build(&At, &Aggregate, &Active).expect("restore aggregate");
+
+	let Manifest = Publish::Manifest::Fn(&At, &Aggregate).expect("restore manifest");
+
+	assert!(Publish::Cache::Record(&At, &Manifest));
+
 	let Gamma = crate::Support::Land::Element(&At, "Gamma", "pub fn gamma() {}\n");
 
 	Header::Fn(&At, &Gamma.Directory).expect("policy");

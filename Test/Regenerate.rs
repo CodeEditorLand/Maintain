@@ -89,7 +89,7 @@ fn Stages() -> [(&'static str, &'static str); 7] {
 		(DAG::Provenance.ID(), "Maintain.Provenance@1"),
 		(DAG::Gate.ID(), "Maintain.Gate@1"),
 		(DAG::Implementation.ID(), "Maintain.Implementation@1"),
-		(DAG::Manual.ID(), "Maintain.Manual@1"),
+		(DAG::Manual.ID(), "Maintain.Manual@2"),
 	]
 }
 
@@ -396,7 +396,7 @@ fn ChangedSemanticDigestInvalidatesOnlyTheAffectedStage() {
 		Changed,
 		"input-v1",
 		"owner-v1",
-		"Maintain.Manual@1",
+		"Maintain.Manual@2",
 		&[("mode", "check")],
 	);
 
@@ -664,11 +664,11 @@ fn AlteredOutcomeRowIsAMiss() {
 fn StageGeneratorIdentitiesAreSemanticNotPackageVersion() {
 	// Every remaining stage generator identity is a semantic constant bumped
 	// only when stage behavior changes, never `env!("CARGO_PKG_VERSION")`.
-	assert_eq!(LibraryMaintain::Manual::Run::Generator, "Maintain.Manual@1");
+	assert_eq!(LibraryMaintain::Manual::Run::Generator, "Maintain.Manual@2");
 
 	assert_eq!(
 		LibraryMaintain::Template::Stage::Generator,
-		"Maintain.Template@1"
+		"Maintain.Template@2"
 	);
 
 	assert_eq!(
@@ -798,6 +798,10 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	assert_eq!(Resumed.Stages[0].Status, Pipeline::Status::Resumed);
 
+	assert!(!Resumed.Bypass);
+
+	assert_eq!(Resumed.To_JSON()["bypass"], false);
+
 	assert!(Log.is_empty(), "a current checkpoint must skip the body");
 
 	let mut Log_Full:Vec<String> = Vec::new();
@@ -816,6 +820,8 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	assert_eq!(Full.Stages[0].Status, Pipeline::Status::Ran);
 
+	assert!(Full.Bypass);
+
 	assert_eq!(Log_Full, vec![Key], "full bypass must rerun the stage body");
 
 	assert_eq!(Full.Stages[0].Cache, Some(Cache_Status::Uncached));
@@ -830,6 +836,8 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 	let Json = Full.To_JSON();
 
 	assert_eq!(Json["passed"], true);
+
+	assert_eq!(Json["bypass"], true);
 
 	assert_eq!(Json["stages"][0]["id"], Key);
 
@@ -848,6 +856,11 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 	assert!(Jsonl.lines().any(|Line| Line.contains("\"kind\":\"stage\"")));
 
 	assert!(Jsonl.lines().any(|Line| Line.contains("\"kind\":\"savings\"")));
+
+	assert!(Jsonl
+		.lines()
+		.filter_map(|Line| serde_json::from_str::<serde_json::Value>(Line).ok())
+		.any(|Each| Each["kind"] == "savings" && Each["bypass"] == true));
 
 	let Savings = Full.Cache_Savings();
 

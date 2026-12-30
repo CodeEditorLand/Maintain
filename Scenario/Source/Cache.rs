@@ -44,8 +44,9 @@
 //! - A cached payload whose report/artifacts object is corrupt or missing is a
 //!   miss and re-executes the scenario.
 
-/// Shared verification outcome schema tag.
-pub const Schema:&str = "land.verification-outcome/1";
+/// Shared verification outcome schema tag (owned by
+/// `Hosted::Stage::Cache::Verification`).
+pub const Schema:&str = Hosted::Stage::Cache::Verification::Schema;
 
 /// Verification stage shared with Maintain's test outcomes.
 pub const Stage:&str = "Maintain.Test";
@@ -63,23 +64,17 @@ pub fn Name_Of(Definition:&super::Model::Definition) -> String {
 
 /// Virtual pass-outcome row location for one scenario slot.
 pub fn Outcome_At(Name:&str) -> String {
-	Hosted::Derivation::Output_Identity_At(&format!(
-		"Verification.{Stage}.{Name}"
-	))
+	Hosted::Stage::Cache::Verification::Outcome_At(Stage, Name)
 }
 
 /// Canonical pass-outcome digest for one scenario slot.
 pub fn Outcome_Digest(Name:&str) -> String {
-	Hosted::Stage::Digest_Parts(&[Schema, Stage, Name, "pass"])
+	Hosted::Stage::Cache::Verification::Outcome_Digest(Stage, Name)
 }
 
 /// The single virtual pass-outcome row for one scenario slot.
 pub fn Pass_Output(Name:&str) -> Hosted::Stage::Cache::Output {
-	Hosted::Stage::Cache::Output {
-		At:Outcome_At(Name),
-
-		Digest:Outcome_Digest(Name),
-	}
+	Hosted::Stage::Cache::Verification::Pass_Output(Stage, Name)
 }
 
 /// Virtual cached report/artifacts row location for one scenario slot.

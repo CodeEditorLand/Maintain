@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn`: read a `const <Name>: &[Struct]` table into named string cells.
-//! - Delegates to the single `Derive::Transport::Extract::Source::Table` owner
+//! - Delegates to the single `DeriveTransport::Transport::Extract::Source::Table` owner
 //!   so literal and compact (`STRINGS`/`COLUMNS`/`COUNT`) tables share one
 //!   parser.
 //!
@@ -20,7 +20,7 @@ pub fn Fn(
 
 	Name:&str,
 ) -> Result<Vec<BBTreeMap<String, String>>, String> {
-	::Derive::Transport::Extract::Source::Table::Fn(Text, Path, Name)
+	::DeriveTransport::Transport::Extract::Source::Table::Fn(Text, Path, Name)
 }
 
 use bbtree::unsync::BBTreeMap;

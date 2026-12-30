@@ -62,6 +62,86 @@ where
 		|| -> (Type<Outcome>, Hosted::Stage::Cache_Status, Hosted::Stage::Why_Rebuilt, bool) {
 			let Expected = super::Cache::Expected(LandRoot, &Target.Name);
 
+			let Shared_Incomplete = Target.Name != crate::Documentation::Render::Aggregate::Const
+				&& Target
+					.Directory
+					.strip_prefix(LandRoot)
+					.ok()
+					.and_then(|Relative| Relative.components().next())
+					.is_some_and(|First| {
+						First.as_os_str() == std::ffi::OsStr::new("Element")
+					})
+				&& crate::Documentation::Render::Crate::Targets(&Target.Directory)
+					.map(|Each| !Each.is_empty())
+					.unwrap_or(false)
+				&& !crate::Documentation::Render::Crate::Shared_Complete(Target);
+
+			if Shared_Incomplete {
+				match Build_Tree(LandRoot, Target) {
+					Ok(Built) if Built.Code == 0 => {
+						match super::Verify::Fn(LandRoot, Target, None) {
+							Ok(Manifest) => {
+								let _ = super::Cache::Record(LandRoot, &Manifest);
+
+								return (
+									Ok(Outcome {
+										Repaired:true,
+
+										Recorded:true,
+
+										Success:true,
+
+										Reason:String::from("rebuilt incomplete shared metadata"),
+
+										Manifest:Some(Manifest),
+									}),
+									Hosted::Stage::Cache_Status::Repair,
+									Hosted::Stage::Why_Rebuilt::Output_Changed,
+									true,
+								);
+							},
+
+							Err(Why) => {
+								return (
+									Err(Enum::Refused(Why)),
+									Hosted::Stage::Cache_Status::Miss,
+									Hosted::Stage::Why_Rebuilt::Output_Changed,
+									false,
+								);
+							},
+						}
+					},
+
+					Ok(Built) => {
+						return (
+							Ok(Outcome {
+								Repaired:false,
+
+								Recorded:false,
+
+								Success:false,
+
+								Reason:format!("shared metadata rebuild exited {}", Built.Code),
+
+								Manifest:None,
+							}),
+							Hosted::Stage::Cache_Status::Miss,
+							Hosted::Stage::Why_Rebuilt::Output_Changed,
+							false,
+						);
+					},
+
+					Err(Cause) => {
+						return (
+							Err(Cause),
+							Hosted::Stage::Cache_Status::Miss,
+							Hosted::Stage::Why_Rebuilt::Output_Changed,
+							false,
+						);
+					},
+				}
+			}
+
 			match super::Verify::Fn(LandRoot, Target, Expected.as_ref()) {
 				Ok(Manifest) => {
 					let Recorded = match Expected.is_none() {

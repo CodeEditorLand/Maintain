@@ -19,7 +19,11 @@
 ///
 /// Returns `Err` when the derivation fails or the store refuses the rows.
 pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<(), String> {
-	super::Rows::Publish(LandRoot, InFlight).map(|_| ())
+	super::Rows::Publish(LandRoot, InFlight).map(|_| ())?;
+
+	let _ = Hosted::Scan::Cache::Collect_After_Write(LandRoot);
+
+	Ok(())
 }
 
 use std::path::Path;

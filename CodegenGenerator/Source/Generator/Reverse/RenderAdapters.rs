@@ -21,7 +21,7 @@
 //!   not emitted.
 
 /// The pass-through route keys and decoding modes served by generated adapters.
-pub(crate) const Adapter_Entries:[(&str, &str); 51] = [
+pub const Adapter_Entries:[(&str, &str); 51] = [
 	("$findExecutable", "Arguments"),
 	("$jsonTasksSupported", "Arguments"),
 	("ExtHostTask$findExecutable", "Arguments"),

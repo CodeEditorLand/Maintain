@@ -10,9 +10,25 @@ fn Fn() {
 	let Maintain = Root.join("Element/Maintain");
 
 	let Leaves = [
-		"Codegen",
+		"CodegenContract",
+		"CodegenEngine",
+		"CodegenGenerator",
+		"CodegenOutput",
+		"CodegenProduct",
+		"CodegenSync",
 		"Compile",
 		"Derive",
+		"DeriveChannel",
+		"DeriveDiscard",
+		"DeriveDTO",
+		"DeriveEditor",
+		"DeriveFactKeys",
+		"DeriveImplementation",
+		"DeriveReverse",
+		"DeriveRun",
+		"DeriveRuntime",
+		"DeriveTrack",
+		"DeriveTransport",
 		"FeatureCore",
 		"Format",
 		"Generator",
@@ -100,7 +116,7 @@ fn Fn() {
 			"root workspace dependencies must declare {Leaf}"
 		);
 
-		if Leaf != "Intake" {
+		if Leaf != "Intake" && Leaf != "DeriveEditor" {
 			assert!(
 				Maintain_Manifest.lines().any(|Each| {
 					Each.trim_start().starts_with(&format!("{Leaf} = "))
@@ -161,6 +177,13 @@ fn Fn() {
 		("Query", "git2 ="),
 		("Query", "Intake ="),
 		("Oracle", "git2 ="),
+		("DeriveEditor", "Syntactic ="),
+		("DeriveReverse", "regex ="),
+		("DeriveRun", "syntax ="),
+		("DeriveDTO", "walkdir ="),
+		("CodegenOutput", "syn ="),
+		("CodegenOutput", "quote ="),
+		("CodegenGenerator", "chrono ="),
 	] {
 		let Manifest =
 			std::fs::read_to_string(Maintain.join(Leaf).join("Cargo.toml"))
@@ -185,6 +208,7 @@ fn Fn() {
 		"ico =",
 		"salsa =",
 		"Intake =",
+		"Codegen =",
 	] {
 		assert!(
 			!Maintain_Manifest
@@ -201,9 +225,24 @@ fn Fn() {
 	assert!(
 		!Dependencies_Of(&Implementation_Manifest)
 			.iter()
-			.any(|Each| Each == "Codegen"),
-		"Implementation must not depend on Codegen"
+			.any(|Each| Each.starts_with("Codegen") || Each == "Derive"),
+		"Implementation must not depend on Codegen* or the base Derive crate"
 	);
+
+	for Required in [
+		"DeriveChannel",
+		"DeriveDTO",
+		"DeriveReverse",
+		"DeriveTransport",
+		"DeriveImplementation",
+	] {
+		assert!(
+			Dependencies_Of(&Implementation_Manifest)
+				.iter()
+				.any(|Each| Each == Required),
+			"Implementation must declare {Required}"
+		);
+	}
 
 	let Implementation_Source = std::fs::read_to_string(
 		Maintain.join("Implementation/Source/Implementation/Derive/Fn.rs"),
@@ -211,7 +250,7 @@ fn Fn() {
 	.expect("read Implementation derive");
 
 	assert!(
-		Implementation_Source.contains("::Derive::SkyChannel::Rows::Fn"),
+		Implementation_Source.contains("::DeriveChannel::SkyChannel::Rows::Fn"),
 		"Implementation reads the Derive SkyChannel rows owner"
 	);
 
@@ -263,13 +302,19 @@ fn Fn() {
 		"GeneratorRegistry owns the committed generation-registry tables"
 	);
 
-	let Synthetic = "[dependencies]\nMaintain = { workspace = true }\nCodegen = { workspace = true }\n";
+	assert!(
+		!Maintain.join("Codegen").exists(),
+		"the retired Codegen leaf crate directory must not remain"
+	);
+
+	let Synthetic =
+		"[dependencies]\nMaintain = { workspace = true }\nCodegenContract = { workspace = true }\n";
 
 	let Parsed = Dependencies_Of(Synthetic);
 
 	assert!(Parsed.iter().any(|Each| Each == "Maintain"));
 
-	assert!(Parsed.iter().any(|Each| Each == "Codegen"));
+	assert!(Parsed.iter().any(|Each| Each == "CodegenContract"));
 }
 
 /// Whether the leaf edge graph reaches no cycle from one node.

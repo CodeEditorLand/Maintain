@@ -19,7 +19,7 @@ fn Fn() {
 
 	assert_eq!(Events.len(), 192, "the Sky event table pin changed");
 
-	let Rows = ::Derive::SkyChannel::Rows::Fn(&Land)
+	let Rows = ::DeriveChannel::SkyChannel::Rows::Fn(&Land)
 		.expect("the Sky channel rows derive");
 
 	assert_eq!(Rows.len(), 194, "the SkyChannels row pin changed");
@@ -71,7 +71,7 @@ fn Fn() {
 		MissingPaths.len()
 	);
 
-	let Spelled = ::Derive::SkyEvent::Spelled::Fn(&Land)
+	let Spelled = ::DeriveChannel::SkyEvent::Spelled::Fn(&Land)
 		.expect("the spelled event table resolves");
 
 	let Paths = ::Runtime::Walk::Source::Fn(&Land.join("Element/Sky/Source"));
@@ -129,12 +129,8 @@ fn Fn() {
 use std::path::PathBuf;
 
 use bbtree::unsync::BBTreeSet;
-use ::Codegen::Sync::Registry::{
+use ::CodegenSync::Sync::Registry::{
 	Channel as ChannelMirror,
 	SkyEvent as SkyEventMirror,
 };
-use Derive::{
-	Channel::Extract,
-	Handler::Extract as HandlerExtract,
-	SkyChannel::Extract as SkyChannelExtract,
-};
+use ::DeriveChannel::{Channel::Extract, Handler::Extract as HandlerExtract, SkyChannel::Extract as SkyChannelExtract};

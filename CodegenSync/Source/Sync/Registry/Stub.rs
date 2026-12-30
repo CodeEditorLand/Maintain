@@ -33,7 +33,7 @@
 //! Schema index: `Stub` declares its children and owns no definition of its
 //! own.
 
-pub(crate) mod Constants;
+pub mod Constants;
 
 pub mod Fn;
 

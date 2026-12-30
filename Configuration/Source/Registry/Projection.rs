@@ -335,6 +335,8 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 /// Publish the typed registry rows to `Target/Knowledge.redb`; answer whether
 /// they changed.
 pub fn Publish(Root:&Path) -> Result<bool, String> {
+	Hosted::Scan::Cache::Bind(Root);
+
 	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
 		Hosted::Stage::Measure(|| {
 			let Store_Path =
@@ -502,6 +504,10 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 		Measured,
 		Detail,
 	);
+
+	if Outcome.is_ok() {
+		let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
+	}
 
 	Outcome
 }

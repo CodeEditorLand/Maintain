@@ -14,6 +14,7 @@ use super::{
 	Identity_Scoped_Guard,
 	Mountain_Build_Dependencies,
 	Workspace_Boundary_Violations,
+	Workspace_Graph_Violations,
 };
 
 fn RepoRoot() -> PathBuf {
@@ -628,6 +629,97 @@ fn IdentityScopedGuardRequiresTreeSealAndDependencyClosure() {
 	let (Scoped, Detail) = Identity_Scoped_Guard(&Root);
 
 	assert!(Scoped, "scoped Identity was rejected: {Detail}");
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn WorkspaceGraphViolationsRefuseOrphanMemberUnresolvedDependencyAndStaleEntries() {
+	let Root = std::env::temp_dir().join(format!(
+		"land-build-config-graph-bad-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(Root.join("Element/App")).expect("app dir");
+
+	std::fs::create_dir_all(Root.join("Element/Orphan")).expect("orphan dir");
+
+	std::fs::write(
+		Root.join("Cargo.toml"),
+		"[workspace]\nmembers = [\"Element/App\", \"Element/Missing\"]\n\n[workspace.dependencies]\nStale = { path = \"Element/Gone\" }\nUnused = { path = \"Element/App\" }\n",
+	)
+	.expect("write root manifest");
+
+	std::fs::write(
+		Root.join("Element/App/Cargo.toml"),
+		"[package]\nname = \"App\"\nversion = \"0.0.0\"\n\n[dependencies]\nMissingKey = { workspace = true }\n",
+	)
+	.expect("write app manifest");
+
+	std::fs::write(
+		Root.join("Element/Orphan/Cargo.toml"),
+		"[package]\nname = \"Orphan\"\nversion = \"0.0.0\"\n",
+	)
+	.expect("write orphan manifest");
+
+	let Members = vec![String::from("Element/App"), String::from("Element/Missing")];
+
+	let Violations = Workspace_Graph_Violations(&Root, &Members);
+
+	for Expected in [
+		"orphan crate manifest `Element/Orphan/Cargo.toml`",
+		"workspace member `Element/Missing` has no Cargo.toml",
+		"dependency `MissingKey` uses workspace = true",
+		"`Stale` points at `Element/Gone`, which is not a workspace member",
+		"internal [workspace.dependencies] `Unused` is not referenced by any member",
+	] {
+		assert!(
+			Violations.iter().any(|Each| Each.contains(Expected)),
+			"missing `{Expected}` in {Violations:?}"
+		);
+	}
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn WorkspaceGraphViolationsAcceptCompleteMemberAndDependencyGraph() {
+	let Root = std::env::temp_dir().join(format!(
+		"land-build-config-graph-good-{}",
+		std::process::id()
+	));
+
+	let _ = std::fs::remove_dir_all(&Root);
+
+	std::fs::create_dir_all(Root.join("Element/Core")).expect("core dir");
+
+	std::fs::create_dir_all(Root.join("Element/App")).expect("app dir");
+
+	std::fs::write(
+		Root.join("Cargo.toml"),
+		"[workspace]\nmembers = [\"Element/Core\", \"Element/App\"]\n\n[workspace.dependencies]\nCore = { path = \"Element/Core\" }\n",
+	)
+	.expect("write root manifest");
+
+	std::fs::write(
+		Root.join("Element/Core/Cargo.toml"),
+		"[package]\nname = \"Core\"\nversion = \"0.0.0\"\n",
+	)
+	.expect("write core manifest");
+
+	std::fs::write(
+		Root.join("Element/App/Cargo.toml"),
+		"[package]\nname = \"App\"\nversion = \"0.0.0\"\n\n[dependencies]\nCore = { workspace = true }\n",
+	)
+	.expect("write app manifest");
+
+	let Members = vec![String::from("Element/Core"), String::from("Element/App")];
+
+	let Violations = Workspace_Graph_Violations(&Root, &Members);
+
+	assert!(Violations.is_empty(), "complete graph was rejected: {Violations:?}");
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

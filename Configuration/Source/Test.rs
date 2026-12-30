@@ -26,6 +26,8 @@
 
 pub mod Run;
 
+pub mod Cache;
+
 pub mod Impact;
 
 pub mod Shard;

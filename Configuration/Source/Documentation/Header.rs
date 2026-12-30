@@ -44,8 +44,11 @@ pub fn Fn(LandRoot:&Path, Directory:&Path) -> Type<()> {
 	}
 
 	Hosted::File::WriteChanged::Fn(&File, &Wanted)
-		.map(|_| ())
-		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))
+		.map_err(|Why| Enum::IO(std::io::Error::other(Why)))?;
+
+	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[File]);
+
+	Ok(())
 }
 
 use std::path::Path;

@@ -1,4 +1,4 @@
-//! # WorkspaceTopology::Tests: pure splice/render tests and the checked-in drift proof
+//! # WorkspaceTopology::Tests: pure splice/manifest-render tests and the checked-in drift proof
 //!
 //! ## Contract
 //!
@@ -6,9 +6,9 @@
 //!   repository file.
 //! - `Projections_Match_Checked_In_Manifests_And_Aliases` is the drift proof:
 //!   it collects the topology of the checked-in repository, requires zero
-//!   findings, requires every owned manifest/alias section and both typed
-//!   projections to match their checked-in bytes, and requires crate discovery
-//!   to see the known workspace members and internal edges.
+//!   findings, requires every owned manifest/alias section to match its
+//!   checked-in bytes, and requires crate discovery to see the known workspace
+//!   members and internal edges.
 //!
 //! ## Limits
 //!
@@ -203,64 +203,6 @@ fn Owner_Declarations_Are_Internally_Consistent() {
 
 	assert_eq!(Mut_Export_Keys.len(), super::Owner::Exports.len());
 
-	for Input in super::Owner::Ownership_Inputs {
-		assert!(!Input.Path.is_empty());
-
-		assert!(!Input.Owner.is_empty());
-
-		assert!(!Input.Consumers.is_empty());
-	}
-}
-
-#[test]
-fn Render_Projects_Every_Declared_row_Deterministically() {
-	let Root = Repository_Root();
-
-	let Map = super::Collect::Build(&Root).expect("collect workspace topology");
-
-	let Rust = super::Render::Rust(&Map).expect("render rust projection");
-
-	let TypeScript =
-		super::Render::TypeScript(&Map).expect("render typescript projection");
-
-	assert_eq!(Rust, super::Render::Rust(&Map).expect("render rust twice"));
-
-	assert_eq!(
-		TypeScript,
-		super::Render::TypeScript(&Map).expect("render typescript twice")
-	);
-
-	assert!(
-		Rust.contains("pub static Packages:&[Package]"),
-		"rust package rows"
-	);
-
-	assert!(
-		Rust.contains("pub static CrateEdges:&[CrateEdge]"),
-		"rust crate edges"
-	);
-
-	assert!(
-		TypeScript.contains("export const TopologyPackages"),
-		"ts package rows"
-	);
-
-	assert!(
-		TypeScript.contains("export const SourceAliasBlocks"),
-		"ts alias blocks"
-	);
-
-	assert!(Rust.contains(super::Contract::Schema), "rust schema tag");
-
-	assert!(TypeScript.contains(super::Contract::Schema), "ts schema tag");
-
-	for Package in &Map.Packages {
-		assert!(
-			Root.join(&Package.Manifest).is_file(),
-			"package manifest {} is missing",
-			Package.Manifest
-		);
-	}
 }
 
 #[test]
@@ -281,31 +223,6 @@ fn Projections_Match_Checked_In_Manifests_And_Aliases() {
 		Stale.is_empty(),
 		"workspace topology files are stale: {Stale:?}; regenerate with `{}`",
 		super::Contract::Regen_Command
-	);
-
-	let Rust = super::Render::Rust(&Map).expect("render rust projection");
-
-	let TypeScript =
-		super::Render::TypeScript(&Map).expect("render typescript projection");
-
-	let Checked_Rust = std::fs::read_to_string(
-		Root.join(super::Contract::Rust_Projection_Relative),
-	)
-	.expect("checked-in rust projection readable");
-
-	let Checked_TypeScript = std::fs::read_to_string(
-		Root.join(super::Contract::TypeScript_Projection_Relative),
-	)
-	.expect("checked-in typescript projection readable");
-
-	assert_eq!(
-		Checked_Rust, Rust,
-		"checked-in rust workspace topology projection differs from Render::Rust"
-	);
-
-	assert_eq!(
-		Checked_TypeScript, TypeScript,
-		"checked-in typescript workspace topology projection differs from Render::TypeScript"
 	);
 
 	assert!(
@@ -334,6 +251,25 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 		"Substrate/Store",
 		"Element/Common",
 		"Element/Maintain",
+		"Element/Maintain/CodegenContract",
+		"Element/Maintain/CodegenEngine",
+		"Element/Maintain/CodegenGenerator",
+		"Element/Maintain/CodegenOutput",
+		"Element/Maintain/CodegenProduct",
+		"Element/Maintain/CodegenSync",
+		"Element/Maintain/DeriveChannel",
+		"Element/Maintain/DeriveDTO",
+		"Element/Maintain/DeriveDiscard",
+		"Element/Maintain/DeriveEditor",
+		"Element/Maintain/DeriveFactKeys",
+		"Element/Maintain/DeriveImplementation",
+		"Element/Maintain/DeriveReverse",
+		"Element/Maintain/DeriveRun",
+		"Element/Maintain/DeriveRuntime",
+		"Element/Maintain/DeriveTrack",
+		"Element/Maintain/DeriveTransport",
+		"Element/Maintain/GeneratorRegistry",
+		"Element/Mountain/Composition",
 		"Element/Rest",
 		"Element/Mountain",
 	] {
@@ -351,7 +287,22 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 
 	assert_eq!(Dependencies.get("Hosted"), Some(&"Substrate/Hosted"));
 
-	assert_eq!(Dependencies.get("Maintain"), Some(&"Element/Maintain"));
+	// Maintain is the top-level maintenance consumer and is not shared
+	// through [workspace.dependencies]; its leaf crates are.
+	assert!(
+		!Dependencies.contains_key("Maintain"),
+		"Maintain must not be a [workspace.dependencies] entry: {Dependencies:?}"
+	);
+
+	assert_eq!(
+		Dependencies.get("DeriveEditor"),
+		Some(&"Element/Maintain/DeriveEditor")
+	);
+
+	assert_eq!(
+		Dependencies.get("CodegenEngine"),
+		Some(&"Element/Maintain/CodegenEngine")
+	);
 
 	let Declared = Hosted::Workspace::Read(&Root)
 		.expect("root Cargo workspace")

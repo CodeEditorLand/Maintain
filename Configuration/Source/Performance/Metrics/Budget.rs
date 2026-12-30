@@ -7,7 +7,7 @@
 //!   relative basis points, never an absolute time, byte or count ceiling.
 //! - `Rows()`: the one budget table covering cache effectiveness, why-rebuilt
 //!   reasons, stage timings/failures, fact scan deltas, Gate/Validate selection
-//!   savings, test suite cache misses/uncached runs/failed reruns/rebuild wall
+//!   savings and Impact closure counts, test suite cache misses/uncached runs/failed reruns/rebuild wall
 //!   time/executed suites and shard-parallel failures, documentation/package/
 //!   gate/validate reuse, execution lane pressure, compaction decisions and
 //!   build fan-out. A row whose verification telemetry is absent is
@@ -104,6 +104,15 @@ pub fn Rows() -> &'static [Row] {
 		Row { ID:"scan.gc-errors", Title:"Shared scanner stale-cache collection errors", Unit:"errors", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
 		Row { ID:"selection.selected-total", Title:"Selected verification checks", Unit:"checks", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
 		Row { ID:"selection.outcome-executed", Title:"Gate and Validate outcomes executed without a cached pass", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"selection.impact-total", Title:"Impact closure owners, families, producers, artifacts, stages, shards and cross edges", Unit:"entries", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"selection.impact-owners", Title:"Impact closure owners", Unit:"owners", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"selection.impact-fact-families", Title:"Impact closure fact families", Unit:"families", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"selection.impact-producers", Title:"Impact closure producers", Unit:"producers", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"selection.impact-artifacts", Title:"Impact closure artifacts", Unit:"artifacts", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"selection.impact-stages", Title:"Impact closure stages", Unit:"stages", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"selection.impact-shards", Title:"Impact closure shards", Unit:"shards", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"selection.impact-cross-owner", Title:"Impact closure cross-owner invalidation edges", Unit:"edges", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"selection.impact-cross-shard", Title:"Impact closure cross-shard invalidation edges", Unit:"edges", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
 		Row { ID:"test.miss-count", Title:"Test suite cache misses", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"test.uncached-count", Title:"Test suite runs executed uncached", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"test.failed-reruns", Title:"Failed test suite runs that always rerun", Unit:"runs", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
@@ -121,6 +130,12 @@ pub fn Rows() -> &'static [Row] {
 		Row { ID:"documentation.manual-page-misses", Title:"Manual page cache misses", Unit:"pages", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"documentation.coverage-matrix-misses", Title:"Coverage matrix Fix cache misses", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"documentation.publish-failures", Title:"Documentation publish verification failures", Unit:"trees", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"package.copy-misses", Title:"Package copy cache misses", Unit:"stages", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"package.stage-misses", Title:"Package stage cache misses", Unit:"stages", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"package.copied-files", Title:"Package files copied on restage", Unit:"files", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"package.copied-bytes", Title:"Package bytes copied on restage", Unit:"bytes", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"package.copy-wall-millis", Title:"Wall time of package copy materialization", Unit:"milliseconds", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"package.stage-wall-millis", Title:"Wall time of package stage", Unit:"milliseconds", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"execution.rejected", Title:"Execution lane admissions rejected", Unit:"tasks", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
 		Row { ID:"execution.panicked-dropped", Title:"Execution tasks panicked or dropped", Unit:"tasks", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
 		Row { ID:"compaction.no-progress", Title:"Compaction attempts with no progress", Unit:"attempts", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
@@ -290,6 +305,42 @@ pub fn Value(Report:&super::Report, ID:&str) -> Option<u64> {
 			Some(Report.Selection.as_ref()?.Outcome_Executed)
 		},
 
+		"selection.impact-total" => {
+			Some(Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Total as u64)
+		},
+
+		"selection.impact-owners" => {
+			Some(Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Owners as u64)
+		},
+
+		"selection.impact-fact-families" => Some(
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Fact_Families as u64,
+		),
+
+		"selection.impact-producers" => Some(
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Producers as u64,
+		),
+
+		"selection.impact-artifacts" => Some(
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Artifacts as u64,
+		),
+
+		"selection.impact-stages" => Some(
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Stages as u64,
+		),
+
+		"selection.impact-shards" => Some(
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Shards as u64,
+		),
+
+		"selection.impact-cross-owner" => Some(
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Cross_Owner as u64,
+		),
+
+		"selection.impact-cross-shard" => Some(
+			Report.Selection.as_ref()?.Selection.Impact.as_ref()?.Cross_Shard as u64,
+		),
+
 		"test.miss-count" => {
 			let Verification = Report.Verification.as_ref()?;
 
@@ -378,7 +429,13 @@ pub fn Value(Report:&super::Report, ID:&str) -> Option<u64> {
 			Stage_Prefix_Misses(Report, "Maintain.Documentation")
 		},
 
-		"reuse.package-misses" => Stage_Prefix_Misses(Report, "Maintain.Package"),
+		"reuse.package-misses" => {
+			match Report.Package.as_ref() {
+				Some(Package) => Some(Package.Copy_Misses + Package.Stage_Misses),
+
+				None => Stage_Prefix_Misses(Report, "Maintain.Package"),
+			}
+		},
 
 		"reuse.gate-misses" => Stage_Prefix_Misses(Report, "Maintain.Gate"),
 
@@ -399,6 +456,18 @@ pub fn Value(Report:&super::Report, ID:&str) -> Option<u64> {
 		"documentation.publish-failures" => {
 			Some(Report.Documentation.as_ref()?.Publish_Failures)
 		},
+
+		"package.copy-misses" => Some(Report.Package.as_ref()?.Copy_Misses),
+
+		"package.stage-misses" => Some(Report.Package.as_ref()?.Stage_Misses),
+
+		"package.copied-files" => Some(Report.Package.as_ref()?.Copied),
+
+		"package.copied-bytes" => Some(Report.Package.as_ref()?.Copied_Bytes),
+
+		"package.copy-wall-millis" => Some(Report.Package.as_ref()?.Copy_Wall_Millis),
+
+		"package.stage-wall-millis" => Some(Report.Package.as_ref()?.Stage_Wall_Millis),
 
 		"execution.rejected" => {
 			let Execution = Report.Execution.as_ref()?;

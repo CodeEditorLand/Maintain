@@ -178,6 +178,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 				Hosted::File::WriteChanged::Fn(&Target, &Text)
 					.map_err(|Each| Enum::IO(std::io::Error::other(Each)))?;
 
+				let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.clone()]);
+
 				Report::Detail::Fn(Word::Write, &[&Path_Text]);
 			},
 
@@ -253,6 +255,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 	}
 
 	Ok(Changed)
+}
+
+/// The current semantic input digest of the generated Element index.
+pub fn Input_Digest(LandRoot:&Path) -> String {
+	let Metadata = crate::Template::Stage::Metadata_Digest(LandRoot);
+
+	Index_Digest(LandRoot, &Metadata)
 }
 
 fn Index_Digest(LandRoot:&Path, Metadata:&str) -> String {

@@ -18,7 +18,7 @@
 //!   in declaration order, the canonical row digest of every logical Rest fact
 //!   key (resolved through `Read::JSON::Digest` to its typed Store family
 //!   table), the existence and content of every Common DTO family source
-//!   resolved from the typed `Derive::DTO::Manifest::Family` owner, and the
+//!   resolved from the typed `DeriveDTO::DTO::Manifest::Family` owner, and the
 //!   serialized `InFlight` overlay, and the `Target/Knowledge.redb#Derived*`
 //!   surface, protocol and MainThreadProtocol row sections. File, tree,
 //!   directory and derived-section rows are classified and hashed through
@@ -43,7 +43,7 @@
 //! - A logical Rest fact key names typed Store rows, never a file; its digest
 //!   is the canonical family table digest read from one
 //!   `Store::Foundation::Family::Snapshot`.
-//! - The typed `Derive::Reverse::Fn` and `Derive::SkyChannel::Rows`
+//! - The typed `DeriveReverse::Reverse::Fn` and `DeriveChannel::SkyChannel::Rows`
 //!   owners' scanned source roots and template are declared conservatively; the
 //!   generated `ReverseRoutes.ts` and `SkyChannels.ts` remain declared evidence
 //!   paths.
@@ -150,27 +150,27 @@ pub const Sky_Source_Directory:&str = "Element/Sky/Source";
 
 /// The compiled SkyChannels.ts template read by the typed SkyChannel owner.
 pub const SkyChannel_Template_Path:&str =
-	"Element/Maintain/Codegen/Source/Sync/SkyChannels.ts";
+	"Element/Maintain/CodegenSync/Source/Sync/SkyChannels.ts";
 
 /// Typed DTO mapped-site manifest.
 pub const DTO_Mapped_Path:&str =
-	"Element/Maintain/Derive/Source/DTO/Manifest/Mapped.rs";
+	"Element/Maintain/DeriveDTO/Source/DTO/Manifest/Mapped.rs";
 
 /// Typed DTO pending-site manifest.
 pub const DTO_Pending_Path:&str =
-	"Element/Maintain/Derive/Source/DTO/Manifest/Pending.rs";
+	"Element/Maintain/DeriveDTO/Source/DTO/Manifest/Pending.rs";
 
 /// Typed DTO allow-site manifest.
 pub const DTO_Allow_Path:&str =
-	"Element/Maintain/Derive/Source/DTO/Manifest/Allow.rs";
+	"Element/Maintain/DeriveDTO/Source/DTO/Manifest/Allow.rs";
 
 /// Typed DTO output declaration manifest.
 pub const DTO_Outputs_Path:&str =
-	"Element/Maintain/Derive/Source/DTO/Manifest/Outputs.rs";
+	"Element/Maintain/DeriveDTO/Source/DTO/Manifest/Outputs.rs";
 
 /// Typed DTO family-manifest schema declaration.
 pub const DTO_Family_Manifest_Path:&str =
-	"Element/Maintain/Derive/Source/DTO/Manifest/Family_Manifest.rs";
+	"Element/Maintain/DeriveDTO/Source/DTO/Manifest/Family_Manifest.rs";
 
 /// Every declared input of the implementation-state derivation, in
 /// declaration order. The first entries are the ledger's `Sources` section in
@@ -784,7 +784,7 @@ pub fn Input_Digest(
 	// The Common DTO family source files are owned by the typed DTO family
 	// manifest; resolve each family's declared source through that owner and
 	// digest its existence and content instead of repeating the family list.
-	for Family in ::Derive::DTO::Manifest::Family::Const {
+	for Family in ::DeriveDTO::DTO::Manifest::Family::Const {
 		let Row =
 			::Generator::Provenance::Digest::Input(LandRoot, Family.Source);
 
@@ -827,8 +827,7 @@ pub fn Identity(
 
 use std::path::Path;
 
-use ::Derive::{
-	Implementation::Path::{
+use ::DeriveImplementation::{Implementation::Path::{
 		Cocoon::{
 			CocoonRoute::Const as CocoonRoute,
 			Relay::Const as Relay,
@@ -871,12 +870,11 @@ use ::Derive::{
 			WindRoute::Const as WindRoute,
 			WindSkyEvent::Const as WindSkyEvent,
 		},
-	},
-	Transport::{
+	}};
+use ::DeriveTransport::{Transport::{
 		Extract::Path::ChannelServer::Const as ChannelServer,
 		Path::MainThreadProtocolPath::Const as MainThreadProtocol,
-	},
-};
+	}};
 
 use crate::{
 	Read::{

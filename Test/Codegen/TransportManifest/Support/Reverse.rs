@@ -1,9 +1,9 @@
 //! # Test::Codegen::TransportManifest::Support::Reverse: The 688 reverse rows.
 
 /// The 688 reverse rows.
-pub(crate) fn Fn() -> Vec<Derive::Reverse::Project::Route::Struct::Struct> {
+pub(crate) fn Fn() -> Vec<DeriveReverse::Reverse::Project::Route::Struct::Struct> {
 	Extract::Entry::Reverse::Fn(&crate::Support::Root::Fn())
 		.expect("reverse rows")
 }
 
-use Derive::Transport::Extract;
+use DeriveTransport::Transport::Extract;

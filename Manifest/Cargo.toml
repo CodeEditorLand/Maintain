@@ -1,0 +1,35 @@
+# Manifest - The manifest reader leaf crate: Cargo, lock and npm manifest scanning, bare text and dependency/version parsing.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Manifest - The manifest reader leaf crate: Cargo, lock and npm manifest scanning, bare text and dependency/version parsing."
+edition.workspace = true
+license.workspace = true
+name = "Manifest"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Manifest"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Release = { workspace = true }
+Tabular = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+clap = { workspace = true }
+serde_json = { workspace = true }

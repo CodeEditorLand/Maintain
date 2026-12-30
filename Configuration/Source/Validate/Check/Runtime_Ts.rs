@@ -385,42 +385,102 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Max_Bytes:None,
 	};
 
-	for File in Walk(&Runtime_Source, &Walk_Options) {
-		let Relative = Relative_To(&Root, &File);
+	let Runtime_Candidates = Walk(&Runtime_Source, &Walk_Options);
 
-		let Ok(Text) = Read_Text(&File) else {
+	// Each runtime Rust source file is parsed independently; scan concurrently
+	// on the shared Maintain pool and fold in walk order below so findings and
+	// parse warnings keep the exact sequential order.
+	let Runtime_Scans:Vec<
+		Option<Result<Vec<(String, String, bool, bool, String, usize)>, String>>,
+	> = ::Runtime::Pool::Ordered::Fn::Fn(&Runtime_Candidates, |File| {
+		let Relative = Relative_To(&Root, File);
+
+		let Scan = match Read_Text(File) {
+			Ok(Text) => Some(match Parse::Extract_Runtime_Rust_Hits(&Text) {
+				Ok(Hits) => Ok(Hits
+					.into_iter()
+					.map(|Hit| {
+						let Is_Debug_Host = Relative
+							.contains("/Binary/Host/Debug/")
+							|| Relative.contains("/Binary/Host/DebugREPL/");
+
+						let Is_Wrapper =
+							Relative.ends_with("/Library/Script.rs");
+
+						(
+							Hit.ID,
+							Relative.clone(),
+							Is_Debug_Host,
+							Is_Wrapper,
+							Relative.clone(),
+							Hit.Line,
+						)
+					})
+					.collect()),
+
+				Err(Error) => Err(format!("{Relative}: {Error}")),
+			}),
+
+			Err(_) => None,
+		};
+
+		Ok::<_, ::Generator::Runtime::Error::Enum>(Scan)
+	})
+	.unwrap_or_else(|_| {
+		Runtime_Candidates
+			.iter()
+			.map(|File| {
+				let Relative = Relative_To(&Root, File);
+
+				match Read_Text(File) {
+					Ok(Text) => {
+						Some(match Parse::Extract_Runtime_Rust_Hits(&Text) {
+							Ok(Hits) => Ok(Hits
+								.into_iter()
+								.map(|Hit| {
+									let Is_Debug_Host = Relative
+										.contains("/Binary/Host/Debug/")
+										|| Relative.contains("/Binary/Host/DebugREPL/");
+
+									let Is_Wrapper = Relative
+										.ends_with("/Library/Script.rs");
+
+									(
+										Hit.ID,
+										Relative.clone(),
+										Is_Debug_Host,
+										Is_Wrapper,
+										Relative.clone(),
+										Hit.Line,
+									)
+								})
+								.collect()),
+
+							Err(Error) => {
+								Err(format!("{Relative}: {Error}"))
+							},
+						})
+					},
+
+					Err(_) => None,
+				}
+			})
+			.collect()
+	});
+
+	for Scan in Runtime_Scans {
+		let Some(Outcome) = Scan else {
 			continue;
 		};
 
-		match Parse::Extract_Runtime_Rust_Hits(&Text) {
-			Ok(Hits) => {
-				for Hit in Hits {
-					let Is_Debug_Host = Relative
-						.contains("/Binary/Host/Debug/")
-						|| Relative.contains("/Binary/Host/DebugREPL/");
-
-					let Is_Wrapper = Relative.ends_with("/Library/Script.rs");
-
-					Runtime_Findings.push((
-						Hit.ID,
-						Relative.clone(),
-						Is_Debug_Host,
-						Is_Wrapper,
-						Relative.clone(),
-						Hit.Line,
-					));
-				}
-			},
+		match Outcome {
+			Ok(Hits) => Runtime_Findings.extend(Hits),
 
 			Err(Error) => {
-				Report.Warn(
-					"runtime source parse skipped",
-					&format!("{Relative}: {Error}"),
-				)
+				Report.Warn("runtime source parse skipped", &Error)
 			},
 		}
 	}
-
 	if Runtime_Findings.is_empty() {
 		Report.Pass(
 			"Mountain runtime source has no TypeScript parse/bind/transpile call sites",
@@ -485,6 +545,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Max_Bytes:None,
 	};
 
+	let mut Client_Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Root_Relative in Client_Roots {
 		let Directory = Root.join(Root_Relative);
 
@@ -493,43 +555,111 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 
 		for File in Walk(&Directory, &Client_Walk_Options) {
-			let Relative = Relative_To(&Root, &File);
-
-			let Ok(Text) = Read_Text(&File) else {
-				continue;
-			};
-
-			let (Parse_Text, Parse_Path) = match Is_Astro(&File) {
-				true => {
-					(Parse::Astro_Masked(&Text), String::from("AstroFile.ts"))
-				},
-
-				false => (Text.clone(), Relative.clone()),
-			};
-
-			Client_Files += 1;
-
-			match Parse::Extract_Runtime_Ts_Hits(&Parse_Text, &Parse_Path) {
-				Ok(Hits) => {
-					for Hit in Hits {
-						Client_Violations.push(format!(
-							"{Relative}:{} {}",
-							Line_At(&Parse_Text, Hit.Index),
-							Hit.ID
-						));
-					}
-				},
-
-				Err(Error) => {
-					Report.Warn(
-						"client file parse skipped",
-						&format!("{Relative}: {Error}"),
-					)
-				},
-			}
+			Client_Candidates.push((Relative_To(&Root, &File), File));
 		}
 	}
 
+	// Each client module is parsed independently; scan concurrently on the
+	// shared Maintain pool and fold in walk order below so violation rows,
+	// parsed counts and parse warnings keep the exact sequential order.
+	let Client_Scans:Vec<Option<(Vec<String>, Option<String>)>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Client_Candidates, |(Relative, File)| {
+			let Scan = match Read_Text(File) {
+				Ok(Text) => {
+					let (Parse_Text, Parse_Path) = match Is_Astro(File) {
+						true => {
+							(Parse::Astro_Masked(&Text), String::from("AstroFile.ts"))
+						},
+
+						false => (Text.clone(), Relative.clone()),
+					};
+
+					Some(
+						match Parse::Extract_Runtime_Ts_Hits(&Parse_Text, &Parse_Path)
+						{
+							Ok(Hits) => (
+								Hits.into_iter()
+									.map(|Hit| {
+										format!(
+											"{Relative}:{} {}",
+											Line_At(&Parse_Text, Hit.Index),
+											Hit.ID
+										)
+									})
+									.collect(),
+								None,
+							),
+
+							Err(Error) => {
+								(Vec::new(), Some(format!("{Relative}: {Error}")))
+							},
+						},
+					)
+				},
+
+				Err(_) => None,
+			};
+
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan)
+		})
+		.unwrap_or_else(|_| {
+			Client_Candidates
+				.iter()
+				.map(|(Relative, File)| match Read_Text(File) {
+					Ok(Text) => {
+						let (Parse_Text, Parse_Path) = match Is_Astro(File) {
+							true => (
+								Parse::Astro_Masked(&Text),
+								String::from("AstroFile.ts"),
+							),
+
+							false => (Text.clone(), Relative.clone()),
+						};
+
+						Some(
+							match Parse::Extract_Runtime_Ts_Hits(
+								&Parse_Text,
+								&Parse_Path,
+							) {
+								Ok(Hits) => (
+									Hits.into_iter()
+										.map(|Hit| {
+											format!(
+												"{Relative}:{} {}",
+												Line_At(&Parse_Text, Hit.Index),
+												Hit.ID
+											)
+										})
+										.collect(),
+									None,
+								),
+
+								Err(Error) => (
+									Vec::new(),
+									Some(format!("{Relative}: {Error}")),
+								),
+							},
+						)
+					},
+
+					Err(_) => None,
+				})
+				.collect()
+		});
+
+	for Scan in Client_Scans {
+		let Some((Violations, Warning)) = Scan else {
+			continue;
+		};
+
+		Client_Files += 1;
+
+		Client_Violations.extend(Violations);
+
+		if let Some(Detail) = Warning {
+			Report.Warn("client file parse skipped", &Detail);
+		}
+	}
 	Report.Check(
 		"client runtime modules were scanned for TypeScript parsing APIs",
 		Client_Files > 0,

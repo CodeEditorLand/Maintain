@@ -6,7 +6,7 @@
 //!   `PublishCrossVerifiesAllTrees`, `PublishGcPrunesStaleManifests`,
 //!   `PublishHostMapsAggregateAndElements`,
 //!   `PublishManifestVerifiesLayoutHeadersAndHashes`,
-//!   `PublishRepairFixesExtraFilesAndTamper`.
+//!   `PublishRepairFixesExtraFilesAndTamper`, `PublishRepairSharedMetadata`.
 //!
 //! ## Limits
 //!
@@ -29,3 +29,6 @@ pub mod PublishManifestVerifiesLayoutHeadersAndHashes;
 
 #[path = "Publish/PublishRepairFixesExtraFilesAndTamper.rs"]
 pub mod PublishRepairFixesExtraFilesAndTamper;
+
+#[path = "Publish/PublishRepairSharedMetadata.rs"]
+pub mod PublishRepairSharedMetadata;

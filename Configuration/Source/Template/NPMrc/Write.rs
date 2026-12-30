@@ -81,6 +81,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		}
 
 		M!((Hosted::File::WriteChanged::Fn(Target, &Text)) |> Context(Target.display()))?;
+
+		let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Target.to_path_buf()]);
 	}
 
 	if !DryRun {

@@ -358,7 +358,7 @@ pub fn Overlaps() -> &'static [&'static str] { &[] }
 pub fn Splice_Allow() -> &'static [&'static str] {
 	&[
 		// Reverse: `format!` in the policy-read refusal message only.
-		"Element/Maintain/Codegen/Source/Generator/Reverse/Fn.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/Reverse/Fn.rs",
 		// EffectClaims: refusal text plus the compact generated Rust table
 		// (static header/tail fragments and row literals) rendered from the
 		// typed EffectClaim store rows.
@@ -373,47 +373,47 @@ pub fn Splice_Allow() -> &'static [&'static str] {
 		"Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
 		// DTO: `format!` in the derivation refusal messages only; declarations
 		// are rendered by the typed DTO renderers.
-		"Element/Maintain/Codegen/Source/Generator/DTO/Fn.rs",
+		"Element/Maintain/CodegenContract/Source/Generator/DTO/Fn.rs",
 		// MainThreadProtocol: validation and refusal text, derived-row and
 		// canonical digest rendering, and `.find(` data lookups.
-		"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol.rs",
 		// Protocol: `format!` in the fact, policy and derived-store refusal
 		// messages only.
-		"Element/Maintain/Codegen/Source/Generator/Protocol/Fn.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/Protocol/Fn.rs",
 		// Surface: `format!` in the fact, policy and derived-store refusal
 		// messages only.
-		"Element/Maintain/Codegen/Source/Generator/Surface/Fn.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Fn.rs",
 		// LanguageFeatureSurface: `format!` in the fact, source and derived
 		// refusal messages only.
-		"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Fn.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/LanguageFeatureSurface/Fn.rs",
 		// Endpoint: refusal text, rendered endpoint rows and addresses, static
 		// generated TypeScript template fragments, and `.find(` in the
 		// generated TypeScript lookup.
-		"Element/Maintain/Codegen/Source/Generator/Endpoint.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/Endpoint.rs",
 		// SkyBridgeAdapters: refusal text, generated TypeScript row and module
 		// rendering, static template fragments, `.replace(` inside the
 		// generated TypeScript text, and `.find(` data lookups.
-		"Element/Maintain/Codegen/Source/Generator/SkyBridgeAdapters.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/SkyBridgeAdapters.rs",
 		// EnvironmentRegistry: `format!` builds the per-owner output path
 		// only; the bytes are rendered by Hosted::Environment::Render.
-		"Element/Maintain/Codegen/Source/Generator/EnvironmentRegistry.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/EnvironmentRegistry.rs",
 		// URISchemeRegistry: refusal text, rendered scheme rows, static
 		// generated TypeScript template fragments, and `.find(` inside the
 		// generated TypeScript lookup.
-		"Element/Maintain/Codegen/Source/Generator/URISchemeRegistry.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/URISchemeRegistry.rs",
 		// TerminalRegistry: refusal text, rendered terminal rows, static
 		// generated TypeScript template fragments, `.find(` inside the
 		// generated TypeScript lookup, and `.find(` row lookups.
-		"Element/Maintain/Codegen/Source/Generator/TerminalRegistry.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/TerminalRegistry.rs",
 		// ValueConverters: refusal text, rendered Rust and TypeScript
 		// converter expressions, static template fragments, the helper-export
 		// rewrite, and `.find(` DTO lookups.
-		"Element/Maintain/Codegen/Source/Generator/ValueConverters.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/ValueConverters.rs",
 		// ObjectOwnership: `format!` in the table and runtime-registry refusal
 		// messages only.
-		"Element/Maintain/Codegen/Source/Generator/ObjectOwnership.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/ObjectOwnership.rs",
 		// PathLayout: `format!` in the table-validation refusal message only.
-		"Element/Maintain/Codegen/Source/Generator/PathLayout.rs",
+		"Element/Maintain/CodegenGenerator/Source/Generator/PathLayout.rs",
 	]
 }
 
@@ -427,7 +427,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Product",
 
-			Source:"Element/Maintain/Codegen/Source/Product.rs",
+			Source:"Element/Maintain/CodegenProduct/Source/Product.rs",
 
 			Version:"1.0.0",
 
@@ -486,7 +486,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Identity",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/Identity/Fn.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/Identity/Fn.rs",
 
 			Version:"1.0.0",
 
@@ -506,7 +506,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Element/Sky/Public/product.json",
-				"Element/Maintain/Codegen/Source/ProductIdentity.ts",
+				"Element/Maintain/CodegenProduct/Source/ProductIdentity.ts",
 				"Element/Common/Configuration/Source/Runtime/Environment/Keys/Caller.rs",
 				".env.Land",
 				".env.Land.Production",
@@ -566,7 +566,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Sync",
 
-			Source:"Element/Maintain/Codegen/Source/Sync.rs",
+			Source:"Element/Maintain/CodegenSync/Source/Sync.rs",
 
 			Version:"1.0.0",
 
@@ -595,11 +595,11 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Mountain/Configuration/Source",
 				"Element/Sky/Source",
 				"Element/Vine/Configuration/Source",
-				"Element/Maintain/Codegen/Source/Sync/SkyChannels.ts",
-				"Element/Maintain/Codegen/Source/Sync/ChannelEvent.ts",
-				"Element/Maintain/Codegen/Source/Sync/ChannelRouteMap.ts",
-				"Element/Maintain/Codegen/Source/Sync/ChannelStubMap.ts",
-				"Element/Maintain/Codegen/Source/Sync/Defines.ts",
+				"Element/Maintain/CodegenSync/Source/Sync/SkyChannels.ts",
+				"Element/Maintain/CodegenSync/Source/Sync/ChannelEvent.ts",
+				"Element/Maintain/DeriveChannel/Source/Sync/ChannelRouteMap.ts",
+				"Element/Maintain/CodegenSync/Source/Sync/ChannelStubMap.ts",
+				"Element/Maintain/CodegenSync/Source/Sync/Defines.ts",
 			],
 
 			Outputs:&[
@@ -631,7 +631,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain",
 
-			Source:"Element/Maintain/Codegen/Source/Engine/Contract.rs",
+			Source:"Element/Maintain/CodegenEngine/Source/Engine/Contract.rs",
 
 			Version:"1.0.0",
 
@@ -674,7 +674,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Tier",
 
-			Source:"Element/Maintain/Codegen/Source/Output/Tier.rs",
+			Source:"Element/Maintain/CodegenOutput/Source/Output/Tier.rs",
 
 			Version:"1.0.0",
 
@@ -693,7 +693,7 @@ pub fn Generators() -> &'static [Generator] {
 			Model:"Codegen::Output::Tier::Capability rows (name, allowed values, default)",
 
 			Inputs:&[
-				"Element/Maintain/Codegen/Source/Tier.ts",
+				"Element/Maintain/CodegenOutput/Source/Tier.ts",
 				"Element/Maintain/FeatureCore/Source/Registry.rs",
 			],
 
@@ -714,7 +714,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen DirectoryFence",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/DirectoryFence/Fn.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/DirectoryFence/Fn.rs",
 
 			Version:"1.0.0",
 
@@ -760,7 +760,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Reverse",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/Reverse/Fn.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/Reverse/Fn.rs",
 
 			Version:"1.0.0",
 
@@ -776,7 +776,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Derive::Reverse::Project::Derived rows: the route rows plus the ExtHost protocol projection selected from the Rest Store::Contract::Proxy and Store::Contract::Schema rows",
+			Model:"DeriveReverse::Reverse::Project::Derived rows: the route rows plus the ExtHost protocol projection selected from the Rest Store::Contract::Proxy and Store::Contract::Schema rows",
 
 			Inputs:&[
 				"Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts (authored sections)",
@@ -807,7 +807,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Services",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/Services/Run.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/Services/Run.rs",
 
 			Version:"1.0.0",
 
@@ -823,10 +823,10 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"typed Maintain::Codegen::Generator::Services::Record::Manifest table plus Rest service and schema facts",
+			Model:"typed Maintain::CodegenGenerator::Generator::Services::Record::Manifest table plus Rest service and schema facts",
 
 			Inputs:&[
-				"Element/Maintain/Codegen/Source/Generator/Services/Record/Manifest.rs",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Services/Record/Manifest.rs",
 				"Target/Knowledge.redb#Contract.Service",
 				"Target/Knowledge.redb#Contract.Schema",
 			],
@@ -853,7 +853,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Transport",
 
-			Source:"Element/Maintain/Codegen/Source/Output/Transport.rs",
+			Source:"Element/Maintain/CodegenOutput/Source/Output/Transport.rs",
 
 			Version:"1.0.0",
 
@@ -869,7 +869,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Common::Transport::Manifest::Entry rows derived by Derive::Transport from the Rest facts, Common IPC/SkyEvent registries, the derived ExtHostRPC protocol rows (Target/Knowledge.redb#DerivedProtocol), the derived MainThreadProtocol rows (Target/Knowledge.redb#DerivedMainThreadProtocol), the Common Domain Route tables, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
+			Model:"Common::Transport::Manifest::Entry rows derived by DeriveTransport::Transport from the Rest facts, Common IPC/SkyEvent registries, the derived ExtHostRPC protocol rows (Target/Knowledge.redb#DerivedProtocol), the derived MainThreadProtocol rows (Target/Knowledge.redb#DerivedMainThreadProtocol), the Common Domain Route tables, Maintain ReverseRoutes, HandlerRegistry, EffectClaims and ChannelServer CHANNELS",
 
 			Inputs:&[
 				"Target/Knowledge.redb#Contract.Channel",
@@ -1656,7 +1656,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Vine/Configuration/Source/Route/Table/Routes.rs",
 				"Element/Sky/Source/Function/Generated/SkyChannels.ts",
 				"Element/Sky/Source",
-				"Element/Maintain/Codegen/Source/Sync/SkyChannels.ts",
+				"Element/Maintain/CodegenSync/Source/Sync/SkyChannels.ts",
 				"Element/Mountain/Configuration/Source",
 				"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
 				"Element/Mountain/Configuration/Source/IPC/ChannelServer/Registry/Channels.rs",
@@ -1676,7 +1676,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Workbench/IPC/SkyEvent.rs",
 				"Substrate/Store/Source/Foundation/Vocabulary.rs",
 				"Element/Maintain/GeneratorRegistry/Source/Library.rs",
-				"Element/Maintain/Derive/Source/DTO/Manifest",
+				"Element/Maintain/DeriveDTO/Source/DTO/Manifest",
 				"Element/Vine/Configuration/Source",
 			],
 
@@ -1697,7 +1697,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen DTO",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/DTO/Fn.rs",
+			Source:"Element/Maintain/CodegenContract/Source/Generator/DTO/Fn.rs",
 
 			Version:"1.0.0",
 
@@ -1713,11 +1713,11 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Migrated",
 
-			Model:"Derive::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over the typed Derive::DTO::Manifest tables (Family, Mapped, Pending, Allow), folded with Contract::{Derive,Render} (typed schema in Contract/Facts.rs) for the cross-language contract codecs emitted as compact positional field rows over the shared CodecRuntime helpers",
+			Model:"DeriveDTO::DTO::Project projected to Syntactic::TypeScript::Model::{Type_Decl,Import_Decl} and quote! aliases over the typed DeriveDTO::DTO::Manifest tables (Family, Mapped, Pending, Allow), folded with Contract::{Derive,Render} (typed schema in Contract/Facts.rs) for the cross-language contract codecs emitted as compact positional field rows over the shared CodecRuntime helpers",
 
 			Inputs:&[
-				"Element/Maintain/Derive/Source/DTO/Manifest.rs",
-				"Element/Maintain/Derive/Source/DTO/Manifest",
+				"Element/Maintain/DeriveDTO/Source/DTO/Manifest.rs",
+				"Element/Maintain/DeriveDTO/Source/DTO/Manifest",
 				"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
 				"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
 				"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
@@ -1767,8 +1767,8 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Services/Surface/Window/DTO",
 				"Element/Common/Configuration/Source/Services/Project/Workspace/DTO",
 				"Element/Common/Configuration/Source/Runtime/Environment/Values/DTO/TelemetryConfiguration.rs",
-				"Element/Maintain/Codegen/Source/Contract.rs",
-				"Element/Maintain/Codegen/Source/Contract",
+				"Element/Maintain/CodegenContract/Source/Contract.rs",
+				"Element/Maintain/CodegenContract/Source/Contract",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/platform/accessibility/common/accessibility.ts",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/shared/tasks.ts",
@@ -1823,7 +1823,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen MainThreadProtocol",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol.rs",
 
 			Version:"1.0.0",
 
@@ -1843,7 +1843,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-				"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol/Policy.rs",
+				"Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol/Policy.rs",
 				"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/browser/mainThread*.ts",
 			],
 
@@ -1867,7 +1867,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Protocol",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/Protocol/Fn.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/Protocol/Fn.rs",
 
 			Version:"1.0.0",
 
@@ -1887,11 +1887,11 @@ pub fn Generators() -> &'static [Generator] {
 
 			Inputs:&[
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
-				"Element/Maintain/Codegen/Source/Generator/Protocol/Policy.rs",
-				"Element/Maintain/Codegen/Source/Generator/Protocol/Rpc.md",
-				"Element/Maintain/Codegen/Source/Generator/Protocol/Vine.md",
-				"Element/Maintain/Codegen/Source/Generator/Protocol/VineModule.md",
-				"Element/Maintain/Codegen/Source/Generator/Protocol/VineProto.md",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Protocol/Policy.rs",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Protocol/Rpc.md",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Protocol/Vine.md",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Protocol/VineModule.md",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Protocol/VineProto.md",
 			],
 
 			Outputs:&[
@@ -1917,7 +1917,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Surface",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/Surface/Fn.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Fn.rs",
 
 			Version:"1.0.0",
 
@@ -1939,11 +1939,11 @@ pub fn Generators() -> &'static [Generator] {
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Target/Knowledge.redb#Upstream.VSCodeSchema",
 				"Target/Knowledge.redb#Upstream.VSCodeDTSSurface",
-				"Element/Maintain/Codegen/Source/Generator/Surface/Policy.rs",
-				"Element/Maintain/Codegen/Source/Generator/Surface/Surfaces.md",
-				"Element/Maintain/Codegen/Source/Generator/Surface/Contract.md",
-				"Element/Maintain/Codegen/Source/Generator/Surface/Module.md",
-				"Element/Maintain/Codegen/Source/Generator/Surface/OverrideSurfaces.md",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Policy.rs",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Surfaces.md",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Contract.md",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Module.md",
+				"Element/Maintain/CodegenGenerator/Source/Generator/Surface/OverrideSurfaces.md",
 			],
 
 			Outputs:&[
@@ -1969,7 +1969,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen LanguageFeatureSurface",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Fn.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/LanguageFeatureSurface/Fn.rs",
 
 			Version:"1.0.0",
 
@@ -1991,8 +1991,8 @@ pub fn Generators() -> &'static [Generator] {
 				"Target/Knowledge.redb#Upstream.VSCodeSchema",
 				"Target/Knowledge.redb#Upstream.VSCodeProtocol",
 				"Element/Common/Configuration/Source/Workbench/LanguageFeature/Contract/DTO/ProviderType.rs",
-				"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/Policy.rs",
-				"Element/Maintain/Codegen/Source/Generator/LanguageFeatureSurface/LanguageFeatureSurface.md",
+				"Element/Maintain/CodegenGenerator/Source/Generator/LanguageFeatureSurface/Policy.rs",
+				"Element/Maintain/CodegenGenerator/Source/Generator/LanguageFeatureSurface/LanguageFeatureSurface.md",
 			],
 
 			Outputs:&[
@@ -2014,7 +2014,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen Endpoint",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/Endpoint.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/Endpoint.rs",
 
 			Version:"1.0.0",
 
@@ -2059,7 +2059,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen SkyBridgeAdapters",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/SkyBridgeAdapters.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/SkyBridgeAdapters.rs",
 
 			Version:"1.0.0",
 
@@ -2119,7 +2119,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen DiagnosticRegistry",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/DiagnosticRegistry.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/DiagnosticRegistry.rs",
 
 			Version:"1.0.0",
 
@@ -2163,7 +2163,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen EnvironmentRegistry",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/EnvironmentRegistry.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/EnvironmentRegistry.rs",
 
 			Version:"1.0.0",
 
@@ -2224,7 +2224,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen URISchemeRegistry",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/URISchemeRegistry.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/URISchemeRegistry.rs",
 
 			Version:"1.0.0",
 
@@ -2269,7 +2269,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen TerminalRegistry",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/TerminalRegistry.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/TerminalRegistry.rs",
 
 			Version:"1.0.0",
 
@@ -2320,7 +2320,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen ValueConverters",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/ValueConverters.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/ValueConverters.rs",
 
 			Version:"1.0.0",
 
@@ -2345,8 +2345,8 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Value/Converter/Transform.rs",
 				"Element/Common/Configuration/Source/Value/Converter/Kind.rs",
 				"Element/Common/Configuration/Source/Value/Converter/Validate.rs",
-				"Element/Maintain/Derive/Source/DTO/Manifest/Family.rs",
-				"Element/Maintain/Derive/Source/DTO/Manifest",
+				"Element/Maintain/DeriveDTO/Source/DTO/Manifest/Family.rs",
+				"Element/Maintain/DeriveDTO/Source/DTO/Manifest",
 				"Element/Common/Configuration/Source/Contract/Authentication/DTO.rs",
 				"Element/Common/Configuration/Source/Contract/Chat/DTO.rs",
 				"Element/Common/Configuration/Source/Contract/Comments/DTO.rs",
@@ -2438,7 +2438,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen ObjectOwnership",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/ObjectOwnership.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/ObjectOwnership.rs",
 
 			Version:"1.0.0",
 
@@ -2505,7 +2505,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen PathLayout",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/PathLayout.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/PathLayout.rs",
 
 			Version:"1.0.0",
 
@@ -2544,7 +2544,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Producer:"Maintain Codegen EnvironmentDescriptor",
 
-			Source:"Element/Maintain/Codegen/Source/Generator/EnvironmentDescriptor.rs",
+			Source:"Element/Maintain/CodegenGenerator/Source/Generator/EnvironmentDescriptor.rs",
 
 			Version:"1.0.0",
 
@@ -2615,7 +2615,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Producer:"Maintain FactKeys",
 
-				Source:"Element/Maintain/Derive/Source/FactKeys/Compute.rs",
+				Source:"Element/Maintain/DeriveFactKeys/Source/FactKeys/Compute.rs",
 
 				Version:"1.0.0",
 
@@ -3007,8 +3007,8 @@ pub fn Derivations() -> &'static [Derivation] {
 					".config/land/generated/Profile_Descriptors.rs",
 					".config/land/generated/profiles",
 					"Element/Mountain/Cargo.toml",
-					"Element/Maintain/Codegen/Source/Output/Tier/CargoFeatures.rs",
-					"Element/Maintain/Codegen/Source/Output/Tier/Table/Capabilities.rs",
+					"Element/Maintain/CodegenOutput/Source/Output/Tier/CargoFeatures.rs",
+					"Element/Maintain/CodegenOutput/Source/Output/Tier/Table/Capabilities.rs",
 					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 				],
 
@@ -3680,7 +3680,7 @@ pub fn Derivations() -> &'static [Derivation] {
 				Certificate:"",
 
 				Inputs:&[
-					"Element/Maintain/Codegen/Source/Generator/Services/Record/Manifest.rs",
+					"Element/Maintain/CodegenGenerator/Source/Generator/Services/Record/Manifest.rs",
 					"Target/Knowledge.redb#DerivedMainThreadProtocol",
 					"Element/Sky/Source/Function/Sky/Bridge",
 					"Element/Sky/Source/Function/Sky/Bridge/Function/InstallSkyBridge.ts",
@@ -3756,7 +3756,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 			Version:"workspace-topology/1",
 
-			Description:"Typed workspace topology: npm packages, internal exports/dependencies, tsconfig paths, source aliases, Cargo members/dependencies/crate edges and ownership inputs",
+			Description:"Typed workspace topology audit and owned manifest projection: npm packages, internal exports/dependencies, tsconfig paths, source aliases, Cargo members/dependencies and crate edges",
 
 			Verb:"WorkspaceTopology",
 
@@ -3805,16 +3805,13 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Substrate/*/Cargo.toml",
 				],
 
-				Outputs:&[
-					"Element/Maintain/Configuration/Generated/WorkspaceTopology/WorkspaceTopology.rs",
-					"Element/Common/TypeScript/Generated/WorkspaceTopology/WorkspaceTopology.ts",
-				],
+				Outputs:&[],
 
 				Regen:"cargo run -q -p Maintain -- WorkspaceTopology",
 
-				Policy:"CheckedIn",
+				Policy:"DirectiveOnly",
 
-				Certificate_Policy:"GateOnly",
+				Certificate_Policy:"DirectiveOnly",
 
 				Gate:"WorkspaceTopologyCheck",
 			},

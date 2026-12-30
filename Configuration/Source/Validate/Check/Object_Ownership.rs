@@ -59,7 +59,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Cause) => Out.Error("contract-table", &Cause),
 	}
 
-	match ::Codegen::Generator::ObjectOwnership::Verify_Runtime_Registries(
+	match ::CodegenGenerator::Generator::ObjectOwnership::Verify_Runtime_Registries(
 		&Root, Rows,
 	) {
 		Ok(()) => {

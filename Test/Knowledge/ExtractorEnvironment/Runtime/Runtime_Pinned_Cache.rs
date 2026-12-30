@@ -74,16 +74,8 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use Derive::{
-	Channel::Extract as ChannelExtract,
-	Command::Extract as CommandExtract,
-	Define::Extract as DefineExtract,
-	Diff::Extract as DiffExtract,
-	Discard::Extract as DiscardExtract,
-	Handler::Extract as HandlerExtract,
-	Registration::Extract as RegistrationExtract,
-	Runtime::{Extract as RuntimeExtract, Resolve},
-	SkyChannel::Extract as SkyChannelExtract,
-	Stub::Extract as StubExtract,
-	Track::{Extract as TrackExtract, Project::Predicate},
-};
+use ::DeriveChannel::{Channel::Extract as ChannelExtract, Handler::Extract as HandlerExtract, SkyChannel::Extract as SkyChannelExtract, Stub::Extract as StubExtract};
+use ::Derive::{Command::Extract as CommandExtract, Define::Extract as DefineExtract, Diff::Extract as DiffExtract, Registration::Extract as RegistrationExtract};
+use ::DeriveDiscard::{Discard::Extract as DiscardExtract};
+use ::DeriveRuntime::{Runtime::{Extract as RuntimeExtract, Resolve}};
+use ::DeriveTrack::{Track::{Extract as TrackExtract, Project::Predicate}};

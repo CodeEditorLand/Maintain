@@ -71,6 +71,9 @@ pub struct Row {
 	pub Publish_Repairs:u64,
 	pub Publish_Verified:u64,
 	pub Publish_Failures:u64,
+	pub Documentation_Gc_Runs:u64,
+	pub Documentation_Gc_Pruned:u64,
+	pub Publish_Gc_Pruned:u64,
 	pub Reused_Pages:u64,
 	pub Rendered_Pages:u64,
 	pub Reused_Cards:u64,
@@ -90,15 +93,7 @@ impl Row {
 
 	/// Merge one why-rebuilt histogram into this row.
 	pub fn Merge_Why(&mut self, Why:&[super::Why_Row]) {
-		for Each in Why {
-			match self.Why.iter_mut().find(|Row| Row.Reason == Each.Reason) {
-				Some(Row) => Row.Count += Each.Count,
-
-				None => self.Why.push(Each.clone()),
-			}
-		}
-
-		self.Why.sort_by(|Left, Right| Left.Reason.cmp(&Right.Reason));
+		super::Merge_Why(&mut self.Why, Why);
 	}
 }
 

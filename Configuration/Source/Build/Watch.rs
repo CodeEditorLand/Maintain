@@ -27,20 +27,26 @@
 //!     ordered through `Build::Pipeline::Order_Stages`; each stage carries its
 //!     semantic `Checkpoint_Key()` (the shared stage identity, never a second
 //!     cache); an unmapped changed file (`Full_Fallback`) selects every
-//!     semantic stage through `Order_Stages(Stage::All())`;
+//!     semantic stage through `Order_Stages(Stage::All())` and, like a
+//!     `Validate::Select::Mode::Full` / `Full_Fallback` selection, sets
+//!     `Plan::Bypasses_Cache()` so a full cycle never resumes a checkpoint;
 //!   - `Test::Impact::Build` selects the affected Rust, vitest and TypeScript
 //!     suites and negative controls from the same changed-file list;
 //!   - an empty batch is unchanged: no stage, shard, validator, gate or suite.
 //! - `Run(Root, &Plan, DryRun)` / `Run_With(Root, &Plan, DryRun, Stage_Run,
 //!   Verification_Run, Test_Run)`: executes only the affected work:
 //!   - writing stage work runs only for the planned stages, in DAG order,
-//!     through `Build::Pipeline::Run_Stages` (checkpoint/resume over the shared
-//!     verification ledger) while the single-builder lock
-//!     `Build::Transaction::Lock::Fn` is held; a busy lock refuses the cycle
-//!     before any stage, check or suite runs;
+//!     through `Build::Pipeline::Run_Stages` with checkpoint/resume over the
+//!     shared verification ledger, or `Build::Pipeline::Run_Stages_Full` when
+//!     `Plan::Bypasses_Cache()` (full fallback or full verification selection)
+//!     so full/release cycles bypass every stage checkpoint; either path holds
+//!     the single-builder lock `Build::Transaction::Lock::Fn`; a busy lock
+//!     refuses the cycle before any stage, check or suite runs;
 //!   - verification runs the selected gate and validator checks through
 //!     `Gate::Incremental::Run_With_Plan` on the shared `Hosted::Stage::Cache`
 //!     outcome cache; a failed outcome stops before the selected tests;
+//!     selected scenarios bypass their cache through the same
+//!     `Plan::Bypasses_Cache()` predicate;
 //!   - tests run the selected suites through `Test::Impact::Run` and never
 //!     narrow an unknown-affected change;
 //!   - `DryRun` writes nothing and invokes no stage, check or test executor;
@@ -378,6 +384,52 @@ impl Plan {
 	/// `Store::Shard::All` order.
 	pub fn Closure_Shard_Names(&self) -> Vec<String> { self.Shards.clone() }
 
+	/// Whether this plan bypasses stage and scenario caches: an unmapped
+	/// changed file (`Full_Fallback`) or a full verification selection
+	/// (`Validate::Select::Mode::Full` / `Full_Fallback`, as used by
+	/// `--Full` / `--Release`). One predicate shared by the stage runner
+	/// (`Build::Pipeline::Run_Stages_Full`) and the scenario runner.
+	pub fn Bypasses_Cache(&self) -> bool {
+		self.Full_Fallback
+			|| matches!(
+				self.Verification.Mode,
+				crate::Validate::Select::Mode::Full
+					| crate::Validate::Select::Mode::Full_Fallback
+			)
+	}
+
+	/// The typed Impact closure this plan carries, for shared metrics and
+	/// report projections.
+	pub fn Impact_Closure(&self) -> crate::Validate::Impact::Closure {
+		crate::Validate::Impact::Closure {
+			Mode:self.Verification.Mode,
+
+			Full_Fallback:self.Full_Fallback,
+
+			Owners:self.Impact_Owners.clone(),
+
+			Fact_Families:self.Fact_Families.clone(),
+
+			Producers:self.Producers.clone(),
+
+			Artifacts:self.Artifacts.clone(),
+
+			Stages:self
+				.Stages
+				.iter()
+				.map(|Each| Each.Stage.ID().to_string())
+				.collect(),
+
+			Shards:self.Shards.clone(),
+
+			Cross_Owner:self.Cross_Owner.clone(),
+
+			Cross_Shard:self.Cross_Shard.clone(),
+
+			Reasons:self.Impact_Reasons.clone(),
+		}
+	}
+
 	/// The serialized plan (`Land.WatchPlan/1`).
 	pub fn To_JSON(&self) -> serde_json::Value {
 		let Stages:Vec<serde_json::Value> = self
@@ -402,6 +454,7 @@ impl Plan {
 
 		serde_json::json!({
 			"artifacts": self.Artifacts,
+			"bypass_cache": self.Bypasses_Cache(),
 			"changed": self.Changed,
 			"closure_shards": self.Shards,
 			"cross_owner": Cross_Owner,
@@ -777,13 +830,23 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 			Root,
 			&Plan.Changed,
 		);
+
+		let _ = crate::Test::Cache::Invalidate_Cross_Owner(Root, &Plan.Changed);
 	}
+
+	let Bypass = Plan.Bypasses_Cache();
 
 	let Outcome = Run_With(
 		Root,
 		Plan,
 		DryRun,
-		|Stages| crate::Build::Pipeline::Run_Stages(Root, Stages).map(Some),
+		|Stages| match Bypass {
+			true => {
+				crate::Build::Pipeline::Run_Stages_Full(Root, Stages).map(Some)
+			},
+
+			false => crate::Build::Pipeline::Run_Stages(Root, Stages).map(Some),
+		},
 		|Selection| {
 			let mut Outcomes =
 				crate::Gate::Incremental::Run_With_Plan(Root, Selection, true);
@@ -793,13 +856,6 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 				.iter()
 				.map(|Each| Each.Name.clone())
 				.collect();
-
-			let Bypass = Plan.Full_Fallback
-				|| matches!(
-					Selection.Mode,
-					crate::Validate::Select::Mode::Full
-						| crate::Validate::Select::Mode::Full_Fallback
-				);
 
 			Outcomes.extend(Scenario_Outcomes(Root, &Scenario_IDs, Bypass));
 
@@ -842,6 +898,13 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 
 	if !DryRun {
 		let _ = crate::Validate::Impact::Persist(Root);
+
+		let _ = crate::Test::Cache::Prune(
+			Root,
+			"Maintain.Test",
+			None,
+			crate::Test::Cache::Maximum_Entries,
+		);
 	}
 
 	Ok(Outcome)

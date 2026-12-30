@@ -38,8 +38,11 @@
 //!   `Validate::Shard::Of_Section`), folded into one deterministic digest;
 //!   certificate check identities include it so a certificate touching an
 //!   unchanged shard reuses its verified pass and only certificates touching a
-//!   changed shard recompute. Empty when the certificate references no store
-//!   section.
+//!   changed shard recompute. `Certificate_Shard_Digest_For(Root, Certificate)`
+//!   is the same digest for callers that do not already hold the roots: it
+//!   computes only the referenced shards' Merkle roots under one shared read
+//!   scope and reuses `Fold_Certificate_Shard_Digest`. Empty when the
+//!   certificate references no store section or the store file is absent.
 //! - `MUST NOT` write repository artifacts: the only writes are passing
 //!   outcomes in the shared `Hosted::Stage::Cache` verification ledger through
 //!   `Validate::Incremental`; failed outcomes are never recorded.
@@ -193,6 +196,12 @@ pub fn Certificate_Shard_Digest(
 ) -> String {
 	let Selected = Certificate_Shard_Roots(Roots, Certificate);
 
+	Fold_Certificate_Shard_Digest(&Selected)
+}
+
+/// Fold selected `(shard, root)` rows into the canonical certificate shard
+/// digest; empty for an empty selection.
+fn Fold_Certificate_Shard_Digest(Selected:&[(String, String)]) -> String {
 	if Selected.is_empty() {
 		return String::new();
 	}
@@ -209,6 +218,57 @@ pub fn Certificate_Shard_Digest(
 	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
 
 	Hosted::Stage::Digest_Parts(&Refs)
+}
+
+/// Deterministic digest of the per-shard Merkle roots referenced by one
+/// certificate, computing only the referenced shards' roots under one shared
+/// read scope; empty when the certificate references no store section or the
+/// store file is absent.
+pub fn Certificate_Shard_Digest_For(
+	Root:&Path,
+	Certificate:&Hosted::Derivation::Certificate,
+) -> String {
+	let mut Wanted:BBTreeSet<String> = BBTreeSet::new();
+
+	for Row in Certificate.Inputs.iter().chain(Certificate.Outputs.iter()) {
+		for Shard in Section_Shards(&Row.Path) {
+			Wanted.insert(Shard);
+		}
+	}
+
+	if Wanted.is_empty() {
+		return String::new();
+	}
+
+	let Store = Store_File(Root);
+
+	if !Store.is_file() {
+		return String::new();
+	}
+
+	let Ok(_Scope) =
+		Store::Foundation::Family::Snapshot::Read_Scope::Enter(&Store)
+	else {
+		return String::new();
+	};
+
+	let mut Selected:Vec<(String, String)> = Vec::new();
+
+	for Shard in Store::Shard::All::Fn() {
+		let Name = Shard.Name().to_string();
+
+		if !Wanted.contains(&Name) {
+			continue;
+		}
+
+		match Store::Shard::Merkle::Root(&Store, Shard) {
+			Ok(Root_Digest) => Selected.push((Name, Root_Digest)),
+
+			Err(_) => return String::new(),
+		}
+	}
+
+	Fold_Certificate_Shard_Digest(&Selected)
 }
 
 /// Partition problems: every registered family must resolve to a declared

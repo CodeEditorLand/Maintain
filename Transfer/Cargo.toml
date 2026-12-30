@@ -1,0 +1,33 @@
+# Transfer - The tree transfer leaf crate: deterministic file and repository copy plans, crawl, compare and apply.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Transfer - The tree transfer leaf crate: deterministic file and repository copy plans, crawl, compare and apply."
+edition.workspace = true
+license.workspace = true
+name = "Transfer"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Transfer"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Evidential = { workspace = true }
+Generator = { workspace = true }
+Repository = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+prun = { workspace = true }

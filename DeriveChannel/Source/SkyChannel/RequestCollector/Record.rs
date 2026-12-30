@@ -8,7 +8,7 @@
 impl Struct<'_> {
 	/// Record one call when its argument at `Index` resolves to a `sky://`
 	/// wire.
-	pub(super) fn Record(
+	pub fn Record(
 		&mut self,
 
 		Arguments:&syn::punctuated::Punctuated<syn::Expr, syn::Token![,]>,

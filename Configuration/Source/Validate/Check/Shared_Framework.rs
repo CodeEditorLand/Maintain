@@ -804,6 +804,160 @@ fn Show_Count(Value:&serde_json::Value) -> String {
 	}
 }
 
+/// One file's ratchet rule counts and bounded samples.
+type Ratchet_Local = (
+	BBTreeMap<&'static str, usize>,
+	BBTreeMap<&'static str, Vec<String>>,
+);
+
+/// Scan one Rust source against the ratchet rules into local counts/samples.
+fn Scan_Rust_Ratchet(
+	Relative:&str,
+	File:&std::path::Path,
+	Rules:&[(&Ratchet_Rule, regex::Regex)],
+) -> Option<Ratchet_Local> {
+	let Ok(Text) = Read_Text(File) else {
+		return None;
+	};
+
+	let mut Counts:BBTreeMap<&'static str, usize> = BBTreeMap::new();
+
+	let mut Samples:BBTreeMap<&'static str, Vec<String>> = BBTreeMap::new();
+
+	let Test_Ranges = Test_Item_Ranges(&Text);
+
+	for (Index, Line) in Text.lines().enumerate() {
+		let Number = Index + 1;
+
+		if Line.trim_start().starts_with("//") {
+			continue;
+		}
+
+		if Test_Ranges
+			.iter()
+			.any(|(Start, End)| Number >= *Start && Number <= *End)
+		{
+			continue;
+		}
+
+		for Each in Rules {
+			let Rule = Each.0;
+
+			if Ratchet_Path_Allowed(Rule, Relative) {
+				continue;
+			}
+
+			let Matches = Each.1.find_iter(Line).count();
+
+			if Matches == 0 {
+				continue;
+			}
+
+			*Counts.entry(Rule.ID).or_insert(0) += Matches;
+
+			let Local_Samples = Samples.entry(Rule.ID).or_default();
+
+			if Local_Samples.len() < 5 {
+				Local_Samples.push(format!("{Relative}:{Number}"));
+			}
+		}
+	}
+
+	Some((Counts, Samples))
+}
+
+/// Scan one TypeScript source against the ratchet rules into local counts/samples.
+fn Scan_TypeScript_Ratchet(
+	Relative:&str,
+	File:&std::path::Path,
+	Rules:&[(&Ratchet_Rule, regex::Regex)],
+) -> Option<Ratchet_Local> {
+	let Ok(Text) = Read_Text(File) else {
+		return None;
+	};
+
+	let mut Counts:BBTreeMap<&'static str, usize> = BBTreeMap::new();
+
+	let mut Samples:BBTreeMap<&'static str, Vec<String>> = BBTreeMap::new();
+
+	let mut In_Block_Comment = false;
+
+	for (Index, Line) in Text.lines().enumerate() {
+		let Number = Index + 1;
+
+		let Trimmed = Line.trim_start();
+
+		if In_Block_Comment {
+			if Line.contains("*/") {
+				In_Block_Comment = false;
+			}
+
+			continue;
+		}
+
+		if Trimmed.starts_with("/*") {
+			if !Line.contains("*/") {
+				In_Block_Comment = true;
+			}
+
+			continue;
+		}
+
+		if Trimmed.starts_with("//") || Trimmed.starts_with('*') {
+			continue;
+		}
+
+		for Each in Rules {
+			let Rule = Each.0;
+
+			if Ratchet_Path_Allowed(Rule, Relative) {
+				continue;
+			}
+
+			let Matches = Each.1.find_iter(Line).count();
+
+			if Matches == 0 {
+				continue;
+			}
+
+			*Counts.entry(Rule.ID).or_insert(0) += Matches;
+
+			let Local_Samples = Samples.entry(Rule.ID).or_default();
+
+			if Local_Samples.len() < 5 {
+				Local_Samples.push(format!("{Relative}:{Number}"));
+			}
+		}
+	}
+
+	Some((Counts, Samples))
+}
+
+/// Merge one file's ratchet counts and bounded samples in walk order.
+fn Merge_Ratchet_Local(
+	Counts:&mut BBTreeMap<&str, usize>,
+	Samples:&mut BBTreeMap<&str, Vec<String>>,
+	Local:Ratchet_Local,
+) {
+	let (Local_Counts, Local_Samples) = Local;
+
+	for (ID, Count) in Local_Counts {
+		if let Some(Total) = Counts.get_mut(ID) {
+			*Total += Count;
+		}
+	}
+
+	for (ID, Rows) in Local_Samples {
+		if let Some(Target) = Samples.get_mut(ID) {
+			for Row in Rows {
+				if Target.len() < 5 {
+					Target.push(Row);
+				}
+			}
+		}
+	}
+}
+
 /// Run the shared-framework checks; returns a report.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Root = Options.Root_Path();
@@ -1181,6 +1335,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Ignore_Rust = |Name:&str| Is_Test_File(Name);
 
+	let mut Rust_Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Directory in Rust_Roots {
 		let Start = Root.join(Directory);
 
@@ -1209,55 +1365,39 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				continue;
 			}
 
-			let Ok(Text) = Read_Text(&File) else {
-				continue;
-			};
-
-			Rust_Files_Scanned += 1;
-
-			let Test_Ranges = Test_Item_Ranges(&Text);
-
-			for (Index, Line) in Text.lines().enumerate() {
-				let Number = Index + 1;
-
-				if Line.trim_start().starts_with("//") {
-					continue;
-				}
-
-				if Test_Ranges
-					.iter()
-					.any(|(Start, End)| Number >= *Start && Number <= *End)
-				{
-					continue;
-				}
-
-				for Each in &Rust_Rules {
-					let Rule = Each.0;
-
-					if Ratchet_Path_Allowed(Rule, &Relative) {
-						continue;
-					}
-
-					let Matches = Each.1.find_iter(Line).count();
-
-					if Matches == 0 {
-						continue;
-					}
-
-					if let Some(Count) = Counts.get_mut(Rule.ID) {
-						*Count += Matches;
-					}
-
-					if let Some(Samples) = Samples.get_mut(Rule.ID) {
-						if Samples.len() < 5 {
-							Samples.push(format!("{}:{}", Relative, Number));
-						}
-					}
-				}
-			}
+			Rust_Candidates.push((Relative, File));
 		}
 	}
 
+	// Each Rust source is scanned against the ratchet rules independently; scan
+	// concurrently on the shared Maintain pool and merge counts/samples in walk
+	// order below so five-sample caps and rule totals match a sequential pass.
+	let Rust_Scans:Vec<Option<Ratchet_Local>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Candidates, |(Relative, File)| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Rust_Ratchet(
+				Relative,
+				File,
+				&Rust_Rules,
+			))
+		})
+		.unwrap_or_else(|_| {
+			Rust_Candidates
+				.iter()
+				.map(|(Relative, File)| {
+					Scan_Rust_Ratchet(Relative, File, &Rust_Rules)
+				})
+				.collect()
+		});
+
+	for Scan in Rust_Scans {
+		let Some(Local) = Scan else {
+			continue;
+		};
+
+		Rust_Files_Scanned += 1;
+
+		Merge_Ratchet_Local(&mut Counts, &mut Samples, Local);
+	}
 	Report.Info(
 		"rust scan",
 		&format!("{Rust_Files_Scanned} production Rust file(s) scanned"),
@@ -1266,6 +1406,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut TypeScript_Files_Scanned:usize = 0;
 
 	let Ignore_TypeScript = |Name:&str| Is_TypeScript_Test_File(Name);
+
+	let mut TypeScript_Candidates:Vec<(String, std::path::PathBuf)> =
+		Vec::new();
 
 	for Directory in TypeScript_Roots {
 		let Start = Root.join(Directory);
@@ -1295,66 +1438,40 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				continue;
 			}
 
-			let Ok(Text) = Read_Text(&File) else {
-				continue;
-			};
-
-			TypeScript_Files_Scanned += 1;
-
-			let mut In_Block_Comment = false;
-
-			for (Index, Line) in Text.lines().enumerate() {
-				let Number = Index + 1;
-
-				let Trimmed = Line.trim_start();
-
-				if In_Block_Comment {
-					if Line.contains("*/") {
-						In_Block_Comment = false;
-					}
-
-					continue;
-				}
-
-				if Trimmed.starts_with("/*") {
-					if !Line.contains("*/") {
-						In_Block_Comment = true;
-					}
-
-					continue;
-				}
-
-				if Trimmed.starts_with("//") || Trimmed.starts_with('*') {
-					continue;
-				}
-
-				for Each in &TypeScript_Rules {
-					let Rule = Each.0;
-
-					if Ratchet_Path_Allowed(Rule, &Relative) {
-						continue;
-					}
-
-					let Matches = Each.1.find_iter(Line).count();
-
-					if Matches == 0 {
-						continue;
-					}
-
-					if let Some(Count) = Counts.get_mut(Rule.ID) {
-						*Count += Matches;
-					}
-
-					if let Some(Samples) = Samples.get_mut(Rule.ID) {
-						if Samples.len() < 5 {
-							Samples.push(format!("{}:{}", Relative, Number));
-						}
-					}
-				}
-			}
+			TypeScript_Candidates.push((Relative, File));
 		}
 	}
 
+	// Each TypeScript source is scanned against the ratchet rules independently;
+	// scan concurrently on the shared Maintain pool and merge counts/samples in
+	// walk order below so five-sample caps and rule totals match a sequential pass.
+	let TypeScript_Scans:Vec<Option<Ratchet_Local>> =
+		::Runtime::Pool::Ordered::Fn::Fn(
+			&TypeScript_Candidates,
+			|(Relative, File)| {
+				Ok::<_, ::Generator::Runtime::Error::Enum>(
+					Scan_TypeScript_Ratchet(Relative, File, &TypeScript_Rules),
+				)
+			},
+		)
+		.unwrap_or_else(|_| {
+			TypeScript_Candidates
+				.iter()
+				.map(|(Relative, File)| {
+					Scan_TypeScript_Ratchet(Relative, File, &TypeScript_Rules)
+				})
+				.collect()
+		});
+
+	for Scan in TypeScript_Scans {
+		let Some(Local) = Scan else {
+			continue;
+		};
+
+		TypeScript_Files_Scanned += 1;
+
+		Merge_Ratchet_Local(&mut Counts, &mut Samples, Local);
+	}
 	Report.Info(
 		"typescript scan",
 		&format!(

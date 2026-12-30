@@ -1,11 +1,11 @@
-//! # WorkspaceTopology: one typed owner for packages, crates, edges, exports, aliases and generated locations
+//! # WorkspaceTopology: one typed owner for packages, crates, edges, exports and aliases
 //!
 //! ## Contract
 //!
 //! - `Owner`: the one authored topology: npm workspace packages, their internal
 //!   export maps and internal dependency edges, published internal pins kept
-//!   verbatim, the projected `compilerOptions.paths` maps, the source-alias
-//!   blocks, the standalone-crate exclusion rule and the ownership-map inputs.
+//!   verbatim, the projected `compilerOptions.paths` maps and the source-alias
+//!   blocks; workspace-dependency membership derives from root `Cargo.toml`.
 //! - `Collect::Build`: materialises the authored declarations, discovers the
 //!   Cargo workspace members and their internal dependency edges from the
 //!   manifests, projects root `[workspace] members` and internal
@@ -17,13 +17,12 @@
 //!   duplicating the manifest filter.
 //! - `Splice`: JSON member and marked-block section splicing that keeps every
 //!   external dependency entry, key order and authored comment byte-identical.
-//! - `Render`: deterministic typed Rust and TypeScript projections plus the
-//!   owned manifest section text.
-//! - `Emit`: write-if-changed projection of the typed artifacts and owned
-//!   manifest sections; `Emit::Check` reports stale files without writing.
+//! - `Render`: deterministic owned manifest-section text.
+//! - `Emit`: write-if-changed projection of the owned manifest sections;
+//!   `Emit::Check` reports stale manifests without writing.
 //! - `Check`: drift gate failing on any export, dependency, tsconfig path,
-//!   source-alias, Cargo member/dependency, crate-edge or ownership-input
-//!   drift; `Check::Validate` is the `Validate::Registry` adapter.
+//!   source-alias, Cargo member/dependency or crate-edge drift;
+//!   `Check::Validate` is the `Validate::Registry` adapter.
 //! - `Domain`: `Hosted::Derivation::Domain` adapter
 //!   (`Maintain.WorkspaceTopology`).
 //!
@@ -39,8 +38,6 @@
 //!   `Build::Driver::Derive::Fn` emits it through `Catalog::All()` and
 //!   `Gate::Derivation::Fn` runs the gate, so the topology is integral to the
 //!   normal build.
-//! - The typed `Registry` artifact row mirrors this derivation; the ownership
-//!   map declares the two typed projections as its generated outputs.
 //! - `Tests::Projections_Match_Checked_In_Manifests_And_Aliases` is the
 //!   checked-in drift proof; it reads the repository and never repairs it.
 

@@ -272,38 +272,84 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Allowed:usize = 0;
 
-	for Relative in &JSON_Files {
-		let Matched = Rules
-			.iter()
-			.enumerate()
-			.find(|(_, Rule)| Pattern_Matches(Rule.Pattern, Relative));
+	// Each JSON artifact is classified independently (rule match plus
+	// metadata size); classify concurrently on the shared Maintain pool and
+	// fold in sorted path order below so New_Files, Allowed and Legacy ratchets
+	// keep the sequential order.
+	let Classified:Vec<(u8, usize, u64)> =
+		::Runtime::Pool::Ordered::Fn::Fn(&JSON_Files, |Relative| {
+			let Classified = match Rules
+				.iter()
+				.enumerate()
+				.find(|(_, Rule)| Pattern_Matches(Rule.Pattern, Relative))
+			{
+				Some((Index, Rule)) => {
+					match Rule.Class {
+						Class::Legacy => {
+							let Bytes =
+								std::fs::metadata(Root.join(Relative.as_str()))
+									.map(|Metadata| Metadata.len())
+									.unwrap_or(0);
 
-		match Matched {
-			Some((Index, Rule)) => {
-				match Rule.Class {
-					Class::Legacy => {
-						let Bytes =
-							std::fs::metadata(Root.join(Relative.as_str()))
-								.map(|Metadata| Metadata.len())
-								.unwrap_or(0);
+							(2u8, Index, Bytes)
+						},
 
-						let Entry = Legacy.entry(Index).or_insert((0, 0));
+						Class::External | Class::Fixture => (1u8, 0, 0),
+					}
+				},
 
-						Entry.0 += 1;
+				None => (0u8, 0, 0),
+			};
 
-						Entry.1 += Bytes;
-					},
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Classified)
+		})
+		.unwrap_or_else(|_| {
+			JSON_Files
+				.iter()
+				.map(|Relative| {
+					match Rules
+						.iter()
+						.enumerate()
+						.find(|(_, Rule)| {
+							Pattern_Matches(Rule.Pattern, Relative)
+						}) {
+						Some((Index, Rule)) => {
+							match Rule.Class {
+								Class::Legacy => {
+									let Bytes = std::fs::metadata(
+										Root.join(Relative.as_str()),
+									)
+									.map(|Metadata| Metadata.len())
+									.unwrap_or(0);
 
-					Class::External | Class::Fixture => {
-						Allowed += 1;
-					},
-				}
+									(2u8, Index, Bytes)
+								},
+
+								Class::External | Class::Fixture => (1u8, 0, 0),
+							}
+						},
+
+						None => (0u8, 0, 0),
+					}
+				})
+				.collect()
+		});
+
+	for (Relative, (Kind, Index, Bytes)) in JSON_Files.iter().zip(Classified) {
+		match Kind {
+			0 => New_Files.push(Relative.clone()),
+
+			1 => Allowed += 1,
+
+			_ => {
+				let Entry = Legacy.entry(Index).or_insert((0, 0));
+
+				Entry.0 += 1;
+
+				Entry.1 += Bytes;
 			},
-
-			None => New_Files.push(Relative.clone()),
 		}
 	}
-
 	if New_Files.is_empty() {
 		Out.Pass(
 			"no-new-internal-json",

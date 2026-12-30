@@ -42,6 +42,8 @@ impl Input {
 /// Returns a message naming the source when the canonical core, the Mountain
 /// manifest or a fact table cannot be read.
 pub fn Fn(Root:&Path) -> Result<Matrix, String> {
+	Hosted::Scan::Cache::Bind(Root);
+
 	let Core = crate::FeatureCore::Derive::Fn(Root)
 		.map_err(|Each| format!("FeatureCore derive: {Each}"))?;
 

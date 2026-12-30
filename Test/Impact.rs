@@ -141,6 +141,28 @@ fn impact_maps_upstream_file_to_fact_families_producers_stages_and_shards() {
 
 	assert!(Query.Stages.iter().any(|Each| Each == "codegen"), "{:?}", Query.Stages);
 
+	for ID in &Query.Stages {
+		let Node = LibraryMaintain::Build::Pipeline::Stage::From_ID(ID)
+			.unwrap_or_else(|| {
+				panic!("impact stage {ID} must resolve through Build::Pipeline::Stage")
+			});
+
+		assert_eq!(Node.ID(), ID);
+
+		assert_eq!(Node.Checkpoint_Key(), ID);
+	}
+
+	let Ordered:Vec<String> = LibraryMaintain::Build::Pipeline::Stage::All()
+		.iter()
+		.map(|Each| Each.ID().to_string())
+		.filter(|Each| Query.Stages.contains(Each))
+		.collect();
+
+	assert_eq!(
+		Query.Stages, Ordered,
+		"impact stages must follow Build::Pipeline DAG order"
+	);
+
 	assert!(Query.Shards.iter().any(|Each| Each == "Upstream"), "{:?}", Query.Shards);
 
 	assert!(Query.Shards.iter().any(|Each| Each == "Contract"), "{:?}", Query.Shards);
@@ -695,7 +717,9 @@ fn impact_closure_exposes_cross_shard_and_cross_owner_invalidation() {
 
 	assert!(Reasons.iter().any(|Each| Each.contains("cross-owner invalidation")));
 
-	let Stage_Reasons = Query.Stage_Reasons("rest-inspect-fact");
+	let Stage_Reasons = Query.Stage_Reasons(
+		LibraryMaintain::Build::Pipeline::Stage::RestInspectFact.ID(),
+	);
 
 	assert!(
 		Stage_Reasons.iter().any(|Each| Each.contains("fact family")),
@@ -825,6 +849,46 @@ fn test_impact_plan_carries_impact_closure() {
 		.expect("test impact plan again");
 
 	assert_eq!(Plan, Again);
+}
+
+#[test]
+fn impact_stage_selection_and_reasons_use_pipeline_stage_owner() {
+	let Root = Root();
+
+	let Request = Select::Request {
+		Generators:vec![String::from("Maintain.Codegen.Protocol")],
+
+		..Default::default()
+	};
+
+	let Query = Impact::Query_Request(&Root, &Request).expect("generator impact");
+
+	let Stage = LibraryMaintain::Build::Pipeline::Stage;
+
+	for ID in &Query.Stages {
+		let Node = Stage::From_ID(ID).expect("impact stage must resolve to Stage");
+
+		assert_eq!(Node.ID(), ID);
+
+		assert_eq!(Node.Checkpoint_Key(), ID);
+	}
+
+	let Ordered:Vec<String> = Stage::All()
+		.iter()
+		.map(|Each| Each.ID().to_string())
+		.filter(|Each| Query.Stages.contains(Each))
+		.collect();
+
+	assert_eq!(Query.Stages, Ordered);
+
+	assert!(Query.Stages.iter().any(|Each| Each == Stage::Codegen.ID()));
+
+	assert!(Query.Stages.iter().any(|Each| Each == Stage::Gate.ID()));
+
+	assert!(Query
+		.Stage_Reasons(Stage::Codegen.ID())
+		.iter()
+		.any(|Each| Each.contains("producer")));
 }
 
 use TestSupport::{Environment, Scratch, Serial};

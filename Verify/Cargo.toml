@@ -1,0 +1,32 @@
+# Verify - The verification replay leaf crate: replay, fault and report checks over recorded verification evidence.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Verify - The verification replay leaf crate: replay, fault and report checks over recorded verification evidence."
+edition.workspace = true
+license.workspace = true
+name = "Verify"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Verify"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+Identity = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }

@@ -5,7 +5,7 @@
 fn Fn() {
 	let Root = crate::Support::RepoRoot::Fn();
 
-	let Project = Derive::DTO::Derive::Surface::Fn::Fn(&Root)
+	let Project = DeriveDTO::DTO::Derive::Surface::Fn::Fn(&Root)
 		.expect("derived DTO project");
 
 	let Manifest = &Project.Classification;

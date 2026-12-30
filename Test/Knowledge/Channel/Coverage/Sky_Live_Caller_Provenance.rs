@@ -8,7 +8,7 @@ fn Fn() {
 
 	let Land = Root.join("../..");
 
-	let Rows = ::Derive::SkyChannel::Rows::Fn(&Land)
+	let Rows = ::DeriveChannel::SkyChannel::Rows::Fn(&Land)
 		.expect("the Sky channel rows derive");
 
 	for (Wire, Caller) in {
@@ -106,9 +106,5 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use ::Codegen::Sync::Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror};
-use Derive::{
-	Channel::Extract,
-	Handler::Extract as HandlerExtract,
-	SkyChannel::Extract as SkyChannelExtract,
-};
+use ::CodegenSync::Sync::Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror};
+use ::DeriveChannel::{Channel::Extract, Handler::Extract as HandlerExtract, SkyChannel::Extract as SkyChannelExtract};

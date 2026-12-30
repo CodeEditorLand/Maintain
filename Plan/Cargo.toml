@@ -1,0 +1,31 @@
+# Plan - The plan model leaf crate: typed plan selection, input, check, write and fault shapes.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Plan - The plan model leaf crate: typed plan selection, input, check, write and fault shapes."
+edition.workspace = true
+license.workspace = true
+name = "Plan"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Plan"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+
+# --- External crates ---
+serde = { workspace = true }
+serde_json = { workspace = true }

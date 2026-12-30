@@ -6,7 +6,7 @@
 //!   `Reconcile`, `Run` and `Verb`; owns no definition.
 //! - The contract generator lives in the lower `Codegen` crate's
 //!   `Engine::Contract`; consumers import it through
-//!   `::Codegen::Engine::Contract`.
+//!   `::CodegenEngine::Engine::Contract`.
 //! - The write effect (`Emit`), the output lines (`Show`) and the TypeScript
 //!   table template (`Table`) live in the lower `Generator` crate's
 //!   `Codegen::Engine`; consumers import them through

@@ -225,25 +225,34 @@ pub fn Fn(
 /// `Engine/<Name>.rs` or `Codegen/<Name>.rs`); discovery must name that same
 /// file, never a path that does not exist.
 fn Codegen_Source(LandRoot:&Path, Name:&str) -> Result<String, String> {
-	let Base = "Element/Maintain/Codegen/Source";
-
-	for Relative in [
-		format!("Generator/{Name}/Fn.rs"),
-		format!("Generator/{Name}/Run.rs"),
-		format!("Generator/{Name}.rs"),
-		format!("Output/{Name}.rs"),
-		format!("Output/{Name}/Fn.rs"),
-		format!("Engine/{Name}.rs"),
-		format!("{Name}.rs"),
+	for Base in [
+		"Element/Maintain/CodegenGenerator/Source",
+		"Element/Maintain/CodegenOutput/Source",
+		"Element/Maintain/CodegenEngine/Source",
+		"Element/Maintain/CodegenContract/Source",
+		"Element/Maintain/CodegenProduct/Source",
+		"Element/Maintain/CodegenSync/Source",
 	] {
-		let Candidate = format!("{Base}/{Relative}");
+		for Relative in [
+			format!("Generator/{Name}/Fn.rs"),
+			format!("Generator/{Name}/Run.rs"),
+			format!("Generator/{Name}.rs"),
+			format!("Output/{Name}.rs"),
+			format!("Output/{Name}/Fn.rs"),
+			format!("Engine/{Name}.rs"),
+			format!("{Name}.rs"),
+		] {
+			let Candidate = format!("{Base}/{Relative}");
 
-		if LandRoot.join(&Candidate).is_file() {
-			return Ok(Candidate);
+			if LandRoot.join(&Candidate).is_file() {
+				return Ok(Candidate);
+			}
 		}
 	}
 
-	Err(format!("codegen generator `{Name}` has no source file under `{Base}`"))
+	Err(format!(
+		"codegen generator `{Name}` has no source file under the Codegen* leaf crates"
+	))
 }
 
 /// Name the pipeline emitter a source line calls, when it calls one. A line

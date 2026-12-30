@@ -172,7 +172,8 @@ pub fn Identity(
 	)
 }
 
-/// Probe the recorded pass outcome of one generated file.
+/// Probe the recorded pass outcome of one generated file; a forced recheck or
+/// a full/release bypass scope reports an uncached miss.
 pub fn Probe(
 	LandRoot:&std::path::Path,
 
@@ -180,6 +181,22 @@ pub fn Probe(
 
 	Content_Digest:&str,
 ) -> Result<Hosted::Stage::Cache::Probe, String> {
+	if Force_Recheck() {
+		return Ok(Hosted::Stage::Cache::Probe::Miss {
+			Cache:Hosted::Stage::Cache_Status::Uncached,
+
+			Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+		});
+	}
+
+	if crate::Validate::Incremental::Bypass_Active() {
+		return Ok(Hosted::Stage::Cache::Probe::Miss {
+			Cache:Hosted::Stage::Cache_Status::Uncached,
+
+			Why:Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+		});
+	}
+
 	let Name = Relative_Path(LandRoot, File);
 
 	let Identity = Identity(LandRoot, File, Content_Digest)?;
@@ -197,6 +214,10 @@ pub fn Record(
 
 	Content_Digest:&str,
 ) -> bool {
+	if crate::Validate::Incremental::Bypass_Active() {
+		return false;
+	}
+
 	let Name = Relative_Path(LandRoot, File);
 
 	let Ok(Identity) = Identity(LandRoot, File, Content_Digest) else {

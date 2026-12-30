@@ -1,11 +1,11 @@
-//! # Test::Knowledge::ExtractorEnvironment::Extractor::Channel_Tuple_And_Test_Module_Calls_Are_Not_Read: Derive::Channel::Extract::Call Limits: it descends only into `Item::Fn` and
+//! # Test::Knowledge::ExtractorEnvironment::Extractor::Channel_Tuple_And_Test_Module_Calls_Are_Not_Read: DeriveChannel::Channel::Extract::Call Limits: it descends only into `Item::Fn` and
 
-/// Derive::Channel::Extract::Call Limits: it descends only into `Item::Fn` and
+/// DeriveChannel::Channel::Extract::Call Limits: it descends only into `Item::Fn` and
 /// `Item::Impl` methods and does not walk tuple expressions or nested modules.
 /// A synthetic module shows the direct call is read while the tuple-returning
 /// helper and the nested test module's calls would be read once walked.
 #[test]
-#[ignore = "Derive::Channel::Extract Limits: tuple expressions and nested modules are not walked"]
+#[ignore = "DeriveChannel::Channel::Extract Limits: tuple expressions and nested modules are not walked"]
 fn Fn() {
 	let Calls = ChannelExtract::Call::Fn(
 		concat!(
@@ -52,16 +52,8 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use Derive::{
-	Channel::Extract as ChannelExtract,
-	Command::Extract as CommandExtract,
-	Define::Extract as DefineExtract,
-	Diff::Extract as DiffExtract,
-	Discard::Extract as DiscardExtract,
-	Handler::Extract as HandlerExtract,
-	Registration::Extract as RegistrationExtract,
-	Runtime::{Extract as RuntimeExtract, Resolve},
-	SkyChannel::Extract as SkyChannelExtract,
-	Stub::Extract as StubExtract,
-	Track::{Extract as TrackExtract, Project::Predicate},
-};
+use ::DeriveChannel::{Channel::Extract as ChannelExtract, Handler::Extract as HandlerExtract, SkyChannel::Extract as SkyChannelExtract, Stub::Extract as StubExtract};
+use ::Derive::{Command::Extract as CommandExtract, Define::Extract as DefineExtract, Diff::Extract as DiffExtract, Registration::Extract as RegistrationExtract};
+use ::DeriveDiscard::{Discard::Extract as DiscardExtract};
+use ::DeriveRuntime::{Runtime::{Extract as RuntimeExtract, Resolve}};
+use ::DeriveTrack::{Track::{Extract as TrackExtract, Project::Predicate}};

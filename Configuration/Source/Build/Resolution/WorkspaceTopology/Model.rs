@@ -10,8 +10,6 @@
 //! - `Crate`, `Workspace_Dependency`, `Crate_Edge`: the discovered Cargo
 //!   workspace members, the projected internal `[workspace.dependencies]`
 //!   entries and the internal dependency edges declared by member manifests.
-//! - `Ownership_Input`: the generated-artifact locations, export subpaths,
-//!   alias specifiers and consumer packages handed to the ownership map.
 //! - `Finding` and `Map`: the complete derived topology
 //!   (`Land.WorkspaceTopology/1`) with drift findings.
 //!
@@ -177,42 +175,6 @@ pub struct Crate_Edge {
 	pub Via:String,
 }
 
-/// One generated-artifact location, export subpath, alias and consumer set
-/// handed to the ownership map.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Ownership_Input {
-	/// Workspace-relative generated or exported location.
-	pub Path:String,
-
-	/// Element owner name (`Common`, `Wind`, ...).
-	pub Owner:String,
-
-	/// Owning crate name.
-	pub Crate:String,
-
-	/// npm package name, empty for a Rust-only location.
-	pub Package:String,
-
-	/// Export subpath exposed from the location, empty when none.
-	pub Export_Subpath:String,
-
-	/// Source-alias specifier resolving to the location, empty when none.
-	pub Alias:String,
-
-	/// Runtime export target, empty when none.
-	pub Runtime:String,
-
-	/// Location classification (`GeneratedTypeScript`,
-	/// `GeneratedRust`, `GeneratedJavaScript`, `AuthoredTypeScript`, ...).
-	pub Kind:String,
-
-	/// Whether the location holds generated artifacts.
-	pub Generated:bool,
-
-	/// Packages that export, alias or import the location.
-	pub Consumers:Vec<String>,
-}
-
 /// One topology drift finding.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Finding {
@@ -261,9 +223,6 @@ pub struct Map {
 
 	/// Internal dependency edges declared by member crates.
 	pub Crate_Edges:Vec<Crate_Edge>,
-
-	/// Ownership-map inputs.
-	pub Ownership_Inputs:Vec<Ownership_Input>,
 
 	/// Drift findings sorted deterministically.
 	pub Findings:Vec<Finding>,

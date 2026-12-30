@@ -99,6 +99,17 @@ pub fn Fn(
 		);
 
 		if !Scenario_Schema && !DryRun {
+			let Pruned = crate::Test::Cache::Prune(
+				&LandRoot,
+				"Maintain.Test",
+				None,
+				crate::Test::Cache::Maximum_Entries,
+			);
+
+			if Pruned.Pruned + Pruned.Corrupt + Pruned.Failed > 0 {
+				println!("  {}", Pruned.Summary());
+			}
+
 			if let Err(Why) = crate::Performance::Metrics::Emit_Verification(
 				&LandRoot,
 				None,

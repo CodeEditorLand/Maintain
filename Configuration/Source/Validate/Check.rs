@@ -34,6 +34,8 @@ pub mod Doc_Links;
 
 pub mod DTO_Contracts;
 
+pub mod Duplicate_Guard;
+
 pub mod Duplicate_Identity;
 
 pub mod Environment_Registry;

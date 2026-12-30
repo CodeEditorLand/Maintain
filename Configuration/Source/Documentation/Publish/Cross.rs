@@ -10,11 +10,14 @@
 //!   Element host (`Publish::Host::Fn`) and that each Element manifest's host
 //!   mapping is current; reports every failing tree instead of stopping at the
 //!   first.
+//! - When the root carries authored Element and GitHub documentation, also
+//!   runs `Template::Docs::Verify::Fn` and records its failure as the `docs`
+//!   failure row.
 //!
 //! ## Limits
 //!
-//! - Read-only and one Land root at a time; never merges per-Element trees or
-//!   shares cargo target directories.
+//! - Never writes a documentation tree and handles one Land root at a time;
+//!   never merges per-Element trees or shares cargo target directories.
 
 /// One cross-tree publish verification failure.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -105,6 +108,18 @@ pub fn Fn(LandRoot:&Path) -> Type<Outcome> {
 					});
 				}
 			}
+		}
+	}
+
+	if LandRoot.join("Element").is_dir()
+		&& LandRoot.join("Documentation/GitHub").is_dir()
+	{
+		if let Err(Cause) = crate::Template::Docs::Verify::Fn(LandRoot) {
+			Out.Failures.push(Failure {
+				Tree:String::from("docs"),
+
+				Cause,
+			});
 		}
 	}
 

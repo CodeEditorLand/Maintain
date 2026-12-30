@@ -584,7 +584,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Kind:Invariant_Kind::Ownership_Invariant,
 
-			Statement:"Workspace package exports, dependencies, tsconfig paths, source aliases and Cargo members agree with the generated topology.",
+			Statement:"Workspace package exports, dependencies, tsconfig paths, source aliases and Cargo members agree with the topology projection.",
 
 			Source:"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology.rs",
 
@@ -610,10 +610,6 @@ pub fn Rows() -> &'static [Row] {
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
 					"Owner_Declarations_Are_Internally_Consistent",
-				),
-				Test(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
-					"Render_Projects_Every_Declared_row_Deterministically",
 				),
 				Test(
 					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
@@ -721,6 +717,32 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[Unit_Control(
 				"Element/Maintain/Test/Validate.rs#generator_scripts_flags_maintained_generators_and_wrappers_and_skips_generated_and_tests",
+			)],
+		},
+		Row {
+			ID:"ownership.shared-test-fixtures",
+
+			Kind:Invariant_Kind::Ownership_Invariant,
+
+			Statement:"Test targets reuse the shared TestSupport environment, serial, capture, scratch and write owners instead of redefining local guards.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Guard.rs",
+
+			Structural_Gates:&[Validator("duplicate-guard")],
+
+			Unit_Tests:&[Test(
+				VALIDATE_TESTS,
+				"duplicate_guard_reports_local_guards_and_accepts_shared_owners",
+			)],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#duplicate_guard_reports_local_guards_and_accepts_shared_owners",
 			)],
 		},
 		Row {
@@ -1054,7 +1076,7 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Test(
 					VALIDATE_TESTS,
-					"derivations_flags_wrong_catalog_metadata_and_missing_ledger",
+					"derivations_flags_missing_ledger_and_fact_problems",
 				),
 			],
 
@@ -1065,7 +1087,7 @@ pub fn Rows() -> &'static [Row] {
 			Evidence:&[],
 
 			Negative_Controls:&[Unit_Control(
-				"Element/Maintain/Test/Validate.rs#derivations_flags_wrong_catalog_metadata_and_missing_ledger",
+				"Element/Maintain/Test/Validate.rs#derivations_flags_missing_ledger_and_fact_problems",
 			)],
 		},
 		Row {
@@ -1118,15 +1140,15 @@ pub fn Rows() -> &'static [Row] {
 					"dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
 				),
 				Test(
-					"Element/Maintain/Codegen/Source/Contract/Tests.rs",
+					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs",
 					"Renderers_Are_Deterministic_And_Provenanced",
 				),
 				Test(
-					"Element/Maintain/Codegen/Source/Contract/Tests.rs",
+					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs",
 					"Cross_Family_References_Stay_In_The_Shared_Module",
 				),
 				Test(
-					"Element/Maintain/Codegen/Source/Contract/Tests.rs",
+					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs",
 					"Schema_Rejects_Non_CamelCase_And_Alias_Collision",
 				),
 				Test(
@@ -1203,7 +1225,7 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Test/Validate.rs#dto_contracts_accepts_minimal_manifest_and_flags_structural_violations",
 				),
 				Unit_Control(
-					"Element/Maintain/Codegen/Source/Contract/Tests.rs#Schema_Rejects_Non_CamelCase_And_Alias_Collision",
+					"Element/Maintain/CodegenContract/Source/Contract/Tests.rs#Schema_Rejects_Non_CamelCase_And_Alias_Collision",
 				),
 				Vitest_Control(
 					"Element/Common/tests/CrossLanguage.test.ts#preserves compact runtime boundary errors and omission semantics",
@@ -1516,11 +1538,11 @@ pub fn Rows() -> &'static [Row] {
 
 			Unit_Tests:&[
 				Test(
-					"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs",
+					"Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol.rs",
 					"Contract_Rejects_Missing_Explicit_Contract_Fields",
 				),
 				Test(
-					"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs",
+					"Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol.rs",
 					"Contract_Accepts_Explicit_Non_Overlapping_Split",
 				),
 			],
@@ -1550,10 +1572,10 @@ pub fn Rows() -> &'static [Row] {
 
 			Negative_Controls:&[
 				Unit_Control(
-					"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields",
+					"Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol.rs#Contract_Rejects_Missing_Explicit_Contract_Fields",
 				),
 				Unit_Control(
-					"Element/Maintain/Codegen/Source/Generator/MainThreadProtocol.rs#Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split",
+					"Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol.rs#Contract_Rejects_Implicit_Both_Paths_And_Implicit_Split",
 				),
 				Vitest_Control(
 					"Element/Cocoon/Test/MainThreadOwnership.test.ts#keeps raw relay and Mountain forwarding mutually exclusive for every row and raw contract",
@@ -2760,7 +2782,12 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Codegen_Check.rs",
 				),
 				Declare_File("Element/Maintain/Configuration/Source/Codegen"),
-				Declare_File("Element/Maintain/Codegen/Source"),
+				Declare_File("Element/Maintain/CodegenEngine/Source"),
+			Declare_File("Element/Maintain/CodegenOutput/Source"),
+			Declare_File("Element/Maintain/CodegenProduct/Source"),
+			Declare_File("Element/Maintain/CodegenSync/Source"),
+			Declare_File("Element/Maintain/CodegenContract/Source"),
+			Declare_File("Element/Maintain/CodegenGenerator/Source"),
 				Declare_File("Element/Maintain/FeatureCore/Source"),
 				Declare_File("Element/Maintain/Knowledge/Source"),
 				Declare_Owner("Maintain"),
@@ -2774,9 +2801,9 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 					"Element/Maintain/Configuration/Source/Gate/Check/State/DTO_Parity.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Codegen/Source/Generator/DTO.rs",
+					"Element/Maintain/CodegenContract/Source/Generator/DTO.rs",
 				),
-				Declare_File("Element/Maintain/Derive/Source/DTO"),
+				Declare_File("Element/Maintain/DeriveDTO/Source/DTO"),
 				Declare_File("Element/Mountain/Configuration/Source"),
 				Declare_File("Element/Common/Configuration/Source/Contract"),
 				Declare_File("Element/Sky/Source/Generated/DTO"),

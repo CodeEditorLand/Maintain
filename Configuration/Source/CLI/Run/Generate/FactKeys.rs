@@ -11,10 +11,10 @@
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the derivation lives in `Derive::FactKeys`
+//! - Owns one `CLI::Verb::Enum` arm; the derivation lives in `DeriveFactKeys::FactKeys`
 //!   and the catalog row is the single handler seam (the generic `Maintain
 //!   Derivations Emit|Check --Only Maintain.FactKeys` reaches the same row).
-//!   The per-file `Derive::FactKeys::{Write,Check}` helpers remain the
+//!   The per-file `DeriveFactKeys::FactKeys::{Write,Check}` helpers remain the
 //!   library/validator seam and are not called here.
 
 /// Derive or check the fact-derived key tables.
@@ -24,7 +24,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 	let Machine = crate::Derivation::Catalog::Shared_Machine();
 
 	let ID =
-		<::Derive::FactKeys::Domain::Domain as Hosted::Derivation::Domain>::ID;
+		<::DeriveFactKeys::FactKeys::Domain::Domain as Hosted::Derivation::Domain>::ID;
 
 	let Missing = || {
 		::Generator::Runtime::Error::Enum::Refused(format!(
