@@ -80,10 +80,8 @@ pub fn Fn(Store:&Path, Element:&str, Predicate:&str) -> Result<(), String> {
 	let mut Rows = 0usize;
 
 	for (Key, Was) in &Changed {
-		let Relative = match Key.strip_prefix(&Root) {
-			Ok(Each) => Hosted::Path::Slash::Fn(&Each.to_string_lossy()),
-
-			Err(_) => continue,
+		let Some(Relative) = Hosted::Path::Relative::Fn(&Root, Key) else {
+			continue;
 		};
 
 		Store::Knowledge::Change::Landed::Fn(

@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Source::Table: Read a `const <Name>: &[Struct]` table into named string cells.
+//! # DeriveTransport::Transport::Extract::Source::Table: Read a `const <Name>: &[Struct]` table into named string cells.
 //!
 //! ## Contract
 //!
@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Source`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Source`; the parent module owns
 //!   the shared contract.
 
 /// Read a `const <Name>: &[Struct]` table into named string cells.

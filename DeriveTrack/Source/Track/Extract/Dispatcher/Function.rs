@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Dispatcher::Function: One named function in a file.
+//! # DeriveTrack::Track::Extract::Dispatcher::Function: One named function in a file.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
 //!   the shared contract.
 
 /// One named function in a file.

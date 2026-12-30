@@ -7,9 +7,11 @@
 //!   `BuildCommands`, `EnvironmentVariables` and `CLI`.
 //! - `MUST` pin every serde key with an explicit `#[serde(rename = "...")]`
 //!   (mechanism: per-field attributes).
-//! - `Schema index`: declares `Binary`, `Build`, `CLI`, `Environment`,
-//!   `Feature`, `Load`, `Parse`, `Profile`, `Template`, `Workbench` and the
-//!   inline `Output::Format` beside `Struct`.
+//! - `Schema index`: declares `Build`, `Load`, `Profile` and `Workbench` beside
+//!   `Struct`; the schema-only sections `Binary`, `CLI`, `Environment`,
+//!   `Feature`, `Output::Format`, `Parse` and `Template` live in the
+//!   `ConfigurationCore` leaf crate and are reached through
+//!   `::ConfigurationCore::<Module>`.
 //!
 //! ## Limits
 //!
@@ -22,32 +24,13 @@
 //! Because: every build and development run reads the same file, and one
 //! root type plus one relation per section gives the file one spelling.
 
-pub mod Binary;
-
 pub mod Build;
-
-pub mod CLI;
-
-pub mod Environment;
-
-pub mod Feature;
 
 pub mod Load;
 
-pub mod Parse;
-
 pub mod Profile;
 
-pub mod Template;
-
 pub mod Workbench;
-
-pub mod Output {
-	//! # Configuration::Output: the output format declarations.
-
-	/// The output format setting.
-	pub mod Format;
-}
 
 /// The configuration loaded from `land-config.json`.
 #[derive(Debug, Deserialize, Clone)]
@@ -62,11 +45,11 @@ pub struct Struct {
 
 	/// The feature flags.
 	#[serde(rename = "features")]
-	pub Features:Option<BBTreeMap<String, Feature::Struct>>,
+	pub Features:Option<BBTreeMap<String, ::ConfigurationCore::Feature::Struct>>,
 
 	/// The binary and signing settings.
 	#[serde(rename = "binary")]
-	pub Binary:Option<Binary::Struct>,
+	pub Binary:Option<::ConfigurationCore::Binary::Struct>,
 
 	/// The build and run profiles, by name.
 	#[serde(rename = "profiles")]
@@ -74,7 +57,7 @@ pub struct Struct {
 
 	/// The template values every profile starts from.
 	#[serde(rename = "templates")]
-	pub Templates:Option<Template::Struct>,
+	pub Templates:Option<::ConfigurationCore::Template::Struct>,
 
 	/// The environment variable prefix of each crate.
 	#[serde(rename = "env_prefixes")]
@@ -86,11 +69,11 @@ pub struct Struct {
 
 	/// The inventory of every environment variable the build knows.
 	#[serde(rename = "environment_variables")]
-	pub EnvironmentVariables:Option<Environment::Inventory::Struct>,
+	pub EnvironmentVariables:Option<::ConfigurationCore::Environment::Inventory::Struct>,
 
 	/// The CLI settings.
 	#[serde(rename = "cli")]
-	pub CLI:Option<CLI::Struct>,
+	pub CLI:Option<::ConfigurationCore::CLI::Struct>,
 }
 
 use bbtree::unsync::BBTreeMap;

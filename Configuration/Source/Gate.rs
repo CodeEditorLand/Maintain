@@ -186,10 +186,24 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 	);
 
 	if let Ok(Root) = ::Runtime::Root::Fn::Fn() {
+		// A full-slot cache hit skips Run_Selected_Names; prune the Gate-owned
+		// namespaces here so stale/corrupt Gate rows are still collected once.
+		// Misses prune inside Run_Selected_Names; bypass/uncached paths skip.
+		if matches!(Cache, Hosted::Stage::Cache_Status::Hit)
+			&& !crate::Validate::Incremental::Bypass_Active()
+		{
+			crate::Gate::Incremental::Prune_Owned(&Root);
+		}
+
 		let Selection =
 			crate::Performance::Metrics::Selection::Full_With_Impact(&Root);
 
-		let _ = crate::Performance::Metrics::Emit_Process(&Root, Selection, None);
+		let _ = crate::Performance::Metrics::Emit_Process_With_Bypass(
+			&Root,
+			Selection,
+			None,
+			crate::Validate::Incremental::Bypass_Active(),
+		);
 	}
 
 	Outcome

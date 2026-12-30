@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Type::Collapse: The carried type one reference name denotes, applying the interface
+//! # DeriveEditor::Editor::Extract::Type::Collapse: The carried type one reference name denotes, applying the interface
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Type`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns the
 //!   shared contract.
 
 /// The carried type one reference name denotes, applying the interface

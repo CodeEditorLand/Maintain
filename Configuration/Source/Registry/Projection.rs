@@ -176,128 +176,122 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 	let mut SpliceAllow:Vec<(usize, String)> = Vec::new();
 
 	for Each in Rows {
-		match Column_Text(Each, "Kind").as_str() {
-			"Header" => Out.Schema = Column_Text(Each, "Schema"),
+		match Each.Column_Text("Kind").as_str() {
+			"Header" => Out.Schema = Each.Column_Text("Schema"),
 
 			"Owner" => {
 				Owners.push((
-					Column_Unsigned(Each, "Order"),
+					Each.Column_Unsigned("Order"),
 					super::Ledger::Owner::Struct {
-						Name:Column_Text(Each, "Name"),
+						Name:Each.Column_Text("Name"),
 
-						Root:Column_Text(Each, "Root"),
+						Root:Each.Column_Text("Root"),
 
-						Provides:Column_List(Each, "Provides"),
+						Provides:Each.Column_List("Provides"),
 					},
 				))
 			},
 
 			"Generator" => {
 				Generators.push((
-					Column_Unsigned(Each, "Order"),
+					Each.Column_Unsigned("Order"),
 					super::Ledger::Row::Struct {
-						ID:Column_Text(Each, "ID"),
+						ID:Each.Column_Text("ID"),
 
-						Owner:Column_Text(Each, "Owner"),
+						Owner:Each.Column_Text("Owner"),
 
-						Producer:Column_Text(Each, "Producer"),
+						Producer:Each.Column_Text("Producer"),
 
-						Source:Column_Text(Each, "Source"),
+						Source:Each.Column_Text("Source"),
 
-						Version:Column_Text(Each, "Version"),
+						Version:Each.Column_Text("Version"),
 
-						Schema:Column_Text(Each, "Schema"),
+						Schema:Each.Column_Text("Schema"),
 
-						Certificate:Column_Text(Each, "Certificate"),
+						Certificate:Each.Column_Text("Certificate"),
 
-						Regen:Column_Text(Each, "Regen"),
+						Regen:Each.Column_Text("Regen"),
 
-						Policy:Column_Text(Each, "Policy"),
+						Policy:Each.Column_Text("Policy"),
 
-						CertificatePolicy:Column_Text(
-							Each,
-							"CertificatePolicy",
-						),
+						CertificatePolicy:Each.Column_Text("CertificatePolicy"),
 
-						Status:Column_Text(Each, "Status"),
+						Status:Each.Column_Text("Status"),
 
-						Model:Column_Text(Each, "Model"),
+						Model:Each.Column_Text("Model"),
 
-						Inputs:Column_List(Each, "Inputs"),
+						Inputs:Each.Column_List("Inputs"),
 
-						Outputs:Column_List(Each, "Outputs"),
+						Outputs:Each.Column_List("Outputs"),
 
-						Renderer:Column_Text(Each, "Renderer"),
+						Renderer:Each.Column_Text("Renderer"),
 
-						Effect:Column_Text(Each, "Effect"),
+						Effect:Each.Column_Text("Effect"),
 
-						Gate:Column_Text(Each, "Gate"),
+						Gate:Each.Column_Text("Gate"),
 					},
 				))
 			},
 
 			"Artifact" => {
 				Artifacts.push((
-					Column_Unsigned(Each, "Order"),
+					Each.Column_Unsigned("Order"),
 					super::Ledger::Artifact::Struct {
-						ID:Column_Text(Each, "ID"),
+						ID:Each.Column_Text("ID"),
 
-						Domain:Column_Text(Each, "Domain"),
+						Domain:Each.Column_Text("Domain"),
 
-						Producer:Column_Text(Each, "Producer"),
+						Producer:Each.Column_Text("Producer"),
 
-						Source:Column_Text(Each, "Source"),
+						Source:Each.Column_Text("Source"),
 
-						Version:Column_Text(Each, "Version"),
+						Version:Each.Column_Text("Version"),
 
-						Schema:Column_Text(Each, "Schema"),
+						Schema:Each.Column_Text("Schema"),
 
-						Certificate:Column_Text(Each, "Certificate"),
+						Certificate:Each.Column_Text("Certificate"),
 
-						Inputs:Column_List(Each, "Inputs"),
+						Inputs:Each.Column_List("Inputs"),
 
-						Outputs:Column_List(Each, "Outputs"),
+						Outputs:Each.Column_List("Outputs"),
 
-						Regen:Column_Text(Each, "Regen"),
+						Regen:Each.Column_Text("Regen"),
 
-						Policy:Column_Text(Each, "Policy"),
+						Policy:Each.Column_Text("Policy"),
 
-						CertificatePolicy:Column_Text(
-							Each,
-							"CertificatePolicy",
-						),
+						CertificatePolicy:Each.Column_Text("CertificatePolicy"),
 
-						Gate:Column_Text(Each, "Gate"),
+						Gate:Each.Column_Text("Gate"),
 					},
 				))
 			},
 
 			"Finding" => {
 				Findings.push((
-					Column_Unsigned(Each, "Order"),
+					Each.Column_Unsigned("Order"),
 					super::Ledger::Finding::Struct {
-						ID:Column_Text(Each, "ID"),
+						ID:Each.Column_Text("ID"),
 
-						Mode:Column_Text(Each, "Mode"),
+						Mode:Each.Column_Text("Mode"),
 
-						Detail:Column_Text(Each, "Detail"),
+						Detail:Each.Column_Text("Detail"),
 
-						Writers:Column_List(Each, "Writers"),
+						Writers:Each.Column_List("Writers"),
 					},
 				))
 			},
 
 			"Overlap" => {
 				Overlaps.push((
-					Column_Unsigned(Each, "Order"),
-					Column_Text(Each, "Path"),
+					Each.Column_Unsigned("Order"),
+					Each.Column_Text("Path"),
 				))
 			},
 
 			"SpliceAllow" => {
 				SpliceAllow.push((
-					Column_Unsigned(Each, "Order"),
-					Column_Text(Each, "Path"),
+					Each.Column_Unsigned("Order"),
+					Each.Column_Text("Path"),
 				))
 			},
 
@@ -553,52 +547,6 @@ fn Row(
 
 		Source_Digest:String::new(),
 	}
-}
-
-fn Column_Text(Row:&Store::Derived::Row::Type, Name:&str) -> String {
-	Row.Values
-		.iter()
-		.find(|Each| Each.Name == Name)
-		.and_then(|Each| {
-			match &Each.Value {
-				Store::Derived::Value::Enum::Text(Text) => Some(Text.clone()),
-
-				_ => None,
-			}
-		})
-		.unwrap_or_default()
-}
-
-fn Column_Unsigned(Row:&Store::Derived::Row::Type, Name:&str) -> usize {
-	Row.Values
-		.iter()
-		.find(|Each| Each.Name == Name)
-		.and_then(|Each| {
-			match &Each.Value {
-				Store::Derived::Value::Enum::Unsigned(Number) => {
-					Some(*Number as usize)
-				},
-
-				_ => None,
-			}
-		})
-		.unwrap_or_default()
-}
-
-fn Column_List(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
-	Row.Values
-		.iter()
-		.find(|Each| Each.Name == Name)
-		.and_then(|Each| {
-			match &Each.Value {
-				Store::Derived::Value::Enum::TextList(Items) => {
-					Some(Items.clone())
-				},
-
-				_ => None,
-			}
-		})
-		.unwrap_or_default()
 }
 
 #[cfg(test)]

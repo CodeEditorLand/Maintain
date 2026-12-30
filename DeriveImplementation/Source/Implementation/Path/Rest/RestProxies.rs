@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Rest::RestProxies: The legacy logical key for the Rest proxy fact.
+//! # DeriveImplementation::Implementation::Path::Rest::RestProxies: The legacy logical key for the Rest proxy fact.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Rest`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Rest`; the parent module owns
 //!   the shared contract.
 
 /// The legacy logical key for the Rest proxy fact rows in

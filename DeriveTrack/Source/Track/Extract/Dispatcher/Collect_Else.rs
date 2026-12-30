@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Dispatcher::Collect_Else: Collect from the `else` arm of a generated branch.
+//! # DeriveTrack::Track::Extract::Dispatcher::Collect_Else: Collect from the `else` arm of a generated branch.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
 //!   the shared contract.
 
 /// Collect from the `else` arm of a generated branch.

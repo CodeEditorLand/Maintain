@@ -96,7 +96,13 @@ pub fn Fn<T:serde::de::DeserializeOwned>(
 		.map_err(|Why| format!("implementation: {Relative}: {Why}"));
 	}
 
-	serde_json::from_str(&Read(LandRoot, Relative)?)
+	let At = LandRoot.join(Relative);
+
+	let Handle = std::fs::File::open(&At).map_err(|Why| {
+		format!("implementation: cannot read `{}`: {Why}", At.display())
+	})?;
+
+	serde_json::from_reader(std::io::BufReader::new(Handle))
 		.map_err(|Why| format!("implementation: {Relative}: {Why}"))
 }
 
@@ -129,6 +135,43 @@ pub fn Digest(
 	Ok(Out)
 }
 
-use std::path::Path;
+#[cfg(test)]
+mod Tests {
+	use super::Fn;
 
-use crate::Read::Read::Fn as Read;
+	#[test]
+	fn reads_large_json_array_and_preserves_error_contexts() {
+		let Root = TestSupport::Scratch::Dir::Fn("land-implementation-json", "root");
+
+		let Padding = "x".repeat(200_000);
+
+		std::fs::write(Root.join("large.json"), format!("[\"{Padding}\"]"))
+			.expect("write large json");
+
+		let Rows:Vec<String> =
+			Fn(&Root, "large.json").expect("read large array");
+
+		assert_eq!(Rows.len(), 1);
+
+		assert_eq!(Rows[0].len(), 200_000);
+
+		let Missing =
+			Fn::<serde_json::Value>(&Root, "missing.json").expect_err("missing");
+
+		assert!(
+			Missing.contains("implementation: cannot read")
+				&& Missing.contains("missing.json"),
+			"{Missing}"
+		);
+
+		std::fs::write(Root.join("bad.json"), b"[not json").expect("write bad");
+
+		let Bad = Fn::<serde_json::Value>(&Root, "bad.json").expect_err("bad");
+
+		assert!(Bad.contains("implementation: bad.json"), "{Bad}");
+
+		TestSupport::Scratch::Clean::Fn(&Root);
+	}
+}
+
+use std::path::Path;

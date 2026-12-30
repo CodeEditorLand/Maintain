@@ -11,7 +11,7 @@
 //!   validator/gate inputs), `Rest::Fact::Family::Families` (fact family ->
 //!   producer or validator/gate that reads or writes one of its sections, and
 //!   family outputs), `crate::Registry::{Validators, Derivation_Gates}`,
-//!   `crate::Gate::Checks`, `crate::VerificationMatrix::Registry::{Rows,
+//!   `crate::Gate::Checks`, `::VerificationMatrix::Registry::{Rows,
 //!   Gate_Inputs}` (validator/gate -> matrix row -> unit/vitest test, scenario
 //!   and probe). No second table or hand-maintained edge list exists.
 //! - `Graph::Targets` / `Graph::Sources`: deterministic adjacency lookup in
@@ -563,14 +563,14 @@ impl Graph {
 			}
 		}
 
-		for Matrix in crate::VerificationMatrix::Registry::Rows() {
+		for Matrix in ::VerificationMatrix::Registry::Rows() {
 			for Gate in Matrix.Structural_Gates {
 				let (Kind, Name) = match Gate.Kind {
-					crate::VerificationMatrix::Model::Gate_Kind::Validator => {
+					::VerificationMatrix::Model::Gate_Kind::Validator => {
 						(Node_Kind::Validator, Gate.Name)
 					},
 
-					crate::VerificationMatrix::Model::Gate_Kind::Gate => {
+					::VerificationMatrix::Model::Gate_Kind::Gate => {
 						(Node_Kind::Gate, Gate.Name)
 					},
 				};
@@ -650,10 +650,10 @@ fn Add_Control(
 
 	Row_ID:&str,
 
-	Control:&crate::VerificationMatrix::Model::Negative_Control,
+	Control:&::VerificationMatrix::Model::Negative_Control,
 ) {
 	match Control.Kind {
-		crate::VerificationMatrix::Model::Control_Kind::Scenario => {
+		::VerificationMatrix::Model::Control_Kind::Scenario => {
 			Graph.Add(
 				Node_Kind::Row,
 				Row_ID,
@@ -663,7 +663,7 @@ fn Add_Control(
 			);
 		},
 
-		crate::VerificationMatrix::Model::Control_Kind::Unit_Test => {
+		::VerificationMatrix::Model::Control_Kind::Unit_Test => {
 			Graph.Add(
 				Node_Kind::Row,
 				Row_ID,
@@ -673,7 +673,7 @@ fn Add_Control(
 			);
 		},
 
-		crate::VerificationMatrix::Model::Control_Kind::Vitest_Test => {
+		::VerificationMatrix::Model::Control_Kind::Vitest_Test => {
 			Graph.Add(
 				Node_Kind::Row,
 				Row_ID,
@@ -809,7 +809,7 @@ pub(crate) fn Declarations() -> Vec<Declared> {
 		}
 	}
 
-	for Gate in crate::VerificationMatrix::Registry::Gate_Inputs() {
+	for Gate in ::VerificationMatrix::Registry::Gate_Inputs() {
 		for Input in Gate.Inputs {
 			Out.push(Declared { Is_Validator:false, Name:Gate.Name, Input });
 		}

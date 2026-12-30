@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Kind: how an imported binding is taken from its target
+//! # DeriveEditor::Editor::Extract::Import::Kind: how an imported binding is taken from its target
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module owns the
 //!   shared contract.
 
 /// How an imported binding is taken from its target module.

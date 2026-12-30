@@ -25,7 +25,7 @@ pub fn Fn(Argument:crate::CLI::Build::Argument::Struct) -> Type<()> {
 
 	if Gc_Eligible {
 		if let Ok(Root) = ::Runtime::Root::Fn::Fn() {
-			crate::Tools::PruneIncremental::Run_Build_Gc(&Root, "pre-build");
+			::ToolsCore::PruneIncremental::Run_Build_Gc(&Root, "pre-build");
 		}
 	}
 
@@ -34,7 +34,7 @@ pub fn Fn(Argument:crate::CLI::Build::Argument::Struct) -> Type<()> {
 
 	if Gc_Eligible {
 		if let Ok(Root) = ::Runtime::Root::Fn::Fn() {
-			crate::Tools::PruneIncremental::Run_Build_Gc(&Root, "post-build");
+			::ToolsCore::PruneIncremental::Run_Build_Gc(&Root, "post-build");
 		}
 	}
 

@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Model: The derived transport manifest.
+//! # DeriveTransport::Transport::Project::Model: The derived transport manifest.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Project`; the parent module owns the
+//! - One leaf of `DeriveTransport::Transport::Project`; the parent module owns the
 //!   shared contract.
 
 /// The derived transport manifest.

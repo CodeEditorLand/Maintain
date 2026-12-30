@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Helper::Common_Suffix: The number of trailing path segments two module paths share.
+//! # DeriveSkyChannel::SkyChannel::Extract::Helper::Common_Suffix: The number of trailing path segments two module paths share.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Helper`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Helper`; the parent module owns
 //!   the shared contract.
 
 /// The number of trailing path segments two module paths share.

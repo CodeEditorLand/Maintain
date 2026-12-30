@@ -1,4 +1,4 @@
-//! # Derive::Track: one dispatcher into its selection algebra
+//! # DeriveTrack::Track: one dispatcher into its selection algebra
 //!
 //! ## Contract
 //!

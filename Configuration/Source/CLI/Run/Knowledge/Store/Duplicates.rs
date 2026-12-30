@@ -22,7 +22,7 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 	});
 
 	let Groups =
-		crate::Knowledge::Duplicate::Fn::Fn(std::path::Path::new(&Store))
+		::KnowledgeCore::Duplicate::Fn::Fn(std::path::Path::new(&Store))
 			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	if Groups.is_empty() {

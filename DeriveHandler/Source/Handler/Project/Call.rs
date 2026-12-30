@@ -1,4 +1,4 @@
-//! # Derive::Handler::Project::Call: one dispatch arm call to a handler
+//! # DeriveHandler::Handler::Project::Call: one dispatch arm call to a handler
 //!
 //! ## Contract
 //!

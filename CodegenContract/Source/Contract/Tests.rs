@@ -44,14 +44,7 @@ fn Sample_Output() -> Output {
 }
 
 fn Temp_Root(Label:&str) -> PathBuf {
-	let Root = std::env::temp_dir()
-		.join(format!("land-contract-test-{Label}-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	std::fs::create_dir_all(&Root).expect("create temp root");
-
-	Root
+	TestSupport::Scratch::Dir::Fn("land-contract-test", Label)
 }
 
 fn Primitive(Name:&str) -> Type_Expr { Type_Expr::Primitive(Name.to_string()) }
@@ -785,7 +778,7 @@ fn Pins_Accept_Matching_Sources_And_Reject_Drift() {
 
 	assert_eq!(Failed.len(), 4, "every drifted pin must fail: {Drifted:?}");
 
-	let _ = std::fs::remove_dir_all(&Root);
+	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
 #[test]
@@ -835,7 +828,7 @@ fn Derived_Rows_Publish_Typed_CrossLanguage_Rows() {
 		77
 	);
 
-	let _ = std::fs::remove_dir_all(&Root);
+	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
 #[test]

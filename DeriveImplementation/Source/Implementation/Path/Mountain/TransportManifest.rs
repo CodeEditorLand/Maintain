@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Mountain::TransportManifest: The generated Mountain transport manifest.
+//! # DeriveImplementation::Implementation::Path::Mountain::TransportManifest: The generated Mountain transport manifest.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Mountain`; the parent module
+//! - One leaf of `DeriveImplementation::Implementation::Path::Mountain`; the parent module
 //!   owns the shared contract.
 
 /// The generated Mountain transport manifest.

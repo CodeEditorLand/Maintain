@@ -37,8 +37,8 @@ fn Fn() {
 		Error.contains("TS2322"),
 		"the artifact gate reports the tsrs diagnostic: {Error}"
 	);
-
-	use Store::Build::Generation::Artifact;
 }
+
+use Store::Build::Generation::Artifact;
 
 use crate::Support::Checked::Struct as Checked;

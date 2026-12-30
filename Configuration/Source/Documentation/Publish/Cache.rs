@@ -9,9 +9,9 @@
 //! - `Current(LandRoot, Manifest) -> bool`: true when the recorded entry matches
 //!   the manifest's full key identity.
 //! - `Expected(LandRoot, Tree) -> Option<Manifest>`: the valid recorded
-//!   manifest for `Tree` (schema/tree/source identity match), even when its
-//!   `Cache_Key` is stale, so verification can prove the tree matches its
-//!   recorded publish metadata.
+//!   manifest for `Tree` (schema/tree/producer/source identity match), even
+//!   when its `Cache_Key` is stale, so verification can prove the tree matches
+//!   its recorded publish metadata.
 //!
 //! ## Limits
 //!
@@ -20,11 +20,13 @@
 /// Cache namespace for publish manifests.
 pub const Namespace:&str = "maintain-documentation-publish";
 
+/// Producer digest for one publish manifest schema.
+pub fn Producer(Schema:&str) -> String {
+	Hosted::Stage::Digest_Parts(&["documentation-publish-producer/1", Schema])
+}
+
 fn Key(Manifest:&Manifest::Struct) -> Result<Hosted::Cache::Key::Key, String> {
-	let Producer = Hosted::Stage::Digest_Parts(&[
-		"documentation-publish-producer/1",
-		Manifest.Schema.as_str(),
-	]);
+	let Producer = Producer(&Manifest.Schema);
 
 	Hosted::Cache::Key::Key::Of(
 		Namespace,
@@ -68,9 +70,12 @@ pub fn Expected(LandRoot:&Path, Tree:&str) -> Option<Manifest::Struct> {
 			let Manifest =
 				serde_json::from_value::<Manifest::Struct>(Entry.Payload).ok()?;
 
+			let Expected_Producer = Producer(&Manifest.Schema);
+
 			match Manifest.Schema == Manifest::Schema
 				&& Manifest.Tree.as_str() == Tree
 				&& Manifest.Cache_Key == Entry.Source
+				&& Entry.Producer == Expected_Producer
 			{
 				true => Some(Manifest),
 

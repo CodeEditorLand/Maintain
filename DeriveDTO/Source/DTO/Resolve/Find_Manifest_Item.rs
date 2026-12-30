@@ -1,4 +1,4 @@
-//! # Derive::DTO::Resolve::Find_Manifest_Item: Find the item index one manifest name names in one family.
+//! # DeriveDTO::DTO::Resolve::Find_Manifest_Item: Find the item index one manifest name names in one family.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Resolve`; the parent module owns the shared
 //!   contract.
 
 /// Find the item index one manifest name names in one family.

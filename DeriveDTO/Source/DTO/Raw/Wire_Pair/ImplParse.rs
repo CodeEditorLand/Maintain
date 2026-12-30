@@ -1,4 +1,4 @@
-//! # Derive::DTO::Raw::Wire_Pair::ImplParse: `syn::parse::Parse for Wire_Pair` implementation
+//! # DeriveDTO::DTO::Raw::Wire_Pair::ImplParse: `syn::parse::Parse for Wire_Pair` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw::Wire_Pair`; the parent module owns the
+//! - One leaf of `DeriveDTO::DTO::Raw::Wire_Pair`; the parent module owns the
 //!   shared contract.
 
 impl syn::parse::Parse for Struct {

@@ -7,9 +7,16 @@ use super::Marker::{File_Row, Marker};
 /// Validate and parse the manifest's `files` rows into `(path, sha256)` pairs.
 /// Rejects a missing or non-array `files`, unsafe paths, malformed digests,
 /// duplicate paths and an empty file list.
+#[cfg(test)]
 pub(crate) fn Manifest_Files(Text:&str) -> Option<Vec<(String, String)>> {
 	let Value:serde_json::Value = serde_json::from_str(Text).ok()?;
 
+	Parse_Manifest_Files(&Value)
+}
+
+/// Validate and parse the manifest's `files` rows from an already parsed
+/// document.
+fn Parse_Manifest_Files(Value:&serde_json::Value) -> Option<Vec<(String, String)>> {
 	let Rows = Value.get("files")?.as_array()?;
 
 	let mut Out:Vec<(String, String)> = Vec::new();
@@ -36,35 +43,22 @@ pub(crate) fn Manifest_Files(Text:&str) -> Option<Vec<(String, String)>> {
 	Some(Out)
 }
 
-/// Lowercase SHA-256 hex digest of `Bytes`.
-pub(crate) fn Digest_Of(Bytes:&[u8]) -> String {
-	Hosted::Digest::Bytes::Fn(Bytes)
-}
-
 /// Whether `At` is a file with exactly `Size` bytes and SHA-256 `Digest`.
 pub(crate) fn Matches(At:&Path, Size:u64, Digest:&str) -> bool {
-	let Ok(Meta) = std::fs::metadata(At) else {
-		return false;
-	};
+	match Hosted::Digest::Stream::Read(At) {
+		Ok((Actual, Actual_Size)) => {
+			Actual_Size == Size && Actual == Digest
+		},
 
-	if !Meta.is_file() || Meta.len() != Size {
-		return false;
+		Err(_) => false,
 	}
-
-	let Ok(Bytes) = std::fs::read(At) else {
-		return false;
-	};
-
-	Digest_Of(&Bytes) == Digest
 }
 
 /// Whether `At` is a file whose SHA-256 is `Digest`.
 fn Matches_Digest(At:&Path, Digest:&str) -> bool {
-	let Ok(Bytes) = std::fs::read(At) else {
-		return false;
-	};
-
-	Digest_Of(&Bytes) == Digest
+	Hosted::Digest::Stream::Read(At)
+		.map(|(Actual, _)| Actual == Digest)
+		.unwrap_or(false)
 }
 
 /// Capture the validated bundle outputs as content-addressed objects and return
@@ -80,33 +74,42 @@ pub(crate) fn Capture(
 
 	Manifest_Digest:&str,
 ) -> Option<Marker> {
-	let Text =
-		std::fs::read_to_string(Out_Directory.join("manifest.json")).ok()?;
+	let Manifest_Path = Out_Directory.join("manifest.json");
 
-	if Digest_Of(Text.as_bytes()) != Manifest_Digest {
+	let (Manifest_Actual, _) =
+		Hosted::Digest::Stream::Read(&Manifest_Path).ok()?;
+
+	if Manifest_Actual != Manifest_Digest {
 		return None;
 	}
 
-	let Rows = Manifest_Files(&Text)?;
+	let Handle = std::fs::File::open(&Manifest_Path).ok()?;
 
-	if !Hosted::Cache::Object::Store(Dir, Manifest_Digest, Text.as_bytes()) {
+	let Value:serde_json::Value =
+		serde_json::from_reader(std::io::BufReader::new(Handle)).ok()?;
+
+	let Rows = Parse_Manifest_Files(&Value)?;
+
+	if !Hosted::Cache::Object::Store_Path(Dir, Manifest_Digest, &Manifest_Path) {
 		return None;
 	}
 
 	let mut Files:Vec<File_Row> = Vec::with_capacity(Rows.len());
 
 	for (Path, Digest) in Rows {
-		let Bytes = std::fs::read(Out_Directory.join(&Path)).ok()?;
+		let At = Out_Directory.join(&Path);
 
-		if Digest_Of(&Bytes) != Digest {
+		let (Actual, Size) = Hosted::Digest::Stream::Read(&At).ok()?;
+
+		if Actual != Digest {
 			return None;
 		}
 
-		if !Hosted::Cache::Object::Store(Dir, &Digest, &Bytes) {
+		if !Hosted::Cache::Object::Store_Path(Dir, &Digest, &At) {
 			return None;
 		}
 
-		Files.push(File_Row { Path, Size:Bytes.len() as u64, Digest });
+		Files.push(File_Row { Path, Size, Digest });
 	}
 
 	Some(Marker {

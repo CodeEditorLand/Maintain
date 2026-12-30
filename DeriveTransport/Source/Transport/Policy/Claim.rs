@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Claim: the classification reasons for effect claims that name no manifest row.
+//! # DeriveTransport::Transport::Policy::Claim: the classification reasons for effect claims that name no manifest row.
 //!
 //! ## Contract
 //!
@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - Holds spellings only; `Derive::Transport::Fn::Fn` applies them.
+//! - Holds spellings only; `DeriveTransport::Transport::Fn::Fn` applies them.
 //!
 //! Because: the classification reasons are one authored statement shared by the
 //! derivation and its tests.

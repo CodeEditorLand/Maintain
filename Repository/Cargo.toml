@@ -28,7 +28,6 @@ Compositional = { workspace = true }
 Evidential = { workspace = true }
 Generator = { workspace = true }
 Hosted = { workspace = true }
-Identity = { workspace = true }
 Lexeme = { workspace = true }
 Runtime = { workspace = true }
 
@@ -36,3 +35,6 @@ Runtime = { workspace = true }
 bbtree = { workspace = true }
 clap = { workspace = true }
 git2 = { workspace = true }
+
+[dev-dependencies]
+TestSupport = { workspace = true }

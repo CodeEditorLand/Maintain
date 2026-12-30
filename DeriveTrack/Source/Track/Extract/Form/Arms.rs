@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Form::Arms: The operation literals one `CreateEffect` body implements.
+//! # DeriveTrack::Track::Extract::Form::Arms: The operation literals one `CreateEffect` body implements.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
 /// The operation literals one `CreateEffect` body implements.

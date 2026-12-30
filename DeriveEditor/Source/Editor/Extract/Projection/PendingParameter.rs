@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Projection::PendingParameter: One parameter, collected before its default is lowered.
+//! # DeriveEditor::Editor::Extract::Projection::PendingParameter: One parameter, collected before its default is lowered.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
 //!   the shared contract.
 
 /// One parameter, collected before its default is lowered.

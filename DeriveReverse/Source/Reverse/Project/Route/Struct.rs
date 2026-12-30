@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Route::Struct: one emitted reverse route row.
+//! # DeriveReverse::Reverse::Project::Route::Struct: one emitted reverse route row.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Project::Route`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Project::Route`; the parent module owns the
 //!   shared contract.
 
 /// One emitted reverse route row.

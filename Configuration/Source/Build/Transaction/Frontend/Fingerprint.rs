@@ -298,16 +298,11 @@ fn Collect<F:Fn(&str) -> bool>(
 
 	Out:&mut Vec<String>,
 ) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		let Name = Entry.file_name();
-
-		let Name = Name.to_string_lossy();
+	for Path in Hosted::Walk::Entries::Fn(Dir) {
+		let Name = Path
+			.file_name()
+			.map(|Each| Each.to_string_lossy())
+			.unwrap_or_default();
 
 		let Is_Directory = std::fs::symlink_metadata(&Path)
 			.map(|Meta| Meta.is_dir())
@@ -319,8 +314,8 @@ fn Collect<F:Fn(&str) -> bool>(
 			}
 
 			Collect(Root, &Path, Excluded, Out);
-		} else if let Ok(Rel) = Path.strip_prefix(Root) {
-			Out.push(Hosted::Path::Slash::Fn(&Rel.to_string_lossy()));
+		} else if let Some(Rel) = Hosted::Path::Relative::Fn(Root, &Path) {
+			Out.push(Rel);
 		}
 	}
 }

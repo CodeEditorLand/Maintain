@@ -278,7 +278,7 @@ pub fn Read_Manifests(
 		Out.insert((*Owner).to_string(), {
 			let Eliminated:Vec<String> = {
 				let Eliminated:toml::Value =
-					toml::from_str(&std::fs::read_to_string(&At).map_err(
+					toml::from_str(&Hosted::Scan::File::Text(&At).map_err(
 						|Cause| format!("{}: {Cause}", At.display()),
 					)?)
 					.map_err(|Cause| format!("{}: {Cause}", At.display()))?;

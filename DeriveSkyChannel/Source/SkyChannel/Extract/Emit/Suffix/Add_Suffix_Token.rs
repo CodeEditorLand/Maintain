@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Suffix::Add_Suffix_Token: Add the suffix one token names and its kebab-case spelling.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix::Add_Suffix_Token: Add the suffix one token names and its kebab-case spelling.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Suffix`; the parent module
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix`; the parent module
 //!   owns the shared contract.
 
 /// Add the suffix one token names and its kebab-case spelling.

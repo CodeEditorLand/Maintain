@@ -51,12 +51,12 @@ pub fn Fn(
 	// instruction; a generating run refreshes stale facts first.
 	match Check {
 		true => {
-			crate::Facts::Ensure::Check(&Root)
+			::Facts::Ensure::Check(&Root)
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 		},
 
 		false => {
-			crate::Facts::Ensure::Auto(&Root)
+			::Facts::Ensure::Auto(&Root)
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 		},
 	}

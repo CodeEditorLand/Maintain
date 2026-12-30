@@ -39,17 +39,13 @@ use std::path::{Path, PathBuf};
 
 /// Convert a native path to forward slashes.
 pub fn To_Posix(Value:&Path) -> String {
-	Value.to_string_lossy().replace('\\', "/")
+	Hosted::Path::Slash::Fn(&Value.to_string_lossy())
 }
 
 /// Path relative to `Root` in forward-slash form; an unrelated path is
 /// returned in full.
 pub fn Relative_To(Root:&Path, Path:&Path) -> String {
-	match Path.strip_prefix(Root) {
-		Ok(Relative) => To_Posix(Relative),
-
-		Err(_) => To_Posix(Path),
-	}
+	Hosted::Path::Relative_Or::Fn(Root, Path)
 }
 
 /// Whether the path exists.

@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Compare: The disagreement between what each domain claims and what it implements.
+//! # DeriveTrack::Track::Extract::Compare: The disagreement between what each domain claims and what it implements.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveTrack::Track::Extract`; the parent module owns the shared
 //!   contract.
 
 /// The disagreement between what each domain claims and what it implements.

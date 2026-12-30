@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Listen::TypeScriptExtractor: The one selection pass over a parsed TypeScript module.
+//! # DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptExtractor: The one selection pass over a parsed TypeScript module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Listen`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen`; the parent module owns
 //!   the shared contract.
 
 /// The one selection pass over a parsed TypeScript module.

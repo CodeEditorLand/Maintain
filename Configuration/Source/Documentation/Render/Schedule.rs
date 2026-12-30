@@ -91,7 +91,6 @@ use std::{path::Path, sync::Arc};
 use ::Generator::Runtime::Error::Result::Type;
 use ::Runtime::Pool;
 
-use crate::Documentation::{
-	Render::{Input, Plan, Step},
-	Scope,
-};
+use ::DocumentationCore::Scope;
+
+use crate::Documentation::Render::{Input, Plan, Step};

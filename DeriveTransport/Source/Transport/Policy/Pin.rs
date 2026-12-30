@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Pin: the authored coverage expectations for the derived transport manifest.
+//! # DeriveTransport::Transport::Policy::Pin: the authored coverage expectations for the derived transport manifest.
 //!
 //! ## Contract
 //!

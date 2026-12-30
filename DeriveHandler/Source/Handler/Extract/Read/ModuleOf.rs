@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Read::ModuleOf: The `::`-joined module path of a file under the ARRT handler tree.
+//! # DeriveHandler::Handler::Extract::Read::ModuleOf: The `::`-joined module path of a file under the ARRT handler tree.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the
+//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module owns the
 //!   shared contract.
 
 /// The `::`-joined module path of a file under the ARRT handler tree.

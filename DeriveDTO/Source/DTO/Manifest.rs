@@ -1,4 +1,4 @@
-//! # Derive::DTO::Manifest: the DTO manifest records
+//! # DeriveDTO::DTO::Manifest: the DTO manifest records
 //!
 //! ## Contract
 //!

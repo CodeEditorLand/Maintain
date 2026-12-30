@@ -66,9 +66,7 @@ pub(crate) fn Fn(
 	let mut Paths:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Files {
-		let Relative = Each
-			.get("path")
-			.and_then(serde_json::Value::as_str)
+		let Relative = Hosted::JSON::Field::Str::Fn(Each, "path")
 			.ok_or_else(|| {
 				Enum::Refused(String::from(
 					"bundle manifest file row has no path",
@@ -81,9 +79,7 @@ pub(crate) fn Fn(
 			)));
 		}
 
-		let SHA = Each
-			.get("sha256")
-			.and_then(serde_json::Value::as_str)
+		let SHA = Hosted::JSON::Field::Str::Fn(Each, "sha256")
 			.ok_or_else(|| {
 				Enum::Refused(format!(
 					"bundle manifest file `{Relative}` has no sha256"
@@ -116,9 +112,7 @@ pub(crate) fn Fn(
 		Paths.insert(Relative.to_string());
 	}
 
-	let Entry = Value
-		.get("entry")
-		.and_then(serde_json::Value::as_str)
+	let Entry = Hosted::JSON::Field::Str::Fn(&Value, "entry")
 		.filter(|Each| !Each.is_empty())
 		.ok_or_else(|| {
 			Enum::Refused(String::from("bundle manifest has no entry"))
@@ -146,9 +140,7 @@ pub(crate) fn Fn(
 	}
 
 	if Plan.Mode == "bundled" {
-		let Base = Value
-			.get("base")
-			.and_then(serde_json::Value::as_str)
+		let Base = Hosted::JSON::Field::Str::Fn(&Value, "base")
 			.filter(|Each| !Each.is_empty())
 			.ok_or_else(|| {
 				Enum::Refused(String::from("bundle manifest has no base"))
@@ -170,8 +162,7 @@ pub(crate) fn Fn(
 
 		let RootRaw = Value
 			.get("runtime")
-			.and_then(|Each| Each.get("vscodeFileRoot"))
-			.and_then(serde_json::Value::as_str)
+			.and_then(|Each| Hosted::JSON::Field::Str::Fn(Each, "vscodeFileRoot"))
 			.filter(|Each| !Each.is_empty())
 			.ok_or_else(|| {
 				Enum::Refused(String::from(

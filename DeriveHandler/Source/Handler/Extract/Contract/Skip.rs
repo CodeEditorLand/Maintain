@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Contract::Skip: The helper modules under the handler tree that are not ARRT handlers.
+//! # DeriveHandler::Handler::Extract::Contract::Skip: The helper modules under the handler tree that are not ARRT handlers.
 //!
 //! ## Contract
 //!
@@ -6,11 +6,11 @@
 //!   public `Fn`/`Route` helper but are not ARRT handler modules.
 //! - `MUST` list a module here when it is a shared helper leaf created by
 //!   decomposition; an unlisted module with no vocabulary/channel match and no
-//!   `Derive::Handler::Override` row still fails generation.
+//!   `DeriveHandler::Handler::Override` row still fails generation.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Contract`; the parent module owns
+//! - One leaf of `DeriveHandler::Handler::Extract::Contract`; the parent module owns
 //!   the shared contract.
 
 /// The helper modules under the handler tree that are not ARRT handlers.

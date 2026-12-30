@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Model::OperationKind: Whether an operation is reached through the type or through an instance.
+//! # DeriveEditor::Editor::Project::Model::OperationKind: Whether an operation is reached through the type or through an instance.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Project::Model`; the parent module owns the
 //!   shared contract.
 
 /// Whether an operation is reached through the type or through an instance.

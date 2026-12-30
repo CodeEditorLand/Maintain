@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	let _Serial = crate::Support::Land::Serial();
+	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-layout-edges");
 
-	let _Environment = crate::Support::Land::Isolate(&At);
+	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
@@ -63,9 +63,58 @@ fn Fn() {
 
 	assert!(Missing_Headers.starts_with("_headers:"), "{Missing_Headers}");
 
+	let Bad_Dir = At.join("Element/Bad");
+
+	fs::create_dir_all(Bad_Dir.join(Tree::Path).join("doc")).expect("bad doc");
+
+	fs::write(Bad_Dir.join("Cargo.toml"), "not = [valid").expect("bad manifest");
+
+	Header::Fn(&At, &Bad_Dir).expect("bad policy");
+
+	fs::write(
+		Bad_Dir.join(Tree::Path).join("doc").join("index.html"),
+		"<p>bad</p>",
+	)
+	.expect("bad index");
+
+	let Bad = Scope::Struct { Name:"Bad".to_string(), Directory:Bad_Dir };
+
+	Publish::Manifest::Fn(&At, &Bad).expect("bad manifest inventory");
+
+	let Targets_Error = Publish::Verify::Fn(&At, &Bad, None).expect_err("bad targets");
+
+	assert!(Targets_Error.contains("Cargo.toml"), "{Targets_Error}");
+
+	let Missing_Manifest_Dir = At.join("Element/NoManifest");
+
+	fs::create_dir_all(Missing_Manifest_Dir.join(Tree::Path).join("doc"))
+		.expect("no manifest doc");
+
+	Header::Fn(&At, &Missing_Manifest_Dir).expect("no manifest policy");
+
+	fs::write(
+		Missing_Manifest_Dir.join(Tree::Path).join("doc").join("index.html"),
+		"<p>no manifest</p>",
+	)
+	.expect("no manifest index");
+
+	let No_Manifest = Scope::Struct {
+		Name:"NoManifest".to_string(),
+
+		Directory:Missing_Manifest_Dir,
+	};
+
+	Publish::Manifest::Fn(&At, &No_Manifest).expect("no manifest inventory");
+
+	let Missing_Manifest =
+		Publish::Verify::Fn(&At, &No_Manifest, None).expect_err("missing Cargo.toml");
+
+	assert!(Missing_Manifest.contains("Cargo.toml"), "{Missing_Manifest}");
+
 	let _ = fs::remove_dir_all(&At);
 }
 
 use std::fs;
 
-use LibraryMaintain::Documentation::{Header, Publish, Render, Scope, Tree};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render};

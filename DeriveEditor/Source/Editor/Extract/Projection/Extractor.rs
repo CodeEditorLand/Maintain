@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Projection::Extractor: The selection pass.
+//! # DeriveEditor::Editor::Extract::Projection::Extractor: The selection pass.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
 //!   the shared contract.
 
 /// The selection pass.

@@ -67,12 +67,10 @@ pub async fn Fetch_Async(
 
 /// Fetches one URL on a private current-thread runtime.
 pub fn Fetch(URL:&str, Timeout:Duration) -> Result<Fetched, String> {
-	let Runtime = tokio::runtime::Builder::new_current_thread()
-		.enable_all()
-		.build()
+	let Runtime = Hosted::Execution::Runtime::Current_Thread()
 		.map_err(|Error| format!("HTTP runtime: {Error}"))?;
 
-	Runtime.block_on(Fetch_Async(URL, Timeout))
+	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, Fetch_Async(URL, Timeout))
 }
 
 /// Fetches and parses one JSON document, refusing a non-2xx response.

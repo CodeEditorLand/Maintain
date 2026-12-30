@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Expression::Combine: Whether two projected types are numeric, and in which domain.
+//! # DeriveEditor::Editor::Lower::Expression::Combine: Whether two projected types are numeric, and in which domain.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Expression`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
 //!   the shared contract.
 
 /// Whether two projected types are numeric, and in which domain.

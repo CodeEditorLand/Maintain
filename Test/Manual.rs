@@ -21,7 +21,8 @@
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Manual::{Catalog, Generator_ID, Pages, Render, Text};
+use ::Manual::{Generator_ID, Pages, Render, Text};
+use LibraryMaintain::Manual::Catalog;
 
 fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
@@ -468,7 +469,7 @@ fn reactor_manual_documents_both_cores_and_its_icon() {
 
 #[test]
 fn metadata_digest_invalidates_manual_pages_and_whole_input() {
-	let A = LibraryMaintain::Manual::Model::Catalog {
+	let A = ::Manual::Model::Catalog {
 		Profiles:Vec::new(),
 		Flavors:Vec::new(),
 		Shells:Vec::new(),
@@ -506,7 +507,7 @@ fn metadata_digest_invalidates_manual_pages_and_whole_input() {
 
 	assert_eq!(
 		Real.Metadata_Digest,
-		LibraryMaintain::Template::Stage::Metadata_Digest(&root())
+		::TemplateCore::Stage::Metadata_Digest(&root())
 	);
 
 	let Index = Render::Index(&Real).expect("manual index");

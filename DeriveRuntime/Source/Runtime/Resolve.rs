@@ -1,4 +1,4 @@
-//! # Derive::Runtime::Resolve: an exact pin against an acquired cache
+//! # DeriveRuntime::Runtime::Resolve: an exact pin against an acquired cache
 //!
 //! ## Contract
 //!

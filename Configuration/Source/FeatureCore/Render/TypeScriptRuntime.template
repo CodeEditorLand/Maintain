@@ -8,8 +8,13 @@
 // (`Generated_FeatureCore::Runtime`). The capability/tier vocabulary lives in
 // the compact `Capability.ts` module and is re-exported here so existing imports
 // keep working; constant-only consumers import `Capability.js` directly.
+//
+// The exported profile maps derive from one compact profile row table: each row
+// names a profile once and references the shared string pool and the kind,
+// Cargo feature, capability and feature-set tables by index, so the exported
+// maps keep profile insertion order and fresh per-profile objects/arrays.
 
-import { IsCapabilityName } from "./Capability.js";
+import { CapabilityNames, CapabilityValues, IsCapabilityName } from "./Capability.js";
 
 export const FeatureCoreSchema = __LAND_TEMPLATE_SCHEMA__;
 export const FeatureCoreVersion = __LAND_TEMPLATE_VERSION__;
@@ -18,9 +23,12 @@ export const FeatureCoreFeatureCount = __LAND_TEMPLATE_FEATURE_COUNT__;
 export const FeatureCoreCapabilityCount = __LAND_TEMPLATE_CAPABILITY_COUNT__;
 
 /** Feature identifiers declared by the canonical registry. */
-export const FeatureName = {
-__LAND_TEMPLATE_FEATURE_NAME_OBJECT__
-} as const;
+const FeatureNameRows = [
+__LAND_TEMPLATE_FEATURE_NAME_ROWS__] as const;
+
+export const FeatureName = Object.fromEntries(
+	FeatureNameRows.map((Name): [string, string] => [Name, Name]),
+) as { readonly [Key in (typeof FeatureNameRows)[number]]: Key };
 
 export type FeatureName = (typeof FeatureName)[keyof typeof FeatureName];
 
@@ -47,28 +55,55 @@ export interface ProfileBuild {
 	readonly CargoFeatures: readonly string[];
 }
 
-export const ProfileFlavor: Record<string, string> = {
-__LAND_TEMPLATE_PROFILE_FLAVOR__};
+/** Resolve one shared feature-index list to its registry feature names. */
+const ResolveFeatureNames = (Indices: readonly number[]): string[] => Indices.map((Each): string => FeatureNames[Each]!);
+
+const ProfileStrings: readonly string[] = __LAND_TEMPLATE_PROFILE_STRINGS__;
+
+const ProfileKindRows: readonly (readonly [number, number, number, number])[] = [
+__LAND_TEMPLATE_PROFILE_KIND_ROWS__];
+
+const CargoFeatureRows: readonly (readonly number[])[] = [
+__LAND_TEMPLATE_CARGO_FEATURE_ROWS__];
+
+const ProfileCapabilityRows: readonly (readonly number[])[] = [
+__LAND_TEMPLATE_PROFILE_CAPABILITY_ROWS__];
+
+const CapabilityOrder: readonly number[] = [__LAND_TEMPLATE_CAPABILITY_ORDER__];
+
+const ProfileFeatureRows: readonly (readonly number[])[] = [
+__LAND_TEMPLATE_PROFILE_FEATURE_ROWS__];
+
+/** Compact profile rows: base, flavor, reactor flag (0/1), kind, Cargo profile, Cargo feature set, capability set, feature set. */
+type ProfileRow = readonly [number, number, number, number, number, number, number, number];
+
+const ProfileRows: readonly ProfileRow[] = [
+__LAND_TEMPLATE_PROFILE_ROWS__];
+
+__LAND_TEMPLATE_PROFILE_NAME_ROWS____LAND_TEMPLATE_PROFILE_NAME_HELPER__const ProfileMap = <Value>(Select: (Row: ProfileRow, Index: number) => Value): Record<string, Value> =>
+	Object.fromEntries(ProfileRows.map((Row, Index): [string, Value] => [ProfileNameOf(Row, Index), Select(Row, Index)]));
+
+export const ProfileFlavor: Record<string, string> = ProfileMap((Row, _Index) => ProfileStrings[Row[1]]!);
 
 export const ProfileNames: readonly string[] = Object.keys(ProfileFlavor);
 
-export const ProfileReactor: Record<string, boolean> = {
-__LAND_TEMPLATE_PROFILE_REACTOR__};
+export const ProfileReactor: Record<string, boolean> = ProfileMap((Row, _Index) => Row[2] === 1);
 
-export const ProfileBase: Record<string, string> = {
-__LAND_TEMPLATE_PROFILE_BASE__};
+export const ProfileBase: Record<string, string> = ProfileMap((Row, _Index) => ProfileStrings[Row[0]]!);
 
-export const ProfileKind: Record<string, ProfileKind> = {
-__LAND_TEMPLATE_PROFILE_KIND__};
+export const ProfileKind: Record<string, ProfileKind> = ProfileMap((Row, _Index) => {
+	const Kind = ProfileKindRows[Row[3]]!;
+	return { Shell: ProfileStrings[Kind[0]]!, Workbench: ProfileStrings[Kind[1]]!, ExtensionHost: ProfileStrings[Kind[2]]!, Transport: ProfileStrings[Kind[3]]! };
+});
 
-__LAND_TEMPLATE_PROFILE_BUILD_VALUES__export const ProfileBuild: Record<string, ProfileBuild> = {
-__LAND_TEMPLATE_PROFILE_BUILD__};
+export const ProfileBuild: Record<string, ProfileBuild> = ProfileMap((Row, _Index) => ({ CargoProfile: ProfileStrings[Row[4]]!, Reactor: Row[2] === 1, CargoFeatures: ResolveFeatureNames(CargoFeatureRows[Row[5]]!) }));
 
-__LAND_TEMPLATE_PROFILE_CAPABILITY_VALUES__export const ProfileCapabilities: Record<string, Record<string, string>> = {
-__LAND_TEMPLATE_PROFILE_CAPABILITIES__};
+export const ProfileCapabilities: Record<string, Record<string, string>> = ProfileMap((Row, _Index) => {
+	const Values = ProfileCapabilityRows[Row[6]]!;
+	return Object.fromEntries(CapabilityOrder.map((Index): [string, string] => [CapabilityNames[Index]!, CapabilityValues[CapabilityNames[Index]!]![Values[Index]!]!]));
+});
 
-__LAND_TEMPLATE_PROFILE_FEATURE_VALUES__export const ProfileFeatures: Record<string, readonly string[]> = {
-__LAND_TEMPLATE_PROFILE_FEATURES__};
+export const ProfileFeatures: Record<string, readonly string[]> = ProfileMap((Row, _Index) => ResolveFeatureNames(ProfileFeatureRows[Row[7]]!));
 
 /** Build-define map derived at load from the capability values and reactor flag. */
 export const ProfileDefines: Record<string, Record<string, string>> = Object.fromEntries(

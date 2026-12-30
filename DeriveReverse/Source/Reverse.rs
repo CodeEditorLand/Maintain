@@ -1,4 +1,4 @@
-//! # Derive::Reverse: derive the reverse route rows from protocol facts and senders
+//! # DeriveReverse::Reverse: derive the reverse route rows from protocol facts and senders
 //!
 //! ## Contract
 //!
@@ -57,7 +57,7 @@
 //!   `RouteBindings` with reasons; kinds the signature or sender scan does not
 //!   determine are authored in `RouteKindOverrides` with reasons.
 //! - Does not execute a route handler or verify the generated TypeScript;
-//!   `Codegen::Generator::Reverse` validates the rendered text through OXC.
+//!   `CodegenReverse::Reverse` validates the rendered text through OXC.
 //!
 //! Because: the reverse registry must come from the protocol declarations and
 //! the senders Mountain actually has, while the hand table stays authoritative

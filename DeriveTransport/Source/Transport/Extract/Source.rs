@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Source: the file read and constant-table helpers behind the transport extraction.
+//! # DeriveTransport::Transport::Extract::Source: the file read and constant-table helpers behind the transport extraction.
 //!
 //! ## Contract
 //!

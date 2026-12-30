@@ -54,7 +54,7 @@
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let File = LandRoot.join(::DeriveChannel::SkyEvent::Constants::Source::Const);
 
-	let Text = std::fs::read_to_string(&File).map_err(Enum::IO)?;
+	let Text = Hosted::Scan::File::Text(&File).map_err(Enum::IO)?;
 
 	let Record = Extract::Fn::Fn(&Extract::Request::Struct {
 		Class:"DiskFileSystemProviderClient",
@@ -65,7 +65,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 		Path:DeriveChannel::SkyEvent::Constants::Source::Const,
 
-		Text:&Text,
+		Text:Text.as_ref(),
 	})
 	.map_err(|Each| Enum::Refused(Each.join("; ")))?;
 

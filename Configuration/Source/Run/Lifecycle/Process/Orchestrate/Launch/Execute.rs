@@ -10,6 +10,9 @@
 //!   `Runtime::Command::Supervise::Fn` (mechanism: the `Some` arm below).
 //! - `MUST` keep the plain spawn-and-wait when `Reload` is `None` (mechanism:
 //!   the `None` arm below).
+//! - Console-owning children are started, inherited on stdio and supervised through
+//!   the Maintain Runtime command-stream owner (`Runtime::Command::Stream::{Fn,
+//!   Supervised}`); this leaf constructs no raw process command.
 //!
 //! ## Limits
 //!
@@ -41,59 +44,57 @@ pub(crate) fn Fn(
 	// the package scripts the dev command starts can find `sh`.
 	let Resolved = ::Runtime::Command::Resolve::Fn::Fn(Program);
 
-	let mut Spawn = || -> std::io::Result<std::process::Child> {
-		let mut Command = std::process::Command::new(Program.as_str());
+	// Console-owning children run through the Maintain Runtime command-stream
+	// owner: it resolves the program, inherits stdio, adds the shell PATH and
+	// restarts the child on a debounced generation change through
+	// Runtime::Command::Supervise. No raw process construction remains here.
+	let Args_Text:Vec<&str> = Args.iter().map(String::as_str).collect();
 
-		Command
-			.args(Args)
-			.stdin(Stdio::inherit())
-			.stdout(Stdio::inherit())
-			.stderr(Stdio::inherit())
-			.envs(EnvironmentVariables.iter())
-			.env("MAINTAIN_RUN_MODE", "true");
+	let mut Environment_Pairs:Vec<(&str, &str)> = EnvironmentVariables
+		.iter()
+		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
+		.collect();
 
-		if ::Runtime::Shell::Resolve::Present::Fn() {
-			Command.env("PATH", ::Runtime::Shell::Environment::Path::Fn(&[]));
-		}
+	Environment_Pairs.push(("MAINTAIN_RUN_MODE", "true"));
 
-		Command.spawn()
-	};
+	let Working = std::env::current_dir()
+		.unwrap_or_else(|_| std::path::PathBuf::from("."));
 
-	let Status = match Reload {
+	let Code = match Reload {
 		Some(Generation) => {
 			let Policy = ::Runtime::Command::Supervise::Policy::Fn();
 
-			::Runtime::Command::Supervise::Fn(
-				&mut Spawn,
+			::Runtime::Command::Stream::Supervised(
+				Program.as_str(),
+				&Args_Text,
+				&Working,
+				&Environment_Pairs,
 				&**Generation,
 				&Policy,
 			)
-			.map_err(|Cause| {
-				Enum::ProcessStart(format!(
-					"Failed to start {}: {}",
-					Resolved, Cause
-				))
-			})?
 		},
 
-		None => {
-			let mut Child = Spawn().map_err(|Cause| {
-				Enum::ProcessStart(format!(
-					"Failed to start {}: {}",
-					Resolved, Cause
-				))
-			})?;
+		None => ::Runtime::Command::Stream::Fn(
+			Program.as_str(),
+			&Args_Text,
+			&Working,
+			&Environment_Pairs,
+		),
+	}
+	.map_err(|Cause| {
+		let Detail = match &Cause {
+			::Generator::Runtime::Error::Enum::Command(Message) => Message
+				.strip_prefix(&format!("{Resolved}: "))
+				.unwrap_or(Message)
+				.to_string(),
 
-			Child.wait().map_err(|Cause| {
-				Enum::ProcessStart(format!(
-					"Failed to start {}: {}",
-					Resolved, Cause
-				))
-			})?
-		},
-	};
+			_ => Cause.to_string(),
+		};
 
-	match Status.success() {
+		Enum::ProcessStart(format!("Failed to start {}: {}", Resolved, Detail))
+	})?;
+
+	match Code == 0 {
 		true => {
 			Complete::Fn(true);
 
@@ -101,8 +102,6 @@ pub(crate) fn Fn(
 		},
 
 		false => {
-			let Code = Status.code().unwrap_or(-1);
-
 			Complete::Fn(false);
 
 			Err(Enum::ProcessExit(Code))
@@ -110,14 +109,12 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::process::Stdio;
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Run::{
-	Entry::Error::{Enum, Result::Type},
-	Lifecycle::{
-		Log::Line::{Complete, Start},
-		Process::Orchestrate::Launch::Watcher::Generation,
-	},
-};
+use ::RunError::{Enum, Result::Type};
+
+use ::RunLog::Line::{Complete, Start};
+
+use ::RunWatcher::Generation;
+

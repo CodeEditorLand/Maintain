@@ -24,51 +24,51 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 	for Profile in Profiles {
 		Out.push_str("\tsuper::Descriptor {\n");
 
-		let _ = write!(Out, "\t\tName:{},\n", Quote(&Profile.Name));
+		let _ = write!(Out, "\t\tName:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Name)));
 
-		let _ = write!(Out, "\t\tBase:{},\n", Quote(&Profile.Base));
+		let _ = write!(Out, "\t\tBase:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Base)));
 
 		let _ = write!(Out, "\t\tReactor:{},\n", Profile.Reactor);
 
 		let _ = write!(
 			Out,
 			"\t\tCargo_Profile:{},\n",
-			Quote(&Profile.Cargo_Profile)
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Cargo_Profile))
 		);
 
-		let _ = write!(Out, "\t\tPreset:{},\n", Quote(&Profile.Preset));
+		let _ = write!(Out, "\t\tPreset:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Preset)));
 
-		let _ = write!(Out, "\t\tShell:{},\n", Quote(&Profile.Shell));
+		let _ = write!(Out, "\t\tShell:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Shell)));
 
-		let _ = write!(Out, "\t\tWorkbench:{},\n", Quote(&Profile.Workbench));
+		let _ = write!(Out, "\t\tWorkbench:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Workbench)));
 
 		let _ = write!(
 			Out,
 			"\t\tExtensionHost:{},\n",
-			Quote(&Profile.ExtensionHost)
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.ExtensionHost))
 		);
 
-		let _ = write!(Out, "\t\tTransport:{},\n", Quote(&Profile.Transport));
+		let _ = write!(Out, "\t\tTransport:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Transport)));
 
 		let _ = write!(
 			Out,
 			"\t\tPreset_Compile:{},\n",
-			Quote(&Profile.Preset_Compile)
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Preset_Compile))
 		);
 
-		let _ = write!(Out, "\t\tLandRoute:{},\n", Quote(&Profile.LandRoute));
+		let _ = write!(Out, "\t\tLandRoute:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.LandRoute)));
 
-		let _ = write!(Out, "\t\tVariant:{},\n", Quote(&Profile.Variant));
+		let _ = write!(Out, "\t\tVariant:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Variant)));
 
-		let _ = write!(Out, "\t\tPack:{},\n", Quote(&Profile.Pack));
+		let _ = write!(Out, "\t\tPack:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Pack)));
 
 		let _ = write!(Out, "\t\tBoot:{},\n", Profile.Boot);
 
-		let _ = write!(Out, "\t\tProduct:{},\n", Quote(&Profile.Product));
+		let _ = write!(Out, "\t\tProduct:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Product)));
 
-		let _ = write!(Out, "\t\tFlavor:{},\n", Quote(&Profile.Flavor));
+		let _ = write!(Out, "\t\tFlavor:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Flavor)));
 
-		let _ = write!(Out, "\t\tIcon:{},\n", Quote(&Profile.Icon));
+		let _ = write!(Out, "\t\tIcon:{},\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Profile.Icon)));
 
 		let _ = write!(
 			Out,
@@ -129,11 +129,6 @@ pub fn Fn(Profiles:&[Resolved]) -> String {
 	Out
 }
 
-/// Quote one Rust string literal.
-fn Quote(Value:&str) -> String {
-	format!("\"{}\"", Value.replace('\\', "\\\\").replace('"', "\\\""))
-}
-
 /// Render a Rust slice of borrowed string literals.
 fn Str_Array(Items:&[&str]) -> String {
 	if Items.is_empty() {
@@ -147,7 +142,7 @@ fn Str_Array(Items:&[&str]) -> String {
 			Out.push_str(", ");
 		}
 
-		Out.push_str(&Quote(Each));
+		Out.push_str(&format!("\"{}\"", Hosted::Escape::Rust::Fn(Each)));
 	}
 
 	Out.push(']');

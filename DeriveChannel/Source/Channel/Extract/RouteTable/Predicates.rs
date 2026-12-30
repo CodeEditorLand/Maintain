@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::RouteTable::Predicates: Read the prefix strings of the `Predicate` constant.
+//! # DeriveChannel::Channel::Extract::RouteTable::Predicates: Read the prefix strings of the `Predicate` constant.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::RouteTable`; the parent module owns
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
 /// Read the prefix strings of the `Predicate` constant.

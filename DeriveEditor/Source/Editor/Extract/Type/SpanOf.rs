@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Type::SpanOf: One byte range, in the projection's own spelling.
+//! # DeriveEditor::Editor::Extract::Type::SpanOf: One byte range, in the projection's own spelling.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Type`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns the
 //!   shared contract.
 
 /// One byte range, in the projection's own spelling.

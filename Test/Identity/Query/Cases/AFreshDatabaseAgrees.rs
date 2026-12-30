@@ -16,7 +16,7 @@ fn Fn() {
 	assert_eq!(Build::Fn(&First, One), Build::Fn(&Second, Other));
 }
 
-use salsa::Setter;
+use ::Query::Setter;
 use ::Query::{Build, Input};
 use LibraryMaintain::Identity::{Capture, Fingerprint};
 use Store::Inventory::Query::Database;

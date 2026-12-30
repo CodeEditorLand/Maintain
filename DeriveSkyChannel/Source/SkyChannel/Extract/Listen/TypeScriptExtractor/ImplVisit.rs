@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Listen::TypeScriptExtractor::ImplVisit: `Parse::Visit<Vec<Listen::Struct>> for TypeScriptExtractor` implementation
+//! # DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptExtractor::ImplVisit: `Parse::Visit<Vec<Listen::Struct>> for TypeScriptExtractor` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Listen::TypeScriptExtractor`;
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptExtractor`;
 //!   the parent module owns the shared contract.
 
 impl ::DeriveEditor::Editor::Parse::Visit::Trait<Vec<Listen::Struct>> for Struct<'_> {

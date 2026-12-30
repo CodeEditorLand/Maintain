@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Type::Union_: A union of one carried type and `null`/`undefined` is an optional value.
+//! # DeriveEditor::Editor::Extract::Type::Union_: A union of one carried type and `null`/`undefined` is an optional value.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Type`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns the
 //!   shared contract.
 
 /// A union of one carried type and `null`/`undefined` is an optional value.

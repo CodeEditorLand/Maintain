@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Extract::Row::KeyGroup: one `RouteKeyGroups` entry.
+//! # DeriveReverse::Reverse::Extract::Row::KeyGroup: one `RouteKeyGroups` entry.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Extract::Row`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Extract::Row`; the parent module owns the
 //!   shared contract.
 
 /// One `RouteKeyGroups` entry: a reason and the keys it allowlists.

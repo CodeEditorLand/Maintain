@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Collect: Collect every reverse sender key in the Mountain source tree.
+//! # DeriveReverse::Reverse::Sender::Collect: Collect every reverse sender key in the Mountain source tree.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the shared
 //!   contract.
 
 /// Collect every reverse sender key in the Mountain source tree.
@@ -29,7 +29,7 @@ pub fn Fn(LandRoot:&Path) -> Type<Found> {
 	let mut Out = Found { Keys:BBTreeMap::new(), Kinds:BBTreeMap::new() };
 
 	for File in Files {
-		let Raw = std::fs::read_to_string(&File).map_err(Enum::IO)?;
+		let Raw = Hosted::Scan::File::Text(&File).map_err(Enum::IO)?;
 
 		if !Patterns.Prefilter.is_match(&Raw) {
 			continue;

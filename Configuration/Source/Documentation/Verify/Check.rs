@@ -45,4 +45,4 @@ use std::path::Path;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;
 
-use crate::Documentation::{Policy, Scope, Tree};
+use ::DocumentationCore::{Policy, Scope, Tree};

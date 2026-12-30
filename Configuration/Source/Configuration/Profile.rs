@@ -13,7 +13,7 @@
 //!
 //! - Does not store a build command: `Configuration::Build` reads
 //!   `Configuration.BuildCommands`.
-//! - Does not store aliases: `Configuration::CLI::Struct::ProfileAliases` owns
+//! - Does not store aliases: `ConfigurationCore::CLI::Struct::ProfileAliases` owns
 //!   them.
 //! - Does not supply defaults: an absent field deserialises to `None`.
 

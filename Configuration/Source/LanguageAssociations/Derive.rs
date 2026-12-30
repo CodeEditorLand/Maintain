@@ -31,7 +31,9 @@ use Hosted::Derivation::{
 	Fingerprint,
 };
 
-use super::{Compute, Facts, Model::Output, Render};
+use super::Render;
+
+use ::LanguageAssociations::{Compute, Facts};
 
 /// Input of the language-association domain.
 #[derive(Clone, Debug, Default)]
@@ -49,7 +51,7 @@ pub struct Domain;
 impl DerivationDomain for Domain {
 	type Input = Input;
 
-	type Output = super::Model::Output;
+	type Output = ::LanguageAssociations::Model::Output;
 
 	const ID:&'static str = "Maintain.LanguageAssociations";
 
@@ -137,14 +139,14 @@ impl DerivationDomain for Domain {
 /// without writing artifacts.
 pub fn Derive(
 	Root:&Path,
-) -> Result<Hosted::Derivation::Outcome<Output>, Error> {
+) -> Result<Hosted::Derivation::Outcome<::LanguageAssociations::Model::Output>, Error> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
 
 /// Derive and write changed artifacts write-if-changed through the shared
 /// catalog machine.
-pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<Output>, Error> {
+pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<::LanguageAssociations::Model::Output>, Error> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

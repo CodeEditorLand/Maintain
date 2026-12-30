@@ -1,4 +1,4 @@
-//! # Derive::DTO::Parse::Is_Test: Whether an item carries `#[cfg(test)]`.
+//! # DeriveDTO::DTO::Parse::Is_Test: Whether an item carries `#[cfg(test)]`.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Parse`; the parent module owns the shared
 //!   contract.
 
 /// Whether an item carries `#[cfg(test)]`.

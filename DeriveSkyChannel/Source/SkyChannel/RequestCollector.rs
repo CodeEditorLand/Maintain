@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::RequestCollector: the one selection pass over a parsed Rust module for `SendUserInterfaceRequest` call sites
+//! # DeriveSkyChannel::SkyChannel::RequestCollector: the one selection pass over a parsed Rust module for `SendUserInterfaceRequest` call sites
 //!
 //! ## Contract
 //!
@@ -12,7 +12,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf module of `Derive::SkyChannel`; the parent
+//! - One leaf module of `DeriveSkyChannel::SkyChannel`; the parent
 //!   module owns the shared contract.
 
 #[path = "RequestCollector/ImplVisit.rs"]

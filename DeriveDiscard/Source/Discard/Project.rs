@@ -1,4 +1,4 @@
-//! # Derive::Discard::Project: the discard record and its schema
+//! # DeriveDiscard::Discard::Project: the discard record and its schema
 //!
 //! ## Contract
 //!

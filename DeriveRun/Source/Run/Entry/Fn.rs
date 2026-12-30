@@ -1,4 +1,4 @@
-//! # Derive::Run::Entry::Fn: Project one module and write its plan file.
+//! # DeriveRun::Run::Entry::Fn: Project one module and write its plan file.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Entry`; the parent module owns the shared
 //!   contract.
 
 /// Project one module and write its plan file.
@@ -36,12 +36,14 @@ pub fn Fn(
 
 	let OutPath = Resolve(LandRoot, Out);
 
-	let Text = std::fs::read_to_string(&SourcePath).map_err(|Error| {
+	let Text = Hosted::Scan::File::Text(&SourcePath).map_err(|Error| {
 		::Generator::Runtime::Error::Enum::Refused(format!(
 			"Derive: cannot read `{}`: {Error}",
 			SourcePath.display()
 		))
 	})?;
+
+	let Text = Text.as_ref();
 
 	let Identity = Record(LandRoot, &SourcePath);
 
@@ -80,12 +82,14 @@ pub fn Fn(
 
 		let Path = Resolve(LandRoot, &Written);
 
-		let Text = std::fs::read_to_string(&Path).map_err(|Error| {
+		let Text = Hosted::Scan::File::Text(&Path).map_err(|Error| {
 			::Generator::Runtime::Error::Enum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
 				Path.display()
 			))
 		})?;
+
+		let Text = Text.as_ref();
 
 		let Identity = Record(LandRoot, &Path);
 

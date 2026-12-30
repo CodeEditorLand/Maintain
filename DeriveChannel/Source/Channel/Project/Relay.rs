@@ -1,4 +1,4 @@
-//! # Derive::Channel::Project::Relay: a channel forwarded to a DOM event
+//! # DeriveChannel::Channel::Project::Relay: a channel forwarded to a DOM event
 //!
 //! ## Contract
 //!

@@ -370,15 +370,15 @@ struct Source_Row {
 /// Returns a refusal when a canonical input cannot be read or parsed or when a
 /// row references a channel absent from the Common table.
 pub fn Derive_All(Root:&Path) -> Result<Output, String> {
-	let Channel_Source = Read_Input(Root, Inputs[0])?;
+	let Channel_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[0])?;
 
-	let Priority_Source = Read_Input(Root, Inputs[1])?;
+	let Priority_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[1])?;
 
-	let Vocabulary_Source = Read_Input(Root, Inputs[2])?;
+	let Vocabulary_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[2])?;
 
-	let File_Source = Read_Input(Root, Inputs[3])?;
+	let File_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[3])?;
 
-	let Domain_Source = Read_Input(Root, Inputs[4])?;
+	let Domain_Source = crate::CommandWire::Facts::Read_Input(Root, Inputs[4])?;
 
 	let Channels:Vec<Channel_Entry> = Parse_Channels(&Channel_Source)?;
 
@@ -452,14 +452,6 @@ struct Table_Facts<'a> {
 	Default_Lane:&'a str,
 
 	Vocabulary_By_Wire:&'a BBTreeMap<String, String>,
-}
-
-/// Read one canonical input relative to the Land root.
-fn Read_Input(Root:&Path, Relative:&str) -> Result<String, String> {
-	let At = Root.join(Relative);
-
-	std::fs::read_to_string(&At)
-		.map_err(|Why| format!("{}: {Why}", At.display()))
 }
 
 /// Parse the `DefineChannels! { Variant => "wire", ... }` table.
@@ -1002,7 +994,7 @@ fn Derive_Table(
 		});
 	}
 
-	Push_Check(
+	crate::CommandWire::Compute::Push_Check(
 		&mut Checks,
 		Name,
 		"Channels",
@@ -1013,7 +1005,7 @@ fn Derive_Table(
 		),
 	);
 
-	Push_Check(
+	crate::CommandWire::Compute::Push_Check(
 		&mut Checks,
 		Name,
 		"Vocabulary",
@@ -1024,7 +1016,7 @@ fn Derive_Table(
 		),
 	);
 
-	Push_Check(
+	crate::CommandWire::Compute::Push_Check(
 		&mut Checks,
 		Name,
 		"Capabilities",
@@ -1035,7 +1027,7 @@ fn Derive_Table(
 		),
 	);
 
-	Push_Check(
+	crate::CommandWire::Compute::Push_Check(
 		&mut Checks,
 		Name,
 		"Order",
@@ -1043,7 +1035,7 @@ fn Derive_Table(
 		format!("{} wire(s) are strictly ascending and unique", Rows.len()),
 	);
 
-	Push_Check(
+	crate::CommandWire::Compute::Push_Check(
 		&mut Checks,
 		Name,
 		"UniqueChannels",
@@ -1051,7 +1043,7 @@ fn Derive_Table(
 		format!("{} channel(s) are declared at most once", Rows.len()),
 	);
 
-	Push_Check(
+	crate::CommandWire::Compute::Push_Check(
 		&mut Checks,
 		Name,
 		"Args",
@@ -1062,7 +1054,7 @@ fn Derive_Table(
 		),
 	);
 
-	Push_Check(
+	crate::CommandWire::Compute::Push_Check(
 		&mut Checks,
 		Name,
 		"Routing",
@@ -1074,37 +1066,6 @@ fn Derive_Table(
 	);
 
 	Ok((Table { Name:Name.to_string(), Row_Count:Rows.len(), Rows }, Checks))
-}
-
-/// Record one pass/error check row for a table invariant.
-fn Push_Check(
-	Checks:&mut Vec<::Generator::Validate::CheckRow>,
-
-	Table:&str,
-
-	Invariant:&str,
-
-	Violations:&[String],
-
-	Pass_Detail:String,
-) {
-	let Check = format!("{Table}.{Invariant}");
-
-	if Violations.is_empty() {
-		Checks.push(::Generator::Validate::CheckRow {
-			Check,
-			Detail:Pass_Detail,
-			Level:String::from("pass"),
-		});
-
-		return;
-	}
-
-	Checks.push(::Generator::Validate::CheckRow {
-		Check,
-		Detail:Violations.join("; "),
-		Level:String::from("error"),
-	});
 }
 
 /// The canonical capability id for one channel and derived wire.

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract::GeneratorIdentity::ImplDefault: `Default for GeneratorIdentity` implementation
+//! # DeriveEditor::Editor::Project::Contract::GeneratorIdentity::ImplDefault: `Default for GeneratorIdentity` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract::GeneratorIdentity`; the
+//! - One leaf of `DeriveEditor::Editor::Project::Contract::GeneratorIdentity`; the
 //!   parent module owns the shared contract.
 
 impl Default for Struct {

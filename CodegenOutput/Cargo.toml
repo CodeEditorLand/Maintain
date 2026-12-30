@@ -30,3 +30,6 @@ Runtime = { workspace = true }
 Store = { workspace = true }
 
 # --- External crates ---
+
+[dev-dependencies]
+TestSupport = { workspace = true }

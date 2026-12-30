@@ -14,8 +14,9 @@
 //!   calling crate's manifest and emit the inline module tree with one
 //!   `#[path]` leaf per `.rs` file, so no hand-authored module list is needed.
 //!   When `Surfaces` names a Maintain-generated surface table, every
-//!   implemented file's surface id must appear as a `Surface: "..."` row
-//!   (filtered by `Family`); a method tile `<Family>/<Shape>/$<method>` is
+//!   implemented file's surface id must appear in its rows (compact
+//!   `STRINGS`/columns or legacy `Surface: "..."` rows; filtered by `Family`);
+//!   a method tile `<Family>/<Shape>/$<method>` is
 //!   covered by its `<Family>/<Shape>` shape row. A missing row is a compile
 //!   error. Emits `Implemented` and `Missing` surface lists plus `include_str!`
 //!   watches for every scanned file and the data table. Rows are deduplicated
@@ -86,8 +87,8 @@ pub fn Closed_Forms(Input:TokenStream) -> TokenStream {
 ///
 /// ```ignore
 /// Grammar::Template! {
-///     Model: crate::Template::Model::Struct,
-///     Render: crate::Template::Render::Fn,
+///     Model: ::TemplateCore::Model::Struct,
+///     Render: ::TemplateCore::Render::Fn,
 /// }
 /// ```
 ///

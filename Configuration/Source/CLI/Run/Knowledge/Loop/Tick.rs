@@ -21,7 +21,7 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 			.to_string()
 	});
 
-	let Outcome = crate::Knowledge::Round::Fn::Fn(
+	let Outcome = ::KnowledgeCore::Round::Fn::Fn(
 		std::path::Path::new(&Store),
 		Facts.as_ref().map(|Each| std::path::Path::new(Each)),
 	)
@@ -30,7 +30,7 @@ pub fn Fn(Facts:Option<String>, Store:Option<String>) -> Type<()> {
 	println!("{Outcome}");
 
 	let (Ready, Waiting) =
-		crate::Knowledge::Claim::Ready::Ready(std::path::Path::new(&Store))
+		::KnowledgeCore::Claim::Ready::Ready(std::path::Path::new(&Store))
 			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	println!("{} claim(s) ready, {} waiting", Ready.len(), Waiting.len());

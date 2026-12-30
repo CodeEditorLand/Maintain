@@ -1,4 +1,4 @@
-//! # Derive::DTO::Resolve::Raw_Type_Of: Reduce one `syn::Type` to a `Raw_Type`.
+//! # DeriveDTO::DTO::Resolve::Raw_Type_Of: Reduce one `syn::Type` to a `Raw_Type`.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Resolve`; the parent module owns the shared
 //!   contract.
 
 /// Reduce one `syn::Type` to a `Raw_Type`.

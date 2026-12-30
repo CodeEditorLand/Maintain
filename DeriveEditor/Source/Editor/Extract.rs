@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract: one parsed module into the IR a consumer reads
+//! # DeriveEditor::Editor::Extract: one parsed module into the IR a consumer reads
 //!
 //! ## Contract
 //!

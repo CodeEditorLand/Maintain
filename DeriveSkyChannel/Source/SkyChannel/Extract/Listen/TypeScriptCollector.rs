@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Listen::TypeScriptCollector: The OXC visitor that collects listener uses.
+//! # DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptCollector: The OXC visitor that collects listener uses.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Listen`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen`; the parent module owns
 //!   the shared contract.
 
 /// The OXC visitor that collects listener uses.

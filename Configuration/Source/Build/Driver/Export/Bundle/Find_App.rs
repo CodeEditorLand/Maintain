@@ -8,11 +8,8 @@ pub(crate) fn Fn(Path:&std::path::Path) -> Option<PathBuf> {
 		return Some(Path.to_path_buf());
 	}
 
-	let Entries = std::fs::read_dir(Path).ok()?;
-
-	let mut Apps:Vec<PathBuf> = Entries
-		.filter_map(|Each| Each.ok())
-		.map(|Each| Each.path())
+	let mut Apps:Vec<PathBuf> = Hosted::Walk::Entries::Fn(Path)
+		.into_iter()
 		.filter(|Each| {
 			Each.extension().and_then(|Each| Each.to_str()) == Some("app")
 		})

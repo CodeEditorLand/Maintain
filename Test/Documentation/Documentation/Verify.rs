@@ -4,7 +4,7 @@
 //!
 //! - `Schema index`: declares `VerifyCachesCurrentOutcomes`,
 //!   `VerifyFullBypassesCache`, `VerifyRefusesAStalePolicy`,
-//!   `VerifyRefusesAStaleTree`.
+//!   `VerifyPoolInheritsBypass`, `VerifyRefusesAStaleTree`.
 //!
 //! ## Limits
 //!
@@ -18,6 +18,9 @@ pub mod VerifyCachesCurrentOutcomes;
 
 #[path = "Verify/VerifyFullBypassesCache.rs"]
 pub mod VerifyFullBypassesCache;
+
+#[path = "Verify/VerifyPoolInheritsBypass.rs"]
+pub mod VerifyPoolInheritsBypass;
 
 #[path = "Verify/VerifyRefusesAStaleTree.rs"]
 pub mod VerifyRefusesAStaleTree;

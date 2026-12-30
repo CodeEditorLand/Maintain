@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Rows:&[Channel]) -> super::Table::Struct`: intern every channel string
-//!   into the shared pool and emit one `&[...]` column token list per
+//! - `Fn(Rows:&[Channel], Table:&mut super::Table::Struct)`: intern every
+//!   channel string into the shared pool and append one `&[...]` column token
+//!   list per
 //!   `Common::Transport::Manifest::Entry::Compact::Columns::Channel::Struct`
 //!   field, in field order: `ID`, `Wire`, `NumericID`, `Kind`, `MethodStart`,
 //!   `Methods`, `EventStart`, `Events`, `ProxyID`, `ProxyInterface`,
@@ -20,9 +21,7 @@
 //!   independent output files are parallelized by `Output::Transport::Fn`.
 
 /// Pack every manifest channel into column tokens.
-pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {
-	let mut Table = super::Table::Struct::New();
-
+pub fn Fn(Rows:&[Channel], Table:&mut super::Table::Struct) {
 	let ID:Vec<TokenStream> =
 		Rows.iter().map(|Row| Table.Index(Row.ID.AsStr())).collect();
 
@@ -187,8 +186,6 @@ pub fn Fn(Rows:&[Channel]) -> super::Table::Struct {
 		.collect();
 
 	Table.Column("HandlerFunction", HandlerFunction);
-
-	Table
 }
 
 use Common::Transport::Manifest::Entry::Channel;

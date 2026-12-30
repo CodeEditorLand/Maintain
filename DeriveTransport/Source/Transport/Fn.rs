@@ -1,4 +1,4 @@
-//! # Derive::Transport::Fn: Derive the transport manifest rows from the source tables.
+//! # DeriveTransport::Transport::Fn: Derive the transport manifest rows from the source tables.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport`; the parent module owns the shared
+//! - One leaf of `DeriveTransport::Transport`; the parent module owns the shared
 //!   contract.
 
 /// Derive the transport manifest rows from the source tables.

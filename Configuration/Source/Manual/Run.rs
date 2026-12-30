@@ -34,15 +34,12 @@
 //!   input identity, not duplicated here.
 //! - Cache I/O never fails the command.
 
-/// Semantic generator identity of the manual stage; bump when the rendered
-/// manual pages, page index or icon set semantics change (never on an
-/// unrelated package-version bump).
-pub const Generator:&str = "Maintain.Manual@2";
-
 use std::path::Path;
 
-use crate::Manual::{Catalog::Fn as Build_Catalog, Write::Fn as Write};
-use crate::Performance::Metrics::Documentation::{
+use super::Catalog::Fn as Build_Catalog;
+
+use ::Manual::Write::Fn as Write;
+use ::PerformanceDocumentation::{
 	Kind as Documentation_Kind, Record as Record_Documentation,
 };
 
@@ -70,7 +67,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 				},
 			};
 
-			let Catalog_JSON = match crate::Manual::JSON::Fn(&Catalog) {
+			let Catalog_JSON = match ::Manual::JSON::Fn(&Catalog) {
 				Ok(Text) => Text,
 
 				Err(Why) => {
@@ -84,7 +81,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 				},
 			};
 
-			let Input_Digest = match crate::Manual::Pages::Input_Digest(
+			let Input_Digest = match ::Manual::Pages::Input_Digest(
 				&Catalog,
 				&Catalog_JSON,
 			) {
@@ -141,13 +138,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 			let Identity = Hosted::Stage::Cache::Identity::New(
 				"maintain-manual",
 				"render",
-				Generator,
+				::Manual::Run::Generator,
 			)
 			.With_Input(&Input_Digest)
 			.With_Configuration(
 				&::Generator::Provenance::Digest::Configuration_Digest(&[
 					("stage", "maintain-manual"),
-					("root", crate::Manual::Paths::Root),
+					("root", ::Manual::Paths::Root),
 				]),
 			);
 
@@ -172,11 +169,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 					false,
 				);
 
-				crate::Performance::Metrics::Documentation::Record_Reused_Pages(
-					crate::Manual::Pages::Page_Count(&Catalog),
+				::PerformanceDocumentation::Record_Reused_Pages(
+					::Manual::Pages::Page_Count(&Catalog),
 				);
 
-				crate::Performance::Metrics::Documentation::Record_Reused_Icons(
+				::PerformanceDocumentation::Record_Reused_Icons(
 					Catalog.Icons.len() as u64,
 				);
 
@@ -199,7 +196,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 			if Outcome.is_ok() {
 				let Outputs = ::Generator::Provenance::Digest::Declared_Outputs(
 					LandRoot,
-					&[crate::Manual::Paths::Root],
+					&[::Manual::Paths::Root],
 				);
 
 				let Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);

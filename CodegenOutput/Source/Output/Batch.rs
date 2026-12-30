@@ -237,8 +237,8 @@ pub fn Verbatim<'a>(
 		};
 
 		if DryRun {
-			Changed |= std::fs::read_to_string(&Each.At).ok().as_deref()
-				!= Some(Text.as_str());
+			Changed |= !Hosted::File::Same::Text(&Each.At, &Text)
+				.unwrap_or(false);
 
 			continue;
 		}
@@ -267,17 +267,10 @@ mod Test {
 	fn Scratch(Label:&str) -> std::path::PathBuf {
 		static NEXT:AtomicUsize = AtomicUsize::new(0);
 
-		let Root = std::env::temp_dir().join(format!(
-			"land-codegen-batch-{Label}-{}-{}",
-			std::process::id(),
-			NEXT.fetch_add(1, Ordering::Relaxed)
-		));
-
-		let _ = std::fs::remove_dir_all(&Root);
-
-		std::fs::create_dir_all(&Root).expect("create scratch root");
-
-		Root
+		TestSupport::Scratch::Dir::Fn(
+			"land-codegen-batch",
+			&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
+		)
 	}
 
 	#[test]
@@ -377,7 +370,7 @@ mod Test {
 			"no write happens when the ordered render phase fails"
 		);
 
-		let _ = std::fs::remove_dir_all(&Root);
+		TestSupport::Scratch::Clean::Fn(&Root);
 	}
 
 	#[test]
@@ -431,7 +424,7 @@ mod Test {
 			"dry run compares current outputs"
 		);
 
-		let _ = std::fs::remove_dir_all(&Root);
+		TestSupport::Scratch::Clean::Fn(&Root);
 	}
 }
 

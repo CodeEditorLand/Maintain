@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn()`: parse `Run::Setup::Argument::Struct` from the process arguments,
+//! - `Fn()`: parse `RunArgument::Struct` from the process arguments,
 //!   call `Run::Lifecycle::Process::Orchestrate::Fn`, report success, or log
 //!   the failure and exit with status 1.
 //! - `MUST` exit with status 1 when orchestration returns `Err`.
@@ -35,4 +35,4 @@ use clap::Parser;
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
-use crate::Run::Setup::Argument::Struct as Argument;
+use ::RunArgument::Struct as Argument;

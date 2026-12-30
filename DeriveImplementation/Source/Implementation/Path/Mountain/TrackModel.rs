@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Mountain::TrackModel: The generated Track model.
+//! # DeriveImplementation::Implementation::Path::Mountain::TrackModel: The generated Track model.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Mountain`; the parent module
+//! - One leaf of `DeriveImplementation::Implementation::Path::Mountain`; the parent module
 //!   owns the shared contract.
 
 /// The generated Track model.

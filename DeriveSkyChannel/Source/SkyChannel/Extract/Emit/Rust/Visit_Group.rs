@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Rust::Visit_Group: Visit one group's tokens as a block, a match-arm list or an expression list.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::Visit_Group: Visit one group's tokens as a block, a match-arm list or an expression list.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust`; the parent module
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust`; the parent module
 //!   owns the shared contract.
 
 /// Visit one group's tokens as a block, a match-arm list or an expression

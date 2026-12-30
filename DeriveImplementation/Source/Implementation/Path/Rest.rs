@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Rest: the Rest source paths
+//! # DeriveImplementation::Implementation::Path::Rest: the Rest source paths
 //!
 //! ## Contract
 //!

@@ -4,7 +4,7 @@
 fn Fn() {
 	let At = crate::Support::Scratch::Fn("documentation-source");
 
-	let Source = At.join("Element/Maintain/Configuration/Source/Documentation");
+	let Source = At.join("Element/Maintain/DocumentationCore/Source");
 
 	fs::create_dir_all(&Source).expect("source");
 
@@ -26,4 +26,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Documentation::{Header, Scope, Tree, Verify};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Verify};

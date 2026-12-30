@@ -1,4 +1,4 @@
-//! # Derive::Channel::Project: the event table
+//! # DeriveChannel::Channel::Project: the event table
 //!
 //! ## Contract
 //!

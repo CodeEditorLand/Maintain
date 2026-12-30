@@ -24,7 +24,7 @@ pub fn Fn(
 	Active:&str,
 	Input_Digest:&str,
 ) -> Type<Hosted::Stage::Cache::Identity> {
-	let Policy = match crate::Documentation::Policy::Fn(LandRoot) {
+	let Policy = match ::DocumentationCore::Policy::Fn(LandRoot) {
 		Ok(Text) => Text,
 
 		Err(Cause) => return Err(Enum::Refused(Cause)),
@@ -53,4 +53,4 @@ use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use crate::Documentation::Scope;
+use ::DocumentationCore::Scope;

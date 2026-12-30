@@ -36,7 +36,9 @@
 //!   passing certificate check is recorded through `Validate::Incremental`
 //!   keyed by certificate content, current section roots and ledger authority,
 //!   so an unchanged certificate reuses its verified pass and only a changed
-//!   certificate, section or authority re-runs `Certificate::{Verify,Fresh}`.
+//!   certificate, section or authority re-runs `Certificate::{Verify,Fresh}`;
+//!   inside a full/release bypass scope the probe misses and no outcome is
+//!   recorded.
 //!   The recorded-vs-current input section is compared by its Merkle root
 //!   (equal roots prove every row equal) and only a changed section runs the
 //!   per-row stale/missing/extra comparison.
@@ -47,6 +49,11 @@
 //!   into `Certificate_Check_Identity` and `Context_Digest_With`; a certificate
 //!   touching an unchanged shard reuses its verified pass and only certificates
 //!   touching a changed shard recompute.
+//! - Full/Release bypass: `Fn_From_With_Shards` captures `Bypass_Active()`
+//!   before each parallel dispatch and calls `Bypass_Scope::Inherit` on every
+//!   worker so `Validate_Metadata` certificate `Probe`/`Record` stay no-ops
+//!   under a full/release bypass scope (rayon workers do not inherit
+//!   thread-local scopes).
 //! - `MUST` report every finding in deterministic `(ID, Kind, Path)` order and
 //!   never stop at the first one.
 //! - `MUST NOT` write repository artifacts; a missing manifest is the finding
@@ -1190,6 +1197,11 @@ pub fn Fn_From_With_Shards(
 	// section, file, directory and glob is hashed once for the whole check.
 	let Session = ::Generator::Provenance::Digest::Session::New(Root, Snapshot);
 
+	// The full/release bypass scope is thread-local and rayon workers do not
+	// inherit it; capture it before dispatch and re-enter on each worker so
+	// certificate probe/record stay no-ops during full runs.
+	let Bypass = crate::Validate::Incremental::Bypass_Active();
+
 	// Each row's metadata and certificate freshness check reads only its own
 	// certificate and declared inputs/outputs, so the rows run concurrently on
 	// the shared Maintain rayon pool; the findings are folded in ledger order
@@ -1197,6 +1209,9 @@ pub fn Fn_From_With_Shards(
 	// parsed certificate is returned so the comparison pass never re-reads it.
 	let Validated:Vec<(Vec<Finding>, Option<Hosted::Derivation::Certificate>)> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Rows, |(Spec, Source)| {
+			let _Bypass =
+				crate::Validate::Incremental::Bypass_Scope::Inherit(Bypass);
+
 			let mut Local:Vec<Finding> = Vec::new();
 
 			let Parsed =
@@ -1317,6 +1332,9 @@ pub fn Fn_From_With_Shards(
 	// order before the final deterministic sort and dedup.
 	let Checked:Vec<Vec<Finding>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Specs, |Spec| {
+			let _Bypass =
+				crate::Validate::Incremental::Bypass_Scope::Inherit(Bypass);
+
 			let mut Local:Vec<Finding> = Vec::new();
 
 			Check_Recorded(

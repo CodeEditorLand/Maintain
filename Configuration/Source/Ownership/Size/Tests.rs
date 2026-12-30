@@ -246,6 +246,151 @@ fn Baseline_Rejects_Tampered_Digest_And_Unknown_Category() {
 	);
 }
 
+/// Decode the compact baseline projection back into owned entry rows.
+fn Decode_Entries(Text:&str) -> Vec<(String, String, u64)> {
+	let Between = |Start:&str, End:&str| -> String {
+		let From = Text.find(Start).expect("start marker") + Start.len();
+
+		let Rest = &Text[From..];
+
+		let To = Rest.find(End).expect("end marker");
+
+		Rest[..To].to_string()
+	};
+
+	let Strings:Vec<String> = Between(
+		"const STRINGS: &[&str] = &[",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		serde_json::from_str::<String>(Line.trim_end_matches(','))
+			.expect("pool string")
+	})
+	.collect();
+
+	let Column = |Name:&str| -> Vec<usize> {
+		let Marker = format!("const {Name}: &[");
+
+		let From = Text.find(&Marker).expect("column marker") + Marker.len();
+
+		let Rest = &Text[From..];
+
+		let Body = Rest
+			.split_once("= &[")
+			.map(|(_, Each)| Each)
+			.expect("column body");
+
+		let To = Body.find("];").expect("column end");
+
+		Body[..To]
+			.split(|Character:char| !Character.is_ascii_digit())
+			.filter(|Part| !Part.is_empty())
+			.map(|Part| Part.parse::<usize>().expect("column index"))
+			.collect()
+	};
+
+	let Category = Column("CATEGORY");
+
+	let ID = Column("ID");
+
+	let Bytes = Column("BYTES");
+
+	Category
+		.iter()
+		.enumerate()
+		.map(|(Index, Category)| {
+			(
+				Strings[*Category].clone(),
+				Strings[ID[Index]].clone(),
+				Bytes[Index] as u64,
+			)
+		})
+		.collect()
+}
+
+#[test]
+fn Projection_Renders_Compact_Pooled_Entries() {
+	let Baseline = super::Model::Baseline {
+		Schema:String::from(super::Contract::Baseline_Schema),
+
+		Domain:String::from(super::Contract::Domain),
+
+		Version:String::from(super::Contract::Version),
+
+		Entries:vec![
+			super::Model::Baseline_Entry {
+				Category:super::Model::Category::GeneratedRust,
+
+				ID:String::from("Maintain.Alpha"),
+
+				Bytes:1234,
+			},
+			super::Model::Baseline_Entry {
+				Category:super::Model::Category::Manifest,
+
+				ID:String::from("Cargo.toml"),
+
+				Bytes:99,
+			},
+			super::Model::Baseline_Entry {
+				Category:super::Model::Category::GeneratedRust,
+
+				ID:String::from("Maintain.Beta"),
+
+				Bytes:4321,
+			},
+		],
+
+		Digest:String::from("digest"),
+	};
+
+	let Projection = super::Render::Projection(&Baseline);
+
+	assert!(Projection.contains("const STRINGS: &[&str] = &["));
+
+	assert!(Projection.contains("const CATEGORY: &[u16] = &["));
+
+	assert!(Projection.contains("const BYTES: &[u64] = &["));
+
+	assert!(Projection.contains(
+		"const fn Build_Entries() -> [(&'static str, &'static str, u64); 3] {"
+	));
+
+	assert!(Projection.contains(
+		"pub static Entries: &[(&str, &str, u64)] = &Build_Entries();"
+	));
+
+	assert!(!Projection.contains("(\"generated-rust\","));
+
+	assert_eq!(Projection.matches("\t\"generated-rust\",\n").count(), 1);
+
+	assert_eq!(Projection.matches("\t\"Maintain.Alpha\",\n").count(), 1);
+
+	assert_eq!(
+		Decode_Entries(&Projection),
+		vec![
+			(
+				String::from("generated-rust"),
+				String::from("Maintain.Alpha"),
+				1234u64,
+			),
+			(
+				String::from("manifest"),
+				String::from("Cargo.toml"),
+				99u64,
+			),
+			(
+				String::from("generated-rust"),
+				String::from("Maintain.Beta"),
+				4321u64,
+			),
+		]
+	);
+}
+
 #[test]
 fn Allowance_Rejects_Missing_Reason_Invalid_Expiry_And_Expired_Rows() {
 	let Rows = &[

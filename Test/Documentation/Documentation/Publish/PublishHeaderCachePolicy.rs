@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	let _Serial = crate::Support::Land::Serial();
+	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-header-policy");
 
-	let _Environment = crate::Support::Land::Isolate(&At);
+	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
@@ -36,6 +36,20 @@ fn Fn() {
 
 	assert!(Cache_Policy::From_Headers("/*\n  stale\n").is_err());
 
+	assert!(Cache_Policy::From_Headers("  X-Test: one\n").is_err());
+
+	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
+		"  Cache-Control: public, max-age=31536000, immutable",
+		"  cache-control: public, max-age=31536000, immutable",
+	))
+	.is_ok());
+
+	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
+		"  Cache-Control: public, max-age=0, must-revalidate",
+		"  cache-control: public, max-age=0, must-revalidate",
+	))
+	.is_ok());
+
 	assert!(Cache_Policy::From_Headers(
 		&Policy_Text.replace(Cache_Policy::Immutable_Cache_Control, "")
 	)
@@ -57,6 +71,16 @@ fn Fn() {
 	)
 	.is_err());
 
+	assert!(Cache_Policy::From_Headers(
+		&Policy_Text.replace("  ! Cache-Control\n", "  ! cache-control\n")
+	)
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(
+		&Policy_Text.replace("  ! Cache-Control\n", "  ! CACHE-CONTROL\n")
+	)
+	.is_err());
+
 	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
 		"Cache-Control: public, max-age=0, must-revalidate",
 		"Cache-Control: public, max-age=0, must-revalidate\n  Cache-Control: no-store",
@@ -64,8 +88,26 @@ fn Fn() {
 	.is_err());
 
 	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
+		"  Cache-Control: public, max-age=31536000, immutable",
+		"  Cache-Control: public, max-age=31536000, immutable\n  Cache-Control: public, max-age=31536000, immutable",
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
 		"  Cache-Control: public, max-age=0, must-revalidate",
 		"  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate",
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
+		"  Cache-Control: public, max-age=0, must-revalidate",
+		"  ! cache-control\n  Cache-Control: public, max-age=0, must-revalidate",
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
+		"  Cache-Control: public, max-age=0, must-revalidate",
+		"  ! CACHE-CONTROL\n  Cache-Control: public, max-age=0, must-revalidate",
 	))
 	.is_err());
 
@@ -98,6 +140,31 @@ fn Fn() {
 
 	assert!(Cache_Policy::From_Headers(&format!(
 		"{Policy_Text}\n/assets/*\n  cache-control: no-store\n"
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&format!(
+		"{Policy_Text}\n/assets/*\n  Cache-Control:\n"
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&format!(
+		"{Policy_Text}\n/assets/*\n  X-Test: one\n"
+	))
+	.is_ok());
+
+	assert!(Cache_Policy::From_Headers(&format!(
+		"{Policy_Text}\n/assets/*\n  ! Cache-Control\n"
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&format!(
+		"{Policy_Text}\n/assets/*\n  ! cache-control\n"
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&format!(
+		"{Policy_Text}\n/assets/*\n  ! CACHE-CONTROL\n"
 	))
 	.is_err());
 
@@ -165,6 +232,10 @@ fn Fn() {
 	)
 	.is_err());
 
+	Host::Validate("Water-Source", &Host::Fn("Water-Source")).expect("hyphen host");
+
+	Host::Validate("Water_Source", &Host::Fn("Water_Source")).expect("underscore host");
+
 	Header::Fn(&At, &Target.Directory).expect("write headers");
 
 	let Doc = Target.Directory.join(Tree::Path).join("doc");
@@ -214,6 +285,22 @@ fn Fn() {
 
 	fs::remove_dir_all(&Artifact_Directory).expect("remove artifact");
 
+	let Land_Cache = Doc.join(".land-cache");
+
+	fs::create_dir_all(&Land_Cache).expect("land cache directory");
+
+	fs::write(Land_Cache.join("entry"), "cache").expect("land cache file");
+
+	let Land_Cache_Error =
+		Publish::Verify::Fn(&At, &Target, None).expect_err("land cache artifact");
+
+	assert!(
+		Land_Cache_Error.contains("cache artifact in publish tree"),
+		"{Land_Cache_Error}"
+	);
+
+	fs::remove_dir_all(&Land_Cache).expect("remove land cache");
+
 	assert!(Publish::Cache::Record(&At, &Manifest));
 
 	let Expected = Publish::Cache::Expected(&At, "Water").expect("recorded");
@@ -228,12 +315,104 @@ fn Fn() {
 		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Expected)).is_err()
 	);
 
+	let mut Tampered_Immutable = Expected.clone();
+
+	Tampered_Immutable.Cache_Policy.Immutable = "public, max-age=60".to_string();
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Immutable)).is_err()
+	);
+
+	let mut Tampered_Paths = Expected.clone();
+
+	Tampered_Paths.Cache_Policy.Immutable_Paths = vec!["/other/*".to_string()];
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Paths)).is_err()
+	);
+
 	let mut Tampered_Host = Expected.clone();
 
 	Tampered_Host.Base_URL = "https://example.invalid/".to_string();
 
 	assert!(
 		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Host)).is_err()
+	);
+
+	let mut Tampered_Files = Expected.clone();
+
+	Tampered_Files.Files[0].SHA256 = "0".repeat(64);
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Files)).is_err()
+	);
+
+	let mut Tampered_Directory = Expected.clone();
+
+	Tampered_Directory.Directory = "Other/Rust/doc".to_string();
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Directory)).is_err()
+	);
+
+	let mut Tampered_Headers = Expected.clone();
+
+	Tampered_Headers.Headers.push_str("\n");
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Headers)).is_err()
+	);
+
+	let mut Tampered_Key = Expected.clone();
+
+	Tampered_Key.Cache_Key = "0".repeat(64);
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Key)).is_err()
+	);
+
+	let mut Tampered_Links = Expected.clone();
+
+	Tampered_Links.Links.push(Publish::Manifest::Link_Row {
+		Name:"Other".to_string(),
+
+		URL:"https://rust.documentation.other.editor.land/".to_string(),
+	});
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Links)).is_err()
+	);
+
+	let mut Tampered_Schema = Expected.clone();
+
+	Tampered_Schema.Schema = "land.documentation.publish/0".to_string();
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Schema)).is_err()
+	);
+
+	let mut Tampered_Tree = Expected.clone();
+
+	Tampered_Tree.Tree = "Other".to_string();
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Tree)).is_err()
+	);
+
+	let mut Tampered_Headers_Digest = Expected.clone();
+
+	Tampered_Headers_Digest.Headers_Digest = "0".repeat(64);
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Headers_Digest)).is_err()
+	);
+
+	let mut Tampered_Files_Digest = Expected.clone();
+
+	Tampered_Files_Digest.Files_Digest = "0".repeat(64);
+
+	assert!(
+		Publish::Verify::Fn(&At, &Target, Some(&Tampered_Files_Digest)).is_err()
 	);
 
 	let Headers_Path = Doc.join("_headers");
@@ -295,7 +474,7 @@ fn Fn() {
 		let Unrecorded =
 			crate::Support::Land::Fn("documentation-publish-header-policy-unrecorded");
 
-		let _Other = crate::Support::Land::Isolate(&Unrecorded);
+		let _Other = TestSupport::Environment::Cache::Fn(&Unrecorded, true);
 
 		assert!(Publish::Cache::Expected(&Unrecorded, "Water").is_none());
 
@@ -303,9 +482,19 @@ fn Fn() {
 	}
 
 	let Source = At
-		.join("Element/Maintain/Configuration/Source/Documentation/_headers");
+		.join("Element/Maintain/DocumentationCore/Source/_headers");
 
 	fs::create_dir_all(Source.parent().expect("parent")).expect("policy dir");
+
+	fs::write(&Source, Policy_Text.replace("\n", "\r\n")).expect("crlf policy source");
+
+	Header::Fn(&At, &Target.Directory).expect("write crlf headers");
+
+	let CRLF_Manifest = Publish::Manifest::Fn(&At, &Target).expect("crlf manifest");
+
+	assert_eq!(CRLF_Manifest.Cache_Policy, Parsed);
+
+	Publish::Verify::Fn(&At, &Target, None).expect("verify crlf policy");
 
 	fs::write(
 		&Source,
@@ -315,7 +504,10 @@ fn Fn() {
 
 	Header::Fn(&At, &Target.Directory).expect("write custom headers");
 
-	assert!(Publish::Manifest::Fn(&At, &Target).is_err());
+	let Refused = Publish::Manifest::Fn(&At, &Target)
+		.expect_err("custom policy without cache rules");
+
+	assert!(Refused.contains("root Cache-Control"), "{Refused}");
 
 	assert!(Publish::Verify::Fn(&At, &Target, None).is_err());
 
@@ -333,8 +525,5 @@ use std::fs;
 use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::Type;
-use LibraryMaintain::Documentation::{
-	Header, Policy,
-	Publish::{self, Cache_Policy, Host},
-	Render, Scope, Tree,
-};
+use ::DocumentationCore::{Header, Policy, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish::{self, Cache_Policy, Host}, Render};

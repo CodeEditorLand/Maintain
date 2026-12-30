@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Maintain::MountainDTO: The typed Mountain DTO classification tables.
+//! # DeriveImplementation::Implementation::Path::Maintain::MountainDTO: The typed Mountain DTO classification tables.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Maintain`; the parent module
+//! - One leaf of `DeriveImplementation::Implementation::Path::Maintain`; the parent module
 //!   owns the shared contract.
 
 /// The typed Mountain DTO classification tables.

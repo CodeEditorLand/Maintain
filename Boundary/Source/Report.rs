@@ -7,10 +7,10 @@
 //!   `Boundary.rs`), every Maintain leaf crate's source (`Boundary/Source`,
 //!   `Codegen*/Source`, `Compile/Source`, `Container/Source`,
 //!   `DecisionPolicy/Source`, `Dependency/Source`, `Derive*/Source`, `FeatureCore/Source`,
-//!   `Fixture/Source`, `Format/Source`, `Generator/Source`,
+//!   `Facts/Source`, `Fixture/Source`, `Format/Source`, `Generator/Source`,
 //!   `GeneratorRegistry/Source`, `Grammar/Source`, `Icon/Source`,
 //!   `Implementation/Source`, `Intake/Configuration/Source`,
-//!   `Knowledge/Source`, `Manifest/Source`, `Mine/Source`, `Oracle/Source`,
+//!   `Knowledge/Source`, `KnowledgeCore/Source`, `Manifest/Source`, `Manual/Source`, `PerformanceCore/Source`, `PerformanceDocumentation/Source`, `TemplateCore/Source`, `ToolsCore/Source`, `ConfigurationCore/Source`, `Census/Source`, `CLIEliminate/Source`, `MaintainDeclaration/Source`, `DocumentationCore/Source`, `RunFallback/Source`, `RunVariable/Source`, `RunArgument/Source`, `RunSwitch/Source`, `BuildVariable/Source`, `BuildFallback/Source`, `BuildTarget/Source`, `BuildEnvironment/Source`, `BuildManifest/Source`, `BuildError/Source`, `BuildArgument/Source`, `RunError/Source`, `RunRender/Source`, `RunWorkbench/Source`, `RunMerge/Source`, `RunProfileModel/Source`, `RunResolve/Source`, `RunLog/Source`, `RunWatcher/Source`, `RunConfig/Source`, `RunProfile/Source`, `LanguageAssociations/Source`, `AssetTables/Source`, `ContributionGraph/Source`, `VerificationMatrix/Source`, `FeatureMatrix/Source`, `Mine/Source`, `Oracle/Source`,
 //!   `Plan/Source`, `Query/Source`, `Receipt/Source`, `Reconcile/Source`,
 //!   `Release/Source`, `Repository/Source`, `Resolve/Source`, `Runtime/Source`,
 //!   `Scenario/Source`, `Serve/Source`, `ServiceGraph/Source`,
@@ -51,7 +51,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 
 	let ManifestPath = Root.join("Cargo.toml");
 
-	let Manifest = M!((std::fs::read_to_string(&ManifestPath)) |> Context(ManifestPath.display()))?;
+	let Manifest = M!((Hosted::Scan::File::Text(&ManifestPath)) |> Context(ManifestPath.display()))?;
 
 	let mut Summary = Summary::Struct {
 		Forbidden_Deps:Deps_Of::Fn(&Manifest),
@@ -78,8 +78,10 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 		Root.join("Dependency/Source"),
 		Root.join("Container/Source"),
 		Root.join("DecisionPolicy/Source"),
+		Root.join("Facts/Source"),
 		Root.join("Fixture/Source"),
 		Root.join("Manifest/Source"),
+		Root.join("Manual/Source"),
 		Root.join("Mine/Source"),
 		Root.join("Plan/Source"),
 		Root.join("Receipt/Source"),
@@ -144,6 +146,42 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 		Root.join("Implementation/Source"),
 		Root.join("Intake/Configuration/Source"),
 		Root.join("Knowledge/Source"),
+		Root.join("KnowledgeCore/Source"),
+		Root.join("PerformanceDocumentation/Source"),
+		Root.join("TemplateCore/Source"),
+		Root.join("ToolsCore/Source"),
+		Root.join("ConfigurationCore/Source"),
+		Root.join("PerformanceCore/Source"),
+		Root.join("Census/Source"),
+		Root.join("CLIEliminate/Source"),
+		Root.join("MaintainDeclaration/Source"),
+		Root.join("DocumentationCore/Source"),
+		Root.join("RunFallback/Source"),
+		Root.join("RunVariable/Source"),
+		Root.join("RunArgument/Source"),
+		Root.join("RunSwitch/Source"),
+		Root.join("BuildVariable/Source"),
+		Root.join("BuildFallback/Source"),
+		Root.join("BuildTarget/Source"),
+		Root.join("BuildEnvironment/Source"),
+		Root.join("BuildManifest/Source"),
+		Root.join("BuildError/Source"),
+		Root.join("BuildArgument/Source"),
+		Root.join("RunError/Source"),
+		Root.join("RunRender/Source"),
+		Root.join("RunWorkbench/Source"),
+		Root.join("RunMerge/Source"),
+		Root.join("RunProfileModel/Source"),
+		Root.join("RunResolve/Source"),
+		Root.join("RunLog/Source"),
+		Root.join("RunWatcher/Source"),
+		Root.join("RunConfig/Source"),
+		Root.join("RunProfile/Source"),
+		Root.join("LanguageAssociations/Source"),
+		Root.join("AssetTables/Source"),
+		Root.join("ContributionGraph/Source"),
+		Root.join("VerificationMatrix/Source"),
+		Root.join("FeatureMatrix/Source"),
 		Root.join("Oracle/Source"),
 		Root.join("Query/Source"),
 		Root.join("Release/Source"),
@@ -170,7 +208,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 				continue;
 			}
 
-			let Text = M!((std::fs::read_to_string(&File)) |> Context(File.display()))?;
+			let Text = M!((Hosted::Scan::File::Text(&File)) |> Context(File.display()))?;
 
 			Summary.Files_Scanned += 1;
 

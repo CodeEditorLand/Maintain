@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Entry::ChannelServer: Read the Mountain ChannelServer `CHANNELS` pairs.
+//! # DeriveTransport::Transport::Extract::Entry::ChannelServer: Read the Mountain ChannelServer `CHANNELS` pairs.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
 /// Read the Mountain ChannelServer `Const` pairs.

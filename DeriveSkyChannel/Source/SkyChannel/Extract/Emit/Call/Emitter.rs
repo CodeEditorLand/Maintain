@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Call::Emitter: Whether one callee identifier is an emitter call.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Call::Emitter: Whether one callee identifier is an emitter call.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Call`; the parent module
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Call`; the parent module
 //!   owns the shared contract.
 
 /// Whether one callee identifier is an emitter call.

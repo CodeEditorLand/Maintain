@@ -351,7 +351,7 @@ fn Auto_With_Cancel(
 
 		crate::Stage::Record(
 			"Rest.Facts",
-			"Element/Maintain/Configuration/Source/Facts/Ensure.rs",
+			"Element/Maintain/Facts/Source/Ensure.rs",
 			Measured,
 			Detail,
 		);

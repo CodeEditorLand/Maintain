@@ -25,10 +25,10 @@ fn Fn() {
 	.expect("publishes");
 
 	let One =
-		LibraryMaintain::Knowledge::Ask::One::One(&Store_Path, "Rest", "Tree")
+		::KnowledgeCore::Ask::One::One(&Store_Path, "Rest", "Tree")
 			.expect("the published pair is found");
 
-	let Full = LibraryMaintain::Knowledge::Ask::Fn::Fn(&Store_Path, None)
+	let Full = ::KnowledgeCore::Ask::Fn::Fn(&Store_Path, None)
 		.expect("the full read finds the record");
 
 	let Row = Full
@@ -47,7 +47,7 @@ fn Fn() {
 
 	assert_eq!(One.Schema, ::Knowledge::Record::Artefact::Schema::Const);
 
-	let Absent = LibraryMaintain::Knowledge::Ask::One::One(
+	let Absent = ::KnowledgeCore::Ask::One::One(
 		&Store_Path,
 		"Rest",
 		"Absent",
@@ -59,7 +59,7 @@ fn Fn() {
 	let Missing = Root.join("Absent.redb");
 
 	let Missing_Fault =
-		LibraryMaintain::Knowledge::Ask::One::One(&Missing, "Rest", "Tree")
+		::KnowledgeCore::Ask::One::One(&Missing, "Rest", "Tree")
 			.expect_err("an absent store is refused");
 
 	assert!(

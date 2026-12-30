@@ -29,16 +29,15 @@ pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 	let mut Entries:Vec<(String, std::path::PathBuf)> = Paths
 		.into_iter()
 		.map(|Path| -> Result<(String, std::path::PathBuf), String> {
-			let Relative = Path.strip_prefix(&IPC).map_err(|Why| {
-				format!("relative path {}: {Why}", Path.display())
-			})?;
+			let Relative = Hosted::Path::Relative::Fn(&IPC, &Path)
+				.ok_or_else(|| {
+					format!(
+						"relative path {}: prefix not found",
+						Path.display()
+					)
+				})?;
 
-			let Parts:Vec<String> = Relative
-				.components()
-				.map(|Each| Each.as_os_str().to_string_lossy().into_owned())
-				.collect();
-
-			Ok((Parts.join("/"), Path))
+			Ok((Relative, Path))
 		})
 		.collect::<Result<Vec<(String, std::path::PathBuf)>, String>>()?;
 
@@ -46,24 +45,26 @@ pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 
 	Entries.dedup_by(|Left, Right| Left.0 == Right.0);
 
-	let mut Material:Vec<u8> = Vec::new();
+	let mut Stream = Hosted::Digest::Fnv64::Struct::New();
 
-	Material.extend_from_slice(b"land.wind-ipc/1\n");
+	Stream.Update(b"land.wind-ipc/1\n");
 
 	for (Relative, Path) in Entries {
-		let Bytes = std::fs::read(&Path)
+		let Length = std::fs::metadata(&Path)
+			.map_err(|Why| format!("{}: {Why}", Path.display()))?
+			.len();
+
+		Stream.Update(Relative.as_bytes());
+
+		Stream.Update(&[0u8]);
+
+		Stream.Update(&Length.to_be_bytes());
+
+		Hosted::Digest::Fnv64::Read_Into(&Path, &mut Stream)
 			.map_err(|Why| format!("{}: {Why}", Path.display()))?;
-
-		Material.extend_from_slice(Relative.as_bytes());
-
-		Material.push(0);
-
-		Material.extend_from_slice(&(Bytes.len() as u64).to_be_bytes());
-
-		Material.extend_from_slice(&Bytes);
 	}
 
-	Ok(Hosted::Digest::Fnv64::Fn(&Material))
+	Ok(Hosted::Digest::Fnv64::Format(Stream.Finish()))
 }
 
 use std::path::PathBuf;

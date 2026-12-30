@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	let _Serial = crate::Support::Land::Serial();
+	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-aggregate");
 
-	let _Environment = crate::Support::Land::Isolate(&At);
+	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
@@ -69,4 +69,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Documentation::{Publish, Render, Scope, Tree};
+use ::DocumentationCore::{Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render};

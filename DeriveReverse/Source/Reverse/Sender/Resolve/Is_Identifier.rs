@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Resolve::Is_Identifier: Whether `Value` is a plain Rust identifier.
+//! # DeriveReverse::Reverse::Sender::Resolve::Is_Identifier: Whether `Value` is a plain Rust identifier.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
 /// Whether `Value` is a plain Rust identifier.

@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Mountain::EffectClaims: The generated Mountain effect claim table.
+//! # DeriveImplementation::Implementation::Path::Mountain::EffectClaims: The generated Mountain effect claim table.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Mountain`; the parent module
+//! - One leaf of `DeriveImplementation::Implementation::Path::Mountain`; the parent module
 //!   owns the shared contract.
 
 /// The generated Mountain effect claim table.

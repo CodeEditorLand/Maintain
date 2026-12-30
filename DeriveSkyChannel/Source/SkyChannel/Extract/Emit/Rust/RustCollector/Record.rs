@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Record: Record one call for every concrete `sky://` wire.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector::Record: Record one call for every concrete `sky://` wire.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust::RustCollector`; the
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
 impl Struct<'_> {

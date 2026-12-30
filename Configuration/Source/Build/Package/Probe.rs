@@ -87,8 +87,8 @@ pub fn Probe_Package(Package_Root:&Path, Verify_JSON:&str) -> Probe_Outcome {
 
 	let Manifest_Path = Package_Root.join(Manifest_File);
 
-	let Packaged = match std::fs::read(&Manifest_Path) {
-		Ok(Bytes) => Some(Checksum::Digest(&Bytes)),
+	let Packaged = match Hosted::Digest::Stream::Read(&Manifest_Path) {
+		Ok((Digest, _)) => Some(Digest.to_ascii_uppercase()),
 
 		Err(Why) => {
 			Findings.push(format!(

@@ -22,9 +22,10 @@
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use super::{
+use super::Liveness::{self, ProfileRow};
+
+use ::ContributionGraph::{
 	Facts::InputFacts,
-	Liveness::{self, ProfileRow},
 	Model::*,
 };
 
@@ -145,7 +146,7 @@ struct SourceModule {
 pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	let mut Findings:Vec<ComputedFinding> = Vec::new();
 
-	let Extensions:Vec<&super::Facts::ManifestExtension> =
+	let Extensions:Vec<&::ContributionGraph::Facts::ManifestExtension> =
 		Facts.Contributions.Extensions.iter().collect();
 
 	let Extension_IDs:BBTreeSet<String> =

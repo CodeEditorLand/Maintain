@@ -23,6 +23,14 @@ pub struct Counts {
 pub const COUNTS:Counts = Counts {
 __LAND_TEMPLATE_COUNTS__};
 
+/// Shared string pool for every language-association table.
+const STRINGS:&[&str] = &[
+__LAND_TEMPLATE_STRINGS__];
+
+/// Extension suffix association columns: string pool indices of the extension and language.
+const EXTENSION_COLUMNS:&[(u16, u16)] = &[
+__LAND_TEMPLATE_EXTENSION_COLUMNS__];
+
 /// One lowercased extension suffix association in canonical registration order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ExtensionRow {
@@ -30,9 +38,29 @@ pub struct ExtensionRow {
 	pub Language:&'static str,
 }
 
+const fn Build_Extensions() -> [ExtensionRow; __LAND_TEMPLATE_EXTENSION_COUNT__] {
+	let mut Rows = [ExtensionRow { Extension: "", Language: "" }; __LAND_TEMPLATE_EXTENSION_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < EXTENSION_COLUMNS.len() {
+		Rows[Index] = ExtensionRow {
+			Extension: STRINGS[EXTENSION_COLUMNS[Index].0 as usize],
+			Language: STRINGS[EXTENSION_COLUMNS[Index].1 as usize],
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Lowercased extension suffix associations in canonical registration order.
-pub const EXTENSIONS:&[ExtensionRow] = &[
-__LAND_TEMPLATE_EXTENSIONS__];
+pub const EXTENSIONS:&[ExtensionRow] = &Build_Extensions();
+
+/// Exact filename association columns: string pool indices of the filename and language.
+const FILENAME_COLUMNS:&[(u16, u16)] = &[
+__LAND_TEMPLATE_FILENAME_COLUMNS__];
 
 /// One lowercased exact filename association in canonical registration order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -41,9 +69,29 @@ pub struct FilenameRow {
 	pub Language:&'static str,
 }
 
+const fn Build_Filenames() -> [FilenameRow; __LAND_TEMPLATE_FILENAME_COUNT__] {
+	let mut Rows = [FilenameRow { Filename: "", Language: "" }; __LAND_TEMPLATE_FILENAME_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < FILENAME_COLUMNS.len() {
+		Rows[Index] = FilenameRow {
+			Filename: STRINGS[FILENAME_COLUMNS[Index].0 as usize],
+			Language: STRINGS[FILENAME_COLUMNS[Index].1 as usize],
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Lowercased exact filename associations in canonical registration order.
-pub const FILENAMES:&[FilenameRow] = &[
-__LAND_TEMPLATE_FILENAMES__];
+pub const FILENAMES:&[FilenameRow] = &Build_Filenames();
+
+/// Filename glob association columns: string pool indices of the pattern and language, then OnPath.
+const FILENAME_PATTERN_COLUMNS:&[(u16, u16, bool)] = &[
+__LAND_TEMPLATE_FILENAME_PATTERN_COLUMNS__];
 
 /// One lowercased filename glob association in canonical registration order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -53,9 +101,30 @@ pub struct PatternRow {
 	pub OnPath:bool,
 }
 
+const fn Build_Filename_Patterns() -> [PatternRow; __LAND_TEMPLATE_FILENAME_PATTERN_COUNT__] {
+	let mut Rows = [PatternRow { Pattern: "", Language: "", OnPath: false }; __LAND_TEMPLATE_FILENAME_PATTERN_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < FILENAME_PATTERN_COLUMNS.len() {
+		Rows[Index] = PatternRow {
+			Pattern: STRINGS[FILENAME_PATTERN_COLUMNS[Index].0 as usize],
+			Language: STRINGS[FILENAME_PATTERN_COLUMNS[Index].1 as usize],
+			OnPath: FILENAME_PATTERN_COLUMNS[Index].2,
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Lowercased filename glob associations in canonical registration order.
-pub const FILENAME_PATTERNS:&[PatternRow] = &[
-__LAND_TEMPLATE_FILENAME_PATTERNS__];
+pub const FILENAME_PATTERNS:&[PatternRow] = &Build_Filename_Patterns();
+
+/// Alias association columns: string pool indices of the alias and canonical language.
+const ALIAS_COLUMNS:&[(u16, u16)] = &[
+__LAND_TEMPLATE_ALIAS_COLUMNS__];
 
 /// One lowercased language id or alias mapped to its canonical language id.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -64,10 +133,43 @@ pub struct AliasRow {
 	pub Language:&'static str,
 }
 
+const fn Build_Aliases() -> [AliasRow; __LAND_TEMPLATE_ALIAS_COUNT__] {
+	let mut Rows = [AliasRow { Alias: "", Language: "" }; __LAND_TEMPLATE_ALIAS_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < ALIAS_COLUMNS.len() {
+		Rows[Index] = AliasRow {
+			Alias: STRINGS[ALIAS_COLUMNS[Index].0 as usize],
+			Language: STRINGS[ALIAS_COLUMNS[Index].1 as usize],
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Lowercased language ids and aliases sorted by alias.
-pub const ALIASES:&[AliasRow] = &[
-__LAND_TEMPLATE_ALIASES__];
+pub const ALIASES:&[AliasRow] = &Build_Aliases();
+
+/// Language id columns: string pool indices of the canonical language ids.
+const LANGUAGE_ID_COLUMNS:&[u16] = &[
+__LAND_TEMPLATE_LANGUAGE_ID_COLUMNS__];
+
+const fn Build_Language_IDs() -> [&'static str; __LAND_TEMPLATE_LANGUAGE_ID_COUNT__] {
+	let mut Rows = [""; __LAND_TEMPLATE_LANGUAGE_ID_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < LANGUAGE_ID_COLUMNS.len() {
+		Rows[Index] = STRINGS[LANGUAGE_ID_COLUMNS[Index] as usize];
+
+		Index += 1;
+	}
+
+	Rows
+}
 
 /// Canonical built-in and supplemental language ids, sorted and deduplicated.
-pub const LANGUAGE_IDS:&[&str] = &[
-__LAND_TEMPLATE_LANGUAGE_IDS__];
+pub const LANGUAGE_IDS:&[&str] = &Build_Language_IDs();

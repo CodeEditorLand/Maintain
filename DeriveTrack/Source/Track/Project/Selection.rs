@@ -1,4 +1,4 @@
-//! # Derive::Track::Project::Selection: the disagreement, per domain
+//! # DeriveTrack::Track::Project::Selection: the disagreement, per domain
 //!
 //! ## Contract
 //!

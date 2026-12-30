@@ -2,7 +2,7 @@
 
 /// Copy the store to a sibling snapshot path so it can be read while another
 /// process holds the write lock; returns the snapshot path.
-pub(in crate::Knowledge::Cycle::Placement) fn Fn(
+pub(in crate::Knowledge::Placement) fn Fn(
 	Store:&Path,
 ) -> Result<PathBuf, String> {
 	let Name = format!(

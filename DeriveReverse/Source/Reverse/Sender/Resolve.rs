@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Resolve: the expression and identifier resolution behind the sender scan.
+//! # DeriveReverse::Reverse::Sender::Resolve: the expression and identifier resolution behind the sender scan.
 //!
 //! ## Contract
 //!

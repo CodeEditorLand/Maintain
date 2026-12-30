@@ -118,7 +118,7 @@ impl Descriptor {
 	}
 }
 
-/// One row of the tier capability table (`Codegen::Output::Tier::Table`).
+/// One row of the tier capability table (`CodegenTier::Output::Tier::Table`).
 #[derive(Clone, Debug)]
 pub struct TierRow {
 	pub Allowed:Vec<String>,

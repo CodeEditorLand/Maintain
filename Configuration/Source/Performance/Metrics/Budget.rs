@@ -11,8 +11,7 @@
 //!   time/executed suites and shard-parallel failures, documentation/package/
 //!   gate/validate reuse, package prune/invalidation snapshots, execution lane
 //!   pressure, compaction decisions and build fan-out. A row whose telemetry
-//!   is absent is
-//!   `Incomparable`, never a regression.
+//!   is absent is `Incomparable`, never a regression.
 //! - `Validate()`: structural findings for empty/duplicate IDs, empty titles or
 //!   units and non-positive tolerances.
 //! - `Measure(&Report) -> BBTreeMap<String, u64>`: extracts every metric whose
@@ -25,6 +24,16 @@
 //!   yield `Evaluation: None`.
 //! - `Check(&Report, &Baseline) -> Result<(), String>`: fails only when a row is
 //!   `Regressed`, naming the metric, baseline, measured, ratio and tolerance.
+//! - `Evaluate_JSON(&Report, &Baseline) -> serde_json::Value` /
+//!   `Evaluate_JSONL(&Report, &Baseline) -> String`: additive deterministic
+//!   budget-verdict exports (`Land.PerformanceBudgetVerdicts/1`); JSON carries
+//!   `rows` in `Rows()` order (`id`, `unit`, `baseline`, `measured` and
+//!   `evaluation` when present) plus a verdict `summary` (`rows`,
+//!   `evaluated`, `comparable`, `improved`, `within`, `regressed`,
+//!   `incomparable`), and JSONL emits one `kind=budget` line per row through
+//!   the shared `Performance::Metrics::JSONL_Line`. Rows without telemetry keep
+//!   `evaluation: null` and count as `incomparable`, never a regression;
+//!   `Evaluate`/`Check` behavior and text output are unchanged.
 //! - `MUST` reuse `Hosted::Stage::Budget` for every comparison; no second
 //!   threshold table or host-specific claim.
 //!
@@ -741,9 +750,125 @@ pub fn Check(Report:&super::Report, Baseline:&super::Report) -> Result<(), Strin
 	))
 }
 
+/// Schema tag of the additive budget-verdict JSON/JSONL export.
+pub const Verdicts_Schema:&str = "Land.PerformanceBudgetVerdicts/1";
+
+fn Evaluation_JSON(Evaluation:&Hosted::Stage::Budget::Evaluation) -> serde_json::Value {
+	serde_json::json!({
+		"baseline": Evaluation.Baseline,
+		"baseline_samples": Evaluation.Baseline_Samples,
+		"delta_basis_points": Evaluation.Delta_Basis_Points,
+		"measured": Evaluation.Measured,
+		"measured_samples": Evaluation.Measured_Samples,
+		"ratio_basis_points": Evaluation.Ratio_Basis_Points,
+		"tolerance_basis_points": Evaluation.Tolerance_Basis_Points,
+		"verdict": Evaluation.Verdict.As_Str(),
+	})
+}
+
+fn Row_JSON(Row:&Result_Row) -> serde_json::Value {
+	serde_json::json!({
+		"baseline": Row.Baseline,
+		"evaluation": Row.Evaluation.as_ref().map(Evaluation_JSON),
+		"id": Row.ID,
+		"measured": Row.Measured,
+		"unit": Row.Unit,
+	})
+}
+
+/// Deterministic additive JSON projection of every budget verdict.
+pub fn Evaluate_JSON(
+	Report:&super::Report,
+
+	Baseline:&super::Report,
+) -> serde_json::Value {
+	let Results = Evaluate(Report, Baseline);
+
+	let mut Improved = 0u64;
+
+	let mut Within = 0u64;
+
+	let mut Regressed = 0u64;
+
+	let mut Incomparable = 0u64;
+
+	let mut Evaluated = 0u64;
+
+	let mut Rows_JSON:Vec<serde_json::Value> = Vec::with_capacity(Results.len());
+
+	for Each in &Results {
+		match Each.Evaluation.as_ref() {
+			Some(Evaluation) => {
+				Evaluated += 1;
+
+				match Evaluation.Verdict {
+					Hosted::Stage::Budget::Verdict::Improved => Improved += 1,
+
+					Hosted::Stage::Budget::Verdict::Within => Within += 1,
+
+					Hosted::Stage::Budget::Verdict::Regressed => Regressed += 1,
+
+					Hosted::Stage::Budget::Verdict::Incomparable => Incomparable += 1,
+				}
+			},
+
+			None => Incomparable += 1,
+		}
+
+		Rows_JSON.push(Row_JSON(Each));
+	}
+
+	let Comparable = Improved + Within + Regressed;
+
+	serde_json::json!({
+		"rows": Rows_JSON,
+		"schema": Verdicts_Schema,
+		"summary": {
+			"comparable": Comparable,
+			"evaluated": Evaluated,
+			"improved": Improved,
+			"incomparable": Incomparable,
+			"regressed": Regressed,
+			"rows": Results.len(),
+			"within": Within,
+		},
+	})
+}
+
+/// Deterministic additive JSONL projection: one `kind=budget` line per row in
+/// `Rows()` order; rows without telemetry keep `evaluation: null`.
+pub fn Evaluate_JSONL(
+	Report:&super::Report,
+
+	Baseline:&super::Report,
+) -> String {
+	let Results = Evaluate(Report, Baseline);
+
+	let mut Out = String::new();
+
+	for Each in &Results {
+		if let Some(Line) = super::JSONL_Line("budget", Row_JSON(Each)) {
+			Out.push_str(&Line);
+
+			Out.push('\n');
+		}
+	}
+
+	Out
+}
+
 #[cfg(test)]
 mod Test {
-	use super::{Check, Evaluate, Rows, Validate, Value};
+	use super::{
+		Check,
+		Evaluate,
+		Evaluate_JSON,
+		Evaluate_JSONL,
+		Rows,
+		Validate,
+		Value,
+		Verdicts_Schema,
+	};
 
 	use crate::Performance::Metrics::{Build, Sample};
 
@@ -1038,7 +1163,7 @@ mod Test {
 		}
 
 		let Report = Build(&Sample {
-			Documentation:Some(crate::Performance::Metrics::Documentation::Row {
+			Documentation:Some(::PerformanceDocumentation::Row {
 				Template_Card_Misses:2,
 				Manual_Page_Misses:3,
 				Coverage_Matrix_Fix_Misses:1,
@@ -1214,6 +1339,332 @@ mod Test {
 				"{ID}: {Row:?}"
 			);
 		}
+	}
+
+	fn Row_Of<'a>(Rows_JSON:&'a [serde_json::Value], ID:&str) -> &'a serde_json::Value {
+		Rows_JSON
+			.iter()
+			.find(|Each| Each["id"] == ID)
+			.unwrap_or_else(|| panic!("budget row {ID} missing"))
+	}
+
+	#[test]
+	fn Evaluate_JSON_And_JSONL_Project_Closure_Prune_Verdicts_Deterministically() {
+		let Baseline = Build(&Sample {
+			Stages:vec![Gate(100, Hosted::Stage::Cache_Status::Miss)],
+
+			Cache:Some(Hosted::Cache::Metrics::Snapshot {
+				Evicted:10,
+
+				Hits:3,
+
+				Misses:1,
+
+				..Default::default()
+			}),
+
+			Selection:Some(crate::Performance::Metrics::Selection {
+				Selected_Total:4,
+
+				Impact:Some(crate::Performance::Metrics::Impact_Selection {
+					Mode:String::from("selected"),
+
+					Owners:1,
+
+					Producers:2,
+
+					Total:5,
+
+					..Default::default()
+				}),
+
+				..Default::default()
+			}),
+
+			Verification_Prune:Some(crate::Validate::Incremental::Prune_Report {
+				Scanned:10,
+
+				Kept:6,
+
+				Pruned:2,
+
+				Corrupt:1,
+
+				Failed:0,
+
+				Reclaimed_Bytes:100,
+
+				Invalidated:1,
+
+				..Default::default()
+			}),
+
+			..Default::default()
+		});
+
+		let Measured = Build(&Sample {
+			Stages:vec![Gate(200, Hosted::Stage::Cache_Status::Miss)],
+
+			Cache:Some(Hosted::Cache::Metrics::Snapshot {
+				Evicted:10,
+
+				Hits:3,
+
+				Misses:1,
+
+				..Default::default()
+			}),
+
+			Selection:Some(crate::Performance::Metrics::Selection {
+				Selected_Total:4,
+
+				Impact:Some(crate::Performance::Metrics::Impact_Selection {
+					Mode:String::from("selected"),
+
+					Owners:1,
+
+					Producers:4,
+
+					Total:5,
+
+					..Default::default()
+				}),
+
+				..Default::default()
+			}),
+
+			Verification_Prune:Some(crate::Validate::Incremental::Prune_Report {
+				Scanned:10,
+
+				Kept:5,
+
+				Pruned:4,
+
+				Corrupt:1,
+
+				Failed:0,
+
+				Reclaimed_Bytes:50,
+
+				Invalidated:2,
+
+				..Default::default()
+			}),
+
+			..Default::default()
+		});
+
+		let Results = Evaluate(&Measured, &Baseline);
+
+		let Json = Evaluate_JSON(&Measured, &Baseline);
+
+		assert_eq!(Json, Evaluate_JSON(&Measured, &Baseline));
+
+		assert_eq!(Json["schema"], Verdicts_Schema);
+
+		assert_eq!(Json["schema"], "Land.PerformanceBudgetVerdicts/1");
+
+		let Rows_JSON = Json["rows"].as_array().expect("rows array");
+
+		assert_eq!(Rows_JSON.len(), Rows().len());
+
+		assert_eq!(Results.len(), Rows().len());
+
+		for (Index, Row) in Rows().iter().enumerate() {
+			assert_eq!(Rows_JSON[Index]["id"], Row.ID);
+
+			assert_eq!(Rows_JSON[Index]["unit"], Row.Unit);
+
+			assert_eq!(Rows_JSON[Index]["id"], Results[Index].ID.as_str());
+
+			assert_eq!(Rows_JSON[Index]["unit"], Results[Index].Unit.as_str());
+		}
+
+		let Impact = Row_Of(Rows_JSON, "selection.impact-producers");
+
+		assert_eq!(Impact["baseline"], 2);
+
+		assert_eq!(Impact["measured"], 4);
+
+		assert_eq!(Impact["evaluation"]["verdict"], "regressed");
+
+		assert_eq!(Impact["evaluation"]["ratio_basis_points"], 20000);
+
+		assert_eq!(Impact["evaluation"]["delta_basis_points"], 10000);
+
+		assert_eq!(Impact["evaluation"]["tolerance_basis_points"], 2000);
+
+		assert_eq!(Impact["evaluation"]["baseline_samples"], 1);
+
+		assert_eq!(Impact["evaluation"]["measured_samples"], 1);
+
+		let Prune = Row_Of(Rows_JSON, "verification.prune-pruned");
+
+		assert_eq!(Prune["baseline"], 2);
+
+		assert_eq!(Prune["measured"], 4);
+
+		assert_eq!(Prune["evaluation"]["verdict"], "regressed");
+
+		assert_eq!(Prune["evaluation"]["tolerance_basis_points"], 1500);
+
+		let Healed = Row_Of(Rows_JSON, "verification.prune-corrupt");
+
+		assert_eq!(Healed["evaluation"]["verdict"], "within");
+
+		let Reclaimed = Row_Of(Rows_JSON, "verification.prune-reclaimed-bytes");
+
+		assert_eq!(Reclaimed["baseline"], 100);
+
+		assert_eq!(Reclaimed["measured"], 50);
+
+		assert_eq!(Reclaimed["evaluation"]["verdict"], "improved");
+
+		let Invalidated = Row_Of(Rows_JSON, "verification.invalidated");
+
+		assert_eq!(Invalidated["baseline"], 1);
+
+		assert_eq!(Invalidated["measured"], 2);
+
+		assert_eq!(Invalidated["evaluation"]["verdict"], "regressed");
+
+		let Stage = Row_Of(Rows_JSON, "stage.rebuild-wall-millis");
+
+		assert_eq!(Stage["baseline"], 100);
+
+		assert_eq!(Stage["measured"], 200);
+
+		assert_eq!(Stage["evaluation"]["verdict"], "regressed");
+
+		let Evicted = Row_Of(Rows_JSON, "cache.evicted");
+
+		assert_eq!(Evicted["evaluation"]["verdict"], "within");
+
+		let Missing = Row_Of(Rows_JSON, "fact.index-misses");
+
+		assert!(Missing["baseline"].is_null());
+
+		assert!(Missing["measured"].is_null());
+
+		assert!(Missing["evaluation"].is_null());
+
+		let Evaluated = Results
+			.iter()
+			.filter(|Each| Each.Evaluation.is_some())
+			.count() as u64;
+
+		let Comparable = Results
+			.iter()
+			.filter(|Each| {
+				Each.Evaluation.as_ref().is_some_and(|Evaluation| {
+					Evaluation.Verdict
+						!= Hosted::Stage::Budget::Verdict::Incomparable
+				})
+			})
+			.count() as u64;
+
+		assert_eq!(Json["summary"]["rows"], Rows().len() as u64);
+
+		assert_eq!(Json["summary"]["evaluated"], Evaluated);
+
+		assert_eq!(Json["summary"]["comparable"], Comparable);
+
+		assert_eq!(
+			Json["summary"]["incomparable"],
+			Rows().len() as u64 - Comparable
+		);
+
+		assert_eq!(Json["summary"]["regressed"], 4);
+
+		assert_eq!(Json["summary"]["improved"], 1);
+
+		assert!(Json["summary"]["within"].as_u64().unwrap_or(0) >= 2);
+
+		assert_eq!(
+			Json["summary"]["comparable"].as_u64().unwrap_or(0),
+			Json["summary"]["improved"].as_u64().unwrap_or(0)
+				+ Json["summary"]["within"].as_u64().unwrap_or(0)
+				+ Json["summary"]["regressed"].as_u64().unwrap_or(0)
+		);
+
+		let Lines = Evaluate_JSONL(&Measured, &Baseline);
+
+		assert_eq!(Lines, Evaluate_JSONL(&Measured, &Baseline));
+
+		assert!(Lines.ends_with('\n'));
+
+		let Parsed:Vec<serde_json::Value> = Lines
+			.lines()
+			.map(|Each| serde_json::from_str(Each).expect("budget jsonl line"))
+			.collect();
+
+		assert_eq!(Parsed.len(), Rows().len());
+
+		for (Index, Row) in Rows().iter().enumerate() {
+			assert_eq!(Parsed[Index]["kind"], "budget");
+
+			assert_eq!(Parsed[Index]["id"], Row.ID);
+
+			assert_eq!(Parsed[Index]["unit"], Row.Unit);
+
+			assert_eq!(Parsed[Index]["baseline"], Rows_JSON[Index]["baseline"]);
+
+			assert_eq!(Parsed[Index]["measured"], Rows_JSON[Index]["measured"]);
+
+			assert_eq!(Parsed[Index]["evaluation"], Rows_JSON[Index]["evaluation"]);
+		}
+
+		assert!(Check(&Measured, &Baseline)
+			.unwrap_err()
+			.contains("selection.impact-producers"));
+	}
+
+	#[test]
+	fn Evaluate_JSON_Trace_Only_Rows_Stay_Incomparable_And_Deterministic() {
+		let Trace = Build(&Sample::default());
+
+		let Json = Evaluate_JSON(&Trace, &Trace);
+
+		assert_eq!(Json, Evaluate_JSON(&Trace, &Trace));
+
+		let Rows_JSON = Json["rows"].as_array().expect("rows array");
+
+		assert_eq!(Rows_JSON.len(), Rows().len());
+
+		for Each in Rows_JSON {
+			assert!(Each["baseline"].is_null());
+
+			assert!(Each["measured"].is_null());
+
+			assert!(Each["evaluation"].is_null());
+		}
+
+		assert_eq!(Json["summary"]["rows"], Rows().len() as u64);
+
+		assert_eq!(Json["summary"]["evaluated"], 0);
+
+		assert_eq!(Json["summary"]["comparable"], 0);
+
+		assert_eq!(Json["summary"]["regressed"], 0);
+
+		assert_eq!(Json["summary"]["incomparable"], Rows().len() as u64);
+
+		let Lines = Evaluate_JSONL(&Trace, &Trace);
+
+		assert_eq!(Lines, Evaluate_JSONL(&Trace, &Trace));
+
+		let Parsed:Vec<serde_json::Value> = Lines
+			.lines()
+			.map(|Each| serde_json::from_str(Each).expect("budget jsonl line"))
+			.collect();
+
+		assert_eq!(Parsed.len(), Rows().len());
+
+		assert!(Parsed.iter().all(|Each| {
+			Each["kind"] == "budget" && Each["evaluation"].is_null()
+		}));
+
+		assert!(Check(&Trace, &Trace).is_ok());
 	}
 }
 

@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Mountain::HandlerRegistry: The generated Wind IPC handler registry.
+//! # DeriveImplementation::Implementation::Path::Mountain::HandlerRegistry: The generated Wind IPC handler registry.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Mountain`; the parent module
+//! - One leaf of `DeriveImplementation::Implementation::Path::Mountain`; the parent module
 //!   owns the shared contract.
 
 /// The generated Wind IPC handler registry.

@@ -21,7 +21,7 @@ fn Fn() {
 		Some(Verb::Documentation { Operation, Only, DryRun, Full, Release }) => {
 			assert_eq!(
 				Operation,
-				Some(LibraryMaintain::Documentation::Verb::Enum::Verify)
+				Some(::DocumentationCore::Verb::Enum::Verify)
 			);
 
 			assert_eq!(Only, vec!["Alpha", "Beta"]);

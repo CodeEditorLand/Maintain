@@ -677,6 +677,88 @@ fn Cell<'Matrix>(
 		.expect("cell")
 }
 
+/// Decode the compact baseline projection back into owned baseline rows.
+fn Decode_Baseline_Projection(
+	Text:&str,
+) -> Vec<(String, String, Plan, FlavorEnum, String, String, String)> {
+	let Between = |Start:&str, End:&str| -> String {
+		let From = Text.find(Start).expect("start marker") + Start.len();
+
+		let Rest = &Text[From..];
+
+		let To = Rest.find(End).expect("end marker");
+
+		Rest[..To].to_string()
+	};
+
+	let Strings:Vec<String> = Between(
+		"const STRINGS: &[&str] = &[",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		serde_json::from_str::<String>(Line.trim_end_matches(','))
+			.expect("pool string")
+	})
+	.collect();
+
+	let Column = |Name:&str| -> Vec<usize> {
+		let Marker = format!("const {Name}: &[");
+
+		let From = Text.find(&Marker).expect("column marker") + Marker.len();
+
+		let Rest = &Text[From..];
+
+		let Body = Rest
+			.split_once("= &[")
+			.map(|(_, Each)| Each)
+			.expect("column body");
+
+		let To = Body.find("];").expect("column end");
+
+		Body[..To]
+			.split(|Character:char| !Character.is_ascii_digit())
+			.filter(|Part| !Part.is_empty())
+			.map(|Part| Part.parse::<usize>().expect("column index"))
+			.collect()
+	};
+
+	let Kind = Column("KIND");
+
+	let ID = Column("ID");
+
+	let Availability = Column("AVAILABILITY");
+
+	let Strategy = Column("STRATEGY");
+
+	let Selection = Column("SELECTION");
+
+	let Plan_Column = Column("PLAN");
+
+	let Flavor_Column = Column("FLAVOR");
+
+	let Plans = Plan::All();
+
+	let Flavors = FlavorEnum::All();
+
+	Kind.iter()
+		.enumerate()
+		.map(|(Index, Kind)| {
+			(
+				Strings[*Kind].clone(),
+				Strings[ID[Index]].clone(),
+				Plans[Plan_Column[Index]],
+				Flavors[Flavor_Column[Index]],
+				Strings[Availability[Index]].clone(),
+				Strings[Strategy[Index]].clone(),
+				Strings[Selection[Index]].clone(),
+			)
+		})
+		.collect()
+}
+
 #[test]
 fn Accepted_Baseline_Makes_The_Matrix_Green_And_Roundtrips() {
 	let mut Facts = Fixture();
@@ -740,7 +822,36 @@ fn Accepted_Baseline_Makes_The_Matrix_Green_And_Roundtrips() {
 		Baseline.Digest
 	)));
 
-	assert_eq!(Projection.matches("\t(").count(), Rows);
+	assert!(Projection.contains("const STRINGS: &[&str] = &["));
+
+	assert!(Projection.contains("const fn Build_Cells()"));
+
+	assert!(Projection.contains(
+		"pub static Cells: &[(&str, &str, Plan, Flavor, &str, &str, &str)] = &Build_Cells();"
+	));
+
+	assert!(!Projection.contains("\n\t\tPlan::"));
+
+	assert_eq!(Projection.matches("\t\"Capability\",\n").count(), 1);
+
+	assert_eq!(
+		Decode_Baseline_Projection(&Projection),
+		Baseline
+			.Cells
+			.iter()
+			.map(|Each| {
+				(
+					Each.Kind.clone(),
+					Each.ID.clone(),
+					Each.Plan,
+					Each.Flavor,
+					Each.Availability.clone(),
+					Each.Strategy.clone(),
+					Each.Selection.clone(),
+				)
+			})
+			.collect::<Vec<_>>()
+	);
 
 	// Deterministic typed view and report.
 	let Second = Compute::Fn(&Facts).expect("recompute");

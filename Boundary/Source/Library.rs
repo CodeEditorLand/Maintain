@@ -32,10 +32,10 @@
 //!   Maintain's `Configuration/Source` and every Maintain leaf crate source
 //!   (`Boundary/Source`, `Codegen*/Source`, `Compile/Source`,
 //!   `Container/Source`, `DecisionPolicy/Source`, `Derive*/Source`,
-//!   `FeatureCore/Source`, `Fixture/Source`, `Format/Source`,
+//!   `FeatureCore/Source`, `Facts/Source`, `Fixture/Source`, `Format/Source`,
 //!   `Generator/Source`, `GeneratorRegistry/Source`, `Grammar/Source`,
 //!   `Icon/Source`, `Implementation/Source`, `Intake/Configuration/Source`,
-//!   `Knowledge/Source`, `Manifest/Source`, `Mine/Source`, `Oracle/Source`,
+//!   `Knowledge/Source`, `KnowledgeCore/Source`, `Manifest/Source`, `Manual/Source`, `PerformanceCore/Source`, `PerformanceDocumentation/Source`, `TemplateCore/Source`, `ToolsCore/Source`, `ConfigurationCore/Source`, `Census/Source`, `CLIEliminate/Source`, `MaintainDeclaration/Source`, `DocumentationCore/Source`, `RunFallback/Source`, `RunVariable/Source`, `RunArgument/Source`, `RunSwitch/Source`, `BuildVariable/Source`, `BuildFallback/Source`, `BuildTarget/Source`, `BuildEnvironment/Source`, `BuildManifest/Source`, `BuildError/Source`, `BuildArgument/Source`, `RunError/Source`, `RunRender/Source`, `RunWorkbench/Source`, `RunMerge/Source`, `RunProfileModel/Source`, `RunResolve/Source`, `RunLog/Source`, `RunWatcher/Source`, `RunConfig/Source`, `RunProfile/Source`, `LanguageAssociations/Source`, `AssetTables/Source`, `ContributionGraph/Source`, `VerificationMatrix/Source`, `FeatureMatrix/Source`, `Mine/Source`, `Oracle/Source`,
 //!   `Plan/Source`, `Query/Source`, `Receipt/Source`, `Reconcile/Source`,
 //!   `Release/Source`, `Repository/Source`, `Resolve/Source`, `Runtime/Source`,
 //!   `Scenario/Source`, `Serve/Source`, `ServiceGraph/Source`,

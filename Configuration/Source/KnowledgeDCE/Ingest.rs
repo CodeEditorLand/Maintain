@@ -16,7 +16,7 @@
 //!   `Fn` calls `Fact_Text` from there.
 //! - `MUST` reuse the Rust owners for every generated mirror: the compiled
 //!   profile descriptors (`Build::Resolution::Profile_Descriptor::All`), the
-//!   tier capability table (`Codegen::Output::Tier::Table::Capabilities`), the
+//!   tier capability table (`CodegenTier::Output::Tier::Table::Capabilities`), the
 //!   IPC route tables (`Common::IPC::Channel::Route::{Tier,Alias,Predicate}`),
 //!   the channel registry (`Common::IPC::Channel::Enum::All`) and the shared
 //!   define table (`Common::Runtime::Build::Define::Table`).

@@ -1,4 +1,4 @@
-//! # Derive::Discard::Extract::Collector: The one selection pass over the parsed file.
+//! # DeriveDiscard::Discard::Extract::Collector: The one selection pass over the parsed file.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the shared
 //!   contract.
 
 /// The one selection pass over the parsed file.

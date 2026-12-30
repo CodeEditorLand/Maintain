@@ -1,0 +1,33 @@
+# FeatureMatrix - The pure feature-matrix leaf crate: typed view contract, Cargo manifest reader and knowledge fact reader.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "FeatureMatrix 🧾 - The pure feature-matrix leaf crate: typed view contract, Cargo manifest reader and knowledge fact reader."
+edition.workspace = true
+license.workspace = true
+name = "FeatureMatrix"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "FeatureMatrix"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde_json = { workspace = true }
+toml = { workspace = true }

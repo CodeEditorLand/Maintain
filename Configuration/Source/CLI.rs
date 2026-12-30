@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the command surface children: `Build`, `Eliminate`, `Root`,
-//!   `Run`, `Verb` and `Version`.
+//! - Declares the command surface children: `Build`, `Root`, `Run`, `Verb` and
+//!   `Version`; the `Eliminate` argument set lives in the `CLIEliminate` leaf
+//!   crate.
 //! - `MUST` every command, long flag and value-enum spelling on the surface is
 //!   PascalCase and stated explicitly, without `rename_all`.
 //! - `MUST` one verb enum, one root parser and one dispatcher own the surface.
@@ -16,8 +17,6 @@
 //! Schema index: `CLI` declares the verb surface and its dispatch.
 
 pub mod Build;
-
-pub mod Eliminate;
 
 pub mod Root;
 

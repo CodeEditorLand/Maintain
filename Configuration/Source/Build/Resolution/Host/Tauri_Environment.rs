@@ -7,7 +7,7 @@
 //!   (`TierSchemeAssets`, `Variant`, `Product`, `LandPreset`) from the caller
 //!   environment with the product-environment fallback the Tauri configuration
 //!   override uses: a caller value wins, otherwise the key comes from
-//!   `Codegen::Product::Environment::WithProduction` for the release answer
+//!   `CodegenProduct::Product::Environment::WithProduction` for the release answer
 //!   `Build::Resolution::Profile_Descriptor::Environment_Is_Release` gives, and
 //!   `TierSchemeAssets` defaults to `Embedded` while the other keys default to
 //!   empty.

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Projection::Extractor::ImplVisit: `Parse::Visit<Found> for Extractor<'_>` implementation
+//! # DeriveEditor::Editor::Extract::Projection::Extractor::ImplVisit: `Parse::Visit<Found> for Extractor<'_>` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Projection::Extractor`; the parent
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection::Extractor`; the parent
 //!   module owns the shared contract.
 
 impl crate::Editor::Parse::Visit::Trait<Found> for Struct<'_> {

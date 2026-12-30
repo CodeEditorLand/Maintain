@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Mountain::RoutePresets: The authored Common named route presets.
+//! # DeriveImplementation::Implementation::Path::Mountain::RoutePresets: The authored Common named route presets.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Mountain`; the parent module
+//! - One leaf of `DeriveImplementation::Implementation::Path::Mountain`; the parent module
 //!   owns the shared contract.
 
 /// The authored named route presets owned by Common.

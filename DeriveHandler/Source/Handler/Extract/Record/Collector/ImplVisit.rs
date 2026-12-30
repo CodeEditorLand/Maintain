@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Record::Collector::ImplVisit: `syn::visit::Visit<'ast> for Collector<'_>` implementation
+//! # DeriveHandler::Handler::Extract::Record::Collector::ImplVisit: `syn::visit::Visit<'ast> for Collector<'_>` implementation
 //!
 //! ## Contract
 //!
@@ -8,16 +8,16 @@
 //!   / `pub [async] fn Route` export under `WindServiceHandlers` with its
 //!   `::`-joined module path and resolved, pinned or path-derived wire name.
 //! - `MUST` refuse an ARRT export whose module has no unique vocabulary/channel
-//!   match and no `Derive::Handler::Override` row by collecting it in
+//!   match and no `DeriveHandler::Handler::Override` row by collecting it in
 //!   `Unresolved`.
 //! - `MUST` ignore an export in a module listed by
-//!   `Derive::Handler::Extract::Contract::Skip`; those are shared helper leaves
+//!   `DeriveHandler::Handler::Extract::Contract::Skip`; those are shared helper leaves
 //!   that export a public `Fn`/`Route` but are not ARRT handler modules.
 //! - `MUST` keep declaration order (mechanism: `Vec` push order).
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Record::Collector`; the parent
+//! - One leaf of `DeriveHandler::Handler::Extract::Record::Collector`; the parent
 //!   module owns the shared contract.
 //! - Reads only item functions; a trait default body or a closure yields no
 //!   row.

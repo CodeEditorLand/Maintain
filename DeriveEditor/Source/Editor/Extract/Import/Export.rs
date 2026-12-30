@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Export: the exported types of one module
+//! # DeriveEditor::Editor::Extract::Import::Export: the exported types of one module
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module owns the
 //!   shared contract.
 
 /// The exported types of one module.

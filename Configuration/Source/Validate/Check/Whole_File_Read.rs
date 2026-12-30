@@ -7,6 +7,8 @@
 //!   `Substrate` crate subtrees of the Land root (honoring workspace `exclude`
 //!   entries), skipping unit-test files (`Tests.rs`, `tests.rs`, `_Test.rs`,
 //!   `/Tests/`) and generated, documentation, build and cache directories.
+//! - Root discovery recurses without a fixed depth limit and skips symlinked
+//!   directories, so nested leaf crates remain covered after further splits.
 //! - Reports `no-whole-file-hash-compare-reads` for a whole-file read
 //!   (`std::fs::read`, `fs::read`, `std::fs::read_to_string`,
 //!   `fs::read_to_string`) whose statement window also feeds:
@@ -26,6 +28,9 @@
 //!   unrelated digest/compare in that window can be reported and a comparison
 //!   farther away can be missed.
 //! - Generated, documentation, build and cache directories are not scanned.
+//! - Root discovery skips symlinked directories and never descends into
+//!   `Configuration`, `Source`, `Documentation`, `Test`/`tests`/`Tests` or the
+//!   `Ignore_Directories` names.
 //! - `read_to_end` on decoders, pipes, archive entries and bounded readers is
 //!   not treated as a whole-file read; only `std::fs::read`, `fs::read`,
 //!   `std::fs::read_to_string` and `fs::read_to_string` sites are reported.
@@ -36,40 +41,8 @@
 /// Documented contract-required whole-file reads: `(relative path, reason)`.
 pub const Allowed:&[(&str, &str)] = &[
 	(
-		"Element/Maintain/Configuration/Source/Gate/Check/Surface/Mountain_Source_Generated_Check.rs",
-		"gate report distinguishes missing/unreadable from changed generated files",
-	),
-	(
-		"Element/Maintain/Configuration/Source/Script/Build/Marker.rs",
-		"profile marker comparison trims trailing whitespace from the stored text",
-	),
-	(
-		"Element/Maintain/Configuration/Source/Template/NPMrc/Write.rs",
-		"distinguishes non-NotFound read errors before WriteChanged and skips identical text",
-	),
-	(
-		"Element/Maintain/Configuration/Source/Template/Run/Fn.rs",
-		"maps NotFound to a new file and other read errors to Enum::IO before WriteChanged",
-	),
-	(
-		"Element/Maintain/Configuration/Source/Template/TsconfigCheck/Write.rs",
-		"propagates read errors and compares rendered tsconfig text before WriteChanged",
-	),
-	(
-		"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
-		"validator report distinguishes unreadable, stale and fresh generated Commands text",
-	),
-	(
-		"Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs",
-		"validator report distinguishes unreadable, stale and fresh generated projections",
-	),
-	(
 		"Element/Maintain/Format/Source/Rule/Markdown.rs",
 		"Markdown rule reads UTF-8 text, transforms it and writes it back",
-	),
-	(
-		"Element/Maintain/Generator/Source/Codegen/Output/Eliminated/Stage/ImplApplyStage.rs",
-		"distinguishes non-NotFound read errors from a missing file and compares prepared bytes",
 	),
 	(
 		"Element/Maintain/Transfer/Source/Copy/Plan/Same.rs",
@@ -310,7 +283,7 @@ fn Source_Roots(Root:&Path) -> Vec<PathBuf> {
 	let mut Out:Vec<PathBuf> = Vec::new();
 
 	for Parent in ["Element", "Substrate"] {
-		Discover(Root, &Root.join(Parent), 0, &Excluded, &mut Out);
+		Discover(Root, &Root.join(Parent), &Excluded, &mut Out);
 	}
 
 	Out.sort();
@@ -326,13 +299,15 @@ fn Discover(
 
 	At:&Path,
 
-	Depth:usize,
-
 	Excluded:&[String],
 
 	Out:&mut Vec<PathBuf>,
 ) {
-	if Depth > 4 || !At.is_dir() {
+	let Ok(Meta) = std::fs::symlink_metadata(At) else {
+		return;
+	};
+
+	if !Meta.is_dir() {
 		return;
 	}
 
@@ -345,7 +320,11 @@ fn Discover(
 	for Candidate in ["Configuration/Source", "Source"] {
 		let Dir = At.join(Candidate);
 
-		if Dir.is_dir()
+		let Ok(Dir_Meta) = std::fs::symlink_metadata(&Dir) else {
+			continue;
+		};
+
+		if Dir_Meta.is_dir()
 			&& !Hosted::Workspace::Excludes(
 				Excluded,
 				&Relative_To(Root, &Dir),
@@ -355,12 +334,15 @@ fn Discover(
 		}
 	}
 
-	let Children:Vec<PathBuf> = Hosted::Walk::Entries::Fn(At)
-		.into_iter()
-		.filter(|Each| Each.is_dir())
-		.collect();
+	for Child in Hosted::Walk::Entries::Fn(At) {
+		let Ok(Meta) = std::fs::symlink_metadata(&Child) else {
+			continue;
+		};
 
-	for Child in Children {
+		if !Meta.is_dir() {
+			continue;
+		}
+
 		let Some(Name) = Child.file_name().and_then(|Each| Each.to_str()) else {
 			continue;
 		};
@@ -379,7 +361,7 @@ fn Discover(
 			continue;
 		}
 
-		Discover(Root, &Child, Depth + 1, Excluded, Out);
+		Discover(Root, &Child, Excluded, Out);
 	}
 }
 

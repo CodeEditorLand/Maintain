@@ -5,11 +5,15 @@
 //! - `Fn(Protocol:&Project::Protocol::Struct) -> Type<String>`: render the
 //!   typed `ReverseProtocolProxyRow`, `ReverseProtocolShapeRow`,
 //!   `ReverseProtocolProxies` and `ReverseProtocolShapes` projection from the
-//!   derived ExtHost protocol projection; the shared write stage gates the
+//!   derived ExtHost protocol projection as one shared string pool
+//!   (`ReverseProtocolStrings`) plus positional numeric rows (`[ID, Interface]`
+//!   proxy rows and `[Name, ...Methods]` shape rows) decoded at load by thin
+//!   `DecodeReverseProtocol*Row` helpers. The exported row interfaces, arrays,
+//!   row order and values are unchanged; the shared write stage gates the
 //!   emitted `.ts` once at its real path.
 //! - `MUST` render rows in the deterministic order the derivation produced and
-//!   never re-filter, re-order or de-duplicate them (mechanism: one pass over
-//!   the projection).
+//!   never re-filter, re-order or de-duplicate rows (mechanism: one pass over
+//!   the projection; only repeated strings are interned in the shared pool).
 //! - Refuses a non-`String` refusal as `Enum::Manifest`; the write stage owns
 //!   the TypeScript gate.
 //!
@@ -23,6 +27,65 @@
 ///
 /// Never fails; the caller's write stage gates the emitted TypeScript.
 pub fn Fn(Protocol:&Projection) -> Type<String> {
+	let mut Pool:Vec<String> = Vec::new();
+
+	let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+
+	let mut Proxy_Indexed:Vec<(usize, usize)> =
+		Vec::with_capacity(Protocol.Proxies.len());
+
+	for Row in &Protocol.Proxies {
+		let ID = Intern(&mut Pool, &mut Pool_Index, &Row.ID);
+
+		let Interface = Intern(&mut Pool, &mut Pool_Index, &Row.Interface);
+
+		Proxy_Indexed.push((ID, Interface));
+	}
+
+	let mut Shape_Indexed:Vec<(usize, Vec<usize>)> =
+		Vec::with_capacity(Protocol.Shapes.len());
+
+	for Row in &Protocol.Shapes {
+		let Name = Intern(&mut Pool, &mut Pool_Index, &Row.Name);
+
+		let mut Methods:Vec<usize> = Vec::with_capacity(Row.Methods.len());
+
+		for Method in &Row.Methods {
+			Methods.push(Intern(&mut Pool, &mut Pool_Index, Method));
+		}
+
+		Shape_Indexed.push((Name, Methods));
+	}
+
+	let Proxy_Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
+		&Proxy_Indexed,
+		|Entry:&(usize, usize)| -> Type<String> {
+			let (ID, Interface) = *Entry;
+
+			Ok(format!("\t[{ID}, {Interface}],"))
+		},
+	)?;
+
+	let Shape_Values:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
+		&Shape_Indexed,
+		|Entry:&(usize, Vec<usize>)| -> Type<String> {
+			let (Name, Methods) = Entry;
+
+			let mut Parts:Vec<String> = Vec::with_capacity(Methods.len() + 1);
+
+			Parts.push(Name.to_string());
+
+			for Method in Methods {
+				Parts.push(Method.to_string());
+			}
+
+			Ok(format!("\t[{}],", Parts.join(", ")))
+		},
+	)?;
+
+	let Pool_Lines:Vec<String> =
+		Pool.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
+
 	let mut Out = String::new();
 
 	Out.push_str(
@@ -33,79 +96,86 @@ pub fn Fn(Protocol:&Projection) -> Type<String> {
 		"// Do not edit by hand; edit the Reverse generator and run `Maintain Codegen Reverse`.\n\n",
 	);
 
-	Out.push_str("export interface ReverseProtocolProxyRow {\n");
-
-	Out.push_str("\treadonly ID: string;\n\n");
-
-	Out.push_str("\treadonly Interface: string;\n");
-
-	Out.push_str("}\n\n");
-
-	Out.push_str("export interface ReverseProtocolShapeRow {\n");
-
-	Out.push_str("\treadonly Name: string;\n\n");
-
-	Out.push_str("\treadonly Methods: readonly string[];\n");
-
-	Out.push_str("}\n\n");
-
 	Out.push_str(
-		"export const ReverseProtocolProxies: readonly ReverseProtocolProxyRow[] = [\n",
+		"export interface ReverseProtocolProxyRow {\n\
+\treadonly ID: string;\n\n\
+\treadonly Interface: string;\n\
+}\n\n\
+export interface ReverseProtocolShapeRow {\n\
+\treadonly Name: string;\n\n\
+\treadonly Methods: readonly string[];\n\
+}\n\n\
+// Shared string pool for the proxy ID/Interface and shape Name/Method columns.\n\
+const ReverseProtocolStrings: readonly string[] = [\n",
 	);
 
-	let Proxy_Blocks:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
-		&Protocol.Proxies,
-		|Row:&::DeriveReverse::Reverse::Project::Protocol::Proxy::Struct| -> Type<String> {
-			Ok(format!(
-				"\t{{\n\t\t\"ID\": \"{}\",\n\t\t\"Interface\": \"{}\"\n\t}},\n",
-				Row.ID, Row.Interface,
-			))
-		},
-	)?;
-
-	Out.push_str(&Proxy_Blocks.join(""));
-
-	Out.push_str("] as const;\n\n");
+	Out.push_str(&Pool_Lines.join("\n"));
 
 	Out.push_str(
-		"export const ReverseProtocolShapes: readonly ReverseProtocolShapeRow[] = [\n",
+		"\n];\n\n\
+// Positional proxy rows: [ID index, Interface index].\n\
+const ReverseProtocolProxyValues: readonly (readonly [number, number])[] = [\n",
 	);
 
-	let Shape_Blocks:Vec<String> = ::Runtime::Pool::Ordered::Fn::Fn(
-		&Protocol.Shapes,
-		|Row:&::DeriveReverse::Reverse::Project::Protocol::Shape::Struct| -> Type<String> {
-			let mut Block = String::from("\t{\n");
+	Out.push_str(&Proxy_Values.join("\n"));
 
-			let _ = write!(Block, "\t\t\"Name\": \"{}\",\n", Row.Name);
+	Out.push_str(
+		"\n];\n\n\
+// Positional shape rows: [Name index, ...Method indexes].\n\
+const ReverseProtocolShapeValues: readonly (readonly [number, ...number[]])[] = [\n",
+	);
 
-			Block.push_str("\t\t\"Methods\": [\n");
+	Out.push_str(&Shape_Values.join("\n"));
 
-			for (Index, Method) in Row.Methods.iter().enumerate() {
-				let Comma = match Index + 1 < Row.Methods.len() {
-					true => ",",
-
-					false => "",
-				};
-
-				let _ = write!(Block, "\t\t\t\"{Method}\"{Comma}\n");
-			}
-
-			Block.push_str("\t\t]\n");
-
-			Block.push_str("\t},\n");
-
-			Ok(Block)
-		},
-	)?;
-
-	Out.push_str(&Shape_Blocks.join(""));
-
-	Out.push_str("] as const;\n");
+	Out.push_str(
+		"\n];\n\n\
+const DecodeReverseProtocolProxyRow = (Values: readonly [number, number]): ReverseProtocolProxyRow => {\n\
+\tconst [ID, Interface] = Values;\n\n\
+\treturn {\n\
+\t\tID: ReverseProtocolStrings[ID]!,\n\
+\t\tInterface: ReverseProtocolStrings[Interface]!,\n\
+\t};\n\
+};\n\n\
+const DecodeReverseProtocolShapeRow = (Values: readonly [number, ...number[]]): ReverseProtocolShapeRow => {\n\
+\tconst [Name, ...Methods] = Values;\n\n\
+\treturn {\n\
+\t\tName: ReverseProtocolStrings[Name]!,\n\
+\t\tMethods: Methods.map((Each) => ReverseProtocolStrings[Each]!),\n\
+\t};\n\
+};\n\n\
+export const ReverseProtocolProxies: readonly ReverseProtocolProxyRow[] = ReverseProtocolProxyValues.map(DecodeReverseProtocolProxyRow);\n\n\
+export const ReverseProtocolShapes: readonly ReverseProtocolShapeRow[] = ReverseProtocolShapeValues.map(DecodeReverseProtocolShapeRow);\n",
+	);
 
 	Ok(Out)
 }
 
-use std::fmt::Write as _;
+/// Intern one string in the shared pool, returning its index.
+fn Intern(
+	Pool:&mut Vec<String>,
 
+	Index:&mut BBTreeMap<String, usize>,
+
+	Text:&str,
+) -> usize {
+	if let Some(At) = Index.get(Text) {
+		return *At;
+	}
+
+	let At = Pool.len();
+
+	Pool.push(Text.to_string());
+
+	Index.insert(Text.to_string(), At);
+
+	At
+}
+
+/// Quote one string as a JSON/TypeScript string literal.
+fn Quote(Text:&str) -> String {
+	serde_json::to_string(Text).unwrap_or_else(|_| "\"\"".to_string())
+}
+
+use bbtree::unsync::BBTreeMap;
 use ::DeriveReverse::Reverse::Project::Protocol::Struct::Struct as Projection;
 use ::Generator::Runtime::Error::Result::Type;

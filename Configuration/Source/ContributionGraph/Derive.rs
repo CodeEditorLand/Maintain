@@ -27,7 +27,9 @@ use Hosted::Derivation::{
 	Fingerprint,
 };
 
-use super::{Compute, Facts, Liveness, Model::Graph, Render};
+use super::{Compute, Liveness, Render};
+
+use ::ContributionGraph::{Facts, Model::Graph};
 
 /// Input of the contribution graph domain.
 #[derive(Clone, Debug, Default)]

@@ -55,9 +55,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	for Profile in &Resolved {
 		let Path = Profiles_Dir.join(format!("{}.toml", Profile.Name));
 
-		let At = crate::Template::Stage::At(LandRoot, &Path);
+		let At = ::TemplateCore::Stage::At(LandRoot, &Path);
 
-		let Each = crate::Template::Stage::Project_Text(
+		let Each = ::TemplateCore::Stage::Project_Text(
 			LandRoot,
 			&Manager,
 			&format!("profile/{}", Profile.Name),
@@ -73,11 +73,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	let Pairings_Path = LandRoot
 		.join(Common::Profile::Layout::Build::GeneratedPairingsFile::Const);
 
-	let Each = crate::Template::Stage::Project_Text(
+	let Each = ::TemplateCore::Stage::Project_Text(
 		LandRoot,
 		&Manager,
 		"pairings",
-		&crate::Template::Stage::At(LandRoot, &Pairings_Path),
+		&::TemplateCore::Stage::At(LandRoot, &Pairings_Path),
 		&Digest::Pairings(&Resolved),
 		DryRun,
 		|| Render::Pairings::Fn(&Resolved),
@@ -88,11 +88,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 	let Aliases_Path = LandRoot
 		.join(Common::Profile::Layout::Build::GeneratedAliasesFile::Const);
 
-	let Each = crate::Template::Stage::Project_Text(
+	let Each = ::TemplateCore::Stage::Project_Text(
 		LandRoot,
 		&Manager,
 		"aliases",
-		&crate::Template::Stage::At(LandRoot, &Aliases_Path),
+		&::TemplateCore::Stage::At(LandRoot, &Aliases_Path),
 		&Digest::Aliases(&Resolved),
 		DryRun,
 		|| Render::Aliases::Fn(&Resolved),
@@ -104,11 +104,11 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		Common::Profile::Layout::Build::GeneratedProfileDescriptorsFile::Const,
 	);
 
-	let Each = crate::Template::Stage::Project_Text(
+	let Each = ::TemplateCore::Stage::Project_Text(
 		LandRoot,
 		&Manager,
 		"descriptors",
-		&crate::Template::Stage::At(LandRoot, &Descriptors_Path),
+		&::TemplateCore::Stage::At(LandRoot, &Descriptors_Path),
 		&Digest::Descriptors(&Resolved),
 		DryRun,
 		|| Ok(Render::Descriptors::Fn(&Resolved)),

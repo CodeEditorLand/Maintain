@@ -1,4 +1,4 @@
-//! # Derive::DTO::Raw::Wire_Pair: One parsed wire pair of the `DefineTargets!` macro.
+//! # DeriveDTO::DTO::Raw::Wire_Pair: One parsed wire pair of the `DefineTargets!` macro.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Raw`; the parent module owns the shared
 //!   contract.
 
 /// One parsed wire pair of the `DefineTargets!` macro.

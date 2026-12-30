@@ -1,0 +1,32 @@
+# BuildArgument - The pure build argument leaf crate: the clap parser for every environment-driven build switch.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "BuildArgument 🎚️ - The pure build argument leaf crate: the clap parser for every environment-driven build switch."
+edition.workspace = true
+license.workspace = true
+name = "BuildArgument"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "BuildArgument"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+BuildEnvironment = { workspace = true }
+BuildFallback = { workspace = true }
+BuildVariable = { workspace = true }
+
+# --- External crates ---
+clap = { workspace = true }

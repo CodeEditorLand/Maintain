@@ -1,10 +1,10 @@
-//! # Derive::Implementation: the leaf-owned implementation ledger source paths
+//! # DeriveImplementation::Implementation: the leaf-owned implementation ledger source paths
 //!
 //! ## Contract
 //!
 //! - `Path`: the one source-path table for every implementation ledger row
 //!   (Common, Cocoon, Maintain, Mountain, Rest and Routes). The pure constants
-//!   have no dependency on Maintain, so the Codegen::Sync leaf and the
+//!   have no dependency on Maintain, so the CodegenSync::Sync leaf and the
 //!   `Implementation` leaf crate read the same paths as
 //!   `crate::Implementation::Path::<Family>::<Leaf>::Const`.
 //! - `MUST` keep every path here a single authored constant; the

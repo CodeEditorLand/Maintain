@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::RouteTable::Fn: Read the route metadata from one Rust module.
+//! # DeriveChannel::Channel::Extract::RouteTable::Fn: Read the route metadata from one Rust module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::RouteTable`; the parent module owns
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
 /// Read the route metadata from one Rust module.

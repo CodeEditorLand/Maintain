@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Scan::Preceding_Assignment: Finds the last `let <Variable> = <rhs>;` before `Before`.
+//! # DeriveReverse::Reverse::Sender::Scan::Preceding_Assignment: Finds the last `let <Variable> = <rhs>;` before `Before`.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
 /// Finds the last `let <Variable> = <rhs>;` before `Before`.

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract::Fingerprint: Four digests over one projection, so invalidation can be scoped.
+//! # DeriveEditor::Editor::Project::Contract::Fingerprint: Four digests over one projection, so invalidation can be scoped.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
 //!   the shared contract.
 
 /// Four digests over one projection, so invalidation can be scoped.

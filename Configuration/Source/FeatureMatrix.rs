@@ -20,6 +20,10 @@
 //!   tables) and reports the non-fatal gaps (opt-in features selected by no
 //!   profile, overlay-only tier features).
 //!
+//! `Contract`, `Cargo` and `Facts` live in the lower `FeatureMatrix` leaf crate
+//! (`::FeatureMatrix::{Contract, Cargo, Facts}`); this module keeps `Derive`,
+//! `Matrix` and `Validate`.
+//!
 //! ## Limits
 //!
 //! - Reads authored/generated sources only; never writes outside
@@ -30,13 +34,7 @@
 //! - Knowledge counts are aggregate only; row-level identity and per-profile
 //!   slices stay in `KnowledgeDCE`/`ServiceGraph` and the FeatureCore graph.
 
-pub mod Cargo;
-
-pub mod Contract;
-
 pub mod Derive;
-
-pub mod Facts;
 
 pub mod Matrix;
 

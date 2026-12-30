@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	let _Serial = crate::Support::Land::Serial();
+	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-gc-invalid");
 
-	let _Environment = crate::Support::Land::Isolate(&At);
+	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
@@ -169,6 +169,196 @@ fn Fn() {
 
 	Publish::Verify::Fn(&At, &Gamma, Some(&Expected)).expect("gamma verified");
 
+	let Wrong_Tree_Key = Hosted::Cache::Key::Key::Of(
+		Publish::Cache::Namespace,
+		"Alpha",
+		&Producer(),
+		"wrong-tree-source",
+	)
+	.expect("wrong tree key");
+
+	let Wrong_Tree = serde_json::to_value(&Gamma_Manifest).expect("wrong tree payload");
+
+	assert!(Hosted::Stage::Cache::Manager_Of(&At)
+		.Write_At(&Wrong_Tree_Key, &Wrong_Tree, 7)
+		.is_ok());
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	let Gc = Publish::Gc::Fn(
+		&At,
+		&["Alpha".to_string(), "Beta".to_string(), "Gamma".to_string()],
+	);
+
+	assert_eq!(Gc.Pruned_Manifests, 1);
+
+	assert_eq!(Gc.Pruned_Trees, vec!["Alpha".to_string()]);
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	let Repaired = Publish::Repair::Fn(
+		&At,
+		&Alpha,
+		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			panic!("current tree must only re-record its manifest");
+		},
+	)
+	.expect("repair alpha wrong-tree re-record");
+
+	assert!(!Repaired.Repaired);
+
+	assert!(Repaired.Recorded);
+
+	assert!(Repaired.Success);
+
+	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
+
+	Publish::Verify::Fn(&At, &Alpha, Some(&Expected)).expect("alpha verified after re-record");
+
+	let Wrong_Producer_Key = Hosted::Cache::Key::Key::Of(
+		Publish::Cache::Namespace,
+		"Alpha",
+		"wrong-producer",
+		&Expected.Cache_Key,
+	)
+	.expect("wrong producer key");
+
+	let Wrong_Producer = serde_json::to_value(&Expected).expect("wrong producer payload");
+
+	assert!(Hosted::Stage::Cache::Manager_Of(&At)
+		.Write_At(&Wrong_Producer_Key, &Wrong_Producer, 7)
+		.is_ok());
+
+	assert!(!Publish::Cache::Current(&At, &Expected));
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	let Gc = Publish::Gc::Fn(
+		&At,
+		&["Alpha".to_string(), "Beta".to_string(), "Gamma".to_string()],
+	);
+
+	assert_eq!(Gc.Pruned_Manifests, 1);
+
+	assert_eq!(Gc.Pruned_Trees, vec!["Alpha".to_string()]);
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	let Repaired = Publish::Repair::Fn(
+		&At,
+		&Alpha,
+		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			panic!("current tree must only re-record its manifest");
+		},
+	)
+	.expect("repair alpha wrong-producer re-record");
+
+	assert!(!Repaired.Repaired);
+
+	assert!(Repaired.Recorded);
+
+	assert!(Repaired.Success);
+
+	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
+
+	Publish::Verify::Fn(&At, &Alpha, Some(&Expected)).expect("alpha verified after producer re-record");
+
+	let mut Wrong_Schema = serde_json::to_value(&Expected).expect("wrong schema payload");
+
+	Wrong_Schema
+		.as_object_mut()
+		.expect("wrong schema object")
+		.insert(
+			"Schema".to_string(),
+			serde_json::Value::String("land.documentation.publish/0".to_string()),
+		);
+
+	let Wrong_Schema_Key = Hosted::Cache::Key::Key::Of(
+		Publish::Cache::Namespace,
+		"Alpha",
+		&Publish::Cache::Producer("land.documentation.publish/0"),
+		&Expected.Cache_Key,
+	)
+	.expect("wrong schema key");
+
+	assert!(Hosted::Stage::Cache::Manager_Of(&At)
+		.Write_At(&Wrong_Schema_Key, &Wrong_Schema, 7)
+		.is_ok());
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	let Gc = Publish::Gc::Fn(
+		&At,
+		&["Alpha".to_string(), "Beta".to_string(), "Gamma".to_string()],
+	);
+
+	assert_eq!(Gc.Pruned_Manifests, 1);
+
+	assert_eq!(Gc.Pruned_Trees, vec!["Alpha".to_string()]);
+
+	let Repaired = Publish::Repair::Fn(
+		&At,
+		&Alpha,
+		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			panic!("current tree must only re-record its manifest");
+		},
+	)
+	.expect("repair alpha wrong-schema re-record");
+
+	assert!(!Repaired.Repaired);
+
+	assert!(Repaired.Recorded);
+
+	assert!(Repaired.Success);
+
+	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
+
+	Publish::Verify::Fn(&At, &Alpha, Some(&Expected)).expect("alpha verified after schema re-record");
+
+	let Invalid_Key = Hosted::Cache::Key::Key::Of(
+		Publish::Cache::Namespace,
+		"Alpha",
+		&Producer(),
+		"invalid-json-source",
+	)
+	.expect("invalid key");
+
+	assert!(Hosted::Stage::Cache::Manager_Of(&At)
+		.Write_At(&Invalid_Key, &serde_json::json!({ "garbage":true }), 7)
+		.is_ok());
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	let Gc = Publish::Gc::Fn(
+		&At,
+		&["Alpha".to_string(), "Beta".to_string(), "Gamma".to_string()],
+	);
+
+	assert_eq!(Gc.Pruned_Manifests, 1);
+
+	assert_eq!(Gc.Pruned_Trees, vec!["Alpha".to_string()]);
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	let Repaired = Publish::Repair::Fn(
+		&At,
+		&Alpha,
+		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			panic!("current tree must only re-record its manifest");
+		},
+	)
+	.expect("repair alpha invalid-json re-record");
+
+	assert!(!Repaired.Repaired);
+
+	assert!(Repaired.Recorded);
+
+	assert!(Repaired.Success);
+
+	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha expected");
+
+	Publish::Verify::Fn(&At, &Alpha, Some(&Expected)).expect("alpha verified after invalid-json re-record");
+
 	let Foreign_Key = Hosted::Cache::Key::Key::Of(
 		Publish::Cache::Namespace,
 		"Foreign",
@@ -236,16 +426,13 @@ fn Fn() {
 		.as_ref()
 		.expect("documentation metrics row");
 
-	assert_eq!(Documentation.Publish_Gc_Pruned, 3);
+	assert_eq!(Documentation.Publish_Gc_Pruned, 7);
 
 	let _ = fs::remove_dir_all(&At);
 }
 
 fn Producer() -> String {
-	Hosted::Stage::Digest_Parts(&[
-		"documentation-publish-producer/1",
-		Publish::Manifest::Schema,
-	])
+	Publish::Cache::Producer(Publish::Manifest::Schema)
 }
 
 use std::{
@@ -255,4 +442,5 @@ use std::{
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use LibraryMaintain::Documentation::{Header, Publish, Render, Scope, Tree};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render};

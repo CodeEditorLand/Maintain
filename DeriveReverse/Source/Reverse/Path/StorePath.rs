@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Path::StorePath: the store path used to locate the Land root and the fact tree.
+//! # DeriveReverse::Reverse::Path::StorePath: the store path used to locate the Land root and the fact tree.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Path`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Path`; the parent module owns the shared
 //!   contract.
 
 /// The store path used to locate the Land root and the fact tree.

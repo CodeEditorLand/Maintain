@@ -27,17 +27,18 @@
 //!     roots, shard outcomes, certificate outcomes and certificate collector)
 //!     and `certificate_outcomes` is `Validate::Certificate::Outcomes_JSON`;
 //!     `--JSONL` prints the report JSONL, the shared outcomes JSONL, one
-//!     `shard-provenance` line, one `certificate-outcomes` line, one savings
-//!     line and one `verification-prune` line; `--Outcomes` prints the shared
-//!     verification outcomes, a selection/cache savings summary and the
-//!     verification-prune summary in text.
+//!     `shard-provenance` line, one `certificate-outcomes` line, one `impact`
+//!     line, one savings line and one `verification-prune` line; `--Outcomes`
+//!     prints the shared verification outcomes, a selection/cache savings
+//!     summary and the verification-prune summary in text.
 //!   - Non-`--Full`/`--Release` runs call the shared
 //!     `Validate::Incremental::Prune_Except` once after the gate outcomes,
-//!     excluding `Gate_Owned_Namespaces` because `Gate::Incremental`'s targeted
-//!     prune already owns the `maintain-gate` and TypeScript-validity slots; so
-//!     the report carries fresh prune/invalidation counts without a duplicate
-//!     Gate pass. Full/release runs skip maintenance to preserve uncached
-//!     semantics.
+//!     excluding `Generic_Prune_Excluded_Namespaces`: Gate-owned namespaces are
+//!     pruned once by `Gate::Incremental::Prune_Owned` and Validate-owned
+//!     namespaces once by `Validate::Prune_Ledger` when the validation harness
+//!     runs, so the report carries fresh prune/invalidation counts without a
+//!     duplicate Gate or Validate pass. Full/release runs skip maintenance to
+//!     preserve uncached semantics.
 //!   - Shell and boundary checks always run after gate outcomes; every outcome
 //!     is written to `--Out` when present; any failed outcome is refused with
 //!     the failed names.
@@ -198,7 +199,7 @@ pub fn Fn(
 	if !Force_Full {
 		let _ = crate::Validate::Incremental::Prune_Except(
 			&LandRoot,
-			crate::Validate::Incremental::Gate_Owned_Namespaces,
+			crate::Validate::Incremental::Generic_Prune_Excluded_Namespaces,
 			None,
 			crate::Validate::Incremental::Maximum_Entries,
 		);
@@ -311,6 +312,17 @@ pub fn Fn(
 			"{}",
 			serde_json::json!({"kind":"certificate-outcomes","certificate_outcomes":crate::Validate::Certificate::Outcomes_JSON(&LandRoot)})
 		);
+
+		if let Some(Impact) = Extras
+			.iter()
+			.find(|Each| Each.0 == "impact")
+			.map(|Each| &Each.1)
+		{
+			println!(
+				"{}",
+				serde_json::json!({"kind":"impact","impact":Impact})
+			);
+		}
 
 		let Savings = crate::Validate::Incremental::Savings_JSON(
 			&LandRoot,

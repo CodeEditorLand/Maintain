@@ -1,4 +1,4 @@
-//! # Derive::Discard::Extract::Collector::ImplVisit: `syn::visit::Visit<'ast> for Collector` implementation
+//! # DeriveDiscard::Discard::Extract::Collector::ImplVisit: `syn::visit::Visit<'ast> for Collector` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract::Collector`; the parent module owns
+//! - One leaf of `DeriveDiscard::Discard::Extract::Collector`; the parent module owns
 //!   the shared contract.
 
 impl<'ast> syn::visit::Visit<'ast> for Struct {

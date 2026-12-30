@@ -117,7 +117,7 @@ fn Probe_Without_Negative_Control_Fails() {
 #[test]
 fn Probe_With_Negative_Control_Passes() {
 	const CONTROLS:&[Negative_Control] = &[Negative_Control {
-		Kind:super::Model::Control_Kind::Scenario,
+		Kind: ::VerificationMatrix::Model::Control_Kind::Scenario,
 
 		Reference:"runner-negative-control",
 	}];
@@ -326,7 +326,7 @@ fn Render_JSON_Carries_The_Schema_And_Coverage() {
 
 use bbtree::unsync::BBTreeSet;
 
-use super::{
+use ::VerificationMatrix::{
 	Evaluate,
 	Model::{
 		Evidence_Reference,

@@ -1,0 +1,30 @@
+# BuildTarget - The pure build target leaf crate: the platform table, host triple detection and SideCar Node runtime resolution.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "BuildTarget 🎯 - The pure build target leaf crate: the platform table, host triple detection and SideCar Node runtime resolution."
+edition.workspace = true
+license.workspace = true
+name = "BuildTarget"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "BuildTarget"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+
+[dev-dependencies]
+TestSupport = { workspace = true }

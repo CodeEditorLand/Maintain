@@ -1,4 +1,4 @@
-//! # Derive::Run::Analyse::Closure: The dependency types one projection actually needs, transitively.
+//! # DeriveRun::Run::Analyse::Closure: The dependency types one projection actually needs, transitively.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Analyse`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Analyse`; the parent module owns the shared
 //!   contract.
 
 /// The dependency types one projection actually needs, transitively.

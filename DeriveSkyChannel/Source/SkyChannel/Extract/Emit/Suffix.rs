@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Suffix: the suffix literals that narrow a dynamic `format!` channel prefix.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix: the suffix literals that narrow a dynamic `format!` channel prefix.
 //!
 //! ## Contract
 //!

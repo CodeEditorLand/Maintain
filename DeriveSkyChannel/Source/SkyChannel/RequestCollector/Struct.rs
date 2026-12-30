@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::RequestCollector::Struct: the selection pass state for `SendUserInterfaceRequest`
+//! # DeriveSkyChannel::SkyChannel::RequestCollector::Struct: the selection pass state for `SendUserInterfaceRequest`
 //!
 //! ## Contract
 //!

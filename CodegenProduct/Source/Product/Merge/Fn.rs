@@ -47,14 +47,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<Emit::Struct::Struct> {
 	let At = LandRoot
 		.join(Common::Profile::Layout::Manifest::ProductManifest::Const);
 
-	let Current = M!(fs::read_to_string(&At) |> Default);
+	let mut Data = match std::fs::File::open(&At) {
+		Ok(Handle) => serde_json::from_reader::<_, serde_json::Value>(
+			std::io::BufReader::new(Handle),
+		)
+		.unwrap_or_else(|_| serde_json::json!({})),
 
-	let mut Data = M!(Take_Ok_Or(
-		serde_json::from_str::<serde_json::Value>(&Current),
-		Data,
-		_,
-		serde_json::json!({})
-	));
+		Err(_) => serde_json::json!({}),
+	};
 
 	if !Data.is_object() {
 		Data = serde_json::json!({});

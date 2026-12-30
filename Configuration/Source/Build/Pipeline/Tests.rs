@@ -170,11 +170,21 @@ fn Affected_Selects_Producers_And_Transitive_Dependents() {
 
 	let Manual = Affected(
 		Root,
-		&[String::from("Element/Maintain/Configuration/Source/Manual/Run.rs")],
+		&[String::from("Element/Maintain/Manual/Source/Run.rs")],
 	)
 	.expect("manual affected");
 
 	assert_eq!(Manual, vec![Stage::Manual]);
+
+	for Path in [
+		"Element/Maintain/Configuration/Source/Manual/Catalog.rs",
+		"Element/Maintain/Configuration/Source/Manual/Run.rs",
+	] {
+		let Manual = Affected(Root, &[String::from(Path)])
+			.expect("manual source affected");
+
+		assert_eq!(Manual, vec![Stage::Manual]);
+	}
 
 	let Codegen = Affected(
 		Root,
@@ -475,6 +485,10 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 		Impact:None,
 
+		Shard_Provenance:None,
+
+		Certificate_Outcomes:None,
+
 		Stages:vec![
 			super::Stage_Outcome {
 				Stage:Stage::OrderCheck,
@@ -557,6 +571,10 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 	assert!(Json["verification_prune"].is_null());
 
+	assert!(Json["shard_provenance"].is_null());
+
+	assert!(Json["certificate_outcomes"].is_null());
+
 	let Jsonl = Report.To_JSONL();
 
 	let Lines:Vec<serde_json::Value> = Jsonl
@@ -587,6 +605,10 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 	assert!(Lines[3]["impact"].is_null());
 
 	assert!(Lines[3]["verification_prune"].is_null());
+
+	assert!(Lines[3]["shard_provenance"].is_null());
+
+	assert!(Lines[3]["certificate_outcomes"].is_null());
 }
 
 
@@ -764,6 +786,10 @@ fn Report_Projects_Verification_Prune_And_Impact_Context() {
 		Verification_Prune:None,
 
 		Impact:None,
+
+		Shard_Provenance:None,
+
+		Certificate_Outcomes:None,
 	}
 	.With_Verification_Prune(Prune.clone())
 	.With_Impact(Closure.clone());
@@ -783,6 +809,10 @@ fn Report_Projects_Verification_Prune_And_Impact_Context() {
 	assert_eq!(Json["impact"]["stages"][0], Stage::Gate.ID());
 
 	assert_eq!(Json["impact"]["owners"][0], "Maintain");
+
+	assert!(Json["shard_provenance"].is_null());
+
+	assert!(Json["certificate_outcomes"].is_null());
 
 	let Lines:Vec<serde_json::Value> = Report
 		.To_JSONL()

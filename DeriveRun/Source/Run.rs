@@ -1,4 +1,4 @@
-//! # Derive::Run: one projection, end to end
+//! # DeriveRun::Run: one projection, end to end
 //!
 //! ## Contract
 //!

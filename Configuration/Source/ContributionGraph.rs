@@ -36,6 +36,11 @@
 //!   from the Rest contribution fact, which resolves literals and same-file
 //!   constants only; computed identifiers are holes.
 //!
+//! `Model` and `Facts` live in the lower `ContributionGraph` leaf crate
+//! (`::ContributionGraph::{Model, Facts}`); this module keeps the graph
+//! computation (`Compute`), `Liveness`, `DCE`, the domain adapters (`Derive`,
+//! `Gate`, `Render`), `Generated` and `Tests`.
+//!
 //! Because: contribution liveness was previously spread across hand tables and
 //! runtime lookups; one derived graph feeds typed projections, gates and the
 //! shared derivation machine.
@@ -46,15 +51,11 @@ pub mod DCE;
 
 pub mod Derive;
 
-pub mod Facts;
-
 pub mod Gate;
 
 pub mod Generated;
 
 pub mod Liveness;
-
-pub mod Model;
 
 pub mod Render;
 

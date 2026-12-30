@@ -1,4 +1,4 @@
-//! # Derive::Channel::Project::Alias: one channel whose wire prefix differs
+//! # DeriveChannel::Channel::Project::Alias: one channel whose wire prefix differs
 //!
 //! ## Contract
 //!

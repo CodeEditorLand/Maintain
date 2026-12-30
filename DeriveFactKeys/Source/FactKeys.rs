@@ -1,4 +1,4 @@
-//! # Derive::FactKeys: derive static key tables from parsed VS Code facts
+//! # DeriveFactKeys::FactKeys: derive static key tables from parsed VS Code facts
 //!
 //! ## Contract
 //!

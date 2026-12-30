@@ -6,9 +6,9 @@ pub(crate) fn Fn(File:&Path, Bits:u32) {
 
 	#[cfg(unix)]
 	{
-		Permissions.set_mode(Bits);
-
 		use std::os::unix::fs::PermissionsExt;
+
+		Permissions.set_mode(Bits);
 	}
 
 	#[cfg(not(unix))]
@@ -24,4 +24,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Documentation::{Header, Scope, Tree, Verify};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Verify};

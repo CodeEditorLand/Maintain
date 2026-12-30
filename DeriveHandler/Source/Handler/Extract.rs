@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract: every handler symbol in one module
+//! # DeriveHandler::Handler::Extract: every handler symbol in one module
 //!
 //! ## Contract
 //!
@@ -18,7 +18,7 @@
 //! - Refuses a source that does not parse with `Err(Vec<String>)` prefixed with
 //!   `Path` (mechanism: `Result`).
 //! - `MUST` refuse an ARRT export whose module has no unique vocabulary/channel
-//!   match and no `Derive::Handler::Override` row (mechanism: the `Unresolved`
+//!   match and no `DeriveHandler::Handler::Override` row (mechanism: the `Unresolved`
 //!   collector and `Join`'s `Result`).
 //!
 //! ## Limits
@@ -30,7 +30,7 @@
 //!   `Common::IPC::Channel` by alphanumeric lower-case name (so
 //!   `LocalPTYCreateProcess` matches `Local_PTY_Create_Process`), trying the
 //!   whole module path and then each shorter suffix, then through the explicit
-//!   `Derive::Handler::Override` table (which wins over a suffix match), and
+//!   `DeriveHandler::Handler::Override` table (which wins over a suffix match), and
 //!   refuses a module with neither rather than inventing a path-derived wire.
 //! - Does not descend into trait default bodies or closures; only item
 //!   functions (including those nested in modules and `impl` blocks).

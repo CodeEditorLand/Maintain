@@ -122,7 +122,7 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 				}
 			}
 
-			crate::Facts::Ensure::Auto_Gated(&LandRoot)
+			::Facts::Ensure::Auto_Gated(&LandRoot)
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -185,7 +185,7 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 				}
 			}
 
-			crate::Facts::Ensure::Check(&LandRoot)
+			::Facts::Ensure::Check(&LandRoot)
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			let Machine = crate::Derivation::Catalog::Shared_Machine();
@@ -248,13 +248,10 @@ fn Emit_Proactor(
 
 	Selected:&[&'static str],
 ) -> Type<()> {
-	crate::Facts::Ensure::Auto_Gated(LandRoot)
+	::Facts::Ensure::Auto_Gated(LandRoot)
 		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-	let Runtime = match tokio::runtime::Builder::new_current_thread()
-		.enable_all()
-		.build()
-	{
+	let Runtime = match Hosted::Execution::Runtime::Current_Thread() {
 		Ok(Runtime) => Runtime,
 
 		Err(Why) => {
@@ -264,7 +261,7 @@ fn Emit_Proactor(
 		},
 	};
 
-	Runtime.block_on(async {
+	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 		let Handle = crate::Derivation::Session::Start(
 			crate::Derivation::Session::Options::default(),
 			|_| {},
@@ -320,13 +317,10 @@ fn Check_Proactor(
 
 	Selected:&[&'static str],
 ) -> Type<()> {
-	crate::Facts::Ensure::Check(LandRoot)
+	::Facts::Ensure::Check(LandRoot)
 		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-	let Runtime = match tokio::runtime::Builder::new_current_thread()
-		.enable_all()
-		.build()
-	{
+	let Runtime = match Hosted::Execution::Runtime::Current_Thread() {
 		Ok(Runtime) => Runtime,
 
 		Err(Why) => {
@@ -336,7 +330,7 @@ fn Check_Proactor(
 		},
 	};
 
-	Runtime.block_on(async {
+	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 		let Handle = crate::Derivation::Session::Start(
 			crate::Derivation::Session::Options::default(),
 			|_| {},

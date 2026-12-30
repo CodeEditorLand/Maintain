@@ -1,0 +1,23 @@
+# BuildFallback - The pure build fallback literals leaf crate: the project directory, base product name and bundle identifier prefix a build falls back to.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "BuildFallback 🧱 - The pure build fallback literals leaf crate: the project directory, base product name and bundle identifier prefix a build falls back to."
+edition.workspace = true
+license.workspace = true
+name = "BuildFallback"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "BuildFallback"
+path = "Source/Library.rs"

@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Collect::Collect_Consts: The module-level `const` bindings that resolve to a `sky://` target.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Collect::Collect_Consts: The module-level `const` bindings that resolve to a `sky://` target.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Collect`; the parent
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Collect`; the parent
 //!   module owns the shared contract.
 
 /// The module-level `const` bindings in one parsed file that resolve to a

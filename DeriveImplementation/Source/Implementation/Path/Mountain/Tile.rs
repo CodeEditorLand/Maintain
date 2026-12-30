@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Mountain::Tile: The authored Mountain tile registry.
+//! # DeriveImplementation::Implementation::Path::Mountain::Tile: The authored Mountain tile registry.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Mountain`; the parent module
+//! - One leaf of `DeriveImplementation::Implementation::Path::Mountain`; the parent module
 //!   owns the shared contract.
 
 /// The authored Mountain tile registry.

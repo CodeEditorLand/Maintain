@@ -1,4 +1,4 @@
-//! # Derive::Handler::Project: the handler record and its wire name
+//! # DeriveHandler::Handler::Project: the handler record and its wire name
 //!
 //! ## Contract
 //!

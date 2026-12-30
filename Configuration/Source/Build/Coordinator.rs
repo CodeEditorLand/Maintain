@@ -23,7 +23,8 @@
 //! - Ordered, completion-driven execution: a run starts its first stage only;
 //!   when `Operations` settles that stage (`Command::Completed`), the owner
 //!   records the settlement and starts the next stage. Stage bodies run on
-//!   `tokio::task::spawn_blocking`, never on the actor task. A stage failure
+//!   `Hosted::Execution::Spawn::Blocking` (`Lane::Background`), never on the
+//!   actor task. A stage failure
 //!   stops the run, preserves the stage's error message verbatim and marks
 //!   every later stage `Skipped`.
 //! - Every admitted stage is a `Reactor::Operation::Operations` entry with a
@@ -118,8 +119,9 @@
 //!   discards its result and never applies it, but cannot kill it. The
 //!   `Cancel_Token` is advisory and only as cooperative as the stage body.
 //! - Stage bodies run on blocking worker threads inside the session's Tokio
-//!   runtime context. A helper that tests `tokio::runtime::Handle::try_current`
-//!   to pick a sync fallback (for example `Facts::Proactor::Ensure_Sync` or
+//!   runtime context through `Hosted::Execution::Spawn::Blocking`. A helper
+//!   that tests `Hosted::Execution::Runtime::Available()` to pick a sync
+//!   fallback (for example `Facts::Proactor::Ensure_Sync` or
 //!   `Validate::Proactor::Run`) therefore takes that documented sync fallback
 //!   inside a stage; the work still runs, unchanged, on the worker thread.
 //! - The bounded ledger stores outcome summaries, not stage output bodies; the
@@ -1472,17 +1474,22 @@ impl Owner {
 		};
 
 		let Future = async move {
-			tokio::task::spawn_blocking(move || {
-				if Invocation.Mode == Run_Mode::Check {
-					let _Read_Only = crate::Facts::Read_Only::Enter();
+			let Task = Hosted::Execution::Spawn::Blocking(
+				Hosted::Execution::Lane::Enum::Background,
+				move || {
+					if Invocation.Mode == Run_Mode::Check {
+						let _Read_Only = ::Facts::Read_Only::Enter();
 
-					Task_Runner(&Invocation)
-				} else {
-					Task_Runner(&Invocation)
-				}
-			})
-			.await
-			.map_err(|Why| format!("build stage worker failed: {Why}"))?
+						Task_Runner(&Invocation)
+					} else {
+						Task_Runner(&Invocation)
+					}
+				},
+			)
+			.await;
+
+			Task.await
+				.map_err(|Why| format!("build stage worker failed: {Why}"))?
 		};
 
 		let Timeout = Spec.Timeout.unwrap_or(self.Options.Timeout);
@@ -2131,11 +2138,12 @@ impl Owner {
 		self.Last = Some(View);
 
 		if let (Some(Operations), Some(Op)) = (self.Operations.clone(), Op) {
-			if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-				Runtime.spawn(async move {
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::Enum::Background,
+				async move {
 					let _ = Operations.cancel(Op).await;
-				});
-			}
+				},
+			);
 		}
 
 		true
@@ -2156,18 +2164,17 @@ impl Owner {
 			return;
 		};
 
-		match tokio::runtime::Handle::try_current() {
-			Ok(Runtime) => {
-				Runtime.spawn(async move {
+		if Hosted::Execution::Runtime::Available() {
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::Enum::Background,
+				async move {
 					let Won = Operations.cancel(Op).await;
-
+	
 					let _ = Reply.send(Won);
-				});
-			},
-
-			Err(_) => {
-				let _ = Reply.send(false);
-			},
+				},
+			);
+		} else {
+			let _ = Reply.send(false);
 		}
 	}
 
@@ -2183,18 +2190,17 @@ impl Owner {
 			return;
 		};
 
-		match tokio::runtime::Handle::try_current() {
-			Ok(Runtime) => {
-				Runtime.spawn(async move {
+		if Hosted::Execution::Runtime::Available() {
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::Enum::Background,
+				async move {
 					let Count = Operations.cancel_all().await;
-
+	
 					let _ = Reply.send(Count);
-				});
-			},
-
-			Err(_) => {
-				let _ = Reply.send(0);
-			},
+				},
+			);
+		} else {
+			let _ = Reply.send(0);
 		}
 	}
 }
@@ -2299,18 +2305,17 @@ impl Drop for Handle_Inner {
 			return;
 		}
 
-		match tokio::runtime::Handle::try_current() {
-			Ok(Runtime) => {
-				let Actor = self.Actor.clone();
+		let Actor = self.Actor.clone();
 
-				Runtime.spawn(async move {
+		if Hosted::Execution::Runtime::Available() {
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::Enum::Background,
+				async move {
 					let _ = Actor.send(Command::Shutdown).await;
-				});
-			},
-
-			Err(_) => {
-				let _ = self.Actor.try_send(Command::Shutdown);
-			},
+				},
+			);
+		} else {
+			let _ = self.Actor.try_send(Command::Shutdown);
 		}
 	}
 }
@@ -2533,11 +2538,12 @@ fn Launch(
 					// At most `Max_In_Flight` completions can need this
 					// bounded fallback: each in-flight operation settles
 					// exactly once.
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-						Runtime.spawn(async move {
+					let _ = Hosted::Execution::Spawn::Owned(
+						Hosted::Execution::Lane::Enum::Background,
+						async move {
 							let _ = Retry.send(Pending).await;
-						});
-					}
+						},
+					);
 				},
 
 				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {},
@@ -2583,14 +2589,11 @@ pub fn Run_Export(
 
 	Context:&crate::Build::Driver::Export::Contract::Context::Struct,
 ) -> Option<(Vec<Store::Workflow::Step::Type>, Result<(), String>)> {
-	if tokio::runtime::Handle::try_current().is_ok() {
+	if Hosted::Execution::Runtime::Available() {
 		return None;
 	}
 
-	let Runtime = match tokio::runtime::Builder::new_current_thread()
-		.enable_all()
-		.build()
-	{
+	let Runtime = match Hosted::Execution::Runtime::Current_Thread() {
 		Ok(Runtime) => Runtime,
 
 		Err(_) => return None,
@@ -2655,7 +2658,7 @@ pub fn Run_Export(
 		Detail
 	});
 
-	let (Outcome, Last) = Runtime.block_on(async move {
+	let (Outcome, Last) = Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
 		let Handle = Start(Options::default(), Runner, |_| {});
 
 		let Outcome = Handle.Run(&Coordinated_Plan).await;
@@ -2837,14 +2840,11 @@ pub fn Run_Legacy(
 
 	Request:&crate::Build::Package::Stage::Request,
 ) -> Option<::Generator::Runtime::Error::Result::Type<()>> {
-	if tokio::runtime::Handle::try_current().is_ok() {
+	if Hosted::Execution::Runtime::Available() {
 		return None;
 	}
 
-	let Runtime = match tokio::runtime::Builder::new_current_thread()
-		.enable_all()
-		.build()
-	{
+	let Runtime = match Hosted::Execution::Runtime::Current_Thread() {
 		Ok(Runtime) => Runtime,
 
 		Err(_) => return None,
@@ -2981,7 +2981,7 @@ pub fn Run_Legacy(
 		}
 	});
 
-	let Outcome = Runtime.block_on(async move {
+	let Outcome = Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
 		let Handle = Start(Options::default(), Runner, |_| {});
 
 		Handle.Run(&Coordinated_Plan).await
@@ -3721,7 +3721,7 @@ mod Tests {
 			*Calls_Runner.lock().unwrap_or_else(|Each| Each.into_inner()) += 1;
 
 			if Invocation.Mode == Run_Mode::Check
-				&& !crate::Facts::Read_Only::Active()
+				&& !::Facts::Read_Only::Active()
 			{
 				return Err(String::from(
 					"check stage ran without the read-only facts guard",
@@ -3773,7 +3773,7 @@ mod Tests {
 
 		// The guard is thread-local to the blocking worker; the caller's thread
 		// is not left read-only.
-		assert!(!crate::Facts::Read_Only::Active());
+		assert!(!::Facts::Read_Only::Active());
 
 		let View = Handle.Snapshot();
 

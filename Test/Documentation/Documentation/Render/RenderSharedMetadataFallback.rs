@@ -113,23 +113,35 @@ fn Fn() {
 		let Entries:Vec<String> =
 			Listed.iter().map(|Name| format!("{{\"c\":\"{Name}\"}}")).collect();
 
-		fs::write(
-			Doc.join("crates.js"),
-			format!("window.ALL_CRATES = [{}];", Entries.join(",")),
-		)
-		.expect("crates.js");
+		if Current_Mode == 7 && !Full {
+			let _ = fs::remove_file(Doc.join("crates.js"));
+		} else {
+			fs::write(
+				Doc.join("crates.js"),
+				format!("window.ALL_CRATES = [{}];", Entries.join(",")),
+			)
+			.expect("crates.js");
+		}
 
 		let Files:Vec<String> =
 			Listed.iter().map(|Name| format!("[\"{Name}\",[]]")).collect();
 
-		fs::write(
-			Doc.join("src-files.js"),
-			format!("createSource_PagesSidebar([{}]);", Files.join(",")),
-		)
-		.expect("src-files.js");
+		if Current_Mode == 9 && !Full {
+			let _ = fs::remove_file(Doc.join("src-files.js"));
+		} else {
+			fs::write(
+				Doc.join("src-files.js"),
+				format!("createSource_PagesSidebar([{}]);", Files.join(",")),
+			)
+			.expect("src-files.js");
+		}
 
-		fs::write(Doc.join("index.html"), format!("<p>{}</p>", Active))
-			.expect("root index");
+		if Current_Mode == 8 && !Full {
+			let _ = fs::remove_file(Doc.join("index.html"));
+		} else {
+			fs::write(Doc.join("index.html"), format!("<p>{}</p>", Active))
+				.expect("root index");
+		}
 
 		fs::create_dir_all(Doc.join("search.index")).expect("search index");
 
@@ -159,6 +171,72 @@ fn Fn() {
 				format!("// {}", Legacy.join(",")),
 			)
 			.expect("legacy search index");
+		}
+
+		if Current_Mode == 4 {
+			let Legacy:Vec<String> = match Full {
+				true => Listed.clone(),
+
+				false => vec!["Alpha".to_string()],
+			};
+
+			fs::write(
+				Doc.join("search-index.json"),
+				format!("[{}]", Legacy.join(",")),
+			)
+			.expect("legacy search index json");
+		}
+
+		if Current_Mode == 5 {
+			let Shards:Vec<String> = match Full {
+				true => Listed.clone(),
+
+				false => vec!["Alpha".to_string()],
+			};
+
+			let Crate_Names = Doc.join("search.index/crateNames");
+
+			fs::create_dir_all(&Crate_Names).expect("crate names");
+
+			for Name in &Shards {
+				fs::write(
+					Crate_Names.join(format!("{Name}.js")),
+					format!("// {Name}"),
+				)
+				.expect("crate shard");
+			}
+		}
+
+		if Current_Mode == 10 {
+			let Crate_Names = Doc.join("search.index/crateNames");
+
+			if Full {
+				fs::create_dir_all(&Crate_Names).expect("crate names");
+
+				for Name in &Listed {
+					fs::write(
+						Crate_Names.join(format!("{Name}.js")),
+						format!("// {Name}"),
+					)
+					.expect("crate shard");
+				}
+			} else {
+				let _ = fs::remove_dir_all(&Crate_Names);
+
+				fs::create_dir_all(&Crate_Names).expect("empty crate names");
+			}
+		}
+
+		if !Full && Current_Mode == 11 {
+			let _ = fs::remove_dir_all(Doc.join("search.index"));
+
+			fs::create_dir_all(Doc.join("search.index")).expect("empty search index");
+		}
+
+		if !Full && Current_Mode == 6 {
+			let _ = fs::remove_dir_all(Doc.join("static.files"));
+
+			fs::create_dir_all(Doc.join("static.files")).expect("empty static files");
 		}
 
 		Ok(::Runtime::Command::Output::Struct {
@@ -248,6 +326,137 @@ fn Fn() {
 		.expect("legacy search index")
 		.contains("Beta"));
 
+	Mode.store(4, Ordering::SeqCst);
+
+	fs::write(
+		Element.Directory.join("Alpha/Source/Main.rs"),
+		"fn main() { let _ = 5; }\n",
+	)
+	.expect("alpha change");
+
+	let Legacy_JSON = Crate::Run(Root, &Element, Active, &Execute).expect("legacy json");
+
+	assert_eq!(Legacy_JSON.Code, 0);
+
+	assert_eq!(Calls.load(Ordering::SeqCst), 10);
+
+	assert!(fs::read_to_string(Doc.join("search-index.json"))
+		.expect("legacy search index json")
+		.contains("Beta"));
+
+	Mode.store(5, Ordering::SeqCst);
+
+	fs::write(
+		Element.Directory.join("Alpha/Source/Main.rs"),
+		"fn main() { let _ = 6; }\n",
+	)
+	.expect("alpha change");
+
+	let Crate_Names = Crate::Run(Root, &Element, Active, &Execute).expect("crate names");
+
+	assert_eq!(Crate_Names.Code, 0);
+
+	assert_eq!(Calls.load(Ordering::SeqCst), 12);
+
+	assert!(Doc.join("search.index/crateNames/Beta.js").is_file());
+
+	Mode.store(6, Ordering::SeqCst);
+
+	fs::write(
+		Element.Directory.join("Alpha/Source/Main.rs"),
+		"fn main() { let _ = 7; }\n",
+	)
+	.expect("alpha change");
+
+	let Empty_Static = Crate::Run(Root, &Element, Active, &Execute).expect("empty static");
+
+	assert_eq!(Empty_Static.Code, 0);
+
+	assert_eq!(Calls.load(Ordering::SeqCst), 14);
+
+	assert!(Doc.join("static.files/rustdoc.css").is_file());
+
+	Mode.store(7, Ordering::SeqCst);
+
+	fs::write(
+		Element.Directory.join("Alpha/Source/Main.rs"),
+		"fn main() { let _ = 8; }\n",
+	)
+	.expect("alpha change");
+
+	let Missing_Crates = Crate::Run(Root, &Element, Active, &Execute).expect("missing crates");
+
+	assert_eq!(Missing_Crates.Code, 0);
+
+	assert_eq!(Calls.load(Ordering::SeqCst), 16);
+
+	assert!(Doc.join("crates.js").is_file());
+
+	Mode.store(8, Ordering::SeqCst);
+
+	fs::write(
+		Element.Directory.join("Alpha/Source/Main.rs"),
+		"fn main() { let _ = 9; }\n",
+	)
+	.expect("alpha change");
+
+	let Missing_Index = Crate::Run(Root, &Element, Active, &Execute).expect("missing index");
+
+	assert_eq!(Missing_Index.Code, 0);
+
+	assert_eq!(Calls.load(Ordering::SeqCst), 18);
+
+	assert!(Doc.join("index.html").is_file());
+
+	Mode.store(9, Ordering::SeqCst);
+
+	fs::write(
+		Element.Directory.join("Alpha/Source/Main.rs"),
+		"fn main() { let _ = 10; }\n",
+	)
+	.expect("alpha change");
+
+	let Missing_Sources = Crate::Run(Root, &Element, Active, &Execute).expect("missing sources");
+
+	assert_eq!(Missing_Sources.Code, 0);
+
+	assert_eq!(Calls.load(Ordering::SeqCst), 20);
+
+	assert!(Doc.join("src-files.js").is_file());
+
+	Mode.store(10, Ordering::SeqCst);
+
+	fs::write(
+		Element.Directory.join("Alpha/Source/Main.rs"),
+		"fn main() { let _ = 11; }\n",
+	)
+	.expect("alpha change");
+
+	let Empty_Crate_Names =
+		Crate::Run(Root, &Element, Active, &Execute).expect("empty crate names");
+
+	assert_eq!(Empty_Crate_Names.Code, 0);
+
+	assert_eq!(Calls.load(Ordering::SeqCst), 22);
+
+	assert!(Doc.join("search.index/crateNames/Beta.js").is_file());
+
+	Mode.store(11, Ordering::SeqCst);
+
+	fs::write(
+		Element.Directory.join("Alpha/Source/Main.rs"),
+		"fn main() { let _ = 12; }\n",
+	)
+	.expect("alpha change");
+
+	let Empty_Search = Crate::Run(Root, &Element, Active, &Execute).expect("empty search");
+
+	assert_eq!(Empty_Search.Code, 0);
+
+	assert_eq!(Calls.load(Ordering::SeqCst), 24);
+
+	assert!(Doc.join("search.index/root.js").is_file());
+
 	let Expected = Publish::Cache::Expected(Root, "Pair").expect("crate publish manifest");
 
 	Publish::Verify::Fn(Root, &Element, Some(&Expected)).expect("crate publish verified");
@@ -265,4 +474,5 @@ use std::{
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use LibraryMaintain::Documentation::{Publish, Render::Crate, Scope, Tree};
+use ::DocumentationCore::{Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render::Crate};

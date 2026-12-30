@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Options) -> Type<()>`: the `Clean` verb: parse `--Budget`, resolve the
-//!   Land root, run `Tools::PruneIncremental::Execute` and exit with its code
+//!   Land root, run `ToolsCore::PruneIncremental::Execute` and exit with its code
 //!   (0 success, 1 failure, 2 active-build refusal).
 //! - Dry run by default; only `--Apply` deletes.
 //!
@@ -11,14 +11,14 @@
 //!
 //! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
 //!   `CLI::Run::Contract::Dispatch::Fn`.
-//! - The cleanup engine lives in `Tools::PruneIncremental`; this handler only
+//! - The cleanup engine lives in `ToolsCore::PruneIncremental`; this handler only
 //!   adapts the CLI arguments.
 
 /// Reclaim stale Cargo incremental sessions, target temp entries or caches.
-pub fn Fn(Options:crate::Tools::PruneIncremental::Options) -> Type<()> {
+pub fn Fn(Options: ::ToolsCore::PruneIncremental::Options) -> Type<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
-	let Code = crate::Tools::PruneIncremental::Execute(&Root, &Options);
+	let Code = ::ToolsCore::PruneIncremental::Execute(&Root, &Options);
 
 	if Code != 0 {
 		std::process::exit(Code);

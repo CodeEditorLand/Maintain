@@ -13,7 +13,7 @@
 
 /// Build or verify the rustdoc tree of every Element.
 pub fn Fn(
-	Operation:Option<crate::Documentation::Verb::Enum>,
+	Operation:Option<::DocumentationCore::Verb::Enum>,
 
 	Only:Vec<String>,
 
@@ -26,7 +26,7 @@ pub fn Fn(
 	let Operation = M!(Take_Some_Or(
 		Operation,
 		Chosen,
-		crate::Documentation::Verb::Enum::Render
+		::DocumentationCore::Verb::Enum::Render
 	));
 
 	crate::Documentation::Run::Fn(

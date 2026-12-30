@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Projection::ContainsThis: Whether one lowered expression reads the receiver.
+//! # DeriveEditor::Editor::Extract::Projection::ContainsThis: Whether one lowered expression reads the receiver.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
 //!   the shared contract.
 
 /// Whether one lowered expression reads the receiver.

@@ -1,4 +1,4 @@
-//! # Derive::DTO::Derive::Read::Read_Families: Read and validate the Common family manifest.
+//! # DeriveDTO::DTO::Derive::Read::Read_Families: Read and validate the Common family manifest.
 //!
 //! ## Contract
 //!
@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Read`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Derive::Read`; the parent module owns the shared
 //!   contract.
 
 /// Read and validate the Common family manifest.

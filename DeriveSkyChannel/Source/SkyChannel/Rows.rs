@@ -1,20 +1,20 @@
-//! # Derive::SkyChannel::Rows: derive the Sky channel rows from Mountain, Vine and Sky syntax
+//! # DeriveSkyChannel::SkyChannel::Rows: derive the Sky channel rows from Mountain, Vine and Sky syntax
 //!
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Vec<Channel::Struct>>`: read the
 //!   `DefineSkyEvents!` table for the variant-to-wire map, scan the Mountain
 //!   and Vine Rust call sites through
-//!   `Derive::SkyChannel::Extract::Emit::Rust::Fn` with that table plus the
+//!   `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::Fn` with that table plus the
 //!   `SendUserInterfaceRequest` helper scan (`RequestEmits::Fn`), scan the Sky
 //!   TypeScript uses through
-//!   `Derive::SkyChannel::Extract::Listen::TypeScript::Fn`, read each Rust
+//!   `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScript::Fn`, read each Rust
 //!   file's `...::<Module>::Fn` helper references through
-//!   `Derive::SkyChannel::Extract::Helper::Helpers::Fn` and resolve them
+//!   `DeriveSkyChannel::SkyChannel::Extract::Helper::Helpers::Fn` and resolve them
 //!   against the scanned files' module paths through
-//!   `Derive::SkyChannel::Extract::Helper::Resolve::Fn` so a live dispatcher
+//!   `DeriveSkyChannel::SkyChannel::Extract::Helper::Resolve::Fn` so a live dispatcher
 //!   caller is recorded in `EmittedFrom`, and join them with
-//!   `Derive::SkyChannel::Extract::Join::Fn`. `Emit::Rust::Fn` narrows a
+//!   `DeriveSkyChannel::SkyChannel::Extract::Join::Fn`. `Emit::Rust::Fn` narrows a
 //!   `format!("sky://...")` literal prefix (directly or through a local
 //!   binding) to the suffix literals named in the module when any match a table
 //!   wire, otherwise to every table wire that starts with it, resolves

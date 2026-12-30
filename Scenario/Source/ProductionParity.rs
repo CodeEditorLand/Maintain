@@ -71,9 +71,9 @@ pub struct Options {
 
 /// Reads one JSON file, returning `None` when absent or malformed.
 fn Read_JSON(Path:&Path) -> Option<Value> {
-	let Text = std::fs::read_to_string(Path).ok()?;
+	let Handle = std::fs::File::open(Path).ok()?;
 
-	serde_json::from_str::<Value>(&Text).ok()
+	serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle)).ok()
 }
 
 /// Reads one optional JSON field, preferring the first present spelling.
@@ -280,8 +280,13 @@ pub fn Read_Extension_Directory(Extensions_Directory:&Path) -> Value {
 
 					let mut Candidate_Error:Option<String> = None;
 
-					match std::fs::read_to_string(&Package_Path).ok().and_then(
-						|Text| serde_json::from_str::<Value>(&Text).ok(),
+					match std::fs::File::open(&Package_Path).ok().and_then(
+						|Handle| {
+							serde_json::from_reader::<_, Value>(
+								std::io::BufReader::new(Handle),
+							)
+							.ok()
+						},
 					) {
 						Some(Document) => {
 							Manifest_Name = Document
@@ -602,6 +607,46 @@ pub fn Build_Plan(
 		},
 		"schema": SCHEMA,
 	}))
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::Read_JSON;
+
+	#[test]
+	fn reads_large_json_and_rejects_malformed() {
+		let Root = TestSupport::Scratch::Dir::Fn("land-scenario-parity-json", "root");
+
+		let At = Root.join("large.json");
+
+		let Padding = "x".repeat(200_000);
+
+		std::fs::write(
+			&At,
+			format!("{{\"pad\":\"{Padding}\",\"value\":7}}"),
+		)
+		.expect("write json");
+
+		let Value = Read_JSON(&At).expect("read large json");
+
+		assert_eq!(Value.get("value").and_then(serde_json::Value::as_u64), Some(7));
+
+		assert!(Read_JSON(&Root.join("missing.json")).is_none());
+
+		let Bad = Root.join("bad.json");
+
+		std::fs::write(&Bad, b"{not json").expect("write bad");
+
+		assert!(Read_JSON(&Bad).is_none());
+
+		let Invalid = Root.join("invalid.json");
+
+		std::fs::write(&Invalid, [0xffu8]).expect("write invalid");
+
+		assert!(Read_JSON(&Invalid).is_none());
+
+		TestSupport::Scratch::Clean::Fn(&Root);
+	}
 }
 
 use std::path::{Path, PathBuf};

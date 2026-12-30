@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Pin::EffectClaimCount: The EffectClaims row count the manifest classifies or resolves.
+//! # DeriveTransport::Transport::Policy::Pin::EffectClaimCount: The EffectClaims row count the manifest classifies or resolves.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Policy::Pin`; the parent module owns the
+//! - One leaf of `DeriveTransport::Transport::Policy::Pin`; the parent module owns the
 //!   shared contract.
 
 /// The EffectClaims row count the manifest classifies or resolves.

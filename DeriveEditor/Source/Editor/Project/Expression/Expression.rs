@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Expression::Expression: One lowered expression.
+//! # DeriveEditor::Editor::Project::Expression::Expression: One lowered expression.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Project::Expression`; the parent module owns
 //!   the shared contract.
 
 /// One lowered expression.

@@ -28,3 +28,6 @@ pub mod Demand;
 pub mod Exchange;
 
 pub mod Input;
+
+/// The Salsa setter trait callers need to change a tracked input.
+pub use salsa::Setter;

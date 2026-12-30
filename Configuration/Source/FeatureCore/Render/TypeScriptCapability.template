@@ -17,25 +17,28 @@ __LAND_TEMPLATE_CAPABILITY_NAME_OBJECT__
 
 export type CapabilityName = (typeof CapabilityName)[keyof typeof CapabilityName];
 
-export const CapabilityNames: readonly CapabilityName[] = [
-__LAND_TEMPLATE_CAPABILITY_NAMES__
-];
+export const CapabilityNames: readonly CapabilityName[] = Object.values(CapabilityName);
 
 /** Capability domain, default and allowed values (registry order). */
-export const CapabilityDomain: Readonly<Record<CapabilityName, string>> = {
-__LAND_TEMPLATE_CAPABILITY_DOMAIN__
-};
+const CapabilityDomainNames: readonly string[] = [__LAND_TEMPLATE_CAPABILITY_DOMAIN_NAMES__];
 
-export const CapabilityDefault: Readonly<Record<CapabilityName, string>> = {
-__LAND_TEMPLATE_CAPABILITY_DEFAULT__
-};
+const CapabilityDomainIndices: readonly number[] = [__LAND_TEMPLATE_CAPABILITY_DOMAIN_INDICES__];
 
-export const CapabilityValues: Readonly<Record<CapabilityName, readonly string[]>> = {
-__LAND_TEMPLATE_CAPABILITY_VALUES__
-};
+const CapabilityDefaultIndices: readonly number[] = [__LAND_TEMPLATE_CAPABILITY_DEFAULT_INDICES__];
+
+const CapabilityValueRows: readonly (readonly string[])[] = [__LAND_TEMPLATE_CAPABILITY_VALUE_ROWS__];
+
+const BuildCapabilityRecord = <Value>(Values: readonly Value[]): Readonly<Record<CapabilityName, Value>> =>
+	Object.fromEntries(CapabilityNames.map((Name, Index): [CapabilityName, Value] => [Name, Values[Index]!])) as Readonly<Record<CapabilityName, Value>>;
+
+export const CapabilityDomain: Readonly<Record<CapabilityName, string>> = BuildCapabilityRecord(CapabilityDomainIndices.map((Index): string => CapabilityDomainNames[Index]!));
+
+export const CapabilityDefault: Readonly<Record<CapabilityName, string>> = BuildCapabilityRecord(CapabilityValueRows.map((Values, Index): string => Values[CapabilityDefaultIndices[Index]!]!));
+
+export const CapabilityValues: Readonly<Record<CapabilityName, readonly string[]>> = BuildCapabilityRecord(CapabilityValueRows);
 
 export function IsCapabilityName(Value: string): Value is CapabilityName {
-	return (CapabilityNames as readonly string[]).includes(Value);
+	return Object.hasOwn(CapabilityName, Value);
 }
 
 /** Default value of one declared capability; unknown capability names return `undefined`. */

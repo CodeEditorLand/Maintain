@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::RequestEmits: read `SendUserInterfaceRequest` call sites in one Rust module
+//! # DeriveSkyChannel::SkyChannel::RequestEmits: read `SendUserInterfaceRequest` call sites in one Rust module
 //!
 //! ## Contract
 //!

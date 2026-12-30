@@ -461,20 +461,20 @@ fn Literal_Candidates(Literal:&str, Source:&str) -> Vec<String> {
 		|| Literal.starts_with(".config/")
 		|| Literal.starts_with("Target/")
 	{
-		return vec![Normalize(&Literal)];
+		return vec![Hosted::Path::Normalize::Fn(&Literal)];
 	}
 
 	let Host = super::Contract::Host(Source);
 
 	if let Some(Rest) = Literal.strip_prefix('/') {
-		return vec![Normalize(&format!("Element/{Host}/{Rest}"))];
+		return vec![Hosted::Path::Normalize::Fn(&format!("Element/{Host}/{Rest}"))];
 	}
 
 	let Directory = Source.rsplit_once('/').map(|(Each, _)| Each).unwrap_or("");
 
 	vec![
-		Normalize(&format!("{Directory}/{Literal}")),
-		Normalize(&format!("Element/{Host}/{Literal}")),
+		Hosted::Path::Normalize::Fn(&format!("{Directory}/{Literal}")),
+		Hosted::Path::Normalize::Fn(&format!("Element/{Host}/{Literal}")),
 	]
 }
 
@@ -533,24 +533,6 @@ fn Quoted_Literals(Line:&str) -> Vec<String> {
 	Out
 }
 
-fn Normalize(Path:&str) -> String {
-	let mut Stack:Vec<&str> = Vec::new();
-
-	for Segment in Path.split('/') {
-		match Segment {
-			"" | "." => {},
-
-			".." => {
-				Stack.pop();
-			},
-
-			Other => Stack.push(Other),
-		}
-	}
-
-	Stack.join("/")
-}
-
 fn Resolve_Literal(Literal:&str, File:&str, Host:&str) -> Option<String> {
 	let Literal = Literal.replace('\\', "/");
 
@@ -562,16 +544,16 @@ fn Resolve_Literal(Literal:&str, File:&str, Host:&str) -> Option<String> {
 		|| Literal.starts_with(".config/")
 		|| Literal.starts_with("Target/")
 	{
-		return Some(Normalize(&Literal));
+		return Some(Hosted::Path::Normalize::Fn(&Literal));
 	}
 
 	if let Some(Rest) = Literal.strip_prefix('/') {
-		return Some(Normalize(&format!("Element/{Host}/{Rest}")));
+		return Some(Hosted::Path::Normalize::Fn(&format!("Element/{Host}/{Rest}")));
 	}
 
 	let Directory = File.rsplit_once('/').map(|(Each, _)| Each).unwrap_or("");
 
-	Some(Normalize(&format!("{Directory}/{Literal}")))
+	Some(Hosted::Path::Normalize::Fn(&format!("{Directory}/{Literal}")))
 }
 
 fn Match_Artifacts(Map:&super::Model::Map, Candidate:&str) -> Vec<String> {
@@ -685,7 +667,7 @@ fn Read_Edges(
 			continue;
 		}
 
-		let Relative = super::Collect::Relative_Path(Root, &File);
+		let Relative = Hosted::Path::Relative_Or::Fn(Root, &File);
 
 		let Host = super::Contract::Host(&Relative);
 

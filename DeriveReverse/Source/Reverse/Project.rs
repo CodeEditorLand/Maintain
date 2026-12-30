@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project: the reverse route records
+//! # DeriveReverse::Reverse::Project: the reverse route records
 //!
 //! ## Contract
 //!

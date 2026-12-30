@@ -15,7 +15,7 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 	let mut Offending = Vec::new();
 
 	for Script in crate::Gate::Shell::Scripts::Fn(LandRoot) {
-		let Text = M!((std::fs::read_to_string(&Script)) |> Context(Script.display()))?;
+		let Text = M!((Hosted::Scan::File::Text(&Script)) |> Context(Script.display()))?;
 
 		let First = Text.lines().next().unwrap_or("");
 

@@ -1,0 +1,27 @@
+# RunWorkbench - The pure run workbench leaf crate: the enabled workbench name and the fixed workbench flag precedence list.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "RunWorkbench 🖥️ - The pure run workbench leaf crate: the enabled workbench name and the fixed workbench flag precedence list."
+edition.workspace = true
+license.workspace = true
+name = "RunWorkbench"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "RunWorkbench"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- External crates ---
+bbtree = { workspace = true }

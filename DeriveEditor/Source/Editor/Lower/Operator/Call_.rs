@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Operator::Call_: Lower one call: a callback invocation, an intrinsic, a static operation,
+//! # DeriveEditor::Editor::Lower::Operator::Call_: Lower one call: a callback invocation, an intrinsic, a static operation,
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Operator`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
 //!   shared contract.
 
 /// Lower one call: a callback invocation, an intrinsic, a static operation,

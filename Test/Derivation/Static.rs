@@ -71,9 +71,7 @@ fn Rust_Files(At:&Path, Out:&mut Vec<PathBuf>) {
 }
 
 fn Relative(Root:&Path, At:&Path) -> String {
-	At.strip_prefix(Root)
-		.map(|Each| Each.to_string_lossy().replace('\\', "/"))
-		.unwrap_or_else(|_| At.to_string_lossy().into_owned())
+	Hosted::Path::Relative_Or::Fn(Root, At)
 }
 
 /// Collect every single-line `const NAME:&str = "literal"` declaration in
@@ -264,7 +262,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 
 	for (_, File, Text) in &Texts {
 		Collect_Consts(
-			&Relative(&Source, File).trim_end_matches(".rs").replace('\\', "/"),
+			&Relative(&Source, File).trim_end_matches(".rs"),
 			Text,
 			&mut By_Path,
 		);

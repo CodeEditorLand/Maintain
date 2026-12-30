@@ -1,4 +1,4 @@
-//! # Derive::FactKeys::LanguageFeatureChannels: channels routed by the language bridge
+//! # DeriveFactKeys::FactKeys::LanguageFeatureChannels: channels routed by the language bridge
 //!
 //! ## Contract
 //!

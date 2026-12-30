@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Routes: the route table source paths
+//! # DeriveImplementation::Implementation::Path::Routes: the route table source paths
 //!
 //! ## Contract
 //!

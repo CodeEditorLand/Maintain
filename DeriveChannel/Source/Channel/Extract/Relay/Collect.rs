@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Relay::Collect: Collect the relay pairs from one array of arrays.
+//! # DeriveChannel::Channel::Extract::Relay::Collect: Collect the relay pairs from one array of arrays.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::Relay`; the parent module owns the
+//! - One leaf of `DeriveChannel::Channel::Extract::Relay`; the parent module owns the
 //!   shared contract.
 
 /// Collect the relay pairs from one array of arrays.

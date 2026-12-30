@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: dispatches by host to the platform
-//!   signing flow and loads `Configuration::Binary::Sign::<Platform>` from
+//!   signing flow and loads `ConfigurationCore::Binary::Sign::<Platform>` from
 //!   `<LandRoot>/.vscode/land-config.json` when the file loads.
 //! - macOS: checks `Entitlements.plist`, finds the `.app` in `bundle/macos`,
 //!   copies the optional Air binary, strips extended attributes, re-signs with

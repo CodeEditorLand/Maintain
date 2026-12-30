@@ -71,7 +71,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   `Reactor`) joined by `+`; `Reactor` enables the opt-in Reactor/Proactor core
   and selects the `reactor` icon. A real build takes `Target/Build.lock` and the
   shared-cache build lease at `<Hosted::Cache::Shared::Root>/Build.lock`, runs
-  `Codegen::Sync` before `Prepare`, compiles [Wind][Wind] 🍃 first, compiles
+  the `Maintain Codegen Sync` operation before `Prepare`, compiles [Wind][Wind] 🍃 first, compiles
   [Cocoon][Cocoon] 🦋 when the route spawns the extension host, and starts the
   child build through the environment passthrough verb. Build subcommands are
   `Build`, `ListProfiles`, `ShowProfile`, `ValidateProfile` and `Resolve`.
@@ -90,7 +90,7 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
   collector compose stacks up or down; `TypeCheck` type-checks TypeScript with
   the tsrs compiler library; `Parse` summarizes one source file; `Eliminate`
   inlines single-use bindings.
-- **Assembly and boundary.** `Configuration/Source/Assembly.rs` declares twelve
+- **Assembly and boundary.** `Element/Maintain/MaintainDeclaration/Source/Assembly.rs` declares twelve
   materials, requires `filesystem` and provides `maintenance`. `Boundary.rs` is
   the maintenance-plane boundary gate (`MaintainBoundary`); `Test/Boundary.rs`
   pins it.
@@ -124,22 +124,51 @@ Refer to [Architecture.md](./Architecture.md) for the layer map and
 | `Element/Maintain/Mine/Source/`, `Element/Maintain/Plan/Source/`, `Element/Maintain/Receipt/Source/`, `Element/Maintain/Reconcile/Source/`, `Element/Maintain/Resolve/Source/`, `Element/Maintain/Verify/Source/`, `Element/Maintain/Viewer/Source/` | Miner round, plan/receipt/reconcile/resolve/verify and ConsoleViewer in their leaf crates |
 | `Element/Maintain/Transfer/Source/`                                       | Tree copy and repository moves in the `Transfer` leaf crate                                                                           |
 | `Element/Maintain/ValidateModel/Source/`                                  | Shared validator model (report/severity, options, read-only repository helpers, parser extractors) in the `ValidateModel` leaf crate   |
+| `Element/Maintain/Facts/Source/`                                          | Maintain facts adapters over `Generator::Facts` (`Check`, `Ensure`, `Rest`, `Read_Only`, optional Reactor `Prelude`/`Proactor`) in the `Facts` leaf crate |
+| `Element/Maintain/ToolsCore/Source/`                                      | Pure maintenance utilities (`BuildConfig`, `CoverageMatrix`, `NLS`, `PruneIncremental`, `TauriConfig`, `TauriGlobalAPI`, `TauriScripts`) in the `ToolsCore` leaf crate; Maintain `Tools` keeps dispatch/TauriSurface/TauriPatchBoundary/Derive |
+| `Element/Maintain/ConfigurationCore/Source/`                              | Pure `land-config.json` schema sections (`Binary`, `CLI`, `Environment`, `Feature`, `Output::Format`, `Parse`, `Template`) in the `ConfigurationCore` leaf crate; Maintain `Configuration` keeps `Struct` root + `Build`/`Load`/`Profile`/`Workbench` |
+| `Element/Maintain/PerformanceCore/Source/`                                 | Pure performance benchmark vocabulary (`Catalog`, `Contract`, `Evaluate`, `Model`, `Store`) in the `PerformanceCore` leaf crate; Maintain `Performance` keeps `Command`, `Gate`, `Metrics`, `Trace` |
 | `Configuration/Source/Test.rs`                                            | Cargo test/check wrapper and telemetry scan                                                                                           |
 | `Configuration/Source/Codegen.rs`, `Element/Maintain/Codegen*/Source/`    | Codegen dispatch (`Engine`); generators, contract and DTO derivation in the split `Codegen*` leaf crates                             |
-| `Configuration/Source/Template.rs`                                        | Template rendering                                                                                                                    |
-| `Configuration/Source/Documentation.rs`                                   | Rustdoc render and verify                                                                                                             |
+| `Configuration/Source/Template.rs`, `Element/Maintain/TemplateCore/Source/` | Template rendering; pure primitives (`Stage`, `CargoConfig`, `TsconfigCheck`, `NPMrc`, `Index`, `Render`, `Model`) live in `TemplateCore`; Maintain keeps `Docs`, `Profiles`, `Registry`, `Run` |
+| `Element/Maintain/PerformanceDocumentation/Source/`                       | Process-local documentation cache reuse counters in the `PerformanceDocumentation` leaf crate                                             |
+| `Element/Maintain/Manual/Source/`                                         | Generated build manual (catalog, authored Text templates, Topcoat pages, JSON index, icon publication, write/check) in the `Manual` leaf crate |
+| `Configuration/Source/Documentation.rs`, `Element/Maintain/DocumentationCore/Source/` | Rustdoc render and verify; pure documentation primitives (`Active`, `Header`, `Policy`, `Scope`, `Tree`, `Verb`) in `DocumentationCore`; Maintain keeps `Publish`, `Render`, `Run`, `Verify` |
 | `Element/Maintain/Derive*/Source/`                                        | Behavioural IR derivation (the `Implementation` ledger in the `Implementation` leaf crate; base `Derive` and split `Derive*` leaf crates) |
 | `Configuration/Source/Script.rs`, `Element/Maintain/Release/Source/`      | Environment scripts; version planning in the `Release` leaf crate                                                                     |
 | `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`            | Configuration-driven build and dev run                                                                                                |
+| `Element/Maintain/RunFallback/Source/`, `Element/Maintain/RunVariable/Source/`, `Element/Maintain/RunArgument/Source/`, `Element/Maintain/RunSwitch/Source/` | Pure run fallback literals, environment variable names, clap run switches parser and environment switches in their leaf crates; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/BuildVariable/Source/` | Pure build environment-variable names (`Build`, `Flavour`, `Identity`, `Node`) in the `BuildVariable` leaf crate; Maintain `Build` keeps argument parsing and build execution |
+| `Element/Maintain/BuildFallback/Source/` | Pure build fallback literals (`Const`, `Name`, `Prefix`) in the `BuildFallback` leaf crate; Maintain `Build` keeps argument parsing and build execution |
+| `Element/Maintain/BuildTarget/Source/` | Pure build target platform tables and host triple detection (`Architecture`, `Current`, `Detect`, `Node`, `Supported`) in the `BuildTarget` leaf crate; Maintain `Build` keeps argument parsing and build execution |
+| `Element/Maintain/BuildEnvironment/Source/` | Pure bundle environment (`Cocoon`, `Plist` and the `LandDisable`, `LandInspect`, `LandRecord`, `LandTrace` switch variable names) in the `BuildEnvironment` leaf crate; Maintain `Build` keeps argument parsing and build execution |
+| `Element/Maintain/RunError/Source/` | Pure development-run error `Enum` and `Result::Type` in the `RunError` leaf crate; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/RunRender/Source/` | Pure run environment display rendering (`Format::Fn`) in the `RunRender` leaf crate; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/RunWorkbench/Source/` | Pure run enabled-workbench selection (`Fn`, `Names`) in the `RunWorkbench` leaf crate; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/RunMerge/Source/` | Pure run environment filter and validator (`Filter`, `Validate`) in the `RunMerge` leaf crate; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/RunProfileModel/Source/` | Pure run-profile model (`Entry`, `Config`, `Settings`) in the `RunProfileModel` leaf crate; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/RunResolve/Source/` | Pure run environment four-layer merge (`ApplyTemplateDefaults`, `MergeShellEnvironment`, `ShellVariables`) in the `RunResolve` leaf crate; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/RunLog/Source/` | Pure run status-line writers (`Line`, `Status`) in the `RunLog` leaf crate; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/RunWatcher/Source/` | Pure run hot-reload polling watcher (`Changed`, `Handle`, `Period`, `Skip`, `Snapshot`, `Stamp`) in the `RunWatcher` leaf crate; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/RunConfig/Source/` | Pure resolved run configuration (`New`, `IsDebug`, `Selected`) in the `RunConfig` leaf crate; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/RunProfile/Source/` | Pure run-profile resolution (`Apply`, `Resolve`) in the `RunProfile` leaf crate; Maintain `Run` keeps lifecycle orchestration |
+| `Element/Maintain/BuildManifest/Source/` | Pure build manifest `[package]` version reader (`Struct`, `Version`, `Meta`) in the `BuildManifest` leaf crate; Maintain `Build` keeps argument parsing and build execution |
+| `Element/Maintain/BuildError/Source/` | Pure build error `Enum` (`thiserror`) in the `BuildError` leaf crate; Maintain `Build` keeps argument parsing and build execution |
+| `Element/Maintain/BuildArgument/Source/` | Environment-driven build switches clap parser (`Struct`) in the `BuildArgument` leaf crate; Maintain `Build` keeps argument parsing and build execution |
 | `Element/Maintain/Container/Source/`, `Element/Maintain/Icon/Source/`     | Compose stacks in the `Container` leaf crate; icon sets in the `Icon` leaf crate                                                      |
-| `Configuration/Source/Knowledge.rs`, `Element/Maintain/Knowledge/Source/` | Knowledge store verbs; database, reader and records in the `Knowledge` leaf crate                                                     |
+| `Configuration/Source/Knowledge.rs`, `Element/Maintain/KnowledgeCore/Source/`, `Element/Maintain/Knowledge/Source/` | Maintain `Knowledge` keeps the Build-backed `Pages`/`Placement` adapters; pure records and operations (`Ask`, `Claim`, `Dispatch`, `Duplicate`, `Ingest`, `Publish`, `Reconcile`, `Round`, `Workaround`) live in `KnowledgeCore`; database, reader and records live in the `Knowledge` leaf crate |
+| `Element/Maintain/LanguageAssociations/Source/` | Pure language-association tables, normalization and canonical fact inputs (`Model`, `Compute`, `Facts`) in the `LanguageAssociations` leaf crate; Maintain keeps `Derive`, `Gate`, `Render`, `Tests` adapters |
+| `Element/Maintain/AssetTables/Source/` | Pure static-asset MIME and shipped-theme tables, projection and canonical inputs (`Model`, `Compute`, `Facts`) in the `AssetTables` leaf crate; Maintain keeps `Derive`, `Gate`, `Render`, `Tests` adapters |
+| `Element/Maintain/ContributionGraph/Source/` | Pure contribution-graph model and canonical inputs (`Model`, `Facts`) in the `ContributionGraph` leaf crate; Maintain keeps `Compute`, `DCE`, `Derive`, `Gate`, `Generated`, `Liveness`, `Render`, `Tests` adapters |
+| `Element/Maintain/VerificationMatrix/Source/` | Pure verification-matrix schema, authored rows, projection and rendering (`Model`, `Registry`, `Evaluate`, `Render`) in the `VerificationMatrix` leaf crate; Maintain keeps the tree-checking `Gate` and `Tests` adapters |
+| `Element/Maintain/FeatureMatrix/Source/` | Pure feature-matrix view contract, Cargo manifest reader and knowledge fact reader (`Contract`, `Cargo`, `Facts`) in the `FeatureMatrix` leaf crate; Maintain keeps `Derive`, `Matrix`, `Validate` adapters |
 | `Configuration/Source/Console.rs`, `Configuration/Source/Code.rs`         | Live Console and typed code mode                                                                                                      |
 | `Configuration/Source/Gate.rs`                                            | Shared-model gates                                                                                                                    |
-| `Configuration/Source/Assembly.rs`                                        | Twelve-material Element assembly                                                                                                      |
-| `Configuration/Source/Census.rs`                                          | Rust tree counts                                                                                                                      |
+| `Element/Maintain/MaintainDeclaration/Source/`                            | Maintain Element declarations (`Adapter`, `Assembly`, `Uses`) in the `MaintainDeclaration` leaf crate; twelve-material Element assembly |
+| `Element/Maintain/Census/Source/`                                         | Rust tree counts (`Fn`, `By_Crate`) in the `Census` leaf crate                                                                        |
 | `Element/Maintain/Boundary/Source/`                                       | Maintenance-plane boundary gate in the `Boundary` leaf crate                                                                          |
-| `Configuration/Source/Build/Contract/Target/Supported.rs`                 | Four supported release platforms                                                                                                      |
-| `Configuration/Source/Build/Contract/Target/Current.rs`                   | Compile-time host platform                                                                                                            |
+| `Element/Maintain/BuildTarget/Source/Supported.rs`                 | Four supported release platforms                                                                                                      |
+| `Element/Maintain/BuildTarget/Source/Current.rs`                   | Compile-time host platform                                                                                                            |
 | `Configuration/Source/Build/Transaction/Lock.rs`                          | `Target/Build.lock` advisory build lock + shared-cache build lease                                                                    |
 | `Configuration/Source/CLI/Build/Argument.rs`                              | Build argument set                                                                                                                    |
 | `Configuration/Source/Build/Resolution/Variant.rs`                        | Shell variant and flavor resolution                                                                                                   |

@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Expand: The concrete `sky://` wires a target names.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector::Expand: The concrete `sky://` wires a target names.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust::RustCollector`; the
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
 impl Struct<'_> {

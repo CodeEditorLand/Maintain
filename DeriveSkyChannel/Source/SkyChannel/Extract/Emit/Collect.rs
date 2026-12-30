@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Collect: the module-level const and tuple bindings of one parsed Rust file.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Collect: the module-level const and tuple bindings of one parsed Rust file.
 //!
 //! ## Contract
 //!

@@ -461,6 +461,7 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 		"Element/Maintain/ValidateModel/Source",
 		"Element/Maintain/Configuration/Source/Registry.rs",
 		"Element/Maintain/Configuration/Source/VerificationMatrix",
+		"Element/Maintain/VerificationMatrix/Source",
 		"Element/Maintain/Configuration/Source/Provenance",
 		"Element/Maintain/Generator/Source/Provenance",
 		"Element/Maintain/GeneratorRegistry/Source/Library.rs",
@@ -514,7 +515,7 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 		Push(&Expanded);
 	}
 
-	for Row in crate::VerificationMatrix::Registry::Gate_Inputs() {
+	for Row in ::VerificationMatrix::Registry::Gate_Inputs() {
 		Push(Row.Inputs);
 	}
 
@@ -560,9 +561,9 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 			Err(_) => String::new(),
 		};
 
-	crate::Facts::Check::Invalidate();
+	::Facts::Check::Invalidate();
 
-	let Facts = crate::Facts::Check::Fn(Root, false);
+	let Facts = ::Facts::Check::Fn(Root, false);
 
 	let mut Fact_Parts:Vec<String> = vec![
 		Facts.Fresh.to_string(),

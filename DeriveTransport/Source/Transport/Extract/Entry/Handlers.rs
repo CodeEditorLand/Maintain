@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Entry::Handlers: Read the typed HandlerRegistry table rows.
+//! # DeriveTransport::Transport::Extract::Entry::Handlers: Read the typed HandlerRegistry table rows.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
 /// Read the typed HandlerRegistry table rows.

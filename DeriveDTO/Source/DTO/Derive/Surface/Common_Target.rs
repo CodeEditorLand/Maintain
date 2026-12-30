@@ -1,4 +1,4 @@
-//! # Derive::DTO::Derive::Surface::Common_Target: Resolve one Mapped `Common` target (`Family::DTO::Path`).
+//! # DeriveDTO::DTO::Derive::Surface::Common_Target: Resolve one Mapped `Common` target (`Family::DTO::Path`).
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Derive::Surface`; the parent module owns the shared
 //!   contract.
 
 /// Resolve one Mapped `Common` target (`Family::DTO::Path`).

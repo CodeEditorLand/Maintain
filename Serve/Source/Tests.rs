@@ -26,24 +26,11 @@ static Counter:AtomicUsize = AtomicUsize::new(0);
 fn Create_Temporary() -> PathBuf {
 	let ID = Counter.fetch_add(1, Ordering::SeqCst);
 
-	let Path = std::env::temp_dir()
-		.join(format!("land-browser-host-{}-{ID}", std::process::id()));
-
-	let _ = fs::remove_dir_all(&Path);
-
-	fs::create_dir_all(&Path).expect("create temporary root");
-
-	Path
+	TestSupport::Scratch::Dir::Fn("land-browser-host", &format!("{ID}"))
 }
 
 fn Write(Root:&Path, Relative:&str, Text:&str) {
-	let At = Root.join(Relative);
-
-	if let Some(Parent) = At.parent() {
-		fs::create_dir_all(Parent).expect("create parent");
-	}
-
-	fs::write(At, Text).expect("write fixture");
+	TestSupport::Scratch::Write::Fn(Root, Relative, Text);
 }
 
 fn Exchange(Root:&Path, Raw:&str) -> String {
@@ -374,7 +361,7 @@ fn stages_the_launcher_and_the_internal_binary() {
 
 	assert!(MapPath::Fn("/Serve/Maintain.exe").is_empty());
 
-	let _ = fs::remove_dir_all(&Root);
+	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
 #[test]
@@ -545,5 +532,5 @@ fn serves_the_sky_page_bundle_worker_head_and_missing() {
 		"{Serve_Script}"
 	);
 
-	let _ = fs::remove_dir_all(&Root);
+	TestSupport::Scratch::Clean::Fn(&Root);
 }

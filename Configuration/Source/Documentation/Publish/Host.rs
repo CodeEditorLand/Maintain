@@ -10,8 +10,8 @@
 //!   `rust.documentation.mountain.editor.land`,
 //!   `rust.documentation.common.editor.land`).
 //! - `Validate(Name, URL) -> Result<(), String>`: proves `Name` is a simple
-//!   publish tree name and `URL` is exactly that host mapping on `editor.land`
-//!   over HTTPS.
+//!   publish tree name (alphanumeric, `-`, `_`; starts and ends alphanumeric)
+//!   and `URL` is exactly that host mapping on `editor.land` over HTTPS.
 //!
 //! ## Limits
 //!
@@ -35,10 +35,20 @@ pub fn Fn(Name:&str) -> String {
 /// Validate that `URL` is exactly the published base URL of `Name` on the
 /// editor.land host.
 pub fn Validate(Name:&str, URL:&str) -> Result<(), String> {
+	let Valid_Edges = Name
+		.as_bytes()
+		.first()
+		.is_some_and(|Each| Each.is_ascii_alphanumeric())
+		&& Name
+			.as_bytes()
+			.last()
+			.is_some_and(|Each| Each.is_ascii_alphanumeric());
+
 	if Name.is_empty()
 		|| Name
 			.chars()
 			.any(|Each| !(Each.is_ascii_alphanumeric() || Each == '-' || Each == '_'))
+		|| !Valid_Edges
 	{
 		return Err(format!("invalid publish tree name: {Name}"));
 	}

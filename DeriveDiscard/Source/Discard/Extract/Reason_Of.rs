@@ -1,4 +1,4 @@
-//! # Derive::Discard::Extract::Reason_Of: The reason literal when one call is a `Discard::Ack::Fn(Reason::Struct::New("..."))`.
+//! # DeriveDiscard::Discard::Extract::Reason_Of: The reason literal when one call is a `Discard::Ack::Fn(Reason::Struct::New("..."))`.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the shared
 //!   contract.
 
 /// The reason literal when one call is a

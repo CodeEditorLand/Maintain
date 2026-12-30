@@ -9,7 +9,7 @@ pub(crate) fn Fn(
 
 	Level:&str,
 
-	Binary:Option<&crate::Configuration::Binary::Struct>,
+	Binary:Option<&::ConfigurationCore::Binary::Struct>,
 
 	DryRun:bool,
 ) -> Type<()> {

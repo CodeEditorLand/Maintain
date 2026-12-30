@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Handler::ReverseModule: The reverse route handler module.
+//! # DeriveTransport::Transport::Policy::Handler::ReverseModule: The reverse route handler module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Policy::Handler`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Policy::Handler`; the parent module owns
 //!   the shared contract.
 
 /// The reverse route handler module.

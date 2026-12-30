@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Source::Pairs: Read a `const <Name>: &[(&str, &str)]` table into string pairs.
+//! # DeriveTransport::Transport::Extract::Source::Pairs: Read a `const <Name>: &[(&str, &str)]` table into string pairs.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Source`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Source`; the parent module owns
 //!   the shared contract.
 
 /// Read a `const <Name>: &[(&str, &str)]` table into string pairs.

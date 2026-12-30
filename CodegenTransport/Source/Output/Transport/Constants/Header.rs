@@ -12,8 +12,9 @@ pub const Const:&str = r#"//! # Generated::Transport::Manifest: the generated tr
 //!
 //! - `ENTRY_COLUMNS` and `CHANNEL_COLUMNS` are the packed column tables over
 //!   `Common::Transport::Manifest::Entry::Compact::Columns`: one shared
-//!   `Strings` pool per table with `u16` string indices, Copy vocabulary enums
-//!   and flat index lists for `Transports`, `Methods` and `Events`.
+//!   `Strings` pool across both tables with `u16` string indices, Copy
+//!   vocabulary enums and flat index lists for `Transports`, `Methods` and
+//!   `Events`.
 //! - `Entries()` returns every generated
 //!   `Common::Transport::Manifest::Entry::Entry` row, in declaration order:
 //!   IPC channels, handler-only routes, Sky events, reverse routes and derived

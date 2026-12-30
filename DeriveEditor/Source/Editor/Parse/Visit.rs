@@ -1,4 +1,4 @@
-//! # Derive::Editor::Parse::Visit: The one operation a caller may perform while the arena is alive.
+//! # DeriveEditor::Editor::Parse::Visit: The one operation a caller may perform while the arena is alive.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Parse`; the parent module owns the shared
+//! - One leaf of `DeriveEditor::Editor::Parse`; the parent module owns the shared
 //!   contract.
 
 /// The one operation a caller may perform while the arena is alive.

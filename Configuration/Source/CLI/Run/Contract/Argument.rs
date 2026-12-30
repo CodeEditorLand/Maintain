@@ -122,7 +122,6 @@ pub struct Struct {
 
 use clap::Parser;
 
-use crate::{
-	CLI::Run::Contract::Verb,
-	Configuration::Parse::{KeyValue, Profile},
-};
+use crate::CLI::Run::Contract::Verb;
+
+use ::ConfigurationCore::Parse::{KeyValue, Profile};

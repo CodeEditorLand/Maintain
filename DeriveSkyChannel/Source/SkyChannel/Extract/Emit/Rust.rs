@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Rust: Read every `sky://` emit call site in one Rust module.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Rust: Read every `sky://` emit call site in one Rust module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit`; the parent module owns
 //!   the shared contract.
 
 /// Read every `sky://` emit call site in one Rust module.

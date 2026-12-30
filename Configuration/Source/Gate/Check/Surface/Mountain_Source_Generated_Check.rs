@@ -251,9 +251,11 @@ pub fn Fn() -> Result<(), String> {
 				return;
 			}
 
-			match std::fs::read(Real.join(&Relative)) {
-				Ok(Other) => {
-					if Other != Bytes {
+			let At = Real.join(&Relative);
+
+			match std::fs::File::open(&At) {
+				Ok(_) => {
+					if !Hosted::File::Same::Fn(&At, &Bytes) {
 						Diff.push(format!("changed:{Relative}"));
 					}
 				},

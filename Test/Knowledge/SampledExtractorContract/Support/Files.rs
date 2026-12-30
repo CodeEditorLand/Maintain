@@ -24,11 +24,9 @@ pub(crate) fn Fn(Needle:&str) -> Vec<(PathBuf, String)> {
 			continue;
 		}
 
-		let Ok(Relative) = Path.strip_prefix(&Source) else {
+		let Some(Relative) = Hosted::Path::Relative::Fn(&Source, Path) else {
 			continue;
 		};
-
-		let Relative = Relative.to_string_lossy().replace('\\', "/");
 
 		if crate::Support::IsTest::Fn(&Relative) {
 			continue;

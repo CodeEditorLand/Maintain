@@ -1,4 +1,4 @@
-//! # Derive::DTO::Wire::Name: the DTO field and variant name rules
+//! # DeriveDTO::DTO::Wire::Name: the DTO field and variant name rules
 //!
 //! ## Contract
 //!

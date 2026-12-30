@@ -1,4 +1,4 @@
-//! # Derive::Run::Entry::Split: Split one `path:Type` dependency argument.
+//! # DeriveRun::Run::Entry::Split: Split one `path:Type` dependency argument.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Entry`; the parent module owns the shared
 //!   contract.
 
 /// Split one `path:Type` dependency argument.

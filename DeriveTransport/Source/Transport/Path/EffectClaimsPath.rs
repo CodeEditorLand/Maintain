@@ -1,4 +1,4 @@
-//! # Derive::Transport::Path::EffectClaimsPath: the generated Mountain effect claim table.
+//! # DeriveTransport::Transport::Path::EffectClaimsPath: the generated Mountain effect claim table.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Path`; the parent module owns the shared
+//! - One leaf of `DeriveTransport::Transport::Path`; the parent module owns the shared
 //!   contract.
 
 /// The generated Mountain effect claim table.

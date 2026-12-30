@@ -56,7 +56,7 @@ impl Outcome {
 /// Verify all trees' publish manifests and aggregate links.
 pub fn Fn(LandRoot:&Path) -> Type<Outcome> {
 	let (Result, Measured) = Hosted::Stage::Measure(|| -> Type<Outcome> {
-		let All = crate::Documentation::Scope::Resolve::Fn(LandRoot, &[])?;
+		let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?;
 
 		let mut Out = Outcome::default();
 

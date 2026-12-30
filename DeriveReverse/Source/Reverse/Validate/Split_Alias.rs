@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Validate::Split_Alias: Split an `ExtHost*$*` legacy alias key into its prefix and `$` method.
+//! # DeriveReverse::Reverse::Validate::Split_Alias: Split an `ExtHost*$*` legacy alias key into its prefix and `$` method.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Validate`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the shared
 //!   contract.
 
 /// Split an `ExtHost*$*` legacy alias key into its prefix and `$` method.

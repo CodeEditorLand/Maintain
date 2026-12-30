@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Record::Handler: One HandlerRegistry row.
+//! # DeriveTransport::Transport::Extract::Record::Handler: One HandlerRegistry row.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Record`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Record`; the parent module owns
 //!   the shared contract.
 
 /// One HandlerRegistry row.

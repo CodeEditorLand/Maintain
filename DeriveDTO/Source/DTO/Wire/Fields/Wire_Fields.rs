@@ -1,4 +1,4 @@
-//! # Derive::DTO::Wire::Fields::Wire_Fields: The serialized wire field names of one item.
+//! # DeriveDTO::DTO::Wire::Fields::Wire_Fields: The serialized wire field names of one item.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Wire::Fields`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Wire::Fields`; the parent module owns the shared
 //!   contract.
 
 /// The serialized wire field names of one item.

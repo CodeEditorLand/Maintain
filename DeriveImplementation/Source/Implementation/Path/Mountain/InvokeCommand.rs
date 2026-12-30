@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Mountain::InvokeCommand: The Tauri invoke entry for the Wind IPC path.
+//! # DeriveImplementation::Implementation::Path::Mountain::InvokeCommand: The Tauri invoke entry for the Wind IPC path.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Mountain`; the parent module
+//! - One leaf of `DeriveImplementation::Implementation::Path::Mountain`; the parent module
 //!   owns the shared contract.
 
 /// The Tauri invoke entry for the Wind IPC path.

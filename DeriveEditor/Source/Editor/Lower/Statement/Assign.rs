@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Statement::Assign: Lower one assignment statement.
+//! # DeriveEditor::Editor::Lower::Statement::Assign: Lower one assignment statement.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
 //!   shared contract.
 
 /// Lower one assignment statement.

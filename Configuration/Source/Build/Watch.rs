@@ -59,28 +59,44 @@
 //!   - verification cache maintenance runs once per cached, changed, non-dry
 //!     cycle: `Invalidate_Plan` invalidates cross-owner verification outcomes
 //!     before stages and `Prune_Plan` runs one generic prune over the
-//!     verification namespaces not owned by `Gate::Incremental` (Gate-owned
-//!     namespaces are pruned once inside Gate's targeted pass);
+//!     verification namespaces not owned by `Gate::Incremental` or
+//!     `Validate::Prune_Ledger` (`Generic_Prune_Excluded_Namespaces`; Gate-owned
+//!     and Validate-owned namespaces are pruned once inside their own passes);
 //!     `Plan::Bypasses_Cache()` (Full/Release/`Full_Fallback`) skips
 //!     verification invalidation and prune entirely (scan-cache invalidation
 //!     still runs), `DryRun` writes nothing and an unchanged plan (no changed
 //!     path) returns before any work, matching the deferred pipeline and
-//!     scenario bypass semantics;
+//!     scenario bypass semantics; each changed non-dry cycle clears the
+//!     process-local verification and package prune snapshots before running
+//!     so a failed or bypass cycle that skips maintenance reports no stale
+//!     prune while a successful cached cycle repopulates them via `Prune_Plan`;
 //!   - a non-dry, changed `Run` records the compact impact-graph rows best
 //!     effort through `Validate::Impact::Persist(Root)` after the cycle, then
 //!     attaches this cycle's prune and `Plan::Impact_Closure()` to the nested
-//!     `Pipeline` report (`With_Verification_Prune`/`With_Impact`) and
-//!     re-emits that Pipeline row before the test/verification metrics so the
-//!     stored `Pipeline_Row` and top-level `verification_prune` describe this
-//!     cycle; `Run_With` keeps its injected seam, dry runs and unchanged plans
-//!     write nothing.
+//!     `Pipeline` report (`With_Verification_Prune`/`With_Impact`), records
+//!     the same closure in `Report::Impact`, and re-emits that Pipeline row
+//!     before the test/verification metrics so the stored `Pipeline_Row` and
+//!     top-level `verification_prune`/`impact` describe this cycle;
+//!     `Run_With` keeps its injected seam, dry runs and unchanged plans write
+//!     nothing.
 //! - `Report::To_JSON` / `Report::To_JSONL` / `Report::Print`: deterministic
 //!   projections of one cycle (summary counters, nested `pipeline` report,
-//!   selected verification outcomes, test summary and additive
-//!   `verification_prune` from the shared `Validate::Incremental::Prune_Report`
-//!   when a cached non-dry cycle pruned; dry/bypass/unchanged cycles leave it
-//!   null/absent). `Plan::To_JSON` keeps its existing flat impact fields and
-//!   adds the nested `impact` closure object from `Plan::Impact_Closure()`.
+//!   selected verification outcomes, test summary, additive top-level
+//!   `impact` closure from `Report::Impact` on changed non-dry cycles and
+//!   additive `verification_prune` from the shared
+//!   `Validate::Incremental::Prune_Report` when a cached non-dry cycle pruned;
+//!   dry/unchanged cycles leave both null/absent while bypass cycles carry the
+//!   impact closure but no prune). Additive
+//!   `Shard_Provenance`/`Certificate_Outcomes` fields
+//!   snapshot `Provenance::Shard::Report_JSON` and
+//!   `Validate::Certificate::Outcomes_JSON` at the cycle root for non-dry,
+//!   changed cycles (`None` -> JSON null on dry/unchanged/unavailable); JSON and
+//!   the `kind=watch` JSONL summary carry `shard_provenance` and
+//!   `certificate_outcomes`, and JSONL emits `kind=shard-provenance`,
+//!   `kind=certificate-outcomes` and `kind=impact` lines when present.
+//!   `Plan::To_JSON` keeps its
+//!   existing flat impact fields and adds the nested `impact` closure object
+//!   from `Plan::Impact_Closure()`.
 //! - `Loop`: the debounced watch scope wrapping the shared
 //!   `Hosted::Watch::Session` (over `Hosted::Debounce::Coalescer`); `Submit`
 //!   forwards events, `Arm_After` exposes the timer arm, `Pump(Generation)`
@@ -116,6 +132,9 @@
 /// Schema tag of the serialized watch plan.
 pub const Schema:&str = "Land.WatchPlan/1";
 
+/// Schema tag of the watch cycle report (`Report::To_JSON` / `To_JSONL`).
+pub const Report_Schema:&str = "Land.WatchReport/1";
+
 /// Maximum normalized root-relative path length admitted into a batch.
 pub const Maximum_Path_Length:usize = 1024;
 
@@ -128,7 +147,7 @@ pub const Default_Capacity:usize = 4096;
 /// Whether `Path` is a generated or metadata output the loop never treats as
 /// an input.
 pub fn Skipped(Path:&str) -> bool {
-	let Normalized = Path.replace('\\', "/");
+	let Normalized = Hosted::Path::Slash::Fn(Path);
 
 	let Trimmed = Normalized.trim_start_matches("./").trim_start_matches('/');
 
@@ -170,13 +189,13 @@ pub fn Skipped(Path:&str) -> bool {
 /// Root-relative slash-normalized path of one changed path, or `None` when it
 /// is outside `Root`, not a normal relative path, too long or skipped.
 pub fn Normalize(Root:&Path, Path:&Path) -> Option<String> {
-	let Raw = Path.to_string_lossy().replace('\\', "/");
+	let Raw = Hosted::Path::Slash::Fn(&Path.to_string_lossy());
 
 	if Raw.is_empty() || Raw.len() > Maximum_Path_Length {
 		return None;
 	}
 
-	let Root_Text = Root.to_string_lossy().replace('\\', "/");
+	let Root_Text = Hosted::Path::Slash::Fn(&Root.to_string_lossy());
 
 	let Root_Trimmed = Root_Text.trim_end_matches('/');
 
@@ -415,7 +434,8 @@ impl Plan {
 	/// changed file (`Full_Fallback`) or a full verification selection
 	/// (`Validate::Select::Mode::Full` / `Full_Fallback`, as used by
 	/// `--Full` / `--Release`). One predicate shared by the stage runner
-	/// (`Build::Pipeline::Run_Stages_Full`) and the scenario runner.
+	/// (`Build::Pipeline::Run_Stages_Full_Deferred`), the scenario runner and
+	/// the verification cache maintenance hooks (`Invalidate_Plan`/`Prune_Plan`).
 	pub fn Bypasses_Cache(&self) -> bool {
 		self.Full_Fallback
 			|| matches!(
@@ -507,7 +527,8 @@ impl Plan {
 	}
 
 	/// Print the plan as deterministic `WATCH` lines; `Quiet` prints only the
-	/// summary line.
+	/// summary line. Non-quiet output includes the impact closure reasons
+	/// (`WATCH  reason <Reason>`) after the shard lines.
 	pub fn Print(&self, Quiet:bool) {
 		let Mode = match self.Is_Unchanged() {
 			true => "unchanged",
@@ -594,6 +615,10 @@ impl Plan {
 
 		for Shard in &self.Shards {
 			println!("WATCH  shard {Shard}");
+		}
+
+		for Reason in &self.Impact_Reasons {
+			println!("WATCH  reason {Reason}");
 		}
 
 		for Each in &self.Verification.Validators {
@@ -804,13 +829,29 @@ pub struct Report {
 
 	/// Verification-cache prune outcome for this cycle, absent on dry/bypass runs.
 	pub Verification_Prune:Option<crate::Test::Cache::Prune_Report>,
+
+	/// Impact closure context for this cycle, when known: changed non-dry
+	/// cycles carry the plan's closure from the one `Validate::Impact` owner;
+	/// dry/unchanged/unavailable cycles leave it `None` (JSON null).
+	pub Impact:Option<crate::Validate::Impact::Closure>,
+
+	/// Additive `shard_provenance` report projection
+	/// (`Provenance::Shard::Report_JSON`) snapshotted at the cycle root, when
+	/// known; `None` projects as JSON null (dry/unchanged/unavailable).
+	pub Shard_Provenance:Option<serde_json::Value>,
+
+	/// Additive `certificate_outcomes` report projection
+	/// (`Validate::Certificate::Outcomes_JSON`) snapshotted at the cycle root,
+	/// when known; `None` projects as JSON null.
+	pub Certificate_Outcomes:Option<serde_json::Value>,
 }
 
 impl Report {
 	/// Machine-readable projection of one cycle (`Land.WatchReport/1`):
-	/// summary counters, nested pipeline report, selected verification outcomes,
-	/// test summary and additive `verification_prune` when a cached non-dry
-	/// cycle pruned.
+	/// schema tag, summary counters, nested pipeline report, selected
+	/// verification outcomes, test summary, additive top-level `impact` when
+	/// known, `verification_prune` when a cached non-dry cycle pruned and the
+	/// carried `shard_provenance`/`certificate_outcomes` snapshots.
 	pub fn To_JSON(&self) -> serde_json::Value {
 		let Verification:Vec<serde_json::Value> = self
 			.Verification
@@ -825,9 +866,13 @@ impl Report {
 			.collect();
 
 		serde_json::json!({
+			"certificate_outcomes": self.Certificate_Outcomes,
 			"dry_run": self.Dry_Run,
+			"impact": self.Impact.as_ref().map(|Each| Each.To_JSON()),
 			"passed": self.Passed,
 			"pipeline": self.Pipeline.as_ref().map(|Each| Each.To_JSON()),
+			"schema": Report_Schema,
+			"shard_provenance": self.Shard_Provenance,
 			"stages": self.Stages,
 			"tests": {
 				"cached": self.Tests.Cached,
@@ -840,16 +885,23 @@ impl Report {
 		})
 	}
 
-	/// Canonical JSON lines for this report owner: one `kind=watch` summary line
-	/// followed by one `kind=watch-verification` line per selected outcome in
-	/// report order.
+	/// Canonical JSON lines for this report owner: one `kind=watch` summary
+	/// line (with additive `impact`/`verification_prune`/`shard_provenance`/
+	/// `certificate_outcomes` context), one `kind=shard-provenance` line and one
+	/// `kind=certificate-outcomes` line when the snapshot is present, one
+	/// `kind=impact` line when `Report::Impact` is present, then one
+	/// `kind=watch-verification` line per selected outcome in report order.
 	pub fn To_JSONL(&self) -> String {
 		let mut Out = String::new();
 
 		let Summary = serde_json::json!({
+			"certificate_outcomes": self.Certificate_Outcomes,
 			"dry_run": self.Dry_Run,
+			"impact": self.Impact.as_ref().map(|Each| Each.To_JSON()),
 			"passed": self.Passed,
 			"pipeline": self.Pipeline.as_ref().map(|Each| Each.To_JSON()),
+			"schema": Report_Schema,
+			"shard_provenance": self.Shard_Provenance,
 			"stages": self.Stages,
 			"tests": {
 				"cached": self.Tests.Cached,
@@ -864,6 +916,39 @@ impl Report {
 			Out.push_str(&Line);
 
 			Out.push('\n');
+		}
+
+		if let Some(Shard) = &self.Shard_Provenance {
+			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+				"shard-provenance",
+				serde_json::json!({ "shard_provenance": Shard }),
+			) {
+				Out.push_str(&Line);
+
+				Out.push('\n');
+			}
+		}
+
+		if let Some(Certificate) = &self.Certificate_Outcomes {
+			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+				"certificate-outcomes",
+				serde_json::json!({ "certificate_outcomes": Certificate }),
+			) {
+				Out.push_str(&Line);
+
+				Out.push('\n');
+			}
+		}
+
+		if let Some(Impact) = &self.Impact {
+			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+				"impact",
+				serde_json::json!({ "impact": Impact.To_JSON() }),
+			) {
+				Out.push_str(&Line);
+
+				Out.push('\n');
+			}
 		}
 
 		for Each in &self.Verification {
@@ -908,6 +993,21 @@ impl Report {
 			println!("WATCH  pipeline {}", Pipeline.Summary());
 		}
 
+		if let Some(Impact) = &self.Impact {
+			println!(
+				"WATCH  impact mode={} owners={} fact-families={} producers={} artifacts={} stages={} shards={} cross-owner={} cross-shard={}",
+				Impact.Mode.Label(),
+				Impact.Owners.len(),
+				Impact.Fact_Families.len(),
+				Impact.Producers.len(),
+				Impact.Artifacts.len(),
+				Impact.Stages.len(),
+				Impact.Shards.len(),
+				Impact.Cross_Owner.len(),
+				Impact.Cross_Shard.len(),
+			);
+		}
+
 		for Each in &self.Verification {
 			println!(
 				"WATCH  verification {} {} :: {}",
@@ -922,6 +1022,24 @@ impl Report {
 
 		if let Some(Prune) = &self.Verification_Prune {
 			println!("WATCH  verification-prune {}", Prune.Summary());
+		}
+
+		if let Some(Shard) = &self.Shard_Provenance {
+			println!(
+				"WATCH  shard-provenance roots={} shard_outcomes={} certificate_outcomes={} certificate_cache={}",
+				Shard["shards"].as_array().map(Vec::len).unwrap_or(0),
+				Shard["shard_outcomes"].as_array().map(Vec::len).unwrap_or(0),
+				Shard["certificate_outcomes"].as_array().map(Vec::len).unwrap_or(0),
+				Shard["certificate_cache"].is_null() == false,
+			);
+		}
+
+		if let Some(Certificate) = &self.Certificate_Outcomes {
+			println!(
+				"WATCH  certificate-outcomes rows={} collector={}",
+				Certificate["outcomes"].as_array().map(Vec::len).unwrap_or(0),
+				Certificate["collector"].is_null() == false,
+			);
 		}
 	}
 }
@@ -983,14 +1101,15 @@ pub fn Invalidate_Changed(Root:&Path, Changed:&[String]) -> usize {
 }
 
 /// Post-run verification cache prune for one watch cycle: the shared test
-/// maintenance pass (removed test-suite and removed-manifest-scenario rows
-/// included) in one collection pass over every verification namespace not
-/// owned by `Gate::Incremental` (Gate-owned namespaces are pruned once inside
-/// Gate's targeted pass).
+/// maintenance pass (removed test-suite, removed-manifest-scenario/certificate,
+/// retired stage-checkpoint and retired shard rows included) in one collection
+/// pass over every verification namespace not owned by Gate::Incremental or
+/// Validate::Prune_Ledger (`Generic_Prune_Excluded_Namespaces`); Gate-owned and
+/// Validate-owned namespaces are pruned once inside their own passes.
 pub fn Prune_Verification_Cache(Root:&Path) -> crate::Test::Cache::Prune_Report {
 	crate::Test::Cache::Prune_Maintenance_Except(
 		Root,
-		crate::Validate::Incremental::Gate_Owned_Namespaces,
+		crate::Validate::Incremental::Generic_Prune_Excluded_Namespaces,
 		crate::Test::Cache::Maximum_Entries,
 	)
 }
@@ -1015,8 +1134,9 @@ pub fn Invalidate_Plan(Root:&Path, Plan:&Plan, DryRun:bool) -> usize {
 }
 
 /// Post-run verification cache maintenance for one watch cycle: one generic
-/// prune of every verification namespace not owned by `Gate::Incremental` on
-/// cached, changed, non-dry cycles; dry, unchanged and cache-bypassing plans
+/// prune of every verification namespace not owned by `Gate::Incremental` or
+/// `Validate::Prune_Ledger` (`Generic_Prune_Excluded_Namespaces`) on cached,
+/// changed, non-dry cycles; dry, unchanged and cache-bypassing plans
 /// (Full/Release/`Full_Fallback`) skip it entirely.
 pub fn Prune_Plan(
 	Root:&Path,
@@ -1040,6 +1160,17 @@ pub fn Prune_Plan(
 /// build, when an affected stage fails, or when a selected test suite fails.
 pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 	let Bypass = Plan.Bypasses_Cache();
+
+	// Each changed non-dry cycle owns its prune snapshots: clear the previous
+	// cycle's process-local snapshots so a failed cycle that skips maintenance
+	// (or a bypass cycle) reports no stale prune, while a successful cached
+	// cycle repopulates them through `Prune_Plan`. Pending invalidation counts
+	// stay intact.
+	if !DryRun && !Plan.Is_Unchanged() {
+		crate::Validate::Incremental::Clear_Last_Prune();
+
+		crate::Build::Package::Cache::Clear_Last_Prune();
+	}
 
 	let _ = Invalidate_Plan(Root, Plan, DryRun);
 
@@ -1092,8 +1223,12 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 
 			Each.Verification_Prune = Prune_Plan(Root, Plan, DryRun);
 
+			let Impact = Plan.Impact_Closure();
+
+			Each.Impact = Some(Impact.clone());
+
 			if let Some(Pipeline) = Each.Pipeline.take() {
-				let mut Pipeline = Pipeline.With_Impact(Plan.Impact_Closure());
+				let mut Pipeline = Pipeline.With_Impact(Impact);
 
 				if let Some(Prune) = &Each.Verification_Prune {
 					Pipeline = Pipeline.With_Verification_Prune(Prune.clone());
@@ -1193,6 +1328,12 @@ where
 			Passed:true,
 
 			Verification_Prune:None,
+
+			Impact:None,
+
+			Shard_Provenance:None,
+
+			Certificate_Outcomes:None,
 		});
 	}
 
@@ -1211,6 +1352,12 @@ where
 			Passed:true,
 
 			Verification_Prune:None,
+
+			Impact:None,
+
+			Shard_Provenance:None,
+
+			Certificate_Outcomes:None,
 		});
 	}
 
@@ -1262,6 +1409,16 @@ where
 
 	let Passed = Pipeline_Passed && Verification_Passed && Tests.Failed == 0;
 
+	let (Shard_Provenance, Certificate_Outcomes) = if Root.as_os_str().is_empty() {
+		(None, None)
+	} else {
+		(
+			Some(crate::Provenance::Shard::Report_JSON(Root)),
+
+			Some(crate::Validate::Certificate::Outcomes_JSON(Root)),
+		)
+	};
+
 	Ok(Report {
 		Dry_Run:false,
 
@@ -1276,6 +1433,12 @@ where
 		Passed,
 
 		Verification_Prune:None,
+
+		Impact:None,
+
+		Shard_Provenance,
+
+		Certificate_Outcomes,
 	})
 }
 

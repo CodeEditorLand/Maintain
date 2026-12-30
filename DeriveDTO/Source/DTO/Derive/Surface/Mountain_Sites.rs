@@ -1,4 +1,4 @@
-//! # Derive::DTO::Derive::Surface::Mountain_Sites: Read every `(Path, Struct)` serde derive site under Mountain's Source tree.
+//! # DeriveDTO::DTO::Derive::Surface::Mountain_Sites: Read every `(Path, Struct)` serde derive site under Mountain's Source tree.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Derive::Surface`; the parent module owns the shared
 //!   contract.
 
 /// Read every `(Path, Struct)` serde derive site under Mountain's Source tree.
@@ -58,9 +58,11 @@ pub fn Fn(LandRoot:&Path) -> Vec<(String, String)> {
 			.map(|Each| Hosted::Path::Slash::Fn(&Each.to_string_lossy()))
 			.unwrap_or_default();
 
-		let Ok(Text) = std::fs::read_to_string(Entry.path()) else {
+		let Ok(Text) = Hosted::Scan::File::Text(Entry.path()) else {
 			continue;
 		};
+
+		let Text = Text.as_ref();
 
 		for Captures in Derive.captures_iter(&Text) {
 			let Some(Full) = Captures.get(0) else {

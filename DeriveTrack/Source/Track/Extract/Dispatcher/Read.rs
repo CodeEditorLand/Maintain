@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Dispatcher::Read: Read and parse one Rust file.
+//! # DeriveTrack::Track::Extract::Dispatcher::Read: Read and parse one Rust file.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
 //!   the shared contract.
 
 /// Read and parse one Rust file.

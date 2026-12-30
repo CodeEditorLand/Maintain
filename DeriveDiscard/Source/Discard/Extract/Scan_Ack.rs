@@ -1,4 +1,4 @@
-//! # Derive::Discard::Extract::Scan_Ack: Walk the argument group of one `Ack` call for a reason literal.
+//! # DeriveDiscard::Discard::Extract::Scan_Ack: Walk the argument group of one `Ack` call for a reason literal.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Walk the argument group of one `Ack` call for a reason literal.

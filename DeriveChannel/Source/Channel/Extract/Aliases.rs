@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Aliases: Read a named pair table declared in one Rust module.
+//! # DeriveChannel::Channel::Extract::Aliases: Read a named pair table declared in one Rust module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Read the named pair table declared in one Rust module.

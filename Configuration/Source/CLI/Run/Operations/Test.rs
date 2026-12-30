@@ -118,12 +118,15 @@ pub fn Fn(
 			let Selection =
 				crate::Performance::Metrics::Selection::Full_With_Impact(&LandRoot);
 
-			if let Err(Why) = crate::Performance::Metrics::Emit_Verification(
-				&LandRoot,
-				Selection,
-				None,
-				None,
-			) {
+			if let Err(Why) =
+				crate::Performance::Metrics::Emit_Verification_With_Bypass(
+					&LandRoot,
+					Selection,
+					None,
+					None,
+					Full || Release,
+				)
+			{
 				println!("  metrics\tunavailable\t{Why}");
 			}
 		}

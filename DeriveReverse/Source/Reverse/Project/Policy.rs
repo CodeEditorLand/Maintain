@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Policy: the authored reverse-route policy
+//! # DeriveReverse::Reverse::Project::Policy: the authored reverse-route policy
 //!
 //! ## Contract
 //!
@@ -14,8 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate the table; `Derive::Reverse::Extract::Fn::Fn` owns
-//!   parsing and `Derive::Reverse::Fn::Fn` owns validation.
+//! - Does not validate the table; `DeriveReverse::Reverse::Extract::Fn::Fn` owns
+//!   parsing and `DeriveReverse::Reverse::Fn::Fn` owns validation.
 //! - Does not include the audit-only `WorkbenchOnly*` entries: the generator
 //!   does not consume them.
 //!

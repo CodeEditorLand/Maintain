@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Extract::Fn: Read the authored policy table.
+//! # DeriveReverse::Reverse::Extract::Fn: Read the authored policy table.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Read the authored policy table.

@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Policy::Struct: the generator-facing view of the authored policy table.
+//! # DeriveReverse::Reverse::Project::Policy::Struct: the generator-facing view of the authored policy table.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Project::Policy`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Project::Policy`; the parent module owns the
 //!   shared contract.
 
 /// The generator-facing view of the authored policy table.

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Projection: the projection pass and its helpers
+//! # DeriveEditor::Editor::Extract::Projection: the projection pass and its helpers
 //!
 //! ## Contract
 //!

@@ -88,5 +88,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Documentation::{Header, Policy, Publish, Scope, Tree, Verify};
+use ::DocumentationCore::{Header, Policy, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Verify};
 use LibraryMaintain::Validate::Incremental;

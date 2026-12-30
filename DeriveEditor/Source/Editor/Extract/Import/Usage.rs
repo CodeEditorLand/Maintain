@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Usage: the members an importer reads through a namespace binding
+//! # DeriveEditor::Editor::Extract::Import::Usage: the members an importer reads through a namespace binding
 //!
 //! ## Contract
 //!

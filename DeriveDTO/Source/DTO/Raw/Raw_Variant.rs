@@ -1,4 +1,4 @@
-//! # Derive::DTO::Raw::Raw_Variant: One parsed variant before type resolution.
+//! # DeriveDTO::DTO::Raw::Raw_Variant: One parsed variant before type resolution.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Raw`; the parent module owns the shared
 //!   contract.
 
 /// One parsed variant before type resolution.

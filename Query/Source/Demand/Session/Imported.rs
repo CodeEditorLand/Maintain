@@ -454,34 +454,18 @@ use crate::Demand::Evaluation::Dependency::Struct as Dependency;
 mod Tests {
 	use std::{
 		fs,
-		path::{Path, PathBuf},
+		path::Path,
 	};
 
 	use super::*;
 
 	/// A unique scratch repository removed on drop.
-	struct Temp {
-		Root:PathBuf,
-	}
+	fn Temp(Name:&str) -> TestSupport::Scratch::Temp::Guard {
+		let Temp = TestSupport::Scratch::Temp::Fn("land-query-imported-test", Name);
 
-	impl Temp {
-		/// Create an empty scratch root for one test.
-		fn New(Name:&str) -> Self {
-			let Root = std::env::temp_dir().join(format!(
-				"land-query-imported-test-{}-{Name}",
-				std::process::id()
-			));
+		fs::create_dir_all(Temp.Root.join("src")).expect("mkdir");
 
-			let _ = fs::remove_dir_all(&Root);
-
-			fs::create_dir_all(Root.join("src")).expect("mkdir");
-
-			Self { Root }
-		}
-	}
-
-	impl Drop for Temp {
-		fn drop(&mut self) { let _ = fs::remove_dir_all(&self.Root); }
+		Temp
 	}
 
 	/// Write the fixture files and commit them as the pinned revision.
@@ -540,7 +524,7 @@ mod Tests {
 	/// merges its names into the active module.
 	#[test]
 	fn ResolvesNamedDefaultNamespaceAndReexportsAcrossCycles() {
-		let Scratch = Temp::New("closure");
+		let Scratch = Temp("closure");
 
 		let Revision = Commit(
 			&Scratch.Root,

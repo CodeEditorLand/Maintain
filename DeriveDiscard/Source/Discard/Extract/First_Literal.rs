@@ -1,4 +1,4 @@
-//! # Derive::Discard::Extract::First_Literal: The first string literal in one token stream.
+//! # DeriveDiscard::Discard::Extract::First_Literal: The first string literal in one token stream.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the shared
 //!   contract.
 
 /// The first string literal in one token stream.

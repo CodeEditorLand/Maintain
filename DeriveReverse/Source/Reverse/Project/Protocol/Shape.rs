@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Protocol::Shape: one selected `ExtHost*` interface shape row
+//! # DeriveReverse::Reverse::Project::Protocol::Shape: one selected `ExtHost*` interface shape row
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Project::Protocol`; the parent module owns
+//! - One leaf of `DeriveReverse::Reverse::Project::Protocol`; the parent module owns
 //!   the shared contract.
 
 /// One selected `ExtHost*` interface shape row.

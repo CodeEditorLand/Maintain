@@ -36,7 +36,7 @@
 //!   pair, `Contract_Names` for the contract families); cache probes stay
 //!   read-only and the pre-render marker `Record_Bytes` run sequentially in
 //!   family order before the artifacts are sorted by relative path.
-//! - `Derive` is read-only: it calls the single `Derive::DTO` implementation
+//! - `Derive` is read-only: it calls the single `DeriveDTO::DTO` implementation
 //!   (`DeriveDTO::DTO::Derive::Surface::Fn`), renders each family through
 //!   `CodegenDTO::Generator::DTO::RenderTs` / `RenderRust`, and forms each
 //!   artifact through `Generator::Codegen::Output::Eliminated::Fn` so the bytes

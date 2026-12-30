@@ -17,10 +17,17 @@
 //!     `impact` (from `Build::Pipeline::Report::Impact`, the full default
 //!     Impact closure) and `verification_prune` (from
 //!     `Build::Pipeline::Report::Verification_Prune`; null on Full/Release
-//!     bypass runs) keys; `savings` keeps `cache`/`regenerate`/`selection:null`
+//!     bypass runs), `shard_provenance` (`Provenance::Shard::Report_JSON`:
+//!     per-shard Merkle roots, shard/certificate outcomes and certificate
+//!     collector) and `certificate_outcomes`
+//!     (`Validate::Certificate::Outcomes_JSON`) keys; `savings` keeps
+//!     `cache`/`regenerate`/`selection:null`
 //!     and adds additive `impact` closure counts. `--JSONL` prints the report's
-//!     canonical JSON lines plus the shared outcomes JSONL, one `impact` line
-//!     and (when a prune ran) one `verification-prune` line. `--Outcomes`
+//!     canonical JSON lines (which include the Pipeline report's `kind=savings`
+//!     `shard_provenance`/`certificate_outcomes` keys and one
+//!     `kind=shard-provenance` / `kind=certificate-outcomes` line each when
+//!     present), plus the shared outcomes JSONL, one `impact` line and (when a
+//!     prune ran) one `verification-prune` line. `--Outcomes`
 //!     prints the shared verification outcomes, selection/cache savings summary
 //!     and (when a prune ran) a `VERIFICATION-PRUNE` line. Plain text output is
 //!     unchanged.
@@ -143,6 +150,16 @@ pub fn Fn(
 			Object.insert(
 				String::from("outcomes"),
 				crate::Validate::Incremental::Outcomes_JSON(&Root),
+			);
+
+			Object.insert(
+				String::from("shard_provenance"),
+				crate::Provenance::Shard::Report_JSON(&Root),
+			);
+
+			Object.insert(
+				String::from("certificate_outcomes"),
+				crate::Validate::Certificate::Outcomes_JSON(&Root),
 			);
 
 			Object.insert(

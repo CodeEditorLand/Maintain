@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Expression: the behavioural IR expressions and operators
+//! # DeriveEditor::Editor::Project::Expression: the behavioural IR expressions and operators
 //!
 //! ## Contract
 //!

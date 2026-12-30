@@ -95,7 +95,7 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Hosted::{
-	Certificate::{DigestRow, Invariant},
+	Certificate::Invariant,
 	Derivation::{
 		Artifact,
 		Certificate,
@@ -367,15 +367,8 @@ impl Output {
 	pub fn Ok(&self) -> bool { self.Problems.is_empty() }
 }
 
-fn Digest_Rows(Root:&Path) -> Vec<DigestRow> {
-	Inputs
-		.iter()
-		.map(|Declared| ::Generator::Provenance::Digest::Input(Root, Declared))
-		.collect()
-}
-
-fn Read_Text(Root:&Path, Relative:&str) -> Result<String, Error> {
-	std::fs::read_to_string(&Root.join(Relative)).map_err(|Why| {
+fn Read_Text(Root:&Path, Relative:&str) -> Result<std::sync::Arc<str>, Error> {
+	Hosted::Scan::File::Text(&Root.join(Relative)).map_err(|Why| {
 		Error::Input(
 			Domain_ID,
 			format!("test-build contract input `{Relative}`: {Why}"),
@@ -436,40 +429,6 @@ fn Extract_Const_String(Source:&str, Anchor:&str) -> Option<String> {
 	Quoted_Strings(&Source[At + Anchor.len()..]).into_iter().next()
 }
 
-/// Collect every regular file below `Dir` as forward-slash relative paths.
-fn Collect_Files(
-	Dir:&Path,
-
-	Prefix:&str,
-
-	Out:&mut Vec<String>,
-) -> std::io::Result<()> {
-	let mut Entries =
-		std::fs::read_dir(Dir)?.collect::<Result<Vec<_>, std::io::Error>>()?;
-
-	Entries.sort_by_key(|Each| Each.file_name());
-
-	for Entry in Entries {
-		let Name = Entry.file_name().to_string_lossy().replace('\\', "/");
-
-		let Relative = match Prefix.is_empty() {
-			true => Name,
-
-			false => format!("{Prefix}/{Name}"),
-		};
-
-		let Kind = Entry.file_type()?;
-
-		if Kind.is_dir() {
-			Collect_Files(&Entry.path(), &Relative, Out)?;
-		} else if Kind.is_file() {
-			Out.push(Relative);
-		}
-	}
-
-	Ok(())
-}
-
 /// Validate Rest's staged harness list against the Sky harness directory.
 fn Check_Harness(
 	Root:&Path,
@@ -513,13 +472,18 @@ fn Check_Harness(
 
 	let Dir = Root.join(Harness_Dir_Relative);
 
-	let mut Actual:Vec<String> = Vec::new();
+	let Files = Hosted::Walk::FilesAnyResult::Fn(&Dir, &[]);
 
-	if let Err(Why) = Collect_Files(&Dir, "", &mut Actual) {
+	if let Err(Why) = &Files {
 		Problems.push(format!(
 			"harness-directory-unreadable: {Harness_Dir_Relative}: {Why}"
 		));
-	} else {
+	} else if let Ok(Paths) = &Files {
+		let Actual:Vec<String> = Paths
+			.iter()
+			.filter_map(|Path| Hosted::Path::Relative::Fn(&Dir, Path))
+			.collect();
+
 		let Present:BBTreeSet<String> = Actual
 			.into_iter()
 			.filter(|Name| !NOT_STAGED.contains(&Name.as_str()))
@@ -1054,8 +1018,8 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 
 		Eliminated
 	} {
-		let Text = match std::fs::read_to_string(Root.join(Relative)) {
-			Ok(Text) => Text,
+		let Handle = match std::fs::File::open(Root.join(Relative)) {
+			Ok(Handle) => Handle,
 
 			Err(Why) => {
 				Problems.push(format!(
@@ -1066,7 +1030,9 @@ fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
 			},
 		};
 
-		let JSON:serde_json::Value = match serde_json::from_str(&Text) {
+		let JSON:serde_json::Value = match serde_json::from_reader(
+			std::io::BufReader::new(Handle),
+		) {
 			Ok(Value) => Value,
 
 			Err(Why) => {
@@ -1422,7 +1388,7 @@ impl DerivationDomain for Domain {
 
 		Fp.Text(Self::VERSION);
 
-		for Row in Digest_Rows(&Input.Root) {
+		for Row in ::Generator::Provenance::Digest::Inputs(&Input.Root, Inputs) {
 			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
 				return Err(Error::Input(
 					Self::ID,
@@ -1542,7 +1508,7 @@ fn Problems_Without(Output:&Output, Prefixes:&[&str]) -> bool {
 pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
-	Certificate.Inputs = Digest_Rows(Root);
+	Certificate.Inputs = ::Generator::Provenance::Digest::Inputs(Root, Inputs);
 
 	Certificate.Outputs = Vec::new();
 

@@ -15,7 +15,7 @@ fn Fn() {
 	);
 }
 
-use salsa::Setter;
+use ::Query::Setter;
 use ::Query::{Build, Input};
 use LibraryMaintain::Identity::{Capture, Fingerprint};
 use Store::Inventory::Query::Database;

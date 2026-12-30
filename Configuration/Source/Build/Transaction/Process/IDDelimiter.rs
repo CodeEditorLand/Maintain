@@ -13,15 +13,19 @@ use std::{
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
+use ::BuildTarget::Detect;
+
+use ::BuildEnvironment::Cocoon::Const as CocoonTierDefineEnvironmentVariable;
+
+use ::BuildEnvironment as Environment;
+
+use ::BuildError::Enum;
+
+use ::BuildManifest as Manifest;
+
+use ::BuildArgument::Struct;
+
 use crate::Build::{
-	Contract::{
-		Argument::Struct,
-		Environment,
-		Environment::Cocoon::Const as CocoonTierDefineEnvironmentVariable,
-		Error::Enum,
-		Manifest,
-		Target::Detect,
-	},
 	Resolution::Text::{Pascal, Word as TextWord},
 	Transaction::{
 		Edit,

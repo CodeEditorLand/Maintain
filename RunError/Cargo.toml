@@ -1,0 +1,28 @@
+# RunError - The pure development-run error leaf crate: every way a development run can fail.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "RunError ⚠️ - The pure development-run error leaf crate: every way a development run can fail."
+edition.workspace = true
+license.workspace = true
+name = "RunError"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "RunError"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- External crates ---
+serde_json = { workspace = true }
+thiserror = { workspace = true }

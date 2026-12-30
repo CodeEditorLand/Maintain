@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Validate::KindsOf: Resolve the route kinds for one key.
+//! # DeriveReverse::Reverse::Validate::KindsOf: Resolve the route kinds for one key.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Validate`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the shared
 //!   contract.
 
 /// Resolve the route kinds for one key.

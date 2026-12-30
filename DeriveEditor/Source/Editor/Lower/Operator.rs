@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Operator: the operator and call lowering
+//! # DeriveEditor::Editor::Lower::Operator: the operator and call lowering
 //!
 //! ## Contract
 //!

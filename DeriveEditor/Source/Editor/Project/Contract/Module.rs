@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract::Module: The types one projection selects.
+//! # DeriveEditor::Editor::Project::Contract::Module: The types one projection selects.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
 //!   the shared contract.
 
 /// The types one projection selects.

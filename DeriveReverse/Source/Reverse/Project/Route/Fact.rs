@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Route::Fact: one derived reverse route fact.
+//! # DeriveReverse::Reverse::Project::Route::Fact: one derived reverse route fact.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Project::Route`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Project::Route`; the parent module owns the
 //!   shared contract.
 
 /// One derived reverse route fact.

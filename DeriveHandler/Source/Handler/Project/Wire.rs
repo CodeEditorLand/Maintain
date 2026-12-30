@@ -1,4 +1,4 @@
-//! # Derive::Handler::Project::Wire: one handler symbol into the wire name
+//! # DeriveHandler::Handler::Project::Wire: one handler symbol into the wire name
 //!
 //! ## Contract
 //!

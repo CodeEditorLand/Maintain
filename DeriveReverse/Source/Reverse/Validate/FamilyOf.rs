@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Validate::FamilyOf: The family name for one shape union.
+//! # DeriveReverse::Reverse::Validate::FamilyOf: The family name for one shape union.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Validate`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the shared
 //!   contract.
 
 /// The family name for one shape union: the first `ExtHost*` target without

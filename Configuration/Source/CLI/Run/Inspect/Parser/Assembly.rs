@@ -44,13 +44,13 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 		},
 
 		None => {
-			let Declaration = crate::Assembly::Declaration();
+			let Declaration = ::MaintainDeclaration::Assembly::Declaration();
 
 			Declaration
 				.Check()
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-			let Graph = crate::Assembly::Graph()
+			let Graph = ::MaintainDeclaration::Assembly::Graph()
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			let Root = Compositional::Graph::Vocabulary::Node::Enum::Assembly(
@@ -62,7 +62,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 				&[
 					"Assembly",
 					&Declaration.Name,
-					&crate::Assembly::Addresses().len().to_string(),
+					&::MaintainDeclaration::Assembly::Addresses().len().to_string(),
 					&Graph.Nodes.len().to_string(),
 					&Graph.Connections.len().to_string(),
 					&Graph.Closure(&Root).len().to_string(),

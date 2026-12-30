@@ -58,21 +58,82 @@ pub fn Projection(Baseline:&super::Model::Baseline) -> String {
 		Quote(&Baseline.Digest)
 	);
 
-	Out.push_str("pub static Entries: &[(&str, &str, u64)] = &[\n");
+	let mut Pool:Vec<&str> = Vec::new();
+
+	let mut Category:Vec<u16> = Vec::with_capacity(Baseline.Entries.len());
+
+	let mut ID:Vec<u16> = Vec::with_capacity(Baseline.Entries.len());
+
+	let mut Bytes:Vec<u64> = Vec::with_capacity(Baseline.Entries.len());
 
 	for Each in &Baseline.Entries {
-		let _ = write!(
-			Out,
-			"\t({}, {}, {}),\n",
-			Quote(Each.Category.Label()),
-			Quote(&Each.ID),
-			Each.Bytes
-		);
+		Category.push(Intern(&mut Pool, Each.Category.Label()));
+
+		ID.push(Intern(&mut Pool, &Each.ID));
+
+		Bytes.push(Each.Bytes);
+	}
+
+	Out.push_str("/// Shared baseline entry string pool.\nconst STRINGS: &[&str] = &[\n");
+
+	for Value in &Pool {
+		let _ = writeln!(Out, "\t{},", Quote(Value));
 	}
 
 	Out.push_str("];\n\n");
 
+	for (Name, Values) in [("CATEGORY", &Category), ("ID", &ID)] {
+		let _ = writeln!(
+			Out,
+			"/// Packed column {Name} in row order.\nconst {Name}: &[u16] = &["
+		);
+
+		Push_Column(&mut Out, Values);
+
+		Out.push_str("];\n\n");
+	}
+
+	let _ = writeln!(
+		Out,
+		"/// Packed column BYTES in row order.\nconst BYTES: &[u64] = &["
+	);
+
+	Push_Column(&mut Out, &Bytes);
+
+	Out.push_str("];\n\n");
+
+	Out.push_str("const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
+
+	let Count = Baseline.Entries.len();
+
+	let _ = writeln!(
+		Out,
+		"const fn Build_Entries() -> [(&'static str, &'static str, u64); {Count}] {{\n\tlet mut Entries: [(&'static str, &'static str, u64); {Count}] = [(\"\", \"\", 0); {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tEntries[Index] = (\n\t\t\tText(STRINGS, CATEGORY, Index),\n\t\t\tText(STRINGS, ID, Index),\n\t\t\tBYTES[Index],\n\t\t);\n\n\t\tIndex += 1;\n\t}}\n\n\tEntries\n}}\n\n"
+	);
+
+	Out.push_str("/// Every accepted size budget entry, sorted by category and id.\npub static Entries: &[(&str, &str, u64)] = &Build_Entries();\n");
+
 	Out
+}
+
+/// Intern one baseline string into the shared pool and return its `u16` index.
+fn Intern<'a>(Pool:&mut Vec<&'a str>, Text:&'a str) -> u16 {
+	if let Some(Index) = Pool.iter().position(|Each| *Each == Text) {
+		return Index as u16;
+	}
+
+	Pool.push(Text);
+
+	(Pool.len() - 1) as u16
+}
+
+/// Append one packed column, sixteen values per line.
+fn Push_Column<T:std::fmt::Display>(Out:&mut String, Values:&[T]) {
+	for Chunk in Values.chunks(16) {
+		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
+
+		let _ = writeln!(Out, "\t{},", Line.join(", "));
+	}
 }
 
 /// Render the human-readable size report.

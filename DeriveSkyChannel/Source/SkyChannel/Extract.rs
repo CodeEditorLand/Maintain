@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract: channel call sites read from syntax
+//! # DeriveSkyChannel::SkyChannel::Extract: channel call sites read from syntax
 //!
 //! ## Contract
 //!

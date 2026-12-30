@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Fn: Witness every requested reverse key in the Mountain sender files.
+//! # DeriveReverse::Reverse::Sender::Fn: Witness every requested reverse key in the Mountain sender files.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the shared
 //!   contract.
 
 /// Witness every requested reverse key in the Mountain sender files.
@@ -30,7 +30,7 @@ pub fn Fn(
 	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for File in Files {
-		let Text = std::fs::read_to_string(&File).map_err(Enum::IO)?;
+		let Text = Hosted::Scan::File::Text(&File).map_err(Enum::IO)?;
 
 		if !Markers.iter().any(|Each| Text.contains(*Each)) {
 			continue;

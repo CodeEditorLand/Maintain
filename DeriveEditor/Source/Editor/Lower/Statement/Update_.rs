@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Statement::Update_: Lower one loop update: an increment, a decrement, or an assignment.
+//! # DeriveEditor::Editor::Lower::Statement::Update_: Lower one loop update: an increment, a decrement, or an assignment.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
 //!   shared contract.
 
 /// Lower one loop update: an increment, a decrement, or an assignment.

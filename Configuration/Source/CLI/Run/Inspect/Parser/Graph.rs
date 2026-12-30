@@ -44,7 +44,7 @@ pub fn Fn(Path:Option<std::path::PathBuf>) -> Type<()> {
 		},
 
 		None => {
-			let Out = crate::Assembly::Graph()
+			let Out = ::MaintainDeclaration::Assembly::Graph()
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 			::Runtime::Report::Line::Fn(

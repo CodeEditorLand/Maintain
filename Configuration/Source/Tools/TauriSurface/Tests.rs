@@ -892,11 +892,37 @@ fn ProfileProjectionIsDeterministicAndDeduplicatesSurfaces() {
 
 	assert!(Rust.contains("pub const SURFACE_COUNT: usize = 3;"));
 
-	assert!(Rust.contains("Profile: \"production-reactor\","));
+	assert!(Rust.contains("const SURFACE_PERMISSIONS_0: &[&str] = &["));
 
-	assert!(
-		Rust.contains("CapabilityIdentifier: \"land-profile-production\",")
-	);
+	assert!(Rust.contains("const SURFACE_CSP_0: &[(&str, &str)] = &["));
+
+	assert!(Rust.contains("const SURFACE_COMMAND_STRINGS: &[&str] = &["));
+
+	assert!(Rust.contains("const SURFACE_COMMAND_COLUMNS_0: &[u16] = &["));
+
+	assert!(Rust.contains(
+		"const fn Build_Surface_Commands_0() -> [&'static str;"
+	));
+
+	assert!(Rust.contains("Permissions: SURFACE_PERMISSIONS_0,"));
+
+	assert!(Rust.contains("AllowedCommands: &SURFACE_COMMANDS_0,"));
+
+	assert!(Rust.contains("Csp: SURFACE_CSP_0,"));
+
+	assert!(Rust.contains("\"production-reactor\" => "));
+
+	assert!(Rust.contains(
+		"CapabilityIdentifier: concat!(\"land-profile-\", $Profile),"
+	));
+
+	assert!(Rust.contains(
+		"PermissionIdentifier: concat!(\"allow-mountain-commands-\", $Profile),"
+	));
+
+	assert!(Rust.contains(
+		"pub const PROFILES: &[ProfileSecurity] = ProfileSecurityTable!["
+	));
 
 	assert!(Rust.contains("pub fn For_Profile(Name: &str)"));
 }

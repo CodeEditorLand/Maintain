@@ -111,7 +111,7 @@ fn Check_Table(
 
 	Fields:&[&str],
 ) {
-	let Text = match std::fs::read_to_string(Root.join(Path)) {
+	let Text = match Hosted::Scan::File::Text(&Root.join(Path)) {
 		Ok(Text) => Text,
 
 		Err(Error) => {
@@ -152,7 +152,7 @@ fn Check_Table(
 fn Check_Sky_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Path = "Element/Sky/Source/Function/Generated/SkyChannels.ts";
 
-	let Text = match std::fs::read_to_string(Root.join(Path)) {
+	let Text = match Hosted::Scan::File::Text(&Root.join(Path)) {
 		Ok(Text) => Text,
 
 		Err(Error) => {
@@ -262,7 +262,7 @@ fn Scan_Bridge_File(
 		.to_string()
 		.replace('\\', "/");
 
-	let Text = match std::fs::read_to_string(File) {
+	let Text = match Hosted::Scan::File::Text(File) {
 		Ok(Text) => Text,
 
 		Err(Error) => {
@@ -405,7 +405,7 @@ fn Check_Object_Rows(
 
 	Path:&str,
 ) {
-	let Text = match std::fs::read_to_string(Root.join(Path)) {
+	let Text = match Hosted::Scan::File::Text(&Root.join(Path)) {
 		Ok(Text) => Text,
 
 		Err(Error) => {
@@ -492,7 +492,7 @@ fn Check_Shell_IDs(Root:&std::path::Path, Out:&mut Report::Report) {
 	// and duplicate rows keep the sequential order.
 	let Scans:Vec<Option<Vec<String>>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Files, |(Relative, File)| {
-			let Scan:Option<Vec<String>> = match std::fs::read_to_string(File)
+			let Scan:Option<Vec<String>> = match Hosted::Scan::File::Text(File)
 			{
 				Ok(Text) => {
 					let IDs = Attribute_Values(&Text, "id");
@@ -518,7 +518,7 @@ fn Check_Shell_IDs(Root:&std::path::Path, Out:&mut Report::Report) {
 			Files
 				.iter()
 				.map(|(Relative, File)| {
-					match std::fs::read_to_string(File) {
+					match Hosted::Scan::File::Text(File) {
 						Ok(Text) => {
 							let IDs = Attribute_Values(&Text, "id");
 

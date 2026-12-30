@@ -1,4 +1,4 @@
-//! # Derive::DTO::Parse: the DTO source parsing helpers
+//! # DeriveDTO::DTO::Parse: the DTO source parsing helpers
 //!
 //! ## Contract
 //!

@@ -68,25 +68,35 @@ pub(crate) fn Fn(
 		},
 	};
 
-	let Status =
-		std::process::Command::new(::Runtime::Shell::Resolve::Program::Fn())
-			.arg("Source/prepublishOnly.sh")
-			.current_dir(&CocoonDirectory)
-			.envs(
-				Environment
-					.iter()
-					.map(|(Key, Value)| (Key.clone(), Value.clone())),
-			)
-			.env("RestBinary", RestBinary)
-			.env("PATH", CocoonPath)
-			.status()
-			.map_err(|Cause| {
-				Enum::Command(format!("cocoon prepublishOnly: {Cause}"))
-			})?;
+	let mut Extra:Vec<(String, String)> = Environment
+		.iter()
+		.map(|(Key, Value)| (Key.clone(), Value.clone()))
+		.collect();
 
-	if !Status.success() {
+	Extra.push((String::from("RestBinary"), RestBinary));
+
+	Extra.push((String::from("PATH"), CocoonPath));
+
+	let Specification =
+		Hosted::Process::Specification::New(::Runtime::Shell::Resolve::Program::Fn())
+			.With_Arguments(["Source/prepublishOnly.sh"])
+			.With_WorkingDirectory(CocoonDirectory.clone())
+			.With_Environment(Extra)
+			.With_Stdin(Hosted::Process::Stdin::Inherit)
+			.With_Stdout(Hosted::Process::Output::Inherit)
+			.With_Stderr(Hosted::Process::Output::Inherit);
+
+	let Cancel = Hosted::Process::Cancellation::New();
+
+	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
+		.map_err(|Cause| {
+			Enum::Command(format!("cocoon prepublishOnly: {Cause}"))
+		})?;
+
+	if !Outcome.Success {
 		return Err(Enum::Refused(format!(
-			"cocoon prepublishOnly failed: {Status}"
+			"cocoon prepublishOnly failed: exit code {:?}",
+			Outcome.ExitCode
 		)));
 	}
 

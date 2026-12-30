@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Expression::Template_: Lower one template literal into a chain of concatenations.
+//! # DeriveEditor::Editor::Lower::Expression::Template_: Lower one template literal into a chain of concatenations.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Expression`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
 //!   the shared contract.
 
 /// Lower one template literal into a chain of concatenations.

@@ -8,7 +8,7 @@
 //!   stream the child to exit, restarting it on the debounced change generation
 //!   through `Runtime::Command::Stream::Supervised`.
 //! - `MUST` refresh `Target/Run/reload.signal` through
-//!   `Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach::Fn` when a
+//!   `RunWatcher::Attach` when a
 //!   watched configuration input changes.
 //! - `MUST` keep the plain `Runtime::Command::Stream::Fn` when neither hot
 //!   reload nor watch mode is enabled (mechanism: the `None` arm of `Reload`).
@@ -92,13 +92,13 @@ pub(crate) fn Fn(
 	// refreshes the reload signal file on a change and restarts the child on
 	// the debounced change generation, exactly as the standalone run does.
 	// When neither switch is enabled no watcher or supervisor is used.
-	let Reload = match crate::Run::Values::Environment::Switch::HotReload::Fn(
+	let Reload = match ::RunSwitch::HotReload::Fn(
 		&EnvironmentVariables,
-	) || crate::Run::Values::Environment::Switch::Watch::Fn(
+	) || ::RunSwitch::Watch::Fn(
 		&EnvironmentVariables,
 	) {
 		true => Some(
-			crate::Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach(
+	::RunWatcher::Attach(
 				&LandRoot,
 			)
 			.map_err(|Cause| {

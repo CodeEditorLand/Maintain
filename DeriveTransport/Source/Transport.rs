@@ -1,4 +1,4 @@
-//! # Derive::Transport: derive the transport manifest rows from the source tables
+//! # DeriveTransport::Transport: derive the transport manifest rows from the source tables
 //!
 //! ## Contract
 //!
@@ -16,7 +16,7 @@
 //!     `services`/`events` rows giving each classified channel its service and
 //!     event count, and the `surfaces`/`commands` rows classified as inventory
 //!     facts;
-//!   - the typed `Derive::Reverse::Fn::Fn` rows through
+//!   - the typed `DeriveReverse::Reverse::Fn::Fn` rows through
 //!     `Extract::Entry::Reverse::Fn` (the same derivation that renders
 //!     `Generated/ReverseRoutes.ts`);
 //!   - the typed `Store::Derived::Kind::Protocol` rows published by
@@ -80,7 +80,7 @@
 //!   dispatch, encode or prove a handler executes.
 //!
 //! Because: the manifest is one projection of the tables that already own the
-//! transport facts, so `Codegen::Output::Transport`,
+//! transport facts, so `CodegenTransport::Output::Transport`,
 //! `Gate::Check::Surface::Codegen_Check::Fn` and the Maintain coverage tests
 //! compare the same rows.
 

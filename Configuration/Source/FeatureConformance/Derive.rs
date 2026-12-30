@@ -74,7 +74,7 @@ impl DerivationDomain for Domain {
 		}
 
 		for Relative in Contract::FingerprintDirectories {
-			let Files = Contract::Directory_Files(&Input.Root, Relative)
+			let Files = crate::FeatureCore::Contract::Directory_Files(&Input.Root, Relative)
 				.map_err(|Cause| Error::Input(Self::ID, Cause))?;
 
 			Out.Text(Relative);

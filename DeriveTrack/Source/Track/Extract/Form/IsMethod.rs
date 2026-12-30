@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Form::IsMethod: Whether an expression is the named binding.
+//! # DeriveTrack::Track::Extract::Form::IsMethod: Whether an expression is the named binding.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
 /// Whether an expression is the named binding.

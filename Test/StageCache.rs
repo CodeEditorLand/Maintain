@@ -37,6 +37,10 @@
 //!   with directory `Output::Prune`) cold/warm/tamper/delete with sibling-mtime
 //!   checks; the EnvironmentRegistry miss prunes a stale file under its
 //!   generated directory while restoring the changed sibling.
+//! - `Codegen::Engine::Run::Fn` `Tier` (`Output::Batch::Bytes_Emits`, single
+//!   Wind mirror) and `URISchemeRegistry` (`Output::Batch::Bytes`, three
+//!   outputs): cold/warm/tamper/delete with sibling-mtime checks on the batch
+//!   verb; both restore original bytes.
 //! - `Derivation::Catalog` `Emit_One`/`Check_One` on the registered
 //!   zero-artifact `tools.build-config` domain: the cold emit is `Miss`/`Cold`
 //!   and records the verified `derivation:tools.build-config#Output` identity
@@ -141,7 +145,7 @@ use Hosted::Stage::{
 	Why_Rebuilt,
 };
 
-fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
+fn Scratch_Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
 	static NEXT:AtomicUsize = AtomicUsize::new(0);
 
 	let Temp = TestSupport::Scratch::Temp::Fn(
@@ -199,7 +203,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("codegen");
+	let Temp = Scratch_Temp("codegen");
 
 	let Root = &Temp.Root;
 
@@ -210,7 +214,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
-		"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+		"Element/Maintain/RunWatcher/Source/Skip.rs",
 		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 	];
 
@@ -428,7 +432,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	// Cache disabled: the body runs, the stage reports Uncached/Cache_Disabled
 	// and neither the generator marker nor the pre-render marker is written.
-	let Disabled = Temp("codegen-disabled");
+	let Disabled = Scratch_Temp("codegen-disabled");
 
 	let _Disabled_Environment =
 		Environment::Cache::Fn(&Disabled.Root, false);
@@ -475,7 +479,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("projection");
+	let Temp = Scratch_Temp("projection");
 
 	let Root = &Temp.Root;
 
@@ -710,7 +714,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	// Cache disabled: the publish still writes the rows, reports
 	// Uncached/Cache_Disabled and writes no marker.
-	let Disabled = Temp("projection-disabled");
+	let Disabled = Scratch_Temp("projection-disabled");
 
 	let _Disabled_Environment =
 		Environment::Cache::Fn(&Disabled.Root, false);
@@ -872,7 +876,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("state-authority");
+	let Temp = Scratch_Temp("state-authority");
 
 	let Root = &Temp.Root;
 
@@ -969,7 +973,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	);
 
 	// Cold root: the same identity has no marker and the probe is Miss/Cold.
-	let Cold = Temp("state-authority-cold");
+	let Cold = Scratch_Temp("state-authority-cold");
 
 	let _Cold_Environment = Environment::Cache::Fn(&Cold.Root, true);
 
@@ -987,7 +991,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 
 	// Cache disabled: the probe reports Uncached/Cache_Disabled and the stage
 	// never records a marker.
-	let Disabled = Temp("state-authority-disabled");
+	let Disabled = Scratch_Temp("state-authority-disabled");
 
 	let _Disabled_Environment =
 		Environment::Cache::Fn(&Disabled.Root, false);
@@ -1022,7 +1026,7 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("implementation");
+	let Temp = Scratch_Temp("implementation");
 
 	let Root = &Temp.Root;
 
@@ -1126,7 +1130,7 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 	assert_eq!(After, Marker_Identity);
 
 	// A fresh root with the cache disabled never records a marker.
-	let Fresh = Temp("implementation-disabled");
+	let Fresh = Scratch_Temp("implementation-disabled");
 
 	let _Fresh_Environment = Environment::Cache::Fn(&Fresh.Root, false);
 
@@ -1224,8 +1228,8 @@ fn Prepare_Manual_Root(Root:&Path) {
 	);
 
 	Copy_Directory(
-		&Repo.join("Element/Maintain/Configuration/Source/Manual/Text"),
-		&Root.join("Element/Maintain/Configuration/Source/Manual/Text"),
+		&Repo.join("Element/Maintain/Manual/Source/Text"),
+		&Root.join("Element/Maintain/Manual/Source/Text"),
 	);
 
 	Copy_File(
@@ -1254,7 +1258,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("manual");
+	let Temp = Scratch_Temp("manual");
 
 	let Root = &Temp.Root;
 
@@ -1287,7 +1291,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	let (Identity, Marker) =
 		Marker_For::Fn(Root, "maintain-manual", "render").expect("manual marker");
 
-	assert_eq!(Marker.Generator, LibraryMaintain::Manual::Run::Generator);
+	assert_eq!(Marker.Generator, ::Manual::Run::Generator);
 
 	assert_eq!(Marker.Outputs.len(), 1);
 
@@ -1471,7 +1475,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	// Check and DryRun always render fresh and never consult or write the
 	// cache; a fresh root stays without outputs and without a marker.
-	let Fresh = Temp("manual-check");
+	let Fresh = Scratch_Temp("manual-check");
 
 	let _Fresh_Environment = Environment::Cache::Fn(&Fresh.Root, true);
 
@@ -1525,7 +1529,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	// Cache disabled: the writing run writes the manual, reports
 	// Uncached/Cache_Disabled and records no marker.
-	let Disabled = Temp("manual-disabled");
+	let Disabled = Scratch_Temp("manual-disabled");
 
 	let _Disabled_Environment =
 		Environment::Cache::Fn(&Disabled.Root, false);
@@ -1574,7 +1578,7 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("manual-incremental");
+	let Temp = Scratch_Temp("manual-incremental");
 
 	let Root = &Temp.Root;
 
@@ -1714,7 +1718,7 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 	assert_eq!(Modified(&Page_Changed), Changed_After_Input);
 
 	let Template = Root.join(
-		"Element/Maintain/Configuration/Source/Manual/Text/Profiles/debug-mountain.md.template",
+		"Element/Maintain/Manual/Source/Text/Profiles/debug-mountain.md.template",
 	);
 
 	let Template_Text =
@@ -1749,7 +1753,7 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 
 	assert_eq!(Modified(&Page_Changed), Changed_After_Input);
 
-	let Fresh = Temp("manual-incremental-fresh");
+	let Fresh = Scratch_Temp("manual-incremental-fresh");
 
 	let _Fresh_Environment = Environment::Cache::Fn(&Fresh.Root, true);
 
@@ -1762,7 +1766,7 @@ fn ManualRunIsIncrementalPerPageAndEquivalent() {
 
 		&Fresh
 			.Root
-			.join("Element/Maintain/Configuration/Source/Manual/Text/Profiles/debug-mountain.md.template"),
+			.join("Element/Maintain/Manual/Source/Text/Profiles/debug-mountain.md.template"),
 	);
 
 	assert_eq!(
@@ -1791,7 +1795,7 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("template-profiles");
+	let Temp = Scratch_Temp("template-profiles");
 
 	let Root = &Temp.Root;
 
@@ -1897,7 +1901,7 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 
 	assert_eq!(Modified(&Debug_Path), Debug_Modified_After);
 
-	let Fresh = Temp("template-profiles-fresh");
+	let Fresh = Scratch_Temp("template-profiles-fresh");
 
 	let _Fresh_Environment = Environment::Cache::Fn(&Fresh.Root, true);
 
@@ -1924,7 +1928,7 @@ fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
 
 	assert_eq!(Left, Right, "incremental profiles equal cold profiles");
 
-	let Disabled = Temp("template-profiles-disabled");
+	let Disabled = Scratch_Temp("template-profiles-disabled");
 
 	let _Disabled_Environment =
 		Environment::Cache::Fn(&Disabled.Root, false);
@@ -1949,7 +1953,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("template-projections");
+	let Temp = Scratch_Temp("template-projections");
 
 	let Root = &Temp.Root;
 
@@ -1960,7 +1964,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	let NPMrc = Root.join(".npmrc");
 
 	assert_eq!(
-		LibraryMaintain::Template::NPMrc::Write::Fn(Root, false)
+		::TemplateCore::NPMrc::Write::Fn(Root, false)
 			.expect("cold npmrc"),
 		true
 	);
@@ -1970,7 +1974,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	let NPMrc_Modified = Modified(&NPMrc);
 
 	assert_eq!(
-		LibraryMaintain::Template::NPMrc::Write::Fn(Root, false)
+		::TemplateCore::NPMrc::Write::Fn(Root, false)
 			.expect("warm npmrc"),
 		false
 	);
@@ -1980,7 +1984,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	std::fs::remove_file(&NPMrc).expect("remove npmrc");
 
 	assert_eq!(
-		LibraryMaintain::Template::NPMrc::Write::Fn(Root, false)
+		::TemplateCore::NPMrc::Write::Fn(Root, false)
 			.expect("restored npmrc"),
 		true
 	);
@@ -1993,7 +1997,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	let Cargo_Config = Root.join(".cargo/config.toml");
 
 	assert_eq!(
-		LibraryMaintain::Template::CargoConfig::Project::Write::Fn(Root, false)
+		::TemplateCore::CargoConfig::Project::Write::Fn(Root, false)
 			.expect("cold cargo config"),
 		true
 	);
@@ -2001,7 +2005,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	let Cargo_Bytes = std::fs::read(&Cargo_Config).expect("cargo config bytes");
 
 	assert_eq!(
-		LibraryMaintain::Template::CargoConfig::Project::Write::Fn(Root, false)
+		::TemplateCore::CargoConfig::Project::Write::Fn(Root, false)
 			.expect("warm cargo config"),
 		false
 	);
@@ -2009,7 +2013,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	std::fs::remove_file(&Cargo_Config).expect("remove cargo config");
 
 	assert_eq!(
-		LibraryMaintain::Template::CargoConfig::Project::Write::Fn(Root, false)
+		::TemplateCore::CargoConfig::Project::Write::Fn(Root, false)
 			.expect("restored cargo config"),
 		true
 	);
@@ -2024,7 +2028,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	std::fs::write(&Tsconfig, "stale\n").expect("stale tsconfig");
 
 	assert_eq!(
-		LibraryMaintain::Template::TsconfigCheck::Write::Fn(Root, false)
+		::TemplateCore::TsconfigCheck::Write::Fn(Root, false)
 			.expect("cold tsconfig"),
 		true
 	);
@@ -2032,7 +2036,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	let Tsconfig_Bytes = std::fs::read(&Tsconfig).expect("tsconfig bytes");
 
 	assert_eq!(
-		LibraryMaintain::Template::TsconfigCheck::Write::Fn(Root, false)
+		::TemplateCore::TsconfigCheck::Write::Fn(Root, false)
 			.expect("warm tsconfig"),
 		false
 	);
@@ -2040,7 +2044,7 @@ fn TemplateProjectionsCacheColdWarmAndRepair() {
 	std::fs::write(&Tsconfig, "stale\n").expect("tampered tsconfig");
 
 	assert_eq!(
-		LibraryMaintain::Template::TsconfigCheck::Write::Fn(Root, false)
+		::TemplateCore::TsconfigCheck::Write::Fn(Root, false)
 			.expect("repaired tsconfig"),
 		true
 	);
@@ -2057,7 +2061,7 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("derivation-catalog");
+	let Temp = Scratch_Temp("derivation-catalog");
 
 	let Root = &Temp.Root;
 
@@ -2199,7 +2203,7 @@ fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
 
 	// Cache disabled: Emit_One and Check_One still derive, report
 	// Uncached/Cache_Disabled and record no marker.
-	let Disabled = Temp("derivation-catalog-disabled");
+	let Disabled = Scratch_Temp("derivation-catalog-disabled");
 
 	let _Disabled_Environment =
 		Environment::Cache::Fn(&Disabled.Root, false);
@@ -2259,7 +2263,7 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("provenance");
+	let Temp = Scratch_Temp("provenance");
 
 	let Root = &Temp.Root;
 
@@ -2448,7 +2452,7 @@ fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
 
 	// Cache disabled: the body still runs, reports Uncached/Cache_Disabled
 	// and records no marker.
-	let Disabled = Temp("provenance-disabled");
+	let Disabled = Scratch_Temp("provenance-disabled");
 
 	let _Disabled_Environment =
 		Environment::Cache::Fn(&Disabled.Root, false);
@@ -2478,7 +2482,7 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("gate");
+	let Temp = Scratch_Temp("gate");
 
 	let Root = &Temp.Root;
 
@@ -2664,7 +2668,7 @@ fn GateStageCachesColdWarmAndExplainsChanges() {
 
 	// Disabled cache: the body runs, reports Uncached/Cache_Disabled and
 	// writes no marker.
-	let Disabled = Temp("gate-disabled");
+	let Disabled = Scratch_Temp("gate-disabled");
 
 	let _Disabled_Environment =
 		Environment::Cache::Fn(&Disabled.Root, false);
@@ -2700,7 +2704,7 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("codegen-per-file");
+	let Temp = Scratch_Temp("codegen-per-file");
 
 	let Root = &Temp.Root;
 
@@ -2711,7 +2715,7 @@ fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
-		"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+		"Element/Maintain/RunWatcher/Source/Skip.rs",
 		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 	];
 
@@ -2838,7 +2842,7 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("codegen-stale");
+	let Temp = Scratch_Temp("codegen-stale");
 
 	let Root = &Temp.Root;
 
@@ -2849,7 +2853,7 @@ fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
 
 	let Outputs = [
 		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
-		"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+		"Element/Maintain/RunWatcher/Source/Skip.rs",
 		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 	];
 
@@ -3011,7 +3015,7 @@ fn CodegenEndpointPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("codegen-endpoint");
+	let Temp = Scratch_Temp("codegen-endpoint");
 
 	let Root = &Temp.Root;
 
@@ -3146,7 +3150,7 @@ fn CodegenDiagnosticRegistryPerFileVerbatimBatchCachesColdWarmChangedAndRestored
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("codegen-diagnostic-registry");
+	let Temp = Scratch_Temp("codegen-diagnostic-registry");
 
 	let Root = &Temp.Root;
 
@@ -3276,7 +3280,7 @@ fn CodegenPathLayoutSingleOutputCachesColdWarmTamperAndDeleted() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("codegen-path-layout");
+	let Temp = Scratch_Temp("codegen-path-layout");
 
 	let Root = &Temp.Root;
 
@@ -3379,7 +3383,7 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("codegen-environment-descriptor");
+	let Temp = Scratch_Temp("codegen-environment-descriptor");
 
 	let Root = &Temp.Root;
 
@@ -3487,7 +3491,7 @@ fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("codegen-terminal-registry");
+	let Temp = Scratch_Temp("codegen-terminal-registry");
 
 	let Root = &Temp.Root;
 
@@ -3617,7 +3621,7 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 
 	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp("codegen-environment-registry");
+	let Temp = Scratch_Temp("codegen-environment-registry");
 
 	let Root = &Temp.Root;
 
@@ -3765,6 +3769,240 @@ fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
 	assert_eq!(std::fs::read(&Reader_At).expect("restored reader"), Original_Reader);
 
 	assert!(Root.join(Directory).is_dir());
+}
+
+#[test]
+fn CodegenTierSingleOutputCachesColdWarmTamperAndDeleted() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Scratch_Temp("codegen-tier");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	let Operation = LibraryMaintain::Codegen::Engine::Verb::Enum::Tier;
+
+	let Relative = "Element/Wind/Source/Utility/Tier.ts";
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("cold tier run"),
+		true
+	);
+
+	let Cold = Capture::Last::Fn("Codegen.Tier");
+
+	Assert_Stage(&Cold, Cache_Status::Miss, Why_Rebuilt::Cold, true);
+
+	let At = Root.join(Relative);
+
+	let Original = std::fs::read(&At).expect("tier output written");
+
+	let Before = Modified(&At);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("warm tier run"),
+		false
+	);
+
+	let Warm = Capture::Last::Fn("Codegen.Tier");
+
+	Assert_Stage(&Warm, Cache_Status::Hit, Why_Rebuilt::Current, false);
+
+	assert_eq!(Modified(&At), Before, "warm run rewrote the tier output");
+
+	std::fs::write(&At, b"// tampered tier\n").expect("tamper");
+
+	let (_, Marker) = Marker_For::Fn(Root, "maintain-codegen", "Tier")
+		.expect("tier marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Relative)
+		.expect("tier output row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("tampered tier run"),
+		true
+	);
+
+	let Changed = Capture::Last::Fn("Codegen.Tier");
+
+	Assert_Stage(&Changed, Cache_Status::Miss, Why_Rebuilt::Output_Changed, true);
+
+	assert_eq!(std::fs::read(&At).expect("restored"), Original);
+
+	std::fs::remove_file(&At).expect("delete tier");
+
+	let (_, Marker) = Marker_For::Fn(Root, "maintain-codegen", "Tier")
+		.expect("updated tier marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Relative)
+		.expect("deleted tier output row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("deleted tier run"),
+		true
+	);
+
+	let Restored = Capture::Last::Fn("Codegen.Tier");
+
+	Assert_Stage(&Restored, Cache_Status::Miss, Why_Rebuilt::Output_Missing, true);
+
+	assert_eq!(std::fs::read(&At).expect("restored"), Original);
+}
+
+#[test]
+fn CodegenURISchemeRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Scratch_Temp("codegen-uri-scheme-registry");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	let Operation =
+		LibraryMaintain::Codegen::Engine::Verb::Enum::URISchemeRegistry;
+
+	let Outputs = [
+		"Element/Common/Configuration/Source/Generated/URISchemeRegistry.rs",
+		"Element/Common/TypeScript/Generated/URISchemeRegistry.ts",
+		"Element/Common/TypeScript/Generated/URISchemeRegistry/Constants.ts",
+	];
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("cold uri-scheme-registry run"),
+		true
+	);
+
+	let Cold = Capture::Last::Fn("Codegen.URISchemeRegistry");
+
+	Assert_Stage(&Cold, Cache_Status::Miss, Why_Rebuilt::Cold, true);
+
+	let Original:Vec<(PathBuf, Vec<u8>, std::time::SystemTime)> = Outputs
+		.iter()
+		.map(|Relative| {
+			let At = Root.join(Relative);
+
+			let Bytes =
+				std::fs::read(&At).expect("uri-scheme-registry output written");
+
+			let Modified_At = Modified(&At);
+
+			(At, Bytes, Modified_At)
+		})
+		.collect();
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("warm uri-scheme-registry run"),
+		false
+	);
+
+	let Warm = Capture::Last::Fn("Codegen.URISchemeRegistry");
+
+	Assert_Stage(&Warm, Cache_Status::Hit, Why_Rebuilt::Current, false);
+
+	std::fs::write(&Original[1].0, b"// tampered uri scheme registry\n")
+		.expect("tamper");
+
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "URISchemeRegistry")
+			.expect("uri-scheme-registry marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Outputs[1])
+		.expect("uri-scheme-registry output row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("changed uri-scheme-registry run"),
+		true
+	);
+
+	let Changed = Capture::Last::Fn("Codegen.URISchemeRegistry");
+
+	Assert_Stage(&Changed, Cache_Status::Miss, Why_Rebuilt::Output_Changed, true);
+
+	assert_eq!(std::fs::read(&Original[1].0).expect("restored"), Original[1].1);
+
+	for Index in [0usize, 2usize] {
+		assert_eq!(
+			Modified(&Original[Index].0),
+			Original[Index].2,
+			"unchanged uri-scheme-registry sibling rewrote"
+		);
+	}
+
+	let Before_Delete = [Modified(&Original[0].0), Modified(&Original[1].0)];
+
+	std::fs::remove_file(&Original[2].0).expect("delete uri scheme registry");
+
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "URISchemeRegistry")
+			.expect("updated uri-scheme-registry marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Outputs[2])
+		.expect("deleted uri-scheme-registry row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("deleted uri-scheme-registry run"),
+		true
+	);
+
+	let Restored = Capture::Last::Fn("Codegen.URISchemeRegistry");
+
+	Assert_Stage(&Restored, Cache_Status::Miss, Why_Rebuilt::Output_Missing, true);
+
+	assert_eq!(std::fs::read(&Original[2].0).expect("restored"), Original[2].1);
+
+	assert_eq!(Modified(&Original[0].0), Before_Delete[0], "sibling rewrote");
+
+	assert_eq!(Modified(&Original[1].0), Before_Delete[1], "sibling rewrote");
 }
 
 use TestSupport::Stage::{

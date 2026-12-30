@@ -1,4 +1,4 @@
-//! # Derive::DTO::Contract: the DTO manifest path constants
+//! # DeriveDTO::DTO::Contract: the DTO manifest path constants
 //!
 //! ## Contract
 //!

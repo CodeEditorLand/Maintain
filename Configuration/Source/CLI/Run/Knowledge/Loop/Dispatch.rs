@@ -22,7 +22,7 @@ pub fn Fn(Cap:u32, Store:Option<String>) -> Type<()> {
 	});
 
 	let Outcome =
-		crate::Knowledge::Dispatch::Fn::Fn(std::path::Path::new(&Store), Cap)
+		::KnowledgeCore::Dispatch::Fn::Fn(std::path::Path::new(&Store), Cap)
 			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	println!(

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `HeaderReadsTheSourceFile`,
-//!   `HeaderRefusesAnEmptySource`, `HeaderWritesOnce`.
+//!   `HeaderRefusesAnEmptySource`, `HeaderRefusesAnUnreadableSource`,
+//!   `HeaderWritesOnce`.
 //!
 //! ## Limits
 //!
@@ -14,6 +15,9 @@ pub mod HeaderReadsTheSourceFile;
 
 #[path = "Header/HeaderRefusesAnEmptySource.rs"]
 pub mod HeaderRefusesAnEmptySource;
+
+#[path = "Header/HeaderRefusesAnUnreadableSource.rs"]
+pub mod HeaderRefusesAnUnreadableSource;
 
 #[path = "Header/HeaderWritesOnce.rs"]
 pub mod HeaderWritesOnce;

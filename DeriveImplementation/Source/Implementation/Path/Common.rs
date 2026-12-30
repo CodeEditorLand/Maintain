@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Common: the Common source paths
+//! # DeriveImplementation::Implementation::Path::Common: the Common source paths
 //!
 //! ## Contract
 //!

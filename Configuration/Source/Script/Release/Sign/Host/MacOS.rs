@@ -9,7 +9,7 @@ pub(crate) fn Fn(
 
 	Level:&str,
 
-	Binary:Option<&crate::Configuration::Binary::Struct>,
+	Binary:Option<&::ConfigurationCore::Binary::Struct>,
 
 	DryRun:bool,
 ) -> Type<()> {
@@ -50,9 +50,9 @@ pub(crate) fn Fn(
 		))
 	));
 
-	match plist::from_bytes::<plist::Value>(
-		&fs::read(&Entitlements).map_err(Enum::IO)?,
-	) {
+	let Entitlements_File = fs::File::open(&Entitlements).map_err(Enum::IO)?;
+
+	match plist::from_reader::<_, plist::Value>(Entitlements_File) {
 		Ok(_) => {},
 
 		Err(Cause) => {

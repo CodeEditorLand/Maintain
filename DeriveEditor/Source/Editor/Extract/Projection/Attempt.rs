@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Projection::Attempt: Lower one member's parameters and body, or name why not.
+//! # DeriveEditor::Editor::Extract::Projection::Attempt: Lower one member's parameters and body, or name why not.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
 //!   the shared contract.
 
 /// Lower one member's parameters and body, or name why not.

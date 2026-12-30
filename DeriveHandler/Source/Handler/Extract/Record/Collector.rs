@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Record::Collector: The one selection pass over the parsed file.
+//! # DeriveHandler::Handler::Extract::Record::Collector: The one selection pass over the parsed file.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Record`; the parent module owns the
+//! - One leaf of `DeriveHandler::Handler::Extract::Record`; the parent module owns the
 //!   shared contract.
 
 /// The one selection pass over the parsed file.

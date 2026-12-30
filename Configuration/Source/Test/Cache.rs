@@ -16,9 +16,12 @@
 //!   whose test file no longer exists are pruned in the same collection pass as
 //!   corrupt/invalid markers, missing/corrupt report objects, `Keep` exclusions
 //!   and the bounded oldest-first entry cap. `Prune_Except(Root, Excluded, ..)`
-//!   adds the generic `Excluded` namespace filter (Watch excludes
-//!   `Gate_Owned_Namespaces` so Gate slots are pruned once by
-//!   `Gate::Incremental`). The generic owner emits the
+//!   adds the generic `Excluded` namespace filter and stays
+//!   scenario/certificate-agnostic; Watch/Pipeline/CLI Gate generic maintenance
+//!   calls `Prune_Maintenance_Except` with
+//!   `Generic_Prune_Excluded_Namespaces` (Gate-owned + Validate-owned) so Gate
+//!   slots are pruned once by `Gate::Incremental::Prune_Owned` and Validate
+//!   slots once by `Validate::Prune_Ledger`. The generic owner emits the
 //!   `Maintain.Verify.CachePrune` stage record and the
 //!   `Land.VerificationCachePrune/1` report.
 //! - `Invalidate_Stage` / `Invalidate_Cross_Owner` / `Cross_Owner_Changed`:
@@ -26,21 +29,31 @@
 //!   WorkspaceTopology, Template, Configuration, Validate Registry, Cargo
 //!   manifest and `.config/land` changes invalidate every verification
 //!   outcome, unrelated paths return zero.
-//! - `Prune_Maintenance(Root, Max_Entries)` / `Prune_Maintenance_Except(Root,
-//!   Excluded, Max_Entries)`: prune `maintain-test` (or every verification
-//!   namespace except `Excluded` for Watch/Pipeline cycles) with the removed
-//!   test-suite path predicate, the manifest-based removed scenario predicate
-//!   (`Scenario::Cache::Active_Names` / `Removed`: built-in identifiers plus
-//!   repository scenario TOML definitions) and the manifest-based removed
+//! - `Prune_Maintenance(Root, Max_Entries)` prunes `maintain-test` only with
+//!   the removed test-suite path predicate and the manifest-based removed
+//!   scenario predicate (`Scenario::Cache::Active_Names` / `Removed`: built-in
+//!   identifiers plus repository scenario TOML definitions).
+//!   `Prune_Maintenance_Except(Root, Excluded, Max_Entries)` prunes every
+//!   verification namespace except `Excluded` (Watch/Pipeline/CLI Gate pass
+//!   `Generic_Prune_Excluded_Namespaces`) and adds the manifest-based removed
 //!   certificate predicate (`Validate::Certificate::Active_Paths` / `Removed`),
-//!   so retired `scenario:<ID>` and certificate rows are evicted while active
-//!   rows and test-suite slots stay. `Prune` / `Prune_Except` remain
-//!   scenario/certificate-agnostic so an ad-hoc CLI `--Scenario <file>` run
-//!   keeps its freshly recorded cache row.
+//!   the manifest-based removed provenance-shard predicate
+//!   (`Provenance::Shard::Active_Names` / `Removed`; empty active manifest is
+//!   treated as unknown) and the retired Pipeline stage-checkpoint predicate
+//!   (`Build::Pipeline::Retired_Checkpoint_Row`), so retired `scenario:<ID>`,
+//!   certificate, `maintain-provenance-shard` and `maintain-regenerate` stage
+//!   rows are evicted while active rows and test-suite slots stay. `Prune` /
+//!   `Prune_Except` remain scenario/certificate-agnostic so an ad-hoc CLI
+//!   `--Scenario <file>` run keeps its freshly recorded cache row.
 //! - `Maintain(Root, Plan, DryRun)`: the one call made by `Test::Impact::Run`
-//!   and `Test::Shard::Run` before execution: a non-dry plan invalidates on
-//!   cross-owner changes and prunes stale/corrupt/excess/removed-scenario
-//!   entries (no-op `DryRun`, Full/Release plan or deferred scope).
+//!   and `Test::Shard::Run` before execution: a non-dry selected plan
+//!   invalidates on cross-owner changes and prunes stale/corrupt/excess,
+//!   removed test-suite and removed-scenario entries in `maintain-test`
+//!   (`Prune_Maintenance`; certificate/shard/regenerate predicates apply in
+//!   `Prune_Maintenance_Except` for the other namespaces); `DryRun`,
+//!   Full/Release plans (`Mode::Full`), unchanged plans (`Mode::Unchanged`:
+//!   empty `Changed`, no suites) and deferred-maintenance scopes (Watch owns
+//!   the cycle pass) are no-ops.
 //! - `MUST NOT` prune valid unselected suites (`Keep: None`), prune Full/
 //!   Release semantics or record a failed outcome; corrupt entries are healed
 //!   by eviction and the next run re-records a verified pass.
@@ -156,10 +169,12 @@ pub fn Prune_Maintenance(
 }
 
 /// Prune every verification namespace except `Excluded` with the removed
-/// test-suite and manifest-removed-scenario dead-row predicate; used by
-/// Watch/Pipeline cycles with `Gate_Owned_Namespaces` so Gate-owned namespaces
-/// stay with `Gate::Incremental`'s targeted prune and one maintenance pass
-/// covers all other verification namespaces.
+/// test-suite, manifest-removed-scenario/certificate, retired Pipeline
+/// stage-checkpoint and retired provenance-shard dead-row predicates; used by
+/// Watch/Pipeline cycles with `Generic_Prune_Excluded_Namespaces` so Gate-owned
+/// namespaces stay with `Gate::Incremental::Prune_Owned` and Validate-owned
+/// namespaces with `Validate::Prune_Ledger`, and one maintenance pass covers
+/// every other verification namespace.
 pub fn Prune_Maintenance_Except(
 	Root:&std::path::Path,
 
@@ -171,6 +186,8 @@ pub fn Prune_Maintenance_Except(
 
 	let Active_Certificates = crate::Validate::Certificate::Active_Paths();
 
+	let Active_Shards = crate::Provenance::Shard::Active_Names();
+
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
 		Removed_Suite_Path(Root, &Entry.Name)
 			|| ::Scenario::Cache::Removed(&Entry.Name, &Active)
@@ -179,6 +196,12 @@ pub fn Prune_Maintenance_Except(
 					&Entry.Name,
 					&Active_Certificates,
 				))
+			|| (Entry.Namespace == "maintain-provenance-shard"
+				&& crate::Provenance::Shard::Removed(
+					&Entry.Name,
+					&Active_Shards,
+				))
+			|| crate::Build::Pipeline::Retired_Checkpoint_Row(Entry)
 	};
 
 	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
@@ -257,9 +280,16 @@ pub fn Maintenance_Deferred() -> bool {
 }
 
 /// The one maintenance pass called before test execution: invalidate on
-/// cross-owner changes and prune stale/corrupt/excess entries; dry runs,
-/// Full/Release plans (`Mode::Full`) and deferred-maintenance scopes (Watch
-/// owns the cycle's single pre-run invalidation and post-run prune) skip it.
+/// cross-owner changes and prune stale/corrupt/excess entries. A
+/// deferred-maintenance scope (Watch owns the cycle's single pre-run
+/// invalidation, post-run prune and prune snapshot) returns default without
+/// touching `Last_Prune`. Every other call clears any prior process-local
+/// `Last_Prune` snapshot first (pending invalidation counts stay intact), so a
+/// no-op never leaves a previous cycle's report visible; dry runs,
+/// Full/Release plans (`Mode::Full`), unchanged plans (`Mode::Unchanged`: no
+/// changed files and no selected suites) and active Full/Release bypass scopes
+/// are no-ops; a selected non-dry non-bypass plan repopulates the snapshot
+/// through `Prune_Maintenance`.
 pub fn Maintain(
 	Root:&std::path::Path,
 
@@ -267,9 +297,21 @@ pub fn Maintain(
 
 	DryRun:bool,
 ) -> Prune_Report {
-	if Maintenance_Deferred()
-		|| DryRun
-		|| Plan.Mode == crate::Test::Impact::Mode::Full
+	if Maintenance_Deferred() {
+		return Prune_Report::default();
+	}
+
+	crate::Validate::Incremental::Clear_Last_Prune();
+
+	if crate::Validate::Incremental::Bypass_Active() {
+		return Prune_Report::default();
+	}
+
+	if DryRun
+		|| matches!(
+			Plan.Mode,
+			crate::Test::Impact::Mode::Full | crate::Test::Impact::Mode::Unchanged
+		)
 	{
 		return Prune_Report::default();
 	}

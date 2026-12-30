@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Contract::Scope: The names one body may refer to, and the type of each.
+//! # DeriveEditor::Editor::Lower::Contract::Scope: The names one body may refer to, and the type of each.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract`; the parent module owns the
 //!   shared contract.
 
 /// The names one body may refer to, and the type of each.

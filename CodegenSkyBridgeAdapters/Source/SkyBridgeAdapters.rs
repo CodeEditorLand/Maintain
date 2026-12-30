@@ -177,18 +177,19 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			))
 		})?;
 
-	let PolicyText = std::fs::read_to_string(LandRoot.join(Constants::Policy))
+	let Handle = std::fs::File::open(LandRoot.join(Constants::Policy))
 		.map_err(|Why| {
 			Enum::Manifest(format!(
 				"sky bridge adapters: policy not read: {Why}"
 			))
 		})?;
 
-	let Policy:Value = serde_json::from_str(&PolicyText).map_err(|Why| {
-		Enum::Manifest(format!(
-			"sky bridge adapters: policy invalid JSON: {Why}"
-		))
-	})?;
+	let Policy:Value =
+		serde_json::from_reader(std::io::BufReader::new(Handle)).map_err(|Why| {
+			Enum::Manifest(format!(
+				"sky bridge adapters: policy invalid JSON: {Why}"
+			))
+		})?;
 
 	let ProtocolRows = Read_Protocol_Rows(&Store_Path)
 		.map_err(|Why| Enum::Manifest(format!("sky bridge adapters: {Why}")))?;
@@ -390,20 +391,6 @@ fn Row_Flag(Row:&Store::Derived::Row::Type, Name:&str) -> Option<bool> {
 	})
 }
 
-fn Render_Guard(Guard:&Option<(String, String)>, Field_Indent:&str) -> String {
-	match Guard {
-		Some((Condition, YieldTo)) => {
-			format!(
-				"{{\n{Field_Indent}\t\"Condition\": {},\n{Field_Indent}\t\"YieldTo\": {}\n{Field_Indent}}}",
-				Quote(Condition),
-				Quote(YieldTo),
-			)
-		},
-
-		None => "null".to_string(),
-	}
-}
-
 fn Provider_Minted(Row:&Protocol_Row) -> bool {
 	Row.Provider_Minted_By.as_deref() == Some("Stock")
 		&& Row.Origin.as_deref() == Some("ExtHost")
@@ -519,31 +506,6 @@ fn Methods_For_Shape(
 	}
 
 	Rows
-}
-
-fn Render_Parameters(Parameters:&[Parameter_Row], Indent:&str) -> String {
-	if Parameters.is_empty() {
-		return "[]".to_string();
-	}
-
-	let Lines:Vec<String> = Parameters
-		.iter()
-		.map(|Parameter| {
-			format!(
-				"{Indent}\t{{ \"Name\": {}, \"Type\": {}, \"Optional\": {}, \"Rest\": {} }}",
-
-				Quote(&Parameter.Name),
-
-				Quote(&Parameter.Type),
-
-				Parameter.Optional,
-
-				Parameter.Rest,
-			)
-		})
-		.collect();
-
-	format!("[\n{}\n{Indent}]", Lines.join(",\n"))
 }
 
 fn Uniform_Owner(Rows:&[Method_Row]) -> Option<String> {
@@ -876,7 +838,13 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 			.cloned()
 			.unwrap_or_default();
 
-		let mut Provider_Lines = Vec::new();
+		let mut Pool:Vec<String> = vec![String::new()];
+
+		let mut Pool_Index:BBTreeMap<String, usize> = BBTreeMap::new();
+
+		Pool_Index.insert(String::new(), 0);
+
+		let mut Row_Values:Vec<String> = Vec::new();
 
 		let mut Keys = Vec::new();
 
@@ -906,31 +874,60 @@ export const Sky{Family}NativeExtensionHostOwns = (): boolean => Sky{Family}Stoc
 
 			Keys.push(Quote(&Registry_Key));
 
-			Provider_Lines.push(format!(
-				"\t{{\n\
-\t\t\"RegistryKey\": {},\n\
-\t\t\"Provide\": {},\n\
-\t\t\"UpstreamRegister\": {},\n\
-\t\t\"Wire\": {},\n\
-\t\t\"Owner\": {},\n\
-\t\t\"RawRelay\": {},\n\
-\t\t\"MountainForward\": {},\n\
-\t\t\"Guard\": {},\n\
-\t\t\"Origin\": {},\n\
-\t\t\"Parameters\": {}\n\
-\t}}",
-				Quote(&Registry_Key),
-				Quote(&Provide),
-				Quote(&Upstream),
-				Quote(&Row.Wire),
-				Quote(&Row.Owner),
-				Row.RawRelay,
-				Row.MountainForward,
-				Render_Guard(&Row.Guard, "\t\t"),
-				Quote(&Row.Origin),
-				Render_Parameters(&Row.Parameters, "\t\t"),
+			let Registry_Key_Index =
+				Intern(&mut Pool, &mut Pool_Index, &Registry_Key);
+
+			let Provide_Index = Intern(&mut Pool, &mut Pool_Index, &Provide);
+
+			let Upstream_Index = Intern(&mut Pool, &mut Pool_Index, &Upstream);
+
+			let Wire_Index = Intern(&mut Pool, &mut Pool_Index, &Row.Wire);
+
+			let Owner_Index = Intern(&mut Pool, &mut Pool_Index, &Row.Owner);
+
+			let Guard = match &Row.Guard {
+				Some((Condition, YieldTo)) => format!(
+					"[{}, {}]",
+					Intern(&mut Pool, &mut Pool_Index, Condition),
+					Intern(&mut Pool, &mut Pool_Index, YieldTo),
+				),
+
+				None => "null".to_string(),
+			};
+
+			let Origin_Index = Intern(&mut Pool, &mut Pool_Index, &Row.Origin);
+
+			let Parameters:Vec<String> = Row
+				.Parameters
+				.iter()
+				.map(|Parameter| {
+					format!(
+						"[{}, {}, {}, {}]",
+						Intern(&mut Pool, &mut Pool_Index, &Parameter.Name),
+						Intern(&mut Pool, &mut Pool_Index, &Parameter.Type),
+						u8::from(Parameter.Optional),
+						u8::from(Parameter.Rest),
+					)
+				})
+				.collect();
+
+			Row_Values.push(format!(
+				"\t[{}, {}, {}, {}, {}, {}, {}, {}, {}, [{}]],",
+				Registry_Key_Index,
+				Provide_Index,
+				Upstream_Index,
+				Wire_Index,
+				Owner_Index,
+				u8::from(Row.RawRelay),
+				u8::from(Row.MountainForward),
+				Guard,
+				Origin_Index,
+				Parameters.join(", "),
 			));
 		}
+
+		let Pool_Lines:Vec<String> =
+			Pool.iter().map(|Each| format!("\t{},", Quote(Each))).collect();
 
 		let _ = write!(
 			Out,
@@ -947,9 +944,43 @@ export interface SkyLanguageFeatureProviderRow {{\n\
 \treadonly Origin: SkyBridgeOrigin;\n\
 \treadonly Parameters: readonly SkyBridgeParameter[];\n\
 }}\n\n\
-export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProviderRow[] = [\n{}\n];\n\n",
+const SkyLanguageFeatureStrings: readonly string[] = [\n{}\n];\n\n\
+type SkyLanguageFeatureProviderRowValues = readonly [\n\
+\tRegistryKey: number,\n\
+\tProvide: number,\n\
+\tUpstreamRegister: number,\n\
+\tWire: number,\n\
+\tOwner: number,\n\
+\tRawRelay: 0 | 1,\n\
+\tMountainForward: 0 | 1,\n\
+\tGuard: readonly [Condition: number, YieldTo: number] | null,\n\
+\tOrigin: number,\n\
+\tParameters: readonly (readonly [Name: number, Type: number, Optional: 0 | 1, Rest: 0 | 1])[],\n\
+];\n\n\
+const SkyLanguageFeatureProviderRowValues: readonly SkyLanguageFeatureProviderRowValues[] = [\n{}\n];\n\n\
+const DecodeSkyLanguageFeatureProviderRow = (Values: SkyLanguageFeatureProviderRowValues): SkyLanguageFeatureProviderRow => {{\n\
+\tconst [RegistryKey, Provide, UpstreamRegister, Wire, Owner, RawRelay, MountainForward, Guard, Origin, Parameters] = Values;\n\
+\n\
+\treturn {{\n\
+\t\tRegistryKey: SkyLanguageFeatureStrings[RegistryKey]! as SkyLanguageFeatureRegistryKey,\n\
+\t\tProvide: SkyLanguageFeatureStrings[Provide]!,\n\
+\t\tUpstreamRegister: SkyLanguageFeatureStrings[UpstreamRegister]!,\n\
+\t\tWire: SkyLanguageFeatureStrings[Wire]!,\n\
+\t\tOwner: SkyLanguageFeatureStrings[Owner]! as SkyBridgeOwner,\n\
+\t\tRawRelay: RawRelay === 1,\n\
+\t\tMountainForward: MountainForward === 1,\n\
+\t\tGuard: Guard === null ? null : {{\n\
+\t\t\tCondition: SkyLanguageFeatureStrings[Guard[0]]! as NonNullable<SkyLanguageFeatureProviderRow[\"Guard\"]>[\"Condition\"],\n\
+\t\t\tYieldTo: SkyLanguageFeatureStrings[Guard[1]]! as NonNullable<SkyLanguageFeatureProviderRow[\"Guard\"]>[\"YieldTo\"],\n\
+\t\t}},\n\
+\t\tOrigin: SkyLanguageFeatureStrings[Origin]! as SkyBridgeOrigin,\n\
+\t\tParameters: Parameters.map(([Name, Type, Optional, Rest]) => ({{ Name: SkyLanguageFeatureStrings[Name]!, Type: SkyLanguageFeatureStrings[Type]!, Optional: Optional === 1, Rest: Rest === 1 }})),\n\
+\t}};\n\
+}};\n\n\
+export const SkyLanguageFeatureProviderRows: readonly SkyLanguageFeatureProviderRow[] = SkyLanguageFeatureProviderRowValues.map(DecodeSkyLanguageFeatureProviderRow);\n\n",
 			Keys.join(" | "),
-			Provider_Lines.join(",\n"),
+			Pool_Lines.join("\n"),
+			Row_Values.join("\n"),
 		);
 	}
 

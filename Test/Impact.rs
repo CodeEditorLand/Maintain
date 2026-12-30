@@ -863,8 +863,6 @@ fn impact_stage_selection_and_reasons_use_pipeline_stage_owner() {
 
 	let Query = Impact::Query_Request(&Root, &Request).expect("generator impact");
 
-	let Stage = LibraryMaintain::Build::Pipeline::Stage;
-
 	for ID in &Query.Stages {
 		let Node = Stage::From_ID(ID).expect("impact stage must resolve to Stage");
 
@@ -891,5 +889,130 @@ fn impact_stage_selection_and_reasons_use_pipeline_stage_owner() {
 		.any(|Each| Each.contains("producer")));
 }
 
-use TestSupport::{Environment, Scratch, Serial};
+#[test]
+fn impact_closure_json_matches_report_selection_projections() {
+	let Root = Root();
 
+	let Request = Select::Request {
+		Affected:vec![String::from(
+			"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+		)],
+
+		..Default::default()
+	};
+
+	let Query = Impact::Query_Request(&Root, &Request).expect("impact query");
+
+	let Closure = Query.Closure();
+
+	let JSON = Closure.To_JSON();
+
+	assert_eq!(JSON, Closure.To_JSON());
+
+	assert_eq!(JSON, Query.Closure_JSON());
+
+	assert_eq!(
+		JSON,
+		Impact::Closure_JSON(&Root, &Request).expect("closure json")
+	);
+
+	assert_eq!(
+		JSON,
+		Impact::Closure_From_Plan(&Root, &Query.Plan).expect("closure plan")
+	);
+
+	assert_eq!(JSON["schema"], "Land.ImpactClosure/1");
+
+	for Key in [
+		"artifacts",
+		"cross_owner",
+		"cross_shard",
+		"fact_families",
+		"full_fallback",
+		"mode",
+		"owners",
+		"producers",
+		"reasons",
+		"schema",
+		"shards",
+		"stages",
+	] {
+		assert!(JSON.get(Key).is_some(), "closure key {Key} missing");
+	}
+
+	let Counts =
+		LibraryMaintain::Performance::Metrics::Impact_Selection::From_Closure(
+			&Closure,
+		);
+
+	assert_eq!(Counts.Owners, Closure.Owners.len());
+
+	assert_eq!(Counts.Fact_Families, Closure.Fact_Families.len());
+
+	assert_eq!(Counts.Producers, Closure.Producers.len());
+
+	assert_eq!(Counts.Artifacts, Closure.Artifacts.len());
+
+	assert_eq!(Counts.Stages, Closure.Stages.len());
+
+	assert_eq!(Counts.Shards, Closure.Shards.len());
+
+	assert_eq!(Counts.Cross_Owner, Closure.Cross_Owner.len());
+
+	assert_eq!(Counts.Cross_Shard, Closure.Cross_Shard.len());
+
+	assert_eq!(Counts.Reasons, Closure.Reasons.len());
+
+	assert_eq!(
+		Counts.Total,
+		Closure.Owners.len()
+			+ Closure.Fact_Families.len()
+			+ Closure.Producers.len()
+			+ Closure.Artifacts.len()
+			+ Closure.Stages.len()
+			+ Closure.Shards.len()
+			+ Closure.Cross_Owner.len()
+			+ Closure.Cross_Shard.len()
+	);
+
+	assert_eq!(Counts.Mode, Closure.Mode.Label());
+
+	assert_eq!(Counts.Full_Fallback, Closure.Full_Fallback);
+
+	let Selection =
+		LibraryMaintain::Performance::Metrics::Selection::From_Plan(&Query.Plan)
+			.With_Closure(&Closure);
+
+	let Selection_Impact = Selection.Impact.as_ref().expect("selection impact");
+
+	assert_eq!(Selection_Impact.Producers, Closure.Producers.len());
+
+	assert_eq!(Selection_Impact.Total, Counts.Total);
+
+	let Watch_Plan = LibraryMaintain::Build::Watch::Map(
+		&Root,
+		&LibraryMaintain::Build::Watch::Batch::From_Paths(
+			&Root,
+			&[String::from("Element/Maintain/Configuration/Source/Gate.rs")],
+		),
+	)
+	.expect("watch plan");
+
+	let Watch_JSON = Watch_Plan.To_JSON();
+
+	assert_eq!(Watch_JSON["impact"]["schema"], "Land.ImpactClosure/1");
+
+	assert_eq!(Watch_JSON["impact"], Watch_Plan.Impact_Closure().To_JSON());
+
+	let Empty = Impact::Closure::Empty(Select::Mode::Full);
+
+	assert_eq!(Empty.To_JSON()["schema"], "Land.ImpactClosure/1");
+
+	assert!(Empty.To_JSON()["owners"]
+		.as_array()
+		.is_some_and(|Each| Each.is_empty()));
+}
+
+use LibraryMaintain::Build::Pipeline::Stage;
+
+use TestSupport::{Environment, Scratch, Serial};

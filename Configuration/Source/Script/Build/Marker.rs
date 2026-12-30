@@ -37,7 +37,7 @@ pub mod Directory;
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	let Marker = LandRoot.join("Element/Rest/Target/.LastProfile");
 
-	let Last = match fs::read_to_string(&Marker) {
+	let Last = match Hosted::Scan::File::Text(&Marker) {
 		Ok(Text) => Text.trim().to_string(),
 
 		Err(_) => String::new(),

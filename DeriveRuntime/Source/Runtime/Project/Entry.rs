@@ -1,4 +1,4 @@
-//! # Derive::Runtime::Project::Entry: one acquired runtime
+//! # DeriveRuntime::Runtime::Project::Entry: one acquired runtime
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Derive::SkyEvent::Constants::Macro: the Sky event table macro name
+//! # DeriveChannel::SkyEvent::Constants::Macro: the Sky event table macro name
 //!
 //! ## Contract
 //!

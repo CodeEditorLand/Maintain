@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Expression::Logic: A boolean connective the consumer has a lowering for.
+//! # DeriveEditor::Editor::Project::Expression::Logic: A boolean connective the consumer has a lowering for.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Expression`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Project::Expression`; the parent module owns
 //!   the shared contract.
 
 /// A boolean connective the consumer has a lowering for.

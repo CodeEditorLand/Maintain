@@ -11,12 +11,12 @@
 //!   `BuildInfo` record.
 //! - `MUST` derive every field from its owning registry: the Route row
 //!   (`Build::Resolution::Route`), the typed build info
-//!   (`Codegen::Generator::Identity::BuildInfo::Collect`), the host resolution
+//!   (`CodegenIdentity::Identity::BuildInfo::Collect`), the host resolution
 //!   (`Build::Resolution::Host::Resolve::Fn` over the four host keys from
 //!   `Build::Resolution::Host::Tauri_Environment::Fn`, the same merge the Tauri
 //!   configuration override and the package source read) and the discard
 //!   vocabulary (`IPC/Generated/DiscardVocabulary.rs`, written by
-//!   `Codegen::Sync::Vocabulary::Discard`) (mechanism: no literal field values
+//!   `CodegenSync::Sync::Vocabulary::Discard`) (mechanism: no literal field values
 //!   in this module).
 //! - `MUST` write atomically through `Hosted::File::WriteAtomic` (unique
 //!   sibling temporary + rename) and name the producer and the digest of the

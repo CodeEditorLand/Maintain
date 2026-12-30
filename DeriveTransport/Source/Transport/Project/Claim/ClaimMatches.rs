@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Claim::ClaimMatches: Whether one claim method resolves against the transport-name index.
+//! # DeriveTransport::Transport::Project::Claim::ClaimMatches: Whether one claim method resolves against the transport-name index.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Project::Claim`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Project::Claim`; the parent module owns
 //!   the shared contract.
 
 /// Whether one claim method resolves against the transport-name index.

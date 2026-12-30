@@ -27,7 +27,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use super::Model::GateDefinition;
+use ::ContributionGraph::Model::GateDefinition;
 
 /// One compiled profile's contribution-relevant dimensions.
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

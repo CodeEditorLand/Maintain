@@ -11,8 +11,8 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Inline single-use Rust `let` bindings across a tree.
-pub fn Fn(Argument:crate::CLI::Eliminate::Struct) -> Type<()> {
-	crate::CLI::Eliminate::Run::Fn(&crate::CLI::Eliminate::Struct {
+pub fn Fn(Argument: ::CLIEliminate::Struct) -> Type<()> {
+	::CLIEliminate::Run::Fn(&::CLIEliminate::Struct {
 		DryRun:Argument.DryRun,
 
 		Glob:Argument.Glob,

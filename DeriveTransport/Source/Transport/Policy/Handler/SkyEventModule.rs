@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Handler::SkyEventModule: The Sky event handler module.
+//! # DeriveTransport::Transport::Policy::Handler::SkyEventModule: The Sky event handler module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Policy::Handler`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Policy::Handler`; the parent module owns
 //!   the shared contract.
 
 /// The Sky event handler module.

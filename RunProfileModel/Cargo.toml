@@ -1,0 +1,31 @@
+# RunProfileModel - The pure run profile model leaf crate: the run profile entry, its run settings and the default settings.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "RunProfileModel 🧾 - The pure run profile model leaf crate: the run profile entry, its run settings and the default settings."
+edition.workspace = true
+license.workspace = true
+name = "RunProfileModel"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "RunProfileModel"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+RunFallback = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde = { workspace = true }

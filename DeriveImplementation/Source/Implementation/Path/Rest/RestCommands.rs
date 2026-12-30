@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Rest::RestCommands: The legacy logical key for the Rest command fact.
+//! # DeriveImplementation::Implementation::Path::Rest::RestCommands: The legacy logical key for the Rest command fact.
 //!
 //! ## Contract
 //!
@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Rest`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Rest`; the parent module owns
 //!   the shared contract.
 
 /// The legacy logical key for the Rest command fact rows in

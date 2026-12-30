@@ -2,24 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Declares the argument set, the decision row, the bundle environment, the
-//!   failure enum, the fallback literals, the manifest and the target platform.
+//! - Declares the decision row; the argument set, failure enum, bundle
+//!   environment, fallback literals, manifest and target platform live in the
+//!   `BuildArgument`, `BuildError`, `BuildEnvironment`, `BuildFallback`,
+//!   `BuildManifest` and `BuildTarget` leaf crates.
 //! - `MUST` each child own its definition and invariant.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration-only schema index.
 
-pub mod Argument;
-
 pub mod Decision;
-
-pub mod Environment;
-
-pub mod Error;
-
-pub mod Fallback;
-
-pub mod Manifest;
-
-pub mod Target;

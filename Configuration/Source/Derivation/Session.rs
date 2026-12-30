@@ -31,7 +31,8 @@
 //!   total deadline (`Options::Timeout`) and bounded in-flight permits
 //!   (`Options::Max_In_Flight`). Admission never waits: the broker refuses with
 //!   `Overloaded` (counted, typed reply) when every permit is held. Domain work
-//!   runs on `tokio::task::spawn_blocking`, never on the actor task.
+//!   runs on `Hosted::Execution::Spawn::Blocking` (`Lane::Background`), never
+//!   on the actor task.
 //! - Cancellation: `Cancel`, `Cancel_All`, `Invalidate` and handle drop settle
 //!   live operations as `Cancelled`. A derivation is synchronous CPU/IO owned
 //!   by the domain, so cancellation stops waiting and rejects the result at the
@@ -386,7 +387,7 @@ fn Run_Work(
 			// The shared machine's Prelude runs on this worker thread; enter
 			// the read-only guard here so it verifies facts and never
 			// regenerates them for a Check request.
-			let _Read_Only = crate::Facts::Read_Only::Enter();
+			let _Read_Only = ::Facts::Read_Only::Enter();
 
 			Ok(Reply::Checked((Entry.Check)(Machine, Root)?))
 		},
@@ -716,11 +717,13 @@ impl Handle {
 			.Broker
 			.submit(Key, move |_Token:CancelToken| {
 				async move {
-					tokio::task::spawn_blocking(move || {
-						Run_Work(&Engine, &ID, &Root, Kind)
-					})
-					.await
-					.map_err(|Why| {
+					let Task = Hosted::Execution::Spawn::Blocking(
+						Hosted::Execution::Lane::Enum::Background,
+						move || Run_Work(&Engine, &ID, &Root, Kind),
+					)
+					.await;
+
+					Task.await.map_err(|Why| {
 						Error::Fn(
 							"Derivation.Session",
 							format!("derivation worker failed: {Why}"),

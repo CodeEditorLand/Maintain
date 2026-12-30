@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Common::CommonDTO: The typed Common DTO family table.
+//! # DeriveImplementation::Implementation::Path::Common::CommonDTO: The typed Common DTO family table.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Common`; the parent module owns
 //!   the shared contract.
 
 /// The typed Common DTO family table.

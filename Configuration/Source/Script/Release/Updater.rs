@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: reads
-//!   `Configuration::Binary::Updater` from
+//!   `ConfigurationCore::Binary::Updater` from
 //!   `<LandRoot>/.vscode/land-config.json`, requires `enabled: true` and a
 //!   non-empty `pubkey`, reads the product version from
 //!   `Element/Mountain/tauri.conf.json`, finds the host's updater artefacts
@@ -169,7 +169,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			.is_some();
 
 	let Triple =
-		crate::Build::Contract::Target::Detect::Fn().map_err(Enum::Refused)?;
+		::BuildTarget::Detect::Fn().map_err(Enum::Refused)?;
 
 	let Target =
 		crate::Script::Release::Updater::Bundle::Platform::Fn(&Triple)?;
@@ -211,7 +211,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 			true => String::from("DRY-RUN"),
 
 			false => {
-				fs::read_to_string(&SignaturePath)
+				Hosted::Scan::File::Text(&SignaturePath)
 					.map_err(Enum::IO)?
 					.trim()
 					.to_string()
@@ -298,7 +298,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 					let SignaturePath =
 						PathBuf::from(format!("{}.sig", Artefact.display()));
 
-					let Signature = fs::read_to_string(&SignaturePath)
+					let Signature = Hosted::Scan::File::Text(&SignaturePath)
 						.map_err(|Cause| {
 							Enum::Refused(format!(
 								"{} has no readable .sig before publication \

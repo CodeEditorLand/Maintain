@@ -1,4 +1,4 @@
-//! # Derive::DTO::Manifest::Family: One Common DTO family in the typed family table.
+//! # DeriveDTO::DTO::Manifest::Family: One Common DTO family in the typed family table.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Manifest`; the parent module owns the shared
 //!   contract.
 
 /// One Common DTO family in the typed family table.

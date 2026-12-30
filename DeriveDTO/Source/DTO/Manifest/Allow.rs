@@ -1,4 +1,4 @@
-//! # Derive::DTO::Manifest::Allow: One Mountain-internal serde type that stays authored.
+//! # DeriveDTO::DTO::Manifest::Allow: One Mountain-internal serde type that stays authored.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Manifest`; the parent module owns the shared
 //!   contract.
 
 /// One Mountain-internal serde type that stays authored.

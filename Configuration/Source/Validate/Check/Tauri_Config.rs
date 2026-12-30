@@ -19,10 +19,10 @@
 //!      source is declared; every declared plugin is referenced (warning).
 //!   4. Root `[patch.crates-io]` tauri paths exist.
 //! - `MUST` read manifests with the `toml` crate, the three Tauri configs
-//!   through the shared `Tools::TauriConfig::Configs::Read` read model (the
-//!   same parser `Tools::TauriSurface`, `BuildConfig` and `TauriGlobalAPI`
+//!   through the shared `ToolsCore::TauriConfig::Configs::Read` read model (the
+//!   same parser `Tools::TauriSurface`, `ToolsCore::BuildConfig` and `ToolsCore::TauriGlobalAPI`
 //!   use), and plugin references through `syn` (mechanism: `Parse::TOML`,
-//!   `Tools::TauriConfig`, `Parse::Extract_Tauri_Plugins`).
+//!   `ToolsCore::TauriConfig`, `Parse::Extract_Tauri_Plugins`).
 //! - `MUST NOT` write; default mode fails on hard errors and reports tracked
 //!   DCE debt as warnings (`--Strict` makes warnings fail).
 //!
@@ -444,11 +444,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	];
 
 	// One shared read model for the three Tauri configs
-	// (`Tools::TauriConfig::Configs`), the same parser
+	// (`ToolsCore::TauriConfig::Configs`), the same parser
 	// `Tools::TauriSurface`, `BuildConfig` and `TauriGlobalAPI` read. It reads
 	// each config once and records existing-invalid-JSON errors in `Errors`;
 	// a missing file is `None` without an error.
-	let Shared_Configs = crate::Tools::TauriConfig::Configs::Read(&Root);
+	let Shared_Configs = ::ToolsCore::TauriConfig::Configs::Read(&Root);
 
 	for File in Config_Files {
 		let Config_Option = match *File {

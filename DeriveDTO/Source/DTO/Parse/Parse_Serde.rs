@@ -1,4 +1,4 @@
-//! # Derive::DTO::Parse::Parse_Serde: Parse the serde attributes of one attribute list.
+//! # DeriveDTO::DTO::Parse::Parse_Serde: Parse the serde attributes of one attribute list.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Parse`; the parent module owns the shared
 //!   contract.
 
 /// Parse the serde attributes of one attribute list.

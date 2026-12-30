@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Binding::Declared: The projected type one declaration annotation names.
+//! # DeriveEditor::Editor::Lower::Binding::Declared: The projected type one declaration annotation names.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Binding`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Binding`; the parent module owns the
 //!   shared contract.
 
 /// The projected type one declaration annotation names.

@@ -29,11 +29,14 @@ use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::Domain as _;
 use ::CodegenTier::Output::Tier::CargoFeatures;
 use LibraryMaintain::FeatureMatrix::{
+	Derive::{Domain, Fn as Derive, Input},
+	Matrix::Digest_Of,
+};
+
+use ::FeatureMatrix::{
 	Cargo::{Manifest, Read},
 	Contract,
-	Derive::{Domain, Fn as Derive, Input},
 	Facts,
-	Matrix::Digest_Of,
 };
 
 fn root() -> PathBuf {
@@ -322,10 +325,10 @@ fn feature_matrix_validate_rejects_tampered_capability_and_missing_feature() {
 	let mut Core = LibraryMaintain::FeatureCore::Derive::Fn(&root())
 		.expect("canonical feature core");
 
-	let mut Manifest = LibraryMaintain::FeatureMatrix::Cargo::Read(&root())
+	let mut Manifest = ::FeatureMatrix::Cargo::Read(&root())
 		.expect("Mountain manifest");
 
-	let Knowledge = LibraryMaintain::FeatureMatrix::Facts::Read(&root())
+	let Knowledge = ::FeatureMatrix::Facts::Read(&root())
 		.expect("typed knowledge facts");
 
 	let First = Core.Profiles.first().expect("profile snapshot");

@@ -1,4 +1,4 @@
-//! # Derive::Track::Project: the selection records
+//! # DeriveTrack::Track::Project: the selection records
 //!
 //! ## Contract
 //!

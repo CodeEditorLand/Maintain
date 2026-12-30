@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Probe::ImplVisit: `Parse::Visit<bool> for Probe<'_>` implementation
+//! # DeriveEditor::Editor::Extract::Import::Probe::ImplVisit: `Parse::Visit<bool> for Probe<'_>` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import::Probe`; the parent module
+//! - One leaf of `DeriveEditor::Editor::Extract::Import::Probe`; the parent module
 //!   owns the shared contract.
 
 impl crate::Editor::Parse::Visit::Trait<bool> for Struct<'_> {

@@ -165,13 +165,15 @@ fn Read<T:serde::de::DeserializeOwned>(
 ) -> Result<T, String> {
 	let File = Root.join(Relative);
 
-	serde_json::from_str(&std::fs::read_to_string(&File).map_err(|Why| {
+	let Handle = std::fs::File::open(&File).map_err(|Why| {
 		format!(
 			"identifier-vocabulary input {} is missing or unreadable: {Why}; run `Rest Fact`",
 
 			File.display()
 		)
-	})?)
+	})?;
+
+	serde_json::from_reader(std::io::BufReader::new(Handle))
 		.map_err(|Why| format!("identifier-vocabulary input {Relative}: {Why}"))
 }
 
@@ -400,6 +402,47 @@ pub fn Fn(Root:&Path) -> Result<Categories, String> {
 		ContextKey:ContextKey.into_iter().collect(),
 		StatusBarCommandID,
 	})
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::Read;
+
+	#[test]
+	fn read_streams_large_json_and_preserves_error_messages() {
+		let Root = TestSupport::Scratch::Dir::Fn("land-identity-vocabulary", "root");
+
+		let Padding = "x".repeat(200_000);
+
+		std::fs::write(
+			Root.join("large.json"),
+			format!("{{\"pad\":\"{Padding}\",\"value\":9}}"),
+		)
+		.expect("write json");
+
+		let Value:serde_json::Value =
+			Read(&Root, "large.json").expect("read large json");
+
+		assert_eq!(Value.get("value").and_then(serde_json::Value::as_u64), Some(9));
+
+		let Missing =
+			Read::<serde_json::Value>(&Root, "missing.json").expect_err("missing");
+
+		assert!(
+			Missing.contains("missing or unreadable")
+				&& Missing.contains("run `Rest Fact`"),
+			"{Missing}"
+		);
+
+		std::fs::write(Root.join("bad.json"), b"{not json").expect("write bad");
+
+		let Bad =
+			Read::<serde_json::Value>(&Root, "bad.json").expect_err("bad");
+
+		assert!(Bad.contains("identifier-vocabulary input bad.json"), "{Bad}");
+
+		TestSupport::Scratch::Clean::Fn(&Root);
+	}
 }
 
 use std::path::Path;

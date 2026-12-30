@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::ReadExports: the exported types of one module
+//! # DeriveEditor::Editor::Extract::Import::ReadExports: the exported types of one module
 //!
 //! ## Contract
 //!

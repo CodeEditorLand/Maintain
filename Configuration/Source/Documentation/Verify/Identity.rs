@@ -37,7 +37,7 @@ pub fn Fn(
 
 	let Doc = Target
 		.Directory
-		.join(crate::Documentation::Tree::Path)
+		.join(::DocumentationCore::Tree::Path)
 		.join("doc");
 
 	let (Files_Digest, _) = Hosted::Digest::Tree::Directory(&Doc)
@@ -76,6 +76,6 @@ pub fn Fn(
 
 use std::path::Path;
 
-use crate::Documentation::Scope;
+use ::DocumentationCore::Scope;
 
 use crate::Validate::Incremental;

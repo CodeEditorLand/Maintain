@@ -21,6 +21,14 @@ pub struct Counts {
 pub const COUNTS:Counts = Counts {
 __LAND_TEMPLATE_COUNTS__};
 
+/// Shared string pool for every generated asset table.
+const STRINGS:&[&str] = &[
+__LAND_TEMPLATE_STRINGS__];
+
+/// MIME row columns: STRINGS indices of Extension, MediaType and Bare, then Cacheable and AssetRequest.
+const MIME_COLUMNS:&[(u16, u16, u16, bool, bool)] = &[
+__LAND_TEMPLATE_MIME_COLUMNS__];
+
 /// One extension-to-media-type row derived from `Hosted::MIME::FromExtension::ROWS`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MIMERow {
@@ -31,9 +39,32 @@ pub struct MIMERow {
 	pub AssetRequest:bool,
 }
 
+const fn Build_MIME_Rows() -> [MIMERow; __LAND_TEMPLATE_MIME_COUNT__] {
+	let mut Rows = [MIMERow { Extension:"", MediaType:"", Bare:"", Cacheable:false, AssetRequest:false }; __LAND_TEMPLATE_MIME_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < MIME_COLUMNS.len() {
+		Rows[Index] = MIMERow {
+			Extension:STRINGS[MIME_COLUMNS[Index].0 as usize],
+			MediaType:STRINGS[MIME_COLUMNS[Index].1 as usize],
+			Bare:STRINGS[MIME_COLUMNS[Index].2 as usize],
+			Cacheable:MIME_COLUMNS[Index].3,
+			AssetRequest:MIME_COLUMNS[Index].4,
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Extension rows in canonical `Hosted::MIME` order.
-pub const MIME_ROWS:&[MIMERow] = &[
-__LAND_TEMPLATE_ROWS__];
+pub const MIME_ROWS:&[MIMERow] = &Build_MIME_Rows();
+
+/// Icon variant row columns: STRINGS indices of Key, Label, Source, Accent, MarkFill, MarkOpacity, CodeIcon, TitlebarDark and TitlebarLight.
+const ICON_COLUMNS:&[(u16, u16, u16, u16, u16, u16, u16, u16, u16)] = &[
+__LAND_TEMPLATE_ICON_COLUMNS__];
 
 /// One icon variant row derived from `Icon::Variant::Enum::All`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -49,9 +80,40 @@ pub struct IconRow {
 	pub TitlebarLight:&'static str,
 }
 
+const fn Build_Icon_Rows() -> [IconRow; __LAND_TEMPLATE_ICON_COUNT__] {
+	let mut Rows = [IconRow { Key:"", Label:"", Source:"", Accent:"", MarkFill:"", MarkOpacity:"", CodeIcon:"", TitlebarDark:"", TitlebarLight:"" }; __LAND_TEMPLATE_ICON_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < ICON_COLUMNS.len() {
+		Rows[Index] = IconRow {
+			Key:STRINGS[ICON_COLUMNS[Index].0 as usize],
+			Label:STRINGS[ICON_COLUMNS[Index].1 as usize],
+			Source:STRINGS[ICON_COLUMNS[Index].2 as usize],
+			Accent:STRINGS[ICON_COLUMNS[Index].3 as usize],
+			MarkFill:STRINGS[ICON_COLUMNS[Index].4 as usize],
+			MarkOpacity:STRINGS[ICON_COLUMNS[Index].5 as usize],
+			CodeIcon:STRINGS[ICON_COLUMNS[Index].6 as usize],
+			TitlebarDark:STRINGS[ICON_COLUMNS[Index].7 as usize],
+			TitlebarLight:STRINGS[ICON_COLUMNS[Index].8 as usize],
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Icon variant rows in report order.
-pub const ICON_ROWS:&[IconRow] = &[
-__LAND_TEMPLATE_ICONS__];
+pub const ICON_ROWS:&[IconRow] = &Build_Icon_Rows();
+
+/// Shared consumer sets referenced by `ASSET_COLUMNS`.
+const ASSET_CONSUMER_SETS:&[&[&str]] = &[
+__LAND_TEMPLATE_ASSET_CONSUMER_SETS__];
+
+/// Asset row columns: STRINGS indices of Path, Kind and SHA256, byte length, Present and the consumer-set index.
+const ASSET_COLUMNS:&[(u16, u16, u64, u16, bool, u16)] = &[
+__LAND_TEMPLATE_ASSET_COLUMNS__];
 
 /// One declared asset file with its consumer edges.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -64,9 +126,33 @@ pub struct AssetRow {
 	pub Consumers:&'static [&'static str],
 }
 
+const fn Build_Asset_Rows() -> [AssetRow; __LAND_TEMPLATE_ASSET_COUNT__] {
+	let mut Rows = [AssetRow { Path:"", Kind:"", Bytes:0, SHA256:"", Present:false, Consumers:&[] }; __LAND_TEMPLATE_ASSET_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < ASSET_COLUMNS.len() {
+		Rows[Index] = AssetRow {
+			Path:STRINGS[ASSET_COLUMNS[Index].0 as usize],
+			Kind:STRINGS[ASSET_COLUMNS[Index].1 as usize],
+			Bytes:ASSET_COLUMNS[Index].2,
+			SHA256:STRINGS[ASSET_COLUMNS[Index].3 as usize],
+			Present:ASSET_COLUMNS[Index].4,
+			Consumers:ASSET_CONSUMER_SETS[ASSET_COLUMNS[Index].5 as usize],
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Declared asset files sorted by Land-root-relative path.
-pub const ASSET_ROWS:&[AssetRow] = &[
-__LAND_TEMPLATE_ASSETS__];
+pub const ASSET_ROWS:&[AssetRow] = &Build_Asset_Rows();
+
+/// Gallery row columns: STRINGS indices of Key, Value and Consumer.
+const GALLERY_COLUMNS:&[(u16, u16, u16)] = &[
+__LAND_TEMPLATE_GALLERY_COLUMNS__];
 
 /// One extension gallery configuration row from the product document.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -76,6 +162,23 @@ pub struct GalleryRow {
 	pub Consumer:&'static str,
 }
 
+const fn Build_Gallery_Rows() -> [GalleryRow; __LAND_TEMPLATE_GALLERY_COUNT__] {
+	let mut Rows = [GalleryRow { Key:"", Value:"", Consumer:"" }; __LAND_TEMPLATE_GALLERY_COUNT__];
+
+	let mut Index = 0usize;
+
+	while Index < GALLERY_COLUMNS.len() {
+		Rows[Index] = GalleryRow {
+			Key:STRINGS[GALLERY_COLUMNS[Index].0 as usize],
+			Value:STRINGS[GALLERY_COLUMNS[Index].1 as usize],
+			Consumer:STRINGS[GALLERY_COLUMNS[Index].2 as usize],
+		};
+
+		Index += 1;
+	}
+
+	Rows
+}
+
 /// Gallery configuration rows from `Element/Sky/Public/product.json`.
-pub const GALLERY_ROWS:&[GalleryRow] = &[
-__LAND_TEMPLATE_GALLERY__];
+pub const GALLERY_ROWS:&[GalleryRow] = &Build_Gallery_Rows();

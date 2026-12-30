@@ -1,4 +1,4 @@
-//! # Derive::DTO::Wire: the DTO wire name derivation
+//! # DeriveDTO::DTO::Wire: the DTO wire name derivation
 //!
 //! ## Contract
 //!

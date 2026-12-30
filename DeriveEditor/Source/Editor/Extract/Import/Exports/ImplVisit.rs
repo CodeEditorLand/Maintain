@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Exports::ImplVisit: `Parse::Visit<Export> for Exports` implementation
+//! # DeriveEditor::Editor::Extract::Import::Exports::ImplVisit: `Parse::Visit<Export> for Exports` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import::Exports`; the parent module
+//! - One leaf of `DeriveEditor::Editor::Extract::Import::Exports`; the parent module
 //!   owns the shared contract.
 
 impl crate::Editor::Parse::Visit::Trait<Export> for Struct {

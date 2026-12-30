@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy: the authored transport spelling and classification policy
+//! # DeriveTransport::Transport::Policy: the authored transport spelling and classification policy
 //!
 //! ## Contract
 //!

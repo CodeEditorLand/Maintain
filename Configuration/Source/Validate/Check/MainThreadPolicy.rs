@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Run`: reads the Rest protocol facts and the typed authored policy owner
-//!   (`Codegen::Generator::MainThreadProtocol::Policy::Authored`), calls
-//!   `Codegen::Generator::MainThreadProtocolInference::Infer`, reports every
+//!   (`CodegenMainThreadProtocol::MainThreadProtocol::Policy::Authored`), calls
+//!   `CodegenMainThreadProtocol::MainThreadProtocolInference::Infer`, reports every
 //!   inference error (stale wire override, stale legacy row, legacy row now
 //!   upstream, payload index out of range without a drift flag, stale or
 //!   implicit ownership exception, implicit Split, or raw relay plus Mountain
@@ -12,7 +12,7 @@
 //!   `Error`, every non-fatal finding as a `Warning`, and one `Pass` row with
 //!   the inferred/authored counts.
 //! - `Run` also runs the generated-contract structural conformance dry run
-//!   (`Codegen::Generator::MainThreadProtocol::Fn(Root, true)`): every upstream
+//!   (`CodegenMainThreadProtocol::MainThreadProtocol::Fn(Root, true)`): every upstream
 //!   `MainThread*Shape` method must derive one row with an explicit ownership
 //!   contract, no row may be an implicit Split, and raw relay plus Mountain
 //!   forwarding is refused unless the row is an explicit Split with `SideEffect

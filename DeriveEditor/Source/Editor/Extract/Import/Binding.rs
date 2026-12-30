@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Binding: One imported binding from another module.
+//! # DeriveEditor::Editor::Extract::Import::Binding: One imported binding from another module.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module owns the
 //!   shared contract.
 
 /// One imported binding from another module.

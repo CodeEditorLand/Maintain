@@ -96,7 +96,7 @@ pub(crate) fn Fn(Input:TokenStream) -> TokenStream {
 	let mut Renders = Vec::new();
 
 	for (Name, File) in &Found {
-		let Text = match std::fs::read_to_string(File) {
+		let Text = match Hosted::Scan::File::Text(File) {
 			Ok(Each) => Each,
 
 			Err(Why) => {

@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Path::ProtocolModule: the ext-host protocol module the projection selects
+//! # DeriveReverse::Reverse::Path::ProtocolModule: the ext-host protocol module the projection selects
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Path`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Path`; the parent module owns the shared
 //!   contract.
 
 /// The Rest fact module path of the ext-host protocol declarations.

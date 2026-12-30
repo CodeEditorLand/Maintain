@@ -1,4 +1,4 @@
-//! # Derive::Stub::Extract::Fn: Read the stub table from one Rust module.
+//! # DeriveChannel::Stub::Extract::Fn: Read the stub table from one Rust module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Stub::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Stub::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Read the stub table from one Rust module.

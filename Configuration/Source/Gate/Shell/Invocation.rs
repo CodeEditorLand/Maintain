@@ -19,10 +19,13 @@ pub fn Fn(LandRoot:&Path) -> Result<(), String> {
 			continue;
 		}
 
-		let Text = M!((std::fs::read_to_string(&Package)) |> Context(Package.display()))?;
+		let Handle = M!((std::fs::File::open(&Package)) |> Context(Package.display()))?;
 
-		let Value:serde_json::Value =
-			M!((serde_json::from_str(&Text)) |> Context(Package.display()))?;
+		let Value:serde_json::Value = M!((
+			serde_json::from_reader::<_, serde_json::Value>(
+				std::io::BufReader::new(Handle),
+			)
+		) |> Context(Package.display()))?;
 
 		let Some(Scripts) = M!(Value |> Key("scripts") |> Objected) else {
 			continue;

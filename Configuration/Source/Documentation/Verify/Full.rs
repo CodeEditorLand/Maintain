@@ -20,4 +20,4 @@ use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use crate::Documentation::Scope;
+use ::DocumentationCore::Scope;

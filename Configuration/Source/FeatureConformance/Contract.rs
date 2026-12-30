@@ -76,8 +76,10 @@ pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/Container/Source",
 	"Element/Maintain/DecisionPolicy/Source",
 	"Element/Maintain/Dependency/Source",
+	"Element/Maintain/Facts/Source",
 	"Element/Maintain/Fixture/Source",
 	"Element/Maintain/Manifest/Source",
+	"Element/Maintain/Manual/Source",
 	"Element/Maintain/Mine/Source",
 	"Element/Maintain/Plan/Source",
 	"Element/Maintain/Receipt/Source",
@@ -138,6 +140,45 @@ pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/Icon/Source",
 	"Element/Maintain/Implementation/Source",
 	"Element/Maintain/Knowledge/Source",
+	"Element/Maintain/KnowledgeCore/Source",
+	"Element/Maintain/PerformanceDocumentation/Source",
+	"Element/Maintain/TemplateCore/Source",
+	"Element/Maintain/ToolsCore/Source",
+	"Element/Maintain/ConfigurationCore/Source",
+	"Element/Maintain/PerformanceCore/Source",
+	"Element/Maintain/Census/Source",
+	"Element/Maintain/CLIEliminate/Source",
+	"Element/Maintain/MaintainDeclaration/Source",
+	"Element/Maintain/DocumentationCore/Source",
+	"Element/Maintain/RunFallback/Source",
+	"Element/Maintain/RunVariable/Source",
+	"Element/Maintain/RunArgument/Source",
+	"Element/Maintain/RunSwitch/Source",
+	"Element/Maintain/BuildVariable/Source",
+	"Element/Maintain/BuildFallback/Source",
+	"Element/Maintain/BuildTarget/Source",
+	"Element/Maintain/BuildEnvironment/Source",
+	"Element/Maintain/BuildManifest/Source",
+	"Element/Maintain/BuildError/Source",
+	"Element/Maintain/BuildArgument/Source",
+	"Element/Maintain/RunError/Source",
+	"Element/Maintain/RunRender/Source",
+	"Element/Maintain/RunWorkbench/Source",
+	"Element/Maintain/RunMerge/Source",
+	"Element/Maintain/RunProfileModel/Source",
+	"Element/Maintain/RunResolve/Source",
+	"Element/Maintain/RunLog/Source",
+	"Element/Maintain/RunWatcher/Source",
+	"Element/Maintain/RunConfig/Source",
+	"Element/Maintain/RunProfile/Source",
+	"Element/Maintain/LanguageAssociations/Source",
+	"Element/Maintain/AssetTables/Source",
+	"Element/Maintain/ContributionGraph/Source",
+	"Element/Maintain/VerificationMatrix/Source",
+	"Element/Maintain/FeatureMatrix/Source",
+	"Element/Maintain/Compile/Source",
+	"Element/Maintain/Grammar/Source",
+	"Element/Maintain/Intake/Configuration/Source",
 	"Element/Maintain/Oracle/Source",
 	"Element/Maintain/Query/Source",
 	"Element/Maintain/Release/Source",
@@ -270,44 +311,4 @@ pub fn Join(Root:&Path, Relative:&str) -> PathBuf {
 	Out
 }
 
-/// Collect every file below one fingerprint directory as sorted
-/// repository-relative forward-slashed paths.
-///
-/// # Errors
-///
-/// Returns a message naming the directory when it cannot be read.
-pub fn Directory_Files(
-	Root:&Path,
 
-	Relative:&str,
-) -> Result<Vec<String>, String> {
-	let Directory = Join(Root, Relative);
-
-	let Options = Hosted::Scan::Options::Struct {
-		Extensions:&[],
-		Suffixes:&[],
-		Skip_Directories:&[],
-		Skip_Directory_Prefix:&[],
-		Skip_File:None,
-		Excluded:&[],
-		Root:None,
-		Max_Bytes:None,
-		Follow_Links:true,
-		Refuse_Errors:true,
-	};
-
-	let mut Files:Vec<PathBuf> =
-		Hosted::Scan::Files::Try(&Directory, &Options)?;
-
-	Files.sort();
-
-	Ok(Files
-		.into_iter()
-		.map(|At| {
-			At.strip_prefix(Root)
-				.unwrap_or(&At)
-				.to_string_lossy()
-				.replace('\\', "/")
-		})
-		.collect())
-}

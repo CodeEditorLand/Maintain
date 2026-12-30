@@ -71,7 +71,7 @@ fn GateChecksAreBoundedUniqueAndResolveInputs() {
 		);
 	}
 
-	for Named in LibraryMaintain::VerificationMatrix::Registry::Gate_Inputs() {
+	for Named in ::VerificationMatrix::Registry::Gate_Inputs() {
 		assert_eq!(
 			Gate::Checks::Inputs(Named.Name),
 			Named.Inputs,

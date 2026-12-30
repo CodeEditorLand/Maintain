@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Entry::CommonRoute: Read the Common Domain Route rows.
+//! # DeriveTransport::Transport::Extract::Entry::CommonRoute: Read the Common Domain Route rows.
 //!
 //! ## Contract
 //!
@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 //! - Reads the authored Common Domain Route tables directly; no generated text
 //!   table is parsed.

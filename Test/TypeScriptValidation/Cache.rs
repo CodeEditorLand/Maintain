@@ -47,7 +47,7 @@ use Hosted::Stage::{Cache_Status, Why_Rebuilt};
 
 use LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Cache;
 
-fn Ledger(Output:&str) -> LibraryMaintain::Registry::Ledger::Struct {
+fn Generation_Ledger(Output:&str) -> LibraryMaintain::Registry::Ledger::Struct {
 	LibraryMaintain::Registry::Ledger::Struct {
 		Schema:String::from("Land.Generation/1"),
 
@@ -92,7 +92,7 @@ fn Probe_Hit(Root:&Path, File:&Path) -> bool {
 }
 
 fn Marker_Count_Of_File(Root:&Path, File:&Path) -> usize {
-	Marker_Count::Fn(Root, Cache::Namespace, &Cache::Relative_Path(Root, File))
+	Marker_Count::Fn(Root, Cache::Namespace, &Hosted::Path::Relative_Or::Fn(Root, File))
 }
 
 fn Assert_Stage(Cache:Cache_Status, Why:Why_Rebuilt, Success:bool) {
@@ -121,7 +121,7 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 
 	let File = Scratch::Write::Fn(&Root, Relative, "export const Value: number = 1;\n");
 
-	let Ledger = Ledger(Relative);
+	let Ledger = Generation_Ledger(Relative);
 
 	Capture::Clear::Fn();
 
@@ -222,7 +222,7 @@ fn ColdWarmInputConfigAndDisabledCacheMatrix() {
 	let Disabled_File =
 		Scratch::Write::Fn(&Disabled, Relative, "export const Value: number = 3;\n");
 
-	let Disabled_Ledger = Ledger(Relative);
+	let Disabled_Ledger = Generation_Ledger(Relative);
 
 	Capture::Clear::Fn();
 
@@ -256,7 +256,7 @@ fn FailedOutcomeIsNeverCachedAndEvictsStalePass() {
 
 	let File = Scratch::Write::Fn(&Root, Relative, "export const Value: number = 1;\n");
 
-	let Ledger = Ledger(Relative);
+	let Ledger = Generation_Ledger(Relative);
 
 	LibraryMaintain::Gate::Generation::At::TypeScript_Validity_Check_At::Check(
 		&Root, &Ledger,
@@ -295,7 +295,7 @@ fn FailedOutcomeIsNeverCachedAndEvictsStalePass() {
 
 	let Cold_File = Scratch::Write::Fn(&Cold, Relative, "export const Value: number = \"bad\";\n");
 
-	let Cold_Ledger = Ledger(Relative);
+	let Cold_Ledger = Generation_Ledger(Relative);
 
 	Capture::Clear::Fn();
 

@@ -1,0 +1,30 @@
+# Census - The pure Rust tree census leaf crate: file, line, test and token counts over the Land Rust tree.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Census 🔢 - The pure Rust tree census leaf crate: file, line, test and token counts over the Land Rust tree."
+edition.workspace = true
+license.workspace = true
+name = "Census"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Census"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Runtime = { workspace = true }
+Spatial = { workspace = true }

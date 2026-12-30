@@ -306,18 +306,19 @@ pub fn Verification_Matrix_Inputs() -> Vec<&'static str> {
 		"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 		"Element/Maintain/Configuration/Source/VerificationMatrix",
 		"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
+		"Element/Maintain/VerificationMatrix/Source",
 		"Element/Maintain/Configuration/Source/Registry.rs",
 		"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 		"Element/Maintain/Configuration/Source/Registry",
 		"Element/Maintain/Scenario/Source",
 	];
 
-	let Collect_Control = |Control:&crate::VerificationMatrix::Model::Negative_Control,
+	let Collect_Control = |Control:&::VerificationMatrix::Model::Negative_Control,
 	                       Out:&mut Vec<&'static str>| {
 		if matches!(
 			Control.Kind,
-			crate::VerificationMatrix::Model::Control_Kind::Unit_Test
-				| crate::VerificationMatrix::Model::Control_Kind::Vitest_Test
+			::VerificationMatrix::Model::Control_Kind::Unit_Test
+				| ::VerificationMatrix::Model::Control_Kind::Vitest_Test
 		) {
 			if let Some((Path, _)) = Control.Reference.split_once('#') {
 				Out.push(Path);
@@ -325,7 +326,7 @@ pub fn Verification_Matrix_Inputs() -> Vec<&'static str> {
 		}
 	};
 
-	for Row in crate::VerificationMatrix::Registry::Rows() {
+	for Row in ::VerificationMatrix::Registry::Rows() {
 		for Test in Row.Unit_Tests.iter().chain(Row.Vitest_Tests.iter()) {
 			Out.push(Test.Path);
 		}
@@ -654,7 +655,7 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-				"Element/Maintain/Configuration/Source/Assembly.rs",
+				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
 				"Substrate/Composite/Source",
 			),
 
@@ -671,7 +672,7 @@ pub fn All() -> &'static [Check] {
 
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
-				"Element/Maintain/Configuration/Source/Assembly.rs",
+				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
 				"Substrate/Composite/Source",
 			),
 
@@ -689,7 +690,7 @@ pub fn All() -> &'static [Check] {
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 				"Element/Maintain/Configuration/Source/Gate/Check/State/Connective_Fold.rs",
-				"Element/Maintain/Configuration/Source/Assembly.rs",
+				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
 				"Substrate/Compositional/Source",
 				"Substrate/Composite/Source",
 			),
@@ -812,7 +813,7 @@ pub fn All() -> &'static [Check] {
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Connective_Round_Trip.rs",
-				"Element/Maintain/Configuration/Source/Assembly.rs",
+				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
 				"Substrate/Compositional/Source",
 			),
 
@@ -1002,7 +1003,7 @@ pub fn All() -> &'static [Check] {
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 				"Element/Maintain/Configuration/Source/Gate/Check/Contract/Assembly_Round_Trip.rs",
-				"Element/Maintain/Configuration/Source/Assembly.rs",
+				"Element/Maintain/MaintainDeclaration/Source/Assembly.rs",
 				"Substrate/Composite/Source",
 			),
 
@@ -1586,7 +1587,7 @@ pub fn Find(Name:&str) -> Option<&'static Check> {
 /// The declared inputs of one check; named gates owned by
 /// `VerificationMatrix::Registry::Gate_Inputs` resolve through that owner.
 pub fn Inputs(Name:&str) -> &'static [Input_Declaration] {
-	for Gate in crate::VerificationMatrix::Registry::Gate_Inputs() {
+	for Gate in ::VerificationMatrix::Registry::Gate_Inputs() {
 		if Gate.Name == Name {
 			return Gate.Inputs;
 		}
@@ -1597,4 +1598,4 @@ pub fn Inputs(Name:&str) -> &'static [Input_Declaration] {
 
 use ::GeneratorRegistry::{Declare_Digest, Declare_File, Input_Declaration};
 
-use crate::Assembly;
+use ::MaintainDeclaration::Assembly;

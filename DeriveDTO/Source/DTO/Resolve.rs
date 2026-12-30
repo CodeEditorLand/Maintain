@@ -1,4 +1,4 @@
-//! # Derive::DTO::Resolve: the DTO type resolution helpers
+//! # DeriveDTO::DTO::Resolve: the DTO type resolution helpers
 //!
 //! ## Contract
 //!

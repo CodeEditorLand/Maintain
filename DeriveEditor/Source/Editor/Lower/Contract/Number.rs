@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Contract::Number: A literal's type is not fixed until its context is known.
+//! # DeriveEditor::Editor::Lower::Contract::Number: A literal's type is not fixed until its context is known.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract`; the parent module owns the
 //!   shared contract.
 
 /// A literal's type is not fixed until its context is known.

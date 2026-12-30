@@ -24,9 +24,10 @@ use std::path::Path;
 
 use super::{
 	Derive::{Domain, Input},
-	Model::Output,
 	Render,
 };
+
+use ::LanguageAssociations::Model::Output;
 
 fn Invariants(Output:&Output) -> Result<(), String> {
 	for Each in Render::Invariants(Output) {

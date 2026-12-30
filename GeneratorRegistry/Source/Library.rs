@@ -502,7 +502,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Legacy",
 
-			Model:"Codegen::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums, derived-store identifier rows, the BuildInfo product/version/channel/commit projections and the extensionsGallery constants Common::Probe::Gallery reads",
+			Model:"CodegenIdentity::Identity::Struct projected from product.json plus the folded LanguageID/Vocabulary enums, derived-store identifier rows, the BuildInfo product/version/channel/commit projections and the extensionsGallery constants Common::Probe::Gallery reads",
 
 			Inputs:&[
 				"Element/Sky/Public/product.json",
@@ -741,7 +741,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
-				"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+				"Element/Maintain/RunWatcher/Source/Skip.rs",
 				"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
 			],
 
@@ -2785,6 +2785,7 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Maintain/Configuration/Source/FeatureCore",
 					"Element/Maintain/FeatureCore/Source",
 					"Element/Maintain/Configuration/Source/FeatureMatrix",
+					"Element/Maintain/FeatureMatrix/Source",
 					"Element/Mountain/Configuration/Source",
 					"Target/Knowledge.redb#Upstream.VSCodeAPI",
 				],
@@ -3110,8 +3111,8 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Rest/Target/Bundle",
 					"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts",
 					"Dependency/Microsoft/Dependency/Editor/extensions/*/package.nls*.json",
-					"Element/Maintain/Configuration/Source/Tools/NLS.rs",
-					"Element/Maintain/Configuration/Source/Tools/NLS/Projection.rs",
+					"Element/Maintain/ToolsCore/Source/NLS.rs",
+					"Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
 					"Element/Maintain/Configuration/Source/Tools/Derive.rs",
 					"Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
 				],
@@ -3901,6 +3902,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Inputs:&[
 					".config/land/profiles.toml",
 					"Element/Maintain/Configuration/Source/Template",
+					"Element/Maintain/TemplateCore/Source",
 				],
 
 				Outputs:&[

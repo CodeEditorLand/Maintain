@@ -187,7 +187,5 @@ use Hosted::{
 	Execution::Worker::Resources,
 	Stage::{Cache_Status, Why_Rebuilt},
 };
-use LibraryMaintain::Documentation::{
-	Render::{Outcome, Schedule, Within},
-	Scope,
-};
+use ::DocumentationCore::Scope;
+use LibraryMaintain::Documentation::Render::{Outcome, Schedule, Within};

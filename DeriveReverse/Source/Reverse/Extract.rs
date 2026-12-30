@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Extract: read the authored policy table
+//! # DeriveReverse::Reverse::Extract: read the authored policy table
 //!
 //! ## Contract
 //!
@@ -28,7 +28,7 @@
 //!   `UnmappedProtocolMethods`; the protocol-facts audit in
 //!   `Cocoon/Test/Protocol/ReverseAudit.test.ts` owns them.
 //! - Does not validate route keys against the protocol facts;
-//!   `Derive::Reverse::Fn::Fn` owns that validation.
+//!   `DeriveReverse::Reverse::Fn::Fn` owns that validation.
 //!
 //! Because: the authored policy is TypeScript for the audit and JSON values for
 //! the generator, so one committed file serves both without a second parser

@@ -26,6 +26,10 @@
 //!   exist yet). Gaps are reported by the validator as `Info` rows and do not
 //!   turn the gate red until they become matrix invariants.
 //!
+//! `Model`, `Registry`, `Evaluate` and `Render` live in the lower
+//! `VerificationMatrix` leaf crate (`::VerificationMatrix::{Model, Registry,
+//! Evaluate, Render}`); this module keeps the tree-checking `Gate` and `Tests`.
+//!
 //! ## Limits
 //!
 //! - Static and read-only: the gate never builds, launches or runs a packaged
@@ -38,15 +42,7 @@
 //!   `Scenario::Builtin`, `Scenario::Assertion`, `Scenario::Conformance`,
 //!   `Ownership`) and duplicate none of them.
 
-pub mod Evaluate;
-
 pub mod Gate;
-
-pub mod Model;
-
-pub mod Registry;
-
-pub mod Render;
 
 #[cfg(test)]
 mod Tests;

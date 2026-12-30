@@ -218,7 +218,8 @@ use serde_json::Value as JSONValue;
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
+use ::BuildError::Enum;
+
 use crate::Build::{
-	Contract::Error::Enum,
 	Transaction::Edit::JSON::DedupeJSON::Fn as DedupeJSON,
 };

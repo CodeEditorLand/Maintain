@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Form::ExprForms: The predicate forms one expression states, when the predicate is not a match.
+//! # DeriveTrack::Track::Extract::Form::ExprForms: The predicate forms one expression states, when the predicate is not a match.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
 /// The predicate forms one expression states, when the predicate is not a

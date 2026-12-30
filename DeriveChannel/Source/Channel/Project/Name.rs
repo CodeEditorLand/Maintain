@@ -1,4 +1,4 @@
-//! # Derive::Channel::Project::Name: one Rust variant's TypeScript spelling
+//! # DeriveChannel::Channel::Project::Name: one Rust variant's TypeScript spelling
 //!
 //! ## Contract
 //!

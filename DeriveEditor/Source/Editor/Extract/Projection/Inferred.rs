@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Projection::Inferred: Collect every returned expression, descending into both arms and loops.
+//! # DeriveEditor::Editor::Extract::Projection::Inferred: Collect every returned expression, descending into both arms and loops.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
 //!   the shared contract.
 
 /// Collect every returned expression, descending into both arms and loops.

@@ -37,7 +37,7 @@
 pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Root = Options.Root_Path();
 
-	let Report = crate::Facts::Check::Fn(&Root, true);
+	let Report = ::Facts::Check::Fn(&Root, true);
 
 	let mut Out = Report::Report::New("facts");
 
@@ -119,8 +119,8 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	match std::fs::read_to_string(&At) {
-		Ok(Actual) if Actual == Expected => {
+	match Hosted::Scan::File::Text(&At) {
+		Ok(Actual) if Actual.as_ref() == Expected.as_str() => {
 			Out.Pass(
 				"commands-table",
 				"Commands.rs equals a fresh emit from the command table in Knowledge.redb",
@@ -171,8 +171,8 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let Read = |Relative:&str| -> Result<String, String> {
-		std::fs::read_to_string(Root.join(Relative))
+	let Read = |Relative:&str| -> Result<std::sync::Arc<str>, String> {
+		Hosted::Scan::File::Text(&Root.join(Relative))
 			.map_err(|Why| format!("{Relative}: {Why}"))
 	};
 
@@ -253,7 +253,7 @@ fn Check_Configuration_Model(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let Committed = match std::fs::read_to_string(Root.join(Relative)) {
+	let Committed = match Hosted::Scan::File::Text(&Root.join(Relative)) {
 		Ok(Text) => Text,
 
 		Err(Why) => {

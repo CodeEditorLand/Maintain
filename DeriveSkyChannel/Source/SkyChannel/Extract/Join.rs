@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Join: Fold the emitter and listener rows into one row per channel.
+//! # DeriveSkyChannel::SkyChannel::Extract::Join: Fold the emitter and listener rows into one row per channel.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract`; the parent module owns the
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract`; the parent module owns the
 //!   shared contract.
 
 /// Fold the emitter and listener rows into one row per channel.

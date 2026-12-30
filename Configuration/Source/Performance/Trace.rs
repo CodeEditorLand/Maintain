@@ -39,12 +39,12 @@
 pub fn Collect(
 	Root:&std::path::Path,
 
-	Row:&super::Model::Benchmark,
+	Row:&::PerformanceCore::Model::Benchmark,
 
 	Path:Option<&std::path::Path>,
 ) -> Result<Vec<u64>, String> {
 	match Row.Extract {
-		super::Model::Extract::Stage_Total_Wall => {
+		::PerformanceCore::Model::Extract::Stage_Total_Wall => {
 			let At = Require_Path(Row, Path)?;
 
 			let Records = Hosted::Stage::Read_Trace(At)
@@ -61,7 +61,7 @@ pub fn Collect(
 			Ok(vec![Records.iter().map(|Each| Each.Wall_Millis).sum()])
 		},
 
-		super::Model::Extract::Stage_Peak_Memory => {
+		::PerformanceCore::Model::Extract::Stage_Peak_Memory => {
 			let At = Require_Path(Row, Path)?;
 
 			let Records = Hosted::Stage::Read_Trace(At)
@@ -81,13 +81,17 @@ pub fn Collect(
 			}
 		},
 
-		super::Model::Extract::Scenario_Step { Prefix } => {
+		::PerformanceCore::Model::Extract::Scenario_Step { Prefix } => {
 			let At = Require_Path(Row, Path)?;
 
-			let Text = Hosted::File::Read::Fn(At)?;
+			let Handle = std::fs::File::open(At).map_err(|Why| {
+				format!("read {}: {Why}", At.display())
+			})?;
 
-			let Report:Scenario::Report::Report = serde_json::from_str(&Text)
-				.map_err(|Why| {
+			let Report:Scenario::Report::Report = serde_json::from_reader(
+				std::io::BufReader::new(Handle),
+			)
+			.map_err(|Why| {
 				format!("{}: scenario report {}: {Why}", Row.ID, At.display())
 			})?;
 
@@ -130,7 +134,7 @@ pub fn Collect(
 			Ok(Values)
 		},
 
-		super::Model::Extract::Extension_Activation => {
+		::PerformanceCore::Model::Extract::Extension_Activation => {
 			let At = Require_Path(Row, Path)?;
 
 			let Text = Hosted::File::Read::Fn(At)?;
@@ -171,7 +175,7 @@ pub fn Collect(
 			Ok(vec![Maximum])
 		},
 
-		super::Model::Extract::Extension_Activation_Event { Event } => {
+		::PerformanceCore::Model::Extract::Extension_Activation_Event { Event } => {
 			let At = Require_Path(Row, Path)?;
 
 			let Text = Hosted::File::Read::Fn(At)?;
@@ -220,7 +224,7 @@ pub fn Collect(
 			}
 		},
 
-		super::Model::Extract::OTLP_Span { Event } => {
+		::PerformanceCore::Model::Extract::OTLP_Span { Event } => {
 			let At = Require_Path(Row, Path)?;
 
 			let Spans = Parse_OTLP_Spans(At)?;
@@ -244,7 +248,7 @@ pub fn Collect(
 			Ok(Values)
 		},
 
-		super::Model::Extract::OTLP_Offset { From, To } => {
+		::PerformanceCore::Model::Extract::OTLP_Offset { From, To } => {
 			let At = Require_Path(Row, Path)?;
 
 			let Spans = Parse_OTLP_Spans(At)?;
@@ -301,7 +305,7 @@ pub fn Collect(
 			Ok(Values)
 		},
 
-		super::Model::Extract::Mountain_Startup => {
+		::PerformanceCore::Model::Extract::Mountain_Startup => {
 			let At = Require_Path(Row, Path)?;
 
 			let Text = Hosted::File::Read::Fn(At)?;
@@ -338,7 +342,7 @@ pub fn Collect(
 			Ok(Values)
 		},
 
-		super::Model::Extract::Size_Categories { Categories } => {
+		::PerformanceCore::Model::Extract::Size_Categories { Categories } => {
 			let Report = crate::Ownership::Size::Collect::Report(Root)
 				.map_err(|Why| format!("{}: size report: {Why}", Row.ID))?;
 
@@ -359,7 +363,7 @@ pub fn Collect(
 }
 
 fn Require_Path<'A>(
-	Row:&super::Model::Benchmark,
+	Row:&::PerformanceCore::Model::Benchmark,
 
 	Path:Option<&'A std::path::Path>,
 ) -> Result<&'A std::path::Path, String> {
@@ -539,10 +543,10 @@ fn Parse_OTLP_Nanos(Value:Option<&serde_json::Value>) -> Option<u64> {
 fn Select_Starts(
 	Spans:&[OTLP_Span],
 
-	Point:super::Model::OTLP_Point,
+	Point: ::PerformanceCore::Model::OTLP_Point,
 ) -> Vec<u64> {
 	let mut Starts:Vec<u64> = match Point {
-		super::Model::OTLP_Point::Session_Start => {
+		::PerformanceCore::Model::OTLP_Point::Session_Start => {
 			let Name = Common::Generated::TelemetrySchema::SessionStartName(
 				Common::Telemetry::Tier::Enum::Mountain.AsStr(),
 			);
@@ -554,7 +558,7 @@ fn Select_Starts(
 				.collect()
 		},
 
-		super::Model::OTLP_Point::Lifecycle_Phase(Phase) => {
+		::PerformanceCore::Model::OTLP_Point::Lifecycle_Phase(Phase) => {
 			let Event_Name = Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID();
 
 			let Attribute = Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase;

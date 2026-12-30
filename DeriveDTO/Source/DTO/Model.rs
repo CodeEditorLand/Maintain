@@ -1,4 +1,4 @@
-//! # Derive::DTO::Model: the DTO model records
+//! # DeriveDTO::DTO::Model: the DTO model records
 //!
 //! ## Contract
 //!

@@ -2,12 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Policy_Section_Matches_Derived_Rows`,
+//! - `Schema index`: declares `Compact_Projections_Match_Derived_Rows`,
+//!   `Policy_Section_Matches_Derived_Rows`,
 //!   `Route_Facts_Are_Not_Parsed_From_Policy`, `Route_Facts_Derive`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
+
+#[path = "Cases/Compact_Projections_Match_Derived_Rows.rs"]
+pub mod Compact_Projections_Match_Derived_Rows;
 
 #[path = "Cases/Policy_Section_Matches_Derived_Rows.rs"]
 pub mod Policy_Section_Matches_Derived_Rows;

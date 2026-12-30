@@ -1,4 +1,4 @@
-//! # Derive::DTO::Raw::Raw_Type: A Rust type reduced to the shapes the generator maps.
+//! # DeriveDTO::DTO::Raw::Raw_Type: A Rust type reduced to the shapes the generator maps.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Raw`; the parent module owns the shared
 //!   contract.
 
 /// A Rust type reduced to the shapes the generator maps.

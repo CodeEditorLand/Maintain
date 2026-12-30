@@ -8,7 +8,7 @@
 //!   ProxyIndex, SourceIndex]`) decoded at load by a thin
 //!   `DecodeReverseRouteRow` helper. `Family` is derived from the first `Shape`
 //!   segment (`ExtHost` removed) and `HandlerID` is derived as
-//!   `Reverse.ts#<Key>`, the same rules `Derive::Reverse` applies, so the
+//!   `Reverse.ts#<Key>`, the same rules `DeriveReverse::Reverse` applies, so the
 //!   generated rows carry the same exported names, types, order and values
 //!   without repeating the per-row field names or the shared strings.
 //! - `MUST` count distinct keys (`ReverseRouteCount`), notification rows,

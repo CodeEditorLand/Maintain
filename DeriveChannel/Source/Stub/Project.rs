@@ -1,4 +1,4 @@
-//! # Derive::Stub::Project: the stub row record
+//! # DeriveChannel::Stub::Project: the stub row record
 //!
 //! ## Contract
 //!

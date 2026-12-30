@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Contract::Found: What one walk of the program produced.
+//! # DeriveEditor::Editor::Extract::Contract::Found: What one walk of the program produced.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Extract::Contract`; the parent module owns
 //!   the shared contract.
 
 /// What one walk of the program produced.

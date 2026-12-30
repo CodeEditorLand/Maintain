@@ -32,9 +32,9 @@ pub fn Fn(
 
 	EnvironmentVariables:&BBTreeMap<String, String>,
 ) -> Result<bool, Enum> {
-	let Data = fs::read(File)?;
+	let Handle = std::fs::File::open(File)?;
 
-	let mut Root:Value = plist::from_bytes(&Data)?;
+	let mut Root:Value = plist::from_reader(Handle)?;
 
 	let Dict = Root.as_dictionary_mut().ok_or_else(|| {
 		Enum::IO(std::io::Error::new(
@@ -85,15 +85,71 @@ pub mod BuildEnvironmentDict;
 
 pub mod WritePlist;
 
-use std::{fs, path::Path};
+#[cfg(test)]
+mod Tests {
+	use super::Fn;
+
+	#[test]
+	fn parses_large_plist_and_reports_changes() {
+		let Root = std::env::temp_dir().join(format!(
+			"land-edit-plist-{}",
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		std::fs::create_dir_all(&Root).expect("temp root");
+
+		let Config = Root.join("Info.plist");
+
+		let Padding = "x".repeat(200_000);
+
+		let Text = format!(
+			"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>CFBundleName</key>\n\t<string>Land</string>\n\t<key>Pad</key>\n\t<string>{Padding}</string>\n</dict>\n</plist>\n"
+		);
+
+		std::fs::write(&Config, Text).expect("plist write");
+
+		let mut Environment = bbtree::unsync::BBTreeMap::new();
+
+		Environment.insert(String::from("LAND_TRACE"), String::from("1"));
+
+		assert!(matches!(Fn(&Config, &Environment), Ok(true)));
+
+		let Written = std::fs::read(&Config).expect("written plist");
+
+		let Parsed:plist::Value =
+			plist::from_bytes(&Written).expect("parse written");
+
+		let Values = Parsed
+			.as_dictionary()
+			.and_then(|Each| Each.get("LSEnvironment"))
+			.and_then(plist::Value::as_dictionary)
+			.expect("LSEnvironment dictionary");
+
+		assert_eq!(
+			Values.get("LAND_TRACE").and_then(plist::Value::as_string),
+			Some("1")
+		);
+
+		assert!(matches!(Fn(&Config, &Environment), Ok(false)));
+
+		assert!(Fn(&Root.join("missing.plist"), &Environment).is_err());
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}
+
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 use plist::{Dictionary, Value, XmlWriteOptions};
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
+use ::BuildError::Enum;
+
 use crate::Build::{
-	Contract::Error::Enum,
 	Transaction::Edit::Plist::{
 		BuildEnvironmentDict::Fn as BuildEnvironmentDict,
 		WritePlist::Fn as WritePlist,

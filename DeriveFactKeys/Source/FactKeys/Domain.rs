@@ -1,4 +1,4 @@
-//! # Derive::FactKeys::Domain: the derived key tables as a shared typed domain
+//! # DeriveFactKeys::FactKeys::Domain: the derived key tables as a shared typed domain
 //!
 //! ## Contract
 //!

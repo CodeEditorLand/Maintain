@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: on macOS, reads
-//!   `Configuration::Binary::Notarize::MacOS` from
+//!   `ConfigurationCore::Binary::Notarize::MacOS` from
 //!   `<LandRoot>/.vscode/land-config.json`, zips the `.app` in `bundle/macos`
 //!   with `ditto`, submits the zip with `xcrun notarytool submit <zip> ...
 //!   --wait --output-format json` with either Apple-ID credentials (`--apple-id

@@ -2,7 +2,7 @@
 
 /// The first three lines of `At` that carry a forbidden name.
 pub(crate) fn Fn(At:&Path) -> Vec<String> {
-	let Text = match fs::read_to_string(At) {
+	let Text = match Hosted::Scan::File::Text(At) {
 		Ok(Text) => Text,
 
 		Err(_) => return Vec::new(),

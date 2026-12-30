@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Record::Wires: The vocabulary and channel wire strings an ARRT handler can resolve to.
+//! # DeriveHandler::Handler::Extract::Record::Wires: The vocabulary and channel wire strings an ARRT handler can resolve to.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Record`; the parent module owns the
+//! - One leaf of `DeriveHandler::Handler::Extract::Record`; the parent module owns the
 //!   shared contract.
 
 /// The vocabulary and channel wire strings an ARRT handler can resolve to.

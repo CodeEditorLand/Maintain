@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Listen: the TypeScript listener uses read from syntax.
+//! # DeriveSkyChannel::SkyChannel::Extract::Listen: the TypeScript listener uses read from syntax.
 //!
 //! ## Contract
 //!

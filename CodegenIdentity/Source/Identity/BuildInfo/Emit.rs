@@ -97,7 +97,7 @@ fn Write_Tauri(
 		&Material,
 		DryRun,
 		|| {
-			let Current = fs::read_to_string(&At)?;
+			let Current = Hosted::Scan::File::Text(&At)?;
 
 			let Next =
 				Splice_Version(&Current, &Info.Version).ok_or_else(|| {

@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	let _Serial = crate::Support::Land::Serial();
+	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-publish-repair");
 
-	let _Environment = crate::Support::Land::Isolate(&At);
+	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
@@ -156,4 +156,5 @@ use std::{
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use LibraryMaintain::Documentation::{Header, Publish, Render, Scope, Tree, Verify};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render, Verify};

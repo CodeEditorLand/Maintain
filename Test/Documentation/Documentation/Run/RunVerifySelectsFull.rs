@@ -37,6 +37,8 @@ fn Fn() {
 
 	Run::Verify(&At, &Only, true).expect("full verify");
 
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
 	let Full_Record = Hosted::Stage::Read()
 		.into_iter()
 		.rev()
@@ -50,6 +52,8 @@ fn Fn() {
 	assert!(Full_Record.Success);
 
 	Run::Verify(&At, &Only, false).expect("incremental verify");
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_some());
 
 	let Miss_Record = Hosted::Stage::Read()
 		.into_iter()
@@ -73,6 +77,69 @@ fn Fn() {
 
 	assert_eq!(Hit_Record.Why_Rebuilt, Hosted::Stage::Why_Rebuilt::Current);
 
+	Run::Fn(
+		&At,
+		::DocumentationCore::Verb::Enum::Verify,
+		&Only,
+		false,
+		true,
+	)
+	.expect("dispatcher full verify");
+
+	let Dispatcher_Full_Record = Hosted::Stage::Read()
+		.into_iter()
+		.rev()
+		.find(|Each| Each.Stage == "Maintain.Documentation.Verify.Alpha")
+		.expect("dispatcher full verify record");
+
+	assert_eq!(
+		Dispatcher_Full_Record.Cache,
+		Hosted::Stage::Cache_Status::Uncached
+	);
+
+	assert_eq!(
+		Dispatcher_Full_Record.Why_Rebuilt,
+		Hosted::Stage::Why_Rebuilt::Always_Run
+	);
+
+	assert!(Dispatcher_Full_Record.Success);
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_some());
+
+	let Pruned = Publish::Gc::Fn(&At, &[]);
+
+	assert_eq!(Pruned.Pruned_Trees, vec!["Alpha".to_string()]);
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	Run::Fn(
+		&At,
+		::DocumentationCore::Verb::Enum::Verify,
+		&Only,
+		false,
+		true,
+	)
+	.expect("dispatcher full verify no manifest");
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	fs::write(
+		Element_Dir.join(Tree::Path).join("doc").join("index.html"),
+		format!("<p>{} updated</p>", Active),
+	)
+	.expect("changed index");
+
+	Run::Fn(
+		&At,
+		::DocumentationCore::Verb::Enum::Verify,
+		&Only,
+		false,
+		false,
+	)
+	.expect("dispatcher incremental verify manifest");
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_some());
+
 	let _ = fs::remove_dir_all(&At);
 }
 
@@ -81,4 +148,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Documentation::{Header, Run, Tree};
+use ::DocumentationCore::{Header, Tree};
+use LibraryMaintain::Documentation::{Publish, Run};

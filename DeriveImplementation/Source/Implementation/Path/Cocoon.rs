@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Cocoon: the Cocoon source paths
+//! # DeriveImplementation::Implementation::Path::Cocoon: the Cocoon source paths
 //!
 //! ## Contract
 //!

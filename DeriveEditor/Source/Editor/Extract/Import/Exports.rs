@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Exports: The export scan.
+//! # DeriveEditor::Editor::Extract::Import::Exports: The export scan.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module owns the
 //!   shared contract.
 
 /// The export scan.

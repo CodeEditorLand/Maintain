@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender: Mountain/Vine sender evidence for reverse keys
+//! # DeriveReverse::Reverse::Sender: Mountain/Vine sender evidence for reverse keys
 //!
 //! ## Contract
 //!

@@ -27,7 +27,6 @@ path = "Source/Library.rs"
 Generator = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
-Release = { workspace = true }
 Tabular = { workspace = true }
 
 # --- External crates ---

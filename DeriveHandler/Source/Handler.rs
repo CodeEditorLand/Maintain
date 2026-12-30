@@ -1,4 +1,4 @@
-//! # Derive::Handler: one IPC handler symbol and its wire name
+//! # DeriveHandler::Handler: one IPC handler symbol and its wire name
 //!
 //! ## Contract
 //!

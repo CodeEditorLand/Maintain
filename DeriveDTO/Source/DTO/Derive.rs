@@ -1,4 +1,4 @@
-//! # Derive::DTO::Derive: the DTO derivation entry points
+//! # DeriveDTO::DTO::Derive: the DTO derivation entry points
 //!
 //! ## Contract
 //!

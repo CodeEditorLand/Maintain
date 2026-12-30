@@ -68,8 +68,10 @@ const Inputs:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Template.rs",
 	"Element/Maintain/Configuration/Source/Configuration",
 	"Element/Maintain/Configuration/Source/Configuration.rs",
+	"Element/Maintain/ConfigurationCore/Source",
+	"Element/Maintain/ConfigurationCore/Cargo.toml",
 	"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
-	"Element/Maintain/Configuration/Source/Tools/TauriConfig.rs",
+	"Element/Maintain/ToolsCore/Source/TauriConfig.rs",
 	"Element/Maintain/Configuration/Source/Validate/Check/Tauri_Config.rs",
 	".config/land/profiles.toml",
 	".config/land/generated",
@@ -487,7 +489,7 @@ fn Check_Overlays(LandRoot:&Path) -> Result<Vec<String>, String> {
 
 /// Read the `[features]` table of a Cargo manifest as feature -> implied items.
 fn Features_Of(At:&Path) -> Result<BBTreeMap<String, Vec<String>>, String> {
-	let Text = std::fs::read_to_string(At)
+	let Text = Hosted::Scan::File::Text(At)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
 	let Value:toml::Value = toml::from_str(&Text)

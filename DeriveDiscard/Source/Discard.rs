@@ -1,4 +1,4 @@
-//! # Derive::Discard: intentional null acknowledgements and their reasons
+//! # DeriveDiscard::Discard: intentional null acknowledgements and their reasons
 //!
 //! ## Contract
 //!

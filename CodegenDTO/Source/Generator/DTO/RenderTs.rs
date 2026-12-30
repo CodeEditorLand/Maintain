@@ -11,7 +11,8 @@
 //!   its real path.
 //! - `MUST` build every Sky declaration as typed model rows: `Type_Decl` with
 //!   typed `Type_Member` fields and `Type` leaves, plus typed `Import_Decl`
-//!   rows; the generator never prints TypeScript type, member or import text
+//!   rows; cross-family imports use relative `./<Family>.js` specifiers, and
+//!   the generator never prints TypeScript type, member or import text
 //!   (mechanism: `Machine::Render_Module`).
 //! - Refuses a machine refusal as `Enum::Manifest`.
 //!
@@ -40,7 +41,7 @@ pub fn Fn(Family:&Family_Model) -> Type<String> {
 	for (Other, Names) in Imports {
 		Sections.push(Section::Import(Import_Decl {
 			Names:Names.into_iter().collect(),
-			From:Other,
+			From:format!("./{Other}.js"),
 			Type_Only:true,
 		}));
 	}
@@ -51,6 +52,37 @@ pub fn Fn(Family:&Family_Model) -> Type<String> {
 
 	Machine::Entry::Render_Module::Fn(&Module { Sections })
 		.map_err(Enum::Manifest)
+}
+
+#[cfg(test)]
+mod Tests {
+	#[test]
+	fn CrossFamilyImportsUseRelativeJavaScriptSpecifiers() {
+		let Family = ::DeriveDTO::DTO::Model::Family_Model::Struct {
+			Name:String::from("Document"),
+			Outputs: ::DeriveDTO::DTO::Manifest::Outputs::Struct {
+				Sky:"Element/Sky/Source/Generated/DTO/Document.d.ts",
+				Mountain:"Element/Mountain/Configuration/Generated/DTO/Document.rs",
+			},
+			Items:Vec::new(),
+			Imports:vec![(
+				String::from("LanguageFeature"),
+				String::from("Span_Range_Struct"),
+			)],
+		};
+
+		let Rendered = super::Fn(&Family).expect("render DTO family");
+
+		assert!(
+			Rendered.contains("./LanguageFeature.js"),
+			"{Rendered}"
+		);
+
+		assert!(
+			!Rendered.contains("from \"LanguageFeature\""),
+			"{Rendered}"
+		);
+	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

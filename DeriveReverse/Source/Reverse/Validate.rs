@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Validate: the target, kind and family checks behind the reverse derivation.
+//! # DeriveReverse::Reverse::Validate: the target, kind and family checks behind the reverse derivation.
 //!
 //! ## Contract
 //!
@@ -14,7 +14,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not read files or parse tables; `Derive::Reverse::Fn::Fn` owns the
+//! - Does not read files or parse tables; `DeriveReverse::Reverse::Fn::Fn` owns the
 //!   derivation and passes the parsed facts in.
 //!
 //! Because: the validation loop and the helpers share one decision about which

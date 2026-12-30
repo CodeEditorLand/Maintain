@@ -1,4 +1,4 @@
-//! # Derive::DTO::Resolve::Unwrap_Option: Unwrap `Option<T>` and report its optional/nullable treatment.
+//! # DeriveDTO::DTO::Resolve::Unwrap_Option: Unwrap `Option<T>` and report its optional/nullable treatment.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Resolve`; the parent module owns the shared
 //!   contract.
 
 /// Unwrap `Option<T>` and report its optional/nullable treatment.

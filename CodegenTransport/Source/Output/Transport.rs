@@ -5,9 +5,9 @@
 //! - `Rust::RenderRust::Fn(Model) -> String`: render the Rust manifest module
 //!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` from the
 //!   derived `Project::Model` as `quote!` tokens printed through
-//!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`, the
-//!   `ENTRY_STRINGS`/`CHANNEL_STRINGS` pools, the packed `ENTRY_COLUMNS` and
-//!   `CHANNEL_COLUMNS` const tables over
+//!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`, the shared
+//!   `STRINGS` pool, the packed `ENTRY_COLUMNS` and `CHANNEL_COLUMNS` const
+//!   tables over
 //!   `Common::Transport::Manifest::Entry::Compact::Columns`, the thin
 //!   `Entries()` and `Channels()` wrappers over the Common compact builder, and
 //!   `Catalog()`.
@@ -43,7 +43,7 @@
 //! - Does not verify that a row's handler executes or that a wire is mounted;
 //!   the coverage tests check the source-to-manifest relation.
 //!
-//! Because: the manifest is a pure projection of `Derive::Transport`, so the
+//! Because: the manifest is a pure projection of `DeriveTransport::Transport`, so the
 //! build and `Codegen --Check` compare the same bytes.
 //!
 //! Schema index: `Transport` declares its children and owns no definition of

@@ -1,4 +1,4 @@
-//! # Derive::Channel: the wire name behind an event variant
+//! # DeriveChannel::Channel: the wire name behind an event variant
 //!
 //! ## Contract
 //!

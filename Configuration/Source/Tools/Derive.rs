@@ -17,15 +17,15 @@
 //!   `Provenance` copies the canonical `Land.Certificate/1` fields rendered
 //!   into `Generated/Tauri/Certificate.json`.
 //! - `BuildConfigDomain`: input `{ Root }`; output `BuildConfigOutput { Checks
-//!   }` mapped from `Tools::BuildConfig::Check`; `Derive` records every
+//!   }` mapped from `ToolsCore::BuildConfig::Check`; `Derive` records every
 //!   non-pass row as a finding (`error` -> `Error`, `warning` -> `Warning`,
 //!   `info` -> `Note`) and `Provenance` stamps generator, regeneration command,
 //!   `DirectiveOnly` policy, the `Checks` invariant (`Ok` when no error row
 //!   remains) and row counts in `Metadata`.
 //! - `NLSDomain`: input `{ Root, Locale, Directories }`; output `NLSOutput {
 //!   Checks, Files, Digest }`: `Checks` mapped from
-//!   `Tools::NLS::ValidateDirectories`, plus the typed extension-manifest NLS
-//!   and locale-registry projections rendered by `Tools::NLS::Projection`
+//!   `ToolsCore::NLS::ValidateDirectories`, plus the typed extension-manifest NLS
+//!   and locale-registry projections rendered by `ToolsCore::NLS::Projection`
 //!   (`Files`, `Digest`). `Artifacts` maps those rendered texts to absolute
 //!   paths under `Root`, so `Machine::Emit` writes them write-if-changed and
 //!   `Maintain Build` regenerates them before consumers compile; findings and
@@ -308,7 +308,7 @@ impl Domain for BuildConfigDomain {
 
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let Report = crate::Tools::BuildConfig::Check(&Input.Root);
+		let Report = ::ToolsCore::BuildConfig::Check(&Input.Root);
 
 		let Output = BuildConfigOutput { Checks:Check_Rows(&Report) };
 
@@ -389,7 +389,7 @@ impl Domain for NLSDomain {
 
 		Fp.Text(&Input.Root.to_string_lossy());
 
-		AddIfExists(&mut Fp, &Input.Root.join(crate::Tools::NLS::BUNDLE_ROOT))?;
+		AddIfExists(&mut Fp, &Input.Root.join(::ToolsCore::NLS::BUNDLE_ROOT))?;
 
 		if let Some(Locale) = &Input.Locale {
 			Fp.Text(&Locale.to_string_lossy());
@@ -403,7 +403,7 @@ impl Domain for NLSDomain {
 			AddIfExists(&mut Fp, Directory)?;
 		}
 
-		match crate::Tools::NLS::Projection::Input_Files(&Input.Root) {
+		match ::ToolsCore::NLS::Projection::Input_Files(&Input.Root) {
 			Ok(Files) => {
 				for Relative in Files {
 					AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
@@ -418,8 +418,8 @@ impl Domain for NLSDomain {
 		}
 
 		for Relative in [
-			"Element/Maintain/Configuration/Source/Tools/NLS.rs",
-			"Element/Maintain/Configuration/Source/Tools/NLS/Projection.rs",
+			"Element/Maintain/ToolsCore/Source/NLS.rs",
+			"Element/Maintain/ToolsCore/Source/NLS/Projection.rs",
 			"Element/Common/Configuration/Source/Workbench/Localization/LocaleLabels.rs",
 		] {
 			AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
@@ -433,7 +433,7 @@ impl Domain for NLSDomain {
 
 		Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let Report = crate::Tools::NLS::ValidateDirectories(
+		let Report = ::ToolsCore::NLS::ValidateDirectories(
 			&Input.Root,
 			Input.Locale.as_deref(),
 			&Input.Directories,
@@ -445,7 +445,7 @@ impl Domain for NLSDomain {
 
 		let mut Digest = String::new();
 
-		match crate::Tools::NLS::Projection::Derive(&Input.Root) {
+		match ::ToolsCore::NLS::Projection::Derive(&Input.Root) {
 			Ok(Derived) => {
 				Digest = Derived.Digest.clone();
 
@@ -662,11 +662,7 @@ fn AddDirectory(
 		.map_err(|Why| Error::Fn("tools.fingerprint", Why))?;
 
 	for Full in Files {
-		let Relative = Full
-			.strip_prefix(Root)
-			.unwrap_or(&Full)
-			.to_string_lossy()
-			.replace('\\', "/");
+		let Relative = Hosted::Path::Relative_Or::Fn(Root, &Full);
 
 		Fp.Text(&format!("path:{Relative}"));
 

@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Scan::Markers: the reverse send helper names that mark a file as a sender file.
+//! # DeriveReverse::Reverse::Sender::Scan::Markers: the reverse send helper names that mark a file as a sender file.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
 /// The reverse send helper names that mark a file as a sender file for the

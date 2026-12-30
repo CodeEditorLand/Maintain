@@ -1,4 +1,4 @@
-//! # Derive::SkyEvent::Constants::Source: the Sky event registry source path
+//! # DeriveChannel::SkyEvent::Constants::Source: the Sky event registry source path
 //!
 //! ## Contract
 //!

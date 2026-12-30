@@ -1,4 +1,4 @@
-//! # Derive::Channel::Project::Route: a variant joined to its wire name
+//! # DeriveChannel::Channel::Project::Route: a variant joined to its wire name
 //!
 //! ## Contract
 //!

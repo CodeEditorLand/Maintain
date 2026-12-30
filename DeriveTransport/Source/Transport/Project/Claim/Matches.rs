@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Claim::Matches: Whether one claim method names one transport value.
+//! # DeriveTransport::Transport::Project::Claim::Matches: Whether one claim method names one transport value.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Project::Claim`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Project::Claim`; the parent module owns
 //!   the shared contract.
 
 /// Whether one claim method names one transport value.

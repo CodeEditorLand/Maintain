@@ -1,0 +1,30 @@
+# RunSwitch - The pure run environment switch leaf crate: the debug, hot-reload and watch flags and their application to the child environment.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "RunSwitch 🔀 - The pure run environment switch leaf crate: the debug, hot-reload and watch flags and their application to the child environment."
+edition.workspace = true
+license.workspace = true
+name = "RunSwitch"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "RunSwitch"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+RunFallback = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }

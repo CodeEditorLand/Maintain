@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::AliasPairs: The string pairs of a `&[("Rust", "TypeScript"), ...]` initializer.
+//! # DeriveChannel::Channel::Extract::AliasPairs: The string pairs of a `&[("Rust", "TypeScript"), ...]` initializer.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
 /// The string pairs of a `&[("Rust", "TypeScript"), ...]` initializer.

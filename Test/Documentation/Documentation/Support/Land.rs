@@ -73,4 +73,5 @@ use std::{
 
 use ::Generator::Runtime::Error::Result::Type;
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
-use LibraryMaintain::Documentation::{Render::Outcome, Scope, Tree};
+use ::DocumentationCore::{Scope, Tree};
+use LibraryMaintain::Documentation::{Render::Outcome};

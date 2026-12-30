@@ -1,4 +1,4 @@
-//! # Derive::Run::Analyse::Bare: The bare type name inside any container spelling.
+//! # DeriveRun::Run::Analyse::Bare: The bare type name inside any container spelling.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Analyse`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Analyse`; the parent module owns the shared
 //!   contract.
 
 /// The bare type name inside any container spelling.

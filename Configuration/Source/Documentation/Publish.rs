@@ -17,11 +17,11 @@
 //! - `Cache::Record`/`Current`/`Expected`: recorded manifest metadata in the
 //!   shared `Hosted::Cache::Manager` namespace `maintain-documentation-publish`;
 //!   `Record` replaces the one slot per tree, and `Expected` requires matching
-//!   schema, tree and entry source identity.
+//!   schema, tree, producer and entry source identity.
 //! - `Gc::Fn`: prunes publish manifests for removed trees, corrupt/foreign/legacy
-//!   payloads and payloads whose `Cache_Key` disagrees with the entry source;
-//!   removed/corrupt covered-tree manifests are then re-recorded by `Verify` or
-//!   `Repair`.
+//!   payloads and payloads whose `Cache_Key` or producer disagrees with the
+//!   entry identity; removed/corrupt covered-tree manifests are then re-recorded
+//!   by `Verify` or `Repair`.
 //! - `Verify::Fn`: proves publish layout, host mapping, `_headers`/cache policy,
 //!   sorted non-empty inventory hashes, complete shared rustdoc metadata for
 //!   Element trees, aggregate links and recorded-manifest equality for one tree

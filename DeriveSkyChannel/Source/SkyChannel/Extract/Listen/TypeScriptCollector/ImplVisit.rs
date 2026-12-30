@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Listen::TypeScriptCollector::ImplVisit: `oxc_ast_visit::Visit<'a> for TypeScriptCollector<'a>` implementation
+//! # DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptCollector::ImplVisit: `oxc_ast_visit::Visit<'a> for TypeScriptCollector<'a>` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Listen::TypeScriptCollector`;
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen::TypeScriptCollector`;
 //!   the parent module owns the shared contract.
 
 impl<'a> Syntactic::TypeScript::Traverse::Visit<'a> for Struct<'a> {

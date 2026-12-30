@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel: one `sky://` channel and the sides that use it
+//! # DeriveSkyChannel::SkyChannel: one `sky://` channel and the sides that use it
 //!
 //! ## Contract
 //!

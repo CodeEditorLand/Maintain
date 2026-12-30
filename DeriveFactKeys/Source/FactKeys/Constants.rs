@@ -1,4 +1,4 @@
-//! # Derive::FactKeys::Constants: the paths, schema tag and channel names
+//! # DeriveFactKeys::FactKeys::Constants: the paths, schema tag and channel names
 //!
 //! ## Contract
 //!

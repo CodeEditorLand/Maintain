@@ -11,30 +11,29 @@
 //!   the inherited parent environment (one-shot Git fixtures and scenario
 //!   `process-run` steps rely on that additive behavior).
 //! - `Owned::Spawn(Name, Program, Arguments, Working_Directory, Environment,
-//!   Stdout_Log, Stderr_Log, Grace)`: launches one long-lived child with an
-//!   exclusive environment: `env_clear` removes the inherited parent
-//!   environment first and exactly the given `Environment` entries are applied,
-//!   so no parent variable (for example `Smoke`, `USER_DATA_PATH` or
-//!   `DebugREPL`) reaches the child unless the caller put it in the map. The
-//!   child also gets the explicit working directory and arguments,
-//!   stdout/stderr are redirected to the given run-scoped log files when
-//!   provided (null otherwise), an owned `Hosted::Platform::Process::Lease`
-//!   (Windows kill-on-close job object; Unix process group) is attached and
-//!   held in the process-wide `Hosted::Platform::Process::Registry` under
-//!   `Name`.
-//! - `Owned::Terminate`: releases the named lease (dropping it terminates the
-//!   whole tree), waits for the direct child and falls back to
-//!   `Hosted::Platform::Process::Terminate_Tree`; `Drop` calls it.
+//!   Stdout_Log, Stderr_Log, Grace)`: launches one long-lived child through
+//!   `Hosted::Process::Spawn::Live` with an owned lease (Windows
+//!   kill-on-close job object; Unix process group), an exclusive environment
+//!   (`ClearEnvironment` removes the inherited parent environment first and
+//!   exactly the given `Environment` entries are applied, so no parent
+//!   variable (for example `Smoke`, `USER_DATA_PATH` or `DebugREPL`)
+//!   reaches the child unless the caller put it in the map), the explicit
+//!   working directory and arguments, and the given `Grace` as the tree
+//!   kill grace. stdout/stderr are redirected to the given run-scoped log
+//!   files when provided through `Hosted::Execution::Spawn::Thread` log
+//!   pumps (null otherwise).
+//! - `Owned::Terminate`: terminates the owned tree through
+//!   `Hosted::Process::Child::Terminate`, polls `Child::Try_Wait` until the
+//!   direct child settles and joins the log pumps; `Drop` calls it.
 //! - `MUST` use the shared `Hosted` owners; this module declares no process
 //!   cleanup of its own and never shells out to `taskkill`.
 //!
 //! ## Limits
 //!
-//! - Long-lived children use `std::process::Command` for the spawn handle and
-//!   the `Hosted` lease for ownership; stdout/stderr are discarded unless the
-//!   caller names run-scoped log files. The spawner never reads the parent
-//!   environment or adds platform variables of its own: callers pass the
-//!   complete map.
+//! - Long-lived children are spawned and owned by `Hosted::Process` (`Spawn::Live`
+//!   plus `Child`); stdout/stderr are discarded unless the caller names
+//!   run-scoped log files. The spawner never reads the parent environment or
+//!   adds platform variables of its own: callers pass the complete map.
 //! - A lease is in-process: another Maintain process is not coordinated here
 //!   (the external Node lease remains the cross-process owner).
 
@@ -111,15 +110,15 @@ pub fn Run(
 	})
 }
 
-/// One long-lived child held under a named `Hosted` lease.
+/// One long-lived child held under a `Hosted::Process` owned lease.
 pub struct Owned {
 	Name:String,
 
 	PID:u32,
 
-	Grace:Duration,
+	Child:Hosted::Process::Child,
 
-	Child:std::process::Child,
+	Log_Threads:Vec<std::thread::JoinHandle<()>>,
 }
 
 impl Owned {
@@ -141,95 +140,133 @@ impl Owned {
 
 		Grace:Duration,
 	) -> Result<Self, String> {
-		let mut Command = std::process::Command::new(Program);
+		let Stdout_File = match Stdout_Log {
+			Some(Path_Text) => Some(std::fs::File::create(Path_Text).map_err(
+				|Error| {
+					format!("stdout log {}: {Error}", Path_Text.display())
+				},
+			)?),
+
+			None => None,
+		};
+
+		let Stderr_File = match Stderr_Log {
+			Some(Path_Text) => Some(std::fs::File::create(Path_Text).map_err(
+				|Error| {
+					format!("stderr log {}: {Error}", Path_Text.display())
+				},
+			)?),
+
+			None => None,
+		};
+
+		let mut Specification = Hosted::Process::Specification::New(Program);
+
+		Specification.Arguments = Arguments.to_vec();
+
+		Specification.WorkingDirectory =
+			Working_Directory.map(|Path| Path.to_path_buf());
 
 		// Owned children receive exactly the explicit map: clear inherited
 		// parent variables before applying it.
-		Command.env_clear();
+		Specification.ClearEnvironment = true;
 
-		Command.args(Arguments);
+		Specification.Environment = Environment.to_vec();
 
-		if let Some(Directory) = Working_Directory {
-			Command.current_dir(Directory);
-		}
+		Specification.Stdin = Hosted::Process::Stdin::Null;
 
-		for (Key, Value) in Environment {
-			Command.env(Key, Value);
-		}
-
-		let Stdout = match Stdout_Log {
-			Some(Path_Text) => {
-				std::fs::File::create(Path_Text)
-					.map(std::process::Stdio::from)
-					.map_err(|Error| {
-						format!("stdout log {}: {Error}", Path_Text.display())
-					})?
-			},
-
-			None => std::process::Stdio::null(),
+		Specification.Stdout = if Stdout_File.is_some() {
+			Hosted::Process::Output::Capture
+		} else {
+			Hosted::Process::Output::Null
 		};
 
-		let Stderr = match Stderr_Log {
-			Some(Path_Text) => {
-				std::fs::File::create(Path_Text)
-					.map(std::process::Stdio::from)
-					.map_err(|Error| {
-						format!("stderr log {}: {Error}", Path_Text.display())
-					})?
-			},
-
-			None => std::process::Stdio::null(),
+		Specification.Stderr = if Stderr_File.is_some() {
+			Hosted::Process::Output::Capture
+		} else {
+			Hosted::Process::Output::Null
 		};
 
-		Command
-			.stdin(std::process::Stdio::null())
-			.stdout(Stdout)
-			.stderr(Stderr);
+		Specification.KillGrace = Grace;
 
-		#[cfg(windows)]
-		{
-			use std::os::windows::process::CommandExt;
-
-			Command.creation_flags({
-				let Eliminated:u32 = 0x0800_0000;
-
-				Eliminated
-			});
-		}
-
-		let mut Child = Command.spawn().map_err(|Error| {
-			format!("launch {}: {Error}", Program.display())
-		})?;
-
-		let PID = Child.id();
-
-		let Lease = match Hosted::Platform::Process::Lease::Attach(
-			PID,
+		let mut Child = Hosted::Process::Spawn::Live(
+			&Specification,
 			Hosted::Platform::Process::Policy::Owned,
-			Grace,
-		) {
-			Ok(Lease) => Lease,
+			None,
+		)
+		.map_err(|Error| format!("launch {}: {Error}", Program.display()))?;
 
-			Err(Error) => {
-				let _ = Hosted::Platform::Process::Terminate_Tree(PID, Grace);
+		let PID = Child.PID();
 
-				let _ = Child.kill();
+		let mut Log_Threads:Vec<std::thread::JoinHandle<()>> = Vec::new();
 
-				let _ = Child.wait();
+		if let Some(File) = Stdout_File {
+			let Some(Pipe) = Child.Take_Stdout() else {
+				Child.Terminate();
 
-				return Err(format!("lease process {PID}: {Error}"));
-			},
-		};
+				return Err(String::from("stdout log pipe unavailable"));
+			};
 
-		let _ = Hosted::Platform::Process::Registry::Hold(Name, Lease);
+			let mut File = File;
 
-		Ok(Self { Name:Name.to_string(), PID, Grace, Child })
+			let mut Pipe = Pipe;
+
+			match Hosted::Execution::Spawn::Thread(
+				"scenario-process-log",
+
+				0,
+
+				move || {
+					let _ = std::io::copy(&mut Pipe, &mut File);
+				},
+			) {
+				Ok(Thread) => Log_Threads.push(Thread),
+
+				Err(Error) => {
+					Child.Terminate();
+
+					return Err(format!("stdout log pump: {Error}"));
+				},
+			}
+		}
+
+		if let Some(File) = Stderr_File {
+			let Some(Pipe) = Child.Take_Stderr() else {
+				Child.Terminate();
+
+				return Err(String::from("stderr log pipe unavailable"));
+			};
+
+			let mut File = File;
+
+			let mut Pipe = Pipe;
+
+			match Hosted::Execution::Spawn::Thread(
+				"scenario-process-log",
+
+				0,
+
+				move || {
+					let _ = std::io::copy(&mut Pipe, &mut File);
+				},
+			) {
+				Ok(Thread) => Log_Threads.push(Thread),
+
+				Err(Error) => {
+					Child.Terminate();
+
+					return Err(format!("stderr log pump: {Error}"));
+				},
+			}
+		}
+
+		Ok(Self { Name:Name.to_string(), PID, Child, Log_Threads })
 	}
 
 	/// The leased process identifier.
 	pub fn PID(&self) -> u32 { self.PID }
 
-	/// The registry name of the lease.
+	/// The caller's lease label.
 	pub fn Name(&self) -> &str { &self.Name }
 
 	/// Whether the leased process is still alive.
@@ -239,23 +276,21 @@ impl Owned {
 
 	/// Terminates the whole tree and waits for the direct child.
 	pub fn Terminate(&mut self) {
-		let _ = Hosted::Platform::Process::Registry::Release(&self.Name);
+		self.Child.Terminate();
 
 		for _ in 0..100 {
-			match self.Child.try_wait() {
+			match self.Child.Try_Wait() {
 				Ok(Some(_)) => {
-					return;
+					break;
 				},
 
 				_ => std::thread::sleep(Duration::from_millis(20)),
 			}
 		}
 
-		let _ = Hosted::Platform::Process::Terminate_Tree(self.PID, self.Grace);
-
-		let _ = self.Child.kill();
-
-		let _ = self.Child.wait();
+		for Thread in self.Log_Threads.drain(..) {
+			let _ = Thread.join();
+		}
 	}
 }
 

@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Call::Notify: Whether one callee expression is `SendNotification::Fn` or `RelayToSky::Fn`.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Call::Notify: Whether one callee expression is `SendNotification::Fn` or `RelayToSky::Fn`.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Call`; the parent module
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Call`; the parent module
 //!   owns the shared contract.
 
 /// Whether one callee expression is `SendNotification::Fn` or

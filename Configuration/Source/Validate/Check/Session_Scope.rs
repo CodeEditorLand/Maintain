@@ -210,7 +210,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut Scanned:usize = 0;
 
 	for (Path, Token) in Scope_Files {
-		match std::fs::read_to_string(Root.join(Path)) {
+		match Hosted::Scan::File::Text(&Root.join(Path)) {
 			Ok(Text) => {
 				if !Text.contains(Token) {
 					Out.Error(
@@ -382,7 +382,7 @@ fn Collect_TS(
 
 	Relative:&str,
 ) -> Option<(Vec<String>, Option<(usize, usize)>)> {
-	let Text = match std::fs::read_to_string(Path) {
+	let Text = match Hosted::Scan::File::Text(Path) {
 		Ok(Text) => Text,
 
 		Err(_) => return None,
@@ -482,7 +482,7 @@ fn Collect_Rust(
 
 	Relative:&str,
 ) -> Option<Vec<String>> {
-	let Text = match std::fs::read_to_string(Path) {
+	let Text = match Hosted::Scan::File::Text(Path) {
 		Ok(Text) => Text,
 
 		Err(_) => return None,

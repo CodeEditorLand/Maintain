@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Contract: the refusal, scope and literal contract
+//! # DeriveEditor::Editor::Lower::Contract: the refusal, scope and literal contract
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Common::Channel: The authored Common channel registry.
+//! # DeriveImplementation::Implementation::Path::Common::Channel: The authored Common channel registry.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Common`; the parent module owns
 //!   the shared contract.
 
 /// The authored Common channel registry.

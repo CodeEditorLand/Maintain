@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Relay::RelayExtractor: The relay selection pass.
+//! # DeriveChannel::Channel::Extract::Relay::RelayExtractor: The relay selection pass.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::Relay`; the parent module owns the
+//! - One leaf of `DeriveChannel::Channel::Extract::Relay`; the parent module owns the
 //!   shared contract.
 
 /// The relay selection pass.

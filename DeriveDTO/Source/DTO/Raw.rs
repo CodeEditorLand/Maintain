@@ -1,4 +1,4 @@
-//! # Derive::DTO::Raw: the raw Rust declaration records
+//! # DeriveDTO::DTO::Raw: the raw Rust declaration records
 //!
 //! ## Contract
 //!

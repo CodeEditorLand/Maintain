@@ -28,9 +28,9 @@ pub fn Run(
 
 	let Root = Options.Root_Path();
 
-	let Matrix = crate::VerificationMatrix::Evaluate::Derive(
-		crate::VerificationMatrix::Registry::Rows(),
-		crate::VerificationMatrix::Registry::Gaps(),
+	let Matrix = ::VerificationMatrix::Evaluate::Derive(
+		::VerificationMatrix::Registry::Rows(),
+		::VerificationMatrix::Registry::Gaps(),
 	);
 
 	match crate::VerificationMatrix::Gate::Check(&Root) {

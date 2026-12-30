@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Listen::FirstArgument: The first argument as a string, when it is a string literal.
+//! # DeriveSkyChannel::SkyChannel::Extract::Listen::FirstArgument: The first argument as a string, when it is a string literal.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Listen`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen`; the parent module owns
 //!   the shared contract.
 
 /// The first argument as a string, when it is a string literal.

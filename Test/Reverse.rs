@@ -10,9 +10,17 @@
 //!   generated `RouteFacts` section (a copy with an empty array still parses
 //!   the authored policy), and two derivations return identical rows.
 //! - `Policy_Section_Matches_Derived_Rows`:
-//!   `Codegen::Generator::Reverse::RenderPolicy::Fn` reproduces the committed
+//!   `CodegenReverse::Reverse::RenderPolicy::Fn` reproduces the committed
 //!   `RouteFacts` section byte for byte from the derived rows, so the generated
 //!   policy section and `ReverseRoutes.ts` are one projection.
+//! - `Compact_Projections_Match_Derived_Rows`:
+//!   `RenderProtocol::Fn` and `RenderAdapters::Fn` reproduce the committed
+//!   `ReverseProtocol.ts`/`ReverseAdapters.ts` bytes from the derived rows and
+//!   projection, emit shared string pools plus positional numeric rows/decoders
+//!   (no per-row object literals), and preserve the proxy/shape/adapter row
+//!   counts; the interface-minus-`Shape` aliases resolve the `invokeTool`
+//!   parameters/codecs for both `ExtHostChatSkills` and
+//!   `ExtHostLanguageModelTools`.
 //! - `MUST` fail loudly when the policy, Rest facts or Mountain source cannot
 //!   be read; no silent skip.
 //!

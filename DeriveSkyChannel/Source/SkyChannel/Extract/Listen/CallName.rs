@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Listen::CallName: The identifier a call's callee names, when it names one.
+//! # DeriveSkyChannel::SkyChannel::Extract::Listen::CallName: The identifier a call's callee names, when it names one.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Listen`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Listen`; the parent module owns
 //!   the shared contract.
 
 /// The identifier a call's callee names, when it names one.

@@ -217,7 +217,7 @@ impl Plan {
 /// Selected-vs-total counts for every verification column; the selection
 /// savings surface reused by Gate/Validate JSON reports and summaries.
 	pub fn Savings_JSON(&self) -> serde_json::Value {
-		let Rows = crate::VerificationMatrix::Registry::Rows();
+		let Rows = ::VerificationMatrix::Registry::Rows();
 
 		let Entries = Entries();
 
@@ -249,7 +249,7 @@ impl Plan {
 			},
 			"scenarios": {
 				"selected": self.Scenarios.len(),
-				"total": crate::Test::Scenario::Builtin::Identifiers().len(),
+				"total": ::Scenario::Builtin::Identifiers().len(),
 			},
 			"shards": {
 				"selected": self.Shards.len(),
@@ -565,7 +565,7 @@ fn Declarations() -> Vec<Declared_Input> {
 		}
 	}
 
-	for Gate in crate::VerificationMatrix::Registry::Gate_Inputs() {
+	for Gate in ::VerificationMatrix::Registry::Gate_Inputs() {
 		for Input in Gate.Inputs {
 			Out.push(Declared_Input {
 				Is_Validator:false,
@@ -577,7 +577,7 @@ fn Declarations() -> Vec<Declared_Input> {
 		}
 	}
 
-	let Named:Vec<&str> = crate::VerificationMatrix::Registry::Gate_Inputs()
+	let Named:Vec<&str> = ::VerificationMatrix::Registry::Gate_Inputs()
 		.iter()
 		.map(|Each| Each.Name)
 		.collect();
@@ -897,7 +897,7 @@ pub fn Build_With_Changed(
 
 	let Changed:Vec<String> = Changed_Set.iter().cloned().collect();
 
-	let Rows = crate::VerificationMatrix::Registry::Rows();
+	let Rows = ::VerificationMatrix::Registry::Rows();
 
 	let Declared = Declarations();
 
@@ -1588,7 +1588,7 @@ fn Full_Plan(
 
 	Reasons:&[String],
 ) -> Plan {
-	let Rows = crate::VerificationMatrix::Registry::Rows();
+	let Rows = ::VerificationMatrix::Registry::Rows();
 
 	let Entries = Entries();
 
@@ -1656,7 +1656,7 @@ fn Finalize(
 
 	Acc:Accum,
 ) -> Plan {
-	let Rows = crate::VerificationMatrix::Registry::Rows();
+	let Rows = ::VerificationMatrix::Registry::Rows();
 
 	let Entries = Entries();
 
@@ -1876,7 +1876,7 @@ fn Gate_Order(Rows:&[Row], Entries:&[Entry]) -> Vec<String> {
 		Push(Gate.Name);
 	}
 
-	for Gate in crate::VerificationMatrix::Registry::Gate_Inputs() {
+	for Gate in ::VerificationMatrix::Registry::Gate_Inputs() {
 		Push(Gate.Name);
 	}
 
@@ -2241,7 +2241,7 @@ fn Glob_Here(Pattern:&[char], Path:&[char]) -> bool {
 
 /// Normalize a path to forward slashes without a leading `./` or trailing `/`.
 pub fn Normalize(Text:&str) -> String {
-	let mut Out = Text.trim().replace('\\', "/");
+	let mut Out = Hosted::Path::Slash::Fn(Text.trim());
 
 	while Out.starts_with("./") {
 		Out = Out[2..].to_string();
@@ -2260,10 +2260,10 @@ pub fn Relative_Input(Root:&Path, Text:&str) -> String {
 
 	let Candidate = Path::new(&Normal);
 
-	match Candidate.strip_prefix(Root) {
-		Ok(Relative) => Normalize(&Relative.to_string_lossy()),
+	match Hosted::Path::Relative::Fn(Root, Candidate) {
+		Some(Relative) => Normalize(&Relative),
 
-		Err(_) => Normal,
+		None => Normal,
 	}
 }
 
@@ -2288,7 +2288,7 @@ fn Definition_Scenario(Root:&Path, File:&str) -> Option<String> {
 		return None;
 	}
 
-	let Text = std::fs::read_to_string(Root.join(File)).ok()?;
+	let Text = Hosted::Scan::File::Text(&Root.join(File)).ok()?;
 
 	let Definition = ::Scenario::Schema::Parse(&Text).ok()?;
 
@@ -2349,7 +2349,7 @@ fn Collect_Repositories(
 ) {
 	Out.push((Directory.to_path_buf(), Prefix.to_string()));
 
-	let Ok(Text) = std::fs::read_to_string(Directory.join(".gitmodules"))
+	let Ok(Text) = Hosted::Scan::File::Text(&Directory.join(".gitmodules"))
 	else {
 		return;
 	};
@@ -2457,7 +2457,7 @@ use std::path::{Path, PathBuf};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use ::GeneratorRegistry::{Input_Declaration, Input_Kind};
 
-use crate::VerificationMatrix::Model::{
+use ::VerificationMatrix::Model::{
 	Control_Kind,
 	Gate_Kind,
 	Negative_Control,

@@ -146,8 +146,8 @@ pub fn Stamp(
 	Hosted::Provenance::Emit::Attach(
 		&Hosted::Provenance::Emit::Generator::New(
 			"Maintain FeatureMatrix",
-			super::Contract::Version,
-			super::Contract::DomainID,
+			::FeatureMatrix::Contract::Version,
+			::FeatureMatrix::Contract::DomainID,
 			"cargo run -q -p Maintain -- FeatureMatrix",
 		),
 		Certificate,
@@ -169,15 +169,15 @@ pub fn Stamp(
 
 	let mut Inputs:Vec<DigestRow> = Vec::new();
 
-	for Relative in super::Contract::FingerprintFiles {
+	for Relative in ::FeatureMatrix::Contract::FingerprintFiles {
 		Inputs.push(
 			DigestRow::From_File(&Input.Root, Relative)
 				.unwrap_or_else(|_| Missing(Relative)),
 		);
 	}
 
-	for Relative in super::Contract::FingerprintDirectories {
-		let Files = super::Contract::Directory_Files(&Input.Root, Relative)
+	for Relative in ::FeatureMatrix::Contract::FingerprintDirectories {
+		let Files = crate::FeatureCore::Contract::Directory_Files(&Input.Root, Relative)
 			.unwrap_or_default();
 
 		for File in Files {
@@ -210,7 +210,7 @@ pub fn Stamp(
 
 	for Each in &Matrix.Gaps {
 		let Finding = Hosted::Derivation::Finding::New(
-			super::Contract::DomainID,
+			::FeatureMatrix::Contract::DomainID,
 			Hosted::Derivation::Severity::Note,
 			"feature-matrix-gap",
 			Each.Detail.clone(),
@@ -228,7 +228,7 @@ pub fn Stamp(
 
 	Metadata.insert(
 		String::from("OutputSchema"),
-		serde_json::Value::String(super::Contract::Version.to_string()),
+		serde_json::Value::String(::FeatureMatrix::Contract::Version.to_string()),
 	);
 
 	Metadata.insert(
@@ -270,8 +270,8 @@ pub fn Certificate_JSON(Root:&Path, Matrix:&Matrix) -> Result<String, String> {
 
 	let Generator = Hosted::Provenance::Emit::Generator::New(
 		"Maintain FeatureMatrix",
-		super::Contract::Version,
-		super::Contract::DomainID,
+		::FeatureMatrix::Contract::Version,
+		::FeatureMatrix::Contract::DomainID,
 		"cargo run -q -p Maintain -- FeatureMatrix",
 	);
 

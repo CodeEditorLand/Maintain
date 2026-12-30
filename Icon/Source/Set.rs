@@ -46,7 +46,7 @@ pub fn Generate(
 
 	Mode:Mode,
 ) -> Result<Report, String> {
-	let Source_Text = std::fs::read_to_string(Source).map_err(|Cause| {
+	let Source_Text = Hosted::Scan::File::Text(Source).map_err(|Cause| {
 		format!("icon source {}: {Cause}", Source.display())
 	})?;
 

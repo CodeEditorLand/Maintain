@@ -15,6 +15,10 @@
 use super::{
 	Compute,
 	DCE,
+	Liveness::{self, ProfileRow},
+};
+
+use ::ContributionGraph::{
 	Facts::{
 		ContributionFact,
 		InputFacts,
@@ -25,7 +29,6 @@ use super::{
 		SourceContextKey,
 		SourceWorkbenchModule,
 	},
-	Liveness::{self, ProfileRow},
 	Model::{Graph, ModuleNode, PruneCandidate},
 };
 
@@ -361,12 +364,12 @@ fn does_not_rederive_activation_events_from_contribution_projections() {
 
 	let Extension = &mut Facts.Contributions.Extensions[0];
 
-	Extension.Languages = vec![super::Facts::ManifestLanguage {
+	Extension.Languages = vec![::ContributionGraph::Facts::ManifestLanguage {
 		ID:String::from("lang.bare"),
 		..Default::default()
 	}];
 
-	Extension.Views = vec![super::Facts::ManifestView {
+	Extension.Views = vec![::ContributionGraph::Facts::ManifestView {
 		ID:String::from("view.a"),
 		..Default::default()
 	}];
@@ -471,6 +474,18 @@ fn compact_liveness_projection_is_small_and_profile_only() {
 	assert!(Compact.contains("export const GATES"));
 
 	assert!(Compact.contains("export function Profile("));
+
+	assert!(
+		Compact.contains("while (Low <= High)"),
+		"profile lookup must binary-search the sorted PROFILES table"
+	);
+
+	assert!(Compact.contains("const Row = PROFILES[Middle]!;"));
+
+	assert!(
+		!Compact.contains("PROFILES.find("),
+		"profile lookup must not linearly scan PROFILES"
+	);
 
 	assert!(Compact.contains("export function ModuleLive("));
 

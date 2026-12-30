@@ -522,6 +522,897 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("restore github readme after missing path");
 
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe source lives at Configuration/Source/Missing.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("missing relative maintain path in github docs");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing relative maintain path in github docs");
+
+	assert!(Error.contains("missing Maintain source path"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after relative maintain path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nBuild runs `Codegen::Sync` before `Prepare`.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old codegen sync symbol claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old codegen sync symbol");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after codegen sync symbol");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe ask operation lives at Element/Maintain/Configuration/Source/Knowledge/Ask.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old knowledge path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old knowledge path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after knowledge path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe stage lives at Element/Maintain/Configuration/Source/Template/Stage.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old template path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old template path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nPerformance::Metrics::Documentation counts docs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old performance documentation symbol claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old performance documentation symbol");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after template/performance claims");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nGeneric registries include `Derive::*::Registry`.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old derive registry symbol claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old derive registry symbol");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after derive registry symbol");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe manual lives at Element/Maintain/Configuration/Source/Manual/Text/README.md.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old manual path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old manual path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after manual path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe ensure adapter lives at Element/Maintain/Configuration/Source/Facts/Ensure.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old facts path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old facts path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after facts path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe coverage matrix lives at Element/Maintain/Configuration/Source/Tools/CoverageMatrix.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old tools path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old tools path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after tools path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe feature schema lives at Element/Maintain/Configuration/Source/Configuration/Feature.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old configuration path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old configuration path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after configuration path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe benchmark catalog lives at Element/Maintain/Configuration/Source/Performance/Catalog.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old performance path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old performance path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after performance path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe census lives at Element/Maintain/Configuration/Source/Census.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old census path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old census path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after census path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe inliner filesystem layer lives at Element/Maintain/Configuration/Source/CLI/Eliminate/Run.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old cli eliminate path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old cli eliminate path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after cli eliminate path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe assembly lives at Element/Maintain/Configuration/Source/Assembly.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old maintain declaration path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old maintain declaration path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after maintain declaration path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe active version lives at Element/Maintain/Configuration/Source/Documentation/Active.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old documentation path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old documentation path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after documentation path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe fallback defaults live at Element/Maintain/Configuration/Source/Run/Values/Fallback/Switch.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run fallback path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run fallback path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run fallback path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run variable names live at Element/Maintain/Configuration/Source/Run/Setup/Argument/Variable/DirEnvironmentVariable.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run variable path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run variable path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run variable path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run argument parser lives at Element/Maintain/Configuration/Source/Run/Setup/Argument.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run argument path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run argument path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run argument path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run environment switch lives at Element/Maintain/Configuration/Source/Run/Values/Environment/Switch/Apply.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run switch path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run switch path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run switch path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe build variable names live at Element/Maintain/Configuration/Source/Build/Contract/Argument/Variable/Build/CompilerEnvironmentVariable.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old build variable path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build variable path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after build variable path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe build fallback prefix lives at Element/Maintain/Configuration/Source/Build/Contract/Fallback/Prefix.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old build fallback path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build fallback path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after build fallback path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe build target detection lives at Element/Maintain/Configuration/Source/Build/Contract/Target/Detect.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old build target path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build target path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after build target path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe bundle environment lives at Element/Maintain/Configuration/Source/Build/Contract/Environment/Plist.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old build environment path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build environment path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after build environment path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe build manifest reader lives at Element/Maintain/Configuration/Source/Build/Contract/Manifest.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old build manifest path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build manifest path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after build manifest path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe build error enum lives at Element/Maintain/Configuration/Source/Build/Contract/Error.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old build error path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build error path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after build error path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe build argument parser lives at Element/Maintain/Configuration/Source/Build/Contract/Argument.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old build argument path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old build argument path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after build argument path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run error enum lives at Element/Maintain/Configuration/Source/Run/Entry/Error.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run error path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run error path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run error path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run environment rendering lives at Element/Maintain/Configuration/Source/Run/Values/Environment/Render/Format.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run render path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run render path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run render path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run workbench selection lives at Element/Maintain/Configuration/Source/Run/Values/Environment/Merge/Workbench/Names.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run workbench path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run workbench path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run workbench path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run merge filter lives at Element/Maintain/Configuration/Source/Run/Values/Environment/Merge/Filter.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run merge filter path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run merge filter path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run merge filter path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run merge validator lives at Element/Maintain/Configuration/Source/Run/Values/Environment/Merge/Validate.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run merge validator path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run merge validator path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run merge validator path");
+
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run profile model lives at Element/Maintain/Configuration/Source/Run/Setup/Profile/Model/Entry.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run profile model path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run profile model path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run profile model path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run environment merge lives at Element/Maintain/Configuration/Source/Run/Values/Environment/Merge/Resolve.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run resolve path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run resolve path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run resolve path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run status line lives at Element/Maintain/Configuration/Source/Run/Lifecycle/Log/Line/Start.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run log path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run log path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run log path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run hot-reload watcher lives at Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run watcher path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run watcher path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run watcher path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe resolved run configuration lives at Element/Maintain/Configuration/Source/Run/Setup/Config.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run config path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run config path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run config path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe run profile resolution lives at Element/Maintain/Configuration/Source/Run/Setup/Profile.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old run profile path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old run profile path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after run profile path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe language association model lives at Element/Maintain/Configuration/Source/LanguageAssociations/Model.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old language associations path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old language associations path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after language associations path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe static asset tables live at Element/Maintain/Configuration/Source/AssetTables/Model.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old asset tables path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old asset tables path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after asset tables path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe contribution graph lives at Element/Maintain/Configuration/Source/ContributionGraph/Model.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old contribution graph path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old contribution graph path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after contribution graph path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe verification matrix lives at Element/Maintain/Configuration/Source/VerificationMatrix/Model.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old verification matrix path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old verification matrix path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after verification matrix path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nThe feature matrix contract lives at Element/Maintain/Configuration/Source/FeatureMatrix/Contract.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old feature matrix path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old feature matrix path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after feature matrix path");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nSee [Missing](Missing.md).\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("missing relative markdown link claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing relative markdown link");
+
+	assert!(Error.contains("missing relative link"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after relative link");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nSee [Missing][Ref].\n\n[Ref]: MissingRef.md\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("missing relative reference link claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing relative reference link");
+
+	assert!(Error.contains("missing relative link"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after relative reference link");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nSee [Air](<../../Element/Air/README.md> \"Air\").\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("valid angle-bracket relative link");
+
+	crate::Template::Docs::Verify::Fn(Root).expect("valid angle-bracket relative link");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after angle-bracket link");
+
 	let Maintain_Readme = Root.join("Element/Maintain/README.md");
 
 	std::fs::write(
@@ -542,7 +1433,63 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("restore maintain readme");
 
+	std::fs::write(
+		&Maintain_Readme,
+		format!(
+			"# Maintain\n\nThe generator probes `Codegen::Engine::Emit::Skip`.\n\n[Land]: {Repo}/Land\n[Maintain]: {Repo}/Maintain\n"
+		),
+	)
+	.expect("unqualified generator codegen symbol claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("unqualified generator codegen symbol");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&Maintain_Readme,
+		format!("# Maintain\n\n[Land]: {Repo}/Land\n[Maintain]: {Repo}/Maintain\n"),
+	)
+	.expect("restore maintain readme after codegen symbol");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\nSpawnCocoonIOForwarders forwards IO.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("old mountain forwarder claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("old mountain forwarder");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::write(
+		&GitHub_Readme,
+		format!(
+			"# Land\n\nLand comprises {Count} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("restore github readme after mountain forwarder");
+
 	let Air_Readme = Root.join("Element/Air/README.md");
+
+	std::fs::write(
+		&Air_Readme,
+		format!(
+			"# Air\n\nThe source lives at Configuration/Source/Missing.rs.\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"
+		),
+	)
+	.expect("missing relative air path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing relative air path");
+
+	assert!(Error.contains("missing Air source path"), "{Error}");
+
+	std::fs::write(
+		&Air_Readme,
+		format!("# Air\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n"),
+	)
+	.expect("restore air readme after relative path");
 
 	std::fs::write(&Air_Readme, "# Air\n\n[Land]: https://wrong.example/Land\n[Air]: https://wrong.example/Air\n")
 		.expect("wrong element link");
@@ -576,9 +1523,9 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 
 		let Digest = Hosted::Digest::File::Fn(&Index_Path).expect("index digest");
 
-		let Identity = crate::Template::Stage::Identity(
+		let Identity = ::TemplateCore::Stage::Identity(
 			"index",
-			&crate::Template::Stage::Input("index", "Element/README.md", "bogus"),
+			&::TemplateCore::Stage::Input("index", "Element/README.md", "bogus"),
 		);
 
 		let Outputs = vec![Hosted::Stage::Cache::Output {
@@ -604,6 +1551,85 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 
 		assert!(Error.contains("stale"), "{Error}");
 	}
+}
+
+#[test]
+fn DocsVerificationSkipsWorkspaceExcludedElement() {
+	let Scratch = Scratch("docs-verify-excluded-element");
+
+	let Root = &Scratch.Root;
+
+	let Names = crate::Template::Registry::Names;
+
+	let Repo = "https://GitHub.Com/CodeEditorLand";
+
+	for Name in Names {
+		let Dir = Root.join("Element").join(Name);
+
+		std::fs::create_dir_all(&Dir).expect("element directory");
+
+		std::fs::write(
+			Dir.join("README.md"),
+			format!("# {Name}\n\n[Land]: {Repo}/Land\n[{Name}]: {Repo}/{Name}\n"),
+		)
+		.expect("element readme");
+	}
+
+	let Water = Root.join("Element/Water");
+
+	std::fs::create_dir_all(&Water).expect("excluded element directory");
+
+	std::fs::write(
+		Water.join("README.md"),
+		"# Water\n\nCatalog::JSON() projects Land.DerivationCatalog/1.\n",
+	)
+	.expect("excluded element readme");
+
+	std::fs::write(
+		Root.join("Cargo.toml"),
+		"[workspace]\nexclude = [\"Element/Water\"]\n",
+	)
+	.expect("workspace manifest");
+
+	let mut Index = String::from("## Element\n\n## Reference Links\n\n");
+
+	for Name in Names {
+		Index.push_str(&format!("[{Name}]: {Repo}/{Name}\n"));
+	}
+
+	Index.push_str(&format!(
+		"[Land]: {Repo}/Land\n[Editor]: https://GitHub.Com/DependencyCodeEditorLand/Editor\n\n"
+	));
+
+	for Name in Names {
+		Index.push_str(&format!("| [**{Name}**]({Repo}/{Name}) |\n"));
+	}
+
+	std::fs::write(Root.join("Element/README.md"), &Index).expect("element index");
+
+	let GitHub = Root.join("Documentation/GitHub");
+
+	std::fs::create_dir_all(&GitHub).expect("github docs");
+
+	std::fs::write(
+		GitHub.join("README.md"),
+		format!(
+			"# Land\n\nLand comprises {} Elements: [Air][Air].\n\n[Land]: {Repo}/Land\n[Air]: {Repo}/Air\n",
+			Names.len()
+		),
+	)
+	.expect("github readme");
+
+	crate::Template::Docs::Verify::Fn(Root).expect("excluded element docs are ignored");
+}
+
+#[test]
+fn DocsVerificationRefusesMissingElementRoot() {
+	let Scratch = Scratch("docs-verify-missing-root");
+
+	let Error = crate::Template::Docs::Verify::Fn(&Scratch.Root).expect_err("missing element root");
+
+	assert!(Error.contains("Element"), "{Error}");
 }
 
 fn Scratch(Label:&str) -> TestSupport::Scratch::Temp::Guard {

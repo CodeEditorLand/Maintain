@@ -1,4 +1,4 @@
-//! # Derive::FactKeys::Check: freshness check for the generated key artifacts
+//! # DeriveFactKeys::FactKeys::Check: freshness check for the generated key artifacts
 //!
 //! ## Contract
 //!
@@ -28,7 +28,7 @@ pub fn Fn() -> Result<(), String> {
 }
 
 pub mod At {
-	//! # Derive::FactKeys::Check::At: freshness check at an explicit root
+	//! # DeriveFactKeys::FactKeys::Check::At: freshness check at an explicit root
 	//!
 	//! ## Contract
 	//!

@@ -2010,43 +2010,19 @@ fn Check_Inner(Root:&std::path::Path) -> Result<(), String> {
 mod Test {
 	use super::*;
 
-	struct Temp {
-		Root:std::path::PathBuf,
-	}
+	fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
+		static NEXT:std::sync::atomic::AtomicUsize =
+			std::sync::atomic::AtomicUsize::new(0);
 
-	impl Temp {
-		fn Create(Label:&str) -> Self {
-			static NEXT:std::sync::atomic::AtomicUsize =
-				std::sync::atomic::AtomicUsize::new(0);
+		let Temp = TestSupport::Scratch::Temp::Fn(
+			"land-state-authority-cache",
+			&format!("{Label}-{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
+		);
 
-			let Root = std::env::temp_dir().join(format!(
-				"land-state-authority-cache-{Label}-{}-{}",
-				std::process::id(),
-				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-			));
+		std::fs::create_dir_all(Temp.Root.join("Target"))
+			.expect("create temporary root");
 
-			let _ = std::fs::remove_dir_all(&Root);
-
-			std::fs::create_dir_all(Root.join("Target"))
-				.expect("create temporary root");
-
-			Temp { Root }
-		}
-
-		fn Write(&self, Relative:&str, Text:&str) {
-			let At = self.Root.join(Relative);
-
-			if let Some(Parent) = At.parent() {
-				std::fs::create_dir_all(Parent)
-					.expect("create fixture directory");
-			}
-
-			std::fs::write(&At, Text).expect("write fixture");
-		}
-	}
-
-	impl Drop for Temp {
-		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+		Temp
 	}
 
 	fn Row() -> Store::Derived::Row::Type {
@@ -2071,10 +2047,10 @@ mod Test {
 
 	#[test]
 	fn PublishRestoresSectionFromVerifiedObjectAndReDerivesOnCorruptObject() {
-		let Temp = Temp::Create("restore");
+		let Temp = Temp("restore");
 
 		for &Relative in Inputs {
-			Temp.Write(Relative, "// fixture input\n");
+			TestSupport::Scratch::Write::Fn(&Temp.Root, Relative, "// fixture input\n");
 		}
 
 		let Root = &Temp.Root;

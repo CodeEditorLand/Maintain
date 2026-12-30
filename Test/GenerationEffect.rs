@@ -14,9 +14,11 @@
 //!   writes and compares through
 //!   `Generator::Codegen::Engine::Emit::Write`/`Emit::Apply` or the
 //!   `Emit::Skip` pre-render probe that delegates to it; the generator tree
-//!   contains no `Table::Differs`, `Table::Write`, `Hosted::File::WriteChanged`
-//!   or `WriteChangedBytes` call, and `std::fs::write` appears only in
-//!   `Generator/Reverse/Fn.rs` for the authored `ReversePolicy.ts` section.
+//!   contains no `Table::Differs`, `Table::Write` or `WriteChangedBytes` call
+//!   (the shared `CodegenOutput/Source/Output/Batch.rs` Verbatim path is the
+//!   one documented `Hosted::File::WriteChanged` user), and `std::fs::write`
+//!   appears only in `CodegenReverse/Source/Reverse/Fn.rs` for the authored
+//!   `ReversePolicy.ts` section.
 //! - `Pre_Render_Skip_Resolves_Outputs_Through_Stage_Cache`: a pre-render
 //!   marker skips the renderer for an unchanged artifact, re-renders on a
 //!   changed material or tampered output, never records on a dry run, and

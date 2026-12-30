@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::RequestCollector::Wire: the `sky://` wire an expression resolves to
+//! # DeriveSkyChannel::SkyChannel::RequestCollector::Wire: the `sky://` wire an expression resolves to
 //!
 //! ## Contract
 //!

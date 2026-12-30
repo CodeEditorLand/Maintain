@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Call: One parsed Rust call: callee name, byte index and top-level arguments.
+//! # DeriveReverse::Reverse::Sender::Call: One parsed Rust call: callee name, byte index and top-level arguments.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the shared
 //!   contract.
 
 /// One parsed Rust call: callee name, byte index and top-level arguments.

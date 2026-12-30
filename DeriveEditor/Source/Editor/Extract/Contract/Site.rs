@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Contract::Site: Where a projected type sits, which is what decides its numeric domain.
+//! # DeriveEditor::Editor::Extract::Contract::Site: Where a projected type sits, which is what decides its numeric domain.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Extract::Contract`; the parent module owns
 //!   the shared contract.
 
 /// Where a projected type sits, which is what decides its numeric domain.

@@ -152,13 +152,7 @@ fn Prune(
 
 	Removed:&mut u64,
 ) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
+	for Path in Hosted::Walk::Entries::Fn(Dir) {
 		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
 			continue;
 		};
@@ -166,11 +160,9 @@ fn Prune(
 		if Meta.is_dir() {
 			Prune(Root, &Path, Allowed, Removed);
 		} else {
-			let Ok(Rel) = Path.strip_prefix(Root) else {
+			let Some(Rel) = Hosted::Path::Relative::Fn(Root, &Path) else {
 				continue;
 			};
-
-			let Rel = Hosted::Path::Slash::Fn(&Rel.to_string_lossy());
 
 			if !Allowed.contains(Rel.as_str())
 				&& std::fs::remove_file(&Path).is_ok()
@@ -189,22 +181,14 @@ fn Walk(
 
 	Out:&mut Vec<(String, String)>,
 ) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
+	for Path in Hosted::Walk::Entries::Fn(Dir) {
 		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
 			continue;
 		};
 
-		let Ok(Rel) = Path.strip_prefix(Root) else {
+		let Some(Rel) = Hosted::Path::Relative::Fn(Root, &Path) else {
 			continue;
 		};
-
-		let Rel = Hosted::Path::Slash::Fn(&Rel.to_string_lossy());
 
 		if Meta.is_dir() {
 			Out.push((Rel.clone(), format!("d\0{Rel}")));

@@ -1,4 +1,4 @@
-//! # Derive::DTO::Model::Variant_Model: One enum variant.
+//! # DeriveDTO::DTO::Model::Variant_Model: One enum variant.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Model`; the parent module owns the shared
 //!   contract.
 
 /// One enum variant.

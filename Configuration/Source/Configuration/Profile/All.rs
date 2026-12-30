@@ -9,7 +9,7 @@
 //!
 //! - Does not filter: every declared profile is returned.
 //! - Borrows the names from `Config`; it does not copy them.
-//! - Does not resolve aliases: `Configuration::CLI` owns them.
+//! - Does not resolve aliases: `ConfigurationCore::CLI` owns them.
 
 /// List every profile name, sorted.
 pub fn Fn(Config:&Struct) -> Vec<&str> {

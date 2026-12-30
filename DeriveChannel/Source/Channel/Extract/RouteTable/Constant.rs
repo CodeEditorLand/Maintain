@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::RouteTable::Constant: The initialiser of one named constant, following an out-of-line module.
+//! # DeriveChannel::Channel::Extract::RouteTable::Constant: The initialiser of one named constant, following an out-of-line module.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::RouteTable`; the parent module owns
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
 /// The initialiser of `Name` inside `Items`, following an out-of-line

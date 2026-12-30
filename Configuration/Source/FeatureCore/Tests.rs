@@ -152,6 +152,52 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 	}
 }
 
+/// Build a pure test core around the given profile snapshots.
+fn Core_With_Profiles(Profiles:Vec<FeatureSnapshot>) -> Core {
+	let Count = Profiles.len();
+
+	Core {
+		Schema:String::from("land.feature-core/1"),
+
+		Version:Contract::Version.to_string(),
+
+		Domain:Contract::DomainID.to_string(),
+
+		Classification:String::new(),
+
+		Features:Registry::Features().iter().map(Feature_Def).collect(),
+
+		Capabilities:Registry::Capabilities()
+			.iter()
+			.map(Capability_Def)
+			.collect(),
+
+		Profiles,
+
+		Invariants:Vec::new(),
+
+		Gaps:Vec::new(),
+
+		Counts:CountsRow {
+			Profiles:Count,
+
+			Features:Registry::Features().len(),
+
+			Capabilities:Registry::Capabilities().len(),
+
+			ReactorProfiles:0,
+
+			EnabledFeatures:0,
+
+			NativeStrategies:0,
+
+			UpstreamShimStrategies:0,
+		},
+
+		Digest:"a".repeat(64),
+	}
+}
+
 #[test]
 fn Registry_Declares_Unique_Features_And_Capabilities() {
 	let Features = Registry::Features();
@@ -634,8 +680,57 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 
 	assert!(
 		Rust.contains("pub const SHIM_NON_REACTOR:&str =")
-			&& Rust.contains("Implementation:SHIM_NON_REACTOR"),
-		"FeatureDef must carry the shared implementation once"
+			&& Rust.contains("\tSHIM_NON_REACTOR,")
+			&& Rust.contains("Implementation:Text(STRINGS, FEATURE_IMPLEMENTATION, Index)"),
+		"FeatureDef must carry the shared implementation once through the pool"
+	);
+
+	assert!(
+		Rust.contains("const STRINGS:&[&'static str] = &[")
+			&& Rust.contains(
+				"const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize)"
+			)
+			&& Rust.contains("const fn Build_Features() -> [FeatureDef;")
+			&& Rust.contains("const fn Build_Capabilities() -> [CapabilityDef;")
+			&& Rust.contains("const fn Build_Profiles() -> [ProfileSnapshot;")
+			&& Rust.contains("pub const FEATURES:&[FeatureDef] = &Build_Features();")
+			&& Rust.contains(
+				"pub const CAPABILITIES:&[CapabilityDef] = &Build_Capabilities();"
+			)
+			&& Rust.contains(
+				"pub const PROFILES:&[ProfileSnapshot] = &Build_Profiles();"
+			),
+		"missing compact pooled Rust row tables"
+	);
+
+	assert!(
+		Rust.contains(
+			"Profiles:FEATURE_PROFILES[FEATURE_PROFILES_COLUMN[Index] as usize]"
+		) && Rust.contains(
+			"Values:CAPABILITY_VALUES[CAPABILITY_VALUES_COLUMN[Index] as usize]"
+		) && Rust.contains(
+			"Enabled:PROFILE_ENABLED[PROFILE_ENABLED_COLUMN[Index] as usize]"
+		) && Rust.contains(
+			"Inactive:PROFILE_INACTIVE[PROFILE_INACTIVE_COLUMN[Index] as usize]"
+		) && Rust.contains(
+			"Capabilities:PROFILE_CAPABILITIES[PROFILE_CAPABILITIES_COLUMN[Index] as usize]"
+		) && Rust.contains(
+			"CargoFeatures:PROFILE_CARGO_FEATURES[PROFILE_CARGO_FEATURES_COLUMN[Index] as usize]"
+		),
+		"compact builders must reference shared list tables"
+	);
+
+	assert!(
+		Rust.contains("FEATURE_INDEX.partition_point")
+			&& Rust.contains("CAPABILITY_INDEX.partition_point")
+			&& Rust.contains("PROFILE_INDEX.partition_point"),
+		"lookups must binary-search sorted index tables"
+	);
+
+	assert!(
+		!Rust.contains("Owner:\"Mountain\"")
+			&& Rust.matches("\t\"Mountain\",").count() == 1,
+		"shared pool must emit repeated owner strings once"
 	);
 
 	assert_eq!(
@@ -662,9 +757,43 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 	);
 
 	assert!(
+		Compact.contains(
+			"export const CapabilityNames: readonly CapabilityName[] = Object.values(CapabilityName);"
+		) && Compact.contains("return Object.hasOwn(CapabilityName, Value);")
+			&& !Compact.contains(
+				"export const CapabilityNames: readonly CapabilityName[] = [\n"
+			),
+		"capability names must derive from CapabilityName without a duplicated name array"
+	);
+
+	assert!(
+		Compact.contains("const CapabilityDomainNames: readonly string[] = [")
+			&& Compact.contains("const CapabilityDomainIndices: readonly number[] = [")
+			&& Compact.contains("const CapabilityDefaultIndices: readonly number[] = [")
+			&& Compact.contains(
+				"const CapabilityValueRows: readonly (readonly string[])[] = ["
+			)
+			&& Compact.contains(
+				"const BuildCapabilityRecord = <Value>(Values: readonly Value[]): Readonly<Record<CapabilityName, Value>> =>"
+			)
+			&& Compact.contains(
+				"export const CapabilityDomain: Readonly<Record<CapabilityName, string>> = BuildCapabilityRecord(CapabilityDomainIndices.map((Index): string => CapabilityDomainNames[Index]!));"
+			)
+			&& Compact.contains(
+				"export const CapabilityDefault: Readonly<Record<CapabilityName, string>> = BuildCapabilityRecord(CapabilityValueRows.map((Values, Index): string => Values[CapabilityDefaultIndices[Index]!]!));"
+			)
+			&& Compact.contains(
+				"export const CapabilityValues: Readonly<Record<CapabilityName, readonly string[]>> = BuildCapabilityRecord(CapabilityValueRows);"
+			)
+			&& !Compact.contains("\tRemoteProcedureCall: \"Transport\",")
+			&& !Compact.contains("\tRemoteProcedureCall: \"gRPC\","),
+		"capability maps must derive from compact domain/default/value rows aligned to CapabilityNames"
+	);
+
+	assert!(
 		TypeScript.contains("export * from \"./Capability.js\";")
 			&& TypeScript.contains(
-				"import { IsCapabilityName } from \"./Capability.js\";"
+				"import { CapabilityNames, CapabilityValues, IsCapabilityName } from \"./Capability.js\";"
 			)
 			&& !TypeScript.contains("export const CapabilityName = {")
 			&& !TypeScript.contains("export const CapabilityDefault:")
@@ -677,9 +806,15 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 	);
 
 	assert!(
-		TypeScript.contains(
-			"export const FeatureNames: readonly FeatureName[] = Object.values(FeatureName);"
-		)
+		TypeScript.contains("const FeatureNameRows = [")
+			&& TypeScript.contains("export const FeatureName = Object.fromEntries(")
+			&& TypeScript.contains(
+				") as { readonly [Key in (typeof FeatureNameRows)[number]]: Key };"
+			)
+			&& !TypeScript.contains("export const FeatureName = {")
+			&& TypeScript.contains(
+				"export const FeatureNames: readonly FeatureName[] = Object.values(FeatureName);"
+			)
 			&& TypeScript.contains(
 				"export const ProfileNames: readonly string[] = Object.keys(ProfileFlavor);"
 			)
@@ -689,7 +824,7 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 			&& TypeScript.contains("export const ProfileCapabilities:")
 			&& TypeScript.contains("export function CapabilityValue(")
 			&& TypeScript.contains("export function IsFeatureName("),
-		"missing TypeScript profile/kind/flavor/build/capability queries"
+		"missing TypeScript profile/kind/flavor/build/capability queries or feature-name derivation"
 	);
 
 	for Capability in Registry::Capabilities() {
@@ -704,18 +839,184 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 	}
 
 	assert!(
-		Contract::Projections.iter().any(|&(Key, Path, ..)| {
-			Key == "Common.FeatureCore.Capability"
-				&& Path == Contract::CapabilityTypeScriptModule
-		}),
-		"compact capability projection must be declared in Contract::Projections"
+		TypeScript.contains("const ProfileStrings: readonly string[] = ")
+			&& TypeScript.contains(
+				"const ProfileKindRows: readonly (readonly [number, number, number, number])[] = ["
+			)
+			&& TypeScript.contains(
+				"const CargoFeatureRows: readonly (readonly number[])[] = ["
+			)
+			&& TypeScript.contains(
+				"const ProfileCapabilityRows: readonly (readonly number[])[] = ["
+			)
+			&& TypeScript.contains("const CapabilityOrder: readonly number[] = [")
+			&& TypeScript.contains(
+				"const ProfileFeatureRows: readonly (readonly number[])[] = ["
+			)
+			&& TypeScript.contains(
+				"const ProfileRows: readonly ProfileRow[] = ["
+			)
+			&& TypeScript.contains(
+				"type ProfileRow = readonly [number, number, number, number, number, number, number, number];"
+			)
+			&& TypeScript.contains(
+				"const ProfileMap = <Value>(Select: (Row: ProfileRow, Index: number) => Value): Record<string, Value> =>"
+			)
+			&& TypeScript.contains(
+				"const ResolveFeatureNames = (Indices: readonly number[]): string[] => Indices.map((Each): string => FeatureNames[Each]!);"
+			),
+		"missing compact profile row tables"
 	);
 
 	assert!(
-		Render::Render_TS(&Core).contains(
+		TypeScript.contains(
+			"const ProfileStrings: readonly string[] = \"debug|test|dev|Tauri|Bundled|CocoonNode|TauriIPC\".split(\"|\");"
+		) && TypeScript.contains(
+			"const ProfileKindRows: readonly (readonly [number, number, number, number])[] = [\n\t[3, 4, 5, 6],\n];"
+		) && TypeScript.contains(
+			"const ProfileCapabilityRows: readonly (readonly number[])[] = [\n\t[0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 2, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0],\n];"
+		) && TypeScript.contains(
+			"const CapabilityOrder: readonly number[] = [29, 10, 8, 20, 9, 12, 30, 13, 31, 14, 3, 6, 4, 5, 1, 17, 21, 2, 27, 15, 24, 11, 23, 0, 19, 7, 22, 26, 28, 16, 18, 25, 32];"
+		) && TypeScript.contains("\t[0, 1, 0, 0, 2, 0, 0, 0],")
+			&& TypeScript.contains("\t[0, 1, 1, 0, 2, 1, 0, 0],"),
+		"compact profile rows must preserve profile order and shared table references"
+	);
+
+	let Profile_Section = TypeScript
+		.split("const ProfileRows:")
+		.nth(1)
+		.expect("profile rows section")
+		.split("];")
+		.next()
+		.expect("profile rows end");
+
+	assert_eq!(
+		Profile_Section.matches("],\n").count(),
+		2,
+		"one compact profile row per profile snapshot"
+	);
+
+	assert_eq!(
+		TypeScript.matches("\"FeatureCore\"").count(),
+		1,
+		"feature identifiers must be emitted once in FeatureNameRows"
+	);
+
+	assert_eq!(
+		TypeScript.matches("\"debug|").count(),
+		1,
+		"profile base names must be emitted once in ProfileStrings"
+	);
+
+	assert_eq!(
+		TypeScript.matches("|Tauri|").count(),
+		1,
+		"shared kind strings must be emitted once in ProfileStrings"
+	);
+
+	assert!(
+		TypeScript.contains(
+			"export const ProfileFlavor: Record<string, string> = ProfileMap((Row, _Index) => ProfileStrings[Row[1]]!);"
+		) && TypeScript.contains(
+			"export const ProfileReactor: Record<string, boolean> = ProfileMap((Row, _Index) => Row[2] === 1);"
+		) && TypeScript.contains(
+			"export const ProfileBase: Record<string, string> = ProfileMap((Row, _Index) => ProfileStrings[Row[0]]!);"
+		) && TypeScript.contains(
+			"export const ProfileKind: Record<string, ProfileKind> = ProfileMap((Row, _Index) => {"
+		) && TypeScript.contains(
+			"export const ProfileBuild: Record<string, ProfileBuild> = ProfileMap((Row, _Index) => ({ CargoProfile: ProfileStrings[Row[4]]!, Reactor: Row[2] === 1, CargoFeatures: ResolveFeatureNames(CargoFeatureRows[Row[5]]!) }));"
+		) && TypeScript.contains(
+			"export const ProfileCapabilities: Record<string, Record<string, string>> = ProfileMap((Row, _Index) => {"
+		) && TypeScript.contains(
+			"export const ProfileFeatures: Record<string, readonly string[]> = ProfileMap((Row, _Index) => ResolveFeatureNames(ProfileFeatureRows[Row[7]]!));"
+		) && TypeScript.contains(
+			"const ProfileMap = <Value>(Select: (Row: ProfileRow, Index: number) => Value): Record<string, Value> =>"
+		) && TypeScript.contains(
+			"Object.fromEntries(ProfileRows.map((Row, Index): [string, Value] => [ProfileNameOf(Row, Index), Select(Row, Index)]));"
+		) && TypeScript.contains("\tconst Kind = ProfileKindRows[Row[3]]!;")
+			&& TypeScript.contains(
+				"return { Shell: ProfileStrings[Kind[0]]!, Workbench: ProfileStrings[Kind[1]]!, ExtensionHost: ProfileStrings[Kind[2]]!, Transport: ProfileStrings[Kind[3]]! };"
+			)
+			&& TypeScript.contains("\tconst Values = ProfileCapabilityRows[Row[6]]!;")
+			&& TypeScript.contains(
+				"return Object.fromEntries(CapabilityOrder.map((Index): [string, string] => [CapabilityNames[Index]!, CapabilityValues[CapabilityNames[Index]!]![Values[Index]!]!]));"
+			),
+		"profile maps must derive from the compact profile rows"
+	);
+
+	assert!(
+		!TypeScript.contains("CargoFeatures_")
+			&& !TypeScript.contains("ProfileCapabilities_")
+			&& !TypeScript.contains("ProfileFeatures_")
+			&& !TypeScript.contains("\t\"debug\": \"test\",")
+			&& !TypeScript.contains("\t\"debug\": { Shell:")
+			&& !TypeScript.contains("\t\"debug\": { ...ProfileCapabilities_")
+			&& !TypeScript.contains("{ ...ProfileKindRows[Row[4]]! }")
+			&& !TypeScript.contains("{ ...ProfileCapabilityRows[Row[7]]! }"),
+		"profile maps must not repeat per-profile literals or internal table constants"
+	);
+
+	for (Key, Path) in [
+		("Mountain.FeatureCore.Manifest", Contract::RuntimeModule),
+		("Sky.FeatureCore.Defines", Contract::DefinesModule),
+		("Common.FeatureCore.Capability", Contract::CapabilityTypeScriptModule),
+		("Common.FeatureCore.Runtime", Contract::RuntimeTypeScriptModule),
+	] {
+		assert!(
+			Contract::Projections
+				.iter()
+				.any(|&(Projection_Key, Projection_Path, ..)| {
+					Projection_Key == Key && Projection_Path == Path
+				}),
+			"missing FeatureCore projection {Key}"
+		);
+	}
+
+	let Defines = Render::Render_TS(&Core);
+
+	assert!(
+		Defines.contains(
 			"export * from \"@codeeditorland/common/Generated/FeatureCore/Runtime.js\";"
-		),
-		"Sky defines must re-export the one Common runtime API"
+		) && !Defines.contains("export const ProfileFlavor")
+			&& !Defines.contains("export const ProfileKind")
+			&& !Defines.contains("export const CapabilityName")
+			&& !Defines.contains("export const CapabilityNames")
+			&& !Defines.contains("export const FeatureName"),
+		"Sky defines must re-export the one Common runtime API without a second table"
+	);
+
+	assert!(
+		!TypeScript.contains("__LAND_TEMPLATE_")
+			&& !Compact.contains("__LAND_TEMPLATE_")
+			&& !Defines.contains("__LAND_TEMPLATE_"),
+		"generated projections must not retain template placeholders"
+	);
+
+	assert_eq!(
+		Render::Render_Runtime_TS(&Core),
+		TypeScript,
+		"runtime TypeScript projection must be deterministic"
+	);
+
+	assert_eq!(
+		Render::Render_Capability_TS(&Core),
+		Compact,
+		"capability TypeScript projection must be deterministic"
+	);
+
+	assert_eq!(
+		Render::Render_TS(&Core),
+		Defines,
+		"Sky defines projection must be deterministic"
+	);
+
+	assert!(
+		TypeScript.contains(
+			"const ProfileNameOf = (Row: (typeof ProfileRows)[number], _Index: number): string => ProfileStrings[Row[0]]! + (Row[2] === 1 ? \"-reactor\" : \"\");"
+		) && TypeScript.matches("ProfileNameOf(Row, Index)").count() == 1
+			&& TypeScript.matches("\t[0, 1, 0, 0, 2, 0, 0, 0],").count() == 1
+			&& TypeScript.matches("\t[0, 1, 1, 0, 2, 1, 0, 0],").count() == 1,
+		"base/reactor naming rule must fold profile names without repeating rows"
 	);
 }
 
@@ -809,4 +1110,155 @@ fn Compact_Profile_Indices_Round_Trip_Through_FeatureDef() {
 
 		assert_eq!(Actual_Inactive, Expected_Inactive);
 	}
+}
+
+
+#[test]
+fn Render_Runtime_TS_Dedupes_Shared_Profile_Tables() {
+	let mut First = Snapshot("alpha", "alpha", false);
+
+	let mut Second = Snapshot("alpha-reactor", "alpha", true);
+
+	First.Shell = String::from("Browser");
+
+	First
+		.Capabilities
+		.insert(String::from("IPC"), String::from("Node"));
+
+	First.Features[0].Enabled = !First.Features[0].Enabled;
+
+	let TypeScript =
+		Render::Render_Runtime_TS(&Core_With_Profiles(vec![First, Second]));
+
+	assert!(
+		TypeScript.contains(
+			"const ProfileStrings: readonly string[] = \"alpha|test|dev|Browser|Bundled|CocoonNode|TauriIPC|Tauri\".split(\"|\");"
+		) && TypeScript.contains(
+			"const ProfileKindRows: readonly (readonly [number, number, number, number])[] = [\n\t[3, 4, 5, 6],\n\t[7, 4, 5, 6],\n];"
+		) && TypeScript.contains("\t[0, 1, 0, 0, 2, 0, 0, 0],")
+			&& TypeScript.contains("\t[0, 1, 1, 1, 2, 1, 1, 1],"),
+		"shared profile tables must keep one row per distinct kind and reference set"
+	);
+
+	let Capability_Section = TypeScript
+		.split("const ProfileCapabilityRows:")
+		.nth(1)
+		.expect("capability rows section")
+		.split("];")
+		.next()
+		.expect("capability rows end");
+
+	assert_eq!(
+		Capability_Section.matches("],\n").count(),
+		2,
+		"distinct profile capability sets must emit two shared rows"
+	);
+
+	let Feature_Section = TypeScript
+		.split("const ProfileFeatureRows:")
+		.nth(1)
+		.expect("feature rows section")
+		.split("];")
+		.next()
+		.expect("feature rows end");
+
+	assert_eq!(
+		Feature_Section.matches("],\n").count(),
+		2,
+		"distinct enabled feature sets must emit two shared rows"
+	);
+
+	assert_eq!(
+		TypeScript.matches("ProfileNameOf(Row, Index)").count(),
+		1,
+		"base/reactor naming rule must fold every profile map key"
+	);
+}
+
+#[test]
+fn Render_Runtime_TS_Falls_Back_To_Explicit_Profile_Names() {
+	let Profiles = vec![
+		Snapshot("alpha", "beta", false),
+		Snapshot("gamma", "beta", true),
+	];
+
+	let TypeScript = Render::Render_Runtime_TS(&Core_With_Profiles(Profiles));
+
+	assert!(
+		TypeScript.contains(
+			"const ProfileNameRows: readonly string[] = [\n\t\"alpha\",\n\t\"gamma\",\n];"
+		) && TypeScript.contains(
+			"const ProfileNameOf = (_Row: (typeof ProfileRows)[number], Index: number): string => ProfileNameRows[Index]!;"
+		) && !TypeScript.contains("ProfileStrings[Row[0]]! + (Row[2] === 1"),
+		"non-conforming profile names must fall back to explicit name rows"
+	);
+
+	assert!(
+		TypeScript.contains(
+			"return { Shell: ProfileStrings[Kind[0]]!, Workbench: ProfileStrings[Kind[1]]!, ExtensionHost: ProfileStrings[Kind[2]]!, Transport: ProfileStrings[Kind[3]]! };"
+		) && TypeScript.contains(
+			"export const ProfileBuild: Record<string, ProfileBuild> = ProfileMap((Row, _Index) => ({ CargoProfile: ProfileStrings[Row[4]]!, Reactor: Row[2] === 1, CargoFeatures: ResolveFeatureNames(CargoFeatureRows[Row[5]]!) }));"
+		),
+		"fallback profile maps must key through the explicit name rows"
+	);
+}
+
+#[test]
+fn Render_Runtime_TS_Handles_No_Profiles() {
+	let TypeScript = Render::Render_Runtime_TS(&Core_With_Profiles(Vec::new()));
+
+	assert!(
+		TypeScript.contains(
+			"const ProfileRows: readonly ProfileRow[] = [\n];"
+		) && TypeScript.contains(
+			"const ProfileNameOf = (Row: (typeof ProfileRows)[number], _Index: number)"
+		) && !TypeScript.contains("ProfileNameRows"),
+		"empty profile cores must emit an empty row table with the rule name helper"
+	);
+}
+
+#[test]
+fn Render_Respects_Reordered_Core_Capabilities() {
+	let mut Core = Core_With_Profiles(vec![Snapshot("debug", "debug", false)]);
+
+	Core.Capabilities.reverse();
+
+	let Compact = Render::Render_Capability_TS(&Core);
+
+	let TypeScript = Render::Render_Runtime_TS(&Core);
+
+	assert!(
+		Compact.contains(
+			"export const CapabilityName = {\n\tWebSocket: \"WebSocket\",\n\tExtensionHost: \"ExtensionHost\",\n\tEncryption: \"Encryption\","
+		),
+		"capability vocabulary must preserve the core capability order"
+	);
+
+	assert!(
+		TypeScript.contains(
+			"const CapabilityOrder: readonly number[] = [3, 22, 24, 12, 23, 20, 2, 19, 1, 18, 29, 26, 28, 27, 31, 15, 11, 30, 5, 17, 8, 21, 9, 32, 13, 25, 10, 6, 4, 16, 14, 7, 0];"
+		) && TypeScript.contains(
+			"const ProfileCapabilityRows: readonly (readonly number[])[] = [\n\t[0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 2, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0],\n];"
+		),
+		"profile capability rows and order must follow the core capability order"
+	);
+}
+
+#[test]
+fn Render_Preserves_Profile_Insertion_Order() {
+	let Forward = Render::Render_Runtime_TS(&Core_With_Profiles(vec![
+		Snapshot("alpha", "alpha", false),
+		Snapshot("alpha-reactor", "alpha", true),
+	]));
+
+	let Reversed = Render::Render_Runtime_TS(&Core_With_Profiles(vec![
+		Snapshot("alpha-reactor", "alpha", true),
+		Snapshot("alpha", "alpha", false),
+	]));
+
+	assert!(
+		Forward.contains("\t[0, 1, 0, 0, 2, 0, 0, 0],\n\t[0, 1, 1, 0, 2, 1, 0, 0],")
+			&& Reversed.contains("\t[0, 1, 1, 0, 2, 0, 0, 0],\n\t[0, 1, 0, 0, 2, 1, 0, 0],"),
+		"compact profile rows must follow the core profile insertion order"
+	);
 }

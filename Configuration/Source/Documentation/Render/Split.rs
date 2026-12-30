@@ -37,4 +37,4 @@ use ::Runtime::{
 	Report::{self, Phase},
 };
 
-use crate::Documentation::{Header, Scope, Tree};
+use ::DocumentationCore::{Header, Scope, Tree};

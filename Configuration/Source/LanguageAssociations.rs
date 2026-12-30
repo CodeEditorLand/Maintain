@@ -34,20 +34,18 @@
 //! - The generated tables are a typed projection for Mountain's resolver; the
 //!   derivation itself never parses the generated Rust file back.
 //!
+//! `Model`, `Compute` and `Facts` live in the lower `LanguageAssociations` leaf
+//! crate (`::LanguageAssociations::{Model, Compute, Facts}`); this module keeps
+//! the domain adapters (`Derive`, `Gate`, `Render`, `Tests`).
+//!
 //! Because: Mountain's built-in extension/filename tables, syntax-highlighting
 //! aliases and language-id baseline were hand-checked-in copies of VS Code
 //! manifest data; one derived projection keeps them aligned with the Rest
 //! contribution fact and the vendored manifests.
 
-pub mod Compute;
-
 pub mod Derive;
 
-pub mod Facts;
-
 pub mod Gate;
-
-pub mod Model;
 
 pub mod Render;
 

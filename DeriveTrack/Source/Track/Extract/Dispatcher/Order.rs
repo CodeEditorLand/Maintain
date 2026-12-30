@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Dispatcher::Order: The `Try!`/`TryDeclining!` sequence, in source order.
+//! # DeriveTrack::Track::Extract::Dispatcher::Order: The `Try!`/`TryDeclining!` sequence, in source order.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
 //!   the shared contract.
 
 /// The `Try!`/`TryDeclining!` sequence, in source order, including a domain

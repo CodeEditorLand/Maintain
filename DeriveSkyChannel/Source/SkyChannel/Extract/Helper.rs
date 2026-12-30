@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Helper: the `...::<Module>::Fn` helper references and their resolution.
+//! # DeriveSkyChannel::SkyChannel::Extract::Helper: the `...::<Module>::Fn` helper references and their resolution.
 //!
 //! ## Contract
 //!

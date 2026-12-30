@@ -38,24 +38,31 @@ pub fn Fn(ID:&str) -> Result<String, String> {
 			String::from("no Rest binary under Target/debug or Target/release")
 		})?;
 
-	let Output = std::process::Command::new(&Binary)
-		.arg(Verb)
-		.output()
+	let Specification = Hosted::Process::Specification::New(Binary.clone())
+		.With_Arguments([Verb]);
+
+	let Cancel = Hosted::Process::Cancellation::New();
+
+	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
 		.map_err(|Error| format!("Rest {Verb} failed to start: {Error}"))?;
 
-	match Output.status.success() {
+	match Outcome.Success {
 		true => {
 			Ok(format!(
 				"derive {ID} -> Rest {Verb} ran ({} byte(s) of output)",
-				Output.stdout.len()
+				Outcome.Stdout.Len()
 			))
 		},
 
 		false => {
 			Err(format!(
 				"Rest {Verb} exited {}: {}",
-				Output.status,
-				String::from_utf8_lossy(&Output.stderr).trim()
+				match Outcome.ExitCode {
+					Some(Code) => Code.to_string(),
+
+					None => String::from("signal"),
+				},
+				Outcome.Stderr.Text().trim()
 			))
 		},
 	}

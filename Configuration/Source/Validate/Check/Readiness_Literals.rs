@@ -247,7 +247,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// hits and shrink notes keep the exact sequential order.
 	let Scans:Vec<Option<(usize, Vec<String>, Vec<String>)>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(Relative, File)| {
-			let Scan = match std::fs::read_to_string(File) {
+			let Scan = match Hosted::Scan::File::Text(File) {
 				Ok(Text) => {
 					let Is_TypeScript = Relative.ends_with(".ts")
 						|| Relative.ends_with(".tsx")
@@ -268,7 +268,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		.unwrap_or_else(|_| {
 			Candidates
 				.iter()
-				.map(|(Relative, File)| match std::fs::read_to_string(File) {
+				.map(|(Relative, File)| match Hosted::Scan::File::Text(File) {
 					Ok(Text) => {
 						let Is_TypeScript = Relative.ends_with(".ts")
 							|| Relative.ends_with(".tsx")

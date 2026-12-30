@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Contract: the ARRT handler extraction contract
+//! # DeriveHandler::Handler::Extract::Contract: the ARRT handler extraction contract
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Type::Fingerprint: Hex SHA-256 of the exact bytes that were parsed.
+//! # DeriveEditor::Editor::Extract::Type::Fingerprint: Hex SHA-256 of the exact bytes that were parsed.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Type`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns the
 //!   shared contract.
 
 /// Hex SHA-256 of the exact bytes that were parsed.

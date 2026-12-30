@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::RouteTable: the channel route metadata read as data
+//! # DeriveChannel::Channel::Extract::RouteTable: the channel route metadata read as data
 //!
 //! ## Contract
 //!

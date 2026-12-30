@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<LandRoot>, <DryRun>) -> Type<()>`: resolves the environment through
-//!   `Codegen::Product::Environment`, prints the `Tier`, `Product` and
+//!   `CodegenProduct::Product::Environment`, prints the `Tier`, `Product` and
 //!   `Network` sections, `CargoFeatures` and `CocoonTierDefine`, then runs
 //!   `Product::Merge::Fn`.
 //! - `MUST` read the `.env.Land*` files through `Codegen::Product`, never
@@ -11,7 +11,7 @@
 //!   `Product::Environment::Fn`).
 //! - `MUST NOT` write when `<DryRun>` is true (mechanism: `<DryRun>` is passed
 //!   to `Product::Merge::Fn`).
-//! - `MUST` derive `CargoFeatures` from `Codegen::Output::Tier::Features::Fn`,
+//! - `MUST` derive `CargoFeatures` from `CodegenTier::Output::Tier::Features::Fn`,
 //!   the capability table's one feature mapping (mechanism: the one call).
 //! - Refuses an unreadable or unparsable environment (mechanism:
 //!   `Enum::Refused` from `Product::Environment::Fn`) and a `define` that

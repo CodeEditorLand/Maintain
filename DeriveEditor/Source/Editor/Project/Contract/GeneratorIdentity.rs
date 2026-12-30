@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract::GeneratorIdentity: The identity of the program that wrote a projection.
+//! # DeriveEditor::Editor::Project::Contract::GeneratorIdentity: The identity of the program that wrote a projection.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
 //!   the shared contract.
 
 /// The identity of the program that wrote a projection.

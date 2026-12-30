@@ -68,22 +68,24 @@ pub(crate) fn Fn(Root:&std::path::Path) -> Result<String, String> {
 
 	Entries.dedup_by(|Left, Right| Left.0 == Right.0);
 
-	let mut Material:Vec<u8> = Vec::new();
+	let mut Stream = Hosted::Digest::Fnv64::Struct::New();
 
 	for (Relative, Path) in Entries {
-		let Bytes = std::fs::read(&Path)
+		let Length = std::fs::metadata(&Path)
+			.map_err(|Why| format!("{}: {Why}", Path.display()))?
+			.len();
+
+		Stream.Update(Relative.as_bytes());
+
+		Stream.Update(&[0u8]);
+
+		Stream.Update(&Length.to_be_bytes());
+
+		Hosted::Digest::Fnv64::Read_Into(&Path, &mut Stream)
 			.map_err(|Why| format!("{}: {Why}", Path.display()))?;
-
-		Material.extend_from_slice(Relative.as_bytes());
-
-		Material.push(0);
-
-		Material.extend_from_slice(&(Bytes.len() as u64).to_be_bytes());
-
-		Material.extend_from_slice(&Bytes);
 	}
 
-	Ok(Hosted::Digest::Fnv64::Fn(&Material))
+	Ok(Hosted::Digest::Fnv64::Format(Stream.Finish()))
 }
 
 use std::path::PathBuf;

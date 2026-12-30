@@ -1,4 +1,4 @@
-//! # Derive::Stub::Extract::Rows: Read the rows of the array the constant initialises.
+//! # DeriveChannel::Stub::Extract::Rows: Read the rows of the array the constant initialises.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Stub::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Stub::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Read the rows of the array the constant initialises.

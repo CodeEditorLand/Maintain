@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `DTO`, the `Maintain.Codegen.DTO` domain over
-//!   `Derive::DTO`, `Contract` and `Generator::Codegen::Output::Eliminated`;
+//!   `DeriveDTO::DTO`, `Contract` and `Generator::Codegen::Output::Eliminated`;
 //!   owns no definition.
 //!
 //! ## Limits

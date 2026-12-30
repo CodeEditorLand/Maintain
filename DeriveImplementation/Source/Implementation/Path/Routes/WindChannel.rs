@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Routes::WindChannel: The generated Wind channel mirror.
+//! # DeriveImplementation::Implementation::Path::Routes::WindChannel: The generated Wind channel mirror.
 //!
 //! ## Contract
 //!
@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Routes`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the parent module owns
 //!   the shared contract.
 
 /// The generated Wind channel mirror barrel.

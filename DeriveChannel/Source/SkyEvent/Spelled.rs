@@ -1,4 +1,4 @@
-//! # Derive::SkyEvent::Spelled: the event table with the TypeScript property spelling
+//! # DeriveChannel::SkyEvent::Spelled: the event table with the TypeScript property spelling
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!   table with the TypeScript property spelling, for consumers that match a
 //!   `SkyEvent.<Variant>` reference in TypeScript source.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`
-//!   through `Derive::Channel::Extract::Aliases::Fn`, never from a local copy
+//!   through `DeriveChannel::Channel::Extract::Aliases::Fn`, never from a local copy
 //!   (mechanism: the one `Extract::Aliases::Fn` call in `CommonAliases::Fn`).
 //! - Refuses an unreadable or unparsable source, or an empty table, as
 //!   `Enum::Manifest`.

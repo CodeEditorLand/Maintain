@@ -1,0 +1,159 @@
+//! # BuildEnvironment::Plist: collect the bundle's variables
+//!
+//! ## Contract
+//!
+//! - `Fn() -> BBTreeMap<String, String>`: reads the first existing of
+//!   `.env.Land` and `.env.Land.Sample`, skips blank and `#` lines and drops
+//!   the keys in `Common::Environment::Keys::PlistSkip::Const`
+//!   (`CargoFeatures`, `CocoonTierDefine`, `NODE_ENV`), then supplements
+//!   `Trace`, `Record`, `Inspect` and `Disable` from the process environment
+//!   when absent.
+//! - `MUST` the first file that exists be the only file read.
+//! - `MUST` a key already supplied by the file keep the file's value.
+//!
+//! ## Limits
+//!
+//! - Does not report a read failure; a failed read of the first existing file
+//!   is ignored and no later source is tried.
+//! - Does not strip inline comments or parse quoting beyond trimming matching
+//!   outer quotes.
+//! - Does not report a missing file; it returns the switches the process
+//!   environment supplies.
+//! - Does not own the skipped-key vocabulary; `Common::Environment::Keys` owns
+//!   it.
+//!
+//! Implementation detail: `LandTraceEnvironmentVariable`,
+//! `LandRecordEnvironmentVariable`, `LandInspectEnvironmentVariable`
+//! and `LandDisableEnvironmentVariable` are the four switch names this
+//! collector alone reads.
+
+/// Collect the environment entries suitable for `LSEnvironment`.
+pub fn Fn() -> BBTreeMap<String, String> {
+	let mut EnvironmentVariables = BBTreeMap::new();
+
+	// Build-time keys that must not leak into the bundle.
+	let SkipKeys = Common::Environment::Keys::PlistSkip::Const;
+
+	// Primary source: the `.env.Land` file at the repository root.
+	for Source in [".env.Land", ".env.Land.Sample"] {
+		let Path = PathBuf::from(Source);
+
+		if !Path.exists() {
+			continue;
+		}
+
+		let Ok(Handle) = fs::File::open(&Path) else {
+			break;
+		};
+
+		let mut Pending:BBTreeMap<String, String> = BBTreeMap::new();
+
+		let mut Valid = true;
+
+		for Line in std::io::BufReader::new(Handle).lines() {
+			let Ok(Line) = Line else {
+				Valid = false;
+
+				break;
+			};
+
+			let Trimmed = Line.trim();
+
+			match Trimmed.is_empty() || Trimmed.starts_with('#') {
+				true => {
+					continue;
+				},
+
+				false => {},
+			}
+
+			match Trimmed.split_once('=') {
+				Some((Key, Value)) => {
+					let CleanKey = Key.trim();
+
+					let CleanValue = Value
+						.trim()
+						.trim_matches('"')
+						.trim_matches('\'');
+
+					match SkipKeys.contains(&CleanKey) {
+						true => {
+							continue;
+						},
+
+						false => {},
+					}
+
+					Pending.insert(
+						CleanKey.to_string(),
+						CleanValue.to_string(),
+					);
+				},
+
+				None => {},
+			}
+		}
+
+		if Valid {
+			Report::Detail(
+				Word::Note,
+				&[&format!(
+					"Loading LSEnvironment vars from {}",
+					Source
+				)],
+			);
+
+			EnvironmentVariables = Pending;
+		}
+
+		break;
+	}
+
+	// Supplement the dev-control switches the user may have overridden
+	// before invoking Maintain. Only add a key `.env.Land` did not carry.
+	for Key in [
+		LandTraceEnvironmentVariable,
+		LandRecordEnvironmentVariable,
+		LandInspectEnvironmentVariable,
+		LandDisableEnvironmentVariable,
+	] {
+		match EnvironmentVariables.contains_key(Key) {
+			true => {},
+
+			false => {
+				match Hosted::Environment::Read::String(Key) {
+					Some(Value) => {
+						EnvironmentVariables.insert(Key.to_string(), Value);
+					},
+
+					None => {},
+				}
+			},
+		}
+	}
+
+	EnvironmentVariables
+}
+
+pub mod LandTraceEnvironmentVariable;
+
+pub mod LandRecordEnvironmentVariable;
+
+pub mod LandInspectEnvironmentVariable;
+
+pub mod LandDisableEnvironmentVariable;
+
+use std::io::BufRead;
+
+use std::{fs, path::PathBuf};
+
+use bbtree::unsync::BBTreeMap;
+use Evidential::Record::Word::Enum::Enum as Word;
+use ::Runtime::Report;
+
+use crate::Plist::{
+	LandDisableEnvironmentVariable::Const as LandDisableEnvironmentVariable,
+	LandInspectEnvironmentVariable::Const as LandInspectEnvironmentVariable,
+	LandRecordEnvironmentVariable::Const as LandRecordEnvironmentVariable,
+	LandTraceEnvironmentVariable::Const as LandTraceEnvironmentVariable,
+};

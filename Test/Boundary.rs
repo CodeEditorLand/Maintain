@@ -23,8 +23,9 @@
 //!   feature, no external `[workspace.dependencies]` entry is unreferenced, and
 //!   every Prettier plugin and plugin devDependency agree between
 //!   `prettier.config.js` and the root `package.json`, and every Element
-//!   `type-check` package declares the packages its `tsconfig*.json` types name,
-//!   with synthetic negative controls for each rule.
+//!   tsconfig `compilerOptions.types` package is declared and no `ts-node`
+//!   config lacks a `ts-node` dependency, with synthetic negative controls for
+//!   each rule.
 //! - `Boundary::Manifest::Deps_Of::Fn` and
 //!   `Boundary::Manifest::Package_Deps_Of::Fn` report only forbidden Cargo and
 //!   npm dependencies.

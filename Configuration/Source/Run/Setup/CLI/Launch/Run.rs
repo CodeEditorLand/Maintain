@@ -125,7 +125,7 @@ pub(crate) fn Fn(
 	// on the three variables the development server reads; without this the
 	// parsed `--HotReload`, `--Watch` and `--LiveReloadPort` values never
 	// reach the child.
-	crate::Run::Values::Environment::Switch::Apply::Fn(
+	::RunSwitch::Apply::Fn(
 		&mut EnvironmentVariables,
 		HotReload,
 		Argument.Watch,

@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Rest::RestSchemas: The legacy logical key for the Rest schema fact.
+//! # DeriveImplementation::Implementation::Path::Rest::RestSchemas: The legacy logical key for the Rest schema fact.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Rest`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Rest`; the parent module owns
 //!   the shared contract.
 
 /// The legacy logical key for the Rest schema fact rows in

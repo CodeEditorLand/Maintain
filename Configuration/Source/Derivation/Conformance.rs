@@ -270,28 +270,17 @@ struct Evidence {
 	Bytes:u64,
 }
 
-fn Digest_Rows(Root:&Path) -> Vec<DigestRow> {
-	Inputs
-		.iter()
-		.map(|Declared| ::Generator::Provenance::Digest::Input(Root, Declared))
-		.collect()
-}
-
 fn Column<'a>(
 	Row:&'a Store::Derived::Row::Type,
 
 	Name:&str,
 ) -> Result<&'a Store::Derived::Value::Enum, String> {
-	Row.Values
-		.iter()
-		.find(|Each| Each.Name == Name)
-		.map(|Each| &Each.Value)
-		.ok_or_else(|| {
-			format!(
-				"typed conformance row `{}` has no column `{Name}`",
-				Row.Key
-			)
-		})
+	Row.Column(Name).ok_or_else(|| {
+		format!(
+			"typed conformance row `{}` has no column `{Name}`",
+			Row.Key
+		)
+	})
 }
 
 fn Text_Column(
@@ -846,7 +835,7 @@ impl DerivationDomain for Domain {
 
 		Fp.U64(Evidence.Bytes);
 
-		for Row in Digest_Rows(&Input.Root) {
+		for Row in ::Generator::Provenance::Digest::Inputs(&Input.Root, Inputs) {
 			if Row.Kind == "Missing" || Row.SHA256.is_empty() {
 				return Err(Error::Input(
 					Self::ID,
@@ -979,7 +968,7 @@ impl DerivationDomain for Domain {
 pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
 
-	Certificate.Inputs = Digest_Rows(Root);
+	Certificate.Inputs = ::Generator::Provenance::Digest::Inputs(Root, Inputs);
 
 	Certificate.Outputs = Vec::new();
 
@@ -1165,7 +1154,7 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Hosted::{
-	Certificate::{DigestRow, Invariant},
+	Certificate::Invariant,
 	Derivation::{
 		Artifact,
 		Certificate,

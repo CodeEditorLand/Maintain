@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Projection::Fn: Project one source module.
+//! # DeriveEditor::Editor::Extract::Projection::Fn: Project one source module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
 //!   the shared contract.
 
 /// Project one source module.

@@ -85,7 +85,7 @@ pub fn Render(LandRoot:&Path, Variant:Variant) -> Result<String, String> {
 	let Source =
 		LandRoot.join("Element").join("Mountain").join(Variant.Source_File());
 
-	let Text = std::fs::read_to_string(&Source).map_err(|Cause| {
+	let Text = Hosted::Scan::File::Text(&Source).map_err(|Cause| {
 		format!("workbench icon source {}: {Cause}", Source.display())
 	})?;
 
@@ -104,7 +104,7 @@ pub fn Render_Titlebar(
 	let Source =
 		LandRoot.join("Element").join("Mountain").join(Variant.Source_File());
 
-	let Text = std::fs::read_to_string(&Source).map_err(|Cause| {
+	let Text = Hosted::Scan::File::Text(&Source).map_err(|Cause| {
 		format!("titlebar icon source {}: {Cause}", Source.display())
 	})?;
 

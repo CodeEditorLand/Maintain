@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Extract::Row::KindRow: one `RouteKindOverrides` route row.
+//! # DeriveReverse::Reverse::Extract::Row::KindRow: one `RouteKindOverrides` route row.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Extract::Row`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Extract::Row`; the parent module owns the
 //!   shared contract.
 
 /// One `RouteKindOverrides` route row.

@@ -12,8 +12,6 @@ use ::Format::{
 
 /// One target's path, as the fixture names it.
 pub(crate) fn Fn(Root:&Path, At:&Path) -> String {
-	At.strip_prefix(Root)
+	Hosted::Path::Relative::Fn(Root, At)
 		.expect("every target is inside the fixture")
-		.to_string_lossy()
-		.replace('\\', "/")
 }

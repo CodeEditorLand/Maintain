@@ -159,11 +159,11 @@ pub(crate) fn With_Supplied_Environment(
 		.filter(|Each| !Each.is_empty());
 
 	let Node_Triple =
-		crate::Build::Contract::Target::Detect::Fn().map_err(|Cause| {
+		::BuildTarget::Detect::Fn().map_err(|Cause| {
 			Enum::Refused(format!("cannot detect target triple: {Cause}"))
 		})?;
 
-	match crate::Build::Contract::Target::Node::Resolve::Fn(
+	match ::BuildTarget::Node::Resolve::Fn(
 		&LandRoot,
 		&Node_Triple,
 		Requested_Node_Version.as_deref(),

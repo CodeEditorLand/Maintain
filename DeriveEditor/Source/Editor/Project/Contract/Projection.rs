@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract::Projection: One selected source module, projected.
+//! # DeriveEditor::Editor::Project::Contract::Projection: One selected source module, projected.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
 //!   the shared contract.
 
 /// One selected source module, projected.

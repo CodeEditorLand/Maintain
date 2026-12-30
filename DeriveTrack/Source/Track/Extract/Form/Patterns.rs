@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Form::Patterns: The string literals one pattern names.
+//! # DeriveTrack::Track::Extract::Form::Patterns: The string literals one pattern names.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
 /// The string literals one pattern names.

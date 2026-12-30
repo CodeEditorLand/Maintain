@@ -1,0 +1,45 @@
+# KnowledgeCore - The Maintain knowledge records and operations leaf crate: ask, claim, dispatch, duplicate, ingest, publish, reconcile, round and workaround over the typed store.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "KnowledgeCore 🧠 - The Maintain knowledge records and operations leaf crate: ask, claim, dispatch, duplicate, ingest, publish, reconcile, round and workaround over the typed store."
+edition.workspace = true
+license.workspace = true
+name = "KnowledgeCore"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "KnowledgeCore"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Identity = { workspace = true }
+Kernel = { workspace = true }
+Knowledge = { workspace = true }
+Lexeme = { workspace = true }
+Resolve = { workspace = true }
+Runtime = { workspace = true }
+Store = { workspace = true }
+Tabular = { workspace = true }
+Verify = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+redb = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+TestSupport = { workspace = true }

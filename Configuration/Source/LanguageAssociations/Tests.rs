@@ -20,12 +20,15 @@ use std::sync::Arc;
 use Hosted::Derivation::{Cache, Domain as _, FileStore, Machine};
 
 use super::{
-	Compute,
 	Derive::{Domain, Input},
-	Facts,
 	Gate,
-	Model::Output_Schema,
 	Render,
+};
+
+use ::LanguageAssociations::{
+	Compute,
+	Facts,
+	Model::Output_Schema,
 };
 
 fn Fixture() -> (String, String) {
@@ -94,7 +97,7 @@ fn Fixture() -> (String, String) {
 	)
 }
 
-fn Output() -> super::Model::Output {
+fn Output() -> ::LanguageAssociations::Model::Output {
 	let (Fact, Supplemental) = Fixture();
 
 	let Facts = Facts_Of(&Fact, &Supplemental).expect("fixture facts");
@@ -129,7 +132,7 @@ fn Computes_Canonical_Tables() {
 
 	assert_eq!(
 		Computed.Counts,
-		super::Model::Counts {
+		::LanguageAssociations::Model::Counts {
 			Extensions:6,
 			Filenames:2,
 			FilenamePatterns:3,
@@ -279,17 +282,27 @@ fn Renders_Deterministic_Rust_Projection() {
 
 	assert!(First.ends_with('\n'));
 
-	assert!(First.contains("pub const EXTENSIONS:&[ExtensionRow] = &["));
+	assert!(First.contains("const STRINGS:&[&str] = &[\n\t\".acme\",\n\t\"acme\",\n\t\".acme.md\","));
 
-	assert!(
-		First.contains(
-			"ExtensionRow { Extension:\".toml\", Language:\"toml\" },"
-		)
-	);
+	assert!(First.contains("const EXTENSION_COLUMNS:&[(u16, u16)] = &["));
+
+	assert!(First.contains("\t(0, 1),\n\t(2, 1),\n\t(3, 4),\n"));
+
+	assert!(First.contains("const FILENAME_PATTERN_COLUMNS:&[(u16, u16, bool)] = &["));
+
+	assert!(First.contains("\t(11, 1, false),\n\t(12, 1, true),\n\t(13, 4, false),\n"));
+
+	assert!(First.contains("pub const EXTENSIONS:&[ExtensionRow] = &Build_Extensions();"));
+
+	assert!(First.contains("pub const FILENAMES:&[FilenameRow] = &Build_Filenames();"));
 
 	assert!(First.contains(
-		"PatternRow { Pattern:\"**/acme/*.md\", Language:\"acme\", OnPath:true },"
+		"pub const FILENAME_PATTERNS:&[PatternRow] = &Build_Filename_Patterns();"
 	));
+
+	assert!(First.contains("pub const ALIASES:&[AliasRow] = &Build_Aliases();"));
+
+	assert!(First.contains("pub const LANGUAGE_IDS:&[&str] = &Build_Language_IDs();"));
 
 	assert!(First.contains("\t\"plaintext\",\n"));
 

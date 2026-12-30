@@ -579,14 +579,10 @@ fn Audit_Cargo(
 		},
 	};
 
-	let Workspace = match Value
-		.as_table()
-		.and_then(|Each| Each.get("workspace"))
-		.and_then(|Each| Each.as_table())
-	{
-		Some(Each) => Each,
+	let Declaration = match Hosted::Workspace::Parse(&Value) {
+		Ok(Each) => Each,
 
-		None => {
+		Err(_) => {
 			Push(
 				Findings,
 				super::Contract::Finding_Cargo_Members_Drift,
@@ -598,16 +594,13 @@ fn Audit_Cargo(
 		},
 	};
 
-	let Actual_Members:Vec<String> = Workspace
-		.get("members")
-		.and_then(|Each| Each.as_array())
-		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(|Each| Each.as_str().map(String::from))
-				.collect()
-		})
-		.unwrap_or_default();
+	let Workspace = Value
+		.as_table()
+		.and_then(|Each| Each.get("workspace"))
+		.and_then(|Each| Each.as_table())
+		.expect("Hosted::Workspace::Parse validated the [workspace] table");
+
+	let Actual_Members = Declaration.Members;
 
 	let Expected_Members:Vec<String> =
 		Map.Crates.iter().map(|Each| Each.Directory.clone()).collect();
@@ -963,7 +956,7 @@ fn Discover_Crates(
 					continue;
 				};
 
-				let Resolved = Normalize_Path(&format!(
+				let Resolved = Hosted::Path::Normalize::Fn(&format!(
 					"{}/{}",
 					Each_Crate.Directory, Path_Text
 				));
@@ -1018,7 +1011,7 @@ fn Walk_Crates(
 
 	Findings:&mut Vec<super::Model::Finding>,
 ) {
-	let Relative = Workspace_Relative(Root, Directory);
+	let Relative = Hosted::Path::Relative_Or::Fn(Root, Directory);
 
 	if Hosted::Workspace::Excludes(Excluded, &Relative) {
 		return;
@@ -1138,28 +1131,6 @@ fn Group_Rank(Group:&str) -> u8 { if Group == "Substrate" { 0 } else { 1 } }
 
 fn Dependency_Group_Rank(Group:&str) -> u8 {
 	if Group == "Element" { 0 } else { 1 }
-}
-
-fn Normalize_Path(Path:&str) -> String {
-	let mut Stack:Vec<&str> = Vec::new();
-
-	for Segment in Path.split('/') {
-		match Segment {
-			"" | "." => {},
-
-			".." => {
-				Stack.pop();
-			},
-
-			Other => Stack.push(Other),
-		}
-	}
-
-	Stack.join("/")
-}
-
-fn Workspace_Relative(Root:&Path, At:&Path) -> String {
-	At.strip_prefix(Root).unwrap_or(At).to_string_lossy().replace('\\', "/")
 }
 
 fn Push(

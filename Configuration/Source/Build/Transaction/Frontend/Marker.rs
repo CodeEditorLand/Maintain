@@ -75,11 +75,6 @@ fn Is_Value(Value:&str) -> bool {
 			}))
 }
 
-/// Whether `At` is a safe Sky-root-relative path (no `#`, `..` or absolute).
-fn Safe_Relative(At:&str) -> bool {
-	Hosted::Stage::Cache::Output_Path(std::path::Path::new(""), At).is_some()
-}
-
 /// Whether every recorded value has the expected shape and the Sky rows are
 /// complete, safe, unique and hash to the recorded Sky digest.
 fn Valid(Marker:&Marker) -> bool {
@@ -101,7 +96,7 @@ fn Valid(Marker:&Marker) -> bool {
 	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in &Marker.Sky_Files {
-		if !Safe_Relative(&Each.At)
+		if Hosted::Stage::Cache::Output_Path(std::path::Path::new(""), &Each.At).is_none()
 			|| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
 			|| !Seen.insert(Each.At.as_str())
 		{
@@ -150,11 +145,23 @@ pub(crate) fn Read(Dir:&std::path::Path, Fingerprint:&str) -> Option<Marker> {
 
 	match Manager.Read::<Marker>(&Key) {
 		Hosted::Cache::Manager::Read::Hit(Record) => {
-			if Record.Fingerprint != Fingerprint || !Valid(&Record) {
+			if Record.Fingerprint != Fingerprint {
+				return None;
+			}
+
+			if !Valid(&Record) {
+				Hosted::Cache::Metrics::Shared().Observe_Corrupt();
+
 				return None;
 			}
 
 			Some(Record)
+		},
+
+		Hosted::Cache::Manager::Read::Corrupt => {
+			Hosted::Cache::Metrics::Shared().Observe_Corrupt();
+
+			None
 		},
 
 		_ => None,
@@ -262,3 +269,5 @@ pub(crate) fn Collect(
 	Report.Pruned
 }
 
+
+use bbtree::unsync::BBTreeSet;

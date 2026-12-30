@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Claim::ClaimNames: The transport-name index effect claims resolve against.
+//! # DeriveTransport::Transport::Project::Claim::ClaimNames: The transport-name index effect claims resolve against.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Project::Claim`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Project::Claim`; the parent module owns
 //!   the shared contract.
 
 /// The transport-name index effect claims resolve against.

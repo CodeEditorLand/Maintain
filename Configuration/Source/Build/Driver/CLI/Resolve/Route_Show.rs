@@ -55,7 +55,7 @@ pub(crate) fn Resolve(
 
 	Overrides:&[(String, String)],
 
-	Format:&crate::Configuration::Output::Format::Enum,
+	Format:&::ConfigurationCore::Output::Format::Enum,
 ) -> Type<()> {
 	let LandRoot = ::Runtime::Root::Fn::Fn()?;
 
@@ -68,13 +68,13 @@ pub(crate) fn Resolve(
 	)?;
 
 	match Format {
-		crate::Configuration::Output::Format::Enum::Table => {
+		::ConfigurationCore::Output::Format::Enum::Table => {
 			Print_Table(&Context, "  ");
 
 			Ok(())
 		},
 
-		crate::Configuration::Output::Format::Enum::JSON => {
+		::ConfigurationCore::Output::Format::Enum::JSON => {
 			let Text = Render_JSON(&Context).map_err(Enum::Manifest)?;
 
 			println!("{Text}");
@@ -82,7 +82,7 @@ pub(crate) fn Resolve(
 			Ok(())
 		},
 
-		crate::Configuration::Output::Format::Enum::Environment => {
+		::ConfigurationCore::Output::Format::Enum::Environment => {
 			print!("{}", Render_Environment(&Context));
 
 			Ok(())

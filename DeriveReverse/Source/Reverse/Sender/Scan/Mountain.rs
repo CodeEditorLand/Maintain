@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Scan::Mountain: the Mountain source tree the sender scan reads.
+//! # DeriveReverse::Reverse::Sender::Scan::Mountain: the Mountain source tree the sender scan reads.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
 /// The Mountain source tree the sender scan reads.

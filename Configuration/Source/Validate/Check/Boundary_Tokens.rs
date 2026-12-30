@@ -224,7 +224,7 @@ fn Collect(
 	// messages keep the exact sequential order.
 	let Outcomes:Vec<Option<Vec<Hosted::Boundary::Scan::Hit>>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(_, File)| {
-			let Outcome = match std::fs::read_to_string(File) {
+			let Outcome = match Hosted::Scan::File::Text(File) {
 				Ok(Text) => Some(Hosted::Boundary::Scan::Fn(&Text, Tokens)),
 
 				Err(_) => None,
@@ -235,7 +235,7 @@ fn Collect(
 		.unwrap_or_else(|_| {
 			Candidates
 				.iter()
-				.map(|(_, File)| match std::fs::read_to_string(File) {
+				.map(|(_, File)| match Hosted::Scan::File::Text(File) {
 					Ok(Text) => Some(Hosted::Boundary::Scan::Fn(&Text, Tokens)),
 
 					Err(_) => None,

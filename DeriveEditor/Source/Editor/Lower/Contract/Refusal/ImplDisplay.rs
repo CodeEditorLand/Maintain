@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Contract::Refusal::ImplDisplay: `std::fmt::Display for Refusal` implementation
+//! # DeriveEditor::Editor::Lower::Contract::Refusal::ImplDisplay: `std::fmt::Display for Refusal` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract::Refusal`; the parent module
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract::Refusal`; the parent module
 //!   owns the shared contract.
 
 impl std::fmt::Display for Struct {

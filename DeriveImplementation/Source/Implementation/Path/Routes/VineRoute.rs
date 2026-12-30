@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Routes::VineRoute: The authored Vine route table.
+//! # DeriveImplementation::Implementation::Path::Routes::VineRoute: The authored Vine route table.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Routes`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the parent module owns
 //!   the shared contract.
 
 /// The authored Vine route table.

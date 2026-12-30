@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Record: the transport source table row records.
+//! # DeriveTransport::Transport::Extract::Record: the transport source table row records.
 //!
 //! ## Contract
 //!
@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - These are the parsed row shapes only; `Derive::Transport::Extract::Entry`
+//! - These are the parsed row shapes only; `DeriveTransport::Transport::Extract::Entry`
 //!   owns the reads.
 //!
 //! Because: the extraction and the transport derivation share one row shape per

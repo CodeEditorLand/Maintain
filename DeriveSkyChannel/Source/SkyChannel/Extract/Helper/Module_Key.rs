@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Helper::Module_Key: The module path a repository-relative source file names.
+//! # DeriveSkyChannel::SkyChannel::Extract::Helper::Module_Key: The module path a repository-relative source file names.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Helper`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Helper`; the parent module owns
 //!   the shared contract.
 
 /// The module path a repository-relative source file names: the path after

@@ -260,4 +260,5 @@ use std::{
 };
 
 use ::Generator::Runtime::Error::Result::Type;
-use LibraryMaintain::Documentation::{Render::Crate, Scope, Tree, Verify};
+use ::DocumentationCore::{Scope, Tree};
+use LibraryMaintain::Documentation::{Render::Crate, Verify};

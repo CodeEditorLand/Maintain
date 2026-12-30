@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Classified: One source row that is not a manifest row.
+//! # DeriveTransport::Transport::Project::Classified: One source row that is not a manifest row.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Project`; the parent module owns the
+//! - One leaf of `DeriveTransport::Transport::Project`; the parent module owns the
 //!   shared contract.
 
 /// One source row that is not a manifest row.

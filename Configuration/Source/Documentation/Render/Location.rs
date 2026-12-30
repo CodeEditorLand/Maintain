@@ -27,7 +27,7 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> String {
 		},
 	};
 
-	let Doc = Relative.join(crate::Documentation::Tree::Path).join("doc");
+	let Doc = Relative.join(::DocumentationCore::Tree::Path).join("doc");
 
 	let Parts:Vec<String> = Doc
 		.components()
@@ -39,4 +39,4 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> String {
 
 use std::path::{Path, PathBuf};
 
-use crate::Documentation::Scope;
+use ::DocumentationCore::Scope;

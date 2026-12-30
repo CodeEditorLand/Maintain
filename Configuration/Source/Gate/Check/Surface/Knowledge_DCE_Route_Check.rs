@@ -223,11 +223,11 @@ pub fn Fn() -> Result<(), String> {
 		&Ingested.Digests,
 	);
 
-	match std::fs::read_to_string(
+	match Hosted::Scan::File::Text(
 		&LandRoot
 			.join(::Generator::KnowledgeDCE::Contract::RouteDispatchGenerated),
 	) {
-		Ok(Text) if Text == Expected => {},
+		Ok(Text) if Text.as_ref() == Expected.as_str() => {},
 
 		Ok(_) => {
 			Findings.push(format!(

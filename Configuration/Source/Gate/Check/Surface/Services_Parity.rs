@@ -31,7 +31,7 @@ pub fn Fn() -> Result<(), String> {
 		&Manifest, &Services, &Schemas,
 	)?;
 
-	let Text = std::fs::read_to_string(LandRoot.join(&Manifest.Source))
+	let Text = Hosted::Scan::File::Text(&LandRoot.join(&Manifest.Source))
 		.map_err(|Each| {
 			format!("services parity {}: {Each}", Manifest.Source)
 		})?;
@@ -139,7 +139,7 @@ pub fn Fn() -> Result<(), String> {
 	let Accessor =
 		LandRoot.join(::ServiceGraph::Constants::DefaultAccessorSource);
 
-	if let Ok(Accessor_Text) = std::fs::read_to_string(&Accessor) {
+	if let Ok(Accessor_Text) = Hosted::Scan::File::Text(&Accessor) {
 		for Key in ::ServiceGraph::ParseAccessorBagKeys::Fn(&Accessor_Text)
 		{
 			if Bag_Manifest.get(Key.as_str()).copied() != Some(1) {

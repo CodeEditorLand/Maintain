@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Operator::Intrinsic_: Lower one qualified intrinsic: `Math.max` or `Math.min`.
+//! # DeriveEditor::Editor::Lower::Operator::Intrinsic_: Lower one qualified intrinsic: `Math.max` or `Math.min`.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Operator`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
 //!   shared contract.
 
 /// Lower one qualified intrinsic: `Math.max` or `Math.min`.

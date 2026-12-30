@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Claim::ClaimPattern: The classification reason for a pattern effect claim.
+//! # DeriveTransport::Transport::Policy::Claim::ClaimPattern: The classification reason for a pattern effect claim.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Policy::Claim`; the parent module owns the
+//! - One leaf of `DeriveTransport::Transport::Policy::Claim`; the parent module owns the
 //!   shared contract.
 
 /// The classification reason for a pattern effect claim.

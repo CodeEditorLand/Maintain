@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Source::Read: Read one file relative to the Land root.
+//! # DeriveTransport::Transport::Extract::Source::Read: Read one file relative to the Land root.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Source`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Source`; the parent module owns
 //!   the shared contract.
 
 /// Read one file relative to the Land root.

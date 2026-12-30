@@ -1,4 +1,4 @@
-//! # Derive::Transport::Path::StorePath: the store path used to locate the generated fact tree.
+//! # DeriveTransport::Transport::Path::StorePath: the store path used to locate the generated fact tree.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Path`; the parent module owns the shared
+//! - One leaf of `DeriveTransport::Transport::Path`; the parent module owns the shared
 //!   contract.
 
 /// The store path used to locate the generated fact tree.

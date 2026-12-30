@@ -1,12 +1,15 @@
-//! # Derive::Reverse::Protocol::Fn: Build the ext-host protocol index from the Rest fact rows.
+//! # DeriveReverse::Reverse::Protocol::Fn: Build the ext-host protocol index from the Rest fact rows.
 //!
 //! ## Contract
 //!
 //! - `Fn`: Build the ext-host protocol index from the Rest fact rows.
+//!   `Members` records each ExtHost proxy ID and, when absent, the
+//!   interface-minus-`Shape` alias so authored RouteBindings shapes resolve the
+//!   same protocol signatures.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Protocol`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Protocol`; the parent module owns the shared
 //!   contract.
 
 /// Build the ext-host protocol index from the Rest fact rows.
@@ -58,7 +61,8 @@ pub fn Fn(
 		if Each.ID.starts_with("ExtHost") {
 			Out.Shapes.insert(Each.ID.clone());
 
-			Out.Shapes.insert(Each.Interface.replace("Shape", ""));
+			let Alias = Each.Interface.replace("Shape", "");
+			Out.Shapes.insert(Alias.clone());
 
 			let mut Members:BBTreeMap<String, String> = BBTreeMap::new();
 
@@ -73,6 +77,10 @@ pub fn Fn(
 					.entry(Member.Name.clone())
 					.or_default()
 					.push(Each.ID.clone());
+			}
+
+			if Alias != Each.ID && !Out.Members.contains_key(&Alias) {
+				Out.Members.insert(Alias, Members.clone());
 			}
 
 			Out.Members.insert(Each.ID.clone(), Members);

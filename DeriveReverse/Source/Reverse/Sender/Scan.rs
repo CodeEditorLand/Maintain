@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Scan: the file walk, comment stripping and call extraction behind the sender scan.
+//! # DeriveReverse::Reverse::Sender::Scan: the file walk, comment stripping and call extraction behind the sender scan.
 //!
 //! ## Contract
 //!
@@ -18,7 +18,7 @@
 //! ## Limits
 //!
 //! - This is a comment-stripping, balanced-parenthesis extractor, not a Rust
-//!   parser; `Derive::Reverse::Sender::Collect::Fn` owns the sender policy.
+//!   parser; `DeriveReverse::Reverse::Sender::Collect::Fn` owns the sender policy.
 //!
 //! Because: the walk and text scans are one shared mechanism for both the
 //! sender key scan and the literal witness scan.

@@ -1,4 +1,4 @@
-//! # Derive::FactKeys::SHA256: hex SHA-256 of UTF-8 text
+//! # DeriveFactKeys::FactKeys::SHA256: hex SHA-256 of UTF-8 text
 //!
 //! ## Contract
 //!

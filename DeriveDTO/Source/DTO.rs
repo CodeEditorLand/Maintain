@@ -1,4 +1,4 @@
-//! # Derive::DTO: the Common DTO family and Mountain classification models
+//! # DeriveDTO::DTO: the Common DTO family and Mountain classification models
 //!
 //! ## Contract
 //!

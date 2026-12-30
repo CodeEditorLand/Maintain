@@ -1,10 +1,10 @@
-//! # Derive::SkyEvent::CommonAliases: read the Common `const Aliases` pairs for the Sky event mirror
+//! # DeriveChannel::SkyEvent::CommonAliases: read the Common `const Aliases` pairs for the Sky event mirror
 //!
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Type<Vec<(String, String)>>`: read the Common
 //!   `const Aliases` pairs for the Sky event mirror through
-//!   `Derive::Channel::Extract::Aliases::Fn`.
+//!   `DeriveChannel::Channel::Extract::Aliases::Fn`.
 //! - `MUST` read the alias pairs from the Common source's `const Aliases`,
 //!   never from a local copy (mechanism: the one `Extract::Aliases::Fn` call).
 //! - Refuses an unreadable or unparsable source, or a missing `Aliases` table,

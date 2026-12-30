@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Record: the handler records
+//! # DeriveHandler::Handler::Extract::Record: the handler records
 //!
 //! ## Contract
 //!

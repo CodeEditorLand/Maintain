@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Name::Add: Index one value under its full, last-segment and `$`-tail spellings.
+//! # DeriveTransport::Transport::Project::Name::Add: Index one value under its full, last-segment and `$`-tail spellings.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Project::Name`; the parent module owns the
+//! - One leaf of `DeriveTransport::Transport::Project::Name`; the parent module owns the
 //!   shared contract.
 
 /// Index one value under its full, last-segment and `$`-tail spellings.

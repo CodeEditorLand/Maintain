@@ -109,7 +109,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	let Triple = Detect::Fn().map_err(Enum::Target)?;
 
 	let SelectedNodeVersion =
-		crate::Build::Contract::Target::Node::Resolve::Fn(
+		::BuildTarget::Node::Resolve::Fn(
 			&Root,
 			&Triple,
 			Argument.NodeVersion.as_deref(),
@@ -352,7 +352,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 	}
 
 	// Read the version the renamed manifest states.
-	let VersionText = fs::read_to_string(&CargoPath)?;
+	let VersionText = Hosted::Scan::File::Text(&CargoPath)?;
 
 	let AppVersion =
 		toml::from_str::<Manifest::Struct>(&VersionText)?.Version().to_string();
@@ -364,7 +364,7 @@ pub fn Fn(Argument:&Struct) -> Result<(), Enum> {
 			&[&format!("Selected Node.js version: {}", SelectedNodeVersion)],
 		);
 
-		let Executable = crate::Build::Contract::Target::Node::Executable::Fn(
+		let Executable = ::BuildTarget::Node::Executable::Fn(
 			&Root,
 			&Triple,
 			&SelectedNodeVersion,
@@ -620,15 +620,19 @@ use std::{
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
+use ::BuildTarget::Detect;
+
+use ::BuildEnvironment::Cocoon::Const as CocoonTierDefineEnvironmentVariable;
+
+use ::BuildEnvironment as Environment;
+
+use ::BuildError::Enum;
+
+use ::BuildManifest as Manifest;
+
+use ::BuildArgument::Struct;
+
 use crate::Build::{
-	Contract::{
-		Argument::Struct,
-		Environment,
-		Environment::Cocoon::Const as CocoonTierDefineEnvironmentVariable,
-		Error::Enum,
-		Manifest,
-		Target::Detect,
-	},
 	Resolution::Text::{Pascal, Word as TextWord},
 	Transaction::{
 		Edit,

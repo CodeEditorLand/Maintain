@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Resolve: the expression resolver behind the emit scan.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve: the expression resolver behind the emit scan.
 //!
 //! ## Contract
 //!

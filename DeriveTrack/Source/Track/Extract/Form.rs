@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Form: the predicate forms and operation literals read from a domain module.
+//! # DeriveTrack::Track::Extract::Form: the predicate forms and operation literals read from a domain module.
 //!
 //! ## Contract
 //!

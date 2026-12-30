@@ -1,4 +1,4 @@
-//! # Derive::Channel::Project::Call: a variant used at a call site
+//! # DeriveChannel::Channel::Project::Call: a variant used at a call site
 //!
 //! ## Contract
 //!

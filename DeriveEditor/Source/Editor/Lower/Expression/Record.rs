@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Expression::Record: Lower one object literal into a record.
+//! # DeriveEditor::Editor::Lower::Expression::Record: Lower one object literal into a record.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Expression`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
 //!   the shared contract.
 
 /// Lower one object literal into a record.

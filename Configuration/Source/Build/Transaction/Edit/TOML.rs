@@ -25,7 +25,7 @@
 /// Returns an `Enum` conversion when the file cannot be read or written or the
 /// TOML cannot be parsed.
 pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
-	let Data = fs::read_to_string(File)?;
+	let Data = Hosted::Scan::File::Text(File)?;
 
 	match Old == Current {
 		true => {
@@ -46,7 +46,7 @@ pub fn Fn(File:&Path, Old:&str, Current:&str) -> Result<bool, Enum> {
 		false => {},
 	}
 
-	let mut Parsed:TOMLDocument = Data.parse()?;
+	let mut Parsed:TOMLDocument = (&*Data).parse()?;
 
 	let mut PackageChange = false;
 
@@ -235,4 +235,4 @@ use toml_edit::{
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
-use crate::Build::Contract::Error::Enum;
+use ::BuildError::Enum;

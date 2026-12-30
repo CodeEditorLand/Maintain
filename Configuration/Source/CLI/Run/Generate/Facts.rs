@@ -29,13 +29,13 @@ pub fn Fn(Check:bool) -> Type<()> {
 
 	#[cfg(feature = "Reactor")]
 	{
-		if crate::Facts::Proactor::Requested() {
+		if ::Facts::Proactor::Requested() {
 			return Proactor_Fn(&LandRoot, Check);
 		}
 	}
 
 	if Check {
-		crate::Facts::Ensure::Check(&LandRoot)
+		::Facts::Ensure::Check(&LandRoot)
 			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		println!("facts: fresh");
@@ -43,7 +43,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 		return Ok(());
 	}
 
-	let Outcome = crate::Facts::Ensure::Auto(&LandRoot)
+	let Outcome = ::Facts::Ensure::Auto(&LandRoot)
 		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	println!(
@@ -62,10 +62,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 /// handle on a current-thread runtime.
 #[cfg(feature = "Reactor")]
 fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
-	let Runtime = match tokio::runtime::Builder::new_current_thread()
-		.enable_all()
-		.build()
-	{
+	let Runtime = match Hosted::Execution::Runtime::Current_Thread() {
 		Ok(Runtime) => Runtime,
 
 		Err(Why) => {
@@ -75,9 +72,9 @@ fn Proactor_Fn(LandRoot:&std::path::Path, Check:bool) -> Type<()> {
 		},
 	};
 
-	Runtime.block_on(async {
-		let Handle = crate::Facts::Proactor::Start(
-			crate::Facts::Proactor::Options::default(),
+	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
+		let Handle = ::Facts::Proactor::Start(
+			::Facts::Proactor::Options::default(),
 			|_| {},
 		);
 

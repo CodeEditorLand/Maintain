@@ -100,7 +100,7 @@ pub fn Shared_Machine() -> &'static Machine {
 		use Hosted::Derivation::Incremental::{Mode, Policy};
 
 		let Prelude:std::sync::Arc<dyn Hosted::Derivation::Prelude> =
-			std::sync::Arc::new(crate::Facts::Prelude::Prelude);
+			std::sync::Arc::new(::Facts::Prelude::Prelude);
 
 		let Policy = Policy::From_Env();
 
@@ -1272,23 +1272,13 @@ fn Emit_Domain<D:Hosted::Derivation::Domain>(
 									.iter()
 									.map(|Each| {
 										Hosted::Stage::Cache::Output {
-											At:Each
-												.Path
-												.strip_prefix(Root)
-												.map(|Relative| {
-													Hosted::Path::Slash::Fn(
-														&Relative
-															.to_string_lossy(),
-													)
-												})
-												.unwrap_or_else(
-													|_| {
-														Each
-															.Path
-															.to_string_lossy()
-															.into_owned()
-													},
-												),
+											At:Hosted::Path::Relative::Fn(Root, &Each.Path)
+												.unwrap_or_else(|| {
+													Each
+														.Path
+														.to_string_lossy()
+														.into_owned()
+												}),
 
 											Digest:Hosted::Digest::File::Fn(
 												&Each.Path,
@@ -1697,13 +1687,13 @@ pub fn Check_All(
 	// facts and refuse stale ones, never auto-regenerate them. The guard is
 	// thread-local, so every parallel worker enters it itself; the checks are
 	// pure reads over the thread-safe machine and settle in catalog order.
-	let _Read_Only = crate::Facts::Read_Only::Enter();
+	let _Read_Only = ::Facts::Read_Only::Enter();
 
 	let Entries = All();
 
 	let Settled:Vec<(&'static str, Result<Vec<String>, Error>)> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Entries, |Entry| {
-			let _Read_Only = crate::Facts::Read_Only::Enter();
+			let _Read_Only = ::Facts::Read_Only::Enter();
 
 			Ok::<_, ::Generator::Runtime::Error::Enum>((
 				Entry.ID,
@@ -1740,7 +1730,7 @@ pub fn Check_One(
 	Root:&Path,
 ) -> Option<Result<Vec<String>, Error>> {
 	// A Check is read-only: see `Check_All`.
-	let _Read_Only = crate::Facts::Read_Only::Enter();
+	let _Read_Only = ::Facts::Read_Only::Enter();
 
 	Find(ID).map(|Entry| (Entry.Check)(Machine, Root))
 }
@@ -1895,7 +1885,7 @@ mod Test {
 
 			_Context:&Context<'_>,
 		) -> Result<Self::Output, Error> {
-			let Value = std::fs::read_to_string(&Input.File)
+			let Value = Hosted::Scan::File::Text(&Input.File)
 				.map_err(|Why| Error::Fn(Self::ID, Why.to_string()))?;
 
 			Ok(DriftOutput { Value:Value.trim().to_string() })
@@ -2583,7 +2573,7 @@ mod Test {
 
 			_Context:&Context<'_>,
 		) -> Result<Self::Output, Error> {
-			let Value = std::fs::read_to_string(&Input.Source)
+			let Value = Hosted::Scan::File::Text(&Input.Source)
 				.map_err(|Why| Error::Fn(Self::ID, Why.to_string()))?;
 
 			Ok(FileArtifactOutput { Value:Value.trim().to_string() })

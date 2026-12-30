@@ -1,4 +1,4 @@
-//! # Derive::Channel::Project::Event: one event and its wire name
+//! # DeriveChannel::Channel::Project::Event: one event and its wire name
 //!
 //! ## Contract
 //!

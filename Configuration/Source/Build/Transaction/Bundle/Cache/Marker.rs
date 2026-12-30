@@ -137,7 +137,19 @@ pub(crate) fn Read(Dir:&std::path::Path, Fingerprint:&str) -> Option<Marker> {
 
 	match Manager.Read::<Marker>(&Key) {
 		Hosted::Cache::Manager::Read::Hit(Record) => {
-			Valid(&Record, Fingerprint).then_some(Record)
+			if Valid(&Record, Fingerprint) {
+				Some(Record)
+			} else {
+				Hosted::Cache::Metrics::Shared().Observe_Corrupt();
+
+				None
+			}
+		},
+
+		Hosted::Cache::Manager::Read::Corrupt => {
+			Hosted::Cache::Metrics::Shared().Observe_Corrupt();
+
+			None
 		},
 
 		_ => None,

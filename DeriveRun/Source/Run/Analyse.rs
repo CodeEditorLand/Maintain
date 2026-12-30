@@ -1,4 +1,4 @@
-//! # Derive::Run::Analyse: the type closure and reachability analysis
+//! # DeriveRun::Run::Analyse: the type closure and reachability analysis
 //!
 //! ## Contract
 //!

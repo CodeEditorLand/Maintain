@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Extract::JSON: Locate one named top-level `export const <Name>` JSON array/object body.
+//! # DeriveReverse::Reverse::Extract::JSON: Locate one named top-level `export const <Name>` JSON array/object body.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Locate one named top-level `export const <Name>` JSON array/object body.

@@ -1,0 +1,35 @@
+# RunProfile - The pure run profile resolution leaf crate: profile alias, default, environment, loader, merge and validation.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "RunProfile 🧾 - The pure run profile resolution leaf crate: profile alias, default, environment, loader, merge and validation."
+edition.workspace = true
+license.workspace = true
+name = "RunProfile"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "RunProfile"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+RunError = { workspace = true }
+RunFallback = { workspace = true }
+RunProfileModel = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde_json = { workspace = true }

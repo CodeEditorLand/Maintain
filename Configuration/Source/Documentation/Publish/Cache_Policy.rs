@@ -15,7 +15,8 @@
 //!   detaches the root `Cache-Control` (`! Cache-Control`) and sets the
 //!   immutable `Cache-Control`; the root must not detach `Cache-Control`, each
 //!   block must be unique, carry exactly one matching `Cache-Control` value,
-//!   and no unexpected block may set `Cache-Control`; returns the typed policy.
+//!   and no unexpected block may set or detach `Cache-Control` (detach lines are
+//!   matched case-insensitively); returns the typed policy.
 //!
 //! ## Limits
 //!
@@ -61,7 +62,7 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 		}
 	}
 
-	if Has_Line(Root, "! Cache-Control") {
+	if Detaches_Cache_Control(Root) {
 		return Err("_headers root block must not detach Cache-Control".to_string());
 	}
 
@@ -101,7 +102,7 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 			continue;
 		}
 
-		if !Cache_Control(Each).is_empty() {
+		if !Cache_Control(Each).is_empty() || Detaches_Cache_Control(Each) {
 			return Err(format!(
 				"_headers unexpected Cache-Control block: {Selector}"
 			));
@@ -157,4 +158,14 @@ fn Cache_Control(Block:&str) -> Vec<&str> {
 
 fn Has_Line(Block:&str, Line:&str) -> bool {
 	Block.lines().any(|Each| Each.trim() == Line)
+}
+
+fn Detaches_Cache_Control(Block:&str) -> bool {
+	Block.lines().any(|Line| {
+		let Line = Line.trim();
+
+		Line.strip_prefix('!')
+			.map(str::trim)
+			.is_some_and(|Name| Name.eq_ignore_ascii_case("Cache-Control"))
+	})
 }

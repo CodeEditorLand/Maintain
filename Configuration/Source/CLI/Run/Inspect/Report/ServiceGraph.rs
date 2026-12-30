@@ -36,7 +36,7 @@ pub fn Fn(
 
 	// `ServiceGraph` is a read-only report/check: verify facts and refuse stale
 	// ones with the regeneration instruction; never write or run Rest here.
-	crate::Facts::Ensure::Check(&LandRoot)
+	::Facts::Ensure::Check(&LandRoot)
 		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	let Options = ::ServiceGraph::Options::Struct {

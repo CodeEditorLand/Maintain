@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Read::Read: The one parse and selection pass shared by `Fn` and `Join`.
+//! # DeriveHandler::Handler::Extract::Read::Read: The one parse and selection pass shared by `Fn` and `Join`.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the
+//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module owns the
 //!   shared contract.
 
 /// The one parse and selection pass shared by `Fn` and `Join`.

@@ -27,7 +27,6 @@ path = "Source/Library.rs"
 Evidential = { workspace = true }
 Generator = { workspace = true }
 Lexeme = { workspace = true }
-Repository = { workspace = true }
 Runtime = { workspace = true }
 
 # --- External crates ---

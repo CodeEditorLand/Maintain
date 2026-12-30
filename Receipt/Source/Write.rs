@@ -47,15 +47,11 @@ pub fn Fn(
 		.collect::<Vec<_>>()
 		.into_par_iter()
 		.map(|(ID, At)| -> Result<Observed::Struct, Fault::Enum> {
-			let Bytes = std::fs::read(&At).map_err(|Each| {
+			let (Digest, _) = Hosted::Digest::Stream::Read(&At).map_err(|Each| {
 				Fault::Enum::Tree(format!("{}: {Each}", At.display()))
 			})?;
 
-			Ok(Observed::Struct {
-				Digest:Digest::Type::Fn(&Bytes).Text().to_string(),
-
-				ID,
-			})
+			Ok(Observed::Struct { Digest, ID })
 		})
 		.collect();
 

@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Resolve::Add: Record one resolved key with its file and optional sender kind.
+//! # DeriveReverse::Reverse::Sender::Resolve::Add: Record one resolved key with its file and optional sender kind.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
 /// Record one resolved key with its file and optional sender kind.

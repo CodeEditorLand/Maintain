@@ -1,13 +1,16 @@
-//! # Derive::Implementation::Path::Rest::RestServices: The Rest service fact.
+//! # DeriveImplementation::Implementation::Path::Rest::RestServices: The legacy logical key for the Rest service fact.
 //!
 //! ## Contract
 //!
-//! - `Const`: The Rest service fact.
+//! - `Const`: the legacy logical key for the Rest service fact; the path string
+//!   names the typed `Store::Contract::Service` rows in `Target/Knowledge.redb`,
+//!   not a file. `Implementation::Read::JSON` resolves it to those rows.
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Rest`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Rest`; the parent module owns
 //!   the shared contract.
 
-/// The Rest service fact.
+/// The legacy logical key for the Rest service fact rows in
+/// `Target/Knowledge.redb`; not a file.
 pub const Const:&str = "Element/Rest/Generated/Fact/services.json";

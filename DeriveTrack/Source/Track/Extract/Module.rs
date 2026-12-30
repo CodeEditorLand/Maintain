@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Module: Read one domain module and the two functions a domain must carry.
+//! # DeriveTrack::Track::Extract::Module: Read one domain module and the two functions a domain must carry.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveTrack::Track::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Read one domain's `Matches.rs` and `CreateEffect.rs` leaves and the two

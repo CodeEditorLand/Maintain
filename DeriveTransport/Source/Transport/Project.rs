@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project: the derived transport manifest rows
+//! # DeriveTransport::Transport::Project: the derived transport manifest rows
 //!
 //! ## Contract
 //!

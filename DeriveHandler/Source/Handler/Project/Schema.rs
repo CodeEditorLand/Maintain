@@ -1,4 +1,4 @@
-//! # Derive::Handler::Project::Schema: the record schema these values are written against.
+//! # DeriveHandler::Handler::Project::Schema: the record schema these values are written against.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Project`; the parent module owns the shared
+//! - One leaf of `DeriveHandler::Handler::Project`; the parent module owns the shared
 //!   contract.
 
 /// The record schema these values are written against.

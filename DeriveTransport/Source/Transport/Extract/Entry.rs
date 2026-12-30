@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Entry: the public transport source table readers.
+//! # DeriveTransport::Transport::Extract::Entry: the public transport source table readers.
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Derive::Run::Analyse::Value_: Collect every type one expression constructs or names.
+//! # DeriveRun::Run::Analyse::Value_: Collect every type one expression constructs or names.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Analyse`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Analyse`; the parent module owns the shared
 //!   contract.
 
 /// Collect every type one expression constructs or names.

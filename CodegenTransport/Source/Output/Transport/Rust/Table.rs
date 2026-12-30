@@ -5,8 +5,9 @@
 //! - `Struct::New()` seeds the shared string pool with the absent-value index
 //!   0; `Index(Value)` interns a required string as an unsuffixed `u16`
 //!   literal, `OptionalIndex(Value)` maps `None` to index 0, `Column(Name,
-//!   Values)` appends one `&[...]` column, and `Strings()`/`Columns()` expose
-//!   the pool and columns to `RenderRust`.
+//!   Values)` appends one `&[...]` column, `Clear_Columns()` starts another
+//!   table over the same pool, and `Strings()`/`Columns()` expose the pool and
+//!   columns to `RenderRust`.
 //! - `MUST` refuse a pool larger than `u16::MAX` entries and an empty present
 //!   optional string (index 0 is reserved for absence).
 //!
@@ -15,7 +16,7 @@
 //! - Builds token streams only; `RenderRust` owns the emitted item names and
 //!   the Common column types.
 
-/// One manifest table's string pool and named columns.
+/// One shared manifest string pool and named column set.
 pub struct Struct {
 	Strings:Vec<String>,
 
@@ -84,6 +85,11 @@ impl Struct {
 	/// Append one `&[...]` column under `Name`.
 	pub fn Column(&mut self, Name:&'static str, Values:Vec<TokenStream>) {
 		self.Columns.push((Name, quote! { &[#(#Values),*] }));
+	}
+
+	/// Clear the collected columns so the same pool can back another table.
+	pub fn Clear_Columns(&mut self) {
+		self.Columns.clear();
 	}
 
 	/// The string pool values, index 0 first.

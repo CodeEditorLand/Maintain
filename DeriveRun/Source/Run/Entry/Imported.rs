@@ -1,4 +1,4 @@
-//! # Derive::Run::Entry::Imported: The class imports of one module, resolved against its own directory.
+//! # DeriveRun::Run::Entry::Imported: The class imports of one module, resolved against its own directory.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Entry`; the parent module owns the shared
 //!   contract.
 
 /// The class imports of one module, resolved against its own directory.
@@ -49,7 +49,7 @@ pub fn Fn(
 
 		let File = M!(Take_Some_Or(Candidate, File, continue));
 
-		let Declared = std::fs::read_to_string(&File).map_err(|Error| {
+		let Declared = Hosted::Scan::File::Text(&File).map_err(|Error| {
 			::Generator::Runtime::Error::Enum::Refused(format!(
 				"Derive: cannot read `{}`: {Error}",
 				File.display()

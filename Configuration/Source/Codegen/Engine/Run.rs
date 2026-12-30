@@ -44,7 +44,7 @@
 //! - Stale plain-file outputs are identified from the previous recorded marker
 //!   of the verb slot; a cold or cleared cache cannot name orphans from older
 //!   runs, section/virtual rows are never deleted, and directory outputs are
-//!   pruned by their owning generator (`Codegen::Output::Prune`).
+//!   pruned by their owning generator (`CodegenOutput::Output::Prune`).
 //! - Does not spawn programs; the generator modules reach `Runtime::Command`.
 //!
 //! Because: the registry row owns the spelling, help text, build order,
@@ -296,7 +296,7 @@ fn Remove_Stale(
 			continue;
 		}
 
-		let Relative = Old.At.trim_end_matches('/').replace('\\', "/");
+		let Relative = Hosted::Path::Slash::Fn(Old.At.trim_end_matches('/'));
 
 		if Declared_Output(&Relative) {
 			continue;
@@ -333,7 +333,7 @@ fn Declared_Output(Relative:&str) -> bool {
 	let Matches = |Raw:&str| {
 		let File = Raw.split('#').next().unwrap_or(Raw).trim();
 
-		let Cleaned = File.trim_end_matches('/').replace('\\', "/");
+		let Cleaned = Hosted::Path::Slash::Fn(File.trim_end_matches('/'));
 
 		Cleaned == Relative
 			|| Relative.starts_with(format!("{Cleaned}/").as_str())

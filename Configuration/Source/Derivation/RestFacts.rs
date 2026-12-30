@@ -147,7 +147,7 @@ impl DerivationDomain for Domain {
 
 		_Context:&Context<'_>,
 	) -> Result<Self::Output, Error> {
-		let Report = crate::Facts::Check::Fn(&Input.Root, false);
+		let Report = ::Facts::Check::Fn(&Input.Root, false);
 
 		Ok(Output {
 			Fresh:Report.Fresh,

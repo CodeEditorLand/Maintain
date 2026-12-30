@@ -1,4 +1,4 @@
-//! # Derive::Discard::Project::Record: one intentional null acknowledgement
+//! # DeriveDiscard::Discard::Project::Record: one intentional null acknowledgement
 //!
 //! ## Contract
 //!

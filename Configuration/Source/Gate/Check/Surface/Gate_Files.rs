@@ -38,8 +38,7 @@ pub fn Fn(
 			continue;
 		}
 
-		let Relative =
-			At.strip_prefix(Root).unwrap_or(&At).to_string_lossy().into_owned();
+		let Relative = Hosted::Path::Relative_Or::Fn(Root, &At);
 
 		if let Ok(Bytes) = std::fs::read(&At) {
 			Each(Relative, Bytes);

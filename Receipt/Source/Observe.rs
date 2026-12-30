@@ -46,10 +46,8 @@ pub fn Fn(
 				let At = Tree.join(&Each.Module);
 
 				Observed::Struct {
-					Digest:match std::fs::read(&At) {
-						Ok(Bytes) => {
-							Digest::Type::Fn(&Bytes).Text().to_string()
-						},
+					Digest:match Hosted::Digest::Stream::Read(&At) {
+						Ok((Digest, _)) => Digest,
 
 						// A service whose module is absent is recorded as
 						// absent, not skipped: a row that vanishes is

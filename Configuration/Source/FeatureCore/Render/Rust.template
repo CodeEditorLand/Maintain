@@ -63,14 +63,7 @@ pub struct ProfileSnapshot {
 	pub CargoFeatures:&'static [&'static str],
 }
 
-pub const FEATURES:&[FeatureDef] = &[
-__LAND_TEMPLATE_FEATURES__];
-
-pub const CAPABILITIES:&[CapabilityDef] = &[
-__LAND_TEMPLATE_CAPABILITIES__];
-
-pub const PROFILES:&[ProfileSnapshot] = &[
-__LAND_TEMPLATE_PROFILES__];
+__LAND_TEMPLATE_TABLES__
 
 pub fn Compiled(CargoFeature:&str) -> bool {
 	Runtime::Feature::Compiled(CargoFeature)
@@ -84,7 +77,14 @@ pub fn Reported() -> Vec<&'static str> {
 }
 
 pub fn Profile(Name:&str) -> Option<&'static ProfileSnapshot> {
-	PROFILES.iter().find(|Each| Each.Name == Name).or_else(|| PROFILES.iter().find(|Each| Each.Base == Name))
+	let Position = PROFILE_INDEX.partition_point(|Index| PROFILES[*Index as usize].Name < Name);
+	if let Some(Index) = PROFILE_INDEX.get(Position) {
+		let Row = &PROFILES[*Index as usize];
+		if Row.Name == Name {
+			return Some(Row);
+		}
+	}
+	PROFILES.iter().find(|Each| Each.Base == Name)
 }
 
 pub fn Current() -> Option<&'static ProfileSnapshot> {
@@ -93,11 +93,25 @@ pub fn Current() -> Option<&'static ProfileSnapshot> {
 }
 
 pub fn Feature(ID:&str) -> Option<&'static FeatureDef> {
-	FEATURES.iter().find(|Each| Each.ID == ID)
+	let Position = FEATURE_INDEX.partition_point(|Index| FEATURES[*Index as usize].ID < ID);
+	let Index = *FEATURE_INDEX.get(Position)?;
+	let Def = &FEATURES[Index as usize];
+	if Def.ID == ID {
+		Some(Def)
+	} else {
+		None
+	}
 }
 
 pub fn Capability(Name:&str) -> Option<&'static CapabilityDef> {
-	CAPABILITIES.iter().find(|Each| Each.Name == Name)
+	let Position = CAPABILITY_INDEX.partition_point(|Index| CAPABILITIES[*Index as usize].Name < Name);
+	let Index = *CAPABILITY_INDEX.get(Position)?;
+	let Def = &CAPABILITIES[Index as usize];
+	if Def.Name == Name {
+		Some(Def)
+	} else {
+		None
+	}
 }
 
 /// Reason recorded on an enabled feature whose route branch is active for the profile flavor.

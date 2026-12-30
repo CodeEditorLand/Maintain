@@ -1,4 +1,4 @@
-//! # Derive::Stub::Project::Row: one declared channel stub
+//! # DeriveChannel::Stub::Project::Row: one declared channel stub
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract::Span: One byte range in the source that was parsed.
+//! # DeriveEditor::Editor::Project::Contract::Span: One byte range in the source that was parsed.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
 //!   the shared contract.
 
 /// One byte range in the source that was parsed.

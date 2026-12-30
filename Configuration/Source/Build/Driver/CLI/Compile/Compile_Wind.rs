@@ -62,25 +62,35 @@ pub(crate) fn Fn(
 		},
 	};
 
-	let WindStatus =
-		std::process::Command::new(::Runtime::Shell::Resolve::Program::Fn())
-			.arg("Source/prepublishOnly.sh")
-			.current_dir(&WindDirectory)
-			.envs(
-				Environment
-					.iter()
-					.map(|(Key, Value)| (Key.clone(), Value.clone())),
-			)
-			.env("RestBinary", RestBinary)
-			.env("PATH", WindPath)
-			.status()
-			.map_err(|Cause| {
-				Enum::Command(format!("wind prepublishOnly: {Cause}"))
-			})?;
+	let mut Extra:Vec<(String, String)> = Environment
+		.iter()
+		.map(|(Key, Value)| (Key.clone(), Value.clone()))
+		.collect();
 
-	if !WindStatus.success() {
+	Extra.push((String::from("RestBinary"), RestBinary));
+
+	Extra.push((String::from("PATH"), WindPath));
+
+	let Specification =
+		Hosted::Process::Specification::New(::Runtime::Shell::Resolve::Program::Fn())
+			.With_Arguments(["Source/prepublishOnly.sh"])
+			.With_WorkingDirectory(WindDirectory.clone())
+			.With_Environment(Extra)
+			.With_Stdin(Hosted::Process::Stdin::Inherit)
+			.With_Stdout(Hosted::Process::Output::Inherit)
+			.With_Stderr(Hosted::Process::Output::Inherit);
+
+	let Cancel = Hosted::Process::Cancellation::New();
+
+	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
+		.map_err(|Cause| {
+			Enum::Command(format!("wind prepublishOnly: {Cause}"))
+		})?;
+
+	if !Outcome.Success {
 		return Err(Enum::Refused(format!(
-			"wind prepublishOnly failed: {WindStatus}"
+			"wind prepublishOnly failed: exit code {:?}",
+			Outcome.ExitCode
 		)));
 	}
 
@@ -289,24 +299,26 @@ pub(crate) fn Input_Digest(Root:&std::path::Path) -> Result<String, String> {
 
 	Entries.dedup_by(|Left, Right| Left.0 == Right.0);
 
-	let mut Material:Vec<u8> = Vec::new();
+	let mut Stream = Hosted::Digest::Fnv64::Struct::New();
 
-	Material.extend_from_slice(b"land.wind-input/1\n");
+	Stream.Update(b"land.wind-input/1\n");
 
 	for (Relative, Path) in Entries {
-		let Bytes = std::fs::read(&Path)
+		let Length = std::fs::metadata(&Path)
+			.map_err(|Why| format!("{}: {Why}", Path.display()))?
+			.len();
+
+		Stream.Update(Relative.as_bytes());
+
+		Stream.Update(&[0u8]);
+
+		Stream.Update(&Length.to_be_bytes());
+
+		Hosted::Digest::Fnv64::Read_Into(&Path, &mut Stream)
 			.map_err(|Why| format!("{}: {Why}", Path.display()))?;
-
-		Material.extend_from_slice(Relative.as_bytes());
-
-		Material.push(0);
-
-		Material.extend_from_slice(&(Bytes.len() as u64).to_be_bytes());
-
-		Material.extend_from_slice(&Bytes);
 	}
 
-	Ok(Hosted::Digest::Fnv64::Fn(&Material))
+	Ok(Hosted::Digest::Fnv64::Format(Stream.Finish()))
 }
 
 /// Digest of Wind's compiled outputs: `Configuration/`, `Target/` and the

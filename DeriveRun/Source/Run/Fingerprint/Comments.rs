@@ -1,4 +1,4 @@
-//! # Derive::Run::Fingerprint::Comments: The comment text of one source, in order, with the code removed.
+//! # DeriveRun::Run::Fingerprint::Comments: The comment text of one source, in order, with the code removed.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Fingerprint`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Fingerprint`; the parent module owns the shared
 //!   contract.
 
 /// The comment text of one source, in order, with the code removed.

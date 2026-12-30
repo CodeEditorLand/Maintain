@@ -380,76 +380,30 @@ pub fn Rows(Manifest:&Manifest) -> Vec<Store::Derived::Row::Type> {
 	Out
 }
 
-fn Column_Text(Row:&Store::Derived::Row::Type, Name:&str) -> String {
-	Row.Values
-		.iter()
-		.find(|Each| Each.Name == Name)
-		.and_then(|Each| {
-			match &Each.Value {
-				Store::Derived::Value::Enum::Text(Text) => Some(Text.clone()),
-
-				_ => None,
-			}
-		})
-		.unwrap_or_default()
-}
-
-fn Column_Unsigned(Row:&Store::Derived::Row::Type, Name:&str) -> usize {
-	Row.Values
-		.iter()
-		.find(|Each| Each.Name == Name)
-		.and_then(|Each| {
-			match &Each.Value {
-				Store::Derived::Value::Enum::Unsigned(Number) => {
-					Some(*Number as usize)
-				},
-
-				_ => None,
-			}
-		})
-		.unwrap_or_default()
-}
-
-fn Column_List(Row:&Store::Derived::Row::Type, Name:&str) -> Vec<String> {
-	Row.Values
-		.iter()
-		.find(|Each| Each.Name == Name)
-		.and_then(|Each| {
-			match &Each.Value {
-				Store::Derived::Value::Enum::TextList(Items) => {
-					Some(Items.clone())
-				},
-
-				_ => None,
-			}
-		})
-		.unwrap_or_default()
-}
-
 fn Entry_From_Row(
 	Row:&Store::Derived::Row::Type,
 ) -> Option<::Generator::Provenance::Model::Entry::Struct> {
 	let Decode = |Name:&str| -> Option<
 		Vec<::Generator::Provenance::Model::Digest_Row::Struct>,
 	> {
-		Column_List(Row, Name)
+		Row.Column_List(Name)
 			.iter()
 			.map(|Each| Decode_Digest_Row(Each))
 			.collect()
 	};
 
 	Some(::Generator::Provenance::Model::Entry::Struct {
-		ID:Column_Text(Row, "ID"),
-		Producer:Column_Text(Row, "Producer"),
-		Version:Column_Text(Row, "Version"),
-		Schema:Column_Text(Row, "Schema"),
-		Machine:Column_Text(Row, "Machine"),
-		Domain:Column_Text(Row, "Domain"),
-		Input:Column_Text(Row, "Input"),
-		Key:Column_Text(Row, "Key"),
-		Certificate:Column_Text(Row, "Certificate"),
-		Regen:Column_Text(Row, "Regen"),
-		Policy:Column_Text(Row, "Policy"),
+		ID:Row.Column_Text("ID"),
+		Producer:Row.Column_Text("Producer"),
+		Version:Row.Column_Text("Version"),
+		Schema:Row.Column_Text("Schema"),
+		Machine:Row.Column_Text("Machine"),
+		Domain:Row.Column_Text("Domain"),
+		Input:Row.Column_Text("Input"),
+		Key:Row.Column_Text("Key"),
+		Certificate:Row.Column_Text("Certificate"),
+		Regen:Row.Column_Text("Regen"),
+		Policy:Row.Column_Text("Policy"),
 		Inputs:Decode("Inputs")?,
 		Outputs:Decode("Outputs")?,
 	})
@@ -470,17 +424,17 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Manifest> {
 	)> = Vec::new();
 
 	for Row in Rows {
-		match Column_Text(Row, "Kind").as_str() {
+		match Row.Column_Text("Kind").as_str() {
 			"Manifest" => Header = Some(Row.clone()),
 
 			"Generator" => {
 				Generators
-					.push((Column_Unsigned(Row, "Order"), Entry_From_Row(Row)?))
+					.push((Row.Column_Unsigned("Order"), Entry_From_Row(Row)?))
 			},
 
 			"Artifact" => {
 				Artifacts
-					.push((Column_Unsigned(Row, "Order"), Entry_From_Row(Row)?))
+					.push((Row.Column_Unsigned("Order"), Entry_From_Row(Row)?))
 			},
 
 			_ => {},
@@ -494,11 +448,11 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Manifest> {
 	Artifacts.sort_by_key(|(Order, _)| *Order);
 
 	Some(Manifest {
-		Schema:Column_Text(&Header, "Schema"),
-		Digest:Column_Text(&Header, "Digest"),
-		Generator:Column_Text(&Header, "Generator"),
-		Machine:Column_Text(&Header, "Machine"),
-		Ledger:Column_Text(&Header, "Ledger"),
+		Schema:Header.Column_Text("Schema"),
+		Digest:Header.Column_Text("Digest"),
+		Generator:Header.Column_Text("Generator"),
+		Machine:Header.Column_Text("Machine"),
+		Ledger:Header.Column_Text("Ledger"),
 		Generators:Generators.into_iter().map(|(_, Each)| Each).collect(),
 		Artifacts:Artifacts.into_iter().map(|(_, Each)| Each).collect(),
 	})

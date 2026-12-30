@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Model::Type: One type the consumer will emit.
+//! # DeriveEditor::Editor::Project::Model::Type: One type the consumer will emit.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Project::Model`; the parent module owns the
 //!   shared contract.
 
 /// One type the consumer will emit.

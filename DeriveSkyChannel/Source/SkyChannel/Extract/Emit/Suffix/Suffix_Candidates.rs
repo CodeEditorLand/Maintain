@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Suffix::Suffix_Candidates: The suffix candidates one string literal can name.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix::Suffix_Candidates: The suffix candidates one string literal can name.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Suffix`; the parent module
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix`; the parent module
 //!   owns the shared contract.
 
 /// The suffix candidates one string literal can name: every word-like token

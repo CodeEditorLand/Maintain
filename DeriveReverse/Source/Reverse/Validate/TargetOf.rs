@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Validate::TargetOf: Resolve the target `(Shape, Proxy, Authored)` for one route key.
+//! # DeriveReverse::Reverse::Validate::TargetOf: Resolve the target `(Shape, Proxy, Authored)` for one route key.
 //!
 //! ## Contract
 //!
@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Validate`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the shared
 //!   contract.
 
 /// Resolve the target `(Shape, Proxy, Authored)` for one route key.

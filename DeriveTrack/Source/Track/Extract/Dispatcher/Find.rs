@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Dispatcher::Find: The outer `match MethodName` of one block.
+//! # DeriveTrack::Track::Extract::Dispatcher::Find: The outer `match MethodName` of one block.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
 //!   the shared contract.
 
 /// The outer `match MethodName` of one block.

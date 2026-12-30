@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Rust::MacroTokens: Descend into the tokens of a macro invocation.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::MacroTokens: Descend into the tokens of a macro invocation.
 //!
 //! ## Contract
 //!
@@ -9,7 +9,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust`; the parent module
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust`; the parent module
 //!   owns the shared contract.
 
 /// Descend into the tokens of a macro invocation, visiting the whole stream

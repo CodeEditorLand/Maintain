@@ -173,4 +173,6 @@ use std::{
 };
 
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
-use LibraryMaintain::Documentation::{Policy, Publish, Render, Scope, Tree, Verify};
+use ::DocumentationCore::{Policy, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render, Verify};
+use LibraryMaintain::Documentation::Render::Step;

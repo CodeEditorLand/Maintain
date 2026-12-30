@@ -51,6 +51,9 @@
 //!   forks are deleted only after parity tests pass.
 //! - `Maintain.FeatureCore` is a `CheckedIn` derivation: regenerate with `cargo
 //!   run -q -p Maintain -- FeatureCore`; never hand-edit its outputs.
+//!   Any renderer or template change invalidates the committed certificate, so
+//!   the same regeneration must refresh the output digests/bytes (Runtime.ts,
+//!   Capability.ts, Manifest.rs, Defines.ts) before `FeatureCoreCheck`.
 
 pub mod Contract;
 

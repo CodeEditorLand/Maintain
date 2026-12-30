@@ -1,4 +1,4 @@
-//! # Derive::FactKeys::SCMMethods: bare MainThread SCM protocol methods
+//! # DeriveFactKeys::FactKeys::SCMMethods: bare MainThread SCM protocol methods
 //!
 //! ## Contract
 //!

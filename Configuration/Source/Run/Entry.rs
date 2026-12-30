@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Error` (the failure enum) and `Execute` (the
-//!   standalone entry).
+//! - `Schema index`: declares `Execute` (the standalone entry); the failure
+//!   enum lives in the `RunError` leaf crate and is reached through
+//!   `::RunError::{Enum, Result::Type}`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; each child owns its own contract.
-
-pub mod Error;
 
 pub mod Execute;

@@ -48,7 +48,7 @@ pub fn Fn(
 
 		println!(
 			"{}",
-			crate::Knowledge::Ask::One::One(
+			::KnowledgeCore::Ask::One::One(
 				std::path::Path::new(&Store),
 				Element,
 				Kind,
@@ -60,7 +60,7 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	let Artefacts = crate::Knowledge::Ask::Fn::Fn(
+	let Artefacts = ::KnowledgeCore::Ask::Fn::Fn(
 		std::path::Path::new(&Store),
 		Element.as_deref(),
 	)

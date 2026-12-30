@@ -1,0 +1,23 @@
+# BuildVariable - The pure build environment-variable name leaf crate: the compiler, flavour, identity and Node.js variable names the build argument set reads.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "BuildVariable 🏷️ - The pure build environment-variable name leaf crate: the compiler, flavour, identity and Node.js variable names the build argument set reads."
+edition.workspace = true
+license.workspace = true
+name = "BuildVariable"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "BuildVariable"
+path = "Source/Library.rs"

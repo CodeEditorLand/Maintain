@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Reexport: one named re-export of a module.
+//! # DeriveEditor::Editor::Extract::Import::Reexport: one named re-export of a module.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module owns the
 //!   shared contract.
 
 /// One named re-export of a module.

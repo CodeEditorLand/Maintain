@@ -51,6 +51,8 @@ const Inputs:&[&str] = &[
 	"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 	"Element/Maintain/Configuration/Source/Configuration",
 	"Element/Maintain/Configuration/Source/Configuration.rs",
+	"Element/Maintain/ConfigurationCore/Source",
+	"Element/Maintain/ConfigurationCore/Cargo.toml",
 	".config/land/profiles.toml",
 	".vscode/land-config.json",
 	"Cargo.toml",

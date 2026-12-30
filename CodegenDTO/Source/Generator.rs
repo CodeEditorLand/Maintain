@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares `DTO`, the `Maintain.Codegen.DTO` generator over `Derive::DTO`,
+//! - Declares `DTO`, the `Maintain.Codegen.DTO` generator over `DeriveDTO::DTO`,
 //!   `Contract` and `Generator::Codegen::Output::Eliminated`.
 //!
 //! ## Limits

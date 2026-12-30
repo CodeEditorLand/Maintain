@@ -429,7 +429,7 @@ test("ElectronIPC label is gated honestly as unsupported at runtime, not claimed
 	);
 
 	const manual = Read(
-		"Element/Maintain/Configuration/Source/Manual/Render.rs",
+		"Element/Maintain/Manual/Source/Render.rs",
 	);
 	assert.match(manual, /Mountain opens no window for `Shell=Electron`/);
 	assert.match(manual, /unsupported at runtime/);

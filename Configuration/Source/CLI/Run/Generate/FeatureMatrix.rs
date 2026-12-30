@@ -28,9 +28,9 @@ pub fn Fn(Check:bool) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	match Check {
-		true => crate::Facts::Ensure::Check(&LandRoot),
+		true => ::Facts::Ensure::Check(&LandRoot),
 
-		false => crate::Facts::Ensure::Auto(&LandRoot),
+		false => ::Facts::Ensure::Auto(&LandRoot),
 	}
 	.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
@@ -48,7 +48,7 @@ pub fn Fn(Check:bool) -> Type<()> {
 		// Keep the shared machine's facts prelude read-only for the whole
 		// check, not just the explicit ensure above: a fact change between
 		// the two must refuse instead of auto-regenerating during `--Check`.
-		let _Read_Only = crate::Facts::Read_Only::Enter();
+		let _Read_Only = ::Facts::Read_Only::Enter();
 
 		let Stale =
 			crate::Derivation::Catalog::Check_One(ID, Machine, &LandRoot)

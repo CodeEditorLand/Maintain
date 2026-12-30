@@ -6,7 +6,7 @@
 //! - `Row`: one authored override row (`Surface`, `Tile`, `Match`, `Provider`,
 //!   `State`).
 //! - `SURFACES`: every authored override row sorted by `Surface`, mirrored from
-//!   the typed `Codegen::Generator::Surface::Policy::Authored` overrides.
+//!   the typed `CodegenSurface::Surface::Policy::Authored` overrides.
 //! - `MUST NOT` be edited by hand: Maintain Codegen Surface writes this file;
 //!   the next Maintain Codegen Surface run overwrites it (mechanism: generated
 //!   output).

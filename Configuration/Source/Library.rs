@@ -36,12 +36,8 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-pub mod Assembly;
-
 #[macro_use]
 pub mod Lexeme;
-
-pub mod Adapter;
 
 pub mod AssetTables;
 
@@ -52,13 +48,9 @@ pub mod Build;
 /// Live Console over the Knowledge store.
 pub mod Code;
 
-pub mod Uses;
-
 pub mod Console;
 
 pub mod CLI;
-
-pub mod Census;
 
 pub mod Gate;
 
@@ -79,8 +71,6 @@ pub mod FeatureCore;
 pub mod FeatureConformance;
 
 pub mod FeatureMatrix;
-
-pub mod Facts;
 
 pub mod Inventory;
 
@@ -119,4 +109,3 @@ pub mod Update;
 pub mod Validate;
 
 pub mod VerificationMatrix;
-

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Expression::Construct: Lower `new Type(..)` into a field-ordered construction.
+//! # DeriveEditor::Editor::Lower::Expression::Construct: Lower `new Type(..)` into a field-ordered construction.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Expression`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
 //!   the shared contract.
 
 /// Lower `new Type(..)` into a field-ordered construction.

@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Table::ImplParse: `Parse for Table` implementation
+//! # DeriveChannel::Channel::Extract::Table::ImplParse: `Parse for Table` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::Table`; the parent module owns the
+//! - One leaf of `DeriveChannel::Channel::Extract::Table`; the parent module owns the
 //!   shared contract.
 
 impl Parse for Struct {

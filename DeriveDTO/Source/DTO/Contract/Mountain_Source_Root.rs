@@ -1,4 +1,4 @@
-//! # Derive::DTO::Contract::Mountain_Source_Root: The Mountain serde site source root.
+//! # DeriveDTO::DTO::Contract::Mountain_Source_Root: The Mountain serde site source root.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Contract`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Contract`; the parent module owns the shared
 //!   contract.
 
 /// The Mountain serde site source root.

@@ -1,4 +1,4 @@
-//! # Derive::Editor: the editor primitive projection
+//! # DeriveEditor::Editor: the editor primitive projection
 //!
 //! ## Contract
 //!

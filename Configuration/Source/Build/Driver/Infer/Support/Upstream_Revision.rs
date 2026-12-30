@@ -5,18 +5,21 @@
 pub(crate) fn Fn(Root:&std::path::Path) -> String {
 	let Upstream = Root.join("Dependency/Microsoft/Dependency/Editor");
 
-	match std::process::Command::new("git")
-		.args([
-			"-C",
-			&Upstream.to_string_lossy(),
-			"rev-parse",
-			"--short=11",
-			"HEAD",
-		])
-		.output()
-	{
-		Ok(Each) if Each.status.success() => {
-			let Text = String::from_utf8_lossy(&Each.stdout).trim().to_string();
+	let Upstream_Text = Upstream.to_string_lossy().into_owned();
+
+	let Specification = Hosted::Process::Specification::New("git").With_Arguments([
+		"-C",
+		Upstream_Text.as_str(),
+		"rev-parse",
+		"--short=11",
+		"HEAD",
+	]);
+
+	let Cancel = Hosted::Process::Cancellation::New();
+
+	match Hosted::Process::Run::Block(&Specification, &Cancel) {
+		Ok(Outcome) if Outcome.Success => {
+			let Text = Outcome.Stdout.Text().trim().to_string();
 
 			match Text.is_empty() {
 				true => String::from("unknown"),

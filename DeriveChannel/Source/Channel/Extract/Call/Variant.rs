@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Call::Variant: The variant a `SkyEvent::Enum::<Variant>` path names.
+//! # DeriveChannel::Channel::Extract::Call::Variant: The variant a `SkyEvent::Enum::<Variant>` path names.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::Call`; the parent module owns the
+//! - One leaf of `DeriveChannel::Channel::Extract::Call`; the parent module owns the
 //!   shared contract.
 
 /// The variant a `SkyEvent::Enum::<Variant>` path names.

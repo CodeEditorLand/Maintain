@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::ReadBindings: every import binding of one module
+//! # DeriveEditor::Editor::Extract::Import::ReadBindings: every import binding of one module
 //!
 //! ## Contract
 //!

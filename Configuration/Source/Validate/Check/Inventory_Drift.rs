@@ -18,10 +18,12 @@
 //!     rows must equal the projection of Common's single `Route::Swallow`
 //!     declaration; Common rows absent from the policy rows are reported as
 //!     warnings.
-//!   - `effect-claims`: generated Mountain `EffectClaims.rs` rows and the
-//!     `EffectClaimCount` pin must equal the typed
+//!   - `effect-claims`: generated Mountain `EffectClaims.rs` rows (resolved
+//!     through the compact `STRINGS` pool and `ROW_DOMAIN`/`ROW_METHOD`/
+//!     `ROW_KIND` columns) and the `EffectClaimCount` pin must equal the typed
 //!     `Store::Upstream::EffectClaim` rows in `Target/Knowledge.redb`.
-//!   - `asset-tables`: generated `Asset/Tables.rs` MIME rows must equal
+//!   - `asset-tables`: generated `Asset/Tables.rs` compact MIME rows (through
+//!     its `STRINGS`/`MIME_COLUMNS` tables) must equal
 //!     `Substrate/Hosted/Source/MIME/FromExtension.rs` `ROWS`, and generated
 //!     `Sky/Source/Generated/Asset/Themes.ts` rows must equal the theme
 //!     contributions in the typed `Store::Upstream::Contribution` rows in
@@ -119,7 +121,9 @@ fn Check_Relay(
 	let Table_Path = Root
 		.join("Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts");
 
-	let Table_Text = match Read_Text(&Table_Path) {
+	let Table_Text = match Hosted::Scan::File::Text(&Table_Path)
+		.map_err(|Why| format!("{}: {Why}", Table_Path.display()))
+	{
 		Ok(Text) => Text,
 
 		Err(Why) => {
@@ -389,42 +393,118 @@ fn Check_Relay(
 	}
 }
 
-/// declaration.
-fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
-	let Common_Path = Root.join(
-		"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
-	);
+/// Parse one generated DispatchGraph swallow row into `(pattern, action, redirect)`.
+fn Swallow_Graph_Row(
+	Pattern:String,
 
-	let Graph_Path =
-		Root.join("Element/Wind/Source/Transport/Generated/DispatchGraph.ts");
+	Label:&str,
+) -> Option<(String, String, String)> {
+	let (Action, Redirect) = match Label.split_once(':') {
+		Some(("SWALLOW", Owner)) => (String::from("SWALLOW"), Owner.to_string()),
 
-	let (Common_Text, Graph_Text) =
-		match (Read_Text(&Common_Path), Read_Text(&Graph_Path)) {
-			(Ok(Common), Ok(Graph)) => (Common, Graph),
+		Some(("DISCARD", _)) => (String::from("DISCARD"), String::from("None")),
 
-			(Err(Why), _) | (_, Err(Why)) => {
-				Out.Error("swallow-map", &Why);
+		_ => return None,
+	};
 
-				return;
-			},
-		};
+	Some((Pattern, Action, Redirect))
+}
 
-	// Common rows: (Channel, Kind, Owner).
-	let Common_Tail =
-		Common_Text.split("pub const Const").nth(1).unwrap_or(&Common_Text);
-
-	let Common_Values = Read_Quoted(Common_Tail);
-
-	let mut Common_Rows:Vec<(String, String, String)> = Vec::new();
-
-	for Chunk in Common_Values.chunks(3) {
-		if let [Channel, Kind, Owner] = Chunk {
-			Common_Rows.push((Channel.clone(), Kind.clone(), Owner.clone()));
-		}
-	}
-
+/// Parse generated DispatchGraph swallow policy rows from compact or legacy text.
+fn Read_Dispatch_Graph_Swallow_Rows(Graph_Text:&str) -> Vec<(String, String, String)> {
 	// Generated DispatchGraph policy rows: (pattern, action, redirectTo).
 	let mut Graph_Rows:Vec<(String, String, String)> = Vec::new();
+
+	// Compact projection: resolve row indices through the shared string pool.
+	let Graph_Strings:Vec<String> = Read_Between(
+		&Graph_Text,
+		"const DispatchGraphStrings: readonly string[] = [",
+		"];",
+	)
+	.map(|Block| Read_Quoted(&Block))
+	.unwrap_or_default();
+
+	if let Some(Rows) = Read_Between(
+		&Graph_Text,
+		"const DispatchGraphRowValues: readonly DispatchGraphRowValues[] = [",
+		"];",
+	) {
+		for Line in Rows.lines() {
+			let Trimmed = Line.trim();
+
+			if Trimmed.is_empty() {
+				continue;
+			}
+
+			let Some(Inner) = Trimmed
+				.strip_prefix('[')
+				.and_then(|Each| Each.strip_suffix("],"))
+			else {
+				continue;
+			};
+
+			let mut Tokens:Vec<String> = Vec::new();
+
+			let mut Current = String::new();
+
+			let mut Depth:usize = 0;
+
+			for Character in Inner.chars() {
+				match Character {
+					'[' => {
+						Depth += 1;
+
+						Current.push(Character);
+					},
+
+					']' => {
+						Depth = Depth.saturating_sub(1);
+
+						Current.push(Character);
+					},
+
+					',' if Depth == 0 => {
+						Tokens.push(Current.trim().to_string());
+
+						Current.clear();
+					},
+
+					_ => Current.push(Character),
+				}
+			}
+
+			if !Current.trim().is_empty() {
+				Tokens.push(Current.trim().to_string());
+			}
+
+			if Tokens.len() != 10 {
+				continue;
+			}
+
+			let (Ok(Key), Ok(Method), Ok(Swallow)) = (
+				Tokens[0].parse::<usize>(),
+				Tokens[2].parse::<usize>(),
+				Tokens[8].parse::<usize>(),
+			) else {
+				continue;
+			};
+
+			if Key >= Graph_Strings.len()
+				|| Method >= Graph_Strings.len()
+				|| Swallow >= Graph_Strings.len()
+				|| !Graph_Strings[Key].starts_with("Swallow/")
+			{
+				continue;
+			}
+
+			if let Some(Row) = Swallow_Graph_Row(
+				Graph_Strings[Method].clone(),
+				&Graph_Strings[Swallow],
+			) {
+				Graph_Rows.push(Row);
+			}
+		}
+	}
 
 	for Line in Graph_Text.lines() {
 		let Trimmed = Line.trim().trim_end_matches(',');
@@ -465,20 +545,50 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 			continue;
 		};
 
-		let (Action, Redirect) = match Label.split_once(':') {
-			Some(("SWALLOW", Owner)) => {
-				(String::from("SWALLOW"), Owner.to_string())
-			},
+		if let Some(Row) = Swallow_Graph_Row(Pattern, &Label) {
+			Graph_Rows.push(Row);
+		}
+	}
 
-			Some(("DISCARD", _)) => {
-				(String::from("DISCARD"), String::from("None"))
-			},
+	Graph_Rows
+}
 
-			_ => continue,
+/// declaration.
+fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
+	let Common_Path = Root.join(
+		"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
+	);
+
+	let Graph_Path =
+		Root.join("Element/Wind/Source/Transport/Generated/DispatchGraph.ts");
+
+	let (Common_Text, Graph_Text) =
+		match (Read_Text(&Common_Path), Read_Text(&Graph_Path)) {
+			(Ok(Common), Ok(Graph)) => (Common, Graph),
+
+			(Err(Why), _) | (_, Err(Why)) => {
+				Out.Error("swallow-map", &Why);
+
+				return;
+			},
 		};
 
-		Graph_Rows.push((Pattern, Action, Redirect));
+	// Common rows: (Channel, Kind, Owner).
+	let Common_Tail =
+		Common_Text.split("pub const Const").nth(1).unwrap_or(&Common_Text);
+
+	let Common_Values = Read_Quoted(Common_Tail);
+
+	let mut Common_Rows:Vec<(String, String, String)> = Vec::new();
+
+	for Chunk in Common_Values.chunks(3) {
+		if let [Channel, Kind, Owner] = Chunk {
+			Common_Rows.push((Channel.clone(), Kind.clone(), Owner.clone()));
+		}
 	}
+
+	let Graph_Rows:Vec<(String, String, String)> =
+		Read_Dispatch_Graph_Swallow_Rows(&Graph_Text);
 
 	let mut Problems:Vec<String> = Vec::new();
 
@@ -600,21 +710,19 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 		.map(|Row| (Row.Domain, Row.Method, Row.Kind))
 		.collect();
 
-	let mut Generated_Rows:Vec<(String, String, String)> = Vec::new();
-
-	for Line in Generated_Text.lines() {
-		let Trimmed = Line.trim();
-
-		if !Trimmed.starts_with('(') {
-			continue;
-		}
-
-		if let [Domain, Method, Kind] = Read_Quoted(Trimmed).as_slice() {
-			Generated_Rows.push((Domain.clone(), Method.clone(), Kind.clone()));
-		}
-	}
-
 	let mut Problems:Vec<String> = Vec::new();
+
+	let Generated_Rows = match Read_Effect_Claims_Rows(&Generated_Text) {
+		Some(Rows) => Rows,
+
+		None => {
+			Problems.push(String::from(
+				"EffectClaims.rs compact STRINGS/ROW_DOMAIN/ROW_METHOD/ROW_KIND tables are missing or malformed",
+			));
+
+			Vec::new()
+		},
+	};
 
 	if Fact_Rows.len() != Generated_Rows.len() {
 		Problems.push(format!(
@@ -674,7 +782,9 @@ fn Check_Effect_Claims(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 }
 
-/// Validate generated asset tables against their facts.
+/// Validate generated asset tables against their facts. The compact
+/// `Themes.ts` rows and compact `Asset/Tables.rs` MIME columns are resolved
+/// through their shared string pools.
 fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Store_Path =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -726,25 +836,73 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let mut Generated_Themes:BBTreeSet<String> = BBTreeSet::new();
 
-	let Theme_Tail = Themes_Text
-		.split("export const THEME_ROWS")
-		.nth(1)
-		.unwrap_or(&Themes_Text);
+	let Theme_Strings:Vec<String> = Read_Between(
+		&Themes_Text,
+		"const ThemeStrings: readonly string[] = [",
+		"];",
+	)
+	.map(|Block| Read_Quoted(&Block))
+	.unwrap_or_default();
 
-	for Block in Theme_Tail.split("ExtensionID: \"").skip(1) {
-		let Extension = Block.split('"').next().unwrap_or("");
+	let mut Themes_Malformed = Theme_Strings.is_empty();
 
-		let Field = |Label:&str| -> String {
-			Read_Between(Block, &format!("\n\t\t{Label}: \""), "\"")
-				.unwrap_or_default()
-		};
+	match Read_Between(
+		&Themes_Text,
+		"const ThemeRowValues: readonly ThemeRowValues[] = [",
+		"];",
+	) {
+		Some(Rows) => {
+			for Line in Rows.lines() {
+				let Trimmed = Line.trim();
 
-		Generated_Themes.insert(format!(
-			"{Extension}|{}|{}|{}|{}",
-			Field("ID"),
-			Field("Path"),
-			Field("Kind"),
-			Field("UITheme")
+				if Trimmed.is_empty() {
+					continue;
+				}
+
+				let Some(Inner) = Trimmed
+					.strip_prefix('[')
+					.and_then(|Each| Each.strip_suffix("],"))
+				else {
+					Themes_Malformed = true;
+
+					continue;
+				};
+
+				let Indices:Vec<usize> = Inner
+					.split(',')
+					.map(|Each| Each.trim().parse::<usize>().ok())
+					.collect::<Option<Vec<usize>>>()
+					.unwrap_or_default();
+
+				if Indices.len() != 10
+					|| Indices
+						.iter()
+						.any(|Each| *Each >= Theme_Strings.len())
+				{
+					Themes_Malformed = true;
+
+					continue;
+				}
+
+				Generated_Themes.insert(format!(
+					"{}|{}|{}|{}|{}",
+					Theme_Strings[Indices[0]],
+					Theme_Strings[Indices[5]],
+					Theme_Strings[Indices[8]],
+					Theme_Strings[Indices[4]],
+					Theme_Strings[Indices[9]]
+				));
+			}
+		},
+
+		None => {
+			Themes_Malformed = true;
+		},
+	}
+
+	if Themes_Malformed {
+		Problems.push(String::from(
+			"Themes.ts compact ThemeStrings/ThemeRowValues tables are missing or malformed",
 		));
 	}
 
@@ -768,20 +926,20 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 
-	let mut Generated_MIME:BBTreeSet<(String, String)> = BBTreeSet::new();
+	let Generated_MIME_Rows = match Read_Asset_Table_MIME_Rows(&Tables_Text) {
+		Some(Rows) => Rows,
 
-	for Line in Tables_Text.lines() {
-		let Trimmed = Line.trim();
+		None => {
+			Problems.push(String::from(
+				"Asset/Tables.rs compact STRINGS/MIME_COLUMNS tables are missing or malformed",
+			));
 
-		if !Trimmed.starts_with("MIMERow {") {
-			continue;
-		}
+			Vec::new()
+		},
+	};
 
-		if let [Extension, Media_Type, _Bare] = Read_Quoted(Trimmed).as_slice()
-		{
-			Generated_MIME.insert((Extension.clone(), Media_Type.clone()));
-		}
-	}
+	let Generated_MIME:BBTreeSet<(String, String)> =
+		Generated_MIME_Rows.into_iter().collect();
 
 	for Missing in Source_MIME.difference(&Generated_MIME) {
 		Problems.push(format!(
@@ -814,6 +972,125 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 			Out.Error("asset-tables", Problem);
 		}
 	}
+}
+
+/// Read the `(domain, method, kind)` rows from the compact generated
+/// `EffectClaims.rs` `STRINGS` pool and numeric `ROW_*` columns.
+fn Read_Effect_Claims_Rows(Text:&str) -> Option<Vec<(String, String, String)>> {
+	let Strings_Block =
+		Read_Between(Text, "const STRINGS: &[&str] = &[", "];")?;
+
+	let Domain_Block =
+		Read_Between(Text, "const ROW_DOMAIN: &[u16] = &[", "];")?;
+
+	let Method_Block =
+		Read_Between(Text, "const ROW_METHOD: &[u16] = &[", "];")?;
+
+	let Kind_Block = Read_Between(Text, "const ROW_KIND: &[u16] = &[", "];")?;
+
+	let Strings = Read_Quoted(&Strings_Block);
+
+	if Strings.is_empty() {
+		return None;
+	}
+
+	let Indices = |Block:&str| -> Option<Vec<usize>> {
+		Block
+			.split(',')
+			.map(str::trim)
+			.filter(|Each| !Each.is_empty())
+			.map(|Each| Each.parse::<usize>().ok())
+			.collect()
+	};
+
+	let Domains = Indices(&Domain_Block)?;
+
+	let Methods = Indices(&Method_Block)?;
+
+	let Kinds = Indices(&Kind_Block)?;
+
+	if Domains.is_empty()
+		|| Domains.len() != Methods.len()
+		|| Methods.len() != Kinds.len()
+	{
+		return None;
+	}
+
+	let mut Out:Vec<(String, String, String)> = Vec::with_capacity(Domains.len());
+
+	for Index in 0..Domains.len() {
+		Out.push((
+			Strings.get(Domains[Index])?.clone(),
+			Strings.get(Methods[Index])?.clone(),
+			Strings.get(Kinds[Index])?.clone(),
+		));
+	}
+
+	Some(Out)
+}
+
+/// Read the MIME `(Extension, MediaType)` rows from the compact or legacy
+/// generated `Asset/Tables.rs` table.
+fn Read_Asset_Table_MIME_Rows(Text:&str) -> Option<Vec<(String, String)>> {
+	if Text.contains("const MIME_COLUMNS:") {
+		let Strings_Block = Read_Between(Text, "const STRINGS:&[&str] = &[", "];")?;
+
+		let Columns_Block = Read_Between(
+			Text,
+			"const MIME_COLUMNS:&[(u16, u16, u16, bool, bool)] = &[",
+			"];",
+		)?;
+
+		let Strings = Read_Quoted(&Strings_Block);
+
+		let mut Out:Vec<(String, String)> = Vec::new();
+
+		for Line in Columns_Block.lines() {
+			let Trimmed = Line.trim();
+
+			if Trimmed.is_empty() {
+				continue;
+			}
+
+			let Inner = Trimmed
+				.strip_prefix('(')
+				.and_then(|Each| Each.strip_suffix("),"))?;
+
+			let Fields:Vec<&str> = Inner.split(',').map(str::trim).collect();
+
+			if Fields.len() != 5
+				|| (Fields[3] != "true" && Fields[3] != "false")
+				|| (Fields[4] != "true" && Fields[4] != "false")
+			{
+				return None;
+			}
+
+			let Extension = Strings.get(Fields[0].parse::<usize>().ok()?)?.clone();
+
+			let Media_Type = Strings.get(Fields[1].parse::<usize>().ok()?)?.clone();
+
+			Out.push((Extension, Media_Type));
+		}
+
+		return Some(Out);
+	}
+
+	let mut Out:Vec<(String, String)> = Vec::new();
+
+	for Line in Text.lines() {
+		let Trimmed = Line.trim();
+
+		if !Trimmed.starts_with("MIMERow {") {
+			continue;
+		}
+
+		if let [Extension, Media_Type, _Bare] = Read_Quoted(Trimmed).as_slice()
+		{
+			Out.push((Extension.clone(), Media_Type.clone()));
+		}
+	}
+
+	Some(Out)
 }
 
 /// Compare hand-written directory fences with the shared `Runtime/Walk/Skip`
@@ -851,7 +1128,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 			),
 			(
 				"Launch/Watcher/Skip.rs",
-				"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+				"Element/Maintain/RunWatcher/Source/Skip.rs",
 			),
 			(
 				"Exchange/Atlas/Skip.rs",
@@ -951,6 +1228,102 @@ fn Read_Quoted(Text:&str) -> Vec<String> {
 
 	Out
 }
+
+#[cfg(test)]
+mod Test {
+	use super::{
+		Read_Asset_Table_MIME_Rows, Read_Dispatch_Graph_Swallow_Rows,
+		Read_Effect_Claims_Rows,
+	};
+
+	#[test]
+	fn Reads_Compact_And_Legacy_Dispatch_Graph_Swallow_Rows() {
+		let Compact = "const DispatchGraphStrings: readonly string[] = [\n\t\"\",\n\t\"Swallow/statusbar:set\",\n\t\"statusbar:set\",\n\t\"SWALLOW:Wind\",\n\t\"Swallow/telemetry:*\",\n\t\"telemetry:*\",\n\t\"DISCARD:Wind\",\n];\n\nconst DispatchGraphRowValues: readonly DispatchGraphRowValues[] = [\n\t[1, 0, 2, [0], 0, 0, 0, 0, 3, 0],\n\t[4, 0, 5, [0], 0, 0, 0, 0, 6, 0],\n];\n";
+
+		assert_eq!(
+			Read_Dispatch_Graph_Swallow_Rows(Compact),
+			vec![
+				(
+					String::from("statusbar:set"),
+					String::from("SWALLOW"),
+					String::from("Wind")
+				),
+				(
+					String::from("telemetry:*"),
+					String::from("DISCARD"),
+					String::from("None")
+				)
+			]
+		);
+
+		let Legacy = "export const Rows = [\n\t{\"Key\":\"Swallow/statusbar:set\",\"Method\":\"statusbar:set\",\"Swallow\":\"SWALLOW:Wind\"},\n];\n";
+
+		assert_eq!(
+			Read_Dispatch_Graph_Swallow_Rows(Legacy),
+			vec![(
+				String::from("statusbar:set"),
+				String::from("SWALLOW"),
+				String::from("Wind")
+			)]
+		);
+	}
+	
+	#[test]
+	fn Reads_Compact_And_Legacy_Asset_Table_MIME_Rows() {
+		let Compact = "const STRINGS:&[&str] = &[\n\t\"js\",\n\t\"application/javascript; charset=utf-8\",\n\t\"application/javascript\",\n\t\"css\",\n\t\"text/css; charset=utf-8\",\n\t\"text/css\",\n];\n\nconst MIME_COLUMNS:&[(u16, u16, u16, bool, bool)] = &[\n\t(0, 1, 2, true, true),\n\t(3, 4, 5, true, true),\n];\n";
+
+		assert_eq!(
+			Read_Asset_Table_MIME_Rows(Compact),
+			Some(vec![
+				(
+					String::from("js"),
+					String::from("application/javascript; charset=utf-8")
+				),
+				(
+					String::from("css"),
+					String::from("text/css; charset=utf-8")
+				)
+			])
+		);
+
+		let Legacy = "pub const MIME_ROWS:&[MIMERow] = &[\n\tMIMERow { Extension:\"js\", MediaType:\"application/javascript; charset=utf-8\", Bare:\"application/javascript\", Cacheable:true, AssetRequest:true },\n];\n";
+
+		assert_eq!(
+			Read_Asset_Table_MIME_Rows(Legacy),
+			Some(vec![(
+				String::from("js"),
+				String::from("application/javascript; charset=utf-8")
+			)])
+		);
+
+		let Malformed = "const STRINGS:&[&str] = &[\n\t\"js\",\n];\n\nconst MIME_COLUMNS:&[(u16, u16, u16, bool, bool)] = &[\n\t(0, 9, 0, true, true),\n];\n";
+
+		assert_eq!(Read_Asset_Table_MIME_Rows(Malformed), None);
+	}
+
+	#[test]
+	fn Reads_Compact_Effect_Claims_Rows() {
+		let Compact = "const STRINGS: &[&str] = &[\n    \"Auth\",\n    \"get\",\n    \"Exact\",\n];\n\nconst ROW_DOMAIN: &[u16] = &[\n    0,\n];\n\nconst ROW_METHOD: &[u16] = &[\n    1,\n];\n\nconst ROW_KIND: &[u16] = &[\n    2,\n];\n";
+
+		assert_eq!(
+			Read_Effect_Claims_Rows(Compact),
+			Some(vec![(
+				String::from("Auth"),
+				String::from("get"),
+				String::from("Exact")
+			)])
+		);
+
+		let Malformed = "const STRINGS: &[&str] = &[\n    \"Auth\",\n];\n\nconst ROW_DOMAIN: &[u16] = &[\n    0,\n];\n\nconst ROW_METHOD: &[u16] = &[\n    5,\n];\n\nconst ROW_KIND: &[u16] = &[\n    0,\n];\n";
+
+		assert_eq!(Read_Effect_Claims_Rows(Malformed), None);
+
+		let Missing = "pub const Rows: &[(&str, &str, &str)] = &[];\n";
+
+		assert_eq!(Read_Effect_Claims_Rows(Missing), None);
+	}
+}
+
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 

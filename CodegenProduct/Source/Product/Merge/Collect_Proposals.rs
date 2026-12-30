@@ -116,11 +116,14 @@ pub fn Collect(LandRoot:&Path) -> Type<Value> {
 	for (Directory_Name, Directory) in Directories {
 		let ManifestPath = Directory.join("package.json");
 
-		let Some(Text) = fs::read_to_string(&ManifestPath).ok() else {
+		let Some(Handle) = std::fs::File::open(&ManifestPath).ok() else {
 			continue;
 		};
 
-		let Some(Manifest) = serde_json::from_str::<Value>(&Text).ok() else {
+		let Some(Manifest) =
+			serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle))
+				.ok()
+		else {
 			continue;
 		};
 
@@ -196,11 +199,13 @@ fn Pinned_Builtins(LandRoot:&Path) -> Vec<(String, String)> {
 	let ProductPath =
 		LandRoot.join(::Generator::Fact::Upstream_Root).join("product.json");
 
-	let Some(Text) = fs::read_to_string(&ProductPath).ok() else {
+	let Some(Handle) = std::fs::File::open(&ProductPath).ok() else {
 		return Vec::new();
 	};
 
-	let Some(Product) = serde_json::from_str::<Value>(&Text).ok() else {
+	let Some(Product) =
+		serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle)).ok()
+	else {
 		return Vec::new();
 	};
 
@@ -246,11 +251,13 @@ fn Staged_Pinned_Proposals(
 		.join(Name)
 		.join("package.json");
 
-	let Some(Text) = fs::read_to_string(&ManifestPath).ok() else {
+	let Some(Handle) = std::fs::File::open(&ManifestPath).ok() else {
 		return Vec::new();
 	};
 
-	let Some(Manifest) = serde_json::from_str::<Value>(&Text).ok() else {
+	let Some(Manifest) =
+		serde_json::from_reader::<_, Value>(std::io::BufReader::new(Handle)).ok()
+	else {
 		return Vec::new();
 	};
 

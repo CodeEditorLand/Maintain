@@ -47,7 +47,7 @@ pub mod Scan;
 ///
 /// Returns `Enum::Manifest` carrying the path when the file cannot be read.
 pub fn Fn(At:&Path) -> Type<File::Struct> {
-	let Text = fs::read_to_string(At).map_err(|Cause| {
+	let Text = Hosted::Scan::File::Text(At).map_err(|Cause| {
 		Enum::Manifest(format!("{}: {}", At.display(), Cause))
 	})?;
 

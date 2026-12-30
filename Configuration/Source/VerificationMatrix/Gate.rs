@@ -127,7 +127,7 @@ fn Validate_Unit_Test(
 
 	Errors:&mut Vec<String>,
 ) {
-	match std::fs::read_to_string(Root.join(Test.Path)) {
+	match Hosted::Scan::File::Text(&Root.join(Test.Path)) {
 		Ok(Text) => {
 			if !Text.contains(&format!("fn {}(", Test.Name)) {
 				Errors.push(format!(
@@ -150,7 +150,7 @@ fn Validate_Vitest_Test(
 
 	Errors:&mut Vec<String>,
 ) {
-	match std::fs::read_to_string(Root.join(Test.Path)) {
+	match Hosted::Scan::File::Text(&Root.join(Test.Path)) {
 		Ok(Text) => {
 			if !Text.contains(Test.Name) {
 				Errors.push(format!(
@@ -186,7 +186,7 @@ fn Validate_Evidence(
 
 use std::path::Path;
 
-use super::{
+use ::VerificationMatrix::{
 	Evaluate,
 	Model::{
 		Control_Kind,

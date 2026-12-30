@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Operator::Compare: The comparison one binary operator names.
+//! # DeriveEditor::Editor::Lower::Operator::Compare: The comparison one binary operator names.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Operator`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
 //!   shared contract.
 
 /// The comparison one binary operator names.

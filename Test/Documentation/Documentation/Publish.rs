@@ -3,6 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `PublishAggregateLinksMatchIndex`,
+//!   `PublishAggregateEmpty`, `PublishAggregateMissingHeaders`,
 //!   `PublishCrossMetrics`, `PublishCrossVerifiesAllTrees`,
 //!   `PublishAggregateCachePolicy`, `PublishGcPrunesStaleManifests`,
 //!   `PublishGcPrunesInvalidManifests`,
@@ -10,7 +11,8 @@
 //!   `PublishHeaderCachePolicy`,
 //!   `PublishManifestVerifiesLayoutHeadersAndHashes`,
 //!   `PublishRepairFixesExtraFilesAndTamper`,
-//!   `PublishRepairMissingAndCacheArtifact`, `PublishRepairSharedMetadata`,
+//!   `PublishRepairBuilderFailure`, `PublishRepairMissingAndCacheArtifact`,
+//!   `PublishRepairSharedMetadata`, `PublishRepairSharedMetadataFailure`,
 //!   `PublishVerifyLayoutEdgeCases`.
 //!
 //! ## Limits
@@ -19,6 +21,12 @@
 
 #[path = "Publish/PublishAggregateLinksMatchIndex.rs"]
 pub mod PublishAggregateLinksMatchIndex;
+
+#[path = "Publish/PublishAggregateEmpty.rs"]
+pub mod PublishAggregateEmpty;
+
+#[path = "Publish/PublishAggregateMissingHeaders.rs"]
+pub mod PublishAggregateMissingHeaders;
 
 #[path = "Publish/PublishAggregateCachePolicy.rs"]
 pub mod PublishAggregateCachePolicy;
@@ -47,11 +55,17 @@ pub mod PublishManifestVerifiesLayoutHeadersAndHashes;
 #[path = "Publish/PublishRepairFixesExtraFilesAndTamper.rs"]
 pub mod PublishRepairFixesExtraFilesAndTamper;
 
+#[path = "Publish/PublishRepairBuilderFailure.rs"]
+pub mod PublishRepairBuilderFailure;
+
 #[path = "Publish/PublishRepairMissingAndCacheArtifact.rs"]
 pub mod PublishRepairMissingAndCacheArtifact;
 
 #[path = "Publish/PublishRepairSharedMetadata.rs"]
 pub mod PublishRepairSharedMetadata;
+
+#[path = "Publish/PublishRepairSharedMetadataFailure.rs"]
+pub mod PublishRepairSharedMetadataFailure;
 
 #[path = "Publish/PublishVerifyLayoutEdgeCases.rs"]
 pub mod PublishVerifyLayoutEdgeCases;

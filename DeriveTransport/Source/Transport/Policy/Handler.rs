@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Handler: the handler module spellings of the transport manifest.
+//! # DeriveTransport::Transport::Policy::Handler: the handler module spellings of the transport manifest.
 //!
 //! ## Contract
 //!
@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - Holds spellings only; `Derive::Transport::Fn::Fn` applies them.
+//! - Holds spellings only; `DeriveTransport::Transport::Fn::Fn` applies them.
 //!
 //! Because: every handler module spelling is authored once and shared by the
 //! derivation.

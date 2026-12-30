@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Validate::Signature_Kinds: Derive the kind from the ext-host method signature.
+//! # DeriveReverse::Reverse::Validate::Signature_Kinds: Derive the kind from the ext-host method signature.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Validate`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Validate`; the parent module owns the shared
 //!   contract.
 
 /// Derive the kind from the ext-host method signature.

@@ -46,4 +46,4 @@ pub fn Fn() -> Result<(), String> {
 
 use Compositional::Graph::Structure::Connective::Struct as Graph_Type;
 
-use crate::Assembly;
+use ::MaintainDeclaration::Assembly;

@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Collect::Collect_Tuples: The module-level tuple-returning function bindings.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Collect::Collect_Tuples: The module-level tuple-returning function bindings.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Collect`; the parent
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Collect`; the parent
 //!   module owns the shared contract.
 
 /// The module-level functions in one parsed file whose last expression resolves

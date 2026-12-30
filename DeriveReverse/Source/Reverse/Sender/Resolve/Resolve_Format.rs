@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Resolve::Resolve_Format: Resolves one `format!("...", ...)` method expression.
+//! # DeriveReverse::Reverse::Sender::Resolve::Resolve_Format: Resolves one `format!("...", ...)` method expression.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
 /// Resolves one `format!("...", ...)` method expression.

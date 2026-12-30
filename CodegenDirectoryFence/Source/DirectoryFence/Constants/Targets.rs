@@ -4,7 +4,7 @@
 //!
 //! - `Const`: the three per-owner fence files generated from the shared
 //!   `Runtime::Walk::Skip` lists: Maintain `Gate::Shell`, Maintain
-//!   `Launch::Watcher` and Exchange `Atlas`.
+//!   `RunWatcher` and Exchange `Atlas`.
 //!
 //! ## Limits
 //!
@@ -22,7 +22,7 @@ pub const Const:&[super::super::Target::Struct] = &[
 		Wrapper:false,
 	},
 	super::super::Target::Struct {
-		Path:"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+		Path:"Element/Maintain/RunWatcher/Source/Skip.rs",
 
 		Header:"Watcher::Skip: directories the hot-reload watcher never follows",
 

@@ -11,6 +11,11 @@
 //!   the Element's own target-dir cache root, namespace
 //!   `maintain-documentation-item`, name `<tree>.<crate>`, source digest the
 //!   crate's semantic digest.
+//! - `Valid_Index(Element, Target_Name, Index) -> bool`: whether one decoded
+//!   index matches that tree/target and carries well-formed rows: strictly
+//!   ascending target HTML/JSON pages with safe forward-slash relative paths and
+//!   canonical SHA-256 source/content digests. `Previous` and `Render::Gc` share
+//!   this one validity owner.
 //! - `Pages(Element, Crate) -> Vec<String>`: every HTML/JSON page below
 //!   `doc/<crate>` and `doc/src/<crate>` plus a top-level `doc/<crate>.json`
 //!   rustdoc JSON output when present, sorted and deduplicated.
@@ -197,6 +202,40 @@ pub fn Source_Digest(
 	Crate_Digest.to_string()
 }
 
+/// Whether one decoded item index matches this tree/target and carries
+/// well-formed rows for that target's HTML/JSON pages.
+pub(crate) fn Valid_Index(Element:&str, Target_Name:&str, Index:&Index) -> bool {
+	let Crate_Json = format!("{Target_Name}.json");
+	
+	let Crate_Prefix = format!("{Target_Name}/");
+	
+	let Source_Prefix = format!("src/{Target_Name}/");
+	
+	Index.Schema == Schema
+		&& Index.Tree.as_str() == Element
+		&& Index.Crate.as_str() == Target_Name
+		&& Index.Rows.windows(2).all(|Pair| Pair[0].Page < Pair[1].Page)
+		&& Index.Rows.iter().all(|Row| {
+			let Page_Valid = !Row.Page.is_empty()
+				&& !Row.Page.starts_with('/')
+				&& !Row.Page.contains('\\')
+				&& !Row.Page.contains(':')
+				&& !Row.Page.contains('\0')
+				&& Row.Page.split('/').all(|Part| {
+					!Part.is_empty() && Part != "." && Part != ".."
+				})
+				&& (Row.Page.as_str() == Crate_Json.as_str()
+					|| Row.Page.starts_with(Crate_Prefix.as_str())
+					|| Row.Page.starts_with(Source_Prefix.as_str()))
+				&& (Row.Page.ends_with(".html")
+					|| Row.Page.ends_with(".json"));
+
+			Page_Valid
+				&& Hosted::Digest::Is_Canonical::Fn(&Row.Source_Digest)
+				&& Hosted::Digest::Is_Canonical::Fn(&Row.Content_Digest)
+		})
+}
+
 /// Synchronize one rendered crate's item index with its current pages.
 pub fn Sync(
 	Element:&Scope::Struct,
@@ -296,11 +335,12 @@ fn Previous(
 				&& Entry.Name == Name
 		})
 		.and_then(|Entry| serde_json::from_value::<Index>(Entry.Payload).ok())
-		.filter(|Index| Index.Schema == Schema && Index.Crate == Crate.Name)
+		.filter(|Index| Valid_Index(&Element.Name, &Crate.Name, Index))
 }
 
 use std::path::PathBuf;
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use crate::Documentation::{Render::Crate, Scope, Tree};
+use ::DocumentationCore::{Scope, Tree};
+use crate::Documentation::{Render::Crate};

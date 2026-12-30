@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Contract::Request: What one extraction run is asked for.
+//! # DeriveEditor::Editor::Extract::Contract::Request: What one extraction run is asked for.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Extract::Contract`; the parent module owns
 //!   the shared contract.
 
 /// What one extraction run is asked for.

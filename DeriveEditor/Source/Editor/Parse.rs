@@ -1,4 +1,4 @@
-//! # Derive::Editor::Parse: one TypeScript text into an owned result
+//! # DeriveEditor::Editor::Parse: one TypeScript text into an owned result
 //!
 //! ## Contract
 //!

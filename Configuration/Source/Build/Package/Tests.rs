@@ -220,9 +220,9 @@ fn Tauri_Stage_Source(
 	);
 
 	let Triple =
-		crate::Build::Contract::Target::Detect::Fn().expect("target triple");
+		::BuildTarget::Detect::Fn().expect("target triple");
 
-	let Node = crate::Build::Contract::Target::Node::Executable::Fn(
+	let Node = ::BuildTarget::Node::Executable::Fn(
 		&Land, &Triple, "24",
 	);
 
@@ -361,9 +361,9 @@ fn Rest_Stage_Source(
 	Write_File(&Tree, "product.json", b"{\"nameShort\":\"Land\"}\n");
 
 	let Triple =
-		crate::Build::Contract::Target::Detect::Fn().expect("target triple");
+		::BuildTarget::Detect::Fn().expect("target triple");
 
-	let Node = crate::Build::Contract::Target::Node::Executable::Fn(
+	let Node = ::BuildTarget::Node::Executable::Fn(
 		&Land, &Triple, "24",
 	);
 
@@ -821,9 +821,9 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 	.expect("resolve debug-bundled");
 
 	let Triple =
-		crate::Build::Contract::Target::Detect::Fn().expect("target triple");
+		::BuildTarget::Detect::Fn().expect("target triple");
 
-	let Node = crate::Build::Contract::Target::Node::Executable::Fn(
+	let Node = ::BuildTarget::Node::Executable::Fn(
 		&Land, &Triple, "24",
 	);
 
@@ -1871,6 +1871,8 @@ fn Package_Cache_Prunes_Stale_Corrupt_And_Excess_Entries() {
 
 	assert!(Report.Corrupt >= 1);
 
+	assert!(Report.Reclaimed_Bytes > 0);
+
 	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
 
 	let (Healed, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
@@ -1894,6 +1896,13 @@ fn Package_Cache_Prunes_Stale_Corrupt_And_Excess_Entries() {
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
 
+	let A_Names:Vec<String> = Package_Cache_Entries(&Land)
+		.iter()
+		.map(|Entry| Entry.Name.clone())
+		.collect();
+
+	assert_eq!(A_Names.len(), 2);
+
 	// A second package root plus the bounded cap keeps the newest entries.
 	let Package_Root_B = Land.join("built/package-gc-b");
 
@@ -1911,9 +1920,75 @@ fn Package_Cache_Prunes_Stale_Corrupt_And_Excess_Entries() {
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 4);
 
+	// Age the first package root's markers so the bounded cap deterministically
+	// evicts the oldest entries and keeps the second root's newer markers.
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	for Entry in Package_Cache_Entries(&Land) {
+		if A_Names.iter().any(|Name| Name == &Entry.Name) {
+			let Key = Entry.Key().expect("first root key");
+
+			Manager
+				.Write_At(&Key, &Entry.Payload, 1)
+				.expect("age first root marker");
+		}
+	}
+
+	let Uncapped = Cache::Prune(&Land, None, 0);
+
+	assert_eq!(Uncapped.Pruned, 0);
+
+	assert_eq!(Uncapped.Kept, 4);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 4);
+
 	let Report = Cache::Prune(&Land, None, 2);
 
 	assert_eq!(Report.Pruned, 2);
+
+	let Remaining = Package_Cache_Entries(&Land);
+
+	assert_eq!(Remaining.len(), 2);
+
+	assert!(Remaining
+		.iter()
+		.all(|Entry| !A_Names.iter().any(|Name| Name == &Entry.Name)));
+	// Tie-breaking is deterministic when Updated timestamps are equal: the cap
+	// sorts by namespace/name and keeps the later namespace rows.
+	let (A_Again, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(A_Again.expect("a again").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 4);
+
+	for Entry in Package_Cache_Entries(&Land) {
+		let Key = Entry.Key().expect("tie key");
+
+		Manager
+			.Write_At(&Key, &Entry.Payload, 1)
+			.expect("tie timestamp");
+	}
+
+	let Report = Cache::Prune(&Land, None, 2);
+
+	assert_eq!(Report.Pruned, 2);
+
+	let Tied = Package_Cache_Entries(&Land);
+
+	assert_eq!(Tied.len(), 2);
+
+	assert!(Tied
+		.iter()
+		.all(|Entry| Entry.Namespace == Cache::Stage_Namespace));
+
+	// A cap equal to the surviving entry count is a no-op.
+	let Exact = Cache::Prune(&Land, None, 2);
+
+	assert_eq!(Exact.Pruned, 0);
+
+	assert_eq!(Exact.Kept, 2);
+
+	assert_eq!(Exact.Failed, 0);
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
 }
@@ -1925,6 +2000,8 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 	if !Hosted::Cache::Enabled::Fn() {
 		return;
 	}
+
+	Cache::Reset_Prune_State();
 
 	let Temp = Temp::New("package-gc-invalidate");
 
@@ -1945,6 +2022,10 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 	)]));
 
 	assert!(Cache::Cross_Owner_Changed(&[String::from(
+		"  Element/Sky/Public/product.json  "
+	)]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from(
 		"Element\\Maintain\\Configuration\\Source\\Build\\Resolution\\Plan.rs"
 	)]));
 
@@ -1961,6 +2042,73 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 	assert!(Cache::Cross_Owner_Changed(&[String::from(
 		"Element/Maintain/Configuration/Source/Configuration/Profile.rs"
 	)]));
+
+	let Empty:&[String] = &[];
+
+	assert!(!Cache::Cross_Owner_Changed(Empty));
+
+	assert!(!Cache::Cross_Owner_Changed(&[String::new()]));
+
+	assert!(!Cache::Cross_Owner_Changed(&[String::from("   ")]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from(
+		"Element/Mountain/Cargo.toml"
+	)]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from(
+		"Element/SideCar/Cache.json"
+	)]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from(
+		"Element/Maintain/BuildTarget/Source/Detect.rs"
+	)]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from(
+		"Element/Maintain/Configuration/Source/Configuration.rs"
+	)]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from(
+		"Element/Maintain/Configuration/Source/Build/Resolution.rs"
+	)]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from(
+		r".config\land\config.json"
+	)]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from("built/")]));
+
+	assert!(!Cache::Cross_Owner_Changed(&[String::from(
+		"Element/Sky/Public/other.json"
+	)]));
+
+	assert!(!Cache::Cross_Owner_Changed(&[String::from(
+		"Element/Sky/Public/product.json.bak"
+	)]));
+
+	assert!(!Cache::Cross_Owner_Changed(&[String::from(
+		"built-other/package/BUILD.json"
+	)]));
+
+	assert!(!Cache::Cross_Owner_Changed(&[String::from(
+		"Element/Maintain/Configuration/Source/Build/PackageExtra/Stage.rs"
+	)]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from(
+		"Element/Maintain/Configuration/Source/Build/Package"
+	)]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from(
+		"Element/Maintain/Configuration/Source/Build/Resolution"
+	)]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from(".config/land")]));
+
+	assert!(Cache::Cross_Owner_Changed(&[String::from("built")]));
+
+	assert!(Cache::Cross_Owner_Changed(&[
+		String::from("README.md"),
+		String::from("Element/Sky/Public/product.json"),
+	]));
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
 
@@ -1983,7 +2131,10 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(
 			&Land,
-			&[String::from("Element/Sky/Public/product.json")],
+			&[
+				String::from("README.md"),
+				String::from("Element/Sky/Public/product.json"),
+			],
 		),
 		2
 	);
@@ -2019,12 +2170,28 @@ fn Package_Cache_Cross_Owner_Invalidation_And_Maintain() {
 
 	assert_eq!(Done.Scanned, 0);
 
+	// The real Maintain pass folds both cross-owner invalidations (2 + 2)
+	// into its prune report before the bounded prune.
+	assert_eq!(Done.Invalidated, 4);
+
 	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
 
 	assert!(Manager
 		.Entries()
 		.iter()
 		.any(|Entry| Entry.Namespace == "maintain-wind-compile"));
+
+	// Invalidation on an empty package namespace is a no-op and preserves the
+	// unrelated namespace.
+	assert_eq!(Cache::Invalidate(&Land), 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	assert!(Manager
+		.Entries()
+		.iter()
+		.any(|Entry| Entry.Namespace == "maintain-wind-compile"));
+	Cache::Reset_Prune_State();
 }
 
 #[test]
@@ -2050,6 +2217,38 @@ fn Package_Cache_Corrupt_Object_Is_Pruned_And_Healed_On_Stage() {
 	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
 
 	assert!(First.expect("first").Verification.Verified);
+
+	// Relative and backslash Keep paths normalize to the active package root.
+	let Kept_Relative = Cache::Prune(
+		&Land,
+		Some(&[String::from("./built/package-gc-object")]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Kept_Relative.Kept, 2);
+
+	assert_eq!(Kept_Relative.Pruned, 0);
+
+	let Kept_Backslash = Cache::Prune(
+		&Land,
+		Some(&[String::from(r".\built\package-gc-object")]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Kept_Backslash.Kept, 2);
+
+	assert_eq!(Kept_Backslash.Pruned, 0);
+
+	// Whitespace and a trailing slash still normalize to the active root.
+	let Kept_Spaced = Cache::Prune(
+		&Land,
+		Some(&[format!("  {}/  ", Source.Package_Root)]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Kept_Spaced.Kept, 2);
+
+	assert_eq!(Kept_Spaced.Pruned, 0);
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
 
@@ -2080,9 +2279,32 @@ fn Package_Cache_Corrupt_Object_Is_Pruned_And_Healed_On_Stage() {
 
 	std::fs::write(&Object, b"corrupt-object").expect("corrupt object");
 
+	// Age the unreferenced corrupt object past the shared temp/object grace so
+	// the prune pass sweeps it instead of leaving it for a later collection.
+	let Old = std::time::SystemTime::now() - std::time::Duration::from_secs(600);
+
+	let File = std::fs::OpenOptions::new()
+		.write(true)
+		.open(&Object)
+		.expect("open corrupt object");
+
+	File.set_modified(Old).expect("age corrupt object");
+
+	drop(File);
+
 	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
 
 	assert!(Report.Corrupt >= 1);
+
+	assert!(Report.Objects_Removed >= 1);
+
+	let JSON = Report.To_JSON();
+
+	assert_eq!(JSON["schema"], "Land.PackageCachePrune/1");
+
+	assert!(JSON["objects_removed"].as_u64().unwrap_or(0) >= 1);
+
+	assert!(!Object.exists(), "aged unreferenced corrupt object swept");
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
 
@@ -2097,6 +2319,50 @@ fn Package_Cache_Corrupt_Object_Is_Pruned_And_Healed_On_Stage() {
 	assert_eq!(
 		Hosted::Digest::Bytes::Fn(&std::fs::read(&Object).expect("healed object")),
 		Digest
+	);
+	// The checksum object is validated and healed symmetrically.
+	let Entries = Package_Cache_Entries(&Land);
+
+	let Stage_Entry = Entries
+		.iter()
+		.find(|Entry| Entry.Namespace == Cache::Stage_Namespace)
+		.expect("stage marker");
+
+	let Marker = serde_json::from_value::<Hosted::Stage::Cache::Marker>(
+		Stage_Entry.Payload.clone(),
+	)
+	.expect("marker payload");
+
+	let Sums_Output = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At.ends_with("SHA256SUMS.txt"))
+		.expect("sums output");
+
+	let Sums_Digest = Sums_Output.Digest.clone();
+
+	let Sums_Object = Hosted::Stage::Cache::Object_Path(&Manager, &Sums_Digest)
+		.expect("sums object path");
+
+	assert!(Sums_Object.is_file(), "sums object stored inside Land root");
+
+	std::fs::write(&Sums_Object, b"corrupt-sums-object").expect("corrupt sums object");
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert!(Report.Corrupt >= 1);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+	let (Sums_Healed, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(Sums_Healed.expect("sums healed stage").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	assert_eq!(
+		Hosted::Digest::Bytes::Fn(&std::fs::read(&Sums_Object).expect("healed sums object")),
+		Sums_Digest
 	);
 }
 
@@ -2151,10 +2417,14 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 
 	assert!(Other_Present());
 
-	// Pipeline cross-owner product change invalidates only package entries.
-	let _ = crate::Build::Pipeline::Invalidate_Verification(
-		&Land,
-		&[String::from("Element/Sky/Public/product.json")],
+	// Pipeline cross-owner product change invalidates only package entries; the
+	// return value stays the verification-entry count (zero here).
+	assert_eq!(
+		crate::Build::Pipeline::Invalidate_Verification(
+			&Land,
+			&[String::from("Element/Sky/Public/product.json")],
+		),
+		0
 	);
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
@@ -2177,12 +2447,16 @@ fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
 
 	assert!(Other_Present());
 
-	// Watch cross-owner package source change invalidates only package entries.
-	let _ = crate::Build::Watch::Invalidate_Changed(
-		&Land,
-		&[String::from(
-			"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
-		)],
+	// Watch cross-owner package source change invalidates only package entries;
+	// the return value stays the verification-entry count (zero here).
+	assert_eq!(
+		crate::Build::Watch::Invalidate_Changed(
+			&Land,
+			&[String::from(
+				"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
+			)],
+		),
+		0
 	);
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
@@ -2275,6 +2549,22 @@ fn Package_Cache_Prune_Telemetry_Invalidated_And_Bypass_Guard() {
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
 
+	// A non-dry Maintain with an unrelated change prunes but never invalidates
+	// valid markers, and records a fresh Last_Prune snapshot.
+	let Kept = Cache::Maintain(&Land, &[String::from("README.md")], false);
+
+	assert_eq!(Kept.Scanned, 2);
+
+	assert_eq!(Kept.Kept, 2);
+
+	assert_eq!(Kept.Pruned, 0);
+
+	assert_eq!(Kept.Invalidated, 0);
+
+	assert!(Cache::Last_Prune().is_some());
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
 	assert_eq!(
 		Cache::Invalidate_Cross_Owner(&Land, &[String::from("README.md")]),
 		0
@@ -2296,6 +2586,29 @@ fn Package_Cache_Prune_Telemetry_Invalidated_And_Bypass_Guard() {
 
 	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
 
+	// A dry-run Maintain neither consumes pending invalidations nor mutates
+	// the cache; Clear_Last_Prune clears only the snapshot, not pending counts.
+	let Dry = Cache::Maintain(
+		&Land,
+		&[String::from("Element/Sky/Public/product.json")],
+		true,
+	);
+
+	assert_eq!(Dry, Cache::Prune_Report::default());
+
+	// Dry-run maintenance never clears or replaces the existing snapshot.
+	assert!(Cache::Last_Prune().is_some());
+
+	assert_eq!(Cache::Last_Invalidated(), 2);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	Cache::Clear_Last_Prune();
+
+	assert!(Cache::Last_Prune().is_none());
+
+	assert_eq!(Cache::Last_Invalidated(), 2);
+
 	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
 
 	assert_eq!(Report.Scanned, 0);
@@ -2312,11 +2625,19 @@ fn Package_Cache_Prune_Telemetry_Invalidated_And_Bypass_Guard() {
 
 	assert!(Report.Summary().contains("invalidated=2"));
 
+	assert!(Report.Summary().contains("objects-removed=0"));
+
+	assert!(Report.Summary().contains("reclaimed-bytes=0"));
+
 	Cache::Reset_Prune_State();
 
 	assert!(Cache::Last_Prune().is_none());
 
 	assert_eq!(Cache::Last_Invalidated(), 0);
+
+	assert!(crate::Performance::Metrics::Process_Sample(None, None)
+		.Package_Prune
+		.is_none());
 
 	// Automatic prune guard: bypass scope disables it; otherwise it matches
 	// the shared cache gate.
@@ -2330,6 +2651,2182 @@ fn Package_Cache_Prune_Telemetry_Invalidated_And_Bypass_Guard() {
 		Stage::Automatic_Prune_Active(),
 		Hosted::Cache::Enabled::Fn()
 	);
+}
+
+#[test]
+fn Package_Cache_Lease_Refuses_Eviction_And_Keep_Protects() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-lease");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-lease");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// Keep the active package root: both valid markers survive.
+	let Report = Cache::Prune(
+		&Land,
+		Some(&[Source.Package_Root.clone()]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Kept, 2);
+
+	assert_eq!(Report.Pruned, 0);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// A held lease refuses eviction; the other marker is removed and the
+	// refused eviction is reported as Failed, never silently dropped.
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Entries = Package_Cache_Entries(&Land);
+
+	let Leased_Key = Entries[0].Key().expect("leased key");
+
+	let Lease = Manager.Lease(&Leased_Key).expect("slot lease");
+
+	let Report = Cache::Prune(
+		&Land,
+		Some(&[String::from("C:/elsewhere/other-package")]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Pruned, 2);
+
+	assert_eq!(Report.Failed, 1);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+	assert_eq!(Cache::Last_Prune(), Some(Report));
+
+	// The lease-refused Failed count and Pruned count are projected through
+	// Process_Sample and the package.prune-* budgets.
+	let Built = crate::Performance::Metrics::Build(
+		&crate::Performance::Metrics::Process_Sample(None, None),
+	);
+
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-failed"),
+		Some(1)
+	);
+
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-pruned"),
+		Some(2)
+	);
+
+	drop(Lease);
+
+	let Report = Cache::Prune(
+		&Land,
+		Some(&[String::from("C:/elsewhere/other-package")]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Pruned, 1);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	// Keep never protects a marker whose package outputs are gone.
+	let (Again, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(Again.expect("again").Verification.Verified);
+
+	std::fs::remove_dir_all(PathBuf::from(&Source.Package_Root).join("app"))
+		.expect("remove app");
+
+	let Report = Cache::Prune(
+		&Land,
+		Some(&[Source.Package_Root.clone()]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Pruned, 2);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Tampered_Outputs_Pruned_And_Healed() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	let Temp = Temp::New("package-gc-tamper");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-tamper");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// Tampered BUILD.json makes the full-stage marker stale; the copy marker
+	// stays valid (app dir present) and the next stage rewrites and verifies.
+	let Manifest = Package_Root.join("BUILD.json");
+
+	let Original = std::fs::read(&Manifest).expect("read manifest");
+
+	let mut Tampered = Original.clone();
+
+	Tampered.extend_from_slice(b"\n");
+
+	std::fs::write(&Manifest, &Tampered).expect("tamper manifest");
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Pruned, 1);
+
+	assert_eq!(Report.Corrupt, 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+	let (Manifest_Healed, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(Manifest_Healed.expect("manifest healed").Verification.Verified);
+
+	assert_eq!(std::fs::read(&Manifest).expect("read healed manifest"), Original);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// Tampered SHA256SUMS.txt makes the full-stage marker stale too.
+	let Sums = Package_Root.join("SHA256SUMS.txt");
+
+	let Original_Sums = std::fs::read(&Sums).expect("read sums");
+
+	let mut Tampered_Sums = Original_Sums.clone();
+
+	Tampered_Sums.extend_from_slice(b"\n");
+
+	std::fs::write(&Sums, &Tampered_Sums).expect("tamper sums");
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Pruned, 1);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+	let (Sums_Healed, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(Sums_Healed.expect("sums healed").Verification.Verified);
+
+	assert_eq!(std::fs::read(&Sums).expect("read healed sums"), Original_Sums);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// A missing SHA256SUMS.txt also makes the full-stage marker stale; the next
+	// stage restores the original checksum bytes and verifies.
+	std::fs::remove_file(&Sums).expect("remove sums");
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Pruned, 1);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+	let (Sums_Restored, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(Sums_Restored.expect("sums restored").Verification.Verified);
+
+	assert_eq!(std::fs::read(&Sums).expect("read restored sums"), Original_Sums);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// A missing BUILD.json also makes the full-stage marker stale; the next
+	// stage recreates the manifest/checksum files and verifies.
+	std::fs::remove_file(&Manifest).expect("remove manifest");
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Pruned, 1);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+	let Manifest_Restored = Stage::Stage_Source_With_Decisions(&Source, &Plan)
+		.0
+		.expect("manifest restored");
+
+	assert!(Manifest_Restored.Verification.Verified);
+
+	assert!(Manifest.is_file());
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// A tampered app file is repaired by the next stage: the copy probe sees
+	// the changed tree digest and misses; the restored app then matches the
+	// recorded full-stage digest, so both markers remain valid and fresh.
+	let App_File = Package_Root
+		.join("app")
+		.join("Favicon")
+		.join("favicon.ico");
+
+	let Original_Icon = std::fs::read(&App_File).expect("read app file");
+
+	std::fs::write(&App_File, b"tampered-icon").expect("tamper app file");
+
+	let (App_Healed, Copy, _Stage) =
+		Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(App_Healed.expect("app healed").Verification.Verified);
+
+	assert_eq!(
+		std::fs::read(&App_File).expect("read healed app file"),
+		Original_Icon
+	);
+
+	assert_eq!(Copy.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+}
+
+#[test]
+fn Package_Cache_Clear_Last_Prune_Preserves_Pending_Invalidated() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-clear-last-prune");
+
+	let (Source, Plan) =
+		Tauri_Stage_Source(&Temp, "package-gc-clear-last-prune");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	let First_Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(First_Report.Kept, 2);
+
+	assert_eq!(Cache::Last_Prune(), Some(First_Report));
+
+	// Cross-owner invalidation leaves pending counts for the next prune; the
+	// last-prune snapshot still holds the previous report until cleared.
+	assert_eq!(
+		Cache::Invalidate_Cross_Owner(
+			&Land,
+			&[String::from("Element/Sky/Public/product.json")],
+		),
+		2
+	);
+
+	assert!(Cache::Last_Prune().is_some());
+
+	assert_eq!(Cache::Last_Invalidated(), 2);
+
+	Cache::Clear_Last_Prune();
+
+	assert!(Cache::Last_Prune().is_none());
+
+	assert_eq!(Cache::Last_Invalidated(), 2);
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Invalidated, 2);
+
+	assert_eq!(Cache::Last_Invalidated(), 0);
+
+	assert_eq!(Cache::Last_Prune(), Some(Report));
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Prune_Projects_Into_Process_Metrics() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-metrics");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-metrics");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(
+		Cache::Invalidate_Cross_Owner(
+			&Land,
+			&[String::from("Element/Sky/Public/product.json")],
+		),
+		2
+	);
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Scanned, 0);
+
+	assert_eq!(Report.Invalidated, 2);
+
+	// Process_Sample reads the shared Last_Prune snapshot; Build/Budget project
+	// it into the Package_Prune row and package.prune-* budget values.
+	let Sample = crate::Performance::Metrics::Process_Sample(None, None);
+
+	assert_eq!(Sample.Package_Prune.as_ref(), Some(&Report));
+
+	let Built = crate::Performance::Metrics::Build(&Sample);
+
+	assert_eq!(Built.Package_Prune.as_ref(), Some(&Report));
+
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-pruned"),
+		Some(0)
+	);
+
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-corrupt"),
+		Some(0)
+	);
+
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-failed"),
+		Some(0)
+	);
+
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-reclaimed-bytes"),
+		Some(0)
+	);
+
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-invalidated"),
+		Some(2)
+	);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Invalidate_Respects_Lease_And_Accumulates_Pending() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-invalidate-lease");
+
+	let (Source, Plan) =
+		Tauri_Stage_Source(&Temp, "package-gc-invalidate-lease");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Entries = Package_Cache_Entries(&Land);
+
+	let Leased_Key = Entries[0].Key().expect("leased key");
+
+	let Lease = Manager.Lease(&Leased_Key).expect("slot lease");
+
+	// Cross-owner invalidation removes the unleased marker only and records
+	// the evicted count for the next prune report; the leased slot survives.
+	assert_eq!(
+		Cache::Invalidate_Cross_Owner(
+			&Land,
+			&[String::from("Element/Sky/Public/product.json")],
+		),
+		1
+	);
+
+	assert_eq!(Cache::Last_Invalidated(), 1);
+
+	let Remaining = Package_Cache_Entries(&Land);
+
+	assert_eq!(Remaining.len(), 1);
+
+	assert_eq!(Remaining[0].Name, Leased_Key.Name);
+
+	drop(Lease);
+
+	assert_eq!(
+		Cache::Invalidate_Cross_Owner(
+			&Land,
+			&[String::from("Element/Sky/Public/product.json")],
+		),
+		1
+	);
+
+	assert_eq!(Cache::Last_Invalidated(), 2);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Invalidated, 2);
+
+	assert_eq!(Cache::Last_Invalidated(), 0);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Prune_Preserves_Manifest_Checksum_Reuse() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	let Temp = Temp::New("package-gc-reuse");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-reuse");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	let First = First.expect("first");
+
+	assert!(First.Verification.Verified);
+
+	let Manifest_Path = Package_Root.join("BUILD.json");
+
+	let Sums_Path = Package_Root.join("SHA256SUMS.txt");
+
+	let Manifest_Bytes = std::fs::read(&Manifest_Path).expect("read manifest");
+
+	let Sums_Bytes = std::fs::read(&Sums_Path).expect("read sums");
+
+	let Manifest_Modified = std::fs::metadata(&Manifest_Path)
+		.expect("manifest metadata")
+		.modified()
+		.expect("manifest modified");
+
+	let Sums_Modified = std::fs::metadata(&Sums_Path)
+		.expect("sums metadata")
+		.modified()
+		.expect("sums modified");
+
+	// Evict both package markers; manifest and checksum outputs stay untouched.
+	let Report = Cache::Prune(
+		&Land,
+		Some(&[String::from("C:/elsewhere/other-package")]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Pruned, 2);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	// The next stage rebuilds the markers but reuses BUILD.json and
+	// SHA256SUMS.txt bytes (including Created_At) through write-if-changed.
+	let (Second, Copy, Stage_Decision) =
+		Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	let Second = Second.expect("second");
+
+	assert!(Second.Verification.Verified);
+
+	assert_eq!(Copy.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(Stage_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	assert_eq!(Second.Manifest.Created_At, First.Manifest.Created_At);
+
+	assert_eq!(Second.Manifest_SHA256, First.Manifest_SHA256);
+
+	assert_eq!(Second.Sums_SHA256, First.Sums_SHA256);
+
+	assert_eq!(
+		std::fs::read(&Manifest_Path).expect("read reused manifest"),
+		Manifest_Bytes
+	);
+
+	assert_eq!(
+		std::fs::read(&Sums_Path).expect("read reused sums"),
+		Sums_Bytes
+	);
+
+	assert_eq!(
+		std::fs::metadata(&Manifest_Path)
+			.expect("manifest metadata")
+			.modified()
+			.expect("manifest modified"),
+		Manifest_Modified
+	);
+
+	assert_eq!(
+		std::fs::metadata(&Sums_Path)
+			.expect("sums metadata")
+			.modified()
+			.expect("sums modified"),
+		Sums_Modified
+	);
+}
+
+#[test]
+fn Package_Cache_Lease_Refuses_Corrupt_Marker_Eviction() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-corrupt-lease");
+
+	let (Source, Plan) =
+		Tauri_Stage_Source(&Temp, "package-gc-corrupt-lease");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Entries = Package_Cache_Entries(&Land);
+
+	let Corrupt_Key = Entries[0].Key().expect("corrupt key");
+
+	Manager
+		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.expect("write corrupt payload");
+
+	let Lease = Manager.Lease(&Corrupt_Key).expect("slot lease");
+
+	// A leased corrupt payload is counted as Corrupt but its refused eviction
+	// is reported as Failed; the valid marker is kept.
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Corrupt, 1);
+
+	assert_eq!(Report.Failed, 1);
+
+	assert_eq!(Report.Kept, 1);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	assert_eq!(Cache::Last_Prune(), Some(Report));
+
+	drop(Lease);
+
+	// After the lease is released the corrupt marker is evicted cleanly.
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Corrupt, 1);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Report.Kept, 1);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Prune_With_Dead_Extra_Predicate() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-extra-dead");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-extra-dead");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Other_Key = Hosted::Cache::Key::Key::Of(
+		"maintain-wind-compile", "extra-keep", "producer", "source",
+	)
+	.expect("other key");
+
+	Manager
+		.Write(&Other_Key, &serde_json::json!({"keep":true}))
+		.expect("write other namespace");
+
+	// Owner-supplied dead rows are evicted in the same pass as stale/corrupt
+	// rows even when Keep names the active root; the copy marker stays,
+	// non-package namespaces are never matched by the Extra predicate, and the
+	// next stage records a fresh stage marker.
+	let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
+		Entry.Namespace == Cache::Stage_Namespace
+			|| Entry.Namespace == "maintain-wind-compile"
+	};
+
+	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+
+	let Report =
+		Cache::Prune_With_Dead(
+			&Land,
+			Some(&[Source.Package_Root.clone()]),
+			Cache::Maximum_Entries,
+			Some(Extra_Ref),
+		);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Pruned, 1);
+
+	assert_eq!(Report.Kept, 1);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert!(Cache::Last_Prune().is_some());
+
+	let Remaining = Package_Cache_Entries(&Land);
+
+	assert_eq!(Remaining.len(), 1);
+
+	assert_eq!(Remaining[0].Namespace, Cache::Copy_Namespace);
+
+	assert!(Manager
+		.Entries()
+		.iter()
+		.any(|Entry| Entry.Namespace == "maintain-wind-compile"));
+
+	let (Second, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(Second.expect("second").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	assert!(Manager
+		.Entries()
+		.iter()
+		.any(|Entry| Entry.Namespace == "maintain-wind-compile"));
+
+	// An Extra predicate that never matches leaves both valid markers intact.
+	let Never = |_:&Hosted::Cache::Entry::Entry| false;
+
+	let Never_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Never;
+
+	let Report = Cache::Prune_With_Dead(
+		&Land,
+		None,
+		Cache::Maximum_Entries,
+		Some(Never_Ref),
+	);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Pruned, 0);
+
+	assert_eq!(Report.Kept, 2);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// An Extra predicate matching every row still evicts only package markers
+	// (both valid markers) and never the unrelated namespace.
+	let All = |_:&Hosted::Cache::Entry::Entry| true;
+
+	let All_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &All;
+
+	let Report = Cache::Prune_With_Dead(
+		&Land,
+		None,
+		Cache::Maximum_Entries,
+		Some(All_Ref),
+	);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Pruned, 2);
+
+	assert_eq!(Report.Kept, 0);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	assert!(Manager
+		.Entries()
+		.iter()
+		.any(|Entry| Entry.Namespace == "maintain-wind-compile"));
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Run_Automatic_Prune_Records_Snapshot_And_Respects_Bypass() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-auto-prune");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-auto-prune");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	assert!(Cache::Last_Prune().is_none());
+
+	// The automatic hook called by Stage_Package runs the bounded prune and
+	// records a fresh Last_Prune snapshot (Scanned 2 / Kept 2).
+	Stage::Run_Automatic_Prune(&Land);
+
+	let Report = Cache::Last_Prune().expect("automatic prune snapshot");
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Kept, 2);
+
+	assert_eq!(Report.Pruned, 0);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// A full/release/forced bypass scope skips the automatic prune entirely and
+	// leaves no fresh snapshot.
+	Cache::Clear_Last_Prune();
+
+	{
+		let _Outer = crate::Validate::Incremental::Bypass_Scope::Enter();
+
+		{
+			let _Inner = crate::Validate::Incremental::Bypass_Scope::Enter();
+
+			Stage::Run_Automatic_Prune(&Land);
+
+			assert!(Cache::Last_Prune().is_none());
+		}
+
+		// Leaving the inner scope keeps bypass active at depth 1.
+		Stage::Run_Automatic_Prune(&Land);
+
+		assert!(Cache::Last_Prune().is_none());
+
+		assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+	}
+
+	assert_eq!(
+		Stage::Automatic_Prune_Active(),
+		Hosted::Cache::Enabled::Fn()
+	);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Prune_Counts_Payload_And_Envelope_Corruption_Together() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-corrupt-both");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-corrupt-both");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Entries = Package_Cache_Entries(&Land);
+
+	let Payload_Key = Entries[0].Key().expect("payload key");
+
+	Manager
+		.Write(&Payload_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.expect("write corrupt payload");
+
+	let Envelope_Key = Entries[1].Key().expect("envelope key");
+
+	let Envelope_Path = Manager.Root().join(Envelope_Key.Relative_Path());
+
+	std::fs::write(&Envelope_Path, b"not-a-json-envelope").expect("corrupt envelope");
+
+	// Payload corruption is counted in Scanned/Corrupt and evicted through the
+	// dead-row pass; envelope corruption is removed by the shared manager
+	// collection and counted in Corrupt without inflating Kept.
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Scanned, 1);
+
+	assert_eq!(Report.Corrupt, 2);
+
+	assert_eq!(Report.Pruned, 0);
+
+	assert_eq!(Report.Kept, 0);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert!(Report.Reclaimed_Bytes > 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Maintain_Unrelated_Prunes_Stale_Without_Invalidating() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-maintain-stale");
+
+	let (Source, Plan) =
+		Tauri_Stage_Source(&Temp, "package-gc-maintain-stale");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let Manifest = Package_Root.join("BUILD.json");
+
+	let mut Bytes = std::fs::read(&Manifest).expect("read manifest");
+
+	Bytes.extend_from_slice(b"\n");
+
+	std::fs::write(&Manifest, &Bytes).expect("tamper manifest");
+
+	// Unrelated Maintain prunes the stale stage marker without invalidating the
+	// valid copy marker; the next stage heals the manifest and re-records.
+	let Report = Cache::Maintain(&Land, &[String::from("README.md")], false);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Pruned, 1);
+
+	assert_eq!(Report.Kept, 1);
+
+	assert_eq!(Report.Invalidated, 0);
+
+	let Remaining = Package_Cache_Entries(&Land);
+
+	assert_eq!(Remaining.len(), 1);
+
+	assert_eq!(Remaining[0].Namespace, Cache::Copy_Namespace);
+
+	assert_eq!(Cache::Last_Invalidated(), 0);
+
+	let (Healed, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(Healed.expect("healed").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Prune_Evicts_Shape_Invalid_Markers() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-shape");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-shape");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Digest = "a".repeat(64);
+
+	// Valid envelope, schema and output digest, but a copy marker whose output
+	// is not an app directory and a stage marker with the wrong output count.
+	let Copy_Output = Hosted::Stage::Cache::Output {
+		At:String::from("elsewhere/not-app"),
+		Digest:Digest.clone(),
+	};
+
+	let Copy_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Copy"),
+		Generator:String::from("Maintain.Package.Copy@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Copy_Output.clone()]),
+		Outputs:vec![Copy_Output],
+	};
+
+	let Copy_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Copy_Namespace,
+		"malformed-copy-shape",
+		"producer",
+		"source",
+	)
+	.expect("copy shape key");
+
+	Manager
+		.Write(&Copy_Key, &Copy_Marker)
+		.expect("write malformed copy marker");
+
+	let Stage_Output = Hosted::Stage::Cache::Output {
+		At:String::from("elsewhere/BUILD.json"),
+		Digest:Digest.clone(),
+	};
+
+	let Stage_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Stage"),
+		Generator:String::from("Maintain.Package.Stage@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Stage_Output.clone()]),
+		Outputs:vec![Stage_Output],
+	};
+
+	let Stage_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Stage_Namespace,
+		"malformed-stage-shape",
+		"producer",
+		"source",
+	)
+	.expect("stage shape key");
+
+	Manager
+		.Write(&Stage_Key, &Stage_Marker)
+		.expect("write malformed stage marker");
+
+	// Non-canonical output digest and a stage marker whose app output is not
+	// under its package root are also shape-invalid.
+	let Bad_Digest_Output = Hosted::Stage::Cache::Output {
+		At:String::from("pkg/app"),
+		Digest:String::from("short"),
+	};
+
+	let Bad_Digest_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Copy"),
+		Generator:String::from("Maintain.Package.Copy@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Bad_Digest_Output.clone()]),
+		Outputs:vec![Bad_Digest_Output],
+	};
+
+	let Bad_Digest_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Copy_Namespace,
+		"malformed-copy-digest",
+		"producer",
+		"source",
+	)
+	.expect("bad digest key");
+
+	Manager
+		.Write(&Bad_Digest_Key, &Bad_Digest_Marker)
+		.expect("write malformed digest marker");
+
+	let Bad_App_Outputs = vec![
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/BUILD.json"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/SHA256SUMS.txt"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("elsewhere/app"),
+			Digest:Digest.clone(),
+		},
+	];
+
+	let Bad_App_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Stage"),
+		Generator:String::from("Maintain.Package.Stage@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Bad_App_Outputs),
+		Outputs:Bad_App_Outputs,
+	};
+
+	let Bad_App_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Stage_Namespace,
+		"malformed-stage-app",
+		"producer",
+		"source",
+	)
+	.expect("bad app key");
+
+	Manager
+		.Write(&Bad_App_Key, &Bad_App_Marker)
+		.expect("write malformed app marker");
+
+	// Empty generator identity and a stage marker whose sums file is outside
+	// the package root are also shape-invalid.
+	let Empty_Generator_Output = Hosted::Stage::Cache::Output {
+		At:String::from("pkg/app"),
+		Digest:Digest.clone(),
+	};
+
+	let Empty_Generator_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Copy"),
+		Generator:String::new(),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Empty_Generator_Output.clone()]),
+		Outputs:vec![Empty_Generator_Output],
+	};
+
+	let Empty_Generator_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Copy_Namespace,
+		"malformed-empty-generator",
+		"producer",
+		"source",
+	)
+	.expect("empty generator key");
+
+	Manager
+		.Write(&Empty_Generator_Key, &Empty_Generator_Marker)
+		.expect("write empty generator marker");
+
+	let Bad_Sums_Outputs = vec![
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/BUILD.json"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("other/SHA256SUMS.txt"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/app"),
+			Digest:Digest.clone(),
+		},
+	];
+
+	let Bad_Sums_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Stage"),
+		Generator:String::from("Maintain.Package.Stage@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Bad_Sums_Outputs),
+		Outputs:Bad_Sums_Outputs,
+	};
+
+	let Bad_Sums_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Stage_Namespace,
+		"malformed-stage-sums",
+		"producer",
+		"source",
+	)
+	.expect("bad sums key");
+
+	Manager
+		.Write(&Bad_Sums_Key, &Bad_Sums_Marker)
+		.expect("write bad sums marker");
+
+	// A copy-namespace marker recording the stage identity is shape-invalid.
+	let Wrong_Stage_Output = Hosted::Stage::Cache::Output {
+		At:String::from("pkg/app"),
+		Digest:Digest.clone(),
+	};
+
+	let Wrong_Stage_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Stage"),
+		Generator:String::from("Maintain.Package.Stage@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Wrong_Stage_Output.clone()]),
+		Outputs:vec![Wrong_Stage_Output],
+	};
+
+	let Wrong_Stage_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Copy_Namespace,
+		"malformed-wrong-stage",
+		"producer",
+		"source",
+	)
+	.expect("wrong stage key");
+
+	Manager
+		.Write(&Wrong_Stage_Key, &Wrong_Stage_Marker)
+		.expect("write wrong stage marker");
+
+	// A stage marker repeating BUILD.json is shape-invalid.
+	let Duplicate_Outputs = vec![
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/BUILD.json"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/BUILD.json"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/app"),
+			Digest:Digest.clone(),
+		},
+	];
+
+	let Duplicate_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Stage"),
+		Generator:String::from("Maintain.Package.Stage@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Duplicate_Outputs),
+		Outputs:Duplicate_Outputs,
+	};
+
+	let Duplicate_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Stage_Namespace,
+		"malformed-duplicate-output",
+		"producer",
+		"source",
+	)
+	.expect("duplicate output key");
+
+	Manager
+		.Write(&Duplicate_Key, &Duplicate_Marker)
+		.expect("write duplicate output marker");
+
+	// A copy marker with an empty input identity is shape-invalid.
+	let Empty_Input_Output = Hosted::Stage::Cache::Output {
+		At:String::from("pkg/app"),
+		Digest:Digest.clone(),
+	};
+
+	let Empty_Input_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Copy"),
+		Generator:String::from("Maintain.Package.Copy@1"),
+		Input_Digest:String::new(),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Empty_Input_Output.clone()]),
+		Outputs:vec![Empty_Input_Output],
+	};
+
+	let Empty_Input_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Copy_Namespace,
+		"malformed-empty-input",
+		"producer",
+		"source",
+	)
+	.expect("empty input key");
+
+	Manager
+		.Write(&Empty_Input_Key, &Empty_Input_Marker)
+		.expect("write empty input marker");
+
+	// Empty configuration identity and a copy identity recorded in the stage
+	// namespace are also shape-invalid.
+	let Empty_Config_Output = Hosted::Stage::Cache::Output {
+		At:String::from("pkg/app"),
+		Digest:Digest.clone(),
+	};
+
+	let Empty_Config_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Copy"),
+		Generator:String::from("Maintain.Package.Copy@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::new(),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Empty_Config_Output.clone()]),
+		Outputs:vec![Empty_Config_Output],
+	};
+
+	let Empty_Config_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Copy_Namespace,
+		"malformed-empty-config",
+		"producer",
+		"source",
+	)
+	.expect("empty config key");
+
+	Manager
+		.Write(&Empty_Config_Key, &Empty_Config_Marker)
+		.expect("write empty config marker");
+
+	let Wrong_Stage_Space_Output = Hosted::Stage::Cache::Output {
+		At:String::from("pkg/app"),
+		Digest:Digest.clone(),
+	};
+
+	let Wrong_Stage_Space_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Copy"),
+		Generator:String::from("Maintain.Package.Copy@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Wrong_Stage_Space_Output.clone()]),
+		Outputs:vec![Wrong_Stage_Space_Output],
+	};
+
+	let Wrong_Stage_Space_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Stage_Namespace,
+		"malformed-stage-copy-stage",
+		"producer",
+		"source",
+	)
+	.expect("stage copy stage key");
+
+	Manager
+		.Write(&Wrong_Stage_Space_Key, &Wrong_Stage_Space_Marker)
+		.expect("write stage copy stage marker");
+
+	// A stage marker with an unknown output file name is shape-invalid.
+	let Unknown_Outputs = vec![
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/BUILD.json"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/SHA256SUMS.txt"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/other.txt"),
+			Digest:Digest.clone(),
+		},
+	];
+
+	let Unknown_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Stage"),
+		Generator:String::from("Maintain.Package.Stage@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Unknown_Outputs),
+		Outputs:Unknown_Outputs,
+	};
+
+	let Unknown_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Stage_Namespace,
+		"malformed-unknown-output",
+		"producer",
+		"source",
+	)
+	.expect("unknown output key");
+
+	Manager
+		.Write(&Unknown_Key, &Unknown_Marker)
+		.expect("write unknown output marker");
+
+	// A stage marker repeating the app output is shape-invalid.
+	let Duplicate_App_Outputs = vec![
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/BUILD.json"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/app"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/app"),
+			Digest:Digest.clone(),
+		},
+	];
+
+	let Duplicate_App_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Stage"),
+		Generator:String::from("Maintain.Package.Stage@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Duplicate_App_Outputs),
+		Outputs:Duplicate_App_Outputs,
+	};
+
+	let Duplicate_App_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Stage_Namespace,
+		"malformed-duplicate-app",
+		"producer",
+		"source",
+	)
+	.expect("duplicate app key");
+
+	Manager
+		.Write(&Duplicate_App_Key, &Duplicate_App_Marker)
+		.expect("write duplicate app marker");
+
+	// A stage marker repeating SHA256SUMS.txt and a copy marker with a bare
+	// relative `app` output are also shape-invalid.
+	let Duplicate_Sums_Outputs = vec![
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/BUILD.json"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/SHA256SUMS.txt"),
+			Digest:Digest.clone(),
+		},
+		Hosted::Stage::Cache::Output {
+			At:String::from("pkg/SHA256SUMS.txt"),
+			Digest:Digest.clone(),
+		},
+	];
+
+	let Duplicate_Sums_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Stage"),
+		Generator:String::from("Maintain.Package.Stage@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&Duplicate_Sums_Outputs),
+		Outputs:Duplicate_Sums_Outputs,
+	};
+
+	let Duplicate_Sums_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Stage_Namespace,
+		"malformed-duplicate-sums",
+		"producer",
+		"source",
+	)
+	.expect("duplicate sums key");
+
+	Manager
+		.Write(&Duplicate_Sums_Key, &Duplicate_Sums_Marker)
+		.expect("write duplicate sums marker");
+
+	let Relative_App_Output = Hosted::Stage::Cache::Output {
+		At:String::from("app"),
+		Digest:Digest.clone(),
+	};
+
+	let Relative_App_Marker = Hosted::Stage::Cache::Marker {
+		Schema:Hosted::Stage::Cache::Schema.to_string(),
+		Stage:String::from("Maintain.Package.Copy"),
+		Generator:String::from("Maintain.Package.Copy@1"),
+		Input_Digest:String::from("input"),
+		Configuration_Digest:String::from("config"),
+		Output_Digest:Hosted::Stage::Cache::Digest_Outputs(&[Relative_App_Output.clone()]),
+		Outputs:vec![Relative_App_Output],
+	};
+
+	let Relative_App_Key = Hosted::Cache::Key::Key::Of(
+		Cache::Copy_Namespace,
+		"malformed-relative-app",
+		"producer",
+		"source",
+	)
+	.expect("relative app key");
+
+	Manager
+		.Write(&Relative_App_Key, &Relative_App_Marker)
+		.expect("write relative app marker");
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 17);
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Scanned, 17);
+
+	assert_eq!(Report.Corrupt, 15);
+
+	assert_eq!(Report.Pruned, 0);
+
+	assert_eq!(Report.Kept, 2);
+
+	assert_eq!(Report.Failed, 0);
+
+	let Remaining = Package_Cache_Entries(&Land);
+
+	assert_eq!(Remaining.len(), 2);
+
+	assert!(Remaining.iter().all(|Entry| {
+		Entry.Name != "malformed-copy-shape"
+			&& Entry.Name != "malformed-stage-shape"
+			&& Entry.Name != "malformed-copy-digest"
+			&& Entry.Name != "malformed-stage-app"
+			&& Entry.Name != "malformed-empty-generator"
+			&& Entry.Name != "malformed-stage-sums"
+			&& Entry.Name != "malformed-wrong-stage"
+			&& Entry.Name != "malformed-duplicate-output"
+			&& Entry.Name != "malformed-empty-input"
+			&& Entry.Name != "malformed-empty-config"
+			&& Entry.Name != "malformed-stage-copy-stage"
+			&& Entry.Name != "malformed-unknown-output"
+			&& Entry.Name != "malformed-duplicate-app"
+			&& Entry.Name != "malformed-duplicate-sums"
+			&& Entry.Name != "malformed-relative-app"
+	}));
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Prune_Combines_Pruned_And_Corrupt_Accounting() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-pruned-corrupt");
+
+	let (Source, Plan) =
+		Tauri_Stage_Source(&Temp, "package-gc-pruned-corrupt");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Entries = Package_Cache_Entries(&Land);
+
+	let Copy_Entry = Entries
+		.iter()
+		.find(|Entry| Entry.Namespace == Cache::Copy_Namespace)
+		.expect("copy marker");
+
+	let Copy_Key = Copy_Entry.Key().expect("copy key");
+
+	Manager
+		.Write(&Copy_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.expect("write corrupt payload");
+
+	// Tampering BUILD.json makes the remaining full-stage marker stale, so one
+	// victim is corrupt and one is pruned in the same pass.
+	let Manifest = Package_Root.join("BUILD.json");
+
+	let mut Bytes = std::fs::read(&Manifest).expect("read manifest");
+
+	Bytes.extend_from_slice(b"\n");
+
+	std::fs::write(&Manifest, &Bytes).expect("tamper manifest");
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Pruned, 1);
+
+	assert_eq!(Report.Corrupt, 1);
+
+	assert_eq!(Report.Kept, 0);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	let Summary = Report.Summary();
+
+	assert!(Summary.contains("scanned=2"));
+
+	assert!(Summary.contains("pruned=1"));
+
+	assert!(Summary.contains("corrupt=1"));
+
+	assert!(Summary.contains("kept=0"));
+
+	assert_eq!(Cache::Last_Prune(), Some(Report));
+
+	// Nonzero Pruned/Corrupt results from a real prune project through
+	// Process_Sample and Build into the package.prune-* budgets.
+	let Built = crate::Performance::Metrics::Build(
+		&crate::Performance::Metrics::Process_Sample(None, None),
+	);
+
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-pruned"),
+		Some(1)
+	);
+
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-corrupt"),
+		Some(1)
+	);
+
+	assert_eq!(
+		crate::Performance::Metrics::Budget::Value(&Built, "package.prune-invalidated"),
+		Some(0)
+	);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Invalidate_Is_Noop_Under_Bypass_Scope() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-bypass-invalidate");
+
+	let (Source, Plan) =
+		Tauri_Stage_Source(&Temp, "package-gc-bypass-invalidate");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let First_Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(First_Report.Kept, 2);
+
+	assert!(Cache::Last_Prune().is_some());
+
+	// Produce one pending invalidation while keeping one leased marker, so the
+	// bypass no-op can prove pending counts and entries survive while only the
+	// last-prune snapshot is cleared.
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Entries = Package_Cache_Entries(&Land);
+
+	let Leased_Key = Entries[0].Key().expect("leased key");
+
+	let Lease = Manager.Lease(&Leased_Key).expect("slot lease");
+
+	assert_eq!(
+		Cache::Invalidate_Cross_Owner(
+			&Land,
+			&[String::from("Element/Sky/Public/product.json")],
+		),
+		1
+	);
+
+	assert_eq!(Cache::Last_Invalidated(), 1);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+	assert!(Cache::Last_Prune().is_some());
+
+	drop(Lease);
+
+	{
+		let _Outer = crate::Validate::Incremental::Bypass_Scope::Enter();
+
+		// DryRun inside bypass preserves the existing Last_Prune snapshot; the
+		// bypass no-op clears it only on non-dry maintenance paths.
+		assert_eq!(
+			Cache::Maintain(
+				&Land,
+				&[String::from("Element/Sky/Public/product.json")],
+				true,
+			),
+			Cache::Prune_Report::default()
+		);
+
+		assert!(Cache::Last_Prune().is_some());
+
+		assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+		assert_eq!(Cache::Last_Invalidated(), 1);
+
+		{
+			let _Inner = crate::Validate::Incremental::Bypass_Scope::Enter();
+
+			assert_eq!(Cache::Invalidate(&Land), 0);
+		}
+
+		// Leaving the inner scope keeps bypass active at depth 1.
+		assert_eq!(Cache::Invalidate(&Land), 0);
+
+		assert_eq!(
+			Cache::Invalidate_Cross_Owner(
+				&Land,
+				&[String::from("Element/Sky/Public/product.json")],
+			),
+			0
+		);
+
+		assert_eq!(
+			Cache::Maintain(
+				&Land,
+				&[String::from("Element/Sky/Public/product.json")],
+				false,
+			),
+			Cache::Prune_Report::default()
+		);
+
+		assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+		assert_eq!(Cache::Last_Invalidated(), 1);
+
+		assert_eq!(
+			Cache::Invalidate_Cross_Owner(&Land, &[String::from("README.md")]),
+			0
+		);
+
+		assert!(Cache::Last_Prune().is_none());
+	}
+
+	// Outside bypass the remaining marker is evicted and pending counts fold
+	// into the next prune report (1 + 1 = 2).
+	assert_eq!(Cache::Invalidate(&Land), 1);
+
+	assert_eq!(Cache::Last_Invalidated(), 2);
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Invalidated, 2);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Prune_Is_Noop_Under_Bypass_Scope() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-bypass-prune");
+
+	let (Source, Plan) =
+		Tauri_Stage_Source(&Temp, "package-gc-bypass-prune");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let First_Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(First_Report.Kept, 2);
+
+	assert!(Cache::Last_Prune().is_some());
+
+	// Leave one pending invalidation and one corrupt payload marker so a real
+	// prune would evict and report it; bypass must do neither.
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Entries = Package_Cache_Entries(&Land);
+
+	let Leased_Key = Entries[0].Key().expect("leased key");
+
+	let Lease = Manager.Lease(&Leased_Key).expect("slot lease");
+
+	assert_eq!(
+		Cache::Invalidate_Cross_Owner(
+			&Land,
+			&[String::from("Element/Sky/Public/product.json")],
+		),
+		1
+	);
+
+	drop(Lease);
+
+	let Remaining = Package_Cache_Entries(&Land);
+
+	assert_eq!(Remaining.len(), 1);
+
+	let Remaining_Key = Remaining[0].Key().expect("remaining key");
+
+	Manager
+		.Write(&Remaining_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.expect("write corrupt payload");
+
+	assert_eq!(Cache::Last_Invalidated(), 1);
+
+	assert!(Cache::Last_Prune().is_some());
+
+	{
+		let _Outer = crate::Validate::Incremental::Bypass_Scope::Enter();
+
+		{
+			let _Inner = crate::Validate::Incremental::Bypass_Scope::Enter();
+
+			assert_eq!(
+				Cache::Prune(&Land, None, Cache::Maximum_Entries),
+				Cache::Prune_Report::default()
+			);
+		}
+
+		// Leaving the inner scope keeps bypass active at depth 1.
+		assert_eq!(
+			Cache::Prune(&Land, None, Cache::Maximum_Entries),
+			Cache::Prune_Report::default()
+		);
+
+		let Dead = |_:&Hosted::Cache::Entry::Entry| true;
+
+		let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+
+		assert_eq!(
+			Cache::Prune_With_Dead(
+				&Land,
+				None,
+				Cache::Maximum_Entries,
+				Some(Dead_Ref),
+			),
+			Cache::Prune_Report::default()
+		);
+
+		assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+		assert_eq!(Cache::Last_Invalidated(), 1);
+
+		assert!(Cache::Last_Prune().is_none());
+	}
+
+	let Report = Cache::Prune(&Land, None, Cache::Maximum_Entries);
+
+	assert_eq!(Report.Scanned, 1);
+
+	assert_eq!(Report.Corrupt, 1);
+
+	assert_eq!(Report.Pruned, 0);
+
+	assert_eq!(Report.Kept, 0);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Report.Invalidated, 1);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	assert_eq!(Cache::Last_Invalidated(), 0);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Keep_Selects_Active_Package_Roots() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-keep-roots");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-keep-roots");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	let A_Names:Vec<String> = Package_Cache_Entries(&Land)
+		.iter()
+		.map(|Entry| Entry.Name.clone())
+		.collect();
+
+	assert_eq!(A_Names.len(), 2);
+
+	let Package_Root_B = Land.join("built/package-gc-keep-roots-b");
+
+	let Source_B = Package_Source {
+		Package_Root:Package_Root_B.display().to_string(),
+		App_Root:Package_Root_B.join("app").display().to_string(),
+		..Source.clone()
+	};
+
+	let (Second, _, _) = Stage::Stage_Source_With_Decisions(&Source_B, &Plan);
+
+	assert!(Second.expect("second").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 4);
+
+	// Keep naming both active roots protects all four markers.
+	let Both = Cache::Prune(
+		&Land,
+		Some(&[
+			Source.Package_Root.clone(),
+			Package_Root_B.display().to_string(),
+		]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Both.Scanned, 4);
+
+	assert_eq!(Both.Pruned, 0);
+
+	assert_eq!(Both.Kept, 4);
+
+	assert_eq!(Both.Failed, 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 4);
+
+	// Keep selects only the first package root: the second root's valid markers
+	// are evicted while the first root's markers survive and entry bytes are
+	// reclaimed.
+	let Report = Cache::Prune(
+		&Land,
+		Some(&[Source.Package_Root.clone()]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Scanned, 4);
+
+	assert_eq!(Report.Pruned, 2);
+
+	assert_eq!(Report.Kept, 2);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert!(Report.Reclaimed_Bytes > 0);
+
+	let Remaining = Package_Cache_Entries(&Land);
+
+	assert_eq!(Remaining.len(), 2);
+
+	assert!(Remaining
+		.iter()
+		.all(|Entry| A_Names.iter().any(|Name| Name == &Entry.Name)));
+
+	// The bounded cap applies after Keep filtering: keeping only the first root
+	// with cap=1 prunes one of its two survivors deterministically (copy
+	// namespace sorts before stage namespace at equal Updated).
+	let Report = Cache::Prune(&Land, Some(&[Source.Package_Root.clone()]), 1);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Pruned, 1);
+
+	assert_eq!(Report.Kept, 1);
+
+	assert_eq!(Report.Failed, 0);
+
+	let Capped = Package_Cache_Entries(&Land);
+
+	assert_eq!(Capped.len(), 1);
+
+	assert_eq!(Capped[0].Namespace, Cache::Stage_Namespace);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Keep_Prunes_Stale_Active_Root_And_Keeps_Valid_Root() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-keep-stale-root");
+
+	let (Source, Plan) =
+		Tauri_Stage_Source(&Temp, "package-gc-keep-stale-root");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	let A_Names:Vec<String> = Package_Cache_Entries(&Land)
+		.iter()
+		.map(|Entry| Entry.Name.clone())
+		.collect();
+
+	assert_eq!(A_Names.len(), 2);
+
+	let Package_Root_B = Land.join("built/package-gc-keep-stale-root-b");
+
+	let Source_B = Package_Source {
+		Package_Root:Package_Root_B.display().to_string(),
+		App_Root:Package_Root_B.join("app").display().to_string(),
+		..Source.clone()
+	};
+
+	let (Second, _, _) = Stage::Stage_Source_With_Decisions(&Source_B, &Plan);
+
+	assert!(Second.expect("second").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 4);
+
+	// Keeping both roots does not protect the first root's markers once its app
+	// output is gone; the second root's valid markers survive.
+	std::fs::remove_dir_all(PathBuf::from(&Source.Package_Root).join("app"))
+		.expect("remove app");
+
+	let Report = Cache::Prune(
+		&Land,
+		Some(&[
+			Source.Package_Root.clone(),
+			Package_Root_B.display().to_string(),
+		]),
+		Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Scanned, 4);
+
+	assert_eq!(Report.Pruned, 2);
+
+	assert_eq!(Report.Kept, 2);
+
+	assert_eq!(Report.Failed, 0);
+
+	let Remaining = Package_Cache_Entries(&Land);
+
+	assert_eq!(Remaining.len(), 2);
+
+	assert!(Remaining
+		.iter()
+		.all(|Entry| !A_Names.iter().any(|Name| Name == &Entry.Name)));
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Prune_With_Dead_Extra_Then_Cap() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-extra-cap");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-extra-cap");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let Package_Root_B = Land.join("built/package-gc-extra-cap-b");
+
+	let Source_B = Package_Source {
+		Package_Root:Package_Root_B.display().to_string(),
+		App_Root:Package_Root_B.join("app").display().to_string(),
+		..Source.clone()
+	};
+
+	let (Second, _, _) = Stage::Stage_Source_With_Decisions(&Source_B, &Plan);
+
+	assert!(Second.expect("second").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 4);
+
+	// Extra evicts both copy markers first; the cap then applies to the two
+	// remaining stage markers and keeps only one.
+	let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
+		Entry.Namespace == Cache::Copy_Namespace
+	};
+
+	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+
+	let Report = Cache::Prune_With_Dead(&Land, None, 1, Some(Extra_Ref));
+
+	assert_eq!(Report.Scanned, 4);
+
+	assert_eq!(Report.Pruned, 3);
+
+	assert_eq!(Report.Kept, 1);
+
+	assert_eq!(Report.Failed, 0);
+
+	let Remaining = Package_Cache_Entries(&Land);
+
+	assert_eq!(Remaining.len(), 1);
+
+	assert_eq!(Remaining[0].Namespace, Cache::Stage_Namespace);
+
+	Cache::Reset_Prune_State();
+}
+
+#[test]
+fn Package_Cache_Prune_With_Dead_Extra_Respects_Lease() {
+	let _Serial = Cache_Serial();
+
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	Cache::Reset_Prune_State();
+
+	let Temp = Temp::New("package-gc-extra-lease");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-extra-lease");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Entries = Package_Cache_Entries(&Land);
+
+	let Leased_Key = Entries[0].Key().expect("leased key");
+
+	let Lease = Manager.Lease(&Leased_Key).expect("slot lease");
+
+	let All = |_:&Hosted::Cache::Entry::Entry| true;
+
+	let All_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &All;
+
+	// Extra selects both markers, but the held lease refuses one eviction; the
+	// refused row is reported as Failed and survives until the lease is dropped.
+	let Report = Cache::Prune_With_Dead(
+		&Land,
+		None,
+		Cache::Maximum_Entries,
+		Some(All_Ref),
+	);
+
+	assert_eq!(Report.Scanned, 2);
+
+	assert_eq!(Report.Pruned, 2);
+
+	assert_eq!(Report.Kept, 0);
+
+	assert_eq!(Report.Failed, 1);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 1);
+
+	drop(Lease);
+
+	let Report = Cache::Prune_With_Dead(
+		&Land,
+		None,
+		Cache::Maximum_Entries,
+		Some(All_Ref),
+	);
+
+	assert_eq!(Report.Scanned, 1);
+
+	assert_eq!(Report.Pruned, 1);
+
+	assert_eq!(Report.Kept, 0);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	Cache::Reset_Prune_State();
 }
 
 fn Create_Symlink_File(From:&Path, To:&Path) -> bool {
@@ -2368,4 +4865,102 @@ fn Create_Symlink_Dir(From:&Path, To:&Path) -> bool {
 
 		false
 	}
+}
+
+/// Large padded manifest and checksum files stream through Verify, Ledger and
+/// Probe with the same stamps, identity and verification result.
+#[test]
+fn Streams_Large_Manifest_And_Sums_Through_Verify_Ledger_And_Probe() {
+	let (Temp, _Facts, Manifest) = Fixture("large-stream");
+
+	Emit::Write_Manifest(&Manifest).expect("write manifest");
+
+	let Manifest_Path = Temp.Path.join("BUILD.json");
+
+	let mut Bytes = std::fs::read(&Manifest_Path).expect("read BUILD.json");
+
+	Bytes.extend(std::iter::repeat(b' ').take(200_000));
+
+	std::fs::write(&Manifest_Path, &Bytes).expect("write padded BUILD.json");
+
+	let New_Digest = Checksum::Digest(&Bytes);
+
+	let Sums_Path = Temp.Path.join("SHA256SUMS.txt");
+
+	let Sums = std::fs::read_to_string(&Sums_Path).expect("read sums");
+
+	let (_, Rest) = Sums.split_once("  BUILD.json\n").expect("build row");
+
+	let Updated = format!("{New_Digest}  BUILD.json\n{Rest}");
+
+	std::fs::write(&Sums_Path, &Updated).expect("write updated sums");
+
+	let Report = Verify::Verify_Package(&Temp.Path);
+
+	assert!(Report.Verified, "errors: {:?}", Report.Errors);
+
+	let Stamp = Report.Build_JSON.as_ref().expect("build stamp");
+
+	assert_eq!(Stamp.Bytes, Bytes.len() as u64);
+
+	assert_eq!(Stamp.SHA256, New_Digest);
+
+	let Projection =
+		Ledger::Project_Ledger(&Temp.Path, false).expect("ledger projection");
+
+	let Row = &Projection.Artifacts[0];
+
+	let Ledger_Stamp = Row.Build_JSON.as_ref().expect("ledger build stamp");
+
+	assert_eq!(Ledger_Stamp.Bytes, Bytes.len() as u64);
+
+	assert_eq!(Ledger_Stamp.SHA256, New_Digest);
+
+	assert_eq!(
+		Row.Identity.as_ref().expect("identity").Profile,
+		"debug-bundled"
+	);
+
+	let Report_JSON =
+		serde_json::to_string(&Report).expect("verify report JSON");
+
+	let Outcome = super::Probe::Probe_Package(&Temp.Path, &Report_JSON);
+
+	assert!(Outcome.Passed, "findings: {:?}", Outcome.Findings);
+
+	assert_eq!(
+		Outcome.Packaged_Manifest_SHA256.as_deref(),
+		Some(New_Digest.as_str())
+	);
+
+	let (Sums_Temp, _Sums_Facts, Sums_Manifest) = Fixture("large-sums");
+
+	Emit::Write_Manifest(&Sums_Manifest).expect("write sums manifest");
+
+	let Sums_Path = Sums_Temp.Path.join("SHA256SUMS.txt");
+
+	let Original = std::fs::read(&Sums_Path).expect("read sums");
+
+	let Original_Lines =
+		Original.iter().filter(|Each| **Each == b'\n').count() as u64;
+
+	let mut Padded = Original.clone();
+
+	Padded.extend(std::iter::repeat(b'\n').take(200_000));
+
+	std::fs::write(&Sums_Path, &Padded).expect("write padded sums");
+
+	let Projection =
+		Ledger::Project_Ledger(&Sums_Temp.Path, false).expect("ledger sums");
+
+	let Stamped = Projection.Artifacts[0]
+		.SHA256_Sums
+		.as_ref()
+		.expect("sums stamp");
+
+	assert_eq!(Stamped.Bytes, Padded.len() as u64);
+
+	assert_eq!(Stamped.SHA256, Checksum::Digest(&Padded));
+
+	assert_eq!(Stamped.Lines, Original_Lines + 200_000);
 }

@@ -342,8 +342,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 }
 
 /// Reads one repository-relative source file as UTF-8.
-fn Read(Root:&std::path::Path, Relative:&str) -> Option<String> {
-	std::fs::read_to_string(Root.join(Relative)).ok()
+fn Read(Root:&std::path::Path, Relative:&str) -> Option<std::sync::Arc<str>> {
+	Hosted::Scan::File::Text(&Root.join(Relative)).ok()
 }
 
 use ::ValidateModel::{Options, Report};

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Statement::Block: Lower a statement list, in order.
+//! # DeriveEditor::Editor::Lower::Statement::Block: Lower a statement list, in order.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
 //!   shared contract.
 
 /// Lower a statement list, in order.

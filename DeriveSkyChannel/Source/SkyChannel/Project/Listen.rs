@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Project::Listen: one Sky listener use
+//! # DeriveSkyChannel::SkyChannel::Project::Listen: one Sky listener use
 //!
 //! ## Contract
 //!

@@ -15,4 +15,4 @@ fn Fn() {
 
 use std::{fs, path::PathBuf};
 
-use LibraryMaintain::Census;
+use ::Census;

@@ -225,7 +225,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// legacy ratchet notes and new-hit rows keep the exact sequential order.
 	let Scans:Vec<Option<Vec<(usize, String)>>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(Relative, File)| {
-			let Hits = match std::fs::read_to_string(File) {
+			let Hits = match Hosted::Scan::File::Text(File) {
 				Ok(Text) => {
 					let mut Hits = Collect(&Text);
 
@@ -253,7 +253,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		.unwrap_or_else(|_| {
 			Candidates
 				.iter()
-				.map(|(Relative, File)| match std::fs::read_to_string(File) {
+				.map(|(Relative, File)| match Hosted::Scan::File::Text(File) {
 					Ok(Text) => {
 						let mut Hits = Collect(&Text);
 

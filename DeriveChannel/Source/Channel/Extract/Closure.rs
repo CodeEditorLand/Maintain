@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Closure: Join emitted variants to the wire names the table states.
+//! # DeriveChannel::Channel::Extract::Closure: Join emitted variants to the wire names the table states.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Join emitted variants to the wire names the table states.

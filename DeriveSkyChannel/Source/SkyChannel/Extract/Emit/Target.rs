@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Target: A channel target an expression resolves to.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Target: A channel target an expression resolves to.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit`; the parent module owns
 //!   the shared contract.
 
 /// A channel target an expression resolves to.

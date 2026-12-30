@@ -14,8 +14,9 @@
 //!   --skipLibCheck --target esnext --module esnext --moduleResolution bundler
 //!   --jsx preserve --ignoreConfig`); `Schema` is bumped when the gate
 //!   arguments or the cache key layout change.
-//! - `Relative_Path(LandRoot, File)`: the root-relative forward-slashed slot
-//!   name of one generated file; the identity slot is one marker per file.
+//! - Slot names use `Hosted::Path::Relative_Or::Fn(LandRoot, File)`: the
+//!   root-relative forward-slashed slot name of one generated file; the
+//!   identity slot is one marker per file.
 //! - `Tsconfig_Digest(LandRoot, File)`: digest of the nearest `tsconfig.json`
 //!   from the file's directory up to `LandRoot` (path plus content digest), or
 //!   `tsconfig=none` when absent. The gate ignores tsconfig today; folding it
@@ -84,13 +85,6 @@ pub fn Force_Recheck() -> bool {
 	Hosted::Environment::Read::Boolean(Recheck_Environment, false)
 }
 
-/// Root-relative forward-slashed slot name of one generated file.
-pub fn Relative_Path(LandRoot:&std::path::Path, File:&std::path::Path) -> String {
-	let Relative = File.strip_prefix(LandRoot).unwrap_or(File);
-
-	Hosted::Path::Slash::Fn(&Relative.to_string_lossy())
-}
-
 /// Digest of the nearest `tsconfig.json` from the file directory up to `LandRoot`.
 pub fn Tsconfig_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> String {
 	let mut Current = File.parent();
@@ -127,7 +121,7 @@ pub fn Tsconfig_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> Stri
 
 /// Configuration digest of one generated file's tsrs check.
 pub fn Configuration_Digest(LandRoot:&std::path::Path, File:&std::path::Path) -> String {
-	let Name = Relative_Path(LandRoot, File);
+	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	let Tsconfig = Tsconfig_Digest(LandRoot, File);
 
@@ -151,7 +145,7 @@ pub fn Identity(
 
 	Content_Digest:&str,
 ) -> Result<Hosted::Stage::Cache::Identity, String> {
-	let Name = Relative_Path(LandRoot, File);
+	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	crate::Validate::Incremental::Identity_From_Digests(
 		Namespace,
@@ -195,7 +189,7 @@ pub fn Probe(
 		});
 	}
 
-	let Name = Relative_Path(LandRoot, File);
+	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	let Identity = Identity(LandRoot, File, Content_Digest)?;
 
@@ -216,7 +210,7 @@ pub fn Record(
 		return false;
 	}
 
-	let Name = Relative_Path(LandRoot, File);
+	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	let Ok(Identity) = Identity(LandRoot, File, Content_Digest) else {
 		return false;
@@ -254,7 +248,7 @@ pub fn Output_Digest(
 
 	File:&std::path::Path,
 ) -> Option<String> {
-	let Name = Relative_Path(LandRoot, File);
+	let Name = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 	Some(Hosted::Stage::Cache::Digest_Outputs(&[
 		crate::Validate::Incremental::Pass_Output(Stage, &Name),

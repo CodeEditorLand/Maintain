@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::RequestCollector::Record: record one `SendUserInterfaceRequest` call
+//! # DeriveSkyChannel::SkyChannel::RequestCollector::Record: record one `SendUserInterfaceRequest` call
 //!
 //! ## Contract
 //!

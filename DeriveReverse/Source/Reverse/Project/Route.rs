@@ -1,9 +1,9 @@
-//! # Derive::Reverse::Project::Route: one reverse route row and one derived fact
+//! # DeriveReverse::Reverse::Project::Route: one reverse route row and one derived fact
 //!
 //! ## Contract
 //!
 //! - `Fact`: the derived parity fact (`Key`, `Kind`, `Shape`, `Proxy`) that
-//!   `Codegen::Generator::Reverse` renders back into the generated `RouteFacts`
+//!   `CodegenReverse::Reverse` renders back into the generated `RouteFacts`
 //!   section of `ReversePolicy.ts`.
 //! - `Struct`: the emitted route row adding `Family`, `HandlerID` and `Source`
 //!   to the fact fields.
@@ -13,7 +13,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not validate itself; `Derive::Reverse::Fn::Fn` owns validation.
+//! - Does not validate itself; `DeriveReverse::Reverse::Fn::Fn` owns validation.
 //! - Does not carry the route `Run` handler; the registry only emits metadata
 //!   while `Protocol/Reverse.ts` keeps the handler behaviour.
 //!

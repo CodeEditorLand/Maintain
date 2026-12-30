@@ -1,7 +1,7 @@
 //! # Knowledge::Placement::Apply: apply the active placement rows
 
 /// Apply the active placement rows; returns `(placed, touched)`.
-pub(in crate::Knowledge::Cycle::Placement) fn Fn(
+pub(in crate::Knowledge::Placement) fn Fn(
 	Rows:&[Store::Workflow::Placement::Type],
 ) -> Result<(usize, Vec<String>), String> {
 	let mut Placed = 0usize;

@@ -1,4 +1,4 @@
-//! # Derive::DTO::Resolve::Resolve_Item: Resolve a type path to one derived item.
+//! # DeriveDTO::DTO::Resolve::Resolve_Item: Resolve a type path to one derived item.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Resolve`; the parent module owns the shared
 //!   contract.
 
 /// Resolve a type path to one derived item.

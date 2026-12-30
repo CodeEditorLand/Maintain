@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::RouteTable::Tiers: Read the `(Prefix, Capability)` rows of the `Tier` constant.
+//! # DeriveChannel::Channel::Extract::RouteTable::Tiers: Read the `(Prefix, Capability)` rows of the `Tier` constant.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::RouteTable`; the parent module owns
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
 /// Read the `(Prefix, Capability)` rows of the `Tier` constant.

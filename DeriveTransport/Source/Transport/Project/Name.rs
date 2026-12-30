@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Name: the normalised spelling and segment helpers of the transport-name index.
+//! # DeriveTransport::Transport::Project::Name: the normalised spelling and segment helpers of the transport-name index.
 //!
 //! ## Contract
 //!

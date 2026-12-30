@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Protocol: the ExtHost protocol projection selected from the Rest fact rows
+//! # DeriveReverse::Reverse::Project::Protocol: the ExtHost protocol projection selected from the Rest fact rows
 //!
 //! ## Contract
 //!
@@ -20,8 +20,8 @@
 //!
 //! - Reads the already-read Rest fact rows; it does not open the store, parse
 //!   TypeScript or include MainThread shapes.
-//! - Does not validate the projection; `Derive::Reverse::Fn::Derive` owns the
-//!   derivation contract and `Codegen::Generator::Reverse::RenderProtocol`
+//! - Does not validate the projection; `DeriveReverse::Reverse::Fn::Derive` owns the
+//!   derivation contract and `CodegenReverse::Reverse::RenderProtocol`
 //!   validates the rendered TypeScript.
 //!
 //! Because: the Cocoon reverse audit needs the ExtHost proxy and shape rows

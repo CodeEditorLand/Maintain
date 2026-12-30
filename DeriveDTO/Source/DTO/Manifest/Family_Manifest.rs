@@ -1,4 +1,4 @@
-//! # Derive::DTO::Manifest::Family_Manifest: The typed Common family manifest.
+//! # DeriveDTO::DTO::Manifest::Family_Manifest: The typed Common family manifest.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Manifest`; the parent module owns the shared
 //!   contract.
 
 /// The manifest schema version.

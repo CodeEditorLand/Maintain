@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Project::Channel: one channel and its two sides
+//! # DeriveSkyChannel::SkyChannel::Project::Channel: one channel and its two sides
 //!
 //! ## Contract
 //!

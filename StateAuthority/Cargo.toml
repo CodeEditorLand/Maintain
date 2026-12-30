@@ -34,3 +34,6 @@ Store = { workspace = true }
 bbtree = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
+
+[dev-dependencies]
+TestSupport = { workspace = true }

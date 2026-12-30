@@ -128,14 +128,34 @@ fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
 	let mut Found:Vec<String> = Vec::new();
 
 	for (Relative, IDs) in Consumers {
-		let Source = std::fs::read_to_string(LandRoot.join(Relative)).map_err(
-			|Why| format!("identifier-vocabulary consumer {Relative}: {Why}"),
-		)?;
+		let At = LandRoot.join(Relative);
+
+		let Handle = std::fs::File::open(&At).map_err(|Why| {
+			format!("identifier-vocabulary consumer {Relative}: {Why}")
+		})?;
+
+		let mut Matched:Vec<String> = Vec::new();
+
+		for Line in std::io::BufReader::new(Handle).lines() {
+			let Line = Line.map_err(|Why| {
+				format!("identifier-vocabulary consumer {Relative}: {Why}")
+			})?;
+
+			for ID in IDs {
+				let Literal = format!("\"{ID}\"");
+
+				if Line.contains(Literal.as_str())
+					&& !Matched.contains(&Literal)
+				{
+					Matched.push(Literal);
+				}
+			}
+		}
 
 		for ID in IDs {
 			let Literal = format!("\"{ID}\"");
 
-			if Source.contains(Literal.as_str()) {
+			if Matched.contains(&Literal) {
 				Found.push(format!("{Relative}: {Literal}"));
 			}
 		}
@@ -150,6 +170,8 @@ fn Banned(LandRoot:&Path, Categories:&Facts::Categories) -> Result<(), String> {
 		))
 	}
 }
+
+use std::io::BufRead;
 
 use std::path::Path;
 

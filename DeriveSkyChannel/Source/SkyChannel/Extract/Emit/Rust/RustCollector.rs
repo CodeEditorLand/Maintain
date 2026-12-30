@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Rust::RustCollector: The one selection pass over a parsed Rust module.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector: The one selection pass over a parsed Rust module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust`; the parent module
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust`; the parent module
 //!   owns the shared contract.
 
 /// The one selection pass over a parsed Rust module.

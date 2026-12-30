@@ -32,12 +32,12 @@
 //!   (mechanism: `Command::envs`/`.env`, `map_err`, `match Status.success()`).
 //! - `MUST` publish `--HotReload`, `--Watch` and `--LiveReloadPort` into the
 //!   child environment as `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`
-//!   (mechanism: `Run::Values::Environment::Switch::Apply::Fn`).
+//!   (mechanism: `RunSwitch::Apply::Fn`).
 //! - `MUST` start Maintain's own polling watcher over the existing
 //!   configuration inputs when `HotReload` or `Watch` is enabled, refreshing
 //!   `Target/Run/reload.signal` on a change and restarting the development
 //!   child on the debounced change generation (mechanism:
-//!   `Launch::Watcher::Attach::Fn` and `Runtime::Command::Supervise::Fn`).
+//!   `RunWatcher::Attach` and `Runtime::Command::Supervise::Fn`).
 //! - `MUST` keep the plain wait when neither switch is enabled: no watcher is
 //!   attached and no supervisor is started (mechanism: the `Reload` `Option` in
 //!   `Fn` and the `None` arm of `Launch::Execute::Fn`).
@@ -48,13 +48,13 @@
 //!   exit. A detected configuration change restarts it under the bounded
 //!   supervision policy while `HotReload` or `Watch` is enabled.
 //! - Does not validate the environment itself;
-//!   `Run::Values::Environment::Merge::Validate` owns the messages and any
+//!   `RunMerge::Validate` owns the messages and any
 //!   message stops the run.
 //! - Does not merge the environment itself;
-//!   `Run::Values::Environment::Merge::Resolve` owns the four layers.
+//!   `RunResolve` owns the four layers.
 //!
 //! Implementation detail: `Setup::Header::Fn`, `Setup::Determine::Fn`,
-//! `Setup::Tauri_Dev::Fn`, `Launch::Watcher::Attach::Fn` and
+//! `Setup::Tauri_Dev::Fn`, `RunWatcher::Attach` and
 //! `Launch::Execute::Fn` are the private steps `Fn` performs.
 
 pub mod Launch;
@@ -84,7 +84,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	// The standalone entry parses the same switches as the configuration CLI;
 	// write them into the child environment instead of only printing them.
-	crate::Run::Values::Environment::Switch::Apply::Fn(
+	::RunSwitch::Apply::Fn(
 		&mut EnvironmentVariables,
 		Argument.HotReload,
 		Argument.Watch,
@@ -261,7 +261,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	// exactly as before.
 	let Reload = match Config.HotReload || Config.Watch {
 		true => Some(
-			crate::Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach(
+	::RunWatcher::Attach(
 				&LandRoot,
 			)?,
 		),
@@ -281,16 +281,16 @@ use std::process::Stdio;
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
-use crate::Run::{
-	Entry::Error::{Enum, Result::Type},
-	Lifecycle::Log::{
-		Line::{Complete, Start},
-		Status::{HotReload, Watch},
-	},
-	Setup::{
-		Argument::Struct as Argument,
-		Config::Struct as RunConfig,
-		Profile::Model::Entry::Struct as Profile,
-	},
-	Values::Environment::Merge::{Resolve, Validate},
-};
+use ::RunError::{Enum, Result::Type};
+
+use ::RunMerge::Validate;
+
+use ::RunResolve as Resolve;
+
+use ::RunProfileModel::Entry::Struct as Profile;
+
+use ::RunLog::{Line::{Complete, Start}, Status::{HotReload, Watch}};
+
+use ::RunConfig::Struct as RunConfig;
+
+use ::RunArgument::Struct as Argument;

@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract: the dispatcher and its domains, read structurally
+//! # DeriveTrack::Track::Extract: the dispatcher and its domains, read structurally
 //!
 //! ## Contract
 //!

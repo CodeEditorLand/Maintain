@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Model::Service: One service identity.
+//! # DeriveEditor::Editor::Project::Model::Service: One service identity.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Model`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Project::Model`; the parent module owns the
 //!   shared contract.
 
 /// One service identity.

@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Protocol: the ext-host protocol index for reverse targets
+//! # DeriveReverse::Reverse::Protocol: the ext-host protocol index for reverse targets
 //!
 //! ## Contract
 //!

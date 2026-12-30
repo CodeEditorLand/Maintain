@@ -7,9 +7,10 @@
 //!   icon theme; one extension with a literal icon theme; one extension with no
 //!   themes) plus the matching label tables.
 //! - Tests cover the MIME projection and its policy flags, label resolution and
-//!   ordering, deterministic Rust/TypeScript rendering, and domain
-//!   memory/persistent caching, certificate equality/verification and
-//!   `Check`/`Emit` write-if-changed behavior under an OS temp directory only.
+//!   ordering, deterministic Rust/TypeScript rendering (including the compact
+//!   Rust and TypeScript string-pool/tuple round-trips), and domain memory/persistent
+//!   caching, certificate equality/verification and `Check`/`Emit`
+//!   write-if-changed behavior under an OS temp directory only.
 //!
 //! ## Limits
 //!
@@ -22,12 +23,15 @@ use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::{Cache, Domain as _, FileStore, Machine};
 
 use super::{
-	Compute,
 	Derive::{Domain, Input},
-	Facts::{self, ContributionFact, InputFacts},
 	Gate,
-	Model::Output_Schema,
 	Render,
+};
+
+use ::AssetTables::{
+	Compute,
+	Facts::{self, ContributionFact, InputFacts},
+	Model::Output_Schema,
 };
 
 fn Fact_Text() -> String {
@@ -151,7 +155,7 @@ fn Fixture() -> InputFacts {
 	let Gallery = Facts::Gallery_Keys
 		.iter()
 		.map(|Key| {
-			super::Model::GalleryRow {
+			::AssetTables::Model::GalleryRow {
 				Key:(*Key).to_string(),
 				Value:String::from("https://example.invalid/gallery"),
 				Consumer:String::from(
@@ -176,8 +180,8 @@ fn Fixture() -> InputFacts {
 	}
 }
 
-fn Asset(Path:&str, Kind:&str, Consumers:&[&str]) -> super::Model::AssetRow {
-	super::Model::AssetRow {
+fn Asset(Path:&str, Kind:&str, Consumers:&[&str]) -> ::AssetTables::Model::AssetRow {
+	::AssetTables::Model::AssetRow {
 		Path:Path.to_string(),
 
 		Kind:Kind.to_string(),
@@ -192,8 +196,267 @@ fn Asset(Path:&str, Kind:&str, Consumers:&[&str]) -> super::Model::AssetRow {
 	}
 }
 
-fn Output() -> super::Model::Output {
+fn Output() -> ::AssetTables::Model::Output {
 	Compute::Fn(&Fixture()).expect("fixture compute")
+}
+
+/// Decode the compact TypeScript theme tables back into typed rows.
+fn Decode_TypeScript_Themes(Text:&str) -> Vec<::AssetTables::Model::ThemeRow> {
+	let Between = |Start:&str, End:&str| -> String {
+		let From = Text.find(Start).expect("compact table start") + Start.len();
+
+		let Rest = &Text[From..];
+
+		let To = Rest.find(End).expect("compact table end");
+
+		Rest[..To].to_string()
+	};
+
+	let Strings:Vec<String> = Between(
+		"const ThemeStrings: readonly string[] = [",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		serde_json::from_str::<String>(Line.trim_end_matches(','))
+			.expect("pool string")
+	})
+	.collect();
+
+	Between(
+		"const ThemeRowValues: readonly ThemeRowValues[] = [",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		let Inner = Line
+			.strip_prefix('[')
+			.and_then(|Each| Each.strip_suffix("],"))
+			.expect("theme row tuple");
+
+		let Indices:Vec<usize> = Inner
+			.split(',')
+			.map(|Each| Each.trim().parse::<usize>().expect("theme row index"))
+			.collect();
+
+		assert_eq!(Indices.len(), 10, "ten theme row columns");
+
+		let Field = |Slot:usize| Strings[Indices[Slot]].clone();
+
+		::AssetTables::Model::ThemeRow {
+			ExtensionID:Field(0),
+			Publisher:Field(1),
+			Name:Field(2),
+			Directory:Field(3),
+			Kind:Field(4),
+			ID:Field(5),
+			Label:Field(6),
+			RawLabel:Field(7),
+			Path:Field(8),
+			UITheme:Field(9),
+		}
+	})
+	.collect()
+}
+
+/// Decode the compact Rust asset tables back into typed rows.
+fn Decode_Rust_Tables(
+	Text:&str,
+) -> (
+	Vec<::AssetTables::Model::MIMERow>,
+	Vec<::AssetTables::Model::IconRow>,
+	Vec<::AssetTables::Model::AssetRow>,
+	Vec<::AssetTables::Model::GalleryRow>,
+) {
+	let Between = |Start:&str, End:&str| -> String {
+		let From = Text.find(Start).expect("compact Rust table start") + Start.len();
+
+		let Rest = &Text[From..];
+
+		let To = Rest.find(End).expect("compact Rust table end");
+
+		Rest[..To].to_string()
+	};
+
+	let Unquote = |Line:&str| -> String {
+		let Inner = Line
+			.trim()
+			.trim_end_matches(',')
+			.strip_prefix('"')
+			.and_then(|Each| Each.strip_suffix('"'))
+			.expect("rust string literal");
+
+		let mut Out = String::new();
+
+		let mut Escaped = false;
+
+		for Character in Inner.chars() {
+			if Escaped {
+				Out.push(match Character {
+					'n' => '\n',
+					't' => '\t',
+					'r' => '\r',
+					'0' => '\0',
+					Other => Other,
+				});
+
+				Escaped = false;
+			} else if Character == '\\' {
+				Escaped = true;
+			} else {
+				Out.push(Character);
+			}
+		}
+
+		Out
+	};
+
+	let Strings:Vec<String> = Between("const STRINGS:&[&str] = &[", "];")
+		.lines()
+		.map(str::trim)
+		.filter(|Line| !Line.is_empty())
+		.map(|Line| Unquote(Line))
+		.collect();
+
+	let Tuple_Fields = |Line:&str| -> Vec<String> {
+		let Inner = Line
+			.trim()
+			.strip_prefix('(')
+			.and_then(|Each| Each.strip_suffix("),"))
+			.expect("tuple row");
+
+		Inner.split(',').map(|Each| Each.trim().to_string()).collect()
+	};
+
+	let MIME:Vec<::AssetTables::Model::MIMERow> = Between(
+		"const MIME_COLUMNS:&[(u16, u16, u16, bool, bool)] = &[",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		let Fields = Tuple_Fields(Line);
+
+		assert_eq!(Fields.len(), 5, "five MIME columns");
+
+		::AssetTables::Model::MIMERow {
+			Extension:Strings[Fields[0].parse::<usize>().expect("extension index")].clone(),
+			MediaType:Strings[Fields[1].parse::<usize>().expect("media type index")].clone(),
+			Bare:Strings[Fields[2].parse::<usize>().expect("bare index")].clone(),
+			Cacheable:Fields[3] == "true",
+			AssetRequest:Fields[4] == "true",
+		}
+	})
+	.collect();
+
+	let Icons:Vec<::AssetTables::Model::IconRow> = Between(
+		"const ICON_COLUMNS:&[(u16, u16, u16, u16, u16, u16, u16, u16, u16)] = &[",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		let Fields = Tuple_Fields(Line);
+
+		assert_eq!(Fields.len(), 9, "nine icon columns");
+
+		let Field = |Slot:usize| {
+			Strings[Fields[Slot].parse::<usize>().expect("icon index")].clone()
+		};
+
+		::AssetTables::Model::IconRow {
+			Key:Field(0),
+			Label:Field(1),
+			Source:Field(2),
+			Accent:Field(3),
+			MarkFill:Field(4),
+			MarkOpacity:Field(5),
+			CodeIcon:Field(6),
+			TitlebarDark:Field(7),
+			TitlebarLight:Field(8),
+		}
+	})
+	.collect();
+
+	let Consumer_Sets:Vec<Vec<String>> = Between(
+		"const ASSET_CONSUMER_SETS:&[&[&str]] = &[",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		let mut Out = Vec::new();
+
+		let mut Rest = Line;
+
+		while let Some(At) = Rest.find("STRINGS[") {
+			let Tail = &Rest[At + "STRINGS[".len()..];
+
+			let End = Tail.find(']').expect("consumer index end");
+
+			Out.push(
+				Strings[Tail[..End].parse::<usize>().expect("consumer index")]
+					.clone(),
+			);
+
+			Rest = &Tail[End + 1..];
+		}
+
+		Out
+	})
+	.collect();
+
+	let Assets:Vec<::AssetTables::Model::AssetRow> = Between(
+		"const ASSET_COLUMNS:&[(u16, u16, u64, u16, bool, u16)] = &[",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		let Fields = Tuple_Fields(Line);
+
+		assert_eq!(Fields.len(), 6, "six asset columns");
+
+		::AssetTables::Model::AssetRow {
+			Path:Strings[Fields[0].parse::<usize>().expect("asset path index")].clone(),
+			Kind:Strings[Fields[1].parse::<usize>().expect("asset kind index")].clone(),
+			Bytes:Fields[2].parse::<u64>().expect("asset bytes"),
+			SHA256:Strings[Fields[3].parse::<usize>().expect("asset digest index")].clone(),
+			Present:Fields[4] == "true",
+			Consumers:Consumer_Sets[Fields[5].parse::<usize>().expect("consumer set index")].clone(),
+		}
+	})
+	.collect();
+
+	let Gallery:Vec<::AssetTables::Model::GalleryRow> = Between(
+		"const GALLERY_COLUMNS:&[(u16, u16, u16)] = &[",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		let Fields = Tuple_Fields(Line);
+
+		assert_eq!(Fields.len(), 3, "three gallery columns");
+
+		::AssetTables::Model::GalleryRow {
+			Key:Strings[Fields[0].parse::<usize>().expect("gallery key index")].clone(),
+			Value:Strings[Fields[1].parse::<usize>().expect("gallery value index")].clone(),
+			Consumer:Strings[Fields[2].parse::<usize>().expect("gallery consumer index")].clone(),
+		}
+	})
+	.collect();
+
+	(MIME, Icons, Assets, Gallery)
 }
 
 #[test]
@@ -317,13 +580,41 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 		Computed.Digest
 	)));
 
-	assert!(Rust_First.contains(
-		"MIMERow { Extension:\"js\", MediaType:\"application/javascript; charset=utf-8\", Bare:\"application/javascript\", Cacheable:true, AssetRequest:true },"
-	));
+	assert!(Rust_First.contains("const STRINGS:&[&str] = &["));
 
 	assert!(Rust_First.contains(
-		"MIMERow { Extension:\"ico\", MediaType:\"image/x-icon\", Bare:\"image/x-icon\", Cacheable:true, AssetRequest:false },"
+		"const MIME_COLUMNS:&[(u16, u16, u16, bool, bool)] = &["
 	));
+
+	assert!(Rust_First.contains(&format!(
+		"const fn Build_MIME_Rows() -> [MIMERow; {}]",
+		Computed.MIME.len()
+	)));
+
+	assert!(Rust_First.contains(
+		"pub const MIME_ROWS:&[MIMERow] = &Build_MIME_Rows();"
+	));
+
+	assert!(!Rust_First.contains("MIMERow { Extension:\"js\""));
+
+	assert!(!Rust_First.contains("MIMERow { Extension:\"ico\""));
+
+	assert_eq!(
+		Rust_First
+			.matches("\t\"application/javascript; charset=utf-8\",\n")
+			.count(),
+		1
+	);
+
+	let (MIME, Icons, Assets, Gallery) = Decode_Rust_Tables(&Rust_First);
+
+	assert_eq!(MIME, Computed.MIME);
+
+	assert_eq!(Icons, Computed.Icons);
+
+	assert_eq!(Assets, Computed.Assets);
+
+	assert_eq!(Gallery, Computed.Gallery);
 
 	let TypeScript_First = Render::TypeScript(&Computed);
 
@@ -336,9 +627,25 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 
 	assert!(TypeScript_First.contains("export const THEME_COUNT: number = 4;"));
 
-	assert!(TypeScript_First.contains("Label: \"Acme Dark (Localized)\","));
+	assert!(TypeScript_First.contains(
+		"const ThemeStrings: readonly string[] = ["
+	));
 
-	assert!(TypeScript_First.contains("Label: \"acme-product\","));
+	assert!(TypeScript_First.contains("type ThemeRowValues = readonly ["));
+
+	assert!(TypeScript_First.contains(
+		"export const THEME_ROWS: readonly ThemeRow[] = ThemeRowValues.map("
+	));
+
+	assert!(!TypeScript_First.contains("ExtensionID: \""));
+
+	assert!(TypeScript_First.contains("\t\"Acme Dark (Localized)\","));
+
+	assert!(TypeScript_First.contains("\t\"acme-product\","));
+
+	assert_eq!(TypeScript_First.matches("\t\"acme\",\n").count(), 1);
+
+	assert_eq!(Decode_TypeScript_Themes(&TypeScript_First), Computed.Themes);
 
 	let Invariants = Render::Invariants(&Computed);
 
@@ -390,21 +697,49 @@ fn Projects_Icon_Variants_And_Asset_Graph() {
 
 	let Rust_Text = Render::Rust(&Computed);
 
-	assert!(Rust_Text.contains("pub const ICON_ROWS:&[IconRow] = &["));
-
 	assert!(Rust_Text.contains(
-		"IconRow { Key:\"reactor\", Label:\"Reactor\", Source:\"Element/Mountain/app-icon-reactor.svg\", Accent:\"#06B6D4\""
+		"const ICON_COLUMNS:&[(u16, u16, u16, u16, u16, u16, u16, u16, u16)] = &["
 	));
 
-	assert!(Rust_Text.contains("pub const ASSET_ROWS:&[AssetRow] = &["));
-
 	assert!(Rust_Text.contains(
-		"AssetRow { Path:\"Element/Mountain/app-icon.svg\", Kind:\"icon-source\""
+		"const ASSET_CONSUMER_SETS:&[&[&str]] = &["
 	));
 
-	assert!(Rust_Text.contains("pub const GALLERY_ROWS:&[GalleryRow] = &["));
+	assert!(Rust_Text.contains(
+		"const ASSET_COLUMNS:&[(u16, u16, u64, u16, bool, u16)] = &["
+	));
 
-	assert!(Rust_Text.contains("GalleryRow { Key:\"serviceUrl\""));
+	assert!(Rust_Text.contains(
+		"const GALLERY_COLUMNS:&[(u16, u16, u16)] = &["
+	));
+
+	assert!(Rust_Text.contains(
+		"pub const ICON_ROWS:&[IconRow] = &Build_Icon_Rows();"
+	));
+
+	assert!(Rust_Text.contains(
+		"pub const ASSET_ROWS:&[AssetRow] = &Build_Asset_Rows();"
+	));
+
+	assert!(Rust_Text.contains(
+		"pub const GALLERY_ROWS:&[GalleryRow] = &Build_Gallery_Rows();"
+	));
+
+	assert!(!Rust_Text.contains("IconRow { Key:\"reactor\""));
+
+	assert!(!Rust_Text.contains(
+		"AssetRow { Path:\"Element/Mountain/app-icon.svg\""
+	));
+
+	assert!(!Rust_Text.contains("GalleryRow { Key:\"serviceUrl\""));
+
+	let (_, Icons, Assets, Gallery) = Decode_Rust_Tables(&Rust_Text);
+
+	assert_eq!(Icons, Computed.Icons);
+
+	assert_eq!(Assets, Computed.Assets);
+
+	assert_eq!(Gallery, Computed.Gallery);
 }
 
 #[test]

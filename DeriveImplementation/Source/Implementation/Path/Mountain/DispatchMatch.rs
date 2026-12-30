@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Mountain::DispatchMatch: The authored Wind IPC dispatch table.
+//! # DeriveImplementation::Implementation::Path::Mountain::DispatchMatch: The authored Wind IPC dispatch table.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Mountain`; the parent module
+//! - One leaf of `DeriveImplementation::Implementation::Path::Mountain`; the parent module
 //!   owns the shared contract.
 
 /// The authored Wind IPC dispatch table.

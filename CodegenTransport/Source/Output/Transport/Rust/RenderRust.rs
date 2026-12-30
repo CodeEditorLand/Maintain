@@ -5,9 +5,9 @@
 //! - `Fn(Model:&Project::Model) -> String`: render the Rust manifest module
 //!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` from the
 //!   derived `Project::Model` as `quote!` tokens printed through
-//!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`, the private
-//!   `ENTRY_STRINGS`/`CHANNEL_STRINGS` pools, the packed `ENTRY_COLUMNS` and
-//!   `CHANNEL_COLUMNS` const tables over
+//!   `Hosted::Code::Pretty`: `ENTRY_COUNT`, `CHANNEL_COUNT`, one shared private
+//!   `STRINGS` pool, the packed `ENTRY_COLUMNS` and `CHANNEL_COLUMNS` const
+//!   tables over
 //!   `Common::Transport::Manifest::Entry::Compact::Columns`, the thin
 //!   `Entries()` and `Channels()` wrappers that delegate to the Common compact
 //!   builder, and `Catalog()`.
@@ -38,15 +38,11 @@
 
 /// Render the generated Rust manifest module.
 pub fn Fn(Model:&Project::Model::Struct) -> String {
-	let EntryTable = super::Entry::Fn(&Model.Entries);
+	let mut Table = super::Table::Struct::New();
 
-	let ChannelTable = super::Channel::Fn(&Model.Channels);
+	super::Entry::Fn(&Model.Entries, &mut Table);
 
-	let EntryStrings = EntryTable.Strings();
-
-	let ChannelStrings = ChannelTable.Strings();
-
-	let EntryColumns:Vec<TokenStream> = EntryTable
+	let EntryColumns:Vec<TokenStream> = Table
 		.Columns()
 		.iter()
 		.map(|(Name, Values)| {
@@ -56,7 +52,11 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 		})
 		.collect();
 
-	let ChannelColumns:Vec<TokenStream> = ChannelTable
+	Table.Clear_Columns();
+
+	super::Channel::Fn(&Model.Channels, &mut Table);
+
+	let ChannelColumns:Vec<TokenStream> = Table
 		.Columns()
 		.iter()
 		.map(|(Name, Values)| {
@@ -65,6 +65,8 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 			quote! { #Name: #Values }
 		})
 		.collect();
+
+	let Strings = Table.Strings();
 
 	let EntryCount = Model.Entries.len();
 
@@ -78,16 +80,13 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 			/// The number of generated manifest channels.
 			pub const CHANNEL_COUNT: usize = #ChannelCount;
 
-			/// The shared entry string pool; index 0 is the empty string.
-			const ENTRY_STRINGS: &[&str] = &[#(#EntryStrings),*];
-
-			/// The shared channel string pool; index 0 is the empty string.
-			const CHANNEL_STRINGS: &[&str] = &[#(#ChannelStrings),*];
+			/// The shared string pool for the entry and channel tables; index 0 is the empty string.
+			const STRINGS: &[&str] = &[#(#Strings),*];
 
 			/// Every generated manifest entry, packed as columns in declaration
 			/// order.
 			pub const ENTRY_COLUMNS: EntryColumns = EntryColumns {
-				Strings: ENTRY_STRINGS,
+				Strings: STRINGS,
 
 				#(#EntryColumns),*
 			};
@@ -95,7 +94,7 @@ pub fn Fn(Model:&Project::Model::Struct) -> String {
 			/// Every generated manifest channel, packed as columns in declaration
 			/// order.
 			pub const CHANNEL_COLUMNS: ChannelColumns = ChannelColumns {
-				Strings: CHANNEL_STRINGS,
+				Strings: STRINGS,
 
 				#(#ChannelColumns),*
 			};

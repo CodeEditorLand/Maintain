@@ -54,6 +54,13 @@
 //!   `MainThreadLegacyPayloadAliases` table for legacy payload-only aliases),
 //!   so the field names, parameter-shape and payload tables are never emitted
 //!   twice.
+//! - The positional arrays share one deduplicated string pool
+//!   (`MainThreadProtocolStringPool`: strings used more than once become
+//!   numeric indices) plus compact payload and guard pools; the
+//!   `DecodeMainThreadProtocolString`, `DecodeMainThreadPayload`,
+//!   `DecodeMainThreadGuard` and row decoders reconstruct fresh row objects,
+//!   payload mappings, guards, provider owners and refresh routes with the
+//!   same values, order and types.
 //! - The emitted module also carries `MainThreadShapeRows` (one row for every
 //!   upstream `MainThread*` shape, including the three method-less shapes) and
 //!   `MainThreadProtocolDigest` (SHA-256 over the canonical MainContext method
@@ -100,7 +107,7 @@ mod Constants {
 	pub const Producer:&str = "Maintain Codegen MainThreadProtocol";
 
 	pub const Renderer:&str =
-		"Codegen::Generator::MainThreadProtocol::Render/1";
+		"Codegen::Generator::MainThreadProtocol::Render/2";
 
 	pub const Provenance:&str = "Maintain.Codegen.MainThreadProtocol";
 
@@ -1886,6 +1893,8 @@ fn Render(Derived:&Derived) -> String {
 		JSON(&Derived.Provenance)
 	);
 
+	let Pool = Build_Pool(Derived);
+
 	// Row bodies are independent per method row; render them concurrently on
 	// the shared Maintain pool and join in table order so the module bytes are
 	// identical to a sequential pass.
@@ -1896,7 +1905,7 @@ fn Render(Derived:&Derived) -> String {
 
 		Ok::<String, ::Generator::Runtime::Error::Enum>(format!(
 			"\t{},",
-			Method_Row_Positional(Row)
+			Method_Row_Positional(&Pool, Row)
 		))
 	})
 	.unwrap_or_else(|_| {
@@ -1905,7 +1914,7 @@ fn Render(Derived:&Derived) -> String {
 			.map(|Entry| {
 				let (_, Row) = *Entry;
 
-				format!("\t{},", Method_Row_Positional(Row))
+				format!("\t{},", Method_Row_Positional(&Pool, Row))
 			})
 			.collect()
 	})
@@ -1913,135 +1922,94 @@ fn Render(Derived:&Derived) -> String {
 
 	let RowsLine = [
 		"type MainThreadMethodRowValues = readonly [",
-
-		"\tShape: string,",
-
-		"\tMethod: string,",
-
-		"\tWire: string,",
-
-		"\tOwner: MainThreadOwner,",
-
-		"\tReason: string,",
-
-		"\tParameters: readonly (readonly [Name: string, Type: string, Optional: boolean, Rest: boolean])[],",
-
-		"\tTypeNames: readonly string[],",
-
-		"\tReturnType: string,",
-
+		"\tShape: MainThreadPooledString,",
+		"\tMethod: MainThreadPooledString,",
+		"\tWire: MainThreadPooledString,",
+		"\tOwner: MainThreadPooledString,",
+		"\tReason: MainThreadPooledString,",
+		"\tParameters: readonly (readonly [Name: MainThreadPooledString, Type: MainThreadPooledString, Optional: boolean, Rest: boolean])[],",
+		"\tTypeNames: readonly MainThreadPooledString[],",
+		"\tReturnType: MainThreadPooledString,",
 		"\tReturnVoid: boolean,",
-
 		"\tEvent: boolean,",
-
 		"\tRegister: boolean,",
-
-		"\tPayload: MainThreadPayloadMapping,",
-
+		"\tPayload: number,",
 		"\tRawRelay: boolean,",
-
 		"\tMountainForward: boolean,",
-
-		"\tStockReply: MainThreadStockReply,",
-
-		"\tMountainReply: MainThreadMountainReply,",
-
+		"\tStockReply: MainThreadPooledString,",
+		"\tMountainReply: MainThreadPooledString,",
 		"\tRequiresReplyRouting: boolean,",
-
-		"\tEventForwarding: MainThreadEventForwarding,",
-
-		"\tRefresh: MainThreadRefreshRoute | null,",
-
-		"\tSideEffect: MainThreadSideEffect,",
-
-		"\tProviderIDOwner: MainThreadProviderIDOwner | null,",
-
-		"\tObjectKey: string,",
-
-		"\tGuard: MainThreadGuard | null,",
-
-		"\tOrigin: MainThreadOrigin,",
-
+		"\tEventForwarding: MainThreadPooledString,",
+		"\tRefresh: readonly [Feature: MainThreadPooledString, SkyChannel: MainThreadPooledString, MountainEffect: MainThreadPooledString] | null,",
+		"\tSideEffect: MainThreadPooledString,",
+		"\tProviderIDOwner: readonly [Key: MainThreadPooledString, MintedBy: MainThreadPooledString, Namespace: MainThreadPooledString] | null,",
+		"\tObjectKey: MainThreadPooledString,",
+		"\tGuard: number | null,",
+		"\tOrigin: MainThreadPooledString,",
 		"];",
-
 		"",
-
 		"const MainThreadMethodRowValues: readonly MainThreadMethodRowValues[] = [",
-
 		RowsBody.as_str(),
-
 		"];",
-
 		"",
-
 		"const DecodeMainThreadMethodRow = (Values: MainThreadMethodRowValues): [string, MainThreadMethodRow] => {",
-
-		"\tconst [Shape, Method, Wire, Owner, Reason, Parameters, TypeNames, ReturnType, ReturnVoid, Event, Register, Payload, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, Refresh, SideEffect, ProviderIDOwner, ObjectKey, Guard, Origin] = Values;",
-
+		"\tconst [ShapeRef, MethodRef, WireRef, OwnerRef, ReasonRef, Parameters, TypeNames, ReturnTypeRef, ReturnVoid, Event, Register, PayloadIndex, RawRelay, MountainForward, StockReplyRef, MountainReplyRef, RequiresReplyRouting, EventForwardingRef, Refresh, SideEffectRef, ProviderIDOwner, ObjectKeyRef, Guard, OriginRef] = Values;",
 		"",
-
+		"\tconst Shape = DecodeMainThreadProtocolString(ShapeRef);",
+		"",
+		"\tconst Method = DecodeMainThreadProtocolString(MethodRef);",
+		"",
+		"\tconst Wire = DecodeMainThreadProtocolString(WireRef);",
+		"",
+		"\tconst Owner = DecodeMainThreadProtocolString(OwnerRef) as MainThreadOwner;",
+		"",
+		"\tconst Reason = DecodeMainThreadProtocolString(ReasonRef);",
+		"",
+		"\tconst ReturnType = DecodeMainThreadProtocolString(ReturnTypeRef);",
+		"",
+		"\tconst StockReply = DecodeMainThreadProtocolString(StockReplyRef) as MainThreadStockReply;",
+		"",
+		"\tconst MountainReply = DecodeMainThreadProtocolString(MountainReplyRef) as MainThreadMountainReply;",
+		"",
+		"\tconst EventForwarding = DecodeMainThreadProtocolString(EventForwardingRef) as MainThreadEventForwarding;",
+		"",
+		"\tconst SideEffect = DecodeMainThreadProtocolString(SideEffectRef) as MainThreadSideEffect;",
+		"",
+		"\tconst ObjectKey = DecodeMainThreadProtocolString(ObjectKeyRef);",
+		"",
+		"\tconst Origin = DecodeMainThreadProtocolString(OriginRef) as MainThreadOrigin;",
+		"",
 		"\treturn [",
-
 		"\t\t`${Shape}/${Method}`,",
-
 		"\t\t{",
-
 		"\t\t\tShape,",
-
 		"\t\t\tMethod,",
-
 		"\t\t\tWire,",
-
 		"\t\t\tOwner,",
-
 		"\t\t\tReason,",
-
-		"\t\t\tParameters: Parameters.map(([Name, Type, Optional, Rest]) => ({ Name, Type, Optional, Rest })),",
-
-		"\t\t\tTypeNames,",
-
+		"\t\t\tParameters: Parameters.map(([Name, Type, Optional, Rest]) => ({ Name: DecodeMainThreadProtocolString(Name), Type: DecodeMainThreadProtocolString(Type), Optional, Rest })),",
+		"\t\t\tTypeNames: TypeNames.map((Each) => DecodeMainThreadProtocolString(Each)),",
 		"\t\t\tReturnType,",
-
 		"\t\t\tReturnVoid,",
-
 		"\t\t\tEvent,",
-
 		"\t\t\tRegister,",
-
-		"\t\t\tPayload,",
-
+		"\t\t\tPayload: DecodeMainThreadPayload(PayloadIndex),",
 		"\t\t\tRawRelay,",
-
 		"\t\t\tMountainForward,",
-
 		"\t\t\tStockReply,",
-
 		"\t\t\tMountainReply,",
-
 		"\t\t\tRequiresReplyRouting,",
-
 		"\t\t\tEventForwarding,",
-
-		"\t\t\tRefresh,",
-
+		"\t\t\tRefresh: DecodeMainThreadRefreshRoute(Refresh),",
 		"\t\t\tSideEffect,",
-
-		"\t\t\tProviderIDOwner,",
-
+		"\t\t\tProviderIDOwner: DecodeMainThreadProviderIDOwner(ProviderIDOwner),",
 		"\t\t\tObjectKey,",
-
-		"\t\t\tGuard,",
-
+		"\t\t\tGuard: DecodeMainThreadGuard(Guard),",
 		"\t\t\tOrigin,",
-
 		"\t\t},",
-
 		"\t];",
-
 		"};",
-
 		"",
-
 		"export const MainThreadMethodRows: Readonly<Record<string, MainThreadMethodRow>> = Object.fromEntries(MainThreadMethodRowValues.map(DecodeMainThreadMethodRow));",
 	]
 	.join("\n");
@@ -2055,7 +2023,7 @@ fn Render(Derived:&Derived) -> String {
 
 			Ok::<String, ::Generator::Runtime::Error::Enum>(format!(
 				"\t{},",
-				Raw_Contract_Positional(Key, Value)
+				Raw_Contract_Positional(&Pool, Key, Value)
 			))
 		})
 		.unwrap_or_else(|_| {
@@ -2064,7 +2032,7 @@ fn Render(Derived:&Derived) -> String {
 				.map(|Entry| {
 					let (Key, Value) = *Entry;
 
-					format!("\t{},", Raw_Contract_Positional(Key, Value))
+					format!("\t{},", Raw_Contract_Positional(&Pool, Key, Value))
 				})
 				.collect()
 		})
@@ -2072,59 +2040,49 @@ fn Render(Derived:&Derived) -> String {
 
 	let RawContractsLine = [
 		"type MainThreadRawMethodContractValues = readonly [",
-
-		"\tKey: string,",
-
-		"\tOwner: MainThreadOwner,",
-
-		"\tShapes: readonly string[],",
-
+		"\tKey: MainThreadPooledString,",
+		"\tOwner: MainThreadPooledString,",
+		"\tShapes: readonly MainThreadPooledString[],",
 		"\tAmbiguous: boolean,",
-
 		"\tRawRelay: boolean,",
-
 		"\tMountainForward: boolean,",
-
-		"\tStockReply: MainThreadStockReply,",
-
-		"\tMountainReply: MainThreadMountainReply,",
-
+		"\tStockReply: MainThreadPooledString,",
+		"\tMountainReply: MainThreadPooledString,",
 		"\tRequiresReplyRouting: boolean,",
-
-		"\tEventForwarding: MainThreadEventForwarding,",
-
-		"\tSideEffect: MainThreadSideEffect,",
-
-		"\tGuard: MainThreadGuard | null,",
-
-		"\tOrigin: MainThreadOrigin,",
-
-		"\tReason: string,",
-
+		"\tEventForwarding: MainThreadPooledString,",
+		"\tSideEffect: MainThreadPooledString,",
+		"\tGuard: number | null,",
+		"\tOrigin: MainThreadPooledString,",
+		"\tReason: MainThreadPooledString,",
 		"];",
-
 		"",
-
 		"const MainThreadRawMethodContractValues: readonly MainThreadRawMethodContractValues[] = [",
-
 		ContractsBody.as_str(),
-
 		"];",
-
 		"",
-
 		"const DecodeMainThreadRawMethodContract = (Values: MainThreadRawMethodContractValues): [string, MainThreadRawMethodContract] => {",
-
-		"\tconst [Key, Owner, Shapes, Ambiguous, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, SideEffect, Guard, Origin, Reason] = Values;",
-
+		"\tconst [KeyRef, OwnerRef, Shapes, Ambiguous, RawRelay, MountainForward, StockReplyRef, MountainReplyRef, RequiresReplyRouting, EventForwardingRef, SideEffectRef, Guard, OriginRef, ReasonRef] = Values;",
 		"",
-
-		"\treturn [Key, { Owner, Shapes, Ambiguous, RawRelay, MountainForward, StockReply, MountainReply, RequiresReplyRouting, EventForwarding, SideEffect, Guard, Origin, Reason }];",
-
+		"\treturn [",
+		"\t\tDecodeMainThreadProtocolString(KeyRef),",
+		"\t\t{",
+		"\t\t\tOwner: DecodeMainThreadProtocolString(OwnerRef) as MainThreadOwner,",
+		"\t\t\tShapes: Shapes.map((Each) => DecodeMainThreadProtocolString(Each)),",
+		"\t\t\tAmbiguous,",
+		"\t\t\tRawRelay,",
+		"\t\t\tMountainForward,",
+		"\t\t\tStockReply: DecodeMainThreadProtocolString(StockReplyRef) as MainThreadStockReply,",
+		"\t\t\tMountainReply: DecodeMainThreadProtocolString(MountainReplyRef) as MainThreadMountainReply,",
+		"\t\t\tRequiresReplyRouting,",
+		"\t\t\tEventForwarding: DecodeMainThreadProtocolString(EventForwardingRef) as MainThreadEventForwarding,",
+		"\t\t\tSideEffect: DecodeMainThreadProtocolString(SideEffectRef) as MainThreadSideEffect,",
+		"\t\t\tGuard: DecodeMainThreadGuard(Guard),",
+		"\t\t\tOrigin: DecodeMainThreadProtocolString(OriginRef) as MainThreadOrigin,",
+		"\t\t\tReason: DecodeMainThreadProtocolString(ReasonRef),",
+		"\t\t},",
+		"\t];",
 		"};",
-
 		"",
-
 		"export const MainThreadRawMethodContracts: Readonly<Record<string, MainThreadRawMethodContract>> = Object.fromEntries(MainThreadRawMethodContractValues.map(DecodeMainThreadRawMethodContract));",
 	]
 	.join("\n");
@@ -2277,6 +2235,8 @@ fn Render(Derived:&Derived) -> String {
 	]
 	.join("\n");
 
+	let PoolLine = Pool_Line(&Pool);
+
 	let Header = [
 		"// Run: Maintain Codegen MainThreadProtocol",
 		"// Check: Maintain Codegen MainThreadProtocol --Check",
@@ -2409,6 +2369,8 @@ fn Render(Derived:&Derived) -> String {
 		"}",
 		"",
 		ProvenanceLine.as_str(),
+		"",
+		PoolLine.as_str(),
 		"",
 		RowsLine.as_str(),
 		"",
@@ -2900,12 +2862,14 @@ fn InferStockCustomers(
 	let mut ByShape:BBTreeMap<String, Vec<StockCustomer>> = BBTreeMap::new();
 
 	for Path in Files {
-		let Text = std::fs::read_to_string(&Path).map_err(|Why| {
+		let Text = Hosted::Scan::File::Text(&Path).map_err(|Why| {
 			format!(
 				"main-thread protocol: stock customer {} not readable: {Why}",
 				Path.display()
 			)
 		})?;
+
+		let Text = Text.as_ref();
 
 		let File = Path
 			.file_name()
@@ -3032,74 +2996,449 @@ fn Row_Field(Row:&Value, Name:&str) -> String {
 	JSON_Row(Row.get(Name).unwrap_or(&Value::Null))
 }
 
-fn Parameters_Positional(Value:&Value) -> String {
+struct Pool {
+	Strings:Vec<String>,
+
+	String_Index:BBTreeMap<String, usize>,
+
+	Payloads:Vec<Value>,
+
+	Payload_Index:BBTreeMap<String, usize>,
+
+	Guards:Vec<Value>,
+
+	Guard_Index:BBTreeMap<String, usize>,
+}
+
+fn Add_String_Count(Counts:&mut BBTreeMap<String, usize>, Text:&str) {
+	*Counts.entry(Text.to_string()).or_insert(0) += 1;
+}
+
+fn Count_Row_Strings(
+	Counts:&mut BBTreeMap<String, usize>,
+
+	Row:&Value,
+
+	Names:&[&str],
+) {
+	for Name in Names {
+		if let Some(Text) = Row.get(*Name).and_then(Value::as_str) {
+			Add_String_Count(Counts, Text);
+		}
+	}
+}
+
+fn Count_Array_Strings(
+	Counts:&mut BBTreeMap<String, usize>,
+
+	Row:&Value,
+
+	Name:&str,
+) {
+	if let Some(Items) = Row.get(Name).and_then(Value::as_array) {
+		for Item in Items {
+			if let Some(Text) = Item.as_str() {
+				Add_String_Count(Counts, Text);
+			}
+		}
+	}
+}
+
+fn Count_Parameter_Strings(
+	Counts:&mut BBTreeMap<String, usize>,
+
+	Row:&Value,
+) {
+	if let Some(Parameters) = Row.get("Parameters").and_then(Value::as_array) {
+		for Parameter in Parameters {
+			Count_Row_Strings(Counts, Parameter, &["Name", "Type"]);
+		}
+	}
+}
+
+fn Count_Object_Strings(
+	Counts:&mut BBTreeMap<String, usize>,
+
+	Row:&Value,
+
+	Field:&str,
+
+	Names:&[&str],
+) {
+	if let Some(Value) = Row.get(Field).filter(|Each| Each.is_object()) {
+		Count_Row_Strings(Counts, Value, Names);
+	}
+}
+
+fn Build_Pool(Derived:&Derived) -> Pool {
+	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
+
+	let mut Payloads:BBTreeMap<String, Value> = BBTreeMap::new();
+
+	let mut Guards:BBTreeMap<String, Value> = BBTreeMap::new();
+
+	for (_, Row) in &Derived.Rows {
+		Count_Row_Strings(
+			&mut Counts,
+
+			Row,
+
+			&[
+				"Shape",
+				"Method",
+				"Wire",
+				"Owner",
+				"Reason",
+				"ReturnType",
+				"StockReply",
+				"MountainReply",
+				"EventForwarding",
+				"SideEffect",
+				"ObjectKey",
+				"Origin",
+			],
+		);
+
+		Count_Array_Strings(&mut Counts, Row, "TypeNames");
+
+		Count_Parameter_Strings(&mut Counts, Row);
+
+		Count_Object_Strings(
+			&mut Counts,
+
+			Row,
+
+			"ProviderIDOwner",
+
+			&["Key", "MintedBy", "Namespace"],
+		);
+
+		Count_Object_Strings(
+			&mut Counts,
+
+			Row,
+
+			"Refresh",
+
+			&["Feature", "SkyChannel", "MountainEffect"],
+		);
+
+		if let Some(Payload) = Row.get("Payload") {
+			Payloads.insert(JSON_Row(Payload), Payload.clone());
+		}
+
+		if let Some(Guard) = Row.get("Guard").filter(|Each| Each.is_object()) {
+			Guards.insert(JSON_Row(Guard), Guard.clone());
+		}
+	}
+
+	for (Key, Row) in &Derived.Raw_Method_Table {
+		Add_String_Count(&mut Counts, Key);
+
+		Count_Row_Strings(
+			&mut Counts,
+
+			Row,
+
+			&[
+				"Owner",
+				"StockReply",
+				"MountainReply",
+				"EventForwarding",
+				"SideEffect",
+				"Origin",
+				"Reason",
+			],
+		);
+
+		Count_Array_Strings(&mut Counts, Row, "Shapes");
+
+		if let Some(Guard) = Row.get("Guard").filter(|Each| Each.is_object()) {
+			Guards.insert(JSON_Row(Guard), Guard.clone());
+		}
+	}
+
+	let Strings:Vec<String> = Counts
+		.into_iter()
+		.filter(|(_, Count)| *Count >= 2)
+		.map(|(Text, _)| Text)
+		.collect();
+
+	let String_Index:BBTreeMap<String, usize> = Strings
+		.iter()
+		.enumerate()
+		.map(|(Index, Text)| (Text.clone(), Index))
+		.collect();
+
+	let Payloads:Vec<Value> = Payloads.into_values().collect();
+
+	let Payload_Index:BBTreeMap<String, usize> = Payloads
+		.iter()
+		.enumerate()
+		.map(|(Index, Payload)| (JSON_Row(Payload), Index))
+		.collect();
+
+	let Guards:Vec<Value> = Guards.into_values().collect();
+
+	let Guard_Index:BBTreeMap<String, usize> = Guards
+		.iter()
+		.enumerate()
+		.map(|(Index, Guard)| (JSON_Row(Guard), Index))
+		.collect();
+
+	Pool { Strings, String_Index, Payloads, Payload_Index, Guards, Guard_Index }
+}
+
+fn String_Ref(Pool:&Pool, Text:&str) -> String {
+	match Pool.String_Index.get(Text) {
+		Some(Index) => Index.to_string(),
+
+		None => JSON_Row(&Value::String(Text.to_string())),
+	}
+}
+
+fn Row_String_Ref(Pool:&Pool, Row:&Value, Name:&str) -> String {
+	match Row.get(Name) {
+		Some(Value::String(Text)) => String_Ref(Pool, Text),
+
+		Some(Other) => JSON_Row(Other),
+
+		None => JSON_Row(&Value::Null),
+	}
+}
+
+fn String_Array_Positional(Pool:&Pool, Row:&Value, Name:&str) -> String {
+	let mut Items:Vec<String> = Vec::new();
+
+	if let Some(Values) = Row.get(Name).and_then(Value::as_array) {
+		for Value in Values {
+			match Value.as_str() {
+				Some(Text) => Items.push(String_Ref(Pool, Text)),
+
+				None => Items.push(JSON_Row(Value)),
+			}
+		}
+	}
+
+	format!("[{}]", Items.join(","))
+}
+
+fn Parameters_Positional(Pool:&Pool, Value:&Value) -> String {
 	let mut Items:Vec<String> = Vec::new();
 
 	if let Some(Parameters) = Value.as_array() {
 		for Parameter in Parameters {
 			Items.push(format!(
-				"[{}, {}, {}, {}]",
-				Row_Field(Parameter, "Name"),
-				Row_Field(Parameter, "Type"),
+				"[{},{},{},{}]",
+				Row_String_Ref(Pool, Parameter, "Name"),
+				Row_String_Ref(Pool, Parameter, "Type"),
 				Row_Field(Parameter, "Optional"),
 				Row_Field(Parameter, "Rest"),
 			));
 		}
 	}
 
-	format!("[{}]", Items.join(", "))
+	format!("[{}]", Items.join(","))
 }
 
-fn Method_Row_Positional(Row:&Value) -> String {
+fn Payload_Positional(Pool:&Pool, Row:&Value) -> String {
+	let Key = Row.get("Payload").map(JSON_Row).unwrap_or_default();
+
+	Pool.Payload_Index
+		.get(&Key)
+		.map(|Index| Index.to_string())
+		.unwrap_or_else(|| String::from("null"))
+}
+
+fn Guard_Positional(Pool:&Pool, Row:&Value) -> String {
+	match Row.get("Guard") {
+		None => String::from("null"),
+
+		Some(Guard) => {
+			if Guard.is_null() {
+				String::from("null")
+			} else {
+				let Key = JSON_Row(Guard);
+
+				Pool.Guard_Index
+					.get(&Key)
+					.map(|Index| Index.to_string())
+					.unwrap_or_else(|| String::from("null"))
+			}
+		},
+	}
+}
+
+fn Provider_Positional(Pool:&Pool, Row:&Value) -> String {
+	match Row.get("ProviderIDOwner") {
+		None => String::from("null"),
+
+		Some(Provider) => {
+			if Provider.is_null() {
+				String::from("null")
+			} else if Provider.is_object() {
+				format!(
+					"[{},{},{}]",
+					Row_String_Ref(Pool, Provider, "Key"),
+					Row_String_Ref(Pool, Provider, "MintedBy"),
+					Row_String_Ref(Pool, Provider, "Namespace"),
+				)
+			} else {
+				JSON_Row(Provider)
+			}
+		},
+	}
+}
+
+fn Refresh_Positional(Pool:&Pool, Row:&Value) -> String {
+	match Row.get("Refresh") {
+		None => String::from("null"),
+
+		Some(Refresh) => {
+			if Refresh.is_null() {
+				String::from("null")
+			} else if Refresh.is_object() {
+				format!(
+					"[{},{},{}]",
+					Row_String_Ref(Pool, Refresh, "Feature"),
+					Row_String_Ref(Pool, Refresh, "SkyChannel"),
+					Row_String_Ref(Pool, Refresh, "MountainEffect"),
+				)
+			} else {
+				JSON_Row(Refresh)
+			}
+		},
+	}
+}
+
+fn Method_Row_Positional(Pool:&Pool, Row:&Value) -> String {
 	let Fields = [
-		Row_Field(Row, "Shape"),
-		Row_Field(Row, "Method"),
-		Row_Field(Row, "Wire"),
-		Row_Field(Row, "Owner"),
-		Row_Field(Row, "Reason"),
-		Parameters_Positional(Row.get("Parameters").unwrap_or(&Value::Null)),
-		Row_Field(Row, "TypeNames"),
-		Row_Field(Row, "ReturnType"),
+		Row_String_Ref(Pool, Row, "Shape"),
+		Row_String_Ref(Pool, Row, "Method"),
+		Row_String_Ref(Pool, Row, "Wire"),
+		Row_String_Ref(Pool, Row, "Owner"),
+		Row_String_Ref(Pool, Row, "Reason"),
+		Parameters_Positional(Pool, Row.get("Parameters").unwrap_or(&Value::Null)),
+		String_Array_Positional(Pool, Row, "TypeNames"),
+		Row_String_Ref(Pool, Row, "ReturnType"),
 		Row_Field(Row, "ReturnVoid"),
 		Row_Field(Row, "Event"),
 		Row_Field(Row, "Register"),
-		Row_Field(Row, "Payload"),
+		Payload_Positional(Pool, Row),
 		Row_Field(Row, "RawRelay"),
 		Row_Field(Row, "MountainForward"),
-		Row_Field(Row, "StockReply"),
-		Row_Field(Row, "MountainReply"),
+		Row_String_Ref(Pool, Row, "StockReply"),
+		Row_String_Ref(Pool, Row, "MountainReply"),
 		Row_Field(Row, "RequiresReplyRouting"),
-		Row_Field(Row, "EventForwarding"),
-		Row_Field(Row, "Refresh"),
-		Row_Field(Row, "SideEffect"),
-		Row_Field(Row, "ProviderIDOwner"),
-		Row_Field(Row, "ObjectKey"),
-		Row_Field(Row, "Guard"),
-		Row_Field(Row, "Origin"),
+		Row_String_Ref(Pool, Row, "EventForwarding"),
+		Refresh_Positional(Pool, Row),
+		Row_String_Ref(Pool, Row, "SideEffect"),
+		Provider_Positional(Pool, Row),
+		Row_String_Ref(Pool, Row, "ObjectKey"),
+		Guard_Positional(Pool, Row),
+		Row_String_Ref(Pool, Row, "Origin"),
 	];
 
-	format!("[{}]", Fields.join(", "))
+	format!("[{}]", Fields.join(","))
 }
 
-fn Raw_Contract_Positional(Key:&str, Row:&Value) -> String {
+fn Raw_Contract_Positional(Pool:&Pool, Key:&str, Row:&Value) -> String {
 	let Fields = [
-		JSON_Row(&Value::String(Key.to_string())),
-		Row_Field(Row, "Owner"),
-		Row_Field(Row, "Shapes"),
+		String_Ref(Pool, Key),
+		Row_String_Ref(Pool, Row, "Owner"),
+		String_Array_Positional(Pool, Row, "Shapes"),
 		Row_Field(Row, "Ambiguous"),
 		Row_Field(Row, "RawRelay"),
 		Row_Field(Row, "MountainForward"),
-		Row_Field(Row, "StockReply"),
-		Row_Field(Row, "MountainReply"),
+		Row_String_Ref(Pool, Row, "StockReply"),
+		Row_String_Ref(Pool, Row, "MountainReply"),
 		Row_Field(Row, "RequiresReplyRouting"),
-		Row_Field(Row, "EventForwarding"),
-		Row_Field(Row, "SideEffect"),
-		Row_Field(Row, "Guard"),
-		Row_Field(Row, "Origin"),
-		Row_Field(Row, "Reason"),
+		Row_String_Ref(Pool, Row, "EventForwarding"),
+		Row_String_Ref(Pool, Row, "SideEffect"),
+		Guard_Positional(Pool, Row),
+		Row_String_Ref(Pool, Row, "Origin"),
+		Row_String_Ref(Pool, Row, "Reason"),
 	];
 
-	format!("[{}]", Fields.join(", "))
+	format!("[{}]", Fields.join(","))
+}
+
+fn Pool_Line(Pool:&Pool) -> String {
+	let Strings = Pool
+		.Strings
+		.iter()
+		.map(|Text| format!("\t{},", JSON_Row(&Value::String(Text.clone()))))
+		.collect::<Vec<String>>()
+		.join("\n");
+
+	let Payloads = Pool
+		.Payloads
+		.iter()
+		.map(|Payload| format!("\t{},", JSON_Row(Payload)))
+		.collect::<Vec<String>>()
+		.join("\n");
+
+	let Guards = Pool
+		.Guards
+		.iter()
+		.map(|Guard| format!("\t{},", JSON_Row(Guard)))
+		.collect::<Vec<String>>()
+		.join("\n");
+
+	[
+		"type MainThreadPooledString = string | number;",
+		"",
+		"const MainThreadProtocolStringPool: readonly string[] = [",
+		Strings.as_str(),
+		"];",
+		"",
+		"const DecodeMainThreadProtocolString = (Value: MainThreadPooledString): string =>",
+		"\ttypeof Value === \"number\" ? MainThreadProtocolStringPool[Value]! : Value;",
+		"",
+		"const MainThreadProtocolPayloadPool: readonly MainThreadPayloadMapping[] = [",
+		Payloads.as_str(),
+		"];",
+		"",
+		"const DecodeMainThreadPayload = (Value: number): MainThreadPayloadMapping => {",
+		"\tconst Payload = MainThreadProtocolPayloadPool[Value]!;",
+		"",
+		"\tif (Payload.Kind === \"Object\") {",
+		"\t\treturn { ...Payload, Fields: { ...Payload.Fields } };",
+		"\t}",
+		"",
+		"\treturn { ...Payload } as MainThreadPayloadMapping;",
+		"};",
+		"",
+		"const MainThreadProtocolGuardPool: readonly MainThreadGuard[] = [",
+		Guards.as_str(),
+		"];",
+		"",
+		"const DecodeMainThreadGuard = (Value: number | null): MainThreadGuard | null =>",
+		"\tValue === null ? null : { Condition: MainThreadProtocolGuardPool[Value]!.Condition, YieldTo: MainThreadProtocolGuardPool[Value]!.YieldTo };",
+		"",
+		"const DecodeMainThreadProviderIDOwner = (",
+		"\tValue: readonly [Key: MainThreadPooledString, MintedBy: MainThreadPooledString, Namespace: MainThreadPooledString] | null,",
+		"): MainThreadProviderIDOwner | null =>",
+		"\tValue === null",
+		"\t\t? null",
+		"\t\t: {",
+		"\t\t\tKey: DecodeMainThreadProtocolString(Value[0]),",
+		"\t\t\tMintedBy: DecodeMainThreadProtocolString(Value[1]) as MainThreadProviderIDOwner[\"MintedBy\"],",
+		"\t\t\tNamespace: DecodeMainThreadProtocolString(Value[2]),",
+		"\t\t};",
+		"",
+		"const DecodeMainThreadRefreshRoute = (",
+		"\tValue: readonly [Feature: MainThreadPooledString, SkyChannel: MainThreadPooledString, MountainEffect: MainThreadPooledString] | null,",
+		"): MainThreadRefreshRoute | null =>",
+		"\tValue === null",
+		"\t\t? null",
+		"\t\t: {",
+		"\t\t\tFeature: DecodeMainThreadProtocolString(Value[0]),",
+		"\t\t\tMountainEffect: DecodeMainThreadProtocolString(Value[2]),",
+		"\t\t\tSkyChannel: DecodeMainThreadProtocolString(Value[1]),",
+		"\t\t};",
+	]
+	.join("\n")
 }
 
 fn JSON(Value:&Value) -> String {
@@ -3579,7 +3918,7 @@ mod Tests {
 
 		assert!(Own.contains(concat!(
 			"\"Codegen::Generator::MainThreadProtocol::",
-			"Render/1\""
+			"Render/2\""
 		)));
 
 		assert!(Own.contains(concat!(
@@ -3655,6 +3994,35 @@ mod Tests {
 		assert!(Own.contains(concat!(
 			"const DecodeMainThreadRawMethodContract = (Values: MainThreadRawMethodContractValues)"
 		)));
+	}
+
+	#[test]
+	fn Emitted_Module_Pools_Repeated_Strings_Payloads_And_Guards() {
+		let Own = include_str!("MainThreadProtocol.rs");
+
+		assert!(Own.contains("type MainThreadPooledString = string | number;"));
+
+		assert!(Own.contains("const MainThreadProtocolStringPool: readonly string[] = ["));
+
+		assert!(Own.contains("const MainThreadProtocolPayloadPool: readonly MainThreadPayloadMapping[] = ["));
+
+		assert!(Own.contains("const MainThreadProtocolGuardPool: readonly MainThreadGuard[] = ["));
+
+		assert!(Own.contains("const DecodeMainThreadProtocolString = (Value: MainThreadPooledString): string =>"));
+
+		assert!(Own.contains("const DecodeMainThreadPayload = (Value: number): MainThreadPayloadMapping =>"));
+
+		assert!(Own.contains("const DecodeMainThreadGuard = (Value: number | null): MainThreadGuard | null =>"));
+
+		assert!(Own.contains("\\tPayload: number,"));
+
+		assert!(Own.contains("\\tGuard: number | null,"));
+
+		assert!(Own.contains("\\tShape: MainThreadPooledString,"));
+
+		assert!(Own.contains("Payload: DecodeMainThreadPayload(PayloadIndex),"));
+
+		assert!(Own.contains("Guard: DecodeMainThreadGuard(Guard),"));
 	}
 
 	#[test]

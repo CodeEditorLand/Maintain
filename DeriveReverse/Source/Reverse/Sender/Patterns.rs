@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Patterns: The compiled patterns one sender scan reuses.
+//! # DeriveReverse::Reverse::Sender::Patterns: The compiled patterns one sender scan reuses.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the shared
 //!   contract.
 
 /// The compiled patterns one sender scan reuses.

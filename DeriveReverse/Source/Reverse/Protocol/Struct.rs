@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Protocol::Struct: one `ExtHost*` proxy shape and the methods its interface declares.
+//! # DeriveReverse::Reverse::Protocol::Struct: one `ExtHost*` proxy shape and the methods its interface declares.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Protocol`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Protocol`; the parent module owns the shared
 //!   contract.
 
 /// One `ExtHost*` proxy shape and the methods its interface declares.

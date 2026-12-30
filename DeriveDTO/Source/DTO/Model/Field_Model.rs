@@ -1,4 +1,4 @@
-//! # Derive::DTO::Model::Field_Model: One serialized struct field.
+//! # DeriveDTO::DTO::Model::Field_Model: One serialized struct field.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Model`; the parent module owns the shared
 //!   contract.
 
 /// One serialized struct field.

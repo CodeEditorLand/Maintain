@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Name::LastSegment: The last `:` or `.` segment of a normalised name.
+//! # DeriveTransport::Transport::Project::Name::LastSegment: The last `:` or `.` segment of a normalised name.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Project::Name`; the parent module owns the
+//! - One leaf of `DeriveTransport::Transport::Project::Name`; the parent module owns the
 //!   shared contract.
 
 /// The last `:` or `.` segment of a normalised name.

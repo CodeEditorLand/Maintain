@@ -2,15 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `Rust(&Output)`: renders the typed MIME rows into
+//! - `Rust(&Output)`: renders the typed MIME, icon, asset and gallery rows into
 //!   `Element/Mountain/Configuration/Generated/Asset/Tables.rs` with the
-//!   producer banner, schema tag, table digest, row counts and `'static`
-//!   `MIME_ROWS` (`Extension`, `MediaType`, `Bare`, `Cacheable`,
-//!   `AssetRequest`). Deterministic: no timestamps, stable row order, trailing
-//!   newline.
+//!   producer banner, schema tag, table digest, row counts, one shared
+//!   `STRINGS` pool, numeric column tuples and const builders for the
+//!   `'static` row tables (`MIME_ROWS`, `ICON_ROWS`, `ASSET_ROWS`,
+//!   `GALLERY_ROWS`) preserving their row types and order. Deterministic: no
+//!   timestamps, stable row order, trailing newline.
 //! - `TypeScript(&Output)`: renders the typed built-in theme rows into
 //!   `Element/Sky/Source/Generated/Asset/Themes.ts` (`THEME_SCHEMA`,
-//!   `THEME_DIGEST`, `THEME_COUNT`, `ThemeRow`, `THEME_ROWS`) so the Sky
+//!   `THEME_DIGEST`, `THEME_COUNT`, `ThemeRow`, `THEME_ROWS`) as one shared
+//!   string pool plus numeric row columns decoded by a `.map`, so the Sky
 //!   fallback never reads or parses a theme manifest at runtime.
 //! - `Certificate_Text`: renders the canonical `Land.Certificate/1` document
 //!   with the engine base key, input/output digests, computed invariants and
@@ -31,10 +33,11 @@
 
 use std::fmt::Write as _;
 
-use super::{
+use super::Derive::Domain;
+
+use ::AssetTables::{
 	Compute,
-	Derive::Domain,
-	Model::{Counts, MIMERow, Output, Output_Schema},
+	Model::{Counts, Output, Output_Schema},
 };
 
 /// Stable domain id of the asset-table derivation.
@@ -83,7 +86,28 @@ fn TypeScript_Str(Text:&str) -> String {
 	serde_json::to_string(Text).unwrap_or_else(|_| String::from("\"\""))
 }
 
-/// Render the generated Rust MIME table.
+/// Intern one string in the shared generated theme pool, returning its index.
+fn Intern(
+	Pool:&mut Vec<String>,
+
+	Index:&mut BBTreeMap<String, usize>,
+
+	Text:&str,
+) -> usize {
+	if let Some(At) = Index.get(Text) {
+		return *At;
+	}
+
+	let At = Pool.len();
+
+	Pool.push(Text.to_string());
+
+	Index.insert(Text.to_string(), At);
+
+	At
+}
+
+/// Render the generated Rust asset tables.
 pub fn Rust(Output:&Output) -> String {
 	let mut Counts_Text = String::new();
 
@@ -121,71 +145,123 @@ pub fn Rust(Output:&Output) -> String {
 
 	let _ = writeln!(Counts_Text, "\tGallery:{Gallery},");
 
-	let mut Rows = String::new();
+	let mut Pool:Vec<String> = Vec::new();
+
+	let mut Index:BBTreeMap<String, usize> = BBTreeMap::new();
+
+	let mut MIME_Columns = String::new();
 
 	for Row in &Output.MIME {
-		let MIMERow { Extension, MediaType, Bare, Cacheable, AssetRequest } =
-			Row;
+		let Extension = Intern(&mut Pool, &mut Index, &Row.Extension);
+
+		let MediaType = Intern(&mut Pool, &mut Index, &Row.MediaType);
+
+		let Bare = Intern(&mut Pool, &mut Index, &Row.Bare);
 
 		let _ = writeln!(
-			Rows,
-			"\tMIMERow {{ Extension:{}, MediaType:{}, Bare:{}, Cacheable:{Cacheable}, AssetRequest:{AssetRequest} }},",
-			Rust_Str(Extension),
-			Rust_Str(MediaType),
-			Rust_Str(Bare)
+			MIME_Columns,
+			"\t({Extension}, {MediaType}, {Bare}, {}, {}),",
+			Row.Cacheable,
+			Row.AssetRequest
 		);
 	}
 
-	let mut Icon_Rows = String::new();
+	let mut Icon_Columns = String::new();
 
 	for Row in &Output.Icons {
+		let Key = Intern(&mut Pool, &mut Index, &Row.Key);
+
+		let Label = Intern(&mut Pool, &mut Index, &Row.Label);
+
+		let Source = Intern(&mut Pool, &mut Index, &Row.Source);
+
+		let Accent = Intern(&mut Pool, &mut Index, &Row.Accent);
+
+		let MarkFill = Intern(&mut Pool, &mut Index, &Row.MarkFill);
+
+		let MarkOpacity = Intern(&mut Pool, &mut Index, &Row.MarkOpacity);
+
+		let CodeIcon = Intern(&mut Pool, &mut Index, &Row.CodeIcon);
+
+		let TitlebarDark = Intern(&mut Pool, &mut Index, &Row.TitlebarDark);
+
+		let TitlebarLight = Intern(&mut Pool, &mut Index, &Row.TitlebarLight);
+
 		let _ = writeln!(
-			Icon_Rows,
-			"\tIconRow {{ Key:{}, Label:{}, Source:{}, Accent:{}, MarkFill:{}, MarkOpacity:{}, CodeIcon:{}, TitlebarDark:{}, TitlebarLight:{} }},",
-			Rust_Str(&Row.Key),
-			Rust_Str(&Row.Label),
-			Rust_Str(&Row.Source),
-			Rust_Str(&Row.Accent),
-			Rust_Str(&Row.MarkFill),
-			Rust_Str(&Row.MarkOpacity),
-			Rust_Str(&Row.CodeIcon),
-			Rust_Str(&Row.TitlebarDark),
-			Rust_Str(&Row.TitlebarLight)
+			Icon_Columns,
+			"\t({Key}, {Label}, {Source}, {Accent}, {MarkFill}, {MarkOpacity}, {CodeIcon}, {TitlebarDark}, {TitlebarLight}),"
 		);
 	}
 
-	let mut Asset_Rows = String::new();
+	let mut Asset_Columns = String::new();
+
+	let mut Consumer_Sets:Vec<Vec<usize>> = Vec::new();
+
+	let mut Consumer_Index:BBTreeMap<Vec<usize>, usize> = BBTreeMap::new();
 
 	for Row in &Output.Assets {
-		let Consumers = Row
-			.Consumers
-			.iter()
-			.map(|Each| Rust_Str(Each))
-			.collect::<Vec<String>>()
-			.join(", ");
+		let Path = Intern(&mut Pool, &mut Index, &Row.Path);
+
+		let Kind = Intern(&mut Pool, &mut Index, &Row.Kind);
+
+		let SHA256 = Intern(&mut Pool, &mut Index, &Row.SHA256);
+
+		let mut Consumers:Vec<usize> = Vec::new();
+
+		for Consumer in &Row.Consumers {
+			Consumers.push(Intern(&mut Pool, &mut Index, Consumer));
+		}
+
+		let Set = match Consumer_Index.get(&Consumers).copied() {
+			Some(At) => At,
+
+			None => {
+				let At = Consumer_Sets.len();
+
+				Consumer_Sets.push(Consumers.clone());
+
+				Consumer_Index.insert(Consumers, At);
+
+				At
+			},
+		};
 
 		let _ = writeln!(
-			Asset_Rows,
-			"\tAssetRow {{ Path:{}, Kind:{}, Bytes:{}, SHA256:{}, Present:{}, Consumers:&[{}] }},",
-			Rust_Str(&Row.Path),
-			Rust_Str(&Row.Kind),
+			Asset_Columns,
+			"\t({Path}, {Kind}, {}, {SHA256}, {}, {Set}),",
 			Row.Bytes,
-			Rust_Str(&Row.SHA256),
-			Row.Present,
-			Consumers
+			Row.Present
 		);
 	}
 
-	let mut Gallery_Rows = String::new();
+	let mut Gallery_Columns = String::new();
 
 	for Row in &Output.Gallery {
+		let Key = Intern(&mut Pool, &mut Index, &Row.Key);
+
+		let Value = Intern(&mut Pool, &mut Index, &Row.Value);
+
+		let Consumer = Intern(&mut Pool, &mut Index, &Row.Consumer);
+
 		let _ = writeln!(
-			Gallery_Rows,
-			"\tGalleryRow {{ Key:{}, Value:{}, Consumer:{} }},",
-			Rust_Str(&Row.Key),
-			Rust_Str(&Row.Value),
-			Rust_Str(&Row.Consumer)
+			Gallery_Columns,
+			"\t({Key}, {Value}, {Consumer}),"
 		);
+	}
+
+	let mut Strings = String::new();
+
+	for Text in &Pool {
+		let _ = writeln!(Strings, "\t{},", Rust_Str(Text));
+	}
+
+	let mut Consumer_Sets_Text = String::new();
+
+	for Set in &Consumer_Sets {
+		let Indices:Vec<String> =
+			Set.iter().map(|At| format!("STRINGS[{At}]")).collect();
+
+		let _ = writeln!(Consumer_Sets_Text, "\t&[{}],", Indices.join(", "));
 	}
 
 	let Schema = Rust_Str(&Output.Schema);
@@ -195,6 +271,14 @@ pub fn Rust(Output:&Output) -> String {
 	let Header = Generator()
 		.Code_Preamble(None, &[String::from(Asset_Tables_Rust_Source)]);
 
+	let MIME_Count = Output.MIME.len().to_string();
+
+	let Icon_Count = Output.Icons.len().to_string();
+
+	let Asset_Count = Output.Assets.len().to_string();
+
+	let Gallery_Count = Output.Gallery.len().to_string();
+
 	::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
 		&[
@@ -202,56 +286,59 @@ pub fn Rust(Output:&Output) -> String {
 			("SCHEMA", Schema.as_str()),
 			("DIGEST", Digest.as_str()),
 			("COUNTS", Counts_Text.as_str()),
-			("ROWS", Rows.as_str()),
-			("ICONS", Icon_Rows.as_str()),
-			("ASSETS", Asset_Rows.as_str()),
-			("GALLERY", Gallery_Rows.as_str()),
+			("STRINGS", Strings.as_str()),
+			("MIME_COLUMNS", MIME_Columns.as_str()),
+			("ICON_COLUMNS", Icon_Columns.as_str()),
+			("ASSET_COLUMNS", Asset_Columns.as_str()),
+			("GALLERY_COLUMNS", Gallery_Columns.as_str()),
+			("ASSET_CONSUMER_SETS", Consumer_Sets_Text.as_str()),
+			("MIME_COUNT", MIME_Count.as_str()),
+			("ICON_COUNT", Icon_Count.as_str()),
+			("ASSET_COUNT", Asset_Count.as_str()),
+			("GALLERY_COUNT", Gallery_Count.as_str()),
 		],
 	)
 }
 
 /// Render the generated TypeScript theme table.
 pub fn TypeScript(Output:&Output) -> String {
+	let mut Pool:Vec<String> = Vec::new();
+
+	let mut Index:BBTreeMap<String, usize> = BBTreeMap::new();
+
 	let mut Rows = String::new();
 
 	for Row in &Output.Themes {
-		let _ = writeln!(Rows, "\t{{");
+		let ExtensionID = Intern(&mut Pool, &mut Index, &Row.ExtensionID);
+
+		let Publisher = Intern(&mut Pool, &mut Index, &Row.Publisher);
+
+		let Name = Intern(&mut Pool, &mut Index, &Row.Name);
+
+		let Directory = Intern(&mut Pool, &mut Index, &Row.Directory);
+
+		let Kind = Intern(&mut Pool, &mut Index, &Row.Kind);
+
+		let ID = Intern(&mut Pool, &mut Index, &Row.ID);
+
+		let Label = Intern(&mut Pool, &mut Index, &Row.Label);
+
+		let RawLabel = Intern(&mut Pool, &mut Index, &Row.RawLabel);
+
+		let Path = Intern(&mut Pool, &mut Index, &Row.Path);
+
+		let UITheme = Intern(&mut Pool, &mut Index, &Row.UITheme);
 
 		let _ = writeln!(
 			Rows,
-			"\t\tExtensionID: {},",
-			TypeScript_Str(&Row.ExtensionID)
+			"\t[{ExtensionID}, {Publisher}, {Name}, {Directory}, {Kind}, {ID}, {Label}, {RawLabel}, {Path}, {UITheme}],"
 		);
+	}
 
-		let _ = writeln!(
-			Rows,
-			"\t\tPublisher: {},",
-			TypeScript_Str(&Row.Publisher)
-		);
+	let mut Strings = String::new();
 
-		let _ = writeln!(Rows, "\t\tName: {},", TypeScript_Str(&Row.Name));
-
-		let _ = writeln!(
-			Rows,
-			"\t\tDirectory: {},",
-			TypeScript_Str(&Row.Directory)
-		);
-
-		let _ = writeln!(Rows, "\t\tKind: {},", TypeScript_Str(&Row.Kind));
-
-		let _ = writeln!(Rows, "\t\tID: {},", TypeScript_Str(&Row.ID));
-
-		let _ = writeln!(Rows, "\t\tLabel: {},", TypeScript_Str(&Row.Label));
-
-		let _ =
-			writeln!(Rows, "\t\tRawLabel: {},", TypeScript_Str(&Row.RawLabel));
-
-		let _ = writeln!(Rows, "\t\tPath: {},", TypeScript_Str(&Row.Path));
-
-		let _ =
-			writeln!(Rows, "\t\tUITheme: {},", TypeScript_Str(&Row.UITheme));
-
-		let _ = writeln!(Rows, "\t}},");
+	for Text in &Pool {
+		let _ = writeln!(Strings, "\t{},", TypeScript_Str(Text));
 	}
 
 	let Schema = TypeScript_Str(&Output.Schema);
@@ -270,6 +357,7 @@ pub fn TypeScript(Output:&Output) -> String {
 			("SCHEMA", Schema.as_str()),
 			("DIGEST", Digest.as_str()),
 			("COUNT", Count.as_str()),
+			("STRINGS", Strings.as_str()),
 			("ROWS", Rows.as_str()),
 		],
 	)
@@ -277,7 +365,6 @@ pub fn TypeScript(Output:&Output) -> String {
 
 /// Computed structural invariants of the typed tables.
 pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
-	use bbtree::unsync::{BBTreeMap, BBTreeSet};
 	use Hosted::Certificate::Invariant;
 
 	let Digest_Ok = Compute::Digest_Of(Output) == Output.Digest;
@@ -588,3 +675,5 @@ pub fn Artifacts(
 		),
 	]
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

@@ -93,7 +93,7 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 			);
 
 			if Invocation.Mode == Run_Mode::Check
-				&& !LibraryMaintain::Facts::Read_Only::Active()
+				&& !::Facts::Read_Only::Active()
 			{
 				return Err(String::from(
 					"check stage ran without the read-only facts guard",
@@ -160,7 +160,7 @@ async fn Coordinator_Runs_Ordered_Plan_With_Typed_Report_And_Snapshot() {
 
 	// The guard is thread-local to the blocking worker; the caller's thread is
 	// not left read-only.
-	assert!(!LibraryMaintain::Facts::Read_Only::Active());
+	assert!(!::Facts::Read_Only::Active());
 
 	let View = Handle.Snapshot();
 

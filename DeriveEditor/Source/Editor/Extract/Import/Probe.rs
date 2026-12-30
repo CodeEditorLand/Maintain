@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Probe: The declaration probe.
+//! # DeriveEditor::Editor::Extract::Import::Probe: The declaration probe.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module owns the
 //!   shared contract.
 
 /// The declaration probe.

@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Common::SkyChannels: The generated Sky channel mirror.
+//! # DeriveImplementation::Implementation::Path::Common::SkyChannels: The generated Sky channel mirror.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Common`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Common`; the parent module owns
 //!   the shared contract.
 
 /// The generated Sky channel mirror.

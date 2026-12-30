@@ -142,7 +142,7 @@ fn Collect_Generated(
 
 	let Shared = Hosted::Cache::Shared::Root(Root);
 
-	let Shared_Relative = super::super::Collect::Relative_Path(Root, &Shared);
+	let Shared_Relative = Hosted::Path::Relative_Or::Fn(Root, &Shared);
 
 	let Store = Common::Profile::Layout::Build::StoreFile::Const;
 
@@ -385,7 +385,7 @@ fn Collect_Databases(
 			continue;
 		}
 
-		let Relative = super::super::Collect::Relative_Path(&Shared, &Path);
+		let Relative = Hosted::Path::Relative_Or::Fn(&Shared, &Path);
 
 		let ID = format!("SharedCache/{Relative}");
 

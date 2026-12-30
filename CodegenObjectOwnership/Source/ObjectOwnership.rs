@@ -94,15 +94,31 @@ pub fn Verify_Runtime_Registries(
 ) -> Type<()> {
 	for Row in Rows {
 		for Registry in Row.Runtime_Registries {
-			if !std::fs::read_to_string(&LandRoot.join(Registry.Path))
-				.map_err(|Error| {
+			let At = LandRoot.join(Registry.Path);
+
+			let Handle = std::fs::File::open(&At).map_err(|Error| {
+				Enum::Manifest(format!(
+					"object-ownership runtime registry {}: {Error}",
+					Registry.Path
+				))
+			})?;
+
+			let mut Found = false;
+
+			for Line in std::io::BufReader::new(Handle).lines() {
+				let Line = Line.map_err(|Error| {
 					Enum::Manifest(format!(
 						"object-ownership runtime registry {}: {Error}",
 						Registry.Path
 					))
-				})?
-				.contains(Registry.Symbol)
-			{
+				})?;
+
+				if Line.contains(Registry.Symbol) {
+					Found = true;
+				}
+			}
+
+			if !Found {
 				return Err(Enum::Manifest(format!(
 					"object-ownership runtime registry {} does not contain symbol `{}`",
 					Registry.Path, Registry.Symbol
@@ -113,6 +129,8 @@ pub fn Verify_Runtime_Registries(
 
 	Ok(())
 }
+
+use std::io::BufRead;
 
 use std::path::Path;
 

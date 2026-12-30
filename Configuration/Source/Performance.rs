@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Catalog`: the one typed benchmark table for cold/warm build, incremental
+//! - `PerformanceCore::Catalog`: the one typed benchmark table for cold/warm build, incremental
 //!   change-to-package, startup, extension activation, IPC round-trip, peak
 //!   memory and generated/bundle size; every row carries a relative basis-point
 //!   tolerance, a minimum sample count and the existing trace source it reads.
@@ -12,9 +12,13 @@
 //!   OTLP trace payloads captured from the existing Mountain/Cocoon
 //!   `otel_span!`/`otel_event!` emission (`/v1/traces`) and the typed
 //!   `Ownership::Size::Model::Report` owned by the size-budget task.
-//! - `Evaluate`: compares baseline and measured samples through
+//! - `PerformanceCore::Evaluate`: compares baseline and measured samples through
 //!   `Hosted::Stage::Budget::Policy` and reports meaningful regressions only
 //!   (relative ratios, never host-specific absolute ceilings).
+//! - `PerformanceCore::Contract`, `PerformanceCore::Model` and
+//!   `PerformanceCore::Store`: the report schema/slot vocabulary, typed
+//!   dimensions/sources and the stage-cache store shared by `Command`, `Gate`
+//!   and `Metrics`.
 //! - `Gate`: validates the catalog and evaluates the recorded
 //!   `performance/report` stage-cache entry against `performance/baseline` when
 //!   present; missing recorded traces are not regressions, malformed reports
@@ -48,20 +52,10 @@
 //! - Ratios compare same-benchmark baseline and measured samples; a missing
 //!   baseline or too few samples is `Incomparable`, never a regression.
 
-pub mod Catalog;
-
 pub mod Command;
-
-pub mod Contract;
-
-pub mod Evaluate;
 
 pub mod Gate;
 
 pub mod Metrics;
-
-pub mod Model;
-
-pub mod Store;
 
 pub mod Trace;

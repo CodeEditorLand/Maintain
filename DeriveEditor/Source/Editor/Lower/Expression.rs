@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Expression: the expression lowering
+//! # DeriveEditor::Editor::Lower::Expression: the expression lowering
 //!
 //! ## Contract
 //!

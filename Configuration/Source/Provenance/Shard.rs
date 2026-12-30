@@ -48,7 +48,12 @@
 //!   the roots, per-shard verification results, the shared
 //!   `Maintain.Provenance.Shard`/`Maintain.Validate.Certificate` ledger rows and
 //!   the process-local `Performance::Metrics::Certificate` collector row for
-//!   Gate/Validate reports and metrics.
+//!   Gate/Validate reports and metrics; an absent store projects empty roots
+//!   and an unreadable store adds an additive `error` key with empty
+//!   `root_all`/`shards` without dropping the ledger/collector rows (`Verify_JSON`
+//!   also keeps empty `root_all`/`shards` beside its `error`). `Active_Names()`/`Removed(Name, Active)` expose
+//!   the closed `Store::Shard::All` manifest for the shared per-shard outcome
+//!   GC (empty manifest never marks a row removed).
 //! - `MUST NOT` write repository artifacts: the only writes are passing
 //!   outcomes in the shared `Hosted::Stage::Cache` verification ledger through
 //!   `Validate::Incremental`; failed outcomes are never recorded.
@@ -180,19 +185,26 @@ pub fn Snapshot(
 	Ok((Roots, Root_All))
 }
 
-/// Report projection of the current per-shard Merkle roots.
+/// Report projection of the current per-shard Merkle roots; an unreadable
+/// store adds an additive `error` key with empty roots.
 pub fn Roots_JSON(Root:&Path) -> serde_json::Value {
-	let (Roots, Root_All) = Snapshot(Root).unwrap_or_default();
+	match Snapshot(Root) {
+		Ok((Roots, Root_All)) => serde_json::json!({
+			"root_all": Root_All,
+			"shards": Roots
+				.iter()
+				.map(|(Shard, Root)| {
+					serde_json::json!({ "root": Root, "shard": Shard })
+				})
+				.collect::<Vec<_>>(),
+		}),
 
-	serde_json::json!({
-		"root_all": Root_All,
-		"shards": Roots
-			.iter()
-			.map(|(Shard, Root)| {
-				serde_json::json!({ "root": Root, "shard": Shard })
-			})
-			.collect::<Vec<_>>(),
-	})
+		Err(Why) => serde_json::json!({
+			"error": Why,
+			"root_all": "",
+			"shards": [],
+		}),
+	}
 }
 
 /// Report projection of one per-shard verification run; verifies and records
@@ -220,16 +232,25 @@ pub fn Verify_JSON(Root:&Path, Cached:bool) -> serde_json::Value {
 			})
 		},
 
-		Err(Why) => serde_json::json!({ "error": Why }),
+		Err(Why) => serde_json::json!({
+			"error": Why,
+			"root_all": "",
+			"shards": [],
+		}),
 	}
 }
 
 /// One Gate/Validate report projection of shard provenance observability: the
 /// current per-shard Merkle roots, the shared `Maintain.Provenance.Shard` and
 /// `Maintain.Validate.Certificate` ledger rows, and the process-local
-/// certificate outcome cache collector row.
+/// certificate outcome cache collector row. An unreadable store adds an
+/// additive `error` key while still projecting the ledger and collector rows.
 pub fn Report_JSON(Root:&Path) -> serde_json::Value {
-	let (Roots, Root_All) = Snapshot(Root).unwrap_or_default();
+	let (Roots, Root_All, Error) = match Snapshot(Root) {
+		Ok((Roots, Root_All)) => (Roots, Root_All, None),
+
+		Err(Why) => (Vec::new(), String::new(), Some(Why)),
+	};
 
 	let Outcomes = crate::Validate::Incremental::Outcomes(Root);
 
@@ -245,7 +266,7 @@ pub fn Report_JSON(Root:&Path) -> serde_json::Value {
 		.map(|Each| Each.To_JSON())
 		.collect();
 
-	serde_json::json!({
+	let mut Value = serde_json::json!({
 		"certificate_cache": crate::Performance::Metrics::Certificate::Snapshot(),
 		"certificate_outcomes": Certificate_Outcomes,
 		"root_all": Root_All,
@@ -256,7 +277,31 @@ pub fn Report_JSON(Root:&Path) -> serde_json::Value {
 				serde_json::json!({ "root": Root, "shard": Shard })
 			})
 			.collect::<Vec<_>>(),
-	})
+	});
+
+	if let Some(Why) = Error {
+		Value["error"] = serde_json::json!(Why);
+	}
+
+	Value
+}
+
+/// Canonical active shard names (`Store::Shard::All` order) for the shared
+/// per-shard outcome GC; reuses the closed shard taxonomy, never a second list.
+pub fn Active_Names() -> Vec<String> {
+	Store::Shard::All::Fn()
+		.into_iter()
+		.map(|Each| Each.Name().to_string())
+		.collect()
+}
+
+/// Whether `Name` is a non-empty shard outcome slot absent from `Active`; an
+/// empty active manifest is treated as unknown and never reports a row
+/// removed.
+pub fn Removed(Name:&str, Active:&[String]) -> bool {
+	!Name.is_empty()
+		&& !Active.is_empty()
+		&& !Active.iter().any(|Each| Each == Name)
 }
 
 /// Knowledge shards one certificate digest row path references.
@@ -643,6 +688,28 @@ pub fn Verify(
 	}
 
 	Ok(Out)
+}
+
+#[cfg(test)]
+mod Test {
+	use super::{Active_Names, Removed};
+
+	#[test]
+	fn Active_Names_And_Removed_Follow_Closed_Shard_Taxonomy() {
+		let Active = Active_Names();
+
+		assert_eq!(Active, crate::Validate::Shard::Names());
+
+		assert_eq!(Active.len(), 13);
+
+		assert!(!Removed("Contract", &Active));
+
+		assert!(Removed("Retired", &Active));
+
+		assert!(!Removed("Retired", &[]));
+
+		assert!(!Removed("", &Active));
+	}
 }
 
 use std::path::{Path, PathBuf};

@@ -26,13 +26,14 @@
 pub fn Fn(Path:&Path) -> Result<Fact::Struct, Fault::Enum> {
 	M!(Guard(Path.is_file(), Fault::Enum::Missing(Path.display().to_string())));
 
-	let Text = std::fs::read_to_string(Path).map_err(|Each| {
+	let Handle = std::fs::File::open(Path).map_err(|Each| {
 		Fault::Enum::Read(format!("{}: {Each}", Path.display()))
 	})?;
 
-	let Fact:Fact::Struct = serde_json::from_str(&Text).map_err(|Each| {
-		Fault::Enum::Read(format!("{}: {Each}", Path.display()))
-	})?;
+	let Fact:Fact::Struct =
+		serde_json::from_reader(std::io::BufReader::new(Handle)).map_err(|Each| {
+			Fault::Enum::Read(format!("{}: {Each}", Path.display()))
+		})?;
 
 	if Fact.Schema != Schema::Const {
 		return Err(Fault::Enum::Schema(Fact.Schema));

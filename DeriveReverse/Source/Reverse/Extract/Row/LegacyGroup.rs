@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Extract::Row::LegacyGroup: one `LegacyAliasGroups` entry.
+//! # DeriveReverse::Reverse::Extract::Row::LegacyGroup: one `LegacyAliasGroups` entry.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Extract::Row`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Extract::Row`; the parent module owns the
 //!   shared contract.
 
 /// One `LegacyAliasGroups` entry.

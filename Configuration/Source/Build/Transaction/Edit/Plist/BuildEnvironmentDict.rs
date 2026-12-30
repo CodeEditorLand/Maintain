@@ -20,8 +20,9 @@ use plist::{Dictionary, Value, XmlWriteOptions};
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
+use ::BuildError::Enum;
+
 use crate::Build::{
-	Contract::Error::Enum,
 	Transaction::Edit::Plist::WritePlist::Fn as WritePlist,
 };
 use self::Fn as BuildEnvironmentDict;

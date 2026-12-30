@@ -1,0 +1,32 @@
+# ConfigurationCore - The pure configuration schema leaf crate: Binary, CLI, Environment, Feature, Output, Parse and Template sections of land-config.json.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "ConfigurationCore 🧩 - The pure configuration schema leaf crate: Binary, CLI, Environment, Feature, Output, Parse and Template sections of land-config.json."
+edition.workspace = true
+license.workspace = true
+name = "ConfigurationCore"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "ConfigurationCore"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Lexeme = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+clap = { workspace = true }
+serde = { workspace = true }

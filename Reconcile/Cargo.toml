@@ -24,6 +24,8 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
+Plan = { workspace = true }
+Receipt = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }

@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Contract::Exports: The ARRT export names a handler module answers with.
+//! # DeriveHandler::Handler::Extract::Contract::Exports: The ARRT export names a handler module answers with.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Contract`; the parent module owns
+//! - One leaf of `DeriveHandler::Handler::Extract::Contract`; the parent module owns
 //!   the shared contract.
 
 /// The ARRT export names a handler module answers with.

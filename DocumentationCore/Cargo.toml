@@ -1,0 +1,31 @@
+# DocumentationCore - The pure documentation primitives leaf crate: target tree, scope, policy, header, active version and verb.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DocumentationCore 📚 - The pure documentation primitives leaf crate: target tree, scope, policy, header, active version and verb."
+edition.workspace = true
+license.workspace = true
+name = "DocumentationCore"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DocumentationCore"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Generator = { workspace = true }
+Hosted = { workspace = true }
+
+# --- External crates ---
+clap = { workspace = true }

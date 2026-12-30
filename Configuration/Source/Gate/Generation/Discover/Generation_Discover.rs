@@ -65,7 +65,7 @@ pub fn Fn(
 		"Element/Mountain/Composition/Configuration/Source/Pipeline/Run.rs",
 	);
 
-	let Text = std::fs::read_to_string(&Pipeline).map_err(|Each| {
+	let Text = Hosted::Scan::File::Text(&Pipeline).map_err(|Each| {
 		format!("build mountain pipeline {}: {Each}", Pipeline.display())
 	})?;
 

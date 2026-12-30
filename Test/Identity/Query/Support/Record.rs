@@ -13,7 +13,7 @@ pub(crate) fn Fn() -> Identity::Struct {
 		.0
 }
 
-use salsa::Setter;
+use ::Query::Setter;
 use ::Query::{Build, Input};
 use LibraryMaintain::Identity::{Capture, Fingerprint};
 use Store::Inventory::Query::Database;

@@ -1,4 +1,4 @@
-//! # Derive::DTO::Wire::Name::Wire_Field: Apply a serde field rename rule.
+//! # DeriveDTO::DTO::Wire::Name::Wire_Field: Apply a serde field rename rule.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Wire::Name`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Wire::Name`; the parent module owns the shared
 //!   contract.
 
 /// Apply a serde field rename rule.

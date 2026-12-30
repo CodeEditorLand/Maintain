@@ -1,4 +1,4 @@
-//! # Derive::DTO::Derive::Surface::Mountain_Item: Parse one mapped Mountain serde item.
+//! # DeriveDTO::DTO::Derive::Surface::Mountain_Item: Parse one mapped Mountain serde item.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Derive::Surface`; the parent module owns the shared
 //!   contract.
 
 /// Parse one mapped Mountain serde item.
@@ -24,7 +24,7 @@ pub fn Fn(
 ) -> Result<Mountain_Item, String> {
 	let At = LandRoot.join(Path);
 
-	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
+	let Text = M!((Hosted::Scan::File::Text(&At)) |> Context(At.display()))?;
 
 	let Parsed = M!((syn::parse_file(&Text)) |> Context(At.display()))?;
 

@@ -11,7 +11,7 @@
 //! ## Limits
 //!
 //! - Does not read the process environment; merging it is the caller's step.
-//! - Does not include feature flags; `Configuration::Feature::Fn` turns those
+//! - Does not include feature flags; `ConfigurationCore::Feature::Flags::Fn` turns those
 //!   into variables.
 //! - Does not expand shell syntax or resolve a template reference.
 //! - Does not check that `Name` exists; an unknown name yields the template

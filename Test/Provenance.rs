@@ -44,13 +44,72 @@
 //!   Verify equivalence holds. The same test asserts the process-local
 //!   `Performance::Metrics::Certificate` collector (hit/miss/recheck/recorded),
 //!   `Performance::Metrics::Build` `Verification` shard roots/certificate outcome
-//!   rows/JSONL lines, and `Provenance::Shard::Report_JSON` /
-//!   `Validate::Certificate::Outcomes_JSON`.
+//!   rows/JSONL lines (including 13 `kind=shard-root` sub-row lines and one
+//!   `kind=certificate-row` line for Cert.json), and
+//!   `Provenance::Shard::Report_JSON` / `Validate::Certificate::Outcomes_JSON`.
 //! - `ShardProvenanceGateCheckAndVerificationMetricsAreObservable`: the
 //!   `ShardProvenanceCheck` Gate::Checks row verifies a sealed store, fails on an
 //!   unsealed shard, is selected by changed Store/Shard and shard-table files,
-//!   and `Performance::Metrics::Verification_Sample` exposes per-shard roots and
-//!   `Maintain.Provenance.Shard.<Shard>` hit/miss/recomputed rows.
+//!   changed `Target/Knowledge.redb#<Section>` selectors, the declared
+//!   Provenance/Shard and Gate/Checks sources, and explicit `--Shard Contract`;
+//!   `Validate::Shard::Of_Gate`/`Of_Path` map the row and shard files to all
+//!   shards, `Active_Names`/`Removed` follow the closed taxonomy, and
+//!   `Performance::Metrics::Verification_Sample` exposes per-shard roots and
+//!   `Maintain.Provenance.Shard.<Shard>` hit/miss/recomputed rows, with 13
+//!   `kind=shard-root` JSONL sub-row lines and `kind=certificate-row` count
+//!   matching any process collector snapshot.
+//! - `ShardProvenanceReportsHandleAbsentAndUnreadableStore`: absent store
+//!   projects empty roots/outcomes without an error key and keeps a recorded
+//!   collector in `Report_JSON`; an unreadable store makes `Snapshot`/`Roots`
+//!   fail and adds the additive `error` key with empty `root_all`/`shards` to
+//!   `Roots_JSON`/`Report_JSON`/`Verify_JSON` (plus empty outcome arrays in
+//!   `Report_JSON`) while `ShardProvenanceCheck` refuses it; `Report_JSON` still
+//!   projects the process-local certificate collector beside the error.
+//! - `CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass`: the
+//!   recheck environment bypass records `Rechecks` without hits/misses/records
+//!   or a ledger row; the next normal run misses, records a pass and the third
+//!   run hits.
+//! - `WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections`:
+//!   Watch/Pipeline reports carrying Impact plus Shard_Provenance and
+//!   Certificate_Outcomes project all three keys in JSON and emit exactly one
+//!   `kind=shard-provenance`, one `kind=certificate-outcomes` and (Watch)
+//!   one `kind=impact` JSONL line beside the savings/watch summary keys, so
+//!   Regenerate can rely on the Pipeline report's canonical JSONL without
+//!   duplicating lines; `Performance::Metrics::Pipeline_Row::From_Report`
+//!   preserves the same Shard_Provenance/Certificate_Outcomes snapshots and
+//!   `Performance::Command::Pipeline_Row_Detail_Text` emits pipeline/pipeline-savings
+//!   plus the pipeline-shard-provenance-error line for the unreadable fixture,
+//!   and `Pipeline_Row_Text` emits the pipeline-impact, pipeline-shard-provenance
+//!   and pipeline-certificate-outcomes lines in order without fabricating a
+//!   pipeline-verification-prune line when prune is None;
+//!   Performance::Metrics::Render_JSONL emits the kind=pipeline row carrying
+//!   Shard_Provenance/Certificate_Outcomes (with the error marker), plus
+//!   pipeline-savings and one each of pipeline-impact, pipeline-shard-provenance
+//!   and pipeline-certificate-outcomes (no pipeline-verification-prune when prune
+//!   is None) with the shard/cert payloads preserved.
+//! - `PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot`: a
+//!   `Maintain.Provenance.Shard.<Retired>` stage row with no current Store root
+//!   folds into a Shard_Provenance row with an empty Root, correct
+//!   runs/misses/recomputed/wall totals and a JSONL shard-provenance line, and
+//!   `Performance::Command::Stage_Row_Detail_Text` emits stage-detail/stage-why
+//!   lines for that shard stage row.
+//! - `PerformanceMetricsProjectFailedCertificateOutcomeRows`: a failed
+//!   `Maintain.Validate.Certificate` outcome row (Passed=false, Miss) projects
+//!   into Certificate_Outcomes with Failed=1/Passed=0/Misses=1 and a JSONL
+//!   certificate-outcome line carrying Passed=false.
+//! - `ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass`: a valid
+//!   provenance certificate check under an active Full/Release bypass scope
+//!   produces no findings and records no Maintain.Provenance.Certificate
+//!   outcome (pool workers inherit the bypass); the next normal cached check
+//!   records exactly one passing outcome.
+//! - `PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors`:
+//!   non-empty Shard_Provenance/Certificate_Outcomes snapshots render
+//!   root-all/root/shard-outcome/certificate-outcome/cache/collector detail lines
+//!   with two certificate-outcome lines (one from each snapshot) and exact
+//!   counts from the JSON objects; Performance::Metrics::Render_JSONL emits
+//!   the matching additive per-row kinds (pipeline-shard-root/outcome,
+//!   pipeline-certificate-outcome x2, pipeline-certificate-cache/cache-row,
+//!   pipeline-certificate-collector/collector-row) beside the aggregate lines.
 //!
 //! ## Limits
 //!
@@ -2785,6 +2844,26 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 		.lines()
 		.any(|Each| Each.contains("\"kind\":\"certificate\"")));
 
+	assert_eq!(
+		JSONL
+			.lines()
+			.filter(|Each| Each.contains("\"kind\":\"shard-root\""))
+			.count(),
+		13
+	);
+
+	assert_eq!(
+		JSONL
+			.lines()
+			.filter(|Each| Each.contains("\"kind\":\"certificate-row\""))
+			.count(),
+		1
+	);
+
+	assert!(JSONL.lines().any(|Each| {
+		Each.contains("\"kind\":\"certificate-row\"") && Each.contains("Cert.json")
+	}));
+
 	assert!(Store::Shard::Seal::All::Fn(&Store_Path).expect("seal all") > 0);
 
 	let Shard_Results = Provenance::Shard::Verify(&Root, true).expect("shard verify");
@@ -2846,6 +2925,33 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 
 	assert!((Check.Run)(&Root).is_ok(), "a sealed store verifies clean");
 
+	let Active_Shards = Provenance::Shard::Active_Names();
+
+	assert_eq!(Active_Shards, LibraryMaintain::Validate::Shard::Names());
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Gate("ShardProvenanceCheck"),
+		Active_Shards
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Path(
+			"Substrate/Store/Source/Contract/Service/Service.rs"
+		),
+		vec![String::from("Contract")]
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Path(
+			"Substrate/Store/Source/Shard/Merkle.rs"
+		),
+		Active_Shards
+	);
+
+	assert!(!Provenance::Shard::Removed("Contract", &Active_Shards));
+
+	assert!(Provenance::Shard::Removed("Retired", &Active_Shards));
+
 	let Verify_JSON = Provenance::Shard::Verify_JSON(&Root, true);
 
 	assert_eq!(Verify_JSON["shards"].as_array().map(Vec::len), Some(13));
@@ -2897,6 +3003,26 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 		.lines()
 		.any(|Each| Each.contains("\"kind\":\"shard-provenance\"")));
 
+	assert_eq!(
+		JSONL
+			.lines()
+			.filter(|Each| Each.contains("\"kind\":\"shard-root\""))
+			.count(),
+		13
+	);
+
+	assert_eq!(
+		JSONL
+			.lines()
+			.filter(|Each| Each.contains("\"kind\":\"certificate-row\""))
+			.count(),
+		Verification
+			.Certificate
+			.as_ref()
+			.map(|Each| Each.Certificates.len())
+			.unwrap_or(0)
+	);
+
 	// A direct write without resealing makes the dedicated gate check fail.
 	Store::Contract::Command::Write(
 		&Store_Path,
@@ -2911,7 +3037,11 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 	// Changed Store/Shard and changed shard-table files select the gate row.
 	for File in [
 		"Substrate/Store/Source/Shard/Merkle.rs",
+		"Substrate/Store/Source/Shard.rs",
 		"Substrate/Store/Source/Contract/Service/Service.rs",
+		"Target/Knowledge.redb#Contract.Command",
+		"Element/Maintain/Configuration/Source/Provenance/Shard.rs",
+		"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 	] {
 		let Plan = LibraryMaintain::Validate::Select::Build_With_Changed(
 			&Root,
@@ -2932,6 +3062,960 @@ fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
 			Plan.Gates
 		);
 	}
+
+	let Shard_Plan = LibraryMaintain::Validate::Select::Build_With_Changed(
+		&Root,
+		&LibraryMaintain::Validate::Select::Request {
+			Shards:vec![String::from("Contract")],
+
+			..Default::default()
+		},
+		Vec::new(),
+	)
+	.expect("explicit shard plan");
+
+	assert_eq!(Shard_Plan.Shards.len(), 1);
+
+	assert!(
+		Shard_Plan
+			.Gates
+			.iter()
+			.any(|Each| Each.Name == "ShardProvenanceCheck"),
+		"explicit shard Contract must select ShardProvenanceCheck: {:?}",
+		Shard_Plan.Gates
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn ShardProvenanceReportsHandleAbsentAndUnreadableStore() {
+	let _Serial = TestSupport::Serial::Fn();
+
+	let Root = Scratch("shard-provenance-report-edges");
+
+	let _Shared = Environment::Set::Fn(
+		"LAND_SHARED_CACHE",
+		Some(&Root.join("Target/build-reactor").to_string_lossy()),
+	);
+
+	let _Reactor = Environment::Set::Fn("LAND_REACTOR_BUILD", Some("1"));
+
+	LibraryMaintain::Performance::Metrics::Certificate::Clear();
+
+	assert!(Provenance::Shard::Roots(&Root).expect("absent roots").is_empty());
+
+	assert!(Provenance::Shard::Root_All(&Root).expect("absent root all").is_empty());
+
+	assert_eq!(
+		Provenance::Shard::Snapshot(&Root).expect("absent snapshot"),
+		(Vec::<(String, String)>::new(), String::new())
+	);
+
+	let Roots_JSON = Provenance::Shard::Roots_JSON(&Root);
+
+	assert_eq!(Roots_JSON["shards"].as_array().map(Vec::len), Some(0));
+
+	assert_eq!(Roots_JSON["root_all"], "");
+
+	assert!(Roots_JSON.get("error").is_none());
+
+	let Verify_JSON = Provenance::Shard::Verify_JSON(&Root, true);
+
+	assert_eq!(Verify_JSON["shards"].as_array().map(Vec::len), Some(0));
+
+	assert!(Verify_JSON.get("error").is_none());
+
+	let Report_JSON = Provenance::Shard::Report_JSON(&Root);
+
+	assert_eq!(Report_JSON["shards"].as_array().map(Vec::len), Some(0));
+
+	assert_eq!(Report_JSON["shard_outcomes"].as_array().map(Vec::len), Some(0));
+
+	assert_eq!(Report_JSON["certificate_outcomes"].as_array().map(Vec::len), Some(0));
+
+	assert!(Report_JSON["certificate_cache"].is_null());
+
+	assert!(Report_JSON.get("error").is_none());
+
+	LibraryMaintain::Performance::Metrics::Certificate::Record(
+		"Cert.json",
+		LibraryMaintain::Performance::Metrics::Certificate::Event::Hit,
+	);
+
+	let Absent_With_Cache = Provenance::Shard::Report_JSON(&Root);
+
+	assert!(Absent_With_Cache.get("error").is_none());
+
+	assert_eq!(Absent_With_Cache["shards"].as_array().map(Vec::len), Some(0));
+
+	assert_eq!(Absent_With_Cache["certificate_cache"]["Hits"], 1);
+
+	LibraryMaintain::Performance::Metrics::Certificate::Clear();
+
+	let Outcomes_JSON = LibraryMaintain::Validate::Certificate::Outcomes_JSON(&Root);
+
+	assert_eq!(Outcomes_JSON["outcomes"].as_array().map(Vec::len), Some(0));
+
+	assert!(Outcomes_JSON["collector"].is_null());
+
+	let Sample = LibraryMaintain::Performance::Metrics::Verification_Sample(
+		&Root, None, None, None,
+	);
+
+	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
+
+	assert!(Sample.Shard_Roots.is_empty());
+
+	assert!(Sample.Shard_Root_All.is_empty());
+
+	assert!(Sample.Certificate.is_none());
+
+	assert!(Sample.Outcomes.is_empty());
+
+	if let Some(Verification) = Report.Verification.as_ref() {
+		assert!(Verification.Shard_Roots.is_empty());
+
+		assert!(Verification.Shard_Root_All.is_empty());
+
+		assert!(Verification.Certificate.is_none());
+
+		assert!(Verification.Certificate_Outcomes.is_empty());
+
+		assert!(Verification
+			.Shard_Provenance
+			.iter()
+			.all(|Each| Each.Root.is_empty()));
+	}
+
+	let Check = LibraryMaintain::Gate::Checks::Find("ShardProvenanceCheck")
+		.expect("ShardProvenanceCheck row");
+
+	assert!(
+		(Check.Run)(&Root).is_ok(),
+		"absent store has no shard rows to fail"
+	);
+
+	std::fs::create_dir_all(Root.join("Target")).expect("target directory");
+
+	std::fs::write(Root.join("Target/Knowledge.redb"), b"not a redb store")
+		.expect("corrupt store file");
+
+	assert!(Provenance::Shard::Roots(&Root).is_err());
+
+	assert!(Provenance::Shard::Snapshot(&Root).is_err());
+
+	let Corrupt_Roots = Provenance::Shard::Roots_JSON(&Root);
+
+	assert!(Corrupt_Roots["error"]
+		.as_str()
+		.is_some_and(|Each| !Each.is_empty()));
+
+	assert_eq!(Corrupt_Roots["root_all"], "");
+
+	assert_eq!(Corrupt_Roots["shards"].as_array().map(Vec::len), Some(0));
+
+	let Corrupt_Report = Provenance::Shard::Report_JSON(&Root);
+
+	assert!(Corrupt_Report["error"]
+		.as_str()
+		.is_some_and(|Each| !Each.is_empty()));
+
+	assert_eq!(Corrupt_Report["shards"].as_array().map(Vec::len), Some(0));
+
+	assert_eq!(Corrupt_Report["shard_outcomes"].as_array().map(Vec::len), Some(0));
+
+	assert_eq!(
+		Corrupt_Report["certificate_outcomes"].as_array().map(Vec::len),
+		Some(0)
+	);
+
+	assert!(Corrupt_Report["certificate_cache"].is_null());
+
+	LibraryMaintain::Performance::Metrics::Certificate::Record(
+		"Cert.json",
+		LibraryMaintain::Performance::Metrics::Certificate::Event::Miss,
+	);
+
+	let Corrupt_With_Cache = Provenance::Shard::Report_JSON(&Root);
+
+	assert!(Corrupt_With_Cache["error"]
+		.as_str()
+		.is_some_and(|Each| !Each.is_empty()));
+
+	assert_eq!(Corrupt_With_Cache["certificate_cache"]["Misses"], 1);
+
+	LibraryMaintain::Performance::Metrics::Certificate::Clear();
+
+	let Corrupt_Verify = Provenance::Shard::Verify_JSON(&Root, true);
+
+	assert!(Corrupt_Verify["error"]
+		.as_str()
+		.is_some_and(|Each| !Each.is_empty()));
+
+	assert_eq!(Corrupt_Verify["root_all"], "");
+
+	assert_eq!(Corrupt_Verify["shards"].as_array().map(Vec::len), Some(0));
+
+	let Corrupt_Sample = LibraryMaintain::Performance::Metrics::Verification_Sample(
+		&Root, None, None, None,
+	);
+
+	assert!(Corrupt_Sample.Shard_Roots.is_empty());
+
+	assert!(Corrupt_Sample.Shard_Root_All.is_empty());
+
+	let Corrupt_Metrics = LibraryMaintain::Performance::Metrics::Build(&Corrupt_Sample);
+
+	if let Some(Verification) = Corrupt_Metrics.Verification.as_ref() {
+		assert!(Verification.Shard_Roots.is_empty());
+
+		assert!(Verification.Shard_Root_All.is_empty());
+	}
+
+	let Corrupt_Check = (Check.Run)(&Root).expect_err("an unreadable store must fail");
+
+	assert!(Corrupt_Check.contains("shard provenance"), "{Corrupt_Check}");
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn CertificateOutcomeRecheckBypassesCacheAndCollectorRecordsBypass() {
+	let _Serial = TestSupport::Serial::Fn();
+
+	let Root = Scratch("certificate-recheck-collector");
+
+	let _Shared = Environment::Set::Fn(
+		"LAND_SHARED_CACHE",
+		Some(&Root.join("Target/build-reactor").to_string_lossy()),
+	);
+
+	let _Reactor = Environment::Set::Fn("LAND_REACTOR_BUILD", Some("1"));
+
+	LibraryMaintain::Performance::Metrics::Certificate::Clear();
+
+	std::fs::write(Root.join("Input.txt"), "one\n").expect("write input");
+
+	let Row = Hosted::Certificate::DigestRow::From_File(&Root, "Input.txt")
+		.expect("input row");
+
+	let Fresh = Verified_Certificate(vec![Row]);
+
+	let Text = Hosted::Certificate::JSON(&Fresh).expect("render certificate");
+
+	std::fs::write(Root.join("Cert.json"), &Text).expect("write certificate");
+
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Maintain Test",
+
+		"test/1",
+
+		"Maintain.Test",
+
+		"Maintain Test",
+	);
+
+	let Check = || {
+		LibraryMaintain::Validate::Certificate::Verify_Certificate_With(
+			&Root,
+			"Cert.json",
+			&Fresh,
+			&Generator,
+			|_: &Hosted::Certificate::DigestRow, _: &Path| -> Option<
+				Result<(String, u64), String>,
+			> { None },
+		)
+	};
+
+	{
+		let _Recheck =
+			Environment::Set::Fn("LAND_CERTIFICATE_OUTCOME_RECHECK", Some("1"));
+
+		assert!(Check().is_empty());
+	}
+
+	let Recheck = LibraryMaintain::Performance::Metrics::Certificate::Snapshot()
+		.expect("recheck collector");
+
+	assert_eq!(
+		(Recheck.Hits, Recheck.Misses, Recheck.Rechecks, Recheck.Recorded),
+		(0, 0, 1, 0)
+	);
+
+	let Recheck_JSON = LibraryMaintain::Validate::Certificate::Outcomes_JSON(&Root);
+
+	assert_eq!(Recheck_JSON["outcomes"].as_array().map(Vec::len), Some(0));
+
+	assert_eq!(Recheck_JSON["collector"]["Rechecks"], 1);
+
+	assert!(Check().is_empty());
+
+	let Miss = LibraryMaintain::Performance::Metrics::Certificate::Snapshot()
+		.expect("miss collector");
+
+	assert_eq!(
+		(Miss.Hits, Miss.Misses, Miss.Rechecks, Miss.Recorded),
+		(0, 1, 1, 1)
+	);
+
+	assert!(Check().is_empty());
+
+	let Hit = LibraryMaintain::Performance::Metrics::Certificate::Snapshot()
+		.expect("hit collector");
+
+	assert_eq!(
+		(Hit.Hits, Hit.Misses, Hit.Rechecks, Hit.Recorded),
+		(1, 1, 1, 1)
+	);
+
+	let Outcomes = LibraryMaintain::Validate::Certificate::Outcomes_JSON(&Root);
+
+	assert_eq!(Outcomes["outcomes"].as_array().map(Vec::len), Some(1));
+
+	assert_eq!(Outcomes["outcomes"][0]["passed"], true);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn WatchAndPipelineReportImpactAlignsWithShardAndCertificateProjections() {
+	let Shard = serde_json::json!({
+		"certificate_cache": serde_json::Value::Null,
+
+		"certificate_outcomes": [],
+
+		"error": "unreadable",
+
+		"root_all": "",
+
+		"shard_outcomes": [],
+
+		"shards": [],
+	});
+
+	let Certificate = serde_json::json!({
+		"collector": serde_json::Value::Null,
+
+		"outcomes": [],
+	});
+
+	let mut Closure = LibraryMaintain::Validate::Impact::Closure::Empty(
+		LibraryMaintain::Validate::Select::Mode::Full,
+	);
+
+	Closure.Owners.push(String::from("Maintain"));
+
+	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
+		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+
+		Stages:Vec::new(),
+
+		Passed:true,
+
+		Bypass:false,
+
+		Verification_Prune:None,
+
+		Impact:Some(Closure.clone()),
+
+		Shard_Provenance:Some(Shard.clone()),
+
+		Certificate_Outcomes:Some(Certificate.clone()),
+	};
+
+	let Pipeline_Json = Pipeline.To_JSON();
+
+	assert_eq!(Pipeline_Json["impact"]["schema"], "Land.ImpactClosure/1");
+
+	assert_eq!(Pipeline_Json["shard_provenance"]["error"], "unreadable");
+
+	assert!(Pipeline_Json["certificate_outcomes"]["outcomes"].is_array());
+
+	let Pipeline_Lines:Vec<serde_json::Value> = Pipeline
+		.To_JSONL()
+		.lines()
+		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
+		.collect();
+
+	assert_eq!(Pipeline_Lines.len(), 3);
+
+	assert_eq!(
+		Pipeline_Lines
+			.iter()
+			.filter(|Each| Each["kind"] == "shard-provenance")
+			.count(),
+		1
+	);
+
+	assert_eq!(
+		Pipeline_Lines
+			.iter()
+			.filter(|Each| Each["kind"] == "certificate-outcomes")
+			.count(),
+		1
+	);
+
+	assert_eq!(Pipeline_Lines[0]["kind"], "savings");
+
+	assert_eq!(
+		Pipeline_Lines[0]["impact"]["schema"],
+		"Land.ImpactClosure/1"
+	);
+
+	assert_eq!(
+		Pipeline_Lines[0]["shard_provenance"]["error"],
+		"unreadable"
+	);
+
+	let Pipeline_Row =
+		LibraryMaintain::Performance::Metrics::Pipeline_Row::From_Report(&Pipeline);
+
+	assert_eq!(Pipeline_Row.Shard_Provenance.as_ref(), Some(&Shard));
+
+	assert_eq!(Pipeline_Row.Certificate_Outcomes.as_ref(), Some(&Certificate));
+
+	let Pipeline_Detail =
+		LibraryMaintain::Performance::Command::Pipeline_Row_Detail_Text(&Pipeline_Row);
+
+	assert_eq!(Pipeline_Detail.len(), 3);
+
+	assert!(Pipeline_Detail[0].starts_with("  pipeline: "));
+
+	assert!(Pipeline_Detail[1].starts_with("  pipeline-savings: "));
+
+	assert_eq!(
+		Pipeline_Detail[2],
+		"    pipeline-shard-provenance-error unreadable"
+	);
+
+	let Pipeline_Text =
+		LibraryMaintain::Performance::Command::Pipeline_Row_Text(&Pipeline_Row);
+
+	assert_eq!(Pipeline_Text.len(), 3);
+
+	assert!(Pipeline_Text[0].contains("pipeline-impact:"));
+
+	assert!(Pipeline_Text[1].contains("pipeline-shard-provenance:"));
+
+	assert!(Pipeline_Text[1].contains("roots=0"));
+
+	assert!(Pipeline_Text[1].contains("certificate_cache=false"));
+
+	assert!(Pipeline_Text[2].contains("pipeline-certificate-outcomes:"));
+
+	assert!(Pipeline_Text[2].contains("rows=0"));
+
+	assert!(Pipeline_Text[2].contains("collector=false"));
+
+	assert!(!Pipeline_Text
+		.iter()
+		.any(|Each| Each.contains("pipeline-verification-prune")));
+
+	let Metrics_Report = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample {
+			Pipeline:Some(Pipeline_Row.clone()),
+
+			..Default::default()
+		},
+	);
+
+	let Metrics_JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Metrics_Report);
+
+	assert!(Metrics_JSONL
+		.lines()
+		.any(|Each| Each.contains("\"kind\":\"pipeline-savings\"")));
+
+	assert!(Metrics_JSONL.lines().any(|Each| {
+		Each.contains("\"kind\":\"pipeline\"")
+			&& Each.contains("\"Shard_Provenance\"")
+			&& Each.contains("\"Certificate_Outcomes\"")
+			&& Each.contains("\"error\":\"unreadable\"")
+	}));
+
+	assert_eq!(
+		Metrics_JSONL
+			.lines()
+			.filter(|Each| Each.contains("\"kind\":\"pipeline-impact\""))
+			.count(),
+		1
+	);
+
+	assert_eq!(
+		Metrics_JSONL
+			.lines()
+			.filter(|Each| Each.contains("\"kind\":\"pipeline-shard-provenance\""))
+			.count(),
+		1
+	);
+
+	assert_eq!(
+		Metrics_JSONL
+			.lines()
+			.filter(|Each| Each.contains("\"kind\":\"pipeline-certificate-outcomes\""))
+			.count(),
+		1
+	);
+
+	assert!(!Metrics_JSONL
+		.lines()
+		.any(|Each| Each.contains("\"kind\":\"pipeline-verification-prune\"")));
+
+	assert!(Metrics_JSONL.lines().any(|Each| {
+		Each.contains("\"kind\":\"pipeline-shard-provenance\"")
+			&& Each.contains("\"error\":\"unreadable\"")
+	}));
+
+	assert!(Metrics_JSONL.lines().any(|Each| {
+		Each.contains("\"kind\":\"pipeline-certificate-outcomes\"")
+			&& Each.contains("\"outcomes\":[]")
+	}));
+
+	let Report = LibraryMaintain::Build::Watch::Report {
+		Dry_Run:false,
+
+		Stages:0,
+
+		Pipeline:Some(Pipeline),
+
+		Verification:Vec::new(),
+
+		Tests:LibraryMaintain::Test::Impact::Summary::default(),
+
+		Passed:true,
+
+		Verification_Prune:None,
+
+		Impact:Some(Closure),
+
+		Shard_Provenance:Some(Shard),
+
+		Certificate_Outcomes:Some(Certificate),
+	};
+
+	let Watch_Json = Report.To_JSON();
+
+	assert_eq!(Watch_Json["impact"]["schema"], "Land.ImpactClosure/1");
+
+	assert_eq!(Watch_Json["shard_provenance"]["error"], "unreadable");
+
+	assert!(Watch_Json["certificate_outcomes"]["outcomes"].is_array());
+
+	assert_eq!(
+		Watch_Json["pipeline"]["shard_provenance"]["error"],
+		"unreadable"
+	);
+
+	let Lines:Vec<serde_json::Value> = Report
+		.To_JSONL()
+		.lines()
+		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
+		.collect();
+
+	assert_eq!(Lines.len(), 4);
+
+	let Kinds:Vec<&str> = Lines
+		.iter()
+		.map(|Each| Each["kind"].as_str().unwrap_or(""))
+		.collect();
+
+	assert_eq!(
+		Kinds,
+		vec!["watch", "shard-provenance", "certificate-outcomes", "impact"]
+	);
+
+	assert_eq!(Lines[0]["impact"]["schema"], "Land.ImpactClosure/1");
+
+	assert_eq!(Lines[0]["shard_provenance"]["error"], "unreadable");
+}
+
+#[test]
+fn PerformanceMetricsFoldRetiredShardStageRowsWithEmptyRoot() {
+	let Stage = Hosted::Stage::Record::From(
+		"Maintain.Provenance.Shard.Retired",
+
+		"Element/Maintain/Configuration/Source/Provenance/Shard.rs",
+
+		Hosted::Stage::Measured { Wall_Millis:7, ..Default::default() },
+
+		Hosted::Stage::Detail::New(
+			Hosted::Stage::Cache_Status::Miss,
+
+			Hosted::Stage::Why_Rebuilt::Cold,
+		),
+	);
+
+	let Sample = LibraryMaintain::Performance::Metrics::Sample {
+		Stages:vec![Stage],
+
+		..Default::default()
+	};
+
+	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
+
+	let Verification = Report.Verification.as_ref().expect("verification metrics");
+
+	let Retired = Verification
+		.Shard_Provenance
+		.iter()
+		.find(|Each| Each.Shard == "Retired")
+		.expect("retired shard provenance row");
+
+	assert!(Retired.Root.is_empty());
+
+	assert_eq!(Retired.Runs, 1);
+
+	assert_eq!(Retired.Misses, 1);
+
+	assert_eq!(Retired.Recomputed, 1);
+
+	assert_eq!(Verification.Shard_Provenance_Runs, 1);
+
+	assert_eq!(Verification.Shard_Provenance_Recomputed, 1);
+
+	assert_eq!(Verification.Shard_Provenance_Wall_Millis, 7);
+
+	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+
+	assert!(JSONL.lines().any(|Each| {
+		Each.contains("\"kind\":\"shard-provenance\"") && Each.contains("Retired")
+	}));
+
+	let Stage_Lines =
+		LibraryMaintain::Performance::Command::Stage_Row_Detail_Text(&Report.Stages[0]);
+
+	assert_eq!(Stage_Lines.len(), 2);
+
+	assert!(Stage_Lines[0].contains("stage-detail Maintain.Provenance.Shard.Retired"));
+
+	assert!(Stage_Lines[1].contains("reason=cold count=1"));
+}
+
+#[test]
+fn PerformanceMetricsProjectFailedCertificateOutcomeRows() {
+	let Failed = LibraryMaintain::Validate::Incremental::Outcome_Row {
+		Stage:LibraryMaintain::Validate::Certificate::Stage.to_string(),
+
+		Name:String::from("Failed.json"),
+
+		Namespace:String::from("maintain-validate-certificate"),
+
+		Generator:String::from("gen"),
+
+		Input_Digest:String::from("input"),
+
+		Configuration_Digest:String::from("config"),
+
+		Output_Digest:String::from("output"),
+
+		Passed:false,
+
+		Cache:Hosted::Stage::Cache_Status::Miss,
+
+		Why:Hosted::Stage::Why_Rebuilt::Input_Changed,
+	};
+
+	let Sample = LibraryMaintain::Performance::Metrics::Sample {
+		Outcomes:vec![Failed],
+
+		..Default::default()
+	};
+
+	let Report = LibraryMaintain::Performance::Metrics::Build(&Sample);
+
+	let Verification = Report.Verification.as_ref().expect("verification metrics");
+
+	assert_eq!(Verification.Certificate_Outcomes.len(), 1);
+
+	assert_eq!(Verification.Certificate_Outcomes[0].Name, "Failed.json");
+
+	assert!(!Verification.Certificate_Outcomes[0].Passed);
+
+	assert_eq!(Verification.Certificate_Outcome_Hits, 0);
+
+	assert_eq!(Verification.Certificate_Outcome_Misses, 1);
+
+	assert_eq!(Verification.Certificate_Outcome_Passed, 0);
+
+	assert_eq!(Verification.Certificate_Outcome_Failed, 1);
+
+	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+
+	assert!(JSONL.lines().any(|Each| {
+		Each.contains("\"kind\":\"certificate-outcome\"")
+			&& Each.contains("Failed.json")
+			&& Each.contains("\"Passed\":false")
+	}));
+}
+
+#[test]
+fn PipelineRowDetailTextProjectsShardRootsOutcomesAndCertificateCollectors() {
+	let Shard = serde_json::json!({
+		"certificate_cache": {
+			"Certificates": [{"Name": "Cert.json"}],
+
+			"Hits": 2,
+
+			"Misses": 1,
+
+			"Rechecks": 0,
+
+			"Recorded": 1
+		},
+
+		"certificate_outcomes": [{
+			"cache": "hit",
+
+			"name": "Cert.json",
+
+			"namespace": "maintain-validate-certificate",
+
+			"passed": true,
+
+			"stage": "Maintain.Validate.Certificate",
+
+			"why": "current"
+		}],
+
+		"root_all": "root-all",
+
+		"shard_outcomes": [{
+			"cache": "hit",
+
+			"name": "Contract",
+
+			"namespace": "maintain-provenance-shard",
+
+			"passed": true,
+
+			"stage": "Maintain.Provenance.Shard",
+
+			"why": "current"
+		}],
+
+		"shards": [{"root": "root-contract", "shard": "Contract"}]
+	});
+
+	let Certificate = serde_json::json!({
+		"collector": {
+			"Certificates": [{"Name": "Cert.json"}],
+
+			"Hits": 2,
+
+			"Misses": 1,
+
+			"Rechecks": 0,
+
+			"Recorded": 1
+		},
+
+		"outcomes": [{
+			"cache": "hit",
+
+			"name": "Cert.json",
+
+			"namespace": "maintain-validate-certificate",
+
+			"passed": true,
+
+			"stage": "Maintain.Validate.Certificate",
+
+			"why": "current"
+		}]
+	});
+
+	let Pipeline = LibraryMaintain::Build::Pipeline::Report {
+		Selection:None,
+
+		Stages:Vec::new(),
+
+		Passed:true,
+
+		Bypass:false,
+
+		Verification_Prune:None,
+
+		Impact:None,
+
+		Shard_Provenance:Some(Shard),
+
+		Certificate_Outcomes:Some(Certificate),
+	};
+
+	let Row = LibraryMaintain::Performance::Metrics::Pipeline_Row::From_Report(&Pipeline);
+
+	let Detail = LibraryMaintain::Performance::Command::Pipeline_Row_Detail_Text(&Row);
+
+	assert!(Detail.iter().any(|Each| {
+		Each.as_str() == "    pipeline-shard-provenance-root-all root_all=root-all"
+	}));
+
+	assert!(Detail.iter().any(|Each| {
+		Each.as_str()
+			== "    pipeline-shard-provenance-root shard=Contract root=root-contract"
+	}));
+
+	assert!(Detail.iter().any(|Each| {
+		Each.as_str()
+			== "    pipeline-shard-outcome stage=Maintain.Provenance.Shard name=Contract namespace=maintain-provenance-shard cache=hit why=current passed=true"
+	}));
+
+	assert_eq!(
+		Detail
+			.iter()
+			.filter(|Each| Each.contains("pipeline-certificate-outcome "))
+			.count(),
+		2
+	);
+
+	assert!(Detail.iter().any(|Each| {
+		Each.as_str()
+			== "    pipeline-certificate-cache hits=2 misses=1 rechecks=0 recorded=1 certificates=1"
+	}));
+
+	assert!(Detail.iter().any(|Each| {
+		Each.as_str()
+			== "    pipeline-certificate-collector hits=2 misses=1 rechecks=0 recorded=1 certificates=1"
+	}));
+
+	let Metrics_Report = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample {
+			Pipeline:Some(Row.clone()),
+
+			..Default::default()
+		},
+	);
+
+	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Metrics_Report);
+
+	for (Kind, Count) in [
+		("pipeline-shard-provenance", 1),
+
+		("pipeline-certificate-outcomes", 1),
+
+		("pipeline-shard-root", 1),
+
+		("pipeline-shard-outcome", 1),
+
+		("pipeline-certificate-outcome", 2),
+
+		("pipeline-certificate-cache", 1),
+
+		("pipeline-certificate-cache-row", 1),
+
+		("pipeline-certificate-collector", 1),
+
+		("pipeline-certificate-collector-row", 1),
+	] {
+		assert_eq!(
+			JSONL
+				.lines()
+				.filter(|Each| Each.contains(&format!("\"kind\":\"{Kind}\"")))
+				.count(),
+			Count,
+			"{Kind}"
+		);
+	}
+
+	assert!(JSONL.lines().any(|Each| {
+		Each.contains("\"kind\":\"pipeline-shard-root\"")
+			&& Each.contains("\"root\":\"root-contract\"")
+			&& Each.contains("\"shard\":\"Contract\"")
+	}));
+
+	assert!(JSONL.lines().any(|Each| {
+		Each.contains("\"kind\":\"pipeline-certificate-cache-row\"")
+			&& Each.contains("\"Name\":\"Cert.json\"")
+	}));
+}
+
+#[test]
+fn ProvenanceCheckCertificateOutcomeStaysUnrecordedUnderBypass() {
+	let _Serial = TestSupport::Serial::Fn();
+
+	let Root = Scratch("provenance-certificate-bypass");
+
+	let _Shared = Environment::Set::Fn(
+		"LAND_SHARED_CACHE",
+		Some(&Root.join("Target/build-reactor").to_string_lossy()),
+	);
+
+	let _Reactor = Environment::Set::Fn("LAND_REACTOR_BUILD", Some("1"));
+
+	let mut Ledger = Ledger(&Root);
+
+	let Generator = Hosted::Provenance::Emit::Generator::New(
+		"Test Producer",
+
+		"1.0.0",
+
+		"Test.Domain",
+
+		"cargo run -q -p Maintain -- Test",
+	);
+
+	let Key = Hosted::Derivation::Key::Of(&[b"provenance-certificate-bypass"]);
+
+	let Certificate = Hosted::Provenance::Emit::Draft(&Generator, &Key, &[]);
+
+	Write(
+		&Root.join("Element/Test/Certificate.json"),
+		&Hosted::Provenance::Emit::JSON(&Certificate).expect("certificate"),
+	);
+
+	Rewrite_Ledger(&mut Ledger, |Ledger| {
+		Ledger.Generators[0].Certificate =
+			String::from("Element/Test/Certificate.json");
+
+		Ledger.Generators[0].CertificatePolicy = String::from("Canonical");
+
+		Ledger.Generators[0].Outputs = vec![
+			String::from("Element/Test/Output.rs"),
+
+			String::from("Element/Test/Certificate.json"),
+		];
+	});
+
+	let Manifest = Provenance::Manifest::Build_From(&Root, &Ledger)
+		.expect("provenance manifest");
+
+	Provenance::Manifest::Write(&Root, &Manifest).expect("write manifest");
+
+	{
+		let _Bypass = LibraryMaintain::Validate::Incremental::Bypass_Scope::Enter();
+
+		let Findings = Provenance::Check::Fn_From(&Root, &Ledger)
+			.expect("bypass check");
+
+		assert!(Findings.is_empty(), "{Findings:?}");
+	}
+
+	let Bypass_Outcomes = LibraryMaintain::Validate::Incremental::Outcomes(&Root);
+
+	assert!(!Bypass_Outcomes
+		.iter()
+		.any(|Each| Each.Stage == "Maintain.Provenance.Certificate"));
+
+	let Findings = Provenance::Check::Fn_From(&Root, &Ledger)
+		.expect("cached check");
+
+	assert!(Findings.is_empty(), "{Findings:?}");
+
+	let Outcomes = LibraryMaintain::Validate::Incremental::Outcomes(&Root);
+
+	assert_eq!(
+		Outcomes
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Provenance.Certificate")
+			.count(),
+		1
+	);
+
+	assert!(Outcomes.iter().any(|Each| {
+		Each.Stage == "Maintain.Provenance.Certificate"
+			&& Each.Name == "Test.Generator"
+			&& Each.Passed
+	}));
 
 	let _ = std::fs::remove_dir_all(&Root);
 }

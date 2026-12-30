@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Rows:&[Entry]) -> super::Table::Struct`: intern every entry string
-//!   into the shared pool and emit one `&[...]` column token list per
+//! - `Fn(Rows:&[Entry], Table:&mut super::Table::Struct)`: intern every entry
+//!   string into the shared pool and append one `&[...]` column token list per
 //!   `Common::Transport::Manifest::Entry::Compact::Columns::Entry::Struct`
 //!   field, in field order: `ID`, `Kind`, `Direction`, `Wire`, `ShapeSource`,
 //!   `ShapeName`, `ShapeSchemaID`, `ProxyID`, `ProxyInterface`, `HandlerWire`,
@@ -22,9 +22,7 @@
 //!   independent output files are parallelized by `Output::Transport::Fn`.
 
 /// Pack every manifest entry into column tokens.
-pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
-	let mut Table = super::Table::Struct::New();
-
+pub fn Fn(Rows:&[Entry], Table:&mut super::Table::Struct) {
 	let ID:Vec<TokenStream> =
 		Rows.iter().map(|Row| Table.Index(&Row.ID)).collect();
 
@@ -235,8 +233,6 @@ pub fn Fn(Rows:&[Entry]) -> super::Table::Struct {
 	Table.Column("TransportStart", TransportStart);
 
 	Table.Column("Transports", Transports);
-
-	Table
 }
 
 use Common::Transport::Manifest::Entry::{Entry, PriorityName, ShapeSource};

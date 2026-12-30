@@ -1,4 +1,4 @@
-//! # Derive::Track::Project::Domain: one domain as the dispatcher sees it
+//! # DeriveTrack::Track::Project::Domain: one domain as the dispatcher sees it
 //!
 //! ## Contract
 //!

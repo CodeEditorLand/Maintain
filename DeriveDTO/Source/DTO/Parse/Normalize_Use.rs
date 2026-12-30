@@ -1,4 +1,4 @@
-//! # Derive::DTO::Parse::Normalize_Use: Resolve a `use` path prefix to normalized segments.
+//! # DeriveDTO::DTO::Parse::Normalize_Use: Resolve a `use` path prefix to normalized segments.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Parse`; the parent module owns the shared
 //!   contract.
 
 /// Resolve a `use` path prefix to normalized segments.

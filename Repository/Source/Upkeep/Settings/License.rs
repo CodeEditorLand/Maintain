@@ -84,13 +84,7 @@ pub fn Fn(Root:&Path, Whole:bool, DryRun:bool) -> Type<()> {
 mod Tests {
 	/// A repository with a nested `license.txt`, and the target `Rename` takes.
 	fn Repository(Label:&str) -> (PathBuf, crate::Struct) {
-		let Root = std::env::temp_dir().join(format!(
-			"maintain_license_test_{}_{}",
-			Label,
-			std::process::id()
-		));
-
-		let _ = fs::remove_dir_all(&Root);
+		let Root = TestSupport::Scratch::Dir::Fn("maintain_license_test", Label);
 
 		fs::create_dir_all(Root.join("Nested")).expect("Nested");
 
@@ -122,7 +116,7 @@ mod Tests {
 
 		assert!(!Root.join("Nested").join("license.txt").exists());
 
-		let _ = fs::remove_dir_all(&Root);
+		TestSupport::Scratch::Clean::Fn(&Root);
 	}
 
 	/// Reports a planned rename without touching the file on `DryRun`.
@@ -138,7 +132,7 @@ mod Tests {
 
 		assert!(Root.join("Nested").join("license.txt").is_file());
 
-		let _ = fs::remove_dir_all(&Root);
+		TestSupport::Scratch::Clean::Fn(&Root);
 	}
 
 	/// Refuses a directory that already holds `LICENSE` and reports one kept
@@ -162,7 +156,7 @@ mod Tests {
 
 		assert!(Root.join("Nested").join("license.txt").is_file());
 
-		let _ = fs::remove_dir_all(&Root);
+		TestSupport::Scratch::Clean::Fn(&Root);
 	}
 
 	use std::{fs, path::PathBuf};

@@ -1,4 +1,4 @@
-//! # CodegenSync::Sync::Registry::Channel: the channel mirror from Derive::Channel
+//! # CodegenSync::Sync::Registry::Channel: the channel mirror from DeriveChannel::Channel
 //!
 //! ## Contract
 //!

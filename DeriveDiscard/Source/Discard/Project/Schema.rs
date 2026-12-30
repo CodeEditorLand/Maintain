@@ -1,4 +1,4 @@
-//! # Derive::Discard::Project::Schema: the record schema these values are written against.
+//! # DeriveDiscard::Discard::Project::Schema: the record schema these values are written against.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Project`; the parent module owns the shared
+//! - One leaf of `DeriveDiscard::Discard::Project`; the parent module owns the shared
 //!   contract.
 
 /// The record schema these values are written against.

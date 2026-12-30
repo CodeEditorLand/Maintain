@@ -535,6 +535,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/FeatureMatrix.rs",
 				),
+				Declare_File("Element/Maintain/FeatureMatrix/Source"),
 				Declare_File("Element/Maintain/FeatureCore/Source"),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor",
@@ -676,6 +677,9 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/LanguageAssociations.rs",
 				),
+				Declare_File(
+					"Element/Maintain/LanguageAssociations/Source",
+				),
 			],
 
 			Run:crate::LanguageAssociations::Gate::Check,
@@ -696,6 +700,9 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/AssetTables.rs",
+				),
+				Declare_File(
+					"Element/Maintain/AssetTables/Source",
 				),
 			],
 
@@ -928,6 +935,8 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Performance",
 				),
+				Declare_File("Element/Maintain/PerformanceDocumentation/Source"),
+				Declare_File("Element/Maintain/PerformanceCore/Source"),
 				Declare_File("Substrate/Hosted/Source/Stage.rs"),
 				Declare_File("Substrate/Hosted/Source/Stage/Budget.rs"),
 			],
@@ -1212,7 +1221,7 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"provenance",
 
-			Description:"Generated-artifact provenance manifest digests are fresh and declared generated outputs carry no stale paths or markers",
+			Description:"Generated-artifact provenance manifest digests are fresh and declared generated outputs (including directories, JSON certificates, TOML metadata, protocol and npm configuration outputs) carry no stale source/module paths, retired crate/module markers or template markers",
 
 			Inputs:&[
 				Declare_File(
@@ -1272,7 +1281,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:&[
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Tools/TauriScripts.rs",
+					"Element/Maintain/ToolsCore/Source/TauriScripts.rs",
 				),
 				Declare_File("Dependency/Tauri/Dependency/Tauri"),
 			],
@@ -1286,7 +1295,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:&[
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Tools/TauriGlobalAPI.rs",
+					"Element/Maintain/ToolsCore/Source/TauriGlobalAPI.rs",
 				),
 				Declare_File("Element/Sky/Source"),
 				Declare_File("Element/Wind/Source"),
@@ -1339,7 +1348,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:&[
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Tools/BuildConfig.rs",
+					"Element/Maintain/ToolsCore/Source/BuildConfig.rs",
 				),
 				Declare_File(".cargo/config.toml"),
 				Declare_File("Cargo.toml"),
@@ -1362,9 +1371,9 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:&[
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Tools/NLS.rs",
+					"Element/Maintain/ToolsCore/Source/NLS.rs",
 				),
-				Declare_File("Element/Maintain/Configuration/Source/Tools/NLS"),
+				Declare_File("Element/Maintain/ToolsCore/Source/NLS"),
 				Declare_File("Element/Rest/Target/Bundle"),
 				Declare_File(
 					"Dependency/Microsoft/Dependency/Editor/build/lib/i18n.ts",
@@ -1390,7 +1399,7 @@ pub fn Validators() -> &'static [Validator] {
 
 			Inputs:&[
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Tools/CoverageMatrix.rs",
+					"Element/Maintain/ToolsCore/Source/CoverageMatrix.rs",
 				),
 				Declare_File(
 					"Documentation/GitHub/VSCode-API-Coverage-Matrix.md",
@@ -1562,7 +1571,7 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
 				),
 				Declare_File(
-					"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+					"Element/Maintain/RunWatcher/Source/Skip.rs",
 				),
 				Declare_File(
 					"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
@@ -1891,6 +1900,9 @@ pub fn Validators() -> &'static [Validator] {
 				),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
+				),
+				Declare_File(
+					"Element/Maintain/VerificationMatrix/Source",
 				),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",

@@ -2,12 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index:` declares the pieces of one development run: `Argument`
-//!   (the environment-driven switches), `CLI` (the configuration-driven run),
-//!   `Config` (the resolved configuration), `Environment` (the environment
-//!   merge), `Error` (the failure enum), `Execute` (the standalone entry),
-//!   `Fallback` (the fallback literals), `Log` (the status lines), `Process`
-//!   (the development process) and `Profile` (the run profiles).
+//! - `Schema index:` declares the pieces of one development run: `Entry`
+//!   (`Execute`, the standalone entry), `Lifecycle` (`Process`/`Shutdown`, the
+//!   development process) and `Setup` (`CLI`, the configuration-driven run);
+//!   the argument set, resolved configuration, error, fallback literals,
+//!   status lines, environment merge, switches, watcher and profiles live in
+//!   the `RunArgument`, `RunConfig`, `RunError`, `RunFallback`, `RunLog`,
+//!   `RunMerge`, `RunProfile`, `RunProfileModel`, `RunResolve`, `RunSwitch`,
+//!   `RunWatcher` and `RunWorkbench` leaf crates.
 //! - `MUST` merge the environment once, in the stated order, then apply the
 //!   explicit flag overrides (mechanism: `Environment` and `Config`).
 //! - `MUST NOT` rename the development command, the environment variable names,
@@ -31,5 +33,3 @@ pub mod Entry;
 pub mod Lifecycle;
 
 pub mod Setup;
-
-pub mod Values;

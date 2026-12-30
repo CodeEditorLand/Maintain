@@ -1,4 +1,4 @@
-//! # Derive::Run::Entry::Record: The repository-relative path a projection records.
+//! # DeriveRun::Run::Entry::Record: The repository-relative path a projection records.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Entry`; the parent module owns the shared
 //!   contract.
 
 /// The repository-relative path a projection records.

@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit: the Rust emit call sites and the targets they resolve to.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit: the Rust emit call sites and the targets they resolve to.
 //!
 //! ## Contract
 //!

@@ -114,7 +114,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 		false => {},
 	}
 
-	let Active = crate::Documentation::Active::Fn()?;
+	let Active = ::DocumentationCore::Active::Fn()?;
 
 	let (Elements, Alone) = crate::Documentation::Render::Split::Fn(Targets);
 
@@ -160,7 +160,7 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 		}
 	}
 
-	let Covered:Vec<String> = crate::Documentation::Scope::Resolve::Fn(LandRoot, &[])?
+	let Covered:Vec<String> = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?
 		.iter()
 		.map(|Each| Each.Name.clone())
 		.collect();
@@ -225,4 +225,4 @@ use Evidential::Record::Word::Enum::Enum as Word;
 use ::Generator::Runtime::Error::Result::Type;
 use ::Runtime::Report::{self, Phase};
 
-use crate::Documentation::{Header, Scope, Tree};
+use ::DocumentationCore::{Header, Scope, Tree};

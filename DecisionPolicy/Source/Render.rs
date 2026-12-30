@@ -22,32 +22,6 @@
 //!   changes both artifacts. Generated files are written only by
 //!   `Machine::Emit::<Derive::Domain>`, never by hand.
 
-fn Quote(Text:&str) -> String {
-	let mut Out = String::with_capacity(Text.len() + 2);
-
-	Out.push('"');
-
-	for Ch in Text.chars() {
-		match Ch {
-			'\\' => Out.push_str("\\\\"),
-
-			'"' => Out.push_str("\\\""),
-
-			'\n' => Out.push_str("\\n"),
-
-			'\r' => Out.push_str("\\r"),
-
-			'\t' => Out.push_str("\\t"),
-
-			Other => Out.push(Other),
-		}
-	}
-
-	Out.push('"');
-
-	Out
-}
-
 fn Rows<'A>(Output:&'A Output, Kind:&str) -> Vec<&'A Decision> {
 	Output.Decisions.values().filter(|Each| Each.Kind == Kind).collect()
 }
@@ -96,10 +70,10 @@ pub fn TypeScript(Output:&Output) -> String {
 		let _ = write!(
 			Out,
 			"\t[{}, {}, {}, {}],\n",
-			Quote(&Row.Key),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
 			Timeout,
 			Retry,
-			Quote(&Row.Reason)
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Reason))
 		);
 	}
 
@@ -121,11 +95,11 @@ pub fn Rust(Output:&Output) -> String {
 	let _ = write!(
 		Out,
 		"pub const SCHEMA:&str = {};\n\n",
-		Quote(super::Model::Schema)
+		format!("\"{}\"", Hosted::Escape::Rust::Fn(super::Model::Schema))
 	);
 
 	let _ =
-		write!(Out, "pub const DIGEST:&str = {};\n\n", Quote(&Output.Digest));
+		write!(Out, "pub const DIGEST:&str = {};\n\n", format!("\"{}\"", Hosted::Escape::Rust::Fn(&Output.Digest)));
 
 	Out.push_str("/// (Class, TimeoutMilliseconds, RetryMilliseconds, Reason)\npub const OPERATION_CLASSES:&[(&str, u64, u64, &str)] = &[\n");
 
@@ -135,10 +109,10 @@ pub fn Rust(Output:&Output) -> String {
 		let _ = write!(
 			Out,
 			"\t({}, {}, {}, {}),\n",
-			Quote(&Row.Key),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Key)),
 			Timeout,
 			Retry,
-			Quote(&Row.Reason)
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Row.Reason))
 		);
 	}
 

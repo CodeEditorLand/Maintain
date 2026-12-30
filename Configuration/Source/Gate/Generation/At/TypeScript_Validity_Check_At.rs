@@ -174,7 +174,7 @@ fn Check_File(
 				},
 			};
 
-			let Ok(Text) = std::fs::read_to_string(File) else {
+			let Ok(Text) = Hosted::Scan::File::Text(File) else {
 				return (
 					Ok(()),
 
@@ -190,7 +190,7 @@ fn Check_File(
 				);
 			};
 
-			let Relative = Cache::Relative_Path(LandRoot, File);
+			let Relative = Hosted::Path::Relative_Or::Fn(LandRoot, File);
 
 			let Result = ::Generator::TypeCheck::Gate(
 				&format!("Gate {Relative}"),

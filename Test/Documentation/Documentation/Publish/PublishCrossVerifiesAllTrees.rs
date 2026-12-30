@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	let _Serial = crate::Support::Land::Serial();
+	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-cross");
 
-	let _Environment = crate::Support::Land::Isolate(&At);
+	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
@@ -129,6 +129,13 @@ fn Fn() {
 
 	assert!(Cross.Failures.iter().any(|Each| Each.Tree == "aggregate"));
 
+	assert!(Cross.Failures.iter().any(|Each| {
+		Each.Tree == "aggregate"
+			&& Each.Cause.contains("aggregate index missing link")
+	}));
+
+	assert_eq!(Cross.Verified, 2);
+
 	let _ = fs::remove_dir_all(&Gamma.Directory);
 
 	let Pruned = Publish::Gc::Fn(&At, &["Alpha".to_string(), "Beta".to_string()]);
@@ -165,6 +172,10 @@ fn Fn() {
 
 	assert_eq!(Cross.Verified, 2);
 
+	fs::remove_dir_all(At.join("Element")).expect("remove element root");
+
+	assert!(Publish::Cross::Fn(&At).is_err());
+
 	let _ = fs::remove_dir_all(&At);
 }
 
@@ -173,4 +184,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Documentation::{Header, Publish, Render, Run, Scope, Tree};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render, Run};

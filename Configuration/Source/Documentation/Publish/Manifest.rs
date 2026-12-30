@@ -113,7 +113,7 @@ pub fn Cache_Key(Manifest:&Struct) -> String {
 pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Result<Struct, String> {
 	let Doc = Target
 		.Directory
-		.join(crate::Documentation::Tree::Path)
+		.join(::DocumentationCore::Tree::Path)
 		.join("doc");
 
 	let Headers = std::fs::read_to_string(Doc.join("_headers"))
@@ -146,7 +146,7 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Result<Struct, String> {
 
 	let Links:Vec<Link_Row> = match Target.Name == crate::Documentation::Render::Aggregate::Const {
 		true => {
-			let All = crate::Documentation::Scope::Resolve::Fn(LandRoot, &[])
+			let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])
 				.map_err(|Why| Why.to_string())?;
 
 			All.iter()
@@ -201,4 +201,5 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Result<Struct, String> {
 
 use std::path::Path;
 
-use crate::Documentation::{Publish::Cache_Policy, Scope};
+use ::DocumentationCore::{Scope};
+use crate::Documentation::{Publish::Cache_Policy};

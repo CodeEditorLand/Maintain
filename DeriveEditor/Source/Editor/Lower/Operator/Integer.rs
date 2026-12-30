@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Operator::Integer: One integer literal, exactly as written.
+//! # DeriveEditor::Editor::Lower::Operator::Integer: One integer literal, exactly as written.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Operator`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
 //!   shared contract.
 
 /// One integer literal, exactly as written.

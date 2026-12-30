@@ -140,9 +140,9 @@ fn Write_Bundle(Out_Directory:&Path, Tag:&str) -> String {
 	std::fs::write(Out_Directory.join("chunks/other.js"), &Other)
 		.expect("other");
 
-	let App_Digest = Outputs::Digest_Of(App.as_bytes());
+	let App_Digest = Hosted::Digest::Bytes::Fn(App.as_bytes());
 
-	let Other_Digest = Outputs::Digest_Of(Other.as_bytes());
+	let Other_Digest = Hosted::Digest::Bytes::Fn(Other.as_bytes());
 
 	let Manifest = format!(
 		"{{\"schema\":\"land.rest.bundle.manifest.v1\",\"files\":[{{\"path\":\
@@ -154,7 +154,7 @@ fn Write_Bundle(Out_Directory:&Path, Tag:&str) -> String {
 	std::fs::write(Out_Directory.join("manifest.json"), &Manifest)
 		.expect("manifest");
 
-	Outputs::Digest_Of(Manifest.as_bytes())
+	Hosted::Digest::Bytes::Fn(Manifest.as_bytes())
 }
 
 /// A synthetic validator: the manifest exists, every listed file matches its
@@ -167,7 +167,7 @@ fn Check_Outputs(Out_Directory:&Path) -> Result<String, String> {
 		.ok_or_else(|| String::from("manifest files"))?;
 
 	for (Path, Digest) in Rows {
-		if Outputs::Digest_Of(
+		if Hosted::Digest::Bytes::Fn(
 			&std::fs::read(Out_Directory.join(&Path))
 				.map_err(|Each| format!("file {Path}: {Each}"))?,
 		) != Digest
@@ -176,7 +176,7 @@ fn Check_Outputs(Out_Directory:&Path) -> Result<String, String> {
 		}
 	}
 
-	Ok(Outputs::Digest_Of(Text.as_bytes()))
+	Ok(Hosted::Digest::Bytes::Fn(Text.as_bytes()))
 }
 
 /// A cache context rooted at a scratch cache directory.
@@ -983,3 +983,60 @@ fn Disabled_Run_Calls_Full_Without_Cache() {
 
 	assert!(!Temp.Path("Target/build-reactor/bundle-cache").exists());
 }
+
+/// Capture and restore stream large bundle outputs and a large manifest
+/// through the content-addressed objects.
+#[test]
+fn Capture_And_Restore_Stream_Large_Bundle_Outputs() {
+	let Temp = Temp::New("large-capture");
+
+	let Dir = Temp.Path("cache");
+
+	let Out_Directory = Temp.Path("bundle-out");
+
+	std::fs::create_dir_all(Out_Directory.join("chunks")).expect("out dir");
+
+	let Large:Vec<u8> = (0..200_000usize)
+		.map(|Index| ((Index * 31) % 251) as u8)
+		.collect();
+
+	std::fs::write(Out_Directory.join("chunks/app.js"), &Large)
+		.expect("large output");
+
+	let App_Digest = Hosted::Digest::Bytes::Fn(&Large);
+
+	let Padding = "x".repeat(200_000);
+
+	let Manifest = format!(
+		"{{\"schema\":\"land.rest.bundle.manifest.v1\",\"pad\":\"{Padding}\",\"files\":[{{\"path\":\"chunks/app.js\",\"sha256\":\"{App_Digest}\"}}],\"entry\":\"chunks/app.js\"}}\n"
+	);
+
+	std::fs::write(Out_Directory.join("manifest.json"), &Manifest)
+		.expect("manifest");
+
+	let Manifest_Digest = Hosted::Digest::Bytes::Fn(Manifest.as_bytes());
+
+	let Seen = Outputs::Capture(&Dir, &Out_Directory, "fp", &Manifest_Digest)
+		.expect("capture large output");
+
+	assert_eq!(1, Seen.Files.len());
+
+	assert_eq!(Large.len() as u64, Seen.Files[0].Size);
+
+	assert_eq!(App_Digest, Seen.Files[0].Digest);
+
+	assert!(Hosted::Cache::Object::Matches(&Dir, &App_Digest));
+
+	assert!(Hosted::Cache::Object::Matches(&Dir, &Manifest_Digest));
+
+	std::fs::remove_file(Out_Directory.join("chunks/app.js"))
+		.expect("remove output");
+
+	assert_eq!(Some(1), Outputs::Restore(&Dir, &Out_Directory, &Seen));
+
+	assert_eq!(
+		Large,
+		std::fs::read(Out_Directory.join("chunks/app.js")).expect("restored")
+	);
+}
+

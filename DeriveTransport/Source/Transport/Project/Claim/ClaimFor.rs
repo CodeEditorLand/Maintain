@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Claim::ClaimFor: The first sorted claim that matches the entry's handler wire or shape name.
+//! # DeriveTransport::Transport::Project::Claim::ClaimFor: The first sorted claim that matches the entry's handler wire or shape name.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Project::Claim`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Project::Claim`; the parent module owns
 //!   the shared contract.
 
 /// The first sorted claim that matches the entry's handler wire or shape name.

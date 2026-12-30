@@ -272,12 +272,8 @@ pub fn Stage_Package(
 		Detail,
 	);
 
-	if Outcome.is_ok() && Automatic_Prune_Active() {
-		let _ = crate::Build::Package::Cache::Prune(
-			Root,
-			None,
-			crate::Build::Package::Cache::Maximum_Entries,
-		);
+	if Outcome.is_ok() {
+		Run_Automatic_Prune(Root);
 	}
 
 	Outcome
@@ -289,6 +285,20 @@ pub fn Stage_Package(
 pub(super) fn Automatic_Prune_Active() -> bool {
 	Hosted::Cache::Enabled::Fn()
 		&& !crate::Validate::Incremental::Bypass_Active()
+}
+
+/// Run the automatic bounded package-cache prune for one successful stage when
+/// `Automatic_Prune_Active()` holds; best effort and never fails the stage.
+pub(super) fn Run_Automatic_Prune(Root:&Path) {
+	if !Automatic_Prune_Active() {
+		return;
+	}
+
+	let _ = crate::Build::Package::Cache::Prune(
+		Root,
+		None,
+		crate::Build::Package::Cache::Maximum_Entries,
+	);
 }
 
 /// Copy, emit and verify an already derived package source.
@@ -429,21 +439,29 @@ fn Stage_Source_With_Decisions_Measured(
 
 			if Probe.Is_Hit() {
 				let Hit = (|| -> Result<Outcome, String> {
-					let Manifest_Bytes = std::fs::read(&Manifest_Path)
-						.map_err(|Why| format!("read BUILD.json: {Why}"))?;
+					let (Manifest_Digest, _) =
+						Hosted::Digest::Stream::Read(&Manifest_Path)
+							.map_err(|Why| format!("read BUILD.json: {Why}"))?;
 
 					let Manifest =
-						serde_json::from_slice::<Package_Manifest>(&Manifest_Bytes)
-							.map_err(|Why| format!("BUILD.json parse: {Why}"))?;
+						serde_json::from_reader::<_, Package_Manifest>(
+							std::io::BufReader::new(
+								std::fs::File::open(&Manifest_Path).map_err(|Why| {
+									format!("read BUILD.json: {Why}")
+								})?,
+							),
+						)
+						.map_err(|Why| format!("BUILD.json parse: {Why}"))?;
 
-					let Manifest_SHA256 =
-						crate::Build::Package::Checksum::Digest(&Manifest_Bytes);
-
-					let Sums_Bytes = std::fs::read(&Sums_Path)
-						.map_err(|Why| format!("read SHA256SUMS.txt: {Why}"))?;
+					let Manifest_SHA256 = Manifest_Digest.to_ascii_uppercase();
 
 					let Sums_SHA256 =
-						crate::Build::Package::Checksum::Digest(&Sums_Bytes);
+						Hosted::Digest::Stream::Read(&Sums_Path)
+							.map_err(|Why| {
+								format!("read SHA256SUMS.txt: {Why}")
+							})?
+							.0
+							.to_ascii_uppercase();
 
 					let Verification = Verify::Verify_Package_Known(
 						Path::new(&Source.Package_Root),
@@ -507,7 +525,7 @@ fn Stage_Source_With_Decisions_Measured(
 			.to_rfc3339_opts(chrono::SecondsFormat::AutoSi, false);
 
 		let Manifest = match &Previous {
-			Some((Bytes, Manifest)) => {
+			Some((Digest, Bytes, Manifest)) => {
 				let Candidate = Emit::Build_Manifest_With(
 					Source,
 					Plan,
@@ -517,7 +535,11 @@ fn Stage_Source_With_Decisions_Measured(
 
 				let Text = Emit::Render_Manifest(&Candidate)?;
 
-				if Text.as_bytes() == Bytes.as_slice() {
+				let Same = Text.len() as u64 == *Bytes
+					&& Hosted::Digest::Bytes::Fn(Text.as_bytes()).as_str()
+						== Digest.as_str();
+
+				if Same {
 					Candidate
 				} else {
 					Emit::Build_Manifest_With(Source, Plan, &Now, Some(&Files))?
@@ -756,15 +778,23 @@ fn Package_Outputs_Current(
 	State
 }
 
-/// Read the previous manifest bytes and parsed record when present.
+/// Read the previous manifest digest, byte length and parsed record when
+/// present.
 fn Read_Previous_Manifest(
 	Package_Root:&Path,
-) -> Option<(Vec<u8>, Package_Manifest)> {
-	let Bytes = std::fs::read(Package_Root.join(Manifest_File)).ok()?;
+) -> Option<(String, u64, Package_Manifest)> {
+	let Manifest_Path = Package_Root.join(Manifest_File);
 
-	let Manifest = serde_json::from_slice::<Package_Manifest>(&Bytes).ok()?;
+	let (Digest, Bytes) = Hosted::Digest::Stream::Read(&Manifest_Path).ok()?;
 
-	Some((Bytes, Manifest))
+	let Handle = std::fs::File::open(&Manifest_Path).ok()?;
+
+	let Manifest = serde_json::from_reader::<_, Package_Manifest>(
+		std::io::BufReader::new(Handle),
+	)
+	.ok()?;
+
+	Some((Digest, Bytes, Manifest))
 }
 
 /// Keep only file rows (dropping directory rows) as a relative-path map.

@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Call::Visit: Walk one expression for variant uses.
+//! # DeriveChannel::Channel::Extract::Call::Visit: Walk one expression for variant uses.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::Call`; the parent module owns the
+//! - One leaf of `DeriveChannel::Channel::Extract::Call`; the parent module owns the
 //!   shared contract.
 
 /// Walk one expression for variant uses.

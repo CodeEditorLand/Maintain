@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Pin::ChannelServerCount: The ChannelServer `CHANNELS` row count the manifest resolves or classifies.
+//! # DeriveTransport::Transport::Policy::Pin::ChannelServerCount: The ChannelServer `CHANNELS` row count the manifest resolves or classifies.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Policy::Pin`; the parent module owns the
+//! - One leaf of `DeriveTransport::Transport::Policy::Pin`; the parent module owns the
 //!   shared contract.
 
 /// The ChannelServer `CHANNELS` row count the manifest resolves or classifies.

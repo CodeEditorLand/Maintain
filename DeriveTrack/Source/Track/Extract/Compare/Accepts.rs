@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Compare::Accepts: Whether one predicate form accepts a method name.
+//! # DeriveTrack::Track::Extract::Compare::Accepts: Whether one predicate form accepts a method name.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Compare`; the parent module owns the
+//! - One leaf of `DeriveTrack::Track::Extract::Compare`; the parent module owns the
 //!   shared contract.
 
 /// Whether one predicate form accepts a method name.

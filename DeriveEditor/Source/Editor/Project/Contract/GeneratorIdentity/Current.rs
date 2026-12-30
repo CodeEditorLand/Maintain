@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract::GeneratorIdentity::Current: The identity of the running producer.
+//! # DeriveEditor::Editor::Project::Contract::GeneratorIdentity::Current: The identity of the running producer.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract::GeneratorIdentity`; the
+//! - One leaf of `DeriveEditor::Editor::Project::Contract::GeneratorIdentity`; the
 //!   parent module owns the shared contract.
 
 impl Struct {

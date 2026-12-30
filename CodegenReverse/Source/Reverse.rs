@@ -6,7 +6,7 @@
 //!   `ReverseRoutes` module as one shared string pool over the repeated
 //!   `Shape`/`Proxy`/`Source` columns plus positional rows decoded at load by
 //!   `DecodeReverseRouteRow`, deriving `Family` and `HandlerID` from the row
-//!   exactly as `Derive::Reverse` does, and emit `ReverseRowCount`,
+//!   exactly as `DeriveReverse::Reverse` does, and emit `ReverseRowCount`,
 //!   `ReverseRouteCount`, `ReverseNotificationCount` and `ReverseRequestCount`
 //!   from the same row list.
 //! - `RenderPolicy::Fn(Rows:&[Route::Struct], Current:&str) -> Type<String>`:
@@ -17,8 +17,14 @@
 //! - `RenderProtocol::Fn(Protocol:&Project::Protocol::Struct) -> Type<String>`:
 //!   render the typed `ReverseProtocol` projection (`ReverseProtocolProxies`
 //!   and `ReverseProtocolShapes`) from the ExtHost protocol projection selected
-//!   from the same Rest fact rows; the shared write stage gates the changed
-//!   `.ts` output once at its real path.
+//!   from the same Rest fact rows as one shared string pool over the
+//!   `ID`/`Interface`/`Name`/`Methods` columns plus positional numeric rows
+//!   decoded at load; exported interfaces, arrays, row order and values are
+//!   unchanged. `RenderAdapters::Fn(Rows:&[Route::Struct]) -> Type<String>`
+//!   renders `ReverseAdapters` the same way with a shared
+//!   `Key`/`Shape`/`Proxy`/`Parameters`/`Codecs` string pool, positional
+//!   rows and flat parameter/codec index arrays; the shared write stage gates
+//!   each changed `.ts` output once at its real path.
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the rows and
 //!   the ExtHost protocol projection through `DeriveReverse::Reverse::Fn::Derive`,
 //!   render every output, write
@@ -57,7 +63,7 @@
 //!   authored sections.
 //!
 //! Because: the manifest and the fact section are pure projections of
-//! `Derive::Reverse`, so the build and `Codegen --Check` compare the same
+//! `DeriveReverse::Reverse`, so the build and `Codegen --Check` compare the same
 //! bytes.
 //!
 //! Schema index: `Reverse` declares its children and owns no definition of its

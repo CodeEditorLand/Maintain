@@ -157,5 +157,6 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Documentation::{Header, Policy, Scope, Tree, Verify};
+use ::DocumentationCore::{Header, Policy, Scope, Tree};
+use LibraryMaintain::Documentation::{Verify};
 use LibraryMaintain::Validate::Incremental;

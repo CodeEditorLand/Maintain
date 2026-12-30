@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Cocoon::ReverseRoutes: The generated Cocoon reverse route table.
+//! # DeriveImplementation::Implementation::Path::Cocoon::ReverseRoutes: The generated Cocoon reverse route table.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Cocoon`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Cocoon`; the parent module owns
 //!   the shared contract.
 
 /// The generated Cocoon reverse route table.

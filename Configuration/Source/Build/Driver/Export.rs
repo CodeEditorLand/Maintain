@@ -30,7 +30,7 @@
 //!   distribution settings are still refused because no installer was produced;
 //!   a build without `--no-bundle` keeps requiring the host bundle directory.
 //! - Verifies the pre-existing distribution artefacts a configured
-//!   `Configuration::Binary::{Sign,Notarize,Updater}` asks for on `package` and
+//!   `ConfigurationCore::Binary::{Sign,Notarize,Updater}` asks for on `package` and
 //!   `verify`: the platform signature (`codesign --verify`, `signtool verify`
 //!   or `gpg --verify`), the macOS notarization ticket (`xcrun stapler
 //!   validate`) and the updater manifest structure (mechanism:

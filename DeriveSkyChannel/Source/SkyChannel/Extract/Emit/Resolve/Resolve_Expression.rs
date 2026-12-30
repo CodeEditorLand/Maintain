@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Resolve::Resolve_Expression: The channel target an expression resolves to, when it resolves.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve::Resolve_Expression: The channel target an expression resolves to, when it resolves.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Resolve`; the parent
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve`; the parent
 //!   module owns the shared contract.
 
 /// The channel target an expression resolves to, when it resolves.

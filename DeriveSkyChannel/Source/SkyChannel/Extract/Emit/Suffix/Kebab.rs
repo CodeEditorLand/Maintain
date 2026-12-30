@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Suffix::Kebab: The kebab-case spelling of a camelCase suffix.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix::Kebab: The kebab-case spelling of a camelCase suffix.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Suffix`; the parent module
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix`; the parent module
 //!   owns the shared contract.
 
 /// The kebab-case spelling of a camelCase suffix (`setHtml` -> `set-html`).

@@ -1,4 +1,4 @@
-//! # Derive::Run::Entry::Resolve: The path a caller wrote, resolved against the Land root.
+//! # DeriveRun::Run::Entry::Resolve: The path a caller wrote, resolved against the Land root.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Entry`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Entry`; the parent module owns the shared
 //!   contract.
 
 /// The path a caller wrote, resolved against the Land root.

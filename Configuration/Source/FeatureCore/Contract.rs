@@ -168,11 +168,6 @@ pub fn Directory_Files(
 
 	Ok(Files
 		.into_iter()
-		.map(|At| {
-			At.strip_prefix(Root)
-				.unwrap_or(&At)
-				.to_string_lossy()
-				.replace('\\', "/")
-		})
+		.map(|At| Hosted::Path::Relative_Or::Fn(Root, &At))
 		.collect())
 }

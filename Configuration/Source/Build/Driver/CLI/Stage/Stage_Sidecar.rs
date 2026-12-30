@@ -10,18 +10,18 @@ pub(crate) fn Fn(
 	Environment:&BBTreeMap<String, String>,
 ) -> Type<()> {
 	let Triple =
-		crate::Build::Contract::Target::Detect::Fn().map_err(|Cause| {
+		::BuildTarget::Detect::Fn().map_err(|Cause| {
 			Enum::Refused(format!("cannot detect target triple: {Cause}"))
 		})?;
 
-	let Version = crate::Build::Contract::Target::Node::Resolve::Fn(
+	let Version = ::BuildTarget::Node::Resolve::Fn(
 		Root,
 		&Triple,
 		Environment.get("NODE_VERSION").map(String::as_str),
 	)
 	.map_err(Enum::Refused)?;
 
-	let Source = crate::Build::Contract::Target::Node::Executable::Fn(
+	let Source = ::BuildTarget::Node::Executable::Fn(
 		Root, &Triple, &Version,
 	);
 

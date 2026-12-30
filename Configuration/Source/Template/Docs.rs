@@ -8,7 +8,7 @@
 //!   directories and repository URLs, verifies the generated `Element/README.md`
 //!   card count/links against `Template::Registry::{Names, Emoji}`, verifies
 //!   the GitHub coverage matrix derived counts through
-//!   `Tools::CoverageMatrix::Verify_Path`, and detects stale Template index,
+//!   `ToolsCore::CoverageMatrix::Verify_Path`, and detects stale Template index,
 //!   Manual tree and CoverageMatrix `--Fix` cache markers (input digest or
 //!   output mismatch) without writing any file or cache entry. Emits one
 //!   `Maintain.Documentation.Publish.Docs` Stage record so

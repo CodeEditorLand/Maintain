@@ -1,0 +1,33 @@
+# PerformanceCore - The pure performance benchmark vocabulary leaf crate: Catalog, Contract, Evaluate, Model and Store.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "PerformanceCore 📊 - The pure performance benchmark vocabulary leaf crate: Catalog, Contract, Evaluate, Model and Store."
+edition.workspace = true
+license.workspace = true
+name = "PerformanceCore"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "PerformanceCore"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Hosted = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

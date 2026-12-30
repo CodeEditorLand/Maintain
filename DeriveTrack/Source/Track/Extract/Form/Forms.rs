@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Form::Forms: The predicate forms one `Matches` body states.
+//! # DeriveTrack::Track::Extract::Form::Forms: The predicate forms one `Matches` body states.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
 /// The predicate forms one `Matches` body states.

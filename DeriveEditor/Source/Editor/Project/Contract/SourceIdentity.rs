@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract::SourceIdentity: The identity of the source text one projection was derived from.
+//! # DeriveEditor::Editor::Project::Contract::SourceIdentity: The identity of the source text one projection was derived from.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
 //!   the shared contract.
 
 /// The identity of the source text one projection was derived from.

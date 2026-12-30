@@ -15,7 +15,7 @@
 //!   `Build::Resolution::Host::Tauri_Environment` merge and the same workbench
 //!   route the Tauri configuration override uses; empty for Rest trees), the
 //!   executable facts and copy path (Tauri only; `Request.Exe_Path` records an
-//!   override), the node facts (`Build::Contract::Target::Node::{Resolve,
+//!   override), the node facts (`BuildTarget::Node::{Resolve,
 //!   Executable}`; version from `Element/SideCar/Cache.json`, falling back to
 //!   the executable's `--version`), and the HTTP entrypoint candidate.
 //! - The portable host directory name comes from `Runtime::Host::Label::Fn`.
@@ -107,7 +107,7 @@ pub fn Derive(
 
 	let Target_Dir = Root.join(&Plan.Out_Directory);
 
-	let Triple = crate::Build::Contract::Target::Detect::Fn()
+	let Triple = ::BuildTarget::Detect::Fn()
 		.map_err(|Why| format!("detect target triple: {Why}"))?;
 
 	let Requested_Node = Environment
@@ -115,14 +115,14 @@ pub fn Derive(
 		.map(|Each| Each.trim().to_string())
 		.filter(|Each| !Each.is_empty());
 
-	let Major = crate::Build::Contract::Target::Node::Resolve::Fn(
+	let Major = ::BuildTarget::Node::Resolve::Fn(
 		Root,
 		&Triple,
 		Requested_Node.as_deref(),
 	)
 	.map_err(|Why| format!("resolve package node runtime: {Why}"))?;
 
-	let Node_Executable = crate::Build::Contract::Target::Node::Executable::Fn(
+	let Node_Executable = ::BuildTarget::Node::Executable::Fn(
 		Root, &Triple, &Major,
 	);
 
@@ -362,7 +362,7 @@ fn Node_Version(
 ) -> Result<String, String> {
 	let Cache = Root.join("Element/SideCar/Cache.json");
 
-	if let Ok(Text) = std::fs::read_to_string(&Cache) {
+	if let Ok(Text) = Hosted::Scan::File::Text(&Cache) {
 		if let Ok(Entries) =
 			::DeriveRuntime::Runtime::Extract::Fn(&Text, &Cache.display().to_string())
 		{

@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Scan::Strip_Comments: Remove Rust line and block comments without touching string literals.
+//! # DeriveReverse::Reverse::Sender::Scan::Strip_Comments: Remove Rust line and block comments without touching string literals.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
 /// Remove Rust line and block comments without touching string literals.

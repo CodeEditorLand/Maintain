@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Protocol::Fn: select the ExtHost protocol projection from the Rest fact rows
+//! # DeriveReverse::Reverse::Project::Protocol::Fn: select the ExtHost protocol projection from the Rest fact rows
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Project::Protocol`; the parent module owns
+//! - One leaf of `DeriveReverse::Reverse::Project::Protocol`; the parent module owns
 //!   the shared contract.
 
 /// Select the ExtHost protocol projection from the Rest fact rows.

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract: the projection contract records
+//! # DeriveEditor::Editor::Project::Contract: the projection contract records
 //!
 //! ## Contract
 //!

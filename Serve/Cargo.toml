@@ -31,3 +31,6 @@ Runtime = { workspace = true }
 # --- External crates ---
 serde_json = { workspace = true }
 tokio = { workspace = true, features = ["net"] }
+
+[dev-dependencies]
+TestSupport = { workspace = true }

@@ -1,4 +1,4 @@
-//! # Derive::Handler::Project::Handler: one IPC handler symbol
+//! # DeriveHandler::Handler::Project::Handler: one IPC handler symbol
 //!
 //! ## Contract
 //!

@@ -28,19 +28,23 @@ pub fn Fn(Rows:&[Row]) -> String {
 	let mut Out = String::new();
 
 	Out.push_str(
-		r#"// Typed service registry projected from Maintain::Codegen::Generator::Services::Record::Manifest by Maintain Codegen Services.
+		r#"// Typed service registry projected from CodegenServices::Services::Record::Manifest by Maintain Codegen Services.
 // Consume through CelServiceKey / ReadCelService; CelServiceRegistry and LookupCelService live in Services.Table.ts; do not edit by hand.
 //
-export const CelServiceKey = {
+const CelServiceKeyNames = [
 "#,
 	);
 
 	for Row in Rows {
-		let _ = write!(Out, "\t{}: {:?},\n", Row.Key, Row.Key);
+		let _ = writeln!(Out, "\t{:?},", Row.Key);
 	}
 
 	Out.push_str(
-		r#"} as const;
+		r#"] as const;
+
+export const CelServiceKey = Object.fromEntries(
+	CelServiceKeyNames.map((Key): [typeof Key, typeof Key] => [Key, Key]),
+) as { readonly [Key in (typeof CelServiceKeyNames)[number]]: Key };
 
 export type CelServiceKeyName = (typeof CelServiceKey)[keyof typeof CelServiceKey];
 //
@@ -60,7 +64,7 @@ pub fn Table(Rows:&[Row]) -> String {
 	let mut Out = String::new();
 
 	Out.push_str(
-		r#"// Typed service registry rows projected from Maintain::Codegen::Generator::Services::Record::Manifest by Maintain Codegen Services.
+		r#"// Typed service registry rows projected from CodegenServices::Services::Record::Manifest by Maintain Codegen Services.
 // Consume through CelServiceRegistry / LookupCelService; CelServiceKey and ReadCelService live in Services.Registry.ts; do not edit by hand.
 //
 import { CelServiceKey, type CelServiceKeyName } from "./Services.Registry.js";

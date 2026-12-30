@@ -26,18 +26,29 @@
 //!   `Max_Entries` (`0` = no cap) are evicted; valid unselected markers are
 //!   kept. Corrupt envelope files are removed by the shared manager collection
 //!   and counted. Returns `Prune_Report` and emits one
-//!   `Maintain.Package.CachePrune` stage record.
+//!   `Maintain.Package.CachePrune` stage record. Inside
+//!   `Validate::Incremental::Bypass_Scope` (`Bypass_Active`) both are no-ops:
+//!   they clear only the process-local last-prune snapshot (pending
+//!   invalidation counts stay intact) and return the default report without
+//!   scanning, evicting or emitting a stage record, mirroring
+//!   `Validate::Incremental::Prune`.
 //! - `Invalidate(Root)` evicts every package cache entry;
 //!   `Invalidate_Cross_Owner(Root, Changed)` does so only when
 //!   `Cross_Owner_Changed(Changed)`; `Maintain(Root, Changed, DryRun)` is the
 //!   one maintenance entry point (cross-owner invalidation followed by bounded
-//!   prune, no-op on `DryRun`).
+//!   prune, no-op on `DryRun`). Inside `Validate::Incremental::Bypass_Scope`
+//!   (`Bypass_Active`) all three are no-ops: they clear only the process-local
+//!   last-prune snapshot (pending invalidation counts stay intact) and return
+//!   zero/default without removing entries, mirroring `Validate::Incremental`.
 //! - `Prune_Report::Invalidated` carries the package entries evicted by
 //!   `Invalidate`/`Invalidate_Cross_Owner` since the previous prune pass;
 //!   `Last_Prune()` / `Last_Invalidated()` expose the process-local snapshot
 //!   for `Performance::Metrics` (`Package_Prune` row, `package-prune` JSONL
-//!   kind, `package.prune-*` budgets) and `Reset_Prune_State()` clears it for
-//!   test isolation. No second cache or store is created.
+//!   kind, `package.prune-*` budgets), `Clear_Last_Prune()` clears only the
+//!   last-prune snapshot (leaving pending invalidation counts intact) so a
+//!   caller such as `Build::Watch` can tell whether its own cycle produced a
+//!   fresh prune report, and `Reset_Prune_State()` clears both for test
+//!   isolation. No second cache or store is created.
 //! - `MUST` preserve `BUILD.json`/`SHA256SUMS.txt` reuse, `Verify`/`Probe`/
 //!   `Ledger` semantics and atomic swap; GC only evicts cache entries/objects,
 //!   never package outputs. The next stage after eviction/prune records fresh
@@ -80,6 +91,14 @@ pub const Cross_Owner_Prefixes:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Configuration",
 
 	"Element/Maintain/Configuration/Source/Configuration.rs",
+
+	"Element/Maintain/ConfigurationCore/Source",
+
+	"Element/Maintain/ConfigurationCore/Cargo.toml",
+
+	"Element/Maintain/BuildTarget/Source",
+
+	"Element/Maintain/BuildTarget/Cargo.toml",
 
 	"Element/Mountain/Cargo.toml",
 
@@ -158,7 +177,7 @@ static LAST_PRUNE:std::sync::Mutex<Option<Prune_Report>> =
 	std::sync::Mutex::new(None);
 
 fn Normalize_Changed(Text:&str) -> String {
-	let mut Out = Text.trim().replace('\\', "/");
+	let mut Out = Hosted::Path::Slash::Fn(Text.trim());
 
 	while Out.starts_with("./") {
 		Out = Out[2..].to_string();
@@ -187,7 +206,7 @@ fn Is_Package_Namespace(Namespace:&str) -> bool {
 }
 
 fn Normalize_Path(Root:&Path, Text:&str) -> String {
-	let mut Raw = Text.trim().replace('\\', "/");
+	let mut Raw = Hosted::Path::Slash::Fn(Text.trim());
 
 	while Raw.starts_with("./") {
 		Raw = Raw[2..].to_string();
@@ -203,10 +222,8 @@ fn Normalize_Path(Root:&Path, Text:&str) -> String {
 
 	let Canonical = std::fs::canonicalize(&Absolute).unwrap_or(Absolute);
 
-	Canonical.to_string_lossy().replace('\\', "/")
+	Hosted::Path::Slash::Fn(&Canonical.to_string_lossy())
 }
-
-fn Normalize_Output(Text:&str) -> String { Text.replace('\\', "/") }
 
 /// Validated package marker shape with its package root and output paths.
 enum Shape {
@@ -366,8 +383,8 @@ fn Marker_Shape(
 
 			let Expected_App = Package_Root.join("app");
 
-			if Normalize_Output(Expected_App.to_string_lossy().as_ref())
-				!= Normalize_Output(App.to_string_lossy().as_ref())
+			if Hosted::Path::Slash::Fn(&Expected_App.to_string_lossy())
+				!= Hosted::Path::Slash::Fn(&App.to_string_lossy())
 			{
 				return None;
 			}
@@ -406,6 +423,9 @@ fn Has_Corrupt_Object(
 }
 
 /// Bounded GC/pruning of stale, corrupt and excess package stage-cache entries.
+/// An active Full/Release bypass scope clears only the process-local
+/// `Last_Prune` snapshot (pending invalidation counts stay intact) and returns
+/// the default report without scanning or evicting entries.
 pub fn Prune(
 	Root:&Path,
 
@@ -417,6 +437,9 @@ pub fn Prune(
 }
 
 /// `Prune` with an owner-supplied dead-entry predicate for package entries.
+/// An active Full/Release bypass scope clears only the process-local
+/// `Last_Prune` snapshot (pending invalidation counts stay intact) and returns
+/// the default report without scanning or evicting entries.
 pub fn Prune_With_Dead(
 	Root:&Path,
 
@@ -426,6 +449,12 @@ pub fn Prune_With_Dead(
 
 	Extra:Option<&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool>,
 ) -> Prune_Report {
+	if crate::Validate::Incremental::Bypass_Active() {
+		Clear_Last_Prune();
+
+		return Prune_Report::default();
+	}
+
 	let (Report, Measured) = Hosted::Stage::Measure(|| {
 		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
@@ -637,8 +666,17 @@ pub fn Prune_With_Dead(
 }
 
 /// Evict every package stage-cache entry (copy and full stage) and sweep
-/// unreferenced package objects through the shared collection owner.
+/// unreferenced package objects through the shared collection owner. An active
+/// Full/Release bypass scope clears only the process-local `Last_Prune`
+/// snapshot (pending invalidation counts stay intact) and returns 0 without
+/// removing entries.
 pub fn Invalidate(Root:&Path) -> usize {
+	if crate::Validate::Incremental::Bypass_Active() {
+		Clear_Last_Prune();
+
+		return 0;
+	}
+
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
@@ -654,8 +692,17 @@ pub fn Invalidate(Root:&Path) -> usize {
 }
 
 /// Invalidate every package cache entry when a profile/config/product/source/
-/// output cross-owner path changed; unrelated changes return zero.
+/// output cross-owner path changed; unrelated changes return zero. An active
+/// Full/Release bypass scope clears only the process-local `Last_Prune`
+/// snapshot (pending invalidation counts stay intact) and returns 0 without
+/// removing entries.
 pub fn Invalidate_Cross_Owner(Root:&Path, Changed:&[String]) -> usize {
+	if crate::Validate::Incremental::Bypass_Active() {
+		Clear_Last_Prune();
+
+		return 0;
+	}
+
 	if !Cross_Owner_Changed(Changed) {
 		return 0;
 	}
@@ -664,9 +711,17 @@ pub fn Invalidate_Cross_Owner(Root:&Path, Changed:&[String]) -> usize {
 }
 
 /// One package-cache maintenance pass: cross-owner invalidation followed by a
-/// bounded prune; `DryRun` is a no-op.
+/// bounded prune; `DryRun` is a no-op, and an active Full/Release bypass scope
+/// clears only the process-local `Last_Prune` snapshot (pending invalidation
+/// counts stay intact) and returns the default report without removing entries.
 pub fn Maintain(Root:&Path, Changed:&[String], DryRun:bool) -> Prune_Report {
 	if DryRun {
+		return Prune_Report::default();
+	}
+
+	if crate::Validate::Incremental::Bypass_Active() {
+		Clear_Last_Prune();
+
 		return Prune_Report::default();
 	}
 
@@ -686,13 +741,20 @@ pub fn Last_Invalidated() -> u64 {
 	PENDING_INVALIDATED.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// Clear only the process-local last-prune snapshot (leaving pending
+/// invalidation counts intact) so a caller can tell whether its own invocation
+/// produced a fresh package prune report.
+pub fn Clear_Last_Prune() {
+	if let Ok(mut Guard) = LAST_PRUNE.lock() {
+		*Guard = None;
+	}
+}
+
 /// Reset process-local prune/invalidation snapshots for test isolation.
 pub fn Reset_Prune_State() {
 	PENDING_INVALIDATED.store(0, std::sync::atomic::Ordering::Relaxed);
 
-	if let Ok(mut Guard) = LAST_PRUNE.lock() {
-		*Guard = None;
-	}
+	Clear_Last_Prune();
 }
 
 use std::path::{Path, PathBuf};

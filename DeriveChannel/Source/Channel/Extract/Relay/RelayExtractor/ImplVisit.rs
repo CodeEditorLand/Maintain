@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Relay::RelayExtractor::ImplVisit: `Parse::Visit::Trait<Vec<Relay::Struct>> for RelayExtractor` implementation
+//! # DeriveChannel::Channel::Extract::Relay::RelayExtractor::ImplVisit: `Parse::Visit::Trait<Vec<Relay::Struct>> for RelayExtractor` implementation
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::Relay::RelayExtractor`; the parent
+//! - One leaf of `DeriveChannel::Channel::Extract::Relay::RelayExtractor`; the parent
 //!   module owns the shared contract.
 
 impl ::DeriveEditor::Editor::Parse::Visit::Trait<Vec<Relay::Struct>> for Struct<'_> {

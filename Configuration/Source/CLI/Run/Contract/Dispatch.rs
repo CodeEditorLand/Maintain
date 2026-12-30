@@ -418,7 +418,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 		}) => {
 			let Budget = match Budget {
 				Some(Text) => {
-					match crate::Tools::PruneIncremental::Parse_Bytes(&Text) {
+					match ::ToolsCore::PruneIncremental::Parse_Bytes(&Text) {
 						Ok(Bytes) => Some(Bytes),
 
 						Err(Cause) => {
@@ -432,7 +432,7 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				None => None,
 			};
 
-			Clean::Fn(crate::Tools::PruneIncremental::Options {
+			Clean::Fn(::ToolsCore::PruneIncremental::Options {
 				Scope:Operation,
 				Apply,
 				Force,

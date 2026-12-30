@@ -25,7 +25,7 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {
 
 	if Show {
 		let (Count, Keys) =
-			crate::Knowledge::Ingest::Show::Fn(std::path::Path::new(&Store))
+			::KnowledgeCore::Ingest::Show::Fn(std::path::Path::new(&Store))
 				.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 		println!("store {} holds {} service record(s)", Store, Count);
@@ -45,7 +45,7 @@ pub fn Fn(Ingest:Option<String>, Store:Option<String>, Show:bool) -> Type<()> {
 
 	println!(
 		"ingested {} service record(s) into {}",
-		crate::Knowledge::Ingest::Fn::Fn(
+		::KnowledgeCore::Ingest::Fn::Fn(
 			std::path::Path::new(&Store),
 			std::path::Path::new(&Ingest),
 		)

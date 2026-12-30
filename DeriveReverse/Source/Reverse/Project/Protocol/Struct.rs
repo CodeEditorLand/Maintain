@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Protocol::Struct: the selected ExtHost protocol projection
+//! # DeriveReverse::Reverse::Project::Protocol::Struct: the selected ExtHost protocol projection
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Project::Protocol`; the parent module owns
+//! - One leaf of `DeriveReverse::Reverse::Project::Protocol`; the parent module owns
 //!   the shared contract.
 
 /// The selected ExtHost protocol projection.

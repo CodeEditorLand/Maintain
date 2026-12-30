@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Constants::Vine: the Vine source tree the channel scan reads
+//! # DeriveSkyChannel::SkyChannel::Constants::Vine: the Vine source tree the channel scan reads
 //!
 //! ## Contract
 //!

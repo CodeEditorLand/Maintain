@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Maintain: the Maintain source paths
+//! # DeriveImplementation::Implementation::Path::Maintain: the Maintain source paths
 //!
 //! ## Contract
 //!

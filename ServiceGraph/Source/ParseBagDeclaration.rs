@@ -4,7 +4,7 @@
 //!
 //! - `Fn(Text) -> Vec<String>`: top-level property keys of `interface
 //!   CelServicesProbe` in a `Services.d.ts` text, delegated to the canonical
-//!   `Codegen::Generator::Services::Inspect::BagKeys::Writable` reader (the
+//!   `CodegenServices::Services::Inspect::BagKeys::Writable` reader (the
 //!   same OXC extraction the Services codegen and parity gate use). Nested
 //!   type-literal members are not included; `readonly` properties and method
 //!   signatures are skipped, matching the declaration shape the bag scanner

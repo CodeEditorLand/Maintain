@@ -1,4 +1,4 @@
-//! # Derive::DTO::Manifest::Mapped: One Mountain wire type already mapped to a Common DTO.
+//! # DeriveDTO::DTO::Manifest::Mapped: One Mountain wire type already mapped to a Common DTO.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Manifest`; the parent module owns the shared
 //!   contract.
 
 /// One Mountain wire type already mapped to a Common DTO.

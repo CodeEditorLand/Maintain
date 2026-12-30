@@ -15,7 +15,7 @@ pub fn Fn(
 ) -> Vec<(String, Vec<(String, String, String)>)> {
 	let mut Out:Vec<(String, Vec<(String, String, String)>)> = Vec::new();
 
-	let Ok(Rows) = crate::Knowledge::Claim::All::Fn(Store) else {
+	let Ok(Rows) = ::KnowledgeCore::Claim::All::Fn(Store) else {
 		return Out;
 	};
 

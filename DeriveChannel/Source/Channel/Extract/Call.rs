@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Call: Read every `SkyEvent::Enum::<Variant>.AsStr()` call site.
+//! # DeriveChannel::Channel::Extract::Call: Read every `SkyEvent::Enum::<Variant>.AsStr()` call site.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Read every `SkyEvent::Enum::<Variant>.AsStr()` call site.

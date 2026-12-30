@@ -1,4 +1,4 @@
-//! # Derive::DTO::Parse::Flatten_Use_Tree: Flatten one `use` tree into alias -> normalized path.
+//! # DeriveDTO::DTO::Parse::Flatten_Use_Tree: Flatten one `use` tree into alias -> normalized path.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Parse`; the parent module owns the shared
 //!   contract.
 
 /// Flatten one `use` tree into alias -> normalized path.

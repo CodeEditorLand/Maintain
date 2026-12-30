@@ -44,7 +44,7 @@ pub fn Fn(
 		))
 	})?;
 
-	let Artefact = crate::Knowledge::Publish::Fn(
+	let Artefact = ::KnowledgeCore::Publish::Fn(
 		std::path::Path::new(&Store),
 		&Element,
 		&Kind,

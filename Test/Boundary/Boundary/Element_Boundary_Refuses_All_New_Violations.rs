@@ -18,18 +18,25 @@ fn Fn() {
 	)
 	.expect("write Cargo.toml");
 
+	let Padding = "x".repeat(200_000);
+
 	std::fs::write(
 		Air.join("package.json"),
-		r#"{
-			"dependencies": { "@codeeditorland/water": "0.0.1" },
-			"devDependencies": { "@codeeditorland/researchkeys": "0.0.1" }
-		}"#,
+		format!(
+			r#"{{
+			"pad": "{Padding}",
+			"dependencies": {{ "@codeeditorland/water": "0.0.1" }},
+			"devDependencies": {{ "@codeeditorland/researchkeys": "0.0.1" }}
+		}}"#
+		),
 	)
 	.expect("write package.json");
 
 	std::fs::write(
 		Air.join("Configuration/Source/Library.rs"),
-		"pub use Hosted::File;\npub use Local::*;\npub use crate::Other::Thing;\n",
+		format!(
+			"pub use Hosted::File;\npub use Local::*;\npub use crate::Other::Thing;\n// {Padding}\n"
+		),
 	)
 	.expect("write Library.rs");
 

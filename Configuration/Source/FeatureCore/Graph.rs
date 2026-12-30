@@ -430,12 +430,10 @@ fn Column_Text<'a>(
 
 	Name:&str,
 ) -> Option<&'a str> {
-	Row.Values.iter().find(|Each| Each.Name.as_str() == Name).and_then(|Each| {
-		match &Each.Value {
-			Store::Derived::Value::Enum::Text(Value) => Some(Value.as_str()),
-			_ => None,
-		}
-	})
+	match Row.Column(Name) {
+		Some(Store::Derived::Value::Enum::Text(Value)) => Some(Value.as_str()),
+		_ => None,
+	}
 }
 
 /// Prove graph closure and exhaustiveness over the canonical core rows.

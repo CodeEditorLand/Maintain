@@ -1,4 +1,4 @@
-//! # Derive::Runtime::Extract: read an acquisition cache
+//! # DeriveRuntime::Runtime::Extract: read an acquisition cache
 //!
 //! ## Contract
 //!

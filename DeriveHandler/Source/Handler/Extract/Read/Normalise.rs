@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Read::Normalise: The alphanumeric lower-case spelling of a name, so acronym runs, camel
+//! # DeriveHandler::Handler::Extract::Read::Normalise: The alphanumeric lower-case spelling of a name, so acronym runs, camel
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the
+//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module owns the
 //!   shared contract.
 
 /// The alphanumeric lower-case spelling of a name, so acronym runs, camel

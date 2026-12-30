@@ -25,8 +25,9 @@ pub(crate) struct Struct {
 	/// Surface family prefix (`VSCodeAPI`, `ExtHostRPC`, `VSCode`).
 	pub(crate) Family:Option<LitStr>,
 
-	/// Optional Maintain-generated surface table whose `Surface: "..."` rows
-	/// are the authored data the implemented files must appear in.
+	/// Optional Maintain-generated surface table whose surface rows (compact
+	/// `STRINGS`/columns or legacy `Surface: "..."` rows) are the authored data
+	/// the implemented files must appear in.
 	pub(crate) Surfaces:Option<LitStr>,
 }
 

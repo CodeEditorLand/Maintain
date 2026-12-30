@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Contract::Refusal: Why one construct was not lowered.
+//! # DeriveEditor::Editor::Lower::Contract::Refusal: Why one construct was not lowered.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract`; the parent module owns the
 //!   shared contract.
 
 /// Why one construct was not lowered.

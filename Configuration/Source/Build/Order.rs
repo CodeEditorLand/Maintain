@@ -1291,13 +1291,13 @@ fn Normalize_Input(Raw:&str) -> String {
 		}
 	}
 
-	Text.replace('\\', "/").trim_end_matches('/').to_string()
+	Hosted::Path::Slash::Fn(Text).trim_end_matches('/').to_string()
 }
 
 fn Clean_Output(Raw:&str) -> String {
 	let Base = Raw.split('#').next().unwrap_or(Raw).trim();
 
-	Base.trim_end_matches('/').replace('\\', "/")
+	Hosted::Path::Slash::Fn(Base.trim_end_matches('/'))
 }
 
 /// Whether the matched producer output is an allowlisted duplicate-producer
@@ -1326,7 +1326,7 @@ fn Producer_Output(Raw:&str) -> String {
 	let Trimmed = Raw.trim();
 
 	if Trimmed.starts_with("Target/Knowledge.redb#") {
-		return Trimmed.replace('\\', "/");
+		return Hosted::Path::Slash::Fn(Trimmed);
 	}
 
 	Clean_Output(Trimmed)

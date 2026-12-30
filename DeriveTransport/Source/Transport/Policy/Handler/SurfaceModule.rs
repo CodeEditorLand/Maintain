@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Handler::SurfaceModule: The generated Surface RPC handler module.
+//! # DeriveTransport::Transport::Policy::Handler::SurfaceModule: The generated Surface RPC handler module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Policy::Handler`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Policy::Handler`; the parent module owns
 //!   the shared contract.
 
 /// The generated Surface RPC handler module.

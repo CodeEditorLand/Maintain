@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Contract::Scope::Name: The projected type one name has, if the scope knows it.
+//! # DeriveEditor::Editor::Lower::Contract::Scope::Name: The projected type one name has, if the scope knows it.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract::Scope`; the parent module
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract::Scope`; the parent module
 //!   owns the shared contract.
 
 impl Struct {

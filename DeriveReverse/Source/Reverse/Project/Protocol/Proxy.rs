@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Protocol::Proxy: one selected `ExtHost*` proxy row
+//! # DeriveReverse::Reverse::Project::Protocol::Proxy: one selected `ExtHost*` proxy row
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Project::Protocol`; the parent module owns
+//! - One leaf of `DeriveReverse::Reverse::Project::Protocol`; the parent module owns
 //!   the shared contract.
 
 /// One selected `ExtHost*` proxy row.

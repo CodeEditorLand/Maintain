@@ -72,6 +72,10 @@
 //!   the `land.verification-outcome/1` schema, across Validate, Gate, Test,
 //!   Regenerate and Provenance stages, sorted by stage/name/namespace. It is a
 //!   projection of the existing ledger, never a second cache or store kind.
+//!   `Scenario::Cache` two-output pass+report rows are included (probed and
+//!   report-object verified through `Scenario::Cache::Decode_Current`: PASS
+//!   verdict and summary verdict plus a report scenario reference matching
+//!   `scenario:<ID>`) and pruned/corrupt-checked by the same GC owner.
 //! - `Prune(Root, Stage, Keep: Option<&[String]>, Max_Entries) -> Prune_Report`:
 //!   bounded GC over the shared ledger for one stage namespace (every
 //!   `Verification_Namespaces` entry when `Stage` is empty). It evicts corrupt
@@ -92,17 +96,29 @@
 //!   every consumer shares one collection policy, count and reclaimed-byte
 //!   computation. `Prune_Except(.., Excluded)` / `Prune_With_Dead_Except(..)`
 //!   exclude the listed namespaces (`Gate_Owned_Namespaces` for Gate-owned
-//!   slots) so a caller's generic pass never duplicates `Gate::Incremental`'s
-//!   targeted prune. `Last_Prune()` / `Last_Invalidated()` expose the
+//!   slots, `Validate_Owned_Namespaces` for Validate-owned slots and
+//!   `Generic_Prune_Excluded_Namespaces` for both) so a caller's generic pass
+//!   never duplicates `Gate::Incremental`'s targeted prune or
+//!   `Validate::Prune_Ledger`'s validate/certificate pass.
+//!   `Last_Prune()` / `Last_Invalidated()` expose the
 //!   process-local last completed prune snapshot and pending invalidation
-//!   count; `Reset_Prune_State()` clears them for test isolation.
+//!   count; `Clear_Last_Prune()` clears only the snapshot and
+//!   `Reset_Prune_State()` clears both for test isolation.
 //! - `Invalidate(Root, Stage, Name) -> usize` /
 //!   `Invalidate_Stage(Root, Stage) -> usize` /
 //!   `Invalidate_Generator(Root, Stage, Name, Generator) -> usize`: cross-owner
 //!   invalidation hooks for a removed or changed slot, a stage family whose
 //!   owner or configuration changed (empty `Stage` = every verification
 //!   namespace) and one slot recorded under a stale semantic generator
-//!   identity.
+//!   identity. `Invalidate` and `Invalidate_Generator` heal corrupt slot
+//!   entries (undecodable, foreign schema, empty outputs or an `Output_Digest`
+//!   not matching the recorded rows) and leave valid stage markers of other
+//!   output classes alone.
+//!   All invalidation hooks (`Invalidate`, `Invalidate_Stage`,
+//!   `Invalidate_Generator`, `Invalidate_Cross_Owner`) and every prune entry
+//!   are no-ops inside `Bypass_Scope` (`Bypass_Active`): they clear only the
+//!   process-local `Last_Prune` snapshot and preserve pending invalidation
+//!   counts, so full/release runs never mutate the verification ledger.
 //! - `Cross_Owner_Changed(Changed)` / `Invalidate_Cross_Owner(Root, Changed)
 //!   -> usize`: normalize changed paths and, when any Registry, Ownership,
 //!   WorkspaceTopology, Template, Configuration or workspace/package config
@@ -130,6 +146,9 @@
 /// Thread-local bypass depth used by `--Full` / `--Release`: while active,
 /// shared verification probes are `Cache_Disabled` misses and records are
 /// skipped, so nested certificate/validator/gate checks never reuse a pass.
+/// Pool owners capture `Bypass_Active()` before dispatch and call
+/// `Bypass_Scope::Inherit` on each worker so the bypass also covers rayon work
+/// closures that spawn nested verification checks.
 std::thread_local! {
 	static BYPASS_DEPTH:std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
@@ -152,6 +171,19 @@ impl Bypass_Scope {
 		BYPASS_DEPTH.with(|Depth| Depth.set(Depth.get().saturating_add(1)));
 
 		Bypass_Guard
+	}
+
+	/// Enter a worker-local bypass scope when the spawning thread captured
+	/// `Outer == true`. Pool work closures capture `Bypass_Active()` before
+	/// dispatch and call this on each worker so full/release bypass is
+	/// inherited across rayon workers (the thread-local scope is not propagated
+	/// by the pool itself) while normal cached runs stay untouched.
+	pub fn Inherit(Outer:bool) -> Option<Bypass_Guard> {
+		match Outer {
+			true => Some(Self::Enter()),
+
+			false => None,
+		}
 	}
 }
 
@@ -741,8 +773,31 @@ pub fn Identity(
 	)
 }
 
+/// Reject a hit whose decoded marker records a `Stage` different from the
+/// caller's verification stage. `Stage` is part of the ledger classification
+/// and GC routing, so a stage-tampered marker must miss and re-run instead of
+/// being replayed while Outcomes/Prune classify it differently.
+fn Stage_Matched(
+	Decision:Hosted::Stage::Cache::Probe,
+
+	Stage:&str,
+) -> Hosted::Stage::Cache::Probe {
+	if Decision.Is_Hit()
+		&& Decision.Marker().is_some_and(|Marker| Marker.Stage != Stage)
+	{
+		return Hosted::Stage::Cache::Probe::Miss {
+			Cache:Hosted::Stage::Cache_Status::Miss,
+
+			Why:Hosted::Stage::Why_Rebuilt::Output_Changed,
+		};
+	}
+
+	Decision
+}
+
 /// Probe the pass outcome of one identity; a hit requires the marker identity
-/// to match and its single recorded row to equal the canonical pass row.
+/// to match, its recorded Stage to equal `Stage`, and its single recorded row
+/// to equal the canonical pass row.
 pub fn Probe(
 	Root:&std::path::Path,
 
@@ -764,18 +819,21 @@ pub fn Probe(
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	Hosted::Stage::Cache::Probe(&Manager, Identity, |Outputs| {
-		if Outputs.len() == 1
-			&& Outputs[0].At == Expected.At
-			&& Outputs[0].Digest == Expected.Digest
-		{
-			Hosted::Stage::Cache::Output_State::Current
-		} else if Outputs.is_empty() {
-			Hosted::Stage::Cache::Output_State::Missing
-		} else {
-			Hosted::Stage::Cache::Output_State::Changed
-		}
-	})
+	Stage_Matched(
+		Hosted::Stage::Cache::Probe(&Manager, Identity, |Outputs| {
+			if Outputs.len() == 1
+				&& Outputs[0].At == Expected.At
+				&& Outputs[0].Digest == Expected.Digest
+			{
+				Hosted::Stage::Cache::Output_State::Current
+			} else if Outputs.is_empty() {
+				Hosted::Stage::Cache::Output_State::Missing
+			} else {
+				Hosted::Stage::Cache::Output_State::Changed
+			}
+		}),
+		Stage,
+	)
 }
 
 /// Record a passing outcome for one identity in the shared stage cache.
@@ -944,8 +1002,8 @@ pub fn Decode_Report(Bytes:&[u8]) -> Option<::ValidateModel::Report::Report> {
 	Some(Report_Model { Name, Results })
 }
 
-/// Probe an exact cached validator report; the recorded object must exist and
-/// verify against its digest.
+/// Probe an exact cached validator report; the marker Stage must equal `Stage`
+/// and the recorded object must exist and verify against its digest.
 pub fn Probe_Report(
 	Root:&std::path::Path,
 
@@ -967,33 +1025,36 @@ pub fn Probe_Report(
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
-	Hosted::Stage::Cache::Probe(&Manager, Identity, |Outputs| {
-		if Outputs.len() != 1 {
-			return match Outputs.is_empty() {
-				true => Hosted::Stage::Cache::Output_State::Missing,
+	Stage_Matched(
+		Hosted::Stage::Cache::Probe(&Manager, Identity, |Outputs| {
+			if Outputs.len() != 1 {
+				return match Outputs.is_empty() {
+					true => Hosted::Stage::Cache::Output_State::Missing,
 
-				false => Hosted::Stage::Cache::Output_State::Changed,
-			};
-		}
+					false => Hosted::Stage::Cache::Output_State::Changed,
+				};
+			}
 
-		let Each = &Outputs[0];
+			let Each = &Outputs[0];
 
-		if Each.At != Expected {
-			return Hosted::Stage::Cache::Output_State::Changed;
-		}
+			if Each.At != Expected {
+				return Hosted::Stage::Cache::Output_State::Changed;
+			}
 
-		match Hosted::Stage::Cache::Read_Object(&Manager, &Each.Digest) {
-			Some(Bytes) if Hosted::Digest::Bytes::Fn(&Bytes) == Each.Digest => {
-				Hosted::Stage::Cache::Output_State::Current
-			},
+			match Hosted::Stage::Cache::Read_Object(&Manager, &Each.Digest) {
+				Some(Bytes) if Hosted::Digest::Bytes::Fn(&Bytes) == Each.Digest => {
+					Hosted::Stage::Cache::Output_State::Current
+				},
 
-			_ => Hosted::Stage::Cache::Output_State::Missing,
-		}
-	})
+				_ => Hosted::Stage::Cache::Output_State::Missing,
+			}
+		}),
+		Stage,
+	)
 }
 
-/// Record one passing validator report as a verified content object plus one
-/// virtual report row.
+/// Record one passing validator report (no `Error` rows) as a verified content
+/// object plus one virtual report row; a failed report is never recorded.
 pub fn Record_Report(
 	Root:&std::path::Path,
 
@@ -1005,7 +1066,7 @@ pub fn Record_Report(
 
 	Report:&::ValidateModel::Report::Report,
 ) -> bool {
-	if Bypass_Active() {
+	if Bypass_Active() || !Report.Ok(false) {
 		return false;
 	}
 
@@ -1359,8 +1420,9 @@ impl Outcome_Row {
 /// Every recorded verification outcome in the shared `Hosted::Stage::Cache`
 /// ledger, sorted by stage, name and namespace. Includes pass outcomes and
 /// verified report rows of Validate, Gate, Test, Regenerate and Provenance
-/// (any marker with the shared verification schema); no second cache or store
-/// kind is read.
+/// (any marker with the shared verification schema), including the two-output
+/// `Scenario::Cache` pass+`ScenarioReport` rows; no second cache or store kind
+/// is read.
 pub fn Outcomes(Root:&std::path::Path) -> Vec<Outcome_Row> {
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
@@ -1377,9 +1439,7 @@ pub fn Outcomes(Root:&std::path::Path) -> Vec<Outcome_Row> {
 			continue;
 		}
 
-		let Outputs_Valid = !Marker.Outputs.is_empty()
-			&& Marker.Output_Digest
-				== Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs);
+		let Outputs_Valid = Marker_Shape_Valid(&Marker);
 
 		let Expected = Pass_Output(&Marker.Stage, &Entry.Name);
 
@@ -1391,9 +1451,12 @@ pub fn Outcomes(Root:&std::path::Path) -> Vec<Outcome_Row> {
 			&& Marker.Outputs[0].At == Report_At(&Marker.Stage, &Entry.Name)
 			&& !Marker.Outputs[0].Digest.is_empty();
 
-		// Only verification pass rows and verified report rows belong to the
-		// shared verification ledger view; other stage-cache slots are skipped.
-		if !(Outputs_Valid && (Pass_Outcome || Report)) {
+		let Scenario_Row = Is_Scenario_Row(&Marker, &Entry.Name);
+
+		// Only verification pass rows and verified report rows (including the
+		// scenario pass+report two-output row) belong to the shared verification
+		// ledger view; other stage-cache slots are skipped.
+		if !(Outputs_Valid && (Pass_Outcome || Report || Scenario_Row)) {
 			continue;
 		}
 
@@ -1407,10 +1470,16 @@ pub fn Outcomes(Root:&std::path::Path) -> Vec<Outcome_Row> {
 			continue;
 		}
 
-		let Probe = match Pass_Outcome {
-			true => Probe(Root, &Identity, &Marker.Stage, &Entry.Name),
+		let Probe = match (Pass_Outcome, Scenario_Row) {
+			(true, _) => Probe(Root, &Identity, &Marker.Stage, &Entry.Name),
 
-			false => Probe_Report(Root, &Identity, &Marker.Stage, &Entry.Name),
+			(false, true) => {
+				Probe_Scenario(&Manager, &Identity, &Marker, &Entry.Name)
+			},
+
+			(false, false) => {
+				Probe_Report(Root, &Identity, &Marker.Stage, &Entry.Name)
+			},
 		};
 
 		Out.push(Outcome_Row {
@@ -1669,7 +1738,27 @@ pub const Maximum_Entries:usize = 4096;
 pub const Gate_Owned_Namespaces:&[&str] =
 	&["maintain-gate", "maintain-typescript-validity"];
 
-/// Cross-owner paths whose changes invalidate every verification outcome.
+/// Verification namespaces owned by `Validate::Prune_Ledger` (validator rows
+/// and validator-certificate rows); generic maintenance callers exclude them
+/// when `Validate::Run_Gated` already pruned them, so one Gate/Watch/Pipeline
+/// cycle never prunes Validate-owned namespaces twice.
+pub const Validate_Owned_Namespaces:&[&str] =
+	&["maintain-validate", "maintain-validate-certificate"];
+
+/// Verification namespaces excluded from generic maintenance because their
+/// owning stage prunes them itself: Gate-owned (`Gate::Incremental::Prune_Owned`)
+/// and Validate-owned (`Validate::Prune_Ledger`). Watch, Pipeline and CLI Gate
+/// generic prunes pass this list so every namespace is pruned once per cycle.
+pub const Generic_Prune_Excluded_Namespaces:&[&str] = &[
+	"maintain-gate",
+	"maintain-typescript-validity",
+	"maintain-validate",
+	"maintain-validate-certificate",
+];
+
+/// Cross-owner paths whose changes invalidate every verification outcome:
+/// registry/ledger metadata, verification model/report/cache/gate contracts,
+/// workspace/dependency metadata leaves, and Cargo/.config inputs.
 pub const Cross_Owner_Prefixes:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Registry.rs",
 
@@ -1691,6 +1780,158 @@ pub const Cross_Owner_Prefixes:&[&str] = &[
 
 	"Element/Maintain/ServiceGraph/Cargo.toml",
 
+	"Element/Maintain/KnowledgeCore/Source",
+
+	"Element/Maintain/KnowledgeCore/Cargo.toml",
+
+	"Element/Maintain/PerformanceDocumentation/Source",
+
+	"Element/Maintain/PerformanceDocumentation/Cargo.toml",
+
+	"Element/Maintain/PerformanceCore/Source",
+
+	"Element/Maintain/PerformanceCore/Cargo.toml",
+
+	"Element/Maintain/TemplateCore/Source",
+
+	"Element/Maintain/TemplateCore/Cargo.toml",
+
+	"Element/Maintain/Manual/Source",
+
+	"Element/Maintain/Manual/Cargo.toml",
+
+	"Element/Maintain/Facts/Source",
+
+	"Element/Maintain/Facts/Cargo.toml",
+
+	"Element/Maintain/ToolsCore/Source",
+
+	"Element/Maintain/ToolsCore/Cargo.toml",
+
+	"Element/Maintain/ConfigurationCore/Source",
+
+	"Element/Maintain/ConfigurationCore/Cargo.toml",
+
+	"Element/Maintain/Census/Source",
+
+	"Element/Maintain/Census/Cargo.toml",
+
+	"Element/Maintain/CLIEliminate/Source",
+
+	"Element/Maintain/CLIEliminate/Cargo.toml",
+
+	"Element/Maintain/MaintainDeclaration/Source",
+
+	"Element/Maintain/MaintainDeclaration/Cargo.toml",
+
+	"Element/Maintain/DocumentationCore/Source",
+
+	"Element/Maintain/DocumentationCore/Cargo.toml",
+
+	"Element/Maintain/RunFallback/Source",
+
+	"Element/Maintain/RunFallback/Cargo.toml",
+
+	"Element/Maintain/RunVariable/Source",
+
+	"Element/Maintain/RunVariable/Cargo.toml",
+
+	"Element/Maintain/RunArgument/Source",
+
+	"Element/Maintain/RunArgument/Cargo.toml",
+
+	"Element/Maintain/RunSwitch/Source",
+
+	"Element/Maintain/RunSwitch/Cargo.toml",
+
+	"Element/Maintain/BuildVariable/Source",
+
+	"Element/Maintain/BuildVariable/Cargo.toml",
+
+	"Element/Maintain/BuildFallback/Source",
+
+	"Element/Maintain/BuildFallback/Cargo.toml",
+
+	"Element/Maintain/BuildTarget/Source",
+
+	"Element/Maintain/BuildTarget/Cargo.toml",
+
+	"Element/Maintain/BuildEnvironment/Source",
+
+	"Element/Maintain/BuildEnvironment/Cargo.toml",
+
+	"Element/Maintain/BuildManifest/Source",
+
+	"Element/Maintain/BuildManifest/Cargo.toml",
+
+	"Element/Maintain/BuildError/Source",
+
+	"Element/Maintain/BuildError/Cargo.toml",
+
+	"Element/Maintain/BuildArgument/Source",
+
+	"Element/Maintain/BuildArgument/Cargo.toml",
+
+	"Element/Maintain/RunError/Source",
+
+	"Element/Maintain/RunError/Cargo.toml",
+
+	"Element/Maintain/RunRender/Source",
+
+	"Element/Maintain/RunRender/Cargo.toml",
+
+	"Element/Maintain/RunWorkbench/Source",
+
+	"Element/Maintain/RunWorkbench/Cargo.toml",
+
+	"Element/Maintain/RunMerge/Source",
+
+	"Element/Maintain/RunMerge/Cargo.toml",
+
+	"Element/Maintain/RunProfileModel/Source",
+
+	"Element/Maintain/RunProfileModel/Cargo.toml",
+
+	"Element/Maintain/RunResolve/Source",
+
+	"Element/Maintain/RunResolve/Cargo.toml",
+
+	"Element/Maintain/RunLog/Source",
+
+	"Element/Maintain/RunLog/Cargo.toml",
+
+	"Element/Maintain/RunWatcher/Source",
+
+	"Element/Maintain/RunWatcher/Cargo.toml",
+
+	"Element/Maintain/RunConfig/Source",
+
+	"Element/Maintain/RunConfig/Cargo.toml",
+
+	"Element/Maintain/RunProfile/Source",
+
+	"Element/Maintain/RunProfile/Cargo.toml",
+
+	"Element/Maintain/LanguageAssociations/Source",
+
+	"Element/Maintain/LanguageAssociations/Cargo.toml",
+
+	"Element/Maintain/AssetTables/Source",
+
+	"Element/Maintain/AssetTables/Cargo.toml",
+
+	"Element/Maintain/ContributionGraph/Source",
+
+	"Element/Maintain/ContributionGraph/Cargo.toml",
+
+	"Element/Maintain/VerificationMatrix/Source",
+
+	"Element/Maintain/VerificationMatrix/Cargo.toml",
+
+	"Element/Maintain/FeatureMatrix/Source",
+
+	"Element/Maintain/FeatureMatrix/Cargo.toml",
+
 	"Element/Maintain/CodegenDTO/Source",
 
 	"Element/Maintain/CodegenDTOModel/Source",
@@ -1706,6 +1947,34 @@ pub const Cross_Owner_Prefixes:&[&str] = &[
 	"Element/Maintain/DeriveSkyChannel/Source",
 
 	"Element/Maintain/DeriveHandler/Source",
+
+	"Element/Maintain/FeatureCore/Source",
+
+	"Element/Maintain/FeatureCore/Cargo.toml",
+
+	"Element/Maintain/Generator/Source",
+
+	"Element/Maintain/Generator/Cargo.toml",
+
+	"Element/Maintain/Boundary/Source",
+
+	"Element/Maintain/Boundary/Cargo.toml",
+
+	"Element/Maintain/Manifest/Source",
+
+	"Element/Maintain/Manifest/Cargo.toml",
+
+	"Element/Maintain/Scenario/Source",
+
+	"Element/Maintain/Scenario/Cargo.toml",
+
+	"Element/Maintain/DecisionPolicy/Source",
+
+	"Element/Maintain/DecisionPolicy/Cargo.toml",
+
+	"Element/Maintain/Grammar/Source",
+
+	"Element/Maintain/Grammar/Cargo.toml",
 
 	"Element/Maintain/Configuration/Source/Ownership",
 
@@ -1932,12 +2201,137 @@ fn Is_Report_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
 		&& !Marker.Outputs[0].Digest.is_empty()
 }
 
-fn Is_Verification_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+/// Scenario cache rows (`Scenario::Cache`) carry two outputs: the canonical
+/// pass row plus the scenario report object row under `ScenarioReport.<Name>`.
+/// They are verification rows of the shared ledger and must be scanned/pruned
+/// like single-output report rows (with the second output as the object digest).
+fn Is_Scenario_Slot(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+	Marker.Stage == ::Scenario::Cache::Stage && Name.starts_with("scenario:")
+}
+
+fn Is_Scenario_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+	if !Is_Scenario_Slot(Marker, Name) {
+		return false;
+	}
+
+	let Expected = Pass_Output(&Marker.Stage, Name);
+
+	Marker.Outputs.len() == 2
+		&& Marker.Outputs[0].At == Expected.At
+		&& Marker.Outputs[0].Digest == Expected.Digest
+		&& Marker.Outputs[1].At == ::Scenario::Cache::Report_At(Name)
+		&& !Marker.Outputs[1].Digest.is_empty()
+}
+
+fn Report_Digest(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> Option<String> {
+	if Is_Report_Row(Marker, Name) {
+		Some(Marker.Outputs[0].Digest.clone())
+	} else if Is_Scenario_Row(Marker, Name) {
+		Some(Marker.Outputs[1].Digest.clone())
+	} else {
+		None
+	}
+}
+
+/// Whether the recorded verification marker reconstructs a valid
+/// `Hosted::Stage::Cache::Identity` (valid namespace/name and non-empty
+/// generator, input and configuration digests); an invalid identity can never
+/// hit and `Outcomes` skips it, so GC treats the row as corrupt.
+fn Marker_Identity_Valid(
+	Namespace:&str,
+
+	Name:&str,
+
+	Marker:&Hosted::Stage::Cache::Marker,
+) -> bool {
+	Hosted::Stage::Cache::Identity::New(Namespace, Name, &Marker.Generator)
+		.With_Input(&Marker.Input_Digest)
+		.With_Configuration(&Marker.Configuration_Digest)
+		.Valid()
+}
+
+/// Whether a verification report row's content object is missing, hash-corrupt
+/// or (for `Scenario::Cache` two-output rows) present with a hash-valid payload
+/// that is not a current passing scenario result for this slot
+/// (`Scenario::Cache::Decode_Current`: PASS verdict and summary verdict plus a
+/// report scenario reference matching `scenario:<ID>`).
+fn Report_Corrupt(
+	Manager:&Hosted::Cache::Manager::Manager,
+
+	Marker:&Hosted::Stage::Cache::Marker,
+
+	Name:&str,
+) -> bool {
+	let Some(Digest) = Report_Digest(Marker, Name) else {
+		return false;
+	};
+
+	let Some(Bytes) = Hosted::Stage::Cache::Read_Object(Manager, &Digest) else {
+		return true;
+	};
+
+	Is_Scenario_Row(Marker, Name)
+		&& ::Scenario::Cache::Decode_Current(Name, &Bytes).is_none()
+}
+
+fn Probe_Scenario(
+	Manager:&Hosted::Cache::Manager::Manager,
+
+	Identity:&Hosted::Stage::Cache::Identity,
+
+	Marker:&Hosted::Stage::Cache::Marker,
+
+	Name:&str,
+) -> Hosted::Stage::Cache::Probe {
+	let Expected = Pass_Output(&Marker.Stage, Name);
+
+	let Report_At = ::Scenario::Cache::Report_At(Name);
+
+	let Report_Digest = Marker
+		.Outputs
+		.get(1)
+		.map(|Each| Each.Digest.clone())
+		.unwrap_or_default();
+
+	let Valid_Object = Hosted::Stage::Cache::Read_Object(Manager, &Report_Digest)
+		.is_some_and(|Bytes| {
+			::Scenario::Cache::Decode_Current(Name, &Bytes).is_some()
+		});
+
+	Hosted::Stage::Cache::Probe(Manager, Identity, |Outputs| {
+		if Outputs.len() == 2
+			&& Outputs[0].At == Expected.At
+			&& Outputs[0].Digest == Expected.Digest
+			&& Outputs[1].At == Report_At
+			&& Outputs[1].Digest == Report_Digest
+			&& Valid_Object
+		{
+			Hosted::Stage::Cache::Output_State::Current
+		} else if Outputs.is_empty() {
+			Hosted::Stage::Cache::Output_State::Missing
+		} else {
+			Hosted::Stage::Cache::Output_State::Changed
+		}
+	})
+}
+
+/// Whether a decoded marker has the shared schema, a non-empty output list and
+/// an `Output_Digest` equal to `Digest_Outputs(&Outputs)`. A marker failing
+/// this shape is corrupt in prune and targeted invalidation, regardless of its
+/// output class; valid-schema markers of other output classes (for example
+/// gate section rows) pass this check and stay with their stage owner.
+fn Marker_Shape_Valid(Marker:&Hosted::Stage::Cache::Marker) -> bool {
 	Marker.Schema == Hosted::Stage::Cache::Schema
 		&& !Marker.Outputs.is_empty()
 		&& Marker.Output_Digest
 			== Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs)
-		&& (Is_Pass_Row(Marker, Name) || Is_Report_Row(Marker, Name))
+}
+
+fn Is_Verification_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool {
+	Marker_Shape_Valid(Marker)
+		&& (Is_Pass_Row(Marker, Name)
+			|| Is_Report_Row(Marker, Name)
+			|| Is_Scenario_Row(Marker, Name))
 }
 
 /// Bounded GC/pruning of the shared verification outcome ledger.
@@ -1950,10 +2344,23 @@ fn Is_Verification_Row(Marker:&Hosted::Stage::Cache::Marker, Name:&str) -> bool 
 /// `Updated`, name, producer and source) are evicted in one
 /// `Hosted::Stage::Cache::Collect_With_Dead` pass
 /// (guarded `Manager::Evict`, leases respected) with the shared object sweep.
+/// `Scenario::Cache` two-output pass+report rows are verification rows: their
+/// second output (`ScenarioReport.<Name>`) is the report object digest checked
+/// for corruption/healing (missing/hash-corrupt object or a payload that is
+/// not a current passing scenario result for the slot: malformed or non-pass
+/// verdict, failed summary verdict, or report scenario reference not matching
+/// `scenario:<ID>`), while the first pass row is validated canonically. A `scenario:` slot in Maintain.Test whose marker has a valid
+/// schema/output digest but a non-canonical output shape is also corrupt and
+/// evicted by prune/invalidate, as is any verification row whose recorded
+/// generator/input/configuration identity fields are incomplete (it can never
+/// hit and `Outcomes` skips it).
 /// Valid stage markers of other output classes in the same namespace (for
 /// example `gate:<Name>#Outcome` sections) are left to their stage owner and
 /// never treated as corrupt. Never records a pass outcome, never fails a
-/// caller, and emits one `Maintain.Verify.CachePrune` stage record.
+/// caller, and emits one `Maintain.Verify.CachePrune` stage record. An active
+/// Full/Release bypass scope (`Bypass_Active`) is a no-op: the process-local
+/// `Last_Prune` snapshot is cleared (pending invalidation counts stay intact)
+/// and an empty `Prune_Report` is returned without scanning or evicting rows.
 pub fn Prune(
 	Root:&std::path::Path,
 
@@ -2013,6 +2420,12 @@ pub fn Prune_With_Dead_Except(
 
 	Excluded:&[&str],
 ) -> Prune_Report {
+	if Bypass_Active() {
+		Clear_Last_Prune();
+
+		return Prune_Report::default();
+	}
+
 	let (Report, Measured) = Hosted::Stage::Measure(|| {
 		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
@@ -2061,14 +2474,7 @@ pub fn Prune_With_Dead_Except(
 			);
 
 			let Marker = match Decoded {
-				Ok(Marker)
-					if Marker.Schema == Hosted::Stage::Cache::Schema
-						&& !Marker.Outputs.is_empty()
-						&& Marker.Output_Digest
-							== Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs) =>
-				{
-					Marker
-				},
+				Ok(Marker) if Marker_Shape_Valid(&Marker) => Marker,
 
 				_ => {
 					Scanned += 1;
@@ -2090,6 +2496,22 @@ pub fn Prune_With_Dead_Except(
 			}
 
 			if !Is_Verification_Row(&Marker, &Entry.Name) {
+				if Is_Scenario_Slot(&Marker, &Entry.Name) {
+					// A `scenario:<ID>` slot in Maintain.Test must carry the
+					// canonical pass or pass+ScenarioReport shape; a marker with
+					// a valid schema/output digest but another shape is corrupt
+					// and healed by eviction.
+					Scanned += 1;
+
+					Corrupt += 1;
+
+					*Scanned_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
+
+					*Corrupt_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
+
+					Victims.insert(Identity);
+				}
+
 				// Valid stage markers of other output classes (for example
 				// `gate:<Name>#Outcome` sections) stay with their stage owner.
 				continue;
@@ -2099,13 +2521,22 @@ pub fn Prune_With_Dead_Except(
 
 			*Scanned_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
 
-			if Is_Report_Row(&Marker, &Entry.Name)
-				&& Hosted::Stage::Cache::Read_Object(
-					&Manager,
-					&Marker.Outputs[0].Digest,
-				)
-				.is_none()
-			{
+			let Identity_Current =
+				Marker_Identity_Valid(&Entry.Namespace, &Entry.Name, &Marker);
+
+			if !Identity_Current {
+				Corrupt += 1;
+
+				*Corrupt_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
+
+				Victims.insert(Identity);
+
+				continue;
+			}
+
+			let Corrupt_Report = Report_Corrupt(&Manager, &Marker, &Entry.Name);
+
+			if Corrupt_Report {
 				Corrupt += 1;
 
 				*Corrupt_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
@@ -2310,9 +2741,20 @@ pub fn Prune_With_Dead_Except(
 }
 
 /// Evict one verification pass/report row slot in the namespace of `Stage`;
-/// returns the number of entries removed. Corrupt entries in the slot are
-/// healed; valid stage markers of other output classes are left alone.
+/// returns the number of entries removed. Corrupt entries (undecodable,
+/// foreign-schema, empty outputs or an `Output_Digest` not matching the
+/// recorded rows) and malformed `scenario:<ID>` slots in the slot are healed;
+/// valid stage markers of other output classes are left alone. An active
+/// Full/Release bypass scope clears the process-local `Last_Prune` snapshot
+/// (pending invalidation counts stay intact) and returns 0 without removing
+/// rows.
 pub fn Invalidate(Root:&std::path::Path, Stage:&str, Name:&str) -> usize {
+	if Bypass_Active() {
+		Clear_Last_Prune();
+
+		return 0;
+	}
+
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	let Namespace = Namespace_For_Stage(Stage);
@@ -2326,7 +2768,13 @@ pub fn Invalidate(Root:&std::path::Path, Stage:&str, Name:&str) -> usize {
 			Entry.Payload.clone(),
 		) {
 			Ok(Marker) if Marker.Schema == Hosted::Stage::Cache::Schema => {
-				Marker.Stage == Stage && Is_Verification_Row(&Marker, &Entry.Name)
+				if !Marker_Shape_Valid(&Marker) {
+					return true;
+				}
+
+				Marker.Stage == Stage
+					&& (Is_Verification_Row(&Marker, &Entry.Name)
+						|| Is_Scenario_Slot(&Marker, &Entry.Name))
 			},
 
 			_ => true,
@@ -2345,8 +2793,16 @@ pub fn Invalidate(Root:&std::path::Path, Stage:&str, Name:&str) -> usize {
 /// `Verification_Namespaces` entry when `Stage` is empty), then sweep
 /// unreferenced objects; returns the number of entries removed. Used when an
 /// owner, generator registry or configuration input changes and every cached
-/// outcome of the family must be recomputed.
+/// outcome of the family must be recomputed. An active Full/Release bypass
+/// scope clears the process-local `Last_Prune` snapshot (pending invalidation
+/// counts stay intact) and returns 0 without removing rows.
 pub fn Invalidate_Stage(Root:&std::path::Path, Stage:&str) -> usize {
+	if Bypass_Active() {
+		Clear_Last_Prune();
+
+		return 0;
+	}
+
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	let Target = match Stage.is_empty() {
@@ -2370,12 +2826,19 @@ pub fn Invalidate_Stage(Root:&std::path::Path, Stage:&str) -> usize {
 }
 
 /// Evict verification pass/report rows for one slot (`Stage`, `Name`) whose
-/// recorded semantic generator identity differs from `Generator`; returns the
-/// number of rows removed. Per-slot generator identities include the slot name
-/// in most families, so this hook is deliberately scoped to one slot; an empty
-/// `Stage`, `Name` or `Generator` is a no-op and never wipes the ledger. For a
-/// stage-wide generator or configuration change use `Invalidate_Stage` or
-/// prune with the active slot list.
+/// recorded semantic generator identity differs from `Generator`, or whose
+/// recorded identity fields are incomplete/invalid; corrupt entries in that
+/// slot (undecodable, foreign-schema, empty outputs or an `Output_Digest` not
+/// matching the recorded rows) are healed regardless of the requested
+/// generator, while valid markers of other output classes (for example a gate
+/// section marker in the same slot) are left alone. Returns the number of rows removed. Per-slot generator
+/// identities include the slot name in most families, so this hook is
+/// deliberately scoped to one slot; an empty `Stage`, `Name` or `Generator` is
+/// a no-op and never wipes the ledger. For a stage-wide generator or
+/// configuration change use `Invalidate_Stage` or prune with the active slot
+/// list. An active Full/Release bypass scope clears the process-local
+/// `Last_Prune` snapshot (pending invalidation counts stay intact) and returns
+/// 0 without removing rows.
 pub fn Invalidate_Generator(
 	Root:&std::path::Path,
 
@@ -2385,6 +2848,12 @@ pub fn Invalidate_Generator(
 
 	Generator:&str,
 ) -> usize {
+	if Bypass_Active() {
+		Clear_Last_Prune();
+
+		return 0;
+	}
+
 	if Stage.is_empty() || Name.is_empty() || Generator.is_empty() {
 		return 0;
 	}
@@ -2401,13 +2870,25 @@ pub fn Invalidate_Generator(
 		let Ok(Marker) = serde_json::from_value::<Hosted::Stage::Cache::Marker>(
 			Entry.Payload.clone(),
 		) else {
-			return false;
+			return true;
 		};
 
-		Marker.Schema == Hosted::Stage::Cache::Schema
-			&& Marker.Stage == Stage
-			&& Is_Verification_Row(&Marker, &Entry.Name)
-			&& Marker.Generator != Generator
+		if Marker.Schema != Hosted::Stage::Cache::Schema {
+			return true;
+		}
+
+		if !Marker_Shape_Valid(&Marker) {
+			return true;
+		}
+
+		if Marker.Stage != Stage {
+			return false;
+		}
+
+		(Is_Verification_Row(&Marker, &Entry.Name)
+			|| Is_Scenario_Slot(&Marker, &Entry.Name))
+			&& (!Marker_Identity_Valid(&Entry.Namespace, &Entry.Name, &Marker)
+				|| Marker.Generator != Generator)
 	};
 
 	let Removed =
@@ -2420,8 +2901,16 @@ pub fn Invalidate_Generator(
 
 /// Invalidate every verification outcome entry when a cross-owner metadata or
 /// configuration path changed; unrelated changes return zero and leave the
-/// ledger intact.
+/// ledger intact. An active Full/Release bypass scope clears the process-local
+/// `Last_Prune` snapshot (pending invalidation counts stay intact) and returns
+/// 0 without removing rows.
 pub fn Invalidate_Cross_Owner(Root:&std::path::Path, Changed:&[String]) -> usize {
+	if Bypass_Active() {
+		Clear_Last_Prune();
+
+		return 0;
+	}
+
 	if !Cross_Owner_Changed(Changed) {
 		return 0;
 	}
@@ -2441,13 +2930,20 @@ pub fn Last_Invalidated() -> u64 {
 	PENDING_INVALIDATED.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// Clear only the process-local last-prune snapshot (leaving pending
+/// invalidation counts intact) so a caller can tell whether its own invocation
+/// produced a fresh prune report.
+pub fn Clear_Last_Prune() {
+	if let Ok(mut Guard) = LAST_PRUNE.lock() {
+		*Guard = None;
+	}
+}
+
 /// Reset process-local prune/invalidation snapshots for test isolation.
 pub fn Reset_Prune_State() {
 	PENDING_INVALIDATED.store(0, std::sync::atomic::Ordering::Relaxed);
 
-	if let Ok(mut Guard) = LAST_PRUNE.lock() {
-		*Guard = None;
-	}
+	Clear_Last_Prune();
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

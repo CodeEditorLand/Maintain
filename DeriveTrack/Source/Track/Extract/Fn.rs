@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Fn: Read one Track dispatcher and its domain modules.
+//! # DeriveTrack::Track::Extract::Fn: Read one Track dispatcher and its domain modules.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveTrack::Track::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Read one Track dispatcher and its domain modules.

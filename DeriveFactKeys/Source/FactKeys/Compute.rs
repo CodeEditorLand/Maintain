@@ -1,4 +1,4 @@
-//! # Derive::FactKeys::Compute: compute every artifact and the certificate
+//! # DeriveFactKeys::FactKeys::Compute: compute every artifact and the certificate
 //!
 //! ## Contract
 //!
@@ -43,8 +43,8 @@ pub fn Fn(RepoRoot:&std::path::Path) -> Result<Artifacts, String> {
 	let Protocol = Store::Upstream::VSCodeProtocol::Read(&Store)
 		.map_err(|Why| format!("{}: {Why}", super::Constants::ProtocolFact))?;
 
-	let RouteText = std::fs::read_to_string(
-		RepoRoot.join(super::Constants::LanguageRouteSource),
+	let RouteText = Hosted::Scan::File::Text(
+		&RepoRoot.join(super::Constants::LanguageRouteSource),
 	)
 	.map_err(|Why| {
 		format!("{}: {Why}", super::Constants::LanguageRouteSource)

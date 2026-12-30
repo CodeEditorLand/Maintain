@@ -27,7 +27,7 @@ pub const Const:&str = "aggregate";
 
 /// The aggregate tree's input digest over the covered Element names.
 pub fn Input(LandRoot:&Path) -> Type<String> {
-	let All = crate::Documentation::Scope::Resolve::Fn(LandRoot, &[])?;
+	let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?;
 
 	let mut Parts:Vec<String> = vec!["documentation-aggregate/1".to_string()];
 
@@ -76,14 +76,14 @@ pub fn Build(
 	Target:&Scope::Struct,
 	Active:&str,
 ) -> Type<crate::Documentation::Render::Outcome::Struct> {
-	let All = crate::Documentation::Scope::Resolve::Fn(LandRoot, &[])?;
+	let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])?;
 
 	let Page = Html(Active, &All);
 
 	crate::Documentation::Render::Clean::Fn(&Target.Directory)?;
 
 	let Doc =
-		Target.Directory.join(crate::Documentation::Tree::Path).join("doc");
+		Target.Directory.join(::DocumentationCore::Tree::Path).join("doc");
 
 	std::fs::create_dir_all(&Doc)?;
 
@@ -94,7 +94,7 @@ pub fn Build(
 
 	let _ = Hosted::Scan::Cache::Note_Write(LandRoot, &[Index]);
 
-	crate::Documentation::Header::Fn(LandRoot, &Target.Directory)?;
+	::DocumentationCore::Header::Fn(LandRoot, &Target.Directory)?;
 
 	Ok(crate::Documentation::Render::Outcome::Struct {
 		Name:Target.Name.clone(),
@@ -121,4 +121,4 @@ use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use crate::Documentation::Scope;
+use ::DocumentationCore::Scope;

@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Source:&Path, Literal:&syn::LitStr) -> Result<String, syn::Error>`:
-//!   compiles `Source` with Rest through a local tokio runtime and returns the
-//!   emitted JavaScript text.
+//!   compiles `Source` with Rest through the Hosted::Execution Maintain Tokio
+//!   runtime (`Runtime::Build(Topology::Maintain().Tokio)` driven by
+//!   `Runtime::Block_On_Owned`) and returns the emitted JavaScript text.
 //! - Refuses a tokio runtime build failure, a Rest compile failure, or a
 //!   missing emitted `.js` with a `syn::Error` (mechanism: `Result`).
 //!
@@ -66,16 +67,17 @@ pub(super) fn Fn(
 		..Rest::Configuration::Request::Compile::Struct::default()
 	};
 
-	let Runtime = tokio::runtime::Builder::new_multi_thread()
-		.enable_all()
-		.build()
-		.map_err(|Error| {
-			syn::Error::new(Literal.span(), format!("tokio runtime: {}", Error))
-		})?;
+	let Runtime = Hosted::Execution::Runtime::Build(
+		Hosted::Execution::Topology::Topology::Maintain().Tokio,
+	)
+	.map_err(|Error| {
+		syn::Error::new(Literal.span(), format!("tokio runtime: {}", Error))
+	})?;
 
-	if let Err(Error) =
-		Runtime.block_on(Rest::Compiler::Lifecycle::Run::Fn::Fn(Options, false))
-	{
+	if let Err(Error) = Hosted::Execution::Runtime::Block_On_Owned(
+		&Runtime,
+		Rest::Compiler::Lifecycle::Run::Fn::Fn(Options, false),
+	) {
 		return Err(syn::Error::new(
 			Literal.span(),
 			format!("Rest compile failed for {}: {}", Source.display(), Error),

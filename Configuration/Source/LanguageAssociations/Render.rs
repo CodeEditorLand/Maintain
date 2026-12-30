@@ -4,7 +4,8 @@
 //!
 //! - `Rust(&Output)`: renders the typed tables into
 //!   `Element/Mountain/Configuration/Generated/Fact/LanguageAssociations.rs`
-//!   with the producer banner, schema tag, table digest, row counts and
+//!   with the producer banner, schema tag, table digest, row counts, one
+//!   shared `STRINGS` pool, numeric column tuples and const builders for the
 //!   `'static` row tables (`EXTENSIONS`, `FILENAMES`, `FILENAME_PATTERNS`,
 //!   `ALIASES`, `LANGUAGE_IDS`). Deterministic: no timestamps, stable row
 //!   order, trailing newline.
@@ -24,18 +25,11 @@
 
 use std::fmt::Write as _;
 
-use super::{
+use super::Derive::Domain;
+
+use ::LanguageAssociations::{
 	Compute,
-	Derive::Domain,
-	Model::{
-		AliasRow,
-		Counts,
-		ExtensionRow,
-		FilenameRow,
-		Output,
-		Output_Schema,
-		PatternRow,
-	},
+	Model::{Counts, Output, Output_Schema},
 };
 
 /// Stable domain id of the language-association derivation.
@@ -72,6 +66,27 @@ pub fn Provenance_Generator() -> Hosted::Provenance::Emit::Generator {
 
 fn Rust_Str(Text:&str) -> String { format!("{:?}", Text) }
 
+/// Intern one string in the shared generated language-association pool, returning its index.
+fn Intern(
+	Pool:&mut Vec<String>,
+
+	Index:&mut BBTreeMap<String, usize>,
+
+	Text:&str,
+) -> usize {
+	if let Some(At) = Index.get(Text) {
+		return *At;
+	}
+
+	let At = Pool.len();
+
+	Pool.push(Text.to_string());
+
+	Index.insert(Text.to_string(), At);
+
+	At
+}
+
 /// Render the generated Rust language-association tables.
 pub fn Rust(Output:&Output) -> String {
 	let mut Counts_Text = String::new();
@@ -102,68 +117,81 @@ pub fn Rust(Output:&Output) -> String {
 
 	let _ = writeln!(Counts_Text, "\tSupplemental:{Supplemental},");
 
-	let mut Extensions = String::new();
+	let mut Pool:Vec<String> = Vec::new();
+
+	let mut Index:BBTreeMap<String, usize> = BBTreeMap::new();
+
+	let mut ExtensionColumns = String::new();
 
 	for Row in &Output.Extensions {
-		let ExtensionRow { Extension, Language } = Row;
+		let Extension = Intern(&mut Pool, &mut Index, &Row.Extension);
 
-		let _ = writeln!(
-			Extensions,
-			"\tExtensionRow {{ Extension:{}, Language:{} }},",
-			Rust_Str(Extension),
-			Rust_Str(Language)
-		);
+		let Language = Intern(&mut Pool, &mut Index, &Row.Language);
+
+		let _ = writeln!(ExtensionColumns, "\t({Extension}, {Language}),");
 	}
 
-	let mut Filenames = String::new();
+	let mut FilenameColumns = String::new();
 
 	for Row in &Output.Filenames {
-		let FilenameRow { Filename, Language } = Row;
+		let Filename = Intern(&mut Pool, &mut Index, &Row.Filename);
 
-		let _ = writeln!(
-			Filenames,
-			"\tFilenameRow {{ Filename:{}, Language:{} }},",
-			Rust_Str(Filename),
-			Rust_Str(Language)
-		);
+		let Language = Intern(&mut Pool, &mut Index, &Row.Language);
+
+		let _ = writeln!(FilenameColumns, "\t({Filename}, {Language}),");
 	}
 
-	let mut Patterns = String::new();
+	let mut PatternColumns = String::new();
 
 	for Row in &Output.FilenamePatterns {
-		let PatternRow { Pattern, Language, OnPath } = Row;
+		let Pattern = Intern(&mut Pool, &mut Index, &Row.Pattern);
+
+		let Language = Intern(&mut Pool, &mut Index, &Row.Language);
 
 		let _ = writeln!(
-			Patterns,
-			"\tPatternRow {{ Pattern:{}, Language:{}, OnPath:{} }},",
-			Rust_Str(Pattern),
-			Rust_Str(Language),
-			OnPath
+			PatternColumns,
+			"\t({Pattern}, {Language}, {}),",
+			Row.OnPath
 		);
 	}
 
-	let mut Aliases = String::new();
+	let mut AliasColumns = String::new();
 
 	for Row in &Output.Aliases {
-		let AliasRow { Alias, Language } = Row;
+		let Alias = Intern(&mut Pool, &mut Index, &Row.Alias);
 
-		let _ = writeln!(
-			Aliases,
-			"\tAliasRow {{ Alias:{}, Language:{} }},",
-			Rust_Str(Alias),
-			Rust_Str(Language)
-		);
+		let Language = Intern(&mut Pool, &mut Index, &Row.Language);
+
+		let _ = writeln!(AliasColumns, "\t({Alias}, {Language}),");
 	}
 
-	let mut LanguageIDs = String::new();
+	let mut Language_ID_Columns = String::new();
 
 	for ID in &Output.LanguageIDs {
-		let _ = writeln!(LanguageIDs, "\t{},", Rust_Str(ID));
+		let At = Intern(&mut Pool, &mut Index, ID);
+
+		let _ = writeln!(Language_ID_Columns, "\t{At},");
+	}
+
+	let mut Strings = String::new();
+
+	for Value in &Pool {
+		let _ = writeln!(Strings, "\t{},", Rust_Str(Value));
 	}
 
 	let Schema = Rust_Str(&Output.Schema);
 
 	let Digest = Rust_Str(&Output.Digest);
+
+	let ExtensionCount = Extensions.to_string();
+
+	let FilenameCount = Filenames.to_string();
+
+	let PatternCount = FilenamePatterns.to_string();
+
+	let AliasCount = Aliases.to_string();
+
+	let LanguageIDCount = Languages.to_string();
 
 	::Generator::Render::Template::Fill(
 		include_str!("Render/Rust.template"),
@@ -171,18 +199,23 @@ pub fn Rust(Output:&Output) -> String {
 			("SCHEMA", Schema.as_str()),
 			("DIGEST", Digest.as_str()),
 			("COUNTS", Counts_Text.as_str()),
-			("EXTENSIONS", Extensions.as_str()),
-			("FILENAMES", Filenames.as_str()),
-			("FILENAME_PATTERNS", Patterns.as_str()),
-			("ALIASES", Aliases.as_str()),
-			("LANGUAGE_IDS", LanguageIDs.as_str()),
+			("STRINGS", Strings.as_str()),
+			("EXTENSION_COLUMNS", ExtensionColumns.as_str()),
+			("FILENAME_COLUMNS", FilenameColumns.as_str()),
+			("FILENAME_PATTERN_COLUMNS", PatternColumns.as_str()),
+			("ALIAS_COLUMNS", AliasColumns.as_str()),
+			("LANGUAGE_ID_COLUMNS", Language_ID_Columns.as_str()),
+			("EXTENSION_COUNT", ExtensionCount.as_str()),
+			("FILENAME_COUNT", FilenameCount.as_str()),
+			("FILENAME_PATTERN_COUNT", PatternCount.as_str()),
+			("ALIAS_COUNT", AliasCount.as_str()),
+			("LANGUAGE_ID_COUNT", LanguageIDCount.as_str()),
 		],
 	)
 }
 
 /// Computed structural invariants of the typed tables.
 pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
-	use bbtree::unsync::BBTreeMap;
 	use Hosted::Certificate::Invariant;
 
 	let Digest_Ok = Compute::Digest_Of(Output) == Output.Digest;
@@ -415,3 +448,5 @@ pub fn Artifacts(
 		),
 	]
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	let _Serial = crate::Support::Land::Serial();
+	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Scratch::Fn("documentation-publish");
 
-	let _Environment = crate::Support::Land::Isolate(&At);
+	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
@@ -69,6 +69,20 @@ fn Fn() {
 
 	assert_eq!(Manifest.Cache_Key, Publish::Manifest::Cache_Key(&Manifest));
 
+	let mut Invalid_Tree = Manifest.clone();
+
+	Invalid_Tree.Tree = String::new();
+
+	assert!(!Publish::Cache::Record(&At, &Invalid_Tree));
+
+	assert!(!Publish::Cache::Current(&At, &Invalid_Tree));
+
+	let mut Invalid_Source = Manifest.clone();
+
+	Invalid_Source.Cache_Key = String::new();
+
+	assert!(!Publish::Cache::Record(&At, &Invalid_Source));
+
 	assert!(Manifest.Links.is_empty());
 
 	let Verified =
@@ -79,6 +93,15 @@ fn Fn() {
 	assert!(Publish::Cache::Record(&At, &Manifest));
 
 	assert!(Publish::Cache::Current(&At, &Manifest));
+
+	assert!(!Publish::Cache::Record(&At, &Invalid_Tree));
+
+	assert!(!Publish::Cache::Record(&At, &Invalid_Source));
+
+	assert!(Publish::Cache::Current(&At, &Manifest));
+
+	assert!(Publish::Cache::Expected(&At, "scratch")
+		.is_some_and(|Each| Each.Cache_Key == Manifest.Cache_Key));
 
 	Verify::Fn(&At, std::slice::from_ref(&Target)).expect("verify current");
 
@@ -117,4 +140,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Documentation::{Header, Policy, Publish, Scope, Tree, Verify};
+use ::DocumentationCore::{Header, Policy, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Verify};

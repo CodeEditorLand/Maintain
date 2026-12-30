@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Type::TypeName: The projected type one TypeScript annotation names.
+//! # DeriveEditor::Editor::Extract::Type::TypeName: The projected type one TypeScript annotation names.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Type`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns the
 //!   shared contract.
 
 /// The projected type one TypeScript annotation names.

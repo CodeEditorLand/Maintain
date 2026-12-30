@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Derived::Struct: the reverse derivation outcome
+//! # DeriveReverse::Reverse::Project::Derived::Struct: the reverse derivation outcome
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Project::Derived`; the parent module owns
+//! - One leaf of `DeriveReverse::Reverse::Project::Derived`; the parent module owns
 //!   the shared contract.
 
 /// The reverse derivation outcome.

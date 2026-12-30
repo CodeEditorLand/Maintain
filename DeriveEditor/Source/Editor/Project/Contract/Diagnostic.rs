@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract::Diagnostic: What the producer managed to do with one module.
+//! # DeriveEditor::Editor::Project::Contract::Diagnostic: What the producer managed to do with one module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
 //!   the shared contract.
 
 /// What the producer managed to do with one module.

@@ -1,4 +1,4 @@
-//! # Derive::Discard::Extract: every intentional null acknowledgement in one module
+//! # DeriveDiscard::Discard::Extract: every intentional null acknowledgement in one module
 //!
 //! ## Contract
 //!

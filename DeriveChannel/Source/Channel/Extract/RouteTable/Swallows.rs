@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::RouteTable::Swallows: Read the `(Channel, Kind, Owner)` rows of the `Swallow` constant.
+//! # DeriveChannel::Channel::Extract::RouteTable::Swallows: Read the `(Channel, Kind, Owner)` rows of the `Swallow` constant.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::RouteTable`; the parent module owns
+//! - One leaf of `DeriveChannel::Channel::Extract::RouteTable`; the parent module owns
 //!   the shared contract.
 
 /// Read the `(Channel, Kind, Owner)` rows of the `Swallow` constant.

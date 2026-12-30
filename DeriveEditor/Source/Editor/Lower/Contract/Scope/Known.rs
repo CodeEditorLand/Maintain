@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Contract::Scope::Known: Whether one name may be read here.
+//! # DeriveEditor::Editor::Lower::Contract::Scope::Known: Whether one name may be read here.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract::Scope`; the parent module
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract::Scope`; the parent module
 //!   owns the shared contract.
 
 impl Struct {

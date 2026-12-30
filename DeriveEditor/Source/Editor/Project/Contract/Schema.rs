@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Contract::Schema: The schema version this module declares.
+//! # DeriveEditor::Editor::Project::Contract::Schema: The schema version this module declares.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Project::Contract`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Project::Contract`; the parent module owns
 //!   the shared contract.
 
 /// The schema version this module declares.

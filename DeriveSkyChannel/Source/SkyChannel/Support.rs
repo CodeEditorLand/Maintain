@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Support: private request-selection child modules
+//! # DeriveSkyChannel::SkyChannel::Support: private request-selection child modules
 
 #[path = "RequestCollector.rs"]
 pub mod RequestCollector;

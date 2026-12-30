@@ -1849,6 +1849,10 @@ fn Emit_Verification_Preserves_Stored_Pipeline_Row() {
 		Verification_Prune:None,
 
 		Impact:None,
+
+		Shard_Provenance:None,
+
+		Certificate_Outcomes:None,
 	};
 
 	LibraryMaintain::Performance::Metrics::Emit_Pipeline(Root, &Pipeline)
@@ -2115,6 +2119,48 @@ fn Scenario_Cache_Outcomes_Integrate_With_Shared_Ledger_Metrics_And_Override_Dig
 	assert_eq!(Verification.Scenario_Hits, 2);
 
 	assert_eq!(Verification.Scenario_Misses, 3);
+
+	let Pruned = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Pruned.Failed, 0);
+
+	assert!(Pruned.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Pruned >= 1
+	}));
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:cache-probe"
+	}));
+
+	let Sixth = ::Scenario::Runner::Run(Root, Path_Str, false, &Overrides)
+		.expect("post-prune scenario run");
+
+	assert_eq!(Sixth.Report.Verdict, ::Scenario::Report::Verdict::Pass);
+
+	let Rehydrated = LibraryMaintain::Performance::Metrics::Emit_Verification(
+		Root,
+		None,
+		None,
+		None,
+	)
+	.expect("emit metrics after post-prune re-record");
+
+	let Verification = Rehydrated.Verification.as_ref().expect("verification row");
+
+	assert_eq!(Verification.Scenario_Runs, 6);
+
+	assert_eq!(Verification.Outcomes_Scenario, 1);
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:cache-probe"
+	}));
+
+	Incremental::Reset_Prune_State();
 }
 
 #[test]
@@ -2357,6 +2403,28 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 		&Active_Key,
 	));
 
+	let Validate_Stage = "Maintain.Validate";
+
+	let Validate_Namespace = Incremental::Namespace_For_Stage(Validate_Stage);
+
+	let Validate_Identity = Incremental::Identity_From_Digests(
+		&Validate_Namespace,
+		Validate_Stage,
+		"Validator_A",
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("validate identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Validate_Identity,
+		Validate_Stage,
+		"Validator_A",
+	));
+
 	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
 
 	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
@@ -2421,6 +2489,15 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 
 	assert!(Manager.Entries().iter().any(|Each| {
 		Each.Namespace == "maintain-regenerate" && Each.Name == Active_Key
+	}));
+
+	assert!(Report.Namespaces.iter().all(|Each| {
+		Each.Namespace != "maintain-validate"
+			&& Each.Namespace != "maintain-validate-certificate"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
 	}));
 
 	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Report);
@@ -2518,6 +2595,50 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 		.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
 		.is_ok());
 
+	let Shard_Stage = "Maintain.Provenance.Shard";
+
+	let Shard_Namespace = Incremental::Namespace_For_Stage(Shard_Stage);
+
+	let Stale_Shard_Identity = Incremental::Identity_From_Digests(
+		&Shard_Namespace,
+		Shard_Stage,
+		"retired-shard",
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("stale shard identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Stale_Shard_Identity,
+		Shard_Stage,
+		"retired-shard",
+	));
+
+	let Validate_Stage = "Maintain.Validate";
+
+	let Validate_Namespace = Incremental::Namespace_For_Stage(Validate_Stage);
+
+	let Validate_Identity = Incremental::Identity_From_Digests(
+		&Validate_Namespace,
+		Validate_Stage,
+		"Validator_A",
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("validate identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Validate_Identity,
+		Validate_Stage,
+		"Validator_A",
+	));
+
 	let Repo_Root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
 
 	let mut Selected = LibraryMaintain::Build::Watch::Map(
@@ -2592,6 +2713,23 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 			&& Each.Namespace != "maintain-typescript-validity"
 	}));
 
+	assert!(Pruned.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-shard" && Each.Pruned >= 1
+	}));
+
+	assert!(Pruned.Namespaces.iter().all(|Each| {
+		Each.Namespace != "maintain-validate"
+			&& Each.Namespace != "maintain-validate-certificate"
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-shard" && Each.Name == "retired-shard"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
+	}));
+
 	assert!(Manager.Entries().iter().any(|Each| {
 		Each.Namespace == "maintain-gate" && Each.Name == "Corrupt_Gate_Slot"
 	}));
@@ -2632,5 +2770,2457 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 
 	Incremental::Reset_Prune_State();
 }
+
+#[test]
+fn Provenance_Prune_Outcomes_Single_Pass_And_Clear_Last_Prune_Preserves_Pending() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("provenance-prune");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Hosted::Stage::Reset();
+
+	let Active_Shard = LibraryMaintain::Provenance::Shard::Active_Names()
+		.into_iter()
+		.next()
+		.expect("active shard name");
+
+	let Record = |Stage:&str, Namespace:&str, Name:&str| -> bool {
+		let Identity = Incremental::Identity_From_Digests(
+			Namespace,
+			Stage,
+			Name,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("provenance identity");
+
+		Incremental::Record(Root, &Identity, Stage, Name)
+	};
+
+	let Shard_Stage = "Maintain.Provenance.Shard";
+
+	let Shard_Namespace = Incremental::Namespace_For_Stage(Shard_Stage);
+
+	assert!(Record(Shard_Stage, &Shard_Namespace, &Active_Shard));
+
+	assert!(Record(Shard_Stage, &Shard_Namespace, "retired-shard"));
+
+	let Check_Stage = "Maintain.Provenance.Check";
+
+	let Check_Namespace = Incremental::Namespace_For_Stage(Check_Stage);
+
+	assert!(Record(Check_Stage, &Check_Namespace, "check"));
+
+	assert!(Record(Check_Stage, &Check_Namespace, "retired-check"));
+
+	let Certificate_Stage = "Maintain.Provenance.Certificate";
+
+	let Certificate_Namespace = Incremental::Namespace_For_Stage(Certificate_Stage);
+
+	let Certificates:Vec<String> = LibraryMaintain::Registry::Ledger::Fn()
+		.Generators
+		.iter()
+		.filter(|Each| !Each.Certificate.is_empty())
+		.map(|Each| Each.ID.clone())
+		.collect();
+
+	if let Some(Active_Certificate) = Certificates.first() {
+		assert!(Record(
+			Certificate_Stage,
+			&Certificate_Namespace,
+			Active_Certificate,
+		));
+	}
+
+	assert!(Record(
+		Certificate_Stage,
+		&Certificate_Namespace,
+		"retired-certificate",
+	));
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
+		"maintain-provenance-check",
+		"Corrupt_Slot",
+		"producer-corrupt",
+		"source-corrupt",
+	)
+	.expect("corrupt key");
+
+	assert!(Manager
+		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.is_ok());
+
+	let Report = LibraryMaintain::Provenance::Run::Prune_Outcomes(Root);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert_eq!(Report.Corrupt, 1);
+
+	assert!(Report.Pruned >= match Certificates.is_empty() {
+		true => 2,
+
+		false => 3,
+	});
+
+	assert!(Report.Namespaces.iter().all(|Each| {
+		Each.Namespace == "maintain-provenance-shard"
+			|| Each.Namespace == "maintain-provenance-check"
+			|| Each.Namespace == "maintain-provenance-certificate"
+	}));
+
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-shard"
+			&& Each.Kept >= 1
+			&& Each.Pruned >= 1
+	}));
+
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-check"
+			&& Each.Kept >= 1
+			&& Each.Corrupt == 1
+	}));
+
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-certificate" && Each.Kept >= 1
+	}));
+
+	if Certificates.is_empty() {
+		assert!(Manager.Entries().iter().any(|Each| {
+			Each.Namespace == "maintain-provenance-certificate"
+				&& Each.Name == "retired-certificate"
+		}));
+	} else {
+		assert!(Report.Namespaces.iter().any(|Each| {
+			Each.Namespace == "maintain-provenance-certificate"
+				&& Each.Pruned >= 1
+				&& Each.Kept >= 1
+		}));
+
+		assert!(!Manager.Entries().iter().any(|Each| {
+			Each.Namespace == "maintain-provenance-certificate"
+				&& Each.Name == "retired-certificate"
+		}));
+
+		assert!(Manager.Entries().iter().any(|Each| {
+			Each.Namespace == "maintain-provenance-certificate"
+				&& Each.Name == Certificates[0]
+		}));
+	}
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		1
+	);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	assert_eq!(
+		Manager
+			.Entries()
+			.iter()
+			.filter(|Each| Each.Namespace == "maintain-test")
+			.count(),
+		1
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Report);
+
+	Incremental::Reset_Prune_State();
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	assert!(
+		Incremental::Invalidate_Cross_Owner(
+			Root,
+			&[String::from("Element/Maintain/Configuration/Source/Registry.rs")],
+		) >= 1
+	);
+
+	Incremental::Clear_Last_Prune();
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	assert!(Incremental::Last_Invalidated() >= 1);
+
+	let Consumed = Incremental::Prune_Except(
+		Root,
+		Incremental::Gate_Owned_Namespaces,
+		None,
+		Incremental::Maximum_Entries,
+	);
+
+	assert!(Consumed.Invalidated >= 1);
+
+	assert_eq!(Incremental::Last_Prune().expect("prune snapshot after clear"), Consumed);
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Generic_Prune_Excludes_Gate_And_Validate_Owned_Namespaces() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("generic-prune-exclusion");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Hosted::Stage::Reset();
+
+	let Record = |Stage:&str, Name:&str| -> bool {
+		let Namespace = Incremental::Namespace_For_Stage(Stage);
+
+		let Identity = Incremental::Identity_From_Digests(
+			&Namespace,
+			Stage,
+			Name,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("identity");
+
+		Incremental::Record(Root, &Identity, Stage, Name)
+	};
+
+	assert!(Record("Maintain.Gate", "Gate_Check"));
+
+	assert!(Record("Maintain.TypeScriptValidity", "TS_Project"));
+
+	assert!(Record("Maintain.Validate", "Validator_A"));
+
+	assert!(Record("Maintain.Validate.Certificate", "Certificate_A"));
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	for Owned in Incremental::Validate_Owned_Namespaces {
+		assert!(Incremental::Generic_Prune_Excluded_Namespaces.contains(Owned));
+	}
+
+	let Report = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
+		Root,
+		Incremental::Generic_Prune_Excluded_Namespaces,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert!(Report.Namespaces.iter().any(|Each| Each.Namespace == "maintain-test"));
+
+	assert!(Report.Namespaces.iter().all(|Each| {
+		!Incremental::Generic_Prune_Excluded_Namespaces
+			.contains(&Each.Namespace.as_str())
+	}));
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	for (Namespace, Name) in [
+		("maintain-gate", "Gate_Check"),
+		("maintain-typescript-validity", "TS_Project"),
+		("maintain-validate", "Validator_A"),
+		("maintain-validate-certificate", "Certificate_A"),
+	] {
+		assert!(Manager
+			.Entries()
+			.iter()
+			.any(|Each| Each.Namespace == Namespace && Each.Name == Name));
+	}
+
+	let Generic_Snapshot = Incremental::Last_Prune().expect("generic prune snapshot");
+
+	LibraryMaintain::Gate::Incremental::Prune_Owned(Root);
+
+	let Gate_Report = Incremental::Last_Prune().expect("gate prune snapshot");
+
+	assert_ne!(Gate_Report, Generic_Snapshot);
+
+	assert!(Gate_Report
+		.Namespaces
+		.iter()
+		.all(|Each| Incremental::Gate_Owned_Namespaces
+			.contains(&Each.Namespace.as_str())));
+
+	assert!(Gate_Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-gate" && Each.Pruned >= 1
+	}));
+
+	assert!(Gate_Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-typescript-validity" && Each.Kept >= 1
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-gate" && Each.Name == "Gate_Check"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-typescript-validity" && Each.Name == "TS_Project"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-validate-certificate"
+			&& Each.Name == "Certificate_A"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == Suite.Name
+	}));
+
+	let Before_Bypass = Incremental::Last_Prune();
+
+	{
+		let _Bypass = Incremental::Bypass_Scope::Enter();
+
+		LibraryMaintain::Gate::Incremental::Prune_Owned(Root);
+	}
+
+	assert_eq!(Incremental::Last_Prune(), Before_Bypass);
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Gate_Cached_Selected_Names_Clears_Stale_Last_Prune_When_Prune_Owned_Skips() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("gate-clear-prune");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Hosted::Stage::Reset();
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Seeded = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("seeded prune"), Seeded);
+
+	{
+		let _Bypass = Incremental::Bypass_Scope::Enter();
+
+		let Outcomes = LibraryMaintain::Gate::Incremental::Run_Selected_Names(
+			Root,
+			&[],
+			&[],
+			true,
+		);
+
+		assert!(Outcomes.is_empty());
+	}
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		1
+	);
+
+	let Reseeded = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("reseeded prune"), Reseeded);
+
+	let Uncached = LibraryMaintain::Gate::Incremental::Run_Selected_Names(
+		Root,
+		&[],
+		&[],
+		false,
+	);
+
+	assert!(Uncached.is_empty());
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		2
+	);
+
+	let Reseeded_Again = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(
+		Incremental::Last_Prune().expect("reseeded prune before direct owned prune"),
+		Reseeded_Again
+	);
+
+	{
+		let _Bypass = Incremental::Bypass_Scope::Enter();
+
+		LibraryMaintain::Gate::Incremental::Prune_Owned(Root);
+	}
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		3
+	);
+
+	let Reseeded_Empty = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(
+		Incremental::Last_Prune().expect("reseeded prune before empty-root owned prune"),
+		Reseeded_Empty
+	);
+
+	LibraryMaintain::Gate::Incremental::Prune_Owned(std::path::Path::new(""));
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		4
+	);
+
+	let Throwaway = Incremental::Identity_From_Digests(
+		&Incremental::Namespace_For_Stage("Maintain.Gate"),
+		"Maintain.Gate",
+		"Throwaway_Gate",
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("gate identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Throwaway,
+		"Maintain.Gate",
+		"Throwaway_Gate",
+	));
+
+	let Keep_Gate = Incremental::Identity_From_Digests(
+		&Incremental::Namespace_For_Stage("Maintain.Gate"),
+		"Maintain.Gate",
+		"Keep_Gate",
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("keep gate identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Keep_Gate,
+		"Maintain.Gate",
+		"Keep_Gate",
+	));
+
+	assert!(Incremental::Invalidate(Root, "Maintain.Gate", "Throwaway_Gate") >= 1);
+
+	assert!(Incremental::Last_Invalidated() >= 1);
+
+	let Cached_Empty = LibraryMaintain::Gate::Incremental::Run_Selected_Names(
+		Root,
+		&[],
+		&[],
+		true,
+	);
+
+	assert!(Cached_Empty.is_empty());
+
+	let Repopulated = Incremental::Last_Prune().expect("cached gate prune snapshot");
+
+	assert!(Repopulated.Namespaces.iter().all(|Each| {
+		Incremental::Gate_Owned_Namespaces.contains(&Each.Namespace.as_str())
+	}));
+
+	assert!(Repopulated.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-gate" && Each.Kept >= 1
+	}));
+
+	assert!(Hosted::Stage::Cache::Manager_Of(Root)
+		.Entries()
+		.iter()
+		.any(|Each| {
+			Each.Namespace == "maintain-gate" && Each.Name == "Keep_Gate"
+		}));
+
+	assert!(Repopulated.Invalidated >= 1);
+
+	assert_eq!(Incremental::Last_Invalidated(), 0);
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		5
+	);
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Test_Cache_Maintain_Skips_Full_DryRun_And_Deferred_Plans() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("test-cache-maintain-skip");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Changed = vec![String::from(
+		"Element/Maintain/Configuration/Source/Registry.rs",
+	)];
+
+	let Full_Plan = LibraryMaintain::Test::Impact::Plan {
+		Mode:Mode::Full,
+
+		Changed:Changed.clone(),
+
+		Unmapped:Vec::new(),
+
+		Suites:vec![Suite.clone()],
+
+		Notes:Vec::new(),
+
+		Impact:Default::default(),
+	};
+
+	assert_eq!(
+		LibraryMaintain::Test::Cache::Maintain(Root, &Full_Plan, false),
+		Incremental::Prune_Report::default()
+	);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	let Unchanged_Plan = LibraryMaintain::Test::Impact::Plan {
+		Mode:Mode::Unchanged,
+
+		Changed:Vec::new(),
+
+		Unmapped:Vec::new(),
+
+		Suites:Vec::new(),
+
+		Notes:Vec::new(),
+
+		Impact:Default::default(),
+	};
+
+	assert_eq!(
+		LibraryMaintain::Test::Cache::Maintain(Root, &Unchanged_Plan, false),
+		Incremental::Prune_Report::default()
+	);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	let Selected_Plan = LibraryMaintain::Test::Impact::Plan {
+		Mode:Mode::Selected,
+
+		Changed,
+
+		Unmapped:Vec::new(),
+
+		Suites:vec![Suite.clone()],
+
+		Notes:Vec::new(),
+
+		Impact:Default::default(),
+	};
+
+	assert_eq!(
+		LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, true),
+		Incremental::Prune_Report::default()
+	);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	{
+		let _Deferred = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+
+		assert_eq!(
+			LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false),
+			Incremental::Prune_Report::default()
+		);
+	}
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	let Maintained = LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false);
+
+	assert_eq!(Maintained.Failed, 0);
+
+	assert!(!Impact::Cached(Root, &Suite, false));
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Seeded = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("seeded prune"), Seeded);
+
+	{
+		let _Bypass = Incremental::Bypass_Scope::Enter();
+
+		assert_eq!(
+			LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false),
+			Incremental::Prune_Report::default()
+		);
+	}
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Unchanged_Test_Shard_Run_Does_Not_Maintain_Cache() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("unchanged-shard-run");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Unchanged = LibraryMaintain::Test::Impact::Plan {
+		Mode:Mode::Unchanged,
+
+		Changed:Vec::new(),
+
+		Unmapped:Vec::new(),
+
+		Suites:Vec::new(),
+
+		Notes:Vec::new(),
+
+		Impact:Default::default(),
+	};
+
+	let Summary = LibraryMaintain::Test::Shard::Run(Root, &Unchanged, false, false)
+		.expect("unchanged shard run");
+
+	assert_eq!(Summary.Selected, 0);
+
+	assert_eq!(Summary.Passed, 0);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Prune_Maintenance_Except_Retires_Regenerate_Shard_Scenario_And_Certificate_Rows() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("maintenance-all-predicates");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Hosted::Stage::Reset();
+
+	let Record = |Stage:&str, Name:&str| -> bool {
+		let Namespace = Incremental::Namespace_For_Stage(Stage);
+
+		let Identity = Incremental::Identity_From_Digests(
+			&Namespace,
+			Stage,
+			Name,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("identity");
+
+		Incremental::Record(Root, &Identity, Stage, Name)
+	};
+
+	let Active_Regenerate = LibraryMaintain::Build::Pipeline::Stage::All()[0]
+		.Checkpoint_Key()
+		.to_string();
+
+	assert!(Record("Maintain.Regenerate", &Active_Regenerate));
+
+	assert!(Record("Maintain.Regenerate", "retired-stage-key"));
+
+	let Active_Shard = LibraryMaintain::Provenance::Shard::Active_Names()
+		.into_iter()
+		.next()
+		.expect("active shard name");
+
+	assert!(Record("Maintain.Provenance.Shard", &Active_Shard));
+
+	assert!(Record("Maintain.Provenance.Shard", "retired-shard"));
+
+	let Active_Certificates = LibraryMaintain::Validate::Certificate::Active_Paths();
+
+	if let Some(Active_Certificate) = Active_Certificates.first() {
+		assert!(Record("Maintain.Validate.Certificate", Active_Certificate));
+	}
+
+	assert!(Record("Maintain.Validate.Certificate", "retired-certificate"));
+
+	assert!(Record("Maintain.Test", "scenario:retired-manifest-id"));
+
+	assert!(Record("Maintain.Test", "scenario:runner-selftest"));
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	assert!(Record("Maintain.Validate", "Validator_A"));
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Gate_Corrupt_Key = Hosted::Cache::Key::Key::Of(
+		"maintain-gate",
+		"Corrupt_Gate_Slot",
+		"producer-corrupt",
+		"source-corrupt",
+	)
+	.expect("gate corrupt key");
+
+	assert!(Manager
+		.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.is_ok());
+
+	let Report = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
+		Root,
+		Incremental::Generic_Prune_Excluded_Namespaces,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-regenerate" && Each.Pruned >= 1 && Each.Kept >= 1
+	}));
+
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-shard" && Each.Pruned >= 1 && Each.Kept >= 1
+	}));
+
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Pruned >= 1 && Each.Kept >= 2
+	}));
+
+	assert!(Report.Namespaces.iter().all(|Each| {
+		!Incremental::Generic_Prune_Excluded_Namespaces
+			.contains(&Each.Namespace.as_str())
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-regenerate" && Each.Name == "retired-stage-key"
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-shard" && Each.Name == "retired-shard"
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:runner-selftest"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-regenerate" && Each.Name == Active_Regenerate
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-shard" && Each.Name == Active_Shard
+	}));
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-gate" && Each.Name == "Corrupt_Gate_Slot"
+	}));
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		1
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Report);
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Test_Impact_Plan_Print_Impact_Owner_Lines_Include_Closure_Owners() {
+	let mut Impact = LibraryMaintain::Validate::Impact::Closure::Empty(
+		LibraryMaintain::Validate::Select::Mode::Full,
+	);
+
+	Impact.Owners.push(String::from("Element/Maintain"));
+
+	let Plan = Plan {
+		Mode:Mode::Selected,
+
+		Changed:Vec::new(),
+
+		Unmapped:Vec::new(),
+
+		Suites:Vec::new(),
+
+		Notes:Vec::new(),
+
+		Impact,
+	};
+
+	assert_eq!(
+		Plan.Impact_Owner_Lines(),
+		vec![String::from("TEST-IMPACT  impact-owner Element/Maintain")]
+	);
+
+	let Json = Plan.To_JSON();
+
+	assert_eq!(Json["impact"]["owners"][0], "Element/Maintain");
+}
+
+#[test]
+fn Emit_Verification_Bypass_Wrappers_Clear_Sample_Prune_Without_Mutating_Snapshot() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("metrics-bypass-prune");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Pruned = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("seeded prune"), Pruned);
+
+	let Bypass = LibraryMaintain::Performance::Metrics::Emit_Verification_With_Bypass(
+		Root,
+		None,
+		None,
+		None,
+		true,
+	)
+	.expect("bypass emit");
+
+	assert!(Bypass.Verification_Prune.is_none());
+
+	assert!(Bypass.Package_Prune.is_none());
+
+	assert_eq!(Incremental::Last_Prune().expect("process snapshot retained"), Pruned);
+
+	let Release = LibraryMaintain::Performance::Metrics::Emit_Verification(
+		Root,
+		None,
+		Some(
+			LibraryMaintain::Performance::Metrics::Test_Selection::default()
+				.With_Release(true),
+		),
+		None,
+	)
+	.expect("release emit");
+
+	assert!(Release.Verification_Prune.is_none());
+
+	assert!(Release.Package_Prune.is_none());
+
+	assert_eq!(Incremental::Last_Prune().expect("process snapshot retained"), Pruned);
+
+	let mut Full = LibraryMaintain::Performance::Metrics::Test_Selection::default();
+
+	Full.Full = true;
+
+	let Full_Report = LibraryMaintain::Performance::Metrics::Emit_Verification(
+		Root,
+		None,
+		Some(Full),
+		None,
+	)
+	.expect("full emit");
+
+	assert!(Full_Report.Verification_Prune.is_none());
+
+	assert!(Full_Report.Package_Prune.is_none());
+
+	assert_eq!(Incremental::Last_Prune().expect("process snapshot retained"), Pruned);
+
+	let Normal = LibraryMaintain::Performance::Metrics::Emit_Verification(
+		Root,
+		None,
+		None,
+		None,
+	)
+	.expect("normal emit");
+
+	assert_eq!(Normal.Verification_Prune.as_ref(), Some(&Pruned));
+
+	assert_eq!(Incremental::Last_Prune().expect("snapshot retained"), Pruned);
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Emit_Process_Bypass_Clears_Sample_Prune_Without_Mutating_Snapshot() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("process-bypass-prune");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Pruned = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("seeded prune"), Pruned);
+
+	let Bypass = LibraryMaintain::Performance::Metrics::Emit_Process_With_Bypass(
+		Root,
+		None,
+		None,
+		true,
+	)
+	.expect("bypass process emit");
+
+	assert!(Bypass.Verification_Prune.is_none());
+
+	assert!(Bypass.Package_Prune.is_none());
+
+	assert_eq!(Incremental::Last_Prune().expect("process snapshot retained"), Pruned);
+
+	let Normal = LibraryMaintain::Performance::Metrics::Emit_Process(
+		Root,
+		None,
+		None,
+	)
+	.expect("normal process emit");
+
+	assert_eq!(Normal.Verification_Prune.as_ref(), Some(&Pruned));
+
+	assert_eq!(Incremental::Last_Prune().expect("snapshot retained"), Pruned);
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Emit_Pipeline_Bypass_Clears_Caller_Supplied_Prune_In_Top_Level_And_Row() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("pipeline-bypass-prune");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Pruned = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	let Bypass_Pipeline = LibraryMaintain::Build::Pipeline::Report {
+		Selection:Some(LibraryMaintain::Build::Pipeline::Selection::Regenerate),
+
+		Stages:Vec::new(),
+
+		Passed:true,
+
+		Bypass:true,
+
+		Verification_Prune:Some(Pruned.clone()),
+
+		Impact:None,
+
+		Shard_Provenance:None,
+
+		Certificate_Outcomes:None,
+	};
+
+	let Bypass = LibraryMaintain::Performance::Metrics::Emit_Pipeline(
+		Root,
+		&Bypass_Pipeline,
+	)
+	.expect("emit bypass pipeline");
+
+	assert!(Bypass.Verification_Prune.is_none());
+
+	assert!(Bypass.Package_Prune.is_none());
+
+	assert!(Bypass
+		.Pipeline
+		.as_ref()
+		.expect("bypass pipeline row")
+		.Verification_Prune
+		.is_none());
+
+	let Normal_Pipeline = LibraryMaintain::Build::Pipeline::Report {
+		Bypass:false,
+
+		..Bypass_Pipeline
+	};
+
+	let Normal = LibraryMaintain::Performance::Metrics::Emit_Pipeline(
+		Root,
+		&Normal_Pipeline,
+	)
+	.expect("emit normal pipeline");
+
+	assert_eq!(Normal.Verification_Prune.as_ref(), Some(&Pruned));
+
+	assert_eq!(
+		Normal
+			.Pipeline
+			.as_ref()
+			.expect("normal pipeline row")
+			.Verification_Prune
+			.as_ref(),
+		Some(&Pruned)
+	);
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Prune_Maintenance_Except_Certificate_Predicate_Prunes_Retired_And_Keeps_Active() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("certificate-maintenance-predicate");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Hosted::Stage::Reset();
+
+	let Record = |Stage:&str, Name:&str| -> bool {
+		let Namespace = Incremental::Namespace_For_Stage(Stage);
+
+		let Identity = Incremental::Identity_From_Digests(
+			&Namespace,
+			Stage,
+			Name,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("identity");
+
+		Incremental::Record(Root, &Identity, Stage, Name)
+	};
+
+	let Active_Certificates = LibraryMaintain::Validate::Certificate::Active_Paths();
+
+	if let Some(Active_Certificate) = Active_Certificates.first() {
+		assert!(Record("Maintain.Validate.Certificate", Active_Certificate));
+
+		assert!(Record("Maintain.Validate.Certificate", "retired-certificate"));
+
+		assert!(Record("Maintain.Validate", "Validator_A"));
+
+		let Report = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
+			Root,
+			Incremental::Gate_Owned_Namespaces,
+			LibraryMaintain::Test::Cache::Maximum_Entries,
+		);
+
+		assert_eq!(Report.Failed, 0);
+
+		assert!(Report.Namespaces.iter().any(|Each| {
+			Each.Namespace == "maintain-validate-certificate"
+				&& Each.Pruned >= 1
+				&& Each.Kept >= 1
+		}));
+
+		assert!(Report.Namespaces.iter().any(|Each| {
+			Each.Namespace == "maintain-validate" && Each.Kept >= 1
+		}));
+
+		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+		assert!(!Manager.Entries().iter().any(|Each| {
+			Each.Namespace == "maintain-validate-certificate"
+				&& Each.Name == "retired-certificate"
+		}));
+
+		assert!(Manager.Entries().iter().any(|Each| {
+			Each.Namespace == "maintain-validate-certificate"
+				&& Each.Name == Active_Certificate.as_str()
+		}));
+
+		assert!(Manager.Entries().iter().any(|Each| {
+			Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
+		}));
+
+		assert!(Record("Maintain.Validate.Certificate", "retired-certificate-2"));
+
+		let Generic = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
+			Root,
+			Incremental::Generic_Prune_Excluded_Namespaces,
+			LibraryMaintain::Test::Cache::Maximum_Entries,
+		);
+
+		assert!(Generic.Namespaces.iter().all(|Each| {
+			Each.Namespace != "maintain-validate-certificate"
+				&& Each.Namespace != "maintain-validate"
+		}));
+
+		assert!(Manager.Entries().iter().any(|Each| {
+			Each.Namespace == "maintain-validate-certificate"
+				&& Each.Name == "retired-certificate-2"
+		}));
+	}
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Prune_Maintenance_Prunes_Removed_Suites_And_Scenarios_And_Keeps_Active() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("maintenance-test-pass");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Hosted::Stage::Reset();
+
+	let Record = |Stage:&str, Name:&str| -> bool {
+		let Namespace = Incremental::Namespace_For_Stage(Stage);
+
+		let Identity = Incremental::Identity_From_Digests(
+			&Namespace,
+			Stage,
+			Name,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("identity");
+
+		Incremental::Record(Root, &Identity, Stage, Name)
+	};
+
+	let A = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+
+	assert!(Impact::Record(Root, &A, false));
+
+	assert!(Impact::Record(Root, &C, false));
+
+	let Active_Scenario = format!(
+		"scenario:{}",
+		::Scenario::Builtin::Identifiers()
+			.into_iter()
+			.next()
+			.expect("builtin scenario identifier")
+	);
+
+	assert!(Record("Maintain.Test", &Active_Scenario));
+
+	assert!(Record("Maintain.Test", "scenario:retired-manifest-id"));
+
+	assert!(Record("Maintain.Validate", "Validator_A"));
+
+	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
+		.expect("remove suite C file");
+
+	let Report = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert!(Report.Namespaces.iter().all(|Each| Each.Namespace == "maintain-test"));
+
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Pruned >= 2 && Each.Kept >= 2
+	}));
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == C.Name
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == A.Name
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == Active_Scenario
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
+	}));
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		1
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Report);
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Test_Cache_Prune_Preserves_AdHoc_Scenario_Rows() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("prune-adhoc-scenario");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Record = |Stage:&str, Name:&str| -> bool {
+		let Namespace = Incremental::Namespace_For_Stage(Stage);
+
+		let Identity = Incremental::Identity_From_Digests(
+			&Namespace,
+			Stage,
+			Name,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("identity");
+
+		Incremental::Record(Root, &Identity, Stage, Name)
+	};
+
+	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+
+	assert!(Impact::Record(Root, &C, false));
+
+	assert!(Record("Maintain.Test", "scenario:custom-file-id"));
+
+	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
+		.expect("remove suite C file");
+
+	let Report = LibraryMaintain::Test::Cache::Prune(
+		Root,
+		"Maintain.Test",
+		None,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Failed, 0);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == C.Name
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:custom-file-id"
+	}));
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Test_Cache_Prune_Except_Applies_Suite_Predicate_And_Excluded_Namespace() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("prune-except-suite");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Hosted::Stage::Reset();
+
+	let Record = |Stage:&str, Name:&str| -> bool {
+		let Namespace = Incremental::Namespace_For_Stage(Stage);
+
+		let Identity = Incremental::Identity_From_Digests(
+			&Namespace,
+			Stage,
+			Name,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("identity");
+
+		Incremental::Record(Root, &Identity, Stage, Name)
+	};
+
+	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+
+	assert!(Impact::Record(Root, &C, false));
+
+	assert!(Record("Maintain.Test", "scenario:custom-file-id"));
+
+	assert!(Record("Maintain.Validate", "Validator_A"));
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Gate_Corrupt_Key = Hosted::Cache::Key::Key::Of(
+		"maintain-gate",
+		"Corrupt_Gate_Slot",
+		"producer-corrupt",
+		"source-corrupt",
+	)
+	.expect("gate corrupt key");
+
+	assert!(Manager
+		.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.is_ok());
+
+	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
+		.expect("remove suite C file");
+
+	let Report = LibraryMaintain::Test::Cache::Prune_Except(
+		Root,
+		Incremental::Gate_Owned_Namespaces,
+		None,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Pruned >= 1 && Each.Kept >= 1
+	}));
+
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-validate" && Each.Kept >= 1
+	}));
+
+	assert!(Report.Namespaces.iter().all(|Each| {
+		Each.Namespace != "maintain-gate"
+			&& Each.Namespace != "maintain-typescript-validity"
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == C.Name
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:custom-file-id"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-gate" && Each.Name == "Corrupt_Gate_Slot"
+	}));
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Provenance_Prune_Outcomes_Is_NoOp_Under_Bypass_Scope() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("provenance-prune-bypass");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Hosted::Stage::Reset();
+
+	let Shard_Stage = "Maintain.Provenance.Shard";
+
+	let Shard_Namespace = Incremental::Namespace_For_Stage(Shard_Stage);
+
+	let Identity = Incremental::Identity_From_Digests(
+		&Shard_Namespace,
+		Shard_Stage,
+		"retired-shard",
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("shard identity");
+
+	assert!(Incremental::Record(Root, &Identity, Shard_Stage, "retired-shard"));
+
+	let Throwaway_Identity = Incremental::Identity_From_Digests(
+		&Shard_Namespace,
+		Shard_Stage,
+		"throwaway-shard",
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("throwaway shard identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Throwaway_Identity,
+		Shard_Stage,
+		"throwaway-shard",
+	));
+
+	assert!(Incremental::Invalidate(Root, Shard_Stage, "throwaway-shard") >= 1);
+
+	assert!(Incremental::Last_Invalidated() >= 1);
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Seeded = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("seeded prune"), Seeded);
+
+	{
+		let _Bypass = Incremental::Bypass_Scope::Enter();
+
+		LibraryMaintain::Provenance::Run::Prune_Outcomes(Root);
+	}
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	assert!(Incremental::Last_Invalidated() >= 1);
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		1
+	);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-shard" && Each.Name == "retired-shard"
+	}));
+
+	LibraryMaintain::Provenance::Run::Prune_Outcomes(Root);
+
+	let Pruned = Incremental::Last_Prune().expect("provenance prune snapshot");
+
+	assert!(Pruned.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-shard" && Each.Pruned >= 1
+	}));
+
+	assert!(Pruned.Invalidated >= 1);
+
+	assert_eq!(Incremental::Last_Invalidated(), 0);
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		2
+	);
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-provenance-shard" && Each.Name == "retired-shard"
+	}));
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Prune_And_Prune_Maintenance_Except_Are_NoOp_Under_Bypass_Scope() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("prune-bypass-scope");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Hosted::Stage::Reset();
+
+	let Record = |Stage:&str, Name:&str| -> bool {
+		let Namespace = Incremental::Namespace_For_Stage(Stage);
+
+		let Identity = Incremental::Identity_From_Digests(
+			&Namespace,
+			Stage,
+			Name,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("identity");
+
+		Incremental::Record(Root, &Identity, Stage, Name)
+	};
+
+	let A = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	let C = TypeScript_Suite("ts:Element/Common/Source/C.ts", "Element/Common/Source/C.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/C.ts", "export const c = 1;\n");
+
+	assert!(Impact::Record(Root, &A, false));
+
+	let Seeded = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("seeded prune"), Seeded);
+
+	assert!(Impact::Record(Root, &C, false));
+
+	assert!(Record("Maintain.Test", "scenario:retired-manifest-id"));
+
+	let B = TypeScript_Suite("ts:Element/Common/Source/B.ts", "Element/Common/Source/B.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/B.ts", "export const b = 1;\n");
+
+	assert!(Impact::Record(Root, &B, false));
+
+	assert!(Incremental::Invalidate(Root, "Maintain.Test", &B.Name) >= 1);
+
+	assert!(Incremental::Last_Invalidated() >= 1);
+
+	assert!(Impact::Cached(Root, &A, false));
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Corrupt_Key = Hosted::Cache::Key::Key::Of(
+		"maintain-test",
+		"Corrupt_Slot",
+		"producer-corrupt",
+		"source-corrupt",
+	)
+	.expect("corrupt key");
+
+	assert!(Manager
+		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.is_ok());
+
+	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
+		.expect("remove suite C file");
+
+	{
+		let _Bypass = Incremental::Bypass_Scope::Enter();
+
+		assert_eq!(
+			LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
+				Root,
+				Incremental::Generic_Prune_Excluded_Namespaces,
+				LibraryMaintain::Test::Cache::Maximum_Entries,
+			),
+			Incremental::Prune_Report::default()
+		);
+
+		assert_eq!(
+			LibraryMaintain::Test::Cache::Prune(
+				Root,
+				"Maintain.Test",
+				None,
+				LibraryMaintain::Test::Cache::Maximum_Entries,
+			),
+			Incremental::Prune_Report::default()
+		);
+
+		assert_eq!(
+			LibraryMaintain::Test::Cache::Prune_Maintenance(
+				Root,
+				LibraryMaintain::Test::Cache::Maximum_Entries,
+			),
+			Incremental::Prune_Report::default()
+		);
+
+		assert_eq!(
+			Incremental::Prune_Except(
+				Root,
+				Incremental::Generic_Prune_Excluded_Namespaces,
+				None,
+				Incremental::Maximum_Entries,
+			),
+			Incremental::Prune_Report::default()
+		);
+	}
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	assert!(Incremental::Last_Invalidated() >= 1);
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		1
+	);
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == C.Name
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "Corrupt_Slot"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == A.Name
+	}));
+
+	let Report = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
+		Root,
+		Incremental::Generic_Prune_Excluded_Namespaces,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Report.Failed, 0);
+
+	assert!(Report.Invalidated >= 1);
+
+	assert_eq!(Incremental::Last_Invalidated(), 0);
+
+	assert_eq!(
+		Hosted::Stage::Read()
+			.iter()
+			.filter(|Each| Each.Stage == "Maintain.Verify.CachePrune")
+			.count(),
+		2
+	);
+
+	assert!(Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-test"
+			&& Each.Pruned >= 2
+			&& Each.Corrupt >= 1
+			&& Each.Kept >= 1
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == C.Name
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "Corrupt_Slot"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == A.Name
+	}));
+
+	assert_eq!(Incremental::Last_Prune().expect("prune snapshot"), Report);
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Invalidate_Hooks_Are_NoOp_Under_Bypass_Scope() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("invalidate-bypass-scope");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Record = |Stage:&str, Name:&str| -> bool {
+		let Namespace = Incremental::Namespace_For_Stage(Stage);
+
+		let Identity = Incremental::Identity_From_Digests(
+			&Namespace,
+			Stage,
+			Name,
+			"input",
+			"owner",
+			"gen",
+			"config",
+		)
+		.expect("identity");
+
+		Incremental::Record(Root, &Identity, Stage, Name)
+	};
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	assert!(Record("Maintain.Validate", "Validator_A"));
+
+	let Seeded = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Incremental::Last_Prune().expect("seeded prune"), Seeded);
+
+	{
+		let _Bypass = Incremental::Bypass_Scope::Enter();
+
+		assert_eq!(Incremental::Invalidate_Stage(Root, "Maintain.Test"), 0);
+
+		assert_eq!(Incremental::Invalidate(Root, "Maintain.Test", &Suite.Name), 0);
+
+		assert_eq!(
+			Incremental::Invalidate_Generator(
+				Root,
+				"Maintain.Test",
+				&Suite.Name,
+				"other-generator",
+			),
+			0
+		);
+
+		assert_eq!(
+			Incremental::Invalidate_Cross_Owner(
+				Root,
+				&[String::from(
+					"Element/Maintain/Configuration/Source/Registry.rs",
+				)],
+			),
+			0
+		);
+	}
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == Suite.Name
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
+	}));
+
+	assert!(Incremental::Invalidate_Generator(
+		Root,
+		"Maintain.Test",
+		&Suite.Name,
+		"other-generator",
+	) >= 1);
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == Suite.Name
+	}));
+
+	assert!(Incremental::Last_Invalidated() >= 1);
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	assert!(Incremental::Invalidate(Root, "Maintain.Test", &Suite.Name) >= 1);
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == Suite.Name
+	}));
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	assert!(Incremental::Invalidate_Stage(Root, "Maintain.Test") >= 1);
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == Suite.Name
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
+	}));
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	assert!(Incremental::Invalidate_Cross_Owner(
+		Root,
+		&[String::from(
+			"Element/Maintain/Configuration/Source/Registry.rs",
+		)],
+	) >= 1);
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == Suite.Name
+	}));
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-validate" && Each.Name == "Validator_A"
+	}));
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Test_Cache_Maintain_Clears_Last_Prune_On_NoOp_Paths() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("test-cache-maintain-clear");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Changed = vec![String::from(
+		"Element/Maintain/Configuration/Source/Registry.rs",
+	)];
+
+	let Full_Plan = LibraryMaintain::Test::Impact::Plan {
+		Mode:Mode::Full,
+
+		Changed:Changed.clone(),
+
+		Unmapped:Vec::new(),
+
+		Suites:vec![Suite.clone()],
+
+		Notes:Vec::new(),
+
+		Impact:Default::default(),
+	};
+
+	let Unchanged_Plan = LibraryMaintain::Test::Impact::Plan {
+		Mode:Mode::Unchanged,
+
+		Changed:Vec::new(),
+
+		Unmapped:Vec::new(),
+
+		Suites:Vec::new(),
+
+		Notes:Vec::new(),
+
+		Impact:Default::default(),
+	};
+
+	let Selected_Plan = LibraryMaintain::Test::Impact::Plan {
+		Mode:Mode::Selected,
+
+		Changed,
+
+		Unmapped:Vec::new(),
+
+		Suites:vec![Suite.clone()],
+
+		Notes:Vec::new(),
+
+		Impact:Default::default(),
+	};
+
+	let Seed = |Label:&str| -> Incremental::Prune_Report {
+		let Seeded = LibraryMaintain::Test::Cache::Prune_Maintenance(
+			Root,
+			LibraryMaintain::Test::Cache::Maximum_Entries,
+		);
+
+		assert_eq!(Incremental::Last_Prune().expect(Label), Seeded);
+
+		Seeded
+	};
+
+	Seed("full seed");
+
+	assert_eq!(
+		LibraryMaintain::Test::Cache::Maintain(Root, &Full_Plan, false),
+		Incremental::Prune_Report::default()
+	);
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	Seed("dry seed");
+
+	assert_eq!(
+		LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, true),
+		Incremental::Prune_Report::default()
+	);
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	Seed("unchanged seed");
+
+	assert_eq!(
+		LibraryMaintain::Test::Cache::Maintain(Root, &Unchanged_Plan, false),
+		Incremental::Prune_Report::default()
+	);
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	let Deferred_Seeded = Seed("deferred seed");
+
+	{
+		let _Deferred = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+
+		assert_eq!(
+			LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false),
+			Incremental::Prune_Report::default()
+		);
+	}
+
+	assert_eq!(
+		Incremental::Last_Prune().expect("deferred scope preserves caller snapshot"),
+		Deferred_Seeded
+	);
+
+	Seed("bypass seed");
+
+	let Throwaway = Incremental::Identity_From_Digests(
+		&Incremental::Namespace_For_Stage("Maintain.Test"),
+		"Maintain.Test",
+		"ts:Element/Common/Source/Throwaway.ts",
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("throwaway identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Throwaway,
+		"Maintain.Test",
+		"ts:Element/Common/Source/Throwaway.ts",
+	));
+
+	assert!(
+		Incremental::Invalidate(
+			Root,
+			"Maintain.Test",
+			"ts:Element/Common/Source/Throwaway.ts",
+		) >= 1
+	);
+
+	assert!(Incremental::Last_Invalidated() >= 1);
+
+	{
+		let _Bypass = Incremental::Bypass_Scope::Enter();
+
+		assert_eq!(
+			LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false),
+			Incremental::Prune_Report::default()
+		);
+	}
+
+	assert!(Incremental::Last_Prune().is_none());
+
+	assert!(Incremental::Last_Invalidated() >= 1);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	let Maintained = LibraryMaintain::Test::Cache::Maintain(Root, &Selected_Plan, false);
+
+	assert_eq!(Maintained.Failed, 0);
+
+	assert!(Maintained.Invalidated >= 2);
+
+	assert_eq!(Incremental::Last_Invalidated(), 0);
+
+	assert_eq!(Incremental::Last_Prune().expect("selected prune snapshot"), Maintained);
+
+	assert!(!Impact::Cached(Root, &Suite, false));
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Defer_Maintenance_Scope_Nests_And_Restores() {
+	let _Serial = Serial::Fn();
+
+	assert!(!LibraryMaintain::Test::Cache::Maintenance_Deferred());
+
+	{
+		let _Outer = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+
+		assert!(LibraryMaintain::Test::Cache::Maintenance_Deferred());
+
+		{
+			let _Inner = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+
+			assert!(LibraryMaintain::Test::Cache::Maintenance_Deferred());
+		}
+
+		assert!(LibraryMaintain::Test::Cache::Maintenance_Deferred());
+	}
+
+	assert!(!LibraryMaintain::Test::Cache::Maintenance_Deferred());
+}
+
+#[test]
+fn Bypass_Scope_Inherit_Propagates_To_Worker_Threads() {
+	let _Serial = Serial::Fn();
+
+	assert!(!Incremental::Bypass_Active());
+
+	let Outer = Incremental::Bypass_Scope::Enter();
+
+	assert!(Incremental::Bypass_Active());
+
+	let Seen = std::thread::spawn(|| {
+		assert!(!Incremental::Bypass_Active());
+
+		{
+			let _Inherited = Incremental::Bypass_Scope::Inherit(true);
+
+			assert!(Incremental::Bypass_Active());
+		}
+
+		assert!(!Incremental::Bypass_Active());
+	})
+	.join();
+
+	assert!(Seen.is_ok());
+
+	drop(Outer);
+
+	assert!(!Incremental::Bypass_Active());
+
+	let None_Guard = Incremental::Bypass_Scope::Inherit(false);
+
+	assert!(None_Guard.is_none());
+
+	assert!(!Incremental::Bypass_Active());
+
+	let Outer_Again = Incremental::Bypass_Scope::Enter();
+
+	assert!(Incremental::Bypass_Active());
+
+	let Nested = Incremental::Bypass_Scope::Inherit(true);
+
+	assert!(Incremental::Bypass_Active());
+
+	drop(Nested);
+
+	assert!(Incremental::Bypass_Active());
+
+	let None_Active = Incremental::Bypass_Scope::Inherit(false);
+
+	assert!(None_Active.is_none());
+
+	assert!(Incremental::Bypass_Active());
+
+	drop(Outer_Again);
+
+	assert!(!Incremental::Bypass_Active());
+}
+
+#[test]
+fn Impact_Run_With_Selected_Plan_Under_Bypass_Runs_Uncached_And_Does_Not_Record() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("impact-bypass-run-with");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	let Suite = TypeScript_Suite("ts:Element/Common/Source/A.ts", "Element/Common/Source/A.ts");
+
+	Scratch::Write::Fn(Root, "Element/Common/Source/A.ts", "export const a = 1;\n");
+
+	assert!(Impact::Record(Root, &Suite, false));
+
+	let Plan = Plan {
+		Mode:Mode::Selected,
+
+		Changed:Vec::new(),
+
+		Unmapped:Vec::new(),
+
+		Suites:vec![Suite.clone()],
+
+		Notes:Vec::new(),
+
+		Impact:Default::default(),
+	};
+
+	let Calls = AtomicUsize::new(0);
+
+	{
+		let _Bypass = Incremental::Bypass_Scope::Enter();
+
+		let Summary = LibraryMaintain::Test::Impact::Run_With(
+			Root,
+			&Plan,
+			false,
+			false,
+			|Each| {
+				assert_eq!(Each.Name, Suite.Name);
+
+				Calls.fetch_add(1, Ordering::Relaxed);
+
+				Ok(())
+			},
+		)
+		.expect("bypass run");
+
+		assert_eq!(Summary.Selected, 1);
+
+		assert_eq!(Summary.Passed, 1);
+
+		assert_eq!(Summary.Cached, 0);
+	}
+
+	assert_eq!(Calls.load(Ordering::Relaxed), 1);
+
+	assert!(Impact::Cached(Root, &Suite, false));
+
+	let Cached_Summary = LibraryMaintain::Test::Impact::Run_With(
+		Root,
+		&Plan,
+		false,
+		false,
+		|_| Err(String::from("cached pass must not execute the suite")),
+	)
+	.expect("cached run");
+
+	assert_eq!(Cached_Summary.Selected, 1);
+
+	assert_eq!(Cached_Summary.Cached, 1);
+
+	assert_eq!(Cached_Summary.Failed, 0);
+
+	assert_eq!(Calls.load(Ordering::Relaxed), 1);
+
+	Incremental::Reset_Prune_State();
+}
+
+#[test]
+fn Defer_Maintenance_Scope_Is_Thread_Local() {
+	let _Serial = Serial::Fn();
+
+	assert!(!LibraryMaintain::Test::Cache::Maintenance_Deferred());
+
+	let Outer = LibraryMaintain::Test::Cache::Defer_Maintenance_Scope::Enter();
+
+	assert!(LibraryMaintain::Test::Cache::Maintenance_Deferred());
+
+	let Seen = std::thread::spawn(|| {
+		LibraryMaintain::Test::Cache::Maintenance_Deferred()
+	})
+	.join();
+
+	assert_eq!(Seen.ok(), Some(false));
+
+	assert!(LibraryMaintain::Test::Cache::Maintenance_Deferred());
+
+	drop(Outer);
+
+	assert!(!LibraryMaintain::Test::Cache::Maintenance_Deferred());
+}
+
+#[test]
+fn Prune_Maintenance_Keeps_Active_Builtin_Scenario_Two_Output_Row() {
+	let _Serial = Serial::Fn();
+
+	Incremental::Reset_Prune_State();
+
+	let Temp = Temp("builtin-scenario-prune");
+
+	let _Cache = Environment::Cache::Fn(&Temp.Root, true);
+
+	let Root = &Temp.Root;
+
+	Hosted::Stage::Reset();
+
+	let Overrides = bbtree::unsync::BBTreeMap::new();
+
+	let Result = ::Scenario::Runner::Run(Root, "runner-selftest", false, &Overrides)
+		.expect("runner-selftest runs");
+
+	assert_eq!(Result.Report.Verdict, ::Scenario::Report::Verdict::Pass);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:runner-selftest"
+	}));
+
+	let Removed_First = Incremental::Identity_From_Digests(
+		&Incremental::Namespace_For_Stage("Maintain.Test"),
+		"Maintain.Test",
+		"scenario:retired-manifest-id",
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("removed scenario identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Removed_First,
+		"Maintain.Test",
+		"scenario:retired-manifest-id",
+	));
+
+	let Pruned = LibraryMaintain::Test::Cache::Prune_Maintenance(
+		Root,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Pruned.Failed, 0);
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:runner-selftest"
+	}));
+
+	let Outcomes = Incremental::Outcomes(Root);
+
+	assert!(Outcomes.iter().any(|Each| {
+		Each.Name == "scenario:runner-selftest"
+	}));
+
+	assert!(!Outcomes.iter().any(|Each| {
+		Each.Name == "scenario:retired-manifest-id"
+	}));
+
+	let Removed_Identity = Incremental::Identity_From_Digests(
+		&Incremental::Namespace_For_Stage("Maintain.Test"),
+		"Maintain.Test",
+		"scenario:retired-manifest-id",
+		"input",
+		"owner",
+		"gen",
+		"config",
+	)
+	.expect("removed scenario identity");
+
+	assert!(Incremental::Record(
+		Root,
+		&Removed_Identity,
+		"Maintain.Test",
+		"scenario:retired-manifest-id",
+	));
+
+	let Except_Report = LibraryMaintain::Test::Cache::Prune_Maintenance_Except(
+		Root,
+		Incremental::Generic_Prune_Excluded_Namespaces,
+		LibraryMaintain::Test::Cache::Maximum_Entries,
+	);
+
+	assert_eq!(Except_Report.Failed, 0);
+
+	assert!(!Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:retired-manifest-id"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:runner-selftest"
+	}));
+
+	let Outcomes_After = Incremental::Outcomes(Root);
+
+	assert!(Outcomes_After.iter().any(|Each| {
+		Each.Name == "scenario:runner-selftest"
+	}));
+
+	assert!(!Outcomes_After.iter().any(|Each| {
+		Each.Name == "scenario:retired-manifest-id"
+	}));
+
+	let Generic_Report = Incremental::Prune(Root, "", None, Incremental::Maximum_Entries);
+
+	assert_eq!(Generic_Report.Failed, 0);
+
+	assert_eq!(Generic_Report.Corrupt, 0);
+
+	assert!(Generic_Report.Namespaces.iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Kept >= 1
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-test" && Each.Name == "scenario:runner-selftest"
+	}));
+
+	let Final_Outcomes = Incremental::Outcomes(Root);
+
+	assert!(Final_Outcomes.iter().any(|Each| {
+		Each.Name == "scenario:runner-selftest"
+	}));
+
+	Incremental::Reset_Prune_State();
+}
+
+use TestSupport::Stage::Capture;
 
 use TestSupport::{Environment, Scratch, Serial};

@@ -37,6 +37,10 @@
 //!   the same row only when no collector row is supplied, so process-local and
 //!   trace-only reports never double count; the uncached
 //!   `Maintain.Package.CachePrune` maintenance row stays its own Stage row.
+//!   `Package_Prune` is the last completed
+//!   `Build::Package::Cache::Prune_Report` snapshot (scanned/kept/pruned/
+//!   corrupt/failed/objects removed/reclaimed bytes and cross-owner
+//!   `Invalidated`), fed from `Build::Package::Cache::Last_Prune()`.
 //!   `Verification` aggregates the `Maintain.Test` stage rows (hits,
 //!   misses, uncached, failed reruns, why-rebuilt, wall time, shard-origin
 //!   runs from the `Test/Shard.rs` owner), the test selection summary, the
@@ -56,13 +60,15 @@
 //!   counts and outcome reuse; documentation cache hit/miss/why and
 //!   reused/rendered pages/cards/icons (folding `Maintain.Documentation*`
 //!   Stage rows into the same row); package copy/stage cache/reuse/copy/wall
-//!   metrics; execution lane snapshots; and build fan-out
+//!   metrics and package prune/invalidation snapshot; execution lane snapshots;
+//!   and build fan-out
 //!   (`Stages`, `Owners`, `Runs`, `Failed`).
 //! - `Render_JSON(&Report) -> String`: deterministic pretty JSON with trailing
 //!   newline; `Render_JSONL(&Report) -> String`: one canonical JSON object per
 //!   metric row (`kind`: `stage`, `why`, `pipeline-stage`, `cache`, `cache-layout`,
 //!   `fact-scan`, `scan`, `side-pass`, `documentation`, `selection`,
-//!   `verification`, `pipeline`, `test`, `package`, `execution`, `fanout`) in
+//!   `verification`, `pipeline`, `test`, `package`, `package-prune`,
+//!   `execution`, `fanout`) in
 //!   deterministic order. `JSONL_Line(Kind, Value)`
 //!   is the one JSONL row helper shared with `Build::Pipeline::Report::To_JSONL`.
 //! - `Stage_Cache_Counts`, `Stage_Outcome_Row`, `Stage_Outcome_Savings`: the one
@@ -80,9 +86,20 @@
 //!   report with that projection and the report's own
 //!   `Verification_Prune`/`Impact` context in the existing
 //!   `performance/metrics-report` slot and is best effort for pipeline callers.
+//! - Release/bypass test selections clear the top-level `Verification_Prune`
+//!   and `Package_Prune` snapshots in `Emit_Verification` (no verification
+//!   maintenance or package-cache auto-prune ran) instead of carrying a
+//!   previous process-wide `Last_Prune`; `Emit_Pipeline` also clears
+//!   `Package_Prune` for a `Bypass` pipeline report. The stored Pipeline row
+//!   and its own `Verification_Prune: None` are preserved. Callers without a
+//!   `Test_Selection` (Gate under an active bypass scope or a CLI Test scenario
+//!   Full/Release run) pass an explicit bypass flag through
+//!   `Emit_Process_With_Bypass`/`Emit_Verification_With_Bypass`; the original
+//!   `Emit_Process`/`Emit_Verification` signatures and all JSON/JSONL keys are
+//!   unchanged.
 //! - `Write_Report`/`Read_Report`/`Write_Baseline`/`Read_Baseline`: store the
 //!   typed report in the existing `performance` stage-cache namespace
-//!   (`metrics-report`, `metrics-baseline`) through `Performance::Store`; no
+//!   (`metrics-report`, `metrics-baseline`) through `PerformanceCore::Store`; no
 //!   JSON file, store kind or second cache is created.
 //! - `Check(Root) -> Result<(), String>`: when both stored entries exist,
 //!   evaluates the relative budgets in `Metrics::Budget` and fails only on
@@ -93,7 +110,8 @@
 //! - `Pipeline_Savings` / `Stage_Outcome_Savings` / `Pipeline_Stage_Row` /
 //!   `Pipeline_Row`: the one projection of a `Build::Pipeline::Report` into
 //!   typed stage status/cache/why rows and savings (`Pipeline_Row::From_Report`)
-//!   plus additive `Verification_Prune`/`Impact` context projected from the
+//!   plus additive `Verification_Prune`/`Impact` and
+//!   `Shard_Provenance`/`Certificate_Outcomes` context projected from the
 //!   pipeline report;
 //!   `Emit_Process` / `Emit_Verification` carry the stored `Pipeline` row from
 //!   `Read_Report` when their sample has none, so a later verification/test
@@ -106,7 +124,8 @@
 //!   `Performance::Metrics::Documentation::Snapshot`, execution lanes and
 //!   `Hosted::FactScan::Metrics::Shared().Snapshot()` when no
 //!   explicit `Fact_Scan` statistics are supplied, plus
-//!   `Performance::Metrics::Package::Snapshot()`; `Emit_Process` enriches the
+//!   `Performance::Metrics::Package::Snapshot()` and
+//!   `Build::Package::Cache::Last_Prune()`; `Emit_Process` enriches the
 //!   sample with `Validate::Incremental::Outcomes(Root)` and stores the report
 //!   in the existing `performance/metrics-report` slot. `Verification_Sample`
 //!   and `Emit_Verification` reuse `Process_Sample` plus test selection and
@@ -139,28 +158,7 @@
 /// Schema tag of one unified metrics report.
 pub const Schema:&str = "land.performance.metrics/1";
 
-/// One why-rebuilt reason count.
-#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub struct Why_Row {
-	/// Canonical `Hosted::Stage::Why_Rebuilt::As_Str` reason.
-	pub Reason:String,
-
-	/// Number of stage runs with this reason.
-	pub Count:u64,
-}
-
-/// Merge one why-rebuilt histogram into a sorted target histogram.
-pub(super) fn Merge_Why(Target:&mut Vec<Why_Row>, Why:&[Why_Row]) {
-	for Each in Why {
-		match Target.iter_mut().find(|Row| Row.Reason == Each.Reason) {
-			Some(Row) => Row.Count += Each.Count,
-
-			None => Target.push(Each.clone()),
-		}
-	}
-
-	Target.sort_by(|Left, Right| Left.Reason.cmp(&Right.Reason));
-}
+pub use ::PerformanceDocumentation::{Merge_Why, Why_Row};
 
 /// One `(Stage, Owner)` timing and cache outcome row.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -416,6 +414,16 @@ pub struct Pipeline_Row {
 	#[serde(default)]
 	pub Impact:Option<Impact_Selection>,
 
+	/// Additive `shard_provenance` snapshot projected from
+	/// `Build::Pipeline::Report::Shard_Provenance`; absent/null remains null.
+	#[serde(default)]
+	pub Shard_Provenance:Option<serde_json::Value>,
+
+	/// Additive `certificate_outcomes` snapshot projected from
+	/// `Build::Pipeline::Report::Certificate_Outcomes`; absent/null remains null.
+	#[serde(default)]
+	pub Certificate_Outcomes:Option<serde_json::Value>,
+
 	/// One-line outcome summary.
 	pub Summary:String,
 
@@ -454,6 +462,10 @@ impl Pipeline_Row {
 			Verification_Prune:Report.Verification_Prune.clone(),
 
 			Impact:Report.Impact.as_ref().map(Impact_Selection::From_Closure),
+
+			Shard_Provenance:Report.Shard_Provenance.clone(),
+
+			Certificate_Outcomes:Report.Certificate_Outcomes.clone(),
 
 			Summary:Report.Summary(),
 
@@ -1247,6 +1259,10 @@ pub struct Report {
 	#[serde(default)]
 	pub Package:Option<Package::Row>,
 
+	/// Last completed package cache prune/invalidation snapshot, when observed.
+	#[serde(default)]
+	pub Package_Prune:Option<crate::Build::Package::Cache::Prune_Report>,
+
 	/// Gate/Validate selection and outcome reuse, when supplied.
 	pub Selection:Option<Selection_Row>,
 
@@ -1289,6 +1305,9 @@ pub struct Sample {
 
 	/// Package copy/stage metrics from the shared process-local collector.
 	pub Package:Option<Package::Row>,
+
+	/// Last completed package cache prune/invalidation snapshot.
+	pub Package_Prune:Option<crate::Build::Package::Cache::Prune_Report>,
 
 	pub Execution:Option<Hosted::Execution::Metrics::Snapshot>,
 	pub Selection:Option<Selection>,
@@ -2070,6 +2089,8 @@ pub fn Build(Sample:&Sample) -> Report {
 
 		Package,
 
+		Package_Prune:Sample.Package_Prune.clone(),
+
 		Selection,
 
 		Verification,
@@ -2285,6 +2306,8 @@ pub fn Process_Sample(
 
 		Package:Package::Snapshot(),
 
+		Package_Prune:crate::Build::Package::Cache::Last_Prune(),
+
 		Execution:Some(Hosted::Execution::Global::Fn().Metrics()),
 
 		Selection,
@@ -2414,6 +2437,18 @@ fn Bind_Shard_Provenance(
 	Sample
 }
 
+/// Clear verification and package prune snapshots for an explicit
+/// Full/Release bypass emit that has no `Test_Selection` to carry the Release
+/// flag (for example Gate::Fn under an active bypass scope or a CLI Test
+/// scenario run). Bypass runs perform no verification/package prune, so a
+/// previous process-wide `Last_Prune` must not be projected as this run's
+/// outcome; the stored Pipeline row is preserved by `Preserve_Pipeline`.
+fn Clear_Bypass_Prune(Sample:&mut Sample) {
+	Sample.Verification_Prune = None;
+
+	Sample.Package_Prune = None;
+}
+
 /// Build and store the unified metrics report from in-process telemetry.
 ///
 /// Best effort for stage owners: the caller ignores the error so metrics never
@@ -2425,6 +2460,21 @@ pub fn Emit_Process(
 
 	Fact_Scan:Option<Hosted::FactScan::Stats::Struct>,
 ) -> Result<Report, String> {
+	Emit_Process_With_Bypass(Root, Selection, Fact_Scan, false)
+}
+
+/// `Emit_Process` with an explicit Full/Release bypass flag: when `Bypass` is
+/// true, verification and package prune snapshots are cleared from the sample
+/// instead of projecting stale process-wide `Last_Prune` values (no prune ran).
+pub fn Emit_Process_With_Bypass(
+	Root:&std::path::Path,
+
+	Selection:Option<Selection>,
+
+	Fact_Scan:Option<Hosted::FactScan::Stats::Struct>,
+
+	Bypass:bool,
+) -> Result<Report, String> {
 	let mut Sample =
 		Preserve_Pipeline(Root, Process_Sample(Selection, Fact_Scan));
 
@@ -2433,6 +2483,10 @@ pub fn Emit_Process(
 	Sample = Bind_Shard_Provenance(Root, Sample);
 
 	Sample.Outcomes = crate::Validate::Incremental::Outcomes(Root);
+
+	if Bypass {
+		Clear_Bypass_Prune(&mut Sample);
+	}
 
 	let Report = Build(&Sample);
 
@@ -2443,7 +2497,10 @@ pub fn Emit_Process(
 
 /// Build and store the unified metrics report from in-process telemetry plus
 /// one shared `Build::Pipeline::Report` projection; best effort for stage
-/// owners (an emit failure never fails or alters the pipeline report).
+/// owners (an emit failure never fails or alters the pipeline report). A
+/// bypass pipeline report (`Pipeline.Bypass`) clears verification/package
+/// prune snapshots in both the top-level report and `Pipeline_Row`, so a
+/// caller-supplied prune can never project as a bypass run's outcome.
 pub fn Emit_Pipeline(
 	Root:&std::path::Path,
 
@@ -2460,9 +2517,22 @@ pub fn Emit_Pipeline(
 	// than a previous process-wide Last_Prune snapshot so full/release bypass
 	// and deferred-maintenance runs report no prune for this run consistently
 	// in both the top-level metrics row and Pipeline_Row.
-	Sample.Verification_Prune = Pipeline.Verification_Prune.clone();
+	let mut Row = Pipeline_Row::From_Report(Pipeline);
 
-	Sample.Pipeline = Some(Pipeline_Row::From_Report(Pipeline));
+	if Pipeline.Bypass {
+		// Bypass (Full/Release/forced) runs never prune: clear any
+		// caller-supplied prune snapshot in both projections so a bypass report
+		// can never present a stale or foreign prune as this run's outcome.
+		Sample.Verification_Prune = None;
+
+		Sample.Package_Prune = None;
+
+		Row.Verification_Prune = None;
+	} else {
+		Sample.Verification_Prune = Pipeline.Verification_Prune.clone();
+	}
+
+	Sample.Pipeline = Some(Row);
 
 	let Report = Build(&Sample);
 
@@ -2497,6 +2567,21 @@ pub fn Verification_Sample(
 	Sample
 }
 
+/// Clear the process-wide `Last_Prune` snapshots for a release/full test
+/// selection: Full and Release plans skip verification maintenance and
+/// package-cache auto-prune (`Test::Cache::Maintain` returns early on
+/// `Mode::Full`), so the metrics report must not present a prior cycle's prune
+/// as this run's outcome. The stored Pipeline row (with its own
+/// `Verification_Prune: None` for bypass cycles) is preserved by
+/// `Preserve_Pipeline`.
+fn Clear_Release_Prune(Sample:&mut Sample) {
+	if Sample.Test.as_ref().is_some_and(|Each| Each.Release || Each.Full) {
+		Sample.Verification_Prune = None;
+
+		Sample.Package_Prune = None;
+	}
+}
+
 /// Build and store the unified metrics report from in-process telemetry plus
 /// the shared verification ledger; best effort for stage owners.
 pub fn Emit_Verification(
@@ -2508,10 +2593,37 @@ pub fn Emit_Verification(
 
 	Parallel_Lanes:Option<usize>,
 ) -> Result<Report, String> {
-	let Report = Build(&Preserve_Pipeline(
+	Emit_Verification_With_Bypass(Root, Selection, Test, Parallel_Lanes, false)
+}
+
+/// `Emit_Verification` with an explicit Full/Release bypass flag for callers
+/// that have no `Test_Selection` to carry the Release flag (CLI Test scenario
+/// runs). Bypass clears verification/package prune snapshots from the sample;
+/// process-wide `Last_Prune` snapshots are not mutated and the stored Pipeline
+/// row is preserved.
+pub fn Emit_Verification_With_Bypass(
+	Root:&std::path::Path,
+
+	Selection:Option<Selection>,
+
+	Test:Option<Test_Selection>,
+
+	Parallel_Lanes:Option<usize>,
+
+	Bypass:bool,
+) -> Result<Report, String> {
+	let mut Sample = Preserve_Pipeline(
 		Root,
 		Verification_Sample(Root, Selection, Test, Parallel_Lanes),
-	));
+	);
+
+	Clear_Release_Prune(&mut Sample);
+
+	if Bypass {
+		Clear_Bypass_Prune(&mut Sample);
+	}
+
+	let Report = Build(&Sample);
 
 	Write_Report(Root, &Report)?;
 
@@ -2549,7 +2661,18 @@ pub fn JSONL_Line(Kind:&str, Value:serde_json::Value) -> Option<String> {
 	serde_json::to_string(&serde_json::Value::Object(Object)).ok()
 }
 
-/// One canonical JSON object per metric row in deterministic order.
+/// One canonical JSON object per metric row in deterministic order. Existing
+/// parent rows keep their keys/order; additive per-sub-row kinds
+/// (`cache-shard`, `documentation-why`, `package-why` with `phase`,
+/// `test-why`, `outcome-stage`, `shard-root`, `certificate-row`,
+/// `pipeline-savings`, `pipeline-impact`, `pipeline-verification-prune`,
+/// `pipeline-shard-provenance`, `pipeline-certificate-outcomes`,
+/// `verification-prune-namespace`, `pipeline-verification-prune-namespace`,
+/// `pipeline-shard-root`, `pipeline-shard-outcome`,
+/// `pipeline-certificate-outcome`, `pipeline-certificate-cache`,
+/// `pipeline-certificate-cache-row`, `pipeline-certificate-collector` and
+/// `pipeline-certificate-collector-row`) are appended after the existing
+/// lines.
 pub fn Render_JSONL(Report:&Report) -> String {
 	let mut Lines:Vec<String> = Vec::new();
 
@@ -2591,6 +2714,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 		("scan", Report.Scan.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("documentation", Report.Documentation.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("package", Report.Package.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("package-prune", Report.Package_Prune.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("selection", Report.Selection.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("verification", Report.Verification.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("verification-prune", Report.Verification_Prune.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
@@ -2648,6 +2772,251 @@ pub fn Render_JSONL(Report:&Report) -> String {
 			if let Ok(Value) = serde_json::to_value(Certificate) {
 				if let Some(Line) = JSONL_Line("certificate", Value) {
 					Lines.push(Line);
+				}
+			}
+		}
+	}
+
+	if let Some(Cache) = Report.Cache.as_ref() {
+		for Shard in &Cache.Shards {
+			if let Ok(Value) = serde_json::to_value(Shard) {
+				if let Some(Line) = JSONL_Line("cache-shard", Value) {
+					Lines.push(Line);
+				}
+			}
+		}
+	}
+
+	if let Some(Documentation) = Report.Documentation.as_ref() {
+		for Why in &Documentation.Why {
+			let Value = serde_json::json!({
+				"count":Why.Count,
+				"reason":&Why.Reason,
+			});
+
+			if let Some(Line) = JSONL_Line("documentation-why", Value) {
+				Lines.push(Line);
+			}
+		}
+	}
+
+	if let Some(Package) = Report.Package.as_ref() {
+		for Why in &Package.Copy_Why {
+			let Value = serde_json::json!({
+				"count":Why.Count,
+				"phase":"copy",
+				"reason":&Why.Reason,
+			});
+
+			if let Some(Line) = JSONL_Line("package-why", Value) {
+				Lines.push(Line);
+			}
+		}
+
+		for Why in &Package.Stage_Why {
+			let Value = serde_json::json!({
+				"count":Why.Count,
+				"phase":"stage",
+				"reason":&Why.Reason,
+			});
+
+			if let Some(Line) = JSONL_Line("package-why", Value) {
+				Lines.push(Line);
+			}
+		}
+	}
+
+	if let Some(Verification) = Report.Verification.as_ref() {
+		for Why in &Verification.Test_Why {
+			let Value = serde_json::json!({
+				"count":Why.Count,
+				"reason":&Why.Reason,
+			});
+
+			if let Some(Line) = JSONL_Line("test-why", Value) {
+				Lines.push(Line);
+			}
+		}
+
+		for Stage in &Verification.Outcome_Stages {
+			if let Ok(Value) = serde_json::to_value(Stage) {
+				if let Some(Line) = JSONL_Line("outcome-stage", Value) {
+					Lines.push(Line);
+				}
+			}
+		}
+
+		for Root in &Verification.Shard_Roots {
+			if let Ok(Value) = serde_json::to_value(Root) {
+				if let Some(Line) = JSONL_Line("shard-root", Value) {
+					Lines.push(Line);
+				}
+			}
+		}
+
+		if let Some(Certificate) = &Verification.Certificate {
+			for Row in &Certificate.Certificates {
+				if let Ok(Value) = serde_json::to_value(Row) {
+					if let Some(Line) = JSONL_Line("certificate-row", Value) {
+						Lines.push(Line);
+					}
+				}
+			}
+		}
+	}
+
+	if let Some(Pipeline) = Report.Pipeline.as_ref() {
+		if let Ok(Value) = serde_json::to_value(&Pipeline.Savings) {
+			if let Some(Line) = JSONL_Line("pipeline-savings", Value) {
+				Lines.push(Line);
+			}
+		}
+
+		if let Some(Impact) = &Pipeline.Impact {
+			if let Ok(Value) = serde_json::to_value(Impact) {
+				if let Some(Line) = JSONL_Line("pipeline-impact", Value) {
+					Lines.push(Line);
+				}
+			}
+		}
+
+		if let Some(Prune) = &Pipeline.Verification_Prune {
+			if let Ok(Value) = serde_json::to_value(Prune) {
+				if let Some(Line) = JSONL_Line("pipeline-verification-prune", Value) {
+					Lines.push(Line);
+				}
+			}
+		}
+
+		if let Some(Shard) = &Pipeline.Shard_Provenance {
+			if let Some(Line) = JSONL_Line(
+				"pipeline-shard-provenance",
+				serde_json::json!({ "shard_provenance": Shard }),
+			) {
+				Lines.push(Line);
+			}
+		}
+
+		if let Some(Certificate) = &Pipeline.Certificate_Outcomes {
+			if let Some(Line) = JSONL_Line(
+				"pipeline-certificate-outcomes",
+				serde_json::json!({ "certificate_outcomes": Certificate }),
+			) {
+				Lines.push(Line);
+			}
+		}
+	}
+
+	if let Some(Prune) = Report.Verification_Prune.as_ref() {
+		for Namespace in &Prune.Namespaces {
+			if let Ok(Value) = serde_json::to_value(Namespace) {
+				if let Some(Line) = JSONL_Line("verification-prune-namespace", Value) {
+					Lines.push(Line);
+				}
+			}
+		}
+	}
+
+	if let Some(Pipeline) = Report.Pipeline.as_ref() {
+		if let Some(Prune) = &Pipeline.Verification_Prune {
+			for Namespace in &Prune.Namespaces {
+				if let Ok(Value) = serde_json::to_value(Namespace) {
+					if let Some(Line) =
+						JSONL_Line("pipeline-verification-prune-namespace", Value)
+					{
+						Lines.push(Line);
+					}
+				}
+			}
+		}
+	}
+
+	if let Some(Pipeline) = Report.Pipeline.as_ref() {
+		if let Some(Shard) = &Pipeline.Shard_Provenance {
+			if let Some(Roots) = Shard["shards"].as_array() {
+				for Each in Roots {
+					if let Some(Line) =
+						JSONL_Line("pipeline-shard-root", Each.clone())
+					{
+						Lines.push(Line);
+					}
+				}
+			}
+
+			if let Some(Outcomes) = Shard["shard_outcomes"].as_array() {
+				for Each in Outcomes {
+					if let Some(Line) =
+						JSONL_Line("pipeline-shard-outcome", Each.clone())
+					{
+						Lines.push(Line);
+					}
+				}
+			}
+
+			if let Some(Outcomes) = Shard["certificate_outcomes"].as_array() {
+				for Each in Outcomes {
+					if let Some(Line) =
+						JSONL_Line("pipeline-certificate-outcome", Each.clone())
+					{
+						Lines.push(Line);
+					}
+				}
+			}
+
+			if let Some(Cache) = Shard["certificate_cache"].as_object() {
+				if let Some(Line) = JSONL_Line(
+					"pipeline-certificate-cache",
+					serde_json::Value::Object(Cache.clone()),
+				) {
+					Lines.push(Line);
+				}
+
+				if let Some(Rows) =
+					Cache.get("Certificates").and_then(|Each| Each.as_array())
+				{
+					for Each in Rows {
+						if let Some(Line) = JSONL_Line(
+							"pipeline-certificate-cache-row",
+							Each.clone(),
+						) {
+							Lines.push(Line);
+						}
+					}
+				}
+			}
+		}
+
+		if let Some(Certificate) = &Pipeline.Certificate_Outcomes {
+			if let Some(Collector) = Certificate["collector"].as_object() {
+				if let Some(Line) = JSONL_Line(
+					"pipeline-certificate-collector",
+					serde_json::Value::Object(Collector.clone()),
+				) {
+					Lines.push(Line);
+				}
+
+				if let Some(Rows) = Collector
+					.get("Certificates")
+					.and_then(|Each| Each.as_array())
+				{
+					for Each in Rows {
+						if let Some(Line) = JSONL_Line(
+							"pipeline-certificate-collector-row",
+							Each.clone(),
+						) {
+							Lines.push(Line);
+						}
+					}
+				}
+			}
+
+			if let Some(Outcomes) = Certificate["outcomes"].as_array() {
+				for Each in Outcomes {
+					if let Some(Line) =
+						JSONL_Line("pipeline-certificate-outcome", Each.clone())
+					{
+						Lines.push(Line);
+					}
 				}
 			}
 		}
@@ -2845,22 +3214,22 @@ pub fn Savings_Summary(
 
 /// Store one metrics report in the existing `performance` stage-cache namespace.
 pub fn Write_Report(Root:&std::path::Path, Report:&Report) -> Result<(), String> {
-	super::Store::Write_As(Root, super::Contract::Metrics_Report_Name, Report)
+	::PerformanceCore::Store::Write_As(Root, ::PerformanceCore::Contract::Metrics_Report_Name, Report)
 }
 
 /// Read the stored metrics report; miss or stale is `None`.
 pub fn Read_Report(Root:&std::path::Path) -> Result<Option<Report>, String> {
-	super::Store::Read_As(Root, super::Contract::Metrics_Report_Name)
+	::PerformanceCore::Store::Read_As(Root, ::PerformanceCore::Contract::Metrics_Report_Name)
 }
 
 /// Store one metrics baseline in the existing `performance` stage-cache namespace.
 pub fn Write_Baseline(Root:&std::path::Path, Report:&Report) -> Result<(), String> {
-	super::Store::Write_As(Root, super::Contract::Metrics_Baseline_Name, Report)
+	::PerformanceCore::Store::Write_As(Root, ::PerformanceCore::Contract::Metrics_Baseline_Name, Report)
 }
 
 /// Read the stored metrics baseline; miss or stale is `None`.
 pub fn Read_Baseline(Root:&std::path::Path) -> Result<Option<Report>, String> {
-	super::Store::Read_As(Root, super::Contract::Metrics_Baseline_Name)
+	::PerformanceCore::Store::Read_As(Root, ::PerformanceCore::Contract::Metrics_Baseline_Name)
 }
 
 /// Check the stored metrics report against the stored baseline when both exist.
@@ -2880,7 +3249,7 @@ pub mod Budget;
 
 pub mod Certificate;
 
-pub mod Documentation;
+pub use ::PerformanceDocumentation as Documentation;
 
 pub mod Package;
 
@@ -3191,6 +3560,81 @@ mod Test {
 		assert_eq!(super::Budget::Value(&Empty, "package.copy-misses"), None);
 
 		assert_eq!(super::Budget::Value(&Empty, "reuse.package-misses"), None);
+	}
+	#[test]
+	fn Build_Projects_Package_Prune_Invalidated_And_Budgets() {
+		let Prune = crate::Build::Package::Cache::Prune_Report {
+			Scanned:5,
+			Kept:2,
+			Pruned:2,
+			Corrupt:1,
+			Failed:0,
+			Objects_Removed:3,
+			Reclaimed_Bytes:4096,
+			Invalidated:2,
+			..Default::default()
+		};
+
+		let Report = Build(&Sample {
+			Stages:vec![Record(
+				"Maintain.Package.CachePrune",
+				"Element/Maintain/Configuration/Source/Build/Package/Cache.rs",
+				Hosted::Stage::Cache_Status::Uncached,
+				Hosted::Stage::Why_Rebuilt::Always_Run,
+				2,
+			)],
+			Package_Prune:Some(Prune.clone()),
+			..Default::default()
+		});
+
+		assert_eq!(Report.Package_Prune, Some(Prune));
+
+		// The CachePrune maintenance row stays a separate Stage row and never
+		// creates a Package copy/stage row or a package copy miss.
+		assert!(Report.Package.is_none());
+
+		assert_eq!(super::Budget::Value(&Report, "reuse.package-misses"), Some(0));
+
+		let JSON = Render_JSON(&Report);
+
+		assert!(JSON.contains("\"Package_Prune\""));
+
+		let JSONL = Render_JSONL(&Report);
+
+		assert!(JSONL.lines().any(|Each| Each.contains("\"kind\":\"package-prune\"")));
+
+		assert_eq!(super::Budget::Value(&Report, "package.prune-pruned"), Some(2));
+
+		assert_eq!(super::Budget::Value(&Report, "package.prune-corrupt"), Some(1));
+
+		assert_eq!(super::Budget::Value(&Report, "package.prune-failed"), Some(0));
+
+		assert_eq!(
+			super::Budget::Value(&Report, "package.prune-reclaimed-bytes"),
+			Some(4096)
+		);
+
+		assert_eq!(
+			super::Budget::Value(&Report, "package.prune-invalidated"),
+			Some(2)
+		);
+
+		let Empty = Build(&Sample::default());
+
+		assert!(Empty.Package_Prune.is_none());
+
+		assert_eq!(super::Budget::Value(&Empty, "package.prune-pruned"), None);
+
+		assert_eq!(
+			super::Budget::Value(&Empty, "package.prune-invalidated"),
+			None
+		);
+
+		let JSON = Prune.To_JSON();
+
+		assert_eq!(JSON["invalidated"], 2);
+
+		assert_eq!(JSON["schema"], "Land.PackageCachePrune/1");
 	}
 	#[test]
 	fn Build_Projects_Test_Verification_Outcomes_And_Full_Release_Reporting() {
@@ -3763,6 +4207,14 @@ mod Test {
 
 		Closure.Owners.push(String::from("Maintain"));
 
+		let Shard = serde_json::json!({
+			"root": "abc",
+
+			"shards": [{"name": "Upstream"}]
+		});
+
+		let Certificate = serde_json::json!({"generators": 2});
+
 		let Report = Pipeline_Report {
 			Selection:Some(Pipeline_Selection::Regenerate),
 
@@ -3773,6 +4225,10 @@ mod Test {
 			Verification_Prune:Some(Prune.clone()),
 
 			Impact:Some(Closure),
+
+			Shard_Provenance:Some(Shard.clone()),
+
+			Certificate_Outcomes:Some(Certificate.clone()),
 
 			Stages:vec![
 				Stage_Outcome {
@@ -3811,6 +4267,24 @@ mod Test {
 		assert_eq!(Row.Impact.as_ref().map(|Each| Each.Stages), Some(1));
 
 		assert_eq!(Row.Impact.as_ref().map(|Each| Each.Owners), Some(1));
+
+		assert_eq!(Row.Shard_Provenance.as_ref(), Some(&Shard));
+
+		assert_eq!(Row.Certificate_Outcomes.as_ref(), Some(&Certificate));
+
+		let Null = Pipeline_Report {
+			Shard_Provenance:None,
+
+			Certificate_Outcomes:None,
+
+			..Report.clone()
+		};
+
+		let Null_Row = super::Pipeline_Row::From_Report(&Null);
+
+		assert!(Null_Row.Shard_Provenance.is_none());
+
+		assert!(Null_Row.Certificate_Outcomes.is_none());
 
 		assert_eq!(Row.Savings.Stages, 2);
 
@@ -3897,6 +4371,12 @@ mod Test {
 			.any(|Each| Each.contains("\"kind\":\"pipeline\"")
 				&& Each.contains("\"Pruned\":1")
 				&& Each.contains("\"Mode\":\"full\"")));
+
+		assert!(Render_JSONL(&Metrics)
+			.lines()
+			.any(|Each| Each.contains("\"kind\":\"pipeline\"")
+				&& Each.contains("\"Shard_Provenance\"")
+				&& Each.contains("\"Certificate_Outcomes\"")));
 	}
 
 	#[test]
@@ -4308,6 +4788,207 @@ fn Cache_Layout_Rows_Pin_Owner_Specific_Gc_Exceptions() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+	#[test]
+	fn Bypass_Clear_Removes_Verification_And_Package_Prune_Without_Test_Selection() {
+		let mut Sample = Sample {
+			Verification_Prune:Some(crate::Validate::Incremental::Prune_Report {
+				Scanned:2,
+
+				Kept:1,
+
+				Pruned:1,
+
+				..Default::default()
+			}),
+
+			Package_Prune:Some(crate::Build::Package::Cache::Prune_Report {
+				Scanned:3,
+
+				Kept:1,
+
+				Pruned:2,
+
+				..Default::default()
+			}),
+
+			..Default::default()
+		};
+
+		assert!(Sample.Test.is_none());
+
+		super::Clear_Bypass_Prune(&mut Sample);
+
+		assert!(Sample.Verification_Prune.is_none());
+
+		assert!(Sample.Package_Prune.is_none());
+	}
+
+	#[test]
+	fn Release_Test_Selection_Clears_Process_Last_Prune_Context() {
+		let Prune = crate::Validate::Incremental::Prune_Report {
+			Scanned:2,
+
+			Kept:1,
+
+			Pruned:1,
+
+			..Default::default()
+		};
+
+		let mut Release = Sample {
+			Verification_Prune:Some(Prune.clone()),
+
+			Package_Prune:Some(crate::Build::Package::Cache::Prune_Report {
+				Scanned:3,
+				Kept:1,
+				Pruned:2,
+				..Default::default()
+			}),
+
+			Test:Some(
+				super::Test_Selection { Release:true, Full:true, ..Default::default() },
+			),
+
+			..Default::default()
+		};
+
+		super::Clear_Release_Prune(&mut Release);
+
+		assert!(Release.Verification_Prune.is_none());
+
+		assert!(Release.Package_Prune.is_none());
+
+		let mut Full = Sample {
+			Verification_Prune:Some(Prune.clone()),
+
+			Package_Prune:Some(crate::Build::Package::Cache::Prune_Report {
+				Scanned:3,
+
+				Kept:1,
+
+				Pruned:2,
+
+				..Default::default()
+			}),
+
+			Test:Some(
+				super::Test_Selection { Full:true, Release:false, ..Default::default() },
+			),
+
+			..Default::default()
+		};
+
+		super::Clear_Release_Prune(&mut Full);
+
+		assert!(Full.Verification_Prune.is_none());
+
+		assert!(Full.Package_Prune.is_none());
+
+		let mut Selected = Sample {
+			Verification_Prune:Some(Prune.clone()),
+
+			Package_Prune:Some(crate::Build::Package::Cache::Prune_Report {
+				Scanned:3,
+				Kept:1,
+				Pruned:2,
+				..Default::default()
+			}),
+
+			Test:Some(super::Test_Selection::default()),
+
+			..Default::default()
+		};
+
+		super::Clear_Release_Prune(&mut Selected);
+
+		assert_eq!(Selected.Verification_Prune.as_ref(), Some(&Prune));
+
+		assert!(Selected.Package_Prune.is_some());
+
+		let mut Trace = Sample {
+			Verification_Prune:Some(Prune),
+
+			Package_Prune:Some(crate::Build::Package::Cache::Prune_Report {
+				Scanned:3,
+				Kept:1,
+				Pruned:2,
+				..Default::default()
+			}),
+
+			..Default::default()
+		};
+
+		super::Clear_Release_Prune(&mut Trace);
+
+		assert!(Trace.Verification_Prune.is_some());
+		assert!(Trace.Package_Prune.is_some());
+	}
+
+	#[test]
+	fn Cache_Row_Projects_Expiry_Refusals_And_Corruption() {
+		let Report = Build(&Sample {
+			Cache:Some(Hosted::Cache::Metrics::Snapshot {
+				Hits:4,
+				Misses:2,
+				Repairs:1,
+				Skips:1,
+				Writes:3,
+				Evicted:5,
+				Expired:2,
+				Corrupt:1,
+				Corrupt_Removed:3,
+				Temps:2,
+				Objects:1,
+				Leased_Refused:4,
+				Locked_Refused:5,
+				Pruned:8,
+				..Default::default()
+			}),
+
+			..Default::default()
+		});
+
+		let Cache = Report.Cache.as_ref().expect("cache row");
+
+		assert_eq!(Cache.Hits, 4);
+
+		assert_eq!(Cache.Evicted, 5);
+
+		assert_eq!(Cache.Expired, 2);
+
+		assert_eq!(Cache.Corrupt, 1);
+
+		assert_eq!(Cache.Corrupt_Removed, 3);
+
+		assert_eq!(Cache.Leased_Refused, 4);
+
+		assert_eq!(Cache.Locked_Refused, 5);
+
+		assert_eq!(Cache.Pruned, 8);
+
+		assert_eq!(super::Budget::Value(&Report, "cache.evicted"), Some(5));
+
+		assert_eq!(super::Budget::Value(&Report, "cache.corrupt"), Some(4));
+
+		assert_eq!(super::Budget::Value(&Report, "cache.gc-pruned"), Some(8));
+
+		let Lines = Render_JSONL(&Report);
+
+		assert!(Lines.lines().any(|Each| {
+			Each.contains("\"kind\":\"cache\"")
+				&& Each.contains("\"Expired\":2")
+				&& Each.contains("\"Leased_Refused\":4")
+				&& Each.contains("\"Locked_Refused\":5")
+				&& Each.contains("\"Corrupt_Removed\":3")
+		}));
+
+		let JSON = Render_JSON(&Report);
+
+		assert!(JSON.contains("\"Expired\": 2"));
+
+		assert!(JSON.contains("\"Leased_Refused\": 4"));
+	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

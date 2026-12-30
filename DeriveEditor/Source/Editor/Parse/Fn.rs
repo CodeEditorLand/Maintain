@@ -1,4 +1,4 @@
-//! # Derive::Editor::Parse::Fn: Parse one source text and hand the program to `Visitor`.
+//! # DeriveEditor::Editor::Parse::Fn: Parse one source text and hand the program to `Visitor`.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Parse`; the parent module owns the shared
+//! - One leaf of `DeriveEditor::Editor::Parse`; the parent module owns the shared
 //!   contract.
 
 /// Parse one source text and hand the program to `Visitor`.

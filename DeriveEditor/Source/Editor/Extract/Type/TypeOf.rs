@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Type::TypeOf: The projected name of one type expression.
+//! # DeriveEditor::Editor::Extract::Type::TypeOf: The projected name of one type expression.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Type`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Type`; the parent module owns the
 //!   shared contract.
 
 /// The projected name of one type expression.

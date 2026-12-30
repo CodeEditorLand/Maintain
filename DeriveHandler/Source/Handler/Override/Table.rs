@@ -1,4 +1,4 @@
-//! # Derive::Handler::Override::Table: The ARRT modules whose wire has no unique vocabulary or channel match.
+//! # DeriveHandler::Handler::Override::Table: The ARRT modules whose wire has no unique vocabulary or channel match.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Override`; the parent module owns the shared
+//! - One leaf of `DeriveHandler::Handler::Override`; the parent module owns the shared
 //!   contract.
 
 /// The ARRT modules whose wire has no unique vocabulary or channel match.

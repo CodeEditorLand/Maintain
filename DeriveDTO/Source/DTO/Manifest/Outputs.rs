@@ -1,4 +1,4 @@
-//! # Derive::DTO::Manifest::Outputs: The generated output paths of one family.
+//! # DeriveDTO::DTO::Manifest::Outputs: The generated output paths of one family.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Manifest`; the parent module owns the shared
 //!   contract.
 
 /// The generated output paths of one family.

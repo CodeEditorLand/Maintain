@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Claim::ClaimUnreferenced: The classification reason for an exact effect claim with no manifest row.
+//! # DeriveTransport::Transport::Policy::Claim::ClaimUnreferenced: The classification reason for an exact effect claim with no manifest row.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Policy::Claim`; the parent module owns the
+//! - One leaf of `DeriveTransport::Transport::Policy::Claim`; the parent module owns the
 //!   shared contract.
 
 /// The classification reason for an exact effect claim with no manifest row.

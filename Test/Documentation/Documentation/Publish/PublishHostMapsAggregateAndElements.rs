@@ -64,4 +64,34 @@ fn Fn() {
 		"https://rust.documentation.editor.land/extra"
 	)
 	.is_err());
+
+	assert!(Host::Validate(
+		"aggregate",
+		"https://rust.documentation.editor.land"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"aggregate",
+		"https://rust.documentation.aggregate.editor.land/"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"-",
+		"https://rust.documentation.-.editor.land/"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"Water-",
+		"https://rust.documentation.water-.editor.land/"
+	)
+	.is_err());
+
+	assert!(Host::Validate(
+		"_Water",
+		"https://rust.documentation._water.editor.land/"
+	)
+	.is_err());
 }

@@ -1,11 +1,11 @@
-//! # Derive::Provider: provider rows derived from the channel swallow policy
+//! # DeriveChannel::Provider: provider rows derived from the channel swallow policy
 //!
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path) -> Result<Vec<Store::Inventory::Provider::Type>,
 //!   String>`: read
 //!   `Element/Common/Configuration/Source/Workbench/IPC/Channel.rs` through
-//!   `Derive::Channel::Extract::RouteTable`, turn each `Route::Swallow`
+//!   `DeriveChannel::Channel::Extract::RouteTable`, turn each `Route::Swallow`
 //!   `(Channel, Kind, Owner)` row into a `RendererMain` provider row with an
 //!   empty method, handler and mock, state `Active` and a sealed digest.
 //! - `MUST` derive every row from `Route::Swallow`, never from a hand table

@@ -60,5 +60,5 @@ use std::{
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
-use crate::Build::Contract::Error::Enum;
+use ::BuildError::Enum;
 use super::Struct;

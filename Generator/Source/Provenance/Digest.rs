@@ -10,8 +10,10 @@
 //!   every file matching `Pattern`, relative to `Root`; empty when nothing
 //!   matches.
 //! - `Input(Root, Declared)` / `Output(Root, Declared)`: classify and digest
-//!   one ledger input/output. Inputs are `File`, `Directory`, `Glob`, `Missing`
-//!   or `Symbolic`; outputs are `File`, `Directory`, `Section`, `Missing` and
+//!   one ledger input/output. `Inputs(Root, Declared)` returns the same input
+//!   rows for a declared list in declaration order. Inputs are `File`,
+//!   `Directory`, `Glob`, `Missing` or `Symbolic`; outputs are `File`,
+//!   `Directory`, `Section`, `Missing` and
 //!   carry their `CheckedIn`/`BuildOnly` policy.
 //! - `Input_With` / `Output_With` and `Fresh_Certificate_With` /
 //!   `Resolve_Certificate_Row_With` accept one caller-owned
@@ -627,6 +629,11 @@ pub fn Clean(Declared:&str) -> &str {
 /// Classify and digest one declared input.
 pub fn Input(Root:&Path, Declared:&str) -> super::Model::Digest_Row::Struct {
 	Input_With(Root, Declared, None)
+}
+
+/// Classify and digest every declared input in declaration order.
+pub fn Inputs(Root:&Path, Declared:&[&str]) -> Vec<super::Model::Digest_Row::Struct> {
+	Declared.iter().map(|Each| Input(Root, *Each)).collect()
 }
 
 /// Classify and digest one declared input, reading derived sections from one
@@ -1786,32 +1793,19 @@ fn Cache_Location(Name:&str) -> bool {
 mod Test {
 	use super::*;
 
-	struct Temp {
-		Root:std::path::PathBuf,
-	}
+	fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
+		static NEXT:std::sync::atomic::AtomicUsize =
+			std::sync::atomic::AtomicUsize::new(0);
 
-	impl Temp {
-		fn Create(Label:&str) -> Self {
-			static NEXT:std::sync::atomic::AtomicUsize =
-				std::sync::atomic::AtomicUsize::new(0);
+		let Temp = TestSupport::Scratch::Temp::Fn(
+			"land-provenance-section",
+			&format!("{Label}-{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
+		);
 
-			let Root = std::env::temp_dir().join(format!(
-				"land-provenance-section-{Label}-{}-{}",
-				std::process::id(),
-				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-			));
+		std::fs::create_dir_all(Temp.Root.join("Target"))
+			.expect("create temporary root");
 
-			let _ = std::fs::remove_dir_all(&Root);
-
-			std::fs::create_dir_all(Root.join("Target"))
-				.expect("create temporary root");
-
-			Temp { Root }
-		}
-	}
-
-	impl Drop for Temp {
-		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+		Temp
 	}
 
 	fn Row(
@@ -1858,7 +1852,7 @@ mod Test {
 
 	#[test]
 	fn SectionBytesRoundTripRestoresDerivedKindAndRejectsInvalidBytes() {
-		let Temp = Temp::Create("restore");
+		let Temp = Temp("restore");
 
 		let Root = &Temp.Root;
 
@@ -1993,7 +1987,7 @@ mod Test {
 
 		// A fresh worktree root without a store is created and published on
 		// restore, then re-read to the same section digest.
-		let Fresh = Temp::Create("fresh");
+		let Fresh = Temp("fresh");
 
 		assert!(Restore_Stage_Section(&Fresh.Root, &Output, &Bytes));
 
@@ -2087,7 +2081,7 @@ mod Test {
 	#[test]
 	fn SessionFreshnessMatchesCanonicalFreshnessForUnchangedChangedAndRemovedRows()
 	 {
-		let Temp = Temp::Create("session-fresh");
+		let Temp = Temp("session-fresh");
 
 		let Root = &Temp.Root;
 
@@ -2200,7 +2194,7 @@ mod Test {
 
 	#[test]
 	fn SessionRowsMatchCanonicalInputAndOutputRows() {
-		let Temp = Temp::Create("session-rows");
+		let Temp = Temp("session-rows");
 
 		let Root = &Temp.Root;
 
@@ -2256,5 +2250,60 @@ mod Test {
 		assert!(Cache_Location("LAND_DERIVER_CACHE_DIR"));
 
 		assert!(!Cache_Location("LAND_SOMETHING_ELSE"));
+	}
+
+	#[test]
+	fn InputsPreservesDeclaredOrderAndMatchesInputRows() {
+		let Temp = Temp("inputs-rows");
+
+		let Root = &Temp.Root;
+
+		std::fs::create_dir_all(Root.join("Tree")).expect("create tree");
+
+		std::fs::write(Root.join("Tree/One.txt"), "one\n").expect("write one");
+
+		std::fs::write(Root.join("File.txt"), "file\n").expect("write file");
+
+		let Declared = ["File.txt", "Tree", "Missing.txt", "SymbolicName"];
+
+		let Rows = Inputs(Root, &Declared);
+
+		assert_eq!(Rows.len(), Declared.len());
+
+		assert!(Inputs(Root, &[]).is_empty());
+
+		let Repeated = Inputs(Root, &["File.txt", "Tree", "File.txt"]);
+
+		assert_eq!(Repeated.len(), 3);
+
+		assert_eq!(Repeated[0], Repeated[2]);
+
+		assert_eq!(Repeated[1], Input(Root, "Tree"));
+
+		for (Row, Each) in Rows.iter().zip(Declared.iter()) {
+			assert_eq!(*Row, Input(Root, *Each));
+		}
+
+		assert_eq!(
+			Rows.iter().map(|Each| Each.Path.as_str()).collect::<Vec<&str>>(),
+			vec!["File.txt", "Tree", "Missing.txt", "SymbolicName"]
+		);
+
+		let Parts:Vec<String> = Rows
+			.iter()
+			.map(|Each| {
+				format!(
+					"{}\t{}\t{}\t{}",
+					Each.Path, Each.Kind, Each.SHA256, Each.Bytes
+				)
+			})
+			.collect();
+
+		let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+
+		assert_eq!(
+			Declared_Inputs_Digest(Root, &Declared),
+			Hosted::Stage::Digest_Parts(&Refs)
+		);
 	}
 }

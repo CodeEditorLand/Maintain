@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	let _Serial = crate::Support::Land::Serial();
+	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-cross-metrics");
 
-	let _Environment = crate::Support::Land::Isolate(&At);
+	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
@@ -139,6 +139,55 @@ fn Fn() {
 	)
 	.expect("remove extra");
 
+	for Target in [&Alpha, &Beta] {
+		fs::write(
+			Target.Directory.join(Tree::Path).join("doc").join("extra.html"),
+			"<p>extra</p>",
+		)
+		.expect("multi extra");
+	}
+
+	Hosted::Stage::Reset();
+
+	let Multi = Publish::Cross::Fn(&At).expect("cross multiple failures");
+
+	assert!(!Multi.Passed());
+
+	assert_eq!(Multi.Failures.len(), 2);
+
+	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+		.into_iter()
+		.filter(|Each| Each.Stage == "Maintain.Documentation.Publish.Cross")
+		.collect();
+
+	assert_eq!(Records.len(), 2);
+
+	assert!(Records.iter().all(|Each| !Each.Success));
+
+	let Report = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample {
+			Stages:Records,
+
+			..LibraryMaintain::Performance::Metrics::Sample::default()
+		},
+	);
+
+	let Documentation = Report
+		.Documentation
+		.as_ref()
+		.expect("documentation row");
+
+	assert_eq!(Documentation.Publish_Failures, 2);
+
+	assert_eq!(Documentation.Publish_Verified, 0);
+
+	for Target in [&Alpha, &Beta] {
+		fs::remove_file(
+			Target.Directory.join(Tree::Path).join("doc").join("extra.html"),
+		)
+		.expect("remove multi extra");
+	}
+
 	fs::create_dir_all(At.join("Documentation/GitHub")).expect("github docs");
 
 	Hosted::Stage::Reset();
@@ -179,6 +228,55 @@ fn Fn() {
 
 	assert_eq!(Documentation.Publish_Verified, 0);
 
+	let Pruned = Publish::Gc::Fn(&At, &["Alpha".to_string(), "Beta".to_string()]);
+
+	assert_eq!(Pruned.Pruned_Trees, vec!["aggregate".to_string()]);
+
+	Hosted::Stage::Reset();
+
+	let Both = Publish::Cross::Fn(&At).expect("cross aggregate and docs");
+
+	assert!(!Both.Passed());
+
+	assert!(Both.Failures.iter().any(|Each| {
+		Each.Tree == Render::Aggregate::Const
+			&& Each.Cause == "publish manifest not recorded"
+	}));
+
+	assert!(Both.Failures.iter().any(|Each| Each.Tree == "docs"));
+
+	assert_eq!(Both.Verified, 2);
+
+	let Records:Vec<Hosted::Stage::Record> = Hosted::Stage::Read()
+		.into_iter()
+		.filter(|Each| Each.Stage.starts_with("Maintain.Documentation.Publish"))
+		.collect();
+
+	assert!(Records.iter().any(|Each| {
+		Each.Stage == "Maintain.Documentation.Publish.Cross" && !Each.Success
+	}));
+
+	assert!(Records.iter().any(|Each| {
+		Each.Stage == "Maintain.Documentation.Publish.Docs" && !Each.Success
+	}));
+
+	let Report = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample {
+			Stages:Records,
+
+			..LibraryMaintain::Performance::Metrics::Sample::default()
+		},
+	);
+
+	let Documentation = Report
+		.Documentation
+		.as_ref()
+		.expect("documentation row");
+
+	assert_eq!(Documentation.Publish_Failures, 2);
+
+	assert_eq!(Documentation.Publish_Verified, 0);
+
 	let _ = fs::remove_dir_all(&At);
 }
 
@@ -187,4 +285,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Documentation::{Header, Publish, Render, Scope, Tree};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render};

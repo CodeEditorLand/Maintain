@@ -5,7 +5,8 @@
 /// survives, and every Prettier plugin in `prettier.config.js` is declared in
 /// the root `package.json` `devDependencies` (and every plugin devDependency is
 /// listed in the config). Every Element package with a `type-check` script
-/// declares the packages its `tsconfig*.json` `compilerOptions.types` name.
+/// declares the packages its `tsconfig*.json` `compilerOptions.types` name,
+/// and no Element tsconfig configures `ts-node` without a `ts-node` dependency.
 #[test]
 fn Fn() {
 	let Root = crate::Support::Land_Root::Fn();
@@ -169,7 +170,7 @@ fn Fn() {
 
 	assert!(
 		Type_Problems.is_empty(),
-		"Element tsconfig types are not declared in package.json: {Type_Problems:?}"
+ 		"Element tsconfig problems: {Type_Problems:?}"
 	);
 
 	let Synthetic_Types = Type_Packages(&[
@@ -184,6 +185,30 @@ fn Fn() {
 			&& Synthetic_Types.contains("@cloudflare/workers-types")
 			&& Synthetic_Types.contains("astro"),
 		"type package mapping negative control failed: {Synthetic_Types:?}"
+	);
+
+	let Synthetic_Config:serde_json::Value = serde_json::json!({
+		"compilerOptions": { "types": ["node"] },
+		"ts-node": { "esm": true }
+	});
+
+	let Empty_Declared:BTreeSet<String> = BTreeSet::new();
+
+	let Synthetic_Tsconfig =
+		Tsconfig_Problems("Synthetic", "tsconfig.json", &Synthetic_Config, &Empty_Declared);
+
+	assert!(
+		Synthetic_Tsconfig
+			.iter()
+			.any(|Each| Each.contains("@types/node")),
+		"missing types package negative control was not detected: {Synthetic_Tsconfig:?}"
+	);
+
+	assert!(
+		Synthetic_Tsconfig
+			.iter()
+			.any(|Each| Each.contains("ts-node")),
+		"ts-node without dependency negative control was not detected: {Synthetic_Tsconfig:?}"
 	);
 }
 
@@ -399,7 +424,7 @@ fn Type_Packages(Types:&[String]) -> BTreeSet<String> {
 	Out
 }
 
-/// Element packages whose `tsconfig*.json` types are not declared in their manifest.
+/// Element packages whose `tsconfig*.json` types or `ts-node` config are not declared in their manifest.
 fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 	let mut Problems:Vec<String> = Vec::new();
 
@@ -422,15 +447,6 @@ fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 		let Ok(Package) = serde_json::from_str::<serde_json::Value>(&Package_Text) else {
 			continue;
 		};
-
-		let Has_Type_Check = Package
-			.get("scripts")
-			.and_then(serde_json::Value::as_object)
-			.is_some_and(|Scripts| Scripts.contains_key("type-check"));
-
-		if !Has_Type_Check {
-			continue;
-		}
 
 		let Declared:BTreeSet<String> = [
 			"dependencies",
@@ -467,33 +483,57 @@ fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
 				continue;
 			};
 
-			let Types:Vec<String> = Config
-				.get("compilerOptions")
-				.and_then(|Each| Each.get("types"))
-				.and_then(serde_json::Value::as_array)
-				.map(|Items| {
-					Items
-						.iter()
-						.filter_map(serde_json::Value::as_str)
-						.map(str::to_string)
-						.collect()
-				})
-				.unwrap_or_default();
-
-			for Needed in Type_Packages(&Types) {
-				if !Declared.contains(&Needed) {
-					Problems.push(format!(
-						"{}: `{Name}` types entry needs package `{Needed}` declared in package.json",
-						Entry.file_name().to_string_lossy()
-					));
-				}
-			}
+ 			Problems.extend(Tsconfig_Problems(
+ 				&Entry.file_name().to_string_lossy(),
+ 				Name,
+ 				&Config,
+ 				&Declared,
+ 			));
 		}
 	}
 
 	Problems.sort();
 
 	Problems
+}
+
+/// One Element tsconfig's undeclared `compilerOptions.types` packages and `ts-node` config.
+fn Tsconfig_Problems(
+ 	Package:&str,
+ 	Name:&str,
+ 	Config:&serde_json::Value,
+ 	Declared:&BTreeSet<String>,
+) -> Vec<String> {
+ 	let mut Problems:Vec<String> = Vec::new();
+
+ 	let Types:Vec<String> = Config
+ 		.get("compilerOptions")
+ 		.and_then(|Each| Each.get("types"))
+ 		.and_then(serde_json::Value::as_array)
+ 		.map(|Items| {
+ 			Items
+ 				.iter()
+ 				.filter_map(serde_json::Value::as_str)
+ 				.map(str::to_string)
+ 				.collect()
+ 		})
+ 		.unwrap_or_default();
+
+ 	for Needed in Type_Packages(&Types) {
+ 		if !Declared.contains(&Needed) {
+ 			Problems.push(format!(
+ 				"{Package}: `{Name}` types entry needs package `{Needed}` declared in package.json"
+ 			));
+ 		}
+ 	}
+
+ 	if Config.get("ts-node").is_some() && !Declared.contains("ts-node") {
+ 		Problems.push(format!(
+ 			"{Package}: `{Name}` configures ts-node without a ts-node dependency"
+ 		));
+ 	}
+
+ 	Problems
 }
 
 use std::collections::BTreeSet;

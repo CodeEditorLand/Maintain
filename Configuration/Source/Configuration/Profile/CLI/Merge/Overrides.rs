@@ -25,7 +25,7 @@ pub fn Fn(
 		Some(Chosen) => {
 			// Clear every workbench flag, then set the chosen one.
 			for Name in
-				crate::Run::Values::Environment::Merge::Workbench::Names::Const
+	::RunWorkbench::Names::Const
 			{
 				Environment.remove(*Name);
 			}

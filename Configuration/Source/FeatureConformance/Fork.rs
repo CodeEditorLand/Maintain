@@ -85,11 +85,7 @@ pub fn Registry_Forks(Root:&Path) -> Result<Vec<Finding>, String> {
 				let Text = Hosted::Scan::File::Text(&Path)
 					.map_err(|Why| format!("{}: {Why}", Path.display()))?;
 
-				let Relative = Path
-					.strip_prefix(Root)
-					.unwrap_or(&Path)
-					.to_string_lossy()
-					.replace('\\', "/");
+				let Relative = Hosted::Path::Relative_Or::Fn(Root, &Path);
 
 				for Signature in Fork_Signatures(&Text) {
 					Out.push(Finding {

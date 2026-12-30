@@ -16,6 +16,30 @@ fn Fn() {
 	let Beta =
 		crate::Support::Land::Element(Root, "Beta", "pub fn beta() {}\n");
 
+	let Alpha_Manager = Crate::Manager(&Alpha);
+
+	let Beta_Manager = Crate::Manager(&Beta);
+
+	assert_ne!(Alpha_Manager.Root(), Beta_Manager.Root());
+
+	assert_eq!(
+		Alpha_Manager.Root().to_path_buf(),
+		Alpha.Directory.join(Tree::Path).join("debug").join("doc-cache")
+	);
+	
+	assert_eq!(
+		Beta_Manager.Root().to_path_buf(),
+		Beta.Directory.join(Tree::Path).join("debug").join("doc-cache")
+	);
+
+	let Alpha_Limits = Alpha_Manager.Policy().Limits;
+
+	assert_eq!(Alpha_Limits.Max_Entries, 0);
+
+	assert_eq!(Alpha_Limits.Max_Bytes, None);
+
+	assert_eq!(Alpha_Limits.Max_Age, None);
+
 	let Active = "1.0.0-nightly (test)";
 
 	let Alpha_Calls = AtomicUsize::new(0);
@@ -121,4 +145,5 @@ use std::{
 };
 
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
-use LibraryMaintain::Documentation::Render::{Input, Step};
+use LibraryMaintain::Documentation::Render::{Crate, Input, Step};
+use ::DocumentationCore::Tree;

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Binding::Assigned_: Every name assigned anywhere in one block, including inside `if` arms.
+//! # DeriveEditor::Editor::Lower::Binding::Assigned_: Every name assigned anywhere in one block, including inside `if` arms.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Binding`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Binding`; the parent module owns the
 //!   shared contract.
 
 /// Every name assigned anywhere in one block, including inside `if` arms.

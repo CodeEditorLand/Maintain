@@ -53,7 +53,7 @@
 use std::path::PathBuf;
 
 use Hosted::FactSnapshot::Manifest;
-use LibraryMaintain::Facts;
+use ::Facts;
 
 /// One unique temp directory for a test.
 fn Temp(Name:&str) -> PathBuf {
@@ -401,7 +401,7 @@ fn RestFacts_Domain_Key_Changes_When_Facts_Are_Regenerated() {
 mod Proactor_Tests {
 	use std::time::Duration;
 
-	use LibraryMaintain::Facts::Proactor::{
+	use ::Facts::Proactor::{
 		Event,
 		Options,
 		Policy,

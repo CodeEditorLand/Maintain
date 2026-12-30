@@ -34,7 +34,7 @@ pub fn Fn(
 	});
 
 	if All {
-		let Count = crate::Knowledge::Claim::Declare_All::Declare_All(
+		let Count = ::KnowledgeCore::Claim::Declare_All::Declare_All(
 			std::path::Path::new(&Store),
 		)
 		.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
@@ -56,7 +56,7 @@ pub fn Fn(
 		))
 	})?;
 
-	let Claim = crate::Knowledge::Claim::Declare::Declare(
+	let Claim = ::KnowledgeCore::Claim::Declare::Declare(
 		std::path::Path::new(&Store),
 		&Element,
 		&From,

@@ -291,8 +291,8 @@ pub fn Verbatim(
 			let Text = Render();
 
 			if DryRun {
-				return Ok(std::fs::read_to_string(At).ok().as_deref()
-					!= Some(Text.as_str()));
+				return Ok(!Hosted::File::Same::Text(At, &Text)
+					.unwrap_or(false));
 			}
 
 			let Changed =
@@ -486,39 +486,24 @@ fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
 mod Tests {
 	use super::*;
 
-	struct Temp {
-		Root:PathBuf,
-	}
+	fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
+		static NEXT:std::sync::atomic::AtomicUsize =
+			std::sync::atomic::AtomicUsize::new(0);
 
-	impl Temp {
-		fn Create(Label:&str) -> Self {
-			static Next:std::sync::atomic::AtomicUsize =
-				std::sync::atomic::AtomicUsize::new(0);
+		let Temp = TestSupport::Scratch::Temp::Fn(
+			"land-codegen-source-digest",
+			&format!("{Label}-{}", NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)),
+		);
 
-			let Root = std::env::temp_dir().join(format!(
-				"land-codegen-source-digest-{Label}-{}-{}",
-				std::process::id(),
-				Next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-			));
-
-			let _ = std::fs::remove_dir_all(&Root);
-
-			std::fs::create_dir_all(
-				Root.join("Element/Maintain/CodegenSurface/Source"),
-			)
+		std::fs::create_dir_all(Temp.Root.join("Element/Maintain/CodegenSurface/Source"))
 			.expect("create temporary root");
 
-			Temp { Root }
-		}
-	}
-
-	impl Drop for Temp {
-		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+		Temp
 	}
 
 	#[test]
 	fn SourceDigestTracksEveryCodegenLeafAndIgnoresOtherDirectories() {
-		let Temp = Temp::Create("scan");
+		let Temp = Temp("scan");
 
 		let Root = &Temp.Root;
 

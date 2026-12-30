@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Statement::For_: Lower one `for` into its initialiser, a loop, and the update.
+//! # DeriveEditor::Editor::Lower::Statement::For_: Lower one `for` into its initialiser, a loop, and the update.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
 //!   shared contract.
 
 /// Lower one `for` into its initialiser, a loop, and the update.

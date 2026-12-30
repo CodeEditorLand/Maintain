@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import: the import reader and its records
+//! # DeriveEditor::Editor::Extract::Import: the import reader and its records
 //!
 //! ## Contract
 //!

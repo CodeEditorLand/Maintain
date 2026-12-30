@@ -63,7 +63,7 @@ pub fn Build_From(
 	let mut Disk:Vec<String> = Vec::new();
 
 	for File in Generated_Files(&Root.join(".config/land/generated"), true) {
-		Disk.push(Relative_Path(Root, &File));
+		Disk.push(Hosted::Path::Relative_Or::Fn(Root, &File));
 	}
 
 	let Excluded = Hosted::Workspace::Exclude_List(Root);
@@ -279,7 +279,7 @@ fn Collect_Declared(
 			for File in Files {
 				Insert_Declared(
 					Artifacts,
-					&Relative_Path(Root, &File),
+					&Hosted::Path::Relative_Or::Fn(Root, &File),
 					Producer,
 					"File",
 					true,
@@ -515,11 +515,6 @@ pub fn Input_Matches(Input:&str, Path:&str) -> bool {
 	false
 }
 
-/// Render one path relative to the root with forward slashes.
-pub fn Relative_Path(Root:&Path, At:&Path) -> String {
-	At.strip_prefix(Root).unwrap_or(At).to_string_lossy().replace('\\', "/")
-}
-
 /// Every artifact file below one generated tree through the shared
 /// `Hosted::Scan::Files` walker: transient staging directories, `.fact.lock`
 /// and the historical generated-tree prune names are skipped.
@@ -604,7 +599,7 @@ fn Collect_Element_Generated(
 			}
 
 			for File in Files {
-				Out.push(Relative_Path(Root, &File));
+				Out.push(Hosted::Path::Relative_Or::Fn(Root, &File));
 			}
 
 			continue;

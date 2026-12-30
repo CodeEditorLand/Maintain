@@ -97,11 +97,7 @@ fn TreeContentDigest(Root:&Path, Tree:&str) -> String {
 			continue;
 		};
 
-		let Relative = File
-			.strip_prefix(Root)
-			.unwrap_or(&File)
-			.to_string_lossy()
-			.replace('\\', "/");
+		let Relative = Hosted::Path::Relative_Or::Fn(Root, &File);
 
 		Rows.push(format!("{Relative}:{Digest}"));
 	}

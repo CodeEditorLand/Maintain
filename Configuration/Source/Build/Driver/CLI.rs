@@ -50,7 +50,7 @@
 //!   invokes the child binaries.
 //! - Does not write the constraint or selection when `Target/Knowledge.redb` is
 //!   absent.
-//! - `Resolve` honours every `Configuration::Output::Format` value: `Table`
+//! - `Resolve` honours every `ConfigurationCore::Output::Format` value: `Table`
 //!   prints the human report, `JSON` one JSON object and `Env` sorted shell
 //!   assignments.
 //! - Does not own the build-key vocabulary; `Common::Environment::Keys` owns

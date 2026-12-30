@@ -36,7 +36,11 @@
 
 use std::{fmt::Write as _, path::Path};
 
-use super::{Derive::Input, Model::*};
+use bbtree::unsync::BBTreeMap;
+
+use super::Derive::Input;
+
+use ::ContributionGraph::Model::*;
 
 /// Domain id recorded in the certificate.
 pub const Domain_ID:&str = "Maintain.ContributionGraph";
@@ -171,7 +175,8 @@ pub fn TypeScript(Graph:&Graph) -> String {
 /// so a build-time or runtime consumer that only needs profile liveness imports
 /// a small module. The profile and gate text columns share one string pool and
 /// the rows are positional tuples decoded at load, so the repeated field names
-/// and strings are emitted once.
+/// and strings are emitted once. The profile lookup binary-searches the sorted
+/// `PROFILES` table.
 pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 	let Digest = Ts_Value(&Graph.Digest);
 
@@ -799,7 +804,6 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
-	use bbtree::unsync::BBTreeMap;
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);

@@ -106,4 +106,5 @@ use Evidential::Record::Word::Enum::Enum as Word;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;
 
-use crate::Documentation::{Render, Scope, Verb, Verify};
+use ::DocumentationCore::{Scope, Verb};
+use crate::Documentation::{Render, Verify};

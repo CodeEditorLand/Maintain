@@ -72,6 +72,14 @@
 //!   caller attaches its closure with `With_Impact`). Both are projected
 //!   additively as `verification_prune`/`impact` in JSON/JSONL and as
 //!   `Performance::Metrics::Pipeline_Row::{Verification_Prune, Impact}`.
+//!   `Report::Shard_Provenance` / `Report::Certificate_Outcomes` snapshot the
+//!   additive `Provenance::Shard::Report_JSON` / `Validate::Certificate::Outcomes_JSON`
+//!   projections at the run root (`None` -> JSON null when unavailable); JSON
+//!   carries `shard_provenance`/`certificate_outcomes`, the `kind=savings`
+//!   JSONL line carries both keys, and JSONL emits `kind=shard-provenance` and
+//!   `kind=certificate-outcomes` lines when present; the same snapshots are
+//!   projected additively as `Performance::Metrics::Pipeline_Row::{Shard_Provenance, Certificate_Outcomes}`
+//!   (`None` -> null).
 //!   `Report` remains the per-run stage-status owner; `Report::Cache_Savings`
 //!   delegates to `Performance::Metrics::Stage_Outcome_Savings` (the shared
 //!   `Stage_Cache_Counts` aggregation) and `Report::To_JSONL` uses
@@ -283,7 +291,7 @@ impl Stage {
 			},
 
 			Self::Facts => {
-				"Element/Maintain/Configuration/Source/Facts/Ensure.rs"
+				"Element/Maintain/Facts/Source/Ensure.rs"
 			},
 
 			Self::Codegen => {
@@ -319,7 +327,7 @@ impl Stage {
 			},
 
 			Self::Manual => {
-				"Element/Maintain/Configuration/Source/Manual/Run.rs"
+				"Element/Maintain/Manual/Source/Run.rs"
 			},
 		}
 	}
@@ -551,7 +559,7 @@ impl Stage {
 				&[
 					"Dependency/Microsoft/Dependency/Editor/**",
 					"Element/Rest/Configuration/Source/Fact/**",
-					"Element/Maintain/Configuration/Source/Facts/**",
+					"Element/Maintain/Facts/Source/**",
 				]
 			},
 
@@ -637,6 +645,7 @@ impl Stage {
 
 			Self::Manual => {
 				&[
+					"Element/Maintain/Manual/Source/**",
 					"Element/Maintain/Configuration/Source/Manual/**",
 					".config/land/profiles.toml",
 					".vscode/land-config.json",
@@ -692,9 +701,9 @@ impl Stage {
 
 			Self::Facts => {
 				&[
-					"Element/Maintain/Configuration/Source/Facts/Ensure.rs",
-					"Element/Maintain/Configuration/Source/Facts/Rest.rs",
-					"Element/Maintain/Configuration/Source/Facts/Check.rs",
+					"Element/Maintain/Facts/Source/Ensure.rs",
+					"Element/Maintain/Facts/Source/Rest.rs",
+					"Element/Maintain/Facts/Source/Check.rs",
 				]
 			},
 
@@ -757,8 +766,10 @@ impl Stage {
 
 			Self::Manual => {
 				&[
+					"Element/Maintain/Manual/Source/Run.rs",
+					"Element/Maintain/Manual/Source",
+					"Element/Maintain/Configuration/Source/Manual/Catalog.rs",
 					"Element/Maintain/Configuration/Source/Manual/Run.rs",
-					"Element/Maintain/Configuration/Source/Manual",
 				]
 			},
 		}
@@ -918,6 +929,16 @@ pub struct Report {
 	/// affected-subset runs (`Run_Stages`) leave this `None` unless the caller
 	/// attaches its closure with `With_Impact`.
 	pub Impact:Option<crate::Validate::Impact::Closure>,
+
+	/// Additive `shard_provenance` report projection
+	/// (`Provenance::Shard::Report_JSON`) snapshotted at the run root, when
+	/// known; `None` projects as JSON null (unavailable telemetry).
+	pub Shard_Provenance:Option<serde_json::Value>,
+
+	/// Additive `certificate_outcomes` report projection
+	/// (`Validate::Certificate::Outcomes_JSON`) snapshotted at the run root,
+	/// when known; `None` projects as JSON null.
+	pub Certificate_Outcomes:Option<serde_json::Value>,
 }
 
 impl Report {
@@ -999,7 +1020,9 @@ impl Report {
 	}
 
 	/// Machine-readable projection of this report owner (`Build::Pipeline`
-	/// stages, status, cache decision, rebuild reason and savings).
+	/// stages, status, cache decision, rebuild reason and savings, plus additive
+	/// `impact`/`verification_prune`/`shard_provenance`/`certificate_outcomes`
+	/// context when present).
 	pub fn To_JSON(&self) -> serde_json::Value {
 		let Stages:Vec<serde_json::Value> = self
 			.Stages
@@ -1019,10 +1042,12 @@ impl Report {
 
 		serde_json::json!({
 			"bypass": self.Bypass,
+			"certificate_outcomes": self.Certificate_Outcomes,
 			"impact": self.Impact.as_ref().map(|Each| Each.To_JSON()),
 			"passed": self.Passed,
 			"savings": self.Cache_Savings(),
 			"selection": self.Selection.map(|Each| Each.Label()),
+			"shard_provenance": self.Shard_Provenance,
 			"stages": Stages,
 			"summary": self.Summary(),
 			"verification_prune": self.Verification_Prune.as_ref().map(|Each| Each.To_JSON()),
@@ -1030,7 +1055,11 @@ impl Report {
 	}
 
 	/// Canonical JSON lines for this report owner: one `kind=stage` line per
-	/// stage outcome and one `kind=savings` line.
+	/// stage outcome, one `kind=savings` line carrying savings plus additive
+	/// `impact`/`verification_prune`/`shard_provenance`/`certificate_outcomes`
+	/// context, then one `kind=shard-provenance` and one
+	/// `kind=certificate-outcomes` line when the corresponding snapshot is
+	/// present.
 	pub fn To_JSONL(&self) -> String {
 		let mut Out = String::new();
 
@@ -1057,8 +1086,10 @@ impl Report {
 
 		let Savings = serde_json::json!({
 			"bypass": self.Bypass,
+			"certificate_outcomes": self.Certificate_Outcomes,
 			"impact": self.Impact.as_ref().map(|Each| Each.To_JSON()),
 			"savings": self.Cache_Savings(),
+			"shard_provenance": self.Shard_Provenance,
 			"summary": self.Summary(),
 			"verification_prune": self.Verification_Prune.as_ref().map(|Each| Each.To_JSON()),
 		});
@@ -1069,6 +1100,28 @@ impl Report {
 			Out.push_str(&Line);
 
 			Out.push('\n');
+		}
+
+		if let Some(Shard) = &self.Shard_Provenance {
+			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+				"shard-provenance",
+				serde_json::json!({ "shard_provenance": Shard }),
+			) {
+				Out.push_str(&Line);
+
+				Out.push('\n');
+			}
+		}
+
+		if let Some(Certificate) = &self.Certificate_Outcomes {
+			if let Some(Line) = crate::Performance::Metrics::JSONL_Line(
+				"certificate-outcomes",
+				serde_json::json!({ "certificate_outcomes": Certificate }),
+			) {
+				Out.push_str(&Line);
+
+				Out.push('\n');
+			}
 		}
 
 		Out
@@ -1179,48 +1232,31 @@ pub fn Affected(_Root:&Path, Changed:&[String]) -> Result<Vec<Stage>, String> {
 	Order_Stages(&Hit)
 }
 
+/// Whether one verification-ledger entry is a retired `maintain-regenerate`
+/// checkpoint row whose name is not a current `Build::Pipeline::Stage::All()`
+/// checkpoint key. Shared with the one generic maintenance prune so Pipeline,
+/// Regenerate and Watch cycles all retire renamed stages in the same pass.
+pub fn Retired_Checkpoint_Row(Entry:&Hosted::Cache::Entry::Entry) -> bool {
+	Entry.Namespace == "maintain-regenerate"
+		&& !Stage::All()
+			.iter()
+			.any(|Each| Each.Checkpoint_Key() == Entry.Name.as_str())
+}
+
 /// Prune the shared verification outcome ledger through its one generic owner
-/// (`Validate::Incremental::Prune_With_Dead_Except`, every non-Gate-owned
-/// verification namespace; Gate-owned namespaces are pruned by
-/// `Gate::Incremental`). Retired `maintain-regenerate` rows whose name is not a
-/// current `Build::Pipeline::Stage::All()` checkpoint key, removed-manifest
-/// `maintain-test` scenario rows and retired `maintain-validate-certificate`
-/// rows are pruned in the same pass, so `Regenerate::Run` needs no separate
-/// stage-id prune.
+/// (`Test::Cache::Prune_Maintenance_Except`: removed test-suite paths, removed
+/// manifest scenarios/certificates, retired shard rows and retired
+/// `maintain-regenerate` stage checkpoint rows in one pass over every
+/// verification namespace not owned by Gate or Validate
+/// (`Generic_Prune_Excluded_Namespaces`); Gate-owned namespaces are pruned by
+/// `Gate::Incremental::Prune_Owned` and Validate-owned namespaces by
+/// `Validate::Prune_Ledger`), so `Regenerate::Run` needs no separate stage-id
+/// prune and Validate rows are never pruned twice in one pipeline cycle.
 pub fn Prune_Verification(Root:&Path) -> crate::Validate::Incremental::Prune_Report {
-	let Active_Keys:Vec<String> = Stage::All()
-		.iter()
-		.map(|Each| Each.Checkpoint_Key().to_string())
-		.collect();
-
-	let Active_Scenarios = ::Scenario::Cache::Active_Names(Root);
-
-	let Active_Certificates = crate::Validate::Certificate::Active_Paths();
-
-	let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
-		(Entry.Namespace == "maintain-regenerate"
-			&& !Active_Keys.iter().any(|Each| Each == &Entry.Name))
-			|| (Entry.Namespace == "maintain-test"
-				&& ::Scenario::Cache::Removed(
-					&Entry.Name,
-					&Active_Scenarios,
-				))
-			|| (Entry.Namespace == "maintain-validate-certificate"
-				&& crate::Validate::Certificate::Removed(
-					&Entry.Name,
-					&Active_Certificates,
-				))
-	};
-
-	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
-
-	crate::Validate::Incremental::Prune_With_Dead_Except(
+	crate::Test::Cache::Prune_Maintenance_Except(
 		Root,
-		"",
-		None,
+		crate::Validate::Incremental::Generic_Prune_Excluded_Namespaces,
 		crate::Validate::Incremental::Maximum_Entries,
-		Some(Extra_Ref),
-		crate::Validate::Incremental::Gate_Owned_Namespaces,
 	)
 }
 
@@ -1263,6 +1299,23 @@ fn Selection_Impact(Root:&Path) -> Option<crate::Validate::Impact::Closure> {
 	)
 	.ok()
 	.map(|Query| Query.Closure())
+}
+
+/// Snapshot the additive shard-provenance and certificate-outcome report
+/// projections at `Root`; an empty root leaves both unavailable (`None` -> JSON
+/// null) instead of fabricating telemetry.
+fn Report_Observability(
+	Root:&Path,
+) -> (Option<serde_json::Value>, Option<serde_json::Value>) {
+	if Root.as_os_str().is_empty() {
+		return (None, None);
+	}
+
+	(
+		Some(crate::Provenance::Shard::Report_JSON(Root)),
+
+		Some(crate::Validate::Certificate::Outcomes_JSON(Root)),
+	)
 }
 
 /// Run one CLI surface with the real stage bodies and semantic checkpoints.
@@ -1330,6 +1383,8 @@ fn Run_Mode(
 
 	let Verification_Prune = Maintain_Verification(Root, Force);
 
+	let (Shard_Provenance, Certificate_Outcomes) = Report_Observability(Root);
+
 	let Report = Report {
 		Selection:Some(Selection_Kind),
 
@@ -1342,6 +1397,10 @@ fn Run_Mode(
 		Verification_Prune,
 
 		Impact:Selection_Impact(Root),
+
+		Shard_Provenance,
+
+		Certificate_Outcomes,
 	};
 
 	let _ = crate::Performance::Metrics::Emit_Pipeline(Root, &Report);
@@ -1407,6 +1466,8 @@ fn Run_Stages_Mode(
 		false => None,
 	};
 
+	let (Shard_Provenance, Certificate_Outcomes) = Report_Observability(Root);
+
 	let Report = Report {
 		Selection:None,
 
@@ -1419,6 +1480,10 @@ fn Run_Stages_Mode(
 		Verification_Prune,
 
 		Impact:None,
+
+		Shard_Provenance,
+
+		Certificate_Outcomes,
 	};
 
 	let _ = crate::Performance::Metrics::Emit_Pipeline(Root, &Report);
@@ -1533,6 +1598,8 @@ where
 		Outcomes.push(Outcome);
 	}
 
+	let (Shard_Provenance, Certificate_Outcomes) = Report_Observability(Root);
+
 	Ok(Report {
 		Selection:Selection_Kind,
 
@@ -1545,6 +1612,10 @@ where
 		Verification_Prune:None,
 
 		Impact:None,
+
+		Shard_Provenance,
+
+		Certificate_Outcomes,
 	})
 }
 
@@ -1630,7 +1701,7 @@ fn Reason(Why:Generator::Runtime::Error::Enum) -> String {
 }
 
 fn Normalize_Path(Raw:&str) -> String {
-	let mut Text = Raw.trim().replace('\\', "/");
+	let mut Text = Hosted::Path::Slash::Fn(Raw.trim());
 
 	while let Some(Rest) = Text.strip_prefix("./") {
 		Text = Rest.to_string();
@@ -1640,7 +1711,7 @@ fn Normalize_Path(Raw:&str) -> String {
 }
 
 fn Selector_Matches(Selector:&str, Path:&str) -> bool {
-	let Selector = Selector.trim().replace('\\', "/");
+	let Selector = Hosted::Path::Slash::Fn(Selector.trim());
 
 	if Selector.is_empty() || Path.is_empty() {
 		return false;
@@ -1883,12 +1954,12 @@ fn Provenance_Inputs_Digest(Root:&Path) -> Option<String> {
 fn Manual_Inputs_Digest(Root:&Path) -> Option<String> {
 	let Catalog = crate::Manual::Catalog::Fn(Root).ok()?;
 
-	let Catalog_JSON = crate::Manual::JSON::Fn(&Catalog).ok()?;
+	let Catalog_JSON = ::Manual::JSON::Fn(&Catalog).ok()?;
 
 	let Input =
-		crate::Manual::Pages::Input_Digest(&Catalog, &Catalog_JSON).ok()?;
+		::Manual::Pages::Input_Digest(&Catalog, &Catalog_JSON).ok()?;
 
-	let Output = Declared_Output_State(Root, &[crate::Manual::Paths::Root]);
+	let Output = Declared_Output_State(Root, &[::Manual::Paths::Root]);
 
 	Some(Combine(&[&Input, &Output]))
 }
@@ -1972,7 +2043,7 @@ fn Stage_Digests(
 			)
 		},
 
-		Stage::StoreCompact => crate::Facts::Check::Store_Digest(Root),
+		Stage::StoreCompact => ::Facts::Check::Store_Digest(Root),
 
 		Stage::Gate => crate::Gate::Stage::Input_Digest(Root),
 
@@ -2015,7 +2086,7 @@ fn Execute_Stage(
 ) -> Result<Stage_Result, String> {
 	match Node {
 		Stage::RestInspectFact => {
-			crate::Facts::Rest::Run(Root)?;
+			::Facts::Rest::Run(Root)?;
 
 			Ok(Stage_Result::New(false, "fact rows published"))
 		},
@@ -2027,7 +2098,7 @@ fn Execute_Stage(
 		},
 
 		Stage::Facts => {
-			let Outcome = crate::Facts::Ensure::Auto_Gated(Root)?;
+			let Outcome = ::Facts::Ensure::Auto_Gated(Root)?;
 
 			Ok(Stage_Result::New(Outcome.Regenerated, "facts current"))
 		},

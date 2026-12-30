@@ -11,11 +11,12 @@
 //!   through `Runtime::Command::Supervise::Fn`, returning the exit code of the
 //!   child that finally exits on its own.
 //! - `MUST` return `Err(Enum::Command)` when the program cannot be started or
-//!   waited on; a non-zero exit is returned as `Ok(Code)` (mechanism: `map_err`
-//!   on `.status()`, `Result` and `i32`).
+//!   waited on; a non-zero exit is returned as `Ok(Code)` (mechanism:
+//!   `Hosted::Process::Run::Block` / `Spawn::Live` `Result` and `i32`).
 //! - `MUST` leave stdout and stderr inherited so the child owns the console
-//!   (mechanism: `Stdio::inherit()`).
-//! - `MUST` pass `Environment` as explicit pairs (mechanism: `Command::envs`).
+//!   (mechanism: `Hosted::Process::Output::Inherit`).
+//! - `MUST` pass `Environment` as explicit pairs (mechanism:
+//!   `Hosted::Process::Specification::With_Environment`).
 //! - `MUST` resolve a bare `Program` with the host's executable suffixes and
 //!   give the child a `PATH` that includes the resolved POSIX shell's
 //!   directory, over any `PATH` pair in `Environment` (mechanism:
@@ -25,10 +26,10 @@
 //!   environment as the first child (mechanism: `Prepare` called by `Spawn`).
 //! - `Measured(Stage, Owner, Program, Args, CWD, Environment) -> Type<i32>`:
 //!   the same console-owning child as `Fn`, wrapped in
-//!   `Hosted::Stage::Measure_Child` with the child usage returned by
-//!   `Hosted::Platform::Process::Usage::Wait_Child`, then recorded through the
-//!   Maintain `Generator::Stage::Record` bridge. Telemetry is best-effort
-//!   observation and never changes the exit code or error.
+//!   `Hosted::Stage::Measure_Child` with the child usage from
+//!   `Hosted::Process::Outcome::Usage`, then recorded through the Maintain
+//!   `Generator::Stage::Record` bridge. Telemetry is best-effort observation
+//!   and never changes the exit code or error.
 //!
 //! ## Limits
 //!
@@ -40,7 +41,8 @@
 //! - A supervised child is restarted only when its `Generation` advances; a
 //!   crash is returned as the exit code rather than retried.
 
-/// Build one console-owning command with the resolved program and host PATH.
+/// Build one console-owning command specification with the resolved program
+/// and host PATH.
 fn Prepare(
 	Program:&str,
 
@@ -49,7 +51,7 @@ fn Prepare(
 	CWD:&Path,
 
 	Environment:&[(&str, &str)],
-) -> (String, std::process::Command) {
+) -> (String, Hosted::Process::Specification) {
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
 	let Path = match Environment
@@ -70,21 +72,24 @@ fn Prepare(
 		},
 	};
 
-	let mut Command = std::process::Command::new(&Resolved);
-
-	Command
-		.args(Args)
-		.current_dir(CWD)
-		.envs(Environment.iter().copied())
-		.stdin(Stdio::inherit())
-		.stdout(Stdio::inherit())
-		.stderr(Stdio::inherit());
+	let mut Extra:Vec<(String, String)> = Environment
+		.iter()
+		.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
+		.collect();
 
 	if let Some(Path) = &Path {
-		Command.env("PATH", Path);
+		Extra.push((String::from("PATH"), Path.clone()));
 	}
 
-	(Resolved, Command)
+	let Specification = Hosted::Process::Specification::New(Resolved.as_str())
+		.With_Arguments(Args.iter().map(|Each| Each.to_string()))
+		.With_WorkingDirectory(CWD.to_path_buf())
+		.With_Environment(Extra)
+		.With_Stdin(Hosted::Process::Stdin::Inherit)
+		.With_Stdout(Hosted::Process::Output::Inherit)
+		.With_Stderr(Hosted::Process::Output::Inherit);
+
+	(Resolved, Specification)
 }
 
 /// Run a program that owns the console, and return its exit code.
@@ -115,18 +120,14 @@ fn Run_Child(
 
 	Environment:&[(&str, &str)],
 ) -> Type<(i32, Hosted::Platform::Process::Usage::Usage)> {
-	let (Resolved, mut Command) = Prepare(Program, Args, CWD, Environment);
+	let (Resolved, Specification) = Prepare(Program, Args, CWD, Environment);
 
-	let mut Child = Command
-		.spawn()
+	let Cancel = Hosted::Process::Cancellation::New();
+
+	let Outcome = Hosted::Process::Run::Block(&Specification, &Cancel)
 		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
 
-	let (Status, Usage) = Hosted::Platform::Process::Usage::Wait_Child(
-		&mut Child,
-	)
-	.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
-
-	Ok((Status.code().unwrap_or(-1), Usage))
+	Ok((Outcome.ExitCode.unwrap_or(-1), Outcome.Usage))
 }
 
 /// Run a console-owning child, record one stage row with wall, CPU and child
@@ -221,7 +222,7 @@ pub fn Supervised(
 
 	let Resolved = crate::Command::Resolve::Fn::Fn(Program);
 
-	let mut Spawn = move || -> std::io::Result<std::process::Child> {
+	let mut Spawn = move || -> Result<Hosted::Process::Child, Hosted::Process::Error> {
 		let Args:Vec<&str> =
 			ArgsOwned.iter().map(|Each| Each.as_str()).collect();
 
@@ -230,18 +231,22 @@ pub fn Supervised(
 			.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
 			.collect();
 
-		let (_, mut Command) =
+		let (_, Specification) =
 			Prepare(&ProgramOwned, &Args, &CWDOwned, &Environment);
 
-		Command.spawn()
+		Hosted::Process::Spawn::Live(
+			&Specification,
+			Hosted::Platform::Process::Policy::Owned,
+			None,
+		)
 	};
 
-	let Status = crate::Command::Supervise::Fn(&mut Spawn, Generation, Policy)
+	let Outcome = crate::Command::Supervise::Fn(&mut Spawn, Generation, Policy)
 		.map_err(|Cause| Enum::Command(format!("{}: {}", Resolved, Cause)))?;
 
-	Ok(Status.code().unwrap_or(-1))
+	Ok(Outcome.ExitCode.unwrap_or(-1))
 }
 
-use std::{path::Path, process::Stdio, sync::atomic::AtomicU64};
+use std::{path::Path, sync::atomic::AtomicU64};
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};

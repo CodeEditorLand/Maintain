@@ -189,7 +189,7 @@ where
 				Err(Cause) => {
 					let Doc = Target
 						.Directory
-						.join(crate::Documentation::Tree::Path)
+						.join(::DocumentationCore::Tree::Path)
 						.join("doc");
 
 					if let Some(Expected) = &Expected {
@@ -344,4 +344,4 @@ use std::path::Path;
 
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
-use crate::Documentation::Scope;
+use ::DocumentationCore::Scope;

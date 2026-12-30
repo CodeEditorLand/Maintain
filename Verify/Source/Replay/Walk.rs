@@ -22,9 +22,7 @@ pub(crate) fn Fn(
 	for Path in
 		Hosted::Walk::FilesAnyResult::Fn(One, &[]).map_err(Fault::Enum::Read)?
 	{
-		let Relative = Hosted::Path::Slash::Fn(
-			&Path.strip_prefix(Base).unwrap_or(&Path).to_string_lossy(),
-		);
+		let Relative = Hosted::Path::Relative_Or::Fn(Base, &Path);
 
 		Into.insert(Relative, Path);
 	}

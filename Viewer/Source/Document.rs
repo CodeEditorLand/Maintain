@@ -6,8 +6,10 @@
 //!   through `view!`, `ViewExt::single` and `ViewHandle::render`.
 //! - `MUST` insert `Text` unescaped through `Unescaped::new_unchecked`
 //!   (mechanism: the `view!` call; Topcoat would otherwise escape markup).
-//! - `MUST` build a current-thread runtime per call (mechanism:
-//!   `Builder::new_current_thread().build()`), so it works from a plain `main`.
+//! - `MUST` build a current-thread runtime per call through
+//!   `Hosted::Execution::Runtime::Current_Thread` and drive it with
+//!   `Hosted::Execution::Runtime::Block_On_Owned` (mechanism: the
+//!   Hosted::Execution runtime owner), so it works from a plain `main`.
 //! - Refuses a runtime build or view resolution failure as
 //!   `Err(format!("document view: {Cause}"))` (mechanism: `match` on both
 //!   `Result`s).
@@ -32,8 +34,11 @@ pub fn Fn(Text:&str) -> Result<String, String> {
 		(Unescaped::new_unchecked(Text.to_string()))
 	};
 
-	match match tokio::runtime::Builder::new_current_thread().build() {
-		Ok(Runtime) => Runtime.block_on(async { Document.single().await }),
+	match match Hosted::Execution::Runtime::Current_Thread() {
+		Ok(Runtime) => Hosted::Execution::Runtime::Block_On_Owned(
+			&Runtime,
+			async { Document.single().await },
+		),
 
 		Err(Cause) => return Err(format!("document view: {Cause}")),
 	} {

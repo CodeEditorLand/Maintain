@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Has: Whether one module declares a class with this name.
+//! # DeriveEditor::Editor::Extract::Import::Has: Whether one module declares a class with this name.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module owns the
 //!   shared contract.
 
 /// Whether one module declares a class with this name.

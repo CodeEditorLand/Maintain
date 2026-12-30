@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Relay::Channel: The string literal an argument is, when it is one.
+//! # DeriveChannel::Channel::Extract::Relay::Channel: The string literal an argument is, when it is one.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract::Relay`; the parent module owns the
+//! - One leaf of `DeriveChannel::Channel::Extract::Relay`; the parent module owns the
 //!   shared contract.
 
 /// The string literal an argument is, when it is one.

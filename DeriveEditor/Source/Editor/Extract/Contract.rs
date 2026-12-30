@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Contract: the extraction contract records
+//! # DeriveEditor::Editor::Extract::Contract: the extraction contract records
 //!
 //! ## Contract
 //!

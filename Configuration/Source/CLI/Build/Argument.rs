@@ -191,5 +191,5 @@ mod Tests {
 
 use clap::Parser;
 
-use crate::Configuration::Parse::{KeyValue, Profile};
+use ::ConfigurationCore::Parse::{KeyValue, Profile};
 use super::Verb::Enum;

@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Entry::Protocol: Read the derived ExtHostRPC protocol rows from the knowledge store
+//! # DeriveTransport::Transport::Extract::Entry::Protocol: Read the derived ExtHostRPC protocol rows from the knowledge store
 //!
 //! ## Contract
 //!
@@ -12,7 +12,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Entry`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Entry`; the parent module owns
 //!   the shared contract.
 
 /// Read the derived ExtHostRPC protocol rows.

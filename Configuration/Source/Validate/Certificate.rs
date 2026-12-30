@@ -506,5 +506,11 @@ mod Test {
 		assert!(Paths.iter().all(|Each| !Each.is_empty()));
 
 		assert!(Paths.windows(2).all(|Each| Each[0] < Each[1]));
+
+		assert!(!Removed("Removed/Certificate.json", &[]));
+
+		assert!(!Removed(&Paths[0], &Paths));
+
+		assert!(Removed("Removed/Certificate.json", &Paths));
 	}
 }

@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::RequestMacroTokens: descend into a macro token stream for `RequestCollector`
+//! # DeriveSkyChannel::SkyChannel::RequestMacroTokens: descend into a macro token stream for `RequestCollector`
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Derive::Run::Fingerprint::Contract: The digest of what the projection declares, with bodies excluded.
+//! # DeriveRun::Run::Fingerprint::Contract: The digest of what the projection declares, with bodies excluded.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Fingerprint`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Fingerprint`; the parent module owns the shared
 //!   contract.
 
 /// The digest of what the projection declares, with bodies excluded.

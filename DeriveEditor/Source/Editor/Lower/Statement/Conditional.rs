@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Statement::Conditional: Lower one `if`, including both arms.
+//! # DeriveEditor::Editor::Lower::Statement::Conditional: Lower one `if`, including both arms.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
 //!   shared contract.
 
 /// Lower one `if`, including both arms.

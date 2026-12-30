@@ -18,7 +18,7 @@ pub(crate) fn Fn(
 
 	Watched:&mut usize,
 ) -> Result<(), String> {
-	let Outcome = crate::Knowledge::Dispatch::Fn::Fn(
+	let Outcome = ::KnowledgeCore::Dispatch::Fn::Fn(
 		&Path,
 		Words.get(1).and_then(|Each| Each.parse::<u32>().ok()).unwrap_or(8),
 	)?;

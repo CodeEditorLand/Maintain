@@ -21,9 +21,9 @@ pub(crate) fn Fn(
 
 	println!(
 		"  {} → module Use_ast_grep crate={} tool={}",
-		crate::Uses::Use_ast_grep::TOOL,
-		crate::Uses::Use_ast_grep::CRATE,
-		crate::Uses::Use_ast_grep::TOOL
+		::MaintainDeclaration::Uses::Use_ast_grep::TOOL,
+		::MaintainDeclaration::Uses::Use_ast_grep::CRATE,
+		::MaintainDeclaration::Uses::Use_ast_grep::TOOL
 	);
 
 	Ok(())

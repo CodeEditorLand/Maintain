@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Path::ChannelServer: the Mountain ChannelServer registry relative to the Land root.
+//! # DeriveTransport::Transport::Extract::Path::ChannelServer: the Mountain ChannelServer registry relative to the Land root.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Path`; the parent module owns the
+//! - One leaf of `DeriveTransport::Transport::Extract::Path`; the parent module owns the
 //!   shared contract.
 
 /// The Mountain ChannelServer channels table relative to the Land root.

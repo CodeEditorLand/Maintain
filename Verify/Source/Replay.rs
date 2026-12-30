@@ -12,7 +12,7 @@
 //! - `MUST` include `Truncated` in the result when more divergences exist than
 //!   were recorded (mechanism: `Truncated = true` before `break`).
 //! - `MUST` normalise paths to `/` so a Windows-built tree and a POSIX-built
-//!   tree compare by the same names (mechanism: `replace('\\', "/")`).
+//!   tree compare by the same names (mechanism: `Hosted::Path::Relative_Or`).
 //! - Refuses a missing root as `Fault::Enum::Missing` and a read failure as
 //!   `Fault::Enum::Read` (mechanism: `Guard` and `map_err`).
 //!

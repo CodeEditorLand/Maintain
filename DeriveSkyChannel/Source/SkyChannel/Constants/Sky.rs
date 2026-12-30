@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Constants::Sky: the Sky source tree the channel scan reads
+//! # DeriveSkyChannel::SkyChannel::Constants::Sky: the Sky source tree the channel scan reads
 //!
 //! ## Contract
 //!

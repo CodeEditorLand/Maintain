@@ -109,7 +109,7 @@ fn Fn() {
 	assert_eq!(Calls.load(Ordering::SeqCst), 3);
 
 	let Policy_File = Root
-		.join("Element/Maintain/Configuration/Source/Documentation/_headers");
+		.join("Element/Maintain/DocumentationCore/Source/_headers");
 
 	fs::create_dir_all(Policy_File.parent().expect("policy parent"))
 		.expect("policy directory");
@@ -137,7 +137,5 @@ use std::{
 };
 
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
-use LibraryMaintain::Documentation::{
-	Render::{Input, Step},
-	Tree,
-};
+use ::DocumentationCore::Tree;
+use LibraryMaintain::Documentation::Render::{Input, Step};

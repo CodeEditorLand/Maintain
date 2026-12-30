@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project::Model: the behavioural IR model records
+//! # DeriveEditor::Editor::Project::Model: the behavioural IR model records
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Derive::DTO::Resolve::Resolve_Type: Resolve one raw type to its TypeScript shape.
+//! # DeriveDTO::DTO::Resolve::Resolve_Type: Resolve one raw type to its TypeScript shape.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Resolve`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Resolve`; the parent module owns the shared
 //!   contract.
 
 /// Resolve one raw type to its TypeScript shape.

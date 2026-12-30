@@ -1,0 +1,32 @@
+# BuildEnvironment - The pure bundle environment leaf crate: the Cocoon tier-define variable and the LSEnvironment collector.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "BuildEnvironment 🌿 - The pure bundle environment leaf crate: the Cocoon tier-define variable and the LSEnvironment collector."
+edition.workspace = true
+license.workspace = true
+name = "BuildEnvironment"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "BuildEnvironment"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Evidential = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }

@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Path::PolicyPath: the authored policy table and generated route-fact section.
+//! # DeriveReverse::Reverse::Path::PolicyPath: the authored policy table and generated route-fact section.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Path`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Path`; the parent module owns the shared
 //!   contract.
 
 /// The authored policy table and generated route-fact section.

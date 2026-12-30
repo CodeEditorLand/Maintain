@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Record::RPCRow: One generated RPC handler, method, dispatch or gap row.
+//! # DeriveTransport::Transport::Extract::Record::RPCRow: One generated RPC handler, method, dispatch or gap row.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Record`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Record`; the parent module owns
 //!   the shared contract.
 
 /// One generated RPC handler, method, dispatch or gap row.

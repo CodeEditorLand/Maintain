@@ -287,7 +287,7 @@ fn Run(
 	Targets:&[Scope::Struct],
 	Cache:bool,
 ) -> Type<()> {
-	let Active = crate::Documentation::Active::Fn()?;
+	let Active = ::DocumentationCore::Active::Fn()?;
 
 	let Wanted = match Policy::Fn(LandRoot) {
 		Ok(Wanted) => Wanted,
@@ -308,9 +308,15 @@ fn Run(
 
 	// Every tree is independent; identity digests, cache probes and checks run
 	// on the pool and are reported in plan order. Passing outcomes are recorded
-	// and stage telemetry is emitted on the main thread in plan order.
+	// and stage telemetry is emitted on the main thread in plan order. The
+	// full/release bypass scope is thread-local and rayon workers do not inherit
+	// it, so capture it before dispatch and re-enter it on each worker.
+	let Bypass = Incremental::Bypass_Active();
+
 	let Checked =
 		::Runtime::Pool::Ordered::Fn::Fn(Targets, |Target:&Scope::Struct| {
+			let _Bypass = Incremental::Bypass_Scope::Inherit(Bypass);
+
 			Ok::<
 				(Checked_Tree, Hosted::Stage::Measured),
 				::Generator::Runtime::Error::Enum,
@@ -360,6 +366,15 @@ fn Run(
 
 		match Each.Result {
 			Ok(()) => {
+				if let Some(Identity) = &Each.Identity {
+					let _ = Incremental::Record(
+						LandRoot,
+						Identity,
+						Stage,
+						&Target.Name,
+					);
+				}
+
 				if Each.Publish_Changed {
 					if let Some(Manifest) = Each.Publish {
 						let _ = Publish::Cache::Record(LandRoot, &Manifest);
@@ -432,6 +447,7 @@ use Evidential::Record::Word::Enum::Enum as Word;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;
 
-use crate::Documentation::{Policy, Publish, Scope};
+use ::DocumentationCore::{Policy, Scope};
+use crate::Documentation::{Publish};
 
 use crate::Validate::Incremental;

@@ -1,4 +1,4 @@
-//! # Derive::Channel::Route: render the channel route metadata mirror as TypeScript
+//! # DeriveChannel::Channel::Route: render the channel route metadata mirror as TypeScript
 //!
 //! ## Contract
 //!
@@ -69,7 +69,7 @@ pub mod Constants {
 pub fn Fn(LandRoot:&Path) -> Type<Artefact> {
 	let At = LandRoot.join(crate::SkyEvent::Constants::Source::Const);
 
-	let Text = std::fs::read_to_string(&At)
+	let Text = Hosted::Scan::File::Text(&At)
 		.map_err(|Cause| Enum::Manifest(format!("{}: {}", At.display(), Cause)))?;
 
 	let (Aliases, Predicates, Tiers, Swallows) =

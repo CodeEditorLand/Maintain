@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Resolve::Resolve_Direct: Resolves a direct string literal, `format!` or vocabulary constant.
+//! # DeriveReverse::Reverse::Sender::Resolve::Resolve_Direct: Resolves a direct string literal, `format!` or vocabulary constant.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
 /// Resolves a direct string literal, `format!` or vocabulary constant.

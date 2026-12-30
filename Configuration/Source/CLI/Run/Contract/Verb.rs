@@ -80,4 +80,4 @@ pub enum Enum {
 
 use clap::Subcommand;
 
-use crate::Configuration::{Output::Format, Parse::Profile};
+use ::ConfigurationCore::{Output::Format, Parse::Profile};

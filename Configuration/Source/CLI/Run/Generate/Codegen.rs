@@ -25,12 +25,12 @@ pub fn Fn(
 	// through the existing Rest generator first.
 	match Check {
 		true => {
-			crate::Facts::Ensure::Check(&LandRoot)
+			::Facts::Ensure::Check(&LandRoot)
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 		},
 
 		false => {
-			crate::Facts::Ensure::Auto(&LandRoot)
+			::Facts::Ensure::Auto(&LandRoot)
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 		},
 	}

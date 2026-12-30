@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Mountain: the Mountain source paths
+//! # DeriveImplementation::Implementation::Path::Mountain: the Mountain source paths
 //!
 //! ## Contract
 //!

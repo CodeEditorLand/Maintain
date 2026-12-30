@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	let _Serial = crate::Support::Land::Serial();
+	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-shared-repair");
 
-	let _Environment = crate::Support::Land::Isolate(&At);
+	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
@@ -52,6 +52,8 @@ fn Fn() {
 		Publish::Manifest::Fn(&At, &Target).expect("incomplete manifest");
 
 	assert!(Publish::Cache::Record(&At, &Incomplete_Manifest));
+
+	assert!(Verify::Full::Fn(&At, std::slice::from_ref(&Target)).is_err());
 
 	let Aggregate = Scope::Struct {
 		Name:Render::Aggregate::Const.to_string(),
@@ -182,6 +184,95 @@ fn Fn() {
 
 	assert!(Second.Success);
 
+	let Pruned = Publish::Gc::Fn(&At, &["aggregate".to_string()]);
+
+	assert_eq!(Pruned.Pruned_Trees, vec!["Alpha".to_string()]);
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	let Re_Recorded = Publish::Repair::Fn(
+		&At,
+		&Target,
+		|_Root:&Path, _Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			panic!("current tree must only re-record its manifest");
+		},
+	)
+	.expect("repair alpha re-record");
+
+	assert!(!Re_Recorded.Repaired);
+
+	assert!(Re_Recorded.Recorded);
+
+	assert!(Re_Recorded.Success);
+
+	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha re-recorded");
+
+	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("alpha verified after re-record");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross after alpha re-record");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 2);
+
+	let Headers_Path = Target.Directory.join(Tree::Path).join("doc").join("_headers");
+
+	fs::remove_file(&Headers_Path).expect("remove alpha headers");
+
+	let Pruned = Publish::Gc::Fn(&At, &["aggregate".to_string()]);
+
+	assert_eq!(Pruned.Pruned_Trees, vec!["Alpha".to_string()]);
+
+	assert!(Publish::Cache::Expected(&At, "Alpha").is_none());
+
+	let Cold_Headers = Publish::Repair::Fn(
+		&At,
+		&Target,
+		|Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			Header::Fn(Root, &Target.Directory).expect("restore headers");
+
+			Ok(Render::Outcome::Struct {
+				Name:Target.Name.clone(),
+
+				Code:0,
+
+				Stdout:String::new(),
+
+				Stderr:String::new(),
+
+				Cache:Hosted::Stage::Cache_Status::Uncached,
+
+				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+
+				Input_Digest:String::new(),
+
+				Output_Digest:None,
+
+				Changed:false,
+			})
+		},
+	)
+	.expect("cold missing headers repair");
+
+	assert!(Cold_Headers.Repaired);
+
+	assert!(Cold_Headers.Recorded);
+
+	assert!(Cold_Headers.Success);
+
+	assert!(Crate::Shared_Complete(&Target));
+
+	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("alpha cold headers expected");
+
+	Publish::Verify::Fn(&At, &Target, Some(&Expected))
+		.expect("alpha verified after cold header repair");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross after cold header repair");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 2);
+
 	let _ = fs::remove_dir_all(&At);
 }
 
@@ -192,5 +283,6 @@ use std::{
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use LibraryMaintain::Documentation::{Header, Publish, Render, Scope, Tree};
+use ::DocumentationCore::{Header, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render, Verify};
 use LibraryMaintain::Documentation::Render::Crate;

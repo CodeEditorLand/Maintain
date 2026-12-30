@@ -32,22 +32,22 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		None => LandRoot.join(super::IndexFile::Const),
 	};
 
-	let At = crate::Template::Stage::At(LandRoot, &Target);
+	let At = ::TemplateCore::Stage::At(LandRoot, &Target);
 
 	let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
 
-	let Metadata = crate::Template::Stage::Metadata_Digest(LandRoot);
+	let Metadata = ::TemplateCore::Stage::Metadata_Digest(LandRoot);
 
-	let Identity = crate::Template::Stage::Identity(
+	let Identity = ::TemplateCore::Stage::Identity(
 		"index",
-		&crate::Template::Stage::Input(
+		&::TemplateCore::Stage::Input(
 			"index",
 			&At,
 			&Index_Digest(LandRoot, &Metadata),
 		),
 	);
 
-	let Decision = crate::Template::Stage::Probe(LandRoot, &Manager, &Identity);
+	let Decision = ::TemplateCore::Stage::Probe(LandRoot, &Manager, &Identity);
 
 	let Hit = matches!(&Decision, Hosted::Stage::Cache::Probe::Hit(_));
 
@@ -89,9 +89,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 			let Card_At = format!("Element/README.md#Card/{Name}");
 
-			let Identity = crate::Template::Stage::Identity(
+			let Identity = ::TemplateCore::Stage::Identity(
 				&format!("card/{Name}"),
-				&crate::Template::Stage::Input(
+				&::TemplateCore::Stage::Input(
 					"card",
 					&Card_At,
 					&Card_Digest(LandRoot, Name, Emoji, &Url, &Metadata),
@@ -99,7 +99,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 			);
 
 			let (Cached, Card_Cache, Card_Why) =
-				crate::Template::Stage::Card_Read(&Manager, &Identity);
+				::TemplateCore::Stage::Card_Read(&Manager, &Identity);
 
 			let Text = match Cached {
 				Some(Text) => {
@@ -118,7 +118,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 						Registry::Render(Name, &Model).map_err(Enum::Refused)?;
 
 					if !DryRun {
-						crate::Template::Stage::Card_Store(
+						::TemplateCore::Stage::Card_Store(
 							&Manager,
 							LandRoot,
 							&Identity,
@@ -148,16 +148,12 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		)
 		.map_err(|Each| Enum::Refused(Each.to_string()))?;
 
-		Changed = match match std::fs::read_to_string(&Target) {
-			Ok(Each) => Some(Each),
+		Changed = match Hosted::File::Same::Text(&Target, &Text) {
+			Ok(Same) => !Same,
 
-			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => None,
+			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => true,
 
 			Err(Cause) => return Err(Enum::IO(Cause)),
-		} {
-			Some(Each) => Each != Text,
-
-			None => true,
 		};
 
 		Report::Line::Fn(
@@ -189,14 +185,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		}
 
 		if !DryRun {
-			crate::Template::Stage::Record_File(
+			::TemplateCore::Stage::Record_File(
 				LandRoot, &Manager, &Identity, &At, &Target,
 			);
 		}
 	}
 
 	if Hit {
-		crate::Performance::Metrics::Documentation::Record_Reused_Cards(
+		::PerformanceDocumentation::Record_Reused_Cards(
 			Registry::Names.len() as u64,
 		);
 	}
@@ -212,7 +208,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 	// projection changed: each write is independent, so one write run must
 	// refresh every stale artefact.
 	if Out.is_none() {
-		let Each = crate::Template::NPMrc::Write::Fn(LandRoot, DryRun)
+		let Each = ::TemplateCore::NPMrc::Write::Fn(LandRoot, DryRun)
 			.map_err(Enum::Refused)?;
 
 		Report::Detail::Fn(
@@ -233,7 +229,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 		Changed = Changed || Each;
 
 		let Each =
-			crate::Template::CargoConfig::Project::Write::Fn(LandRoot, DryRun)
+			::TemplateCore::CargoConfig::Project::Write::Fn(LandRoot, DryRun)
 				.map_err(Enum::Refused)?;
 
 		Report::Detail::Fn(
@@ -243,7 +239,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 		Changed = Changed || Each;
 
-		let Each = crate::Template::TsconfigCheck::Write::Fn(LandRoot, DryRun)
+		let Each = ::TemplateCore::TsconfigCheck::Write::Fn(LandRoot, DryRun)
 			.map_err(Enum::Refused)?;
 
 		Report::Detail::Fn(
@@ -259,7 +255,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Out:Option<&Path>) -> Type<bool> {
 
 /// The current semantic input digest of the generated Element index.
 pub fn Input_Digest(LandRoot:&Path) -> String {
-	let Metadata = crate::Template::Stage::Metadata_Digest(LandRoot);
+	let Metadata = ::TemplateCore::Stage::Metadata_Digest(LandRoot);
 
 	Index_Digest(LandRoot, &Metadata)
 }
@@ -267,7 +263,7 @@ pub fn Input_Digest(LandRoot:&Path) -> String {
 fn Index_Digest(LandRoot:&Path, Metadata:&str) -> String {
 	let mut Parts:Vec<String> = vec![
 		String::from("land.template-index/1"),
-		crate::Template::Stage::Generator.to_string(),
+		::TemplateCore::Stage::Generator.to_string(),
 		Metadata.to_string(),
 		Registry::Names.len().to_string(),
 	];
@@ -302,7 +298,7 @@ fn Card_Digest(
 ) -> String {
 	Hosted::Stage::Digest_Parts(&[
 		"land.template-card/1",
-		crate::Template::Stage::Generator,
+		::TemplateCore::Stage::Generator,
 		Metadata,
 		Name,
 		Emoji,
@@ -344,7 +340,9 @@ use Evidential::Record::Word::Enum::Enum as Word;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;
 
-use crate::Template::{Index, Model, Registry};
-use crate::Performance::Metrics::Documentation::{
+use crate::Template::Registry;
+
+use ::TemplateCore::{Index, Model};
+use ::PerformanceDocumentation::{
 	Kind as Documentation_Kind, Record as Record_Documentation,
 };

@@ -1,4 +1,4 @@
-//! # Derive::DTO::Wire::Name::Snake_Variant: The serde `snake_case` variant rule.
+//! # DeriveDTO::DTO::Wire::Name::Snake_Variant: The serde `snake_case` variant rule.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Wire::Name`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Wire::Name`; the parent module owns the shared
 //!   contract.
 
 /// The serde `snake_case` variant rule.

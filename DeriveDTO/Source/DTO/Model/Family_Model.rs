@@ -1,4 +1,4 @@
-//! # Derive::DTO::Model::Family_Model: One derived Common DTO family.
+//! # DeriveDTO::DTO::Model::Family_Model: One derived Common DTO family.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Model`; the parent module owns the shared
 //!   contract.
 
 /// One derived Common DTO family.

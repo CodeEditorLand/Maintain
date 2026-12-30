@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Scan::Preceding_Chars: The last `Count` characters before `Index`.
+//! # DeriveReverse::Reverse::Sender::Scan::Preceding_Chars: The last `Count` characters before `Index`.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
 /// The last `Count` characters before `Index`.

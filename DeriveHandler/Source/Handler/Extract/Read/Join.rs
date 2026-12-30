@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Read::Join: Read every handler symbol in one Rust module, resolving ARRT wires
+//! # DeriveHandler::Handler::Extract::Read::Join: Read every handler symbol in one Rust module, resolving ARRT wires
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the
+//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module owns the
 //!   shared contract.
 
 /// Read every handler symbol in one Rust module, resolving ARRT wires

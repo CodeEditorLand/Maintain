@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Record::Protocol: The derived ExtHostRPC protocol tables
+//! # DeriveTransport::Transport::Extract::Record::Protocol: The derived ExtHostRPC protocol tables
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Record`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Record`; the parent module owns
 //!   the shared contract.
 
 /// The derived ExtHostRPC protocol tables.

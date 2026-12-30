@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Record::Wires::Resolve: Resolve one `::`-joined ARRT module path to its vocabulary or channel
+//! # DeriveHandler::Handler::Extract::Record::Wires::Resolve: Resolve one `::`-joined ARRT module path to its vocabulary or channel
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Record::Wires`; the parent module
+//! - One leaf of `DeriveHandler::Handler::Extract::Record::Wires`; the parent module
 //!   owns the shared contract.
 
 impl Struct {

@@ -58,7 +58,7 @@ fn DeclaredInputListHasUniqueIDsAndRefusesUndeclaredReads() {
 		assert!(!Each.Path.is_empty(), "empty declared path for {}", Each.ID);
 	}
 
-	let Root = std::env::temp_dir();
+	let Root = TestSupport::Scratch::Dir::Fn("land-implementation-declared", "root");
 
 	assert!(Declared::Read(&Root, "Missing.Input").is_err());
 
@@ -72,7 +72,7 @@ fn DeclaredInputListHasUniqueIDsAndRefusesUndeclaredReads() {
 
 #[test]
 fn DeclaredInputDigestChangesWithFileFactAndInFlight() {
-	let Temp = Temp::Create("inputs");
+	let Temp = Temp("inputs");
 
 	let Root = &Temp.Root;
 
@@ -157,7 +157,7 @@ fn DeclaredInputDigestChangesWithFileFactAndInFlight() {
 
 #[test]
 fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
-	let Temp = Temp::Create("stage");
+	let Temp = Temp("stage");
 
 	let Root = &Temp.Root;
 
@@ -223,7 +223,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 	assert_eq!(super::Rows::Publish(Root, &[]).expect("cache hit publish"), 0);
 
 	// Cold control: a fresh root has no marker and must not report a hit.
-	let Cold = Temp::Create("cold");
+	let Cold = Temp("cold");
 
 	let Cold_Store =
 		Cold.Root.join(Common::Profile::Layout::Build::StoreFile::Const);
@@ -343,7 +343,7 @@ fn PublishSkipsDerivationBeforeFnOnCacheHitAndRebuildsOnChangedInputOrOutput() {
 #[test]
 fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 {
-	let Temp = Temp::Create("partial-outputs");
+	let Temp = Temp("partial-outputs");
 
 	let Root = &Temp.Root;
 
@@ -484,7 +484,7 @@ fn DeclaredOutputsRecordsMissingOutputsAndProbesNeverHitPartialOrEmptyMarkers()
 
 #[test]
 fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
-	let Temp = Temp::Create("negative-markers");
+	let Temp = Temp("negative-markers");
 
 	let Root = &Temp.Root;
 
@@ -640,7 +640,7 @@ fn PublishRejectsCorruptPoisonedEvictedAndEmptyMarkers() {
 
 #[test]
 fn PublishRestoresSectionFromSharedCacheAcrossWorktreeRoots() {
-	let Temp = Temp::Create("shared");
+	let Temp = Temp("shared");
 
 	let Workspace = Temp.Root.join("Workspace");
 
@@ -835,30 +835,17 @@ fn Implementation_Row(Key:&str) -> Store::Derived::Row::Type {
 	}
 }
 
-struct Temp {
-	Root:PathBuf,
-}
+fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT:AtomicUsize = AtomicUsize::new(0);
 
-impl Temp {
-	fn Create(Label:&str) -> Self {
-		static NEXT:AtomicUsize = AtomicUsize::new(0);
+	let Temp = TestSupport::Scratch::Temp::Fn(
+		"land-implementation",
+		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
+	);
 
-		let Root = std::env::temp_dir().join(format!(
-			"land-implementation-{Label}-{}-{}",
-			std::process::id(),
-			NEXT.fetch_add(1, Ordering::Relaxed)
-		));
+	std::fs::create_dir_all(Temp.Root.join("Target")).expect("temp target");
 
-		let _ = std::fs::remove_dir_all(&Root);
-
-		std::fs::create_dir_all(Root.join("Target")).expect("temp target");
-
-		Temp { Root }
-	}
-}
-
-impl Drop for Temp {
-	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+	Temp
 }
 
 use std::{

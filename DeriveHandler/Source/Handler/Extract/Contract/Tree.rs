@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Contract::Tree: The directory segment that marks Mountain's ARRT handler tree.
+//! # DeriveHandler::Handler::Extract::Contract::Tree: The directory segment that marks Mountain's ARRT handler tree.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Contract`; the parent module owns
+//! - One leaf of `DeriveHandler::Handler::Extract::Contract`; the parent module owns
 //!   the shared contract.
 
 /// The directory segment that marks Mountain's ARRT handler tree.

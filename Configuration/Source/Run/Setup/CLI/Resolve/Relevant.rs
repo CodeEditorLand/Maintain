@@ -6,7 +6,7 @@ pub(crate) fn Fn(Key:&str) -> bool {
 		Key,
 
 		&[
-			crate::Run::Values::Environment::Merge::Resolve::ShellVariables::Const,
+			::RunResolve::ShellVariables::Const,
 
 			Common::Environment::Keys::Build::Const,
 		],

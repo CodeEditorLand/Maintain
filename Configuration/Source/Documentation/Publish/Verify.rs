@@ -54,7 +54,7 @@ pub fn Fn(
 
 	let Doc = Target
 		.Directory
-		.join(crate::Documentation::Tree::Path)
+		.join(::DocumentationCore::Tree::Path)
 		.join("doc");
 
 	if Target.Name == crate::Documentation::Render::Aggregate::Const {
@@ -82,7 +82,7 @@ pub fn Fn(
 				));
 			}
 
-			if Doc == LandRoot.join(crate::Documentation::Tree::Path).join("doc") {
+			if Doc == LandRoot.join(::DocumentationCore::Tree::Path).join("doc") {
 				return Err(
 					"element tree merged into aggregate doc directory".to_string(),
 				);
@@ -109,7 +109,7 @@ pub fn Fn(
 		}
 	}
 
-	let Wanted = crate::Documentation::Policy::Fn(LandRoot)
+	let Wanted = ::DocumentationCore::Policy::Fn(LandRoot)
 		.map_err(|Why| format!("policy: {Why}"))?;
 
 	if Manifest.Headers != Wanted {
@@ -158,7 +158,7 @@ pub fn Fn(
 
 		let At = Doc.join(&Row.Path);
 
-		let (SHA256, Bytes) = Hosted::Digest::File::Fn(&At)
+		let (SHA256, Bytes) = Hosted::Scan::File::Digest(&At)
 			.map_err(|Why| format!("{}: {Why}", Row.Path))?;
 
 		if SHA256 != Row.SHA256 || Bytes != Row.Bytes {
@@ -181,10 +181,10 @@ pub fn Fn(
 		let Index = std::fs::read_to_string(Doc.join("index.html"))
 			.map_err(|Why| format!("index.html: {Why}"))?;
 
-		let All = crate::Documentation::Scope::Resolve::Fn(LandRoot, &[])
+		let All = ::DocumentationCore::Scope::Resolve::Fn(LandRoot, &[])
 			.map_err(|Why| Why.to_string())?;
 
-		let Covered:Vec<&crate::Documentation::Scope::Struct> = All
+		let Covered:Vec<&::DocumentationCore::Scope::Struct> = All
 			.iter()
 			.filter(|Each| Each.Name != crate::Documentation::Render::Aggregate::Const)
 			.collect();
@@ -241,4 +241,4 @@ pub fn Fn(
 use std::path::Path;
 
 use crate::Documentation::Publish::Manifest;
-use crate::Documentation::Scope;
+use ::DocumentationCore::Scope;

@@ -6,7 +6,7 @@
 //!   `ValidateProfile`, `Resolve`, `Plan` and `Package`.
 //! - `MUST` every long flag and command name be written out in PascalCase; no
 //!   `rename_all`.
-//! - Refuses an invalid `--Profile` when `Configuration::Parse::Profile::Fn`
+//! - Refuses an invalid `--Profile` when `ConfigurationCore::Parse::Profile::Fn`
 //!   returns `Err` (mechanism: clap `value_parser`).
 
 /// The build subcommands.
@@ -82,4 +82,4 @@ pub enum Enum {
 
 use clap::Subcommand;
 
-use crate::Configuration::{Output::Format, Parse::Profile};
+use ::ConfigurationCore::{Output::Format, Parse::Profile};

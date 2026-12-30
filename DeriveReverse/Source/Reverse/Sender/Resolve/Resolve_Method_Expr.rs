@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Resolve::Resolve_Method_Expr: Resolves a method argument expression at a call position.
+//! # DeriveReverse::Reverse::Sender::Resolve::Resolve_Method_Expr: Resolves a method argument expression at a call position.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
 /// Resolves a method argument expression at a call position.

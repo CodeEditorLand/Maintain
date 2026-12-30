@@ -1,0 +1,24 @@
+//! # RunWatcher::Period: how long the watcher waits between snapshots
+//!
+//! ## Contract
+//!
+//! - `Fn() -> Duration`: reads `MAINTAIN_WATCH_INTERVAL_MS` and clamps it to
+//!   25–60000 ms, defaulting to 300 ms when the variable is absent or not a
+//!   number.
+//!
+//! ## Limits
+//!
+//! - Reads the process environment on every call; a running watcher keeps the
+//!   period it started with.
+
+/// The snapshot period of a watcher, from `MAINTAIN_WATCH_INTERVAL_MS`.
+pub fn Fn() -> Duration {
+	Duration::from_millis(
+		Hosted::Environment::Read::String("MAINTAIN_WATCH_INTERVAL_MS")
+			.and_then(|Each| Each.trim().parse::<u64>().ok())
+			.unwrap_or(300)
+			.clamp(25, 60_000),
+	)
+}
+
+use std::time::Duration;

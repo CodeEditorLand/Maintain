@@ -559,11 +559,9 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 	);
 
 	if let Some(Selected) = &Cocoon_Locate(None, Environment).Selected {
-		if let Ok(Text) = std::fs::read_to_string(&Selected.Path) {
-			if let Ok(JSON) = serde_json::from_str::<Value>(&Text) {
-				if let Some(Location) = Find_Logs_Location(&JSON, 0) {
-					Add_Logs_Dir(&mut Logs_Directories, Some(Location));
-				}
+		if let Some(JSON) = Read_JSON(&Selected.Path) {
+			if let Some(Location) = Find_Logs_Location(&JSON, 0) {
+				Add_Logs_Dir(&mut Logs_Directories, Some(Location));
 			}
 		}
 	}
@@ -670,27 +668,25 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 		Add_Unique(&mut Candidates, Some(Pointer_Path.display().to_string()));
 
 		if Pointer_Path.exists() {
-			if let Ok(Text) = std::fs::read_to_string(&Pointer_Path) {
-				if let Ok(JSON) = serde_json::from_str::<Value>(&Text) {
-					if Schema_Accepted(&JSON) {
-						if let Some(Pointer) =
-							Pointer_From_JSON(&JSON, &Pointer_Path, None)
-						{
-							let Log_Path = Pointer.Log_Path.clone();
+			if let Some(JSON) = Read_JSON(&Pointer_Path) {
+				if Schema_Accepted(&JSON) {
+					if let Some(Pointer) =
+						Pointer_From_JSON(&JSON, &Pointer_Path, None)
+					{
+						let Log_Path = Pointer.Log_Path.clone();
 
-							Add_Unique(&mut Candidates, Some(Log_Path.clone()));
+						Add_Unique(&mut Candidates, Some(Log_Path.clone()));
 
-							Push_Entry(
-								&mut Existing,
-								&mut Seen_Paths,
-								Make_Entry(
-									&Log_Path,
-									"pointer",
-									true,
-									Some(Pointer),
-								),
-							);
-						}
+						Push_Entry(
+							&mut Existing,
+							&mut Seen_Paths,
+							Make_Entry(
+								&Log_Path,
+								"pointer",
+								true,
+								Some(Pointer),
+							),
+						);
 					}
 				}
 			}
@@ -717,31 +713,29 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 						continue;
 					}
 
-					if let Ok(Text) = std::fs::read_to_string(&Metadata_Path) {
-						if let Ok(JSON) = serde_json::from_str::<Value>(&Text) {
-							if let Some(Pointer) = Pointer_From_JSON(
-								&JSON,
-								&Metadata_Path,
-								Some(&Directory),
-							) {
-								let Log_Path = Pointer.Log_Path.clone();
+					if let Some(JSON) = Read_JSON(&Metadata_Path) {
+						if let Some(Pointer) = Pointer_From_JSON(
+							&JSON,
+							&Metadata_Path,
+							Some(&Directory),
+						) {
+							let Log_Path = Pointer.Log_Path.clone();
 
-								Add_Unique(
-									&mut Candidates,
-									Some(Log_Path.clone()),
-								);
+							Add_Unique(
+								&mut Candidates,
+								Some(Log_Path.clone()),
+							);
 
-								Push_Entry(
-									&mut Existing,
-									&mut Seen_Paths,
-									Make_Entry(
-										&Log_Path,
-										"run-directory",
-										true,
-										Some(Pointer),
-									),
-								);
-							}
+							Push_Entry(
+								&mut Existing,
+								&mut Seen_Paths,
+								Make_Entry(
+									&Log_Path,
+									"run-directory",
+									true,
+									Some(Pointer),
+								),
+							);
 						}
 					}
 				}
@@ -803,6 +797,13 @@ pub fn Fn(Options:&Options, Environment:&Environment) -> Located {
 
 		Source:Selected.map(|Entry| Entry.Source),
 	}
+}
+
+/// Reads one JSON file, returning `None` when unreadable or malformed.
+fn Read_JSON(Path:&Path) -> Option<Value> {
+	let Handle = std::fs::File::open(Path).ok()?;
+
+	serde_json::from_reader(std::io::BufReader::new(Handle)).ok()
 }
 
 use std::path::{Path, PathBuf};

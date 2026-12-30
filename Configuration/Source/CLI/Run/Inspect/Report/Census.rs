@@ -24,7 +24,7 @@ pub fn Fn(
 	}));
 
 	if ByCrate {
-		let Rows = crate::Census::By_Crate::Fn(&Root)
+	let Rows = ::Census::By_Crate::Fn(&Root)
 			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 		for (Name, Each) in &Rows {
@@ -42,7 +42,7 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	let Counts = crate::Census::Fn::Fn(&Root)
+	let Counts = ::Census::Fn::Fn(&Root)
 		.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
 	::Runtime::Report::Line::Fn(

@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Binding::Bind: Lower one variable declaration into one binding per declarator.
+//! # DeriveEditor::Editor::Lower::Binding::Bind: Lower one variable declaration into one binding per declarator.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Binding`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Binding`; the parent module owns the
 //!   shared contract.
 
 /// Lower one variable declaration into one binding per declarator.

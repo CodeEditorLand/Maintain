@@ -7,7 +7,7 @@
 //!   `Common::ObjectOwnership::Validate::Table`.
 //! - Verifies every runtime registry path and symbol named by the table exists
 //!   under the repository root through
-//!   `Codegen::Generator::ObjectOwnership::Verify_Runtime_Registries`.
+//!   `CodegenObjectOwnership::ObjectOwnership::Verify_Runtime_Registries`.
 //! - Verifies both generated projections
 //!   (`Element/Common/Configuration/Source/Generated/ObjectOwnership.rs` and
 //!   `Element/Common/TypeScript/Generated/ObjectOwnership.ts`) equal
@@ -19,7 +19,8 @@
 //!   ID may appear for `both` and `browser`), its `COUNT` must equal the row
 //!   count, and the generated runtime gateway rows in
 //!   `Element/Mountain/Configuration/Generated/ContributionRegistry.rs` must
-//!   carry unique `ID` values.
+//!   carry unique `ID` values decoded from its shared `STRINGS` pool and
+//!   `COMMAND_ID` column.
 //! - `MUST` report every fault; it is registered in `Validate/Check.rs` and
 //!   `Registry::Validators` and covered by the validator count pin in
 //!   `Test/Derivation/Registration.rs`.
@@ -84,8 +85,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	];
 
 	for (Path, Expected) in Generated {
-		match std::fs::read_to_string(Root.join(Path)) {
-			Ok(Actual) if Actual == *Expected => Out.Pass(
+		match Hosted::Scan::File::Text(&Root.join(Path)) {
+			Ok(Actual) if Actual.as_ref() == Expected.as_str() => Out.Pass(
 				"generated-fresh",
 
 				&format!("{Path} matches the authored contract"),
@@ -118,7 +119,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Path = "Element/Mountain/Configuration/Generated/Rest/Commands.rs";
 
-	let Text = match std::fs::read_to_string(Root.join(Path)) {
+	let Text = match Hosted::Scan::File::Text(&Root.join(Path)) {
 		Ok(Text) => Text,
 
 		Err(Error) => {
@@ -184,12 +185,58 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 }
 
+/// Read the body between a declaration marker and the following `];`.
+fn Block<'a>(Text:&'a str, Marker:&str) -> Option<&'a str> {
+	let Start = Text.find(Marker)?;
+
+	let Rest = &Text[Start + Marker.len()..];
+
+	let End = Rest.find("];")?;
+
+	Some(&Rest[..End])
+}
+
+/// Decode one Rust string-literal line from a generated pool.
+fn String_Literal(Line:&str) -> Option<String> {
+	let Trimmed = Line.trim().trim_end_matches(',');
+
+	let Inner = Trimmed.strip_prefix('"')?.strip_suffix('"')?;
+
+	let mut Out = String::with_capacity(Inner.len());
+
+	let mut Characters = Inner.chars();
+
+	while let Some(Character) = Characters.next() {
+		if Character != '\\' {
+			Out.push(Character);
+
+			continue;
+		}
+
+		match Characters.next()? {
+			'\\' => Out.push('\\'),
+
+			'"' => Out.push('"'),
+
+			'n' => Out.push('\n'),
+
+			'r' => Out.push('\r'),
+
+			't' => Out.push('\t'),
+
+			Other => Out.push(Other),
+		}
+	}
+
+	Some(Out)
+}
+
 /// Checks the generated runtime gateway rows for unique command IDs.
 fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Path =
 		Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path;
 
-	let Text = match std::fs::read_to_string(Root.join(Path)) {
+	let Text = match Hosted::Scan::File::Text(&Root.join(Path)) {
 		Ok(Text) => Text,
 
 		Err(Error) => {
@@ -199,7 +246,37 @@ fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let Marker = "ContributionCommand { ID:\"";
+	let Pool = match Block(&Text, "const STRINGS:&[&'static str] = &[") {
+		Some(Body) => Body
+			.lines()
+			.filter_map(String_Literal)
+			.collect::<Vec<String>>(),
+
+		None => {
+			Out.Error(
+				"command-gateway",
+				&format!("{Path}: missing shared STRINGS pool"),
+			);
+
+			return;
+		},
+	};
+
+	let Indices = match Block(&Text, "const COMMAND_ID:&[u16] = &[") {
+		Some(Body) => Body
+			.split(',')
+			.filter_map(|Each| Each.trim().parse::<usize>().ok())
+			.collect::<Vec<usize>>(),
+
+		None => {
+			Out.Error(
+				"command-gateway",
+				&format!("{Path}: missing COMMAND_ID column"),
+			);
+
+			return;
+		},
+	};
 
 	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
@@ -207,24 +284,23 @@ fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let mut Count = 0usize;
 
-	let mut Rest = Text.as_str();
+	for Index in Indices {
+		let Some(ID) = Pool.get(Index).cloned() else {
+			Out.Error(
+				"command-gateway",
+				&format!(
+					"{Path}: COMMAND_ID index {Index} is outside the STRINGS pool"
+				),
+			);
 
-	while let Some(Index) = Rest.find(Marker) {
-		let After = &Rest[Index + Marker.len()..];
-
-		let Some(End) = After.find('"') else {
-			break;
+			return;
 		};
-
-		let ID = After[..End].to_string();
 
 		Count += 1;
 
 		if !Seen.insert(ID.clone()) {
 			Duplicates.push(ID);
 		}
-
-		Rest = &After[End..];
 	}
 
 	if Duplicates.is_empty() {

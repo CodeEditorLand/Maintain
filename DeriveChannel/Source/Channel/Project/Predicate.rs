@@ -1,4 +1,4 @@
-//! # Derive::Channel::Project::Predicate: one prefix served by a starts-with match
+//! # DeriveChannel::Channel::Project::Predicate: one prefix served by a starts-with match
 //!
 //! ## Contract
 //!

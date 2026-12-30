@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Resolve::Format_Expression: The channel target a `format!` macro names.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve::Format_Expression: The channel target a `format!` macro names.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Resolve`; the parent
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve`; the parent
 //!   module owns the shared contract.
 
 /// The channel target a `format!` macro names: its literal text before the

@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Dispatcher::Collect: Collect the `Try!`/`TryDeclining!` names in one statement list.
+//! # DeriveTrack::Track::Extract::Dispatcher::Collect: Collect the `Try!`/`TryDeclining!` names in one statement list.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Dispatcher`; the parent module owns
+//! - One leaf of `DeriveTrack::Track::Extract::Dispatcher`; the parent module owns
 //!   the shared contract.
 
 /// Collect the `Try!`/`TryDeclining!` names in one statement list, descending

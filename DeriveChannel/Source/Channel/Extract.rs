@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract: a macro table read as data
+//! # DeriveChannel::Channel::Extract: a macro table read as data
 //!
 //! ## Contract
 //!

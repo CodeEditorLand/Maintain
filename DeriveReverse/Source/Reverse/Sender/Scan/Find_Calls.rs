@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Scan::Find_Calls: Find calls matching `Pattern` and split their top-level arguments.
+//! # DeriveReverse::Reverse::Sender::Scan::Find_Calls: Find calls matching `Pattern` and split their top-level arguments.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
 /// Find calls matching `Pattern` and split their top-level arguments.

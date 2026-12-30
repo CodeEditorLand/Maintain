@@ -1,0 +1,42 @@
+# Facts - The Maintain fact adapters leaf crate: Check, Ensure, Rest and Read_Only over Generator::Facts, plus the Reactor-gated Prelude and Proactor session.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Facts 🗂️ - The Maintain fact adapters leaf crate: Check, Ensure, Rest and Read_Only over Generator::Facts, plus the Reactor-gated Prelude and Proactor session."
+edition.workspace = true
+license.workspace = true
+name = "Facts"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Facts"
+path = "Source/Library.rs"
+
+[features]
+Reactor = ["dep:Reactor", "dep:tokio"]
+
+[dependencies]
+# --- Workspace crates ---
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Reactor = { workspace = true, optional = true }
+Rest = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+tokio = { workspace = true, features = ["sync"], optional = true }
+
+[dev-dependencies]
+TestSupport = { workspace = true }
+tokio = { workspace = true, features = ["macros"] }

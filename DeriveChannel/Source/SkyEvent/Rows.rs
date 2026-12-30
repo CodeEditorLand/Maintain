@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot, Source, Macro, Kind) -> Type<Vec<Event::Struct>>`: reads the
-//!   macro table through `Derive::Channel::Extract::Fn::Fn` and refuses an
+//!   macro table through `DeriveChannel::Channel::Extract::Fn::Fn` and refuses an
 //!   empty table naming the source.
 //!
 //! ## Limits

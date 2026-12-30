@@ -1,0 +1,33 @@
+# RunWatcher - The pure run hot-reload watcher leaf crate: the polling snapshot watcher and its attachment to configuration inputs.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "RunWatcher 👀 - The pure run hot-reload watcher leaf crate: the polling snapshot watcher and its attachment to configuration inputs."
+edition.workspace = true
+license.workspace = true
+name = "RunWatcher"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "RunWatcher"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Evidential = { workspace = true }
+Hosted = { workspace = true }
+RunError = { workspace = true }
+Runtime = { workspace = true }
+
+[dev-dependencies]
+TestSupport = { workspace = true }

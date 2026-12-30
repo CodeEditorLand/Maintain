@@ -1,4 +1,4 @@
-//! # Derive::DTO::Parse::Macro_Wire_Variants: Parse one `DefineTargets!` macro body into a unit enum's wire variants.
+//! # DeriveDTO::DTO::Parse::Macro_Wire_Variants: Parse one `DefineTargets!` macro body into a unit enum's wire variants.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Parse`; the parent module owns the shared
 //!   contract.
 
 /// Parse one `DefineTargets!` macro body into a unit enum's wire variants.

@@ -1,4 +1,4 @@
-//! # Derive::Stub::Extract: the channel stub table read as data
+//! # DeriveChannel::Stub::Extract: the channel stub table read as data
 //!
 //! ## Contract
 //!

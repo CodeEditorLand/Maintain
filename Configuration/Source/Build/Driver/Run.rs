@@ -58,7 +58,8 @@ use clap::Parser;
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
+use ::BuildArgument::Struct;
+
 use crate::Build::{
-	Contract::Argument::Struct,
 	Transaction::Process::Fn as Process,
 };

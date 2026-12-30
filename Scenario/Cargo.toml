@@ -39,3 +39,6 @@ serde_json = { workspace = true }
 tokio = { workspace = true, features = ["net", "time"] }
 tokio-tungstenite = { workspace = true }
 toml = { workspace = true }
+
+[dev-dependencies]
+TestSupport = { workspace = true }

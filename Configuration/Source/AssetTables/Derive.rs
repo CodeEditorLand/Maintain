@@ -32,7 +32,9 @@ use Hosted::Derivation::{
 	Fingerprint,
 };
 
-use super::{Compute, Facts, Model::Output, Render};
+use super::Render;
+
+use ::AssetTables::{Compute, Facts};
 
 /// Input of the asset-table domain.
 #[derive(Clone, Debug, Default)]
@@ -50,7 +52,7 @@ pub struct Domain;
 impl DerivationDomain for Domain {
 	type Input = Input;
 
-	type Output = super::Model::Output;
+	type Output = ::AssetTables::Model::Output;
 
 	const ID:&'static str = "Maintain.AssetTables";
 
@@ -195,14 +197,14 @@ impl DerivationDomain for Domain {
 /// artifacts.
 pub fn Derive(
 	Root:&Path,
-) -> Result<Hosted::Derivation::Outcome<Output>, Error> {
+) -> Result<Hosted::Derivation::Outcome<::AssetTables::Model::Output>, Error> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Derive::<Domain>(&Input::New(Root))
 }
 
 /// Derive and write changed artifacts write-if-changed through the shared
 /// catalog machine.
-pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<Output>, Error> {
+pub fn Emit(Root:&Path) -> Result<Hosted::Derivation::Emission<::AssetTables::Model::Output>, Error> {
 	crate::Derivation::Catalog::Shared_Machine()
 		.Emit::<Domain>(&Input::New(Root))
 }

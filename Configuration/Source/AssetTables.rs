@@ -26,6 +26,10 @@
 //! - `Gate`: freshness and invariant check consumed by `Maintain Gate` and
 //!   `Maintain AssetTables --Check`.
 //!
+//! `Model`, `Compute` and `Facts` live in the lower `AssetTables` leaf crate
+//! (`::AssetTables::{Model, Compute, Facts}`); this module keeps the domain
+//! adapters (`Derive`, `Gate`, `Render`, `Tests`).
+//!
 //! ## Limits
 //!
 //! - MIME types stay owned by `Hosted::MIME::FromExtension::ROWS`; this domain
@@ -37,15 +41,9 @@
 //! - The generated tables are typed projections for Mountain and Sky; the
 //!   derivation itself never parses the generated files back.
 
-pub mod Compute;
-
 pub mod Derive;
 
-pub mod Facts;
-
 pub mod Gate;
-
-pub mod Model;
 
 pub mod Render;
 

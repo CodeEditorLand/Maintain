@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Helper::Resolve: Add one emit row per helper reference whose module path suffix matches an emitting file.
+//! # DeriveSkyChannel::SkyChannel::Extract::Helper::Resolve: Add one emit row per helper reference whose module path suffix matches an emitting file.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Helper`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Helper`; the parent module owns
 //!   the shared contract.
 
 /// Add one emit row per helper reference whose module path suffix matches an

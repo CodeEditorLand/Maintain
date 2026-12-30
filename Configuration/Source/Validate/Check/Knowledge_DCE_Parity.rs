@@ -39,14 +39,6 @@ const Base_Relative:&str =
 
 const Route_Dispatch_Relative:&str = "Element/Wind/Source/Service/TauriMainProcessService/Tier/Generated/RouteDispatch.ts";
 
-/// Read a JSON string field.
-fn Text_At<'a>(Value:Option<&'a serde_json::Value>, Key:&str) -> &'a str {
-	Value
-		.and_then(|Each| Each.get(Key))
-		.and_then(serde_json::Value::as_str)
-		.unwrap_or("")
-}
-
 /// The digest of a string value (the machine's canonical text digest).
 fn Digest(Text:&str) -> String { ::Generator::KnowledgeDCE::JSON::SHA256(Text) }
 
@@ -243,12 +235,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- Version and digest chain -----------------------------------------
 
-	let Version = Text_At(Some(&Recomputed.Certificate), "Version").to_string();
+	let Version = Hosted::JSON::Field::Str::Fn(&Recomputed.Certificate, "Version").unwrap_or("").to_string();
 
 	let Plan_Version =
-		Plan.as_ref().map(|Each| Text_At(Some(Each), "Version")).unwrap_or("");
+		Plan.as_ref().and_then(|Each| Hosted::JSON::Field::Str::Fn(Each, "Version")).unwrap_or("");
 
-	let Cert_Version = Text_At(Some(&Cert), "Version");
+	let Cert_Version = Hosted::JSON::Field::Str::Fn(&Cert, "Version").unwrap_or("");
 
 	Report.Check(
 		"Plan.Version and Certificate.Version equal the machine version",
@@ -262,8 +254,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let Plan_Digest = Cert
 		.get("Metadata")
-		.and_then(|Each| Each.get("PlanDigest"))
-		.and_then(serde_json::Value::as_str)
+		.and_then(|Each| Hosted::JSON::Field::Str::Fn(Each, "PlanDigest"))
 		.unwrap_or("")
 		.to_string();
 
@@ -271,9 +262,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		.get("Stages")
 		.and_then(serde_json::Value::as_array)
 		.and_then(|Stages| {
-			Stages.iter().find(|Each| Text_At(Some(Each), "Name") == "plan")
+			Stages.iter().find(|Each| Hosted::JSON::Field::Str::Fn(Each, "Name").unwrap_or("") == "plan")
 		})
-		.map(|Each| Text_At(Some(Each), "Digest").to_string())
+		.map(|Each| Hosted::JSON::Field::Str::Fn(Each, "Digest").unwrap_or("").to_string())
 		.unwrap_or_default();
 
 	let Recomputed_Plan_Digest = Digest(&Recomputed.Texts.Plan);
@@ -344,25 +335,25 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		let State_Problems = [
 			(
-				Text_At(Some(&State), "PlanDigest") != Plan_Digest.as_str(),
+				Hosted::JSON::Field::Str::Fn(&State, "PlanDigest").unwrap_or("") != Plan_Digest.as_str(),
 				format!(
 					"PlanDigest state={} certificate={Plan_Digest}",
-					Text_At(Some(&State), "PlanDigest")
+					Hosted::JSON::Field::Str::Fn(&State, "PlanDigest").unwrap_or("")
 				),
 			),
 			(
-				Text_At(Some(&State), "CertificateDigest")
+				Hosted::JSON::Field::Str::Fn(&State, "CertificateDigest").unwrap_or("")
 					!= Cert_Bytes_Digest.as_str(),
 				format!(
 					"CertificateDigest state={} actual={Cert_Bytes_Digest}",
-					Text_At(Some(&State), "CertificateDigest")
+					Hosted::JSON::Field::Str::Fn(&State, "CertificateDigest").unwrap_or("")
 				),
 			),
 			(
-				Text_At(Some(&State), "Version") != Cert_Version,
+				Hosted::JSON::Field::Str::Fn(&State, "Version").unwrap_or("") != Cert_Version,
 				format!(
 					"Version state={} certificate={Cert_Version}",
-					Text_At(Some(&State), "Version")
+					Hosted::JSON::Field::Str::Fn(&State, "Version").unwrap_or("")
 				),
 			),
 			(
@@ -425,9 +416,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let mut Glob_Inputs = 0usize;
 
 	for Row in &Inputs {
-		let Relative = Text_At(Some(Row), "Path");
+		let Relative = Hosted::JSON::Field::Str::Fn(Row, "Path").unwrap_or("");
 
-		if Text_At(Some(Row), "Kind") == "Glob" || Relative.contains('*') {
+		if Hosted::JSON::Field::Str::Fn(Row, "Kind").unwrap_or("") == "Glob" || Relative.contains('*') {
 			Glob_Inputs += 1;
 
 			continue;
@@ -435,7 +426,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 		Direct_Inputs += 1;
 
-		let Expected = Text_At(Some(Row), "SHA256").to_lowercase();
+		let Expected = Hosted::JSON::Field::Str::Fn(Row, "SHA256").unwrap_or("").to_lowercase();
 
 		match SHA256_File(&Root.join(Relative)) {
 			Ok(Actual) => {

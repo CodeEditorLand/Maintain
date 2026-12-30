@@ -42,7 +42,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 		let ReadmePath = Entry.join("README.md");
 
-		let Readme = M!((std::fs::read_to_string(&ReadmePath)) |> Context(ReadmePath.display()))?;
+		let Readme = M!((Hosted::Scan::File::Text(&ReadmePath)) |> Context(ReadmePath.display()))?;
 
 		let Declared = Readme.contains("Plane")
 			&& (Readme.contains("Owner") || Readme.contains("Plane:"));
@@ -51,7 +51,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 		let Forbidden_Deps = match ManifestPath.is_file() {
 			true => {
-				let Manifest = M!((std::fs::read_to_string(&ManifestPath)) |> Context(ManifestPath.display()))?;
+				let Manifest = M!((Hosted::Scan::File::Text(&ManifestPath)) |> Context(ManifestPath.display()))?;
 
 				Deps_Of::Fn(&Manifest)
 			},
@@ -64,7 +64,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 		let mut Forbidden_Packages = match PackagePath.is_file() {
 			true => {
 				let Package =
-					std::fs::read_to_string(&PackagePath).map_err(|Cause| {
+					Hosted::Scan::File::Text(&PackagePath).map_err(|Cause| {
 						format!("{}: {Cause}", PackagePath.display())
 					})?;
 
@@ -121,7 +121,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 				continue;
 			}
 
-			let Text = M!((std::fs::read_to_string(&File)) |> Context(File.display()))?;
+			let Text = M!((Hosted::Scan::File::Text(&File)) |> Context(File.display()))?;
 
 			for (Line, Token) in
 				Scan_Tokens::Fn(&Text, &ElementForbiddenTokens::Const)

@@ -21,6 +21,39 @@ export type ThemeRow = {
 	readonly UITheme: string;
 };
 
-/** Built-in theme contributions in extension-id and manifest order. */
-export const THEME_ROWS: readonly ThemeRow[] = [
+/** Shared string pool referenced by the compact theme row columns. */
+const ThemeStrings: readonly string[] = [
+__LAND_TEMPLATE_STRINGS__];
+
+/** Column indices into `ThemeStrings` for one built-in theme row. */
+type ThemeRowValues = readonly [
+	ExtensionID: number,
+	Publisher: number,
+	Name: number,
+	Directory: number,
+	Kind: number,
+	ID: number,
+	Label: number,
+	RawLabel: number,
+	Path: number,
+	UITheme: number,
+];
+
+const ThemeRowValues: readonly ThemeRowValues[] = [
 __LAND_TEMPLATE_ROWS__];
+
+/** Built-in theme contributions in extension-id and manifest order. */
+export const THEME_ROWS: readonly ThemeRow[] = ThemeRowValues.map(
+	([ExtensionID, Publisher, Name, Directory, Kind, ID, Label, RawLabel, Path, UITheme]): ThemeRow => ({
+		ExtensionID: ThemeStrings[ExtensionID]!,
+		Publisher: ThemeStrings[Publisher]!,
+		Name: ThemeStrings[Name]!,
+		Directory: ThemeStrings[Directory]!,
+		Kind: ThemeStrings[Kind]!,
+		ID: ThemeStrings[ID]!,
+		Label: ThemeStrings[Label]!,
+		RawLabel: ThemeStrings[RawLabel]!,
+		Path: ThemeStrings[Path]!,
+		UITheme: ThemeStrings[UITheme]!,
+	}),
+);

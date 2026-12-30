@@ -26,6 +26,13 @@
 //!   distinct safe lowercase identifiers, the namespace is
 //!   `maintain-regenerate`, and outcome rows come from the shared verification
 //!   ledger.
+//! - `FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings`: a recorded
+//!   checkpoint resumes under `Run_Stages_With`, while
+//!   `Run_Stages_Full_With` reruns the stage body uncached without overwriting
+//!   the checkpoint; the Full report JSON/JSONL carries `bypass`, stage rows,
+//!   null `impact`/`verification_prune`, `shard_provenance`/
+//!   `certificate_outcomes` keys and exactly one `kind=shard-provenance` and
+//!   one `kind=certificate-outcomes` JSONL line.
 //! - `MUST` use temporary directories only, serialize every test and every
 //!   environment mutation through one guard, and restore every variable.
 //!
@@ -664,10 +671,10 @@ fn AlteredOutcomeRowIsAMiss() {
 fn StageGeneratorIdentitiesAreSemanticNotPackageVersion() {
 	// Every remaining stage generator identity is a semantic constant bumped
 	// only when stage behavior changes, never `env!("CARGO_PKG_VERSION")`.
-	assert_eq!(LibraryMaintain::Manual::Run::Generator, "Maintain.Manual@2");
+	assert_eq!(::Manual::Run::Generator, "Maintain.Manual@2");
 
 	assert_eq!(
-		LibraryMaintain::Template::Stage::Generator,
+		::TemplateCore::Stage::Generator,
 		"Maintain.Template@2"
 	);
 
@@ -700,9 +707,9 @@ fn StageGeneratorIdentitiesAreSemanticNotPackageVersion() {
 
 	// The stage identities carry those semantic constants, so a package-version
 	// bump alone leaves the cache key unchanged.
-	let Template = LibraryMaintain::Template::Stage::Identity("slot", "input");
+	let Template = ::TemplateCore::Stage::Identity("slot", "input");
 
-	assert_eq!(Template.Generator, LibraryMaintain::Template::Stage::Generator);
+	assert_eq!(Template.Generator, ::TemplateCore::Stage::Generator);
 
 	let Gate = LibraryMaintain::Gate::Stage::Identity(
 		"gate",
@@ -851,16 +858,50 @@ fn FullBypassRerunsRecordedStagesAndReportExposesJsonAndSavings() {
 
 	assert_eq!(Json["savings"]["uncached"], 1);
 
+	assert!(Json["impact"].is_null());
+
+	assert!(Json["verification_prune"].is_null());
+
+	assert!(Json["shard_provenance"].is_object());
+
+	assert!(Json["certificate_outcomes"].is_object());
+
 	let Jsonl = Full.To_JSONL();
 
 	assert!(Jsonl.lines().any(|Line| Line.contains("\"kind\":\"stage\"")));
 
 	assert!(Jsonl.lines().any(|Line| Line.contains("\"kind\":\"savings\"")));
 
-	assert!(Jsonl
+	let Rows:Vec<serde_json::Value> = Jsonl
 		.lines()
-		.filter_map(|Line| serde_json::from_str::<serde_json::Value>(Line).ok())
+		.map(|Line| serde_json::from_str(Line).expect("pipeline jsonl line"))
+		.collect();
+
+	assert!(Rows
+		.iter()
 		.any(|Each| Each["kind"] == "savings" && Each["bypass"] == true));
+
+	assert_eq!(
+		Rows.iter()
+			.filter(|Each| Each["kind"] == "shard-provenance")
+			.count(),
+		1
+	);
+
+	assert_eq!(
+		Rows.iter()
+			.filter(|Each| Each["kind"] == "certificate-outcomes")
+			.count(),
+		1
+	);
+
+	assert!(Rows
+		.iter()
+		.any(|Each| Each["kind"] == "savings"
+			&& Each["impact"].is_null()
+			&& Each["verification_prune"].is_null()
+			&& Each["shard_provenance"].is_object()
+			&& Each["certificate_outcomes"].is_object()));
 
 	let Savings = Full.Cache_Savings();
 

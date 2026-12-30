@@ -247,7 +247,7 @@ pub fn Input_Digest() -> String {
 		));
 	}
 
-	for Gate in crate::VerificationMatrix::Registry::Gate_Inputs() {
+	for Gate in ::VerificationMatrix::Registry::Gate_Inputs() {
 		Rows.push((
 			format!("matrix-gate/{}", Gate.Name),
 			Inputs_Text(Gate.Inputs).into_bytes(),
@@ -267,7 +267,7 @@ pub fn Input_Digest() -> String {
 		));
 	}
 
-	for Matrix in crate::VerificationMatrix::Registry::Rows() {
+	for Matrix in ::VerificationMatrix::Registry::Rows() {
 		let Mutations:Vec<String> = Matrix
 			.Structural_Gates
 			.iter()

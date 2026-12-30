@@ -1,4 +1,4 @@
-//! # Derive::Run::Fingerprint::Digest: FNV-1a over bytes through the shared digest owner
+//! # DeriveRun::Run::Fingerprint::Digest: FNV-1a over bytes through the shared digest owner
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Fingerprint`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Fingerprint`; the parent module owns the shared
 //!   contract.
 
 /// FNV-1a over bytes through the shared `Hosted::Digest::Fnv64::Value` owner.

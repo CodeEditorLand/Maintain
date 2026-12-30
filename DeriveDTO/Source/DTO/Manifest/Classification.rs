@@ -1,4 +1,4 @@
-//! # Derive::DTO::Manifest::Classification: The typed Mountain classification manifest.
+//! # DeriveDTO::DTO::Manifest::Classification: The typed Mountain classification manifest.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Manifest`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Manifest`; the parent module owns the shared
 //!   contract.
 
 /// The manifest schema version.

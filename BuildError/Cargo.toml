@@ -1,0 +1,32 @@
+# BuildError - The pure build error leaf crate: every way a build transaction can fail.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "BuildError ⚠️ - The pure build error leaf crate: every way a build transaction can fail."
+edition.workspace = true
+license.workspace = true
+name = "BuildError"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "BuildError"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- External crates ---
+json5 = { workspace = true }
+plist = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+toml = { workspace = true }
+toml_edit = { workspace = true }

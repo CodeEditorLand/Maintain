@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Record::WireTable: Read the vocabulary constant names and the channel variant names into a
+//! # DeriveHandler::Handler::Extract::Record::WireTable: Read the vocabulary constant names and the channel variant names into a
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Record`; the parent module owns the
+//! - One leaf of `DeriveHandler::Handler::Extract::Record`; the parent module owns the
 //!   shared contract.
 
 /// Read the vocabulary constant names and the channel variant names into a
@@ -15,7 +15,7 @@
 ///
 /// The vocabulary source is read as Rust and only the `pub const` string
 /// literals under `mod IPC` are taken; the channel source is read through
-/// `Derive::Channel::Extract` so the `Variant => "wire"` table keeps one
+/// `DeriveChannel::Channel::Extract` so the `Variant => "wire"` table keeps one
 /// owner. An unparseable source yields an empty table rather than an error;
 /// `Join` then refuses an ARRT module that `Override` does not pin.
 pub fn Fn(Vocabulary:&str, Channel:&str) -> Wires {

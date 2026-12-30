@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path: the implementation ledger source paths
+//! # DeriveImplementation::Implementation::Path: the implementation ledger source paths
 //!
 //! ## Contract
 //!

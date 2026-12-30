@@ -109,10 +109,14 @@ pub fn Run_With_Plan(
 
 /// Run every Gate check and derivation gate with every cache bypassed; used
 /// by `--Full` / `--Release` so the complete matrix runs fresh and never
-/// narrows.
+/// narrows. Clears the process-local last-prune snapshot (pending invalidation
+/// preserved) before running because no prune runs on this path, so a
+/// full/release Gate report never presents a previous cycle's prune.
 pub fn Run_Full_Uncached(
 	Root:&std::path::Path,
 ) -> Vec<crate::Gate::Outcome::Struct> {
+	crate::Validate::Incremental::Clear_Last_Prune();
+
 	let (Outcomes, Measured) = Hosted::Stage::Measure(|| {
 		let _Bypass = crate::Validate::Incremental::Bypass_Scope::Enter();
 
@@ -151,7 +155,12 @@ pub fn Run_Full_Uncached(
 	let Selection =
 		crate::Performance::Metrics::Selection::Full_With_Impact(Root);
 
-	let _ = crate::Performance::Metrics::Emit_Process(Root, Selection, None);
+	let _ = crate::Performance::Metrics::Emit_Process_With_Bypass(
+		Root,
+		Selection,
+		None,
+		true,
+	);
 
 	Outcomes
 }
@@ -219,8 +228,14 @@ pub fn Run_Selected_Names(
 	// (the shared stage cache keys are independent), so the checks run
 	// concurrently and the ordered executor folds their outcomes back into
 	// registry order; a cache or body failure stays that check's own outcome.
+	let Bypass = crate::Validate::Incremental::Bypass_Active();
+
 	let Settled:Vec<crate::Gate::Outcome::Struct> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Work, |Each| {
+			// Inherit an outer full/release bypass on this pool worker; the
+			// thread-local scope is not propagated by the pool itself.
+			let _Bypass = crate::Validate::Incremental::Bypass_Scope::Inherit(Bypass);
+
 			Ok::<_, ::Generator::Runtime::Error::Enum>(match *Each {
 				Selected::Check(Check) => {
 					Run_Check(Root, &Session, Check, Cached)
@@ -267,54 +282,83 @@ pub fn Run_Selected_Names(
 		Outcomes.push(Run_Validators(Root, Validator_Names));
 	}
 
-	if Cached && !Root.as_os_str().is_empty() && !crate::Validate::Incremental::Bypass_Active() {
-		let Known:Vec<String> = crate::Gate::Checks::All()
-			.iter()
-			.map(|Each| Each.Name.to_string())
-			.chain(
-				crate::Registry::Derivation_Gates()
-					.iter()
-					.map(|Each| Each.Name.to_string()),
-			)
-			.collect();
+	// Clear any prior snapshot first so an uncached/full run or an empty-root
+	// or bypass-scope no-op never leaves a previous cycle's prune report
+	// visible to callers; a cached run immediately repopulates it through the
+	// Gate-owned prune.
+	crate::Validate::Incremental::Clear_Last_Prune();
 
-		let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
-			if Entry.Namespace != crate::Validate::Incremental::Namespace_Gate {
-				return false;
-			}
-
-			let Name = Entry.Name.as_str();
-
-			if let Some((Check, _)) = Name.split_once('/') {
-				return !Known.iter().any(|Each| Each == Check);
-			}
-
-			!Known.iter().any(|Each| Each == Name)
-		};
-
-		let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
-
-		let Excluded:Vec<&str> =
-			crate::Validate::Incremental::Verification_Namespaces
-				.iter()
-				.copied()
-				.filter(|Each| {
-					!crate::Validate::Incremental::Gate_Owned_Namespaces
-						.contains(Each)
-				})
-				.collect();
-
-		let _ = crate::Validate::Incremental::Prune_With_Dead_Except(
-			Root,
-			"",
-			None,
-			crate::Validate::Incremental::Maximum_Entries,
-			Some(Extra_Ref),
-			&Excluded,
-		);
+	if Cached {
+		Prune_Owned(Root);
 	}
 
 	Outcomes
+}
+
+/// Targeted prune of the Gate-owned verification namespaces (`maintain-gate`
+/// and `maintain-typescript-validity`): removed Gate checks, corrupt rows and
+/// the bounded per-namespace cap, in one `Prune_With_Dead_Except` pass that
+/// excludes every other verification namespace. `Prune_Owned` clears the
+/// process-local last-prune snapshot before its empty-root/bypass no-op guard,
+/// so a direct caller (including `Gate::Fn`'s full-slot cache hit) can never
+/// expose a previous cycle's snapshot when the prune does nothing and a real
+/// prune repopulates it immediately. `Run_Selected_Names` also clears on every
+/// call and calls this on a cached miss, so a Gate-owned namespace is pruned
+/// once per cached cycle while miss/hit never double-prune and uncached runs
+/// or no-ops leave no stale snapshot.
+pub fn Prune_Owned(Root:&std::path::Path) {
+	crate::Validate::Incremental::Clear_Last_Prune();
+
+	if Root.as_os_str().is_empty()
+		|| crate::Validate::Incremental::Bypass_Active()
+	{
+		return;
+	}
+
+	let Known:Vec<String> = crate::Gate::Checks::All()
+		.iter()
+		.map(|Each| Each.Name.to_string())
+		.chain(
+			crate::Registry::Derivation_Gates()
+				.iter()
+				.map(|Each| Each.Name.to_string()),
+		)
+		.collect();
+
+	let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
+		if Entry.Namespace != crate::Validate::Incremental::Namespace_Gate {
+			return false;
+		}
+
+		let Name = Entry.Name.as_str();
+
+		if let Some((Check, _)) = Name.split_once('/') {
+			return !Known.iter().any(|Each| Each == Check);
+		}
+
+		!Known.iter().any(|Each| Each == Name)
+	};
+
+	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+
+	let Excluded:Vec<&str> =
+		crate::Validate::Incremental::Verification_Namespaces
+			.iter()
+			.copied()
+			.filter(|Each| {
+				!crate::Validate::Incremental::Gate_Owned_Namespaces
+					.contains(Each)
+			})
+			.collect();
+
+	let _ = crate::Validate::Incremental::Prune_With_Dead_Except(
+		Root,
+		"",
+		None,
+		crate::Validate::Incremental::Maximum_Entries,
+		Some(Extra_Ref),
+		&Excluded,
+	);
 }
 
 /// Source inputs that identify the Gate runner itself so a harness change

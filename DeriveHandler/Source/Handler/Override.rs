@@ -1,4 +1,4 @@
-//! # Derive::Handler::Override: explicit ARRT module-to-wire pins
+//! # DeriveHandler::Handler::Override: explicit ARRT module-to-wire pins
 //!
 //! ## Contract
 //!

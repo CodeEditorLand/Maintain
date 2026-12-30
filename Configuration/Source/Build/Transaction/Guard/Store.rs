@@ -13,8 +13,9 @@ use std::{
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
+use ::BuildError::Enum;
+
 use crate::Build::{
-	Contract::Error::Enum,
 	Transaction::Guard::BackupSuffix::Const as BackupSuffix,
 };
 use super::Struct;

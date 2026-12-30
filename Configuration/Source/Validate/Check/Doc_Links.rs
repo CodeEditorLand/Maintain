@@ -93,7 +93,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	// reference totals and broken-link rows keep the sequential order.
 	let Scans:Vec<Option<(usize, Vec<String>)>> =
 		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(Relative, File)| {
-			let Scan = match std::fs::read_to_string(File) {
+			let Scan = match Hosted::Scan::File::Text(File) {
 				Ok(Text) => Some(Scan_Document(&Root, Relative, &Text)),
 
 				Err(_) => None,
@@ -104,7 +104,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		.unwrap_or_else(|_| {
 			Candidates
 				.iter()
-				.map(|(Relative, File)| match std::fs::read_to_string(File) {
+				.map(|(Relative, File)| match Hosted::Scan::File::Text(File) {
 					Ok(Text) => Some(Scan_Document(&Root, Relative, &Text)),
 
 					Err(_) => None,
@@ -192,14 +192,14 @@ fn Scan_Document(
 			References += 1;
 
 			let Candidate = if let Some(Rest) = Clean.strip_prefix('/') {
-				Normalize(Rest)
+				Hosted::Path::Normalize::Fn(Rest)
 			} else {
 				let Directory = Relative
 					.rsplit_once('/')
 					.map(|(Each, _)| Each)
 					.unwrap_or("");
 
-				Normalize(&format!("{Directory}/{Clean}"))
+				Hosted::Path::Normalize::Fn(&format!("{Directory}/{Clean}"))
 			};
 
 			if !Exists(Root, &Candidate) && !Is_Declared(&Candidate) {
@@ -288,25 +288,25 @@ fn Candidates(Token:&str, Document:&str, Root:&std::path::Path) -> Vec<String> {
 		|| Token.starts_with("Documentation/")
 		|| Token.starts_with(".config/")
 	{
-		return vec![Normalize(&Token)];
+		return vec![Hosted::Path::Normalize::Fn(&Token)];
 	}
 
 	let mut Out:Vec<String> = Vec::new();
 
 	if let Some(Owner) = Element_Owner(Document) {
-		Out.push(Normalize(&format!("Element/{Owner}/{Token}")));
+		Out.push(Hosted::Path::Normalize::Fn(&format!("Element/{Owner}/{Token}")));
 	}
 
-	Out.push(Normalize(&format!("Element/{Token}")));
+	Out.push(Hosted::Path::Normalize::Fn(&format!("Element/{Token}")));
 
 	for Name in Element_Names(Root) {
-		Out.push(Normalize(&format!("Element/{Name}/{Token}")));
+		Out.push(Hosted::Path::Normalize::Fn(&format!("Element/{Name}/{Token}")));
 	}
 
 	let Directory =
 		Document.rsplit_once('/').map(|(Each, _)| Each).unwrap_or("");
 
-	Out.push(Normalize(&format!("{Directory}/{Token}")));
+	Out.push(Hosted::Path::Normalize::Fn(&format!("{Directory}/{Token}")));
 
 	Out.sort();
 
@@ -400,25 +400,6 @@ fn Is_Declared(Candidate:&str) -> bool {
 	false
 }
 
-/// Normalize `.` and `..` path segments and drop empty segments.
-fn Normalize(Path:&str) -> String {
-	let mut Stack:Vec<&str> = Vec::new();
-
-	for Segment in Path.split('/') {
-		match Segment {
-			"" | "." => {},
-
-			".." => {
-				Stack.pop();
-			},
-
-			Other => Stack.push(Other),
-		}
-	}
-
-	Stack.join("/")
-}
-
 /// Inline code spans on one Markdown line.
 fn Backticked_Tokens(Line:&str) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
@@ -492,7 +473,6 @@ mod Tests {
 		Clean_Token,
 		Is_Generated_Reference,
 		Link_Targets,
-		Normalize,
 	};
 
 	#[test]
@@ -548,7 +528,7 @@ mod Tests {
 	#[test]
 	fn NormalizeResolvesParentSegments() {
 		assert_eq!(
-			Normalize(
+			Hosted::Path::Normalize::Fn(
 				"Element/Mountain/Configuration/../Configuration/Generated/Surface"
 			),
 			"Element/Mountain/Configuration/Generated/Surface"

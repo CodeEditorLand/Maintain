@@ -43,7 +43,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 				match !crate::Build::Driver::Export::Store::Absent::Fn(Store) {
 					true => {
 						let One = super::Retry::Fn(|| {
-							crate::Knowledge::Ask::One::One(
+							::KnowledgeCore::Ask::One::One(
 								Store, "Rest", "Tree",
 							)
 							.map_err(|Cause| Cause.to_string())

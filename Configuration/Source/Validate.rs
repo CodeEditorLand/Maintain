@@ -11,8 +11,11 @@
 //!   `Runtime::Pool::Ordered::Fn::Fn` (bounded by the memory-aware Maintain
 //!   topology) over one shared `Incremental::Session`; the settled outcomes are
 //!   folded in registry order, so the aggregated report is identical to a
-//!   sequential pass. `--Update_Baseline` runs stay sequential because their
-//!   ratchet writers own shared baseline files.
+//!   sequential pass. Pool workers inherit an active full/release bypass scope
+//!   through `Incremental::Bypass_Scope::Inherit` (and the proactor receives
+//!   `No_Cache`), so nested verification caches never reuse or record during
+//!   full runs. `--Update_Baseline` runs stay sequential because their ratchet
+//!   writers own shared baseline files.
 //! - `Incremental`: the shared verification-outcome cache over the existing
 //!   `Hosted::Stage::Cache`; `Run` and `Proactor::Run_Registry` both call
 //!   `Incremental::Run_Validator`, which replays an exact cached passing report
@@ -207,7 +210,13 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			.map(|Checker| Evaluate(&Session, Checker, Options))
 			.collect()
 	} else {
+		let Bypass = Incremental::Bypass_Active();
+
 		::Runtime::Pool::Ordered::Fn::Fn(&Selected, |Checker| {
+			// Inherit an outer full/release bypass on this pool worker; the
+			// thread-local scope is not propagated by the pool itself.
+			let _Bypass = Incremental::Bypass_Scope::Inherit(Bypass);
+
 			Ok::<Settled, ::Generator::Runtime::Error::Enum>(Evaluate(
 				&Session, Checker, Options,
 			))
@@ -313,7 +322,18 @@ pub fn Run_Gated(Options:&Options::Struct) -> Report::Report {
 	#[cfg(feature = "Reactor")]
 	{
 		if Proactor::Requested() {
-			return Proactor::Run(Options);
+			// Carry an outer full/release bypass into proactor workers through
+			// Options.No_Cache so Run_Validator enters its own bypass scope.
+			let Propagated = (Incremental::Bypass_Active() && !Options.No_Cache)
+				.then(|| Options::Struct {
+					No_Cache:true,
+
+					..(*Options).clone()
+				});
+
+			let Effective = Propagated.as_ref().unwrap_or(Options);
+
+			return Proactor::Run(Effective);
 		}
 	}
 
@@ -324,3 +344,5 @@ pub fn Run_Gated(Options:&Options::Struct) -> Report::Report {
 pub fn Known_Names() -> Vec<&'static str> {
 	Registry::All().into_iter().map(|Each| Each.Name).collect()
 }
+
+use ::ValidateModel::{Options, Report};

@@ -5,7 +5,7 @@
 //! - `From_Plan(&Plan::Context, Indent, Route) -> Type<()>`: render the profile
 //!   resolution in the default `Table` format.
 //! - `With_Format_From_Plan(&Plan::Context, Indent, Route, Format) ->
-//!   Type<()>`: honour every `Configuration::Output::Format::Enum`: `Table`
+//!   Type<()>`: honour every `ConfigurationCore::Output::Format::Enum`: `Table`
 //!   keeps the human report, `JSON` prints one JSON object, and `Environment`
 //!   prints sorted `KEY='VALUE'` shell assignments.
 //! - `Model::From_Plan` owns the format-neutral data; this module only renders
@@ -104,14 +104,14 @@ pub fn With_Format_From_Plan(
 
 	Route:bool,
 
-	Format:&crate::Configuration::Output::Format::Enum,
+	Format:&::ConfigurationCore::Output::Format::Enum,
 ) -> Type<()> {
 	match Format {
-		crate::Configuration::Output::Format::Enum::Table => {
+		::ConfigurationCore::Output::Format::Enum::Table => {
 			From_Plan(Context, Indent, Route)
 		},
 
-		crate::Configuration::Output::Format::Enum::JSON => {
+		::ConfigurationCore::Output::Format::Enum::JSON => {
 			let Data = Model::From_Plan(Context, Route);
 
 			let Text = JSON::Fn(&Data).map_err(Enum::Manifest)?;
@@ -121,7 +121,7 @@ pub fn With_Format_From_Plan(
 			Ok(())
 		},
 
-		crate::Configuration::Output::Format::Enum::Environment => {
+		::ConfigurationCore::Output::Format::Enum::Environment => {
 			print!("{}", Environment::Fn(&Model::From_Plan(Context, Route)));
 
 			Ok(())

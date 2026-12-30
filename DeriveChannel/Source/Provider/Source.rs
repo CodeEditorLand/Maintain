@@ -1,4 +1,4 @@
-//! # Derive::Provider::Source: the single source of truth for the Wind ↔ Mountain IPC channel registry.
+//! # DeriveChannel::Provider::Source: the single source of truth for the Wind ↔ Mountain IPC channel registry.
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Provider`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Provider`; the parent module owns the shared
 //!   contract.
 
 /// The single source of truth for the Wind ↔ Mountain IPC channel registry.

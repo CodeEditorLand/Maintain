@@ -19,7 +19,8 @@
 //!   `FeatureCore` route gates, tier-derived features and the Air sidecar
 //!   projection through the registry `Requires` closure):
 //!   `Element/Mountain/Configuration/Generated/Tauri/SecurityProfiles.rs`
-//!   (typed profile-indexed table with deduplicated surfaces) and
+//!   (typed profile-indexed table with deduplicated surfaces; profile rows
+//!   derive both identifiers from the profile name through one macro table) and
 //!   `Element/Mountain/permissions/profiles/<profile>.toml` (profile-exact app
 //!   permission aggregates). The profile-exact capability document stays in
 //!   memory on `ProfileProjection.CapabilityJSON` for the opt-in build override
@@ -51,6 +52,8 @@
 //!
 //! Because: the capability ACL must be derived from the same handler
 //! registrations the binary compiles, not hand-maintained in parallel.
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// The `Maintain Tools TauriSurface` operations.
 pub mod Verb {
@@ -101,13 +104,13 @@ pub const PLUGIN_PERMISSIONS:&str =
 	"Dependency/Tauri/Dependency/PluginsWorkspace/plugins";
 
 /// The tracked base Tauri config.
-pub const TAURI_CONFIG_BASE:&str = crate::Tools::TauriConfig::BASE;
+pub const TAURI_CONFIG_BASE:&str = ::ToolsCore::TauriConfig::BASE;
 
 /// The release profile config, when present.
-pub const TAURI_CONFIG_PROD:&str = crate::Tools::TauriConfig::PROD;
+pub const TAURI_CONFIG_PROD:&str = ::ToolsCore::TauriConfig::PROD;
 
 /// The Microsoft Store profile config, when present.
-pub const TAURI_CONFIG_STORE:&str = crate::Tools::TauriConfig::STORE;
+pub const TAURI_CONFIG_STORE:&str = ::ToolsCore::TauriConfig::STORE;
 
 /// The generated typed Rust table.
 pub const GENERATED_SECURITY:&str =
@@ -695,7 +698,7 @@ fn Generate(Root:&std::path::Path, Check:bool) -> Result<i32, String> {
 	for (RelativePath, Text) in &Rendered.Files {
 		let AbsolutePath = Root.join(RelativePath);
 
-		if std::fs::read_to_string(&AbsolutePath).ok().as_deref()
+		if Hosted::Scan::File::Text(&AbsolutePath).ok().as_deref()
 			== Some(Text.as_str())
 		{
 			println!("unchanged {RelativePath}");
@@ -805,7 +808,7 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 		.into_iter()
 		.collect::<Vec<_>>();
 
-	let BaseConfig = crate::Tools::TauriConfig::ReadBase(Root)?;
+	let BaseConfig = ::ToolsCore::TauriConfig::ReadBase(Root)?;
 
 	let Csp = BaseConfig
 		.pointer("/app/security/csp")
@@ -845,7 +848,7 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 	// Additive per-profile projection: the aggregate `default` artifacts above
 	// keep their historical bytes; every resolved profile gets its own
 	// least-privilege capability, permission aggregate and typed table row.
-	let Configs = crate::Tools::TauriConfig::Configs::Read(Root);
+	let Configs = ::ToolsCore::TauriConfig::Configs::Read(Root);
 
 	let ReleaseCsp =
 		Configs.ProdCsp().filter(|Each| !Each.is_null()).map(CspPairs);
@@ -935,7 +938,6 @@ fn ReadJSON(Path:&std::path::Path) -> Result<serde_json::Value, String> {
 
 /// Render one capability as tab-indented JSON with a trailing newline.
 fn RenderCapabilityJSON(Capability:&Capability) -> Result<String, String> {
-	use bbtree::unsync::{BBTreeMap, BBTreeSet};
 	use serde::Serialize;
 
 	let mut Buffer:Vec<u8> = Vec::new();
@@ -991,14 +993,6 @@ fn CspPairs(Csp:&serde_json::Value) -> Vec<(String, String)> {
 	}
 
 	Pairs
-}
-
-/// Escape one string as a Rust string literal body.
-fn RustString(Value:&str) -> String {
-	format!(
-		"\"{}\"",
-		Value.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n")
-	)
 }
 
 /// Render the generated app-permission TOML from the registered commands.
@@ -1552,7 +1546,7 @@ pub fn DeriveRequiredPermissions(
 		};
 
 		for File in Files {
-			let Relative = RelativePosix(Root, &File);
+			let Relative = Hosted::Path::Relative_Or::Fn(Root, &File);
 
 			let Scanned = Hosted::Scan::File::Parsed::<
 				Result<Vec<(String, String)>, String>,
@@ -1679,7 +1673,7 @@ pub fn RenderTauriSecurityRust(
 		"#[allow(dead_code)]".to_string(),
 		format!(
 			"pub const CAPABILITY_IDENTIFIER: &str = {};",
-			RustString(&Capability.Identifier)
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Capability.Identifier))
 		),
 		"".to_string(),
 		"/// Webview plugin permissions granted by the generated capability."
@@ -1689,7 +1683,7 @@ pub fn RenderTauriSecurityRust(
 	];
 
 	for Permission in &Capability.Permissions {
-		Lines.push(format!("\t{},", RustString(Permission)));
+		Lines.push(format!("\t{},", format!("\"{}\"", Hosted::Escape::Rust::Fn(Permission))));
 	}
 
 	Lines.push("];".to_string());
@@ -1706,7 +1700,7 @@ pub fn RenderTauriSecurityRust(
 	Lines.push("pub const ALLOWED_COMMANDS: &[&str] = &[".to_string());
 
 	for Name in AllowedCommands {
-		Lines.push(format!("\t{},", RustString(Name)));
+		Lines.push(format!("\t{},", format!("\"{}\"", Hosted::Escape::Rust::Fn(Name))));
 	}
 
 	Lines.push("];".to_string());
@@ -1725,8 +1719,8 @@ pub fn RenderTauriSecurityRust(
 	for (Directive, Value) in Csp {
 		Lines.push(format!(
 			"\t({}, {}),",
-			RustString(Directive),
-			RustString(Value)
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(Directive)),
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(Value))
 		));
 	}
 
@@ -2041,7 +2035,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 	Result.ProfileSurfaces = DedupeProfileSurfaces(&Rendered.Profiles).0.len();
 
 	// --- App permission file freshness + ACL completeness ---
-	let PermissionsText = match std::fs::read_to_string(Root.join(PERMISSIONS))
+	let PermissionsText = match Hosted::Scan::File::Text(&Root.join(PERMISSIONS))
 	{
 		Ok(Text) => Some(Text),
 
@@ -2133,7 +2127,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			continue;
 		}
 
-		let ActualText = match std::fs::read_to_string(&AbsolutePath) {
+		let ActualText = match Hosted::Scan::File::Text(&AbsolutePath) {
 			Ok(Text) => Text,
 
 			Err(Cause) => {
@@ -2653,7 +2647,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 	}
 
 	// --- CSP across the Tauri config profiles ---
-	let Configs = crate::Tools::TauriConfig::Configs::Read(Root);
+	let Configs = ::ToolsCore::TauriConfig::Configs::Read(Root);
 
 	Result.Errors.extend(Configs.Errors.iter().cloned());
 
@@ -2825,7 +2819,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		.clone()
 		.unwrap_or_else(|| DEFAULT_MIME_TABLE.to_string());
 
-	match std::fs::read_to_string(Root.join(&MIMERelative)) {
+	match Hosted::Scan::File::Text(&Root.join(&MIMERelative)) {
 		Ok(Source) => {
 			match ParseMIMERows(&Source) {
 				Ok(Rows) => {
@@ -2871,11 +2865,6 @@ fn JsDisplay(Value:&serde_json::Value) -> String {
 
 		Other => Other.to_string(),
 	}
-}
-
-/// Render a repo-relative posix path for diagnostics.
-pub fn RelativePosix(Root:&std::path::Path, Path:&std::path::Path) -> String {
-	Path.strip_prefix(Root).unwrap_or(Path).to_string_lossy().replace('\\', "/")
 }
 
 /// Parse the `generate_handler![...]` block into handler entries.
@@ -3078,7 +3067,7 @@ pub fn IndexTauriCommands(
 	.expect("command regex is valid");
 
 	for File in Files {
-		let Relative = RelativePosix(Root, &File);
+		let Relative = Hosted::Path::Relative_Or::Fn(Root, &File);
 
 		let Parsed = Hosted::Scan::File::Parsed::<Vec<(String, String)>>(
 			"tauri-command-definitions",
@@ -3198,7 +3187,7 @@ pub fn ResolveRegisteredCommands(
 	let mut Registered = Vec::new();
 
 	for SourceRelative in CommandSources {
-		let Source = std::fs::read_to_string(Root.join(SourceRelative))
+		let Source = Hosted::Scan::File::Text(&Root.join(SourceRelative))
 			.map_err(|Cause| format!("{SourceRelative}: {Cause}"))?;
 
 		for Entry in ParseGenerateHandler(&Source)? {
@@ -3283,7 +3272,7 @@ pub fn CommandsForFeatures(
 /// the five route gates, so `#[cfg(feature = "Route*")]` handlers such as
 /// `MountainChannelFrame` are included exactly when Cargo compiles them).
 /// This module never re-joins `Template::Profiles::Resolve` with
-/// `Codegen::Output::Tier::CargoFeatures` and keeps no second profile table.
+/// `CodegenTier::Output::Tier::CargoFeatures` and keeps no second profile table.
 ///
 /// # Errors
 ///
@@ -3462,6 +3451,84 @@ pub fn DedupeProfileSurfaces(
 pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 	let (Surfaces, Indices) = DedupeProfileSurfaces(Profiles);
 
+	let mut Permission_Sets:Vec<&Vec<String>> = Vec::new();
+
+	let mut Permission_Indices:Vec<usize> = Vec::new();
+
+	let mut Csp_Sets:Vec<&Vec<(String, String)>> = Vec::new();
+
+	let mut Csp_Indices:Vec<usize> = Vec::new();
+
+	let mut Command_Strings:Vec<&str> = Vec::new();
+
+	let mut Command_Columns:Vec<Vec<u16>> = Vec::new();
+
+	let mut Command_Indices:Vec<usize> = Vec::new();
+
+	for Surface in &Surfaces {
+		let Permission_Index = match Permission_Sets
+			.iter()
+			.position(|Each| *Each == &Surface.Permissions)
+		{
+			Some(Index) => Index,
+
+			None => {
+				Permission_Sets.push(&Surface.Permissions);
+
+				Permission_Sets.len() - 1
+			},
+		};
+
+		Permission_Indices.push(Permission_Index);
+
+		let Csp_Index = match Csp_Sets.iter().position(|Each| *Each == &Surface.Csp)
+		{
+			Some(Index) => Index,
+
+			None => {
+				Csp_Sets.push(&Surface.Csp);
+
+				Csp_Sets.len() - 1
+			},
+		};
+
+		Csp_Indices.push(Csp_Index);
+
+		let mut Column:Vec<u16> = Vec::with_capacity(Surface.AllowedCommands.len());
+
+		for Command in &Surface.AllowedCommands {
+			let Command_Index = match Command_Strings
+				.iter()
+				.position(|Each| *Each == Command.as_str())
+			{
+				Some(Index) => Index,
+
+				None => {
+					Command_Strings.push(Command.as_str());
+
+					Command_Strings.len() - 1
+				},
+			};
+
+			Column.push(u16::try_from(Command_Index).unwrap_or_else(|_| {
+				panic!("profile surface allowed commands exceed u16::MAX entries")
+			}));
+		}
+
+		let Command_Index = match Command_Columns.iter().position(|Each| *Each == Column)
+		{
+			Some(Index) => Index,
+
+			None => {
+				Command_Columns.push(Column);
+
+				Command_Columns.len() - 1
+			},
+		};
+
+		Command_Indices.push(Command_Index);
+	}
+
 	let mut Lines:Vec<String> = vec![
 		"// Generated by Maintain Tools TauriSurface; do not edit.".to_string(),
 
@@ -3532,42 +3599,114 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 		format!("pub const SURFACE_COUNT: usize = {};", Surfaces.len()),
 
 		"".to_string(),
-
-		"/// Deduplicated profile surfaces, in first-profile order.".to_string(),
-
-		"pub const SURFACES: &[SecuritySurface] = &[".to_string(),
 	];
 
-	for Surface in &Surfaces {
-		Lines.push("\tSecuritySurface {".to_string());
+	for (Index, Permissions) in Permission_Sets.iter().enumerate() {
+		Lines.push(format!("/// Shared permissions for profile surface group {Index}."));
 
-		Lines.push("\t\tPermissions: &[".to_string());
+		Lines.push(format!("const SURFACE_PERMISSIONS_{Index}: &[&str] = &["));
 
-		for Permission in &Surface.Permissions {
-			Lines.push(format!("\t\t\t{},", RustString(Permission)));
+		for Permission in Permissions.iter() {
+			Lines.push(format!("\t{},", format!("\"{}\"", Hosted::Escape::Rust::Fn(Permission))));
 		}
 
-		Lines.push("\t\t],".to_string());
+		Lines.push("];".to_string());
 
-		Lines.push("\t\tAllowedCommands: &[".to_string());
+		Lines.push("".to_string());
+	}
 
-		for Command in &Surface.AllowedCommands {
-			Lines.push(format!("\t\t\t{},", RustString(Command)));
-		}
+	for (Index, Csp) in Csp_Sets.iter().enumerate() {
+		Lines.push(format!("/// Shared CSP directives for profile surface group {Index}."));
 
-		Lines.push("\t\t],".to_string());
+		Lines.push(format!("const SURFACE_CSP_{Index}: &[(&str, &str)] = &["));
 
-		Lines.push("\t\tCsp: &[".to_string());
-
-		for (Directive, Value) in &Surface.Csp {
+		for (Directive, Value) in Csp.iter() {
 			Lines.push(format!(
-				"\t\t\t({}, {}),",
-				RustString(Directive),
-				RustString(Value)
+				"\t({}, {}),",
+				format!("\"{}\"", Hosted::Escape::Rust::Fn(Directive)),
+				format!("\"{}\"", Hosted::Escape::Rust::Fn(Value))
 			));
 		}
 
-		Lines.push("\t\t],".to_string());
+		Lines.push("];".to_string());
+
+		Lines.push("".to_string());
+	}
+
+	Lines.push("/// Shared allowed-command strings for the profile surfaces.".to_string());
+
+	Lines.push("const SURFACE_COMMAND_STRINGS: &[&str] = &[".to_string());
+
+	for Command in &Command_Strings {
+		Lines.push(format!("\t{},", format!("\"{}\"", Hosted::Escape::Rust::Fn(*Command))));
+	}
+
+	Lines.push("];".to_string());
+
+	Lines.push("".to_string());
+
+	for (Index, Column) in Command_Columns.iter().enumerate() {
+		Lines.push(format!("/// Allowed-command indices for profile surface group {Index}."));
+
+		Lines.push(format!("const SURFACE_COMMAND_COLUMNS_{Index}: &[u16] = &["));
+
+		for Chunk in Column.chunks(16) {
+			let Row:Vec<String> = Chunk.iter().map(u16::to_string).collect();
+
+			Lines.push(format!("\t{},", Row.join(", ")));
+		}
+
+		Lines.push("];".to_string());
+
+		Lines.push("".to_string());
+
+		let Count = Column.len();
+
+		Lines.push(format!("const fn Build_Surface_Commands_{Index}() -> [&'static str; {Count}] {{"));
+
+		Lines.push(format!("\tlet mut Rows = [\"\"; {Count}];"));
+
+		Lines.push("".to_string());
+
+		Lines.push("\tlet mut Index = 0usize;".to_string());
+
+		Lines.push("".to_string());
+
+		Lines.push(format!("\twhile Index < {Count} {{"));
+
+		Lines.push(format!("\t\tRows[Index] = SURFACE_COMMAND_STRINGS[SURFACE_COMMAND_COLUMNS_{Index}[Index] as usize];"));
+
+		Lines.push("".to_string());
+
+		Lines.push("\t\tIndex += 1;".to_string());
+
+		Lines.push("\t}".to_string());
+
+		Lines.push("".to_string());
+
+		Lines.push("\tRows".to_string());
+
+		Lines.push("}".to_string());
+
+		Lines.push("".to_string());
+
+		Lines.push(format!("const SURFACE_COMMANDS_{Index}: [&'static str; {Count}] = Build_Surface_Commands_{Index}();"));
+
+		Lines.push("".to_string());
+	}
+
+	Lines.push("/// Deduplicated profile surfaces, in first-profile order.".to_string());
+
+	Lines.push("pub const SURFACES: &[SecuritySurface] = &[".to_string());
+
+	for (Index, _Surface) in Surfaces.iter().enumerate() {
+		Lines.push("\tSecuritySurface {".to_string());
+
+		Lines.push(format!("\t\tPermissions: SURFACE_PERMISSIONS_{},", Permission_Indices[Index]));
+
+		Lines.push(format!("\t\tAllowedCommands: &SURFACE_COMMANDS_{},", Command_Indices[Index]));
+
+		Lines.push(format!("\t\tCsp: SURFACE_CSP_{},", Csp_Indices[Index]));
 
 		Lines.push("\t},".to_string());
 	}
@@ -3577,30 +3716,60 @@ pub fn RenderSecurityProfilesRust(Profiles:&[ProfileProjection]) -> String {
 	Lines.push("".to_string());
 
 	Lines.push(
+		"/// Expand one `ProfileSecurity` row per profile, deriving both identifiers from the profile name.".to_string(),
+	);
+
+	Lines.push("macro_rules! ProfileSecurityTable {".to_string());
+
+	Lines.push(
+		"\t($($Profile:literal => $Surface:literal),* $(,)?) => {".to_string(),
+	);
+
+	Lines.push("\t\t&[".to_string());
+
+	Lines.push("\t\t\t$(".to_string());
+
+	Lines.push("\t\t\t\tProfileSecurity {".to_string());
+
+	Lines.push("\t\t\t\t\tProfile: $Profile,".to_string());
+
+	Lines.push(format!(
+		"\t\t\t\t\tCapabilityIdentifier: concat!(\"{}\", $Profile),",
+		PROFILE_CAPABILITY_PREFIX
+	));
+
+	Lines.push(format!(
+		"\t\t\t\t\tPermissionIdentifier: concat!(\"{}\", $Profile),",
+		PROFILE_PERMISSION_PREFIX
+	));
+
+	Lines.push("\t\t\t\t\tSurface: $Surface,".to_string());
+
+	Lines.push("\t\t\t\t},".to_string());
+
+	Lines.push("\t\t\t)*".to_string());
+
+	Lines.push("\t\t]".to_string());
+
+	Lines.push("\t};".to_string());
+
+	Lines.push("}".to_string());
+
+	Lines.push("".to_string());
+
+	Lines.push(
 		"/// Every resolved Land profile, sorted by profile name.".to_string(),
 	);
 
-	Lines.push("pub const PROFILES: &[ProfileSecurity] = &[".to_string());
+	Lines.push(
+		"pub const PROFILES: &[ProfileSecurity] = ProfileSecurityTable![".to_string(),
+	);
 
 	for (Projection, Index) in Profiles.iter().zip(Indices.iter()) {
-		Lines.push("\tProfileSecurity {".to_string());
-
-		Lines
-			.push(format!("\t\tProfile: {},", RustString(&Projection.Profile)));
-
 		Lines.push(format!(
-			"\t\tCapabilityIdentifier: {},",
-			RustString(&Projection.CapabilityIdentifier)
+			"\t{} => {Index},",
+			format!("\"{}\"", Hosted::Escape::Rust::Fn(&Projection.Profile))
 		));
-
-		Lines.push(format!(
-			"\t\tPermissionIdentifier: {},",
-			RustString(&Projection.PermissionIdentifier)
-		));
-
-		Lines.push(format!("\t\tSurface: {Index},"));
-
-		Lines.push("\t},".to_string());
 	}
 
 	Lines.push("];".to_string());
@@ -3845,7 +4014,7 @@ pub fn ManifestFrom(
 
 	Rendered:&Artifacts,
 ) -> Result<SurfaceManifest, String> {
-	let BaseConfig = crate::Tools::TauriConfig::ReadBase(Root)?;
+	let BaseConfig = ::ToolsCore::TauriConfig::ReadBase(Root)?;
 
 	let CspDirectives = BaseConfig
 		.pointer("/app/security/csp")
@@ -3859,7 +4028,7 @@ pub fn ManifestFrom(
 		.clone()
 		.unwrap_or_else(|| DEFAULT_MIME_TABLE.to_string());
 
-	let MIMERows = std::fs::read_to_string(Root.join(&MIMERelative))
+	let MIMERows = Hosted::Scan::File::Text(&Root.join(&MIMERelative))
 		.ok()
 		.and_then(|Source| ParseMIMERows(&Source).ok())
 		.map(|Rows| Rows.len())
@@ -4037,11 +4206,7 @@ pub fn Fingerprint_Files(Root:&std::path::Path) -> Result<Vec<String>, String> {
 
 	let mut Files:Vec<String> = Walked
 		.into_iter()
-		.filter_map(|At| {
-			At.strip_prefix(Root)
-				.ok()
-				.map(|Relative| Relative.to_string_lossy().replace('\\', "/"))
-		})
+		.filter_map(|At| Hosted::Path::Relative::Fn(Root, &At))
 		.collect();
 
 	Files.sort();

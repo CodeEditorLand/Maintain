@@ -1,4 +1,4 @@
-//! # Derive::DTO::Derive::Surface::Root_Of: The repository root of one source path.
+//! # DeriveDTO::DTO::Derive::Surface::Root_Of: The repository root of one source path.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Derive::Surface`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Derive::Surface`; the parent module owns the shared
 //!   contract.
 
 /// The repository root of one source path.

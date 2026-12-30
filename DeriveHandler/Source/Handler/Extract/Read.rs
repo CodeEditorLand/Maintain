@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Read: the handler reader and its helpers
+//! # DeriveHandler::Handler::Extract::Read: the handler reader and its helpers
 //!
 //! ## Contract
 //!

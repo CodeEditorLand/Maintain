@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Relay: Read every relay pair in a TypeScript module.
+//! # DeriveChannel::Channel::Extract::Relay: Read every relay pair in a TypeScript module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Read every relay pair in a TypeScript module.

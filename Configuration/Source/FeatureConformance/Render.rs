@@ -16,8 +16,10 @@
 //!   conformance matrix is a typed in-memory view over the canonical
 //!   FeatureCore graph; no JSON matrix is emitted.
 //! - `Baseline_Projection(&Baseline)`: deterministic generated Rust source for
-//!   the accepted behavior-loss baseline, written only by `Baseline::Write`
-//!   (`--AcceptBaseline`) and compiled into `Baseline::Projection`.
+//!   the accepted behavior-loss baseline, packed as one shared `STRINGS` pool
+//!   plus numeric row columns decoded by `const fn Build_Cells`; written only
+//!   by `Baseline::Write` (`--AcceptBaseline`) and compiled into
+//!   `Baseline::Projection`.
 //!
 //! ## Limits
 //!
@@ -42,32 +44,6 @@ fn Mark(Cell:&CellRow) -> &'static str {
 	} else {
 		"~"
 	}
-}
-
-fn Quote(Text:&str) -> String {
-	let mut Out = String::with_capacity(Text.len() + 2);
-
-	Out.push('"');
-
-	for Character in Text.chars() {
-		match Character {
-			'\\' => Out.push_str("\\\\"),
-
-			'"' => Out.push_str("\\\""),
-
-			'\n' => Out.push_str("\\n"),
-
-			'\r' => Out.push_str("\\r"),
-
-			'\t' => Out.push_str("\\t"),
-
-			Other => Out.push(Other),
-		}
-	}
-
-	Out.push('"');
-
-	Out
 }
 
 /// Render the typed behavior-loss baseline as the generated Rust projection.
@@ -99,50 +75,197 @@ pub fn Baseline_Projection(Baseline:&BaselineModel) -> String {
 	let _ = writeln!(
 		Out,
 		"pub const Schema: &str = {};\n",
-		Quote(&Baseline.Schema)
+		format!("\"{}\"", Hosted::Escape::Rust::Fn(&Baseline.Schema))
 	);
 
 	let _ = writeln!(
 		Out,
 		"pub const Domain: &str = {};\n",
-		Quote(&Baseline.Domain)
+		format!("\"{}\"", Hosted::Escape::Rust::Fn(&Baseline.Domain))
 	);
 
 	let _ = writeln!(
 		Out,
 		"pub const Version: &str = {};\n",
-		Quote(&Baseline.Version)
+		format!("\"{}\"", Hosted::Escape::Rust::Fn(&Baseline.Version))
 	);
 
 	let _ = writeln!(
 		Out,
 		"pub const Digest: &str = {};\n",
-		Quote(&Baseline.Digest)
+		format!("\"{}\"", Hosted::Escape::Rust::Fn(&Baseline.Digest))
 	);
 
-	Out.push_str(
-		"pub static Cells: &[(&str, &str, Plan, Flavor, &str, &str, &str)] = &[\n",
-	);
+	let mut Pool:Vec<&str> = Vec::new();
+
+	let mut Seen:BBTreeMap<&str, u16> = BBTreeMap::new();
+
+	let mut Kind:Vec<u16> = Vec::with_capacity(Baseline.Cells.len());
+
+	let mut ID:Vec<u16> = Vec::with_capacity(Baseline.Cells.len());
+
+	let mut Availability:Vec<u16> = Vec::with_capacity(Baseline.Cells.len());
+
+	let mut Strategy:Vec<u16> = Vec::with_capacity(Baseline.Cells.len());
+
+	let mut Selection:Vec<u16> = Vec::with_capacity(Baseline.Cells.len());
+
+	let mut Plan_Column:Vec<u8> = Vec::with_capacity(Baseline.Cells.len());
+
+	let mut Flavor_Column:Vec<u8> = Vec::with_capacity(Baseline.Cells.len());
 
 	for Each in &Baseline.Cells {
-		let _ = writeln!(
-			Out,
-			"\t({}, {}, Plan::{}, Flavor::{}, {}, {}, {}),",
-			Quote(&Each.Kind),
-			Quote(&Each.ID),
-			Each.Plan.Label(),
-			Each.Flavor.Label(),
-			Quote(&Each.Availability),
-			Quote(&Each.Strategy),
-			Quote(&Each.Selection)
+		Kind.push(Intern(&mut Pool, &mut Seen, &Each.Kind));
+
+		ID.push(Intern(&mut Pool, &mut Seen, &Each.ID));
+
+		Availability.push(Intern(&mut Pool, &mut Seen, &Each.Availability));
+
+		Strategy.push(Intern(&mut Pool, &mut Seen, &Each.Strategy));
+
+		Selection.push(Intern(&mut Pool, &mut Seen, &Each.Selection));
+
+		Plan_Column.push(
+			Plan::All()
+				.iter()
+				.position(|Value| *Value == Each.Plan)
+				.unwrap_or(0) as u8,
 		);
+
+		Flavor_Column.push(
+			Flavor::All()
+				.iter()
+				.position(|Value| *Value == Each.Flavor)
+				.unwrap_or(0) as u8,
+		);
+	}
+
+	Out.push_str("/// Shared baseline cell string pool.\nconst STRINGS: &[&str] = &[\n");
+
+	for Value in &Pool {
+		let _ = writeln!(Out, "\t\"{}\",", Hosted::Escape::Rust::Fn(Value));
 	}
 
 	Out.push_str("];\n\n");
 
+	for (Name, Values) in [
+		("KIND", &Kind),
+		("ID", &ID),
+		("AVAILABILITY", &Availability),
+		("STRATEGY", &Strategy),
+		("SELECTION", &Selection),
+	] {
+		let _ = writeln!(
+			Out,
+			"/// Packed column {Name} in row order.\nconst {Name}: &[u16] = &["
+		);
+
+		Push_Column(&mut Out, Values);
+
+		Out.push_str("];\n\n");
+	}
+
+	let _ = writeln!(
+		Out,
+		"/// Packed column PLAN in row order (0 Legacy, 1 Reactor).\nconst PLAN: &[u8] = &["
+	);
+
+	Push_Column(&mut Out, &Plan_Column);
+
+	Out.push_str("];\n\n");
+
+	let _ = writeln!(
+		Out,
+		"/// Packed column FLAVOR in row order (index into `Flavor::All()`).\nconst FLAVOR: &[u8] = &["
+	);
+
+	Push_Column(&mut Out, &Flavor_Column);
+
+	Out.push_str("];\n\n");
+
+	Out.push_str("const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
+
+	Out.push_str("const fn Plan_Of(Index: u8) -> Plan {\n\tmatch Index {\n");
+
+	let Plan_Values = Plan::All();
+
+	for (Index, Value) in Plan_Values.iter().enumerate() {
+		match Index + 1 == Plan_Values.len() {
+			true => {
+				let _ = writeln!(Out, "\t\t_ => Plan::{},", Value.Label());
+			},
+
+			false => {
+				let _ = writeln!(Out, "\t\t{Index} => Plan::{},", Value.Label());
+			},
+		}
+	}
+
+	Out.push_str("\t}\n}\n\n");
+
+	Out.push_str("const fn Flavor_Of(Index: u8) -> Flavor {\n\tmatch Index {\n");
+
+	let Flavor_Values = Flavor::All();
+
+	for (Index, Value) in Flavor_Values.iter().enumerate() {
+		match Index + 1 == Flavor_Values.len() {
+			true => {
+				let _ = writeln!(Out, "\t\t_ => Flavor::{},", Value.Label());
+			},
+
+			false => {
+				let _ = writeln!(Out, "\t\t{Index} => Flavor::{},", Value.Label());
+			},
+		}
+	}
+
+	Out.push_str("\t}\n}\n\n");
+
+	let Count = Baseline.Cells.len();
+
+	let Row_Type = "(&'static str, &'static str, Plan, Flavor, &'static str, &'static str, &'static str)";
+
+	let _ = writeln!(
+		Out,
+		"const fn Build_Cells() -> [{Row_Type}; {Count}] {{\n\tlet mut Cells: [{Row_Type}; {Count}] = [(\"\", \"\", Plan::Legacy, Flavor::Tauri, \"\", \"\", \"\"); {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tCells[Index] = (\n\t\t\tText(STRINGS, KIND, Index),\n\t\t\tText(STRINGS, ID, Index),\n\t\t\tPlan_Of(PLAN[Index]),\n\t\t\tFlavor_Of(FLAVOR[Index]),\n\t\t\tText(STRINGS, AVAILABILITY, Index),\n\t\t\tText(STRINGS, STRATEGY, Index),\n\t\t\tText(STRINGS, SELECTION, Index),\n\t\t);\n\n\t\tIndex += 1;\n\t}}\n\n\tCells\n}}\n\n"
+	);
+
+	Out.push_str("/// Every accepted baseline cell, sorted by (Kind, ID, Plan, Flavor).\npub static Cells: &[(&str, &str, Plan, Flavor, &str, &str, &str)] = &Build_Cells();\n\n");
+
 	Out.push_str("use crate::FeatureConformance::Model::{Flavor, Plan};\n");
 
 	Out
+}
+
+/// Intern one baseline string into the shared pool and return its `u16` index.
+fn Intern<'a>(
+	Pool:&mut Vec<&'a str>,
+
+	Seen:&mut BBTreeMap<&'a str, u16>,
+
+	Text:&'a str,
+) -> u16 {
+	if let Some(At) = Seen.get(Text) {
+		return *At;
+	}
+
+	let At = Pool.len() as u16;
+
+	Pool.push(Text);
+
+	Seen.insert(Text, At);
+
+	At
+}
+
+/// Append one packed column, sixteen values per line.
+fn Push_Column<T:std::fmt::Display>(Out:&mut String, Values:&[T]) {
+	for Chunk in Values.chunks(16) {
+		let Line:Vec<String> =
+			Chunk.iter().map(|Each| Each.to_string()).collect();
+
+		let _ = writeln!(Out, "\t{},", Line.join(", "));
+	}
 }
 
 /// Deterministic Markdown report of the conformance matrix.
@@ -594,7 +717,6 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
-	use bbtree::unsync::BBTreeMap;
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	Hosted::Provenance::Emit::Attach(
@@ -617,7 +739,7 @@ pub fn Stamp(
 	}
 
 	for Relative in Contract::FingerprintDirectories {
-		let Files = super::Contract::Directory_Files(&Input.Root, Relative)
+		let Files = crate::FeatureCore::Contract::Directory_Files(&Input.Root, Relative)
 			.unwrap_or_default();
 
 		for File in Files {
@@ -763,3 +885,5 @@ pub fn Artifacts(
 		),
 	]
 }
+
+use bbtree::unsync::BBTreeMap;

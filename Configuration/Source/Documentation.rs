@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Active`, `Header`, `Policy`, `Publish`, `Render`,
-//!   `Run`, `Scope`, `Tree`, `Verb` and `Verify`.
+//! - `Schema index`: declares `Publish`, `Render`, `Run` and `Verify`; the
+//!   primitives `Active`, `Header`, `Policy`, `Scope`, `Tree` and `Verb` live
+//!   in the `DocumentationCore` leaf crate and are reached through
+//!   `::DocumentationCore::<Module>`.
 //! - `MUST` build one rustdoc tree per Rust Element in its own target directory
 //!   and one cheap aggregate index tree from the per-tree outputs (mechanism:
 //!   `Scope`, `Render::Step` and `Render::Aggregate`).
@@ -75,22 +77,10 @@
 //!
 //! Schema index: `Documentation` declares the documentation context.
 
-pub mod Active;
-
-pub mod Header;
-
-pub mod Policy;
-
 pub mod Publish;
 
 pub mod Render;
 
 pub mod Run;
-
-pub mod Scope;
-
-pub mod Tree;
-
-pub mod Verb;
 
 pub mod Verify;

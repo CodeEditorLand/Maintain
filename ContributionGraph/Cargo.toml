@@ -1,0 +1,34 @@
+# ContributionGraph - The pure contribution-graph leaf crate: typed graph model and canonical contribution fact inputs.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "ContributionGraph 🧾 - The pure contribution-graph leaf crate: typed graph model and canonical contribution fact inputs."
+edition.workspace = true
+license.workspace = true
+name = "ContributionGraph"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "ContributionGraph"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---
+serde = { workspace = true }
+serde_json = { workspace = true }

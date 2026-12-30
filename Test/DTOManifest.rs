@@ -22,7 +22,7 @@
 //! - The scan reads `#[derive(...)]` attributes that name `Serialize` or
 //!   `Deserialize` directly (including `serde::Serialize`); it does not
 //!   evaluate macros or `cfg_attr`.
-//! - Compares source sites only; `Codegen::Generator::DTO` output freshness is
+//! - Compares source sites only; `CodegenDTO::Generator::DTO` output freshness is
 //!   checked by `Gate::Check::State::DTO_Parity::Fn`.
 //!
 //! Because: the typed classification tables are the migration ledger; a serde

@@ -81,21 +81,19 @@ impl Store::Build::Generation::Effect::Apply::Stage::Trait
 
 		let Final = super::super::Prepare::Fn(At, &Text, Producer)?;
 
-		let Existing = match std::fs::read(At) {
-			Ok(Existing) => Some(Existing),
+		let Same = match std::fs::File::open(At) {
+			Ok(_) => Hosted::File::Same::Fn(At, Final.as_bytes()),
 
-			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => None,
+			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => {
+				return Ok(true);
+			},
 
 			Err(Cause) => {
 				return Err(format!("{}: {Cause}", At.display()));
 			},
 		};
 
-		Ok(match Existing {
-			Some(Existing) => Existing != Final.as_bytes(),
-
-			None => true,
-		})
+		Ok(!Same)
 	}
 
 	fn Delete(&self, At:&Path) -> Result<bool, String> {

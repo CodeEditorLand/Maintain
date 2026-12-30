@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Legacy: Whether one Rust module's leading doc header marks it legacy.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Legacy: Whether one Rust module's leading doc header marks it legacy.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit`; the parent module owns
 //!   the shared contract.
 
 /// Whether one Rust module's leading doc header marks it legacy.

@@ -1,4 +1,4 @@
-//! # Derive::Implementation::Path::Routes::WindSkyEvent: The generated Wind sky event mirror.
+//! # DeriveImplementation::Implementation::Path::Routes::WindSkyEvent: The generated Wind sky event mirror.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Implementation::Path::Routes`; the parent module owns
+//! - One leaf of `DeriveImplementation::Implementation::Path::Routes`; the parent module owns
 //!   the shared contract.
 
 /// The generated Wind sky event mirror.

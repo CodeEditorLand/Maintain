@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Extract::Parse: Parse one named top-level JSON value out of the TypeScript policy table.
+//! # DeriveReverse::Reverse::Extract::Parse: Parse one named top-level JSON value out of the TypeScript policy table.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Parse one named top-level JSON value out of the TypeScript policy table.

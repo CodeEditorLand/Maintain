@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Render_Produces_Module`: `Codegen::Generator::Services::Render::Fn`
+//! - `Render_Produces_Module`: `CodegenServices::Services::Render::Fn`
 //!   produces the service-bag interfaces and the global `declare var` through
 //!   the OXC TypeScript codegen path.
 //! - `TypeScript_Module_Renders_Typed_Declarations`: the TypeScript

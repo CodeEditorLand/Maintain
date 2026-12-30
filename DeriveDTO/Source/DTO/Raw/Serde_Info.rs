@@ -1,4 +1,4 @@
-//! # Derive::DTO::Raw::Serde_Info: The serde attributes of one item, field or variant.
+//! # DeriveDTO::DTO::Raw::Serde_Info: The serde attributes of one item, field or variant.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Raw`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Raw`; the parent module owns the shared
 //!   contract.
 
 /// The serde attributes of one item, field or variant.

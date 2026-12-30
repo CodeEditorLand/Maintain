@@ -2,22 +2,21 @@
 //!
 //! ## Contract
 //!
-//! - Declares one bounded context per migrated script: `TauriSurface`
-//!   (generator + validator for Mountain's Tauri ACL/CSP/MIME surface),
-//!   `TauriScripts` (embedded-script tracking, template substitution and OXC
-//!   syntax validation), `TauriGlobalAPI` (lazy global API policy),
+//! - Declares the Maintain-side adapters: `TauriSurface` (generator +
+//!   validator for Mountain's Tauri ACL/CSP/MIME surface),
 //!   `TauriPatchBoundary` (vendored Tauri/Tao/Wry/plugin patch registry and
-//!   helper-module wiring), `BuildConfig` (Cargo config/profile invariants and
-//!   the single Tauri `beforeBuildCommand` owner), `NLS` (generated NLS
-//!   artefact validation), `CoverageMatrix` (derived coverage summary tables)
-//!   and `PruneIncremental` (the target cache cleanup engine behind the
-//!   canonical `Maintain Clean` verb).
+//!   helper-module wiring) and `Derive` (the derivation adapters over the
+//!   pure tool validators). The pure utilities `BuildConfig`, `CoverageMatrix`,
+//!   `NLS`, `PruneIncremental`, `TauriConfig`, `TauriGlobalAPI` and
+//!   `TauriScripts` live in the `ToolsCore` leaf crate and are reached through
+//!   the external crate path `::ToolsCore::<Module>`.
 //! - `Verb::Enum`: the closed set of `Maintain Tools <Name>` operations.
 //! - `Fn(<Verb>) -> Type<()>`: dispatch one operation; validators return exit
 //!   code 1 on findings, utilities keep their original exit codes.
-//! - `MUST` read structured inputs through the shared parsers: `serde_json` for
-//!   JSON, `toml` for TOML, `syn` for Rust source and
-//!   `Syntactic::TypeScript::Parse` (OXC) for JavaScript/TypeScript text.
+//! - `MUST` read structured inputs through the `ToolsCore` leaf's shared
+//!   parsers: `serde_json` for JSON, `toml` for TOML and
+//!   `Syntactic::TypeScript::Parse` (OXC) for JavaScript/TypeScript text; the
+//!   adapters here do not reimplement parsing.
 //! - The static validators also expose `pub fn Check(Root:&Path) ->
 //!   ::ValidateModel::Report::Report`, which the shared `Maintain Validate`
 //!   harness registers; nothing here duplicates that harness.
@@ -28,29 +27,15 @@
 //!   behaviour stays in Mountain's minimal Node test
 //!   (`Element/Mountain/Test/App/TauriIPCTransport.test.mjs`) because it
 //!   genuinely exercises JS; every static check lives in `TauriScripts`.
-//! - `PruneIncremental` is the single cleanup engine that deletes target
-//!   entries, and only with `--Apply`; `Maintain Clean` is its only CLI.
+//! - `ToolsCore::PruneIncremental` is the single cleanup engine that deletes
+//!   target entries, and only with `--Apply`; `Maintain Clean` is its only CLI.
 //!
 //! Because: static analysis, derivation, code generation and validation belong
 //! to Rust; the removed `Script/*.mjs` helpers were only ad-hoc entry points.
 
-pub mod BuildConfig;
-
-pub mod CoverageMatrix;
-
 pub mod Derive;
 
-pub mod NLS;
-
-pub mod PruneIncremental;
-
-pub mod TauriGlobalAPI;
-
 pub mod TauriPatchBoundary;
-
-pub mod TauriConfig;
-
-pub mod TauriScripts;
 
 pub mod TauriSurface;
 
@@ -129,19 +114,19 @@ pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
 				crate::Tools::TauriSurface::Verb::Enum::Generate {
 					Check: true,
 				} => {
-					crate::Facts::Ensure::Check(&Root)
+					::Facts::Ensure::Check(&Root)
 						.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 				},
 
 				crate::Tools::TauriSurface::Verb::Enum::Generate {
 					Check: false,
 				} => {
-					crate::Facts::Ensure::Auto(&Root)
+					::Facts::Ensure::Auto(&Root)
 						.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 				},
 
 				_ => {
-					crate::Facts::Ensure::Check(&Root)
+					::Facts::Ensure::Check(&Root)
 						.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 				},
 			}
@@ -160,7 +145,7 @@ pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
 		},
 
 		Verb::TauriScripts => {
-			let Code = crate::Tools::TauriScripts::Run(&Root);
+			let Code = ::ToolsCore::TauriScripts::Run(&Root);
 
 			if Code != 0 {
 				std::process::exit(Code);
@@ -170,7 +155,7 @@ pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
 		},
 
 		Verb::TauriGlobalAPI => {
-			let Code = crate::Tools::TauriGlobalAPI::Run(&Root);
+			let Code = ::ToolsCore::TauriGlobalAPI::Run(&Root);
 
 			if Code != 0 {
 				std::process::exit(Code);
@@ -190,7 +175,7 @@ pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
 		},
 
 		Verb::BuildConfig => {
-			let Code = crate::Tools::BuildConfig::Run(&Root);
+			let Code = ::ToolsCore::BuildConfig::Run(&Root);
 
 			if Code != 0 {
 				std::process::exit(Code);
@@ -200,7 +185,7 @@ pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
 		},
 
 		Verb::NLS { Locale, Directories } => {
-			let Code = crate::Tools::NLS::Run(&Root, Locale, Directories);
+			let Code = ::ToolsCore::NLS::Run(&Root, Locale, Directories);
 
 			if Code != 0 {
 				std::process::exit(Code);
@@ -210,7 +195,7 @@ pub fn Fn(Operation:Verb) -> ::Generator::Runtime::Error::Result::Type<()> {
 		},
 
 		Verb::CoverageMatrix { Fix, Matrix } => {
-			let Code = crate::Tools::CoverageMatrix::Run(&Root, Matrix, Fix);
+			let Code = ::ToolsCore::CoverageMatrix::Run(&Root, Matrix, Fix);
 
 			if Code != 0 {
 				std::process::exit(Code);

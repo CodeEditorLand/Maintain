@@ -191,24 +191,15 @@ fn Visit_Files(
 		if Meta.is_dir() {
 			Visit_Files(Base, &Path, Out)?;
 		} else {
-			let Relative = Path.strip_prefix(Base).map_err(|Why| {
-				format!("relative path {}: {Why}", Path.display())
-			})?;
+			let Relative = Hosted::Path::Relative::Fn(Base, &Path)
+				.ok_or_else(|| {
+					format!(
+						"relative path {}: prefix not found",
+						Path.display()
+					)
+				})?;
 
-			Out.push((
-				{
-					let Eliminated:Vec<String> = Relative
-						.components()
-						.map(|Each| {
-							Each.as_os_str().to_string_lossy().into_owned()
-						})
-						.collect();
-
-					Eliminated
-				}
-				.join("/"),
-				Path,
-			));
+			Out.push((Relative, Path));
 		}
 	}
 

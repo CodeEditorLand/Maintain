@@ -7,7 +7,7 @@
 //!   pairs, unique IDs), evaluates the stored unified metrics report against
 //!   its stored baseline through `Metrics::Check` when both exist, then when
 //!   the `performance/report` stage-cache entry exists reads it through
-//!   `Performance::Store::Read`, recomputes every evaluation from the recorded
+//!   `PerformanceCore::Store::Read`, recomputes every evaluation from the recorded
 //!   measured samples and the accepted `performance/baseline` entry (or the
 //!   report's embedded baseline when that entry is absent) through
 //!   `Evaluate::Evaluate_Rows`, and fails only on `Regressed` rows.
@@ -20,12 +20,12 @@
 //! ## Limits
 //!
 //! - The gate evaluates recorded traces; it does not run benchmarks. Run the
-//!   existing owner commands recorded in `Performance::Contract` in the
+//!   existing owner commands recorded in `PerformanceCore::Contract` in the
 //!   authorized verification phase to refresh `performance/report`.
 
 /// Validate the benchmark catalog and check recorded performance reports.
 pub fn Check(Root:&std::path::Path) -> Result<(), String> {
-	let Findings = super::Catalog::Validate();
+	let Findings = ::PerformanceCore::Catalog::Validate();
 
 	if !Findings.is_empty() {
 		return Err(format!("performance catalog: {}", Findings.join("; ")));
@@ -33,24 +33,24 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 
 	super::Metrics::Check(Root)?;
 
-	let Baseline = super::Store::Read(Root, super::Contract::Baseline_Name)?;
+	let Baseline = ::PerformanceCore::Store::Read(Root, ::PerformanceCore::Contract::Baseline_Name)?;
 
-	let Current = super::Store::Read(Root, super::Contract::Report_Name)?;
+	let Current = ::PerformanceCore::Store::Read(Root, ::PerformanceCore::Contract::Report_Name)?;
 
 	let Some(Current) = Current else {
 		return Ok(());
 	};
 
 	let Baseline_Map = match &Baseline {
-		Some(Each) => super::Evaluate::Sample_Map(&Each.Measured),
+		Some(Each) => ::PerformanceCore::Evaluate::Sample_Map(&Each.Measured),
 
-		None => super::Evaluate::Sample_Map(&Current.Baseline),
+		None => ::PerformanceCore::Evaluate::Sample_Map(&Current.Baseline),
 	};
 
-	let Measured_Map = super::Evaluate::Sample_Map(&Current.Measured);
+	let Measured_Map = ::PerformanceCore::Evaluate::Sample_Map(&Current.Measured);
 
-	let Evaluations = super::Evaluate::Evaluate_Rows(
-		super::Catalog::Rows(),
+	let Evaluations = ::PerformanceCore::Evaluate::Evaluate_Rows(
+		::PerformanceCore::Catalog::Rows(),
 		&Baseline_Map,
 		&Measured_Map,
 	);
@@ -61,5 +61,5 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 		Evaluations,
 	);
 
-	super::Evaluate::Check(&Evaluated)
+	::PerformanceCore::Evaluate::Check(&Evaluated)
 }

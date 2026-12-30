@@ -1,4 +1,4 @@
-//! # Derive::Channel::Project::Swallow: one channel swallow policy row
+//! # DeriveChannel::Channel::Project::Swallow: one channel swallow policy row
 //!
 //! ## Contract
 //!
@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not map the row to a store provider; `Derive::Provider` owns that
+//! - Does not map the row to a store provider; `DeriveChannel::Provider` owns that
 //!   projection.
 
 /// One channel swallow policy row.

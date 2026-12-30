@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Operator::Method_: Lower `this.name(..)`.
+//! # DeriveEditor::Editor::Lower::Operator::Method_: Lower `this.name(..)`.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Operator`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Operator`; the parent module owns the
 //!   shared contract.
 
 /// Lower `this.name(..)`.

@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Project::Emit: one emitter call site
+//! # DeriveSkyChannel::SkyChannel::Project::Emit: one emitter call site
 //!
 //! ## Contract
 //!

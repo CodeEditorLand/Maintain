@@ -79,7 +79,9 @@
 //!   one outcome-cache owner, one `Hosted::Stage::Cache` ledger and the
 //!   `Validate::Incremental::Outcomes` read-only view across stages.
 //! - `Plan::To_JSON` (`Land.TestImpact/1`) and `Plan::Print` emit the
-//!   deterministic selection plan; `Plan` lists suites in kind/name order.
+//!   deterministic selection plan including the full impact closure; `Print`
+//!   emits `impact-owner` lines for `Impact.Owners` through
+//!   `Impact_Owner_Lines`; `Plan` lists suites in kind/name order.
 //! - `MUST NOT` weaken a selected check: `Full`, `Full_Fallback`, uncacheable
 //!   identities, changed digests, failed outcomes and negative controls always
 //!   execute the existing runner body.
@@ -249,8 +251,8 @@ pub struct Plan {
 	pub Suites:Vec<Suite>,
 
 	/// The impact closure (fact families, producers, artifacts, stages,
-	/// shards, cross-owner/cross-shard invalidation and reasons) for the
-	/// changed inputs.
+	/// shards, owners, cross-owner/cross-shard invalidation and reasons) for
+	/// the changed inputs.
 	pub Impact:crate::Validate::Impact::Closure,
 
 	/// Plan notes (fallback, full and unchanged explanations).
@@ -289,6 +291,15 @@ impl Plan {
 		})
 	}
 
+	/// Deterministic `impact-owner` lines for this plan's impact closure.
+	pub fn Impact_Owner_Lines(&self) -> Vec<String> {
+		self.Impact
+			.Owners
+			.iter()
+			.map(|Owner| format!("TEST-IMPACT  impact-owner {Owner}"))
+			.collect()
+	}
+
 	/// Print the plan as deterministic `TEST-IMPACT` lines.
 	pub fn Print(&self, Quiet:bool) {
 		let Rust =
@@ -320,6 +331,10 @@ impl Plan {
 
 		for Note in &self.Notes {
 			println!("TEST-IMPACT  note :: {Note}");
+		}
+
+		for Line in self.Impact_Owner_Lines() {
+			println!("{Line}");
 		}
 
 		for Family in &self.Impact.Fact_Families {
@@ -858,12 +873,32 @@ fn Full_Vitest_Packages(Root:&Path) -> Vec<String> {
 			continue;
 		};
 
-		let Ok(Text) = std::fs::read_to_string(Path.join("package.json"))
+		let Ok(Handle) = std::fs::File::open(Path.join("package.json"))
 		else {
 			continue;
 		};
 
-		if Text.contains("\"vitest\"") {
+		let mut Found = false;
+
+		let mut Valid = true;
+
+		for Line in std::io::BufReader::new(Handle).lines() {
+			match Line {
+				Ok(Line) => {
+					if Line.contains("\"vitest\"") {
+						Found = true;
+					}
+				},
+
+				Err(_) => {
+					Valid = false;
+
+					break;
+				},
+			}
+		}
+
+		if Valid && Found {
 			Out.push(format!("Element/{Name}"));
 		}
 	}
@@ -904,7 +939,7 @@ fn Full_TypeScript_Packages(Root:&Path) -> Vec<String> {
 }
 
 fn Is_Negative_Control(Anchor:&str, Unit:bool) -> bool {
-	for Row in crate::VerificationMatrix::Registry::Rows() {
+	for Row in ::VerificationMatrix::Registry::Rows() {
 		for Control in Row.Negative_Controls {
 			if Matches_Control(Control, Anchor, Unit) {
 				return true;
@@ -924,13 +959,13 @@ fn Is_Negative_Control(Anchor:&str, Unit:bool) -> bool {
 }
 
 fn Matches_Control(
-	Control:&crate::VerificationMatrix::Model::Negative_Control,
+	Control:&::VerificationMatrix::Model::Negative_Control,
 
 	Anchor:&str,
 
 	Unit:bool,
 ) -> bool {
-	use crate::VerificationMatrix::Model::Control_Kind;
+	use ::VerificationMatrix::Model::Control_Kind;
 
 	let Kind_Matches = match Unit {
 		true => Control.Kind == Control_Kind::Unit_Test,
@@ -970,7 +1005,7 @@ fn Read_Manifest(
 ) -> Result<(String, BBTreeMap<String, String>), String> {
 	let At = Root.join(Package_Dir).join("Cargo.toml");
 
-	let Text = std::fs::read_to_string(&At)
+	let Text = Hosted::Scan::File::Text(&At)
 		.map_err(|Why| format!("cannot read {}: {Why}", At.display()))?;
 
 	let Value:toml::Value = toml::from_str(&Text)
@@ -1504,6 +1539,61 @@ where
 
 	Ok(Counts)
 }
+
+#[cfg(test)]
+mod Tests {
+	use super::Full_Vitest_Packages;
+
+	#[test]
+	fn full_vitest_packages_streams_large_manifests_and_skips_unreadable() {
+		let Root = std::env::temp_dir().join(format!(
+			"land-test-impact-{}",
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		let Alpha = Root.join("Element/Alpha");
+
+		let Beta = Root.join("Element/Beta");
+
+		let Gamma = Root.join("Element/Gamma");
+
+		std::fs::create_dir_all(&Alpha).expect("alpha dir");
+
+		std::fs::create_dir_all(&Beta).expect("beta dir");
+
+		std::fs::create_dir_all(&Gamma).expect("gamma dir");
+
+		let Padding = "x".repeat(200_000);
+
+		std::fs::write(
+			Alpha.join("package.json"),
+			format!(
+				"{{\"scripts\":{{\"test\":\"vitest run\"}},\"pad\":\"{Padding}\"}}"
+			),
+		)
+		.expect("alpha manifest");
+
+		std::fs::write(
+			Beta.join("package.json"),
+			format!("{{\"pad\":\"{Padding}\"}}"),
+		)
+		.expect("beta manifest");
+
+		std::fs::write(Gamma.join("package.json"), [0xffu8, b'{'])
+			.expect("gamma manifest");
+
+		assert_eq!(
+			vec![String::from("Element/Alpha")],
+			Full_Vitest_Packages(&Root)
+		);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}
+
+use std::io::BufRead;
 
 use std::path::Path;
 

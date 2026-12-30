@@ -203,6 +203,62 @@ fn Fn() {
 			.expect("rustdoc digest")
 	);
 
+	fs::write(Root.join("Cargo.lock"), "version = 3\n").expect("lockfile");
+
+	let Locked_Library = Crate::Digest(Root, &Element, &Library, Active, "")
+		.expect("locked lib digest");
+
+	assert_ne!(Changed_Library, Locked_Library);
+
+	fs::remove_file(Root.join("Cargo.lock")).expect("remove lockfile");
+
+	assert_eq!(
+		Changed_Library,
+		Crate::Digest(Root, &Element, &Library, Active, "")
+			.expect("restored lockfile digest")
+	);
+
+	fs::write(
+		Root.join("rust-toolchain.toml"),
+		"[toolchain]\nchannel = \"nightly\"\n",
+	)
+	.expect("toolchain");
+
+	let Toolchain_Library = Crate::Digest(Root, &Element, &Library, Active, "")
+		.expect("toolchain lib digest");
+
+	assert_ne!(Changed_Library, Toolchain_Library);
+
+	fs::remove_file(Root.join("rust-toolchain.toml"))
+		.expect("remove toolchain");
+
+	assert_eq!(
+		Changed_Library,
+		Crate::Digest(Root, &Element, &Library, Active, "")
+			.expect("restored toolchain digest")
+	);
+
+	let Manifest = Element.Directory.join("Cargo.toml");
+
+	let Original_Manifest = fs::read_to_string(&Manifest).expect("manifest text");
+
+	fs::write(&Manifest, format!("{Original_Manifest}\n# cache identity comment\n"))
+		.expect("manifest comment");
+
+	assert_ne!(
+		Changed_Library,
+		Crate::Digest(Root, &Element, &Library, Active, "")
+			.expect("manifest-changed lib digest")
+	);
+
+	fs::write(&Manifest, Original_Manifest).expect("restore manifest");
+
+	assert_eq!(
+		Changed_Library,
+		Crate::Digest(Root, &Element, &Library, Active, "")
+			.expect("restored manifest digest")
+	);
+
 	let _ = fs::remove_dir_all(&At);
 
 	let _ = fs::remove_dir_all(Root);
@@ -210,4 +266,5 @@ fn Fn() {
 
 use std::{fs, path::Path};
 
-use LibraryMaintain::Documentation::{Render::Crate, Scope};
+use ::DocumentationCore::{Scope};
+use LibraryMaintain::Documentation::{Render::Crate};

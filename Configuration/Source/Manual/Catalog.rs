@@ -5,6 +5,20 @@ use std::path::Path;
 use bbtree::unsync::BBTreeMap;
 use ::Icon::Variant::Enum as IconVariant;
 
+use ::Manual::{
+	Model::{
+		Catalog,
+		Dimensions,
+		Flavor,
+		IconEntry,
+		Preset,
+		Profile,
+		Shell,
+	},
+	Paths,
+	Text::Source::Fn as Templates,
+};
+
 use crate::{
 	Build::Resolution::{
 		Route::{
@@ -29,19 +43,6 @@ use crate::{
 		},
 	},
 	Configuration,
-	Manual::{
-		Model::{
-			Catalog,
-			Dimensions,
-			Flavor,
-			IconEntry,
-			Preset,
-			Profile,
-			Shell,
-		},
-		Paths,
-		Text::Source::Fn as Templates,
-	},
 	Template::Profiles::{
 		Resolve::{All as Resolve_Profiles, Resolved},
 		Source::Fn as Pairings,
@@ -328,7 +329,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 		Presets,
 		Icons,
 		Templates:Templates(LandRoot)?,
-		Metadata_Digest:crate::Template::Stage::Metadata_Digest(LandRoot),
+		Metadata_Digest: ::TemplateCore::Stage::Metadata_Digest(LandRoot),
 	})
 }
 

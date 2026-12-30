@@ -20,10 +20,11 @@
 use std::path::{Path, PathBuf};
 
 use super::{
-	Contract,
 	Matrix::{CountsRow, FeatureGateRow, KnowledgeRow, Matrix},
 	Validate,
 };
+
+use ::FeatureMatrix::Contract;
 
 /// Input of the domain: the Land root.
 #[derive(Clone, Debug)]
@@ -47,9 +48,9 @@ pub fn Fn(Root:&Path) -> Result<Matrix, String> {
 	let Core = crate::FeatureCore::Derive::Fn(Root)
 		.map_err(|Each| format!("FeatureCore derive: {Each}"))?;
 
-	let Manifest = super::Cargo::Read(Root)?;
+	let Manifest = ::FeatureMatrix::Cargo::Read(Root)?;
 
-	let Knowledge = super::Facts::Read(Root)?;
+	let Knowledge = ::FeatureMatrix::Facts::Read(Root)?;
 
 	let mut Features:Vec<FeatureGateRow> = Vec::new();
 
@@ -168,7 +169,7 @@ impl Hosted::Derivation::Domain for Domain {
 		}
 
 		for Relative in Contract::FingerprintDirectories {
-			let Files = Contract::Directory_Files(&Input.Root, Relative)
+			let Files = crate::FeatureCore::Contract::Directory_Files(&Input.Root, Relative)
 				.map_err(|Cause| {
 					Hosted::Derivation::Error::Fn(Self::ID, Cause)
 				})?;

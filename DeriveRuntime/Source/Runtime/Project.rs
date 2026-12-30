@@ -1,4 +1,4 @@
-//! # Derive::Runtime::Project: the runtime record family
+//! # DeriveRuntime::Runtime::Project: the runtime record family
 //!
 //! ## Contract
 //!

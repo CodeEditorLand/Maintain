@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Helper::Helper: One `...::<Module>::Fn` path reference that may name an emitting helper.
+//! # DeriveSkyChannel::SkyChannel::Extract::Helper::Helper: One `...::<Module>::Fn` path reference that may name an emitting helper.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Helper`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Helper`; the parent module owns
 //!   the shared contract.
 
 /// One `...::<Module>::Fn` path reference that may name an emitting helper.

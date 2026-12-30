@@ -23,6 +23,15 @@
 //!   projection; `Outcome.Shards` carries the per-shard verification results
 //!   (`Provenance::Shard::Verify`) on a check run so callers and reports surface
 //!   them beside the findings.
+//! - `Prune_Outcomes(Root)`: one bounded `Prune_With_Dead_Except` pass over the
+//!   provenance verification namespaces (`maintain-provenance-shard`,
+//!   `maintain-provenance-check`, `maintain-provenance-certificate`): active
+//!   shard names (`Provenance::Shard::Active_Names` / `Removed`), the single
+//!   `check` slot and registry certificate generator IDs are kept while
+//!   retired/corrupt/excess rows are evicted in the same pass. `Fn` calls it
+//!   once after an ok non-bypass run, emitting one `Maintain.Verify.CachePrune`
+//!   record and one `Last_Prune` snapshot; other verification namespaces stay
+//!   with their owning callers.
 //!
 //! ## Limits
 //!
@@ -165,46 +174,97 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 	);
 
 	if Outcome.is_ok() && !crate::Validate::Incremental::Bypass_Active() {
-		let Shards = crate::Validate::Shard::Names();
-
-		let _ = crate::Validate::Incremental::Prune(
-			Root,
-			super::Shard::Stage,
-			Some(&Shards),
-			crate::Validate::Incremental::Maximum_Entries,
-		);
-
-		let Check_Name = String::from("check");
-
-		let _ = crate::Validate::Incremental::Prune(
-			Root,
-			"Maintain.Provenance.Check",
-			Some(std::slice::from_ref(&Check_Name)),
-			crate::Validate::Incremental::Maximum_Entries,
-		);
-
-		let Certificate_Names:Vec<String> = crate::Registry::Ledger::Fn()
-			.Generators
-			.iter()
-			.filter(|Each| !Each.Certificate.is_empty())
-			.map(|Each| Each.ID.clone())
-			.collect();
-
-		let Certificate_Keep = match Certificate_Names.is_empty() {
-			true => None,
-
-			false => Some(Certificate_Names.as_slice()),
-		};
-
-		let _ = crate::Validate::Incremental::Prune(
-			Root,
-			"Maintain.Provenance.Certificate",
-			Certificate_Keep,
-			crate::Validate::Incremental::Maximum_Entries,
-		);
+		Prune_Outcomes(Root);
 	}
 
 	Outcome
+}
+
+/// One bounded prune pass over the provenance verification namespaces
+/// (`maintain-provenance-shard`, `maintain-provenance-check` and
+/// `maintain-provenance-certificate`): active shard names, the single `check`
+/// slot and the registry's certificate generator IDs are kept, while retired,
+/// corrupt and excess rows are evicted in one collection pass with one
+/// `Maintain.Verify.CachePrune` record and one `Last_Prune` snapshot. Other
+/// verification namespaces are left to their owning callers. An active
+/// Full/Release bypass scope is a no-op: any prior process snapshot is cleared
+/// (pending invalidation counts stay intact) and no row is pruned.
+pub fn Prune_Outcomes(Root:&Path) {
+	if crate::Validate::Incremental::Bypass_Active() {
+		crate::Validate::Incremental::Clear_Last_Prune();
+
+		return;
+	}
+
+	let Shards = crate::Provenance::Shard::Active_Names();
+
+	let Check_Name = String::from("check");
+
+	let Certificate_Names:Vec<String> = crate::Registry::Ledger::Fn()
+		.Generators
+		.iter()
+		.filter(|Each| !Each.Certificate.is_empty())
+		.map(|Each| Each.ID.clone())
+		.collect();
+
+	let Certificate_Keep = match Certificate_Names.is_empty() {
+		true => None,
+
+		false => Some(Certificate_Names.as_slice()),
+	};
+
+	let Shard_Namespace =
+		crate::Validate::Incremental::Namespace_For_Stage(super::Shard::Stage);
+
+	let Check_Namespace = crate::Validate::Incremental::Namespace_For_Stage(
+		"Maintain.Provenance.Check",
+	);
+
+	let Certificate_Namespace = crate::Validate::Incremental::Namespace_For_Stage(
+		"Maintain.Provenance.Certificate",
+	);
+
+	let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
+		if Entry.Namespace.as_str() == Shard_Namespace.as_str() {
+			return crate::Provenance::Shard::Removed(&Entry.Name, &Shards);
+		}
+
+		if Entry.Namespace.as_str() == Check_Namespace.as_str() {
+			return Entry.Name != Check_Name;
+		}
+
+		if Entry.Namespace.as_str() == Certificate_Namespace.as_str() {
+			return Certificate_Keep.is_some_and(|Names| {
+				!Names.iter().any(|Each| Each == &Entry.Name)
+			});
+		}
+
+		false
+	};
+
+	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+
+	let Excluded:Vec<&str> = crate::Validate::Incremental::Verification_Namespaces
+		.iter()
+		.copied()
+		.filter(|Each| {
+			!matches!(
+				*Each,
+				"maintain-provenance-shard"
+					| "maintain-provenance-check"
+					| "maintain-provenance-certificate"
+			)
+		})
+		.collect();
+
+	let _ = crate::Validate::Incremental::Prune_With_Dead_Except(
+		Root,
+		"",
+		None,
+		crate::Validate::Incremental::Maximum_Entries,
+		Some(Extra_Ref),
+		&Excluded,
+	);
 }
 
 fn Run_Inner(Root:&Path, Check:bool) -> Run_Result {

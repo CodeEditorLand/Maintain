@@ -24,7 +24,7 @@
 //!   or browser/electron boot entry graphs, so those modules stay `Candidate`
 //!   here and are kept by Rest's guard, not by this classification.
 
-use super::super::Model::{Graph, ModuleNode, PruneCandidate};
+use ::ContributionGraph::Model::{Graph, ModuleNode, PruneCandidate};
 
 /// Schema tag of the emitted table.
 pub const Schema:&str = "Land.ContributionDCE/1";

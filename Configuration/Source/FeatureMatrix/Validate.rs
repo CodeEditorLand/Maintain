@@ -15,10 +15,11 @@
 //!
 //! - Pure over the view rows and typed core; no file reads.
 
-use super::{
+use super::Matrix::{FeatureGateRow, GapRow, InvariantRow};
+
+use ::FeatureMatrix::{
 	Cargo::Manifest,
 	Facts::Knowledge,
-	Matrix::{FeatureGateRow, GapRow, InvariantRow},
 };
 
 /// Evaluate the invariants and gaps of one derived view.
@@ -97,7 +98,7 @@ pub fn Fn(
 				Problems.push(format!(
 					"{}: feature `{Feature}` is not declared in {}",
 					Profile.Profile,
-					super::Contract::MountainManifest
+					::FeatureMatrix::Contract::MountainManifest
 				));
 			}
 		}
@@ -350,7 +351,7 @@ pub fn Fn(
 	// 11. Every fact table exists and is non-empty.
 	let mut Problems:Vec<String> = Vec::new();
 
-	for Table in super::Contract::FactTables {
+	for Table in ::FeatureMatrix::Contract::FactTables {
 		if Knowledge.Count(Table) == 0 {
 			Problems.push(format!(
 				"{Table}: typed fact table missing or empty in Target/Knowledge.redb"
@@ -363,8 +364,8 @@ pub fn Fn(
 		Problems,
 		format!(
 			"{} required fact tables are non-empty (optional: {})",
-			super::Contract::FactTables.len(),
-			super::Contract::OptionalFactTables.join(", ")
+			::FeatureMatrix::Contract::FactTables.len(),
+			::FeatureMatrix::Contract::OptionalFactTables.join(", ")
 		),
 	));
 

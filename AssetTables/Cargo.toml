@@ -1,0 +1,38 @@
+# AssetTables - The pure static-asset leaf crate: typed MIME and shipped-theme tables, normalization and canonical fact inputs.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "AssetTables 🧾 - The pure static-asset leaf crate: typed MIME and shipped-theme tables, normalization and canonical fact inputs."
+edition.workspace = true
+license.workspace = true
+name = "AssetTables"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "AssetTables"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Hosted = { workspace = true }
+Icon = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+TestSupport = { workspace = true }

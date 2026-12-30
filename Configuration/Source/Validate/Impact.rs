@@ -816,7 +816,7 @@ fn Resolve(
 
 	for Name in &Plan.Generators {
 		let Some(Entry) = Entries.iter().find(|Each| {
-			Each.ID == Name.as_str() || Each.Alias == Name.as_str()
+			Each.ID == Name.Name.as_str() || Each.Alias == Name.Name.as_str()
 		}) else {
 			continue;
 		};
@@ -859,7 +859,7 @@ fn Resolve(
 	let mut Producer_Set:BBTreeSet<String> = BBTreeSet::new();
 
 	for Name in &Plan.Generators {
-		Producer_Set.insert(Name.clone());
+		Producer_Set.insert(Name.Name.clone());
 	}
 
 	for Name in &Family_Set {

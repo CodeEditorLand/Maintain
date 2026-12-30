@@ -1,4 +1,4 @@
-//! # Derive::Discard::Extract::Fn: Read every intentional null acknowledgement in one Rust module.
+//! # DeriveDiscard::Discard::Extract::Fn: Read every intentional null acknowledgement in one Rust module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Read every intentional null acknowledgement in one Rust module.

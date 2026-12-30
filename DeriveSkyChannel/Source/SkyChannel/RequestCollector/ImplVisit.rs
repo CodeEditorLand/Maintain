@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::RequestCollector::ImplVisit: `syn::visit::Visit<'ast>` for the request collector
+//! # DeriveSkyChannel::SkyChannel::RequestCollector::ImplVisit: `syn::visit::Visit<'ast>` for the request collector
 //!
 //! ## Contract
 //!

@@ -1,0 +1,23 @@
+# RunFallback - The pure run fallback literals leaf crate: the working directory, flavour, path, port and switch defaults a run falls back to.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "RunFallback 🎛️ - The pure run fallback literals leaf crate: the working directory, flavour, path, port and switch defaults a run falls back to."
+edition.workspace = true
+license.workspace = true
+name = "RunFallback"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "RunFallback"
+path = "Source/Library.rs"

@@ -37,6 +37,80 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+/// Decode the compact generated AgentDirectories rows back into owned tuples.
+fn Decode_Rows(Text:&str) -> Vec<(String, bool, String, String, String)> {
+	let Between = |Start:&str, End:&str| -> String {
+		let From = Text.find(Start).expect("start marker") + Start.len();
+
+		let Rest = &Text[From..];
+
+		let To = Rest.find(End).expect("end marker");
+
+		Rest[..To].to_string()
+	};
+
+	let Strings:Vec<String> = Between(
+		"const STRINGS: &[&str] = &[",
+		"];",
+	)
+	.lines()
+	.map(str::trim)
+	.filter(|Line| !Line.is_empty())
+	.map(|Line| {
+		serde_json::from_str::<String>(Line.trim_end_matches(','))
+			.expect("pool string")
+	})
+	.collect();
+
+	let Column = |Name:&str| -> Vec<usize> {
+		let Marker = format!("const {Name}: &[");
+
+		let From = Text.find(&Marker).expect("column marker") + Marker.len();
+
+		let Rest = &Text[From..];
+
+		let Body = Rest
+			.split_once("= &[")
+			.map(|(_, Each)| Each)
+			.expect("column body");
+
+		let To = Body.find("];").expect("column end");
+
+		Body[..To]
+			.split(|Character:char| !Character.is_ascii_digit())
+			.filter(|Part| !Part.is_empty())
+			.map(|Part| Part.parse::<usize>().expect("column index"))
+			.collect()
+	};
+
+	let Path = Column("ROW_PATH");
+
+	let Benign = Column("ROW_BENIGN");
+
+	let Toggle = Column("ROW_TOGGLE");
+
+	let Origin = Column("ROW_ORIGIN");
+
+	let Create:Vec<bool> = Between("const ROW_CREATE: &[bool] = &[", "];")
+		.split(|Character:char| !Character.is_ascii_alphabetic())
+		.filter(|Part| *Part == "true" || *Part == "false")
+		.map(|Part| Part == "true")
+		.collect();
+
+	Path.iter()
+		.enumerate()
+		.map(|(Index, Path)| {
+			(
+				Strings[*Path].clone(),
+				Create[Index],
+				Strings[Benign[Index]].clone(),
+				Strings[Toggle[Index]].clone(),
+				Strings[Origin[Index]].clone(),
+			)
+		})
+		.collect()
+}
+
 /// The generated module carries every fact row and the created agents.
 #[test]
 fn GeneratedAgentDirectoriesMatchTheFact() {
@@ -63,30 +137,19 @@ fn GeneratedAgentDirectoriesMatchTheFact() {
 	let Generated =
 		std::fs::read_to_string(&GenAt).expect("the generated module exists");
 
+	let Decoded = Decode_Rows(&Generated);
+
 	for Each in &Rows {
 		let Path = Each.Path.strip_prefix("~/").unwrap_or(&Each.Path);
 
-		let Literal = proc_macro2::Literal::string(Path);
-
 		assert!(
-			Generated.contains(&format!("Path: {Literal}")),
+			Decoded.iter().any(|Row| Row.0 == Path && Row.4 == Each.Origin),
 			"row {Path} missing from AgentDirectories.rs"
-		);
-
-		assert!(
-			Generated.contains(&Each.Origin),
-			"origin for {Path} missing from AgentDirectories.rs"
 		);
 	}
 
 	let Created = |Path:&str| {
-		let Literal = proc_macro2::Literal::string(Path);
-
-		let Pattern = format!("Path: {Literal}");
-
-		Generated.split("Row {").any(|Block| {
-			Block.contains(&Pattern) && Block.contains("Create: true")
-		})
+		Decoded.iter().any(|Row| Row.0 == Path && Row.1)
 	};
 
 	assert!(
@@ -98,6 +161,12 @@ fn GeneratedAgentDirectoriesMatchTheFact() {
 		Created(".copilot/agents"),
 		"the personal copilot agents row is created"
 	);
+
+	assert!(Generated.contains("const fn Build_Rows() -> [Row; "));
+
+	assert!(Generated.contains("pub const Rows: &[Row] = &Build_Rows();"));
+
+	assert!(!Generated.contains("Path: \".claude/agents\","));
 }
 
 use std::path::PathBuf;

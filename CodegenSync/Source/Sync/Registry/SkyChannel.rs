@@ -1,4 +1,4 @@
-//! # CodegenSync::Sync::Registry::SkyChannel: the Sky channel mirror from Derive::SkyChannel
+//! # CodegenSync::Sync::Registry::SkyChannel: the Sky channel mirror from DeriveSkyChannel::SkyChannel
 //!
 //! ## Contract
 //!

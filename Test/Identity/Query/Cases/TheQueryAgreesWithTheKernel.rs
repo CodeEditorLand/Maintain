@@ -12,7 +12,7 @@ fn Fn() {
 	assert_eq!(Build::Fn(&Database, Input).clone(), Fingerprint::Fn(&Each));
 }
 
-use salsa::Setter;
+use ::Query::Setter;
 use ::Query::{Build, Input};
 use LibraryMaintain::Identity::{Capture, Fingerprint};
 use Store::Inventory::Query::Database;

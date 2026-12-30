@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Patterns::Fn: Compile the scan patterns.
+//! # DeriveReverse::Reverse::Sender::Patterns::Fn: Compile the scan patterns.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Patterns`; the parent module owns
+//! - One leaf of `DeriveReverse::Reverse::Sender::Patterns`; the parent module owns
 //!   the shared contract.
 
 impl Struct {

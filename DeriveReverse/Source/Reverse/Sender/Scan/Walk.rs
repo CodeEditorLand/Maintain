@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Scan::Walk: Collect every `.rs` file under `Dir`, sorted per directory.
+//! # DeriveReverse::Reverse::Sender::Scan::Walk: Collect every `.rs` file under `Dir`, sorted per directory.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Scan`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Scan`; the parent module owns the
 //!   shared contract.
 
 /// Collect every `.rs` file under `Dir`, sorted per directory.

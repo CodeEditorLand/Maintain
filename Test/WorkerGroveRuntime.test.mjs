@@ -352,7 +352,7 @@ test("Maintain never claims a runnable Grove host and emits the preset host", ()
 		"grove reactor implementation text is honest",
 	);
 	const Manual = Read(
-		"Element/Maintain/Configuration/Source/Manual/Render.rs",
+		"Element/Maintain/Manual/Source/Render.rs",
 	);
 	assert.match(
 		Manual,

@@ -99,7 +99,7 @@ pub fn Check(
 			}
 		}
 
-		let Ok(Text) = std::fs::read_to_string(&At) else {
+		let Ok(Text) = Hosted::Scan::File::Text(&At) else {
 			continue;
 		};
 

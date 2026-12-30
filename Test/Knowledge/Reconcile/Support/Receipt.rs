@@ -33,7 +33,7 @@ use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
 use ::Knowledge::{Database, Export, Reader, Record, Scope};
-use LibraryMaintain::Knowledge::Reconcile;
+use ::KnowledgeCore::Reconcile;
 use Tabular::Storage::Table;
 
 use crate::{

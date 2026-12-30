@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Fn: Derive the reverse route rows and ExtHost protocol projection from the protocol facts, senders and policy.
+//! # DeriveReverse::Reverse::Fn: Derive the reverse route rows and ExtHost protocol projection from the protocol facts, senders and policy.
 //!
 //! ## Contract
 //!
@@ -12,7 +12,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse`; the parent module owns the shared contract.
+//! - One leaf of `DeriveReverse::Reverse`; the parent module owns the shared contract.
 
 /// Derive the reverse route rows and the ExtHost protocol projection from the
 /// protocol facts, senders and policy.
@@ -25,7 +25,7 @@
 pub fn Derive(LandRoot:&Path) -> Type<Derived::Struct::Struct> {
 	let PolicyFile = LandRoot.join(PolicyPath);
 
-	let Text = std::fs::read_to_string(&PolicyFile).map_err(|Why| {
+	let Text = Hosted::Scan::File::Text(&PolicyFile).map_err(|Why| {
 		Enum::Manifest(format!(
 			"reverse: cannot read `{}`: {Why}",
 			PolicyFile.display()

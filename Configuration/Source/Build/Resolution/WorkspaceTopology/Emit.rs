@@ -251,22 +251,15 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 	let Value:toml::Value = toml::from_str(Text)
 		.map_err(|Why| format!("parse Cargo.toml: {Why}"))?;
 
+	let Declaration = Hosted::Workspace::Parse(&Value)?;
+
 	let Workspace = Value
 		.as_table()
 		.and_then(|Each| Each.get("workspace"))
 		.and_then(|Each| Each.as_table())
-		.ok_or_else(|| String::from("Cargo.toml has no [workspace] table"))?;
+		.expect("Hosted::Workspace::Parse validated the [workspace] table");
 
-	let Actual_Members:Vec<String> = Workspace
-		.get("members")
-		.and_then(|Each| Each.as_array())
-		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(|Each| Each.as_str().map(String::from))
-				.collect()
-		})
-		.unwrap_or_default();
+	let Actual_Members = Declaration.Members;
 
 	let Expected_Members:Vec<String> =
 		Map.Crates.iter().map(|Each| Each.Directory.clone()).collect();

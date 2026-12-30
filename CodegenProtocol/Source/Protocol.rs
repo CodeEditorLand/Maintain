@@ -272,6 +272,38 @@ mod Test {
 		assert!(!Proto.contains("MainThreadEmptyShape(RPCRequest)"));
 
 		assert!(Module.contains("pub mod RPC;"));
+
+		assert!(
+			Mountain.contains("const STRINGS: &[&'static str] = &[")
+				&& Mountain.contains("const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize)")
+				&& Mountain.contains("const fn Build_Handlers() -> [Handler; 3usize]")
+				&& Mountain.contains("const fn Build_Methods() -> [Method; 3usize]")
+				&& Mountain.contains("const fn Build_Dispatch() -> [Dispatch; 1usize]")
+				&& Mountain.contains("const fn Build_Gaps() -> [Gap; 1usize]")
+				&& Mountain.contains("pub const HANDLERS: &[Handler] = &Build_Handlers();")
+				&& Mountain.contains("pub const METHODS: &[Method] = &Build_Methods();")
+				&& Mountain.contains("pub const DISPATCH: &[Dispatch] = &Build_Dispatch();")
+				&& Mountain.contains("pub const GAPS: &[Gap] = &Build_Gaps();"),
+			"Mountain RPC tables must be pooled columns decoded by const builders"
+		);
+
+		assert!(
+			Mountain.contains("HANDLERS")
+				&& Mountain.contains(".binary_search_by(|Each| Each.Surface.cmp(Surface))")
+				&& Mountain.contains(
+					"Each.Shape.cmp(Shape).then_with(|| Each.Method.cmp(Method))"
+				)
+				&& Mountain.contains("Each.Shape.cmp(Shape)"),
+			"Mountain RPC lookups must binary-search sorted rows"
+		);
+
+		assert!(
+			Vine.contains("const STRINGS: &[&'static str] = &[")
+				&& Vine.contains("const fn Build_Handlers() -> [Handler; 3usize]")
+				&& Vine.contains("pub const HANDLERS: &[Handler] = &Build_Handlers();")
+				&& Vine.contains(".binary_search_by(|Each| Each.Surface.cmp(Surface))"),
+			"Vine RPC table must be pooled columns with binary-search lookup"
+		);
 	}
 
 	#[test]

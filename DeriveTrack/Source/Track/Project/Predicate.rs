@@ -1,4 +1,4 @@
-//! # Derive::Track::Project::Predicate: the forms a domain can claim
+//! # DeriveTrack::Track::Project::Predicate: the forms a domain can claim
 //!
 //! ## Contract
 //!

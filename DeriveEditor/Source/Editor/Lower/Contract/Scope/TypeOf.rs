@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Contract::Scope::TypeOf: The projected type one lowered expression has, if it can be known.
+//! # DeriveEditor::Editor::Lower::Contract::Scope::TypeOf: The projected type one lowered expression has, if it can be known.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Contract::Scope`; the parent module
+//! - One leaf of `DeriveEditor::Editor::Lower::Contract::Scope`; the parent module
 //!   owns the shared contract.
 
 impl Struct {

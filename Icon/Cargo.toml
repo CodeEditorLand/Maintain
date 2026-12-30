@@ -28,6 +28,7 @@ Hosted = { workspace = true }
 Lexeme = { workspace = true }
 
 # --- External crates ---
+bbtree = { workspace = true }
 icns = { workspace = true }
 image = { workspace = true }
 resvg = { workspace = true }

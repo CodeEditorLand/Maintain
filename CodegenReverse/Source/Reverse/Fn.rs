@@ -64,7 +64,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 
 	let PolicyPath = LandRoot.join(super::Constants::PolicyTarget::Const);
 
-	let Current = std::fs::read_to_string(&PolicyPath).map_err(|Why| {
+	let Current = Hosted::Scan::File::Text(&PolicyPath).map_err(|Why| {
 		Enum::Manifest(format!(
 			"reverse: cannot read `{}`: {Why}",
 			PolicyPath.display()
@@ -131,7 +131,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		::Generator::Codegen::Engine::Emit::Skip::Decision::Miss(Ticket) => {
 			let PolicyText = super::RenderPolicy::Fn(Rows, &Current)?;
 
-			let Changed = PolicyText != Current;
+			let Changed = PolicyText.as_str() != Current.as_ref();
 
 			let PolicyText = match Changed {
 				true => {

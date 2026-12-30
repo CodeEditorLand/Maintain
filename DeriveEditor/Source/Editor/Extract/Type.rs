@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Type: the type and decorator helpers
+//! # DeriveEditor::Editor::Extract::Type: the type and decorator helpers
 //!
 //! ## Contract
 //!

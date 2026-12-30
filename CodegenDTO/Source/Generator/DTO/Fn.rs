@@ -9,7 +9,7 @@
 //!   (write-if-changed, atomic), publishes the typed `CrossLanguage` rows to
 //!   `Target/Knowledge.redb` through `Contract::Derived::Publish`, and reports
 //!   whether any artifact changed.
-//! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO list
+//! - `MUST` read the DTO facts from `DeriveDTO::DTO`, never from a second DTO list
 //!   (mechanism: one `Domain`, one `Project`).
 //! - The DTO domain probes the shared `Hosted::Stage::Cache` per family and
 //!   contract artifact before rendering through `Emit::Skip::Begin`; a real
@@ -86,11 +86,7 @@ fn Prune_Directories(
 		let mut Keep:Vec<String> = Vec::new();
 
 		for Each in Emitted {
-			let Relative = Each
-				.Path
-				.strip_prefix(LandRoot)
-				.ok()
-				.map(|At| At.to_string_lossy().replace('\\', "/"))
+			let Relative = Hosted::Path::Relative::Fn(LandRoot, &Each.Path)
 				.unwrap_or_default();
 
 			if let Some(Name) = Relative.strip_prefix(Prefix.as_str()) {

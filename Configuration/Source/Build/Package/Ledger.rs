@@ -50,14 +50,7 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 	let mut Artifacts:Vec<Ledger_Row> = Vec::with_capacity(Packages.len());
 
 	for Package_Root in Packages {
-		let Relative = Package_Root
-			.strip_prefix(&Root_Full)
-			.map(|Each| {
-				Each.components()
-					.map(|Part| Part.as_os_str().to_string_lossy().into_owned())
-					.collect::<Vec<String>>()
-					.join("/")
-			})
+		let Relative = Hosted::Path::Relative::Fn(&Root_Full, &Package_Root)
 			.unwrap_or_default();
 
 		let ID = match Relative.is_empty() {
@@ -83,15 +76,25 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 
 		let mut Counts:Option<Counts> = None;
 
-		match std::fs::read(&Manifest_Path) {
-			Ok(Bytes) => {
+		match Hosted::Digest::Stream::Read(&Manifest_Path) {
+			Ok((Digest, Bytes)) => {
 				Build_JSON = Some(File_Stamp {
-					Bytes:Bytes.len() as u64,
+					Bytes,
 
-					SHA256:crate::Build::Package::Checksum::Digest(&Bytes),
+					SHA256:Digest.to_ascii_uppercase(),
 				});
 
-				match serde_json::from_slice::<Package_Manifest>(&Bytes) {
+				let Parsed:Result<Package_Manifest, String> =
+					std::fs::File::open(&Manifest_Path)
+						.map_err(|Why| Why.to_string())
+						.and_then(|Handle| {
+							serde_json::from_reader::<_, Package_Manifest>(
+								std::io::BufReader::new(Handle),
+							)
+							.map_err(|Why| Why.to_string())
+						});
+
+				match Parsed {
 					Ok(Manifest) => {
 						if Manifest.Schema != Schema_ID {
 							Errors.push(format!(
@@ -155,17 +158,31 @@ pub fn Project_Ledger(Root:&Path, Verify:bool) -> Result<Ledger, String> {
 
 		let Sums_Path = Package_Root.join(Sums_File);
 
-		let SHA256_Sums = match std::fs::read(&Sums_Path) {
-			Ok(Bytes) => {
-				Some(Ledger_Sums {
-					Bytes:Bytes.len() as u64,
+		let mut Sums_Stream = Hosted::Digest::Stream::Struct::New();
 
-					SHA256:crate::Build::Package::Checksum::Digest(&Bytes),
+		let mut Sums_Lines = 0u64;
 
-					Lines:Bytes.iter().filter(|Each| **Each == b'\n').count()
-						as u64,
-				})
+		let Sums_Read = Hosted::Digest::Stream::Read_Chunks(
+			&Sums_Path,
+			|Chunk| {
+				Sums_Stream.Update(Chunk);
+
+				Sums_Lines +=
+					Chunk.iter().filter(|Each| **Each == b'\n').count()
+						as u64;
+
+				Ok(())
 			},
+		);
+
+		let SHA256_Sums = match Sums_Read {
+			Ok(Bytes) => Some(Ledger_Sums {
+				Bytes,
+
+				SHA256:Sums_Stream.Finish().to_ascii_uppercase(),
+
+				Lines:Sums_Lines,
+			}),
 
 			Err(_) => None,
 		};

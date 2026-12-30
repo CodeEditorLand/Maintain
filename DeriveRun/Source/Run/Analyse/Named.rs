@@ -1,4 +1,4 @@
-//! # Derive::Run::Analyse::Named: Every type name one projected type mentions.
+//! # DeriveRun::Run::Analyse::Named: Every type name one projected type mentions.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Run::Analyse`; the parent module owns the shared
+//! - One leaf of `DeriveRun::Run::Analyse`; the parent module owns the shared
 //!   contract.
 
 /// Every type name one projected type mentions.

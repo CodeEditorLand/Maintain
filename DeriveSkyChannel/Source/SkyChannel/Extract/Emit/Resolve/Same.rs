@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Resolve::Same: Whether two targets name the same wire, prefix or arm set.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve::Same: Whether two targets name the same wire, prefix or arm set.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Resolve`; the parent
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Resolve`; the parent
 //!   module owns the shared contract.
 
 /// Whether two targets name the same wire, prefix or arm set.

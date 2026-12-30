@@ -1,0 +1,37 @@
+# CLIEliminate - The pure CLI eliminate command leaf crate: argument set, file walk, per-file transform, formatting and totals for the Eliminate verb.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CLIEliminate 🧹 - The pure CLI eliminate command leaf crate: argument set, file walk, per-file transform, formatting and totals for the Eliminate verb."
+edition.workspace = true
+license.workspace = true
+name = "CLIEliminate"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CLIEliminate"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Eliminate = { workspace = true }
+Evidential = { workspace = true }
+Format = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+clap = { workspace = true }
+globset = { workspace = true }

@@ -31,12 +31,12 @@
 //!   watch mode, refreshing `Target/Run/reload.signal` on a change and
 //!   restarting the development child on the debounced change generation
 //!   (mechanism:
-//!   `Run::Lifecycle::Process::Orchestrate::Launch::Watcher::Attach::Fn` and
+//!   `RunWatcher::Attach` and
 //!   `Runtime::Command::Stream::Supervised`).
 //! - `MUST` pass `--HotReload`, `--Watch` and `--LiveReloadPort` to the child
 //!   as `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`, overriding template,
 //!   shell, profile and `--Env` layers (mechanism:
-//!   `Run::Values::Environment::Switch::Apply::Fn`).
+//!   `RunSwitch::Apply::Fn`).
 //! - `MUST` build the Sky pages and materialize the embedded frontend
 //!   (`Build::Driver::CLI::Environment::Prepare_Embedded_Frontend::Fn`) before
 //!   `pnpm tauri dev`, so Tauri's `frontendDist` validation sees the same

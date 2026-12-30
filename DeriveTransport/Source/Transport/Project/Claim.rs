@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Claim: the effect-claim resolution against the transport-name index.
+//! # DeriveTransport::Transport::Project::Claim: the effect-claim resolution against the transport-name index.
 //!
 //! ## Contract
 //!
@@ -14,7 +14,7 @@
 //! ## Limits
 //!
 //! - A claim is a routing pattern, not a transport row;
-//!   `Derive::Transport::Fn::Fn` classifies a pattern claim by kind.
+//!   `DeriveTransport::Transport::Fn::Fn` classifies a pattern claim by kind.
 //!
 //! Because: the effect claim table and the manifest resolve names through one
 //! normalised index instead of comparing raw spellings.

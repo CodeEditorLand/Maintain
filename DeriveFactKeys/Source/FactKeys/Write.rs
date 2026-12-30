@@ -1,4 +1,4 @@
-//! # Derive::FactKeys::Write: write changed key artifacts atomically
+//! # DeriveFactKeys::FactKeys::Write: write changed key artifacts atomically
 //!
 //! ## Contract
 //!
@@ -29,7 +29,7 @@ pub fn Fn(RepoRoot:&std::path::Path) -> Result<usize, String> {
 	] {
 		let Absolute = RepoRoot.join(Relative);
 
-		if std::fs::read_to_string(&Absolute).ok().as_deref() == Some(Text) {
+		if Hosted::File::Same::Text(&Absolute, Text).unwrap_or(false) {
 			println!("unchanged {Relative}");
 
 			continue;

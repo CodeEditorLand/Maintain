@@ -11,8 +11,9 @@
 //! - `Dependencies`: the authored internal package edges (`dependencies` /
 //!   `devDependencies`) projected as the workspace version of the target
 //!   package. `External_Pins`: published `@codeeditorland/*` pins that are
-//!   deliberately not workspace links and stay verbatim (`Echo` pins published
-//!   `@codeeditorland/common@0.0.6`; `Rest` optional platform binaries).
+//!   deliberately not workspace links and stay verbatim (`Wind`, `Sky`, `Cocoon`
+//!   and `Echo` pin published `@codeeditorland/common@0.0.6`; `Rest` optional
+//!   platform binaries).
 //! - `Tsconfigs` and `Base_Tsconfigs`: the complete projected
 //!   `compilerOptions.paths` of each TypeScript consumer, including the
 //!   package-specific `vscode` and upstream `.d.ts` shims; `Source_Aliases`:
@@ -231,13 +232,10 @@ pub const Dependencies:&[Dependency_Spec] = &[
 		Target:"Common",
 	},
 	Dependency_Spec { Package:"Root", Group:"devDependencies", Target:"Rest" },
-	Dependency_Spec { Package:"Wind", Group:"dependencies", Target:"Common" },
 	Dependency_Spec { Package:"Wind", Group:"dependencies", Target:"Rest" },
-	Dependency_Spec { Package:"Sky", Group:"dependencies", Target:"Common" },
 	Dependency_Spec { Package:"Sky", Group:"dependencies", Target:"Rest" },
 	Dependency_Spec { Package:"Sky", Group:"dependencies", Target:"Wind" },
 	Dependency_Spec { Package:"Sky", Group:"dependencies", Target:"Worker" },
-	Dependency_Spec { Package:"Cocoon", Group:"dependencies", Target:"Common" },
 	Dependency_Spec { Package:"Cocoon", Group:"dependencies", Target:"Rest" },
 	Dependency_Spec { Package:"Cocoon", Group:"dependencies", Target:"Wind" },
 	Dependency_Spec { Package:"Rest", Group:"dependencies", Target:"Common" },
@@ -267,6 +265,33 @@ pub struct Pin_Spec {
 
 /// Published `@codeeditorland/*` pins that are not workspace links.
 pub const External_Pins:&[Pin_Spec] = &[
+	Pin_Spec {
+		Package:"Wind",
+
+		Group:"dependencies",
+
+		Name:"@codeeditorland/common",
+
+		Specifier:"0.0.6",
+	},
+	Pin_Spec {
+		Package:"Sky",
+
+		Group:"dependencies",
+
+		Name:"@codeeditorland/common",
+
+		Specifier:"0.0.6",
+	},
+	Pin_Spec {
+		Package:"Cocoon",
+
+		Group:"dependencies",
+
+		Name:"@codeeditorland/common",
+
+		Specifier:"0.0.6",
+	},
 	Pin_Spec {
 		Package:"Echo",
 

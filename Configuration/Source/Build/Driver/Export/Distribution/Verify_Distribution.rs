@@ -4,7 +4,7 @@
 /// asks for: the platform signature, the macOS notarization ticket and the
 /// updater manifest structure.
 ///
-/// `Configuration::Binary::{Sign,Notarize,Updater}` are declared settings and
+/// `ConfigurationCore::Binary::{Sign,Notarize,Updater}` are declared settings and
 /// the scripts `Script::Release::Sign`, `Script::Release::Notarize` and
 /// `Script::Release::Updater` produce the artefacts they name. When a
 /// credential or key is filled in, silently packaging an unsigned, unnotarized

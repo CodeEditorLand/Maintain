@@ -1,4 +1,4 @@
-//! # Derive::Handler::Extract::Read::WireOf: Derive the wire name from one ARRT module path (`Commands::Execute` ->
+//! # DeriveHandler::Handler::Extract::Read::WireOf: Derive the wire name from one ARRT module path (`Commands::Execute` ->
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Extract::Read`; the parent module owns the
+//! - One leaf of `DeriveHandler::Handler::Extract::Read`; the parent module owns the
 //!   shared contract.
 
 /// Derive the wire name from one ARRT module path (`Commands::Execute` ->

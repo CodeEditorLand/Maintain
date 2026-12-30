@@ -1,4 +1,4 @@
-//! # Derive::DTO::Parse::Parse_File: Parse one Rust source file into the current family item list.
+//! # DeriveDTO::DTO::Parse::Parse_File: Parse one Rust source file into the current family item list.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Parse`; the parent module owns the shared
 //!   contract.
 
 /// Parse one Rust source file into the current family item list.
@@ -37,7 +37,7 @@ pub fn Fn(
 		));
 	}
 
-	let Text = std::fs::read_to_string(File)
+	let Text = Hosted::Scan::File::Text(File)
 		.map_err(|Why| format!("dto: {}: {Why}", File.display()))?;
 
 	let Parsed = syn::parse_file(&Text)

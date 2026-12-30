@@ -10,16 +10,22 @@
 //!   `Provenance::Check::Coverage`: certificate-covered, gate-covered,
 //!   directive-only and uncovered ledger rows.
 //! - `Scan_Generated(&Root)`: scans declared generated outputs from the
-//!   generation ledger (`Generator::Registry::Generators`, `Derivations`,
-//!   `Other_Artifacts`), including code, Markdown, JSON certificates, TOML
-//!   metadata and declared output directories walked recursively, for stale
-//!   first-party source/module paths that no longer exist
-//!   (`generated-stale-path`) and stale std map markers in comments/strings
-//!   (`generated-stale-marker`; code tokens stay with
-//!   `Validate::Check::BBTree_Adoption`). Path scanning covers files, module
-//!   and directory references, and brace selectors on an existing base path.
-//!   Every finding carries the owning producer's exact regeneration command
-//!   from the ledger row; generated artifacts are never hand-edited.
+//!   generation ledger (`GeneratorRegistry::Generators`, `Derivations`,
+//!   `Other_Artifacts`), including code, Markdown, protocol files, npm
+//!   configuration (`.npmrc`), JSON certificates, TOML metadata and declared
+//!   output directories walked
+//!   recursively, for stale first-party source/module paths that no longer
+//!   exist (`generated-stale-path`) and stale markers (`generated-stale-marker`):
+//!   std map names in comments/strings (code tokens stay with
+//!   `Validate::Check::BBTree_Adoption`) and retired crate/module paths such
+//!   as `Maintain::Codegen::` or `Codegen::Generator::Surface::Policy::`.
+//!   Path scanning covers files, module and directory references, and brace
+//!   selectors on an existing base path. Every finding carries the owning
+//!   ledger row's producer, row ID and exact regeneration command; generated
+//!   artifacts are never hand-edited. `Generated_Scan::Regen_Commands` returns
+//!   the distinct non-empty commands in finding order and `Regen_Summary`
+//!   joins them for the single `Info` row `Run` emits when generated findings
+//!   remain.
 //! - `MUST NOT` write; `Maintain Provenance` owns the manifest write and
 //!   `Maintain Provenance --Check` owns the standalone exit status.
 //!
@@ -31,7 +37,9 @@
 //!   not parse Rust/TypeScript/JSON/TOML and skips build-output (`Target`)
 //!   paths, placeholders, globs and non-file ledger selectors. Extensionless
 //!   module references count as current when the path itself or its `.rs`,
-//!   `.ts` or `.tsx` sibling exists.
+//!   `.ts` or `.tsx` sibling exists. Retired crate/module markers are matched
+//!   lexically against the retired split-path list. Non-declared generated
+//!   files are not scanned.
 
 use ::ValidateModel::{Options, Report};
 
@@ -93,13 +101,20 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Report.Pass(
 			"generated artifact markers are current",
 			&format!(
-				"{} declared generated output(s) scanned; 0 stale source/module paths or template markers",
+				"{} declared generated output(s) scanned; 0 stale source/module paths or generated markers",
 				Generated.Scanned
 			),
 		);
 	} else {
 		for Each in &Generated.Findings {
 			Report.Error(Each.Check, &Each.Detail);
+		}
+
+		if let Some(Summary) = Generated.Regen_Summary() {
+			Report.Info(
+				"regenerate generated outputs through their owning producers",
+				&Summary,
+			);
 		}
 	}
 
@@ -115,6 +130,9 @@ pub struct Generated_Finding {
 	/// Root-relative generated output file path.
 	pub Output:String,
 
+	/// Owning ledger row regeneration command (empty when none is declared).
+	pub Regen:&'static str,
+
 	/// Detail including the exact regeneration command.
 	pub Detail:String,
 }
@@ -129,56 +147,83 @@ pub struct Generated_Scan {
 	pub Findings:Vec<Generated_Finding>,
 }
 
+impl Generated_Scan {
+	/// Distinct non-empty owning regeneration commands in finding order.
+	pub fn Regen_Commands(&self) -> Vec<&'static str> {
+		let mut Commands:Vec<&'static str> = Vec::new();
+
+		for Each in &self.Findings {
+			if !Each.Regen.is_empty() && !Commands.contains(&Each.Regen) {
+				Commands.push(Each.Regen);
+			}
+		}
+
+		Commands
+	}
+
+	/// Semicolon-joined owning regeneration summary for the `Run` Info row.
+	pub fn Regen_Summary(&self) -> Option<String> {
+		let Commands = self.Regen_Commands();
+
+		if Commands.is_empty() {
+			None
+		} else {
+			Some(Commands.join("; "))
+		}
+	}
+}
+
 /// Scan declared generated outputs and output directories for stale source
 /// paths and template markers.
 pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
 	let mut Roots:bbtree::unsync::BBTreeMap<
 		&'static str,
-		(&'static str, &'static str),
+		(&'static str, &'static str, &'static str),
 	> = bbtree::unsync::BBTreeMap::new();
 
-	for Row in ::Generator::Registry::Generators() {
+	for Row in ::GeneratorRegistry::Generators() {
 		for &Output in Row.Outputs {
 			if Is_Declared_Output_Candidate(Output) {
-				Roots.entry(Output).or_insert((Row.Producer, Row.Regen));
+				Roots.entry(Output).or_insert((Row.Producer, Row.Regen, Row.ID));
 			}
 		}
 	}
 
-	for Row in ::Generator::Registry::Derivations() {
+	for Row in ::GeneratorRegistry::Derivations() {
 		let Ledger = &Row.Ledger;
 
 		for &Output in Ledger.Outputs {
 			if Is_Declared_Output_Candidate(Output) {
 				Roots
 					.entry(Output)
-					.or_insert((Ledger.Producer, Ledger.Regen));
+					.or_insert((Ledger.Producer, Ledger.Regen, Ledger.ID));
 			}
 		}
 	}
 
-	for Row in ::Generator::Registry::Other_Artifacts() {
+	for Row in ::GeneratorRegistry::Other_Artifacts() {
 		let Ledger = &Row.Ledger;
 
 		for &Output in Ledger.Outputs {
 			if Is_Declared_Output_Candidate(Output) {
 				Roots
 					.entry(Output)
-					.or_insert((Ledger.Producer, Ledger.Regen));
+					.or_insert((Ledger.Producer, Ledger.Regen, Ledger.ID));
 			}
 		}
 	}
 
 	let mut Outputs:bbtree::unsync::BBTreeMap<
 		String,
-		(&'static str, &'static str),
+		(&'static str, &'static str, &'static str),
 	> = bbtree::unsync::BBTreeMap::new();
 
-	for (Output, (Producer, Regen)) in &Roots {
+	for (Output, (Producer, Regen, ID)) in &Roots {
 		let Output = *Output;
 		let Producer = *Producer;
 		let Regen = *Regen;
-		let At = Root.join(Output.as_str());
+		let ID = *ID;
+		let At = Root.join(Output);
 
 		if At.is_dir() {
 			let mut Files:Vec<String> = Vec::new();
@@ -188,18 +233,19 @@ pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
 			Files.sort();
 
 			for File in Files {
-				Outputs.entry(File).or_insert((Producer, Regen));
+				Outputs.entry(File).or_insert((Producer, Regen, ID));
 			}
 		} else if At.is_file() && Is_Scannable_File(Output) {
-			Outputs.entry(Output.to_string()).or_insert((Producer, Regen));
+			Outputs.entry(Output.to_string()).or_insert((Producer, Regen, ID));
 		}
 	}
 
 	let mut Scan = Generated_Scan::default();
 
-	for (Output, (Producer, Regen)) in &Outputs {
+	for (Output, (Producer, Regen, ID)) in &Outputs {
 		let Producer = *Producer;
 		let Regen = *Regen;
+		let ID = *ID;
 		let At = Root.join(Output.as_str());
 
 		if !At.is_file() {
@@ -241,8 +287,11 @@ pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
 
 				Output:Output.clone(),
 
+				Regen:Regen,
+
 				Detail:format!(
-					"{Output}: stale source path `{Token}` does not exist; regenerate with `{Regen}` (producer `{Producer}`) instead of editing the generated artifact by hand"
+					"{Output}: stale source path `{Token}` does not exist; {} instead of editing the generated artifact by hand",
+					Regen_Clause(Producer, Regen, ID)
 				),
 			});
 		}
@@ -266,11 +315,33 @@ pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
 
 					Output:Output.clone(),
 
+					Regen:Regen,
+
 					Detail:format!(
-						"{Output}: generated marker mentions std `{Name}`; regenerate with `{Regen}` (producer `{Producer}`) from its bbtree-emitting template instead of editing the generated artifact by hand"
+						"{Output}: generated marker mentions std `{Name}`; {} from its bbtree-emitting template instead of editing the generated artifact by hand",
+						Regen_Clause(Producer, Regen, ID)
 					),
 				});
 			}
+		}
+
+		let Module_Markers = Retired_Module_Hits(&Text);
+
+		if !Module_Markers.is_empty() {
+			let Joined = Module_Markers.join("`, `");
+
+			Scan.Findings.push(Generated_Finding {
+				Check:"generated-stale-marker",
+
+				Output:Output.clone(),
+
+				Regen:Regen,
+
+				Detail:format!(
+					"{Output}: generated marker mentions retired crate/module path(s) `{Joined}`; {} instead of editing the generated artifact by hand",
+					Regen_Clause(Producer, Regen, ID)
+				),
+			});
 		}
 	}
 
@@ -312,6 +383,8 @@ fn Is_Scannable_File(Output:&str) -> bool {
 		".md",
 		".json",
 		".toml",
+		".proto",
+		".npmrc",
 		".css",
 		".html",
 		".yaml",
@@ -319,6 +392,51 @@ fn Is_Scannable_File(Output:&str) -> bool {
 	]
 	.iter()
 	.any(|Suffix| Output.ends_with(*Suffix))
+}
+
+/// Retired crate/module path markers that must not remain in generated outputs.
+const Retired_Module_Markers:&[&str] = &[
+	"Maintain::Codegen::",
+	"Codegen::Generator::Surface::Policy::",
+	"Codegen::Generator::Services::Record::Manifest",
+	"Derive::DTO::",
+	"Derive::FactKeys::",
+	"Derive::Implementation::",
+	"Derive::Runtime::",
+	"Derive::Track::",
+	"Derive::Transport::",
+	"Derive::Reverse::",
+	"Derive::Editor::",
+	"Derive::Discard::",
+	"Derive::Channel::",
+	"Derive::Run::",
+	"Generator::Registry::",
+];
+
+/// Retired crate/module path markers present in one generated output.
+fn Retired_Module_Hits(Text:&str) -> Vec<&'static str> {
+	let mut Hits:Vec<&'static str> = Vec::new();
+
+	for &Marker in Retired_Module_Markers {
+		if Text.contains(Marker) && !Hits.contains(&Marker) {
+			Hits.push(Marker);
+		}
+	}
+
+	Hits
+}
+
+/// Regeneration guidance naming the ledger row, producer and exact command.
+pub fn Regen_Clause(Producer:&str, Regen:&str, ID:&str) -> String {
+	if Regen.is_empty() {
+		format!(
+			"regenerate through producer `{Producer}` (ledger row `{ID}` declares no regeneration command)"
+		)
+	} else {
+		format!(
+			"regenerate with `{Regen}` (producer `{Producer}`, ledger row `{ID}`)"
+		)
+	}
 }
 
 /// Collect scannable files below one declared generated output directory.

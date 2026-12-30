@@ -66,5 +66,5 @@ use serde_json::Value as JSONValue;
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;
 
-use crate::Build::Contract::Error::Enum;
+use ::BuildError::Enum;
 use self::Fn as DedupeJSON;

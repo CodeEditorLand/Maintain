@@ -467,14 +467,12 @@ impl Client {
 		let Target =
 			Wait_For_Target(Host, Port, Timeout, Duration::from_millis(400))?;
 
-		let Runtime = tokio::runtime::Builder::new_current_thread()
-			.enable_all()
-			.build()
+		let Runtime = Hosted::Execution::Runtime::Current_Thread()
 			.map_err(|Error| format!("CDP runtime: {Error}"))?;
 
 		let URL = Target.WebSocket_Debugger_URL.clone();
 
-		let Stream = Runtime.block_on(async move {
+		let Stream = Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
 			tokio::time::timeout(
 				Duration::from_secs(15),
 				connect_async(URL.as_str()),
@@ -548,7 +546,7 @@ impl Client {
 
 		let Next_ID = &mut self.Next_ID;
 
-		Runtime.block_on(Send_Async(
+		Hosted::Execution::Runtime::Block_On_Owned(Runtime, Send_Async(
 			Stream,
 			Events,
 			Next_ID,
@@ -631,7 +629,9 @@ impl Client {
 	pub fn Close(&mut self) {
 		let Stream = &mut self.Stream;
 
-		let _ = (&self.Runtime).block_on(async { Stream.close(None).await });
+		let _ = Hosted::Execution::Runtime::Block_On_Owned(&self.Runtime, async {
+			Stream.close(None).await
+		});
 	}
 }
 

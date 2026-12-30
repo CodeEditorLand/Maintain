@@ -28,4 +28,4 @@ pub fn Fn() -> Result<(), String> {
 	}
 }
 
-use crate::Assembly;
+use ::MaintainDeclaration::Assembly;

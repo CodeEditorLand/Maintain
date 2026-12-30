@@ -25,9 +25,10 @@ use std::path::Path;
 use super::{
 	Compute,
 	Derive::{Domain, Input},
-	Model::Graph,
 	Render,
 };
+
+use ::ContributionGraph::Model::Graph;
 
 fn Invariants(Graph:&Graph) -> Result<(), String> {
 	if Graph.Schema != "Land.ContributionGraph/1" {

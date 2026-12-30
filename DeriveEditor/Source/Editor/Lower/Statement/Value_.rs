@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Statement::Value_: Lower one expression.
+//! # DeriveEditor::Editor::Lower::Statement::Value_: Lower one expression.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Statement`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Lower::Statement`; the parent module owns the
 //!   shared contract.
 
 /// Lower one expression.

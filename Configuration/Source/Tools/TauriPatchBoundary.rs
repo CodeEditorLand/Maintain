@@ -29,6 +29,8 @@
 
 use std::{path::Path, process::Command};
 
+use bbtree::unsync::BBTreeSet;
+
 use crate::Tools::TauriSurface;
 
 /// The patch-boundary registry path.
@@ -87,10 +89,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 		);
 	}
 
-	let MarkerPattern = Registry
-		.get("markerPattern")
-		.and_then(|Each| Each.as_str())
-		.unwrap_or("");
+	let MarkerPattern = Hosted::JSON::Field::Str::Fn(&Registry, "markerPattern").unwrap_or("");
 
 	if let Some(Forks) = Registry.get("forks").and_then(|Each| Each.as_object())
 	{
@@ -126,10 +125,7 @@ pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 				continue;
 			}
 
-			let UpstreamBranch = Spec
-				.get("upstreamBranch")
-				.and_then(|Each| Each.as_str())
-				.unwrap_or("");
+			let UpstreamBranch = Hosted::JSON::Field::Str::Fn(Spec, "upstreamBranch").unwrap_or("");
 
 			let Some(Diff) =
 				Git(Root, Fork, &["diff", "--name-only", UpstreamBranch])
@@ -673,8 +669,6 @@ fn Git(Root:&Path, Fork:&str, Args:&[&str]) -> Option<String> {
 	#[cfg(windows)]
 	{
 		use std::os::windows::process::CommandExt;
-
-		use bbtree::unsync::BBTreeSet;
 
 		Command.creation_flags(0x0800_0000);
 	}

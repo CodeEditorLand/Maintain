@@ -1,4 +1,4 @@
-//! # Derive::Discard::Extract::Path_Ends: Whether one path ends with the given segment tail.
+//! # DeriveDiscard::Discard::Extract::Path_Ends: Whether one path ends with the given segment tail.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Discard::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveDiscard::Discard::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Whether one path ends with the given segment tail.

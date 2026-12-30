@@ -1,4 +1,4 @@
-//! # Derive::Runtime: what a construction could execute
+//! # DeriveRuntime::Runtime: what a construction could execute
 //!
 //! ## Contract
 //!

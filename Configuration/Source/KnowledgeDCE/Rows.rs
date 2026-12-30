@@ -233,11 +233,7 @@ pub fn State_Rows(
 }
 
 fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
-	let Get = |Name:&str| -> Option<&Store::Derived::Value::Enum> {
-		Row.Values.iter().find(|Each| Each.Name == Name).map(|Each| &Each.Value)
-	};
-
-	let Kind = match Get("Kind") {
+	let Kind = match Row.Column("Kind") {
 		Some(Store::Derived::Value::Enum::Text(Kind)) => Kind.as_str(),
 
 		_ => return None,
@@ -245,7 +241,7 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 
 	match Kind {
 		"Text" => {
-			match Get("Text") {
+			match Row.Column("Text") {
 				Some(Store::Derived::Value::Enum::Text(Text)) => {
 					Some(Value::String(Text.clone()))
 				},
@@ -255,7 +251,7 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 		},
 
 		"Flag" => {
-			match Get("Flag") {
+			match Row.Column("Flag") {
 				Some(Store::Derived::Value::Enum::Flag(Flag)) => {
 					Some(Value::Bool(*Flag))
 				},
@@ -265,7 +261,7 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 		},
 
 		"Number" => {
-			match Get("Number") {
+			match Row.Column("Number") {
 				Some(Store::Derived::Value::Enum::Unsigned(Number_Value)) => {
 					Some(Value::Number(Number::from(*Number_Value)))
 				},
@@ -275,7 +271,7 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 		},
 
 		"NumberText" => {
-			match Get("Text") {
+			match Row.Column("Text") {
 				Some(Store::Derived::Value::Enum::Text(Text)) => {
 					Text.parse::<i64>()
 						.ok()
@@ -312,18 +308,11 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 	let mut Nodes:BBTreeMap<String, Node> = BBTreeMap::new();
 
 	for Row in Rows {
-		let Kind =
-			Row.Values.iter().find(|Each| Each.Name == "Kind").and_then(
-				|Each| {
-					match &Each.Value {
-						Store::Derived::Value::Enum::Text(Text) => {
-							Some(Text.as_str())
-						},
+		let Kind = match Row.Column("Kind") {
+			Some(Store::Derived::Value::Enum::Text(Text)) => Text.as_str(),
 
-						_ => None,
-					}
-				},
-			)?;
+			_ => return None,
+		};
 
 		let Node_Value = match Kind {
 			"Object" => Node::Object(BBTreeMap::new()),

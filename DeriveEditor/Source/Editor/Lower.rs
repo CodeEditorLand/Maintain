@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower: one TypeScript construct into IR, or a refusal
+//! # DeriveEditor::Editor::Lower: one TypeScript construct into IR, or a refusal
 //!
 //! ## Contract
 //!

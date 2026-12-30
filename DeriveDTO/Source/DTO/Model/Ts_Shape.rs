@@ -1,4 +1,4 @@
-//! # Derive::DTO::Model::Ts_Shape: The TypeScript shape of one resolved Rust type.
+//! # DeriveDTO::DTO::Model::Ts_Shape: The TypeScript shape of one resolved Rust type.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Model`; the parent module owns the shared
 //!   contract.
 
 /// The TypeScript shape of one resolved Rust type.

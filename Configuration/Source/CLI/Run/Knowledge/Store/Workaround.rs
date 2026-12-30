@@ -22,7 +22,7 @@ pub fn Fn(Store:Option<String>) -> Type<()> {
 	});
 
 	let (Count, Obligations) =
-		crate::Knowledge::Workaround::Fn::Fn(std::path::Path::new(&Store))
+		::KnowledgeCore::Workaround::Fn::Fn(std::path::Path::new(&Store))
 			.map_err(::Generator::Runtime::Error::Enum::Knowledge)?;
 
 	println!(

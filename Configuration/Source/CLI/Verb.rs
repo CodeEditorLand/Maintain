@@ -321,7 +321,7 @@ pub enum Enum {
 	Documentation {
 		/// The documentation operation to run, or `Render` when it is omitted.
 		#[arg(value_enum)]
-		Operation:Option<crate::Documentation::Verb::Enum>,
+		Operation:Option<::DocumentationCore::Verb::Enum>,
 
 		/// Restrict the pass to these trees; every tree when omitted.
 		#[arg(long = "Only", value_delimiter = ',', alias = "only")]
@@ -1196,7 +1196,7 @@ pub enum Enum {
 	Eliminate {
 		/// The eliminate arguments, in the order the parser declares them.
 		#[command(flatten)]
-		Argument:crate::CLI::Eliminate::Struct,
+		Argument: ::CLIEliminate::Struct,
 	},
 
 	/// Bring up, tear down or inspect the development container stacks.
@@ -1337,7 +1337,7 @@ pub enum Enum {
 	Clean {
 		/// The cleanup scope to run; defaults to `Incremental`.
 		#[arg(value_enum, default_value = "Incremental")]
-		Operation:crate::Tools::PruneIncremental::Scope,
+		Operation: ::ToolsCore::PruneIncremental::Scope,
 
 		/// Delete the selected entries instead of only reporting them.
 		#[arg(long = "Apply", alias = "apply")]

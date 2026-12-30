@@ -2,11 +2,11 @@
 
 #[test]
 fn Fn() {
-	let _Serial = crate::Support::Land::Serial();
+	let _Serial = TestSupport::Serial::Fn();
 
 	let At = crate::Support::Land::Fn("documentation-publish-aggregate-policy");
 
-	let _Environment = crate::Support::Land::Isolate(&At);
+	let _Environment = TestSupport::Environment::Cache::Fn(&At, true);
 
 	Hosted::Stage::Reset();
 
@@ -47,6 +47,15 @@ fn Fn() {
 		Publish::Cache_Policy::HTML_Cache_Control
 	);
 
+	assert_eq!(
+		Manifest
+			.Links
+			.iter()
+			.map(|Each| Each.Name.as_str())
+			.collect::<Vec<_>>(),
+		vec!["Alpha", "Beta"]
+	);
+
 	assert!(Publish::Cache::Record(&At, &Manifest));
 
 	let Cross = Publish::Cross::Fn(&At).expect("cross");
@@ -73,6 +82,15 @@ fn Fn() {
 	assert_ne!(Alpha_Expected.Cache_Key, Aggregate_Expected.Cache_Key);
 
 	assert_ne!(Beta_Expected.Cache_Key, Aggregate_Expected.Cache_Key);
+
+	let mut Changed_Links = Aggregate_Expected.clone();
+
+	Changed_Links.Links[0].URL = "https://example.invalid/".to_string();
+
+	assert_ne!(
+		Publish::Manifest::Cache_Key(&Changed_Links),
+		Aggregate_Expected.Cache_Key
+	);
 
 	let Policy_Text = Policy::Fn(&At).expect("policy text");
 
@@ -168,6 +186,87 @@ fn Fn() {
 
 	assert_eq!(Cross.Verified, 3);
 
+	let Pruned = Publish::Gc::Fn(&At, &["Alpha".to_string(), "Beta".to_string()]);
+
+	assert_eq!(Pruned.Pruned_Trees, vec!["aggregate".to_string()]);
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross aggregate manifest pruned");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross.Failures.iter().any(|Each| {
+		Each.Tree == Render::Aggregate::Const
+			&& Each.Cause == "publish manifest not recorded"
+	}));
+
+	let Re_Recorded = Render::Repair(&At, &Aggregate, &Active)
+		.expect("render repair aggregate manifest");
+
+	assert!(!Re_Recorded.Repaired);
+
+	assert!(Re_Recorded.Recorded);
+
+	assert!(Re_Recorded.Success);
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross after aggregate re-record");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 3);
+
+	fs::remove_dir_all(&Beta.Directory).expect("remove beta tree");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross removed beta tree");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross
+		.Failures
+		.iter()
+		.any(|Each| Each.Tree == Render::Aggregate::Const));
+
+	let Pruned = Publish::Gc::Fn(&At, &["Alpha".to_string(), "aggregate".to_string()]);
+
+	assert_eq!(Pruned.Pruned_Trees, vec!["Beta".to_string()]);
+
+	assert!(Publish::Cache::Expected(&At, "Beta").is_none());
+
+	let Rebuilt = Render::Repair(&At, &Aggregate, &Active)
+		.expect("render repair aggregate after beta removal");
+
+	assert!(Rebuilt.Repaired);
+
+	assert!(Rebuilt.Recorded);
+
+	assert!(Rebuilt.Success);
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross after beta removal repair");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 2);
+
+	let Extra_Path = At.join(Tree::Path).join("doc").join("extra.html");
+
+	fs::write(&Extra_Path, "<p>extra</p>").expect("aggregate extra");
+
+	let Extra = Render::Repair(&At, &Aggregate, &Active)
+		.expect("render repair aggregate extra");
+
+	assert!(Extra.Repaired);
+
+	assert!(!Extra.Recorded);
+
+	assert!(Extra.Success);
+
+	assert!(!Extra_Path.exists());
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross after aggregate extra repair");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 2);
+
 	let Invalid = crate::Support::Land::Element(&At, "Bad.Name", "pub fn bad() {}\n");
 
 	let Invalid_Error = Publish::Manifest::Fn(&At, &Aggregate)
@@ -190,4 +289,5 @@ use std::{
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use LibraryMaintain::Documentation::{Header, Policy, Publish, Render, Scope, Tree};
+use ::DocumentationCore::{Header, Policy, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render};

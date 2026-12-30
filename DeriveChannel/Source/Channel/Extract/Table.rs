@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Table: The invocation's grammar: `Variant => "wire",` repeated.
+//! # DeriveChannel::Channel::Extract::Table: The invocation's grammar: `Variant => "wire",` repeated.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
 /// The invocation's grammar: `Variant => "wire",` repeated.

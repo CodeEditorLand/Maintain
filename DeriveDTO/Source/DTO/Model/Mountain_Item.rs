@@ -1,4 +1,4 @@
-//! # Derive::DTO::Model::Mountain_Item: One mapped Mountain serde item with its Rust and wire names.
+//! # DeriveDTO::DTO::Model::Mountain_Item: One mapped Mountain serde item with its Rust and wire names.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Model`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Model`; the parent module owns the shared
 //!   contract.
 
 /// One mapped Mountain serde item with its Rust and wire names.

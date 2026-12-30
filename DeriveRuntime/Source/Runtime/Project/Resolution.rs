@@ -1,4 +1,4 @@
-//! # Derive::Runtime::Project::Resolution: does the cache satisfy a pin?
+//! # DeriveRuntime::Runtime::Project::Resolution: does the cache satisfy a pin?
 //!
 //! ## Contract
 //!

@@ -34,3 +34,6 @@ Store = { workspace = true }
 # --- External crates ---
 bbtree = { workspace = true }
 serde = { workspace = true }
+
+[dev-dependencies]
+TestSupport = { workspace = true }

@@ -1,0 +1,27 @@
+# BuildManifest - The pure build manifest leaf crate: the [package] section a build reads.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "BuildManifest 📦 - The pure build manifest leaf crate: the [package] section a build reads."
+edition.workspace = true
+license.workspace = true
+name = "BuildManifest"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "BuildManifest"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- External crates ---
+serde = { workspace = true }

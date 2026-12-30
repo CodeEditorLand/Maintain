@@ -268,7 +268,6 @@ use std::path::Path;
 use ::Generator::Runtime::Error::Result::Type;
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
 
-use crate::Documentation::{
-	Render::{Identity, Location},
-	Scope,
-};
+use ::DocumentationCore::Scope;
+
+use crate::Documentation::Render::{Identity, Location};

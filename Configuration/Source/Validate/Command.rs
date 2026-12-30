@@ -31,10 +31,19 @@
 //!   certificate outcomes and certificate collector) and `certificate_outcomes`
 //!   is `Validate::Certificate::Outcomes_JSON`; `--JSONL` prints the report's
 //!   canonical JSON lines plus the shared outcomes JSONL, one `shard-provenance`
-//!   line, one `certificate-outcomes` line, one savings line and one
-//!   verification-prune line; `--Outcomes` prints the shared verification outcomes and a
+//!   line, one `certificate-outcomes` line, one `impact` line, one savings line
+//!   and one verification-prune line; `--Outcomes` prints the shared verification outcomes and a
 //!   selection/cache savings summary in text mode. Plain text output is
 //!   unchanged when the new flags are omitted.
+//! - Prune snapshot: the handler clears only the process-local last-prune
+//!   snapshot (`Validate::Incremental::Clear_Last_Prune`, pending invalidation
+//!   counts preserved) before running. `Validate::Run`/`Prune_Ledger` prunes the
+//!   Validate and certificate namespaces once on a passing cached run; only a
+//!   passing non-Full/Release run that did not already prune falls back to one
+//!   shared `Prune_Except(Gate_Owned_Namespaces)` pass (skipped inside a
+//!   `Bypass_Scope`). Failed, Full/Release and bypass runs never prune and
+//!   report no `verification_prune` snapshot, so a prior same-process prune can
+//!   never leak into this invocation's report.
 //! - Without any selection flag the handler is exactly the previous full
 //!   `Maintain Validate` run; the default pipeline is untouched.
 //! - With the opt-in `Reactor` Cargo feature and `LAND_REACTOR_VALIDATE`
@@ -247,12 +256,23 @@ pub fn Fn(
 		No_Cache:Force_Full,
 	};
 
+	crate::Validate::Incremental::Clear_Last_Prune();
+
 	let Report = crate::Validate::Run_Gated(&Options);
 
-	if !Force_Full && crate::Validate::Incremental::Last_Prune().is_none() {
-		let _ = crate::Validate::Incremental::Prune(
+	let Passed = !Report
+		.Results
+		.iter()
+		.any(|Each| Each.Level == ::ValidateModel::Report::Level::Error);
+
+	if !Force_Full
+		&& !crate::Validate::Incremental::Bypass_Active()
+		&& Passed
+		&& crate::Validate::Incremental::Last_Prune().is_none()
+	{
+		let _ = crate::Validate::Incremental::Prune_Except(
 			&Land_Root,
-			"",
+			crate::Validate::Incremental::Gate_Owned_Namespaces,
 			None,
 			crate::Validate::Incremental::Maximum_Entries,
 		);
@@ -327,6 +347,17 @@ pub fn Fn(
 			serde_json::json!({"kind":"certificate-outcomes","certificate_outcomes":crate::Validate::Certificate::Outcomes_JSON(&Land_Root)})
 		);
 
+		if let Some(Impact) = Extras
+			.iter()
+			.find(|Each| Each.0 == "impact")
+			.map(|Each| &Each.1)
+		{
+			println!(
+				"{}",
+				serde_json::json!({"kind":"impact","impact":Impact})
+			);
+		}
+
 		let Savings = crate::Validate::Incremental::Savings_JSON(
 			&Land_Root,
 			Selection.as_ref(),
@@ -391,10 +422,11 @@ pub fn Fn(
 		None => crate::Performance::Metrics::Selection::Full_With_Impact(&Land_Root),
 	};
 
-	let _ = crate::Performance::Metrics::Emit_Process(
+	let _ = crate::Performance::Metrics::Emit_Process_With_Bypass(
 		&Land_Root,
 		Metrics_Selection,
 		None,
+		Force_Full,
 	);
 
 	if Passed && Release {

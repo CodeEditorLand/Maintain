@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Import::Import: One named import from another module.
+//! # DeriveEditor::Editor::Extract::Import::Import: One named import from another module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Import`; the parent module owns the
+//! - One leaf of `DeriveEditor::Editor::Extract::Import`; the parent module owns the
 //!   shared contract.
 
 /// One named import from another module.

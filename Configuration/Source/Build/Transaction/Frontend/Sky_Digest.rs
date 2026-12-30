@@ -89,32 +89,12 @@ pub(crate) fn Relative_Files(Sky:&std::path::Path) -> Vec<String> {
 		return Vec::new();
 	}
 
-	let mut Files:Vec<String> = Vec::new();
-
-	Collect(Sky, Sky, &mut Files);
+	let mut Files:Vec<String> = Hosted::Walk::FilesAny::Fn(Sky, &[])
+		.iter()
+		.filter_map(|Path| Hosted::Path::Relative::Fn(Sky, Path))
+		.collect();
 
 	Files.sort();
 
 	Files
-}
-
-/// Collect file paths relative to `Root` with forward-slash separators.
-fn Collect(Root:&std::path::Path, Dir:&std::path::Path, Out:&mut Vec<String>) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		let Is_Directory = std::fs::symlink_metadata(&Path)
-			.map(|Meta| Meta.is_dir())
-			.unwrap_or(false);
-
-		if Is_Directory {
-			Collect(Root, &Path, Out);
-		} else if let Ok(Rel) = Path.strip_prefix(Root) {
-			Out.push(Hosted::Path::Slash::Fn(&Rel.to_string_lossy()));
-		}
-	}
 }

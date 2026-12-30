@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Binding: the binding and declaration lowering
+//! # DeriveEditor::Editor::Lower::Binding: the binding and declaration lowering
 //!
 //! ## Contract
 //!

@@ -5,7 +5,7 @@
 /// Empty means every regime; `Key=Value` means the environment variable `Key`
 /// must equal `Value`; a bare name means that environment variable must be set
 /// and non-empty.
-pub(in crate::Knowledge::Cycle::Placement) fn Fn(Regime:&str) -> bool {
+pub(in crate::Knowledge::Placement) fn Fn(Regime:&str) -> bool {
 	if Regime.is_empty() {
 		return true;
 	}

@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Helper::Helpers: Read every `...::<Module>::Fn` path reference in one Rust module.
+//! # DeriveSkyChannel::SkyChannel::Extract::Helper::Helpers: Read every `...::<Module>::Fn` path reference in one Rust module.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Helper`; the parent module owns
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Helper`; the parent module owns
 //!   the shared contract.
 
 /// Read every `...::<Module>::Fn` path reference in one Rust module.

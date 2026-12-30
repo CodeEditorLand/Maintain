@@ -6,7 +6,7 @@ const SkyChannelSegments: readonly string[] = [__LAND_TEMPLATE_SEGMENTS__];
 
 // Every distinct EmittedFrom path as a list of segment indices.
 const SkyChannelPaths: readonly (readonly number[])[] = [
-	__LAND_TEMPLATE_PATHS__,
+	__LAND_TEMPLATE_PATHS__
 ];
 
 // Every channel wire name, in row order.

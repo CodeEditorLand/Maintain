@@ -1,4 +1,4 @@
-//! # Derive::DTO::Parse::Parse_Families: Parse every family tree into raw items.
+//! # DeriveDTO::DTO::Parse::Parse_Families: Parse every family tree into raw items.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::DTO::Parse`; the parent module owns the shared
+//! - One leaf of `DeriveDTO::DTO::Parse`; the parent module owns the shared
 //!   contract.
 
 /// Parse every family tree into raw items.

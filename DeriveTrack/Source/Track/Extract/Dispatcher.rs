@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Dispatcher: the dispatcher sequence and file readers.
+//! # DeriveTrack::Track::Extract::Dispatcher: the dispatcher sequence and file readers.
 //!
 //! ## Contract
 //!

@@ -75,7 +75,6 @@ pub fn Fn(Element:&str) -> Type<String> {
 	let mut Between = Hosted::Text::Builder::Struct::New();
 
 	Between
-		.Text(";")
 		.Text("\n\n")
 		.Text(super::Constants::ResolutionMarker::Const)
 		.Text(Middle);

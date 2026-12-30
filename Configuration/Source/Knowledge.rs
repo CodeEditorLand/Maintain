@@ -2,35 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `MUST` expose the bounded context's child modules and hold no definition
+//! - `MUST` expose the bounded context's Maintain children and hold no definition
 //!   here (mechanism: module declarations only).
+//! - `MUST` keep only the Build-dependent children (`Pages` and `Placement`) in
+//!   Maintain: the pure records and operations (`Ask`, `Claim`, `Dispatch`,
+//!   `Duplicate`, `Ingest`, `Publish`, `Reconcile`, `Round` and `Workaround`)
+//!   live in the lower `KnowledgeCore` leaf crate (`::KnowledgeCore::<Child>`),
+//!   and the lower database, export, read-only, record and scope owners live in
+//!   the `Knowledge` leaf crate (`::Knowledge::<Child>`).
 //!
 //! ## Limits
 //!
-//! - Nothing at this level: declaration file; `Ask`, `Claim`, `Dispatch`,
-//!   `Duplicate`, `Ingest`, `Publish`, `Round`, `Placement`, `Pages`,
-//!   `Workaround`, `Reader` and `Reconcile` own the records and operations. The
-//!   lower database, export, read-only, record and scope owners live in the
-//!   `Knowledge` crate (`::Knowledge::<Child>`).
+//! - Nothing at this level: declaration file; `Pages` and `Placement` own the
+//!   Build-backed publication and placement records.
 //!
-//! ## Categories
-//!
-//! - `Store` groups `Reader` and `Reconcile`.
-//! - `Flow` groups `Ask`, `Claim`, `Dispatch`, `Duplicate`, `Ingest` and
-//!   `Publish`.
-//! - `Cycle` groups `Round`, `Placement`, `Pages` and `Workaround`.
-//!
-//! All three categories are public and re-exported at this root, so every
-//! original path (`Knowledge::<Child>`) remains valid.
-//!
-//! Schema index: `Knowledge` declares the context's category routers.
+//! Schema index: `Knowledge` declares the context's Build-backed children.
 
-pub mod Store;
+pub mod Pages;
 
-pub mod Flow;
-
-pub mod Cycle;
-
-pub use Store::*;
-pub use Flow::*;
-pub use Cycle::*;
+pub mod Placement;

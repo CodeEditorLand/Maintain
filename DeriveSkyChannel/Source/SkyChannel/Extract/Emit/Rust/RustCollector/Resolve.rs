@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Rust::RustCollector::Resolve: The channel target an expression resolves to, when it resolves.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector::Resolve: The channel target an expression resolves to, when it resolves.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Rust::RustCollector`; the
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Rust::RustCollector`; the
 //!   parent module owns the shared contract.
 
 impl Struct<'_> {

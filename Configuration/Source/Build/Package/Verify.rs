@@ -66,15 +66,25 @@ fn Verify_Package_With(
 
 	let mut Manifest:Option<Package_Manifest> = None;
 
-	match std::fs::read(&Manifest_Path) {
-		Ok(Bytes) => {
+	match Hosted::Digest::Stream::Read(&Manifest_Path) {
+		Ok((Digest, Bytes)) => {
 			Build_JSON = Some(File_Stamp {
-				Bytes:Bytes.len() as u64,
+				Bytes,
 
-				SHA256:crate::Build::Package::Checksum::Digest(&Bytes),
+				SHA256:Digest.to_ascii_uppercase(),
 			});
 
-			match serde_json::from_slice::<Package_Manifest>(&Bytes) {
+			let Parsed:Result<Package_Manifest, String> =
+				std::fs::File::open(&Manifest_Path)
+					.map_err(|Why| Why.to_string())
+					.and_then(|Handle| {
+						serde_json::from_reader::<_, Package_Manifest>(
+							std::io::BufReader::new(Handle),
+						)
+						.map_err(|Why| Why.to_string())
+					});
+
+			match Parsed {
 				Ok(Parsed) => {
 					if Parsed.Schema != Schema_ID {
 						Errors.push(format!(

@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Suffix::Collect_Suffixes: The suffix literals named in one module, narrowed to `Events` wires.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix::Collect_Suffixes: The suffix literals named in one module, narrowed to `Events` wires.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::SkyChannel::Extract::Emit::Suffix`; the parent module
+//! - One leaf of `DeriveSkyChannel::SkyChannel::Extract::Emit::Suffix`; the parent module
 //!   owns the shared contract.
 
 /// The suffix literals named in one module, narrowed to strings that complete

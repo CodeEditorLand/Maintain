@@ -1,4 +1,4 @@
-//! # Derive::Track::Extract::Form::Text: The source text of one expression, for an unclassified form.
+//! # DeriveTrack::Track::Extract::Form::Text: The source text of one expression, for an unclassified form.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Track::Extract::Form`; the parent module owns the
+//! - One leaf of `DeriveTrack::Track::Extract::Form`; the parent module owns the
 //!   shared contract.
 
 /// The source text of one expression, for an unclassified form.

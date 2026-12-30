@@ -1,4 +1,4 @@
-//! # Derive::Transport::Extract::Source::Cell: The value of one named string cell, or an empty string.
+//! # DeriveTransport::Transport::Extract::Source::Cell: The value of one named string cell, or an empty string.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Extract::Source`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Extract::Source`; the parent module owns
 //!   the shared contract.
 
 /// The value of one named string cell, or an empty string.

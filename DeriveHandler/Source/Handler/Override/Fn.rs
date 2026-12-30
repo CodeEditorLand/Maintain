@@ -1,4 +1,4 @@
-//! # Derive::Handler::Override::Fn: The explicit wire for one ARRT module path, when the table names it.
+//! # DeriveHandler::Handler::Override::Fn: The explicit wire for one ARRT module path, when the table names it.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Handler::Override`; the parent module owns the shared
+//! - One leaf of `DeriveHandler::Handler::Override`; the parent module owns the shared
 //!   contract.
 
 /// The explicit wire for one ARRT module path, when the table names it.

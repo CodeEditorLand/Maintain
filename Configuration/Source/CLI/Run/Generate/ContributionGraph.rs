@@ -48,9 +48,9 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 	let Check = matches!(Operation, Some(Verb::Enum::Check));
 
 	match Check {
-		true => crate::Facts::Ensure::Check(&LandRoot),
+		true => ::Facts::Ensure::Check(&LandRoot),
 
-		false => crate::Facts::Ensure::Auto(&LandRoot),
+		false => ::Facts::Ensure::Auto(&LandRoot),
 	}
 	.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
@@ -81,7 +81,7 @@ pub fn Fn(Operation:Option<Verb::Enum>) -> Type<()> {
 			// The gate derives through the shared machine; hold the facts
 			// prelude read-only so a stale fact tree refuses instead of being
 			// regenerated during a check.
-			let _Read_Only = crate::Facts::Read_Only::Enter();
+			let _Read_Only = ::Facts::Read_Only::Enter();
 
 			crate::ContributionGraph::Gate::Check(&LandRoot)
 				.map_err(::Generator::Runtime::Error::Enum::Refused)?;

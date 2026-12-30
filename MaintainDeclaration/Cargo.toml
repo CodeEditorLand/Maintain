@@ -1,0 +1,29 @@
+# MaintainDeclaration - The pure Maintain Element declaration leaf crate: the Element adapter row, Composite assembly and sealed tool uses.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "MaintainDeclaration 📜 - The pure Maintain Element declaration leaf crate: the Element adapter row, Composite assembly and sealed tool uses."
+edition.workspace = true
+license.workspace = true
+name = "MaintainDeclaration"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "MaintainDeclaration"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Composite = { workspace = true }
+Compositional = { workspace = true }
+Store = { workspace = true }

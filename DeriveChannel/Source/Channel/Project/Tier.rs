@@ -1,4 +1,4 @@
-//! # Derive::Channel::Project::Tier: one route prefix and its tier capability
+//! # DeriveChannel::Channel::Project::Tier: one route prefix and its tier capability
 //!
 //! ## Contract
 //!

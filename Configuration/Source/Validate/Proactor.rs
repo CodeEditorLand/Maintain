@@ -39,8 +39,8 @@
 //!   validator's input/owner/generator/configuration digests are unchanged.
 //! - Every admitted job is a `Reactor::Operation::Operations` entry with a
 //!   generational `RequestKey`, a total deadline (`Options::Timeout`) and a
-//!   permit. The job body runs on `tokio::task::spawn_blocking`, never on the
-//!   actor task.
+//!   permit. The job body runs on `Hosted::Execution::Spawn::Blocking`
+//!   (`Lane::Background`), never on the actor task.
 //! - Read-only guarantee: every validator job enters `Facts::Read_Only` on its
 //!   blocking worker thread, so any shared Deriver prelude reached by a
 //!   validator verifies facts read-only and never runs `Rest Fact`; the only
@@ -896,17 +896,23 @@ impl Owner {
 
 		let Handle = match Operations.try_submit_timeout(
 			async move {
-				tokio::task::spawn_blocking(move || {
-					// Every validation job runs read-only: enter the
-					// thread-local facts guard on the blocking worker thread so
-					// any shared Deriver prelude reached by a validator
-					// verifies facts read-only and never runs `Rest Fact`.
-					let _Read_Only = crate::Facts::Read_Only::Enter();
+				let Task = Hosted::Execution::Spawn::Blocking(
+					Hosted::Execution::Lane::Enum::Background,
+					move || {
+						// Every validation job runs read-only: enter the
+						// thread-local facts guard on the blocking worker
+						// thread so any shared Deriver prelude reached by a
+						// validator verifies facts read-only and never runs
+						// `Rest Fact`.
+						let _Read_Only = ::Facts::Read_Only::Enter();
 
-					Task_Runner(&Task_Name, &Options)
-				})
-				.await
-				.map_err(|Why| format!("validator worker failed: {Why}"))?
+						Task_Runner(&Task_Name, &Options)
+					},
+				)
+				.await;
+
+				Task.await
+					.map_err(|Why| format!("validator worker failed: {Why}"))?
 			},
 			self.Options.Timeout,
 		) {
@@ -1011,11 +1017,12 @@ impl Owner {
 			}
 
 			if let Some(Operations) = self.Operations.clone() {
-				if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-					Runtime.spawn(async move {
+				let _ = Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::Enum::Background,
+					async move {
 						let _ = Operations.cancel(Flight.Op).await;
-					});
-				}
+					},
+				);
 			}
 		}
 
@@ -1076,16 +1083,15 @@ impl ReactorTrait for Owner {
 					return;
 				};
 
-				match tokio::runtime::Handle::try_current() {
-					Ok(Runtime) => {
-						Runtime.spawn(async move {
+				if Hosted::Execution::Runtime::Available() {
+					let _ = Hosted::Execution::Spawn::Owned(
+						Hosted::Execution::Lane::Enum::Background,
+						async move {
 							let _ = Reply.send(Operations.cancel(Op).await);
-						});
-					},
-
-					Err(_) => {
-						let _ = Reply.send(false);
-					},
+						},
+					);
+				} else {
+					let _ = Reply.send(false);
 				}
 			},
 
@@ -1096,16 +1102,15 @@ impl ReactorTrait for Owner {
 					return;
 				};
 
-				match tokio::runtime::Handle::try_current() {
-					Ok(Runtime) => {
-						Runtime.spawn(async move {
+				if Hosted::Execution::Runtime::Available() {
+					let _ = Hosted::Execution::Spawn::Owned(
+						Hosted::Execution::Lane::Enum::Background,
+						async move {
 							let _ = Reply.send(Operations.cancel_all().await);
-						});
-					},
-
-					Err(_) => {
-						let _ = Reply.send(0);
-					},
+						},
+					);
+				} else {
+					let _ = Reply.send(0);
 				}
 			},
 
@@ -1164,18 +1169,17 @@ impl Drop for Handle_Inner {
 			return;
 		}
 
-		match tokio::runtime::Handle::try_current() {
-			Ok(Runtime) => {
-				let Actor = self.Actor.clone();
+		let Actor = self.Actor.clone();
 
-				Runtime.spawn(async move {
+		if Hosted::Execution::Runtime::Available() {
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::Enum::Background,
+				async move {
 					let _ = Actor.send(Command::Shutdown).await;
-				});
-			},
-
-			Err(_) => {
-				let _ = self.Actor.try_send(Command::Shutdown);
-			},
+				},
+			);
+		} else {
+			let _ = self.Actor.try_send(Command::Shutdown);
 		}
 	}
 }
@@ -1425,20 +1429,17 @@ pub fn Requested() -> bool {
 /// blocking runtime cannot be started from inside one) or when the runtime
 /// cannot be built.
 pub fn Run(Bag:&::ValidateModel::Options::Struct) -> Report {
-	if tokio::runtime::Handle::try_current().is_ok() {
+	if Hosted::Execution::Runtime::Available() {
 		return crate::Validate::Run(Bag);
 	}
 
-	let Runtime = match tokio::runtime::Builder::new_current_thread()
-		.enable_all()
-		.build()
-	{
+	let Runtime = match Hosted::Execution::Runtime::Current_Thread() {
 		Ok(Runtime) => Runtime,
 
 		Err(_) => return crate::Validate::Run(Bag),
 	};
 
-	let Report = Runtime.block_on(async {
+	let Report = Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async {
 		let Handle = Start(Options::default(), |_| {});
 
 		Handle.Run(Bag).await
@@ -1528,11 +1529,12 @@ fn Launch(
 					// At most `Max_In_Flight` completions can need this
 					// bounded fallback: each in-flight operation settles
 					// exactly once.
-					if let Ok(Runtime) = tokio::runtime::Handle::try_current() {
-						Runtime.spawn(async move {
+					let _ = Hosted::Execution::Spawn::Owned(
+						Hosted::Execution::Lane::Enum::Background,
+						async move {
 							let _ = Retry.send(Pending).await;
-						});
-					}
+						},
+					);
 				},
 
 				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {},
@@ -2107,7 +2109,7 @@ mod Tests {
 
 			 _Options:&Validator_Options::Struct|
 			 -> Result<Report, String> {
-				if !crate::Facts::Read_Only::Active() {
+				if !::Facts::Read_Only::Active() {
 					return Err(String::from(
 						"validator worker ran without the read-only facts guard",
 					));
@@ -2128,7 +2130,7 @@ mod Tests {
 
 		// The guard is thread-local to the worker; the caller's thread is not
 		// left read-only.
-		assert!(!crate::Facts::Read_Only::Active());
+		assert!(!::Facts::Read_Only::Active());
 	}
 
 	#[tokio::test]

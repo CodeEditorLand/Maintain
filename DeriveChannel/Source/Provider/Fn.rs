@@ -1,4 +1,4 @@
-//! # Derive::Provider::Fn: Derive the provider rows from the channel swallow policy.
+//! # DeriveChannel::Provider::Fn: Derive the provider rows from the channel swallow policy.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Provider`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Provider`; the parent module owns the shared
 //!   contract.
 
 /// Derive the provider rows from the channel swallow policy.
@@ -20,7 +20,7 @@ pub fn Fn(
 ) -> Result<Vec<Store::Inventory::Provider::Type>, String> {
 	let At = LandRoot.join(Source);
 
-	let Text = M!((std::fs::read_to_string(&At)) |> Context(At.display()))?;
+	let Text = M!((Hosted::Scan::File::Text(&At)) |> Context(At.display()))?;
 
 	let (_, _, _, Swallows) = RouteTable::Fn::Fn(LandRoot, &Text, Source)
 		.map_err(|Each| Each.join("; "))?;

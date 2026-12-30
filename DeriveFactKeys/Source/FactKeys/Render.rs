@@ -1,4 +1,4 @@
-//! # Derive::FactKeys::Render: render the generated key module
+//! # DeriveFactKeys::FactKeys::Render: render the generated key module
 //!
 //! ## Contract
 //!

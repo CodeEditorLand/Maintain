@@ -6,9 +6,10 @@
 //! - `Fn(LandRoot, Covered) -> Outcome`: walks the publish namespace in the
 //!   shared `Hosted::Stage::Cache::Manager_Of(LandRoot)`; evicts entries whose
 //!   tree is no longer in `Covered` or whose payload is corrupt/foreign/for
-//!   another tree or whose payload `Cache_Key` disagrees with its entry source
-//!   (including legacy manifests missing the current manifest shape), then runs
-//!   the shared bounded `Hosted::Stage::Cache::Collect` to collect
+//!   another tree, whose payload `Cache_Key` disagrees with its entry source, or
+//!   whose entry producer disagrees with the manifest schema producer (including
+//!   legacy manifests missing the current manifest shape), then runs the shared
+//!   bounded `Hosted::Stage::Cache::Collect` to collect
 //!   expired/over-cap entries and unreferenced content objects.
 //!
 //! ## Limits
@@ -47,6 +48,7 @@ pub fn Fn(LandRoot:&Path, Covered:&[String]) -> Outcome {
 			Manifest.Schema == super::Manifest::Schema
 				&& Manifest.Tree == Entry.Name
 				&& Manifest.Cache_Key == Entry.Source
+				&& Entry.Producer == super::Cache::Producer(&Manifest.Schema)
 		});
 
 		if Known && Decoded.is_some() {

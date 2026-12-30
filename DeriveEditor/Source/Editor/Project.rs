@@ -1,4 +1,4 @@
-//! # Derive::Editor::Project: the behavioural IR a consumer reads
+//! # DeriveEditor::Editor::Project: the behavioural IR a consumer reads
 //!
 //! ## Contract
 //!

@@ -355,8 +355,18 @@ export const GATES: readonly GateRow[] = GateRowValues.map(([Kind, Expression]) 
 	Expression: LivenessStrings[Expression]!,
 }));
 
+// PROFILES is emitted in sorted Profile order; binary search keeps lookups O(log n).
 export function Profile(name: string): ProfileRow | undefined {
-	return PROFILES.find(row => row.Profile === name);
+	let Low = 0;
+	let High = PROFILES.length - 1;
+	while (Low <= High) {
+		const Middle = (Low + High) >>> 1;
+		const Row = PROFILES[Middle]!;
+		if (Row.Profile === name) return Row;
+		if (Row.Profile < name) Low = Middle + 1;
+		else High = Middle - 1;
+	}
+	return undefined;
 }
 
 export function LiveEntries(profile: string): readonly string[] {

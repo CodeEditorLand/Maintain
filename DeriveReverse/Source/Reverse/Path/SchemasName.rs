@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Path::SchemasName: the Rest protocol schema facts read through `Build::Contract::Fact::Read::Fn`.
+//! # DeriveReverse::Reverse::Path::SchemasName: the Rest protocol schema facts read through `Build::Contract::Fact::Read::Fn`.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Path`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Path`; the parent module owns the shared
 //!   contract.
 
 /// The Rest protocol schema facts read through

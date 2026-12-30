@@ -33,6 +33,9 @@
 //!   the tree's shared rustdoc files (`crates.js`, `help.html`, `index.html`,
 //!   `search-index.js`, `search-index.json`, `settings.html`, `src-files.js`,
 //!   `search.index`, `static.files`, `trait.impl`, `type.impl`).
+//! - `Existing_Outputs(LandRoot, Element, Entry_Name, Targets)`: the existing
+//!   owned doc-tree output paths (`At`) for one crate or shared entry without
+//!   hashing, shared by `Outputs`/`Shared_Outputs` and GC marker validation.
 //! - `Probe` / `Record`: `Hosted::Stage::Cache::Probe_Restore` over the crate's
 //!   content-addressed directory objects; a hit or verified restore reuses the
 //!   crate's pages without running cargo, and a miss re-renders only that crate
@@ -74,6 +77,10 @@
 /// crate rendering semantics change (never on an unrelated package-version
 /// bump).
 pub const Generator:&str = "Maintain.Documentation.Crate@1";
+
+/// Shared metadata marker suffix below `<tree>.`; contains a dot so it can
+/// never collide with a crate target name (crate target names have no dots).
+pub(crate) const Shared_Suffix:&str = "shared.metadata";
 
 /// Kind of one documented crate target.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -404,7 +411,7 @@ pub fn Digest(
 
 /// The per-Element target-dir cache manager.
 pub fn Manager(Element:&Scope::Struct) -> Hosted::Cache::Manager::Manager {
-	let mut Limits = Hosted::Cache::Limits::From_Env("LAND_STAGE_CACHE");
+	let mut Limits = Hosted::Cache::Layout::Limits(Hosted::Cache::Layout::Kind::Stage);
 
 	// This root is dedicated to one Element's rustdoc output: its objects and
 	// entries are bounded by that tree's own doc directories, so entry, byte
@@ -472,36 +479,35 @@ pub fn Shared_Identity(
 
 	Hosted::Stage::Cache::Identity::New(
 		"maintain-documentation-crate",
-		&format!("{}.shared", Element.Name),
+		&format!("{}.{}", Element.Name, Shared_Suffix),
 		Generator,
 	)
 	.With_Input(&Input)
 	.With_Configuration(&Configuration)
 }
 
-/// One crate's owned doc directory rows.
-pub fn Outputs(
+/// Existing owned doc-tree outputs of one crate target as `(At, path)` pairs.
+fn Crate_Paths(
 	LandRoot:&Path,
+
 	Element:&Scope::Struct,
+
 	Crate:&Target,
-) -> Vec<Hosted::Stage::Cache::Output> {
+) -> Vec<(String, PathBuf)> {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	let Prefix = Element_Prefix(LandRoot, Element);
 
-	let mut Out:Vec<Hosted::Stage::Cache::Output> = Vec::new();
+	let mut Out:Vec<(String, PathBuf)> = Vec::new();
 
 	for Relative in [Crate.Name.clone(), format!("src/{}", Crate.Name)] {
 		let At = Doc.join(&Relative);
 
 		if At.is_dir() {
-			if let Ok((Digest, _)) = Hosted::Digest::Tree::Directory(&At) {
-				Out.push(Hosted::Stage::Cache::Output {
-					At:format!("{}/{}/doc/{}", Prefix, Tree::Path, Relative),
-
-					Digest,
-				});
-			}
+			Out.push((
+				format!("{}/{}/doc/{}", Prefix, Tree::Path, Relative),
+				At,
+			));
 		}
 	}
 
@@ -510,40 +516,35 @@ pub fn Outputs(
 	let Json_At = Doc.join(&Crate_Json);
 
 	if Json_At.is_file() {
-		if let Ok(Digest) = Hosted::Digest::File::Fn(&Json_At) {
-			Out.push(Hosted::Stage::Cache::Output {
-				At:format!("{}/{}/doc/{}", Prefix, Tree::Path, Crate_Json),
-
-				Digest,
-			});
-		}
+		Out.push((
+			format!("{}/{}/doc/{}", Prefix, Tree::Path, Crate_Json),
+			Json_At,
+		));
 	}
 
 	Out
 }
 
-/// One tree's shared rustdoc output rows.
-pub fn Shared_Outputs(
+/// Existing shared rustdoc outputs of one tree as `(At, path)` pairs.
+fn Shared_Paths(
 	LandRoot:&Path,
+
 	Element:&Scope::Struct,
-) -> Vec<Hosted::Stage::Cache::Output> {
+) -> Vec<(String, PathBuf)> {
 	let Doc = Element.Directory.join(Tree::Path).join("doc");
 
 	let Prefix = Element_Prefix(LandRoot, Element);
 
-	let mut Out:Vec<Hosted::Stage::Cache::Output> = Vec::new();
+	let mut Out:Vec<(String, PathBuf)> = Vec::new();
 
 	for Name in SHARED_FILES {
 		let At = Doc.join(Name);
 
 		if At.is_file() {
-			if let Ok(Digest) = Hosted::Digest::File::Fn(&At) {
-				Out.push(Hosted::Stage::Cache::Output {
-					At:format!("{}/{}/doc/{}", Prefix, Tree::Path, Name),
-
-					Digest,
-				});
-			}
+			Out.push((
+				format!("{}/{}/doc/{}", Prefix, Tree::Path, Name),
+				At,
+			));
 		}
 	}
 
@@ -551,17 +552,84 @@ pub fn Shared_Outputs(
 		let At = Doc.join(Name);
 
 		if At.is_dir() {
-			if let Ok((Digest, _)) = Hosted::Digest::Tree::Directory(&At) {
-				Out.push(Hosted::Stage::Cache::Output {
-					At:format!("{}/{}/doc/{}", Prefix, Tree::Path, Name),
-
-					Digest,
-				});
-			}
+			Out.push((
+				format!("{}/{}/doc/{}", Prefix, Tree::Path, Name),
+				At,
+			));
 		}
 	}
 
 	Out
+}
+
+/// Hash existing owned output paths into stage-cache output rows.
+fn Digest_Paths(Paths:Vec<(String, PathBuf)>) -> Vec<Hosted::Stage::Cache::Output> {
+	Paths
+		.into_iter()
+		.filter_map(|(At, Path)| {
+			let Digest = if Path.is_dir() {
+				Hosted::Digest::Tree::Directory(&Path)
+					.ok()
+					.map(|(Digest, _)| Digest)
+			} else {
+				Hosted::Digest::File::Fn(&Path).ok()
+			};
+
+			Digest.map(|Digest| Hosted::Stage::Cache::Output { At, Digest })
+		})
+		.collect()
+}
+
+/// One crate's owned doc directory rows.
+pub fn Outputs(
+	LandRoot:&Path,
+
+	Element:&Scope::Struct,
+
+	Crate:&Target,
+) -> Vec<Hosted::Stage::Cache::Output> {
+	Digest_Paths(Crate_Paths(LandRoot, Element, Crate))
+}
+
+/// One tree's shared rustdoc output rows.
+pub fn Shared_Outputs(
+	LandRoot:&Path,
+
+	Element:&Scope::Struct,
+) -> Vec<Hosted::Stage::Cache::Output> {
+	Digest_Paths(Shared_Paths(LandRoot, Element))
+}
+
+/// Existing owned doc-tree output paths (`At`) for one crate or shared entry,
+/// without hashing, so GC can require markers to list every current output.
+pub(crate) fn Existing_Outputs(
+	LandRoot:&Path,
+
+	Element:&Scope::Struct,
+
+	Entry_Name:&str,
+
+	Targets:&[Target],
+) -> Vec<String> {
+	let Some(Suffix) = Entry_Name.strip_prefix(&format!("{}.", Element.Name)) else {
+		return Vec::new();
+	};
+
+	if Suffix == Shared_Suffix {
+		return Shared_Paths(LandRoot, Element)
+			.into_iter()
+			.map(|(At, _)| At)
+			.collect();
+	}
+
+	match Targets.iter().find(|Crate| Crate.Name == Suffix) {
+		Some(Crate) => Crate_Paths(LandRoot, Element, Crate)
+			.into_iter()
+			.map(|(At, _)| At)
+			.collect(),
+
+		None => Vec::new(),
+	}
 }
 
 /// Result of probing one crate's target-dir cache.
@@ -631,7 +699,7 @@ pub fn Record(
 	Hosted::Stage::Cache::Record(Manager, LandRoot, &Identity, &Marker)
 }
 
-fn Element_Prefix(LandRoot:&Path, Element:&Scope::Struct) -> String {
+pub(crate) fn Element_Prefix(LandRoot:&Path, Element:&Scope::Struct) -> String {
 	let Relative = match Element.Directory.strip_prefix(LandRoot) {
 		Ok(Relative) => Relative.to_path_buf(),
 
@@ -644,6 +712,75 @@ fn Element_Prefix(LandRoot:&Path, Element:&Scope::Struct) -> String {
 		.collect();
 
 	Parts.join("/")
+}
+
+/// Whether `At` is one of the doc-tree outputs owned by the crate or shared
+/// stage named by `Entry_Name` (`<tree>.<crate>` or `<tree>.shared.metadata`).
+pub(crate) fn Output_Owned(
+	LandRoot:&Path,
+
+	Element:&Scope::Struct,
+
+	Entry_Name:&str,
+
+	At:&str,
+) -> bool {
+	let Doc_Prefix = format!(
+		"{}/{}/doc/",
+		Element_Prefix(LandRoot, Element),
+		Tree::Path,
+	);
+
+	let Some(Suffix) = Entry_Name.strip_prefix(&format!("{}.", Element.Name)) else {
+		return false;
+	};
+
+	if Suffix == Shared_Suffix {
+		return SHARED_FILES
+			.iter()
+			.chain(SHARED_DIRECTORIES.iter())
+			.any(|Name| At == format!("{Doc_Prefix}{Name}"));
+	}
+
+	At == format!("{Doc_Prefix}{Suffix}")
+		|| At == format!("{Doc_Prefix}src/{Suffix}")
+		|| At == format!("{Doc_Prefix}{Suffix}.json")
+}
+
+/// Doc-tree outputs a valid crate or shared marker must include: the crate
+/// directory for a crate target, or the required shared rustdoc metadata files
+/// and directories for `<tree>.shared.metadata`.
+pub(crate) fn Required_Outputs(
+	LandRoot:&Path,
+
+	Element:&Scope::Struct,
+
+	Entry_Name:&str,
+) -> Vec<String> {
+	let Doc_Prefix = format!(
+		"{}/{}/doc/",
+		Element_Prefix(LandRoot, Element),
+		Tree::Path,
+	);
+
+	let Some(Suffix) = Entry_Name.strip_prefix(&format!("{}.", Element.Name)) else {
+		return Vec::new();
+	};
+
+	if Suffix == Shared_Suffix {
+		return [
+			"crates.js",
+			"src-files.js",
+			"index.html",
+			"search.index",
+			"static.files",
+		]
+		.iter()
+		.map(|Name| format!("{Doc_Prefix}{Name}"))
+		.collect();
+	}
+
+	vec![format!("{Doc_Prefix}{Suffix}")]
 }
 
 fn Stale_Crates(Element:&Scope::Struct, Targets:&[Target]) -> bool {
@@ -831,7 +968,7 @@ where
 		let Done = Execute(&Element.Directory, &Base_Arguments())?;
 
 		if Done.Code == 0 {
-			crate::Documentation::Render::Header::Fn(
+			::DocumentationCore::Header::Fn(
 				LandRoot,
 				&Element.Directory,
 			)?;
@@ -963,7 +1100,7 @@ where
 		}
 
 		if Missed.is_empty() {
-			crate::Documentation::Render::Header::Fn(
+			::DocumentationCore::Header::Fn(
 				LandRoot,
 				&Element.Directory,
 			)?;
@@ -1119,7 +1256,7 @@ where
 		)));
 	}
 
-	crate::Documentation::Render::Header::Fn(LandRoot, &Element.Directory)?;
+	::DocumentationCore::Header::Fn(LandRoot, &Element.Directory)?;
 
 	for Index in &Rendered {
 		let Crate = &Targets[*Index];
@@ -1149,7 +1286,7 @@ where
 			Hosted::Stage::Cache::Digest_Outputs(&Shared_Outputs_Value);
 
 		let Marker = Hosted::Stage::Cache::Marker::New(
-			&format!("Maintain.Documentation.Crate.{}.shared", Element.Name),
+			&format!("Maintain.Documentation.Crate.{}.{}", Element.Name, Shared_Suffix),
 			&Shared_Identity_Value,
 			&Digest_Value,
 			Shared_Outputs_Value,
@@ -1270,7 +1407,7 @@ pub fn Fn(
 	LandRoot:&Path,
 	Element:&Scope::Struct,
 ) -> Type<crate::Documentation::Render::Outcome::Struct> {
-	let Active = crate::Documentation::Active::Fn()?;
+	let Active = ::DocumentationCore::Active::Fn()?;
 
 	Run(LandRoot, Element, &Active, |Directory, Arguments| {
 		let Borrowed:Vec<&str> = Arguments.iter().map(String::as_str).collect();
@@ -1279,10 +1416,10 @@ pub fn Fn(
 	})
 }
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Report;
 
-use crate::Documentation::{Scope, Tree};
+use ::DocumentationCore::{Scope, Tree};

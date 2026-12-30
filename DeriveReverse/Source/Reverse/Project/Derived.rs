@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Derived: the reverse derivation outcome
+//! # DeriveReverse::Reverse::Project::Derived: the reverse derivation outcome
 //!
 //! ## Contract
 //!

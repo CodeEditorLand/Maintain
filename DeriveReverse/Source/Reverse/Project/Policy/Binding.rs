@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Project::Policy::Binding: one authored `Shape`/`Proxy` target for a route key.
+//! # DeriveReverse::Reverse::Project::Policy::Binding: one authored `Shape`/`Proxy` target for a route key.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Project::Policy`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Project::Policy`; the parent module owns the
 //!   shared contract.
 
 /// One authored `Shape`/`Proxy` target for a route key.

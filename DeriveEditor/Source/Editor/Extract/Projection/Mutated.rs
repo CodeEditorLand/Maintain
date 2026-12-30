@@ -1,4 +1,4 @@
-//! # Derive::Editor::Extract::Projection::Mutated: Collect every name the body appends to or assigns.
+//! # DeriveEditor::Editor::Extract::Projection::Mutated: Collect every name the body appends to or assigns.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Extract::Projection`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Extract::Projection`; the parent module owns
 //!   the shared contract.
 
 /// Collect every name the body appends to or assigns.

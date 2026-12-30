@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Expression::Unary_: Lower one unary expression.
+//! # DeriveEditor::Editor::Lower::Expression::Unary_: Lower one unary expression.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Expression`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
 //!   the shared contract.
 
 /// Lower one unary expression.

@@ -87,10 +87,7 @@ mod Test {
 
 	#[test]
 	fn PruneRemovesOnlyStaleFilesAndDryRunKeepsThem() {
-		let Root = std::env::temp_dir()
-			.join(format!("land-codegen-prune-{}", std::process::id()));
-
-		let _ = std::fs::remove_dir_all(&Root);
+		let Root = TestSupport::Scratch::Dir::Fn("land-codegen-prune", "root");
 
 		std::fs::create_dir_all(Root.join("nested")).expect("create");
 
@@ -118,7 +115,7 @@ mod Test {
 
 		assert!(!Fn(&Root, &Keep, false, "prune test").expect("second prune"));
 
-		let _ = std::fs::remove_dir_all(&Root);
+		TestSupport::Scratch::Clean::Fn(&Root);
 	}
 }
 

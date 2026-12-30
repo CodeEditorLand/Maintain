@@ -147,3 +147,36 @@ fn RestartBudgetIsBounded() {
 
 	assert!(Exhausted, "the next change reports the spent budget");
 }
+
+/// A child that exits on its own is returned through the Hosted::Process owner
+/// and never restarted.
+#[test]
+fn Supervises_A_Child_That_Exits_On_Its_Own() {
+	use std::sync::atomic::AtomicU64;
+
+	let Generation = AtomicU64::new(0);
+
+	let Policy = Bounds();
+
+	let Spawn = || -> Result<Hosted::Process::Child, Hosted::Process::Error> {
+		let Specification = if cfg!(windows) {
+			Hosted::Process::Specification::New("cmd")
+				.With_Arguments(["/C", "exit", "0"])
+		} else {
+			Hosted::Process::Specification::New("sh")
+				.With_Arguments(["-c", "exit 0"])
+		};
+
+		Hosted::Process::Spawn::Live(
+			&Specification,
+			Hosted::Platform::Process::Policy::Owned,
+			None,
+		)
+	};
+
+	let Outcome = Fn(Spawn, &Generation, &Policy).expect("supervise natural exit");
+
+	assert_eq!(Outcome.ExitCode, Some(0));
+
+	assert!(Outcome.Success);
+}

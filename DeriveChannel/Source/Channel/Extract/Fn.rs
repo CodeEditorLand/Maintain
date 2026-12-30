@@ -1,4 +1,4 @@
-//! # Derive::Channel::Extract::Fn: Read the first event table the `Macro` invocation states.
+//! # DeriveChannel::Channel::Extract::Fn: Read the first event table the `Macro` invocation states.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Channel::Extract`; the parent module owns the shared
+//! - One leaf of `DeriveChannel::Channel::Extract`; the parent module owns the shared
 //!   contract.
 
 /// Read the first event table the `Macro` invocation states.

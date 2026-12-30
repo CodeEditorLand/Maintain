@@ -1,4 +1,4 @@
-//! # Derive::Transport::Policy::Handler::Unhandled: The declaration-only handler marker for a wire with no HandlerRegistry row.
+//! # DeriveTransport::Transport::Policy::Handler::Unhandled: The declaration-only handler marker for a wire with no HandlerRegistry row.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Policy::Handler`; the parent module owns
+//! - One leaf of `DeriveTransport::Transport::Policy::Handler`; the parent module owns
 //!   the shared contract.
 
 /// The declaration-only handler marker for a wire with no HandlerRegistry row.

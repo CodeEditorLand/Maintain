@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::RequestVisitGroup: visit one macro group's tokens as a block or match-arm list
+//! # DeriveSkyChannel::SkyChannel::RequestVisitGroup: visit one macro group's tokens as a block or match-arm list
 //!
 //! ## Contract
 //!

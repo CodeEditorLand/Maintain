@@ -1,4 +1,4 @@
-//! # Derive::Run::Entry: the derive entry and its resolution
+//! # DeriveRun::Run::Entry: the derive entry and its resolution
 //!
 //! ## Contract
 //!

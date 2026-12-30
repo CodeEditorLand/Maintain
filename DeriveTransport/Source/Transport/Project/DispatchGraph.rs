@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::DispatchGraph: one typed dispatch row per transport entry
+//! # DeriveTransport::Transport::Project::DispatchGraph: one typed dispatch row per transport entry
 //!
 //! ## Contract
 //!
@@ -29,11 +29,12 @@
 //!   `Protocol/Dispatch/`) is an error, so the generator and the build gate
 //!   fail instead of emitting a row without an origin (mechanism: `Origins`
 //!   returns `Err`).
-//! - Rows are sorted by `Key`; `RenderRust` emits the Mountain projection as
-//!   packed columns (shared string pool, `u16` indices, flat origin list) with
-//!   a `const fn` builder that materialises the same `ROWS: &[Row]` constant,
-//!   and `RenderTs` emits the Wind projection as positional row arrays decoded
-//!   at load into the same `DispatchGraph` rows.
+//! - Rows are sorted by `Key`; `RenderRust` and `RenderTs` share one packed
+//!   column encoding (shared string pool, `u16` indices, flat origin list):
+//!   `RenderRust` emits the Mountain projection with a `const fn` builder that
+//!   materialises the same `ROWS: &[Row]` constant, and `RenderTs` emits the
+//!   Wind projection as positional numeric row arrays decoded at load into the
+//!   same `DispatchGraph` rows.
 //!
 //! ## Limits
 //!
@@ -247,6 +248,116 @@ fn Timeout(EntryRow:&Entry) -> &'static str {
 	}
 }
 
+/// Shared compact column encoding for the Rust and TypeScript projections.
+struct Columns {
+	Strings:Vec<String>,
+	Seen:BBTreeMap<String, u16>,
+	Key:Vec<u16>,
+	Channel:Vec<u16>,
+	Method:Vec<u16>,
+	Owner:Vec<u16>,
+	Request:Vec<u16>,
+	Response:Vec<u16>,
+	Handler:Vec<u16>,
+	Swallow:Vec<u16>,
+	Timeout:Vec<u16>,
+	Origin_Start:Vec<u16>,
+	Origins:Vec<String>,
+}
+
+/// Build the shared string pool and per-column indices from dispatch rows.
+fn Build_Columns(Rows:&[Row]) -> Columns {
+	let mut Strings:Vec<String> = vec![String::new()];
+
+	let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+
+	Seen.insert(String::new(), 0);
+
+	let mut Key:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Channel:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Method:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Owner:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Request:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Response:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Handler:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Swallow:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Timeout:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Origin_Start:Vec<u16> = Vec::with_capacity(Rows.len() + 1);
+
+	let mut Origins:Vec<String> = Vec::new();
+
+	let mut Origin_Count:usize = 0;
+
+	Origin_Start.push(0);
+
+	for Each in Rows {
+		Key.push(Intern(&Each.Key, &mut Strings, &mut Seen));
+
+		Channel.push(Intern(&Each.Channel, &mut Strings, &mut Seen));
+
+		Method.push(Intern(&Each.Method, &mut Strings, &mut Seen));
+
+		Owner.push(Intern(&Each.Owner, &mut Strings, &mut Seen));
+
+		Request.push(Intern(&Each.Request, &mut Strings, &mut Seen));
+
+		Response.push(Intern(&Each.Response, &mut Strings, &mut Seen));
+
+		Handler.push(Intern(&Each.Handler, &mut Strings, &mut Seen));
+
+		Swallow.push(Intern(&Each.Swallow, &mut Strings, &mut Seen));
+
+		Timeout.push(Intern(&Each.Timeout, &mut Strings, &mut Seen));
+
+		for Origin in &Each.Origins {
+			Origins.push(Origin.clone());
+
+			Origin_Count += 1;
+		}
+
+		Origin_Start.push(u16::try_from(Origin_Count).unwrap_or_else(|_| {
+			panic!("dispatch graph origins exceed u16::MAX entries")
+		}));
+	}
+
+	Columns {
+		Strings,
+
+		Seen,
+
+		Key,
+
+		Channel,
+
+		Method,
+
+		Owner,
+
+		Request,
+
+		Response,
+
+		Handler,
+
+		Swallow,
+
+		Timeout,
+
+		Origin_Start,
+
+		Origins,
+	}
+}
+
 /// Render the generated Rust dispatch projection.
 pub fn RenderRust(Rows:&[Row]) -> String {
 	let mut Text = String::new();
@@ -293,84 +404,24 @@ pub fn RenderRust(Rows:&[Row]) -> String {
 
 	Text.push_str("\t/// Timeout class (`Cancellable`, `NoReply` or `BoundedRequest`).\n\tpub Timeout: &'static str,\n}\n\n");
 
-	let mut Strings:Vec<String> = vec![String::new()];
-
-	let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();
-
-	Seen.insert(String::new(), 0);
-
-	let mut Key:Vec<u16> = Vec::with_capacity(Rows.len());
-
-	let mut Channel:Vec<u16> = Vec::with_capacity(Rows.len());
-
-	let mut Method:Vec<u16> = Vec::with_capacity(Rows.len());
-
-	let mut Owner:Vec<u16> = Vec::with_capacity(Rows.len());
-
-	let mut Request:Vec<u16> = Vec::with_capacity(Rows.len());
-
-	let mut Response:Vec<u16> = Vec::with_capacity(Rows.len());
-
-	let mut Handler:Vec<u16> = Vec::with_capacity(Rows.len());
-
-	let mut Swallow:Vec<u16> = Vec::with_capacity(Rows.len());
-
-	let mut Timeout:Vec<u16> = Vec::with_capacity(Rows.len());
-
-	let mut Origin_Start:Vec<u16> = Vec::with_capacity(Rows.len() + 1);
-
-	let mut Origins:Vec<&str> = Vec::new();
-
-	let mut Origin_Count:usize = 0;
-
-	Origin_Start.push(0);
-
-	for Each in Rows {
-		Key.push(Intern(&Each.Key, &mut Strings, &mut Seen));
-
-		Channel.push(Intern(&Each.Channel, &mut Strings, &mut Seen));
-
-		Method.push(Intern(&Each.Method, &mut Strings, &mut Seen));
-
-		Owner.push(Intern(&Each.Owner, &mut Strings, &mut Seen));
-
-		Request.push(Intern(&Each.Request, &mut Strings, &mut Seen));
-
-		Response.push(Intern(&Each.Response, &mut Strings, &mut Seen));
-
-		Handler.push(Intern(&Each.Handler, &mut Strings, &mut Seen));
-
-		Swallow.push(Intern(&Each.Swallow, &mut Strings, &mut Seen));
-
-		Timeout.push(Intern(&Each.Timeout, &mut Strings, &mut Seen));
-
-		for Origin in &Each.Origins {
-			Origins.push(Origin.as_str());
-
-			Origin_Count += 1;
-		}
-
-		Origin_Start.push(u16::try_from(Origin_Count).unwrap_or_else(|_| {
-			panic!("dispatch graph origins exceed u16::MAX entries")
-		}));
-	}
+	let Columns = Build_Columns(Rows);
 
 	let Pool:Vec<String> =
-		Strings.iter().map(|Value| RustString(Value)).collect();
+		Columns.Strings.iter().map(|Value| RustString(Value)).collect();
 
 	Push_Array(&mut Text, "const STRINGS: &[&str]", &Pool);
 
 	for (Name, Values) in [
-		("KEY", &Key),
-		("CHANNEL", &Channel),
-		("METHOD", &Method),
-		("OWNER", &Owner),
-		("REQUEST", &Request),
-		("RESPONSE", &Response),
-		("HANDLER", &Handler),
-		("SWALLOW", &Swallow),
-		("TIMEOUT", &Timeout),
-		("ORIGIN_START", &Origin_Start),
+		("KEY", &Columns.Key),
+		("CHANNEL", &Columns.Channel),
+		("METHOD", &Columns.Method),
+		("OWNER", &Columns.Owner),
+		("REQUEST", &Columns.Request),
+		("RESPONSE", &Columns.Response),
+		("HANDLER", &Columns.Handler),
+		("SWALLOW", &Columns.Swallow),
+		("TIMEOUT", &Columns.Timeout),
+		("ORIGIN_START", &Columns.Origin_Start),
 	] {
 		let Tokens:Vec<String> =
 			Values.iter().map(|Value| Value.to_string()).collect();
@@ -378,10 +429,38 @@ pub fn RenderRust(Rows:&[Row]) -> String {
 		Push_Array(&mut Text, &format!("const {Name}: &[u16]"), &Tokens);
 	}
 
-	let Origin_Tokens:Vec<String> =
-		Origins.iter().map(|Origin| RustString(Origin)).collect();
+	let mut Origin_Strings:Vec<String> = Vec::new();
 
-	Push_Array(&mut Text, "static ORIGINS: &[&str]", &Origin_Tokens);
+	let mut Origin_Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+
+	let mut Origin_Indices:Vec<u16> = Vec::with_capacity(Columns.Origins.len());
+
+	for Origin in &Columns.Origins {
+		Origin_Indices.push(Intern(Origin, &mut Origin_Strings, &mut Origin_Seen));
+	}
+
+	let Origin_Pool:Vec<String> =
+		Origin_Strings.iter().map(|Value| RustString(Value)).collect();
+
+	Push_Array(&mut Text, "const ORIGIN_STRINGS: &[&str]", &Origin_Pool);
+
+	let Origin_Tokens:Vec<String> =
+		Origin_Indices.iter().map(|Value| Value.to_string()).collect();
+
+	Push_Array(&mut Text, "const ORIGIN_INDICES: &[u16]", &Origin_Tokens);
+
+	let Origin_Count = Columns.Origins.len();
+
+	let _ = write!(
+		Text,
+		"const fn Build_Origins() -> [&'static str; {Origin_Count}] {{\n\tlet mut Rows = [\"\"; {Origin_Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Origin_Count} {{\n\t\tRows[Index] = ORIGIN_STRINGS[ORIGIN_INDICES[Index] as usize];\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
+	);
+
+	Text.push_str("const ORIGINS_ARRAY: [&'static str; ");
+
+	let _ = write!(Text, "{Origin_Count}] = Build_Origins();\n\n");
+
+	Text.push_str("static ORIGINS: &[&str] = &ORIGINS_ARRAY;\n\n");
 
 	Text.push_str(
 		"const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n",
@@ -498,27 +577,56 @@ pub fn RenderTs(Rows:&[Row]) -> String {
 
 	Text.push_str("\treadonly Key: string;\n\n\treadonly Channel: string;\n\n\treadonly Method: string;\n\n\treadonly Origins: readonly string[];\n\n\treadonly Owner: string;\n\n\treadonly Request: string;\n\n\treadonly Response: string;\n\n\treadonly Handler: string;\n\n\treadonly Swallow: string;\n\n\treadonly Timeout: string;\n}\n\n");
 
+	let mut Columns = Build_Columns(Rows);
+
+	let mut Origin_Indices:Vec<Vec<u16>> = Vec::with_capacity(Rows.len());
+
+	let Origins = std::mem::take(&mut Columns.Origins);
+
+	for Index in 0..Rows.len() {
+		let Start = Columns.Origin_Start[Index] as usize;
+
+		let End = Columns.Origin_Start[Index + 1] as usize;
+
+		Origin_Indices.push(
+			Origins[Start..End]
+				.iter()
+				.map(|Origin| {
+					Intern(Origin, &mut Columns.Strings, &mut Columns.Seen)
+				})
+				.collect(),
+		);
+	}
+
+	Text.push_str("const DispatchGraphStrings: readonly string[] = [\n");
+
+	for Value in &Columns.Strings {
+		let _ = writeln!(Text, "\t{},", JSON_String(Value));
+	}
+
+	Text.push_str("];\n\n");
+
 	Text.push_str("type DispatchGraphRowValues = readonly [\n");
 
-	Text.push_str("\tKey: string,\n");
+	Text.push_str("\tKey: number,\n");
 
-	Text.push_str("\tChannel: string,\n");
+	Text.push_str("\tChannel: number,\n");
 
-	Text.push_str("\tMethod: string,\n");
+	Text.push_str("\tMethod: number,\n");
 
-	Text.push_str("\tOrigins: readonly string[],\n");
+	Text.push_str("\tOrigins: readonly number[],\n");
 
-	Text.push_str("\tOwner: string,\n");
+	Text.push_str("\tOwner: number,\n");
 
-	Text.push_str("\tRequest: string,\n");
+	Text.push_str("\tRequest: number,\n");
 
-	Text.push_str("\tResponse: string,\n");
+	Text.push_str("\tResponse: number,\n");
 
-	Text.push_str("\tHandler: string,\n");
+	Text.push_str("\tHandler: number,\n");
 
-	Text.push_str("\tSwallow: string,\n");
+	Text.push_str("\tSwallow: number,\n");
 
-	Text.push_str("\tTimeout: string,\n");
+	Text.push_str("\tTimeout: number,\n");
 
 	Text.push_str("];\n\n");
 
@@ -526,32 +634,32 @@ pub fn RenderTs(Rows:&[Row]) -> String {
 		"const DispatchGraphRowValues: readonly DispatchGraphRowValues[] = [\n",
 	);
 
-	for Each in Rows {
+	for Index in 0..Rows.len() {
 		let _ = write!(
 			Text,
 			"\t[{}, {}, {}, [",
-			JSON_String(&Each.Key),
-			JSON_String(&Each.Channel),
-			JSON_String(&Each.Method),
+			Columns.Key[Index],
+			Columns.Channel[Index],
+			Columns.Method[Index],
 		);
 
-		for (Index, Origin) in Each.Origins.iter().enumerate() {
-			if Index > 0 {
+		for (Origin_Index, Origin) in Origin_Indices[Index].iter().enumerate() {
+			if Origin_Index > 0 {
 				Text.push_str(", ");
 			}
 
-			let _ = write!(Text, "{}", JSON_String(Origin));
+			let _ = write!(Text, "{Origin}");
 		}
 
 		let _ = write!(
 			Text,
 			"], {}, {}, {}, {}, {}, {}],\n",
-			JSON_String(&Each.Owner),
-			JSON_String(&Each.Request),
-			JSON_String(&Each.Response),
-			JSON_String(&Each.Handler),
-			JSON_String(&Each.Swallow),
-			JSON_String(&Each.Timeout),
+			Columns.Owner[Index],
+			Columns.Request[Index],
+			Columns.Response[Index],
+			Columns.Handler[Index],
+			Columns.Swallow[Index],
+			Columns.Timeout[Index],
 		);
 	}
 
@@ -561,7 +669,29 @@ pub fn RenderTs(Rows:&[Row]) -> String {
 
 	Text.push_str("\tconst [Key, Channel, Method, Origins, Owner, Request, Response, Handler, Swallow, Timeout] = Values;\n\n");
 
-	Text.push_str("\treturn { Key, Channel, Method, Origins, Owner, Request, Response, Handler, Swallow, Timeout };\n");
+	Text.push_str("\treturn {\n");
+
+	Text.push_str("\t\tKey: DispatchGraphStrings[Key]!,\n");
+
+	Text.push_str("\t\tChannel: DispatchGraphStrings[Channel]!,\n");
+
+	Text.push_str("\t\tMethod: DispatchGraphStrings[Method]!,\n");
+
+	Text.push_str("\t\tOrigins: Origins.map((Each) => DispatchGraphStrings[Each]!),\n");
+
+	Text.push_str("\t\tOwner: DispatchGraphStrings[Owner]!,\n");
+
+	Text.push_str("\t\tRequest: DispatchGraphStrings[Request]!,\n");
+
+	Text.push_str("\t\tResponse: DispatchGraphStrings[Response]!,\n");
+
+	Text.push_str("\t\tHandler: DispatchGraphStrings[Handler]!,\n");
+
+	Text.push_str("\t\tSwallow: DispatchGraphStrings[Swallow]!,\n");
+
+	Text.push_str("\t\tTimeout: DispatchGraphStrings[Timeout]!,\n");
+
+	Text.push_str("\t};\n");
 
 	Text.push_str("};\n\n");
 
@@ -754,6 +884,22 @@ mod Tests {
 
 		assert!(Rust.contains("pub const ROWS: &[Row] = &Build_Rows();"));
 
+		assert!(Rust.contains("const ORIGIN_STRINGS: &[&str] = &["));
+
+		assert!(Rust.contains("const ORIGIN_INDICES: &[u16] = &["));
+
+		assert!(Rust.contains(
+			"const fn Build_Origins() -> [&'static str; 1] {"
+		));
+
+		assert!(Rust.contains(
+			"const ORIGINS_ARRAY: [&'static str; 1] = Build_Origins();"
+		));
+
+		assert!(Rust.contains("static ORIGINS: &[&str] = &ORIGINS_ARRAY;"));
+
+		assert!(!Rust.contains("static ORIGINS: &[&str] = &[\n\t\""));
+
 		assert!(
 			Rust.contains("ORIGINS.split_at(Start).1.split_at(End - Start).0"),
 			"Origin_Slice must slice with const split_at"
@@ -767,6 +913,12 @@ mod Tests {
 		let Ts = RenderTs(std::slice::from_ref(&Row));
 
 		assert!(Ts.contains(
+			"const DispatchGraphStrings: readonly string[] = ["
+		));
+
+		assert!(Ts.contains("\tKey: number,"));
+
+		assert!(Ts.contains(
 			"const DispatchGraphRowValues: readonly DispatchGraphRowValues[] = ["
 		));
 
@@ -775,6 +927,67 @@ mod Tests {
 		));
 
 		assert!(Ts.contains("\"IPC/a:b\""));
+	}
+
+	#[test]
+	fn Renders_TypeScript_Compact_Indices_For_Multiple_Origins() {
+		let First = Row {
+			Key:String::from("IPC/a:b"),
+
+			Channel:String::from("IPC/a"),
+
+			Method:String::from("a:b"),
+
+			Origins:vec![String::from("CommonIPC")],
+
+			Owner:String::from("Tauri"),
+
+			Request:String::from("None"),
+
+			Response:String::from("Reply"),
+
+			Handler:String::from("Module::Sub::Fn"),
+
+			Swallow:String::from("PASSTHROUGH"),
+
+			Timeout:String::from("BoundedRequest"),
+		};
+
+		let Second = Row {
+			Key:String::from("SkyEvent/x"),
+
+			Channel:String::new(),
+
+			Method:String::from("x"),
+
+			Origins:vec![String::from("SkyEvent"), String::from("EffectClaim")],
+
+			Owner:String::from("Wind"),
+
+			Request:String::from("None"),
+
+			Response:String::from("None"),
+
+			Handler:String::from("Sky::Emit"),
+
+			Swallow:String::from("PASSTHROUGH"),
+
+			Timeout:String::from("NoReply"),
+		};
+
+		let Ts = RenderTs(&[First, Second]);
+
+		assert!(Ts.contains("\t\"IPC/a:b\","));
+
+		assert!(Ts.contains("\t\"SkyEvent/x\","));
+
+		assert!(Ts.contains("\t[1, 2, 3, [15], 4, 5, 6, 7, 8, 9],"));
+
+		assert!(Ts.contains("\t[10, 0, 11, [16, 17], 12, 5, 5, 13, 8, 14],"));
+
+		assert!(Ts.contains(
+			"\t\tOrigins: Origins.map((Each) => DispatchGraphStrings[Each]!),"
+		));
 	}
 }
 

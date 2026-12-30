@@ -1,4 +1,4 @@
-//! # Derive::Transport::Project::Name::Normalise: The normalised spelling of one transport name.
+//! # DeriveTransport::Transport::Project::Name::Normalise: The normalised spelling of one transport name.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Transport::Project::Name`; the parent module owns the
+//! - One leaf of `DeriveTransport::Transport::Project::Name`; the parent module owns the
 //!   shared contract.
 
 /// The normalised spelling of one transport name: a leading `$` dropped and

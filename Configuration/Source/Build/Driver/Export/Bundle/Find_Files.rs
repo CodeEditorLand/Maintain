@@ -17,10 +17,8 @@ pub(crate) fn Fn(Path:&std::path::Path, Extensions:&[&str]) -> Vec<PathBuf> {
 		if Matches(Path) {
 			Files.push(Path.to_path_buf());
 		}
-	} else if let Ok(Entries) = std::fs::read_dir(Path) {
-		for Each in Entries.flatten() {
-			let At = Each.path();
-
+	} else {
+		for At in Hosted::Walk::Entries::Fn(Path) {
 			if At.is_file() && Matches(&At) {
 				Files.push(At);
 			}

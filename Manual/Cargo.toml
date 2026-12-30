@@ -1,0 +1,38 @@
+# Manual - The generated build manual leaf crate: catalog, Topcoat-rendered Markdown pages, JSON index, authored per-build text templates and icon publication for every profile, flavor and shell.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Manual 📖 - The generated build manual leaf crate: catalog, Topcoat-rendered Markdown pages, JSON index, authored per-build text templates and icon publication for every profile, flavor and shell."
+edition.workspace = true
+license.workspace = true
+name = "Manual"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Manual"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Icon = { workspace = true }
+Lexeme = { workspace = true }
+PerformanceDocumentation = { workspace = true }
+TemplateCore = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+topcoat = { workspace = true }

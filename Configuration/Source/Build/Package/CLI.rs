@@ -283,7 +283,7 @@ pub fn Run(
 
 		Verb::Enum::Probe { Package_Root, Verify_Report, JSON } => {
 			let Text =
-				std::fs::read_to_string(Verify_Report).map_err(|Why| {
+				Hosted::Scan::File::Text(Verify_Report).map_err(|Why| {
 					Enum::Refused(format!(
 						"read verify report {}: {Why}",
 						Verify_Report.display()

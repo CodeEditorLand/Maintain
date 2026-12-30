@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Found: Every sender key the extractor found, with its sender files and kinds.
+//! # DeriveReverse::Reverse::Sender::Found: Every sender key the extractor found, with its sender files and kinds.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender`; the parent module owns the shared
+//! - One leaf of `DeriveReverse::Reverse::Sender`; the parent module owns the shared
 //!   contract.
 
 /// Every sender key the extractor found, with its sender files and kinds.

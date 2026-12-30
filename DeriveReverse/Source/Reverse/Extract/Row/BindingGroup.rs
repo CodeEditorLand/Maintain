@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Extract::Row::BindingGroup: one `RouteBindings` group.
+//! # DeriveReverse::Reverse::Extract::Row::BindingGroup: one `RouteBindings` group.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Extract::Row`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Extract::Row`; the parent module owns the
 //!   shared contract.
 
 /// One `RouteBindings` group: a reason and the authored targets it covers.

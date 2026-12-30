@@ -42,7 +42,7 @@ path = "Configuration/Source/Main.rs"
 
 [features]
 Query = ["dep:Query"]
-Reactor = ["dep:Reactor"]
+Reactor = ["dep:Reactor", "Facts/Reactor"]
 # Opt-in upstream VS Code test-build axis (`LandTestMode`). Off by default:
 # a normal Maintain binary normalizes the axis to `LandTestMode=0`, never
 # keys a cache on a test identity and refuses an ambient test request; test
@@ -51,7 +51,15 @@ TestStage = []
 
 [dependencies]
 # --- Workspace crates ---
+AssetTables = { workspace = true }
 Boundary = { workspace = true }
+BuildArgument = { workspace = true }
+BuildEnvironment = { workspace = true }
+BuildError = { workspace = true }
+BuildManifest = { workspace = true }
+BuildTarget = { workspace = true }
+Census = { workspace = true }
+CLIEliminate = { workspace = true }
 Composite = { workspace = true }
 CodegenContract = { workspace = true }
 CodegenDTO = { workspace = true }
@@ -84,6 +92,8 @@ Common = { workspace = true }
 # template into the generator crate.
 Compile = { workspace = true }
 Compositional = { workspace = true }
+ConfigurationCore = { workspace = true }
+ContributionGraph = { workspace = true }
 # The shared Console capability: telemetry pipe below every Element; only the
 # Console flips it on live.
 Console = { workspace = true }
@@ -104,13 +114,16 @@ DeriveFactKeys = { workspace = true }
 DeriveDiscard = { workspace = true }
 DeriveRuntime = { workspace = true }
 DeriveTrack = { workspace = true }
+DocumentationCore = { workspace = true }
 # The single-use inliner as a library: any emitter calls it on its own output.
 Eliminate = { workspace = true }
 # One record vocabulary below the Elements: Maintain, Factory reports and dev
 # telemetry share the same tab grammar.
 Evidential = { workspace = true }
 Factory = { workspace = true }
+Facts = { workspace = true }
 FeatureCore = { workspace = true }
+FeatureMatrix = { workspace = true }
 Fixture = { workspace = true }
 Format = { workspace = true }
 Generator = { workspace = true }
@@ -132,13 +145,19 @@ Implementation = { workspace = true }
 # Knowledge::Round.
 Kernel = { workspace = true }
 Knowledge = { workspace = true }
+KnowledgeCore = { workspace = true }
+LanguageAssociations = { workspace = true }
 Lexeme = { workspace = true }
 Lower = { workspace = true }
+MaintainDeclaration = { workspace = true }
 Manifest = { workspace = true }
+Manual = { workspace = true }
 Mine = { workspace = true }
 MountainComposition = { workspace = true }
 Operational = { workspace = true }
 Oracle = { workspace = true }
+PerformanceCore = { workspace = true }
+PerformanceDocumentation = { workspace = true }
 Plan = { workspace = true }
 Projective = { workspace = true }
 Pulse = { workspace = true }
@@ -153,6 +172,18 @@ Resolve = { workspace = true }
 # The Rest Element's library: the effectClaims fact reflection the Mountain
 # EffectClaims gate re-runs from the domain sources and Channel.rs.
 Rest = { workspace = true }
+RunArgument = { workspace = true }
+RunConfig = { workspace = true }
+RunError = { workspace = true }
+RunFallback = { workspace = true }
+RunLog = { workspace = true }
+RunMerge = { workspace = true }
+RunProfile = { workspace = true }
+RunProfileModel = { workspace = true }
+RunResolve = { workspace = true }
+RunSwitch = { workspace = true }
+RunWatcher = { workspace = true }
+RunWorkbench = { workspace = true }
 # The shared process, pool and root runtime seam every Maintain pass reaches through the external crate path.
 Runtime = { workspace = true }
 Scenario = { workspace = true }
@@ -160,6 +191,8 @@ Serve = { workspace = true }
 ServiceGraph = { workspace = true }
 Spatial = { workspace = true }
 StateAuthority = { workspace = true }
+TemplateCore = { workspace = true }
+ToolsCore = { workspace = true }
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.
 Store = { workspace = true }
@@ -167,6 +200,7 @@ Syntactic = { workspace = true }
 Tabular = { workspace = true }
 Transfer = { workspace = true }
 ValidateModel = { workspace = true }
+VerificationMatrix = { workspace = true }
 Verify = { workspace = true }
 Viewer = { workspace = true }
 Watch = { workspace = true }
@@ -177,7 +211,6 @@ chrono = { workspace = true, features = ["clock"] }
 clap = { workspace = true, features = ["env"] }
 colored = { workspace = true }
 dunce = { workspace = true }
-globset = { workspace = true }
 json5 = { workspace = true }
 mimalloc = { workspace = true }
 plist = { workspace = true }
@@ -190,7 +223,6 @@ schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 syn = { workspace = true }
-thiserror = { workspace = true }
 tokio = { workspace = true, features = ["sync"] }
 toml = { workspace = true }
 toml_edit = { workspace = true }

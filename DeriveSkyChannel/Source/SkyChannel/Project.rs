@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Project: the channel records
+//! # DeriveSkyChannel::SkyChannel::Project: the channel records
 //!
 //! ## Contract
 //!

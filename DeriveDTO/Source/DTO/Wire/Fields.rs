@@ -1,4 +1,4 @@
-//! # Derive::DTO::Wire::Fields: the DTO wire and Rust field views
+//! # DeriveDTO::DTO::Wire::Fields: the DTO wire and Rust field views
 //!
 //! ## Contract
 //!

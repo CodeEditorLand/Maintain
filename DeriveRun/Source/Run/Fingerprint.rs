@@ -1,4 +1,4 @@
-//! # Derive::Run::Fingerprint: the projection fingerprints
+//! # DeriveRun::Run::Fingerprint: the projection fingerprints
 //!
 //! ## Contract
 //!

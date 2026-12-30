@@ -1,4 +1,4 @@
-//! # Derive::Editor::Lower::Expression::Coerce: Coerce a value to the operation's declared result domain.
+//! # DeriveEditor::Editor::Lower::Expression::Coerce: Coerce a value to the operation's declared result domain.
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Editor::Lower::Expression`; the parent module owns
+//! - One leaf of `DeriveEditor::Editor::Lower::Expression`; the parent module owns
 //!   the shared contract.
 
 /// Coerce a value to the operation's declared result domain.

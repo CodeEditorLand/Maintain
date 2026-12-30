@@ -1,4 +1,4 @@
-//! # Derive::SkyChannel::Extract::Emit::Call: the callee classification of an emitter call.
+//! # DeriveSkyChannel::SkyChannel::Extract::Emit::Call: the callee classification of an emitter call.
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Derive::Reverse::Sender::Resolve::Normalize: Strip the leading `&` and trailing conversion method from an expression.
+//! # DeriveReverse::Reverse::Sender::Resolve::Normalize: Strip the leading `&` and trailing conversion method from an expression.
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Derive::Reverse::Sender::Resolve`; the parent module owns the
+//! - One leaf of `DeriveReverse::Reverse::Sender::Resolve`; the parent module owns the
 //!   shared contract.
 
 /// Strip the leading `&` and trailing conversion method from an expression.
