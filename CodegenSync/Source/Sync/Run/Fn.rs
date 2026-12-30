@@ -190,10 +190,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		&Emit::Skip::Digest_File(&LandRoot.join(
 			"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/StockChannel.rs",
 		)),
-		&Directory_Material(
-			LandRoot,
-			crate::Sync::Vocabulary::WireOwner::Constants::TierBaseline,
-		),
+		&Emit::Skip::Digest_File(&LandRoot.join(
+			crate::Sync::Vocabulary::WireOwner::Constants::TierDefaults,
+		)),
 		&Emit::Skip::Digest_Rows("sync-stock-channels", &Stock_Channels),
 		&Emit::Skip::Digest_File(&LandRoot.join(
 			crate::Sync::Vocabulary::WireOwner::Constants::NativeHostRouter,

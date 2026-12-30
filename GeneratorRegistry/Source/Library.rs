@@ -903,13 +903,15 @@ pub fn Generators() -> &'static [Generator] {
 
 			Outputs:&[
 				"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-				"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
-				"Element/Wind/Source/Transport/Generated/DispatchGraph.ts",
+				"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
+				"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
+				"Element/Common/Configuration/Source/Generated/TypeShapeCatalog.rs",
+				"Element/Wind/Source/Transport/Generated/TypeShapeCatalog.ts",
 			],
 
 			Renderer:"tsrs",
 
-			Effect:"Render the Rust transport manifest table and the compact Rust and TypeScript SkyEvent plus Swallow policy dispatch rows from the derived model when their bytes differ",
+			Effect:"Render the Rust transport manifest table and the canonical Rust and TypeScript SurfaceDescriptor projection (including SkyEvent, SwallowPolicy, Reverse and DisablePolicy policy rows) from the derived model when their bytes differ",
 
 			Gate:"CodegenCheck",
 
@@ -2728,7 +2730,7 @@ pub fn Derivations() -> &'static [Derivation] {
 		Derivation {
 			ID:"Maintain.FeatureCore",
 
-			Version:"feature-core/3",
+			Version:"feature-core/4",
 
 			Description:"Unified feature core and graph owner: canonical feature/capability registry, per-profile snapshots, FeatureGraph redb rows and generated runtime table/defines",
 
@@ -2747,7 +2749,7 @@ pub fn Derivations() -> &'static [Derivation] {
 
 				Source:"Element/Maintain/Configuration/Source/FeatureCore/Derive.rs",
 
-				Version:"feature-core/3",
+				Version:"feature-core/4",
 
 				Schema:"Land.Certificate/1",
 
@@ -2764,6 +2766,14 @@ pub fn Derivations() -> &'static [Derivation] {
 					".config/land/generated/profiles",
 					"Element/Maintain/Configuration/Source/FeatureCore",
 					"Element/Maintain/FeatureCore/Source",
+					"Element/Maintain/DeriveTransport/Source",
+					"Element/Common/Configuration/Source/Surface",
+					"Element/Common/Configuration/Source/Surface.rs",
+					"Element/Common/Configuration/Source/Provider",
+					"Element/Common/Configuration/Source/ObjectOwnership",
+					"Element/Common/Configuration/Source/Generated",
+					"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				],
 
 				Outputs:&[
@@ -2774,6 +2784,8 @@ pub fn Derivations() -> &'static [Derivation] {
 					"Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts",
 					"Element/Mountain/Configuration/Generated/FeatureCore/ServicePlan.rs",
 					"Element/Common/TypeScript/Generated/FeatureCore/ServicePlan.ts",
+					"Element/Mountain/Configuration/Generated/FeatureCore/ProfileSurfaces.rs",
+					"Element/Common/TypeScript/Generated/FeatureCore/ProfileSurfaces.ts",
 					"Target/Knowledge.redb#DerivedFeatureGraph",
 				],
 
@@ -4028,7 +4040,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 					"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
 					"Element/Mountain/Configuration/Generated/Surface/Surfaces.rs",
 					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
-					"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
+					"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
 					"Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs",
 					"Element/Mountain/Configuration/Generated/Fact/Keys.rs",
 					"Element/Mountain/Configuration/Generated/Fact/VSCodeAPI.rs",

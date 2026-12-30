@@ -7,9 +7,9 @@
 //!   `MainThreadMethodTable` (570 entries: 565 upstream + 5 explicit legacy
 //!   rows) and validates every key against the same file's generated
 //!   `MainThreadMethodRows` inventory (86 shapes with methods / 565 methods)
-//!   and every value against Common's `DefineChannels!` wires, Mountain's
-//!   generated `EffectClaims::Rows` and Mountain's explicit `Routes.rs` static
-//!   `Const`.
+//!   and every value against Common's `DefineChannels!` wires, the canonical
+//!   `Store::Upstream::EffectClaim` rows and Mountain's explicit `Routes.rs`
+//!   static `Const`.
 //! - `MUST` assert all 570 entries and 5 legacy rows are read, 565 upstream
 //!   keys resolve against `MainThreadMethodRows`, every unresolved key is one
 //!   of the generated legacy rows the inventory does not declare yet
@@ -38,9 +38,9 @@
 //!   `Cocoon/Test/Relay.test.ts` asserts.
 //! - `Unknown_Key_Is_Reported`: a synthetic entry absent from
 //!   `MainThreadMethodRows` is reported in `Unresolved`, not resolved.
-//! - `MUST` fail when MainThreadProtocol.ts, Channel.rs, EffectClaims.rs,
-//!   Dispatcher/Routes.rs or the Relay source cannot be read or parsed; no
-//!   silent skip.
+//! - `MUST` fail when MainThreadProtocol.ts, Channel.rs, the
+//!   `Store::Upstream::EffectClaim` rows, Dispatcher/Routes.rs or the Relay
+//!   source cannot be read or parsed; no silent skip.
 //!
 //! ## Limits
 //!

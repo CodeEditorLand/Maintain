@@ -2762,7 +2762,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 			String::from(
 				"Re-read Common Channel.rs, SkyEvent.rs, SkyChannels.ts, \
-				 HandlerRegistry.rs, EffectClaims.rs, ReverseRoutes.ts, \
+				 HandlerRegistry.rs, SurfaceDescriptor.rs (Effect rows), ReverseRoutes.ts, \
 				 Relay.ts, ReversePolicy.ts and Tile.rs.",
 			),
 			String::from(

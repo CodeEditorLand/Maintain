@@ -153,6 +153,8 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::Type> {
 				List("Values", Def.Values.clone()),
 				List("Defines", Def.Defines.clone()),
 				Text("Strategy", Def.Strategy.Key()),
+				Text("TierGate", Def.TierGate.Key()),
+				Text("TierRationale", Def.TierRationale.as_str()),
 				Text("NonReactor", Def.NonReactor.as_str()),
 				Text("Reactor", Def.Reactor.as_str()),
 				List("TestHooks", Def.TestHooks.clone()),

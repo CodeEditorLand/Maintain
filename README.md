@@ -332,7 +332,7 @@ cannot be added to the parser and forgotten.
     `Gate` runs the re-runnable checks over the shared models plus the shell
     decision checks (`ShellAllowlist`, `ShellShebang`, `ShellInvocation`) over
     the Element/Substrate tree. `MountainEffectClaimsCheck` byte-compares the
-    committed `Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs`
+    committed `Store::Upstream::EffectClaim` rows and their generated SurfaceDescriptor Effect projection
     with a fresh `Rest::Fact::Upstream::EffectClaims::Fn::Fn` reflection
     rendered through `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`,
     and `TrackModelCheck` compares the committed

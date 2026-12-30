@@ -124,13 +124,6 @@ pub const Const:&[Struct] = &[
 		Reason:"Mountain-internal TLS certificate metadata; not a wire DTO.",
 	},
 	Struct {
-		Path:"Element/Mountain/Configuration/Source/RPC/Service/Windows/WindowRecord.rs",
-
-		Struct:"Struct",
-
-		Reason:"Mountain-internal window registry record; not a wire DTO.",
-	},
-	Struct {
 		Path:"Element/Mountain/Configuration/Source/IPC/TauriIPCServer/Security/SecurityContext.rs",
 
 		Struct:"Struct",

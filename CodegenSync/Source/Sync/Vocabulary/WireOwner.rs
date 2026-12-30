@@ -11,7 +11,7 @@
 //!   Tauri invoke entry wire `MountainIPCInvoke` -> `MountainHandler`; a
 //!   `HandlerRegistry` row -> `MountainHandler`; the first matching
 //!   `MountainIPCInvoke` dispatch arm (tier gates evaluated against the
-//!   compile-time `Tier*` baselines) -> `NodeTier` when the arm forwards to
+//!   FeatureCore `Tier*` capability defaults) -> `NodeTier` when the arm forwards to
 //!   Cocoon, `CocoonBridge` when it calls Cocoon, `DiscardAck` when the arm
 //!   body only acknowledges with `Discard::Ack`, else `MountainPrefixArm`;
 //!   every other wire is `Unimplemented`.
@@ -28,14 +28,14 @@
 //! - `MUST` derive the arm facts structurally from the Mountain dispatcher
 //!   token stream (`proc_macro2`), the handler facts from the existing
 //!   `DeriveHandler` rows, the stock channels from the Rest `channels` fact
-//!   and the tier defaults from the Mountain `Tier*` baseline sources; no
+//!   and the tier defaults from the FeatureCore capability registry; no
 //!   hand-maintained owner list exists.
 //!
 //! ## Limits
 //!
 //! - Classifies dispatch ownership statically; it does not execute a handler
 //!   or prove a request succeeds at runtime.
-//! - A tier gate arm is evaluated against the compile-time baseline default
+//! - A tier gate arm is evaluated against the FeatureCore capability default
 //!   (`Node`/`NodeDeferred` route to Cocoon); runtime environment overrides
 //!   are a runtime routing concern, not a static owner.
 

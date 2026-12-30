@@ -975,10 +975,11 @@ pub const Tier_Resolver_Source:&str =
 pub const Tier_Environment_Registry_Source:&str =
 	"Substrate/Hosted/Source/Environment/Registry.rs";
 
-/// Extract the capability names gated by `TierRoutesToNode("Tier<Name>")`
-/// calls. Comment lines are skipped; a non-literal gate call is rejected.
-/// A capability may be gated at several call sites (fast paths and the Echo
-/// dispatcher); the agreement check deduplicates the names.
+/// Extract the capability names gated by `FamilyRoutesToNode("<prefix>")`
+/// calls (mapped through the single authored `Common::IPC::Channel::Route::Tier`
+/// prefix table) and legacy `TierRoutesToNode("Tier<Name>")` calls. Comment
+/// lines are skipped; a non-literal or unknown prefix is rejected. A capability
+/// may be gated at several call sites; the agreement check deduplicates names.
 pub fn Gated_Capabilities(Source:&str) -> Result<Vec<&str>, String> {
 	let mut Out:Vec<&str> = Vec::new();
 
@@ -989,37 +990,52 @@ pub fn Gated_Capabilities(Source:&str) -> Result<Vec<&str>, String> {
 			continue;
 		}
 
-		let Some(At) = Trimmed.find("TierRoutesToNode(") else {
-			continue;
-		};
+		for Marker in ["FamilyRoutesToNode(", "TierRoutesToNode("] {
+			let Some(At) = Trimmed.find(Marker) else {
+				continue;
+			};
 
-		let Rest = Trimmed[At + "TierRoutesToNode(".len()..].trim_start();
+			let Rest = Trimmed[At + Marker.len()..].trim_start();
 
-		let Some(Quoted) = Rest.strip_prefix('"') else {
-			return Err(format!(
-				"TierRoutesToNode gate must pass a literal \"Tier<Capability>\" key: {Trimmed}"
-			));
-		};
+			let Some(Quoted) = Rest.strip_prefix('"') else {
+				return Err(format!("{Marker} must pass a literal key: {Trimmed}"));
+			};
 
-		let Some(End) = Quoted.find('"') else {
-			return Err(format!(
-				"TierRoutesToNode gate has an unterminated key literal: {Trimmed}"
-			));
-		};
+			let Some(End) = Quoted.find('"') else {
+				return Err(format!("{Marker} has an unterminated key literal: {Trimmed}"));
+			};
 
-		let Key = &Quoted[..End];
+			let Key = &Quoted[..End];
 
-		let Some(Name) = Key.strip_prefix("Tier") else {
-			return Err(format!(
-				"TierRoutesToNode gate key `{Key}` is not a Tier<Capability> key"
-			));
-		};
+			if Marker == "FamilyRoutesToNode(" {
+				match Common::IPC::Channel::Route::Tier::Const
+					.iter()
+					.find(|(Prefix, _)| *Prefix == Key)
+				{
+					Some((_, Capability)) => Out.push(*Capability),
 
-		Out.push(Name);
+					None => {
+						return Err(format!(
+							"FamilyRoutesToNode prefix `{Key}` is not a Route::Tier prefix"
+						))
+					},
+				}
+			} else {
+				let Some(Name) = Key.strip_prefix("Tier") else {
+					return Err(format!(
+						"TierRoutesToNode gate key `{Key}` is not a Tier<Capability> key"
+					));
+				};
+
+				Out.push(Name);
+			}
+		}
 	}
 
 	Ok(Out)
 }
+
+
 
 /// Extract the `tier!("Tier<Name>" | ReadTierName | "<Default>" | ...)` rows
 /// of the Hosted environment registry.
@@ -1146,14 +1162,16 @@ pub fn Tier_Agreement_Problems(
 
 	if Resolver.contains("BakedConst") || Resolver.contains("option_env!") {
 		Problems.push(String::from(
-			"ResolveRouteTier must derive its fallback from Generated_FeatureCore::Runtime::Capability::Default, not a hand-authored BakedConst/option_env! baseline",
+			"ResolveRouteTier must read the descriptor/FeatureCore policy, not a hand-authored BakedConst/option_env! baseline",
 		));
 	}
 
-	if !Resolver.contains("Runtime::Capability::Default") {
-		Problems.push(String::from(
-			"ResolveRouteTier does not read Generated_FeatureCore::Runtime::Capability::Default",
-		));
+	for Required in ["ServicePlan", "TierGate", "Runtime::Capability::Resolve"] {
+		if !Resolver.contains(Required) {
+			Problems.push(format!(
+				"ResolveRouteTier must read the descriptor/FeatureCore policy ({Required} missing)"
+			));
+		}
 	}
 
 	Problems

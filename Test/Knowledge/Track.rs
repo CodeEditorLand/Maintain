@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Extract::Fn(<Root>)`: returns 28 domains in dispatcher order, with `Shim`
+//! - `Extract::Fn(<Root>)`: returns 27 domains in dispatcher order, with `Shim`
 //!   first, `FileSystem` second, `UserInterface` at index 15, `WindowUI` at
-//!   index 16, `Authentication` at index 26 and `MainThread` at index 27.
+//!   index 16, `Authentication` at index 25 and `MainThread` at index 26.
 //! - `MUST` record `Keybinding.GetResolved` as the operation of `Keybinding`
 //!   (its predicate is the generated claims table, classified `Other`), and
 //!   seven operations for `FileWatcher`.
@@ -48,7 +48,7 @@ fn Dispatcher() {
 
 	let Domains = Extract::Fn::Fn(&Root).expect("the dispatcher is extracted");
 
-	assert_eq!(Domains.len(), 28, "the dispatcher tries 28 domains");
+	assert_eq!(Domains.len(), 27, "the dispatcher tries 27 domains");
 
 	assert_eq!(Domains[0].Name, "Shim");
 
@@ -58,9 +58,9 @@ fn Dispatcher() {
 
 	assert_eq!(Domains[16].Name, "WindowUI");
 
-	assert_eq!(Domains[26].Name, "Authentication");
+	assert_eq!(Domains[25].Name, "Authentication");
 
-	assert_eq!(Domains[27].Name, "MainThread");
+	assert_eq!(Domains[26].Name, "MainThread");
 
 	let Keybinding = Domains
 		.iter()

@@ -39,6 +39,14 @@
 //!   `push_str`/`Hosted::Rust` text splicing.
 //! - `Coverage_Negative`: the row-set coverage helper rejects an empty
 //!   expectation and reports missing and extra rows (negative control).
+//! - `SurfaceGraph` (`Graph_Edges_Match_Closure_Graph_One_To_One`,
+//!   `Graph_Edges_Negative_Controls`,
+//!   `Graph_Projections_Emit_Typed_Edges_And_Consumer_Lookups`,
+//!   `Graph_Derived_Rows_Publish_Edge_And_Graph_Summary`): every descriptor row
+//!   yields its universal Graph edges 1:1, negative controls refuse missing/
+//!   duplicate/extra/unknown/empty/orphan edges, both projections carry the
+//!   edge constants + consumer lookups, and edge rows + GraphSummary publish
+//!   into the existing SurfaceDescriptor derived kind.
 //! - `MUST` fail on any uncovered, duplicate or stale row (mechanism: equality
 //!   assertions and `expect`).
 //!
@@ -82,3 +90,6 @@ pub mod Generated;
 
 #[path = "TransportManifest/Support.rs"]
 pub mod Support;
+
+#[path = "TransportManifest/SurfaceGraph.rs"]
+pub mod SurfaceGraph;

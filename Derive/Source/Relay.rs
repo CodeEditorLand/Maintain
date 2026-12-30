@@ -58,7 +58,9 @@
 //!   this index.
 //! - `Channel` reads only top-level string literals of the first
 //!   `DefineChannels!` invocation; macro-generated wires are invisible.
-//! - `Claims` reads only the `Rows` const of `EffectClaims.rs`; `Claims`,
+//! - `Claims` parses only the legacy `Rows` const shape when given generated
+//!   claim text; the canonical claim rows are `Store::Upstream::EffectClaim`
+//!   rows (projected into SurfaceDescriptor Effect rows); `Claims`,
 //!   `Kinds`, `Matches` and `Domain` helpers are not evaluated.
 //! - `Routes` reads only string literals of the `Routes` static; a
 //!   `Store::Foundation::Vocabulary::IPC::<Name>` path key is not resolved to

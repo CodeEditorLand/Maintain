@@ -19,6 +19,12 @@
 //! - `MUST NOT` carry a hand-maintained profile, feature or capability table:
 //!   the check delegates to `FeatureCore::ProfileSurfaces` and the existing
 //!   generated descriptors and registry rows.
+//! - `Validate_Matrix(Matrix)` recomputes the profile/capability/variant
+//!   invariants from the matrix fields and returns named findings
+//!   (`capability-values-valid`, `no-implicit-disabled`,
+//!   `no-functionality-loss`, `variant-coverage`) for any invalid capability
+//!   value, implicit disabled resolution, lost owner/surface or uncovered
+//!   variant/profile; the gate calls it alongside `ProfileSurfaces::Validate`.
 //! - Outcome-cached through the shared `Gate::Generation::At::Outcome_Cache`
 //!   with declared inputs covering every owner the derivation reads.
 //!
@@ -233,6 +239,100 @@ pub fn Fn() -> Result<(), String> {
 	Result
 }
 
+/// Recompute the profile/capability/variant invariants from the matrix fields
+/// and return every named finding for a violated invariant.
+pub fn Validate_Matrix(Matrix:&crate::FeatureCore::ProfileSurfaces::Matrix) -> Result<(), String> {
+	let Capabilities = ::FeatureCore::Registry::Capabilities();
+
+	let mut Findings:Vec<String> = Vec::new();
+
+	for Profile in &Matrix.Profiles {
+		for Resolution in &Profile.Capabilities {
+			let Capability = Capabilities
+				.iter()
+				.find(|Each| Each.Name == Resolution.Name.as_str());
+
+			let Valid = Capability
+				.map(|Each| {
+					Each.Values
+						.iter()
+						.any(|Value| *Value == Resolution.Value.as_str())
+				})
+				.unwrap_or(false);
+
+			if !Valid || !Resolution.Valid {
+				Findings.push(format!(
+					"capability-values-valid: profile {} capability {} resolved invalid value {}",
+					Profile.Profile, Resolution.Name, Resolution.Value
+				));
+			}
+
+			let Allows_Disabled = Capability
+				.map(|Each| {
+					Each.Values.iter().any(|Value| *Value == "Disabled")
+				})
+				.unwrap_or(false);
+
+			if Resolution.Value == "Disabled"
+				&& (!Allows_Disabled || !Resolution.ExplicitDisabled)
+			{
+				Findings.push(format!(
+					"no-implicit-disabled: profile {} capability {} resolves Disabled but its declared values do not allow Disabled",
+					Profile.Profile, Resolution.Name
+				));
+			}
+
+			if Resolution.Owner == "None"
+				&& !Resolution.ExplicitDisabled
+				&& Resolution.Value != "Disabled"
+			{
+				Findings.push(format!(
+					"no-functionality-loss: profile {} capability {} loses its owner (resolved value {})",
+					Profile.Profile, Resolution.Name, Resolution.Value
+				));
+			}
+		}
+
+		if Profile.LostSurfaces > 0
+			|| Profile.MissingOrStub > 0
+			|| Profile.OwnerResolved + Profile.ProfileIndependent != Profile.SurfaceTotal
+			|| !Profile.Ok
+		{
+			Findings.push(format!(
+				"no-functionality-loss: profile {} lost={} missing_or_stub={} owner_resolved={} profile_independent={} surface_total={}",
+				Profile.Profile,
+				Profile.LostSurfaces,
+				Profile.MissingOrStub,
+				Profile.OwnerResolved,
+				Profile.ProfileIndependent,
+				Profile.SurfaceTotal
+			));
+		}
+	}
+
+	let Covered:usize = Matrix.Variants.iter().map(|Each| Each.Profiles).sum();
+
+	if Matrix.Variants.is_empty()
+		|| Matrix.Variants.iter().any(|Each| !Each.Ok || Each.Profiles == 0)
+		|| Covered != Matrix.Profiles.len()
+		|| Matrix.Profiles.iter().any(|Each| Each.EnabledFeatures == 0)
+	{
+		Findings.push(format!(
+			"variant-coverage: variant_groups={} covered_profiles={} profiles={} featureless={}",
+			Matrix.Variants.len(),
+			Covered,
+			Matrix.Profiles.len(),
+			Matrix.Profiles.iter().filter(|Each| Each.EnabledFeatures == 0).count()
+		));
+	}
+
+	if Findings.is_empty() {
+		Ok(())
+	} else {
+		Err(Findings.join("; "))
+	}
+}
+
 fn Check_Coverage(LandRoot:&Path) -> Result<(), String> {
 	let Matrix = crate::FeatureCore::ProfileSurfaces::Matrix(LandRoot)?;
 
@@ -241,7 +341,194 @@ fn Check_Coverage(LandRoot:&Path) -> Result<(), String> {
 			"variant coverage: {Why} ({})",
 			crate::FeatureCore::ProfileSurfaces::Summary(&Matrix)
 		)
+	})?;
+
+	Validate_Matrix(&Matrix).map_err(|Why| {
+		format!(
+			"variant coverage: {Why} ({})",
+			crate::FeatureCore::ProfileSurfaces::Summary(&Matrix)
+		)
 	})
+}
+
+#[cfg(test)]
+mod Test {
+	use super::Validate_Matrix;
+
+	use crate::FeatureCore::ProfileSurfaces::{
+		CapabilityResolution,
+		Matrix,
+		ProfileRow,
+		VariantRow,
+	};
+
+	fn Base() -> Matrix {
+		let Capabilities = ::FeatureCore::Registry::Capabilities();
+
+		let Capability = Capabilities
+			.iter()
+			.find(|Each| Each.Values.iter().all(|Value| *Value != "Disabled"))
+			.or_else(|| Capabilities.first())
+			.expect("a FeatureCore capability");
+
+		let Value = Capability
+			.Values
+			.iter()
+			.find(|Value| **Value != "Disabled")
+			.copied()
+			.unwrap_or(Capability.Default);
+
+		Matrix {
+			Profiles:vec![ProfileRow {
+				Profile:String::from("test"),
+
+				Base:String::from("production"),
+
+				Reactor:false,
+
+				Preset:String::from("production"),
+
+				Shell:String::from("Tauri"),
+
+				Workbench:String::from("Desktop"),
+
+				ExtensionHost:String::from("Node"),
+
+				Transport:String::from("TauriIPC"),
+
+				Variant:String::from("Full"),
+
+				Flavor:String::from("Full"),
+
+				Capabilities:vec![CapabilityResolution {
+					Name:Capability.Name.to_string(),
+
+					Value:Value.to_string(),
+
+					Host:"Mountain",
+
+					Owner:"Mountain",
+
+					Valid:true,
+
+					ExplicitDisabled:false,
+				}],
+
+				SurfaceTotal:1,
+
+				OwnerResolved:1,
+
+				OwnerOverridden:0,
+
+				ProfileIndependent:0,
+
+				DisabledSurfaces:0,
+
+				LostSurfaces:0,
+
+				MissingOrStub:0,
+
+				EnabledFeatures:1,
+
+				ReachableFeatures:1,
+
+				ConformanceHooks:0,
+
+				Ok:true,
+			}],
+
+			Variants:vec![VariantRow {
+				Variant:String::from("Full"),
+
+				Shell:String::from("Tauri"),
+
+				Workbench:String::from("Desktop"),
+
+				Preset:String::from("production"),
+
+				Profiles:1,
+
+				SurfaceKinds:vec![String::from("HostBoundaryIPC")],
+
+				Ok:true,
+			}],
+
+			Rows:1,
+
+			CapabilityLinked:1,
+
+			ProfileIndependent:0,
+
+			SupportScore:100.0,
+
+			ClosureClosed:1,
+
+			ClosureDisabled:0,
+
+			ClosureGaps:0,
+
+			Invariants:Vec::new(),
+
+			Findings:Vec::new(),
+		}
+	}
+
+	#[test]
+	fn Validate_Matrix_Refuses_Invalid_Capability_Value_Owner_And_Variant_Gaps() {
+		let Clean = Base();
+
+		assert!(Validate_Matrix(&Clean).is_ok());
+
+		let mut Invalid = Clean.clone();
+
+		Invalid.Profiles[0].Capabilities[0].Value = String::from("Bogus");
+
+		let Error = Validate_Matrix(&Invalid).expect_err("invalid capability value refused");
+
+		assert!(Error.contains("capability-values-valid"), "{Error}");
+
+		let mut Implicit = Clean.clone();
+
+		Implicit.Profiles[0].Capabilities[0].Value = String::from("Disabled");
+
+		let Error = Validate_Matrix(&Implicit).expect_err("implicit disabled refused");
+
+		assert!(Error.contains("no-implicit-disabled"), "{Error}");
+
+		let mut Lost = Clean.clone();
+
+		Lost.Profiles[0].Capabilities[0].Owner = "None";
+
+		let Error = Validate_Matrix(&Lost).expect_err("owner loss refused");
+
+		assert!(Error.contains("no-functionality-loss"), "{Error}");
+
+		let mut Lost_Row = Clean.clone();
+
+		Lost_Row.Profiles[0].LostSurfaces = 1;
+
+		Lost_Row.Profiles[0].Ok = false;
+
+		let Error = Validate_Matrix(&Lost_Row).expect_err("lost surface refused");
+
+		assert!(Error.contains("no-functionality-loss"), "{Error}");
+
+		let mut Uncovered = Clean.clone();
+
+		Uncovered.Variants.clear();
+
+		let Error = Validate_Matrix(&Uncovered).expect_err("variant gap refused");
+
+		assert!(Error.contains("variant-coverage"), "{Error}");
+
+		let mut Featureless = Clean.clone();
+
+		Featureless.Profiles[0].EnabledFeatures = 0;
+
+		let Error = Validate_Matrix(&Featureless).expect_err("featureless profile refused");
+
+		assert!(Error.contains("variant-coverage"), "{Error}");
+	}
 }
 
 use std::path::Path;

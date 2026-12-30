@@ -10,9 +10,12 @@
 //!   profile-independent (stock-renderer `MainThreadProtocol` rows, local-only
 //!   UI surfaces, provider/object/context-key families and other rows whose
 //!   behavior does not vary by build profile).
-//! - `Matrix(Root) -> Result<Matrix, String>`: resolves every generated
-//!   profile through `FeatureCore::Resolve::All` and
-//!   `Build::Resolution::Profile_Descriptor::All`, derives the canonical
+//! - `Matrix(Root) -> Result<Matrix, String>` resolves every generated profile
+//!   through `FeatureCore::Resolve::All`; `Matrix_Of(Core, Root)` resolves the
+//!   same matrix from an already derived `::FeatureCore::Model::Core` (used by
+//!   the `Maintain.FeatureCore` derivation so its artifacts and certificate
+//!   come from the same core rows without re-resolving profiles). Both read
+//!   `Build::Resolution::Profile_Descriptor::All`, derive the canonical
 //!   SurfaceDescriptor rows through `DeriveTransport::Transport::Fn` +
 //!   `Project::SurfaceDescriptor::Fn`, projects them through the shared
 //!   `Common::Surface::Closure::Project::Rows` selector (canonical order,
@@ -175,19 +178,14 @@ pub struct Matrix {
 	pub Findings:Vec<String>,
 }
 
-/// Maps one canonical descriptor row to the FeatureCore capability that
-/// parameterizes it, or `None` when the row is profile-independent.
-pub fn Capability_Name<'a>(
+/// Maps one canonical descriptor row to the capability name that parameterizes
+/// it, or `None` when the row is profile-independent.
+pub fn Match_Capability<'a>(
 	Row:&Common::Surface::SurfaceDescriptor,
 
-	Capabilities:&'a [CapabilityRow],
+	Names:&[&'a str],
 ) -> Option<&'a str> {
-	let Find = |Candidate:&str| {
-		Capabilities
-			.iter()
-			.find(|Each| Each.Name == Candidate)
-			.map(|Each| Each.Name)
-	};
+	let Find = |Candidate:&str| Names.iter().copied().find(|Each| *Each == Candidate);
 
 	let Trimmed = Row.Capability.strip_prefix("Tier").unwrap_or(&Row.Capability);
 
@@ -206,12 +204,25 @@ pub fn Capability_Name<'a>(
 	Find(&Row.Shape)
 }
 
+/// Maps one canonical descriptor row to the FeatureCore capability that
+/// parameterizes it, or `None` when the row is profile-independent.
+pub fn Capability_Name<'a>(
+	Row:&Common::Surface::SurfaceDescriptor,
+
+	Capabilities:&'a [CapabilityRow],
+) -> Option<&'a str> {
+	let Names:Vec<&'a str> = Capabilities.iter().map(|Each| Each.Name).collect();
+
+	Match_Capability(Row, &Names)
+}
+
 /// One profile's lookup in a derived matrix.
 pub fn Profile<'a>(Matrix:&'a Matrix, Name:&str) -> Option<&'a ProfileRow> {
 	Matrix.Profiles.iter().find(|Each| Each.Profile == Name)
 }
 
-/// Derives the profile-parameterized surface policy and variant coverage matrix.
+/// Derives the profile-parameterized surface policy and variant coverage matrix
+/// from the resolved profiles of the registry.
 ///
 /// # Errors
 ///
@@ -220,9 +231,37 @@ pub fn Profile<'a>(Matrix:&'a Matrix, Name:&str) -> Option<&'a ProfileRow> {
 pub fn Matrix(Root:&Path) -> Result<Matrix, String> {
 	let Snapshots:Vec<FeatureSnapshot> = super::Resolve::All(Root)?;
 
-	let Descriptors = crate::Build::Resolution::Profile_Descriptor::All();
+	let Capabilities:Vec<CapabilityDef> = Registry::Capabilities()
+		.iter()
+		.map(::FeatureCore::Model::Capability_Def)
+		.collect();
 
-	let Capabilities = Registry::Capabilities();
+	Build_Matrix(&Snapshots, &Capabilities, Root)
+}
+
+/// Derives the profile-parameterized surface policy and variant coverage matrix
+/// from an already derived `FeatureCore::Model::Core`.
+///
+/// # Errors
+///
+/// Returns a message when the transport model or canonical SurfaceDescriptor
+/// rows cannot be derived or validated.
+pub fn Matrix_Of(
+	Core:&::FeatureCore::Model::Core,
+
+	Root:&Path,
+) -> Result<Matrix, String> {
+	Build_Matrix(&Core.Profiles, &Core.Capabilities, Root)
+}
+
+fn Build_Matrix(
+	Snapshots:&[FeatureSnapshot],
+
+	Capabilities:&[CapabilityDef],
+
+	Root:&Path,
+) -> Result<Matrix, String> {
+	let Descriptors = crate::Build::Resolution::Profile_Descriptor::All();
 
 	let Model = ::DeriveTransport::Transport::Fn::Fn(Root)
 		.map_err(|Why| format!("profile-surfaces: transport model: {Why:?}"))?;
@@ -246,9 +285,12 @@ pub fn Matrix(Root:&Path) -> Result<Matrix, String> {
 
 	let Closure_Check = Common::Surface::Closure::Conform::Rows(&Projected);
 
-	let Row_Capabilities:Vec<Option<&'static str>> = Projected
+	let Capability_Names:Vec<&str> =
+		Capabilities.iter().map(|Each| Each.Name.as_str()).collect();
+
+	let Row_Capabilities:Vec<Option<&str>> = Projected
 		.iter()
-		.map(|Row| Capability_Name(Row, Capabilities))
+		.map(|Row| Match_Capability(Row, &Capability_Names))
 		.collect();
 
 	let Capability_Linked = Row_Capabilities
@@ -285,7 +327,7 @@ pub fn Matrix(Root:&Path) -> Result<Matrix, String> {
 
 	let mut Unclassified:usize = 0;
 
-	for Snapshot in &Snapshots {
+	for Snapshot in Snapshots {
 		let Descriptor =
 			crate::Build::Resolution::Profile_Descriptor::Find(&Snapshot.Profile);
 
@@ -313,16 +355,16 @@ pub fn Matrix(Root:&Path) -> Result<Matrix, String> {
 		for Capability in Capabilities {
 			let Value = Snapshot
 				.Capabilities
-				.get(Capability.Name)
+				.get(Capability.Name.as_str())
 				.cloned()
-				.unwrap_or_else(|| Capability.Default.to_string());
+				.unwrap_or_else(|| Capability.Default.clone());
 
 			let Valid = Capability.Values.iter().any(|Each| *Each == Value);
 
 			let Host = ServicePlan::Host_For_Value(&Value, Capability.Strategy);
 
 			let Owner =
-				ServicePlan::Owner_For_Value(Capability.Domain, &Value, Host);
+				ServicePlan::Owner_For_Value(&Capability.Domain, &Value, Host);
 
 			let Explicit_Disabled = Value == "Disabled"
 				&& Capability.Values.iter().any(|Each| *Each == "Disabled");
@@ -346,7 +388,7 @@ pub fn Matrix(Root:&Path) -> Result<Matrix, String> {
 			}
 
 			Resolutions.push(CapabilityResolution {
-				Name:Capability.Name.to_string(),
+				Name:Capability.Name.clone(),
 
 				Value,
 
@@ -850,7 +892,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write;
 use std::path::Path;
 
-use ::FeatureCore::Model::{CapabilityRow, FeatureSnapshot, InvariantRow};
+use ::FeatureCore::Model::{CapabilityDef, CapabilityRow, FeatureSnapshot, InvariantRow};
 use ::FeatureCore::Registry;
 
 use super::ServicePlan;

@@ -4,7 +4,7 @@
 //!
 //! - `Domain_Derives_Typed_Command_Wire_Tables_And_Certificate`: the
 //!   `Maintain.CommandWire` domain derives both tables (`ReactorCommands` 12
-//!   rows, `ReactorDomainCommands` 161 rows) from the canonical descriptor rows
+//!   rows, `ReactorDomainCommands` 158 rows) from the canonical descriptor rows
 //!   and the typed command enum declarations, passes every check, stamps a
 //!   canonical `Land.Certificate/1` that verifies and is fresh, equals the
 //!   committed certificate, encodes/decodes losslessly, reuses the memory memo
@@ -86,11 +86,11 @@ fn Domain_Derives_Typed_Command_Wire_Tables_And_Certificate() {
 
 	assert_eq!(File.Row_Count, 12);
 
-	assert_eq!(Domain.Row_Count, 161);
+	assert_eq!(Domain.Row_Count, 158);
 
 	assert_eq!(File.Rows.len(), 12);
 
-	assert_eq!(Domain.Rows.len(), 161);
+	assert_eq!(Domain.Rows.len(), 158);
 
 	assert!(
 		First.Value.Problems.is_empty(),

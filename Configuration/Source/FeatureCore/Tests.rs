@@ -968,6 +968,14 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 			"Common.FeatureCore.ServicePlan",
 			Contract::ServicePlanTypeScriptModule,
 		),
+		(
+			"Mountain.FeatureCore.ProfileSurfaces",
+			Contract::ProfileSurfacesModule,
+		),
+		(
+			"Common.FeatureCore.ProfileSurfaces",
+			Contract::ProfileSurfacesTypeScriptModule,
+		),
 	] {
 		assert!(
 			Contract::Projections
@@ -1368,8 +1376,7 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() 
 		.map(|Each| (Each.Name.to_string(), Each.Default.to_string()))
 		.collect();
 
-	let Resolver =
-		"let Fallback = crate::Generated_FeatureCore::Runtime::Capability::Default(Capability);";
+	let Resolver = "let Gate = crate::Generated_FeatureCore_ServicePlan::Find(Capability).map(|Row| Row.TierGate); crate::Generated_FeatureCore::Runtime::Capability::Resolve(Capability);";
 
 	assert!(
 		Validate::Tier_Agreement_Problems(Capabilities, &Gated, &Environment, Resolver)
@@ -1422,13 +1429,15 @@ fn Tier_Gate_Agreement_Checks_Gates_Environment_Defaults_And_Derived_Resolver() 
 
 	// Gate parsing skips comments and rejects non-literal keys.
 	let Parsed = Validate::Gated_Capabilities(
-		"// TierRoutesToNode(\"TierIgnored\")\nif TierRoutesToNode(\"TierStorage\") {}\n",
+		"// FamilyRoutesToNode(\"ignored\")\nif FamilyRoutesToNode(\"storage\") {}\n",
 	)
 	.expect("parse gates");
 
 	assert_eq!(Parsed, vec!["Storage"]);
 
-	assert!(Validate::Gated_Capabilities("if TierRoutesToNode(TierStorage) {}").is_err());
+	assert!(Validate::Gated_Capabilities("if FamilyRoutesToNode(storage) {}").is_err());
+
+	assert!(Validate::Gated_Capabilities("if FamilyRoutesToNode(\"notAPrefix\") {}").is_err());
 
 	// Environment registry parser reads tier! rows.
 	let Rows = Validate::Tier_Environment_Defaults(

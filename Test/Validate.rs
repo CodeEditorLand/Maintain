@@ -6338,7 +6338,7 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 
 	let Fixture = Scratch("inventory-drift");
 
-	let Graph = "Element/Wind/Source/Transport/Generated/DispatchGraph.ts";
+	let Graph = "Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts";
 
 	Write_Fixture(
 		&Fixture,
@@ -6349,7 +6349,7 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 	Write_Fixture(
 		&Fixture,
 		Graph,
-		"const DispatchGraphStrings: readonly string[] = [\n\t\"\",\n\t\"Swallow/statusbar:set\",\n\t\"statusbar:set\",\n\t\"SWALLOW:Wind\",\n\t\"Swallow/telemetry:*\",\n\t\"telemetry:*\",\n\t\"DISCARD:Wind\",\n];\n\nconst DispatchGraphRowValues: readonly DispatchGraphRowValues[] = [\n\t[1, 0, 2, [0], 0, 0, 0, 0, 3, 0],\n\t[4, 0, 5, [0], 0, 0, 0, 0, 6, 0],\n];\n",
+		"export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"SWALLOW:Wind\",\n\t\tMember: \"statusbar:set\",\n\t},\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"DISCARD:Wind\",\n\t\tMember: \"telemetry:*\",\n\t},\n];\n\nexport const SurfaceDescriptorCount = 2;\n",
 	);
 
 	let Shared = "Element/Maintain/Runtime/Source/Runtime/Walk/Skip";
@@ -6426,7 +6426,7 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 	Write_Fixture(
 		&Fixture,
 		Graph,
-		"export const Rows = [\n\t{\"Key\":\"Swallow/statusbar:set\",\"Method\":\"statusbar:set\",\"Swallow\":\"SWALLOW:Wind\"},\n];\n",
+		"export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"SWALLOW:Wind\",\n\t\tMember: \"statusbar:set\",\n\t},\n];\n\nexport const SurfaceDescriptorCount = 1;\n",
 	);
 
 	Write_Fixture(
@@ -6448,7 +6448,7 @@ fn inventory_drift_flags_swallow_policy_and_directory_fence_drift() {
 		Errors.iter().any(|Each| {
 			Each.contains("swallow-map")
 				&& Each.contains(
-					"stale DispatchGraph swallow policy: missing telemetry:* -> SWALLOW/Wind",
+					"stale SurfaceDescriptor swallow policy: missing telemetry:* -> DISCARD/None",
 				)
 		}),
 		"{Errors:?}"

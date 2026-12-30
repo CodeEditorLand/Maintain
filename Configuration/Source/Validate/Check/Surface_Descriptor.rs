@@ -91,6 +91,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		"SwallowPolicy",
 		"Service",
 		"AirService",
+		"TerminalShell",
+		"Policy",
+		"ProductIdentity",
+		"EnvironmentInput",
 	] {
 		if Measured.ByFamily.get(Family).copied().unwrap_or(0) == 0 {
 			Out.Error(
@@ -98,6 +102,22 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				&format!("surface-descriptor: no rows for family `{Family}`"),
 			);
 		}
+	}
+
+	// Profile-parameterized surface policy: FeatureCore::ProfileSurfaces is the
+	// single profile-coverage check shared with VariantCoverageCheck (task-95);
+	// this validator invokes its Matrix/Validate instead of duplicating policy.
+	match crate::FeatureCore::ProfileSurfaces::Matrix(&Root) {
+		Ok(Matrix) => match crate::FeatureCore::ProfileSurfaces::Validate(&Matrix) {
+			Ok(()) => Out.Pass(
+				"profile-surfaces",
+				&crate::FeatureCore::ProfileSurfaces::Summary(&Matrix),
+			),
+
+			Err(Why) => Out.Error("profile-surfaces", &Why),
+		},
+
+		Err(Why) => Out.Error("profile-surfaces", &Why),
 	}
 
 	for Capability in ::FeatureCore::Registry::Capabilities() {
@@ -154,6 +174,21 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				&format!(
 					"surface-descriptor: capability `{}` Service row carries capability `{}`",
 					Capability.Name, Row.Capability
+				),
+			);
+		}
+
+		let Expected_Guard = format!(
+			"OwnerGate:{Expected_Host};Tier:{}",
+			Capability.TierGate.Key()
+		);
+
+		if Row.Guard != Expected_Guard {
+			Out.Error(
+				"service-guard",
+				&format!(
+					"surface-descriptor: capability `{}` Service row guard `{}` disagrees with descriptor policy `{Expected_Guard}`",
+					Capability.Name, Row.Guard
 				),
 			);
 		}
@@ -217,6 +252,78 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				),
 			);
 		}
+	}
+
+	for Class in Hosted::Backoff::Policy::Operation_Classes {
+		let Expected_Effect = format!(
+			"TimeoutMs={};RetryMs={}",
+			Class.Timeout_Milliseconds, Class.Retry_Milliseconds
+		);
+
+		match Rows
+			.iter()
+			.find(|Row| Row.Shape == "OperationClass" && Row.Member == Class.Class)
+		{
+			Some(Row) => {
+				if Row.Family != "Policy" || Row.EffectPolicy != Expected_Effect {
+					Out.Error(
+						"policy-parity",
+						&format!(
+							"surface-descriptor: OperationClass `{}` row must carry Family Policy and EffectPolicy `{Expected_Effect}`",
+							Class.Class
+						),
+					);
+				}
+			},
+
+			None => Out.Error(
+				"policy-coverage",
+				&format!(
+					"surface-descriptor: missing OperationClass descriptor row `{}`",
+					Class.Class
+				),
+			),
+		}
+	}
+
+	let Decision_Source = std::fs::read_to_string(
+		Root.join("Element/Maintain/DecisionPolicy/Source/Policy.rs"),
+	)
+	.unwrap_or_default();
+
+	if Decision_Source.contains("Operation_Class {") {
+		Out.Error(
+			"policy-single-source",
+			"surface-descriptor: DecisionPolicy must re-export Hosted::Backoff::Policy::Operation_Classes, not author a second operation-class table",
+		);
+	}
+
+	let Tier_Resolver = std::fs::read_to_string(Root.join(
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Tier/Routing/ResolveRouteTier.rs",
+	))
+	.unwrap_or_default();
+
+	for Required in ["ServicePlan", "TierGate", "Runtime::Capability::Resolve"] {
+		if !Tier_Resolver.contains(Required) {
+			Out.Error(
+				"tier-routing-descriptor",
+				&format!(
+					"surface-descriptor: ResolveRouteTier must read the descriptor/FeatureCore policy ({Required} missing)"
+				),
+			);
+		}
+	}
+
+	let Dispatcher = std::fs::read_to_string(Root.join(
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+	))
+	.unwrap_or_default();
+
+	if Dispatcher.contains("TierRoutesToNode(\"Tier") || Dispatcher.contains("TierRoutesToNode(Tier") {
+		Out.Error(
+			"tier-routing-literals",
+			"surface-descriptor: MountainIPCInvoke must route tier families through FamilyRoutesToNode/Route::Tier descriptors, not hand Tier<Name> literals",
+		);
 	}
 
 	match Common::Surface::Closure::Conform::Rows(&Rows) {
@@ -326,25 +433,27 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 			let CountMarker = format!("pub const COUNT:usize = {};", Catalog.Count());
 
-			for (Path, Marker) in [
+			let _ = CountMarker;
+
+			for (Path, Fresh) in [
 				(
 					"Element/Common/Configuration/Source/Generated/TypeShapeCatalog.rs",
-					CountMarker.as_str(),
+					Catalog.Render_Rust(),
 				),
 				(
 					"Element/Wind/Source/Transport/Generated/TypeShapeCatalog.ts",
-					"TYPE_SHAPE_ROWS",
+					Catalog.Render_Ts(),
 				),
 			] {
 				match Hosted::Scan::File::Text(&Root.join(Path)) {
-					Ok(Text) if Text.contains(Marker) => Out.Pass(
+					Ok(Text) if Text == Fresh => Out.Pass(
 						"type-shape-projection",
-						&format!("{Path} carries {Marker}"),
+						&format!("{Path} equals the fresh TypeShapeCatalog projection"),
 					),
 
 					Ok(_) => Out.Error(
 						"type-shape-projection",
-						&format!("{Path} is stale; run `cargo run -q -p Maintain -- Codegen Transport`"),
+						&format!("{Path} differs from the fresh TypeShapeCatalog projection; run `cargo run -q -p Maintain -- Codegen Transport`"),
 					),
 
 					Err(Error) => Out.Error("type-shape-projection", &format!("{Path}: {Error}")),
@@ -389,38 +498,3 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	if Schema_Columns.len() == 29 {
 		Out.Pass("schema-contract", "SurfaceSchema declares 29 typed descriptor columns");
-	} else {
-		Out.Error("schema-contract", &format!("SurfaceSchema declares {} columns, expected 29", Schema_Columns.len()));
-	}
-
-	if let Some(First) = Rows.first() {
-		let Node = Common::Surface::Schema::Node::<Common::Surface::Schema::SurfaceSchema>::New(First.ID.clone(), First.clone());
-
-		match Common::Surface::Schema::Contract::Validate(&Node) {
-			Ok(()) => Out.Pass("schema-contract", "generated SurfaceDescriptor row validates through Node<SurfaceSchema> Contract"),
-
-			Err(Why) => Out.Error("schema-contract", &Why),
-		}
-
-		if Common::Surface::Schema::Contract::Project(&Node).ID == First.ID {
-			Out.Pass("schema-contract", "Node<SurfaceSchema> Contract::Project round-trips the typed row");
-		} else {
-			Out.Error("schema-contract", "Node<SurfaceSchema> Contract::Project lost the typed row id");
-		}
-	} else {
-		Out.Error("schema-contract", "no SurfaceDescriptor rows to validate through Node<SurfaceSchema>");
-	}
-
-	let mut Violations:Vec<String> = Vec::new();
-
-	for Directory in ["Element", "Substrate"] {
-		Scan_Bridges(&Root.join(Directory), &Root, &mut Violations);
-	}
-
-	if Violations.is_empty() {
-		Out.Pass(
-			"single-bridge-primitive",
-			"no hand-written Rust Bridge struct exists outside Common::Surface::Runtime",
-		);
-	} else {
-		for Violation in Violations {

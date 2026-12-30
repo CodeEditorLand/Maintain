@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `EffectClaimsGateCreatesTemporaryStore`,
-//!   `Incremental`, `MissingEffectClaimsFactIsRefused`, `Profile_Invariants`.
+//!   `Incremental`, `MissingEffectClaimsFactIsRefused`, `Profile_Invariants`,
+//!   `Variant_Coverage`.
 //!
 //! ## Limits
 //!
@@ -14,3 +15,6 @@ pub mod Incremental;
 
 #[path = "Gate/Profile_Invariants.rs"]
 pub mod Profile_Invariants;
+
+#[path = "Gate/Variant_Coverage.rs"]
+pub mod Variant_Coverage;

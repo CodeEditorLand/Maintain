@@ -29,6 +29,7 @@ Derive = { workspace = true }
 DeriveReverse = { workspace = true }
 FeatureCore = { workspace = true }
 Generator = { workspace = true }
+Hosted = { workspace = true }
 Store = { workspace = true }
 
 # --- External crates ---

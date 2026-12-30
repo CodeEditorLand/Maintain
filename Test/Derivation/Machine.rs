@@ -1434,9 +1434,9 @@ fn Reactor_Descriptors_Derive_Canonical_Metadata_And_All_Checks_Pass() {
 
 	assert_eq!(Tables[1].Name, "ReactorDomainCommands");
 
-	assert_eq!(Tables[1].Row_Count, 161);
+	assert_eq!(Tables[1].Row_Count, 158);
 
-	assert_eq!(Tables[1].Rows.len(), 161);
+	assert_eq!(Tables[1].Rows.len(), 158);
 
 	// Derived columns come from the canonical channel table and naming policy,
 	// not from a mirrored expected array.

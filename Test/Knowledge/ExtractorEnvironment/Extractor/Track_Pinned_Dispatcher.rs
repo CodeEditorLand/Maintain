@@ -12,7 +12,7 @@ fn Fn() {
 	let Domains =
 		TrackExtract::Fn::Fn(&Root).expect("the dispatcher is extracted");
 
-	assert_eq!(Domains.len(), 29, "the dispatcher tries 29 domains");
+	assert_eq!(Domains.len(), 27, "the dispatcher tries 27 domains");
 
 	assert_eq!(Domains[0].Name, "Shim");
 
@@ -22,9 +22,9 @@ fn Fn() {
 
 	assert_eq!(Domains[16].Name, "WindowUI");
 
-	assert_eq!(Domains[27].Name, "Authentication");
+	assert_eq!(Domains[25].Name, "Authentication");
 
-	assert_eq!(Domains[28].Name, "MainThread");
+	assert_eq!(Domains[26].Name, "MainThread");
 
 	// The Keybinding predicate resolves through
 	// `EffectClaims::Claims("Keybinding")` (generated claims table), not a

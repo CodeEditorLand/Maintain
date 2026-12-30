@@ -1,26 +1,27 @@
-//! # CodegenTransport::Output::Transport::Fn: emit the generated Rust transport manifest and dispatch graphs
+//! # CodegenTransport::Output::Transport::Fn: emit the generated Rust transport manifest and SurfaceDescriptor projections
 //!
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the model through
 //!   `DeriveTransport::Transport::Fn`, validate it with
-//!   `Common::Transport::Manifest::Validate::Manifest`, validate every entry's
-//!   classified origin and project the compact `SkyEvent/` and
-//!   `Swallow/<pattern>` rows through
-//!   `DeriveTransport::Transport::Project::DispatchGraph::Fn`, render the Rust
-//!   manifest and both compact dispatch files, and write
-//!   each through `Generator::Codegen::Engine::Emit::Write` only when its bytes
-//!   differ and `DryRun` is false; return whether any file changed. The
-//!   manifest is emitted as
-//!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs` and the
-//!   compact dispatch projection is emitted as
-//!   `Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs` and
-//!   `Element/Wind/Source/Transport/Generated/DispatchGraph.ts`; the shared
-//!   write stage gates the changed `.ts` output once at its real path.
-//! - `MUST` refuse an unclassified dispatch route: the projection errors on an
+//!   `Common::Transport::Manifest::Validate::Manifest`, project the canonical
+//!   `Common::Surface::Descriptor::Struct` rows through
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor::Fn` (including
+//!   the SkyEvent, SwallowPolicy and DisablePolicy policy rows formerly owned by
+//!   DispatchGraph), emit the universal Graph edges and type-shape catalog, and
+//!   write each generated file through
+//!   `Generator::Codegen::Engine::Emit::Write` only when its bytes differ and
+//!   `DryRun` is false; return whether any file changed. The manifest is
+//!   emitted as
+//!   `Element/Mountain/Configuration/Generated/Transport/Manifest.rs`; the
+//!   canonical SurfaceDescriptor projection is emitted as
+//!   `Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs`
+//!   and `Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts`; the
+//!   retired DispatchGraph projections are no longer emitted.
+//! - `MUST` refuse an unclassified route: `SurfaceDescriptor::Fn` errors on an
 //!   entry id outside the five classified families, so the build and the
 //!   `Codegen Transport --Check` gate fail instead of emitting a row without an
-//!   origin (mechanism: `Project::DispatchGraph::Fn`).
+//!   origin.
 //! - `MUST` derive the rows, never read the committed manifest as input
 //!   (mechanism: `DeriveTransport::Transport::Fn` reads only the source tables).
 //! - Each rendered file probes the shared `Hosted::Stage::Cache` through
@@ -33,18 +34,25 @@
 //!   real run.
 //! - `MUST NOT` write in a dry run (mechanism: `Emit::Write` receives `DryRun`
 //!   and compares without writing).
+//! - Emits the universal Graph edges from the same descriptor rows through
+//!   `DeriveTransport::Transport::Project::SurfaceGraph`: typed
+//!   `Common::Surface::Graph::Edge<R>` accessors, consumer OwnerGate/Router/
+//!   Codec/EffectLedger lookups, and `Store::Derived::SurfaceDescriptor`
+//!   `RowKind = Edge` / `GraphSummary` rows. `SurfaceGraph::Validate` builds the
+//!   closure graph through `Closure::Graph::Build`/`Evaluate` and refuses a
+//!   missing, extra, duplicate or unknown edge before any write.
 //! - Refuses a derivation, validation, rendering or write failure as
 //!   `Enum::Manifest`.
 //!
 //! ## Limits
 //!
 //! - Does not switch a runtime dispatcher to the generated rows; the manifest
-//!   and dispatch graph are declaration tables and the adapters consume them
-//!   later.
+//!   and SurfaceDescriptor rows are declaration tables and the adapters consume
+//!   them later.
 //! - Does not verify that a row's handler executes or that a wire is mounted;
 //!   the coverage tests check the source-to-manifest relation.
 
-/// Emit the generated Rust transport manifest and dispatch graphs.
+/// Emit the generated Rust transport manifest and SurfaceDescriptor projections.
 ///
 /// # Errors
 ///
@@ -64,30 +72,34 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		std::slice::from_ref(&Model),
 	);
 
-	// One dispatch row per manifest entry: the typed dispatch graph is a
-	// projection of the same derived model, so it cannot drift from the
-	// transport manifest. An entry whose route family is unknown is refused
-	// here and therefore fails the build and the `--Check` gate.
-	let DispatchRows = ::DeriveTransport::Transport::Project::DispatchGraph::Fn(&Model)
-		.map_err(|Why| Enum::Manifest(format!("dispatch-graph: {Why}")))?;
-
-	let Dispatch_Material =
-		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
-			"transport-dispatch",
-			&DispatchRows,
-		);
-
 	let SurfaceRows =
 		::DeriveTransport::Transport::Project::SurfaceDescriptor::Fn(&Model, LandRoot)
 			.map_err(|Why| Enum::Manifest(format!("surface-descriptor: {Why}")))?;
 
 	let SurfaceMeasured = Common::Surface::Measurement::Struct::Count(&SurfaceRows);
 
+	let SurfaceGraphEdges =
+		::DeriveTransport::Transport::Project::SurfaceGraph::Edges(&SurfaceRows);
+
+	::DeriveTransport::Transport::Project::SurfaceGraph::Validate(
+		&SurfaceRows,
+		&SurfaceGraphEdges,
+	)
+	.map_err(|Why| Enum::Manifest(format!("surface-graph: {Why}")))?;
+
 	let Surface_Material =
 		::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
 			"surface-descriptor",
 			&SurfaceRows,
 		);
+
+	let TypeShape_Catalog = ::DeriveTransport::Transport::Project::TypeShape::Fn(LandRoot)
+		.map_err(|Why| Enum::Manifest(format!("type-shape-catalog: {Why}")))?;
+
+	let TypeShape_Material = ::Generator::Codegen::Engine::Emit::Skip::Digest_Rows(
+		"type-shape-catalog",
+		&TypeShape_Catalog.Rows,
+	);
 
 	let SurfaceRustPath = LandRoot.join(
 		"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
@@ -97,13 +109,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		.join("Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts");
 
 	let RustPath = LandRoot.join(super::Constants::RustTarget::Const);
-
-	let DispatchRustPath = LandRoot.join(
-		"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
-	);
-
-	let DispatchTsPath = LandRoot
-		.join("Element/Wind/Source/Transport/Generated/DispatchGraph.ts");
 
 	let Changed = ::CodegenOutput::Output::Batch::Bytes(
 		LandRoot,
@@ -124,38 +129,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 					})?;
 
 					Ok(Rust.into_bytes())
-				}),
-			},
-			::CodegenOutput::Output::Batch::Job {
-				At: DispatchRustPath,
-				Producer: super::Constants::Producer::Const,
-				Renderer: "Codegen::Output::Transport::DispatchGraph::RenderRust/1",
-				Material: Dispatch_Material.clone(),
-				Render: Box::new(|| {
-					let DispatchRust =
-						::DeriveTransport::Transport::Project::DispatchGraph::RenderRust(
-							&DispatchRows,
-						);
-
-					syn::parse_file(&DispatchRust).map_err(|Why| {
-						Enum::Manifest(format!(
-							"dispatch-graph: generated Rust does not parse: {Why}"
-						))
-					})?;
-
-					Ok(DispatchRust.into_bytes())
-				}),
-			},
-			::CodegenOutput::Output::Batch::Job {
-				At: DispatchTsPath,
-				Producer: super::Constants::Producer::Const,
-				Renderer: "Codegen::Output::Transport::DispatchGraph::RenderTs/1",
-				Material: Dispatch_Material,
-				Render: Box::new(|| {
-					Ok(::DeriveTransport::Transport::Project::DispatchGraph::RenderTs(
-						&DispatchRows,
-					)
-					.into_bytes())
 				}),
 			},
 			::CodegenOutput::Output::Batch::Job {
@@ -190,6 +163,33 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 					.into_bytes())
 				}),
 			},
+			::CodegenOutput::Output::Batch::Job {
+				At: LandRoot.join("Element/Common/Configuration/Source/Generated/TypeShapeCatalog.rs"),
+				Producer: super::Constants::Producer::Const,
+				Renderer: "Codegen::Output::Transport::TypeShape::RenderRust/1",
+				Material: TypeShape_Material.clone(),
+				Render: Box::new(|| {
+					let TypeShapeRust = ::DeriveTransport::Transport::Project::TypeShape::Render_Rust(LandRoot)
+						.map_err(|Why| Enum::Manifest(format!("type-shape-catalog: {Why}")))?;
+
+					syn::parse_file(&TypeShapeRust).map_err(|Why| {
+						Enum::Manifest(format!("type-shape-catalog: generated Rust does not parse: {Why}"))
+					})?;
+
+					Ok(TypeShapeRust.into_bytes())
+				}),
+			},
+			::CodegenOutput::Output::Batch::Job {
+				At: LandRoot.join("Element/Wind/Source/Transport/Generated/TypeShapeCatalog.ts"),
+				Producer: super::Constants::Producer::Const,
+				Renderer: "Codegen::Output::Transport::TypeShape::RenderTs/1",
+				Material: TypeShape_Material,
+				Render: Box::new(|| {
+					Ok(::DeriveTransport::Transport::Project::TypeShape::Render_Ts(LandRoot)
+						.map_err(|Why| Enum::Manifest(format!("type-shape-catalog: {Why}")))?
+						.into_bytes())
+				}),
+			},
 		],
 	)?;
 
@@ -198,8 +198,14 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 		let Source_Digest = Hosted::Digest::Bytes::Fn(
-			format!("{}:{}:{}", SurfaceRows.len(), SurfaceMeasured.Total, SurfaceMeasured.Weight)
-				.as_bytes(),
+			format!(
+				"{}:{}:{}:{}",
+				SurfaceRows.len(),
+				SurfaceMeasured.Total,
+				SurfaceMeasured.Weight,
+				SurfaceGraphEdges.len()
+			)
+			.as_bytes(),
 		);
 
 		let Derived =

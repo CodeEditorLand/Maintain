@@ -16,7 +16,8 @@
 //!   store-derived `Configuration/Generated/Rest` tree equals a fresh emit from
 //!   the facts tree plus compiled-in defaults, `Route` included).
 //!   `MountainEffectClaimsCheck` compares the committed
-//!   `Configuration/Generated/Rest/EffectClaims.rs` with a fresh
+//!   `Store::Upstream::EffectClaim` rows and the generated SurfaceDescriptor
+//!   Effect projection with a fresh
 //!   `Rest::Fact::Upstream::EffectClaims::Fn::Fn` reflection rendered through
 //!   `MountainComposition::Fact::EffectClaims::Fn::Fn`, and
 //!   `TrackModelCheck` compares the committed

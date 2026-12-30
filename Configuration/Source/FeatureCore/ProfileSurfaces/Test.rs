@@ -61,6 +61,10 @@ fn Row(Capability:&str, Family:&str, Shape:&str) -> SurfaceDescriptor {
 		Verification:State::Verification::Enum::Static,
 
 		Weight:1,
+		Tile:String::new(),
+		Match:String::new(),
+		Provider:"DefaultProvider".to_string(),
+		RowState:"Descriptor".to_string(),
 	}
 }
 

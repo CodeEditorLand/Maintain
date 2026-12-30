@@ -14,7 +14,7 @@
 use std::path::{Path, PathBuf};
 
 /// Bump when a semantic change alters the emitted core or certificate.
-pub const Version:&str = "feature-core/3";
+pub const Version:&str = "feature-core/4";
 
 /// Domain ID registered with `Hosted::Derivation::Domain`.
 pub const DomainID:&str = "Maintain.FeatureCore";
@@ -59,6 +59,15 @@ pub const ServicePlanModule:&str =
 /// Generated Common TypeScript Rust-eligible service plan projection.
 pub const ServicePlanTypeScriptModule:&str =
 	"Element/Common/TypeScript/Generated/FeatureCore/ServicePlan.ts";
+
+/// Generated profile-parameterized Surface policy matrix consumed by
+/// Mountain (`FeatureCore::ProfileSurfaces`).
+pub const ProfileSurfacesModule:&str =
+	"Element/Mountain/Configuration/Generated/FeatureCore/ProfileSurfaces.rs";
+
+/// Generated Common TypeScript profile-parameterized Surface policy matrix.
+pub const ProfileSurfacesTypeScriptModule:&str =
+	"Element/Common/TypeScript/Generated/FeatureCore/ProfileSurfaces.ts";
 
 /// Generated profile descriptor projection consumed by Maintain's build
 /// resolver (`Template::Profiles::Project` owns the writer; the graph lists it
@@ -112,6 +121,20 @@ pub const Projections:&[(&str, &str, &str, &str, &str)] = &[
 		"Maintain.FeatureCore",
 	),
 	(
+		"Mountain.FeatureCore.ProfileSurfaces",
+		ProfileSurfacesModule,
+		"Mountain",
+		"Rust",
+		"Maintain.FeatureCore",
+	),
+	(
+		"Common.FeatureCore.ProfileSurfaces",
+		ProfileSurfacesTypeScriptModule,
+		"Common",
+		"TypeScript",
+		"Maintain.FeatureCore",
+	),
+	(
 		"Maintain.ProfileDescriptors",
 		ProfileDescriptorsModule,
 		"Maintain",
@@ -136,6 +159,9 @@ pub const FingerprintFiles:&[&str] = &[
 	"Element/Rest/Cargo.toml",
 	"Element/Maintain/Cargo.toml",
 	"Element/Air/Cargo.toml",
+	"Element/Common/Configuration/Source/Surface.rs",
+	"Element/Mountain/Configuration/Generated/Rest/EffectClaims.rs",
+	"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 ];
 
 /// Inputs hashed into the engine fingerprint as directories, in a fixed order.
@@ -143,6 +169,11 @@ pub const FingerprintDirectories:&[&str] = &[
 	".config/land/generated/profiles",
 	"Element/Maintain/Configuration/Source/FeatureCore",
 	"Element/Maintain/FeatureCore/Source",
+	"Element/Maintain/DeriveTransport/Source",
+	"Element/Common/Configuration/Source/Surface",
+	"Element/Common/Configuration/Source/Provider",
+	"Element/Common/Configuration/Source/ObjectOwnership",
+	"Element/Common/Configuration/Source/Generated",
 ];
 
 /// Join a repository-relative, forward-slashed path onto the Land root.

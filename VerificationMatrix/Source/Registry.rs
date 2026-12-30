@@ -3401,6 +3401,45 @@ pub fn Rows() -> &'static [Row] {
 			],
 		},
 		Row {
+			ID:"contract.type-shape-self-description",
+
+			Kind:Invariant_Kind::Contract_Invariant,
+
+			Statement:"The Surface framework self-describes its own declarations as derived TypeShape rows with canonical Schema/Instance projection, full CoreType coverage, zero open Closure gaps, negative controls for missing/duplicate/mis-typed shapes and stale TypeShapeCatalog projections.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/Surface_Descriptor.rs",
+
+			Structural_Gates:&[Validator("surface-descriptor")],
+
+			Unit_Tests:&[
+				Test(
+					"Element/Common/Configuration/Source/Surface/TypeShape.rs",
+					"CatalogValidatesDescribesMeasuresAndCloses",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/TypeShape.rs#NegativeControlMissingCoreShapeFailsCoverage",
+				),
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/TypeShape.rs#NegativeControlDuplicateShapeIdFailsValidation",
+				),
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/TypeShape.rs#NegativeControlMisTypedMemberFailsValidation",
+				),
+				Unit_Control(
+					"Element/Common/Configuration/Source/Surface/TypeShape.rs#NegativeControlOpenGapGetsClosurePlan",
+				),
+			],
+		},
+		Row {
 			ID:"contract.surface-closure",
 
 			Kind:Invariant_Kind::Contract_Invariant,
@@ -3480,10 +3519,24 @@ pub fn Rows() -> &'static [Row] {
 
 			Structural_Gates:&[Gate("VariantCoverageCheck")],
 
-			Unit_Tests:&[Test(
-				"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces/Test.rs",
-				"Capability_Name_Resolves_Tier_Prefix_And_Family",
-			)],
+			Unit_Tests:&[
+				Test(
+					"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces/Test.rs",
+					"Capability_Name_Resolves_Tier_Prefix_And_Family",
+				),
+				Test(
+					"Element/Maintain/Test/Gate/Gate/Variant_Coverage.rs",
+					"VariantCoverageCheckCompleteInputsAndOutcomeCache",
+				),
+				Test(
+					"Element/Maintain/Test/Gate/Gate/Variant_Coverage.rs",
+					"VariantCoverageCheckSelectedForChangedFiles",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs",
+					"Validate_Matrix_Refuses_Invalid_Capability_Value_Owner_And_Variant_Gaps",
+				),
+			],
 
 			Vitest_Tests:&[],
 
@@ -3491,9 +3544,20 @@ pub fn Rows() -> &'static [Row] {
 
 			Evidence:&[],
 
-			Negative_Controls:&[Unit_Control(
-				"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces/Test.rs#Validate_Refuses_Findings_And_Accepts_Empty",
-			)],
+			Negative_Controls:&[
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/FeatureCore/ProfileSurfaces/Test.rs#Validate_Refuses_Findings_And_Accepts_Empty",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Gate/Gate/Variant_Coverage.rs#VariantCoverageCheckCompleteInputsAndOutcomeCache",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Gate/Gate/Variant_Coverage.rs#VariantCoverageCheckSelectedForChangedFiles",
+				),
+				Unit_Control(
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Variant_Coverage_Check.rs#Validate_Matrix_Refuses_Invalid_Capability_Value_Owner_And_Variant_Gaps",
+				),
+			],
 		},
 		Row {
 			ID:"contract.hand-defined-tables",

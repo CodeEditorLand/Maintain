@@ -23,7 +23,7 @@
 //!   publishes it to `LibraryStore::Derived::FeatureGraph`
 //!   (`DerivedFeatureGraph` in `Target/Knowledge.redb`); no internal JSON
 //!   hand-off is emitted.
-//! - `Derive::Domain` (`Maintain.FeatureCore`, version `feature-core/3`) emits
+//! - `Derive::Domain` (`Maintain.FeatureCore`, version `feature-core/4`) emits
 //!   the generated Mountain runtime table (`Generated/FeatureCore/Manifest.rs`,
 //!   with one `FeatureDef` row per registry feature, compact per-profile
 //!   `Enabled`/`Inactive` indices and the `Features(Profile)` /
@@ -51,6 +51,10 @@
 //!   every generated profile resolves every capability to a valid value and
 //!   keeps every canonical surface row with no implicit disable and no lost
 //!   functionality, and every variant/shell/workbench/preset group is covered.
+//!   `Derive::Domain` emits its Rust and TypeScript projections as
+//!   `Generated/FeatureCore/ProfileSurfaces.rs` and
+//!   `Generated/FeatureCore/ProfileSurfaces.ts` from the same matrix and
+//!   includes the matrix invariants in the core invariants.
 //! - `Validate` owns the invariants and gaps: unique IDs, resolvable
 //!   requirements, implementations, registry/manifest parity, ReactorBackend
 //!   umbrella membership, upstream-shim default, 96-profile coverage,

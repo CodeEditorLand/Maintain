@@ -14,6 +14,8 @@
 //!   - `Element/Sky/Source/Generated/FeatureCore/Defines.ts`
 //!   - `Element/Common/TypeScript/Generated/FeatureCore/Capability.ts`
 //!   - `Element/Common/TypeScript/Generated/FeatureCore/Runtime.ts`
+//!   - `Element/Mountain/Configuration/Generated/FeatureCore/ProfileSurfaces.rs`
+//!   - `Element/Common/TypeScript/Generated/FeatureCore/ProfileSurfaces.ts`
 //! - `Graph::Rows` projects the canonical rows into typed `FeatureGraph` redb
 //!   rows (published by `Graph::Publish` at the emit/build boundary); no
 //!   internal JSON matrix or per-profile JSON snapshot is written.
@@ -139,6 +141,16 @@ pub fn Fn(Root:&Path) -> Result<Core, String> {
 
 	Core.Invariants.push(super::Graph::Invariant(&Core));
 
+	// The profile-parameterized Surface policy matrix is derived from the same
+	// core rows plus the canonical SurfaceDescriptor projection; its invariants
+	// join the core invariants so FeatureCoreCheck fails when a profile loses
+	// canonical surface coverage.
+	let Matrix = super::ProfileSurfaces::Matrix_Of(&Core, Root)?;
+
+	for Row in Matrix.Invariants {
+		Core.Invariants.push(Row);
+	}
+
 	Core.Digest = Render::Digest_Of(&Core)?;
 
 	Ok(Core)
@@ -188,6 +200,40 @@ impl Hosted::Derivation::Domain for Domain {
 
 				Parts.push(Part::Labeled(Rel, At));
 			}
+		}
+
+		let Store = Contract::Join(&Input.Root, "Target/Knowledge.redb");
+
+		let Store_Snapshot = Store::Foundation::Family::Snapshot::Fn(&Store)
+			.map_err(|Cause| {
+				Hosted::Derivation::Error::Fn(
+					Self::ID,
+					format!("store snapshot: {Cause}"),
+				)
+			})?;
+
+		for Family in [
+			"Service",
+			"Channel",
+			"Command",
+			"Proxy",
+			"Schema",
+			"Event",
+			"Surface",
+			"EffectClaim",
+			"VSCodeAPI",
+			"VSCodeDTSSurface",
+		] {
+			let Digest = Store_Snapshot.Digest(Family).map_err(|Cause| {
+				Hosted::Derivation::Error::Fn(
+					Self::ID,
+					format!("store table {Family}: {Cause}"),
+				)
+			})?;
+
+			Parts.push(Part::Text(Family));
+
+			Parts.push(Part::Text(&Digest));
 		}
 
 		Hosted::Derivation::Incremental::Fingerprint_Of(
@@ -286,6 +332,23 @@ impl Hosted::Derivation::Domain for Domain {
 
 			Text:super::ServicePlan::Render_TS(Output),
 		});
+
+		if let Ok(Matrix) = super::ProfileSurfaces::Matrix_Of(Output, &Input.Root) {
+			Out.push(Hosted::Derivation::Artifact {
+				Path:Contract::Join(&Input.Root, Contract::ProfileSurfacesModule),
+
+				Text:super::ProfileSurfaces::Render_Rust(&Matrix),
+			});
+
+			Out.push(Hosted::Derivation::Artifact {
+				Path:Contract::Join(
+					&Input.Root,
+					Contract::ProfileSurfacesTypeScriptModule,
+				),
+
+				Text:super::ProfileSurfaces::Render_TS(&Matrix),
+			});
+		}
 
 		if let Ok(Text) = Render::Certificate_JSON(&Input.Root, Output) {
 			Out.push(Hosted::Derivation::Artifact {

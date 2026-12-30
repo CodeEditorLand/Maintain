@@ -697,6 +697,10 @@ pub struct CapabilityDef {
 
 	pub Strategy:Strategy,
 
+	pub TierGate:TierGate,
+
+	pub TierRationale:String,
+
 	pub NonReactor:String,
 
 	pub Reactor:String,
@@ -926,6 +930,10 @@ pub fn Capability_Def(Row:&CapabilityRow) -> CapabilityDef {
 		Defines:Capability_Defines(Row.Name),
 
 		Strategy:Row.Strategy,
+
+		TierGate:Row.TierGate,
+
+		TierRationale:Row.TierRationale.to_string(),
 
 		NonReactor:Row.NonReactor.to_string(),
 

@@ -24,6 +24,15 @@
 //!   `Maintain.Codegen.EnvironmentRegistry` generator and checked by
 //!   `Gate::Check::Surface::Codegen_Check`; this validator no longer repeats
 //!   it.
+//! - `no-hand-baked-key-lists`: the closed baked/identity owners
+//!   (`Compositional::Environment::Prewarm::Prewarm_Rows`,
+//!   `Element/Mountain/Configuration/Build.rs`, `ProductRouter::Identity`,
+//!   `DeriveTransport::Transport::Project::SurfaceDescriptor` and its
+//!   `EnvironmentIdentity` module) must derive their baked/identity key sets
+//!   from `Hosted::Environment::Registry` `Scope::Baked` rows and
+//!   `Common::Generated::ProductIdentity::Identity_Fields`; a hand-listed env
+//!   or product key literal, or a missing owner-derivation marker, is an
+//!   `Error`. Test modules are excluded from the scan.
 //! - `MUST` report every new hit, not stop at the first.
 //! - `MUST` be registered in `Validate::Registry::All` (name
 //!   `environment-registry`), which makes it run in `Maintain Validate` and in
@@ -127,7 +136,169 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		);
 	}
 
+	let Hand_List = Hand_List_Findings(&Root);
+
+	if Hand_List.is_empty() {
+		Out.Pass(
+			"no-hand-baked-key-lists",
+
+			"baked/identity owners derive their key sets from Hosted::Environment::Registry Scope::Baked and Common::Generated::ProductIdentity::Identity_Fields",
+		);
+	} else {
+		for Each in &Hand_List {
+			Out.Error("no-hand-baked-key-lists", Each);
+		}
+	}
+
 	Out
+}
+
+/// One source-shape rule for the hand-list rejection: required
+/// owner-derivation markers and banned hand-listed key literals (test modules
+/// excluded).
+struct Hand_List_Rule {
+	Path:&'static str,
+
+	Required:&'static [&'static str],
+
+	Banned:&'static [&'static str],
+}
+
+/// Closed baked/identity owners and the markers that prove they derive their
+/// key sets from the single owners.
+const HAND_LIST_RULES:&[Hand_List_Rule] = &[
+	Hand_List_Rule {
+		Path:"Substrate/Compositional/Source/Environment/Prewarm/Prewarm_Rows.rs",
+
+		Required:&[
+			"Hosted::Environment::Registry::Find",
+			"Scope::Baked",
+		],
+
+		Banned:&[
+			"starts_with(\"Tier\")",
+			"starts_with(\"Product\")",
+			"starts_with(\"Network\")",
+			"RESOLVED_PROFILE_KEYS",
+			"\"TierIPC\"",
+			"\"TierWebSocket\"",
+			"\"ProductVersion\"",
+			"\"ProductFlavor\"",
+		],
+	},
+	Hand_List_Rule {
+		Path:"Element/Mountain/Configuration/Build.rs",
+
+		Required:&[
+			"Hosted::Environment::Registry::Rows()",
+			"Scope::Baked",
+		],
+
+		Banned:&[
+			"RESOLVED_PROFILE_KEYS",
+			"\"TierIPC\"",
+			"\"TierWebSocket\"",
+			"\"ProductFlavor\"",
+			"\"TierCommandEventBroadcast\"",
+			"\"MistDNS\"",
+		],
+	},
+	Hand_List_Rule {
+		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Product/ProductRouter/Identity.rs",
+
+		Required:&[
+			"Common::Generated::ProductIdentity::Identity_Fields",
+			"Hosted::Environment::Read::String",
+		],
+
+		Banned:&[
+			"\"ProductApplicationName\"",
+			"\"ProductCommit\"",
+			"\"ProductVersion\"",
+			"\"ProductURLProtocol\"",
+			"\"ProductNameShort\"",
+			"IdentityField {",
+		],
+	},
+	Hand_List_Rule {
+		Path:"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor/EnvironmentIdentity.rs",
+
+		Required:&[
+			"Common::Generated::ProductIdentity::Identity_Fields",
+			"Hosted::Environment::Registry::Rows",
+			"Scope::Baked",
+		],
+
+		Banned:&[
+			"\"ProductVersion\"",
+			"\"ProductCommit\"",
+			"\"MistDNS\"",
+			"\"TierCommandEventBroadcast\"",
+		],
+	},
+	Hand_List_Rule {
+		Path:"Element/Maintain/DeriveTransport/Source/Transport/Project/SurfaceDescriptor.rs",
+
+		Required:&["EnvironmentIdentity::Rows"],
+
+		Banned:&[
+			"\"ProductVersion\"",
+			"\"MistDNS\"",
+			"\"TierCommandEventBroadcast\"",
+		],
+	},
+];
+
+/// Hand-list findings for one rule's non-test source text.
+fn Hand_List_Text(Rule:&Hand_List_Rule, Text:&str) -> Vec<String> {
+	let Code = Text.split("\n#[cfg(test)]").next().unwrap_or(Text);
+
+	let mut Findings:Vec<String> = Vec::new();
+
+	for Required in Rule.Required {
+		if !Code.contains(Required) {
+			Findings.push(format!(
+				"{}: must derive its key set from the single owner (missing `{Required}`)",
+				Rule.Path
+			));
+		}
+	}
+
+	for Banned in Rule.Banned {
+		if Code.contains(Banned) {
+			Findings.push(format!(
+				"{}: hand-listed key marker `{Banned}`; derive the key set from Hosted::Environment::Registry Scope::Baked / Common::Generated::ProductIdentity::Identity_Fields instead",
+				Rule.Path
+			));
+		}
+	}
+
+	Findings
+}
+
+/// Check the closed baked/identity owners for hand-listed key tables. Scratch
+/// fixture roots without the Land tree skip the scan; the real tree is strict.
+pub fn Hand_List_Findings(Root:&std::path::Path) -> Vec<String> {
+	if !Root.join("Element/Maintain/DeriveTransport/Cargo.toml").exists() {
+		return Vec::new();
+	}
+
+	let mut Findings:Vec<String> = Vec::new();
+
+	for Rule in HAND_LIST_RULES {
+		let At = Root.join(Rule.Path);
+
+		match std::fs::read_to_string(&At) {
+			Ok(Text) => Findings.extend(Hand_List_Text(Rule, &Text)),
+
+			Err(Cause) => Findings.push(format!(
+				"{}: unreadable hand-list owner: {Cause}",
+				Rule.Path
+			)),
+		}
+	}
+
+	Findings
 }
 
 /// Mountain consumers of build/profile keys and the generated table contract.
@@ -271,6 +442,50 @@ mod Test {
 			"Build.rs must emit rerun-if-env-changed for the baked registry keys"
 		);
 	}
+	/// The hand-list scan flags hand-listed env/product key literals and a
+	/// missing owner-derivation marker, and accepts text derived from the single
+	/// owners (negative control for the baked-key-list rejection).
+	#[test]
+	fn hand_list_scan_flags_hand_listed_keys_and_accepts_owner_derivation() {
+		let Rule = &super::HAND_LIST_RULES[0];
+
+		let Hand = "pub fn Fn() { for Key in [\"TierIPC\", \"ProductVersion\"] {} }";
+
+		let Findings = super::Hand_List_Text(Rule, Hand);
+
+		assert!(
+			Findings.iter().any(|Each| Each.contains("hand-listed key marker")),
+			"{Findings:?}"
+		);
+
+		let Derived = "Hosted::Environment::Registry::Find(Key).is_some_and(|Row| Row.Scope == Hosted::Environment::Registry::Scope::Baked)";
+
+		assert!(super::Hand_List_Text(Rule, Derived).is_empty());
+
+		let Missing = "pub fn Fn() {}";
+
+		assert!(
+			super::Hand_List_Text(Rule, Missing)
+				.iter()
+				.any(|Each| Each.contains("missing `")),
+			"{Missing}"
+		);
+	}
+
+	/// The live tree derives every baked/identity key set from the single
+	/// owners: no hand-listed env/product key literals and no missing
+	/// owner-derivation marker.
+	#[test]
+	fn the_tree_has_no_hand_baked_key_lists() {
+		let Findings = super::Hand_List_Findings(&Root());
+
+		assert!(
+			Findings.is_empty(),
+			"hand-list findings:\n{}",
+			Findings.join("\n")
+		);
+	}
+
 }
 
 use bbtree::unsync::BBTreeSet;

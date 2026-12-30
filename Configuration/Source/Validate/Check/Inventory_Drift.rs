@@ -14,8 +14,9 @@
 //!     explicit generated legacy row, and every stripped name shared by several
 //!     shapes must be classified by an explicit row or
 //!     `MainThreadAmbiguousNames`.
-//!   - `swallow-map`: the generated DispatchGraph `Swallow/<pattern>` policy
-//!     rows must equal the projection of Common's single `Route::Swallow`
+//!   - `swallow-map`: the generated SurfaceDescriptor `SwallowPolicy` rows
+//!     (Shape `Swallow`, Member = pattern, Guard = `SWALLOW/DISCARD:<Owner>`)
+//!     must equal the projection of Common's single `Route::Swallow`
 //!     declaration; Common rows absent from the policy rows are reported as
 //!     warnings.
 //!   - `effect-claims`: generated Mountain `EffectClaims.rs` rows (resolved
@@ -393,7 +394,7 @@ fn Check_Relay(
 	}
 }
 
-/// Parse one generated DispatchGraph swallow row into `(pattern, action, redirect)`.
+/// Parse one SurfaceDescriptor swallow policy row into `(pattern, action, redirect)`.
 fn Swallow_Graph_Row(
 	Pattern:String,
 
@@ -410,148 +411,54 @@ fn Swallow_Graph_Row(
 	Some((Pattern, Action, Redirect))
 }
 
-/// Parse generated DispatchGraph swallow policy rows from compact or legacy text.
-fn Read_Dispatch_Graph_Swallow_Rows(Graph_Text:&str) -> Vec<(String, String, String)> {
-	// Generated DispatchGraph policy rows: (pattern, action, redirectTo).
-	let mut Graph_Rows:Vec<(String, String, String)> = Vec::new();
+/// Decode one TS string field value from the generated SurfaceDescriptor projection.
+fn Unescape_TS(Text:&str) -> String {
+	Text.replace("\\\"", "\"")
+		.replace("\\n", "\n")
+		.replace("\\r", "\r")
+		.replace("\\t", "\t")
+		.replace("\\\\", "\\")
+}
 
-	// Compact projection: resolve row indices through the shared string pool.
-	let Graph_Strings:Vec<String> = Read_Between(
-		&Graph_Text,
-		"const DispatchGraphStrings: readonly string[] = [",
+/// Parse generated SurfaceDescriptor `SwallowPolicy` rows from the TS projection.
+fn Read_Surface_Descriptor_Swallow_Rows(Text:&str) -> Vec<(String, String, String)> {
+	let mut Rows:Vec<(String, String, String)> = Vec::new();
+
+	let Some(Block) = Read_Between(
+		Text,
+		"export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [",
 		"];",
-	)
-	.map(|Block| Read_Quoted(&Block))
-	.unwrap_or_default();
+	) else {
+		return Rows;
+	};
 
-	if let Some(Rows) = Read_Between(
-		&Graph_Text,
-		"const DispatchGraphRowValues: readonly DispatchGraphRowValues[] = [",
-		"];",
-	) {
-		for Line in Rows.lines() {
-			let Trimmed = Line.trim();
-
-			if Trimmed.is_empty() {
-				continue;
-			}
-
-			let Some(Inner) = Trimmed
-				.strip_prefix('[')
-				.and_then(|Each| Each.strip_suffix("],"))
-			else {
-				continue;
-			};
-
-			let mut Tokens:Vec<String> = Vec::new();
-
-			let mut Current = String::new();
-
-			let mut Depth:usize = 0;
-
-			for Character in Inner.chars() {
-				match Character {
-					'[' => {
-						Depth += 1;
-
-						Current.push(Character);
-					},
-
-					']' => {
-						Depth = Depth.saturating_sub(1);
-
-						Current.push(Character);
-					},
-
-					',' if Depth == 0 => {
-						Tokens.push(Current.trim().to_string());
-
-						Current.clear();
-					},
-
-					_ => Current.push(Character),
-				}
-			}
-
-			if !Current.trim().is_empty() {
-				Tokens.push(Current.trim().to_string());
-			}
-
-			if Tokens.len() != 10 {
-				continue;
-			}
-
-			let (Ok(Key), Ok(Method), Ok(Swallow)) = (
-				Tokens[0].parse::<usize>(),
-				Tokens[2].parse::<usize>(),
-				Tokens[8].parse::<usize>(),
-			) else {
-				continue;
-			};
-
-			if Key >= Graph_Strings.len()
-				|| Method >= Graph_Strings.len()
-				|| Swallow >= Graph_Strings.len()
-				|| !Graph_Strings[Key].starts_with("Swallow/")
-			{
-				continue;
-			}
-
-			if let Some(Row) = Swallow_Graph_Row(
-				Graph_Strings[Method].clone(),
-				&Graph_Strings[Swallow],
-			) {
-				Graph_Rows.push(Row);
-			}
-		}
-	}
-
-	for Line in Graph_Text.lines() {
-		let Trimmed = Line.trim().trim_end_matches(',');
-
-		let (Pattern, Label) = if Trimmed.starts_with("{\"Key\":\"Swallow/") {
-			let (Some(Pattern), Some(Label)) = (
-				Read_Between(Trimmed, "\"Method\":\"", "\""),
-				Read_Between(Trimmed, "\"Swallow\":\"", "\""),
-			) else {
-				continue;
-			};
-
-			(Pattern.to_string(), Label.to_string())
-		} else if Trimmed.starts_with("[\"Swallow/") {
-			let Ok(Value) = serde_json::from_str::<serde_json::Value>(Trimmed)
-			else {
-				continue;
-			};
-
-			let Some(Items) = Value.as_array() else {
-				continue;
-			};
-
-			let (Some(Key), Some(Method), Some(Swallow)) = (
-				Items.first().and_then(serde_json::Value::as_str),
-				Items.get(2).and_then(serde_json::Value::as_str),
-				Items.get(8).and_then(serde_json::Value::as_str),
-			) else {
-				continue;
-			};
-
-			if !Key.starts_with("Swallow/") {
-				continue;
-			}
-
-			(Method.to_string(), Swallow.to_string())
-		} else {
+	for Object in Block.split("\t{").skip(1) {
+		let Some(Family) = Read_Between(Object, "\t\tFamily: \"", "\",") else {
 			continue;
 		};
 
-		if let Some(Row) = Swallow_Graph_Row(Pattern, &Label) {
-			Graph_Rows.push(Row);
+		if Family != "SwallowPolicy" {
+			continue;
+		}
+
+		let Some(Member) = Read_Between(Object, "\t\tMember: \"", "\",") else {
+			continue;
+		};
+
+		let Some(Guard) = Read_Between(Object, "\t\tGuard: \"", "\",") else {
+			continue;
+		};
+
+		if let Some(Row) =
+			Swallow_Graph_Row(Unescape_TS(&Member), &Unescape_TS(&Guard))
+		{
+			Rows.push(Row);
 		}
 	}
 
-	Graph_Rows
+	Rows
 }
+
 
 /// declaration.
 fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
@@ -559,8 +466,8 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Swallow.rs",
 	);
 
-	let Graph_Path =
-		Root.join("Element/Wind/Source/Transport/Generated/DispatchGraph.ts");
+	let Graph_Path = Root
+		.join("Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts");
 
 	let (Common_Text, Graph_Text) =
 		match (Read_Text(&Common_Path), Read_Text(&Graph_Path)) {
@@ -588,12 +495,12 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 	}
 
 	let Graph_Rows:Vec<(String, String, String)> =
-		Read_Dispatch_Graph_Swallow_Rows(&Graph_Text);
+		Read_Surface_Descriptor_Swallow_Rows(&Graph_Text);
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	// Generated DispatchGraph policy rows must equal the projection of Common
-	// rows; both the Wind and Mountain SwallowMap consumers read them.
+	// Generated SurfaceDescriptor SwallowPolicy rows must equal the projection of
+	// Common rows; both the Wind and Mountain SwallowMap consumers read them.
 	let Expected_Wind:Vec<(String, String, String)> = Common_Rows
 		.iter()
 		.map(|(Channel, Kind, Owner)| {
@@ -614,14 +521,14 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	for Missing in Expected_Set.difference(&Wind_Set) {
 		Problems.push(format!(
-			"stale DispatchGraph swallow policy: missing {} -> {}/{}",
+			"stale SurfaceDescriptor swallow policy: missing {} -> {}/{}",
 			Missing.0, Missing.1, Missing.2
 		));
 	}
 
 	for Extra in Wind_Set.difference(&Expected_Set) {
 		Problems.push(format!(
-			"stale DispatchGraph swallow policy: extra {} -> {}/{}",
+			"stale SurfaceDescriptor swallow policy: extra {} -> {}/{}",
 			Extra.0, Extra.1, Extra.2
 		));
 	}
@@ -631,7 +538,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 			"swallow-map",
 
 			&format!(
-				"DispatchGraph swallow policy matches all {} declared Common Route::Swallow rows",
+				"SurfaceDescriptor swallow policy matches all {} declared Common Route::Swallow rows",
 
 				Common_Rows.len()
 			),
@@ -660,7 +567,7 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 			"swallow-map-divergence",
 
 			&format!(
-				"Common Route::Swallow rows not covered by the generated DispatchGraph policy: {}",
+				"Common Route::Swallow rows not covered by the generated SurfaceDescriptor policy: {}",
 
 				Uncovered.join(", ")
 			),

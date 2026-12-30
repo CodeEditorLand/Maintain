@@ -844,6 +844,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			for Row in &Stored {
 				if Row.Key == "Summary" {
 					Has_Summary = true;
+				} else if Row.Column_Text("RowKind") == "Edge"
+					|| Row.Column_Text("RowKind") == "GraphSummary"
+				{
+					continue;
 				} else {
 					Stored_Ids.insert(Row.Key.clone());
 				}

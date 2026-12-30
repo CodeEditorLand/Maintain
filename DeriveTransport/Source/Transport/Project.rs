@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `DispatchGraph`: the compact typed dispatch projection (`Key`,
-//!   `Channel`, `Method`, `Origins`, `Owner`, `Request`, `Response`, `Handler`,
-//!   `Swallow`, `Timeout`): one row per `SkyEvent/` manifest entry plus one
-//!   `Swallow/<pattern>` policy row per Common `Route::Swallow` declaration,
-//!   projected from the same model and refusing any entry whose route family is
-//!   unclassified. Non-SkyEvent manifest entries stay owned by the manifest and
-//!   are not repeated.
+//! - `SurfaceDescriptor`: the canonical typed projection of manifest entries,
+//!   channels and policy rows (`SkyEvent`, `SwallowPolicy`, `DisablePolicy`,
+//!   `Reverse` proxy fields) plus the other derived surface families; it
+//!   refuses any entry whose route family is unclassified. The legacy
+//!   DispatchGraph projection is retired; every consumer reads these descriptor
+//!   rows through `Generated_Transport_SurfaceDescriptor`.
 //! - `Model`: the derived manifest (`Entries`, `Channels`) and the classified
 //!   source rows (`Classified`) that are not manifest rows; every row reuses
 //!   the `Common::Transport::Manifest::Entry` types, never a parallel row type.
@@ -40,9 +39,6 @@ pub mod Claim;
 #[path = "Project/Classified.rs"]
 pub mod Classified;
 
-#[path = "Project/DispatchGraph.rs"]
-pub mod DispatchGraph;
-
 #[path = "Project/Model.rs"]
 pub mod Model;
 
@@ -51,6 +47,9 @@ pub mod Name;
 
 #[path = "Project/SurfaceDescriptor.rs"]
 pub mod SurfaceDescriptor;
+
+#[path = "Project/SurfaceGraph.rs"]
+pub mod SurfaceGraph;
 
 #[path = "Project/TypeShape.rs"]
 pub mod TypeShape;

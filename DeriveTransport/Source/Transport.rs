@@ -27,7 +27,8 @@
 //!     by `Maintain.Codegen.MainThreadProtocol` as the coverage cross-check;
 //!   - the typed `HandlerRegistry.rs` table through
 //!     `Extract::Entry::Handlers::Fn` and
-//!     `Generated/Rest/EffectClaims.rs` through `Derive::Relay::Source::Claims`;
+//!     `Store::Upstream::EffectClaim` rows through the generated
+//!     SurfaceDescriptor Effect projection;
 //!   - `ChannelServer::Registry::CHANNELS` through
 //!     `Extract::Entry::ChannelServer::Fn`.
 //! - `Entries`: one row per IPC channel, one per handler-only wire, one per Sky

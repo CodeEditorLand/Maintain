@@ -4,7 +4,7 @@
 //!
 //! - `Fn(LandRoot, HandlerRows) -> Type<Rows>`: classify every Common IPC
 //!   wire from the existing owners (handler rows, Mountain dispatcher arms,
-//!   tier baselines, Cocoon bridge and discard acknowledgements) and map every
+//!   FeatureCore tier defaults, Cocoon bridge and discard acknowledgements) and map every
 //!   distinct Rest stock channel to its Land wire domain/alias or typed disable
 //!   row.
 //! - `Stock_Rows(LandRoot, WireRows)`: the stock-channel half of the same
@@ -19,9 +19,9 @@
 ///
 /// # Errors
 ///
-/// Returns `Enum::Manifest` when the dispatcher, vocabulary or tier baseline
-/// cannot be read or parsed, when a wire has no typed owner, or when a Rest
-/// stock channel has no Land mapping and no typed disable row.
+/// Returns `Enum::Manifest` when the dispatcher or vocabulary cannot be read
+/// or parsed, when a wire has no typed owner, or when a Rest stock channel has
+/// no Land mapping and no typed disable row.
 pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::Struct]) -> Type<super::Rows> {
 	let Invoke_Text = std::fs::read_to_string(LandRoot.join(super::Constants::Invoke))
 		.map_err(|Why| {
@@ -44,7 +44,7 @@ pub fn Fn(LandRoot:&Path, HandlerRows:&[Record::Struct]) -> Type<super::Rows> {
 
 	let Arms = Arms(&Invoke_Text, &Vocabulary)?;
 
-	let Tier_Defaults = Tier_Defaults(LandRoot)?;
+	let Tier_Defaults = Tier_Defaults();
 
 	let Handler_Wires:BBTreeSet<String> =
 		HandlerRows.iter().map(|Each| Each.WireName.clone()).collect();
@@ -571,80 +571,15 @@ fn Vocabulary_Map(Text:&str) -> BBTreeMap<String, String> {
 	Map
 }
 
-/// Read the compile-time default of every `Tier*.rs` baseline.
-fn Tier_Defaults(LandRoot:&Path) -> Type<BBTreeMap<String, String>> {
+/// Read the default of every `Tier*` capability from the FeatureCore registry.
+fn Tier_Defaults() -> BBTreeMap<String, String> {
 	let mut Map:BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut Pending:Vec<PathBuf> = vec![LandRoot.join(super::Constants::TierBaseline)];
-
-	while let Some(At) = Pending.pop() {
-		let Entries = std::fs::read_dir(&At).map_err(|Why| {
-			Enum::Manifest(format!(
-				"wire-owner: tier baseline `{}`: {Why}",
-				At.display()
-			))
-		})?;
-
-		for Entry in Entries {
-			let Entry = Entry.map_err(|Why| {
-				Enum::Manifest(format!(
-					"wire-owner: tier baseline entry: {Why}"
-				))
-			})?;
-
-			let Path = Entry.path();
-
-			if Path.is_dir() {
-				Pending.push(Path);
-
-				continue;
-			}
-
-			if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
-				continue;
-			}
-
-			let Some(Name) = Path.file_stem().and_then(|Each| Each.to_str()) else {
-				continue;
-			};
-
-			if !Name.starts_with("Tier") {
-				continue;
-			}
-
-			let Text = std::fs::read_to_string(&Path).map_err(|Why| {
-				Enum::Manifest(format!(
-					"wire-owner: tier baseline `{}`: {Why}",
-					Path.display()
-				))
-			})?;
-
-			if let Some(Value) = Default_Tier(&Text) {
-				Map.insert(Name.to_string(), Value);
-			}
-		}
+	for Row in ::FeatureCore::Registry::Capabilities() {
+		Map.insert(format!("Tier{}", Row.Name), Row.Default.to_string());
 	}
 
-	Ok(Map)
-}
-
-/// The `None => "..."` default value of one tier baseline source.
-fn Default_Tier(Text:&str) -> Option<String> {
-	let Start = Text.find("None")?;
-
-	let Rest = &Text[Start..];
-
-	let Arrow = Rest.find("=>")?;
-
-	let After = &Rest[Arrow + 2..];
-
-	let Open = After.find('"')?;
-
-	let Tail = &After[Open + 1..];
-
-	let Close = Tail.find('"')?;
-
-	Some(Tail[..Close].to_string())
+	Map
 }
 
 /// Parse every `Compositional::Trigger!` `Rows` arm in source order.
@@ -1007,15 +942,21 @@ mod Tests {
 	}
 
 	#[test]
-	fn Tier_Default_Reads_The_None_Arm() {
-		assert_eq!(
-			Default_Tier("match option_env!(\"TierTasks\") { Some(Value) => Value, None => \"Node\", };"),
-			Some(String::from("Node"))
-		);
+	fn Tier_Defaults_Read_Every_FeatureCore_Capability() {
+		let Defaults = Tier_Defaults();
+
+		for Row in ::FeatureCore::Registry::Capabilities() {
+			assert_eq!(
+				Defaults.get(&format!("Tier{}", Row.Name)).map(String::as_str),
+				Some(Row.Default),
+				"Tier{} must default to the FeatureCore capability default",
+				Row.Name
+			);
+		}
 	}
 }
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 

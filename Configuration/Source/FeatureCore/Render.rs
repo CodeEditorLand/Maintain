@@ -1621,6 +1621,32 @@ pub fn Stamp(
 		.With_Policy("CheckedIn"),
 	);
 
+	match super::ProfileSurfaces::Matrix_Of(Core, &Input.Root) {
+		Ok(Matrix) => {
+			Outputs.push(
+				DigestRow::From_Text(
+					Contract::ProfileSurfacesModule,
+					&super::ProfileSurfaces::Render_Rust(&Matrix),
+				)
+				.With_Policy("CheckedIn"),
+			);
+
+			Outputs.push(
+				DigestRow::From_Text(
+					Contract::ProfileSurfacesTypeScriptModule,
+					&super::ProfileSurfaces::Render_TS(&Matrix),
+				)
+				.With_Policy("CheckedIn"),
+			);
+		},
+
+		Err(_) => {
+			Outputs.push(Missing(Contract::ProfileSurfacesModule));
+
+			Outputs.push(Missing(Contract::ProfileSurfacesTypeScriptModule));
+		},
+	}
+
 	Certificate.Outputs = Outputs;
 
 	Certificate.Invariants = Core
