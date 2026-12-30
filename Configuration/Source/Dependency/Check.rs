@@ -81,4 +81,4 @@ use std::path::Path;
 
 use crate::Dependency::Drift::Severity;
 use crate::Dependency::{Drift, Provenance};
-use crate::Validate::Report;
+use ::ValidateModel::Report;

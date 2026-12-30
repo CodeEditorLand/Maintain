@@ -34,7 +34,45 @@ fn Fn() {
 
 	let Active = Active.trim_start_matches("rustdoc ").trim().to_string();
 
+	Header::Fn(&At, &Target.Directory).expect("policy");
+
+	let Doc = Target.Directory.join(Tree::Path).join("doc");
+
+	fs::write(Doc.join("index.html"), format!("<p>{}</p>", Active))
+		.expect("index");
+
 	assert!(!Crate::Shared_Complete(&Target));
+
+	let Incomplete =
+		Publish::Verify::Fn(&At, &Target, None).expect_err("incomplete shared metadata");
+
+	assert_eq!(Incomplete, "shared rustdoc metadata incomplete");
+
+	let Incomplete_Manifest =
+		Publish::Manifest::Fn(&At, &Target).expect("incomplete manifest");
+
+	assert!(Publish::Cache::Record(&At, &Incomplete_Manifest));
+
+	let Aggregate = Scope::Struct {
+		Name:Render::Aggregate::Const.to_string(),
+
+		Directory:At.clone(),
+	};
+
+	Render::Aggregate::Build(&At, &Aggregate, &Active).expect("aggregate");
+
+	let Aggregate_Manifest =
+		Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
+
+	assert!(Publish::Cache::Record(&At, &Aggregate_Manifest));
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross incomplete shared metadata");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross.Failures.iter().any(|Each| {
+		Each.Tree == "Alpha" && Each.Cause == "shared rustdoc metadata incomplete"
+	}));
 
 	let Restored = Active.clone();
 
@@ -112,6 +150,12 @@ fn Fn() {
 	let Expected = Publish::Cache::Expected(&At, "Alpha").expect("expected");
 
 	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("publish current");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross repaired shared metadata");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 2);
 
 	let Record = Hosted::Stage::Read()
 		.into_iter()

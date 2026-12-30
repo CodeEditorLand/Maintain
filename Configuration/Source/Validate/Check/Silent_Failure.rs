@@ -2688,7 +2688,7 @@ use Syntactic::TypeScript::{
 	Traverse::{Visit, walk},
 };
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{

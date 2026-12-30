@@ -4,8 +4,8 @@
 //!
 //! - Declares one module per validator; each leaf owns its checks and
 //!   diagnostics, and the ordered registry lives in `Registry::Validators`.
-//! - Each module exposes `pub fn Run(&crate::Validate::Options::Struct) ->
-//!   crate::Validate::Report::Report` and is registered in
+//! - Each module exposes `pub fn Run(&::ValidateModel::Options::Struct) ->
+//!   ::ValidateModel::Report::Report` and is registered in
 //!   `Validate::Registry`.
 //!
 //! ## Limits

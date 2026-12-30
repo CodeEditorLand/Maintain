@@ -216,11 +216,11 @@ from the policy's authored tables, [Rest][Rest] ⛱️ proxies/schemas and the
 sender scan; the generated `RouteFacts` section is an output, not an input.
 `Services` renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the
 [Sky][Sky] 🌌 services manifest and [Rest][Rest] ⛱️ facts. `Transport` renders
-the Rust and TypeScript transport manifest tables from `Derive::Transport`.
+the Rust and TypeScript transport manifest tables from `DeriveTransport::Transport`.
 `DTO` renders the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] 🌌
 `.d.ts` and [Mountain][Mountain] ⛰️ `.rs` outputs plus the folded cross-language
 contract modules and the contract module index; the classification counts are
-derived by `::Derive::DTO` and checked by `DTOParity`.
+derived by `::DeriveDTO::DTO` and checked by `DTOParity`.
 
 The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs` are the
 generator registry: 39 generators and 196 outputs, owned by

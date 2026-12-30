@@ -4,7 +4,7 @@
 //!
 //! - `Proactor_Defines_Validator_Completes_With_Typed_Report`: a session over
 //!   the production registry runner resolves one registered validator by name,
-//!   returns the typed `Validate::Report::Report`, records the typed verdict
+//!   returns the typed `ValidateModel::Report::Report`, records the typed verdict
 //!   (`Passed` + `Counts`) in the bounded ledger and settles the counters.
 //! - `Proactor_Suite_Matches_Synchronous_Run_For_Defines`: `Handle::Run`
 //!   through the session produces the same aggregated report (name,
@@ -47,8 +47,10 @@
 
 use std::path::{Path, PathBuf};
 
-use LibraryMaintain::Validate::{
+use ::ValidateModel::{
 	Options as Validator_Options,
+};
+use LibraryMaintain::Validate::{
 	Proactor::{Counters, Options, Record_Kind, Start},
 };
 

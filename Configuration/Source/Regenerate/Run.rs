@@ -123,11 +123,21 @@ pub fn Fn(
 		Err(_) => serde_json::Value::Null,
 	};
 
+	let Prune = crate::Validate::Incremental::Last_Prune();
+
 	if JSON {
 		let mut Value = Report.To_JSON();
 
 		if let Some(Object) = Value.as_object_mut() {
 			Object.insert(String::from("impact"), Impact.clone());
+
+			Object.insert(
+				String::from("verification_prune"),
+				Prune
+					.as_ref()
+					.map(|Each| Each.To_JSON())
+					.unwrap_or(serde_json::Value::Null),
+			);
 
 			Object.insert(
 				String::from("outcomes"),
@@ -159,6 +169,13 @@ pub fn Fn(
 		{
 			println!("{Line}");
 		}
+
+		if let Some(Prune) = &Prune {
+			println!(
+				"{}",
+				serde_json::json!({"kind":"verification-prune","verification_prune":Prune.To_JSON()})
+			);
+		}
 	} else if Outcomes {
 		crate::Validate::Incremental::Print_Outcomes(&Root, false, false, false);
 
@@ -171,6 +188,10 @@ pub fn Fn(
 				"Maintain.Regenerate",
 			)
 		);
+
+		if let Some(Prune) = &Prune {
+			println!("VERIFICATION-PRUNE {}", Prune.Summary());
+		}
 	}
 
 	Ok(())

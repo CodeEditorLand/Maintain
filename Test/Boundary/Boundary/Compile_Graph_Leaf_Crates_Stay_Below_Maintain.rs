@@ -76,6 +76,7 @@ fn Fn() {
 		"Serve",
 		"StateAuthority",
 		"Transfer",
+		"ValidateModel",
 		"Verify",
 		"Viewer",
 		"Watch",
@@ -229,6 +230,8 @@ fn Fn() {
 		("Transfer", "prun ="),
 		("Viewer", "topcoat ="),
 		("Watch", "Rest ="),
+		("ValidateModel", "Syntactic ="),
+		("ValidateModel", "syn ="),
 	] {
 		let Manifest =
 			std::fs::read_to_string(Maintain.join(Leaf).join("Cargo.toml"))

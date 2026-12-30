@@ -508,12 +508,12 @@ pub fn Run_Validators(
 
 	Validator_Names:&[String],
 ) -> crate::Gate::Outcome::Struct {
-	let Options = crate::Validate::Options::Struct {
+	let Options = ::ValidateModel::Options::Struct {
 		Root:Some(Root.to_path_buf()),
 
 		Only:Some(Validator_Names.to_vec()),
 
-		..crate::Validate::Options::Struct::default()
+		..::ValidateModel::Options::Struct::default()
 	};
 
 	let Report = crate::Validate::Run_Gated(&Options);
@@ -521,7 +521,7 @@ pub fn Run_Validators(
 	let Errors:Vec<String> = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 		.map(|Each| format!("{}: {}", Each.Check, Each.Detail))
 		.collect();
 

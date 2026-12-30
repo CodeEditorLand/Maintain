@@ -1,4 +1,4 @@
-//! # CodegenOutput: the Tier and Transport output generator cluster
+//! # CodegenOutput: the batch write and prune output generator cluster
 //!
 //! ## Contract
 //!
@@ -27,8 +27,5 @@
 	clippy::tabs_in_doc_comments,
 	clippy::unnecessary_lazy_evaluations
 )]
-
-#[macro_use]
-pub mod Lexeme;
 
 pub mod Output;

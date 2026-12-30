@@ -1,0 +1,29 @@
+# CodegenDTOModel - the shared DTO domain identity, version, producer, regeneration command and provenance owner
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenDTOModel - the shared DTO domain identity, version, producer, regeneration command and provenance owner"
+edition.workspace = true
+license.workspace = true
+name = "CodegenDTOModel"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenDTOModel"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+
+# --- External crates ---

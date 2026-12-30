@@ -600,6 +600,7 @@ impl Stage {
 					"Element/Maintain/Configuration/Source/Build/Pipeline.rs",
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 					"Element/Maintain/Configuration/Source/Validate/**",
+					"Element/Maintain/ValidateModel/Source/**",
 					"Element/Maintain/Configuration/Source/Registry.rs",
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 				]
@@ -612,6 +613,7 @@ impl Stage {
 					"Element/Maintain/Configuration/Source/Gate.rs",
 					"Element/Maintain/Configuration/Source/Gate/**",
 					"Element/Maintain/Configuration/Source/Validate/**",
+					"Element/Maintain/ValidateModel/Source/**",
 					"Element/Maintain/Configuration/Source/Provenance/**",
 					"Element/Maintain/Configuration/Source/Registry.rs",
 					"Element/Maintain/GeneratorRegistry/Source/Library.rs",
@@ -1135,17 +1137,22 @@ pub fn Affected(_Root:&Path, Changed:&[String]) -> Result<Vec<Stage>, String> {
 /// Prune the shared verification outcome ledger through its one generic owner
 /// (`Validate::Incremental::Prune`, every verification namespace).
 pub fn Prune_Verification(Root:&Path) -> crate::Validate::Incremental::Prune_Report {
-	crate::Validate::Incremental::Prune(
+	crate::Validate::Incremental::Prune_Except(
 		Root,
-		"",
+		crate::Validate::Incremental::Gate_Owned_Namespaces,
 		None,
 		crate::Validate::Incremental::Maximum_Entries,
 	)
 }
 
-/// Cross-owner verification invalidation hook for callers that know changed
-/// root-relative paths; unrelated paths return zero.
+/// Cross-owner verification and package-cache invalidation hook for callers
+/// that know changed root-relative paths; unrelated paths return zero and
+/// leave every cache entry intact. Returns the number of verification
+/// entries evicted; package copy/stage markers are invalidated in the same
+/// call through `Build::Package::Cache::Invalidate_Cross_Owner`.
 pub fn Invalidate_Verification(Root:&Path, Changed:&[String]) -> usize {
+	let _ = crate::Build::Package::Cache::Invalidate_Cross_Owner(Root, Changed);
+
 	crate::Validate::Incremental::Invalidate_Cross_Owner(Root, Changed)
 }
 

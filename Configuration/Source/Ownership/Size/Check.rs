@@ -13,7 +13,7 @@
 //!   every finding, naming the explicit accept command and the remediation.
 //! - `Fn(Root) -> Result<(), String>` and `Fn_From_Map(Root, &Map)`: gate entry
 //!   points; the ownership gate calls the map-reusing form.
-//! - `Append_Validation(&mut Validate::Report, &SizeReport)`: adapter for the
+//! - `Append_Validation(&mut ValidateModel::Report, &SizeReport)`: adapter for the
 //!   `ownership` validator: errors for missing baseline/findings, info for
 //!   shrunk entries, a pass summary when within ratchets.
 //! - `MUST` fail on unexplained regressions; never write (mechanism: pure
@@ -245,7 +245,7 @@ pub fn Fn_From_Map(
 
 /// Append size budget rows to the `ownership` validator report.
 pub fn Append_Validation(
-	Report:&mut crate::Validate::Report::Report,
+	Report:&mut ::ValidateModel::Report::Report,
 
 	Size:&super::Model::Report,
 ) {

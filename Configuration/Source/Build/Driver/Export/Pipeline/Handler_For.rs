@@ -10,21 +10,21 @@ pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
 	}
 
 	match Hook {
-		"resolve" => Some(Resolve as Handler<Context>),
+		crate::Build::Order::Stage_Resolve => Some(Resolve as Handler<Context>),
 
-		"derive" => Some(Derive as Handler<Context>),
+		crate::Build::Order::Stage_Derive => Some(Derive as Handler<Context>),
 
-		"compile" => Some(Compile as Handler<Context>),
+		crate::Build::Order::Stage_Compile => Some(Compile as Handler<Context>),
 
-		"stage" => Some(Stage as Handler<Context>),
+		crate::Build::Order::Stage_Stage => Some(Stage as Handler<Context>),
 
-		"build" => Some(Build as Handler<Context>),
+		crate::Build::Order::Stage_Build => Some(Build as Handler<Context>),
 
-		"package" => Some(Package as Handler<Context>),
+		crate::Build::Order::Stage_Package => Some(Package as Handler<Context>),
 
-		"verify" => Some(Verify as Handler<Context>),
+		crate::Build::Order::Stage_Verify => Some(Verify as Handler<Context>),
 
-		"settle" => Some(Settle as Handler<Context>),
+		crate::Build::Order::Stage_Settle => Some(Settle as Handler<Context>),
 
 		_ => None,
 	}

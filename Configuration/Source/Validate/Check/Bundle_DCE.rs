@@ -25,7 +25,7 @@
 //! - `--Dir` is resolved against the repository root like the JavaScript
 //!   validator's `resolve(Root, Directory)`.
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{

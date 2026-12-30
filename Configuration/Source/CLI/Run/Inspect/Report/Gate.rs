@@ -28,9 +28,12 @@
 //!     outcomes, a selection/cache savings summary and the verification-prune
 //!     summary in text.
 //!   - Non-`--Full`/`--Release` runs call the shared
-//!     `Validate::Incremental::Prune` once after the gate outcomes so the
-//!     report carries fresh prune/invalidation counts; full/release runs skip
-//!     maintenance to preserve uncached semantics.
+//!     `Validate::Incremental::Prune_Except` once after the gate outcomes,
+//!     excluding `Gate_Owned_Namespaces` because `Gate::Incremental`'s targeted
+//!     prune already owns the `maintain-gate` and TypeScript-validity slots; so
+//!     the report carries fresh prune/invalidation counts without a duplicate
+//!     Gate pass. Full/release runs skip maintenance to preserve uncached
+//!     semantics.
 //!   - Shell and boundary checks always run after gate outcomes; every outcome
 //!     is written to `--Out` when present; any failed outcome is refused with
 //!     the failed names.
@@ -189,9 +192,9 @@ pub fn Fn(
 	}
 
 	if !Force_Full {
-		let _ = crate::Validate::Incremental::Prune(
+		let _ = crate::Validate::Incremental::Prune_Except(
 			&LandRoot,
-			"",
+			crate::Validate::Incremental::Gate_Owned_Namespaces,
 			None,
 			crate::Validate::Incremental::Maximum_Entries,
 		);

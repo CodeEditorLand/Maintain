@@ -45,11 +45,11 @@ fn WriteFixture(Out:&std::path::Path) {
 	.expect("write metadata");
 }
 
-fn Error_Messages(Report:&crate::Validate::Report::Report) -> Vec<String> {
+fn Error_Messages(Report:&::ValidateModel::Report::Report) -> Vec<String> {
 	Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
 		.collect()
 }
@@ -95,7 +95,7 @@ fn ConsistentArtefactsPassEveryCheck() {
 	let Passed = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Pass)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Pass)
 		.count();
 
 	assert!(Passed >= 10, "expected the ported checks, got {Passed}");
@@ -333,6 +333,16 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 
 	assert!(TypeScriptPackage.contains("Key: PackageNLSKey,"));
 
+	assert!(TypeScriptPackage.contains("const PackageNLSStrings = ["));
+
+	assert!(
+		TypeScriptPackage.contains(
+			"const PackageNLSRowValues: readonly PackageNLSRowValues[] = ["
+		)
+	);
+
+	assert!(TypeScriptPackage.contains("const FindPackageRow ="));
+
 	let Inputs = Projection::Input_Files(&Root).expect("input files");
 
 	assert_eq!(Inputs.len(), 4);
@@ -458,7 +468,7 @@ fn CheckAcceptsCurrentTypedProjections() {
 
 	assert!(Report.Results.iter().any(|Each| {
 		Each.Check == "NLS typed projections are current"
-			&& Each.Level == crate::Validate::Report::Level::Pass
+			&& Each.Level == ::ValidateModel::Report::Level::Pass
 	}));
 
 	let _ = std::fs::remove_dir_all(&Root);

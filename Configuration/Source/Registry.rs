@@ -113,8 +113,8 @@ pub struct Validator {
 	pub Inputs:&'static [Input_Declaration],
 
 	pub Run: fn(
-		&crate::Validate::Options::Struct,
-	) -> crate::Validate::Report::Report,
+		&::ValidateModel::Options::Struct,
+	) -> ::ValidateModel::Report::Report,
 }
 
 /// Every `Codegen::Engine::Verb::Enum` variant in clap enum order.
@@ -901,6 +901,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
 				Declare_File("Element/Maintain/Configuration/Source/Validate"),
+				Declare_File("Element/Maintain/ValidateModel/Source"),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate.rs",
 				),
@@ -2176,16 +2177,14 @@ pub fn Validators() -> &'static [Validator] {
 		Validator {
 			Name:"whole-file-read",
 	
-			Description:"Whole-file reads in Hosted/Store/Rest/Common do not feed pure hash, compare or copy paths (streaming owners only; contract-required APIs allowlisted with reasons)",
+			Description:"Whole-file reads in Element and Substrate Source do not feed pure hash, compare or copy paths (streaming owners only; contract-required APIs allowlisted with reasons)",
 	
 			Inputs:&[
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Whole_File_Read.rs",
 				),
-				Declare_File("Substrate/Hosted/Source"),
-				Declare_File("Substrate/Store/Source"),
-				Declare_File("Element/Rest/Configuration/Source"),
-				Declare_File("Element/Common/Configuration/Source"),
+				Declare_File("Substrate"),
+				Declare_File("Element"),
 			],
 	
 			Run:crate::Validate::Check::Whole_File_Read::Run,

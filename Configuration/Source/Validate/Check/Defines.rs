@@ -38,7 +38,7 @@
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Parse,
 	Report,

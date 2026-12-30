@@ -1,4 +1,4 @@
-//! # CodegenOutput::Output::Transport::Constants::Header: the generated Rust manifest module documentation
+//! # CodegenTransport::Output::Transport::Constants::Header: the generated Rust manifest module documentation
 //!
 //! ## Contract
 //!

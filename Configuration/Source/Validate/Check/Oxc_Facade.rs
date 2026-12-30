@@ -40,7 +40,7 @@
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{
@@ -566,7 +566,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 					Count as f64 - Allowed,
 
-					crate::Validate::Repository::Sample(Samples, 12)
+					::ValidateModel::Repository::Sample(Samples, 12)
 				),
 			);
 		} else if (Count as f64) < Allowed {
@@ -589,7 +589,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			&format!(
 				"use `Syntactic::TypeScript::Traverse::{{Visit, VisitMut, walk, walk_mut}}`; files: {}",
 
-				crate::Validate::Repository::Sample(
+				::ValidateModel::Repository::Sample(
 					&Counts.Ast_Visit_Samples,
 
 					12

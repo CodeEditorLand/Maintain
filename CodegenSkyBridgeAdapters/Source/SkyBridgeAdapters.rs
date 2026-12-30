@@ -14,7 +14,7 @@
 //!   `Element/Sky/Source/Generated/Bridge/SkyBridgeAdapters.ts` plus
 //!   `SkyBridgeAdapters/Shared.ts`, `SkyBridgeAdapters/MethodRows.ts` and one
 //!   `SkyBridgeAdapters/<Family>.ts` module per policy family through
-//!   `Generator::CodegenEngine::Engine::Emit::Write` only when bytes differ and `DryRun` is
+//!   `Generator::Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
 //!   false; the shared write stage gates each changed `.ts` output once at its
 //!   real Sky path so relative imports resolve. Shared is emitted first so
 //!   later modules can resolve `./Shared.js` on a clean tree.

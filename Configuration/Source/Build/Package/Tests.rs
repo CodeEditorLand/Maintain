@@ -2088,6 +2088,153 @@ fn Package_Cache_Corrupt_Object_Is_Pruned_And_Healed_On_Stage() {
 	);
 }
 
+#[test]
+fn Package_Cache_Pipeline_And_Watch_Hooks_Invalidate_Cross_Owner_Only() {
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	let Temp = Temp::New("package-gc-hooks");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "package-gc-hooks");
+
+	let Land = std::fs::canonicalize(Temp.Path.join("land")).expect("canonical land");
+
+	let (First, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(First.expect("first").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Land);
+
+	let Other_Key = Hosted::Cache::Key::Key::Of(
+		"maintain-wind-compile", "hook-keep", "producer", "source",
+	)
+	.expect("other key");
+
+	Manager
+		.Write(&Other_Key, &serde_json::json!({"keep":true}))
+		.expect("write other namespace");
+
+	let Other_Present = || {
+		Manager
+			.Entries()
+			.iter()
+			.any(|Entry| Entry.Namespace == "maintain-wind-compile")
+	};
+
+	// Pipeline negative control: unrelated paths leave package entries intact.
+	assert_eq!(
+		crate::Build::Pipeline::Invalidate_Verification(
+			&Land,
+			&[String::from("README.md")],
+		),
+		0
+	);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	assert!(Other_Present());
+
+	// Pipeline cross-owner product change invalidates only package entries.
+	let _ = crate::Build::Pipeline::Invalidate_Verification(
+		&Land,
+		&[String::from("Element/Sky/Public/product.json")],
+	);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	assert!(Other_Present());
+
+	let (Again, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(Again.expect("again").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// Watch negative control: unrelated paths leave package entries intact.
+	assert_eq!(
+		crate::Build::Watch::Invalidate_Changed(&Land, &[String::from("README.md")]),
+		0
+	);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	assert!(Other_Present());
+
+	// Watch cross-owner package source change invalidates only package entries.
+	let _ = crate::Build::Watch::Invalidate_Changed(
+		&Land,
+		&[String::from(
+			"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
+		)],
+	);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	assert!(Other_Present());
+
+	let Real = Root();
+
+	let Watch_Plan = crate::Build::Watch::Map(
+		&Real,
+		&crate::Build::Watch::Batch::From_Paths(
+			&Real,
+			&[String::from(
+				"Element/Maintain/Configuration/Source/Gate.rs",
+			)],
+		),
+	)
+	.expect("watch plan");
+
+	let mut Changed_Plan = Watch_Plan.clone();
+
+	Changed_Plan.Changed =
+		vec![String::from("Element/Sky/Public/product.json")];
+
+	assert!(!Changed_Plan.Bypasses_Cache());
+
+	let (Before_Plan, _, _) = Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	assert!(Before_Plan.expect("before plan").Verification.Verified);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// Dry runs and cache-bypassing plans skip package invalidation.
+	assert_eq!(
+		crate::Build::Watch::Invalidate_Plan(&Land, &Changed_Plan, true),
+		0
+	);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	let mut Bypass_Plan = Changed_Plan.clone();
+
+	Bypass_Plan.Full_Fallback = true;
+
+	assert!(Bypass_Plan.Bypasses_Cache());
+
+	assert_eq!(
+		crate::Build::Watch::Invalidate_Plan(&Land, &Bypass_Plan, false),
+		0
+	);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// The post-run verification prune leaves package cache entries intact.
+	let _ = crate::Build::Watch::Prune_Plan(&Land, &Changed_Plan, false);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 2);
+
+	// A cached non-dry plan invalidates package entries through the hook.
+	let _ = crate::Build::Watch::Invalidate_Plan(&Land, &Changed_Plan, false);
+
+	assert_eq!(Package_Cache_Entries(&Land).len(), 0);
+
+	assert!(Other_Present());
+}
+
 fn Create_Symlink_File(From:&Path, To:&Path) -> bool {
 	#[cfg(unix)]
 	{

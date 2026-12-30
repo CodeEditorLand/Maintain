@@ -27,7 +27,10 @@
 //!   `verify`, `settle`, `prepare`, `execute`, `size`) never resolve through
 //!   `Build::Pipeline::Stage::From_ID`. `extract-facts` and `derive` are
 //!   producer-scheduling labels (Rest fact producers vs derivation producers),
-//!   not the semantic `Facts`/`Derivations` stages. `Build::Pipeline` calls
+//!   not the semantic `Facts`/`Derivations` stages. The `Stage_*` constants in
+//!   this module are the one source for Order stage ids used by the Export and
+//!   Legacy declarations, `Producer_Stage`, `Build::Coordinator` and the
+//!   `Build::Driver::CLI::Resolve::Build` legacy dispatch. `Build::Pipeline` calls
 //!   `Build::Order::Check` in its `OrderCheck` stage and
 //!   `Build::Order::Sort_Producers` in `Derivations`, and shares the one
 //!   `Topological_Order` stage-ordering helper; neither owner derives its
@@ -263,13 +266,48 @@ struct Stage_Declaration {
 /// after every producer with declared outputs.
 const Aggregate_Producers:&[&str] = &["Maintain.Provenance"];
 
-/// Export build-order stage id that schedules Rest fact producers. This is a
-/// build-order scheduling label, not `Build::Pipeline::Stage::Facts`.
-const Stage_Extract_Facts:&str = "extract-facts";
+/// Export build-order stage ids owned by `Pipeline::Export`, in declaration
+/// order. These are build-order procedure/scheduling ids, not
+/// `Build::Pipeline::Stage` ids; `Stage_Extract_Facts` and `Stage_Derive`
+/// schedule Rest fact producers and derivation producers respectively, not the
+/// semantic `Facts`/`Derivations` stages.
+pub const Stage_Resolve:&str = "resolve";
 
-/// Export build-order stage id that schedules derivation producers. This is a
-/// build-order scheduling label, not `Build::Pipeline::Stage::Derivations`.
-const Stage_Derive:&str = "derive";
+/// Export build-order stage id that schedules Rest fact producers.
+pub const Stage_Extract_Facts:&str = "extract-facts";
+
+/// Export build-order stage id that schedules derivation producers.
+pub const Stage_Derive:&str = "derive";
+
+/// Export build-order stage id that compiles the product tree.
+pub const Stage_Compile:&str = "compile";
+
+/// Export build-order stage id that stages the compiled product.
+pub const Stage_Stage:&str = "stage";
+
+/// Export build-order stage id that builds the Tauri/Cargo product.
+pub const Stage_Build:&str = "build";
+
+/// Export and Legacy build-order stage id that packages the built artifact.
+pub const Stage_Package:&str = "package";
+
+/// Export build-order stage id that verifies the packaged artifact/store.
+pub const Stage_Verify:&str = "verify";
+
+/// Export build-order stage id that settles the procedure receipt.
+pub const Stage_Settle:&str = "settle";
+
+/// Legacy build-order stage ids owned by `Pipeline::Legacy`, in declaration
+/// order. `Build::Coordinator::Stage_Kind::From_Legacy_Stage` and
+/// `Build::Driver::CLI::Resolve::Build` dispatch these constants; the order
+/// itself stays owned by this module.
+pub const Stage_Prepare:&str = "prepare";
+
+/// Legacy build-order stage id that runs the legacy build command.
+pub const Stage_Execute:&str = "execute";
+
+/// Legacy build-order stage id that reports built part sizes.
+pub const Stage_Size:&str = "size";
 
 /// Deterministic topological order of stage indices: `Predecessors[To]`
 /// lists the indices that must run before `To`, `Priority[Index]` is the
@@ -690,11 +728,11 @@ pub fn Sort_Producers(Graph:&Graph, Preferred:&[String]) -> Vec<String> {
 
 /// Run the build-order validator and classify findings by blocking status.
 pub fn Validate(
-	Options:&crate::Validate::Options::Struct,
-) -> crate::Validate::Report::Report {
+	Options:&::ValidateModel::Options::Struct,
+) -> ::ValidateModel::Report::Report {
 	let Root = Options.Root_Path();
 
-	let mut Report = crate::Validate::Report::Report::New("build-order");
+	let mut Report = ::ValidateModel::Report::Report::New("build-order");
 
 	match Build(&Root) {
 		Err(Error) => Report.Error("build build-order graph", &Error),
@@ -779,7 +817,7 @@ fn Resolve_Stages(
 		Pipeline::Export => {
 			let Eliminated:&[Stage_Declaration] = &[
 				Stage_Declaration {
-					ID:"resolve",
+					ID:Stage_Resolve,
 
 					Pipeline:Pipeline::Export,
 
@@ -827,7 +865,7 @@ fn Resolve_Stages(
 					From_Producers:true,
 				},
 				Stage_Declaration {
-					ID:"compile",
+					ID:Stage_Compile,
 
 					Pipeline:Pipeline::Export,
 
@@ -845,7 +883,7 @@ fn Resolve_Stages(
 					From_Producers:false,
 				},
 				Stage_Declaration {
-					ID:"stage",
+					ID:Stage_Stage,
 
 					Pipeline:Pipeline::Export,
 
@@ -858,7 +896,7 @@ fn Resolve_Stages(
 					From_Producers:false,
 				},
 				Stage_Declaration {
-					ID:"build",
+					ID:Stage_Build,
 
 					Pipeline:Pipeline::Export,
 
@@ -871,7 +909,7 @@ fn Resolve_Stages(
 					From_Producers:false,
 				},
 				Stage_Declaration {
-					ID:"package",
+					ID:Stage_Package,
 
 					Pipeline:Pipeline::Export,
 
@@ -884,7 +922,7 @@ fn Resolve_Stages(
 					From_Producers:false,
 				},
 				Stage_Declaration {
-					ID:"verify",
+					ID:Stage_Verify,
 
 					Pipeline:Pipeline::Export,
 
@@ -897,7 +935,7 @@ fn Resolve_Stages(
 					From_Producers:false,
 				},
 				Stage_Declaration {
-					ID:"settle",
+					ID:Stage_Settle,
 
 					Pipeline:Pipeline::Export,
 
@@ -917,7 +955,7 @@ fn Resolve_Stages(
 		Pipeline::Legacy => {
 			let Eliminated:&[Stage_Declaration] = &[
 				Stage_Declaration {
-					ID:"prepare",
+					ID:Stage_Prepare,
 
 					Pipeline:Pipeline::Legacy,
 
@@ -930,7 +968,7 @@ fn Resolve_Stages(
 					From_Producers:false,
 				},
 				Stage_Declaration {
-					ID:"execute",
+					ID:Stage_Execute,
 
 					Pipeline:Pipeline::Legacy,
 
@@ -943,7 +981,7 @@ fn Resolve_Stages(
 					From_Producers:false,
 				},
 				Stage_Declaration {
-					ID:"size",
+					ID:Stage_Size,
 
 					Pipeline:Pipeline::Legacy,
 
@@ -956,7 +994,7 @@ fn Resolve_Stages(
 					From_Producers:false,
 				},
 				Stage_Declaration {
-					ID:"package",
+					ID:Stage_Package,
 
 					Pipeline:Pipeline::Legacy,
 

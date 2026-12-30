@@ -677,7 +677,13 @@ fn Render_Projects_The_Typed_Runtime_Capability_API() {
 	);
 
 	assert!(
-		TypeScript.contains("export const ProfileKind:")
+		TypeScript.contains(
+			"export const FeatureNames: readonly FeatureName[] = Object.values(FeatureName);"
+		)
+			&& TypeScript.contains(
+				"export const ProfileNames: readonly string[] = Object.keys(ProfileFlavor);"
+			)
+			&& TypeScript.contains("export const ProfileKind:")
 			&& TypeScript.contains("export const ProfileBuild:")
 			&& TypeScript.contains("export const ProfileFlavor:")
 			&& TypeScript.contains("export const ProfileCapabilities:")

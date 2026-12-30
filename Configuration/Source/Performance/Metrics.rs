@@ -33,9 +33,10 @@
 //!   `Package` is the shared `Performance::Metrics::Package` process-local
 //!   collector (copy/stage cache hit/repair/miss/skip/uncached, why-rebuilt,
 //!   Reused/Copied/Removed counts and bytes, copy/stage wall milliseconds);
-//!   `Maintain.Package*` Stage rows are folded into the same row only when no
-//!   collector row is supplied, so process-local and trace-only reports never
-//!   double count.
+//!   `Maintain.Package` and `Maintain.Package.Copy` Stage rows are folded into
+//!   the same row only when no collector row is supplied, so process-local and
+//!   trace-only reports never double count; the uncached
+//!   `Maintain.Package.CachePrune` maintenance row stays its own Stage row.
 //!   `Verification` aggregates the `Maintain.Test` stage rows (hits,
 //!   misses, uncached, failed reruns, why-rebuilt, wall time, shard-origin
 //!   runs from the `Test/Shard.rs` owner), the test selection summary, the
@@ -3946,6 +3947,87 @@ mod Test {
 		assert!(Lines
 			.lines()
 			.any(|Each| Each.contains("\"cache\"") && Each.contains("fact-cache/base")));
+	}
+
+	#[test]
+	fn Cache_Layout_Rows_Project_Usage_Metadata_And_JSONL() {
+		let Root = std::env::temp_dir().join(format!(
+			"land-performance-cache-layout-{}",
+			std::process::id()
+		));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		std::fs::create_dir_all(&Root).expect("scratch root");
+
+		std::fs::write(Root.join("Cargo.toml"), "[workspace]\n")
+			.expect("manifest");
+
+		let Stage = Hosted::Cache::Layout::Directory(
+			&Root,
+			Hosted::Cache::Layout::Kind::Stage,
+		);
+
+		std::fs::create_dir_all(&Stage).expect("stage cache dir");
+
+		assert!(Hosted::Cache::Metadata::Record(
+			&Stage,
+			"stage-cache",
+			&Hosted::Cache::Metadata::Last {
+				Evicted:2,
+				Corrupt_Removed:1,
+				..Default::default()
+			},
+		));
+
+		let Rows = super::Cache_Layout_Rows(&Root);
+
+		assert_eq!(Rows.len(), Hosted::Cache::Layout::All().len());
+
+		let Stage_Row = Rows
+			.iter()
+			.find(|Each| Each.Kind == "stage-cache")
+			.expect("stage row");
+
+		assert!(Stage_Row.Present);
+
+		assert_eq!(Stage_Row.Collects, 1);
+
+		assert_eq!(Stage_Row.Last_Evicted, 2);
+
+		assert_eq!(Stage_Row.Last_Corrupt_Removed, 1);
+
+		assert_eq!(
+			Stage_Row.Limits_Prefix.as_deref(),
+			Some("LAND_STAGE_CACHE")
+		);
+
+		let Report = Build(&Sample {
+			Cache:Some(Hosted::Cache::Metrics::Snapshot {
+				Pruned:5,
+				Objects:2,
+				Temps:3,
+				Compaction_Reclaimed_Bytes:4096,
+				Garbage_Removed:4,
+				Corruption_Isolated:1,
+				..Default::default()
+			}),
+
+			Cache_Layout:Rows,
+			..Default::default()
+		});
+
+		assert_eq!(Report.Cache_Layout.len(), Hosted::Cache::Layout::All().len());
+
+		let Lines = Render_JSONL(&Report);
+
+		assert!(Lines.lines().any(|Each| {
+			Each.contains("\"kind\":\"cache-layout\"") && Each.contains("stage-cache")
+		}));
+
+		assert!(Render_JSON(&Report).contains("stage-cache"));
+
+		let _ = std::fs::remove_dir_all(&Root);
 	}
 }
 

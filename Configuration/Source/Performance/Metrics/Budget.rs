@@ -79,6 +79,17 @@ pub fn Rows() -> &'static [Row] {
 		Row { ID:"cache.miss-basis-points", Title:"Cache miss and skip share of decisions", Unit:"basis-points", Regression_Basis_Points:1_000, Improvement_Basis_Points:1_000 },
 		Row { ID:"cache.evicted", Title:"Cache entries evicted", Unit:"entries", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
 		Row { ID:"cache.corrupt", Title:"Cache corrupt entries observed or removed", Unit:"entries", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"cache.gc-pruned", Title:"Cache records, temp files and objects removed", Unit:"entries", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"cache.gc-objects", Title:"Cache content objects removed", Unit:"objects", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"cache.gc-temps", Title:"Cache temporary files removed", Unit:"files", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"cache.compaction-reclaimed-bytes", Title:"Compaction bytes reclaimed", Unit:"bytes", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"cache.garbage-removed", Title:"Sharded fact-cache garbage-collected records", Unit:"records", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"cache.corruption-isolated", Title:"Shard corruption errors isolated", Unit:"errors", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"cache.layout-bytes", Title:"Shared cache layout bytes on disk", Unit:"bytes", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"cache.layout-entries", Title:"Shared cache layout entries on disk", Unit:"entries", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"cache.layout-objects", Title:"Shared cache layout content objects on disk", Unit:"objects", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"cache.layout-collects", Title:"Shared cache layout collection passes recorded", Unit:"collects", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"cache.layout-corrupt-removed", Title:"Shared cache layout corrupt entries removed by last collection", Unit:"entries", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
 		Row { ID:"cache.why.cold", Title:"Stage runs rebuilt from cold", Unit:"runs", Regression_Basis_Points:1_000, Improvement_Basis_Points:1_000 },
 		Row { ID:"cache.why.input-changed", Title:"Stage runs rebuilt on input change", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"cache.why.output-missing", Title:"Stage runs rebuilt on missing output", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
@@ -225,6 +236,20 @@ fn Why_Count(Report:&super::Report, Reason:&str) -> Option<u64> {
 	)
 }
 
+/// Sum one field across the measured shared cache layout rows; an empty
+/// layout table has no telemetry and stays `Incomparable`.
+fn Layout_Sum(
+	Report:&super::Report,
+
+	Value:impl Fn(&super::Cache_Layout_Row) -> u64,
+) -> Option<u64> {
+	if Report.Cache_Layout.is_empty() {
+		return None;
+	}
+
+	Some(Report.Cache_Layout.iter().map(Value).sum())
+}
+
 /// The measured value of one budget ID, when its source telemetry is present.
 pub fn Value(Report:&super::Report, ID:&str) -> Option<u64> {
 	match ID {
@@ -250,6 +275,32 @@ pub fn Value(Report:&super::Report, ID:&str) -> Option<u64> {
 			let Cache = Report.Cache.as_ref()?;
 
 			Some(Cache.Corrupt + Cache.Corrupt_Removed)
+		},
+
+		"cache.gc-pruned" => Some(Report.Cache.as_ref()?.Pruned),
+
+		"cache.gc-objects" => Some(Report.Cache.as_ref()?.Objects),
+
+		"cache.gc-temps" => Some(Report.Cache.as_ref()?.Temps),
+
+		"cache.compaction-reclaimed-bytes" => {
+			Some(Report.Cache.as_ref()?.Compaction_Reclaimed_Bytes)
+		},
+
+		"cache.garbage-removed" => Some(Report.Cache.as_ref()?.Garbage_Removed),
+
+		"cache.corruption-isolated" => Some(Report.Cache.as_ref()?.Corruption_Isolated),
+
+		"cache.layout-bytes" => Layout_Sum(Report, |Each| Each.Total_Bytes),
+
+		"cache.layout-entries" => Layout_Sum(Report, |Each| Each.Entries),
+
+		"cache.layout-objects" => Layout_Sum(Report, |Each| Each.Objects),
+
+		"cache.layout-collects" => Layout_Sum(Report, |Each| Each.Collects),
+
+		"cache.layout-corrupt-removed" => {
+			Layout_Sum(Report, |Each| Each.Last_Corrupt_Removed)
 		},
 
 		"cache.why.cold" => Why_Count(Report, "cold"),
@@ -1000,6 +1051,77 @@ mod Test {
 		assert_eq!(Value(&Report, "documentation.publish-gc-pruned"), Some(3));
 
 		assert_eq!(Value(&Report, "documentation.publish-repairs"), Some(4));
+	}
+
+	#[test]
+	fn CacheLayoutAndGcCompactionBudgetsReadReport() {
+		let Report = Build(&Sample {
+			Cache:Some(Hosted::Cache::Metrics::Snapshot {
+				Pruned:5,
+				Objects:2,
+				Temps:3,
+				Compaction_Reclaimed_Bytes:4096,
+				Garbage_Removed:4,
+				Corruption_Isolated:1,
+				..Default::default()
+			}),
+
+			Cache_Layout:vec![
+				crate::Performance::Metrics::Cache_Layout_Row {
+					Kind:String::from("stage-cache"),
+					Entries:2,
+					Objects:1,
+					Total_Bytes:180,
+					Collects:3,
+					Last_Corrupt_Removed:1,
+					..Default::default()
+				},
+
+				crate::Performance::Metrics::Cache_Layout_Row {
+					Kind:String::from("rest-build-cache"),
+					Entries:1,
+					Objects:2,
+					Total_Bytes:100,
+					Collects:2,
+					..Default::default()
+				},
+			],
+
+			..Default::default()
+		});
+
+		assert_eq!(Value(&Report, "cache.gc-pruned"), Some(5));
+
+		assert_eq!(Value(&Report, "cache.gc-objects"), Some(2));
+
+		assert_eq!(Value(&Report, "cache.gc-temps"), Some(3));
+
+		assert_eq!(
+			Value(&Report, "cache.compaction-reclaimed-bytes"),
+			Some(4096)
+		);
+
+		assert_eq!(Value(&Report, "cache.garbage-removed"), Some(4));
+
+		assert_eq!(Value(&Report, "cache.corruption-isolated"), Some(1));
+
+		assert_eq!(Value(&Report, "cache.layout-bytes"), Some(280));
+
+		assert_eq!(Value(&Report, "cache.layout-entries"), Some(3));
+
+		assert_eq!(Value(&Report, "cache.layout-objects"), Some(3));
+
+		assert_eq!(Value(&Report, "cache.layout-collects"), Some(5));
+
+		assert_eq!(Value(&Report, "cache.layout-corrupt-removed"), Some(1));
+
+		let Empty = Build(&Sample::default());
+
+		assert_eq!(Value(&Empty, "cache.layout-bytes"), None);
+
+		assert_eq!(Value(&Empty, "cache.layout-entries"), None);
+
+		assert_eq!(Value(&Empty, "cache.gc-pruned"), None);
 	}
 }
 

@@ -1,9 +1,9 @@
-//! # CodegenContract: the cross-language contract codec, DTO derivation and DTO generator cluster
+//! # CodegenContract: the cross-language contract schema, renderer and derived contract facts
 //!
 //! ## Contract
 //!
-//! - Declares the self-contained Codegen contexts Contract, Derivation, Generator as modules;
-//!   callers reach them through the external crate path `::CodegenContract::<Context>`.
+//! - Declares the Contract context module; callers reach it through the external
+//!   crate path `::CodegenContract::Contract`.
 //! - `MUST NOT` depend on Maintain; this crate sits below Maintain.
 //!
 //! ## Limits
@@ -29,7 +29,3 @@
 )]
 
 pub mod Contract;
-
-pub mod Derivation;
-
-pub mod Generator;

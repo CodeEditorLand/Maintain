@@ -1,4 +1,4 @@
-//! # CodegenOutput::Output::Transport::Constants::RustTarget: the generated Rust manifest path
+//! # CodegenTransport::Output::Transport::Constants::RustTarget: the generated Rust manifest path
 //!
 //! ## Contract
 //!

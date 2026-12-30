@@ -1,4 +1,4 @@
-//! # CodegenContract::Generator::DTO::TypeScript::Decl: map one derived DTO item
+//! # CodegenDTO::Generator::DTO::TypeScript::Decl: map one derived DTO item
 //!
 //! ## Contract
 //!

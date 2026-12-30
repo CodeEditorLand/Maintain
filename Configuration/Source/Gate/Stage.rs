@@ -458,6 +458,7 @@ pub fn Input_Digest(Root:&std::path::Path) -> String {
 		"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 		"Element/Maintain/Configuration/Source/Gate/Incremental.rs",
 		"Element/Maintain/Configuration/Source/Validate",
+		"Element/Maintain/ValidateModel/Source",
 		"Element/Maintain/Configuration/Source/Registry.rs",
 		"Element/Maintain/Configuration/Source/VerificationMatrix",
 		"Element/Maintain/Configuration/Source/Provenance",

@@ -17,7 +17,7 @@
 //!     Shrinking the baseline is progress; migrating an area deletes its row.
 //!     Do not add rows to hide new raw reads.
 //!   `Validate::Check::Environment_Registry::Run` maps `Raw_Read_Scan` into
-//!   its `Validate::Report` rows; the scan, `OWNER_FILES`, token lists, ignore
+//!   its `ValidateModel::Report` rows; the scan, `OWNER_FILES`, token lists, ignore
 //!   directories and `BASELINE` live here only.
 //! - `Fn() -> Result<(), String>`: scans authored, non-test, non-generated Rust
 //!   sources under `Element/*` and `Substrate/*` for runtime `env::var` /
@@ -890,4 +890,4 @@ mod Test {
 	}
 }
 
-use crate::Validate::Repository::{Relative_To, Walk, Walk_Options};
+use ::ValidateModel::Repository::{Relative_To, Walk, Walk_Options};

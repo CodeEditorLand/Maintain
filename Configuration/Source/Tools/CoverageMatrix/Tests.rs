@@ -255,7 +255,7 @@ fn RepositoryCoverageMatrixIsConsistent() {
 	let Failures = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 		.map(|Each| Each.Check.clone())
 		.collect::<Vec<_>>();
 

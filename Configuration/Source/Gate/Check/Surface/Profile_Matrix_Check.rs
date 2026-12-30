@@ -355,7 +355,7 @@ fn Check_Matrix(LandRoot:&Path) -> Result<(), String> {
 
 	let Surface = crate::Tools::TauriSurface::ValidateRepository(LandRoot);
 
-	let Options = crate::Validate::Options::Struct {
+	let Options = ::ValidateModel::Options::Struct {
 		Root:Some(LandRoot.to_path_buf()),
 
 		..Default::default()
@@ -377,7 +377,7 @@ fn Check_Matrix(LandRoot:&Path) -> Result<(), String> {
 		.Results
 		.iter()
 		.filter(|Each| {
-			Each.Level == crate::Validate::Report::Level::Error
+			Each.Level == ::ValidateModel::Report::Level::Error
 				&& Each.Check.to_lowercase().contains("plugin")
 		})
 		.map(|Each| format!("{}: {}", Each.Check, Each.Detail))

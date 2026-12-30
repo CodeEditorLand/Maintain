@@ -77,6 +77,29 @@
 //!   return `None` when already inside a Tokio runtime or when the
 //!   current-thread runtime cannot be built, so the caller falls back to the
 //!   synchronous path.
+//! - Distinct-vocabulary contract: `Stage_Kind` is the opt-in coordinator's
+//!   lifecycle vocabulary, not a second stage table or ordering owner.
+//!   `Build::Order` owns producer/build-order ordering and the Export/Legacy
+//!   procedure stage sequences; `Build::Pipeline` owns the 13 semantic
+//!   build/regenerate/watch stages and their report. `Stage_Kind` does not
+//!   derive labels or order from either: Export hook kinds map from the eight
+//!   hooks owned by `Store::Workflow::Procedure::Export_Handlers::Const` via
+//!   `From_Hook`; Legacy kinds map from `Build::Order::Pipeline::Legacy`
+//!   stage ids via `From_Legacy_Stage` while the order still comes from
+//!   `Build::Order::Stages`; `Facts` is a coordinator-only read-only
+//!   lifecycle kind and `Named` carries unknown/future steps. Labels
+//!   (`As_Str`) are coordinator ledger, plan-key and report labels: overlap
+//!   with Order stage ids and the semantic `facts` label is spelling-only,
+//!   never shared identity, and labels are never passed to
+//!   `Build::Pipeline::Stage::From_ID`. Coordinator `Report` / `Stage_View` /
+//!   `Record` / `Event` / `Snapshot` are the lifecycle reporting contract;
+//!   `Build::Order::Graph` and `Build::Pipeline::Report` remain the reporting
+//!   owners for their DAGs and no JSON/report projection is duplicated here.
+//!   `Build::Driver::CLI::Resolve::Build` keeps its single-owner dispatch: sync
+//!   legacy stages come from `Build::Order::Stages` and the opt-in path
+//!   delegates to `Run_Legacy`; export hooks are owned by
+//!   `Export_Handlers::Const` / `Handler_For` for both `Procedure::Run` and
+//!   `Run_Export`.
 //! - Shutdown: the last external `Handle` sends `Shutdown`; the owner
 //!   supersedes the active run, replies to its waiters, drops `Operations`,
 //!   aborts the forwarding proactor and releases its self-handle clone so the
@@ -146,7 +169,10 @@ use tokio::sync::oneshot;
 
 use crate::Build::Driver::Procedure::Outcome::Struct as Procedure_Outcome;
 
-/// The typed kind of one build stage in a coordinator plan.
+/// The typed kind of one build stage in a coordinator plan. This is the
+/// opt-in Reactor coordinator's lifecycle vocabulary, not a `Build::Order`
+/// procedure stage row and not a `Build::Pipeline::Stage`; labels overlap
+/// those owners only in spelling (see the module contract).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub enum Stage_Kind {
 	/// Resolve the profile, route, environment and decision rows.
@@ -191,58 +217,84 @@ pub enum Stage_Kind {
 }
 
 impl Stage_Kind {
-	/// The spelling used in ledger rows, plan keys and messages.
+	/// The coordinator lifecycle spelling used in ledger rows, plan keys and
+	/// reports; not a `Build::Order` stage id or `Build::Pipeline::Stage` id
+	/// (label overlap is spelling-only; see the module contract).
 	pub fn As_Str(&self) -> &str {
 		match self {
-			Stage_Kind::Resolve => "resolve",
+			Stage_Kind::Resolve => crate::Build::Order::Stage_Resolve,
 
 			Stage_Kind::Facts => "facts",
 
-			Stage_Kind::Derive => "derive",
+			Stage_Kind::Derive => crate::Build::Order::Stage_Derive,
 
-			Stage_Kind::Prepare => "prepare",
+			Stage_Kind::Prepare => crate::Build::Order::Stage_Prepare,
 
-			Stage_Kind::Execute => "execute",
+			Stage_Kind::Execute => crate::Build::Order::Stage_Execute,
 
-			Stage_Kind::Compile => "compile",
+			Stage_Kind::Compile => crate::Build::Order::Stage_Compile,
 
-			Stage_Kind::Stage => "stage",
+			Stage_Kind::Stage => crate::Build::Order::Stage_Stage,
 
-			Stage_Kind::Build => "build",
+			Stage_Kind::Build => crate::Build::Order::Stage_Build,
 
-			Stage_Kind::Package => "package",
+			Stage_Kind::Package => crate::Build::Order::Stage_Package,
 
-			Stage_Kind::Verify => "verify",
+			Stage_Kind::Verify => crate::Build::Order::Stage_Verify,
 
-			Stage_Kind::Settle => "settle",
+			Stage_Kind::Settle => crate::Build::Order::Stage_Settle,
 
-			Stage_Kind::Size => "size",
+			Stage_Kind::Size => crate::Build::Order::Stage_Size,
 
 			Stage_Kind::Named(Name) => Name.as_str(),
 		}
 	}
 
-	/// Map an export hook name to its typed stage kind; `None` when the hook
-	/// is not one of the eight export hooks.
+	/// Map one export hook name owned by
+	/// `Store::Workflow::Procedure::Export_Handlers::Const` to its coordinator
+	/// lifecycle kind; `None` when the name is not one of the eight export
+	/// hooks (for example `facts`, `extract-facts`, or a legacy stage id).
 	pub fn From_Hook(Hook:&str) -> Option<Self> {
+		if !Store::Workflow::Procedure::Export_Handlers::Const.contains(&Hook) {
+			return None;
+		}
+
 		match Hook {
-			"resolve" => Some(Stage_Kind::Resolve),
+			crate::Build::Order::Stage_Resolve => Some(Stage_Kind::Resolve),
 
-			"derive" => Some(Stage_Kind::Derive),
+			crate::Build::Order::Stage_Derive => Some(Stage_Kind::Derive),
 
-			"compile" => Some(Stage_Kind::Compile),
+			crate::Build::Order::Stage_Compile => Some(Stage_Kind::Compile),
 
-			"stage" => Some(Stage_Kind::Stage),
+			crate::Build::Order::Stage_Stage => Some(Stage_Kind::Stage),
 
-			"build" => Some(Stage_Kind::Build),
+			crate::Build::Order::Stage_Build => Some(Stage_Kind::Build),
 
-			"package" => Some(Stage_Kind::Package),
+			crate::Build::Order::Stage_Package => Some(Stage_Kind::Package),
 
-			"verify" => Some(Stage_Kind::Verify),
+			crate::Build::Order::Stage_Verify => Some(Stage_Kind::Verify),
 
-			"settle" => Some(Stage_Kind::Settle),
+			crate::Build::Order::Stage_Settle => Some(Stage_Kind::Settle),
 
 			_ => None,
+		}
+	}
+
+	/// Map one `Build::Order::Pipeline::Legacy` stage id to its coordinator
+	/// lifecycle kind; `None` for Export stages, hooks, semantic Pipeline stage
+	/// ids and unknown names. `Run_Legacy` maps the ordered `Build::Order`
+	/// stages through this helper; the order itself is never duplicated here.
+	pub fn From_Legacy_Stage(ID:&str) -> Option<Self> {
+		if ID == crate::Build::Order::Stage_Prepare {
+			Some(Stage_Kind::Prepare)
+		} else if ID == crate::Build::Order::Stage_Execute {
+			Some(Stage_Kind::Execute)
+		} else if ID == crate::Build::Order::Stage_Size {
+			Some(Stage_Kind::Size)
+		} else if ID == crate::Build::Order::Stage_Package {
+			Some(Stage_Kind::Package)
+		} else {
+			None
 		}
 	}
 
@@ -286,7 +338,9 @@ impl Stage_Spec {
 	}
 }
 
-/// An ordered build-stage plan.
+/// An ordered coordinator lifecycle plan. The caller supplies the order
+/// (`Build::Order::Stages` for Legacy, the export procedure plan for Export);
+/// this type only fingerprints the `Stage_Kind`/name/timeout rows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Plan {
 	pub Stages:Vec<Stage_Spec>,
@@ -756,6 +810,9 @@ impl std::fmt::Display for Run_Error {
 }
 
 /// One stage as seen through `Handle::Snapshot()` / `Handle::Subscribe()`.
+/// `Kind` is the coordinator lifecycle kind and `Name` is the caller's plan
+/// step id (a `Build::Order` stage id for Legacy, a procedure step id for
+/// Export).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Stage_View {
 	pub Index:usize,
@@ -825,7 +882,11 @@ pub struct Snapshot {
 	pub Runtime:Option<::Reactor::MetricsSnapshot>,
 }
 
-/// The typed result of one completed run.
+/// The typed result of one completed run: the coordinator lifecycle reporting
+/// contract (`Plan_Key`, `Outcome`, per-stage `Stage_View`s, `Duration_Ms`).
+/// `Build::Order::Graph` and `Build::Pipeline::Report` remain the reporting
+/// owners for the build-order and semantic stage DAGs; this report adds no
+/// second JSON/wire format.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Report {
 	pub Run:u64,
@@ -2535,6 +2596,8 @@ pub fn Run_Export(
 		Err(_) => return None,
 	};
 
+	// Stage_Spec.Name is the procedure step id; Stage_Kind maps the step's
+	// export hook through From_Hook (hook names owned by Export_Handlers::Const).
 	let Specs:Vec<Stage_Spec> = Plan
 		.iter()
 		.map(|Step| {
@@ -2787,9 +2850,10 @@ pub fn Run_Legacy(
 		Err(_) => return None,
 	};
 
-	// The legacy stage order is derived by the one build-ordering owner from
-	// the declared stage inputs/outputs; this adapter only maps each ordered
-	// stage id to its existing typed execution kind.
+	// The legacy stage order is derived by the one build-ordering owner
+	// (`Build::Order::Stages(Pipeline::Legacy)`) from declared stage
+	// inputs/outputs; this adapter maps each ordered stage id once through
+	// `Stage_Kind::From_Legacy_Stage` and never keeps a second stage list.
 	let Stages = match crate::Build::Order::Stages(
 		crate::Build::Order::Pipeline::Legacy,
 		None,
@@ -2807,17 +2871,8 @@ pub fn Run_Legacy(
 		Stages
 			.iter()
 			.map(|Each| {
-				let Kind = match Each.ID.as_str() {
-					"prepare" => Stage_Kind::Prepare,
-
-					"execute" => Stage_Kind::Execute,
-
-					"size" => Stage_Kind::Size,
-
-					"package" => Stage_Kind::Package,
-
-					Other => Stage_Kind::Named(Other.to_string()),
-				};
+				let Kind = Stage_Kind::From_Legacy_Stage(&Each.ID)
+					.unwrap_or_else(|| Stage_Kind::Named(Each.ID.clone()));
 
 				Stage_Spec::New(Kind, Each.ID.clone())
 			})
@@ -3864,6 +3919,27 @@ mod Tests {
 		}
 
 		assert_eq!(Stage_Kind::From_Hook("retire"), None);
+
+		assert_eq!(Stage_Kind::From_Hook("facts"), None);
+
+		assert_eq!(Stage_Kind::From_Hook("extract-facts"), None);
+
+		for (ID, Kind) in [
+			("prepare", Stage_Kind::Prepare),
+			("execute", Stage_Kind::Execute),
+			("size", Stage_Kind::Size),
+			("package", Stage_Kind::Package),
+		] {
+			assert_eq!(Stage_Kind::From_Legacy_Stage(ID), Some(Kind.clone()));
+
+			assert_eq!(Kind.As_Str(), ID);
+		}
+
+		assert_eq!(Stage_Kind::From_Legacy_Stage("resolve"), None);
+
+		assert_eq!(Stage_Kind::From_Legacy_Stage("facts"), None);
+
+		assert_eq!(Stage_Kind::From_Legacy_Stage("extract-facts"), None);
 
 		assert!(Stage_Kind::Resolve.Is_Read_Only());
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Run(&Options::Struct) -> Report::Report`: runs the selected validators
+//! - `Run(&ValidateModel::Options::Struct) -> ValidateModel::Report::Report`: runs the selected validators
 //!   from `Registry::All` in execution order, prefixes every result with
 //!   `[<validator>]`, reports an unknown `--Only` name as an error row, and
 //!   isolates a panicking validator as a `[<validator>] validator crashed`
@@ -20,8 +20,11 @@
 //!   are unchanged and otherwise runs the existing `Checker.Run` body and
 //!   records a passing report. Failed outcomes and `--UpdateBaseline` runs are
 //!   never cached.
-//! - `Report::Report`: the shared `{ Name, Results }` shape; every validator
-//!   pushes `Error`, `Warning`, `Info` or `Pass` rows through it.
+//! - `Report`, `Options`, `Repository` and `Parse` live in the lower
+//!   `ValidateModel` leaf crate so validators and Maintain contexts read the
+//!   shared report, flag, repository and parser owners without compiling the
+//!   Validate framework; `ValidateModel::Report::Report` is the shared
+//!   `{ Name, Results }` shape every validator pushes rows through.
 //! - `Command::Fn`: the `Maintain Validate` handler; parses nothing itself (the
 //!   clap `Validate` variant owns flag spelling) and returns
 //!   `Generator::Runtime::Error::Enum::Refused` when the run fails, which the
@@ -87,15 +90,7 @@ pub mod Impact;
 
 pub mod Incremental;
 
-pub mod Options;
-
-pub mod Parse;
-
 pub mod Registry;
-
-pub mod Report;
-
-pub mod Repository;
 
 pub mod Select;
 

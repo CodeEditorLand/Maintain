@@ -11,7 +11,7 @@
 //! - `Publish_To(StorePath, &Output)` replaces the `CrossLanguage` redb table
 //!   through `Store::Derived::Publish::Fn`; `Publish(Root)` derives fresh and
 //!   publishes to `<Root>/Target/Knowledge.redb`.
-//! - The DTO emit boundary (`CodegenContract::Generator::DTO::Fn`) calls `Publish`
+//! - The DTO emit boundary (`CodegenDTO::Generator::DTO::Fn`) calls `Publish`
 //!   after a real `Machine::Emit`; a dry run never writes the store.
 //!
 //! ## Limits
@@ -65,7 +65,7 @@ fn Type_Text(Type:&Type_Expr) -> String {
 pub fn Rows(Output:&Output) -> Vec<Store::Derived::Row::Type> {
 	let Provenance = format!(
 		"Maintain Codegen DTO@{}",
-		crate::Derivation::DTO::Domain_Version
+		::CodegenDTOModel::Model::Domain_Version
 	);
 
 	Output

@@ -41,7 +41,7 @@
 
 use std::path::Path;
 
-use crate::Validate::{Options, Report, Repository::Read_JSON};
+use ::ValidateModel::{Options, Report, Repository::Read_JSON};
 
 /// Relative path of the authored upstream-test applicability profile.
 pub const Profile_Relative:&str =

@@ -103,7 +103,7 @@
 
 use std::path::Path;
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{

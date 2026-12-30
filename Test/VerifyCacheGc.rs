@@ -7,7 +7,8 @@
 //!   scanned namespace oldest-first and leaves valid stage markers of other
 //!   output classes (for example `gate:<Name>#Outcome` sections) with their
 //!   stage owner; it emits one `Maintain.Verify.CachePrune` record and reports
-//!   scanned/kept/pruned/corrupt/failed/reclaimed bytes.
+//!   scanned/kept/pruned/corrupt/failed entries, reclaimed bytes, per-namespace
+//!   rows and consumed cross-owner invalidations.
 //! - `Invalidate` evicts one pass/report slot without touching a section marker,
 //!   `Invalidate_Generator` evicts one slot recorded under a stale generator,
 //!   `Invalidate_Stage` evicts one verification namespace (every namespace when

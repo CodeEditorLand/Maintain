@@ -31,7 +31,7 @@
 //!     duplicate lists can be retired in favour of the shared owner.
 //! - `MUST` be read-only and reuse the existing OXC table readers
 //!   (`Derive::Relay::Record::Table::Fn::Fn`,
-//!   `Derive::Relay::Source::MainContext::Fn::Fn`) and `Validate::Repository`
+//!   `Derive::Relay::Source::MainContext::Fn::Fn`) and `ValidateModel::Repository`
 //!   readers; never write or regenerate facts.
 //! - Unclassified canonical surfaces and stale table rows are `Error` rows;
 //!   redundant allowlist entries and duplicate directory fences are `Warning`
@@ -954,4 +954,4 @@ fn Read_Quoted(Text:&str) -> Vec<String> {
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Validate::{Options, Report, Repository::Read_Text};
+use ::ValidateModel::{Options, Report, Repository::Read_Text};

@@ -75,6 +75,12 @@
 //!   app rows. The `Maintain.Package` stage record carries the full-stage
 //!   cache status, why-rebuilt, input/output digests and changed flag; the
 //!   `Maintain.Package.Copy` record carries the copy counts in `Copy_Decision`.
+//! - `Stage_Package` runs one best-effort bounded
+//!   `Build::Package::Cache::Prune` after a successful stage, recorded as the
+//!   uncached `Maintain.Package.CachePrune` maintenance stage, so package
+//!   cache entries stay bounded and stale/corrupt markers are evicted without
+//!   touching package outputs; `Stage_Source_With_Decisions` itself does not
+//!   prune.
 //! - `MUST` keep every schema, copy, hash and path rule in the sibling modules;
 //!   this file only sequences them.
 //!

@@ -12,7 +12,7 @@
 //! - `ipc-protocol.js` (substituted), `core.js` and `bundle.global.js` parse
 //!   through `Syntactic::TypeScript::Parse::File::Fn` (OXC); diagnostics fail
 //!   the check.
-//! - `Check(Root) -> Validate::Report::Report` returns one `pass`/`error` entry
+//! - `Check(Root) -> ValidateModel::Report::Report` returns one `pass`/`error` entry
 //!   per named check (registered as `tauri-scripts`).
 //!
 //! ## Limits
@@ -42,8 +42,8 @@ pub const PLACEHOLDERS:&[&str] = &[
 /// Check the embedded Tauri runtime scripts and return the shared report.
 ///
 /// Registered as `tauri-scripts` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
-	use crate::Validate::Report::Report;
+pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
+	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("tauri-scripts");
 
@@ -189,14 +189,14 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	ParseCheck(&mut Report, "ipc-protocol.js (substituted)", &IPCSource);
 
-	if let Ok(Core) = Hosted::Scan::File::Text(ScriptsDir.join("core.js")) {
+	if let Ok(Core) = Hosted::Scan::File::Text(&ScriptsDir.join("core.js")) {
 		ParseCheck(&mut Report, "core.js", &Core);
 	} else {
 		Report.Error("core.js readable", "missing scripts/core.js");
 	}
 
 	if let Ok(Bundle) =
-		Hosted::Scan::File::Text(ScriptsDir.join("bundle.global.js"))
+		Hosted::Scan::File::Text(&ScriptsDir.join("bundle.global.js"))
 	{
 		ParseCheck(&mut Report, "bundle.global.js", &Bundle);
 	} else {
@@ -226,7 +226,7 @@ pub fn SubstituteIPCTemplate(Template:&str, ProcessFn:&str) -> String {
 /// Parse one JavaScript source with the shared OXC boundary and record the
 /// `parses: <Name>` check.
 fn ParseCheck(
-	Report:&mut crate::Validate::Report::Report,
+	Report:&mut ::ValidateModel::Report::Report,
 
 	Name:&str,
 
@@ -286,13 +286,13 @@ pub fn Run(Root:&Path) -> i32 {
 
 	for Result in &Report.Results {
 		match Result.Level {
-			crate::Validate::Report::Level::Pass => {
+			::ValidateModel::Report::Level::Pass => {
 				Passed += 1;
 
 				println!("PASS {}", Result.Check);
 			},
 
-			crate::Validate::Report::Level::Error => {
+			::ValidateModel::Report::Level::Error => {
 				Failed += 1;
 
 				if Result.Detail.is_empty() {

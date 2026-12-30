@@ -607,7 +607,7 @@ fn Policy_Literal(Line:&str, Is_TypeScript:bool) -> Option<&'static str> {
 	Assignment_Literal(Line)
 }
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{Relative_To, Walk, Walk_Options},

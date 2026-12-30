@@ -193,9 +193,54 @@ fn Verify_Store_Sources(
 		}
 	}
 
-	let mut Rows_Checked = 0usize;
+	// Every distinct upstream module referenced by a recorded SourceSHA256 is
+	// resolved and hashed once; native targets hash the modules concurrently on
+	// the shared Hosted Rayon pool and the wasm fallback keeps the sequential
+	// loop. The row loops below read the prefilled Cache in table/row order, so
+	// problems, counts and per-table dedup keys are identical to the sequential
+	// pass.
+	let mut Unique:Vec<String> = Vec::new();
+
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+
+	for (_, Rows) in &Tables {
+		for (Module, Recorded) in Rows {
+			if Recorded.is_some()
+				&& !Module.is_empty()
+				&& Seen.insert(Module.clone())
+			{
+				Unique.push(Module.clone());
+			}
+		}
+	}
+
+	let Digest_Module = |Module:&String| -> Option<String> {
+		match Resolve(Source, Module) {
+			Some(Path) => match Digest(&Path) {
+				Ok(Text) => Some(Text.to_ascii_lowercase()),
+
+				Err(_) => None,
+			},
+
+			None => None,
+		}
+	};
+
+	#[cfg(not(target_family = "wasm"))]
+	let Digests:Vec<Option<String>> =
+		Hosted::Execution::Rayon::Map(&Unique, |Module| Digest_Module(Module));
+
+	#[cfg(target_family = "wasm")]
+	let Digests:Vec<Option<String>> =
+		Unique.iter().map(|Module| Digest_Module(Module)).collect();
 
 	let mut Cache:BBTreeMap<String, Option<String>> = BBTreeMap::new();
+
+	for (Module, Value) in Unique.into_iter().zip(Digests.into_iter()) {
+		Cache.insert(Module, Value);
+	}
+
+	let mut Rows_Checked = 0usize;
 
 	for (Name, Rows) in &Tables {
 		let mut Reported:BBTreeSet<String> = BBTreeSet::new();

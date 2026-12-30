@@ -19,7 +19,7 @@
 //!   JSON, `toml` for TOML, `syn` for Rust source and
 //!   `Syntactic::TypeScript::Parse` (OXC) for JavaScript/TypeScript text.
 //! - The static validators also expose `pub fn Check(Root:&Path) ->
-//!   crate::Validate::Report::Report`, which the shared `Maintain Validate`
+//!   ::ValidateModel::Report::Report`, which the shared `Maintain Validate`
 //!   harness registers; nothing here duplicates that harness.
 //!
 //! ## Limits

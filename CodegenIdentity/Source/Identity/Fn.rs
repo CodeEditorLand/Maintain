@@ -18,8 +18,8 @@
 //! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
 //!   single reader call).
 //! - `MUST` write only when the bytes on disk differ from the produced bytes
-//!   (mechanism: `Generator::CodegenEngine::Engine::Emit::Write` /
-//!   `Generator::CodegenEngine::Engine::Emit::Apply` byte comparison).
+//!   (mechanism: `Generator::Codegen::Engine::Emit::Write` /
+//!   `Generator::Codegen::Engine::Emit::Apply` byte comparison).
 //! - Each identity module, Rust projection and product copy probes the shared
 //!   `Hosted::Stage::Cache` through `Output::Batch::Bytes_Emits`/
 //!   `Emit::Skip::Begin` with the canonical resolved identity material, renderer
@@ -32,8 +32,8 @@
 //!   (`applicationName`, `commit`, `dataFolderName`, `nameLong`, `nameShort`,
 //!   `serverApplicationName`, `urlProtocol`, `version`) (mechanism:
 //!   `Enum::Manifest` from `Decode::Required`).
-//! - `MUST NOT` write in `DryRun`: both `Generator::CodegenEngine::Engine::Emit::Write` and
-//!   `Generator::CodegenEngine::Engine::Emit::Apply` receive the flag and compare without
+//! - `MUST NOT` write in `DryRun`: both `Generator::Codegen::Engine::Emit::Write` and
+//!   `Generator::Codegen::Engine::Emit::Apply` receive the flag and compare without
 //!   writing (mechanism: the flag is forwarded to the generation effect
 //!   interpreter).
 //!

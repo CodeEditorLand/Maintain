@@ -44,21 +44,21 @@ fn SubstituteIPCTemplateReplacesEveryPlaceholderOnce() {
 
 #[test]
 fn ParsesValidJavaScriptAndRejectsSyntaxErrors() {
-	let mut Report = crate::Validate::Report::Report::New("fixture");
+	let mut Report = ::ValidateModel::Report::Report::New("fixture");
 
 	super::ParseCheck(&mut Report, "valid.js", "const answer = 42;");
 
 	assert_eq!(Report.Results.len(), 1);
 
-	assert_eq!(Report.Results[0].Level, crate::Validate::Report::Level::Pass);
+	assert_eq!(Report.Results[0].Level, ::ValidateModel::Report::Level::Pass);
 
-	let mut Report = crate::Validate::Report::Report::New("fixture");
+	let mut Report = ::ValidateModel::Report::Report::New("fixture");
 
 	super::ParseCheck(&mut Report, "invalid.js", "const = ;");
 
 	assert_eq!(Report.Results.len(), 1);
 
-	assert_eq!(Report.Results[0].Level, crate::Validate::Report::Level::Error);
+	assert_eq!(Report.Results[0].Level, ::ValidateModel::Report::Level::Error);
 }
 
 #[test]
@@ -68,7 +68,7 @@ fn RepositoryTauriScriptsPassEveryStaticCheck() {
 	let Failures = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
 		.collect::<Vec<_>>();
 

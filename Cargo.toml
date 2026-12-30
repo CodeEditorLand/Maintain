@@ -161,6 +161,7 @@ Store = { workspace = true }
 Syntactic = { workspace = true }
 Tabular = { workspace = true }
 Transfer = { workspace = true }
+ValidateModel = { workspace = true }
 Verify = { workspace = true }
 Viewer = { workspace = true }
 Watch = { workspace = true }

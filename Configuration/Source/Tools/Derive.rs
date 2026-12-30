@@ -65,8 +65,8 @@ pub const BUILD_CONFIG_DOMAIN_ID:&str = "tools.build-config";
 /// Domain id of the NLS artefact validation derivation.
 pub const NLS_DOMAIN_ID:&str = "tools.nls";
 
-/// Map one shared `Validate::Report` into serialisable rows.
-pub fn Check_Rows(Report:&crate::Validate::Report::Report) -> Vec<CheckRow> {
+/// Map one shared `ValidateModel::Report` into serialisable rows.
+pub fn Check_Rows(Report:&::ValidateModel::Report::Report) -> Vec<CheckRow> {
 	Report
 		.Results
 		.iter()

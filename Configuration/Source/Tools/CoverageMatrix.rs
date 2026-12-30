@@ -19,7 +19,7 @@
 //! - Validates the status vocabulary, per-row shape, duplicate operations
 //!   inside a namespace group, the top-level status table, the namespace table
 //!   and the prose operation count.
-//! - `Check(Root) -> Validate::Report::Report` (registered as
+//! - `Check(Root) -> ValidateModel::Report::Report` (registered as
 //!   `coverage-matrix`) runs the default matrix read-only.
 //!
 //! ## Limits
@@ -125,8 +125,8 @@ struct Evaluation {
 /// Check the default coverage matrix and return the shared report.
 ///
 /// Registered as `coverage-matrix` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
-	use crate::Validate::Report::Report;
+pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
+	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("coverage-matrix");
 

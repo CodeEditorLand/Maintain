@@ -86,4 +86,4 @@ pub fn Find(Name:&str) -> Option<Checker> {
 	All().into_iter().find(|Each| Each.Name == Name)
 }
 
-use crate::Validate::{Options, Report};
+use ::ValidateModel::{Options, Report};

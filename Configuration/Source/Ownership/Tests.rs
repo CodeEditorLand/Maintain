@@ -539,7 +539,7 @@ fn Validate_Reports_Internal_JSON_As_Error_Without_Ratchet() {
 
 	Declared_JSON(&mut Fixture);
 
-	let Options = crate::Validate::Options::Struct {
+	let Options = ::ValidateModel::Options::Struct {
 		Root:Some(Fixture.Root.clone()),
 
 		..Default::default()
@@ -548,12 +548,12 @@ fn Validate_Reports_Internal_JSON_As_Error_Without_Ratchet() {
 	let Report = super::Check::Validate_From(&Options, &Fixture.View);
 
 	assert!(Report.Results.iter().any(|Each| {
-		Each.Level == crate::Validate::Report::Level::Error
+		Each.Level == ::ValidateModel::Report::Level::Error
 			&& Each.Check.contains(INTERNAL_JSON_PATH)
 	}));
 
 	assert!(!Report.Results.iter().any(|Each| {
-		Each.Level == crate::Validate::Report::Level::Warning
+		Each.Level == ::ValidateModel::Report::Level::Warning
 			&& Each.Check.contains("ratcheted legacy")
 	}));
 }

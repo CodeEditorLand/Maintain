@@ -16,7 +16,7 @@
 //! ## Limits
 //!
 //! - Does not write the module; `Fn::Fn` owns the write decision through
-//!   `Generator::CodegenEngine::Engine::Emit::Write`, which stamps the provenance banner.
+//!   `Generator::Codegen::Engine::Emit::Write`, which stamps the provenance banner.
 
 /// Render the resolved identity as Rust constants.
 pub fn Fn(Identity:&Struct) -> String {

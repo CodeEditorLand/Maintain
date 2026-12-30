@@ -11,7 +11,8 @@
 //!   canonical Element link map from `Element/*` directories plus Land/Editor;
 //!   `Element/README.md` card count/links against `Template::Registry`;
 //!   authored Element README self/Land links; authored GitHub docs (including
-//!   nested subdirectories) known
+//!   nested subdirectories under `Documentation/GitHub` and
+//!   `Element/*/Documentation/GitHub`) known
 //!   reference links and Element count mentions; removed projection/metadata
 //!   claims (`Catalog::JSON`, `Catalog::Ledger_JSON`, `Catalog::Schema`,
 //!   `Land.DerivationCatalog/1`, `Registry::JSON`, `Generator_Value`,
@@ -20,7 +21,11 @@
 //!   `Element/Maintain/Generator/Source/Registry` and old Maintain leaf-crate
 //!   paths such as `Codegen/Source`, `CodegenGenerator`, `Derive/Source/DTO`,
 //!   `Configuration/Source/Build/Transaction/Mountain` and the moved
-//!   `Configuration/Source/<Context>` paths); GitHub coverage matrix derived
+//!   `Configuration/Source/<Context>` paths, plus stale symbol claims such as
+//!   `Derive::DTO`, `Derive::Transport`, `Codegen::Product::Environment`,
+//!   `Codegen::Output::Tier` and `Codegen::Contract`); every `Element/Maintain/`
+//!   source path mentioned in authored docs must exist in the tree (globs and
+//!   build outputs under `Element/Maintain/Target/` excluded); GitHub coverage matrix derived
 //!   counts through `Tools::CoverageMatrix::Verify_Path`; stale Template index,
 //!   Manual tree and CoverageMatrix `--Fix` cache markers (input digest or
 //!   recorded output mismatch) when the cache is enabled.
@@ -72,6 +77,23 @@ const Stale_Claims:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Verify",
 	"Element/Maintain/Configuration/Source/Viewer",
 	"Element/Maintain/Configuration/Source/Watch",
+	"Element/Maintain/Configuration/Source/Validate/Report",
+	"Element/Maintain/Configuration/Source/Validate/Options",
+	"Element/Maintain/Configuration/Source/Validate/Repository",
+	"Element/Maintain/Configuration/Source/Validate/Parse",
+	"Element/Maintain/CodegenOutput/Source/Output/Tier",
+	"Element/Maintain/CodegenOutput/Source/Output/Transport",
+	"Element/Maintain/CodegenContract/Source/Derivation/DTO",
+	"Element/Maintain/CodegenContract/Source/Generator/DTO",
+	"Derive::DTO",
+	"Derive::Transport",
+	"Codegen::Product::Environment",
+	"Codegen::Output::Tier",
+	"Codegen::Output::Transport",
+	"Codegen::Generator::DTO",
+	"Codegen::Derivation::DTO",
+	"Codegen::Contract",
+	"Codegen::Sync::Registry",
 ];
 
 /// Result of one authored-docs verification pass.
@@ -209,6 +231,8 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 
 				Check_Stale_Claims(&Path, &Text, &mut Out);
 
+				Check_Source_Paths(LandRoot, &Path, &Text, &mut Out);
+
 				for Required in ["Land", Name.as_str()] {
 					match Definitions.get(Required) {
 						Some(Url) => {
@@ -233,6 +257,31 @@ pub fn Verify(LandRoot:&Path) -> Result<Outcome, String> {
 			},
 
 			Err(Cause) => Out.Failures.push(format!("{}: {Cause}", Path.display())),
+		}
+
+		let Nested = Element_Root.join(Name).join("Documentation/GitHub");
+
+		if Nested.is_dir() {
+			let mut Nested_Paths:Vec<std::path::PathBuf> = Vec::new();
+
+			Collect_Markdown(&Nested, &mut Nested_Paths)?;
+
+			Nested_Paths.sort();
+
+			for Path in &Nested_Paths {
+				match std::fs::read_to_string(Path) {
+					Ok(Text) => {
+						Out.GitHub_Docs += 1;
+
+						Check_Stale_Claims(Path, &Text, &mut Out);
+
+						Check_Source_Paths(LandRoot, Path, &Text, &mut Out);
+					},
+
+					Err(Cause) => Out.Failures
+						.push(format!("{}: {Cause}", Path.display())),
+				}
+			}
 		}
 	}
 

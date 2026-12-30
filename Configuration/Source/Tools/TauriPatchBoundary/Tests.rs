@@ -19,7 +19,7 @@ fn RepositoryPatchBoundaryPasses() {
 	let Failures = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
 		.collect::<Vec<_>>();
 
@@ -31,7 +31,7 @@ fn RepositoryPatchBoundaryPasses() {
 	let Passed = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Pass)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Pass)
 		.count();
 
 	assert!(Passed >= 40, "expected the ported checks, got {Passed}");

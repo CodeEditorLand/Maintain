@@ -11,7 +11,7 @@
 //!   `Checker::Run(Options)` — no validator logic is duplicated here.
 //! - Typed `Command::Job { Name, Root, Options, Options_Key, Lane, Reply }`
 //!   runs one registered validator. The reply is the existing typed
-//!   `Validate::Report::Report` (`Name` + ordered `Result` rows with `Level`),
+//!   `ValidateModel::Report::Report` (`Name` + ordered `Result` rows with `Level`),
 //!   never text or a `bool`. Unknown names, panics, overload, cancellation and
 //!   timeouts are typed `Err(String)` refusals; a panic is caught in the worker
 //!   and returned as `validator panicked: <message>`.
@@ -122,7 +122,7 @@ use ::Reactor::{
 };
 use tokio::sync::oneshot;
 
-use crate::Validate::Report as Report_Model;
+use ::ValidateModel::Report as Report_Model;
 
 /// The typed validator result returned by one job (the existing report model).
 pub type Report = Report_Model::Report;
@@ -157,7 +157,7 @@ impl Lane {
 
 /// A validation job body: run one named validator with the given options.
 pub type Runner = Arc<
-	dyn Fn(&str, &crate::Validate::Options::Struct) -> Result<Report, String>
+	dyn Fn(&str, &::ValidateModel::Options::Struct) -> Result<Report, String>
 		+ Send
 		+ Sync
 		+ 'static,
@@ -174,7 +174,7 @@ pub fn Registry_Runner() -> Runner { Arc::new(Run_Registry) }
 pub fn Run_Registry(
 	Name:&str,
 
-	Options:&crate::Validate::Options::Struct,
+	Options:&::ValidateModel::Options::Struct,
 ) -> Result<Report, String> {
 	let Checker = crate::Validate::Registry::Find(Name)
 		.ok_or_else(|| format!("unknown validator `{Name}`"))?;
@@ -502,7 +502,7 @@ pub enum Command {
 
 		Root:PathBuf,
 
-		Options:crate::Validate::Options::Struct,
+		Options: ::ValidateModel::Options::Struct,
 
 		Options_Key:String,
 
@@ -563,7 +563,7 @@ fn Slot_Lock(
 ///
 /// `JSON`, `Quiet` and `Only` change only printing or selection, not what a
 /// validator computes; `Root` is a separate part of the flight key.
-pub fn Fingerprint(Options:&crate::Validate::Options::Struct) -> String {
+pub fn Fingerprint(Options:&::ValidateModel::Options::Struct) -> String {
 	format!(
 		"strict={};update-baseline={};dir={:?};max-total={:?};max-file={:?};require={};production={}",
 		Options.Strict,
@@ -821,7 +821,7 @@ impl Owner {
 
 		Root:PathBuf,
 
-		Options:crate::Validate::Options::Struct,
+		Options: ::ValidateModel::Options::Struct,
 
 		Options_Key:String,
 
@@ -1204,7 +1204,7 @@ impl Handle {
 
 		Name:impl Into<String>,
 
-		Options:&crate::Validate::Options::Struct,
+		Options:&::ValidateModel::Options::Struct,
 	) -> Result<Report, String> {
 		self.Validator_In(Lane::Normal, Name, Options).await
 	}
@@ -1223,7 +1223,7 @@ impl Handle {
 
 		Name:impl Into<String>,
 
-		Options:&crate::Validate::Options::Struct,
+		Options:&::ValidateModel::Options::Struct,
 	) -> Result<Report, String> {
 		let Name = Name.into();
 
@@ -1258,7 +1258,7 @@ impl Handle {
 	pub async fn Run(
 		&self,
 
-		Options:&crate::Validate::Options::Struct,
+		Options:&::ValidateModel::Options::Struct,
 	) -> Report {
 		self.Run_In(Lane::Normal, Options).await
 	}
@@ -1269,7 +1269,7 @@ impl Handle {
 
 		Lane:Lane,
 
-		Options:&crate::Validate::Options::Struct,
+		Options:&::ValidateModel::Options::Struct,
 	) -> Report {
 		let Only = Options.Only_Names();
 
@@ -1424,7 +1424,7 @@ pub fn Requested() -> bool {
 /// Falls back to `Validate::Run` when already inside a Tokio runtime (a
 /// blocking runtime cannot be started from inside one) or when the runtime
 /// cannot be built.
-pub fn Run(Bag:&crate::Validate::Options::Struct) -> Report {
+pub fn Run(Bag:&::ValidateModel::Options::Struct) -> Report {
 	if tokio::runtime::Handle::try_current().is_ok() {
 		return crate::Validate::Run(Bag);
 	}
@@ -1447,7 +1447,7 @@ pub fn Run(Bag:&crate::Validate::Options::Struct) -> Report {
 	if !Report
 		.Results
 		.iter()
-		.any(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.any(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 	{
 		crate::Validate::Prune_Ledger(Bag);
 	}
@@ -1568,7 +1568,7 @@ mod Tests {
 	use std::sync::{Condvar, Mutex as Std_Mutex};
 
 	use super::*;
-	use crate::Validate::Options as Validator_Options;
+	use ::ValidateModel::Options as Validator_Options;
 
 	fn Bag() -> Validator_Options::Struct {
 		Validator_Options::Struct {

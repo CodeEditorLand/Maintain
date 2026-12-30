@@ -60,7 +60,7 @@
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Parse,
 	Report,
@@ -377,7 +377,7 @@ fn Check_Profile_Matrix(
 	let Descriptor_Names:Vec<String> = Descriptors.keys().cloned().collect();
 
 	let Diff =
-		crate::Validate::Repository::Diff_Sets(&Plan_Names, &Descriptor_Names);
+		::ValidateModel::Repository::Diff_Sets(&Plan_Names, &Descriptor_Names);
 
 	Report.Check(
 		"profile matrix: Plan.Profiles covers exactly the generated Profile_Descriptors.rs entries",

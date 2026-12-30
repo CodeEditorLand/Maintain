@@ -12,7 +12,7 @@
 //!   `__TAURI_INTERNALS__` / `@tauri-apps/api` fallback.
 //! - Prints the eager payload (core global bundle plus registered plugin global
 //!   API scripts) that is no longer injected per main-frame document.
-//! - `Check(Root) -> Validate::Report::Report` (registered as
+//! - `Check(Root) -> ValidateModel::Report::Report` (registered as
 //!   `tauri-global-api`).
 //!
 //! ## Limits
@@ -108,8 +108,8 @@ const DIAGNOSTIC_ONLY:&str = "Element/Mountain/Configuration/Source/Binary/Build
 /// Check the lazy Tauri global API policy and return the shared report.
 ///
 /// Registered as `tauri-global-api` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
-	use crate::Validate::Report::Report;
+pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
+	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("tauri-global-api");
 
@@ -160,8 +160,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	);
 
 	// ---- 2. Store host template bindings ----
-	let TemplateSource =
-		std::fs::read_to_string(Root.join(STORE_TEMPLATE)).unwrap_or_default();
+	let TemplateSource = Hosted::Scan::File::Text(&Root.join(STORE_TEMPLATE))
+		.map(|Text| Text.to_string())
+		.unwrap_or_default();
 
 	Report.Check(
 		"Store host template names no __TAURI__ global",
@@ -339,7 +340,7 @@ pub fn Run(Root:&Path) -> i32 {
 	let Report = Check(Root);
 
 	for Result in &Report.Results {
-		if Result.Level == crate::Validate::Report::Level::Info {
+		if Result.Level == ::ValidateModel::Report::Level::Info {
 			println!("{}", Result.Check);
 		}
 	}
@@ -350,13 +351,13 @@ pub fn Run(Root:&Path) -> i32 {
 
 	for Result in &Report.Results {
 		match Result.Level {
-			crate::Validate::Report::Level::Pass => {
+			::ValidateModel::Report::Level::Pass => {
 				Passed += 1;
 
 				println!("PASS {}", Result.Check);
 			},
 
-			crate::Validate::Report::Level::Error => {
+			::ValidateModel::Report::Level::Error => {
 				Failed += 1;
 
 				if Result.Detail.is_empty() {

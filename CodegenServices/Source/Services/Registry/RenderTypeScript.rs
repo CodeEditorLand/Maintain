@@ -21,7 +21,7 @@
 //! ## Limits
 //!
 //! - Does not write the modules; `Run::Fn` owns the writes through
-//!   `Generator::CodegenEngine::Engine::Emit::Write`, which stamps the provenance banner.
+//!   `Generator::Codegen::Engine::Emit::Write`, which stamps the provenance banner.
 
 /// Render the compact typed service registry keys and reader as TypeScript.
 pub fn Fn(Rows:&[Row]) -> String {

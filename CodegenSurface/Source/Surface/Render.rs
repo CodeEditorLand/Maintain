@@ -26,7 +26,7 @@
 //!   parallelized at the per-file `Output::Batch::Bytes` level in `Fn`.
 //! - Does not emit `RPC.rs`; `CodegenProtocol::Protocol` renders it.
 //! - Does not probe the pre-render cache or write; `Fn::Fn` owns that through
-//!   `Generator::CodegenEngine::Engine::Emit::Skip`.
+//!   `Generator::Codegen::Engine::Emit::Skip`.
 
 /// Render the generated surface table.
 pub fn Surfaces(Rows:&Rows::Struct) -> String {

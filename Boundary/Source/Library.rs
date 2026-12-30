@@ -39,7 +39,8 @@
 //!   `Plan/Source`, `Query/Source`, `Receipt/Source`, `Reconcile/Source`,
 //!   `Release/Source`, `Repository/Source`, `Resolve/Source`, `Runtime/Source`,
 //!   `Scenario/Source`, `Serve/Source`, `StateAuthority/Source`,
-//!   `Transfer/Source`, `Verify/Source`, `Viewer/Source`, `Watch/Source`),
+//!   `Transfer/Source`, `ValidateModel/Source`, `Verify/Source`,
+//!   `Viewer/Source`, `Watch/Source`),
 //!   `Override`/`Generated` when present, and `Cargo.toml`; skips Maintain's
 //!   own `Boundary` rule files and checks forbidden references, files,
 //!   dependencies and cross-plane `pub use` facades.

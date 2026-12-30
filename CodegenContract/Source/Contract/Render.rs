@@ -382,7 +382,7 @@ pub fn Contract_Names(Types:&[Type_Def]) -> Vec<String> {
 
 /// Typed provenance identity of the generated cross-language contract.
 pub fn Generator() -> Hosted::Provenance::Emit::Generator {
-	crate::Derivation::DTO::Provenance_Generator()
+	::CodegenDTOModel::Model::Provenance_Generator()
 }
 
 fn Render_Ts_Type(Out:&mut String, Type:&Type_Def) {
@@ -1233,9 +1233,9 @@ pub fn Rust(Output:&Output) -> String {
 		&mut Out,
 		&format!(
 			"//!   `{}` (`{}`, `{}`);",
-			crate::Derivation::DTO::Producer,
-			crate::Derivation::DTO::Domain_ID,
-			crate::Derivation::DTO::Domain_Version
+			::CodegenDTOModel::Model::Producer,
+			::CodegenDTOModel::Model::Domain_ID,
+			::CodegenDTOModel::Model::Domain_Version
 		),
 	);
 
@@ -1243,7 +1243,7 @@ pub fn Rust(Output:&Output) -> String {
 		&mut Out,
 		&format!(
 			"//!   `MUST NOT` be edited by hand. Regen: `{}`.",
-			crate::Derivation::DTO::Regen
+			::CodegenDTOModel::Model::Regen
 		),
 	);
 

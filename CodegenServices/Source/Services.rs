@@ -18,7 +18,7 @@
 //! - `Render::Fn(Manifest) -> Type<String>`: emit the exact `Services.d.ts`
 //!   text through the TypeScript machine from the manifest's `Header`, `Doc`,
 //!   `Members`, `BagKeys` and parsed `Declare` without the tsrs gate; `Run::Fn`
-//!   hands the text to `Generator::CodegenEngine::Engine::Emit::Write`, whose shared write stage
+//!   hands the text to `Generator::Codegen::Engine::Emit::Write`, whose shared write stage
 //!   gates each changed `.ts` output once at its real path, stamps provenance,
 //!   inlines and compares before writing.
 //! - `Run::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: load the typed
@@ -26,7 +26,7 @@
 //!   write `Element/Sky/Source/Function/Sky/Bridge/Services.d.ts`, the compact
 //!   `Services.Registry.ts` keys/reader module, the lazy `Services.Table.ts`
 //!   row table and the Common Rust service registry through
-//!   `Generator::CodegenEngine::Engine::Emit::Write` only when their bytes differ and `DryRun`
+//!   `Generator::Codegen::Engine::Emit::Write` only when their bytes differ and `DryRun`
 //!   is false, and return whether any changed.
 //! - `MUST` read the committed declarations through the shared
 //!   `Syntactic::TypeScript::Parse` boundary and `Machine::Read`, never a local

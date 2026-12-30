@@ -4,7 +4,8 @@
 //!
 //! - `Schema index`: declares `PublishAggregateLinksMatchIndex`,
 //!   `PublishCrossMetrics`, `PublishCrossVerifiesAllTrees`,
-//!   `PublishGcPrunesStaleManifests`,
+//!   `PublishAggregateCachePolicy`, `PublishGcPrunesStaleManifests`,
+//!   `PublishGcPrunesInvalidManifests`,
 //!   `PublishHostMapsAggregateAndElements`,
 //!   `PublishHeaderCachePolicy`,
 //!   `PublishManifestVerifiesLayoutHeadersAndHashes`,
@@ -17,6 +18,9 @@
 #[path = "Publish/PublishAggregateLinksMatchIndex.rs"]
 pub mod PublishAggregateLinksMatchIndex;
 
+#[path = "Publish/PublishAggregateCachePolicy.rs"]
+pub mod PublishAggregateCachePolicy;
+
 #[path = "Publish/PublishCrossMetrics.rs"]
 pub mod PublishCrossMetrics;
 
@@ -28,6 +32,9 @@ pub mod PublishHostMapsAggregateAndElements;
 
 #[path = "Publish/PublishGcPrunesStaleManifests.rs"]
 pub mod PublishGcPrunesStaleManifests;
+
+#[path = "Publish/PublishGcPrunesInvalidManifests.rs"]
+pub mod PublishGcPrunesInvalidManifests;
 
 #[path = "Publish/PublishHeaderCachePolicy.rs"]
 pub mod PublishHeaderCachePolicy;

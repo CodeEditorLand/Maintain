@@ -7,7 +7,7 @@
 //!   `Allowed`. One `Pass` row or one `Error` per violation.
 //! - `no-raw-environment-reads`: maps the report of the one raw-read ratchet
 //!   owner `Gate::Check::Surface::Build_Environment_Read_Check::Raw_Read_Scan`
-//!   into `Validate::Report` rows: every new raw environment read beyond the
+//!   into `ValidateModel::Report` rows: every new raw environment read beyond the
 //!   per-area `BASELINE` is an `Error`, an area below its recorded baseline is
 //!   an `environment-raw-stale` `Info` row, and remaining reads in ratcheted
 //!   areas are an `environment-raw-baseline` `Info` row. The scan,
@@ -233,4 +233,4 @@ mod Test {
 	}
 }
 
-use crate::Validate::{Options, Report};
+use ::ValidateModel::{Options, Report};

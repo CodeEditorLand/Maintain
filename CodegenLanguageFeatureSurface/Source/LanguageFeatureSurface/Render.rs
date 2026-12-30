@@ -19,7 +19,7 @@
 //!   and stays on the shared `Emit::Skip::Fn`/`Emit::Write` path.
 //! - Does not emit redb rows or JSON.
 //! - Does not probe the pre-render cache or write; `Fn::Fn` owns that through
-//!   `Generator::CodegenEngine::Engine::Emit::Skip`.
+//!   `Generator::Codegen::Engine::Emit::Skip`.
 
 /// Render the `ProviderType` language-feature surface map.
 pub fn Map(Derived:&Derive::Struct) -> String {

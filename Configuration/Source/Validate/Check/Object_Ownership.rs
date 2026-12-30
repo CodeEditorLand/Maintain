@@ -35,7 +35,7 @@
 
 use bbtree::unsync::BBTreeSet;
 
-use crate::Validate::{Options, Report};
+use ::ValidateModel::{Options, Report};
 
 /// Runs the per-object ownership validation checks.
 pub fn Run(Options:&Options::Struct) -> Report::Report {

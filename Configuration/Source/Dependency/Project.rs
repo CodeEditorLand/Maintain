@@ -201,11 +201,11 @@ pub fn Fn(Root:&Path) -> Struct {
 }
 
 fn Read(Root:&Path, Relative:&str) -> Result<String, String> {
-	crate::Validate::Repository::Read_Text(&Root.join(Relative))
+	::ValidateModel::Repository::Read_Text(&Root.join(Relative))
 }
 
 fn Read_Value(Root:&Path, Relative:&str) -> Result<serde_json::Value, String> {
-	crate::Validate::Repository::Read_JSON(&Root.join(Relative))
+	::ValidateModel::Repository::Read_JSON(&Root.join(Relative))
 }
 
 /// Strip a leading exact-pin `=` from a Cargo version declaration.

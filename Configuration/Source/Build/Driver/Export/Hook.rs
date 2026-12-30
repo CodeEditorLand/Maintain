@@ -1,4 +1,9 @@
 //! # Build.Driver.Export.Hook: the eight export hooks
+//!
+//! The hook-name set is owned by
+//! `Store::Workflow::Procedure::Export_Handlers::Const`;
+//! `Pipeline::Handler_For::Fn` and `Build::Coordinator::Stage_Kind::From_Hook`
+//! accept exactly that set and never keep a second hook-name list.
 
 pub mod Resolve;
 

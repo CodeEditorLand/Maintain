@@ -67,7 +67,7 @@ use std::path::{Path, PathBuf};
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Parse::{Feature_Table, TOML},
 	Report,

@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares the output children `Batch`, `Prune`, `Tier` and
-//!   `Transport`; owns no definition.
+//! - `Schema index`: declares the output children `Batch` and `Prune`; owns no definition.
 //! - The codegen write stage (`Eliminated`) lives in the lower `Generator`
 //!   crate's `Generator::Codegen::Output`; consumers import it through
 //!   `::Generator::Codegen::Output::Eliminated`.
@@ -20,7 +19,3 @@
 pub mod Batch;
 
 pub mod Prune;
-
-pub mod Tier;
-
-pub mod Transport;

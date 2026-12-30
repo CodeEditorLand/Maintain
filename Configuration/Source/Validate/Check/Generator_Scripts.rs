@@ -264,7 +264,7 @@ enum Script_Class {
 	Wrapper(String),
 }
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{Read_Text, Relative_To, Walk, Walk_Options},

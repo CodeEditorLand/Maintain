@@ -48,13 +48,15 @@
 )]
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use LibraryMaintain::Validate::{
-	Check,
-	Incremental,
+use ::ValidateModel::{
 	Options,
 	Parse,
 	Report,
 	Repository,
+};
+use LibraryMaintain::Validate::{
+	Check,
+	Incremental,
 	Select,
 };
 
@@ -8578,6 +8580,254 @@ fn impact_selection_helpers_project_request_plan_and_full_closure() {
 }
 
 #[test]
+fn impact_and_prune_budget_json_jsonl_are_deterministic_and_trace_only_incomparable() {
+	let Root = Root();
+
+	let Changed = vec![String::from(
+		"Dependency/Microsoft/Dependency/Editor/src/vs/workbench/api/common/extHost.protocol.ts",
+	)];
+
+	let Request = Select::Request {
+		Affected:Changed,
+		..Select::Request::default()
+	};
+
+	let Plan = Select::Build(&Root, &Request).expect("plan");
+
+	let Closure = LibraryMaintain::Validate::Impact::Query_Plan(&Root, &Plan)
+		.expect("query plan")
+		.Closure();
+
+	let Selection = LibraryMaintain::Performance::Metrics::Selection::For_Plan(
+		&Root,
+		&Plan,
+	);
+
+	let Prune = LibraryMaintain::Validate::Incremental::Prune_Report {
+		Scanned:5,
+		Kept:3,
+		Pruned:2,
+		Corrupt:1,
+		Failed:0,
+		Reclaimed_Bytes:1024,
+		Invalidated:1,
+		..Default::default()
+	};
+
+	let Report = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample {
+			Selection:Some(Selection.clone()),
+			Verification_Prune:Some(Prune.clone()),
+			..Default::default()
+		},
+	);
+
+	let JSON = LibraryMaintain::Performance::Metrics::Render_JSON(&Report);
+
+	assert_eq!(
+		JSON,
+		LibraryMaintain::Performance::Metrics::Render_JSON(&Report)
+	);
+
+	assert!(JSON.contains("\"Impact\""), "{JSON}");
+
+	assert!(JSON.contains("\"Verification_Prune\""), "{JSON}");
+
+	let JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Report);
+
+	assert_eq!(
+		JSONL,
+		LibraryMaintain::Performance::Metrics::Render_JSONL(&Report)
+	);
+
+	assert!(JSONL.lines().any(|Each| {
+		Each.contains("\"kind\":\"selection\"") && Each.contains("\"Impact\"")
+	}));
+
+	assert!(JSONL
+		.lines()
+		.any(|Each| Each.contains("\"kind\":\"verification-prune\"")));
+
+	for ID in [
+		"selection.impact-producers",
+		"verification.prune-pruned",
+		"verification.invalidated",
+	] {
+		assert!(
+			LibraryMaintain::Performance::Metrics::Budget::Rows()
+				.iter()
+				.any(|Each| Each.ID == ID),
+			"{ID}"
+		);
+	}
+
+	for (ID, Expected) in [
+		("selection.impact-producers", Closure.Producers.len() as u64),
+		("verification.prune-pruned", 2),
+		("verification.prune-corrupt", 1),
+		("verification.prune-reclaimed-bytes", 1024),
+		("verification.invalidated", 1),
+	] {
+		assert_eq!(
+			LibraryMaintain::Performance::Metrics::Budget::Value(&Report, ID),
+			Some(Expected),
+			"{ID}"
+		);
+	}
+
+	let Measured = LibraryMaintain::Performance::Metrics::Budget::Measure(&Report);
+
+	assert!(Measured.get("selection.impact-producers").is_some());
+
+	assert!(Measured.get("verification.prune-pruned").is_some());
+
+	assert!(Measured.get("verification.invalidated").is_some());
+
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Check(
+		&Report,
+		&Report
+	)
+	.is_ok());
+
+	let First = LibraryMaintain::Performance::Metrics::Budget::Evaluate(
+		&Report,
+		&Report,
+	);
+
+	let Second = LibraryMaintain::Performance::Metrics::Budget::Evaluate(
+		&Report,
+		&Report,
+	);
+
+	assert_eq!(First.len(), Second.len());
+
+	for (Each, Again) in First.iter().zip(Second.iter()) {
+		assert_eq!(Each.ID, Again.ID);
+
+		assert_eq!(Each.Baseline, Again.Baseline);
+
+		assert_eq!(Each.Measured, Again.Measured);
+	}
+
+	for ID in [
+		"selection.impact-producers",
+		"verification.prune-pruned",
+		"verification.invalidated",
+	] {
+		let Row = First
+			.iter()
+			.find(|Each| Each.ID == ID)
+			.unwrap_or_else(|| panic!("budget row {ID} missing"));
+
+		assert!(Row.Baseline.is_some(), "{ID}");
+
+		assert!(Row.Measured.is_some(), "{ID}");
+
+		assert!(Row.Evaluation.is_some(), "{ID}");
+	}
+
+	let Trace = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample::default(),
+	);
+
+	for ID in [
+		"selection.impact-producers",
+		"verification.prune-pruned",
+		"verification.invalidated",
+	] {
+		assert_eq!(
+			LibraryMaintain::Performance::Metrics::Budget::Value(&Trace, ID),
+			None,
+			"{ID}"
+		);
+	}
+
+	let Trace_Measured = LibraryMaintain::Performance::Metrics::Budget::Measure(&Trace);
+
+	assert!(Trace_Measured.get("selection.impact-producers").is_none());
+
+	assert!(Trace_Measured.get("verification.prune-pruned").is_none());
+
+	assert!(Trace_Measured.get("verification.invalidated").is_none());
+
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Check(
+		&Trace,
+		&Trace
+	)
+	.is_ok());
+
+	let Trace_Results = LibraryMaintain::Performance::Metrics::Budget::Evaluate(
+		&Trace,
+		&Trace,
+	);
+
+	for ID in [
+		"selection.impact-producers",
+		"verification.prune-pruned",
+		"verification.invalidated",
+	] {
+		let Row = Trace_Results
+			.iter()
+			.find(|Each| Each.ID == ID)
+			.unwrap_or_else(|| panic!("budget row {ID} missing"));
+
+		assert_eq!(Row.Baseline, None, "{ID}");
+
+		assert_eq!(Row.Measured, None, "{ID}");
+
+		assert!(Row.Evaluation.is_none(), "{ID}");
+	}
+
+	let Trace_JSON = LibraryMaintain::Performance::Metrics::Render_JSON(&Trace);
+
+	assert!(!Trace_JSON.contains("\"Impact\""), "{Trace_JSON}");
+
+	let Trace_Value:serde_json::Value =
+		serde_json::from_str(&Trace_JSON).expect("trace json");
+
+	assert!(Trace_Value["Selection"].is_null(), "{Trace_JSON}");
+
+	assert!(Trace_Value["Verification_Prune"].is_null(), "{Trace_JSON}");
+
+	let Trace_JSONL = LibraryMaintain::Performance::Metrics::Render_JSONL(&Trace);
+
+	assert!(!Trace_JSONL.contains("\"kind\":\"selection\""));
+
+	assert!(!Trace_JSONL.contains("\"kind\":\"verification-prune\""));
+
+	let Without = LibraryMaintain::Performance::Metrics::Build(
+		&LibraryMaintain::Performance::Metrics::Sample {
+			Selection:Some(
+				LibraryMaintain::Performance::Metrics::Selection::From_Plan(&Plan),
+			),
+			..Default::default()
+		},
+	);
+
+	assert!(LibraryMaintain::Performance::Metrics::Budget::Value(
+		&Without,
+		"selection.selected-total"
+	)
+	.is_some());
+
+	assert_eq!(
+		LibraryMaintain::Performance::Metrics::Budget::Value(
+			&Without,
+			"selection.impact-producers"
+		),
+		None
+	);
+
+	assert_eq!(
+		LibraryMaintain::Performance::Metrics::Budget::Value(
+			&Without,
+			"verification.prune-pruned"
+		),
+		None
+	);
+}
+
+#[test]
 fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 	use Check::Duplicate_Guard::Run;
 
@@ -8601,6 +8851,11 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 	Write_Fixture(
 		&Fixture,
 		"Element/Water/Core/Test/Dirty.rs",
+		"struct Environment_Guard {\n\tName:&'static str,\n}\n\nfn Dirty() -> PathBuf { std::env::temp_dir().join(\"dirty\") }\n",
+	);
+	Write_Fixture(
+		&Fixture,
+		"Element/Maintain/ValidateModel/Test/Dirty.rs",
 		"struct Environment_Guard {\n\tName:&'static str,\n}\n\nfn Dirty() -> PathBuf { std::env::temp_dir().join(\"dirty\") }\n",
 	);
 
@@ -8675,6 +8930,21 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 		}),
 		"{Errors:?}"
 	);
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-duplicate-test-guards")
+				&& Each.contains("Element/Maintain/ValidateModel/Test/Dirty.rs")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-ad-hoc-test-scratch-roots")
+				&& Each.contains("Element/Maintain/ValidateModel/Test/Dirty.rs")
+		}),
+		"{Errors:?}"
+	);
 
 	let Clean = Scratch("duplicate-guard-clean");
 
@@ -8696,6 +8966,11 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 	Write_Fixture(
 		&Clean,
 		"Element/Water/Core/Test/Clean.rs",
+		"use TestSupport::Scratch;\n\nfn Fixture(Root:&Path) {\n\tlet _ = Scratch::Dir::Fn(\"clean\", \"tree\");\n}\n",
+	);
+	Write_Fixture(
+		&Clean,
+		"Element/Maintain/ValidateModel/Test/Clean.rs",
 		"use TestSupport::Scratch;\n\nfn Fixture(Root:&Path) {\n\tlet _ = Scratch::Dir::Fn(\"clean\", \"tree\");\n}\n",
 	);
 
@@ -8742,6 +9017,36 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 		"Substrate/Store/Source/Tests.rs",
 		"fn Unit(Path:&Path) {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tlet _ = Hosted::Digest::Bytes::Fn(&Bytes);\n}\n",
 	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Cargo.toml",
+		"[workspace]\nmembers = []\nexclude = [\"Element/Water\"]\n",
+	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Element/Maintain/CodegenContract/Source/Sample.rs",
+		"fn Digest_It(Path:&Path) -> String {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tHosted::Digest::Bytes::Fn(&Bytes)\n}\n",
+	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Substrate/Spatial/Source/Sample.rs",
+		"fn Compare_It(Path:&Path, Text:&str) -> bool {\n\tlet Ok(Existing) = std::fs::read_to_string(Path) else {\n\t\treturn false;\n\t};\n\n\tExisting == Text\n}\n",
+	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Element/Mountain/Composition/Configuration/Source/Sample.rs",
+		"fn Copy_It(From:&Path, To:&Path) {\n\tlet Bytes = std::fs::read(From).expect(\"read\");\n\n\tlet _ = Hosted::File::WriteChangedBytes::Fn(To, &Bytes);\n}\n",
+	);
+	
+	Write_Fixture(
+		&Dirty,
+		"Element/Water/Source/Sample.rs",
+		"fn Excluded(Path:&Path) -> String {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tHosted::Digest::Bytes::Fn(&Bytes)\n}\n",
+	);
 
 	let Outcome = Run(&Options::Struct {
 		Root:Some(Dirty.clone()),
@@ -8782,6 +9087,22 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 		!Errors.iter().any(|Each| Each.contains("Tests.rs")),
 		"unit-test files are outside the guard: {Errors:?}"
 	);
+	
+	for Expected in [
+		"Element/Maintain/CodegenContract/Source/Sample.rs",
+		"Substrate/Spatial/Source/Sample.rs",
+		"Element/Mountain/Composition/Configuration/Source/Sample.rs",
+	] {
+		assert!(
+			Errors.iter().any(|Each| Each.contains(Expected)),
+			"newly governed Source root {Expected} is scanned: {Errors:?}"
+		);
+	}
+	
+	assert!(
+		!Errors.iter().any(|Each| Each.contains("Element/Water/Source/Sample.rs")),
+		"workspace-excluded crates are outside the guard: {Errors:?}"
+	);
 
 	let Clean = Scratch("whole-file-read-clean");
 
@@ -8795,6 +9116,30 @@ fn whole_file_read_guard_flags_hash_compare_reads_and_accepts_streaming_owners()
 		&Clean,
 		"Substrate/Hosted/Source/Cache/Object.rs",
 		"fn Read_It(At:&Path) -> Option<String> {\n\tlet Bytes = std::fs::read(At).ok()?;\n\n\tSome(Hosted::Digest::Bytes::Fn(&Bytes))\n}\n",
+	);
+	
+	Write_Fixture(
+		&Clean,
+		"Element/Maintain/CodegenContract/Source/Clean.rs",
+		"fn Stream_It(Path:&Path) -> String {\n\tlet (SHA256, _) = Hosted::Digest::Stream::Read(Path).expect(\"read\");\n\n\tSHA256\n}\n",
+	);
+	
+	Write_Fixture(
+		&Clean,
+		"Substrate/Spatial/Source/Clean.rs",
+		"fn Compare_It(Path:&Path, Text:&str) -> bool {\n\tHosted::File::Same::Fn(Path, Text.as_bytes())\n}\n",
+	);
+	
+	Write_Fixture(
+		&Clean,
+		"Element/Mountain/Composition/Configuration/Source/Clean.rs",
+		"fn Copy_It(From:&Path, To:&Path) {\n\tlet _ = Hosted::File::CopyChanged::Fn(From, To);\n}\n",
+	);
+	
+	Write_Fixture(
+		&Clean,
+		"Element/Maintain/Format/Source/Rule/Markdown.rs",
+		"fn Allowlisted(Path:&Path, Expected:&[u8]) -> bool {\n\tlet Bytes = std::fs::read(Path).expect(\"read\");\n\n\tBytes == Expected\n}\n",
 	);
 
 	let Clean_Outcome = Run(&Options::Struct {
@@ -8904,4 +9249,110 @@ fn provenance_generated_marker_scan_flags_stale_paths_and_markers_with_regen_gui
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 }
+#[test]
+fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
+	const Retired:&[&str] = &[
+		"Element/Maintain/Codegen/Source/",
+		"Element/Maintain/CodegenGenerator/",
+		"Element/Maintain/Generator/Source/Registry",
+		"Element/Maintain/CodegenProduct/Source/ProductIdentity.ts",
+		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/",
+	];
+
+	let Is_Retired = |Path:&str| {
+		Retired.iter().any(|Prefix| Path.starts_with(Prefix))
+	};
+
+	assert!(Is_Retired("Element/Maintain/CodegenGenerator/Source/Foo.rs"));
+
+	assert!(!Is_Retired("Element/Maintain/CodegenIdentity/Source/ProductIdentity.ts"));
+
+	let Root = Root();
+
+	let mut Declared:Vec<(String, String)> = Vec::new();
+
+	for Row in ::GeneratorRegistry::Generators() {
+		Declared.push((format!("generator {}", Row.ID), Row.Source.to_string()));
+
+		for Path in Row.Inputs.iter().chain(Row.Outputs.iter()) {
+			Declared.push((format!("generator {}", Row.ID), (*Path).to_string()));
+		}
+	}
+
+	for Row in ::GeneratorRegistry::Derivations() {
+		Declared.push((format!("derivation {}", Row.ID), Row.Ledger.Source.to_string()));
+
+		for Path in Row.Ledger.Inputs.iter().chain(Row.Ledger.Outputs.iter()) {
+			Declared.push((format!("derivation {}", Row.ID), (*Path).to_string()));
+		}
+	}
+
+	for Row in ::GeneratorRegistry::Other_Artifacts() {
+		Declared.push((format!("artifact {}", Row.Ledger.ID), Row.Ledger.Source.to_string()));
+
+		for Path in Row.Ledger.Inputs.iter().chain(Row.Ledger.Outputs.iter()) {
+			Declared.push((format!("artifact {}", Row.Ledger.ID), (*Path).to_string()));
+		}
+	}
+
+	for Row in LibraryMaintain::Registry::Validators() {
+		for Input in Row.Inputs {
+			if Input.Kind == ::GeneratorRegistry::Input_Kind::File {
+				Declared.push((format!("validator {}", Row.Name), Input.Value.to_string()));
+			}
+		}
+	}
+
+	for Row in LibraryMaintain::Registry::Derivation_Gates() {
+		for Input in Row.Inputs {
+			if Input.Kind == ::GeneratorRegistry::Input_Kind::File {
+				Declared.push((format!("gate {}", Row.Name), Input.Value.to_string()));
+			}
+		}
+	}
+
+	for Row in LibraryMaintain::VerificationMatrix::Registry::Gate_Inputs() {
+		for Input in Row.Inputs {
+			if Input.Kind == ::GeneratorRegistry::Input_Kind::File {
+				Declared.push((format!("matrix gate {}", Row.Name), Input.Value.to_string()));
+			}
+		}
+	}
+
+	let mut Missing:Vec<String> = Vec::new();
+
+	let mut Retired_Hits:Vec<String> = Vec::new();
+
+	for (Owner, Path) in &Declared {
+		if Is_Retired(Path) {
+			Retired_Hits.push(format!("{Owner}: {Path}"));
+		}
+
+		if Path.is_empty()
+			|| Path.contains('*')
+			|| Path.contains('#')
+			|| Path.contains('<')
+			|| Path.contains(' ')
+			|| Path.starts_with("Target/")
+			|| Path.contains("/Target/")
+		{
+			continue;
+		}
+
+		if !Root.join(Path.as_str()).exists() {
+			Missing.push(format!("{Owner}: {Path}"));
+		}
+	}
+
+	assert!(
+		Retired_Hits.is_empty(),
+		"retired split paths remain in registry metadata: {Retired_Hits:?}"
+	);
+
+	assert!(
+		Missing.is_empty(),
+		"registry metadata paths do not exist: {Missing:?}"
+	);
+}
+
 use std::fmt::Write as _;

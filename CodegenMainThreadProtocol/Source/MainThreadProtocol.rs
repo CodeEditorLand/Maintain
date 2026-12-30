@@ -12,7 +12,7 @@
 //!   on the already-computed `Source_Digest` (protocol facts plus policy
 //!   source), the renderer identity/version and the producer, and write
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` through
-//!   `Generator::CodegenEngine::Engine::Emit::Write` only when bytes differ and `DryRun` is
+//!   `Generator::Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
 //!   false; the shared write stage gates the changed `.ts` output once at its
 //!   real path. A pre-render hit whose existing output still matches its
 //!   recorded SHA-256 skips `Render` and the write and reports unchanged; a

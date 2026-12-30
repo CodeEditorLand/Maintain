@@ -81,12 +81,20 @@
 //!   shared object sweep; valid stage markers of other output classes (for
 //!   example `gate:<Name>#Outcome` sections) stay with their owner.
 //!   `Prune_Report` reports scanned/kept/pruned/corrupt/failed entries and
-//!   reclaimed bytes, and one `Maintain.Verify.CachePrune` stage record is
-//!   emitted. It never records a pass outcome and never fails a caller.
-//!   `Prune_With_Dead(.., Extra)` is the
-//!   same pass with an owner-supplied dead-row predicate (used by `Test::Cache`
-//!   for removed test-suite paths) so every consumer shares one collection
-//!   policy, count and reclaimed-byte computation.
+//!   reclaimed bytes, consumed cross-owner `Invalidated` counts and
+//!   per-namespace `Namespaces` rows (`Prune_Namespace_Row`: namespace, stage,
+//!   scanned, kept, pruned, corrupt, failed; per-namespace failed is currently
+//!   zero), and one `Maintain.Verify.CachePrune` stage record is emitted. It
+//!   never records a pass outcome and never fails a caller.
+//!   `Prune_With_Dead(.., Extra)` is the same pass with an owner-supplied
+//!   dead-row predicate (used by `Test::Cache` for removed test-suite paths) so
+//!   every consumer shares one collection policy, count and reclaimed-byte
+//!   computation. `Prune_Except(.., Excluded)` / `Prune_With_Dead_Except(..)`
+//!   exclude the listed namespaces (`Gate_Owned_Namespaces` for Gate-owned
+//!   slots) so a caller's generic pass never duplicates `Gate::Incremental`'s
+//!   targeted prune. `Last_Prune()` / `Last_Invalidated()` expose the
+//!   process-local last completed prune snapshot and pending invalidation
+//!   count; `Reset_Prune_State()` clears them for test isolation.
 //! - `Invalidate(Root, Stage, Name) -> usize` /
 //!   `Invalidate_Stage(Root, Stage) -> usize` /
 //!   `Invalidate_Generator(Root, Stage, Name, Generator) -> usize`: cross-owner
@@ -416,7 +424,7 @@ impl Session {
 		&self,
 
 		Probe:&Hosted::Stage::Cache::Probe,
-	) -> Option<crate::Validate::Report::Report> {
+	) -> Option<::ValidateModel::Report::Report> {
 		Read_Report(&self.Root, Probe)
 	}
 
@@ -430,7 +438,7 @@ impl Session {
 
 		Name:&str,
 
-		Report:&crate::Validate::Report::Report,
+		Report:&::ValidateModel::Report::Report,
 	) -> bool {
 		Record_Report(&self.Root, Identity, Stage, Name, Report)
 	}
@@ -874,7 +882,7 @@ pub fn Report_At(Stage:&str, Name:&str) -> String {
 }
 
 /// Encode one validator report canonically for content-addressed replay.
-pub fn Encode_Report(Report:&crate::Validate::Report::Report) -> Vec<u8> {
+pub fn Encode_Report(Report:&::ValidateModel::Report::Report) -> Vec<u8> {
 	let Rows:Vec<serde_json::Value> = Report
 		.Results
 		.iter()
@@ -895,8 +903,8 @@ pub fn Encode_Report(Report:&crate::Validate::Report::Report) -> Vec<u8> {
 }
 
 /// Decode one cached validator report; `None` when the payload is malformed.
-pub fn Decode_Report(Bytes:&[u8]) -> Option<crate::Validate::Report::Report> {
-	use crate::Validate::Report::{
+pub fn Decode_Report(Bytes:&[u8]) -> Option<::ValidateModel::Report::Report> {
+	use ::ValidateModel::Report::{
 		Level,
 		Report as Report_Model,
 		Result as Result_Row,
@@ -994,7 +1002,7 @@ pub fn Record_Report(
 
 	Name:&str,
 
-	Report:&crate::Validate::Report::Report,
+	Report:&::ValidateModel::Report::Report,
 ) -> bool {
 	if Bypass_Active() {
 		return false;
@@ -1037,7 +1045,7 @@ pub fn Read_Report(
 	Root:&std::path::Path,
 
 	Probe:&Hosted::Stage::Cache::Probe,
-) -> Option<crate::Validate::Report::Report> {
+) -> Option<::ValidateModel::Report::Report> {
 	let Marker = Probe.Marker()?;
 
 	if Marker.Outputs.len() != 1 {
@@ -1055,7 +1063,7 @@ pub fn Read_Report(
 /// The run-affecting options of one validation run, as canonical
 /// `(name, value)` configuration pairs.
 pub fn Validator_Configuration(
-	Options:&crate::Validate::Options::Struct,
+	Options:&::ValidateModel::Options::Struct,
 ) -> Vec<(&'static str, String)> {
 	vec![
 		("strict", Options.Strict.to_string()),
@@ -1078,8 +1086,8 @@ pub fn Run_Validator(
 
 	Checker:&crate::Validate::Registry::Checker,
 
-	Options:&crate::Validate::Options::Struct,
-) -> crate::Validate::Report::Report {
+	Options:&::ValidateModel::Options::Struct,
+) -> ::ValidateModel::Report::Report {
 	if Options.Update_Baseline || Options.No_Cache || Bypass_Active() || !Hosted::Cache::Enabled::Fn() {
 		let _Bypass = match Options.No_Cache && !Bypass_Active() {
 			true => Some(Bypass_Scope::Enter()),
@@ -1654,6 +1662,12 @@ pub const Verification_Namespaces:&[&str] = &[
 /// Default bounded verification-ledger entry cap used by prune callers.
 pub const Maximum_Entries:usize = 4096;
 
+/// Verification namespaces owned by `Gate::Incremental`'s targeted prune
+/// (`maintain-gate` slots plus TypeScript validity); generic callers exclude
+/// these so one Gate/Watch/Pipeline cycle never prunes them twice.
+pub const Gate_Owned_Namespaces:&[&str] =
+	&["maintain-gate", "maintain-typescript-validity"];
+
 /// Cross-owner paths whose changes invalidate every verification outcome.
 pub const Cross_Owner_Prefixes:&[&str] = &[
 	"Element/Maintain/Configuration/Source/Registry.rs",
@@ -1712,9 +1726,8 @@ pub struct Prune_Namespace_Row {
 	/// Corrupt/invalid rows or missing report objects evicted in this namespace.
 	pub Corrupt:u64,
 
-	/// Evictions refused by leases/locks or filesystem failures. Per-namespace
-	/// rows currently leave this zero; the aggregate `Prune_Report.Failed`
-	/// remains the authoritative failure count.
+	/// Intended evictions in this namespace still present after collection
+	/// (refused by leases/locks or filesystem failures).
 	pub Failed:u64,
 }
 
@@ -1923,6 +1936,21 @@ pub fn Prune(
 	Prune_With_Dead(Root, Stage, Keep, Max_Entries, None)
 }
 
+/// `Prune` over every verification namespace except `Excluded` (for example
+/// `Gate_Owned_Namespaces` when `Gate::Incremental` already pruned its own
+/// slots); excluded entries are not scanned, counted or evicted.
+pub fn Prune_Except(
+	Root:&std::path::Path,
+
+	Excluded:&[&str],
+
+	Keep:Option<&[String]>,
+
+	Max_Entries:usize,
+) -> Prune_Report {
+	Prune_With_Dead_Except(Root, "", Keep, Max_Entries, None, Excluded)
+}
+
 /// `Prune` with an owner-supplied dead-row predicate applied to verification
 /// rows after corruption and report-object checks; matched rows are counted as
 /// `Pruned` in the same collection pass. `Test::Cache` uses it for removed
@@ -1937,6 +1965,23 @@ pub fn Prune_With_Dead(
 	Max_Entries:usize,
 
 	Extra:Option<&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool>,
+) -> Prune_Report {
+	Prune_With_Dead_Except(Root, Stage, Keep, Max_Entries, Extra, &[])
+}
+
+/// `Prune_With_Dead` over every verification namespace except `Excluded`.
+pub fn Prune_With_Dead_Except(
+	Root:&std::path::Path,
+
+	Stage:&str,
+
+	Keep:Option<&[String]>,
+
+	Max_Entries:usize,
+
+	Extra:Option<&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool>,
+
+	Excluded:&[&str],
 ) -> Prune_Report {
 	let (Report, Measured) = Hosted::Stage::Measure(|| {
 		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
@@ -1970,7 +2015,7 @@ pub fn Prune_With_Dead(
 				Entry.Namespace == Namespace_For_Stage(Stage)
 			};
 
-			if !In_Target {
+			if !In_Target || Excluded.iter().any(|Each| *Each == Entry.Namespace) {
 				continue;
 			}
 
@@ -2120,7 +2165,25 @@ pub fn Prune_With_Dead(
 		let Collected =
 			Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead);
 
-		let Failed = (Pruned + Corrupt).saturating_sub(Collected.Dead);
+		let Remaining:BBTreeSet<(String, String, String, String)> = Manager
+			.Entries()
+			.into_iter()
+			.map(|Entry| {
+				(Entry.Namespace, Entry.Name, Entry.Producer, Entry.Source)
+			})
+			.collect();
+
+		let mut Failed_By:BBTreeMap<String, u64> = BBTreeMap::new();
+
+		let mut Failed = 0u64;
+
+		for Victim in &Victims {
+			if Remaining.contains(Victim) {
+				Failed += 1;
+
+				*Failed_By.entry(Victim.0.clone()).or_insert(0) += 1;
+			}
+		}
 
 		let Kept = Scanned.saturating_sub(Pruned + Corrupt);
 
@@ -2150,7 +2213,7 @@ pub fn Prune_With_Dead(
 
 				Corrupt:Corrupt_Count,
 
-				Failed:0,
+				Failed:Failed_By.get(Namespace).copied().unwrap_or(0),
 			});
 		}
 

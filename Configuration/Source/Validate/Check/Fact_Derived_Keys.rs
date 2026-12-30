@@ -33,7 +33,7 @@
 //! - Consumer checks read the consumer source with `syn` and count the string
 //!   literals of the first `const Const: &[&str] = &[ … ];` array.
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Parse,
 	Report,

@@ -11,8 +11,9 @@
 //!   `Snapshot`, `Clear`); `Shared()` is the one process-local instance the
 //!   package stage publishes into, and `Record_Copy`/`Record_Stage` are the
 //!   best-effort convenience wrappers.
-//! - `Fold_Stage_Row`: folds one `Maintain.Package*` `Hosted::Stage::Record`
-//!   row into the same `Row` for trace-only reports where the process-local
+//! - `Fold_Stage_Row`: folds one `Maintain.Package` or
+//!   `Maintain.Package.Copy` `Hosted::Stage::Record` row into the same `Row`
+//!   for trace-only reports where the process-local
 //!   collector is absent; `Performance::Metrics::Build` uses the collector row
 //!   when present and never double-counts stage rows.
 //! - `Snapshot` returns `None` when no package event was recorded, so absent

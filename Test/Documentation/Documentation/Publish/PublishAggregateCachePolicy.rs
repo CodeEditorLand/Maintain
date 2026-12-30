@@ -1,0 +1,156 @@
+//! # Test::Documentation::Documentation::Publish::PublishAggregateCachePolicy: PublishAggregateCachePolicy
+
+#[test]
+fn Fn() {
+	let _Serial = crate::Support::Land::Serial();
+
+	let At = crate::Support::Land::Fn("documentation-publish-aggregate-policy");
+
+	let _Environment = crate::Support::Land::Isolate(&At);
+
+	Hosted::Stage::Reset();
+
+	let Alpha = crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
+
+	let Beta = crate::Support::Land::Element(&At, "Beta", "pub fn beta() {}\n");
+
+	let Active = Runtime::Command::Version::Fn("rustdoc", &["--version"]);
+
+	let Active = Active.trim_start_matches("rustdoc ").trim().to_string();
+
+	for Target in [&Alpha, &Beta] {
+		Header::Fn(&At, &Target.Directory).expect("policy");
+
+		fs::write(
+			Target.Directory.join(Tree::Path).join("doc").join("index.html"),
+			format!("<p>{}</p>", Active),
+		)
+		.expect("index");
+
+		let Manifest = Publish::Manifest::Fn(&At, Target).expect("manifest");
+
+		assert!(Publish::Cache::Record(&At, &Manifest));
+	}
+
+	let Aggregate = Scope::Struct {
+		Name:Render::Aggregate::Const.to_string(),
+
+		Directory:At.clone(),
+	};
+
+	Render::Aggregate::Build(&At, &Aggregate, &Active).expect("aggregate");
+
+	let Manifest = Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
+
+	assert_eq!(
+		Manifest.Cache_Policy.HTML,
+		Publish::Cache_Policy::HTML_Cache_Control
+	);
+
+	assert!(Publish::Cache::Record(&At, &Manifest));
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 3);
+
+	let Headers_Path = At.join(Tree::Path).join("doc").join("_headers");
+
+	fs::write(&Headers_Path, "/*\n  stale\n").expect("stale aggregate headers");
+
+	assert!(Publish::Verify::Fn(&At, &Aggregate, None).is_err());
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross stale aggregate headers");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross
+		.Failures
+		.iter()
+		.any(|Each| Each.Tree == Render::Aggregate::Const));
+
+	let Restored = Active.clone();
+
+	let Repaired = Publish::Repair::Fn(
+		&At,
+		&Aggregate,
+		move |Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			Header::Fn(Root, &Target.Directory).expect("restore aggregate headers");
+
+			Render::Aggregate::Build(Root, Target, &Restored)
+		},
+	)
+	.expect("repair aggregate headers");
+
+	assert!(Repaired.Repaired);
+
+	assert!(Repaired.Recorded);
+
+	assert!(Repaired.Success);
+
+	let Expected = Publish::Cache::Expected(&At, Render::Aggregate::Const)
+		.expect("aggregate expected");
+
+	Publish::Verify::Fn(&At, &Aggregate, Some(&Expected))
+		.expect("aggregate verified after header repair");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross after header repair");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 3);
+
+	let Index = At.join(Tree::Path).join("doc").join("index.html");
+
+	let Page = fs::read_to_string(&Index).expect("aggregate index");
+
+	let Tampered = Page.replace(&Publish::Host::Fn("Beta"), "https://example.invalid/");
+
+	assert_ne!(Tampered, Page);
+
+	fs::write(&Index, Tampered).expect("tamper aggregate index");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross tampered aggregate index");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross
+		.Failures
+		.iter()
+		.any(|Each| Each.Tree == Render::Aggregate::Const));
+
+	let Restored = Active.clone();
+
+	let Repaired = Publish::Repair::Fn(
+		&At,
+		&Aggregate,
+		move |Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			Render::Aggregate::Build(Root, Target, &Restored)
+		},
+	)
+	.expect("repair aggregate index");
+
+	assert!(Repaired.Repaired);
+
+	assert!(Repaired.Recorded);
+
+	assert!(Repaired.Success);
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross after index repair");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 3);
+
+	let _ = fs::remove_dir_all(&At);
+}
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use ::Generator::Runtime::Error::Result::Type;
+
+use LibraryMaintain::Documentation::{Header, Publish, Render, Scope, Tree};

@@ -5,7 +5,7 @@
 //! - `Fn(Manifest:&Manifest) -> Type<String>`: emit the exact `Services.d.ts`
 //!   text through the TypeScript machine from the manifest's `Header`, `Doc`,
 //!   `Members`, `BagKeys` and parsed `Declare` without the tsrs gate; `Run::Fn`
-//!   hands the text to `Generator::CodegenEngine::Engine::Emit::Write`, whose shared write stage
+//!   hands the text to `Generator::Codegen::Engine::Emit::Write`, whose shared write stage
 //!   gates the changed `.ts` once at its real path, stamps provenance, inlines
 //!   and compares before writing.
 //! - `MUST` build every declaration as typed model rows: `Section::Declaration`

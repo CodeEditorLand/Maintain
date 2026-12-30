@@ -809,7 +809,7 @@ fn Derived_Rows_Publish_Typed_CrossLanguage_Rows() {
 		Row.Provenance
 			== format!(
 				"Maintain Codegen DTO@{}",
-				crate::Derivation::DTO::Domain_Version
+				::CodegenDTOModel::Model::Domain_Version
 			)
 			&& Row.Source_Digest == Output.Source_Digest
 			&& Row.Values.iter().any(|Column| Column.Name == "Fields")

@@ -2104,6 +2104,8 @@ fn Command_Row(ID:&str, Line:u32) -> Store::Contract::Command::Type {
 
 #[test]
 fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
+	let _Serial = TestSupport::Serial::Fn();
+
 	let Root = Scratch("shard-merkle");
 
 	let _Shared = Environment::Set::Fn(
@@ -2504,14 +2506,16 @@ fn Certificate_Outcomes(
 
 #[test]
 fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
+	let _Serial = TestSupport::Serial::Fn();
+
 	let Root = Scratch("certificate-shard-cache");
 
-	let _Shared = Environment_Guard::Set(
+	let _Shared = Environment::Set::Fn(
 		"LAND_SHARED_CACHE",
 		Some(&Root.join("Target/build-reactor").to_string_lossy()),
 	);
 
-	let _Reactor = Environment_Guard::Set("LAND_REACTOR_BUILD", Some("1"));
+	let _Reactor = Environment::Set::Fn("LAND_REACTOR_BUILD", Some("1"));
 
 	LibraryMaintain::Performance::Metrics::Certificate::Clear();
 
@@ -2820,7 +2824,16 @@ fn CertificateOutcomeCacheFoldsPerShardMerkleRoots() {
 
 #[test]
 fn ShardProvenanceGateCheckAndVerificationMetricsAreObservable() {
+	let _Serial = TestSupport::Serial::Fn();
+
 	let Root = Scratch("shard-provenance-gate-metrics");
+
+	let _Shared = Environment::Set::Fn(
+		"LAND_SHARED_CACHE",
+		Some(&Root.join("Target/build-reactor").to_string_lossy()),
+	);
+
+	let _Reactor = Environment::Set::Fn("LAND_REACTOR_BUILD", Some("1"));
 
 	let Store_Path = Seed_Shard_Store(&Root);
 

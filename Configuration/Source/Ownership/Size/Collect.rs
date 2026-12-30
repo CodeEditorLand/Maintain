@@ -402,7 +402,7 @@ fn Collect_Databases(
 }
 
 fn Contains_Redb(Directory:&Path) -> bool {
-	let Options = crate::Validate::Repository::Walk_Options {
+	let Options = ::ValidateModel::Repository::Walk_Options {
 		Extensions:Some(&[".redb"]),
 
 		Ignore_Directories:&["node_modules", ".git"],
@@ -412,7 +412,7 @@ fn Contains_Redb(Directory:&Path) -> bool {
 		Max_Bytes:None,
 	};
 
-	!crate::Validate::Repository::Walk(Directory, &Options).is_empty()
+	!::ValidateModel::Repository::Walk(Directory, &Options).is_empty()
 }
 
 fn File_Bytes(Root:&Path, Relative:&str) -> Option<u64> {

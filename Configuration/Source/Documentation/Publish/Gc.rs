@@ -5,10 +5,9 @@
 //! - `Outcome`: `Pruned_Manifests` and `Pruned_Trees` removed in this pass.
 //! - `Fn(LandRoot, Covered) -> Outcome`: walks the publish namespace in the
 //!   shared `Hosted::Stage::Cache::Manager_Of(LandRoot)`; evicts entries whose
-//!   tree is no longer in `Covered`, whose payload is corrupt/foreign/for
-//!   another tree, whose payload `Cache_Key` disagrees with its entry source, or
-//!   whose manifest is superseded by a newer valid recorded manifest for the
-//!   same covered tree (keeping the newest valid manifest per tree); then runs
+//!   tree is no longer in `Covered` or whose payload is corrupt/foreign/for
+//!   another tree or whose payload `Cache_Key` disagrees with its entry source
+//!   (including legacy manifests missing the current manifest shape), then runs
 //!   the shared bounded `Hosted::Stage::Cache::Collect` to collect
 //!   expired/over-cap entries and unreferenced content objects.
 //!
@@ -33,49 +32,24 @@ pub fn Fn(LandRoot:&Path, Covered:&[String]) -> Outcome {
 
 	let mut Removed = Outcome::default();
 
-	let Entries = Manager.Entries();
-
-	let mut Newest:BBTreeMap<String, (u64, String, String)> = BBTreeMap::new();
-
-	for Entry in &Entries {
+	for Entry in Manager.Entries() {
 		if Entry.Namespace != super::Cache::Namespace {
 			continue;
 		}
 
-		if !Covered.iter().any(|Each| Each == &Entry.Name) {
-			continue;
-		}
+		let Known = Covered.iter().any(|Each| Each == &Entry.Name);
 
-		if !Valid(Entry) {
-			continue;
-		}
+		let Decoded = serde_json::from_value::<super::Manifest::Struct>(
+			Entry.Payload.clone(),
+		)
+		.ok()
+		.filter(|Manifest| {
+			Manifest.Schema == super::Manifest::Schema
+				&& Manifest.Tree == Entry.Name
+				&& Manifest.Cache_Key == Entry.Source
+		});
 
-		let Candidate = (Entry.Updated, Entry.Producer.clone(), Entry.Source.clone());
-
-		let Better = match Newest.get(&Entry.Name) {
-			None => true,
-
-			Some(Current) => (Candidate.0, &Candidate.2) > (Current.0, &Current.2),
-		};
-
-		if Better {
-			Newest.insert(Entry.Name.clone(), Candidate);
-		}
-	}
-
-	for Entry in &Entries {
-		if Entry.Namespace != super::Cache::Namespace {
-			continue;
-		}
-
-		let Kept = Valid(Entry)
-			&& Newest.get(&Entry.Name).is_some_and(|Each| {
-				Each.0 == Entry.Updated
-					&& Each.1 == Entry.Producer
-					&& Each.2 == Entry.Source
-			});
-
-		if Kept {
+		if Known && Decoded.is_some() {
 			continue;
 		}
 
@@ -121,17 +95,4 @@ pub fn Fn(LandRoot:&Path, Covered:&[String]) -> Outcome {
 	Removed
 }
 
-fn Valid(Entry:&Hosted::Cache::Entry::Entry) -> bool {
-	serde_json::from_value::<super::Manifest::Struct>(Entry.Payload.clone())
-		.ok()
-		.filter(|Manifest| {
-			Manifest.Schema == super::Manifest::Schema
-				&& Manifest.Tree == Entry.Name
-				&& Manifest.Cache_Key == Entry.Source
-		})
-		.is_some()
-}
-
 use std::path::Path;
-
-use bbtree::unsync::BBTreeMap;

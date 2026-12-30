@@ -1,4 +1,4 @@
-//! # CodegenContract::Generator::DTO::Alias::Insert: insert one alias at its module path
+//! # CodegenDTO::Generator::DTO::Alias::Insert: insert one alias at its module path
 //!
 //! ## Contract
 //!

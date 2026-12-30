@@ -26,7 +26,6 @@ path = "Source/Library.rs"
 # --- Workspace crates ---
 CodegenOutput = { workspace = true }
 CodegenProduct = { workspace = true }
-Common = { workspace = true }
 Generator = { workspace = true }
 Hosted = { workspace = true }
 Identity = { workspace = true }

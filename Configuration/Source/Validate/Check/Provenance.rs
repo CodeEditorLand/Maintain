@@ -9,14 +9,17 @@
 //!   invalid, metadata, header, coverage). One `Info` row reports
 //!   `Provenance::Check::Coverage`: certificate-covered, gate-covered,
 //!   directive-only and uncovered ledger rows.
-//! - `Scan_Generated(&Root)`: scans declared generated code/Markdown outputs
-//!   from the generation ledger (`Generator::Registry::Generators`,
-//!   `Derivations`, `Other_Artifacts`) for stale first-party source paths that
-//!   no longer exist (`generated-stale-path`) and stale std map markers in
-//!   comments/strings (`generated-stale-marker`; code tokens stay with
-//!   `Validate::Check::BBTree_Adoption`). Every finding carries the owning
-//!   producer's exact regeneration command from the ledger row; generated
-//!   artifacts are never hand-edited.
+//! - `Scan_Generated(&Root)`: scans declared generated outputs from the
+//!   generation ledger (`Generator::Registry::Generators`, `Derivations`,
+//!   `Other_Artifacts`), including code, Markdown, JSON certificates, TOML
+//!   metadata and declared output directories walked recursively, for stale
+//!   first-party source/module paths that no longer exist
+//!   (`generated-stale-path`) and stale std map markers in comments/strings
+//!   (`generated-stale-marker`; code tokens stay with
+//!   `Validate::Check::BBTree_Adoption`). Path scanning covers files, module
+//!   and directory references, and brace selectors on an existing base path.
+//!   Every finding carries the owning producer's exact regeneration command
+//!   from the ledger row; generated artifacts are never hand-edited.
 //! - `MUST NOT` write; `Maintain Provenance` owns the manifest write and
 //!   `Maintain Provenance --Check` owns the standalone exit status.
 //!
@@ -24,11 +27,13 @@
 //!
 //! - Digest freshness proves bytes did not change since the manifest was
 //!   written; each generator's own validator keeps its semantic checks.
-//! - Marker/path scanning is lexical over declared code/Markdown outputs: it
-//!   does not parse Rust/TypeScript and skips build-output (`Target`) paths,
-//!   placeholders, globs and non-file ledger selectors.
+//! - Marker/path scanning is lexical over declared generated outputs: it does
+//!   not parse Rust/TypeScript/JSON/TOML and skips build-output (`Target`)
+//!   paths, placeholders, globs and non-file ledger selectors. Extensionless
+//!   module references count as current when the path itself or its `.rs`,
+//!   `.ts` or `.tsx` sibling exists.
 
-use crate::Validate::{Options, Report};
+use ::ValidateModel::{Options, Report};
 
 /// Run the provenance validator.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
@@ -88,7 +93,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Report.Pass(
 			"generated artifact markers are current",
 			&format!(
-				"{} declared generated output(s) scanned; 0 stale source paths or template markers",
+				"{} declared generated output(s) scanned; 0 stale source/module paths or template markers",
 				Generated.Scanned
 			),
 		);
@@ -107,7 +112,7 @@ pub struct Generated_Finding {
 	/// Stable check id (`generated-stale-path` or `generated-stale-marker`).
 	pub Check:&'static str,
 
-	/// Root-relative generated output path.
+	/// Root-relative generated output file path.
 	pub Output:String,
 
 	/// Detail including the exact regeneration command.
@@ -124,17 +129,18 @@ pub struct Generated_Scan {
 	pub Findings:Vec<Generated_Finding>,
 }
 
-/// Scan declared generated outputs for stale source paths and template markers.
+/// Scan declared generated outputs and output directories for stale source
+/// paths and template markers.
 pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
-	let mut Outputs:bbtree::unsync::BBTreeMap<
+	let mut Roots:bbtree::unsync::BBTreeMap<
 		&'static str,
 		(&'static str, &'static str),
 	> = bbtree::unsync::BBTreeMap::new();
 
 	for Row in ::Generator::Registry::Generators() {
 		for &Output in Row.Outputs {
-			if Is_Scannable_Output(Output) {
-				Outputs.entry(Output).or_insert((Row.Producer, Row.Regen));
+			if Is_Declared_Output_Candidate(Output) {
+				Roots.entry(Output).or_insert((Row.Producer, Row.Regen));
 			}
 		}
 	}
@@ -143,8 +149,8 @@ pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
 		let Ledger = &Row.Ledger;
 
 		for &Output in Ledger.Outputs {
-			if Is_Scannable_Output(Output) {
-				Outputs
+			if Is_Declared_Output_Candidate(Output) {
+				Roots
 					.entry(Output)
 					.or_insert((Ledger.Producer, Ledger.Regen));
 			}
@@ -155,27 +161,52 @@ pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
 		let Ledger = &Row.Ledger;
 
 		for &Output in Ledger.Outputs {
-			if Is_Scannable_Output(Output) {
-				Outputs
+			if Is_Declared_Output_Candidate(Output) {
+				Roots
 					.entry(Output)
 					.or_insert((Ledger.Producer, Ledger.Regen));
 			}
 		}
 	}
 
-	let mut Scan = Generated_Scan::default();
+	let mut Outputs:bbtree::unsync::BBTreeMap<
+		String,
+		(&'static str, &'static str),
+	> = bbtree::unsync::BBTreeMap::new();
 
-	for (Output, (Producer, Regen)) in &Outputs {
+	for (Output, (Producer, Regen)) in &Roots {
 		let Output = *Output;
 		let Producer = *Producer;
 		let Regen = *Regen;
-		let At = Root.join(Output);
+		let At = Root.join(Output.as_str());
+
+		if At.is_dir() {
+			let mut Files:Vec<String> = Vec::new();
+
+			Collect_Output_Files(&At, Root, &mut Files);
+
+			Files.sort();
+
+			for File in Files {
+				Outputs.entry(File).or_insert((Producer, Regen));
+			}
+		} else if At.is_file() && Is_Scannable_File(Output) {
+			Outputs.entry(Output.to_string()).or_insert((Producer, Regen));
+		}
+	}
+
+	let mut Scan = Generated_Scan::default();
+
+	for (Output, (Producer, Regen)) in &Outputs {
+		let Producer = *Producer;
+		let Regen = *Regen;
+		let At = Root.join(Output.as_str());
 
 		if !At.is_file() {
 			continue;
 		}
 
-		let Ok(Text) = crate::Validate::Repository::Read_Text(&At) else {
+		let Ok(Text) = ::ValidateModel::Repository::Read_Text(&At) else {
 			continue;
 		};
 
@@ -191,16 +222,11 @@ pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
 				continue;
 			}
 
-			if Token.contains('<')
-				|| Token.contains('*')
-				|| Token.contains('{')
-				|| Token.contains('}')
-				|| Token.contains("..")
-			{
+			if Token.contains('<') || Token.contains('*') || Token.contains("..") {
 				continue;
 			}
 
-			if !Root.join(Token).exists()
+			if !Path_Exists(Root, Token)
 				&& !Missing.iter().any(|Each| Each.as_str() == Token)
 			{
 				Missing.push(Token.to_string());
@@ -213,7 +239,7 @@ pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
 			Scan.Findings.push(Generated_Finding {
 				Check:"generated-stale-path",
 
-				Output:Output.to_string(),
+				Output:Output.clone(),
 
 				Detail:format!(
 					"{Output}: stale source path `{Token}` does not exist; regenerate with `{Regen}` (producer `{Producer}`) instead of editing the generated artifact by hand"
@@ -238,7 +264,7 @@ pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
 				Scan.Findings.push(Generated_Finding {
 					Check:"generated-stale-marker",
 
-					Output:Output.to_string(),
+					Output:Output.clone(),
 
 					Detail:format!(
 						"{Output}: generated marker mentions std `{Name}`; regenerate with `{Regen}` (producer `{Producer}`) from its bbtree-emitting template instead of editing the generated artifact by hand"
@@ -259,24 +285,92 @@ pub fn Scan_Generated(Root:&std::path::Path) -> Generated_Scan {
 	Scan
 }
 
-/// Whether a ledger output is a checked-in code/Markdown file to scan.
-fn Is_Scannable_Output(Output:&str) -> bool {
-	if Output.contains('#')
+/// Whether a ledger output can name a checked-in generated artifact to scan.
+fn Is_Declared_Output_Candidate(Output:&str) -> bool {
+	if Output.is_empty()
+		|| Output.contains('#')
 		|| Output.contains('*')
 		|| Output.contains('<')
-		|| Output.starts_with("Target/")
+		|| Output.contains('{')
+		|| Output.contains('}')
 		|| Output.starts_with("Dependency/")
 	{
 		return false;
 	}
 
-	Output.ends_with(".rs")
-		|| Output.ends_with(".ts")
-		|| Output.ends_with(".tsx")
-		|| Output.ends_with(".md")
+	!Output
+		.split('/')
+		.any(|Segment| Segment == "Target" || Segment == "target")
 }
 
-/// First-party source-like path tokens in one generated output.
+/// Whether a root-relative generated file is a text artifact to scan.
+fn Is_Scannable_File(Output:&str) -> bool {
+	[
+		".rs", ".ts", ".tsx", ".md", ".json", ".toml", ".css", ".html", ".yaml", ".yml",
+	]
+	.iter()
+	.any(|Suffix| Output.ends_with(*Suffix))
+}
+
+/// Collect scannable files below one declared generated output directory.
+fn Collect_Output_Files(
+	Directory:&std::path::Path,
+	Root:&std::path::Path,
+	Out:&mut Vec<String>,
+) {
+	let Ok(Entries) = std::fs::read_dir(Directory) else {
+		return;
+	};
+
+	let mut Children:Vec<std::path::PathBuf> = Entries
+		.filter_map(|Each| Each.ok().map(|Entry| Entry.path()))
+		.collect();
+
+	Children.sort();
+
+	for Child in Children {
+		let Ok(Metadata) = Child.metadata() else {
+			continue;
+		};
+
+		if Metadata.is_dir() {
+			let Name = Child
+				.file_name()
+				.and_then(|Name| Name.to_str())
+				.unwrap_or("");
+
+			if Name == "Target" || Name == "target" || Name == ".git" {
+				continue;
+			}
+
+			Collect_Output_Files(&Child, Root, Out);
+		} else if Metadata.is_file() {
+			let Ok(Relative) = Child.strip_prefix(Root) else {
+				continue;
+			};
+
+			let Some(Relative) = Relative.to_str() else {
+				continue;
+			};
+
+			let Relative = Relative.replace('\\', "/");
+
+			if Is_Scannable_File(&Relative) {
+				Out.push(Relative);
+			}
+		}
+	}
+}
+
+/// Whether a first-party path or its module sibling exists.
+fn Path_Exists(Root:&std::path::Path, Token:&str) -> bool {
+	Root.join(Token).exists()
+		|| Root.join(format!("{Token}.rs")).exists()
+		|| Root.join(format!("{Token}.ts")).exists()
+		|| Root.join(format!("{Token}.tsx")).exists()
+}
+
+/// First-party source/module path tokens in one generated output.
 fn First_Party_Paths(Text:&str) -> Vec<&str> {
 	let Bytes = Text.as_bytes();
 
@@ -321,7 +415,10 @@ fn First_Party_Paths(Text:&str) -> Vec<&str> {
 
 		let Token = &Text[Start..Trim];
 
-		if Has_Source_Extension(Token) && !Token.contains("..") {
+		let Placeholder = End < Length
+			&& matches!(Bytes[End], b'*' | b'<' | b'?' | b'[');
+
+		if !Placeholder && Token.contains('/') && !Token.contains("..") {
 			Out.push(Token);
 		}
 
@@ -335,13 +432,6 @@ fn First_Party_Paths(Text:&str) -> Vec<&str> {
 fn Is_Path_Byte(Byte:u8) -> bool {
 	Byte.is_ascii_alphanumeric()
 		|| matches!(Byte, b'_' | b'.' | b'/' | b'-')
-}
-
-/// Whether a token ends with a scannable source/document extension.
-fn Has_Source_Extension(Token:&str) -> bool {
-	[".rs", ".ts", ".tsx", ".toml", ".json", ".md", ".css", ".html"]
-		.iter()
-		.any(|Suffix| Token.ends_with(*Suffix))
 }
 
 /// Whether `Text` contains `Word` as a whole identifier.

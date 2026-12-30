@@ -602,7 +602,7 @@ use std::path::Path;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{Is_File, Sample},

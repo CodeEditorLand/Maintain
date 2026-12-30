@@ -14,7 +14,7 @@
 //!   log `BestEffortWriter`, localhost worker pool).
 //! - The compile-time/DCE gates stay intact and Mountain's ACL agrees with its
 //!   `generate_handler!` block (reusing `Tools::TauriSurface`).
-//! - `Check(Root) -> Validate::Report::Report` (registered as
+//! - `Check(Root) -> ValidateModel::Report::Report` (registered as
 //!   `tauri-patch-boundary`).
 //!
 //! ## Limits
@@ -50,13 +50,13 @@ const MOUNTAIN:&str = "Element/Mountain";
 /// Check the patch boundary and return the shared report.
 ///
 /// Registered as `tauri-patch-boundary` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
-	use crate::Validate::Report::Report;
+pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
+	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("tauri-patch-boundary");
 
 	let Read = |Relative:&str| -> String {
-		Hosted::Scan::File::Text(Root.join(Relative))
+		Hosted::Scan::File::Text(&Root.join(Relative))
 			.map(|Text| Text.to_string())
 			.unwrap_or_default()
 	};
@@ -64,7 +64,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	let Exists = |Relative:&str| -> bool { Root.join(Relative).exists() };
 
 	// ---- 1. Patch-boundary registry ----
-	let RegistryText = Hosted::Scan::File::Text(Root.join(REGISTRY))
+	let RegistryText = Hosted::Scan::File::Text(&Root.join(REGISTRY))
 		.map(|Text| Text.to_string())
 		.unwrap_or_default();
 
@@ -701,13 +701,13 @@ pub fn Run(Root:&Path) -> i32 {
 
 	for Result in &Report.Results {
 		match Result.Level {
-			crate::Validate::Report::Level::Pass => {
+			::ValidateModel::Report::Level::Pass => {
 				Passed += 1;
 
 				println!("PASS {}", Result.Check);
 			},
 
-			crate::Validate::Report::Level::Warning => {
+			::ValidateModel::Report::Level::Warning => {
 				Warnings += 1;
 			},
 
@@ -716,13 +716,13 @@ pub fn Run(Root:&Path) -> i32 {
 	}
 
 	for Result in &Report.Results {
-		if Result.Level == crate::Validate::Report::Level::Warning {
+		if Result.Level == ::ValidateModel::Report::Level::Warning {
 			println!("WARN {}", Result.Check);
 		}
 	}
 
 	for Result in &Report.Results {
-		if Result.Level == crate::Validate::Report::Level::Error {
+		if Result.Level == ::ValidateModel::Report::Level::Error {
 			Failed += 1;
 
 			if Result.Detail.is_empty() {

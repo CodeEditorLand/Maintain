@@ -1,4 +1,4 @@
-//! # CodegenOutput::Output::Tier::Constants::ResolutionMarker: the authored resolution marker
+//! # CodegenTier::Output::Tier::Constants::ResolutionMarker: the authored resolution marker
 //!
 //! ## Contract
 //!

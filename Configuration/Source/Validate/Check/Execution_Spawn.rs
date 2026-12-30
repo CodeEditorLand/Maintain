@@ -1478,7 +1478,7 @@ fn Ignored_File(Name:&str) -> bool {
 #[cfg(test)]
 mod Test {
 	use super::Run;
-	use crate::Validate::{Options, Report};
+	use ::ValidateModel::{Options, Report};
 
 	fn Scratch(Name:&str) -> std::path::PathBuf {
 		let Root = std::env::temp_dir()
@@ -1597,7 +1597,7 @@ use bbtree::unsync::BBTreeSet;
 use syn::spanned::Spanned as _;
 use quote::ToTokens;
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{Relative_To, Walk, Walk_Options},

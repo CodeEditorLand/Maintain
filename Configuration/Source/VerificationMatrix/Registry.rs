@@ -750,7 +750,7 @@ pub fn Rows() -> &'static [Row] {
 	
 			Kind:Invariant_Kind::Contract_Invariant,
 	
-			Statement:"Whole-file reads in Hosted, Store, Rest and Common feed streaming owners (Digest::Stream, File::Same, CopyChanged, WriteChanged, BufReader parsers) instead of buffering purely to hash, compare or copy; contract-required bytes/text APIs are allowlisted with reasons.",
+			Statement:"Whole-file reads in Element and Substrate Source feed streaming owners (Digest::Stream, File::Same, CopyChanged, WriteChanged, BufReader parsers) instead of buffering purely to hash, compare or copy; contract-required bytes/text APIs are allowlisted with reasons.",
 	
 			Source:"Element/Maintain/Configuration/Source/Validate/Check/Whole_File_Read.rs",
 	

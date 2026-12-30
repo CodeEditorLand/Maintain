@@ -33,7 +33,7 @@
 //! - `Verb::Enum::Verify`: read-only validation of freshness, ACL completeness,
 //!   capability permission validity/minimality, loopback remote patterns, CSP
 //!   shape and cross-profile agreement, and the MIME table.
-//! - `Check(Root) -> Validate::Report::Report`: the same validation in the
+//! - `Check(Root) -> ValidateModel::Report::Report`: the same validation in the
 //!   shared `Maintain Validate` report shape (registered as `tauri-surface`).
 //! - `MUST` parse Rust with `syn` (with a regex fallback when a file does not
 //!   parse), JSON with `serde_json` and TOML with `toml` (mechanism: parser
@@ -583,8 +583,8 @@ pub struct Validation {
 /// Validate the whole repository and return the shared-harness report.
 ///
 /// Registered as `tauri-surface` by `Validate::Registry`.
-pub fn Check(Root:&std::path::Path) -> crate::Validate::Report::Report {
-	use crate::Validate::Report::Report;
+pub fn Check(Root:&std::path::Path) -> ::ValidateModel::Report::Report {
+	use ::ValidateModel::Report::Report;
 
 	let Validated = ValidateRepository(Root);
 
@@ -2880,7 +2880,7 @@ pub fn RelativePosix(Root:&std::path::Path, Path:&std::path::Path) -> String {
 
 /// Parse the `generate_handler![...]` block into handler entries.
 ///
-/// Uses the one shared syn parser (`Validate::Parse::Extract_Generate_Handler`)
+/// Uses the one shared syn parser (`ValidateModel::Parse::Extract_Generate_Handler`)
 /// for Rust that parses; the regex fallback below keeps the historical
 /// behaviour when `syn::parse_file` refuses a source.
 ///
@@ -2890,7 +2890,7 @@ pub fn RelativePosix(Root:&std::path::Path, Path:&std::path::Path) -> String {
 /// entry that is not a Rust function path.
 pub fn ParseGenerateHandler(Source:&str) -> Result<Vec<HandlerEntry>, String> {
 	if let Ok(Some(Shared)) =
-		crate::Validate::Parse::Extract_Generate_Handler(Source)
+		::ValidateModel::Parse::Extract_Generate_Handler(Source)
 	{
 		return Ok(Shared
 			.Entries

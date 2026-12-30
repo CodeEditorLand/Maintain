@@ -35,7 +35,7 @@
 //! ## Limits
 //!
 //! - Does not write the module or the store; `Vocabulary::Emit` owns both
-//!   through `Generator::CodegenEngine::Engine::Emit::Write` and `Publish::Fn`.
+//!   through `Generator::Codegen::Engine::Emit::Write` and `Publish::Fn`.
 //! - Emits TypeScript only for the `ContextKey` catalog; the other identifier
 //!   vocabularies are consumed through the typed Rust/store surface only.
 

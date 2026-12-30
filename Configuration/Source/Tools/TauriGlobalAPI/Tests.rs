@@ -19,7 +19,7 @@ fn RepositoryGlobalAPIPolicyPasses() {
 	let Failures = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
 		.collect::<Vec<_>>();
 
@@ -31,7 +31,7 @@ fn RepositoryGlobalAPIPolicyPasses() {
 	let Passed = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Pass)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Pass)
 		.count();
 
 	assert!(Passed >= 20, "expected the ported checks, got {Passed}");
@@ -39,7 +39,7 @@ fn RepositoryGlobalAPIPolicyPasses() {
 	let Eager = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Info)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Info)
 		.count();
 
 	assert!(Eager >= 4, "expected eager payload info lines, got {Eager}");

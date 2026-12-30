@@ -1,4 +1,4 @@
-//! # CodegenContract::Generator::DTO::TypeScript::Shape: map one resolved DTO shape
+//! # CodegenDTO::Generator::DTO::TypeScript::Shape: map one resolved DTO shape
 //!
 //! ## Contract
 //!

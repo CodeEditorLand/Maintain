@@ -271,13 +271,13 @@ pub fn Fn_From(
 /// Run the ownership and size budget validators and map every failure to a
 /// report error.
 pub fn Validate(
-	Options:&crate::Validate::Options::Struct,
-) -> crate::Validate::Report::Report {
+	Options:&::ValidateModel::Options::Struct,
+) -> ::ValidateModel::Report::Report {
 	let Ledger = crate::Registry::Ledger::Fn();
 
 	let Root = Options.Root_Path();
 
-	let mut Report = crate::Validate::Report::Report::New("ownership");
+	let mut Report = ::ValidateModel::Report::Report::New("ownership");
 
 	match super::Collect::Build_From(&Root, &Ledger) {
 		Err(Error) => Report.Error("build ownership map", &Error),
@@ -300,13 +300,13 @@ pub fn Validate(
 
 /// Run the ownership validator over an explicit ledger view.
 pub fn Validate_From(
-	Options:&crate::Validate::Options::Struct,
+	Options:&::ValidateModel::Options::Struct,
 
 	Ledger:&crate::Registry::Ledger::Struct,
-) -> crate::Validate::Report::Report {
+) -> ::ValidateModel::Report::Report {
 	let Root = Options.Root_Path();
 
-	let mut Report = crate::Validate::Report::Report::New("ownership");
+	let mut Report = ::ValidateModel::Report::Report::New("ownership");
 
 	match super::Collect::Build_From(&Root, Ledger) {
 		Err(Error) => Report.Error("build ownership map", &Error),
@@ -344,7 +344,7 @@ fn Ownership_Failure(Findings:&[super::Model::Finding]) -> Result<(), String> {
 }
 
 fn Append_Ownership_Validation(
-	Report:&mut crate::Validate::Report::Report,
+	Report:&mut ::ValidateModel::Report::Report,
 
 	Map:&super::Model::Map,
 ) {

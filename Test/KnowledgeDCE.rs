@@ -572,7 +572,11 @@ fn canonical_and_pretty_json_are_sorted_key_deterministic() {
 #[test]
 fn knowledge_dce_validator_skips_without_artifacts_and_flags_partial_artifacts()
 {
-	use LibraryMaintain::Validate::{Check, Options, Report};
+	use ::ValidateModel::{
+	Options,
+	Report,
+};
+use LibraryMaintain::Validate::Check;
 
 	let Fixture =
 		TestSupport::Scratch::Dir::Fn("land-knowledge-dce-validator", "tree");

@@ -7,7 +7,7 @@
 //!   facts and the Common `ProviderType` DTO source, hash them with the typed
 //!   policy source into the derivation source digest, derive and gate the arm
 //!   tables (`Derive::Fn`), render `ILanguageFeaturesService.rs`
-//!   (`Render::Map`) and write it through `Generator::CodegenEngine::Engine::Emit::Skip::Fn`
+//!   (`Render::Map`) and write it through `Generator::Codegen::Engine::Emit::Skip::Fn`
 //!   only when bytes differ and `DryRun` is false.
 //! - The map probes the shared `Hosted::Stage::Cache` through `Emit::Skip::Fn`
 //!   with the canonical facts/ProviderType/policy material (the serialized

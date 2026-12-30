@@ -26,4 +26,4 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	crate::Dependency::Check::Run(&Options.Root_Path())
 }
 
-use crate::Validate::{Options, Report};
+use ::ValidateModel::{Options, Report};

@@ -14,7 +14,8 @@
 //!   `Plan/Source`, `Query/Source`, `Receipt/Source`, `Reconcile/Source`,
 //!   `Release/Source`, `Repository/Source`, `Resolve/Source`, `Runtime/Source`,
 //!   `Scenario/Source`, `Serve/Source`, `StateAuthority/Source`,
-//!   `Transfer/Source`, `Verify/Source`, `Viewer/Source`, `Watch/Source`) plus
+//!   `Transfer/Source`, `ValidateModel/Source`, `Verify/Source`,
+//!   `Viewer/Source`, `Watch/Source`) plus
 //!   `Configuration/Override` and `Configuration/Generated` when present, and
 //!   `Cargo.toml`; checks forbidden references, files, dependencies and
 //!   cross-plane `pub use` facades through the shared
@@ -85,6 +86,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 		Root.join("Serve/Source"),
 		Root.join("StateAuthority/Source"),
 		Root.join("Transfer/Source"),
+		Root.join("ValidateModel/Source"),
 		Root.join("Verify/Source"),
 		Root.join("Viewer/Source"),
 		Root.join("Watch/Source"),

@@ -200,7 +200,7 @@ artifact-producing verbs are:
 | `Tier`      | Emits the [Wind][Wind] 🍃 tier mirror from the capability table                                                                                                 |
 | `Reverse`   | Renders the [Cocoon][Cocoon] 🦋 reverse route manifest and adapters and splices the generated `RouteFacts` section; the generated module exports its counts     |
 | `Services`  | Renders the [Sky][Sky] 🌌 bridge `Services.d.ts` from the [Sky][Sky] services manifest and [Rest][Rest] ⛱️ facts                                                |
-| `Transport` | Renders the Rust and TypeScript transport manifest tables from `Derive::Transport`                                                                              |
+| `Transport` | Renders the Rust and TypeScript transport manifest tables from `DeriveTransport::Transport`                                                                              |
 | `DTO`       | Renders the [Common][Common] 🧑🏻‍🏭 DTO families into the [Sky][Sky] `.d.ts` and [Mountain][Mountain] `.rs` outputs plus the folded cross-language contract modules |
 
 The remaining verbs are `Endpoint`, `DirectoryFence`, `MainThreadProtocol`,

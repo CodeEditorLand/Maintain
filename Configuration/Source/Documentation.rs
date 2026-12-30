@@ -49,6 +49,10 @@
 //!   `/search.index/*`) in every manifest and verification, and never hand-edit
 //!   generated rustdoc (mechanism: `Publish::Cache_Policy`, `Publish::Manifest`,
 //!   `Publish::Verify`).
+//! - `MUST` keep one recorded publish manifest per tree slot, treat legacy or
+//!   tampered cached manifests as unrecorded, prune removed/invalid manifests
+//!   through `Publish::Gc`, and re-record current trees through `Verify` or
+//!   `Repair` (mechanism: `Publish::Cache`, `Publish::Gc`, `Publish::Repair`).
 //! - `MUST` select full uncached verification for `--Full`/`--Release` (CLI
 //!   `Documentation` or `Run::Verify`) and emit one
 //!   `Maintain.Documentation.Verify.<tree>` stage record per tree with cache

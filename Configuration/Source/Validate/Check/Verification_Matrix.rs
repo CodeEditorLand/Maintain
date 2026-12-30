@@ -21,10 +21,10 @@
 
 /// Run the verification matrix validator.
 pub fn Run(
-	Options:&crate::Validate::Options::Struct,
-) -> crate::Validate::Report::Report {
+	Options:&::ValidateModel::Options::Struct,
+) -> ::ValidateModel::Report::Report {
 	let mut Report =
-		crate::Validate::Report::Report::New("verification-matrix");
+		::ValidateModel::Report::Report::New("verification-matrix");
 
 	let Root = Options.Root_Path();
 

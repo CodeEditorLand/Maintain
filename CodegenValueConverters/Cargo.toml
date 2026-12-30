@@ -30,6 +30,3 @@ DeriveDTO = { workspace = true }
 Generator = { workspace = true }
 Runtime = { workspace = true }
 Syntactic = { workspace = true }
-
-# --- External crates ---
-serde_json = { workspace = true }

@@ -8,7 +8,7 @@
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts`,
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts` and
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts` through
-//!   `Generator::CodegenEngine::Engine::Emit::Write`, and write the `RouteFacts` section of
+//!   `Generator::Codegen::Engine::Emit::Write`, and write the `RouteFacts` section of
 //!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
 //!   their bytes differ and `DryRun` is false; the shared write stage gates
 //!   each changed emitted `.ts` output once at its real path.

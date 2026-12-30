@@ -4,7 +4,7 @@
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render and write each
 //!   target in `Constants::Targets::Const` through
-//!   `Generator::CodegenEngine::Engine::Emit::Write`, honoring `DryRun`, and return whether any
+//!   `Generator::Codegen::Engine::Emit::Write`, honoring `DryRun`, and return whether any
 //!   file changed.
 //! - Each target probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with its fence material,

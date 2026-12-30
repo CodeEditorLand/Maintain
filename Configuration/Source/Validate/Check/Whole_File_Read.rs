@@ -2,18 +2,18 @@
 //!
 //! ## Contract
 //!
-//! - Scans every first-party `.rs` file under `Substrate/Hosted/Source`,
-//!   `Substrate/Store/Source`, `Element/Rest/Configuration/Source` and
-//!   `Element/Common/Configuration/Source`, skipping unit-test files
-//!   (`Tests.rs`, `tests.rs`, `_Test.rs`, `/Tests/`).
+//! - Scans every first-party `.rs` file under every `Source` and
+//!   `Configuration/Source` directory discovered in the `Element` and
+//!   `Substrate` crate subtrees of the Land root (honoring workspace `exclude`
+//!   entries), skipping unit-test files (`Tests.rs`, `tests.rs`, `_Test.rs`,
+//!   `/Tests/`) and generated, documentation, build and cache directories.
 //! - Reports `no-whole-file-hash-compare-reads` for a whole-file read
 //!   (`std::fs::read`, `fs::read`, `std::fs::read_to_string`,
-//!   `fs::read_to_string`, `read_to_end`) whose statement window also feeds:
+//!   `fs::read_to_string`) whose statement window also feeds:
 //!   a digest or token scan (`Digest::Bytes::Fn`, `Hash::Digest(`,
 //!   `Hash_Bytes::Fn`, `Rest_Cache::Digest(`, `.windows(`, `File::Same::Fn`), a
 //!   comparison of the read-bound variable (`==`/`!=`), or a byte copy
 //!   (`WriteChangedBytes::Fn`, `WriteAtomicBytes::Fn`, `CopyChanged::Fn`).
-//! - `read_to_end(` is always reported: it has no streaming purpose here.
 //! - `Allowed` lists the documented contract-required bytes/text APIs that
 //!   legitimately read a whole file; every other hit must move to
 //!   `Hosted::Digest::Stream::{Read, Read_Into, Writer}`, `Hosted::File::Same`,
@@ -367,17 +367,10 @@ fn Discover(
 		}
 	}
 
-	let Ok(Entries) = std::fs::read_dir(At) else {
-		return;
-	};
-
-	let mut Children:Vec<PathBuf> = Entries
-		.flatten()
-		.map(|Each| Each.path())
+	let Children:Vec<PathBuf> = Hosted::Walk::Entries::Fn(At)
+		.into_iter()
 		.filter(|Each| Each.is_dir())
 		.collect();
-
-	Children.sort();
 
 	for Child in Children {
 		let Some(Name) = Child.file_name().and_then(|Each| Each.to_str()) else {
@@ -611,7 +604,7 @@ fn Mask(Line:&str) -> String {
 	Out
 }
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{Read_Text, Relative_To, Walk, Walk_Options},

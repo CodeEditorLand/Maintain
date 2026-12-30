@@ -15,7 +15,10 @@
 //!   so test suite slots (`ts:<path>`, `vitest:<path>`, `rust-lib:<pkg>:<path>`)
 //!   whose test file no longer exists are pruned in the same collection pass as
 //!   corrupt/invalid markers, missing/corrupt report objects, `Keep` exclusions
-//!   and the bounded oldest-first entry cap. The generic owner emits the
+//!   and the bounded oldest-first entry cap. `Prune_Except(Root, Excluded, ..)`
+//!   adds the generic `Excluded` namespace filter (Watch excludes
+//!   `Gate_Owned_Namespaces` so Gate slots are pruned once by
+//!   `Gate::Incremental`). The generic owner emits the
 //!   `Maintain.Verify.CachePrune` stage record and the
 //!   `Land.VerificationCachePrune/1` report.
 //! - `Invalidate_Stage` / `Invalidate_Cross_Owner` / `Cross_Owner_Changed`:
@@ -108,8 +111,73 @@ pub fn Prune(
 	)
 }
 
+/// Prune every verification namespace except `Excluded` with the removed
+/// test-suite dead-row predicate; `Gate_Owned_Namespaces` lets Gate-owned
+/// namespaces stay with `Gate::Incremental`'s targeted prune.
+pub fn Prune_Except(
+	Root:&std::path::Path,
+
+	Excluded:&[&str],
+
+	Keep:Option<&[String]>,
+
+	Max_Entries:usize,
+) -> Prune_Report {
+	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+		Removed_Suite_Path(Root, &Entry.Name)
+	};
+
+	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+
+	crate::Validate::Incremental::Prune_With_Dead_Except(
+		Root,
+		"",
+		Keep,
+		Max_Entries,
+		Some(Dead_Ref),
+		Excluded,
+	)
+}
+
+thread_local! {
+	static DEFERRED_MAINTAIN:std::cell::Cell<usize> =
+		const { std::cell::Cell::new(0) };
+}
+
+/// Scope guard that defers `Maintain` while the caller owns the one pre-run
+/// invalidation and post-run prune for its cycle (Watch enters this around
+/// `Test::Shard::Run` so `Test::Impact::Run` does not invalidate after fresh
+/// outcomes were recorded or prune `maintain-test` a second time).
+pub struct Defer_Maintenance_Scope;
+
+impl Defer_Maintenance_Scope {
+	/// Enter one deferred-maintenance scope.
+	pub fn Enter() -> Self {
+		DEFERRED_MAINTAIN.with(|Depth| {
+			Depth.set(Depth.get().saturating_add(1));
+		});
+
+		Self
+	}
+}
+
+impl Drop for Defer_Maintenance_Scope {
+	fn drop(&mut self) {
+		DEFERRED_MAINTAIN.with(|Depth| {
+			Depth.set(Depth.get().saturating_sub(1));
+		});
+	}
+}
+
+/// Whether the current thread is inside a deferred-maintenance scope.
+pub fn Maintenance_Deferred() -> bool {
+	DEFERRED_MAINTAIN.with(|Depth| Depth.get() > 0)
+}
+
 /// The one maintenance pass called before test execution: invalidate on
-/// cross-owner changes and prune stale/corrupt/excess entries (non-dry only).
+/// cross-owner changes and prune stale/corrupt/excess entries; dry runs,
+/// Full/Release plans (`Mode::Full`) and deferred-maintenance scopes (Watch
+/// owns the cycle's single pre-run invalidation and post-run prune) skip it.
 pub fn Maintain(
 	Root:&std::path::Path,
 
@@ -117,7 +185,10 @@ pub fn Maintain(
 
 	DryRun:bool,
 ) -> Prune_Report {
-	if DryRun || Plan.Mode == crate::Test::Impact::Mode::Full {
+	if Maintenance_Deferred()
+		|| DryRun
+		|| Plan.Mode == crate::Test::Impact::Mode::Full
+	{
 		return Prune_Report::default();
 	}
 

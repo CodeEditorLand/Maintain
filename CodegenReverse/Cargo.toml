@@ -30,7 +30,6 @@ Generator = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
 Runtime = { workspace = true }
-Store = { workspace = true }
 Syntactic = { workspace = true }
 
 # --- External crates ---

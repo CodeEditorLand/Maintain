@@ -1019,7 +1019,11 @@ pub fn Render_TypeScript_Package_Bundles(Derived:&Output) -> String {
 	let mut Key_Index:BBTreeMap<&str, u16> = BBTreeMap::new();
 
 	for (Index, Key) in Message_Keys.iter().enumerate() {
-		Key_Index.insert(*Key, Index as u16);
+		let Key_Value = u16::try_from(Index).unwrap_or_else(|_| {
+			panic!("NLS package key pool exceeds u16::MAX entries")
+		});
+
+		Key_Index.insert(*Key, Key_Value);
 	}
 
 	let mut Extensions:Vec<u16> = Vec::with_capacity(Derived.Packages.len());

@@ -235,7 +235,7 @@ fn Audit_Packages(
 	for Package in &Map.Packages {
 		let At = Root.join(&Package.Manifest);
 
-		let Text = match std::fs::read_to_string(&At) {
+		let Text = match Hosted::Scan::File::Text(&At) {
 			Ok(Each) => Each,
 
 			Err(Why) => {
@@ -392,7 +392,7 @@ fn Audit_Tsconfigs(
 	for (File, Rows) in Files {
 		let At = Root.join(&File);
 
-		let Text = match std::fs::read_to_string(&At) {
+		let Text = match Hosted::Scan::File::Text(&At) {
 			Ok(Each) => Each,
 
 			Err(Why) => {
@@ -464,7 +464,7 @@ fn Audit_Source_Aliases(
 	for (File, Rows) in Files {
 		let At = Root.join(&File);
 
-		let Text = match std::fs::read_to_string(&At) {
+		let Text = match Hosted::Scan::File::Text(&At) {
 			Ok(Each) => Each,
 
 			Err(Why) => {
@@ -549,7 +549,7 @@ fn Audit_Cargo(
 ) {
 	let Manifest = Root.join(super::Contract::Cargo_Manifest_Relative);
 
-	let Text = match std::fs::read_to_string(&Manifest) {
+	let Text = match Hosted::Scan::File::Text(&Manifest) {
 		Ok(Each) => Each,
 
 		Err(Why) => {
@@ -834,7 +834,7 @@ fn Discover_Crates(
 	for Each_Crate in &Crates {
 		let At = Root.join(&Each_Crate.Manifest);
 
-		let Text = match std::fs::read_to_string(&At) {
+		let Text = match Hosted::Scan::File::Text(&At) {
 			Ok(Each) => Each,
 
 			Err(Why) => {
@@ -1029,7 +1029,7 @@ fn Walk_Crates(
 	if Manifest.is_file() {
 		let Manifest_Relative = format!("{Relative}/Cargo.toml");
 
-		match std::fs::read_to_string(&Manifest) {
+		match Hosted::Scan::File::Text(&Manifest) {
 			Ok(Text) => {
 				match toml::from_str::<toml::Value>(&Text) {
 					Ok(Value) => {
@@ -1087,13 +1087,8 @@ fn Walk_Crates(
 		}
 	}
 
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
-	};
-
-	let mut Children:Vec<PathBuf> = Entries
-		.flatten()
-		.map(|Each| Each.path())
+	let mut Children:Vec<PathBuf> = Hosted::Walk::Entries::Fn(Directory)
+		.into_iter()
 		.filter(|Each| Each.is_dir())
 		.collect();
 

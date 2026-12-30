@@ -1490,7 +1490,7 @@ pub fn TypeScript(Output:&Output) -> String {
 
 	Text.push_str(
 		&serde_json::to_string(Output)
-			.unwrap_or_else(|_| String::from("{}")),
+			.expect("serialize StateAuthority matrix"),
 	);
 
 	Text.push_str(" as const;\n\n");

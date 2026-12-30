@@ -1,0 +1,37 @@
+# CodegenTransport - the cross-language transport manifest and mirror generator cluster
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenTransport - the cross-language transport manifest and mirror generator cluster"
+edition.workspace = true
+license.workspace = true
+name = "CodegenTransport"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenTransport"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+CodegenOutput = { workspace = true }
+Common = { workspace = true }
+DeriveTransport = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+proc_macro2 = { workspace = true }
+quote = { workspace = true }
+syn = { workspace = true }

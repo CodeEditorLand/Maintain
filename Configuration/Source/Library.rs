@@ -43,8 +43,6 @@ pub mod Lexeme;
 
 pub mod Adapter;
 
-pub mod Boundary;
-
 pub mod AssetTables;
 
 pub mod CommandWire;
@@ -60,8 +58,6 @@ pub mod Console;
 
 pub mod CLI;
 
-pub mod Container;
-
 pub mod Census;
 
 pub mod Gate;
@@ -73,8 +69,6 @@ pub mod Configuration;
 pub mod ContributionGraph;
 
 pub mod Debug;
-
-pub mod DecisionPolicy;
 
 pub mod Dependency;
 
@@ -90,8 +84,6 @@ pub mod FeatureMatrix;
 
 pub mod Facts;
 
-pub mod Fixture;
-
 pub mod Inventory;
 
 pub mod Knowledge;
@@ -100,41 +92,25 @@ pub mod KnowledgeDCE;
 
 pub mod LanguageAssociations;
 
-pub mod Manifest;
-
 pub mod Manual;
-
-pub mod Mine;
 
 pub mod Ownership;
 
 pub mod Performance;
 
-pub mod Plan;
-
 pub mod Policy;
 
 pub mod Provenance;
-
-pub mod Receipt;
-
-pub mod Reconcile;
 
 pub mod Regenerate;
 
 pub mod Registry;
 
-pub mod Resolve;
-
 pub mod Run;
 
 pub mod Script;
 
-pub mod Serve;
-
 pub mod ServiceGraph;
-
-pub mod StateAuthority;
 
 pub mod Template;
 
@@ -142,16 +118,9 @@ pub mod Tools;
 
 pub mod Test;
 
-pub mod Transfer;
-
 pub mod Update;
 
 pub mod Validate;
 
 pub mod VerificationMatrix;
 
-pub mod Verify;
-
-pub mod Viewer;
-
-pub mod Watch;

@@ -106,28 +106,23 @@ pub fn Directory_Files(
 
 	Relative:&str,
 ) -> Result<Vec<String>, String> {
-	fn Walk(At:&Path, Out:&mut Vec<PathBuf>) -> Result<(), String> {
-		let Entries = std::fs::read_dir(At)
-			.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
-
-		for Entry in Entries.flatten() {
-			let Path = Entry.path();
-
-			if Path.is_dir() {
-				Walk(&Path, Out)?;
-			} else if Path.is_file() {
-				Out.push(Path);
-			}
-		}
-
-		Ok(())
-	}
-
 	let Directory = Join(Root, Relative);
 
-	let mut Files:Vec<PathBuf> = Vec::new();
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&[],
+		Suffixes:&[],
+		Skip_Directories:&[],
+		Skip_Directory_Prefix:&[],
+		Skip_File:None,
+		Excluded:&[],
+		Root:None,
+		Max_Bytes:None,
+		Follow_Links:true,
+		Refuse_Errors:true,
+	};
 
-	Walk(&Directory, &mut Files)?;
+	let mut Files:Vec<PathBuf> =
+		Hosted::Scan::Files::Try(&Directory, &Options)?;
 
 	Files.sort();
 

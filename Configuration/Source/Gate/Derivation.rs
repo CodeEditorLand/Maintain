@@ -236,14 +236,14 @@ pub(crate) fn Conformance_Gate(Root:&std::path::Path) -> Result<(), String> {
 pub(crate) fn Validation_Harness_Check(
 	_Root:&std::path::Path,
 ) -> Result<(), String> {
-	let Options = crate::Validate::Options::Struct::default();
+	let Options = ::ValidateModel::Options::Struct::default();
 
 	let Report = crate::Validate::Run_Gated(&Options);
 
 	let Errors:Vec<String> = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 		.map(|Each| format!("{}: {}", Each.Check, Each.Detail))
 		.collect();
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Run(Root) -> Validate::Report::Report`: run `Validate::Fn` with default
+//! - `Run(Root) -> ValidateModel::Report::Report`: run `Validate::Fn` with default
 //!   options over `Root` and project every finding into the shared report:
 //!   `error` -> `Error`, `warning` -> `Warning`, plus one summary `Pass` row
 //!   when there are no errors. Refuses an analysis error as an `Error` row.
@@ -18,8 +18,8 @@
 //!   supplies the adapter.
 
 /// Run the static service-graph check and return a shared Validate report.
-pub fn Run(Root:&std::path::Path) -> crate::Validate::Report::Report {
-	let mut Report = crate::Validate::Report::Report::New("service-graph");
+pub fn Run(Root:&std::path::Path) -> ::ValidateModel::Report::Report {
+	let mut Report = ::ValidateModel::Report::Report::New("service-graph");
 
 	match crate::ServiceGraph::Validate::Fn(
 		Root,

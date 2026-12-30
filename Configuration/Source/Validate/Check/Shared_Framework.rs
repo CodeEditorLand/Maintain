@@ -86,7 +86,7 @@ use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use quote::ToTokens as _;
 use syn::spanned::Spanned as _;
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Parse,
 	Report,
@@ -681,7 +681,7 @@ fn Scan_Fcd_File(
 	if let Some(Index) = Find_Fcd(&Text) {
 		Hits.push(format!(
 			"{Relative}:{}",
-			crate::Validate::Repository::Line_At(&Text, Index)
+			::ValidateModel::Repository::Line_At(&Text, Index)
 		));
 	}
 }

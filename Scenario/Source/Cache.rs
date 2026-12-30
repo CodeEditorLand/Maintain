@@ -34,6 +34,16 @@
 //!   `Maintain.Test` `Hosted::Stage::Record` per scenario run with cache
 //!   status, why-rebuilt, wall time, success and digests so
 //!   `Performance::Metrics` verification rows include scenario outcomes.
+//! - `Active_Names(Land_Root) -> Vec<String>`: the manifest of active scenario
+//!   cache slots (`scenario:<ID>`): every built-in identifier from
+//!   `Scenario::Builtin::Identifiers()` plus every `.toml` scenario definition
+//!   under `Repository_Directories` parsed through `Schema::Parse`, sorted and
+//!   deduplicated. A deleted definition is omitted, so its pass row becomes a
+//!   removed scenario for the shared ledger GC.
+//! - `Removed(Name, Active) -> bool`: true only for a `scenario:<ID>` slot name
+//!   absent from the active manifest; `Test::Cache` maintenance uses it as the
+//!   dead-row predicate for removed scenarios without touching test-suite
+//!   slots or the current ad-hoc scenario run.
 //!
 //! ## Limits
 //!
@@ -56,6 +66,59 @@ pub const Namespace:&str = "maintain-test";
 
 /// Source owner path recorded in stage telemetry.
 pub const Owner:&str = "Element/Maintain/Scenario/Source/Cache.rs";
+
+/// Repository directories whose `.toml` files are manifest scenario definitions.
+pub const Repository_Directories:&[&str] = &[
+	"Element/Maintain/Configuration/Source/Performance/Scenario",
+];
+
+/// Active manifest scenario slot names (`scenario:<ID>`) for `Land_Root`:
+/// built-in identifiers plus repository scenario TOML definitions parsed through
+/// `Schema::Parse`, sorted and deduplicated. A deleted definition is omitted so
+/// its pass row is pruned by the shared verification ledger GC.
+pub fn Active_Names(Land_Root:&std::path::Path) -> Vec<String> {
+	let mut Names:Vec<String> = super::Builtin::Identifiers()
+		.into_iter()
+		.map(|ID| format!("scenario:{ID}"))
+		.collect();
+
+	for Directory in Repository_Directories {
+		let Ok(Entries) = std::fs::read_dir(Land_Root.join(Directory)) else {
+			continue;
+		};
+
+		for Entry in Entries.flatten() {
+			let Path = Entry.path();
+
+			if Path.extension().and_then(|Each| Each.to_str()) != Some("toml") {
+				continue;
+			}
+
+			let Ok(Text) = std::fs::read_to_string(&Path) else {
+				continue;
+			};
+
+			let Ok(Definition) = super::Schema::Parse(&Text) else {
+				continue;
+			};
+
+			Names.push(Name_Of(&Definition));
+		}
+	}
+
+	Names.sort();
+
+	Names.dedup();
+
+	Names
+}
+
+/// Whether `Name` is a `scenario:<ID>` slot absent from the active manifest;
+/// non-scenario slot names are never reported as removed.
+pub fn Removed(Name:&str, Active:&[String]) -> bool {
+	Name.starts_with("scenario:")
+		&& !Active.iter().any(|Each| Each == Name)
+}
 
 /// The cache slot name of one scenario definition.
 pub fn Name_Of(Definition:&super::Model::Definition) -> String {
@@ -765,6 +828,59 @@ mod Test {
 		assert_eq!(Calls.get(), 6);
 
 		assert!(!Negative_Again.Recorded);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+
+	#[test]
+	fn Active_Names_Enumerate_Builtins_And_Repository_Definitions() {
+		let _Serial = SERIAL.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		let Root = Temp("active");
+
+		let Initial = Active_Names(&Root);
+
+		assert!(Initial.iter().any(|Each| Each == "scenario:runner-selftest"));
+
+		assert!(Initial
+			.iter()
+			.any(|Each| Each == "scenario:runner-negative-control"));
+
+		assert!(!Initial.iter().any(|Each| Each == "scenario:repo-scenario"));
+
+		assert!(!Initial.iter().any(|Each| Each == "scenario:performance-startup"));
+
+		let Directory = Root.join(Repository_Directories[0]);
+
+		std::fs::create_dir_all(&Directory).expect("scenario directory");
+
+		let Path = Directory.join("Repo.toml");
+
+		std::fs::write(
+			&Path,
+			"Schema = \"land.scenario-runner.scenario/1\"\nID = \"repo-scenario\"\nAdapter = \"selftest\"\n\n[[Steps]]\nID = \"equal\"\nAction = \"assert\"\nArguments = { actual = '{\"value\":1}', assertions = '[{\"kind\":\"equal\",\"path\":\"value\",\"expected\":1}]' }\n",
+		)
+		.expect("write scenario definition");
+
+		let With_Repo = Active_Names(&Root);
+
+		assert!(With_Repo.iter().any(|Each| Each == "scenario:repo-scenario"));
+
+		assert!(!Removed("scenario:repo-scenario", &With_Repo));
+
+		assert!(!Removed("scenario:runner-selftest", &With_Repo));
+
+		assert!(Removed("scenario:removed-builtin", &With_Repo));
+
+		assert!(!Removed("ts:Element/Common/Source/A.ts", &With_Repo));
+
+		std::fs::remove_file(&Path).expect("remove scenario definition");
+
+		let After = Active_Names(&Root);
+
+		assert!(!After.iter().any(|Each| Each == "scenario:repo-scenario"));
+
+		assert!(Removed("scenario:repo-scenario", &After));
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}

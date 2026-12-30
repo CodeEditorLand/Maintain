@@ -51,6 +51,7 @@ const Roots:&[&str] = &[
 	"Element/Maintain/Serve/Source",
 	"Element/Maintain/StateAuthority/Source",
 	"Element/Maintain/Transfer/Source",
+	"Element/Maintain/ValidateModel/Source",
 	"Element/Maintain/Verify/Source",
 	"Element/Maintain/Viewer/Source",
 	"Element/Maintain/Watch/Source",
@@ -242,7 +243,7 @@ mod Tests {
 	}
 }
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{Relative_To, Walk, Walk_Options},

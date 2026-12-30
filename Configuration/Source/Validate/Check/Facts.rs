@@ -281,7 +281,7 @@ fn Check_Configuration_Model(Root:&std::path::Path, Out:&mut Report::Report) {
 
 #[cfg(test)]
 mod Tests {
-	use crate::Validate::Report;
+	use ::ValidateModel::Report;
 	use super::{Check_Configuration_Model, Check_Contribution_Registry};
 
 	#[test]
@@ -422,4 +422,4 @@ mod Tests {
 	}
 }
 
-use crate::Validate::{Options, Report};
+use ::ValidateModel::{Options, Report};

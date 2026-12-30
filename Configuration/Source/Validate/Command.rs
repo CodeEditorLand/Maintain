@@ -25,7 +25,7 @@
 //!   runs the uncached `Documentation::Run::Verify` after the validators pass.
 //! - Reports: `--JSON` adds the `selection`, `impact`, `outcomes`, `savings`,
 //!   `verification_prune` and `full` keys through
-//!   `Validate::Report::Print_With_Extras`; `--JSONL` prints the report's
+//!   `ValidateModel::Report::Print_With_Extras`; `--JSONL` prints the report's
 //!   canonical JSON lines plus the shared outcomes JSONL, one savings line and
 //!   one verification-prune line; `--Outcomes` prints the shared verification outcomes and a
 //!   selection/cache savings summary in text mode. Plain text output is
@@ -216,7 +216,7 @@ pub fn Fn(
 		}
 	}
 
-	let Options = crate::Validate::Options::Struct {
+	let Options = ::ValidateModel::Options::Struct {
 		Root:Some(Land_Root.clone()),
 
 		Strict,
@@ -324,6 +324,12 @@ pub fn Fn(
 	} else {
 		if let Some(Selected) = &Selection {
 			Selected.Print(Quiet);
+
+			crate::Validate::Impact::Print_Plan_Closure(
+				&Land_Root,
+				Selected,
+				Quiet,
+			);
 		}
 
 		if Outcomes {
@@ -344,6 +350,10 @@ pub fn Fn(
 						"Maintain.Validate",
 					)
 				);
+
+				if let Some(Prune) = crate::Validate::Incremental::Last_Prune() {
+					println!("VERIFICATION-PRUNE {}", Prune.Summary());
+				}
 			}
 		}
 

@@ -53,6 +53,28 @@ fn Fn() {
 	)
 	.is_err());
 
+	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
+		"Cache-Control: public, max-age=0, must-revalidate",
+		"Cache-Control: public, max-age=0, must-revalidate\n  Cache-Control: no-store",
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&Policy_Text.replace(
+		"  Cache-Control: public, max-age=0, must-revalidate",
+		"  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate",
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&format!(
+		"{Policy_Text}\n/*\n  Cache-Control: no-store\n"
+	))
+	.is_err());
+
+	assert!(Cache_Policy::From_Headers(&format!(
+		"{Policy_Text}\n/assets/*\n  Cache-Control: no-store\n"
+	))
+	.is_err());
+
 	Host::Validate("aggregate", &Host::Fn("aggregate")).expect("aggregate host");
 
 	Host::Validate("Water", &Host::Fn("Water")).expect("water host");
@@ -97,6 +119,14 @@ fn Fn() {
 	)
 	.is_err());
 
+	assert!(Host::Validate("", "https://rust.documentation.editor.land/").is_err());
+
+	assert!(Host::Validate(
+		"Water/Source",
+		"https://rust.documentation.water/source.editor.land/"
+	)
+	.is_err());
+
 	Header::Fn(&At, &Target.Directory).expect("write headers");
 
 	let Doc = Target.Directory.join(Tree::Path).join("doc");
@@ -104,6 +134,14 @@ fn Fn() {
 	fs::write(Doc.join("index.html"), "<p>water</p>").expect("index");
 
 	let Manifest = Publish::Manifest::Fn(&At, &Target).expect("manifest");
+
+	let Invalid_Target = Scope::Struct {
+		Name:"Water.Source".to_string(),
+
+		Directory:Target.Directory.clone(),
+	};
+
+	assert!(Publish::Manifest::Fn(&At, &Invalid_Target).is_err());
 
 	assert_eq!(Manifest.Cache_Policy, Parsed);
 

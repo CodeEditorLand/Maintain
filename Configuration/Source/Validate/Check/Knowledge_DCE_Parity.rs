@@ -28,7 +28,7 @@
 //!   the whole `Certificate.json` with the recomputed certificate, not by
 //!   re-walking the trees here.
 
-use crate::Validate::{
+use ::ValidateModel::{
 	Options,
 	Report,
 	Repository::{Is_File, Read_Text, SHA256_File},

@@ -1,4 +1,4 @@
-//! # CodegenOutput::Output::Tier::Table::Capability: one tier-gated capability row
+//! # CodegenTier::Output::Tier::Table::Capability: one tier-gated capability row
 //!
 //! ## Contract
 //!

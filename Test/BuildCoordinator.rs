@@ -12,8 +12,16 @@
 //!   plan containing a writing stage (`Build`) before admission, with the typed
 //!   `Error_Kind::Not_Read_Only`, no runner call and `Rejected == 1`.
 //! - `Stage_Kind_From_Hook_And_Read_Only_Classification`: the eight export
-//!   hooks map to their typed kinds; unknown hooks are `None`; only
+//!   hooks owned by `Store::Workflow::Procedure::Export_Handlers::Const` map to
+//!   their typed kinds; unknown hooks are `None`; only
 //!   `Resolve`/`Facts`/`Derive`/`Verify`/`Size` are read-only.
+//! - `Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners`: coordinator
+//!   hook kinds cover exactly the Store-owned export hooks and resolve through
+//!   `Handler_For`; legacy kinds cover exactly `Build::Order` Legacy stage ids
+//!   with matching read-only flags; Export stages are the eight hooks plus
+//!   Order's `extract-facts` scheduling stage; only the coordinator `Facts`
+//!   label overlaps a semantic `Build::Pipeline::Stage` id, and lifecycle
+//!   labels are never Order/Pipeline stage identities.
 //! - Ordering, single-flight/busy, stage failure/skip, cancel, timeout, stale
 //!   generation, shutdown and the empty plan are pinned as unit tests inside
 //!   `Build/Coordinator.rs` with a condvar release gate (no wall-clock sleeps).
@@ -306,19 +314,28 @@ async fn Coordinator_Check_Mode_Refuses_Writing_Plan() {
 
 #[test]
 fn Stage_Kind_From_Hook_And_Read_Only_Classification() {
-	for (Hook, Kind) in [
-		("resolve", Stage_Kind::Resolve),
-		("derive", Stage_Kind::Derive),
-		("compile", Stage_Kind::Compile),
-		("stage", Stage_Kind::Stage),
-		("build", Stage_Kind::Build),
-		("package", Stage_Kind::Package),
-		("verify", Stage_Kind::Verify),
-		("settle", Stage_Kind::Settle),
-	] {
-		assert_eq!(Stage_Kind::From_Hook(Hook), Some(Kind.clone()));
+	let Expected = [
+		Stage_Kind::Resolve,
+		Stage_Kind::Derive,
+		Stage_Kind::Compile,
+		Stage_Kind::Stage,
+		Stage_Kind::Build,
+		Stage_Kind::Package,
+		Stage_Kind::Verify,
+		Stage_Kind::Settle,
+	];
 
-		assert_eq!(Kind.As_Str(), Hook);
+	assert_eq!(
+		Store::Workflow::Procedure::Export_Handlers::Const.len(),
+		Expected.len()
+	);
+
+	for (Hook, Kind) in
+		Store::Workflow::Procedure::Export_Handlers::Const.iter().zip(Expected.iter())
+	{
+		assert_eq!(Stage_Kind::From_Hook(*Hook), Some(Kind.clone()));
+
+		assert_eq!(Kind.As_Str(), *Hook);
 	}
 
 	assert_eq!(Stage_Kind::From_Hook("retire"), None);
@@ -364,5 +381,179 @@ fn Stage_Kind_From_Hook_And_Read_Only_Classification() {
 	assert_eq!(
 		Read_Only_Plan().First_Writing_Stage().map(|Each| Each.Kind.clone()),
 		None
+	);
+}
+
+#[test]
+fn Stage_Kind_Matches_Export_Hook_And_Legacy_Order_Owners() {
+	use LibraryMaintain::Build::Driver::Export::Pipeline::Handler_For;
+	use LibraryMaintain::Build::{Order, Pipeline};
+
+	assert_eq!(Store::Workflow::Procedure::Export_Handlers::Const.len(), 8);
+
+	for (Index, Name) in
+		Store::Workflow::Procedure::Export_Handlers::Const.iter().copied().enumerate()
+	{
+		assert!(
+			!Store::Workflow::Procedure::Export_Handlers::Const[..Index].contains(&Name),
+			"duplicate export hook {Name}"
+		);
+
+		assert!(
+			Handler_For::Fn(Name).is_some(),
+			"Handler_For must resolve export hook {Name}"
+		);
+
+		let Kind = Stage_Kind::From_Hook(Name)
+			.unwrap_or_else(|| panic!("coordinator must map export hook {Name}"));
+
+		assert_eq!(Kind.As_Str(), Name);
+	}
+
+	for Not_Hook in [
+		"retire",
+		"facts",
+		"extract-facts",
+		"prepare",
+		"execute",
+		"size",
+		"custom",
+	] {
+		assert_eq!(
+			Stage_Kind::From_Hook(Not_Hook),
+			None,
+			"{Not_Hook} is not an export hook"
+		);
+	}
+
+	assert!(Handler_For::Fn("facts").is_none());
+
+	assert!(Handler_For::Fn("extract-facts").is_none());
+
+	assert!(Handler_For::Fn("retire").is_none());
+
+	let Legacy =
+		Order::Stages(Order::Pipeline::Legacy, None).expect("legacy build order");
+
+	let Legacy_IDs:Vec<&str> =
+		Legacy.iter().map(|Each| Each.ID.as_str()).collect();
+
+	assert_eq!(Legacy_IDs, vec!["prepare", "execute", "size", "package"]);
+
+	for Stage in &Legacy {
+		let Kind = Stage_Kind::From_Legacy_Stage(&Stage.ID).unwrap_or_else(|| {
+			panic!("legacy stage {} must map to a coordinator lifecycle kind", Stage.ID)
+		});
+
+		assert_eq!(Kind.As_Str(), Stage.ID);
+
+		assert_eq!(
+			Kind.Is_Read_Only(),
+			Stage.Read_Only,
+			"read-only classification must match Build::Order legacy stage {}",
+			Stage.ID
+		);
+	}
+
+	assert_eq!(Stage_Kind::From_Legacy_Stage("resolve"), None);
+
+	assert_eq!(Stage_Kind::From_Legacy_Stage("facts"), None);
+
+	assert_eq!(Stage_Kind::From_Legacy_Stage("extract-facts"), None);
+
+	let Export =
+		Order::Stages(Order::Pipeline::Export, None).expect("export build order");
+
+	let Export_IDs:Vec<&str> =
+		Export.iter().map(|Each| Each.ID.as_str()).collect();
+
+	for Name in Store::Workflow::Procedure::Export_Handlers::Const.iter().copied() {
+		assert!(
+			Export_IDs.contains(&Name),
+			"export hook {Name} must be an Order Export stage"
+		);
+
+		let Kind = Stage_Kind::From_Hook(Name).expect("hook kind");
+
+		let Stage = Export
+			.iter()
+			.find(|Each| Each.ID == Name)
+			.expect("export stage for hook");
+
+		assert_eq!(
+			Kind.Is_Read_Only(),
+			Stage.Read_Only,
+			"read-only classification must match Build::Order export hook stage {Name}"
+		);
+	}
+
+	let Extra:Vec<&str> = Export_IDs
+		.iter()
+		.copied()
+		.filter(|Each| !Store::Workflow::Procedure::Export_Handlers::Const.contains(Each))
+		.collect();
+
+	assert_eq!(
+		Extra,
+		vec!["extract-facts"],
+		"Order Export stages are the eight hooks plus its extract-facts scheduling stage"
+	);
+
+	assert_eq!(Stage_Kind::From_Hook("extract-facts"), None);
+
+	let Pipeline_IDs:Vec<&str> =
+		Pipeline::Stage::All().iter().map(|Each| Each.ID()).collect();
+
+	let Typed_Kinds = [
+		Stage_Kind::Resolve,
+		Stage_Kind::Facts,
+		Stage_Kind::Derive,
+		Stage_Kind::Prepare,
+		Stage_Kind::Execute,
+		Stage_Kind::Compile,
+		Stage_Kind::Stage,
+		Stage_Kind::Build,
+		Stage_Kind::Package,
+		Stage_Kind::Verify,
+		Stage_Kind::Settle,
+		Stage_Kind::Size,
+	];
+
+	for Kind in &Typed_Kinds {
+		let Label = Kind.As_Str();
+
+		let Overlap = Pipeline_IDs.contains(&Label);
+
+		assert_eq!(
+			Overlap,
+			*Kind == Stage_Kind::Facts,
+			"only the coordinator Facts label may overlap a semantic Pipeline stage id: {Label}"
+		);
+	}
+
+	assert_eq!(
+		Pipeline::Stage::From_ID(Stage_Kind::Facts.As_Str()),
+		Some(Pipeline::Stage::Facts)
+	);
+
+	assert_eq!(Pipeline::Stage::From_ID(Stage_Kind::Prepare.As_Str()), None);
+
+	assert_eq!(Pipeline::Stage::From_ID(Stage_Kind::Build.As_Str()), None);
+
+	let Plan = Plan::New(
+		Legacy
+			.iter()
+			.map(|Stage| {
+				Stage_Spec::New(
+					Stage_Kind::From_Legacy_Stage(&Stage.ID).expect("legacy kind"),
+					Stage.ID.clone(),
+				)
+			})
+			.collect(),
+	);
+
+	assert_eq!(
+		Plan.Key(),
+		"prepare:prepare:None|execute:execute:None|size:size:None|package:package:None"
 	);
 }

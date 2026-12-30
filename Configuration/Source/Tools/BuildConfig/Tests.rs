@@ -47,7 +47,7 @@ fn RepositoryBuildConfigPasses() {
 	let Failures = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
 		.collect::<Vec<_>>();
 
@@ -56,7 +56,7 @@ fn RepositoryBuildConfigPasses() {
 	let Passed = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Pass)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Pass)
 		.count();
 
 	assert!(Passed >= 15, "expected the ported checks, got {Passed}");
@@ -92,7 +92,7 @@ fn ConfigProfileJobsAndLtoAreReported() {
 	let Failed:Vec<&str> = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 		.map(|Each| Each.Check.as_str())
 		.collect();
 

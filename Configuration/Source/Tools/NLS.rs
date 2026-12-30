@@ -16,7 +16,7 @@
 //!   length as the English one; empty strings are missing translations and
 //!   extra entries are unused translations, each reported by index and key.
 //! - Duplicate keys inside one module are legal and only counted.
-//! - `Check(Root) -> Validate::Report::Report` (registered as `nls`) validates
+//! - `Check(Root) -> ValidateModel::Report::Report` (registered as `nls`) validates
 //!   discovered outputs; with no build output it reports an `info` skip.
 //! - The same `nls` check verifies the committed typed projections emitted by
 //!   `Tools::NLS::Projection` (extension manifest NLS bundles and the locale
@@ -45,7 +45,7 @@ pub const BUNDLE_ROOT:&str = "Element/Rest/Target/Bundle";
 /// Check the default discovered NLS outputs and return the shared report.
 ///
 /// Registered as `nls` by `Validate::Registry`.
-pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
+pub fn Check(Root:&Path) -> ::ValidateModel::Report::Report {
 	let (mut Report, _) = ValidateTargets(Root, None, &[]);
 
 	Check_Projection(Root, &mut Report);
@@ -55,7 +55,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 /// Check the committed typed NLS projections against the pinned upstream
 /// inputs; never writes.
-fn Check_Projection(Root:&Path, Report:&mut crate::Validate::Report::Report) {
+fn Check_Projection(Root:&Path, Report:&mut ::ValidateModel::Report::Report) {
 	match Projection::Drift(Root) {
 		Ok(Drift) if Drift.is_empty() => {
 			Report.Check("NLS typed projections are current", true, "");
@@ -84,8 +84,8 @@ fn ValidateTargets(
 	Locale:Option<&Path>,
 
 	Directories:&[PathBuf],
-) -> (crate::Validate::Report::Report, usize) {
-	use crate::Validate::Report::Report;
+) -> (::ValidateModel::Report::Report, usize) {
+	use ::ValidateModel::Report::Report;
 
 	let mut Report = Report::New("nls");
 
@@ -138,34 +138,23 @@ fn ValidateTargets(
 fn Discover(Root:&Path) -> Vec<PathBuf> {
 	let BundleRoot = Root.join(BUNDLE_ROOT);
 
-	let Ok(Variants) = std::fs::read_dir(&BundleRoot) else {
-		return Vec::new();
-	};
-
 	let mut Found = Vec::new();
 
-	let mut Variants =
-		Variants.filter_map(|Each| Each.ok()).collect::<Vec<_>>();
+	let mut Variants = Hosted::Walk::Entries::Fn(&BundleRoot);
 
-	Variants.sort_by_key(|Each| Each.file_name());
+	Variants.sort();
 
-	for Variant in Variants {
-		let VariantDir = Variant.path();
-
+	for VariantDir in Variants {
 		if !VariantDir.is_dir() {
 			continue;
 		}
 
-		let Ok(Hosts) = std::fs::read_dir(&VariantDir) else {
-			continue;
-		};
+		let mut Hosts = Hosted::Walk::Entries::Fn(&VariantDir);
 
-		let mut Hosts = Hosts.filter_map(|Each| Each.ok()).collect::<Vec<_>>();
-
-		Hosts.sort_by_key(|Each| Each.file_name());
+		Hosts.sort();
 
 		for Host in Hosts {
-			let Out = Host.path();
+			let Out = Host;
 
 			if Out.join("nls.messages.json").exists() {
 				Found.push(Out);
@@ -186,7 +175,7 @@ fn ValidateDir(
 
 	Locale:Option<&Path>,
 
-	Report:&mut crate::Validate::Report::Report,
+	Report:&mut ::ValidateModel::Report::Report,
 ) {
 	let Label = RelativePosix(Root, Out);
 
@@ -914,7 +903,7 @@ pub fn ValidateDirectories(
 	Locale:Option<&Path>,
 
 	Directories:&[PathBuf],
-) -> crate::Validate::Report::Report {
+) -> ::ValidateModel::Report::Report {
 	ValidateTargets(Root, Locale, Directories).0
 }
 
@@ -942,7 +931,7 @@ pub fn Run(
 	}
 
 	for Result in &Report.Results {
-		if Result.Level == crate::Validate::Report::Level::Info {
+		if Result.Level == ::ValidateModel::Report::Level::Info {
 			println!("{}", Result.Check);
 		}
 	}
@@ -950,13 +939,13 @@ pub fn Run(
 	let Passed = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Pass)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Pass)
 		.count();
 
 	let FailedResults = Report
 		.Results
 		.iter()
-		.filter(|Each| Each.Level == crate::Validate::Report::Level::Error)
+		.filter(|Each| Each.Level == ::ValidateModel::Report::Level::Error)
 		.collect::<Vec<_>>();
 
 	println!("\n{Passed} check(s) passed, {} failed", FailedResults.len());

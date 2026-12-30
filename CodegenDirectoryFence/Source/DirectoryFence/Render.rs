@@ -15,7 +15,7 @@
 //! ## Limits
 //!
 //! - Does not write or compare the file; `Fn::Fn` owns that through
-//!   `Generator::CodegenEngine::Engine::Emit::Write`.
+//!   `Generator::Codegen::Engine::Emit::Write`.
 
 /// Render one directory fence projection.
 pub fn Fn(Target:&super::Target::Struct) -> String {

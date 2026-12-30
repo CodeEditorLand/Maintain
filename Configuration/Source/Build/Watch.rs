@@ -52,6 +52,15 @@
 //!     same `Plan::Bypasses_Cache()` release/bypass flag;
 //!   - `DryRun` writes nothing and invokes no stage, check or test executor;
 //!     the caller prints the plan with `Plan::Print`.
+//!   - verification cache maintenance runs once per cached non-dry cycle:
+//!     `Invalidate_Plan` invalidates cross-owner verification outcomes before
+//!     stages and `Prune_Plan` runs one generic prune over the verification
+//!     namespaces not owned by `Gate::Incremental` (Gate-owned namespaces are
+//!     pruned once inside Gate's targeted pass); `Plan::Bypasses_Cache()`
+//!     (Full/Release/`Full_Fallback`) skips
+//!     verification invalidation and prune entirely (scan-cache invalidation
+//!     still runs) and `DryRun` writes nothing, matching the deferred pipeline
+//!     and scenario bypass semantics;
 //!   - a non-dry-run `Run` records the compact impact-graph rows best effort
 //!     through `Validate::Impact::Persist(Root)` after the cycle; `Run_With`
 //!     keeps its injected seam and dry runs write nothing.
@@ -774,6 +783,9 @@ pub struct Report {
 
 	/// Whether every executed stage, selected check and selected suite passed.
 	pub Passed:bool,
+
+	/// Verification-cache prune outcome for this cycle, absent on dry/bypass runs.
+	pub Verification_Prune:Option<crate::Test::Cache::Prune_Report>,
 }
 
 /// Run selected declarative scenarios through the cached scenario runner and
@@ -819,23 +831,69 @@ pub fn Scenario_Outcomes(
 		.collect()
 }
 
-/// Pre-run verification cache maintenance for one watch cycle: invalidate the
-/// shared scan cache and every cross-owner verification outcome for the
-/// changed paths (returns the number of verification entries evicted).
+/// Pre-run cache maintenance for one watch cycle: invalidate the shared scan
+/// cache, every cross-owner verification outcome and every cross-owner package
+/// copy/stage cache entry for the changed paths (returns the number of
+/// verification entries evicted; unrelated changes leave every cache entry
+/// intact and non-package namespaces are never touched).
 pub fn Invalidate_Changed(Root:&Path, Changed:&[String]) -> usize {
 	let _ = crate::Validate::Impact::Cross::Invalidate_Scan_Cache(Root, Changed);
+
+	let _ = crate::Build::Package::Cache::Invalidate_Cross_Owner(Root, Changed);
 
 	crate::Test::Cache::Invalidate_Cross_Owner(Root, Changed)
 }
 
-/// Post-run verification cache prune for one watch cycle.
+/// Post-run verification cache prune for one watch cycle: one generic pass
+/// over every verification namespace (removed test-suite rows included).
 pub fn Prune_Verification_Cache(Root:&Path) -> crate::Test::Cache::Prune_Report {
 	crate::Test::Cache::Prune(
 		Root,
-		"Maintain.Test",
+		"",
 		None,
 		crate::Test::Cache::Maximum_Entries,
 	)
+}
+
+/// Pre-run cache maintenance for one watch cycle. Dry runs and cache-bypassing
+/// plans (Full/Release/`Full_Fallback`) skip verification and package-cache
+/// invalidation so uncached cycles never mutate verification outcomes or
+/// package cache entries; scan cache invalidation still runs so later cached
+/// cycles see fresh scans.
+pub fn Invalidate_Plan(Root:&Path, Plan:&Plan, DryRun:bool) -> usize {
+	if DryRun {
+		return 0;
+	}
+
+	if Plan.Bypasses_Cache() {
+		let _ = crate::Validate::Impact::Cross::Invalidate_Scan_Cache(Root, &Plan.Changed);
+
+		return 0;
+	}
+
+	Invalidate_Changed(Root, &Plan.Changed)
+}
+
+/// Post-run verification cache maintenance for one watch cycle: one generic
+/// all-namespace prune on cached non-dry cycles; dry and cache-bypassing plans
+/// (Full/Release/`Full_Fallback`) skip it entirely.
+pub fn Prune_Plan(
+	Root:&Path,
+
+	Plan:&Plan,
+
+	DryRun:bool,
+) -> Option<crate::Test::Cache::Prune_Report> {
+	if DryRun || Plan.Bypasses_Cache() {
+		return None;
+	}
+
+	Some(crate::Test::Cache::Prune_Except(
+		Root,
+		crate::Validate::Incremental::Gate_Owned_Namespaces,
+		None,
+		crate::Test::Cache::Maximum_Entries,
+	))
 }
 
 /// Execute one change-driven plan with the real owners.
@@ -845,11 +903,9 @@ pub fn Prune_Verification_Cache(Root:&Path) -> crate::Test::Cache::Prune_Report 
 /// Returns an error when the single-builder lock is held by another live
 /// build, when an affected stage fails, or when a selected test suite fails.
 pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
-	if !DryRun {
-		let _ = Invalidate_Changed(Root, &Plan.Changed);
-	}
-
 	let Bypass = Plan.Bypasses_Cache();
+
+	let _ = Invalidate_Plan(Root, Plan, DryRun);
 
 	let Outcome = Run_With(
 		Root,
@@ -879,7 +935,11 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 
 			Outcomes
 		},
-		|Tests| crate::Test::Shard::Run(Root, Tests, false, DryRun),
+		|Tests| {
+			let _Deferred = crate::Test::Cache::Defer_Maintenance_Scope::Enter();
+
+			crate::Test::Shard::Run(Root, Tests, false, DryRun)
+		},
 	);
 
 	if !DryRun && !Plan.Is_Unchanged() {
@@ -914,12 +974,12 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 		}
 	}
 
-	let Outcome = Outcome?;
+	let mut Outcome = Outcome?;
 
 	if !DryRun {
 		let _ = crate::Validate::Impact::Persist(Root);
 
-		let _ = Prune_Verification_Cache(Root);
+		Outcome.Verification_Prune = Prune_Plan(Root, Plan, DryRun);
 	}
 
 	Ok(Outcome)
@@ -968,6 +1028,8 @@ where
 			Tests:crate::Test::Impact::Summary::default(),
 
 			Passed:true,
+
+			Verification_Prune:None,
 		});
 	}
 
@@ -984,6 +1046,8 @@ where
 			Tests:crate::Test::Impact::Summary::default(),
 
 			Passed:true,
+
+			Verification_Prune:None,
 		});
 	}
 
@@ -1047,6 +1111,8 @@ where
 		Tests,
 
 		Passed,
+
+		Verification_Prune:None,
 	})
 }
 

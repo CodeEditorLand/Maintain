@@ -481,3 +481,75 @@ fn Compute_Source_Digest(LandRoot:&Path) -> Result<String, String> {
 
 	Ok(Hosted::Digest::Bytes::Fn(&Material))
 }
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	struct Temp {
+		Root:PathBuf,
+	}
+
+	impl Temp {
+		fn Create(Label:&str) -> Self {
+			static Next:std::sync::atomic::AtomicUsize =
+				std::sync::atomic::AtomicUsize::new(0);
+
+			let Root = std::env::temp_dir().join(format!(
+				"land-codegen-source-digest-{Label}-{}-{}",
+				std::process::id(),
+				Next.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+			));
+
+			let _ = std::fs::remove_dir_all(&Root);
+
+			std::fs::create_dir_all(
+				Root.join("Element/Maintain/CodegenSurface/Source"),
+			)
+			.expect("create temporary root");
+
+			Temp { Root }
+		}
+	}
+
+	impl Drop for Temp {
+		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+	}
+
+	#[test]
+	fn SourceDigestTracksEveryCodegenLeafAndIgnoresOtherDirectories() {
+		let Temp = Temp::Create("scan");
+
+		let Root = &Temp.Root;
+
+		let Leaf = Root.join("Element/Maintain/CodegenSurface/Source/Surface.rs");
+
+		std::fs::write(&Leaf, "pub fn First() {}\n").expect("write leaf");
+
+		std::fs::write(
+			Root.join("Element/Maintain/CodegenDTOModel/Source/Model.rs"),
+			"pub fn Model() {}\n",
+		)
+		.expect("write second leaf");
+
+		let First = Compute_Source_Digest(Root).expect("digest first");
+
+		assert_eq!(First.len(), 64);
+
+		std::fs::write(&Leaf, "pub fn Second() {}\n").expect("edit leaf");
+
+		let Changed = Compute_Source_Digest(Root).expect("digest changed");
+
+		assert_ne!(First, Changed);
+
+		std::fs::write(
+			Root.join("Element/Maintain/Other/Source/Test.rs"),
+			"pub fn Ignored() {}\n",
+		)
+		.expect("write ignored directory");
+
+		let Ignored = Compute_Source_Digest(Root).expect("digest ignored");
+
+		assert_eq!(Changed, Ignored);
+	}
+}

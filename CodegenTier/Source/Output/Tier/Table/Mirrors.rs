@@ -1,4 +1,4 @@
-//! # CodegenOutput::Output::Tier::Table::Mirrors: the Elements that carry a tier mirror
+//! # CodegenTier::Output::Tier::Table::Mirrors: the Elements that carry a tier mirror
 //!
 //! ## Contract
 //!

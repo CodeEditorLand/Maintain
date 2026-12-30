@@ -464,6 +464,24 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("restore github readme after stale claim");
 
+	let Nested = Root.join("Element/Air/Documentation/GitHub");
+
+	std::fs::create_dir_all(&Nested).expect("nested github docs");
+
+	let Nested_Readme = Nested.join("README.md");
+
+	std::fs::write(
+		&Nested_Readme,
+		"The generator lives at Element/Maintain/Codegen/Source/Output/Tier.rs.\n",
+	)
+	.expect("nested stale path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("nested stale path");
+
+	assert!(Error.contains("stale metadata claim"), "{Error}");
+
+	std::fs::remove_dir_all(&Nested).expect("remove nested github docs");
+
 	let Air_Readme = Root.join("Element/Air/README.md");
 
 	std::fs::write(&Air_Readme, "# Air\n\n[Land]: https://wrong.example/Land\n[Air]: https://wrong.example/Air\n")

@@ -85,6 +85,7 @@ pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/Serve/Source",
 	"Element/Maintain/StateAuthority/Source",
 	"Element/Maintain/Transfer/Source",
+	"Element/Maintain/ValidateModel/Source",
 	"Element/Maintain/Verify/Source",
 	"Element/Maintain/Viewer/Source",
 	"Element/Maintain/Watch/Source",
