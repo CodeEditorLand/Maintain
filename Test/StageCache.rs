@@ -32,6 +32,11 @@
 //!   writes, warm hits without rewriting, tampering plus object removal
 //!   misses `Output_Changed`, and deleting plus object removal misses
 //!   `Output_Missing`; both restore the original bytes.
+//! - `Codegen::Engine::Run::Fn` remaining batch verbs: `TerminalRegistry`
+//!   (`Output::Batch::Bytes`) and `EnvironmentRegistry` (`Output::Batch::Verbatim`
+//!   with directory `Output::Prune`) cold/warm/tamper/delete with sibling-mtime
+//!   checks; the EnvironmentRegistry miss prunes a stale file under its
+//!   generated directory while restoring the changed sibling.
 //! - `Derivation::Catalog` `Emit_One`/`Check_One` on the registered
 //!   zero-artifact `tools.build-config` domain: the cold emit is `Miss`/`Cold`
 //!   and records the verified `derivation:tools.build-config#Output` identity
@@ -3474,6 +3479,292 @@ fn CodegenEnvironmentDescriptorSingleOutputCachesColdWarmTamperAndDeleted() {
 	Assert_Stage(&Restored, Cache_Status::Miss, Why_Rebuilt::Output_Missing, true);
 
 	assert_eq!(std::fs::read(&At).expect("restored"), Original);
+}
+
+#[test]
+fn CodegenTerminalRegistryPerFileBatchCachesColdWarmChangedAndRestored() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("codegen-terminal-registry");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	let Operation =
+		LibraryMaintain::Codegen::Engine::Verb::Enum::TerminalRegistry;
+
+	let Outputs = [
+		"Element/Common/Configuration/Source/Generated/TerminalRegistry.rs",
+		"Element/Common/TypeScript/Generated/TerminalRegistry.ts",
+		"Element/Common/TypeScript/Generated/TerminalRegistry/Constants.ts",
+	];
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("cold terminal-registry run"),
+		true
+	);
+
+	let Cold = Capture::Last::Fn("Codegen.TerminalRegistry");
+
+	Assert_Stage(&Cold, Cache_Status::Miss, Why_Rebuilt::Cold, true);
+
+	let Original:Vec<(PathBuf, Vec<u8>, std::time::SystemTime)> = Outputs
+		.iter()
+		.map(|Relative| {
+			let At = Root.join(Relative);
+
+			let Bytes = std::fs::read(&At).expect("terminal-registry output written");
+
+			let Modified_At = Modified(&At);
+
+			(At, Bytes, Modified_At)
+		})
+		.collect();
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("warm terminal-registry run"),
+		false
+	);
+
+	let Warm = Capture::Last::Fn("Codegen.TerminalRegistry");
+
+	Assert_Stage(&Warm, Cache_Status::Hit, Why_Rebuilt::Current, false);
+
+	std::fs::write(&Original[1].0, b"// tampered terminal registry\n")
+		.expect("tamper");
+
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "TerminalRegistry")
+			.expect("terminal-registry marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Outputs[1])
+		.expect("terminal-registry output row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("changed terminal-registry run"),
+		true
+	);
+
+	let Changed = Capture::Last::Fn("Codegen.TerminalRegistry");
+
+	Assert_Stage(&Changed, Cache_Status::Miss, Why_Rebuilt::Output_Changed, true);
+
+	assert_eq!(std::fs::read(&Original[1].0).expect("restored"), Original[1].1);
+
+	for Index in [0usize, 2usize] {
+		assert_eq!(
+			Modified(&Original[Index].0),
+			Original[Index].2,
+			"unchanged terminal-registry sibling rewrote"
+		);
+	}
+
+	let Before_Delete = [Modified(&Original[0].0), Modified(&Original[1].0)];
+
+	std::fs::remove_file(&Original[2].0).expect("delete terminal registry");
+
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "TerminalRegistry")
+			.expect("updated terminal-registry marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Outputs[2])
+		.expect("deleted terminal-registry row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("deleted terminal-registry run"),
+		true
+	);
+
+	let Restored = Capture::Last::Fn("Codegen.TerminalRegistry");
+
+	Assert_Stage(&Restored, Cache_Status::Miss, Why_Rebuilt::Output_Missing, true);
+
+	assert_eq!(std::fs::read(&Original[2].0).expect("restored"), Original[2].1);
+
+	assert_eq!(Modified(&Original[0].0), Before_Delete[0], "sibling rewrote");
+
+	assert_eq!(Modified(&Original[1].0), Before_Delete[1], "sibling rewrote");
+}
+
+#[test]
+fn CodegenEnvironmentRegistryBatchVerbatimPrunesStaleAndRestoresChanged() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("codegen-environment-registry");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	let Operation =
+		LibraryMaintain::Codegen::Engine::Verb::Enum::EnvironmentRegistry;
+
+	let Directory = "Element/Common/TypeScript/Generated/EnvironmentRegistry";
+
+	let Reader = "Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts";
+
+	let Console = "Element/Common/TypeScript/Generated/EnvironmentRegistry/Console.ts";
+
+	let Stale = "Element/Common/TypeScript/Generated/EnvironmentRegistry/Stale.ts";
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("cold environment-registry run"),
+		true
+	);
+
+	let Cold = Capture::Last::Fn("Codegen.EnvironmentRegistry");
+
+	Assert_Stage(&Cold, Cache_Status::Miss, Why_Rebuilt::Cold, true);
+
+	let Reader_At = Root.join(Reader);
+
+	let Console_At = Root.join(Console);
+
+	let Original_Reader = std::fs::read(&Reader_At).expect("reader written");
+
+	let Original_Console = std::fs::read(&Console_At).expect("console written");
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("warm environment-registry run"),
+		false
+	);
+
+	let Warm = Capture::Last::Fn("Codegen.EnvironmentRegistry");
+
+	Assert_Stage(&Warm, Cache_Status::Hit, Why_Rebuilt::Current, false);
+
+	std::fs::write(&Reader_At, b"// tampered reader\n").expect("tamper");
+
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "EnvironmentRegistry")
+			.expect("environment-registry marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Reader)
+		.expect("reader output row");
+
+	Remove_Output_Object(Root, Row);
+
+	let Console_Before = Modified(&Console_At);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("changed environment-registry run"),
+		true
+	);
+
+	let Changed = Capture::Last::Fn("Codegen.EnvironmentRegistry");
+
+	Assert_Stage(&Changed, Cache_Status::Miss, Why_Rebuilt::Output_Changed, true);
+
+	assert_eq!(std::fs::read(&Reader_At).expect("restored reader"), Original_Reader);
+
+	assert_eq!(
+		Modified(&Console_At),
+		Console_Before,
+		"unchanged environment-registry sibling rewrote"
+	);
+
+	// A stale file under the generated directory is pruned when a miss reruns
+	// the verb, while the changed Console artifact is restored.
+	std::fs::write(Root.join(Stale), b"// stale owner\n").expect("stale file");
+
+	std::fs::write(&Console_At, b"// tampered console\n").expect("tamper console");
+
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "EnvironmentRegistry")
+			.expect("updated environment-registry marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Console)
+		.expect("console output row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("pruned environment-registry run"),
+		true
+	);
+
+	let Pruned = Capture::Last::Fn("Codegen.EnvironmentRegistry");
+
+	Assert_Stage(&Pruned, Cache_Status::Miss, Why_Rebuilt::Output_Changed, true);
+
+	assert!(!Root.join(Stale).exists(), "stale environment-registry file pruned");
+
+	assert_eq!(std::fs::read(&Console_At).expect("restored console"), Original_Console);
+
+	std::fs::remove_file(&Reader_At).expect("delete reader");
+
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "EnvironmentRegistry")
+			.expect("deleted environment-registry marker");
+
+	let Row = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Reader)
+		.expect("deleted reader row");
+
+	Remove_Output_Object(Root, Row);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("deleted environment-registry run"),
+		true
+	);
+
+	let Restored = Capture::Last::Fn("Codegen.EnvironmentRegistry");
+
+	Assert_Stage(&Restored, Cache_Status::Miss, Why_Rebuilt::Output_Missing, true);
+
+	assert_eq!(std::fs::read(&Reader_At).expect("restored reader"), Original_Reader);
+
+	assert!(Root.join(Directory).is_dir());
 }
 
 use TestSupport::Stage::{

@@ -1444,7 +1444,13 @@ pub fn Run(Bag:&crate::Validate::Options::Struct) -> Report {
 		Handle.Run(Bag).await
 	});
 
-	crate::Validate::Prune_Ledger(Bag);
+	if !Report
+		.Results
+		.iter()
+		.any(|Each| Each.Level == crate::Validate::Report::Level::Error)
+	{
+		crate::Validate::Prune_Ledger(Bag);
+	}
 
 	Report
 }

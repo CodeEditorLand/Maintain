@@ -29,6 +29,5 @@ Lexeme = { workspace = true }
 Runtime = { workspace = true }
 
 # --- External crates ---
-serde_json = { workspace = true }
 tokio = { workspace = true }
 topcoat = { workspace = true }

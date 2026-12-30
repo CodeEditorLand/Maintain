@@ -229,15 +229,22 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
-	let Report = Report::Report {
+	let Combined = Report::Report {
 		Name:format!("validate ({})", Ran.join(", ")),
 
 		Results,
 	};
 
-	Prune_Ledger(Options);
+	if !Ran.is_empty()
+		&& !Combined
+			.Results
+			.iter()
+			.any(|Each| Each.Level == Report::Level::Error)
+	{
+		Prune_Ledger(Options);
+	}
 
-	Report
+	Combined
 }
 
 /// One validator's settled outcome, folded in registry order after the

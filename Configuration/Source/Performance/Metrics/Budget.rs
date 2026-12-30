@@ -122,6 +122,11 @@ pub fn Rows() -> &'static [Row] {
 		Row { ID:"scenario.miss-count", Title:"Scenario runner cache misses", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"scenario.uncached-count", Title:"Scenario runner runs executed uncached", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"scenario.failed-reruns", Title:"Failed scenario runs that always rerun", Unit:"runs", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"verification.prune-pruned", Title:"Verification cache entries pruned", Unit:"entries", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"verification.prune-corrupt", Title:"Verification cache corrupt entries healed", Unit:"entries", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"verification.prune-failed", Title:"Verification cache prune evictions refused or failed", Unit:"entries", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"verification.prune-reclaimed-bytes", Title:"Verification cache bytes reclaimed", Unit:"bytes", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"verification.invalidated", Title:"Verification outcomes invalidated by cross-owner changes", Unit:"entries", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"reuse.documentation-misses", Title:"Rustdoc tree cache misses", Unit:"trees", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"reuse.package-misses", Title:"Package copy cache misses", Unit:"stages", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"reuse.gate-misses", Title:"Gate outcome cache misses", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
@@ -427,6 +432,26 @@ pub fn Value(Report:&super::Report, ID:&str) -> Option<u64> {
 			}
 
 			Some(Verification.Scenario_Failed)
+		},
+
+		"verification.prune-pruned" => {
+			Some(Report.Verification_Prune.as_ref()?.Pruned)
+		},
+
+		"verification.prune-corrupt" => {
+			Some(Report.Verification_Prune.as_ref()?.Corrupt)
+		},
+
+		"verification.prune-failed" => {
+			Some(Report.Verification_Prune.as_ref()?.Failed)
+		},
+
+		"verification.prune-reclaimed-bytes" => {
+			Some(Report.Verification_Prune.as_ref()?.Reclaimed_Bytes)
+		},
+
+		"verification.invalidated" => {
+			Some(Report.Verification_Prune.as_ref()?.Invalidated)
 		},
 
 		"reuse.documentation-misses" => {

@@ -18,9 +18,8 @@
 //! - `Hosted::Stage::Cache::Collect_With_Dead` evicts owner-supplied dead rows
 //!   through the shared collection policy, and `Collect` retains a verification
 //!   report object referenced by a surviving report marker (virtual output row).
-//! - `Prune` never records a pass outcome, never runs for a failed outcome and
-//!   respects the full/release bypass scope; a failed `Record` inside
-//!   `Bypass_Scope` leaves the ledger unchanged.
+//! - `Prune` never records a pass outcome and respects the full/release bypass
+//!   scope; a failed `Record` inside `Bypass_Scope` leaves the ledger unchanged.
 //! - `MUST` use temporary directories only, serialize environment mutation
 //!   through `TestSupport::Serial`, and isolate the cache environment through
 //!   `TestSupport::Environment::Cache`.

@@ -8506,6 +8506,11 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 		"Element/Mountain/Test/Dirty.rs",
 		"fn Dirty() -> PathBuf { std::env::temp_dir().join(\"dirty\") }\n",
 	);
+	Write_Fixture(
+		&Fixture,
+		"Element/Water/Core/Test/Dirty.rs",
+		"struct Environment_Guard {\n\tName:&'static str,\n}\n\nfn Dirty() -> PathBuf { std::env::temp_dir().join(\"dirty\") }\n",
+	);
 
 	let Outcome = Run(&Options::Struct {
 		Root:Some(Fixture.clone()),
@@ -8563,6 +8568,21 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 		}),
 		"{Errors:?}"
 	);
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-duplicate-test-guards")
+				&& Each.contains("Element/Water/Core/Test/Dirty.rs")
+		}),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| {
+			Each.contains("no-ad-hoc-test-scratch-roots")
+				&& Each.contains("Element/Water/Core/Test/Dirty.rs")
+		}),
+		"{Errors:?}"
+	);
 
 	let Clean = Scratch("duplicate-guard-clean");
 
@@ -8579,6 +8599,11 @@ fn duplicate_guard_reports_local_guards_and_accepts_shared_owners() {
 	Write_Fixture(
 		&Clean,
 		"Element/Mountain/Test/Clean.rs",
+		"use TestSupport::Scratch;\n\nfn Fixture(Root:&Path) {\n\tlet _ = Scratch::Dir::Fn(\"clean\", \"tree\");\n}\n",
+	);
+	Write_Fixture(
+		&Clean,
+		"Element/Water/Core/Test/Clean.rs",
 		"use TestSupport::Scratch;\n\nfn Fixture(Root:&Path) {\n\tlet _ = Scratch::Dir::Fn(\"clean\", \"tree\");\n}\n",
 	);
 

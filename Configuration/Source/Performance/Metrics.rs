@@ -1145,6 +1145,10 @@ pub struct Report {
 	/// Test and verification outcome metrics, when supplied or observed.
 	pub Verification:Option<Verification_Row>,
 
+	/// Last completed verification-ledger prune/invalidation snapshot, when observed.
+	#[serde(default)]
+	pub Verification_Prune:Option<crate::Validate::Incremental::Prune_Report>,
+
 	/// Shared `Build::Pipeline` DAG/checkpoint outcome projection, when a
 	/// pipeline run was supplied.
 	#[serde(default)]
@@ -1184,6 +1188,9 @@ pub struct Sample {
 
 	/// Shared verification ledger rows from `Validate::Incremental::Outcomes`.
 	pub Outcomes:Vec<crate::Validate::Incremental::Outcome_Row>,
+
+	/// Last completed verification-ledger prune/invalidation snapshot.
+	pub Verification_Prune:Option<crate::Validate::Incremental::Prune_Report>,
 
 	/// Parallel shard lanes used by the test run, when known.
 	pub Parallel_Lanes:Option<usize>,
@@ -1955,6 +1962,8 @@ pub fn Build(Sample:&Sample) -> Report {
 
 		Verification,
 
+		Verification_Prune:Sample.Verification_Prune.clone(),
+
 		Pipeline:Sample.Pipeline.clone(),
 
 		Execution:Sample.Execution.as_ref().map(Execution_Row::From),
@@ -2170,6 +2179,8 @@ pub fn Process_Sample(
 
 		Outcomes:Vec::new(),
 
+		Verification_Prune:crate::Validate::Incremental::Last_Prune(),
+
 		Parallel_Lanes:None,
 
 		Pipeline:None,
@@ -2377,6 +2388,7 @@ pub fn Render_JSONL(Report:&Report) -> String {
 		("package", Report.Package.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("selection", Report.Selection.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("verification", Report.Verification.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("verification-prune", Report.Verification_Prune.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("pipeline", Report.Pipeline.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("execution", Report.Execution.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
 		("fanout", serde_json::to_value(&Report.Fanout).ok()),

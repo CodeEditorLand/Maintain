@@ -19,7 +19,7 @@
 //! - RPC method ownership is NOT owned here. The single ownership artifact is
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts`
 //!   (`MainThreadMethodRows`, generated from the typed policy owner
-//!   `Element/Maintain/CodegenGenerator/Source/Generator/ MainThreadProtocol/Policy.rs`
+//!   `Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol/Policy.rs`
 //!   by `Maintain Codegen/Source/Generator/MainThreadProtocol.rs`). Consumers
 //!   of ownership read that artifact; do not add an ownership table here.
 //! - `Derive` implements `Hosted::Derivation::Domain`

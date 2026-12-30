@@ -279,6 +279,12 @@ pub fn Fn(
 				.map(|Each| Each.To_JSON())
 				.unwrap_or(serde_json::Value::Null),
 		),
+		(
+			"verification_prune",
+			crate::Validate::Incremental::Last_Prune()
+				.map(|Each| Each.To_JSON())
+				.unwrap_or(serde_json::Value::Null),
+		),
 	];
 
 	let Passed = if JSON {
@@ -296,6 +302,13 @@ pub fn Fn(
 		);
 
 		println!("{}", serde_json::json!({"kind":"savings","savings":Savings}));
+
+		if let Some(Prune) = crate::Validate::Incremental::Last_Prune() {
+			println!(
+				"{}",
+				serde_json::json!({"kind":"verification-prune","verification_prune":Prune.To_JSON()})
+			);
+		}
 
 		Report.Ok(Strict)
 	} else {

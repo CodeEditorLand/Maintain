@@ -613,6 +613,20 @@ fn Print_Metrics(Report:&super::Metrics::Report, JSON:bool) {
 			);
 		}
 	}
+
+	if let Some(Prune) = &Report.Verification_Prune {
+		println!(
+			"  verification-prune: scanned={} kept={} pruned={} corrupt={} failed={} reclaimed_bytes={} invalidated={} namespaces={}",
+			Prune.Scanned,
+			Prune.Kept,
+			Prune.Pruned,
+			Prune.Corrupt,
+			Prune.Failed,
+			Prune.Reclaimed_Bytes,
+			Prune.Invalidated,
+			Prune.Namespaces.len(),
+		);
+	}
 }
 
 fn Print_Plan(JSON:bool) {

@@ -86,6 +86,12 @@ fn Fn() {
 	)
 	.is_err());
 
+	assert!(Host::Validate(
+		"Water.Source",
+		"https://rust.documentation.water.source.editor.land/"
+	)
+	.is_err());
+
 	Header::Fn(&At, &Target.Directory).expect("write headers");
 
 	let Doc = Target.Directory.join(Tree::Path).join("doc");
@@ -133,6 +139,47 @@ fn Fn() {
 
 	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("verify restored");
 
+	fs::write(&Headers_Path, "/*\n  stale\n").expect("stale headers for repair");
+
+	let Repaired = Publish::Repair::Fn(
+		&At,
+		&Target,
+		|Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
+			Header::Fn(Root, &Target.Directory).expect("repair headers");
+
+			Ok(Render::Outcome::Struct {
+				Name:Target.Name.clone(),
+
+				Code:0,
+
+				Stdout:String::new(),
+
+				Stderr:String::new(),
+
+				Cache:Hosted::Stage::Cache_Status::Uncached,
+
+				Why:Hosted::Stage::Why_Rebuilt::Always_Run,
+
+				Input_Digest:String::new(),
+
+				Output_Digest:None,
+
+				Changed:false,
+			})
+		},
+	)
+	.expect("repair headers");
+
+	assert!(Repaired.Repaired);
+
+	assert!(Repaired.Recorded);
+
+	assert!(Repaired.Success);
+
+	let Expected = Publish::Cache::Expected(&At, "Water").expect("expected after repair");
+
+	Publish::Verify::Fn(&At, &Target, Some(&Expected)).expect("verify repaired");
+
 	{
 		let Unrecorded =
 			crate::Support::Land::Fn("documentation-publish-header-policy-unrecorded");
@@ -172,8 +219,11 @@ fn Fn() {
 
 use std::fs;
 
+use std::path::Path;
+
+use ::Generator::Runtime::Error::Result::Type;
 use LibraryMaintain::Documentation::{
 	Header, Policy,
 	Publish::{self, Cache_Policy, Host},
-	Tree,
+	Render, Scope, Tree,
 };

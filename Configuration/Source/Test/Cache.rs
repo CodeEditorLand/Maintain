@@ -115,7 +115,7 @@ pub fn Maintain(
 
 	DryRun:bool,
 ) -> Prune_Report {
-	if DryRun {
+	if DryRun || Plan.Mode == crate::Test::Impact::Mode::Full {
 		return Prune_Report::default();
 	}
 

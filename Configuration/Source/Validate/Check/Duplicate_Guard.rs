@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Scans every `Element/<Name>/Test` and `Substrate/<Name>/Test` tree and
-//!   reports an `Error` for every local redefinition that a shared TestSupport
-//!   owner already provides: `Environment_Guard`/`Root_Environment_Guard`,
+//! - Scans every crate `Test` tree under `Element` and `Substrate` (a `Test`
+//!   directory beside a crate root at any depth, including Water subcrates and
+//!   leaf crates; `Source`/`Configuration` inline test directories are skipped)
+//!   and reports an `Error` for every local redefinition that a shared
+//!   TestSupport owner already provides: `Environment_Guard`/`Root_Environment_Guard`,
 //!   `Capture_Guard`/`Stage_Capture_Guard`, `static SERIAL`/`fn Serial(`/
 //!   `fn Serial_Guard(`, `static CAPTURED`, `fn Last_Stage(`/
 //!   `fn Clear_Captured(`, single-field `struct Temp`/`struct Scratch` RAII
@@ -12,13 +14,9 @@
 //!   helpers whose body calls `fs::write` instead of
 //!   `TestSupport::Scratch::Write::Fn`.
 //! - Reports `no-duplicate-test-guards` for those redefinitions and
-//!   `no-ad-hoc-test-scratch-roots` for `std::env::temp_dir` use in the governed
-//!   shared-fixture Test trees: `Element/Maintain/Test`, `Element/Rest/Test`,
-//!   `Element/Common/Test`, `Element/Exchange/Test`, `Element/Vine/Test`,
-//!   `Element/Water/Test`, `Element/Cache/Test`, `Element/Mountain/Test`,
-//!   `Substrate/Hosted/Test`, `Substrate/Store/Test`,
-//!   `Substrate/Eliminate/Test`, `Substrate/Constructive/Test`,
-//!   `Substrate/Connective/Test`, `Substrate/TestSupport/Test`.
+//!   `no-ad-hoc-test-scratch-roots` for `std::env::temp_dir` use in every
+//!   scanned crate Test tree (all 44 current Element/Substrate Test trees,
+//!   including Water subcrates and leaf crates).
 //! - Shared TestSupport owners are the fix: `TestSupport::{Environment, Serial}`,
 //!   `TestSupport::Scratch::{Dir, File, Clean, Temp, Write}` and (with the
 //!   optional Hosted feature) `TestSupport::Stage::Capture`.
@@ -91,7 +89,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					));
 				}
 
-				if Governed_Tree(&Relative) && Trimmed.contains("std::env::temp_dir") {
+				if Trimmed.contains("std::env::temp_dir") {
 					Scratch_Roots.push(format!("{Relative}:{}: `{Trimmed}`", Index + 1));
 				}
 			}
@@ -149,27 +147,54 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	Out
 }
 
-/// The `Element/<Name>/Test` and `Substrate/<Name>/Test` trees under `Root`.
+/// Every crate `Test` tree under `Element` and `Substrate` at any crate depth.
 fn Test_Trees(Root:&Path) -> Vec<PathBuf> {
 	let mut Out = Vec::new();
 
 	for Parent in ["Element", "Substrate"] {
-		let Ok(Entries) = std::fs::read_dir(Root.join(Parent)) else {
-			continue;
-		};
-
-		for Each in Entries.flatten() {
-			let Candidate = Each.path().join("Test");
-
-			if Candidate.is_dir() {
-				Out.push(Candidate);
-			}
-		}
+		Collect_Test_Trees(&Root.join(Parent), &mut Out);
 	}
 
 	Out.sort();
 
+	Out.dedup();
+
 	Out
+}
+
+/// Collect crate-root `Test` directories below `Directory`, skipping inline
+/// `Source`/`Configuration` unit-test trees and build/vendor directories.
+fn Collect_Test_Trees(Directory:&Path, Out:&mut Vec<PathBuf>) {
+	let Ok(Entries) = std::fs::read_dir(Directory) else {
+		return;
+	};
+
+	for Each in Entries.flatten() {
+		let Path = Each.path();
+
+		if !Path.is_dir() {
+			continue;
+		}
+
+		let Name = Path.file_name().and_then(|Value| Value.to_str()).unwrap_or("");
+
+		if Name == "Test" {
+			Out.push(Path);
+
+			continue;
+		}
+
+		if matches!(
+			Name,
+			"Source" | "Configuration" | "Dependency" | "Documentation" | "Generated"
+				| "generated" | "Target" | "target" | "node_modules" | "dist" | "vendor"
+				| "Vendor" | ".git" | "coverage" | ".turbo" | ".astro"
+		) {
+			continue;
+		}
+
+		Collect_Test_Trees(&Path, Out);
+	}
 }
 
 /// Whether one trimmed line declares a guard or RAII wrapper that a shared
@@ -216,27 +241,6 @@ fn Is_Write_Helper(Line:&str, Lines:&[&str], Index:usize) -> bool {
 	Body.contains("fs::write(") && !Body.contains("TestSupport::Scratch::Write::Fn")
 }
 
-/// Whether `Relative` belongs to one of the governed shared-fixture Test trees.
-fn Governed_Tree(Relative:&str) -> bool {
-	[
-		"Element/Maintain/Test/",
-		"Element/Rest/Test/",
-		"Element/Common/Test/",
-		"Element/Exchange/Test/",
-		"Element/Vine/Test/",
-		"Element/Water/Test/",
-		"Element/Cache/Test/",
-		"Element/Mountain/Test/",
-		"Substrate/Hosted/Test/",
-		"Substrate/Store/Test/",
-		"Substrate/Eliminate/Test/",
-		"Substrate/Constructive/Test/",
-		"Substrate/Connective/Test/",
-		"Substrate/TestSupport/Test/",
-	]
-	.iter()
-	.any(|Prefix| Relative.starts_with(Prefix))
-}
 
 /// Directory names never scanned inside Test trees.
 const Ignore_Directories:&[&str] = &[

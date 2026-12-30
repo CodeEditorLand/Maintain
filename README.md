@@ -510,7 +510,7 @@ graph LR
 | Repository     | `Element/Maintain/Repository/Source/`                                                                              | The git operations: status, hooks, init, modules, license, reset, identity, setting, merge, rebase, pin, default, rename, sync, configure, transport, origin, advance, branch, absorb, garbage, commit-graph, prune, save.                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Update         | `Configuration/Source/Update.rs`, `Configuration/Source/Update/`                                                   | The plan/apply/refuse decision and the tooling inventory (`Plan`, `Apply`, `Install`, `Pin`, `Verify`, `Tools`, `Scopes`).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | Format         | `Element/Maintain/Format/Source/`                                                                                  | The six format passes (`Shell`, `Rust`, `Prettier`, `Python`, `Markdown`, `Dos2Unix`), line endings, Markdown tables and the report.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Codegen        | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/Engine/`, `Element/Maintain/Codegen*/Source/`     | The generators declared by `Codegen::Engine::Verb::Enum` live in the `CodegenEngine`, `CodegenOutput`, `CodegenProduct`, `CodegenSync`, `CodegenContract` and `CodegenGenerator` leaf crates; Maintain keeps the dispatch (`Engine::All`, `Reconcile`, `Run`, `Verb`). The shared write effect, output lines, table template and write stage live in the `Generator` leaf crate.                                                                                                                                                                                                                                      |
+| Codegen        | `Configuration/Source/Codegen.rs`, `Configuration/Source/Codegen/Engine/`, `Element/Maintain/Codegen*/Source/`     | The generators declared by `Codegen::Engine::Verb::Enum` live in the Codegen* generator-family leaf crates (`CodegenEngine`, `CodegenOutput`, `CodegenProduct`, `CodegenSync`, `CodegenContract`, `CodegenIdentity`, `CodegenServices`, `CodegenSurface`, `CodegenProtocol`, `CodegenReverse`, `CodegenLanguageFeatureSurface`, `CodegenMainThreadProtocol`, `CodegenSkyBridgeAdapters`, `CodegenValueConverters`, `CodegenTerminalRegistry`, `CodegenURISchemeRegistry`, `CodegenEnvironmentRegistry`, `CodegenEnvironmentDescriptor`, `CodegenEndpoint`, `CodegenDiagnosticRegistry`, `CodegenDirectoryFence`, `CodegenObjectOwnership`, `CodegenPathLayout`); Maintain keeps the dispatch (`Engine::All`, `Reconcile`, `Run`, `Verb`). The shared write effect, output lines, table template and write stage live in the `Generator` leaf crate.                                                                                                                                                                                                                                      |
 | Documentation  | `Configuration/Source/Documentation.rs`, `Configuration/Source/Documentation/`                                     | The rustdoc trees: per-Element and aggregate render, the currency check and the policy.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | Template       | `Configuration/Source/Template.rs`, `Configuration/Source/Template/`                                               | An Element's exported template rendered by Topcoat through `Grammar::Template!` into its Markdown index.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | Manual         | `Configuration/Source/Manual.rs`, `Configuration/Source/Manual/`                                                   | The generated build manual: catalog, Topcoat-rendered pages, JSON index and icon publication for every profile, flavor, shell and preset.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -565,8 +565,8 @@ graph LR
 | Crate                     | Path                   | Role                                                                                                                                                                                                                                |
 | ------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`Maintain`][Maintain] 💪🏻 | `Configuration/Source` | [Maintain][Maintain] itself (rlib + bin): the bounded contexts, the CLI and the `Maintain::*` module paths.                                                                                                                         |
-| `Codegen`                 | `Codegen`              | The code-generation leaf crate: the product, protocol, DTO, transport, tier and sync generators, the contract generator, the cross-language contract codec and the `Maintain.Codegen.DTO` derivation domain.                        |
-| `Derive`                  | `Derive`               | The self-contained source-derivation leaf crate: the moved projection contexts over upstream modules.                                                                                                                               |
+| `Codegen*`                | `Codegen*`             | The split code-generation leaf crates: contract, diagnostic registry, directory fence, endpoint, engine, environment descriptor/registry, identity, language feature surface, main-thread protocol, object ownership, output, path layout, product, protocol, reverse, services, SkyBridge adapters, surface, sync, terminal registry, URI scheme registry and value converters. |
+| `Derive`                  | `Derive`               | The base source-derivation leaf crate (`Command`, `Define`, `Diff`, `IPC`, `Registration`, `Relay`, `Table`); the split `Derive*` leaf crates hold the projection contexts over upstream modules.                                |
 | `FeatureCore`             | `FeatureCore`          | The canonical feature and capability registry leaf crate: the declared feature rows, capability rows and typed model.                                                                                                               |
 | `Generator`               | `Generator`            | The shared generator support leaf crate: the one error enum, emit record, table template, codegen write stage, TypeScript type-check gate, template filler, typed fact reader, regeneration instruction and stage telemetry bridge. |
 | `Grammar`                 | `Grammar`              | Proc-macro crate: `Grammar::Closed_Forms!` (the closed Console command grammar), `Grammar::Template!` (the Element template registry) and `Grammar::ModuleTree!`.                                                                   |
@@ -615,17 +615,12 @@ Maintain/
 │       ├── Main.rs             # Binary entry
 │       ├── CLI/                # Verb.rs, Root.rs, Version.rs, Build.rs, Run/, Eliminate.rs + Eliminate/
 │       ├── Build/              # Contract, Driver, Resolution, Transaction: profiles, variants, flavors, lock, Tauri, editing
-│       ├── Codegen/            # Engine (All, Reconcile, Run, Verb): the dispatch declared by Codegen::Engine::Verb::Enum; generators live in Codegen/Source
+│       ├── Codegen/            # Engine (All, Reconcile, Run, Verb): the dispatch declared by Codegen::Engine::Verb::Enum; generator families live in the Codegen* leaf crates
 │       ├── Configuration/      # .vscode/land-config.json model
-│       ├── Derive/             # Implementation (the registry/provenance-dependent ledger); other contexts live in Derive/Source
 │       ├── Documentation/      # rustdoc render, verify, policy, scope, tree
-│       ├── Format/             # Shell, Rust, Prettier, Python, Markdown, Dos2Unix, line endings, tables
 │       ├── Inventory/          # Fork, Manifest, Row
 │       ├── Knowledge/          # Ask, Claim, Dispatch, Reader, Reconcile and the store round trip
 │       ├── Policy/             # compiled policy and defaults
-│       ├── Query/              # Typed construction exchange (feature "Query")
-│       ├── Release/            # Version, members, notes
-│       ├── Repository/         # Git operations (Status ... Save)
 │       ├── Run/                # Development server, environment merge, profiles
 │       ├── Script/             # Profile, Environment, Marker, Clean, Capture, Sign, Notarize, Updater
 │       ├── Template/           # Registry, model rendering (Grammar::Template!)
@@ -695,17 +690,9 @@ Maintain/
 │       ├── Library.rs
 │       ├── Lexeme.rs
 │       └── Runtime/              # Library.rs declares Command, Pool, Project, Report, Root, Shell and Walk at the crate root
-├── Codegen/                    # Code-generation leaf crate (Generator, Output, Product, Sync, Engine::Contract, Contract, Derivation::DTO)
-│   ├── Cargo.toml
-│   └── Source/
-│       ├── Library.rs
-│       ├── Lexeme.rs
-│       ├── Engine.rs + Engine/Contract
-│       ├── Generator.rs + Generator/
-│       ├── Output.rs + Output/{Tier,Transport}
-│       ├── Product.rs + Product/
-│       ├── Sync.rs + Sync/
-│       └── Contract.rs + Contract/ + Derivation/DTO.rs
+├── Derive/                     # Base source-derivation leaf crate (Command, Define, Diff, IPC, Registration, Relay, Table)
+├── Derive*/                    # Split derivation leaf crates (Channel, DTO, Discard, Editor, FactKeys, Handler, Implementation, Reverse, Run, Runtime, SkyChannel, Track, Transport)
+├── Codegen*/                   # Split code-generation leaf crates (Contract, DiagnosticRegistry, DirectoryFence, Endpoint, Engine, EnvironmentDescriptor, EnvironmentRegistry, Identity, LanguageFeatureSurface, MainThreadProtocol, ObjectOwnership, Output, PathLayout, Product, Protocol, Reverse, Services, SkyBridgeAdapters, Surface, Sync, TerminalRegistry, URISchemeRegistry, ValueConverters)
 ├── FeatureCore/                # Canonical feature and capability registry leaf crate (Model, Registry)
 │   ├── Cargo.toml
 │   └── Source/
@@ -940,7 +927,7 @@ cargo run -p Maintain -- Run --Profile debug-mountain
 cargo run -p Maintain -- Eliminate --Path ./Source --Glob '**/*.rs' --DryRun
 
 # type-check a TypeScript file with the tsrs compiler library
-cargo run -p Maintain -- TypeCheck --Path ./Codegen/Source/ProductIdentity.ts
+cargo run -p Maintain -- TypeCheck --Path ./CodegenIdentity/Source/ProductIdentity.ts
 
 # fill the knowledge store, then poll what was published
 cargo run -p Maintain -- Knowledge --Ingest ./Fact.json

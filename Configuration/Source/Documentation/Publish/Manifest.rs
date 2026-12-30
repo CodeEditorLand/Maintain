@@ -12,8 +12,8 @@
 //!   the tree's own `Documentation/Rust/doc` directory through
 //!   `Hosted::Digest::Tree::Manifest`/`Directory`, `Hosted::Digest::Bytes` and
 //!   `Hosted::Digest::File`; validates the `_headers` cache policy through
-//!   `Cache_Policy::From_Headers`; aggregate links come from `Scope::Resolve`
-//!   and `Host::Fn`.
+//!   `Cache_Policy::From_Headers` and the base/link hosts through
+//!   `Host::Validate`; aggregate links come from `Scope::Resolve` and `Host::Fn`.
 //! - `Cache_Key(&Struct) -> String`: canonical digest over schema, tree, base
 //!   URL, directory, headers digest, cache policy, files digest and link rows.
 //!
@@ -162,12 +162,20 @@ pub fn Fn(LandRoot:&Path, Target:&Scope::Struct) -> Result<Struct, String> {
 		false => Vec::new(),
 	};
 
+	for Link in &Links {
+		crate::Documentation::Publish::Host::Validate(&Link.Name, &Link.URL)?;
+	}
+
+	let Base_URL = crate::Documentation::Publish::Host::Fn(&Target.Name);
+
+	crate::Documentation::Publish::Host::Validate(&Target.Name, &Base_URL)?;
+
 	let mut Manifest = Struct {
 		Schema:Schema.to_string(),
 
 		Tree:Target.Name.clone(),
 
-		Base_URL:crate::Documentation::Publish::Host::Fn(&Target.Name),
+		Base_URL,
 
 		Directory:crate::Documentation::Render::Location::Fn(LandRoot, Target),
 

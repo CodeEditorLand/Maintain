@@ -46,6 +46,10 @@ pub fn Fn(
 		return Err("publish manifest schema mismatch".to_string());
 	}
 
+	if Manifest.Tree != Target.Name {
+		return Err("publish manifest tree mismatch".to_string());
+	}
+
 	crate::Documentation::Publish::Host::Validate(&Target.Name, &Manifest.Base_URL)?;
 
 	let Doc = Target
@@ -56,6 +60,13 @@ pub fn Fn(
 	if Target.Name == crate::Documentation::Render::Aggregate::Const {
 		if Target.Directory != LandRoot {
 			return Err("aggregate tree directory is not the Land root".to_string());
+		}
+
+		if Manifest.Directory != "Documentation/Rust/doc" {
+			return Err(format!(
+				"aggregate publish directory mismatch: {}",
+				Manifest.Directory
+			));
 		}
 	} else if let Ok(Relative) = Target.Directory.strip_prefix(LandRoot) {
 		let Parts:Vec<String> = Relative
@@ -75,6 +86,16 @@ pub fn Fn(
 				return Err(
 					"element tree merged into aggregate doc directory".to_string(),
 				);
+			}
+
+			let Expected_Directory =
+				format!("Element/{}/Documentation/Rust/doc", Target.Name);
+
+			if Manifest.Directory != Expected_Directory {
+				return Err(format!(
+					"element publish directory mismatch: {}",
+					Manifest.Directory
+				));
 			}
 
 			let Targets = crate::Documentation::Render::Crate::Targets(&Target.Directory)

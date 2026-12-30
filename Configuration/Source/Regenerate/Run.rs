@@ -101,11 +101,27 @@ pub fn Fn(
 		);
 	}
 
-	let Impact = crate::Validate::Impact::Closure_JSON(
+	let Full_Query = crate::Validate::Impact::Query_Request(
 		&Root,
 		&crate::Validate::Select::Request::default(),
-	)
-	.unwrap_or_else(|Why| serde_json::json!({ "error": Why }));
+	);
+
+	let Impact = match &Full_Query {
+		Ok(Query) => Query.Closure_JSON(),
+
+		Err(Why) => serde_json::json!({ "error": Why }),
+	};
+
+	let Savings_Impact = match &Full_Query {
+		Ok(Query) => serde_json::to_value(
+			crate::Performance::Metrics::Impact_Selection::From_Closure(
+				&Query.Closure(),
+			),
+		)
+		.unwrap_or(serde_json::Value::Null),
+
+		Err(_) => serde_json::Value::Null,
+	};
 
 	if JSON {
 		let mut Value = Report.To_JSON();
@@ -122,6 +138,7 @@ pub fn Fn(
 				String::from("savings"),
 				serde_json::json!({
 					"cache": crate::Validate::Incremental::Cache_Savings(&Root),
+					"impact": Savings_Impact,
 					"regenerate": Report.Cache_Savings(),
 					"selection": serde_json::Value::Null,
 				}),
