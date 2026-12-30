@@ -21,7 +21,7 @@
 //!     no gate; an unknown owner or generator, a git failure or a plan build
 //!     failure is refused.
 //!   - `--JSON`: print the gate report through the shared
-//!     `Validate::Report::Print_With_Extras` owner with `selection`, `impact`, `outcomes`,
+//!     `ValidateModel::Report::Print_With_Extras` owner with `selection`, `impact`, `outcomes`,
 //!     `savings`, `verification_prune` and `full` keys; `--JSONL` prints the
 //!     report JSONL, the shared outcomes JSONL, one savings line and one
 //!     `verification-prune` line; `--Outcomes` prints the shared verification
