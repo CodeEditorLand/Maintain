@@ -50,5 +50,5 @@ pub(crate) fn Fn(Rows:&[Reverse::Project::Route::Struct::Struct]) {
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeSet;
-use ::CodegenGenerator::Generator::Reverse as ReverseCodegen;
+use ::CodegenReverse::Reverse as ReverseCodegen;
 use DeriveReverse::Reverse;

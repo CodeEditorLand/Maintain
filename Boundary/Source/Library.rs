@@ -14,7 +14,7 @@
 //! - `Contract::ForbiddenDeps::Const`: crates Maintain must never depend on
 //!   (`Water`, `Schema`, `Policy`, `Extension`, `Harness`, `Oracle`, `Shock`,
 //!   `Coverage`, `Parity`, `Reverse`, `Flow`, `Addon`, `Script`, `Keys`,
-//!   `Research`, `Driver`); the active leaf crate `Compile` is allowed.
+//!   `Research`, `Driver`); the active leaf crates `Compile` and `Oracle` are allowed.
 //! - `Scan::Scan_Text::Fn(Text) -> Vec<(usize, &'static str)>`: line-numbered
 //!   hits of a forbidden token in code lines; `//` comments are not facts and
 //!   tokens match only as whole file-name tokens.

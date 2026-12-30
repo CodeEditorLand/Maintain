@@ -1707,6 +1707,37 @@ pub const Cross_Owner_Prefixes:&[&str] = &[
 	".config/land",
 ];
 
+/// Per-namespace counts of one verification-ledger prune pass.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Prune_Namespace_Row {
+	/// Verification namespace (`maintain-test`, `maintain-gate`, ...).
+	pub Namespace:String,
+
+	/// Semantic stage label owning the namespace.
+	pub Stage:String,
+
+	/// Verification rows inspected in this namespace.
+	pub Scanned:u64,
+
+	/// Valid verification rows kept in this namespace.
+	pub Kept:u64,
+
+	/// Valid stale rows evicted in this namespace.
+	pub Pruned:u64,
+
+	/// Corrupt/invalid rows or missing report objects evicted in this namespace.
+	pub Corrupt:u64,
+
+	/// Evictions refused by leases/locks or filesystem failures.
+	pub Failed:u64,
+}
+
+static PENDING_INVALIDATED:std::sync::atomic::AtomicU64 =
+	std::sync::atomic::AtomicU64::new(0);
+
+static LAST_PRUNE:std::sync::Mutex<Option<Prune_Report>> =
+	std::sync::Mutex::new(None);
+
 /// Counts and reclaimed bytes of one bounded verification-ledger prune pass.
 #[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Prune_Report {
@@ -1727,28 +1758,56 @@ pub struct Prune_Report {
 
 	/// Cache bytes reclaimed by the shared collection pass (entry envelopes and swept objects).
 	pub Reclaimed_Bytes:u64,
+
+	/// Cross-owner invalidation entries evicted since the previous prune pass.
+	#[serde(default)]
+	pub Invalidated:u64,
+
+	/// Per-namespace counts sorted by namespace.
+	#[serde(default)]
+	pub Namespaces:Vec<Prune_Namespace_Row>,
 }
 
 impl Prune_Report {
 	/// One-line deterministic summary.
 	pub fn Summary(&self) -> String {
 		format!(
-			"cache-prune scanned={} kept={} pruned={} corrupt={} failed={} reclaimed-bytes={}",
+			"cache-prune scanned={} kept={} pruned={} corrupt={} failed={} reclaimed-bytes={} invalidated={} namespaces={}",
 			self.Scanned,
 			self.Kept,
 			self.Pruned,
 			self.Corrupt,
 			self.Failed,
-			self.Reclaimed_Bytes
+			self.Reclaimed_Bytes,
+			self.Invalidated,
+			self.Namespaces.len()
 		)
 	}
 
 	/// Serialized prune report.
 	pub fn To_JSON(&self) -> serde_json::Value {
+		let Namespaces:Vec<serde_json::Value> = self
+			.Namespaces
+			.iter()
+			.map(|Each| {
+				serde_json::json!({
+					"corrupt": Each.Corrupt,
+					"failed": Each.Failed,
+					"kept": Each.Kept,
+					"namespace": Each.Namespace,
+					"pruned": Each.Pruned,
+					"scanned": Each.Scanned,
+					"stage": Each.Stage,
+				})
+			})
+			.collect();
+
 		serde_json::json!({
 			"corrupt": self.Corrupt,
 			"failed": self.Failed,
+			"invalidated": self.Invalidated,
 			"kept": self.Kept,
+			"namespaces": Namespaces,
 			"pruned": self.Pruned,
 			"reclaimed_bytes": self.Reclaimed_Bytes,
 			"scanned": self.Scanned,
@@ -1772,6 +1831,36 @@ pub fn Namespace_For_Stage(Stage:&str) -> String {
 		},
 
 		_ => Namespace_Of(Stage),
+	}
+}
+
+fn Stage_For_Namespace(Namespace:&str) -> String {
+	match Namespace {
+		"maintain-test" => String::from("Maintain.Test"),
+
+		"maintain-validate" | "maintain-validate-certificate" => {
+			String::from("Maintain.Validate")
+		},
+
+		"maintain-gate" => String::from("Maintain.Gate"),
+
+		"maintain-regenerate" => String::from("Maintain.Regenerate"),
+
+		"maintain-typescript-validity" => {
+			String::from("Maintain.TypeScriptValidity")
+		},
+
+		"maintain-provenance-certificate"
+		| "maintain-provenance-check"
+		| "maintain-provenance-shard" => String::from("Maintain.Provenance"),
+
+		"maintain-documentation-verify" => {
+			String::from("Maintain.Documentation.Verify")
+		},
+
+		"maintain-verification" => String::from("Maintain.Verification"),
+
+		Other => Other.to_string(),
 	}
 }
 
@@ -1877,11 +1966,16 @@ pub fn Prune_With_Dead(
 
 		let mut Corrupt = 0u64;
 
+		let mut Scanned_By:BBTreeMap<String, u64> = BBTreeMap::new();
+
+		let mut Pruned_By:BBTreeMap<String, u64> = BBTreeMap::new();
+
+		let mut Corrupt_By:BBTreeMap<String, u64> = BBTreeMap::new();
+
 		let mut Victims:BBTreeSet<(String, String, String, String)> =
 			BBTreeSet::new();
 
-		let mut Survivors:BBTreeMap<String, Vec<(u64, String, String, String)>> =
-			BBTreeMap::new();
+		let mut Survivors:Vec<(String, u64, String, String, String)> = Vec::new();
 
 		for Entry in Manager.Entries() {
 			let In_Target = if Stage.is_empty() {
@@ -1920,6 +2014,10 @@ pub fn Prune_With_Dead(
 
 					Corrupt += 1;
 
+					*Scanned_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
+
+					*Corrupt_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
+
 					Victims.insert(Identity);
 
 					continue;
@@ -1938,6 +2036,8 @@ pub fn Prune_With_Dead(
 
 			Scanned += 1;
 
+			*Scanned_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
+
 			if Is_Report_Row(&Marker, &Entry.Name)
 				&& Hosted::Stage::Cache::Read_Object(
 					&Manager,
@@ -1947,6 +2047,8 @@ pub fn Prune_With_Dead(
 			{
 				Corrupt += 1;
 
+				*Corrupt_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
+
 				Victims.insert(Identity);
 
 				continue;
@@ -1954,6 +2056,8 @@ pub fn Prune_With_Dead(
 
 			if Extra.is_some_and(|Predicate| Predicate(&Entry)) {
 				Pruned += 1;
+
+				*Pruned_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
 
 				Victims.insert(Identity);
 
@@ -1964,13 +2068,16 @@ pub fn Prune_With_Dead(
 				if !Active.contains(&Entry.Name) {
 					Pruned += 1;
 
+					*Pruned_By.entry(Entry.Namespace.clone()).or_insert(0) += 1;
+
 					Victims.insert(Identity);
 
 					continue;
 				}
 			}
 
-			Survivors.entry(Entry.Namespace.clone()).or_default().push((
+			Survivors.push((
+				Entry.Namespace.clone(),
 				Entry.Updated,
 				Entry.Name.clone(),
 				Entry.Producer.clone(),
@@ -1979,20 +2086,39 @@ pub fn Prune_With_Dead(
 		}
 
 		if Max_Entries > 0 {
-			for (Namespace, mut Rows) in Survivors {
-				if Rows.len() <= Max_Entries {
-					continue;
+			Survivors.sort();
+
+			let mut Index = 0usize;
+
+			while Index < Survivors.len() {
+				let Namespace = Survivors[Index].0.clone();
+
+				let mut End = Index;
+
+				while End < Survivors.len() && Survivors[End].0 == Namespace {
+					End += 1;
 				}
 
-				Rows.sort();
+				let Count = End - Index;
 
-				let Excess = Rows.len() - Max_Entries;
+				if Count > Max_Entries {
+					let Excess = Count - Max_Entries;
 
-				for (_, Name, Producer, Source) in Rows.into_iter().take(Excess) {
-					Pruned += 1;
+					for Each in Survivors[Index..Index + Excess].iter() {
+						Pruned += 1;
 
-					Victims.insert((Namespace.clone(), Name, Producer, Source));
+						*Pruned_By.entry(Namespace.clone()).or_insert(0) += 1;
+
+						Victims.insert((
+							Each.0.clone(),
+							Each.2.clone(),
+							Each.3.clone(),
+							Each.4.clone(),
+						));
+					}
 				}
+
+				Index = End;
 			}
 		}
 
@@ -2015,6 +2141,33 @@ pub fn Prune_With_Dead(
 		let Reclaimed_Bytes =
 			Before.Bytes.saturating_sub(Collected.Snapshot.Bytes);
 
+		let Invalidated =
+			PENDING_INVALIDATED.swap(0, std::sync::atomic::Ordering::Relaxed);
+
+		let mut Namespaces:Vec<Prune_Namespace_Row> = Vec::new();
+
+		for (Namespace, Scanned_Count) in &Scanned_By {
+			let Corrupt_Count = Corrupt_By.get(Namespace).copied().unwrap_or(0);
+
+			let Pruned_Count = Pruned_By.get(Namespace).copied().unwrap_or(0);
+
+			Namespaces.push(Prune_Namespace_Row {
+				Namespace:Namespace.clone(),
+
+				Stage:Stage_For_Namespace(Namespace),
+
+				Scanned:*Scanned_Count,
+
+				Kept:Scanned_Count.saturating_sub(Pruned_Count + Corrupt_Count),
+
+				Pruned:Pruned_Count,
+
+				Corrupt:Corrupt_Count,
+
+				Failed:0,
+			});
+		}
+
 		Prune_Report {
 			Scanned,
 
@@ -2027,8 +2180,16 @@ pub fn Prune_With_Dead(
 			Failed,
 
 			Reclaimed_Bytes,
+
+			Invalidated,
+
+			Namespaces,
 		}
 	});
+
+	if let Ok(mut Guard) = LAST_PRUNE.lock() {
+		*Guard = Some(Report.clone());
+	}
 
 	let mut Detail = Hosted::Stage::Detail::New(
 		Hosted::Stage::Cache_Status::Uncached,
@@ -2093,7 +2254,12 @@ pub fn Invalidate(Root:&std::path::Path, Stage:&str, Name:&str) -> usize {
 		}
 	};
 
-	Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize
+	let Removed =
+		Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize;
+
+	PENDING_INVALIDATED.fetch_add(Removed as u64, std::sync::atomic::Ordering::Relaxed);
+
+	Removed
 }
 
 /// Evict every entry in the verification namespace of `Stage` (every
@@ -2116,7 +2282,12 @@ pub fn Invalidate_Stage(Root:&std::path::Path, Stage:&str) -> usize {
 		None => Is_Verification_Namespace(&Entry.Namespace),
 	};
 
-	Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize
+	let Removed =
+		Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize;
+
+	PENDING_INVALIDATED.fetch_add(Removed as u64, std::sync::atomic::Ordering::Relaxed);
+
+	Removed
 }
 
 /// Evict verification pass/report rows for one slot (`Stage`, `Name`) whose
@@ -2160,7 +2331,12 @@ pub fn Invalidate_Generator(
 			&& Marker.Generator != Generator
 	};
 
-	Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize
+	let Removed =
+		Hosted::Stage::Cache::Collect_With_Dead(&Manager, None, &Dead).Dead as usize;
+
+	PENDING_INVALIDATED.fetch_add(Removed as u64, std::sync::atomic::Ordering::Relaxed);
+
+	Removed
 }
 
 /// Invalidate every verification outcome entry when a cross-owner metadata or
@@ -2172,6 +2348,27 @@ pub fn Invalidate_Cross_Owner(Root:&std::path::Path, Changed:&[String]) -> usize
 	}
 
 	Invalidate_Stage(Root, "")
+}
+
+/// Last completed verification prune report in this process (telemetry
+/// snapshot for `Performance::Metrics` and CLI verification reports; no
+/// second cache or store).
+pub fn Last_Prune() -> Option<Prune_Report> {
+	LAST_PRUNE.lock().ok().and_then(|Guard| Guard.clone())
+}
+
+/// Pending cross-owner invalidation count not yet folded into a prune report.
+pub fn Last_Invalidated() -> u64 {
+	PENDING_INVALIDATED.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// Reset process-local prune/invalidation snapshots for test isolation.
+pub fn Reset_Prune_State() {
+	PENDING_INVALIDATED.store(0, std::sync::atomic::Ordering::Relaxed);
+
+	if let Ok(mut Guard) = LAST_PRUNE.lock() {
+		*Guard = None;
+	}
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

@@ -273,7 +273,7 @@ fn Fn() {
 	.expect("read Implementation derive");
 
 	assert!(
-		Implementation_Source.contains("::DeriveChannel::SkyChannel::Rows::Fn"),
+		Implementation_Source.contains("::DeriveSkyChannel::SkyChannel::Rows::Fn"),
 		"Implementation reads the Derive SkyChannel rows owner"
 	);
 

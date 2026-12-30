@@ -48,12 +48,6 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::{
-	path::Path,
-	sync::atomic::{AtomicUsize, Ordering},
-	time::Duration,
-};
-
 fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
 	static NEXT:AtomicUsize = AtomicUsize::new(0);
 
@@ -669,6 +663,12 @@ fn Stage_Cache_Collect_With_Dead_And_Virtual_Report_Retention_Work() {
 
 	assert!(Pass(Root, Incremental::Stage_Validate, "After_Bypass", "gen-after"));
 }
+
+use std::{
+	path::Path,
+	sync::atomic::{AtomicUsize, Ordering},
+	time::Duration,
+};
 
 use LibraryMaintain::Validate::Incremental;
 

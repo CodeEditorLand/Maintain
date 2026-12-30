@@ -6,7 +6,7 @@
 //!   owns no definition.
 //! - Maintain keeps the dispatch and CLI categories (`All`, `Reconcile`, `Run`,
 //!   `Verb`) under `Maintain::Codegen::Engine`; the contract generator is
-//!   reached through `::Codegen::Engine::Contract`.
+//!   reached through `::CodegenEngine::Engine::Contract`.
 //!
 //! ## Limits
 //!

@@ -106,7 +106,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	let mut Report = Report::New("build-config");
 
-	let CargoConfigText = match std::fs::read_to_string(Root.join(CARGO_CONFIG))
+	let CargoConfigText = match Hosted::Scan::File::Text(Root.join(CARGO_CONFIG))
 	{
 		Ok(Text) => Text,
 
@@ -117,7 +117,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		},
 	};
 
-	let ManifestText = match std::fs::read_to_string(Root.join(MANIFEST)) {
+	let ManifestText = match Hosted::Scan::File::Text(Root.join(MANIFEST)) {
 		Ok(Text) => Text,
 
 		Err(Cause) => {
@@ -536,7 +536,7 @@ fn Hot_Packages(CargoConfig:&toml::Value) -> Vec<String> {
 /// One member manifest parsed as TOML.
 fn Member_Manifest(Root:&Path, Member:&str) -> Option<toml::Value> {
 	let Text =
-		std::fs::read_to_string(Root.join(Member).join("Cargo.toml")).ok()?;
+		Hosted::Scan::File::Text(Root.join(Member).join("Cargo.toml")).ok()?;
 
 	toml::from_str(&Text).ok()
 }
@@ -933,7 +933,7 @@ fn Build_Script_Watch_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 			continue;
 		}
 
-		let Ok(Text) = std::fs::read_to_string(Root.join(&Relative)) else {
+		let Ok(Text) = Hosted::Scan::File::Text(Root.join(&Relative)) else {
 			continue;
 		};
 
@@ -947,14 +947,18 @@ fn Build_Script_Watch_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
 /// must filter root entries and exclude `.git/index`, and the snapshot must
 /// hash only the same semantic entries.
 fn Identity_Inventory_Guard(Root:&Path) -> (bool, String) {
-	let Read = std::fs::read_to_string(
+	let Read = Hosted::Scan::File::Text(
 		Root.join("Substrate/Identity/Source/Inventory/Read.rs"),
 	)
+	.ok()
+	.map(|Text| Text.to_string())
 	.unwrap_or_default();
 
-	let Snapshot = std::fs::read_to_string(
+	let Snapshot = Hosted::Scan::File::Text(
 		Root.join("Substrate/Identity/Source/Snapshot/Read.rs"),
 	)
+	.ok()
+	.map(|Text| Text.to_string())
 	.unwrap_or_default();
 
 	let mut Missing:Vec<&str> = Vec::new();
@@ -1273,7 +1277,7 @@ fn Cache_Identity_Violations(Root:&Path) -> Vec<String> {
 	let mut Out:Vec<String> = Vec::new();
 
 	for &(Relative, Markers) in KEY_SOURCES {
-		let Ok(Text) = std::fs::read_to_string(Root.join(Relative)) else {
+		let Ok(Text) = Hosted::Scan::File::Text(Root.join(Relative)) else {
 			Out.push(format!(
 				"{Relative}: missing cache/generator key source"
 			));
@@ -1460,7 +1464,10 @@ fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
 
 	let mut Out:Vec<String> = Vec::new();
 
-	let Layout_Text = std::fs::read_to_string(Root.join(LAYOUT)).unwrap_or_default();
+	let Layout_Text = Hosted::Scan::File::Text(Root.join(LAYOUT))
+		.ok()
+		.map(|Text| Text.to_string())
+		.unwrap_or_default();
 
 	for &Marker in LAYOUT_MARKERS {
 		if !Layout_Text.contains(Marker) {
@@ -1469,7 +1476,7 @@ fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
 	}
 
 	for &(Relative, Markers) in OWNERS {
-		let Ok(Text) = std::fs::read_to_string(Root.join(Relative)) else {
+		let Ok(Text) = Hosted::Scan::File::Text(Root.join(Relative)) else {
 			Out.push(format!("{Relative}: missing cache owner source"));
 
 			continue;
@@ -1488,9 +1495,11 @@ fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
 		Out.extend(Cache_Layout_Source_Violations(Relative, &Text));
 	}
 
-	let Derivation = std::fs::read_to_string(
+	let Derivation = Hosted::Scan::File::Text(
 		Root.join("Substrate/Hosted/Source/Derivation/Incremental.rs"),
 	)
+	.ok()
+	.map(|Text| Text.to_string())
 	.unwrap_or_default();
 
 	if !Derivation.contains("land-deriver-cache-v1")
@@ -1506,24 +1515,32 @@ fn Cache_Layout_Violations(Root:&Path) -> Vec<String> {
 
 /// Static guard for package-scoped Identity revision and dependency identity.
 fn Identity_Scoped_Guard(Root:&Path) -> (bool, String) {
-	let Digest = std::fs::read_to_string(
+	let Digest = Hosted::Scan::File::Text(
 		Root.join("Substrate/Identity/Source/Snapshot/Digest.rs"),
 	)
+	.ok()
+	.map(|Text| Text.to_string())
 	.unwrap_or_default();
 
-	let Snapshot = std::fs::read_to_string(
+	let Snapshot = Hosted::Scan::File::Text(
 		Root.join("Substrate/Identity/Source/Snapshot.rs"),
 	)
+	.ok()
+	.map(|Text| Text.to_string())
 	.unwrap_or_default();
 
-	let Read = std::fs::read_to_string(
+	let Read = Hosted::Scan::File::Text(
 		Root.join("Substrate/Identity/Source/Snapshot/Read.rs"),
 	)
+	.ok()
+	.map(|Text| Text.to_string())
 	.unwrap_or_default();
 
-	let Dependency = std::fs::read_to_string(
+	let Dependency = Hosted::Scan::File::Text(
 		Root.join("Substrate/Identity/Source/Dependency.rs"),
 	)
+	.ok()
+	.map(|Text| Text.to_string())
 	.unwrap_or_default();
 
 	let mut Missing:Vec<&str> = Vec::new();
@@ -1628,7 +1645,7 @@ fn Walk_Crate_Directories(
 	}
 
 	if !Is_Root {
-		if let Ok(Text) = std::fs::read_to_string(Directory.join("Cargo.toml"))
+		if let Ok(Text) = Hosted::Scan::File::Text(Directory.join("Cargo.toml"))
 		{
 			if toml::from_str::<toml::Value>(&Text)
 				.ok()
@@ -1690,7 +1707,10 @@ fn Discovered_Crate_Directories(Root:&Path, Manifest:&toml::Value) -> Vec<String
 /// `[workspace.dependencies]`, and internal workspace dependency entries point
 /// at current members and are referenced by at least one member.
 fn Workspace_Graph_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
-	let Root_Text = std::fs::read_to_string(Root.join("Cargo.toml")).unwrap_or_default();
+	let Root_Text = Hosted::Scan::File::Text(Root.join("Cargo.toml"))
+		.ok()
+		.map(|Text| Text.to_string())
+		.unwrap_or_default();
 
 	let Root_Manifest:Option<toml::Value> = toml::from_str(&Root_Text).ok();
 

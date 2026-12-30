@@ -181,7 +181,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		Files.sort();
 
 		for File in Files {
-			let Ok(Text) = std::fs::read_to_string(&File) else {
+			let Ok(Text) = Hosted::Scan::File::Text(&File) else {
 				continue;
 			};
 
@@ -269,11 +269,21 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 /// Read and parse one JSON file, returning a rendered error on failure.
 fn ReadJSON(Path:&Path) -> Result<serde_json::Value, String> {
-	serde_json::from_str(
-		&std::fs::read_to_string(Path)
-			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?,
+	let Parsed = Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
+		"tauri-global-api-json",
+		Path,
+		|Text| {
+			serde_json::from_str(Text)
+				.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
+		},
 	)
-	.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
+	.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
+
+	match Parsed.as_ref() {
+		Ok(Value) => Ok(Value.clone()),
+
+		Err(Why) => Err(Why.clone()),
+	}
 }
 
 /// Recursively collect authored runtime script files below `Directory` through

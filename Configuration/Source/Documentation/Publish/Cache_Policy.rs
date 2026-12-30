@@ -9,10 +9,10 @@
 //! - `Immutable_Paths`: `/static.files/*` and `/search.index/*`.
 //! - `Struct`: typed cache policy carried in every publish manifest
 //!   (`HTML`, `Immutable`, `Immutable_Paths`).
-//! - `From_Headers(Headers) -> Result<Struct, String>`: validates the policy text
-//!   carries CORS, frame-ancestor CSP, `! X-Frame-Options`, revalidating
-//!   `/*` Cache-Control and immutable rules for every immutable path, then
-//!   returns the typed policy.
+//! - `From_Headers(Headers) -> Result<Struct, String>`: validates the `_headers`
+//!   blocks: the `/*` block carries CORS, frame-ancestor CSP, `! X-Frame-Options`
+//!   and the revalidating HTML `Cache-Control`, and every immutable path block
+//!   carries the immutable `Cache-Control`; returns the typed policy.
 //!
 //! ## Limits
 //!
@@ -44,23 +44,41 @@ pub struct Struct {
 
 /// Validate the `_headers` cache policy and return its typed projection.
 pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
-	let Required = [
+	let Normalized = Headers.replace("\r\n", "\n");
+
+	let Root = Block(&Normalized, "/*")
+		.ok_or_else(|| "_headers policy missing /* block".to_string())?;
+
+	for Each in [
 		"Access-Control-Allow-Origin: *",
 		"! X-Frame-Options",
 		"Content-Security-Policy: frame-ancestors https://editor.land https://*.editor.land",
-		HTML_Cache_Control,
-		Immutable_Cache_Control,
-	];
-
-	for Each in Required {
-		if !Headers.contains(Each) {
+	] {
+		if !Has_Line(Root, Each) {
 			return Err(format!("_headers policy missing: {Each}"));
 		}
 	}
 
+	let HTML_Line = format!("Cache-Control: {HTML_Cache_Control}");
+
+	if !Has_Line(Root, &HTML_Line) {
+		return Err(format!("_headers policy missing: {HTML_Line}"));
+	}
+
+	let Immutable_Line = format!("Cache-Control: {Immutable_Cache_Control}");
+
+	if Has_Line(Root, &Immutable_Line) {
+		return Err("_headers root block must not use immutable cache policy".to_string());
+	}
+
 	for Path in Immutable_Paths {
-		if !Headers.contains(Path) {
-			return Err(format!("_headers policy missing immutable path: {Path}"));
+		let Section = Block(&Normalized, Path)
+			.ok_or_else(|| format!("_headers policy missing block: {Path}"))?;
+
+		if !Has_Line(Section, &Immutable_Line) {
+			return Err(format!(
+				"_headers policy missing immutable cache rule: {Path}"
+			));
 		}
 	}
 
@@ -74,4 +92,14 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 			.map(|Each| Each.to_string())
 			.collect(),
 	})
+}
+
+fn Block<'A>(Headers:&'A str, Selector:&str) -> Option<&'A str> {
+	Headers.split("\n\n").find(|Each| {
+		Each.lines().map(str::trim).find(|Line| !Line.is_empty()) == Some(Selector)
+	})
+}
+
+fn Has_Line(Block:&str, Line:&str) -> bool {
+	Block.lines().any(|Each| Each.trim() == Line)
 }

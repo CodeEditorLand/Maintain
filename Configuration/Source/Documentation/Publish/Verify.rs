@@ -78,7 +78,7 @@ pub fn Fn(
 			}
 
 			let Targets = crate::Documentation::Render::Crate::Targets(&Target.Directory)
- 				.map_err(|Why| Why.to_string())?;
+				.map_err(|Why| Why.to_string())?;
 
 			if !Targets.is_empty()
 				&& !crate::Documentation::Render::Crate::Shared_Complete(Target)

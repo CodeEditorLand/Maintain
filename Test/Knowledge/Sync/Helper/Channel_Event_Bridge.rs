@@ -9,7 +9,7 @@ fn Fn() {
 	let LandRoot =
 		Root.parent().and_then(|Each| Each.parent()).expect("land root");
 
-	let Channels = ::DeriveChannel::SkyChannel::Rows::Fn(LandRoot)
+	let Channels = ::DeriveSkyChannel::SkyChannel::Rows::Fn(LandRoot)
 		.expect("the sky channels derive");
 
 	let Rows =
@@ -87,5 +87,7 @@ fn Fn() {
 
 use std::path::PathBuf;
 
-use ::DeriveChannel::{Channel::{Extract, Extract::RouteTable}, Handler, SkyChannel, Stub};
+use ::DeriveChannel::{Channel::{Extract, Extract::RouteTable}, Stub};
+use ::DeriveHandler::{Handler};
+use ::DeriveSkyChannel::{SkyChannel};
 use ::Derive::{Define};

@@ -19,7 +19,7 @@ fn Fn() {
 
 	assert_eq!(Events.len(), 192, "the Sky event table pin changed");
 
-	let Rows = ::DeriveChannel::SkyChannel::Rows::Fn(&Land)
+	let Rows = ::DeriveSkyChannel::SkyChannel::Rows::Fn(&Land)
 		.expect("the Sky channel rows derive");
 
 	assert_eq!(Rows.len(), 194, "the SkyChannels row pin changed");
@@ -133,4 +133,6 @@ use ::CodegenSync::Sync::Registry::{
 	Channel as ChannelMirror,
 	SkyEvent as SkyEventMirror,
 };
-use ::DeriveChannel::{Channel::Extract, Handler::Extract as HandlerExtract, SkyChannel::Extract as SkyChannelExtract};
+use ::DeriveChannel::{Channel::Extract};
+use ::DeriveHandler::{Handler::Extract as HandlerExtract};
+use ::DeriveSkyChannel::{SkyChannel::Extract as SkyChannelExtract};

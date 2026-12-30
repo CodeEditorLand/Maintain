@@ -21,13 +21,13 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Manifest = ::CodegenGenerator::Generator::Services::Record::Manifest::Fn();
+	let Manifest = ::CodegenServices::Services::Record::Manifest::Fn();
 
 	let (Services, Schemas) =
-		::CodegenGenerator::Generator::Services::Facts::Fn(&LandRoot)
+		::CodegenServices::Services::Facts::Fn(&LandRoot)
 			.map_err(|Each| Each.to_string())?;
 
-	::CodegenGenerator::Generator::Services::Check::Validate::Fn(
+	::CodegenServices::Services::Check::Validate::Fn(
 		&Manifest, &Services, &Schemas,
 	)?;
 
@@ -37,9 +37,9 @@ pub fn Fn() -> Result<(), String> {
 		})?;
 
 	let Declared =
-		::CodegenGenerator::Generator::Services::Inspect::Interfaces::Fn(&Text);
+		::CodegenServices::Services::Inspect::Interfaces::Fn(&Text);
 
-	let Keys = ::CodegenGenerator::Generator::Services::Inspect::BagKeys::Fn(&Text);
+	let Keys = ::CodegenServices::Services::Inspect::BagKeys::Fn(&Text);
 
 	let mut Manifest_Names:bbtree::unsync::BBTreeMap<&str, usize> =
 		bbtree::unsync::BBTreeMap::new();

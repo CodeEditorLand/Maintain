@@ -1798,7 +1798,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 					"Element/Mountain/Configuration/Source/ExtHostRPC",
 				),
 				String::from(
-					"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Policy.rs",
+					"Element/Maintain/CodegenSurface/Source/Surface/Policy.rs",
 				),
 				String::from("Target/Knowledge.redb#DerivedSurface"),
 			],
@@ -1971,7 +1971,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			),
 
 			Path:String::from(
-				"Element/Maintain/CodegenGenerator/Source/Generator/Surface/Policy.rs",
+				"Element/Maintain/CodegenSurface/Source/Surface/Policy.rs",
 			),
 
 			Rows:OverrideRows.len(),
@@ -2006,7 +2006,7 @@ pub fn Fn(LandRoot:&Path, InFlight:&[Flight]) -> Result<Ledger, String> {
 			Declaration:String::from("RenderPolicy RouteFacts splice"),
 
 			Path:String::from(
-				"Element/Maintain/CodegenGenerator/Source/Generator/Reverse.rs",
+				"Element/Maintain/CodegenReverse/Source/Reverse.rs",
 			),
 
 			Rows:ReverseRows.len(),

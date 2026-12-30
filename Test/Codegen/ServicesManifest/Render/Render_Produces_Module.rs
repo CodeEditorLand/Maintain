@@ -20,6 +20,6 @@ fn Fn() {
 	);
 }
 
-use ::CodegenGenerator::Generator::Services;
+use ::CodegenServices::Services;
 use ::Runtime::Root;
 use LibraryMaintain::Gate;

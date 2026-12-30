@@ -6,5 +6,5 @@ pub(crate) const Const:&str =
 
 use std::path::{Path, PathBuf};
 
-use ::CodegenGenerator::Generator::Reverse as ReverseCodegen;
+use ::CodegenReverse::Reverse as ReverseCodegen;
 use DeriveReverse::Reverse;

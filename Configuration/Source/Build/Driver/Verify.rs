@@ -57,7 +57,7 @@ pub fn Fn(
 	let Document = ::CodegenProduct::Product::Read::Fn(LandRoot)?;
 
 	let Build_Info =
-		::CodegenGenerator::Generator::Identity::BuildInfo::Collect::From_Product(
+		::CodegenIdentity::Identity::BuildInfo::Collect::From_Product(
 			LandRoot,
 			&Document.Data,
 		)?;

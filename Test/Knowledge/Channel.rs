@@ -23,7 +23,7 @@
 //!   `IPC/WindServiceHandlers/Webview.rs` emitter and none of the dynamic
 //!   webview lifecycle files, and the dead terminal closed/opened channels are
 //!   absent.
-//! - `Handler_Unresolved_Refused`: `DeriveChannel::Handler::Extract::Join` refuses an
+//! - `Handler_Unresolved_Refused`: `DeriveHandler::Handler::Extract::Join` refuses an
 //!   ARRT module with neither a vocabulary/channel match nor an override row;
 //!   `Handler_Registry_Resolves` keeps the registry's 287 rows resolving.
 //!
@@ -37,7 +37,7 @@
 //! - `Alias_Parity` pins the Common alias pairs by their declared spellings; it
 //!   does not compare the checked-in Wind mirror bytes.
 //! - `SkyChannels_Coverage` reads the derived channel rows from the generator
-//!   owner and scans listeners with the same `DeriveChannel::SkyChannel::Extract`
+//!   owner and scans listeners with the same `DeriveSkyChannel::SkyChannel::Extract`
 //!   visitor the generator uses; generated artifact freshness is enforced by
 //!   `Maintain Codegen Sync --Check`, not by this test.
 //!

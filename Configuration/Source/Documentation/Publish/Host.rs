@@ -9,6 +9,9 @@
 //!   (for example `rust.documentation.water.editor.land`,
 //!   `rust.documentation.mountain.editor.land`,
 //!   `rust.documentation.common.editor.land`).
+//! - `Validate(Name, URL) -> Result<(), String>`: proves `Name` is a simple
+//!   publish tree name and `URL` is exactly that host mapping on `editor.land`
+//!   over HTTPS.
 //!
 //! ## Limits
 //!

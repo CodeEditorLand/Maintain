@@ -1733,7 +1733,7 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Maintain/Configuration/Source/Validate/Check/MainThreadPolicy.rs",
 				),
 				Declare_File(
-					"Element/Maintain/CodegenGenerator/Source/Generator/MainThreadProtocol",
+					"Element/Maintain/CodegenMainThreadProtocol/Source/MainThreadProtocol",
 				),
 				Declare_Digest("Target/Knowledge.redb#Upstream.VSCodeProtocol"),
 				Declare_Digest(
@@ -1889,7 +1889,7 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs",
 				),
 				Declare_File(
-					"Element/Maintain/CodegenGenerator/Source/Generator/ObjectOwnership.rs",
+					"Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs",
 				),
 				Declare_File(
 					"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs",
@@ -2002,10 +2002,10 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Maintain/Configuration/Source/Validate/Check/Duplicate_Identity.rs",
 				),
 				Declare_File(
-					"Element/Maintain/CodegenGenerator/Source/Generator/ObjectOwnership.rs",
+					"Element/Maintain/CodegenObjectOwnership/Source/ObjectOwnership.rs",
 				),
 				Declare_File(
-					"Element/Maintain/CodegenGenerator/Source/Generator/SkyBridgeAdapters.rs",
+					"Element/Maintain/CodegenSkyBridgeAdapters/Source/SkyBridgeAdapters.rs",
 				),
 				Declare_File("Element/Maintain/CodegenSync/Source/Sync.rs"),
 				Declare_File(
@@ -3402,11 +3402,11 @@ fn Run_Product(Root:&Path, DryRun:bool) -> Type<bool> {
 }
 
 fn Run_Identity(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::Identity::Fn::Fn(Root, DryRun)
+	::CodegenIdentity::Identity::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Endpoint(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::Endpoint::Fn(Root, DryRun)
+	::CodegenEndpoint::Endpoint::Fn(Root, DryRun)
 }
 
 fn Run_Sync(Root:&Path, DryRun:bool) -> Type<bool> {
@@ -3426,35 +3426,35 @@ fn Run_Tier(Root:&Path, DryRun:bool) -> Type<bool> {
 }
 
 fn Run_DirectoryFence(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::DirectoryFence::Fn::Fn(Root, DryRun)
+	::CodegenDirectoryFence::DirectoryFence::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Reverse(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::Reverse::Fn::Fn(Root, DryRun)
+	::CodegenReverse::Reverse::Fn::Fn(Root, DryRun)
 }
 
 fn Run_MainThreadProtocol(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::MainThreadProtocol::Fn(Root, DryRun)
+	::CodegenMainThreadProtocol::MainThreadProtocol::Fn(Root, DryRun)
 }
 
 fn Run_Protocol(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::Protocol::Fn::Fn(Root, DryRun)
+	::CodegenProtocol::Protocol::Fn::Fn(Root, DryRun)
 }
 
 fn Run_Surface(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::Surface::Fn::Fn(Root, DryRun)
+	::CodegenSurface::Surface::Fn::Fn(Root, DryRun)
 }
 
 fn Run_LanguageFeatureSurface(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::LanguageFeatureSurface::Fn::Fn(Root, DryRun)
+	::CodegenLanguageFeatureSurface::LanguageFeatureSurface::Fn::Fn(Root, DryRun)
 }
 
 fn Run_SkyBridgeAdapters(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::SkyBridgeAdapters::Fn(Root, DryRun)
+	::CodegenSkyBridgeAdapters::SkyBridgeAdapters::Fn(Root, DryRun)
 }
 
 fn Run_Services(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::Services::Run::Fn(Root, DryRun)
+	::CodegenServices::Services::Run::Fn(Root, DryRun)
 }
 
 fn Run_Transport(Root:&Path, DryRun:bool) -> Type<bool> {
@@ -3471,35 +3471,35 @@ fn Run_Profiles(Root:&Path, DryRun:bool) -> Type<bool> {
 }
 
 fn Run_DiagnosticRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::DiagnosticRegistry::Fn(Root, DryRun)
+	::CodegenDiagnosticRegistry::DiagnosticRegistry::Fn(Root, DryRun)
 }
 
 fn Run_EnvironmentRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::EnvironmentRegistry::Fn(Root, DryRun)
+	::CodegenEnvironmentRegistry::EnvironmentRegistry::Fn(Root, DryRun)
 }
 
 fn Run_URISchemeRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::URISchemeRegistry::Fn(Root, DryRun)
+	::CodegenURISchemeRegistry::URISchemeRegistry::Fn(Root, DryRun)
 }
 
 fn Run_TerminalRegistry(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::TerminalRegistry::Fn(Root, DryRun)
+	::CodegenTerminalRegistry::TerminalRegistry::Fn(Root, DryRun)
 }
 
 fn Run_ValueConverters(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::ValueConverters::Fn(Root, DryRun)
+	::CodegenValueConverters::ValueConverters::Fn(Root, DryRun)
 }
 
 fn Run_ObjectOwnership(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::ObjectOwnership::Fn(Root, DryRun)
+	::CodegenObjectOwnership::ObjectOwnership::Fn(Root, DryRun)
 }
 
 fn Run_PathLayout(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::PathLayout::Fn(Root, DryRun)
+	::CodegenPathLayout::PathLayout::Fn(Root, DryRun)
 }
 
 fn Run_EnvironmentDescriptor(Root:&Path, DryRun:bool) -> Type<bool> {
-	::CodegenGenerator::Generator::EnvironmentDescriptor::Fn(Root, DryRun)
+	::CodegenEnvironmentDescriptor::EnvironmentDescriptor::Fn(Root, DryRun)
 }
 
 use std::path::Path;

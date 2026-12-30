@@ -21,5 +21,5 @@
 
 /// Top-level keys of `interface CelServicesProbe`.
 pub fn Fn(Text:&str) -> Vec<String> {
-	::CodegenGenerator::Generator::Services::Inspect::BagKeys::Writable(Text)
+	::CodegenServices::Services::Inspect::BagKeys::Writable(Text)
 }

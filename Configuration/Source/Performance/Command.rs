@@ -512,6 +512,17 @@ fn Print_Metrics(Report:&super::Metrics::Report, JSON:bool) {
 		);
 	}
 
+	if let Some(Side_Pass) = &Report.Side_Pass {
+		println!(
+			"  side-pass-cache: hits={} misses={} derived={} published={} pruned={}",
+			Side_Pass.Hits,
+			Side_Pass.Misses,
+			Side_Pass.Derived,
+			Side_Pass.Published,
+			Side_Pass.Pruned,
+		);
+	}
+
 	if let Some(Scan) = &Report.Scan {
 		println!(
 			"  scan-cache: file_hits={} file_misses={} text_hits={} text_misses={} parsed_hits={} parsed_misses={} parsed_errors={} directory_hits={} directory_misses={} directory_errors={}",

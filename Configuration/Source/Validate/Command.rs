@@ -327,7 +327,32 @@ pub fn Fn(
 		Report.Print(false, Quiet, Strict)
 	};
 
-	let _ = crate::Performance::Metrics::Emit_Process(&Land_Root, None, None);
+	let Metrics_Selection = match &Selection {
+		Some(Plan) => {
+			Some(crate::Validate::Incremental::Selection_With_Impact(
+				&Land_Root,
+				Plan,
+			))
+		},
+
+		None => crate::Validate::Impact::Query_Request(
+			&Land_Root,
+			&crate::Validate::Select::Request::default(),
+		)
+		.ok()
+		.map(|Query| {
+			crate::Performance::Metrics::Selection::From_Plan_With_Closure(
+				&Query.Plan,
+				&Query.Closure(),
+			)
+		}),
+	};
+
+	let _ = crate::Performance::Metrics::Emit_Process(
+		&Land_Root,
+		Metrics_Selection,
+		None,
+	);
 
 	if Passed && Release {
 		crate::Documentation::Run::Verify(&Land_Root, &[], true)?;

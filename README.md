@@ -976,27 +976,25 @@ for Outcome in Gate::Fn() {
 
 ### Key Dependencies 🧩
 
-| Crate                                              | Purpose                                                                      |
-| -------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `clap`                                             | CLI parsing for the [`Maintain`][Maintain] 💪🏻 binary                         |
-| `serde`, `serde_json`, `schemars`                  | Canonical JSON rows and reports                                              |
-| `syn`, `prettyplease`, `quote`, `proc-macro2`      | The emitted Rust source and the `Eliminate` inliner's Rust pass              |
-| `oxc_ast`, `oxc_parser`, `oxc_span`, `oxc_codegen` | The shared parser and TypeScript codegen the source passes read              |
-| `tsrs_*`                                           | In-process TypeScript type-checking (`TypeCheck`)                            |
-| `syntax`, `Syntactic`                              | The shared parser layer [Maintain][Maintain] 💪🏻 consumes                     |
-| `redb`, `bbtree`, `Store`                          | The knowledge store tables and the Console/Query features                    |
-| `rayon`, `Runtime`                                 | Parallel passes over the tree (`Runtime` owns the crossbeam-deque walk)      |
-| `walkdir`, `prun`, `regex`, `globset`              | Tree traversal, ignore rules and pattern matching                            |
-| `git2`, `toml`, `toml_edit`, `json5`, `plist`      | Repository operations, manifest editing and plist output                     |
-| `sha2`, `hex`                                      | Content digests and seals                                                    |
-| `Grammar`, `Intake`                                | [Maintain][Maintain] 💪🏻's proc macros and the typed construction exchange    |
-| `Evidential`, `Console`                            | The shared tab grammar and the Console telemetry pipe                        |
-| `Lexeme`, `Connective`, `Composite`                | Workspace substrates, connection types and the catalogue                     |
-| `Constructive`, `Projective`, `Factory`, `Pulse`   | Workspace construction, projection, expansion and pulse types                |
-| `Eliminate`                                        | The shared single-use inliner library                                        |
-| `Hosted`                                           | Canonical builders for text, lines, Markdown, JSON, hex and Rust/TS emission |
-| `Compile`, `Compositional`                         | The TypeScript template compiler and build composition                       |
-| [`Rest`][Rest] ⛱️, `Lower`, `Identity`             | [Rest][Rest] fact reflection, lowering and identity                          |
+| Crate                                                    | Purpose                                                                                                |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `clap`                                                   | CLI parsing for the [`Maintain`][Maintain] 💪🏻 binary                                                   |
+| `serde`, `serde_json`, `schemars`                        | Canonical JSON rows and reports                                                                        |
+| `syn`, `quote`, `proc-macro2`                            | The emitted Rust source and the `Eliminate` inliner's Rust pass                                        |
+| `Syntactic`                                              | The shared parser layer (OXC/tsrs/lightningcss facades) [Maintain][Maintain] 💪🏻 consumes               |
+| `redb`, `bbtree`, `Store`                                | The knowledge store tables and the Console/Query features                                              |
+| `Runtime`                                                | Parallel passes over the tree (`Runtime` owns the crossbeam-deque walk; `Receipt` owns the rayon pool) |
+| `walkdir`, `prun`, `regex`, `globset`                    | Tree traversal, ignore rules and pattern matching                                                      |
+| `toml`, `toml_edit`, `json5`, `plist`                    | Manifest editing and plist output                                                                      |
+| `Grammar`                                                | [Maintain][Maintain] 💪🏻's proc macros                                                                  |
+| `Evidential`, `Console`                                  | The shared tab grammar and the Console telemetry pipe                                                  |
+| `Lexeme`, `Composite`                                    | Workspace substrates and the catalogue                                                                 |
+| `Constructive`, `Projective`, `Factory`, `Pulse`         | Workspace construction, projection, expansion and pulse types                                          |
+| `Eliminate`                                              | The shared single-use inliner library                                                                  |
+| `Hosted`                                                 | Canonical builders for text, lines, Markdown, JSON, hex and Rust/TS emission                           |
+| `Compile`, `Compositional`                               | The TypeScript template compiler and build composition                                                 |
+| [`Rest`][Rest] ⛱️, `Lower`, `Identity`                   | [Rest][Rest] fact reflection, lowering and identity                                                    |
+| `Codegen*`, `Derive*`, `Boundary`..`Watch` (leaf crates) | Split leaf workspace crates owning the build, validate, tools, derive and codegen contexts             |
 
 ---
 

@@ -1080,8 +1080,8 @@ pub fn All() -> &'static [Check] {
 			Inputs:inputs!(
 				"Element/Maintain/Configuration/Source/Gate/Checks.rs",
 				"Element/Maintain/Configuration/Source/Gate/Check/Surface/Services_Parity.rs",
-				"Element/Maintain/CodegenGenerator/Source/Generator/Services",
-				"Element/Maintain/CodegenGenerator/Source/Generator/Services/Record/Manifest.rs",
+				"Element/Maintain/CodegenServices/Source/Services",
+				"Element/Maintain/CodegenServices/Source/Services/Record/Manifest.rs",
 				"Element/Sky/Source/Function/Sky/Bridge/Services.d.ts",
 				"Element/Rest/Generated/Fact",
 				"Target/Knowledge.redb",

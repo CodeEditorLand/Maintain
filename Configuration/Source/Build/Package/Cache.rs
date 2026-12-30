@@ -352,8 +352,8 @@ fn Marker_Shape(
 
 			let Expected_App = Package_Root.join("app");
 
-			if Normalize_Output(&Expected_App.to_string_lossy())
-				!= Normalize_Output(&App.to_string_lossy())
+			if Normalize_Output(Expected_App.to_string_lossy().as_ref())
+				!= Normalize_Output(App.to_string_lossy().as_ref())
 			{
 				return None;
 			}

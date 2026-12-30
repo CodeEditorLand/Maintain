@@ -50,7 +50,7 @@ pub fn Fn(
 				format!(
 					"{Path}: unresolved ARRT wire for module `{Module}` (no \
 					 unique vocabulary/channel match and no \
-					 DeriveChannel::Handler::Override row)"
+					 DeriveHandler::Handler::Override row)"
 				)
 			})
 			.collect());
