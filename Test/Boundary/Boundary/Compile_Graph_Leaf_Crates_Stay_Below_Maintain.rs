@@ -12,6 +12,8 @@ fn Fn() {
 	let Leaves = [
 		"Boundary",
 		"CodegenContract",
+		"CodegenDTO",
+		"CodegenDTOModel",
 		"CodegenDiagnosticRegistry",
 		"CodegenDirectoryFence",
 		"CodegenEndpoint",
@@ -31,6 +33,8 @@ fn Fn() {
 		"CodegenSkyBridgeAdapters",
 		"CodegenSurface",
 		"CodegenSync",
+		"CodegenTier",
+		"CodegenTransport",
 		"CodegenTerminalRegistry",
 		"CodegenURISchemeRegistry",
 		"CodegenValueConverters",
@@ -217,8 +221,13 @@ fn Fn() {
 		("DeriveReverse", "regex ="),
 		("DeriveRun", "syntax ="),
 		("DeriveDTO", "walkdir ="),
-		("CodegenOutput", "syn ="),
-		("CodegenOutput", "quote ="),
+		("CodegenDTO", "syn ="),
+		("CodegenDTO", "quote ="),
+		("CodegenDTO", "CodegenContract ="),
+		("CodegenDTO", "CodegenDTOModel ="),
+		("CodegenContract", "CodegenDTOModel ="),
+		("CodegenTier", "FeatureCore ="),
+		("CodegenTransport", "DeriveTransport ="),
 		("CodegenIdentity", "chrono ="),
 		("CodegenReverse", "DeriveReverse ="),
 		("DeriveSkyChannel", "syn ="),
@@ -368,6 +377,49 @@ fn Fn() {
 	assert!(Parsed.iter().any(|Each| Each == "Maintain"));
 
 	assert!(Parsed.iter().any(|Each| Each == "CodegenContract"));
+
+	let DTOModel_Dependencies = Dependencies_Of(
+		&std::fs::read_to_string(Maintain.join("CodegenDTOModel/Cargo.toml"))
+			.expect("read CodegenDTOModel manifest"),
+	);
+
+	assert!(
+		!DTOModel_Dependencies.iter().any(|Each| {
+			Each.starts_with("Codegen")
+				|| Each.starts_with("Derive")
+				|| Each == "Maintain"
+				|| Each == "LibraryMaintain"
+		}),
+		"CodegenDTOModel must be a lower leaf owning shared DTO metadata"
+	);
+
+	let Contract_Dependencies = Dependencies_Of(
+		&std::fs::read_to_string(Maintain.join("CodegenContract/Cargo.toml"))
+			.expect("read CodegenContract manifest"),
+	);
+
+	assert!(
+		Contract_Dependencies.iter().any(|Each| Each == "CodegenDTOModel"),
+		"CodegenContract must read shared DTO domain metadata from CodegenDTOModel"
+	);
+
+	assert!(
+		!Contract_Dependencies.iter().any(|Each| {
+			Each == "CodegenDTO" || Each == "DeriveDTO"
+		}),
+		"CodegenContract must not depend on CodegenDTO or DeriveDTO"
+	);
+
+	let DTO_Dependencies = Dependencies_Of(
+		&std::fs::read_to_string(Maintain.join("CodegenDTO/Cargo.toml"))
+			.expect("read CodegenDTO manifest"),
+	);
+
+	assert!(
+		DTO_Dependencies.iter().any(|Each| Each == "CodegenContract")
+			&& DTO_Dependencies.iter().any(|Each| Each == "CodegenDTOModel"),
+		"CodegenDTO must depend downward on CodegenContract and CodegenDTOModel"
+	);
 }
 
 /// Whether the leaf edge graph reaches no cycle from one node.

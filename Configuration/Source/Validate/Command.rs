@@ -274,6 +274,14 @@ pub fn Fn(
 			crate::Validate::Incremental::Outcomes_JSON(&Land_Root),
 		),
 		(
+			"shard_provenance",
+			crate::Provenance::Shard::Report_JSON(&Land_Root),
+		),
+		(
+			"certificate_outcomes",
+			crate::Validate::Certificate::Outcomes_JSON(&Land_Root),
+		),
+		(
 			"savings",
 			crate::Validate::Incremental::Savings_JSON(
 				&Land_Root,
@@ -303,6 +311,16 @@ pub fn Fn(
 		print!("{}", Report.To_JSONL(Strict));
 
 		print!("{}", crate::Validate::Incremental::Outcomes_JSONL(&Land_Root));
+
+		println!(
+			"{}",
+			serde_json::json!({"kind":"shard-provenance","shard_provenance":crate::Provenance::Shard::Report_JSON(&Land_Root)})
+		);
+
+		println!(
+			"{}",
+			serde_json::json!({"kind":"certificate-outcomes","certificate_outcomes":crate::Validate::Certificate::Outcomes_JSON(&Land_Root)})
+		);
 
 		let Savings = crate::Validate::Incremental::Savings_JSON(
 			&Land_Root,

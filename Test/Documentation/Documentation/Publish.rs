@@ -9,7 +9,9 @@
 //!   `PublishHostMapsAggregateAndElements`,
 //!   `PublishHeaderCachePolicy`,
 //!   `PublishManifestVerifiesLayoutHeadersAndHashes`,
-//!   `PublishRepairFixesExtraFilesAndTamper`, `PublishRepairSharedMetadata`.
+//!   `PublishRepairFixesExtraFilesAndTamper`,
+//!   `PublishRepairMissingAndCacheArtifact`, `PublishRepairSharedMetadata`,
+//!   `PublishVerifyLayoutEdgeCases`.
 //!
 //! ## Limits
 //!
@@ -45,5 +47,11 @@ pub mod PublishManifestVerifiesLayoutHeadersAndHashes;
 #[path = "Publish/PublishRepairFixesExtraFilesAndTamper.rs"]
 pub mod PublishRepairFixesExtraFilesAndTamper;
 
+#[path = "Publish/PublishRepairMissingAndCacheArtifact.rs"]
+pub mod PublishRepairMissingAndCacheArtifact;
+
 #[path = "Publish/PublishRepairSharedMetadata.rs"]
 pub mod PublishRepairSharedMetadata;
+
+#[path = "Publish/PublishVerifyLayoutEdgeCases.rs"]
+pub mod PublishVerifyLayoutEdgeCases;

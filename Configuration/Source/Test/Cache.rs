@@ -26,10 +26,17 @@
 //!   WorkspaceTopology, Template, Configuration, Validate Registry, Cargo
 //!   manifest and `.config/land` changes invalidate every verification
 //!   outcome, unrelated paths return zero.
+//! - `Prune_Maintenance(Root, Max_Entries)`: prunes `maintain-test` with both
+//!   the removed test-suite path predicate and the manifest-based removed
+//!   scenario predicate (`Scenario::Cache::Active_Names` / `Removed`: built-in
+//!   identifiers plus repository scenario TOML definitions), so retired
+//!   `scenario:<ID>` rows are evicted while active scenario rows and test-suite
+//!   slots stay. `Prune` / `Prune_Except` remain scenario-agnostic so an ad-hoc
+//!   CLI `--Scenario <file>` run keeps its freshly recorded cache row.
 //! - `Maintain(Root, Plan, DryRun)`: the one call made by `Test::Impact::Run`
 //!   and `Test::Shard::Run` before execution: a non-dry plan invalidates on
-//!   cross-owner changes and prunes stale/corrupt/excess entries (no-op
-//!   `DryRun`).
+//!   cross-owner changes and prunes stale/corrupt/excess/removed-scenario
+//!   entries (no-op `DryRun`, Full/Release plan or deferred scope).
 //! - `MUST NOT` prune valid unselected suites (`Keep: None`), prune Full/
 //!   Release semantics or record a failed outcome; corrupt entries are healed
 //!   by eviction and the next run re-records a verified pass.
@@ -37,9 +44,12 @@
 //! ## Limits
 //!
 //! - Removed test suites are detected by missing test files for path-named
-//!   slots (`ts:`, `vitest:`, `rust-lib:`); `rust:<pkg>:<target>` and
-//!   `scenario:<ID>` slots are pruned by corruption, `Keep`, cross-owner
-//!   invalidation or the bounded entry cap rather than by manifest scanning.
+//!   slots (`ts:`, `vitest:`, `rust-lib:`); removed manifest scenarios are
+//!   detected by `Scenario::Cache::Active_Names` (built-ins plus repository
+//!   scenario TOML definitions) during `Prune_Maintenance`/`Maintain`.
+//!   `rust:<pkg>:<target>` slots and ad-hoc `scenario:<ID>` rows outside the
+//!   manifest are pruned by corruption, `Keep`, cross-owner invalidation or the
+//!   bounded entry cap.
 //! - `Keep` is the complete active slot list for the scanned namespaces when
 //!   supplied; `None` prunes only invalid/removed/excess entries.
 
@@ -106,6 +116,36 @@ pub fn Prune(
 		Root,
 		Stage,
 		Keep,
+		Max_Entries,
+		Some(Dead_Ref),
+	)
+}
+
+/// Prune stale/corrupt/excess `maintain-test` entries with both the removed
+/// test-suite path predicate and the manifest-based removed-scenario predicate
+/// (`Scenario::Cache::Active_Names`: built-in identifiers plus repository
+/// scenario TOML definitions). Non-scenario test-suite slots and active
+/// scenario rows are preserved; ad-hoc scenario rows outside the manifest are
+/// pruned by this maintenance pass, while `Prune`/`Prune_Except` stay
+/// scenario-agnostic so a CLI `--Scenario <file>` run keeps its recorded row.
+pub fn Prune_Maintenance(
+	Root:&std::path::Path,
+
+	Max_Entries:usize,
+) -> Prune_Report {
+	let Active = ::Scenario::Cache::Active_Names(Root);
+
+	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+		Removed_Suite_Path(Root, &Entry.Name)
+			|| ::Scenario::Cache::Removed(&Entry.Name, &Active)
+	};
+
+	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+
+	crate::Validate::Incremental::Prune_With_Dead(
+		Root,
+		"Maintain.Test",
+		None,
 		Max_Entries,
 		Some(Dead_Ref),
 	)
@@ -194,5 +234,5 @@ pub fn Maintain(
 
 	let _ = Invalidate_Cross_Owner(Root, &Plan.Changed);
 
-	Prune(Root, "Maintain.Test", None, Maximum_Entries)
+	Prune_Maintenance(Root, Maximum_Entries)
 }

@@ -818,3 +818,59 @@ fn CacheLayoutGuardKeepsDocumentedExceptionsAndReportsMissingLayout() {
 
 	let _ = std::fs::remove_dir_all(&Empty);
 }
+
+#[test]
+fn CacheLayoutGuardReportsEveryForbiddenFamilyLiteral() {
+	const SOURCE:&str = "Cache.rs";
+
+	for Directory in [
+		"stage-cache",
+		"emit-cache",
+		"fact-cache",
+		"rest-build-cache",
+		"rest-test-compile",
+		"frontend-cache",
+		"bundle-cache",
+		"registry-cache",
+		"scan-cache",
+		"land-build-reactor",
+	] {
+		let Source = format!(
+			"fn Cache() {{ let _ = Root.join(\"{Directory}\"); }}\n"
+		);
+
+		let Found = Cache_Layout_Source_Violations(SOURCE, &Source);
+
+		assert!(
+			Found.iter().any(|Each| {
+				Each.contains(Directory)
+					&& Each.contains("duplicated cache directory literal")
+			}),
+			"missing `{Directory}` in {Found:?}"
+		);
+	}
+
+	for Prefix in [
+		"LAND_STAGE_CACHE",
+		"LAND_REACTOR_EMIT_CACHE",
+		"LAND_REACTOR_REST_CACHE",
+		"LAND_REACTOR_FRONTEND_CACHE",
+		"LAND_REACTOR_BUNDLE_CACHE",
+		"LAND_SCAN_CACHE",
+		"LAND_MOUNTAIN_SCRIPT_CACHE",
+	] {
+		let Source = format!(
+			"fn Limits() {{ let _ = Environment::Var(\"{Prefix}\"); }}\n"
+		);
+
+		let Found = Cache_Layout_Source_Violations(SOURCE, &Source);
+
+		assert!(
+			Found.iter().any(|Each| {
+				Each.contains(Prefix)
+					&& Each.contains("duplicated cache family prefix")
+			}),
+			"missing `{Prefix}` in {Found:?}"
+		);
+	}
+}

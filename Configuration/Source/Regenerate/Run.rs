@@ -13,10 +13,14 @@
 //!     body runs) and then run `Documentation::Run::Verify(&Root, &[], true)`
 //!     uncached as the release documentation check.
 //!   - `--JSON` prints the `Build::Pipeline::Report` JSON projection with the
-//!     shared `Validate::Incremental` `outcomes` and `savings` keys; `--JSONL`
-//!     prints the report's canonical JSON lines plus the shared outcomes JSONL;
-//!     `--Outcomes` prints the shared verification outcomes and selection/cache
-//!     savings summary in text form. Plain text output is unchanged.
+//!     shared `Validate::Incremental` `outcomes`, `savings` and additive
+//!     `impact` (full default Impact closure) and `verification_prune` keys;
+//!     `savings` keeps `cache`/`regenerate`/`selection:null` and adds additive
+//!     `impact` closure counts. `--JSONL` prints the report's canonical JSON
+//!     lines plus the shared outcomes JSONL, one `impact` line and (when a
+//!     prune ran) one `verification-prune` line. `--Outcomes` prints the shared
+//!     verification outcomes, selection/cache savings summary and (when a prune
+//!     ran) a `VERIFICATION-PRUNE` line. Plain text output is unchanged.
 //! - `MUST` use the existing owners through the DAG: `Facts::Rest::Run`,
 //!   `Build::Order::Check`, `Facts::Ensure::Auto_Gated`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog`,
