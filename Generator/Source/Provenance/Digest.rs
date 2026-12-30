@@ -904,6 +904,12 @@ pub fn Restore_Stage_Section(
 		return false;
 	};
 
+	if let Some(Ok(Current)) = Section_Bytes(Root, &Output.At, None) {
+		if Hosted::Digest::Bytes::Fn(&Current) == Output.Digest {
+			return false;
+		}
+	}
+
 	let Some(Kind) = Store::Derived::Kind::All()
 		.into_iter()
 		.find(|Kind| Kind.Name() == Name)
@@ -1059,7 +1065,8 @@ pub fn Configuration_Digest(Configuration:&[(&str, &str)]) -> String {
 		.map(|(Name, Value)| format!("{Name}={Value}"))
 		.collect();
 
-	let mut Environment:Vec<(String, String)> = std::env::vars_os()
+	let mut Environment:Vec<(String, String)> = Hosted::Environment::Read::Variables_OS()
+		.into_iter()
 		.filter_map(|(Name, Value)| {
 			let Name = Name.to_string_lossy().into_owned();
 
@@ -1298,7 +1305,13 @@ mod Test {
 
 		assert!(!Restore_Stage_Section(Root, &Unknown, &Bytes));
 
-		assert!(Read_Stage_Section(Root, &Family).is_none());
+		let File_Section = Hosted::Stage::Cache::Output {
+			At:String::from("Element/Other.ts#Section"),
+
+			Digest:Digest.clone(),
+		};
+
+		assert!(Read_Stage_Section(Root, &File_Section).is_none());
 
 		// A fresh worktree root without a store is created and published on
 		// restore, then re-read to the same section digest.

@@ -17,7 +17,7 @@
 		"raw_regex_compile": 0,
 		"ambient_clock": 13,
 		"epoch_conversion": 1,
-		"default_hasher": 9,
+		"default_hasher": 0,
 		"local_atomic_write": 0,
 		"raw_ts_clock": 0,
 		"raw_ts_timer": 0

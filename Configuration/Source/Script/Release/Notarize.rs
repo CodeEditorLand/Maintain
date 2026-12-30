@@ -198,8 +198,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 				))
 			})?;
 
-		let Password = std::env::var(PasswordEnvironmentVariable)
-			.ok()
+		let Password = Hosted::Environment::Read::String(PasswordEnvironmentVariable)
 			.filter(|Each| !Each.is_empty())
 			.ok_or_else(|| {
 				Enum::Refused(format!(

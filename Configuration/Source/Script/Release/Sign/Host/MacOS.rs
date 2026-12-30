@@ -127,7 +127,7 @@ pub(crate) fn Fn(
 		)?;
 	}
 
-	if std::env::var("CopyToDesktop").is_ok() {
+	if Hosted::Environment::Read::String("CopyToDesktop").is_some() {
 		crate::Script::Release::Sign::Host::Desktop::Fn(
 			LandRoot,
 			&Entitlements,

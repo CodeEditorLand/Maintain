@@ -3703,7 +3703,7 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 
 	Write_Fixture(
 		&Fixture,
-		"Element/Wind/Source/Sample.ts",
+		"Element/Rest/Source/Sample.ts",
 		"export const First = process.env.LAND_ONE;\nexport const Second = process.env.LAND_TWO;\n",
 	);
 
@@ -3719,7 +3719,7 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 	assert!(
 		At_Baseline.Results.iter().all(|Each| {
 			!(Each.Check == "environment-raw-stale"
-				&& Each.Detail.contains("Element/Wind"))
+				&& Each.Detail.contains("Element/Rest"))
 		}),
 		"a baselined area at its recorded count must not be reported stale: {:?}",
 		At_Baseline.Results
@@ -3739,7 +3739,7 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 
 	Write_Fixture(
 		&Fixture,
-		"Element/Wind/Source/Sample.ts",
+		"Element/Rest/Source/Sample.ts",
 		"export const First = process.env.LAND_ONE;\n",
 	);
 
@@ -3757,7 +3757,7 @@ fn environment_registry_ratchets_known_areas_below_baseline() {
 			Each.Check == "environment-raw-stale"
 				&& Each.Level == Report::Level::Info
 				&& Each.Detail.contains(
-					"Element/Wind: 1 raw environment read(s) remain, below the recorded baseline 2; lower the baseline to 1",
+					"Element/Rest: 1 raw environment read(s) remain, below the recorded baseline 2; lower the baseline to 1",
 				)
 		}),
 
@@ -3881,7 +3881,7 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn build_environment_read_ratchet_flags_unallowlisted_and_stale_build_reads() {
+fn build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads() {
 	use LibraryMaintain::Gate::Check::Surface::Build_Environment_Read_Check::Check;
 
 	let Fixture = Scratch("build-env-read-ratchet");
@@ -3902,22 +3902,21 @@ fn build_environment_read_ratchet_flags_unallowlisted_and_stale_build_reads() {
 		"{Findings:?}"
 	);
 
-	let Stale = Scratch("build-env-read-ratchet-stale");
+	let Routed = Scratch("build-env-read-ratchet-routed");
 
-	std::fs::create_dir_all(Stale.join("Element")).expect("mkdir");
-
-	let Stale_Findings = Check(&Stale);
-
-	assert!(
-		Stale_Findings.iter().any(|Each| {
-			Each.contains("stale ALLOW row") && Each.contains("found 0")
-		}),
-		"{Stale_Findings:?}"
+	Write_Fixture(
+		&Routed,
+		"Element/Sample/Source/Read.rs",
+		"pub fn Read() -> Option<String> {\n\tHosted::Environment::Read::String(\"ProductFlavor\")\n}\n",
 	);
+
+	let Routed_Findings = Check(&Routed);
+
+	assert!(Routed_Findings.is_empty(), "{Routed_Findings:?}");
 
 	let _ = std::fs::remove_dir_all(&Fixture);
 
-	let _ = std::fs::remove_dir_all(&Stale);
+	let _ = std::fs::remove_dir_all(&Routed);
 }
 
 // ---------------------------------------------------------------------------
@@ -5285,6 +5284,14 @@ fn shared_framework_extended_ratchets_flag_debt_and_respect_allowlists() {
 		"pub fn ID() { let mut Hasher = DefaultHasher::new(); }\n",
 	);
 
+	// The digest owner is not allowlisted for DefaultHasher either: only the
+	// persisted/external-ID sites above keep it.
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Hosted/Source/Digest/Sample.rs",
+		"pub fn Hash() { let mut Hasher = DefaultHasher::new(); }\n",
+	);
+
 	Write_Fixture(
 		&Fixture,
 		"Element/Mountain/Configuration/Source/ApplicationState/State/ApplicationState/Other.rs",
@@ -5358,6 +5365,10 @@ fn shared_framework_extended_ratchets_flag_debt_and_respect_allowlists() {
 		("ambient_clock", "Element/Sample/Source/Debt.rs:4"),
 		("epoch_conversion", "Element/Sample/Source/Debt.rs:5"),
 		("default_hasher", "Element/Sample/Source/Debt.rs:6"),
+		(
+			"default_hasher",
+			"Substrate/Hosted/Source/Digest/Sample.rs:1",
+		),
 		(
 			"default_hasher",
 			"Element/Mountain/Configuration/Source/ApplicationState/State/ApplicationState/Other.rs:1",

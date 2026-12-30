@@ -604,16 +604,37 @@ mod Test {
 	fn PublishRestoresSectionObjectAndRepublishesOnCorruptObject() {
 		let Temp = Temp::Create("restore");
 
-		let Root = &Temp.Root;
+		let Workspace = Temp.Root.join("Workspace");
 
-		let Store =
-			Root.join(Common::Profile::Layout::Build::StoreFile::Const);
+		let First = Workspace.join("First");
+
+		let Second = Workspace.join("Second");
+
+		std::fs::create_dir_all(&First).expect("first root");
+
+		std::fs::create_dir_all(&Second).expect("second root");
+
+		std::fs::create_dir_all(First.join("Target")).expect("first target");
+
+		std::fs::create_dir_all(Second.join("Target"))
+			.expect("second target");
+
+		std::fs::write(
+			Workspace.join("Cargo.toml"),
+			"[workspace]\nmembers = []\n",
+		)
+		.expect("workspace manifest");
+
+		let Store = First.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+		let Second_Store =
+			Second.join(Common::Profile::Layout::Build::StoreFile::Const);
 
 		let mut Expected = Rows();
 
 		Expected.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
 
-		assert!(Publish(Root).expect("cold publish"));
+		assert!(Publish(&First).expect("cold publish"));
 
 		assert_eq!(
 			Store::Derived::Read::Fn(
@@ -621,6 +642,20 @@ mod Test {
 				Store::Derived::Kind::Enum::GenerationRegistry,
 			)
 			.expect("cold rows"),
+			Expected
+		);
+
+		// A second worktree root shares the cache root and has no section rows:
+		// Publish verifies and restores the recorded object, then reports no
+		// change.
+		assert!(!Publish(&Second).expect("cross-root restored publish"));
+
+		assert_eq!(
+			Store::Derived::Read::Fn(
+				&Second_Store,
+				Store::Derived::Kind::Enum::GenerationRegistry,
+			)
+			.expect("cross-root restored rows"),
 			Expected
 		);
 
@@ -633,7 +668,7 @@ mod Test {
 		)
 		.expect("clear rows");
 
-		assert!(!Publish(Root).expect("restored publish"));
+		assert!(!Publish(&First).expect("restored publish"));
 
 		assert_eq!(
 			Store::Derived::Read::Fn(
@@ -646,7 +681,7 @@ mod Test {
 
 		// A corrupt section object refuses the restore; the body republishes
 		// the rows and heals the object.
-		let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+		let Manager = Hosted::Stage::Cache::Manager_Of(&First);
 
 		let Entry = Manager
 			.Entries()
@@ -675,7 +710,7 @@ mod Test {
 		)
 		.expect("clear rows again");
 
-		assert!(Publish(Root).expect("republished"));
+		assert!(Publish(&First).expect("republished"));
 
 		assert_eq!(
 			Store::Derived::Read::Fn(

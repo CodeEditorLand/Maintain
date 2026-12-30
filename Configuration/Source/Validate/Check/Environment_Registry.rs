@@ -11,17 +11,17 @@
 //!   per-area `BASELINE` is an `Error`, an area below its recorded baseline is
 //!   an `environment-raw-stale` `Info` row, and remaining reads in ratcheted
 //!   areas are an `environment-raw-baseline` `Info` row. The scan,
-//!   `OWNER_FILES`, token lists, ignore directories and the `BASELINE` table
-//!   live in `Build_Environment_Read_Check`; this validator owns no second scan or
-//!   baseline. Do not add rows to hide new raw reads.
+//!   `OWNER_FILES`, marker-table `NON_READ_FILES`, token lists, ignore
+//!   directories and the `BASELINE` table live in `Build_Environment_Read_Check`;
+//!   this validator owns no second scan or baseline. Do not add rows to hide new
+//!   raw reads.
 //! - Generated accessor freshness (`Substrate/Hosted/Source/Environment/Typed.rs`
 //!   and `Element/Common/TypeScript/Generated/EnvironmentRegistry.ts` plus the
 //!   compact `Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts`
-//!   and per-owner `EnvironmentRegistry/<Owner>.ts` modules re-exported by it)
-//!   is owned
-//!   by the `Maintain.Codegen.EnvironmentRegistry` generator and checked by
-//!   `Gate::Check::Surface::Codegen_Check`; this validator no longer repeats
-//!   it.
+//!   read/write helpers and per-owner `EnvironmentRegistry/<Owner>.ts` modules
+//!   re-exported by it) is owned by the `Maintain.Codegen.EnvironmentRegistry`
+//!   generator and checked by `Gate::Check::Surface::Codegen_Check`; this
+//!   validator no longer repeats it.
 //! - `MUST` report every new hit, not stop at the first.
 //! - `MUST` be registered in `Validate::Registry::All` (name
 //!   `environment-registry`), which makes it run in `Maintain Validate` and in

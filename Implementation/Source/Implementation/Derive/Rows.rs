@@ -32,9 +32,11 @@
 //! - Replaces the whole kind; no JSON artifact is written.
 //! - `InFlight` rows are only present when the caller supplies an active change
 //!   overlay; the gate and CLI pass an empty slice.
-//! - The cache is advisory and stores only the stage marker under
-//!   `Hosted::Stage::Cache::Manager_Of(LandRoot)`; it never writes outputs.
-//!   A marker records the declared output list; an absent output carries an
+//! - The cache is advisory and stores the stage marker plus the verified
+//!   canonical section bytes under `Hosted::Stage::Cache::Manager_Of(LandRoot)`;
+//!   it only writes the section through `Store::Derived::Replace` after a
+//!   verified object decode/round-trip and re-reads the section digest. A
+//!   marker records the declared output list; an absent output carries an
 //!   empty digest so the next probe reports `Output_Missing`.
 
 /// Project one derived ledger into typed `Derived::ImplementationState` rows.

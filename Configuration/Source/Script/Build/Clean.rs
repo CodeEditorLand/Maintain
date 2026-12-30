@@ -39,7 +39,8 @@ pub mod Walk;
 ///
 /// Returns `Enum::IO` when a removal, creation or touch fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
-	if !std::env::var("Clean").is_ok_and(|Each| Hosted::Text::Truthy::Fn(&Each))
+	if !Hosted::Environment::Read::String("Clean")
+		.is_some_and(|Each| Hosted::Text::Truthy::Fn(&Each))
 	{
 		println!("clean\tskipped\tClean is not true");
 

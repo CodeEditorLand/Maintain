@@ -12,7 +12,7 @@
 
 /// Digest of the Rest build inputs that shape the Rest tree: every asset
 /// under `Rewrite` (`.ts`/`.cts` programs, `.css` sheets, `.html`/`.md`
-/// webview anchors and replacements) plus every `.rs` under
+/// webview anchors and replacements) plus every non-test `.rs` under
 /// `Rest/Configuration/Source` (`Configure`, `Realize`, `Server/Product`,
 /// `Modules`, ...), Rest's own `package.json` (dependency pins drive extension
 /// placement and aliases) and the workspace `pnpm-workspace.yaml`

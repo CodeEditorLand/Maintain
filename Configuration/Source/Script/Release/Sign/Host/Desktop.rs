@@ -16,7 +16,7 @@ pub(crate) fn Fn(
 
 	DryRun:bool,
 ) -> Type<()> {
-	let At = PathBuf::from(M!(std::env::var("HOME") |> Default))
+	let At = PathBuf::from(M!(Hosted::Environment::Read::String("HOME") |> Default))
 		.join("Desktop")
 		.join(AppName);
 

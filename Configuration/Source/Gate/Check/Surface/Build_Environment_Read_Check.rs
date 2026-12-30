@@ -8,7 +8,8 @@
 //!     build/profile keys in authored Rust (`Fn`/`Check`), and
 //!   - the per-area total `BASELINE` ratchet (`Raw_Read_Scan`) for every raw
 //!     Rust `env::var(`/`env::var_os(`/`env::vars(`/`env::vars_os(` and
-//!     TypeScript `process.env` read outside `OWNER_FILES`, one entry per
+//!     TypeScript `process.env` read outside `OWNER_FILES` and the marker-table
+//!     `NON_READ_FILES`, one entry per
 //!     `Element/<Name>` or `Substrate/<Name>` area with its recorded hit count
 //!     and the reason the area is not migrated yet. A hit beyond the recorded
 //!     count is a finding; a count below the baseline is a stale-baseline
@@ -137,162 +138,9 @@ pub struct Row {
 /// Every remaining runtime read of a build/profile key in authored runtime
 /// sources, with its justification. The ratchet requires the actual count to
 /// equal `Count` exactly: a new read fails, and removing a read requires
-/// tightening this table.
-pub const ALLOW:&[Row] = &[
-	Row {
-		Path:"Element/Maintain/Generator/Source/Fact/Legacy.rs",
-
-		Key:"LAND_STORE_LEGACY",
-
-		Count:1,
-
-		Reason:"Maintain build-time legacy-store toggle; the build driver supplies the resolved env per invocation.",
-	},
-	Row {
-		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Run.rs",
-
-		Key:"LAND_REACTOR_BUILD",
-
-		Count:1,
-
-		Reason:"Build-lane toggle read while Maintain runs a build; not a shipped-binary decision.",
-	},
-	Row {
-		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Run.rs",
-
-		Key:"LAND_REACTOR_BUILD",
-
-		Count:1,
-
-		Reason:"Build-lane toggle read while Maintain runs a build; not a shipped-binary decision.",
-	},
-	Row {
-		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Pipeline/Run.rs",
-
-		Key:"LAND_REACTOR_BUILD",
-
-		Count:1,
-
-		Reason:"Build-script pipeline toggle for the current build invocation.",
-	},
-	Row {
-		Path:"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry/SettleRegistries/Reactor.rs",
-
-		Key:"LAND_REACTOR_BUILD",
-
-		Count:1,
-
-		Reason:"Build-script registry settle toggle for the current build invocation.",
-	},
-	Row {
-		Path:"Element/Maintain/Configuration/Source/Knowledge/Pages/Fn.rs",
-
-		Key:"Increment",
-
-		Count:1,
-
-		Reason:"Maintain CLI reads the caller's Increment override per invocation (Rest Watch passes its tree digest).",
-	},
-	Row {
-		Path:"Element/Maintain/Configuration/Source/Knowledge/Pages/Fn.rs",
-
-		Key:"ProductFlavor",
-
-		Count:1,
-
-		Reason:"Maintain CLI receives the resolved ProductFlavor from the build driver per invocation; one Maintain binary serves every variant.",
-	},
-	Row {
-		Path:"Element/Maintain/Configuration/Source/Script/Build/Clean.rs",
-
-		Key:"Clean",
-
-		Count:1,
-
-		Reason:"Maintain build-script runtime flag for the current build invocation.",
-	},
-	Row {
-		Path:"Element/Maintain/Configuration/Source/Script/Build/Marker.rs",
-
-		Key:"Electron",
-
-		Count:1,
-
-		Reason:"Maintain build-script runtime flag for the current build invocation.",
-	},
-	Row {
-		Path:"Element/Mountain/Configuration/Source/Binary/Host/DebugREPL/Forms/Gates.rs",
-
-		Key:"LandRoute",
-
-		Count:1,
-
-		Reason:"DebugREPL runtime gate override; diagnostics only.",
-	},
-	Row {
-		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
-
-		Key:"Bundle",
-
-		Count:1,
-
-		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it fingerprinted Mountain for a log line.",
-	},
-	Row {
-		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
-
-		Key:"Compiler",
-
-		Count:1,
-
-		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it fingerprinted Mountain for a log line.",
-	},
-	Row {
-		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
-
-		Key:"Pack",
-
-		Count:1,
-
-		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it split artifact reuse between Pack variants.",
-	},
-	Row {
-		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Parse/Run.rs",
-
-		Key:"Profile",
-
-		Count:1,
-
-		Reason:"Diagnostic [LandFix:Profile] startup banner deliberately reads the launcher's runtime env; baking it fingerprinted Mountain for a log line.",
-	},
-	Row {
-		Path:"Element/Mountain/Configuration/Source/Binary/Main/Entry/Setup.rs",
-
-		Key:"MistDNS",
-
-		Count:1,
-
-		Reason:"Presence check that exposes the baked MistDNS value to the Mist library's runtime override; not a decision read.",
-	},
-	Row {
-		Path:"Element/Mountain/Configuration/Source/Binary/Service/AirStart/Start.rs",
-
-		Key:"Spawn",
-
-		Count:1,
-
-		Reason:"Runtime test switch (Spawn=0|false disables sidecar spawn).",
-	},
-	Row {
-		Path:"Element/Mountain/Configuration/Source/Environment/Workspace/FileWatcherIgnore/IgnoreSegments.rs",
-
-		Key:"WatchIgnore",
-
-		Count:1,
-
-		Reason:"Runtime file-watcher ignore configuration.",
-	},
-];
+/// tightening this table. Empty: every runtime read of a build/profile key now
+/// goes through `Hosted::Environment::Read`; a new raw read fails the ratchet.
+pub const ALLOW:&[Row] = &[];
 
 /// The only files allowed to read the process environment directly.
 pub const OWNER_FILES:&[&str] = &[
@@ -301,46 +149,41 @@ pub const OWNER_FILES:&[&str] = &[
 	"Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts",
 ];
 
+/// Source files that name raw-read tokens as scanner markers or ratchet tables
+/// without reading the process environment; skipped by the raw-read scan.
+pub const NON_READ_FILES:&[&str] = &[
+	"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
+	"Substrate/Hosted/Source/Code/EnvKeys.rs",
+];
+
 /// Legacy raw-read areas, each paired with its recorded hit count and the
 /// reason it is not yet migrated to `Hosted::Environment::Read`/generated
 /// accessors.
 pub const BASELINE:&[(&str, usize, &str)] = &[
 	(
 		"Element/Cocoon",
-		36,
-		"blocked process.env assignments await a generated write helper; NODE_ENV define/fold reads, Smoke.mjs, documentation-comment and define-key hits and the Configuration mirrors await follow-up",
-	),
-	(
-		"Element/Grove",
-		5,
-		"Grove build scripts have no Hosted build-dependency; the Configuration build reads await that edge",
-	),
-	(
-		"Element/Maintain",
-		73,
-		"validator token literals, generated-code templates, active-lane CLI/Validate/Resolution files and remaining script reads await follow-up",
+		20,
+		"three NODE_ENV build-define fold reads in Telemetry await the define-pass owner; Smoke.mjs is a standalone Node script outside the generated projection graph; BundlePlan.ts keeps the literal process.env.NODE_ENV define key; 15 hits are stale Configuration/** Rest-compiled mirrors (14 vanish when Rest Compile regenerates them through the owner)",
 	),
 	(
 		"Element/Mountain",
-		76,
-		"remaining host/runtime reads including active-lane DebugREPL, MountainIPCInvoke and Setup files await follow-up",
+		1,
+		"IPC/ReactorConformance/Report/Export.rs reads the write gate inside the active conformance lane (task-120)",
 	),
 	(
 		"Element/Rest",
-		14,
-		"CLI/Bin reads owned by the active CLI lane, the Flag! macro and the server Serve.ts entry await follow-up",
-	),
-	(
-		"Element/Wind",
 		2,
-		"preload local process shim environment read cannot use the global generated ReadEnvironment(); the shim read and the process.env assignment await a generated shim/write helper",
+		"Artifact/Server/Serve.ts is compiled to an embedded data:text/javascript server entry with no module graph for the generated @codeeditorland/common accessors",
 	),
-	("Substrate/Fact", 1, "proc-macro crate without a Hosted dependency"),
-	("Substrate/Factory", 1, "Lexeme crate without a Hosted dependency"),
 	(
-		"Substrate/Hosted",
+		"Substrate/Fact",
 		1,
-		"Code/EnvKeys marker literal list names the raw tokens it scans for",
+		"proc-macro crate without a Hosted dependency; the CARGO_MANIFEST_DIR locate read stays ratcheted",
+	),
+	(
+		"Substrate/Factory",
+		1,
+		"Lexeme proc-macro crate without a Hosted dependency; the CARGO_MANIFEST_DIR locate read stays ratcheted",
 	),
 ];
 
@@ -418,6 +261,18 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 		}
 	}
 
+	let Findings = Compare(&Actual, ALLOW);
+
+	Findings
+}
+
+/// Compare one scanned `(Path, Key)` map against an allowlist table and return
+/// the sorted findings.
+fn Compare(
+	Actual:&std::collections::BTreeMap<(String, String), Vec<usize>>,
+
+	Allow:&[Row],
+) -> Vec<String> {
 	let mut Findings:Vec<String> = Vec::new();
 
 	let mut Allowed:std::collections::BTreeMap<
@@ -425,7 +280,7 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 		(&'static str, usize),
 	> = std::collections::BTreeMap::new();
 
-	for Each in ALLOW {
+	for Each in Allow {
 		if Allowed
 			.insert(
 				(Each.Path.to_string(), Each.Key.to_string()),
@@ -440,7 +295,7 @@ pub fn Check(Root:&std::path::Path) -> Vec<String> {
 		}
 	}
 
-	for ((Path, Key), Lines) in &Actual {
+	for ((Path, Key), Lines) in Actual {
 		match Allowed.get(&(Path.clone(), Key.clone())) {
 			Some((_, Expected)) if Lines.len() == *Expected => {},
 
@@ -705,7 +560,9 @@ pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
 			let Relative = Relative_To(Root, &File);
 
-			if OWNER_FILES.contains(&Relative.as_str()) {
+			if OWNER_FILES.contains(&Relative.as_str())
+				|| NON_READ_FILES.contains(&Relative.as_str())
+			{
 				continue;
 			}
 
@@ -797,7 +654,7 @@ pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
 
 #[cfg(test)]
 mod Test {
-	use super::{ALLOW, Check, Is_Build_Key};
+	use super::{ALLOW, Check, Compare, Is_Build_Key, Row};
 
 	/// The classification covers the tier, product and explicit build-flag
 	/// families but leaves genuine runtime configuration (HOME, PATH, tuning
@@ -852,6 +709,76 @@ mod Test {
 				Row.Key
 			);
 		}
+	}
+
+	/// The comparison flags a stale allowlist row (recorded file absent), an
+	/// unallowlisted read, a duplicate row and accepts an exact match.
+	#[test]
+	fn compare_flags_stale_and_duplicate_allow_rows() {
+		let mut Actual:std::collections::BTreeMap<(String, String), Vec<usize>> =
+			std::collections::BTreeMap::new();
+
+		Actual.insert(
+			(
+				String::from("Element/Sample/Source/Read.rs"),
+				String::from("ProductFlavor"),
+			),
+			vec![1usize],
+		);
+
+		let Stale = [Row {
+			Path:"Element/Sample/Source/Gone.rs",
+			Key:"ProductFlavor",
+			Count:1,
+			Reason:"test row",
+		}];
+
+		let Findings = Compare(&Actual, &Stale);
+
+		assert!(
+			Findings.iter().any(|Each| {
+				Each.contains("stale ALLOW row")
+					&& Each.contains("Element/Sample/Source/Gone.rs")
+					&& Each.contains("found 0")
+			}),
+			"{Findings:?}"
+		);
+
+		assert!(
+			Findings.iter().any(|Each| {
+				Each.contains("unallowlisted runtime read")
+					&& Each.contains("ProductFlavor")
+			}),
+			"{Findings:?}"
+		);
+
+		let Matching = [Row {
+			Path:"Element/Sample/Source/Read.rs",
+			Key:"ProductFlavor",
+			Count:1,
+			Reason:"test row",
+		}];
+
+		assert!(Compare(&Actual, &Matching).is_empty());
+
+		let Duplicate = [
+			Row {
+				Path:"Element/Sample/Source/Read.rs",
+				Key:"ProductFlavor",
+				Count:1,
+				Reason:"first row",
+			},
+			Row {
+				Path:"Element/Sample/Source/Read.rs",
+				Key:"ProductFlavor",
+				Count:1,
+				Reason:"second row",
+			},
+		];
+
+		assert!(Compare(&Actual, &Duplicate)
+			.iter()
+			.any(|Each| Each.contains("duplicate ALLOW row")));
 	}
 
 	/// The live tree matches the ratchet: no unallowlisted runtime read of a
@@ -948,7 +875,7 @@ mod Test {
 
 		assert!(
 			Report.Below.iter().any(|(Area, Actual, Expected)| {
-				Area == "Element/Cocoon" && *Actual == 0 && *Expected == 36
+				Area == "Element/Cocoon" && *Actual == 0 && *Expected == 20
 			}),
 			"{:?}",
 			Report.Below

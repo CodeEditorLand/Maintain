@@ -132,8 +132,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 				))
 			})?;
 
-	let Base = std::env::var("LAND_UPDATER_BASE_URL")
-		.ok()
+	let Base = Hosted::Environment::Read::String("LAND_UPDATER_BASE_URL")
 		.filter(|Each| !Each.trim().is_empty())
 		.ok_or_else(|| {
 			Enum::Refused(String::from(
@@ -162,12 +161,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		)));
 	}
 
-	let Key = std::env::var("TAURI_SIGNING_PRIVATE_KEY")
-		.ok()
+	let Key = Hosted::Environment::Read::String("TAURI_SIGNING_PRIVATE_KEY")
 		.filter(|Each| !Each.trim().is_empty())
 		.is_some()
-		|| std::env::var("TAURI_SIGNING_PRIVATE_KEY_PATH")
-			.ok()
+		|| Hosted::Environment::Read::String("TAURI_SIGNING_PRIVATE_KEY_PATH")
 			.filter(|Each| !Each.trim().is_empty())
 			.is_some();
 
@@ -257,7 +254,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 	}
 
 	let Manifest = serde_json::json!({
-		"notes": std::env::var("LAND_UPDATER_NOTES").unwrap_or_default(),
+		"notes": Hosted::Environment::Read::String("LAND_UPDATER_NOTES")
+			.unwrap_or_default(),
 		"platforms": serde_json::Value::Object(Entries),
 		"pub_date": chrono::Utc::now()
 			.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
@@ -285,8 +283,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		)?;
 	}
 
-	match std::env::var("LAND_UPDATER_PUBLISH_DIR")
-		.ok()
+	match Hosted::Environment::Read::String("LAND_UPDATER_PUBLISH_DIR")
 		.filter(|Each| !Each.trim().is_empty())
 	{
 		Some(Directory) => {

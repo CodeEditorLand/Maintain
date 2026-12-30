@@ -3,6 +3,6 @@
 	"Note": "Ratchet for non-dev direct oxc_*/tsrs_*/lightningcss/hex/sha2 dependency declarations outside their allowed owners (Syntactic for OXC/tsrs/lightningcss, Hosted for hex/sha2). Lowering the count is progress; re-run --UpdateBaseline to lock it in.",
 	"GeneratedBy": "Maintain Validate --Only dependency-graph --UpdateBaseline",
 	"Rules": {
-		"legacy_direct_deps": 1
+		"legacy_direct_deps": 0
 	}
 }

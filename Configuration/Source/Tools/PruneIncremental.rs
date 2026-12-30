@@ -672,7 +672,9 @@ pub fn Build_Gc_Mode_From_Value(Value:Option<&str>) -> Build_Gc_Mode {
 
 /// The effective `LAND_BUILD_GC` mode; unset means `Off`.
 pub fn Build_Gc_Mode() -> Build_Gc_Mode {
-	Build_Gc_Mode_From_Value(std::env::var("LAND_BUILD_GC").ok().as_deref())
+	Build_Gc_Mode_From_Value(
+		Hosted::Environment::Read::String("LAND_BUILD_GC").as_deref(),
+	)
 }
 
 /// Best-effort pre/post incremental GC hook for `Maintain Build`, enabled only
@@ -687,8 +689,7 @@ pub fn Run_Build_Gc(Root:&Path, Phase:&str) {
 
 	let Apply = Mode == Build_Gc_Mode::Apply;
 
-	let Keep = std::env::var("LAND_BUILD_GC_KEEP")
-		.ok()
+	let Keep = Hosted::Environment::Read::String("LAND_BUILD_GC_KEEP")
 		.and_then(|Each| Each.trim().parse::<usize>().ok())
 		.filter(|Each| *Each >= 1)
 		.unwrap_or(1);

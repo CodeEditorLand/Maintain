@@ -67,9 +67,9 @@ pub(crate) fn Fn(
 		}
 	}
 
-	let Password = std::env::var("LAND_WINDOWS_CERTIFICATE_PASSWORD")
-		.ok()
-		.filter(|Each| !Each.is_empty());
+	let Password =
+		Hosted::Environment::Read::String("LAND_WINDOWS_CERTIFICATE_PASSWORD")
+			.filter(|Each| !Each.is_empty());
 
 	let Bundle = Mountain.join("Target").join(Level).join("bundle");
 

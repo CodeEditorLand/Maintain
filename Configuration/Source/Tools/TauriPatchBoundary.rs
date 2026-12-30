@@ -651,7 +651,9 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 					"mountain: startup banner reads {Key} at runtime, not via option_env!"
 				),
 				!Banner.contains(&format!("option_env!(\"{Key}\")"))
-					&& Banner.contains(&format!("std::env::var(\"{Key}\")")),
+					&& Banner.contains(&format!(
+						"Hosted::Environment::Read::String(\"{Key}\")"
+					)),
 				"",
 			);
 		}

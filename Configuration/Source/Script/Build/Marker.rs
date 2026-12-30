@@ -43,7 +43,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		Err(_) => String::new(),
 	};
 
-	let Current = M!(std::env::var("PROFILE") |> Default);
+	let Current = M!(Hosted::Environment::Read::String("PROFILE") |> Default);
 
 	if Last != Current {
 		println!("marker	profile	{} -> {}", Last, Current);
@@ -63,8 +63,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<()> {
 		)?;
 	}
 
-	if std::env::var("Electron")
-		.is_ok_and(|Each| Hosted::Text::Truthy::Fn(&Each))
+	if Hosted::Environment::Read::String("Electron")
+		.is_some_and(|Each| Hosted::Text::Truthy::Fn(&Each))
 	{
 		if !LandRoot
 			.join(concat!(

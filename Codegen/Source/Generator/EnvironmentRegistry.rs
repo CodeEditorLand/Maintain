@@ -7,7 +7,7 @@
 //!   `Substrate/Hosted/Source/Environment/Typed.rs`, the generated TypeScript
 //!   compatibility barrel from `Hosted::Environment::Render::TypeScript()` into
 //!   `Element/Common/TypeScript/Generated/EnvironmentRegistry.ts`, the compact
-//!   generic reader module
+//!   generic reader/writer module
 //!   `Element/Common/TypeScript/Generated/EnvironmentRegistry/Reader.ts` from
 //!   `Hosted::Environment::Render::TypeScript_Reader()`, and one compact
 //!   per-owner accessor module

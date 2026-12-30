@@ -31,8 +31,8 @@ pub(crate) fn Fn(
 		.filter(|Each| !Each.trim().is_empty())
 	{
 		Some(Name) => {
-			let Value =
-				std::env::var(Name).ok().filter(|Each| !Each.is_empty());
+			let Value = Hosted::Environment::Read::String(Name)
+				.filter(|Each| !Each.is_empty());
 
 			Some(Value.ok_or_else(|| {
 				Enum::Refused(format!(

@@ -36,7 +36,8 @@
 //!   - `epoch_conversion`: `duration_since(UNIX_EPOCH)` conversions outside
 //!     `Hosted::Time` and `Hosted::File`;
 //!   - `default_hasher`: `DefaultHasher::new()` outside the allowlisted
-//!     persisted/external ID sites;
+//!     persisted/external ID sites (the digest owner itself is not allowlisted;
+//!     it uses `Hosted::Digest::Fnv64`/`Stream`/`Bytes`);
 //!   - `local_atomic_write`: local `Write_Atomic`/`Write_Atomic_Bytes` helper
 //!     definitions outside `Hosted::File`;
 //!   - `raw_ts_clock`: TypeScript `Date.now()`, `performance.now()` and
@@ -156,11 +157,11 @@ const Hosted_Time_And_File_Allowed_Paths:&[&str] = &[
 	"Substrate/Hosted/Source/File/",
 ];
 
-/// Hosted digest owner plus persisted or external ID sites that keep
-/// `DefaultHasher` because their value is an external contract or already
-/// persisted identifier.
+/// Persisted or external ID sites that keep `DefaultHasher` because their value
+/// is an external contract or already persisted identifier. The digest owner is
+/// deliberately not allowlisted: it uses `Hosted::Digest::Fnv64`,
+/// `Stream` and `Bytes`.
 const Default_Hasher_Allowed_Paths:&[&str] = &[
-	"Substrate/Hosted/Source/Digest/",
 	"Element/Grove/Configuration/Source/API/VSCode/ExtensionSurface/Environment/Methods/Identity/MachineID.rs",
 	"Element/Mountain/Configuration/Source/ApplicationState/State/ApplicationState/GetWorkSpaceIdentifier.rs",
 	"Element/Mountain/Configuration/Source/ApplicationState/State/WorkspaceState/WorkSpaceDelta/WorkspaceWire.rs",
@@ -285,7 +286,7 @@ pub const Ratchet_Rules:&[Ratchet_Rule] = &[
 	Ratchet_Rule {
 		ID:"default_hasher",
 		Pattern:r"\bDefaultHasher::(?:new|default)\s*\(",
-		Why:"use Hosted::Digest::{Fnv64,Stream,SHA256}; persisted/external ID sites are allowlisted",
+		Why:"use Hosted::Digest::{Fnv64,Stream,Bytes}; persisted/external ID sites are allowlisted",
 		Language:Ratchet_Language::Rust,
 		Allowed_Paths:Default_Hasher_Allowed_Paths,
 	},

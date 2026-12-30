@@ -21,11 +21,13 @@
 //!   `::Generator::Provenance::Digest::Declared_Outputs_Current` on
 //!   `Target/Knowledge.redb#DerivedImplementationState`, and skips the
 //!   derivation scan when the identity matches and the recorded output is
-//!   current (stage telemetry `Hit`/`Current`/`Changed:false`, `Ok(0)`). A
-//!   cold, input-changed, generator-changed, configuration-changed or
-//!   output-missing/changed probe runs the derivation and
-//!   `Store::Derived::Replace` as before and records the marker in
-//!   `Hosted::Stage::Cache::Manager_Of(LandRoot)` (no parallel cache).
+//!   current (stage telemetry `Hit`/`Current`/`Changed:false`, `Ok(0)`). On a
+//!   write-path output-missing/changed miss the recorded section object is
+//!   verified and restored through `Provenance::Digest::Restore_Stage_Section`
+//!   before the derivation runs; a refused restore, cold, input-changed,
+//!   generator-changed or configuration-changed probe runs the derivation and
+//!   `Store::Derived::Replace` as before and records the marker and section
+//!   bytes in `Hosted::Stage::Cache::Manager_Of(LandRoot)` (no parallel cache).
 //!   The input identity covers every declared file/tree/directory digest, the
 //!   canonical row digest of each logical Rest fact key (`schemas`, `surfaces`,
 //!   `proxies`, `services`, `channels`, `events`, and `commands` read by the

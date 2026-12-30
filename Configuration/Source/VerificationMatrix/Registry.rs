@@ -1008,6 +1008,14 @@ pub fn Rows() -> &'static [Row] {
 					VALIDATE_TESTS,
 					"shared_framework_update_baseline_locks_in_the_measured_counts",
 				),
+				Test(
+					VALIDATE_TESTS,
+					"shared_framework_extended_ratchets_flag_debt_and_respect_allowlists",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"shared_framework_update_baseline_is_removal_only",
+				),
 			],
 
 			Vitest_Tests:&[],
@@ -1022,6 +1030,9 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Unit_Control(
 					"Element/Maintain/Test/Validate.rs#shared_framework_flags_fcd_placeholder_layering_and_ratchet_regressions",
+				),
+				Unit_Control(
+					"Element/Maintain/Test/Validate.rs#shared_framework_extended_ratchets_flag_debt_and_respect_allowlists",
 				),
 			],
 		},
@@ -1525,7 +1536,11 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Test(
 					VALIDATE_TESTS,
-					"build_environment_read_ratchet_flags_unallowlisted_and_stale_build_reads",
+					"build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads",
+				),
+				Test(
+					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
+					"compare_flags_stale_and_duplicate_allow_rows",
 				),
 				Test(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs",
@@ -1533,7 +1548,20 @@ pub fn Rows() -> &'static [Row] {
 				),
 			],
 
-			Vitest_Tests:&[],
+			Vitest_Tests:&[
+				Test(
+					"Element/Common/tests/EnvironmentRegistry.test.ts",
+					"re-exports the compact reader/writer and owner modules from the main projection",
+				),
+				Test(
+					"Element/Common/tests/EnvironmentRegistry.test.ts",
+					"writes one variable on the process environment by default",
+				),
+				Test(
+					"Element/Common/tests/EnvironmentRegistry.test.ts",
+					"replaces every entry of an explicit environment record in place",
+				),
+			],
 
 			Packaged_Probes:&[],
 
@@ -1547,7 +1575,7 @@ pub fn Rows() -> &'static [Row] {
 					"Element/Maintain/Test/Validate.rs#environment_registry_ratchets_known_areas_below_baseline",
 				),
 				Unit_Control(
-					"Element/Maintain/Test/Validate.rs#build_environment_read_ratchet_flags_unallowlisted_and_stale_build_reads",
+					"Element/Maintain/Test/Validate.rs#build_environment_read_ratchet_flags_unallowlisted_and_accepts_owner_reads",
 				),
 				Unit_Control(
 					"Element/Maintain/Configuration/Source/Gate/Check/Surface/Build_Environment_Read_Check.rs#area_baseline_flags_new_raw_reads_and_below_baseline_areas",
