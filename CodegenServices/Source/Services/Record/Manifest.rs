@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Record::Manifest: the authored Services manifest
+//! # CodegenServices::Services::Record::Manifest: the authored Services manifest
 //!
 //! ## Contract
 //!

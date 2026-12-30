@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Run::Constants: the Sync producer constant
+//! # CodegenSync::Sync::Run::Constants: the Sync producer constant
 //!
 //! ## Contract
 //!

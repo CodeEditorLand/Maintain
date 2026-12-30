@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse::Constants::PolicyTarget: the authored policy table
+//! # CodegenReverse::Reverse::Constants::PolicyTarget: the authored policy table
 //!
 //! ## Contract
 //!

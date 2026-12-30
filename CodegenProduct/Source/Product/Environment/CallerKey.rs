@@ -1,4 +1,4 @@
-//! # Codegen::Product::Environment::CallerKey: whether the caller variable wins
+//! # CodegenProduct::Product::Environment::CallerKey: whether the caller variable wins
 //!
 //! ## Contract
 //!

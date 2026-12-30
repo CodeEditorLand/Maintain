@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Constants::RegistryTable: the generated TypeScript registry row table path
+//! # CodegenServices::Services::Constants::RegistryTable: the generated TypeScript registry row table path
 //!
 //! ## Contract
 //!

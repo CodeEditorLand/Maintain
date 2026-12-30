@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Check: validate the manifest against the fact rows
+//! # CodegenServices::Services::Check: validate the manifest against the fact rows
 //!
 //! ## Contract
 //!

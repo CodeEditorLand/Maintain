@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::Fn: extract one operation and write its Plan
+//! # CodegenEngine::Engine::Contract::Fn: extract one operation and write its Plan
 //!
 //! ## Contract
 //!

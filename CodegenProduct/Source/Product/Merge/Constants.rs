@@ -1,4 +1,4 @@
-//! # Codegen::Product::Merge::Constants: the Merge producer constant
+//! # CodegenProduct::Product::Merge::Constants: the Merge producer constant
 //!
 //! ## Contract
 //!

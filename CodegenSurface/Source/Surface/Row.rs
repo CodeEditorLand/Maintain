@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Surface::Row: the derived surface row shapes and identifier rules
+//! # CodegenSurface::Surface::Row: the derived surface row shapes and identifier rules
 //!
 //! ## Contract
 //!
@@ -12,7 +12,7 @@
 //! ## Limits
 //!
 //! - Pure row shapes and predicates; derivation lives in
-//!   `Codegen::Generator::Surface::Rows`.
+//!   `CodegenSurface::Surface::Rows`.
 
 /// One generated or override surface row.
 #[derive(Clone)]

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Constants::SkyEventMacro: the Sky event table macro name
+//! # CodegenSync::Sync::Registry::ChannelEvent::Constants::SkyEventMacro: the Sky event table macro name
 //!
 //! ## Contract
 //!

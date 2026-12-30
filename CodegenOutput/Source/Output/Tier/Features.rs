@@ -1,4 +1,4 @@
-//! # Codegen::Output::Tier::Features: the comma-joined Cargo features the resolved environment selects
+//! # CodegenOutput::Output::Tier::Features: the comma-joined Cargo features the resolved environment selects
 //!
 //! ## Contract
 //!

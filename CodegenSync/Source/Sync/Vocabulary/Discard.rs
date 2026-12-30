@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Discard: the discard vocabulary from Derive::Discard
+//! # CodegenSync::Sync::Vocabulary::Discard: the discard vocabulary from Derive::Discard
 //!
 //! ## Contract
 //!

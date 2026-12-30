@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Constants::Rust: the generated Rust identity module path
+//! # CodegenIdentity::Identity::Constants::Rust: the generated Rust identity module path
 //!
 //! ## Contract
 //!

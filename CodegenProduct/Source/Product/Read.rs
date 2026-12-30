@@ -1,4 +1,4 @@
-//! # Codegen::Product::Read: read `product.json`, or refuse it
+//! # CodegenProduct::Product::Read: read `product.json`, or refuse it
 //!
 //! ## Contract
 //!

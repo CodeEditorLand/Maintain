@@ -1,4 +1,4 @@
-//! # Codegen::Output::Tier::Constants::Skeleton: the authored `Tier.ts` skeleton
+//! # CodegenOutput::Output::Tier::Constants::Skeleton: the authored `Tier.ts` skeleton
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Stub::Constants::TemplateSource: the authored `ChannelStubMap.ts` template tracker
+//! # CodegenSync::Sync::Registry::Stub::Constants::TemplateSource: the authored `ChannelStubMap.ts` template tracker
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Handler::Constants: the handler registry source, destination, vocabulary, channel and producer constants
+//! # CodegenSync::Sync::Vocabulary::Handler::Constants: the handler registry source, destination, vocabulary, channel and producer constants
 //!
 //! ## Contract
 //!

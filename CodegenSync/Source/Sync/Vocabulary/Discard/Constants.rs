@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Discard::Constants: the discard vocabulary source, destination and producer constants
+//! # CodegenSync::Sync::Vocabulary::Discard::Constants: the discard vocabulary source, destination and producer constants
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::BuildInfo::Collect: resolve the typed build info from the product identity and environment
+//! # CodegenIdentity::Identity::BuildInfo::Collect: resolve the typed build info from the product identity and environment
 
 /// Resolve the typed build info from the product identity and the resolved
 /// build environment.

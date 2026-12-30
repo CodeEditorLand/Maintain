@@ -13,7 +13,9 @@
 //!   blocks: the `/*` block carries CORS, frame-ancestor CSP, `! X-Frame-Options`
 //!   and the revalidating HTML `Cache-Control`, and every immutable path block
 //!   detaches the root `Cache-Control` (`! Cache-Control`) and sets the
-//!   immutable `Cache-Control`; returns the typed policy.
+//!   immutable `Cache-Control`; each block must be unique, carry exactly one
+//!   matching `Cache-Control` value, and no unexpected block may set
+//!   `Cache-Control`; returns the typed policy.
 //!
 //! ## Limits
 //!
@@ -47,8 +49,7 @@ pub struct Struct {
 pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 	let Normalized = Headers.replace("\r\n", "\n");
 
-	let Root = Block(&Normalized, "/*")
-		.ok_or_else(|| "_headers policy missing /* block".to_string())?;
+ 	let Root = Select(&Normalized, "/*")?;
 
 	for Each in [
 		"Access-Control-Allow-Origin: *",
@@ -60,21 +61,20 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 		}
 	}
 
-	let HTML_Line = format!("Cache-Control: {HTML_Cache_Control}");
+ 	if Has_Line(Root, "! Cache-Control") {
+ 		return Err("_headers root block must not detach Cache-Control".to_string());
+ 	}
 
-	if !Has_Line(Root, &HTML_Line) {
-		return Err(format!("_headers policy missing: {HTML_Line}"));
-	}
+ 	let Root_Cache = Cache_Control(Root);
 
-	let Immutable_Line = format!("Cache-Control: {Immutable_Cache_Control}");
-
-	if Has_Line(Root, &Immutable_Line) {
-		return Err("_headers root block must not use immutable cache policy".to_string());
-	}
+ 	if Root_Cache.len() != 1 || Root_Cache[0] != HTML_Cache_Control {
+ 		return Err(format!(
+ 			"_headers root Cache-Control must be exactly: {HTML_Cache_Control}"
+ 		));
+ 	}
 
 	for Path in Immutable_Paths {
-		let Section = Block(&Normalized, Path)
-			.ok_or_else(|| format!("_headers policy missing block: {Path}"))?;
+ 		let Section = Select(&Normalized, Path)?;
 
 		if !Has_Line(Section, "! Cache-Control") {
 			return Err(format!(
@@ -82,12 +82,31 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 			));
 		}
 
-		if !Has_Line(Section, &Immutable_Line) {
+ 		let Section_Cache = Cache_Control(Section);
+
+ 		if Section_Cache.len() != 1 || Section_Cache[0] != Immutable_Cache_Control {
 			return Err(format!(
-				"_headers policy missing immutable cache rule: {Path}"
+ 				"_headers immutable Cache-Control for {Path} must be exactly: {Immutable_Cache_Control}"
 			));
 		}
 	}
+
+ 	for Each in Normalized.split("\n\n") {
+ 		let Some(Selector) = Each.lines().map(str::trim).find(|Line| !Line.is_empty())
+ 		else {
+ 			continue;
+ 		};
+
+ 		if Selector == "/*" || Immutable_Paths.contains(&Selector) {
+ 			continue;
+ 		}
+
+ 		if !Cache_Control(Each).is_empty() {
+ 			return Err(format!(
+ 				"_headers unexpected Cache-Control block: {Selector}"
+ 			));
+ 		}
+ 	}
 
 	Ok(Struct {
 		HTML:HTML_Cache_Control.to_string(),
@@ -101,10 +120,39 @@ pub fn From_Headers(Headers:&str) -> Result<Struct, String> {
 	})
 }
 
-fn Block<'A>(Headers:&'A str, Selector:&str) -> Option<&'A str> {
-	Headers.split("\n\n").find(|Each| {
-		Each.lines().map(str::trim).find(|Line| !Line.is_empty()) == Some(Selector)
-	})
+fn Select<'A>(Headers:&'A str, Selector:&str) -> Result<&'A str, String> {
+ 	let Matches:Vec<&str> = Headers
+ 		.split("\n\n")
+ 		.filter(|Each| {
+ 			Each.lines().map(str::trim).find(|Line| !Line.is_empty())
+ 				== Some(Selector)
+ 		})
+ 		.collect();
+
+ 	match Matches.as_slice() {
+ 		[] => Err(format!("_headers policy missing block: {Selector}")),
+
+ 		[One] => Ok(*One),
+
+ 		_ => Err(format!("_headers policy duplicate block: {Selector}")),
+ 	}
+}
+
+fn Cache_Control(Block:&str) -> Vec<&str> {
+ 	Block
+ 		.lines()
+ 		.filter_map(|Line| {
+ 			let Line = Line.trim();
+
+ 			let (Name, Value) = Line.split_once(':')?;
+
+ 			match Name.trim().eq_ignore_ascii_case("Cache-Control") {
+ 				true => Some(Value.trim()),
+
+ 				false => None,
+ 			}
+ 		})
+ 		.collect()
 }
 
 fn Has_Line(Block:&str, Line:&str) -> bool {

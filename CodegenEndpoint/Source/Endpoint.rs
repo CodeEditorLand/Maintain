@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Endpoint: project the fixed endpoint table to Rust and TypeScript
+//! # CodegenEndpoint::Endpoint: project the fixed endpoint table to Rust and TypeScript
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Discard::Render: render the discard vocabulary as a typed Rust table
+//! # CodegenSync::Sync::Vocabulary::Discard::Render: render the discard vocabulary as a typed Rust table
 //!
 //! ## Contract
 //!

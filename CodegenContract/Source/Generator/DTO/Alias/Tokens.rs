@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DTO::Alias::Tokens: render one alias node and its children
+//! # CodegenContract::Generator::DTO::Alias::Tokens: render one alias node and its children
 //!
 //! ## Contract
 //!

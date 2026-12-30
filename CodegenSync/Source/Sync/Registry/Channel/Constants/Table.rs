@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Constants::Table: the lazy channel row table path
+//! # CodegenSync::Sync::Registry::Channel::Constants::Table: the lazy channel row table path
 //!
 //! ## Contract
 //!

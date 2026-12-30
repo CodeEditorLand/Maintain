@@ -1,4 +1,4 @@
-//! # Codegen::Generator::URISchemeRegistry: project the URI-scheme policy table to Rust and TypeScript
+//! # CodegenURISchemeRegistry::URISchemeRegistry: project the URI-scheme policy table to Rust and TypeScript
 //!
 //! ## Contract
 //!

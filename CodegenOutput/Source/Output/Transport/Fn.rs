@@ -1,4 +1,4 @@
-//! # Codegen::Output::Transport::Fn: emit the generated Rust transport manifest and dispatch graphs
+//! # CodegenOutput::Output::Transport::Fn: emit the generated Rust transport manifest and dispatch graphs
 //!
 //! ## Contract
 //!

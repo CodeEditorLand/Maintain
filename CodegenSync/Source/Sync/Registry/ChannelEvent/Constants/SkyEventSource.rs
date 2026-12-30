@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Constants::SkyEventSource: the Sky event registry source path
+//! # CodegenSync::Sync::Registry::ChannelEvent::Constants::SkyEventSource: the Sky event registry source path
 //!
 //! ## Contract
 //!

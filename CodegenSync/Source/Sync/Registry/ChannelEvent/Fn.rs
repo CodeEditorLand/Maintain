@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Fn: render the channel-event bridge rows as TypeScript
+//! # CodegenSync::Sync::Registry::ChannelEvent::Fn: render the channel-event bridge rows as TypeScript
 //!
 //! ## Contract
 //!

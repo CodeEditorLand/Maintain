@@ -1,4 +1,4 @@
-//! # Codegen::Output::Transport::Rust::RenderRust: render the generated Rust manifest module
+//! # CodegenOutput::Output::Transport::Rust::RenderRust: render the generated Rust manifest module
 //!
 //! ## Contract
 //!

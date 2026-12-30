@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Stub::Render: render the channel stub mirror as TypeScript
+//! # CodegenSync::Sync::Registry::Stub::Render: render the channel stub mirror as TypeScript
 //!
 //! ## Contract
 //!

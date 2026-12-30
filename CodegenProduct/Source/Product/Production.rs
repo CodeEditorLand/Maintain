@@ -1,4 +1,4 @@
-//! # Codegen::Product::Production: whether this run is a release
+//! # CodegenProduct::Product::Production: whether this run is a release
 //!
 //! ## Contract
 //!

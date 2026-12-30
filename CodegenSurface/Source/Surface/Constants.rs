@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Surface::Constants: the surface generator locations and identity
+//! # CodegenSurface::Surface::Constants: the surface generator locations and identity
 //!
 //! ## Contract
 //!

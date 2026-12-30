@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Constants: the Services generator path and producer constants
+//! # CodegenServices::Services::Constants: the Services generator path and producer constants
 //!
 //! ## Contract
 //!

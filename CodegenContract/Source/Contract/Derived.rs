@@ -11,7 +11,7 @@
 //! - `Publish_To(StorePath, &Output)` replaces the `CrossLanguage` redb table
 //!   through `Store::Derived::Publish::Fn`; `Publish(Root)` derives fresh and
 //!   publishes to `<Root>/Target/Knowledge.redb`.
-//! - The DTO emit boundary (`Codegen::Generator::DTO::Fn`) calls `Publish`
+//! - The DTO emit boundary (`CodegenContract::Generator::DTO::Fn`) calls `Publish`
 //!   after a real `Machine::Emit`; a dry run never writes the store.
 //!
 //! ## Limits

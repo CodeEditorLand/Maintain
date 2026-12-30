@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Constants::TemplateSource: the authored `ChannelEvent.ts` template tracker
+//! # CodegenSync::Sync::Registry::ChannelEvent::Constants::TemplateSource: the authored `ChannelEvent.ts` template tracker
 //!
 //! ## Contract
 //!

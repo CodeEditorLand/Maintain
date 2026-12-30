@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DirectoryFence::Render: render one directory fence projection
+//! # CodegenDirectoryFence::DirectoryFence::Render: render one directory fence projection
 //!
 //! ## Contract
 //!
@@ -15,7 +15,7 @@
 //! ## Limits
 //!
 //! - Does not write or compare the file; `Fn::Fn` owns that through
-//!   `Codegen::Engine::Emit::Write`.
+//!   `Generator::CodegenEngine::Engine::Emit::Write`.
 
 /// Render one directory fence projection.
 pub fn Fn(Target:&super::Target::Struct) -> String {

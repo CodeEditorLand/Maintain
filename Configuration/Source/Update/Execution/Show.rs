@@ -62,7 +62,7 @@ pub fn Fn(Plan:&Struct) {
 	}
 }
 
+use ::Manifest::Kind;
 use crate::{
-	Manifest::Kind,
 	Update::Planning::Plan::{Model::Action, Struct},
 };

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Render: render the derived rows as TypeScript
+//! # CodegenSync::Sync::Registry::ChannelEvent::Render: render the derived rows as TypeScript
 //!
 //! ## Contract
 //!

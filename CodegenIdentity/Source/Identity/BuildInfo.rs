@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::BuildInfo: collect and emit the typed build info projections
+//! # CodegenIdentity::Identity::BuildInfo: collect and emit the typed build info projections
 //!
 //! ## Contract
 //!
@@ -10,11 +10,11 @@
 //!   `LandBuildFeatures` variables, and default to `unknown`, `product`, the
 //!   host `<os>-<arch>` and an empty set.
 //! - `Emit::Fn`: write the Rust, TypeScript and Markdown projections through
-//!   `Codegen::Engine::Emit::Write`, splice the `version` field of
+//!   `Generator::CodegenEngine::Engine::Emit::Write`, splice the `version` field of
 //!   `Element/Mountain/tauri.conf.json` to the same version, and return whether
 //!   any output changed.
 //! - `MUST` write only when bytes differ and `DryRun` is false (mechanism:
-//!   `Codegen::Engine::Emit::Write` byte comparison and `DryRun` flag).
+//!   `Generator::CodegenEngine::Engine::Emit::Write` byte comparison and `DryRun` flag).
 //! - `MUST` be the single owner of the tracked
 //!   `Element/Mountain/tauri.conf.json` `version`: no build script or
 //!   `Configure_Tauri` transaction rewrites the file, so Rest's fact snapshot

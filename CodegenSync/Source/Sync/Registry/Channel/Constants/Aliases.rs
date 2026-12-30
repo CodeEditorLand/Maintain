@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Constants::Aliases: the declared channel alias table
+//! # CodegenSync::Sync::Registry::Channel::Constants::Aliases: the declared channel alias table
 //!
 //! ## Contract
 //!

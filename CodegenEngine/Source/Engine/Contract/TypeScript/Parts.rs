@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::TypeScript::Parts: split an operation identity
+//! # CodegenEngine::Engine::Contract::TypeScript::Parts: split an operation identity
 //!
 //! ## Contract
 //!

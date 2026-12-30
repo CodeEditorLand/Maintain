@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Registry: the typed service registry rows and renderers
+//! # CodegenServices::Services::Registry: the typed service registry rows and renderers
 //!
 //! ## Contract
 //!

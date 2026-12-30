@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Define::Constants::Source: the build-time define vocabulary source path
+//! # CodegenSync::Sync::Vocabulary::Define::Constants::Source: the build-time define vocabulary source path
 //!
 //! ## Contract
 //!

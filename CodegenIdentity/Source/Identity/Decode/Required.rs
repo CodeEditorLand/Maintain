@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Decode::Required: one required string field
+//! # CodegenIdentity::Identity::Decode::Required: one required string field
 //!
 //! ## Contract
 //!

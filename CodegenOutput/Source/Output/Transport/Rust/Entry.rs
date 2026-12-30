@@ -1,4 +1,4 @@
-//! # Codegen::Output::Transport::Rust::Entry: pack the manifest entries into column tokens
+//! # CodegenOutput::Output::Transport::Rust::Entry: pack the manifest entries into column tokens
 //!
 //! ## Contract
 //!

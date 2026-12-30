@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Bindings: the authored semantic channel-event bindings
+//! # CodegenSync::Sync::Registry::ChannelEvent::Bindings: the authored semantic channel-event bindings
 //!
 //! ## Contract
 //!

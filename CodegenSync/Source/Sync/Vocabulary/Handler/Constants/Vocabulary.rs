@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Handler::Constants::Vocabulary: the vocabulary table the ARRT handler wires resolve against
+//! # CodegenSync::Sync::Vocabulary::Handler::Constants::Vocabulary: the vocabulary table the ARRT handler wires resolve against
 //!
 //! ## Contract
 //!

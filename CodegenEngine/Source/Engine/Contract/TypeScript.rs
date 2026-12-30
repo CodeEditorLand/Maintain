@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::TypeScript: the projection a consumer imports
+//! # CodegenEngine::Engine::Contract::TypeScript: the projection a consumer imports
 //!
 //! ## Contract
 //!
@@ -14,7 +14,7 @@
 //! ## Limits
 //!
 //! - Does not verify the generated module type-checks.
-//! - Does not write the file; `Codegen::Engine::Contract::Fn::Fn` owns
+//! - Does not write the file; `CodegenEngine::Engine::Contract::Fn::Fn` owns
 //!   placement.
 //!
 //! Because: Wind writes `localFilesystem` and `"stat"` by hand today, so a

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::SkyChannel::Constants: the Sky channel mirror source trees, destination and template constants
+//! # CodegenSync::Sync::Registry::SkyChannel::Constants: the Sky channel mirror source trees, destination and template constants
 //!
 //! ## Contract
 //!

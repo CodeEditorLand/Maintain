@@ -82,5 +82,6 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 
-use crate::{Plan, Receipt};
+use ::Plan;
+use ::Receipt;
 use super::{Delta, Fault};

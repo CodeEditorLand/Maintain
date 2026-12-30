@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DTO::Constants: the DTO generator producer constant
+//! # CodegenContract::Generator::DTO::Constants: the DTO generator producer constant
 //!
 //! ## Contract
 //!

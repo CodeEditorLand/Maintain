@@ -1,4 +1,4 @@
-//! # Codegen::Output::Transport::Constants::Producer: the provenance producer stamp
+//! # CodegenOutput::Output::Transport::Constants::Producer: the provenance producer stamp
 //!
 //! ## Contract
 //!

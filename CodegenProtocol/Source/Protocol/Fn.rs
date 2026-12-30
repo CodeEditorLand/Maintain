@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Protocol::Fn: emit Mountain/Vine RPC tables, Vine proto and Derived::Protocol rows
+//! # CodegenProtocol::Protocol::Fn: emit Mountain/Vine RPC tables, Vine proto and Derived::Protocol rows
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::TypeScript::WirePrefix: the local filesystem wire prefix
+//! # CodegenEngine::Engine::Contract::TypeScript::WirePrefix: the local filesystem wire prefix
 //!
 //! ## Contract
 //!

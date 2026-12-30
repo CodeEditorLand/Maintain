@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Constants::ManifestPath: the typed manifest owner path
+//! # CodegenServices::Services::Constants::ManifestPath: the typed manifest owner path
 //!
 //! ## Contract
 //!

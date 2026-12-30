@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Check::Evidence: compare a manifest fact reference with its fact row
+//! # CodegenServices::Services::Check::Evidence: compare a manifest fact reference with its fact row
 //!
 //! ## Contract
 //!

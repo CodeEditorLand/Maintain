@@ -264,7 +264,7 @@ fn ValidateDir(
 	);
 
 	if ScriptFile.exists() {
-		match std::fs::read_to_string(&ScriptFile)
+		match Hosted::Scan::File::Text(&ScriptFile)
 			.map_err(|Cause| Cause.to_string())
 			.and_then(|Source| ParseScriptMessages(&Source))
 		{
@@ -895,7 +895,7 @@ fn JsDisplay(Value:&serde_json::Value) -> String {
 /// Read and parse one JSON file.
 fn ReadJSONFile(Path:&Path) -> Result<serde_json::Value, String> {
 	serde_json::from_str(
-		&std::fs::read_to_string(Path)
+		&Hosted::Scan::File::Text(Path)
 			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?,
 	)
 	.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))

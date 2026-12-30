@@ -20,7 +20,7 @@ pub(crate) fn Fn(
 		|| !Reject.iter().any(|Each| Each.as_str() == Name)
 }
 
+use ::Manifest::{Kind, Struct};
 use crate::{
-	Manifest::{Kind, Struct},
 	Update::Planning::Plan::Model::Refusal,
 };

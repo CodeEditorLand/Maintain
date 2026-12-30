@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Check::SchemaFor: resolve a `schemas` fact reference
+//! # CodegenServices::Services::Check::SchemaFor: resolve a `schemas` fact reference
 //!
 //! ## Contract
 //!

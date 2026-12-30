@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse::RenderPolicy: render the `RouteFacts` section
+//! # CodegenReverse::Reverse::RenderPolicy: render the `RouteFacts` section
 //!
 //! ## Contract
 //!

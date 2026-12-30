@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Protocol::Policy: the typed protocol policy
+//! # CodegenProtocol::Protocol::Policy: the typed protocol policy
 //!
 //! ## Contract
 //!
@@ -19,7 +19,7 @@
 //! ## Limits
 //!
 //! - Policy only; row derivation and validation live in
-//!   `Codegen::Generator::Protocol::Rows`.
+//!   `CodegenProtocol::Protocol::Rows`.
 
 /// One authored per-surface provider override.
 pub struct ProviderOverride {

@@ -1,4 +1,4 @@
-//! # Codegen::Sync: the IPC registry mirrors, rendered from derived facts
+//! # CodegenSync::Sync: the IPC registry mirrors, rendered from derived facts
 //!
 //! ## Contract
 //!

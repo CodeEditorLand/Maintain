@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Constants::Head: the authored `ProductIdentity.ts` head
+//! # CodegenIdentity::Identity::Constants::Head: the authored `ProductIdentity.ts` head
 //!
 //! ## Contract
 //!

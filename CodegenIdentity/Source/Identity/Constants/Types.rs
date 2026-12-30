@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Constants::Types: the one generated TypeScript module path
+//! # CodegenIdentity::Identity::Constants::Types: the one generated TypeScript module path
 //!
 //! ## Contract
 //!

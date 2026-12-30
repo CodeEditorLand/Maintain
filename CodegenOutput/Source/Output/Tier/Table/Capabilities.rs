@@ -1,4 +1,4 @@
-//! # Codegen::Output::Tier::Table::Capabilities: compatibility adapter over the unified core
+//! # CodegenOutput::Output::Tier::Table::Capabilities: compatibility adapter over the unified core
 //!
 //! ## Contract
 //!

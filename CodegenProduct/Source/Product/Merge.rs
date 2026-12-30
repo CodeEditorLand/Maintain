@@ -1,4 +1,4 @@
-//! # Codegen::Product::Merge: merge the `Product*` variables in
+//! # CodegenProduct::Product::Merge: merge the `Product*` variables in
 //!
 //! ## Contract
 //!

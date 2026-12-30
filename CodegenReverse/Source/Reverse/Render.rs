@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse::Render: render the generated reverse route manifest
+//! # CodegenReverse::Reverse::Render: render the generated reverse route manifest
 //!
 //! ## Contract
 //!

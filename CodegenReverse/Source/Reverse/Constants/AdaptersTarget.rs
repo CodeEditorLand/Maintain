@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse::Constants::AdaptersTarget: the generated typed reverse route adapters
+//! # CodegenReverse::Reverse::Constants::AdaptersTarget: the generated typed reverse route adapters
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Codegen::Generator::Reverse::Constants`; the parent module
+//! - One leaf of `CodegenReverse::Reverse::Constants`; the parent module
 //!   owns the shared contract.
 
 /// The generated typed reverse route adapter projection.

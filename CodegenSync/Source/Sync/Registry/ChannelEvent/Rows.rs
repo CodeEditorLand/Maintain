@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Rows: resolve the authored bindings against the derived tables
+//! # CodegenSync::Sync::Registry::ChannelEvent::Rows: resolve the authored bindings against the derived tables
 //!
 //! ## Contract
 //!

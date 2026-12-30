@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Run::Constants::Producer: the provenance producer stamp
+//! # CodegenSync::Sync::Run::Constants::Producer: the provenance producer stamp
 //!
 //! ## Contract
 //!

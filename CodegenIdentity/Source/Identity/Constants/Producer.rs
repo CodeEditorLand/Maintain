@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Constants::Producer: the provenance producer stamp
+//! # CodegenIdentity::Identity::Constants::Producer: the provenance producer stamp
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::LanguageFeatureSurface::Fn: emit Mountain's ILanguageFeaturesService map
+//! # CodegenLanguageFeatureSurface::LanguageFeatureSurface::Fn: emit Mountain's ILanguageFeaturesService map
 //!
 //! ## Contract
 //!
@@ -7,7 +7,7 @@
 //!   facts and the Common `ProviderType` DTO source, hash them with the typed
 //!   policy source into the derivation source digest, derive and gate the arm
 //!   tables (`Derive::Fn`), render `ILanguageFeaturesService.rs`
-//!   (`Render::Map`) and write it through `Codegen::Engine::Emit::Skip::Fn`
+//!   (`Render::Map`) and write it through `Generator::CodegenEngine::Engine::Emit::Skip::Fn`
 //!   only when bytes differ and `DryRun` is false.
 //! - The map probes the shared `Hosted::Stage::Cache` through `Emit::Skip::Fn`
 //!   with the canonical facts/ProviderType/policy material (the serialized
@@ -27,7 +27,7 @@
 //! - Does not compile-check the rendered Rust beyond `Hosted::Code::Pretty`;
 //!   the Rust compile happens in Mountain.
 //! - Does not touch the surface table, contract, module index or RPC outputs;
-//!   `Codegen::Generator::Surface` and `Codegen::Generator::Protocol` own
+//!   `CodegenSurface::Surface` and `CodegenProtocol::Protocol` own
 //!   those.
 //! - Single output stays on shared `Emit::Skip::Fn`/`Emit::Write`; the
 //!   TokenStream renderer is intentionally serial because

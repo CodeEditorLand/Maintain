@@ -1,9 +1,9 @@
-//! # Codegen::Sync::Registry::SkyEvent: the Sky event mirror from Derive::Channel
+//! # CodegenSync::Sync::Registry::SkyEvent: the Sky event mirror from Derive::Channel
 //!
 //! ## Contract
 //!
 //! - `Fn::Fn(LandRoot:&Path) -> Type<Artefact::Struct>`: render the
-//!   `DefineSkyEvents!` table through `Codegen::Sync::Mirror`
+//!   `DefineSkyEvents!` table through `CodegenSync::Sync::Mirror`
 //!   (`Generator::Codegen::Engine::Table::Render`: the rows are a
 //!   `Model::Value::Enum::Object_Spaced` patched into the `default` table at
 //!   its OXC span) with the Sky event destination, aliases and `satisfies`

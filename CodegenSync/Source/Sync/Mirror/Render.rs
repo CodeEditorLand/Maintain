@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Mirror::Render: render sorted table pairs through the shared TypeScript table template
+//! # CodegenSync::Sync::Mirror::Render: render sorted table pairs through the shared TypeScript table template
 //!
 //! ## Contract
 //!

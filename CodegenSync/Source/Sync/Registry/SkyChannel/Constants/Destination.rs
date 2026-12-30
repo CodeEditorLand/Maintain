@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::SkyChannel::Constants::Destination: the Sky channel mirror path
+//! # CodegenSync::Sync::Registry::SkyChannel::Constants::Destination: the Sky channel mirror path
 //!
 //! ## Contract
 //!

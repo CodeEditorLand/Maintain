@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Define::Fn: render the build-time define mirror
+//! # CodegenSync::Sync::Vocabulary::Define::Fn: render the build-time define mirror
 //!
 //! ## Contract
 //!

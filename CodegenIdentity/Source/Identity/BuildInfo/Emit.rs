@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::BuildInfo::Emit: write the build info projections
+//! # CodegenIdentity::Identity::BuildInfo::Emit: write the build info projections
 //!
 //! ## Contract
 //!

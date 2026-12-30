@@ -1,4 +1,4 @@
-//! # Codegen::Product::Environment: resolve the `.env.Land*` environment
+//! # CodegenProduct::Product::Environment: resolve the `.env.Land*` environment
 //!
 //! ## Contract
 //!

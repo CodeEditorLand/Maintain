@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Surface::Policy: the typed surface policy
+//! # CodegenSurface::Surface::Policy: the typed surface policy
 //!
 //! ## Contract
 //!
@@ -17,7 +17,7 @@
 //! ## Limits
 //!
 //! - Policy only; row derivation and validation live in
-//!   `Codegen::Generator::Surface::Rows`.
+//!   `CodegenSurface::Surface::Rows`.
 
 /// One authored override row.
 pub struct OverrideRow {

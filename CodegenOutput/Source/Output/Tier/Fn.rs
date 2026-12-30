@@ -1,4 +1,4 @@
-//! # Codegen::Output::Tier::Fn: emit the tier mirror from the one capability table
+//! # CodegenOutput::Output::Tier::Fn: emit the tier mirror from the one capability table
 //!
 //! ## Contract
 //!

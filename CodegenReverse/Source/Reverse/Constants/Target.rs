@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse::Constants::Target: the generated reverse route manifest
+//! # CodegenReverse::Reverse::Constants::Target: the generated reverse route manifest
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Output: the rendered channel barrel, compact constants and row table
+//! # CodegenSync::Sync::Registry::Channel::Output: the rendered channel barrel, compact constants and row table
 //!
 //! ## Contract
 //!

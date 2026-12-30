@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Handler::Constants::Producer: the handler registry generator address
+//! # CodegenSync::Sync::Vocabulary::Handler::Constants::Producer: the handler registry generator address
 //!
 //! ## Contract
 //!

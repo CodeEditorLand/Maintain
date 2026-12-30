@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DTO::Alias: the Mountain alias module tree
+//! # CodegenContract::Generator::DTO::Alias: the Mountain alias module tree
 //!
 //! ## Contract
 //!

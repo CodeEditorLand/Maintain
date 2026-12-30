@@ -1,18 +1,18 @@
-//! # Codegen::Generator::MainThreadProtocol: emit the Cocoon MainThread wire, ownership and parameter-shape table
+//! # CodegenMainThreadProtocol::MainThreadProtocol: emit the Cocoon MainThread wire, ownership and parameter-shape table
 //!
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
 //!   protocol rows (`Store::Upstream::VSCodeProtocol` in
 //!   `Target/Knowledge.redb`) and the typed authored policy owner
-//!   (`Codegen::Generator::MainThreadProtocol::Policy::Authored`), derive one
+//!   (`CodegenMainThreadProtocol::MainThreadProtocol::Policy::Authored`), derive one
 //!   row for every upstream `MainThread*Shape` method (wire name, ownership,
 //!   parameter shape, payload mapping) in the pure `Derived_Rows` step, render
 //!   the TypeScript module through `Render` wrapped in `Emit::Skip::Fn` keyed
 //!   on the already-computed `Source_Digest` (protocol facts plus policy
 //!   source), the renderer identity/version and the producer, and write
 //!   `Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts` through
-//!   `Codegen::Engine::Emit::Write` only when bytes differ and `DryRun` is
+//!   `Generator::CodegenEngine::Engine::Emit::Write` only when bytes differ and `DryRun` is
 //!   false; the shared write stage gates the changed `.ts` output once at its
 //!   real path. A pre-render hit whose existing output still matches its
 //!   recorded SHA-256 skips `Render` and the write and reports unchanged; a

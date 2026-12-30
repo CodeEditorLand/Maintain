@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Constants::Destination: the channel registry mirror path
+//! # CodegenSync::Sync::Registry::Channel::Constants::Destination: the channel registry mirror path
 //!
 //! ## Contract
 //!

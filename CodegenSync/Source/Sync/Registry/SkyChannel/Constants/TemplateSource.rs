@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::SkyChannel::Constants::TemplateSource: the authored `SkyChannels.ts` template tracker
+//! # CodegenSync::Sync::Registry::SkyChannel::Constants::TemplateSource: the authored `SkyChannels.ts` template tracker
 //!
 //! ## Contract
 //!

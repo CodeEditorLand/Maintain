@@ -56,14 +56,17 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	let mut Report = Report::New("tauri-patch-boundary");
 
 	let Read = |Relative:&str| -> String {
-		std::fs::read_to_string(Root.join(Relative)).unwrap_or_default()
+		Hosted::Scan::File::Text(Root.join(Relative))
+			.map(|Text| Text.to_string())
+			.unwrap_or_default()
 	};
 
 	let Exists = |Relative:&str| -> bool { Root.join(Relative).exists() };
 
 	// ---- 1. Patch-boundary registry ----
-	let RegistryText =
-		std::fs::read_to_string(Root.join(REGISTRY)).unwrap_or_default();
+	let RegistryText = Hosted::Scan::File::Text(Root.join(REGISTRY))
+		.map(|Text| Text.to_string())
+		.unwrap_or_default();
 
 	let Registry:serde_json::Value =
 		serde_json::from_str(&RegistryText).unwrap_or(serde_json::Value::Null);

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::PathLayout: project the typed path layout to TypeScript
+//! # CodegenPathLayout::PathLayout: project the typed path layout to TypeScript
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Render::Constant: one documented `export const` section
+//! # CodegenIdentity::Identity::Render::Constant: one documented `export const` section
 //!
 //! ## Contract
 //!

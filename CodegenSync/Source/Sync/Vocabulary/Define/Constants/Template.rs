@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Define::Constants::Template: the compiled `Defines.ts` template
+//! # CodegenSync::Sync::Vocabulary::Define::Constants::Template: the compiled `Defines.ts` template
 //!
 //! ## Contract
 //!

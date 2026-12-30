@@ -1,4 +1,4 @@
-//! # Codegen::Output::Transport::Constants: the Transport manifest path and producer constants
+//! # CodegenOutput::Output::Transport::Constants: the Transport manifest path and producer constants
 //!
 //! ## Contract
 //!

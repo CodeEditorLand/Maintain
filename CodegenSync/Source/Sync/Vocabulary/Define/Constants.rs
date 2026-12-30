@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Define::Constants: the define mirror source, destination and template constants
+//! # CodegenSync::Sync::Vocabulary::Define::Constants: the define mirror source, destination and template constants
 //!
 //! ## Contract
 //!

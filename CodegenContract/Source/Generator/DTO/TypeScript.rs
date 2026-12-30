@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DTO::TypeScript: map DTO shapes and items to typed model rows
+//! # CodegenContract::Generator::DTO::TypeScript: map DTO shapes and items to typed model rows
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Output::Transport::Rust::Channel: pack the manifest channels into column tokens
+//! # CodegenOutput::Output::Transport::Rust::Channel: pack the manifest channels into column tokens
 //!
 //! ## Contract
 //!

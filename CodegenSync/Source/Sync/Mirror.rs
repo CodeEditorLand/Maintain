@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Mirror: one Rust macro table rendered as a TypeScript mirror
+//! # CodegenSync::Sync::Mirror: one Rust macro table rendered as a TypeScript mirror
 //!
 //! ## Contract
 //!

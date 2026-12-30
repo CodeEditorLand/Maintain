@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Inspect: read names out of a `Services.d.ts` text
+//! # CodegenServices::Services::Inspect: read names out of a `Services.d.ts` text
 //!
 //! ## Contract
 //!

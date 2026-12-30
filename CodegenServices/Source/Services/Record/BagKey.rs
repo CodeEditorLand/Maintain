@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Record::BagKey: one key of the `CelServicesProbe` bag
+//! # CodegenServices::Services::Record::BagKey: one key of the `CelServicesProbe` bag
 //!
 //! ## Contract
 //!

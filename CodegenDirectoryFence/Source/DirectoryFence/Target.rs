@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DirectoryFence::Target: one per-owner directory fence projection
+//! # CodegenDirectoryFence::DirectoryFence::Target: one per-owner directory fence projection
 //!
 //! ## Contract
 //!

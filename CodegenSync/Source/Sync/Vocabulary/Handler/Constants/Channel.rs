@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Handler::Constants::Channel: the channel table the ARRT handler wires resolve against
+//! # CodegenSync::Sync::Vocabulary::Handler::Constants::Channel: the channel table the ARRT handler wires resolve against
 //!
 //! ## Contract
 //!

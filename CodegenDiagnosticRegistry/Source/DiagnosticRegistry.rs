@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DiagnosticRegistry: project the authored diagnostic code registry to Common TypeScript
+//! # CodegenDiagnosticRegistry::DiagnosticRegistry: project the authored diagnostic code registry to Common TypeScript
 //!
 //! ## Contract
 //!

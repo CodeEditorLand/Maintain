@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Registry::Rows: project bag keys to typed rows
+//! # CodegenServices::Services::Registry::Rows: project bag keys to typed rows
 //!
 //! ## Contract
 //!

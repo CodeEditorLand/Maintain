@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Protocol::Render: render Mountain/Vine RPC tables and the Vine proto from one row set
+//! # CodegenProtocol::Protocol::Render: render Mountain/Vine RPC tables and the Vine proto from one row set
 //!
 //! ## Contract
 //!
@@ -30,7 +30,7 @@
 //! - Method rows are not emitted as proto RPCs; per-method `<Shape>__<method>`
 //!   RPCs stay pruned.
 //! - Does not probe the pre-render cache or write; `Fn::Fn` owns that through
-//!   `Codegen::Engine::Emit::Skip`.
+//!   `Generator::CodegenEngine::Engine::Emit::Skip`.
 
 /// Render Mountain's generated `RPC.rs`.
 pub fn Mountain_RPC(Rows:&Rows::Struct) -> String {

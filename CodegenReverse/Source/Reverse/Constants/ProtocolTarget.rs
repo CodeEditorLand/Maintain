@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse::Constants::ProtocolTarget: the generated typed ExtHost protocol projection
+//! # CodegenReverse::Reverse::Constants::ProtocolTarget: the generated typed ExtHost protocol projection
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!
 //! ## Limits
 //!
-//! - One leaf of `Codegen::Generator::Reverse::Constants`; the parent module
+//! - One leaf of `CodegenReverse::Reverse::Constants`; the parent module
 //!   owns the shared contract.
 
 /// The generated typed ExtHost protocol projection.

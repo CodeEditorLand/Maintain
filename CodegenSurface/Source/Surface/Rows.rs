@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Surface::Rows: derive the surface rows and digests from upstream facts and policy
+//! # CodegenSurface::Surface::Rows: derive the surface rows and digests from upstream facts and policy
 //!
 //! ## Contract
 //!

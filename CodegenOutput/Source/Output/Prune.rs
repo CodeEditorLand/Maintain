@@ -1,4 +1,4 @@
-//! # Codegen::Output::Prune: remove stale files from a generated output directory
+//! # CodegenOutput::Output::Prune: remove stale files from a generated output directory
 //!
 //! ## Contract
 //!

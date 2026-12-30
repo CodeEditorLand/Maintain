@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Constants: the channel-event bridge source, macro, destination and template constants
+//! # CodegenSync::Sync::Registry::ChannelEvent::Constants: the channel-event bridge source, macro, destination and template constants
 //!
 //! ## Contract
 //!

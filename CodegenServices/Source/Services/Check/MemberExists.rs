@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Check::MemberExists: require a recorded schema member
+//! # CodegenServices::Services::Check::MemberExists: require a recorded schema member
 //!
 //! ## Contract
 //!

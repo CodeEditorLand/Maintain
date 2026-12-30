@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Record::Derived: the derivation of a row with no single upstream interface
+//! # CodegenServices::Services::Record::Derived: the derivation of a row with no single upstream interface
 //!
 //! ## Contract
 //!

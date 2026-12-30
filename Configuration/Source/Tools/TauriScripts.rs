@@ -55,7 +55,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	let BuildRsPath = TauriCrate.join("build.rs");
 
-	let BuildRs = match std::fs::read_to_string(&BuildRsPath) {
+	let BuildRs = match Hosted::Scan::File::Text(&BuildRsPath) {
 		Ok(Text) => Text,
 
 		Err(Cause) => {
@@ -120,7 +120,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	let UtilsBuildRsPath =
 		TauriRoot.join("crates").join("tauri-utils").join("build.rs");
 
-	match std::fs::read_to_string(&UtilsBuildRsPath) {
+	match Hosted::Scan::File::Text(&UtilsBuildRsPath) {
 		Ok(UtilsBuildRs) => {
 			Report.Check(
 				"tauri-utils/build.rs tracks src/pattern/isolation.js",
@@ -143,8 +143,8 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	let TemplatePath = ScriptsDir.join("ipc-protocol.js");
 
 	let (ProcessFn, IPCTemplate) = match (
-		std::fs::read_to_string(&ProcessPath),
-		std::fs::read_to_string(&TemplatePath),
+		Hosted::Scan::File::Text(&ProcessPath),
+		Hosted::Scan::File::Text(&TemplatePath),
 	) {
 		(Ok(ProcessFn), Ok(IPCTemplate)) => (ProcessFn, IPCTemplate),
 
@@ -189,14 +189,14 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 
 	ParseCheck(&mut Report, "ipc-protocol.js (substituted)", &IPCSource);
 
-	if let Ok(Core) = std::fs::read_to_string(ScriptsDir.join("core.js")) {
+	if let Ok(Core) = Hosted::Scan::File::Text(ScriptsDir.join("core.js")) {
 		ParseCheck(&mut Report, "core.js", &Core);
 	} else {
 		Report.Error("core.js readable", "missing scripts/core.js");
 	}
 
 	if let Ok(Bundle) =
-		std::fs::read_to_string(ScriptsDir.join("bundle.global.js"))
+		Hosted::Scan::File::Text(ScriptsDir.join("bundle.global.js"))
 	{
 		ParseCheck(&mut Report, "bundle.global.js", &Bundle);
 	} else {

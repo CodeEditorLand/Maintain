@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Facts: read the `services` and `schemas` fact rows
+//! # CodegenServices::Services::Facts: read the `services` and `schemas` fact rows
 //!
 //! ## Contract
 //!

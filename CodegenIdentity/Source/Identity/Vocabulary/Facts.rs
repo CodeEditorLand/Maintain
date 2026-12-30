@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Vocabulary::Facts: read the canonical identifier facts
+//! # CodegenIdentity::Identity::Vocabulary::Facts: read the canonical identifier facts
 //!
 //! ## Contract
 //!

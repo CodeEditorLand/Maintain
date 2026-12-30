@@ -1,4 +1,4 @@
-//! # Codegen::Output::Tier::Constants: the Tier producer and skeleton constants
+//! # CodegenOutput::Output::Tier::Constants: the Tier producer and skeleton constants
 //!
 //! ## Contract
 //!

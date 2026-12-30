@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Handler: the Mountain handler registry from Derive::Handler
+//! # CodegenSync::Sync::Vocabulary::Handler: the Mountain handler registry from Derive::Handler
 //!
 //! ## Contract
 //!

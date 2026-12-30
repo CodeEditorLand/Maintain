@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Surface::Fn: emit Mountain's surface tables and Derived::Surface rows
+//! # CodegenSurface::Surface::Fn: emit Mountain's surface tables and Derived::Surface rows
 //!
 //! ## Contract
 //!
@@ -38,8 +38,8 @@
 //! - Does not compile-check the rendered Rust beyond `Hosted::Code::Pretty`;
 //!   the Rust compile happens in the owning Element.
 //! - Does not touch `RPC.rs`, the Vine outputs or the
-//!   `ILanguageFeaturesService` map; `Codegen::Generator::Protocol` and
-//!   `Codegen::Generator::LanguageFeatureSurface` own those.
+//!   `ILanguageFeaturesService` map; `CodegenProtocol::Protocol` and
+//!   `CodegenLanguageFeatureSurface::LanguageFeatureSurface` own those.
 //! - The four independent files render misses concurrently through
 //!   `Output::Batch::Bytes`; each file's TokenStream/prettyplease body stays
 //!   serial inside its worker because `proc_macro2::TokenStream` is

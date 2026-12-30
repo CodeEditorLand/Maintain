@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DirectoryFence::Constants: producer and target constants
+//! # CodegenDirectoryFence::DirectoryFence::Constants: producer and target constants
 //!
 //! ## Contract
 //!

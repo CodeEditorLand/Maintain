@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Constants: the channel mirror source, destination and macro constants
+//! # CodegenSync::Sync::Registry::Channel::Constants: the channel mirror source, destination and macro constants
 //!
 //! ## Contract
 //!

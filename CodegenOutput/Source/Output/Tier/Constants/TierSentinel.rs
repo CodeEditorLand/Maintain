@@ -1,4 +1,4 @@
-//! # Codegen::Output::Tier::Constants::TierSentinel: the sentinel `Tier` declaration
+//! # CodegenOutput::Output::Tier::Constants::TierSentinel: the sentinel `Tier` declaration
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::LanguageFeatureSurface::Derive: derive and gate the ProviderType language-feature surface map
+//! # CodegenLanguageFeatureSurface::LanguageFeatureSurface::Derive: derive and gate the ProviderType language-feature surface map
 //!
 //! ## Contract
 //!

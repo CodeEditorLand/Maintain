@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DTO::RenderTs: render one family as a TypeScript declaration module
+//! # CodegenContract::Generator::DTO::RenderTs: render one family as a TypeScript declaration module
 //!
 //! ## Contract
 //!

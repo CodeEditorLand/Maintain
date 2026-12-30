@@ -1,4 +1,4 @@
-//! # Codegen::Generator::MainThreadProtocolInference: infer MainThread wire, payload and ambiguity overlays from upstream facts and Mountain customers
+//! # CodegenMainThreadProtocol::MainThreadProtocolInference: infer MainThread wire, payload and ambiguity overlays from upstream facts and Mountain customers
 //!
 //! ## Contract
 //!

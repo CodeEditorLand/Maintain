@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Stub::Fn: render the channel stub mirror
+//! # CodegenSync::Sync::Registry::Stub::Fn: render the channel stub mirror
 //!
 //! ## Contract
 //!

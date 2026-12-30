@@ -1,10 +1,10 @@
-//! # Codegen::Generator::DirectoryFence::Fn: emit the three directory fence projections
+//! # CodegenDirectoryFence::DirectoryFence::Fn: emit the three directory fence projections
 //!
 //! ## Contract
 //!
 //! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: render and write each
 //!   target in `Constants::Targets::Const` through
-//!   `Codegen::Engine::Emit::Write`, honoring `DryRun`, and return whether any
+//!   `Generator::CodegenEngine::Engine::Emit::Write`, honoring `DryRun`, and return whether any
 //!   file changed.
 //! - Each target probes the shared `Hosted::Stage::Cache` through
 //!   `Output::Batch::Bytes`/`Emit::Skip::Begin` with its fence material,

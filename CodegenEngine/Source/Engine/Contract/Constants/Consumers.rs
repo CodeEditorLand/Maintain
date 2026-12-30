@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::Constants::Consumers: the consumer directories
+//! # CodegenEngine::Engine::Contract::Constants::Consumers: the consumer directories
 //!
 //! ## Contract
 //!

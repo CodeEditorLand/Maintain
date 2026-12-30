@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Define::Constants::TemplateSource: the authored `Defines.ts` template tracker
+//! # CodegenSync::Sync::Vocabulary::Define::Constants::TemplateSource: the authored `Defines.ts` template tracker
 //!
 //! ## Contract
 //!

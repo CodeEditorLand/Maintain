@@ -1,4 +1,4 @@
-//! # Codegen::Output::Tier: one tier table, the Wind mirror
+//! # CodegenOutput::Output::Tier: one tier table, the Wind mirror
 //!
 //! ## Contract
 //!

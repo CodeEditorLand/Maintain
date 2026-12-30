@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::TypeScript::Fn: render the generated module for one operation
+//! # CodegenEngine::Engine::Contract::TypeScript::Fn: render the generated module for one operation
 //!
 //! ## Contract
 //!

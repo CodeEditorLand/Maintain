@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::Constants::Producer: the contract projection producer
+//! # CodegenEngine::Engine::Contract::Constants::Producer: the contract projection producer
 //!
 //! ## Contract
 //!

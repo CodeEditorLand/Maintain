@@ -1,4 +1,4 @@
-//! # Codegen::Output::Transport::Rust: the Rust transport manifest renderer
+//! # CodegenOutput::Output::Transport::Rust: the Rust transport manifest renderer
 //!
 //! ## Contract
 //!

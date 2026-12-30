@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse::Constants: the Reverse generator path, template and producer constants
+//! # CodegenReverse::Reverse::Constants: the Reverse generator path, template and producer constants
 //!
 //! ## Contract
 //!

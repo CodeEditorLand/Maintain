@@ -1,4 +1,4 @@
-//! # Codegen::Generator::LanguageFeatureSurface::Constants: the language-feature surface generator locations and identity
+//! # CodegenLanguageFeatureSurface::LanguageFeatureSurface::Constants: the language-feature surface generator locations and identity
 //!
 //! ## Contract
 //!

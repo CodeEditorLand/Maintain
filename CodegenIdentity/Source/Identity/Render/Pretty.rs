@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Render::Pretty: one JSON value in the crate's two-space form
+//! # CodegenIdentity::Identity::Render::Pretty: one JSON value in the crate's two-space form
 //!
 //! ## Contract
 //!

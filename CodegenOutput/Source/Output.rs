@@ -1,11 +1,11 @@
-//! # Codegen::Output: the generated manifests and mirrors over the tree
+//! # Generator::Codegen::Output: the generated manifests and mirrors over the tree
 //!
 //! ## Contract
 //!
 //! - `Schema index`: declares the output children `Batch`, `Prune`, `Tier` and
 //!   `Transport`; owns no definition.
 //! - The codegen write stage (`Eliminated`) lives in the lower `Generator`
-//!   crate's `Codegen::Output`; consumers import it through
+//!   crate's `Generator::Codegen::Output`; consumers import it through
 //!   `::Generator::Codegen::Output::Eliminated`.
 //!
 //! ## Limits

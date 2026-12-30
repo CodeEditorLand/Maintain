@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Constants::Macro: the channel table macro name
+//! # CodegenSync::Sync::Registry::Channel::Constants::Macro: the channel table macro name
 //!
 //! ## Contract
 //!

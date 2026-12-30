@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Inspect::BagKeys: the top-level key names of `CelServicesProbe`
+//! # CodegenServices::Services::Inspect::BagKeys: the top-level key names of `CelServicesProbe`
 //!
 //! ## Contract
 //!

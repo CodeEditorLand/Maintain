@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::SkyChannel::Warn: print the channels one side uses without the other
+//! # CodegenSync::Sync::Registry::SkyChannel::Warn: print the channels one side uses without the other
 //!
 //! ## Contract
 //!

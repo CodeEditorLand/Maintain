@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Constants::Source: the channel registry source path
+//! # CodegenSync::Sync::Registry::Channel::Constants::Source: the channel registry source path
 //!
 //! ## Contract
 //!

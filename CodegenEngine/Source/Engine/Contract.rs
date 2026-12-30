@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract: one upstream operation into one Plan
+//! # CodegenEngine::Engine::Contract: one upstream operation into one Plan
 //!
 //! ## Contract
 //!

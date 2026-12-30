@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Protocol::Row: the derived ExtHostRPC row shapes and identifier rules
+//! # CodegenProtocol::Protocol::Row: the derived ExtHostRPC row shapes and identifier rules
 //!
 //! ## Contract
 //!
@@ -19,7 +19,7 @@
 //! ## Limits
 //!
 //! - Pure row shapes and predicates; derivation lives in
-//!   `Codegen::Generator::Protocol::Rows`.
+//!   `CodegenProtocol::Protocol::Rows`.
 
 /// One resolved `ExtHostRPC/<Shape>` handler row.
 #[derive(Clone)]

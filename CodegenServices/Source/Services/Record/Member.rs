@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Record::Member: one member of an interface row
+//! # CodegenServices::Services::Record::Member: one member of an interface row
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Surface: emit Mountain's surface table, contract, index and override mirror
+//! # CodegenSurface::Surface: emit Mountain's surface table, contract, index and override mirror
 //!
 //! ## Contract
 //!
@@ -6,7 +6,7 @@
 //!   facts (`Store::Upstream::VSCodeProtocol`,
 //!   `Store::Upstream::VSCodeDTSSurface` and `Store::Upstream::VSCodeSchema` in
 //!   `Target/Knowledge.redb`) and the typed policy
-//!   (`Codegen::Generator::Surface::Policy::Authored`), derive the declared
+//!   (`CodegenSurface::Surface::Policy::Authored`), derive the declared
 //!   `VSCodeAPI/*`, `ExtHostRPC/*` and `Node/*` surface rows plus the authored
 //!   override rows and recorded Native handler rows (`Rows::Derive`), render
 //!   Mountain's `Configuration/Generated/Surface/Surfaces.rs`, `Contract.rs`,
@@ -43,7 +43,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not emit `RPC.rs` or the Vine outputs; `Codegen::Generator::Protocol`
+//! - Does not emit `RPC.rs` or the Vine outputs; `CodegenProtocol::Protocol`
 //!   owns the ExtHostRPC handler/method/dispatch/gap tables and the Vine tree.
 //! - Does not emit `Route.rs`, `Matrix.rs` or per-surface default modules; the
 //!   route tables live in `Common::Domain::Route` and the generated tree holds

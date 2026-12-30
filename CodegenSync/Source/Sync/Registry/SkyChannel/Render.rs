@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::SkyChannel::Render: render the Sky channel mirror as TypeScript
+//! # CodegenSync::Sync::Registry::SkyChannel::Render: render the Sky channel mirror as TypeScript
 //!
 //! ## Contract
 //!
@@ -14,7 +14,7 @@
 //! - `MUST` run only on a pre-render miss: `Sync::Run::Fn` scans the rows
 //!   through `Rows::Fn`, probes `Emit::Skip::Begin` on the canonical row digest
 //!   plus the authored template source digest with renderer identity/version
-//!   `Codegen::Sync::Registry::SkyChannel::Render/1` and the Sync producer, and
+//!   `CodegenSync::Sync::Registry::SkyChannel::Render/1` and the Sync producer, and
 //!   calls this fill only on a miss; a hit skips it and reports unchanged.
 //! - The shared write stage gates the emitted `.ts` once at its real path; this
 //!   renderer does not type-check the template output.

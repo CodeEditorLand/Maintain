@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DTO::RenderRust: render the Mountain alias module of one family
+//! # CodegenContract::Generator::DTO::RenderRust: render the Mountain alias module of one family
 //!
 //! ## Contract
 //!

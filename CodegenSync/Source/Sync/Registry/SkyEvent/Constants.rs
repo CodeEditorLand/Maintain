@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::SkyEvent::Constants: the Sky event mirror destination
+//! # CodegenSync::Sync::Registry::SkyEvent::Constants: the Sky event mirror destination
 //!
 //! ## Contract
 //!

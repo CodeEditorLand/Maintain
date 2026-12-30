@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Discard::Constants::Source: the IPC handler tree the discard scan reads
+//! # CodegenSync::Sync::Vocabulary::Discard::Constants::Source: the IPC handler tree the discard scan reads
 //!
 //! ## Contract
 //!

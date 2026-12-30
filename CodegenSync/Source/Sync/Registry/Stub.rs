@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Stub: the channel stub mirror from Derive::Stub
+//! # CodegenSync::Sync::Registry::Stub: the channel stub mirror from Derive::Stub
 //!
 //! ## Contract
 //!

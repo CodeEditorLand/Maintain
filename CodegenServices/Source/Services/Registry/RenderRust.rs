@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Registry::RenderRust: render the Common Rust registry
+//! # CodegenServices::Services::Registry::RenderRust: render the Common Rust registry
 //!
 //! ## Contract
 //!
@@ -16,7 +16,7 @@
 //! ## Limits
 //!
 //! - Does not write the module; `Run::Fn` owns the write through
-//!   `Codegen::Engine::Emit::Write`, which stamps the provenance banner.
+//!   `Generator::CodegenEngine::Engine::Emit::Write`, which stamps the provenance banner.
 
 /// Render the typed service registry as Rust.
 pub fn Fn(Rows:&[Row]) -> String {
@@ -25,7 +25,7 @@ pub fn Fn(Rows:&[Row]) -> String {
 	Out.push_str(
 		r#"//! # ServiceRegistry: generated typed service identifiers and lookup table for the workbench service bag
 //!
-//! Projected from `Maintain::Codegen::Generator::Services::Record::Manifest` by `Maintain Codegen Services`;
+//! Projected from `Maintain::CodegenServices::Services::Record::Manifest` by `Maintain Codegen Services`;
 //! consume through `Common::Generated::ServiceRegistry`. Do not edit by hand.
 //
 /// One row of the typed service registry: the `__CEL_SERVICES__` bag key and its Rest fact identity.

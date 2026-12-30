@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Render: render the typed constants
+//! # CodegenIdentity::Identity::Render: render the typed constants
 //!
 //! ## Contract
 //!

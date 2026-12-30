@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Typed: the typed identity a product document yields
+//! # CodegenIdentity::Identity::Typed: the typed identity a product document yields
 //!
 //! ## Contract
 //!

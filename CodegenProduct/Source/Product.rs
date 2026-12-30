@@ -1,4 +1,4 @@
-//! # Codegen::Product: the product document and the merge that fills it
+//! # CodegenProduct::Product: the product document and the merge that fills it
 //!
 //! ## Contract
 //!

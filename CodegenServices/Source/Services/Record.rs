@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Record: the authored Services manifest row shapes
+//! # CodegenServices::Services::Record: the authored Services manifest row shapes
 //!
 //! ## Contract
 //!

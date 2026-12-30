@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Row: one derived bridge row
+//! # CodegenSync::Sync::Registry::ChannelEvent::Row: one derived bridge row
 //!
 //! ## Contract
 //!

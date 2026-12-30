@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Discard::Constants::Producer: the discard vocabulary generator address
+//! # CodegenSync::Sync::Vocabulary::Discard::Constants::Producer: the discard vocabulary generator address
 //!
 //! ## Contract
 //!

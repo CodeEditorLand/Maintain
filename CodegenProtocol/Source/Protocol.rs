@@ -1,11 +1,11 @@
-//! # Codegen::Generator::Protocol: emit the Mountain/Vine RPC tables and Vine proto from Upstream.VSCodeProtocol
+//! # CodegenProtocol::Protocol: emit the Mountain/Vine RPC tables and Vine proto from Upstream.VSCodeProtocol
 //!
 //! ## Contract
 //!
 //! - `Fn::Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: read the typed Rest
 //!   protocol fact (`Store::Upstream::VSCodeProtocol` in
 //!   `Target/Knowledge.redb`) and the typed policy
-//!   (`Codegen::Generator::Protocol::Policy::Authored`), derive one
+//!   (`CodegenProtocol::Protocol::Policy::Authored`), derive one
 //!   `ExtHostRPC/<Shape>` handler row set plus its method, dispatch and gap
 //!   rows and digests (`Rows::Derive`), render Mountain's
 //!   `Configuration/Generated/Surface/RPC.rs`, Vine's
@@ -39,7 +39,7 @@
 //! ## Limits
 //!
 //! - Does not derive `MainThreadProtocol` ownership, wire or payload rows;
-//!   `Codegen::Generator::MainThreadProtocol` owns those.
+//!   `CodegenMainThreadProtocol::MainThreadProtocol` owns those.
 //! - Does not emit Mountain's surface table, contract or route files; those
 //!   stay with their own owners.
 //! - Does not compile the proto; Vine's build script compiles it.

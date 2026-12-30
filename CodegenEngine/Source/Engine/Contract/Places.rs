@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::Places: every path the projection is written to
+//! # CodegenEngine::Engine::Contract::Places: every path the projection is written to
 //!
 //! ## Contract
 //!

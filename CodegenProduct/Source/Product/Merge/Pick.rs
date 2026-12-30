@@ -1,4 +1,4 @@
-//! # Codegen::Product::Merge::Pick: one value from the resolved environment
+//! # CodegenProduct::Product::Merge::Pick: one value from the resolved environment
 //!
 //! ## Contract
 //!

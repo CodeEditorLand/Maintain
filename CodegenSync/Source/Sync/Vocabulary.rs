@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary: the define, handler and discard vocabulary mirrors
+//! # CodegenSync::Sync::Vocabulary: the define, handler and discard vocabulary mirrors
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::ObjectOwnership: project the per-object ownership family contract to Rust and TypeScript
+//! # CodegenObjectOwnership::ObjectOwnership: project the per-object ownership family contract to Rust and TypeScript
 //!
 //! ## Contract
 //!

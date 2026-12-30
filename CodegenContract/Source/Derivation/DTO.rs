@@ -38,7 +38,7 @@
 //!   family order before the artifacts are sorted by relative path.
 //! - `Derive` is read-only: it calls the single `Derive::DTO` implementation
 //!   (`DeriveDTO::DTO::Derive::Surface::Fn`), renders each family through
-//!   `Codegen::Generator::DTO::RenderTs` / `RenderRust`, and forms each
+//!   `CodegenContract::Generator::DTO::RenderTs` / `RenderRust`, and forms each
 //!   artifact through `Generator::Codegen::Output::Eliminated::Fn` so the bytes
 //!   carry the same banner, inline pass and TypeScript gate as the legacy write
 //!   path. It then calls `Contract::Derive::Fn(Root)` (typed schema validation

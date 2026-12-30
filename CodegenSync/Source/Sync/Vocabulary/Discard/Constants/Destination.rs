@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Discard::Constants::Destination: the discard vocabulary path
+//! # CodegenSync::Sync::Vocabulary::Discard::Constants::Destination: the discard vocabulary path
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Render: render the channel barrel and compact startup projection
+//! # CodegenSync::Sync::Registry::Channel::Render: render the channel barrel and compact startup projection
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::LanguageFeatureSurface::Policy: the typed language-feature surface policy
+//! # CodegenLanguageFeatureSurface::LanguageFeatureSurface::Policy: the typed language-feature surface policy
 //!
 //! ## Contract
 //!
@@ -15,7 +15,7 @@
 //! ## Limits
 //!
 //! - Policy only; schema derivation and gates live in
-//!   `Codegen::Generator::LanguageFeatureSurface::Derive`.
+//!   `CodegenLanguageFeatureSurface::LanguageFeatureSurface::Derive`.
 
 /// The typed language-feature surface policy value.
 pub struct Type {

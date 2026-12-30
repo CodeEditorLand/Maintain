@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Constants::RegistryRust: the generated Rust registry path
+//! # CodegenServices::Services::Constants::RegistryRust: the generated Rust registry path
 //!
 //! ## Contract
 //!

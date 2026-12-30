@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Handler::Render: render the handler registry as a typed Rust table
+//! # CodegenSync::Sync::Vocabulary::Handler::Render: render the handler registry as a typed Rust table
 //!
 //! ## Contract
 //!

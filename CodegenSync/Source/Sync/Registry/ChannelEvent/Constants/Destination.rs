@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Constants::Destination: the channel-event bridge mirror path
+//! # CodegenSync::Sync::Registry::ChannelEvent::Constants::Destination: the channel-event bridge mirror path
 //!
 //! ## Contract
 //!

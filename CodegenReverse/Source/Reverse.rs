@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse: the generated reverse route manifest and fact section
+//! # CodegenReverse::Reverse: the generated reverse route manifest and fact section
 //!
 //! ## Contract
 //!
@@ -25,7 +25,7 @@
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseRoutes.ts`,
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseAdapters.ts` and
 //!   `Element/Cocoon/Source/Protocol/Generated/ReverseProtocol.ts` through
-//!   `Codegen::Engine::Emit::Write`, and write the `RouteFacts` section of
+//!   `Generator::CodegenEngine::Engine::Emit::Write`, and write the `RouteFacts` section of
 //!   `Element/Cocoon/Source/Protocol/Generated/ReversePolicy.ts` only when
 //!   their bytes differ and `DryRun` is false; the changed authored policy is
 //!   type-checked once through `Table::Validate` because it is written

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Decode::Resolve: resolve the typed identity
+//! # CodegenIdentity::Identity::Decode::Resolve: resolve the typed identity
 //!
 //! ## Contract
 //!

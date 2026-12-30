@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Vocabulary: folded identifier enums and redb vocabulary rows
+//! # CodegenIdentity::Identity::Vocabulary: folded identifier enums and redb vocabulary rows
 //!
 //! ## Contract
 //!
@@ -8,7 +8,7 @@
 //!   manifest, render the folded Rust module (the `LanguageID` enum plus the
 //!   typed `Vocabulary` enum and re-exported `Entry`/`View` read model), write
 //!   it under Common's generated Rust tree through
-//!   `Codegen::Engine::Emit::Write` (write-if-changed), write the shared Rust
+//!   `Generator::CodegenEngine::Engine::Emit::Write` (write-if-changed), write the shared Rust
 //!   and TypeScript `ContextKey` catalog modules (the 1,281 generated context
 //!   keys) through the same write-if-changed stage, and publish the remaining
 //!   nine vocabularies as typed `Derived::Kind::Enum::IdentifierVocabulary`
@@ -27,7 +27,7 @@
 //!   (mechanism: `Banned::Fn` scans each declared consumer for the exact quoted
 //!   vocabulary strings).
 //! - `MUST NOT` write in `DryRun`: the Rust write goes through
-//!   `Codegen::Engine::Emit::Write`, which compares without writing when
+//!   `Generator::CodegenEngine::Engine::Emit::Write`, which compares without writing when
 //!   `DryRun` is true; `Publish::Fn` compares the stored rows and never writes
 //!   when `DryRun` is true.
 //! - `MUST` emit the shared `ContextKey` catalog to both Rust and TypeScript

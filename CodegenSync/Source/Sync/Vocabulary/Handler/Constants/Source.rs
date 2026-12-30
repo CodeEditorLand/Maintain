@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Handler::Constants::Source: the IPC handler tree the handler scan reads
+//! # CodegenSync::Sync::Vocabulary::Handler::Constants::Source: the IPC handler tree the handler scan reads
 //!
 //! ## Contract
 //!

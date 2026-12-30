@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Mirror::Pairs: the sorted TypeScript-name/wire pairs of one macro table
+//! # CodegenSync::Sync::Mirror::Pairs: the sorted TypeScript-name/wire pairs of one macro table
 //!
 //! ## Contract
 //!

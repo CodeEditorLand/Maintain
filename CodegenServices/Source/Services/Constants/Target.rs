@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Constants::Target: the generated declarations path
+//! # CodegenServices::Services::Constants::Target: the generated declarations path
 //!
 //! ## Contract
 //!

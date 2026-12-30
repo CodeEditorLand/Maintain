@@ -1,4 +1,4 @@
-//! # Codegen::Generator::EnvironmentDescriptor: project the Common environment descriptor to TypeScript
+//! # CodegenEnvironmentDescriptor::EnvironmentDescriptor: project the Common environment descriptor to TypeScript
 //!
 //! ## Contract
 //!

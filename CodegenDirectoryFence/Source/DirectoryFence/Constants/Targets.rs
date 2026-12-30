@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DirectoryFence::Constants::Targets: the three generated fence targets
+//! # CodegenDirectoryFence::DirectoryFence::Constants::Targets: the three generated fence targets
 //!
 //! ## Contract
 //!

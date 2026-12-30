@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry: the IPC channel, event and route mirrors
+//! # CodegenSync::Sync::Registry: the IPC channel, event and route mirrors
 //!
 //! ## Contract
 //!

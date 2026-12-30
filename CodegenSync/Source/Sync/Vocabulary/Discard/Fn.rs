@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Discard::Fn: render the discard vocabulary from the derived acknowledgement facts
+//! # CodegenSync::Sync::Vocabulary::Discard::Fn: render the discard vocabulary from the derived acknowledgement facts
 //!
 //! ## Contract
 //!

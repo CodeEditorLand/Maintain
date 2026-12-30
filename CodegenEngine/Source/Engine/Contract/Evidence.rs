@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::Evidence: record what this run produced
+//! # CodegenEngine::Engine::Contract::Evidence: record what this run produced
 //!
 //! ## Contract
 //!

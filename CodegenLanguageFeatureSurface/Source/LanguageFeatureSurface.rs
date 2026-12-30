@@ -1,4 +1,4 @@
-//! # Codegen::Generator::LanguageFeatureSurface: emit Mountain's ProviderType language-feature surface map
+//! # CodegenLanguageFeatureSurface::LanguageFeatureSurface: emit Mountain's ProviderType language-feature surface map
 //!
 //! ## Contract
 //!
@@ -12,7 +12,7 @@
 //!   methods (`Derive`), render
 //!   `Element/Mountain/Configuration/Generated/Surface/
 //!   ILanguageFeaturesService.rs` (`Render`) and write it through
-//!   `Codegen::Engine::Emit::Skip::Fn` only when bytes differ and `DryRun` is
+//!   `Generator::CodegenEngine::Engine::Emit::Skip::Fn` only when bytes differ and `DryRun` is
 //!   false.
 //! - `MUST` derive the surface method for each mapped variant from the schema
 //!   field's `languages.register*` method, never from a hand-typed surface

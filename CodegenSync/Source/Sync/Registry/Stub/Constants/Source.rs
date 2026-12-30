@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Stub::Constants::Source: the channel stub table source path
+//! # CodegenSync::Sync::Registry::Stub::Constants::Source: the channel stub table source path
 //!
 //! ## Contract
 //!

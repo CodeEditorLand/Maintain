@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Render::Rust: render the typed identity as Rust constants
+//! # CodegenIdentity::Identity::Render::Rust: render the typed identity as Rust constants
 //!
 //! ## Contract
 //!
@@ -16,7 +16,7 @@
 //! ## Limits
 //!
 //! - Does not write the module; `Fn::Fn` owns the write decision through
-//!   `Codegen::Engine::Emit::Write`, which stamps the provenance banner.
+//!   `Generator::CodegenEngine::Engine::Emit::Write`, which stamps the provenance banner.
 
 /// Render the resolved identity as Rust constants.
 pub fn Fn(Identity:&Struct) -> String {

@@ -1,4 +1,4 @@
-//! # Codegen::Output::Transport::Rust::Table: intern the compact manifest string pool and collect packed columns
+//! # CodegenOutput::Output::Transport::Rust::Table: intern the compact manifest string pool and collect packed columns
 //!
 //! ## Contract
 //!

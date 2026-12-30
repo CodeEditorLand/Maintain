@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DirectoryFence::Constants::Producer: the provenance producer stamp
+//! # CodegenDirectoryFence::DirectoryFence::Constants::Producer: the provenance producer stamp
 //!
 //! ## Contract
 //!

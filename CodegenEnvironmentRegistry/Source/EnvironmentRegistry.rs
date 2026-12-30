@@ -1,4 +1,4 @@
-//! # Codegen::Generator::EnvironmentRegistry: project the typed environment registry to Rust and TypeScript accessors
+//! # CodegenEnvironmentRegistry::EnvironmentRegistry: project the typed environment registry to Rust and TypeScript accessors
 //!
 //! ## Contract
 //!
@@ -32,7 +32,7 @@
 //!   write verbatim through `Hosted::File::WriteChanged` in declaration order
 //!   (or compare on a dry run) and record their pre-render markers on a real
 //!   run.
-//! - After the projections, `Codegen::Output::Prune::Fn` deletes every file
+//! - After the projections, `CodegenOutput::Output::Prune::Fn` deletes every file
 //!   under `Element/Common/TypeScript/Generated/EnvironmentRegistry` that is
 //!   not `Reader.ts` or a current `<Owner>.ts`, so a removed owner leaves no
 //!   stale module behind (a dry run reports it without deleting).

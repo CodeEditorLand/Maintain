@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DTO: the generated Sky DTO declarations and Mountain aliases
+//! # CodegenContract::Generator::DTO: the generated Sky DTO declarations and Mountain aliases
 //!
 //! ## Contract
 //!
@@ -15,7 +15,7 @@
 //! - `Fn::Fn(<LandRoot>, <DryRun>) -> Type<bool>`: derive the Common DTO
 //!   project through `DeriveDTO::DTO::Derive::Surface::Fn::Fn`, render every
 //!   family's Sky and Mountain output, and write each through
-//!   `Codegen::Engine::Emit::Write` only when its bytes differ and `DryRun` is
+//!   `Generator::CodegenEngine::Engine::Emit::Write` only when its bytes differ and `DryRun` is
 //!   false; return whether any output changed.
 //! - `MUST` read the DTO facts from `Derive::DTO`, never from a second DTO list
 //!   (mechanism: one `Project`).

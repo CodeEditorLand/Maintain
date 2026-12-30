@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Protocol::Rows: derive the ExtHostRPC row set and digests from Upstream.VSCodeProtocol
+//! # CodegenProtocol::Protocol::Rows: derive the ExtHostRPC row set and digests from Upstream.VSCodeProtocol
 //!
 //! ## Contract
 //!

@@ -83,7 +83,7 @@ pub fn Fn(
 	None
 }
 
+use ::Manifest::{Kind, Struct};
 use crate::{
-	Manifest::{Kind, Struct},
 	Update::Planning::Plan::Model::Refusal,
 };

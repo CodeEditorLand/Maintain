@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Binding: one authored channel-event binding
+//! # CodegenSync::Sync::Registry::ChannelEvent::Binding: one authored channel-event binding
 //!
 //! ## Contract
 //!

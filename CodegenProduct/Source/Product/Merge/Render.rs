@@ -1,4 +1,4 @@
-//! # Codegen::Product::Merge::Render: serialise a document with tab indentation
+//! # CodegenProduct::Product::Merge::Render: serialise a document with tab indentation
 //!
 //! ## Contract
 //!

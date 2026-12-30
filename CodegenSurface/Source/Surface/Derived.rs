@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Surface::Derived: project the surface row set into typed Derived::Surface rows
+//! # CodegenSurface::Surface::Derived: project the surface row set into typed Derived::Surface rows
 //!
 //! ## Contract
 //!

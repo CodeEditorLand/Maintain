@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Decode: resolve the typed identity from one product document
+//! # CodegenIdentity::Identity::Decode: resolve the typed identity from one product document
 //!
 //! ## Contract
 //!

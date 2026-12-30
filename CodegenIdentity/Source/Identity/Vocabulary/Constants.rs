@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Vocabulary::Constants: the vocabulary artifact paths
+//! # CodegenIdentity::Identity::Vocabulary::Constants: the vocabulary artifact paths
 //!
 //! ## Contract
 //!

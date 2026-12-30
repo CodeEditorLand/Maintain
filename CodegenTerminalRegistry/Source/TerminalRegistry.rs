@@ -1,4 +1,4 @@
-//! # Codegen::Generator::TerminalRegistry: project the terminal registry to Rust and TypeScript
+//! # CodegenTerminalRegistry::TerminalRegistry: project the terminal registry to Rust and TypeScript
 //!
 //! ## Contract
 //!

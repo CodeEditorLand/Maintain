@@ -1,4 +1,4 @@
-//! # Codegen::Product::Environment::WithProduction: resolve the environment with an explicit release answer
+//! # CodegenProduct::Product::Environment::WithProduction: resolve the environment with an explicit release answer
 //!
 //! ## Contract
 //!

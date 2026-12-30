@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Constants::RegistryTypeScript: the generated TypeScript registry path
+//! # CodegenServices::Services::Constants::RegistryTypeScript: the generated TypeScript registry path
 //!
 //! ## Contract
 //!

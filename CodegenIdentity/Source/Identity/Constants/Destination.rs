@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Constants::Destination: the five product document copies
+//! # CodegenIdentity::Identity::Constants::Destination: the five product document copies
 //!
 //! ## Contract
 //!

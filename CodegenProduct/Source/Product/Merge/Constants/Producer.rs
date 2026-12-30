@@ -1,4 +1,4 @@
-//! # Codegen::Product::Merge::Constants::Producer: the provenance producer stamp
+//! # CodegenProduct::Product::Merge::Constants::Producer: the provenance producer stamp
 //!
 //! ## Contract
 //!

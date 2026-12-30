@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DTO::Fn: emit the generated Sky DTO declarations and Mountain aliases
+//! # CodegenContract::Generator::DTO::Fn: emit the generated Sky DTO declarations and Mountain aliases
 //!
 //! ## Contract
 //!
@@ -16,7 +16,7 @@
 //!   emit (`!DryRun`) marks the input `Record` so a miss records the pre-render
 //!   marker after its one tsrs gate, while a check or dry run never records.
 //! - `MUST NOT` write in a dry run (mechanism: `Machine::Check` never writes).
-//! - After the emission or check, `Codegen::Output::Prune::Fn` deletes every
+//! - After the emission or check, `CodegenOutput::Output::Prune::Fn` deletes every
 //!   file under the Sky and Mountain DTO output directories that the current
 //!   artifact set does not emit, so a removed DTO family leaves no stale module
 //!   behind; a dry run reports stale files without deleting them.

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Inspect::Interfaces: the interface names declared in `Services.d.ts`
+//! # CodegenServices::Services::Inspect::Interfaces: the interface names declared in `Services.d.ts`
 //!
 //! ## Contract
 //!

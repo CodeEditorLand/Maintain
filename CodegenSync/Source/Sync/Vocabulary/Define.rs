@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Define: the define mirror from Derive::Define
+//! # CodegenSync::Sync::Vocabulary::Define: the define mirror from Derive::Define
 //!
 //! ## Contract
 //!

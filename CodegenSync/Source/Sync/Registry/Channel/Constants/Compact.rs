@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Constants::Compact: the compact channel startup projection path
+//! # CodegenSync::Sync::Registry::Channel::Constants::Compact: the compact channel startup projection path
 //!
 //! ## Contract
 //!

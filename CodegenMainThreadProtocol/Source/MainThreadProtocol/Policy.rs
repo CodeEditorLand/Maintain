@@ -1,4 +1,4 @@
-//! # Codegen::Generator::MainThreadProtocol::Policy: typed authored MainThread protocol policy
+//! # CodegenMainThreadProtocol::MainThreadProtocol::Policy: typed authored MainThread protocol policy
 //!
 //! ## Contract
 //!

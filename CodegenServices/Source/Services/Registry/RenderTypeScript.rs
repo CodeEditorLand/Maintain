@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Registry::RenderTypeScript: render the Sky TypeScript registry keys/reader and row table
+//! # CodegenServices::Services::Registry::RenderTypeScript: render the Sky TypeScript registry keys/reader and row table
 //!
 //! ## Contract
 //!
@@ -21,7 +21,7 @@
 //! ## Limits
 //!
 //! - Does not write the modules; `Run::Fn` owns the writes through
-//!   `Codegen::Engine::Emit::Write`, which stamps the provenance banner.
+//!   `Generator::CodegenEngine::Engine::Emit::Write`, which stamps the provenance banner.
 
 /// Render the compact typed service registry keys and reader as TypeScript.
 pub fn Fn(Rows:&[Row]) -> String {

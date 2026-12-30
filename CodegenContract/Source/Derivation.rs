@@ -1,4 +1,4 @@
-//! # Codegen::Derivation: the codegen-owned derivation domains
+//! # CodegenContract::Derivation: the codegen-owned derivation domains
 //!
 //! ## Contract
 //!

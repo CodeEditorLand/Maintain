@@ -36,8 +36,72 @@
 /// Documented contract-required whole-file reads: `(relative path, reason)`.
 pub const Allowed:&[(&str, &str)] = &[
 	(
-		"Substrate/Hosted/Source/Cache/Object.rs",
-		"Cache::Object::Read_In returns verified object bytes by contract; a Vec<u8> return must buffer the whole object",
+		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Prepare.rs",
+		"stage state distinguishes a missing marker from stale marker text",
+	),
+	(
+		"Element/Maintain/Configuration/Source/Console/Condense.rs",
+		"digests rendered UTF-8 text through Projective::File::Digest_Of and reports change provenance, not raw bytes",
+	),
+	(
+		"Element/Maintain/Configuration/Source/Gate/Check/Surface/Mountain_Source_Generated_Check.rs",
+		"gate report distinguishes missing/unreadable from changed generated files",
+	),
+	(
+		"Element/Maintain/Configuration/Source/Script/Build/Marker.rs",
+		"profile marker comparison trims trailing whitespace from the stored text",
+	),
+	(
+		"Element/Maintain/Configuration/Source/Template/NPMrc/Write.rs",
+		"distinguishes non-NotFound read errors before WriteChanged and skips identical text",
+	),
+	(
+		"Element/Maintain/Configuration/Source/Template/Run/Fn.rs",
+		"maps NotFound to a new file and other read errors to Enum::IO before WriteChanged",
+	),
+	(
+		"Element/Maintain/Configuration/Source/Template/TsconfigCheck/Write.rs",
+		"propagates read errors and compares rendered tsconfig text before WriteChanged",
+	),
+	(
+		"Element/Maintain/Configuration/Source/Tools/NLS/Projection.rs",
+		"drift report distinguishes missing, unreadable and stale projections",
+	),
+	(
+		"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
+		"validator report distinguishes unreadable, stale and fresh generated Commands text",
+	),
+	(
+		"Element/Maintain/Configuration/Source/Validate/Check/Object_Ownership.rs",
+		"validator report distinguishes unreadable, stale and fresh generated projections",
+	),
+	(
+		"Element/Maintain/Format/Source/Rule/Markdown.rs",
+		"Markdown rule reads UTF-8 text, transforms it and writes it back",
+	),
+	(
+		"Element/Maintain/Generator/Source/Codegen/Output/Eliminated/Stage/ImplApplyStage.rs",
+		"distinguishes non-NotFound read errors from a missing file and compares prepared bytes",
+	),
+	(
+		"Element/Maintain/Transfer/Source/Copy/Plan/Same.rs",
+		"distinguishes missing target (false) from unreadable source or target IO errors",
+	),
+	(
+		"Element/Maintain/Verify/Source/Replay/Fn.rs",
+		"divergence report shows both read results, including the bytes, for each side",
+	),
+	(
+		"Element/Mountain/Configuration/Source/Environment/Workspace/ConfigurationProvider/UpdateValue/NotifySavedConfiguration.rs",
+		"reads saved settings text to parse and diff changed keys; equality is only an early-out",
+	),
+	(
+		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Filesystem/Relocate.rs",
+		"conformance diagnostics include the actual target bytes read",
+	),
+	(
+		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Filesystem/WriteFile.rs",
+		"conformance diagnostics compare direct and fast-path bytes with Expected and report actual bytes",
 	),
 	(
 		"Element/Rest/Configuration/Source/Artifact/Inline.rs",
@@ -58,6 +122,18 @@ pub const Allowed:&[(&str, &str)] = &[
 	(
 		"Element/Rest/Configuration/Source/Test/Build/Cache.rs",
 		"compiled code and source-map text are cached as content; their digests derive from the same text",
+	),
+	(
+		"Substrate/Constructive/Source/Requirement/Requirements_Test/Models/maintain_model_current.rs",
+		"Build requirement compares Maintain's external model projection text with default-empty missing semantics",
+	),
+	(
+		"Substrate/Hosted/Source/Cache/Object.rs",
+		"Cache::Object::Read_In returns verified object bytes by contract; a Vec<u8> return must buffer the whole object",
+	),
+	(
+		"Substrate/Projective/Source/File/Gate.rs",
+		"model projection gate distinguishes missing from stale text with distinct errors",
 	),
 ];
 

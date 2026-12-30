@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Protocol::Constants: the protocol generator locations and identity
+//! # CodegenProtocol::Protocol::Constants: the protocol generator locations and identity
 //!
 //! ## Contract
 //!

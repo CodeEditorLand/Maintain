@@ -1,4 +1,4 @@
-//! # Codegen::Output::Tier::Table: the one tier capability table and mirror list
+//! # CodegenOutput::Output::Tier::Table: the one tier capability table and mirror list
 //!
 //! ## Contract
 //!

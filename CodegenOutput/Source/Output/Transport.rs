@@ -1,4 +1,4 @@
-//! # Codegen::Output::Transport: the generated transport manifest tables
+//! # CodegenOutput::Output::Transport: the generated transport manifest tables
 //!
 //! ## Contract
 //!

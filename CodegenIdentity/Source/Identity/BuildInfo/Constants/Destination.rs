@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::BuildInfo::Constants::Destination: the build info projection paths
+//! # CodegenIdentity::Identity::BuildInfo::Constants::Destination: the build info projection paths
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Record::Row: one `Services.d.ts` interface, bag or derived row
+//! # CodegenServices::Services::Record::Row: one `Services.d.ts` interface, bag or derived row
 //!
 //! ## Contract
 //!

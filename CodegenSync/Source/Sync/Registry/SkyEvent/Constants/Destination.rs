@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::SkyEvent::Constants::Destination: the Sky event mirror path
+//! # CodegenSync::Sync::Registry::SkyEvent::Constants::Destination: the Sky event mirror path
 //!
 //! ## Contract
 //!

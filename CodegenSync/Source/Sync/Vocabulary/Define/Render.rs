@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Define::Render: render the build-time define mirror as TypeScript
+//! # CodegenSync::Sync::Vocabulary::Define::Render: render the build-time define mirror as TypeScript
 //!
 //! ## Contract
 //!

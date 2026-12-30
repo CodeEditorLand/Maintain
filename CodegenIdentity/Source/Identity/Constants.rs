@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Constants: the Identity generator path and producer constants
+//! # CodegenIdentity::Identity::Constants: the Identity generator path and producer constants
 //!
 //! ## Contract
 //!

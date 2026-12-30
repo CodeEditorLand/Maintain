@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Vocabulary::Publish: publish vocabulary rows to redb
+//! # CodegenIdentity::Identity::Vocabulary::Publish: publish vocabulary rows to redb
 //!
 //! ## Contract
 //!

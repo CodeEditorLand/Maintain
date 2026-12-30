@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Handler::Fn: render the handler registry from the derived handler facts
+//! # CodegenSync::Sync::Vocabulary::Handler::Fn: render the handler registry from the derived handler facts
 //!
 //! ## Contract
 //!

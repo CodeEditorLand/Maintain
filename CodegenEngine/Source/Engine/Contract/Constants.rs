@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::Constants: the Contract generator constants
+//! # CodegenEngine::Engine::Contract::Constants: the Contract generator constants
 //!
 //! ## Contract
 //!

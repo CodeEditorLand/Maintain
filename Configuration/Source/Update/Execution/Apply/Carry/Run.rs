@@ -38,7 +38,7 @@ use std::path::Path;
 use ::Generator::Runtime::Error::Result::Type;
 use ::Runtime::Command::Output;
 
+use ::Manifest::{Cargo, Kind, NPM};
 use crate::{
-	Manifest::{Cargo, Kind, NPM},
 	Update::Planning::Plan::{Model::Action, Run::Outcome, Struct},
 };

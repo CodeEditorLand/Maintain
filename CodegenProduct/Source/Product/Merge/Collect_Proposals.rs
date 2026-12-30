@@ -1,4 +1,4 @@
-//! # Codegen::Product::Merge::Collect_Proposals: derive the API proposal grants from shipped built-in manifests
+//! # CodegenProduct::Product::Merge::Collect_Proposals: derive the API proposal grants from shipped built-in manifests
 //!
 //! ## Contract
 //!

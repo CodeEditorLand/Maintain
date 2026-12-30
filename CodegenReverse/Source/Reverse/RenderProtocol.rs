@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse::RenderProtocol: render the typed ExtHost protocol projection
+//! # CodegenReverse::Reverse::RenderProtocol: render the typed ExtHost protocol projection
 //!
 //! ## Contract
 //!

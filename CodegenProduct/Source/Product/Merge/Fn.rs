@@ -1,4 +1,4 @@
-//! # Codegen::Product::Merge::Fn: merge the `Product*` variables into `product.json`
+//! # CodegenProduct::Product::Merge::Fn: merge the `Product*` variables into `product.json`
 //!
 //! ## Contract
 //!

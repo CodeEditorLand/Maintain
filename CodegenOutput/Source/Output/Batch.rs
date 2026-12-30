@@ -1,4 +1,4 @@
-//! # Codegen::Output::Batch: per-file skip probe, bounded parallel render and ordered write-if-changed
+//! # CodegenOutput::Output::Batch: per-file skip probe, bounded parallel render and ordered write-if-changed
 //!
 //! ## Contract
 //!

@@ -9,7 +9,11 @@
 //!   process-local cache and compaction counter set), `Shards`
 //!   (`Hosted::Cache::Metrics::Shards()`, per-shard fact-cache compaction/GC/
 //!   migration/rollback/isolation rows projected into `Cache.Shards` while the
-//!   aggregate GC/migration/isolation counters stay on `Cache`), `Fact_Scan`
+//!   aggregate GC/migration/isolation counters stay on `Cache`), `Cache_Layout`
+//!   (per-family rows from `Hosted::Cache::Layout::All()` measured through
+//!   `Hosted::Cache::Usage::Scan` and `Hosted::Cache::Metadata::Read`: root
+//!   presence, entries/objects/trees/leases/bytes, collection counts and last
+//!   removals), `Fact_Scan`
 //!   (`Hosted::FactScan::Stats::Struct`), `Side_Pass`
 //!   (`Rest::CLI::Run::Inspect::Fact::SidePassCache::Summary`: the Rest-owned
 //!   side-pass cache hits/misses/derived/published/pruned counters), `Scan`
@@ -55,10 +59,10 @@
 //!   (`Stages`, `Owners`, `Runs`, `Failed`).
 //! - `Render_JSON(&Report) -> String`: deterministic pretty JSON with trailing
 //!   newline; `Render_JSONL(&Report) -> String`: one canonical JSON object per
-//!   metric row (`kind`: `stage`, `why`, `pipeline-stage`, `cache`, `fact-scan`,
-//!   `scan`, `side-pass`, `documentation`, `selection`, `verification`,
-//!   `pipeline`, `test`, `package`, `execution`, `fanout`) in deterministic
-//!   order. `JSONL_Line(Kind, Value)`
+//!   metric row (`kind`: `stage`, `why`, `pipeline-stage`, `cache`, `cache-layout`,
+//!   `fact-scan`, `scan`, `side-pass`, `documentation`, `selection`,
+//!   `verification`, `pipeline`, `test`, `package`, `execution`, `fanout`) in
+//!   deterministic order. `JSONL_Line(Kind, Value)`
 //!   is the one JSONL row helper shared with `Build::Pipeline::Report::To_JSONL`.
 //! - `Stage_Cache_Counts`, `Stage_Outcome_Row`, `Stage_Outcome_Savings`: the one
 //!   stage cache-decision/savings aggregation owner. `Run_Savings`, the
@@ -496,6 +500,41 @@ pub struct Cache_Row {
 	/// Per-shard fact-cache compaction/GC/migration rows, sorted by label.
 	#[serde(default)]
 	pub Shards:Vec<Cache_Shard_Row>,
+}
+
+/// One shared cache family's on-disk layout, size accounting and last
+/// collection summary from `Hosted::Cache::{Layout, Usage, Metadata}`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Cache_Layout_Row {
+	/// Family directory name (`Layout::Kind::Directory`).
+	pub Kind:String,
+	/// Fixed manager namespace when the family owns one.
+	pub Namespace:Option<String>,
+	/// Environment prefix for family limits when it owns one.
+	pub Limits_Prefix:Option<String>,
+	/// Whether the family directory or metadata exists on disk.
+	pub Present:bool,
+	pub Entries:u64,
+	pub Entry_Bytes:u64,
+	pub Objects:u64,
+	pub Object_Bytes:u64,
+	pub Trees:u64,
+	pub Tree_Bytes:u64,
+	pub Leases:u64,
+	pub Lease_Bytes:u64,
+	pub Other:u64,
+	pub Other_Bytes:u64,
+	pub Total_Files:u64,
+	pub Total_Bytes:u64,
+	/// Recorded collection passes from the shared metadata summary.
+	pub Collects:u64,
+	/// Last collection timestamp in Unix milliseconds.
+	pub Updated:u64,
+	pub Last_Evicted:u64,
+	pub Last_Expired:u64,
+	pub Last_Corrupt_Removed:u64,
+	pub Last_Temps_Removed:u64,
+	pub Last_Objects_Removed:u64,
 }
 
 /// One shard's fact-cache compaction, garbage-collection and migration counters
@@ -1156,6 +1195,10 @@ pub struct Report {
 	/// Shared cache and compaction counter snapshot, when observed in this process.
 	pub Cache:Option<Cache_Row>,
 
+	/// Per-family shared cache layout, size accounting and last collection rows.
+	#[serde(default)]
+	pub Cache_Layout:Vec<Cache_Layout_Row>,
+
 	/// Fact scan statistics, when supplied by the scan owner.
 	pub Fact_Scan:Option<Fact_Row>,
 
@@ -1200,6 +1243,8 @@ pub struct Report {
 pub struct Sample {
 	pub Stages:Vec<Hosted::Stage::Record>,
 	pub Cache:Option<Hosted::Cache::Metrics::Snapshot>,
+	/// Per-family cache layout rows measured from the shared cache root at `Root`.
+	pub Cache_Layout:Vec<Cache_Layout_Row>,
 	/// Per-shard fact-cache metrics observed in this process; absent in explicit
 	/// test samples so their rows stay empty and deterministic.
 	pub Shards:Option<Vec<Hosted::Cache::Metrics::Shard_Snapshot>>,
@@ -1968,6 +2013,8 @@ pub fn Build(Sample:&Sample) -> Report {
 
 		Stages,
 
+		Cache_Layout:Sample.Cache_Layout.clone(),
+
 		Cache:Sample.Cache.as_ref().map(|Snapshot| {
 			let mut Row = Cache_Row::From(Snapshot);
 
@@ -2193,6 +2240,8 @@ pub fn Process_Sample(
 
 		Cache:Some(Hosted::Cache::Metrics::Shared().Snapshot()),
 
+		Cache_Layout:Vec::new(),
+
 		Shards:Some(Hosted::Cache::Metrics::Shards()),
 
 		Fact_Scan,
@@ -2242,6 +2291,84 @@ fn Preserve_Pipeline(Root:&std::path::Path, mut Sample:Sample) -> Sample {
 	Sample
 }
 
+/// Measure every shared cache family's layout, usage and metadata at `Root`.
+pub fn Cache_Layout_Rows(Root:&std::path::Path) -> Vec<Cache_Layout_Row> {
+	Hosted::Cache::Layout::All()
+		.iter()
+		.map(|Kind| {
+			let Directory = Hosted::Cache::Layout::Directory(Root, *Kind);
+
+			let Usage = Hosted::Cache::Usage::Scan(&Directory);
+
+			let Metadata = Hosted::Cache::Metadata::Read(&Directory);
+
+			Cache_Layout_Row {
+				Kind:Kind.Directory().to_string(),
+
+				Namespace:Kind.Namespace().map(str::to_string),
+
+				Limits_Prefix:Kind.Limits_Prefix().map(str::to_string),
+
+				Present:Directory.is_dir() || Metadata.is_some(),
+
+				Entries:Usage.Entries,
+
+				Entry_Bytes:Usage.Entry_Bytes,
+
+				Objects:Usage.Objects,
+
+				Object_Bytes:Usage.Object_Bytes,
+
+				Trees:Usage.Trees,
+
+				Tree_Bytes:Usage.Tree_Bytes,
+
+				Leases:Usage.Leases,
+
+				Lease_Bytes:Usage.Lease_Bytes,
+
+				Other:Usage.Other,
+
+				Other_Bytes:Usage.Other_Bytes,
+
+				Total_Files:Usage.Total_Files,
+
+				Total_Bytes:Usage.Total_Bytes,
+
+				Collects:Metadata.as_ref().map(|Each| Each.Collects).unwrap_or(0),
+
+				Updated:Metadata.as_ref().map(|Each| Each.Updated).unwrap_or(0),
+
+				Last_Evicted:Metadata.as_ref().map(|Each| Each.Last_Evicted).unwrap_or(0),
+
+				Last_Expired:Metadata.as_ref().map(|Each| Each.Last_Expired).unwrap_or(0),
+
+				Last_Corrupt_Removed:Metadata
+					.as_ref()
+					.map(|Each| Each.Last_Corrupt_Removed)
+					.unwrap_or(0),
+
+				Last_Temps_Removed:Metadata
+					.as_ref()
+					.map(|Each| Each.Last_Temps_Removed)
+					.unwrap_or(0),
+
+				Last_Objects_Removed:Metadata
+					.as_ref()
+					.map(|Each| Each.Last_Objects_Removed)
+					.unwrap_or(0),
+			}
+		})
+		.collect()
+}
+
+/// Attach the shared cache layout rows at `Root` to one sample.
+fn Bind_Cache_Layout(Root:&std::path::Path, mut Sample:Sample) -> Sample {
+	Sample.Cache_Layout = Cache_Layout_Rows(Root);
+
+	Sample
+}
+
 /// Attach the current per-shard Store::Shard Merkle roots to one sample.
 fn Bind_Shard_Provenance(
 	Root:&std::path::Path,
@@ -2270,6 +2397,8 @@ pub fn Emit_Process(
 	let mut Sample =
 		Preserve_Pipeline(Root, Process_Sample(Selection, Fact_Scan));
 
+	Sample = Bind_Cache_Layout(Root, Sample);
+
 	Sample = Bind_Shard_Provenance(Root, Sample);
 
 	Sample.Outcomes = crate::Validate::Incremental::Outcomes(Root);
@@ -2289,7 +2418,10 @@ pub fn Emit_Pipeline(
 
 	Pipeline:&crate::Build::Pipeline::Report,
 ) -> Result<Report, String> {
-	let mut Sample = Bind_Shard_Provenance(Root, Process_Sample(None, None));
+	let mut Sample = Bind_Shard_Provenance(
+		Root,
+		Bind_Cache_Layout(Root, Process_Sample(None, None)),
+	);
 
 	Sample.Outcomes = crate::Validate::Incremental::Outcomes(Root);
 
@@ -2314,6 +2446,8 @@ pub fn Verification_Sample(
 	Parallel_Lanes:Option<usize>,
 ) -> Sample {
 	let mut Sample = Process_Sample(Selection, None);
+
+	Sample = Bind_Cache_Layout(Root, Sample);
 
 	Sample = Bind_Shard_Provenance(Root, Sample);
 
@@ -2431,6 +2565,14 @@ pub fn Render_JSONL(Report:&Report) -> String {
 	for (Kind, Value) in Optional {
 		if let Some(Value) = Value {
 			if let Some(Line) = JSONL_Line(Kind, Value) {
+				Lines.push(Line);
+			}
+		}
+	}
+
+	for Layout in &Report.Cache_Layout {
+		if let Ok(Value) = serde_json::to_value(Layout) {
+			if let Some(Line) = JSONL_Line("cache-layout", Value) {
 				Lines.push(Line);
 			}
 		}

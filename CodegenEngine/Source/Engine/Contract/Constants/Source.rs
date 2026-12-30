@@ -1,4 +1,4 @@
-//! # Codegen::Engine::Contract::Constants::Source: the pinned client this generator reads
+//! # CodegenEngine::Engine::Contract::Constants::Source: the pinned client this generator reads
 //!
 //! ## Contract
 //!

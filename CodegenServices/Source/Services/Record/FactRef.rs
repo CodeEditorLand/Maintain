@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Record::FactRef: one reference to a Rest fact row
+//! # CodegenServices::Services::Record::FactRef: one reference to a Rest fact row
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Define::Constants::Destination: the define vocabulary mirror path
+//! # CodegenSync::Sync::Vocabulary::Define::Constants::Destination: the define vocabulary mirror path
 //!
 //! ## Contract
 //!

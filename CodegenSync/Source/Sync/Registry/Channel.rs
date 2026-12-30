@@ -1,9 +1,9 @@
-//! # Codegen::Sync::Registry::Channel: the channel mirror from Derive::Channel
+//! # CodegenSync::Sync::Registry::Channel: the channel mirror from Derive::Channel
 //!
 //! ## Contract
 //!
 //! - `Fn::Fn(LandRoot:&Path) -> Type<Output::Struct>`: render the
-//!   `DefineChannels!` table through `Codegen::Sync::Mirror` into the main
+//!   `DefineChannels!` table through `CodegenSync::Sync::Mirror` into the main
 //!   `Channel.ts` barrel, the compact `Channel.Constants.ts` startup projection
 //!   (`ChannelRoutePrefixes` plus the declared `Startup` variants) and the lazy
 //!   `Channel.Table.ts` full row table

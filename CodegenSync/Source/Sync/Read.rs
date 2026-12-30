@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Read: read one source file or fail naming it
+//! # CodegenSync::Sync::Read: read one source file or fail naming it
 //!
 //! ## Contract
 //!

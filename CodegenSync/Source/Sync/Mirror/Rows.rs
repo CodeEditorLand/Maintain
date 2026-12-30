@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Mirror::Rows: read one macro table
+//! # CodegenSync::Sync::Mirror::Rows: read one macro table
 //!
 //! ## Contract
 //!

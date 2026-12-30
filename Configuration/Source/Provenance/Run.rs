@@ -183,10 +183,23 @@ pub fn Fn(Root:&Path, Check:bool) -> Result<Outcome, String> {
 			crate::Validate::Incremental::Maximum_Entries,
 		);
 
+		let Certificate_Names:Vec<String> = crate::Registry::Ledger::Fn()
+			.Generators
+			.iter()
+			.filter(|Each| !Each.Certificate.is_empty())
+			.map(|Each| Each.ID.clone())
+			.collect();
+
+		let Certificate_Keep = match Certificate_Names.is_empty() {
+			true => None,
+
+			false => Some(Certificate_Names.as_slice()),
+		};
+
 		let _ = crate::Validate::Incremental::Prune(
 			Root,
 			"Maintain.Provenance.Certificate",
-			None,
+			Certificate_Keep,
 			crate::Validate::Incremental::Maximum_Entries,
 		);
 	}

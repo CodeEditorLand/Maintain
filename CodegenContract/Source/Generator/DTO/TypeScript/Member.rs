@@ -1,4 +1,4 @@
-//! # Codegen::Generator::DTO::TypeScript::Member: map one serialized field
+//! # CodegenContract::Generator::DTO::TypeScript::Member: map one serialized field
 //!
 //! ## Contract
 //!

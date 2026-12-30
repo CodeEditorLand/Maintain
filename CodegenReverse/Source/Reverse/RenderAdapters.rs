@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse::RenderAdapters: render the typed reverse route adapters
+//! # CodegenReverse::Reverse::RenderAdapters: render the typed reverse route adapters
 //!
 //! ## Contract
 //!

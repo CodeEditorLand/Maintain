@@ -1,4 +1,4 @@
-//! # Codegen::Generator::ValueConverters: project the value-type converters to Rust and TypeScript
+//! # CodegenValueConverters::ValueConverters: project the value-type converters to Rust and TypeScript
 //!
 //! ## Contract
 //!
@@ -27,7 +27,7 @@
 //!   and writing, missed outputs render concurrently on the bounded ordered
 //!   pool, then write through the one write stage in declaration order and
 //!   record their pre-render markers on a real run.
-//! - After the projections, `Codegen::Output::Prune::Fn` deletes every file
+//! - After the projections, `CodegenOutput::Output::Prune::Fn` deletes every file
 //!   under `Element/Common/TypeScript/Generated/ValueConverters` that is not
 //!   `Shared.ts` or a current `{Family}.ts`, so a removed converter family
 //!   leaves no stale module behind (a dry run reports it without deleting).

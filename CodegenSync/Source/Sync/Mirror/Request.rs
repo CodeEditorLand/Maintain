@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Mirror::Request: what one table mirror needs to render
+//! # CodegenSync::Sync::Mirror::Request: what one table mirror needs to render
 //!
 //! ## Contract
 //!

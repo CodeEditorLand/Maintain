@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Protocol::Derived: project the RPC row set into typed Derived::Protocol rows
+//! # CodegenProtocol::Protocol::Derived: project the RPC row set into typed Derived::Protocol rows
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::SkyChannel: the Sky channel mirror from Derive::SkyChannel
+//! # CodegenSync::Sync::Registry::SkyChannel: the Sky channel mirror from Derive::SkyChannel
 //!
 //! ## Contract
 //!
@@ -43,7 +43,7 @@
 //! - `MUST` key the rendered mirror through
 //!   `Generator::Codegen::Engine::Emit::Skip` in `Sync::Run::Fn` on the
 //!   canonical row digest plus the authored template source digest, with
-//!   renderer identity/version `Codegen::Sync::Registry::SkyChannel::Render/1`
+//!   renderer identity/version `CodegenSync::Sync::Registry::SkyChannel::Render/1`
 //!   and the Sync producer: a hit skips the template fill while the scanned
 //!   rows still reach `ChannelEvent` and the warnings (mechanism: the one
 //!   `Emit::Skip::Begin`).

@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Surface::Render: render Mountain's surface table, contract, index and override mirror
+//! # CodegenSurface::Surface::Render: render Mountain's surface table, contract, index and override mirror
 //!
 //! ## Contract
 //!
@@ -24,9 +24,9 @@
 //!   is `!Send`/`!Sync`, so token rows stay on the rendering thread; independent
 //!   output files (`Surfaces`, `Contract`, `Module`, `Override_Surfaces`) are
 //!   parallelized at the per-file `Output::Batch::Bytes` level in `Fn`.
-//! - Does not emit `RPC.rs`; `Codegen::Generator::Protocol` renders it.
+//! - Does not emit `RPC.rs`; `CodegenProtocol::Protocol` renders it.
 //! - Does not probe the pre-render cache or write; `Fn::Fn` owns that through
-//!   `Codegen::Engine::Emit::Skip`.
+//!   `Generator::CodegenEngine::Engine::Emit::Skip`.
 
 /// Render the generated surface table.
 pub fn Surfaces(Rows:&Rows::Struct) -> String {

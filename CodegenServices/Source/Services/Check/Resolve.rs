@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Check::Resolve: resolve a fact reference to its fact row
+//! # CodegenServices::Services::Check::Resolve: resolve a fact reference to its fact row
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Stub::Constants: the channel stub mirror source, destination and template constants
+//! # CodegenSync::Sync::Registry::Stub::Constants: the channel stub mirror source, destination and template constants
 //!
 //! ## Contract
 //!

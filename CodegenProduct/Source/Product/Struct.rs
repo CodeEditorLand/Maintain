@@ -1,4 +1,4 @@
-//! # Codegen::Product::Struct: the product document as text and as parsed data
+//! # CodegenProduct::Product::Struct: the product document as text and as parsed data
 //!
 //! ## Contract
 //!

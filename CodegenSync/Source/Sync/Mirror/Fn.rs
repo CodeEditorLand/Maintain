@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Mirror::Fn: render one macro table as a TS mirror
+//! # CodegenSync::Sync::Mirror::Fn: render one macro table as a TS mirror
 //!
 //! ## Contract
 //!

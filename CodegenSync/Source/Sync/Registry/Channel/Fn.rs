@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Fn: render the channel registry mirror
+//! # CodegenSync::Sync::Registry::Channel::Fn: render the channel registry mirror
 //!
 //! ## Contract
 //!

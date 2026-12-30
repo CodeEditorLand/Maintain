@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Run::Fn: the one entry point for the nine Sync artefacts
+//! # CodegenSync::Sync::Run::Fn: the one entry point for the nine Sync artefacts
 //!
 //! ## Contract
 //!

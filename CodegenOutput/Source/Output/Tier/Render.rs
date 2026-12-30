@@ -1,4 +1,4 @@
-//! # Codegen::Output::Tier::Render: render the tier mirror text
+//! # CodegenOutput::Output::Tier::Render: render the tier mirror text
 //!
 //! ## Contract
 //!

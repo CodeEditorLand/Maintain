@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Channel::Constants::Startup: the startup channel variants
+//! # CodegenSync::Sync::Registry::Channel::Constants::Startup: the startup channel variants
 //!
 //! ## Contract
 //!

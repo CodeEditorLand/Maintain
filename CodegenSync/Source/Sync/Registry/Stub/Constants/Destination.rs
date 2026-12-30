@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::Stub::Constants::Destination: the channel stub mirror path
+//! # CodegenSync::Sync::Registry::Stub::Constants::Destination: the channel stub mirror path
 //!
 //! ## Contract
 //!

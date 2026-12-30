@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity: the typed identity a product document yields
+//! # CodegenIdentity::Identity: the typed identity a product document yields
 //!
 //! ## Contract
 //!
@@ -12,14 +12,14 @@
 //! - `MUST` read the one `product.json` through `Product::Read` (mechanism:
 //!   single reader call).
 //! - `MUST` write only when the bytes on disk differ from the produced bytes
-//!   (mechanism: `Codegen::Engine::Emit::Write` /
-//!   `Codegen::Engine::Emit::Apply` byte comparison).
+//!   (mechanism: `Generator::CodegenEngine::Engine::Emit::Write` /
+//!   `Generator::CodegenEngine::Engine::Emit::Apply` byte comparison).
 //! - Refuses a missing or non-string required field among the eight
 //!   (`applicationName`, `commit`, `dataFolderName`, `nameLong`, `nameShort`,
 //!   `serverApplicationName`, `urlProtocol`, `version`) (mechanism:
 //!   `Enum::Manifest` from `Decode::Required`).
-//! - `MUST NOT` write in `DryRun`: both `Codegen::Engine::Emit::Write` and
-//!   `Codegen::Engine::Emit::Apply` receive the flag and compare without
+//! - `MUST NOT` write in `DryRun`: both `Generator::CodegenEngine::Engine::Emit::Write` and
+//!   `Generator::CodegenEngine::Engine::Emit::Apply` receive the flag and compare without
 //!   writing (mechanism: the flag is forwarded to the generation effect
 //!   interpreter).
 //!

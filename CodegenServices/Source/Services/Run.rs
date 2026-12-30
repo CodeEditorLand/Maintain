@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Services::Run: emit the Sky bridge Services declarations and the typed service registry
+//! # CodegenServices::Services::Run: emit the Sky bridge Services declarations and the typed service registry
 //!
 //! ## Contract
 //!
@@ -11,7 +11,7 @@
 //!   `Element/Sky/Source/Function/Sky/Bridge/Services.Table.ts` and the typed
 //!   Rust registry
 //!   `Element/Common/Configuration/Source/Generated/ServiceRegistry.rs` through
-//!   `Codegen::Engine::Emit::Write` only when their bytes differ and `DryRun`
+//!   `Generator::CodegenEngine::Engine::Emit::Write` only when their bytes differ and `DryRun`
 //!   is false, and return whether any changed; the shared write stage gates
 //!   each changed `.ts` output once at its real path.
 //! - `MUST` project every registry row from the same manifest bag keys that

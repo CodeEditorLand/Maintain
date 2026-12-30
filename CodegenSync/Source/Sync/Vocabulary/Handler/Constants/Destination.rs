@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Vocabulary::Handler::Constants::Destination: the handler registry path
+//! # CodegenSync::Sync::Vocabulary::Handler::Constants::Destination: the handler registry path
 //!
 //! ## Contract
 //!

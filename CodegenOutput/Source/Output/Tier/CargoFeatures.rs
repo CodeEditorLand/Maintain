@@ -1,4 +1,4 @@
-//! # Codegen::Output::Tier::CargoFeatures: compatibility adapter over the unified core
+//! # CodegenOutput::Output::Tier::CargoFeatures: compatibility adapter over the unified core
 //!
 //! ## Contract
 //!

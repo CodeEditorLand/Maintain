@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Reverse::Constants::Producer: the provenance producer stamp
+//! # CodegenReverse::Reverse::Constants::Producer: the provenance producer stamp
 //!
 //! ## Contract
 //!

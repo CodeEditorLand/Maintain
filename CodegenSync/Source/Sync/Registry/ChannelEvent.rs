@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent: the Wind channel-event bridge from derived facts
+//! # CodegenSync::Sync::Registry::ChannelEvent: the Wind channel-event bridge from derived facts
 //!
 //! ## Contract
 //!

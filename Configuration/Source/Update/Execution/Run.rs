@@ -96,8 +96,8 @@ use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::Type;
 
+use ::Manifest::Kind;
 use crate::{
-	Manifest::Kind,
 	Update::{
 		Contract::Verb,
 		Execution::{Apply, Show},

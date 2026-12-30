@@ -11,7 +11,7 @@ pub(crate) fn Fn(Kind:&Kind::Enum) -> &'static str {
 	}
 }
 
+use ::Manifest::{Kind, Struct};
 use crate::{
-	Manifest::{Kind, Struct},
 	Update::Planning::Plan::Model::Refusal,
 };

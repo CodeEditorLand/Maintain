@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::ChannelEvent::Constants::Template: the compiled `ChannelEvent.ts` skeleton
+//! # CodegenSync::Sync::Registry::ChannelEvent::Constants::Template: the compiled `ChannelEvent.ts` skeleton
 //!
 //! ## Contract
 //!

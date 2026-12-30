@@ -1,4 +1,4 @@
-//! # Codegen::Generator::Identity::Decode::Optional: one optional string field
+//! # CodegenIdentity::Identity::Decode::Optional: one optional string field
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Registry::SkyChannel::Constants::Template: the compiled `SkyChannels.ts` template
+//! # CodegenSync::Sync::Registry::SkyChannel::Constants::Template: the compiled `SkyChannels.ts` template
 //!
 //! ## Contract
 //!

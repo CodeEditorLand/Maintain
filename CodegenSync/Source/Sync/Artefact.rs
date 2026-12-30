@@ -1,4 +1,4 @@
-//! # Codegen::Sync::Artefact: one rendered artefact before the write decision
+//! # CodegenSync::Sync::Artefact: one rendered artefact before the write decision
 //!
 //! ## Contract
 //!
