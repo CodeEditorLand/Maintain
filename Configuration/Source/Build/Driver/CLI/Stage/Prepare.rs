@@ -454,8 +454,8 @@ fn Rest_Outputs_Current(
 		Err(_) => return Hosted::Stage::Cache::Output_State::Missing,
 	}
 
-	match std::fs::read_to_string(Marker) {
-		Ok(Text) if Text == MarkerValue => {},
+	match Hosted::Scan::File::Text(Marker) {
+		Ok(Text) if &*Text == MarkerValue => {},
 
 		Ok(_) => return Hosted::Stage::Cache::Output_State::Changed,
 
@@ -498,7 +498,7 @@ fn Decide(
 	Rest_Tree:&Path,
 ) -> Reuse {
 	let Matched = Wind_Output_Current
-		&& std::fs::read_to_string(Marker).ok().as_deref()
+		&& Hosted::Scan::File::Text(Marker).ok().as_deref()
 			== Some(MarkerValue);
 
 	if !Matched {
