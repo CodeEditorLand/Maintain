@@ -6,8 +6,8 @@
 //!   never reference (`Keys.json`, `Research/`, `ResearchKeys`,
 //!   `Classification.json`, `Policy.json`, `Schema.json`, `Dictionary.json`,
 //!   `Protocol.json`, `Shortcuts.json`, `RouteState.json`). Product `Keys.rs`
-//!   modules and the generated `Fact/Keys.rs` table are product-owned;
-//!   research keys are caught by `Keys.json`, `Research/` and `ResearchKeys`.
+//!   modules and the generated `Fact/Keys.rs` table are product-owned; research
+//!   keys are caught by `Keys.json`, `Research/` and `ResearchKeys`.
 //!
 //! ## Limits
 //!

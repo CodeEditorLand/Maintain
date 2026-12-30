@@ -5,7 +5,7 @@
 //! - `Fn(Root) -> Result<Output, String>` is pure: project the authored
 //!   `Operation_Classes` rows shared with `Hosted::Backoff::Policy` into one
 //!   `OperationClass/<Class>` `Decision` row each, keyed by `Kind/Key` in a
-//!   `BTreeMap`. Every row carries a reason and a provenance naming its
+//!   `BBTreeMap`. Every row carries a reason and a provenance naming its
 //!   authored policy row. No upstream fact file is read: `Maintain.FeatureCore`
 //!   owns feature/capability/profile defaults and `MainThreadProtocol.ts` owns
 //!   RPC ownership.
@@ -72,7 +72,7 @@ pub fn Digest_Of(Output:&Output) -> String {
 /// Never fails today; the `Result` keeps the derivation domain's fallible
 /// contract for future authored sources.
 pub fn Fn(_Root:&Path) -> Result<Output, String> {
-	let mut Decisions:BTreeMap<String, Decision> = BTreeMap::new();
+	let mut Decisions:BBTreeMap<String, Decision> = BBTreeMap::new();
 
 	let mut Operation_Classes:usize = 0;
 
@@ -199,6 +199,7 @@ impl DerivationDomain for Domain {
 	const VERSION:&'static str = super::Model::Version;
 
 	fn Fingerprint(Input:&Self::Input) -> Result<Fingerprint, Error> {
+		use bbtree::unsync::BBTreeMap;
 		use Hosted::Derivation::Incremental::Part;
 
 		let Parts = [
@@ -259,10 +260,7 @@ impl DerivationDomain for Domain {
 	}
 }
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use Hosted::Derivation::{
 	Artifact,

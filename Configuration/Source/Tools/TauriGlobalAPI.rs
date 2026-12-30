@@ -271,37 +271,35 @@ fn ReadJSON(Path:&Path) -> Result<serde_json::Value, String> {
 	.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
 }
 
-/// Recursively collect authored runtime script files below `Directory`.
+/// Recursively collect authored runtime script files below `Directory` through
+/// the shared `Hosted::Scan::Files` walker (links followed, extension suffixes
+/// and skipped directory names as authored).
 fn Walk(Directory:&Path, Found:&mut Vec<PathBuf>) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
+	let Skip_File = |Name:&str| Name.ends_with(".d.ts");
+
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&[],
+
+		Suffixes:EXTENSIONS,
+
+		Skip_Directories:SKIPPED_DIRS,
+
+		Skip_Directory_Prefix:&[],
+
+		Skip_File:Some(&Skip_File),
+
+		Excluded:&[],
+
+		Root:None,
+
+		Max_Bytes:None,
+
+		Follow_Links:true,
+
+		Refuse_Errors:false,
 	};
 
-	let mut Entries = Entries.filter_map(|Each| Each.ok()).collect::<Vec<_>>();
-
-	Entries.sort_by_key(|Each| Each.file_name());
-
-	for Entry in Entries {
-		let Full = Entry.path();
-
-		let Ok(Metadata) = std::fs::metadata(&Full) else {
-			continue;
-		};
-
-		let Name = Entry.file_name().to_string_lossy().to_string();
-
-		if Metadata.is_dir() {
-			if SKIPPED_DIRS.contains(&Name.as_str()) {
-				continue;
-			}
-
-			Walk(&Full, Found);
-		} else if !Name.ends_with(".d.ts")
-			&& EXTENSIONS.iter().any(|Each| Name.ends_with(Each))
-		{
-			Found.push(Full);
-		}
-	}
+	Found.extend(Hosted::Scan::Files::Fn(Directory, &Options));
 }
 
 /// Print the standalone `Tools TauriGlobalAPI` report and return its exit code.

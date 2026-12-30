@@ -11,7 +11,7 @@
 
 /// Apply the explicit flag overrides to a resolved environment.
 pub fn Fn(
-	mut Environment:HashMap<String, String>,
+	mut Environment:BBTreeMap<String, String>,
 
 	Workbench:&Option<String>,
 
@@ -20,7 +20,7 @@ pub fn Fn(
 	EnvironmentName:&Option<String>,
 
 	Dependency:&Option<String>,
-) -> HashMap<String, String> {
+) -> BBTreeMap<String, String> {
 	match Workbench {
 		Some(Chosen) => {
 			// Clear every workbench flag, then set the chosen one.
@@ -65,4 +65,4 @@ pub fn Fn(
 	Environment
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;

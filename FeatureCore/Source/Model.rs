@@ -33,8 +33,7 @@
 //!   `Resolve` owns profile resolution, `Render` owns artifact text and
 //!   `Validate` owns invariant decisions.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 
 /// The default non-reactor implementation: upstream VS Code TypeScript
@@ -723,9 +722,9 @@ pub struct FeatureSnapshot {
 
 	pub DerivedFeatures:Vec<String>,
 
-	pub Capabilities:BTreeMap<String, String>,
+	pub Capabilities:BBTreeMap<String, String>,
 
-	pub Defines:BTreeMap<String, String>,
+	pub Defines:BBTreeMap<String, String>,
 
 	pub Features:Vec<SnapshotFeature>,
 

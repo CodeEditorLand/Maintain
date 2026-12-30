@@ -28,7 +28,7 @@ fn Fn() {
 
 	assert_eq!(Extracted.Macros, 1);
 
-	let Literals:BTreeSet<String> =
+	let Literals:BBTreeSet<String> =
 		Extracted.Literals.iter().cloned().collect();
 
 	assert!(Literals.contains("cocoon:notify"));
@@ -39,8 +39,7 @@ fn Fn() {
 	assert!(!Literals.contains("ignored:"));
 }
 
-use std::collections::BTreeSet;
-
+use bbtree::unsync::BBTreeSet;
 use syn::visit::Visit;
 
 use crate::Support::{

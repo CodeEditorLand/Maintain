@@ -41,7 +41,7 @@ name = "Maintain"
 path = "Configuration/Source/Main.rs"
 
 [features]
-Query = ["dep:salsa", "dep:Intake"]
+Query = ["dep:Query"]
 Reactor = ["dep:Reactor"]
 # Opt-in upstream VS Code test-build axis (`LandTestMode`). Off by default:
 # a normal Maintain binary normalizes the axis to `LandTestMode=0`, never
@@ -70,84 +70,73 @@ Eliminate = { workspace = true }
 Evidential = { workspace = true }
 Factory = { workspace = true }
 FeatureCore = { workspace = true }
+Format = { workspace = true }
 Generator = { workspace = true }
+# The pure generation-registry data tables: owners, findings, overlaps, splice-allow, generators,
+# derivations, extra artifacts, input declarations and CLI verbs the registry, ledger, projection,
+# validators and gates read without compiling the Generator support logic.
+GeneratorRegistry = { workspace = true }
 # Maintain's own proc macros: the closed Console command grammar and the Element
 # template registry. One consumer, so they live with Maintain.
 Grammar = { workspace = true }
 # The canonical builders for text, lines, markdown, JSON, hex and Rust/TS
 # emission: every output is composed through this crate, never by hand.
 Hosted = { workspace = true }
+Icon = { workspace = true }
 Identity = { workspace = true }
 # The implementation-state ledger leaf: the derived surface, handler, claim, route and channel rows.
 Implementation = { workspace = true }
-# The typed construction exchange between an Element build and Maintain: the
-# request, reply and record shapes `Query::Exchange` reads and writes.
-Intake = { workspace = true, optional = true }
 # The common library below every substrate: the fixpoint driver that drives
 # Knowledge::Round.
 Kernel = { workspace = true }
 Knowledge = { workspace = true }
 Lexeme = { workspace = true }
 Lower = { workspace = true }
+MountainComposition = { workspace = true }
 Operational = { workspace = true }
+Oracle = { workspace = true }
 Projective = { workspace = true }
 Pulse = { workspace = true }
+Query = { workspace = true, optional = true }
 # The shared stateful-acting substrate: opt-in facts/derivation proactors.
 Reactor = { workspace = true, optional = true }
+Release = { workspace = true }
+Repository = { workspace = true }
 # The Rest Element's library: the effectClaims fact reflection the Mountain
 # EffectClaims gate re-runs from the domain sources and Channel.rs.
 Rest = { workspace = true }
 # The shared process, pool and root runtime seam every Maintain pass reaches through the external crate path.
 Runtime = { workspace = true }
+Scenario = { workspace = true }
 Spatial = { workspace = true }
 # The store's schema. Maintain keeps the verbs; the table names live below every
 # Element so an Element can poll the same tables.
-Store = { workspace = true, features = ["Console", "Query"] }
-Style = { workspace = true }
+Store = { workspace = true }
 Syntactic = { workspace = true }
 Tabular = { workspace = true }
-# The shared parser. Maintain is a consumer, not an owner: the capability lives
-# below the Elements so every one of them can reach it.
-syntax = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }
-chrono = { workspace = true }
-clap = { workspace = true }
+chrono = { workspace = true, features = ["clock"] }
+clap = { workspace = true, features = ["env"] }
 colored = { workspace = true }
 dunce = { workspace = true }
-futures-util = { workspace = true, features = ["sink"] }
-git2 = { workspace = true }
 globset = { workspace = true }
-icns = { workspace = true }
-ico = { workspace = true }
-image = { workspace = true }
 json5 = { workspace = true }
 mimalloc = { workspace = true }
 plist = { workspace = true }
-proc-macro2 = { workspace = true }
+proc-macro2 = { workspace = true, features = ["span-locations"] }
 prun = { workspace = true, features = ["Ignore"] }
 quote = { workspace = true }
 rayon = { workspace = true }
 redb = { workspace = true }
 regex = { workspace = true }
-reqwest = { workspace = true }
-resvg = { workspace = true }
-roxmltree = { workspace = true }
-salsa = { workspace = true, optional = true }
 schemars = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 syn = { workspace = true }
 thiserror = { workspace = true }
-tokio = { workspace = true, features = [
-	"net",
-	"rt",
-	"rt-multi-thread",
-	"sync",
-	"time"
-] }
-tokio-tungstenite = { workspace = true }
+tokio = { workspace = true, features = ["net", "sync", "time"] }
 toml = { workspace = true }
 toml_edit = { workspace = true }
 topcoat = { workspace = true }
@@ -162,6 +151,7 @@ Lexeme = { workspace = true }
 # --- External crates ---
 
 [dev-dependencies]
+TestSupport = { workspace = true, features = ["Hosted"] }
 tokio = { workspace = true, features = ["macros"] }
 
 # Tests live under Test/ (not Cargo's default tests/), so each target is declared here.
@@ -287,10 +277,6 @@ name = "Route"
 path = "Test/Build/Route.rs"
 
 [[test]]
-name = "TauriConfig"
-path = "Test/Build/TauriConfig.rs"
-
-[[test]]
 name = "Verify"
 path = "Test/Build/Verify.rs"
 
@@ -379,10 +365,6 @@ name = "DTOGenerator"
 path = "Test/Codegen/DTOGenerator.rs"
 
 [[test]]
-name = "DTOParity"
-path = "Test/Codegen/DTOParity.rs"
-
-[[test]]
 name = "Manual"
 path = "Test/Manual.rs"
 
@@ -460,3 +442,19 @@ path = "Test/Scenario.rs"
 [[test]]
 name = "StageCache"
 path = "Test/StageCache.rs"
+
+[[test]]
+name = "Regenerate"
+path = "Test/Regenerate.rs"
+
+[[test]]
+name = "TestImpact"
+path = "Test/TestImpact.rs"
+
+[[test]]
+name = "Watch"
+path = "Test/Watch.rs"
+
+[[test]]
+name = "Impact"
+path = "Test/Impact.rs"

@@ -11,17 +11,16 @@
 //!   contract.
 
 /// Maps a feature map to `FEATURE_*` variables with boolean strings.
-pub fn Fn(Flags:&HashMap<String, bool>) -> HashMap<String, String> {
-	let mut Vars:HashMap<String, String> = HashMap::new();
-
-	for (Name, Value) in Flags {
-		Vars.insert(
-			format!("FEATURE_{}", Name.to_uppercase().replace("-", "_")),
-			Value.to_string(),
-		);
-	}
-
-	Vars
+pub fn Fn(Flags:&BBTreeMap<String, bool>) -> BBTreeMap<String, String> {
+	Flags
+		.iter()
+		.map(|(Name, Value)| {
+			(
+				format!("FEATURE_{}", Name.to_uppercase().replace("-", "_")),
+				Value.to_string(),
+			)
+		})
+		.collect()
 }
 
 /// Proves `Fn` maps each flag to `FEATURE_<NAME>` with its boolean rendering.
@@ -31,7 +30,7 @@ mod Tests {
 	/// and `FEATURE_WIND_SERVICES=false`.
 	#[test]
 	fn test_features_to_env() {
-		let mut Features = HashMap::new();
+		let mut Features = BBTreeMap::new();
 
 		Features.insert("tauri_ipc".to_string(), true);
 
@@ -50,7 +49,7 @@ mod Tests {
 		);
 	}
 
+	use bbtree::unsync::BBTreeMap;
+
 	use super::*;
 }
-
-use std::collections::HashMap;

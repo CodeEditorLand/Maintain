@@ -43,7 +43,7 @@
 //! - A logical Rest fact key names typed Store rows, never a file; its digest
 //!   is the canonical family table digest read from one
 //!   `Store::Foundation::Family::Snapshot`.
-//! - The typed `Derive::Reverse::Fn` and `Codegen::Sync::Registry::SkyChannel`
+//! - The typed `Derive::Reverse::Fn` and `Derive::SkyChannel::Rows`
 //!   owners' scanned source roots and template are declared conservatively; the
 //!   generated `ReverseRoutes.ts` and `SkyChannels.ts` remain declared evidence
 //!   paths.
@@ -112,7 +112,7 @@ pub const Output:&str = "Target/Knowledge.redb#DerivedImplementationState";
 
 /// Typed generation-registry source file (the ledger's `Maintain.Generation`
 /// source).
-pub const Registry_Path:&str = "Element/Maintain/Generator/Source/Registry.rs";
+pub const Registry_Path:&str = "Element/Maintain/GeneratorRegistry/Source/Library.rs";
 
 /// Surface-root directory for the VSCodeAPI manual tiles.
 pub const VSCodeAPI_Directory:&str =
@@ -710,7 +710,7 @@ pub fn Read(LandRoot:&Path, ID:&str) -> Result<String, String> {
 /// The owner version identity of the implementation derivation, read from the
 /// typed generation registry.
 pub fn Generator() -> Result<String, String> {
-	let Row = ::Generator::Registry::Generators()
+	let Row = ::GeneratorRegistry::Generators()
 		.iter()
 		.find(|Each| Each.ID == "Maintain.Derive.Implementation")
 		.ok_or_else(|| {

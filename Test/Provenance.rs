@@ -28,6 +28,14 @@
 //!   `Drift::Verify` reports store-backed section inputs as missing, while
 //!   `Drift::Verify_With` with `Resolve_Certificate_Row` verifies the
 //!   contribution tables and their typed section digests.
+//! - `ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes`: per-shard
+//!   Merkle roots are deterministic and ordered; uncached per-shard verification
+//!   equals `Store::Shard::Verify`; unchanged shards replay cached passes in the
+//!   shared `Validate::Incremental` Outcomes ledger; a changed shard recomputes
+//!   alone, a failed outcome is never recorded, and resealing restores the pass.
+//! - `CertificateShardDigestTracksOnlyReferencedShardRoots`: certificate shard
+//!   digests include only referenced shard roots, so a change in one shard
+//!   invalidates only certificates referencing it.
 //!
 //! ## Limits
 //!
@@ -38,27 +46,39 @@
 //! real and every stale, drifted, missing or mis-bannered output is reported
 //! with the exact command that fixes it.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
+
 use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use LibraryMaintain::Provenance;
 
 fn Scratch(Name:&str) -> PathBuf {
-	let Root = std::env::temp_dir()
-		.join(format!("land-provenance-{Name}-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	std::fs::create_dir_all(&Root).expect("scratch root");
-
-	Root
+	TestSupport::Scratch::Dir::Fn("land-provenance", Name)
 }
 
 fn Write(Path:&Path, Text:&str) {
-	if let Some(Parent) = Path.parent() {
-		std::fs::create_dir_all(Parent).expect("parent directory");
-	}
+	let Parent = Path.parent().expect("parent directory");
 
-	std::fs::write(Path, Text).expect("write fixture");
+	let Name = Path.file_name().expect("file name").to_string_lossy();
+
+	TestSupport::Scratch::Write::Fn(Parent, &Name, Text);
 }
 
 fn Ledger(Root:&Path) -> LibraryMaintain::Registry::Ledger::Struct {
@@ -429,9 +449,9 @@ fn DriftVerifyWithResolvesStoreSectionCertificateRows() {
 		Resolved.Findings
 	);
 
-	// Negative control: when the contribution fact is absent from the store, the
-	// shared resolver surfaces the owning store error as UnreadableInput instead
-	// of silently classifying the section row as a missing file.
+	// Negative control: when the contribution fact is absent from the store,
+	// the shared resolver surfaces the owning store error as UnreadableInput
+	// instead of silently classifying the section row as a missing file.
 	let Absent = Scratch("drift-resolver-absent");
 
 	let Absent_Store = Absent.join("Target/Knowledge.redb");
@@ -1752,9 +1772,9 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 				Skipped:0,
 
-				Tables:std::collections::BTreeMap::new(),
+				Tables:BBTreeMap::new(),
 
-				Inputs:std::collections::BTreeMap::new(),
+				Inputs:BBTreeMap::new(),
 			}],
 		)
 		.expect("change fact snapshot table");
@@ -1890,3 +1910,484 @@ fn StoreSelectorsDigestTheirTypedTableRows() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+#[test]
+fn ParallelManifestAndCheckMatchSequentialPasses() {
+	// Negative control for the parallel entry hashing and per-row finding
+	// checks: concurrent manifest builds and provenance checks over one scratch
+	// tree must produce the exact same manifest bytes and finding rows as a
+	// sequential pass, including non-empty stale-input findings.
+	let Root = Scratch("parallel-determinism");
+
+	let Ledger = Ledger(&Root);
+
+	let Manifest = Provenance::Manifest::Build_From(&Root, &Ledger)
+		.expect("provenance manifest");
+
+	Provenance::Manifest::Write(&Root, &Manifest).expect("write manifest");
+
+	Write(&Root.join("Element/Test/Input.txt"), "input-v2\n");
+
+	let Sequential_Text = Provenance::Manifest::JSON(
+		&Provenance::Manifest::Build_From(&Root, &Ledger)
+			.expect("sequential manifest"),
+	)
+	.expect("manifest text");
+
+	let Sequential_Findings =
+		Provenance::Check::Fn_From(&Root, &Ledger).expect("sequential check");
+
+	assert!(
+		Sequential_Findings
+			.iter()
+			.any(|Each| Each.Kind == Provenance::Check::Kind::StaleInput),
+		"the scratch tree produces stale-input findings"
+	);
+
+	let Concurrent:Vec<(String, Vec<Provenance::Check::Finding>)> =
+		std::thread::scope(|Scope| {
+			let Handles:Vec<_> = (0..4)
+				.map(|_| {
+					Scope.spawn(|| {
+						let Manifest =
+							Provenance::Manifest::Build_From(&Root, &Ledger)
+								.expect("concurrent manifest");
+
+						let Text = Provenance::Manifest::JSON(&Manifest)
+							.expect("concurrent manifest text");
+
+						let Findings =
+							Provenance::Check::Fn_From(&Root, &Ledger)
+								.expect("concurrent check");
+
+						(Text, Findings)
+					})
+				})
+				.collect();
+
+			Handles
+				.into_iter()
+				.map(|Handle| Handle.join().expect("parallel worker"))
+				.collect()
+		});
+
+	for (Text, Findings) in Concurrent {
+		assert_eq!(
+			Text, Sequential_Text,
+			"concurrent manifest bytes equal the sequential pass"
+		);
+
+		assert_eq!(
+			Findings, Sequential_Findings,
+			"concurrent findings equal the sequential pass"
+		);
+	}
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+// ---------------------------------------------------------------------------
+// Shard-aware Merkle roots and per-shard verification
+// ---------------------------------------------------------------------------
+
+fn Seed_Shard_Store(Root:&Path) -> PathBuf {
+	let Store_Path = Root.join("Target/Knowledge.redb");
+
+	std::fs::create_dir_all(Root.join("Target")).expect("target directory");
+
+	Store::Contract::Command::Write(
+		&Store_Path,
+		&[Store::Contract::Command::Type {
+			ID:String::from("test.command"),
+
+			Module:String::from("vs/test.ts"),
+
+			Line:Some(1),
+
+			SourceSHA256:None,
+
+			Side:String::from("browser"),
+
+			Derivation:String::from("test"),
+		}],
+	)
+	.expect("seed command table");
+
+	Store::Upstream::Constant::Write(
+		&Store_Path,
+		&[Store::Upstream::Constant::Type {
+			Name:String::from("test.constant"),
+
+			Value:String::from("value"),
+
+			Family:String::from("family"),
+
+			Origin:String::from("origin:1"),
+		}],
+	)
+	.expect("seed upstream constant table");
+
+	Store::Shard::Seal::All::Fn(&Store_Path).expect("seal every shard");
+
+	Store_Path
+}
+
+fn Shard_Certificate(
+	Inputs:Vec<Hosted::Certificate::DigestRow>,
+	Outputs:Vec<Hosted::Certificate::DigestRow>,
+) -> Hosted::Derivation::Certificate {
+	Hosted::Derivation::Certificate {
+		Schema:Hosted::Certificate::Schema.to_string(),
+
+		Machine:Hosted::Derivation::MachineVersion.to_string(),
+
+		Domain:String::from("Maintain.Test"),
+
+		Generator:String::from("Maintain Test"),
+
+		Version:String::from("test/1"),
+
+		Input:Hosted::Derivation::Key(String::new()),
+
+		Key:Hosted::Derivation::Key(String::new()),
+
+		Dependencies:Vec::new(),
+
+		Stages:Vec::new(),
+
+		Inputs,
+
+		Outputs,
+
+		Findings:Vec::new(),
+
+		Invariants:Vec::new(),
+
+		Regen:String::from("Maintain Test"),
+
+		Policy:String::from("CheckedIn"),
+
+		Metadata:Default::default(),
+	}
+}
+
+fn Command_Row(ID:&str, Line:u32) -> Store::Contract::Command::Type {
+	Store::Contract::Command::Type {
+		ID:ID.to_string(),
+
+		Module:String::from("vs/test.ts"),
+
+		Line:Some(Line),
+
+		SourceSHA256:None,
+
+		Side:String::from("browser"),
+
+		Derivation:String::from("test"),
+	}
+}
+
+#[test]
+fn ShardMerkleRootsAndVerificationReuseUnchangedShardOutcomes() {
+	let Root = Scratch("shard-merkle");
+
+	let _Shared = Environment::Set::Fn(
+		"LAND_SHARED_CACHE",
+		Some(&Root.join("Target/build-reactor").to_string_lossy()),
+	);
+
+	let _Reactor = Environment::Set::Fn("LAND_REACTOR_BUILD", Some("1"));
+
+	let Store_Path = Seed_Shard_Store(&Root);
+
+	let Names:Vec<String> = Store::Shard::All::Fn()
+		.into_iter()
+		.map(|Each| Each.Name().to_string())
+		.collect();
+
+	let Roots = Provenance::Shard::Roots(&Root).expect("shard roots");
+
+	assert_eq!(
+		Roots.iter().map(|(Name, _)| Name.clone()).collect::<Vec<_>>(),
+		Names,
+		"roots follow Store::Shard::All order"
+	);
+
+	assert_eq!(
+		Roots,
+		Provenance::Shard::Roots(&Root).expect("repeated shard roots"),
+		"per-shard Merkle roots are deterministic"
+	);
+
+	let Root_All = Provenance::Shard::Root_All(&Root).expect("store shard root");
+
+	assert_eq!(
+		Root_All,
+		Provenance::Shard::Root_All(&Root).expect("repeated store shard root")
+	);
+
+	let Contract_Root = Roots
+		.iter()
+		.find(|(Name, _)| Name == "Contract")
+		.expect("contract root")
+		.1
+		.clone();
+
+	let Upstream_Root = Roots
+		.iter()
+		.find(|(Name, _)| Name == "Upstream")
+		.expect("upstream root")
+		.1
+		.clone();
+
+	assert_ne!(Contract_Root, Upstream_Root);
+
+	let Full = Store::Shard::Verify::Fn(&Store_Path).expect("full verify");
+
+	assert!(Full.is_empty(), "{Full:?}");
+
+	assert_eq!(
+		Provenance::Shard::All_Problems(&Root, false).expect("uncached shard verify"),
+		Full,
+		"uncached per-shard verification equals full-store Verify"
+	);
+
+	let First = Provenance::Shard::Verify(&Root, true).expect("first cached verify");
+
+	assert_eq!(First.len(), Names.len());
+
+	assert!(
+		First.iter().all(|Each| Each.Passed && Each.Problems.is_empty()),
+		"{First:?}"
+	);
+
+	assert!(
+		First
+			.iter()
+			.all(|Each| Each.Cache != Hosted::Stage::Cache_Status::Hit),
+		"first pass computes every shard body"
+	);
+
+	let Second = Provenance::Shard::Verify(&Root, true).expect("second cached verify");
+
+	for Each in &Second {
+		let Before = First
+			.iter()
+			.find(|One| One.Shard == Each.Shard)
+			.expect("matching first result");
+
+		assert_eq!(Each.Root, Before.Root);
+
+		assert_eq!(Each.Digest, Before.Digest);
+
+		assert!(Each.Passed, "{}", Each.Shard);
+
+		assert_eq!(
+			Each.Cache,
+			Hosted::Stage::Cache_Status::Hit,
+			"{} must reuse its verified pass",
+			Each.Shard
+		);
+
+		assert!(!Each.Recorded);
+	}
+
+	let Outcomes = LibraryMaintain::Validate::Incremental::Outcomes(&Root);
+
+	let Shard_Rows:Vec<_> = Outcomes
+		.iter()
+		.filter(|Each| Each.Stage == Provenance::Shard::Stage)
+		.collect();
+
+	assert_eq!(Shard_Rows.len(), Names.len(), "{Shard_Rows:?}");
+
+	for Name in &Names {
+		assert!(
+			Shard_Rows
+				.iter()
+				.any(|Each| &Each.Name == Name && Each.Passed),
+			"shared Outcomes ledger lists shard {Name}"
+		);
+	}
+
+	let Report = Provenance::Report::JSON_With(&[], 0, false, &Second);
+
+	assert_eq!(
+		Report["shards"].as_array().map(Vec::len),
+		Some(Names.len()),
+		"JSON_With surfaces per-shard results"
+	);
+
+	assert!(Provenance::Report::JSON(&[], 0, false).get("shards").is_none());
+
+	// Mutate one shard without resealing: only that shard recomputes and fails;
+	// every other shard replays its verified pass.
+	Store::Contract::Command::Write(
+		&Store_Path,
+		&[Command_Row("test.command", 1), Command_Row("test.command.two", 2)],
+	)
+	.expect("mutate contract shard");
+
+	let Changed = Provenance::Shard::Verify(&Root, true).expect("changed shard verify");
+
+	let Contract = Changed
+		.iter()
+		.find(|Each| Each.Shard == "Contract")
+		.expect("contract result");
+
+	assert!(!Contract.Passed);
+
+	assert!(!Contract.Problems.is_empty());
+
+	assert_eq!(Contract.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	for Each in &Changed {
+		if Each.Shard == "Contract" {
+			continue;
+		}
+
+		assert!(Each.Passed, "{}", Each.Shard);
+
+		assert_eq!(
+			Each.Cache,
+			Hosted::Stage::Cache_Status::Hit,
+			"{} must not recompute for another shard's change",
+			Each.Shard
+		);
+	}
+
+	let Full_After = Store::Shard::Verify::Fn(&Store_Path).expect("full verify after mutation");
+
+	assert!(!Full_After.is_empty());
+
+	assert_eq!(
+		Provenance::Shard::All_Problems(&Root, true).expect("cached problems"),
+		Full_After,
+		"cached per-shard problems equal full-store Verify"
+	);
+
+	// Reseal: the prior failure was never recorded, so the changed shard
+	// recomputes, passes, and only then becomes reusable.
+	assert!(
+		Store::Shard::Seal::Fn(&Store_Path, Store::Shard::Enum::Enum::Contract)
+			.expect("reseal contract")
+	);
+
+	let Resealed = Provenance::Shard::Verify(&Root, true).expect("resealed verify");
+
+	let Contract = Resealed
+		.iter()
+		.find(|Each| Each.Shard == "Contract")
+		.expect("resealed contract result");
+
+	assert!(Contract.Passed);
+
+	assert_eq!(Contract.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert!(Resealed.iter().all(|Each| Each.Passed));
+
+	assert!(
+		Provenance::Shard::All_Problems(&Root, true)
+			.expect("cached problems after reseal")
+			.is_empty()
+	);
+
+	let Again = Provenance::Shard::Verify(&Root, true).expect("reused resealed verify");
+
+	assert_eq!(
+		Again
+			.iter()
+			.find(|Each| Each.Shard == "Contract")
+			.expect("reused contract result")
+			.Cache,
+		Hosted::Stage::Cache_Status::Hit
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn CertificateShardDigestTracksOnlyReferencedShardRoots() {
+	let Root = Scratch("certificate-shard");
+
+	let Store_Path = Seed_Shard_Store(&Root);
+
+	let Roots = Provenance::Shard::Roots(&Root).expect("shard roots");
+
+	let Row = |Path:&str| Hosted::Certificate::DigestRow {
+		Path:Path.to_string(),
+
+		Kind:String::from("Section"),
+
+		SHA256:String::from("x"),
+
+		Bytes:1,
+
+		Policy:String::from("CheckedIn"),
+	};
+
+	let Contract = Shard_Certificate(
+		vec![Row("Target/Knowledge.redb#Contract.Command")],
+		Vec::new(),
+	);
+
+	let Upstream = Shard_Certificate(
+		vec![Row("Target/Knowledge.redb#Upstream.Constant")],
+		Vec::new(),
+	);
+
+	let Plain = Shard_Certificate(vec![Row("Element/Test/Input.txt")], Vec::new());
+
+	let Contract_Digest =
+		Provenance::Shard::Certificate_Shard_Digest(&Roots, &Contract);
+
+	let Upstream_Digest =
+		Provenance::Shard::Certificate_Shard_Digest(&Roots, &Upstream);
+
+	assert!(!Contract_Digest.is_empty());
+
+	assert_ne!(Contract_Digest, Upstream_Digest);
+
+	assert!(Provenance::Shard::Certificate_Shard_Digest(&Roots, &Plain).is_empty());
+
+	assert_eq!(
+		Provenance::Shard::Section_Shards("Target/Knowledge.redb#Contract.Command"),
+		vec!["Contract"]
+	);
+
+	assert_eq!(
+		Provenance::Shard::Section_Shards(
+			"Target/Knowledge.redb#DerivedDecisionPolicy"
+		),
+		vec!["Derived"]
+	);
+
+	assert!(
+		Provenance::Shard::Section_Shards("Element/Test/Input.txt").is_empty()
+	);
+
+	// Changing the Contract shard changes only the digest of certificates that
+	// reference that shard; a certificate on another shard keeps its digest.
+	Store::Contract::Command::Write(
+		&Store_Path,
+		&[Command_Row("test.command", 1), Command_Row("test.command.two", 2)],
+	)
+	.expect("mutate contract shard");
+
+	let Changed_Roots = Provenance::Shard::Roots(&Root).expect("changed shard roots");
+
+	assert_ne!(
+		Provenance::Shard::Certificate_Shard_Digest(&Changed_Roots, &Contract),
+		Contract_Digest
+	);
+
+	assert_eq!(
+		Provenance::Shard::Certificate_Shard_Digest(&Changed_Roots, &Upstream),
+		Upstream_Digest
+	);
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+use TestSupport::Environment;
+

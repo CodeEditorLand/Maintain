@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Digests_Only(Root) -> Result<BTreeMap<String, String>, String>`: the
+//! - `Digests_Only(Root) -> Result<BBTreeMap<String, String>, String>`: the
 //!   exact `Digests` map `Ingest::Fn` produces, without parsing or reading
 //!   unchanged files when the opt-in `Hosted::Derivation::Incremental` digest
 //!   cache is enabled; used by the Deriver adapter's `Fingerprint` and by
@@ -20,8 +20,9 @@
 //!   decision reads the Rust owner.
 //! - Does not write.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 
 use super::{
@@ -132,8 +133,8 @@ fn Digest_Source(Root:&Path, Relative:&str) -> Result<String, String> {
 /// # Errors
 ///
 /// Returns the same message as `Fn` when a required file cannot be read.
-pub fn Digests_Only(Root:&Path) -> Result<BTreeMap<String, String>, String> {
-	let mut Digests:BTreeMap<String, String> = BTreeMap::new();
+pub fn Digests_Only(Root:&Path) -> Result<BBTreeMap<String, String>, String> {
+	let mut Digests:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Source in [
 		ProfileDescriptorsSource,

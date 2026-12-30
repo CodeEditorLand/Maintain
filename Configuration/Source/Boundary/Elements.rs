@@ -7,11 +7,11 @@
 //!   references, files, `Cargo.toml` dependencies, `package.json` dependencies
 //!   and cross-plane `pub use` facades through the shared
 //!   `Common::Boundary::Rule::{FacadeRoot, FacadeAllowed}` rule and exception
-//!   owner; local barrel re-exports are allowed. Forbidden token hits honor
-//!   the shared `Common::Boundary::Rule::TokenAllowed` exception owner, and
-//!   each Element's own `Boundary` rule files are not scanned as product
-//!   references. Element directories excluded by the root `Cargo.toml`
-//!   `[workspace] exclude` list are skipped.
+//!   owner; local barrel re-exports are allowed. Forbidden token hits honor the
+//!   shared `Common::Boundary::Rule::TokenAllowed` exception owner, and each
+//!   Element's own `Boundary` rule files are not scanned as product references.
+//!   Element directories excluded by the root `Cargo.toml` `[workspace]
+//!   exclude` list are skipped.
 //! - `ElementSummary::Struct`: `Passed` is true when the Element declares its
 //!   plane and carries no forbidden artifacts.
 //!

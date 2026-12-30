@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Environment:&HashMap<String, String>) -> Option<String>`: the name of
-//!   the first entry in `Names::Const` whose value is `"true"`.
+//! - `Fn(Environment:&BBTreeMap<String, String>) -> Option<String>`: the name
+//!   of the first entry in `Names::Const` whose value is `"true"`.
 //! - `MUST` apply the fixed `Names::Const` order: `Browser`, `Wind`,
 //!   `Mountain`, `Electron`.
 //! - `Names::Const`: the workbench flag names in precedence order.
@@ -16,7 +16,7 @@
 pub mod Names;
 
 /// The name of the first workbench the environment enables.
-pub fn Fn(Environment:&HashMap<String, String>) -> Option<String> {
+pub fn Fn(Environment:&BBTreeMap<String, String>) -> Option<String> {
 	for Name in Names::Const {
 		match Environment
 			.get(*Name)
@@ -34,4 +34,4 @@ pub fn Fn(Environment:&HashMap<String, String>) -> Option<String> {
 	None
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;

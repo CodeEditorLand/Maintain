@@ -493,11 +493,7 @@ fn Read_Evidence(Root:&Path) -> Result<Evidence, String> {
 		Encoded.push((Row.Key.clone(), Row_Bytes));
 	}
 
-	Ok(Evidence {
-		Manifest,
-		Digest:Store::Derived::Digest::Rows(&Encoded),
-		Bytes,
-	})
+	Ok(Evidence { Manifest, Digest:Hosted::Digest::Rows::Fn(&Encoded), Bytes })
 }
 
 fn Check_Row(Row:&Certificate_Row) -> (bool, bool) {
@@ -536,11 +532,11 @@ fn Validate_Manifest(Manifest:&Manifest) -> Vec<String> {
 
 	let mut Previous:Option<(String, String)> = None;
 
-	let mut Seen_Pairs:BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Seen_Pairs:BBTreeSet<(String, String)> = BBTreeSet::new();
 
-	let mut Derived_Families:BTreeSet<String> = BTreeSet::new();
+	let mut Derived_Families:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Surface_State:BTreeMap<String, (bool, bool)> = BTreeMap::new();
+	let mut Surface_State:BBTreeMap<String, (bool, bool)> = BBTreeMap::new();
 
 	let mut Exact_Certificates = 0usize;
 
@@ -1045,7 +1041,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 		},
 	];
 
-	let mut Metadata:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+	let mut Metadata:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("Evidence"),
@@ -1165,11 +1161,9 @@ pub fn Certificate_Text(Root:&Path, Output:&Output) -> Result<String, String> {
 		.map_err(|Why| format!("conformance certificate: {Why}"))
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Hosted::{
 	Certificate::{DigestRow, Invariant},
 	Derivation::{

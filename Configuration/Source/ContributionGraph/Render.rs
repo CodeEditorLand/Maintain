@@ -179,7 +179,7 @@ pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 
 	let mut Pool:Vec<String> = Vec::new();
 
-	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Seen:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Profiles:Vec<String> = Vec::new();
 
@@ -294,7 +294,7 @@ pub fn Liveness_TypeScript(Graph:&Graph) -> String {
 fn Intern(
 	Pool:&mut Vec<String>,
 
-	Seen:&mut BTreeMap<String, usize>,
+	Seen:&mut BBTreeMap<String, usize>,
 
 	Text:&str,
 ) -> usize {
@@ -315,7 +315,7 @@ fn Intern(
 fn Liveness_Indices(
 	Pool:&mut Vec<String>,
 
-	Seen:&mut BTreeMap<String, usize>,
+	Seen:&mut BBTreeMap<String, usize>,
 
 	Values:&[String],
 ) -> String {
@@ -795,6 +795,7 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
+	use bbtree::unsync::BBTreeMap;
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	Hosted::Provenance::Emit::Attach(&Provenance_Generator(), Certificate);
@@ -859,7 +860,7 @@ pub fn Stamp(
 		},
 	];
 
-	let mut Metadata = std::collections::BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("Digest"),
@@ -1003,5 +1004,3 @@ pub fn Artifacts(
 		),
 	]
 }
-
-use std::collections::BTreeMap;

@@ -21,8 +21,9 @@
 //! - Reads only the fact, the MIME source and the label tables; it never scans
 //!   `extensions/*/package.json` (Rest owns that scan).
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
 use serde::Deserialize;
 
 use super::Model::{AssetRow, GalleryRow, InputDigest};
@@ -101,7 +102,7 @@ pub struct InputFacts {
 
 	/// Extension directory -> raw `package.nls.json` text; `None` when the
 	/// extension ships no label table.
-	pub NLS:BTreeMap<String, Option<String>>,
+	pub NLS:BBTreeMap<String, Option<String>>,
 
 	/// Sorted relative `package.nls.json` paths of optional label tables that
 	/// are absent from the pinned editor. Absence is attested in the output
@@ -317,7 +318,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 		Digest_Of(Contribution_Fact, &Contribution_Bytes),
 	];
 
-	let mut NLS:BTreeMap<String, Option<String>> = BTreeMap::new();
+	let mut NLS:BBTreeMap<String, Option<String>> = BBTreeMap::new();
 
 	let mut Absent_Optional_Inputs:Vec<String> = Vec::new();
 
@@ -369,7 +370,7 @@ pub fn Fn(Root:&Path) -> Result<InputFacts, String> {
 	let mut Assets:Vec<AssetRow> = Vec::new();
 
 	// Icon art sources: one declared asset per distinct variant source file.
-	for Variant in crate::Icon::Variant::Enum::All {
+	for Variant in ::Icon::Variant::Enum::All {
 		Push_Asset(
 			&mut Assets,
 			Root,

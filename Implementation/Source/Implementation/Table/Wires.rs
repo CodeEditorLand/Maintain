@@ -72,8 +72,3 @@ pub fn Fn(
 
 	Err(format!("{Path}: no `{Macro}!` invocation"))
 }
-
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};

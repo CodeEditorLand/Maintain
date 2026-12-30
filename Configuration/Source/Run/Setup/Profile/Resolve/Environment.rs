@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile`:
-//!   build a profile named `Name` with description `"Environment-based
-//!   profile"`, `Workbench` read from the map's `"Workbench"` key,
-//!   `Environment` set to the whole map, and no `RunConfig`.
+//! - `Fn(Name:&str, EnvironmentVariables:BBTreeMap<String, String>) ->
+//!   Profile`: build a profile named `Name` with description
+//!   `"Environment-based profile"`, `Workbench` read from the map's
+//!   `"Workbench"` key, `Environment` set to the whole map, and no `RunConfig`.
 //! - `MUST` take the workbench from the `"Workbench"` key and copy the map into
 //!   `Profile.Environment` (mechanism: `Key("Workbench")` and the `Profile`
 //!   literal).
@@ -20,7 +20,10 @@
 //!   key inside the copied environment map.
 
 /// Build a profile from a name and an environment map.
-pub fn Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile {
+pub fn Fn(
+	Name:&str,
+	EnvironmentVariables:BBTreeMap<String, String>,
+) -> Profile {
 	Profile {
 		Description:Some("Environment-based profile".to_string()),
 
@@ -34,6 +37,6 @@ pub fn Fn(Name:&str, EnvironmentVariables:HashMap<String, String>) -> Profile {
 	}
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::Run::Setup::Profile::Model::Entry::Struct as Profile;

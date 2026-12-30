@@ -17,7 +17,7 @@
 //!     `Registry::Other_Artifacts()`: generator/ledger `Source`, `Inputs`
 //!     (paths, directories and globs) and `Outputs` select the row, its `Gate`
 //!     and the ledger consumers of its outputs;
-//!   - `Test::Scenario::Builtin`: definition files map to scenario ids and
+//!   - `Scenario::Builtin`: definition files map to scenario ids and
 //!     `Builtin.rs` owns every embedded definition.
 //! - A selected validator expands to every matrix row that declares it; a
 //!   selected gate expands to every matrix row that declares it; a ledger
@@ -32,6 +32,14 @@
 //!   its `Source`, `Inputs`, `Outputs`, owner and selectors. Broad generator
 //!   changes therefore narrow to the validators and gates that declare their
 //!   inputs instead of falling back to the full matrix.
+//! - Shard-aware selection (`--Shard` / `Request.Shards`): every requested
+//!   knowledge shard is resolved through `Validate::Shard` over `Store::Shard`.
+//!   A changed file or ledger selector that names a Store knowledge shard
+//!   (`Substrate/Store/Source/<Domain>/...`, `Target/Knowledge.redb#<Section>`)
+//!   selects every validator, gate and matrix row whose declared inputs map to
+//!   that shard; an explicit shard selects the same set with a deterministic
+//!   reason. `Plan.Shards` records the selected shards in `Store::Shard::All`
+//!   order; the full plan lists every shard and an unchanged plan lists none.
 //! - `Full_Fallback`: any changed file with no matrix row, generator, ledger or
 //!   scenario mapping selects the complete matrix (every validator, gate,
 //!   unit/vitest anchor, scenario and packaged probe) and lists the file in
@@ -60,12 +68,11 @@
 pub const Schema:&str = "Land.ImpactSelection/1";
 
 /// Land-root-relative source of the embedded scenario definitions.
-pub const Builtin_Source:&str =
-	"Element/Maintain/Configuration/Source/Test/Scenario/Builtin.rs";
+pub const Builtin_Source:&str = "Element/Maintain/Scenario/Source/Builtin.rs";
 
 /// Directory of the embedded scenario TOML definitions.
 pub const Definition_Prefix:&str =
-	"Element/Maintain/Configuration/Source/Test/Scenario/Definition/";
+	"Element/Maintain/Scenario/Source/Definition/";
 
 /// The selection inputs of one plan.
 #[derive(Debug, Clone, Default)]
@@ -81,6 +88,9 @@ pub struct Request {
 
 	/// Generation-ledger ids whose checks are selected.
 	pub Generators:Vec<String>,
+
+	/// `Store::Shard` names whose knowledge-shard checks are selected.
+	pub Shards:Vec<String>,
 }
 
 impl Request {
@@ -90,6 +100,7 @@ impl Request {
 			|| !self.Affected.is_empty()
 			|| !self.Owners.is_empty()
 			|| !self.Generators.is_empty()
+			|| !self.Shards.is_empty()
 	}
 }
 
@@ -183,6 +194,9 @@ pub struct Plan {
 	/// Selected packaged probes (`<scenario>#<token>`), in matrix order.
 	pub Probes:Vec<Selected>,
 
+	/// Selected knowledge shards, in `Store::Shard::All` order.
+	pub Shards:Vec<Selected>,
+
 	/// Plan notes (fallback and unchanged explanations).
 	pub Notes:Vec<String>,
 }
@@ -198,6 +212,62 @@ impl Plan {
 	pub fn Restrict_Validators(&mut self, Only:&[String]) {
 		self.Validators
 			.retain(|Each| Only.iter().any(|Name| Name == &Each.Name));
+	}
+
+/// Selected-vs-total counts for every verification column; the selection
+/// savings surface reused by Gate/Validate JSON reports and summaries.
+	pub fn Savings_JSON(&self) -> serde_json::Value {
+		let Rows = crate::VerificationMatrix::Registry::Rows();
+
+		let Entries = Entries();
+
+		let mut Generator_IDs:Vec<&str> =
+			Entries.iter().map(|Each| Each.ID).collect();
+
+		Generator_IDs.sort();
+
+		Generator_IDs.dedup();
+
+		serde_json::json!({
+			"gates": {
+				"selected": self.Gates.len(),
+				"total": crate::Gate::Checks::All().len()
+					+ crate::Registry::Derivation_Gates().len(),
+			},
+			"generators": {
+				"selected": self.Generators.len(),
+				"total": Generator_IDs.len(),
+			},
+			"mode": self.Mode.Label(),
+			"probes": {
+				"selected": self.Probes.len(),
+				"total": Probe_Order(Rows).len(),
+			},
+			"rows": {
+				"selected": self.Rows.len(),
+				"total": Rows.len(),
+			},
+			"scenarios": {
+				"selected": self.Scenarios.len(),
+				"total": crate::Test::Scenario::Builtin::Identifiers().len(),
+			},
+			"shards": {
+				"selected": self.Shards.len(),
+				"total": crate::Validate::Shard::Names().len(),
+			},
+			"unit_tests": {
+				"selected": self.Unit_Tests.len(),
+				"total": Anchor_Order(Rows, true).len(),
+			},
+			"validators": {
+				"selected": self.Validators.len(),
+				"total": crate::Registry::Validators().len(),
+			},
+			"vitest_tests": {
+				"selected": self.Vitest_Tests.len(),
+				"total": Anchor_Order(Rows, false).len(),
+			},
+		})
 	}
 
 	/// The serialized plan (`Land.ImpactSelection/1`).
@@ -239,6 +309,7 @@ impl Plan {
 			"rows": Selected_JSON(&self.Rows),
 			"scenarios": Selected_JSON(&self.Scenarios),
 			"schema": Schema,
+			"shards": Selected_JSON(&self.Shards),
 			"unit_tests": Selected_JSON(&self.Unit_Tests),
 			"unmapped": self.Unmapped,
 			"validators": Selected_JSON(&self.Validators),
@@ -250,7 +321,7 @@ impl Plan {
 	/// summary line.
 	pub fn Print(&self, Quiet:bool) {
 		println!(
-			"SELECT  mode={} changed={} unmapped={} rows={} generators={} validators={}/{} gates={} unit-tests={} vitest-tests={} scenarios={} probes={}",
+			"SELECT  mode={} changed={} unmapped={} rows={} generators={} validators={}/{} gates={} unit-tests={} vitest-tests={} scenarios={} probes={} shards={}",
 			self.Mode.Label(),
 			self.Changed.len(),
 			self.Unmapped.len(),
@@ -262,7 +333,8 @@ impl Plan {
 			self.Unit_Tests.len(),
 			self.Vitest_Tests.len(),
 			self.Scenarios.len(),
-			self.Probes.len()
+			self.Probes.len(),
+			self.Shards.len()
 		);
 
 		if Quiet {
@@ -294,6 +366,10 @@ impl Plan {
 				Owner.Name,
 				Owner.Files.join(", ")
 			);
+		}
+
+		for Each in &self.Shards {
+			Print_Selected("shard", Each);
 		}
 
 		for Each in &self.Rows {
@@ -389,7 +465,7 @@ struct Entry {
 fn Entries() -> Vec<Entry> {
 	let mut Out:Vec<Entry> = Vec::new();
 
-	for Each in ::Generator::Registry::Generators() {
+	for Each in ::GeneratorRegistry::Generators() {
 		Out.push(Entry {
 			Kind:Entry_Kind::Generator,
 
@@ -409,7 +485,7 @@ fn Entries() -> Vec<Entry> {
 		});
 	}
 
-	for Each in ::Generator::Registry::Derivations() {
+	for Each in ::GeneratorRegistry::Derivations() {
 		Out.push(Entry {
 			Kind:Entry_Kind::Derivation,
 
@@ -429,7 +505,7 @@ fn Entries() -> Vec<Entry> {
 		});
 	}
 
-	for Each in ::Generator::Registry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Other_Artifacts() {
 		Out.push(Entry {
 			Kind:Entry_Kind::Artifact,
 
@@ -501,6 +577,27 @@ fn Declarations() -> Vec<Declared_Input> {
 		}
 	}
 
+	let Named:Vec<&str> = crate::VerificationMatrix::Registry::Gate_Inputs()
+		.iter()
+		.map(|Each| Each.Name)
+		.collect();
+
+	for Check in crate::Gate::Checks::All() {
+		if Named.iter().any(|Name| *Name == Check.Name) {
+			continue;
+		}
+
+		for Input in Check.Inputs {
+			Out.push(Declared_Input {
+				Is_Validator:false,
+
+				Name:Check.Name,
+
+				Input,
+			});
+		}
+	}
+
 	Out
 }
 
@@ -527,7 +624,7 @@ fn Add_Declaration(
 }
 
 fn Owner_Root(Name:&str) -> Option<&'static str> {
-	::Generator::Registry::Owners()
+	::GeneratorRegistry::Owners()
 		.iter()
 		.find(|Each| Each.Name == Name)
 		.map(|Each| Each.Root)
@@ -554,7 +651,7 @@ fn Declaration_Matches_File(Input:&Input_Declaration, File:&str) -> bool {
 fn Declaration_Matches_Owner(
 	Input:&Input_Declaration,
 
-	Owner:&::Generator::Registry::Owner,
+	Owner:&::GeneratorRegistry::Owner,
 ) -> bool {
 	match Input.Kind {
 		Input_Kind::File => Path_Matches(Input.Value, Owner.Root),
@@ -605,29 +702,31 @@ fn Declaration_Matches_Entry(Input:&Input_Declaration, Entry:&Entry) -> bool {
 
 #[derive(Default)]
 struct Accum {
-	Rows:BTreeMap<String, BTreeSet<String>>,
+	Rows:BBTreeMap<String, BBTreeSet<String>>,
 
-	Generators:BTreeMap<String, BTreeSet<String>>,
+	Generators:BBTreeMap<String, BBTreeSet<String>>,
 
-	Validators:BTreeMap<String, BTreeSet<String>>,
+	Validators:BBTreeMap<String, BBTreeSet<String>>,
 
-	Gates:BTreeMap<String, BTreeSet<String>>,
+	Gates:BBTreeMap<String, BBTreeSet<String>>,
 
-	Unit_Tests:BTreeMap<String, BTreeSet<String>>,
+	Unit_Tests:BBTreeMap<String, BBTreeSet<String>>,
 
-	Vitest_Tests:BTreeMap<String, BTreeSet<String>>,
+	Vitest_Tests:BBTreeMap<String, BBTreeSet<String>>,
 
-	Scenarios:BTreeMap<String, BTreeSet<String>>,
+	Scenarios:BBTreeMap<String, BBTreeSet<String>>,
 
-	Probes:BTreeMap<String, BTreeSet<String>>,
+	Probes:BBTreeMap<String, BBTreeSet<String>>,
 
-	Owners:BTreeMap<String, BTreeSet<String>>,
+	Owners:BBTreeMap<String, BBTreeSet<String>>,
 
-	Notes:BTreeSet<String>,
+	Shards:BBTreeMap<String, BBTreeSet<String>>,
+
+	Notes:BBTreeSet<String>,
 }
 
 fn Add(
-	Map:&mut BTreeMap<String, BTreeSet<String>>,
+	Map:&mut BBTreeMap<String, BBTreeSet<String>>,
 
 	Name:&str,
 
@@ -636,8 +735,98 @@ fn Add(
 	Map.entry(Name.to_string()).or_default().insert(Reason)
 }
 
+fn Select_Shard(Acc:&mut Accum, Name:&str, Reason:String) -> bool {
+	Add(&mut Acc.Shards, Name, Reason)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn Expand_Shard(
+	Acc:&mut Accum,
+
+	Shard:&str,
+
+	Reason:&str,
+
+	Validator_Shards:&BBTreeMap<String, Vec<String>>,
+
+	Gate_Shards:&BBTreeMap<String, Vec<String>>,
+
+	Row_Shards:&BBTreeMap<String, Vec<String>>,
+
+	Rows:&[Row],
+) -> bool {
+	let mut Added = false;
+
+	for (Name, Shards) in Validator_Shards {
+		if Shards.iter().any(|Each| Each == Shard)
+			&& Add(
+				&mut Acc.Validators,
+				Name,
+				format!(
+					"{Reason}: validator {Name} reads knowledge shard {Shard}"
+				),
+			) {
+			Added = true;
+		}
+	}
+
+	for (Name, Shards) in Gate_Shards {
+		if Shards.iter().any(|Each| Each == Shard)
+			&& Add(
+				&mut Acc.Gates,
+				Name,
+				format!("{Reason}: gate {Name} reads knowledge shard {Shard}"),
+			) {
+			Added = true;
+		}
+	}
+
+	for Row in Rows {
+		if Row_Shards
+			.get(Row.ID)
+			.is_some_and(|Shards| Shards.iter().any(|Each| Each == Shard))
+		{
+			let Was = Acc.Rows.contains_key(Row.ID);
+
+			Select_Row(
+				Acc,
+				Row,
+				format!(
+					"{Reason}: matrix row {} reads knowledge shard {Shard}",
+					Row.ID
+				),
+			);
+
+			if !Was {
+				Added = true;
+			}
+		}
+	}
+
+	Added
+}
+
 /// Build the deterministic impact plan for `Request` against `Root`.
 pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
+	let Changed = match Request.Changed {
+		true => Changed_Files(Root)?,
+
+		false => Vec::new(),
+	};
+
+	Build_With_Changed(Root, Request, Changed)
+}
+
+/// Build the deterministic impact plan for `Request` against `Root` from an
+/// explicit changed-file list; `Build` calls this after its read-only git
+/// discovery, and tests inject changed files through this seam without git.
+pub fn Build_With_Changed(
+	Root:&Path,
+
+	Request:&Request,
+
+	Changed:Vec<String>,
+) -> Result<Plan, String> {
 	let Explicit = Request.Explicit();
 
 	if !Explicit {
@@ -649,7 +838,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 	}
 
 	let Owner_Names:Vec<&str> =
-		::Generator::Registry::Owners().iter().map(|Each| Each.Name).collect();
+		::GeneratorRegistry::Owners().iter().map(|Each| Each.Name).collect();
 
 	for Name in &Request.Owners {
 		if !Owner_Names.iter().any(|Each| *Each == Name.as_str()) {
@@ -673,11 +862,28 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 		}
 	}
 
-	let mut Changed_Set:BTreeSet<String> = BTreeSet::new();
+	let mut Requested_Shards:Vec<String> = Vec::new();
 
-	if Request.Changed {
-		for File in Changed_Files(Root)? {
-			Changed_Set.insert(File);
+	for Name in &Request.Shards {
+		let Canonical = crate::Validate::Shard::Normalize(Name)?;
+
+		if !Requested_Shards.contains(&Canonical) {
+			Requested_Shards.push(Canonical);
+		}
+	}
+
+	let Shard_Order = crate::Validate::Shard::Names();
+
+	Requested_Shards
+		.sort_by_key(|Each| Shard_Order.iter().position(|Name| Name == Each));
+
+	let mut Changed_Set:BBTreeSet<String> = BBTreeSet::new();
+
+	for File in Changed {
+		let Relative = Relative_Input(Root, &File);
+
+		if !Relative.is_empty() {
+			Changed_Set.insert(Relative);
 		}
 	}
 
@@ -695,20 +901,80 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 
 	let Declared = Declarations();
 
+	let Validator_Shards:BBTreeMap<String, Vec<String>> =
+		crate::Registry::Validators()
+			.iter()
+			.map(|Each| {
+				(
+					Each.Name.to_string(),
+					crate::Validate::Shard::Of_Inputs(Each.Inputs),
+				)
+			})
+			.collect();
+
+	let Gate_Shards:BBTreeMap<String, Vec<String>> = Gate_Order(Rows, &Entries)
+		.into_iter()
+		.map(|Name| {
+			let Shards = crate::Validate::Shard::Of_Gate(&Name);
+
+			(Name, Shards)
+		})
+		.collect();
+
+	let Row_Shards:BBTreeMap<String, Vec<String>> = Rows
+		.iter()
+		.map(|Row| (Row.ID.to_string(), crate::Validate::Shard::Of_Row(Row)))
+		.collect();
+
+	let Entry_Shards:BBTreeMap<String, Vec<String>> = Entries
+		.iter()
+		.map(|Entry| {
+			(
+				Entry.ID.to_string(),
+				crate::Validate::Shard::Of_Entry(
+					Entry.Inputs,
+					Entry.Outputs,
+					Entry.Source,
+				),
+			)
+		})
+		.collect();
+
 	let mut Acc = Accum::default();
 
 	let mut Unmapped:Vec<String> = Vec::new();
 
+	let Ledger_Outputs = crate::Validate::Incremental::All_Ledger_Outputs();
+
 	for File in &Changed_Set {
 		let mut Hit = false;
 
-		for Owner in ::Generator::Registry::Owners() {
+		for Owner in ::GeneratorRegistry::Owners() {
 			if Path_Matches(File, Owner.Root) {
 				Acc.Owners
 					.entry(Owner.Name.to_string())
 					.or_default()
 					.insert(File.clone());
 			}
+		}
+
+		for Shard in crate::Validate::Shard::Of_Path(File) {
+			Hit = true;
+
+			let Reason =
+				format!("changed file {File} affects knowledge shard {Shard}");
+
+			Select_Shard(&mut Acc, &Shard, Reason.clone());
+
+			Expand_Shard(
+				&mut Acc,
+				&Shard,
+				&Reason,
+				&Validator_Shards,
+				&Gate_Shards,
+				&Row_Shards,
+				Rows,
+			);
 		}
 
 		for Row in Rows {
@@ -787,7 +1053,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 		if File == Builtin_Source {
 			Hit = true;
 
-			for ID in crate::Test::Scenario::Builtin::Identifiers() {
+			for ID in ::Scenario::Builtin::Identifiers() {
 				Select_Scenario(
 					&mut Acc,
 					ID,
@@ -799,7 +1065,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 
 			for Row in Rows {
 				if Row.Packaged_Probes.iter().any(|Probe| {
-					crate::Test::Scenario::Builtin::Identifiers()
+					::Scenario::Builtin::Identifiers()
 						.iter()
 						.any(|ID| *ID == Probe.Scenario)
 				}) {
@@ -884,6 +1150,22 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 			}
 		}
 
+		if Ledger_Outputs.iter().any(|Output| Output_Matches(Output, File)) {
+			Hit = true;
+
+			for Check_Name in
+				["GenerationProvenanceCheck", "TypeScriptValidity"]
+			{
+				Add(
+					&mut Acc.Gates,
+					Check_Name,
+					format!(
+						"changed file {File} matches a generation-ledger output"
+					),
+				);
+			}
+		}
+
 		if !Hit {
 			Unmapped.push(File.clone());
 		}
@@ -920,7 +1202,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 	}
 
 	for Name in &Request.Owners {
-		let Some(Owner) = ::Generator::Registry::Owners()
+		let Some(Owner) = ::GeneratorRegistry::Owners()
 			.iter()
 			.find(|Each| Each.Name == Name.as_str())
 		else {
@@ -964,7 +1246,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 		}
 
 		if Owner.Root == "Element/Maintain" {
-			for ID in crate::Test::Scenario::Builtin::Identifiers() {
+			for ID in ::Scenario::Builtin::Identifiers() {
 				Select_Scenario(
 					&mut Acc,
 					ID,
@@ -1003,14 +1285,57 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 						Entry.ID
 					),
 				);
+
+				if !Entry.Outputs.is_empty() {
+					Add(
+						&mut Acc.Gates,
+						"GenerationProvenanceCheck",
+						format!(
+							"{} {} owns generated outputs",
+							Entry.Kind.Label(),
+							Entry.ID
+						),
+					);
+
+					if Entry.Outputs.iter().any(|Output| {
+						Output.ends_with(".ts") || Output.contains("Generated")
+					}) {
+						Add(
+							&mut Acc.Gates,
+							"TypeScriptValidity",
+							format!(
+								"{} {} owns generated TypeScript outputs",
+								Entry.Kind.Label(),
+								Entry.ID
+							),
+						);
+					}
+				}
 			}
 		}
+	}
+
+	for Shard in &Requested_Shards {
+		let Reason = format!("knowledge shard {Shard} selected explicitly");
+
+		Select_Shard(&mut Acc, Shard, Reason.clone());
+
+		Expand_Shard(
+			&mut Acc,
+			Shard,
+			&Reason,
+			&Validator_Shards,
+			&Gate_Shards,
+			&Row_Shards,
+			Rows,
+		);
 	}
 
 	if Changed.is_empty()
 		&& Request.Affected.is_empty()
 		&& Request.Owners.is_empty()
 		&& Request.Generators.is_empty()
+		&& Request.Shards.is_empty()
 	{
 		return Ok(Unchanged_Plan(Changed));
 	}
@@ -1048,7 +1373,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 				{
 					Acc.Rows.insert(
 						Row.ID.to_string(),
-						BTreeSet::from([format!(
+						BBTreeSet::from([format!(
 							"validator {Validator} is mapped by matrix row {}",
 							Row.ID
 						)]),
@@ -1070,7 +1395,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 				{
 					Acc.Rows.insert(
 						Row.ID.to_string(),
-						BTreeSet::from([format!(
+						BBTreeSet::from([format!(
 							"gate {Gate_Name} is mapped by matrix row {}",
 							Row.ID
 						)]),
@@ -1130,7 +1455,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 					if !Acc.Rows.contains_key(Row.ID) {
 						Acc.Rows.insert(
 							Row.ID.to_string(),
-							BTreeSet::from([format!(
+							BBTreeSet::from([format!(
 								"{} {} owns matrix row {} source {}",
 								Entry.Kind.Label(),
 								Entry.ID,
@@ -1158,7 +1483,7 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 				{
 					Acc.Generators.insert(
 						Other.ID.to_string(),
-						BTreeSet::from([format!(
+						BBTreeSet::from([format!(
 							"{} {} consumes output of {}",
 							Other.Kind.Label(),
 							Other.ID,
@@ -1185,6 +1510,30 @@ pub fn Build(Root:&Path, Request:&Request) -> Result<Plan, String> {
 							Declaration.Input.Kind.Label(),
 							Declaration.Input.Value
 						),
+					) {
+						Changed_Any = true;
+					}
+				}
+			}
+
+			if let Some(Shards) = Entry_Shards.get(Entry.ID) {
+				for Shard in Shards {
+					let Reason = format!(
+						"{} {} touches knowledge shard {Shard}",
+						Entry.Kind.Label(),
+						Entry.ID
+					);
+
+					Select_Shard(&mut Acc, Shard, Reason.clone());
+
+					if Expand_Shard(
+						&mut Acc,
+						Shard,
+						&Reason,
+						&Validator_Shards,
+						&Gate_Shards,
+						&Row_Shards,
+						Rows,
 					) {
 						Changed_Any = true;
 					}
@@ -1221,6 +1570,8 @@ fn Unchanged_Plan(Changed:Vec<String>) -> Plan {
 		Scenarios:Vec::new(),
 
 		Probes:Vec::new(),
+
+		Shards:Vec::new(),
 
 		Notes:vec![String::from(
 			"no changed files were found; no validator is impacted",
@@ -1269,9 +1620,27 @@ fn Full_Plan(
 		}
 	}
 
-	for ID in crate::Test::Scenario::Builtin::Identifiers() {
+	for Check in crate::Gate::Checks::All() {
+		for Reason in Reasons {
+			Add(&mut Acc.Gates, Check.Name, Reason.clone());
+		}
+	}
+
+	for Gate in crate::Registry::Derivation_Gates() {
+		for Reason in Reasons {
+			Add(&mut Acc.Gates, Gate.Name, Reason.clone());
+		}
+	}
+
+	for ID in ::Scenario::Builtin::Identifiers() {
 		for Reason in Reasons {
 			Add(&mut Acc.Scenarios, ID, Reason.clone());
+		}
+	}
+
+	for Shard in crate::Validate::Shard::Names() {
+		for Reason in Reasons {
+			Add(&mut Acc.Shards, &Shard, Reason.clone());
 		}
 	}
 
@@ -1316,15 +1685,27 @@ fn Finalize(
 
 		Probes:Vec::new(),
 
+		Shards:Vec::new(),
+
 		Notes:Acc.Notes.into_iter().collect(),
 	};
 
-	for Owner in ::Generator::Registry::Owners() {
+	for Owner in ::GeneratorRegistry::Owners() {
 		if let Some(Files) = Acc.Owners.get(Owner.Name) {
 			Out.Owners.push(Owner_Hit {
 				Name:Owner.Name.to_string(),
 
 				Files:Files.iter().cloned().collect(),
+			});
+		}
+	}
+
+	for Shard in crate::Validate::Shard::Names() {
+		if let Some(Reasons) = Acc.Shards.get(&Shard) {
+			Out.Shards.push(Selected {
+				Name:Shard,
+
+				Reasons:Reasons.iter().cloned().collect(),
 			});
 		}
 	}
@@ -1339,7 +1720,7 @@ fn Finalize(
 		}
 	}
 
-	let mut Emitted_Generators:BTreeSet<String> = BTreeSet::new();
+	let mut Emitted_Generators:BBTreeSet<String> = BBTreeSet::new();
 
 	for Entry in &Entries {
 		if !Emitted_Generators.insert(Entry.ID.to_string()) {
@@ -1395,7 +1776,7 @@ fn Finalize(
 		}
 	}
 
-	for ID in crate::Test::Scenario::Builtin::Identifiers() {
+	for ID in ::Scenario::Builtin::Identifiers() {
 		if let Some(Reasons) = Acc.Scenarios.get(ID) {
 			Out.Scenarios.push(Selected {
 				Name:ID.to_string(),
@@ -1497,6 +1878,10 @@ fn Gate_Order(Rows:&[Row], Entries:&[Entry]) -> Vec<String> {
 
 	for Gate in crate::VerificationMatrix::Registry::Gate_Inputs() {
 		Push(Gate.Name);
+	}
+
+	for Check in crate::Gate::Checks::All() {
+		Push(Check.Name);
 	}
 
 	Out
@@ -1664,7 +2049,7 @@ fn Row_Source_Path(Row:&Row) -> &str {
 	Row.Source.split('#').next().unwrap_or("")
 }
 
-fn Row_Source_Matches(Row:&Row, File:&str) -> bool {
+pub(crate) fn Row_Source_Matches(Row:&Row, File:&str) -> bool {
 	let Source = Row_Source_Path(Row);
 
 	if Source.is_empty() {
@@ -1702,7 +2087,7 @@ fn Entry_File_Match(Entry:&Entry, File:&str) -> Option<String> {
 	None
 }
 
-fn Source_Matches(Source:&str, File:&str) -> bool {
+pub(crate) fn Source_Matches(Source:&str, File:&str) -> bool {
 	if Source.is_empty() {
 		return false;
 	}
@@ -1718,7 +2103,7 @@ fn Source_Matches(Source:&str, File:&str) -> bool {
 	}
 }
 
-fn Input_Matches(Input:&str, File:&str) -> bool {
+pub(crate) fn Input_Matches(Input:&str, File:&str) -> bool {
 	let Text = Input.trim();
 
 	if Text.is_empty()
@@ -1740,7 +2125,7 @@ fn Input_Matches(Input:&str, File:&str) -> bool {
 	Path_Matches(File, Text)
 }
 
-fn Output_Matches(Output:&str, File:&str) -> bool {
+pub(crate) fn Output_Matches(Output:&str, File:&str) -> bool {
 	let Path = Output.split('#').next().unwrap_or("").trim();
 
 	if Path.is_empty()
@@ -1754,7 +2139,7 @@ fn Output_Matches(Output:&str, File:&str) -> bool {
 	Path_Matches(File, Path)
 }
 
-fn Selector_Matches(Output:&str, Input:&str) -> bool {
+pub(crate) fn Selector_Matches(Output:&str, Input:&str) -> bool {
 	let Output = Output.trim();
 
 	let Input = Input.trim();
@@ -1884,7 +2269,7 @@ pub fn Relative_Input(Root:&Path, Text:&str) -> String {
 
 /// Whether `File` equals `Target`, is under it, or is a directory containing
 /// it.
-fn Path_Matches(File:&str, Target:&str) -> bool {
+pub(crate) fn Path_Matches(File:&str, Target:&str) -> bool {
 	let File = File.trim_end_matches('/');
 
 	let Target = Target.trim_end_matches('/');
@@ -1905,11 +2290,11 @@ fn Definition_Scenario(Root:&Path, File:&str) -> Option<String> {
 
 	let Text = std::fs::read_to_string(Root.join(File)).ok()?;
 
-	let Definition = crate::Test::Scenario::Schema::Parse(&Text).ok()?;
+	let Definition = ::Scenario::Schema::Parse(&Text).ok()?;
 
 	let ID = Definition.ID;
 
-	if crate::Test::Scenario::Builtin::Identifiers()
+	if ::Scenario::Builtin::Identifiers()
 		.iter()
 		.any(|Each| *Each == ID.as_str())
 	{
@@ -2013,13 +2398,13 @@ pub fn Changed_Files(Root:&Path) -> Result<Vec<String>, String> {
 
 	Collect_Repositories(Root, "", &mut Repositories);
 
-	let Repo_Paths:BTreeSet<String> = Repositories
+	let Repo_Paths:BBTreeSet<String> = Repositories
 		.iter()
 		.map(|(_, Prefix)| Prefix.trim_end_matches('/').to_string())
 		.filter(|Each| !Each.is_empty())
 		.collect();
 
-	let mut Files:BTreeSet<String> = BTreeSet::new();
+	let mut Files:BBTreeSet<String> = BBTreeSet::new();
 
 	for (Directory, Prefix) in &Repositories {
 		let Directory_Text = Directory.to_string_lossy().into_owned();
@@ -2067,12 +2452,10 @@ pub fn Changed_Files(Root:&Path) -> Result<Vec<String>, String> {
 	Ok(Files.into_iter().collect())
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
-use ::Generator::Registry::{Input_Declaration, Input_Kind};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use ::GeneratorRegistry::{Input_Declaration, Input_Kind};
 
 use crate::VerificationMatrix::Model::{
 	Control_Kind,

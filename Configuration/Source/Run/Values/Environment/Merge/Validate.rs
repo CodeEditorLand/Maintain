@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Environment:&HashMap<String, String>) -> Vec<String>`: return a
+//! - `Fn(Environment:&BBTreeMap<String, String>) -> Vec<String>`: return a
 //!   message for a missing `NODE_VERSION`, a missing `NODE_ENV`, no workbench
 //!   from `Workbench::Names::Const` set to `"true"`, and a present
 //!   `LIVE_RELOAD_PORT` that is not a non-zero `u16`.
@@ -14,7 +14,7 @@
 //! - Does not validate values beyond presence, workbench flags and the port.
 
 /// Validate a resolved environment, returning every problem it found.
-pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
+pub fn Fn(Environment:&BBTreeMap<String, String>) -> Vec<String> {
 	let mut Errors = Vec::new();
 
 	match Environment.contains_key("NODE_VERSION") {
@@ -81,4 +81,4 @@ pub fn Fn(Environment:&HashMap<String, String>) -> Vec<String> {
 	Errors
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;

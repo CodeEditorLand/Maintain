@@ -21,8 +21,9 @@
 //! - Holds the view rows only; `Derive` owns reading and joining, `Validate`
 //!   owns the invariant and gap decisions.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 
 /// One Mountain Cargo feature gate in the matrix view.
@@ -44,13 +45,13 @@ pub struct FeatureGateRow {
 /// The VS Code knowledge counts the matrix publishes.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct KnowledgeRow {
-	pub Counts:BTreeMap<String, usize>,
+	pub Counts:BBTreeMap<String, usize>,
 
-	pub ServicesBySide:BTreeMap<String, usize>,
+	pub ServicesBySide:BBTreeMap<String, usize>,
 
-	pub ChannelsBySide:BTreeMap<String, usize>,
+	pub ChannelsBySide:BBTreeMap<String, usize>,
 
-	pub CommandsBySide:BTreeMap<String, usize>,
+	pub CommandsBySide:BBTreeMap<String, usize>,
 }
 
 /// One structural invariant that must hold.
@@ -223,7 +224,7 @@ pub fn Stamp(
 
 	Certificate.Findings = Findings;
 
-	let mut Metadata = BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("OutputSchema"),

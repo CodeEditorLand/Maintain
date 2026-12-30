@@ -6,8 +6,10 @@
 //! - `Struct` carries the upstream versions, the pinned Cargo crates, the
 //!   pinned upstream product extensions, the root gitlinks and the package
 //!   manager pins.
-//! - `Static()` returns the one authored manifest; every projection and drift
-//!   check reads it.
+//! - `Static()` returns the authored non-Cargo pins; `Load(Root)` adds the
+//!   Cargo crate pins projected from the root `Cargo.toml`
+//!   `[workspace.dependencies]` and `[patch.crates-io]` tables. Every
+//!   projection and drift check reads the loaded manifest.
 //! - `Validate` refuses a malformed manifest: wrong schema, an empty required
 //!   value, a non-40-hex revision, a non-64-hex extension SHA-256, a leading
 //!   `=` on a crate version, a duplicate crate/extension/gitlink pin, or a
@@ -27,7 +29,7 @@
 pub const Schema:&str = "Land.DependencyManifest/1";
 
 /// The one typed upstream and dependency pin manifest.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Struct {
 	/// The schema tag.
 	pub Schema:&'static str,
@@ -35,8 +37,8 @@ pub struct Struct {
 	/// The pinned upstream runtime and toolchain versions.
 	pub Upstream:Upstream::Struct,
 
-	/// The pinned Cargo crate versions.
-	pub Crates:&'static [Crate_Pin::Struct],
+	/// The pinned Cargo crate versions projected from the root `Cargo.toml`.
+	pub Crates:Vec<Crate_Pin::Struct>,
 
 	/// The pinned upstream product extensions.
 	pub Extensions:&'static [Extension::Struct],
@@ -48,7 +50,7 @@ pub struct Struct {
 	pub Package_Manager:Package_Manager::Struct,
 }
 
-/// The one authored manifest.
+/// The authored non-Cargo manifest; `Load` adds the projected crate pins.
 pub fn Static() -> Struct {
 	Struct {
 		Schema,
@@ -69,7 +71,7 @@ pub fn Static() -> Struct {
 			RustToolchain:"nightly",
 		},
 
-		Crates:crate::Dependency::Crates::ROWS,
+		Crates:Vec::new(),
 
 		Extensions:crate::Dependency::Extension::ROWS,
 
@@ -89,6 +91,20 @@ pub fn Static() -> Struct {
 			Package_Extensions:Package_Manager::PACKAGE_EXTENSIONS,
 		},
 	}
+}
+
+/// Load the authored manifest with the Cargo crate pins projected from
+/// `Root/Cargo.toml`.
+///
+/// # Errors
+///
+/// Returns the root manifest read/parse error.
+pub fn Load(Root:&Path) -> Result<Struct, String> {
+	Ok(Struct {
+		Crates:crate::Dependency::Project::Cargo_Pins(Root)?,
+
+		..Static()
+	})
 }
 
 /// Whether `Value` is exactly `Length` lowercase hexadecimal characters.
@@ -133,9 +149,9 @@ pub fn Validate(Manifest:&Struct) -> Result<(), String> {
 		}
 	}
 
-	let mut Crates:BTreeSet<(&'static str, &'static str)> = BTreeSet::new();
+	let mut Crates:BBTreeSet<(&'static str, String)> = BBTreeSet::new();
 
-	for Pin in Manifest.Crates {
+	for Pin in &Manifest.Crates {
 		if Pin.Name.is_empty() || Pin.Version.is_empty() {
 			return Err(String::from("a crate pin needs a name and a version"));
 		}
@@ -147,7 +163,7 @@ pub fn Validate(Manifest:&Struct) -> Result<(), String> {
 			));
 		}
 
-		if !Crates.insert((Pin.Section.As_Str(), Pin.Name)) {
+		if !Crates.insert((Pin.Section.As_Str(), Pin.Name.clone())) {
 			return Err(format!(
 				"duplicate crate pin {} `{}`",
 				Pin.Section.As_Str(),
@@ -190,7 +206,7 @@ pub fn Validate(Manifest:&Struct) -> Result<(), String> {
 		));
 	}
 
-	let mut Extension_Names:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Extension_Names:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Pin in Manifest.Extensions {
 		if Pin.Name.is_empty() || Pin.Version.is_empty() {
@@ -211,7 +227,7 @@ pub fn Validate(Manifest:&Struct) -> Result<(), String> {
 		}
 	}
 
-	let mut Gitlink_Paths:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Gitlink_Paths:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Pin in Manifest.Gitlinks {
 		if Pin.Path.is_empty() || Pin.URL.is_empty() || Pin.Branch.is_empty() {
@@ -307,7 +323,7 @@ pub fn Render(Manifest:&Struct) -> String {
 		Manifest.Upstream.RustToolchain
 	));
 
-	for Pin in Manifest.Crates {
+	for Pin in &Manifest.Crates {
 		Lines.push(format!(
 			"Crate.{}.{}={}",
 			Pin.Section.As_Str(),
@@ -369,34 +385,43 @@ pub fn Render(Manifest:&Struct) -> String {
 
 #[cfg(test)]
 mod Tests {
+
+use bbtree::unsync::BBTreeSet;
+
 	use super::*;
 
+	fn Repository_Root() -> std::path::PathBuf {
+		std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+	}
+
 	#[test]
-	fn the_static_manifest_is_valid() {
-		assert!(Validate(&Static()).is_ok());
+	fn the_loaded_manifest_is_valid() {
+		let Manifest = Load(&Repository_Root()).expect("load manifest");
+
+		assert!(Validate(&Manifest).is_ok());
 	}
 
 	#[test]
 	fn a_duplicate_crate_pin_is_refused() {
-		const DUPLICATE:&[Crate_Pin::Struct] = &[
+		let Duplicate:Vec<Crate_Pin::Struct> = vec![
 			Crate_Pin::Struct {
-				Name:"tauri",
+				Name:String::from("tauri"),
 
-				Version:"2.13.1",
+				Version:String::from("2.13.1"),
 
 				Section:Crate_Pin::Section::Workspace,
 			},
 
 			Crate_Pin::Struct {
-				Name:"tauri",
+				Name:String::from("tauri"),
 
-				Version:"2.13.1",
+				Version:String::from("2.13.1"),
 
 				Section:Crate_Pin::Section::Workspace,
 			},
 		];
 
-		let Mutated = Struct { Crates:DUPLICATE, ..Static() };
+		let Mutated = Struct { Crates:Duplicate, ..Static() };
 
 		assert!(Validate(&Mutated).is_err());
 	}
@@ -417,6 +442,6 @@ mod Tests {
 	}
 }
 
-use std::collections::BTreeSet;
+use std::path::Path;
 
 use crate::Dependency::{Crate_Pin, Extension, Gitlink, Package_Manager, Upstream};

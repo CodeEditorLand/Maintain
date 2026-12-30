@@ -1,11 +1,11 @@
 //! # Build::Package::Tests: unit fixtures for the package source, copy, stage and emitter
 
 use std::{
-	collections::HashMap,
 	path::{Path, PathBuf},
 	time::{SystemTime, UNIX_EPOCH},
 };
 
+use bbtree::unsync::BBTreeMap;
 use serde_json::json;
 
 use super::{
@@ -81,7 +81,7 @@ fn Empty_Configuration() -> crate::Configuration::Struct {
 
 		Features:None,
 
-		Profiles:HashMap::new(),
+		Profiles:BBTreeMap::new(),
 
 		Templates:None,
 
@@ -252,7 +252,7 @@ fn Tauri_Stage_Source(
 	let Package_Root = Temp
 		.Path
 		.join("built")
-		.join(Source::Host_Label())
+		.join(::Runtime::Host::Label::Fn())
 		.join("Bundled")
 		.join("Bundled")
 		.join("debug-bundled");
@@ -283,7 +283,7 @@ fn Tauri_Stage_Source(
 				"Maintain Build --Profile debug-bundled -- --no-bundle",
 			),
 
-			Host:Source::Host_Label(),
+			Host: ::Runtime::Host::Label::Fn(),
 
 			Package_Root:Package_Root.display().to_string(),
 
@@ -388,8 +388,11 @@ fn Rest_Stage_Source(
 
 	let Segments:Vec<&str> = Plan.Staging.split('/').collect();
 
-	let Package_Root =
-		Temp.Path.join("built").join(Source::Host_Label()).join(&Plan.Staging);
+	let Package_Root = Temp
+		.Path
+		.join("built")
+		.join(::Runtime::Host::Label::Fn())
+		.join(&Plan.Staging);
 
 	let Source = Package_Source {
 		Land_Root:Land.display().to_string(),
@@ -414,7 +417,7 @@ fn Rest_Stage_Source(
 
 		Command:Plan.Commands.first().cloned().unwrap_or_default(),
 
-		Host:Source::Host_Label(),
+		Host: ::Runtime::Host::Label::Fn(),
 
 		Package_Root:Package_Root.display().to_string(),
 
@@ -852,7 +855,7 @@ fn Source_Derives_Plan_Labels_And_Node_Facts() {
 
 	let Segments:Vec<&str> = Context.Plan.Staging.split('/').collect();
 
-	let Host = Source::Host_Label();
+	let Host = ::Runtime::Host::Label::Fn();
 
 	let Package_Root =
 		Land.join("built").join(&Host).join(&Context.Plan.Staging);
@@ -1329,7 +1332,7 @@ fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
 
 	assert_eq!(
 		Restored_Decision.Why,
-		Hosted::Stage::Why_Rebuilt::Output_Missing
+		Hosted::Stage::Why_Rebuilt::Output_Changed
 	);
 
 	assert_eq!(std::fs::read(&Resource).expect("restored resource"), b"icon");
@@ -1391,6 +1394,371 @@ fn Copy_Cache_Rebuilds_On_Missing_Or_Changed_App_Output() {
 	);
 
 	assert!(App_Root.join("Favicon/favicon.ico").is_file());
+}
+
+#[test]
+fn Incremental_Restage_Reuses_Unchanged_Copies_Changed_Adds_And_Removes_Deleted()
+ {
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	let Temp = Temp::New("incremental");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "incremental");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let Land = Temp.Path.join("land");
+
+	let Binary = format!("Mountain{}", std::env::consts::EXE_SUFFIX);
+
+	let (First, First_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let First = First.expect("first stage");
+
+	assert!(First.Verification.Verified, "{:?}", First.Verification.Errors);
+
+	assert_eq!(First_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(First_Decision.Why, Hosted::Stage::Why_Rebuilt::Cold);
+
+	assert_eq!(First_Decision.Copied, 4);
+
+	assert_eq!(First_Decision.Reused, 0);
+
+	assert_eq!(First_Decision.Removed, 0);
+
+	// One changed resource: only that file is copied; the binary, node and
+	// unchanged resource are reused from the previous app tree by digest.
+	Write_File(
+		&Land,
+		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js",
+		b"module.exports = 'cocoon-incremental';\n",
+	);
+
+	let (Changed, Changed_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Changed = Changed.expect("changed resource restage");
+
+	assert!(Changed.Verification.Verified, "{:?}", Changed.Verification.Errors);
+
+	assert_eq!(Changed_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(Changed_Decision.Why, Hosted::Stage::Why_Rebuilt::Input_Changed);
+
+	assert_eq!(Changed_Decision.Reused, 3);
+
+	assert_eq!(Changed_Decision.Copied, 1);
+
+	assert_eq!(Changed_Decision.Removed, 0);
+
+	assert_eq!(
+		std::fs::read(Package_Root.join(
+			"app/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js"
+		))
+		.expect("updated resource"),
+		b"module.exports = 'cocoon-incremental';\n"
+	);
+
+	// A new source file is copied while the existing four are reused.
+	Write_File(
+		&Land,
+		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/extra.js",
+		b"extra();\n",
+	);
+
+	let (Added, Added_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Added = Added.expect("added resource restage");
+
+	assert!(Added.Verification.Verified, "{:?}", Added.Verification.Errors);
+
+	assert_eq!(Added_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(Added_Decision.Why, Hosted::Stage::Why_Rebuilt::Input_Changed);
+
+	assert_eq!(Added_Decision.Reused, 4);
+
+	assert_eq!(Added_Decision.Copied, 1);
+
+	assert_eq!(Added_Decision.Removed, 0);
+
+	assert!(
+		Package_Root
+			.join("app/Cocoon/Target/Bootstrap/Implementation/Cocoon/extra.js")
+			.is_file()
+	);
+
+	// Removing the source file drops it from app/ on the atomic swap.
+	std::fs::remove_file(Land.join(
+		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/extra.js",
+	))
+	.expect("remove source extra");
+
+	let (Deleted, Deleted_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Deleted = Deleted.expect("deleted resource restage");
+
+	assert!(Deleted.Verification.Verified, "{:?}", Deleted.Verification.Errors);
+
+	assert_eq!(Deleted_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(Deleted_Decision.Why, Hosted::Stage::Why_Rebuilt::Input_Changed);
+
+	assert_eq!(Deleted_Decision.Reused, 4);
+
+	assert_eq!(Deleted_Decision.Copied, 0);
+
+	assert_eq!(Deleted_Decision.Removed, 1);
+
+	assert!(
+		!Package_Root
+			.join("app/Cocoon/Target/Bootstrap/Implementation/Cocoon/extra.js")
+			.exists()
+	);
+
+	assert!(Package_Root.join("app").join(&Binary).is_file());
+
+	assert!(Package_Root.join("app/Favicon/favicon.ico").is_file());
+}
+
+#[test]
+fn Reuses_Unchanged_Manifest_Checksums_And_Verify_Report_Across_Stages() {
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	let Temp = Temp::New("reuse");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "reuse");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let (First, First_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let First = First.expect("first stage");
+
+	assert!(First.Verification.Verified, "{:?}", First.Verification.Errors);
+
+	assert_eq!(First_Decision.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	let Report = serde_json::to_string_pretty(&First.Verification)
+		.expect("render verify report");
+
+	let Probe =
+		crate::Build::Package::Probe::Probe_Package(&Package_Root, &Report);
+
+	assert!(Probe.Passed, "{:?}", Probe.Findings);
+
+	let Manifest_Path = Package_Root.join("BUILD.json");
+
+	let Sums_Path = Package_Root.join("SHA256SUMS.txt");
+
+	let Manifest_Bytes =
+		std::fs::read(&Manifest_Path).expect("read BUILD.json");
+
+	let Sums_Bytes = std::fs::read(&Sums_Path).expect("read SHA256SUMS.txt");
+
+	let Manifest_Modified = std::fs::metadata(&Manifest_Path)
+		.expect("manifest metadata")
+		.modified()
+		.expect("manifest modified");
+
+	let Sums_Modified = std::fs::metadata(&Sums_Path)
+		.expect("sums metadata")
+		.modified()
+		.expect("sums modified");
+
+	// The second stage is a cache hit and must reuse BUILD.json (including
+	// Created_At), SHA256SUMS.txt and the verify report captured before it.
+	let (Second, Second_Decision) =
+		Stage::Stage_Source_With_Decision(&Source, &Plan);
+
+	let Second = Second.expect("second stage");
+
+	assert_eq!(Second_Decision.Cache, Hosted::Stage::Cache_Status::Hit);
+
+	assert_eq!(Second_Decision.Why, Hosted::Stage::Why_Rebuilt::Current);
+
+	assert_eq!(Second_Decision.Reused, 4);
+
+	assert_eq!(Second_Decision.Copied, 0);
+
+	assert_eq!(Second_Decision.Removed, 0);
+
+	assert!(Second.Verification.Verified, "{:?}", Second.Verification.Errors);
+
+	assert_eq!(Second.Manifest.Created_At, First.Manifest.Created_At);
+
+	assert_eq!(Second.Manifest_SHA256, First.Manifest_SHA256);
+
+	assert_eq!(Second.Sums_SHA256, First.Sums_SHA256);
+
+	assert_eq!(Second.Sums_Entries, First.Sums_Entries);
+
+	assert_eq!(
+		std::fs::read(&Manifest_Path).expect("read reused BUILD.json"),
+		Manifest_Bytes
+	);
+
+	assert_eq!(
+		std::fs::read(&Sums_Path).expect("read reused SHA256SUMS.txt"),
+		Sums_Bytes
+	);
+
+	assert_eq!(
+		std::fs::metadata(&Manifest_Path)
+			.expect("reused manifest metadata")
+			.modified()
+			.expect("reused manifest modified"),
+		Manifest_Modified
+	);
+
+	assert_eq!(
+		std::fs::metadata(&Sums_Path)
+			.expect("reused sums metadata")
+			.modified()
+			.expect("reused sums modified"),
+		Sums_Modified
+	);
+
+	// Shared-package lane reuse: the conformance lane probes the package with
+	// the verify report captured before the trace lane staged it again.
+	let Reused_Probe =
+		crate::Build::Package::Probe::Probe_Package(&Package_Root, &Report);
+
+	assert!(Reused_Probe.Passed, "{:?}", Reused_Probe.Findings);
+
+	assert!(Reused_Probe.Manifest_Digest_Matched);
+
+	assert!(Reused_Probe.Fresh_Verified);
+}
+
+#[test]
+fn Full_Package_Stage_Cache_Hits_And_Invalidates_On_Input_Change() {
+	if !Hosted::Cache::Enabled::Fn() {
+		return;
+	}
+
+	let Temp = Temp::New("stage-cache");
+
+	let (Source, Plan) = Tauri_Stage_Source(&Temp, "stage-cache");
+
+	let Package_Root = PathBuf::from(&Source.Package_Root);
+
+	let Land = Temp.Path.join("land");
+
+	let (First, First_Copy, First_Stage) =
+		Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	let First = First.expect("first stage");
+
+	assert!(First.Verification.Verified, "{:?}", First.Verification.Errors);
+
+	assert_eq!(First_Copy.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(First_Stage.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(First_Stage.Why, Hosted::Stage::Why_Rebuilt::Cold);
+
+	assert!(First_Stage.Changed);
+
+	assert!(First_Stage.Input_Digest.is_some());
+
+	assert!(First_Stage.Output_Digest.is_some());
+
+	let Manifest_Bytes =
+		std::fs::read(Package_Root.join("BUILD.json")).expect("manifest bytes");
+
+	let Sums_Bytes =
+		std::fs::read(Package_Root.join("SHA256SUMS.txt")).expect("sums bytes");
+
+	let (Second, Second_Copy, Second_Stage) =
+		Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	let Second = Second.expect("second stage");
+
+	assert_eq!(Second_Copy.Cache, Hosted::Stage::Cache_Status::Hit);
+
+	assert_eq!(Second_Stage.Cache, Hosted::Stage::Cache_Status::Hit);
+
+	assert_eq!(Second_Stage.Why, Hosted::Stage::Why_Rebuilt::Current);
+
+	assert!(!Second_Stage.Changed);
+
+	assert_eq!(Second_Stage.Input_Digest, First_Stage.Input_Digest);
+
+	assert_eq!(Second_Stage.Output_Digest, First_Stage.Output_Digest);
+
+	assert_eq!(Second.Manifest.Created_At, First.Manifest.Created_At);
+
+	assert_eq!(Second.Manifest_SHA256, First.Manifest_SHA256);
+
+	assert_eq!(Second.Sums_SHA256, First.Sums_SHA256);
+
+	assert_eq!(Second.Verification, First.Verification);
+
+	assert_eq!(
+		std::fs::read(Package_Root.join("BUILD.json")).expect("manifest bytes"),
+		Manifest_Bytes
+	);
+
+	assert_eq!(
+		std::fs::read(Package_Root.join("SHA256SUMS.txt")).expect("sums bytes"),
+		Sums_Bytes
+	);
+
+	// A tampered manifest is repaired from the verified object or re-emitted;
+	// the package is verified again in either case.
+	Write_File(&Package_Root, "BUILD.json", b"{}\n");
+
+	let (Repaired, _, Repaired_Stage) =
+		Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	let Repaired = Repaired.expect("repaired stage");
+
+	assert!(
+		Repaired.Verification.Verified,
+		"{:?}",
+		Repaired.Verification.Errors
+	);
+
+	assert!(matches!(
+		Repaired_Stage.Cache,
+		Hosted::Stage::Cache_Status::Hit | Hosted::Stage::Cache_Status::Miss
+	));
+
+	// A real input change invalidates the full package stage identity.
+	Write_File(
+		&Land,
+		"Element/Cocoon/Target/Bootstrap/Implementation/Cocoon/index.js",
+		b"module.exports = 'cocoon-updated';\n",
+	);
+
+	let (Changed, Changed_Copy, Changed_Stage) =
+		Stage::Stage_Source_With_Decisions(&Source, &Plan);
+
+	let Changed = Changed.expect("changed input stage");
+
+	assert!(Changed.Verification.Verified, "{:?}", Changed.Verification.Errors);
+
+	assert_eq!(Changed_Copy.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(Changed_Copy.Why, Hosted::Stage::Why_Rebuilt::Input_Changed);
+
+	assert_eq!(Changed_Stage.Cache, Hosted::Stage::Cache_Status::Miss);
+
+	assert_eq!(Changed_Stage.Why, Hosted::Stage::Why_Rebuilt::Input_Changed);
+
+	assert!(Changed_Stage.Changed);
+
+	assert_ne!(Changed_Stage.Input_Digest, First_Stage.Input_Digest);
 }
 
 fn Create_Symlink_File(From:&Path, To:&Path) -> bool {

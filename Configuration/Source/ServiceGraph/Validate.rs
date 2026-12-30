@@ -281,19 +281,19 @@ pub fn Fn(
 		}
 	}
 
-	let UniqueServiceIDs:std::collections::BTreeSet<&String> =
+	let UniqueServiceIDs:BBTreeSet<&String> =
 		Graph.Services.iter().map(|Service| &Service.ID).collect();
 
 	let ExposedRegistered =
 		Bag.Exposed.iter().filter(|Entry| Entry.registered).count();
 
-	let DerivedManagedTypes:std::collections::BTreeSet<&String> = Tauri
+	let DerivedManagedTypes:BBTreeSet<&String> = Tauri
 		.Providers
 		.iter()
 		.filter_map(|Provider| Provider.Type.as_ref())
 		.collect();
 
-	let StateConsumerFiles:std::collections::BTreeSet<&String> =
+	let StateConsumerFiles:BBTreeSet<&String> =
 		Tauri.Consumers.values().flat_map(|Files| Files.iter()).collect();
 
 	let Summary = crate::ServiceGraph::Summary::Struct {
@@ -437,3 +437,5 @@ fn Warn(
 		message:Message,
 	});
 }
+
+use bbtree::unsync::BBTreeSet;

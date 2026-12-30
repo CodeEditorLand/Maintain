@@ -1,0 +1,38 @@
+# Oracle - The upstream declaration-surface leaf crate: module parsing, scans, origin sources and evidence.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Oracle - The upstream declaration-surface leaf crate: module parsing, scans, origin sources and evidence."
+edition.workspace = true
+license.workspace = true
+name = "Oracle"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Oracle"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Runtime = { workspace = true }
+Spatial = { workspace = true }
+Store = { workspace = true }
+Syntactic = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+git2 = { workspace = true }
+serde = { workspace = true }
+walkdir = { workspace = true }

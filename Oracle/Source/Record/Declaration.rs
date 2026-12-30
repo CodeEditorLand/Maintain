@@ -1,0 +1,39 @@
+//! # Oracle::Record::Declaration: one top-level declaration
+//!
+//! ## Contract
+//!
+//! - `Struct`: one top-level declaration.
+//!
+//! ## Limits
+//!
+//! - One leaf of `Oracle::Record`; the parent module owns the shared contract.
+
+/// One top-level declaration.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct Struct {
+	/// What kind of declaration it is.
+	pub Kind:Kind,
+
+	/// The declared name.
+	pub Name:String,
+
+	/// Direct heritage names, in declaration order.
+	pub Heritage:Vec<String>,
+
+	/// The aliased type text, for a type alias. `None` otherwise.
+	pub Target:Option<String>,
+
+	/// The members carried by the declaration.
+	pub Members:Vec<Member>,
+
+	/// The declaration's source span and digest.
+	pub Evidence:Evidence,
+}
+
+use serde::Serialize;
+
+use crate::Record::{
+	Evidence::Struct as Evidence,
+	Kind::Enum as Kind,
+	Member::Struct as Member,
+};

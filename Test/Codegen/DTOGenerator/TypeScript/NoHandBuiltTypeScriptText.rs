@@ -28,7 +28,7 @@ fn Fn() {
 	}
 
 	assert!(
-		!Generator::Registry::Splice_Allow().iter().any(|Each| {
+		!GeneratorRegistry::Splice_Allow().iter().any(|Each| {
 			*Each == "Element/Maintain/Codegen/Source/Generator/DTO/RenderTs.rs"
 		}),
 		"Codegen/Generator/DTO/RenderTs.rs must not remain in SpliceAllow"

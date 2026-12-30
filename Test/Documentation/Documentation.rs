@@ -5,7 +5,16 @@
 //! A scratch rustdoc tree, the `_headers` writer run twice, the policy read
 //! from source and from the compiled-in copy, and the verify pass run against a
 //! tree stamped with the active renderer, with a different renderer, and with
-//! an older policy.
+//! an older policy. Render cases cover per-tree cold/warm/input-change
+//! incremental steps, single-tree re-render isolation, and the cheap aggregate
+//! index tree. Crate cases cover target discovery, per-crate semantic source
+//! digests, partial target-selection renders, verified restore of deleted
+//! crate/shared outputs, shared-metadata fallback, and the per-item page index
+//! keyed by semantic source digest.
+//! Run cases cover the `Run::Verify` incremental/full selection and its
+//! per-tree cache metrics.
+//! Publish cases cover host mapping, typed manifests, headers/hash/link
+//! verification and recorded publish manifest comparison.
 //!
 //! ## What it refuses
 //!
@@ -33,6 +42,15 @@
 
 #[path = "Documentation/Header.rs"]
 pub mod Header;
+
+#[path = "Documentation/Publish.rs"]
+pub mod Publish;
+
+#[path = "Documentation/Render.rs"]
+pub mod Render;
+
+#[path = "Documentation/Run.rs"]
+pub mod Run;
 
 #[path = "Documentation/Support.rs"]
 pub mod Support;

@@ -57,14 +57,7 @@ use LibraryMaintain::Facts;
 
 /// One unique temp directory for a test.
 fn Temp(Name:&str) -> PathBuf {
-	let Root = std::env::temp_dir()
-		.join(format!("land-facts-test-{}-{Name}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	std::fs::create_dir_all(&Root).expect("temp dir");
-
-	Root
+	TestSupport::Scratch::Dir::Fn("land-facts-test", Name)
 }
 
 /// One command fact row.
@@ -177,7 +170,7 @@ fn Commands_Render_Emits_Every_Fact_ID_And_Skips_Empty() {
 	.expect("write commands");
 
 	let Text =
-		LibraryMaintain::Build::Transaction::Mountain::Fact::Commands::Fn::Fn(
+		MountainComposition::Fact::Commands::Fn::Fn(
 			&Store_Path,
 		)
 		.expect("render commands");
@@ -602,7 +595,7 @@ mod Proactor_Tests {
 #[test]
 fn MountainPipelineEmitsEffectClaimsBeforeTrackModel() {
 	let Pipeline = include_str!(
-		"../Configuration/Source/Build/Transaction/Mountain/Pipeline/Run.rs"
+		"../../Mountain/Composition/Configuration/Source/Pipeline/Run.rs"
 	);
 
 	let Ensure = Pipeline

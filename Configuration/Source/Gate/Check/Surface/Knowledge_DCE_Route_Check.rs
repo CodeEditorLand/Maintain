@@ -203,7 +203,7 @@ pub fn Fn() -> Result<(), String> {
 			));
 		}
 
-		let Fallback:std::collections::BTreeSet<&str> =
+		let Fallback:BBTreeSet<&str> =
 			Decision.FallbackPrefixes.iter().map(String::as_str).collect();
 
 		for Prefix in &Values.ChannelPrefixes {
@@ -257,3 +257,5 @@ pub fn Fn() -> Result<(), String> {
 		))
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

@@ -47,8 +47,10 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use LibraryMaintain::Validate::{
 	Check,
+	Incremental,
 	Options,
 	Parse,
 	Report,
@@ -392,7 +394,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 
 	assert_eq!(Entries.len(), 96);
 
-	let Unique:std::collections::BTreeSet<&str> =
+	let Unique:BBTreeSet<&str> =
 		Entries.iter().map(|Each| Each.Name.as_str()).collect();
 
 	assert_eq!(Unique.len(), 96);
@@ -483,7 +485,7 @@ fn generated_descriptors_parse_into_96_entries_with_expected_fields() {
 
 #[test]
 fn icon_variant_derivation_follows_of_environment_precedence() {
-	let mut Keys:Vec<String> = LibraryMaintain::Icon::Variant::Enum::All
+	let mut Keys:Vec<String> = ::Icon::Variant::Enum::All
 		.iter()
 		.map(|Each| Each.Key().to_string())
 		.collect();
@@ -503,21 +505,21 @@ fn icon_variant_derivation_follows_of_environment_precedence() {
 		]
 	);
 
-	for Variant in LibraryMaintain::Icon::Variant::Enum::All {
+	for Variant in ::Icon::Variant::Enum::All {
 		assert_eq!(
-			LibraryMaintain::Icon::Variant::Enum::From_Key(Variant.Key()),
+			::Icon::Variant::Enum::From_Key(Variant.Key()),
 			Some(*Variant)
 		);
 	}
 
-	let Base:std::collections::HashMap<String, String> =
+	let Base:BBTreeMap<String, String> =
 		[("LandPreset", "Sidecar"), ("Pack", ""), ("Variant", "Mountain")]
 			.into_iter()
 			.map(|(Key, Value)| (Key.to_string(), Value.to_string()))
 			.collect();
 
-	let Derive = |Environment:&std::collections::HashMap<String, String>| {
-		LibraryMaintain::Icon::Variant::Enum::Of_Environment(Environment).Key()
+	let Derive = |Environment:&BBTreeMap<String, String>| {
+		::Icon::Variant::Enum::Of_Environment(Environment).Key()
 	};
 
 	assert_eq!(Derive(&Base), "rustonly");
@@ -559,7 +561,6 @@ fn runtime_rust_hits_extract_use_trees_calls_and_nested_paths() {
 	let Hits = Parse::Extract_Runtime_Rust_Hits(
 		r#"use Rest::Transpile::Helper;
 use Syntactic::Parse;
-use std::collections::BTreeSet;
 
 fn Sample() {
 	Script::Bind("x");
@@ -692,7 +693,7 @@ fn shared_define_tables_agree_between_rust_source_and_generated_ts_mirror() {
 
 	assert_eq!(Ts_Entries.len(), 11);
 
-	let Rust_Map:std::collections::BTreeMap<&str, &Parse::Define_Row> =
+	let Rust_Map:BBTreeMap<&str, &Parse::Define_Row> =
 		Rust_Entries.iter().map(|Each| (Each.Define.as_str(), Each)).collect();
 
 	for Entry in &Ts_Entries {
@@ -1130,8 +1131,21 @@ fn repository_manifests_parse_with_the_expected_shapes() {
 	);
 
 	assert!(
+		Parse::Get_Path(&Mountain, &["build-dependencies", "MountainComposition"])
+			.is_some(),
+		"Mountain build script must depend on the MountainComposition leaf"
+	);
+
+	assert!(
 		Parse::Get_Path(&Mountain, &["build-dependencies", "Maintain"])
-			.is_some()
+			.is_none(),
+		"Mountain build script must not depend on Maintain"
+	);
+
+	assert!(
+		Parse::Get_Path(&Mountain, &["build-dependencies", "Rest"])
+			.is_none(),
+		"Mountain build script must not depend on Rest"
 	);
 }
 
@@ -1180,14 +1194,7 @@ fn line_at_maps_offsets_to_one_based_lines() {
 
 #[test]
 fn walk_applies_ignore_directories_extensions_and_ignore_predicate() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-validate-{}-{}",
-		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
-	));
+	let Root = TestSupport::Scratch::Dir::Fn("land-validate", "walk");
 
 	let Cleanup = || {
 		let _ = std::fs::remove_dir_all(&Root);
@@ -1244,14 +1251,7 @@ fn walk_applies_ignore_directories_extensions_and_ignore_predicate() {
 
 #[test]
 fn read_json_and_write_json_round_trip_and_report_parse_errors() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-validate-json-{}-{}",
-		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
-	));
+	let Root = TestSupport::Scratch::Dir::Fn("land-validate", "json");
 
 	let Path = Root.join("Manifest.json");
 
@@ -1353,14 +1353,7 @@ fn run_reports_unknown_validator_names_as_errors() {
 #[test]
 fn fcd_scan_flags_authored_legacy_paths_and_ignores_generated_or_validator_owned_ones()
  {
-	let Fixture = std::env::temp_dir().join(format!(
-		"land-validate-fcd-{}-{}",
-		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
-	));
+	let Fixture = TestSupport::Scratch::Dir::Fn("land-validate", "fcd");
 
 	let Cleanup = || {
 		let _ = std::fs::remove_dir_all(&Fixture);
@@ -1437,26 +1430,11 @@ fn fcd_scan_reports_no_legacy_reference_in_the_authored_tree() {
 // ---------------------------------------------------------------------------
 
 fn Scratch(Prefix:&str) -> std::path::PathBuf {
-	let Path = std::env::temp_dir().join(format!(
-		"land-validate-{Prefix}-{}-{}",
-		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
-	));
-
-	let _ = std::fs::remove_dir_all(&Path);
-
-	Path
+	TestSupport::Scratch::Dir::Fn("land-validate", Prefix)
 }
 
 fn Write_Fixture(Root:&std::path::Path, Relative:&str, Content:&str) {
-	let Path = Root.join(Relative);
-
-	std::fs::create_dir_all(Path.parent().expect("parent")).expect("mkdir");
-
-	std::fs::write(&Path, Content).expect("write fixture");
+	TestSupport::Scratch::Write::Fn(Root, Relative, Content);
 }
 
 #[test]
@@ -1899,6 +1877,8 @@ fn Impact(Affected:&[&str]) -> Select::Plan {
 		Owners:Vec::new(),
 
 		Generators:Vec::new(),
+
+		Shards:Vec::new(),
 	};
 
 	Select::Build(&Root(), &Request).expect("impact plan")
@@ -2046,7 +2026,7 @@ fn impact_selection_maps_ledger_input_to_validators() {
 #[test]
 fn impact_selection_maps_scenario_definition_to_probes_and_negative_control() {
 	let Plan = Impact(&[
-		"Element/Maintain/Configuration/Source/Test/Scenario/Definition/ConformanceStatusBar.toml",
+		"Element/Maintain/Scenario/Source/Definition/ConformanceStatusBar.toml",
 	]);
 
 	assert_eq!(Plan.Mode, Select::Mode::Selected);
@@ -2114,10 +2094,7 @@ fn impact_selection_falls_back_to_full_matrix_for_unmapped_file() {
 
 	assert!(!Plan.Unit_Tests.is_empty());
 
-	assert_eq!(
-		Plan.Scenarios.len(),
-		LibraryMaintain::Test::Scenario::Builtin::Identifiers().len()
-	);
+	assert_eq!(Plan.Scenarios.len(), ::Scenario::Builtin::Identifiers().len());
 
 	assert!(
 		Plan.Validators.iter().all(|Each| {
@@ -2239,6 +2216,8 @@ fn impact_selection_uses_declared_owner_and_digest_inputs() {
 		Owners:vec![String::from("Exchange")],
 
 		Generators:Vec::new(),
+
+		Shards:Vec::new(),
 	};
 
 	let Owner_Plan =
@@ -2266,6 +2245,8 @@ fn impact_selection_uses_declared_owner_and_digest_inputs() {
 		Owners:Vec::new(),
 
 		Generators:vec![String::from("Maintain.Registry")],
+
+		Shards:Vec::new(),
 	};
 
 	let Generator_Plan =
@@ -2380,6 +2361,8 @@ fn impact_selection_owner_and_generator_inputs_are_validated() {
 		Owners:vec![String::from("Maintain")],
 
 		Generators:Vec::new(),
+
+		Shards:Vec::new(),
 	};
 
 	let Owner_Plan =
@@ -2402,6 +2385,8 @@ fn impact_selection_owner_and_generator_inputs_are_validated() {
 		Owners:Vec::new(),
 
 		Generators:vec![String::from("Maintain.Codegen.Endpoint")],
+
+		Shards:Vec::new(),
 	};
 
 	let Generator_Plan =
@@ -2425,6 +2410,8 @@ fn impact_selection_owner_and_generator_inputs_are_validated() {
 		Owners:vec![String::from("Missing")],
 
 		Generators:Vec::new(),
+
+		Shards:Vec::new(),
 	};
 
 	let Owner_Error = Select::Build(&Root(), &Unknown_Owner)
@@ -2440,6 +2427,8 @@ fn impact_selection_owner_and_generator_inputs_are_validated() {
 		Owners:Vec::new(),
 
 		Generators:vec![String::from("Maintain.Missing")],
+
+		Shards:Vec::new(),
 	};
 
 	let Generator_Error = Select::Build(&Root(), &Unknown_Generator)
@@ -2480,10 +2469,7 @@ fn impact_selection_parses_porcelain_lines_and_full_request() {
 		LibraryMaintain::Registry::Validators().len()
 	);
 
-	assert_eq!(
-		Full.Scenarios.len(),
-		LibraryMaintain::Test::Scenario::Builtin::Identifiers().len()
-	);
+	assert_eq!(Full.Scenarios.len(), ::Scenario::Builtin::Identifiers().len());
 
 	assert!(Full.Changed.is_empty());
 
@@ -2535,6 +2521,462 @@ fn validate_cli_accepts_impact_selection_flags() {
 
 		Other => panic!("expected Validate verb, got {Other:?}"),
 	}
+}
+
+#[test]
+fn shard_mapping_reuses_store_shard_taxonomy() {
+	let Names = LibraryMaintain::Validate::Shard::Names();
+
+	let Expected:Vec<String> = Store::Shard::All::Fn()
+		.into_iter()
+		.map(|Each| Each.Name().to_string())
+		.collect();
+
+	assert_eq!(Names, Expected);
+
+	assert!(Names.iter().any(|Each| Each == "Derived"));
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Section(
+			"Target/Knowledge.redb#Contract.Service"
+		),
+		vec!["Contract"]
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Section(
+			"Target/Knowledge.redb#Upstream.VSCodeProtocol"
+		),
+		vec!["Upstream"]
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Section(
+			"Target/Knowledge.redb#DerivedDecisionPolicy"
+		),
+		vec!["Derived"]
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Section("Target/Knowledge.redb"),
+		Names
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Path(
+			"Substrate/Store/Source/Contract/Service/Service.rs"
+		),
+		vec!["Contract"]
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Path(
+			"Substrate/Store/Source/Derived/Kind.rs"
+		),
+		vec!["Derived"]
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Path(
+			"Substrate/Store/Source/Cache/FactScan.rs"
+		),
+		vec!["Upstream"]
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Path(
+			"Substrate/Store/Source/Shard/All.rs"
+		),
+		Names
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Of_Path(
+			"Substrate/Tabular/Source/Record/Descriptor.rs"
+		),
+		Names
+	);
+
+	assert!(
+		LibraryMaintain::Validate::Shard::Of_Path("Element/Common/Source/X.ts")
+			.is_empty()
+	);
+
+	assert_eq!(
+		LibraryMaintain::Validate::Shard::Normalize("Contract")
+			.expect("known shard"),
+		"Contract"
+	);
+
+	let Unknown = LibraryMaintain::Validate::Shard::Normalize("Missing")
+		.expect_err("unknown shard must be refused");
+
+	assert!(Unknown.contains("unknown knowledge shard"), "{Unknown}");
+
+	let Service =
+		LibraryMaintain::Validate::Shard::Of_Validator("service-graph");
+
+	assert!(Service.iter().any(|Each| Each == "Contract"), "{Service:?}");
+
+	let Fact_Keys = LibraryMaintain::Validate::Shard::Of_Validator("fact-keys");
+
+	assert!(Fact_Keys.iter().any(|Each| Each == "Upstream"), "{Fact_Keys:?}");
+
+	assert!(Fact_Keys.iter().any(|Each| Each == "Contract"), "{Fact_Keys:?}");
+
+	let Mountain = LibraryMaintain::Validate::Shard::Of_Gate(
+		"MountainSourceGeneratedCheck",
+	);
+
+	assert!(Mountain.iter().any(|Each| Each == "Upstream"), "{Mountain:?}");
+
+	let Implementation =
+		LibraryMaintain::Validate::Shard::Of_Gate("ImplementationStateCheck");
+
+	assert!(
+		Implementation.iter().any(|Each| Each == "Derived"),
+		"{Implementation:?}"
+	);
+
+	assert!(
+		LibraryMaintain::Validate::Shard::Of_Validator("defines").is_empty()
+	);
+}
+
+#[test]
+fn shard_selection_selects_only_shard_mapped_checks() {
+	let Request = Select::Request {
+		Shards:vec![String::from("Contract")],
+		..Select::Request::default()
+	};
+
+	let Plan = Select::Build(&Root(), &Request).expect("shard plan");
+
+	assert_eq!(Plan.Mode, Select::Mode::Selected);
+
+	assert_eq!(Names(&Plan.Shards), vec!["Contract"]);
+
+	let Validators = Names(&Plan.Validators);
+
+	assert!(
+		Validators.iter().any(|Each| Each == "service-graph"),
+		"{Validators:?}"
+	);
+
+	assert!(
+		Validators.iter().any(|Each| Each == "fact-keys"),
+		"{Validators:?}"
+	);
+
+	assert!(!Validators.iter().any(|Each| Each == "defines"), "{Validators:?}");
+
+	assert!(
+		Validators.len() < LibraryMaintain::Registry::Validators().len(),
+		"shard selection must narrow below the full validator registry"
+	);
+
+	assert!(
+		Plan.Validators.iter().all(|Each| !Each.Reasons.is_empty()),
+		"every selected validator must carry its reasons: {:?}",
+		Plan.Validators
+	);
+
+	assert!(
+		Plan.Validators.iter().any(|Each| {
+			Each.Name == "service-graph"
+				&& Each.Reasons.iter().any(|Reason| {
+					Reason.contains("knowledge shard Contract")
+				})
+		}),
+		"shard mapping must explain service-graph: {:?}",
+		Plan.Validators
+	);
+
+	let Derived = Select::Request {
+		Shards:vec![String::from("Derived")],
+		..Select::Request::default()
+	};
+
+	let Derived_Plan =
+		Select::Build(&Root(), &Derived).expect("derived shard plan");
+
+	assert_eq!(Names(&Derived_Plan.Shards), vec!["Derived"]);
+
+	assert!(
+		Names(&Derived_Plan.Validators)
+			.iter()
+			.any(|Each| Each == "knowledge-dce"),
+		"{:?}",
+		Derived_Plan.Validators
+	);
+
+	assert!(
+		Names(&Derived_Plan.Gates)
+			.iter()
+			.any(|Each| Each == "DecisionPolicyCheck"),
+		"{:?}",
+		Derived_Plan.Gates
+	);
+}
+
+#[test]
+fn shard_selection_expands_changed_store_file_and_is_deterministic() {
+	let Request =
+		Select::Request { Changed:true, ..Select::Request::default() };
+
+	let Plan = Select::Build_With_Changed(
+		&Root(),
+		&Request,
+		vec![String::from(
+			"Substrate/Store/Source/Contract/Service/Service.rs",
+		)],
+	)
+	.expect("changed store file plan");
+
+	assert_eq!(Plan.Mode, Select::Mode::Selected);
+
+	assert!(Plan.Unmapped.is_empty(), "{:?}", Plan.Unmapped);
+
+	assert_eq!(Names(&Plan.Shards), vec!["Contract"]);
+
+	assert!(
+		Names(&Plan.Validators).iter().any(|Each| Each == "service-graph"),
+		"{:?}",
+		Plan.Validators
+	);
+
+	assert!(
+		Plan.Shards.iter().all(|Each| {
+			Each.Reasons.iter().any(|Reason| {
+				Reason.contains("affects knowledge shard Contract")
+			})
+		}),
+		"{:?}",
+		Plan.Shards
+	);
+
+	let Forward = Select::Request {
+		Shards:vec![String::from("Contract"), String::from("Upstream")],
+		..Select::Request::default()
+	};
+
+	let Reverse = Select::Request {
+		Shards:vec![String::from("Upstream"), String::from("Contract")],
+		..Select::Request::default()
+	};
+
+	let First = Select::Build(&Root(), &Forward).expect("forward shard plan");
+
+	let Second = Select::Build(&Root(), &Reverse).expect("reverse shard plan");
+
+	assert_eq!(
+		First.To_JSON(),
+		Second.To_JSON(),
+		"shard selection must be order independent"
+	);
+
+	assert_eq!(Names(&First.Shards), vec!["Contract", "Upstream"]);
+
+	let Selected = Names(&First.Validators);
+
+	let Order:Vec<String> = LibraryMaintain::Registry::Validators()
+		.iter()
+		.map(|Each| Each.Name.to_string())
+		.filter(|Each| Selected.contains(Each))
+		.collect();
+
+	assert_eq!(
+		Selected, Order,
+		"validators stay in registry order regardless of shard request order"
+	);
+}
+
+#[test]
+fn shard_selection_validates_names_and_full_and_unchanged_plans() {
+	let Unknown = Select::Request {
+		Shards:vec![String::from("Missing")],
+		..Select::Request::default()
+	};
+
+	let Error = Select::Build(&Root(), &Unknown)
+		.expect_err("unknown shard must be refused");
+
+	assert!(Error.contains("unknown knowledge shard"), "{Error}");
+
+	let Full =
+		Select::Build(&Root(), &Select::Request::default()).expect("full plan");
+
+	assert_eq!(Names(&Full.Shards), LibraryMaintain::Validate::Shard::Names());
+
+	assert!(Full.Shards.iter().all(|Each| !Each.Reasons.is_empty()));
+
+	let Unchanged = Select::Build_With_Changed(
+		&Root(),
+		&Select::Request { Changed:true, ..Select::Request::default() },
+		Vec::new(),
+	)
+	.expect("unchanged plan");
+
+	assert_eq!(Unchanged.Mode, Select::Mode::Unchanged);
+
+	assert!(Unchanged.Shards.is_empty());
+}
+
+#[test]
+fn shard_group_preserves_canonical_shard_order() {
+	let Names:Vec<String> = LibraryMaintain::Registry::Validators()
+		.iter()
+		.map(|Each| Each.Name.to_string())
+		.collect();
+
+	let Groups = LibraryMaintain::Validate::Shard::Group(&Names, |Name| {
+		LibraryMaintain::Validate::Shard::Of_Validator(Name)
+	});
+
+	let Order = LibraryMaintain::Validate::Shard::Names();
+
+	let mut Last:Option<usize> = None;
+
+	for (Shard, Members) in &Groups {
+		assert!(!Members.is_empty());
+
+		if Shard.is_empty() {
+			assert_eq!(
+				Groups.last().map(|(Key, _)| Key.as_str()),
+				Some(""),
+				"the unsharded group must be last"
+			);
+
+			continue;
+		}
+
+		let At = Order
+			.iter()
+			.position(|Each| Each == Shard)
+			.expect("group shard must be a Store::Shard name");
+
+		if let Some(Previous) = Last {
+			assert!(At > Previous, "groups must follow Store::Shard order");
+		}
+
+		Last = Some(At);
+	}
+
+	let Total:usize = Groups.iter().map(|(_, Members)| Members.len()).sum();
+
+	assert_eq!(Total, Names.len(), "every validator appears exactly once");
+}
+
+#[test]
+fn cli_accepts_shard_flag_on_validate_gate_and_test() {
+	use clap::Parser;
+	use LibraryMaintain::CLI::{Root::Struct as CLIRoot, Verb::Enum as Verb};
+
+	let Parsed = CLIRoot::try_parse_from([
+		"Maintain",
+		"Validate",
+		"--Shard",
+		"Contract,Upstream",
+		"--Plan",
+	])
+	.expect("Validate --Shard parses");
+
+	match Parsed.Verb {
+		Some(Verb::Validate { Shard, .. }) => {
+			assert_eq!(Shard, vec!["Contract", "Upstream"]);
+		},
+
+		Other => panic!("expected Validate verb, got {Other:?}"),
+	}
+
+	let Gate = CLIRoot::try_parse_from([
+		"Maintain", "Gate", "--Shard", "Contract", "--Plan",
+	])
+	.expect("Gate --Shard parses");
+
+	match Gate.Verb {
+		Some(Verb::Gate { Shard, .. }) => {
+			assert_eq!(Shard, vec!["Contract"]);
+		},
+
+		Other => panic!("expected Gate verb, got {Other:?}"),
+	}
+
+	let Test = CLIRoot::try_parse_from([
+		"Maintain", "Test", "--Shard", "Derived", "--Plan",
+	])
+	.expect("Test --Shard parses");
+
+	match Test.Verb {
+		Some(Verb::Test { Shard, .. }) => {
+			assert_eq!(Shard, vec!["Derived"]);
+		},
+
+		Other => panic!("expected Test verb, got {Other:?}"),
+	}
+}
+
+#[test]
+fn test_shard_groups_suites_by_canonical_shard_order() {
+	use LibraryMaintain::Test::{Impact, Shard as Test_Shard};
+
+	let Suite = |Name:&str, Path:&str| {
+		Impact::Suite {
+			Kind:Impact::Kind::Rust,
+
+			Name:Name.to_string(),
+
+			Path:Path.to_string(),
+
+			Package:String::from("Substrate/Store"),
+
+			Package_Name:String::from("LibraryStore"),
+
+			Target:String::new(),
+
+			Filters:Vec::new(),
+
+			Negative_Controls:false,
+
+			Reasons:Vec::new(),
+		}
+	};
+
+	let Plan = Impact::Plan {
+		Mode:Impact::Mode::Selected,
+
+		Changed:Vec::new(),
+
+		Unmapped:Vec::new(),
+
+		Suites:vec![
+			Suite("unsharded", "Element/Maintain/Test/Validate.rs"),
+			Suite("upstream", "Substrate/Store/Source/Upstream/FactScan.rs"),
+			Suite(
+				"contract",
+				"Substrate/Store/Source/Contract/Service/Service.rs",
+			),
+		],
+
+		Impact:Default::default(),
+
+		Notes:Vec::new(),
+	};
+
+	let Groups = Test_Shard::Groups(&Plan);
+
+	let Keys:Vec<String> =
+		Groups.iter().map(|(Shard, _)| Shard.clone()).collect();
+
+	assert_eq!(Keys, vec!["Contract", "Upstream", String::new()]);
+
+	assert_eq!(Groups[0].1.len(), 1);
+
+	assert_eq!(Groups[0].1[0].Name, "contract");
+
+	assert_eq!(Groups[1].1[0].Name, "upstream");
+
+	assert_eq!(Groups[2].1[0].Name, "unsharded");
 }
 
 #[test]
@@ -2952,10 +3394,7 @@ path = "Test/Integration.rs"
 	);
 
 	assert!(
-		Findings
-			.Unused
-			.iter()
-			.any(|Each| Each.contains("LeafIntegrationOnly")),
+		Findings.Unused.iter().any(|Each| Each.contains("LeafIntegrationOnly")),
 		"{:?}",
 		Findings.Unused
 	);
@@ -2980,7 +3419,7 @@ path = "Test/Integration.rs"
 
 #[test]
 fn dependency_graph_classifies_test_scope_by_module_structure_and_integration_directory()
-{
+ {
 	use Check::Dependency_Graph::Scan;
 
 	let Fixture = Scratch("dependency-graph-test-scope");
@@ -4176,7 +4615,7 @@ fn template_profile_validation_folds_the_preset_and_icon_checks() {
 		"{Missing_Preset}"
 	);
 
-	let Cargo_Profiles:std::collections::BTreeSet<String> =
+	let Cargo_Profiles:BBTreeSet<String> =
 		["dev", "release"].into_iter().map(str::to_string).collect();
 
 	Validate_Cargo_Profile(
@@ -6269,7 +6708,10 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 		.get("Element/Example/Source/Library.rs")
 		.expect("corrupted path site");
 
-	assert_eq!(Sites, &vec![String::from("Element/Example/Source/Library.rs:1")]);
+	assert_eq!(
+		Sites,
+		&vec![String::from("Element/Example/Source/Library.rs:1")]
+	);
 
 	let Fixture = Scratch("triple-colon");
 
@@ -6279,11 +6721,7 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 		"struct Row { Field:::Crate::Path }\nconst Regex:&str = r\"(?:::Fn)?\";\nconst Text:&str = \"Field:::Crate\";\n// Field:::Crate in comment\n",
 	);
 
-	Write_Fixture(
-		&Fixture,
-		Baseline_Relative,
-		r#"{"Schema":2,"Words":[]}"#,
-	);
+	Write_Fixture(&Fixture, Baseline_Relative, r#"{"Schema":2,"Words":[]}"#);
 
 	let Options = Options::Struct {
 		Root:Some(Fixture.clone()),
@@ -6317,11 +6755,7 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 		"const Regex:&str = r\"(?:::Fn)?\";\nconst Text:&str = \"Field:::Crate\";\n// Field:::Crate in comment\n",
 	);
 
-	Write_Fixture(
-		&Clean,
-		Baseline_Relative,
-		r#"{"Schema":2,"Words":[]}"#,
-	);
+	Write_Fixture(&Clean, Baseline_Relative, r#"{"Schema":2,"Words":[]}"#);
 
 	let Clean_Outcome = Run(&Options::Struct {
 		Root:Some(Clean.clone()),
@@ -6340,14 +6774,12 @@ fn acronym_naming_rejects_triple_colon_in_rust_code_but_allows_literals() {
 // ---------------------------------------------------------------------------
 
 #[test]
-fn tauri_configuration_workspace_inheritance_requires_default_features_false()
-{
+fn tauri_configuration_workspace_inheritance_requires_default_features_false() {
 	use Check::Tauri_Config::Run;
 
 	let Fixture = Scratch("tauri-configuration");
 
-	let Required_Features =
-		"[\"common-controls-v6\", \"custom-protocol\", \"image-png\", \"tray-icon\", \"wry\"]";
+	let Required_Features = "[\"common-controls-v6\", \"custom-protocol\", \"image-png\", \"tray-icon\", \"wry\"]";
 
 	let Write_Manifest = |Member_Default_Features:&str| {
 		Write_Fixture(
@@ -6390,8 +6822,7 @@ fn tauri_configuration_workspace_inheritance_requires_default_features_false()
 		..Options::Struct::default()
 	};
 
-	let Check_Name =
-		"Mountain's tauri dependency disables default features (keeps dynamic-acl out)";
+	let Check_Name = "Mountain's tauri dependency disables default features (keeps dynamic-acl out)";
 
 	let Row = |Outcome:&Report::Report| {
 		Outcome
@@ -6512,12 +6943,7 @@ fn tauri_configuration_workspace_inheritance_requires_default_features_false()
 
 	let Explicit_True = Run(&Options);
 
-	assert_eq!(
-		Explicit_True.Counts().Error,
-		1,
-		"{:?}",
-		Explicit_True.Results
-	);
+	assert_eq!(Explicit_True.Counts().Error, 1, "{:?}", Explicit_True.Results);
 
 	let Explicit_True_Row = Row(&Explicit_True);
 
@@ -6536,8 +6962,7 @@ fn tauri_configuration_workspace_inheritance_requires_default_features_false()
 }
 
 #[test]
-fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps()
-{
+fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps() {
 	use Check::Session_Scope::Run;
 
 	let Fixture = Scratch("session-scope");
@@ -6550,7 +6975,8 @@ fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps()
 	let Owner =
 		"Element/Cocoon/Source/Protocol/Ownership/ExtHostFrameOwnership.ts";
 
-	// The migrated owner keeps CreateSessionScope and holds no module-level map.
+	// The migrated owner keeps CreateSessionScope and holds no module-level
+	// map.
 	Write_Fixture(&Fixture, Owner, &Read(Owner));
 
 	let Migrated = Run(&Options);
@@ -6645,14 +7071,1068 @@ fn session_scope_requires_registered_scope_usage_and_flags_unregistered_maps()
 	}
 
 	assert!(
-		!Hits
-			.iter()
-			.any(|Each| Each.Detail.contains("exceeds the recorded legacy ratchet")),
+		!Hits.iter().any(|Each| {
+			Each.Detail.contains("exceeds the recorded legacy ratchet")
+		}),
 		"{:?}",
 		Hits.iter().map(|Each| &Each.Detail).collect::<Vec<_>>()
 	);
 
 	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn impact_selection_changed_and_unchanged_modes_are_deterministic() {
+	let Request =
+		Select::Request { Changed:true, ..Select::Request::default() };
+
+	let Unchanged = Select::Build_With_Changed(&Root(), &Request, Vec::new())
+		.expect("unchanged plan");
+
+	assert_eq!(Unchanged.Mode, Select::Mode::Unchanged);
+
+	assert!(Unchanged.Validators.is_empty());
+
+	assert!(Unchanged.Gates.is_empty());
+
+	let Changed = Select::Build_With_Changed(
+		&Root(),
+		&Request,
+		vec![String::from(
+			"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+		)],
+	)
+	.expect("changed plan");
+
+	assert_eq!(Changed.Mode, Select::Mode::Selected);
+
+	assert!(
+		Changed.Validators.iter().any(|Each| Each.Name == "silent-failure"),
+		"{:?}",
+		Changed.Validators
+	);
+
+	assert!(Changed.Validators.iter().all(|Each| !Each.Reasons.is_empty()));
+}
+
+// ---------------------------------------------------------------------------
+// Incremental verification outcome cache (Validate::Incremental)
+// ---------------------------------------------------------------------------
+
+const CACHE_INPUTS:&[::GeneratorRegistry::Input_Declaration] =
+	&[::GeneratorRegistry::Declare_File("Source/Input.txt")];
+
+const CACHE_CONFIG:&[(&str, &str)] =
+	&[("stage", "maintain-gate"), ("gate", "check")];
+
+#[test]
+fn incremental_outcome_cache_hits_unchanged_and_invalidates_on_input_change() {
+	let Fixture = Scratch("incremental-cache-input");
+
+	Write_Fixture(&Fixture, "Source/Input.txt", "one\n");
+
+	let Identity = Incremental::Identity(
+		&Fixture,
+		Incremental::Stage_Gate,
+		"SampleCheck",
+		CACHE_INPUTS,
+		CACHE_CONFIG,
+	)
+	.expect("identity");
+
+	let Probe = Incremental::Probe(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Gate,
+		"SampleCheck",
+	);
+
+	assert!(!Probe.Is_Hit());
+
+	assert_eq!(Probe.Why(), Hosted::Stage::Why_Rebuilt::Cold);
+
+	assert!(Incremental::Record(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Gate,
+		"SampleCheck",
+	));
+
+	let Hit = Incremental::Probe(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Gate,
+		"SampleCheck",
+	);
+
+	assert!(Hit.Is_Hit());
+
+	assert_eq!(Hit.Cache(), Hosted::Stage::Cache_Status::Hit);
+
+	Write_Fixture(&Fixture, "Source/Input.txt", "two\n");
+
+	let Changed = Incremental::Identity(
+		&Fixture,
+		Incremental::Stage_Gate,
+		"SampleCheck",
+		CACHE_INPUTS,
+		CACHE_CONFIG,
+	)
+	.expect("identity");
+
+	assert_ne!(Identity.Input_Digest, Changed.Input_Digest);
+
+	let Miss = Incremental::Probe(
+		&Fixture,
+		&Changed,
+		Incremental::Stage_Gate,
+		"SampleCheck",
+	);
+
+	assert!(!Miss.Is_Hit());
+
+	assert_eq!(Miss.Why(), Hosted::Stage::Why_Rebuilt::Input_Changed);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn incremental_outcome_cache_invalidates_on_owner_generator_and_configuration_change()
+ {
+	let Fixture = Scratch("incremental-cache-identity");
+
+	Write_Fixture(&Fixture, "Source/Input.txt", "one\n");
+
+	let Base = Incremental::Identity_From_Digests(
+		Incremental::Namespace_Gate,
+		Incremental::Stage_Gate,
+		"OwnerSample",
+		"input-digest",
+		"owner-digest",
+		"generator-digest",
+		"configuration-digest",
+	)
+	.expect("identity");
+
+	assert!(Incremental::Record(
+		&Fixture,
+		&Base,
+		Incremental::Stage_Gate,
+		"OwnerSample",
+	));
+
+	let Owner_Changed = Incremental::Identity_From_Digests(
+		Incremental::Namespace_Gate,
+		Incremental::Stage_Gate,
+		"OwnerSample",
+		"input-digest",
+		"owner-changed",
+		"generator-digest",
+		"configuration-digest",
+	)
+	.expect("identity");
+
+	let Owner_Miss = Incremental::Probe(
+		&Fixture,
+		&Owner_Changed,
+		Incremental::Stage_Gate,
+		"OwnerSample",
+	);
+
+	assert!(!Owner_Miss.Is_Hit());
+
+	assert_eq!(Owner_Miss.Why(), Hosted::Stage::Why_Rebuilt::Input_Changed);
+
+	let Generator_Changed = Incremental::Identity_From_Digests(
+		Incremental::Namespace_Gate,
+		Incremental::Stage_Gate,
+		"OwnerSample",
+		"input-digest",
+		"owner-digest",
+		"generator-changed",
+		"configuration-digest",
+	)
+	.expect("identity");
+
+	let Generator_Miss = Incremental::Probe(
+		&Fixture,
+		&Generator_Changed,
+		Incremental::Stage_Gate,
+		"OwnerSample",
+	);
+
+	assert!(!Generator_Miss.Is_Hit());
+
+	assert_eq!(
+		Generator_Miss.Why(),
+		Hosted::Stage::Why_Rebuilt::Generator_Changed
+	);
+
+	let Configuration_Changed = Incremental::Identity_From_Digests(
+		Incremental::Namespace_Gate,
+		Incremental::Stage_Gate,
+		"OwnerSample",
+		"input-digest",
+		"owner-digest",
+		"generator-digest",
+		"configuration-changed",
+	)
+	.expect("identity");
+
+	let Configuration_Miss = Incremental::Probe(
+		&Fixture,
+		&Configuration_Changed,
+		Incremental::Stage_Gate,
+		"OwnerSample",
+	);
+
+	assert!(!Configuration_Miss.Is_Hit());
+
+	assert_eq!(
+		Configuration_Miss.Why(),
+		Hosted::Stage::Why_Rebuilt::Configuration_Changed
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn incremental_owner_digest_resolves_registered_roots_and_refuses_unknown() {
+	let Owner = [::GeneratorRegistry::Declare_Owner("Exchange")];
+
+	let Digest =
+		Incremental::Owner_Digest(&Root(), &Owner).expect("owner digest");
+
+	assert_eq!(Digest.len(), 64);
+
+	let Unknown = [::GeneratorRegistry::Declare_Owner("Missing")];
+
+	assert!(Incremental::Owner_Digest(&Root(), &Unknown).is_err());
+
+	let Symbolic = [::GeneratorRegistry::Declare_File("SOME_SYMBOLIC_VALUE")];
+
+	assert!(
+		Incremental::Identity(
+			&Root(),
+			Incremental::Stage_Gate,
+			"SymbolicCheck",
+			&Symbolic,
+			CACHE_CONFIG,
+		)
+		.is_err()
+	);
+}
+
+#[test]
+fn incremental_report_cache_replays_exact_rows_and_invalidates_on_input_change()
+{
+	let Fixture = Scratch("incremental-cache-report");
+
+	Write_Fixture(&Fixture, "Source/Input.txt", "one\n");
+
+	let Identity = Incremental::Identity(
+		&Fixture,
+		Incremental::Stage_Validate,
+		"sample-validator",
+		CACHE_INPUTS,
+		CACHE_CONFIG,
+	)
+	.expect("identity");
+
+	let Report = Report::Report {
+		Name:String::from("sample-validator"),
+
+		Results:vec![
+			Report::Result {
+				Check:String::from("sample"),
+
+				Detail:String::from("ok"),
+
+				Level:Report::Level::Pass,
+			},
+			Report::Result {
+				Check:String::from("note"),
+
+				Detail:String::from("info"),
+
+				Level:Report::Level::Info,
+			},
+		],
+	};
+
+	let Probe = Incremental::Probe_Report(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Validate,
+		"sample-validator",
+	);
+
+	assert!(!Probe.Is_Hit());
+
+	assert!(Incremental::Record_Report(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Validate,
+		"sample-validator",
+		&Report,
+	));
+
+	let Hit = Incremental::Probe_Report(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Validate,
+		"sample-validator",
+	);
+
+	assert!(Hit.Is_Hit());
+
+	let Replayed =
+		Incremental::Read_Report(&Fixture, &Hit).expect("report replay");
+
+	assert_eq!(Replayed, Report);
+
+	assert_eq!(
+		Incremental::Decode_Report(&Incremental::Encode_Report(&Report)),
+		Some(Report.clone())
+	);
+
+	Write_Fixture(&Fixture, "Source/Input.txt", "two\n");
+
+	let Changed = Incremental::Identity(
+		&Fixture,
+		Incremental::Stage_Validate,
+		"sample-validator",
+		CACHE_INPUTS,
+		CACHE_CONFIG,
+	)
+	.expect("identity");
+
+	let Miss = Incremental::Probe_Report(
+		&Fixture,
+		&Changed,
+		Incremental::Stage_Validate,
+		"sample-validator",
+	);
+
+	assert!(!Miss.Is_Hit());
+
+	assert_eq!(Miss.Why(), Hosted::Stage::Why_Rebuilt::Input_Changed);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn incremental_gate_identity_includes_related_ledger_outputs() {
+	let Outputs = Incremental::Related_Outputs("CodegenCheck");
+
+	assert!(!Outputs.is_empty());
+
+	assert!(
+		Outputs
+			.iter()
+			.all(|Each| !Each.contains('#') && !Each.starts_with("Target/"))
+	);
+
+	let Related_Inputs = Incremental::Related_Inputs("CodegenCheck");
+
+	assert!(!Related_Inputs.is_empty());
+
+	let Inputs = Incremental::Declared_Inputs_With_Outputs("CodegenCheck", &[]);
+
+	assert!(Inputs.iter().any(|Each| {
+		Each.Kind == ::GeneratorRegistry::Input_Kind::File
+			&& Outputs.iter().any(|Output| *Output == Each.Value)
+	}));
+
+	assert!(Inputs.iter().any(|Each| {
+		Each.Kind == ::GeneratorRegistry::Input_Kind::File
+			&& Related_Inputs.iter().any(|Input| *Input == Each.Value)
+	}));
+
+	assert_eq!(Incremental::Namespace_Of("Maintain.Gate"), "maintain-gate");
+
+	assert_eq!(
+		Incremental::Namespace_Of("Maintain.Validate"),
+		"maintain-validate"
+	);
+
+	assert_eq!(Incremental::Namespace_Of("Regenerate"), "maintain-regenerate");
+}
+
+#[test]
+fn incremental_outcome_cache_records_only_passes() {
+	let Fixture = Scratch("incremental-cache-pass-only");
+
+	Write_Fixture(&Fixture, "Source/Input.txt", "one\n");
+
+	let Identity = Incremental::Identity(
+		&Fixture,
+		Incremental::Stage_Gate,
+		"FailingCheck",
+		CACHE_INPUTS,
+		CACHE_CONFIG,
+	)
+	.expect("identity");
+
+	let First = Incremental::Probe(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Gate,
+		"FailingCheck",
+	);
+
+	assert!(!First.Is_Hit());
+
+	let Second = Incremental::Probe(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Gate,
+		"FailingCheck",
+	);
+
+	assert!(!Second.Is_Hit());
+
+	assert_eq!(Second.Why(), Hosted::Stage::Why_Rebuilt::Cold);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn bbtree_adoption_scan_text_ignores_comments_and_literals() {
+	use Check::BBTree_Adoption::Scan_Text;
+
+	let Source = "// HashMap<BTreeMap>\n/* BTreeSet /* HashSet */ */\nconst Text:&str = \"BTreeMap HashMap\";\nconst Raw:&str = r#\"BTreeSet HashSet\"#;\nconst Quote:char = '\"';\nfn Fn<'a>(Value:&'a str) -> &'a str {\n\tlet _ = MyHashMap;\n\tlet _ = bbtree::unsync::BBTreeMap::new();\n\tlet _ = std::collections::HashMap::<String, String>::new();\n\tValue\n}\n";
+
+	let Hits = Scan_Text(Source);
+
+	assert_eq!(Hits.len(), 1, "{Hits:?}");
+
+	assert_eq!(Hits[0].Line, 9);
+
+	assert_eq!(Hits[0].Name, "HashMap");
+}
+
+#[test]
+fn bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings() {
+	use Check::BBTree_Adoption::Run;
+
+	let Fixture = Scratch("bbtree-adoption");
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Bad.rs",
+		"use std::collections::HashMap;\n\nfn Fn() {\n\tlet mut Map:HashMap<String, String> = HashMap::new();\n\tMap.insert(String::from(\"a\"), String::from(\"b\"));\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Import_Only.rs",
+		"use std::collections::{BTreeMap, BTreeSet};\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Substrate/Sample/Source/Good.rs",
+		"use bbtree::unsync::{BBTreeMap, BBTreeSet};\n\nfn Fn() {\n\tlet mut Map:BBTreeMap<String, String> = BBTreeMap::new();\n\tlet mut Set:BBTreeSet<String> = BBTreeSet::new();\n\tMap.remove(\"a\");\n\tSet.insert(String::from(\"b\"));\n}\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Maintain/Configuration/Source/Policy/Registry.rs",
+		"#[derive(Default)]\npub struct Row {\n\t#[schemars(with = \"std::collections::BTreeMap<String, String>\")]\n\tpub EffectiveLatest:bbtree::unsync::BBTreeMap<String, String>,\n}\nconst Tokens:&[&str] = &[\"HashMap::is_empty\", \"std::collections::BTreeMap\"];\n// HashMap and BTreeSet in prose are ignored.\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Template.rs",
+		"const Template:&str = \"pub fn Fn() -> std::collections::BTreeMap<String, String> { Default::default() }\";\n",
+	);
+
+	Write_Fixture(
+		&Fixture,
+		"Element/Sample/Source/Generated/Generated.rs",
+		"pub fn Fn() -> std::collections::BTreeMap<String, String> { std::collections::BTreeMap::new() }\n",
+	);
+
+	let Validate_Options = Options::Struct {
+		Root:Some(Fixture.clone()),
+		..Options::Struct::default()
+	};
+
+	let Outcome = Run(&Validate_Options);
+
+	let Errors:Vec<String> = Outcome
+		.Results
+		.iter()
+		.filter(|Each| Each.Level == Report::Level::Error)
+		.map(|Each| format!("{} :: {}", Each.Check, Each.Detail))
+		.collect();
+
+	assert_eq!(Errors.len(), 6, "{Errors:?}");
+
+	assert!(
+		Errors.iter().any(|Each| Each.contains("Element/Sample/Source/Bad.rs")
+			&& Each.contains("HashMap")
+			&& Each.contains("BBTreeMap")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| Each.contains("Element/Sample/Source/Import_Only.rs")
+			&& Each.contains("BTreeMap")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| Each.contains("Element/Sample/Source/Import_Only.rs")
+			&& Each.contains("BTreeSet")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		Errors.iter().any(|Each| Each.contains("Element/Sample/Source/Template.rs")
+			&& Each.contains("no-generated-template-std-map")
+			&& Each.contains("BTreeMap")
+			&& Each.contains("BBTreeMap")),
+		"{Errors:?}"
+	);
+
+	assert!(
+		!Errors.iter().any(|Each| Each.contains("Policy/Registry.rs")
+			|| Each.contains("Good.rs")
+			|| Each.contains("Generated.rs")),
+		"{Errors:?}"
+	);
+
+	let Clean = Scratch("bbtree-adoption-clean");
+
+	Write_Fixture(
+		&Clean,
+		"Element/Sample/Source/Good.rs",
+		"use bbtree::unsync::BBTreeMap;\n\npub fn Fn() -> BBTreeMap<String, String> { BBTreeMap::new() }\n",
+	);
+
+	let Clean_Options = Options::Struct {
+		Root:Some(Clean.clone()),
+		..Options::Struct::default()
+	};
+
+	let Clean_Outcome = Run(&Clean_Options);
+
+	assert_eq!(Clean_Outcome.Counts().Error, 0, "{:?}", Clean_Outcome.Results);
+
+	assert!(
+		Clean_Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check == "no-std-map-collection"
+		}),
+		"{:?}",
+		Clean_Outcome.Results
+	);
+
+	assert!(
+		Clean_Outcome.Results.iter().any(|Each| {
+			Each.Level == Report::Level::Pass
+				&& Each.Check == "no-generated-template-std-map"
+		}),
+		"{:?}",
+		Clean_Outcome.Results
+	);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+
+	let _ = std::fs::remove_dir_all(&Clean);
+}
+#[test]
+fn bbtree_adoption_template_scan_flags_std_map_injection() {
+	use Check::BBTree_Adoption::Scan_Templates;
+
+	let Source = "const A:&str = \"pub fn Fn() -> std::collections::BTreeMap<String, String> { Default::default() }\";\nconst B:&str = r#\"use std::collections::{BTreeMap, BTreeSet};\n\"#;\nconst C:&str = \"use bbtree::unsync::{BBTreeMap, BBTreeSet};\";\nconst D:&str = \"HashMap\";\n";
+
+	let Hits = Scan_Templates(Source);
+
+	assert!(
+		Hits.iter().any(|Each| Each.Name == "BTreeMap" && Each.Line == 1),
+		"{Hits:?}"
+	);
+
+	assert!(Hits.iter().any(|Each| Each.Name == "BTreeSet"), "{Hits:?}");
+
+	assert!(!Hits.iter().any(|Each| Each.Name == "HashMap"), "{Hits:?}");
+
+	assert!(!Hits.iter().any(|Each| Each.Name == "BBTreeMap"), "{Hits:?}");
+}
+
+#[test]
+fn bbtree_ordering_and_serde_match_std_btree_map_and_set() {
+	let Pairs = [
+		("b".to_string(), 2u32),
+		("a".to_string(), 1),
+		("b".to_string(), 3),
+	];
+
+	let Ours:BBTreeMap<String, u32> = Pairs.iter().cloned().collect();
+
+	assert_eq!(
+		Ours.iter()
+			.map(|(Key, Value)| (Key.as_str(), *Value))
+			.collect::<Vec<_>>(),
+		vec![("a", 1), ("b", 3)]
+	);
+
+	assert_eq!(
+		serde_json::to_string(&Ours).expect("ours json"),
+		"{\"a\":1,\"b\":3}"
+	);
+
+	let Round:BBTreeMap<String, u32> =
+		serde_json::from_str("{\"b\":3,\"a\":1}").expect("round trip map");
+
+	assert!(Round.iter().eq(Ours.iter()));
+
+	let Set_Pairs = ["b".to_string(), "a".to_string(), "b".to_string()];
+
+	let Ours_Set:BBTreeSet<String> = Set_Pairs.iter().cloned().collect();
+
+	assert_eq!(
+		Ours_Set.iter().map(String::as_str).collect::<Vec<_>>(),
+		vec!["a", "b"]
+	);
+
+	assert_eq!(
+		serde_json::to_string(&Ours_Set).expect("ours set json"),
+		"[\"a\",\"b\"]"
+	);
+
+	let Round_Set:BBTreeSet<String> =
+		serde_json::from_str("[\"b\",\"a\",\"b\"]").expect("round trip set");
+
+	assert!(Round_Set.iter().eq(Ours_Set.iter()));
+
+	let mut Ours = Ours;
+
+	assert_eq!(*Ours.entry("c".to_string()).or_insert(4), 4);
+
+	assert_eq!(Ours.remove("a"), Some(1));
+
+	assert_eq!(
+		Ours.range("b".to_string()..)
+			.map(|(Key, Value)| (Key.clone(), *Value))
+			.collect::<Vec<_>>(),
+		vec![("b".to_string(), 3), ("c".to_string(), 4)]
+	);
+
+	assert_eq!(Ours.pop_first(), Some(("b".to_string(), 3)));
+
+	assert_eq!(Ours.pop_last(), Some(("c".to_string(), 4)));
+
+	assert!(Ours.is_empty());
+}
+
+// ---------------------------------------------------------------------------
+// Shared verification Outcomes report/CLI surface + full/release bypass
+// ---------------------------------------------------------------------------
+
+#[test]
+fn cli_accepts_full_release_outcomes_and_jsonl_flags() {
+	use clap::Parser;
+	use LibraryMaintain::CLI::{Root::Struct as CLIRoot, Verb::Enum as Verb};
+
+	let Validate = CLIRoot::try_parse_from([
+		"Maintain", "Validate", "--Full", "--Release", "--Outcomes", "--JSONL",
+	])
+	.expect("Validate full/release/outcomes/jsonl parse");
+
+	match Validate.Verb {
+		Some(Verb::Validate { Full, Release, Outcomes, JSONL, .. }) => {
+			assert!(Full);
+			assert!(Release);
+			assert!(Outcomes);
+			assert!(JSONL);
+		},
+
+		Other => panic!("expected Validate verb, got {Other:?}"),
+	}
+
+	let Gate = CLIRoot::try_parse_from([
+		"Maintain", "Gate", "--Full", "--Release", "--Outcomes", "--JSON", "--JSONL",
+	])
+	.expect("Gate full/release/outcomes/json/jsonl parse");
+
+	match Gate.Verb {
+		Some(Verb::Gate { Full, Release, Outcomes, JSON, JSONL, .. }) => {
+			assert!(Full);
+			assert!(Release);
+			assert!(Outcomes);
+			assert!(JSON);
+			assert!(JSONL);
+		},
+
+		Other => panic!("expected Gate verb, got {Other:?}"),
+	}
+
+	let Regenerate = CLIRoot::try_parse_from([
+		"Maintain", "Regenerate", "--Full", "--Release", "--Outcomes", "--JSON", "--JSONL",
+	])
+	.expect("Regenerate full/release/outcomes/json/jsonl parse");
+
+	match Regenerate.Verb {
+		Some(Verb::Regenerate { Full, Release, Outcomes, JSON, JSONL, .. }) => {
+			assert!(Full);
+			assert!(Release);
+			assert!(Outcomes);
+			assert!(JSON);
+			assert!(JSONL);
+		},
+
+		Other => panic!("expected Regenerate verb, got {Other:?}"),
+	}
+}
+
+#[test]
+fn impact_selection_savings_reports_selected_and_total_counts() {
+	let Request = Select::Request {
+		Affected:vec![String::from(
+			"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+		)],
+		..Select::Request::default()
+	};
+
+	let Plan = Select::Build(&Root(), &Request).expect("plan");
+
+	let Savings = Plan.Savings_JSON();
+
+	assert_eq!(Savings["mode"], "selected");
+
+	assert_eq!(
+		Savings["validators"]["total"].as_u64().unwrap() as usize,
+		LibraryMaintain::Registry::Validators().len()
+	);
+
+	assert!(
+		(Savings["validators"]["selected"].as_u64().unwrap() as usize)
+			< LibraryMaintain::Registry::Validators().len()
+	);
+
+	assert_eq!(
+		Savings["gates"]["total"].as_u64().unwrap() as usize,
+		LibraryMaintain::Gate::Checks::All().len()
+			+ LibraryMaintain::Registry::Derivation_Gates().len()
+	);
+
+	let Full = Select::Build(&Root(), &Select::Request::default())
+		.expect("full plan");
+
+	let Full_Savings = Full.Savings_JSON();
+
+	assert_eq!(Full_Savings["mode"], "full");
+
+	assert_eq!(
+		Full_Savings["validators"]["selected"],
+		Full_Savings["validators"]["total"]
+	);
+
+	assert_eq!(
+		Full_Savings["gates"]["selected"],
+		Full_Savings["gates"]["total"]
+	);
+
+	assert_eq!(Full_Savings["rows"]["selected"], Full_Savings["rows"]["total"]);
+}
+
+#[test]
+fn incremental_outcomes_report_cache_why_and_jsonl_rows() {
+	let Fixture = Scratch("outcomes-report");
+
+	Write_Fixture(&Fixture, "Source/Input.txt", "one\n");
+
+	let Identity = Incremental::Identity(
+		&Fixture,
+		Incremental::Stage_Gate,
+		"ReportedCheck",
+		CACHE_INPUTS,
+		CACHE_CONFIG,
+	)
+	.expect("identity");
+
+	assert!(Incremental::Record(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Gate,
+		"ReportedCheck",
+	));
+
+	let Rows = Incremental::Outcomes(&Fixture);
+
+	assert_eq!(Rows.len(), 1);
+
+	let Row = &Rows[0];
+
+	assert_eq!(Row.Stage, Incremental::Stage_Gate);
+
+	assert_eq!(Row.Name, "ReportedCheck");
+
+	assert_eq!(Row.Namespace, Incremental::Namespace_Gate);
+
+	assert_eq!(Row.Cache, Hosted::Stage::Cache_Status::Hit);
+
+	assert_eq!(Row.Why, Hosted::Stage::Why_Rebuilt::Current);
+
+	assert!(Row.Passed);
+
+	let Json = Row.To_JSON();
+
+	for Key in [
+		"stage",
+		"name",
+		"namespace",
+		"cache",
+		"why",
+		"passed",
+		"generator",
+		"input_digest",
+		"configuration_digest",
+		"output_digest",
+	] {
+		assert!(Json.get(Key).is_some(), "missing JSON key {Key}");
+	}
+
+	assert_eq!(Json["cache"], "hit");
+
+	assert_eq!(Json["why"], "current");
+
+	let Report = Incremental::Outcomes_JSON(&Fixture);
+
+	assert_eq!(Report["count"], 1);
+
+	assert_eq!(Report["outcomes"][0]["name"], "ReportedCheck");
+
+	let Jsonl = Incremental::Outcomes_JSONL(&Fixture);
+
+	assert_eq!(Jsonl.lines().count(), 1);
+
+	let Parsed:serde_json::Value =
+		serde_json::from_str(Jsonl.lines().next().unwrap()).expect("jsonl row");
+
+	assert_eq!(Parsed["stage"], Incremental::Stage_Gate);
+
+	let Savings = Incremental::Cache_Savings(&Fixture);
+
+	assert_eq!(Savings["total"], 1);
+
+	assert_eq!(Savings["hits"], 1);
+
+	assert_eq!(Savings["passed"], 1);
+
+	assert_eq!(Savings["by_stage"][0]["stage"], Incremental::Stage_Gate);
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn incremental_run_savings_counts_cache_outcomes_and_prefix() {
+	let Record = |Stage:&str,
+	              Cache:Hosted::Stage::Cache_Status,
+	              Why:Hosted::Stage::Why_Rebuilt,
+	              Wall:u64,
+	              Success:bool| {
+		Hosted::Stage::Record {
+			Stage:Stage.to_string(),
+
+			Owner:String::from("Test"),
+
+			Timestamp_Millis:0,
+
+			Wall_Millis:Wall,
+
+			CPU_Millis:None,
+
+			Peak_Memory_Bytes:None,
+
+			Input_Digest:None,
+
+			Output_Digest:None,
+
+			Cache,
+
+			Why_Rebuilt:Why,
+
+			Changed:false,
+
+			Success,
+		}
+	};
+
+	let Records = vec![
+		Record(
+			"Maintain.Gate.CheckA",
+			Hosted::Stage::Cache_Status::Hit,
+			Hosted::Stage::Why_Rebuilt::Current,
+			5,
+			true,
+		),
+		Record(
+			"Maintain.Gate.CheckB",
+			Hosted::Stage::Cache_Status::Miss,
+			Hosted::Stage::Why_Rebuilt::Cold,
+			20,
+			true,
+		),
+		Record(
+			"Maintain.Gate.CheckC",
+			Hosted::Stage::Cache_Status::Uncached,
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+			7,
+			false,
+		),
+		Record(
+			"Maintain.Validate.Other",
+			Hosted::Stage::Cache_Status::Hit,
+			Hosted::Stage::Why_Rebuilt::Current,
+			100,
+			true,
+		),
+	];
+
+	let Savings = Incremental::Run_Savings(&Records, "Maintain.Gate");
+
+	assert_eq!(Savings["runs"], 3);
+
+	assert_eq!(Savings["hits"], 1);
+
+	assert_eq!(Savings["misses"], 1);
+
+	assert_eq!(Savings["uncached"], 1);
+
+	assert_eq!(Savings["failed"], 1);
+
+	assert_eq!(Savings["hit_wall_millis"], 5);
+
+	assert_eq!(Savings["rebuild_wall_millis"], 27);
+}
+
+#[test]
+fn incremental_bypass_scope_forces_cache_disabled_misses_and_skips_records() {
+	assert!(!Incremental::Bypass_Active());
+
+	let Fixture = Scratch("bypass-scope");
+
+	Write_Fixture(&Fixture, "Source/Input.txt", "one\n");
+
+	let Identity = Incremental::Identity(
+		&Fixture,
+		Incremental::Stage_Gate,
+		"BypassCheck",
+		CACHE_INPUTS,
+		CACHE_CONFIG,
+	)
+	.expect("identity");
+
+	assert!(Incremental::Record(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Gate,
+		"BypassCheck",
+	));
+
+	assert!(Incremental::Probe(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Gate,
+		"BypassCheck",
+	)
+	.Is_Hit());
+
+	{
+		let _Outer = Incremental::Bypass_Scope::Enter();
+
+		assert!(Incremental::Bypass_Active());
+
+		let Miss = Incremental::Probe(
+			&Fixture,
+			&Identity,
+			Incremental::Stage_Gate,
+			"BypassCheck",
+		);
+
+		assert!(!Miss.Is_Hit());
+
+		assert_eq!(Miss.Cache(), Hosted::Stage::Cache_Status::Uncached);
+
+		assert_eq!(Miss.Why(), Hosted::Stage::Why_Rebuilt::Cache_Disabled);
+
+		assert!(!Incremental::Record(
+			&Fixture,
+			&Identity,
+			Incremental::Stage_Gate,
+			"BypassCheck",
+		));
+
+		{
+			let _Inner = Incremental::Bypass_Scope::Enter();
+
+			assert!(Incremental::Bypass_Active());
+		}
+
+		assert!(Incremental::Bypass_Active());
+	}
+
+	assert!(!Incremental::Bypass_Active());
+
+	assert!(Incremental::Probe(
+		&Fixture,
+		&Identity,
+		Incremental::Stage_Gate,
+		"BypassCheck",
+	)
+	.Is_Hit());
+
+	let _ = std::fs::remove_dir_all(&Fixture);
+}
+
+#[test]
+fn validate_options_default_keeps_cache_enabled_and_full_sets_no_cache() {
+	assert!(!Options::Struct::default().No_Cache);
+
+	let Bag = Options::Struct {
+		No_Cache:true,
+		..Options::Struct::default()
+	};
+
+	assert!(Bag.No_Cache);
+}
+
+#[test]
+fn impact_closure_json_is_ready_for_validate_and_gate_report_extras() {
+	let Request = Select::Request {
+		Affected:vec![String::from(
+			"Element/Maintain/Configuration/Source/Validate/Check/Silent_Failure.rs",
+		)],
+		..Select::Request::default()
+	};
+
+	let Plan = Select::Build(&Root(), &Request).expect("plan");
+
+	let Closure = LibraryMaintain::Validate::Impact::Closure_From_Plan(&Root(), &Plan)
+		.expect("impact closure from plan");
+
+	assert_eq!(Closure["schema"], "Land.ImpactClosure/1");
+
+	assert!(Closure["fact_families"].is_array(), "{Closure}");
+
+	assert!(Closure["reasons"].is_array(), "{Closure}");
+
+	let Full = LibraryMaintain::Validate::Impact::Closure_JSON(
+		&Root(),
+		&Select::Request::default(),
+	)
+	.expect("full impact closure");
+
+	assert_eq!(Full["schema"], "Land.ImpactClosure/1");
+
+	assert!(Full["fact_families"].is_array(), "{Full}");
+
+	assert!(Full["reasons"].is_array(), "{Full}");
 }
 
 use std::fmt::Write as _;

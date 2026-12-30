@@ -6,9 +6,8 @@
 //!   `Registry::Names` a `Model::Struct`, renders its card, composes the index
 //!   through `Index::Fn::Fn`, projects the canonical `.npmrc` through
 //!   `NPMrc::Write::Fn` and the shared `.cargo/config.toml` block through
-//!   `CargoConfig::Project::Write::Fn` onto the Land root and every Element
-//!   repo, writes each when the bytes differ and returns whether anything
-//!   changed.
+//!   `CargoConfig::Project::Write::Fn` onto the Land root, writes each when the
+//!   bytes differ and returns whether anything changed.
 //! - `MUST` build cards only for Elements in `Registry::Names`; an Element with
 //!   no exported template never gets an invented card (mechanism: loop over
 //!   `Registry::Names`).

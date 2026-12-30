@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Environment:&HashMap<String, String>) -> HashMap<String, String>`:
+//! - `Fn(Environment:&BBTreeMap<String, String>) -> BBTreeMap<String, String>`:
 //!   keep entries whose key starts with a `Workbench::Names::Const` entry or
 //!   one of `NODE_`, `HOT_`, `WATCH`, `LIVE_`, `AIR_`, `RUST_`, `Bundle`,
 //!   `Clean`, `Compile`, `Debug`, `Dependency` or `Level`.
@@ -15,7 +15,7 @@
 //! - Does not merge or validate the environment.
 
 /// Keep only the variables a run owns.
-pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
+pub fn Fn(Environment:&BBTreeMap<String, String>) -> BBTreeMap<String, String> {
 	Environment
 		.iter()
 		.filter(|(Key, _)| {
@@ -43,4 +43,4 @@ pub fn Fn(Environment:&HashMap<String, String>) -> HashMap<String, String> {
 		.collect()
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;

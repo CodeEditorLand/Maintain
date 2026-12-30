@@ -16,9 +16,9 @@
 //!   as missing-check findings by the validator and are not claimed as covered
 //!   matrix rows.
 //! - `MUST` name only real owners: `Validate::Registry` validators, `Gate::Fn`
-//!   gates, built-in scenarios in `Test::Scenario::Builtin`, test anchors that
-//!   exist on disk, and evidence artifacts that exist or are output templates
-//!   written by `Maintain Test --Scenario`.
+//!   gates, built-in scenarios in `Scenario::Builtin`, test anchors that exist
+//!   on disk, and evidence artifacts that exist or are output templates written
+//!   by `Maintain Test --Scenario`.
 //!
 //! ## Limits
 //!
@@ -1138,26 +1138,6 @@ pub fn Rows() -> &'static [Row] {
 					"SCM_And_QuickPick_Wire_Fields_Are_Derived",
 				),
 				Test(
-					"Element/Maintain/Test/Codegen/DTOGenerator/Manifest/GeneratedOutputsAreFresh.rs",
-					"Fn",
-				),
-				Test(
-					"Element/Maintain/Test/Codegen/DTOParity/Parity/GateWiresDTOParity.rs",
-					"Fn",
-				),
-				Test(
-					"Element/Maintain/Test/Codegen/DTOParity/Parity/ParityPasses.rs",
-					"Fn",
-				),
-				Test(
-					"Element/Maintain/Test/Codegen/DTOParity/Parity/ClassificationCounts.rs",
-					"Fn",
-				),
-				Test(
-					"Element/Maintain/Test/Codegen/DTOParity/Parity/MappedTargetsResolve.rs",
-					"Fn",
-				),
-				Test(
 					"Element/Maintain/Test/DTOManifest/Manifest/ClassificationManifestCoversEverySerdeSite.rs",
 					"Fn",
 				),
@@ -1224,9 +1204,6 @@ pub fn Rows() -> &'static [Row] {
 				),
 				Unit_Control(
 					"Element/Maintain/Codegen/Source/Contract/Tests.rs#Schema_Rejects_Non_CamelCase_And_Alias_Collision",
-				),
-				Unit_Control(
-					"Element/Maintain/Test/Codegen/DTOGenerator/Manifest/GeneratedOutputsAreFresh.rs#Fn",
 				),
 				Vitest_Control(
 					"Element/Common/tests/CrossLanguage.test.ts#preserves compact runtime boundary errors and omission semantics",
@@ -1759,6 +1736,46 @@ pub fn Rows() -> &'static [Row] {
 			)],
 		},
 		Row {
+			ID:"bugclass.bbtree-adoption",
+
+			Kind:Invariant_Kind::Bug_Class_Rule,
+
+			Statement:"First-party stateful and derived collections use bbtree BBTreeMap/BBTreeSet; std BTreeMap/BTreeSet/HashMap/HashSet are rejected with documented exceptions only, and generated-code templates must emit bbtree maps.",
+
+			Source:"Element/Maintain/Configuration/Source/Validate/Check/BBTree_Adoption.rs",
+
+			Structural_Gates:&[Validator("bbtree-adoption")],
+
+			Unit_Tests:&[
+				Test(
+					VALIDATE_TESTS,
+					"bbtree_adoption_scan_text_ignores_comments_and_literals",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"bbtree_adoption_template_scan_flags_std_map_injection",
+				),
+				Test(
+					VALIDATE_TESTS,
+					"bbtree_ordering_and_serde_match_std_btree_map_and_set",
+				),
+			],
+
+			Vitest_Tests:&[],
+
+			Packaged_Probes:&[],
+
+			Evidence:&[],
+
+			Negative_Controls:&[Unit_Control(
+				"Element/Maintain/Test/Validate.rs#bbtree_adoption_flags_std_maps_and_allows_bbtree_and_strings",
+			)],
+		},
+		Row {
 			ID:"bugclass.boundary-tokens",
 
 			Kind:Invariant_Kind::Bug_Class_Rule,
@@ -1857,7 +1874,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"DOM ids, SCM providers, language providers and bridge listeners are unique; one owner and one effect per request.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs",
 
 			Structural_Gates:&[Validator("duplicate-identity")],
 
@@ -1940,7 +1957,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"The attach-only runtime probe reaches DebugREPL, the mounted workbench, CDP and the extension-host log without launching a process.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Definition/RuntimeProbe.toml",
+			Source:"Element/Maintain/Scenario/Source/Definition/RuntimeProbe.toml",
 
 			Structural_Gates:&[],
 
@@ -1961,7 +1978,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"The production-parity plan inspects the package, extension directory, launch environment and log pointer and reports without launching.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Definition/ProductionParityPlan.toml",
+			Source:"Element/Maintain/Scenario/Source/Definition/ProductionParityPlan.toml",
 
 			Structural_Gates:&[],
 
@@ -1985,7 +2002,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"Exactly one status item has the canonical id, visible text, accessible name and codicon.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#StatusItemOnce",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#StatusItemOnce",
 
 			Structural_Gates:&[],
 
@@ -2006,7 +2023,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"No duplicate non-empty aria label, title, text or id exists across status items.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#StatusbarDuplicatesAbsent",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#StatusbarDuplicatesAbsent",
 
 			Structural_Gates:&[],
 
@@ -2027,7 +2044,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"Workbench DOM ids are present and unique, and required workbench part ids appear exactly once.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#DomIDsUnique",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#DomIDsUnique",
 
 			Structural_Gates:&[],
 
@@ -2048,7 +2065,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"Exactly one SCM provider is observed across service counts, context key, repository rows, handles and DOM rows.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#SCMProviderOnce",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#SCMProviderOnce",
 
 			Structural_Gates:&[],
 
@@ -2069,7 +2086,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"SCM resource rows match the real Git porcelain status multiset.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#SCMRowsMatchGit",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#SCMRowsMatchGit",
 
 			Structural_Gates:&[],
 
@@ -2090,7 +2107,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"SCM Stage and Unstage round-trip against the real Git index.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#GitActionRoundTrip",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#GitActionRoundTrip",
 
 			Structural_Gates:&[],
 
@@ -2111,7 +2128,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"An extension edit is applied exactly once, with the expected marker, text and version delta.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#EditOnce",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#EditOnce",
 
 			Structural_Gates:&[],
 
@@ -2135,7 +2152,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"Formatting applies exactly once: exact formatted text, no leftover unformatted spelling, one status item and unique DOM ids.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#FormatOnce",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#FormatOnce",
 
 			Structural_Gates:&[],
 
@@ -2156,7 +2173,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"Exactly one toast per request is shown and exactly one ledger record exists.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#ToastOncePerRequest",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#ToastOncePerRequest",
 
 			Structural_Gates:&[],
 
@@ -2177,7 +2194,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"Exactly one dialog per request is shown and exactly one ledger record exists.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#DialogOncePerRequest",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#DialogOncePerRequest",
 
 			Structural_Gates:&[],
 
@@ -2198,7 +2215,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"A registered command is executed exactly once per request.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#CommandExecutedOnce",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#CommandExecutedOnce",
 
 			Structural_Gates:&[],
 
@@ -2222,7 +2239,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"Every language provider registry has unique provider handles, unique selector+method tuples and no anonymous providers.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#LanguageProvidersUnique",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#LanguageProvidersUnique",
 
 			Structural_Gates:&[],
 
@@ -2246,7 +2263,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"The extension-host log is present, run-scoped and clean, with zero failed activations, errors and duplicate registrations.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#ExtensionHostClean",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#ExtensionHostClean",
 
 			Structural_Gates:&[],
 
@@ -2267,7 +2284,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"The packaged executable hash, declared build hash, process id and effective extension root match the launch evidence.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Conformance.rs#PackageBinding",
+			Source:"Element/Maintain/Scenario/Source/Conformance.rs#PackageBinding",
 
 			Structural_Gates:&[],
 
@@ -2305,7 +2322,7 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"Exactly one terminal instance exists and the expected output marker appears exactly once in its text and lines.",
 
-			Source:"Element/Maintain/Configuration/Source/Test/Scenario/Definition/ConformanceTerminal.toml",
+			Source:"Element/Maintain/Scenario/Source/Definition/ConformanceTerminal.toml",
 
 			Structural_Gates:&[],
 
@@ -2782,7 +2799,7 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 			],
 		},
 		Gate_Input {
@@ -2902,6 +2919,9 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 			Inputs:&[
 				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
 				Declare_File(
+					"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+				),
+				Declare_File(
 					"Element/Maintain/Configuration/Source/VerificationMatrix",
 				),
 				Declare_File(
@@ -2910,11 +2930,9 @@ pub fn Gate_Inputs() -> &'static [Gate_Input] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Test/Scenario",
-				),
+				Declare_File("Element/Maintain/Scenario/Source"),
 			],
 		},
 	];
@@ -2929,7 +2947,7 @@ pub fn Gaps() -> &'static [Gap] {
 	GAPS
 }
 
-use ::Generator::Registry::{Declare_Digest, Declare_File, Declare_Owner};
+use ::GeneratorRegistry::{Declare_Digest, Declare_File, Declare_Owner};
 
 use super::Model::{
 	Control_Kind,

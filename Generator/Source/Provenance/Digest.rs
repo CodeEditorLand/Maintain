@@ -53,6 +53,8 @@
 
 use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
+
 /// SHA-256 and byte length of one file.
 pub fn File(Path:&Path) -> Result<(String, u64), String> {
 	Hosted::Digest::Tree::File(Path)
@@ -166,7 +168,7 @@ fn Certificate_Digests(
 	Certificate:&Hosted::Derivation::Certificate,
 
 	Root:&Path,
-) -> Option<std::collections::BTreeMap<String, String>> {
+) -> Option<BBTreeMap<String, String>> {
 	match Certificate.Domain == crate::KnowledgeDCE::Contract::Domain_ID
 		&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob")
 	{
@@ -189,7 +191,7 @@ fn Certificate_Uses_Derived(
 fn Resolve_Certificate_Digest(
 	Row:&Hosted::Certificate::DigestRow,
 
-	Digests:&Option<std::collections::BTreeMap<String, String>>,
+	Digests:&Option<BBTreeMap<String, String>>,
 
 	Root:&Path,
 
@@ -793,6 +795,632 @@ pub fn Output_With(
 	}
 }
 
+/// One run's memoized provenance digest session.
+///
+/// A session computes each declared input, output, section, file, directory,
+/// glob and certificate row digest at most once, so the manifest build,
+/// certificate freshness check and manifest comparison of one provenance
+/// operation share one walk of the tree and one read of each derived section.
+/// A session is scoped to one read-only operation over one `Store::Derived`
+/// snapshot: its own maps persist nothing, so a changed byte is always
+/// observed by the next session. File digests delegate to the persistent
+/// metadata-validated `Hosted::Derivation::Incremental::File_Digest_With`
+/// owner rooted at the shared scan-cache family directory when the shared
+/// cache is enabled (the stamp validates every reuse), and the session binds
+/// the shared `Hosted::Scan` persistent cache so directory manifests and
+/// parsed metadata reuse across runs. Mutex-backed maps keep the session
+/// `Sync` for the bounded parallel manifest and check pools.
+pub struct Session<'a> {
+	Root:&'a Path,
+
+	Snapshot:Option<&'a Store::Derived::Read::Snapshot::Type>,
+
+	Persistent:Option<Hosted::Derivation::Incremental::Policy>,
+
+	Inputs: std::sync::Mutex<
+		bbtree::unsync::BBTreeMap<String, super::Model::Digest_Row::Struct>,
+	>,
+
+	Outputs: std::sync::Mutex<
+		bbtree::unsync::BBTreeMap<String, super::Model::Digest_Row::Struct>,
+	>,
+
+	Files: std::sync::Mutex<
+		bbtree::unsync::BBTreeMap<String, Option<(String, u64)>>,
+	>,
+
+	Directories: std::sync::Mutex<
+		bbtree::unsync::BBTreeMap<String, Option<(String, u64)>>,
+	>,
+
+	Globs: std::sync::Mutex<
+		bbtree::unsync::BBTreeMap<String, Option<(String, u64)>>,
+	>,
+
+	Sections: std::sync::Mutex<
+		bbtree::unsync::BBTreeMap<
+			String,
+			Option<Result<(String, u64), String>>,
+		>,
+	>,
+
+	Certificate_Rows: std::sync::Mutex<
+		bbtree::unsync::BBTreeMap<
+			String,
+			Option<Result<(String, u64), String>>,
+		>,
+	>,
+
+	Knowledge_DCE:std::sync::OnceLock<Option<BBTreeMap<String, String>>>,
+}
+
+fn Lock<T>(Value:&std::sync::Mutex<T>) -> std::sync::MutexGuard<'_, T> {
+	Value.lock().unwrap_or_else(|Each| Each.into_inner())
+}
+
+fn Certificate_Row_Path(Row:&Hosted::Certificate::DigestRow) -> &str {
+	if Row.Kind == "Section" {
+		Row.Path
+			.split_once('#')
+			.map(|(Path, _)| Path)
+			.unwrap_or(Row.Path.as_str())
+	} else {
+		Row.Path.as_str()
+	}
+}
+
+impl<'a> Session<'a> {
+	/// Start one session over `Root` and one derived read snapshot.
+	pub fn New(
+		Root:&'a Path,
+
+		Snapshot:Option<&'a Store::Derived::Read::Snapshot::Type>,
+	) -> Self {
+		Hosted::Scan::Cache::Bind(Root);
+
+		let Persistent = match Hosted::Cache::Enabled::Fn() {
+			true => Some(Hosted::Derivation::Incremental::Policy::With_Root(
+				Hosted::Cache::Layout::Resolve(
+					Root,
+					Hosted::Cache::Layout::Kind::Scan,
+				),
+			)),
+
+			false => None,
+		};
+
+		Session {
+			Root,
+
+			Snapshot,
+
+			Persistent,
+
+			Inputs:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+
+			Outputs:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+
+			Files:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+
+			Directories:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+
+			Globs:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+
+			Sections:std::sync::Mutex::new(bbtree::unsync::BBTreeMap::new()),
+
+			Certificate_Rows:std::sync::Mutex::new(
+				bbtree::unsync::BBTreeMap::new(),
+			),
+
+			Knowledge_DCE:std::sync::OnceLock::new(),
+		}
+	}
+
+	/// The root this session reads.
+	pub fn Root(&self) -> &Path { self.Root }
+
+	fn File_Digest(&self, Full:&Path) -> Option<(String, u64)> {
+		let Key = Full.to_string_lossy().into_owned();
+
+		if let Some(Found) = Lock(&self.Files).get(&Key) {
+			return Found.clone();
+		}
+
+		let Value = match &self.Persistent {
+			Some(Policy) => {
+				Hosted::Derivation::Incremental::File_Digest_With(Policy, Full)
+					.ok()
+			},
+
+			None => match File(Full) {
+				Ok((SHA, Bytes)) => Some((SHA, Bytes)),
+
+				Err(_) => None,
+			},
+		};
+
+		Lock(&self.Files).insert(Key, Value.clone());
+
+		Value
+	}
+
+	fn Directory_Digest(&self, Full:&Path) -> Option<(String, u64)> {
+		let Key = Full.to_string_lossy().into_owned();
+
+		if let Some(Found) = Lock(&self.Directories).get(&Key) {
+			return Found.clone();
+		}
+
+		let Value = match Directory(Full) {
+			Ok((SHA, Bytes)) => Some((SHA, Bytes)),
+
+			Err(_) => None,
+		};
+
+		Lock(&self.Directories).insert(Key, Value.clone());
+
+		Value
+	}
+
+	fn Glob_Digest(&self, Pattern:&str) -> Option<(String, u64)> {
+		if let Some(Found) = Lock(&self.Globs).get(Pattern) {
+			return Found.clone();
+		}
+
+		let Value = match Glob(self.Root, Pattern) {
+			Ok((SHA, Bytes)) => Some((SHA, Bytes)),
+
+			Err(_) => None,
+		};
+
+		Lock(&self.Globs).insert(Pattern.to_string(), Value.clone());
+
+		Value
+	}
+
+	fn Section_Digest(
+		&self,
+		Selector:&str,
+	) -> Option<Result<(String, u64), String>> {
+		if let Some(Found) = Lock(&self.Sections).get(Selector) {
+			return Found.clone();
+		}
+
+		let Value = Section_Digest(self.Root, Selector, self.Snapshot);
+
+		Lock(&self.Sections).insert(Selector.to_string(), Value.clone());
+
+		Value
+	}
+
+	/// Classify and digest one declared input, memoized for this session.
+	pub fn Input(&self, Declared:&str) -> super::Model::Digest_Row::Struct {
+		let Path = Clean(Declared).to_string();
+
+		if let Some(Found) = Lock(&self.Inputs).get(&Path) {
+			return Found.clone();
+		}
+
+		let Row = self.Compute_Input(&Path);
+
+		Lock(&self.Inputs).insert(Path, Row.clone());
+
+		Row
+	}
+
+	fn Compute_Input(&self, Path:&str) -> super::Model::Digest_Row::Struct {
+		let Has_Glob = Path.contains('*') || Path.contains('?');
+
+		if Path.is_empty()
+			|| (!Pathish(Path) && !Has_Glob)
+			|| (Path.contains(' ') && !Path.contains('/'))
+		{
+			return Symbolic(Path);
+		}
+
+		if Path.starts_with("Target/Knowledge.redb#") {
+			if let Some(Ok((SHA, Bytes))) = self.Section_Digest(Path) {
+				return super::Model::Digest_Row::Struct {
+					Path:Path.to_string(),
+
+					Kind:String::from("File"),
+
+					SHA256:SHA,
+
+					Bytes,
+
+					Policy:String::new(),
+				};
+			}
+		}
+
+		let Full = self.Root.join(Path);
+
+		if Full.is_file() {
+			if let Some((SHA, Bytes)) = self.File_Digest(&Full) {
+				return super::Model::Digest_Row::Struct {
+					Path:Path.to_string(),
+
+					Kind:String::from("File"),
+
+					SHA256:SHA,
+
+					Bytes,
+
+					Policy:String::new(),
+				};
+			}
+		}
+
+		if Full.is_dir() {
+			if let Some((SHA, Bytes)) = self.Directory_Digest(&Full) {
+				return super::Model::Digest_Row::Struct {
+					Path:Path.to_string(),
+
+					Kind:String::from("Directory"),
+
+					SHA256:SHA,
+
+					Bytes,
+
+					Policy:String::new(),
+				};
+			}
+		}
+
+		if Has_Glob {
+			if let Some((SHA, Bytes)) = self.Glob_Digest(Path) {
+				return super::Model::Digest_Row::Struct {
+					Path:Path.to_string(),
+
+					Kind:String::from("Glob"),
+
+					SHA256:SHA,
+
+					Bytes,
+
+					Policy:String::new(),
+				};
+			}
+		}
+
+		match Pathish(Path) {
+			true => Missing(Path),
+
+			false => Symbolic(Path),
+		}
+	}
+
+	/// Classify and digest one declared output, memoized for this session.
+	pub fn Output(&self, Declared:&str) -> super::Model::Digest_Row::Struct {
+		if let Some(Found) = Lock(&self.Outputs).get(Declared) {
+			return Found.clone();
+		}
+
+		let Row = self.Compute_Output(Declared);
+
+		Lock(&self.Outputs).insert(Declared.to_string(), Row.clone());
+
+		Row
+	}
+
+	fn Compute_Output(
+		&self,
+		Declared:&str,
+	) -> super::Model::Digest_Row::Struct {
+		let (Path, Section) = match Declared.split_once('#') {
+			Some((Path, _)) => (Path, true),
+
+			None => (Declared, false),
+		};
+
+		let Policy = match super::Contract::Is_Build_Only(Path) {
+			true => "BuildOnly",
+
+			false => "CheckedIn",
+		};
+
+		let Full = self.Root.join(Path);
+
+		let (Kind, SHA, Bytes) = if Section && Path == "Target/Knowledge.redb" {
+			match self.Section_Digest(Declared) {
+				Some(Ok((SHA, Bytes))) => ("Section", SHA, Bytes),
+
+				_ => ("Missing", String::new(), 0),
+			}
+		} else if Full.is_file() {
+			match self.File_Digest(&Full) {
+				Some((SHA, Bytes)) => {
+					(
+						match Section {
+							true => "Section",
+
+							false => "File",
+						},
+						SHA,
+						Bytes,
+					)
+				},
+
+				None => ("Missing", String::new(), 0),
+			}
+		} else if Full.is_dir() {
+			match self.Directory_Digest(&Full) {
+				Some((SHA, Bytes)) => ("Directory", SHA, Bytes),
+
+				None => ("Missing", String::new(), 0),
+			}
+		} else {
+			("Missing", String::new(), 0)
+		};
+
+		super::Model::Digest_Row::Struct {
+			Path:Declared.to_string(),
+
+			Kind:Kind.to_string(),
+
+			SHA256:SHA,
+
+			Bytes,
+
+			Policy:Policy.to_string(),
+		}
+	}
+
+	fn Knowledge_DCE_Digests(&self) -> Option<&BBTreeMap<String, String>> {
+		self.Knowledge_DCE
+			.get_or_init(|| {
+				crate::KnowledgeDCE::Digest::Digests_Only(self.Root).ok()
+			})
+			.as_ref()
+	}
+
+	fn Certificate_Uses_Knowledge_DCE(
+		Certificate:&Hosted::Derivation::Certificate,
+	) -> bool {
+		Certificate.Domain == crate::KnowledgeDCE::Contract::Domain_ID
+			&& Certificate.Inputs.iter().any(|Row| Row.Kind == "Glob")
+	}
+
+	/// The owning generator's digest resolver for one certificate row,
+	/// memoized for this session. `None` falls through to
+	/// `Hosted::Certificate`'s canonical verifier so missing, empty-glob and
+	/// unreadable findings keep their exact codes and messages.
+	pub fn Certificate_Row(
+		&self,
+
+		Certificate:&Hosted::Derivation::Certificate,
+
+		Row:&Hosted::Certificate::DigestRow,
+	) -> Option<Result<(String, u64), String>> {
+		let DCE = Self::Certificate_Uses_Knowledge_DCE(Certificate);
+
+		let Key = format!(
+			"{}\u{1f}{}\u{1f}{}",
+			if DCE { "dce" } else { "canonical" },
+			Row.Kind,
+			Row.Path
+		);
+
+		if let Some(Found) = Lock(&self.Certificate_Rows).get(&Key) {
+			return Found.clone();
+		}
+
+		let Value = self.Compute_Certificate_Row(DCE, Row);
+
+		Lock(&self.Certificate_Rows).insert(Key, Value.clone());
+
+		Value
+	}
+
+	fn Compute_Certificate_Row(
+		&self,
+
+		DCE:bool,
+
+		Row:&Hosted::Certificate::DigestRow,
+	) -> Option<Result<(String, u64), String>> {
+		if Row.Kind == "Glob" {
+			if DCE {
+				return self
+					.Knowledge_DCE_Digests()?
+					.get(&Row.Path)
+					.map(|SHA| Ok((SHA.clone(), 0)));
+			}
+
+			return match self.Glob_Digest(&Row.Path) {
+				Some((SHA, Bytes)) if !SHA.is_empty() => Some(Ok((SHA, Bytes))),
+
+				_ => None,
+			};
+		}
+
+		if Row.Kind == "File" || Row.Kind == "Section" {
+			if let Some(Value) = self.Section_Digest(&Row.Path) {
+				return Some(Value);
+			}
+
+			if Row.Kind == "File" {
+				let Full = self.Root.join(&Row.Path);
+
+				if Full.is_file() {
+					return self.File_Digest(&Full).map(Ok);
+				}
+			}
+
+			return None;
+		}
+
+		if Row.Kind == "Directory" {
+			let Full = self.Root.join(&Row.Path);
+
+			if Full.is_dir() {
+				return self.Directory_Digest(&Full).map(Ok);
+			}
+
+			return None;
+		}
+
+		None
+	}
+
+	fn Certificate_Row_State(
+		&self,
+
+		Certificate:&Hosted::Derivation::Certificate,
+
+		Row:&Hosted::Certificate::DigestRow,
+	) -> (&'static str, String, u64) {
+		if let Some(Custom) = self.Certificate_Row(Certificate, Row) {
+			return match Custom {
+				Ok((SHA, Bytes)) => ("Current", SHA, Bytes),
+
+				Err(Why) => {
+					(
+						"Unreadable",
+						Hosted::Stage::Digest_Parts(&[
+							"land.provenance-certificate-error/1",
+							Why.as_str(),
+						]),
+						0,
+					)
+				},
+			};
+		}
+
+		match Row.Kind.as_str() {
+			"File" | "Section" => {
+				let Full = self.Root.join(Certificate_Row_Path(Row));
+
+				match std::fs::metadata(&Full) {
+					Err(Why) if Why.kind() == std::io::ErrorKind::NotFound => {
+						("Missing", String::new(), 0)
+					},
+
+					_ => {
+						match self.File_Digest(&Full) {
+							Some((SHA, Bytes)) => ("Current", SHA, Bytes),
+
+							None => {
+								let Lossy = Full.to_string_lossy();
+
+								(
+									"Unreadable",
+									Hosted::Stage::Digest_Parts(&[
+										"land.provenance-certificate-error/1",
+										Lossy.as_ref(),
+									]),
+									0,
+								)
+							},
+						}
+					},
+				}
+			},
+
+			"Directory" => {
+				let Full = self.Root.join(&Row.Path);
+
+				if !Full.is_dir() {
+					return ("Missing", String::new(), 0);
+				}
+
+				match self.Directory_Digest(&Full) {
+					Some((SHA, Bytes)) => ("Current", SHA, Bytes),
+
+					None => {
+						let Lossy = Full.to_string_lossy();
+
+						(
+							"Unreadable",
+							Hosted::Stage::Digest_Parts(&[
+								"land.provenance-certificate-error/1",
+								Lossy.as_ref(),
+							]),
+							0,
+						)
+					},
+				}
+			},
+
+			"Glob" => {
+				match self.Glob_Digest(&Row.Path) {
+					Some((SHA, _)) if SHA.is_empty() => {
+						("Empty", String::new(), 0)
+					},
+
+					Some((SHA, Bytes)) => ("Current", SHA, Bytes),
+
+					None => {
+						(
+							"Unreadable",
+							Hosted::Stage::Digest_Parts(&[
+								"land.provenance-certificate-error/1",
+								Row.Path.as_str(),
+							]),
+							0,
+						)
+					},
+				}
+			},
+
+			_ => ("Recorded", Row.SHA256.clone(), Row.Bytes),
+		}
+	}
+
+	/// Merkle root over the current state of one certificate input or output
+	/// section: each leaf records the certificate row identity plus the
+	/// session's current digest (or its deterministic missing/unreadable
+	/// state), so an unchanged section keeps its exact root and a changed
+	/// byte, path, kind, policy or read state changes it.
+	pub fn Certificate_Section_Root(
+		&self,
+
+		Certificate:&Hosted::Derivation::Certificate,
+
+		Rows:&[Hosted::Certificate::DigestRow],
+	) -> String {
+		let Current:Vec<super::Model::Digest_Row::Struct> = Rows
+			.iter()
+			.map(|Row| {
+				let (State, SHA, Bytes) =
+					self.Certificate_Row_State(Certificate, Row);
+
+				super::Model::Digest_Row::Struct {
+					Path:Row.Path.clone(),
+
+					Kind:format!("{}\u{1f}{State}", Row.Kind),
+
+					SHA256:SHA,
+
+					Bytes,
+
+					Policy:Row.Policy.clone(),
+				}
+			})
+			.collect();
+
+		super::Merkle::Root(&Current)
+	}
+}
+
+/// `Fresh_Certificate_With` over one shared digest session: rows the session
+/// resolves (files, directories, non-empty globs, derived sections and the
+/// KnowledgeDCE composite globs) are served from its memo; every other row
+/// falls through to `Hosted::Certificate::Fresh_With`'s canonical verifier,
+/// preserving exact problem codes and details.
+pub fn Fresh_Certificate_Session(
+	Certificate:&Hosted::Derivation::Certificate,
+
+	Root:&Path,
+
+	Session:&Session<'_>,
+) -> Vec<Hosted::Certificate::Problem> {
+	Hosted::Certificate::Fresh_With(Certificate, Root, |Row, _| {
+		Session.Certificate_Row(Certificate, Row)
+	})
+}
+
 /// SHA-256 over the declared input rows in declaration order, including
 /// symbolic declarations (which carry no digest but still identify the
 /// generator's input contract).
@@ -1178,8 +1806,11 @@ mod Test {
 
 	fn Row(
 		Key:&str,
+
 		Authority:&str,
+
 		Channels:Vec<&str>,
+
 		Deleted:u64,
 	) -> Store::Derived::Row::Type {
 		Store::Derived::Row::Type {
@@ -1441,5 +2072,152 @@ mod Test {
 			)
 			.is_none()
 		);
+	}
+
+	#[test]
+	fn SessionFreshnessMatchesCanonicalFreshnessForUnchangedChangedAndRemovedRows()
+	 {
+		let Temp = Temp::Create("session-fresh");
+
+		let Root = &Temp.Root;
+
+		std::fs::create_dir_all(Root.join("Inputs/Tree"))
+			.expect("create input tree");
+
+		std::fs::write(Root.join("Inputs/One.txt"), "one\n")
+			.expect("write one");
+
+		std::fs::write(Root.join("Inputs/Tree/Two.txt"), "two\n")
+			.expect("write two");
+
+		std::fs::write(Root.join("Outputs.txt"), "out\n")
+			.expect("write output");
+
+		let Inputs = vec![
+			Hosted::Certificate::DigestRow::From_File(Root, "Inputs/One.txt")
+				.expect("file row"),
+			Hosted::Certificate::DigestRow::From_Directory(Root, "Inputs/Tree")
+				.expect("directory row"),
+			Hosted::Certificate::DigestRow::From_Glob(Root, "Inputs/*.txt")
+				.expect("glob row"),
+		];
+
+		let Outputs = vec![
+			Hosted::Certificate::DigestRow::From_File(Root, "Outputs.txt")
+				.expect("output row")
+				.With_Policy("CheckedIn"),
+		];
+
+		let Certificate = Hosted::Derivation::Certificate {
+			Schema:Hosted::Certificate::Schema.to_string(),
+
+			Machine:Hosted::Derivation::MachineVersion.to_string(),
+
+			Domain:String::from("Maintain.Test"),
+
+			Generator:String::from("Maintain Test"),
+
+			Version:String::from("test/1"),
+
+			Input:Hosted::Derivation::Key(String::new()),
+
+			Key:Hosted::Derivation::Key(String::new()),
+
+			Dependencies:Vec::new(),
+
+			Stages:Vec::new(),
+
+			Inputs:Inputs.clone(),
+
+			Outputs:Outputs.clone(),
+
+			Findings:Vec::new(),
+
+			Invariants:Vec::new(),
+
+			Regen:String::new(),
+
+			Policy:String::new(),
+
+			Metadata:Default::default(),
+		};
+
+		let Check = |Session:&Session<'_>| {
+			let Canonical = Fresh_Certificate(&Certificate, Root);
+
+			let Sessioned =
+				Fresh_Certificate_Session(&Certificate, Root, Session);
+
+			assert_eq!(Sessioned, Canonical);
+
+			Canonical
+		};
+
+		let Live = Session::New(Root, None);
+
+		assert!(Check(&Live).is_empty());
+
+		// A repeated check in one session and a fresh session both agree with
+		// the canonical full verifier.
+		assert!(Check(&Live).is_empty());
+
+		assert!(Check(&Session::New(Root, None)).is_empty());
+
+		// Changed file content inside the directory subtree.
+		std::fs::write(Root.join("Inputs/Tree/Two.txt"), "changed\n")
+			.expect("change two");
+
+		let Changed = Check(&Session::New(Root, None));
+
+		assert!(Changed.iter().any(|Each| Each.Code == "StaleInput"));
+
+		// Removed directory subtree member.
+		std::fs::remove_file(Root.join("Inputs/Tree/Two.txt"))
+			.expect("remove two");
+
+		let Removed = Check(&Session::New(Root, None));
+
+		assert!(Removed.iter().any(|Each| Each.Code == "StaleInput"));
+
+		// Changed output file.
+		std::fs::write(Root.join("Outputs.txt"), "drifted\n")
+			.expect("change output");
+
+		let Drifted = Check(&Session::New(Root, None));
+
+		assert!(Drifted.iter().any(|Each| Each.Code == "DriftedOutput"));
+	}
+
+	#[test]
+	fn SessionRowsMatchCanonicalInputAndOutputRows() {
+		let Temp = Temp::Create("session-rows");
+
+		let Root = &Temp.Root;
+
+		std::fs::create_dir_all(Root.join("Tree")).expect("create tree");
+
+		std::fs::write(Root.join("Tree/One.txt"), "one\n").expect("write one");
+
+		std::fs::write(Root.join("File.txt"), "file\n").expect("write file");
+
+		std::fs::write(Root.join("Output.txt"), "out\n").expect("write output");
+
+		let Session = Session::New(Root, None);
+
+		for Declared in ["File.txt", "Tree", "Missing.txt", "SymbolicName"] {
+			assert_eq!(
+				Session.Input(Declared),
+				Input_With(Root, Declared, None)
+			);
+		}
+
+		for Declared in ["Output.txt", "Tree", "Missing.txt"] {
+			assert_eq!(
+				Session.Output(Declared),
+				Output_With(Root, Declared, None)
+			);
+		}
+
+		assert_eq!(Session.Input("File.txt"), Session.Input("File.txt"));
 	}
 }

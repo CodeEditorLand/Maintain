@@ -9,17 +9,16 @@
 //!
 //! ## Limits
 //!
-//! - Sets are ordered (`BTreeSet`) so reports are deterministic.
+//! - Sets are ordered (`BBTreeSet`) so reports are deterministic.
 
 /// The `__CEL_SERVICES__` bag graph and its findings.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
-	pub Declared:std::collections::BTreeSet<String>,
+	pub Declared:BBTreeSet<String>,
 
-	pub AccessorKeys:std::collections::BTreeSet<String>,
+	pub AccessorKeys:BBTreeSet<String>,
 
-	pub Readers:
-		std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+	pub Readers:BBTreeMap<String, BBTreeSet<String>>,
 
 	pub Exposed:Vec<crate::ServiceGraph::Model::Exposed>,
 
@@ -33,3 +32,5 @@ pub struct Struct {
 
 	pub UnusedDeclared:Vec<String>,
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

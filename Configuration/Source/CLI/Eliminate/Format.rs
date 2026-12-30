@@ -35,7 +35,7 @@ pub fn Fn(Source:&str) -> Option<String> {
 
 	let ConfigText = Config.to_str()?;
 
-	let Prepared = crate::Format::Rule::Blank::Rust::Transform::Fn(Source);
+	let Prepared = ::Format::Rule::Blank::Rust::Transform::Fn(Source);
 
 	let Done = Pipe::Fn(
 		"rustfmt",

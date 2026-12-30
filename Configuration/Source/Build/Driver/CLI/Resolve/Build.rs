@@ -261,14 +261,12 @@ pub(crate) fn With_Supplied_Environment(
 	// stubs, Sky events, product identity, tier and swallow rules): the build
 	// system is the only producer, so no mirror is hand-edited or hand-synced.
 	if !DryRun {
-		// Facts first: verify the Rest fact snapshot and regenerate stale facts
-		// through the existing Rest generator before any derivation consumes
-		// them. `LAND_FACTS_MODE=check` refuses instead of writing.
-		// `Auto_Gated` is `Auto` unless the opt-in `Reactor` feature +
-		// `LAND_REACTOR_FACTS` route the ensure through `Facts::Proactor`.
-		crate::Facts::Ensure::Auto_Gated(&LandRoot)
-			.map_err(::Generator::Runtime::Error::Enum::Refused)?;
-
+		// `Build::Driver::Derive::Fn` runs the Build selection of
+		// `Build::Pipeline`: its `Facts` stage verifies the Rest fact snapshot
+		// and regenerates stale facts before any derivation consumes them
+		// (`LAND_FACTS_MODE=check` refuses instead of writing; `Auto_Gated` is
+		// `Auto` unless the opt-in `Reactor` feature + `LAND_REACTOR_FACTS`
+		// route the ensure through `Facts::Proactor`).
 		crate::Build::Driver::Derive::Fn(&LandRoot)?;
 
 		// The verification manifest is the stored expectation derived from the
@@ -667,7 +665,7 @@ pub(crate) fn With_Supplied_Environment(
 	Ok(())
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

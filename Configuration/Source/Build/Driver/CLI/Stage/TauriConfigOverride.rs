@@ -9,18 +9,22 @@
 /// When the caller supplies a generated icon set, the same override carries
 /// its ordered `bundle.icon` list and `app.trayIcon.iconPath`; Tauri's JSON
 /// Patch merge preserves the base tray fields.
-/// The override also blanks `build.beforeBuildCommand`: Maintain builds the
-/// Sky pages and materializes the embedded frontend before the Tauri CLI
-/// starts, so Tauri's tracked hook would run the same `--force` turbo build a
-/// second time. `tauri-cli` skips an empty hook (`helpers::run_hook`), so the
-/// blank string is a no-op rather than a failure.
+/// The override also carries the product version
+/// (`Common::Generated::BuildInfo::Version`, projected from
+/// `Element/Sky/Public/product.json`) and blanks `build.beforeBuildCommand`:
+/// Maintain builds the Sky pages and materializes the embedded frontend before
+/// the Tauri CLI starts, so Tauri's tracked hook would run the same `--force`
+/// turbo build a second time. `tauri-cli` skips an empty hook
+/// (`helpers::run_hook`), so the blank string is a no-op rather than a failure.
 ///
 /// The override is the single effective host shape for both `Maintain Build`
 /// and `Maintain Run` (`Run::Setup::CLI::Launch::Execute::Fn` and
 /// `Run::Lifecycle::Process::Orchestrate` call this with the same route
 /// environment). `tauri.conf.prod.json` is not selected: the tracked
-/// `tauri.conf.json` remains the base config and this override supplies the
-/// release/dev `frontendDist` and resource map.
+/// `tauri.conf.json` remains the authored base config (its `version` is spliced
+/// by `Maintain.Codegen.Identity` from the product version, never by a build
+/// script) and this override supplies the release/dev `frontendDist`, resource
+/// map and version.
 ///
 /// # Errors
 ///
@@ -29,9 +33,9 @@
 /// selected host row is absent. The caller refuses the build or run instead
 /// of silently dropping `--config`.
 pub(crate) fn Fn(
-	Environment:&HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 
-	Icons:Option<&crate::Icon::Set::Struct>,
+	Icons:Option<&::Icon::Set::Struct>,
 ) -> Result<String, String> {
 	let CWD = std::env::current_dir().map_err(|Cause| {
 		format!("TauriConfigOverride: no working directory: {Cause}")
@@ -105,7 +109,7 @@ pub(crate) fn Fn(
 fn Apply_Profile_Capability(
 	CWD:&std::path::Path,
 
-	Environment:&HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 
 	Config:&mut serde_json::Value,
 ) -> Result<(), String> {
@@ -172,7 +176,7 @@ fn Blank_Before_Build(Config:&mut serde_json::Value) {
 fn Apply_Icons(
 	Config:&mut serde_json::Value,
 
-	Icons:Option<&crate::Icon::Set::Struct>,
+	Icons:Option<&::Icon::Set::Struct>,
 ) {
 	if let Some(Icons) = Icons {
 		Config["bundle"]["icon"] = serde_json::json!(Icons.Bundle);
@@ -187,8 +191,10 @@ fn Apply_Icons(
 mod tests {
 	use std::path::PathBuf;
 
+	use bbtree::unsync::BBTreeMap;
+	use ::Icon::{Set::Struct as IconSet, Variant::Enum as IconVariant};
+
 	use super::{Apply_Icons, Blank_Before_Build};
-	use crate::Icon::{Set::Struct as IconSet, Variant::Enum as IconVariant};
 
 	#[test]
 	fn before_build_hook_is_blanked_so_tauri_does_not_rebuild_sky() {
@@ -240,7 +246,7 @@ mod tests {
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

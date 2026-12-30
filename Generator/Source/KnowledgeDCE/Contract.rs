@@ -20,6 +20,8 @@
 
 use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
+
 /// Bump when a semantic change alters the emitted plan.
 pub const MachineVersion:&str = "knowledge-dce/5";
 
@@ -47,7 +49,7 @@ pub const Output_Schema:&str = "knowledge-dce/5";
 /// (repository-relative paths and content digests); it deliberately carries no
 /// absolute root, so the certificate key is checkout-independent.
 pub fn Fingerprint_Of(
-	Digests:&std::collections::BTreeMap<String, String>,
+	Digests:&BBTreeMap<String, String>,
 ) -> Hosted::Derivation::Fingerprint {
 	let mut Fp = Hosted::Derivation::Fingerprint::New();
 

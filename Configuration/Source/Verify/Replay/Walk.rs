@@ -7,7 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - Recurses into directories; a read failure is `Fault::Enum::Read`.
+//! - A read failure is `Fault::Enum::Read` through
+//!   `Hosted::Walk::FilesAnyResult`.
 
 /// Add every file below `One` to `Into`, keyed by its path relative to
 /// `Base` with `\\` normalised to `/`.
@@ -18,26 +19,14 @@ pub(in crate::Verify) fn Fn(
 
 	Into:&mut BBTreeMap<String, PathBuf>,
 ) -> Result<(), Fault::Enum> {
-	let Entries = std::fs::read_dir(One).map_err(|Each| {
-		Fault::Enum::Read(format!("{}: {Each}", One.display()))
-	})?;
+	for Path in
+		Hosted::Walk::FilesAnyResult::Fn(One, &[]).map_err(Fault::Enum::Read)?
+	{
+		let Relative = Hosted::Path::Slash::Fn(
+			&Path.strip_prefix(Base).unwrap_or(&Path).to_string_lossy(),
+		);
 
-	for Each in Entries {
-		let Each = Each.map_err(|Problem| {
-			Fault::Enum::Read(format!("{}: {Problem}", One.display()))
-		})?;
-
-		let Path = Each.path();
-
-		if Path.is_dir() {
-			Fn(Base, &Path, Into)?;
-		} else {
-			let Relative = Hosted::Path::Slash::Fn(
-				&Path.strip_prefix(Base).unwrap_or(&Path).to_string_lossy(),
-			);
-
-			Into.insert(Relative, Path);
-		}
+		Into.insert(Relative, Path);
 	}
 
 	Ok(())

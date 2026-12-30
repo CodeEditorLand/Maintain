@@ -1,0 +1,350 @@
+//! # Test::Boundary::Boundary::Compile_Graph_Leaf_Crates_Stay_Below_Maintain: leaf crates stay below Maintain with acyclic edges and isolated heavy dependencies.
+
+/// Every Maintain leaf crate stays below Maintain, the leaf dependency graph is
+/// acyclic, heavy dependencies live in their leaf owners, and Implementation
+/// no longer depends on Codegen.
+#[test]
+fn Fn() {
+	let Root = crate::Support::Land_Root::Fn();
+
+	let Maintain = Root.join("Element/Maintain");
+
+	let Leaves = [
+		"Codegen",
+		"Compile",
+		"Derive",
+		"FeatureCore",
+		"Format",
+		"Generator",
+		"GeneratorRegistry",
+		"Grammar",
+		"Icon",
+		"Implementation",
+		"Intake",
+		"Knowledge",
+		"Oracle",
+		"Query",
+		"Release",
+		"Repository",
+		"Runtime",
+		"Scenario",
+	];
+
+	let Root_Manifest = std::fs::read_to_string(Root.join("Cargo.toml"))
+		.expect("read root manifest");
+
+	let Maintain_Manifest =
+		std::fs::read_to_string(Maintain.join("Cargo.toml"))
+			.expect("read Maintain manifest");
+
+	let Dependencies_Of = |Text:&str| -> Vec<String> {
+		let mut Out:Vec<String> = Vec::new();
+
+		let mut In_Dependencies = false;
+
+		for Line in Text.lines() {
+			let Trimmed = Line.trim();
+
+			if Trimmed.starts_with('[') {
+				In_Dependencies = Trimmed.ends_with("dependencies]");
+
+				continue;
+			}
+
+			if !In_Dependencies
+				|| Trimmed.is_empty()
+				|| Trimmed.starts_with('#')
+			{
+				continue;
+			}
+
+			if let Some((Key, _)) = Trimmed.split_once('=') {
+				Out.push(Key.trim().to_string());
+			}
+		}
+
+		Out
+	};
+
+	let mut Edges:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+
+	for Leaf in Leaves {
+		let Manifest_Path = Maintain.join(Leaf).join("Cargo.toml");
+
+		let Manifest =
+			std::fs::read_to_string(&Manifest_Path).unwrap_or_else(|Why| {
+				panic!("read {}: {Why}", Manifest_Path.display())
+			});
+
+		let Dependencies = Dependencies_Of(&Manifest);
+
+		assert!(
+			!Dependencies.iter().any(|Each| Each == "Maintain"),
+			"{Leaf} must not depend on Maintain"
+		);
+
+		assert!(
+			!Dependencies.iter().any(|Each| Each == "LibraryMaintain"),
+			"{Leaf} must not depend on LibraryMaintain"
+		);
+
+		assert!(
+			Root_Manifest.contains(&format!("\"Element/Maintain/{Leaf}\"")),
+			"root workspace members must include {Leaf}"
+		);
+
+		assert!(
+			Root_Manifest.contains(&format!(
+				"{Leaf} = {{ path = \"Element/Maintain/{Leaf}\" }}"
+			)),
+			"root workspace dependencies must declare {Leaf}"
+		);
+
+		if Leaf != "Intake" {
+			assert!(
+				Maintain_Manifest.lines().any(|Each| {
+					Each.trim_start().starts_with(&format!("{Leaf} = "))
+				}),
+				"Maintain must declare the {Leaf} leaf dependency"
+			);
+		}
+
+		for File in Rust_Files(&Maintain.join(Leaf)) {
+			let Text =
+				std::fs::read_to_string(&File).expect("read leaf source");
+
+			for (Index, Line) in Text.lines().enumerate() {
+				if Line.trim_start().starts_with("//") {
+					continue;
+				}
+
+				assert!(
+					!Line.contains("LibraryMaintain")
+						&& !Line.contains("::Maintain::"),
+					"{}:{}: leaf source must not reference Maintain",
+					File.display(),
+					Index + 1
+				);
+			}
+		}
+
+		Edges.insert(
+			Leaf.to_string(),
+			Dependencies
+				.into_iter()
+				.filter(|Each| Leaves.contains(&Each.as_str()))
+				.collect(),
+		);
+	}
+
+	let mut Visiting:Vec<String> = Vec::new();
+
+	let mut Done:BBTreeSet<String> = BBTreeSet::new();
+
+	for Leaf in Leaves {
+		assert!(
+			Acyclic(Leaf, &Edges, &mut Visiting, &mut Done),
+			"leaf dependency graph must be acyclic at {Leaf}"
+		);
+	}
+
+	for (Leaf, Needle) in [
+		("Repository", "git2 ="),
+		("Format", "syntax ="),
+		("Format", "prun ="),
+		("Icon", "resvg ="),
+		("Icon", "image ="),
+		("Scenario", "reqwest ="),
+		("Scenario", "tokio-tungstenite ="),
+		("Scenario", "futures-util ="),
+		("Query", "salsa ="),
+		("Query", "git2 ="),
+		("Query", "Intake ="),
+		("Oracle", "git2 ="),
+	] {
+		let Manifest =
+			std::fs::read_to_string(Maintain.join(Leaf).join("Cargo.toml"))
+				.expect("read leaf manifest");
+
+		assert!(
+			Manifest.lines().any(|Each| Each.trim_start().starts_with(Needle)),
+			"{Leaf} must own {Needle}"
+		);
+	}
+
+	for Forbidden in [
+		"git2 =",
+		"syntax =",
+		"reqwest =",
+		"tokio-tungstenite =",
+		"futures-util =",
+		"image =",
+		"resvg =",
+		"roxmltree =",
+		"icns =",
+		"ico =",
+		"salsa =",
+		"Intake =",
+	] {
+		assert!(
+			!Maintain_Manifest
+				.lines()
+				.any(|Each| Each.trim_start().starts_with(Forbidden)),
+			"Maintain must not declare {Forbidden}"
+		);
+	}
+
+	let Implementation_Manifest =
+		std::fs::read_to_string(Maintain.join("Implementation/Cargo.toml"))
+			.expect("read Implementation manifest");
+
+	assert!(
+		!Dependencies_Of(&Implementation_Manifest)
+			.iter()
+			.any(|Each| Each == "Codegen"),
+		"Implementation must not depend on Codegen"
+	);
+
+	let Implementation_Source = std::fs::read_to_string(
+		Maintain.join("Implementation/Source/Implementation/Derive/Fn.rs"),
+	)
+	.expect("read Implementation derive");
+
+	assert!(
+		Implementation_Source.contains("::Derive::SkyChannel::Rows::Fn"),
+		"Implementation reads the Derive SkyChannel rows owner"
+	);
+
+	assert!(
+		!Implementation_Source.contains("Codegen::Sync::Registry::SkyChannel"),
+		"Implementation must not reach into Codegen for SkyChannel rows"
+	);
+
+	let Generator_Source =
+		std::fs::read_to_string(Maintain.join("Generator/Source/Library.rs"))
+			.expect("read Generator library");
+
+	assert!(
+		!Generator_Source.contains("pub mod Registry;"),
+		"Generator must not compile the generation-registry data tables"
+	);
+
+	assert!(
+		!Maintain.join("Generator/Source/Registry.rs").exists(),
+		"the moved Generator Registry data file must not remain"
+	);
+
+	let GeneratorRegistry_Manifest = std::fs::read_to_string(
+		Maintain.join("GeneratorRegistry/Cargo.toml"),
+	)
+	.expect("read GeneratorRegistry manifest");
+
+	assert!(
+		Dependencies_Of(&GeneratorRegistry_Manifest).is_empty(),
+		"GeneratorRegistry must declare no crate dependency"
+	);
+
+	assert!(
+		!Dependencies_Of(&GeneratorRegistry_Manifest)
+			.iter()
+			.any(|Each| Each == "Generator" || Each == "Maintain"),
+		"GeneratorRegistry must not depend on Generator or Maintain"
+	);
+
+	let GeneratorRegistry_Source = std::fs::read_to_string(
+		Maintain.join("GeneratorRegistry/Source/Library.rs"),
+	)
+	.expect("read GeneratorRegistry data tables");
+
+	assert!(
+		GeneratorRegistry_Source.contains("pub fn Generators()")
+			&& GeneratorRegistry_Source.contains("pub fn Derivations()")
+			&& GeneratorRegistry_Source.contains("pub fn Owners()"),
+		"GeneratorRegistry owns the committed generation-registry tables"
+	);
+
+	let Synthetic = "[dependencies]\nMaintain = { workspace = true }\nCodegen = { workspace = true }\n";
+
+	let Parsed = Dependencies_Of(Synthetic);
+
+	assert!(Parsed.iter().any(|Each| Each == "Maintain"));
+
+	assert!(Parsed.iter().any(|Each| Each == "Codegen"));
+}
+
+/// Whether the leaf edge graph reaches no cycle from one node.
+fn Acyclic(
+	Node:&str,
+
+	Edges:&BBTreeMap<String, Vec<String>>,
+
+	Visiting:&mut Vec<String>,
+
+	Done:&mut BBTreeSet<String>,
+) -> bool {
+	if Done.contains(Node) {
+		return true;
+	}
+
+	if Visiting.iter().any(|Each| Each.as_str() == Node) {
+		return false;
+	}
+
+	Visiting.push(Node.to_string());
+
+	for Next in Edges.get(Node).into_iter().flatten() {
+		if !Acyclic(Next, Edges, Visiting, Done) {
+			return false;
+		}
+	}
+
+	Visiting.pop();
+
+	Done.insert(Node.to_string());
+
+	true
+}
+
+/// Every Rust file under one leaf crate.
+fn Rust_Files(Directory:&Path) -> Vec<PathBuf> {
+	let mut Out:Vec<PathBuf> = Vec::new();
+
+	let mut Stack:Vec<PathBuf> = vec![Directory.to_path_buf()];
+
+	while let Some(At) = Stack.pop() {
+		let Entries = match std::fs::read_dir(&At) {
+			Ok(Entries) => Entries,
+
+			Err(_) => continue,
+		};
+
+		for Entry in Entries.flatten() {
+			let Path = Entry.path();
+
+			if Path.is_dir() {
+				if !matches!(
+					Path.file_name().and_then(|Each| Each.to_str()),
+					Some(
+						"Target"
+							| "target"
+							| "node_modules"
+							| ".git"
+							| "Documentation"
+					)
+				) {
+					Stack.push(Path);
+				}
+			} else if Path.extension().and_then(|Each| Each.to_str())
+				== Some("rs")
+			{
+				Out.push(Path);
+			}
+		}
+	}
+
+	Out
+}
+
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

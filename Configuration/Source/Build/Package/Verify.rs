@@ -9,6 +9,14 @@
 //!   entry's file exists and re-hashes to the recorded digest, and the listed
 //!   paths cover `BUILD.json` plus every file under `app/` with no unlisted or
 //!   extra path. `Verified` is true only when `Errors` is empty.
+//! - `Verify_Package_Known(Package_Root, Known) -> Verify_Report`: the same
+//!   checks and report using the caller's known lowercase app-file digests
+//!   (the `Build::Package::Stage` copy probe rows) for `app/` entries, the
+//!   executable and node instead of re-reading those bytes; `BUILD.json`,
+//!   `SHA256SUMS.txt`, counts and coverage are still read and checked exactly
+//!   as `Verify_Package` does. A path absent from `Known` falls back to
+//!   hashing the file from disk, so the report is identical to a fresh verify
+//!   when the rows match the bytes on disk.
 //! - Reports declared versus actual `counts`, `exe` and `node` hash checks,
 //!   checksum statistics and sample failures in the typed
 //!   `land.package-verify/1` report; `--JSON` prints this report for
@@ -19,13 +27,33 @@
 //!
 //! ## Limits
 //!
-//! - Re-hashes every listed file, so verifying a full product package reads its
-//!   bytes once; it does not launch or smoke-test the package.
+//! - `Verify_Package` re-hashes every listed file, so verifying a full product
+//!   package reads its bytes once; `Verify_Package_Known` reuses the caller's
+//!   known lowercase app digests instead of re-reading those bytes. Neither
+//!   launches or smoke-tests the package.
 //! - A package that predates the plan migration parses with a warning for the
 //!   absent `plan` projection; it is not refused for that alone.
 
 /// Verify one package directory and return the typed report.
 pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
+	Verify_Package_With(Package_Root, None)
+}
+
+/// Verify one package directory using known lowercase app-file digests for
+/// `app/` entries instead of re-reading those bytes.
+pub(super) fn Verify_Package_Known(
+	Package_Root:&Path,
+
+	Known:&BBTreeMap<String, String>,
+) -> Verify_Report {
+	Verify_Package_With(Package_Root, Some(Known))
+}
+
+fn Verify_Package_With(
+	Package_Root:&Path,
+
+	Known:Option<&BBTreeMap<String, String>>,
+) -> Verify_Report {
 	let Root_Text = Package_Root.display().to_string();
 
 	let mut Errors:Vec<String> = Vec::new();
@@ -152,7 +180,7 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 				let Exe_Path = App_Root.join(&Executable.Name);
 
 				let Actual =
-					crate::Build::Package::Checksum::Hash_File(&Exe_Path).ok();
+					Known_Hash(&Exe_Path, &Executable.Name, Known).ok();
 
 				let Declared = Manifest
 					.Executable_SHA256
@@ -216,7 +244,7 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 		let Node_Path = App_Root.join(&Manifest.Node.Name);
 
 		let Node_Actual =
-			crate::Build::Package::Checksum::Hash_File(&Node_Path).ok();
+			Known_Hash(&Node_Path, &Manifest.Node.Name, Known).ok();
 
 		let Node_Matched = Node_Actual
 			.as_deref()
@@ -318,7 +346,7 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 						));
 					}
 
-					let mut Listed:BTreeSet<String> = BTreeSet::new();
+					let mut Listed:BBTreeSet<String> = BBTreeSet::new();
 
 					for Row in &Parsed.Rows {
 						Listed.insert(Row.Path.clone());
@@ -339,9 +367,10 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 							},
 						};
 
-						match crate::Build::Package::Checksum::Hash_File(
-							&Absolute,
-						) {
+						let App_Relative =
+							Row.Path.strip_prefix("app/").unwrap_or("");
+
+						match Known_Hash(&Absolute, App_Relative, Known) {
 							Ok(Actual) => {
 								Sums.Checked += 1;
 
@@ -399,7 +428,7 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 						Package_Root,
 					) {
 						Ok(Expected) => {
-							let Expected_Set:BTreeSet<String> =
+							let Expected_Set:BBTreeSet<String> =
 								Expected.iter().cloned().collect();
 
 							for Path in Expected {
@@ -488,7 +517,26 @@ pub fn Verify_Package(Package_Root:&Path) -> Verify_Report {
 	}
 }
 
-use std::{collections::BTreeSet, path::Path};
+/// Hash one package file, using the known lowercase app digest when present.
+fn Known_Hash(
+	At:&Path,
+
+	App_Relative:&str,
+
+	Known:Option<&BBTreeMap<String, String>>,
+) -> Result<String, String> {
+	if let Some(Known) = Known {
+		if let Some(SHA) = Known.get(App_Relative) {
+			return Ok(SHA.to_ascii_uppercase());
+		}
+	}
+
+	crate::Build::Package::Checksum::Hash_File(At)
+}
+
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::Schema::{
 	File_Stamp,

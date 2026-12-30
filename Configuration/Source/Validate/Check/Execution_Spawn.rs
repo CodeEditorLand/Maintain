@@ -405,7 +405,7 @@ const Legacy:&[(&str, usize, &str)] = &[
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
 	(
-		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Asset_Proactor.rs",
+		"Element/Mountain/Composition/Configuration/Source/Tauri/Asset_Proactor.rs",
 		15,
 		"legacy raw spawn/runtime/pool/process construction; route through Hosted::Execution::Spawn/Runtime/Rayon and shrink this removal-only allowance",
 	),
@@ -1091,14 +1091,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Shrink_Notes:Vec<String> = Vec::new();
 
-	let mut Matched:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Matched:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Legacy_Hits:usize = 0;
 
 	let mut Scanned_Files:usize = 0;
 
 	let mut Unparsable:usize = 0;
+
+	let mut Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for Base in Roots {
 		let Walk_Options = Walk_Options {
@@ -1122,66 +1123,78 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				continue;
 			}
 
-			let Text = match std::fs::read_to_string(&File) {
-				Ok(Text) => Text,
+			Candidates.push((Relative, File));
+		}
+	}
 
-				Err(_) => continue,
-			};
+	// Reading, parsing and collecting each candidate is independent per file;
+	// run the scan concurrently on the shared Maintain pool and fold the
+	// outcomes in walk order below so warnings, hits and baseline notes keep
+	// the exact order a sequential pass produced.
+	let Outcomes:Vec<Scanned> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(_, File)| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_File(File))
+		})
+		.unwrap_or_else(|_| {
+			Candidates.iter().map(|(_, File)| Scan_File(File)).collect()
+		});
 
-			Scanned_Files += 1;
+	for ((Relative, _), Outcome) in Candidates.into_iter().zip(Outcomes) {
+		match Outcome {
+			Scanned::Read_Failed => continue,
 
-			let File_Ast = match syn::parse_file(&Text) {
-				Ok(File_Ast) => File_Ast,
+			Scanned::Unparsable(Error) => {
+				Scanned_Files += 1;
 
-				Err(Error) => {
-					Unparsable += 1;
+				Unparsable += 1;
 
-					Out.Warn(
-						"execution-spawn-parse",
-						&format!(
-							"{Relative}: cannot parse Rust source ({Error}); skipped"
-						),
-					);
+				Out.Warn(
+					"execution-spawn-parse",
+					&format!(
+						"{Relative}: cannot parse Rust source ({Error}); skipped"
+					),
+				);
 
-					continue;
-				},
-			};
-
-			let Hits = Collect(&File_Ast);
-
-			if Hits.is_empty() {
 				continue;
-			}
+			},
 
-			match Legacy.iter().find(|(Path, ..)| *Path == Relative.as_str()) {
-				Some((_, Max, _)) => {
-					Matched.insert(Relative.clone());
+			Scanned::Parsed(Hits) => {
+				Scanned_Files += 1;
 
-					Legacy_Hits += Hits.len().min(*Max);
+				if Hits.is_empty() {
+					continue;
+				}
 
-					if Hits.len() > *Max {
-						for (Line, Token) in Hits.iter().skip(*Max) {
-							New_Hits.push(format!(
-								"{Relative}:{Line}: raw `{Token}` beyond the legacy allowance of {Max}; route it through Hosted::Execution"
+				match Legacy.iter().find(|(Path, ..)| *Path == Relative.as_str()) {
+					Some((_, Max, _)) => {
+						Matched.insert(Relative.clone());
+
+						Legacy_Hits += Hits.len().min(*Max);
+
+						if Hits.len() > *Max {
+							for (Line, Token) in Hits.iter().skip(*Max) {
+								New_Hits.push(format!(
+									"{Relative}:{Line}: raw `{Token}` beyond the legacy allowance of {Max}; route it through Hosted::Execution"
+								));
+							}
+						} else if Hits.len() < *Max {
+							Shrink_Notes.push(format!(
+								"{Relative}: {} -> {} hit(s); lower or delete its Legacy row",
+								Max,
+								Hits.len()
 							));
 						}
-					} else if Hits.len() < *Max {
-						Shrink_Notes.push(format!(
-							"{Relative}: {} -> {} hit(s); lower or delete its Legacy row",
-							Max,
-							Hits.len()
-						));
-					}
-				},
+					},
 
-				None => {
-					for (Line, Token) in &Hits {
-						New_Hits.push(format!(
-							"{Relative}:{Line}: raw `{Token}`; use Hosted::Execution::Spawn/Runtime/Rayon or add a justified Legacy row only for a non-migratable site"
-						));
-					}
-				},
-			}
+					None => {
+						for (Line, Token) in &Hits {
+							New_Hits.push(format!(
+								"{Relative}:{Line}: raw `{Token}`; use Hosted::Execution::Spawn/Runtime/Rayon or add a justified Legacy row only for a non-migratable site"
+							));
+						}
+					},
+				}
+			},
 		}
 	}
 
@@ -1233,6 +1246,30 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	Out
+}
+
+/// One file's independent read/parse/collect outcome.
+enum Scanned {
+	Read_Failed,
+
+	Unparsable(String),
+
+	Parsed(Vec<(usize, String)>),
+}
+
+/// Read, parse and collect one candidate file.
+fn Scan_File(File:&std::path::Path) -> Scanned {
+	match std::fs::read_to_string(File) {
+		Err(_) => Scanned::Read_Failed,
+
+		Ok(Text) => {
+			match syn::parse_file(&Text) {
+				Err(Error) => Scanned::Unparsable(format!("{Error}")),
+
+				Ok(File_Ast) => Scanned::Parsed(Collect(&File_Ast)),
+			}
+		},
+	}
 }
 
 /// Collect every raw construction hit as `(1-based line, token)`.
@@ -1438,6 +1475,125 @@ fn Ignored_File(Name:&str) -> bool {
 		|| Name.contains(".spec.")
 }
 
+#[cfg(test)]
+mod Test {
+	use super::Run;
+	use crate::Validate::{Options, Report};
+
+	fn Scratch(Name:&str) -> std::path::PathBuf {
+		let Root = std::env::temp_dir()
+			.join(format!("land-execution-spawn-{Name}-{}", std::process::id()));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		std::fs::create_dir_all(Root.join("Element/Demo/Source"))
+			.expect("create source dir");
+
+		std::fs::create_dir_all(Root.join("Substrate/Demo/Source"))
+			.expect("create substrate dir");
+
+		std::fs::write(
+			Root.join("Element/Demo/Source/Clean.rs"),
+			"pub fn Clean() {}\n",
+		)
+		.expect("write clean");
+
+		std::fs::write(
+			Root.join("Element/Demo/Source/Banned.rs"),
+			"pub fn Spawn() {\n\tstd::thread::spawn(|| {});\n}\n",
+		)
+		.expect("write banned");
+
+		std::fs::write(
+			Root.join("Element/Demo/Source/Unparsable.rs"),
+			"pub fn Broken( {\n",
+		)
+		.expect("write unparsable");
+
+		std::fs::write(
+			Root.join("Substrate/Demo/Source/Process.rs"),
+			"pub fn Process() {\n\tlet _ = std::process::Command::new(\"x\");\n}\n",
+		)
+		.expect("write process");
+
+		Root
+	}
+
+	#[test]
+	fn Parallel_Scan_Matches_Sequential_Report_Order() {
+		let Root = Scratch("parallel");
+
+		let Options = Options::Struct {
+			Root:Some(Root.clone()),
+
+			..Options::Struct::default()
+		};
+
+		let Sequential = Run(&Options);
+
+		let Again = Run(&Options);
+
+		assert_eq!(
+			Sequential, Again,
+			"repeated scans produce the same ordered report"
+		);
+
+		let Errors:Vec<&str> = Sequential
+			.Results
+			.iter()
+			.filter(|Each| Each.Level == Report::Level::Error)
+			.map(|Each| Each.Detail.as_str())
+			.collect();
+
+		assert_eq!(Errors.len(), 2, "two new raw construction hits");
+
+		assert!(
+			Errors[0].contains("Element/Demo/Source/Banned.rs"),
+			"first error is Banned: {Errors:?}"
+		);
+
+		assert!(
+			Errors[1].contains("Substrate/Demo/Source/Process.rs"),
+			"second error is Process: {Errors:?}"
+		);
+
+		let Warnings:Vec<&str> = Sequential
+			.Results
+			.iter()
+			.filter(|Each| Each.Level == Report::Level::Warning)
+			.map(|Each| Each.Detail.as_str())
+			.collect();
+
+		assert_eq!(Warnings.len(), 1, "one parse warning");
+
+		assert!(
+			Warnings[0].contains("Unparsable.rs"),
+			"warning names the unparsable file: {Warnings:?}"
+		);
+
+		let Concurrent:Vec<Report::Report> = std::thread::scope(|Scope| {
+			let Handles:Vec<_> = (0..4)
+				.map(|_| Scope.spawn(|| Run(&Options)))
+				.collect();
+
+			Handles
+				.into_iter()
+				.map(|Handle| Handle.join().expect("scan worker"))
+				.collect()
+		});
+
+		for Each in Concurrent {
+			assert_eq!(
+				Each, Sequential,
+				"concurrent scan report equals the sequential pass"
+			);
+		}
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}
+
+use bbtree::unsync::BBTreeSet;
 use syn::spanned::Spanned as _;
 use quote::ToTokens;
 

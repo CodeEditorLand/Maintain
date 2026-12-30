@@ -1,0 +1,36 @@
+# DeriveReverse - the Reverse derivation cluster: reverse route extraction and sender scanning
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DeriveReverse - the Reverse derivation cluster: reverse route extraction and sender scanning"
+edition.workspace = true
+license.workspace = true
+name = "DeriveReverse"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DeriveReverse"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+regex = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }

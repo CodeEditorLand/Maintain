@@ -4,11 +4,12 @@
 //!
 //! - Declares the lower knowledge-database owners: `Database` (one file, one
 //!   writer), `Export` (what a generation produced), `ReadOnly` (one file
-//!   opened without the right to write), `Record` (the record families) and
-//!   `Scope` (which database a record belongs to).
+//!   opened without the right to write), `Record` (the record families),
+//!   `Scope` (which database a record belongs to) and `Reader` (open one
+//!   Plan/Export database read-only and validate its metadata).
 //! - `MUST` keep every owner reachable from `Maintain` and `Codegen` through
 //!   the external crate path (`::Knowledge::<Child>`); Maintain's `Knowledge`
-//!   keeps the higher contexts (`Flow`, `Cycle`, `Store::{Identity, Reader,
+//!   keeps the higher contexts (`Flow`, `Cycle`, `Store::{Identity,
 //!   Reconcile}`).
 //! - `MUST NOT` depend on `Maintain`; the records are typed data over redb.
 //!
@@ -16,7 +17,7 @@
 //!
 //! - Does not own the higher knowledge loop (`Round`, `Claim`, `Placement`,
 //!   `Pages`, `Workaround`, `Ingest`, `Publish`, `Ask`, `Dispatch`,
-//!   `Duplicate`) or the store readers; Maintain keeps those.
+//!   `Duplicate`) or reconciliation; Maintain keeps those.
 
 #![allow(
 	non_snake_case,
@@ -36,6 +37,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+#[macro_use]
+pub mod Lexeme;
+
 pub mod Database;
 
 pub mod Export;
@@ -43,6 +47,8 @@ pub mod Export;
 pub mod Identity;
 
 pub mod ReadOnly;
+
+pub mod Reader;
 
 pub mod Record;
 

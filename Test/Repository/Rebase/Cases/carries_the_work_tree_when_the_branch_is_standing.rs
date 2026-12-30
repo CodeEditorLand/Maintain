@@ -18,8 +18,7 @@ fn Fn() {
 
 	crate::Support::Branch::Fn(&Handle, "Integration");
 
-	LibraryMaintain::Repository::Upkeep::Mirror::Rebase::Fn(&At, true, false)
-		.expect("rebase");
+	::Repository::Upkeep::Mirror::Rebase::Fn(&At, true, false).expect("rebase");
 
 	assert_eq!(
 		Handle.head().expect("head").shorthand().expect("name"),

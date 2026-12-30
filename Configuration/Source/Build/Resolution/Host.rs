@@ -19,9 +19,8 @@
 //!   map; only `Tauri-Server` resolves to a URL.
 //! - `MUST` be the one resolver:
 //!   `Build::Driver::CLI::Stage::TauriConfigOverride::Fn` (the `--config`
-//!   override) and `Build::Transaction::Mountain::Tauri::Configure_Tauri::Fn`
-//!   (the `tauri.conf.json` rewrite) both consume it, so the two cannot
-//!   disagree.
+//!   override) consumes it; the tracked `tauri.conf.json` is the authored base
+//!   and no build script rewrites its host shape.
 //! - `Tauri_Environment::Fn(LandRoot, Environment)`: the one merge of the four
 //!   host keys (`TierSchemeAssets`, `Variant`, `Product`, `LandPreset`) from
 //!   the caller environment and the resolved product environment; the Tauri

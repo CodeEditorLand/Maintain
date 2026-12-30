@@ -24,14 +24,14 @@ path = "Source/Library.rs"
 
 [dependencies]
 # --- Workspace crates ---
-# The typed Sky channel listener rows the implementation derivation projects.
-Codegen = { workspace = true }
 # The store layout constant and the typed Rest fact readers the ledger reads.
 Common = { workspace = true }
 # The typed Transport, Reverse, DTO and Implementation::Path owners the ledger projects.
 Derive = { workspace = true }
-# The stage bridge, declared-digest and generation-registry data owners the ledger calls.
+ # The stage bridge and declared-digest owners the ledger calls.
 Generator = { workspace = true }
+# The typed generation-registry data tables the ledger counts and reads.
+GeneratorRegistry = { workspace = true }
 # The stage cache, derived store, digest and path helpers every leaf calls.
 Hosted = { workspace = true }
 # The local `M!` lexeme name resolved against the shared Factory lexicon.

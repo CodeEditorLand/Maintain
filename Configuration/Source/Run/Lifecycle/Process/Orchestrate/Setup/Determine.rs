@@ -22,7 +22,7 @@ pub(crate) fn Fn(Config:&RunConfig) -> Vec<String> {
 	}
 }
 
-use std::{collections::HashMap, process::Stdio};
+use std::process::Stdio;
 
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;

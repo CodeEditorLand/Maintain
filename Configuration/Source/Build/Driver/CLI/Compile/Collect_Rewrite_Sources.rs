@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Dir, Out) -> Result<(), String>`: recursively collects every file
-//!   under `Dir` into `Out`. An unreadable directory, entry or file metadata is
-//!   refused as `<path>: <error>` so the Rest tree digest can never be keyed on
-//!   a partial rewrite asset set.
+//!   under `Dir` into `Out` through the shared `Hosted::Walk::FilesAnyResult`
+//!   owner; an unreadable directory or entry is refused with the walker error
+//!   so the Rest tree digest can never be keyed on a partial rewrite asset set.
 //!
 //! ## Limits
 //!
@@ -24,28 +24,12 @@ pub(crate) fn Fn(
 
 	Out:&mut Vec<std::path::PathBuf>,
 ) -> Result<(), String> {
-	let Entries = std::fs::read_dir(Dir)
-		.map_err(|Why| format!("{}: {Why}", Dir.display()))?;
-
-	for Entry in Entries {
-		let Entry = Entry.map_err(|Why| format!("{}: {Why}", Dir.display()))?;
-
-		let Path = Entry.path();
-
-		let Meta = std::fs::metadata(&Path)
-			.map_err(|Why| format!("{}: {Why}", Path.display()))?;
-
-		if Meta.is_dir() {
-			Collect_Rewrite_Sources(&Path, Out)?;
-		} else if Meta.is_file() {
-			Out.push(Path);
-		}
-	}
+	Out.extend(Hosted::Walk::FilesAnyResult::Fn(Dir, &[])?);
 
 	Ok(())
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

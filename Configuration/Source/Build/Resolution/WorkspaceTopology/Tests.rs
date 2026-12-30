@@ -169,7 +169,7 @@ fn Splice_Extracts_And_Replaces_Marked_Alias_Block() {
 
 #[test]
 fn Owner_Declarations_Are_Internally_Consistent() {
-	let Package_Keys:BTreeSet<&str> =
+	let Package_Keys:BBTreeSet<&str> =
 		super::Owner::Packages.iter().map(|Each| Each.Key).collect();
 
 	assert_eq!(Package_Keys.len(), super::Owner::Packages.len());
@@ -196,7 +196,7 @@ fn Owner_Declarations_Are_Internally_Consistent() {
 		);
 	}
 
-	let Mut_Export_Keys:BTreeSet<(&str, &str)> = super::Owner::Exports
+	let Mut_Export_Keys:BBTreeSet<(&str, &str)> = super::Owner::Exports
 		.iter()
 		.map(|Each| (Each.Package, Each.Subpath))
 		.collect();
@@ -326,7 +326,7 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 
 	let Map = super::Collect::Build(&Root).expect("collect workspace topology");
 
-	let Directories:BTreeSet<&str> =
+	let Directories:BBTreeSet<&str> =
 		Map.Crates.iter().map(|Each| Each.Directory.as_str()).collect();
 
 	for Expected in [
@@ -343,7 +343,7 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 		);
 	}
 
-	let Dependencies:BTreeMap<&str, &str> = Map
+	let Dependencies:BBTreeMap<&str, &str> = Map
 		.Workspace_Dependencies
 		.iter()
 		.map(|Each| (Each.Key.as_str(), Each.Path.as_str()))
@@ -353,10 +353,15 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 
 	assert_eq!(Dependencies.get("Maintain"), Some(&"Element/Maintain"));
 
-	for Standalone in super::Owner::Standalone_Crates {
+	let Declared = Hosted::Workspace::Read(&Root)
+		.expect("root Cargo workspace")
+		.Dependencies;
+
+	for Row in &Map.Workspace_Dependencies {
 		assert!(
-			!Dependencies.contains_key(Standalone),
-			"standalone crate `{Standalone}` must not be a workspace dependency"
+			Declared.iter().any(|Key| Key == &Row.Key),
+			"workspace dependency `{}` is not declared in root Cargo.toml",
+			Row.Key
 		);
 	}
 
@@ -375,7 +380,6 @@ fn Discovered_Crates_Expose_Internal_Members_And_Edges() {
 	);
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

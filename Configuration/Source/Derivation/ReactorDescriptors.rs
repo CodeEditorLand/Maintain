@@ -42,11 +42,9 @@
 //! - Sources are read as authored Rust; a source that does not parse is a typed
 //!   `Error::Fn` refusal, never a silent zero-row success.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Hosted::Derivation::{
 	Certificate,
 	Context,
@@ -280,7 +278,7 @@ pub fn Stamp(Output:&Output, Certificate:&mut Certificate) {
 		),
 	}];
 
-	let mut Metadata = BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata
 		.insert(String::from("Tables"), serde_json::json!(Output.Tables.len()));
@@ -384,7 +382,7 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 
 	let Channels:Vec<Channel_Entry> = Parse_Channels(&Channel_Source)?;
 
-	let mut Channel_Wires:BTreeMap<String, String> = BTreeMap::new();
+	let mut Channel_Wires:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Each in &Channels {
 		if Channel_Wires
@@ -402,7 +400,7 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 
 	let Vocabulary = Parse_Vocabulary(&Vocabulary_Source)?;
 
-	let mut Vocabulary_By_Wire:BTreeMap<String, String> = BTreeMap::new();
+	let mut Vocabulary_By_Wire:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Name, Wire) in &Vocabulary {
 		Vocabulary_By_Wire.insert(Wire.clone(), Name.clone());
@@ -447,13 +445,13 @@ pub fn Derive_All(Root:&Path) -> Result<Output, String> {
 
 /// Canonical facts parsed once and shared by both table derivations.
 struct Table_Facts<'a> {
-	Channel_Wires:&'a BTreeMap<String, String>,
+	Channel_Wires:&'a BBTreeMap<String, String>,
 
-	Lanes:&'a BTreeMap<String, String>,
+	Lanes:&'a BBTreeMap<String, String>,
 
 	Default_Lane:&'a str,
 
-	Vocabulary_By_Wire:&'a BTreeMap<String, String>,
+	Vocabulary_By_Wire:&'a BBTreeMap<String, String>,
 }
 
 /// Read one canonical input relative to the Land root.
@@ -503,11 +501,11 @@ fn Parse_Channels(Source:&str) -> Result<Vec<Channel_Entry>, String> {
 /// default lane.
 fn Parse_Priority(
 	Source:&str,
-) -> Result<(BTreeMap<String, String>, String), String> {
+) -> Result<(BBTreeMap<String, String>, String), String> {
 	let File =
 		syn::parse_file(Source).map_err(|Why| format!("Priority.rs: {Why}"))?;
 
-	let mut Lanes:BTreeMap<String, String> = BTreeMap::new();
+	let mut Lanes:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut Default_Lane:Option<String> = None;
 
@@ -564,11 +562,11 @@ fn Parse_Priority(
 }
 
 /// Collect the `pub const <Name>: &str = "<wire>"` rows of `pub mod IPC`.
-fn Parse_Vocabulary(Source:&str) -> Result<BTreeMap<String, String>, String> {
+fn Parse_Vocabulary(Source:&str) -> Result<BBTreeMap<String, String>, String> {
 	let File = syn::parse_file(Source)
 		.map_err(|Why| format!("Vocabulary.rs: {Why}"))?;
 
-	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Item in &File.items {
 		let syn::Item::Mod(Module) = Item else {
@@ -858,9 +856,9 @@ fn Derive_Table(
 
 	let mut Duplicate_Channels:Vec<String> = Vec::new();
 
-	let mut Seen_Channels:BTreeSet<String> = BTreeSet::new();
+	let mut Seen_Channels:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Seen_Wires:BTreeSet<String> = BTreeSet::new();
+	let mut Seen_Wires:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Out_Of_Order:Vec<String> = Vec::new();
 
@@ -1130,7 +1128,7 @@ fn Expected_Capability(Kind:Table_Kind, Channel:&str, Wire:&str) -> String {
 fn Args_Problem(Args:&[Source_Arg]) -> Option<String> {
 	let mut Optional_Seen = false;
 
-	let mut Names:BTreeSet<&str> = BTreeSet::new();
+	let mut Names:BBTreeSet<&str> = BBTreeSet::new();
 
 	for (Index, Argument) in Args.iter().enumerate() {
 		if Argument.Name.is_empty() {

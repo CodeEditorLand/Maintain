@@ -283,8 +283,8 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 	let Expected_Members:Vec<String> =
 		Map.Crates.iter().map(|Each| Each.Directory.clone()).collect();
 
-	let mut Actual_Internal:BTreeMap<String, (String, String)> =
-		BTreeMap::new();
+	let mut Actual_Internal:BBTreeMap<String, (String, String)> =
+		BBTreeMap::new();
 
 	if let Some(Dependencies) =
 		Workspace.get("dependencies").and_then(|Each| Each.as_table())
@@ -313,8 +313,8 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 		}
 	}
 
-	let mut Expected_Internal:BTreeMap<String, (String, String)> =
-		BTreeMap::new();
+	let mut Expected_Internal:BBTreeMap<String, (String, String)> =
+		BBTreeMap::new();
 
 	for Row in &Map.Workspace_Dependencies {
 		Expected_Internal
@@ -396,4 +396,6 @@ fn Cargo_Update(Text:&str, Map:&super::Model::Map) -> Result<String, String> {
 	Ok(Document.to_string())
 }
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;

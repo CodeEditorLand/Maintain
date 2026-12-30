@@ -14,18 +14,20 @@
 //! - Counts only; row-level identities stay owned by the Rest fact tables and
 //!   `KnowledgeDCE`/`ServiceGraph`.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 /// The VS Code knowledge counts the matrix publishes.
 #[derive(Clone, Debug, Default)]
 pub struct Knowledge {
-	pub Counts:BTreeMap<String, usize>,
+	pub Counts:BBTreeMap<String, usize>,
 
-	pub ServicesBySide:BTreeMap<String, usize>,
+	pub ServicesBySide:BBTreeMap<String, usize>,
 
-	pub ChannelsBySide:BTreeMap<String, usize>,
+	pub ChannelsBySide:BBTreeMap<String, usize>,
 
-	pub CommandsBySide:BTreeMap<String, usize>,
+	pub CommandsBySide:BBTreeMap<String, usize>,
 }
 
 impl Knowledge {
@@ -129,7 +131,7 @@ pub fn Read(Root:&Path) -> Result<Knowledge, String> {
 			continue;
 		}
 
-		let mut By_Side:BTreeMap<String, usize> = BTreeMap::new();
+		let mut By_Side:BBTreeMap<String, usize> = BBTreeMap::new();
 
 		for Row in &Rows {
 			*By_Side

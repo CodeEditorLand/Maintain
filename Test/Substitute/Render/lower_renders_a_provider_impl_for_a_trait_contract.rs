@@ -4,12 +4,10 @@
 /// methods for a trait contract.
 #[test]
 fn Fn() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-substitute-lower-trait-{}",
-		std::process::id()
-	));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = TestSupport::Scratch::Dir::Fn(
+		"maintain-substitute-lower-trait",
+		"tree",
+	);
 
 	std::fs::create_dir_all(Root.join("Target/Substitute"))
 		.expect("scratch directory");

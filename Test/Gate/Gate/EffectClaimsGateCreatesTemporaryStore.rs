@@ -9,7 +9,8 @@ fn Fn() {
 	let Prefix = format!("MountainEffectClaimsCheck-{}-", std::process::id());
 
 	let Outcome =
-		LibraryMaintain::Gate::Check::Surface::Mountain_Effect_Claims_Check::Fn();
+		LibraryMaintain::Gate::Check::Surface::Mountain_Effect_Claims_Check::Fn(
+		);
 
 	assert!(
 		Outcome.is_ok(),

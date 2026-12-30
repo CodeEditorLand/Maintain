@@ -12,7 +12,10 @@
 /// `Prepare` for the Tauri products, so a later bundled build must not trust
 /// the old marker. The marker key is test-aware (`Prepare`), and a server
 /// build receives the same normalized test environment from `Build`.
-pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
+pub(crate) fn Fn(
+	Name:&str,
+	Environment:&BBTreeMap<String, String>,
+) -> Type<()> {
 	let Root = std::env::current_dir().map_err(|Cause| {
 		Enum::Command(format!("current directory: {Cause}"))
 	})?;
@@ -64,7 +67,7 @@ pub(crate) fn Fn(Name:&str, Environment:&HashMap<String, String>) -> Type<()> {
 		Rest_Features.push(String::from("TestStage"));
 	}
 
-	Ensure_Rest(&Root, Release, &Rest_Features, Name)?;
+	Ensure_Rest(&Root, Release, &Rest_Features, Name, Environment)?;
 
 	let Program = Constructive::Requirement::Binary::Fn("Rest", &Root, Release);
 
@@ -289,6 +292,8 @@ fn Ensure_Rest(
 	Features:&[String],
 
 	Name:&str,
+
+	Environment:&BBTreeMap<String, String>,
 ) -> Type<()> {
 	let mut Arguments:Vec<String> =
 		vec![String::from("build"), String::from("-p"), String::from("Rest")];
@@ -303,12 +308,6 @@ fn Ensure_Rest(
 		Arguments.push(String::from("--release"));
 	}
 
-	let Borrowed:Vec<&str> = Arguments.iter().map(String::as_str).collect();
-
-	let Jobs = Hosted::Execution::Worker::Cargo_Jobs().to_string();
-
-	let Pairs = [("CARGO_BUILD_JOBS", Jobs.as_str())];
-
 	println!(
 		"\nEnsuring Rest binary features [{}] for profile {} ({})",
 		Features.join(","),
@@ -320,32 +319,17 @@ fn Ensure_Rest(
 		}
 	);
 
-	let Code = ::Runtime::Command::Stream::Measured(
-		"Maintain.Cargo",
-		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Server.rs",
-		"cargo",
-		&Borrowed,
+	crate::Build::Driver::CLI::Compile::Cargo::Fn(
 		Root,
-		&Pairs,
+		&Arguments,
+		Environment,
+		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Server.rs",
 	)
-	.map_err(|Cause| {
-		Enum::Command(format!("Rest build for profile {Name}: {Cause}"))
-	})?;
-
-	if Code != 0 {
-		return Err(Enum::Command(format!(
-			"Rest build for profile {Name} exited {Code}"
-		)));
-	}
-
-	Ok(())
 }
 
-use std::{
-	collections::HashMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command::Stream;

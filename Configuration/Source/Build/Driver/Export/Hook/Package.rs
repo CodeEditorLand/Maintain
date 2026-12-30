@@ -163,7 +163,7 @@ fn Portable(Context:&Context) -> Result<Outcome, String> {
 	})
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Build::Driver::{
 	Export::{

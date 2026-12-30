@@ -21,11 +21,9 @@
 //!   refuses; the `service-graph-health` invariant then fails.
 //! - A cache hit trusts the recorded compact result and does not re-validate.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use ::Generator::KnowledgeDCE::{
 	Contract::{
@@ -134,7 +132,7 @@ fn FileContentDigest(Root:&Path, Relative:&str) -> String {
 fn Stage_Key(
 	FactsDigest:&str,
 
-	TreeDigests:&BTreeMap<String, String>,
+	TreeDigests:&BBTreeMap<String, String>,
 ) -> String {
 	let TreeValue = Value::Object(
 		TreeDigests
@@ -198,7 +196,7 @@ fn Compact(
 		})
 		.collect();
 
-	let mut SideKeys:BTreeSet<String> = BTreeSet::new();
+	let mut SideKeys:BBTreeSet<String> = BBTreeSet::new();
 
 	for Decision in Decisions.Profiles.values() {
 		SideKeys.insert(Decision.ReachableSides.join("+"));
@@ -312,7 +310,7 @@ pub fn Analyze(
 
 	Previous:Option<&Value>,
 ) -> ServicesOutcome {
-	let mut TreeDigests:BTreeMap<String, String> = BTreeMap::new();
+	let mut TreeDigests:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Tree in ServiceGraphInputTrees {
 		TreeDigests.insert((*Tree).to_string(), TreeContentDigest(Root, Tree));

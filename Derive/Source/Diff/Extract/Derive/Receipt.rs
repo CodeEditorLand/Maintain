@@ -1,4 +1,4 @@
-//! # Derive::Diff::Extract::Derive::Receipt: Count what one pass saw and what it could read.
+//! # Derive::Diff::Extractcrate::Receipt: Count what one pass saw and what it could read.
 //!
 //! ## Contract
 //!
@@ -20,7 +20,7 @@
 /// Returns `Err` when `Text` does not parse, as reported by
 /// `Editor::Parse::Fn::Fn`.
 pub fn Fn(Text:&str, Path:&str) -> Result<Receipt::Struct, Vec<String>> {
-	let Each = crate::Editor::Parse::Fn::Fn(Text, Path, Extractor)?;
+	let Each = ::DeriveEditor::Editor::Parse::Fn::Fn(Text, Path, Extractor)?;
 
 	let Recognized = Each.Records.len() as u32;
 

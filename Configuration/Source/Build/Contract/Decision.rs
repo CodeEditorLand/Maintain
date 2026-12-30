@@ -74,7 +74,7 @@ pub struct Struct {
 	pub Release:bool,
 
 	/// Build defines carried by the request.
-	pub Defines:BTreeMap<String, String>,
+	pub Defines:BBTreeMap<String, String>,
 
 	/// Module specifiers the bundle deliberately leaves external.
 	pub Externals:Vec<String>,
@@ -92,8 +92,7 @@ pub mod Normalize_Variant;
 
 pub mod Variant_Plan;
 
-use std::collections::{BTreeMap, HashMap};
-
+use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::Build::Contract::Decision::{

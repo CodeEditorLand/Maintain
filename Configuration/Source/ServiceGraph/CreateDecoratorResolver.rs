@@ -11,28 +11,16 @@
 
 /// Build a decorator resolver over the parsed module maps.
 pub fn Fn<'a>(
-	ByModule:&'a std::collections::BTreeMap<
+	ByModule:&'a BBTreeMap<String, Vec<crate::ServiceGraph::Model::Service>>,
+
+	BySymbol:&'a BBTreeMap<String, Vec<crate::ServiceGraph::Model::Service>>,
+
+	ImportsByModule:&'a BBTreeMap<
 		String,
-		Vec<crate::ServiceGraph::Model::Service>,
+		BBTreeMap<String, crate::ServiceGraph::Model::ImportBinding>,
 	>,
 
-	BySymbol:&'a std::collections::BTreeMap<
-		String,
-		Vec<crate::ServiceGraph::Model::Service>,
-	>,
-
-	ImportsByModule:&'a std::collections::BTreeMap<
-		String,
-		std::collections::BTreeMap<
-			String,
-			crate::ServiceGraph::Model::ImportBinding,
-		>,
-	>,
-
-	RefinedByModule:&'a std::collections::BTreeMap<
-		String,
-		std::collections::BTreeMap<String, String>,
-	>,
+	RefinedByModule:&'a BBTreeMap<String, BBTreeMap<String, String>>,
 
 	VsRoot:&'a str,
 ) -> crate::ServiceGraph::Resolver::Struct<'a> {
@@ -48,3 +36,5 @@ pub fn Fn<'a>(
 		VsRoot,
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

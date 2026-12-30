@@ -8,8 +8,13 @@
 //! - `Model`: the `Land.Provenance/1` manifest shape (`Manifest`, `Entry`,
 //!   `Digest_Row`).
 //! - `Digest`: deterministic SHA-256 of files, trees, globs and declared rows,
-//!   stage-cache declared-input/output identities, and the freshness resolvers
-//!   for canonical certificates.
+//!   stage-cache declared-input/output identities, the freshness resolvers for
+//!   canonical certificates, and one run's memoized `Session` of input, output,
+//!   section and certificate-row digests.
+//! - `Merkle`: content-addressed Merkle digest tree over provenance rows
+//!   (leaf/section/subtree/root digests, changed-subtree comparison and the
+//!   bounded node cache keyed by semantic content), used for certificate and
+//!   manifest section verification without changing any recorded digest.
 //! - `MUST` stay Maintain-free; Maintain's `Provenance` owns the manifest
 //!   build, check, domain and run, and the `Implementation` leaf crate reads
 //!   `Digest` here.
@@ -22,5 +27,7 @@
 pub mod Contract;
 
 pub mod Digest;
+
+pub mod Merkle;
 
 pub mod Model;

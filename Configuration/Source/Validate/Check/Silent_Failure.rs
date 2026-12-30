@@ -554,6 +554,8 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 		Max_Bytes:None,
 	};
 
+	let mut TypeScript_Files:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Root_Relative in TS_Roots {
 		let Start = Root.join(Root_Relative);
 
@@ -562,23 +564,39 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 		}
 
 		for File in Walk(&Start, &TypeScript_Options) {
-			let Relative = Relative_To(Root, &File);
+			TypeScript_Files.push((Relative_To(Root, &File), File));
+		}
+	}
 
-			match Read_Text(&File) {
-				Ok(Text) => {
-					Result.TypeScript_Files += 1;
+	// Each file's read, parse and scan is independent; scan concurrently on
+	// the shared Maintain pool and fold in walk order below so findings and
+	// warnings keep the exact sequential order.
+	let TypeScript_Outcomes:Vec<Scanned_File> =
+		::Runtime::Pool::Ordered::Fn::Fn(&TypeScript_Files, |(Relative, File)| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_TypeScript_File(
+				Relative, File,
+			))
+		})
+		.unwrap_or_else(|_| {
+			TypeScript_Files
+				.iter()
+				.map(|(Relative, File)| Scan_TypeScript_File(Relative, File))
+				.collect()
+		});
 
-					match Scan_TypeScript(&Relative, &Text) {
-						Ok(Found) => Result.Findings.extend(Found),
+	for Outcome in TypeScript_Outcomes {
+		match Outcome {
+			Scanned_File::Unreadable(Error) => Result.Warnings.push(Error),
 
-						Err(Error) => {
-							Result.Warnings.push(format!("{Relative}: {Error}"))
-						},
-					}
-				},
+			Scanned_File::Scanned { Findings, Warning } => {
+				Result.TypeScript_Files += 1;
 
-				Err(Error) => Result.Warnings.push(Error),
-			}
+				Result.Findings.extend(Findings);
+
+				if let Some(Warning) = Warning {
+					Result.Warnings.push(Warning);
+				}
+			},
 		}
 	}
 
@@ -594,6 +612,8 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 		Max_Bytes:None,
 	};
 
+	let mut Rust_Files:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Root_Relative in Rust_Roots {
 		let Start = Root.join(Root_Relative);
 
@@ -602,33 +622,102 @@ pub fn Scan(Root:&Path) -> Scan_Result {
 		}
 
 		for File in Walk(&Start, &Rust_Options) {
-			let Relative = Relative_To(Root, &File);
+			Rust_Files.push((Relative_To(Root, &File), File));
+		}
+	}
 
-			match Read_Text(&File) {
-				Ok(Text) => {
-					Result.Rust_Files += 1;
+	let Rust_Outcomes:Vec<Scanned_Rust_File> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Rust_Files, |(Relative, File)| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Rust_File(
+				Relative, File,
+			))
+		})
+		.unwrap_or_else(|_| {
+			Rust_Files
+				.iter()
+				.map(|(Relative, File)| Scan_Rust_File(Relative, File))
+				.collect()
+		});
 
-					if let Err(Error) = syn::parse_file(&Text) {
-						Result.Warnings.push(format!(
-							"{Relative}: syn parse validation: {Error}"
-						));
-					}
+	for Outcome in Rust_Outcomes {
+		match Outcome {
+			Scanned_Rust_File::Unreadable(Error) => Result.Warnings.push(Error),
 
-					match Scan_Rust(&Relative, &Text) {
-						Ok(Found) => Result.Findings.extend(Found),
+			Scanned_Rust_File::Scanned { Findings, Warnings } => {
+				Result.Rust_Files += 1;
 
-						Err(Error) => {
-							Result.Warnings.push(format!("{Relative}: {Error}"))
-						},
-					}
-				},
+				Result.Findings.extend(Findings);
 
-				Err(Error) => Result.Warnings.push(Error),
-			}
+				Result.Warnings.extend(Warnings);
+			},
 		}
 	}
 
 	Result
+}
+
+/// One TypeScript/JavaScript file's independent scan outcome.
+enum Scanned_File {
+	Unreadable(String),
+
+	Scanned { Findings:Vec<Finding>, Warning:Option<String> },
+}
+
+/// Read, parse and scan one TypeScript/JavaScript file.
+fn Scan_TypeScript_File(Relative:&str, File:&Path) -> Scanned_File {
+	match Read_Text(File) {
+		Err(Error) => Scanned_File::Unreadable(Error),
+
+		Ok(Text) => {
+			match Scan_TypeScript(Relative, &Text) {
+				Ok(Found) => {
+					Scanned_File::Scanned { Findings:Found, Warning:None }
+				},
+
+				Err(Error) => Scanned_File::Scanned {
+					Findings:Vec::new(),
+
+					Warning:Some(format!("{Relative}: {Error}")),
+				},
+			}
+		},
+	}
+}
+
+/// One Rust file's independent scan outcome.
+enum Scanned_Rust_File {
+	Unreadable(String),
+
+	Scanned { Findings:Vec<Finding>, Warnings:Vec<String> },
+}
+
+/// Read, parse-validate and scan one Rust file.
+fn Scan_Rust_File(Relative:&str, File:&Path) -> Scanned_Rust_File {
+	match Read_Text(File) {
+		Err(Error) => Scanned_Rust_File::Unreadable(Error),
+
+		Ok(Text) => {
+			let mut Warnings:Vec<String> = Vec::new();
+
+			if let Err(Error) = syn::parse_file(&Text) {
+				Warnings.push(format!(
+					"{Relative}: syn parse validation: {Error}"
+				));
+			}
+
+			let Findings = match Scan_Rust(Relative, &Text) {
+				Ok(Found) => Found,
+
+				Err(Error) => {
+					Warnings.push(format!("{Relative}: {Error}"));
+
+					Vec::new()
+				},
+			};
+
+			Scanned_Rust_File::Scanned { Findings, Warnings }
+		},
+	}
 }
 
 /// One site allowance parsed from the baseline allowlist.
@@ -651,7 +740,7 @@ struct Baseline_Site {
 #[derive(Debug, Default)]
 struct Baseline_Data {
 	/// Rule name -> `(Justification, Expires, informational Count)`.
-	Rules:BTreeMap<String, (String, String, usize)>,
+	Rules:BBTreeMap<String, (String, String, usize)>,
 
 	Sites:Vec<Baseline_Site>,
 
@@ -871,7 +960,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Out.Warn("parse skipped", Warning);
 	}
 
-	let mut Counts:BTreeMap<Rule, usize> = BTreeMap::new();
+	let mut Counts:BBTreeMap<Rule, usize> = BBTreeMap::new();
 
 	for Finding in &Scanned.Findings {
 		*Counts.entry(Finding.Rule).or_insert(0) += 1;
@@ -918,8 +1007,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
-	let mut Allowed:BTreeMap<(Rule, String, String), Vec<&Baseline_Site>> =
-		BTreeMap::new();
+	let mut Allowed:BBTreeMap<(Rule, String, String), Vec<&Baseline_Site>> =
+		BBTreeMap::new();
 
 	if let Some(Data) = &Existing {
 		for Site in &Data.Sites {
@@ -934,8 +1023,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
-	let mut Current:BTreeMap<(Rule, String, String), Vec<&Finding>> =
-		BTreeMap::new();
+	let mut Current:BBTreeMap<(Rule, String, String), Vec<&Finding>> =
+		BBTreeMap::new();
 
 	for Finding in &Scanned.Findings {
 		Current
@@ -1192,9 +1281,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
-	let mut Regressed:BTreeSet<Rule> = BTreeSet::new();
+	let mut Regressed:BBTreeSet<Rule> = BBTreeSet::new();
 
-	let mut Reduced:BTreeSet<Rule> = BTreeSet::new();
+	let mut Reduced:BBTreeSet<Rule> = BBTreeSet::new();
 
 	for (Key, Findings) in &Current {
 		let Allowed_Count = Allowed.get(Key).map(Vec::len).unwrap_or(0);
@@ -2570,11 +2659,11 @@ mod Test {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::Path,
 	time::{SystemTime, UNIX_EPOCH},
 };
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use proc_macro2::{Delimiter, TokenStream, TokenTree};
 use Syntactic::TypeScript::{
 	Oxc::{

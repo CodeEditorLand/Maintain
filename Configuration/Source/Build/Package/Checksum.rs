@@ -16,6 +16,11 @@
 //!   first, then every file under `app/`, forward-slashed and ordinal-sorted.
 //! - `Collect_Rows(Package_Root) -> Result<Vec<Checksum_Row>, String>`: one
 //!   hash row per covered path, hashing the actual bytes on disk.
+//! - `Collect_Rows_Known(Package_Root, Known_App, Manifest_SHA256) ->
+//!   Result<Vec<Checksum_Row>, String>`: the same rows, reusing the rendered
+//!   `BUILD.json` digest and the known lowercase SHA-256 of unchanged `app/`
+//!   files from the stage's tree digest pass instead of re-hashing them; any
+//!   path without a known digest is hashed from disk as `Collect_Rows` does.
 //! - `Render_Lines(Rows) -> String`: UTF-8 text with one `<SHA256>  <path>\n`
 //!   line per row, LF line endings and a trailing newline. Callers write the
 //!   bytes without a BOM.
@@ -232,6 +237,47 @@ pub fn Collect_Rows(Package_Root:&Path) -> Result<Vec<Checksum_Row>, String> {
 	Ok(Out)
 }
 
+/// Hash every covered path of one package, reusing known app-file digests and
+/// the rendered manifest digest for `BUILD.json`.
+pub(super) fn Collect_Rows_Known(
+	Package_Root:&Path,
+
+	Known_App:&BBTreeMap<String, String>,
+
+	Manifest_SHA256:&str,
+) -> Result<Vec<Checksum_Row>, String> {
+	let Paths = Collect_Coverage(Package_Root)?;
+
+	let mut Out:Vec<Checksum_Row> = Vec::with_capacity(Paths.len());
+
+	for Relative in Paths {
+		let Absolute = Package_Root.join(&Relative);
+
+		let Meta = std::fs::metadata(&Absolute)
+			.map_err(|Why| format!("stat {}: {Why}", Absolute.display()))?;
+
+		let SHA256 = if Relative == Manifest_File {
+			Manifest_SHA256.to_string()
+		} else {
+			match Relative.strip_prefix("app/") {
+				Some(App_Relative) => {
+					match Known_App.get(App_Relative) {
+						Some(SHA) => SHA.to_ascii_uppercase(),
+
+						None => Hash_File(&Absolute)?,
+					}
+				},
+
+				None => Hash_File(&Absolute)?,
+			}
+		};
+
+		Out.push(Checksum_Row { Path:Relative, SHA256, Bytes:Meta.len() });
+	}
+
+	Ok(Out)
+}
+
 /// Render the canonical checksum file text.
 pub fn Render_Lines(Rows:&[Checksum_Row]) -> String {
 	let mut Text = String::new();
@@ -259,7 +305,7 @@ pub fn Parse(Text:&str) -> Parse_Result {
 		Raw_Lines.pop();
 	}
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Previous:Option<String> = None;
 
@@ -365,9 +411,8 @@ fn Safe_Relative(Path:&str) -> bool {
 	Path == Manifest_File || Path.starts_with("app/")
 }
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::Schema::{Counts, Manifest_File};

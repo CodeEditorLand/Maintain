@@ -23,6 +23,16 @@
 //!   inputs/outputs, rejects cycles and new unowned generated inputs before
 //!   emit, and supplies the ordered producer/stage lists consumers use instead
 //!   of hand-ordered lists.
+//! - `Pipeline`: the one stage DAG/checkpoint orchestrator shared by
+//!   `Build::Driver::Derive::Fn` and `Regenerate::Run::Fn` (semantic stage
+//!   identities, deterministic DAG order, affected-stage selection,
+//!   checkpoint/resume over `Regenerate::Checkpoint`, shared outcome report).
+//! - `Watch`: the filesystem-change-driven incremental development loop: a
+//!   debounced `Hosted::Watch` scope that maps changed files to affected stages
+//!   (`Build::Pipeline`), knowledge shards, verification checks
+//!   (`Validate::Select`) and test suites (`Test::Impact`), and runs only that
+//!   affected work under the single-builder lock (`Build::Transaction::Lock`)
+//!   through the existing checkpoint, gate and test owners.
 //! - `MUST` this module declare only those children; each child owns its
 //!   definitions and invariants.
 //!
@@ -44,6 +54,10 @@ pub mod Transaction;
 pub mod Package;
 
 pub mod Order;
+
+pub mod Pipeline;
+
+pub mod Watch;
 
 #[cfg(feature = "Reactor")]
 pub mod Coordinator;

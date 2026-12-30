@@ -7,14 +7,18 @@
 //!   `Codegen::Engine::{Emit, Show, Table}`, `Codegen::Output::Eliminated`,
 //!   `TypeCheck`, `Render::Template`, `Fact::{Read, Legacy, Regen_Instruction}`
 //!   `Stage` (the stage telemetry and derived-row digest bridge),
-//!   `Validate::CheckRow` (the serialisable validator row), `Registry` (the
-//!   pure generation-registry data tables), `Provenance::{Contract, Model,
-//!   Digest}`, `KnowledgeDCE::{Contract, JSON, Digest}` and
+//!   `Validate::CheckRow` (the serialisable validator row),
+//!   `Provenance::{Contract, Model, Digest}`,
+//!   `KnowledgeDCE::{Contract, JSON, Digest}` and
 //!   `ContributionGraph::Facts::Store_Rows` (the digest-only ingest and
 //!   contribution store-row helpers).
 //! - `MUST` keep every support module reachable from `Maintain` through the
 //!   external crate path (`::Generator::<Path>`); Maintain owns dispatch,
 //!   registry rows, CLI verbs, gates and the generator bodies.
+//! - `MUST NOT` hold the bulk generation-registry data tables: the lower
+//!   `GeneratorRegistry` leaf crate owns them so Generator logic stays free of
+//!   data and every consumer reaches the tables through
+//!   `::GeneratorRegistry::*` with no re-export facade.
 //! - `MUST NOT` depend on `Maintain`; this crate sits below Maintain so a
 //!   change to a Maintain generator, validator or driver never recompiles the
 //!   shared error, write-stage and TypeScript-template support, and a change to
@@ -55,11 +59,11 @@ pub mod ContributionGraph;
 
 pub mod Fact;
 
+pub mod Facts;
+
 pub mod KnowledgeDCE;
 
 pub mod Provenance;
-
-pub mod Registry;
 
 pub mod Render;
 

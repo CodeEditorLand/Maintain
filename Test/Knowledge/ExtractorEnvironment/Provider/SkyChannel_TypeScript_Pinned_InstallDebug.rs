@@ -7,10 +7,9 @@ fn Fn() {
 		"Element/Sky/Source/Function/Sky/Bridge/InstallDebug.ts",
 	);
 
-	let Events = ::Codegen::Sync::Registry::SkyEvent::Spelled::Fn(
-		&crate::Support::LandRoot::Fn(),
-	)
-	.expect("the event table reads");
+	let Events =
+		::Derive::SkyEvent::Spelled::Fn(&crate::Support::LandRoot::Fn())
+			.expect("the event table reads");
 
 	let Found = SkyChannelExtract::Listen::TypeScript::Fn(
 		&Text,

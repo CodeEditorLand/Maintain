@@ -49,6 +49,135 @@
 //!   failure lists every Tauri-shell profile rather than repeating the same
 //!   error per profile silently.
 
+const Check:&str = "ProfileMatrixCheck";
+
+const Owner:&str =
+	"Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs";
+
+const Schema:&str = "land.profile-matrix-check/1";
+
+const Inputs:&[&str] = &[
+	"Element/Maintain/Configuration/Source/Gate/Check/Surface/Profile_Matrix_Check.rs",
+	"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor",
+	"Element/Maintain/Configuration/Source/Build/Resolution/Profile_Descriptor.rs",
+	"Element/Maintain/Configuration/Source/Build/Resolution/Route",
+	"Element/Maintain/Configuration/Source/Build/Resolution/Route.rs",
+	"Element/Common/Configuration/Source/Domain/Profile",
+	"Element/Common/Configuration/Source/Domain/Profile.rs",
+	"Element/Maintain/Configuration/Source/Template",
+	"Element/Maintain/Configuration/Source/Template.rs",
+	"Element/Maintain/Configuration/Source/Configuration",
+	"Element/Maintain/Configuration/Source/Configuration.rs",
+	"Element/Maintain/Configuration/Source/Tools/TauriSurface.rs",
+	"Element/Maintain/Configuration/Source/Tools/TauriConfig.rs",
+	"Element/Maintain/Configuration/Source/Validate/Check/Tauri_Config.rs",
+	".config/land/profiles.toml",
+	".config/land/generated",
+	".vscode/land-config.json",
+	"Cargo.toml",
+	"Element/*/Cargo.toml",
+	"Element/Mountain/Configuration",
+	"Element/Mountain/permissions",
+	"Element/Mountain/capabilities",
+	"Element/Mountain/*",
+	"Element/Mountain/*.svg",
+	"Element/Sky/Source",
+	"Element/Wind/Source",
+	"Element/Rest/Configuration/Source",
+	"Element/Common/Configuration/Source",
+	"Element/Cocoon/Source",
+	"Substrate/Hosted/Source/MIME/FromExtension.rs",
+	"Dependency/Tauri/Dependency/Tauri/crates/tauri/Cargo.toml",
+	"Dependency/Tauri/Dependency/Tauri/crates/tauri/permissions",
+	"Dependency/Tauri/Dependency/PluginsWorkspace/plugins/*/permissions/**",
+	"Target/Knowledge.redb#Upstream.TauriConfig",
+];
+
+fn Generator() -> String { format!("Maintain.Gate.ProfileMatrixCheck@{Schema}") }
+
+fn Configuration() -> [(&'static str, &'static str); 2] {
+	[("check", Check), ("schema", Schema)]
+}
+
+/// Complete declared inputs of the profile-matrix check.
+pub fn Declared_Inputs() -> &'static [&'static str] { Inputs }
+
+/// Complete semantic input digest of the profile-matrix check.
+pub fn Input_Digest(LandRoot:&Path) -> String {
+	crate::Gate::Complete_Inputs::Digest(LandRoot, Inputs)
+}
+
+/// Probe the cached profile-matrix pass outcome for tests and reports.
+pub fn Cache_Probe(
+	LandRoot:&Path,
+) -> Result<Hosted::Stage::Cache::Probe, String> {
+	let Digest = Input_Digest(LandRoot);
+
+	let Config = Configuration();
+
+	crate::Gate::Generation::At::Outcome_Cache::Probe(
+		LandRoot,
+
+		Check,
+
+		"outcome",
+
+		&Digest,
+
+		Owner,
+
+		&Generator(),
+
+		&Config,
+	)
+}
+
+/// Record a passing profile-matrix outcome for tests and reports.
+pub fn Cache_Record(LandRoot:&Path) -> bool {
+	let Digest = Input_Digest(LandRoot);
+
+	let Config = Configuration();
+
+	crate::Gate::Generation::At::Outcome_Cache::Record(
+		LandRoot,
+
+		Check,
+
+		"outcome",
+
+		&Digest,
+
+		Owner,
+
+		&Generator(),
+
+		&Config,
+	)
+}
+
+/// Evict a recorded profile-matrix outcome.
+pub fn Cache_Invalidate(LandRoot:&Path) -> bool {
+	let Digest = Input_Digest(LandRoot);
+
+	let Config = Configuration();
+
+	crate::Gate::Generation::At::Outcome_Cache::Invalidate(
+		LandRoot,
+
+		Check,
+
+		"outcome",
+
+		&Digest,
+
+		Owner,
+
+		&Generator(),
+
+		&Config,
+	)
+}
+
 /// Validate every generated route profile against the build facts it names.
 ///
 /// # Errors
@@ -59,14 +188,83 @@ pub fn Fn() -> Result<(), String> {
 	let LandRoot =
 		::Runtime::Root::Fn::Fn().map_err(|Each| Each.to_string())?;
 
-	let Pairings = crate::Template::Profiles::Source::Fn(&LandRoot)?;
+	let Digest = Input_Digest(&LandRoot);
+
+	let Config = Configuration();
+
+	if let Ok(Probe) = crate::Gate::Generation::At::Outcome_Cache::Probe(
+		&LandRoot,
+
+		Check,
+
+		"outcome",
+
+		&Digest,
+
+		Owner,
+
+		&Generator(),
+
+		&Config,
+	)
+	{
+		if Probe.Is_Hit() {
+			return Ok(());
+		}
+	}
+
+	let Result = Check_Matrix(&LandRoot);
+
+	match &Result {
+		Ok(()) => {
+			let _ = crate::Gate::Generation::At::Outcome_Cache::Record(
+				&LandRoot,
+
+				Check,
+
+				"outcome",
+
+				&Digest,
+
+				Owner,
+
+				&Generator(),
+
+				&Config,
+			);
+		},
+
+		Err(_) => {
+			let _ = crate::Gate::Generation::At::Outcome_Cache::Invalidate(
+				&LandRoot,
+
+				Check,
+
+				"outcome",
+
+				&Digest,
+
+				Owner,
+
+				&Generator(),
+
+				&Config,
+			);
+		},
+	}
+
+	Result
+}
+
+fn Check_Matrix(LandRoot:&Path) -> Result<(), String> {
+	let Pairings = crate::Template::Profiles::Source::Fn(LandRoot)?;
 
 	let Config =
 		crate::Configuration::Load::Workspace::Fn(&LandRoot.to_string_lossy())
 			.map_err(|Each| format!("Land configuration: {Each}"))?;
 
 	let Profiles =
-		crate::Template::Profiles::Resolve::All(&LandRoot, &Config, &Pairings)
+		crate::Template::Profiles::Resolve::All(LandRoot, &Config, &Pairings)
 			.map_err(|Each| format!("route profiles: {Each}"))?;
 
 	let Descriptors = crate::Build::Resolution::Profile_Descriptor::All();
@@ -76,8 +274,7 @@ pub fn Fn() -> Result<(), String> {
 
 	let Rest_Features = Features_Of(&LandRoot.join("Element/Rest/Cargo.toml"))?;
 
-	let Rest_Names:std::collections::BTreeSet<String> =
-		Rest_Features.keys().cloned().collect();
+	let Rest_Names:BBTreeSet<String> = Rest_Features.keys().cloned().collect();
 
 	let mut Findings:Vec<String> = Vec::new();
 
@@ -93,7 +290,7 @@ pub fn Fn() -> Result<(), String> {
 		crate::Build::Resolution::Profile_Descriptor::Invariants::Check_All_Declared(
 			Descriptors,
 
-			&{ let Eliminated: std::collections::BTreeSet<String> = Mountain_Features.keys().cloned().collect(); Eliminated },
+			&{ let Eliminated: BBTreeSet<String> = Mountain_Features.keys().cloned().collect(); Eliminated },
 
 			&Rest_Names,
 		),
@@ -107,10 +304,10 @@ pub fn Fn() -> Result<(), String> {
 
 	// ---- 2. Resolved source profiles and generated descriptors agree -----
 
-	let Resolved_Names:std::collections::BTreeSet<&str> =
+	let Resolved_Names:BBTreeSet<&str> =
 		Profiles.iter().map(|Each| Each.Name.as_str()).collect();
 
-	let Descriptor_Names:std::collections::BTreeSet<&str> =
+	let Descriptor_Names:BBTreeSet<&str> =
 		Descriptors.iter().map(|Each| Each.Name).collect();
 
 	for Name in &Resolved_Names {
@@ -137,7 +334,7 @@ pub fn Fn() -> Result<(), String> {
 	for Descriptor in Descriptors {
 		let Server_Shell =
 			crate::Build::Resolution::Route::Preset::Is_Server_Shell::Fn(
-				&LandRoot,
+				LandRoot,
 				&Descriptor.Preset,
 			)
 			.map_err(|Each| Each.to_string())?;
@@ -156,15 +353,25 @@ pub fn Fn() -> Result<(), String> {
 
 	// ---- 4. Tauri capability/plugin facts from their existing owners ------
 
-	let Surface = crate::Tools::TauriSurface::ValidateRepository(&LandRoot);
+	let Surface = crate::Tools::TauriSurface::ValidateRepository(LandRoot);
 
-	let Tauri_Config = crate::Validate::Check::Tauri_Config::Run(
-		&crate::Validate::Options::Struct {
-			Root:Some(LandRoot.clone()),
+	let Options = crate::Validate::Options::Struct {
+		Root:Some(LandRoot.to_path_buf()),
 
-			..Default::default()
+		..Default::default()
+	};
+
+	// Reuse the shared validator report cache for the `tauri-config` sub-check
+	// so a cold profile-matrix run does not re-scan the Tauri tree twice.
+	let Session = crate::Validate::Incremental::Session::New(LandRoot);
+
+	let Tauri_Config = match crate::Validate::Registry::Find("tauri-config") {
+		Some(Checker) => {
+			crate::Validate::Incremental::Run_Validator(&Session, &Checker, &Options)
 		},
-	);
+
+		None => crate::Validate::Check::Tauri_Config::Run(&Options),
+	};
 
 	let Plugin_Errors:Vec<String> = Tauri_Config
 		.Results
@@ -203,7 +410,7 @@ pub fn Fn() -> Result<(), String> {
 
 	// ---- 5. Contradictory overlay declarations ----------------------------
 
-	Findings.extend(Check_Overlays(&LandRoot)?);
+	Findings.extend(Check_Overlays(LandRoot)?);
 
 	match Findings.is_empty() {
 		true => Ok(()),
@@ -226,7 +433,7 @@ fn Check_Overlays(LandRoot:&Path) -> Result<Vec<String>, String> {
 
 	let mut Findings:Vec<String> = Vec::new();
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Overlay in &Tables.Overlays {
 		if !Seen.insert(Overlay.Name.clone()) {
@@ -279,7 +486,7 @@ fn Check_Overlays(LandRoot:&Path) -> Result<Vec<String>, String> {
 }
 
 /// Read the `[features]` table of a Cargo manifest as feature -> implied items.
-fn Features_Of(At:&Path) -> Result<BTreeMap<String, Vec<String>>, String> {
+fn Features_Of(At:&Path) -> Result<BBTreeMap<String, Vec<String>>, String> {
 	let Text = std::fs::read_to_string(At)
 		.map_err(|Cause| format!("{}: {Cause}", At.display()))?;
 
@@ -310,7 +517,6 @@ fn Features_Of(At:&Path) -> Result<BTreeMap<String, Vec<String>>, String> {
 		.collect())
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

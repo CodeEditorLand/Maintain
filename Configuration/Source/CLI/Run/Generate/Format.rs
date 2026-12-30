@@ -11,14 +11,10 @@
 //!   `CLI::Run::Contract::Dispatch::Fn`.
 
 /// Format the tree: line endings, Markdown tables and four programs.
-pub fn Fn(
-	Only:Option<Vec<crate::Format::Kind::Enum>>,
-
-	DryRun:bool,
-) -> Type<()> {
+pub fn Fn(Only:Option<Vec<::Format::Kind::Enum>>, DryRun:bool) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	crate::Format::Model::Run::Fn(&LandRoot, Only, DryRun)
+	::Format::Model::Run::Fn(&LandRoot, Only, DryRun)
 }
 
 use ::Generator::Runtime::Error::Result::Type;

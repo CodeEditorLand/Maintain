@@ -45,9 +45,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	let mut Directives = Build::New();
 
 	// A changed policy type or manifest has to rebuild the crate.
-	Directives.Watch("Configuration/Source/Policy.rs");
-	Directives.Watch("Configuration/Source/Policy");
-	Directives.Watch("Cargo.toml");
+	Directives.Watch_Existing("Configuration/Source/Policy.rs");
+	Directives.Watch_Existing("Configuration/Source/Policy");
+	Directives.Watch_Existing("Cargo.toml");
 
 	// The package this script runs in is the adapter's own knowledge: the
 	// derivation takes it as an argument and never asks the process where it

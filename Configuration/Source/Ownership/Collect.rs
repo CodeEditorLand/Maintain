@@ -10,7 +10,9 @@
 //!   declared consumers from the host Element, producer owner and producer
 //!   `Inputs`, and runs `Check::Audit` for the gate findings.
 //! - `MUST` derive every row from declarations and filesystem facts; no
-//!   hand-maintained artifact table lives in this module.
+//!   hand-maintained artifact table lives in this module, and the
+//!   `Maintain.Ownership` producer row is read from the generation ledger like
+//!   every other producer (never synthesized as a parallel copy).
 //! - `MUST` scan `.config/land/generated/**` and every `Generated` directory
 //!   under a workspace `Element/**` tree (root Cargo workspace excludes are
 //!   skipped) except `Documentation`, `Target`, `node_modules`, `.git` and
@@ -30,10 +32,9 @@
 //! - Format classification is path/extension based; content semantics stay with
 //!   the owning generator's certificate and gate.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// Derive the ownership map for one Land root.
 pub fn Build(Root:&Path) -> Result<super::Model::Map, String> {
@@ -46,45 +47,12 @@ pub fn Build_From(
 
 	Ledger:&crate::Registry::Ledger::Struct,
 ) -> Result<super::Model::Map, String> {
-	let mut Producers = Collect_Producers(Ledger);
+	Hosted::Scan::Cache::Bind(Root);
 
-	// The ownership generator declares its own projection here until
-	// the unified registry ledger carries the same `Maintain.Ownership` row;
-	// once the ledger row exists it is used instead and no duplicate appears.
-	if !Producers.iter().any(|Each| Each.ID == super::Contract::Domain_ID) {
-		Producers.push(super::Model::Producer {
-			ID:super::Contract::Domain_ID.to_string(),
-			Kind:String::from("Artifact"),
-			Owner:String::from("Maintain"),
-			Crate:super::Contract::Owner_Crate("Maintain"),
-			Producer:super::Contract::Generator.to_string(),
-			Source:String::from(
-				"Element/Maintain/Configuration/Source/Ownership.rs",
-			),
-			Version:super::Contract::Domain_Version.to_string(),
-			Schema:super::Contract::Schema.to_string(),
-			Certificate:String::new(),
-			Gate:String::from("ownership"),
-			Regen:super::Contract::Regen_Command.to_string(),
-			Policy:String::from("CheckedIn"),
-			Inputs:vec![
-				String::from(
-					"Element/Maintain/Configuration/Source/Registry.rs",
-				),
-				String::from("Element/Maintain/Generator/Source/Registry.rs"),
-				String::from("Element/Maintain/Configuration/Source/Registry"),
-				String::from(
-					"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
-				),
-			],
-			Outputs:vec![super::Contract::Map_Artifact_Relative.to_string()],
-		});
+	let Producers = Collect_Producers(Ledger);
 
-		Producers.sort_by(|Left, Right| Left.ID.cmp(&Right.ID));
-	}
-
-	let mut Artifacts:BTreeMap<String, super::Model::Artifact> =
-		BTreeMap::new();
+	let mut Artifacts:BBTreeMap<String, super::Model::Artifact> =
+		BBTreeMap::new();
 
 	for Producer in &Producers {
 		Collect_Declared(Root, Producer, &mut Artifacts);
@@ -94,11 +62,18 @@ pub fn Build_From(
 
 	let mut Disk:Vec<String> = Vec::new();
 
-	Walk_Generated(&Root.join(".config/land/generated"), Root, &mut Disk, true);
+	for File in Generated_Files(&Root.join(".config/land/generated"), true) {
+		Disk.push(Relative_Path(Root, &File));
+	}
 
 	let Excluded = Hosted::Workspace::Exclude_List(Root);
 
-	Walk_Element_Generated(&Root.join("Element"), Root, &Excluded, &mut Disk);
+	Collect_Element_Generated(
+		&Root.join("Element"),
+		Root,
+		&Excluded,
+		&mut Disk,
+	);
 
 	for Relative in Disk {
 		if Artifacts.contains_key(&Relative) {
@@ -135,7 +110,7 @@ pub fn Build_From(
 	}
 
 	for Row in Artifacts.values_mut() {
-		let mut Consumers:BTreeSet<String> = BTreeSet::new();
+		let mut Consumers:BBTreeSet<String> = BBTreeSet::new();
 
 		if !Row.Host.is_empty() {
 			Consumers.insert(Row.Host.clone());
@@ -244,9 +219,9 @@ fn Collect_Declared(
 
 	Producer:&super::Model::Producer,
 
-	Artifacts:&mut BTreeMap<String, super::Model::Artifact>,
+	Artifacts:&mut BBTreeMap<String, super::Model::Artifact>,
 ) {
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Raw in &Producer.Outputs {
 		let Trimmed = Raw.trim();
@@ -287,9 +262,7 @@ fn Collect_Declared(
 		let Metadata = std::fs::metadata(&Absolute).ok();
 
 		if Metadata.as_ref().map(|Each| Each.is_dir()).unwrap_or(false) {
-			let mut Files:Vec<PathBuf> = Vec::new();
-
-			Walk_Files(&Absolute, &mut Files);
+			let Files = Generated_Files(&Absolute, false);
 
 			if Files.is_empty() {
 				Insert_Declared(
@@ -340,7 +313,7 @@ fn Collect_Declared(
 
 /// Insert one declared artifact row, keeping the first producer on a collision.
 fn Insert_Declared(
-	Artifacts:&mut BTreeMap<String, super::Model::Artifact>,
+	Artifacts:&mut BBTreeMap<String, super::Model::Artifact>,
 
 	Relative:&str,
 
@@ -397,7 +370,7 @@ fn Insert_Declared(
 fn Collect_Runtime(
 	Root:&Path,
 
-	Artifacts:&mut BTreeMap<String, super::Model::Artifact>,
+	Artifacts:&mut BBTreeMap<String, super::Model::Artifact>,
 ) {
 	let Store_Exists =
 		Root.join(Common::Profile::Layout::Build::StoreFile::Const).is_file();
@@ -547,52 +520,48 @@ pub fn Relative_Path(Root:&Path, At:&Path) -> String {
 	At.strip_prefix(Root).unwrap_or(At).to_string_lossy().replace('\\', "/")
 }
 
-fn Walk_Generated(
-	Directory:&Path,
-
-	Root:&Path,
-
-	Out:&mut Vec<String>,
-
-	Skip_Test:bool,
-) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
+/// Every artifact file below one generated tree through the shared
+/// `Hosted::Scan::Files` walker: transient staging directories, `.fact.lock`
+/// and the historical generated-tree prune names are skipped.
+fn Generated_Files(Directory:&Path, Skip_Test:bool) -> Vec<PathBuf> {
+	let Skip:&[&str] = if Skip_Test {
+		&["Documentation", "Target", "node_modules", ".git", "Test"]
+	} else {
+		&["Documentation", "Target", "node_modules", ".git"]
 	};
 
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
+	let Skip_File = |Name:&str| Is_Transient_File(Name);
 
-		let Ok(File_Type) = Entry.file_type() else {
-			continue;
-		};
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&[],
 
-		if File_Type.is_dir() {
-			let Name = Entry.file_name();
+		Suffixes:&[],
 
-			let Name = Name.to_string_lossy();
+		Skip_Directories:Skip,
 
-			if matches!(
-				Name.as_ref(),
-				"Documentation" | "Target" | "node_modules" | ".git"
-			) || Is_Transient_Directory(Name.as_ref())
-				|| (Skip_Test && Name == "Test")
-			{
-				continue;
-			}
+		Skip_Directory_Prefix:&[".staging-"],
 
-			Walk_Generated(&Path, Root, Out, Skip_Test);
-		} else if File_Type.is_file() {
-			if Is_Transient_File(&Entry.file_name().to_string_lossy()) {
-				continue;
-			}
+		Skip_File:Some(&Skip_File),
 
-			Out.push(Relative_Path(Root, &Path));
-		}
-	}
+		Excluded:&[],
+
+		Root:None,
+
+		Max_Bytes:None,
+
+		Follow_Links:false,
+
+		Refuse_Errors:false,
+	};
+
+	Hosted::Scan::Files::Fn(Directory, &Options)
 }
 
-fn Walk_Element_Generated(
+/// Discover every `Generated` directory under the Element tree through the
+/// shared `Hosted::Walk::Entries` listing and collect its files through the
+/// shared scanner; authored `Generated` module/declaration trees stay owned by
+/// their authored module.
+fn Collect_Element_Generated(
 	Directory:&Path,
 
 	Root:&Path,
@@ -601,18 +570,12 @@ fn Walk_Element_Generated(
 
 	Out:&mut Vec<String>,
 ) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		let Ok(File_Type) = Entry.file_type() else {
+	for Path in Hosted::Walk::Entries::Fn(Directory) {
+		let Ok(Meta) = std::fs::symlink_metadata(&Path) else {
 			continue;
 		};
 
-		if !File_Type.is_dir() {
+		if !Meta.is_dir() {
 			continue;
 		}
 
@@ -620,22 +583,21 @@ fn Walk_Element_Generated(
 			continue;
 		}
 
-		let Name = Entry.file_name();
-
-		let Name = Name.to_string_lossy();
+		let Name = Path
+			.file_name()
+			.map(|Each| Each.to_string_lossy().into_owned())
+			.unwrap_or_default();
 
 		if matches!(
-			Name.as_ref(),
+			Name.as_str(),
 			"Documentation" | "Target" | "node_modules" | ".git" | "Test"
-		) || Is_Transient_Directory(Name.as_ref())
+		) || Is_Transient_Directory(Name.as_str())
 		{
 			continue;
 		}
 
 		if Name == "Generated" {
-			let mut Files:Vec<PathBuf> = Vec::new();
-
-			Walk_Files(&Path, &mut Files);
+			let Files = Generated_Files(&Path, false);
 
 			if Is_Authored_Generated(&Path, &Files) {
 				continue;
@@ -648,7 +610,7 @@ fn Walk_Element_Generated(
 			continue;
 		}
 
-		Walk_Element_Generated(&Path, Root, Excluded, Out);
+		Collect_Element_Generated(&Path, Root, Excluded, Out);
 	}
 }
 
@@ -656,7 +618,8 @@ fn Walk_Element_Generated(
 /// emitted output tree: a Rust module directory with a sibling `Generated.rs`
 /// index whose files carry no canonical provenance banner, or a vendored
 /// `.d.ts`-only declaration tree. Such files are owned by their authored
-/// module, not by a generator row.
+/// module, not by a generator row. Banner probes are cached parsed metadata
+/// keyed by file stamp.
 fn Is_Authored_Generated(Directory:&Path, Files:&[PathBuf]) -> bool {
 	let Module_Dir = Directory.with_file_name("Generated.rs").is_file();
 
@@ -672,50 +635,18 @@ fn Is_Authored_Generated(Directory:&Path, Files:&[PathBuf]) -> bool {
 	}
 
 	!Files.iter().any(|File| {
-		std::fs::read_to_string(File)
-			.map(|Text| {
+		Hosted::Scan::File::Parsed(
+			"ownership-provenance-banner",
+			File,
+			|Text| {
 				Text.lines()
 					.take(64)
 					.any(|Line| Hosted::Provenance::Parse::Fn(Line).is_some())
-			})
-			.unwrap_or(false)
+			},
+		)
+		.map(|Found| *Found)
+		.unwrap_or(false)
 	})
-}
-
-fn Walk_Files(Directory:&Path, Out:&mut Vec<PathBuf>) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		let Ok(File_Type) = Entry.file_type() else {
-			continue;
-		};
-
-		if File_Type.is_dir() {
-			let Name = Entry.file_name();
-
-			let Name = Name.to_string_lossy();
-
-			if matches!(
-				Name.as_ref(),
-				"Documentation" | "Target" | "node_modules" | ".git"
-			) || Is_Transient_Directory(Name.as_ref())
-			{
-				continue;
-			}
-
-			Walk_Files(&Path, Out);
-		} else if File_Type.is_file() {
-			if Is_Transient_File(&Entry.file_name().to_string_lossy()) {
-				continue;
-			}
-
-			Out.push(Path);
-		}
-	}
 }
 
 /// Whether a directory name is transient write staging, never an artifact.

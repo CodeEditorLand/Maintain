@@ -2,16 +2,20 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Path) -> Result<(), String>`: static, read-only check run inside
-//!   `Build::Driver::Derive::Fn` (so every non-dry-run `Maintain Build` runs
-//!   it) that fails when a registered producer or gate is no longer reachable
-//!   from the normal build graph. It reads the build driver and gate sources at
-//!   compile time (`include_str!`), so the check is a ratchet on the wiring
-//!   itself, not a second registry.
+//! - `Fn(&Path) -> Result<(), String>`: static, read-only check run as the
+//!   `Integrality` stage of `Build::Pipeline` (so every non-dry-run `Maintain
+//!   Build` and `Maintain Regenerate` runs it) that fails when a registered
+//!   producer or gate is no longer reachable from the normal build graph. It
+//!   reads the shared DAG owner and gate sources at compile time
+//!   (`include_str!`), so the check is a ratchet on the wiring itself, not a
+//!   second registry.
 //! - `MUST` verify each link of the graph:
-//!   - `Build::Driver::Derive::Fn` still calls `Facts::Ensure::Auto_Gated`,
-//!     `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog::All()` +
-//!     `(Entry.Emit)`, `Build::Driver::Integrality::Fn` and `Gate::Fn()`;
+//!   - `Build::Pipeline` (reached by `Build::Driver::Derive::Fn` and
+//!     `Regenerate::Run::Fn`) still calls `Build::Order::Check`,
+//!     `Facts::Ensure::Auto_Gated`, `Codegen::Engine::All::Fn::Fn`,
+//!     `Derivation::Catalog::All()` + `(Entry.Emit)`,
+//!     `StateAuthority::Publish`, `Registry::Projection::Publish`,
+//!     `Build::Driver::Integrality::Fn` and `Gate::Fn()`;
 //!   - every `Codegen::Engine::Verb::Enum` spelling (`Verb.rs`) is either in
 //!     `Codegen::Engine::All::Operations::Const` or one of the two classified
 //!     non-`All` verbs: `Reconcile` (compares a Plan with an Export, emits
@@ -56,8 +60,8 @@
 pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	let mut Problems:Vec<String> = Vec::new();
 
-	// 1. The one build hook (`Build::Driver::Derive::Fn`) reaches each stage.
-	let Hook = include_str!("Derive.rs");
+	// 1. The one stage DAG (`Build::Pipeline`) reaches each stage.
+	let Hook = include_str!("../Pipeline.rs");
 
 	for (Needle, Missing) in [
 		(
@@ -96,7 +100,7 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 	] {
 		if !Hook.contains(Needle) {
 			Problems.push(format!(
-				"Build::Driver::Derive::Fn no longer reaches `{Needle}`: {Missing}"
+				"Build::Pipeline no longer reaches `{Needle}`: {Missing}"
 			));
 		}
 	}
@@ -177,61 +181,87 @@ pub fn Fn(_LandRoot:&Path) -> Result<(), String> {
 		}
 	}
 
-	// 3. The gate harness reaches the codegen check, the template check and the
-	// derivation rows.
+	// 3. The gate harness reaches the bounded Gate::Checks table, the codegen
+	// and template checks, the named gate checks and the derivation rows.
 	let Gate_Source = include_str!("../../Gate.rs");
 
-	for (Needle, Missing) in [
+	let Gate_Checks_Source = include_str!("../../Gate/Checks.rs");
+
+	let Gate_Incremental_Source = include_str!("../../Gate/Incremental.rs");
+
+	for (Needle, Source, Missing) in [
 		(
-			"Codegen_Check::Fn()",
-			"codegen freshness (`Maintain Codegen --Check`) is not gated",
+			"crate::Gate::Incremental::Run_All(",
+			Gate_Source,
+			"the gate harness does not run the bounded incremental check runner",
 		),
 		(
-			"Template_Check::Fn()",
-			"template/profile freshness (including the `Profiles` codegen verb) is not gated",
+			"crate::Gate::Checks::All()",
+			Gate_Incremental_Source,
+			"the bounded Gate::Checks table is not reached by the gate harness",
 		),
 		(
-			"Gate::Derivation::Fn()",
+			"crate::Registry::Derivation_Gates()",
+			Gate_Incremental_Source,
 			"the derivation catalog, generation ledger and `Validate` harness are not gated",
 		),
 		(
-			"MountainEffectClaimsCheck",
+			"Codegen_Check::Fn",
+			Gate_Checks_Source,
+			"codegen freshness (`Maintain Codegen --Check`) is not gated",
+		),
+		(
+			"Template_Check::Fn",
+			Gate_Checks_Source,
+			"template/profile freshness (including the `Profiles` codegen verb) is not gated",
+		),
+		(
+			"Name:\"MountainEffectClaimsCheck\"",
+			Gate_Checks_Source,
 			"the committed EffectClaims freshness gate is not wired into Gate::Fn",
 		),
 		(
-			"TrackModelCheck",
+			"Name:\"TrackModelCheck\"",
+			Gate_Checks_Source,
 			"the committed TrackModel freshness gate is not wired into Gate::Fn",
 		),
 		(
-			"TypeScriptValidity",
+			"Name:\"TypeScriptValidity\"",
+			Gate_Checks_Source,
 			"generated TypeScript validity is not wired into Gate::Fn",
 		),
 		(
-			"Services_Parity",
+			"Name:\"Services_Parity\"",
+			Gate_Checks_Source,
 			"the Services manifest parity gate is not wired into Gate::Fn",
 		),
 		(
-			"BuildEnvReadCheck",
+			"Name:\"BuildEnvReadCheck\"",
+			Gate_Checks_Source,
 			"the raw environment-read ratchet owner is not wired into Gate::Fn",
 		),
 		(
-			"GenerationRegistryCheck",
+			"Name:\"GenerationRegistryCheck\"",
+			Gate_Checks_Source,
 			"the generation registry check is not wired into Gate::Fn",
 		),
 		(
-			"GenerationCollisionCheck",
+			"Name:\"GenerationCollisionCheck\"",
+			Gate_Checks_Source,
 			"the generation output-collision check is not wired into Gate::Fn",
 		),
 		(
-			"GenerationSpliceCheck",
+			"Name:\"GenerationSpliceCheck\"",
+			Gate_Checks_Source,
 			"the generation splice allowlist check is not wired into Gate::Fn",
 		),
 		(
-			"GenerationProvenanceCheck",
+			"Name:\"GenerationProvenanceCheck\"",
+			Gate_Checks_Source,
 			"the generated-output provenance banner check is not wired into Gate::Fn",
 		),
 	] {
-		if !Gate_Source.contains(Needle) {
+		if !Source.contains(Needle) {
 			Problems.push(format!(
 				"Gate::Fn no longer reaches `{Needle}`: {Missing}"
 			));

@@ -14,14 +14,16 @@ fn Fn() {
 		"Configuration/Source/Console/Dispatch/Key",
 		"Derive/Source/FactKeys",
 		"Generator/Source",
+		"GeneratorRegistry/Source",
 		"Codegen/Source/Generator",
 	] {
-		std::fs::create_dir_all(Maintain.join(Relative)).expect("create source");
+		std::fs::create_dir_all(Maintain.join(Relative))
+			.expect("create source");
 	}
 
 	std::fs::write(
 		Maintain.join("Cargo.toml"),
-		"[package]\nname = \"Maintain\"\nversion = \"0.0.1\"\n"
+		"[package]\nname = \"Maintain\"\nversion = \"0.0.1\"\n",
 	)
 	.expect("write Maintain Cargo.toml");
 
@@ -43,7 +45,7 @@ fn Fn() {
 			"pub const KeysRust:&str = \"Element/Mountain/Configuration/Generated/Fact/Keys.rs\";\n",
 		),
 		(
-			"Generator/Source/Registry.rs",
+			"GeneratorRegistry/Source/Library.rs",
 			"pub const Output:&str = \"Element/Mountain/Configuration/Generated/Fact/Keys.rs\";\n",
 		),
 		(

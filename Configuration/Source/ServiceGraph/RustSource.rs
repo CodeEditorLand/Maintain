@@ -11,8 +11,9 @@
 //!
 //! ## Limits
 //!
-//! - Relies on `proc-macro2`'s `span-locations` feature (enabled by the
-//!   workspace dependency); an out-of-range span yields an empty slice.
+//! - Relies on `proc-macro2`'s `span-locations` feature (declared by
+//!   Maintain's `proc-macro2` dependency); an out-of-range span yields an
+//!   empty slice.
 
 /// A parsed Rust source text with its line-start byte offsets.
 pub struct Struct<'a> {

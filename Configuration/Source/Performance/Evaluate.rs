@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Sample_Map(&[Sample]) -> BTreeMap<String, Vec<u64>>`: indexes samples by
+//! - `Sample_Map(&[Sample]) -> BBTreeMap<String, Vec<u64>>`: indexes samples by
 //!   benchmark ID.
 //! - `Build_Samples(Rows, Values, Sources) -> Vec<Sample>`: projects recorded
 //!   values into `Hosted::Stage::Budget::Sample` rows in catalog order.
@@ -24,8 +24,8 @@
 /// Index samples by benchmark ID.
 pub fn Sample_Map(
 	Samples:&[Hosted::Stage::Budget::Sample],
-) -> std::collections::BTreeMap<String, Vec<u64>> {
-	let mut Out = std::collections::BTreeMap::new();
+) -> BBTreeMap<String, Vec<u64>> {
+	let mut Out = BBTreeMap::new();
 
 	for Each in Samples {
 		Out.insert(Each.Benchmark.clone(), Each.Values.clone());
@@ -38,9 +38,9 @@ pub fn Sample_Map(
 pub fn Build_Samples(
 	Rows:&[super::Model::Benchmark],
 
-	Values:&std::collections::BTreeMap<String, Vec<u64>>,
+	Values:&BBTreeMap<String, Vec<u64>>,
 
-	Sources:&std::collections::BTreeMap<String, Vec<String>>,
+	Sources:&BBTreeMap<String, Vec<String>>,
 ) -> Vec<Hosted::Stage::Budget::Sample> {
 	let mut Out = Vec::new();
 
@@ -76,9 +76,9 @@ pub fn Build_Samples(
 pub fn Evaluate_Rows(
 	Rows:&[super::Model::Benchmark],
 
-	Baseline:&std::collections::BTreeMap<String, Vec<u64>>,
+	Baseline:&BBTreeMap<String, Vec<u64>>,
 
-	Measured:&std::collections::BTreeMap<String, Vec<u64>>,
+	Measured:&BBTreeMap<String, Vec<u64>>,
 ) -> Vec<Hosted::Stage::Budget::Evaluation_Row> {
 	let mut Out = Vec::new();
 
@@ -177,3 +177,5 @@ pub fn Check(Report:&Hosted::Stage::Budget::Report) -> Result<(), String> {
 
 	Err(format!("performance regression(s): {}{Suffix}", Parts.join("; ")))
 }
+
+use bbtree::unsync::BBTreeMap;

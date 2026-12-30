@@ -42,10 +42,7 @@ pub(crate) fn Fn(LandRoot:&Path) -> Type<String> {
 	Ok(Kernel::Identity::DigestOf::Fn(&Parts.join("|")))
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet, HashMap},
-	path::{Component, Path, PathBuf},
-};
+use std::path::{Component, Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use ::Generator::Runtime::Error::{Enum, Result::Type};

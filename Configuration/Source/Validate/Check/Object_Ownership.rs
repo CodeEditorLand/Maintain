@@ -33,7 +33,7 @@
 //! - The command catalogue gate reads the generated files as text; it does not
 //!   read `Target/Knowledge.redb`.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use crate::Validate::{Options, Report};
 
@@ -141,7 +141,7 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 		return;
 	}
 
-	let mut Pairs:BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Pairs:BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	let mut Duplicates:Vec<String> = Vec::new();
 
@@ -201,7 +201,7 @@ fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Marker = "ContributionCommand { ID:\"";
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Duplicates:Vec<String> = Vec::new();
 

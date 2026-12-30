@@ -15,12 +15,19 @@
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; `Run` owns the cargo/Carnage
-//!   wrapper and `Telemetry` owns the forbidden-symbol scan over built output.
+//!   wrapper, `Impact` owns incremental selection and cached pass outcomes over
+//!   `Validate::Select` and `Validate::Incremental`, `Shard` owns bounded
+//!   parallel per-shard execution with cache pre-probe and memory-aware worker
+//!   sizing, and `Telemetry` owns the forbidden-symbol scan over built output.
+//!   The scenario runner lives in the lower `Scenario` leaf crate
+//!   (`::Scenario::<Child>`).
 //!
 //! Schema index: this file declares its children and holds no definition.
 
 pub mod Run;
 
-pub mod Scenario;
+pub mod Impact;
+
+pub mod Shard;
 
 pub mod Telemetry;

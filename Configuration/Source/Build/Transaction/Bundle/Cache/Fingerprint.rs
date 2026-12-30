@@ -1,7 +1,11 @@
 //! # Build::Transaction::Bundle::Cache::Fingerprint: content digest over the workbench bundle stage inputs
 
 /// Format/key version tag; bump when the fingerprint material changes.
-const TAG:&str = "maintain-bundle/3";
+const TAG:&str = "maintain-bundle/4";
+
+/// Semantic identity of the Rest workbench bundler folded into the key.
+/// Bump when bundler semantics change (never on a rebuild).
+pub(crate) const GENERATOR:&str = "Rest.WorkbenchBundle@1";
 
 /// Environment variables that shape the Rest workbench bundle beyond the
 /// request document itself: the bundle-specific switches followed by every
@@ -29,7 +33,10 @@ fn Env_Names() -> Vec<&'static str> {
 }
 
 /// Content digest of the bundle stage inputs, or `None` when the stage cannot
-/// be fingerprinted safely (the Rest generator binary is absent or unreadable).
+/// be fingerprinted safely (the Rest generator binary is absent or not a
+/// file). The binary is checked for availability only; its size and
+/// modification time are never part of the key, which carries the semantic
+/// `GENERATOR` version instead.
 pub(crate) fn Fn(
 	Request:&Request,
 
@@ -37,15 +44,13 @@ pub(crate) fn Fn(
 
 	Generator:Option<&Path>,
 
-	Env:&HashMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 ) -> Option<String> {
 	let Meta = std::fs::metadata(Generator?).ok()?;
 
 	if !Meta.is_file() {
 		return None;
 	}
-
-	let Mtime = Hosted::Time::Unix_Nanos::Fn(Meta.modified().ok()?);
 
 	// The explicit test-build identity is part of the bundle cache key: a
 	// test-staged Rest tree must not reuse a product bundle (and vice versa).
@@ -115,9 +120,7 @@ pub(crate) fn Fn(
 
 	Material.extend_from_slice(b"generator\0");
 
-	Material.extend_from_slice(&Meta.len().to_be_bytes());
-
-	Material.extend_from_slice(&Mtime.to_be_bytes());
+	Material.extend_from_slice(GENERATOR.as_bytes());
 
 	Material.push(0);
 
@@ -135,6 +138,8 @@ fn Push(Material:&mut Vec<u8>, Label:&str, Value:&str) {
 	Material.push(0);
 }
 
-use std::{collections::HashMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Build::Transaction::Bundle::Contract::Request::Struct as Request;

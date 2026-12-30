@@ -1,0 +1,32 @@
+# DeriveRuntime - the Derive Runtime derivation cluster: runtime extraction and resolution
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DeriveRuntime - the Derive Runtime derivation cluster: runtime extraction and resolution"
+edition.workspace = true
+license.workspace = true
+name = "DeriveRuntime"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DeriveRuntime"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Generator = { workspace = true }
+Lexeme = { workspace = true }
+
+# --- External crates ---
+serde = { workspace = true }
+serde_json = { workspace = true }

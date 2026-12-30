@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(ConfigPath:&Path) -> Type<HashMap<String, Profile>>`: read
+//! - `Fn(ConfigPath:&Path) -> Type<BBTreeMap<String, Profile>>`: read
 //!   `ConfigPath` as JSON, parse the `profiles` object, and return every entry
 //!   that deserializes as a `Profile`, keyed by the object key.
 //! - `MUST` return `Err(Enum::ConfigNotFound)` when the file cannot be read and
@@ -29,14 +29,14 @@
 ///
 /// Returns `Enum::ConfigNotFound` when `ConfigPath` cannot be read and
 /// `Enum::ConfigParse` when its text is not valid JSON.
-pub fn Fn(ConfigPath:&Path) -> Type<HashMap<String, Profile>> {
+pub fn Fn(ConfigPath:&Path) -> Type<BBTreeMap<String, Profile>> {
 	let Content = std::fs::read_to_string(ConfigPath)
 		.map_err(|_Cause| Enum::ConfigNotFound(ConfigPath.to_path_buf()))?;
 
 	let Config:serde_json::Value = serde_json::from_str(&Content)
 		.map_err(|Cause| Enum::ConfigParse(Cause.to_string()))?;
 
-	let mut Profiles = HashMap::new();
+	let mut Profiles = BBTreeMap::new();
 
 	match M!(Config |> Key("profiles") |> Objected) {
 		Some(Declared) => {
@@ -57,7 +57,9 @@ pub fn Fn(ConfigPath:&Path) -> Type<HashMap<String, Profile>> {
 	Ok(Profiles)
 }
 
-use std::{collections::HashMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Run::{
 	Entry::Error::{Enum, Result::Type},

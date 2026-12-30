@@ -1,7 +1,11 @@
 //! # Build::Transaction::Frontend::Fingerprint: content digest over the frontend stage inputs
 
 /// Format/key version tag; bump when the fingerprint material changes.
-const TAG:&str = "maintain-frontend/3";
+const TAG:&str = "maintain-frontend/4";
+
+/// Semantic identity of the Maintain pages generator folded into the key.
+/// Bump when pages generation semantics change (never on a rebuild).
+pub(crate) const GENERATOR:&str = "Maintain.Frontend.Pages@1";
 
 /// Environment variables that shape the Sky pages build: the frontend-specific
 /// route selection and Rest-bundle handoff keys, followed by every define key
@@ -34,13 +38,16 @@ fn Env_Names() -> Vec<&'static str> {
 
 /// Content digest of the frontend stage inputs, or `None` when the stage
 /// cannot be fingerprinted safely (time-based development `Increment`, or a
-/// missing compiled Rest tree).
+/// missing compiled Rest tree). The optional generator path is accepted for
+/// caller compatibility and is never part of the key: the generator identity
+/// is the semantic `GENERATOR` version, not executable size or modification
+/// time.
 pub(crate) fn Fn(
 	Root:&std::path::Path,
 
-	Env:&std::collections::HashMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
-	Generator:Option<&std::path::Path>,
+	_Generator:Option<&std::path::Path>,
 ) -> Option<String> {
 	let Effective = Effective_Env(Env);
 
@@ -137,37 +144,23 @@ pub(crate) fn Fn(
 		}
 	}
 
-	// The Maintain binary that runs `Pages` (and therefore Astro) is part of
-	// the generator identity: a rebuild can change the pages without any Sky
-	// source changing. Size and mtime are used; a rebuild is a conservative
-	// miss.
-	if let Some(At) = Generator {
-		if let Ok(Meta) = std::fs::metadata(At) {
-			Material.extend_from_slice(b"generator\0");
+	// The Maintain pages generator semantics are part of the identity: bump
+	// `GENERATOR` when pages generation can change without any Sky source
+	// changing. The executable's size and modification time are never part of
+	// the key, so rebuilding an unchanged generator keeps the cache warm.
+	Material.extend_from_slice(b"generator\0");
 
-			Material.extend_from_slice(&Meta.len().to_be_bytes());
+	Material.extend_from_slice(GENERATOR.as_bytes());
 
-			Material.extend_from_slice(
-				&Meta
-					.modified()
-					.map(Hosted::Time::Unix_Nanos::Fn)
-					.unwrap_or(0)
-					.to_be_bytes(),
-			);
-
-			Material.push(0);
-		}
-	}
+	Material.push(0);
 
 	Some(Hosted::Digest::Bytes::Fn(&Material))
 }
 
 /// The effective child environment: the driver's process environment with the
 /// resolved `Env` pairs overriding it, matching `Command::envs` inheritance.
-fn Effective_Env(
-	Env:&std::collections::HashMap<String, String>,
-) -> std::collections::BTreeMap<String, String> {
-	let mut Out:std::collections::BTreeMap<String, String> =
+fn Effective_Env(Env:&BBTreeMap<String, String>) -> BBTreeMap<String, String> {
+	let mut Out:BBTreeMap<String, String> =
 		Hosted::Environment::Read::Vars().into_iter().collect();
 
 	for (Key, Value) in Env {
@@ -179,7 +172,7 @@ fn Effective_Env(
 
 /// Whether the pages embed a value that changes on every run: the time-based
 /// development `Increment` (`Common::Build::Increment::Resolve`).
-fn Volatile(Env:&std::collections::BTreeMap<String, String>) -> bool {
+fn Volatile(Env:&BBTreeMap<String, String>) -> bool {
 	let Set = |Name:&str| {
 		Env.get(Name).map(|Value| !Value.trim().is_empty()).unwrap_or(false)
 	};
@@ -195,9 +188,7 @@ fn Volatile(Env:&std::collections::BTreeMap<String, String>) -> bool {
 /// frontend names, the presence of `LAND_REST_BUNDLE_MANIFEST` (mode switch
 /// only; its path carries the per-build id), and every `Tier*` value the
 /// Astro config mirrors into `import.meta.env`.
-fn Env_Factors(
-	Env:&std::collections::BTreeMap<String, String>,
-) -> Vec<(String, String)> {
+fn Env_Factors(Env:&BBTreeMap<String, String>) -> Vec<(String, String)> {
 	let mut Out:Vec<(String, String)> = Vec::new();
 
 	for Name in Env_Names() {
@@ -334,3 +325,5 @@ fn Collect<F:Fn(&str) -> bool>(
 		}
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

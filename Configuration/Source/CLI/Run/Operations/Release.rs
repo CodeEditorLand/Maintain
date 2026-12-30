@@ -25,7 +25,7 @@ pub fn Fn(
 ) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	crate::Release::Plan::Fn(
+	::Release::Plan::Fn(
 		&LandRoot,
 		&Version,
 		From.as_deref(),

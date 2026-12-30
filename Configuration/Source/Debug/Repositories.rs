@@ -12,12 +12,10 @@
 
 /// Print every repository of the tree and the submodules it declares.
 pub(in crate::Debug) fn Fn(LandRoot:&Path) -> Type<()> {
-	for Each in crate::Repository::Read::Walk::Tree::Fn(LandRoot)? {
+	for Each in ::Repository::Read::Walk::Tree::Fn(LandRoot)? {
 		println!("repo\t{}\t{}", Each.Name, Each.Path.display());
 
-		for Nested in
-			crate::Repository::Gitlink::Declare::Submodules::Fn(&Each)?
-		{
+		for Nested in ::Repository::Gitlink::Declare::Submodules::Fn(&Each)? {
 			let State = match Nested.Initialised {
 				true => "initialised",
 

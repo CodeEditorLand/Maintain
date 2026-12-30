@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `EffectClaimsGateCreatesTemporaryStore`,
-//!   `MissingEffectClaimsFactIsRefused`, `Profile_Invariants`.
+//!   `Incremental`, `MissingEffectClaimsFactIsRefused`, `Profile_Invariants`.
 //!
 //! ## Limits
 //!
@@ -11,6 +11,9 @@
 
 #[path = "Gate/EffectClaimsGateCreatesTemporaryStore.rs"]
 pub mod EffectClaimsGateCreatesTemporaryStore;
+
+#[path = "Gate/Incremental.rs"]
+pub mod Incremental;
 
 #[path = "Gate/MissingEffectClaimsFactIsRefused.rs"]
 pub mod MissingEffectClaimsFactIsRefused;

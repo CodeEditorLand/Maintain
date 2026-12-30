@@ -132,7 +132,7 @@ pub(crate) fn Remove_Stale(
 
 	Rows:&[Hosted::Stage::Cache::Output],
 ) -> u64 {
-	let Allowed:std::collections::BTreeSet<&str> =
+	let Allowed:BBTreeSet<&str> =
 		Rows.iter().map(|Each| Each.At.as_str()).collect();
 
 	let mut Removed = 0u64;
@@ -148,7 +148,7 @@ fn Prune(
 
 	Dir:&std::path::Path,
 
-	Allowed:&std::collections::BTreeSet<&str>,
+	Allowed:&BBTreeSet<&str>,
 
 	Removed:&mut u64,
 ) {
@@ -215,5 +215,7 @@ fn Walk(
 		}
 	}
 }
+
+use bbtree::unsync::BBTreeSet;
 
 use super::{Marker::Marker as Record, Sky_Digest};

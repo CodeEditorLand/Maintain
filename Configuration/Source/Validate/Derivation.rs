@@ -292,15 +292,22 @@ fn Check_Certificate_Catalog(
 		Policy:Certificate.Policy.clone(),
 	};
 
-	let mut Findings = Hosted::Derivation::Drift::Verify_Certificate_With(
+	let Snapshot =
+		::Generator::Provenance::Digest::Open_Derived_Snapshot(Root);
+
+	let Session =
+		::Generator::Provenance::Digest::Session::New(Root, Snapshot.as_ref());
+
+	let Resolve = |Row:&Hosted::Certificate::DigestRow, _:&Path| {
+		Session.Certificate_Row(&Certificate, Row)
+	};
+
+	let mut Findings = crate::Validate::Certificate::Verify_Certificate_With(
 		Root,
 		Relative,
 		&Certificate,
 		&Generator,
-		::Generator::Provenance::Digest::Resolve_Certificate_Row(
-			&Certificate,
-			Root,
-		),
+		Resolve,
 	);
 
 	match (Entry.Check)(Machine, Root) {
@@ -381,7 +388,7 @@ fn Build_Matrix(
 	let Descriptors_Text =
 		Read_Text(&Root.join(".config/land/generated/Profile_Descriptors.rs"))?;
 
-	let Descriptors:std::collections::BTreeMap<String, Parse::Descriptor> =
+	let Descriptors:BBTreeMap<String, Parse::Descriptor> =
 		Parse::Extract_Descriptor_Entries(&Descriptors_Text)?
 			.into_iter()
 			.map(|Each| (Each.Name.clone(), Each))
@@ -649,4 +656,5 @@ pub fn Shared() -> Option<Box<dyn Provider>> {
 	}))
 }
 
+use bbtree::unsync::BBTreeMap;
 use ::Runtime::Root as Runtime_Root;

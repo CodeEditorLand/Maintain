@@ -25,7 +25,7 @@
 //!   findings so a future manifest change that makes order observable surfaces
 //!   in the certificate instead of silently changing a winner.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{
 	Facts::{ContributionFact, InputFacts, ManifestExtension, Supplemental},
@@ -96,7 +96,7 @@ pub fn Digest_Of(Output:&Output) -> String {
 
 /// Keep the last occurrence of each key, preserving the surviving row order.
 fn Dedup_Last<T>(Rows:Vec<T>, Key:impl Fn(&T) -> String) -> Vec<T> {
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Out:Vec<T> = Vec::new();
 
@@ -112,9 +112,9 @@ fn Dedup_Last<T>(Rows:Vec<T>, Key:impl Fn(&T) -> String) -> Vec<T> {
 }
 
 fn Insert_Alias(
-	Aliases:&mut BTreeMap<String, String>,
+	Aliases:&mut BBTreeMap<String, String>,
 
-	Conflicts:&mut BTreeMap<String, BTreeSet<String>>,
+	Conflicts:&mut BBTreeMap<String, BBTreeSet<String>>,
 
 	Key:String,
 
@@ -158,7 +158,7 @@ fn Collect_Collisions(
 
 	Rows:Vec<(String, String)>,
 ) {
-	let mut Languages:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut Languages:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Key, Language) in Rows {
 		Languages.entry(Key).or_default().insert(Language);
@@ -202,9 +202,9 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 
 	let mut Language_IDs:Vec<String> = Vec::new();
 
-	let mut Aliases:BTreeMap<String, String> = BTreeMap::new();
+	let mut Aliases:BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut Conflicts:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut Conflicts:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for Extension in Language_Rows(&Contributions.Extensions) {
 		for Language in &Extension.Languages {
@@ -375,7 +375,7 @@ pub fn Fn(Input:&InputFacts) -> Result<Output, String> {
 
 	Language_IDs.dedup();
 
-	let Known:BTreeSet<String> = Language_IDs.iter().cloned().collect();
+	let Known:BBTreeSet<String> = Language_IDs.iter().cloned().collect();
 
 	for Alias in &Supplemental.Aliases {
 		let Key = Alias_Key(&Alias.Alias);

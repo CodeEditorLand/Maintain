@@ -22,4 +22,4 @@ pub struct Struct {
 	pub Findings:Vec<String>,
 }
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;

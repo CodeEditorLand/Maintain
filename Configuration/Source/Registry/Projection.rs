@@ -32,11 +32,11 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 		"Header",
 		vec![
 			Text("Kind", "Header"),
-			Text("Schema", ::Generator::Registry::Generation_Schema),
+			Text("Schema", ::GeneratorRegistry::Generation_Schema),
 		],
 	));
 
-	for (Order, Value) in ::Generator::Registry::Owners().iter().enumerate() {
+	for (Order, Value) in ::GeneratorRegistry::Owners().iter().enumerate() {
 		Out.push(Row(
 			&format!("Owner/{}", Value.Name),
 			vec![
@@ -49,7 +49,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 		));
 	}
 
-	for (Order, Value) in ::Generator::Registry::Generators().iter().enumerate()
+	for (Order, Value) in ::GeneratorRegistry::Generators().iter().enumerate()
 	{
 		Out.push(Row(
 			&format!("Generator/{}", Value.ID),
@@ -77,18 +77,18 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 		));
 	}
 
-	let mut Artifacts:Vec<(u8, &::Generator::Registry::Ledger_Row)> =
+	let mut Artifacts:Vec<(u8, &::GeneratorRegistry::Ledger_Row)> =
 		Vec::new();
 
-	for Each in ::Generator::Registry::Derivations() {
-		if Each.Section == ::Generator::Registry::Section::Artifacts {
+	for Each in ::GeneratorRegistry::Derivations() {
+		if Each.Section == ::GeneratorRegistry::Section::Artifacts {
 			if let Some(Order) = Each.Artifact_Order {
 				Artifacts.push((Order, &Each.Ledger));
 			}
 		}
 	}
 
-	for Each in ::Generator::Registry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Other_Artifacts() {
 		Artifacts.push((Each.Order, &Each.Ledger));
 	}
 
@@ -117,7 +117,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 		));
 	}
 
-	for (Order, Value) in ::Generator::Registry::Findings().iter().enumerate() {
+	for (Order, Value) in ::GeneratorRegistry::Findings().iter().enumerate() {
 		Out.push(Row(
 			&format!("Finding/{}", Value.ID),
 			vec![
@@ -131,7 +131,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 		));
 	}
 
-	for (Order, Value) in ::Generator::Registry::Overlaps().iter().enumerate() {
+	for (Order, Value) in ::GeneratorRegistry::Overlaps().iter().enumerate() {
 		Out.push(Row(
 			&format!("Overlap/{Value}"),
 			vec![
@@ -143,7 +143,7 @@ pub fn Rows() -> Vec<Store::Derived::Row::Type> {
 	}
 
 	for (Order, Value) in
-		::Generator::Registry::Splice_Allow().iter().enumerate()
+		::GeneratorRegistry::Splice_Allow().iter().enumerate()
 	{
 		Out.push(Row(
 			&format!("SpliceAllow/{Value}"),
@@ -287,11 +287,19 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 				))
 			},
 
-			"Overlap" => Overlaps
-				.push((Column_Unsigned(Each, "Order"), Column_Text(Each, "Path"))),
+			"Overlap" => {
+				Overlaps.push((
+					Column_Unsigned(Each, "Order"),
+					Column_Text(Each, "Path"),
+				))
+			},
 
-			"SpliceAllow" => SpliceAllow
-				.push((Column_Unsigned(Each, "Order"), Column_Text(Each, "Path"))),
+			"SpliceAllow" => {
+				SpliceAllow.push((
+					Column_Unsigned(Each, "Order"),
+					Column_Text(Each, "Path"),
+				))
+			},
 
 			_ => {},
 		}
@@ -311,8 +319,7 @@ pub fn From_Rows(Rows:&[Store::Derived::Row::Type]) -> super::Ledger::Struct {
 
 	Out.Overlaps = Overlaps.into_iter().map(|(_, Value)| Value).collect();
 
-	Out.SpliceAllow =
-		SpliceAllow.into_iter().map(|(_, Value)| Value).collect();
+	Out.SpliceAllow = SpliceAllow.into_iter().map(|(_, Value)| Value).collect();
 
 	Out.Owners = Owners.into_iter().map(|(_, Value)| Value).collect();
 
@@ -347,7 +354,7 @@ pub fn Publish(Root:&Path) -> Result<bool, String> {
 				"publish",
 				&format!(
 					"Maintain.Registry.Projection@{}",
-					::Generator::Registry::Generation_Schema
+					::GeneratorRegistry::Generation_Schema
 				),
 			)
 			.With_Input(&Input_Digest)

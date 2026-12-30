@@ -1,4 +1,4 @@
-//! # Derive::Diff::Extract::Derive::Fn: Read every selectable realization in one module.
+//! # Derive::Diff::Extractcrate::Fn: Read every selectable realization in one module.
 //!
 //! ## Contract
 //!
@@ -20,7 +20,7 @@ pub fn Fn(
 
 	Path:&str,
 ) -> Result<Vec<Realization::Struct>, Vec<String>> {
-	crate::Editor::Parse::Fn::Fn(Text, Path, Extractor).map(|Each| Each.Records)
+	::DeriveEditor::Editor::Parse::Fn::Fn(Text, Path, Extractor).map(|Each| Each.Records)
 }
 
 use crate::{

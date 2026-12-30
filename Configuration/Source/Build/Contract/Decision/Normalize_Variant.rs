@@ -20,8 +20,6 @@ pub(crate) fn Fn(Value:&str) -> Type<String> {
 	}
 }
 
-use std::collections::{BTreeMap, HashMap};
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::Build::Contract::Decision::{

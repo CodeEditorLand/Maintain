@@ -18,7 +18,7 @@
 //! - `Baseline_Present` is passed by `Compute` because a missing baseline is a
 //!   gate failure but still allows the bootstrap matrix to be emitted.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{
 	Compute,
@@ -151,9 +151,9 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 		));
 	}
 
-	let mut Bases:BTreeMap<&str, BTreeSet<Plan>> = BTreeMap::new();
+	let mut Bases:BBTreeMap<&str, BBTreeSet<Plan>> = BBTreeMap::new();
 
-	let mut Names:BTreeSet<&str> = BTreeSet::new();
+	let mut Names:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Profile in &Matrix.Profiles {
 		if !Names.insert(Profile.Name.as_str()) {
@@ -212,7 +212,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 		Problems.push(String::from("registry declares no capabilities"));
 	}
 
-	let mut Feature_Keys:BTreeSet<&str> = BTreeSet::new();
+	let mut Feature_Keys:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Row in &Matrix.Features {
 		if !Feature_Keys.insert(Row.Key.as_str()) {
@@ -220,7 +220,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 		}
 	}
 
-	let mut Capability_Keys:BTreeSet<&str> = BTreeSet::new();
+	let mut Capability_Keys:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Row in &Matrix.Capabilities {
 		if !Capability_Keys.insert(Row.Key.as_str()) {
@@ -313,8 +313,8 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 	// 6. Coverage: 16 cells per row, counts consistent with the profiles.
 	let mut Problems:Vec<String> = Vec::new();
 
-	let Profiles_By_Cell:BTreeMap<(Plan, Flavor), usize> = {
-		let mut Map:BTreeMap<(Plan, Flavor), usize> = BTreeMap::new();
+	let Profiles_By_Cell:BBTreeMap<(Plan, Flavor), usize> = {
+		let mut Map:BBTreeMap<(Plan, Flavor), usize> = BBTreeMap::new();
 
 		for Profile in &Matrix.Profiles {
 			*Map.entry((Profile.Plan, Profile.Flavor)).or_insert(0) += 1;
@@ -344,7 +344,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 			));
 		}
 
-		let mut Seen:BTreeSet<(Plan, Flavor)> = BTreeSet::new();
+		let mut Seen:BBTreeSet<(Plan, Flavor)> = BBTreeSet::new();
 
 		for Cell in *Cells {
 			if !Seen.insert((Cell.Plan, Cell.Flavor)) {
@@ -411,7 +411,7 @@ pub fn Invariants(Matrix:&Matrix, Baseline_Present:bool) -> Vec<InvariantRow> {
 		})
 		.collect();
 
-	let Omission_Keys:BTreeSet<(&str, &str, Plan, Flavor)> = Matrix
+	let Omission_Keys:BBTreeSet<(&str, &str, Plan, Flavor)> = Matrix
 		.Omissions
 		.iter()
 		.map(|Each| {

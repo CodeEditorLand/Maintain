@@ -19,6 +19,7 @@
 
 use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::{
 	Artifact,
 	Context,
@@ -102,7 +103,7 @@ impl Domain_Trait for Domain {
 			),
 		}];
 
-		let mut Metadata = std::collections::BTreeMap::new();
+		let mut Metadata = BBTreeMap::new();
 
 		Metadata.insert(
 			String::from("Artifacts"),

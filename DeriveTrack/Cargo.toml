@@ -1,0 +1,35 @@
+# DeriveTrack - the Track derivation cluster: track extraction and tables
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DeriveTrack - the Track derivation cluster: track extraction and tables"
+edition.workspace = true
+license.workspace = true
+name = "DeriveTrack"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DeriveTrack"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+quote = { workspace = true }
+serde = { workspace = true }
+syn = { workspace = true }

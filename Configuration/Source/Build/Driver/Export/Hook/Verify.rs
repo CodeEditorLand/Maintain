@@ -14,7 +14,7 @@ pub(crate) fn Fn(Context:&Context) -> Result<Outcome, String> {
 	crate::Build::Driver::Procedure::Verify::Fn(&Context.Knowledge)
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Build::Driver::{
 	Export::{

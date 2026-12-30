@@ -6,21 +6,27 @@
 //!   render every page and icon set, and write or check the generated manual;
 //!   returns whether anything changed.
 //! - The writing run (`!DryRun && !Check`) is wrapped by the shared
-//!   content-addressed stage cache: the input digest is the rendered catalog
-//!   JSON digest (the catalog already projects the route tables, profiles,
-//!   configuration, pairings, templates and icon recipes), the generator is
-//!   `Maintain.Manual@<package version>` and the configuration is the stage id
-//!   and manual root. A hit requires the recorded `Documentation/Manual` tree
-//!   digest to match the current tree; the command then returns `Ok(false)`
-//!   without rendering or writing pages. On a write-path miss the recorded
-//!   directory output is restored from its verified content-addressed tree
-//!   manifest and child file objects (`Probe_Restore`, re-checking the full
+//!   content-addressed stage cache: the input digest covers the rendered
+//!   catalog JSON digest and the authored template map (the catalog projects
+//!   the route tables, profiles, configuration, pairings, templates and icon
+//!   recipes plus the Registry/Ownership/WorkspaceTopology/Dependency metadata
+//!   digest), the generator is `Maintain.Manual@2` (`Generator`, the semantic
+//!   stage version bumped only when manual rendering semantics change, never on
+//!   a package-version bump) and the configuration is the stage id and manual
+//!   root. Whole-tree and per-page/icon cache decisions publish into
+//!   `Performance::Metrics::Documentation`. A hit requires the recorded `Documentation/Manual` tree digest to
+//!   match the current tree; the command then returns `Ok(false)` without
+//!   rendering or writing pages. On a write-path miss the recorded directory
+//!   output is restored from its verified content-addressed tree manifest and
+//!   child file objects (`Probe_Restore`, re-checking the full
 //!   `Hosted::Digest::Tree::Directory` digest) before the command returns
 //!   `Ok(false)` on the restored hit; a missing or corrupt object or a stale
-//!   extra file misses, renders and writes write-if-changed through
-//!   `Manual::Write`, then records the tree digest and its manifest/child
-//!   objects through `Record`. `--DryRun` and `--Check` always render and
-//!   report without consulting or writing the cache.
+//!   extra file misses; `Manual::Write` then consults one per-page (and
+//!   per-icon) semantic-digest slot, renders and writes only the pages whose
+//!   recorded output is absent or changed through `Hosted::File::WriteChanged`,
+//!   and the run records the tree digest and its manifest/child objects through
+//!   `Record`. `--DryRun` and `--Check` always render and report without
+//!   consulting or writing the cache.
 //!
 //! ## Limits
 //!
@@ -28,9 +34,17 @@
 //!   input identity, not duplicated here.
 //! - Cache I/O never fails the command.
 
+/// Semantic generator identity of the manual stage; bump when the rendered
+/// manual pages, page index or icon set semantics change (never on an
+/// unrelated package-version bump).
+pub const Generator:&str = "Maintain.Manual@2";
+
 use std::path::Path;
 
 use crate::Manual::{Catalog::Fn as Build_Catalog, Write::Fn as Write};
+use crate::Performance::Metrics::Documentation::{
+	Kind as Documentation_Kind, Record as Record_Documentation,
+};
 
 /// Build the catalog, render every page and icon set, and write or check the
 /// generated manual.
@@ -70,10 +84,26 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 				},
 			};
 
-			let Input_Digest = Hosted::Stage::Digest_Text(&Catalog_JSON);
+			let Input_Digest = match crate::Manual::Pages::Input_Digest(
+				&Catalog,
+				&Catalog_JSON,
+			) {
+				Ok(Digest) => Digest,
+
+				Err(Why) => {
+					return (
+						Err(Why),
+						Hosted::Stage::Cache_Status::Uncached,
+						Hosted::Stage::Why_Rebuilt::Unknown,
+						None,
+						None,
+					);
+				},
+			};
 
 			if DryRun || Check {
-				let Outcome = Write(LandRoot, &Catalog, DryRun, Check);
+				let Outcome =
+					Write(LandRoot, &Catalog, &Catalog_JSON, DryRun, Check);
 
 				let (Cache, Why) = match &Outcome {
 					Ok(true) => {
@@ -98,13 +128,20 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 					},
 				};
 
+				Record_Documentation(
+					Documentation_Kind::Manual_Tree,
+					Cache,
+					Why,
+					Outcome.as_ref().copied().unwrap_or(false),
+				);
+
 				return (Outcome, Cache, Why, Some(Input_Digest), None);
 			}
 
 			let Identity = Hosted::Stage::Cache::Identity::New(
 				"maintain-manual",
 				"render",
-				concat!("Maintain.Manual@", env!("CARGO_PKG_VERSION")),
+				Generator,
 			)
 			.With_Input(&Input_Digest)
 			.With_Configuration(
@@ -128,6 +165,21 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 			);
 
 			if let Hosted::Stage::Cache::Probe::Hit(Marker) = &Decision {
+				Record_Documentation(
+					Documentation_Kind::Manual_Tree,
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					false,
+				);
+
+				crate::Performance::Metrics::Documentation::Record_Reused_Pages(
+					crate::Manual::Pages::Page_Count(&Catalog),
+				);
+
+				crate::Performance::Metrics::Documentation::Record_Reused_Icons(
+					Catalog.Icons.len() as u64,
+				);
+
 				return (
 					Ok(false),
 					Hosted::Stage::Cache_Status::Hit,
@@ -139,7 +191,8 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 			let (Cache, Why) = (Decision.Cache(), Decision.Why());
 
-			let Outcome = Write(LandRoot, &Catalog, DryRun, Check);
+			let Outcome =
+				Write(LandRoot, &Catalog, &Catalog_JSON, DryRun, Check);
 
 			let mut Output_Digest = None;
 
@@ -164,6 +217,13 @@ pub fn Fn(LandRoot:&Path, DryRun:bool, Check:bool) -> Result<bool, String> {
 
 				Output_Digest = Some(Digest);
 			}
+
+			Record_Documentation(
+				Documentation_Kind::Manual_Tree,
+				Cache,
+				Why,
+				Outcome.as_ref().copied().unwrap_or(false),
+			);
 
 			(Outcome, Cache, Why, Some(Input_Digest), Output_Digest)
 		});

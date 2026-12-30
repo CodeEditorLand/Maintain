@@ -20,7 +20,7 @@
 //! - Runtime `executeCommand` calls and dynamic `setContext` writes are not
 //!   edges; command/context orphans are review candidates.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{
 	Facts::InputFacts,
@@ -51,9 +51,9 @@ pub struct Computed {
 struct CommandAccum {
 	Side:String,
 
-	Modules:BTreeSet<String>,
+	Modules:BBTreeSet<String>,
 
-	Owners:BTreeSet<String>,
+	Owners:BBTreeSet<String>,
 
 	MenuRefs:usize,
 
@@ -69,7 +69,7 @@ fn Module_Mask(
 
 	Profiles:&[ProfileRow],
 
-	Modules:&HashMap<String, SourceModule>,
+	Modules:&BBTreeMap<String, SourceModule>,
 ) -> Vec<bool> {
 	let Some(Info) = Modules.get(Module) else {
 		return vec![false; Profiles.len()];
@@ -86,7 +86,7 @@ fn Ext_Mask(
 
 	Profiles:&[ProfileRow],
 
-	Extensions:&HashMap<String, usize>,
+	Extensions:&BBTreeMap<String, usize>,
 
 	Masks:&[Vec<bool>],
 ) -> Vec<bool> {
@@ -115,7 +115,7 @@ fn Theme_Mask(Mask:&[bool], Profiles:&[ProfileRow]) -> Vec<bool> {
 		.collect()
 }
 
-fn Tokens(Text:&str, Out:&mut BTreeSet<String>) {
+fn Tokens(Text:&str, Out:&mut BBTreeSet<String>) {
 	let mut Current = String::new();
 
 	for Character in Text.chars() {
@@ -148,10 +148,10 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	let Extensions:Vec<&super::Facts::ManifestExtension> =
 		Facts.Contributions.Extensions.iter().collect();
 
-	let Extension_IDs:BTreeSet<String> =
+	let Extension_IDs:BBTreeSet<String> =
 		Extensions.iter().map(|Each| Each.ID.clone()).collect();
 
-	let Extension_Index:HashMap<String, usize> = Extensions
+	let Extension_Index:BBTreeMap<String, usize> = Extensions
 		.iter()
 		.enumerate()
 		.map(|(Index, Each)| (Each.ID.clone(), Index))
@@ -169,7 +169,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		})
 		.collect();
 
-	let Modules:HashMap<String, SourceModule> = Facts
+	let Modules:BBTreeMap<String, SourceModule> = Facts
 		.Contributions
 		.WorkbenchModules
 		.iter()
@@ -184,16 +184,16 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		})
 		.collect();
 
-	let mut FactRefs:HashMap<String, usize> = HashMap::new();
+	let mut FactRefs:BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Edges:BTreeSet<Edge> = BTreeSet::new();
+	let mut Edges:BBTreeSet<Edge> = BBTreeSet::new();
 
 	let mut Orphans:Vec<Orphan> = Vec::new();
 
 	let mut Prune:Vec<PruneCandidate> = Vec::new();
 
 	// Commands: source facts plus manifest contributions.
-	let mut Command_Accum:BTreeMap<String, CommandAccum> = BTreeMap::new();
+	let mut Command_Accum:BBTreeMap<String, CommandAccum> = BBTreeMap::new();
 
 	let mut Empty_Commands = 0usize;
 
@@ -483,7 +483,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 		Mask:Vec<bool>,
 	}
 
-	let mut Configs:BTreeMap<String, ConfigAccum> = BTreeMap::new();
+	let mut Configs:BBTreeMap<String, ConfigAccum> = BBTreeMap::new();
 
 	for Extension in &Extensions {
 		let Mask = Ext_Mask(
@@ -588,7 +588,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	// Views and view containers.
 	let mut ViewContainers:Vec<ViewContainerNode> = Vec::new();
 
-	let mut Container_IDs:BTreeSet<String> = BTreeSet::new();
+	let mut Container_IDs:BBTreeSet<String> = BBTreeSet::new();
 
 	for Extension in &Extensions {
 		let Mask = Ext_Mask(
@@ -735,7 +735,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	}
 
 	// Context keys and their `when` token consumers.
-	let mut When_Tokens:BTreeSet<String> = BTreeSet::new();
+	let mut When_Tokens:BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in &Facts.Menus {
 		Tokens(&Row.When, &mut When_Tokens);
@@ -842,7 +842,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	// (`NormalizedActivationEvents`, mirroring upstream
 	// `ImplicitActivationEvents`); the graph consumes that typed list instead
 	// of re-deriving generators from the contribution projections.
-	let mut Activations:BTreeMap<(String, String), bool> = BTreeMap::new();
+	let mut Activations:BBTreeMap<(String, String), bool> = BBTreeMap::new();
 
 	for Extension in &Extensions {
 		for Event in &Extension.NormalizedActivationEvents {
@@ -961,10 +961,10 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	// Languages, grammars and themes.
 	let mut Languages:Vec<LanguageNode> = Vec::new();
 
-	let mut Language_Accum:BTreeMap<
+	let mut Language_Accum:BBTreeMap<
 		String,
-		(BTreeSet<String>, BTreeSet<String>, Vec<bool>),
-	> = BTreeMap::new();
+		(BBTreeSet<String>, BBTreeSet<String>, Vec<bool>),
+	> = BBTreeMap::new();
 
 	for Extension in &Extensions {
 		let Mask = Ext_Mask(
@@ -982,8 +982,8 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 			let Entry =
 				Language_Accum.entry(Row.ID.clone()).or_insert_with(|| {
 					(
-						BTreeSet::new(),
-						BTreeSet::new(),
+						BBTreeSet::new(),
+						BBTreeSet::new(),
 						vec![false; Profiles.len()],
 					)
 				});
@@ -1159,7 +1159,7 @@ pub fn Fn(Facts:&InputFacts, Profiles:&[ProfileRow]) -> Computed {
 	}
 
 	// Workbench modules: reachable graph plus fact modules that fell out of it.
-	let mut All_Modules:BTreeMap<String, ModuleNode> = BTreeMap::new();
+	let mut All_Modules:BBTreeMap<String, ModuleNode> = BBTreeMap::new();
 
 	for (Module, Info) in &Modules {
 		let Mask:Vec<bool> = Profiles

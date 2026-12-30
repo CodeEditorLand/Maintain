@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `VerifyRefusesAStalePolicy`,
+//! - `Schema index`: declares `VerifyCachesCurrentOutcomes`,
+//!   `VerifyFullBypassesCache`, `VerifyRefusesAStalePolicy`,
 //!   `VerifyRefusesAStaleTree`.
 //!
 //! ## Limits
@@ -11,6 +12,12 @@
 
 #[path = "Verify/VerifyRefusesAStalePolicy.rs"]
 pub mod VerifyRefusesAStalePolicy;
+
+#[path = "Verify/VerifyCachesCurrentOutcomes.rs"]
+pub mod VerifyCachesCurrentOutcomes;
+
+#[path = "Verify/VerifyFullBypassesCache.rs"]
+pub mod VerifyFullBypassesCache;
 
 #[path = "Verify/VerifyRefusesAStaleTree.rs"]
 pub mod VerifyRefusesAStaleTree;

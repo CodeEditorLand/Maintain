@@ -4,12 +4,8 @@
 /// touching the tree: the web dispersion skips the Tauri build and the absent
 /// store short-circuits the junction checks.
 pub(crate) fn Fn() -> (Context, PathBuf) {
-	let Root = std::env::temp_dir()
-		.join(format!("maintain-export-dispatch-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	std::fs::create_dir_all(&Root).expect("scratch directory");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("maintain-export-dispatch", "tree");
 
 	let mut Fixture = crate::Support::Context::Fn();
 

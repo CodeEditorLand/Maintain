@@ -71,7 +71,7 @@ pub(crate) fn Parts(Root:&std::path::Path) -> Vec<(&'static str, PathBuf)> {
 }
 
 /// Print the part sizes of the built product (one `size` receipt per build).
-pub(crate) fn Fn(Profile:&str, Environment:&HashMap<String, String>) {
+pub(crate) fn Fn(Profile:&str, Environment:&BBTreeMap<String, String>) {
 	let Ok(Root) = std::env::current_dir() else {
 		return;
 	};
@@ -87,8 +87,9 @@ pub(crate) fn Fn(Profile:&str, Environment:&HashMap<String, String>) {
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command::Stream;

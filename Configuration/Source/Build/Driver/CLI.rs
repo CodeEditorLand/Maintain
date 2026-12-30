@@ -12,15 +12,18 @@
 //!   build.
 //! - `Build` runs `Codegen::Sync` before `Prepare` (skipped on `--DryRun`) so
 //!   every generated TS mirror is derived by the build itself.
-//! - `Prepare` compiles Wind first (`Compile_Wind`) and keys the `Rest/Tree`
-//!   reuse marker on
-//!   `Product|LandBundleMode|Wind_IPC_Digest|Rest_Rewrite_Digest|test=<identity>`
-//!   (`Wind_IPC_Digest`, `Rest_Rewrite_Digest`), where `<identity>` is the
-//!   normalized `LandTestMode`/`LandTestRoots`/`LandTestHarness` contract
+//! - `Prepare` computes the Wind input and output digests (`Compile_Wind`) and
+//!   `Rest_Rewrite_Digest` before compiling, and keys the `Rest/Tree` reuse
+//!   marker on
+//!   `Product|LandBundleMode|wind-input=<Wind input>|wind-output=<Wind output>|<Rest rewrite>|test=<identity>`
+//!   so an unchanged tree with current Wind/Target/IPC outputs skips
+//!   `Compile_Wind` and the Rest producer, while a changed Wind source or
+//!   stale/missing Wind output rebuilds; `<identity>` is the normalized
+//!   `LandTestMode`/`LandTestRoots`/`LandTestHarness` contract
 //!   (`Environment::Test_Build`), so the Rest tree always bundles the current
 //!   Wind channel tables, the current Rewrite program/polyfill sources and the
 //!   explicit test selection.
-//! - `Execute(&str, &Configuration::Struct, &HashMap<String, String>,
+//! - `Execute(&str, &Configuration::Struct, &BBTreeMap<String, String>,
 //!   &[String]) -> Type<()>`: builds Cocoon (`Compile_Cocoon`) when the route
 //!   spawns the Cocoon extension host, then starts the `Maintain` binary with
 //!   `Legacy -- <command>` and the resolved environment.
@@ -97,7 +100,7 @@ pub fn Fn(Argument:&Struct, Subcommand:Option<Verb>) -> Type<()> {
 
 				Binary:None,
 
-				Profiles:HashMap::new(),
+				Profiles:BBTreeMap::new(),
 
 				Templates:None,
 
@@ -173,8 +176,9 @@ pub mod Compile;
 
 pub mod Producer;
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command::Stream;

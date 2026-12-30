@@ -12,12 +12,10 @@
 impl Struct {
 	/// An empty directory node.
 	pub(crate) fn New() -> Self {
-		Self {
-			Directories:std::collections::BTreeMap::new(),
-
-			Leaves:Vec::new(),
-		}
+		Self { Directories:BBTreeMap::new(), Leaves:Vec::new() }
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
 
 use super::Struct;

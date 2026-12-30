@@ -33,8 +33,10 @@
 //!   `Directory`, the bundle budgets, `Require`, `Production`);
 //!   `JSON`/`Quiet`/`Only` affect only printing or selection and are not part
 //!   of the key. Distinct names, roots, options or session generations never
-//!   share work. Only in-flight work is coalesced: a settled validator is not
-//!   cached across time, because a report is a snapshot of the tree.
+//!   share work. Only in-flight work is coalesced inside one session; across
+//!   runs, `Registry_Runner` reuses the shared `Validate::Incremental`
+//!   pass-outcome cache, which replays an exact passing report only when the
+//!   validator's input/owner/generator/configuration digests are unchanged.
 //! - Every admitted job is a `Reactor::Operation::Operations` entry with a
 //!   generational `RequestKey`, a total deadline (`Options::Timeout`) and a
 //!   permit. The job body runs on `tokio::task::spawn_blocking`, never on the
@@ -42,8 +44,11 @@
 //! - Read-only guarantee: every validator job enters `Facts::Read_Only` on its
 //!   blocking worker thread, so any shared Deriver prelude reached by a
 //!   validator verifies facts read-only and never runs `Rest Fact`; the only
-//!   writes a validation run can make remain the documented `--UpdateBaseline`
-//!   (ratchet baseline) flag.
+//!   repository writes a validation run can make remain the documented
+//!   `--UpdateBaseline` (ratchet baseline) flag. A passing validator report
+//!   also records its pass marker and content object in the shared
+//!   `Hosted::Stage::Cache` under `Target/build-reactor`; that is cache state,
+//!   not a repository artifact, and a disabled cache writes nothing.
 //! - Cancellation/timeout: `Cancel`, `Cancel_All`, `Invalidate` and handle drop
 //!   settle live operations as `Cancelled`; `Options::Timeout` settles them
 //!   `Timed_Out`. A validator is synchronous CPU/IO, so cancellation stops
@@ -92,12 +97,12 @@
 //!   queued commands and ends when the runtime is torn down.
 
 use std::{
-	collections::HashMap,
 	path::PathBuf,
 	sync::{Arc, Mutex},
 	time::Duration,
 };
 
+use bbtree::unsync::BBTreeMap;
 use ::Reactor::{
 	Actor::{
 		Outbox,
@@ -175,7 +180,10 @@ pub fn Run_Registry(
 		.ok_or_else(|| format!("unknown validator `{Name}`"))?;
 
 	match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-		(Checker.Run)(Options)
+		let Session =
+			crate::Validate::Incremental::Session::New(&Options.Root_Path());
+
+		crate::Validate::Incremental::Run_Validator(&Session, &Checker, Options)
 	})) {
 		Ok(Report) => Ok(Report),
 
@@ -601,7 +609,7 @@ struct Owner {
 
 	View:Latest<Arc<Snapshot>>,
 
-	In_Flight:HashMap<Flight_Key, Flight>,
+	In_Flight:BBTreeMap<Flight_Key, Flight>,
 
 	Generation:u64,
 
@@ -975,8 +983,10 @@ impl Owner {
 
 		out:&mut Outbox<Event>,
 	) -> usize {
-		let Flights:Vec<Flight> =
-			self.In_Flight.drain().map(|(_, Flight)| Flight).collect();
+		let Flights:Vec<Flight> = std::mem::take(&mut self.In_Flight)
+			.into_iter()
+			.map(|(_, Flight)| Flight)
+			.collect();
 
 		let Count = Flights.len();
 
@@ -1528,7 +1538,7 @@ fn Launch(
 			Forward_Task:Some(Forward_Task),
 			Actor_Slot:Arc::clone(&Slot),
 			View:View.clone(),
-			In_Flight:HashMap::new(),
+			In_Flight:BBTreeMap::new(),
 			Generation:0,
 			Ledger:Ring::new(Options.Ledger),
 			Counters:Counters::default(),

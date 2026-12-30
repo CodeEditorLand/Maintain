@@ -16,7 +16,7 @@ fn Fn() {
 
 	let Pairs = crate::Support::ChannelServer::Fn();
 
-	let Vanilla:BTreeSet<&str> =
+	let Vanilla:BBTreeSet<&str> =
 		Pairs.iter().map(|(Name, _)| Name.as_str()).collect();
 
 	let mut Channel_Covered = 0usize;
@@ -57,7 +57,7 @@ fn Fn() {
 
 	let Reverse = crate::Support::Reverse::Fn();
 
-	let Reverse_Shapes:BTreeSet<&str> =
+	let Reverse_Shapes:BBTreeSet<&str> =
 		Reverse.iter().map(|Each| Each.Shape.as_str()).collect();
 
 	let mut Proxy_Covered = 0usize;
@@ -132,11 +132,11 @@ fn Fn() {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
 
+use bbtree::unsync::BBTreeSet;
 use Common::{
 	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{

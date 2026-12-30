@@ -5,7 +5,7 @@
 //! - `Fn(Configuration, Name) -> Option<&Profile::Struct>`: the profile
 //!   `Configuration.Profiles` stores under `Name`, borrowed.
 //! - `MUST NOT` panic on a miss: an absent name is `None` (mechanism:
-//!   `HashMap::get` returning `Option`).
+//!   `BBTreeMap::get` returning `Option`).
 //!
 //! ## Limits
 //!

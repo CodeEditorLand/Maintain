@@ -295,7 +295,7 @@ fn Allowance_Rejects_Missing_Reason_Invalid_Expiry_And_Expired_Rows() {
 
 	let Findings = super::Allowance::Validate(Rows, "2026-12-29");
 
-	let Kinds:BTreeSet<&str> =
+	let Kinds:BBTreeSet<&str> =
 		Findings.iter().map(|Each| Each.Kind.as_str()).collect();
 
 	for Kind in [
@@ -519,4 +519,6 @@ fn Collect_Classifies_Generated_Artifacts_Bundles_Packages_Databases_And_Cache()
 	);
 }
 
-use std::{collections::BTreeSet, path::PathBuf};
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeSet;

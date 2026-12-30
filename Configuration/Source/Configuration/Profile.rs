@@ -42,13 +42,12 @@ pub struct Struct {
 
 	/// The environment variables the profile sets.
 	#[serde(rename = "env")]
-	pub Environment:Option<HashMap<String, String>>,
+	pub Environment:Option<BBTreeMap<String, String>>,
 
 	/// The feature flags the profile turns on or off.
 	#[serde(rename = "features")]
-	pub Features:Option<HashMap<String, bool>>,
+	pub Features:Option<BBTreeMap<String, bool>>,
 }
 
-use std::collections::HashMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::Deserialize;

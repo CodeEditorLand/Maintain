@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(Manifest.Schema, 1, "classification manifest schema");
 
-	let mut Seen:BTreeMap<(String, String), &'static str> = BTreeMap::new();
+	let mut Seen:BBTreeMap<(String, String), &'static str> = BBTreeMap::new();
 
 	for Each in &Manifest.Mapped {
 		assert!(!Each.Path.is_empty(), "mapped Path is non-empty");
@@ -79,7 +79,7 @@ fn Fn() {
 
 	assert!(!Sites.is_empty(), "Mountain source has serde derives");
 
-	let mut SiteCounts:BTreeMap<(String, String), usize> = BTreeMap::new();
+	let mut SiteCounts:BBTreeMap<(String, String), usize> = BBTreeMap::new();
 
 	for Site in &Sites {
 		*SiteCounts.entry(Site.clone()).or_default() += 1;
@@ -118,9 +118,7 @@ fn Fn() {
 	);
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use Derive::DTO;

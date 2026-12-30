@@ -29,7 +29,7 @@
 //! - Theme rows are the built-in contribution facts only; marketplace and user
 //!   extension themes still arrive through the extension registry.
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use super::{
 	Facts::{Editor_Extensions_Path, InputFacts, ManifestExtension},
@@ -220,7 +220,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 	let mut MIME:Vec<MIMERow> = Vec::new();
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in Hosted::MIME::FromExtension::ROWS {
 		let (Extension, MediaType) = *Row;
@@ -331,7 +331,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 	let mut Icons:Vec<IconRow> = Vec::new();
 
-	for Variant in crate::Icon::Variant::Enum::All {
+	for Variant in ::Icon::Variant::Enum::All {
 		Icons.push(IconRow {
 			Key:Variant.Key().to_string(),
 
@@ -349,12 +349,11 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 
 			MarkOpacity:Variant.Mark_Opacity().to_string(),
 
-			CodeIcon:crate::Icon::Workbench::Code_Icon_File.to_string(),
+			CodeIcon:Icon::Workbench::Code_Icon_File.to_string(),
 
-			TitlebarDark:crate::Icon::Workbench::Titlebar_Dark_File.to_string(),
+			TitlebarDark:Icon::Workbench::Titlebar_Dark_File.to_string(),
 
-			TitlebarLight:crate::Icon::Workbench::Titlebar_Light_File
-				.to_string(),
+			TitlebarLight:Icon::Workbench::Titlebar_Light_File.to_string(),
 		});
 	}
 
@@ -392,7 +391,7 @@ pub fn Fn(Facts:&InputFacts) -> Result<Output, String> {
 	}
 
 	for Icon in &Icons {
-		if crate::Icon::Variant::Enum::From_Key(&Icon.Key).is_none() {
+		if ::Icon::Variant::Enum::From_Key(&Icon.Key).is_none() {
 			Findings.push(Finding {
 				Severity:String::from("Error"),
 				Code:String::from("UnknownVariant"),

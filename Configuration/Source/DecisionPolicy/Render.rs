@@ -11,7 +11,7 @@
 //!   rs` with `OPERATION_CLASSES`, `Operation_Timeout_Milliseconds` and
 //!   `Operation_Retry_Milliseconds` only.
 //! - `Artifacts(Input, Output)`: the two typed files above under `Input.Root`.
-//!   No JSON artifact is emitted: the in-memory `Output` is a typed `BTreeMap`
+//!   No JSON artifact is emitted: the in-memory `Output` is a typed `BBTreeMap`
 //!   and consumers read the generated typed projections. Feature, capability
 //!   and profile-capability defaults are never rendered here; they belong to
 //!   the existing `Maintain.FeatureCore` projections.

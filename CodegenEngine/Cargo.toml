@@ -1,0 +1,38 @@
+# CodegenEngine - the contract generator engine cluster
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenEngine - the contract generator engine cluster"
+edition.workspace = true
+license.workspace = true
+name = "CodegenEngine"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenEngine"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Derive = { workspace = true }
+DeriveChannel = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Identity = { workspace = true }
+Knowledge = { workspace = true }
+Lexeme = { workspace = true }
+Syntactic = { workspace = true }
+Tabular = { workspace = true }
+
+# --- External crates ---
+serde_json = { workspace = true }

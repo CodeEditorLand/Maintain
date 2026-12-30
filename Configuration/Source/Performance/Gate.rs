@@ -4,12 +4,13 @@
 //!
 //! - `Check(Root) -> Result<(), String>`: validates the `Catalog` invariants
 //!   (relative basis-point tolerances, dimension coverage, source/extractor
-//!   pairs, unique IDs), then when the `performance/report` stage-cache entry
-//!   exists reads it through `Performance::Store::Read`, recomputes every
-//!   evaluation from the recorded measured samples and the accepted
-//!   `performance/baseline` entry (or the report's embedded baseline when that
-//!   entry is absent) through `Evaluate::Evaluate_Rows`, and fails only on
-//!   `Regressed` rows.
+//!   pairs, unique IDs), evaluates the stored unified metrics report against
+//!   its stored baseline through `Metrics::Check` when both exist, then when
+//!   the `performance/report` stage-cache entry exists reads it through
+//!   `Performance::Store::Read`, recomputes every evaluation from the recorded
+//!   measured samples and the accepted `performance/baseline` entry (or the
+//!   report's embedded baseline when that entry is absent) through
+//!   `Evaluate::Evaluate_Rows`, and fails only on `Regressed` rows.
 //! - A missing report or baseline is not a regression: measurement is deferred
 //!   under the build hold and clean checkouts carry no recorded traces; a
 //!   corrupt report or catalog finding fails.
@@ -29,6 +30,8 @@ pub fn Check(Root:&std::path::Path) -> Result<(), String> {
 	if !Findings.is_empty() {
 		return Err(format!("performance catalog: {}", Findings.join("; ")));
 	}
+
+	super::Metrics::Check(Root)?;
 
 	let Baseline = super::Store::Read(Root, super::Contract::Baseline_Name)?;
 

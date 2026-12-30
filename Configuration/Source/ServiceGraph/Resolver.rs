@@ -15,28 +15,18 @@
 
 /// A decorator resolver over parsed module maps.
 pub struct Struct<'a> {
-	pub ByModule: &'a std::collections::BTreeMap<
+	pub ByModule:
+		&'a BBTreeMap<String, Vec<crate::ServiceGraph::Model::Service>>,
+
+	pub BySymbol:
+		&'a BBTreeMap<String, Vec<crate::ServiceGraph::Model::Service>>,
+
+	pub ImportsByModule: &'a BBTreeMap<
 		String,
-		Vec<crate::ServiceGraph::Model::Service>,
+		BBTreeMap<String, crate::ServiceGraph::Model::ImportBinding>,
 	>,
 
-	pub BySymbol: &'a std::collections::BTreeMap<
-		String,
-		Vec<crate::ServiceGraph::Model::Service>,
-	>,
-
-	pub ImportsByModule: &'a std::collections::BTreeMap<
-		String,
-		std::collections::BTreeMap<
-			String,
-			crate::ServiceGraph::Model::ImportBinding,
-		>,
-	>,
-
-	pub RefinedByModule: &'a std::collections::BTreeMap<
-		String,
-		std::collections::BTreeMap<String, String>,
-	>,
+	pub RefinedByModule:&'a BBTreeMap<String, BBTreeMap<String, String>>,
 
 	pub VsRoot:&'a str,
 }
@@ -153,3 +143,5 @@ fn ResolveTarget(VsRoot:&str, Module:&str, From:&str) -> String {
 
 	Normalized
 }
+
+use bbtree::unsync::BBTreeMap;

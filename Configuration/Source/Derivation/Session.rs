@@ -94,7 +94,7 @@ use ::Reactor::{
 use Hosted::Derivation::{Certificate, Emitted, Error, Machine};
 
 /// Which catalog entry point a request runs.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Kind {
 	/// `Entry::Run`: derive and return the certificate.
 	Derive,

@@ -90,7 +90,7 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 	let At = Root.join(Relative);
 
 	let Rendered =
-		match crate::Build::Transaction::Mountain::Fact::Commands::Fn::Fn(
+		match ::MountainComposition::Fact::Commands::Fn::Fn(
 			&Facts,
 		) {
 			Ok(Text) => Text,
@@ -105,7 +105,7 @@ fn Commands_Table(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Expected = match Eliminate::Stage::Emit::Form::Fn(
 		&At,
 		&Rendered,
-		crate::Build::Transaction::Mountain::Fact::Commands::Producer,
+		::MountainComposition::Fact::Commands::Producer,
 	) {
 		Ok(Text) => Text,
 
@@ -399,6 +399,7 @@ mod Tests {
 			Root.join(
 				Rest::Fact::Upstream::Contribution::ConfigurationModel::Artifact_Path,
 			),
+
 			"stale",
 		)
 		.expect("write stale configuration model");

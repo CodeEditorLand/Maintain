@@ -17,8 +17,7 @@
 //! - Pure over its inputs; writes nothing. `Services` is `None` for
 //!   `--NoServices` and for a failed service graph (`Plan.Services` is null).
 
-use std::collections::{BTreeMap, BTreeSet};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use ::Generator::KnowledgeDCE::JSON::{
 	Canonical,
@@ -65,8 +64,8 @@ fn Prune_Candidates(
 /// Count dead-branch ids across one decision collection.
 fn Branch_Counts<'a>(
 	Branches:impl Iterator<Item = &'a Decision>,
-) -> BTreeMap<String, usize> {
-	let mut Out:BTreeMap<String, usize> = BTreeMap::new();
+) -> BBTreeMap<String, usize> {
+	let mut Out:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Decision in Branches {
 		for Branch in &Decision.DeadBranches {
@@ -79,7 +78,7 @@ fn Branch_Counts<'a>(
 
 /// The `Summary.ProfileIPCTiers` row for one decision.
 pub fn IPC_Tiers(Decision:&Decision) -> Value {
-	let mut Tiers:BTreeSet<String> = BTreeSet::new();
+	let mut Tiers:BBTreeSet<String> = BBTreeSet::new();
 
 	for Value in Decision.RouteDispatch.values() {
 		Tiers.insert(Value.clone());
@@ -138,7 +137,7 @@ pub fn BuildPlan(
 
 		let Base = &Decisions.Profiles[&Variant.Profile];
 
-		let ChangedTiers:BTreeMap<String, String> = Decision
+		let ChangedTiers:BBTreeMap<String, String> = Decision
 			.Tiers
 			.iter()
 			.filter(|(Capability, Value)| {
@@ -147,7 +146,7 @@ pub fn BuildPlan(
 			.map(|(Capability, Value)| (Capability.clone(), Value.clone()))
 			.collect();
 
-		let ChangedDefines:BTreeMap<String, Option<String>> = Decision
+		let ChangedDefines:BBTreeMap<String, Option<String>> = Decision
 			.Defines
 			.iter()
 			.filter(|(Define, Literal)| {

@@ -4,13 +4,7 @@
 /// moves the identity.
 #[test]
 fn Fn() {
-	let Package = std::env::temp_dir()
-		.join(format!("Maintain-Identity-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Package);
-
-	std::fs::create_dir_all(&Package)
-		.expect("the temporary package is writable");
+	let Package = TestSupport::Scratch::Dir::Fn("Maintain-Identity", "package");
 
 	let Lock = Package.join("Cargo.lock");
 

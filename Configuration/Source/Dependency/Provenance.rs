@@ -4,7 +4,7 @@
 //!
 //! - `Schema` is `Land.DependencyProvenance/1`.
 //! - `Struct` carries the manifest digest (SHA-256 of
-//!   `Manifest::Render(&Manifest::Static())`) and one `Target` row per pin
+//!   `Manifest::Render(&Manifest::Load(Root))`) and one `Target` row per pin
 //!   file with its SHA-256 and byte length.
 //! - `TARGETS` lists the projected target files in a stable order.
 //! - A missing target is a row with `SHA256: None` and `Bytes: None`; the
@@ -82,7 +82,7 @@ pub const TARGETS:&[(&str, &str)] = &[
 
 /// Digest the manifest and every projected target under `Root`.
 pub fn Fn(Root:&Path) -> Struct {
-	let Manifest = Manifest::Static();
+	let Manifest = Manifest::Load(Root).unwrap_or_else(|_| Manifest::Static());
 
 	let Digest = Hosted::Digest::Bytes::Fn(Manifest::Render(&Manifest).as_bytes());
 

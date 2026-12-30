@@ -371,7 +371,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Title:"Extension activation latency",
 
-			Description:"Maximum activation latency from host start to the last activation event in the extension-host log segment (`Test::Scenario::Log::Segment`).",
+			Description:"Maximum activation latency from host start to the last activation event in the extension-host log segment (`Scenario::Log::Segment`).",
 
 			Unit:"milliseconds",
 
@@ -393,7 +393,7 @@ pub fn Rows() -> &'static [Benchmark] {
 
 			Title:"Extension activation `*` burst",
 
-			Description:"Maximum latency from the extension-host start line to the last activation whose activation event is `*` in the extension-host log segment (`Test::Scenario::Log::Segment`).",
+			Description:"Maximum latency from the extension-host start line to the last activation whose activation event is `*` in the extension-host log segment (`Scenario::Log::Segment`).",
 
 			Unit:"milliseconds",
 
@@ -509,8 +509,7 @@ pub fn Find(ID:&str) -> Option<&'static Benchmark> {
 pub fn Validate() -> Vec<String> {
 	let mut Findings:Vec<String> = Vec::new();
 
-	let mut Seen:std::collections::BTreeSet<&str> =
-		std::collections::BTreeSet::new();
+	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Row in Rows() {
 		if Row.ID.is_empty() || !Seen.insert(Row.ID) {
@@ -616,5 +615,7 @@ pub fn Plan_JSON() -> serde_json::Value {
 		"Schema":"land.performance.catalog/1",
 	})
 }
+
+use bbtree::unsync::BBTreeSet;
 
 use super::Model::{Benchmark, Dimension, Extract, OTLP_Point, Source};

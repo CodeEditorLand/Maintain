@@ -6,6 +6,7 @@
 //!   `AnAbsentPathIsDeclaredAndNotWatched`, `SnapshotReadsThisCheckout`,
 //!   `TheCompilerIsReadThroughTheSameLookup`,
 //!   `TheInventoryDeclaresWhatTheCaptureReads`,
+//!   `TheInventoryWatchesOnlyExistingSemanticInputs`,
 //!   `TheReaderAsksOnlyForTheDeclaredNames`.
 //!
 //! ## Limits
@@ -26,6 +27,9 @@ pub mod TheCompilerIsReadThroughTheSameLookup;
 
 #[path = "Snapshot/TheInventoryDeclaresWhatTheCaptureReads.rs"]
 pub mod TheInventoryDeclaresWhatTheCaptureReads;
+
+#[path = "Snapshot/TheInventoryWatchesOnlyExistingSemanticInputs.rs"]
+pub mod TheInventoryWatchesOnlyExistingSemanticInputs;
 
 #[path = "Snapshot/TheReaderAsksOnlyForTheDeclaredNames.rs"]
 pub mod TheReaderAsksOnlyForTheDeclaredNames;

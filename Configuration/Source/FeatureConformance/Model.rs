@@ -22,8 +22,7 @@
 //! - Holds data only; `Compute` owns the join and classification, `Validate`
 //!   owns the invariant and finding decisions, `Render` owns serialization.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 
 /// Schema tag of the generated conformance matrix.
@@ -160,7 +159,7 @@ pub struct ProfileRow {
 
 	pub Features:Vec<String>,
 
-	pub Tiers:BTreeMap<String, String>,
+	pub Tiers:BBTreeMap<String, String>,
 
 	pub AvailableFeatures:usize,
 
@@ -190,9 +189,9 @@ pub struct ProfileAssignment {
 
 	pub Flavor:Flavor,
 
-	pub Features:BTreeMap<String, AssignmentRow>,
+	pub Features:BBTreeMap<String, AssignmentRow>,
 
-	pub Capabilities:BTreeMap<String, AssignmentRow>,
+	pub Capabilities:BBTreeMap<String, AssignmentRow>,
 }
 
 /// One feature/capability x plan x flavor conformance cell.

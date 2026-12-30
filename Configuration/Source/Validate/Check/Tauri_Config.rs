@@ -11,10 +11,10 @@
 //!   2. Feature wiring: every `tauri` feature enabled in
 //!      `Element/Mountain/Cargo.toml` exists in the vendored tauri manifest;
 //!      `default-features = false` (explicit on the member or inherited from
-//!      `[workspace.dependencies] tauri`); `custom-protocol`, `wry`, `tray-icon`,
-//!      `image-png`, `common-controls-v6` stay enabled; release-DCE candidates
-//!      (`devtools`, `rustls-tls`, `dynamic-acl`, …) are reported as warnings;
-//!      every `tauri/<feature>` reference resolves.
+//!      `[workspace.dependencies] tauri`); `custom-protocol`, `wry`,
+//!      `tray-icon`, `image-png`, `common-controls-v6` stay enabled;
+//!      release-DCE candidates (`devtools`, `rustls-tls`, `dynamic-acl`, …) are
+//!      reported as warnings; every `tauri/<feature>` reference resolves.
 //!   3. Plugin wiring: every `tauri-plugin-*` crate referenced in Mountain
 //!      source is declared; every declared plugin is referenced (warning).
 //!   4. Root `[patch.crates-io]` tauri paths exist.
@@ -32,6 +32,8 @@
 //!   Tauri surface tooling.
 //! - A Mountain Rust source file that `syn` cannot parse is skipped for plugin
 //!   discovery; the manifest checks still run.
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Validate::{
 	Options,
@@ -123,7 +125,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Mountain_Features = match &Mountain_Manifest {
 		Some(Manifest) => Parse::Feature_Table(Manifest),
 
-		None => std::collections::BTreeMap::new(),
+		None => BBTreeMap::new(),
 	};
 
 	let Dependencies = Mountain_Manifest
@@ -156,7 +158,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Vendored_Features = match &Vendored_Manifest {
 		Some(Manifest) => Parse::Feature_Table(Manifest),
 
-		None => std::collections::BTreeMap::new(),
+		None => BBTreeMap::new(),
 	};
 
 	if !Vendored_Features.is_empty() {
@@ -258,8 +260,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		})
 		.unwrap_or_default();
 
-	let mut Used_Plugins:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Used_Plugins:BBTreeSet<String> = BBTreeSet::new();
 
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs"]),
@@ -350,8 +351,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		None => None,
 	};
 
-	let Inherited =
-		Tauri_Uses_Workspace && Explicit_Default_Features.is_none();
+	let Inherited = Tauri_Uses_Workspace && Explicit_Default_Features.is_none();
 
 	Report.Check(
 		"Mountain's tauri dependency disables default features (keeps dynamic-acl out)",

@@ -23,14 +23,13 @@
 //!   syntax may yield a partial extraction.
 
 /// Everything extracted from one module in a single OXC pass.
-#[derive(Debug, Clone, Default)]
+#[derive(
+	Debug, Clone, Default, serde::Serialize, serde::Deserialize,
+)]
 pub struct Parsed {
-	pub Imports: std::collections::BTreeMap<
-		String,
-		crate::ServiceGraph::Model::ImportBinding,
-	>,
+	pub Imports:BBTreeMap<String, crate::ServiceGraph::Model::ImportBinding>,
 
-	pub Refined:std::collections::BTreeMap<String, String>,
+	pub Refined:BBTreeMap<String, String>,
 
 	pub Calls:Vec<crate::ServiceGraph::Model::Call>,
 
@@ -336,7 +335,7 @@ fn ModeOf(
 fn IsCollection(
 	Object:&Syntactic::TypeScript::Oxc::Ast::ast::Expression<'_>,
 ) -> bool {
-	matches!((match Object {
+	matches!(match Object {
 		Syntactic::TypeScript::Oxc::Ast::ast::Expression::Identifier(Ident) => {
 			Some(Ident.name.as_str())
 		},
@@ -346,7 +345,7 @@ fn IsCollection(
 		},
 
 		_ => None,
-	}), Some("serviceCollection" | "services" | "collection"))
+	}, Some("serviceCollection" | "services" | "collection"))
 }
 
 fn ModuleName(
@@ -371,4 +370,5 @@ fn Slice<'a>(Text:&'a str, Span:Syntactic::TypeScript::Oxc::Span) -> &'a str {
 	Text.get(Span.start as usize..Span.end as usize).unwrap_or("")
 }
 
+use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::{Oxc::GetSpan, Traverse::Visit};

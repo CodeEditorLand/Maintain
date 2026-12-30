@@ -5,20 +5,14 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Format::{
+use ::Format::{
 	Context::{Generated, Tree},
 	Kind,
 };
 
 /// The fixture tree, written under the system temporary directory.
 pub(crate) fn Fn(Name:&str) -> PathBuf {
-	let Root = std::env::temp_dir().join(format!(
-		"Maintain-Format-Generated-{}-{}",
-		Name,
-		std::process::id()
-	));
-
-	let _ = fs::remove_dir_all(&Root);
+	let Root = TestSupport::Scratch::Dir::Fn("Maintain-Format-Generated", Name);
 
 	crate::Support::Write::Fn(
 		&Root,

@@ -18,6 +18,7 @@
 
 use std::sync::Arc;
 
+use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::{Cache, Domain as _, FileStore, Machine};
 
 use super::{
@@ -98,7 +99,7 @@ fn Fixture() -> InputFacts {
 	let Contributions:ContributionFact =
 		serde_json::from_str(&Fact_Text()).expect("fixture fact");
 
-	let mut NLS = std::collections::BTreeMap::new();
+	let mut NLS = BBTreeMap::new();
 
 	NLS.insert(String::from("theme-acme"), Some(NLS_Text()));
 
@@ -351,7 +352,7 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 fn Projects_Icon_Variants_And_Asset_Graph() {
 	let Computed = Output();
 
-	assert_eq!(Computed.Icons.len(), crate::Icon::Variant::Enum::All.len());
+	assert_eq!(Computed.Icons.len(), ::Icon::Variant::Enum::All.len());
 
 	assert_eq!(Computed.Counts.Icons, Computed.Icons.len());
 
@@ -359,7 +360,7 @@ fn Projects_Icon_Variants_And_Asset_Graph() {
 
 	assert_eq!(Computed.Counts.Gallery, Computed.Gallery.len());
 
-	for Variant in crate::Icon::Variant::Enum::All {
+	for Variant in ::Icon::Variant::Enum::All {
 		let Row = Computed
 			.Icons
 			.iter()
@@ -375,7 +376,7 @@ fn Projects_Icon_Variants_And_Asset_Graph() {
 			format!("Element/Mountain/{}", Variant.Source_File())
 		);
 
-		assert_eq!(Row.CodeIcon, crate::Icon::Workbench::Code_Icon_File);
+		assert_eq!(Row.CodeIcon, ::Icon::Workbench::Code_Icon_File);
 	}
 
 	assert!(Computed.Findings.is_empty(), "{:?}", Computed.Findings);
@@ -652,10 +653,16 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	);
 
 	assert!(
-		::Generator::Provenance::Digest::Fresh_Certificate(&First.Certificate, &Root)
-			.is_empty(),
+		::Generator::Provenance::Digest::Fresh_Certificate(
+			&First.Certificate,
+			&Root
+		)
+		.is_empty(),
 		"{:?}",
-		::Generator::Provenance::Digest::Fresh_Certificate(&First.Certificate, &Root)
+		::Generator::Provenance::Digest::Fresh_Certificate(
+			&First.Certificate,
+			&Root
+		)
 	);
 
 	Gate::Check(&Root).expect("gate check after emit");
@@ -707,10 +714,16 @@ fn Domain_Derives_From_Fixture_Caches_And_Verifies_Certificate() {
 	}));
 
 	assert!(
-		::Generator::Provenance::Digest::Fresh_Certificate(&Appeared.Certificate, &Root)
-			.is_empty(),
+		::Generator::Provenance::Digest::Fresh_Certificate(
+			&Appeared.Certificate,
+			&Root
+		)
+		.is_empty(),
 		"{:?}",
-		::Generator::Provenance::Digest::Fresh_Certificate(&Appeared.Certificate, &Root)
+		::Generator::Provenance::Digest::Fresh_Certificate(
+			&Appeared.Certificate,
+			&Root
+		)
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);

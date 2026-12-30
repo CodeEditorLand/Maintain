@@ -16,16 +16,18 @@
 //! - A `feature = "..."` mentioned in a doc comment or string is counted; the
 //!   scan is deliberately lexical so it stays dependency-free.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 /// Mountain's feature table plus cfg-reference counts.
 #[derive(Clone, Debug)]
 pub struct Manifest {
-	pub Features:BTreeMap<String, Vec<String>>,
+	pub Features:BBTreeMap<String, Vec<String>>,
 
 	pub Default:Vec<String>,
 
-	pub CfgRefs:BTreeMap<String, usize>,
+	pub CfgRefs:BBTreeMap<String, usize>,
 }
 
 impl Manifest {
@@ -68,7 +70,7 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 		.and_then(toml::Value::as_table)
 		.ok_or_else(|| format!("{}: missing [features] table", At.display()))?;
 
-	let Features:BTreeMap<String, Vec<String>> = Table
+	let Features:BBTreeMap<String, Vec<String>> = Table
 		.iter()
 		.map(|(Name, Value)| {
 			(
@@ -96,8 +98,8 @@ pub fn Read(Root:&Path) -> Result<Manifest, String> {
 }
 
 /// Count `feature = "<Name>"` occurrences in every Rust source under `At`.
-fn Cfg_Refs(At:&Path) -> Result<BTreeMap<String, usize>, String> {
-	let mut Out:BTreeMap<String, usize> = BTreeMap::new();
+fn Cfg_Refs(At:&Path) -> Result<BBTreeMap<String, usize>, String> {
+	let mut Out:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Pending = vec![At.to_path_buf()];
 

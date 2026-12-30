@@ -8,6 +8,14 @@
 //!   the summary, so an edit to a row cannot leave the summary stale.
 //! - `--Fix` rewrites only the derived numbers in the two summary tables and
 //!   the operation count in the summary prose; every other line is preserved.
+//! - `--Fix` is keyed by `Hosted::Stage::Cache` (`maintain-coverage-matrix`/`fix`)
+//!   with the semantic generator version, output selector, current file digest
+//!   and the Registry/Ownership/WorkspaceTopology/Dependency metadata digest. A
+//!   verified hit skips evaluation and writing; a changed file or metadata edit
+//!   misses, repairs the derived tables through `Hosted::File::WriteChanged` and
+//!   records the verified file digest. Non-`--Fix` runs and `Check` stay uncached
+//!   and read-only. `--Fix` decisions publish into
+//!   `Performance::Metrics::Documentation`.
 //! - Validates the status vocabulary, per-row shape, duplicate operations
 //!   inside a namespace group, the top-level status table, the namespace table
 //!   and the prose operation count.
@@ -21,13 +29,16 @@
 //!
 //! Because: derived summary counts drift silently when only a row is edited.
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 /// The default coverage matrix path below the Land root.
 pub const MATRIX:&str = "Documentation/GitHub/VSCode-API-Coverage-Matrix.md";
+
+/// Semantic generator identity of the `--Fix` refresh stage; bump only when the
+/// derived-count refresh behavior changes.
+pub const Generator:&str = "Maintain.Tools.CoverageMatrix@2";
 
 /// `Working (always undefined)` folds into `Working (limits)` in the namespace
 /// table, as the matrix note beside the table says.
@@ -96,7 +107,7 @@ struct Evaluation {
 
 	Groups:Vec<Group>,
 
-	Counts:BTreeMap<String, usize>,
+	Counts:BBTreeMap<String, usize>,
 
 	Total:usize,
 
@@ -159,6 +170,66 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 		None => Root.join(MATRIX),
 	};
 
+	let At = crate::Template::Stage::At(Root, &Path);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Cache = if Fix {
+		Hosted::Digest::File::Fn(&Path).ok().map(|File_Digest| {
+			let Metadata = crate::Template::Stage::Metadata_Digest(Root);
+
+			let Input = Hosted::Stage::Digest_Parts(&[
+				"land.coverage-matrix-fix/2",
+				Generator,
+				&At,
+				&File_Digest,
+				&Metadata,
+			]);
+
+			let Configuration =
+				::Generator::Provenance::Digest::Configuration_Digest(&[
+					("stage", "maintain-coverage-matrix"),
+					("path", At.as_str()),
+				]);
+
+			Hosted::Stage::Cache::Identity::New(
+				"maintain-coverage-matrix",
+				"fix",
+				Generator,
+			)
+			.With_Input(&Input)
+			.With_Configuration(&Configuration)
+		})
+	} else {
+		None
+	};
+
+	let mut Cache_Status = Hosted::Stage::Cache_Status::Uncached;
+
+	let mut Cache_Why = Hosted::Stage::Why_Rebuilt::Always_Run;
+
+	if let Some(Identity) = &Cache {
+		let Decision =
+			Hosted::Stage::Cache::Probe(&Manager, Identity, |Outputs| {
+				Hosted::Stage::Cache::Files_Current_At(Root, Outputs)
+			});
+
+		Cache_Status = Decision.Cache();
+
+		Cache_Why = Decision.Why();
+
+		if let Hosted::Stage::Cache::Probe::Hit(_) = Decision {
+			Record_Fix_Metrics(Cache_Status, Cache_Why, false);
+
+			println!(
+				"Coverage matrix is consistent (cached): {}",
+				Path.display()
+			);
+
+			return 0;
+		}
+	}
+
 	let Evaluation = Evaluate(&Path);
 
 	if !Evaluation.Errors.is_empty() {
@@ -171,10 +242,22 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 			Evaluation.Errors.len()
 		);
 
+		if Fix {
+			Record_Fix_Metrics(Cache_Status, Cache_Why, false);
+		}
+
 		return 1;
 	}
 
 	if Evaluation.Drifts.is_empty() {
+		if Fix {
+			if let Some(Identity) = &Cache {
+				Record_Fix(&Manager, Root, Identity, &At, &Path);
+			}
+
+			Record_Fix_Metrics(Cache_Status, Cache_Why, false);
+		}
+
 		println!(
 			"Coverage matrix is consistent: {} operations across {} namespace groups.",
 			Evaluation.Total,
@@ -280,8 +363,16 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	{
 		eprintln!("error: {}: {Cause}", Path.display());
 
+		Record_Fix_Metrics(Cache_Status, Cache_Why, false);
+
 		return 1;
 	}
+
+	if let Some(Identity) = &Cache {
+		Record_Fix(&Manager, Root, Identity, &At, &Path);
+	}
+
+	Record_Fix_Metrics(Cache_Status, Cache_Why, true);
 
 	println!(
 		"Updated {}: fixed {} drift(s) ({} operations across {} namespace groups).",
@@ -292,6 +383,56 @@ pub fn Run(Root:&Path, Matrix:Option<PathBuf>, Fix:bool) -> i32 {
 	);
 
 	0
+}
+
+/// Publish one `--Fix` cache decision into the shared documentation metrics.
+fn Record_Fix_Metrics(
+	Cache:Hosted::Stage::Cache_Status,
+
+	Why:Hosted::Stage::Why_Rebuilt,
+
+	Changed:bool,
+) {
+	crate::Performance::Metrics::Documentation::Record(
+		crate::Performance::Metrics::Documentation::Kind::Coverage_Matrix_Fix,
+		Cache,
+		Why,
+		Changed,
+	);
+}
+
+/// Record the verified fixed matrix file for the `--Fix` refresh slot.
+fn Record_Fix(
+	Manager:&Hosted::Cache::Manager::Manager,
+
+	Root:&Path,
+
+	Identity:&Hosted::Stage::Cache::Identity,
+
+	At:&str,
+
+	Path:&Path,
+) {
+	let Ok(Digest) = Hosted::Digest::File::Fn(Path) else {
+		return;
+	};
+
+	let Outputs = vec![Hosted::Stage::Cache::Output {
+		At:At.to_string(),
+
+		Digest,
+	}];
+
+	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+
+	let Marker = Hosted::Stage::Cache::Marker::New(
+		"Maintain.Tools.CoverageMatrix",
+		Identity,
+		&Output_Digest,
+		Outputs,
+	);
+
+	let _ = Hosted::Stage::Cache::Record(Manager, Root, Identity, &Marker);
 }
 
 /// Evaluate one matrix file: structural errors, drift messages and derived
@@ -308,7 +449,7 @@ fn Evaluate(Path:&Path) -> Evaluation {
 
 		Groups:Vec::new(),
 
-		Counts:BTreeMap::new(),
+		Counts:BBTreeMap::new(),
 
 		Total:0,
 
@@ -420,7 +561,7 @@ fn Evaluate(Path:&Path) -> Evaluation {
 
 	// Top-level status summary.
 	if let Some(Table) = &Evaluation.StatusTable {
-		let mut Listed:BTreeMap<String, usize> = BTreeMap::new();
+		let mut Listed:BBTreeMap<String, usize> = BBTreeMap::new();
 
 		for Row in &Table.Rows {
 			let Status = Clean(&Row.Cells[0]);
@@ -481,8 +622,8 @@ fn Evaluate(Path:&Path) -> Evaluation {
 
 	// Namespace-group summary.
 	if let Some(Table) = &Evaluation.NamespaceTable {
-		let mut Listed:BTreeMap<String, (TableRow, Vec<usize>)> =
-			BTreeMap::new();
+		let mut Listed:BBTreeMap<String, (TableRow, Vec<usize>)> =
+			BBTreeMap::new();
 
 		for Row in &Table.Rows {
 			let Key = Clean(&Row.Cells[0]);
@@ -874,7 +1015,7 @@ fn Operations(
 }
 
 /// Counts initialised to zero for every status in the vocabulary.
-fn ZeroCounts(Vocabulary:&[String]) -> BTreeMap<String, usize> {
+fn ZeroCounts(Vocabulary:&[String]) -> BBTreeMap<String, usize> {
 	Vocabulary.iter().map(|Status| (Status.clone(), 0)).collect()
 }
 
@@ -883,7 +1024,7 @@ fn StatusCounts(
 	Groups:&[Group],
 
 	Vocabulary:&[String],
-) -> BTreeMap<String, usize> {
+) -> BBTreeMap<String, usize> {
 	let mut Counts = ZeroCounts(Vocabulary);
 
 	for Group in Groups {

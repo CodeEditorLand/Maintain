@@ -50,13 +50,13 @@ fn Fn() {
 				panic!("HandlerRegistry.rs unreadable: {Cause}")
 			});
 
-	let Registry:BTreeSet<String> =
+	let Registry:BBTreeSet<String> =
 		HandlerRows.iter().map(|Each| Each.WireName.clone()).collect();
 
 	// Resolve every referenced constant through the vocabulary table.
 	let mut Unresolved:Vec<String> = Vec::new();
 
-	let mut ConstWires:BTreeSet<String> = BTreeSet::new();
+	let mut ConstWires:BBTreeSet<String> = BBTreeSet::new();
 
 	for Name in Extracted.Consts.keys() {
 		match Vocabulary.get(Name) {
@@ -77,10 +77,10 @@ fn Fn() {
 		}
 	}
 
-	let Literals:BTreeSet<String> =
+	let Literals:BBTreeSet<String> =
 		Extracted.Literals.iter().cloned().collect();
 
-	let DispatchWires:BTreeSet<String> =
+	let DispatchWires:BBTreeSet<String> =
 		ConstWires.union(&Literals).cloned().collect();
 
 	// The main routing table lives inside `Compositional::Trigger!`; its
@@ -171,8 +171,9 @@ fn Fn() {
 	);
 }
 
-use std::{collections::BTreeSet, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeSet;
 use syn::visit::Visit;
 
 use crate::Support::{

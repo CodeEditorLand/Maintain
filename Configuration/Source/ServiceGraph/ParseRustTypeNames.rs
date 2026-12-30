@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text) -> BTreeSet<String>`: uppercase-leading `struct` and `enum`
+//! - `Fn(Text) -> BBTreeSet<String>`: uppercase-leading `struct` and `enum`
 //!   names plus plain `pub type` names, read through `syn::parse_file`.
 //!
 //! ## Limits
@@ -11,12 +11,12 @@
 //!   retired declaration form; text that does not parse yields an empty set.
 
 /// Collect declared type names (`struct`, `enum`, `pub type`) from Rust text.
-pub fn Fn(Text:&str) -> std::collections::BTreeSet<String> {
+pub fn Fn(Text:&str) -> BBTreeSet<String> {
 	let Ok(File) = syn::parse_file(Text) else {
-		return std::collections::BTreeSet::new();
+		return BBTreeSet::new();
 	};
 
-	let mut Collector = Collector { Names:std::collections::BTreeSet::new() };
+	let mut Collector = Collector { Names:BBTreeSet::new() };
 
 	syn::visit::Visit::visit_file(&mut Collector, &File);
 
@@ -24,7 +24,7 @@ pub fn Fn(Text:&str) -> std::collections::BTreeSet<String> {
 }
 
 struct Collector {
-	Names:std::collections::BTreeSet<String>,
+	Names:BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
@@ -49,7 +49,7 @@ impl<'ast> syn::visit::Visit<'ast> for Collector {
 	}
 }
 
-fn Insert(Names:&mut std::collections::BTreeSet<String>, Name:&str) {
+fn Insert(Names:&mut BBTreeSet<String>, Name:&str) {
 	if Name
 		.chars()
 		.next()
@@ -59,3 +59,5 @@ fn Insert(Names:&mut std::collections::BTreeSet<String>, Name:&str) {
 		Names.insert(Name.to_string());
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

@@ -21,13 +21,15 @@
 //!   Rest's `Disable::Liveness::Guard`, which is why `ELIGIBLE` is advisory
 //!   until the guard runs.
 
+use bbtree::unsync::BBTreeMap;
+
 use super::Plan::{Candidate, Plan};
 
 /// Intern one liveness string in the shared pool, returning its index.
 fn Intern(
 	Pool:&mut Vec<String>,
 
-	Seen:&mut BTreeMap<String, usize>,
+	Seen:&mut BBTreeMap<String, usize>,
 
 	Text:&str,
 ) -> usize {
@@ -63,7 +65,7 @@ fn Lines(Values:&[String]) -> String {
 pub fn Rust(Plan:&Plan) -> String {
 	let mut Pool:Vec<String> = Vec::new();
 
-	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Seen:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Module:Vec<String> = Vec::new();
 
@@ -169,5 +171,3 @@ pub fn Rust(Plan:&Plan) -> String {
 
 	Out
 }
-
-use std::collections::BTreeMap;

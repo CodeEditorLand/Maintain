@@ -114,7 +114,7 @@ pub fn Fn() -> Result<(), String> {
 
 	// 3. Zero-dependent prune candidates name real modules and are not already
 	//    disabled by the witness.
-	let WitnessSet:std::collections::BTreeSet<&str> =
+	let WitnessSet:BBTreeSet<&str> =
 		Projected.iter().map(String::as_str).collect();
 
 	for Candidate in &Validation.Analysis.Unused {
@@ -164,3 +164,5 @@ pub fn Fn() -> Result<(), String> {
 		))
 	}
 }
+
+use bbtree::unsync::BBTreeSet;

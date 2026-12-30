@@ -1,0 +1,23 @@
+# GeneratorRegistry - the typed generation-registry data tables leaf of Maintain.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "GeneratorRegistry 🧩 - The typed generation-registry data tables leaf crate: the owner, finding, overlap, splice-allow, generator, derivation, extra-artifact, input-declaration and CLI-verb rows shared by Maintain's registry, ledger, projection, validators and gates and by the lower Implementation leaf crate."
+edition.workspace = true
+license.workspace = true
+name = "GeneratorRegistry"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "GeneratorRegistry"
+path = "Source/Library.rs"

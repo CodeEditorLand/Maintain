@@ -40,9 +40,8 @@ pub struct Struct {
 
 	/// The feature flags the profile turns on or off.
 	#[serde(rename = "features", default)]
-	pub Features:Option<HashMap<String, bool>>,
+	pub Features:Option<BBTreeMap<String, bool>>,
 }
 
-use std::collections::HashMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};

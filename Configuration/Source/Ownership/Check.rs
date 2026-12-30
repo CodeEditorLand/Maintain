@@ -9,7 +9,8 @@
 //!   generated path), `WriteOutsideOwnedPath` (producer source references a
 //!   generated path that is neither its declared output nor declared input) and
 //!   `ConsumerReadUndeclared` (source read of an artifact by a consumer not
-//!   declared for it).
+//!   declared for it) and `DuplicateArtifactContent` (two checked-in generated
+//!   artifacts hold byte-identical content, from `Ownership::Manifest`).
 //! - `Fn(Root) -> Result<(), String>`: fail with every finding rendered in
 //!   deterministic order; pass when every remaining finding is accepted by the
 //!   shrink-only `Ratchet` baseline, and block every new finding. Also runs the
@@ -41,13 +42,14 @@
 //!   `Element/<Owner>/.../Generated/Foo.rs` row without hand-copied aliases,
 //!   while a literal resolving to an undeclared path still fails.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 
 /// Append every ownership finding to the map.
 pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
+	Hosted::Scan::Cache::Bind(Root);
+
 	let mut Findings:Vec<super::Model::Finding> = Vec::new();
 
 	for Row in &Map.Artifacts {
@@ -108,11 +110,11 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 	for Producer in &Map.Producers {
 		let At = Root.join(&Producer.Source);
 
-		let Ok(Text) = std::fs::read_to_string(&At) else {
+		let Ok(Text) = Hosted::Scan::File::Text(&At) else {
 			continue;
 		};
 
-		let mut Reported:BTreeSet<String> = BTreeSet::new();
+		let mut Reported:BBTreeSet<String> = BBTreeSet::new();
 
 		for Line in Text.lines() {
 			let Trimmed = Line.trim();
@@ -190,6 +192,8 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 			),
 		});
 	}
+
+	Findings.extend(super::Manifest::Findings(Root, Map));
 
 	Findings.sort();
 
@@ -592,6 +596,43 @@ fn Match_Artifacts(Map:&super::Model::Map, Candidate:&str) -> Vec<String> {
 }
 
 fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
+	let Skip_File = |Name:&str| {
+		Name.ends_with("Tests.rs")
+			|| Name.ends_with("Test.rs")
+			|| Name.contains(".test.")
+			|| Name.ends_with(".spec.ts")
+	};
+
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&["rs", "ts", "tsx", "mts", "cts"],
+
+		Suffixes:&[],
+
+		Skip_Directories:&[
+			"Generated",
+			"Test",
+			"Tests",
+			"Documentation",
+			"Target",
+			"node_modules",
+			".git",
+		],
+
+		Skip_Directory_Prefix:&[],
+
+		Skip_File:Some(&Skip_File),
+
+		Excluded:&[],
+
+		Root:None,
+
+		Max_Bytes:None,
+
+		Follow_Links:false,
+
+		Refuse_Errors:false,
+	};
+
 	let mut Files:Vec<PathBuf> = Vec::new();
 
 	for Base in Hosted::Workspace::Element_Directories(Root) {
@@ -602,65 +643,11 @@ fn Collect_Sources(Root:&Path) -> Vec<PathBuf> {
 			"Binary",
 			"Configuration/Build",
 		] {
-			Walk_Sources(&Base.join(Sub), &mut Files);
+			Files.extend(Hosted::Scan::Files::Fn(&Base.join(Sub), &Options));
 		}
 	}
 
 	Files
-}
-
-fn Walk_Sources(Directory:&Path, Out:&mut Vec<PathBuf>) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		let Ok(File_Type) = Entry.file_type() else {
-			continue;
-		};
-
-		if File_Type.is_dir() {
-			if matches!(
-				Entry.file_name().to_string_lossy().as_ref(),
-				"Generated"
-					| "Test"
-					| "Tests"
-					| "Documentation"
-					| "Target"
-					| "node_modules"
-					| ".git"
-			) {
-				continue;
-			}
-
-			Walk_Sources(&Path, Out);
-
-			continue;
-		}
-
-		if !File_Type.is_file() {
-			continue;
-		}
-
-		let Name = Entry.file_name();
-
-		let Name = Name.to_string_lossy();
-
-		if (Name.ends_with(".rs")
-			|| Name.ends_with(".ts")
-			|| Name.ends_with(".tsx")
-			|| Name.ends_with(".mts")
-			|| Name.ends_with(".cts"))
-			&& !(Name.ends_with("Tests.rs")
-				|| Name.ends_with("Test.rs")
-				|| Name.contains(".test.")
-				|| Name.ends_with(".spec.ts"))
-		{
-			Out.push(Path);
-		}
-	}
 }
 
 /// Whether one source line is a read construct (include/path/import/require),
@@ -685,12 +672,12 @@ fn Read_Edges(
 
 	Map:&super::Model::Map,
 ) -> Vec<(String, String, String, usize)> {
-	let mut Edges:BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Edges:BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	let mut Out:Vec<(String, String, String, usize)> = Vec::new();
 
 	for File in Collect_Sources(Root) {
-		let Ok(Text) = std::fs::read_to_string(&File) else {
+		let Ok(Text) = Hosted::Scan::File::Text(&File) else {
 			continue;
 		};
 

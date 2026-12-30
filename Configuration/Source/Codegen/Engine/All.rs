@@ -5,9 +5,13 @@
 //! - `Operations`: the ordered list of `(name, operation)` pairs every
 //!   generator pass runs: `Product`, `Identity`, `Sync`, `Contract`, `Tier`,
 //!   `DirectoryFence`, `Reverse`, `Services`, `Transport` and `DTO`.
-//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>>`: run each
-//!   operation in order, return the names that changed, and propagate the first
-//!   failure naming its operation.
+//! - `Plan::Waves`/`Plan::Run`: derive dependency-safe waves of independent
+//!   operations from the registry declarations and run each wave through the
+//!   bounded ordered pool.
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<Vec<&'static str>>`: run the
+//!   dependency-safe waves, return the names that changed in
+//!   `Operations::Const` order, and propagate the first failure naming its
+//!   operation.
 //! - `MUST` keep the list in one place; `Build::Driver::Derive::Fn` and
 //!   `Gate::Check::Surface::Codegen_Check::Fn` both call this (mechanism: one
 //!   `Operations` const).
@@ -31,3 +35,5 @@
 pub mod Fn;
 
 pub mod Operations;
+
+pub mod Plan;

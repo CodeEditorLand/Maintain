@@ -124,6 +124,7 @@ pub fn Digest_File(At:&std::path::Path) -> Option<String> {
 /// SHA-256 of one root-relative directory tree when it is readable.
 pub fn Digest_Directory(
 	Root:&std::path::Path,
+
 	Relative:&str,
 ) -> Option<String> {
 	Hosted::Certificate::DigestRow::From_Directory(Root, Relative)

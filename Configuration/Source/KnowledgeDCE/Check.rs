@@ -21,6 +21,8 @@
 
 use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
+
 /// The freshness verdict of one `--Check` run.
 #[derive(Clone, Debug)]
 pub struct Freshness {
@@ -31,9 +33,7 @@ pub struct Freshness {
 
 /// Canonical row map for one typed derived row set: row key -> encoded row
 /// bytes as lowercase hex (`Store::Derived::Codec::Encode`).
-fn Row_Map(
-	Rows:&[Store::Derived::Row::Type],
-) -> std::collections::BTreeMap<String, String> {
+fn Row_Map(Rows:&[Store::Derived::Row::Type]) -> BBTreeMap<String, String> {
 	Rows.iter()
 		.map(|Row| {
 			let Text = match Store::Derived::Codec::Encode(Row) {

@@ -7,8 +7,8 @@ pub(crate) fn Fn(
 ) -> String {
 	let mut Fixture = crate::Support::Context::Fn();
 
-	Fixture.Root = std::env::temp_dir()
-		.join(format!("maintain-export-distribution-{}", std::process::id()));
+	Fixture.Root =
+		TestSupport::Scratch::Dir::Fn("maintain-export-distribution", "tree");
 
 	Fixture.Config.Binary = Some(Binary);
 

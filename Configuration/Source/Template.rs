@@ -38,3 +38,5 @@ pub mod Render;
 pub mod TsconfigCheck;
 
 pub mod Run;
+
+pub mod Stage;

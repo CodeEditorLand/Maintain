@@ -1,0 +1,1572 @@
+//! # Validate::Incremental: shared verification outcome cache and digest identity
+//!
+//! ## Contract
+//!
+//! - One verification-outcome owner for Validate, Gate and every consumer that
+//!   reuses a passing check: the cache lives in the existing
+//!   `Hosted::Stage::Cache` manager (`Manager_Of(Root)`), never in a second
+//!   ledger, store kind or JSON artifact.
+//! - `Session`: memoized input digests for one run. `Row(Declared)` resolves
+//!   one declared path through `Generator::Provenance::Digest::Input` (files,
+//!   directories, globs and `Target/Knowledge.redb#<Section>` selectors);
+//!   repeated declarations across checks are hashed once per run.
+//! - `Input_Digest(Root, Inputs)` / `Owner_Digest(Root, Inputs)`: SHA-256 over
+//!   the declared File/Digest inputs and over the declared Owner roots
+//!   (`Registry::Owners` roots), respectively, through
+//!   `Generator::Provenance::Digest::Input` and `Hosted::Stage::Digest_Parts`.
+//!   A symbolic declaration (a non-path env/name input) is not cacheable and
+//!   returns an error so the caller always runs the check body.
+//! - `Generator_Digest(Stage, Name, Inputs)`: semantic generator identity from
+//!   the stage, slot name and the ordered declaration kinds and values;
+//!   `Configuration_Digest(Stage, Name, Configuration)` folds the stage,
+//!   schema, slot name and caller options through
+//!   `Generator::Provenance::Digest::Configuration_Digest` (which also folds
+//!   the relevant `LAND_*` environment).
+//! - `Identity(Root, Stage, Name, Inputs, Configuration)`: one
+//!   `Hosted::Stage::Cache::Identity` whose namespace is `Namespace_Of(Stage)`,
+//!   whose generator is the semantic generator digest, whose input is the
+//!   combined input+owner digest and whose configuration is the configuration
+//!   digest. `Identity_From_Digests` is the same constructor for callers whose
+//!   semantic digests are produced by their own owner (Regenerate stages,
+//!   Provenance checks).
+//! - `Related_Inputs(Name)` / `Related_Outputs(Name)` /
+//!   `Declared_Inputs_With_Outputs(Name, Inputs)`: the plain path-like declared
+//!   inputs and plain outputs of every generation-ledger row whose `Gate` is
+//!   `Name` are added to the cache identity inputs, so a check that verifies a
+//!   generated artifact or its generator's inputs never hits a stale pass after
+//!   either changes. Selection already maps those paths to the ledger row and
+//!   its gate; the cache key shares the same ledger owner instead of
+//!   duplicating paths.
+//! - `Pass_Output(Stage, Name)` / `Outcome_Digest(Stage, Name)`: the single
+//!   virtual pass-outcome row (`derivation:Verification.<Stage>.<Name>#Output`,
+//!   already classified virtual by `Hosted::Stage::Cache`) recording the
+//!   canonical pass digest. `Probe` returns `Hit` only when the marker identity
+//!   matches and the recorded row equals the expected pass outcome; `Record`
+//!   writes the marker only for a passing outcome. A failed outcome is never
+//!   recorded, so a cache hit is always a prior pass on the exact same input,
+//!   owner, generator and configuration digests.
+//! - `Probe_Outcome` / `Record_Outcome`: digest-level pass-outcome probe and
+//!   record for stages whose owner computes the semantic digests.
+//! - `Probe_Report` / `Record_Report` / `Read_Report` / `Encode_Report` /
+//!   `Decode_Report`: exact validator report replay. The canonical JSON payload
+//!   is stored as a verified `Hosted::Stage::Cache::Store_Object` content
+//!   object and recorded as one virtual report row; a hit replays the exact
+//!   rows a fresh run produced, never a synthesized summary.
+//! - `Run_Validator`: the one cached validator runner shared by `Validate::Run`
+//!   and `Validate::Proactor::Run_Registry`; it probes a passing report, runs
+//!   the existing `Checker.Run` on a miss, records only `Report::Ok(Strict)`
+//!   outcomes and bypasses the cache when `Update_Baseline` is set.
+//! - `Verdict` / `Run_Outcome(Root, Stage, Name, Identity, Cached, Body)`: the
+//!   one shared probe/body/record path for pass outcomes used by Gate,
+//!   `Test::Impact` and every content-addressed check: a hit replays a prior
+//!   pass without calling `Body`, a miss or uncached run calls `Body`, only a
+//!   passing outcome is recorded, and the canonical cache status, reason,
+//!   input digest and pass-outcome digest are returned. `Content_Digest(Root,
+//!   Label, Path)` is the one validated `Provenance::Digest::Input` wrapper for
+//!   content-addressed checks (test files, owner trees, tsconfig projects).
+//! - `Outcomes(Root) -> Vec<Outcome_Row>`: the one read-only shared ledger view
+//!   over `Hosted::Stage::Cache::Manager_Of(Root)` entries whose marker carries
+//!   the `land.verification-outcome/1` schema, across Validate, Gate, Test,
+//!   Regenerate and Provenance stages, sorted by stage/name/namespace. It is a
+//!   projection of the existing ledger, never a second cache or store kind.
+//! - `MUST NOT` weaken a check: an uncacheable identity, a disabled cache
+//!   (`LAND_REACTOR_BUILD` off), a missing or corrupt report object, a changed
+//!   input/owner/generator/configuration digest or a failed outcome always runs
+//!   the existing check body.
+//!
+//! ## Limits
+//!
+//! - Hashing declared directories and globs walks every matching file; the
+//!   cache trades that walk for skipping the far more expensive check body and
+//!   is bounded by the declared inputs only.
+//! - A marker is advisory local state in the shared stage cache; its identity
+//!   fields and pass row are verified on every probe, and an altered marker or
+//!   corrupt object is a miss.
+//! - The cache stores only pass outcomes; a check that fails always re-runs.
+
+/// Thread-local bypass depth used by `--Full` / `--Release`: while active,
+/// shared verification probes are `Cache_Disabled` misses and records are
+/// skipped, so nested certificate/validator/gate checks never reuse a pass.
+std::thread_local! {
+	static BYPASS_DEPTH:std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+}
+
+/// RAII guard entering the full/release cache-bypass scope.
+pub struct Bypass_Guard;
+
+impl Drop for Bypass_Guard {
+	fn drop(&mut self) {
+		BYPASS_DEPTH.with(|Depth| Depth.set(Depth.get().saturating_sub(1)));
+	}
+}
+
+/// Enter the full/release cache-bypass scope on this thread.
+pub struct Bypass_Scope;
+
+impl Bypass_Scope {
+	/// Enter the bypass scope; the returned guard leaves it on drop.
+	pub fn Enter() -> Bypass_Guard {
+		BYPASS_DEPTH.with(|Depth| Depth.set(Depth.get().saturating_add(1)));
+
+		Bypass_Guard
+	}
+}
+
+/// Whether the current thread is inside a full/release cache-bypass scope.
+pub fn Bypass_Active() -> bool {
+	BYPASS_DEPTH.with(|Depth| Depth.get() > 0)
+}
+
+/// Schema tag folded into every verification identity and outcome digest.
+pub const Schema:&str = "land.verification-outcome/1";
+
+/// Namespace for validator pass outcomes.
+pub const Namespace_Validate:&str = "maintain-validate";
+
+/// Namespace for Gate check pass outcomes.
+pub const Namespace_Gate:&str = "maintain-gate";
+
+/// Stage id of validator outcomes.
+pub const Stage_Validate:&str = "Maintain.Validate";
+
+/// Stage id of Gate check outcomes.
+pub const Stage_Gate:&str = "Maintain.Gate";
+
+/// The namespace for one semantic stage id: `Maintain.Validate` maps to
+/// `maintain-validate`, `Regenerate` to `maintain-regenerate`; unknown stages
+/// sanitize to a safe lowercase identifier.
+pub fn Namespace_Of(Stage:&str) -> String {
+	let Raw = Stage.strip_prefix("Maintain.").unwrap_or(Stage);
+
+	let mut Out = String::from("maintain-");
+
+	for Character in Raw.chars() {
+		if Character.is_ascii_alphanumeric() {
+			Out.push(Character.to_ascii_lowercase());
+		} else if matches!(Character, '-' | '_' | '.') {
+			Out.push('-');
+		}
+	}
+
+	while Out.ends_with('-') {
+		Out.pop();
+	}
+
+	if Out == "maintain-" {
+		Out.push_str("verification");
+	}
+
+	if Out.len() > 128 {
+		Out.truncate(128);
+	}
+
+	Out
+}
+
+/// The virtual stage-cache row location of one pass outcome.
+pub fn Outcome_At(Stage:&str, Name:&str) -> String {
+	Hosted::Derivation::Output_Identity_At(&format!(
+		"Verification.{Stage}.{Name}"
+	))
+}
+
+/// Canonical pass-outcome digest for `Stage`/`Name`.
+pub fn Outcome_Digest(Stage:&str, Name:&str) -> String {
+	Hosted::Stage::Digest_Parts(&[Schema, Stage, Name, "pass"])
+}
+
+/// The single recorded pass-outcome row for `Stage`/`Name`.
+pub fn Pass_Output(Stage:&str, Name:&str) -> Hosted::Stage::Cache::Output {
+	Hosted::Stage::Cache::Output {
+		At:Outcome_At(Stage, Name),
+
+		Digest:Outcome_Digest(Stage, Name),
+	}
+}
+
+/// Resolve one declaration to the declared path/digest selector or owner root.
+fn Resolve(Input:&Input_Declaration) -> Result<&'static str, String> {
+	match Input.Kind {
+		Input_Kind::File | Input_Kind::Digest => Ok(Input.Value),
+
+		Input_Kind::Owner => {
+			::GeneratorRegistry::Owners()
+				.iter()
+				.find(|Each| Each.Name == Input.Value)
+				.map(|Each| Each.Root)
+				.ok_or_else(|| {
+					format!("unknown owner `{}` in declared input", Input.Value)
+				})
+		},
+	}
+}
+
+/// One run's memoized declared-input digests.
+pub struct Session {
+	Root:std::path::PathBuf,
+
+	Rows: std::sync::Mutex<
+		BBTreeMap<&'static str, Hosted::Certificate::DigestRow>,
+	>,
+}
+
+impl Session {
+	/// Start one session over `Root`.
+	pub fn New(Root:&std::path::Path) -> Self {
+		Session {
+			Root:Root.to_path_buf(),
+
+			Rows:std::sync::Mutex::new(BBTreeMap::new()),
+		}
+	}
+
+	/// The root this session reads.
+	pub fn Root(&self) -> &std::path::Path { &self.Root }
+
+	/// One declared path/digest row, memoized for the session.
+	pub fn Row(&self, Declared:&'static str) -> Hosted::Certificate::DigestRow {
+		{
+			let Guard =
+				self.Rows.lock().unwrap_or_else(|Each| Each.into_inner());
+
+			if let Some(Found) = Guard.get(Declared).cloned() {
+				return Found;
+			}
+		}
+
+		let Row = ::Generator::Provenance::Digest::Input(&self.Root, Declared);
+
+		let mut Guard =
+			self.Rows.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		Guard.insert(Declared, Row.clone());
+
+		Row
+	}
+
+	/// Digest over every File and Digest declaration; an Owner declaration is
+	/// covered by `Owner_Digest`. A symbolic declaration is refused.
+	pub fn Input_Digest(
+		&self,
+
+		Inputs:&[Input_Declaration],
+	) -> Result<String, String> {
+		let mut Parts:Vec<String> =
+			vec![String::from("land.verification-input/1"), Schema.to_string()];
+
+		for Input in Inputs {
+			if Input.Kind == Input_Kind::Owner {
+				continue;
+			}
+
+			let Path = Resolve(Input)?;
+
+			let Row = self.Row(Path);
+
+			if Row.Kind == "Symbolic" {
+				return Err(format!(
+					"symbolic input `{}` cannot be fingerprinted",
+					Input.Value
+				));
+			}
+
+			Parts.push(format!(
+				"{}\t{}\t{}\t{}\t{}",
+				Input.Kind.Label(),
+				Path,
+				Row.Kind,
+				Row.SHA256,
+				Row.Bytes
+			));
+		}
+
+		let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+
+		Ok(Hosted::Stage::Digest_Parts(&Refs))
+	}
+
+	/// Digest over every Owner declaration's root tree.
+	pub fn Owner_Digest(
+		&self,
+
+		Inputs:&[Input_Declaration],
+	) -> Result<String, String> {
+		let mut Parts:Vec<String> =
+			vec![String::from("land.verification-owner/1"), Schema.to_string()];
+
+		for Input in Inputs {
+			if Input.Kind != Input_Kind::Owner {
+				continue;
+			}
+
+			let Path = Resolve(Input)?;
+
+			let Row = self.Row(Path);
+
+			Parts.push(format!(
+				"owner\t{}\t{}\t{}\t{}\t{}",
+				Input.Value, Path, Row.Kind, Row.SHA256, Row.Bytes
+			));
+		}
+
+		let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+
+		Ok(Hosted::Stage::Digest_Parts(&Refs))
+	}
+
+	/// Build the cache identity for one declared check.
+	pub fn Identity(
+		&self,
+
+		Namespace:&str,
+
+		Stage:&str,
+
+		Name:&str,
+
+		Inputs:&[Input_Declaration],
+
+		Configuration:&[(&str, &str)],
+	) -> Result<Hosted::Stage::Cache::Identity, String> {
+		let Augmented = Declared_Inputs_With_Outputs(Name, Inputs);
+
+		let Input = self.Input_Digest(&Augmented)?;
+
+		let Owner = self.Owner_Digest(&Augmented)?;
+
+		let Generator = Generator_Digest(Stage, Name, &Augmented);
+
+		let Config = Configuration_Digest(Stage, Name, Configuration);
+
+		Identity_From_Digests(
+			Namespace, Stage, Name, &Input, &Owner, &Generator, &Config,
+		)
+	}
+
+	/// Probe the pass outcome of one identity.
+	pub fn Probe(
+		&self,
+
+		Identity:&Hosted::Stage::Cache::Identity,
+
+		Stage:&str,
+
+		Name:&str,
+	) -> Hosted::Stage::Cache::Probe {
+		Probe(&self.Root, Identity, Stage, Name)
+	}
+
+	/// Record a passing outcome for one identity.
+	pub fn Record(
+		&self,
+
+		Identity:&Hosted::Stage::Cache::Identity,
+
+		Stage:&str,
+
+		Name:&str,
+	) -> bool {
+		Record(&self.Root, Identity, Stage, Name)
+	}
+
+	/// Probe an exact cached validator report.
+	pub fn Probe_Report(
+		&self,
+
+		Identity:&Hosted::Stage::Cache::Identity,
+
+		Stage:&str,
+
+		Name:&str,
+	) -> Hosted::Stage::Cache::Probe {
+		Probe_Report(&self.Root, Identity, Stage, Name)
+	}
+
+	/// Read and decode the report of a report-cache hit.
+	pub fn Read_Report(
+		&self,
+
+		Probe:&Hosted::Stage::Cache::Probe,
+	) -> Option<crate::Validate::Report::Report> {
+		Read_Report(&self.Root, Probe)
+	}
+
+	/// Record an exact passing validator report.
+	pub fn Record_Report(
+		&self,
+
+		Identity:&Hosted::Stage::Cache::Identity,
+
+		Stage:&str,
+
+		Name:&str,
+
+		Report:&crate::Validate::Report::Report,
+	) -> bool {
+		Record_Report(&self.Root, Identity, Stage, Name, Report)
+	}
+}
+
+/// The plain path-like declared inputs of every generation-ledger row whose
+/// `Gate` is `Name`, in registry order and without duplicates. Annotated
+/// inputs are cleaned the same way `Generator::Provenance::Digest::Clean`
+/// cleans them; symbolic names, env values and `::`/space-only prose entries
+/// are skipped so they cannot make the digest uncacheable.
+pub fn Related_Inputs(Name:&str) -> Vec<&'static str> {
+	let mut Out:Vec<&'static str> = Vec::new();
+
+	let mut Push = |Input:&'static str| {
+		let Text = Input.trim();
+
+		let Path = match Text.find(" (") {
+			Some(At) => Text[..At].trim(),
+
+			None => Text,
+		};
+
+		if Path.is_empty()
+			|| Text.contains("::")
+			|| (Path.contains(' ') && !Path.contains('/'))
+			|| (!Path.contains('/') && !Path.contains('.'))
+			|| Out.iter().any(|Each| *Each == Input)
+		{
+			return;
+		}
+
+		Out.push(Input);
+	};
+
+	for Each in ::GeneratorRegistry::Generators() {
+		if Each.Gate == Name {
+			for Input in Each.Inputs {
+				Push(Input);
+			}
+		}
+	}
+
+	for Each in ::GeneratorRegistry::Derivations() {
+		if Each.Ledger.Gate == Name {
+			for Input in Each.Ledger.Inputs {
+				Push(Input);
+			}
+		}
+	}
+
+	for Each in ::GeneratorRegistry::Other_Artifacts() {
+		if Each.Ledger.Gate == Name {
+			for Input in Each.Ledger.Inputs {
+				Push(Input);
+			}
+		}
+	}
+
+	Out
+}
+
+/// The plain file/directory/glob outputs of every generation-ledger row whose
+/// `Gate` is `Name`, in registry order and without duplicates. Output
+/// selectors (`path#Section`) and `Target/` build-only outputs are skipped.
+pub fn Related_Outputs(Name:&str) -> Vec<&'static str> {
+	let mut Out:Vec<&'static str> = Vec::new();
+
+	let mut Push = |Output:&'static str| {
+		let Path = Output.split('#').next().unwrap_or("").trim();
+
+		if Path.is_empty()
+			|| Output.contains('#')
+			|| Path.starts_with("Target/")
+			|| Out.iter().any(|Each| *Each == Output)
+		{
+			return;
+		}
+
+		Out.push(Output);
+	};
+
+	for Each in ::GeneratorRegistry::Generators() {
+		if Each.Gate == Name {
+			for Output in Each.Outputs {
+				Push(Output);
+			}
+		}
+	}
+
+	for Each in ::GeneratorRegistry::Derivations() {
+		if Each.Ledger.Gate == Name {
+			for Output in Each.Ledger.Outputs {
+				Push(Output);
+			}
+		}
+	}
+
+	for Each in ::GeneratorRegistry::Other_Artifacts() {
+		if Each.Ledger.Gate == Name {
+			for Output in Each.Ledger.Outputs {
+				Push(Output);
+			}
+		}
+	}
+
+	Out
+}
+
+/// Every plain file/directory/glob output of every generation-ledger row, in
+/// registry order and without duplicates. Used by the all-output freshness
+/// checks (`GenerationProvenanceCheck`, `TypeScriptValidity`) so their cache
+/// identity covers every ledger output regardless of which generator owns it.
+pub fn All_Ledger_Outputs() -> Vec<&'static str> {
+	let mut Out:Vec<&'static str> = Vec::new();
+
+	let mut Push = |Output:&'static str| {
+		let Path = Output.split('#').next().unwrap_or("").trim();
+
+		if Path.is_empty()
+			|| Output.contains('#')
+			|| Path.starts_with("Target/")
+			|| Out.iter().any(|Each| *Each == Output)
+		{
+			return;
+		}
+
+		Out.push(Output);
+	};
+
+	for Each in ::GeneratorRegistry::Generators() {
+		for Output in Each.Outputs {
+			Push(Output);
+		}
+	}
+
+	for Each in ::GeneratorRegistry::Derivations() {
+		for Output in Each.Ledger.Outputs {
+			Push(Output);
+		}
+	}
+
+	for Each in ::GeneratorRegistry::Other_Artifacts() {
+		for Output in Each.Ledger.Outputs {
+			Push(Output);
+		}
+	}
+
+	Out
+}
+
+/// The declared inputs of one check plus every plain output of the ledger rows
+/// whose `Gate` is `Name`.
+pub fn Declared_Inputs_With_Outputs(
+	Name:&str,
+
+	Inputs:&[Input_Declaration],
+) -> Vec<Input_Declaration> {
+	let mut Out:Vec<Input_Declaration> = Inputs.to_vec();
+
+	for Related in Related_Inputs(Name).into_iter().chain(Related_Outputs(Name))
+	{
+		if !Out
+			.iter()
+			.any(|Each| Each.Kind == Input_Kind::File && Each.Value == Related)
+		{
+			Out.push(Input_Declaration {
+				Kind:Input_Kind::File,
+				Value:Related,
+			});
+		}
+	}
+
+	Out
+}
+
+/// SHA-256 over the declared File/Digest inputs of one check.
+pub fn Input_Digest(
+	Root:&std::path::Path,
+
+	Inputs:&[Input_Declaration],
+) -> Result<String, String> {
+	Session::New(Root).Input_Digest(Inputs)
+}
+
+/// SHA-256 over the declared Owner roots of one check.
+pub fn Owner_Digest(
+	Root:&std::path::Path,
+
+	Inputs:&[Input_Declaration],
+) -> Result<String, String> {
+	Session::New(Root).Owner_Digest(Inputs)
+}
+
+/// Semantic generator identity of one declared check.
+pub fn Generator_Digest(
+	Stage:&str,
+
+	Name:&str,
+
+	Inputs:&[Input_Declaration],
+) -> String {
+	let mut Parts:Vec<String> = vec![
+		String::from("land.verification-generator/1"),
+		Schema.to_string(),
+		Stage.to_string(),
+		Name.to_string(),
+	];
+
+	for Input in Inputs {
+		Parts.push(format!("{}\t{}", Input.Kind.Label(), Input.Value));
+	}
+
+	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+
+	Hosted::Stage::Digest_Parts(&Refs)
+}
+
+/// Semantic configuration identity of one declared check.
+pub fn Configuration_Digest(
+	Stage:&str,
+
+	Name:&str,
+
+	Configuration:&[(&str, &str)],
+) -> String {
+	let mut Pairs:Vec<(&str, &str)> =
+		vec![("stage", Stage), ("schema", Schema), ("name", Name)];
+
+	Pairs.extend_from_slice(Configuration);
+
+	::Generator::Provenance::Digest::Configuration_Digest(&Pairs)
+}
+
+/// Build one cache identity from explicit semantic digests.
+pub fn Identity_From_Digests(
+	Namespace:&str,
+
+	Stage:&str,
+
+	Name:&str,
+
+	Input:&str,
+
+	Owner:&str,
+
+	Generator:&str,
+
+	Configuration:&str,
+) -> Result<Hosted::Stage::Cache::Identity, String> {
+	if Input.is_empty()
+		|| Owner.is_empty()
+		|| Generator.is_empty()
+		|| Configuration.is_empty()
+	{
+		return Err(format!(
+			"incomplete verification identity for {Stage}/{Name}"
+		));
+	}
+
+	let Combined = Hosted::Stage::Digest_Parts(&[
+		"land.verification-identity/1",
+		Schema,
+		Input,
+		Owner,
+	]);
+
+	let Identity =
+		Hosted::Stage::Cache::Identity::New(Namespace, Name, Generator)
+			.With_Input(&Combined)
+			.With_Configuration(Configuration);
+
+	if !Identity.Valid() {
+		return Err(format!(
+			"invalid verification identity for {Stage}/{Name}"
+		));
+	}
+
+	Ok(Identity)
+}
+
+/// Build one cache identity from declared inputs.
+pub fn Identity(
+	Root:&std::path::Path,
+
+	Stage:&str,
+
+	Name:&str,
+
+	Inputs:&[Input_Declaration],
+
+	Configuration:&[(&str, &str)],
+) -> Result<Hosted::Stage::Cache::Identity, String> {
+	Session::New(Root).Identity(
+		&Namespace_Of(Stage),
+		Stage,
+		Name,
+		Inputs,
+		Configuration,
+	)
+}
+
+/// Probe the pass outcome of one identity; a hit requires the marker identity
+/// to match and its single recorded row to equal the canonical pass row.
+pub fn Probe(
+	Root:&std::path::Path,
+
+	Identity:&Hosted::Stage::Cache::Identity,
+
+	Stage:&str,
+
+	Name:&str,
+) -> Hosted::Stage::Cache::Probe {
+	if Bypass_Active() {
+		return Hosted::Stage::Cache::Probe::Miss {
+			Cache:Hosted::Stage::Cache_Status::Uncached,
+
+			Why:Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+		};
+	}
+
+	let Expected = Pass_Output(Stage, Name);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	Hosted::Stage::Cache::Probe(&Manager, Identity, |Outputs| {
+		if Outputs.len() == 1
+			&& Outputs[0].At == Expected.At
+			&& Outputs[0].Digest == Expected.Digest
+		{
+			Hosted::Stage::Cache::Output_State::Current
+		} else if Outputs.is_empty() {
+			Hosted::Stage::Cache::Output_State::Missing
+		} else {
+			Hosted::Stage::Cache::Output_State::Changed
+		}
+	})
+}
+
+/// Record a passing outcome for one identity in the shared stage cache.
+pub fn Record(
+	Root:&std::path::Path,
+
+	Identity:&Hosted::Stage::Cache::Identity,
+
+	Stage:&str,
+
+	Name:&str,
+) -> bool {
+	if Bypass_Active() {
+		return false;
+	}
+
+	let Outputs = vec![Pass_Output(Stage, Name)];
+
+	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+
+	let Marker = Hosted::Stage::Cache::Marker::New(
+		Stage,
+		Identity,
+		&Output_Digest,
+		Outputs,
+	);
+
+	Hosted::Stage::Cache::Record(
+		&Hosted::Stage::Cache::Manager_Of(Root),
+		Root,
+		Identity,
+		&Marker,
+	)
+}
+
+/// Probe one pass outcome from explicit semantic digests; returns whether the
+/// exact outcome is already a verified hit.
+pub fn Probe_Outcome(
+	Root:&std::path::Path,
+
+	Stage:&str,
+
+	Name:&str,
+
+	Input:&str,
+
+	Owner:&str,
+
+	Generator:&str,
+
+	Configuration:&str,
+) -> bool {
+	let Ok(Identity) = Identity_From_Digests(
+		&Namespace_Of(Stage),
+		Stage,
+		Name,
+		Input,
+		Owner,
+		Generator,
+		Configuration,
+	) else {
+		return false;
+	};
+
+	Probe(Root, &Identity, Stage, Name).Is_Hit()
+}
+
+/// Record one pass outcome from explicit semantic digests; returns whether the
+/// marker was written.
+pub fn Record_Outcome(
+	Root:&std::path::Path,
+
+	Stage:&str,
+
+	Name:&str,
+
+	Input:&str,
+
+	Owner:&str,
+
+	Generator:&str,
+
+	Configuration:&str,
+) -> bool {
+	let Ok(Identity) = Identity_From_Digests(
+		&Namespace_Of(Stage),
+		Stage,
+		Name,
+		Input,
+		Owner,
+		Generator,
+		Configuration,
+	) else {
+		return false;
+	};
+
+	Record(Root, &Identity, Stage, Name)
+}
+
+/// The virtual stage-cache row location of one cached validator report.
+pub fn Report_At(Stage:&str, Name:&str) -> String {
+	Hosted::Derivation::Output_Identity_At(&format!(
+		"VerificationReport.{Stage}.{Name}"
+	))
+}
+
+/// Encode one validator report canonically for content-addressed replay.
+pub fn Encode_Report(Report:&crate::Validate::Report::Report) -> Vec<u8> {
+	let Rows:Vec<serde_json::Value> = Report
+		.Results
+		.iter()
+		.map(|Each| {
+			serde_json::json!({
+				"check": Each.Check,
+				"detail": Each.Detail,
+				"level": Each.Level.As_Str(),
+			})
+		})
+		.collect();
+
+	serde_json::to_vec(&serde_json::json!({
+		"name": Report.Name,
+		"results": Rows,
+	}))
+	.unwrap_or_default()
+}
+
+/// Decode one cached validator report; `None` when the payload is malformed.
+pub fn Decode_Report(Bytes:&[u8]) -> Option<crate::Validate::Report::Report> {
+	use crate::Validate::Report::{
+		Level,
+		Report as Report_Model,
+		Result as Result_Row,
+	};
+
+	let Value:serde_json::Value = serde_json::from_slice(Bytes).ok()?;
+
+	let Name = Value.get("name")?.as_str()?.to_string();
+
+	let Rows = Value.get("results")?.as_array()?;
+
+	let mut Results:Vec<Result_Row> = Vec::with_capacity(Rows.len());
+
+	for Row in Rows {
+		let Level = match Row.get("level")?.as_str()? {
+			"error" => Level::Error,
+
+			"warning" => Level::Warning,
+
+			"info" => Level::Info,
+
+			"pass" => Level::Pass,
+
+			_ => return None,
+		};
+
+		Results.push(Result_Row {
+			Check:Row.get("check")?.as_str()?.to_string(),
+
+			Detail:Row.get("detail")?.as_str()?.to_string(),
+
+			Level,
+		});
+	}
+
+	Some(Report_Model { Name, Results })
+}
+
+/// Probe an exact cached validator report; the recorded object must exist and
+/// verify against its digest.
+pub fn Probe_Report(
+	Root:&std::path::Path,
+
+	Identity:&Hosted::Stage::Cache::Identity,
+
+	Stage:&str,
+
+	Name:&str,
+) -> Hosted::Stage::Cache::Probe {
+	if Bypass_Active() {
+		return Hosted::Stage::Cache::Probe::Miss {
+			Cache:Hosted::Stage::Cache_Status::Uncached,
+
+			Why:Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+		};
+	}
+
+	let Expected = Report_At(Stage, Name);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	Hosted::Stage::Cache::Probe(&Manager, Identity, |Outputs| {
+		if Outputs.len() != 1 {
+			return match Outputs.is_empty() {
+				true => Hosted::Stage::Cache::Output_State::Missing,
+
+				false => Hosted::Stage::Cache::Output_State::Changed,
+			};
+		}
+
+		let Each = &Outputs[0];
+
+		if Each.At != Expected {
+			return Hosted::Stage::Cache::Output_State::Changed;
+		}
+
+		match Hosted::Stage::Cache::Read_Object(&Manager, &Each.Digest) {
+			Some(Bytes) if Hosted::Digest::Bytes::Fn(&Bytes) == Each.Digest => {
+				Hosted::Stage::Cache::Output_State::Current
+			},
+
+			_ => Hosted::Stage::Cache::Output_State::Missing,
+		}
+	})
+}
+
+/// Record one passing validator report as a verified content object plus one
+/// virtual report row.
+pub fn Record_Report(
+	Root:&std::path::Path,
+
+	Identity:&Hosted::Stage::Cache::Identity,
+
+	Stage:&str,
+
+	Name:&str,
+
+	Report:&crate::Validate::Report::Report,
+) -> bool {
+	if Bypass_Active() {
+		return false;
+	}
+
+	let Bytes = Encode_Report(Report);
+
+	if Bytes.is_empty() {
+		return false;
+	}
+
+	let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	if !Hosted::Stage::Cache::Store_Object(&Manager, &Digest, &Bytes) {
+		return false;
+	}
+
+	let Outputs = vec![Hosted::Stage::Cache::Output {
+		At:Report_At(Stage, Name),
+
+		Digest,
+	}];
+
+	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+
+	let Marker = Hosted::Stage::Cache::Marker::New(
+		Stage,
+		Identity,
+		&Output_Digest,
+		Outputs,
+	);
+
+	Hosted::Stage::Cache::Record(&Manager, Root, Identity, &Marker)
+}
+
+/// Read and decode the report of a report-cache hit.
+pub fn Read_Report(
+	Root:&std::path::Path,
+
+	Probe:&Hosted::Stage::Cache::Probe,
+) -> Option<crate::Validate::Report::Report> {
+	let Marker = Probe.Marker()?;
+
+	if Marker.Outputs.len() != 1 {
+		return None;
+	}
+
+	let Bytes = Hosted::Stage::Cache::Read_Object(
+		&Hosted::Stage::Cache::Manager_Of(Root),
+		&Marker.Outputs[0].Digest,
+	)?;
+
+	Decode_Report(&Bytes)
+}
+
+/// The run-affecting options of one validation run, as canonical
+/// `(name, value)` configuration pairs.
+pub fn Validator_Configuration(
+	Options:&crate::Validate::Options::Struct,
+) -> Vec<(&'static str, String)> {
+	vec![
+		("strict", Options.Strict.to_string()),
+		("update_baseline", Options.Update_Baseline.to_string()),
+		("directory", Options.Directory.clone().unwrap_or_default()),
+		(
+			"max_total_bytes",
+			Options.Max_Total_Bytes.clone().unwrap_or_default(),
+		),
+		("max_file_bytes", Options.Max_File_Bytes.clone().unwrap_or_default()),
+		("require", Options.Require.to_string()),
+		("production", Options.Production.to_string()),
+	]
+}
+
+/// Run one registered validator through the shared pass-outcome cache; the
+/// existing `Checker.Run` body is called on every miss and never replaced.
+pub fn Run_Validator(
+	Session:&Session,
+
+	Checker:&crate::Validate::Registry::Checker,
+
+	Options:&crate::Validate::Options::Struct,
+) -> crate::Validate::Report::Report {
+	if Options.Update_Baseline || Options.No_Cache || Bypass_Active() || !Hosted::Cache::Enabled::Fn() {
+		let _Bypass = match Options.No_Cache && !Bypass_Active() {
+			true => Some(Bypass_Scope::Enter()),
+
+			false => None,
+		};
+
+		return (Checker.Run)(Options);
+	}
+
+	let Some(Row) = crate::Registry::Validators()
+		.iter()
+		.find(|Each| Each.Name == Checker.Name)
+	else {
+		return (Checker.Run)(Options);
+	};
+
+	if Row.Inputs.is_empty() {
+		return (Checker.Run)(Options);
+	}
+
+	let Config = Validator_Configuration(Options);
+
+	let Config_Refs:Vec<(&str, &str)> =
+		Config.iter().map(|(Name, Value)| (*Name, Value.as_str())).collect();
+
+	let Ok(Identity) = Session.Identity(
+		Namespace_Validate,
+		Stage_Validate,
+		Checker.Name,
+		Row.Inputs,
+		&Config_Refs,
+	) else {
+		return (Checker.Run)(Options);
+	};
+
+	let Probe = Session.Probe_Report(&Identity, Stage_Validate, Checker.Name);
+
+	if Probe.Is_Hit() {
+		if let Some(Report) = Session.Read_Report(&Probe) {
+			return Report;
+		}
+	}
+
+	let Report = (Checker.Run)(Options);
+
+	if Report.Ok(Options.Strict) {
+		let _ = Session.Record_Report(
+			&Identity,
+			Stage_Validate,
+			Checker.Name,
+			&Report,
+		);
+	}
+
+	Report
+}
+
+/// Canonical result of one shared verification outcome check.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Verdict {
+	/// Outcome of the check body (a cache hit replays a prior pass).
+	pub Result:Result<(), String>,
+
+	/// Cache outcome (`Hit`, `Miss` or `Uncached`).
+	pub Cache:Hosted::Stage::Cache_Status,
+
+	/// Why the body ran or its outcome was reused.
+	pub Why:Hosted::Stage::Why_Rebuilt,
+
+	/// Input digest of the identity, when one was built.
+	pub Input_Digest:Option<String>,
+
+	/// Canonical pass-outcome digest, when the check passed.
+	pub Output_Digest:Option<String>,
+
+	/// Whether this run wrote a pass marker.
+	pub Recorded:bool,
+}
+
+/// Probe, run and record one verification outcome through the shared pass
+/// cache. A cache hit skips `Body`; a miss or uncached run calls `Body`; only
+/// a passing outcome is recorded. Validate, Gate and Test::Impact all use this
+/// one path so cache status, pass-only recording and output digests agree.
+pub fn Run_Outcome<F>(
+	Root:&std::path::Path,
+
+	Stage:&str,
+
+	Name:&str,
+
+	Identity:Option<&Hosted::Stage::Cache::Identity>,
+
+	Cached:bool,
+
+	Body:F,
+) -> Verdict
+where
+	F: FnOnce() -> Result<(), String>,
+{
+	let Bypass = Bypass_Active();
+
+	let Cached = Cached && !Bypass;
+
+	if Cached {
+		if let Some(Identity) = Identity {
+			let Decision = Probe(Root, Identity, Stage, Name);
+
+			if Decision.Is_Hit() {
+				return Verdict {
+					Result:Ok(()),
+
+					Cache:Decision.Cache(),
+
+					Why:Decision.Why(),
+
+					Input_Digest:Some(Identity.Input_Digest.clone()),
+
+					Output_Digest:Some(
+						Hosted::Stage::Cache::Digest_Outputs(&[
+							Pass_Output(Stage, Name),
+						]),
+					),
+
+					Recorded:false,
+				};
+			}
+
+			let (Cache, Why) = (Decision.Cache(), Decision.Why());
+
+			let Result = Body();
+
+			let Passed = Result.is_ok();
+
+			let Recorded = match Passed {
+				true => Record(Root, Identity, Stage, Name),
+
+				false => false,
+			};
+
+			let Output_Digest = match Passed {
+				true => Some(Hosted::Stage::Cache::Digest_Outputs(&[
+					Pass_Output(Stage, Name),
+				])),
+
+				false => None,
+			};
+
+			return Verdict {
+				Result,
+
+				Cache,
+
+				Why,
+
+				Input_Digest:Some(Identity.Input_Digest.clone()),
+
+				Output_Digest,
+
+				Recorded,
+			};
+		}
+	}
+
+	let Disabled = (Cached && !Hosted::Cache::Enabled::Fn()) || Bypass;
+
+	let Result = Body();
+
+	let Output_Digest = match Result.is_ok() {
+		true => Some(Outcome_Digest(Stage, Name)),
+
+		false => None,
+	};
+
+	Verdict {
+		Result,
+
+		Cache:Hosted::Stage::Cache_Status::Uncached,
+
+		Why:match Disabled {
+			true => Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+
+			false => Hosted::Stage::Why_Rebuilt::Always_Run,
+		},
+
+		Input_Digest:None,
+
+		Output_Digest,
+
+		Recorded:false,
+	}
+}
+
+/// Validated digest row of one content-addressed check path; refuses symbolic
+/// or missing declarations so callers always run uncacheable checks.
+pub fn Content_Digest(
+	Root:&std::path::Path,
+
+	Label:&str,
+
+	Path:&str,
+) -> Result<Hosted::Certificate::DigestRow, String> {
+	let Row = ::Generator::Provenance::Digest::Input(Root, Path);
+
+	if Row.Kind == "Symbolic" || Row.Kind == "Missing" {
+		return Err(format!(
+			"{Label} `{Path}` cannot be fingerprinted ({})",
+			Row.Kind
+		));
+	}
+
+	Ok(Row)
+}
+
+/// One recorded verification outcome row in the shared ledger view.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Outcome_Row {
+	/// Semantic stage id (`Maintain.Validate`, `Maintain.Gate`, ...).
+	pub Stage:String,
+
+	/// Cache slot name (validator, gate check, test suite, stage).
+	pub Name:String,
+
+	/// Cache namespace the marker lives in.
+	pub Namespace:String,
+
+	/// Semantic generator digest of the marker.
+	pub Generator:String,
+
+	/// Input digest of the marker identity.
+	pub Input_Digest:String,
+
+	/// Configuration digest of the marker identity.
+	pub Configuration_Digest:String,
+
+	/// Recorded output digest.
+	pub Output_Digest:String,
+
+	/// Whether the recorded outcome is current and reusable (probe hit).
+	pub Passed:bool,
+
+	/// Cache decision of the current probe (`Hit` when reusable).
+	pub Cache:Hosted::Stage::Cache_Status,
+
+	/// Rebuild reason of the current probe (`Current` when reusable).
+	pub Why:Hosted::Stage::Why_Rebuilt,
+}
+
+impl Outcome_Row {
+	/// Project one shared outcome row onto the canonical JSON object used by
+	/// report extras and JSONL lines (stage/name/namespace/cache/why/digests).
+	pub fn To_JSON(&self) -> serde_json::Value {
+		serde_json::json!({
+			"cache": self.Cache.As_Str(),
+			"configuration_digest": self.Configuration_Digest,
+			"generator": self.Generator,
+			"input_digest": self.Input_Digest,
+			"name": self.Name,
+			"namespace": self.Namespace,
+			"output_digest": self.Output_Digest,
+			"passed": self.Passed,
+			"stage": self.Stage,
+			"why": self.Why.As_Str(),
+		})
+	}
+}
+
+/// Every recorded verification outcome in the shared `Hosted::Stage::Cache`
+/// ledger, sorted by stage, name and namespace. Includes pass outcomes and
+/// verified report rows of Validate, Gate, Test, Regenerate and Provenance
+/// (any marker with the shared verification schema); no second cache or store
+/// kind is read.
+pub fn Outcomes(Root:&std::path::Path) -> Vec<Outcome_Row> {
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let mut Out:Vec<Outcome_Row> = Vec::new();
+
+	for Entry in Manager.Entries() {
+		let Ok(Marker) =
+			serde_json::from_value::<Hosted::Stage::Cache::Marker>(Entry.Payload)
+		else {
+			continue;
+		};
+
+		if Marker.Schema != Hosted::Stage::Cache::Schema {
+			continue;
+		}
+
+		let Outputs_Valid = !Marker.Outputs.is_empty()
+			&& Marker.Output_Digest
+				== Hosted::Stage::Cache::Digest_Outputs(&Marker.Outputs);
+
+		let Expected = Pass_Output(&Marker.Stage, &Entry.Name);
+
+		let Pass_Outcome = Marker.Outputs.len() == 1
+			&& Marker.Outputs[0].At == Expected.At
+			&& Marker.Outputs[0].Digest == Expected.Digest;
+
+		let Report = Marker.Outputs.len() == 1
+			&& Marker.Outputs[0].At == Report_At(&Marker.Stage, &Entry.Name)
+			&& !Marker.Outputs[0].Digest.is_empty();
+
+		// Only verification pass rows and verified report rows belong to the
+		// shared verification ledger view; other stage-cache slots are skipped.
+		if !(Outputs_Valid && (Pass_Outcome || Report)) {
+			continue;
+		}
+
+		let Identity = Hosted::Stage::Cache::Identity::New(
+			&Entry.Namespace, &Entry.Name, &Marker.Generator,
+		)
+		.With_Input(&Marker.Input_Digest)
+		.With_Configuration(&Marker.Configuration_Digest);
+
+		if !Identity.Valid() {
+			continue;
+		}
+
+		let Probe = match Pass_Outcome {
+			true => Probe(Root, &Identity, &Marker.Stage, &Entry.Name),
+
+			false => Probe_Report(Root, &Identity, &Marker.Stage, &Entry.Name),
+		};
+
+		Out.push(Outcome_Row {
+			Stage:Marker.Stage.clone(),
+
+			Name:Entry.Name.clone(),
+
+			Namespace:Entry.Namespace.clone(),
+
+			Generator:Marker.Generator.clone(),
+
+			Input_Digest:Marker.Input_Digest.clone(),
+
+			Configuration_Digest:Marker.Configuration_Digest.clone(),
+
+			Output_Digest:Marker.Output_Digest.clone(),
+
+			Passed:Probe.Is_Hit(),
+
+			Cache:Probe.Cache(),
+
+			Why:Probe.Why(),
+		});
+	}
+
+	Out.sort_by(|Left, Right| {
+		Left
+			.Stage
+			.cmp(&Right.Stage)
+			.then_with(|| Left.Name.cmp(&Right.Name))
+			.then_with(|| Left.Namespace.cmp(&Right.Namespace))
+	});
+
+	Out
+}
+
+/// The shared verification outcomes as one JSON object for report extras.
+pub fn Outcomes_JSON(Root:&std::path::Path) -> serde_json::Value {
+	let Rows = Outcomes(Root);
+
+	serde_json::json!({
+		"count": Rows.len(),
+		"outcomes": Rows.iter().map(Outcome_Row::To_JSON).collect::<Vec<_>>(),
+	})
+}
+
+/// The shared verification outcomes as canonical JSON lines (one object per
+/// outcome row, the same JSONL convention as `Hosted::Stage::Render_Trace`).
+pub fn Outcomes_JSONL(Root:&std::path::Path) -> String {
+	let mut Out = String::new();
+
+	for Row in Outcomes(Root) {
+		if let Ok(Line) = serde_json::to_string(&Row.To_JSON()) {
+			Out.push_str(&Line);
+
+			Out.push('\n');
+		}
+	}
+
+	Out
+}
+
+/// Cache reuse counts over the shared outcome ledger: total/passed/failed and
+/// hit/repair/miss/skip/uncached counts overall and per stage. Delegates to the
+/// single `Performance::Metrics::Cache_Savings` projection.
+pub fn Cache_Savings(Root:&std::path::Path) -> serde_json::Value {
+	let Report = crate::Performance::Metrics::Build(
+		&crate::Performance::Metrics::Verification_Sample(Root, None, None, None),
+	);
+
+	crate::Performance::Metrics::Cache_Savings(&Report)
+}
+
+/// Per-run cache savings over stage records whose `Stage` starts with
+/// `Prefix` (for example `Maintain.Gate` or `Maintain.Validate`). Delegates to
+/// the single `Performance::Metrics::Run_Savings` projection.
+pub fn Run_Savings(
+	Records:&[Hosted::Stage::Record],
+	Prefix:&str,
+) -> serde_json::Value {
+	let Report = crate::Performance::Metrics::Build(
+		&crate::Performance::Metrics::Sample {
+			Stages:Records.to_vec(),
+
+			..Default::default()
+		},
+	);
+
+	crate::Performance::Metrics::Run_Savings(&Report, Prefix)
+}
+
+/// Combined selection/cache savings object for JSON report extras. Delegates
+/// to the single `Performance::Metrics::Savings_JSON` projection.
+pub fn Savings_JSON(
+	Root:&std::path::Path,
+	Selection:Option<&crate::Validate::Select::Plan>,
+	Records:&[Hosted::Stage::Record],
+	Prefix:&str,
+) -> serde_json::Value {
+	let Report = crate::Performance::Metrics::Build(
+		&crate::Performance::Metrics::Sample {
+			Stages:Records.to_vec(),
+
+			Outcomes:Outcomes(Root),
+
+			Selection:Selection
+				.map(crate::Performance::Metrics::Selection::From_Plan),
+
+			..Default::default()
+		},
+	);
+
+	crate::Performance::Metrics::Savings_JSON(
+		&Report,
+
+		Selection.map(|Each| Each.Savings_JSON()),
+
+		Prefix,
+	)
+}
+
+/// One-line selection/cache savings summary for text reports. Delegates to the
+/// single `Performance::Metrics::Savings_Summary` projection.
+pub fn Savings_Summary(
+	Root:&std::path::Path,
+	Selection:Option<&crate::Validate::Select::Plan>,
+	Records:&[Hosted::Stage::Record],
+	Prefix:&str,
+) -> String {
+	let Report = crate::Performance::Metrics::Build(
+		&crate::Performance::Metrics::Sample {
+			Stages:Records.to_vec(),
+
+			Outcomes:Outcomes(Root),
+
+			Selection:Selection
+				.map(crate::Performance::Metrics::Selection::From_Plan),
+
+			..Default::default()
+		},
+	);
+
+	crate::Performance::Metrics::Savings_Summary(
+		&Report,
+
+		Selection.map(|Each| Each.Savings_JSON()),
+
+		Prefix,
+	)
+}
+
+/// Print the shared verification outcomes in text, JSON or JSONL form.
+pub fn Print_Outcomes(
+	Root:&std::path::Path,
+	JSON:bool,
+	JSONL:bool,
+	Quiet:bool,
+) {
+	if JSON {
+		let Text = serde_json::to_string_pretty(&Outcomes_JSON(Root))
+			.unwrap_or_else(|_| String::from("{}"));
+
+		println!("{Text}");
+
+		return;
+	}
+
+	if JSONL {
+		print!("{}", Outcomes_JSONL(Root));
+
+		return;
+	}
+
+	if Quiet {
+		return;
+	}
+
+	for Row in Outcomes(Root) {
+		println!(
+			"OUTCOME stage={} name={} namespace={} cache={} why={} passed={} generator={} input={} configuration={} output={}",
+			Row.Stage,
+			Row.Name,
+			Row.Namespace,
+			Row.Cache.As_Str(),
+			Row.Why.As_Str(),
+			Row.Passed,
+			Row.Generator,
+			Row.Input_Digest,
+			Row.Configuration_Digest,
+			Row.Output_Digest,
+		);
+	}
+}
+
+use bbtree::unsync::BBTreeMap;
+
+use ::GeneratorRegistry::{Input_Declaration, Input_Kind};

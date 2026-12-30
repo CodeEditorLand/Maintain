@@ -27,6 +27,8 @@ pub fn Fn(
 
 	Options:&crate::ServiceGraph::Options::Struct,
 ) -> Result<crate::ServiceGraph::Tauri::Struct, String> {
+	Hosted::Scan::Cache::Bind(Root);
+
 	let SourceRoot = Root.join(
 		Options
 			.MountainSource
@@ -36,43 +38,78 @@ pub fn Fn(
 
 	let Files = crate::ServiceGraph::WalkFiles::Fn(&SourceRoot, &[".rs"]);
 
-	let mut Consumers:std::collections::BTreeMap<
-		String,
-		std::collections::BTreeSet<String>,
-	> = std::collections::BTreeMap::new();
+	let mut Consumers:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	let mut Providers:Vec<crate::ServiceGraph::Model::TauriProvider> =
 		Vec::new();
 
-	let mut Texts:std::collections::BTreeMap<String, String> =
-		std::collections::BTreeMap::new();
+	let mut Texts:BBTreeMap<String, String> = BBTreeMap::new();
 
-	let mut AliasesByFile:std::collections::BTreeMap<
-		String,
-		std::collections::BTreeMap<String, String>,
-	> = std::collections::BTreeMap::new();
+	let mut AliasesByFile:BBTreeMap<String, BBTreeMap<String, String>> =
+		BBTreeMap::new();
 
-	let mut DeclaredTypes:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut DeclaredTypes:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut FieldTypes:std::collections::BTreeMap<String, FieldInfo> =
-		std::collections::BTreeMap::new();
+	let mut FieldTypes:BBTreeMap<String, FieldInfo> = BBTreeMap::new();
 
 	for File in &Files {
-		let Text = std::fs::read_to_string(File)
-			.map_err(|Why| format!("{}: {Why}", File.display()))?;
-
 		let RelativePath =
 			Hosted::Path::Relative::Fn(&SourceRoot, File).unwrap_or_default();
 
-		let FileAst = syn::parse_file(&Text)
-			.map_err(|Why| format!("{RelativePath}: {Why}"))?;
+		let Parsed = Hosted::Scan::File::Parsed::<Result<Parsed_Source, String>>(
+			"servicegraph-tauri-source",
+			File,
+			|Text| {
+				let FileAst = syn::parse_file(Text)
+					.map_err(|Why| format!("{RelativePath}: {Why}"))?;
 
-		for Type in crate::ServiceGraph::ParseStateConsumers::Fn(&Text) {
+				let Consumers = crate::ServiceGraph::ParseStateConsumers::Fn(Text);
+
+				let Providers = crate::ServiceGraph::ParseManageCalls::Fn(Text);
+
+				let Aliases = crate::ServiceGraph::ParseRustAliases::Fn(Text);
+
+				let Declared_Types =
+					crate::ServiceGraph::ParseRustTypeNames::Fn(Text);
+
+				let mut Fields:BBTreeMap<String, FieldInfo> = BBTreeMap::new();
+
+				let mut Collector = FieldCollector {
+					RelativePath:&RelativePath,
+
+					Out:&mut Fields,
+				};
+
+				syn::visit::Visit::visit_file(&mut Collector, &FileAst);
+
+				Ok(Parsed_Source {
+					Consumers,
+
+					Providers,
+
+					Aliases,
+
+					Declared_Types,
+
+					Fields,
+
+					Text:Text.to_string(),
+				})
+			},
+		)
+		.map_err(|Why| format!("{}: {Why}", File.display()))?;
+
+		let Source = match Parsed.as_ref() {
+			Ok(Value) => Value.clone(),
+
+			Err(Why) => return Err(Why.clone()),
+		};
+
+		for Type in Source.Consumers {
 			Consumers.entry(Type).or_default().insert(RelativePath.clone());
 		}
 
-		for Expression in crate::ServiceGraph::ParseManageCalls::Fn(&Text) {
+		for Expression in Source.Providers {
 			Providers.push(crate::ServiceGraph::Model::TauriProvider {
 				file:RelativePath.clone(),
 
@@ -82,21 +119,17 @@ pub fn Fn(
 			});
 		}
 
-		AliasesByFile.insert(
-			RelativePath.clone(),
-			crate::ServiceGraph::ParseRustAliases::Fn(&Text),
-		);
+		AliasesByFile.insert(RelativePath.clone(), Source.Aliases);
 
-		for Name in crate::ServiceGraph::ParseRustTypeNames::Fn(&Text) {
+		for Name in Source.Declared_Types {
 			DeclaredTypes.insert(Name);
 		}
 
-		let mut Fields =
-			FieldCollector { RelativePath:&RelativePath, Out:&mut FieldTypes };
+		for (Name, Info) in Source.Fields {
+			FieldTypes.entry(Name).or_insert(Info);
+		}
 
-		syn::visit::Visit::visit_file(&mut Fields, &FileAst);
-
-		Texts.insert(RelativePath, Text);
+		Texts.insert(RelativePath, Source.Text);
 	}
 
 	let Analysis = TauriAnalysis {
@@ -126,7 +159,7 @@ pub fn Fn(
 		});
 	}
 
-	let ManagedTypes:std::collections::BTreeSet<String> = ProvidersWithTypes
+	let ManagedTypes:BBTreeSet<String> = ProvidersWithTypes
 		.iter()
 		.filter_map(|Provider| Provider.Type.clone())
 		.collect();
@@ -168,16 +201,34 @@ pub fn Fn(
 	})
 }
 
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 struct FieldInfo {
 	file:String,
 
 	type_:String,
 }
 
+/// Everything extracted from one Mountain Rust source in a single parse,
+/// persisted across runs by `Hosted::Scan::File::Parsed` keyed by file stamp.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+struct Parsed_Source {
+	Consumers:Vec<String>,
+
+	Providers:Vec<String>,
+
+	Aliases:BBTreeMap<String, String>,
+
+	Declared_Types:BBTreeSet<String>,
+
+	Fields:BBTreeMap<String, FieldInfo>,
+
+	Text:String,
+}
+
 struct FieldCollector<'a> {
 	RelativePath:&'a str,
 
-	Out:&'a mut std::collections::BTreeMap<String, FieldInfo>,
+	Out:&'a mut BBTreeMap<String, FieldInfo>,
 }
 
 impl<'ast, 'a> syn::visit::Visit<'ast> for FieldCollector<'a> {
@@ -218,16 +269,13 @@ impl<'ast, 'a> syn::visit::Visit<'ast> for FieldCollector<'a> {
 struct TauriAnalysis<'a> {
 	SourceRoot:&'a std::path::Path,
 
-	Texts:&'a std::collections::BTreeMap<String, String>,
+	Texts:&'a BBTreeMap<String, String>,
 
-	AliasesByFile: &'a std::collections::BTreeMap<
-		String,
-		std::collections::BTreeMap<String, String>,
-	>,
+	AliasesByFile:&'a BBTreeMap<String, BBTreeMap<String, String>>,
 
-	DeclaredTypes:&'a std::collections::BTreeSet<String>,
+	DeclaredTypes:&'a BBTreeSet<String>,
 
-	FieldTypes:&'a std::collections::BTreeMap<String, FieldInfo>,
+	FieldTypes:&'a BBTreeMap<String, FieldInfo>,
 }
 
 impl<'a> TauriAnalysis<'a> {
@@ -620,4 +668,5 @@ fn FirstTypeIdent(Expression:&syn::Expr) -> Option<String> {
 	}
 }
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use syn::spanned::Spanned;

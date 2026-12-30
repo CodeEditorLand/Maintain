@@ -16,8 +16,9 @@
 //! - Only JSON values the machine emits (objects, arrays, strings, integers,
 //!   booleans and null) are used; no floating-point numbers are produced.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 
 /// One JSON object with keys sorted by code unit.
@@ -114,7 +115,7 @@ pub fn Strings(Items:&[String]) -> Value {
 }
 
 /// A JSON object from a sorted string map.
-pub fn StrMap(Map:&BTreeMap<String, String>) -> Value {
+pub fn StrMap(Map:&BBTreeMap<String, String>) -> Value {
 	Value::Object(
 		Map.iter()
 			.map(|(Key, Entry)| (Key.clone(), Value::String(Entry.clone())))
@@ -123,7 +124,7 @@ pub fn StrMap(Map:&BTreeMap<String, String>) -> Value {
 }
 
 /// A JSON object from a sorted integer map.
-pub fn CountMap(Map:&BTreeMap<String, usize>) -> Value {
+pub fn CountMap(Map:&BBTreeMap<String, usize>) -> Value {
 	Value::Object(
 		Map.iter()
 			.map(|(Key, Count)| (Key.clone(), Value::from(*Count as u64)))

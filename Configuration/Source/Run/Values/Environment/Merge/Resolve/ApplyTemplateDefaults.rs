@@ -1,7 +1,7 @@
 //! # Run::Values::Environment::Merge::Resolve::ApplyTemplateDefaults: the lowest-priority layer
 
 /// Populate the template defaults, the lowest-priority layer.
-pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
+pub(crate) fn Fn(Environment:&mut BBTreeMap<String, String>) {
 	// The lowest-priority Node default is the newest runtime provisioned
 	// under SideCar for this host; the shell, profile and overrides still win.
 	if !Environment.contains_key("NODE_VERSION") {
@@ -35,6 +35,6 @@ pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
 	Environment.entry("RUST_LOG".to_string()).or_insert("info".to_string());
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::Run::Values::Fallback::Port::DefaultLiveReloadPort::Const as DefaultLiveReloadPort;

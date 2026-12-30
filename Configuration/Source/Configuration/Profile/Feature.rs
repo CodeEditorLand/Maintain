@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Config, Name) -> HashMap<String, bool>`: every declared feature at its
-//!   `Default` (or `false` when absent), overlaid by the profile's own
+//! - `Fn(Config, Name) -> BBTreeMap<String, bool>`: every declared feature at
+//!   its `Default` (or `false` when absent), overlaid by the profile's own
 //!   `Features` values.
 //! - `MUST` give every declared feature an answer (mechanism: the loop over
 //!   `Config.Features` with `unwrap_or(false)`).
@@ -17,38 +17,25 @@
 //!   defaults.
 
 /// Resolve the feature flags one profile contributes.
-pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, bool> {
-	let mut Flags:HashMap<String, bool> = HashMap::new();
+pub fn Fn(Config:&Struct, Name:&str) -> BBTreeMap<String, bool> {
+	let mut Flags:BBTreeMap<String, bool> = match &Config.Features {
+		Some(Declared) => Declared
+			.iter()
+			.map(|(Key, Value)| (Key.clone(), Value.Default.unwrap_or(false)))
+			.collect(),
 
-	match &Config.Features {
-		Some(Declared) => {
-			for (Key, Value) in Declared {
-				Flags.insert(Key.clone(), Value.Default.unwrap_or(false));
-			}
-		},
+		None => BBTreeMap::new(),
+	};
 
-		None => {},
-	}
-
-	match Config.Profiles.get(Name) {
-		Some(Found) => {
-			match &Found.Features {
-				Some(Values) => {
-					for (Key, Value) in Values {
-						Flags.insert(Key.clone(), *Value);
-					}
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
+	if let Some(Found) = Config.Profiles.get(Name) {
+		if let Some(Values) = &Found.Features {
+			Flags.extend(Values.iter().map(|(Key, Value)| (Key.clone(), *Value)));
+		}
 	}
 
 	Flags
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::Configuration::Struct;

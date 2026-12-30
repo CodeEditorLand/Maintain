@@ -1,23 +1,12 @@
 //! # Build::Driver::CLI::Size::Dir_Bytes: Total bytes of a file or a tree.
 
-/// Total bytes of a file or a tree.
+/// Total bytes of a file or a tree through the shared `Hosted::Scan::Size`
+/// owner (no local `read_dir` recursion).
 pub(crate) fn Fn(At:&std::path::Path) -> std::io::Result<u64> {
-	let Meta = std::fs::metadata(At)?;
-
-	if Meta.is_file() {
-		return Ok(Meta.len());
-	}
-
-	let mut Total = 0u64;
-
-	for Entry in std::fs::read_dir(At)? {
-		Total += Dir_Bytes(&Entry?.path()).unwrap_or(0);
-	}
-
-	Ok(Total)
+	Hosted::Scan::Size::Bytes(At)
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

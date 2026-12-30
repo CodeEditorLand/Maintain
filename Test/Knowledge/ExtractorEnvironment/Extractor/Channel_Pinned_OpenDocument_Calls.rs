@@ -35,10 +35,8 @@ fn Fn() {
 
 	assert!(
 		ChannelExtract::Closure::Fn(
-			&::Codegen::Sync::Registry::SkyEvent::Raw::Fn(
-				&crate::Support::LandRoot::Fn()
-			)
-			.expect("the event table reads"),
+			&::Derive::SkyEvent::Raw::Fn(&crate::Support::LandRoot::Fn())
+				.expect("the event table reads"),
 			&Calls
 		)
 		.iter()

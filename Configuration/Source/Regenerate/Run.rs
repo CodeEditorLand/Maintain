@@ -1,29 +1,50 @@
-//! # Regenerate::Run: execute the ordered post-hold regeneration pipeline
+//! # Regenerate::Run: thin CLI adapter over the shared stage DAG
 //!
 //! ## Contract
 //!
-//! - `Fn(DryRun) -> Type<()>`: with `DryRun == true`, print every stage in
-//!   `Stage::Enum::All()` order with its owner, exact command and expected
-//!   green/red states and change nothing.
-//! - Without `DryRun`, run the stages in order and stop at the first red stage;
-//!   the returned refusal names that stage's error.
-//! - `MUST` use the existing owners: `Facts::Rest::Run`,
+//! - `Fn(DryRun, Full, Release, Outcomes, JSON, JSONL) -> Type<()>`:
+//!   - `DryRun == true`: print every stage in `Stage::Enum::All()` order with
+//!     its owner, exact command and expected green/red states and change
+//!     nothing.
+//!   - Otherwise run `Build::Pipeline::Run(&Root, Selection::Regenerate)` —
+//!     the one stage DAG/checkpoint orchestrator. `--Full` and `--Release`
+//!     bypass every checkpoint cache and never narrow: they call
+//!     `Build::Pipeline::Run_Full` (no checkpoint probe/record, every stage
+//!     body runs) and then run `Documentation::Run::Verify(&Root, &[], true)`
+//!     uncached as the release documentation check.
+//!   - `--JSON` prints the `Build::Pipeline::Report` JSON projection with the
+//!     shared `Validate::Incremental` `outcomes` and `savings` keys; `--JSONL`
+//!     prints the report's canonical JSON lines plus the shared outcomes JSONL;
+//!     `--Outcomes` prints the shared verification outcomes and selection/cache
+//!     savings summary in text form. Plain text output is unchanged.
+//! - `MUST` use the existing owners through the DAG: `Facts::Rest::Run`,
+//!   `Build::Order::Check`, `Facts::Ensure::Auto_Gated`,
 //!   `Codegen::Engine::All::Fn::Fn`, `Derivation::Catalog`,
-//!   `Provenance::Run::Fn`, `Gate::Fn`, `Implementation::Derive::Write::Fn` and
-//!   `Manual::Run::Fn`, plus `Store::Derived::Compact::Fn` for the pre-Gate
-//!   store settle.
-//! - Pre-Gate settle: at the start of the `MaintainGate` stage, before
-//!   `Gate::Fn`, compact the Knowledge store at
+//!   `StateAuthority::Publish`, `Provenance::Run::Fn`,
+//!   `Store::Derived::Compact::Fn`, `Gate::Fn`,
+//!   `Implementation::Derive::Write::Fn` and `Manual::Run::Fn`.
+//! - Pre-Gate settle: the DAG `StoreCompact` node (grouped under the
+//!   `MaintainGate` CLI stage) compacts the Knowledge store at
 //!   `Common::Profile::Layout::Build::StoreFile::Const` through
-//!   `Store::Derived::Compact::Fn`; an absent store is a no-op, and the
-//!   `compacted`/`no-op` boolean is logged. Compaction `MUST` stay the last
-//!   store step before Gate: stages 1-4 write the store, and a single-region
-//!   redb doubles its file on any page shortage, so compacting earlier lets
-//!   the file regrow.
+//!   `Store::Derived::Compact::Fn` after the last store-writing stage and
+//!   before `Gate::Fn`; an absent store is a no-op and the `compacted`/`no-op`
+//!   boolean is logged. Compaction `MUST` stay the last store step before Gate.
 //! - `MUST NOT` reimplement a generator, gate or ledger.
 
 /// Print or execute the one ordered regeneration pipeline.
-pub fn Fn(DryRun:bool) -> Type<()> {
+pub fn Fn(
+	DryRun:bool,
+
+	Full:bool,
+
+	Release:bool,
+
+	Outcomes:bool,
+
+	JSON:bool,
+
+	JSONL:bool,
+) -> Type<()> {
 	let Root = ::Runtime::Root::Fn::Fn()?;
 
 	if DryRun {
@@ -47,147 +68,65 @@ pub fn Fn(DryRun:bool) -> Type<()> {
 		return Ok(());
 	}
 
-	let Total = super::Stage::Enum::All().len();
+	let Force = Full || Release;
 
-	for Stage in super::Stage::Enum::All() {
-		println!("regenerate: [{}/{}] {}", Stage.Order(), Total, Stage.Label());
+	let Report = match Force {
+		true => crate::Build::Pipeline::Run_Full(
+			&Root,
+			crate::Build::Pipeline::Selection::Regenerate,
+		),
 
-		match Stage {
-			super::Stage::Enum::RestInspectFact => {
-				crate::Facts::Rest::Run(&Root)
-					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
-			},
+		false => crate::Build::Pipeline::Run(
+			&Root,
+			crate::Build::Pipeline::Selection::Regenerate,
+		),
+	}
+	.map_err(::Generator::Runtime::Error::Enum::Refused)?;
 
-			super::Stage::Enum::MaintainCodegen => {
-				crate::Build::Order::Check(&Root)
-					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
-
-				crate::Facts::Ensure::Auto_Gated(&Root)
-					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
-
-				let Changed =
-					crate::Codegen::Engine::All::Fn::Fn(&Root, false)?;
-
-				for Name in Changed {
-					println!("derived\t{Name}\tchanged");
-				}
-			},
-
-			super::Stage::Enum::MaintainDerivations => {
-				let Order = crate::Build::Order::Check(&Root)
-					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
-
-				let Machine = crate::Derivation::Catalog::Shared_Machine();
-
-				let Entries:Vec<crate::Derivation::Catalog::Entry> =
-					crate::Derivation::Catalog::All()
-						.into_iter()
-						.filter(|Each| {
-							Each.Ledger.Policy != "BuildOnly"
-								&& Each.ID != "Maintain.Provenance"
-						})
-						.collect();
-
-				let Preferred:Vec<String> =
-					Entries.iter().map(|Each| Each.ID.to_string()).collect();
-
-				for ID in
-					crate::Build::Order::Sort_Producers(&Order, &Preferred)
-				{
-					if let Some(Entry) =
-						Entries.iter().find(|Each| Each.ID == ID.as_str())
-					{
-						let Emitted =
-							(Entry.Emit)(Machine, &Root).map_err(|Why| {
-								::Generator::Runtime::Error::Enum::Refused(
-									format!("{}: {Why}", Entry.ID),
-								)
-							})?;
-
-						for Each in Emitted {
-							if Each.Changed {
-								println!(
-									"derived\t{}\tchanged\t{}",
-									Entry.ID,
-									Each.Path.display()
-								);
-							}
-						}
-					}
-				}
-
-				crate::StateAuthority::Publish(&Root).map_err(|Why| {
-					::Generator::Runtime::Error::Enum::Refused(format!(
-						"Maintain.StateAuthority: {Why}"
-					))
-				})?;
-			},
-
-			super::Stage::Enum::MaintainProvenance => {
-				println!(
-					"provenance: changed={}",
-					crate::Provenance::Run::Fn(&Root, false)
-						.map_err(::Generator::Runtime::Error::Enum::Refused)?
-						.Changed
-				);
-			},
-
-			super::Stage::Enum::MaintainGate => {
-				let Store_Path =
-					Root.join(Common::Profile::Layout::Build::StoreFile::Const);
-
-				let Compacted = if Store_Path.is_file() {
-					Store::Derived::Compact::Fn(&Store_Path)
-						.map_err(::Generator::Runtime::Error::Enum::Refused)?
-				} else {
-					false
-				};
-
-				println!(
-					"compact: {}",
-					if Compacted { "compacted" } else { "no-op" }
-				);
-
-				let mut Failed:Vec<String> = Vec::new();
-
-				for Outcome in crate::Gate::Fn() {
-					if !Outcome.Passed {
-						Failed.push(format!(
-							"{}: {}",
-							Outcome.Name, Outcome.Detail
-						));
-					}
-				}
-
-				if !Failed.is_empty() {
-					return Err(::Generator::Runtime::Error::Enum::Refused(
-						format!(
-							"regenerate gate failed: {}",
-							Failed.join("; ")
-						),
-					));
-				}
-
-				println!("gate: all outcomes passed");
-			},
-
-			super::Stage::Enum::MaintainImplementation => {
-				::Implementation::Derive::Write::Fn(&Root, &[])
-					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
-
-				println!("implementation: updated");
-			},
-
-			super::Stage::Enum::MaintainManual => {
-				let Changed = crate::Manual::Run::Fn(&Root, false, false)
-					.map_err(::Generator::Runtime::Error::Enum::Refused)?;
-
-				println!("manual: changed={Changed}");
-			},
-		}
+	if Force {
+		crate::Documentation::Run::Verify(&Root, &[], true)?;
 	}
 
-	println!("regenerate: all {Total} stages passed");
+	if JSON {
+		let mut Value = Report.To_JSON();
+
+		if let Some(Object) = Value.as_object_mut() {
+			Object.insert(
+				String::from("outcomes"),
+				crate::Validate::Incremental::Outcomes_JSON(&Root),
+			);
+
+			Object.insert(
+				String::from("savings"),
+				serde_json::json!({
+					"cache": crate::Validate::Incremental::Cache_Savings(&Root),
+					"regenerate": Report.Cache_Savings(),
+					"selection": serde_json::Value::Null,
+				}),
+			);
+		}
+
+		let Text = serde_json::to_string_pretty(&Value)
+			.unwrap_or_else(|_| String::from("{}"));
+
+		println!("{Text}");
+	} else if JSONL {
+		print!("{}", Report.To_JSONL());
+
+		print!("{}", crate::Validate::Incremental::Outcomes_JSONL(&Root));
+	} else if Outcomes {
+		crate::Validate::Incremental::Print_Outcomes(&Root, false, false, false);
+
+		println!(
+			"SAVINGS {}",
+			crate::Validate::Incremental::Savings_Summary(
+				&Root,
+				None,
+				&Hosted::Stage::Read(),
+				"Maintain.Regenerate",
+			)
+		);
+	}
 
 	Ok(())
 }

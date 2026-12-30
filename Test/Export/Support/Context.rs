@@ -18,7 +18,7 @@ pub(crate) fn Fn() -> Context {
 
 			Features:None,
 
-			Profiles:HashMap::new(),
+			Profiles:BBTreeMap::new(),
 
 			Templates:None,
 
@@ -41,7 +41,7 @@ pub(crate) fn Fn() -> Context {
 			],
 		},
 
-		Environment:HashMap::new(),
+		Environment:BBTreeMap::new(),
 
 		Knowledge:PathBuf::from("Knowledge.redb"),
 
@@ -65,6 +65,7 @@ pub(crate) fn Fn() -> Context {
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use LibraryMaintain::Build::Driver::Export::Contract::Context::Struct as Context;

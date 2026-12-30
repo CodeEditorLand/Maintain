@@ -22,8 +22,6 @@
 //! - The generated module is data plus the wire dispatch; it owns no decoding
 //!   or handler behaviour.
 
-use std::collections::BTreeMap;
-
 use super::{
 	Derive::Domain,
 	Facts,
@@ -287,6 +285,7 @@ fn Count(Output:&Output, Level:&str) -> usize {
 
 /// Computed structural invariants of the typed tables.
 pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
+	use bbtree::unsync::BBTreeMap;
 	use Hosted::Certificate::Invariant;
 
 	let Errors = Count(Output, "error");
@@ -361,7 +360,7 @@ pub fn Stamp(
 
 	Certificate.Invariants = Invariants(Output);
 
-	let mut Metadata:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+	let mut Metadata:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("Checks"),

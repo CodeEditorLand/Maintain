@@ -29,6 +29,8 @@ pub fn Fn(
 
 	Options:&crate::ServiceGraph::Options::Struct,
 ) -> Result<crate::ServiceGraph::Graph::Struct, String> {
+	Hosted::Scan::Cache::Bind(Root);
+
 	let VsRoot = Root.join(
 		Options
 			.EditorSource
@@ -38,15 +40,15 @@ pub fn Fn(
 
 	let (Services, Consumers) = crate::ServiceGraph::Facts::Fn(Root)?;
 
-	let mut ByModule:std::collections::BTreeMap<
+	let mut ByModule:BBTreeMap<
 		String,
 		Vec<crate::ServiceGraph::Model::Service>,
-	> = std::collections::BTreeMap::new();
+	> = BBTreeMap::new();
 
-	let mut BySymbol:std::collections::BTreeMap<
+	let mut BySymbol:BBTreeMap<
 		String,
 		Vec<crate::ServiceGraph::Model::Service>,
-	> = std::collections::BTreeMap::new();
+	> = BBTreeMap::new();
 
 	for Service in &Services {
 		ByModule
@@ -66,28 +68,29 @@ pub fn Fn(
 	let mut ParsedFiles:Vec<(String, crate::ServiceGraph::ParseFile::Parsed)> =
 		Vec::new();
 
-	let mut ImportsByModule:std::collections::BTreeMap<
+	let mut ImportsByModule:BBTreeMap<
 		String,
-		std::collections::BTreeMap<
-			String,
-			crate::ServiceGraph::Model::ImportBinding,
-		>,
-	> = std::collections::BTreeMap::new();
+		BBTreeMap<String, crate::ServiceGraph::Model::ImportBinding>,
+	> = BBTreeMap::new();
 
-	let mut RefinedByModule:std::collections::BTreeMap<
-		String,
-		std::collections::BTreeMap<String, String>,
-	> = std::collections::BTreeMap::new();
+	let mut RefinedByModule:BBTreeMap<String, BBTreeMap<String, String>> =
+		BBTreeMap::new();
 
 	for File in &Files {
-		let Ok(Text) = std::fs::read_to_string(File) else {
-			continue;
-		};
-
 		let Module =
 			Hosted::Path::Relative::Fn(&VsRoot, File).unwrap_or_default();
 
-		let Parsed = crate::ServiceGraph::ParseFile::Fn(&Text, &Module);
+		let Ok(Parsed) = Hosted::Scan::File::Parsed::<
+			crate::ServiceGraph::ParseFile::Parsed,
+		>(
+			"servicegraph-workbench-module",
+			File,
+			|Text| crate::ServiceGraph::ParseFile::Fn(Text, &Module),
+		) else {
+			continue;
+		};
+
+		let Parsed = Parsed.as_ref().clone();
 
 		ImportsByModule.insert(Module.clone(), Parsed.Imports.clone());
 
@@ -97,20 +100,6 @@ pub fn Fn(
 
 		ParsedFiles.push((Module, Parsed));
 	}
-
-	let VsRootText = VsRoot.to_string_lossy().to_string();
-
-	let Resolver = crate::ServiceGraph::CreateDecoratorResolver::Fn(
-		&ByModule,
-		&BySymbol,
-		&ImportsByModule,
-		&RefinedByModule,
-		&VsRootText,
-	);
-
-	let mut Registrations = Vec::new();
-
-	let mut Unresolved = Vec::new();
 
 	let mut Dynamic = Vec::new();
 
@@ -210,10 +199,10 @@ pub fn Fn(
 		}
 	}
 
-	let mut RegistrantsByID:std::collections::BTreeMap<
+	let mut RegistrantsByID:BBTreeMap<
 		String,
 		Vec<crate::ServiceGraph::Model::Registration>,
-	> = std::collections::BTreeMap::new();
+	> = BBTreeMap::new();
 
 	for Registration in &Registrations {
 		RegistrantsByID
@@ -248,3 +237,5 @@ pub fn Fn(
 		Dynamic,
 	})
 }
+
+use bbtree::unsync::BBTreeMap;

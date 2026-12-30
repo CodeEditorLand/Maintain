@@ -4,8 +4,9 @@
 //!
 //! - `Manifest::Static()` is the one authored source of truth for the pinned VS
 //!   Code revision and version, the Tauri, Electron, Node.js and pnpm versions,
-//!   the pinned Cargo crate versions, the pinned upstream product extensions
-//!   and the repository gitlinks.
+//!   the pinned upstream product extensions and the repository gitlinks;
+//!   `Manifest::Load(Root)` adds the Cargo crate pins projected from the root
+//!   `Cargo.toml` `[workspace.dependencies]` and `[patch.crates-io]` tables.
 //! - `Project` reads the existing pin targets (`Cargo.toml`, `package.json`,
 //!   `.nvmrc`, `pnpm-workspace.yaml`, `pnpm-lock.yaml`, `.gitmodules` and the
 //!   upstream `product.json`, `package.json` and `.nvmrc`) into one typed
@@ -31,8 +32,6 @@
 pub mod Check;
 
 pub mod Crate_Pin;
-
-pub mod Crates;
 
 pub mod Drift;
 

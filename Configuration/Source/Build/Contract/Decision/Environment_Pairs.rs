@@ -23,8 +23,6 @@ pub fn Fn(Plan:&Struct) -> Vec<(&'static str, String)> {
 	]
 }
 
-use std::collections::{BTreeMap, HashMap};
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::Build::Contract::Decision::{

@@ -3,10 +3,7 @@
 /// Create a scratch tree with two Rust files, an ignored `Target` file and a
 /// non-Rust file.
 pub(crate) fn Fn(Name:&str) -> PathBuf {
-	let Path = std::env::temp_dir()
-		.join(format!("land-census-{Name}-{}", std::process::id()));
-
-	let _ = fs::remove_dir_all(&Path);
+	let Path = TestSupport::Scratch::Dir::Fn("land-census", Name);
 
 	fs::create_dir_all(Path.join("Target")).unwrap();
 

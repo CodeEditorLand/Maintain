@@ -13,12 +13,23 @@ fn Fn() {
 
 	assert!(Detail.contains("facades 0"), "{Detail}");
 
-	let Manifest = std::fs::read_to_string(Root.join("Element/Maintain/Cargo.toml"))
-		.expect("read Maintain manifest");
+	let Manifest =
+		std::fs::read_to_string(Root.join("Element/Maintain/Cargo.toml"))
+			.expect("read Maintain manifest");
 
 	assert!(
 		Manifest.contains("Compile = { workspace = true }"),
 		"the active Compile leaf dependency must stay declared"
+	);
+
+	assert!(
+		Manifest.contains("Oracle = { workspace = true }"),
+		"the active Oracle leaf dependency must stay declared"
+	);
+
+	assert!(
+		Manifest.contains("GeneratorRegistry = { workspace = true }"),
+		"the active GeneratorRegistry leaf dependency must stay declared"
 	);
 
 	assert!(

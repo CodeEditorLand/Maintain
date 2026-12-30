@@ -268,8 +268,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut New_Files:Vec<String> = Vec::new();
 
-	let mut Legacy:std::collections::BTreeMap<usize, (usize, u64)> =
-		std::collections::BTreeMap::new();
+	let mut Legacy:BBTreeMap<usize, (usize, u64)> = BBTreeMap::new();
 
 	let mut Allowed:usize = 0;
 
@@ -459,6 +458,8 @@ fn Wildcard_Match(Pattern:&str, Name:&str) -> bool {
 
 	Reachable[Pattern_Chars.len()][Name_Chars.len()]
 }
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Validate::{
 	Options,

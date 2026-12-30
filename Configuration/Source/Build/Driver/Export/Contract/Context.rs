@@ -32,7 +32,7 @@ pub struct Struct {
 	pub Rest:String,
 
 	/// The resolved profile environment pairs.
-	pub Environment:HashMap<String, String>,
+	pub Environment:BBTreeMap<String, String>,
 
 	/// The loaded Land configuration.
 	pub Config:crate::Configuration::Struct,
@@ -44,7 +44,9 @@ pub struct Struct {
 	pub Package:crate::Build::Package::Stage::Request,
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Build::Driver::{
 	Export::{

@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Const:[&str; 9]`: research/driver artifacts Maintain must never
-//!   reference (`Keys.json`, `Research/`, `Classification.json`,
-//!   `RouteState.json`, `Coverage.json`, `Parity.json`, `Replay.json`,
-//!   `Unobservable.json`, `Water Emit`). Product `Keys.rs` modules and the
-//!   generated `Configuration/Generated/Fact/Keys.rs` table are product-owned,
-//!   not research artifacts; the retired research `Keys.rs` fixture is gone.
+//! - `Const:[&str; 9]`: research/driver artifacts Maintain must never reference
+//!   (`Keys.json`, `Research/`, `Classification.json`, `RouteState.json`,
+//!   `Coverage.json`, `Parity.json`, `Replay.json`, `Unobservable.json`, `Water
+//!   Emit`). Product `Keys.rs` modules and the generated
+//!   `Configuration/Generated/Fact/Keys.rs` table are product-owned, not
+//!   research artifacts; the retired research `Keys.rs` fixture is gone.
 //!
 //! ## Limits
 //!

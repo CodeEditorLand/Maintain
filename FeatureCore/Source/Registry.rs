@@ -33,7 +33,9 @@
 //!   names are the tier names without the `Tier` prefix; their stable ID is
 //!   `Tier.<Name>`.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 use super::Model::{
 	CapabilityRow,
@@ -267,8 +269,8 @@ pub fn Tier_Feature_Of<'a>(
 /// Returns a message naming the manifest when it cannot be read or parsed.
 pub fn Read_Manifests(
 	Root:&Path,
-) -> Result<BTreeMap<String, Vec<String>>, String> {
-	let mut Out:BTreeMap<String, Vec<String>> = BTreeMap::new();
+) -> Result<BBTreeMap<String, Vec<String>>, String> {
+	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for (Owner, Relative) in Owner_Manifests {
 		let At = Root.join(Relative);

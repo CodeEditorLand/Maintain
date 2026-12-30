@@ -3,13 +3,34 @@
 //! ## Contract
 //!
 //! - `Fn(<Check>, <DryRun>, <Telemetry>, <Target>, <Scenario>,
-//!   <Scenario_Schema>, <Output>, <Scenario_Argument>) -> Type<()>`: the `Test`
-//!   verb: Run the crate's tests, scan built output for telemetry, run one
-//!   declarative scenario (`Test::Scenario::Command::Fn`), or emit the typed
+//!   <Scenario_Schema>, <Output>, <Scenario_Argument>, <Changed>, <Affected>,
+//!   <Owner>, <Generator>, <Shard>, <Full>, <Release>, <Plan>) -> Type<()>`:
+//!   the `Test` verb: Run the crate's tests, scan built output for telemetry,
+//!   run one declarative scenario (`Scenario::Command::Fn`), or emit the typed
 //!   scenario JSON Schema (`--Scenario-Schema`).
 //! - A `--Scenario` or `--Scenario-Schema` request takes precedence over
-//!   `--Telemetry`; otherwise the existing `--Check`/`--DryRun` test path is
-//!   unchanged.
+//!   `--Telemetry`; `--Telemetry` takes precedence over the test selection
+//!   path; without any selection flag the existing `--Check`/`--DryRun` full
+//!   `Test::Run::Fn` path is unchanged. A non-schema, non-dry scenario run
+//!   persists process-local verification metrics through
+//!   `Performance::Metrics::Emit_Verification` after `Scenario::Command::Fn`
+//!   returns (pass or failure); a metrics write failure is printed and never
+//!   changes the scenario verdict.
+//! - `--Changed`, `--Affected`, `--Owner`, `--Generator`, `--Shard`, `--Full`,
+//!   `--Release` or `--Plan` route through `Test::Impact::Build` and
+//!   `Test::Shard::Run` (bounded parallel per-shard lanes over the selected
+//!   suites; single-shard, unchanged and dry-run plans delegate to
+//!   `Test::Impact::Run` unchanged): only affected Rust tests, vitest suites
+//!   and TypeScript checks run, pass outcomes are reused from
+//!   `Validate::Incremental` under stage `Maintain.Test`, `--Full`/`--Release`
+//!   run the complete suite without caching, and `--Plan` prints the
+//!   deterministic selection plan and runs nothing. After a non-dry run of a
+//!   non-unchanged selection the test summary, shard lane bound and
+//!   process-local verification outcomes are persisted into the single
+//!   `Performance::Metrics` report through `Test::Impact::Emit_Metrics`
+//!   (`Performance::Metrics::Emit_Verification`); a metrics write failure is
+//!   printed and never fails the test verdict, and a failed suite run still
+//!   persists its telemetry with a failed summary.
 //! - `Scenario_Argument` entries are `Key=Value` context overrides; an entry
 //!   without `=` is refused.
 //!
@@ -35,11 +56,27 @@ pub fn Fn(
 	Output:Option<std::path::PathBuf>,
 
 	Scenario_Argument:Vec<String>,
+
+	Changed:bool,
+
+	Affected:Vec<String>,
+
+	Owner:Vec<String>,
+
+	Generator:Vec<String>,
+
+	Shard:Vec<String>,
+
+	Full:bool,
+
+	Release:bool,
+
+	Plan:bool,
 ) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
 	if Scenario_Schema || Scenario.is_some() {
-		let mut Overrides = BTreeMap::new();
+		let mut Overrides = BBTreeMap::new();
 
 		for Entry in Scenario_Argument {
 			let Some((Key, Value)) = Entry.split_once('=') else {
@@ -51,24 +88,113 @@ pub fn Fn(
 			Overrides.insert(Key.to_string(), Value.to_string());
 		}
 
-		return crate::Test::Scenario::Command::Fn(
+		let Outcome = ::Scenario::Command::Fn(
 			&LandRoot,
 			Scenario.as_deref(),
 			Scenario_Schema,
 			Output.as_deref(),
 			DryRun,
 			&Overrides,
+			Full || Release,
 		);
+
+		if !Scenario_Schema && !DryRun {
+			if let Err(Why) = crate::Performance::Metrics::Emit_Verification(
+				&LandRoot,
+				None,
+				None,
+				None,
+			) {
+				println!("  metrics\tunavailable\t{Why}");
+			}
+		}
+
+		return Outcome;
 	}
 
-	match Telemetry {
-		true => crate::Test::Telemetry::Fn(&LandRoot, &Target, DryRun),
-
-		false => crate::Test::Run::Fn(&LandRoot, Check, DryRun),
+	if Telemetry {
+		return crate::Test::Telemetry::Fn(&LandRoot, &Target, DryRun);
 	}
+
+	let Selection = Changed
+		|| !Affected.is_empty()
+		|| !Owner.is_empty()
+		|| !Generator.is_empty()
+		|| !Shard.is_empty()
+		|| Full
+		|| Release
+		|| Plan;
+
+	if !Selection {
+		return crate::Test::Run::Fn(&LandRoot, Check, DryRun);
+	}
+
+	let Request = crate::Test::Impact::Request {
+		Changed,
+
+		Affected,
+
+		Changed_Files:None,
+
+		Owners:Owner,
+
+		Generators:Generator,
+
+		Shards:Shard,
+
+		Full,
+
+		Release,
+	};
+
+	let Selected = crate::Test::Impact::Build(&LandRoot, &Request)
+		.map_err(Enum::Refused)?;
+
+	if Plan {
+		Selected.Print(false);
+
+		return Ok(());
+	}
+
+	let Outcome = crate::Test::Shard::Run(&LandRoot, &Selected, Check, DryRun);
+
+	if !DryRun && Selected.Mode != crate::Test::Impact::Mode::Unchanged {
+		let Report_Summary = match &Outcome {
+			Ok(Each) => *Each,
+
+			Err(_) => crate::Test::Impact::Summary {
+				Selected:Selected.Suites.len(),
+
+				Passed:0,
+
+				Cached:0,
+
+				Failed:1,
+			},
+		};
+
+		if let Err(Why) = crate::Test::Impact::Emit_Metrics(
+			&LandRoot,
+			None,
+			&Selected,
+			&Report_Summary,
+			Release,
+			Some(crate::Test::Shard::Workers()),
+		) {
+			println!("  metrics\tunavailable\t{Why}");
+		}
+	}
+
+	let Summary = Outcome.map_err(Enum::Refused)?;
+
+	println!(
+		"test-impact\tsuites={}\tpassed={}\tcached={}\tfailed={}",
+		Summary.Selected, Summary.Passed, Summary.Cached, Summary.Failed
+	);
+
+	Ok(())
 }
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Root;

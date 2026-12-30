@@ -155,7 +155,33 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::Declare { Path, All }) => Declare::Fn(Path, All),
 
-		Some(Enum::Gate { Out }) => Gate::Fn(Out),
+		Some(Enum::Gate {
+			Out,
+			Changed,
+			Affected,
+			Owner,
+			Generator,
+			Shard,
+			Plan,
+			Full,
+			Release,
+			Outcomes,
+			JSON,
+			JSONL,
+		}) => Gate::Fn(
+			Out,
+			Changed,
+			Affected,
+			Owner,
+			Generator,
+			Shard,
+			Plan,
+			Full,
+			Release,
+			Outcomes,
+			JSON,
+			JSONL,
+		),
 
 		Some(Enum::Census { Tree, Out, ByCrate }) => {
 			Census::Fn(Tree, Out, ByCrate)
@@ -209,8 +235,8 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Implementation::Fn(DryRun, Check)
 		},
 
-		Some(Enum::Documentation { Operation, Only, DryRun }) => {
-			Documentation::Fn(Operation, Only, DryRun)
+		Some(Enum::Documentation { Operation, Only, DryRun, Full, Release }) => {
+			Documentation::Fn(Operation, Only, DryRun, Full, Release)
 		},
 
 		Some(Enum::Template { DryRun, Check, Out }) => {
@@ -219,7 +245,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 
 		Some(Enum::Manual { DryRun, Check }) => Manual::Fn(DryRun, Check),
 
-		Some(Enum::Regenerate { DryRun }) => Regenerate::Run::Fn(DryRun),
+		Some(Enum::Regenerate { DryRun, Full, Release, Outcomes, JSON, JSONL }) => {
+			Regenerate::Run::Fn(DryRun, Full, Release, Outcomes, JSON, JSONL)
+		},
 
 		Some(Enum::Derive {
 			Source,
@@ -256,6 +284,14 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Scenario_Schema,
 			Output,
 			Scenario_Argument,
+			Changed,
+			Affected,
+			Owner,
+			Generator,
+			Shard,
+			Full,
+			Release,
+			Plan,
 		}) => {
 			Test::Fn(
 				Check,
@@ -266,6 +302,14 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Scenario_Schema,
 				Output,
 				Scenario_Argument,
+				Changed,
+				Affected,
+				Owner,
+				Generator,
+				Shard,
+				Full,
+				Release,
+				Plan,
 			)
 		},
 
@@ -415,7 +459,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			Affected,
 			Owner,
 			Generator,
+			Shard,
 			Plan,
+			Full,
+			Release,
+			Outcomes,
+			JSONL,
 		}) => {
 			crate::Validate::Command::Fn(
 				Only,
@@ -432,7 +481,12 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				Affected,
 				Owner,
 				Generator,
+				Shard,
 				Plan,
+				Full,
+				Release,
+				Outcomes,
+				JSONL,
 			)
 		},
 
@@ -447,6 +501,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 			JSON,
 			Plan,
 			DryRun,
+			Metrics,
+			MetricsBaseline,
+			MetricsOutput,
 		}) => {
 			crate::Performance::Command::Fn(
 				Sample,
@@ -457,6 +514,9 @@ pub fn Fn(Verb:Option<Enum>) -> Type<()> {
 				JSON,
 				Plan,
 				DryRun,
+				Metrics,
+				MetricsBaseline,
+				MetricsOutput,
 			)
 		},
 

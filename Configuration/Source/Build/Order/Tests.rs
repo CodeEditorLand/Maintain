@@ -404,7 +404,9 @@ fn Check_Blocks_Unowned_Legacy_Input_After_Ratchet_Burndown() {
 
 #[test]
 fn Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle() {
-	let Path = "Element/Mountain/tauri.conf.json";
+	let Path = "Element/Synthetic/Shared.json";
+
+	let Allowlist = vec![String::from(Path)];
 
 	let Map = Map_Of(
 		vec![
@@ -424,7 +426,7 @@ fn Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle() {
 		Vec::new(),
 	);
 
-	let Graph = Build_From(&Map).unwrap();
+	let Graph = Build_From_Overlaps(&Map, &Allowlist).unwrap();
 
 	assert!(
 		!Graph.Findings.iter().any(|Each| Each.Kind == Finding_Cycle),
@@ -454,7 +456,9 @@ fn Allowlisted_Duplicate_Producer_Read_Write_Path_Does_Not_Cycle() {
 
 #[test]
 fn Reader_Of_Allowlisted_Output_Keeps_Producer_Dependency() {
-	let Path = "Element/Mountain/tauri.conf.json";
+	let Path = "Element/Synthetic/Shared.json";
+
+	let Allowlist = vec![String::from(Path)];
 
 	let Map = Map_Of(
 		vec![
@@ -480,7 +484,7 @@ fn Reader_Of_Allowlisted_Output_Keeps_Producer_Dependency() {
 		Vec::new(),
 	);
 
-	let Graph = Build_From(&Map).unwrap();
+	let Graph = Build_From_Overlaps(&Map, &Allowlist).unwrap();
 
 	assert!(
 		!Graph.Findings.iter().any(|Each| Each.Kind == Finding_Cycle),
@@ -518,6 +522,45 @@ fn Non_Allowlisted_Duplicate_Producer_Read_Write_Path_Still_Cycles() {
 	assert!(Graph.Findings.iter().any(|Each| {
 		Each.Kind == Finding_Cycle && Each.Blocking && Each.Layer == "Producer"
 	}));
+
+	assert!(Check_Map(&Map).is_err());
+}
+
+#[test]
+fn Duplicate_Producers_Of_Tauri_Config_Are_Refused() {
+	let Path = "Element/Mountain/tauri.conf.json";
+
+	let Map = Map_Of(
+		vec![
+			Producer_Row(
+				"Maintain.Test.Identity",
+				"Maintain",
+				&[Path, "Element/Sky/Public/product.json"],
+				&[Path, "Element/Common/TypeScript/Generated/BuildInfo.ts"],
+			),
+			Producer_Row(
+				"Maintain.Test.Tauri",
+				"Maintain",
+				&[Path, "Element/Mountain/Cargo.toml"],
+				&[Path, "Element/Sky/Target/Static/Application"],
+			),
+		],
+		Vec::new(),
+	);
+
+	let Graph = Build_From(&Map).unwrap();
+
+	assert!(
+		Graph.Findings.iter().any(|Each| {
+			Each.Kind == Finding_Cycle
+				&& Each.Blocking
+				&& Each.Layer == "Producer"
+		}),
+		"two producers of the tracked Tauri config must be refused: {:?}",
+		Graph.Findings
+	);
+
+	assert!(!Graph.Accepts());
 
 	assert!(Check_Map(&Map).is_err());
 }

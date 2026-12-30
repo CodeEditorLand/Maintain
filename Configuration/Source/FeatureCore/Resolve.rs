@@ -27,8 +27,9 @@
 //! - Does not read files itself; `All` delegates to the existing profile
 //!   resolver and never keeps a second profile table.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
 use ::FeatureCore::{
 	Model::{
 		self,
@@ -70,7 +71,7 @@ pub fn Available(
 
 	Profile:&crate::Template::Profiles::Resolve::Resolved,
 
-	Capabilities:&BTreeMap<String, String>,
+	Capabilities:&BBTreeMap<String, String>,
 ) -> bool {
 	if matches!(Row.Policy, Policy::Reactor | Policy::ReactorUmbrella)
 		&& !Profile.Reactor
@@ -135,8 +136,8 @@ pub fn Available(
 /// the registry default).
 pub fn Capabilities_Of(
 	Profile:&crate::Template::Profiles::Resolve::Resolved,
-) -> BTreeMap<String, String> {
-	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+) -> BBTreeMap<String, String> {
+	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Row in Registry::Capabilities() {
 		let Key = format!("Tier{}", Row.Name);
@@ -173,7 +174,7 @@ pub fn Snapshot(
 	// plans route through the same core.
 	let CargoFeatures:Vec<String> = Effective_Features(Profile);
 
-	let mut Defines:BTreeMap<String, String> = BTreeMap::new();
+	let mut Defines:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Name, Value) in &Capabilities {
 		Defines.insert(format!("__LandTier_{Name}__"), Value.clone());

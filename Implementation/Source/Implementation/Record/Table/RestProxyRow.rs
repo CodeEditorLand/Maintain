@@ -28,4 +28,4 @@ pub struct Struct {
 	pub Derivation:String,
 }
 
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;

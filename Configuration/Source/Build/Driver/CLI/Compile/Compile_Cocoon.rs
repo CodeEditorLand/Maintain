@@ -8,7 +8,7 @@
 pub(crate) fn Fn(
 	Root:&std::path::Path,
 
-	Environment:&HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 
 	Release:bool,
 ) -> Type<()> {
@@ -93,8 +93,9 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command::Stream;

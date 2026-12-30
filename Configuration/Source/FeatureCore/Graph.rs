@@ -23,8 +23,9 @@
 //! - Pure projection of `Core`; no file reads and no writes except the explicit
 //!   `Publish`/`Publish_To` store call.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeSet;
 use ::FeatureCore::{
 	Model::{Core, FeatureDef, FeatureSnapshot, InvariantRow, Policy},
 	Registry,
@@ -102,7 +103,7 @@ pub fn Rows(Core:&Core) -> Vec<Store::Derived::Row::Type> {
 
 	let mut Rows:Vec<Store::Derived::Row::Type> = Vec::new();
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Push = |Key:String, Values:Vec<Store::Derived::Column::Type>| {
 		if Seen.insert(Key.clone()) {
@@ -443,11 +444,11 @@ pub fn Invariant(Core:&Core) -> InvariantRow {
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	let mut Node_Keys:BTreeSet<String> = BTreeSet::new();
+	let mut Node_Keys:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Edge_Triples:BTreeSet<(String, String, String)> = BTreeSet::new();
+	let mut Edge_Triples:BBTreeSet<(String, String, String)> = BBTreeSet::new();
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Row in &Rows {
 		if !Seen.insert(Row.Key.clone()) {

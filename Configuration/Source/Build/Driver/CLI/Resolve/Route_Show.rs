@@ -126,11 +126,7 @@ fn Print_Declared(
 	println!("\nEnvironment Variables:");
 
 	if let Some(Environment) = &Entry.Environment {
-		let mut SortedEnvironment:Vec<_> = Environment.iter().collect();
-
-		SortedEnvironment.sort_by_key(|(Key, _)| Key.as_str());
-
-		for (Key, Value) in SortedEnvironment {
+		for (Key, Value) in Environment {
 			println!("{Indent}{:<25} = {}", Key, Value);
 		}
 	}
@@ -140,12 +136,7 @@ fn Print_Declared(
 
 		println!("\n{Indent}Enabled:");
 
-		let mut SortedFeatures:Vec<_> =
-			Features.iter().filter(|(_, Enabled)| **Enabled).collect();
-
-		SortedFeatures.sort_by_key(|(Key, _)| Key.as_str());
-
-		for (Feature, _) in &SortedFeatures {
+		for (Feature, _) in Features.iter().filter(|(_, Enabled)| **Enabled) {
 			println!("{Indent}{:<30}", Feature.green());
 		}
 	}
@@ -244,11 +235,7 @@ fn Print_Table(Context:&Plan_Context, Indent:&str) {
 	if let Some(Environment) = &Entry.Environment {
 		println!("\nEnvironment Variables ({}):", Environment.len());
 
-		let mut SortedEnvironment:Vec<_> = Environment.iter().collect();
-
-		SortedEnvironment.sort_by_key(|(Key, _)| Key.as_str());
-
-		for (Key, Value) in SortedEnvironment {
+		for (Key, Value) in Environment {
 			println!("{Indent}{} = {}", Key.green(), Value);
 		}
 	}
@@ -256,11 +243,7 @@ fn Print_Table(Context:&Plan_Context, Indent:&str) {
 	if let Some(Features) = &Entry.Features {
 		println!("\nFeatures ({}):", Features.len());
 
-		let mut SortedFeatures:Vec<_> = Features.iter().collect();
-
-		SortedFeatures.sort_by_key(|(Key, _)| Key.as_str());
-
-		for (Feature, Enabled) in SortedFeatures {
+		for (Feature, Enabled) in Features {
 			println!(
 				"{Indent}{} {Feature}",
 				(match *Enabled {
@@ -290,21 +273,21 @@ fn Render_JSON(Context:&Plan_Context) -> Result<String, String> {
 		.as_ref()
 		.map(crate::Build::Resolution::Route::Output::Summary::Fn);
 
-	let mut Declared_Environment:BBTreeMap<String, String> = BBTreeMap::new();
+	let Environment_Value = match &Entry.Environment {
+		Some(Environment) => serde_json::to_value(Environment)
+			.map_err(|Cause| format!("resolve JSON: {Cause}"))?,
 
-	if let Some(Environment) = &Entry.Environment {
-		for (Key, Value) in Environment {
-			Declared_Environment.insert(Key.clone(), Value.clone());
-		}
-	}
+		None => serde_json::to_value(BBTreeMap::<String, String>::new())
+			.map_err(|Cause| format!("resolve JSON: {Cause}"))?,
+	};
 
-	let mut Declared_Features:BBTreeMap<String, bool> = BBTreeMap::new();
+	let Features_Value = match &Entry.Features {
+		Some(Features) => serde_json::to_value(Features)
+			.map_err(|Cause| format!("resolve JSON: {Cause}"))?,
 
-	if let Some(Features) = &Entry.Features {
-		for (Key, Value) in Features {
-			Declared_Features.insert(Key.clone(), *Value);
-		}
-	}
+		None => serde_json::to_value(BBTreeMap::<String, bool>::new())
+			.map_err(|Cause| format!("resolve JSON: {Cause}"))?,
+	};
 
 	let mut Document = serde_json::Map::new();
 
@@ -340,17 +323,9 @@ fn Render_JSON(Context:&Plan_Context) -> Result<String, String> {
 		},
 	);
 
-	Document.insert(
-		String::from("Environment"),
-		serde_json::to_value(&Declared_Environment)
-			.map_err(|Cause| format!("resolve JSON: {Cause}"))?,
-	);
+	Document.insert(String::from("Environment"), Environment_Value);
 
-	Document.insert(
-		String::from("Features"),
-		serde_json::to_value(&Declared_Features)
-			.map_err(|Cause| format!("resolve JSON: {Cause}"))?,
-	);
+	Document.insert(String::from("Features"), Features_Value);
 
 	match serde_json::to_value(Plan)
 		.map_err(|Cause| format!("resolve JSON: {Cause}"))?

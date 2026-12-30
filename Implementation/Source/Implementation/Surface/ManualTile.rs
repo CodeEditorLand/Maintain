@@ -32,9 +32,6 @@ pub fn Fn(LandRoot:&Path, Surface:&str) -> Option<String> {
 	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
 use crate::Declared::{ExtHostRPC_Directory, VSCodeAPI_Directory};

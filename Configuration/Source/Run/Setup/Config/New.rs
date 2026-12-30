@@ -5,7 +5,7 @@ impl Struct {
 	pub fn New(
 		Argument:&Argument,
 
-		EnvironmentVariables:HashMap<String, String>,
+		EnvironmentVariables:BBTreeMap<String, String>,
 	) -> Self {
 		Self {
 			Command:Argument.Command.clone(),
@@ -27,7 +27,7 @@ impl Struct {
 	}
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use super::Struct;
 use crate::Run::Setup::Argument::Struct as Argument;

@@ -8,7 +8,7 @@
 pub(crate) fn Fn(
 	CWD:&std::path::Path,
 
-	Environment:&mut HashMap<String, String>,
+	Environment:&mut BBTreeMap<String, String>,
 ) {
 	// The Worker bakes `__INCREMENT__` into the service worker's cache names.
 	// Pass the Rest tree digest as the raw `Increment` when the caller did not
@@ -69,7 +69,7 @@ pub(crate) fn Fn(
 	// `__DEV__` and `__TRACK_DISPOSABLES__` values travel to every child
 	// (turbo, Sky, Cocoon, Tauri).
 	let (Increment, Dev, Track, Defines) = {
-		let mut Env:std::collections::HashMap<String, String> =
+		let mut Env:BBTreeMap<String, String> =
 			Hosted::Environment::Read::Vars().into_iter().collect();
 
 		Env.extend(
@@ -94,8 +94,9 @@ pub(crate) fn Fn(
 	Environment.insert(String::from("__LAND_DEFINES__"), Defines);
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command::Stream;

@@ -277,6 +277,7 @@ pub fn TypeScript(Output:&Output) -> String {
 
 /// Computed structural invariants of the typed tables.
 pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
+	use bbtree::unsync::{BBTreeMap, BBTreeSet};
 	use Hosted::Certificate::Invariant;
 
 	let Digest_Ok = Compute::Digest_Of(Output) == Output.Digest;
@@ -331,12 +332,11 @@ pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
 
 	let Counts_Themes_Ok = Output.Counts.ThemeExtensions == Theme_Extensions;
 
-	let mut Icon_Keys:std::collections::BTreeSet<&str> =
-		std::collections::BTreeSet::new();
+	let mut Icon_Keys:BBTreeSet<&str> = BBTreeSet::new();
 
 	let Icons_Ok = !Output.Icons.is_empty()
 		&& Output.Icons.iter().all(|Row| {
-			crate::Icon::Variant::Enum::From_Key(&Row.Key).is_some()
+			::Icon::Variant::Enum::From_Key(&Row.Key).is_some()
 				&& Row.Key == Row.Key.to_ascii_lowercase()
 				&& !Row.Label.is_empty()
 				&& !Row.Source.is_empty()
@@ -456,7 +456,7 @@ pub fn Stamp(
 
 	Certificate.Invariants = Invariants(Output);
 
-	let mut Metadata = std::collections::BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("Counts"),

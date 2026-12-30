@@ -1,19 +1,16 @@
-//! # Template::CargoConfig::Project: project the Cargo config onto the root and Element configs
+//! # Template::CargoConfig::Project: project the Cargo config onto the workspace root
 //!
 //! ## Contract
 //!
-//! - `HotOf::Fn(Existing) -> Result<Option<String>, String>`: extract
-//!   `[profile.dev.package.<hot>]` tables from an existing config.
 //! - `Write::Fn(LandRoot, DryRun) -> Result<bool, String>`: project the shared
-//!   Cargo config onto the root and existing Element configs.
+//!   Cargo config onto the workspace root `.cargo/config.toml`.
 //!
 //! ## Limits
 //!
-//! - Does not create `.cargo/config.toml` for Elements that do not already have
-//!   one.
+//! - Does not write or create any Element `.cargo/config.toml`: one root
+//!   profile owns every dev package table so every cargo invocation resolves
+//!   the same unit fingerprints.
 //!
-//! Schema index: `Project` declares its two leaves.
-
-pub mod HotOf;
+//! Schema index: `Project` declares its one leaf.
 
 pub mod Write;

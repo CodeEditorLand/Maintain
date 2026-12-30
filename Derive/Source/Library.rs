@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Declares the projection contexts that turn one upstream source module into
-//!   owned facts and the behavioural IR without depending on Maintain's
-//!   registry, CLI or build driver: `Channel`, `Command`, `Diff`, `Discard`,
-//!   `DTO`, `Editor`, `Define`, `FactKeys`, `Handler`, `Implementation::Path`,
-//!   `IPC`, `Provider`, `Registration`, `Relay`, `Reverse`, `Run`, `Runtime`,
-//!   `SkyChannel`, `Stub`, `Table`, `Track` and `Transport`.
+//! - Declares the base projection contexts that remain in this crate: `Command`,
+//!   `Define`, `Diff`, `IPC`, `Registration`, `Relay` and `Table`. The isolated
+//!   clusters live in the lower `Derive*` leaf crates (`DeriveEditor`,
+//!   `DeriveChannel`, `DeriveDTO`, `DeriveReverse`, `DeriveTransport`,
+//!   `DeriveImplementation`, `DeriveRun`, `DeriveFactKeys`, `DeriveDiscard`,
+//!   `DeriveRuntime`, `DeriveTrack`).
 //! - `MUST` keep every context reachable from `Maintain` through the external
-//!   crate path (`::Derive::<Context>`); the `Implementation` leaf crate owns
-//!   the ledger derivation and Maintain owns the registry/CLI/build wiring.
+//!   crate path (`crate::<Context>`); the `Implementation` leaf crate owns the
+//!   ledger derivation and Maintain owns the registry/CLI/build wiring.
 //! - `MUST NOT` depend on `Maintain`; this crate sits below Maintain so a
 //!   change to a Maintain generator, validator or driver never recompiles the
 //!   derivation cluster, and a change to one context recompiles only this crate
@@ -45,46 +45,17 @@
 #[macro_use]
 pub mod Lexeme;
 
-pub mod Channel;
-
 pub mod Command;
 
 pub mod Diff;
 
-pub mod Discard;
-
-pub mod DTO;
-
-pub mod Editor;
-
 pub mod Define;
 
-pub mod FactKeys;
-
-pub mod Handler;
-
-pub mod Implementation;
-
 pub mod IPC;
-
-pub mod Provider;
 
 pub mod Registration;
 
 pub mod Relay;
 
-pub mod Reverse;
-
-pub mod Run;
-
-pub mod Runtime;
-
-pub mod SkyChannel;
-
-pub mod Stub;
-
 pub mod Table;
 
-pub mod Track;
-
-pub mod Transport;

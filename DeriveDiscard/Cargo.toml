@@ -1,0 +1,32 @@
+# DeriveDiscard - the Discard derivation cluster: discard macro extraction
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DeriveDiscard - the Discard derivation cluster: discard macro extraction"
+edition.workspace = true
+license.workspace = true
+name = "DeriveDiscard"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DeriveDiscard"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Lexeme = { workspace = true }
+
+# --- External crates ---
+proc-macro2 = { workspace = true }
+serde = { workspace = true }
+syn = { workspace = true }

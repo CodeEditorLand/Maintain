@@ -15,8 +15,7 @@
 //! - Holds data only; `Ingest` owns reading and parsing, `Decide` owns the
 //!   per-profile evaluation.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 use ::Generator::KnowledgeDCE::JSON::{Object, Strings};
 
@@ -168,7 +167,7 @@ impl DefineRow {
 /// One authored flavor overlay's tier and `ProductFlavor` delta.
 #[derive(Clone, Debug, Default)]
 pub struct Overlay {
-	pub Tiers:BTreeMap<String, String>,
+	pub Tiers:BBTreeMap<String, String>,
 
 	pub ProductFlavor:Option<String>,
 }
@@ -184,7 +183,7 @@ pub struct Facts {
 
 	pub Commands:usize,
 
-	pub ServicesBySide:BTreeMap<String, usize>,
+	pub ServicesBySide:BBTreeMap<String, usize>,
 
 	pub ServiceIDs:Vec<String>,
 }
@@ -210,13 +209,13 @@ impl Facts {
 pub struct Values {
 	pub ProfileDescriptors:Vec<Descriptor>,
 
-	pub ProfileEnvs:BTreeMap<String, BTreeMap<String, String>>,
+	pub ProfileEnvs:BBTreeMap<String, BBTreeMap<String, String>>,
 
-	pub TierRows:BTreeMap<String, TierRow>,
+	pub TierRows:BBTreeMap<String, TierRow>,
 
-	pub ChannelRouteTier:BTreeMap<String, String>,
+	pub ChannelRouteTier:BBTreeMap<String, String>,
 
-	pub ChannelRouteAlias:BTreeMap<String, String>,
+	pub ChannelRouteAlias:BBTreeMap<String, String>,
 
 	pub RoutePredicatePrefixes:Vec<String>,
 
@@ -226,7 +225,7 @@ pub struct Values {
 
 	pub ShimLevels:Vec<String>,
 
-	pub Overlays:BTreeMap<String, Overlay>,
+	pub Overlays:BBTreeMap<String, Overlay>,
 
 	pub DefineTable:Vec<DefineRow>,
 

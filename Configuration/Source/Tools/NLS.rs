@@ -398,8 +398,7 @@ fn ValidateDir(
 	let MetadataMessages =
 		Metadata.get("messages").and_then(|Each| Each.as_object());
 
-	let mut SeenModules:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut SeenModules:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut KeysCount = 0usize;
 
@@ -470,8 +469,7 @@ fn ValidateDir(
 			"",
 		);
 
-		let Unique =
-			KeysText.iter().cloned().collect::<std::collections::BTreeSet<_>>();
+		let Unique = KeysText.iter().cloned().collect::<BBTreeSet<_>>();
 
 		DuplicateKeys += KeysText.len().saturating_sub(Unique.len());
 
@@ -787,6 +785,7 @@ pub fn ParseScriptMessages(Source:&str) -> Result<Option<Vec<String>>, String> {
 			.join("; "));
 	}
 
+	use bbtree::unsync::BBTreeSet;
 	use Syntactic::TypeScript::Oxc::Ast::ast::{
 		ArrayExpressionElement,
 		AssignmentTarget,

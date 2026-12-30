@@ -5,14 +5,26 @@
 //! - `WriteModeRendersTheIndexAndDryRunAndCheckStayReadOnly`: the write run
 //!   (`!DryRun && !Check`) invokes the shared template projection and writes
 //!   the rendered index at `--Out`; a rerun reports it unchanged; `--DryRun`
-//!   and `--Check` report a stale or missing index without writing, proving
-//!   the write path is not guarded by `Check` and verification stays
-//!   read-only.
-//! - `DryRunEvaluatesTheFoldedProjectionsAfterTheIndexChanged`: with a
-//!   missing index and a missing authored profile source, the dry run reaches
+//!   and `--Check` report a stale or missing index without writing, proving the
+//!   write path is not guarded by `Check` and verification stays read-only.
+//! - `DryRunEvaluatesTheFoldedProjectionsAfterTheIndexChanged`: with a missing
+//!   index and a missing authored profile source, the dry run reaches
 //!   `Template::Profiles::Project::Fn` and refuses instead of returning the
 //!   index change early, proving the folded projections are not skipped by a
 //!   short-circuit after the index changed.
+//! - `IndexCacheSkipsWarmRunAndRepairsDeletedOrChangedOutput`: the write run
+//!   caches the index by its semantic template digest; a warm run leaves the
+//!   bytes and mtime unchanged; a deleted output is restored; a tampered output
+//!   is reported by `--DryRun`/`--Check` without writing and repaired by the
+//!   next write run.
+//! - `CardCacheSkipsUnchangedIndexSectionsAndRepairsCardObject`: the write run
+//!   records one `maintain-template`/`card/<Name>` content-addressed object per
+//!   rendered Element card; deleting one card object and tampering the index
+//!   repairs both while preserving the exact index bytes.
+//! - `MetadataChangeInvalidatesTemplateIndexCacheAndLinksStayCurrent`: editing
+//!   the Registry metadata source changes the semantic index input digest and
+//!   invalidates the cache while the rendered bytes and reference links stay
+//!   current.
 //! - `MUST` use temporary directories only; no test writes the repository
 //!   index, the folded projections or runs a build.
 //!
@@ -23,7 +35,7 @@
 
 #[test]
 fn WriteModeRendersTheIndexAndDryRunAndCheckStayReadOnly() {
-	let Scratch = Scratch::Create("template-cli");
+	let Scratch = Scratch("template-cli");
 
 	let Target = Scratch.Root.join("index.md");
 
@@ -33,8 +45,7 @@ fn WriteModeRendersTheIndexAndDryRunAndCheckStayReadOnly() {
 
 	assert!(Changed, "a fresh target is reported changed");
 
-	let Rendered =
-		std::fs::read_to_string(&Target).expect("rendered index");
+	let Rendered = std::fs::read_to_string(&Target).expect("rendered index");
 
 	assert!(
 		Rendered
@@ -64,14 +75,12 @@ fn WriteModeRendersTheIndexAndDryRunAndCheckStayReadOnly() {
 	std::fs::write(&Target, "stale\n").expect("stale index");
 
 	assert!(
-		super::Run(&Scratch.Root, true, false, Some(&Target))
-			.expect("dry run"),
+		super::Run(&Scratch.Root, true, false, Some(&Target)).expect("dry run"),
 		"a dry run reports the difference"
 	);
 
 	assert!(
-		super::Run(&Scratch.Root, false, true, Some(&Target))
-			.expect("check"),
+		super::Run(&Scratch.Root, false, true, Some(&Target)).expect("check"),
 		"a check reports the difference"
 	);
 
@@ -98,7 +107,7 @@ fn WriteModeRendersTheIndexAndDryRunAndCheckStayReadOnly() {
 
 #[test]
 fn DryRunEvaluatesTheFoldedProjectionsAfterTheIndexChanged() {
-	let Scratch = Scratch::Create("template-folded");
+	let Scratch = Scratch("template-folded");
 
 	// The missing index alone already reports changed. A short-circuit in
 	// `Template::Run::Fn` would return that change before the folded
@@ -112,30 +121,211 @@ fn DryRunEvaluatesTheFoldedProjectionsAfterTheIndexChanged() {
 	);
 }
 
-struct Scratch {
-	Root:PathBuf,
+#[test]
+fn IndexCacheSkipsWarmRunAndRepairsDeletedOrChangedOutput() {
+	let Scratch = Scratch("template-cache");
+
+	let Target = Scratch.Root.join("index.md");
+
+	assert!(
+		super::Run(&Scratch.Root, false, false, Some(&Target))
+			.expect("cold index"),
+		"a fresh target is written"
+	);
+
+	let Bytes = std::fs::read(&Target).expect("cold index bytes");
+
+	let Modified_At = std::fs::metadata(&Target)
+		.and_then(|Each| Each.modified())
+		.expect("index metadata");
+
+	assert!(
+		!super::Run(&Scratch.Root, false, false, Some(&Target))
+			.expect("warm index"),
+		"a warm run is unchanged"
+	);
+
+	assert_eq!(
+		std::fs::metadata(&Target)
+			.and_then(|Each| Each.modified())
+			.expect("warm index metadata"),
+		Modified_At,
+		"a warm run does not rewrite the index"
+	);
+
+	std::fs::remove_file(&Target).expect("remove index");
+
+	assert!(
+		super::Run(&Scratch.Root, false, false, Some(&Target))
+			.expect("restore index"),
+		"a deleted output is restored"
+	);
+
+	assert_eq!(std::fs::read(&Target).expect("restored index"), Bytes);
+
+	std::fs::write(&Target, "stale\n").expect("stale index");
+
+	assert!(
+		super::Run(&Scratch.Root, true, false, Some(&Target))
+			.expect("dry stale index"),
+		"a dry run reports a changed output"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(&Target).expect("dry stale index kept"),
+		"stale\n"
+	);
+
+	assert!(
+		super::Run(&Scratch.Root, false, true, Some(&Target))
+			.expect("check stale index"),
+		"a check reports a changed output"
+	);
+
+	assert_eq!(
+		std::fs::read_to_string(&Target).expect("check stale index kept"),
+		"stale\n"
+	);
+
+	assert!(
+		super::Run(&Scratch.Root, false, false, Some(&Target))
+			.expect("repair index"),
+		"a changed output is repaired"
+	);
+
+	assert_eq!(std::fs::read(&Target).expect("repaired index"), Bytes);
 }
 
-impl Scratch {
-	fn Create(Label:&str) -> Self {
-		static NEXT:AtomicUsize = AtomicUsize::new(0);
+#[test]
+fn CardCacheSkipsUnchangedIndexSectionsAndRepairsCardObject() {
+	let Scratch = Scratch("template-cards");
 
-		let Root = std::env::temp_dir().join(format!(
-			"land-template-cli-{Label}-{}-{}",
-			std::process::id(),
-			NEXT.fetch_add(1, Ordering::Relaxed)
-		));
+	let Target = Scratch.Root.join("index.md");
 
-		let _ = std::fs::remove_dir_all(&Root);
+	assert!(
+		super::Run(&Scratch.Root, false, false, Some(&Target))
+			.expect("cold index"),
+		"a fresh target is written"
+	);
 
-		std::fs::create_dir_all(&Root).expect("scratch root");
+	let Bytes = std::fs::read(&Target).expect("cold index bytes");
 
-		Scratch { Root }
-	}
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Scratch.Root);
+
+	let Card = Manager
+		.Entries()
+		.into_iter()
+		.find(|Each| {
+			Each.Namespace == "maintain-template"
+				&& Each.Name.starts_with("card/")
+		})
+		.expect("a rendered card slot is recorded");
+
+	let Marker:Hosted::Stage::Cache::Marker =
+		serde_json::from_value(Card.Payload).expect("card marker payload");
+
+	assert_eq!(Marker.Stage, "Maintain.Template.Card");
+
+	assert_eq!(Marker.Outputs.len(), 1);
+
+	let Digest = Marker.Outputs[0].Digest.clone();
+
+	let Object = Hosted::Stage::Cache::Object_Path(&Manager, &Digest)
+		.expect("card object path");
+
+	assert!(Object.is_file(), "the card text object is stored");
+
+	std::fs::remove_file(&Object).expect("remove card object");
+
+	std::fs::write(&Target, "stale\n").expect("tamper index");
+
+	assert!(
+		super::Run(&Scratch.Root, false, false, Some(&Target))
+			.expect("repair index"),
+		"the index and missing card object are repaired"
+	);
+
+	assert_eq!(std::fs::read(&Target).expect("repaired index"), Bytes);
+
+	let Rendered = String::from_utf8(Bytes.clone()).expect("utf8 index");
+
+	assert!(Rendered.contains("## Reference Links"));
+
+	assert!(Rendered.contains("[Air]: https://GitHub.Com/CodeEditorLand/Air"));
+
+	assert!(Rendered.contains("https://GitHub.Com/CodeEditorLand/Air"));
+
+	assert!(Object.is_file(), "the missing card object is restored");
 }
 
-impl Drop for Scratch {
-	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+#[test]
+fn MetadataChangeInvalidatesTemplateIndexCacheAndLinksStayCurrent() {
+	let Scratch = Scratch("template-metadata");
+
+	let Target = Scratch.Root.join("index.md");
+
+	assert!(
+		super::Run(&Scratch.Root, false, false, Some(&Target))
+			.expect("cold index"),
+		"a fresh target is written"
+	);
+
+	let Bytes = std::fs::read(&Target).expect("cold index bytes");
+
+	let Manager = Hosted::Stage::Cache::Manager_Of(&Scratch.Root);
+
+	let Input = |Manager:&Hosted::Cache::Manager::Manager| -> String {
+		let Entry = Manager
+			.Entries()
+			.into_iter()
+			.find(|Each| {
+				Each.Namespace == "maintain-template" && Each.Name == "index"
+			})
+			.expect("index marker");
+
+		let Marker:Hosted::Stage::Cache::Marker =
+			serde_json::from_value(Entry.Payload).expect("index marker payload");
+
+		Marker.Input_Digest
+	};
+
+	let Before = Input(&Manager);
+
+	let Metadata = Scratch
+		.Root
+		.join("Element/Maintain/GeneratorRegistry/Source/Library.rs");
+
+	std::fs::create_dir_all(Metadata.parent().expect("metadata parent"))
+		.expect("create metadata directory");
+
+	std::fs::write(&Metadata, "one\n").expect("write metadata");
+
+	assert!(
+		!super::Run(&Scratch.Root, false, false, Some(&Target))
+			.expect("metadata change"),
+		"metadata invalidation keeps the same rendered bytes"
+	);
+
+	assert_eq!(std::fs::read(&Target).expect("unchanged index"), Bytes);
+
+	let After = Input(&Manager);
+
+	assert_ne!(After, Before, "metadata change invalidates the index cache");
+
+	std::fs::write(&Metadata, "two\n").expect("rewrite metadata");
+
+	assert!(!super::Run(&Scratch.Root, false, false, Some(&Target))
+		.expect("second metadata change"));
+
+	assert_ne!(Input(&Manager), After);
+}
+fn Scratch(Label:&str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT:AtomicUsize = AtomicUsize::new(0);
+
+	TestSupport::Scratch::Temp::Fn(
+		"land-template-cli",
+		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
+	)
 }
 
 use std::{

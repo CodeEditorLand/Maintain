@@ -11,7 +11,7 @@ pub fn Fn(
 
 	Row:Option<&crate::Build::Resolution::Route::Table::Route_Row::Struct>,
 
-	Environment:&HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 ) -> Type<Struct> {
 	let Lower = Profile.to_ascii_lowercase();
 
@@ -141,7 +141,7 @@ pub fn Fn(
 			&Digest[..12]
 		),
 
-		Defines:BTreeMap::new(),
+		Defines:BBTreeMap::new(),
 
 		Entry,
 
@@ -165,8 +165,7 @@ pub fn Fn(
 	})
 }
 
-use std::collections::{BTreeMap, HashMap};
-
+use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::Build::Contract::Decision::{

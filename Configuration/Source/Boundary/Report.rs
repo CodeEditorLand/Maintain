@@ -5,11 +5,13 @@
 //! - `Fn(LandRoot) -> Result<Summary::Struct, String>`: scans Maintain's
 //!   `Configuration/Source` (skipping Maintain's own `Boundary` rule files and
 //!   `Boundary.rs`), every Maintain leaf crate's source (`Codegen/Source`,
-//!   `Compile/Source`, `Derive/Source`, `FeatureCore/Source`,
-//!   `Generator/Source`, `Grammar/Source`, `Implementation/Source`,
-//!   `Intake/Configuration/Source`, `Knowledge/Source`, `Runtime/Source`)
-//!   plus `Configuration/Override` and `Configuration/Generated` when present,
-//!   and `Cargo.toml`; checks forbidden references, files, dependencies and
+//!   `Compile/Source`, `Derive/Source`, `FeatureCore/Source`, `Format/Source`,
+//!   `Generator/Source`, `GeneratorRegistry/Source`, `Grammar/Source`, `Icon/Source`,
+//!   `Implementation/Source`, `Intake/Configuration/Source`,
+//!   `Knowledge/Source`, `Oracle/Source`, `Query/Source`, `Release/Source`,
+//!   `Repository/Source`, `Runtime/Source`, `Scenario/Source`) plus
+//!   `Configuration/Override` and `Configuration/Generated` when present, and
+//!   `Cargo.toml`; checks forbidden references, files, dependencies and
 //!   cross-plane `pub use` facades through the shared
 //!   `Common::Boundary::Rule::{FacadeRoot, FacadeAllowed}` rule and exception
 //!   owner; local barrel re-exports are allowed.
@@ -69,12 +71,20 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 		Root.join("Compile/Source"),
 		Root.join("Derive/Source"),
 		Root.join("FeatureCore/Source"),
+		Root.join("Format/Source"),
 		Root.join("Generator/Source"),
+		Root.join("GeneratorRegistry/Source"),
 		Root.join("Grammar/Source"),
+		Root.join("Icon/Source"),
 		Root.join("Implementation/Source"),
 		Root.join("Intake/Configuration/Source"),
 		Root.join("Knowledge/Source"),
+		Root.join("Oracle/Source"),
+		Root.join("Query/Source"),
+		Root.join("Release/Source"),
+		Root.join("Repository/Source"),
 		Root.join("Runtime/Source"),
+		Root.join("Scenario/Source"),
 		Root.join("Configuration/Override"),
 		Root.join("Configuration/Generated"),
 	];

@@ -19,8 +19,7 @@
 //! - Reads only; never mutates the plan or decisions. `Services` is `None` when
 //!   the service graph stage was skipped.
 
-use std::collections::{BTreeMap, BTreeSet};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use ::Generator::KnowledgeDCE::JSON::{
 	Canonical,
@@ -68,7 +67,7 @@ fn Text_Of(Value:Option<&Value>) -> Option<&str> {
 }
 
 /// The string map of a decision's `RouteDispatch`.
-fn Dispatch_Of<'a>(Decision:&'a Decision) -> &'a BTreeMap<String, String> {
+fn Dispatch_Of<'a>(Decision:&'a Decision) -> &'a BBTreeMap<String, String> {
 	&Decision.RouteDispatch
 }
 
@@ -290,7 +289,7 @@ pub fn Fn(
 			}
 		}
 
-		let Filtered:BTreeMap<String, String> = Decision
+		let Filtered:BBTreeMap<String, String> = Decision
 			.Tiers
 			.iter()
 			.filter(|(Capability, Value)| {
@@ -396,24 +395,25 @@ pub fn Fn(
 
 	let mut Bad_Pins:Vec<String> = Vec::new();
 
-	let mut Check_Dispatch = |Name:&str, Dispatch:&BTreeMap<String, String>| {
-		for Prefix in &Required_Dispatch {
-			if !Dispatch.contains_key(Prefix) {
-				Missing_Dispatch.push(format!("{Name}:{Prefix}"));
+	let mut Check_Dispatch =
+		|Name:&str, Dispatch:&BBTreeMap<String, String>| {
+			for Prefix in &Required_Dispatch {
+				if !Dispatch.contains_key(Prefix) {
+					Missing_Dispatch.push(format!("{Name}:{Prefix}"));
+				}
 			}
-		}
 
-		for Prefix in &Values.MountainOwnedRoutes {
-			let Actual = Dispatch.get(Prefix).map(String::as_str);
+			for Prefix in &Values.MountainOwnedRoutes {
+				let Actual = Dispatch.get(Prefix).map(String::as_str);
 
-			if Actual != Some("Mountain") {
-				Bad_Pins.push(format!(
-					"{Name}:{Prefix}={}",
-					Actual.unwrap_or("undefined")
-				));
+				if Actual != Some("Mountain") {
+					Bad_Pins.push(format!(
+						"{Name}:{Prefix}={}",
+						Actual.unwrap_or("undefined")
+					));
+				}
 			}
-		}
-	};
+		};
 
 	for (Name, Decision) in &Decisions.Profiles {
 		Check_Dispatch(Name, Dispatch_Of(Decision));
@@ -537,7 +537,7 @@ pub fn Fn(
 	let mut Embedded_False:usize = 0;
 
 	for (Name, Decision) in &Decisions.Profiles {
-		let Empty:BTreeMap<String, String> = BTreeMap::new();
+		let Empty:BBTreeMap<String, String> = BBTreeMap::new();
 
 		let Env = Values.ProfileEnvs.get(Name).unwrap_or(&Empty);
 
@@ -721,7 +721,7 @@ pub fn Fn(
 	);
 
 	// 15. prune-candidates-are-facts
-	let Fact_IDs:BTreeSet<String> =
+	let Fact_IDs:BBTreeSet<String> =
 		Graph.Facts.ServiceIDs.iter().cloned().collect();
 
 	let mut Bad_Candidates:Vec<String> = Vec::new();
@@ -755,7 +755,7 @@ pub fn Fn(
 			},
 
 			false => {
-				let mut Seen:BTreeSet<String> = BTreeSet::new();
+				let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 				let Unique:Vec<String> = Bad_Candidates
 					.into_iter()

@@ -6,11 +6,11 @@
 //!   values for one `Catalog` row from the existing owner named by its source:
 //!   - `Hosted::Stage` trace JSONL (`Read_Trace`): total stage wall time or
 //!     maximum recorded peak memory;
-//!   - `Test::Scenario::Report` report: durations of steps whose ID equals or
-//!     extends `Prefix` (passing reports only);
-//!   - extension-host log through `Test::Scenario::Log::Segment`: maximum
-//!     activation latency from the host start timestamp, or the maximum latency
-//!     of activations whose activation event equals one named event (the `*`
+//!   - `Scenario::Report` report: durations of steps whose ID equals or extends
+//!     `Prefix` (passing reports only);
+//!   - extension-host log through `Scenario::Log::Segment`: maximum activation
+//!     latency from the host start timestamp, or the maximum latency of
+//!     activations whose activation event equals one named event (the `*`
 //!     startup burst);
 //!   - Mountain development log: `Startup ready in <N>ms` lines;
 //!   - size owner (`crate::Ownership::Size::Collect::Report`): bytes summed
@@ -23,8 +23,8 @@
 //! - `MUST` return `Err` when a source is missing, malformed, has no matching
 //!   records or lacks the requested measurement; never invent a zero sample.
 //! - `MUST` reuse existing parsers: `Hosted::Stage::Read_Trace`,
-//!   `Test::Scenario::Report` serde model and `Test::Scenario::Log::Segment`.
-//!   OTLP payloads are read through `serde_json` only (one or more concatenated
+//!   `Scenario::Report` serde model and `Scenario::Log::Segment`. OTLP payloads
+//!   are read through `serde_json` only (one or more concatenated
 //!   `resourceSpans` documents per file) and the lifecycle phase event name and
 //!   attribute key come from the generated
 //!   `Common::Generated::TelemetrySchema`.
@@ -86,18 +86,12 @@ pub fn Collect(
 
 			let Text = Hosted::File::Read::Fn(At)?;
 
-			let Report:crate::Test::Scenario::Report::Report =
-				serde_json::from_str(&Text).map_err(|Why| {
-					format!(
-						"{}: scenario report {}: {Why}",
-						Row.ID,
-						At.display()
-					)
-				})?;
+			let Report:Scenario::Report::Report = serde_json::from_str(&Text)
+				.map_err(|Why| {
+				format!("{}: scenario report {}: {Why}", Row.ID, At.display())
+			})?;
 
-			if Report.Schema.as_str()
-				!= crate::Test::Scenario::Model::REPORT_SCHEMA
-			{
+			if Report.Schema.as_str() != ::Scenario::Model::REPORT_SCHEMA {
 				return Err(format!(
 					"{}: scenario report {} has schema `{}`",
 					Row.ID,
@@ -106,7 +100,7 @@ pub fn Collect(
 				));
 			}
 
-			if Report.Verdict != crate::Test::Scenario::Report::Verdict::Pass {
+			if Report.Verdict != ::Scenario::Report::Verdict::Pass {
 				return Err(format!(
 					"{}: scenario report {} verdict is not PASS",
 					Row.ID,
@@ -141,8 +135,7 @@ pub fn Collect(
 
 			let Text = Hosted::File::Read::Fn(At)?;
 
-			let Segment =
-				crate::Test::Scenario::Log::Segment::Parse(&Text, 200);
+			let Segment = ::Scenario::Log::Segment::Parse(&Text, 200);
 
 			let Start = Segment.Start.ok_or_else(|| {
 				format!(
@@ -183,8 +176,7 @@ pub fn Collect(
 
 			let Text = Hosted::File::Read::Fn(At)?;
 
-			let Segment =
-				crate::Test::Scenario::Log::Segment::Parse(&Text, 200);
+			let Segment = ::Scenario::Log::Segment::Parse(&Text, 200);
 
 			let Start = Segment.Start.ok_or_else(|| {
 				format!(
@@ -388,7 +380,7 @@ struct OTLP_Span {
 
 	End_Nanos:u64,
 
-	Attributes:std::collections::BTreeMap<String, String>,
+	Attributes:BBTreeMap<String, String>,
 }
 
 impl OTLP_Span {
@@ -462,10 +454,8 @@ fn Parse_OTLP_Spans(At:&std::path::Path) -> Result<Vec<OTLP_Span>, String> {
 								)
 							})?;
 
-					let mut Attributes:std::collections::BTreeMap<
-						String,
-						String,
-					> = std::collections::BTreeMap::new();
+					let mut Attributes:BBTreeMap<String, String> =
+						BBTreeMap::new();
 
 					if let Some(Entries) = Span
 						.get("attributes")
@@ -548,6 +538,7 @@ fn Parse_OTLP_Nanos(Value:Option<&serde_json::Value>) -> Option<u64> {
 /// Sorted start timestamps of every span/event addressed by `Point`.
 fn Select_Starts(
 	Spans:&[OTLP_Span],
+
 	Point:super::Model::OTLP_Point,
 ) -> Vec<u64> {
 	let mut Starts:Vec<u64> = match Point {
@@ -599,3 +590,5 @@ fn Parse_Timestamp_Millis(Text:&str) -> Result<i64, String> {
 
 	Err(format!("unparseable log timestamp `{Trimmed}`"))
 }
+
+use bbtree::unsync::BBTreeMap;

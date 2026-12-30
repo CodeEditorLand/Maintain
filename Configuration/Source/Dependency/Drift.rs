@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root) -> Summary`: validate `Manifest::Static()`, project every
+//! - `Fn(Root) -> Summary`: validate `Manifest::Load(Root)`, project every
 //!   target with `Project::Fn`, and compare both directions:
-//!   - every manifest crate pin must exist in `Cargo.toml` at the same
-//!     version, and every versioned Cargo entry must be in the manifest;
+//!   - the manifest crate pins are projected from `Cargo.toml` by
+//!     `Manifest::Load`, so no parallel crate-pin copy is compared;
 //!   - the `packageManager` pnpm version and integrity, the `@tauri-apps/cli`
 //!     version, `.nvmrc`, and the `Element/Rest/package.json` Node engine must
 //!     agree with the manifest;
@@ -33,7 +33,9 @@
 //!   the projection is an `Error` and the remaining targets are still checked.
 //! - The manifest cannot rewrite the targets; it reports the exact mismatch.
 
-use std::{collections::{BTreeMap, BTreeSet}, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 /// Severity of one drift finding.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -89,7 +91,17 @@ fn Push(Findings:&mut Vec<Finding>, Severity:Severity, Check:&str, Detail:String
 
 /// Compare the manifest with the projection under `Root`.
 pub fn Fn(Root:&Path) -> Summary {
-	let Manifest = Manifest::Static();
+	let Manifest = match Manifest::Load(Root) {
+		Ok(Manifest) => Manifest,
+
+		Err(Error) => {
+			let mut Summary = Summary::default();
+
+			Push(&mut Summary.Findings, Severity::Error, "manifest", Error);
+
+			return Summary;
+		},
+	};
 
 	let mut Summary = Summary {
 		Crate_Pins:Manifest.Crates.len(),
@@ -109,8 +121,6 @@ pub fn Fn(Root:&Path) -> Summary {
 
 	let Projection = Project::Fn(Root);
 
-	Compare_Cargo(&Manifest, &Projection, &mut Summary.Findings);
-
 	Compare_Package(&Manifest, &Projection, &mut Summary.Findings);
 
 	Compare_Pnpm(&Manifest, &Projection, &mut Summary.Findings);
@@ -122,76 +132,6 @@ pub fn Fn(Root:&Path) -> Summary {
 	Compare_Gitlinks(&Manifest, &Projection, &mut Summary.Findings);
 
 	Summary
-}
-
-fn Compare_Cargo(
-	Manifest:&Manifest::Struct,
-	Projection:&Project::Struct,
-	Findings:&mut Vec<Finding>,
-) {
-	let Cargo = match &Projection.Cargo {
-		Err(Error) => {
-			Push(Findings, Severity::Error, "Cargo projection", Error.clone());
-
-			return;
-		},
-
-		Ok(Cargo) => Cargo,
-	};
-
-	let mut Seen:BTreeSet<(String, String)> = BTreeSet::new();
-
-	for Pin in Manifest.Crates {
-		let Key = (Pin.Name.to_string(), Pin.Section.As_Str().to_string());
-
-		Seen.insert(Key);
-
-		let Found = Cargo.Entries.iter().find(|Each| {
-			Each.Name == Pin.Name && Each.Section == Pin.Section.As_Str()
-		});
-
-		match Found {
-			None => Push(
-				Findings,
-				Severity::Error,
-				"crate pin",
-				format!(
-					"{} `{}` is missing from Cargo.toml",
-					Pin.Section.As_Str(),
-					Pin.Name
-				),
-			),
-
-			Some(Entry) if Entry.Version != Pin.Version => Push(
-				Findings,
-				Severity::Error,
-				"crate pin",
-				format!(
-					"{} `{}` is {} in Cargo.toml but {} in the manifest",
-					Pin.Section.As_Str(),
-					Pin.Name,
-					Entry.Version,
-					Pin.Version
-				),
-			),
-
-			Some(_) => {},
-		}
-	}
-
-	for Entry in &Cargo.Entries {
-		if !Seen.contains(&(Entry.Name.clone(), Entry.Section.clone())) {
-			Push(
-				Findings,
-				Severity::Error,
-				"unregistered Cargo pin",
-				format!(
-					"{} `{}` = {} is not in the manifest",
-					Entry.Section, Entry.Name, Entry.Version
-				),
-			);
-		}
-	}
 }
 
 fn Compare_Package(
@@ -332,13 +272,13 @@ fn Compare_Pnpm(
 		Ok(Pnpm) => Pnpm,
 	};
 
-	let mut Overrides:BTreeMap<String, String> = BTreeMap::new();
+	let Overrides:BBTreeMap<String, String> = Pnpm
+		.Overrides
+		.iter()
+		.map(|Entry| (Entry.Name.clone(), Entry.Version.clone()))
+		.collect();
 
-	for Entry in &Pnpm.Overrides {
-		Overrides.insert(Entry.Name.clone(), Entry.Version.clone());
-	}
-
-	let mut Expected_Overrides:BTreeSet<String> = BTreeSet::new();
+	let mut Expected_Overrides:BBTreeSet<String> = BBTreeSet::new();
 
 	for Pin in Manifest.Package_Manager.Overrides {
 		Expected_Overrides.insert(Pin.Name.to_string());
@@ -382,7 +322,7 @@ fn Compare_Pnpm(
 		}
 	}
 
-	let mut Extensions:BTreeMap<(String, String), String> = BTreeMap::new();
+	let mut Extensions:BBTreeMap<(String, String), String> = BBTreeMap::new();
 
 	for Entry in &Pnpm.Package_Extensions {
 		Extensions.insert(
@@ -391,7 +331,7 @@ fn Compare_Pnpm(
 		);
 	}
 
-	let mut Expected_Extensions:BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Expected_Extensions:BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	for Pin in Manifest.Package_Manager.Package_Extensions {
 		let Key = (Pin.Name.to_string(), Pin.Dependency.to_string());
@@ -478,7 +418,7 @@ fn Compare_Product(
 		Ok(Product) => Product,
 	};
 
-	let mut Actual:BTreeMap<String, (String, String)> = BTreeMap::new();
+	let mut Actual:BBTreeMap<String, (String, String)> = BBTreeMap::new();
 
 	for Entry in &Product.Extensions {
 		Actual.insert(
@@ -487,7 +427,7 @@ fn Compare_Product(
 		);
 	}
 
-	let mut Expected:BTreeSet<String> = BTreeSet::new();
+	let mut Expected:BBTreeSet<String> = BBTreeSet::new();
 
 	for Pin in Manifest.Extensions {
 		Expected.insert(Pin.Name.to_string());
@@ -796,62 +736,6 @@ fn Compare_Gitlinks(
 		),
 
 		Some(_) => {},
-	}
-}
-
-#[cfg(test)]
-mod Tests {
-	use super::*;
-
-	use crate::Dependency::Project;
-
-	#[test]
-	fn a_cargo_version_mismatch_and_an_extra_pin_are_reported() {
-		let Manifest = Manifest::Static();
-
-		let Mutated = Project::Struct {
-			Cargo:Ok(Project::Cargo {
-				Entries:vec![
-					Project::Cargo_Entry {
-						Name:String::from("tauri"),
-
-						Section:String::from("workspace.dependencies"),
-
-						Version:String::from("9.9.9"),
-					},
-
-					Project::Cargo_Entry {
-						Name:String::from("extra-crate"),
-
-						Section:String::from("workspace.dependencies"),
-
-						Version:String::from("1.0.0"),
-					},
-				],
-			}),
-
-			Package:Err(String::from("unused")),
-
-			Pnpm:Err(String::from("unused")),
-
-			Product:Err(String::from("unused")),
-
-			Gitlinks:Err(String::from("unused")),
-
-			Upstream:Err(String::from("unused")),
-		};
-
-		let mut Findings:Vec<Finding> = Vec::new();
-
-		Compare_Cargo(&Manifest, &Mutated, &mut Findings);
-
-		assert!(Findings.iter().any(|Each| {
-			Each.Detail.contains("is 9.9.9 in Cargo.toml")
-		}));
-
-		assert!(Findings.iter().any(|Each| {
-			Each.Detail.contains("extra-crate")
-		}));
 	}
 }
 

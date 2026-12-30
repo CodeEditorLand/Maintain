@@ -1,0 +1,34 @@
+# Icon - The SVG icon and workbench logo leaf crate: variants, SVG roles, rasterization and deterministic publication.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Icon - The SVG icon and workbench logo leaf crate: variants, SVG roles, rasterization and deterministic publication."
+edition.workspace = true
+license.workspace = true
+name = "Icon"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Icon"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+
+# --- External crates ---
+icns = { workspace = true }
+image = { workspace = true }
+resvg = { workspace = true }
+roxmltree = { workspace = true }

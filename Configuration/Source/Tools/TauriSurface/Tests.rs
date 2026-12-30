@@ -1,10 +1,9 @@
 //! Unit tests for `Tools::TauriSurface`, replacing
 //! `Script/Test/test/tauri-surface.test.mjs`.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{
 	BuildCapability,
@@ -236,7 +235,7 @@ fn CapabilityPermissionsRejectUnknownAndRedundantGrants() {
 
 #[test]
 fn ScanWebviewSourceDerivesEventLiteralPluginAndDragPermissions() {
-	let mut Permissions = BTreeSet::new();
+	let mut Permissions = BBTreeSet::new();
 
 	let mut Add = |Permission:String, _Reason:String| {
 		Permissions.insert(Permission);
@@ -297,7 +296,7 @@ fn BuildCapabilityMergesRequiredAndAppPermissionsInSortedOrder() {
 		["core:window:allow-start-dragging", "core:event:allow-listen"]
 			.into_iter()
 			.map(String::from)
-			.collect::<BTreeSet<_>>();
+			.collect::<BBTreeSet<_>>();
 
 	let Capability = BuildCapability("default", &Policy, &Required);
 
@@ -473,7 +472,7 @@ fn TheRepositoryTauriSecuritySurfaceIsFreshAndValid() {
 
 	assert!(!LoadPermissionCatalog(&Root).Namespaces.is_empty());
 
-	let _:BTreeMap<String, Vec<super::CommandDefinition>> = BTreeMap::new();
+	let _:BBTreeMap<String, Vec<super::CommandDefinition>> = BBTreeMap::new();
 }
 
 #[test]
@@ -496,12 +495,12 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 		Mut("Multi", vec!["A", "B"]),
 	];
 
-	let Empty:BTreeSet<String> = BTreeSet::new();
+	let Empty:BBTreeSet<String> = BBTreeSet::new();
 
 	assert_eq!(super::CommandsForFeatures(&Commands, &Empty), vec!["Always"]);
 
 	let Debug =
-		["DebugREPL"].into_iter().map(String::from).collect::<BTreeSet<_>>();
+		["DebugREPL"].into_iter().map(String::from).collect::<BBTreeSet<_>>();
 
 	assert_eq!(
 		super::CommandsForFeatures(&Commands, &Debug),
@@ -509,7 +508,7 @@ fn CommandsForFeaturesProjectsGatedHandlersByFeature() {
 	);
 
 	let Both =
-		["A", "B"].into_iter().map(String::from).collect::<BTreeSet<_>>();
+		["A", "B"].into_iter().map(String::from).collect::<BBTreeSet<_>>();
 
 	assert_eq!(
 		super::CommandsForFeatures(&Commands, &Both),
@@ -661,15 +660,15 @@ fn ProfileFixturePolicy() -> CapabilityPolicy {
 	}
 }
 
-fn ProfileFixtureRequired() -> BTreeMap<String, BTreeSet<String>> {
-	let mut Required = BTreeMap::new();
+fn ProfileFixtureRequired() -> BBTreeMap<String, BBTreeSet<String>> {
+	let mut Required = BBTreeMap::new();
 
 	Required.insert(
 		"core:event:allow-listen".to_string(),
 		["Fixture.ts: @tauri-apps/api/event"]
 			.into_iter()
 			.map(String::from)
-			.collect::<BTreeSet<_>>(),
+			.collect::<BBTreeSet<_>>(),
 	);
 
 	Required
@@ -777,7 +776,7 @@ fn ProfileProjectionMapsFeaturesToExactCommandsAndCsp() {
 	let Registered = ProfileFixtureCommands()
 		.into_iter()
 		.map(|Each| Each.Wire)
-		.collect::<BTreeSet<_>>();
+		.collect::<BBTreeSet<_>>();
 
 	for Projection in &Projections {
 		assert!(
@@ -966,7 +965,7 @@ fn AggregateDefaultArtifactsStillListEveryRegisteredCommand() {
 	// The aggregate is intentionally feature-agnostic; the profile projection
 	// is the least-privilege view.
 	assert!(
-		super::CommandsForFeatures(&Commands, &BTreeSet::new())
+		super::CommandsForFeatures(&Commands, &BBTreeSet::new())
 			== vec!["Always"]
 	);
 }
@@ -1035,7 +1034,7 @@ fn ProfileProjectionCoversResolvedProfilesAndIsSubsetOfAggregate() {
 		.Commands
 		.iter()
 		.map(|Each| Each.Wire.clone())
-		.collect::<BTreeSet<_>>();
+		.collect::<BBTreeSet<_>>();
 
 	for Projection in &Rendered.Profiles {
 		assert!(

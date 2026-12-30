@@ -1,0 +1,41 @@
+# CodegenSync - the IPC registry mirror generator cluster
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "CodegenSync - the IPC registry mirror generator cluster"
+edition.workspace = true
+license.workspace = true
+name = "CodegenSync"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "CodegenSync"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Compile = { workspace = true }
+Derive = { workspace = true }
+DeriveChannel = { workspace = true }
+DeriveDiscard = { workspace = true }
+DeriveImplementation = { workspace = true }
+Eliminate = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Runtime = { workspace = true }
+Spatial = { workspace = true }
+Syntactic = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde_json = { workspace = true }

@@ -32,7 +32,7 @@ pub(crate) fn Fn(Path:&std::path::Path, Extensions:&[&str]) -> Vec<PathBuf> {
 	Files
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Build::Driver::{
 	Export::{

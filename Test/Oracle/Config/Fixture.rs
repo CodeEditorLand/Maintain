@@ -56,4 +56,4 @@ export default Client;
 
 use std::path::Path;
 
-use LibraryMaintain::Oracle;
+use Oracle;

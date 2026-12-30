@@ -5,8 +5,6 @@
 fn Fn() {
 	let Each = crate::Support::Root::Fn("drifted");
 
-	let _ = std::fs::remove_dir_all(&Each);
-
 	crate::Support::Plan::Fn(&Each, &["A"]);
 
 	crate::Support::Receipt::Fn(&Each, &["A"]);
@@ -27,12 +25,12 @@ fn Fn() {
 		"a drifted artifact leaves the operation unsatisfied"
 	);
 
-	let _ = std::fs::remove_dir_all(&Each);
+	TestSupport::Scratch::Clean::Fn(&Each);
 }
 
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Reader, Reconcile};
-use ::Knowledge::{Database, Export, Record, Scope};
+use ::Knowledge::{Database, Export, Reader, Record, Scope};
+use LibraryMaintain::Knowledge::Reconcile;
 use Tabular::Storage::Table;

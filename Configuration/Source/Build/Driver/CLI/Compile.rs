@@ -1,5 +1,7 @@
 //! # Build.Driver.CLI.Compile: the Cocoon, Wind and digest compilers
 
+pub mod Cargo;
+
 pub mod Compile_Cocoon;
 
 pub mod Compile_Wind;

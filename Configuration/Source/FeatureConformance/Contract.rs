@@ -72,12 +72,20 @@ pub const Non_Product_Cargo_Features:&[(&str, &str)] = &[
 /// First-party source roots scanned for forked feature registries.
 pub const Fork_Scan_Roots:&[&str] = &[
 	"Element/Maintain/Configuration/Source",
-	"Element/Maintain/Implementation/Source",
-	"Element/Maintain/Generator/Source",
-	"Element/Maintain/Runtime/Source",
 	"Element/Maintain/Codegen/Source",
-	"Element/Maintain/FeatureCore/Source",
+	"Element/Maintain/Format/Source",
+	"Element/Maintain/Generator/Source",
+	"Element/Maintain/GeneratorRegistry/Source",
+	"Element/Maintain/Icon/Source",
+	"Element/Maintain/Implementation/Source",
 	"Element/Maintain/Knowledge/Source",
+	"Element/Maintain/Oracle/Source",
+	"Element/Maintain/Query/Source",
+	"Element/Maintain/Release/Source",
+	"Element/Maintain/Repository/Source",
+	"Element/Maintain/Runtime/Source",
+	"Element/Maintain/Scenario/Source",
+	"Element/Maintain/FeatureCore/Source",
 	"Element/Mountain/Configuration/Source",
 ];
 

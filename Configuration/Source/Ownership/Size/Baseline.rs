@@ -160,7 +160,7 @@ pub fn From_Rows(
 		});
 	}
 
-	let mut Seen:BTreeSet<(super::Model::Category, &str)> = BTreeSet::new();
+	let mut Seen:BBTreeSet<(super::Model::Category, &str)> = BBTreeSet::new();
 
 	for Each in &Entries {
 		if !Seen.insert((Each.Category, Each.ID.as_str())) {
@@ -244,4 +244,6 @@ pub fn Write(
 	Ok(Baseline)
 }
 
-use std::{collections::BTreeSet, fmt::Write as _, path::Path};
+use std::{fmt::Write as _, path::Path};
+
+use bbtree::unsync::BBTreeSet;

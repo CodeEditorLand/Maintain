@@ -50,7 +50,7 @@ pub fn Fn(
 
 	Row:&Route_Row,
 
-	Environment:&HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 ) -> Type<()> {
 	let Preset = Row.Preset.as_str();
 
@@ -161,8 +161,9 @@ pub mod Manifest;
 
 pub mod Allow_Noop;
 
-use std::{collections::HashMap, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
 use serde::Serialize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 

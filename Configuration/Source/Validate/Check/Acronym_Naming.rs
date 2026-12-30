@@ -55,8 +55,8 @@
 //!   (`Target`, `dist`, `node_modules`), vendored code (`TestHarness`,
 //!   `vendor`, `Dependency`) and fixtures are not scanned.
 //! - First-party Rust source MUST NOT contain a `:::` token outside comments,
-//!   string, char and raw-string literals: `rustfmt.toml`'s
-//!   `space_after_colon = false` collapses `Field: ::Crate::Path` into invalid
+//!   string, char and raw-string literals: `rustfmt.toml`'s `space_after_colon
+//!   = false` collapses `Field: ::Crate::Path` into invalid
 //!   `Field:::Crate::Path`. Every hit is an `Error` naming its `file:line`; it
 //!   is never ratcheted.
 //! - The baseline is an explicit **removal-only** vocabulary (Schema 2):
@@ -73,7 +73,7 @@
 //!   --UpdateBaseline` writes `Element/Maintain/Configuration/Validate/
 //!   Baseline/acronym-naming.json`. The validator is read-only otherwise.
 //! - `MUST` report every new finding, not stop at the first (mechanism: one
-//!   `BTreeMap` per family, then one report row per new word in sorted order).
+//!   `BBTreeMap` per family, then one report row per new word in sorted order).
 //!
 //! ## Limits
 //!
@@ -101,10 +101,7 @@
 //!   before is reported once as a warning; review its provenance and either
 //!   rename the wrapper or document it explicitly.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
 use crate::Validate::{
 	Options,
@@ -188,17 +185,13 @@ const Max_Bytes:u64 = 4 * 1024 * 1024;
 /// Acronym mappings and the boundary rule are owned by the canonical
 /// `Store::Build::Emit::Command_Registry::Acronym` module; the validator
 /// only scans identifiers and never keeps a second copy of the table.
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 pub use Store::Build::Emit::Command_Registry::Acronym::{
 	All_Caps_Improper,
-
 	Find_Improper,
-
 	Internal_Mappings,
-
 	Normalize,
-
 	Registry_Mappings,
-
 	Valid,
 };
 
@@ -284,45 +277,45 @@ pub struct Counts {
 	pub Generated_Files_Scanned:usize,
 
 	/// Candidate acronym word to up to eight `file:line` samples.
-	pub Words:BTreeMap<String, Vec<String>>,
+	pub Words:BBTreeMap<String, Vec<String>>,
 
 	/// Candidate abbreviated identifier to up to eight samples.
-	pub Abbreviations:BTreeMap<String, Vec<String>>,
+	pub Abbreviations:BBTreeMap<String, Vec<String>>,
 
 	/// Candidate action-noun/gerund/past-participle identifier to samples.
-	pub Action_Names:BTreeMap<String, Vec<String>>,
+	pub Action_Names:BBTreeMap<String, Vec<String>>,
 
 	/// Generated-output acronym candidates.
-	pub Generated_Words:BTreeMap<String, Vec<String>>,
+	pub Generated_Words:BBTreeMap<String, Vec<String>>,
 
 	/// Generated-output abbreviation candidates.
-	pub Generated_Abbreviations:BTreeMap<String, Vec<String>>,
+	pub Generated_Abbreviations:BBTreeMap<String, Vec<String>>,
 
 	/// Generated-output action-name candidates.
-	pub Generated_Action_Names:BTreeMap<String, Vec<String>>,
+	pub Generated_Action_Names:BBTreeMap<String, Vec<String>>,
 
 	/// Total acronym candidate occurrences (words may repeat).
 	pub Occurrences:usize,
 
 	/// Rust source sites carrying a `:::` token outside comments and literals,
 	/// keyed by repository-relative path with `file:line` samples.
-	pub Corrupted_Paths:BTreeMap<String, Vec<String>>,
+	pub Corrupted_Paths:BBTreeMap<String, Vec<String>>,
 }
 
 /// One baseline vocabulary, read from the Schema 2 baseline document.
 #[derive(Debug, Clone, Default)]
 struct Baseline_Sets {
-	Words:BTreeSet<String>,
+	Words:BBTreeSet<String>,
 
-	Abbreviations:BTreeSet<String>,
+	Abbreviations:BBTreeSet<String>,
 
-	Action_Names:BTreeSet<String>,
+	Action_Names:BBTreeSet<String>,
 
-	Generated_Words:BTreeSet<String>,
+	Generated_Words:BBTreeSet<String>,
 
-	Generated_Abbreviations:BTreeSet<String>,
+	Generated_Abbreviations:BBTreeSet<String>,
 
-	Generated_Action_Names:BTreeSet<String>,
+	Generated_Action_Names:BBTreeSet<String>,
 }
 
 /// SCREAMING_SNAKE_CASE environment-variable style names are preserved.
@@ -499,7 +492,7 @@ pub fn Normalize_Action(Identifier:&str) -> String {
 	Current
 }
 
-fn Record(Map:&mut BTreeMap<String, Vec<String>>, Word:&str, Location:&str) {
+fn Record(Map:&mut BBTreeMap<String, Vec<String>>, Word:&str, Location:&str) {
 	let Samples = Map.entry(Word.to_string()).or_default();
 
 	if Samples.len() < 8 {
@@ -780,8 +773,11 @@ fn Walk_Source(
 /// candidate families.
 fn Scan_Text_With(
 	Relative:&str,
+
 	Text:&str,
+
 	Generated:bool,
+
 	Counts:&mut Counts,
 ) {
 	let Rust = Relative.ends_with(".rs");
@@ -917,6 +913,8 @@ pub fn Scan(Root:&Path) -> Counts {
 		Max_Bytes:Some(Max_Bytes),
 	};
 
+	let mut Source_Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Directory in Roots {
 		let Start = Root.join(Directory);
 
@@ -934,14 +932,30 @@ pub fn Scan(Root:&Path) -> Counts {
 				continue;
 			}
 
-			Counts.Files_Scanned += 1;
-
-			Scan_Path(&Relative, false, &mut Counts);
-
-			if let Ok(Text) = Read_Text(&File) {
-				Scan_Text_With(&Relative, &Text, false, &mut Counts);
-			}
+			Source_Candidates.push((Relative, File));
 		}
+	}
+
+	// Each file's path and text scan is independent; scan concurrently on the
+	// shared Maintain pool and merge the per-file counts in walk order below so
+	// the bounded samples and occurrence totals match a sequential pass.
+	let Source_Outcomes:Vec<Counts> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Source_Candidates, |(Relative, File)| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Source_File(
+				Relative, File,
+			))
+		})
+		.unwrap_or_else(|_| {
+			Source_Candidates
+				.iter()
+				.map(|(Relative, File)| Scan_Source_File(Relative, File))
+				.collect()
+		});
+
+	for Local in Source_Outcomes {
+		Counts.Files_Scanned += 1;
+
+		Merge_Counts(&mut Counts, Local);
 	}
 
 	let Generated_Options = Walk_Options {
@@ -953,6 +967,9 @@ pub fn Scan(Root:&Path) -> Counts {
 
 		Max_Bytes:Some(Max_Bytes),
 	};
+
+	let mut Generated_Candidates:Vec<(String, std::path::PathBuf)> =
+		Vec::new();
 
 	for Directory in Roots {
 		let Start = Root.join(Directory);
@@ -978,17 +995,102 @@ pub fn Scan(Root:&Path) -> Counts {
 				continue;
 			}
 
-			Counts.Generated_Files_Scanned += 1;
-
-			Scan_Path(&Relative, true, &mut Counts);
-
-			if let Ok(Text) = Read_Text(&File) {
-				Scan_Text_With(&Relative, &Text, true, &mut Counts);
-			}
+			Generated_Candidates.push((Relative, File));
 		}
 	}
 
+	let Generated_Outcomes:Vec<Counts> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Generated_Candidates, |(Relative, File)| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan_Generated_File(
+				Relative, File,
+			))
+		})
+		.unwrap_or_else(|_| {
+			Generated_Candidates
+				.iter()
+				.map(|(Relative, File)| Scan_Generated_File(Relative, File))
+				.collect()
+		});
+
+	for Local in Generated_Outcomes {
+		Counts.Generated_Files_Scanned += 1;
+
+		Merge_Counts(&mut Counts, Local);
+	}
+
 	Counts
+}
+
+/// Scan one source file's path and text into its own counts.
+fn Scan_Source_File(Relative:&str, File:&Path) -> Counts {
+	let mut Local = Counts::default();
+
+	Scan_Path(Relative, false, &mut Local);
+
+	if let Ok(Text) = Read_Text(File) {
+		Scan_Text_With(Relative, &Text, false, &mut Local);
+	}
+
+	Local
+}
+
+/// Scan one generated file's path and text into its own counts.
+fn Scan_Generated_File(Relative:&str, File:&Path) -> Counts {
+	let mut Local = Counts::default();
+
+	Scan_Path(Relative, true, &mut Local);
+
+	if let Ok(Text) = Read_Text(File) {
+		Scan_Text_With(Relative, &Text, true, &mut Local);
+	}
+
+	Local
+}
+
+/// Merge one file's counts into the aggregate in walk order, preserving the
+/// eight-sample caps and corrupted-path rows.
+fn Merge_Counts(Target:&mut Counts, Local:Counts) {
+	Target.Occurrences += Local.Occurrences;
+
+	for (Word, Samples) in Local.Words {
+		for Sample in Samples {
+			Record(&mut Target.Words, &Word, &Sample);
+		}
+	}
+
+	for (Word, Samples) in Local.Abbreviations {
+		for Sample in Samples {
+			Record(&mut Target.Abbreviations, &Word, &Sample);
+		}
+	}
+
+	for (Word, Samples) in Local.Action_Names {
+		for Sample in Samples {
+			Record(&mut Target.Action_Names, &Word, &Sample);
+		}
+	}
+
+	for (Word, Samples) in Local.Generated_Words {
+		for Sample in Samples {
+			Record(&mut Target.Generated_Words, &Word, &Sample);
+		}
+	}
+
+	for (Word, Samples) in Local.Generated_Abbreviations {
+		for Sample in Samples {
+			Record(&mut Target.Generated_Abbreviations, &Word, &Sample);
+		}
+	}
+
+	for (Word, Samples) in Local.Generated_Action_Names {
+		for Sample in Samples {
+			Record(&mut Target.Generated_Action_Names, &Word, &Sample);
+		}
+	}
+
+	for (Path, Samples) in Local.Corrupted_Paths {
+		Target.Corrupted_Paths.entry(Path).or_default().extend(Samples);
+	}
 }
 
 /// Read one baseline array; missing optional arrays are empty, and a missing
@@ -1001,7 +1103,7 @@ fn Read_Word_Set(
 	Required:bool,
 
 	Report:&mut Report::Report,
-) -> Option<BTreeSet<String>> {
+) -> Option<BBTreeSet<String>> {
 	match Value.get(Key) {
 		Some(Rows) => {
 			match Rows.as_array() {
@@ -1009,7 +1111,7 @@ fn Read_Word_Set(
 					Some(
 						Rows.iter()
 							.filter_map(|Row| Row.as_str().map(str::to_string))
-							.collect::<BTreeSet<String>>(),
+							.collect::<BBTreeSet<String>>(),
 					)
 				},
 
@@ -1033,7 +1135,7 @@ fn Read_Word_Set(
 			None
 		},
 
-		None => Some(BTreeSet::new()),
+		None => Some(BBTreeSet::new()),
 	}
 }
 
@@ -1086,10 +1188,10 @@ fn Read_Baseline(
 
 /// Removal-only intersection: keep existing allowed entries that still occur.
 fn Intersect(
-	Allowed:&BTreeSet<String>,
+	Allowed:&BBTreeSet<String>,
 
-	Found:&BTreeMap<String, Vec<String>>,
-) -> BTreeSet<String> {
+	Found:&BBTreeMap<String, Vec<String>>,
+) -> BBTreeSet<String> {
 	Allowed
 		.iter()
 		.filter(|Word| Found.contains_key(Word.as_str()))
@@ -1098,17 +1200,17 @@ fn Intersect(
 }
 
 fn Stale_Count(
-	Allowed:&BTreeSet<String>,
+	Allowed:&BBTreeSet<String>,
 
-	Found:&BTreeMap<String, Vec<String>>,
+	Found:&BBTreeMap<String, Vec<String>>,
 ) -> usize {
 	Allowed.iter().filter(|Word| !Found.contains_key(Word.as_str())).count()
 }
 
 fn Legacy_Count(
-	Allowed:&BTreeSet<String>,
+	Allowed:&BBTreeSet<String>,
 
-	Found:&BTreeMap<String, Vec<String>>,
+	Found:&BBTreeMap<String, Vec<String>>,
 ) -> usize {
 	Allowed.iter().filter(|Word| Found.contains_key(Word.as_str())).count()
 }
@@ -1118,9 +1220,9 @@ fn Report_New<F:Fn(&str) -> String>(
 
 	Label:&str,
 
-	Found:&BTreeMap<String, Vec<String>>,
+	Found:&BBTreeMap<String, Vec<String>>,
 
-	Allowed:&BTreeSet<String>,
+	Allowed:&BBTreeSet<String>,
 
 	Suggest:F,
 ) -> usize {

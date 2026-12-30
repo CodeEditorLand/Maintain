@@ -8,7 +8,7 @@ fn Fn() {
 		.expect("Route record parses")
 		.expect("debug-mountain maps to a row");
 
-	let mut Environment:HashMap<String, String> = HashMap::new();
+	let mut Environment:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Key, Value) in Environment_Pairs(&Row) {
 		Environment.insert(Key.to_string(), Value);
@@ -71,8 +71,9 @@ fn Fn() {
 	);
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use LibraryMaintain::Build::{
 	Driver::Verify,
 	Resolution::Route::{

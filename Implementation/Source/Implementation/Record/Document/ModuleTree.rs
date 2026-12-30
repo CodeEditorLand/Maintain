@@ -34,4 +34,4 @@ pub struct Struct {
 	pub Note:String,
 }
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;

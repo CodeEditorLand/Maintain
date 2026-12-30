@@ -7,7 +7,7 @@
 //!   SHA-256). Records are stored as `Hosted::Cache::Manager` entries under
 //!   namespace `maintain-bundle`, name and source the input fingerprint and
 //!   producer `FORMAT`; content-addressed output bytes stay in
-//!   `blobs/<sha256>`.
+//!   `objects/<sha256>` through the shared `Hosted::Cache::Object` owner.
 //! - `Read(Dir, Fingerprint) -> Option<Marker>`: `Manager::Read` validates the
 //!   envelope identity and payload type, then the record's fingerprint, digest
 //!   shapes, safe paths, duplicate paths and non-empty file list are checked.
@@ -16,11 +16,12 @@
 //!   replaces the entry, then `Manager::Collect_Keeping` sweeps stale
 //!   `.land-cache-*` temp files in the cache and blob directories while
 //!   protecting the just-written entry. Returns `(recorded, pruned)`.
-//! - `Collect(Dir, Keep, Max_Records, Grace) -> u64`:
-//!   `Manager::Collect_Keeping` evicts the oldest entries beyond `Max_Records`
-//!   while protecting `Keep`, then removes content-addressed blobs no remaining
-//!   valid record references once they are older than `Grace`. Returns record
-//!   and blob files removed.
+//! - `Collect(Dir, Keep, Max_Records, Grace) -> u64`: delegates to the shared
+//!   `Hosted::Cache::Collect::Run` policy with the bundle label, `Keep` and a
+//!   content closure over valid `maintain-bundle` manifest/file digests; the
+//!   manager evicts entries beyond `Max_Records` while protecting `Keep` and
+//!   the object sweep removes unreferenced canonical `objects/` files and stale
+//!   temp files once older than `Grace`; returns `Report.Pruned`.
 //! - `Lease(Dir, Fingerprint, Grace, Max_Records) -> Option<Lease::Guard>`:
 //!   advisory lease on one fingerprint's slot for an in-flight hit, repair or
 //!   capture so a concurrent collection never evicts the entry under it.
@@ -39,7 +40,7 @@ pub(crate) const FORMAT:&str = "land-bundle-cache/2";
 /// Cache namespace in `Hosted::Cache::Manager`.
 const NAMESPACE:&str = "maintain-bundle";
 
-/// Prefix of sibling temp files written by this cache (blobs and outputs); the
+/// Prefix of sibling temp files written by this cache (objects and outputs); the
 /// shared manager sweeps the same prefix below the cache root.
 pub(crate) const TEMP_PREFIX:&str = Hosted::Cache::Manager::Temp_Prefix;
 
@@ -81,8 +82,7 @@ fn Valid(Marker:&Marker, Fingerprint:&str) -> bool {
 		return false;
 	}
 
-	let mut Seen:std::collections::BTreeSet<&str> =
-		std::collections::BTreeSet::new();
+	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in &Marker.Files {
 		if !Valid_Path(&Each.Path)
@@ -164,37 +164,12 @@ pub(crate) fn Write(
 	(
 		Recorded,
 		Manager.Collect_Keeping(&Key).Temps_Removed
-			+ Sweep_Hosted_Temps(Dir, Grace),
+			+ Hosted::Cache::Object::Sweep_Temps(Dir, Grace)
+			+ Hosted::Cache::Object::Sweep_Temps(
+				&Dir.join(Hosted::Cache::Object::Directory),
+				Grace,
+			),
 	)
-}
-
-/// Remove stale sibling temporaries left by
-/// `Hosted::File::WriteAtomicBytes` in `Dir` and `Dir/blobs`.
-fn Sweep_Hosted_Temps(Dir:&std::path::Path, Grace:std::time::Duration) -> u64 {
-	let mut Removed = 0u64;
-
-	for Each in [Dir.to_path_buf(), Dir.join("blobs")] {
-		let Ok(Entries) = std::fs::read_dir(&Each) else {
-			continue;
-		};
-
-		for Entry in Entries.flatten() {
-			let Name = Entry.file_name();
-
-			if !Hosted::File::WriteAtomicBytes::Is_Temp(&Name.to_string_lossy())
-			{
-				continue;
-			}
-
-			if Older_Than(&Entry.path(), Grace)
-				&& std::fs::remove_file(Entry.path()).is_ok()
-			{
-				Removed += 1;
-			}
-		}
-	}
-
-	Removed
 }
 
 /// Take an advisory lease on `Fingerprint`'s slot for the duration of one
@@ -213,19 +188,9 @@ pub(crate) fn Lease(
 	Manager_Of(Dir, Grace, Max_Records).Lease(&Key)
 }
 
-/// Whether `At` was modified at least `Grace` ago.
-fn Older_Than(At:&std::path::Path, Grace:std::time::Duration) -> bool {
-	std::fs::metadata(At)
-		.ok()
-		.and_then(|Meta| Meta.modified().ok())
-		.and_then(|Time| Time.elapsed().ok())
-		.map(|Age| Age >= Grace)
-		.unwrap_or(false)
-}
-
 /// Keep the `Keep` entry and at most `Max_Records` newest others, delete
-/// content-addressed blobs no remaining record references once they are older
-/// than `Grace`, and return the number of record and blob files removed.
+/// content-addressed objects no remaining record references once they are older
+/// than `Grace`, and return the number of record, object and temp files removed.
 pub(crate) fn Collect(
 	Dir:&std::path::Path,
 
@@ -237,63 +202,58 @@ pub(crate) fn Collect(
 ) -> u64 {
 	let Manager = Manager_Of(Dir, Grace, Max_Records);
 
-	let Snapshot = match Key_Of(Keep) {
-		Some(Key) => Manager.Collect_Keeping(&Key),
+	let Content = |Entries:&[Hosted::Cache::Entry::Entry]| {
+		let mut Objects = BBTreeSet::new();
 
-		None => Manager.Collect(),
-	};
-
-	let mut Removed = Snapshot
-		.Evicted
-		.saturating_add(Snapshot.Expired)
-		.saturating_add(Snapshot.Corrupt_Removed);
-
-	let mut Referenced:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
-
-	for Entry in Manager.Entries() {
-		if Entry.Namespace != NAMESPACE {
-			continue;
-		}
-
-		let Ok(Parsed) = serde_json::from_value::<Marker>(Entry.Payload) else {
-			continue;
-		};
-
-		if !Valid(&Parsed, &Entry.Name) {
-			continue;
-		}
-
-		Referenced.insert(Parsed.Manifest.clone());
-
-		for File in &Parsed.Files {
-			Referenced.insert(File.Digest.clone());
-		}
-	}
-
-	let Blobs = Dir.join("blobs");
-
-	if let Ok(Entries) = std::fs::read_dir(&Blobs) {
-		for Entry in Entries.flatten() {
-			let Name = Entry.file_name();
-
-			let Name = Name.to_string_lossy();
-
-			if !Hosted::Digest::Is_Canonical::Fn(&Name)
-				|| Referenced.contains(&*Name)
-			{
+		for Entry in Entries {
+			if Entry.Namespace != NAMESPACE {
 				continue;
 			}
 
-			if Older_Than(&Entry.path(), Grace)
-				&& std::fs::remove_file(Entry.path()).is_ok()
-			{
-				Removed += 1;
+			let Ok(Parsed) = serde_json::from_value::<Marker>(Entry.Payload.clone())
+			else {
+				continue;
+			};
+
+			if !Valid(&Parsed, &Entry.Name) {
+				continue;
+			}
+
+			Objects.insert(Parsed.Manifest.clone());
+
+			for File in &Parsed.Files {
+				Objects.insert(File.Digest.clone());
 			}
 		}
-	}
 
-	Removed += Sweep_Hosted_Temps(Dir, Grace);
+		Hosted::Cache::Collect::Content { Objects, ..Default::default() }
+	};
 
-	Removed
+	let Content_Ref:&dyn Fn(
+		&[Hosted::Cache::Entry::Entry],
+	) -> Hosted::Cache::Collect::Content = &Content;
+
+	let Keep_Key = Key_Of(Keep);
+
+	let Report = Hosted::Cache::Collect::Run(
+		&Manager,
+
+		Hosted::Cache::Collect::Options {
+			Label:Hosted::Cache::Layout::Kind::Bundle.Directory(),
+
+			Keep:Keep_Key.as_ref(),
+
+			Dead:None,
+
+			Content:Content_Ref,
+
+			Sweep_Objects:true,
+
+			Sweep_Trees:false,
+		},
+	);
+
+	Report.Pruned
 }
+
+use bbtree::unsync::BBTreeSet;

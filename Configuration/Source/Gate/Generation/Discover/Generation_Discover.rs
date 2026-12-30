@@ -11,7 +11,7 @@
 
 /// Discover every generator the tree declares:
 /// `Codegen::Engine::All::Operations::Const` (each resolved to its concrete
-/// source file under `Codegen/`) and the `Build::Transaction::Mountain`
+/// source file under `Codegen/`) and the `MountainComposition`
 /// pipeline. A pipeline emitter is recognized whether it is called directly or
 /// wrapped inline in a `Timed(..., || ...)` closure; directive-only underscore
 /// emitters are skipped, and an unmapped or repeated emitter is refused. The
@@ -62,7 +62,7 @@ pub fn Fn(
 
 	// Maintain Build/Mountain: the emitter calls in the ordered pipeline.
 	let Pipeline = LandRoot.join(
-		"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Pipeline/Run.rs",
+		"Element/Mountain/Composition/Configuration/Source/Pipeline/Run.rs",
 	);
 
 	let Text = std::fs::read_to_string(&Pipeline).map_err(|Each| {
@@ -86,7 +86,7 @@ pub fn Fn(
 			"PrewarmEnvironment" => {
 				(
 					"Maintain.Build.Mountain.Environment",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Config/Environment.rs",
+					"Element/Mountain/Composition/Configuration/Source/Config/Environment.rs",
 					"Mountain Build",
 				)
 			},
@@ -94,7 +94,7 @@ pub fn Fn(
 			"EmitEditorModel" => {
 				(
 					"Maintain.Build.Mountain.EditorModel",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model.rs",
+					"Element/Mountain/Composition/Configuration/Source/Model.rs",
 					"Mountain Build",
 				)
 			},
@@ -102,7 +102,7 @@ pub fn Fn(
 			"EmitTrackModel" => {
 				(
 					"Maintain.Build.Mountain.TrackModel",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Model.rs",
+					"Element/Mountain/Composition/Configuration/Source/Model.rs",
 					"Mountain Build",
 				)
 			},
@@ -110,7 +110,7 @@ pub fn Fn(
 			"EmitCfgFlags" => {
 				(
 					"Maintain.Build.Mountain.Cfg",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Config/Cfg.rs",
+					"Element/Mountain/Composition/Configuration/Source/Config/Cfg.rs",
 					"Mountain Build",
 				)
 			},
@@ -118,7 +118,7 @@ pub fn Fn(
 			"EmitAgentDirectories" => {
 				(
 					"Maintain.Build.Mountain.Agent",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Agent/Fn.rs",
+					"Element/Mountain/Composition/Configuration/Source/Fact/Agent/Fn.rs",
 					"Mountain Build",
 				)
 			},
@@ -126,7 +126,7 @@ pub fn Fn(
 			"EmitConstants" => {
 				(
 					"Maintain.Build.Mountain.Constants",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Constants/Fn.rs",
+					"Element/Mountain/Composition/Configuration/Source/Fact/Constants/Fn.rs",
 					"Mountain Build",
 				)
 			},
@@ -134,7 +134,7 @@ pub fn Fn(
 			"EmitTauriConfig" => {
 				(
 					"Maintain.Build.Mountain.TauriConfig",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/TauriConfig/Fn.rs",
+					"Element/Mountain/Composition/Configuration/Source/Fact/TauriConfig/Fn.rs",
 					"Mountain Build",
 				)
 			},
@@ -142,7 +142,7 @@ pub fn Fn(
 			"EmitLifecycle" => {
 				(
 					"Maintain.Build.Mountain.Lifecycle",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Lifecycle/Fn.rs",
+					"Element/Mountain/Composition/Configuration/Source/Fact/Lifecycle/Fn.rs",
 					"Mountain Build",
 				)
 			},
@@ -150,21 +150,21 @@ pub fn Fn(
 			"EmitEffectClaims" => {
 				(
 					"Maintain.Build.Mountain.EffectClaims",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/EffectClaims/Fn.rs",
+					"Element/Mountain/Composition/Configuration/Source/Fact/EffectClaims/Fn.rs",
 					"Mountain Build",
 				)
 			},
 
 			"EmitCommands" => (
 				"Maintain.Build.Mountain.Commands",
-				"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/Commands/Fn.rs",
-				crate::Build::Transaction::Mountain::Fact::Commands::Producer,
+				"Element/Mountain/Composition/Configuration/Source/Fact/Commands/Fn.rs",
+				::MountainComposition::Fact::Commands::Producer,
 			),
 
 			"EmitMainThreadOwnership" => {
 				(
 					"Maintain.Build.Mountain.MainThreadOwnership",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Fact/MainThreadOwnership/Fn.rs",
+					"Element/Mountain/Composition/Configuration/Source/Fact/MainThreadOwnership/Fn.rs",
 					"Mountain Build",
 				)
 			},
@@ -172,7 +172,7 @@ pub fn Fn(
 			"SettleExpandedRegistries" => {
 				(
 					"Maintain.Build.Mountain.ExpandedRegistries",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
+					"Element/Mountain/Composition/Configuration/Source/Registry.rs",
 					"Model from Knowledge.redb",
 				)
 			},
@@ -180,7 +180,7 @@ pub fn Fn(
 			"SettleRegistries" => {
 				(
 					"Maintain.Build.Mountain.Registries",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Registry.rs",
+					"Element/Mountain/Composition/Configuration/Source/Registry.rs",
 					"Model from Knowledge.redb",
 				)
 			},
@@ -188,7 +188,7 @@ pub fn Fn(
 			"Configure_Tauri" => {
 				(
 					"Maintain.Build.Mountain.Tauri",
-					"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
+					"Element/Mountain/Composition/Configuration/Source/Tauri/Configure_Tauri.rs",
 					"Mountain Build",
 				)
 			},

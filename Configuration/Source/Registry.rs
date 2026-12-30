@@ -5,24 +5,25 @@
 //! - Holds Maintain's function-pointer registry rows: `Codegen_Verb` and
 //!   `Codegen_Verbs()`, `Gate` and `Derivation_Gates()`, `Validator` and
 //!   `Validators()`, the derived `Codegen_Operations()`/`Find_Codegen()`/
-//!   `Codegen_Help()` consumers, `Ledger_Findings_From`/`Ledger_Findings()`,
-//!   `Validate()` and the machine-readable `JSON()` projection.
+//!   `Codegen_Help()` consumers, `Ledger_Findings_From`/`Ledger_Findings()`
+//!   and `Validate()`.
 //! - The pure generation-registry data tables (`Schema`/`Generation_Schema`,
 //!   `Owner`, `Ledger_Finding`, `Section`, `Ledger_Row`, `Generator`,
 //!   `Derivation`, `Extra_Artifact`, `Input_Kind`/`Input_Declaration` and
 //!   `Declare_*`, `CLI_Kind`/`CLI_Verb`, `Owners()`, `Findings()`,
 //!   `Overlaps()`, `Splice_Allow()`, `Generators()`, `Derivations()`,
-//!   `Other_Artifacts()`, `Find_Derivation()`, `CLI_Verbs()`,
-//!   `Generator_Value()`, `Ledger_Value()`) live in the lower
-//!   `::Generator::Registry` owner so the `Implementation` leaf crate and every
-//!   other lower consumer read them without Maintain.
-//! - `Ledger`: the owned in-memory generation-ledger view built from these
-//!   tables (no JSON round-trip); `Projection` renders the same tables as typed
-//!   `Store::Derived::Kind::GenerationRegistry` rows for cross-Element
-//!   consumers such as Exchange.
+//!   `Other_Artifacts()`, `Find_Derivation()`, `CLI_Verbs()`) live in the
+//!   lower `::GeneratorRegistry` owner so the `Implementation` leaf crate and
+//!   every other lower consumer read them without Maintain.
+//! - `Ledger`: the owned in-memory generation-ledger view derived from the same
+//!   `Projection::Rows()` that renders `Store::Derived::Kind::
+//!   GenerationRegistry` rows for cross-Element consumers such as Exchange (no
+//!   parallel ledger mapping and no JSON round-trip).
 //! - `Codegen_Verbs`: every `Codegen::Engine::Verb::Enum` spelling with its
 //!   clap help description, enum order, build-operation order (or explicit
-//!   non-operation classification), ledger id and dispatch function pointer.
+//!   non-operation classification) and dispatch function pointer. The owned
+//!   generator ledger id is derived from the single `Generators()` `Verb` link
+//!   through `Ledger_ID()`; no verb row authors it twice.
 //! - `Derivation_Gates`: every `Gate::Derivation::Fn` outcome with its runner
 //!   and declared inputs.
 //! - `Validators`: every `Validate::Registry::All` checker with its runner and
@@ -33,10 +34,7 @@
 //! - `Validate()`: structural and cross-table checks (duplicates, empty
 //!   columns, policy vs outputs, certificate in outputs, codegen verb links,
 //!   operation/enum order, gate resolution, behavior domain id/version).
-//! - `JSON()`: machine-readable registry projection (rows, gates and validators
-//!   with their declared inputs, CLI verbs) for consumers that previously kept
-//!   hand lists.
-//!
+
 //! ## Limits
 //!
 //! - Behaviour stays typed in its owner: `Catalog::Behaviors` holds the
@@ -76,15 +74,13 @@ pub struct Codegen_Verb {
 	/// one.
 	pub Non_Operation:&'static str,
 
-	/// `Generators[]` ledger id owned by this verb; empty for a non-generator.
-	pub Ledger_ID:&'static str,
-
 	/// 1-based position in `Codegen::Engine::Verb::Enum` (clap help order).
 	pub Enum_Order:u8,
 
 	/// Dispatch target called by `Codegen::Engine::Run::Fn`.
 	pub Run: fn(
 		&std::path::Path,
+
 		bool,
 	) -> ::Generator::Runtime::Error::Result::Type<bool>,
 }
@@ -135,8 +131,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.Product",
-
 			Enum_Order:1,
 
 			Run:Run_Product,
@@ -151,8 +145,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(2),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.Identity",
 
 			Enum_Order:2,
 
@@ -169,8 +161,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.Endpoint",
-
 			Enum_Order:3,
 
 			Run:Run_Endpoint,
@@ -185,8 +175,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(4),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.Sync",
 
 			Enum_Order:4,
 
@@ -203,8 +191,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.Contract",
-
 			Enum_Order:5,
 
 			Run:Run_Contract,
@@ -219,8 +205,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:None,
 
 			Non_Operation:"compares a Plan with an Export and emits nothing",
-
-			Ledger_ID:"",
 
 			Enum_Order:6,
 
@@ -237,8 +221,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.Tier",
-
 			Enum_Order:7,
 
 			Run:Run_Tier,
@@ -253,8 +235,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(7),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.DirectoryFence",
 
 			Enum_Order:8,
 
@@ -271,8 +251,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.Reverse",
-
 			Enum_Order:9,
 
 			Run:Run_Reverse,
@@ -287,8 +265,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(14),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.Services",
 
 			Enum_Order:10,
 
@@ -305,8 +281,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.Transport",
-
 			Enum_Order:11,
 
 			Run:Run_Transport,
@@ -321,8 +295,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(16),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.DTO",
 
 			Enum_Order:12,
 
@@ -339,8 +311,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"emitted by Template::Profiles::Project and gated by TemplateCheck",
 
-			Ledger_ID:"",
-
 			Enum_Order:13,
 
 			Run:Run_Profiles,
@@ -355,8 +325,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(9),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.MainThreadProtocol",
 
 			Enum_Order:14,
 
@@ -373,8 +341,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.Protocol",
-
 			Enum_Order:15,
 
 			Run:Run_Protocol,
@@ -389,8 +355,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(11),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.Surface",
 
 			Enum_Order:16,
 
@@ -407,8 +371,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.LanguageFeatureSurface",
-
 			Enum_Order:17,
 
 			Run:Run_LanguageFeatureSurface,
@@ -423,8 +385,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(13),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.SkyBridgeAdapters",
 
 			Enum_Order:18,
 
@@ -441,8 +401,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.DiagnosticRegistry",
-
 			Enum_Order:19,
 
 			Run:Run_DiagnosticRegistry,
@@ -457,8 +415,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(18),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.EnvironmentRegistry",
 
 			Enum_Order:20,
 
@@ -475,8 +431,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.URISchemeRegistry",
-
 			Enum_Order:21,
 
 			Run:Run_URISchemeRegistry,
@@ -491,8 +445,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(20),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.TerminalRegistry",
 
 			Enum_Order:22,
 
@@ -509,8 +461,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.ValueConverters",
-
 			Enum_Order:23,
 
 			Run:Run_ValueConverters,
@@ -525,8 +475,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(22),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.ObjectOwnership",
 
 			Enum_Order:24,
 
@@ -543,8 +491,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Non_Operation:"",
 
-			Ledger_ID:"Maintain.Codegen.PathLayout",
-
 			Enum_Order:25,
 
 			Run:Run_PathLayout,
@@ -559,8 +505,6 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 			Operation_Order:Some(24),
 
 			Non_Operation:"",
-
-			Ledger_ID:"Maintain.Codegen.EnvironmentDescriptor",
 
 			Enum_Order:26,
 
@@ -830,13 +774,20 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
 				),
+				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+				),
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Gate/Incremental.rs",
+				),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Build/Driver/Integrality.rs",
 				),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			],
 
@@ -863,7 +814,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Bundle_DCE.rs",
@@ -906,7 +857,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			],
 
@@ -956,7 +907,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			],
 
@@ -1211,7 +1162,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File("Element/Maintain/Configuration/Source/Codegen"),
 				Declare_File("Element/Maintain/Codegen/Source"),
@@ -1247,7 +1198,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_Owner("Maintain"),
 				Declare_Owner("Exchange"),
@@ -1777,7 +1728,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/JSON_Boundary.rs",
@@ -1819,7 +1770,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 				Declare_File(".config/land/generated"),
 			],
@@ -1882,20 +1833,23 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/VerificationMatrix",
 				),
+				Declare_File("Element/Maintain/Configuration/Source/Gate.rs"),
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Gate/Checks.rs",
+				),
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Gate/Derivation.rs",
+				),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/VerificationMatrix.rs",
 				),
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Test/Scenario/Builtin.rs",
-				),
-				Declare_File(
-					"Element/Maintain/Configuration/Source/Test/Scenario/Definition",
-				),
+				Declare_File("Element/Maintain/Scenario/Source/Builtin.rs"),
+				Declare_File("Element/Maintain/Scenario/Source/Definition"),
 			],
 
 			Run:crate::Validate::Check::Verification_Matrix::Run,
@@ -2074,7 +2028,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Registry.rs",
 				),
-				Declare_File("Element/Maintain/Generator/Source/Registry.rs"),
+				Declare_File("Element/Maintain/GeneratorRegistry/Source/Library.rs"),
 				Declare_File("Element/Maintain/Configuration/Source/Registry"),
 			],
 
@@ -2159,6 +2113,22 @@ pub fn Validators() -> &'static [Validator] {
 
 			Run:crate::Validate::Check::Reload_Lifecycle::Run,
 		},
+		Validator {
+			Name:"bbtree-adoption",
+
+			Description:"First-party stateful and derived collections use bbtree BBTreeMap/BBTreeSet instead of std BTreeMap/BTreeSet/HashMap/HashSet (documented exceptions only), and generated templates emit bbtree maps",
+
+			Inputs:&[
+				Declare_File(
+					"Element/Maintain/Configuration/Source/Validate/Check/BBTree_Adoption.rs",
+				),
+				Declare_File("Substrate"),
+				Declare_File("Element"),
+				Declare_File("Container"),
+			],
+
+			Run:crate::Validate::Check::BBTree_Adoption::Run,
+		},
 	];
 
 	ROWS
@@ -2182,6 +2152,20 @@ pub fn Find_Codegen(
 	Operation:crate::Codegen::Engine::Verb::Enum,
 ) -> Option<&'static Codegen_Verb> {
 	Codegen_Verbs().iter().find(|Each| Each.Enum == Operation)
+}
+
+/// Generator ledger id owned by a codegen verb, derived from the single
+/// authored `GeneratorRegistry::Generators()` `Verb` link; empty when no
+/// generator row owns the verb.
+pub fn Ledger_ID(Verb:&Codegen_Verb) -> &'static str {
+	Generators()
+		.iter()
+		.find(|Each| {
+			Each.Verb == Verb.Name
+				&& Each.ID.strip_prefix("Maintain.Codegen.") == Some(Verb.Name)
+		})
+		.map(|Each| Each.ID)
+		.unwrap_or("")
 }
 
 /// Codegen help rows: every verb spelling with its registry description in
@@ -2306,50 +2290,6 @@ fn Compare_Artifact(
 	}
 }
 
-fn Compare_Artifact_Projection(
-	Findings:&mut Vec<Finding>,
-
-	Recorded:&crate::Registry::Ledger::Row::Struct,
-
-	Row:&Ledger_Row,
-) {
-	for (Field, Expected, Actual) in [
-		("ID", Row.ID.to_string(), Recorded.ID.clone()),
-		("Domain", Row.Domain.to_string(), Recorded.Owner.clone()),
-		("Producer", Row.Producer.to_string(), Recorded.Producer.clone()),
-		("Source", Row.Source.to_string(), Recorded.Source.clone()),
-		("Version", Row.Version.to_string(), Recorded.Version.clone()),
-		("Schema", Row.Schema.to_string(), Recorded.Schema.clone()),
-		(
-			"Certificate",
-			Row.Certificate.to_string(),
-			Recorded.Certificate.clone(),
-		),
-		(
-			"CertificatePolicy",
-			Row.Certificate_Policy.to_string(),
-			Recorded.CertificatePolicy.clone(),
-		),
-		("Regen", Row.Regen.to_string(), Recorded.Regen.clone()),
-		("Policy", Row.Policy.to_string(), Recorded.Policy.clone()),
-		("Gate", Row.Gate.to_string(), Recorded.Gate.clone()),
-		("Inputs", Row.Inputs.join(", "), Recorded.Inputs.join(", ")),
-		("Outputs", Row.Outputs.join(", "), Recorded.Outputs.join(", ")),
-	] {
-		if Actual != Expected {
-			Push(
-				Findings,
-				"LedgerRowDrift",
-				format!(
-					"artifact row `{}` field `{Field}`: registry `{Expected}` != ledger `{Actual}`",
-					Row.ID
-				),
-				Some(Row.ID),
-			);
-		}
-	}
-}
-
 /// Strict drift check over published `DerivedGenerationRegistry` rows: every
 /// registry generator, derivation and declared artifact row must exist once
 /// with every field equal, no extra row may exist, and the header and non-row
@@ -2404,7 +2344,7 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 
 	if Ledger.Findings != {
 		let Eliminated:Vec<crate::Registry::Ledger::Finding::Struct> =
-			::Generator::Registry::Findings()
+			::GeneratorRegistry::Findings()
 				.iter()
 				.map(|Row| {
 					crate::Registry::Ledger::Finding::Struct {
@@ -2541,44 +2481,18 @@ pub fn Ledger_Findings_From(Rows:&[Store::Derived::Row::Type]) -> Vec<Finding> {
 
 	for Row in Derivations() {
 		if Row.Section == Section::Generators {
-			let Matches:Vec<&crate::Registry::Ledger::Row::Struct> = Ledger
-				.Generators
-				.iter()
-				.filter(|Value| Value.ID == Row.Ledger.ID)
-				.collect();
-
-			match Matches.len() {
-				0 => {
-					Push(
-						&mut Findings,
-						"LedgerRowMissing",
-						format!(
-							"generation ledger Generators has no row for catalog domain `{}` (ledger id `{}`)",
-							Row.ID, Row.Ledger.ID
-						),
-						Some(Row.ID),
-					)
-				},
-
-				1 => {
-					Compare_Artifact_Projection(
-						&mut Findings,
-						Matches[0],
-						&Row.Ledger,
-					)
-				},
-
-				Count => {
-					Push(
-						&mut Findings,
-						"LedgerRowDuplicate",
-						format!(
-							"generation ledger declares `{}` {Count} times; catalog domain `{}` requires exactly one row",
-							Row.Ledger.ID, Row.ID
-						),
-						Some(Row.ID),
-					)
-				},
+			// The ledger row is the single authored `Generators()` row,
+			// already checked above; ensure the derivation names one.
+			if !Expected_Generators.iter().any(|Each| Each == &Row.ID) {
+				Push(
+					&mut Findings,
+					"LedgerRowMissing",
+					format!(
+						"generation ledger Generators has no row for catalog domain `{}` (ledger id `{}`)",
+						Row.ID, Row.ID
+					),
+					Some(Row.ID),
+				);
 			}
 
 			continue;
@@ -2758,7 +2672,7 @@ pub fn Ledger_Findings(Root:&Path) -> Vec<Finding> {
 pub fn Validate() -> Vec<Finding> {
 	let mut Findings:Vec<Finding> = Vec::new();
 
-	let mut Seen_Generators:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen_Generators:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Row in Generators() {
 		for (Field, Value) in [
@@ -2868,13 +2782,15 @@ pub fn Validate() -> Vec<Finding> {
 				},
 
 				Some(Verb) => {
-					if Verb.Ledger_ID != Row.ID {
+					if Ledger_ID(Verb) != Row.ID {
 						Push(
 							&mut Findings,
 							"GeneratorVerbLedgerMismatch",
 							format!(
 								"generator `{}` verb `{}` owns ledger id `{}`",
-								Row.ID, Row.Verb, Verb.Ledger_ID
+								Row.ID,
+								Row.Verb,
+								Ledger_ID(Verb)
 							),
 							Some(Row.ID),
 						);
@@ -2896,11 +2812,25 @@ pub fn Validate() -> Vec<Finding> {
 		}
 	}
 
-	let mut Seen_Derivations:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen_Derivations:BBTreeSet<&'static str> = BBTreeSet::new();
 
-	let mut Seen_Ledger:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen_Ledger:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Row in Derivations() {
+		if Row.Section == Section::Generators
+			&& !Generators().iter().any(|Each| Each.ID == Row.ID)
+		{
+			Push(
+				&mut Findings,
+				"MissingGeneratorRow",
+				format!(
+					"derivation `{}` names generator row `{}` which is not registered in Registry::Generators()",
+					Row.ID, Row.ID
+				),
+				Some(Row.ID),
+			);
+		}
+
 		if Row.ID.is_empty() {
 			Push(
 				&mut Findings,
@@ -3093,11 +3023,11 @@ pub fn Validate() -> Vec<Finding> {
 	}
 
 	// Codegen verbs: enum variants, names, order, operations and ledger links.
-	let mut Seen_Verbs:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen_Verbs:BBTreeSet<&'static str> = BBTreeSet::new();
 
-	let mut Seen_Enum_Order:BTreeSet<u8> = BTreeSet::new();
+	let mut Seen_Enum_Order:BBTreeSet<u8> = BBTreeSet::new();
 
-	let mut Seen_Operation_Order:BTreeSet<u8> = BTreeSet::new();
+	let mut Seen_Operation_Order:BBTreeSet<u8> = BBTreeSet::new();
 
 	for Verb in Codegen_Verbs() {
 		if !Seen_Verbs.insert(Verb.Name) {
@@ -3181,13 +3111,14 @@ pub fn Validate() -> Vec<Finding> {
 					);
 				}
 
-				if !Verb.Ledger_ID.is_empty() {
+				if !Ledger_ID(Verb).is_empty() {
 					Push(
 						&mut Findings,
 						"CodegenNonOperationLedger",
 						format!(
 							"non-operation codegen verb `{}` claims ledger id `{}`",
-							Verb.Name, Verb.Ledger_ID
+							Verb.Name,
+							Ledger_ID(Verb)
 						),
 						Some(Verb.Name),
 					);
@@ -3195,11 +3126,13 @@ pub fn Validate() -> Vec<Finding> {
 			},
 		}
 
-		if !Verb.Ledger_ID.is_empty() {
+		if Verb.Operation_Order.is_some() {
 			let Matches = Generators()
 				.iter()
 				.filter(|Each| {
-					Each.ID == Verb.Ledger_ID && Each.Verb == Verb.Name
+					Each.Verb == Verb.Name
+						&& Each.ID.strip_prefix("Maintain.Codegen.")
+							== Some(Verb.Name)
 				})
 				.count();
 
@@ -3208,8 +3141,8 @@ pub fn Validate() -> Vec<Finding> {
 					&mut Findings,
 					"CodegenLedgerLink",
 					format!(
-						"codegen verb `{}` ledger id `{}` has {Matches} matching generator rows, expected 1",
-						Verb.Name, Verb.Ledger_ID
+						"codegen verb `{}` has {Matches} matching generator rows, expected 1",
+						Verb.Name
 					),
 					Some(Verb.Name),
 				);
@@ -3282,7 +3215,7 @@ pub fn Validate() -> Vec<Finding> {
 	}
 
 	// Gate and validator names must be unique.
-	let mut Seen_Gates:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen_Gates:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Each in Derivation_Gates() {
 		if Each.Name.is_empty() || !Seen_Gates.insert(Each.Name) {
@@ -3298,7 +3231,7 @@ pub fn Validate() -> Vec<Finding> {
 		}
 	}
 
-	let mut Seen_Validators:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen_Validators:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Each in Validators() {
 		if Each.Name.is_empty() || !Seen_Validators.insert(Each.Name) {
@@ -3316,6 +3249,8 @@ pub fn Validate() -> Vec<Finding> {
 
 	let Gate_Source = include_str!("Gate.rs");
 
+	let Gate_Checks_Source = include_str!("Gate/Checks.rs");
+
 	let Derivation_Gate_Source = include_str!("Gate/Derivation.rs");
 
 	for Row in Derivations() {
@@ -3324,6 +3259,7 @@ pub fn Validate() -> Vec<Finding> {
 		if !(Seen_Gates.contains(Gate)
 			|| Seen_Validators.contains(Gate)
 			|| (Gate_Source.contains(&format!("\"{Gate}\""))
+				|| Gate_Checks_Source.contains(&format!("\"{Gate}\""))
 				|| Derivation_Gate_Source.contains(&format!("\"{Gate}\""))))
 		{
 			Push(
@@ -3342,7 +3278,7 @@ pub fn Validate() -> Vec<Finding> {
 	// row.
 	let Behaviors = crate::Derivation::Catalog::Behavior_Domain_IDs();
 
-	let mut Seen_Behaviors:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen_Behaviors:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for (Behavior_ID, Domain_ID, Domain_Version) in Behaviors {
 		Seen_Behaviors.insert(Behavior_ID);
@@ -3400,7 +3336,7 @@ pub fn Validate() -> Vec<Finding> {
 		}
 	}
 
-	let mut Seen_CLI:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen_CLI:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Each in CLI_Verbs() {
 		if Each.Name.is_empty() || !Seen_CLI.insert(Each.Name) {
@@ -3417,72 +3353,6 @@ pub fn Validate() -> Vec<Finding> {
 	}
 
 	Findings
-}
-
-/// Machine-readable registry projection for consumers that previously kept
-/// hand-maintained lists.
-pub fn JSON() -> serde_json::Value {
-	serde_json::json!({
-		"CLI_Verbs":CLI_Verbs()
-			.iter()
-			.map(|Each| serde_json::json!({
-				"Description":Each.Description,
-				"Kind":format!("{:?}", Each.Kind),
-				"Name":Each.Name,
-			}))
-			.collect::<Vec<_>>(),
-		"Codegen_Verbs":Codegen_Verbs()
-			.iter()
-			.map(|Each| serde_json::json!({
-				"Description":Each.Description,
-				"Enum_Order":Each.Enum_Order,
-				"Ledger_ID":Each.Ledger_ID,
-				"Name":Each.Name,
-				"Non_Operation":Each.Non_Operation,
-				"Operation_Order":Each.Operation_Order,
-			}))
-			.collect::<Vec<_>>(),
-		"Derivations":Derivations()
-			.iter()
-			.map(|Each| serde_json::json!({
-				"Description":Each.Description,
-				"ID":Each.ID,
-				"Ledger":Ledger_Value(&Each.Ledger),
-				"Verb":Each.Verb,
-				"Version":Each.Version,
-			}))
-			.collect::<Vec<_>>(),
-		"Gates":Derivation_Gates()
-			.iter()
-			.map(|Each| serde_json::json!({
-				"Description":Each.Description,
-				"Inputs":Inputs_JSON(Each.Inputs),
-				"Name":Each.Name,
-			}))
-			.collect::<Vec<_>>(),
-		"Generators":Generators().iter().map(Generator_Value).collect::<Vec<_>>(),
-		"Schema":Schema,
-		"Validators":Validators()
-			.iter()
-			.map(|Each| serde_json::json!({
-				"Description":Each.Description,
-				"Inputs":Inputs_JSON(Each.Inputs),
-				"Name":Each.Name,
-			}))
-			.collect::<Vec<_>>(),
-	})
-}
-
-fn Inputs_JSON(Inputs:&[Input_Declaration]) -> Vec<serde_json::Value> {
-	Inputs
-		.iter()
-		.map(|Each| {
-			serde_json::json!({
-				"Kind":Each.Kind.Label(),
-				"Value":Each.Value,
-			})
-		})
-		.collect()
 }
 
 fn Run_Product(Root:&Path, DryRun:bool) -> Type<bool> {
@@ -3590,38 +3460,31 @@ fn Run_EnvironmentDescriptor(Root:&Path, DryRun:bool) -> Type<bool> {
 	::Codegen::Generator::EnvironmentDescriptor::Fn(Root, DryRun)
 }
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeSet;
 use clap::ValueEnum;
 use Hosted::Derivation::{Finding, Severity};
-use ::Generator::{
-	Registry::{
-		CLI_Kind,
-		CLI_Verb,
-		CLI_Verbs,
-		Declare_Digest,
-		Declare_File,
-		Declare_Owner,
-		Derivation,
-		Derivations,
-		Extra_Artifact,
-		Find_Derivation,
-		Findings,
-		Generation_Schema,
-		Generator,
-		Generator_Value,
-		Generators,
-		Input_Declaration,
-		Input_Kind,
-		Ledger_Row,
-		Ledger_Value,
-		Other_Artifacts,
-		Overlaps,
-		Owner,
-		Owners,
-		Schema,
-		Section,
-		Splice_Allow,
-	},
-	Runtime::Error::Result::Type,
+use ::Generator::Runtime::Error::Result::Type;
+use ::GeneratorRegistry::{
+	CLI_Verbs,
+	Declare_Digest,
+	Declare_File,
+	Declare_Owner,
+	Derivation,
+	Derivations,
+	Find_Derivation,
+	Findings,
+	Generation_Schema,
+	Generator,
+	Generators,
+	Input_Declaration,
+	Input_Kind,
+	Ledger_Row,
+	Other_Artifacts,
+	Overlaps,
+	Owner,
+	Owners,
+	Section,
+	Splice_Allow,
 };

@@ -3,15 +3,14 @@
 /// An absent effectClaims fact is refused, never silently reused.
 #[test]
 fn Fn() {
-	let Missing = std::env::temp_dir().join(format!(
-		"land-effect-claims-missing-{}.json",
-		std::process::id()
-	));
-
-	let _ = std::fs::remove_file(&Missing);
+	let Missing = TestSupport::Scratch::File::Fn(
+		"land-effect-claims-missing",
+		"fact",
+		"json",
+	);
 
 	let Error =
-	LibraryMaintain::Build::Transaction::Mountain::Fact::EffectClaims::Require_Fact::Fn(&Missing)
+	MountainComposition::Fact::EffectClaims::Require_Fact::Fn(&Missing)
 			.expect_err("an absent effectClaims fact must be refused");
 
 	assert!(

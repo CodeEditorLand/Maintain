@@ -5,8 +5,8 @@
 //! - `Alias(Name, Config) -> String`: resolve a profile alias from
 //!   `Config.CLI.ProfileAliases`, or return `Name` unchanged.
 //! - `Overrides(Environment, Workbench, NodeVersion, EnvironmentName,
-//!   Dependency) -> HashMap<String, String>`: apply explicit flag overrides on
-//!   top of a resolved environment; a workbench clears the other workbench
+//!   Dependency) -> BBTreeMap<String, String>`: apply explicit flag overrides
+//!   on top of a resolved environment; a workbench clears the other workbench
 //!   flags and `BrowserProxy` before setting the chosen one.
 //! - `Dual(Entry, Config, MergeEnvironment, Overrides, Relevant)`: merge the
 //!   template, shell, profile and CLI environment layers.

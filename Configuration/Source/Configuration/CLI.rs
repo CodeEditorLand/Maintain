@@ -46,9 +46,8 @@ pub struct Struct {
 
 	/// The profile aliases, by the name a maintainer types.
 	#[serde(rename = "profile_aliases")]
-	pub ProfileAliases:HashMap<String, String>,
+	pub ProfileAliases:BBTreeMap<String, String>,
 }
 
-use std::collections::HashMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::Deserialize;

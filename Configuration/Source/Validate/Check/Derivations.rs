@@ -55,6 +55,8 @@
 //!   profile-matrix parity still reads the generated descriptor/pairings files
 //!   as data (the typed matrix report owns the same comparison).
 
+use bbtree::unsync::BBTreeMap;
+
 use crate::Validate::{
 	Options,
 	Parse,
@@ -235,10 +237,16 @@ fn Check_Certificate_Artifact(
 		},
 	};
 
+	Hosted::Scan::Cache::Bind(Root);
+
+	let Session = ::Generator::Provenance::Digest::Session::New(Root, None);
+
 	let mut Problems:Vec<String> = Vec::new();
 
 	for Problem in Hosted::Certificate::Verify(&Certificate).into_iter().chain(
-		::Generator::Provenance::Digest::Fresh_Certificate(&Certificate, Root),
+		::Generator::Provenance::Digest::Fresh_Certificate_Session(
+			&Certificate, Root, &Session,
+		),
 	) {
 		Problems.push(format!(
 			"certificate {} {}: {}",
@@ -394,7 +402,7 @@ fn Check_Profile_Matrix(
 	let Descriptors_Text =
 		Read_Text(&Root.join(&Descriptors_Relative)).unwrap_or_default();
 
-	let Descriptors:std::collections::BTreeMap<String, Parse::Descriptor> =
+	let Descriptors:BBTreeMap<String, Parse::Descriptor> =
 		match Parse::Extract_Descriptor_Entries(&Descriptors_Text) {
 			Ok(Entries) => {
 				Entries
@@ -406,7 +414,7 @@ fn Check_Profile_Matrix(
 			Err(Error) => {
 				Report.Error("parse profile matrix descriptors", &Error);
 
-				std::collections::BTreeMap::new()
+				BBTreeMap::new()
 			},
 		};
 

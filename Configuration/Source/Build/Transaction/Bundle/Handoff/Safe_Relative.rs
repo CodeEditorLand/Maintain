@@ -18,10 +18,7 @@ pub(crate) fn Fn(Relative:&str) -> bool {
 	Path.components().all(|Each| matches!(Each, Component::Normal(_)))
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet, HashMap},
-	path::{Component, Path, PathBuf},
-};
+use std::path::{Component, Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use ::Generator::Runtime::Error::{Enum, Result::Type};

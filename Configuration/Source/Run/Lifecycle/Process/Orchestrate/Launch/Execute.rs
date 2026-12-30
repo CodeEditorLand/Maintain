@@ -26,7 +26,7 @@
 pub(crate) fn Fn(
 	Command:&[String],
 
-	EnvironmentVariables:&HashMap<String, String>,
+	EnvironmentVariables:&BBTreeMap<String, String>,
 
 	Reload:Option<&Generation>,
 ) -> Type<()> {
@@ -41,21 +41,15 @@ pub(crate) fn Fn(
 	// the package scripts the dev command starts can find `sh`.
 	let Resolved = ::Runtime::Command::Resolve::Fn::Fn(Program);
 
-	let ProgramOwned = Resolved.clone();
-
-	let ArgsOwned:Vec<String> = Args.to_vec();
-
-	let EnvironmentOwned:HashMap<String, String> = EnvironmentVariables.clone();
-
-	let mut Spawn = move || -> std::io::Result<std::process::Child> {
-		let mut Command = std::process::Command::new(&ProgramOwned);
+	let mut Spawn = || -> std::io::Result<std::process::Child> {
+		let mut Command = std::process::Command::new(Program.as_str());
 
 		Command
-			.args(&ArgsOwned)
+			.args(Args)
 			.stdin(Stdio::inherit())
 			.stdout(Stdio::inherit())
 			.stderr(Stdio::inherit())
-			.envs(EnvironmentOwned.iter())
+			.envs(EnvironmentVariables.iter())
 			.env("MAINTAIN_RUN_MODE", "true");
 
 		if ::Runtime::Shell::Resolve::Present::Fn() {
@@ -116,7 +110,9 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::{collections::HashMap, process::Stdio};
+use std::process::Stdio;
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::Run::{
 	Entry::Error::{Enum, Result::Type},

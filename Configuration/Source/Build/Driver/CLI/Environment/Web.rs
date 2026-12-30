@@ -18,7 +18,7 @@ pub(crate) fn Fn(Name:&str, Entry:&Profile) -> bool {
 		})
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

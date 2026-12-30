@@ -19,7 +19,7 @@ pub(crate) fn Fn(
 
 	_Config:&Configuration::Struct,
 
-	EnvironmentVariables:&HashMap<String, String>,
+	EnvironmentVariables:&BBTreeMap<String, String>,
 
 	RunArgs:&[String],
 ) -> Type<()> {
@@ -44,9 +44,11 @@ pub(crate) fn Fn(
 
 	// The Rest tree and the materialized frontend show the same variant icon
 	// Tauri uses, including routes that do not start a Tauri child.
-	crate::Icon::Workbench::Publish_Environment(
+	::Icon::Workbench::Publish(
 		&LandRoot,
-		&EnvironmentVariables,
+		crate::Build::Resolution::Variant::Resolution::Environment::Fn(
+			&EnvironmentVariables,
+		),
 	)
 	.map_err(|Cause| Enum::Refused(format!("workbench icon: {Cause}")))?;
 
@@ -62,10 +64,10 @@ pub(crate) fn Fn(
 
 	CommandArgs.extend(RunArgs.iter().cloned());
 
-	// Tauri reads `tauri.conf.json` before the build script runs. Pass the
-	// same per-host `--config` override `Build` passes, so a dev route that
-	// falls back to the localhost plugin (no `devUrl`) resolves the embedded
-	// `frontendDist` and resource map instead of an empty asset map.
+	// Tauri reads the authored `tauri.conf.json`. Pass the same per-host
+	// `--config` override `Build` passes, so a dev route that falls back to the
+	// localhost plugin (no `devUrl`) resolves the embedded `frontendDist` and
+	// resource map instead of an empty asset map.
 	if IsDebug {
 		CommandArgs.extend(
 			crate::Build::Driver::CLI::Stage::Prepare_Tauri_Dev::Fn(
@@ -183,8 +185,9 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command::Stream;

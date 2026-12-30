@@ -5,8 +5,6 @@
 fn Fn() {
 	let Root = crate::Support::Root::Fn("replace");
 
-	let _ = std::fs::remove_dir_all(&Root);
-
 	let Directory = Root.join("Target/Knowledge/Plan");
 
 	std::fs::create_dir_all(&Directory).expect("the plan directory is created");
@@ -82,12 +80,12 @@ fn Fn() {
 		"the stale record is gone"
 	);
 
-	let _ = std::fs::remove_dir_all(&Root);
+	TestSupport::Scratch::Clean::Fn(&Root);
 }
 
 use std::path::{Path, PathBuf};
 
 use Identity::{Digest, Profile};
-use LibraryMaintain::Knowledge::{Reader, Reconcile};
-use ::Knowledge::{Database, Export, Record, Scope};
+use ::Knowledge::{Database, Export, Reader, Record, Scope};
+use LibraryMaintain::Knowledge::Reconcile;
 use Tabular::Storage::Table;

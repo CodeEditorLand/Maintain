@@ -1,11 +1,27 @@
 //! # LibraryMaintain::Test::Manual: the generated build manual catalog
 
-#![allow(non_snake_case)]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
 
 use std::path::{Path, PathBuf};
 
 use bbtree::unsync::BBTreeMap;
-use LibraryMaintain::Manual::{Catalog, Generator_ID, Render, Text};
+use LibraryMaintain::Manual::{Catalog, Generator_ID, Pages, Render, Text};
 
 fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
@@ -448,4 +464,54 @@ fn reactor_manual_documents_both_cores_and_its_icon() {
 	assert!(Flavor_Page.contains("CargoFeatures=ReactorBackend"));
 
 	assert!(!Flavor_Page.contains("{{"));
+}
+
+#[test]
+fn metadata_digest_invalidates_manual_pages_and_whole_input() {
+	let A = LibraryMaintain::Manual::Model::Catalog {
+		Profiles:Vec::new(),
+		Flavors:Vec::new(),
+		Shells:Vec::new(),
+		Presets:Vec::new(),
+		Icons:Vec::new(),
+		Templates:BBTreeMap::new(),
+		Metadata_Digest:String::from("a"),
+	};
+
+	let mut B = A.clone();
+
+	B.Metadata_Digest = String::from("b");
+
+	let Json = "{}";
+
+	assert_ne!(
+		Pages::Input_Digest(&A, Json).expect("digest a"),
+		Pages::Input_Digest(&B, Json).expect("digest b")
+	);
+
+	let A_Pages = Pages::List(&A, Json).expect("pages a");
+
+	let B_Pages = Pages::List(&B, Json).expect("pages b");
+
+	assert_eq!(A_Pages.len(), B_Pages.len());
+
+	assert!(A_Pages
+		.iter()
+		.zip(B_Pages.iter())
+		.all(|(Left, Right)| Left.Digest != Right.Digest));
+
+	assert_eq!(Pages::Page_Count(&A), 7);
+
+	let Real = Catalog::Fn(&root()).expect("manual catalog");
+
+	assert_eq!(
+		Real.Metadata_Digest,
+		LibraryMaintain::Template::Stage::Metadata_Digest(&root())
+	);
+
+	let Index = Render::Index(&Real).expect("manual index");
+
+	assert!(Index.contains("Profiles/README.md"));
+
+	assert!(Index.contains("All build tables"));
 }

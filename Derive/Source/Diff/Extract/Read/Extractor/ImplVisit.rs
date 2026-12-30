@@ -10,7 +10,7 @@
 //! - One leaf of `Derive::Diff::Extract::Read::Extractor`; the parent module
 //!   owns the shared contract.
 
-impl crate::Editor::Parse::Visit::Trait<Found> for Struct {
+impl ::DeriveEditor::Editor::Parse::Visit::Trait<Found> for Struct {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Found, Vec<String>> {
 		let mut Out = Found { Candidate:0, Records:Vec::new() };
 

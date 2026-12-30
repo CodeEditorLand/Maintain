@@ -62,7 +62,7 @@ pub struct Struct {
 
 	/// The feature flags.
 	#[serde(rename = "features")]
-	pub Features:Option<HashMap<String, Feature::Struct>>,
+	pub Features:Option<BBTreeMap<String, Feature::Struct>>,
 
 	/// The binary and signing settings.
 	#[serde(rename = "binary")]
@@ -70,7 +70,7 @@ pub struct Struct {
 
 	/// The build and run profiles, by name.
 	#[serde(rename = "profiles")]
-	pub Profiles:HashMap<String, Profile::Struct>,
+	pub Profiles:BBTreeMap<String, Profile::Struct>,
 
 	/// The template values every profile starts from.
 	#[serde(rename = "templates")]
@@ -78,11 +78,11 @@ pub struct Struct {
 
 	/// The environment variable prefix of each crate.
 	#[serde(rename = "env_prefixes")]
-	pub EnvironmentPrefixes:Option<HashMap<String, String>>,
+	pub EnvironmentPrefixes:Option<BBTreeMap<String, String>>,
 
 	/// The build command templates, by profile kind.
 	#[serde(rename = "build_commands")]
-	pub BuildCommands:Option<HashMap<String, String>>,
+	pub BuildCommands:Option<BBTreeMap<String, String>>,
 
 	/// The inventory of every environment variable the build knows.
 	#[serde(rename = "environment_variables")]
@@ -93,6 +93,5 @@ pub struct Struct {
 	pub CLI:Option<CLI::Struct>,
 }
 
-use std::collections::HashMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::Deserialize;

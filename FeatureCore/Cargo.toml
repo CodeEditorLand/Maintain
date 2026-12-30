@@ -30,6 +30,8 @@ Common = { workspace = true }
 Hosted = { workspace = true }
 
 # --- External crates ---
+# The ordered map the feature model rows use.
+bbtree = { workspace = true }
 # `Read_Manifests` parses each owning crate's authored `[features]` table.
 serde = { workspace = true }
 toml = { workspace = true }

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Text) -> BTreeMap<String, String>`: alias (uppercase-leading) -> path
+//! - `Fn(Text) -> BBTreeMap<String, String>`: alias (uppercase-leading) -> path
 //!   for plain `use path::Type as Alias;` and grouped/nested `use ...::{ ...,
 //!   Type as Alias }` bindings; grouped bindings keep the path written inside
 //!   the group.
@@ -14,12 +14,12 @@
 //! - Text that does not parse as Rust yields an empty map.
 
 /// Collect `use ... as Alias` bindings: Alias -> path.
-pub fn Fn(Text:&str) -> std::collections::BTreeMap<String, String> {
+pub fn Fn(Text:&str) -> BBTreeMap<String, String> {
 	let Ok(File) = syn::parse_file(Text) else {
-		return std::collections::BTreeMap::new();
+		return BBTreeMap::new();
 	};
 
-	let mut Collector = Collector { Aliases:std::collections::BTreeMap::new() };
+	let mut Collector = Collector { Aliases:BBTreeMap::new() };
 
 	syn::visit::Visit::visit_file(&mut Collector, &File);
 
@@ -27,7 +27,7 @@ pub fn Fn(Text:&str) -> std::collections::BTreeMap<String, String> {
 }
 
 struct Collector {
-	Aliases:std::collections::BTreeMap<String, String>,
+	Aliases:BBTreeMap<String, String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Collector {
@@ -43,7 +43,7 @@ fn CollectTree(
 
 	Tree:&syn::UseTree,
 
-	Aliases:&mut std::collections::BTreeMap<String, String>,
+	Aliases:&mut BBTreeMap<String, String>,
 ) {
 	match Tree {
 		syn::UseTree::Path(Path) => {
@@ -87,3 +87,5 @@ fn CollectTree(
 		syn::UseTree::Name(_) | syn::UseTree::Glob(_) => {},
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

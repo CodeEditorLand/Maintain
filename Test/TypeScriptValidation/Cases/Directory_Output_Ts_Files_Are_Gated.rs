@@ -2,10 +2,7 @@
 
 #[test]
 fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("land-tsrs-directory-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = TestSupport::Scratch::Dir::Fn("land-tsrs-directory", "tree");
 
 	let DTO = Root.join("Element/Test/Generated/DTO");
 

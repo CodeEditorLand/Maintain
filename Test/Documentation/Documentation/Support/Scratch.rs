@@ -2,13 +2,7 @@
 
 /// A fresh scratch directory with a tree's `doc/` in place.
 pub(crate) fn Fn(Name:&str) -> PathBuf {
-	let At = std::env::temp_dir().join(format!(
-		"maintain-{}-{}",
-		Name,
-		std::process::id()
-	));
-
-	let _ = fs::remove_dir_all(&At);
+	let At = TestSupport::Scratch::Dir::Fn("maintain-doc", Name);
 
 	fs::create_dir_all(At.join(Tree::Path).join("doc")).expect("scratch");
 

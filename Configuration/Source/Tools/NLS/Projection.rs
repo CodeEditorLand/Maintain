@@ -670,9 +670,9 @@ fn TypeScript_String(Text:&str) -> String {
 
 /// Distinct extensions and bundles in sorted rows.
 fn Bundle_Counts(Packages:&[PackageRow]) -> (usize, usize) {
-	let mut Mut = std::collections::BTreeSet::new();
+	let mut Mut = BBTreeSet::new();
 
-	let Extensions:std::collections::BTreeSet<&str> =
+	let Extensions:BBTreeSet<&str> =
 		Packages.iter().map(|Each| Each.Extension.as_str()).collect();
 
 	for Row in Packages {
@@ -685,7 +685,7 @@ fn Bundle_Counts(Packages:&[PackageRow]) -> (usize, usize) {
 /// Distinct message keys across the pinned bundles, sorted.
 fn Distinct_Message_Keys(Packages:&[PackageRow]) -> Vec<&str> {
 	{
-		let Eliminated:std::collections::BTreeSet<&str> =
+		let Eliminated:BBTreeSet<&str> =
 			Packages.iter().map(|Each| Each.Key.as_str()).collect();
 
 		Eliminated
@@ -760,7 +760,7 @@ pub fn Render_Rust_Package_Bundles(Derived:&Output) -> String {
 
 	let mut Strings:Vec<String> = vec![String::new()];
 
-	let mut Seen:BTreeMap<String, u16> = BTreeMap::new();
+	let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();
 
 	Seen.insert(String::new(), 0);
 
@@ -1174,7 +1174,7 @@ fn Intern(
 
 	Strings:&mut Vec<String>,
 
-	Seen:&mut BTreeMap<String, u16>,
+	Seen:&mut BBTreeMap<String, u16>,
 ) -> u16 {
 	if let Some(Index) = Seen.get(Value) {
 		return *Index;
@@ -1216,8 +1216,9 @@ fn Push_Packed(Out:&mut String, Tokens:&[String]) {
 	}
 }
 
-use std::{collections::BTreeMap, fmt::Write as _};
+use std::fmt::Write as _;
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Syntactic::TypeScript::{
 	Oxc::Ast::ast::{
 		ArrayExpressionElement,

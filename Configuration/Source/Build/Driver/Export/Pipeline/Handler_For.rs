@@ -24,7 +24,7 @@ pub fn Fn(Hook:&str) -> Option<Handler<Context>> {
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Build::Driver::{
 	Export::{

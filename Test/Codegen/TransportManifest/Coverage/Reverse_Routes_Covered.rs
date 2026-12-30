@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(Rows.len(), Policy::Pin::ReverseRowCount::Const, "reverse rows");
 
-	let Keys:BTreeSet<&str> =
+	let Keys:BBTreeSet<&str> =
 		Rows.iter().map(|Each| Each.Key.as_str()).collect();
 
 	assert_eq!(
@@ -85,11 +85,11 @@ fn Fn() {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
 
+use bbtree::unsync::BBTreeSet;
 use Common::{
 	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{

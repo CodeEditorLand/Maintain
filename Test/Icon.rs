@@ -1,8 +1,27 @@
 //! # LibraryMaintain::Test::Icon: the one-SVG variant pipeline
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
+
 use std::path::Path;
 
-use LibraryMaintain::Icon::{Raster, SVG, Set, Variant};
+use bbtree::unsync::BBTreeMap;
+use ::Icon::{Raster, SVG, Set, Variant};
 
 fn source() -> std::path::PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -69,7 +88,7 @@ fn one_svg_renders_the_variant_accent() {
 
 #[test]
 fn embedded_presets_select_the_embedded_icon_variant() {
-	let mut environment = std::collections::HashMap::new();
+	let mut environment = BBTreeMap::new();
 
 	environment.insert(String::from("LandPreset"), String::from("Minimal"));
 
@@ -118,15 +137,9 @@ fn embedded_mark_is_dark() {
 
 #[test]
 fn generation_is_deterministic_and_variant_specific() {
-	let rust = std::env::temp_dir()
-		.join(format!("land-icon-rust-{}", std::process::id()));
+	let rust = TestSupport::Scratch::Dir::Fn("land-icon-rust", "out");
 
-	let node = std::env::temp_dir()
-		.join(format!("land-icon-node-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&rust);
-
-	let _ = std::fs::remove_dir_all(&node);
+	let node = TestSupport::Scratch::Dir::Fn("land-icon-node", "out");
 
 	let first = Set::Generate(
 		&source(),
@@ -241,7 +254,7 @@ fn reactor_flavours_and_features_select_the_reactor_icon() {
 		"unrelated features do not select Reactor"
 	);
 
-	let mut environment = std::collections::HashMap::new();
+	let mut environment = BBTreeMap::new();
 
 	environment
 		.insert(String::from("CargoFeatures"), String::from("ReactorBackend"));
@@ -381,7 +394,7 @@ fn reactor_composes_with_every_base_variant() {
 		Variant::Enum::Bundled
 	);
 
-	let mut environment = std::collections::HashMap::new();
+	let mut environment = BBTreeMap::new();
 
 	for (key, value) in [
 		("LandPreset", "Embedded"),
@@ -431,17 +444,12 @@ fn reactor_composes_with_every_base_variant() {
 
 #[test]
 fn reactor_generation_uses_the_reticle_source() {
-	let reactor = std::env::temp_dir()
-		.join(format!("land-icon-reactor-{}", std::process::id()));
+	let reactor = TestSupport::Scratch::Dir::Fn("land-icon-reactor", "out");
 
-	let wrong_source = std::env::temp_dir()
-		.join(format!("land-icon-reactor-wrong-source-{}", std::process::id()));
+	let wrong_source =
+		TestSupport::Scratch::Dir::Fn("land-icon-reactor-wrong-source", "out");
 
-	let _ = std::fs::remove_dir_all(&reactor);
-
-	let _ = std::fs::remove_dir_all(&wrong_source);
-
-	let report = LibraryMaintain::Icon::Fn::Ensure(
+	let report = ::Icon::Fn::Ensure(
 		&root(),
 		Variant::Enum::Reactor,
 		&reactor,
@@ -478,19 +486,15 @@ fn reactor_generation_uses_the_reticle_source() {
 fn workbench_icon_uses_the_variant_recipe() {
 	let root = root();
 
-	let rust = LibraryMaintain::Icon::Workbench::Render(
-		&root,
-		Variant::Enum::RustOnly,
-	)
-	.expect("rust workbench SVG");
+	let rust = ::Icon::Workbench::Render(&root, Variant::Enum::RustOnly)
+		.expect("rust workbench SVG");
 
 	assert!(rust.contains("#CE422B"));
 
 	assert!(!rust.contains("data-icon-role"));
 
-	let reactor =
-		LibraryMaintain::Icon::Workbench::Render(&root, Variant::Enum::Reactor)
-			.expect("reactor workbench SVG");
+	let reactor = ::Icon::Workbench::Render(&root, Variant::Enum::Reactor)
+		.expect("reactor workbench SVG");
 
 	assert!(reactor.contains("#06B6D4"));
 
@@ -504,19 +508,16 @@ fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 	let root = root();
 
 	assert!(
-		LibraryMaintain::Icon::Workbench::Render(
-			&root,
-			Variant::Enum::RustOnly,
-		)
-		.expect("rust workbench SVG")
-		.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\""),
+		::Icon::Workbench::Render(&root, Variant::Enum::RustOnly,)
+			.expect("rust workbench SVG")
+			.starts_with("<svg xmlns=\"http://www.w3.org/2000/svg\""),
 		"the standalone product logo is a namespaced SVG document"
 	);
 
-	let dark = LibraryMaintain::Icon::Workbench::Render_Titlebar(
+	let dark = ::Icon::Workbench::Render_Titlebar(
 		&root,
 		Variant::Enum::RustOnly,
-		LibraryMaintain::Icon::Workbench::Theme::Dark,
+		::Icon::Workbench::Theme::Dark,
 	)
 	.expect("dark titlebar SVG");
 
@@ -536,10 +537,10 @@ fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 
 	assert!(!dark.contains("data-icon-role"));
 
-	let light = LibraryMaintain::Icon::Workbench::Render_Titlebar(
+	let light = ::Icon::Workbench::Render_Titlebar(
 		&root,
 		Variant::Enum::RustOnly,
-		LibraryMaintain::Icon::Workbench::Theme::Light,
+		::Icon::Workbench::Theme::Light,
 	)
 	.expect("light titlebar SVG");
 
@@ -555,10 +556,10 @@ fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 
 	assert!(!light.contains("data-icon-role"));
 
-	let default_light = LibraryMaintain::Icon::Workbench::Render_Titlebar(
+	let default_light = ::Icon::Workbench::Render_Titlebar(
 		&root,
 		Variant::Enum::Default,
-		LibraryMaintain::Icon::Workbench::Theme::Light,
+		::Icon::Workbench::Theme::Light,
 	)
 	.expect("default light titlebar SVG");
 
@@ -569,10 +570,10 @@ fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 
 	assert!(default_light.contains("fill=\"#FFFFFF\""));
 
-	let reactor = LibraryMaintain::Icon::Workbench::Render_Titlebar(
+	let reactor = ::Icon::Workbench::Render_Titlebar(
 		&root,
 		Variant::Enum::Reactor,
-		LibraryMaintain::Icon::Workbench::Theme::Dark,
+		::Icon::Workbench::Theme::Dark,
 	)
 	.expect("reactor titlebar SVG");
 
@@ -582,17 +583,14 @@ fn workbench_icons_keep_the_svg_namespace_and_theme_titlebar_plates() {
 
 	assert!(!reactor.contains("data-icon-role"));
 
-	assert!(LibraryMaintain::Icon::Raster::Tree(&dark).is_ok());
+	assert!(::Icon::Raster::Tree(&dark).is_ok());
 
-	assert!(LibraryMaintain::Icon::Raster::Tree(&light).is_ok());
+	assert!(::Icon::Raster::Tree(&light).is_ok());
 }
 
 #[test]
 fn workbench_icon_overlays_the_build_owned_copies() {
-	let sandbox = std::env::temp_dir()
-		.join(format!("land-workbench-icon-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&sandbox);
+	let sandbox = TestSupport::Scratch::Dir::Fn("land-workbench-icon", "tree");
 
 	let mountain = sandbox.join("Element/Mountain");
 
@@ -637,19 +635,13 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 	)
 	.expect("sessions bundle upstream");
 
-	let expected = LibraryMaintain::Icon::Workbench::Render(
-		&sandbox,
-		Variant::Enum::RustOnly,
-	)
-	.expect("rust workbench SVG");
+	let expected = ::Icon::Workbench::Render(&sandbox, Variant::Enum::RustOnly)
+		.expect("rust workbench SVG");
 
 	assert_eq!(
-		LibraryMaintain::Icon::Workbench::Publish(
-			&sandbox,
-			Variant::Enum::RustOnly,
-		)
-		.expect("publish workbench icon")
-		.len(),
+		::Icon::Workbench::Publish(&sandbox, Variant::Enum::RustOnly,)
+			.expect("publish workbench icon")
+			.len(),
 		12,
 		"three assets across the prepared, Rest tree, frontend and sessions bundle copies"
 	);
@@ -681,16 +673,13 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 	);
 
 	for (Name, Theme) in [
-		(
-			"titlebar-application-icon-dark.svg",
-			LibraryMaintain::Icon::Workbench::Theme::Dark,
-		),
+		("titlebar-application-icon-dark.svg", ::Icon::Workbench::Theme::Dark),
 		(
 			"titlebar-application-icon-light.svg",
-			LibraryMaintain::Icon::Workbench::Theme::Light,
+			::Icon::Workbench::Theme::Light,
 		),
 	] {
-		let Expected = LibraryMaintain::Icon::Workbench::Render_Titlebar(
+		let Expected = ::Icon::Workbench::Render_Titlebar(
 			&sandbox,
 			Variant::Enum::RustOnly,
 			Theme,
@@ -717,12 +706,9 @@ fn workbench_icon_overlays_the_build_owned_copies() {
 	}
 
 	assert!(
-		LibraryMaintain::Icon::Workbench::Publish(
-			&sandbox,
-			Variant::Enum::RustOnly,
-		)
-		.expect("repeat publish")
-		.is_empty(),
+		::Icon::Workbench::Publish(&sandbox, Variant::Enum::RustOnly,)
+			.expect("repeat publish")
+			.is_empty(),
 		"a repeat publish is a write-if-changed no-op"
 	);
 
@@ -734,27 +720,35 @@ fn generated_profile_descriptors_supply_the_icon_variant() {
 	use LibraryMaintain::Build::Resolution::Profile_Descriptor;
 
 	assert_eq!(
-		Variant::Enum::Of_Profile("debug-embedded"),
+		Profile_Descriptor::Icon_Of_Profile("debug-embedded")
+			.and_then(Variant::Enum::From_Key),
 		Some(Variant::Enum::Embedded),
 		"a Minimal/Embedded profile descriptor owns the embedded icon"
 	);
 
 	assert_eq!(
-		Variant::Enum::Of_Profile("debug-bundled-reactor"),
+		Profile_Descriptor::Icon_Of_Profile("debug-bundled-reactor")
+			.and_then(Variant::Enum::From_Key),
 		Some(Variant::Enum::Reactor),
 		"a -reactor profile descriptor owns the reactor icon"
 	);
 
 	assert_eq!(
-		Variant::Enum::Of_Profile("web-browser"),
+		Profile_Descriptor::Icon_Of_Profile("web-browser")
+			.and_then(Variant::Enum::From_Key),
 		Some(Variant::Enum::Default)
 	);
 
-	assert_eq!(Variant::Enum::Of_Profile("no-such-profile"), None);
+	assert_eq!(
+		Profile_Descriptor::Icon_Of_Profile("no-such-profile")
+			.and_then(Variant::Enum::From_Key),
+		None
+	);
 
 	for Descriptor in Profile_Descriptor::All() {
-		let Icon =
-			Variant::Enum::Of_Profile(Descriptor.Name).unwrap_or_else(|| {
+		let Icon = Profile_Descriptor::Icon_Of_Profile(Descriptor.Name)
+			.and_then(Variant::Enum::From_Key)
+			.unwrap_or_else(|| {
 				panic!("profile {} has no icon", Descriptor.Name)
 			});
 
@@ -765,7 +759,7 @@ fn generated_profile_descriptors_supply_the_icon_variant() {
 			Descriptor.Name
 		);
 
-		let mut Environment = std::collections::HashMap::new();
+		let mut Environment = BBTreeMap::new();
 
 		Environment
 			.insert(String::from("IconVariant"), Descriptor.Icon.to_string());
@@ -846,7 +840,7 @@ fn resolved_profile_icon_uses_the_descriptor_not_the_flavor() {
 fn release_profiles_use_the_descriptor_over_the_name_heuristic() {
 	use LibraryMaintain::Build::Resolution::Profile_Descriptor;
 
-	let mut Environment = std::collections::HashMap::new();
+	let mut Environment = BBTreeMap::new();
 
 	// These generated release profiles do not start with production/release;
 	// the descriptor is the authority, even when NODE_ENV says otherwise.
@@ -887,15 +881,9 @@ fn release_profiles_use_the_descriptor_over_the_name_heuristic() {
 	);
 
 	// Custom profiles without a descriptor keep the name/NODE_ENV fallback.
-	assert!(Profile_Descriptor::Is_Release(
-		"my-release",
-		&std::collections::HashMap::new()
-	));
+	assert!(Profile_Descriptor::Is_Release("my-release", &BBTreeMap::new()));
 
 	assert!(Profile_Descriptor::Is_Release("custom", &Environment));
 
-	assert!(!Profile_Descriptor::Is_Release(
-		"custom",
-		&std::collections::HashMap::new()
-	));
+	assert!(!Profile_Descriptor::Is_Release("custom", &BBTreeMap::new()));
 }

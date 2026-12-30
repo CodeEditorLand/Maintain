@@ -2,7 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn`: Walk one directory tree collecting `.rs` surface files.
+//! - `Fn`: Walk one directory tree collecting `.rs` surface files through the
+//!   shared `Hosted::Scan::Files` walker (links followed, unreadable entries
+//!   refused), as `<Family>/<relative-stem>`.
 //!
 //! ## Limits
 //!
@@ -19,26 +21,33 @@ pub fn Fn(
 
 	Out:&mut Vec<String>,
 ) -> Result<(), String> {
-	let Entries = std::fs::read_dir(At).map_err(|Why| {
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&["rs"],
+
+		Suffixes:&[],
+
+		Skip_Directories:&[],
+
+		Skip_Directory_Prefix:&[],
+
+		Skip_File:None,
+
+		Excluded:&[],
+
+		Root:None,
+
+		Max_Bytes:None,
+
+		Follow_Links:true,
+
+		Refuse_Errors:true,
+	};
+
+	let Files = Hosted::Scan::Files::Try(At, &Options).map_err(|Why| {
 		format!("implementation: cannot read `{}`: {Why}", At.display())
 	})?;
 
-	let mut Paths:Vec<PathBuf> =
-		Entries.flatten().map(|Each| Each.path()).collect();
-
-	Paths.sort();
-
-	for Path in Paths {
-		if Path.is_dir() {
-			Fn(Base, &Path, Family, Out)?;
-
-			continue;
-		}
-
-		if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
-			continue;
-		}
-
+	for Path in Files {
 		let Relative = M!((Path
 			.strip_prefix(Base)) |> Context("implementation"))?;
 
@@ -52,7 +61,4 @@ pub fn Fn(
 	Ok(())
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::Path;

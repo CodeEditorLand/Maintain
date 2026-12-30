@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Root, Directories) -> BTreeMap<String, BTreeSet<String>>`: key ->
+//! - `Fn(Root, Directories) -> BBTreeMap<String, BBTreeSet<String>>`: key ->
 //!   repo-relative files for `__CEL_SERVICES__?.Key`, `__CEL_SERVICES__.Key`
 //!   and `__CEL_SERVICES__["Key"]` member reads, parsed through the shared OXC
 //!   boundary.
@@ -19,11 +19,10 @@ pub fn Fn(
 	Root:&std::path::Path,
 
 	Directories:&[String],
-) -> std::collections::BTreeMap<String, std::collections::BTreeSet<String>> {
-	let mut Readers:std::collections::BTreeMap<
-		String,
-		std::collections::BTreeSet<String>,
-	> = std::collections::BTreeMap::new();
+) -> BBTreeMap<String, BBTreeSet<String>> {
+	Hosted::Scan::Cache::Bind(Root);
+
+	let mut Readers:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for Directory in Directories {
 		let Files = crate::ServiceGraph::WalkFiles::Fn(
@@ -32,7 +31,7 @@ pub fn Fn(
 		);
 
 		for File in Files {
-			let Ok(Text) = std::fs::read_to_string(&File) else {
+			let Ok(Text) = Hosted::Scan::File::Text(&File) else {
 				continue;
 			};
 
@@ -133,4 +132,5 @@ fn IsServicesObject(
 	}
 }
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Syntactic::TypeScript::Traverse::Visit;

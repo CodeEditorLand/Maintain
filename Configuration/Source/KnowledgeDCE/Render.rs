@@ -19,8 +19,7 @@
 //!
 //! - Emits text only; `Run` owns the write-if-changed decision.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use ::Generator::KnowledgeDCE::{
 	Contract::{
 		ChannelRegistrySource,
@@ -36,7 +35,7 @@ use super::Values::Values;
 pub fn RouteDispatch(
 	Values:&Values,
 
-	Digests:&BTreeMap<String, String>,
+	Digests:&BBTreeMap<String, String>,
 ) -> String {
 	let Short = |Path:&str| -> String {
 		Digests

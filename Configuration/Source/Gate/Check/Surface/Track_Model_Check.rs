@@ -20,7 +20,7 @@ pub fn Fn() -> Result<(), String> {
 
 	let MountainRoot = LandRoot.join("Element/Mountain");
 
-	let Text = M!((crate::Build::Transaction::Mountain::Model::Emit::Track_Model_Text::Fn(
+	let Text = M!((::MountainComposition::Model::Emit::Track_Model_Text::Fn(
 			&MountainRoot,
 		)) |> Context("track model derive"))?;
 

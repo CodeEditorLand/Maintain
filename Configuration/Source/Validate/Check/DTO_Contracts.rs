@@ -24,8 +24,8 @@
 //!   `Hosted::Derivation::Drift::Declaration` over `Domain::Artifacts`, the
 //!   derivation findings and the fresh certificate to the drift engine, so
 //!   every generated Sky declaration, cross-language module and the checked-in
-//!   certificate must equal a fresh derivation from source.
-//!   The shared `Provenance::Digest::Resolve_Certificate_Row` resolver handles
+//!   certificate must equal a fresh derivation from source. The shared
+//!   `Provenance::Digest::Resolve_Certificate_Row` resolver handles
 //!   generator-owned certificate input rows.
 //! - `MUST NOT` write or regenerate anything; generator parity remains with
 //!   Maintain's `GenerationRegistryCheck` gate and `DTOParity`, and stale
@@ -55,9 +55,9 @@ fn Check_Row(
 
 	Root:&Path,
 
-	Seen:&mut BTreeSet<String>,
+	Seen:&mut BBTreeSet<String>,
 
-	Path_Owners:&mut BTreeMap<String, &'static str>,
+	Path_Owners:&mut BBTreeMap<String, &'static str>,
 
 	Problems:&mut Vec<String>,
 ) {
@@ -120,10 +120,14 @@ fn Check_Row(
 		Problems.push(format!("{Where}: duplicate path in {Section}"));
 	}
 
-	if let Some(Owner) = Path_Owners.get(Path) {
-		Problems.push(format!("{Where}: path already listed in {Owner}"));
-	} else {
-		Path_Owners.insert(Path.to_string(), Section);
+	match Path_Owners.entry(Path.to_string()) {
+		bbtree::unsync::bbtree_map::Entry::Occupied(Entry) => {
+			Problems.push(format!("{Where}: path already listed in {}", Entry.get()));
+		},
+
+		bbtree::unsync::bbtree_map::Entry::Vacant(Entry) => {
+			Entry.insert(Section);
+		},
 	}
 }
 
@@ -135,7 +139,7 @@ fn Check_Names(
 
 	Problems:&mut Vec<String>,
 ) {
-	let mut Canonical:BTreeMap<String, String> = BTreeMap::new();
+	let mut Canonical:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Rust, Wire, _) in Entries {
 		if Wire.is_empty() {
@@ -151,7 +155,7 @@ fn Check_Names(
 		}
 	}
 
-	let mut Aliases:BTreeMap<String, String> = BTreeMap::new();
+	let mut Aliases:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Rust, Wire, List) in Entries {
 		for Alias in List {
@@ -205,9 +209,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Problems.push(format!("Schema must be 1, found {Schema}"));
 		}
 
-		let mut Seen_Names:BTreeSet<&str> = BTreeSet::new();
+		let mut Seen_Names:BBTreeSet<&str> = BBTreeSet::new();
 
-		let mut Seen_Outputs:BTreeMap<&str, &str> = BTreeMap::new();
+		let mut Seen_Outputs:BBTreeMap<&str, &str> = BBTreeMap::new();
 
 		let mut Output_Count:usize = 0;
 
@@ -279,13 +283,11 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 					));
 				}
 
-				if let Some(Owner) = Seen_Outputs.get(Path) {
+				if let Some(Owner) = Seen_Outputs.insert(Path, Family.Name) {
 					Problems.push(format!(
 						"{Where}: output {Path} is also produced by family '{Owner}'"
 					));
 				}
-
-				Seen_Outputs.insert(Path, Family.Name);
 			}
 		}
 
@@ -321,12 +323,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Problems.push(format!("Schema must be 1, found {Schema}"));
 		}
 
-		let mut Path_Owners:BTreeMap<String, &'static str> = BTreeMap::new();
+		let mut Path_Owners:BBTreeMap<String, &'static str> = BBTreeMap::new();
 
 		let Mapped = ::Derive::DTO::Manifest::Mapped::Const;
 
 		{
-			let mut Seen:BTreeSet<String> = BTreeSet::new();
+			let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 			for (Index, Row) in Mapped.iter().enumerate() {
 				Check_Row(
@@ -348,7 +350,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Pending = ::Derive::DTO::Manifest::Pending::Const;
 
 		{
-			let mut Seen:BTreeSet<String> = BTreeSet::new();
+			let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 			for (Index, Row) in Pending.iter().enumerate() {
 				Check_Row(
@@ -374,7 +376,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		let Allow = ::Derive::DTO::Manifest::Allow::Const;
 
 		{
-			let mut Seen:BTreeSet<String> = BTreeSet::new();
+			let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 			for (Index, Row) in Allow.iter().enumerate() {
 				Check_Row(
@@ -563,10 +565,12 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 						)
 						.With_Fresh_Certificate(Outcome.Certificate.clone());
 
-					let Findings = Hosted::Derivation::Drift::Verify_With(
+					let Findings = crate::Validate::Certificate::Verify_With(
 						&Declaration,
+
 						::Generator::Provenance::Digest::Resolve_Certificate_Row(
 							&Outcome.Certificate,
+
 							&Root,
 						),
 					)
@@ -594,10 +598,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	Report
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Validate::{
 	Options,

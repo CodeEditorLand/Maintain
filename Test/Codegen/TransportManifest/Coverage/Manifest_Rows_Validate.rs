@@ -22,13 +22,13 @@ fn Fn() {
 
 	assert!(Catalog.Channel("Reverse").is_some(), "reverse channel");
 
-	let mut IDs:BTreeSet<&str> = BTreeSet::new();
+	let mut IDs:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in &Model.Entries {
 		assert!(IDs.insert(Each.ID.as_str()), "duplicate entry id {}", Each.ID);
 	}
 
-	let mut Channel_IDs:BTreeSet<&str> = BTreeSet::new();
+	let mut Channel_IDs:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in &Model.Channels {
 		assert!(
@@ -38,7 +38,7 @@ fn Fn() {
 		);
 	}
 
-	let mut Classified:BTreeSet<String> = BTreeSet::new();
+	let mut Classified:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in &Model.Classified {
 		assert!(
@@ -52,11 +52,11 @@ fn Fn() {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
 
+use bbtree::unsync::BBTreeSet;
 use Common::{
 	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{

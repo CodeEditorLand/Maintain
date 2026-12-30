@@ -53,10 +53,12 @@ pub fn Report_From_Map(
 
 	Map:&super::super::Model::Map,
 ) -> Result<super::Model::Report, String> {
-	let mut Seeds:BTreeMap<
+	Hosted::Scan::Cache::Bind(Root);
+
+	let mut Seeds:BBTreeMap<
 		(super::Model::Category, String),
 		super::Model::Entry,
-	> = BTreeMap::new();
+	> = BBTreeMap::new();
 
 	Collect_Generated(Root, Map, &mut Seeds);
 
@@ -130,7 +132,7 @@ fn Collect_Generated(
 
 	Map:&super::super::Model::Map,
 
-	Seeds:&mut BTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
 ) {
 	let Bundle_Prefixes:Vec<&str> =
 		crate::Validate::Check::Bundle_DCE::Default_Directories
@@ -199,13 +201,13 @@ fn Collect_Generated(
 fn Collect_Manifests(
 	Root:&Path,
 
-	Seeds:&mut BTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
 ) -> Result<(), String> {
 	let Topology =
 		crate::Build::Resolution::WorkspaceTopology::Collect::Build(Root)
 			.map_err(|Why| format!("size manifests: {Why}"))?;
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	Add_Manifest(
 		Root,
@@ -241,9 +243,9 @@ fn Add_Manifest(
 
 	Relative:&str,
 
-	Seeds:&mut BTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
 
-	Seen:&mut BTreeSet<String>,
+	Seen:&mut BBTreeSet<String>,
 ) {
 	if !Seen.insert(Relative.to_string()) {
 		return;
@@ -267,7 +269,7 @@ fn Add_Manifest(
 fn Collect_Bundles(
 	Root:&Path,
 
-	Seeds:&mut BTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
 ) {
 	for &Relative in crate::Validate::Check::Bundle_DCE::Default_Directories {
 		let At = Root.join(Relative);
@@ -300,7 +302,7 @@ fn Collect_Bundles(
 fn Collect_Packages(
 	Root:&Path,
 
-	Seeds:&mut BTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
 ) {
 	let Parts = crate::Build::Driver::CLI::Size::Size::Parts(Root);
 
@@ -335,7 +337,7 @@ fn Collect_Packages(
 fn Collect_Databases(
 	Root:&Path,
 
-	Seeds:&mut BTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
 ) {
 	let Store = Common::Profile::Layout::Build::StoreFile::Const;
 
@@ -353,13 +355,7 @@ fn Collect_Databases(
 
 	let Shared = Hosted::Cache::Shared::Root(Root);
 
-	let Ok(Read) = std::fs::read_dir(&Shared) else {
-		return;
-	};
-
-	for Entry in Read.flatten() {
-		let Path = Entry.path();
-
+	for Path in Hosted::Walk::Entries::Fn(&Shared) {
 		let Meta = match std::fs::metadata(&Path) {
 			Ok(Meta) => Meta,
 
@@ -426,7 +422,7 @@ fn File_Bytes(Root:&Path, Relative:&str) -> Option<u64> {
 }
 
 fn Add_Entry(
-	Seeds:&mut BTreeMap<(super::Model::Category, String), super::Model::Entry>,
+	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
 
 	Category:super::Model::Category,
 
@@ -481,7 +477,6 @@ fn Add_Entry(
 	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

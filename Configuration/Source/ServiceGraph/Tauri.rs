@@ -13,8 +13,7 @@
 /// The Tauri managed-state graph.
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Struct {
-	pub Consumers:
-		std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+	pub Consumers:BBTreeMap<String, BBTreeSet<String>>,
 
 	pub Providers:Vec<crate::ServiceGraph::Model::TauriProvider>,
 
@@ -24,3 +23,5 @@ pub struct Struct {
 
 	pub ManagedWithoutConsumers:Vec<String>,
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

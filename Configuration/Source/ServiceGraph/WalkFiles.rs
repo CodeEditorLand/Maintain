@@ -5,6 +5,8 @@
 //! - `Fn(Directory, Extensions) -> Vec<PathBuf>`: every regular file below
 //!   `Directory` whose name ends with one of `Extensions`, in sorted traversal
 //!   order. A missing or unreadable directory yields an empty list.
+//! - Delegates to the shared `Hosted::Scan::Files` walker (suffix filter, links
+//!   followed, unreadable entries skipped); no local recursive walker remains.
 //!
 //! ## Limits
 //!
@@ -16,43 +18,27 @@ pub fn Fn(
 
 	Extensions:&[&str],
 ) -> Vec<std::path::PathBuf> {
-	let mut Output = Vec::new();
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&[],
 
-	Walk(Directory, Extensions, &mut Output);
+		Suffixes:Extensions,
 
-	Output
-}
+		Skip_Directories:&[],
 
-fn Walk(
-	Directory:&std::path::Path,
+		Skip_Directory_Prefix:&[],
 
-	Extensions:&[&str],
+		Skip_File:None,
 
-	Output:&mut Vec<std::path::PathBuf>,
-) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
+		Excluded:&[],
+
+		Root:None,
+
+		Max_Bytes:None,
+
+		Follow_Links:true,
+
+		Refuse_Errors:false,
 	};
 
-	let mut Paths:Vec<std::path::PathBuf> = Entries
-		.filter_map(|Each| Each.ok().map(|Entry| Entry.path()))
-		.collect();
-
-	Paths.sort();
-
-	for Full in Paths {
-		let Ok(Meta) = std::fs::metadata(&Full) else {
-			continue;
-		};
-
-		if Meta.is_dir() {
-			Walk(&Full, Extensions, Output);
-		} else if let Some(Name) =
-			Full.file_name().and_then(|Each| Each.to_str())
-		{
-			if Extensions.iter().any(|Extension| Name.ends_with(Extension)) {
-				Output.push(Full);
-			}
-		}
-	}
+	Hosted::Scan::Files::Fn(Directory, &Options)
 }

@@ -12,6 +12,10 @@
 //!   miss/stale, and `Err` on a corrupt entry or key failure.
 //! - `Write(Root, Name, Report)`: atomically stores one typed
 //!   `Hosted::Stage::Budget::Report` through the existing manager.
+//! - `Read_As<T>` / `Write_As<T>`: the same validated slot read/write for any
+//!   serde-typed payload stored in this namespace (for example the unified
+//!   `Performance::Metrics::Report`); `Read`/`Write` delegate here, so every
+//!   performance payload shares one cache key, envelope and corruption rule.
 //! - `MUST` keep structured reports in the existing cache owner instead of
 //!   creating an internal JSON file under `Target` or a new store.
 //!
@@ -41,16 +45,50 @@ pub fn Key(Name:&str) -> Result<Hosted::Cache::Key::Key, String> {
 	)
 }
 
+/// Read one stored performance payload; miss or stale is `None`.
+pub fn Read_As<T:serde::de::DeserializeOwned>(
+	Root:&std::path::Path,
+
+	Name:&str,
+) -> Result<Option<T>, String> {
+	let Key = Key(Name)?;
+
+	match Manager(Root).Read::<T>(&Key) {
+		Hosted::Cache::Manager::Read::Hit(Value) => Ok(Some(Value)),
+
+		Hosted::Cache::Manager::Read::Miss
+		| Hosted::Cache::Manager::Read::Stale => Ok(None),
+
+		Hosted::Cache::Manager::Read::Corrupt => {
+			Err(format!("performance entry `{Name}` is corrupt"))
+		},
+	}
+}
+
+/// Store one serde-typed performance payload atomically in the existing cache
+/// owner.
+pub fn Write_As<T:serde::Serialize>(
+	Root:&std::path::Path,
+
+	Name:&str,
+
+	Value:&T,
+) -> Result<(), String> {
+	let Key = Key(Name)?;
+
+	Manager(Root).Write(&Key, Value)
+}
+
 /// Read one stored performance report; miss or stale is `None`.
 pub fn Read(
 	Root:&std::path::Path,
 
 	Name:&str,
 ) -> Result<Option<Hosted::Stage::Budget::Report>, String> {
-	let Key = Key(Name)?;
+	let Report = Read_As::<Hosted::Stage::Budget::Report>(Root, Name)?;
 
-	match Manager(Root).Read::<Hosted::Stage::Budget::Report>(&Key) {
-		Hosted::Cache::Manager::Read::Hit(Report) => {
+	match Report {
+		Some(Report) => {
 			if Report.Schema.as_str() != super::Contract::Schema {
 				return Err(format!(
 					"performance entry `{Name}` has schema `{}`",
@@ -61,12 +99,7 @@ pub fn Read(
 			Ok(Some(Report))
 		},
 
-		Hosted::Cache::Manager::Read::Miss
-		| Hosted::Cache::Manager::Read::Stale => Ok(None),
-
-		Hosted::Cache::Manager::Read::Corrupt => {
-			Err(format!("performance entry `{Name}` is corrupt"))
-		},
+		None => Ok(None),
 	}
 }
 
@@ -78,7 +111,5 @@ pub fn Write(
 
 	Report:&Hosted::Stage::Budget::Report,
 ) -> Result<(), String> {
-	let Key = Key(Name)?;
-
-	Manager(Root).Write(&Key, Report)
+	Write_As(Root, Name, Report)
 }

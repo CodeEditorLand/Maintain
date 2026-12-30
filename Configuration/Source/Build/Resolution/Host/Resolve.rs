@@ -53,8 +53,8 @@ pub fn Fn(
 
 	let mut Resources:Vec<(String, String)> = Vec::new();
 
-	for Row in Rest::Bundle::ResourceTable::Collect::From_Host(&Host).Rows {
-		if Row.Mode != Rest::Bundle::ResourceTable::Model::Mode::Disk {
+	for Row in Common::Bundle::ResourceTable::Collect::From_Host(&Host).Rows {
+		if Row.Mode != Common::Bundle::ResourceTable::Model::Mode::Disk {
 			continue;
 		}
 
@@ -109,7 +109,7 @@ pub fn Fn(
 pub fn Host_And_Embedded(
 	Environment:&BBTreeMap<String, String>,
 ) -> (String, bool) {
-	let mut Env:BTreeMap<String, String> = BTreeMap::new();
+	let mut Env:BBTreeMap<String, String> = BBTreeMap::new();
 
 	if let Some(Value) = Environment.get("LandPreset") {
 		let _ = Env.insert(String::from("LandPreset"), Value.clone());
@@ -161,7 +161,7 @@ pub fn Host_And_Embedded(
 		Features:Vec::new(),
 	};
 
-	let mut Tiers:BTreeMap<String, String> = BTreeMap::new();
+	let mut Tiers:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let _ = Tiers.insert(
 		String::from("SchemeAssets"),
@@ -188,8 +188,6 @@ pub fn Host_And_Embedded_Of_Process() -> (String, bool) {
 
 	Host_And_Embedded(&Environment)
 }
-
-use std::collections::BTreeMap;
 
 use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

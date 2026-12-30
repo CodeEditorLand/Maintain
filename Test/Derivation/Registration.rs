@@ -35,19 +35,20 @@
 //! Because: adding a generator or domain without its CLI, ledger or gate
 //! registration is a compile/test failure instead of a silent orphan.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeSet;
 use clap::{CommandFactory, ValueEnum};
 use LibraryMaintain::{
 	CLI::Root::Struct as CLIRoot,
 	Codegen::Engine::{All::Operations, Verb::Enum as CodegenVerb},
-	Registry as GeneratorRegistry,
+	Registry,
 };
 
 const GateSource:&str = include_str!("../../Configuration/Source/Gate.rs");
+
+const GateChecksSource:&str =
+	include_str!("../../Configuration/Source/Gate/Checks.rs");
 
 const DerivationGateSource:&str =
 	include_str!("../../Configuration/Source/Gate/Derivation.rs");
@@ -58,11 +59,11 @@ fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 	let Root = root();
 
-	let Operation_Names:BTreeSet<&str> =
+	let Operation_Names:BBTreeSet<&str> =
 		Operations::Const.iter().map(|(Name, _)| *Name).collect();
 
 	// Classified non-operation verbs come from the registry rows themselves.
-	let Non_Operations:Vec<&str> = GeneratorRegistry::Codegen_Verbs()
+	let Non_Operations:Vec<&str> = Registry::Codegen_Verbs()
 		.iter()
 		.filter(|Each| Each.Operation_Order.is_none())
 		.map(|Each| Each.Name)
@@ -93,12 +94,12 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 		);
 	}
 
-	let Rows = ::Generator::Registry::Generators();
+	let Rows = ::GeneratorRegistry::Generators();
 
 	for &(Name, _) in Operations::Const {
 		let ID = format!("Maintain.Codegen.{Name}");
 
-		let Matches:Vec<&::Generator::Registry::Generator> =
+		let Matches:Vec<&::GeneratorRegistry::Generator> =
 			Rows.iter().filter(|Each| Each.ID == ID.as_str()).collect();
 
 		assert_eq!(
@@ -123,6 +124,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 		assert!(
 			Gate == "CodegenCheck"
 				|| GateSource.contains(&format!("\"{Gate}\""))
+				|| GateChecksSource.contains(&format!("\"{Gate}\""))
 				|| DerivationGateSource.contains(&format!("\"{Gate}\"")),
 			"{ID} gate `{Gate}` must be CodegenCheck or a named Gate row"
 		);
@@ -151,7 +153,7 @@ fn EveryCodegenVerbIsRegisteredInOperationsCLIAndLedger() {
 fn DedicatedDomainVerbsAreRegisteredInCLI() {
 	let Command = CLIRoot::command();
 
-	let Names:BTreeSet<String> = Command
+	let Names:BBTreeSet<String> = Command
 		.get_subcommands()
 		.map(|Each| Each.get_name().to_string())
 		.collect();
@@ -244,7 +246,7 @@ fn Verb_Source_Variants() -> Vec<(String, String, String)> {
 fn CodegenRegistryMatchesEnumOperationsAndHelp() {
 	let Variants = Verb_Source_Variants();
 
-	let Rows = GeneratorRegistry::Codegen_Verbs();
+	let Rows = Registry::Codegen_Verbs();
 
 	assert_eq!(
 		Variants.len(),
@@ -272,7 +274,7 @@ fn CodegenRegistryMatchesEnumOperationsAndHelp() {
 		);
 	}
 
-	let Expected = GeneratorRegistry::Codegen_Operations();
+	let Expected = Registry::Codegen_Operations();
 
 	let Recorded:Vec<(&str, CodegenVerb)> =
 		Operations::Const.iter().map(|(Name, Enum)| (*Name, *Enum)).collect();
@@ -293,14 +295,14 @@ fn CodegenRegistryMatchesEnumOperationsAndHelp() {
 		assert_eq!(Recorded_Enum, Expected_Enum, "operation enum at {Index}");
 	}
 
-	let Findings = GeneratorRegistry::Validate();
+	let Findings = Registry::Validate();
 
 	assert!(Findings.is_empty(), "registry findings: {Findings:?}");
 }
 
 #[test]
 fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
-	let Gates = GeneratorRegistry::Derivation_Gates();
+	let Gates = Registry::Derivation_Gates();
 
 	assert!(!Gates.is_empty(), "no derivation gates registered");
 
@@ -333,12 +335,12 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 
 	let Command = CLIRoot::command();
 
-	let Names:BTreeSet<String> = Command
+	let Names:BBTreeSet<String> = Command
 		.get_subcommands()
 		.map(|Each| Each.get_name().to_string())
 		.collect();
 
-	for Verb in ::Generator::Registry::CLI_Verbs() {
+	for Verb in ::GeneratorRegistry::CLI_Verbs() {
 		assert!(
 			Names.contains(Verb.Name),
 			"registry CLI verb `{}` is not a Maintain subcommand; registered: {Names:?}",
@@ -346,7 +348,7 @@ fn RegistryDrivesValidatorsGatesAndCLIVerbs() {
 		);
 	}
 
-	let Findings = GeneratorRegistry::Validate();
+	let Findings = Registry::Validate();
 
 	assert!(Findings.is_empty(), "registry findings: {Findings:?}");
 }

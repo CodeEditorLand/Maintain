@@ -4,7 +4,7 @@ pub(crate) fn Fn() -> PathBuf {
 	PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use LibraryMaintain::Build::{
 	Driver::Verify,

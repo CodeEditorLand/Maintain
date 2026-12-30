@@ -4,12 +4,7 @@
 /// module after the store exists.
 #[test]
 fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("maintain-infer-lower-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	std::fs::create_dir_all(&Root).expect("scratch directory");
+	let Root = TestSupport::Scratch::Dir::Fn("maintain-infer-lower", "tree");
 
 	let Knowledge = Root.join("Knowledge.redb");
 

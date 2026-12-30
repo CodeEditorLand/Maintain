@@ -18,8 +18,7 @@
 //!   yet; generated mirrors (Tier, ChannelRouteMap, Channel) and the profile
 //!   descriptors are read from their Rust owners in `Ingest`.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use Syntactic::TypeScript::Oxc::{
 	Allocator,
 	Ast::ast::{
@@ -84,14 +83,14 @@ fn String_Value(Value:&Expression) -> Option<String> {
 
 /// Parse the flavor overlays from `Overlays.ts`: `{ <Name>: { Tiers: {...},
 /// ProductFlavor: "..." | null } }`.
-pub fn Overlays(Text:&str) -> BTreeMap<String, Overlay> {
+pub fn Overlays(Text:&str) -> BBTreeMap<String, Overlay> {
 	let Allocator = Allocator::default();
 
 	let Some(Parsed) = Parsed(&Allocator, Text, "Overlays.ts") else {
-		return BTreeMap::new();
+		return BBTreeMap::new();
 	};
 
-	let mut Out:BTreeMap<String, Overlay> = BTreeMap::new();
+	let mut Out:BBTreeMap<String, Overlay> = BBTreeMap::new();
 
 	for Statement in &Parsed.program.body {
 		let Statement::VariableDeclaration(Decl) = Statement else {
@@ -118,7 +117,7 @@ pub fn Overlays(Text:&str) -> BTreeMap<String, Overlay> {
 					continue;
 				};
 
-				let mut Tiers:BTreeMap<String, String> = BTreeMap::new();
+				let mut Tiers:BBTreeMap<String, String> = BBTreeMap::new();
 
 				let mut ProductFlavor:Option<String> = None;
 

@@ -256,7 +256,7 @@ struct Table {
 fn Intern(
 	Pool:&mut Vec<String>,
 
-	Seen:&mut BTreeMap<String, usize>,
+	Seen:&mut BBTreeMap<String, usize>,
 
 	Text:&str,
 ) -> u16 {
@@ -282,7 +282,7 @@ fn Text_Column(
 
 	Pool:&mut Vec<String>,
 
-	Seen:&mut BTreeMap<String, usize>,
+	Seen:&mut BBTreeMap<String, usize>,
 ) -> Data {
 	Data::Text(Values.iter().map(|Each| Intern(Pool, Seen, Each)).collect())
 }
@@ -296,7 +296,7 @@ fn Slice_Column(
 
 	Pool:&mut Vec<String>,
 
-	Seen:&mut BTreeMap<String, usize>,
+	Seen:&mut BBTreeMap<String, usize>,
 ) -> Data {
 	let mut Starts:Vec<u16> = Vec::with_capacity(Values.len() + 1);
 
@@ -599,7 +599,7 @@ pub fn Rust(Map:&super::Model::Map) -> Result<String, String> {
 
 	let mut Pool:Vec<String> = Vec::new();
 
-	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Seen:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let Packages:Vec<(&'static str, Data)> = vec![
 		(
@@ -1530,7 +1530,7 @@ pub fn TypeScript(Map:&super::Model::Map) -> Result<String, String> {
 
 	let mut Pool:Vec<String> = Vec::new();
 
-	let mut Seen:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Seen:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let Packages:Vec<(&'static str, Data)> = vec![
 		(
@@ -2118,4 +2118,6 @@ pub fn JSON_Quote(Text:&str) -> Result<String, String> {
 		.map_err(|Why| format!("workspace topology render: {Why}"))
 }
 
-use std::{collections::BTreeMap, fmt::Write as _};
+use std::fmt::Write as _;
+
+use bbtree::unsync::BBTreeMap;

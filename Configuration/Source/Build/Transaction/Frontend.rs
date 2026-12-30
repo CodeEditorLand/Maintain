@@ -38,13 +38,13 @@
 //!   (`Hosted::Stage::Cache::{Store_Object,Read_Object,Restore}`). A changed
 //!   input fingerprint reads as stale (a miss) and a write atomically replaces
 //!   the slot through the manager.
-//! - Collection: after recording or refreshing the marker,
-//!   `Manager::Collect_Keeping` keeps the slot and enforces the manager limits
-//!   while `Hosted::Stage::Cache::Sweep_Objects` removes canonical Sky objects
-//!   no remaining valid `maintain-frontend` record references once older than
-//!   the temp grace, plus stale atomic-write temp files; leased entries and
-//!   their referenced objects are never evicted. Orphan object removals count
-//!   in the `pruned` counter.
+//! - Collection: after recording or refreshing the marker, the shared
+//!   `Hosted::Cache::Collect::Run` policy keeps the slot, enforces the manager
+//!   limits and removes canonical Sky objects no remaining valid
+//!   `maintain-frontend` record references once older than the temp grace, plus
+//!   stale atomic-write temp files; leased entries and their referenced objects
+//!   are never evicted. Removed entries, objects and temp files count in the
+//!   shared `pruned` counter.
 //! - Traces: with `LAND_REACTOR_BUILD=1`, one `[land-reactor-build]
 //!   frontend-cache ...` line per decision (hit, repair, miss, skip, gc) to
 //!   stderr, and fixed-size hit/repair/miss/skip/pruned counters
@@ -57,10 +57,12 @@
 //!   `.turbo`, `.git`, `Test`, `Documentation`), `Element/Wind/Source`,
 //!   `Element/Worker/Target`, the compiled Rest tree (`out`, extensions,
 //!   product.json, extensions.manifest.json, node_modules.asar and
-//!   node_modules), the frontend-shaping environment variables and the explicit
+//!   node_modules), the frontend-shaping environment variables, the explicit
 //!   test-build identity (`Environment::Test_Build`: mode, normalized roots and
-//!   harness), plus the `Maintain` binary's size/mtime. A rebuild of the
-//!   generator is a conservative miss.
+//!   harness) and the semantic pages-generator version
+//!   (`Fingerprint::GENERATOR`). Rebuilding the Maintain binary with unchanged
+//!   generator semantics keeps the cache warm; bump `GENERATOR` when pages
+//!   generation semantics change.
 //! - A time-based development `Increment` (`__INCREMENT__` and `Increment`
 //!   unset with `NODE_ENV` not `production`) embeds the current time in the
 //!   pages, so the stage is uncacheable and always runs (`skip`).

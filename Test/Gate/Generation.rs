@@ -35,3 +35,9 @@ pub mod UnallowlistedSpliceIsRefused;
 
 #[path = "Generation/BadProvenanceHeaderIsRefused.rs"]
 pub mod BadProvenanceHeaderIsRefused;
+
+#[path = "Generation/OutcomeCache.rs"]
+pub mod OutcomeCache;
+
+#[path = "Generation/BroadReadCache.rs"]
+pub mod BroadReadCache;

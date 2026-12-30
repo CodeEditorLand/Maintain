@@ -34,7 +34,5 @@ pub struct Struct {
 	pub Pins:BBTreeMap<String, usize>,
 }
 
-use std::path::{Path, PathBuf};
-
 use bbtree::unsync::BBTreeMap;
-use serde::{Deserialize, Serialize};
+use serde::Serialize;

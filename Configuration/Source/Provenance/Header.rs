@@ -7,7 +7,11 @@
 //!   to be a `Hosted::Provenance` banner for `Producer`; an unversioned banner,
 //!   a banner carrying `Version` and a banner carrying a schema tag (for
 //!   example `(Land.ContributionGraph/1)`) are all accepted once the producer
-//!   matches.
+//!   matches. The file is streamed through a buffered reader for at most the
+//!   first 64 lines, so the gate never reads a whole generated output into
+//!   memory; a file that cannot be opened, or a read/UTF-8 error inside that
+//!   banner window, yields no banner (the same result as an unreadable file),
+//!   and bytes after the window are never decoded.
 //! - `MUST` ignore outputs of another extension, section outputs and paths
 //!   under `Target/`; missing files are reported by the digest check, not here.
 //!
@@ -41,8 +45,8 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	let Text = match std::fs::read_to_string(Root.join(Path)) {
-		Ok(Text) => Text,
+	let File = match std::fs::File::open(Root.join(Path)) {
+		Ok(File) => File,
 
 		Err(_) => return Ok(()),
 	};
@@ -56,11 +60,25 @@ pub fn Fn(
 	// The producer is the identity; a banner may carry a generator version or
 	// a schema tag (for example `(Land.ContributionGraph/1)` while the ledger
 	// Version is `contribution-graph/1`), so an exact version match or the
-	// producer-only match both satisfy the header check.
-	let Found = Text.lines().take(64).any(|Line| {
-		Hosted::Provenance::Match::Fn(Line, Producer, Version)
-			|| Hosted::Provenance::Match::Fn(Line, Producer, None)
-	});
+	// producer-only match both satisfy the header check. Only the first 64
+	// lines are read; an I/O or UTF-8 error inside that window is treated as an
+	// unreadable file (no banner).
+	let mut Found = false;
+
+	for Line in std::io::BufRead::lines(std::io::BufReader::new(File)).take(64)
+	{
+		let Ok(Line) = Line else {
+			return Ok(());
+		};
+
+		if Hosted::Provenance::Match::Fn(&Line, Producer, Version)
+			|| Hosted::Provenance::Match::Fn(&Line, Producer, None)
+		{
+			Found = true;
+
+			break;
+		}
+	}
 
 	match Found {
 		true => Ok(()),

@@ -186,8 +186,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Shrink_Notes:Vec<String> = Vec::new();
 
-	let mut Matched:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Matched:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Legacy_Hits:usize = 0;
 
@@ -463,6 +462,8 @@ fn Ignored_File(Name:&str) -> bool {
 	) || Name.contains(".test.")
 		|| Name.contains(".spec.")
 }
+
+use bbtree::unsync::BBTreeSet;
 
 use crate::Validate::{
 	Options,

@@ -9,7 +9,7 @@
 //! ## Limits
 //!
 //! - Owns no shape; `Substrate/Factory/Lexeme` owns the shared lexicon and
-//!   `Maintain::Lexeme` owns Maintain's `Take_Ok_Unless` shape.
+//!   `Repository::Lexeme` owns the `Take_Ok_Unless` shape its walk needs.
 
 L! {
 	local M

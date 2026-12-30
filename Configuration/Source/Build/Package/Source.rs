@@ -18,8 +18,7 @@
 //!   override), the node facts (`Build::Contract::Target::Node::{Resolve,
 //!   Executable}`; version from `Element/SideCar/Cache.json`, falling back to
 //!   the executable's `--version`), and the HTTP entrypoint candidate.
-//! - `Host_Label() -> String`: the portable host directory name (`win-x64`,
-//!   `linux-x64`, `mac-arm64`, with the other supported host labels).
+//! - The portable host directory name comes from `Runtime::Host::Label::Fn`.
 //! - `Package_Root` defaults to `<BuiltRoot>/<Host>/<Plan.Staging>`;
 //!   `BuiltRoot` defaults to `<Root>/built`.
 //! - `MUST` refuse a staging path that is not `<Preset>/<Icon>/<Profile>` and a
@@ -36,35 +35,13 @@
 //! - Does not touch the filesystem beyond reading the cache, the product
 //!   document and the host Node resolution; `Copy` owns materialization.
 
-/// The portable host directory label for the current host.
-pub fn Host_Label() -> String {
-	(match (std::env::consts::OS, std::env::consts::ARCH) {
-		("windows", "x86_64") => "win-x64",
-
-		("windows", "aarch64") => "win-arm64",
-
-		("linux", "x86_64") => "linux-x64",
-
-		("linux", "aarch64") => "linux-arm64",
-
-		("macos", "aarch64") => "mac-arm64",
-
-		("macos", "x86_64") => "mac-x64",
-
-		(OS, Architecture) => {
-			return format!("{OS}-{Architecture}");
-		},
-	})
-	.to_string()
-}
-
 /// Derive the typed package source for one canonical plan.
 pub fn Derive(
 	Root:&Path,
 
 	Plan:&crate::Build::Resolution::Plan::Struct,
 
-	Environment:&HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 
 	Request:&crate::Build::Package::Stage::Request,
 ) -> Result<Package_Source, String> {
@@ -108,7 +85,7 @@ pub fn Derive(
 
 	let Commit = Commit_Of(Root);
 
-	let Host = Host_Label();
+	let Host = ::Runtime::Host::Label::Fn();
 
 	let Built_Root = match &Request.Built_Root {
 		Some(Path) if Path.is_absolute() => Path.clone(),
@@ -433,6 +410,8 @@ fn Node_Version(
 	}
 }
 
-use std::{collections::HashMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 use super::Schema::{Executable_Facts, Node_Facts, Package_Source};

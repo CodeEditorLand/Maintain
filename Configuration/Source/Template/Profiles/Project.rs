@@ -24,35 +24,6 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 		Common::Profile::Layout::Build::GeneratedProfilesDirectory::Const,
 	);
 
-	let mut Outputs:Vec<(PathBuf, String)> = Vec::new();
-
-	for Profile in &Resolved {
-		Outputs.push((
-			Profiles_Dir.join(format!("{}.toml", Profile.Name)),
-			Render::Profile::Fn(Profile)?,
-		));
-	}
-
-	Outputs.push((
-		LandRoot
-			.join(Common::Profile::Layout::Build::GeneratedPairingsFile::Const),
-		Render::Pairings::Fn(&Resolved)?,
-	));
-
-	Outputs.push((
-		LandRoot
-			.join(Common::Profile::Layout::Build::GeneratedAliasesFile::Const),
-		Render::Aliases::Fn(&Resolved)?,
-	));
-
-	Outputs.push((
-		LandRoot.join(
-			Common::Profile::Layout::Build::GeneratedProfileDescriptorsFile::Const,
-		),
-
-		Render::Descriptors::Fn(&Resolved),
-	));
-
 	let Expected:BBTreeSet<String> =
 		Resolved.iter().map(|Each| format!("{}.toml", Each.Name)).collect();
 
@@ -70,27 +41,79 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
 
 	let mut Changed = !Stale.is_empty();
 
-	for (Path, Text) in &Outputs {
-		if std::fs::read_to_string(Path).ok().as_deref() != Some(Text.as_str())
-		{
-			Changed = true;
+	if !DryRun {
+		M!((std::fs::create_dir_all(&Profiles_Dir)) |> Context(Profiles_Dir.display()))?;
+
+		for Path in Stale {
+			M!((std::fs::remove_file(&Path)) |> Context(Path.display()))?;
 		}
 	}
 
-	if DryRun {
-		return Ok(Changed);
+	let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
+
+	for Profile in &Resolved {
+		let Path = Profiles_Dir.join(format!("{}.toml", Profile.Name));
+
+		let At = crate::Template::Stage::At(LandRoot, &Path);
+
+		let Each = crate::Template::Stage::Project_Text(
+			LandRoot,
+			&Manager,
+			&format!("profile/{}", Profile.Name),
+			&At,
+			&Digest::Profile(Profile),
+			DryRun,
+			|| Render::Profile::Fn(Profile),
+		)?;
+
+		Changed = Changed || Each;
 	}
 
-	M!((std::fs::create_dir_all(&Profiles_Dir)) |> Context(Profiles_Dir.display()))?;
+	let Pairings_Path = LandRoot
+		.join(Common::Profile::Layout::Build::GeneratedPairingsFile::Const);
 
-	for Path in Stale {
-		M!((std::fs::remove_file(&Path)) |> Context(Path.display()))?;
-	}
+	let Each = crate::Template::Stage::Project_Text(
+		LandRoot,
+		&Manager,
+		"pairings",
+		&crate::Template::Stage::At(LandRoot, &Pairings_Path),
+		&Digest::Pairings(&Resolved),
+		DryRun,
+		|| Render::Pairings::Fn(&Resolved),
+	)?;
 
-	for (Path, Text) in &Outputs {
-		Hosted::File::WriteChanged::Fn(Path, Text)
-			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
-	}
+	Changed = Changed || Each;
+
+	let Aliases_Path = LandRoot
+		.join(Common::Profile::Layout::Build::GeneratedAliasesFile::Const);
+
+	let Each = crate::Template::Stage::Project_Text(
+		LandRoot,
+		&Manager,
+		"aliases",
+		&crate::Template::Stage::At(LandRoot, &Aliases_Path),
+		&Digest::Aliases(&Resolved),
+		DryRun,
+		|| Render::Aliases::Fn(&Resolved),
+	)?;
+
+	Changed = Changed || Each;
+
+	let Descriptors_Path = LandRoot.join(
+		Common::Profile::Layout::Build::GeneratedProfileDescriptorsFile::Const,
+	);
+
+	let Each = crate::Template::Stage::Project_Text(
+		LandRoot,
+		&Manager,
+		"descriptors",
+		&crate::Template::Stage::At(LandRoot, &Descriptors_Path),
+		&Digest::Descriptors(&Resolved),
+		DryRun,
+		|| Ok(Render::Descriptors::Fn(&Resolved)),
+	)?;
+
+	Changed = Changed || Each;
 
 	Ok(Changed)
 }
@@ -101,7 +124,7 @@ use bbtree::unsync::BBTreeSet;
 
 use crate::{
 	Configuration,
-	Template::Profiles::{Render, Resolve, Source, Validate},
+	Template::Profiles::{Digest, Render, Resolve, Source, Validate},
 };
 
 #[cfg(test)]

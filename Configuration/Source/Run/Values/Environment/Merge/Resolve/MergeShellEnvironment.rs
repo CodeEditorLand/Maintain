@@ -1,7 +1,7 @@
 //! # Run::Values::Environment::Merge::Resolve::MergeShellEnvironment: the second layer
 
 /// Merge the shell variables the build system owns, the second layer.
-pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
+pub(crate) fn Fn(Environment:&mut BBTreeMap<String, String>) {
 	for Variable in super::ShellVariables::Const
 		.iter()
 		.copied()
@@ -18,4 +18,4 @@ pub(crate) fn Fn(Environment:&mut HashMap<String, String>) {
 	}
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;

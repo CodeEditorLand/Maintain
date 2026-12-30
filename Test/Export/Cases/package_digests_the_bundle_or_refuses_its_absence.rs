@@ -4,10 +4,7 @@
 /// one.
 #[test]
 fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("maintain-export-package-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = TestSupport::Scratch::Dir::Fn("maintain-export-package", "tree");
 
 	// The package hook resolves the host's bundle layout (`.app` on macOS, an
 	// installer directory on Windows and Linux); the fixture follows it.
@@ -70,12 +67,8 @@ fn Fn() {
 /// skipped.
 #[test]
 fn No_Bundle() {
-	let Root = std::env::temp_dir().join(format!(
-		"maintain-export-package-no-bundle-{}",
-		std::process::id()
-	));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root =
+		TestSupport::Scratch::Dir::Fn("maintain-export-package", "no-bundle");
 
 	let Binary = Root
 		.join(format!("Target/debug/Mountain{}", std::env::consts::EXE_SUFFIX));

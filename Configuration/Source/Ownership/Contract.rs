@@ -55,6 +55,12 @@ pub const Finding_Internal_JSON:&str = "InternalJSONArtifact";
 /// Finding: a declared checked-in output is missing on disk.
 pub const Finding_Missing_Artifact:&str = "MissingArtifact";
 
+/// Finding: two checked-in generated artifacts hold byte-identical content.
+pub const Finding_Duplicate_Content:&str = "DuplicateArtifactContent";
+
+/// Schema tag of the content-addressed artifact manifest.
+pub const Manifest_Schema:&str = "Land.ArtifactManifest/1";
+
 /// The crate that owns an Element's code.
 pub fn Owner_Crate(Owner:&str) -> String {
 	if Owner.is_empty() { String::new() } else { format!("Library{Owner}") }

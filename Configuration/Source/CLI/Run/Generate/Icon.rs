@@ -20,8 +20,10 @@ pub fn Fn(
 	// `Maintain Icon --Profile <name>` selects that profile's variant instead
 	// of silently writing the tracked default set. An explicit Variant/Flavor
 	// with a custom profile keeps the flavour-overlay fallback.
-	let ProfileIcon =
-		Profile.as_deref().and_then(crate::Icon::Variant::Enum::Of_Profile);
+	let ProfileIcon = Profile
+		.as_deref()
+		.and_then(crate::Build::Resolution::Profile_Descriptor::Icon_Of_Profile)
+		.and_then(::Icon::Variant::Enum::From_Key);
 
 	let Selected =
 		(Variant.is_some() || Flavor.is_some()) || ProfileIcon.is_some();
@@ -40,12 +42,12 @@ pub fn Fn(
 		Resolution
 			.Environment
 			.get("IconVariant")
-			.and_then(|Key| crate::Icon::Variant::Enum::From_Key(Key))
+			.and_then(|Key| ::Icon::Variant::Enum::From_Key(Key))
 			.unwrap_or_else(|| {
-				crate::Icon::Variant::Enum::Of_Flavors(&Resolution.Flavor)
+				::Icon::Variant::Enum::Of_Flavors(&Resolution.Flavor)
 			})
 	} else {
-		crate::Icon::Variant::Enum::Default
+		::Icon::Variant::Enum::Default
 	};
 
 	let Output = match Output {
@@ -64,16 +66,15 @@ pub fn Fn(
 	};
 
 	let Mode = if Check {
-		crate::Icon::Set::Mode::Check
+		::Icon::Set::Mode::Check
 	} else if DryRun {
-		crate::Icon::Set::Mode::DryRun
+		::Icon::Set::Mode::DryRun
 	} else {
-		crate::Icon::Set::Mode::Write
+		::Icon::Set::Mode::Write
 	};
 
-	let Report =
-		crate::Icon::Fn::Ensure(&LandRoot, IconVariant, &Output, "", Mode)
-			.map_err(Enum::Refused)?;
+	let Report = ::Icon::Fn::Ensure(&LandRoot, IconVariant, &Output, "", Mode)
+		.map_err(Enum::Refused)?;
 
 	println!(
 		"icon: {} ({}) -> {}",
@@ -87,14 +88,14 @@ pub fn Fn(
 	}
 
 	match Mode {
-		crate::Icon::Set::Mode::DryRun => {
+		::Icon::Set::Mode::DryRun => {
 			println!(
 				"icon: dry run, {} file(s) would be generated",
 				Report.Set.Files.len()
 			);
 		},
 
-		crate::Icon::Set::Mode::Check => {
+		::Icon::Set::Mode::Check => {
 			if !Report.Changed.is_empty() {
 				eprintln!(
 					"icon: {} file(s) differ from the rendered source: {}",
@@ -108,7 +109,7 @@ pub fn Fn(
 			println!("icon: up to date");
 		},
 
-		crate::Icon::Set::Mode::Write => {
+		::Icon::Set::Mode::Write => {
 			if Report.Changed.is_empty() {
 				println!("icon: up to date");
 			} else {
@@ -125,8 +126,8 @@ pub fn Fn(
 	// `Maintain Icon --Flavor <variant>` refreshes the same titlebar/product
 	// icon the build's Tauri set uses. A bare `Maintain Icon` keeps writing the
 	// tracked default set only.
-	if Selected && Mode == crate::Icon::Set::Mode::Write {
-		let Workbench = crate::Icon::Workbench::Publish(&LandRoot, IconVariant)
+	if Selected && Mode == ::Icon::Set::Mode::Write {
+		let Workbench = ::Icon::Workbench::Publish(&LandRoot, IconVariant)
 			.map_err(Enum::Refused)?;
 
 		if !Workbench.is_empty() {

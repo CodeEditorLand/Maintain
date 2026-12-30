@@ -45,6 +45,6 @@ Syntactic = { workspace = true }
 # --- External crates ---
 bbtree = { workspace = true }
 serde = { workspace = true }
-# The deterministic JSON and canonical-digest helpers the registry rows and DCE JSON owner emit.
+# The deterministic JSON and canonical-digest helpers the provenance, DCE and fact owners emit.
 serde_json = { workspace = true }
 thiserror = { workspace = true }

@@ -21,8 +21,13 @@
 //!   restores or writes. A miss runs the generator (which writes
 //!   write-if-changed) and records the declared outputs and their objects
 //!   (sections through `Provenance::Digest::Read_Stage_Section`) unless
-//!   `DryRun` is set. Cache outcomes are reported through
-//!   `Hosted::Stage::Detail`.
+//!   `DryRun` is set. The configuration identity includes the declared output
+//!   list digest, so removing or adding a declared output misses and re-runs
+//!   the verb. On a successful miss, plain-file outputs recorded by the
+//!   previous marker of the verb slot that the current declaration no longer
+//!   lists are deleted through the one generation-effect interpreter
+//!   (`Emit::Apply::Fn` with `Delete`); a dry run reports them without
+//!   deleting. Cache outcomes are reported through `Hosted::Stage::Detail`.
 //! - `MUST` cover every `Verb::Enum` variant (mechanism: `Registry::Validate()`
 //!   reports `UnregisteredCodegenVariant` and `Test/Derivation/Registration.rs`
 //!   fails when the enum and registry sets differ).
@@ -36,6 +41,10 @@
 //! - Does not resolve the Land root; the caller resolves it.
 //! - Does not enforce `DryRun` itself; each registry row's dispatch wrapper
 //!   decides with it.
+//! - Stale plain-file outputs are identified from the previous recorded marker
+//!   of the verb slot; a cold or cleared cache cannot name orphans from older
+//!   runs, section/virtual rows are never deleted, and directory outputs are
+//!   pruned by their owning generator (`Codegen::Output::Prune`).
 //! - Does not spawn programs; the generator modules reach `Runtime::Command`.
 //!
 //! Because: the registry row owns the spelling, help text, build order,
@@ -70,9 +79,9 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 				);
 			};
 
-			let Generator = ::Generator::Registry::Generators()
+			let Generator = ::GeneratorRegistry::Generators()
 				.iter()
-				.find(|Each| Each.ID == Row.Ledger_ID);
+				.find(|Each| Each.ID == crate::Registry::Ledger_ID(Row));
 
 			let Some(Generator) = Generator else {
 				let Outcome = (Row.Run)(LandRoot, DryRun);
@@ -109,12 +118,18 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 					Generator.Inputs,
 				);
 
+			let Output_Refs:Vec<&str> =
+				Generator.Outputs.iter().copied().collect();
+
+			let Outputs_Digest = Hosted::Stage::Digest_Parts(&Output_Refs);
+
 			let Configuration =
 				::Generator::Provenance::Digest::Configuration_Digest(&[
 					("stage", "maintain-codegen"),
 					("operation", Row.Name),
 					("schema", Generator.Schema),
 					("dry-run", if DryRun { "true" } else { "false" }),
+					("outputs", Outputs_Digest.as_str()),
 				]);
 
 			let Identity = Hosted::Stage::Cache::Identity::New(
@@ -171,7 +186,17 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 				},
 
 				Hosted::Stage::Cache::Probe::Miss { Cache, Why } => {
-					let Outcome = (Row.Run)(LandRoot, DryRun);
+					let Previous =
+						Hosted::Stage::Cache::Previous(&Manager, &Identity);
+
+					let Outcome = match (Row.Run)(LandRoot, DryRun) {
+						Ok(Changed) => {
+							Remove_Stale(LandRoot, Previous, DryRun)
+								.map(|Removed| Changed || Removed)
+						},
+
+						Err(Why) => Err(Why),
+					};
 
 					let mut Output_Digest = None;
 
@@ -248,8 +273,99 @@ pub fn Fn(LandRoot:&Path, Operation:Verb::Enum, DryRun:bool) -> Type<bool> {
 	Outcome
 }
 
+/// Delete plain-file outputs recorded by the previous marker that the current
+/// declaration no longer lists, through the one generation-effect interpreter.
+/// A dry run reports whether a stale file exists without deleting it; section
+/// and virtual rows and files still covered by a current declaration are left
+/// untouched.
+fn Remove_Stale(
+	LandRoot:&Path,
+
+	Previous:Option<Hosted::Stage::Cache::Marker>,
+
+	DryRun:bool,
+) -> Type<bool> {
+	let Some(Previous) = Previous else {
+		return Ok(false);
+	};
+
+	let mut Changed = false;
+
+	for Old in &Previous.Outputs {
+		if Old.At.contains('#') {
+			continue;
+		}
+
+		let Relative = Old.At.trim_end_matches('/').replace('\\', "/");
+
+		if Declared_Output(&Relative) {
+			continue;
+		}
+
+		let Some(At) = Hosted::Stage::Cache::Output_Path(LandRoot, &Old.At)
+		else {
+			continue;
+		};
+
+		if At.is_dir() {
+			continue;
+		}
+
+		let Effect = Effect::Enum::Delete { Path:At.display().to_string() };
+
+		let Outcome = ::Generator::Codegen::Engine::Emit::Apply::Fn(
+			&Effect, DryRun, None,
+		)
+		.map_err(|Why| {
+			Enum::Manifest(format!("stale output `{}`: {Why}", Old.At))
+		})?;
+
+		Changed |= Outcome.Changed;
+	}
+
+	Ok(Changed)
+}
+
+/// Whether any current generator or derivation declaration still names
+/// `Relative` (or a directory containing it); a stale output claimed by another
+/// owner is never deleted.
+fn Declared_Output(Relative:&str) -> bool {
+	let Matches = |Raw:&str| {
+		let File = Raw.split('#').next().unwrap_or(Raw).trim();
+
+		let Cleaned = File.trim_end_matches('/').replace('\\', "/");
+
+		Cleaned == Relative
+			|| Relative.starts_with(format!("{Cleaned}/").as_str())
+	};
+
+	let Generators = ::GeneratorRegistry::Generators();
+
+	if Generators
+		.iter()
+		.any(|Each| Each.Outputs.iter().any(|Declared| Matches(*Declared)))
+	{
+		return true;
+	}
+
+	let Derivations = ::GeneratorRegistry::Derivations();
+
+	if Derivations.iter().any(|Each| {
+		Each.Ledger.Outputs.iter().any(|Declared| Matches(*Declared))
+	}) {
+		return true;
+	}
+
+	let Others = ::GeneratorRegistry::Other_Artifacts();
+
+	Others.iter().any(|Each| {
+		Each.Ledger.Outputs.iter().any(|Declared| Matches(*Declared))
+	})
+}
+
 use std::path::Path;
 
+use Store::Build::Generation::Effect;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use super::Verb;

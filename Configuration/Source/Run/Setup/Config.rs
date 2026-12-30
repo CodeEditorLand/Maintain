@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `New(Argument:&Argument, EnvironmentVariables:HashMap<String, String>) ->
-//!   Self`: build one configuration from the argument switches and a resolved
-//!   environment.
+//! - `New(Argument:&Argument, EnvironmentVariables:BBTreeMap<String, String>)
+//!   -> Self`: build one configuration from the argument switches and a
+//!   resolved environment.
 //! - `IsDebug(&self) -> bool`: true only when the debug variable equals
 //!   `"true"`.
 //! - `Selected(&self) -> Option<String>`: the explicit `Workbench`, otherwise
@@ -30,7 +30,7 @@ pub struct Struct {
 
 	/// The environment the run resolved.
 	#[serde(rename = "env_vars")]
-	pub EnvironmentVariables:HashMap<String, String>,
+	pub EnvironmentVariables:BBTreeMap<String, String>,
 
 	/// Whether hot reload is enabled.
 	#[serde(rename = "hot_reload")]
@@ -59,6 +59,7 @@ pub mod New;
 
 pub mod Selected;
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};

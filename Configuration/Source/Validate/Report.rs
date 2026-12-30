@@ -224,6 +224,97 @@ impl Report {
 		Value
 	}
 
+	/// The `--JSON` object with several optional extra top-level keys; each
+	/// key replaces an existing key of the same name.
+	pub fn To_JSON_With_Extras(
+		&self,
+
+		Strict:bool,
+
+		Extras:&[(&str, serde_json::Value)],
+	) -> serde_json::Value {
+		let mut Value = self.To_JSON(Strict);
+
+		if let Some(Object) = Value.as_object_mut() {
+			for (Key, Extra) in Extras {
+				Object.insert((*Key).to_string(), Extra.clone());
+			}
+		}
+
+		Value
+	}
+
+	/// Canonical JSON lines of this report owner: one line per result row and
+	/// one final summary line (`kind: "summary"`).
+	pub fn To_JSONL(&self, Strict:bool) -> String {
+		let mut Out = String::new();
+
+		for Each in &self.Results {
+			let Value = serde_json::json!({
+				"check": Each.Check,
+				"detail": Each.Detail,
+				"kind": "result",
+				"level": Each.Level.As_Str(),
+			});
+
+			if let Ok(Line) = serde_json::to_string(&Value) {
+				Out.push_str(&Line);
+
+				Out.push('\n');
+			}
+		}
+
+		let Counts = self.Counts();
+
+		let Summary = serde_json::json!({
+			"counts": {
+				"error": Counts.Error,
+				"info": Counts.Info,
+				"pass": Counts.Pass,
+				"warning": Counts.Warning,
+			},
+			"kind": "summary",
+			"name": self.Name,
+			"ok": self.Ok(Strict),
+			"strict": Strict,
+		});
+
+		if let Ok(Line) = serde_json::to_string(&Summary) {
+			Out.push_str(&Line);
+
+			Out.push('\n');
+		}
+
+		Out
+	}
+
+	/// Print the report with several optional extra top-level JSON keys; the
+	/// plain text form is delegated to `Print` unchanged.
+	pub fn Print_With_Extras(
+		&self,
+
+		JSON:bool,
+
+		Quiet:bool,
+
+		Strict:bool,
+
+		Extras:&[(&str, serde_json::Value)],
+	) -> bool {
+		if !JSON {
+			return self.Print(false, Quiet, Strict);
+		}
+
+		let Passed = self.Ok(Strict);
+
+		let Text = serde_json::to_string_pretty(&self.To_JSON_With_Extras(Strict, Extras))
+			.unwrap_or_else(|_| String::from("{}"));
+
+		println!("{Text}");
+
+		Passed
+	}
+
 	/// Print the report with one optional extra top-level JSON key; the plain
 	/// text form is delegated to `Print` unchanged.
 	pub fn Print_With(

@@ -10,7 +10,7 @@ pub(crate) struct Struct<'a> {
 	pub(super) Required:&'a [String],
 }
 
-use std::{collections::HashMap, fs, path::Path};
+use std::{fs, path::Path};
 
 use serde::Serialize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

@@ -1,0 +1,46 @@
+# Query - The tracked identity query leaf crate: demand evaluation, tracked inputs and the exchange surface.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Query - The tracked identity query leaf crate: demand evaluation, tracked inputs and the exchange surface."
+edition.workspace = true
+license.workspace = true
+name = "Query"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Query"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Derive = { workspace = true }
+Generator = { workspace = true }
+Identity = { workspace = true }
+Intake = { workspace = true }
+Knowledge = { workspace = true }
+Lexeme = { workspace = true }
+Lower = { workspace = true }
+Runtime = { workspace = true }
+Store = { workspace = true }
+Tabular = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+git2 = { workspace = true }
+quote = { workspace = true }
+salsa = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+syn = { workspace = true }
+toml = { workspace = true }

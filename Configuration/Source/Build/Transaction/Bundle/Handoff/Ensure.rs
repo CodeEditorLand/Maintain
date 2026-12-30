@@ -12,7 +12,7 @@ pub fn Fn(
 
 	Plan:&Decision::Struct,
 
-	Environment:&mut HashMap<String, String>,
+	Environment:&mut BBTreeMap<String, String>,
 
 	Rest:&str,
 
@@ -203,11 +203,9 @@ pub fn Fn(
 	})
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet, HashMap},
-	path::{Component, Path, PathBuf},
-};
+use std::path::{Component, Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 

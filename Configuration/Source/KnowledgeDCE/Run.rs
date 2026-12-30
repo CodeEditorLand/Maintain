@@ -34,11 +34,9 @@
 //! - A write failure is returned as an error; a failed invariant is reported in
 //!   `Ok` and in the certificate, not as an error.
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 use ::Generator::KnowledgeDCE::Contract::{
 	ArtifactDirectory,
@@ -282,7 +280,7 @@ fn Prepared(
 pub fn Artifact_Root(Root:&Path) -> PathBuf { Join(Root, ArtifactDirectory) }
 
 /// A helper for callers that want the digest map as a JSON value.
-pub fn Digests_JSON(Digests:&BTreeMap<String, String>) -> Value {
+pub fn Digests_JSON(Digests:&BBTreeMap<String, String>) -> Value {
 	::Generator::KnowledgeDCE::JSON::StrMap(Digests)
 }
 

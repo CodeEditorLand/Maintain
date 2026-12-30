@@ -11,7 +11,7 @@ pub(crate) fn Fn(
 
 	HasFeatures:bool,
 
-	Environment:&mut HashMap<String, String>,
+	Environment:&mut BBTreeMap<String, String>,
 ) {
 	if HasFeatures {
 		return;
@@ -48,8 +48,9 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command::Stream;

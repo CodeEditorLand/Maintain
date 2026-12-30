@@ -58,7 +58,7 @@ pub struct Struct {
 	pub Completed:Vec<Completed>,
 }
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::Record::{
 	Document::{ModuleTree::Struct as ModuleTree, Source::Struct as Source},

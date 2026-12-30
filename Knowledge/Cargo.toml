@@ -27,6 +27,8 @@ path = "Source/Library.rs"
 # The one error enum and result alias the database and record readers refuse with.
 Generator = { workspace = true }
 Identity = { workspace = true }
+# The local `M!` lexeme name resolved against the shared Factory lexicon.
+Lexeme = { workspace = true }
 Tabular = { workspace = true }
 
 # --- External crates ---

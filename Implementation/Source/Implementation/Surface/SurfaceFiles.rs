@@ -19,6 +19,8 @@ pub fn Fn(
 
 	Family:&str,
 ) -> Result<Vec<String>, String> {
+	Hosted::Scan::Cache::Bind(LandRoot);
+
 	let Root = LandRoot.join(Directory);
 
 	let mut Out:Vec<String> = Vec::new();
@@ -32,9 +34,6 @@ pub fn Fn(
 	Ok(Roots(Family, &Out))
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
 use crate::Surface::{Roots::Fn as Roots, Walk::Fn as Walk};

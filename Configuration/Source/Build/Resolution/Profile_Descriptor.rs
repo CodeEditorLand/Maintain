@@ -87,6 +87,11 @@ pub fn For_Profile(Name:&str) -> Option<&'static Descriptor> {
 		.or_else(|| Name.strip_suffix("-reactor").and_then(|Base| Find(Base)))
 }
 
+/// The resolved icon variant key for one generated route profile.
+pub fn Icon_Of_Profile(Name:&str) -> Option<&'static str> {
+	For_Profile(Name).map(|Each| Each.Icon)
+}
+
 /// Whether one profile is a release build.
 ///
 /// A generated route profile owns its Cargo compiler profile in the
@@ -101,7 +106,7 @@ pub fn For_Profile(Name:&str) -> Option<&'static Descriptor> {
 pub fn Is_Release(
 	Profile:&str,
 
-	Environment:&std::collections::HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 ) -> bool {
 	if let Some(Descriptor) = For_Profile(Profile) {
 		return Descriptor.Cargo_Profile == "release";
@@ -121,9 +126,7 @@ pub fn Is_Release(
 /// Reads `Profile` then `LandBundleProfile` (the generated name published by
 /// `Build::Contract::Decision::Environment_Pairs`) and applies [`Is_Release`].
 /// Without a profile name only `NODE_ENV=production` is release.
-pub fn Environment_Is_Release(
-	Environment:&std::collections::HashMap<String, String>,
-) -> bool {
+pub fn Environment_Is_Release(Environment:&BBTreeMap<String, String>) -> bool {
 	let Profile = Environment
 		.get("Profile")
 		.or_else(|| Environment.get("LandBundleProfile"))
@@ -139,7 +142,7 @@ pub fn Environment_Is_Release(
 pub fn Apply(
 	Descriptor:&Descriptor,
 
-	Environment:&mut std::collections::HashMap<String, String>,
+	Environment:&mut BBTreeMap<String, String>,
 ) {
 	let Features =
 		crate::Build::Resolution::Route::Output::Cargo_Features::From_Descriptor(
@@ -159,3 +162,5 @@ pub fn Apply(
 pub mod Generated;
 
 pub mod Invariants;
+
+use bbtree::unsync::BBTreeMap;

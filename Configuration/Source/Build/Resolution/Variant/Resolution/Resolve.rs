@@ -82,8 +82,9 @@ pub fn Fn(
 	// its icon in the descriptor; only a custom profile without a descriptor
 	// falls back to the flavour overlays.
 	let IconVariant = Profile
-		.and_then(crate::Icon::Variant::Enum::Of_Profile)
-		.unwrap_or_else(|| crate::Icon::Variant::Enum::Of_Flavors(&Selected));
+		.and_then(crate::Build::Resolution::Profile_Descriptor::Icon_Of_Profile)
+		.and_then(::Icon::Variant::Enum::From_Key)
+		.unwrap_or_else(|| ::Icon::Variant::Enum::Of_Flavors(&Selected));
 
 	let _ = Environment
 		.insert(String::from("IconVariant"), IconVariant.Key().to_string());

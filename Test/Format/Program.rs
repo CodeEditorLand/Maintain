@@ -92,7 +92,7 @@ fn Chunk_Keeps_Every_Call_Under_The_Command_Line_Limit() {
 
 use std::path::PathBuf;
 
-use LibraryMaintain::Format::Program::Rust::{Budget, Chunk};
+use ::Format::Program::Rust::{Budget, Chunk};
 
 /// Characters the resolved program path, the fixed flags and the terminating
 /// NUL add to one call; `Budget::Const`'s headroom covers more than this.

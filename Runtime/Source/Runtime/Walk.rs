@@ -43,5 +43,8 @@ pub mod Shared;
 #[path = "Walk/Skip.rs"]
 pub mod Skip;
 
+#[path = "Walk/Source.rs"]
+pub mod Source;
+
 #[path = "Walk/Working.rs"]
 pub mod Working;

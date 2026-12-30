@@ -30,6 +30,24 @@
 //!   reports pass, malformed reports fail and recorded regressions fail.
 //! - `MUST` write only temporary directories, never `Target` or the repository.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
+
 #[test]
 fn Catalog_Covers_Every_Dimension_With_Relative_Tolerances() {
 	assert!(LibraryMaintain::Performance::Catalog::Validate().is_empty());
@@ -63,15 +81,13 @@ fn Catalog_Covers_Every_Dimension_With_Relative_Tolerances() {
 
 #[test]
 fn Evaluate_Fails_Only_On_Meaningful_Regression() {
-	use std::collections::BTreeMap;
-
 	let Rows = LibraryMaintain::Performance::Catalog::Rows();
 
-	let mut Baseline = BTreeMap::new();
+	let mut Baseline = BBTreeMap::new();
 
 	Baseline.insert(String::from("build.warm"), vec![100, 100, 100]);
 
-	let mut Within = BTreeMap::new();
+	let mut Within = BBTreeMap::new();
 
 	Within.insert(String::from("build.warm"), vec![105, 106, 107]);
 
@@ -80,18 +96,18 @@ fn Evaluate_Fails_Only_On_Meaningful_Regression() {
 		LibraryMaintain::Performance::Evaluate::Build_Samples(
 			Rows,
 			&Baseline,
-			&BTreeMap::new(),
+			&BBTreeMap::new(),
 		),
 		LibraryMaintain::Performance::Evaluate::Build_Samples(
 			Rows,
 			&Within,
-			&BTreeMap::new(),
+			&BBTreeMap::new(),
 		),
 	);
 
 	assert!(LibraryMaintain::Performance::Evaluate::Check(&Report).is_ok());
 
-	let mut Short = BTreeMap::new();
+	let mut Short = BBTreeMap::new();
 
 	Short.insert(String::from("build.warm"), vec![500, 500]);
 
@@ -100,18 +116,18 @@ fn Evaluate_Fails_Only_On_Meaningful_Regression() {
 		LibraryMaintain::Performance::Evaluate::Build_Samples(
 			Rows,
 			&Baseline,
-			&BTreeMap::new(),
+			&BBTreeMap::new(),
 		),
 		LibraryMaintain::Performance::Evaluate::Build_Samples(
 			Rows,
 			&Short,
-			&BTreeMap::new(),
+			&BBTreeMap::new(),
 		),
 	);
 
 	assert!(LibraryMaintain::Performance::Evaluate::Check(&Report).is_ok());
 
-	let mut Regressed = BTreeMap::new();
+	let mut Regressed = BBTreeMap::new();
 
 	Regressed.insert(String::from("build.warm"), vec![130, 130, 130]);
 
@@ -120,12 +136,12 @@ fn Evaluate_Fails_Only_On_Meaningful_Regression() {
 		LibraryMaintain::Performance::Evaluate::Build_Samples(
 			Rows,
 			&Baseline,
-			&BTreeMap::new(),
+			&BBTreeMap::new(),
 		),
 		LibraryMaintain::Performance::Evaluate::Build_Samples(
 			Rows,
 			&Regressed,
-			&BTreeMap::new(),
+			&BBTreeMap::new(),
 		),
 	);
 
@@ -136,7 +152,7 @@ fn Evaluate_Fails_Only_On_Meaningful_Regression() {
 
 	assert!(Error.contains("13000bp"));
 
-	let mut Zero = BTreeMap::new();
+	let mut Zero = BBTreeMap::new();
 
 	Zero.insert(String::from("build.warm"), vec![0, 0, 0]);
 
@@ -145,12 +161,12 @@ fn Evaluate_Fails_Only_On_Meaningful_Regression() {
 		LibraryMaintain::Performance::Evaluate::Build_Samples(
 			Rows,
 			&Zero,
-			&BTreeMap::new(),
+			&BBTreeMap::new(),
 		),
 		LibraryMaintain::Performance::Evaluate::Build_Samples(
 			Rows,
 			&Regressed,
-			&BTreeMap::new(),
+			&BBTreeMap::new(),
 		),
 	);
 
@@ -529,6 +545,7 @@ fn OTLP_Span_And_Offset_Extraction_Reads_Trace_Payloads() {
 
 #[test]
 fn Startup_Phase_Rows_Pin_Generated_Telemetry_Names() {
+	use bbtree::unsync::BBTreeMap;
 	use LibraryMaintain::Performance::{
 		Catalog,
 		Model::{Extract, OTLP_Point},
@@ -712,15 +729,146 @@ fn Temporary(Name:&str) -> std::path::PathBuf {
 	static NEXT:std::sync::atomic::AtomicUsize =
 		std::sync::atomic::AtomicUsize::new(0);
 
-	let Base = std::env::temp_dir().join(format!(
-		"land-performance-{Name}-{}-{}",
-		std::process::id(),
-		NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
-	));
+	TestSupport::Scratch::Dir::Fn(
+		"land-performance",
+		&format!(
+			"{Name}-{}",
+			NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+		),
+	)
+}
 
-	let _ = std::fs::remove_dir_all(&Base);
+#[test]
+fn Metrics_Report_JSONL_Store_And_Gate_Regression() {
+	use LibraryMaintain::Performance::Metrics;
 
-	std::fs::create_dir_all(&Base).expect("create temporary root");
+	let Root = Temporary("metrics");
 
-	Base
+	let Record = |Wall:u64| Hosted::Stage::Record {
+		Stage:String::from("Maintain.Gate"),
+
+		Owner:String::from("Element/Maintain/Configuration/Source/Gate.rs"),
+
+		Timestamp_Millis:0,
+
+		Wall_Millis:Wall,
+
+		CPU_Millis:None,
+
+		Peak_Memory_Bytes:None,
+
+		Input_Digest:None,
+
+		Output_Digest:None,
+
+		Cache:Hosted::Stage::Cache_Status::Miss,
+
+		Why_Rebuilt:Hosted::Stage::Why_Rebuilt::Input_Changed,
+
+		Changed:false,
+
+		Success:true,
+	};
+
+	let Build = |Wall:u64| {
+		Metrics::Build(&Metrics::Sample {
+			Stages:vec![Record(Wall)],
+
+			..Default::default()
+		})
+	};
+
+	assert!(Metrics::Budget::Validate().is_empty());
+
+	assert!(Metrics::Budget::Rows().iter().all(|Each| {
+		Each.Regression_Basis_Points > 0 && Each.Improvement_Basis_Points > 0
+	}));
+
+	let Baseline = Build(100);
+
+	let Within = Build(110);
+
+	let Regressed = Build(200);
+
+	let JSONL = Metrics::Render_JSONL(&Within);
+
+	assert!(JSONL.lines().any(|Each| Each.contains("\"kind\":\"stage\"")));
+
+	assert!(JSONL.lines().any(|Each| Each.contains("\"kind\":\"why\"")));
+
+	assert!(JSONL.lines().any(|Each| Each.contains("\"kind\":\"fanout\"")));
+
+	Metrics::Write_Report(&Root, &Within).expect("write metrics report");
+
+	Metrics::Write_Baseline(&Root, &Baseline).expect("write metrics baseline");
+
+	assert!(Metrics::Read_Report(&Root).unwrap().is_some());
+
+	assert!(Metrics::Read_Baseline(&Root).unwrap().is_some());
+
+	assert!(LibraryMaintain::Performance::Gate::Check(&Root).is_ok());
+
+	Metrics::Write_Report(&Root, &Regressed).expect("write regressed metrics report");
+
+	let Error = LibraryMaintain::Performance::Gate::Check(&Root)
+		.expect_err("metrics regression fails gate");
+
+	assert!(Error.contains("stage.rebuild-wall-millis"), "{Error}");
+
+	let _ = std::fs::remove_dir_all(&Root);
+}
+
+#[test]
+fn Metrics_Trace_File_Sample_And_JSON_Export_Round_Trip() {
+	use LibraryMaintain::Performance::Metrics;
+
+	let Root = Temporary("metrics-trace");
+
+	let Trace = Root.join("trace.jsonl");
+
+	let Records = vec![Hosted::Stage::Record {
+		Stage:String::from("Maintain.Documentation.Render"),
+
+		Owner:String::from("Element/Maintain/Configuration/Source/Documentation/Render.rs"),
+
+		Timestamp_Millis:0,
+
+		Wall_Millis:25,
+
+		CPU_Millis:None,
+
+		Peak_Memory_Bytes:None,
+
+		Input_Digest:None,
+
+		Output_Digest:None,
+
+		Cache:Hosted::Stage::Cache_Status::Miss,
+
+		Why_Rebuilt:Hosted::Stage::Why_Rebuilt::Cold,
+
+		Changed:false,
+
+		Success:true,
+	}];
+
+	Hosted::Stage::Write_Trace(&Trace, &Records).expect("write trace");
+
+	let Sample = Metrics::Sample_From_Traces(&[Trace]).expect("sample from trace");
+
+	assert_eq!(Sample.Stages.len(), 1);
+
+	let Report = Metrics::Build(&Sample);
+
+	assert_eq!(Report.Stages.len(), 1);
+
+	assert_eq!(Report.Stages[0].Stage, "Maintain.Documentation.Render");
+
+	let JSON = Metrics::Render_JSON(&Report);
+
+	assert!(JSON.ends_with('\n'));
+
+	assert!(JSON.contains("\"Schema\": \"land.performance.metrics/1\""));
+
+	let _ = std::fs::remove_dir_all(&Root);
 }

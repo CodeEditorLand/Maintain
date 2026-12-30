@@ -107,6 +107,57 @@ pub enum Enum {
 		/// Write the gate outcome lines to this file as well.
 		#[arg(long = "Out", alias = "out")]
 		Out:Option<std::path::PathBuf>,
+
+		/// Select gates impacted by uncommitted changes in the Land tree and
+		/// its nested submodules.
+		#[arg(long = "Changed", alias = "changed")]
+		Changed:bool,
+
+		/// Select gates impacted by these changed files; repeatable and
+		/// comma-separated, Land-root relative or absolute under the root.
+		#[arg(long = "Affected", value_delimiter = ',', alias = "affected")]
+		Affected:Vec<String>,
+
+		/// Select gates owned by these `Registry::Owners` names; repeatable
+		/// and comma-separated.
+		#[arg(long = "Owner", value_delimiter = ',', alias = "owner")]
+		Owner:Vec<String>,
+
+		/// Select gates for these generation-ledger generator or derivation
+		/// ids; repeatable and comma-separated.
+		#[arg(long = "Generator", value_delimiter = ',', alias = "generator")]
+		Generator:Vec<String>,
+
+		/// Select gates for these `Store::Shard` names; repeatable and
+		/// comma-separated.
+		#[arg(long = "Shard", value_delimiter = ',', alias = "shard")]
+		Shard:Vec<String>,
+
+		/// Print the impact selection plan and run no gate.
+		#[arg(long = "Plan", alias = "plan")]
+		Plan:bool,
+
+		/// Bypass every gate cache and run the complete gate matrix without
+		/// narrowing.
+		#[arg(long = "Full", alias = "full")]
+		Full:bool,
+
+		/// Release verification: bypass caches and run the complete gate matrix
+		/// without narrowing.
+		#[arg(long = "Release", alias = "release")]
+		Release:bool,
+
+		/// Print the shared verification outcomes ledger and savings summary.
+		#[arg(long = "Outcomes", alias = "outcomes")]
+		Outcomes:bool,
+
+		/// Print the machine-readable JSON gate report.
+		#[arg(long = "JSON", alias = "json")]
+		JSON:bool,
+
+		/// Print machine-readable JSON lines for the report and shared outcomes.
+		#[arg(long = "JSONL", alias = "jsonl")]
+		JSONL:bool,
 	},
 
 	/// Count Rust files, lines, tests and panic-prone tokens in the tree.
@@ -158,7 +209,7 @@ pub enum Enum {
 	Repository {
 		/// The repository operation to run.
 		#[arg(value_enum)]
-		Operation:crate::Repository::Read::Command::Verb::Enum,
+		Operation:Repository::Read::Command::Verb::Enum,
 
 		/// Print the plan and change nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
@@ -211,7 +262,7 @@ pub enum Enum {
 			value_delimiter = ',',
 			alias = "only"
 		)]
-		Only:Option<Vec<crate::Format::Kind::Enum>>,
+		Only:Option<Vec<::Format::Kind::Enum>>,
 
 		/// Print the per-pass target counts and change nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
@@ -279,6 +330,14 @@ pub enum Enum {
 		/// Print the plan and change nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
+
+		/// Bypass the verification outcome cache and check every tree for `Verify`.
+		#[arg(long = "Full", alias = "full")]
+		Full:bool,
+
+		/// Full release verification: bypass the cache and check every tree.
+		#[arg(long = "Release", alias = "release")]
+		Release:bool,
 	},
 
 	/// Render every Element's exported template into its Markdown index.
@@ -316,6 +375,28 @@ pub enum Enum {
 		/// nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
 		DryRun:bool,
+
+		/// Bypass every checkpoint cache and run every regeneration stage
+		/// without narrowing; verify documentation uncached.
+		#[arg(long = "Full", alias = "full")]
+		Full:bool,
+
+		/// Release verification: bypass caches, run every stage and verify
+		/// documentation uncached.
+		#[arg(long = "Release", alias = "release")]
+		Release:bool,
+
+		/// Print the shared verification outcomes ledger and savings summary.
+		#[arg(long = "Outcomes", alias = "outcomes")]
+		Outcomes:bool,
+
+		/// Print the machine-readable JSON regeneration report.
+		#[arg(long = "JSON", alias = "json")]
+		JSON:bool,
+
+		/// Print machine-readable JSON lines for the report and shared outcomes.
+		#[arg(long = "JSONL", alias = "jsonl")]
+		JSONL:bool,
 	},
 
 	/// Project one upstream module into the behavioural IR a consumer reads.
@@ -468,6 +549,44 @@ pub enum Enum {
 		/// One scenario context override as `Key=Value`; repeatable.
 		#[arg(long = "Scenario-Argument", alias = "scenario-argument")]
 		Scenario_Argument:Vec<String>,
+
+		/// Select tests impacted by uncommitted changes in the Land tree and
+		/// its nested submodules.
+		#[arg(long = "Changed", alias = "changed")]
+		Changed:bool,
+
+		/// Select tests impacted by these changed files; repeatable and
+		/// comma-separated, Land-root relative or absolute under the root.
+		#[arg(long = "Affected", value_delimiter = ',', alias = "affected")]
+		Affected:Vec<String>,
+
+		/// Select tests owned by these `Registry::Owners` names; repeatable
+		/// and comma-separated.
+		#[arg(long = "Owner", value_delimiter = ',', alias = "owner")]
+		Owner:Vec<String>,
+
+		/// Select tests for these generation-ledger generator or derivation
+		/// ids; repeatable and comma-separated.
+		#[arg(long = "Generator", value_delimiter = ',', alias = "generator")]
+		Generator:Vec<String>,
+
+		/// Select tests for these `Store::Shard` names; repeatable and
+		/// comma-separated.
+		#[arg(long = "Shard", value_delimiter = ',', alias = "shard")]
+		Shard:Vec<String>,
+
+		/// Run the complete Rust, vitest and TypeScript suites; never narrowed
+		/// and never cached.
+		#[arg(long = "Full", alias = "full")]
+		Full:bool,
+
+		/// Run the complete release suite; implies `--Full` and never caches.
+		#[arg(long = "Release", alias = "release")]
+		Release:bool,
+
+		/// Print the test-impact selection plan and run no test.
+		#[arg(long = "Plan", alias = "plan")]
+		Plan:bool,
 
 		/// Print the command and run nothing.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]
@@ -1314,9 +1433,32 @@ pub enum Enum {
 		#[arg(long = "Generator", value_delimiter = ',', alias = "generator")]
 		Generator:Vec<String>,
 
+		/// Select checks for these `Store::Shard` names; repeatable and
+		/// comma-separated.
+		#[arg(long = "Shard", value_delimiter = ',', alias = "shard")]
+		Shard:Vec<String>,
+
 		/// Print the impact selection plan and run no validator.
 		#[arg(long = "Plan", alias = "plan")]
 		Plan:bool,
+
+		/// Bypass the shared verification cache and run every validator without
+		/// narrowing by impact selection.
+		#[arg(long = "Full", alias = "full")]
+		Full:bool,
+
+		/// Release verification: bypass caches, run every validator and run
+		/// uncached documentation verification.
+		#[arg(long = "Release", alias = "release")]
+		Release:bool,
+
+		/// Print the shared verification outcomes ledger and savings summary.
+		#[arg(long = "Outcomes", alias = "outcomes")]
+		Outcomes:bool,
+
+		/// Print machine-readable JSON lines for the report and shared outcomes.
+		#[arg(long = "JSONL", alias = "jsonl")]
+		JSONL:bool,
 	},
 
 	/// Record portable relative performance samples from existing traces and
@@ -1353,6 +1495,18 @@ pub enum Enum {
 		/// Print the benchmark catalog and relative budgets; write nothing.
 		#[arg(long = "Plan", alias = "plan")]
 		Plan:bool,
+
+		/// Build and store the unified metrics report from stage-trace --Sample paths.
+		#[arg(long = "Metrics", alias = "metrics")]
+		Metrics:bool,
+
+		/// Accept the unified metrics report as the performance/metrics-baseline entry.
+		#[arg(long = "MetricsBaseline", alias = "metrics-baseline")]
+		MetricsBaseline:bool,
+
+		/// Export the unified metrics report; a .jsonl path writes JSONL, otherwise JSON.
+		#[arg(long = "MetricsOutput", alias = "metrics-output")]
+		MetricsOutput:Option<std::path::PathBuf>,
 
 		/// Print the catalog or report without writing reports or exports.
 		#[arg(long = "DryRun", aliases = ["dryrun", "dry-run"])]

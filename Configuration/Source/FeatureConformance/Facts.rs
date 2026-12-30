@@ -31,7 +31,9 @@
 //!   never silently paired.
 //! - Reads only; no writes and no environment mutation.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeMap;
 
 use super::{Contract, Fork, Model::Baseline as BaselineModel};
 
@@ -118,7 +120,7 @@ pub struct Snapshot {
 
 	pub CargoFeatures:Vec<String>,
 
-	pub Capabilities:BTreeMap<String, String>,
+	pub Capabilities:BBTreeMap<String, String>,
 
 	pub Features:Vec<SnapshotFeature>,
 

@@ -3,10 +3,12 @@
 //! ## Contract
 //!
 //! - `Const`: the ordered list of `(name, operation)` pairs every generator
-//!   pass runs. It mirrors the `Operation_Order` of `Registry::Codegen_Verbs()`
-//!   exactly (same names, same order); the registry is the canonical source and
-//!   `Registry::Validate()` / `Test/Derivation/Registration.rs` fail on any
-//!   drift.
+//!   pass runs. `Plan::Waves` partitions this order into dependency-safe waves;
+//!   the list order stays the deterministic changed-name order and the
+//!   conflict tie-break. It mirrors the `Operation_Order` of
+//!   `Registry::Codegen_Verbs()` exactly (same names, same order); the registry
+//!   is the canonical source and `Registry::Validate()` /
+//!   `Test/Derivation/Registration.rs` fail on any drift.
 //! - `MUST` keep the list in one place; `Build::Driver::Derive::Fn` and
 //!   `Gate::Check::Surface::Codegen_Check::Fn` both call this (mechanism: one
 //!   `Const`).

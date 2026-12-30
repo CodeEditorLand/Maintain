@@ -33,6 +33,7 @@ use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Runtime::Shell::Resolve::Program as Shell_Program;
 
 use crate::{
 	Manifest::{Bare, Cargo, Kind, Lock, NPM},
@@ -49,5 +50,3 @@ use crate::{
 		},
 	},
 };
-
-use ::Runtime::Shell::Resolve::Program as Shell_Program;

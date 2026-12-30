@@ -4,7 +4,7 @@
 pub(crate) const Const:&str =
 	::Codegen::Sync::Vocabulary::Discard::Constants::Destination::Const;
 
-use std::{collections::HashMap, fs, path::Path};
+use std::{fs, path::Path};
 
 use serde::Serialize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

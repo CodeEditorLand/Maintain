@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Config, Name) -> HashMap<String, String>`: the template environment
+//! - `Fn(Config, Name) -> BBTreeMap<String, String>`: the template environment
 //!   values, overlaid by the profile's own `Environment` values, plus the
 //!   workbench name returned by `Workbench::Default::Fn` mapped to `true`.
 //! - `MUST` let the profile's value win over a template value for the same key
-//!   (mechanism: `HashMap::insert` after the template loop).
+//!   (mechanism: `BBTreeMap::insert` after the template loop).
 //!
 //! ## Limits
 //!
@@ -18,33 +18,25 @@
 //!   values plus the default workbench variable.
 
 /// Resolve the environment variables one profile contributes.
-pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
-	let mut Vars:HashMap<String, String> = HashMap::new();
+pub fn Fn(Config:&Struct, Name:&str) -> BBTreeMap<String, String> {
+	let mut Vars:BBTreeMap<String, String> = match &Config.Templates {
+		Some(Templates) => Templates
+			.Environment
+			.iter()
+			.map(|(Key, Value)| (Key.clone(), Value.clone()))
+			.collect(),
 
-	match &Config.Templates {
-		Some(Templates) => {
-			for (Key, Value) in &Templates.Environment {
-				Vars.insert(Key.clone(), Value.clone());
-			}
-		},
+		None => BBTreeMap::new(),
+	};
 
-		None => {},
-	}
-
-	match Config.Profiles.get(Name) {
-		Some(Found) => {
-			match &Found.Environment {
-				Some(Values) => {
-					for (Key, Value) in Values {
-						Vars.insert(Key.clone(), Value.clone());
-					}
-				},
-
-				None => {},
-			}
-		},
-
-		None => {},
+	if let Some(Found) = Config.Profiles.get(Name) {
+		if let Some(Values) = &Found.Environment {
+			Vars.extend(
+				Values
+					.iter()
+					.map(|(Key, Value)| (Key.clone(), Value.clone())),
+			);
+		}
 	}
 
 	Vars.insert(
@@ -55,6 +47,6 @@ pub fn Fn(Config:&Struct, Name:&str) -> HashMap<String, String> {
 	Vars
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::Configuration::Struct;

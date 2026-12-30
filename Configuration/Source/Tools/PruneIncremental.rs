@@ -62,7 +62,6 @@
 //! CLI surface is `Maintain Clean`, which runs `Execute` over this engine.
 
 use std::{
-	collections::BTreeMap,
 	path::{Path, PathBuf},
 	process::Command,
 	time::UNIX_EPOCH,
@@ -1035,7 +1034,7 @@ fn Scan_Incremental(
 			continue;
 		};
 
-		let mut Groups:BTreeMap<String, Vec<Session>> = BTreeMap::new();
+		let mut Groups:BBTreeMap<String, Vec<Session>> = BBTreeMap::new();
 
 		for Entry in Entries.filter_map(Result::ok) {
 			let Ok(FileType) = Entry.file_type() else {
@@ -1826,3 +1825,5 @@ fn Parse_Ps(Text:&str, OwnPID:u32) -> Vec<String> {
 mod Tests;
 
 use std::fmt::Write as _;
+
+use bbtree::unsync::BBTreeMap;

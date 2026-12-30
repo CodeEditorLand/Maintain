@@ -106,7 +106,7 @@
 //!   through a private error slot; only coordinator-generated refusals (cancel,
 //!   timeout, invalidation, admission) surface as `Enum::Refused`. `Run_Export`
 //!   already returns `String` errors, so its error text is unchanged.
-//! - `Build::Transaction::Mountain::Pipeline::Run` (the build-script emitter
+//! - `MountainComposition::Pipeline::Run` (the build-script emitter
 //!   sequence with heterogeneous closures over a shared mutable `Directives`)
 //!   is not wired here; it remains synchronous with its existing `Trace`
 //!   timing. A future slice can express its ordered steps as a `Plan` of
@@ -124,6 +124,7 @@ use std::{
 	time::Duration,
 };
 
+use bbtree::unsync::BBTreeMap;
 use ::Reactor::{
 	Actor::{
 		Outbox,
@@ -2767,7 +2768,7 @@ pub fn Run_Legacy(
 
 	Config:&crate::Configuration::Struct,
 
-	Environment:&std::collections::HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 
 	BuildArgs:&[String],
 

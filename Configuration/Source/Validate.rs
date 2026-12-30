@@ -6,7 +6,20 @@
 //!   from `Registry::All` in execution order, prefixes every result with
 //!   `[<validator>]`, reports an unknown `--Only` name as an error row, and
 //!   isolates a panicking validator as a `[<validator>] validator crashed`
-//!   error row so one broken check cannot hide the others.
+//!   error row so one broken check cannot hide the others. Independent
+//!   validators run concurrently on the shared Maintain rayon pool through
+//!   `Runtime::Pool::Ordered::Fn::Fn` (bounded by the memory-aware Maintain
+//!   topology) over one shared `Incremental::Session`; the settled outcomes are
+//!   folded in registry order, so the aggregated report is identical to a
+//!   sequential pass. `--Update_Baseline` runs stay sequential because their
+//!   ratchet writers own shared baseline files.
+//! - `Incremental`: the shared verification-outcome cache over the existing
+//!   `Hosted::Stage::Cache`; `Run` and `Proactor::Run_Registry` both call
+//!   `Incremental::Run_Validator`, which replays an exact cached passing report
+//!   when the validator's declared input/owner/generator/configuration digests
+//!   are unchanged and otherwise runs the existing `Checker.Run` body and
+//!   records a passing report. Failed outcomes and `--UpdateBaseline` runs are
+//!   never cached.
 //! - `Report::Report`: the shared `{ Name, Results }` shape; every validator
 //!   pushes `Error`, `Warning`, `Info` or `Pass` rows through it.
 //! - `Command::Fn`: the `Maintain Validate` handler; parses nothing itself (the
@@ -33,6 +46,13 @@
 //!   packaged probes from `--Changed`, `--Affected`, `--Owner` and
 //!   `--Generator`, explains every selected check and falls back to the full
 //!   matrix for unmapped changed files.
+//! - `Impact`: the incremental impact graph owner mapping changed
+//!   upstream/source files -> `Rest::Fact::Family` fact families -> generated
+//!   artifacts -> owning generators/derivations -> validators, gates, matrix
+//!   rows and tests; selection columns come from `Select` unchanged, stages
+//!   from `Build::Pipeline::Affected`, shards from `Store::Shard` through
+//!   `Shard`, and the compact typed graph rows persist through
+//!   `Hosted::Stage::Cache` (`Impact::Persist`/`Impact::Load`).
 //! - `MUST` keep every validator read-only unless `--UpdateBaseline` (ratchet
 //!   baseline) is set; the baseline owners are the only writers (mechanism:
 //!   `Check::Shared_Framework` and the ratchet baseline writers own the only
@@ -55,11 +75,17 @@
 //! - Tauri ACL/permissions/CSP/command-registry/MIME validation is owned by the
 //!   Tauri tooling checks, not by `tauri-config`.
 
+pub mod Certificate;
+
 pub mod Check;
 
 pub mod Command;
 
 pub mod Derivation;
+
+pub mod Impact;
+
+pub mod Incremental;
 
 pub mod Options;
 
@@ -72,6 +98,8 @@ pub mod Report;
 pub mod Repository;
 
 pub mod Select;
+
+pub mod Shard;
 
 #[cfg(feature = "Reactor")]
 pub mod Proactor;
@@ -101,43 +129,61 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
-	for Checker in &Checkers {
-		if let Some(Only) = &Only {
-			if !Only.iter().any(|Each| Each == Checker.Name) {
-				continue;
-			}
-		}
+	let Selected:Vec<Registry::Checker> = Checkers
+		.iter()
+		.filter(|Checker| {
+			match &Only {
+				Some(Only) => Only.iter().any(|Each| Each == Checker.Name),
 
-		match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-			(Checker.Run)(Options)
-		})) {
-			Ok(Report) => {
-				Ran.push(Checker.Name.to_string());
+				None => true,
+			}
+		})
+		.copied()
+		.collect();
+
+	let Session = Incremental::Session::New(&Options.Root_Path());
+
+	// Independent validators run concurrently on the shared Maintain rayon
+	// pool; the outcomes are folded below in registry order. Baseline-update
+	// runs stay sequential because their ratchet writers own shared baseline
+	// files, and a single selection needs no pool dispatch.
+	let Settled:Vec<Settled> = if Options.Update_Baseline || Selected.len() <= 1
+	{
+		Selected
+			.iter()
+			.map(|Checker| Evaluate(&Session, Checker, Options))
+			.collect()
+	} else {
+		::Runtime::Pool::Ordered::Fn::Fn(&Selected, |Checker| {
+			Ok::<Settled, ::Generator::Runtime::Error::Enum>(Evaluate(
+				&Session, Checker, Options,
+			))
+		})
+		.unwrap_or_else(|_| {
+			Selected
+				.iter()
+				.map(|Checker| Evaluate(&Session, Checker, Options))
+				.collect()
+		})
+	};
+
+	for Each in Settled {
+		match Each {
+			Settled::Validated { Name, Report } => {
+				Ran.push(Name.to_string());
 
 				for Each in Report.Results {
 					Results.push(Report::Result {
-						Check:format!("[{}] {}", Checker.Name, Each.Check),
+						Check:format!("[{Name}] {}", Each.Check),
 						Detail:Each.Detail,
 						Level:Each.Level,
 					});
 				}
 			},
 
-			Err(Cause) => {
-				let Detail = match Cause.downcast_ref::<&str>() {
-					Some(Message) => (*Message).to_string(),
-
-					None => {
-						match Cause.downcast_ref::<String>() {
-							Some(Message) => Message.clone(),
-
-							None => String::from("validator panicked"),
-						}
-					},
-				};
-
+			Settled::Crashed { Name, Detail } => {
 				Results.push(Report::Result {
-					Check:format!("[{}] validator crashed", Checker.Name),
+					Check:format!("[{Name}] validator crashed"),
 					Detail,
 					Level:Report::Level::Error,
 				});
@@ -146,6 +192,50 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	}
 
 	Report::Report { Name:format!("validate ({})", Ran.join(", ")), Results }
+}
+
+/// One validator's settled outcome, folded in registry order after the
+/// parallel pass.
+enum Settled {
+	/// The validator returned its report.
+	Validated { Name:&'static str, Report:Report::Report },
+
+	/// The validator panicked; the message is the caught payload.
+	Crashed { Name:&'static str, Detail:String },
+}
+
+/// Run one validator with panic isolation and classify its outcome. The
+/// existing `Checker.Run` body and the shared incremental outcome cache are
+/// reached through `Incremental::Run_Validator`; no validator is
+/// re-implemented here.
+fn Evaluate(
+	Session:&Incremental::Session,
+
+	Checker:&Registry::Checker,
+
+	Options:&Options::Struct,
+) -> Settled {
+	match std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+		Incremental::Run_Validator(Session, Checker, Options)
+	})) {
+		Ok(Report) => Settled::Validated { Name:Checker.Name, Report },
+
+		Err(Cause) => {
+			let Detail = match Cause.downcast_ref::<&str>() {
+				Some(Message) => (*Message).to_string(),
+
+				None => {
+					match Cause.downcast_ref::<String>() {
+						Some(Message) => Message.clone(),
+
+						None => String::from("validator panicked"),
+					}
+				},
+			};
+
+			Settled::Crashed { Name:Checker.Name, Detail }
+		},
+	}
 }
 
 /// Run every selected validator through the opt-in validation proactor when

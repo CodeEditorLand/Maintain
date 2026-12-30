@@ -38,12 +38,27 @@ pub const Baseline_Name:&str = "baseline";
 /// Stage-cache slot holding the latest evaluated report.
 pub const Report_Name:&str = "report";
 
+/// Stage-cache slot holding the latest unified metrics report.
+pub const Metrics_Report_Name:&str = "metrics-report";
+
+/// Stage-cache slot holding the accepted unified metrics baseline.
+pub const Metrics_Baseline_Name:&str = "metrics-baseline";
+
 /// Exact command that prints the benchmark catalog and relative budgets.
 pub const Plan_Command:&str = "cargo run -q -p Maintain -- Performance --Plan";
 
 /// Exact command that evaluates recorded samples against the accepted baseline.
 pub const Check_Command:&str =
 	"cargo run -q -p Maintain -- Performance --Check";
+
+/// Exact command that builds and stores the unified metrics report from stage traces.
+pub const Metrics_Command:&str = "Maintain Performance --Metrics --Sample build.cold=Target/performance/build-cold.jsonl --Sample build.warm=Target/performance/build-warm.jsonl --Sample build.incremental-change-to-package=Target/performance/build-incremental.jsonl";
+
+/// Exact command that accepts the unified metrics report as the metrics baseline.
+pub const Metrics_Baseline_Command:&str = "Maintain Performance --Metrics --MetricsBaseline --Sample build.cold=Target/performance/build-cold.jsonl --Sample build.warm=Target/performance/build-warm.jsonl --Sample build.incremental-change-to-package=Target/performance/build-incremental.jsonl";
+
+/// Exact command that exports the stored unified metrics report as JSONL.
+pub const Metrics_Export_Command:&str = "Maintain Performance --MetricsOutput Target/performance/metrics.jsonl";
 
 /// Exact command that accepts the recorded report as the new baseline.
 pub const Accept_Baseline_Command:&str =

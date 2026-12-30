@@ -91,11 +91,9 @@
 //!   constants owned here; the harness directory and Rest's `Harness::Files`
 //!   remain the single lists of assets and are checked against each other.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Hosted::{
 	Certificate::{DigestRow, Invariant},
 	Derivation::{
@@ -493,7 +491,7 @@ fn Check_Harness(
 		},
 	};
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Name in &Staged {
 		if !Seen.insert(Name.clone()) {
@@ -522,7 +520,7 @@ fn Check_Harness(
 			"harness-directory-unreadable: {Harness_Dir_Relative}: {Why}"
 		));
 	} else {
-		let Present:BTreeSet<String> = Actual
+		let Present:BBTreeSet<String> = Actual
 			.into_iter()
 			.filter(|Name| !NOT_STAGED.contains(&Name.as_str()))
 			.collect();
@@ -747,9 +745,9 @@ fn Check_Applicability(
 		},
 	};
 
-	let mut Seen_IDs:BTreeSet<String> = BTreeSet::new();
+	let mut Seen_IDs:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Seen_Titles:BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Seen_Titles:BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	let mut Titles = 0usize;
 
@@ -1041,7 +1039,7 @@ fn Program_String<'a>(Value:&'a serde_json::Value, Key:&str) -> &'a str {
 /// Validate the element-local test program declarations (Rest build program,
 /// Mountain/Cocoon consumers) and their default-off gating.
 fn Check_Test_Programs(Root:&Path, Problems:&mut Vec<String>) -> usize {
-	let mut Seen_IDs:BTreeSet<String> = BTreeSet::new();
+	let mut Seen_IDs:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Total = 0usize;
 
@@ -1659,7 +1657,7 @@ pub fn Stamp(Root:&Path, Output:&Output, Certificate:&mut Certificate) {
 		},
 	];
 
-	let mut Metadata:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+	let mut Metadata:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("Evidence"),

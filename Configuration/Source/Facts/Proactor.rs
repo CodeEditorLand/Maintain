@@ -62,7 +62,6 @@
 //!   queued commands and ends when the runtime is torn down.
 
 use std::{
-	collections::HashMap,
 	path::{Path, PathBuf},
 	sync::{
 		Arc,
@@ -72,6 +71,7 @@ use std::{
 	time::Duration,
 };
 
+use bbtree::unsync::BBTreeMap;
 use ::Reactor::{
 	Actor::{
 		Outbox,
@@ -95,7 +95,7 @@ use tokio::sync::oneshot;
 pub type Report = crate::Facts::Ensure::Outcome;
 
 /// Effective facts policy captured on the caller's thread.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Policy {
 	/// Verify; regenerate stale facts through `Rest Fact` under the facts lock.
 	Auto,
@@ -415,28 +415,12 @@ impl ProactorTrait for Forward {
 	}
 }
 
-/// Cheap snapshot digest used as the single-flight key: the store file
-/// metadata (the typed snapshot row lives inside the store), or `absent`. Read
-/// in the caller's task (never in the actor loop); the key stays advisory
-/// because the facts lock still serializes regeneration.
+/// Semantic store digest used as the single-flight key: the sealed family and
+/// Rest Fact table digests through one read-only snapshot, never file size or
+/// modification time. Read in the caller's task (never in the actor loop); the
+/// key stays advisory because the facts lock still serializes regeneration.
 fn Snapshot_Digest(Root:&Path) -> String {
-	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
-
-	match std::fs::metadata(&Store) {
-		Ok(Metadata) => {
-			format!(
-				"{}:{}",
-				Metadata.len(),
-				Metadata
-					.modified()
-					.ok()
-					.map(Hosted::Time::Unix_Nanos::Fn)
-					.unwrap_or(0)
-			)
-		},
-
-		Err(_) => String::from("absent"),
-	}
+	crate::Facts::Check::Store_Digest(Root)
 }
 
 /// The worker body: run the existing ensure protocol with the captured policy
@@ -473,7 +457,7 @@ struct Session {
 
 	View:Latest<Arc<Snapshot>>,
 
-	In_Flight:HashMap<Flight_Key, Flight>,
+	In_Flight:BBTreeMap<Flight_Key, Flight>,
 
 	Generation:u64,
 
@@ -764,8 +748,10 @@ impl Session {
 
 		out:&mut Outbox<Event>,
 	) -> usize {
-		let Flights:Vec<Flight> =
-			self.In_Flight.drain().map(|(_, Flight)| Flight).collect();
+		let Flights:Vec<Flight> = std::mem::take(&mut self.In_Flight)
+			.into_iter()
+			.map(|(_, Flight)| Flight)
+			.collect();
 
 		let Count = Flights.len();
 
@@ -1150,7 +1136,7 @@ pub fn Start(
 			Forward_Task:Some(Forward_Task),
 			Actor_Slot:Arc::clone(&Slot),
 			View:View.clone(),
-			In_Flight:HashMap::new(),
+			In_Flight:BBTreeMap::new(),
 			Generation:0,
 			Ledger:Ring::new(Options.Ledger),
 			Counters:Counters::default(),

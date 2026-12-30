@@ -23,11 +23,12 @@
 //!   on the single frontend slot for an in-flight hit, Sky restore, repair or
 //!   capture so a concurrent collection never evicts the record or its objects
 //!   under the run.
-//! - `Collect(Dir, Keep, Grace) -> u64`: `Manager::Collect_Keeping` keeps the
-//!   just-recorded slot and enforces the manager limits, then
-//!   `Hosted::Stage::Cache::Sweep_Objects` removes canonical Sky objects no
-//!   remaining valid `maintain-frontend` record references once older than
-//!   `Grace`, plus stale atomic-write temp files; returns removed files.
+//! - `Collect(Dir, Keep, Grace) -> u64`: delegates to the shared
+//!   `Hosted::Cache::Collect::Run` policy with the frontend label, the
+//!   just-recorded `Keep` slot, a content closure over valid
+//!   `maintain-frontend` Sky file digests and object sweep enabled; the manager
+//!   limits and canonical Sky object/temp sweep run through that owner and the
+//!   report's `Pruned` count is returned.
 //!
 //! ## Limits
 //!
@@ -97,8 +98,7 @@ fn Valid(Marker:&Marker) -> bool {
 		return false;
 	}
 
-	let mut Seen:std::collections::BTreeSet<&str> =
-		std::collections::BTreeSet::new();
+	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Each in &Marker.Sky_Files {
 		if !Safe_Relative(&Each.At)
@@ -197,7 +197,8 @@ pub(crate) fn Lease(
 
 /// Keep the `Keep` record, run the manager collection limits, and remove
 /// canonical Sky objects no remaining valid `maintain-frontend` record
-/// references once older than `Grace`; returns the number of files removed.
+/// references once older than `Grace`; returns the number of records, temp
+/// files and orphan objects removed.
 pub(crate) fn Collect(
 	Dir:&std::path::Path,
 
@@ -207,46 +208,57 @@ pub(crate) fn Collect(
 ) -> u64 {
 	let Manager = Manager_Of(Dir, Grace);
 
-	let Snapshot = match Key_Of(Keep) {
-		Some(Key) => Manager.Collect_Keeping(&Key),
+	let Content = |Entries:&[Hosted::Cache::Entry::Entry]| {
+		let mut Objects = bbtree::unsync::BBTreeSet::new();
 
-		None => Manager.Collect(),
-	};
+		for Entry in Entries {
+			if Entry.Namespace != NAMESPACE {
+				continue;
+			}
 
-	let mut Removed = Snapshot
-		.Evicted
-		.saturating_add(Snapshot.Expired)
-		.saturating_add(Snapshot.Corrupt_Removed)
-		.saturating_add(Snapshot.Temps_Removed);
+			let Ok(Parsed) = serde_json::from_value::<Marker>(Entry.Payload.clone())
+			else {
+				continue;
+			};
 
-	let mut Referenced:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+			if !Valid(&Parsed) {
+				continue;
+			}
 
-	for Entry in Manager.Entries() {
-		if Entry.Namespace != NAMESPACE {
-			continue;
-		}
-
-		let Ok(Parsed) = serde_json::from_value::<Marker>(Entry.Payload) else {
-			continue;
-		};
-
-		if !Valid(&Parsed) {
-			continue;
-		}
-
-		for Each in &Parsed.Sky_Files {
-			if Hosted::Digest::Is_Canonical::Fn(&Each.Digest) {
-				Referenced.insert(Each.Digest.clone());
+			for Each in &Parsed.Sky_Files {
+				if Hosted::Digest::Is_Canonical::Fn(&Each.Digest) {
+					Objects.insert(Each.Digest.clone());
+				}
 			}
 		}
-	}
 
-	Removed = Removed.saturating_add(Hosted::Stage::Cache::Sweep_Objects(
+		Hosted::Cache::Collect::Content { Objects, ..Default::default() }
+	};
+
+	let Content_Ref:&dyn Fn(
+		&[Hosted::Cache::Entry::Entry],
+	) -> Hosted::Cache::Collect::Content = &Content;
+
+	let Keep_Key = Key_Of(Keep);
+
+	let Report = Hosted::Cache::Collect::Run(
 		&Manager,
-		&Referenced,
-		Grace,
-	));
 
-	Removed
+		Hosted::Cache::Collect::Options {
+			Label:Hosted::Cache::Layout::Kind::Frontend.Directory(),
+
+			Keep:Keep_Key.as_ref(),
+
+			Dead:None,
+
+			Content:Content_Ref,
+
+			Sweep_Objects:true,
+
+			Sweep_Trees:false,
+		},
+	);
+
+	Report.Pruned
 }
+

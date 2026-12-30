@@ -4,7 +4,7 @@
 /// (`Server/Target/Microsoft/VSCode/serve.js`), taken from the `Tauri-Server`
 /// host entries.
 pub fn Fn() -> String {
-	Rest::Bundle::ResourceTable::Collect::From_Host("Tauri-Server")
+	Common::Bundle::ResourceTable::Collect::From_Host("Tauri-Server")
 		.Rows
 		.into_iter()
 		.find(|Row| Row.Destination.ends_with("/serve.js"))

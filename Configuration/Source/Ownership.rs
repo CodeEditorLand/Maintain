@@ -13,9 +13,14 @@
 //!   a stale projection without writing.
 //! - `Check`: ownership gate failing on an artifact without owner/producer, a
 //!   missing declared artifact, an internal JSON artifact, a producer source
-//!   writing/referencing outside its owned paths, or a consumer read that is
-//!   not declared for it. `Check::Validate` is the `Validate::Registry`
-//!   adapter.
+//!   writing/referencing outside its owned paths, a consumer read that is not
+//!   declared for it, or two checked-in generated artifacts with identical
+//!   content. `Check::Validate` is the `Validate::Registry` adapter.
+//! - `Manifest`: content-addressed generated-artifact manifest
+//!   (`Land.ArtifactManifest/1`: digest -> sorted artifact paths) and
+//!   duplicate-content detection over the ownership map's generated file rows;
+//!   `Check::Audit` appends one `DuplicateArtifactContent` finding per mirrored
+//!   path.
 //! - `Ratchet`: shrink-only typed baseline of accepted legacy findings;
 //!   `Check::Fn` and `Check::Validate` block only findings outside it while
 //!   keeping every accepted finding visible as a warning.
@@ -44,6 +49,8 @@ pub mod Contract;
 pub mod Domain;
 
 pub mod Emit;
+
+pub mod Manifest;
 
 pub mod Model;
 

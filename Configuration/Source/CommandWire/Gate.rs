@@ -7,8 +7,8 @@
 //!   hands one `Hosted::Derivation::Drift::Declaration` to the shared drift
 //!   engine: the generated artifacts (Rust module and certificate), owned
 //!   output scope, derivation error findings and the certificate check through
-//!   `Hosted::Provenance::Emit` are verified in one place.
-//!   The shared `Provenance::Digest::Resolve_Certificate_Row` resolver handles
+//!   `Hosted::Provenance::Emit` are verified in one place. The shared
+//!   `Provenance::Digest::Resolve_Certificate_Row` resolver handles
 //!   generator-owned certificate input rows.
 //! - `Validate(<LandRoot>) -> Result<Output, String>`: derives and checks the
 //!   invariants without comparing committed files.
@@ -59,7 +59,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		Render::Regen,
 	);
 
-	Hosted::Derivation::Drift::Verify_With(
+	crate::Validate::Certificate::Verify_With(
 		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
 			.With_Label("command-wire artifact")
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))

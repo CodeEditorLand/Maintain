@@ -27,11 +27,27 @@
 //! Run with `cargo test -p Maintain --test FeatureRouting` (opt-in test target;
 //! a normal build never compiles or runs it). The test never writes.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
 
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeSet;
 use LibraryMaintain::{
 	Build::Resolution::{
 		Profile_Descriptor::{self, Invariants},
@@ -184,7 +200,7 @@ fn declares_unified_core_in_mountain_default() {
 		.and_then(toml::Value::as_array)
 		.expect("Mountain FeatureCore feature");
 
-	let Core_Members:BTreeSet<&str> =
+	let Core_Members:BBTreeSet<&str> =
 		Core.iter().filter_map(toml::Value::as_str).collect();
 
 	for Gate in Route_Features::Core_Route_Gates {

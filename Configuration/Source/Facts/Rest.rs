@@ -1,124 +1,20 @@
-//! # Facts::Rest: locate and run the existing Rest fact generator
+//! # Facts::Rest: Maintain adapter over the shared `Generator::Facts::Rest` spawn
 //!
 //! ## Contract
 //!
-//! - `Binary(Root) -> Option<PathBuf>`: the Rest executable to run.
-//!   `LAND_REST_BIN` wins when set; otherwise the first existing candidate
-//!   under `Element/Rest/Target/{debug,release}` and `Target/{debug,release}`.
-//! - `Run(Root) -> Result<(), String>`: runs `<binary> Fact` with working
-//!   directory `Element/Rest` through `Hosted::Process::Run::Block` with
-//!   inherited stdio and no deadline, and refuses a non-zero exit with the exit
-//!   code in the message.
-//! - `Run_Cancellable(Root, Cancel) -> Result<(), String>`: the same run
-//!   through `Hosted::Process`, with a scoped watcher that mirrors `Cancel`
-//!   into a `Hosted::Process::Cancellation`; cancellation terminates the whole
-//!   process tree and refuses with the cancellation message. Used by
-//!   `Facts::Ensure::Auto_Cancellable` (and so by `Facts::Proactor`).
-//! - Refuses a missing binary with the exact build and regeneration
-//!   instruction; it never invokes cargo or any build system itself.
-//!
-//! ## Limits
-//!
-//! - The binary must be built from the current Rest sources to emit the fact
-//!   manifest and the staged atomic write; a stale binary runs its old write
-//!   path and the post-run freshness check reports the remaining problems.
-//! - No environment beyond the inherited process environment is set; the caller
-//!   runs from the resolved Land root.
-
+//! - `Run(Root)` and `Run_Cancellable(Root, Cancel)` keep the task-417 Rest Fact
+//!   stage probe (`Rest::CLI::Run::Inspect::Fact::Stage::Probe`) and stage
+//!   telemetry: a hit reports `Hit`/`Current` with the semantic input and
+//!   committed-state output digests and returns without spawning `Rest`; a miss
+//!   delegates the spawn to the single runner `Generator::Facts::Rest`, then
+//!   reports the probed `Cache`/`Why` and output digest.
+//! - `MUST NOT` duplicate the binary lookup, process specification or
+//!   cancellation watcher; those live in `Generator::Facts::Rest`.
 use std::{
 	path::{Path, PathBuf},
 	sync::atomic::{AtomicBool, Ordering},
 	time::Duration,
 };
-
-use Hosted::Process::{
-	Cancellation,
-	Outcome as Process_Outcome,
-	Output,
-	Run as Process_Run,
-	Specification,
-	Status,
-	Stdin,
-};
-
-/// Interval between cancellation-flag checks while a cancellable run is active.
-const Poll:Duration = Duration::from_millis(25);
-
-/// The Rest executable candidates in priority order.
-fn Candidates(Root:&Path) -> Vec<PathBuf> {
-	let Suffix = std::env::consts::EXE_SUFFIX;
-
-	[
-		Root.join("Element/Rest/Target/debug").join(format!("Rest{Suffix}")),
-		Root.join("Element/Rest/Target/release").join(format!("Rest{Suffix}")),
-		Root.join("Target/debug").join(format!("Rest{Suffix}")),
-		Root.join("Target/release").join(format!("Rest{Suffix}")),
-	]
-	.to_vec()
-}
-
-/// The Rest executable to run, when one exists.
-pub fn Binary(Root:&Path) -> Option<PathBuf> {
-	if let Some(Override) = Hosted::Environment::Read::OS("LAND_REST_BIN") {
-		let Path = PathBuf::from(Override);
-
-		if Path.is_file() {
-			return Some(Path);
-		}
-	}
-
-	Candidates(Root).into_iter().find(|Each| Each.is_file())
-}
-
-/// The inherited-stdio `Rest Fact` command specification.
-fn Fact_Specification(Binary:&Path, Directory:&Path) -> Specification {
-	let mut Specification = Specification::New(Binary.to_path_buf())
-		.With_Arguments([Rest::CLI::Parser::Registry::Fact])
-		.With_WorkingDirectory(Directory)
-		.With_Stdout(Output::Inherit)
-		.With_Stderr(Output::Inherit);
-
-	Specification.Stdin = Stdin::Inherit;
-
-	Specification
-}
-
-/// Maps a structured process outcome to the existing `Result<(), String>`.
-fn Refuse_Unsuccessful(
-	Binary:&Path,
-
-	Outcome:&Process_Outcome,
-) -> Result<(), String> {
-	match Outcome.Status {
-		Status::Exited if Outcome.Success => Ok(()),
-
-		Status::Exited => {
-			let Detail = match Outcome.ExitCode {
-				Some(Code) => format!("exit code {Code}"),
-
-				None => String::from("signal termination"),
-			};
-
-			Err(format!(
-				"{} Fact failed with {Detail}; fix the scan error and rerun \
-				 `Maintain Facts`",
-				Binary.display()
-			))
-		},
-
-		Status::Cancelled => {
-			Err(format!("{} Fact cancelled", Binary.display()))
-		},
-
-		Status::TimedOut => {
-			Err(format!(
-				"{} Fact timed out after {:?}",
-				Binary.display(),
-				Outcome.Elapsed
-			))
-		},
-	}
-}
 
 /// Run the existing `Rest Fact` generator from `Element/Rest`.
 ///
@@ -127,23 +23,86 @@ fn Refuse_Unsuccessful(
 /// Returns the missing-binary instruction, or the spawn, wait or non-zero
 /// exit detail with the binary path.
 pub fn Run(Root:&Path) -> Result<(), String> {
-	let (Outcome, Measured) = Hosted::Stage::Measure(|| Run_Inner(Root));
+	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
+		Hosted::Stage::Measure(|| {
+			let (Outcome, Cache, Why, Input_Digest, Output_Digest) =
+				match Rest::CLI::Run::Inspect::Fact::Stage::Probe(Root) {
+					Rest::CLI::Run::Inspect::Fact::Stage::Decision::Hit {
+						Input_Digest,
+						Output_Digest,
+					} => {
+						println!(
+							"facts: stage cache hit (Rest Fact inputs unchanged)"
+						);
+
+						(
+							Ok(()),
+							Hosted::Stage::Cache_Status::Hit,
+							Hosted::Stage::Why_Rebuilt::Current,
+							Some(Input_Digest),
+							Some(Output_Digest),
+						)
+					},
+
+					Rest::CLI::Run::Inspect::Fact::Stage::Decision::Miss {
+						Input_Digest,
+						Cache,
+						Why,
+					} => {
+						let Outcome = ::Generator::Facts::Rest::Run(Root);
+
+						let Why = match &Outcome {
+							Ok(()) => Why,
+
+							Err(_) => Hosted::Stage::Why_Rebuilt::Unknown,
+						};
+
+						let Output_Digest = match &Outcome {
+							Ok(()) => Rest::CLI::Run::Inspect::Fact::Stage::State_Digest(
+								Root,
+							),
+
+							Err(_) => None,
+						};
+
+						(Outcome, Cache, Why, Some(Input_Digest), Output_Digest)
+					},
+				};
+
+			(Outcome, Cache, Why, Input_Digest, Output_Digest)
+		});
+
+	let Changed =
+		Outcome.is_ok() && !matches!(Cache, Hosted::Stage::Cache_Status::Hit);
 
 	let Detail = match &Outcome {
 		Ok(()) => {
-			Hosted::Stage::Detail::New(
-				Hosted::Stage::Cache_Status::Miss,
-				Hosted::Stage::Why_Rebuilt::Input_Changed,
-			)
-			.With_Changed(true)
+			let mut Detail =
+				Hosted::Stage::Detail::New(Cache, Why).With_Changed(Changed);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			if let Some(Digest) = Output_Digest {
+				Detail = Detail.With_Output(Digest);
+			}
+
+			Detail
 		},
 
 		Err(_) => {
-			Hosted::Stage::Detail::New(
-				Hosted::Stage::Cache_Status::Miss,
+			let mut Detail = Hosted::Stage::Detail::New(
+				Cache,
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
-			.With_Success(false)
+			.With_Success(false);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			Detail
 		},
 	};
 
@@ -155,31 +114,6 @@ pub fn Run(Root:&Path) -> Result<(), String> {
 	);
 
 	Outcome
-}
-
-fn Run_Inner(Root:&Path) -> Result<(), String> {
-	let Binary = Binary(Root).ok_or_else(|| {
-		format!(
-			"Rest binary not found (looked in Element/Rest/Target and Target); \
-			 build it first: cargo build -p Rest --bin Rest"
-		)
-	})?;
-
-	let Directory = Root.join("Element/Rest");
-
-	println!(
-		"facts: regenerating stale Rest facts via {} Fact (cwd {})",
-		Binary.display(),
-		Directory.display()
-	);
-
-	let Outcome = Process_Run::Block(
-		&Fact_Specification(&Binary, &Directory),
-		&Cancellation::New(),
-	)
-	.map_err(|Why| format!("run {} Fact: {Why}", Binary.display()))?;
-
-	Refuse_Unsuccessful(&Binary, &Outcome)
 }
 
 /// Run the existing `Rest Fact` generator and stop its process tree when
@@ -190,24 +124,86 @@ fn Run_Inner(Root:&Path) -> Result<(), String> {
 /// Returns the missing-binary instruction, the spawn/wait error, the non-zero
 /// exit detail or the cancellation message.
 pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
-	let (Outcome, Measured) =
-		Hosted::Stage::Measure(|| Run_Cancellable_Inner(Root, Cancel));
+	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
+		Hosted::Stage::Measure(|| {
+			let (Outcome, Cache, Why, Input_Digest, Output_Digest) =
+				match Rest::CLI::Run::Inspect::Fact::Stage::Probe(Root) {
+					Rest::CLI::Run::Inspect::Fact::Stage::Decision::Hit {
+						Input_Digest,
+						Output_Digest,
+					} => {
+						println!(
+							"facts: stage cache hit (Rest Fact inputs unchanged)"
+						);
+
+						(
+							Ok(()),
+							Hosted::Stage::Cache_Status::Hit,
+							Hosted::Stage::Why_Rebuilt::Current,
+							Some(Input_Digest),
+							Some(Output_Digest),
+						)
+					},
+
+					Rest::CLI::Run::Inspect::Fact::Stage::Decision::Miss {
+						Input_Digest,
+						Cache,
+						Why,
+					} => {
+						let Outcome = ::Generator::Facts::Rest::Run_Cancellable(Root, Cancel);
+
+						let Why = match &Outcome {
+							Ok(()) => Why,
+
+							Err(_) => Hosted::Stage::Why_Rebuilt::Unknown,
+						};
+
+						let Output_Digest = match &Outcome {
+							Ok(()) => Rest::CLI::Run::Inspect::Fact::Stage::State_Digest(
+								Root,
+							),
+
+							Err(_) => None,
+						};
+
+						(Outcome, Cache, Why, Some(Input_Digest), Output_Digest)
+					},
+				};
+
+			(Outcome, Cache, Why, Input_Digest, Output_Digest)
+		});
+
+	let Changed =
+		Outcome.is_ok() && !matches!(Cache, Hosted::Stage::Cache_Status::Hit);
 
 	let Detail = match &Outcome {
 		Ok(()) => {
-			Hosted::Stage::Detail::New(
-				Hosted::Stage::Cache_Status::Miss,
-				Hosted::Stage::Why_Rebuilt::Input_Changed,
-			)
-			.With_Changed(true)
+			let mut Detail =
+				Hosted::Stage::Detail::New(Cache, Why).With_Changed(Changed);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			if let Some(Digest) = Output_Digest {
+				Detail = Detail.With_Output(Digest);
+			}
+
+			Detail
 		},
 
 		Err(_) => {
-			Hosted::Stage::Detail::New(
-				Hosted::Stage::Cache_Status::Miss,
+			let mut Detail = Hosted::Stage::Detail::New(
+				Cache,
 				Hosted::Stage::Why_Rebuilt::Unknown,
 			)
-			.With_Success(false)
+			.With_Success(false);
+
+			if let Some(Digest) = Input_Digest {
+				Detail = Detail.With_Input(Digest);
+			}
+
+			Detail
 		},
 	};
 
@@ -219,54 +215,4 @@ pub fn Run_Cancellable(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
 	);
 
 	Outcome
-}
-
-fn Run_Cancellable_Inner(Root:&Path, Cancel:&AtomicBool) -> Result<(), String> {
-	let Binary = Binary(Root).ok_or_else(|| {
-		format!(
-			"Rest binary not found (looked in Element/Rest/Target and Target); \
-			 build it first: cargo build -p Rest --bin Rest"
-		)
-	})?;
-
-	let Directory = Root.join("Element/Rest");
-
-	println!(
-		"facts: regenerating stale Rest facts via {} Fact (cwd {})",
-		Binary.display(),
-		Directory.display()
-	);
-
-	let Specification = Fact_Specification(&Binary, &Directory);
-
-	let Token = Cancellation::New();
-
-	let Outcome =
-		std::thread::scope(|Scope| -> Result<Process_Outcome, String> {
-			let Watcher = Token.clone();
-
-			let Watch = Scope.spawn(move || {
-				while !Watcher.Is_Cancelled() {
-					if Cancel.load(Ordering::Relaxed) {
-						Watcher.Cancel();
-
-						return;
-					}
-
-					std::thread::sleep(Poll);
-				}
-			});
-
-			let Result = Process_Run::Block(&Specification, &Token);
-
-			// Release the scoped watcher even when the run finished on its own.
-			Token.Cancel();
-
-			let _ = Watch.join();
-
-			Result
-				.map_err(|Why| format!("run {} Fact: {Why}", Binary.display()))
-		})?;
-
-	Refuse_Unsuccessful(&Binary, &Outcome)
 }

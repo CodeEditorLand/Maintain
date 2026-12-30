@@ -5,7 +5,7 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Format::{
+use ::Format::{
 	Context::{Generated, Tree},
 	Kind,
 };

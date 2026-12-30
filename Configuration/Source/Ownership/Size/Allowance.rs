@@ -70,7 +70,7 @@ pub fn Is_Usable(Allowance:&Allowance, Today:&str) -> bool {
 pub fn Validate(Rows:&[Allowance], Today:&str) -> Vec<super::Model::Finding> {
 	let mut Out:Vec<super::Model::Finding> = Vec::new();
 
-	let mut Seen:BTreeSet<(super::Model::Category, &str)> = BTreeSet::new();
+	let mut Seen:BBTreeSet<(super::Model::Category, &str)> = BBTreeSet::new();
 
 	for Each in Rows {
 		if Each.ID.trim().is_empty() {
@@ -175,6 +175,6 @@ pub fn Validate(Rows:&[Allowance], Today:&str) -> Vec<super::Model::Finding> {
 	Out
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use crate::Validate::Check::Silent_Failure::{Is_Expired, Is_ISO_Date};

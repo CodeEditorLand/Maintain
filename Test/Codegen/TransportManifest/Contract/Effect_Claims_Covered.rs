@@ -19,7 +19,7 @@ fn Fn() {
 
 	let Names = Project::Claim::ClaimNames::Fn(&Model.Entries, &Model.Channels);
 
-	let Classified:BTreeSet<&str> = Model
+	let Classified:BBTreeSet<&str> = Model
 		.Classified
 		.iter()
 		.filter(|Each| Each.Source == "EffectClaim")
@@ -64,11 +64,11 @@ fn Fn() {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
 
+use bbtree::unsync::BBTreeSet;
 use Common::{
 	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{

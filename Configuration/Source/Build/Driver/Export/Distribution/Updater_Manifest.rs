@@ -14,7 +14,7 @@ pub(crate) fn Fn(Context:&Context) -> Option<PathBuf> {
 	.map(|Each| Each.join("updater").join("latest.json"))
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Build::Driver::{
 	Export::{

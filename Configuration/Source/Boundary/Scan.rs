@@ -13,8 +13,8 @@
 //!   a forbidden token in code lines; `//` comments are not facts and tokens
 //!   match only as whole file-name tokens.
 //! - `Scan_Tokens::Fn(Text, Tokens) -> Vec<(usize, &'static str)>`:
-//!   line-numbered hits of any token in `Tokens` in code lines; whole
-//!   file-name tokens only.
+//!   line-numbered hits of any token in `Tokens` in code lines; whole file-name
+//!   tokens only.
 //! - `Named_Files::Fn(Directory, Names, Out)`: collects files under `Directory`
 //!   whose path contains one of `Names`.
 //!

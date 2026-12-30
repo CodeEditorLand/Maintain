@@ -19,7 +19,7 @@
 //!   `FeatureConformance` integration test target. The fork-scan test uses a
 //!   unique OS temp directory and removes it.
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;
 
 use super::{
 	Baseline,
@@ -268,7 +268,7 @@ fn Snapshots(
 					});
 				}
 
-				let mut Tiers:BTreeMap<String, String> = BTreeMap::new();
+				let mut Tiers:BBTreeMap<String, String> = BBTreeMap::new();
 
 				for Capability in Capabilities {
 					Tiers.insert(
@@ -635,7 +635,8 @@ fn Fixture_Derives_Green_Matrix_With_Explicit_Omissions() {
 	);
 
 	assert_eq!(
-		Cell(&Matrix, "ReactorTerminal", Plan::Reactor, FlavorEnum::Tauri).Selection,
+		Cell(&Matrix, "ReactorTerminal", Plan::Reactor, FlavorEnum::Tauri)
+			.Selection,
 		Contract::Selection_Default
 	);
 

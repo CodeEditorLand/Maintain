@@ -8,6 +8,46 @@
 //!   count (memory-aware bounded parallelism; never unbounded auto-detection
 //!   and never an oversized hardcode), keeps `target-dir = "Target"` and keeps
 //!   `[profile.dev.package."*"] incremental = false`.
+//! - `.cargo/config.toml` is the one profile owner for the workspace: the root
+//!   config declares the hot-crate `[profile.dev.package.<hot>]` tables and no
+//!   Element keeps its own `.cargo/config.toml` profile table. Cargo reads
+//!   config from the working directory upward, so a per-Element table changed
+//!   the opt-level of a shared crate by invocation directory and split the
+//!   shared `Target` into duplicate artifacts.
+//! - `Store` and `Tabular` declare no optional feature split and no member
+//!   enables features on them, so Store, Rest, Maintain, Exchange and Mountain
+//!   link one Store/Tabular artifact per profile.
+//! - The command binaries keep their dependency boundaries: `Store`, `Tabular`,
+//!   `Exchange` and `Rest` never depend on a higher Element crate, and
+//!   `Maintain`'s documented `Rest` edge stays the single upward edge.
+//! - Build-script and emitter sources watch only existing semantic inputs:
+//!   plain `Watch`/`Watch_Exact` and unguarded raw `cargo:rerun-if-changed`
+//!   prints are refused in build scripts/emitters (they must use
+//!   `Watch_Existing` or a guarded existing-path helper), `.git/index` is
+//!   never watched, and no `Watch_Existing` literal names an over-broad
+//!   metadata/documentation/test/generated/platform directory.
+//! - `Identity` inventory filters package-root entries to semantic inputs
+//!   (`Semantic_Entry`) and snapshots only those entries (`In_Inventory`), so
+//!   documentation, tests and generated trees are neither watched nor hashed.
+//! - Workspace boundary invariants: member manifests declare no `[profile]`
+//!   or `[workspace]` table (the workspace manifest owns profiles and there is
+//!   one workspace); Substrate crates never depend on Element crates; no member
+//!   depends on the top-level `Maintain` consumer (leaf crates never depend on
+//!   their parent); and the normal/build dependency graph is acyclic.
+//! - Semantic cache identity invariants: stage/generator/cache key sources
+//!   never put `CARGO_PKG_VERSION`, file modification time (`.modified()`),
+//!   file size (`file_size()`/`Meta.len`) or `rerun-if-changed` watches into
+//!   an identity, and carry explicit semantic schema/generator tags
+//!   (`land.stage-cache-producer/1`, `land.regenerate-checkpoint/1`,
+//!   `land-bundle-cache-key/1`, `Stage_Digests`, `Identity_From_Digests`).
+//!   `Hosted::Derivation::Incremental` is excluded by design: it is an opt-in
+//!   metadata-validated content-digest fast path with `verify`/`off` trust
+//!   modes, not a stage/generator key.
+//! - Identity revision and dependency identity are package-scoped:
+//!   `Snapshot::Digest` seals `Snapshot.Tree` only (Reference/Commit are
+//!   provenance), `Snapshot::Read` builds the semantic package tree, and
+//!   `Dependency` seals the package's resolved lockfile closure
+//!   (`land.identity.dependency-closure/1`).
 //! - `Cargo.toml` `[profile.release]` keeps `lto = false`, `codegen-units = 1`,
 //!   `panic = "abort"` and `strip = true`.
 //! - Maintain's Tauri `--config` override blanks `build.beforeBuildCommand`,
@@ -24,7 +64,8 @@
 //! Because: these invariants are easy to break silently and expensive to
 //! discover in a full matrix rebuild.
 
-use std::path::Path;
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 
 /// The Cargo config path.
 const CARGO_CONFIG:&str = ".cargo/config.toml";
@@ -144,6 +185,160 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 		"per-crate incremental state for third-party dependencies is the disk blow-up",
 	);
 
+	// ---- 1b. One workspace dev profile, one Store feature identity and the
+	// binary dependency boundaries ----
+	let Workspace_Members = Members(&Manifest);
+
+	let Element_Configs_List = Element_Configs(Root, &Workspace_Members);
+
+	Report.Check(
+		"no Element owns a .cargo/config.toml profile table",
+		Element_Configs_List.is_empty(),
+		&format!(
+			"the root config owns every [profile.dev.package.*] table; found {}",
+			Element_Configs_List.join(", ")
+		),
+	);
+
+	Report.Check(
+		"root .cargo/config.toml owns the workspace hot-crate dev tables",
+
+		!Hot_Packages(&CargoConfig).is_empty(),
+
+		"declare the workspace hot set in the root config so every cargo invocation resolves the same unit fingerprints",
+	);
+
+	let Feature_Split_List = Feature_Split(Root, &Workspace_Members);
+
+	Report.Check(
+		"Store and Tabular declare no optional feature split",
+
+		Feature_Split_List.is_empty(),
+
+		&format!(
+			"Store and Tabular compile once per profile for every binary; split found in: {}",
+
+			Feature_Split_List.join("; ")
+		),
+	);
+
+	let Boundary_List = Boundary_Violations(Root, &Workspace_Members);
+
+	Report.Check(
+		"binary crates keep the documented dependency boundaries",
+		Boundary_List.is_empty(),
+		&format!("{}", Boundary_List.join("; ")),
+	);
+
+	// ---- 1c. Mountain build script uses only the leaf composition ----
+	let Mountain_Build_List = Mountain_Build_Dependencies(Root);
+
+	Report.Check(
+		"Mountain [build-dependencies] exclude Maintain and Rest",
+		!Mountain_Build_List
+			.iter()
+			.any(|Each| Each == "Maintain" || Each == "Rest"),
+		&format!(
+			"Mountain build script must depend on the MountainComposition leaf, not Maintain/Rest; found: {}",
+			Mountain_Build_List.join(", ")
+		),
+	);
+
+	Report.Check(
+		"Mountain [build-dependencies] use the MountainComposition leaf",
+		Mountain_Build_List.iter().any(|Each| Each == "MountainComposition"),
+		"declare MountainComposition in Element/Mountain [build-dependencies]",
+	);
+
+	let Mountain_Packages = Manifest_Dependency_Packages(Root, "Element/Mountain");
+
+	Report.Check(
+		"Mountain has no Maintain dependency",
+		!Mountain_Packages.iter().any(|Each| Each == "Maintain"),
+		&format!(
+			"Mountain manifests must not depend on Maintain; found: {}",
+			Mountain_Packages.join(", ")
+		),
+	);
+
+	let Composition_Packages =
+		Manifest_Dependency_Packages(Root, "Element/Mountain/Composition");
+
+	Report.Check(
+		"MountainComposition has no Maintain or Rest dependency",
+		!Composition_Packages
+			.iter()
+			.any(|Each| Each == "Maintain" || Each == "Rest"),
+		&format!(
+			"MountainComposition must stay a leaf below Maintain/Rest; found: {}",
+			Composition_Packages.join(", ")
+		),
+	);
+
+	const Mountain_Build_Allowed:&[&str] = &[
+		"Hosted",
+		"MountainComposition",
+		"Syntactic",
+		"serde",
+		"serde_json",
+		"tauri-build",
+	];
+
+	let Outside:Vec<&str> = Mountain_Build_List
+		.iter()
+		.map(String::as_str)
+		.filter(|Each| !Mountain_Build_Allowed.contains(Each))
+		.collect();
+
+	Report.Check(
+		"Mountain [build-dependencies] stay within the leaf build closure",
+		Outside.is_empty(),
+		&format!(
+			"unexpected Mountain build-dependency: {}",
+			Outside.join(", ")
+		),
+	);
+
+	let Watch_List = Build_Script_Watch_Violations(Root, &Workspace_Members);
+
+	Report.Check(
+		"build scripts and emitters watch only existing semantic inputs through Watch_Existing",
+		Watch_List.is_empty(),
+		&format!("{}", Watch_List.join("; ")),
+	);
+
+	let (Identity_Filtered, Identity_Detail) = Identity_Inventory_Guard(Root);
+
+	Report.Check(
+		"Identity inventory filters semantic entries and existing references",
+		Identity_Filtered,
+		&Identity_Detail,
+	);
+
+	let Workspace_Boundary_List = Workspace_Boundary_Violations(Root, &Workspace_Members);
+
+	Report.Check(
+		"workspace dependency, feature and profile boundaries hold",
+		Workspace_Boundary_List.is_empty(),
+		&format!("{}", Workspace_Boundary_List.join("; ")),
+	);
+
+	let Cache_List = Cache_Identity_Violations(Root);
+
+	Report.Check(
+		"stage, generator and cache keys use semantic identities only",
+		Cache_List.is_empty(),
+		&format!("{}", Cache_List.join("; ")),
+	);
+
+	let (Identity_Scoped, Identity_Scoped_Detail) = Identity_Scoped_Guard(Root);
+
+	Report.Check(
+		"Identity revision and dependency identity are package-scoped",
+		Identity_Scoped,
+		&Identity_Scoped_Detail,
+	);
+
 	// ---- 2. Manifest keeps the documented release profile ----
 	let Release = Manifest.get("profile").and_then(|Each| Each.get("release"));
 
@@ -254,6 +449,872 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 	);
 
 	Report
+}
+
+/// Workspace member directories from the root manifest's `[workspace] members`.
+fn Members(Manifest:&toml::Value) -> Vec<String> {
+	Manifest
+		.get("workspace")
+		.and_then(|Each| Each.get("members"))
+		.and_then(|Each| Each.as_array())
+		.map(|Items| {
+			Items
+				.iter()
+				.filter_map(|Each| Each.as_str().map(String::from))
+				.collect()
+		})
+		.unwrap_or_default()
+}
+
+/// Workspace member directories that still carry their own
+/// `.cargo/config.toml`.
+fn Element_Configs(Root:&Path, Members:&[String]) -> Vec<String> {
+	let mut Out = Vec::new();
+
+	for Member in Members {
+		if Root.join(Member).join(".cargo/config.toml").is_file() {
+			Out.push(format!("{Member}/.cargo/config.toml"));
+		}
+	}
+
+	Out
+}
+
+/// `[profile.dev.package.<hot>]` keys in the root Cargo config other than `*`.
+fn Hot_Packages(CargoConfig:&toml::Value) -> Vec<String> {
+	let mut Out:Vec<String> = CargoConfig
+		.get("profile")
+		.and_then(|Each| Each.get("dev"))
+		.and_then(|Each| Each.get("package"))
+		.and_then(|Each| Each.as_table())
+		.map(|Packages| {
+			Packages
+				.keys()
+				.filter(|Each| Each.as_str() != "*")
+				.cloned()
+				.collect()
+		})
+		.unwrap_or_default();
+
+	Out.sort();
+
+	Out
+}
+
+/// One member manifest parsed as TOML.
+fn Member_Manifest(Root:&Path, Member:&str) -> Option<toml::Value> {
+	let Text =
+		std::fs::read_to_string(Root.join(Member).join("Cargo.toml")).ok()?;
+
+	toml::from_str(&Text).ok()
+}
+
+/// The package name a member manifest declares.
+fn Package_Name(Manifest:&toml::Value) -> Option<String> {
+	Manifest
+		.get("package")
+		.and_then(|Each| Each.get("name"))
+		.and_then(|Each| Each.as_str())
+		.map(String::from)
+}
+
+/// Every dependency entry of one manifest across the normal, build, dev and
+/// target-specific tables: `(key, value)`.
+fn Dependencies(Manifest:&toml::Value) -> Vec<(String, toml::Value)> {
+	let mut Out:Vec<(String, toml::Value)> = Vec::new();
+
+	let mut Collect = |Container:&toml::Value| {
+		for Table in ["dependencies", "build-dependencies", "dev-dependencies"]
+		{
+			if let Some(Entries) =
+				Container.get(Table).and_then(|Each| Each.as_table())
+			{
+				for (Key, Value) in Entries {
+					Out.push((Key.clone(), Value.clone()));
+				}
+			}
+		}
+	};
+
+	Collect(Manifest);
+
+	if let Some(Targets) =
+		Manifest.get("target").and_then(|Each| Each.as_table())
+	{
+		for Target in Targets.values() {
+			Collect(Target);
+		}
+	}
+
+	Out
+}
+
+/// The package a dependency entry names (its `package` rename or its key).
+fn Dependency_Package<'a>(Key:&'a str, Value:&'a toml::Value) -> &'a str {
+	Value.get("package").and_then(|Each| Each.as_str()).unwrap_or(Key)
+}
+
+/// The `[build-dependencies]` keys of Element/Mountain's manifest.
+fn Mountain_Build_Dependencies(Root:&Path) -> Vec<String> {
+	let Some(Manifest) = Member_Manifest(Root, "Element/Mountain") else {
+		return Vec::new();
+	};
+
+	let mut Out:Vec<String> = Manifest
+		.get("build-dependencies")
+		.and_then(|Each| Each.as_table())
+		.map(|Table| Table.keys().cloned().collect())
+		.unwrap_or_default();
+
+	Out.sort();
+
+	Out
+}
+
+/// Every dependency package name across the manifest's dependency tables.
+fn Manifest_Dependency_Packages(Root:&Path, Member:&str) -> Vec<String> {
+	let Some(Manifest) = Member_Manifest(Root, Member) else {
+		return Vec::new();
+	};
+
+	let mut Out:Vec<String> = Dependencies(&Manifest)
+		.into_iter()
+		.map(|(Key, Value)| Dependency_Package(&Key, &Value).to_string())
+		.collect();
+
+	Out.sort();
+
+	Out.dedup();
+
+	Out
+}
+
+/// Members that enable a feature on Store/Tabular, depend on them optionally,
+/// or declare optional features on Store/Tabular themselves.
+fn Feature_Split(Root:&Path, Members:&[String]) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	for Member in Members {
+		let Some(Manifest) = Member_Manifest(Root, Member) else {
+			continue;
+		};
+
+		let Name = Package_Name(&Manifest).unwrap_or_default();
+
+		if Name == "Store" || Name == "Tabular" {
+			if let Some(Features) =
+				Manifest.get("features").and_then(|Each| Each.as_table())
+			{
+				for Key in Features.keys() {
+					if Key.as_str() != "default" {
+						Out.push(format!(
+							"{Member} declares optional feature `{Key}`"
+						));
+					}
+				}
+			}
+		}
+
+		for (Key, Value) in Dependencies(&Manifest) {
+			let Package = Dependency_Package(&Key, &Value);
+
+			if Package != "Store" && Package != "Tabular" {
+				continue;
+			}
+
+			if Value.get("optional").and_then(|Each| Each.as_bool())
+				== Some(true)
+			{
+				Out.push(format!("{Member} depends on {Package} optionally"));
+			}
+
+			if let Some(Features) =
+				Value.get("features").and_then(|Each| Each.as_array())
+			{
+				if !Features.is_empty() {
+					Out.push(format!("{Member} enables {Package} features"));
+				}
+			}
+		}
+	}
+
+	Out
+}
+
+/// Direct dependency boundary violations between the command-binary crates.
+fn Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
+	const RULES:&[(&str, &[&str])] = &[
+		(
+			"Store",
+			&[
+				"Rest", "Maintain", "Exchange", "Mountain", "Grove", "Air",
+				"Echo", "Mist", "Vine", "Cache",
+			],
+		),
+		(
+			"Tabular",
+			&[
+				"Rest", "Maintain", "Exchange", "Mountain", "Grove", "Air",
+				"Echo", "Mist", "Vine", "Cache",
+			],
+		),
+		(
+			"Exchange",
+			&[
+				"Rest", "Maintain", "Mountain", "Grove", "Air", "Echo", "Mist",
+				"Vine", "Cache",
+			],
+		),
+		(
+			"Rest",
+			&[
+				"Maintain", "Exchange", "Mountain", "Grove", "Air", "Echo",
+				"Mist", "Vine", "Cache",
+			],
+		),
+	];
+
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut Maintain_Rest = false;
+
+	for Member in Members {
+		let Some(Manifest) = Member_Manifest(Root, Member) else {
+			continue;
+		};
+
+		let Some(Name) = Package_Name(&Manifest) else {
+			continue;
+		};
+
+		for (Key, Value) in Dependencies(&Manifest) {
+			let Package = Dependency_Package(&Key, &Value);
+
+			if Name == "Maintain" && Package == "Rest" {
+				Maintain_Rest = true;
+			}
+
+			if let Some((_, Forbidden)) =
+				RULES.iter().find(|(Each, _)| *Each == Name.as_str())
+			{
+				if Forbidden.iter().any(|Each| *Each == Package) {
+					Out.push(format!("{Name} must not depend on {Package}"));
+				}
+			}
+		}
+	}
+
+	if !Maintain_Rest {
+		Out.push(String::from(
+			"Maintain must keep its Rest dependency (the documented rebuild edge)",
+		));
+	}
+
+	Out
+}
+
+/// Package-root directories whose watches are over-broad metadata,
+/// documentation, test, generated/cache or platform payload trees and never
+/// a semantic build input.
+const EXCLUDED_WATCH_COMPONENTS:&[&str] = &[
+	".cargo",
+	".github",
+	".idea",
+	".inspections",
+	".notes",
+	".turbo",
+	".vscode",
+	"Binary",
+	"Candidate",
+	"Documentation",
+	"Generated",
+	"Model",
+	"Proposal",
+	"Target",
+	"Temporary",
+	"Test",
+	"TypeScript",
+	"gen",
+	"node_modules",
+	"target",
+	"tests",
+];
+
+/// Emitter directories that run inside a build script and must obey the same
+/// existing-path and semantic-watch rules as the build scripts themselves.
+const WATCH_EMITTER_DIRECTORIES:&[&str] = &[
+	"Substrate/Compositional/Source/Environment",
+	"Substrate/Constructive/Source/Emit",
+	"Substrate/Constructive/Source/Registry",
+	"Substrate/Factory/Source/Build",
+];
+
+/// Collect every `.rs` file under `Directory` as a `/`-separated
+/// Land-relative path.
+fn Collect_Rust_Files(Directory:&Path, Out:&mut Vec<String>, Root:&Path) {
+	let Ok(Entries) = std::fs::read_dir(Directory) else {
+		return;
+	};
+
+	let mut Paths:Vec<PathBuf> = Entries.flatten().map(|Each| Each.path()).collect();
+
+	Paths.sort();
+
+	for Path in Paths {
+		if Path.is_dir() {
+			Collect_Rust_Files(&Path, Out, Root);
+
+			continue;
+		}
+
+		if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
+			continue;
+		}
+
+		if let Ok(Relative) = Path.strip_prefix(Root) {
+			Out.push(Hosted::Path::Slash::Fn(&Relative.to_string_lossy()));
+		}
+	}
+}
+
+/// Violations in one build-script or emitter source.
+fn Watch_Source_Violations(Relative:&str, Text:&str, Out:&mut Vec<String>) {
+	if Text.contains(".git/index") {
+		Out.push(format!("{Relative}: watches .git/index"));
+	}
+
+	if Text.contains("Directives.Watch(") || Text.contains("Directives.Watch_Exact(") {
+		Out.push(format!(
+			"{Relative}: uses plain Watch/Watch_Exact instead of Watch_Existing"
+		));
+	}
+
+	if Text.contains("println!(\"cargo:rerun-if-changed=")
+		&& !Text.contains(".exists()")
+		&& !Relative.ends_with("Build/Discover.rs")
+	{
+		Out.push(format!(
+			"{Relative}: prints an unguarded rerun-if-changed directive"
+		));
+	}
+
+	for Line in Text.lines() {
+		let Some(At) = Line.find("Watch_Existing(") else {
+			continue;
+		};
+
+		let Rest = Line[At + "Watch_Existing(".len()..].trim_start();
+
+		let Some(Literal) = Rest.strip_prefix('"') else {
+			continue;
+		};
+
+		let Some(End) = Literal.find('"') else {
+			continue;
+		};
+
+		let Path = &Literal[..End];
+
+		let First = Path.split(['/', '\\']).next().unwrap_or("");
+
+		// A relative-up or absolute path names an external input (the shared
+		// store, a sibling crate); only a package-root component is over-broad.
+		if First == ".." || First.is_empty() {
+			continue;
+		}
+
+		if EXCLUDED_WATCH_COMPONENTS.contains(&First) {
+			Out.push(format!(
+				"{Relative}: Watch_Existing names over-broad `{First}` in `{Path}`"
+			));
+		}
+	}
+}
+
+/// Scan every member build script, its `Configuration/Build` helpers, the
+/// Mountain composition emitters and the shared build-script emitters for
+/// absent-path or over-broad watches.
+fn Build_Script_Watch_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
+	let mut Files:Vec<String> = Vec::new();
+
+	for Member in Members {
+		let Some(Manifest) = Member_Manifest(Root, Member) else {
+			continue;
+		};
+
+		let Build = Manifest
+			.get("package")
+			.and_then(|Each| Each.get("build"))
+			.and_then(|Each| Each.as_str());
+
+		let Relative = match Build {
+			Some("false") => None,
+
+			Some(Path) => Some(format!("{Member}/{Path}")),
+
+			None => {
+				let Default = format!("{Member}/build.rs");
+
+				Root.join(&Default).is_file().then_some(Default)
+			}
+		};
+
+		let Some(Build) = Relative else {
+			continue;
+		};
+
+		if !Root.join(&Build).is_file() {
+			continue;
+		}
+
+		Files.push(Build.clone());
+
+		if let Some(Configuration) = Path::new(&Build).parent() {
+			let Helpers = Root.join(Configuration).join("Build");
+
+			Collect_Rust_Files(&Helpers, &mut Files, Root);
+		}
+	}
+
+	for Directory in WATCH_EMITTER_DIRECTORIES {
+		Collect_Rust_Files(&Root.join(Directory), &mut Files, Root);
+	}
+
+	Collect_Rust_Files(
+		&Root.join("Element/Mountain/Composition/Configuration/Source"),
+		&mut Files,
+		Root,
+	);
+
+	Files.sort();
+
+	Files.dedup();
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for Relative in Files {
+		if Relative.contains("/Test/")
+			|| Relative.contains("/Tests/")
+			|| Relative.ends_with("Tests.rs")
+			|| Relative.ends_with("Test.rs")
+		{
+			continue;
+		}
+
+		let Ok(Text) = std::fs::read_to_string(Root.join(&Relative)) else {
+			continue;
+		};
+
+		Watch_Source_Violations(&Relative, &Text, &mut Out);
+	}
+
+	Out
+}
+
+/// Static guard for the Identity semantic inventory filter: the inventory
+/// must filter root entries and exclude `.git/index`, and the snapshot must
+/// hash only the same semantic entries.
+fn Identity_Inventory_Guard(Root:&Path) -> (bool, String) {
+	let Read = std::fs::read_to_string(
+		Root.join("Substrate/Identity/Source/Inventory/Read.rs"),
+	)
+	.unwrap_or_default();
+
+	let Snapshot = std::fs::read_to_string(
+		Root.join("Substrate/Identity/Source/Snapshot/Read.rs"),
+	)
+	.unwrap_or_default();
+
+	let mut Missing:Vec<&str> = Vec::new();
+
+	if !Read.contains("fn Semantic_Entry") {
+		Missing.push("Inventory::Read Semantic_Entry");
+	}
+
+	if !Read.contains("EXCLUDED_DIRECTORIES") {
+		Missing.push("Inventory::Read excluded directories");
+	}
+
+	if !Read.contains("\".git\"") {
+		Missing.push("Inventory::Read .git exclusion");
+	}
+
+	if Read.contains("\"HEAD\", \"refs\", \"packed-refs\", \"index\"") {
+		Missing.push("Inventory::Read must not record .git/index");
+	}
+
+	if !Snapshot.contains("fn In_Inventory") {
+		Missing.push("Snapshot::Read semantic filter");
+	}
+
+	(
+		Missing.is_empty(),
+		match Missing.is_empty() {
+			true => String::new(),
+
+			false => format!("missing: {}", Missing.join(", ")),
+		},
+	)
+}
+
+/// Every dependency package a manifest names, optionally including
+/// dev-dependencies, across the normal, build and target-specific tables.
+fn Dependency_Packages(Manifest:&toml::Value, Include_Dev:bool) -> Vec<String> {
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut Collect = |Container:&toml::Value| {
+		let Tables:&[&str] = match Include_Dev {
+			true => &["dependencies", "build-dependencies", "dev-dependencies"],
+
+			false => &["dependencies", "build-dependencies"],
+		};
+
+		for Table in Tables {
+			if let Some(Entries) =
+				Container.get(Table).and_then(|Each| Each.as_table())
+			{
+				for (Key, Value) in Entries {
+					Out.push(Dependency_Package(Key, Value).to_string());
+				}
+			}
+		}
+	};
+
+	Collect(Manifest);
+
+	if let Some(Targets) = Manifest.get("target").and_then(|Each| Each.as_table())
+	{
+		for Target in Targets.values() {
+			Collect(Target);
+		}
+	}
+
+	Out.sort();
+
+	Out.dedup();
+
+	Out
+}
+
+/// Workspace boundary violations: member profile/workspace tables, Substrate
+/// to Element dependency inversion, dependencies on the top-level Maintain
+/// consumer, and normal/build dependency cycles.
+fn Workspace_Boundary_Violations(Root:&Path, Members:&[String]) -> Vec<String> {
+	let mut Names:Vec<(String, String)> = Vec::new();
+
+	for Member in Members {
+		if let Some(Manifest) = Member_Manifest(Root, Member) {
+			if let Some(Name) = Package_Name(&Manifest) {
+				Names.push((Name, Member.clone()));
+			}
+		}
+	}
+
+	let Directory = |Package:&str| -> Option<String> {
+		Names
+			.iter()
+			.find(|(Name, _)| Name.as_str() == Package)
+			.map(|(_, Member)| Member.clone())
+	};
+
+	let mut Out:Vec<String> = Vec::new();
+
+	let mut Edges:Vec<(String, Vec<String>)> = Vec::new();
+
+	for Member in Members {
+		let Some(Manifest) = Member_Manifest(Root, Member) else {
+			continue;
+		};
+
+		if Manifest.get("profile").is_some() {
+			Out.push(format!(
+				"{Member}: member manifest declares a [profile] table; profiles live only in the workspace manifest"
+			));
+		}
+
+		if Manifest.get("workspace").is_some() {
+			Out.push(format!("{Member}: nested [workspace] table is refused"));
+		}
+
+		let Some(Name) = Package_Name(&Manifest) else {
+			continue;
+		};
+
+		let All = Dependency_Packages(&Manifest, true);
+
+		for Dependency in &All {
+			if let Some(Target) = Directory(Dependency) {
+				if Member.starts_with("Substrate/") && Target.starts_with("Element/")
+				{
+					Out.push(format!(
+						"{Name} ({Member}): Substrate crate must not depend on Element crate {Dependency}"
+					));
+				}
+			}
+
+			if Dependency == "Maintain" && Name != "Maintain" {
+				Out.push(format!(
+					"{Name} ({Member}): must not depend on the top-level Maintain consumer"
+				));
+			}
+		}
+
+		Edges.push((Name, Dependency_Packages(&Manifest, false)));
+	}
+
+	fn Visit(
+		Node:&str,
+
+		Edges:&[(String, Vec<String>)],
+
+		Color:&mut BTreeMap<String, u8>,
+
+		Stack:&mut Vec<String>,
+
+		Out:&mut Vec<String>,
+	) {
+		Color.insert(Node.to_string(), 1);
+
+		Stack.push(Node.to_string());
+
+		if let Some((_, Deps)) =
+			Edges.iter().find(|(Name, _)| Name.as_str() == Node)
+		{
+			for Dependency in Deps {
+				if !Edges
+					.iter()
+					.any(|(Name, _)| Name.as_str() == Dependency.as_str())
+				{
+					continue;
+				}
+
+				match Color.get(Dependency).copied().unwrap_or(0) {
+					0 => Visit(Dependency, Edges, Color, Stack, Out),
+
+					1 => {
+						let Start =
+							Stack.iter().position(|Each| Each == Dependency).unwrap_or(0);
+
+						let mut Path = Stack[Start..].to_vec();
+
+						Path.push(Dependency.clone());
+
+						Out.push(format!("dependency cycle: {}", Path.join(" -> ")));
+					},
+
+					_ => {},
+				}
+			}
+		}
+
+		Stack.pop();
+
+		Color.insert(Node.to_string(), 2);
+	}
+
+	let Names_List:Vec<String> = Edges.iter().map(|(Name, _)| Name.clone()).collect();
+
+	let mut Color:BTreeMap<String, u8> = BTreeMap::new();
+
+	let mut Stack:Vec<String> = Vec::new();
+
+	for Name in Names_List {
+		if Color.get(&Name).copied().unwrap_or(0) == 0 {
+			Visit(&Name, &Edges, &mut Color, &mut Stack, &mut Out);
+		}
+	}
+
+	Out
+}
+
+/// Strip line and block comments so contract prose does not trip token scans.
+fn Code_Text(Text:&str) -> String {
+	let Bytes = Text.as_bytes();
+
+	let mut Out = String::with_capacity(Text.len());
+
+	let mut At = 0usize;
+
+	while At < Bytes.len() {
+		if Bytes[At] == b'/' && At + 1 < Bytes.len() && Bytes[At + 1] == b'/' {
+			while At < Bytes.len() && Bytes[At] != b'\n' {
+				At += 1;
+			}
+
+			continue;
+		}
+
+		if Bytes[At] == b'/' && At + 1 < Bytes.len() && Bytes[At + 1] == b'*' {
+			At += 2;
+
+			while At + 1 < Bytes.len()
+				&& !(Bytes[At] == b'*' && Bytes[At + 1] == b'/')
+			{
+				At += 1;
+			}
+
+			At = (At + 2).min(Bytes.len());
+
+			continue;
+		}
+
+		let Ch = Text[At..].chars().next().unwrap_or(' ');
+
+		Out.push(Ch);
+
+		At += Ch.len_utf8();
+	}
+
+	Out
+}
+
+/// Forbidden non-semantic identity tokens in one cache/generator key source.
+fn Cache_Source_Violations(Relative:&str, Text:&str) -> Vec<String> {
+	let Code = Code_Text(Text);
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for (Token, Reason) in [
+		("CARGO_PKG_VERSION", "package version in cache identity"),
+		(".modified()", "modification time in cache identity"),
+		("file_size()", "file size in cache identity"),
+		("rerun-if-changed", "build-script watch in cache identity"),
+		("Directives.Watch", "build-script watch in cache identity"),
+	] {
+		if Code.contains(Token) {
+			Out.push(format!("{Relative}: {Reason} (`{Token}`)"));
+		}
+	}
+
+	// Stage::Cache uses Meta.len only for eviction byte accounting, never in a
+	// key; every other key source must not read a file size for identity.
+	if Relative != "Substrate/Hosted/Source/Stage/Cache.rs"
+		&& Code.contains("Meta.len")
+	{
+		Out.push(format!(
+			"{Relative}: file size in cache identity (`Meta.len`)"
+		));
+	}
+
+	Out
+}
+
+/// Scan the stage/generator/cache key sources for non-semantic identity
+/// tokens and require their explicit semantic schema/generator markers.
+fn Cache_Identity_Violations(Root:&Path) -> Vec<String> {
+	const KEY_SOURCES:&[(&str, &[&str])] = &[
+		(
+			"Substrate/Hosted/Source/Stage/Cache.rs",
+			&["land.stage-cache-producer/1", "land.stage-cache-source/1"],
+		),
+		(
+			"Element/Maintain/Configuration/Source/Regenerate/Checkpoint.rs",
+			&["land.regenerate-checkpoint/1"],
+		),
+		("Element/Maintain/Configuration/Source/Regenerate/Stage.rs", &[]),
+		(
+			"Element/Maintain/Configuration/Source/Validate/Incremental.rs",
+			&["Identity_From_Digests"],
+		),
+		(
+			"Element/Maintain/Configuration/Source/Build/Pipeline.rs",
+			&["Stage_Digests"],
+		),
+		(
+			"Element/Maintain/Configuration/Source/Build/Transaction/Bundle/Cache/Fingerprint.rs",
+			&["land-bundle-cache-key/1", "GENERATOR"],
+		),
+		(
+			"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Fingerprint.rs",
+			&[],
+		),
+		(
+			"Element/Maintain/Configuration/Source/Build/Transaction/Frontend/Sky_Digest.rs",
+			&[],
+		),
+		("Element/Maintain/Configuration/Source/Gate/Stage.rs", &[]),
+		("Element/Maintain/Configuration/Source/Gate/Incremental.rs", &[]),
+		("Element/Rest/Configuration/Source/Fact/Scan/Cache.rs", &[]),
+		("Element/Rest/Configuration/Source/Fact/Scan/Cache/Key.rs", &[]),
+	];
+
+	let mut Out:Vec<String> = Vec::new();
+
+	for &(Relative, Markers) in KEY_SOURCES {
+		let Ok(Text) = std::fs::read_to_string(Root.join(Relative)) else {
+			Out.push(format!(
+				"{Relative}: missing cache/generator key source"
+			));
+
+			continue;
+		};
+
+		Out.extend(Cache_Source_Violations(Relative, &Text));
+
+		for &Marker in Markers {
+			if !Text.contains(Marker) {
+				Out.push(format!(
+					"{Relative}: missing semantic identity marker `{Marker}`"
+				));
+			}
+		}
+	}
+
+	Out
+}
+
+/// Static guard for package-scoped Identity revision and dependency identity.
+fn Identity_Scoped_Guard(Root:&Path) -> (bool, String) {
+	let Digest = std::fs::read_to_string(
+		Root.join("Substrate/Identity/Source/Snapshot/Digest.rs"),
+	)
+	.unwrap_or_default();
+
+	let Snapshot = std::fs::read_to_string(
+		Root.join("Substrate/Identity/Source/Snapshot.rs"),
+	)
+	.unwrap_or_default();
+
+	let Read = std::fs::read_to_string(
+		Root.join("Substrate/Identity/Source/Snapshot/Read.rs"),
+	)
+	.unwrap_or_default();
+
+	let Dependency = std::fs::read_to_string(
+		Root.join("Substrate/Identity/Source/Dependency.rs"),
+	)
+	.unwrap_or_default();
+
+	let mut Missing:Vec<&str> = Vec::new();
+
+	if !Digest.contains("&Snapshot.Tree") {
+		Missing.push("Snapshot::Digest seals Snapshot.Tree only");
+	}
+
+	if !Snapshot.contains("pub Tree:Tree::Struct") {
+		Missing.push("Snapshot::Struct Tree field");
+	}
+
+	if !Read.contains("Tree:super::Tree::Struct") {
+		Missing.push("Snapshot::Read semantic package tree");
+	}
+
+	if !Dependency.contains("land.identity.dependency-closure/1") {
+		Missing.push("Dependency package closure schema");
+	}
+
+	if !Dependency.contains("Closure_Rows") {
+		Missing.push("Dependency closure rows");
+	}
+
+	(
+		Missing.is_empty(),
+		match Missing.is_empty() {
+			true => String::new(),
+
+			false => format!("missing: {}", Missing.join(", ")),
+		},
+	)
 }
 
 /// Whether `Value` has a table key `Key` anywhere below it.

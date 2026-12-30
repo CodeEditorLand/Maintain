@@ -200,7 +200,7 @@ const SYNTHETIC_GAP:Gap = Gap {
 };
 
 fn Collect_Gap_Violations(Rows:&[Row], Gaps:&[Gap]) -> Vec<String> {
-	let Row_IDs:BTreeSet<&str> = Rows.iter().map(|Row| Row.ID).collect();
+	let Row_IDs:BBTreeSet<&str> = Rows.iter().map(|Row| Row.ID).collect();
 
 	let mut Violations:Vec<String> = Vec::new();
 
@@ -324,7 +324,7 @@ fn Render_JSON_Carries_The_Schema_And_Coverage() {
 	assert!(Text.ends_with('\n'));
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use super::{
 	Evaluate,

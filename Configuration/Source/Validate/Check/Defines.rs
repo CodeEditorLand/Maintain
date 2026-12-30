@@ -36,6 +36,8 @@
 //! - `Tier<Capability>` keys are accepted by spelling (`Tier` + alphanumerics),
 //!   matching the JavaScript validator.
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use crate::Validate::{
 	Options,
 	Parse,
@@ -170,8 +172,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Ts_Entries:Vec<Parse::Define_Row> = Vec::new();
 
-	let mut Environment_Keys:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Environment_Keys:BBTreeSet<String> = BBTreeSet::new();
 
 	if !Is_File(&Rust_Table_Path) {
 		Report.Error(
@@ -243,17 +244,15 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 				Environment_Keys.insert(Entry.Environment.clone());
 			}
 
-			let Rust_Map:std::collections::BTreeMap<&str, &Parse::Define_Row> =
-				Rust_Entries
-					.iter()
-					.map(|Each| (Each.Define.as_str(), Each))
-					.collect();
+			let Rust_Map:BBTreeMap<&str, &Parse::Define_Row> = Rust_Entries
+				.iter()
+				.map(|Each| (Each.Define.as_str(), Each))
+				.collect();
 
-			let Ts_Map:std::collections::BTreeMap<&str, &Parse::Define_Row> =
-				Ts_Entries
-					.iter()
-					.map(|Each| (Each.Define.as_str(), Each))
-					.collect();
+			let Ts_Map:BBTreeMap<&str, &Parse::Define_Row> = Ts_Entries
+				.iter()
+				.map(|Each| (Each.Define.as_str(), Each))
+				.collect();
 
 			let Missing:Vec<String> = Rust_Map
 				.keys()
@@ -440,7 +439,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- 3. Client modules: no runtime env reads --------------------------
 
-	let mut Allowed_Environment_Keys:std::collections::BTreeSet<String> =
+	let mut Allowed_Environment_Keys:BBTreeSet<String> =
 		Vite_Builtins.iter().map(|Each| Each.to_string()).collect();
 
 	Allowed_Environment_Keys.extend(Environment_Keys.iter().cloned());

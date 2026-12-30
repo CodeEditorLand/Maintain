@@ -5,8 +5,27 @@
 //! internally consistent, artifact-shaped). Not executed during the paused
 //! build; run with `cargo test -p Maintain --test FeatureMatrix`.
 
-use std::{collections::BTreeMap, path::PathBuf};
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
 
+use std::path::PathBuf;
+
+use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::Domain as _;
 use ::Codegen::Output::Tier::CargoFeatures;
 use LibraryMaintain::FeatureMatrix::{
@@ -22,7 +41,7 @@ fn root() -> PathBuf {
 }
 
 fn features_of(Pairs:&[(&str, &str)]) -> Vec<&'static str> {
-	let Map:BTreeMap<String, String> = Pairs
+	let Map:BBTreeMap<String, String> = Pairs
 		.iter()
 		.map(|(Key, Value)| ((*Key).to_string(), (*Value).to_string()))
 		.collect();

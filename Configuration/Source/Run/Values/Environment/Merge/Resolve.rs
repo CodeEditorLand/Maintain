@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Profile:&Profile, MergeShell:bool, Overrides:&[(String, String)]) ->
-//!   Type<HashMap<String, String>>`: merge template defaults, then shell
+//!   Type<BBTreeMap<String, String>>`: merge template defaults, then shell
 //!   variables when `MergeShell` is true, then `Profile.Environment`, then
 //!   `Overrides`, in that order.
 //! - `MUST` let later layers overwrite earlier ones: overrides beat the
@@ -34,8 +34,8 @@ pub fn Fn(
 	MergeShell:bool,
 
 	Overrides:&[(String, String)],
-) -> Type<HashMap<String, String>> {
-	let mut Environment = HashMap::new();
+) -> Type<BBTreeMap<String, String>> {
+	let mut Environment = BBTreeMap::new();
 
 	ApplyTemplateDefaults::Fn(&mut Environment);
 
@@ -70,7 +70,7 @@ pub mod MergeShellEnvironment;
 
 pub mod ShellVariables;
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;
 
 use crate::Run::{
 	Entry::Error::Result::Type,

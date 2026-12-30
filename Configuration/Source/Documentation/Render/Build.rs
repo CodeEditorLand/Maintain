@@ -1,49 +1,30 @@
-//! # Documentation::Render::Build: One tree: its output directory removed, then one build.
+//! # Documentation::Render::Build: One tree: incremental per-crate render
 //!
 //! ## Contract
 //!
-//! - `Fn`: One tree: its output directory removed, then one build.
+//! - `Fn(LandRoot, Target) -> Type<Outcome>`: render one Element tree through
+//!   the per-crate target-dir cache (`Render::Crate::Fn`): unchanged crates and
+//!   shared files are reused from the verified cache, only missed crates are
+//!   rendered with cargo target selection and the shared memory-aware `--jobs`
+//!   bound, and `_headers` is restored through `Header::Fn` after a successful
+//!   render.
 //!
 //! ## Limits
 //!
 //! - One leaf of `Documentation::Render`; the parent module owns the shared
-//!   contract.
+//!   contract and `Crate` owns the per-crate cache, target discovery and render
+//!   plan.
 
-/// One tree: its output directory removed, then one build.
+/// One tree: incremental per-crate render through the target-dir cache.
 pub fn Fn(
 	LandRoot:&Path,
 	Target:&Scope::Struct,
 ) -> Type<crate::Documentation::Render::Outcome::Struct> {
-	crate::Documentation::Render::Clean::Fn(&Target.Directory)?;
-
-	let Args:[&str; 4] = ["doc", "--no-deps", "--target-dir", Tree::Path];
-
-	let Done = Run::Fn("cargo", &Args, &Target.Directory)?;
-
-	match Done.Code {
-		0 => Header::Fn(LandRoot, &Target.Directory)?,
-
-		_ => {},
-	}
-
-	Ok(crate::Documentation::Render::Outcome::Struct {
-		Name:Target.Name.clone(),
-
-		Code:Done.Code,
-
-		Stdout:Done.Stdout,
-
-		Stderr:Done.Stderr,
-	})
+	crate::Documentation::Render::Crate::Fn(LandRoot, Target)
 }
 
-use std::{path::Path, sync::Arc};
+use std::path::Path;
 
 use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::{
-	Command::Run,
-	Pool,
-	Report::{self, Phase},
-};
 
-use crate::Documentation::{Header, Scope, Tree};
+use crate::Documentation::Scope;

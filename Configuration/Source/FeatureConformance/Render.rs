@@ -25,7 +25,7 @@
 //!   (or the explicit `--AcceptBaseline` baseline writer).
 //! - No timestamps or absolute paths in any artifact.
 
-use std::{collections::BTreeMap, fmt::Write as _};
+use std::fmt::Write as _;
 
 use super::{
 	Contract,
@@ -391,7 +391,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(Out);
 
-	let mut Policy_Counts:BTreeMap<&str, usize> = BTreeMap::new();
+	let mut Policy_Counts:BBTreeMap<&str, usize> = BBTreeMap::new();
 
 	for Each in &Matrix.Omissions {
 		*Policy_Counts.entry(Each.Policy.as_str()).or_insert(0) += 1;
@@ -442,7 +442,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 
 	let _ = writeln!(Out);
 
-	let mut Status_Counts:BTreeMap<&str, usize> = BTreeMap::new();
+	let mut Status_Counts:BBTreeMap<&str, usize> = BBTreeMap::new();
 
 	for Each in &Matrix.Parity {
 		*Status_Counts.entry(Each.Status.as_str()).or_insert(0) += 1;
@@ -536,7 +536,7 @@ pub fn Report(Matrix:&Matrix) -> String {
 	if Matrix.Findings.is_empty() {
 		let _ = writeln!(Out, "No findings.");
 	} else {
-		let mut Codes:BTreeMap<(&str, &str), usize> = BTreeMap::new();
+		let mut Codes:BBTreeMap<(&str, &str), usize> = BBTreeMap::new();
 
 		for Each in &Matrix.Findings {
 			*Codes
@@ -594,6 +594,7 @@ pub fn Stamp(
 
 	Certificate:&mut Hosted::Derivation::Certificate,
 ) {
+	use bbtree::unsync::BBTreeMap;
 	use Hosted::Certificate::{DigestRow, Invariant};
 
 	Hosted::Provenance::Emit::Attach(
@@ -668,7 +669,7 @@ pub fn Stamp(
 		})
 		.collect();
 
-	let mut Metadata = BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("OutputSchema"),

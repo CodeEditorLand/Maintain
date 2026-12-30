@@ -48,10 +48,9 @@ pub fn Fn(
 	let AccessorText =
 		std::fs::read_to_string(&AccessorPath).unwrap_or_default();
 
-	let Declared:std::collections::BTreeSet<String> =
-		DeclaredKeys.into_iter().collect();
+	let Declared:BBTreeSet<String> = DeclaredKeys.into_iter().collect();
 
-	let AccessorKeys:std::collections::BTreeSet<String> =
+	let AccessorKeys:BBTreeSet<String> =
 		crate::ServiceGraph::ParseAccessorBagKeys::Fn(&AccessorText)
 			.into_iter()
 			.collect();
@@ -71,7 +70,7 @@ pub fn Fn(
 
 	let AccessorImports = crate::ServiceGraph::ParseImports::Fn(&AccessorText);
 
-	let mut ImportsByModule = std::collections::BTreeMap::new();
+	let mut ImportsByModule = BBTreeMap::new();
 
 	ImportsByModule.insert(
 		String::from(crate::ServiceGraph::Constants::DefaultAccessorModule),
@@ -187,3 +186,5 @@ pub fn Fn(
 		UnusedDeclared,
 	})
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

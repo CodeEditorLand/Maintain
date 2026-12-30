@@ -1,0 +1,33 @@
+# DeriveEditor - the Editor derivation cluster: TypeScript module extraction, lowering and projection
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DeriveEditor - the Editor derivation cluster: TypeScript module extraction, lowering and projection"
+edition.workspace = true
+license.workspace = true
+name = "DeriveEditor"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DeriveEditor"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Syntactic = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde = { workspace = true }

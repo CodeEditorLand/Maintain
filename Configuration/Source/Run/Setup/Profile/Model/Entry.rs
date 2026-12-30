@@ -34,15 +34,14 @@ pub struct Struct {
 
 	/// The environment variables the profile sets.
 	#[serde(rename = "env", default)]
-	pub Environment:Option<HashMap<String, String>>,
+	pub Environment:Option<BBTreeMap<String, String>>,
 
 	/// The run settings the profile overrides.
 	#[serde(rename = "run_config", default)]
 	pub RunConfig:Option<RunProfileConfig>,
 }
 
-use std::collections::HashMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::Run::Setup::Profile::Model::Config::Struct as RunProfileConfig;

@@ -49,11 +49,11 @@
 //!   re-shape their sorted keys.
 
 use std::{
-	collections::BTreeMap,
 	path::PathBuf,
 	sync::{Arc, OnceLock},
 };
 
+use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::{
 	Artifact,
 	Context,
@@ -71,7 +71,7 @@ pub struct Input {
 	Snapshot:
 		Arc<OnceLock<Result<crate::KnowledgeDCE::Ingest::Ingested, String>>>,
 
-	Digests:Arc<OnceLock<Result<BTreeMap<String, String>, String>>>,
+	Digests:Arc<OnceLock<Result<BBTreeMap<String, String>, String>>>,
 }
 
 impl Input {
@@ -115,7 +115,7 @@ impl Input {
 
 	/// The one digest-only pass shared by repeated `Fingerprint` calls on this
 	/// input value (only used when the incremental cache is enabled).
-	fn Digest_Map(&self) -> Result<&BTreeMap<String, String>, Error> {
+	fn Digest_Map(&self) -> Result<&BBTreeMap<String, String>, Error> {
 		match self.Digests.get_or_init(|| {
 			::Generator::KnowledgeDCE::Digest::Digests_Only(&self.Root)
 		}) {

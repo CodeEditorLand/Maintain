@@ -51,49 +51,13 @@ pub fn Is_Rest_Shell(Shell:&str) -> bool { matches!(Shell, "Browser" | "Node") }
 /// # Errors
 ///
 /// Returns `Enum::Refused` when the preset cannot be read or does not exist.
-pub fn Fn(LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
-	let Some(Name) = Preset_Name.filter(|Each| !Each.trim().is_empty()) else {
-		return Ok(vec![
-			"RouteServer",
-			"RouteWindow",
-			"RouteEmbedded",
-			"RouteIPC",
-			"RouteCocoon",
-		]);
-	};
-
-	let Preset = Preset_Row(LandRoot, Name)?.ok_or_else(|| {
-		Enum::Refused(format!("no route preset `{Name}` for route features"))
-	})?;
-
-	let mut Out:Vec<&'static str> = Vec::new();
-
-	// One route-gate policy: the descriptor invariants evaluate the same pure
-	// predicate at compile time, so the generated table and the source table
-	// cannot drift apart.
-	for Gate in [
-		"RouteServer",
-		"RouteWindow",
-		"RouteEmbedded",
-		"RouteIPC",
-		"RouteCocoon",
-	] {
-		if crate::Build::Resolution::Profile_Descriptor::Invariants::Route_Gate_Selected(
-			&Preset.Shell,
-
-			&Preset.Workbench,
-
-			&Preset.ExtensionHost,
-
-			&Preset.Transport,
-
-			Gate,
-		) {
-			Out.push(Gate);
-		}
-	}
-
-	Ok(Out)
+pub fn Fn(_LandRoot:&Path, Preset_Name:Option<&str>) -> Type<Vec<&'static str>> {
+	Common::Domain::Route::Gate::Features_Of_Preset(Preset_Name).ok_or_else(|| {
+		Enum::Refused(format!(
+			"no route preset `{}` for route features",
+			Preset_Name.unwrap_or_default()
+		))
+	})
 }
 
 /// Whether a route profile name selects the `DevLog` Cargo feature.
@@ -113,28 +77,11 @@ pub fn Debug_REPL(Profile:&str) -> bool {
 }
 
 /// Whether a real route Cargo feature is active for the running build script.
-pub fn Active() -> bool {
-	if Hosted::Environment::Read::String("CARGO_FEATURE_FEATURECORE").is_some()
-	{
-		return true;
-	}
-
-	["RouteServer", "RouteWindow", "RouteEmbedded", "RouteIPC", "RouteCocoon"]
-		.iter()
-		.any(|Feature| {
-			Hosted::Environment::Read::String(&format!(
-				"CARGO_FEATURE_{}",
-				Feature.to_uppercase()
-			))
-			.is_some()
-		})
-}
+pub fn Active() -> bool { Common::Domain::Route::Gate::Feature_Active() }
 
 /// Whether the real `DevLog` Cargo feature is active for the running build
 /// script.
-pub fn DevLog_Active() -> bool {
-	Hosted::Environment::Read::String("CARGO_FEATURE_DEVLOG").is_some()
-}
+pub fn DevLog_Active() -> bool { Common::Domain::Route::Gate::DevLog_Active() }
 
 use std::path::Path;
 

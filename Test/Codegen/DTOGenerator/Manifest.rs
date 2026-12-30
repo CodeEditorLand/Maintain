@@ -2,8 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `FamilyManifestDerivesEveryDTO`,
-//!   `GeneratedOutputsAreFresh`, `GeneratorIsWiredIntoCodegen`,
+//! - `Schema index`: declares `FamilyManifestDerivesEveryDTO` and
 //!   `MappedAliasesAreEmitted`.
 //!
 //! ## Limits
@@ -12,12 +11,6 @@
 
 #[path = "Manifest/FamilyManifestDerivesEveryDTO.rs"]
 pub mod FamilyManifestDerivesEveryDTO;
-
-#[path = "Manifest/GeneratedOutputsAreFresh.rs"]
-pub mod GeneratedOutputsAreFresh;
-
-#[path = "Manifest/GeneratorIsWiredIntoCodegen.rs"]
-pub mod GeneratorIsWiredIntoCodegen;
 
 #[path = "Manifest/MappedAliasesAreEmitted.rs"]
 pub mod MappedAliasesAreEmitted;

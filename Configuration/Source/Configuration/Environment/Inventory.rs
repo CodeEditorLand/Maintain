@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: one optional `HashMap<String, super::Info::Struct>` per layer:
+//! - `Struct`: one optional `BBTreeMap<String, super::Info::Struct>` per layer:
 //!   `BuildFlags`, `BuildConfig`, `Node`, `Rust`, `Mountain`, `Tauri`, `Apple`,
 //!   `Android`, `CI`, `API` and `Other`.
 //! - `MUST` pin the serde keys to the shipped spellings `build_flags`,
@@ -22,49 +22,48 @@
 pub struct Struct {
 	/// The build flag variables.
 	#[serde(rename = "build_flags")]
-	pub BuildFlags:Option<HashMap<String, super::Info::Struct>>,
+	pub BuildFlags:Option<BBTreeMap<String, super::Info::Struct>>,
 
 	/// The build configuration variables.
 	#[serde(rename = "build_config")]
-	pub BuildConfig:Option<HashMap<String, super::Info::Struct>>,
+	pub BuildConfig:Option<BBTreeMap<String, super::Info::Struct>>,
 
 	/// The Node.js variables.
 	#[serde(rename = "node")]
-	pub Node:Option<HashMap<String, super::Info::Struct>>,
+	pub Node:Option<BBTreeMap<String, super::Info::Struct>>,
 
 	/// The Rust variables.
 	#[serde(rename = "rust")]
-	pub Rust:Option<HashMap<String, super::Info::Struct>>,
+	pub Rust:Option<BBTreeMap<String, super::Info::Struct>>,
 
 	/// The Mountain variables.
 	#[serde(rename = "mountain")]
-	pub Mountain:Option<HashMap<String, super::Info::Struct>>,
+	pub Mountain:Option<BBTreeMap<String, super::Info::Struct>>,
 
 	/// The Tauri variables.
 	#[serde(rename = "tauri")]
-	pub Tauri:Option<HashMap<String, super::Info::Struct>>,
+	pub Tauri:Option<BBTreeMap<String, super::Info::Struct>>,
 
 	/// The Apple signing variables.
 	#[serde(rename = "apple")]
-	pub Apple:Option<HashMap<String, super::Info::Struct>>,
+	pub Apple:Option<BBTreeMap<String, super::Info::Struct>>,
 
 	/// The Android variables.
 	#[serde(rename = "android")]
-	pub Android:Option<HashMap<String, super::Info::Struct>>,
+	pub Android:Option<BBTreeMap<String, super::Info::Struct>>,
 
 	/// The CI variables.
 	#[serde(rename = "ci")]
-	pub CI:Option<HashMap<String, super::Info::Struct>>,
+	pub CI:Option<BBTreeMap<String, super::Info::Struct>>,
 
 	/// The API variables.
 	#[serde(rename = "api")]
-	pub API:Option<HashMap<String, super::Info::Struct>>,
+	pub API:Option<BBTreeMap<String, super::Info::Struct>>,
 
 	/// The variables that belong to no other layer.
 	#[serde(rename = "other")]
-	pub Other:Option<HashMap<String, super::Info::Struct>>,
+	pub Other:Option<BBTreeMap<String, super::Info::Struct>>,
 }
 
-use std::collections::HashMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::Deserialize;

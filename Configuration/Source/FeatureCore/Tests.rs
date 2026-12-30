@@ -13,8 +13,7 @@
 //!
 //! - `#[cfg(test)]` only: a normal build never compiles or runs these tests.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use ::FeatureCore::{
 	Model::{
 		Availability,
@@ -32,8 +31,8 @@ use ::FeatureCore::{
 
 use super::{Contract, Render, Validate};
 
-fn Manifests() -> BTreeMap<String, Vec<String>> {
-	let mut Out:BTreeMap<String, Vec<String>> = BTreeMap::new();
+fn Manifests() -> BBTreeMap<String, Vec<String>> {
+	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for (Owner, _) in Registry::Owner_Manifests {
 		Out.insert(
@@ -52,7 +51,7 @@ fn Manifests() -> BTreeMap<String, Vec<String>> {
 /// A minimal snapshot carrying every registry row and every capability so the
 /// pure invariants can be evaluated without the repository.
 fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
-	let Capabilities:BTreeMap<String, String> = Registry::Capabilities()
+	let Capabilities:BBTreeMap<String, String> = Registry::Capabilities()
 		.iter()
 		.map(|Each| (Each.Name.to_string(), Each.Default.to_string()))
 		.collect();
@@ -145,7 +144,7 @@ fn Snapshot(Name:&str, Base:&str, Reactor:bool) -> FeatureSnapshot {
 
 		Capabilities,
 
-		Defines:BTreeMap::new(),
+		Defines:BBTreeMap::new(),
 
 		Features,
 
@@ -762,7 +761,7 @@ fn Compact_Profile_Indices_Round_Trip_Through_FeatureDef() {
 		Digest:"a".repeat(64),
 	};
 
-	let mut Index_Of:BTreeMap<String, u8> = BTreeMap::new();
+	let mut Index_Of:BBTreeMap<String, u8> = BBTreeMap::new();
 
 	for (Index, Def) in Core.Features.iter().enumerate() {
 		Index_Of.insert(format!("{}::{}", Def.Owner, Def.ID), Index as u8);

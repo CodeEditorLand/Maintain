@@ -60,6 +60,10 @@ pub struct Struct {
 
 	/// Treat bundle DCE markers as failures.
 	pub Production:bool,
+
+	/// Bypass the shared verification pass-outcome cache and run every selected
+	/// validator body; set by `--Full` / `--Release`.
+	pub No_Cache:bool,
 }
 
 impl Struct {

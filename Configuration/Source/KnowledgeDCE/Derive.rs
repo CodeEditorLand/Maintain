@@ -23,6 +23,7 @@
 //! - The services stage itself is not pure (`ServiceGraph` reads the tree);
 //!   callers pass its outcome in, or `None` for `--NoServices`.
 
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 use ::Generator::KnowledgeDCE::{
 	Contract::MachineVersion,
@@ -290,7 +291,7 @@ pub fn Fn(
 		})
 		.collect();
 
-	let mut Metadata = std::collections::BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata.insert(String::from("Counts"), Counts.clone());
 

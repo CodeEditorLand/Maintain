@@ -14,8 +14,7 @@
 //! - The graph is a value snapshot; it holds no file handles and writes
 //!   nothing.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 use ::Generator::KnowledgeDCE::JSON::{
 	Canonical,
@@ -53,7 +52,7 @@ impl Capability {
 /// One overlay row in the graph.
 #[derive(Clone, Debug)]
 pub struct GraphOverlay {
-	pub Tiers:BTreeMap<String, String>,
+	pub Tiers:BBTreeMap<String, String>,
 
 	pub ProductFlavor:Option<String>,
 
@@ -84,7 +83,7 @@ pub struct GraphFacts {
 
 	pub Commands:usize,
 
-	pub ServicesBySide:BTreeMap<String, usize>,
+	pub ServicesBySide:BBTreeMap<String, usize>,
 
 	pub ServiceIDs:Vec<String>,
 }
@@ -108,19 +107,19 @@ impl GraphFacts {
 /// The joined knowledge graph.
 #[derive(Clone, Debug)]
 pub struct Graph {
-	pub Capabilities:BTreeMap<String, Capability>,
+	pub Capabilities:BBTreeMap<String, Capability>,
 
 	pub ShimLevels:Vec<String>,
 
-	pub Overlays:BTreeMap<String, GraphOverlay>,
+	pub Overlays:BBTreeMap<String, GraphOverlay>,
 
 	pub OverlayNames:Vec<String>,
 
 	pub TierChangingOverlays:Vec<String>,
 
-	pub ChannelRouteTier:BTreeMap<String, String>,
+	pub ChannelRouteTier:BBTreeMap<String, String>,
 
-	pub ChannelRouteAlias:BTreeMap<String, String>,
+	pub ChannelRouteAlias:BBTreeMap<String, String>,
 
 	pub RoutePredicatePrefixes:Vec<String>,
 
@@ -130,7 +129,7 @@ pub struct Graph {
 
 	pub DefineTable:Vec<super::Values::DefineRow>,
 
-	pub Profiles:BTreeMap<String, Descriptor>,
+	pub Profiles:BBTreeMap<String, Descriptor>,
 
 	pub ProfileNames:Vec<String>,
 
@@ -140,7 +139,7 @@ pub struct Graph {
 impl Graph {
 	/// Join the ingested values into the graph.
 	fn From_Values(Values:&Values) -> Graph {
-		let Capabilities:BTreeMap<String, Capability> = Values
+		let Capabilities:BBTreeMap<String, Capability> = Values
 			.TierRows
 			.iter()
 			.map(|(Name, Row)| {
@@ -156,7 +155,7 @@ impl Graph {
 			})
 			.collect();
 
-		let Overlays:BTreeMap<String, GraphOverlay> = Values
+		let Overlays:BBTreeMap<String, GraphOverlay> = Values
 			.Overlays
 			.iter()
 			.map(|(Name, Row)| {
@@ -179,7 +178,7 @@ impl Graph {
 			.map(|(Name, _)| Name.clone())
 			.collect();
 
-		let mut Profiles:BTreeMap<String, Descriptor> = BTreeMap::new();
+		let mut Profiles:BBTreeMap<String, Descriptor> = BBTreeMap::new();
 
 		let mut ProfileNames:Vec<String> = Vec::new();
 

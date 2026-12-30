@@ -50,8 +50,6 @@
 //! Rest tree (or the frontend/bundle materialized from it), and a test build
 //! must not silently reuse a product tree.
 
-use std::collections::{BTreeMap, HashMap};
-
 /// Whether this Maintain binary was compiled with the opt-in test-build axis.
 pub(crate) const ENABLED:bool = cfg!(feature = "TestStage");
 
@@ -142,9 +140,9 @@ impl Contract {
 /// The effective environment: process ambient values with the resolved
 /// `Environment` pairs overriding them, matching `Command::envs` inheritance.
 pub(crate) fn Effective(
-	Environment:&HashMap<String, String>,
-) -> BTreeMap<String, String> {
-	let mut Out:BTreeMap<String, String> =
+	Environment:&BBTreeMap<String, String>,
+) -> BBTreeMap<String, String> {
+	let mut Out:BBTreeMap<String, String> =
 		Hosted::Environment::Read::Vars().into_iter().collect();
 
 	for (Key, Value) in Environment {
@@ -155,7 +153,7 @@ pub(crate) fn Effective(
 }
 
 /// Read and normalize the test-build contract from an effective environment.
-pub(crate) fn Read(Env:&BTreeMap<String, String>) -> Result<Contract, String> {
+pub(crate) fn Read(Env:&BBTreeMap<String, String>) -> Result<Contract, String> {
 	let Mode = Env
 		.get("LandTestMode")
 		.map(|Value| Value.trim().to_ascii_lowercase())
@@ -238,7 +236,7 @@ pub(crate) fn Resolve(
 
 	Release:bool,
 
-	Env:&BTreeMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 ) -> Result<Contract, String> {
 	let Axis = Read(Env)?;
 
@@ -256,7 +254,10 @@ pub(crate) fn Resolve(
 
 /// Publish the normalized test variables into the resolved build environment,
 /// preserving explicit profile/caller values as the values normalized.
-pub(crate) fn Apply(Axis:&Contract, Environment:&mut HashMap<String, String>) {
+pub(crate) fn Apply(
+	Axis:&Contract,
+	Environment:&mut BBTreeMap<String, String>,
+) {
 	match Axis {
 		Contract::Disabled => {
 			Environment.insert(String::from("LandTestMode"), String::from("0"));
@@ -281,7 +282,7 @@ pub(crate) fn Publish(
 
 	Release:bool,
 
-	Environment:&mut HashMap<String, String>,
+	Environment:&mut BBTreeMap<String, String>,
 ) -> Result<Contract, String> {
 	let Axis = Resolve(Profile, Release, &Effective(Environment))?;
 
@@ -292,7 +293,7 @@ pub(crate) fn Publish(
 
 /// The canonical test identity from the effective environment.
 pub(crate) fn Identity(
-	Environment:&HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 ) -> Result<String, String> {
 	Ok(Read(&Effective(Environment))?.Identity())
 }
@@ -304,7 +305,7 @@ fn Production(
 
 	Release:bool,
 
-	Env:&BTreeMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 ) -> bool {
 	Release
 		|| crate::Configuration::Profile::Kind::Is_Release(
@@ -415,9 +416,11 @@ fn Dependency_Digest() -> String {
 
 #[cfg(all(test, feature = "TestStage"))]
 mod Tests {
+	use bbtree::unsync::BBTreeMap;
+
 	use super::*;
 
-	fn Env(Pairs:&[(&str, &str)]) -> BTreeMap<String, String> {
+	fn Env(Pairs:&[(&str, &str)]) -> BBTreeMap<String, String> {
 		Pairs
 			.iter()
 			.map(|(Key, Value)| ((*Key).to_string(), (*Value).to_string()))
@@ -557,7 +560,7 @@ mod Tests {
 		// A product build is allowed and publishes the explicit off gate.
 		let Off = Resolve("Production", true, &Env(&[])).expect("product");
 
-		let mut Environment = HashMap::new();
+		let mut Environment = BBTreeMap::new();
 
 		Apply(&Off, &mut Environment);
 
@@ -571,7 +574,7 @@ mod Tests {
 
 	#[test]
 	fn Publish_Normalizes_And_Preserves_Explicit_Values() {
-		let mut Environment = HashMap::new();
+		let mut Environment = BBTreeMap::new();
 
 		Environment.insert("LandTestMode".to_string(), "on".to_string());
 
@@ -604,7 +607,7 @@ mod Tests {
 
 		// An explicit off value wins over the process ambient value and is
 		// published as the normalized gate.
-		let mut Off = HashMap::new();
+		let mut Off = BBTreeMap::new();
 
 		Off.insert("LandTestMode".to_string(), "off".to_string());
 
@@ -660,7 +663,7 @@ mod Tests {
 			"the full-suite selector must not share the default batch identity"
 		);
 
-		let mut Environment = HashMap::new();
+		let mut Environment = BBTreeMap::new();
 
 		Apply(&Full, &mut Environment);
 

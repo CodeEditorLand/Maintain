@@ -45,7 +45,7 @@
 //!   `Gate::Check::Surface::Profile_Matrix_Check` through
 //!   `Route::Preset::Is_Server_Shell`.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::Descriptor;
 
@@ -224,24 +224,13 @@ pub const fn Route_Gate_Selected(
 
 	Gate:&str,
 ) -> bool {
-	if Text_Equal(Gate, "RouteServer") {
-		Text_Equal(Workbench, "Server")
-	} else if Text_Equal(Gate, "RouteWindow") {
-		Text_Equal(Shell, "Tauri") && !Text_Equal(Workbench, "None")
-	} else if Text_Equal(Gate, "RouteEmbedded") {
-		Text_Equal(Workbench, "Embedded")
-	} else if Text_Equal(Gate, "RouteIPC") {
-		(Text_Equal(Transport, "TauriChannel")
-			|| Text_Equal(Transport, "TauriIPC"))
-			&& !Text_Equal(Workbench, "Sky")
-	} else if Text_Equal(Gate, "RouteCocoon") {
-		Text_Equal(ExtensionHost, "CocoonNode")
-			|| Text_Equal(ExtensionHost, "CocoonInProcess")
-			|| Text_Equal(Transport, "VinegRPC")
-			|| Text_Equal(Transport, "VinegRPCWeb")
-	} else {
-		false
-	}
+	Common::Domain::Route::Gate::Selected(
+		Shell,
+		Workbench,
+		ExtensionHost,
+		Transport,
+		Gate,
+	)
 }
 
 /// Whether a route gate must be selected for the descriptor's dimensions.
@@ -829,7 +818,7 @@ pub fn Check(Descriptor:&Descriptor) -> Vec<String> {
 pub fn Check_Coverage(Descriptors:&[Descriptor]) -> Vec<String> {
 	let mut Findings:Vec<String> = Vec::new();
 
-	let mut Seen:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Descriptor in Descriptors {
 		if Descriptor.Name.is_empty() {
@@ -885,9 +874,9 @@ pub fn Check_All(Descriptors:&[Descriptor]) -> Vec<String> {
 pub fn Check_Declared(
 	Descriptor:&Descriptor,
 
-	Mountain:&BTreeSet<String>,
+	Mountain:&BBTreeSet<String>,
 
-	Rest:&BTreeSet<String>,
+	Rest:&BBTreeSet<String>,
 ) -> Vec<String> {
 	let mut Findings:Vec<String> = Vec::new();
 
@@ -933,9 +922,9 @@ pub fn Check_Declared(
 pub fn Check_All_Declared(
 	Descriptors:&[Descriptor],
 
-	Mountain:&BTreeSet<String>,
+	Mountain:&BBTreeSet<String>,
 
-	Rest:&BTreeSet<String>,
+	Rest:&BBTreeSet<String>,
 ) -> Vec<String> {
 	let mut Findings:Vec<String> = Vec::new();
 
@@ -955,7 +944,7 @@ pub fn Check_All_Declared(
 /// opt-in `Reactor_Not_Umbrella` slices, and every declared `Reactor*` slice is
 /// classified by the registry.
 pub fn Check_Mountain_Features(
-	Features:&BTreeMap<String, Vec<String>>,
+	Features:&BBTreeMap<String, Vec<String>>,
 ) -> Vec<String> {
 	let mut Findings:Vec<String> = Vec::new();
 

@@ -10,7 +10,7 @@ fn Fn() {
 
 	assert_eq!(Manifest.Schema, 1, "family manifest schema");
 
-	let mut Names = BTreeSet::new();
+	let mut Names = BBTreeSet::new();
 
 	for Family in &Manifest.Families {
 		assert!(!Family.Name.is_empty(), "family name is non-empty");
@@ -32,7 +32,7 @@ fn Fn() {
 
 		assert!(!Family.Structs.is_empty(), "{} declares structs", Family.Name);
 
-		let mut Structs = BTreeSet::new();
+		let mut Structs = BBTreeSet::new();
 
 		for Struct in Family.Structs {
 			assert!(
@@ -62,9 +62,7 @@ fn Fn() {
 	}
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeSet;
 use Derive::DTO;

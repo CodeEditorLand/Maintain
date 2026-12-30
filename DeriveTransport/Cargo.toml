@@ -1,0 +1,38 @@
+# DeriveTransport - the Transport derivation cluster: transport manifest and dispatch rows
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DeriveTransport - the Transport derivation cluster: transport manifest and dispatch rows"
+edition.workspace = true
+license.workspace = true
+name = "DeriveTransport"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DeriveTransport"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Derive = { workspace = true }
+DeriveReverse = { workspace = true }
+Generator = { workspace = true }
+Runtime = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+syn = { workspace = true }

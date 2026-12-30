@@ -3,6 +3,7 @@
 use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
+use ::Icon::Variant::Enum as IconVariant;
 
 use crate::{
 	Build::Resolution::{
@@ -28,7 +29,6 @@ use crate::{
 		},
 	},
 	Configuration,
-	Icon::Variant::Enum as IconVariant,
 	Manual::{
 		Model::{
 			Catalog,
@@ -328,6 +328,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Catalog, String> {
 		Presets,
 		Icons,
 		Templates:Templates(LandRoot)?,
+		Metadata_Digest:crate::Template::Stage::Metadata_Digest(LandRoot),
 	})
 }
 

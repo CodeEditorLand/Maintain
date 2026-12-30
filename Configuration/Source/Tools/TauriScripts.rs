@@ -248,30 +248,32 @@ fn ParseCheck(
 	Report.Check(&format!("parses: {Name}"), Diagnostics.is_empty(), &Detail);
 }
 
-/// Collect every `.js` file below `Directory` in deterministic order.
+/// Collect every `.js` file below `Directory` in deterministic order through
+/// the shared `Hosted::Scan::Files` walker (links followed).
 fn CollectJs(Directory:&Path, Found:&mut Vec<PathBuf>) {
-	let Ok(Entries) = std::fs::read_dir(Directory) else {
-		return;
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&["js"],
+
+		Suffixes:&[],
+
+		Skip_Directories:&[],
+
+		Skip_Directory_Prefix:&[],
+
+		Skip_File:None,
+
+		Excluded:&[],
+
+		Root:None,
+
+		Max_Bytes:None,
+
+		Follow_Links:true,
+
+		Refuse_Errors:false,
 	};
 
-	let mut Entries = Entries.filter_map(|Each| Each.ok()).collect::<Vec<_>>();
-
-	Entries.sort_by_key(|Each| Each.file_name());
-
-	for Entry in Entries {
-		let Full = Entry.path();
-
-		if Full.is_dir() {
-			CollectJs(&Full, Found);
-		} else if Full
-			.extension()
-			.and_then(|Each| Each.to_str())
-			.map(|Each| Each == "js")
-			.unwrap_or(false)
-		{
-			Found.push(Full);
-		}
-	}
+	Found.extend(Hosted::Scan::Files::Fn(Directory, &Options));
 }
 
 /// Print the standalone `Tools TauriScripts` report and return its exit code.

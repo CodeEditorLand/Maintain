@@ -15,4 +15,4 @@ pub(crate) fn Fn<'a>(
 
 use std::path::Path;
 
-use LibraryMaintain::Oracle;
+use Oracle;

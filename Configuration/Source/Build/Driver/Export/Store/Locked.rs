@@ -5,7 +5,7 @@ pub(crate) fn Fn(Cause:&str) -> bool {
 	Tabular::Storage::Open::Lock::Locked::Fn(Cause)
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Build::Driver::{
 	Export::{

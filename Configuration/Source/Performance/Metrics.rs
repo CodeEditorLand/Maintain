@@ -1,0 +1,2776 @@
+//! # Performance::Metrics: one observability projection over existing cache, stage, fact-scan, selection and execution telemetry
+//!
+//! ## Contract
+//!
+//! - `Schema`: the unified metrics report schema tag (`land.performance.metrics/1`).
+//! - `Sample`: the typed inputs read from existing owners, never a second
+//!   telemetry source: `Stages` (`Hosted::Stage::Record` rows from stage trace
+//!   JSONL), `Cache` (`Hosted::Cache::Metrics::Snapshot`, the one shared
+//!   process-local cache and compaction counter set), `Fact_Scan`
+//!   (`Hosted::FactScan::Stats::Struct`), `Scan`
+//!   (`Hosted::Scan::Metrics::Snapshot`, the shared scanner cache counters),
+//!   `Execution`
+//!   (`Hosted::Execution::Metrics::Snapshot`), `Documentation` (the shared
+//!   `Performance::Metrics::Documentation` process-local collector: Template
+//!   index/card, Manual tree/page/icon and CoverageMatrix `--Fix` cache
+//!   hit/miss/why/reused pages/cards), `Selection` (counts from
+//!   `Validate::Select::Plan` through `Selection::From_Plan`), `Test`
+//!   (`Test_Selection` from `Test::Impact::Plan`/`Summary`: selection vs
+//!   executed/cached/failed, Full/Release flags, negative controls) and
+//!   `Outcomes` (`Validate::Incremental::Outcomes` shared verification ledger
+//!   rows) and `Pipeline` (`Pipeline_Row` from one `Build::Pipeline::Report`).
+//!   `Verification` aggregates the `Maintain.Test` stage rows (hits,
+//!   misses, uncached, failed reruns, why-rebuilt, wall time, shard-origin
+//!   runs from the `Test/Shard.rs` owner), the test selection summary, the
+//!   parallel shard lanes and the shared ledger outcome counts by stage family.
+//! - `Build(&Sample) -> Report`: the one aggregation: per `(Stage, Owner)`
+//!   cache hit/repair/miss/skip/uncached counts, why-rebuilt counts, wall/CPU/
+//!   peak timings and hit/rebuild wall split; shared cache and compaction
+//!   counters; fact scan counters (including per-file index hits/misses/
+//!   updates, removals, renames and phase timings); Gate/Validate selection
+//!   counts and outcome reuse; documentation cache hit/miss/why and
+//!   reused/rendered pages/cards/icons (folding `Maintain.Documentation*`
+//!   Stage rows into the same row); execution lane snapshots; and build fan-out
+//!   (`Stages`, `Owners`, `Runs`, `Failed`).
+//! - `Render_JSON(&Report) -> String`: deterministic pretty JSON with trailing
+//!   newline; `Render_JSONL(&Report) -> String`: one canonical JSON object per
+//!   metric row (`kind`: `stage`, `why`, `pipeline-stage`, `cache`, `fact-scan`,
+//!   `scan`, `documentation`, `selection`, `verification`, `pipeline`, `test`,
+//!   `execution`, `fanout`) in deterministic order. `JSONL_Line(Kind, Value)`
+//!   is the one JSONL row helper shared with `Build::Pipeline::Report::To_JSONL`.
+//! - `Stage_Cache_Counts`, `Stage_Outcome_Row`, `Stage_Outcome_Savings`: the one
+//!   stage cache-decision/savings aggregation owner. `Run_Savings`, the
+//!   `Build::Pipeline::Report::Cache_Savings` per-run projection and
+//!   `Pipeline_Savings::From_Rows` all derive from it; `Build::Pipeline::Report`
+//!   remains the per-run stage-status owner (`ran`/`resumed`/`failed`/`detail`)
+//!   and never re-implements the counts.
+//! - `Pipeline_Row` / `Pipeline_Stage_Row` / `Pipeline_Savings`: the shared
+//!   metrics projection of one `Build::Pipeline::Report` (selection, pass flag,
+//!   summary, typed savings and per-stage status/cache/why/detail rows).
+//!   `Pipeline_Row::From_Report` projects the report without recomputing
+//!   statuses or savings; `Emit_Pipeline(Root, &Report)` stores the metrics
+//!   report with that projection in the existing `performance/metrics-report`
+//!   slot and is best effort for pipeline callers.
+//! - `Write_Report`/`Read_Report`/`Write_Baseline`/`Read_Baseline`: store the
+//!   typed report in the existing `performance` stage-cache namespace
+//!   (`metrics-report`, `metrics-baseline`) through `Performance::Store`; no
+//!   JSON file, store kind or second cache is created.
+//! - `Check(Root) -> Result<(), String>`: when both stored entries exist,
+//!   evaluates the relative budgets in `Metrics::Budget` and fails only on
+//!   `Regressed` rows; a missing report or baseline is no data, not a
+//!   regression. Called by `Performance::Gate::Check` and `Performance --Check`.
+//! - `Load_Traces(&[PathBuf]) -> Result<Vec<Hosted::Stage::Record>, String>`:
+//!   reads existing stage trace JSONL files through `Hosted::Stage::Read_Trace`.
+//! - `Pipeline_Savings` / `Stage_Outcome_Savings` / `Pipeline_Stage_Row` /
+//!   `Pipeline_Row`: the one projection of a `Build::Pipeline::Report` into
+//!   typed stage status/cache/why rows and savings (`Pipeline_Row::From_Report`);
+//!   `Build::Pipeline::Report::Cache_Savings` and `To_JSONL` delegate here and
+//!   to `JSONL_Line`, and `Emit_Pipeline(Root, &Report)` stores the pipeline
+//!   row together with the process telemetry in `performance/metrics-report`.
+//! - `Process_Sample` / `Emit_Process`: build a process-local sample from the
+//!   stage ring, `Hosted::Cache::Metrics::Shared`, `Hosted::Scan::Metrics::Snapshot`,
+//!   `Performance::Metrics::Documentation::Snapshot`, execution lanes and
+//!   `Hosted::FactScan::Metrics::Shared().Snapshot()` when no
+//!   explicit `Fact_Scan` statistics are supplied; `Emit_Process` enriches the
+//!   sample with `Validate::Incremental::Outcomes(Root)` and stores the report
+//!   in the existing `performance/metrics-report` slot. `Verification_Sample`
+//!   and `Emit_Verification` reuse `Process_Sample` plus test selection and
+//!   parallel lane counts instead of a second sample builder. `Verification_Sample` /
+//!   `Emit_Verification` add the shared `Validate::Incremental::Outcomes`
+//!   ledger view, the `Test_Selection` counts and the parallel lane count.
+//! - `MUST` be pure aggregation plus the existing cache-manager storage: no
+//!   timers, builds, launches, host-specific absolute thresholds or parallel
+//!   telemetry schema.
+//!
+//! ## Limits
+//!
+//! - Process-local cache, compaction and execution counters are snapshots of
+//!   one process; cross-process comparisons pair reports from the same run
+//!   class. Fact scan counters are producer-supplied; a producer without a
+//!   pre-pass leaves `Symbols_*` zero.
+//! - Stage rows without records produce no stage rows; `Fanout` is zero and
+//!   stage-derived budgets are `Incomparable` until a trace is recorded.
+//! - `Render_JSONL` emits both the nested `why` rows of a stage line and one
+//!   flat `kind=why` line per `(Stage, Owner, Reason)` for direct filtering.
+
+/// Schema tag of one unified metrics report.
+pub const Schema:&str = "land.performance.metrics/1";
+
+/// One why-rebuilt reason count.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Why_Row {
+	/// Canonical `Hosted::Stage::Why_Rebuilt::As_Str` reason.
+	pub Reason:String,
+
+	/// Number of stage runs with this reason.
+	pub Count:u64,
+}
+
+/// One `(Stage, Owner)` timing and cache outcome row.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Stage_Row {
+	/// Canonical stage identifier.
+	pub Stage:String,
+
+	/// Source owner that implements the stage.
+	pub Owner:String,
+
+	/// Stage runs observed.
+	pub Runs:u64,
+
+	/// Runs whose cache outcome was `Hit`.
+	pub Hits:u64,
+
+	/// Runs whose cache outcome was `Repair`.
+	pub Repairs:u64,
+
+	/// Runs whose cache outcome was `Miss`.
+	pub Misses:u64,
+
+	/// Runs whose cache outcome was `Skip`.
+	pub Skips:u64,
+
+	/// Runs whose cache outcome was `Uncached`.
+	pub Uncached:u64,
+
+	/// Runs that did not complete successfully.
+	pub Failed:u64,
+
+	/// Runs that changed an output byte or derived row.
+	pub Changed:u64,
+
+	/// Sum of wall milliseconds over every run.
+	pub Wall_Millis:u64,
+
+	/// Maximum wall milliseconds of one run.
+	pub Wall_Millis_Max:u64,
+
+	/// Sum of reported CPU milliseconds over every run.
+	pub CPU_Millis:u64,
+
+	/// Maximum reported peak working set in bytes.
+	pub Peak_Memory_Max:u64,
+
+	/// Sum of wall milliseconds of runs whose cache outcome was `Hit`.
+	pub Hit_Wall_Millis:u64,
+
+	/// Sum of wall milliseconds of runs that were not `Hit` (rebuilt or ran
+	/// uncached).
+	pub Rebuild_Wall_Millis:u64,
+
+	/// Why-rebuilt counts sorted by reason.
+	pub Why:Vec<Why_Row>,
+}
+
+/// Cache-decision counts shared by every stage-savings projection.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Stage_Cache_Counts {
+	/// Stage runs whose cache outcome was `Hit`.
+	pub Hits:u64,
+
+	/// Stage runs whose cache outcome was `Repair`.
+	pub Repairs:u64,
+
+	/// Stage runs whose cache outcome was `Miss`.
+	pub Misses:u64,
+
+	/// Stage runs whose cache outcome was `Skip`.
+	pub Skips:u64,
+
+	/// Stage runs whose cache outcome was `Uncached`.
+	pub Uncached:u64,
+
+	/// Stage runs that did not complete successfully.
+	pub Failed:u64,
+}
+
+impl Stage_Cache_Counts {
+	/// Count one cache decision.
+	pub fn Observe(&mut self, Cache:Hosted::Stage::Cache_Status) {
+		match Cache {
+			Hosted::Stage::Cache_Status::Hit => self.Hits += 1,
+
+			Hosted::Stage::Cache_Status::Repair => self.Repairs += 1,
+
+			Hosted::Stage::Cache_Status::Miss => self.Misses += 1,
+
+			Hosted::Stage::Cache_Status::Skip => self.Skips += 1,
+
+			Hosted::Stage::Cache_Status::Uncached => self.Uncached += 1,
+		}
+	}
+
+	/// Add one aggregated stage row's counts.
+	pub fn Add_Row(&mut self, Row:&Stage_Row) {
+		self.Hits += Row.Hits;
+
+		self.Repairs += Row.Repairs;
+
+		self.Misses += Row.Misses;
+
+		self.Skips += Row.Skips;
+
+		self.Uncached += Row.Uncached;
+
+		self.Failed += Row.Failed;
+	}
+}
+
+/// One per-run pipeline stage outcome for the shared stage-savings projection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Stage_Outcome_Row {
+	/// Cache decision of the stage probe, when one was made.
+	pub Cache:Option<Hosted::Stage::Cache_Status>,
+
+	/// Whether the stage body ran and succeeded.
+	pub Ran:bool,
+
+	/// Whether a current checkpoint resumed the stage.
+	pub Resumed:bool,
+
+	/// Whether the stage body failed.
+	pub Failed:bool,
+}
+
+/// Typed per-run pipeline stage status and cache-decision savings: the one
+/// aggregation behind `Stage_Outcome_Savings`, `Pipeline_Row` and
+/// `Build::Pipeline::Report::Cache_Savings`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub struct Pipeline_Savings {
+	pub Stages:u64,
+	pub Ran:u64,
+	pub Resumed:u64,
+	pub Failed:u64,
+	pub Hits:u64,
+	pub Misses:u64,
+	pub Repairs:u64,
+	pub Skips:u64,
+	pub Uncached:u64,
+}
+
+impl Pipeline_Savings {
+	/// Fold one run's stage outcome rows into status and cache-decision counts.
+	pub fn From_Rows(Rows:&[Stage_Outcome_Row]) -> Self {
+		let mut Counts = Stage_Cache_Counts::default();
+
+		let mut Stages = 0u64;
+
+		let mut Ran = 0u64;
+
+		let mut Resumed = 0u64;
+
+		let mut Failed = 0u64;
+
+		for Row in Rows {
+			Stages += 1;
+
+			if let Some(Cache) = Row.Cache {
+				Counts.Observe(Cache);
+			}
+
+			if Row.Ran {
+				Ran += 1;
+			}
+
+			if Row.Resumed {
+				Resumed += 1;
+			}
+
+			if Row.Failed {
+				Failed += 1;
+			}
+		}
+
+		Pipeline_Savings {
+			Stages,
+			Ran,
+			Resumed,
+			Failed,
+			Hits:Counts.Hits,
+			Misses:Counts.Misses,
+			Repairs:Counts.Repairs,
+			Skips:Counts.Skips,
+			Uncached:Counts.Uncached,
+		}
+	}
+}
+
+/// Per-run stage status and cache-decision savings for pipeline reports: the
+/// one aggregation behind `Build::Pipeline::Report::Cache_Savings`.
+pub fn Stage_Outcome_Savings(Rows:&[Stage_Outcome_Row]) -> serde_json::Value {
+	serde_json::to_value(Pipeline_Savings::From_Rows(Rows))
+		.unwrap_or(serde_json::Value::Null)
+}
+
+/// One `Build::Pipeline` stage outcome row for the shared metrics report:
+/// semantic stage id/label, status, checkpoint cache/why decision, change flag
+/// and detail (the resume/skip reason).
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Pipeline_Stage_Row {
+	/// Semantic stage id (`Build::Pipeline::Stage::ID()`).
+	pub Stage:String,
+
+	/// Human stage label.
+	pub Label:String,
+
+	/// `ran`, `resumed` or `failed`.
+	pub Status:String,
+
+	/// Checkpoint cache decision when the stage was probed.
+	pub Cache:Option<String>,
+
+	/// Checkpoint rebuild reason when the stage was probed.
+	pub Why:Option<String>,
+
+	/// Whether the stage body changed anything.
+	pub Changed:bool,
+
+	/// Stage detail or checkpoint note (the resume/skip reason).
+	pub Detail:String,
+}
+
+/// One `Build::Pipeline` DAG/checkpoint report projection: selection, pass
+/// flag, summary, typed savings and per-stage status rows.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Pipeline_Row {
+	/// Selection label when the run came from a named CLI surface.
+	pub Selection:Option<String>,
+
+	/// Whether every selected stage passed.
+	pub Passed:bool,
+
+	/// One-line outcome summary.
+	pub Summary:String,
+
+	/// Status and cache-decision savings over this run.
+	pub Savings:Pipeline_Savings,
+
+	/// Per-stage outcomes in execution order.
+	pub Stages:Vec<Pipeline_Stage_Row>,
+}
+
+impl Pipeline_Row {
+	/// Project one shared `Build::Pipeline::Report` into metrics rows without
+	/// recomputing stage statuses or savings.
+	pub fn From_Report(Report:&crate::Build::Pipeline::Report) -> Self {
+		let Rows:Vec<Stage_Outcome_Row> = Report
+			.Stages
+			.iter()
+			.map(|Each| Stage_Outcome_Row {
+				Cache:Each.Cache,
+
+				Ran:Each.Status == crate::Build::Pipeline::Status::Ran,
+
+				Resumed:Each.Status == crate::Build::Pipeline::Status::Resumed,
+
+				Failed:Each.Status == crate::Build::Pipeline::Status::Failed,
+			})
+			.collect();
+
+		Pipeline_Row {
+			Selection:Report.Selection.map(|Each| Each.Label().to_string()),
+
+			Passed:Report.Passed,
+
+			Summary:Report.Summary(),
+
+			Savings:Pipeline_Savings::From_Rows(&Rows),
+
+			Stages:Report
+				.Stages
+				.iter()
+				.map(|Each| Pipeline_Stage_Row {
+					Stage:Each.Stage.ID().to_string(),
+
+					Label:Each.Stage.Label().to_string(),
+
+					Status:Each.Status.Label().to_string(),
+
+					Cache:Each.Cache.map(|Value| Value.As_Str().to_string()),
+
+					Why:Each.Why.map(|Value| Value.As_Str().to_string()),
+
+					Changed:Each.Changed,
+
+					Detail:Each.Detail.clone(),
+				})
+				.collect(),
+		}
+	}
+}
+
+/// Shared process-local cache and compaction decision counters from
+/// `Hosted::Cache::Metrics` (the one counter set every cache consumer records).
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Cache_Row {
+	pub Hits:u64,
+	pub Misses:u64,
+	pub Repairs:u64,
+	pub Skips:u64,
+	pub Writes:u64,
+	pub Evicted:u64,
+	pub Expired:u64,
+	pub Corrupt:u64,
+	pub Corrupt_Removed:u64,
+	pub Temps:u64,
+	pub Objects:u64,
+	pub Leased_Refused:u64,
+	pub Locked_Refused:u64,
+	pub Pruned:u64,
+	pub Compaction_Evaluations:u64,
+	pub Compactions:u64,
+	pub Compaction_No_Progress:u64,
+	pub Compaction_Skipped:u64,
+	pub Compaction_Failed:u64,
+	pub Compaction_Reclaimed_Bytes:u64,
+	pub Compaction_Last_Reclaimable_Bytes:u64,
+	pub Compaction_Last_Reclaimed_Bytes:u64,
+}
+
+/// Shared scanner cache decision counters from `Hosted::Scan::Metrics::Snapshot`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Scan_Row {
+	pub File_Hits:u64,
+	pub File_Misses:u64,
+	pub Text_Hits:u64,
+	pub Text_Misses:u64,
+	pub Parsed_Hits:u64,
+	pub Parsed_Misses:u64,
+	pub Parsed_Persisted_Hits:u64,
+	pub Parsed_Persisted_Misses:u64,
+	pub Parsed_Writes:u64,
+	pub Parsed_Errors:u64,
+	pub Directory_Hits:u64,
+	pub Directory_Misses:u64,
+	pub Directory_Persisted_Hits:u64,
+	pub Directory_Persisted_Misses:u64,
+	pub Directory_Writes:u64,
+	pub Directory_Errors:u64,
+	#[serde(default)]
+	pub Gc_Runs:u64,
+	#[serde(default)]
+	pub Gc_Removed:u64,
+	#[serde(default)]
+	pub Gc_Kept:u64,
+	#[serde(default)]
+	pub Gc_Errors:u64,
+}
+
+/// Fact scan counters and phase timings from `Hosted::FactScan::Stats::Struct`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Fact_Row {
+	pub Files:usize,
+	pub Scanned:usize,
+	pub Skipped:usize,
+	pub Cached:usize,
+	pub Parsed:usize,
+	pub Symbols_Cached:usize,
+	pub Symbols_Parsed:usize,
+	pub Bytes_Read:u64,
+	pub Bytes_Cached:u64,
+	pub Cache_Writes:usize,
+	pub Cache_Errors:usize,
+	pub Pruned:usize,
+	pub Index_Hits:usize,
+	pub Index_Misses:usize,
+	pub Index_Updates:usize,
+	pub Manifest_Writes:usize,
+	pub Removed:usize,
+	pub Renamed:usize,
+	pub Garbage_Collected:usize,
+	pub Cache_Enabled:bool,
+	pub Cache_Read_Only:bool,
+	pub Threads:usize,
+	pub Read_Ms:u64,
+	pub Symbols_Ms:u64,
+	pub Collect_Ms:u64,
+	pub Merge_Ms:u64,
+}
+
+/// Gate/Validate selection counts projected from `Validate::Select::Plan`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Selection {
+	/// Selection mode label (`full`, `selected`, `fallback`, `unchanged`).
+	pub Mode:String,
+
+	/// Changed files the plan is based on.
+	pub Changed_Files:usize,
+
+	pub Selected_Rows:usize,
+	pub Selected_Generators:usize,
+	pub Selected_Validators:usize,
+	pub Selected_Gates:usize,
+	pub Selected_Unit_Tests:usize,
+	pub Selected_Vitest_Tests:usize,
+	pub Selected_Scenarios:usize,
+	pub Selected_Probes:usize,
+	pub Selected_Shards:usize,
+
+	/// Sum of every selected column.
+	pub Selected_Total:usize,
+}
+
+impl Selection {
+	/// Project the selected columns of one change-impact plan.
+	pub fn From_Plan(Plan:&crate::Validate::Select::Plan) -> Self {
+		let Selected_Rows = Plan.Rows.len();
+
+		let Selected_Generators = Plan.Generators.len();
+
+		let Selected_Validators = Plan.Validators.len();
+
+		let Selected_Gates = Plan.Gates.len();
+
+		let Selected_Unit_Tests = Plan.Unit_Tests.len();
+
+		let Selected_Vitest_Tests = Plan.Vitest_Tests.len();
+
+		let Selected_Scenarios = Plan.Scenarios.len();
+
+		let Selected_Probes = Plan.Probes.len();
+
+		let Selected_Shards = Plan.Shards.len();
+
+		let Selected_Total = Selected_Rows
+			+ Selected_Generators
+			+ Selected_Validators
+			+ Selected_Gates
+			+ Selected_Unit_Tests
+			+ Selected_Vitest_Tests
+			+ Selected_Scenarios
+			+ Selected_Probes
+			+ Selected_Shards;
+
+		Selection {
+			Mode:Plan.Mode.Label().to_string(),
+
+			Changed_Files:Plan.Changed.len(),
+
+			Selected_Rows,
+
+			Selected_Generators,
+
+			Selected_Validators,
+
+			Selected_Gates,
+
+			Selected_Unit_Tests,
+
+			Selected_Vitest_Tests,
+
+			Selected_Scenarios,
+
+			Selected_Probes,
+
+			Selected_Shards,
+
+			Selected_Total,
+		}
+	}
+}
+
+/// Gate/Validate selection savings and outcome-cache reuse.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Selection_Row {
+	/// Plan selection counts.
+	pub Selection:Selection,
+
+	/// Runs of `Maintain.Gate*`/`Maintain.Validate*` stages observed in the trace.
+	pub Outcome_Runs:u64,
+
+	/// Those runs served by a recorded passing outcome (`Cache_Status::Hit`).
+	pub Outcome_Hits:u64,
+
+	/// Those runs that executed their body (`Outcome_Runs - Outcome_Hits`).
+	pub Outcome_Executed:u64,
+}
+
+/// Test selection and execution counts projected from `Test::Impact::Plan`
+/// and `Test::Impact::Summary`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Test_Selection {
+	/// Test-impact plan mode (`full`, `selected`, `unchanged`).
+	pub Mode:String,
+
+	/// Whether the plan selected the complete suite.
+	pub Full:bool,
+
+	/// Whether the caller declared a release run (complete suite, no cache).
+	pub Release:bool,
+
+	/// Changed files the plan is based on.
+	pub Changed_Files:usize,
+
+	/// Unmapped changed files that forced the full fallback.
+	pub Unmapped_Files:usize,
+
+	/// Selected suites in the plan.
+	pub Selected_Suites:usize,
+
+	pub Rust_Suites:usize,
+	pub Vitest_Suites:usize,
+	pub TypeScript_Suites:usize,
+	pub Negative_Controls:usize,
+
+	/// Suites executed (passed + failed); cached hits are not executed.
+	pub Executed:u64,
+	pub Passed:u64,
+	pub Cached:u64,
+	pub Failed:u64,
+}
+
+impl Test_Selection {
+	/// Project the selection counts of one test-impact plan.
+	pub fn From_Plan(Plan:&crate::Test::Impact::Plan) -> Self {
+		let Rust_Suites = Plan
+			.Suites
+			.iter()
+			.filter(|Each| Each.Kind == crate::Test::Impact::Kind::Rust)
+			.count();
+
+		let Vitest_Suites = Plan
+			.Suites
+			.iter()
+			.filter(|Each| Each.Kind == crate::Test::Impact::Kind::Vitest)
+			.count();
+
+		let TypeScript_Suites = Plan
+			.Suites
+			.iter()
+			.filter(|Each| Each.Kind == crate::Test::Impact::Kind::TypeScript)
+			.count();
+
+		let Negative_Controls = Plan
+			.Suites
+			.iter()
+			.filter(|Each| Each.Negative_Controls)
+			.count();
+
+		Test_Selection {
+			Mode:Plan.Mode.Label().to_string(),
+
+			Full:Plan.Mode == crate::Test::Impact::Mode::Full,
+
+			Release:false,
+
+			Changed_Files:Plan.Changed.len(),
+
+			Unmapped_Files:Plan.Unmapped.len(),
+
+			Selected_Suites:Plan.Suites.len(),
+
+			Rust_Suites,
+
+			Vitest_Suites,
+
+			TypeScript_Suites,
+
+			Negative_Controls,
+
+			..Test_Selection::default()
+		}
+	}
+
+	/// Mark a release run (complete suite, never narrowed and never cached).
+	pub fn With_Release(mut self, Release:bool) -> Self {
+		self.Release = Release;
+
+		self.Full = self.Full || Release;
+
+		self
+	}
+
+	/// Project the execution counts of one test-impact summary.
+	pub fn With_Summary(mut self, Summary:&crate::Test::Impact::Summary) -> Self {
+		self.Executed = (Summary.Passed + Summary.Failed) as u64;
+
+		self.Passed = Summary.Passed as u64;
+
+		self.Cached = Summary.Cached as u64;
+
+		self.Failed = Summary.Failed as u64;
+
+		self
+	}
+}
+
+/// One stage's shared verification outcome counts for cache savings projections.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Outcome_Stage_Row {
+	pub Stage:String,
+	pub Total:u64,
+	pub Hits:u64,
+	pub Misses:u64,
+	pub Passed:u64,
+}
+
+/// Test and verification outcome metrics over stage telemetry, the shared
+/// `Validate::Incremental` ledger view and the test selection summary.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Verification_Row {
+	/// Test selection vs execution counts, when a test plan was supplied.
+	pub Test:Option<Test_Selection>,
+
+	/// Test suite stage runs (`Maintain.Test`) observed in the trace.
+	pub Test_Runs:u64,
+	pub Test_Hits:u64,
+	pub Test_Misses:u64,
+	pub Test_Skips:u64,
+	pub Test_Uncached:u64,
+	pub Test_Failed:u64,
+	pub Test_Changed:u64,
+	pub Test_Wall_Millis:u64,
+	pub Test_Hit_Wall_Millis:u64,
+	pub Test_Rebuild_Wall_Millis:u64,
+	pub Test_Why:Vec<Why_Row>,
+
+	/// Test suite runs executed by the shard-parallel runner.
+	pub Shard_Runs:u64,
+	pub Shard_Failed:u64,
+	pub Shard_Wall_Millis:u64,
+
+	/// Scenario runner runs (`Maintain.Test` with the Scenario Cache owner).
+	pub Scenario_Runs:u64,
+	pub Scenario_Hits:u64,
+	pub Scenario_Misses:u64,
+	pub Scenario_Uncached:u64,
+	pub Scenario_Failed:u64,
+	pub Scenario_Wall_Millis:u64,
+	pub Scenario_Rebuild_Wall_Millis:u64,
+
+	/// Parallel shard lanes the caller reported for this run.
+	pub Parallel_Lanes:u64,
+
+	/// Shared verification ledger pass/report outcomes by stage family.
+	pub Outcomes_Total:u64,
+	pub Outcomes_Validate:u64,
+	pub Outcomes_Gate:u64,
+	pub Outcomes_Test:u64,
+	pub Outcomes_Scenario:u64,
+	pub Outcomes_Other:u64,
+
+	/// Outcome cache decisions and pass/fail counts over the ledger rows.
+	pub Outcomes_Hits:u64,
+	pub Outcomes_Misses:u64,
+	pub Outcomes_Repairs:u64,
+	pub Outcomes_Skips:u64,
+	pub Outcomes_Uncached:u64,
+	pub Outcomes_Passed:u64,
+	pub Outcomes_Failed:u64,
+
+	/// Per-stage outcome counts sorted by stage for savings projections.
+	pub Outcome_Stages:Vec<Outcome_Stage_Row>,
+}
+
+/// One execution lane snapshot from `Hosted::Execution::Metrics`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Lane_Row {
+	pub Capacity:usize,
+	pub Active:usize,
+	pub Waiting:usize,
+	pub Submitted:u64,
+	pub Completed:u64,
+	pub Panicked:u64,
+	pub Dropped:u64,
+	pub Rejected:u64,
+	pub Blocking:u64,
+}
+
+/// Execution lane metrics from `Hosted::Execution::Metrics::Snapshot`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Execution_Row {
+	pub Interactive:Lane_Row,
+	pub Normal:Lane_Row,
+	pub Background:Lane_Row,
+	pub Tracked:usize,
+	pub Direct:u64,
+}
+
+/// Build fan-out summary over the observed stage rows.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Fanout_Row {
+	/// Distinct stage identifiers observed.
+	pub Stages:usize,
+
+	/// Distinct source owners observed.
+	pub Owners:usize,
+
+	/// Total stage runs observed.
+	pub Runs:u64,
+
+	/// Stage runs that did not complete successfully.
+	pub Failed:u64,
+}
+
+/// The unified `land.performance.metrics/1` report.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Report {
+	/// Report schema tag (`Schema`).
+	pub Schema:String,
+
+	/// Per-`(Stage, Owner)` rows sorted by stage then owner.
+	pub Stages:Vec<Stage_Row>,
+
+	/// Shared cache and compaction counter snapshot, when observed in this process.
+	pub Cache:Option<Cache_Row>,
+
+	/// Fact scan statistics, when supplied by the scan owner.
+	pub Fact_Scan:Option<Fact_Row>,
+
+	/// Shared scanner cache counters, when observed in this process.
+	pub Scan:Option<Scan_Row>,
+
+	/// Documentation cache hit/miss/why and reused pages/cards, when observed.
+	pub Documentation:Option<Documentation::Row>,
+
+	/// Gate/Validate selection and outcome reuse, when supplied.
+	pub Selection:Option<Selection_Row>,
+
+	/// Test and verification outcome metrics, when supplied or observed.
+	pub Verification:Option<Verification_Row>,
+
+	/// Shared `Build::Pipeline` DAG/checkpoint outcome projection, when a
+	/// pipeline run was supplied.
+	#[serde(default)]
+	pub Pipeline:Option<Pipeline_Row>,
+
+	/// Execution lane snapshot, when observed in this process.
+	pub Execution:Option<Execution_Row>,
+
+	/// Build fan-out summary (always present; zero without stage records).
+	pub Fanout:Fanout_Row,
+}
+
+/// Typed inputs read from existing owners for one metrics report.
+#[derive(Clone, Debug, Default)]
+pub struct Sample {
+	pub Stages:Vec<Hosted::Stage::Record>,
+	pub Cache:Option<Hosted::Cache::Metrics::Snapshot>,
+	pub Fact_Scan:Option<Hosted::FactScan::Stats::Struct>,
+	pub Scan:Option<Hosted::Scan::Metrics::Snapshot>,
+
+	/// Documentation cache metrics from the shared process-local collector.
+	pub Documentation:Option<Documentation::Row>,
+
+	pub Execution:Option<Hosted::Execution::Metrics::Snapshot>,
+	pub Selection:Option<Selection>,
+
+	/// Test selection/execution counts from `Test::Impact`.
+	pub Test:Option<Test_Selection>,
+
+	/// Shared verification ledger rows from `Validate::Incremental::Outcomes`.
+	pub Outcomes:Vec<crate::Validate::Incremental::Outcome_Row>,
+
+	/// Parallel shard lanes used by the test run, when known.
+	pub Parallel_Lanes:Option<usize>,
+
+	/// Shared `Build::Pipeline` DAG/checkpoint outcome projection, when supplied.
+	pub Pipeline:Option<Pipeline_Row>,
+}
+
+#[derive(Default)]
+struct Stage_Accumulator {
+	Runs:u64,
+	Counts:Stage_Cache_Counts,
+	Changed:u64,
+	Wall_Millis:u64,
+	Wall_Millis_Max:u64,
+	CPU_Millis:u64,
+	Peak_Memory_Max:u64,
+	Hit_Wall_Millis:u64,
+	Rebuild_Wall_Millis:u64,
+	Why:BBTreeMap<String, u64>,
+}
+
+/// Aggregate one sample into the unified metrics report.
+pub fn Build(Sample:&Sample) -> Report {
+	let mut By_Stage:BBTreeMap<(String, String), Stage_Accumulator> =
+		BBTreeMap::new();
+
+	for Record in &Sample.Stages {
+		let Entry = By_Stage
+			.entry((Record.Stage.clone(), Record.Owner.clone()))
+			.or_default();
+
+		Entry.Runs += 1;
+
+		Entry.Counts.Observe(Record.Cache);
+
+		if !Record.Success {
+			Entry.Counts.Failed += 1;
+		}
+
+		if Record.Changed {
+			Entry.Changed += 1;
+		}
+
+		Entry.Wall_Millis += Record.Wall_Millis;
+
+		Entry.Wall_Millis_Max = Entry.Wall_Millis_Max.max(Record.Wall_Millis);
+
+		Entry.CPU_Millis += Record.CPU_Millis.unwrap_or(0);
+
+		Entry.Peak_Memory_Max = Entry
+			.Peak_Memory_Max
+			.max(Record.Peak_Memory_Bytes.unwrap_or(0));
+
+		match Record.Cache {
+			Hosted::Stage::Cache_Status::Hit => {
+				Entry.Hit_Wall_Millis += Record.Wall_Millis;
+			},
+
+			_ => Entry.Rebuild_Wall_Millis += Record.Wall_Millis,
+		}
+
+		*Entry
+			.Why
+			.entry(Record.Why_Rebuilt.As_Str().to_string())
+			.or_insert(0) += 1;
+	}
+
+	let mut Stages:Vec<Stage_Row> = Vec::new();
+
+	let mut Stage_Set:BBTreeSet<String> = BBTreeSet::new();
+
+	let mut Owner_Set:BBTreeSet<String> = BBTreeSet::new();
+
+	let mut Runs = 0u64;
+
+	let mut Failed = 0u64;
+
+	for ((Stage, Owner), Each) in &By_Stage {
+		Stage_Set.insert(Stage.clone());
+
+		Owner_Set.insert(Owner.clone());
+
+		Runs += Each.Runs;
+
+		Failed += Each.Counts.Failed;
+
+		let Why:Vec<Why_Row> = Each
+			.Why
+			.iter()
+			.map(|(Reason, Count)| Why_Row {
+				Reason:Reason.clone(),
+
+				Count:*Count,
+			})
+			.collect();
+
+		Stages.push(Stage_Row {
+			Stage:Stage.clone(),
+
+			Owner:Owner.clone(),
+
+			Runs:Each.Runs,
+
+			Hits:Each.Counts.Hits,
+
+			Repairs:Each.Counts.Repairs,
+
+			Misses:Each.Counts.Misses,
+
+			Skips:Each.Counts.Skips,
+
+			Uncached:Each.Counts.Uncached,
+
+			Failed:Each.Counts.Failed,
+
+			Changed:Each.Changed,
+
+			Wall_Millis:Each.Wall_Millis,
+
+			Wall_Millis_Max:Each.Wall_Millis_Max,
+
+			CPU_Millis:Each.CPU_Millis,
+
+			Peak_Memory_Max:Each.Peak_Memory_Max,
+
+			Hit_Wall_Millis:Each.Hit_Wall_Millis,
+
+			Rebuild_Wall_Millis:Each.Rebuild_Wall_Millis,
+
+			Why,
+		});
+	}
+
+	Stages.sort_by(|Left, Right| {
+		(&Left.Stage, &Left.Owner).cmp(&(&Right.Stage, &Right.Owner))
+	});
+
+	let Outcome_Runs:u64 = Stages
+		.iter()
+		.filter(|Each| {
+			Each.Stage.starts_with("Maintain.Gate")
+				|| Each.Stage.starts_with("Maintain.Validate")
+				|| Each.Stage.starts_with("Maintain.Test")
+		})
+		.map(|Each| Each.Runs)
+		.sum();
+
+	let Outcome_Hits:u64 = Stages
+		.iter()
+		.filter(|Each| {
+			Each.Stage.starts_with("Maintain.Gate")
+				|| Each.Stage.starts_with("Maintain.Validate")
+				|| Each.Stage.starts_with("Maintain.Test")
+		})
+		.map(|Each| Each.Hits)
+		.sum();
+
+	let Selection = Sample.Selection.as_ref().map(|Each| Selection_Row {
+		Selection:Each.clone(),
+
+		Outcome_Runs,
+
+		Outcome_Hits,
+
+		Outcome_Executed:Outcome_Runs.saturating_sub(Outcome_Hits),
+	});
+
+	let Test_Rows:Vec<&Stage_Row> = Stages
+		.iter()
+		.filter(|Each| {
+			Each.Stage == "Maintain.Test"
+				&& !Each.Owner.ends_with("/Scenario/Source/Cache.rs")
+		})
+		.collect();
+
+	let Scenario_Rows:Vec<&Stage_Row> = Stages
+		.iter()
+		.filter(|Each| {
+			Each.Stage == "Maintain.Test"
+				&& Each.Owner.ends_with("/Scenario/Source/Cache.rs")
+		})
+		.collect();
+
+	let Shard_Rows:Vec<&Stage_Row> = Test_Rows
+		.iter()
+		.copied()
+		.filter(|Each| Each.Owner.ends_with("/Test/Shard.rs"))
+		.collect();
+
+	let Test_Runs:u64 = Test_Rows.iter().map(|Each| Each.Runs).sum();
+
+	let Test_Hits:u64 = Test_Rows.iter().map(|Each| Each.Hits).sum();
+
+	let Test_Misses:u64 = Test_Rows.iter().map(|Each| Each.Misses).sum();
+
+	let Test_Skips:u64 = Test_Rows.iter().map(|Each| Each.Skips).sum();
+
+	let Test_Uncached:u64 = Test_Rows.iter().map(|Each| Each.Uncached).sum();
+
+	let Test_Failed:u64 = Test_Rows.iter().map(|Each| Each.Failed).sum();
+
+	let Test_Changed:u64 = Test_Rows.iter().map(|Each| Each.Changed).sum();
+
+	let Test_Wall_Millis:u64 = Test_Rows.iter().map(|Each| Each.Wall_Millis).sum();
+
+	let Test_Hit_Wall_Millis:u64 =
+		Test_Rows.iter().map(|Each| Each.Hit_Wall_Millis).sum();
+
+	let Test_Rebuild_Wall_Millis:u64 =
+		Test_Rows.iter().map(|Each| Each.Rebuild_Wall_Millis).sum();
+
+	let mut Test_Why_Map:BBTreeMap<String, u64> = BBTreeMap::new();
+
+	for Row in &Test_Rows {
+		for Why in &Row.Why {
+			*Test_Why_Map.entry(Why.Reason.clone()).or_insert(0) += Why.Count;
+		}
+	}
+
+	let Test_Why:Vec<Why_Row> = Test_Why_Map
+		.iter()
+		.map(|(Reason, Count)| Why_Row {
+			Reason:Reason.clone(),
+
+			Count:*Count,
+		})
+		.collect();
+
+	let Shard_Runs:u64 = Shard_Rows.iter().map(|Each| Each.Runs).sum();
+
+	let Shard_Failed:u64 = Shard_Rows.iter().map(|Each| Each.Failed).sum();
+
+	let Shard_Wall_Millis:u64 =
+		Shard_Rows.iter().map(|Each| Each.Wall_Millis).sum();
+
+	let Scenario_Runs:u64 = Scenario_Rows.iter().map(|Each| Each.Runs).sum();
+
+	let Scenario_Hits:u64 = Scenario_Rows.iter().map(|Each| Each.Hits).sum();
+
+	let Scenario_Misses:u64 = Scenario_Rows.iter().map(|Each| Each.Misses).sum();
+
+	let Scenario_Uncached:u64 =
+		Scenario_Rows.iter().map(|Each| Each.Uncached).sum();
+
+	let Scenario_Failed:u64 = Scenario_Rows.iter().map(|Each| Each.Failed).sum();
+
+	let Scenario_Wall_Millis:u64 =
+		Scenario_Rows.iter().map(|Each| Each.Wall_Millis).sum();
+
+	let Scenario_Rebuild_Wall_Millis:u64 =
+		Scenario_Rows.iter().map(|Each| Each.Rebuild_Wall_Millis).sum();
+
+	let Outcomes_Total = Sample.Outcomes.len() as u64;
+
+	let Outcomes_Validate = Sample
+		.Outcomes
+		.iter()
+		.filter(|Each| Each.Stage.starts_with("Maintain.Validate"))
+		.count() as u64;
+
+	let Outcomes_Gate = Sample
+		.Outcomes
+		.iter()
+		.filter(|Each| Each.Stage.starts_with("Maintain.Gate"))
+		.count() as u64;
+
+	let Outcomes_Test = Sample
+		.Outcomes
+		.iter()
+		.filter(|Each| {
+			Each.Stage.starts_with("Maintain.Test")
+				&& !Each.Name.starts_with("scenario:")
+		})
+		.count() as u64;
+
+	let Outcomes_Scenario = Sample
+		.Outcomes
+		.iter()
+		.filter(|Each| {
+			Each.Stage.starts_with("Maintain.Test")
+				&& Each.Name.starts_with("scenario:")
+		})
+		.count() as u64;
+
+	let Outcomes_Other = Outcomes_Total.saturating_sub(
+		Outcomes_Validate + Outcomes_Gate + Outcomes_Test + Outcomes_Scenario,
+	);
+
+	let mut Outcomes_Hits = 0u64;
+
+	let mut Outcomes_Misses = 0u64;
+
+	let mut Outcomes_Repairs = 0u64;
+
+	let mut Outcomes_Skips = 0u64;
+
+	let mut Outcomes_Uncached = 0u64;
+
+	let mut Outcomes_Passed = 0u64;
+
+	let mut Outcomes_Failed = 0u64;
+
+	let mut Outcome_By_Stage:BBTreeMap<String, (u64, u64, u64, u64)> =
+		BBTreeMap::new();
+
+	for Row in &Sample.Outcomes {
+		let Entry = Outcome_By_Stage
+			.entry(Row.Stage.clone())
+			.or_insert((0, 0, 0, 0));
+
+		Entry.0 += 1;
+
+		match Row.Cache {
+			Hosted::Stage::Cache_Status::Hit => {
+				Outcomes_Hits += 1;
+
+				Entry.1 += 1;
+			},
+
+			Hosted::Stage::Cache_Status::Repair => Outcomes_Repairs += 1,
+
+			Hosted::Stage::Cache_Status::Miss => {
+				Outcomes_Misses += 1;
+
+				Entry.2 += 1;
+			},
+
+			Hosted::Stage::Cache_Status::Skip => Outcomes_Skips += 1,
+
+			Hosted::Stage::Cache_Status::Uncached => Outcomes_Uncached += 1,
+		}
+
+		if Row.Passed {
+			Outcomes_Passed += 1;
+
+			Entry.3 += 1;
+		} else {
+			Outcomes_Failed += 1;
+		}
+	}
+
+	let Outcome_Stages:Vec<Outcome_Stage_Row> = Outcome_By_Stage
+		.iter()
+		.map(|(Stage, (Total, Hits, Misses, Passed))| Outcome_Stage_Row {
+			Stage:Stage.clone(),
+
+			Total:*Total,
+
+			Hits:*Hits,
+
+			Misses:*Misses,
+
+			Passed:*Passed,
+		})
+		.collect();
+
+	let Verification = match Sample.Test.is_some()
+		|| Outcomes_Total > 0
+		|| Test_Runs > 0
+		|| Scenario_Runs > 0
+		|| Sample.Parallel_Lanes.is_some()
+	{
+		true => Some(Verification_Row {
+			Test:Sample.Test.clone(),
+
+			Test_Runs,
+
+			Test_Hits,
+
+			Test_Misses,
+
+			Test_Skips,
+
+			Test_Uncached,
+
+			Test_Failed,
+
+			Test_Changed,
+
+			Test_Wall_Millis,
+
+			Test_Hit_Wall_Millis,
+
+			Test_Rebuild_Wall_Millis,
+
+			Test_Why,
+
+			Shard_Runs,
+
+			Shard_Failed,
+
+			Shard_Wall_Millis,
+
+			Scenario_Runs,
+
+			Scenario_Hits,
+
+			Scenario_Misses,
+
+			Scenario_Uncached,
+
+			Scenario_Failed,
+
+			Scenario_Wall_Millis,
+
+			Scenario_Rebuild_Wall_Millis,
+
+			Parallel_Lanes:Sample.Parallel_Lanes.unwrap_or(0) as u64,
+
+			Outcomes_Total,
+
+			Outcomes_Validate,
+
+			Outcomes_Gate,
+
+			Outcomes_Test,
+
+			Outcomes_Scenario,
+
+			Outcomes_Other,
+
+			Outcomes_Hits,
+
+			Outcomes_Misses,
+
+			Outcomes_Repairs,
+
+			Outcomes_Skips,
+
+			Outcomes_Uncached,
+
+			Outcomes_Passed,
+
+			Outcomes_Failed,
+
+			Outcome_Stages,
+		}),
+
+		false => None,
+	};
+
+	let Documentation = {
+		let mut Row = Sample.Documentation.clone();
+
+		for Stage in Stages
+			.iter()
+			.filter(|Each| Each.Stage.starts_with("Maintain.Documentation"))
+		{
+			let Target = Row.get_or_insert_with(Default::default);
+
+			if Stage.Stage.starts_with("Maintain.Documentation.Publish") {
+				Target.Publish_Hits += Stage.Hits;
+
+				Target.Publish_Misses += Stage.Misses;
+
+				Target.Publish_Repairs += Stage.Repairs;
+
+				if Stage.Failed == 0 {
+					Target.Publish_Verified += Stage.Hits + Stage.Repairs;
+				} else {
+					Target.Publish_Failures += Stage.Failed;
+				}
+			} else {
+				Target.Documentation_Hits += Stage.Hits;
+
+				Target.Documentation_Misses += Stage.Misses;
+
+				Target.Documentation_Repairs += Stage.Repairs;
+
+				Target.Documentation_Uncached += Stage.Uncached;
+
+				Target.Documentation_Changed += Stage.Changed;
+
+				Target.Documentation_Failures += Stage.Failed;
+			}
+
+			Target.Uncached += Stage.Uncached;
+
+			Target.Changed += Stage.Changed;
+
+			Target.Merge_Why(&Stage.Why);
+		}
+
+		Row
+	};
+
+	Report {
+		Schema:String::from(Schema),
+
+		Stages,
+
+		Cache:Sample.Cache.as_ref().map(Cache_Row::From),
+
+		Fact_Scan:Sample.Fact_Scan.as_ref().map(Fact_Row::From),
+
+		Scan:Sample.Scan.as_ref().map(Scan_Row::From),
+
+		Documentation,
+
+		Selection,
+
+		Verification,
+
+		Pipeline:Sample.Pipeline.clone(),
+
+		Execution:Sample.Execution.as_ref().map(Execution_Row::From),
+
+		Fanout:Fanout_Row {
+			Stages:Stage_Set.len(),
+
+			Owners:Owner_Set.len(),
+
+			Runs,
+
+			Failed,
+		},
+	}
+}
+
+impl From<&Hosted::Cache::Metrics::Snapshot> for Cache_Row {
+	fn from(Value:&Hosted::Cache::Metrics::Snapshot) -> Self {
+		Cache_Row {
+			Hits:Value.Hits,
+			Misses:Value.Misses,
+			Repairs:Value.Repairs,
+			Skips:Value.Skips,
+			Writes:Value.Writes,
+			Evicted:Value.Evicted,
+			Expired:Value.Expired,
+			Corrupt:Value.Corrupt,
+			Corrupt_Removed:Value.Corrupt_Removed,
+			Temps:Value.Temps,
+			Objects:Value.Objects,
+			Leased_Refused:Value.Leased_Refused,
+			Locked_Refused:Value.Locked_Refused,
+			Pruned:Value.Pruned,
+			Compaction_Evaluations:Value.Compaction_Evaluations,
+			Compactions:Value.Compactions,
+			Compaction_No_Progress:Value.Compaction_No_Progress,
+			Compaction_Skipped:Value.Compaction_Skipped,
+			Compaction_Failed:Value.Compaction_Failed,
+			Compaction_Reclaimed_Bytes:Value.Compaction_Reclaimed_Bytes,
+			Compaction_Last_Reclaimable_Bytes:Value.Compaction_Last_Reclaimable_Bytes,
+			Compaction_Last_Reclaimed_Bytes:Value.Compaction_Last_Reclaimed_Bytes,
+		}
+	}
+}
+
+impl From<&Hosted::Scan::Metrics::Snapshot> for Scan_Row {
+	fn from(Value:&Hosted::Scan::Metrics::Snapshot) -> Self {
+		Scan_Row {
+			File_Hits:Value.File_Hits,
+			File_Misses:Value.File_Misses,
+			Text_Hits:Value.Text_Hits,
+			Text_Misses:Value.Text_Misses,
+			Parsed_Hits:Value.Parsed_Hits,
+			Parsed_Misses:Value.Parsed_Misses,
+			Parsed_Persisted_Hits:Value.Parsed_Persisted_Hits,
+			Parsed_Persisted_Misses:Value.Parsed_Persisted_Misses,
+			Parsed_Writes:Value.Parsed_Writes,
+			Parsed_Errors:Value.Parsed_Errors,
+			Directory_Hits:Value.Directory_Hits,
+			Directory_Misses:Value.Directory_Misses,
+			Directory_Persisted_Hits:Value.Directory_Persisted_Hits,
+			Directory_Persisted_Misses:Value.Directory_Persisted_Misses,
+			Directory_Writes:Value.Directory_Writes,
+			Directory_Errors:Value.Directory_Errors,
+			Gc_Runs:Value.Gc_Runs,
+			Gc_Removed:Value.Gc_Removed,
+			Gc_Kept:Value.Gc_Kept,
+			Gc_Errors:Value.Gc_Errors,
+		}
+	}
+}
+
+impl From<&Hosted::FactScan::Stats::Struct> for Fact_Row {
+	fn from(Value:&Hosted::FactScan::Stats::Struct) -> Self {
+		Fact_Row {
+			Files:Value.Files,
+			Scanned:Value.Scanned,
+			Skipped:Value.Skipped,
+			Cached:Value.Cached,
+			Parsed:Value.Parsed,
+			Symbols_Cached:Value.Symbols_Cached,
+			Symbols_Parsed:Value.Symbols_Parsed,
+			Bytes_Read:Value.Bytes_Read,
+			Bytes_Cached:Value.Bytes_Cached,
+			Cache_Writes:Value.Cache_Writes,
+			Cache_Errors:Value.Cache_Errors,
+			Pruned:Value.Pruned,
+			Index_Hits:Value.Index_Hits,
+			Index_Misses:Value.Index_Misses,
+			Index_Updates:Value.Index_Updates,
+			Manifest_Writes:Value.Manifest_Writes,
+			Removed:Value.Removed,
+			Renamed:Value.Renamed,
+			Garbage_Collected:Value.Garbage_Collected,
+			Cache_Enabled:Value.Cache_Enabled,
+			Cache_Read_Only:Value.Cache_Read_Only,
+			Threads:Value.Threads,
+			Read_Ms:Value.Read_Ms.min(u64::MAX as u128) as u64,
+			Symbols_Ms:Value.Symbols_Ms.min(u64::MAX as u128) as u64,
+			Collect_Ms:Value.Collect_Ms.min(u64::MAX as u128) as u64,
+			Merge_Ms:Value.Merge_Ms.min(u64::MAX as u128) as u64,
+		}
+	}
+}
+
+impl From<&Hosted::Execution::Metrics::LaneSnapshot> for Lane_Row {
+	fn from(Value:&Hosted::Execution::Metrics::LaneSnapshot) -> Self {
+		Lane_Row {
+			Capacity:Value.Capacity,
+			Active:Value.Active,
+			Waiting:Value.Waiting,
+			Submitted:Value.Submitted,
+			Completed:Value.Completed,
+			Panicked:Value.Panicked,
+			Dropped:Value.Dropped,
+			Rejected:Value.Rejected,
+			Blocking:Value.Blocking,
+		}
+	}
+}
+
+impl From<&Hosted::Execution::Metrics::Snapshot> for Execution_Row {
+	fn from(Value:&Hosted::Execution::Metrics::Snapshot) -> Self {
+		Execution_Row {
+			Interactive:Lane_Row::from(&Value.Interactive),
+			Normal:Lane_Row::from(&Value.Normal),
+			Background:Lane_Row::from(&Value.Background),
+			Tracked:Value.Tracked,
+			Direct:Value.Direct,
+		}
+	}
+}
+
+/// Read existing stage trace JSONL files through `Hosted::Stage::Read_Trace`.
+pub fn Load_Traces(Paths:&[std::path::PathBuf]) -> Result<Vec<Hosted::Stage::Record>, String> {
+	let mut Out:Vec<Hosted::Stage::Record> = Vec::new();
+
+	for Path in Paths {
+		Out.extend(Hosted::Stage::Read_Trace(Path)?);
+	}
+
+	Ok(Out)
+}
+
+/// Build a process-local sample from the stage ring, shared cache and execution counters.
+pub fn Process_Sample(
+	Selection:Option<Selection>,
+
+	Fact_Scan:Option<Hosted::FactScan::Stats::Struct>,
+) -> Sample {
+	let Fact_Scan =
+		Fact_Scan.or_else(|| Hosted::FactScan::Metrics::Shared().Snapshot());
+
+	Sample {
+		Stages:Hosted::Stage::Read(),
+
+		Cache:Some(Hosted::Cache::Metrics::Shared().Snapshot()),
+
+		Fact_Scan,
+
+		Scan:Some(Hosted::Scan::Metrics::Snapshot()),
+
+		Documentation:Documentation::Snapshot(),
+
+		Execution:Some(Hosted::Execution::Global::Fn().Metrics()),
+
+		Selection,
+
+		Test:None,
+
+		Outcomes:Vec::new(),
+
+		Parallel_Lanes:None,
+
+		Pipeline:None,
+	}
+}
+
+/// Build and store the unified metrics report from in-process telemetry.
+///
+/// Best effort for stage owners: the caller ignores the error so metrics never
+/// fail a build, gate or regeneration.
+pub fn Emit_Process(
+	Root:&std::path::Path,
+
+	Selection:Option<Selection>,
+
+	Fact_Scan:Option<Hosted::FactScan::Stats::Struct>,
+) -> Result<Report, String> {
+	let mut Sample = Process_Sample(Selection, Fact_Scan);
+
+	Sample.Outcomes = crate::Validate::Incremental::Outcomes(Root);
+
+	let Report = Build(&Sample);
+
+	Write_Report(Root, &Report)?;
+
+	Ok(Report)
+}
+
+/// Build and store the unified metrics report from in-process telemetry plus
+/// one shared `Build::Pipeline::Report` projection; best effort for stage
+/// owners (an emit failure never fails or alters the pipeline report).
+pub fn Emit_Pipeline(
+	Root:&std::path::Path,
+
+	Pipeline:&crate::Build::Pipeline::Report,
+) -> Result<Report, String> {
+	let mut Sample = Process_Sample(None, None);
+
+	Sample.Outcomes = crate::Validate::Incremental::Outcomes(Root);
+
+	Sample.Pipeline = Some(Pipeline_Row::From_Report(Pipeline));
+
+	let Report = Build(&Sample);
+
+	Write_Report(Root, &Report)?;
+
+	Ok(Report)
+}
+
+/// Build a verification sample from the process stage ring, shared cache and
+/// execution counters plus the shared verification ledger view at `Root`.
+pub fn Verification_Sample(
+	Root:&std::path::Path,
+
+	Selection:Option<Selection>,
+
+	Test:Option<Test_Selection>,
+
+	Parallel_Lanes:Option<usize>,
+) -> Sample {
+	let mut Sample = Process_Sample(Selection, None);
+
+	Sample.Test = Test;
+
+	Sample.Outcomes = crate::Validate::Incremental::Outcomes(Root);
+
+	Sample.Parallel_Lanes = Parallel_Lanes;
+
+	Sample
+}
+
+/// Build and store the unified metrics report from in-process telemetry plus
+/// the shared verification ledger; best effort for stage owners.
+pub fn Emit_Verification(
+	Root:&std::path::Path,
+
+	Selection:Option<Selection>,
+
+	Test:Option<Test_Selection>,
+
+	Parallel_Lanes:Option<usize>,
+) -> Result<Report, String> {
+	let Report =
+		Build(&Verification_Sample(Root, Selection, Test, Parallel_Lanes));
+
+	Write_Report(Root, &Report)?;
+
+	Ok(Report)
+}
+
+/// Build a sample from existing stage trace JSONL files.
+pub fn Sample_From_Traces(Paths:&[std::path::PathBuf]) -> Result<Sample, String> {
+	Ok(Sample { Stages:Load_Traces(Paths)?, ..Default::default() })
+}
+
+/// Deterministic pretty JSON with a trailing newline.
+pub fn Render_JSON(Report:&Report) -> String {
+	let mut Text = serde_json::to_string_pretty(Report).unwrap_or_else(|_| {
+		String::from("{}")
+	});
+
+	Text.push('\n');
+
+	Text
+}
+
+/// One JSONL row with its `kind` discriminator inserted; shared by every
+/// metrics JSONL projection (including `Build::Pipeline::Report::To_JSONL`).
+pub fn JSONL_Line(Kind:&str, Value:serde_json::Value) -> Option<String> {
+	let serde_json::Value::Object(mut Object) = Value else {
+		return None;
+	};
+
+	Object.insert(
+		String::from("kind"),
+		serde_json::Value::String(Kind.to_string()),
+	);
+
+	serde_json::to_string(&serde_json::Value::Object(Object)).ok()
+}
+
+/// One canonical JSON object per metric row in deterministic order.
+pub fn Render_JSONL(Report:&Report) -> String {
+	let mut Lines:Vec<String> = Vec::new();
+
+	for Stage in &Report.Stages {
+		if let Ok(Value) = serde_json::to_value(Stage) {
+			if let Some(Line) = JSONL_Line("stage", Value) {
+				Lines.push(Line);
+			}
+		}
+
+		for Why in &Stage.Why {
+			let Value = serde_json::json!({
+				"stage":&Stage.Stage,
+				"owner":&Stage.Owner,
+				"reason":&Why.Reason,
+				"count":Why.Count,
+			});
+
+			if let Some(Line) = JSONL_Line("why", Value) {
+				Lines.push(Line);
+			}
+		}
+	}
+
+	if let Some(Pipeline) = &Report.Pipeline {
+		for Stage in &Pipeline.Stages {
+			if let Ok(Value) = serde_json::to_value(Stage) {
+				if let Some(Line) = JSONL_Line("pipeline-stage", Value) {
+					Lines.push(Line);
+				}
+			}
+		}
+	}
+
+	let Optional:Vec<(&str, Option<serde_json::Value>)> = vec![
+		("cache", Report.Cache.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("fact-scan", Report.Fact_Scan.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("scan", Report.Scan.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("documentation", Report.Documentation.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("selection", Report.Selection.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("verification", Report.Verification.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("pipeline", Report.Pipeline.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("execution", Report.Execution.as_ref().and_then(|Each| serde_json::to_value(Each).ok())),
+		("fanout", serde_json::to_value(&Report.Fanout).ok()),
+	];
+
+	for (Kind, Value) in Optional {
+		if let Some(Value) = Value {
+			if let Some(Line) = JSONL_Line(Kind, Value) {
+				Lines.push(Line);
+			}
+		}
+	}
+
+	if let Some(Test) = Report
+		.Verification
+		.as_ref()
+		.and_then(|Each| Each.Test.as_ref())
+	{
+		if let Ok(Value) = serde_json::to_value(Test) {
+			if let Some(Line) = JSONL_Line("test", Value) {
+				Lines.push(Line);
+			}
+		}
+	}
+
+	if Lines.is_empty() {
+		return String::new();
+	}
+
+	let mut Text = Lines.join("\n");
+
+	Text.push('\n');
+
+	Text
+}
+
+/// Cache reuse counts over the shared verification ledger rows of one report.
+pub fn Cache_Savings(Report:&Report) -> serde_json::Value {
+	let (Total, Hits, Repairs, Misses, Skips, Uncached, Passed, Failed, By_Stage) =
+		match &Report.Verification {
+			Some(Each) => (
+				Each.Outcomes_Total,
+				Each.Outcomes_Hits,
+				Each.Outcomes_Repairs,
+				Each.Outcomes_Misses,
+				Each.Outcomes_Skips,
+				Each.Outcomes_Uncached,
+				Each.Outcomes_Passed,
+				Each.Outcomes_Failed,
+				Each.Outcome_Stages.as_slice(),
+			),
+
+			None => (0, 0, 0, 0, 0, 0, 0, 0, &[][..]),
+		};
+
+	let By_Stage:Vec<serde_json::Value> = By_Stage
+		.iter()
+		.map(|Each| {
+			serde_json::json!({
+				"hits":Each.Hits,
+				"misses":Each.Misses,
+				"passed":Each.Passed,
+				"stage":Each.Stage,
+				"total":Each.Total,
+			})
+		})
+		.collect();
+
+	serde_json::json!({
+		"by_stage":By_Stage,
+		"failed":Failed,
+		"hits":Hits,
+		"misses":Misses,
+		"passed":Passed,
+		"repairs":Repairs,
+		"reused":Hits + Repairs,
+		"skips":Skips,
+		"total":Total,
+		"uncached":Uncached,
+	})
+}
+
+/// Per-run cache savings over stage rows whose `Stage` starts with `Prefix`.
+pub fn Run_Savings(Report:&Report, Prefix:&str) -> serde_json::Value {
+	let mut Counts = Stage_Cache_Counts::default();
+
+	let mut Hit_Wall = 0u64;
+
+	let mut Rebuild_Wall = 0u64;
+
+	let mut Runs = 0u64;
+
+	for Row in Report
+		.Stages
+		.iter()
+		.filter(|Each| Each.Stage.starts_with(Prefix))
+	{
+		Runs += Row.Runs;
+
+		Counts.Add_Row(Row);
+
+		Hit_Wall += Row.Hit_Wall_Millis;
+
+		Rebuild_Wall += Row.Rebuild_Wall_Millis;
+	}
+
+	serde_json::json!({
+		"failed":Counts.Failed,
+		"hit_wall_millis":Hit_Wall,
+		"hits":Counts.Hits,
+		"misses":Counts.Misses,
+		"prefix":Prefix,
+		"rebuild_wall_millis":Rebuild_Wall,
+		"repairs":Counts.Repairs,
+		"runs":Runs,
+		"skips":Counts.Skips,
+		"uncached":Counts.Uncached,
+	})
+}
+
+/// Combined selection/cache savings object for JSON report extras.
+pub fn Savings_JSON(
+	Report:&Report,
+
+	Selection_JSON:Option<serde_json::Value>,
+
+	Prefix:&str,
+) -> serde_json::Value {
+	serde_json::json!({
+		"cache":Cache_Savings(Report),
+		"run":Run_Savings(Report, Prefix),
+		"selection":Selection_JSON,
+	})
+}
+
+/// One-line selection/cache savings summary for text reports.
+pub fn Savings_Summary(
+	Report:&Report,
+
+	Selection_JSON:Option<serde_json::Value>,
+
+	Prefix:&str,
+) -> String {
+	let Cache = Cache_Savings(Report);
+
+	let Run = Run_Savings(Report, Prefix);
+
+	let Selection_Text = match Selection_JSON {
+		Some(Savings) => format!(
+			"selection={} validators={}/{} gates={}/{} rows={}/{}",
+			Savings["mode"].as_str().unwrap_or("-"),
+			Savings["validators"]["selected"].as_u64().unwrap_or(0),
+			Savings["validators"]["total"].as_u64().unwrap_or(0),
+			Savings["gates"]["selected"].as_u64().unwrap_or(0),
+			Savings["gates"]["total"].as_u64().unwrap_or(0),
+			Savings["rows"]["selected"].as_u64().unwrap_or(0),
+			Savings["rows"]["total"].as_u64().unwrap_or(0),
+		),
+
+		None => String::from("selection=full"),
+	};
+
+	format!(
+		"{Selection_Text} cache_total={} cache_hits={} cache_misses={} run_stages={} run_hits={} run_misses={} run_uncached={}",
+		Cache["total"].as_u64().unwrap_or(0),
+		Cache["hits"].as_u64().unwrap_or(0),
+		Cache["misses"].as_u64().unwrap_or(0),
+		Run["runs"].as_u64().unwrap_or(0),
+		Run["hits"].as_u64().unwrap_or(0),
+		Run["misses"].as_u64().unwrap_or(0),
+		Run["uncached"].as_u64().unwrap_or(0),
+	)
+}
+
+/// Store one metrics report in the existing `performance` stage-cache namespace.
+pub fn Write_Report(Root:&std::path::Path, Report:&Report) -> Result<(), String> {
+	super::Store::Write_As(Root, super::Contract::Metrics_Report_Name, Report)
+}
+
+/// Read the stored metrics report; miss or stale is `None`.
+pub fn Read_Report(Root:&std::path::Path) -> Result<Option<Report>, String> {
+	super::Store::Read_As(Root, super::Contract::Metrics_Report_Name)
+}
+
+/// Store one metrics baseline in the existing `performance` stage-cache namespace.
+pub fn Write_Baseline(Root:&std::path::Path, Report:&Report) -> Result<(), String> {
+	super::Store::Write_As(Root, super::Contract::Metrics_Baseline_Name, Report)
+}
+
+/// Read the stored metrics baseline; miss or stale is `None`.
+pub fn Read_Baseline(Root:&std::path::Path) -> Result<Option<Report>, String> {
+	super::Store::Read_As(Root, super::Contract::Metrics_Baseline_Name)
+}
+
+/// Check the stored metrics report against the stored baseline when both exist.
+pub fn Check(Root:&std::path::Path) -> Result<(), String> {
+	let Some(Report) = Read_Report(Root)? else {
+		return Ok(());
+	};
+
+	let Some(Baseline) = Read_Baseline(Root)? else {
+		return Ok(());
+	};
+
+	super::Metrics::Budget::Check(&Report, &Baseline)
+}
+
+pub mod Budget;
+
+pub mod Documentation;
+
+#[cfg(test)]
+mod Test {
+	use super::{Build, Render_JSON, Render_JSONL, Sample, Schema, Selection};
+
+	fn Record(
+		Stage:&str,
+		Owner:&str,
+		Cache:Hosted::Stage::Cache_Status,
+		Why:Hosted::Stage::Why_Rebuilt,
+		Wall:u64,
+	) -> Hosted::Stage::Record {
+		Hosted::Stage::Record {
+			Stage:Stage.to_string(),
+
+			Owner:Owner.to_string(),
+
+			Timestamp_Millis:0,
+
+			Wall_Millis:Wall,
+
+			CPU_Millis:Some(Wall),
+
+			Peak_Memory_Bytes:Some(1024),
+
+			Input_Digest:None,
+
+			Output_Digest:None,
+
+			Cache,
+
+			Why_Rebuilt:Why,
+
+			Changed:false,
+
+			Success:true,
+		}
+	}
+
+	#[test]
+	fn Build_Aggregates_Stage_Cache_Why_And_Fanout() {
+		let Sample = Sample {
+			Stages:vec![
+				Record(
+					"Maintain.Gate",
+					"Element/Maintain/Configuration/Source/Gate.rs",
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					5,
+				),
+				Record(
+					"Maintain.Gate",
+					"Element/Maintain/Configuration/Source/Gate.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Input_Changed,
+					20,
+				),
+				Record(
+					"Maintain.Documentation.Render",
+					"Element/Maintain/Configuration/Source/Documentation/Render.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Cold,
+					30,
+				),
+			],
+
+			..Default::default()
+		};
+
+		let Report = Build(&Sample);
+
+		assert_eq!(Report.Schema, Schema);
+
+		assert_eq!(Report.Stages.len(), 2);
+
+		let Gate = Report
+			.Stages
+			.iter()
+			.find(|Each| Each.Stage == "Maintain.Gate")
+			.expect("gate row");
+
+		assert_eq!(Gate.Runs, 2);
+
+		assert_eq!(Gate.Hits, 1);
+
+		assert_eq!(Gate.Misses, 1);
+
+		assert_eq!(Gate.Wall_Millis, 25);
+
+		assert_eq!(Gate.Wall_Millis_Max, 20);
+
+		assert_eq!(Gate.Hit_Wall_Millis, 5);
+
+		assert_eq!(Gate.Rebuild_Wall_Millis, 20);
+
+		assert_eq!(Gate.Why.len(), 2);
+
+		assert_eq!(Report.Fanout.Stages, 2);
+
+		assert_eq!(Report.Fanout.Owners, 2);
+
+		assert_eq!(Report.Fanout.Runs, 3);
+	}
+
+	#[test]
+	fn Build_Projects_Selection_And_Outcome_Reuse() {
+		let Sample = Sample {
+			Stages:vec![
+				Record(
+					"Maintain.Validate",
+					"Element/Maintain/Configuration/Source/Validate.rs",
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					1,
+				),
+				Record(
+					"Maintain.Validate",
+					"Element/Maintain/Configuration/Source/Validate.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Input_Changed,
+					2,
+				),
+			],
+
+			Selection:Some(Selection {
+				Mode:String::from("selected"),
+
+				Changed_Files:2,
+
+				Selected_Total:7,
+
+				..Default::default()
+			}),
+
+			..Default::default()
+		};
+
+		let Report = Build(&Sample);
+
+		let Selection = Report.Selection.as_ref().expect("selection");
+
+		assert_eq!(Selection.Outcome_Runs, 2);
+
+		assert_eq!(Selection.Outcome_Hits, 1);
+
+		assert_eq!(Selection.Outcome_Executed, 1);
+	}
+
+	#[test]
+	fn Render_JSON_And_JSONL_Are_Deterministic() {
+		let Report = Build(&Sample {
+			Stages:vec![Record(
+				"Maintain.Package.Copy",
+				"Element/Maintain/Configuration/Source/Build/Package/Stage.rs",
+				Hosted::Stage::Cache_Status::Hit,
+				Hosted::Stage::Why_Rebuilt::Current,
+				4,
+			)],
+
+			..Default::default()
+		});
+
+		let JSON = Render_JSON(&Report);
+
+		assert!(JSON.ends_with('\n'));
+
+		assert!(JSON.contains("\"Schema\": \"land.performance.metrics/1\""));
+
+		let Lines = Render_JSONL(&Report);
+
+		let Lines:Vec<&str> = Lines.lines().collect();
+
+		assert!(Lines.iter().any(|Each| Each.contains("\"kind\":\"stage\"")));
+
+		assert!(Lines.iter().any(|Each| Each.contains("\"kind\":\"why\"")));
+
+		assert!(Lines.iter().any(|Each| Each.contains("\"kind\":\"fanout\"")));
+
+		assert_eq!(Render_JSONL(&Report), Render_JSONL(&Report));
+	}
+
+	#[test]
+	fn Build_Projects_Test_Verification_Outcomes_And_Full_Release_Reporting() {
+		let mut Failed = Record(
+			"Maintain.Test",
+			"Element/Maintain/Configuration/Source/Test/Shard.rs",
+			Hosted::Stage::Cache_Status::Uncached,
+			Hosted::Stage::Why_Rebuilt::Always_Run,
+			30,
+		);
+
+		Failed.Success = false;
+
+		let Sample = Sample {
+			Stages:vec![
+				Record(
+					"Maintain.Test",
+					"Element/Maintain/Configuration/Source/Test/Impact.rs",
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					5,
+				),
+				Record(
+					"Maintain.Test",
+					"Element/Maintain/Configuration/Source/Test/Impact.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Input_Changed,
+					20,
+				),
+				Failed,
+				Record(
+					"Maintain.Validate",
+					"Element/Maintain/Configuration/Source/Validate.rs",
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					1,
+				),
+				Record(
+					"Maintain.Gate",
+					"Element/Maintain/Configuration/Source/Gate.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Cold,
+					2,
+				),
+			],
+
+			Selection:Some(super::Selection {
+				Mode:String::from("selected"),
+
+				Selected_Total:3,
+
+				..Default::default()
+			}),
+
+			Test:Some(super::Test_Selection {
+				Mode:String::from("selected"),
+
+				Selected_Suites:3,
+
+				Rust_Suites:1,
+
+				Vitest_Suites:1,
+
+				TypeScript_Suites:1,
+
+				Executed:2,
+
+				Passed:1,
+
+				Cached:1,
+
+				Failed:1,
+
+				..Default::default()
+			}),
+
+			Parallel_Lanes:Some(2),
+
+			..Default::default()
+		};
+
+		let Report = Build(&Sample);
+
+		let Verification = Report.Verification.as_ref().expect("verification");
+
+		assert_eq!(Verification.Test_Runs, 3);
+
+		assert_eq!(Verification.Test_Hits, 1);
+
+		assert_eq!(Verification.Test_Misses, 1);
+
+		assert_eq!(Verification.Test_Uncached, 1);
+
+		assert_eq!(Verification.Test_Failed, 1);
+
+		assert_eq!(Verification.Test_Wall_Millis, 55);
+
+		assert_eq!(Verification.Test_Hit_Wall_Millis, 5);
+
+		assert_eq!(Verification.Test_Rebuild_Wall_Millis, 50);
+
+		assert_eq!(Verification.Shard_Runs, 1);
+
+		assert_eq!(Verification.Shard_Failed, 1);
+
+		assert_eq!(Verification.Shard_Wall_Millis, 30);
+
+		assert_eq!(Verification.Parallel_Lanes, 2);
+
+		let Selection = Report.Selection.as_ref().expect("selection");
+
+		assert_eq!(Selection.Outcome_Runs, 5);
+
+		assert_eq!(Selection.Outcome_Hits, 2);
+
+		assert_eq!(Selection.Outcome_Executed, 3);
+
+		let Lines = Render_JSONL(&Report);
+
+		assert!(Lines
+			.lines()
+			.any(|Each| Each.contains("\"kind\":\"verification\"")));
+
+		assert!(Lines.lines().any(|Each| Each.contains("\"kind\":\"test\"")));
+
+		let Full = Build(&Sample {
+			Stages:vec![
+				Record(
+					"Maintain.Test",
+					"Element/Maintain/Configuration/Source/Test/Impact.rs",
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Always_Run,
+					10,
+				),
+				Record(
+					"Maintain.Test",
+					"Element/Maintain/Configuration/Source/Test/Shard.rs",
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Always_Run,
+					12,
+				),
+			],
+
+			Test:Some(super::Test_Selection {
+				Mode:String::from("full"),
+
+				Full:true,
+
+				Release:true,
+
+				Selected_Suites:2,
+
+				Executed:2,
+
+				Passed:2,
+
+				Cached:0,
+
+				Failed:0,
+
+				..Default::default()
+			}),
+
+			..Default::default()
+		});
+
+		let Verification = Full.Verification.as_ref().expect("full verification");
+
+		assert_eq!(Verification.Test_Hits, 0);
+
+		assert_eq!(Verification.Test_Uncached, 2);
+
+		assert_eq!(Verification.Test_Rebuild_Wall_Millis, 22);
+
+		let Test = Verification.Test.as_ref().expect("full test selection");
+
+		assert!(Test.Full);
+
+		assert!(Test.Release);
+
+		assert_eq!(Test.Cached, 0);
+
+		assert_eq!(Test.Executed, 2);
+	}
+
+	#[test]
+	fn Build_Projects_Scan_Cache_Metrics_And_Savings_Projection() {
+		let Outcome = |Stage:&str,
+		               Cache:Hosted::Stage::Cache_Status,
+		               Passed:bool| crate::Validate::Incremental::Outcome_Row {
+			Stage:Stage.to_string(),
+			Name:String::from("check"),
+			Namespace:String::from("maintain-gate"),
+			Generator:String::new(),
+			Input_Digest:String::new(),
+			Configuration_Digest:String::new(),
+			Output_Digest:String::new(),
+			Passed,
+			Cache,
+			Why:Hosted::Stage::Why_Rebuilt::Current,
+		};
+
+		let Sample = Sample {
+			Stages:vec![
+				Record(
+					"Maintain.Gate",
+					"Element/Maintain/Configuration/Source/Gate.rs",
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					7,
+				),
+				Record(
+					"Maintain.Gate",
+					"Element/Maintain/Configuration/Source/Gate.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Input_Changed,
+					11,
+				),
+			],
+
+			Scan:Some(Hosted::Scan::Metrics::Snapshot {
+				File_Hits:2,
+				File_Misses:3,
+				Parsed_Errors:1,
+				..Default::default()
+			}),
+
+			Outcomes:vec![
+				Outcome("Maintain.Gate", Hosted::Stage::Cache_Status::Hit, true),
+				Outcome("Maintain.Gate", Hosted::Stage::Cache_Status::Miss, false),
+			],
+
+			..Default::default()
+		};
+
+		let Report = Build(&Sample);
+
+		let Scan = Report.Scan.as_ref().expect("scan row");
+
+		assert_eq!(Scan.File_Misses, 3);
+
+		assert_eq!(
+			crate::Performance::Metrics::Budget::Value(&Report, "scan.file-misses"),
+			Some(3)
+		);
+
+		assert_eq!(
+			crate::Performance::Metrics::Budget::Value(&Report, "scan.parsed-errors"),
+			Some(1)
+		);
+
+		let Verification = Report.Verification.as_ref().expect("verification");
+
+		assert_eq!(Verification.Outcomes_Hits, 1);
+
+		assert_eq!(Verification.Outcomes_Misses, 1);
+
+		assert_eq!(Verification.Outcomes_Passed, 1);
+
+		assert_eq!(Verification.Outcomes_Failed, 1);
+
+		assert_eq!(Verification.Outcome_Stages.len(), 1);
+
+		let Cache = super::Cache_Savings(&Report);
+
+		assert_eq!(Cache["hits"], 1);
+
+		assert_eq!(Cache["misses"], 1);
+
+		assert_eq!(Cache["reused"], 1);
+
+		let Run = super::Run_Savings(&Report, "Maintain.Gate");
+
+		assert_eq!(Run["runs"], 2);
+
+		assert_eq!(Run["hits"], 1);
+
+		assert_eq!(Run["rebuild_wall_millis"], 11);
+
+		let Savings = super::Savings_JSON(&Report, None, "Maintain.Gate");
+
+		assert_eq!(Savings["cache"]["total"], 2);
+
+		assert!(super::Savings_Summary(&Report, None, "Maintain.Gate")
+			.contains("selection=full"));
+	}
+
+	#[test]
+	fn Process_Sample_Reads_FactScan_Shared_Snapshot_With_Override() {
+		let Metrics = Hosted::FactScan::Metrics::Shared();
+
+		Metrics.Clear();
+
+		assert!(super::Process_Sample(None, None).Fact_Scan.is_none());
+
+		Metrics.Record(&Hosted::FactScan::Stats::Struct {
+			Files:5,
+			Index_Misses:4,
+			Garbage_Collected:2,
+			..Default::default()
+		});
+
+		let Sampled = super::Process_Sample(None, None);
+
+		let Fact = Sampled.Fact_Scan.as_ref().expect("fact snapshot");
+
+		assert_eq!(Fact.Files, 5);
+
+		assert_eq!(Fact.Index_Misses, 4);
+
+		assert_eq!(Fact.Garbage_Collected, 2);
+
+		let Report = Build(&Sampled);
+
+		assert_eq!(
+			crate::Performance::Metrics::Budget::Value(&Report, "fact.index-misses"),
+			Some(4)
+		);
+
+		let Override = super::Process_Sample(
+			None,
+			Some(Hosted::FactScan::Stats::Struct {
+				Files:9,
+				..Default::default()
+			}),
+		);
+
+		assert_eq!(Override.Fact_Scan.expect("override").Files, 9);
+
+		Metrics.Clear();
+
+		assert!(super::Process_Sample(None, None).Fact_Scan.is_none());
+	}
+
+	#[test]
+	fn Savings_Projections_Expose_Validate_Report_Keys() {
+		let Report = Build(&Sample {
+			Stages:vec![Record(
+				"Maintain.Gate",
+				"Element/Maintain/Configuration/Source/Gate.rs",
+				Hosted::Stage::Cache_Status::Miss,
+				Hosted::Stage::Why_Rebuilt::Cold,
+				9,
+			)],
+
+			..Default::default()
+		});
+
+		let Cache = super::Cache_Savings(&Report);
+
+		for Key in [
+			"by_stage",
+			"failed",
+			"hits",
+			"misses",
+			"passed",
+			"repairs",
+			"reused",
+			"skips",
+			"total",
+			"uncached",
+		] {
+			assert!(Cache.get(Key).is_some(), "cache key {Key}");
+		}
+
+		let Run = super::Run_Savings(&Report, "Maintain.Gate");
+
+		for Key in [
+			"failed",
+			"hit_wall_millis",
+			"hits",
+			"misses",
+			"prefix",
+			"rebuild_wall_millis",
+			"repairs",
+			"runs",
+			"skips",
+			"uncached",
+		] {
+			assert!(Run.get(Key).is_some(), "run key {Key}");
+		}
+
+		let Savings = super::Savings_JSON(&Report, None, "Maintain.Gate");
+
+		for Key in ["cache", "run", "selection"] {
+			assert!(Savings.get(Key).is_some(), "savings key {Key}");
+		}
+	}
+	#[test]
+	fn Build_Projects_Documentation_Cache_Reuse_Why_And_Budgets() {
+		let Sample = Sample {
+			Stages:vec![
+				Record(
+					"Maintain.Documentation.Render.Alpha",
+					"Element/Maintain/Configuration/Source/Documentation/Render.rs",
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					5,
+				),
+				Record(
+					"Maintain.Documentation.Render.Beta",
+					"Element/Maintain/Configuration/Source/Documentation/Render.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Input_Changed,
+					7,
+				),
+				Record(
+					"Maintain.Documentation.Publish.Alpha",
+					"Element/Maintain/Configuration/Source/Documentation/Publish/Verify.rs",
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					3,
+				),
+			],
+
+			Documentation:Some(super::Documentation::Row {
+				Template_Card_Hits:3,
+				Template_Card_Misses:1,
+				Manual_Page_Hits:4,
+				Manual_Page_Misses:2,
+				Coverage_Matrix_Fix_Hits:1,
+				Coverage_Matrix_Fix_Misses:1,
+				Reused_Cards:3,
+				Rendered_Cards:1,
+				Reused_Pages:4,
+				Rendered_Pages:2,
+				Why:vec![super::Why_Row {
+					Reason:String::from("input-changed"),
+					Count:1,
+				}],
+				..Default::default()
+			}),
+
+			..Default::default()
+		};
+
+		let Report = Build(&Sample);
+
+		let Documentation =
+			Report.Documentation.as_ref().expect("documentation row");
+
+		assert_eq!(Documentation.Template_Card_Hits, 3);
+
+		assert_eq!(Documentation.Template_Card_Misses, 1);
+
+		assert_eq!(Documentation.Manual_Page_Hits, 4);
+
+		assert_eq!(Documentation.Manual_Page_Misses, 2);
+
+		assert_eq!(Documentation.Reused_Cards, 3);
+
+		assert_eq!(Documentation.Rendered_Cards, 1);
+
+		assert_eq!(Documentation.Reused_Pages, 4);
+
+		assert_eq!(Documentation.Rendered_Pages, 2);
+
+		assert_eq!(Documentation.Documentation_Hits, 1);
+
+		assert_eq!(Documentation.Documentation_Misses, 1);
+
+		assert_eq!(Documentation.Publish_Hits, 1);
+
+		assert_eq!(Documentation.Publish_Verified, 1);
+
+		assert!(Documentation.Why.iter().any(|Each| {
+			Each.Reason == "input-changed" && Each.Count == 1
+		}));
+
+		assert_eq!(
+			crate::Performance::Metrics::Budget::Value(
+				&Report,
+				"documentation.template-card-misses"
+			),
+			Some(1)
+		);
+
+		assert_eq!(
+			crate::Performance::Metrics::Budget::Value(
+				&Report,
+				"documentation.manual-page-misses"
+			),
+			Some(2)
+		);
+
+		assert_eq!(
+			crate::Performance::Metrics::Budget::Value(
+				&Report,
+				"documentation.coverage-matrix-misses"
+			),
+			Some(1)
+		);
+
+		let Lines = Render_JSONL(&Report);
+
+		assert!(Lines
+			.lines()
+			.any(|Each| Each.contains("\"kind\":\"documentation\"")));
+
+		let Empty = Build(&Sample::default());
+
+		assert!(Empty.Documentation.is_none());
+
+		assert_eq!(
+			crate::Performance::Metrics::Budget::Value(
+				&Empty,
+				"documentation.template-card-misses"
+			),
+			None
+		);
+	}
+	#[test]
+	fn Pipeline_Report_Projects_Stage_Status_Cache_Why_And_Savings() {
+		use crate::Build::Pipeline::{
+			Report as Pipeline_Report,
+			Selection as Pipeline_Selection,
+			Stage as Pipeline_Stage,
+			Stage_Outcome,
+			Status as Pipeline_Status,
+		};
+
+		let Report = Pipeline_Report {
+			Selection:Some(Pipeline_Selection::Regenerate),
+
+			Passed:true,
+
+			Stages:vec![
+				Stage_Outcome {
+					Stage:Pipeline_Stage::OrderCheck,
+					ID:Pipeline_Stage::OrderCheck.ID().to_string(),
+					Status:Pipeline_Status::Resumed,
+					Cache:Some(Hosted::Stage::Cache_Status::Hit),
+					Why:Some(Hosted::Stage::Why_Rebuilt::Current),
+					Changed:false,
+					Detail:String::from("checkpoint current"),
+				},
+				Stage_Outcome {
+					Stage:Pipeline_Stage::Codegen,
+					ID:Pipeline_Stage::Codegen.ID().to_string(),
+					Status:Pipeline_Status::Ran,
+					Cache:None,
+					Why:None,
+					Changed:true,
+					Detail:String::from("codegen complete"),
+				},
+			],
+		};
+
+		let Row = super::Pipeline_Row::From_Report(&Report);
+
+		assert_eq!(Row.Selection.as_deref(), Some("regenerate"));
+
+		assert!(Row.Passed);
+
+		assert_eq!(Row.Savings.Stages, 2);
+
+		assert_eq!(Row.Savings.Ran, 1);
+
+		assert_eq!(Row.Savings.Resumed, 1);
+
+		assert_eq!(Row.Savings.Failed, 0);
+
+		assert_eq!(Row.Savings.Hits, 1);
+
+		assert_eq!(Row.Stages.len(), 2);
+
+		assert_eq!(Row.Stages[0].Stage, "order-check");
+
+		assert_eq!(Row.Stages[0].Status, "resumed");
+
+		assert_eq!(Row.Stages[0].Cache.as_deref(), Some("hit"));
+
+		assert_eq!(Row.Stages[0].Why.as_deref(), Some("current"));
+
+		assert_eq!(Row.Stages[0].Detail, "checkpoint current");
+
+		assert_eq!(Row.Stages[1].Stage, "codegen");
+
+		assert_eq!(Row.Stages[1].Status, "ran");
+
+		let Savings = super::Stage_Outcome_Savings(&[
+			super::Stage_Outcome_Row {
+				Cache:Some(Hosted::Stage::Cache_Status::Hit),
+				Ran:false,
+				Resumed:true,
+				Failed:false,
+			},
+			super::Stage_Outcome_Row {
+				Cache:None,
+				Ran:true,
+				Resumed:false,
+				Failed:false,
+			},
+		]);
+
+		assert_eq!(Savings["stages"], 2);
+
+		assert_eq!(Savings["resumed"], 1);
+
+		assert_eq!(Savings["hits"], 1);
+
+		assert_eq!(Savings["ran"], 1);
+
+		assert_eq!(Report.Cache_Savings(), Savings);
+
+		let Metrics = Build(&Sample {
+			Pipeline:Some(Row.clone()),
+
+			..Default::default()
+		});
+
+		assert_eq!(Metrics.Pipeline.as_ref(), Some(&Row));
+
+		let Lines = Render_JSONL(&Metrics);
+
+		assert!(Lines
+			.lines()
+			.any(|Each| Each.contains("\"kind\":\"pipeline\"")));
+
+		assert!(Lines
+			.lines()
+			.any(|Each| Each.contains("\"kind\":\"pipeline-stage\"")));
+
+		assert!(Lines
+			.lines()
+			.any(|Each| Each.contains("\"Stage\":\"order-check\"")));
+
+		assert!(Render_JSON(&Metrics).contains("\"Pipeline\""));
+	}
+
+	#[test]
+	fn Stage_Cache_Counts_And_JSONL_Line_Are_The_One_Shared_Aggregation() {
+		let Report = Build(&Sample {
+			Stages:vec![
+				Record(
+					"Maintain.Gate",
+					"Element/Maintain/Configuration/Source/Gate.rs",
+					Hosted::Stage::Cache_Status::Hit,
+					Hosted::Stage::Why_Rebuilt::Current,
+					1,
+				),
+				Record(
+					"Maintain.Gate",
+					"Element/Maintain/Configuration/Source/Gate.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Cold,
+					1,
+				),
+			],
+
+			..Default::default()
+		});
+
+		let Run = super::Run_Savings(&Report, "Maintain.Gate");
+
+		assert_eq!(Run["runs"], 2);
+
+		assert_eq!(Run["hits"], 1);
+
+		assert_eq!(Run["misses"], 1);
+
+		let mut Counts = super::Stage_Cache_Counts::default();
+
+		Counts.Observe(Hosted::Stage::Cache_Status::Hit);
+
+		Counts.Observe(Hosted::Stage::Cache_Status::Miss);
+
+		Counts.Add_Row(&Report.Stages[0]);
+
+		assert_eq!(Counts.Hits, 2);
+
+		assert_eq!(Counts.Misses, 2);
+
+		let Line = super::JSONL_Line("stage", serde_json::json!({"stage":"x"}))
+			.expect("jsonl line");
+
+		assert!(Line.contains("\"kind\":\"stage\""));
+
+		assert!(Line.contains("\"stage\":\"x\""));
+	}
+
+}
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

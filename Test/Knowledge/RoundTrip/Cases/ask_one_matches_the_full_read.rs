@@ -4,10 +4,8 @@
 /// and names an absent pair the same way.
 #[test]
 fn Fn() {
-	let Root:PathBuf = std::env::temp_dir()
-		.join(format!("Maintain-Knowledge-Ask-One-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root:PathBuf =
+		TestSupport::Scratch::Dir::Fn("Maintain-Knowledge-Ask-One", "tree");
 
 	let Tree = Root.join("tree");
 

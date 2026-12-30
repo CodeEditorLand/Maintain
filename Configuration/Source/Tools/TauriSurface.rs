@@ -235,7 +235,7 @@ const CSP_DIRECTIVES:&[&str] = &[
 const LOOPBACK_HOSTS:&[&str] = &["localhost", "127.0.0.1", "[::1]"];
 
 /// One capability policy row from `TauriSecurity.json`.
-#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct CapabilityPolicy {
 	/// The `$schema` value copied into the generated capability.
 	#[serde(default, rename = "schema")]
@@ -265,11 +265,11 @@ pub struct RemotePolicy {
 }
 
 /// The parsed `TauriSecurity.json` descriptor.
-#[derive(Debug, Clone, Default, serde::Deserialize)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct Descriptor {
 	/// Capability name -> policy.
 	#[serde(default, rename = "capabilities")]
-	pub Capabilities:std::collections::BTreeMap<String, CapabilityPolicy>,
+	pub Capabilities:BBTreeMap<String, CapabilityPolicy>,
 
 	/// Files whose `generate_handler![...]` blocks register app commands.
 	#[serde(default, rename = "commandSources")]
@@ -348,7 +348,9 @@ pub struct CommandDefinition {
 }
 
 /// The parsed aggregate permission file.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(
+	Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub struct ParsedPermissions {
 	/// Every `commands.allow` wire name.
 	pub Allow:Vec<String>,
@@ -361,14 +363,16 @@ pub struct ParsedPermissions {
 }
 
 /// One vendored permission reference document.
-#[derive(Debug, Clone, Default, PartialEq, Eq)]
+#[derive(
+	Debug, Clone, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub struct PermissionReference {
 	/// The permission namespace.
 	pub Namespace:String,
 
 	/// Every valid identifier in the namespace, including
 	/// `<namespace>:default`.
-	pub Identifiers:std::collections::BTreeSet<String>,
+	pub Identifiers:BBTreeSet<String>,
 
 	/// Identifiers included by the namespace's `default` permission set.
 	pub DefaultIncludes:Vec<String>,
@@ -378,10 +382,10 @@ pub struct PermissionReference {
 #[derive(Debug, Clone, Default)]
 pub struct PermissionCatalog {
 	/// Namespace -> reference.
-	pub Namespaces:std::collections::BTreeMap<String, PermissionReference>,
+	pub Namespaces:BBTreeMap<String, PermissionReference>,
 
 	/// App-level permission identifiers (bare names).
-	pub App:std::collections::BTreeSet<String>,
+	pub App:BBTreeSet<String>,
 }
 
 /// The result of classifying one permission identifier.
@@ -437,8 +441,7 @@ pub struct Artifacts {
 	pub Commands:Vec<RegisteredCommand>,
 
 	/// Required webview permissions -> reasons.
-	pub Required:
-		std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
+	pub Required:BBTreeMap<String, BBTreeSet<String>>,
 
 	/// The parsed descriptor.
 	pub Descriptor:Descriptor,
@@ -781,11 +784,9 @@ fn Verify(Root:&std::path::Path) -> i32 {
 /// Returns a message when a source cannot be read/parsed or a registered
 /// handler cannot be resolved to exactly one command definition.
 pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
-	let Text = std::fs::read_to_string(Root.join(DESCRIPTOR))
-		.map_err(|Cause| format!("{DESCRIPTOR}: {Cause}"))?;
+	Hosted::Scan::Cache::Bind(Root);
 
-	let Descriptor:Descriptor = serde_json::from_str(&Text)
-		.map_err(|Cause| format!("{DESCRIPTOR}: invalid JSON ({Cause})"))?;
+	let Descriptor = ReadDescriptor(Root)?;
 
 	let Commands =
 		ResolveRegisteredCommands(Root, &Descriptor.Command_Sources)?;
@@ -796,7 +797,7 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 	let AllowedCommands = Commands
 		.iter()
 		.map(|Each| Each.Wire.clone())
-		.collect::<std::collections::BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect::<Vec<_>>();
 
@@ -811,11 +812,10 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 
 	Files.push((PERMISSIONS.to_string(), RenderPermissionsTOML(&Commands)));
 
-	let mut Capabilities:std::collections::BTreeMap<String, Capability> =
-		std::collections::BTreeMap::new();
+	let mut Capabilities:BBTreeMap<String, Capability> = BBTreeMap::new();
 
 	let RequiredPermissions =
-		Required.keys().cloned().collect::<std::collections::BTreeSet<_>>();
+		Required.keys().cloned().collect::<BBTreeSet<_>>();
 
 	for (Name, Policy) in &Descriptor.Capabilities {
 		let Capability = BuildCapability(Name, Policy, &RequiredPermissions);
@@ -888,17 +888,50 @@ pub fn RenderArtifacts(Root:&std::path::Path) -> Result<Artifacts, String> {
 	})
 }
 
-/// Read and parse one JSON file.
-fn ReadJSON(Path:&std::path::Path) -> Result<serde_json::Value, String> {
-	serde_json::from_str(
-		&std::fs::read_to_string(Path)
-			.map_err(|Cause| format!("{}: {Cause}", Path.display()))?,
+/// Read and parse the Tauri security descriptor through the persistent parsed
+/// metadata cache (the single JSON descriptor read for the whole tool).
+fn ReadDescriptor(Root:&std::path::Path) -> Result<Descriptor, String> {
+	let Parsed = Hosted::Scan::File::Parsed::<Result<Descriptor, String>>(
+		"tauri-descriptor",
+		&Root.join(DESCRIPTOR),
+		|Text| {
+			serde_json::from_str::<Descriptor>(Text)
+				.map_err(|Cause| {
+					format!("{DESCRIPTOR}: invalid JSON ({Cause})")
+				})
+		},
 	)
-	.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
+	.map_err(|Cause| format!("{DESCRIPTOR}: {Cause}"))?;
+
+	match Parsed.as_ref() {
+		Ok(Value) => Ok(Value.clone()),
+
+		Err(Why) => Err(Why.clone()),
+	}
+}
+
+/// Read and parse one JSON file through the persistent parsed metadata cache.
+fn ReadJSON(Path:&std::path::Path) -> Result<serde_json::Value, String> {
+	let Parsed = Hosted::Scan::File::Parsed::<Result<serde_json::Value, String>>(
+		"tauri-json",
+		Path,
+		|Text| {
+			serde_json::from_str(Text)
+				.map_err(|Cause| format!("{}: invalid JSON ({Cause})", Path.display()))
+		},
+	)
+	.map_err(|Cause| format!("{}: {Cause}", Path.display()))?;
+
+	match Parsed.as_ref() {
+		Ok(Value) => Ok(Value.clone()),
+
+		Err(Why) => Err(Why.clone()),
+	}
 }
 
 /// Render one capability as tab-indented JSON with a trailing newline.
 fn RenderCapabilityJSON(Capability:&Capability) -> Result<String, String> {
+	use bbtree::unsync::{BBTreeMap, BBTreeSet};
 	use serde::Serialize;
 
 	let mut Buffer:Vec<u8> = Vec::new();
@@ -969,7 +1002,7 @@ pub fn RenderPermissionsTOML(Commands:&[RegisteredCommand]) -> String {
 	let WireNames = Commands
 		.iter()
 		.map(|Each| Each.Wire.clone())
-		.collect::<std::collections::BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect::<Vec<_>>();
 
@@ -1094,7 +1127,7 @@ pub fn ParsePermissionReference(
 
 	Namespace:&str,
 ) -> PermissionReference {
-	let mut Identifiers = std::collections::BTreeSet::new();
+	let mut Identifiers = BBTreeSet::new();
 
 	Identifiers.insert(format!("{Namespace}:default"));
 
@@ -1142,58 +1175,56 @@ pub fn ParsePermissionReference(
 /// Load the vendored core/plugin permission references plus Mountain's app
 /// permissions.
 pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
+	Hosted::Scan::Cache::Bind(Root);
+
 	let mut Catalog = PermissionCatalog::default();
 
 	let CoreRoot = Root.join(CORE_PERMISSIONS);
 
-	if let Ok(Entries) = std::fs::read_dir(&CoreRoot) {
-		let mut Names = Entries
-			.filter_map(|Each| Each.ok())
-			.filter_map(|Each| Each.file_name().into_string().ok())
-			.collect::<Vec<_>>();
+	for Entry in Hosted::Walk::Entries::Fn(&CoreRoot) {
+		let Some(Name) =
+			Entry.file_name().and_then(|Each| Each.to_str().map(String::from))
+		else {
+			continue;
+		};
 
-		Names.sort();
+		let Namespace = format!("core:{Name}");
 
-		for Entry in Names {
-			if let Ok(Text) = std::fs::read_to_string(
-				&CoreRoot
-					.join(&Entry)
-					.join("autogenerated")
-					.join("reference.md"),
-			) {
-				let Namespace = format!("core:{Entry}");
+		let Reference = Entry.join("autogenerated").join("reference.md");
 
-				Catalog.Namespaces.insert(
-					Namespace.clone(),
-					ParsePermissionReference(&Text, &Namespace),
-				);
-			}
+		if let Ok(Parsed) =
+			Hosted::Scan::File::Parsed::<PermissionReference>(
+				"tauri-permission-reference",
+				&Reference,
+				|Text| ParsePermissionReference(Text, &Namespace),
+			)
+		{
+			Catalog.Namespaces.insert(Namespace.clone(), (*Parsed).clone());
 		}
 	}
 
 	let PluginRoot = Root.join(PLUGIN_PERMISSIONS);
 
-	if let Ok(Entries) = std::fs::read_dir(&PluginRoot) {
-		let mut Names = Entries
-			.filter_map(|Each| Each.ok())
-			.filter_map(|Each| Each.file_name().into_string().ok())
-			.collect::<Vec<_>>();
+	for Entry in Hosted::Walk::Entries::Fn(&PluginRoot) {
+		let Some(Name) =
+			Entry.file_name().and_then(|Each| Each.to_str().map(String::from))
+		else {
+			continue;
+		};
 
-		Names.sort();
+		let Reference = Entry
+			.join("permissions")
+			.join("autogenerated")
+			.join("reference.md");
 
-		for Entry in Names {
-			if let Ok(Text) = std::fs::read_to_string(
-				&PluginRoot
-					.join(&Entry)
-					.join("permissions")
-					.join("autogenerated")
-					.join("reference.md"),
-			) {
-				Catalog.Namespaces.insert(
-					Entry.clone(),
-					ParsePermissionReference(&Text, &Entry),
-				);
-			}
+		if let Ok(Parsed) =
+			Hosted::Scan::File::Parsed::<PermissionReference>(
+				"tauri-permission-reference",
+				&Reference,
+				|Text| ParsePermissionReference(Text, &Name),
+			)
+		{
+			Catalog.Namespaces.insert(Name.clone(), (*Parsed).clone());
 		}
 	}
 
@@ -1203,19 +1234,36 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 	// pattern, so the catalog must include the per-profile files under
 	// `permissions/profiles/` too (in deterministic path order).
 	for Path in PermissionTOMLFiles(&PermissionsRoot) {
-		let Ok(Text) = std::fs::read_to_string(&Path) else {
+		let Scanned = Hosted::Scan::File::Parsed::<
+			Result<(ParsedPermissions, bool), String>,
+		>(
+			"tauri-permissions-toml",
+			&Path,
+			|Text| {
+				let Parsed = ParsePermissionsTOML(Text)?;
+
+				let Has_Default =
+					Text.lines().any(|Line| Line.trim() == "[default]");
+
+				Ok((Parsed, Has_Default))
+			},
+		);
+
+		let Ok(Scanned) = Scanned else {
 			continue;
 		};
 
-		let Ok(Parsed) = ParsePermissionsTOML(&Text) else {
-			continue;
+		let (Parsed, Has_Default) = match Scanned.as_ref() {
+			Ok(Value) => Value.clone(),
+
+			Err(_) => continue,
 		};
 
 		for Identifier in Parsed.Identifiers {
 			Catalog.App.insert(Identifier);
 		}
 
-		if Text.lines().any(|Line| Line.trim() == "[default]") {
+		if Has_Default {
 			Catalog.App.insert("default".to_string());
 		}
 	}
@@ -1226,35 +1274,29 @@ pub fn LoadPermissionCatalog(Root:&std::path::Path) -> PermissionCatalog {
 /// Every `.toml` file below `Directory`, sorted by path, matching Tauri's
 /// recursive `permissions/**/*` app-permission discovery.
 fn PermissionTOMLFiles(Directory:&std::path::Path) -> Vec<std::path::PathBuf> {
-	fn Visit(At:&std::path::Path, Out:&mut Vec<std::path::PathBuf>) {
-		let Ok(Entries) = std::fs::read_dir(At) else {
-			return;
-		};
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&["toml"],
 
-		let mut Paths = Entries
-			.filter_map(|Each| Each.ok())
-			.map(|Each| Each.path())
-			.collect::<Vec<_>>();
+		Suffixes:&[],
 
-		Paths.sort();
+		Skip_Directories:&[],
 
-		for Path in Paths {
-			if Path.is_dir() {
-				Visit(&Path, Out);
-			} else if Path.is_file()
-				&& Path.extension().and_then(|Each| Each.to_str())
-					== Some("toml")
-			{
-				Out.push(Path);
-			}
-		}
-	}
+		Skip_Directory_Prefix:&[],
 
-	let mut Out = Vec::new();
+		Skip_File:None,
 
-	Visit(Directory, &mut Out);
+		Excluded:&[],
 
-	Out
+		Root:None,
+
+		Max_Bytes:None,
+
+		Follow_Links:true,
+
+		Refuse_Errors:false,
+	};
+
+	Hosted::Scan::Files::Fn(Directory, &Options)
 }
 
 /// Split a permission identifier into its namespace and local name.
@@ -1304,10 +1346,9 @@ pub fn ValidateCapabilityPermissions(
 
 	let mut Redundant = Vec::new();
 
-	let mut Seen = std::collections::BTreeSet::new();
+	let mut Seen = BBTreeSet::new();
 
-	let mut Expanded:Vec<(String, std::collections::BTreeSet<String>)> =
-		Vec::new();
+	let mut Expanded:Vec<(String, BBTreeSet<String>)> = Vec::new();
 
 	for Permission in Permissions {
 		if Seen.contains(Permission) {
@@ -1355,7 +1396,7 @@ pub fn ValidateCapabilityPermissions(
 							.DefaultIncludes
 							.iter()
 							.cloned()
-							.collect::<std::collections::BTreeSet<_>>(),
+							.collect::<BBTreeSet<_>>(),
 					));
 				}
 			},
@@ -1483,14 +1524,10 @@ pub fn DeriveRequiredPermissions(
 	Root:&std::path::Path,
 
 	WebviewSources:&[String],
-) -> Result<
-	std::collections::BTreeMap<String, std::collections::BTreeSet<String>>,
-	String,
-> {
-	let mut Required:std::collections::BTreeMap<
-		String,
-		std::collections::BTreeSet<String>,
-	> = std::collections::BTreeMap::new();
+) -> Result<BBTreeMap<String, BBTreeSet<String>>, String> {
+	Hosted::Scan::Cache::Bind(Root);
+
+	let mut Required:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for SourceRelative in WebviewSources {
 		let SourceRoot = Root.join(SourceRelative);
@@ -1511,14 +1548,36 @@ pub fn DeriveRequiredPermissions(
 		};
 
 		for File in Files {
-			ScanWebviewSource(
-				&std::fs::read_to_string(&File)
-					.map_err(|Cause| format!("{}: {Cause}", File.display()))?,
-				&RelativePosix(Root, &File),
-				&mut |Permission, Reason| {
-					Required.entry(Permission).or_default().insert(Reason);
-				},
-			)?;
+			let Relative = RelativePosix(Root, &File);
+
+			let Scanned = Hosted::Scan::File::Parsed::<
+				Result<Vec<(String, String)>, String>,
+			>("tauri-webview-source", &File, |Text| {
+				let mut Pairs:Vec<(String, String)> = Vec::new();
+
+				match ScanWebviewSource(
+					Text,
+					&Relative,
+					&mut |Permission, Reason| {
+						Pairs.push((Permission, Reason));
+					},
+				) {
+					Ok(()) => Ok(Pairs),
+
+					Err(Why) => Err(Why),
+				}
+			})
+			.map_err(|Cause| format!("{}: {Cause}", File.display()))?;
+
+			let Pairs = match Scanned.as_ref() {
+				Ok(Pairs) => Pairs.clone(),
+
+				Err(Why) => return Err(Why.clone()),
+			};
+
+			for (Permission, Reason) in Pairs {
+				Required.entry(Permission).or_default().insert(Reason);
+			}
 		}
 	}
 
@@ -1526,7 +1585,9 @@ pub fn DeriveRequiredPermissions(
 }
 
 /// Recursively list files under `Root` with one of `Extensions`, skipping
-/// `Skip` directory names and `.test.`/`.spec.` files, in deterministic order.
+/// `Skip` directory names and `.test.`/`.spec.` files, in deterministic order
+/// through the shared `Hosted::Scan::Files` walker (links followed, errors
+/// refused).
 fn WalkFiles(
 	Root:&std::path::Path,
 
@@ -1534,70 +1595,34 @@ fn WalkFiles(
 
 	Skip:&[&str],
 ) -> Result<Vec<std::path::PathBuf>, String> {
-	let mut Found = Vec::new();
+	let Skip_File = |Name:&str| {
+		Name.contains(".test.") || Name.contains(".spec.")
+	};
 
-	WalkFilesVisit(Root, Extensions, Skip, &mut Found)?;
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions,
 
-	Ok(Found)
+		Suffixes:&[],
+
+		Skip_Directories:Skip,
+
+		Skip_Directory_Prefix:&[],
+
+		Skip_File:Some(&Skip_File),
+
+		Excluded:&[],
+
+		Root:None,
+
+		Max_Bytes:None,
+
+		Follow_Links:true,
+
+		Refuse_Errors:true,
+	};
+
+	Hosted::Scan::Files::Try(Root, &Options)
 }
-
-/// Recursive worker for `WalkFiles`.
-fn WalkFilesVisit(
-	Directory:&std::path::Path,
-
-	Extensions:&[&str],
-
-	Skip:&[&str],
-
-	Found:&mut Vec<std::path::PathBuf>,
-) -> Result<(), String> {
-	let mut Entries = std::fs::read_dir(Directory)
-		.map_err(|Cause| format!("{}: {Cause}", Directory.display()))?
-		.filter_map(|Each| Each.ok())
-		.collect::<Vec<_>>();
-
-	Entries.sort_by_key(|Each| Each.file_name());
-
-	for Entry in Entries {
-		let Full = Entry.path();
-
-		let Metadata = std::fs::metadata(&Full)
-			.map_err(|Cause| format!("{}: {Cause}", Full.display()))?;
-
-		if Metadata.is_dir() {
-			if Skip.contains(
-				&Entry.file_name().to_string_lossy().to_string().as_str(),
-			) {
-				continue;
-			}
-
-			WalkFilesVisit(&Full, Extensions, Skip, Found)?;
-
-			continue;
-		}
-
-		if !Metadata.is_file() {
-			continue;
-		}
-
-		let Name = Entry.file_name().to_string_lossy().to_string();
-
-		if !Extensions.contains(
-			&Full.extension().and_then(|Each| Each.to_str()).unwrap_or(""),
-		) {
-			continue;
-		}
-
-		if Name.contains(".test.") || Name.contains(".spec.") {
-			continue;
-		}
-
-		Found.push(Full);
-	}
-
-	Ok(())
-}
-
 /// Render one capability document from the descriptor policy and required
 /// webview permissions.
 pub fn BuildCapability(
@@ -1605,13 +1630,13 @@ pub fn BuildCapability(
 
 	Policy:&CapabilityPolicy,
 
-	RequiredPermissions:&std::collections::BTreeSet<String>,
+	RequiredPermissions:&BBTreeSet<String>,
 ) -> Capability {
 	let Permissions = RequiredPermissions
 		.iter()
 		.cloned()
 		.chain(Policy.App_Permissions.iter().cloned())
-		.collect::<std::collections::BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect::<Vec<_>>();
 
@@ -1915,7 +1940,7 @@ fn ExtractMIMEExpr(Expr:&syn::Expr, Rows:&mut Vec<MIMERow>) -> bool {
 pub fn ValidateMIMERows(Rows:&[MIMERow]) -> Vec<String> {
 	let mut Errors = Vec::new();
 
-	let mut Seen = std::collections::BTreeSet::new();
+	let mut Seen = BBTreeSet::new();
 
 	let ExtensionRegex = Hosted::Regex::Compile::Fn(r"^[a-z0-9]+$")
 		.expect("extension regex is valid");
@@ -2001,7 +2026,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		.Commands
 		.iter()
 		.map(|Each| Each.Wire.clone())
-		.collect::<std::collections::BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.len();
 
 	Result.RequiredWebviewPermissions =
@@ -2042,17 +2067,13 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 	};
 
 	if let Some(Parsed) = &Parsed {
-		let Allowed = Parsed
-			.Allow
-			.iter()
-			.cloned()
-			.collect::<std::collections::BTreeSet<_>>();
+		let Allowed = Parsed.Allow.iter().cloned().collect::<BBTreeSet<_>>();
 
 		let RegisteredWire = Rendered
 			.Commands
 			.iter()
 			.map(|Each| Each.Wire.clone())
-			.collect::<std::collections::BTreeSet<_>>();
+			.collect::<BBTreeSet<_>>();
 
 		for Wire in &RegisteredWire {
 			if !Allowed.contains(Wire) {
@@ -2070,8 +2091,7 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			}
 		}
 
-		let mut Counts:std::collections::BTreeMap<&str, usize> =
-			std::collections::BTreeMap::new();
+		let mut Counts:BBTreeMap<&str, usize> = BBTreeMap::new();
 
 		for Wire in &Parsed.Allow {
 			*Counts.entry(Wire.as_str()).or_insert(0) += 1;
@@ -2191,16 +2211,10 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			));
 		}
 
-		let AppPermissions = Policy
-			.App_Permissions
-			.iter()
-			.cloned()
-			.collect::<std::collections::BTreeSet<_>>();
+		let AppPermissions =
+			Policy.App_Permissions.iter().cloned().collect::<BBTreeSet<_>>();
 
-		let Granted = Permissions
-			.iter()
-			.cloned()
-			.collect::<std::collections::BTreeSet<_>>();
+		let Granted = Permissions.iter().cloned().collect::<BBTreeSet<_>>();
 
 		for Permission in Rendered.Required.keys() {
 			if !Granted.contains(Permission) {
@@ -2259,13 +2273,10 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		.Commands
 		.iter()
 		.map(|Each| Each.Wire.clone())
-		.collect::<std::collections::BTreeSet<_>>();
+		.collect::<BBTreeSet<_>>();
 
-	let RequiredSet = Rendered
-		.Required
-		.keys()
-		.cloned()
-		.collect::<std::collections::BTreeSet<_>>();
+	let RequiredSet =
+		Rendered.Required.keys().cloned().collect::<BBTreeSet<_>>();
 
 	let PrimaryPolicy = PrimaryPolicy(&Rendered.Descriptor);
 
@@ -2273,16 +2284,16 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		BuildCapability("default", &PrimaryPolicy, &RequiredSet)
 			.Permissions
 			.into_iter()
-			.collect::<std::collections::BTreeSet<_>>();
+			.collect::<BBTreeSet<_>>();
 
 	let OtherAppPermissions = PrimaryPolicy
 		.App_Permissions
 		.iter()
 		.filter(|Each| Each.as_str() != "default")
 		.cloned()
-		.collect::<std::collections::BTreeSet<_>>();
+		.collect::<BBTreeSet<_>>();
 
-	let mut ProfileNames = std::collections::BTreeSet::new();
+	let mut ProfileNames = BBTreeSet::new();
 
 	for Projection in &Rendered.Profiles {
 		let Label = format!("profile {}", Projection.Profile);
@@ -2328,11 +2339,8 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			));
 		}
 
-		let Enabled = Projection
-			.Features
-			.iter()
-			.cloned()
-			.collect::<std::collections::BTreeSet<_>>();
+		let Enabled =
+			Projection.Features.iter().cloned().collect::<BBTreeSet<_>>();
 
 		let Expected = CommandsForFeatures(&Rendered.Commands, &Enabled);
 
@@ -2413,11 +2421,8 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 			));
 		}
 
-		let Granted = Projection
-			.Permissions
-			.iter()
-			.cloned()
-			.collect::<std::collections::BTreeSet<_>>();
+		let Granted =
+			Projection.Permissions.iter().cloned().collect::<BBTreeSet<_>>();
 
 		for Permission in &RequiredSet {
 			if !Granted.contains(Permission) {
@@ -2616,13 +2621,18 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		match Hosted::Certificate::Parse(CertificateText) {
 			Ok(Fresh) => {
 				for Finding in
-					Hosted::Derivation::Drift::Verify_Certificate_With(
+					crate::Validate::Certificate::Verify_Certificate_With(
 						Root,
+
 						CERTIFICATE,
+
 						&Fresh,
+
 						&Certificate_Generator(),
+
 						::Generator::Provenance::Digest::Resolve_Certificate_Row(
 							&Fresh,
+
 							Root,
 						),
 					) {
@@ -2707,10 +2717,8 @@ pub fn ValidateRepository(Root:&std::path::Path) -> Validation {
 		if FactPath.exists() {
 			match Store::Upstream::TauriConfig::Read(&FactPath) {
 				Ok(Rows) => {
-					let mut ByKey:std::collections::BTreeMap<
-						String,
-						serde_json::Value,
-					> = std::collections::BTreeMap::new();
+					let mut ByKey:BBTreeMap<String, serde_json::Value> =
+						BBTreeMap::new();
 
 					for Row in &Rows {
 						ByKey.insert(
@@ -3046,10 +3054,10 @@ pub fn IndexTauriCommands(
 	Root:&std::path::Path,
 
 	SourceRoot:&std::path::Path,
-) -> Result<std::collections::BTreeMap<String, Vec<CommandDefinition>>, String>
-{
-	let mut Index:std::collections::BTreeMap<String, Vec<CommandDefinition>> =
-		std::collections::BTreeMap::new();
+) -> Result<BBTreeMap<String, Vec<CommandDefinition>>, String> {
+	Hosted::Scan::Cache::Bind(Root);
+
+	let mut Index:BBTreeMap<String, Vec<CommandDefinition>> = BBTreeMap::new();
 
 	let Files = WalkFiles(
 		SourceRoot,
@@ -3066,78 +3074,87 @@ pub fn IndexTauriCommands(
 	.expect("command regex is valid");
 
 	for File in Files {
-		let Text = match std::fs::read_to_string(&File) {
-			Ok(Text) => Text,
-
-			Err(_) => continue,
-		};
-
 		let Relative = RelativePosix(Root, &File);
 
-		let mut Definitions:Vec<(String, String)> = Vec::new();
+		let Parsed = Hosted::Scan::File::Parsed::<Vec<(String, String)>>(
+			"tauri-command-definitions",
+			&File,
+			|Text| {
+				let mut Definitions:Vec<(String, String)> = Vec::new();
 
-		if let Ok(Parsed) = syn::parse_file(&Text) {
-			struct Collector {
-				Definitions:Vec<(String, String)>,
-			}
-
-			impl<'ast> syn::visit::Visit<'ast> for Collector {
-				fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
-					for Attr in &Node.attrs {
-						if !IsCommandAttribute(Attr) {
-							continue;
-						}
-
-						let Fn_Name = Node.sig.ident.to_string();
-
-						let mut Wire = Fn_Name.clone();
-
-						if matches!(&Attr.meta, syn::Meta::List(_)) {
-							let _ = Attr.parse_nested_meta(|Meta| {
-								if Meta.path.is_ident("rename") {
-									Wire = {
-										let Eliminated:syn::LitStr =
-											Meta.value()?.parse()?;
-
-										Eliminated
-									}
-									.value();
-								}
-
-								Ok(())
-							});
-						}
-
-						self.Definitions.push((Fn_Name, Wire));
+				if let Ok(Parsed) = syn::parse_file(Text) {
+					struct Collector {
+						Definitions:Vec<(String, String)>,
 					}
 
-					syn::visit::visit_item_fn(self, Node);
+					impl<'ast> syn::visit::Visit<'ast> for Collector {
+						fn visit_item_fn(&mut self, Node:&'ast syn::ItemFn) {
+							for Attr in &Node.attrs {
+								if !IsCommandAttribute(Attr) {
+									continue;
+								}
+
+								let Fn_Name = Node.sig.ident.to_string();
+
+								let mut Wire = Fn_Name.clone();
+
+								if matches!(&Attr.meta, syn::Meta::List(_)) {
+									let _ = Attr.parse_nested_meta(|Meta| {
+										if Meta.path.is_ident("rename") {
+											Wire = {
+												let Eliminated:syn::LitStr =
+													Meta.value()?.parse()?;
+
+												Eliminated
+											}
+											.value();
+										}
+
+										Ok(())
+									});
+								}
+
+								self.Definitions.push((Fn_Name, Wire));
+							}
+
+							syn::visit::visit_item_fn(self, Node);
+						}
+					}
+
+					let mut Collector = Collector { Definitions:Vec::new() };
+
+					syn::visit::Visit::visit_file(&mut Collector, &Parsed);
+
+					Definitions = Collector.Definitions;
+				} else {
+					for Capture in CommandRegex.captures_iter(Text) {
+						let Fn_Name = Capture[2].to_string();
+
+						let Wire = RenameRegex
+							.captures(
+								Capture
+									.get(1)
+									.map(|Each| Each.as_str())
+									.unwrap_or(""),
+							)
+							.map(|Each| Each[1].to_string())
+							.unwrap_or_else(|| Fn_Name.clone());
+
+						Definitions.push((Fn_Name, Wire));
+					}
 				}
-			}
 
-			let mut Collector = Collector { Definitions:Vec::new() };
+				Definitions
+			},
+		);
 
-			syn::visit::Visit::visit_file(&mut Collector, &Parsed);
+		let Ok(Definitions) = Parsed else {
+			continue;
+		};
 
-			Definitions = Collector.Definitions;
-		} else {
-			for Capture in CommandRegex.captures_iter(&Text) {
-				let Fn_Name = Capture[2].to_string();
-
-				let Wire = RenameRegex
-					.captures(
-						Capture.get(1).map(|Each| Each.as_str()).unwrap_or(""),
-					)
-					.map(|Each| Each[1].to_string())
-					.unwrap_or_else(|| Fn_Name.clone());
-
-				Definitions.push((Fn_Name, Wire));
-			}
-		}
-
-		for (Fn_Name, Wire) in Definitions {
-			Index.entry(Fn_Name).or_default().push(CommandDefinition {
-				Wire,
+		for (Fn_Name, Wire) in Definitions.iter() {
+			Index.entry(Fn_Name.clone()).or_default().push(CommandDefinition {
+				Wire:Wire.clone(),
 
 				File:Relative.clone(),
 			});
@@ -3198,7 +3215,7 @@ pub fn ResolveRegisteredCommands(
 			let Wires = Definitions
 				.iter()
 				.map(|Each| Each.Wire.clone())
-				.collect::<std::collections::BTreeSet<_>>();
+				.collect::<BBTreeSet<_>>();
 
 			if Wires.len() != 1 {
 				return Err(format!(
@@ -3234,7 +3251,7 @@ pub fn ResolveRegisteredCommands(
 pub fn CommandsForFeatures(
 	Commands:&[RegisteredCommand],
 
-	EnabledFeatures:&std::collections::BTreeSet<String>,
+	EnabledFeatures:&BBTreeSet<String>,
 ) -> Vec<String> {
 	Commands
 		.iter()
@@ -3246,7 +3263,7 @@ pub fn CommandsForFeatures(
 					.any(|Feature| EnabledFeatures.contains(Feature))
 		})
 		.map(|Each| Each.Wire.clone())
-		.collect::<std::collections::BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect()
 }
@@ -3370,7 +3387,7 @@ pub fn BuildProfileCapability(
 
 	Policy:&CapabilityPolicy,
 
-	RequiredPermissions:&std::collections::BTreeSet<String>,
+	RequiredPermissions:&BBTreeSet<String>,
 ) -> Capability {
 	let mut Permissions = RequiredPermissions.clone();
 
@@ -3652,10 +3669,7 @@ pub fn ProjectProfiles(
 
 	Commands:&[RegisteredCommand],
 
-	Required:&std::collections::BTreeMap<
-		String,
-		std::collections::BTreeSet<String>,
-	>,
+	Required:&BBTreeMap<String, BBTreeSet<String>>,
 
 	Policy:&CapabilityPolicy,
 
@@ -3663,15 +3677,13 @@ pub fn ProjectProfiles(
 
 	ReleaseCsp:Option<&[(String, String)]>,
 ) -> Result<Vec<ProfileProjection>, String> {
-	let RequiredSet =
-		Required.keys().cloned().collect::<std::collections::BTreeSet<_>>();
+	let RequiredSet = Required.keys().cloned().collect::<BBTreeSet<_>>();
 
 	let mut Projections:Vec<ProfileProjection> =
 		Vec::with_capacity(Resolved.len());
 
 	for (Profile, CargoProfile, Features) in Resolved {
-		let Enabled =
-			Features.iter().cloned().collect::<std::collections::BTreeSet<_>>();
+		let Enabled = Features.iter().cloned().collect::<BBTreeSet<_>>();
 
 		let AllowedCommands = CommandsForFeatures(Commands, &Enabled);
 
@@ -3854,7 +3866,7 @@ pub fn ManifestFrom(
 		.iter()
 		.filter(|Each| !Each.Cfg.is_empty())
 		.map(|Each| Each.Wire.clone())
-		.collect::<std::collections::BTreeSet<_>>()
+		.collect::<BBTreeSet<_>>()
 		.into_iter()
 		.collect::<Vec<_>>();
 
@@ -3909,7 +3921,7 @@ pub fn ManifestFrom(
 			.Commands
 			.iter()
 			.map(|Each| Each.Wire.clone())
-			.collect::<std::collections::BTreeSet<_>>()
+			.collect::<BBTreeSet<_>>()
 			.len(),
 
 		GatedCommands,
@@ -3958,11 +3970,7 @@ pub fn ManifestJSON(Root:&std::path::Path) -> Result<String, String> {
 ///
 /// Returns a message when the descriptor cannot be read or parsed.
 fn Input_Roots(Root:&std::path::Path) -> Result<Vec<String>, String> {
-	let Text = std::fs::read_to_string(Root.join(DESCRIPTOR))
-		.map_err(|Cause| format!("{DESCRIPTOR}: {Cause}"))?;
-
-	let Descriptor:Descriptor = serde_json::from_str(&Text)
-		.map_err(|Cause| format!("{DESCRIPTOR}: invalid JSON ({Cause})"))?;
+	let Descriptor = ReadDescriptor(Root)?;
 
 	let MIMERelative = Descriptor
 		.MIME_Table
@@ -4050,10 +4058,11 @@ pub fn Fingerprint_Files(Root:&std::path::Path) -> Result<Vec<String>, String> {
 pub fn Input_Rows(
 	Root:&std::path::Path,
 ) -> Result<Vec<Hosted::Certificate::DigestRow>, String> {
+	Hosted::Scan::Cache::Bind(Root);
+
 	let mut Rows:Vec<Hosted::Certificate::DigestRow> = Vec::new();
 
-	let mut Seen:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Relative in Input_Roots(Root)? {
 		if !Seen.insert(Relative.clone()) {
@@ -4154,7 +4163,7 @@ fn Certificate_Engine(
 		})
 		.collect::<Vec<_>>();
 
-	let mut Metadata = std::collections::BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("OutputSchema"),

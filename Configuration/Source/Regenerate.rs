@@ -2,32 +2,38 @@
 //!
 //! ## Contract
 //!
-//! - `Stage::Enum::All()` is the single ordered pipeline:
+//! - `Stage::Enum::All()` is the seven-stage CLI view over the one semantic
+//!   stage DAG `Build::Pipeline` (shared with `Build::Driver::Derive::Fn`):
 //!   1. `Rest Inspect Fact` (`Rest.exe Fact`, working directory
 //!      `Element/Rest`);
-//!   2. `Maintain Codegen` (every `Codegen::Engine::All::Operations::Const`
-//!      generator in order);
-//!   3. `Maintain Derivations` (every non-`BuildOnly` catalog domain in
+//!   2. `Maintain Codegen` (`Build::Order::Check`, `Facts::Ensure::Auto_Gated`,
+//!      then every `Codegen::Engine::All::Operations::Const` generator in
+//!      order);
+//!   3. `Maintain Derivations` (every selected catalog domain in
 //!      `Build::Order::Sort_Producers` order, then `StateAuthority::Publish`);
 //!   4. `Maintain Provenance` (`Provenance::Run::Fn` writes and publishes the
-//!      provenance ledger);
+//!      provenance ledger and registry projection);
 //!   5. `Maintain Gate` (pre-Gate settle compacts `Target/Knowledge.redb`
 //!      through `Store::Derived::Compact::Fn`, then `Gate::Fn`, every outcome
 //!      must pass);
 //!   6. `Maintain Implementation` (implementation-state ledger write);
 //!   7. `Maintain Manual` (build manual write).
 //! - `Run::Fn(DryRun)` prints the ordered plan and exact standalone commands
-//!   under `--DryRun`; without it, each stage runs in order and the first red
-//!   stage refuses the command.
-//! - `MUST NOT` reorder stages: `Gate` verifies the `Provenance` manifest, so
-//!   `Provenance` must precede `Gate`.
-//! - Pre-Gate settle: `Run::Fn` compacts `Target/Knowledge.redb` through
-//!   `Store::Derived::Compact::Fn` at the start of stage 5, after the last
-//!   store-writing stage and before `Gate::Fn`; an absent store is a no-op
-//!   and the `compacted`/`no-op` boolean is logged. Compaction `MUST` be the
-//!   last store step before Gate: stages 1-4 write the store and a
-//!   single-region redb doubles its file on any page shortage, so compacting
-//!   earlier lets it regrow.
+//!   under `--DryRun`; without it, it calls `Build::Pipeline::Run(&Root,
+//!   Build::Pipeline::Selection::Regenerate)`, which runs the stage DAG with
+//!   semantic stage identities, checkpoint/resume, affected-stage selection and
+//!   the shared outcome report; the first red stage refuses the command.
+//! - `Checkpoint`: `Regenerate::Checkpoint` is the semantic stage
+//!   checkpoint/resume owner over the shared `Validate::Incremental`
+//!   pass-outcome ledger in `Hosted::Stage::Cache`; the DAG computes each
+//!   stage's four semantic digests and probes/records it.
+//! - Pre-Gate settle: the DAG `StoreCompact` node (grouped under the
+//!   `MaintainGate` CLI stage) compacts `Target/Knowledge.redb` through
+//!   `Store::Derived::Compact::Fn` after the last store-writing stage and
+//!   before `Gate::Fn`; an absent store is a no-op and the `compacted`/`no-op`
+//!   boolean is logged. Compaction `MUST` be the last store step before Gate:
+//!   stages 1-4 write the store and a single-region redb doubles its file on
+//!   any page shortage, so compacting earlier lets it regrow.
 //! - `MUST NOT` run cargo or any build system; `Rest Fact` requires a binary
 //!   already built from current sources.
 //!
@@ -61,10 +67,13 @@
 //!
 //! - Source regeneration only; packaging and the packaged manifest-digest probe
 //!   stay in `Build::Package::Probe` after a package exists.
-//! - Does not replace `Maintain Build`: the build still runs the same owners
-//!   through `Build::Driver::Derive::Fn`.
+//! - Does not replace `Maintain Build`: both CLI surfaces are thin adapters
+//!   over the same `Build::Pipeline` stage DAG (`Selection::Regenerate` and
+//!   `Selection::Build`).
 //!
 //! Schema index: `Regenerate` declares the ordered pipeline children.
+
+pub mod Checkpoint;
 
 pub mod Run;
 

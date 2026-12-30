@@ -46,9 +46,9 @@ pub const OVERRIDE_SOURCE:&str = "Element/Maintain/Configuration/Source/Build/Dr
 pub const EXECUTE_SOURCE:&str =
 	"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs";
 
-/// The Mountain Tauri configure transaction that also blanks the hook on the
-/// runtime build path.
-pub const CONFIGURE_SOURCE:&str = "Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs";
+/// The Mountain Tauri configure transaction that materializes the embedded
+/// frontend without rewriting the tracked Tauri configuration.
+pub const CONFIGURE_SOURCE:&str = "Element/Mountain/Composition/Configuration/Source/Tauri/Configure_Tauri.rs";
 
 /// The typed read result of Mountain's Tauri config surface.
 #[derive(Debug, Clone, Default)]

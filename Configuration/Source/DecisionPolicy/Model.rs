@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Output` holds one `BTreeMap<String, Decision>` keyed by `Kind/Key` plus
+//! - `Output` holds one `BBTreeMap<String, Decision>` keyed by `Kind/Key` plus
 //!   `Summary`, `Findings` and the canonical `Digest`.
 //! - Rows cover only the non-inferable `OperationClass` timeout/retry policy:
 //!   the 23 authored rows shared with `Hosted::Backoff::Policy`. Feature
@@ -21,8 +21,6 @@
 //!
 //! - Data only: lookups over the generated tables live in the consuming
 //!   Element, never here.
-
-use std::collections::BTreeMap;
 
 /// Schema tag of the in-memory decision-policy output.
 pub const Schema:&str = "Land.DecisionPolicy/1";
@@ -108,8 +106,8 @@ pub struct Output {
 
 	pub Version:String,
 
-	/// Decisions keyed by `Kind/Key`; `BTreeMap` gives deterministic order.
-	pub Decisions:BTreeMap<String, Decision>,
+	/// Decisions keyed by `Kind/Key`; `BBTreeMap` gives deterministic order.
+	pub Decisions:BBTreeMap<String, Decision>,
 
 	pub Summary:Summary,
 
@@ -117,3 +115,5 @@ pub struct Output {
 
 	pub Digest:String,
 }
+
+use bbtree::unsync::BBTreeMap;

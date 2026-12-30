@@ -4,18 +4,15 @@
 //!
 //! - `Template::Fn(Text) -> impl View + use<>`: render the composed Cargo
 //!   config through Topcoat.
-//! - `Text::Fn(Hot) -> Result<String, String>`: compose the shared head, `Hot`
-//!   tables and shared tail into one TOML text.
-//! - `Element::Fn(Hot) -> Result<String, String>`: compose an Element config:
-//!   only its `[profile.dev.package.<hot>]` tables.
+//! - `Text::Fn() -> Result<String, String>`: compose the shared head and shared
+//!   tail into one TOML text. The workspace root is the only config target; no
+//!   Element carries a profile table.
 //!
 //! ## Limits
 //!
 //! - Does not write files; `Project::Write::Fn` owns projection.
 //!
-//! Schema index: `View` declares its three leaves.
-
-pub mod Element;
+//! Schema index: `View` declares its two leaves.
 
 pub mod Template;
 

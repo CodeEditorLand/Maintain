@@ -4,7 +4,7 @@
 //!
 //! - `Struct`: one declared feature flag: `Description`, `Default` and
 //!   `DependsOn`, all optional.
-//! - `Fn(Flags) -> HashMap<String, String>`: turns each resolved flag into a
+//! - `Fn(Flags) -> BBTreeMap<String, String>`: turns each resolved flag into a
 //!   `FEATURE_<NAME>` variable, where `NAME` is the flag name upper-cased with
 //!   `-` replaced by `_`, and the value is `bool::to_string()`.
 //! - `MUST` every entry of `Flags` become one variable (mechanism: `for` over

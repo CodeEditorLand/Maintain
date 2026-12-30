@@ -52,6 +52,7 @@
 
 use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::{Artifact, Context, Domain, Error, Fingerprint};
 use ::Generator::Validate::CheckRow;
 
@@ -294,7 +295,7 @@ impl Domain for BuildConfigDomain {
 			"Element/Mountain/tauri.conf.json",
 			"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/TauriConfigOverride.rs",
 			"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Execute.rs",
-			"Element/Maintain/Configuration/Source/Build/Transaction/Mountain/Tauri/Configure_Tauri.rs",
+			"Element/Mountain/Composition/Configuration/Source/Tauri/Configure_Tauri.rs",
 		] {
 			AddIfExists(&mut Fp, &Input.Root.join(Relative))?;
 		}
@@ -591,7 +592,7 @@ fn Stamp_Checks(
 		),
 	}];
 
-	let mut Metadata = std::collections::BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata.insert(String::from("Checks"), serde_json::json!(Checks.len()));
 
@@ -627,7 +628,7 @@ fn AddIfExists(Fp:&mut Fingerprint, Path:&Path) -> Result<(), Error> {
 }
 
 /// Recursively add every file below `Directory`, recording its relative path
-/// before its digest.
+/// before its digest, through the shared `Hosted::Scan::Files` walker.
 fn AddDirectory(
 	Fp:&mut Fingerprint,
 
@@ -635,34 +636,41 @@ fn AddDirectory(
 
 	Directory:&Path,
 ) -> Result<(), Error> {
-	let mut Entries = std::fs::read_dir(Directory)
-		.map_err(|Cause| {
-			Error::Fn(
-				"tools.fingerprint",
-				format!("{}: {Cause}", Directory.display()),
-			)
-		})?
-		.filter_map(|Each| Each.ok())
-		.collect::<Vec<_>>();
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&[],
 
-	Entries.sort_by_key(|Each| Each.file_name());
+		Suffixes:&[],
 
-	for Entry in Entries {
-		let Full = Entry.path();
+		Skip_Directories:&[],
 
-		if Full.is_dir() {
-			AddDirectory(Fp, Root, &Full)?;
-		} else if Full.is_file() {
-			let Relative = Full
-				.strip_prefix(Root)
-				.unwrap_or(&Full)
-				.to_string_lossy()
-				.replace('\\', "/");
+		Skip_Directory_Prefix:&[],
 
-			Fp.Text(&format!("path:{Relative}"));
+		Skip_File:None,
 
-			Fp.Path(&Full)?;
-		}
+		Excluded:&[],
+
+		Root:None,
+
+		Max_Bytes:None,
+
+		Follow_Links:true,
+
+		Refuse_Errors:true,
+	};
+
+	let Files = Hosted::Scan::Files::Try(Directory, &Options)
+		.map_err(|Why| Error::Fn("tools.fingerprint", Why))?;
+
+	for Full in Files {
+		let Relative = Full
+			.strip_prefix(Root)
+			.unwrap_or(&Full)
+			.to_string_lossy()
+			.replace('\\', "/");
+
+		Fp.Text(&format!("path:{Relative}"));
+
+		Fp.Path(&Full)?;
 	}
 
 	Ok(())

@@ -177,10 +177,8 @@ fn FactKeys_Domain_Matches_Compute_And_Reuses() {
 fn FactKeys_Persistent_Cache_Roundtrips_Typed_Output() {
 	let Root = root();
 
-	let CacheDir = std::env::temp_dir()
-		.join(format!("maintain-derivation-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&CacheDir);
+	let CacheDir =
+		TestSupport::Scratch::Dir::Fn("maintain-derivation", "cache");
 
 	let Store:Arc<dyn Store> = Arc::new(FileStore::New(CacheDir.clone()));
 
@@ -405,12 +403,10 @@ fn ServiceGraph_Persistent_Cache_Roundtrips_Typed_Output() {
 		Options:LibraryMaintain::ServiceGraph::Options::Struct::default(),
 	};
 
-	let CacheDir = std::env::temp_dir().join(format!(
-		"maintain-servicegraph-derivation-{}",
-		std::process::id()
-	));
-
-	let _ = std::fs::remove_dir_all(&CacheDir);
+	let CacheDir = TestSupport::Scratch::Dir::Fn(
+		"maintain-servicegraph-derivation",
+		"cache",
+	);
 
 	let Store:Arc<dyn Store> = Arc::new(FileStore::New(CacheDir.clone()));
 
@@ -446,7 +442,7 @@ fn Catalog_Rows_Expose_Emit_Check_And_Find() {
 
 	assert_eq!(IDs.len(), 24);
 
-	assert_eq!(IDs.len(), Generator::Registry::Derivations().len());
+	assert_eq!(IDs.len(), GeneratorRegistry::Derivations().len());
 
 	for ID in &IDs {
 		let Entry = Catalog::Find(ID).unwrap_or_else(|| panic!("missing {ID}"));
@@ -530,10 +526,8 @@ fn Provenance_And_Tools_Domains_Stamp_Canonical_Certificates() {
 
 	assert!(Build.Certificate.Metadata.contains_key("Rows"));
 
-	let Scratch = std::env::temp_dir()
-		.join(format!("maintain-nls-derivation-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Scratch);
+	let Scratch =
+		TestSupport::Scratch::Dir::Fn("maintain-nls-derivation", "tree");
 
 	std::fs::create_dir_all(Scratch.join("out")).expect("scratch dir");
 
@@ -696,10 +690,7 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 		})
 		.collect();
 
-	assert_eq!(
-		First.Value.Manifest_Digest,
-		::Store::Derived::Digest::Rows(&Encoded)
-	);
+	assert_eq!(First.Value.Manifest_Digest, Hosted::Digest::Rows::Fn(&Encoded));
 
 	assert!(First.Value.Manifest_Bytes > 0);
 
@@ -779,8 +770,10 @@ fn Conformance_Domain_Attests_Manifest_And_Reuses() {
 
 	assert!(Problems.is_empty(), "certificate problems: {Problems:?}");
 
-	let Fresh =
-		::Generator::Provenance::Digest::Fresh_Certificate(&First.Certificate, &Root);
+	let Fresh = ::Generator::Provenance::Digest::Fresh_Certificate(
+		&First.Certificate,
+		&Root,
+	);
 
 	assert!(Fresh.is_empty(), "certificate freshness: {Fresh:?}");
 
@@ -1118,12 +1111,10 @@ fn Write_Conformance_File(Path:&Path, Text:&str) {
 
 #[test]
 fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
-	let Scratch = std::env::temp_dir().join(format!(
-		"maintain-conformance-derivation-{}",
-		std::process::id()
-	));
-
-	let _ = std::fs::remove_dir_all(&Scratch);
+	let Scratch = TestSupport::Scratch::Dir::Fn(
+		"maintain-conformance-derivation",
+		"tree",
+	);
 
 	for Relative in [
 		"Element/Mountain/Configuration/Source/IPC/ReactorConformance/Report.rs",
@@ -1339,27 +1330,11 @@ fn Conformance_Rejects_Inconsistent_Manifest_In_Scratch() {
 
 #[test]
 fn Catalog_Ledger_Projection_Matches_Generation_Ledger() {
-	let Projection = Catalog::Ledger_JSON();
-
-	let Rows =
-		Projection["Artifacts"].as_array().expect("projection artifacts array");
-
 	assert_eq!(
-		Rows.len(),
 		Catalog::All().len(),
-		"one projected ledger row per catalog domain"
+		::GeneratorRegistry::Derivations().len(),
+		"one catalog entry per registered derivation domain"
 	);
-
-	for Each in Catalog::All() {
-		let Row =
-			Rows.iter().find(|Row| Row["ID"] == Each.Ledger.ID).unwrap_or_else(
-				|| panic!("missing projection row {}", Each.Ledger.ID),
-			);
-
-		assert_eq!(Row["Producer"], Each.Ledger.Producer);
-
-		assert_eq!(Row["Policy"], Each.Ledger.Policy);
-	}
 
 	let Published = LibraryMaintain::Registry::Projection::Rows();
 

@@ -19,8 +19,7 @@
 //! - Pure over the registry rows, manifests and snapshots; no file reads in
 //!   `Fn`.
 
-use std::collections::{BTreeMap, BTreeSet};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use ::FeatureCore::{
 	Model::{
 		CapabilityRow,
@@ -56,16 +55,16 @@ pub fn Fn(
 
 	Profiles:&[FeatureSnapshot],
 
-	Manifests:&BTreeMap<String, Vec<String>>,
+	Manifests:&BBTreeMap<String, Vec<String>>,
 ) -> (Vec<InvariantRow>, Vec<GapRow>) {
 	let mut Invariants:Vec<InvariantRow> = Vec::new();
 
 	let mut Gaps:Vec<GapRow> = Vec::new();
 
-	let Feature_IDs:BTreeSet<&str> =
+	let Feature_IDs:BBTreeSet<&str> =
 		Features.iter().map(|Each| Each.ID).collect();
 
-	let Capability_Names:BTreeSet<&str> =
+	let Capability_Names:BBTreeSet<&str> =
 		Capabilities.iter().map(|Each| Each.Name).collect();
 
 	// 1. Unique, non-empty IDs per owning crate. A Cargo feature name is scoped
@@ -74,7 +73,7 @@ pub fn Fn(
 	//    is unique.
 	let mut Problems:Vec<String> = Vec::new();
 
-	let mut Seen:BTreeSet<(&str, &str)> = BTreeSet::new();
+	let mut Seen:BBTreeSet<(&str, &str)> = BBTreeSet::new();
 
 	for Row in Features {
 		if Row.ID.is_empty() {
@@ -96,7 +95,7 @@ pub fn Fn(
 		}
 	}
 
-	let mut Seen_Capabilities:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen_Capabilities:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Row in Capabilities {
 		if Row.Name.is_empty() {
@@ -526,7 +525,7 @@ pub fn Fn(
 	//    every base, and every snapshot resolves every registry row.
 	let mut Problems:Vec<String> = Vec::new();
 
-	let Names:BTreeSet<&str> =
+	let Names:BBTreeSet<&str> =
 		Profiles.iter().map(|Each| Each.Profile.as_str()).collect();
 
 	for Snapshot in Profiles {
@@ -799,7 +798,7 @@ pub fn Fn(
 	//     feature exactly once (DebugREPL-first wire order preserved).
 	let mut Problems:Vec<String> = Vec::new();
 
-	let mut Seen_Report:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen_Report:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Name in Registry::REPORT_ORDER {
 		if !Seen_Report.insert(*Name) {

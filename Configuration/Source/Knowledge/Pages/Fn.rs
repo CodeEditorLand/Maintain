@@ -196,7 +196,7 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 	// The Astro config consumes the already-resolved provider values; the
 	// derivations stay in the Rust provider.
 	let (Final, Dev, Track, Defines) = {
-		let mut Env:std::collections::HashMap<String, String> =
+		let mut Env:BBTreeMap<String, String> =
 			Hosted::Environment::Read::Vars().into_iter().collect();
 
 		if let Some(Increment) = &Increment {
@@ -339,3 +339,5 @@ pub fn Fn(LandRoot:&Path, Store:&Path, Variant:&str) -> Result<String, String> {
 }
 
 use std::{fmt::Write as _, path::Path};
+
+use bbtree::unsync::BBTreeMap;

@@ -11,7 +11,5 @@
 
 /// Whether a `/`-separated relative path belongs to a Boundary rule owner.
 pub(in crate::Boundary) fn Fn(Relative:&str) -> bool {
-	Relative
-		.split('/')
-		.any(|Each| Each == "Boundary" || Each == "Boundary.rs")
+	Relative.split('/').any(|Each| Each == "Boundary" || Each == "Boundary.rs")
 }

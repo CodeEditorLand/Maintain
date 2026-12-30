@@ -32,7 +32,7 @@ pub fn Validate_Source_Tables(LandRoot:&Path) -> Result<(), String> {
 		));
 	}
 
-	let mut Seen_Presets:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen_Presets:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Preset in &Tables.Presets {
 		if Preset.Name.is_empty() || !Seen_Presets.insert(Preset.Name.as_str())
@@ -44,13 +44,13 @@ pub fn Validate_Source_Tables(LandRoot:&Path) -> Result<(), String> {
 		}
 	}
 
-	let mut Seen_Icons:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen_Icons:BBTreeSet<&str> = BBTreeSet::new();
 
-	for Variant in crate::Icon::Variant::Enum::All {
+	for Variant in ::Icon::Variant::Enum::All {
 		let Key = Variant.Key();
 
 		if !Seen_Icons.insert(Key)
-			|| crate::Icon::Variant::Enum::From_Key(Key) != Some(*Variant)
+			|| ::Icon::Variant::Enum::From_Key(Key) != Some(*Variant)
 		{
 			return Err(format!(
 				"profile matrix: icon variant key `{Key}` is not a unique stable Icon/Variant.rs key"
@@ -87,7 +87,7 @@ pub fn Validate_Cargo_Profile(
 
 	Node_Env:Option<&str>,
 
-	Cargo_Profiles:&BTreeSet<String>,
+	Cargo_Profiles:&BBTreeSet<String>,
 ) -> Result<(), String> {
 	if !Cargo_Profiles.contains(Cargo_Profile) {
 		return Err(format!(
@@ -153,7 +153,7 @@ pub fn Fn(
 		));
 	}
 
-	let mut Seen:BTreeSet<String> = BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Warnings:Vec<String> = Vec::new();
 
@@ -165,7 +165,7 @@ pub fn Fn(
 	let Cargo_Value:toml::Value = toml::from_str(&Cargo_Manifest)
 		.map_err(|Cause| format!("profile matrix: root Cargo.toml: {Cause}"))?;
 
-	let Cargo_Profiles:BTreeSet<String> = Cargo_Value
+	let Cargo_Profiles:BBTreeSet<String> = Cargo_Value
 		.get("profile")
 		.and_then(toml::Value::as_table)
 		.map(|Table| Table.keys().cloned().collect())
@@ -294,7 +294,7 @@ pub fn Fn(
 			));
 		}
 
-		let mut Unique:BTreeSet<&str> = BTreeSet::new();
+		let mut Unique:BBTreeSet<&str> = BBTreeSet::new();
 
 		for Feature in &Profile.Features {
 			if !Unique.insert(Feature.as_str()) {
@@ -325,8 +325,7 @@ pub fn Fn(
 		}
 
 		let Expected_Icon =
-			crate::Icon::Variant::Enum::Of_Environment(&Profile.Environment)
-				.Key();
+			::Icon::Variant::Enum::Of_Environment(&Profile.Environment).Key();
 
 		Compare(Name, "Icon", &Profile.Icon, Expected_Icon)?;
 
@@ -471,7 +470,9 @@ fn Compare(
 	))
 }
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
+
+use bbtree::unsync::BBTreeSet;
 
 use crate::{
 	Build::Resolution::Route::{

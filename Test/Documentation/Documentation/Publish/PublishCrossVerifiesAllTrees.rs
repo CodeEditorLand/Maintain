@@ -1,0 +1,102 @@
+//! # Test::Documentation::Documentation::Publish::PublishCrossVerifiesAllTrees: PublishCrossVerifiesAllTrees
+
+#[test]
+fn Fn() {
+	let _Serial = crate::Support::Land::Serial();
+
+	let At = crate::Support::Land::Fn("documentation-publish-cross");
+
+	let _Environment = crate::Support::Land::Isolate(&At);
+
+	Hosted::Stage::Reset();
+
+	let Alpha = crate::Support::Land::Element(&At, "Alpha", "pub fn alpha() {}\n");
+
+	let Beta = crate::Support::Land::Element(&At, "Beta", "pub fn beta() {}\n");
+
+	let Active = Runtime::Command::Version::Fn("rustdoc", &["--version"]);
+
+	let Active = Active.trim_start_matches("rustdoc ").trim().to_string();
+
+	for Target in [&Alpha, &Beta] {
+		Header::Fn(&At, &Target.Directory).expect("policy");
+
+		fs::write(
+			Target.Directory.join(Tree::Path).join("doc").join("index.html"),
+			format!("<p>{}</p>", Active),
+		)
+		.expect("index");
+
+		let Manifest = Publish::Manifest::Fn(&At, Target).expect("manifest");
+
+		assert!(Publish::Cache::Record(&At, &Manifest));
+	}
+
+	let Aggregate = Scope::Struct {
+		Name:Render::Aggregate::Const.to_string(),
+
+		Directory:At.clone(),
+	};
+
+	Render::Aggregate::Build(&At, &Aggregate, &Active).expect("aggregate");
+
+	let Manifest = Publish::Manifest::Fn(&At, &Aggregate).expect("aggregate manifest");
+
+	assert!(Publish::Cache::Record(&At, &Manifest));
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross verify");
+
+	assert!(Cross.Passed());
+
+	assert_eq!(Cross.Verified, 3);
+
+	Run::Verify(&At, &[], false).expect("full-scope verify");
+
+	fs::write(
+		Beta.Directory.join(Tree::Path).join("doc").join("extra.html"),
+		"<p>extra</p>",
+	)
+	.expect("extra");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross verify tampered");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross.Failures.iter().any(|Each| Each.Tree == "Beta"));
+
+	assert_eq!(Cross.Verified, 2);
+
+	assert!(Run::Verify(&At, &[], true).is_err());
+
+	fs::remove_file(
+		Beta.Directory.join(Tree::Path).join("doc").join("extra.html"),
+	)
+	.expect("remove extra");
+
+	let Gamma = crate::Support::Land::Element(&At, "Gamma", "pub fn gamma() {}\n");
+
+	Header::Fn(&At, &Gamma.Directory).expect("policy");
+
+	fs::write(
+		Gamma.Directory.join(Tree::Path).join("doc").join("index.html"),
+		format!("<p>{}</p>", Active),
+	)
+	.expect("index");
+
+	let Cross = Publish::Cross::Fn(&At).expect("cross verify missing manifest");
+
+	assert!(!Cross.Passed());
+
+	assert!(Cross.Failures.iter().any(|Each| {
+		Each.Tree == "Gamma" && Each.Cause == "publish manifest not recorded"
+	}));
+
+	let _ = fs::remove_dir_all(&At);
+}
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use LibraryMaintain::Documentation::{Header, Publish, Render, Run, Scope, Tree};

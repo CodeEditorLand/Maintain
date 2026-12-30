@@ -19,7 +19,7 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> bool {
 			.unwrap_or(true)
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Build::Driver::{
 	Export::{

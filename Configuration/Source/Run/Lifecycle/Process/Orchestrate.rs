@@ -219,16 +219,18 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 
 	// The Rest tree and the materialized frontend show the same variant icon
 	// Tauri uses, including routes that do not start a Tauri child.
-	crate::Icon::Workbench::Publish_Environment(
+	::Icon::Workbench::Publish(
 		&LandRoot,
-		&EnvironmentVariables,
+		crate::Build::Resolution::Variant::Resolution::Environment::Fn(
+			&EnvironmentVariables,
+		),
 	)
 	.map_err(|Cause| Enum::InvalidConfig(format!("workbench icon: {Cause}")))?;
 
-	// Tauri reads `tauri.conf.json` before the build script runs. Pass the
-	// same per-host `--config` override `Build` passes, so a dev route that
-	// falls back to the localhost plugin (no `devUrl`) resolves the embedded
-	// `frontendDist` and resource map instead of an empty asset map.
+	// Tauri reads the authored `tauri.conf.json`. Pass the same per-host
+	// `--config` override `Build` passes, so a dev route that falls back to the
+	// localhost plugin (no `devUrl`) resolves the embedded `frontendDist` and
+	// resource map instead of an empty asset map.
 	if crate::Run::Lifecycle::Process::Orchestrate::Setup::Tauri_Dev::Fn(
 		&Command,
 	) {
@@ -274,7 +276,7 @@ pub fn Fn(Argument:&Argument) -> Type<()> {
 	)
 }
 
-use std::{collections::HashMap, process::Stdio};
+use std::process::Stdio;
 
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;

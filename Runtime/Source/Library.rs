@@ -6,7 +6,8 @@
 //!   process seam), `Pool` (the ordered and blocking executors), `Report` (the
 //!   record vocabulary and printing helpers), `Root` (the Land root resolver),
 //!   `Project` (the generated-file write), `Shell` (the POSIX shell and child
-//!   `PATH` resolver) and `Walk` (the directory walk).
+//!   `PATH` resolver), `Walk` (the directory walk) and `Host` (the portable
+//!   host directory label).
 //! - `MUST` keep every runtime module reachable from `Maintain` through the
 //!   external crate path (`::Runtime::<Path>`); Maintain owns dispatch,
 //!   registry rows, CLI verbs, gates and the build drivers.
@@ -49,6 +50,9 @@ pub mod Lexeme;
 
 #[path = "Runtime/Command.rs"]
 pub mod Command;
+
+#[path = "Runtime/Host.rs"]
+pub mod Host;
 
 #[path = "Runtime/Pool.rs"]
 pub mod Pool;

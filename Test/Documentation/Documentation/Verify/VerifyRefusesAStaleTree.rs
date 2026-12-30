@@ -2,6 +2,8 @@
 
 #[test]
 fn Fn() {
+	let _Serial = TestSupport::Serial::Fn();
+
 	let At = crate::Support::Scratch::Fn("documentation-verify");
 
 	let Doc = At.join(Tree::Path).join("doc");

@@ -162,8 +162,8 @@ pub const NON_READ_FILES:&[&str] = &[
 pub const BASELINE:&[(&str, usize, &str)] = &[
 	(
 		"Element/Cocoon",
-		20,
-		"three NODE_ENV build-define fold reads in Telemetry await the define-pass owner; Smoke.mjs is a standalone Node script outside the generated projection graph; BundlePlan.ts keeps the literal process.env.NODE_ENV define key; 15 hits are stale Configuration/** Rest-compiled mirrors (14 vanish when Rest Compile regenerates them through the owner)",
+		6,
+		"three NODE_ENV build-define fold reads in Telemetry await the define-pass owner; Smoke.mjs is a standalone Node script outside the generated projection graph; BundlePlan.ts keeps the literal process.env.NODE_ENV define key, which also appears once in its Rest-compiled Configuration/BundlePlan.js mirror; the other Configuration/** Rest-compiled mirrors were regenerated through Rest Compile",
 	),
 	(
 		"Element/Mountain",
@@ -247,37 +247,114 @@ pub fn Fn() -> Result<(), String> {
 /// Pure scanner: returns the sorted findings for `Root` (empty means the tree
 /// matches `ALLOW` exactly).
 pub fn Check(Root:&std::path::Path) -> Vec<String> {
-	let mut Actual:std::collections::BTreeMap<(String, String), Vec<usize>> =
-		std::collections::BTreeMap::new();
+	Hosted::Scan::Cache::Bind(Root);
+
+	let mut Actual:BBTreeMap<(String, String), Vec<usize>> = BBTreeMap::new();
 
 	let Excluded = Hosted::Workspace::Exclude_List(Root);
+
+	let Skip_File = |Name:&str| {
+		matches!(Name, "build.rs" | "Build.rs" | "Tests.rs" | "Test.rs")
+	};
+
+	let Options = Hosted::Scan::Options::Struct {
+		Extensions:&["rs"],
+
+		Suffixes:&[],
+
+		Skip_Directories:&[
+			"Target",
+			"node_modules",
+			".git",
+			"Generated",
+			"Test",
+			"Tests",
+			"Dependency",
+			"Harness",
+			"Intake",
+			".turbo",
+			".cargo",
+		],
+
+		Skip_Directory_Prefix:&[],
+
+		Skip_File:Some(&Skip_File),
+
+		Excluded:&Excluded,
+
+		Root:Some(Root),
+
+		Max_Bytes:None,
+
+		Follow_Links:true,
+
+		Refuse_Errors:false,
+	};
 
 	for Sub in ["Element", "Substrate"] {
 		let At = Root.join(Sub);
 
-		if At.is_dir() {
-			Visit(&At, Root, &Excluded, &mut Actual);
+		if !At.is_dir() {
+			continue;
+		}
+
+		for Path in Hosted::Scan::Files::Fn(&At, &Options) {
+			let Relative = Path
+				.strip_prefix(Root)
+				.ok()
+				.and_then(|Each| Each.to_str())
+				.map(|Each| Each.replace('\\', "/"))
+				.unwrap_or_default();
+
+			if Relative.contains("Mountain/Configuration/Build/")
+				|| NON_READ_FILES.contains(&Relative.as_str())
+			{
+				continue;
+			}
+
+			let Parsed = Hosted::Scan::File::Parsed::<Vec<(String, Vec<usize>)>>(
+				"environment-build-key-reads",
+				&Path,
+				|Text| {
+					let mut Local:BBTreeMap<(String, String), Vec<usize>> =
+						BBTreeMap::new();
+
+					Scan(&Relative, Text, &mut Local);
+
+					let mut Out:Vec<(String, Vec<usize>)> = Vec::new();
+
+					for ((_, Key), Lines) in Local.iter() {
+						Out.push((Key.clone(), Lines.clone()));
+					}
+
+					Out
+				},
+			);
+
+			let Ok(Parsed) = Parsed else {
+				continue;
+			};
+
+			for (Key, Lines) in Parsed.iter() {
+				Actual.insert((Relative.clone(), Key.clone()), Lines.clone());
+			}
 		}
 	}
 
-	let Findings = Compare(&Actual, ALLOW);
-
-	Findings
+	Compare(&Actual, ALLOW)
 }
 
 /// Compare one scanned `(Path, Key)` map against an allowlist table and return
 /// the sorted findings.
 fn Compare(
-	Actual:&std::collections::BTreeMap<(String, String), Vec<usize>>,
+	Actual:&BBTreeMap<(String, String), Vec<usize>>,
 
 	Allow:&[Row],
 ) -> Vec<String> {
 	let mut Findings:Vec<String> = Vec::new();
 
-	let mut Allowed:std::collections::BTreeMap<
-		(String, String),
-		(&'static str, usize),
-	> = std::collections::BTreeMap::new();
+	let mut Allowed:BBTreeMap<(String, String), (&'static str, usize)> =
+		BBTreeMap::new();
 
 	for Each in Allow {
 		if Allowed
@@ -339,98 +416,15 @@ fn Compare(
 	Findings
 }
 
-fn Visit(
-	At:&std::path::Path,
-
-	Root:&std::path::Path,
-
-	Excluded:&[String],
-
-	Out:&mut std::collections::BTreeMap<(String, String), Vec<usize>>,
-) {
-	let Ok(Entries) = std::fs::read_dir(At) else {
-		return;
-	};
-
-	let mut Paths:Vec<std::path::PathBuf> =
-		Entries.flatten().map(|Each| Each.path()).collect();
-
-	Paths.sort();
-
-	for Path in Paths {
-		let Name =
-			Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
-
-		if Path.is_dir() {
-			if Hosted::Workspace::Excludes_Path(Root, Excluded, &Path) {
-				continue;
-			}
-
-			if !{
-				let Eliminated:&[&str] = &[
-					"Target",
-					"node_modules",
-					".git",
-					"Generated",
-					"Test",
-					"Tests",
-					"Dependency",
-					"Harness",
-					"Intake",
-					".turbo",
-					".cargo",
-				];
-
-				Eliminated
-			}
-			.contains(&Name)
-			{
-				Visit(&Path, Root, Excluded, Out);
-			}
-
-			continue;
-		}
-
-		if !Name.ends_with(".rs") || {
-			let Eliminated:&[&str] =
-				&["build.rs", "Build.rs", "Tests.rs", "Test.rs"];
-
-			Eliminated
-		}
-		.contains(&Name)
-		{
-			continue;
-		}
-
-		let Relative = Path
-			.strip_prefix(Root)
-			.ok()
-			.and_then(|Each| Each.to_str())
-			.map(|Each| Each.replace('\\', "/"))
-			.unwrap_or_default();
-
-		// Build-script helpers (not the runtime) and the scanner/marker tables
-		// are not runtime reads.
-		if Relative.contains("Mountain/Configuration/Build/")
-			|| NON_READ_FILES.contains(&Relative.as_str())
-		{
-			continue;
-		}
-
-		let Ok(Text) = std::fs::read_to_string(&Path) else {
-			continue;
-		};
-
-		Scan(&Relative, &Text, Out);
-	}
-}
+// The build-key ratchet scan now walks through `Hosted::Scan::Files` in
+// `Check`; no local recursive walker remains.
 
 fn Scan(
 	Relative:&str,
 
 	Text:&str,
 
-	Out:&mut std::collections::BTreeMap<(String, String), Vec<usize>>,
+	Out:&mut BBTreeMap<(String, String), Vec<usize>>,
 ) {
 	let Bytes = Text.as_bytes();
 
@@ -531,6 +525,8 @@ pub struct Raw_Read_Report {
 /// Scan every first-party Rust/TypeScript source for raw environment reads and
 /// compare per-area counts against `BASELINE`.
 pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
+	Hosted::Scan::Cache::Bind(Root);
+
 	let Walk_Options = Walk_Options {
 		Extensions:Some(&[".rs", ".ts", ".tsx", ".js", ".mjs", ".cjs"]),
 
@@ -541,11 +537,9 @@ pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
 		Max_Bytes:None,
 	};
 
-	let mut Counts:std::collections::BTreeMap<String, usize> =
-		std::collections::BTreeMap::new();
+	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Hits_By_Area:std::collections::BTreeMap<String, Vec<String>> =
-		std::collections::BTreeMap::new();
+	let mut Hits_By_Area:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	let mut Scanned:usize = 0;
 
@@ -559,28 +553,30 @@ pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
 				continue;
 			}
 
-			let Text = match std::fs::read_to_string(&File) {
-				Ok(Text) => Text,
+			let Is_Rust =
+				File.extension().and_then(|Each| Each.to_str()).unwrap_or("")
+					== "rs";
+
+			let Kind:&'static str = if Is_Rust {
+				"environment-raw-read-rs"
+			} else {
+				"environment-raw-read-ts"
+			};
+
+			let Tokens:&[&str] =
+				if Is_Rust { RUST_RAW_TOKENS } else { TS_RAW_TOKENS };
+
+			let Hits = match Hosted::Scan::File::Parsed::<
+				Vec<Hosted::Boundary::Scan::Hit>,
+			>(Kind, &File, |Text| {
+				Hosted::Boundary::Scan::Fn(Text, Tokens)
+			}) {
+				Ok(Hits) => Hits,
 
 				Err(_) => continue,
 			};
 
 			Scanned += 1;
-
-			let Hits = Hosted::Boundary::Scan::Fn(&Text, {
-				let Eliminated:&[&str] = if File
-					.extension()
-					.and_then(|Each| Each.to_str())
-					.unwrap_or("")
-					== "rs"
-				{
-					RUST_RAW_TOKENS
-				} else {
-					TS_RAW_TOKENS
-				};
-
-				Eliminated
-			});
 
 			if Hits.is_empty() {
 				continue;
@@ -593,7 +589,7 @@ pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
 
 			let Bucket = Hits_By_Area.entry(Area).or_default();
 
-			for Hit in Hits {
+			for Hit in Hits.iter() {
 				Bucket.push(format!(
 					"{Relative}:{}: raw `{}`",
 					Hit.Line, Hit.Token
@@ -647,6 +643,8 @@ pub fn Raw_Read_Scan(Root:&std::path::Path) -> Raw_Read_Report {
 
 #[cfg(test)]
 mod Test {
+	use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 	use super::{ALLOW, Check, Compare, Is_Build_Key, Row};
 
 	/// The classification covers the tier, product and explicit build-flag
@@ -685,7 +683,7 @@ mod Test {
 	/// a non-empty justification.
 	#[test]
 	fn allowlist_rows_are_unique_and_justified() {
-		let mut Seen = std::collections::BTreeSet::new();
+		let mut Seen = BBTreeSet::new();
 
 		for Row in ALLOW {
 			assert!(
@@ -708,10 +706,8 @@ mod Test {
 	/// unallowlisted read, a duplicate row and accepts an exact match.
 	#[test]
 	fn compare_flags_stale_and_duplicate_allow_rows() {
-		let mut Actual:std::collections::BTreeMap<
-			(String, String),
-			Vec<usize>,
-		> = std::collections::BTreeMap::new();
+		let mut Actual:BBTreeMap<(String, String), Vec<usize>> =
+			BBTreeMap::new();
 
 		Actual.insert(
 			(
@@ -884,7 +880,7 @@ mod Test {
 
 		assert!(
 			Report.Below.iter().any(|(Area, Actual, Expected)| {
-				Area == "Element/Cocoon" && *Actual == 0 && *Expected == 20
+				Area == "Element/Cocoon" && *Actual == 0 && *Expected == 6
 			}),
 			"{:?}",
 			Report.Below

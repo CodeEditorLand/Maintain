@@ -27,11 +27,7 @@
 //! Because: the vendored forks are patched deliberately; an unregistered
 //! ad-hoc patch must not land silently.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-	process::Command,
-};
+use std::{path::Path, process::Command};
 
 use crate::Tools::TauriSurface;
 
@@ -103,11 +99,11 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 					Items
 						.iter()
 						.filter_map(|Each| Each.as_str().map(String::from))
-						.collect::<BTreeSet<_>>()
+						.collect::<BBTreeSet<_>>()
 				})
 				.unwrap_or_default();
 
-			let mut Pending:BTreeSet<String> = BTreeSet::new();
+			let mut Pending:BBTreeSet<String> = BBTreeSet::new();
 
 			if let Some(PendingMap) =
 				Spec.get("pending").and_then(|Each| Each.as_object())
@@ -170,7 +166,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 				.iter()
 				.chain(Untracked.iter())
 				.cloned()
-				.collect::<BTreeSet<_>>();
+				.collect::<BBTreeSet<_>>();
 
 			let Unregistered = Actual
 				.iter()
@@ -512,7 +508,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 			Items
 				.iter()
 				.filter_map(|Each| Each.as_str().map(String::from))
-				.collect::<BTreeSet<_>>()
+				.collect::<BBTreeSet<_>>()
 		})
 		.unwrap_or_default();
 
@@ -577,7 +573,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 			.map(|Parsed| Parsed.Allow)
 			.unwrap_or_default()
 			.into_iter()
-			.collect::<BTreeSet<_>>();
+			.collect::<BBTreeSet<_>>();
 
 			let Unallowed = Commands
 				.iter()
@@ -594,7 +590,7 @@ pub fn Check(Root:&Path) -> crate::Validate::Report::Report {
 			let KnownWireNames = Commands
 				.iter()
 				.map(|Handler| Handler.Wire.clone())
-				.collect::<BTreeSet<_>>();
+				.collect::<BBTreeSet<_>>();
 
 			let StaleAllow = Allowed
 				.iter()
@@ -674,6 +670,8 @@ fn Git(Root:&Path, Fork:&str, Args:&[&str]) -> Option<String> {
 	#[cfg(windows)]
 	{
 		use std::os::windows::process::CommandExt;
+
+		use bbtree::unsync::BBTreeSet;
 
 		Command.creation_flags(0x0800_0000);
 	}

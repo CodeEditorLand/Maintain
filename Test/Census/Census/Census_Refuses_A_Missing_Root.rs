@@ -4,8 +4,12 @@
 #[test]
 fn Fn() {
 	assert!(
-		Census::Fn::Fn(&std::env::temp_dir().join("land-census-missing-root"))
-			.is_err()
+		Census::Fn::Fn(&TestSupport::Scratch::File::Fn(
+			"land-census",
+			"missing-root",
+			"",
+		))
+		.is_err()
 	);
 }
 

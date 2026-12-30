@@ -6,14 +6,18 @@
 //!   manifests and checksums: `Schema` (the `land.portable-package/v1`
 //!   manifest, typed source, verification report and `land.package-ledger/1`
 //!   row types), `Source` (plan -> typed `Package_Source` derivation), `Copy`
-//!   (safe `app/` staging, symlink/junction dereference and replacement),
-//!   `Digest` (content digest of every copy input and of the complete `app/`
-//!   tree), `Stage` (derive -> cached copy -> manifest -> atomic write ->
-//!   verify), `Checksum` (deterministic sorted SHA-256 sums), `Emit` (plan
-//!   projection, counts, hashes and atomic `BUILD.json`/`SHA256SUMS.txt`
-//!   writing), `Verify` (read-only package verification), `Ledger` (typed
-//!   export-ledger projection) and `Probe` (hardened manifest-digest and
-//!   fresh-verification probe).
+//!   (digest-keyed incremental `app/` staging: hardlink reuse of unchanged
+//!   files, copy of changed/new files, dropped deleted files, symlink/junction
+//!   dereference and atomic directory swap), `Digest` (content-addressed copy
+//!   plan, per-file digests and the complete `app/` tree digest with bounded
+//!   ordered-pool hashing), `Stage` (derive -> cached incremental copy ->
+//!   full-stage cache hit or manifest write-if-changed -> known-digest verify),
+//!   `Checksum` (deterministic sorted
+//!   SHA-256 sums with known-digest reuse), `Emit` (plan projection, counts,
+//!   hashes and write-if-changed `BUILD.json`/`SHA256SUMS.txt`), `Verify`
+//!   (read-only package verification), `Ledger` (typed export-ledger
+//!   projection) and `Probe` (hardened manifest-digest and fresh-verification
+//!   probe).
 //! - `CLI` exposes the same owner as `Maintain Build Package
 //!   Stage|Verify|Probe|Ledger`; `Stage` derives and materializes the package
 //!   from `--Profile` (or the caller's `--PackageRoot`/`--BuiltRoot`/

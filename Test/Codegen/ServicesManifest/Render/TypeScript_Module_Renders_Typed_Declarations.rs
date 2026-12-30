@@ -86,8 +86,6 @@ fn Fn() {
 	};
 }
 
-use std::collections::BTreeSet;
-
 use ::Codegen::Generator::Services;
 use ::Runtime::Root;
 use LibraryMaintain::Gate;

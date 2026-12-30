@@ -14,7 +14,8 @@ fn Fn() {
 		"Configuration/Source/Schema/Operation",
 		"Configuration/Generated",
 	] {
-		std::fs::create_dir_all(Air.join(Relative)).expect("create Element source");
+		std::fs::create_dir_all(Air.join(Relative))
+			.expect("create Element source");
 	}
 
 	std::fs::write(
@@ -50,7 +51,12 @@ fn Fn() {
 
 	let Summary = &Summaries[0];
 
-	assert_eq!(Summary.Forbidden_Files.len(), 1, "{:?}", Summary.Forbidden_Files);
+	assert_eq!(
+		Summary.Forbidden_Files.len(),
+		1,
+		"{:?}",
+		Summary.Forbidden_Files
+	);
 
 	assert!(
 		Summary.Forbidden_Files[0]
@@ -72,13 +78,18 @@ fn Fn() {
 
 	assert!(Summary.Forbidden_Deps.is_empty(), "{:?}", Summary.Forbidden_Deps);
 
-	assert!(Summary.Forbidden_Packages.is_empty(), "{:?}", Summary.Forbidden_Packages);
+	assert!(
+		Summary.Forbidden_Packages.is_empty(),
+		"{:?}",
+		Summary.Forbidden_Packages
+	);
 
 	assert!(Summary.Facades.is_empty(), "{:?}", Summary.Facades);
 
 	assert!(!Summary.Passed(), "{}", Summary.Detail());
 
-	let Error = Boundary::Check::Check_Elements::Fn(&Root).expect_err("gate must refuse");
+	let Error = Boundary::Check::Check_Elements::Fn(&Root)
+		.expect_err("gate must refuse");
 
 	assert!(Error.contains("Element boundary failure"), "{Error}");
 

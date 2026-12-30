@@ -9,7 +9,7 @@ fn Fn() {
 
 	assert_eq!(Rows.len(), Policy::Pin::HandlerCount::Const, "handler rows");
 
-	let Referenced:BTreeSet<&str> =
+	let Referenced:BBTreeSet<&str> =
 		Model.Entries.iter().map(|Each| Each.Handler.Wire.as_str()).collect();
 
 	for Row in &Rows {
@@ -24,11 +24,11 @@ fn Fn() {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
 
+use bbtree::unsync::BBTreeSet;
 use Common::{
 	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{

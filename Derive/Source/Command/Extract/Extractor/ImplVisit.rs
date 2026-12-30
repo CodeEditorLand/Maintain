@@ -11,7 +11,7 @@
 //!   the shared contract.
 
 impl
-	crate::Editor::Parse::Visit::Trait<
+	::DeriveEditor::Editor::Parse::Visit::Trait<
 		crate::Command::Project::Extraction::Struct,
 	> for Struct
 {

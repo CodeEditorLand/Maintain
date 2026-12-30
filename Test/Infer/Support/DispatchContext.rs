@@ -3,12 +3,7 @@
 /// A context whose handlers fail safely without touching the tree: the root
 /// has no upstream checkout, the store is absent and the Rest binary is absent.
 pub(crate) fn Fn() -> (Infer::Contract::Context::Struct, PathBuf) {
-	let Root = std::env::temp_dir()
-		.join(format!("maintain-infer-dispatch-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	std::fs::create_dir_all(&Root).expect("scratch directory");
+	let Root = TestSupport::Scratch::Dir::Fn("maintain-infer-dispatch", "tree");
 
 	let Fixture = Infer::Contract::Context::Struct {
 		Environment:Vec::new(),

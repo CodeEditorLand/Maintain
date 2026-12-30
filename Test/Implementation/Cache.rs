@@ -25,7 +25,7 @@
 
 #[test]
 fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
-	let Temp = Temp::Create("refresh");
+	let Temp = Temp("refresh");
 
 	let Root = &Temp.Root;
 
@@ -37,7 +37,7 @@ fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
 
 	// Cold control: a fresh root has no marker, so the refresh must derive
 	// fresh instead of reporting current.
-	let Cold = Temp::Create("cold");
+	let Cold = Temp("cold");
 
 	Store::Lifecycle::Event::Write(
 		&Cold.Root.join(Common::Profile::Layout::Build::StoreFile::Const),
@@ -87,7 +87,7 @@ fn RefreshUsesTheStageCacheHitAndNeverAcceptsColdChangedInputOrMissingOutput() {
 
 #[test]
 fn CompareAlwaysDerivesFreshAndNeverAcceptsACachedPass() {
-	let Temp = Temp::Create("compare");
+	let Temp = Temp("compare");
 
 	let Root = &Temp.Root;
 
@@ -169,30 +169,18 @@ fn Implementation_Row(Key:&str) -> Store::Derived::Row::Type {
 	}
 }
 
-struct Temp {
-	Root:PathBuf,
-}
+fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT:AtomicUsize = AtomicUsize::new(0);
 
-impl Temp {
-	fn Create(Label:&str) -> Self {
-		static NEXT:AtomicUsize = AtomicUsize::new(0);
+	let Temp = TestSupport::Scratch::Temp::Fn(
+		"land-implementation-cli",
+		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
+	);
 
-		let Root = std::env::temp_dir().join(format!(
-			"land-implementation-cli-{Label}-{}-{}",
-			std::process::id(),
-			NEXT.fetch_add(1, Ordering::Relaxed)
-		));
+	std::fs::create_dir_all(Temp.Root.join("Target"))
+		.expect("create temporary root");
 
-		let _ = std::fs::remove_dir_all(&Root);
-
-		std::fs::create_dir_all(Root.join("Target")).expect("temp target");
-
-		Temp { Root }
-	}
-}
-
-impl Drop for Temp {
-	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+	Temp
 }
 
 use std::{

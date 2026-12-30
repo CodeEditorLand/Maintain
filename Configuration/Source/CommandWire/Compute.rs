@@ -23,10 +23,9 @@
 //! - The typed payload fields of a command are not inspected; only variant
 //!   names, unit/field shape and the documented wire are read.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Derivation::ReactorDescriptors;
 use super::{
@@ -84,11 +83,11 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 			&format!("{Name}/Command.rs"),
 		)?;
 
-		let mut By_Wire:BTreeMap<String, &Facts::Variant> = BTreeMap::new();
+		let mut By_Wire:BBTreeMap<String, &Facts::Variant> = BBTreeMap::new();
 
 		let mut Duplicate_Wires:Vec<String> = Vec::new();
 
-		let mut Seen_Variant_Names:BTreeSet<String> = BTreeSet::new();
+		let mut Seen_Variant_Names:BBTreeSet<String> = BBTreeSet::new();
 
 		let mut Duplicate_Names:Vec<String> = Vec::new();
 
@@ -114,9 +113,9 @@ pub fn Fn(Root:&Path) -> Result<Output, String> {
 
 		let mut Order_Problems:Vec<String> = Vec::new();
 
-		let mut Used:BTreeSet<String> = BTreeSet::new();
+		let mut Used:BBTreeSet<String> = BBTreeSet::new();
 
-		let mut Seen_Wires:BTreeSet<String> = BTreeSet::new();
+		let mut Seen_Wires:BBTreeSet<String> = BBTreeSet::new();
 
 		let mut Previous:Option<String> = None;
 

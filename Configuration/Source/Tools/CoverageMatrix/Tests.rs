@@ -107,6 +107,133 @@ fn DuplicateOperationIsAStructuralError() {
 }
 
 #[test]
+fn FixCacheSkipsUnchangedAndRepairsChangedDerivedTables() {
+	let Directory = TempDirectory("fix-cache");
+
+	let Path = Directory.join("Matrix.md");
+
+	let Drifted = FIXTURE.replace(
+		"| `a.two` | x | Working (limits) |",
+		"| `a.two` | x | Working |",
+	);
+
+	std::fs::write(&Path, &Drifted).expect("write drifted fixture");
+
+	assert_eq!(Run(&Directory, Some(Path.clone()), true), 0);
+
+	let Fixed = std::fs::read_to_string(&Path).expect("read fixed");
+
+	let Modified_At = std::fs::metadata(&Path)
+		.and_then(|Each| Each.modified())
+		.expect("fixed metadata");
+
+	assert_eq!(Run(&Directory, Some(Path.clone()), true), 0);
+
+	assert_eq!(std::fs::read_to_string(&Path).expect("read warm"), Fixed);
+
+	assert_eq!(
+		std::fs::metadata(&Path)
+			.and_then(|Each| Each.modified())
+			.expect("warm metadata"),
+		Modified_At,
+		"a cached --Fix run does not rewrite the matrix"
+	);
+
+	let Warm = Evaluate(&Path);
+
+	assert!(Warm.Errors.is_empty(), "{:?}", Warm.Errors);
+
+	assert!(Warm.Drifts.is_empty(), "{:?}", Warm.Drifts);
+
+	assert_eq!(Warm.Total, 3, "derived operation count is preserved");
+
+	assert_eq!(Warm.Groups.len(), 2, "namespace groups are preserved");
+
+	let Tampered = Fixed.replacen(
+		"| Alpha | 2 | 2 | 0 | 0 |",
+		"| Alpha | 2 | 1 | 1 | 0 |",
+		1,
+	);
+
+	assert_ne!(Tampered, Fixed);
+
+	std::fs::write(&Path, &Tampered).expect("write tampered derived table");
+
+	assert_eq!(Run(&Directory, Some(Path.clone()), true), 0);
+
+	assert_eq!(std::fs::read_to_string(&Path).expect("read repaired"), Fixed);
+
+	let Drifted_Again = Fixed.replacen(
+		"| Alpha | 2 | 2 | 0 | 0 |",
+		"| Alpha | 2 | 1 | 1 | 0 |",
+		1,
+	);
+
+	std::fs::write(&Path, &Drifted_Again).expect("write drift for non-fix");
+
+	assert_eq!(Run(&Directory, Some(Path.clone()), false), 1);
+
+	assert_eq!(
+		std::fs::read_to_string(&Path).expect("non-fix kept"),
+		Drifted_Again
+	);
+
+	assert_eq!(Run(&Directory, Some(Path.clone()), true), 0);
+
+	assert_eq!(std::fs::read_to_string(&Path).expect("refixed"), Fixed);
+
+	if Hosted::Cache::Enabled::Fn() {
+		let Metadata =
+			Directory.join("Element/Maintain/GeneratorRegistry/Source/Library.rs");
+
+		std::fs::create_dir_all(Metadata.parent().expect("metadata parent"))
+			.expect("create metadata directory");
+
+		std::fs::write(&Metadata, "one\n").expect("write metadata");
+
+		let Input = |Directory:&Path| -> String {
+			let Entry = Hosted::Stage::Cache::Manager_Of(Directory)
+				.Entries()
+				.into_iter()
+				.find(|Each| {
+					Each.Namespace == "maintain-coverage-matrix"
+						&& Each.Name == "fix"
+				})
+				.expect("Fix marker");
+
+			let Marker:Hosted::Stage::Cache::Marker =
+				serde_json::from_value(Entry.Payload).expect("Fix marker payload");
+
+			Marker.Input_Digest
+		};
+
+		assert_eq!(Run(&Directory, Some(Path.clone()), true), 0);
+
+		let Before = Input(&Directory);
+
+		std::fs::write(&Metadata, "two\n").expect("rewrite metadata");
+
+		assert_eq!(Run(&Directory, Some(Path.clone()), true), 0);
+
+		let After = Input(&Directory);
+
+		assert_ne!(After, Before, "metadata change invalidates the Fix cache");
+
+		assert!(
+			Hosted::Stage::Cache::Manager_Of(&Directory)
+				.Entries()
+				.iter()
+				.any(|Each| {
+					Each.Namespace == "maintain-coverage-matrix"
+						&& Each.Name == "fix"
+				}),
+			"Fix records its semantic stage marker"
+		);
+	}
+
+	let _ = std::fs::remove_dir_all(&Directory);
+}
+#[test]
 fn RepositoryCoverageMatrixIsConsistent() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.ancestors()

@@ -10,7 +10,7 @@
 //! - One leaf of `Derive::Relay::Record::Table::Extractor`; the parent module
 //!   owns the shared contract.
 
-impl crate::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
+impl ::DeriveEditor::Editor::Parse::Visit::Trait<Struct> for Extractor<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Struct, Vec<String>> {
 		let mut Entry:Vec<Entry::Struct> = Vec::new();
 

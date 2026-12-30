@@ -31,11 +31,9 @@
 //! - The plan stays `serde_json::Value` in memory inside the machine (digest
 //!   parity); only the store projection is typed rows.
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use serde_json::{Map, Number, Value};
 
 /// The store path below `Root`.
@@ -304,14 +302,14 @@ fn Value_Of(Row:&Store::Derived::Row::Type) -> Option<Value> {
 /// Rebuild one typed `serde_json::Value` from flattened rows.
 pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 	enum Node {
-		Object(BTreeMap<String, String>),
+		Object(BBTreeMap<String, String>),
 
 		Array(Vec<String>),
 
 		Leaf(Value),
 	}
 
-	let mut Nodes:BTreeMap<String, Node> = BTreeMap::new();
+	let mut Nodes:BBTreeMap<String, Node> = BBTreeMap::new();
 
 	for Row in Rows {
 		let Kind =
@@ -328,7 +326,7 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 			)?;
 
 		let Node_Value = match Kind {
-			"Object" => Node::Object(BTreeMap::new()),
+			"Object" => Node::Object(BBTreeMap::new()),
 
 			"Array" => Node::Array(Vec::new()),
 
@@ -338,7 +336,8 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 		Nodes.insert(Row.Key.clone(), Node_Value);
 	}
 
-	let mut Children:BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+	let mut Children:BBTreeMap<String, Vec<(String, String)>> =
+		BBTreeMap::new();
 
 	for Key in Nodes.keys() {
 		if Key == "$" {
@@ -363,9 +362,9 @@ pub fn Value_From_Rows(Rows:&[Store::Derived::Row::Type]) -> Option<Value> {
 	fn Build(
 		Path:&str,
 
-		Nodes:&BTreeMap<String, Node>,
+		Nodes:&BBTreeMap<String, Node>,
 
-		Children:&BTreeMap<String, Vec<(String, String)>>,
+		Children:&BBTreeMap<String, Vec<(String, String)>>,
 	) -> Option<Value> {
 		let Children_Of = |At:&str| -> Vec<(String, String)> {
 			Children.get(At).cloned().unwrap_or_default()

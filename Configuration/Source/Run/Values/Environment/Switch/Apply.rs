@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Environment:&mut HashMap<String, String>, HotReload:bool, Watch:bool,
-//!   LiveReloadPort:u16)`: write `HOT_RELOAD`, `WATCH` and `LIVE_RELOAD_PORT`
-//!   into the resolved environment, replacing any template, shell, profile or
-//!   `--Env` value so the development server receives the flags the caller
-//!   parsed.
+//! - `Fn(Environment:&mut BBTreeMap<String, String>, HotReload:bool,
+//!   Watch:bool, LiveReloadPort:u16)`: write `HOT_RELOAD`, `WATCH` and
+//!   `LIVE_RELOAD_PORT` into the resolved environment, replacing any template,
+//!   shell, profile or `--Env` value so the development server receives the
+//!   flags the caller parsed.
 //!
 //! ## Limits
 //!
@@ -17,7 +17,7 @@
 /// Write the hot-reload, watch and live-reload-port switches into
 /// `Environment`.
 pub fn Fn(
-	Environment:&mut HashMap<String, String>,
+	Environment:&mut BBTreeMap<String, String>,
 
 	HotReload:bool,
 
@@ -42,17 +42,17 @@ pub fn Fn(
 		.insert(String::from("LIVE_RELOAD_PORT"), LiveReloadPort.to_string());
 }
 
-use std::collections::HashMap;
-
 #[cfg(test)]
 mod Tests {
+	use bbtree::unsync::BBTreeMap;
+
 	use super::*;
 
 	/// The switches replace existing values and render booleans as
 	/// `true`/`false`.
 	#[test]
 	fn AppliesSwitchesOverExistingEnvironment() {
-		let mut Environment = HashMap::new();
+		let mut Environment = BBTreeMap::new();
 
 		Environment.insert(String::from("HOT_RELOAD"), String::from("true"));
 

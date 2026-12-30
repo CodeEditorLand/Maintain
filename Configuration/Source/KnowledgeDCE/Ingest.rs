@@ -30,11 +30,9 @@
 //!   decision reads the Rust owner.
 //! - Does not write.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde_json::Value;
 use ::Generator::KnowledgeDCE::{
 	Contract::{
@@ -61,7 +59,7 @@ use super::Values::{DefineRow, Descriptor, Facts, Overlay, TierRow, Values};
 pub struct Ingested {
 	pub Values:Values,
 
-	pub Digests:BTreeMap<String, String>,
+	pub Digests:BBTreeMap<String, String>,
 }
 
 /// Convert one `toml::Value` scalar to the string the JavaScript machine saw.
@@ -80,8 +78,8 @@ fn Env_String(Value:&toml::Value) -> String {
 }
 
 /// Parse one generated profile `.toml` into its `[env]` string map.
-fn Parse_Env(Text:&str) -> BTreeMap<String, String> {
-	let mut Out:BTreeMap<String, String> = BTreeMap::new();
+fn Parse_Env(Text:&str) -> BBTreeMap<String, String> {
+	let mut Out:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let Ok(Value) = toml::from_str::<toml::Value>(Text) else {
 		return Out;
@@ -117,7 +115,7 @@ fn Fact_Length(Value:&Value) -> usize {
 }
 
 /// Build the compact Rest fact counts from the parsed fact tables.
-fn Parse_Facts(Raw:&BTreeMap<String, String>) -> Result<Facts, String> {
+fn Parse_Facts(Raw:&BBTreeMap<String, String>) -> Result<Facts, String> {
 	let mut Out = Facts::default();
 
 	let Services:Value = serde_json::from_str(
@@ -204,8 +202,8 @@ fn Profile_Descriptors() -> Vec<Descriptor> {
 }
 
 /// The tier capability rows, with each allowed union sorted by code unit.
-fn Tier_Rows() -> BTreeMap<String, TierRow> {
-	let mut Out:BTreeMap<String, TierRow> = BTreeMap::new();
+fn Tier_Rows() -> BBTreeMap<String, TierRow> {
+	let mut Out:BBTreeMap<String, TierRow> = BBTreeMap::new();
 
 	for Capability in ::Codegen::Output::Tier::Table::Capabilities::All() {
 		let mut Allowed:Vec<String> =
@@ -228,7 +226,7 @@ fn Tier_Rows() -> BTreeMap<String, TierRow> {
 }
 
 /// Read the Common IPC route tier table into a prefix -> capability map.
-fn Route_Tier() -> BTreeMap<String, String> {
+fn Route_Tier() -> BBTreeMap<String, String> {
 	Common::IPC::Channel::Route::Tier
 		.iter()
 		.map(|(Prefix, Capability)| {
@@ -238,7 +236,7 @@ fn Route_Tier() -> BTreeMap<String, String> {
 }
 
 /// Read the Common IPC route alias table into a channel -> prefix map.
-fn Route_Alias() -> BTreeMap<String, String> {
+fn Route_Alias() -> BBTreeMap<String, String> {
 	Common::IPC::Channel::Route::Alias
 		.iter()
 		.map(|(Channel, Prefix)| {
@@ -262,7 +260,7 @@ fn Channel_Prefix(Wire:&str) -> String {
 
 /// Every distinct route prefix from the Common channel registry, sorted.
 fn Channel_Prefixes() -> Vec<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for Variant in Common::IPC::Channel::Enum::All() {
 		Out.insert(Channel_Prefix(Variant.AsStr()));
@@ -293,7 +291,7 @@ fn Define_Rows() -> Vec<DefineRow> {
 /// Returns a message naming the source path when a required file cannot be
 /// read, or when a Rest fact table is not valid JSON.
 pub fn Fn(Root:&Path) -> Result<Ingested, String> {
-	let mut Raw:BTreeMap<String, String> = BTreeMap::new();
+	let mut Raw:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Source in [
 		ProfileDescriptorsSource,
@@ -327,7 +325,7 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 
 	Env_Names.sort();
 
-	let mut Env_Raw:BTreeMap<String, String> = BTreeMap::new();
+	let mut Env_Raw:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Name in &Env_Names {
 		Env_Raw.insert(
@@ -336,7 +334,7 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 		);
 	}
 
-	let mut Fact_Raw:BTreeMap<String, String> = BTreeMap::new();
+	let mut Fact_Raw:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Name in FactTables {
 		Fact_Raw.insert(
@@ -345,7 +343,7 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 		);
 	}
 
-	let mut Digests:BTreeMap<String, String> = BTreeMap::new();
+	let mut Digests:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Source, Text) in &Raw {
 		Digests.insert(Source.clone(), SHA256(Text));
@@ -382,7 +380,7 @@ pub fn Fn(Root:&Path) -> Result<Ingested, String> {
 		))),
 	);
 
-	let Overlays:BTreeMap<String, Overlay> = super::Parse::Overlays(
+	let Overlays:BBTreeMap<String, Overlay> = super::Parse::Overlays(
 		Raw.get(OverlaysSource).map(String::as_str).unwrap_or(""),
 	);
 

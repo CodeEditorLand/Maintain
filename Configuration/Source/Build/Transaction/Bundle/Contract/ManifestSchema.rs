@@ -3,10 +3,7 @@
 /// The manifest schema Rest publishes.
 pub const Const:&str = "land.rest.bundle.v1";
 
-use std::{
-	collections::{BTreeMap, BTreeSet, HashMap},
-	path::{Component, Path, PathBuf},
-};
+use std::path::{Component, Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use ::Generator::Runtime::Error::{Enum, Result::Type};

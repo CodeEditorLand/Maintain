@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Head::Const`: the shared head source, before the per-Element hot-crate
-//!   tables.
+//! - `Head::Const`: the shared head source, owning the workspace
+//!   `[profile.dev.package.*]` tables (wildcard and hot-crate set).
 //! - `Tail::Const`: the shared tail source, from `[profile.release]` to the
 //!   end.
 //!

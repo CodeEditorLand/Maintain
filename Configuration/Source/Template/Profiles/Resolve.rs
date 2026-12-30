@@ -54,7 +54,7 @@ pub struct Resolved {
 	/// Reactor variation); every other profile passes its full feature list.
 	pub Alias_Features:Vec<String>,
 
-	pub Environment:HashMap<String, String>,
+	pub Environment:BBTreeMap<String, String>,
 }
 
 /// Resolve every route profile named by the authored pairings.
@@ -117,7 +117,7 @@ fn One(
 
 	Reactor:bool,
 ) -> Result<Resolved, String> {
-	let Route_Environment:HashMap<String, String> =
+	let Route_Environment:BBTreeMap<String, String> =
 		Route_Environment_Pairs(Row)
 			.into_iter()
 			.map(|(Key, Value)| (Key.to_string(), Value))
@@ -151,7 +151,7 @@ fn One(
 	)
 	.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
-	let mut Environment:HashMap<String, String> = Base.into_iter().collect();
+	let mut Environment:BBTreeMap<String, String> = Base.into_iter().collect();
 
 	Environment.extend(Profile_Environment);
 
@@ -228,12 +228,12 @@ fn One(
 	if Reactor {
 		let Joined = Features.join(",");
 
-		let IconVariant = crate::Icon::Variant::Enum::Of_Features(&Joined)
-			.unwrap_or(crate::Icon::Variant::Enum::Default);
+		let IconVariant = ::Icon::Variant::Enum::Of_Features(&Joined)
+			.unwrap_or(::Icon::Variant::Enum::Default);
 
 		Environment.insert(String::from("CargoFeatures"), Joined);
 
-		if IconVariant != crate::Icon::Variant::Enum::Default {
+		if IconVariant != ::Icon::Variant::Enum::Default {
 			Environment.insert(
 				String::from("IconVariant"),
 				IconVariant.Key().to_string(),
@@ -298,9 +298,8 @@ fn One(
 		Route_Features::Fn(LandRoot, Some(Row.Preset.as_str()))
 			.map_err(|Cause| format!("profile {}: {Cause}", Row.Profile))?;
 
-	let Icon = crate::Icon::Variant::Enum::Of_Environment(&Environment)
-		.Key()
-		.to_string();
+	let Icon =
+		::Icon::Variant::Enum::Of_Environment(&Environment).Key().to_string();
 
 	Ok(Resolved {
 		Name:match Reactor {
@@ -357,7 +356,7 @@ fn One(
 	})
 }
 
-use std::{collections::HashMap, path::Path};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 use Compositional::Environment::Resolve::Resolve_Map::Fn as Resolve_Map;

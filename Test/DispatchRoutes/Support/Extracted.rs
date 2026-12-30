@@ -5,7 +5,7 @@
 pub(crate) struct Struct {
 	/// Every `Store::Foundation::Vocabulary::IPC::<Name>` reference, with
 	/// occurrence count.
-	pub(crate) Consts:BTreeMap<String, usize>,
+	pub(crate) Consts:BBTreeMap<String, usize>,
 
 	/// Every exact string-literal match-arm pattern, in source order.
 	pub(crate) Literals:Vec<String>,
@@ -14,4 +14,4 @@ pub(crate) struct Struct {
 	pub(crate) Macros:usize,
 }
 
-use std::collections::BTreeMap;
+use bbtree::unsync::BBTreeMap;

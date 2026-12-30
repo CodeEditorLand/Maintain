@@ -5,7 +5,7 @@
 //! - `Entry { ID, Version, Description, Ledger, Run, Emit, Check }`: one
 //!   registered domain. Identity, version, description and the
 //!   generation-ledger projection come from
-//!   `::Generator::Registry::Derivations()`; this module owns only the typed
+//!   `::GeneratorRegistry::Derivations()`; this module owns only the typed
 //!   behaviour adapters (`Behaviors`: Run/Emit/Check closures and the
 //!   implemented domain id/version accessors).
 //! - `All()`: every `Registry::Derivations()` row paired with its behaviour, in
@@ -18,7 +18,9 @@
 //! - `Validate()` delegates to `Registry::Validate()`: structural and
 //!   cross-table checks including behavior domain id/version drift.
 //! - `Shared_Machine()`, `Run_All`, `Emit_All`, `Check_All`, `Emit_One`,
-//!   `Check_One`, `Find`, `JSON`, `Ledger_JSON` keep their previous semantics.
+//!   `Check_One` and `Find` keep their previous semantics; no parallel JSON
+//!   registry or ledger projection lives here (the typed
+//!   `Registry::Projection::Rows()` rows are the one published projection).
 //! - `Emit_Domain` / `Check_Domain`: each derivation stage probes the shared
 //!   stage cache with the derivation key. Artifact-bearing stages record their
 //!   emitted files; zero-artifact stages record the verified
@@ -33,10 +35,11 @@
 //! - Domains that need inputs beyond a repository root (for example NLS locale
 //!   overrides) are registered with their default options; callers that need
 //!   other inputs call `Machine::Derive::<Domain>` directly.
-//! - The ledger rows are projected from the typed `Registry` tables; update
-//!   `Registry.rs`/`Registry/` (never a generated copy) and publish the
-//!   `DerivedGenerationRegistry` rows with `Maintain Build` or `Maintain
-//!   Provenance`.
+//! - The ledger rows are projected from the typed `Registry` tables (artifact
+//!   derivations author their `Ledger_Row`; generator-section derivations
+//!   project the single `Generators()` row); update `Registry.rs`/`Registry/`
+//!   (never a generated copy) and publish the `DerivedGenerationRegistry` rows
+//!   with `Maintain Build` or `Maintain Provenance`.
 
 /// Schema tag of the catalog registry projection.
 pub const Schema:&str = "Land.DerivationCatalog/1";
@@ -96,6 +99,7 @@ pub fn Shared_Machine() -> &'static Machine {
 	static SHARED:std::sync::OnceLock<Machine> = std::sync::OnceLock::new();
 
 	SHARED.get_or_init(|| {
+		use bbtree::unsync::BBTreeMap;
 		use Hosted::Derivation::Incremental::{Mode, Policy};
 
 		let Prelude:std::sync::Arc<dyn Hosted::Derivation::Prelude> =
@@ -123,64 +127,6 @@ pub fn Shared_Machine() -> &'static Machine {
 
 /// Every registered domain id in catalog order.
 pub fn IDs() -> Vec<&'static str> { All().iter().map(|Each| Each.ID).collect() }
-
-/// Machine-readable registry projection: the canonical generator list for
-/// provenance, generation-ledger and validation consumers that previously
-/// kept their own hand-maintained generator tables.
-pub fn JSON() -> serde_json::Value {
-	serde_json::json!({
-		"Generators":All()
-			.iter()
-			.map(|Each| serde_json::json!({
-				"Description":Each.Description,
-				"ID":Each.ID,
-				"Ledger":Ledger_Value(&Each.Ledger),
-				"Version":Each.Version,
-			}))
-			.collect::<Vec<_>>(),
-		"Schema":Schema,
-	})
-}
-
-fn Strings(Values:&[&'static str]) -> Vec<serde_json::Value> {
-	Values
-		.iter()
-		.map(|Each| serde_json::Value::String((*Each).to_string()))
-		.collect()
-}
-
-/// Render one ledger row with the `Artifacts[]` column names.
-pub fn Ledger_Value(Row:&Ledger_Row) -> serde_json::Value {
-	serde_json::json!({
-		"Certificate":Row.Certificate,
-		"CertificatePolicy":Row.Certificate_Policy,
-		"Domain":Row.Domain,
-		"Gate":Row.Gate,
-		"ID":Row.ID,
-		"Inputs":Strings(Row.Inputs),
-		"Outputs":Strings(Row.Outputs),
-		"Policy":Row.Policy,
-		"Producer":Row.Producer,
-		"Regen":Row.Regen,
-		"Schema":Row.Schema,
-		"Source":Row.Source,
-		"Version":Row.Version,
-	})
-}
-
-/// The canonical ledger projection: one `Artifacts[]` row per registered
-/// domain in catalog order. The typed `Registry` tables mirror these rows and
-/// the published `DerivedGenerationRegistry` rows are projected from them;
-/// `Ledger_Findings` enforces the correspondence.
-pub fn Ledger_JSON() -> serde_json::Value {
-	serde_json::json!({
-		"Artifacts":All()
-			.iter()
-			.map(|Each| Ledger_Value(&Each.Ledger))
-			.collect::<Vec<_>>(),
-		"Schema":Schema,
-	})
-}
 
 /// Every domain behaviour adapter; the registry owns the metadata.
 fn Behaviors() -> Vec<Behavior> {
@@ -383,7 +329,7 @@ fn Behaviors() -> Vec<Behavior> {
 
 						Variant:"default".to_string(),
 
-						Env:std::collections::BTreeMap::new(),
+						Env:BBTreeMap::new(),
 					},
 				)
 			},
@@ -1064,7 +1010,7 @@ fn Run_PlatformFreeze(
 		&Store::Build::Freeze::Platform::Derivation::Input {
 			Root:Root.to_path_buf(),
 			Variant:"default".to_string(),
-			Env:std::collections::BTreeMap::new(),
+			Env:BBTreeMap::new(),
 		},
 	)?;
 
@@ -1645,7 +1591,7 @@ fn Missing_Version() -> &'static str { "" }
 pub fn All() -> Vec<Entry> {
 	let Behaviors = Behaviors();
 
-	::Generator::Registry::Derivations()
+	::GeneratorRegistry::Derivations()
 		.iter()
 		.map(|Row| {
 			let Found = Behaviors
@@ -1699,10 +1645,27 @@ pub fn Run_All(
 
 	Root:&Path,
 ) -> Vec<(&'static str, Result<Certificate, Error>)> {
-	All()
-		.into_iter()
-		.map(|Entry| (Entry.ID, (Entry.Run)(Machine, Root)))
-		.collect()
+	// Every `Run` is a pure `Machine::Derive` over the thread-safe shared
+	// machine (short-lived locks around memo/stats/store records, never held
+	// across domain compute), so the domains run concurrently on the shared
+	// Maintain rayon pool and settle in catalog order.
+	let Entries = All();
+
+	let Settled:Vec<(&'static str, Result<Certificate, Error>)> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Entries, |Entry| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>((
+				Entry.ID,
+				(Entry.Run)(Machine, Root),
+			))
+		})
+		.unwrap_or_else(|_| {
+			Entries
+				.iter()
+				.map(|Entry| (Entry.ID, (Entry.Run)(Machine, Root)))
+				.collect()
+		});
+
+	Settled
 }
 
 /// Look up one registered row by its stable domain id.
@@ -1711,7 +1674,10 @@ pub fn Find(ID:&str) -> Option<Entry> {
 }
 
 /// Derive every registered domain and write each domain's artifacts
-/// write-if-changed through `Machine::Emit`.
+/// write-if-changed through `Machine::Emit`. Stays sequential: several
+/// domains publish typed rows to the single-writer store and emit into shared
+/// generated trees, so concurrent writes would contend on the store writer
+/// lock and artifact paths.
 pub fn Emit_All(
 	Machine:&Machine,
 
@@ -1731,13 +1697,30 @@ pub fn Check_All(
 	Root:&Path,
 ) -> Vec<(&'static str, Result<Vec<String>, Error>)> {
 	// A Check is read-only: the shared machine's `Facts::Prelude` must verify
-	// facts and refuse stale ones, never auto-regenerate them.
+	// facts and refuse stale ones, never auto-regenerate them. The guard is
+	// thread-local, so every parallel worker enters it itself; the checks are
+	// pure reads over the thread-safe machine and settle in catalog order.
 	let _Read_Only = crate::Facts::Read_Only::Enter();
 
-	All()
-		.into_iter()
-		.map(|Entry| (Entry.ID, (Entry.Check)(Machine, Root)))
-		.collect()
+	let Entries = All();
+
+	let Settled:Vec<(&'static str, Result<Vec<String>, Error>)> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Entries, |Entry| {
+			let _Read_Only = crate::Facts::Read_Only::Enter();
+
+			Ok::<_, ::Generator::Runtime::Error::Enum>((
+				Entry.ID,
+				(Entry.Check)(Machine, Root),
+			))
+		})
+		.unwrap_or_else(|_| {
+			Entries
+				.iter()
+				.map(|Entry| (Entry.ID, (Entry.Check)(Machine, Root)))
+				.collect()
+		});
+
+	Settled
 }
 
 /// Emit one registered domain by id; `None` when the id is not registered.
@@ -3052,4 +3035,4 @@ use Hosted::Derivation::{
 	Finding,
 	Machine,
 };
-pub use ::Generator::Registry::Ledger_Row;
+use ::GeneratorRegistry::Ledger_Row;

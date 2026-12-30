@@ -92,12 +92,6 @@ pub mod Facts;
 
 pub mod Fixture;
 
-pub mod Format;
-
-pub mod Icon;
-
-pub mod Integration;
-
 pub mod Inventory;
 
 pub mod Knowledge;
@@ -112,8 +106,6 @@ pub mod Manual;
 
 pub mod Mine;
 
-pub mod Oracle;
-
 pub mod Ownership;
 
 pub mod Performance;
@@ -124,9 +116,6 @@ pub mod Policy;
 
 pub mod Provenance;
 
-#[cfg(feature = "Query")]
-pub mod Query;
-
 pub mod Receipt;
 
 pub mod Reconcile;
@@ -134,10 +123,6 @@ pub mod Reconcile;
 pub mod Regenerate;
 
 pub mod Registry;
-
-pub mod Release;
-
-pub mod Repository;
 
 pub mod Resolve;
 

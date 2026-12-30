@@ -1,0 +1,28 @@
+# DeriveImplementation - the Implementation::Path derivation cluster: source path constants
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DeriveImplementation - the Implementation::Path derivation cluster: source path constants"
+edition.workspace = true
+license.workspace = true
+name = "DeriveImplementation"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DeriveImplementation"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+
+# --- External crates ---

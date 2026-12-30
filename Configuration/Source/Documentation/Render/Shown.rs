@@ -12,8 +12,10 @@
 /// Print one block per tree, in plan order, and count what each was.
 pub fn Fn(
 	Done:&[crate::Documentation::Render::Outcome::Struct],
-) -> (usize, usize) {
+) -> (usize, usize, usize) {
 	let mut Rendered = 0usize;
+
+	let mut Skipped = 0usize;
 
 	let mut Failed = 0usize;
 
@@ -24,9 +26,34 @@ pub fn Fn(
 
 		match Each.Code {
 			0 => {
-				Report::Detail(Word::Write, &[&Each.Name, "rendered"]);
+				match Each.Cache {
+					Hosted::Stage::Cache_Status::Hit => {
+						Report::Detail(
+							Word::Skipped,
+							&[
+								&Each.Name,
+								Each.Cache.As_Str(),
+								Each.Why.As_Str(),
+							],
+						);
 
-				Rendered += 1;
+						Skipped += 1;
+					},
+
+					_ => {
+						Report::Detail(
+							Word::Write,
+							&[
+								&Each.Name,
+								"rendered",
+								Each.Cache.As_Str(),
+								Each.Why.As_Str(),
+							],
+						);
+
+						Rendered += 1;
+					},
+				}
 			},
 
 			Code => {
@@ -41,7 +68,7 @@ pub fn Fn(
 		}
 	}
 
-	(Rendered, Failed)
+	(Rendered, Skipped, Failed)
 }
 
 use Evidential::Record::Word::Enum::Enum as Word;

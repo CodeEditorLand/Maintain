@@ -1,9 +1,15 @@
-//! # Regenerate::Stage: the closed ordered post-hold pipeline stages
+//! # Regenerate::Stage: the seven-stage CLI view over the shared stage DAG
 //!
 //! ## Contract
 //!
-//! - `Enum`: the seven stages in execution order. `All()` returns that order
-//!   once; no second list exists.
+//! - `Enum`: the seven Regenerate CLI stages in execution order. `All()`
+//!   returns that order once; no second list exists. Each variant projects the
+//!   semantic metadata (`Label`, `Owner`, `Command`, `Green`, `Red`) and stage
+//!   grouping from the single DAG owner `Build::Pipeline::Stage`; this module
+//!   owns no parallel metadata table.
+//! - `Stages(&self)` returns the fine `Build::Pipeline::Stage` nodes grouped by
+//!   one CLI stage; `For_Pipeline_Stage(Node)` maps a DAG node back to its CLI
+//!   stage (or `None` for Build-only stages).
 //! - `Label`, `Owner`, `Command`, `Green`, `Red`: the exact command and
 //!   expected green/red states for one stage, used by `Regenerate --DryRun` and
 //!   the task report.
@@ -13,20 +19,21 @@
 //! - `MUST` keep `Maintain Codegen` as the All pass over
 //!   `Codegen::Engine::All::Operations::Const`; there is no `Codegen All` clap
 //!   spelling.
-//! - The seven-stage list stays closed: the pre-Gate Knowledge store
-//!   compaction is part of the `MaintainGate` settle before `Gate::Fn`, not
-//!   an eighth stage.
+//! - The seven-stage list stays closed: the pre-Gate Knowledge store compaction
+//!   is part of the `MaintainGate` settle before `Gate::Fn` (the `StoreCompact`
+//!   node grouped under `MaintainGate`), not an eighth stage.
 
-/// One stage in the ordered post-hold regeneration pipeline.
+/// One stage in the ordered post-hold regeneration CLI view.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Enum {
 	/// Run `Rest Fact` and publish the typed fact rows.
 	RestInspectFact,
 
-	/// Run every code generator in `Codegen::Engine::All`.
+	/// Run ordering, facts ensure and every code generator in order.
 	MaintainCodegen,
 
-	/// Emit every non-`BuildOnly` catalog derivation in producer order.
+	/// Emit every selected catalog derivation in producer order and publish
+	/// StateAuthority rows.
 	MaintainDerivations,
 
 	/// Write and publish the generated-artifact provenance ledger.
@@ -57,6 +64,111 @@ impl Enum {
 		]
 	}
 
+	/// The representative semantic DAG stage whose metadata this CLI stage
+	/// projects.
+	pub const fn Pipeline_Stage(&self) -> crate::Build::Pipeline::Stage {
+		match self {
+			Self::RestInspectFact => {
+				crate::Build::Pipeline::Stage::RestInspectFact
+			},
+
+			Self::MaintainCodegen => crate::Build::Pipeline::Stage::Codegen,
+
+			Self::MaintainDerivations => {
+				crate::Build::Pipeline::Stage::Derivations
+			},
+
+			Self::MaintainProvenance => {
+				crate::Build::Pipeline::Stage::Provenance
+			},
+
+			Self::MaintainGate => crate::Build::Pipeline::Stage::Gate,
+
+			Self::MaintainImplementation => {
+				crate::Build::Pipeline::Stage::Implementation
+			},
+
+			Self::MaintainManual => crate::Build::Pipeline::Stage::Manual,
+		}
+	}
+
+	/// The fine DAG stages grouped by this CLI stage, in execution order.
+	pub const fn Stages(&self) -> &'static [crate::Build::Pipeline::Stage] {
+		match self {
+			Self::RestInspectFact => {
+				&[crate::Build::Pipeline::Stage::RestInspectFact]
+			},
+
+			Self::MaintainCodegen => {
+				&[
+					crate::Build::Pipeline::Stage::OrderCheck,
+					crate::Build::Pipeline::Stage::Facts,
+					crate::Build::Pipeline::Stage::Codegen,
+				]
+			},
+
+			Self::MaintainDerivations => {
+				&[
+					crate::Build::Pipeline::Stage::Derivations,
+					crate::Build::Pipeline::Stage::StateAuthorityPublish,
+				]
+			},
+
+			Self::MaintainProvenance => {
+				&[crate::Build::Pipeline::Stage::Provenance]
+			},
+
+			Self::MaintainGate => {
+				&[
+					crate::Build::Pipeline::Stage::StoreCompact,
+					crate::Build::Pipeline::Stage::Gate,
+				]
+			},
+
+			Self::MaintainImplementation => {
+				&[crate::Build::Pipeline::Stage::Implementation]
+			},
+
+			Self::MaintainManual => &[crate::Build::Pipeline::Stage::Manual],
+		}
+	}
+
+	/// The CLI stage that groups a semantic DAG stage, when one does.
+	pub const fn For_Pipeline_Stage(
+		Node:crate::Build::Pipeline::Stage,
+	) -> Option<Self> {
+		match Node {
+			crate::Build::Pipeline::Stage::RestInspectFact => {
+				Some(Self::RestInspectFact)
+			},
+
+			crate::Build::Pipeline::Stage::OrderCheck
+			| crate::Build::Pipeline::Stage::Facts
+			| crate::Build::Pipeline::Stage::Codegen => Some(Self::MaintainCodegen),
+
+			crate::Build::Pipeline::Stage::Derivations
+			| crate::Build::Pipeline::Stage::StateAuthorityPublish => {
+				Some(Self::MaintainDerivations)
+			},
+
+			crate::Build::Pipeline::Stage::Provenance => {
+				Some(Self::MaintainProvenance)
+			},
+
+			crate::Build::Pipeline::Stage::StoreCompact
+			| crate::Build::Pipeline::Stage::Gate => Some(Self::MaintainGate),
+
+			crate::Build::Pipeline::Stage::Implementation => {
+				Some(Self::MaintainImplementation)
+			},
+
+			crate::Build::Pipeline::Stage::Manual => Some(Self::MaintainManual),
+
+			crate::Build::Pipeline::Stage::RegistryProjectionPublish
+			| crate::Build::Pipeline::Stage::Integrality => None,
+		}
+	}
+
 	/// One-based position in the pipeline.
 	pub const fn Order(&self) -> u8 {
 		match self {
@@ -77,147 +189,19 @@ impl Enum {
 	}
 
 	/// The human-readable stage label.
-	pub const fn Label(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => "Rest Inspect Fact",
-
-			Self::MaintainCodegen => "Maintain Codegen",
-
-			Self::MaintainDerivations => "Maintain Derivations",
-
-			Self::MaintainProvenance => "Maintain Provenance",
-
-			Self::MaintainGate => "Maintain Gate",
-
-			Self::MaintainImplementation => "Maintain Implementation",
-
-			Self::MaintainManual => "Maintain Manual",
-		}
-	}
+	pub const fn Label(&self) -> &'static str { self.Pipeline_Stage().Label() }
 
 	/// The source owner that implements the stage.
-	pub const fn Owner(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => {
-				"Element/Rest/Configuration/Source/CLI/Run/Inspect/Fact.rs"
-			},
-
-			Self::MaintainCodegen => {
-				"Element/Maintain/Configuration/Source/Codegen/Engine/All/Fn.rs"
-			},
-
-			Self::MaintainDerivations => {
-				"Element/Maintain/Configuration/Source/Derivation/Catalog.rs"
-			},
-
-			Self::MaintainProvenance => {
-				"Element/Maintain/Configuration/Source/Provenance/Run.rs"
-			},
-
-			Self::MaintainGate => {
-				"Element/Maintain/Configuration/Source/Gate.rs"
-			},
-
-			Self::MaintainImplementation => {
-				"Element/Maintain/Implementation/Source/Implementation/Derive/Write.rs"
-			},
-
-			Self::MaintainManual => {
-				"Element/Maintain/Configuration/Source/Manual/Run.rs"
-			},
-		}
-	}
+	pub const fn Owner(&self) -> &'static str { self.Pipeline_Stage().Owner() }
 
 	/// The exact standalone command for this stage.
 	pub const fn Command(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => {
-				"Element/Rest/Target/debug/Rest.exe Fact (working directory Element/Rest)"
-			},
-
-			Self::MaintainCodegen => {
-				"Target/debug/Maintain.exe Codegen <Operation> for every Codegen::Engine::All::Operations::Const entry, in order (no Codegen All spelling exists)"
-			},
-
-			Self::MaintainDerivations => {
-				"Target/debug/Maintain.exe Derivations Emit"
-			},
-
-			Self::MaintainProvenance => "Target/debug/Maintain.exe Provenance",
-
-			Self::MaintainGate => "Target/debug/Maintain.exe Gate",
-
-			Self::MaintainImplementation => {
-				"Target/debug/Maintain.exe Implementation"
-			},
-
-			Self::MaintainManual => "Target/debug/Maintain.exe Manual",
-		}
+		self.Pipeline_Stage().Command()
 	}
 
 	/// What a green result proves.
-	pub const fn Green(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => {
-				"exit 0; typed rows are published to Target/Knowledge.redb and Maintain Facts reports current"
-			},
-
-			Self::MaintainCodegen => {
-				"every generator exits 0 and Maintain Codegen <Operation> --Check reports no difference"
-			},
-
-			Self::MaintainDerivations => {
-				"every domain emits or is current and Derivations Check prints derivations: current"
-			},
-
-			Self::MaintainProvenance => {
-				"exit 0; the provenance ledger is written and Provenance --Check has no findings"
-			},
-
-			Self::MaintainGate => {
-				"pre-Gate settle compacts Target/Knowledge.redb through Store::Derived::Compact::Fn (absent store is a no-op), then every Gate::Fn outcome has Passed=true"
-			},
-
-			Self::MaintainImplementation => {
-				"exit 0; the implementation ledger is written and Implementation --Check reports current"
-			},
-
-			Self::MaintainManual => {
-				"exit 0; the generated manual is written and Manual --Check reports current"
-			},
-		}
-	}
+	pub const fn Green(&self) -> &'static str { self.Pipeline_Stage().Green() }
 
 	/// What a red result names.
-	pub const fn Red(&self) -> &'static str {
-		match self {
-			Self::RestInspectFact => {
-				"missing Rest binary, non-zero Rest Fact exit, or stale rows after the scan"
-			},
-
-			Self::MaintainCodegen => {
-				"any generator refusal or Codegen --Check difference"
-			},
-
-			Self::MaintainDerivations => {
-				"any domain Emit failure or stale/missing artifact"
-			},
-
-			Self::MaintainProvenance => {
-				"provenance write or derivation failure"
-			},
-
-			Self::MaintainGate => {
-				"compaction refusal or any failed Gate outcome; the refusal names every failed outcome"
-			},
-
-			Self::MaintainImplementation => {
-				"implementation derivation or write failure"
-			},
-
-			Self::MaintainManual => {
-				"manual render/write failure or Manual --Check difference"
-			},
-		}
-	}
+	pub const fn Red(&self) -> &'static str { self.Pipeline_Stage().Red() }
 }

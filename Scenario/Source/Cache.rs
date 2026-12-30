@@ -1,0 +1,776 @@
+//! # Scenario::Cache: shared pass-outcome cache for scenario runs
+//!
+//! ## Contract
+//!
+//! - Reuses the existing `Hosted::Stage::Cache` ledger under the same
+//!   verification namespace and stage as Maintain's `Test::Impact` (namespace
+//!   `maintain-test`, stage `Maintain.Test`, slot `scenario:<ID>`), with the
+//!   same `land.verification-outcome/1` pass row shape, so
+//!   `Validate::Incremental::Outcomes` and `Performance::Metrics` see scenario
+//!   pass outcomes without a second cache, store kind or JSON artifact.
+//! - `Identity(Land_Root, Definition, DryRun, Overrides)`: semantic identity
+//!   from the canonical definition JSON digest, sorted overrides and any
+//!   override-referenced existing file/directory tree digests, dry-run flag,
+//!   adapter and configuration digest through
+//!   `Generator::Provenance::Digest::Configuration_Digest`; no binary stamps,
+//!   mtimes or host-specific values.
+//! - `Run_Outcome(Land_Root, Definition, DryRun, Overrides, Body)`: probes a
+//!   verified pass; a hit replays the cached report and artifacts and skips
+//!   `Body`; a miss or uncached run calls `Body` and records only a `PASS`
+//!   verdict. A failed verdict or `Err` is never recorded and always reruns.
+//!   `Run_Outcome_With(..., Bypass, Body)` is the same with an explicit
+//!   Full/Release cache bypass that records nothing and reports
+//!   `Uncached`/`Always_Run`.
+//! - `Is_Negative_Control(Definition)`: a scenario whose ID contains
+//!   `negative-control` or that declares any step with `Expect = fail`/`skip`
+//!   bypasses the cache and always executes; `DryRun` runs also bypass it.
+//! - `Encode`/`Decode`: the cached report and artifacts are one canonical JSON
+//!   payload stored as a verified content-addressed object
+//!   (`Hosted::Stage::Cache::Store_Object`/`Read_Object`); a corrupt or
+//!   missing object is a miss. Report writing and artifact emission in
+//!   `Scenario::Command` stay identical on a hit because the full
+//!   `Run_Result` is replayed.
+//! - `Owner` and stage telemetry: `Runner::Run` records one
+//!   `Maintain.Test` `Hosted::Stage::Record` per scenario run with cache
+//!   status, why-rebuilt, wall time, success and digests so
+//!   `Performance::Metrics` verification rows include scenario outcomes.
+//!
+//! ## Limits
+//!
+//! - Only overrides that name existing files/directories are digested; a
+//!   scenario whose external state is not named in its definition or
+//!   overrides is cached by definition/config only (advisory local state, the
+//!   same trust model as the shared stage cache).
+//! - A cached payload whose report/artifacts object is corrupt or missing is a
+//!   miss and re-executes the scenario.
+
+/// Shared verification outcome schema tag.
+pub const Schema:&str = "land.verification-outcome/1";
+
+/// Verification stage shared with Maintain's test outcomes.
+pub const Stage:&str = "Maintain.Test";
+
+/// Verification namespace shared with Maintain's test outcomes.
+pub const Namespace:&str = "maintain-test";
+
+/// Source owner path recorded in stage telemetry.
+pub const Owner:&str = "Element/Maintain/Scenario/Source/Cache.rs";
+
+/// The cache slot name of one scenario definition.
+pub fn Name_Of(Definition:&super::Model::Definition) -> String {
+	format!("scenario:{}", Definition.ID)
+}
+
+/// Virtual pass-outcome row location for one scenario slot.
+pub fn Outcome_At(Name:&str) -> String {
+	Hosted::Derivation::Output_Identity_At(&format!(
+		"Verification.{Stage}.{Name}"
+	))
+}
+
+/// Canonical pass-outcome digest for one scenario slot.
+pub fn Outcome_Digest(Name:&str) -> String {
+	Hosted::Stage::Digest_Parts(&[Schema, Stage, Name, "pass"])
+}
+
+/// The single virtual pass-outcome row for one scenario slot.
+pub fn Pass_Output(Name:&str) -> Hosted::Stage::Cache::Output {
+	Hosted::Stage::Cache::Output {
+		At:Outcome_At(Name),
+
+		Digest:Outcome_Digest(Name),
+	}
+}
+
+/// Virtual cached report/artifacts row location for one scenario slot.
+pub fn Report_At(Name:&str) -> String {
+	Hosted::Derivation::Output_Identity_At(&format!("ScenarioReport.{Name}"))
+}
+
+/// Whether a scenario is a negative control that must always execute uncached.
+pub fn Is_Negative_Control(Definition:&super::Model::Definition) -> bool {
+	Definition.ID.contains("negative-control")
+		|| Definition.Steps.iter().any(|Step| {
+			matches!(Step.Expect.as_deref(), Some("fail") | Some("skip"))
+		})
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+struct Payload {
+	Report:super::Report::Report,
+
+	Artifacts:bbtree::unsync::BBTreeMap<String, serde_json::Value>,
+}
+
+/// Encode one run result canonically for content-addressed replay.
+pub fn Encode(Result:&super::Runner::Run_Result) -> Vec<u8> {
+	serde_json::to_vec(&Payload {
+		Report:Result.Report.clone(),
+
+		Artifacts:Result.Artifacts.clone(),
+	})
+	.unwrap_or_default()
+}
+
+/// Decode one cached run result; `None` when the payload is malformed.
+pub fn Decode(Bytes:&[u8]) -> Option<super::Runner::Run_Result> {
+	let Payload:Payload = serde_json::from_slice(Bytes).ok()?;
+
+	Some(super::Runner::Run_Result {
+		Report:Payload.Report,
+
+		Artifacts:Payload.Artifacts,
+	})
+}
+
+fn Override_Digest(Land_Root:&std::path::Path, Value:&str) -> Option<String> {
+	let Candidate = std::path::Path::new(Value);
+
+	let At = match Candidate.is_absolute() {
+		true => Candidate.to_path_buf(),
+
+		false => Land_Root.join(Candidate),
+	};
+
+	if At.is_file() {
+		Hosted::Digest::Tree::File(&At)
+			.ok()
+			.map(|(Sha, Bytes)| format!("file:{Sha}:{Bytes}"))
+	} else if At.is_dir() {
+		Hosted::Digest::Tree::Directory(&At)
+			.ok()
+			.map(|(Sha, Bytes)| format!("dir:{Sha}:{Bytes}"))
+	} else {
+		None
+	}
+}
+
+/// Build the semantic cache identity and input digest of one scenario run.
+pub fn Identity(
+	Land_Root:&std::path::Path,
+
+	Definition:&super::Model::Definition,
+
+	DryRun:bool,
+
+	Overrides:&bbtree::unsync::BBTreeMap<String, String>,
+) -> Result<(Hosted::Stage::Cache::Identity, String), String> {
+	let Name = Name_Of(Definition);
+
+	let Definition_Bytes = serde_json::to_vec(Definition)
+		.map_err(|Error| format!("scenario definition JSON: {Error}"))?;
+
+	let Definition_Digest = Hosted::Digest::Bytes::Fn(&Definition_Bytes);
+
+	let mut Parts:Vec<String> = vec![
+		String::from("land.scenario-input/1"),
+		Schema.to_string(),
+		Definition_Digest,
+		format!("dry_run={DryRun}"),
+		format!("adapter={}", Definition.Adapter),
+	];
+
+	for (Key, Value) in Overrides {
+		Parts.push(format!("override:{Key}={Value}"));
+
+		if let Some(Digest) = Override_Digest(Land_Root, Value) {
+			Parts.push(format!("override-digest:{Key}={Digest}"));
+		}
+	}
+
+	let Refs:Vec<&str> = Parts.iter().map(String::as_str).collect();
+
+	let Input = Hosted::Stage::Digest_Parts(&Refs);
+
+	let Owner = Hosted::Stage::Digest_Parts(&[
+		"land.scenario-owner/1",
+		Schema,
+		"scenario-runner",
+	]);
+
+	let Generator = Hosted::Stage::Digest_Parts(&[
+		"land.scenario-generator/1",
+		Schema,
+		Stage,
+		Name.as_str(),
+		Definition.Adapter.as_str(),
+	]);
+
+	let Dry = match DryRun {
+		true => "true",
+
+		false => "false",
+	};
+
+	let Configuration = Generator::Provenance::Digest::Configuration_Digest(&[
+		("stage", Stage),
+		("schema", Schema),
+		("name", Name.as_str()),
+		("dry_run", Dry),
+		("adapter", Definition.Adapter.as_str()),
+	]);
+
+	let Combined = Hosted::Stage::Digest_Parts(&[
+		"land.verification-identity/1",
+		Schema,
+		Input.as_str(),
+		Owner.as_str(),
+	]);
+
+	let Identity = Hosted::Stage::Cache::Identity::New(
+		Namespace, &Name, &Generator,
+	)
+	.With_Input(&Combined)
+	.With_Configuration(&Configuration);
+
+	if !Identity.Valid() {
+		return Err(format!("invalid scenario cache identity for {Name}"));
+	}
+
+	Ok((Identity, Input))
+}
+
+/// Result of probing, running and recording one scenario outcome.
+pub struct Verdict {
+	/// Scenario result (a cache hit replays a prior pass).
+	pub Result:Result<super::Runner::Run_Result, String>,
+
+	/// Cache outcome (`Hit`, `Miss` or `Uncached`).
+	pub Cache:Hosted::Stage::Cache_Status,
+
+	/// Why the scenario ran or its outcome was reused.
+	pub Why:Hosted::Stage::Why_Rebuilt,
+
+	/// Input digest of the identity, when one was built.
+	pub Input_Digest:Option<String>,
+
+	/// Canonical pass-outcome digest, when the scenario passed.
+	pub Output_Digest:Option<String>,
+
+	/// Whether this run wrote a pass marker.
+	pub Recorded:bool,
+}
+
+fn Probe_Decision(
+	Land_Root:&std::path::Path,
+
+	Identity:&Hosted::Stage::Cache::Identity,
+
+	Name:&str,
+) -> (
+	Option<super::Runner::Run_Result>,
+	Hosted::Stage::Cache_Status,
+	Hosted::Stage::Why_Rebuilt,
+) {
+	let Manager = Hosted::Stage::Cache::Manager_Of(Land_Root);
+
+	let Expected = Pass_Output(Name);
+
+	let Report_Row = Report_At(Name);
+
+	let Decision = Hosted::Stage::Cache::Probe(&Manager, Identity, |Outputs| {
+		if Outputs.len() == 2
+			&& Outputs[0].At == Expected.At
+			&& Outputs[0].Digest == Expected.Digest
+			&& Outputs[1].At == Report_Row
+			&& !Outputs[1].Digest.is_empty()
+		{
+			Hosted::Stage::Cache::Output_State::Current
+		} else if Outputs.is_empty() {
+			Hosted::Stage::Cache::Output_State::Missing
+		} else {
+			Hosted::Stage::Cache::Output_State::Changed
+		}
+	});
+
+	if Decision.Is_Hit() {
+		if let Some(Marker) = Decision.Marker() {
+			if let Some(Report_Output) = Marker.Outputs.get(1) {
+				if let Some(Bytes) = Hosted::Stage::Cache::Read_Object(
+					&Manager,
+					&Report_Output.Digest,
+				) {
+					if Hosted::Digest::Bytes::Fn(&Bytes) == Report_Output.Digest {
+						if let Some(Cached) = Decode(&Bytes) {
+							return (
+								Some(Cached),
+								Hosted::Stage::Cache_Status::Hit,
+								Hosted::Stage::Why_Rebuilt::Current,
+							);
+						}
+					}
+				}
+			}
+		}
+
+		return (
+			None,
+			Hosted::Stage::Cache_Status::Miss,
+			Hosted::Stage::Why_Rebuilt::Output_Changed,
+		);
+	}
+
+	(None, Decision.Cache(), Decision.Why())
+}
+
+/// Record one passing scenario result in the shared stage cache.
+pub fn Record(
+	Land_Root:&std::path::Path,
+
+	Identity:&Hosted::Stage::Cache::Identity,
+
+	Name:&str,
+
+	Result:&super::Runner::Run_Result,
+) -> bool {
+	let Manager = Hosted::Stage::Cache::Manager_Of(Land_Root);
+
+	let Bytes = Encode(Result);
+
+	if Bytes.is_empty() {
+		return false;
+	}
+
+	let Digest = Hosted::Digest::Bytes::Fn(&Bytes);
+
+	if !Hosted::Stage::Cache::Store_Object(&Manager, &Digest, &Bytes) {
+		return false;
+	}
+
+	let Outputs = vec![
+		Pass_Output(Name),
+
+		Hosted::Stage::Cache::Output {
+			At:Report_At(Name),
+
+			Digest,
+		},
+	];
+
+	let Output_Digest = Hosted::Stage::Cache::Digest_Outputs(&Outputs);
+
+	let Marker =
+		Hosted::Stage::Cache::Marker::New(Stage, Identity, &Output_Digest, Outputs);
+
+	Hosted::Stage::Cache::Record(&Manager, Land_Root, Identity, &Marker)
+}
+
+/// Probe, run and record one scenario outcome through the shared pass cache.
+pub fn Run_Outcome<F>(
+	Land_Root:&std::path::Path,
+
+	Definition:&super::Model::Definition,
+
+	DryRun:bool,
+
+	Overrides:&bbtree::unsync::BBTreeMap<String, String>,
+
+	Body:F,
+) -> Verdict
+where
+	F: FnOnce() -> Result<super::Runner::Run_Result, String>,
+{
+	Run_Outcome_With(Land_Root, Definition, DryRun, Overrides, false, Body)
+}
+
+/// `Run_Outcome` with an explicit cache bypass for Full/Release runs and
+/// callers that must execute the scenario uncached; a bypassed run records no
+/// pass marker and reports `Uncached`/`Always_Run`.
+pub fn Run_Outcome_With<F>(
+	Land_Root:&std::path::Path,
+
+	Definition:&super::Model::Definition,
+
+	DryRun:bool,
+
+	Overrides:&bbtree::unsync::BBTreeMap<String, String>,
+
+	Bypass:bool,
+
+	Body:F,
+) -> Verdict
+where
+	F: FnOnce() -> Result<super::Runner::Run_Result, String>,
+{
+	let Name = Name_Of(Definition);
+
+	let Cacheable = !Bypass && !DryRun && !Is_Negative_Control(Definition);
+
+	if Cacheable {
+		if let Ok((Identity, Input)) =
+			Identity(Land_Root, Definition, DryRun, Overrides)
+		{
+			let (Cached, Cache, Why) =
+				Probe_Decision(Land_Root, &Identity, &Name);
+
+			if let Some(Cached) = Cached {
+				return Verdict {
+					Result:Ok(Cached),
+
+					Cache,
+
+					Why,
+
+					Input_Digest:Some(Input),
+
+					Output_Digest:Some(Outcome_Digest(&Name)),
+
+					Recorded:false,
+				};
+			}
+
+			let Result = Body();
+
+			let Passed = match &Result {
+				Ok(Each) => Each.Report.Verdict == super::Report::Verdict::Pass,
+
+				Err(_) => false,
+			};
+
+			let Recorded = match (&Result, Passed) {
+				(Ok(Each), true) => Record(Land_Root, &Identity, &Name, Each),
+
+				_ => false,
+			};
+
+			let Output_Digest = match Passed {
+				true => Some(Outcome_Digest(&Name)),
+
+				false => None,
+			};
+
+			return Verdict {
+				Result,
+
+				Cache,
+
+				Why,
+
+				Input_Digest:Some(Input),
+
+				Output_Digest,
+
+				Recorded,
+			};
+		}
+	}
+
+	let Disabled = Cacheable && !Hosted::Cache::Enabled::Fn();
+
+	let Result = Body();
+
+	let Passed = match &Result {
+		Ok(Each) => Each.Report.Verdict == super::Report::Verdict::Pass,
+
+		Err(_) => false,
+	};
+
+	let Output_Digest = match Passed {
+		true => Some(Outcome_Digest(&Name)),
+
+		false => None,
+	};
+
+	Verdict {
+		Result,
+
+		Cache:Hosted::Stage::Cache_Status::Uncached,
+
+		Why:match Disabled {
+			true => Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+
+			false => Hosted::Stage::Why_Rebuilt::Always_Run,
+		},
+
+		Input_Digest:None,
+
+		Output_Digest,
+
+		Recorded:false,
+	}
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	use std::ffi::OsString;
+	use std::path::{Path, PathBuf};
+	use std::sync::Mutex;
+
+	use crate::Model;
+	use crate::Report;
+	use crate::Runner;
+
+	static SERIAL:Mutex<()> = Mutex::new(());
+
+	struct Guard {
+		Shared:Option<OsString>,
+
+		Reactor:Option<OsString>,
+	}
+
+	impl Guard {
+		fn New(Root:&Path) -> Self {
+			let Shared = std::env::var_os("LAND_SHARED_CACHE");
+
+			let Reactor = std::env::var_os("LAND_REACTOR_BUILD");
+
+			// SAFETY: every test in this module holds SERIAL and restores the
+			// previous values through Drop before the next test runs.
+			unsafe {
+				std::env::set_var(
+					"LAND_SHARED_CACHE",
+					Root.join("Target/build-reactor"),
+				);
+
+				std::env::set_var("LAND_REACTOR_BUILD", "1");
+			}
+
+			Guard { Shared, Reactor }
+		}
+	}
+
+	impl Drop for Guard {
+		fn drop(&mut self) {
+			// SAFETY: see Guard::New.
+			unsafe {
+				match &self.Shared {
+					Some(Value) => {
+						std::env::set_var("LAND_SHARED_CACHE", Value)
+					},
+
+					None => std::env::remove_var("LAND_SHARED_CACHE"),
+				}
+
+				match &self.Reactor {
+					Some(Value) => {
+						std::env::set_var("LAND_REACTOR_BUILD", Value)
+					},
+
+					None => std::env::remove_var("LAND_REACTOR_BUILD"),
+				}
+			}
+		}
+	}
+
+	fn Temp(Label:&str) -> PathBuf {
+		static NEXT:std::sync::atomic::AtomicUsize =
+			std::sync::atomic::AtomicUsize::new(0);
+
+		let Root = std::env::temp_dir().join(format!(
+			"land-scenario-cache-{Label}-{}-{}",
+			std::process::id(),
+			NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+		));
+
+		let _ = std::fs::remove_dir_all(&Root);
+
+		std::fs::create_dir_all(Root.join("Target")).expect("create temp root");
+
+		Root
+	}
+
+	fn Definition(ID:&str) -> Model::Definition {
+		Model::Definition {
+			Schema:String::new(),
+
+			ID:ID.to_string(),
+
+			Title:None,
+
+			Adapter:String::from("selftest"),
+
+			Description:None,
+
+			Metadata:bbtree::unsync::BBTreeMap::new(),
+
+			Steps:Vec::new(),
+		}
+	}
+
+	fn Result_With(Verdict:Report::Verdict) -> Runner::Run_Result {
+		let mut Report = Report::Report::default();
+
+		Report.Verdict = Verdict;
+
+		Runner::Run_Result {
+			Report,
+
+			Artifacts:bbtree::unsync::BBTreeMap::new(),
+		}
+	}
+
+	#[test]
+	fn Identity_Is_Semantic_And_Changes_With_Definition_Overrides_And_Path_Digests() {
+		let _Serial = SERIAL.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		let Root = Temp("identity");
+
+		std::fs::create_dir_all(Root.join("Fixture")).expect("fixture dir");
+
+		std::fs::write(Root.join("Fixture/input.txt"), "one").expect("fixture file");
+
+		let Overrides = bbtree::unsync::BBTreeMap::new();
+
+		let Definition = Definition("selftest-cache");
+
+		let (First, Input) =
+			Identity(&Root, &Definition, false, &Overrides).expect("identity");
+
+		let (Second, Input_Again) =
+			Identity(&Root, &Definition, false, &Overrides).expect("identity again");
+
+		assert_eq!(First, Second);
+
+		assert_eq!(Input, Input_Again);
+
+		let mut Changed = Definition.clone();
+
+		Changed.Metadata.insert(String::from("key"), String::from("value"));
+
+		let (Definition_Changed, Input_Definition) =
+			Identity(&Root, &Changed, false, &Overrides).expect("changed");
+
+		assert_ne!(First, Definition_Changed);
+
+		assert_ne!(Input, Input_Definition);
+
+		let (Dry, Input_Dry) =
+			Identity(&Root, &Definition, true, &Overrides).expect("dry");
+
+		assert_ne!(First, Dry);
+
+		assert_ne!(Input, Input_Dry);
+
+		let mut With_Override = bbtree::unsync::BBTreeMap::new();
+
+		With_Override.insert(
+			String::from("package_directory"),
+			String::from("Fixture"),
+		);
+
+		let (Override_Identity, Input_Override) =
+			Identity(&Root, &Definition, false, &With_Override).expect("override");
+
+		assert_ne!(First, Override_Identity);
+
+		assert!(Input_Override.contains("override-digest:package_directory=dir:"));
+
+		std::fs::write(Root.join("Fixture/input.txt"), "two").expect("fixture change");
+
+		let (Path_Changed, Input_Path) =
+			Identity(&Root, &Definition, false, &With_Override).expect("path change");
+
+		assert_ne!(Override_Identity, Path_Changed);
+
+		assert_ne!(Input_Override, Input_Path);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+
+	#[test]
+	fn Negative_Controls_And_Failures_Never_Cache_And_Pass_Replays_And_Invalidates() {
+		let _Serial = SERIAL.lock().unwrap_or_else(|Each| Each.into_inner());
+
+		let Root = Temp("outcome");
+
+		let _Guard = Guard::New(&Root);
+
+		let Overrides = bbtree::unsync::BBTreeMap::new();
+
+		let Definition = Definition("selftest-cache");
+
+		let Calls = std::cell::Cell::new(0usize);
+
+		let Failed = Run_Outcome(&Root, &Definition, false, &Overrides, || {
+			Calls.set(Calls.get() + 1);
+
+			Ok(Result_With(Report::Verdict::Fail))
+		});
+
+		assert_eq!(Calls.get(), 1);
+
+		assert!(Failed.Result.is_ok());
+
+		assert!(!Failed.Recorded);
+
+		assert!(Failed.Output_Digest.is_none());
+
+		let Retry = Run_Outcome(&Root, &Definition, false, &Overrides, || {
+			Calls.set(Calls.get() + 1);
+
+			Ok(Result_With(Report::Verdict::Pass))
+		});
+
+		assert_eq!(Calls.get(), 2);
+
+		assert!(Retry.Recorded);
+
+		let Cached = Run_Outcome(&Root, &Definition, false, &Overrides, || {
+			Calls.set(Calls.get() + 1);
+
+			Err(String::from("must not run"))
+		});
+
+		assert_eq!(Calls.get(), 2);
+
+		assert!(matches!(Cached.Cache, Hosted::Stage::Cache_Status::Hit));
+
+		assert!(Cached.Result.is_ok());
+
+		let mut Changed = Definition.clone();
+
+		Changed.Metadata.insert(String::from("v"), String::from("2"));
+
+		let Invalidated = Run_Outcome(&Root, &Changed, false, &Overrides, || {
+			Calls.set(Calls.get() + 1);
+
+			Ok(Result_With(Report::Verdict::Pass))
+		});
+
+		assert_eq!(Calls.get(), 3);
+
+		assert!(Invalidated.Recorded);
+
+		let Dry = Run_Outcome(&Root, &Definition, true, &Overrides, || {
+			Calls.set(Calls.get() + 1);
+
+			Ok(Result_With(Report::Verdict::Pass))
+		});
+
+		assert_eq!(Calls.get(), 4);
+
+		assert!(!Dry.Recorded);
+
+		assert!(matches!(Dry.Cache, Hosted::Stage::Cache_Status::Uncached));
+
+		let mut Negative = Definition.clone();
+
+		Negative.ID = String::from("runner-negative-control");
+
+		assert!(Is_Negative_Control(&Negative));
+
+		let Negative_Run = Run_Outcome(&Root, &Negative, false, &Overrides, || {
+			Calls.set(Calls.get() + 1);
+
+			Ok(Result_With(Report::Verdict::Pass))
+		});
+
+		assert_eq!(Calls.get(), 5);
+
+		assert!(!Negative_Run.Recorded);
+
+		let Negative_Again = Run_Outcome(&Root, &Negative, false, &Overrides, || {
+			Calls.set(Calls.get() + 1);
+
+			Ok(Result_With(Report::Verdict::Pass))
+		});
+
+		assert_eq!(Calls.get(), 6);
+
+		assert!(!Negative_Again.Recorded);
+
+		let _ = std::fs::remove_dir_all(&Root);
+	}
+}

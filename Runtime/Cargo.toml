@@ -32,6 +32,8 @@ Hosted = { workspace = true }
 Evidential = { workspace = true }
 # The phase and outcome report shapes the report leaves carry.
 Pulse = { workspace = true }
+# The root-relative path normaliser and slash sort key the source walk uses.
+Spatial = { workspace = true }
 # The local `M!` lexeme name resolved against the shared Factory lexicon.
 Lexeme = { workspace = true }
 

@@ -41,6 +41,8 @@ pub fn Provenance() -> Hosted::Provenance::Emit::Generator {
 
 pub mod Project;
 
+pub mod Digest;
+
 pub mod Render;
 
 pub mod Resolve;

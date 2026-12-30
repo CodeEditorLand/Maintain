@@ -17,15 +17,10 @@
 fn Feature_Row_Builder_Keeps_Defaults_And_Overrides_Only_Named_Fields() {
 	let Row = FeatureRow::New(
 		"Example",
-
 		"Mountain",
-
 		"Feature",
-
 		Strategy::UpstreamTypeScriptShim,
-
 		Policy::OptIn,
-
 		"summary",
 	)
 	.Hosts(&["Tauri"])

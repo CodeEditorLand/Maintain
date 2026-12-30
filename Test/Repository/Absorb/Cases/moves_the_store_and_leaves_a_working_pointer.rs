@@ -84,12 +84,10 @@ fn Fn() {
 		)
 		.expect("commit");
 
-	let Target =
-		LibraryMaintain::Repository::Read::Locate::Open::Fn(&At).expect("open");
+	let Target = ::Repository::Read::Locate::Open::Fn(&At).expect("open");
 
-	let Report =
-		LibraryMaintain::Repository::Gitlink::Sync::Absorb::Fn(&Target, false)
-			.expect("absorb");
+	let Report = ::Repository::Gitlink::Sync::Absorb::Fn(&Target, false)
+		.expect("absorb");
 
 	assert!(Report.contains("absorbed 1"), "{}", Report);
 
@@ -113,9 +111,8 @@ fn Fn() {
 		"the moved store knows its work tree"
 	);
 
-	let Again =
-		LibraryMaintain::Repository::Gitlink::Sync::Absorb::Fn(&Target, false)
-			.expect("absorb again");
+	let Again = ::Repository::Gitlink::Sync::Absorb::Fn(&Target, false)
+		.expect("absorb again");
 
 	assert!(Again.contains("absorbed 0"), "{}", Again);
 

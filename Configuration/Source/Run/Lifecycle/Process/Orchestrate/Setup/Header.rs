@@ -36,7 +36,7 @@ pub(crate) fn Fn(Config:&RunConfig) {
 	Report::Detail(Word::Note, &[&format!("Watch mode: {}", WatchText)]);
 }
 
-use std::{collections::HashMap, process::Stdio};
+use std::process::Stdio;
 
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;

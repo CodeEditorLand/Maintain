@@ -22,37 +22,25 @@ pub struct Struct {
 
 	pub Consumers:Vec<crate::ServiceGraph::Model::Consumer>,
 
-	pub ByModule: std::collections::BTreeMap<
+	pub ByModule:BBTreeMap<String, Vec<crate::ServiceGraph::Model::Service>>,
+
+	pub BySymbol:BBTreeMap<String, Vec<crate::ServiceGraph::Model::Service>>,
+
+	pub ImportsByModule: BBTreeMap<
 		String,
-		Vec<crate::ServiceGraph::Model::Service>,
+		BBTreeMap<String, crate::ServiceGraph::Model::ImportBinding>,
 	>,
 
-	pub BySymbol: std::collections::BTreeMap<
-		String,
-		Vec<crate::ServiceGraph::Model::Service>,
-	>,
-
-	pub ImportsByModule: std::collections::BTreeMap<
-		String,
-		std::collections::BTreeMap<
-			String,
-			crate::ServiceGraph::Model::ImportBinding,
-		>,
-	>,
-
-	pub RefinedByModule: std::collections::BTreeMap<
-		String,
-		std::collections::BTreeMap<String, String>,
-	>,
+	pub RefinedByModule:BBTreeMap<String, BBTreeMap<String, String>>,
 
 	pub Registrations:Vec<crate::ServiceGraph::Model::Registration>,
 
-	pub RegistrantsByID: std::collections::BTreeMap<
-		String,
-		Vec<crate::ServiceGraph::Model::Registration>,
-	>,
+	pub RegistrantsByID:
+		BBTreeMap<String, Vec<crate::ServiceGraph::Model::Registration>>,
 
 	pub Unresolved:Vec<crate::ServiceGraph::Model::Unresolved>,
 
 	pub Dynamic:Vec<crate::ServiceGraph::Model::Dynamic>,
 }
+
+use bbtree::unsync::BBTreeMap;

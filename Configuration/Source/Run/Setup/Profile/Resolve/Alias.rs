@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Name:&str, Aliases:&HashMap<String, String>) -> String`: return the
+//! - `Fn(Name:&str, Aliases:&BBTreeMap<String, String>) -> String`: return the
 //!   alias for `Name` when present, else `Name` unchanged.
 //! - `MUST` read only the caller's `Aliases` table; no alias is built in
 //!   (mechanism: the function reads only its parameter).
@@ -15,8 +15,8 @@
 //! - Does not detect cycles or validate the alias target.
 
 /// Resolve a profile name through the alias table.
-pub fn Fn(Name:&str, Aliases:&HashMap<String, String>) -> String {
+pub fn Fn(Name:&str, Aliases:&BBTreeMap<String, String>) -> String {
 	Aliases.get(Name).cloned().unwrap_or_else(|| Name.to_string())
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;

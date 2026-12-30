@@ -5,37 +5,29 @@
 pub(crate) fn Fn(
 	LandRoot:&std::path::Path,
 
-	Environment:&std::collections::HashMap<String, String>,
-) -> Type<Option<crate::Icon::Set::Struct>> {
-	let Variant = match Environment.get("IconVariant") {
-		Some(_) => crate::Icon::Variant::Enum::Of_Environment(Environment),
-
-		None => {
-			Environment
-				.get("LandBundleProfile")
-				.and_then(|Name| crate::Icon::Variant::Enum::Of_Profile(Name))
-				.unwrap_or_else(|| {
-					crate::Icon::Variant::Enum::Of_Environment(Environment)
-				})
-		},
-	};
+	Environment:&BBTreeMap<String, String>,
+) -> Type<Option<::Icon::Set::Struct>> {
+	let Variant =
+		crate::Build::Resolution::Variant::Resolution::Environment::Fn(
+			Environment,
+		);
 
 	let Prefix = format!("Target/Icon/{}", Variant.Key());
 
 	let Output = LandRoot.join("Element").join("Mountain").join(&Prefix);
 
-	let Report = crate::Icon::Fn::Ensure(
+	let Report = ::Icon::Fn::Ensure(
 		LandRoot,
 		Variant,
 		&Output,
 		&Prefix,
-		crate::Icon::Set::Mode::Write,
+		::Icon::Set::Mode::Write,
 	)
 	.map_err(|Cause| Enum::Refused(format!("icon: {Cause}")))?;
 
 	// The workbench titlebar and the other product-logo consumers use the same
 	// resolved variant icon Tauri's window, bundle and tray receive.
-	let Workbench = crate::Icon::Workbench::Publish(LandRoot, Variant)
+	let Workbench = ::Icon::Workbench::Publish(LandRoot, Variant)
 		.map_err(|Cause| Enum::Refused(format!("icon: {Cause}")))?;
 
 	println!(
@@ -52,4 +44,5 @@ pub(crate) fn Fn(
 	Ok(Some(Report.Set))
 }
 
+use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::{Enum, Result::Type};

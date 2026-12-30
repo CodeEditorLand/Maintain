@@ -1,15 +1,12 @@
 //! # Build::Transaction::Bundle::Cache::Run: skip, repair or run the workbench bundle stage
 
 use std::{
-	collections::HashMap,
 	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		OnceLock,
-		atomic::{AtomicU64, Ordering},
-	},
+	sync::{Arc, OnceLock},
 	time::Duration,
 };
+
+use bbtree::unsync::BBTreeMap;
 
 use super::{Fingerprint, Marker, Outputs};
 use crate::Build::Transaction::Bundle::Contract::Request::Struct as Request;
@@ -30,11 +27,10 @@ fn Trace(What:&str) {
 /// First 12 hex characters of a digest, for trace lines.
 fn Short(Digest:&str) -> &str { Digest.get(..12).unwrap_or(Digest) }
 
-/// Where the markers and blobs live and the counters shared by every stage in
-/// this process.
+/// Where the markers and objects live and the shared process-local counters.
 #[derive(Clone)]
 pub(crate) struct Context {
-	/// Cache directory holding the marker records and `blobs/`.
+	/// Cache directory holding the marker records and `objects/`.
 	pub(crate) Dir:PathBuf,
 
 	/// Workspace root: relative cache overrides resolve against it.
@@ -57,17 +53,10 @@ impl Context {
 		let Workspace = Hosted::File::Workspace_Root::Fn(Root)
 			.unwrap_or_else(|| Root.to_path_buf());
 
-		let Dir = match Hosted::Environment::Read::String(
-			"LAND_REACTOR_BUNDLE_CACHE",
-		) {
-			Some(Explicit) if !Explicit.trim().is_empty() => {
-				let Given = PathBuf::from(Explicit.trim());
-
-				if Given.is_absolute() { Given } else { Workspace.join(Given) }
-			},
-
-			_ => Hosted::Cache::Shared::Root(&Workspace).join("bundle-cache"),
-		};
+		let Dir = Hosted::Cache::Layout::Resolve(
+			&Workspace,
+			Hosted::Cache::Layout::Kind::Bundle,
+		);
 
 		Self {
 			Dir,
@@ -99,75 +88,8 @@ fn Global_Counters() -> Arc<Counters> {
 	GLOBAL.get_or_init(|| Arc::new(Counters::default())).clone()
 }
 
-/// Fixed-size process counters: bounded memory regardless of cache size.
-#[derive(Default)]
-pub(crate) struct Counters {
-	Hits:AtomicU64,
-
-	Repairs:AtomicU64,
-
-	Misses:AtomicU64,
-
-	Skips:AtomicU64,
-
-	Pruned:AtomicU64,
-}
-
-/// One point-in-time copy of the counters.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Stats {
-	/// Runs skipped because the inputs, marker and bundle outputs all matched.
-	pub(crate) Hits:u64,
-
-	/// Runs where missing or altered outputs were restored from verified
-	/// blobs without running Rest.
-	pub(crate) Repairs:u64,
-
-	/// Runs that executed the full stage because the marker was absent or
-	/// stale, or an output could not be repaired.
-	pub(crate) Misses:u64,
-
-	/// Runs that executed the full stage without caching because the inputs
-	/// could not be fingerprinted safely.
-	pub(crate) Skips:u64,
-
-	/// Leftover temp files, old records and orphan blobs removed.
-	pub(crate) Pruned:u64,
-}
-
-impl Counters {
-	/// Record one verified hit.
-	fn Hit(&self) { self.Hits.fetch_add(1, Ordering::Relaxed); }
-
-	/// Record one repair.
-	fn Repair(&self) { self.Repairs.fetch_add(1, Ordering::Relaxed); }
-
-	/// Record one miss.
-	fn Miss(&self) { self.Misses.fetch_add(1, Ordering::Relaxed); }
-
-	/// Record one uncacheable skip.
-	fn Skip(&self) { self.Skips.fetch_add(1, Ordering::Relaxed); }
-
-	/// Record removed temp files, records and blobs.
-	fn Pruned(&self, Count:u64) {
-		self.Pruned.fetch_add(Count, Ordering::Relaxed);
-	}
-
-	/// Copy every counter without blocking other stages.
-	pub(crate) fn Snapshot(&self) -> Stats {
-		Stats {
-			Hits:self.Hits.load(Ordering::Relaxed),
-
-			Repairs:self.Repairs.load(Ordering::Relaxed),
-
-			Misses:self.Misses.load(Ordering::Relaxed),
-
-			Skips:self.Skips.load(Ordering::Relaxed),
-
-			Pruned:self.Pruned.load(Ordering::Relaxed),
-		}
-	}
-}
+/// The shared process-local decision counters (see `Hosted::Cache::Metrics`).
+pub(crate) use Hosted::Cache::Metrics::Counters;
 
 /// Cache decision of one bundle stage run.
 struct Decision {
@@ -207,8 +129,8 @@ impl Decision {
 /// Enabled by default (set `LAND_REACTOR_BUILD=0` to disable): with a stable
 /// fingerprint, skips `Full` when the marker still matches the inputs and the
 /// validated bundle outputs; repairs missing or altered outputs from verified
-/// blobs and re-validates; otherwise runs `Full` and records the marker and
-/// blobs on success. When explicitly disabled, calls `Full` directly and
+/// objects and re-validates; otherwise runs `Full` and records the marker and
+/// objects on success. When explicitly disabled, calls `Full` directly and
 /// touches no cache file. Cache I/O never fails the stage.
 ///
 /// `Full` runs the unchanged stage (Rest plus manifest validation) and returns
@@ -225,7 +147,7 @@ pub(crate) fn Fn<E>(
 
 	Generator:Option<&Path>,
 
-	Env:&HashMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
 	Full:impl FnOnce() -> Result<String, E>,
 
@@ -314,7 +236,7 @@ pub(crate) fn Fn_With<E>(
 
 	Generator:Option<&Path>,
 
-	Env:&HashMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
 	Full:impl FnOnce() -> Result<String, E>,
 
@@ -345,7 +267,7 @@ fn Fn_With_Decision<E>(
 
 	Generator:Option<&Path>,
 
-	Env:&HashMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
 	Full:impl FnOnce() -> Result<String, E>,
 
@@ -417,7 +339,7 @@ fn Fn_With_Decision<E>(
 
 						Context.Counters.Repair();
 
-						Context.Counters.Pruned(Temps);
+						Context.Counters.Pruned(0, Temps, 0);
 
 						if Temps > 0 {
 							Trace(&format!("gc: pruned {Temps} temp file(s)"));
@@ -488,7 +410,7 @@ fn Fn_With_Decision<E>(
 
 			Context.Counters.Miss();
 
-			Context.Counters.Pruned(Temps + Collected);
+			Context.Counters.Pruned(0, Temps + Collected, 0);
 
 			if Temps > 0 {
 				Trace(&format!("gc: pruned {Temps} temp file(s)"));

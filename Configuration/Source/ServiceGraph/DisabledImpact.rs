@@ -18,13 +18,12 @@ pub fn Fn(
 
 	Modules:&[String],
 ) -> Vec<crate::ServiceGraph::DisabledImpactEntry::Struct> {
-	let Disabled:std::collections::BTreeSet<String> = Modules
+	let Disabled:BBTreeSet<String> = Modules
 		.iter()
 		.map(|Each| crate::ServiceGraph::NormalizeModule::Fn(Each))
 		.collect();
 
-	let mut Affected:Vec<(String, std::collections::BTreeSet<String>)> =
-		Vec::new();
+	let mut Affected:Vec<(String, BBTreeSet<String>)> = Vec::new();
 
 	for Registration in &Graph.Registrations {
 		if !Disabled.contains(&Registration.registrant) {
@@ -36,7 +35,7 @@ pub fn Fn(
 		{
 			Entry.1.insert(Registration.registrant.clone());
 		} else {
-			let mut Registrants = std::collections::BTreeSet::new();
+			let mut Registrants = BBTreeSet::new();
 
 			Registrants.insert(Registration.registrant.clone());
 
@@ -60,7 +59,7 @@ pub fn Fn(
 			continue;
 		}
 
-		let Outside:std::collections::BTreeSet<String> = Graph
+		let Outside:BBTreeSet<String> = Graph
 			.Consumers
 			.iter()
 			.filter(|Consumer| {
@@ -88,3 +87,5 @@ pub fn Fn(
 
 	Impact
 }
+
+use bbtree::unsync::BBTreeSet;

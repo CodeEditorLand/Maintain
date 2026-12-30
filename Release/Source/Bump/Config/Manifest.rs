@@ -1,0 +1,15 @@
+//! # Release::Bump::Config::Manifest: The manifest file name (`Cargo.toml`).
+
+/// The manifest file name (`Cargo.toml`).
+pub const Const:&str = "Cargo.toml";
+
+use std::{
+	fs,
+	path::{Path, PathBuf},
+};
+
+use toml_edit::{DocumentMut, Item, Table, Value, value};
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+use ::Runtime::Pool;
+
+use crate::Member::Struct;

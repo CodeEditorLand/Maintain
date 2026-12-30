@@ -64,4 +64,4 @@ fn Fn() {
 
 use std::path::Path;
 
-use LibraryMaintain::Oracle;
+use Oracle;

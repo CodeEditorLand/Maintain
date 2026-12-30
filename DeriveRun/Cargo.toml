@@ -1,0 +1,40 @@
+# DeriveRun - the Run derivation cluster: run plan extraction and fingerprints
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DeriveRun - the Run derivation cluster: run plan extraction and fingerprints"
+edition.workspace = true
+license.workspace = true
+name = "DeriveRun"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DeriveRun"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+DeriveEditor = { workspace = true }
+Eliminate = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Runtime = { workspace = true }
+Spatial = { workspace = true }
+Style = { workspace = true }
+Tabular = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde_json = { workspace = true }
+syntax = { workspace = true }

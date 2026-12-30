@@ -2,9 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Sample, Baseline, Output, AcceptBaseline, Check, JSON, Plan, DryRun)`:
+//! - `Fn(Sample, Baseline, Output, AcceptBaseline, Check, JSON, Plan, DryRun,
+//!   Metrics, MetricsBaseline, MetricsOutput)`:
 //!   - `--Plan`: prints the benchmark catalog and relative budgets; writes
 //!     nothing.
+//!   - `--Metrics`: builds the unified `Performance::Metrics` report from the
+//!     stage-trace files named by `--Sample` rows whose source is
+//!     `Stage_Trace`, stores it as `performance/metrics-report`, and prints it
+//!     (`--JSON` prints the JSON report).
+//!   - `--MetricsBaseline`: stores the metrics report built from the stage
+//!     traces (or the existing stored `performance/metrics-report` when no
+//!     stage trace is supplied) as `performance/metrics-baseline`.
+//!   - `--MetricsOutput <path>`: exports the metrics report (or the stored one
+//!     when no stage trace is supplied); a `.jsonl` path writes JSONL, any
+//!     other path writes the pretty JSON report.
+//!   - `--Check` also evaluates the stored metrics report against the stored
+//!     metrics baseline through `Metrics::Check`.
 //!   - `--Sample <Benchmark>[=<path>]` (repeatable): extracts samples from the
 //!     existing trace owner for that benchmark (`size.*` rows read
 //!     `crate::Ownership::Size::Collect::Report`; every other row requires a
@@ -51,6 +64,12 @@ pub fn Fn(
 	Plan:bool,
 
 	DryRun:bool,
+
+	Metrics:bool,
+
+	MetricsBaseline:bool,
+
+	MetricsOutput:Option<std::path::PathBuf>,
 ) -> Type<()> {
 	let Root = Root::Fn::Fn()?;
 
@@ -62,11 +81,11 @@ pub fn Fn(
 		return Ok(());
 	}
 
-	let mut Values:std::collections::BTreeMap<String, Vec<u64>> =
-		std::collections::BTreeMap::new();
+	let mut Values:BBTreeMap<String, Vec<u64>> = BBTreeMap::new();
 
-	let mut Sources:std::collections::BTreeMap<String, Vec<String>> =
-		std::collections::BTreeMap::new();
+	let mut Sources:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
+
+	let mut Trace_Paths:Vec<std::path::PathBuf> = Vec::new();
 
 	for Entry in &Sample {
 		let (ID, Path_Text) = match Entry.split_once('=') {
@@ -115,6 +134,28 @@ pub fn Fn(
 		};
 
 		Sources.entry(Row.ID.to_string()).or_default().push(Label);
+
+		if Row.Source == super::Model::Source::Stage_Trace {
+			if let Some(Each) = &Path {
+				if !Trace_Paths.iter().any(|One| One == Each) {
+					Trace_Paths.push(Each.clone());
+				}
+			}
+		}
+	}
+
+	if Metrics || MetricsBaseline || MetricsOutput.is_some() {
+		return Handle_Metrics(
+			&Root,
+			&Trace_Paths,
+			Metrics,
+			MetricsBaseline,
+			MetricsOutput,
+			Check,
+			JSON,
+			DryRun,
+		)
+		.map_err(Enum::Refused);
 	}
 
 	let Baseline_Report = if let Some(Path) = &Baseline {
@@ -249,6 +290,8 @@ pub fn Fn(
 				)));
 			}
 
+			super::Metrics::Check(&Root).map_err(Enum::Refused)?;
+
 			if JSON {
 				println!(
 					"{}",
@@ -284,6 +327,8 @@ pub fn Fn(
 
 		super::Evaluate::Check(&Evaluated).map_err(Enum::Refused)?;
 
+		super::Metrics::Check(&Root).map_err(Enum::Refused)?;
+
 		return Ok(());
 	}
 
@@ -311,6 +356,232 @@ pub fn Fn(
 	}
 
 	Ok(())
+}
+
+fn Handle_Metrics(
+	Root:&std::path::Path,
+
+	Trace_Paths:&[std::path::PathBuf],
+
+	Metrics:bool,
+
+	MetricsBaseline:bool,
+
+	MetricsOutput:Option<std::path::PathBuf>,
+
+	Check:bool,
+
+	JSON:bool,
+
+	DryRun:bool,
+) -> Result<(), String> {
+	let Report = if !Trace_Paths.is_empty() {
+		let mut Sample = super::Metrics::Sample_From_Traces(Trace_Paths)?;
+
+		Sample.Outcomes = crate::Validate::Incremental::Outcomes(Root);
+
+		let Report = super::Metrics::Build(&Sample);
+
+		if !DryRun {
+			if Metrics || MetricsBaseline {
+				super::Metrics::Write_Report(Root, &Report)?;
+			}
+
+			if MetricsBaseline {
+				super::Metrics::Write_Baseline(Root, &Report)?;
+			}
+		}
+
+		Some(Report)
+	} else if MetricsBaseline {
+		let Some(Stored) = super::Metrics::Read_Report(Root)? else {
+			return Err(String::from(
+				"Performance --MetricsBaseline needs stage-trace --Sample <benchmark>=<path> paths or a stored metrics report",
+			));
+		};
+
+		if !DryRun {
+			super::Metrics::Write_Baseline(Root, &Stored)?;
+		}
+
+		Some(Stored)
+	} else if MetricsOutput.is_some() {
+		let Some(Stored) = super::Metrics::Read_Report(Root)? else {
+			return Err(String::from(
+				"Performance --MetricsOutput needs stage-trace --Sample <benchmark>=<path> paths or a stored metrics report",
+			));
+		};
+
+		Some(Stored)
+	} else if Metrics {
+		return Err(String::from(
+			"Performance --Metrics needs at least one stage-trace --Sample <benchmark>=<path>",
+		));
+	} else {
+		None
+	};
+
+	if let Some(Report) = &Report {
+		if let Some(Path) = MetricsOutput {
+			let JSONL = Path
+				.extension()
+				.and_then(|Each| Each.to_str())
+				.is_some_and(|Each| Each.eq_ignore_ascii_case("jsonl"));
+
+			let Text = if JSONL {
+				super::Metrics::Render_JSONL(Report)
+			} else {
+				super::Metrics::Render_JSON(Report)
+			};
+
+			if !DryRun {
+				Hosted::File::WriteAtomic::Fn(&Path, &Text)?;
+			}
+		}
+
+		Print_Metrics(Report, JSON);
+	}
+
+	if Check {
+		super::Metrics::Check(Root)?;
+	}
+
+	Ok(())
+}
+
+fn Print_Metrics(Report:&super::Metrics::Report, JSON:bool) {
+	if JSON {
+		print!("{}", super::Metrics::Render_JSON(Report));
+
+		return;
+	}
+
+	println!(
+		"performance metrics: stages={} owners={} runs={} failed={}",
+		Report.Fanout.Stages,
+		Report.Fanout.Owners,
+		Report.Fanout.Runs,
+		Report.Fanout.Failed,
+	);
+
+	for Stage in &Report.Stages {
+		println!(
+			"  {} [{}] runs={} hits={} repairs={} misses={} skips={} uncached={} failed={} wall={}ms rebuild={}ms",
+			Stage.Stage,
+			Stage.Owner,
+			Stage.Runs,
+			Stage.Hits,
+			Stage.Repairs,
+			Stage.Misses,
+			Stage.Skips,
+			Stage.Uncached,
+			Stage.Failed,
+			Stage.Wall_Millis,
+			Stage.Rebuild_Wall_Millis,
+		);
+	}
+
+	if let Some(Cache) = &Report.Cache {
+		println!(
+			"  cache: hits={} misses={} repairs={} skips={} evicted={} corrupt={} compaction_no_progress={} compaction_failed={}",
+			Cache.Hits,
+			Cache.Misses,
+			Cache.Repairs,
+			Cache.Skips,
+			Cache.Evicted,
+			Cache.Corrupt,
+			Cache.Compaction_No_Progress,
+			Cache.Compaction_Failed,
+		);
+	}
+
+	if let Some(Fact) = &Report.Fact_Scan {
+		println!(
+			"  fact-scan: files={} cached={} parsed={} index_hits={} index_misses={} removed={} renamed={} garbage_collected={} bytes_read={}",
+			Fact.Files,
+			Fact.Cached,
+			Fact.Parsed,
+			Fact.Index_Hits,
+			Fact.Index_Misses,
+			Fact.Removed,
+			Fact.Renamed,
+			Fact.Garbage_Collected,
+			Fact.Bytes_Read,
+		);
+	}
+
+	if let Some(Scan) = &Report.Scan {
+		println!(
+			"  scan-cache: file_hits={} file_misses={} text_hits={} text_misses={} parsed_hits={} parsed_misses={} parsed_errors={} directory_hits={} directory_misses={} directory_errors={}",
+			Scan.File_Hits,
+			Scan.File_Misses,
+			Scan.Text_Hits,
+			Scan.Text_Misses,
+			Scan.Parsed_Hits,
+			Scan.Parsed_Misses,
+			Scan.Parsed_Errors,
+			Scan.Directory_Hits,
+			Scan.Directory_Misses,
+			Scan.Directory_Errors,
+		);
+	}
+
+	if let Some(Selection) = &Report.Selection {
+		println!(
+			"  selection: mode={} selected={} outcome_runs={} outcome_hits={} outcome_executed={}",
+			Selection.Selection.Mode,
+			Selection.Selection.Selected_Total,
+			Selection.Outcome_Runs,
+			Selection.Outcome_Hits,
+			Selection.Outcome_Executed,
+		);
+	}
+
+	if let Some(Verification) = &Report.Verification {
+		println!(
+			"  verification: test_runs={} test_hits={} test_misses={} test_uncached={} test_failed={} test_wall={}ms test_rebuild={}ms shard_runs={} shard_failed={} scenario_runs={} scenario_hits={} scenario_misses={} scenario_uncached={} scenario_failed={} scenario_wall={}ms parallel_lanes={} outcomes={} validate={} gate={} test={} scenario={} other={}",
+			Verification.Test_Runs,
+			Verification.Test_Hits,
+			Verification.Test_Misses,
+			Verification.Test_Uncached,
+			Verification.Test_Failed,
+			Verification.Test_Wall_Millis,
+			Verification.Test_Rebuild_Wall_Millis,
+			Verification.Shard_Runs,
+			Verification.Shard_Failed,
+			Verification.Scenario_Runs,
+			Verification.Scenario_Hits,
+			Verification.Scenario_Misses,
+			Verification.Scenario_Uncached,
+			Verification.Scenario_Failed,
+			Verification.Scenario_Wall_Millis,
+			Verification.Parallel_Lanes,
+			Verification.Outcomes_Total,
+			Verification.Outcomes_Validate,
+			Verification.Outcomes_Gate,
+			Verification.Outcomes_Test,
+			Verification.Outcomes_Scenario,
+			Verification.Outcomes_Other,
+		);
+
+		if let Some(Test) = &Verification.Test {
+			println!(
+				"  test: mode={} full={} release={} selected={} executed={} passed={} cached={} failed={} rust={} vitest={} typescript={} negative_controls={}",
+				Test.Mode,
+				Test.Full,
+				Test.Release,
+				Test.Selected_Suites,
+				Test.Executed,
+				Test.Passed,
+				Test.Cached,
+				Test.Failed,
+				Test.Rust_Suites,
+				Test.Vitest_Suites,
+				Test.TypeScript_Suites,
+				Test.Negative_Controls,
+			);
+		}
+	}
 }
 
 fn Print_Plan(JSON:bool) {
@@ -400,5 +671,6 @@ fn Print_Report(
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Root;

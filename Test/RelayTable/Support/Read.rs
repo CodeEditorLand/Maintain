@@ -7,9 +7,6 @@ pub(crate) fn Fn(Path:&Path) -> String {
 	})
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use Derive::Relay;

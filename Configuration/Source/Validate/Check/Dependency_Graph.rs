@@ -63,10 +63,9 @@
 //! - Cross-member feature references are matched by feature name, not by
 //!   resolving the dependency to its owning member.
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Validate::{
 	Options,
@@ -142,16 +141,17 @@ pub struct Member {
 	pub Dependencies:Vec<Dependency>,
 
 	/// `[features]` name → items.
-	pub Features:BTreeMap<String, Vec<String>>,
+	pub Features:BBTreeMap<String, Vec<String>>,
 
 	/// `required-features` of tests, bins, benches and examples.
 	pub Required_Features:Vec<String>,
 
-	/// Crate root source paths relative to the member directory (lib, bins, tests).
-	pub Crate_Roots:BTreeSet<String>,
+	/// Crate root source paths relative to the member directory (lib, bins,
+	/// tests).
+	pub Crate_Roots:BBTreeSet<String>,
 
 	/// Declared `[[test]]` target paths relative to the member directory.
-	pub Test_Targets:BTreeSet<String>,
+	pub Test_Targets:BBTreeSet<String>,
 }
 
 /// One external module declaration (`mod Name;`) in a member source file.
@@ -270,7 +270,7 @@ fn Dependency_Tables<'a>(
 }
 
 fn Parse_Dependencies(Manifest:&toml::Value) -> Vec<Dependency> {
-	let mut Seen:BTreeSet<(String, &'static str)> = BTreeSet::new();
+	let mut Seen:BBTreeSet<(String, &'static str)> = BBTreeSet::new();
 
 	let mut Out:Vec<Dependency> = Vec::new();
 
@@ -319,7 +319,7 @@ fn Parse_Dependencies(Manifest:&toml::Value) -> Vec<Dependency> {
 }
 
 fn Parse_Required_Features(Manifest:&toml::Value) -> Vec<String> {
-	let mut Out:BTreeSet<String> = BTreeSet::new();
+	let mut Out:BBTreeSet<String> = BBTreeSet::new();
 
 	for Section in ["test", "bin", "bench", "example"] {
 		if let Some(Entries) =
@@ -340,10 +340,10 @@ fn Parse_Target_Paths(
 	Manifest:&toml::Value,
 
 	Directory:&Path,
-) -> (BTreeSet<String>, BTreeSet<String>) {
-	let mut Crate_Roots:BTreeSet<String> = BTreeSet::new();
+) -> (BBTreeSet<String>, BBTreeSet<String>) {
+	let mut Crate_Roots:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Test_Targets:BTreeSet<String> = BTreeSet::new();
+	let mut Test_Targets:BBTreeSet<String> = BBTreeSet::new();
 
 	if let Some(Path) = Manifest
 		.get("lib")
@@ -450,10 +450,8 @@ fn Is_Nested_Member_Path(Relative:&str, Nested:&[String]) -> bool {
 }
 
 fn Attribute_Is_Cfg_Test(Content:&str) -> bool {
-	let Compact:String = Content
-		.chars()
-		.filter(|Each| !Each.is_ascii_whitespace())
-		.collect();
+	let Compact:String =
+		Content.chars().filter(|Each| !Each.is_ascii_whitespace()).collect();
 
 	Compact == "cfg(test)"
 		|| (Compact.starts_with("cfg(all(") && Compact.contains("test"))
@@ -533,9 +531,7 @@ fn Skip_Character(Bytes:&[u8], Index:usize) -> usize {
 		return Index + 3;
 	}
 
-	if Index + 3 < Len
-		&& Bytes[Index + 1] == b'\\'
-		&& Bytes[Index + 3] == b'\''
+	if Index + 3 < Len && Bytes[Index + 1] == b'\\' && Bytes[Index + 3] == b'\''
 	{
 		return Index + 4;
 	}
@@ -543,10 +539,7 @@ fn Skip_Character(Bytes:&[u8], Index:usize) -> usize {
 	if Index + 1 < Len && Bytes[Index + 1] == b'\\' {
 		let mut Cursor = Index + 2;
 
-		while Cursor < Len
-			&& Bytes[Cursor] != b'\''
-			&& Bytes[Cursor] != b'\n'
-		{
+		while Cursor < Len && Bytes[Cursor] != b'\'' && Bytes[Cursor] != b'\n' {
 			Cursor += 1;
 		}
 
@@ -558,12 +551,7 @@ fn Skip_Character(Bytes:&[u8], Index:usize) -> usize {
 	Index + 1
 }
 
-fn Skip_Delimited(
-	Bytes:&[u8],
-	Open:usize,
-	Opening:u8,
-	Closing:u8,
-) -> usize {
+fn Skip_Delimited(Bytes:&[u8], Open:usize, Opening:u8, Closing:u8) -> usize {
 	let Len = Bytes.len();
 
 	let mut Cursor = Open + 1;
@@ -652,10 +640,7 @@ fn Skip_Raw_String(Bytes:&[u8], Start:usize) -> Option<usize> {
 
 			let mut Matched = 0usize;
 
-			while Matched < Hashes
-				&& Check < Len
-				&& Bytes[Check] == b'#'
-			{
+			while Matched < Hashes && Check < Len && Bytes[Check] == b'#' {
 				Check += 1;
 
 				Matched += 1;
@@ -674,10 +659,12 @@ fn Skip_Raw_String(Bytes:&[u8], Start:usize) -> Option<usize> {
 
 fn Resolve_Module_Declarations(
 	Declarations:&[Module_Declaration],
-	Crate_Roots:&BTreeSet<String>,
+
+	Crate_Roots:&BBTreeSet<String>,
+
 	Directory:&Path,
 ) -> Vec<Resolved_Module_Declaration> {
-	let mut Module_Dirs:BTreeMap<String, String> = BTreeMap::new();
+	let mut Module_Dirs:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for Root in Crate_Roots {
 		let Parent = Root
@@ -698,7 +685,8 @@ fn Resolve_Module_Declarations(
 		let mut Changed = false;
 
 		for (Index, Declaration) in Declarations.iter().enumerate() {
-			let Some(Child_Dir) = Module_Dirs.get(&Declaration.Declaring).cloned()
+			let Some(Child_Dir) =
+				Module_Dirs.get(&Declaration.Declaring).cloned()
 			else {
 				continue;
 			};
@@ -711,11 +699,9 @@ fn Resolve_Module_Declarations(
 						.map(|(Before, _)| Before.to_string())
 						.unwrap_or_default();
 
-					let Candidate =
-						Join_Relative(&Physical_Parent, Path_Value);
+					let Candidate = Join_Relative(&Physical_Parent, Path_Value);
 
-					Is_File(&Directory.join(&Candidate))
-						.then_some(Candidate)
+					Is_File(&Directory.join(&Candidate)).then_some(Candidate)
 				},
 
 				None => {
@@ -747,10 +733,12 @@ fn Resolve_Module_Declarations(
 			};
 
 			let Target_Child_Dir = match &Declaration.Path_Attr {
-				Some(_) => Target
-					.rsplit_once('/')
-					.map(|(Before, _)| Before.to_string())
-					.unwrap_or_default(),
+				Some(_) => {
+					Target
+						.rsplit_once('/')
+						.map(|(Before, _)| Before.to_string())
+						.unwrap_or_default()
+				},
 
 				None => Join_Relative(&Child_Dir, &Declaration.Name),
 			};
@@ -799,11 +787,13 @@ fn Resolve_Module_Declarations(
 				let Dir = match File_Name == "mod.rs" {
 					true => Parent,
 
-					false => Declaration
-						.Declaring
-						.strip_suffix(".rs")
-						.unwrap_or(Declaration.Declaring.as_str())
-						.to_string(),
+					false => {
+						Declaration
+							.Declaring
+							.strip_suffix(".rs")
+							.unwrap_or(Declaration.Declaring.as_str())
+							.to_string()
+					},
 				};
 
 				Module_Dirs.insert(Declaration.Declaring.clone(), Dir);
@@ -824,7 +814,9 @@ fn Resolve_Module_Declarations(
 
 fn Collect_Module_Declarations(
 	Text:&str,
+
 	Declaring:&str,
+
 	Out:&mut Vec<Module_Declaration>,
 ) {
 	let Bytes = Text.as_bytes();
@@ -993,7 +985,8 @@ fn Collect_Module_Declarations(
 						Cursor += 1;
 					}
 
-					if !Name.is_empty() && Cursor < Len && Bytes[Cursor] == b';' {
+					if !Name.is_empty() && Cursor < Len && Bytes[Cursor] == b';'
+					{
 						let Cfg_Test = Pending
 							.iter()
 							.any(|Attr| Attribute_Is_Cfg_Test(Attr));
@@ -1037,9 +1030,13 @@ fn Collect_Module_Declarations(
 
 fn Collect_Include_Declarations(
 	Text:&str,
+
 	Declaring:&str,
+
 	Directory:&Path,
+
 	Test_Ranges:&[(usize, usize)],
+
 	Out:&mut Vec<Include_Declaration>,
 ) {
 	let Bytes = Text.as_bytes();
@@ -1073,10 +1070,8 @@ fn Collect_Include_Declarations(
 		}
 
 		if let Some(End) = Skip_Raw_String(Bytes, Index) {
-			Line += Bytes[Index..End]
-				.iter()
-				.filter(|Each| **Each == b'\n')
-				.count();
+			Line +=
+				Bytes[Index..End].iter().filter(|Each| **Each == b'\n').count();
 
 			Index = End;
 
@@ -1113,10 +1108,8 @@ fn Collect_Include_Declarations(
 		if Byte == b'"' {
 			let End = Skip_Quoted(Bytes, Index);
 
-			Line += Bytes[Index..End]
-				.iter()
-				.filter(|Each| **Each == b'\n')
-				.count();
+			Line +=
+				Bytes[Index..End].iter().filter(|Each| **Each == b'\n').count();
 
 			Index = End;
 
@@ -1126,10 +1119,8 @@ fn Collect_Include_Declarations(
 		if Byte == b'\'' {
 			let End = Skip_Character(Bytes, Index);
 
-			Line += Bytes[Index..End]
-				.iter()
-				.filter(|Each| **Each == b'\n')
-				.count();
+			Line +=
+				Bytes[Index..End].iter().filter(|Each| **Each == b'\n').count();
 
 			Index = End;
 
@@ -1195,18 +1186,18 @@ fn Collect_Include_Declarations(
 										Text[Cursor + 1..Close - 1].trim();
 
 									if !Candidate.is_empty() {
-										let Target = Join_Relative(
-											&Parent,
-											Candidate,
-										);
+										let Target =
+											Join_Relative(&Parent, Candidate);
 
 										if Is_File(&Directory.join(&Target)) {
 											let Cfg_Test = Test_Ranges
 												.iter()
-												.any(|(Range_Start, Range_End)| {
+												.any(
+												|(Range_Start, Range_End)| {
 													Line >= *Range_Start
 														&& Line <= *Range_End
-												});
+												},
+											);
 
 											Out.push(Include_Declaration {
 												Declaring:Declaring.to_string(),
@@ -1238,7 +1229,7 @@ fn Collect_Include_Declarations(
 	}
 }
 
-fn Add_Test_Root(Roots:&mut BTreeSet<String>, File:&str) {
+fn Add_Test_Root(Roots:&mut BBTreeSet<String>, File:&str) {
 	let Normalized = Normalize_Relative(File);
 
 	if Normalized.is_empty() {
@@ -1252,7 +1243,7 @@ fn Add_Test_Root(Roots:&mut BTreeSet<String>, File:&str) {
 	Roots.insert(Normalized);
 }
 
-fn Is_Test_Module(Relative:&str, Roots:&BTreeSet<String>) -> bool {
+fn Is_Test_Module(Relative:&str, Roots:&BBTreeSet<String>) -> bool {
 	Roots.iter().any(|Root| {
 		match Root.ends_with('/') {
 			true => Relative.starts_with(Root),
@@ -1276,7 +1267,7 @@ fn Is_Build_Path(Relative:&str, Build_Script:Option<&str>) -> bool {
 }
 
 /// Collect `feature = "Name"` references outside comments and strings.
-fn Collect_Feature_References(Text:&str, Out:&mut BTreeSet<String>) {
+fn Collect_Feature_References(Text:&str, Out:&mut BBTreeSet<String>) {
 	let Bytes = Text.as_bytes();
 
 	let Len = Bytes.len();
@@ -1474,13 +1465,13 @@ fn Visit_File(
 
 	Scope:&str,
 
-	Normal:&mut BTreeSet<String>,
+	Normal:&mut BBTreeSet<String>,
 
-	Test:&mut BTreeSet<String>,
+	Test:&mut BBTreeSet<String>,
 
-	Build:&mut BTreeSet<String>,
+	Build:&mut BBTreeSet<String>,
 
-	Feature_Refs:&mut BTreeSet<String>,
+	Feature_Refs:&mut BBTreeSet<String>,
 
 	Build_Queue:&mut Vec<(PathBuf, String)>,
 ) {
@@ -1508,9 +1499,9 @@ fn Visit_File(
 				"build" => &mut *Build,
 
 				_ => {
-					let In_Test = Test_Ranges.iter().any(|(Start, End)| {
-						Line >= *Start && Line <= *End
-					});
+					let In_Test = Test_Ranges
+						.iter()
+						.any(|(Start, End)| Line >= *Start && Line <= *End);
 
 					match In_Test {
 						true => &mut *Test,
@@ -1535,14 +1526,15 @@ fn Collect_Usage(
 	Member:&Member,
 
 	Nested:&[String],
-) -> (BTreeSet<String>, BTreeSet<String>, BTreeSet<String>, BTreeSet<String>) {
-	let mut Normal:BTreeSet<String> = BTreeSet::new();
+) -> (BBTreeSet<String>, BBTreeSet<String>, BBTreeSet<String>, BBTreeSet<String>)
+{
+	let mut Normal:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Test:BTreeSet<String> = BTreeSet::new();
+	let mut Test:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Build:BTreeSet<String> = BTreeSet::new();
+	let mut Build:BBTreeSet<String> = BBTreeSet::new();
 
-	let mut Feature_Refs:BTreeSet<String> = BTreeSet::new();
+	let mut Feature_Refs:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Build_Queue:Vec<(PathBuf, String)> = Vec::new();
 
@@ -1576,7 +1568,7 @@ fn Collect_Usage(
 		Files.push((Relative, File));
 	}
 
-	let mut Test_Roots:BTreeSet<String> = BTreeSet::new();
+	let mut Test_Roots:BBTreeSet<String> = BBTreeSet::new();
 
 	Test_Roots.insert(String::from("Test/"));
 
@@ -1596,8 +1588,7 @@ fn Collect_Usage(
 		}
 
 		if let Ok(Text) = Read_Text(File) {
-			if !Relative.starts_with("Test/")
-				&& !Relative.starts_with("tests/")
+			if !Relative.starts_with("Test/") && !Relative.starts_with("tests/")
 			{
 				Collect_Module_Declarations(
 					&Text,
@@ -1707,7 +1698,7 @@ fn Collect_Usage(
 		);
 	}
 
-	let mut Visited:BTreeSet<PathBuf> =
+	let mut Visited:BBTreeSet<PathBuf> =
 		Build_Queue.iter().map(|(File, _)| File.clone()).collect();
 
 	let Member_Canonical = Member_Directory
@@ -1730,8 +1721,9 @@ fn Collect_Usage(
 			}
 
 			if let Ok(Relative) = Canonical.strip_prefix(&Member_Canonical) {
-				let Relative =
-					Normalize_Relative(&Relative.to_string_lossy().replace('\\', "/"));
+				let Relative = Normalize_Relative(
+					&Relative.to_string_lossy().replace('\\', "/"),
+				);
 
 				if Is_Nested_Member_Path(&Relative, Nested) {
 					continue;
@@ -1758,7 +1750,7 @@ fn Collect_Usage(
 }
 
 fn Feature_Referenced_Dep(
-	Features:&BTreeMap<String, Vec<String>>,
+	Features:&BBTreeMap<String, Vec<String>>,
 
 	Key:&str,
 ) -> bool {
@@ -1830,7 +1822,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 
 	let Excluded = Workspace.Excluded;
 
-	let Workspace_Dependencies:BTreeMap<String, toml::Value> =
+	let Workspace_Dependencies:BBTreeMap<String, toml::Value> =
 		Workspace_Manifest
 			.get("workspace")
 			.and_then(|Each| Each.get("dependencies"))
@@ -1848,16 +1840,18 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 	let Active_Members:Vec<String> = Members_List
 		.iter()
 		.map(|Member_Relative| Member_Relative.replace('\\', "/"))
-		.filter(|Normalized| !Hosted::Workspace::Excludes(&Excluded, Normalized))
+		.filter(|Normalized| {
+			!Hosted::Workspace::Excludes(&Excluded, Normalized)
+		})
 		.map(|Normalized| Normalize_Relative(&Normalized))
 		.collect();
 
 	let mut Parsed:Vec<(
 		Member,
-		BTreeSet<String>,
-		BTreeSet<String>,
-		BTreeSet<String>,
-		BTreeSet<String>,
+		BBTreeSet<String>,
+		BBTreeSet<String>,
+		BBTreeSet<String>,
+		BBTreeSet<String>,
 	)> = Vec::new();
 
 	for Normalized in &Active_Members {
@@ -1896,7 +1890,7 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 		Parsed.push((Member, Feature_Refs, Normal, Test, Build));
 	}
 
-	let mut Cross_Referenced_Features:BTreeSet<String> = BTreeSet::new();
+	let mut Cross_Referenced_Features:BBTreeSet<String> = BBTreeSet::new();
 
 	for (Member, ..) in &Parsed {
 		for Items in Member.Features.values() {
@@ -1908,26 +1902,26 @@ pub fn Scan(Root:&Path) -> Result<Findings, String> {
 		}
 	}
 
-	let mut Referenced_Workspace:BTreeSet<String> = BTreeSet::new();
+	let mut Referenced_Workspace:BBTreeSet<String> = BBTreeSet::new();
 
 	for (Member, Feature_Refs, Normal, Test, Build) in &Parsed {
 		Findings.Members += 1;
 
-		let Optional_Keys:BTreeSet<String> = Member
+		let Optional_Keys:BBTreeSet<String> = Member
 			.Dependencies
 			.iter()
 			.filter(|Dep| Dep.Kind == "normal" && Dep.Optional)
 			.map(|Dep| Dep.Key.clone())
 			.collect();
 
-		let All_Keys:BTreeSet<String> = Member
+		let All_Keys:BBTreeSet<String> = Member
 			.Dependencies
 			.iter()
 			.filter(|Dep| Dep.Kind != "dev")
 			.map(|Dep| Dep.Key.clone())
 			.collect();
 
-		let mut Bare_Referenced:BTreeSet<String> = BTreeSet::new();
+		let mut Bare_Referenced:BBTreeSet<String> = BBTreeSet::new();
 
 		for (Feature, Items) in &Member.Features {
 			for Item in Items {

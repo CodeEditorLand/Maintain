@@ -209,9 +209,8 @@ pub struct Report {
 
 impl Report {
 	/// Total measured bytes by category label.
-	pub fn Totals(&self) -> std::collections::BTreeMap<&'static str, u64> {
-		let mut Out:std::collections::BTreeMap<&'static str, u64> =
-			std::collections::BTreeMap::new();
+	pub fn Totals(&self) -> BBTreeMap<&'static str, u64> {
+		let mut Out:BBTreeMap<&'static str, u64> = BBTreeMap::new();
 
 		for Entry in &self.Entries {
 			*Out.entry(Entry.Category.Label()).or_insert(0) += Entry.Bytes;
@@ -220,3 +219,5 @@ impl Report {
 		Out
 	}
 }
+
+use bbtree::unsync::BBTreeMap;

@@ -62,7 +62,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Err(Why) => {
 			Out.Error("relay-facts", &format!("vscode protocol rows: {Why}"));
 
-			Canonical_Shape { Shapes:BTreeMap::new() }
+			Canonical_Shape { Shapes:BBTreeMap::new() }
 		},
 	};
 
@@ -83,14 +83,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 /// Canonical MainThread shapes and their methods from Rest's protocol fact.
 struct Canonical_Shape {
-	Shapes:BTreeMap<String, BTreeSet<String>>,
+	Shapes:BBTreeMap<String, BBTreeSet<String>>,
 }
 
 /// Read the typed channel shapes and their method names.
 fn Read_Canonical(
 	Facts:&Store::Upstream::VSCodeProtocol::Fact,
 ) -> Canonical_Shape {
-	let mut Shapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut Shapes:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for Channel in &Facts.Channels {
 		if Channel.Shape.is_empty() {
@@ -211,7 +211,7 @@ fn Check_Relay(
 
 	// 3. Generated table rows are either canonical facts or explicit legacy
 	//    rows; every canonical method must have an explicit generated row.
-	let Explicit:BTreeSet<String> =
+	let Explicit:BBTreeSet<String> =
 		Table.Entry.iter().map(|Each| Each.Key.clone()).collect();
 
 	for Entry in &Table.Entry {
@@ -294,7 +294,7 @@ fn Check_Relay(
 
 	// 5. Stripped names shared by several shapes need an explicit row per shape
 	//    or AmbiguousNames.
-	let mut Stripped:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut Stripped:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for (Shape, Methods) in &Canonical.Shapes {
 		for Method in Methods {
@@ -496,10 +496,10 @@ fn Check_Swallow(Root:&std::path::Path, Out:&mut Report::Report) {
 		})
 		.collect();
 
-	let Wind_Set:BTreeSet<(String, String, String)> =
+	let Wind_Set:BBTreeSet<(String, String, String)> =
 		Graph_Rows.iter().cloned().collect();
 
-	let Expected_Set:BTreeSet<(String, String, String)> =
+	let Expected_Set:BBTreeSet<(String, String, String)> =
 		Expected_Wind.iter().cloned().collect();
 
 	for Missing in Expected_Set.difference(&Wind_Set) {
@@ -713,7 +713,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		},
 	};
 
-	let mut Fact_Themes:BTreeSet<String> = BTreeSet::new();
+	let mut Fact_Themes:BBTreeSet<String> = BBTreeSet::new();
 
 	for Extension in &Contributions.Extensions {
 		for Theme in &Extension.Themes {
@@ -724,7 +724,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 
-	let mut Generated_Themes:BTreeSet<String> = BTreeSet::new();
+	let mut Generated_Themes:BBTreeSet<String> = BBTreeSet::new();
 
 	let Theme_Tail = Themes_Text
 		.split("export const THEME_ROWS")
@@ -760,7 +760,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		MIME_Text.split("pub const ROWS").nth(1).unwrap_or(&MIME_Text),
 	);
 
-	let mut Source_MIME:BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Source_MIME:BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	for Chunk in MIME_Values.chunks(2) {
 		if let [Extension, Media_Type] = Chunk {
@@ -768,7 +768,7 @@ fn Check_Asset_Tables(Root:&std::path::Path, Out:&mut Report::Report) {
 		}
 	}
 
-	let mut Generated_MIME:BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Generated_MIME:BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	for Line in Tables_Text.lines() {
 		let Trimmed = Line.trim();
@@ -822,7 +822,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 	let Shared_Directory =
 		Root.join("Element/Maintain/Runtime/Source/Runtime/Walk/Skip");
 
-	let mut Shared:BTreeSet<String> = BTreeSet::new();
+	let mut Shared:BBTreeSet<String> = BBTreeSet::new();
 
 	for Leaf in ["Build.rs", "Dependency.rs", "Generated.rs", "Cache.rs"] {
 		match Read_Text(&Shared_Directory.join(Leaf)) {
@@ -871,7 +871,7 @@ fn Check_Directory_Fence(Root:&std::path::Path, Out:&mut Report::Report) {
 			},
 		};
 
-		let Names:BTreeSet<String> =
+		let Names:BBTreeSet<String> =
 			Read_Quoted(if Text.contains("matches!(") {
 				Text.split("matches!(").nth(1).unwrap_or(&Text)
 			} else {
@@ -952,6 +952,6 @@ fn Read_Quoted(Text:&str) -> Vec<String> {
 	Out
 }
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Validate::{Options, Report, Repository::Read_Text};

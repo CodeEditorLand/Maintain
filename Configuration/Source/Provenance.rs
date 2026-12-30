@@ -26,6 +26,11 @@
 //! - `Domain`: the shared `Hosted::Derivation::Domain` adapter; `Run::Fn`
 //!   derives through `Hosted::Derivation::Machine` and emits the manifest
 //!   through its write-if-changed `Artifacts` projection.
+//! - `Shard`: per-shard Merkle roots over `Store::Shard` members and per-shard
+//!   verification outcomes through the shared `Validate::Incremental` ledger
+//!   (Stage `Maintain.Provenance.Shard`); unchanged shards replay a verified
+//!   pass and only changed shards recompute, with full-store `Verify`
+//!   equivalence, deterministic digests and typed `Shard_Result` rows.
 //! - `MUST NOT` invent a digest for a symbolic input (for example
 //!   `Common::Route::Swallow` or a `Product*` environment variable); those rows
 //!   are recorded as `Kind:"Symbolic"` with an empty `SHA256` and are never
@@ -54,3 +59,5 @@ pub mod Report;
 pub mod Domain;
 
 pub mod Run;
+
+pub mod Shard;

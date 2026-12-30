@@ -46,6 +46,8 @@ pub mod JSON;
 
 pub mod Model;
 
+pub mod Pages;
+
 pub mod Paths;
 
 pub mod Render;

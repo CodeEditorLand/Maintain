@@ -18,7 +18,7 @@
 //!   `MountainEffectClaimsCheck` compares the committed
 //!   `Configuration/Generated/Rest/EffectClaims.rs` with a fresh
 //!   `Rest::Fact::Upstream::EffectClaims::Fn::Fn` reflection rendered through
-//!   `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`, and
+//!   `MountainComposition::Fact::EffectClaims::Fn::Fn`, and
 //!   `TrackModelCheck` compares the committed
 //!   `Configuration/Generated/Rest/TrackModel.rs` with a fresh
 //!   `Lower::Track::Pipeline::Emit::Fn::Fn` derivation carrying its
@@ -92,11 +92,66 @@ pub mod Check;
 
 pub mod Generation;
 
+pub mod Checks;
+
 pub mod Derivation;
 
-/// Run every shared-model gate.
+pub mod Incremental;
+
+pub mod Stage;
+
+pub mod Complete_Inputs;
+
+/// Run every shared-model gate through the content-addressed stage cache.
+///
+/// The semantic identity is the full-harness input digest
+/// (`Gate::Stage::Input_Digest`), the stage configuration (stage, schema and
+/// full-gate slot) and the generator identity. A hit returns the recorded
+/// outcome rows without running the checks; a miss runs
+/// `Gate::Incremental::Run_All` over `Gate::Checks` and the derivation gates
+/// and records the outcome rows only when every row passed.
 pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
-	let (Outcome, Measured) = Hosted::Stage::Measure(Gate_Inner);
+	let ((Outcome, Cache, Why, Input_Digest, Output_Digest), Measured) =
+		Hosted::Stage::Measure(|| {
+			let Ok(Root) = ::Runtime::Root::Fn::Fn() else {
+				return (
+					crate::Gate::Incremental::Run_All(
+						std::path::Path::new(""),
+						true,
+					),
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Always_Run,
+					None,
+					None,
+				);
+			};
+
+			if crate::Validate::Incremental::Bypass_Active() {
+				return (
+					crate::Gate::Incremental::Run_All(&Root, false),
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Cache_Disabled,
+					None,
+					None,
+				);
+			}
+
+			let Input = crate::Gate::Stage::Input_Digest(&Root);
+
+			let Configuration = crate::Gate::Stage::Configuration_Digest(&[
+				("stage", "maintain-gate"),
+				("schema", crate::Gate::Stage::Schema),
+				("gate", "full"),
+			]);
+
+			crate::Gate::Stage::Run(
+				&Root,
+				"gate",
+				&Input,
+				&Configuration,
+				|| crate::Gate::Incremental::Run_All(&Root, true),
+			)
+		});
 
 	let Passed = Outcome.iter().filter(|Each| Each.Passed).count();
 
@@ -112,13 +167,16 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 
 	let Row_Refs:Vec<&str> = Rows.iter().map(String::as_str).collect();
 
-	let Detail = Hosted::Stage::Detail::New(
-		Hosted::Stage::Cache_Status::Uncached,
-		Hosted::Stage::Why_Rebuilt::Always_Run,
-	)
-	.With_Input(Hosted::Stage::Digest_Parts(&Names))
-	.With_Output(Hosted::Stage::Digest_Parts(&Row_Refs))
-	.With_Success(Failed == 0);
+	let Input_Digest =
+		Input_Digest.unwrap_or_else(|| Hosted::Stage::Digest_Parts(&Names));
+
+	let Output_Digest =
+		Output_Digest.unwrap_or_else(|| Hosted::Stage::Digest_Parts(&Row_Refs));
+
+	let Detail = Hosted::Stage::Detail::New(Cache, Why)
+		.With_Input(Input_Digest)
+		.With_Output(Output_Digest)
+		.With_Success(Failed == 0);
 
 	::Generator::Stage::Record(
 		"Maintain.Gate",
@@ -127,258 +185,9 @@ pub fn Fn() -> Vec<crate::Gate::Outcome::Struct> {
 		Detail,
 	);
 
+	if let Ok(Root) = ::Runtime::Root::Fn::Fn() {
+		let _ = crate::Performance::Metrics::Emit_Process(&Root, None, None);
+	}
+
 	Outcome
 }
-
-fn Gate_Inner() -> Vec<crate::Gate::Outcome::Struct> {
-	let mut Out = Vec::new();
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"Catalogue",
-		Composite::Vocabulary::Catalogue::Validate::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"CatalogueCount",
-		match Composite::Vocabulary::Catalogue::Lookup::Count::Fn() == 48 {
-			true => Ok(()),
-
-			false => {
-				Err(format!(
-					"catalogue has {} addresses, expected 48",
-					Composite::Vocabulary::Catalogue::Lookup::Count::Fn()
-				))
-			},
-		},
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"AssemblyDeclaration",
-		Assembly::Declaration().Check(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"AssemblyGraph",
-		Assembly::Graph().map(|_| ()),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ConnectiveFold",
-		crate::Gate::Check::State::Connective_Fold::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"FactoryManifest",
-		crate::Gate::Check::State::Factory_Manifest::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"CfgRoundTrip",
-		crate::Gate::Check::State::Cfg_Round_Trip::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ProviderQualified",
-		crate::Gate::Check::State::Provider_Qualified::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ReportMessage",
-		crate::Gate::Check::State::Report_Message::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"PulseRing",
-		crate::Gate::Check::State::Pulse_Ring::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ErrorDeclarations",
-		crate::Gate::Check::State::Error_Declarations::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ConnectiveRoundTrip",
-		crate::Gate::Check::Contract::Connective_Round_Trip::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"CellRoundTrip",
-		crate::Gate::Check::Contract::Cell_Round_Trip::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ActivationRoundTrip",
-		crate::Gate::Check::Contract::Activation_Round_Trip::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"BuildRoundTrip",
-		crate::Gate::Check::Contract::Build_Round_Trip::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"CompositePure",
-		crate::Gate::Check::Contract::Composite_Pure::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ReportWords",
-		crate::Gate::Check::Contract::Report_Words::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"PulseWatchSpan",
-		crate::Gate::Check::State::Pulse_Watch_Span::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"StoreDigest",
-		crate::Gate::Check::State::Store_Digest::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"Declarations",
-		crate::Gate::Check::Contract::Declarations::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"StoreEmit",
-		crate::Gate::Check::Contract::Store_Emit::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"CfgCheckLines",
-		crate::Gate::Check::Contract::Cfg_Check_Lines::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"AssemblyRoundTrip",
-		crate::Gate::Check::Contract::Assembly_Round_Trip::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ReportErrorLine",
-		crate::Gate::Check::Contract::Report_Error_Line::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"FactoryLocal",
-		crate::Gate::Check::Surface::Factory_Local::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"CodegenCheck",
-		crate::Gate::Check::Surface::Codegen_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ImplementationStateCheck",
-		crate::Gate::Check::Surface::Implementation_State_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"Services_Parity",
-		crate::Gate::Check::Surface::Services_Parity::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"FixtureEnvironment",
-		crate::Gate::Check::Surface::Fixture_Environment::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"MountainSourceGeneratedCheck",
-		crate::Gate::Check::Surface::Mountain_Source_Generated_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"MountainEffectClaimsCheck",
-		crate::Gate::Check::Surface::Mountain_Effect_Claims_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"TrackModelCheck",
-		crate::Gate::Check::Surface::Track_Model_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"GenerationRegistryCheck",
-		crate::Gate::Generation::Check::Generation_Registry_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"GenerationCollisionCheck",
-		crate::Gate::Generation::Check::Generation_Collision_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"GenerationSpliceCheck",
-		crate::Gate::Generation::Check::Generation_Splice_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"GenerationProvenanceCheck",
-		crate::Gate::Generation::Check::Generation_Provenance_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"TypeScriptValidity",
-		crate::Gate::Generation::Check::TypeScript_Validity_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"DTOParity",
-		crate::Gate::Check::State::DTO_Parity::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"TemplateCheck",
-		crate::Gate::Check::Surface::Template_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ProfileMatrixCheck",
-		crate::Gate::Check::Surface::Profile_Matrix_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"KnowledgeDCEServicesCheck",
-		crate::Gate::Check::Surface::Knowledge_DCE_Services_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"KnowledgeDCEProfileCheck",
-		crate::Gate::Check::Surface::Knowledge_DCE_Profile_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"KnowledgeDCERouteCheck",
-		crate::Gate::Check::Surface::Knowledge_DCE_Route_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"ContributionGraphCheck",
-		crate::Gate::Check::Surface::Contribution_Graph_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"BuildEnvReadCheck",
-		crate::Gate::Check::Surface::Build_Environment_Read_Check::Fn(),
-	));
-
-	Out.push(crate::Gate::Outcome::Struct::New(
-		"VerificationMatrixCheck",
-		match ::Runtime::Root::Fn::Fn() {
-			Ok(LandRoot) => crate::VerificationMatrix::Gate::Check(&LandRoot),
-
-			Err(Why) => Err(Why.to_string()),
-		},
-	));
-
-	Out.extend(crate::Gate::Derivation::Fn());
-
-	Out
-}
-
-use crate::Assembly;

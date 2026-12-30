@@ -81,8 +81,7 @@ pub fn Fn(
 	let mut MultiRegistrant:Vec<crate::ServiceGraph::Model::MultiRegistrant> =
 		Vec::new();
 
-	let mut Seen:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 	for Registration in &Graph.Registrations {
 		if !Seen.insert(Registration.service.clone()) {
@@ -94,7 +93,7 @@ pub fn Fn(
 			continue;
 		};
 
-		let Registrants:std::collections::BTreeSet<String> =
+		let Registrants:BBTreeSet<String> =
 			Rows.iter().map(|Each| Each.registrant.clone()).collect();
 
 		if Registrants.len() > 1 {
@@ -160,3 +159,5 @@ fn GroupBy<Pick:Fn(&crate::ServiceGraph::Model::Service) -> String>(
 		})
 		.collect()
 }
+
+use bbtree::unsync::BBTreeSet;

@@ -13,6 +13,25 @@
 //!   misses with `Output_Changed`; deleting only the file restores it through
 //!   `Probe_Restore` as a hit; `LAND_REACTOR_BUILD=0` reports
 //!   `Uncached`/`Cache_Disabled` and writes no marker.
+//! - `Codegen::Engine::Run::Fn` per-file and stale matrix: tampering one output
+//!   and dropping its object rewrites only that output while sibling mtimes
+//!   stay unchanged; deleting one output and its object restores only that
+//!   output; a previous marker with an extra plain-file output deletes the
+//!   stale file on a real run (`Changed=true`, new marker records only declared
+//!   outputs), while a dry run reports it without deleting or recording.
+//! - `Codegen::Engine::All::Plan::Waves`: the wave plan is deterministic,
+//!   covers every `Operations::Const` entry once, and keeps conflicting verbs
+//!   in separate waves.
+//! - `Derivation::Catalog` `Emit_One`/`Check_One` on the registered
+//!   zero-artifact `tools.build-config` domain: the cold emit is `Miss`/`Cold`
+//!   and records the verified `derivation:tools.build-config#Output` identity
+//!   row, the warm emit and check are `Hit`/`Current`, a changed declared input
+//!   is `Miss`/`Input_Changed`, the recorded marker identity explains
+//!   `Generator_Changed`, `Configuration_Changed` and `Input_Changed`, and a
+//!   disabled cache reports `Uncached`/`Cache_Disabled` for both emit and check
+//!   and writes no marker. The artifact-bearing scratch-domain
+//!   `Emit_Domain`/`Check_Domain` matrix lives in the owning module's unit
+//!   tests (`Configuration/Source/Derivation/Catalog.rs`).
 //! - `Registry::Projection::Publish`: cold publish returns `Ok(true)` and
 //!   publishes the `DerivedGenerationRegistry` rows, the second run returns
 //!   `Ok(false)` as `Hit`/`Current`; removing the store misses with
@@ -28,12 +47,44 @@
 //!   `Ok(0)`, the marker identity explains `Configuration_Changed`, and a
 //!   disabled cache runs the body instead of accepting the hit and never
 //!   rewrites the marker.
+//! - `Provenance::Run::Fn(Root, false)`: the writing run misses cold with
+//!   `Changed=true`, records the `maintain-provenance`/`write` marker with the
+//!   `DerivedProvenanceLedger` and `DerivedGenerationRegistry` section rows,
+//!   the second run hits with `Changed=false` and does not rewrite the store;
+//!   the marker identity explains `Generator_Changed`, `Configuration_Changed`
+//!   and `Input_Changed`; editing a declared ledger input misses with
+//!   `Input_Changed`; removing the store misses with `Output_Missing`; a
+//!   disabled cache reports `Uncached`/`Cache_Disabled` and writes no marker.
+//!   `--Check` stays always-run and consults no stage marker.
+//! - `Gate::Stage::Run`: the outcome codec round-trips length fields, tabs and
+//!   newlines; a cold run misses with `Cold`, records the `gate:<Name>#Outcome`
+//!   outcome section and its content-addressed object; the warm run hits
+//!   without running the body; input and configuration changes miss with
+//!   `Input_Changed` and `Configuration_Changed`; removing the outcome object
+//!   misses with `Output_Missing`; failed outcomes are never recorded; a
+//!   disabled cache reports `Uncached`/`Cache_Disabled` and writes no marker.
 //! - `Manual::Run::Fn`: the writing run misses cold and writes the manual tree,
 //!   the second run hits and rewrites nothing; `Check`/`DryRun` always render
 //!   without consulting or writing the cache; removing the manual tree misses
 //!   with `Output_Missing`; editing a generated page misses with
 //!   `Output_Changed`; editing a catalog input misses with `Input_Changed`; a
 //!   disabled cache reports `Uncached`/`Cache_Disabled` and writes no marker.
+//! - `Manual::Run::Fn` per-page incremental: cold writes every page and records
+//!   one `maintain-manual`/`page/<At>` marker per output; a pairings input
+//!   change rewrites only the changed profile and index pages while unrelated
+//!   pages keep their bytes and mtimes; a template edit invalidates its page
+//!   and the whole-tree input; deleting a page with the whole-tree marker
+//!   evicted repairs only that page through its per-page slot; the incremental
+//!   tree digest equals a fresh cold tree.
+//! - `Template::Profiles::Project::Fn`: cold writes every profile config,
+//!   pairing manifest, alias table and descriptor table with per-output
+//!   `maintain-template` markers; a warm run is unchanged; a pairings input
+//!   change rewrites only the affected profile and aggregate files; a deleted
+//!   profile file is restored; a disabled cache writes no marker; the
+//!   incremental generated tree equals a fresh cold tree.
+//! - `Template::NPMrc::Write::Fn`, `Template::CargoConfig::Project::Write::Fn`
+//!   and `Template::TsconfigCheck::Write::Fn`: cold write, warm hit, deleted
+//!   output repair and tsconfig tamper repair through their output slots.
 //! - `MUST` use temporary directories only, serialize every test and every
 //!   environment mutation through one guard, and restore every variable.
 //!
@@ -45,15 +96,27 @@
 //! - The `Manual` scratch root copies the authored catalog inputs from this
 //!   checkout and never touches the repository tree or its stage cache.
 
-#![allow(non_snake_case)]
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
 
 use std::{
-	ffi::OsString,
 	path::{Path, PathBuf},
-	sync::{
-		Mutex,
-		atomic::{AtomicUsize, Ordering},
-	},
+	sync::atomic::{AtomicUsize, Ordering},
 };
 
 use Hosted::Stage::{
@@ -63,234 +126,21 @@ use Hosted::Stage::{
 	Why_Rebuilt,
 };
 
-static SERIAL:Mutex<()> = Mutex::new(());
+fn Temp(Label:&str) -> TestSupport::Scratch::Temp::Guard {
+	static NEXT:AtomicUsize = AtomicUsize::new(0);
 
-fn Serial() -> std::sync::MutexGuard<'static, ()> {
-	SERIAL.lock().unwrap_or_else(|Each| Each.into_inner())
-}
+	let Temp = TestSupport::Scratch::Temp::Fn(
+		"land-maintain-stage-cache",
+		&format!("{Label}-{}", NEXT.fetch_add(1, Ordering::Relaxed)),
+	);
 
-static CAPTURED:Mutex<Vec<Record>> = Mutex::new(Vec::new());
+	std::fs::create_dir_all(Temp.Root.join("Target"))
+		.expect("create temporary root");
 
-fn Capture(Record:&Record) {
-	CAPTURED
-		.lock()
-		.unwrap_or_else(|Each| Each.into_inner())
-		.push(Record.clone());
-}
-
-struct Capture_Guard {
-	Previous:Option<Hosted::Stage::Sink>,
-}
-
-impl Capture_Guard {
-	fn Install() -> Self {
-		let Previous = Hosted::Stage::Current_Sink();
-
-		Hosted::Stage::Set_Sink(Some(Capture));
-
-		Capture_Guard { Previous }
-	}
-}
-
-impl Drop for Capture_Guard {
-	fn drop(&mut self) { Hosted::Stage::Set_Sink(self.Previous); }
-}
-
-fn Clear_Captured() {
-	CAPTURED.lock().unwrap_or_else(|Each| Each.into_inner()).clear();
-}
-
-fn Last_Stage(Stage:&str) -> Record {
-	CAPTURED
-		.lock()
-		.unwrap_or_else(|Each| Each.into_inner())
-		.iter()
-		.rev()
-		.find(|Each| Each.Stage == Stage)
-		.cloned()
-		.unwrap_or_else(|| panic!("stage record {Stage} missing"))
-}
-
-struct Environment_Guard {
-	Name:&'static str,
-
-	Saved:Option<OsString>,
-}
-
-impl Environment_Guard {
-	fn Set(Name:&'static str, Value:Option<&str>) -> Self {
-		let Saved = std::env::var_os(Name);
-
-		// SAFETY: every test in this binary holds Serial() and restores the
-		// previous value through Drop before the next test runs.
-		unsafe {
-			match Value {
-				Some(Value) => std::env::set_var(Name, Value),
-
-				None => std::env::remove_var(Name),
-			}
-		}
-
-		Environment_Guard { Name, Saved }
-	}
-
-	fn Isolate(Root:&Path) -> Self {
-		Self::Set(
-			"LAND_SHARED_CACHE",
-			Some(&Root.join("Target/build-reactor").to_string_lossy()),
-		)
-	}
-
-	fn Disable_Cache() -> Self { Self::Set("LAND_REACTOR_BUILD", Some("0")) }
-}
-
-impl Drop for Environment_Guard {
-	fn drop(&mut self) {
-		// SAFETY: see Environment_Guard::Set.
-		unsafe {
-			match &self.Saved {
-				Some(Value) => std::env::set_var(self.Name, Value),
-
-				None => std::env::remove_var(self.Name),
-			}
-		}
-	}
-}
-
-struct Root_Environment_Guard {
-	Shared:Environment_Guard,
-
-	Reactor:Option<Environment_Guard>,
-}
-
-impl Root_Environment_Guard {
-	fn Enabled(Root:&Path) -> Self {
-		Root_Environment_Guard {
-			Shared:Environment_Guard::Isolate(Root),
-
-			Reactor:Some(Environment_Guard::Set(
-				"LAND_REACTOR_BUILD",
-				Some("1"),
-			)),
-		}
-	}
-
-	fn Disabled(Root:&Path) -> Self {
-		Root_Environment_Guard {
-			Shared:Environment_Guard::Isolate(Root),
-
-			Reactor:Some(Environment_Guard::Disable_Cache()),
-		}
-	}
-}
-
-struct Temp {
-	Root:PathBuf,
-}
-
-impl Temp {
-	fn Create(Label:&str) -> Self {
-		static NEXT:AtomicUsize = AtomicUsize::new(0);
-
-		let Root = std::env::temp_dir().join(format!(
-			"land-maintain-stage-cache-{Label}-{}-{}",
-			std::process::id(),
-			NEXT.fetch_add(1, Ordering::Relaxed)
-		));
-
-		let _ = std::fs::remove_dir_all(&Root);
-
-		std::fs::create_dir_all(Root.join("Target"))
-			.expect("create temporary root");
-
-		Temp { Root }
-	}
-}
-
-impl Drop for Temp {
-	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+	Temp
 }
 
 fn Store_Path(Root:&Path) -> PathBuf { Root.join("Target/Knowledge.redb") }
-
-fn Marker_For(
-	Root:&Path,
-
-	Namespace:&str,
-
-	Name:&str,
-) -> Option<(Identity, Marker)> {
-	let Manager = Manager_Of(Root);
-
-	let Entry = Manager
-		.Entries()
-		.into_iter()
-		.find(|Each| Each.Namespace == Namespace && Each.Name == Name)?;
-
-	let Marker:Marker = serde_json::from_value(Entry.Payload).ok()?;
-
-	let Identity =
-		Identity::New(&Entry.Namespace, &Entry.Name, &Marker.Generator)
-			.With_Input(&Marker.Input_Digest)
-			.With_Configuration(&Marker.Configuration_Digest);
-
-	Some((Identity, Marker))
-}
-
-fn Marker_Count(Root:&Path, Namespace:&str, Name:&str) -> usize {
-	Manager_Of(Root)
-		.Entries()
-		.into_iter()
-		.filter(|Each| Each.Namespace == Namespace && Each.Name == Name)
-		.count()
-}
-
-fn Bumped_Generator(Identity:&Identity) -> Identity {
-	let mut Bumped = Identity.clone();
-
-	Bumped.Generator.push_str("+next");
-
-	Bumped
-}
-
-fn Bumped_Configuration(Identity:&Identity) -> Identity {
-	let mut Bumped = Identity.clone();
-
-	Bumped.Configuration_Digest.push_str("+next");
-
-	Bumped
-}
-
-fn Bumped_Input(Identity:&Identity) -> Identity {
-	let mut Bumped = Identity.clone();
-
-	Bumped.Input_Digest.push_str("+next");
-
-	Bumped
-}
-
-fn Probe_Why(Root:&Path, Identity:&Identity) -> (Cache_Status, Why_Rebuilt) {
-	let Decision =
-		Hosted::Stage::Cache::Probe(&Manager_Of(Root), Identity, |Outputs| {
-			Generator::Provenance::Digest::Declared_Outputs_Current(
-				Root, Outputs,
-			)
-		});
-
-	(Decision.Cache(), Decision.Why())
-}
-
-fn Write_File(Root:&Path, Relative:&str, Text:&str) -> PathBuf {
-	let At = Root.join(Relative);
-
-	if let Some(Parent) = At.parent() {
-		std::fs::create_dir_all(Parent).expect("create fixture directory");
-	}
-
-	std::fs::write(&At, Text).expect("write fixture file");
-
-	At
-}
 
 fn Modified(At:&Path) -> std::time::SystemTime {
 	std::fs::metadata(At)
@@ -330,15 +180,15 @@ fn Remove_Output_Object(Root:&Path, Output:&Output) {
 
 #[test]
 fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
-	let _Serial = Serial();
+	let _Serial = Serial::Fn();
 
-	let _Capture = Capture_Guard::Install();
+	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp::Create("codegen");
+	let Temp = Temp("codegen");
 
 	let Root = &Temp.Root;
 
-	let _Environment = Root_Environment_Guard::Enabled(Root);
+	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Operation =
 		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
@@ -352,7 +202,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	let Input_Path =
 		"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Build.rs";
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
@@ -360,7 +210,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let Cold = Last_Stage("Codegen.DirectoryFence");
+	let Cold = Capture::Last::Fn("Codegen.DirectoryFence");
 
 	Assert_Stage(&Cold, Cache_Status::Miss, Why_Rebuilt::Cold, true);
 
@@ -378,7 +228,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		.collect();
 
 	let (Identity, Marker) =
-		Marker_For(Root, "maintain-codegen", "DirectoryFence")
+		Marker_For::Fn(Root, "maintain-codegen", "DirectoryFence")
 			.expect("codegen marker");
 
 	assert_eq!(Marker.Generator, "Maintain.Codegen.DirectoryFence@1.0.0");
@@ -390,7 +240,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	let Before:Vec<std::time::SystemTime> =
 		Original.iter().map(|(At, _)| Modified(At)).collect();
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
@@ -398,7 +248,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		false
 	);
 
-	let Warm = Last_Stage("Codegen.DirectoryFence");
+	let Warm = Capture::Last::Fn("Codegen.DirectoryFence");
 
 	Assert_Stage(&Warm, Cache_Status::Hit, Why_Rebuilt::Current, false);
 
@@ -411,9 +261,9 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	// Input change: the declared input digest changes and the stage misses
 	// with Input_Changed; the body reruns but its pre-render cache keeps the
 	// output bytes and mtime unchanged.
-	Write_File(Root, Input_Path, "// changed declared input\n");
+	Scratch::Write::Fn(Root, Input_Path, "// changed declared input\n");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
@@ -421,7 +271,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		false
 	);
 
-	let Input_Changed = Last_Stage("Codegen.DirectoryFence");
+	let Input_Changed = Capture::Last::Fn("Codegen.DirectoryFence");
 
 	Assert_Stage(
 		&Input_Changed,
@@ -435,12 +285,12 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	}
 
 	let (Identity, Marker) =
-		Marker_For(Root, "maintain-codegen", "DirectoryFence")
+		Marker_For::Fn(Root, "maintain-codegen", "DirectoryFence")
 			.expect("updated codegen marker");
 
 	// Configuration change: a DryRun probe changes the dry-run configuration
 	// digest while inputs and generator stay the same.
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, true)
@@ -448,7 +298,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		false
 	);
 
-	let Configuration_Changed = Last_Stage("Codegen.DirectoryFence");
+	let Configuration_Changed = Capture::Last::Fn("Codegen.DirectoryFence");
 
 	Assert_Stage(
 		&Configuration_Changed,
@@ -458,7 +308,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	);
 
 	// A DryRun never records: the write marker is still the one above.
-	let (After_Dry, _) = Marker_For(Root, "maintain-codegen", "DirectoryFence")
+	let (After_Dry, _) = Marker_For::Fn(Root, "maintain-codegen", "DirectoryFence")
 		.expect("marker after dry run");
 
 	assert_eq!(After_Dry, Identity);
@@ -466,17 +316,17 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	// Generator/owner version change and the stale-identity reasons on the
 	// recorded marker identity.
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Generator(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Generator::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Configuration(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Configuration::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Input(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Input::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -488,7 +338,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	std::fs::remove_file(&First_At).expect("delete output");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
@@ -496,7 +346,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		false
 	);
 
-	let Restored = Last_Stage("Codegen.DirectoryFence");
+	let Restored = Capture::Last::Fn("Codegen.DirectoryFence");
 
 	Assert_Stage(&Restored, Cache_Status::Hit, Why_Rebuilt::Current, false);
 
@@ -511,7 +361,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	Remove_Output_Object(Root, First_Output);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
@@ -519,7 +369,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let Output_Missing = Last_Stage("Codegen.DirectoryFence");
+	let Output_Missing = Capture::Last::Fn("Codegen.DirectoryFence");
 
 	Assert_Stage(
 		&Output_Missing,
@@ -539,7 +389,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	Remove_Output_Object(Root, First_Output);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
@@ -547,7 +397,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let Output_Changed = Last_Stage("Codegen.DirectoryFence");
+	let Output_Changed = Capture::Last::Fn("Codegen.DirectoryFence");
 
 	Assert_Stage(
 		&Output_Changed,
@@ -563,12 +413,12 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 
 	// Cache disabled: the body runs, the stage reports Uncached/Cache_Disabled
 	// and neither the generator marker nor the pre-render marker is written.
-	let Disabled = Temp::Create("codegen-disabled");
+	let Disabled = Temp("codegen-disabled");
 
 	let _Disabled_Environment =
-		Root_Environment_Guard::Disabled(&Disabled.Root);
+		Environment::Cache::Fn(&Disabled.Root, false);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Codegen::Engine::Run::Fn(
@@ -580,7 +430,7 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let Disabled_Record = Last_Stage("Codegen.DirectoryFence");
+	let Disabled_Record = Capture::Last::Fn("Codegen.DirectoryFence");
 
 	Assert_Stage(
 		&Disabled_Record,
@@ -594,27 +444,27 @@ fn CodegenDirectoryFenceStageCachesColdWarmAndExplainsChanges() {
 	}
 
 	assert_eq!(
-		Marker_Count(&Disabled.Root, "maintain-codegen", "DirectoryFence"),
+		Marker_Count::Fn(&Disabled.Root, "maintain-codegen", "DirectoryFence"),
 		0
 	);
 
 	assert_eq!(
-		Marker_Count(&Disabled.Root, "maintain-codegen-render", Outputs[0]),
+		Marker_Count::Fn(&Disabled.Root, "maintain-codegen-render", Outputs[0]),
 		0
 	);
 }
 
 #[test]
 fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
-	let _Serial = Serial();
+	let _Serial = Serial::Fn();
 
-	let _Capture = Capture_Guard::Install();
+	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp::Create("projection");
+	let Temp = Temp("projection");
 
 	let Root = &Temp.Root;
 
-	let _Environment = Root_Environment_Guard::Enabled(Root);
+	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let mut Expected = LibraryMaintain::Registry::Projection::Rows();
 
@@ -622,7 +472,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	let Store = Store_Path(Root);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
@@ -630,7 +480,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 		true
 	);
 
-	let Cold = Last_Stage("Maintain.Registry.Projection");
+	let Cold = Capture::Last::Fn("Maintain.Registry.Projection");
 
 	Assert_Stage(&Cold, Cache_Status::Miss, Why_Rebuilt::Cold, true);
 
@@ -643,18 +493,18 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	assert_eq!(Published, Expected);
 
 	let (Identity, Marker) =
-		Marker_For(Root, "maintain-registry-projection", "publish")
+		Marker_For::Fn(Root, "maintain-registry-projection", "publish")
 			.expect("projection marker");
 
 	assert_eq!(
 		Marker.Generator,
 		format!(
 			"Maintain.Registry.Projection@{}",
-			Generator::Registry::Generation_Schema
+			GeneratorRegistry::Generation_Schema
 		)
 	);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
@@ -662,7 +512,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 		false
 	);
 
-	let Warm = Last_Stage("Maintain.Registry.Projection");
+	let Warm = Capture::Last::Fn("Maintain.Registry.Projection");
 
 	Assert_Stage(&Warm, Cache_Status::Hit, Why_Rebuilt::Current, false);
 
@@ -676,17 +526,17 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Generator(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Generator::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Configuration(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Configuration::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Input(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Input::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -694,7 +544,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	// section and hits without re-publishing.
 	std::fs::remove_file(&Store).expect("remove store for restore");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
@@ -702,7 +552,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 		false
 	);
 
-	let Restored = Last_Stage("Maintain.Registry.Projection");
+	let Restored = Capture::Last::Fn("Maintain.Registry.Projection");
 
 	Assert_Stage(&Restored, Cache_Status::Hit, Why_Rebuilt::Current, false);
 
@@ -723,7 +573,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	std::fs::remove_file(&Store).expect("remove store");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
@@ -731,7 +581,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 		true
 	);
 
-	let Output_Missing = Last_Stage("Maintain.Registry.Projection");
+	let Output_Missing = Capture::Last::Fn("Maintain.Registry.Projection");
 
 	Assert_Stage(
 		&Output_Missing,
@@ -774,7 +624,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	)
 	.expect("replace registry rows");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
@@ -782,7 +632,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 		false
 	);
 
-	let Restored_Changed = Last_Stage("Maintain.Registry.Projection");
+	let Restored_Changed = Capture::Last::Fn("Maintain.Registry.Projection");
 
 	Assert_Stage(
 		&Restored_Changed,
@@ -803,7 +653,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	// Output changed with no recorded object: the stage misses with
 	// Output_Changed and republishes the typed rows.
 	let (_, Republished) =
-		Marker_For(Root, "maintain-registry-projection", "publish")
+		Marker_For::Fn(Root, "maintain-registry-projection", "publish")
 			.expect("republished projection marker");
 
 	for Each in &Republished.Outputs {
@@ -817,7 +667,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	)
 	.expect("replace registry rows again");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(Root)
@@ -825,7 +675,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 		true
 	);
 
-	let Output_Changed = Last_Stage("Maintain.Registry.Projection");
+	let Output_Changed = Capture::Last::Fn("Maintain.Registry.Projection");
 
 	Assert_Stage(
 		&Output_Changed,
@@ -845,12 +695,12 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 
 	// Cache disabled: the publish still writes the rows, reports
 	// Uncached/Cache_Disabled and writes no marker.
-	let Disabled = Temp::Create("projection-disabled");
+	let Disabled = Temp("projection-disabled");
 
 	let _Disabled_Environment =
-		Root_Environment_Guard::Disabled(&Disabled.Root);
+		Environment::Cache::Fn(&Disabled.Root, false);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Registry::Projection::Publish(&Disabled.Root)
@@ -858,7 +708,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 		true
 	);
 
-	let Disabled_Record = Last_Stage("Maintain.Registry.Projection");
+	let Disabled_Record = Capture::Last::Fn("Maintain.Registry.Projection");
 
 	Assert_Stage(
 		&Disabled_Record,
@@ -877,7 +727,7 @@ fn RegistryProjectionPublishCachesColdWarmAndOutputChanges() {
 	);
 
 	assert_eq!(
-		Marker_Count(&Disabled.Root, "maintain-registry-projection", "publish"),
+		Marker_Count::Fn(&Disabled.Root, "maintain-registry-projection", "publish"),
 		0
 	);
 }
@@ -887,7 +737,7 @@ const StateAuthority_Section:&str =
 
 fn Prepare_StateAuthority_Root(Root:&Path, Record_Marker:bool) -> Identity {
 	for &Relative in LibraryMaintain::StateAuthority::Inputs {
-		Write_File(Root, Relative, "// fixture input\n");
+		Scratch::Write::Fn(Root, Relative, "// fixture input\n");
 	}
 
 	let Store = Store_Path(Root);
@@ -1003,28 +853,28 @@ fn StateAuthority_Row(Key:&str) -> Store::Derived::Row::Type {
 
 #[test]
 fn StateAuthorityPublishCachesHitAndExplainsChanges() {
-	let _Serial = Serial();
+	let _Serial = Serial::Fn();
 
-	let _Capture = Capture_Guard::Install();
+	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp::Create("state-authority");
+	let Temp = Temp("state-authority");
 
 	let Root = &Temp.Root;
 
-	let _Environment = Root_Environment_Guard::Enabled(Root);
+	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Identity = Prepare_StateAuthority_Root(Root, true);
 
 	let Store = Store_Path(Root);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::StateAuthority::Publish(Root).expect("hit publish"),
 		0
 	);
 
-	let Hit = Last_Stage("Maintain.StateAuthority");
+	let Hit = Capture::Last::Fn("Maintain.StateAuthority");
 
 	Assert_Stage(&Hit, Cache_Status::Hit, Why_Rebuilt::Current, false);
 
@@ -1039,7 +889,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 		vec![StateAuthority_Row("Authority")]
 	);
 
-	let (_, Marker) = Marker_For(Root, "maintain-state-authority", "publish")
+	let (_, Marker) = Marker_For::Fn(Root, "maintain-state-authority", "publish")
 		.expect("state authority marker");
 
 	for Each in &Marker.Outputs {
@@ -1047,18 +897,18 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	}
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Generator(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Generator::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Configuration(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Configuration::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
 	// Input change: changing one fingerprinted bridge source changes the
 	// derivation key and the marker identity explains Input_Changed.
-	Write_File(
+	Scratch::Write::Fn(
 		Root,
 		"Element/Sky/Source/Function/Sky/Bridge/InstallStatusbar.ts",
 		"// changed bridge input\n",
@@ -1077,7 +927,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	Changed_Input.Input_Digest = Changed_Key.0;
 
 	assert_eq!(
-		Probe_Why(Root, &Changed_Input),
+		Probe_Why::Fn(Root, &Changed_Input, |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -1091,7 +941,7 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	.expect("change StateAuthority rows");
 
 	assert_eq!(
-		Probe_Why(Root, &Identity),
+		Probe_Why::Fn(Root, &Identity, |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Output_Changed)
 	);
 
@@ -1099,69 +949,69 @@ fn StateAuthorityPublishCachesHitAndExplainsChanges() {
 	std::fs::remove_file(&Store).expect("remove store");
 
 	assert_eq!(
-		Probe_Why(Root, &Identity),
+		Probe_Why::Fn(Root, &Identity, |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Output_Missing)
 	);
 
 	// Cold root: the same identity has no marker and the probe is Miss/Cold.
-	let Cold = Temp::Create("state-authority-cold");
+	let Cold = Temp("state-authority-cold");
 
-	let _Cold_Environment = Root_Environment_Guard::Enabled(&Cold.Root);
+	let _Cold_Environment = Environment::Cache::Fn(&Cold.Root, true);
 
 	let Cold_Identity = Prepare_StateAuthority_Root(&Cold.Root, false);
 
 	assert_eq!(
-		Probe_Why(&Cold.Root, &Cold_Identity),
+		Probe_Why::Fn(&Cold.Root, &Cold_Identity, |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(&Cold.Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Cold)
 	);
 
 	assert_eq!(
-		Marker_Count(&Cold.Root, "maintain-state-authority", "publish"),
+		Marker_Count::Fn(&Cold.Root, "maintain-state-authority", "publish"),
 		0
 	);
 
 	// Cache disabled: the probe reports Uncached/Cache_Disabled and the stage
 	// never records a marker.
-	let Disabled = Temp::Create("state-authority-disabled");
+	let Disabled = Temp("state-authority-disabled");
 
 	let _Disabled_Environment =
-		Root_Environment_Guard::Disabled(&Disabled.Root);
+		Environment::Cache::Fn(&Disabled.Root, false);
 
 	let Disabled_Identity = Prepare_StateAuthority_Root(&Disabled.Root, false);
 
 	assert_eq!(
-		Probe_Why(&Disabled.Root, &Disabled_Identity),
+		Probe_Why::Fn(&Disabled.Root, &Disabled_Identity, |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(&Disabled.Root, Outputs)),
 		(Cache_Status::Uncached, Why_Rebuilt::Cache_Disabled)
 	);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	let Disabled_Outcome =
 		LibraryMaintain::StateAuthority::Publish(&Disabled.Root);
 
-	let Disabled_Record = Last_Stage("Maintain.StateAuthority");
+	let Disabled_Record = Capture::Last::Fn("Maintain.StateAuthority");
 
 	assert_eq!(Disabled_Record.Cache, Cache_Status::Uncached);
 
 	assert_eq!(Disabled_Record.Success, Disabled_Outcome.is_ok());
 
 	assert_eq!(
-		Marker_Count(&Disabled.Root, "maintain-state-authority", "publish"),
+		Marker_Count::Fn(&Disabled.Root, "maintain-state-authority", "publish"),
 		0
 	);
 }
 
 #[test]
 fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
-	let _Serial = Serial();
+	let _Serial = Serial::Fn();
 
-	let _Capture = Capture_Guard::Install();
+	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp::Create("implementation");
+	let Temp = Temp("implementation");
 
 	let Root = &Temp.Root;
 
-	let _Environment = Root_Environment_Guard::Enabled(Root);
+	let _Environment = Environment::Cache::Fn(Root, true);
 
 	let Store = Store_Path(Root);
 
@@ -1196,18 +1046,18 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 		&Marker
 	));
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		Implementation::Derive::Rows::Publish(Root, &[]).expect("hit publish"),
 		0
 	);
 
-	let Hit = Last_Stage(Implementation::Declared::Stage);
+	let Hit = Capture::Last::Fn(Implementation::Declared::Stage);
 
 	Assert_Stage(&Hit, Cache_Status::Hit, Why_Rebuilt::Current, false);
 
-	let (Marker_Identity, Recorded) = Marker_For(
+	let (Marker_Identity, Recorded) = Marker_For::Fn(
 		Root,
 		Implementation::Declared::Namespace,
 		Implementation::Declared::Name,
@@ -1220,17 +1070,17 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Generator(&Marker_Identity)),
+		Probe_Why::Fn(Root, &Bumped_Generator::Fn(&Marker_Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Configuration(&Marker_Identity)),
+		Probe_Why::Fn(Root, &Bumped_Configuration::Fn(&Marker_Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Input(&Marker_Identity)),
+		Probe_Why::Fn(Root, &Bumped_Input::Fn(&Marker_Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -1238,20 +1088,20 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 	// runs its body (the synthetic root then fails derivation) instead of
 	// accepting the hit, and the recorded marker is left untouched.
 	{
-		let _Disabled = Environment_Guard::Disable_Cache();
+		let _Disabled = Environment::Set::Fn("LAND_REACTOR_BUILD", Some("0"));
 
-		Clear_Captured();
+		Capture::Clear::Fn();
 
 		assert!(Implementation::Derive::Rows::Publish(Root, &[]).is_err());
 
-		let Disabled = Last_Stage(Implementation::Declared::Stage);
+		let Disabled = Capture::Last::Fn(Implementation::Declared::Stage);
 
 		assert_eq!(Disabled.Cache, Cache_Status::Uncached);
 
 		assert!(!Disabled.Success);
 	}
 
-	let (After, _) = Marker_For(
+	let (After, _) = Marker_For::Fn(
 		Root,
 		Implementation::Declared::Namespace,
 		Implementation::Declared::Name,
@@ -1261,9 +1111,9 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 	assert_eq!(After, Marker_Identity);
 
 	// A fresh root with the cache disabled never records a marker.
-	let Fresh = Temp::Create("implementation-disabled");
+	let Fresh = Temp("implementation-disabled");
 
-	let _Fresh_Environment = Root_Environment_Guard::Disabled(&Fresh.Root);
+	let _Fresh_Environment = Environment::Cache::Fn(&Fresh.Root, false);
 
 	Store::Lifecycle::Event::Write(&Store_Path(&Fresh.Root), &[])
 		.expect("create fresh fact store");
@@ -1271,7 +1121,7 @@ fn ImplementationRowsPublishCachesHitAndRejectsDisabledCache() {
 	assert!(Implementation::Derive::Rows::Publish(&Fresh.Root, &[]).is_err());
 
 	assert_eq!(
-		Marker_Count(
+		Marker_Count::Fn(
 			&Fresh.Root,
 			Implementation::Declared::Namespace,
 			Implementation::Declared::Name
@@ -1385,21 +1235,21 @@ fn Manual_Stage(Record:&Record) {
 
 #[test]
 fn ManualRunCachesColdWarmAndExplainsChanges() {
-	let _Serial = Serial();
+	let _Serial = Serial::Fn();
 
-	let _Capture = Capture_Guard::Install();
+	let _Capture = Capture::Guard::Install();
 
-	let Temp = Temp::Create("manual");
+	let Temp = Temp("manual");
 
 	let Root = &Temp.Root;
 
-	let _Environment = Root_Environment_Guard::Enabled(Root);
+	let _Environment = Environment::Cache::Fn(Root, true);
 
 	Prepare_Manual_Root(Root);
 
 	let Readme = Root.join("Documentation/Manual/README.md");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
@@ -1407,7 +1257,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let Cold = Last_Stage("Maintain.Manual");
+	let Cold = Capture::Last::Fn("Maintain.Manual");
 
 	Manual_Stage(&Cold);
 
@@ -1420,18 +1270,15 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	let Modified_At = Modified(&Readme);
 
 	let (Identity, Marker) =
-		Marker_For(Root, "maintain-manual", "render").expect("manual marker");
+		Marker_For::Fn(Root, "maintain-manual", "render").expect("manual marker");
 
-	assert_eq!(
-		Marker.Generator,
-		concat!("Maintain.Manual@", env!("CARGO_PKG_VERSION"))
-	);
+	assert_eq!(Marker.Generator, LibraryMaintain::Manual::Run::Generator);
 
 	assert_eq!(Marker.Outputs.len(), 1);
 
 	assert_eq!(Marker.Outputs[0].At, "Documentation/Manual");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
@@ -1439,7 +1286,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 		false
 	);
 
-	let Warm = Last_Stage("Maintain.Manual");
+	let Warm = Capture::Last::Fn("Maintain.Manual");
 
 	Manual_Stage(&Warm);
 
@@ -1450,17 +1297,17 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	assert_eq!(std::fs::read(&Readme).expect("manual readme"), Page);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Generator(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Generator::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Configuration(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Configuration::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
 	);
 
 	assert_eq!(
-		Probe_Why(Root, &Bumped_Input(&Identity)),
+		Probe_Why::Fn(Root, &Bumped_Input::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
 		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
 	);
 
@@ -1469,7 +1316,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	std::fs::remove_dir_all(Root.join("Documentation/Manual"))
 		.expect("remove manual tree for restore");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
@@ -1477,7 +1324,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 		false
 	);
 
-	let Restored = Last_Stage("Maintain.Manual");
+	let Restored = Capture::Last::Fn("Maintain.Manual");
 
 	Manual_Stage(&Restored);
 
@@ -1494,7 +1341,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 	std::fs::remove_dir_all(Root.join("Documentation/Manual"))
 		.expect("remove manual tree");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
@@ -1502,7 +1349,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let Output_Missing = Last_Stage("Maintain.Manual");
+	let Output_Missing = Capture::Last::Fn("Maintain.Manual");
 
 	Manual_Stage(&Output_Missing);
 
@@ -1517,12 +1364,12 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	// Output byte change with the verified tree manifest intact: the changed
 	// page is restored from the child object and the stage hits.
-	let (_, Restored_Marker) = Marker_For(Root, "maintain-manual", "render")
+	let (_, Restored_Marker) = Marker_For::Fn(Root, "maintain-manual", "render")
 		.expect("restored manual marker");
 
 	std::fs::write(&Readme, b"tampered manual\n").expect("tamper manual page");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
@@ -1530,7 +1377,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 		false
 	);
 
-	let Restored_Changed = Last_Stage("Maintain.Manual");
+	let Restored_Changed = Capture::Last::Fn("Maintain.Manual");
 
 	Manual_Stage(&Restored_Changed);
 
@@ -1551,7 +1398,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	std::fs::write(&Readme, b"tampered manual\n").expect("tamper manual page");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
@@ -1559,7 +1406,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let Output_Changed = Last_Stage("Maintain.Manual");
+	let Output_Changed = Capture::Last::Fn("Maintain.Manual");
 
 	Manual_Stage(&Output_Changed);
 
@@ -1588,7 +1435,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	std::fs::write(&Pairings, &Mutated).expect("write changed pairings");
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(Root, false, false)
@@ -1596,7 +1443,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let Input_Changed = Last_Stage("Maintain.Manual");
+	let Input_Changed = Capture::Last::Fn("Maintain.Manual");
 
 	Manual_Stage(&Input_Changed);
 
@@ -1609,13 +1456,13 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	// Check and DryRun always render fresh and never consult or write the
 	// cache; a fresh root stays without outputs and without a marker.
-	let Fresh = Temp::Create("manual-check");
+	let Fresh = Temp("manual-check");
 
-	let _Fresh_Environment = Root_Environment_Guard::Enabled(&Fresh.Root);
+	let _Fresh_Environment = Environment::Cache::Fn(&Fresh.Root, true);
 
 	Prepare_Manual_Root(&Fresh.Root);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(&Fresh.Root, false, true)
@@ -1623,7 +1470,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let Check = Last_Stage("Maintain.Manual");
+	let Check = Capture::Last::Fn("Maintain.Manual");
 
 	Manual_Stage(&Check);
 
@@ -1636,9 +1483,9 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	assert!(!Fresh.Root.join("Documentation/Manual").exists());
 
-	assert_eq!(Marker_Count(&Fresh.Root, "maintain-manual", "render"), 0);
+	assert_eq!(Marker_Count::Fn(&Fresh.Root, "maintain-manual", "render"), 0);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(&Fresh.Root, true, false)
@@ -1646,7 +1493,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let DryRun = Last_Stage("Maintain.Manual");
+	let DryRun = Capture::Last::Fn("Maintain.Manual");
 
 	Manual_Stage(&DryRun);
 
@@ -1659,18 +1506,18 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	assert!(!Fresh.Root.join("Documentation/Manual").exists());
 
-	assert_eq!(Marker_Count(&Fresh.Root, "maintain-manual", "render"), 0);
+	assert_eq!(Marker_Count::Fn(&Fresh.Root, "maintain-manual", "render"), 0);
 
 	// Cache disabled: the writing run writes the manual, reports
 	// Uncached/Cache_Disabled and records no marker.
-	let Disabled = Temp::Create("manual-disabled");
+	let Disabled = Temp("manual-disabled");
 
 	let _Disabled_Environment =
-		Root_Environment_Guard::Disabled(&Disabled.Root);
+		Environment::Cache::Fn(&Disabled.Root, false);
 
 	Prepare_Manual_Root(&Disabled.Root);
 
-	Clear_Captured();
+	Capture::Clear::Fn();
 
 	assert_eq!(
 		LibraryMaintain::Manual::Run::Fn(&Disabled.Root, false, false)
@@ -1678,7 +1525,7 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 		true
 	);
 
-	let Disabled_Record = Last_Stage("Maintain.Manual");
+	let Disabled_Record = Capture::Last::Fn("Maintain.Manual");
 
 	Manual_Stage(&Disabled_Record);
 
@@ -1691,5 +1538,1467 @@ fn ManualRunCachesColdWarmAndExplainsChanges() {
 
 	assert!(Disabled.Root.join("Documentation/Manual/README.md").is_file());
 
-	assert_eq!(Marker_Count(&Disabled.Root, "maintain-manual", "render"), 0);
+	assert_eq!(Marker_Count::Fn(&Disabled.Root, "maintain-manual", "render"), 0);
 }
+
+fn Evict_Marker(Root:&Path, Namespace:&str, Name:&str) {
+	let Some((Identity, _)) = Marker_For::Fn(Root, Namespace, Name) else {
+		return;
+	};
+
+	let Ok(Key) = Identity.Key() else {
+		return;
+	};
+
+	let _ = Manager_Of(Root).Evict(&Key);
+}
+
+#[test]
+fn ManualRunIsIncrementalPerPageAndEquivalent() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("manual-incremental");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	Prepare_Manual_Root(Root);
+
+	let Readme = Root.join("Documentation/Manual/README.md");
+
+	let Page_Changed = Root.join("Documentation/Manual/Profiles/debug.md");
+
+	let Page_Stable =
+		Root.join("Documentation/Manual/Profiles/debug-mountain.md");
+
+	let Json_Page = Root.join("Documentation/Manual/index.json");
+
+	assert_eq!(
+		LibraryMaintain::Manual::Run::Fn(Root, false, false)
+			.expect("cold manual"),
+		true
+	);
+
+	let Stable_Bytes = std::fs::read(&Page_Stable).expect("stable page");
+
+	let Changed_Bytes = std::fs::read(&Page_Changed).expect("changed page");
+
+	let Readme_Bytes = std::fs::read(&Readme).expect("readme");
+
+	let Json_Bytes = std::fs::read(&Json_Page).expect("json page");
+
+	let Stable_Modified = Modified(&Page_Stable);
+
+	let (Stable_Identity, Stable_Marker) = Marker_For::Fn(
+		Root,
+		"maintain-manual",
+		"page/Documentation/Manual/Profiles/debug-mountain.md",
+	)
+	.expect("stable page marker");
+
+	assert_eq!(Stable_Marker.Outputs.len(), 1);
+
+	assert_eq!(
+		Stable_Marker.Outputs[0].At,
+		"Documentation/Manual/Profiles/debug-mountain.md"
+	);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Manual::Run::Fn(Root, false, false)
+			.expect("warm manual"),
+		false
+	);
+
+	Assert_Stage(
+		&Capture::Last::Fn("Maintain.Manual"),
+		Cache_Status::Hit,
+		Why_Rebuilt::Current,
+		false,
+	);
+
+	assert_eq!(Modified(&Page_Stable), Stable_Modified);
+
+	let Pairings = Root.join(".config/land/profiles.toml");
+
+	let Text = std::fs::read_to_string(&Pairings).expect("read pairings");
+
+	let Mutated = Text.replacen(
+		"[pair.debug]\ncargo_profile = \"dev\"",
+		"[pair.debug]\ncargo_profile = \"release\"",
+		1,
+	);
+
+	assert_ne!(Mutated, Text, "pairings fixture changed");
+
+	std::fs::write(&Pairings, &Mutated).expect("write changed pairings");
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Manual::Run::Fn(Root, false, false)
+			.expect("input-changed manual"),
+		true
+	);
+
+	Assert_Stage(
+		&Capture::Last::Fn("Maintain.Manual"),
+		Cache_Status::Miss,
+		Why_Rebuilt::Input_Changed,
+		true,
+	);
+
+	assert_ne!(
+		std::fs::read(&Page_Changed).expect("changed page"),
+		Changed_Bytes
+	);
+
+	assert_ne!(std::fs::read(&Readme).expect("readme"), Readme_Bytes);
+
+	assert_ne!(std::fs::read(&Json_Page).expect("json page"), Json_Bytes);
+
+	assert_eq!(std::fs::read(&Page_Stable).expect("stable page"), Stable_Bytes);
+
+	assert_eq!(Modified(&Page_Stable), Stable_Modified);
+
+	let (Stable_Identity_After, _) = Marker_For::Fn(
+		Root,
+		"maintain-manual",
+		"page/Documentation/Manual/Profiles/debug-mountain.md",
+	)
+	.expect("stable page marker after input change");
+
+	assert_eq!(
+		Stable_Identity_After.Input_Digest,
+		Stable_Identity.Input_Digest
+	);
+
+	let Changed_After_Input = Modified(&Page_Changed);
+
+	Evict_Marker(Root, "maintain-manual", "render");
+
+	std::fs::remove_file(&Page_Stable).expect("remove stable page");
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Manual::Run::Fn(Root, false, false)
+			.expect("deleted-page manual"),
+		true
+	);
+
+	assert_eq!(
+		std::fs::read(&Page_Stable).expect("restored page"),
+		Stable_Bytes
+	);
+
+	assert_eq!(Modified(&Page_Changed), Changed_After_Input);
+
+	let Template = Root.join(
+		"Element/Maintain/Configuration/Source/Manual/Text/Profiles/debug-mountain.md.template",
+	);
+
+	let Template_Text =
+		std::fs::read_to_string(&Template).expect("read template");
+
+	std::fs::write(
+		&Template,
+		format!("{Template_Text}\n\nIncremental template marker.\n"),
+	)
+	.expect("write template");
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Manual::Run::Fn(Root, false, false)
+			.expect("template-changed manual"),
+		true
+	);
+
+	Assert_Stage(
+		&Capture::Last::Fn("Maintain.Manual"),
+		Cache_Status::Miss,
+		Why_Rebuilt::Input_Changed,
+		true,
+	);
+
+	assert!(
+		std::fs::read_to_string(&Page_Stable)
+			.expect("template page")
+			.contains("Incremental template marker.")
+	);
+
+	assert_eq!(Modified(&Page_Changed), Changed_After_Input);
+
+	let Fresh = Temp("manual-incremental-fresh");
+
+	let _Fresh_Environment = Environment::Cache::Fn(&Fresh.Root, true);
+
+	Prepare_Manual_Root(&Fresh.Root);
+
+	Copy_File(&Pairings, &Fresh.Root.join(".config/land/profiles.toml"));
+
+	Copy_File(
+		&Template,
+
+		&Fresh
+			.Root
+			.join("Element/Maintain/Configuration/Source/Manual/Text/Profiles/debug-mountain.md.template"),
+	);
+
+	assert_eq!(
+		LibraryMaintain::Manual::Run::Fn(&Fresh.Root, false, false)
+			.expect("fresh cold manual"),
+		true
+	);
+
+	let Left =
+		Hosted::Digest::Tree::Directory(&Root.join("Documentation/Manual"))
+			.expect("incremental manual tree")
+			.0;
+
+	let Right = Hosted::Digest::Tree::Directory(
+		&Fresh.Root.join("Documentation/Manual"),
+	)
+	.expect("fresh manual tree")
+	.0;
+
+	assert_eq!(Left, Right, "incremental manual equals cold manual");
+}
+
+#[test]
+fn TemplateProfilesCacheIsIncrementalPerOutputAndEquivalent() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("template-profiles");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	Prepare_Manual_Root(Root);
+
+	let Dir = Root.join(".config/land/generated/profiles");
+
+	let Debug_Path = Dir.join("debug.toml");
+
+	let Stable_Path = Dir.join("debug-mountain.toml");
+
+	let Pairings_Path = Root.join(".config/land/generated/pairings.toml");
+
+	let Aliases_Path = Root.join(".config/land/generated/aliases.toml");
+
+	let Descriptors_Path =
+		Root.join(".config/land/generated/Profile_Descriptors.rs");
+
+	assert_eq!(
+		LibraryMaintain::Template::Profiles::Project::Fn(Root, false)
+			.expect("cold profiles"),
+		true
+	);
+
+	assert!(Debug_Path.is_file());
+
+	assert!(Stable_Path.is_file());
+
+	assert!(Pairings_Path.is_file());
+
+	assert!(Aliases_Path.is_file());
+
+	assert!(Descriptors_Path.is_file());
+
+	let Debug_Bytes = std::fs::read(&Debug_Path).expect("debug profile");
+
+	let Stable_Bytes = std::fs::read(&Stable_Path).expect("stable profile");
+
+	let Pairings_Bytes = std::fs::read(&Pairings_Path).expect("pairings");
+
+	let Stable_Modified = Modified(&Stable_Path);
+
+	assert!(Marker_For::Fn(Root, "maintain-template", "profile/debug").is_some());
+
+	assert_eq!(
+		LibraryMaintain::Template::Profiles::Project::Fn(Root, false)
+			.expect("warm profiles"),
+		false
+	);
+
+	assert_eq!(Modified(&Stable_Path), Stable_Modified);
+
+	let Pairings = Root.join(".config/land/profiles.toml");
+
+	let Text = std::fs::read_to_string(&Pairings).expect("read pairings");
+
+	let Mutated = Text.replacen(
+		"[pair.debug]\ncargo_profile = \"dev\"",
+		"[pair.debug]\ncargo_profile = \"release\"",
+		1,
+	);
+
+	assert_ne!(Mutated, Text, "pairings fixture changed");
+
+	std::fs::write(&Pairings, &Mutated).expect("write changed pairings");
+
+	assert_eq!(
+		LibraryMaintain::Template::Profiles::Project::Fn(Root, false)
+			.expect("input-changed profiles"),
+		true
+	);
+
+	assert_ne!(std::fs::read(&Debug_Path).expect("debug profile"), Debug_Bytes);
+
+	assert_eq!(
+		std::fs::read(&Stable_Path).expect("stable profile"),
+		Stable_Bytes
+	);
+
+	assert_eq!(Modified(&Stable_Path), Stable_Modified);
+
+	assert_ne!(
+		std::fs::read(&Pairings_Path).expect("pairings"),
+		Pairings_Bytes
+	);
+
+	let Debug_Modified_After = Modified(&Debug_Path);
+
+	std::fs::remove_file(&Stable_Path).expect("remove stable profile");
+
+	assert_eq!(
+		LibraryMaintain::Template::Profiles::Project::Fn(Root, false)
+			.expect("deleted-output profiles"),
+		true
+	);
+
+	assert_eq!(
+		std::fs::read(&Stable_Path).expect("restored profile"),
+		Stable_Bytes
+	);
+
+	assert_eq!(Modified(&Debug_Path), Debug_Modified_After);
+
+	let Fresh = Temp("template-profiles-fresh");
+
+	let _Fresh_Environment = Environment::Cache::Fn(&Fresh.Root, true);
+
+	Prepare_Manual_Root(&Fresh.Root);
+
+	Copy_File(&Pairings, &Fresh.Root.join(".config/land/profiles.toml"));
+
+	assert_eq!(
+		LibraryMaintain::Template::Profiles::Project::Fn(&Fresh.Root, false)
+			.expect("fresh cold profiles"),
+		true
+	);
+
+	let Left =
+		Hosted::Digest::Tree::Directory(&Root.join(".config/land/generated"))
+			.expect("incremental profile tree")
+			.0;
+
+	let Right = Hosted::Digest::Tree::Directory(
+		&Fresh.Root.join(".config/land/generated"),
+	)
+	.expect("fresh profile tree")
+	.0;
+
+	assert_eq!(Left, Right, "incremental profiles equal cold profiles");
+
+	let Disabled = Temp("template-profiles-disabled");
+
+	let _Disabled_Environment =
+		Environment::Cache::Fn(&Disabled.Root, false);
+
+	Prepare_Manual_Root(&Disabled.Root);
+
+	assert_eq!(
+		LibraryMaintain::Template::Profiles::Project::Fn(&Disabled.Root, false)
+			.expect("disabled profiles"),
+		true
+	);
+
+	assert_eq!(
+		Marker_Count::Fn(&Disabled.Root, "maintain-template", "profile/debug"),
+		0
+	);
+}
+
+#[test]
+fn TemplateProjectionsCacheColdWarmAndRepair() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("template-projections");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	Prepare_Manual_Root(Root);
+
+	let NPMrc = Root.join(".npmrc");
+
+	assert_eq!(
+		LibraryMaintain::Template::NPMrc::Write::Fn(Root, false)
+			.expect("cold npmrc"),
+		true
+	);
+
+	let NPMrc_Bytes = std::fs::read(&NPMrc).expect("npmrc bytes");
+
+	let NPMrc_Modified = Modified(&NPMrc);
+
+	assert_eq!(
+		LibraryMaintain::Template::NPMrc::Write::Fn(Root, false)
+			.expect("warm npmrc"),
+		false
+	);
+
+	assert_eq!(Modified(&NPMrc), NPMrc_Modified);
+
+	std::fs::remove_file(&NPMrc).expect("remove npmrc");
+
+	assert_eq!(
+		LibraryMaintain::Template::NPMrc::Write::Fn(Root, false)
+			.expect("restored npmrc"),
+		true
+	);
+
+	assert_eq!(
+		std::fs::read(&NPMrc).expect("restored npmrc bytes"),
+		NPMrc_Bytes
+	);
+
+	let Cargo_Config = Root.join(".cargo/config.toml");
+
+	assert_eq!(
+		LibraryMaintain::Template::CargoConfig::Project::Write::Fn(Root, false)
+			.expect("cold cargo config"),
+		true
+	);
+
+	let Cargo_Bytes = std::fs::read(&Cargo_Config).expect("cargo config bytes");
+
+	assert_eq!(
+		LibraryMaintain::Template::CargoConfig::Project::Write::Fn(Root, false)
+			.expect("warm cargo config"),
+		false
+	);
+
+	std::fs::remove_file(&Cargo_Config).expect("remove cargo config");
+
+	assert_eq!(
+		LibraryMaintain::Template::CargoConfig::Project::Write::Fn(Root, false)
+			.expect("restored cargo config"),
+		true
+	);
+
+	assert_eq!(
+		std::fs::read(&Cargo_Config).expect("restored cargo config bytes"),
+		Cargo_Bytes
+	);
+
+	let Tsconfig = Root.join("Element/Common/tsconfig.check.json");
+
+	std::fs::write(&Tsconfig, "stale\n").expect("stale tsconfig");
+
+	assert_eq!(
+		LibraryMaintain::Template::TsconfigCheck::Write::Fn(Root, false)
+			.expect("cold tsconfig"),
+		true
+	);
+
+	let Tsconfig_Bytes = std::fs::read(&Tsconfig).expect("tsconfig bytes");
+
+	assert_eq!(
+		LibraryMaintain::Template::TsconfigCheck::Write::Fn(Root, false)
+			.expect("warm tsconfig"),
+		false
+	);
+
+	std::fs::write(&Tsconfig, "stale\n").expect("tampered tsconfig");
+
+	assert_eq!(
+		LibraryMaintain::Template::TsconfigCheck::Write::Fn(Root, false)
+			.expect("repaired tsconfig"),
+		true
+	);
+
+	assert_eq!(
+		std::fs::read(&Tsconfig).expect("repaired tsconfig bytes"),
+		Tsconfig_Bytes
+	);
+}
+
+#[test]
+fn DerivationCatalogEmitCheckCachesColdWarmAndDisabledCache() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("derivation-catalog");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	let Domain = "tools.build-config";
+
+	let Check_Stage = format!("{Domain}.Check");
+
+	Capture::Clear::Fn();
+
+	assert!(
+		LibraryMaintain::Derivation::Catalog::Emit_One(
+			Domain,
+			&Hosted::Derivation::Machine::New(),
+			Root,
+		)
+		.expect("registered derivation row")
+		.expect("cold derivation emit")
+		.is_empty()
+	);
+
+	let Cold = Capture::Last::Fn(Domain);
+
+	Assert_Stage(&Cold, Cache_Status::Miss, Why_Rebuilt::Cold, false);
+
+	let (Identity, Marker) = Marker_For::Fn(Root, "maintain-derivation", Domain)
+		.expect("derivation marker");
+
+	assert_eq!(Marker.Generator, "tools.build-config@1");
+
+	assert_eq!(Marker.Outputs.len(), 1);
+
+	assert_eq!(
+		Marker.Outputs[0].At,
+		Hosted::Derivation::Output_Identity_At(Domain)
+	);
+
+	Capture::Clear::Fn();
+
+	assert!(
+		LibraryMaintain::Derivation::Catalog::Emit_One(
+			Domain,
+			&Hosted::Derivation::Machine::New(),
+			Root,
+		)
+		.expect("registered derivation row")
+		.expect("warm derivation emit")
+		.is_empty()
+	);
+
+	let Warm = Capture::Last::Fn(Domain);
+
+	Assert_Stage(&Warm, Cache_Status::Hit, Why_Rebuilt::Current, false);
+
+	Capture::Clear::Fn();
+
+	assert!(
+		LibraryMaintain::Derivation::Catalog::Check_One(
+			Domain,
+			&Hosted::Derivation::Machine::New(),
+			Root,
+		)
+		.expect("registered derivation row")
+		.expect("warm derivation check")
+		.is_empty()
+	);
+
+	let Checked = Capture::Last::Fn(&Check_Stage);
+
+	Assert_Stage(&Checked, Cache_Status::Hit, Why_Rebuilt::Current, false);
+
+	assert_eq!(
+		Probe_Why::Fn(Root, &Bumped_Generator::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
+		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
+	);
+
+	assert_eq!(
+		Probe_Why::Fn(Root, &Bumped_Configuration::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
+		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
+	);
+
+	assert_eq!(
+		Probe_Why::Fn(Root, &Bumped_Input::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
+		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
+	);
+
+	// Input change: a declared fingerprint file enters the key and the next
+	// emit misses with Input_Changed, records the new identity row and hits
+	// again on the following run.
+	Scratch::Write::Fn(Root, ".cargo/config.toml", "[build]\njobs = 1\n");
+
+	Capture::Clear::Fn();
+
+	assert!(
+		LibraryMaintain::Derivation::Catalog::Emit_One(
+			Domain,
+			&Hosted::Derivation::Machine::New(),
+			Root,
+		)
+		.expect("registered derivation row")
+		.expect("input-changed derivation emit")
+		.is_empty()
+	);
+
+	let Input_Changed = Capture::Last::Fn(Domain);
+
+	Assert_Stage(
+		&Input_Changed,
+		Cache_Status::Miss,
+		Why_Rebuilt::Input_Changed,
+		false,
+	);
+
+	let (Changed_Identity, _) = Marker_For::Fn(Root, "maintain-derivation", Domain)
+		.expect("updated derivation marker");
+
+	assert_ne!(Changed_Identity.Input_Digest, Identity.Input_Digest);
+
+	Capture::Clear::Fn();
+
+	assert!(
+		LibraryMaintain::Derivation::Catalog::Emit_One(
+			Domain,
+			&Hosted::Derivation::Machine::New(),
+			Root,
+		)
+		.expect("registered derivation row")
+		.expect("healed derivation emit")
+		.is_empty()
+	);
+
+	Assert_Stage(
+		&Capture::Last::Fn(Domain),
+		Cache_Status::Hit,
+		Why_Rebuilt::Current,
+		false,
+	);
+
+	// Cache disabled: Emit_One and Check_One still derive, report
+	// Uncached/Cache_Disabled and record no marker.
+	let Disabled = Temp("derivation-catalog-disabled");
+
+	let _Disabled_Environment =
+		Environment::Cache::Fn(&Disabled.Root, false);
+
+	Capture::Clear::Fn();
+
+	assert!(
+		LibraryMaintain::Derivation::Catalog::Emit_One(
+			Domain,
+			&Hosted::Derivation::Machine::New(),
+			&Disabled.Root,
+		)
+		.expect("registered derivation row")
+		.expect("disabled derivation emit")
+		.is_empty()
+	);
+
+	let Disabled_Emit = Capture::Last::Fn(Domain);
+
+	Assert_Stage(
+		&Disabled_Emit,
+		Cache_Status::Uncached,
+		Why_Rebuilt::Cache_Disabled,
+		false,
+	);
+
+	assert_eq!(Marker_Count::Fn(&Disabled.Root, "maintain-derivation", Domain), 0);
+
+	Capture::Clear::Fn();
+
+	assert!(
+		LibraryMaintain::Derivation::Catalog::Check_One(
+			Domain,
+			&Hosted::Derivation::Machine::New(),
+			&Disabled.Root,
+		)
+		.expect("registered derivation row")
+		.expect("disabled derivation check")
+		.is_empty()
+	);
+
+	let Disabled_Check = Capture::Last::Fn(&Check_Stage);
+
+	Assert_Stage(
+		&Disabled_Check,
+		Cache_Status::Uncached,
+		Why_Rebuilt::Cache_Disabled,
+		false,
+	);
+
+	assert_eq!(Marker_Count::Fn(&Disabled.Root, "maintain-derivation", Domain), 0);
+}
+
+#[test]
+fn ProvenanceWriteRunCachesColdWarmAndExplainsChanges() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("provenance");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	// Seed the generation registry section the manifest records as a ledger
+	// output so the cold and warm semantic manifest fingerprints are stable.
+	LibraryMaintain::Registry::Projection::Publish(Root)
+		.expect("seed generation registry section");
+
+	// One declared ledger input makes the semantic manifest fingerprint
+	// concrete on the scratch root without touching the repository tree.
+	Scratch::Write::Fn(Root, "Element/Sky/Public/product.json", "{\"a\":1}\n");
+
+	Capture::Clear::Fn();
+
+	let Cold = LibraryMaintain::Provenance::Run::Fn(Root, false)
+		.expect("cold provenance");
+
+	assert!(Cold.Changed);
+
+	Assert_Stage(
+		&Capture::Last::Fn("Maintain.Provenance"),
+		Cache_Status::Miss,
+		Why_Rebuilt::Cold,
+		true,
+	);
+
+	let (Identity, Marker) = Marker_For::Fn(Root, "maintain-provenance", "write")
+		.expect("provenance write marker");
+
+	assert_eq!(Marker.Outputs.len(), 2);
+
+	assert_eq!(
+		Marker.Outputs[0].At,
+		"Target/Knowledge.redb#DerivedProvenanceLedger"
+	);
+
+	assert_eq!(
+		Marker.Outputs[1].At,
+		"Target/Knowledge.redb#DerivedGenerationRegistry"
+	);
+
+	assert_eq!(Marker.Generator, "Maintain.Provenance@1");
+
+	let Store = Store_Path(Root);
+
+	let Before = Modified(&Store);
+
+	Capture::Clear::Fn();
+
+	let Warm = LibraryMaintain::Provenance::Run::Fn(Root, false)
+		.expect("warm provenance");
+
+	assert!(!Warm.Changed);
+
+	Assert_Stage(
+		&Capture::Last::Fn("Maintain.Provenance"),
+		Cache_Status::Hit,
+		Why_Rebuilt::Current,
+		false,
+	);
+
+	assert_eq!(
+		Before,
+		Modified(&Store),
+		"a warm hit must not rewrite the store"
+	);
+
+	assert_eq!(
+		Probe_Why::Fn(Root, &Bumped_Generator::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
+		(Cache_Status::Miss, Why_Rebuilt::Generator_Changed)
+	);
+
+	assert_eq!(
+		Probe_Why::Fn(Root, &Bumped_Configuration::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
+		(Cache_Status::Miss, Why_Rebuilt::Configuration_Changed)
+	);
+
+	assert_eq!(
+		Probe_Why::Fn(Root, &Bumped_Input::Fn(&Identity), |Outputs| Generator::Provenance::Digest::Declared_Outputs_Current(Root, Outputs)),
+		(Cache_Status::Miss, Why_Rebuilt::Input_Changed)
+	);
+
+	// Input change: the declared input digest changes the Deriver base key.
+	Scratch::Write::Fn(Root, "Element/Sky/Public/product.json", "{\"a\":2}\n");
+
+	Capture::Clear::Fn();
+
+	let Changed = LibraryMaintain::Provenance::Run::Fn(Root, false)
+		.expect("input-changed provenance");
+
+	assert!(Changed.Changed);
+
+	Assert_Stage(
+		&Capture::Last::Fn("Maintain.Provenance"),
+		Cache_Status::Miss,
+		Why_Rebuilt::Input_Changed,
+		true,
+	);
+
+	let (Changed_Identity, _) =
+		Marker_For::Fn(Root, "maintain-provenance", "write")
+			.expect("updated provenance marker");
+
+	assert_ne!(Changed_Identity.Input_Digest, Identity.Input_Digest);
+
+	Capture::Clear::Fn();
+
+	let Healed = LibraryMaintain::Provenance::Run::Fn(Root, false)
+		.expect("healed provenance");
+
+	assert!(!Healed.Changed);
+
+	Assert_Stage(
+		&Capture::Last::Fn("Maintain.Provenance"),
+		Cache_Status::Hit,
+		Why_Rebuilt::Current,
+		false,
+	);
+
+	// Clearing only the provenance ledger section keeps the semantic manifest
+	// fingerprint stable; the recorded section object restores the rows and
+	// the run hits without rewriting the manifest.
+	Store::Derived::Replace::Fn(
+		&Store,
+		Store::Derived::Kind::Enum::ProvenanceLedger,
+		&[],
+	)
+	.expect("clear provenance ledger section");
+
+	Capture::Clear::Fn();
+
+	let Restored = LibraryMaintain::Provenance::Run::Fn(Root, false)
+		.expect("restored provenance");
+
+	assert!(!Restored.Changed);
+
+	Assert_Stage(
+		&Capture::Last::Fn("Maintain.Provenance"),
+		Cache_Status::Hit,
+		Why_Rebuilt::Current,
+		false,
+	);
+
+	assert!(
+		!Store::Derived::Read::Fn(
+			&Store,
+			Store::Derived::Kind::Enum::ProvenanceLedger,
+		)
+		.expect("restored provenance rows")
+		.is_empty()
+	);
+
+	// Clearing the section and removing its recorded object misses with
+	// Output_Missing and rebuilds.
+	let (_, Current_Marker) = Marker_For::Fn(Root, "maintain-provenance", "write")
+		.expect("current provenance marker");
+
+	for Each in &Current_Marker.Outputs {
+		if Each.At == "Target/Knowledge.redb#DerivedProvenanceLedger" {
+			Remove_Output_Object(Root, Each);
+		}
+	}
+
+	Store::Derived::Replace::Fn(
+		&Store,
+		Store::Derived::Kind::Enum::ProvenanceLedger,
+		&[],
+	)
+	.expect("clear provenance ledger section");
+
+	Capture::Clear::Fn();
+
+	let Rebuilt = LibraryMaintain::Provenance::Run::Fn(Root, false)
+		.expect("rebuilt provenance");
+
+	assert!(Rebuilt.Changed);
+
+	Assert_Stage(
+		&Capture::Last::Fn("Maintain.Provenance"),
+		Cache_Status::Miss,
+		Why_Rebuilt::Output_Missing,
+		true,
+	);
+
+	// Cache disabled: the body still runs, reports Uncached/Cache_Disabled
+	// and records no marker.
+	let Disabled = Temp("provenance-disabled");
+
+	let _Disabled_Environment =
+		Environment::Cache::Fn(&Disabled.Root, false);
+
+	Scratch::Write::Fn(&Disabled.Root, "Element/Sky/Public/product.json", "{}");
+
+	Capture::Clear::Fn();
+
+	let Uncached = LibraryMaintain::Provenance::Run::Fn(&Disabled.Root, false)
+		.expect("disabled provenance");
+
+	assert!(Uncached.Changed);
+
+	Assert_Stage(
+		&Capture::Last::Fn("Maintain.Provenance"),
+		Cache_Status::Uncached,
+		Why_Rebuilt::Cache_Disabled,
+		true,
+	);
+
+	assert_eq!(Marker_Count::Fn(&Disabled.Root, "maintain-provenance", "write"), 0);
+}
+
+#[test]
+fn GateStageCachesColdWarmAndExplainsChanges() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("gate");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	let Outcomes = || {
+		vec![
+			LibraryMaintain::Gate::Outcome::Struct {
+				Name:String::from("Alpha"),
+
+				Passed:true,
+
+				Detail:String::from("ok"),
+			},
+			LibraryMaintain::Gate::Outcome::Struct {
+				Name:String::from("Beta"),
+
+				Passed:true,
+
+				Detail:String::from("ok"),
+			},
+		]
+	};
+
+	// Canonical outcome codec round-trips tabs, newlines and length fields.
+	let Edge = vec![LibraryMaintain::Gate::Outcome::Struct {
+		Name:String::from("Edge"),
+
+		Passed:false,
+
+		Detail:String::from("a\tb\nc"),
+	}];
+
+	let Encoded = LibraryMaintain::Gate::Stage::Encode_Outcomes(&Edge);
+
+	assert_eq!(
+		LibraryMaintain::Gate::Stage::Decode_Outcomes(&Encoded)
+			.expect("decode"),
+		Edge
+	);
+
+	assert!(LibraryMaintain::Gate::Stage::Decode_Outcomes(b"bad").is_none());
+
+	assert_eq!(
+		LibraryMaintain::Gate::Stage::Digest_Outcomes(&Outcomes()),
+		Hosted::Digest::Bytes::Fn(
+			&LibraryMaintain::Gate::Stage::Encode_Outcomes(&Outcomes())
+		)
+	);
+
+	let Config = LibraryMaintain::Gate::Stage::Configuration_Digest(&[
+		("stage", "maintain-gate"),
+		("schema", LibraryMaintain::Gate::Stage::Schema),
+		("gate", "test"),
+	]);
+
+	let Bumped = LibraryMaintain::Gate::Stage::Configuration_Digest(&[
+		("stage", "maintain-gate"),
+		("schema", LibraryMaintain::Gate::Stage::Schema),
+		("gate", "other"),
+	]);
+
+	let Calls = AtomicUsize::new(0);
+
+	let Run = |Input:&str, Configuration:&str| {
+		let Calls = &Calls;
+
+		LibraryMaintain::Gate::Stage::Run(
+			Root,
+			"gate",
+			Input,
+			Configuration,
+			|| {
+				Calls.fetch_add(1, Ordering::Relaxed);
+
+				Outcomes()
+			},
+		)
+	};
+
+	let (First, Cache, Why, Input_Digest, Output_Digest) =
+		Run("input-1", &Config);
+
+	assert_eq!(First, Outcomes());
+
+	assert_eq!(Cache, Cache_Status::Miss);
+
+	assert_eq!(Why, Why_Rebuilt::Cold);
+
+	assert_eq!(Calls.load(Ordering::Relaxed), 1);
+
+	assert_eq!(Input_Digest.as_deref(), Some("input-1"));
+
+	assert!(Output_Digest.is_some());
+
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-gate", "gate").expect("gate outcome marker");
+
+	assert_eq!(Marker.Outputs.len(), 1);
+
+	assert_eq!(
+		Marker.Outputs[0].At,
+		LibraryMaintain::Gate::Stage::Outcome_At("gate")
+	);
+
+	assert_eq!(Marker.Generator, LibraryMaintain::Gate::Stage::Generator());
+
+	// Warm: the recorded outcome object verifies and the body is skipped.
+	let (Second, Cache, Why, ..) = Run("input-1", &Config);
+
+	assert_eq!(Second, Outcomes());
+
+	assert_eq!(Cache, Cache_Status::Hit);
+
+	assert_eq!(Why, Why_Rebuilt::Current);
+
+	assert_eq!(Calls.load(Ordering::Relaxed), 1);
+
+	// Input change: a new semantic input digest misses and records again.
+	let (_, Cache, Why, ..) = Run("input-2", &Config);
+
+	assert_eq!(Cache, Cache_Status::Miss);
+
+	assert_eq!(Why, Why_Rebuilt::Input_Changed);
+
+	assert_eq!(Calls.load(Ordering::Relaxed), 2);
+
+	// Configuration change: the configuration digest enters the identity.
+	let (_, Cache, Why, ..) = Run("input-2", &Bumped);
+
+	assert_eq!(Cache, Cache_Status::Miss);
+
+	assert_eq!(Why, Why_Rebuilt::Configuration_Changed);
+
+	assert_eq!(Calls.load(Ordering::Relaxed), 3);
+
+	// Removing the content-addressed outcome object misses with
+	// Output_Missing and reruns the body.
+	let (_, Marker) =
+		Marker_For::Fn(Root, "maintain-gate", "gate").expect("updated gate marker");
+
+	Remove_Output_Object(Root, &Marker.Outputs[0]);
+
+	let (_, Cache, Why, ..) = Run("input-2", &Bumped);
+
+	assert_eq!(Cache, Cache_Status::Miss);
+
+	assert_eq!(Why, Why_Rebuilt::Output_Missing);
+
+	assert_eq!(Calls.load(Ordering::Relaxed), 4);
+
+	let (_, Cache, ..) = Run("input-2", &Bumped);
+
+	assert_eq!(Cache, Cache_Status::Hit);
+
+	assert_eq!(Calls.load(Ordering::Relaxed), 4);
+
+	// Failed outcomes are never recorded: the gate reruns instead of
+	// replaying a failure.
+	let Failed = LibraryMaintain::Gate::Stage::Run(
+		Root,
+		"failing",
+		"input-1",
+		&Config,
+		|| {
+			vec![LibraryMaintain::Gate::Outcome::Struct {
+				Name:String::from("Broken"),
+
+				Passed:false,
+
+				Detail:String::from("refused"),
+			}]
+		},
+	);
+
+	assert_eq!(Failed.1, Cache_Status::Miss);
+
+	assert_eq!(Failed.2, Why_Rebuilt::Cold);
+
+	assert!(Failed.4.is_none());
+
+	assert_eq!(Marker_Count::Fn(Root, "maintain-gate", "failing"), 0);
+
+	// Disabled cache: the body runs, reports Uncached/Cache_Disabled and
+	// writes no marker.
+	let Disabled = Temp("gate-disabled");
+
+	let _Disabled_Environment =
+		Environment::Cache::Fn(&Disabled.Root, false);
+
+	let Disabled_Calls = AtomicUsize::new(0);
+
+	let (_, Cache, Why, _, Output) = LibraryMaintain::Gate::Stage::Run(
+		&Disabled.Root,
+		"gate",
+		"input-1",
+		&Config,
+		|| {
+			Disabled_Calls.fetch_add(1, Ordering::Relaxed);
+
+			Outcomes()
+		},
+	);
+
+	assert_eq!(Cache, Cache_Status::Uncached);
+
+	assert_eq!(Why, Why_Rebuilt::Cache_Disabled);
+
+	assert_eq!(Disabled_Calls.load(Ordering::Relaxed), 1);
+
+	assert!(Output.is_none());
+
+	assert_eq!(Marker_Count::Fn(&Disabled.Root, "maintain-gate", "gate"), 0);
+}
+
+#[test]
+fn CodegenRunPerFileSkipsUnchangedRewritesChangedAndRestoresDeleted() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("codegen-per-file");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	let Operation =
+		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
+
+	let Outputs = [
+		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
+		"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
+	];
+
+	let Input_Path =
+		"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Build.rs";
+
+	Scratch::Write::Fn(Root, Input_Path, "// seed declared input\n");
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("cold codegen run"),
+		true
+	);
+
+	let Original:Vec<(PathBuf, Vec<u8>, std::time::SystemTime)> = Outputs
+		.iter()
+		.map(|Relative| {
+			let At = Root.join(Relative);
+
+			let Bytes = std::fs::read(&At).expect("declared output written");
+
+			let Modified_At = Modified(&At);
+
+			(At, Bytes, Modified_At)
+		})
+		.collect();
+
+	// One changed output: tamper the middle artifact and drop its cached object
+	// so the verb cache misses Output_Changed and the generator runs; the
+	// per-file pre-render cache rewrites only that artifact.
+	std::fs::write(&Original[1].0, b"tampered output\n").expect("tamper");
+
+	let (_, Marker) = Marker_For::Fn(Root, "maintain-codegen", "DirectoryFence")
+		.expect("codegen marker");
+
+	let Tampered_Output = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Outputs[1])
+		.expect("tampered output row");
+
+	Remove_Output_Object(Root, Tampered_Output);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("per-file changed codegen run"),
+		true
+	);
+
+	let Changed = Capture::Last::Fn("Codegen.DirectoryFence");
+
+	Assert_Stage(
+		&Changed,
+		Cache_Status::Miss,
+		Why_Rebuilt::Output_Changed,
+		true,
+	);
+
+	assert_eq!(
+		std::fs::read(&Original[1].0).expect("rewritten output"),
+		Original[1].1
+	);
+
+	for Index in [0usize, 2usize] {
+		assert_eq!(
+			Modified(&Original[Index].0),
+			Original[Index].2,
+			"unchanged sibling rewrote"
+		);
+	}
+
+	// One deleted output: remove the first artifact and its cached object; the
+	// verb misses Output_Missing and the per-file cache restores only that
+	// artifact while the sibling artifacts stay untouched.
+	let Before_Delete = [Modified(&Original[1].0), Modified(&Original[2].0)];
+
+	std::fs::remove_file(&Original[0].0).expect("delete output");
+
+	let (_, Marker) = Marker_For::Fn(Root, "maintain-codegen", "DirectoryFence")
+		.expect("updated codegen marker");
+
+	let Deleted_Output = Marker
+		.Outputs
+		.iter()
+		.find(|Each| Each.At == Outputs[0])
+		.expect("deleted output row");
+
+	Remove_Output_Object(Root, Deleted_Output);
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("per-file deleted codegen run"),
+		true
+	);
+
+	let Restored = Capture::Last::Fn("Codegen.DirectoryFence");
+
+	Assert_Stage(
+		&Restored,
+		Cache_Status::Miss,
+		Why_Rebuilt::Output_Missing,
+		true,
+	);
+
+	assert_eq!(
+		std::fs::read(&Original[0].0).expect("restored output"),
+		Original[0].1
+	);
+
+	assert_eq!(Modified(&Original[1].0), Before_Delete[0], "sibling rewrote");
+
+	assert_eq!(Modified(&Original[2].0), Before_Delete[1], "sibling rewrote");
+}
+
+#[test]
+fn CodegenRunDeletesStaleOutputsAndDryRunReportsWithoutDeleting() {
+	let _Serial = Serial::Fn();
+
+	let _Capture = Capture::Guard::Install();
+
+	let Temp = Temp("codegen-stale");
+
+	let Root = &Temp.Root;
+
+	let _Environment = Environment::Cache::Fn(Root, true);
+
+	let Operation =
+		LibraryMaintain::Codegen::Engine::Verb::Enum::DirectoryFence;
+
+	let Outputs = [
+		"Element/Maintain/Configuration/Source/Gate/Shell/Skip.rs",
+		"Element/Maintain/Configuration/Source/Run/Lifecycle/Process/Orchestrate/Launch/Watcher/Skip.rs",
+		"Element/Exchange/Configuration/Source/Atlas/Skip.rs",
+	];
+
+	let Input_Path =
+		"Element/Maintain/Runtime/Source/Runtime/Walk/Skip/Build.rs";
+
+	Scratch::Write::Fn(Root, Input_Path, "// seed declared input\n");
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("cold codegen run"),
+		true
+	);
+
+	let (Identity, Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "DirectoryFence")
+			.expect("codegen marker");
+
+	// Seed the verb slot with a previous marker that recorded an extra
+	// plain-file output the current declaration no longer lists, under an older
+	// input digest.
+	let Stale_Relative =
+		"Element/Maintain/Configuration/Source/Gate/Shell/Stale.rs";
+
+	let Stale_At =
+		Scratch::Write::Fn(Root, Stale_Relative, "// stale generated output\n");
+
+	let Stale_Digest =
+		Hosted::Digest::File::Fn(&Stale_At).expect("stale digest");
+
+	let mut Old_Outputs = Marker.Outputs.clone();
+
+	Old_Outputs.push(Output {
+		At:String::from(Stale_Relative),
+
+		Digest:Stale_Digest,
+	});
+
+	let Old_Identity = Identity.clone().With_Input("previous-input-digest");
+
+	let Old_Marker = Marker::New(
+		"Codegen.DirectoryFence",
+		&Old_Identity,
+		&Digest_Outputs(&Old_Outputs),
+		Old_Outputs,
+	);
+
+	assert!(
+		Hosted::Stage::Cache::Record(
+			&Manager_Of(Root),
+			Root,
+			&Old_Identity,
+			&Old_Marker,
+		),
+		"seed previous marker"
+	);
+
+	// Dry run: reports the stale output without deleting it and records
+	// nothing.
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, true)
+			.expect("dry stale codegen run"),
+		true
+	);
+
+	assert!(Stale_At.is_file(), "a dry run must not delete the stale output");
+
+	let Dry = Capture::Last::Fn("Codegen.DirectoryFence");
+
+	Assert_Stage(
+		&Dry,
+		Cache_Status::Miss,
+		Why_Rebuilt::Configuration_Changed,
+		true,
+	);
+
+	let (After_Dry, After_Dry_Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "DirectoryFence")
+			.expect("marker after dry run");
+
+	assert_eq!(After_Dry, Old_Identity);
+
+	assert_eq!(After_Dry_Marker.Outputs.len(), Outputs.len() + 1);
+
+	// Real run: deletes the stale plain-file output, leaves the current outputs
+	// untouched through the per-file cache, and records only declared outputs.
+	let Before:Vec<std::time::SystemTime> =
+		Outputs.iter().map(|Relative| Modified(&Root.join(Relative))).collect();
+
+	Capture::Clear::Fn();
+
+	assert_eq!(
+		LibraryMaintain::Codegen::Engine::Run::Fn(Root, Operation, false)
+			.expect("real stale codegen run"),
+		true
+	);
+
+	assert!(!Stale_At.exists(), "the stale output is deleted");
+
+	for (Index, Relative) in Outputs.iter().enumerate() {
+		assert_eq!(
+			Modified(&Root.join(Relative)),
+			Before[Index],
+			"current output rewrote"
+		);
+	}
+
+	let Real = Capture::Last::Fn("Codegen.DirectoryFence");
+
+	Assert_Stage(&Real, Cache_Status::Miss, Why_Rebuilt::Input_Changed, true);
+
+	let (New_Identity, New_Marker) =
+		Marker_For::Fn(Root, "maintain-codegen", "DirectoryFence")
+			.expect("new codegen marker");
+
+	assert_eq!(New_Marker.Outputs.len(), Outputs.len());
+
+	assert!(
+		New_Marker.Outputs.iter().all(|Each| Each.At != Stale_Relative),
+		"the new marker records only declared outputs"
+	);
+
+	assert_ne!(New_Identity.Input_Digest, Old_Identity.Input_Digest);
+}
+
+#[test]
+fn CodegenAllWavePlanIsDeterministicAndCoversEveryOperation() {
+	let First = LibraryMaintain::Codegen::Engine::All::Plan::Waves();
+
+	let Second = LibraryMaintain::Codegen::Engine::All::Plan::Waves();
+
+	assert_eq!(First, Second, "the wave plan must be deterministic");
+
+	let mut Seen:Vec<&'static str> =
+		First.iter().flatten().map(|(Name, _)| *Name).collect();
+
+	let mut Expected:Vec<&'static str> =
+		LibraryMaintain::Codegen::Engine::All::Operations::Const
+			.iter()
+			.map(|(Name, _)| *Name)
+			.collect();
+
+	assert_eq!(Seen.len(), Expected.len());
+
+	Seen.sort();
+
+	Expected.sort();
+
+	assert_eq!(Seen, Expected);
+}
+
+use TestSupport::Stage::{
+	Bumped_Configuration,
+	Bumped_Generator,
+	Bumped_Input,
+	Capture,
+	Marker_Count,
+	Marker_For,
+	Probe_Why,
+};
+
+use TestSupport::{Environment, Scratch, Serial};
+

@@ -1,0 +1,37 @@
+# DeriveFactKeys - the FactKeys derivation cluster: fact key extraction and checking
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "DeriveFactKeys - the FactKeys derivation cluster: fact key extraction and checking"
+edition.workspace = true
+license.workspace = true
+name = "DeriveFactKeys"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "DeriveFactKeys"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Common = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Runtime = { workspace = true }
+Store = { workspace = true }
+
+# --- External crates ---
+bbtree = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+syn = { workspace = true }

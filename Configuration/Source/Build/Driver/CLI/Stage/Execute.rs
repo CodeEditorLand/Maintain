@@ -11,7 +11,7 @@ pub(crate) fn Fn(
 
 	Config:&Configuration::Struct,
 
-	EnvironmentVariables:&HashMap<String, String>,
+	EnvironmentVariables:&BBTreeMap<String, String>,
 
 	BuildArgs:&[String],
 ) -> Type<()> {
@@ -63,9 +63,11 @@ pub(crate) fn Fn(
 	// icon, the same art the Tauri set is rendered from. Publish it before the
 	// bundle copies the Rest tree and before the frontend materializes
 	// `/Static/Application`.
-	crate::Icon::Workbench::Publish_Environment(
+	::Icon::Workbench::Publish(
 		&SeamCWD,
-		&EnvironmentVariables,
+		crate::Build::Resolution::Variant::Resolution::Environment::Fn(
+			&EnvironmentVariables,
+		),
 	)
 	.map_err(|Cause| Enum::Refused(format!("workbench icon: {Cause}")))?;
 
@@ -124,9 +126,9 @@ pub(crate) fn Fn(
 		EnvironmentVariables.get("CargoFeatures").map(String::as_str),
 	);
 
-	// Tauri reads `tauri.conf.json` before `Build.rs` rewrites it. Pass the
-	// effective tier-dependent shape on the command line so the bundler and
-	// the build script cannot disagree about the asset layout.
+	// Tauri reads the authored `tauri.conf.json`; pass the effective
+	// tier-dependent shape and product version on the command line so the
+	// bundler and the build script cannot disagree about the asset layout.
 	// `Run::Setup::CLI` passes the same override to `pnpm tauri dev`.
 	match IsTauri {
 		true => {
@@ -136,8 +138,8 @@ pub(crate) fn Fn(
 			)?;
 
 			// R24: a failed override resolution must refuse the build, never
-			// silently omit `--config` and let the bundler read a stale
-			// `tauri.conf.json` while the build script rewrites it.
+			// silently omit `--config` and let the bundler read the authored
+			// `tauri.conf.json` without the effective host shape.
 			let Override =
 				TauriConfigOverride(&EnvironmentVariables, Icons.as_ref())
 					.map_err(|Cause| Enum::Refused(Cause))?;
@@ -284,7 +286,7 @@ pub(crate) fn Fn(
 					)));
 				}
 
-				crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(
+				::MountainComposition::Pipeline::Prepare_Frontend::Fn(
 					&SeamCWD,
 				)
 				.map_err(|Cause| {
@@ -292,7 +294,7 @@ pub(crate) fn Fn(
 				})
 			},
 			|| {
-				crate::Build::Transaction::Mountain::Pipeline::Prepare_Frontend::Fn(
+				::MountainComposition::Pipeline::Prepare_Frontend::Fn(
 					&SeamCWD,
 				)
 				.map_err(|Cause| {
@@ -309,7 +311,7 @@ pub(crate) fn Fn(
 	// earlier build left there; clear that copy destination so a stale
 	// `Static/extensions` cannot shadow the tree this build just placed.
 	if IsTauri {
-		crate::Build::Transaction::Mountain::Tauri::Clear_Resource_Destination::Report(
+		::MountainComposition::Tauri::Clear_Resource_Destination::Report(
 			&SeamCWD,
 
 			IsDebug,
@@ -345,8 +347,9 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command::Stream;

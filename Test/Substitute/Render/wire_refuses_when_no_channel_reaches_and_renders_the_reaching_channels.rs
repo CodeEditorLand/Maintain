@@ -4,12 +4,8 @@
 /// reaches by name.
 #[test]
 fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("maintain-substitute-wire-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	std::fs::create_dir_all(&Root).expect("scratch directory");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("maintain-substitute-wire", "tree");
 
 	let Knowledge = Root.join("Knowledge.redb");
 

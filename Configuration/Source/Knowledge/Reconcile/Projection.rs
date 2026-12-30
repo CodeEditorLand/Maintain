@@ -30,6 +30,4 @@ use std::path::Path;
 
 use Tabular::Storage::Table::Structure::Record::Operation::Const as OperationTable;
 use ::Generator::Runtime::Error::Result::Type;
-use ::Knowledge::Scope;
-
-use crate::Knowledge::Reader;
+use ::Knowledge::{Reader, Scope};

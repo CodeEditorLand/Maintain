@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Model` declares the typed `Decision { Kind, Key, Value, Reason,
-//!   Provenance }` row, the `BTreeMap`-keyed `Output`, `Summary` and `Finding`,
-//!   plus the artifact paths and the `Land.DecisionPolicy/1` schema tag.
+//!   Provenance }` row, the `BBTreeMap`-keyed `Output`, `Summary` and
+//!   `Finding`, plus the artifact paths and the `Land.DecisionPolicy/1` schema
+//!   tag.
 //! - `Policy` projects only the non-inferable operation-class timeout/retry
 //!   decisions: the 23 authored rows live once in
 //!   `Hosted::Backoff::Policy::Operation_Classes` (the single shared Rust const
@@ -30,7 +31,7 @@
 //!   rs`; `Rows` projects the same decisions to typed
 //!   `Store::Derived::Kind::Enum::DecisionPolicy` rows and publishes them to
 //!   `Target/Knowledge.redb` at the catalog emit boundary. No JSON artifact is
-//!   emitted; the in-memory `Output` is a typed `BTreeMap`.
+//!   emitted; the in-memory `Output` is a typed `BBTreeMap`.
 //!
 //! ## Limits
 //!

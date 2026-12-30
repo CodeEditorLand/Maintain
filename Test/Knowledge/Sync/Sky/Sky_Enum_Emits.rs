@@ -44,7 +44,7 @@ fn Fn() {
 
 	let Root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
 
-	let Raw = ::Codegen::Sync::Registry::SkyEvent::Raw::Fn(
+	let Raw = ::Derive::SkyEvent::Raw::Fn(
 		Root.parent().and_then(|Each| Each.parent()).expect("land root"),
 	)
 	.expect("the event table reads");

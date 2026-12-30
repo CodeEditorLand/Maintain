@@ -12,10 +12,7 @@ pub(crate) fn Fn(Value:&str) -> bool {
 	}) && Value.split('/').all(|Segment| Segment != "." && Segment != "..")
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet, HashMap},
-	path::{Component, Path, PathBuf},
-};
+use std::path::{Component, Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 use ::Generator::Runtime::Error::{Enum, Result::Type};

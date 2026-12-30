@@ -107,10 +107,10 @@ pub enum Source {
 	/// `Hosted::Stage` structured trace JSONL.
 	Stage_Trace,
 
-	/// `Test::Scenario::Report` structured scenario report.
+	/// `Scenario::Report` structured scenario report.
 	Scenario_Report,
 
-	/// Extension-host log parsed through `Test::Scenario::Log::Segment`.
+	/// Extension-host log parsed through `Scenario::Log::Segment`.
 	Extension_Host_Log,
 
 	/// Mountain development log startup lines.

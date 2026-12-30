@@ -11,12 +11,19 @@
 //!   presence from the copied tree, embed the full plan projection, the feature
 //!   lists and the typed `buildInfo`, and stamp `Created_At`. No caller
 //!   supplies counts, hashes or timestamps.
+//! - `Build_Manifest_With(Source, Plan, Created_At, Known) ->
+//!   Result<Package_Manifest, String>`: the same builder that reuses the known
+//!   lowercase app-tree digests for the executable and node hashes instead of
+//!   re-reading those files; `Build_Manifest` passes `None`.
 //! - `Write_Manifest(Manifest) -> Result<Outcome, String>`: render the manifest
-//!   as pretty JSON with a trailing newline, write it atomically as UTF-8
-//!   without a BOM through `Hosted::File::WriteAtomic`, hash every covered file
-//!   through `Checksum::Collect_Rows`, write the canonical checksum lines
-//!   atomically through `Hosted::File::WriteAtomic`, and return both file
-//!   digests.
+//!   as pretty JSON with a trailing newline, write it as UTF-8 without a BOM
+//!   through `Hosted::File::WriteChangedBytes` (atomic when the bytes differ; a
+//!   byte-identical existing `BUILD.json` is left untouched), hash every
+//!   covered file through `Checksum::Collect_Rows`, write the canonical
+//!   checksum lines through `Hosted::File::WriteChangedBytes`, and return both
+//!   file digests. `Write_Manifest_With` reuses the known app-tree digests for
+//!   the checksum rows through `Checksum::Collect_Rows_Known` and the rendered
+//!   manifest digest for the `BUILD.json` row.
 //! - `Render_Manifest(Manifest) -> Result<String, String>`: the canonical
 //!   manifest text.
 //! - `Build_Info_For(Land_Root, Source, Plan, Created_At)`: the typed build
@@ -105,6 +112,20 @@ pub fn Build_Manifest(
 	Plan:&crate::Build::Resolution::Plan::Struct,
 
 	Created_At:&str,
+) -> Result<Package_Manifest, String> {
+	Build_Manifest_With(Source, Plan, Created_At, None)
+}
+
+/// Build one manifest from the typed package source, the canonical plan, the
+/// copied tree and optional known app-tree file digests.
+pub(super) fn Build_Manifest_With(
+	Source:&Package_Source,
+
+	Plan:&crate::Build::Resolution::Plan::Struct,
+
+	Created_At:&str,
+
+	Known:Option<&BBTreeMap<String, String>>,
 ) -> Result<Package_Manifest, String> {
 	if Source.Build_Kind != "product" && Source.Build_Kind != "test" {
 		return Err(format!(
@@ -221,11 +242,8 @@ pub fn Build_Manifest(
 				return Err(String::from("package executable name is empty"));
 			}
 
-			let Executable_Path = App_Root.join(&Executable.Name);
-
-			let SHA256 =
-				crate::Build::Package::Checksum::Hash_File(&Executable_Path)
-					.map_err(|Why| format!("hash executable: {Why}"))?;
+			let SHA256 = Known_Digest(&App_Root, Known, &Executable.Name)
+				.map_err(|Why| format!("hash executable: {Why}"))?;
 
 			let (Executable_Source, Override) = match Executable.Override {
 				true => {
@@ -264,8 +282,6 @@ pub fn Build_Manifest(
 		None => (None, None),
 	};
 
-	let Node_Path = App_Root.join(&Source.Node.Name);
-
 	let Node = Node_Metadata {
 		Name:Source.Node.Name.clone(),
 
@@ -275,7 +291,7 @@ pub fn Build_Manifest(
 
 		Version:Source.Node.Version.clone(),
 
-		SHA256:crate::Build::Package::Checksum::Hash_File(&Node_Path)
+		SHA256:Known_Digest(&App_Root, Known, &Source.Node.Name)
 			.map_err(|Why| format!("hash node executable: {Why}"))?,
 	};
 
@@ -375,20 +391,46 @@ pub fn Build_Manifest(
 
 /// Write the manifest and checksum files of one built package atomically.
 pub fn Write_Manifest(Manifest:&Package_Manifest) -> Result<Outcome, String> {
+	Write_Manifest_With(Manifest, None)
+}
+
+/// Write the manifest and checksum files, reusing known app-tree digests and
+/// leaving byte-identical package files untouched.
+pub(super) fn Write_Manifest_With(
+	Manifest:&Package_Manifest,
+
+	Known:Option<&BBTreeMap<String, String>>,
+) -> Result<Outcome, String> {
 	let Package_Root = PathBuf::from(&Manifest.Package_Root);
 
 	let Text = Render_Manifest(Manifest)?;
 
-	Hosted::File::WriteAtomic::Fn(&Package_Root.join(Manifest_File), &Text)?;
-
 	let Manifest_SHA256 =
 		crate::Build::Package::Checksum::Digest(Text.as_bytes());
 
-	let Rows = crate::Build::Package::Checksum::Collect_Rows(&Package_Root)?;
+	Hosted::File::WriteChangedBytes::Fn(
+		&Package_Root.join(Manifest_File),
+		Text.as_bytes(),
+	)?;
+
+	let Rows = match Known {
+		Some(Known) => {
+			crate::Build::Package::Checksum::Collect_Rows_Known(
+				&Package_Root,
+				Known,
+				&Manifest_SHA256,
+			)?
+		},
+
+		None => crate::Build::Package::Checksum::Collect_Rows(&Package_Root)?,
+	};
 
 	let Lines = crate::Build::Package::Checksum::Render_Lines(&Rows);
 
-	Hosted::File::WriteAtomic::Fn(&Package_Root.join(Sums_File), &Lines)?;
+	Hosted::File::WriteChangedBytes::Fn(
+		&Package_Root.join(Sums_File),
+		Lines.as_bytes(),
+	)?;
 
 	Ok(Outcome {
 		Manifest:Manifest.clone(),
@@ -411,7 +453,27 @@ pub fn Render_Manifest(Manifest:&Package_Manifest) -> Result<String, String> {
 	Ok(Text)
 }
 
+/// Hash one packaged file, reusing a known lowercase app-tree digest when
+/// present and returning the uppercase spelling the manifest records.
+fn Known_Digest(
+	App_Root:&Path,
+
+	Known:Option<&BBTreeMap<String, String>>,
+
+	Relative:&str,
+) -> Result<String, String> {
+	if let Some(Known) = Known {
+		if let Some(SHA) = Known.get(Relative) {
+			return Ok(SHA.to_ascii_uppercase());
+		}
+	}
+
+	crate::Build::Package::Checksum::Hash_File(&App_Root.join(Relative))
+}
+
 use std::path::{Path, PathBuf};
+
+use bbtree::unsync::BBTreeMap;
 
 use super::Schema::{
 	Executable_Metadata,

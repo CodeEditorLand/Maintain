@@ -14,7 +14,7 @@
 pub(crate) fn Fn(
 	Root:&std::path::Path,
 
-	Environment:&HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 
 	Release:bool,
 ) -> Type<()> {
@@ -29,43 +29,12 @@ pub(crate) fn Fn(
 
 	println!("\nCompiling Air sidecar ({})...", Normalize_Features(Features));
 
-	let Jobs = Hosted::Execution::Worker::Cargo_Jobs_From(
-		Environment.get("CARGO_BUILD_JOBS").map(String::as_str),
-	)
-	.to_string();
-
-	let mut Pairs:Vec<(&str, &str)> = Environment
-		.iter()
-		.map(|(Key, Value)| (Key.as_str(), Value.as_str()))
-		.collect();
-
-	Pairs.push(("CARGO_BUILD_JOBS", Jobs.as_str()));
-
-	let Argument_Refs:Vec<&str> =
-		Cargo_Arguments.iter().map(String::as_str).collect();
-
-	let Code = Stream::Measured(
-		"Maintain.Cargo",
-
-		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Air.rs",
-
-		"cargo",
-
-		&Argument_Refs,
-
+	super::Cargo::Fn(
 		Root,
-
-		&Pairs,
+		&Cargo_Arguments,
+		Environment,
+		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Compile/Compile_Air.rs",
 	)
-	.map_err(|Cause| Enum::Command(format!("Air build: {Cause}")))?;
-
-	if Code != 0 {
-		return Err(Enum::Refused(format!(
-			"Air build failed with exit code {Code}"
-		)));
-	}
-
-	Ok(())
 }
 
 /// The Cargo argument list for one Air sidecar build; empty when the profile
@@ -150,8 +119,9 @@ mod Tests {
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command::Stream;

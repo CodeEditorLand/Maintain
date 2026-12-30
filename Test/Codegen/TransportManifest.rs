@@ -33,10 +33,6 @@
 //!   aliases, 39 classified), 170 proxy rows (62 reverse-referenced, 108
 //!   classified), 136 surface rows and 196 command rows are each covered or
 //!   classified exactly once.
-//! - `Codegen_DryRun_Unchanged`: `Codegen::Output::Transport::Fn::Fn(root,
-//!   true)` reports no change and leaves the Rust manifest byte-identical; the
-//!   generator is wired into `Codegen::Engine::All::Operations::Const` and
-//!   `Codegen::Engine::Run::Fn`.
 //! - `NoHandBuiltRustText`: the Rust transport renderer and its helpers build
 //!   `quote!` tokens formatted through `Hosted::Code::Pretty`, with no
 //!   `push_str`/`Hosted::Rust` text splicing.

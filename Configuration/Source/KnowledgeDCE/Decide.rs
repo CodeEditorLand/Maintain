@@ -19,8 +19,7 @@
 //!   keeps the full decision for the digest view and the plan emits only its
 //!   delta.
 
-use std::collections::BTreeMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde_json::Value;
 use ::Generator::KnowledgeDCE::{
 	Contract::HostTiers,
@@ -74,7 +73,7 @@ impl InvalidTier {
 pub struct Decision {
 	pub Descriptor:Descriptor,
 
-	pub Tiers:BTreeMap<String, String>,
+	pub Tiers:BBTreeMap<String, String>,
 
 	pub TierExtras:Vec<String>,
 
@@ -84,11 +83,11 @@ pub struct Decision {
 
 	pub ProductFlavor:Option<String>,
 
-	pub Defines:BTreeMap<String, Option<String>>,
+	pub Defines:BBTreeMap<String, Option<String>>,
 
 	pub DynamicDefines:Vec<String>,
 
-	pub RouteDispatch:BTreeMap<String, String>,
+	pub RouteDispatch:BBTreeMap<String, String>,
 
 	pub FallbackPrefixes:Vec<String>,
 
@@ -116,15 +115,15 @@ pub struct VariantDecision {
 /// Every profile and variant decision.
 #[derive(Clone, Debug)]
 pub struct Decisions {
-	pub Profiles:BTreeMap<String, Decision>,
+	pub Profiles:BBTreeMap<String, Decision>,
 
-	pub Variants:BTreeMap<String, VariantDecision>,
+	pub Variants:BBTreeMap<String, VariantDecision>,
 
 	pub OverlayNames:Vec<String>,
 }
 
 /// Render a defines map (`null` marks a dynamic define).
-pub fn Defines_JSON(Defines:&BTreeMap<String, Option<String>>) -> Value {
+pub fn Defines_JSON(Defines:&BBTreeMap<String, Option<String>>) -> Value {
 	Value::Object(
 		Defines
 			.iter()
@@ -241,10 +240,10 @@ impl Decisions {
 /// Returns the define map (`None` for a non-production `__INCREMENT__`) and the
 /// dynamic define names.
 pub fn ResolveSharedDefines(
-	Env:&BTreeMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
 	Table:&[DefineRow],
-) -> (BTreeMap<String, Option<String>>, Vec<String>) {
+) -> (BBTreeMap<String, Option<String>>, Vec<String>) {
 	let DevFlag = || -> bool {
 		let Explicit = Env.get("__DEV__").map(|Each| Each.trim());
 
@@ -260,7 +259,7 @@ pub fn ResolveSharedDefines(
 			|| Env.get("TAURI_ENV_DEBUG").map(String::as_str) == Some("true")
 	};
 
-	let mut Out:BTreeMap<String, Option<String>> = BTreeMap::new();
+	let mut Out:BBTreeMap<String, Option<String>> = BBTreeMap::new();
 
 	let mut Dynamic:Vec<String> = Vec::new();
 
@@ -375,9 +374,9 @@ pub fn ReachableSidesOf(Descriptor:&Descriptor) -> Vec<String> {
 pub fn ResolveHostOf(
 	Descriptor:&Descriptor,
 
-	Env:&BTreeMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
-	Tiers:&BTreeMap<String, String>,
+	Tiers:&BBTreeMap<String, String>,
 ) -> (String, bool) {
 	let Preset = Env
 		.get("LandPreset")
@@ -390,42 +389,30 @@ pub fn ResolveHostOf(
 	// unset, so it takes the URL-loading `Tauri-Server` host and its resource
 	// map even though its Rest compile product stays `Static`. Every other
 	// non-Server product keeps the embedded/disk Tauri host.
-	let Host = if Env
+	let Product = Env
 		.get("Product")
 		.cloned()
-		.unwrap_or_else(|| Descriptor.Product.clone())
-		== "Server"
-		|| Preset == "Remote"
-	{
-		"Tauri-Server".to_string()
-	} else if Tiers
+		.unwrap_or_else(|| Descriptor.Product.clone());
+
+	let Scheme_Assets = Tiers
 		.get("SchemeAssets")
 		.cloned()
-		.unwrap_or_else(|| "Embedded".to_string())
-		== "FileSystem"
-		&& !(Preset == "Embedded" || Preset == "Minimal")
-	{
-		"Tauri".to_string()
-	} else {
-		"Tauri-Embed".to_string()
-	};
+		.unwrap_or_else(|| String::from("Embedded"));
 
-	let EmbeddedAssets = Host != "Tauri-Server";
-
-	(Host, EmbeddedAssets)
+	Common::Domain::Route::Host::Resolve(&Product, &Preset, &Scheme_Assets)
 }
 
 /// Decide one profile (optionally under one flavor overlay's tier delta).
 pub fn DecideOne(
 	Descriptor:&Descriptor,
 
-	Env:&BTreeMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
 	Overlay:Option<&Overlay>,
 
 	Values:&Values,
 ) -> Decision {
-	let mut Tiers:BTreeMap<String, String> = BTreeMap::new();
+	let mut Tiers:BBTreeMap<String, String> = BBTreeMap::new();
 
 	let mut InvalidTiers:Vec<InvalidTier> = Vec::new();
 
@@ -502,7 +489,7 @@ pub fn DecideOne(
 		}
 	}
 
-	let mut RouteTier:BTreeMap<String, String> = BTreeMap::new();
+	let mut RouteTier:BBTreeMap<String, String> = BBTreeMap::new();
 
 	for (Prefix, Capability) in &Values.ChannelRouteTier {
 		RouteTier.insert(
@@ -520,7 +507,7 @@ pub fn DecideOne(
 		Dispatch.insert(Prefix.clone(), "Mountain".to_string());
 	}
 
-	let RouteDispatch:BTreeMap<String, String> = Dispatch;
+	let RouteDispatch:BBTreeMap<String, String> = Dispatch;
 
 	let FallbackPrefixes:Vec<String> = Values
 		.ChannelPrefixes
@@ -546,7 +533,7 @@ pub fn DecideOne(
 	let (Shared, DynamicDefines) =
 		ResolveSharedDefines(Env, &Values.DefineTable);
 
-	let mut Defines:BTreeMap<String, Option<String>> = Shared;
+	let mut Defines:BBTreeMap<String, Option<String>> = Shared;
 
 	for Capability in Tiers.keys() {
 		Defines.insert(
@@ -682,28 +669,28 @@ pub fn DecideOne(
 
 /// Evaluate every generated profile and every profile x tier-changing overlay.
 pub fn DecideProfiles(Graph:&Graph, Values:&Values) -> Decisions {
-	let mut Profiles:BTreeMap<String, Decision> = BTreeMap::new();
+	let mut Profiles:BBTreeMap<String, Decision> = BBTreeMap::new();
 
 	for Name in &Graph.ProfileNames {
 		let Some(Descriptor) = Graph.Profiles.get(Name) else {
 			continue;
 		};
 
-		let Empty:BTreeMap<String, String> = BTreeMap::new();
+		let Empty:BBTreeMap<String, String> = BBTreeMap::new();
 
 		let Env = Values.ProfileEnvs.get(Name).unwrap_or(&Empty);
 
 		Profiles.insert(Name.clone(), DecideOne(Descriptor, Env, None, Values));
 	}
 
-	let mut Variants:BTreeMap<String, VariantDecision> = BTreeMap::new();
+	let mut Variants:BBTreeMap<String, VariantDecision> = BBTreeMap::new();
 
 	for Name in &Graph.ProfileNames {
 		let Some(Descriptor) = Graph.Profiles.get(Name) else {
 			continue;
 		};
 
-		let Empty:BTreeMap<String, String> = BTreeMap::new();
+		let Empty:BBTreeMap<String, String> = BBTreeMap::new();
 
 		let Env = Values.ProfileEnvs.get(Name).unwrap_or(&Empty);
 

@@ -151,13 +151,9 @@ fn Fn() {
 	}
 }
 
-use std::{collections::BTreeSet, path::PathBuf};
+use std::path::PathBuf;
 
-use ::Codegen::Sync::{
-	Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror},
-	Relative,
-	Walk,
-};
+use ::Codegen::Sync::Registry::{Channel as ChannelMirror, SkyEvent as SkyEventMirror};
 use Derive::{
 	Channel::Extract,
 	Handler::Extract as HandlerExtract,

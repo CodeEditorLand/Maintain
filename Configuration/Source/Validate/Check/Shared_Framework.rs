@@ -82,6 +82,7 @@
 //!   `Hosted::File::WriteAtomic::Fn`, `Hosted::Text::Next_Char::Fn`) are the
 //!   intended replacements; these ratchets only keep the debt moving down.
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use quote::ToTokens as _;
 use syn::spanned::Spanned as _;
 
@@ -738,8 +739,7 @@ pub fn Fcd_Hits(Root:&std::path::Path) -> Vec<String> {
 
 /// Collect the authored JSON manifests that must parse as strict JSON.
 fn Collect_JSON_Manifests(Root:&std::path::Path) -> Vec<std::path::PathBuf> {
-	let mut Paths:std::collections::BTreeSet<std::path::PathBuf> =
-		std::collections::BTreeSet::new();
+	let mut Paths:BBTreeSet<std::path::PathBuf> = BBTreeSet::new();
 
 	let mut Add = |Path:std::path::PathBuf| {
 		if Is_File(&Path) {
@@ -991,8 +991,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- 5. Layering: Substrate crates never depend on Element crates ------
 
-	let mut Element_Names:std::collections::BTreeSet<String> =
-		std::collections::BTreeSet::new();
+	let mut Element_Names:BBTreeSet<String> = BBTreeSet::new();
 
 	let Root_Cargo_Path = Root.join("Cargo.toml");
 
@@ -1056,7 +1055,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Max_Bytes:None,
 		};
 
-		let Manifests:std::collections::BTreeSet<std::path::PathBuf> =
+		let Manifests:BBTreeSet<std::path::PathBuf> =
 			Walk(&Directory, &Walk_Options).into_iter().collect();
 
 		for Manifest_Path in Manifests {
@@ -1149,10 +1148,10 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	// ---- 6. Production anti-pattern ratchets -------------------------------
 
-	let mut Counts:std::collections::BTreeMap<&str, usize> =
+	let mut Counts:BBTreeMap<&str, usize> =
 		Ratchet_Rules.iter().map(|Rule| (Rule.ID, 0usize)).collect();
 
-	let mut Samples:std::collections::BTreeMap<&str, Vec<String>> =
+	let mut Samples:BBTreeMap<&str, Vec<String>> =
 		Ratchet_Rules.iter().map(|Rule| (Rule.ID, Vec::new())).collect();
 
 	let Rules:Vec<(&Ratchet_Rule, regex::Regex)> = Ratchet_Rules
@@ -1364,8 +1363,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 	);
 
 	if Options.Update_Baseline {
-		let mut Existing_Rules:std::collections::BTreeMap<String, usize> =
-			std::collections::BTreeMap::new();
+		let mut Existing_Rules:BBTreeMap<String, usize> = BBTreeMap::new();
 
 		let mut Baseline_Present = false;
 

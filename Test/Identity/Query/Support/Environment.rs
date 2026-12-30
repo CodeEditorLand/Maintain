@@ -24,8 +24,6 @@ pub(crate) fn Fn(Name:&str) -> Option<String> {
 }
 
 use salsa::Setter;
-use LibraryMaintain::{
-	Identity::{Capture, Fingerprint},
-	Query::{Build, Input},
-};
+use ::Query::{Build, Input};
+use LibraryMaintain::Identity::{Capture, Fingerprint};
 use Store::Inventory::Query::Database;

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Environment:&HashMap<String, String>) -> String`: render sorted `
+//! - `Fn(Environment:&BBTreeMap<String, String>) -> String`: render sorted `
 //!   <Key> = <Value>` lines joined by newlines; an empty value renders as
 //!   `(empty)`.
 //! - `MUST` sort the rendered lines by key.
@@ -14,7 +14,7 @@
 //! - Does not escape keys or values.
 
 /// Render a resolved environment for display.
-pub fn Fn(Environment:&HashMap<String, String>) -> String {
+pub fn Fn(Environment:&BBTreeMap<String, String>) -> String {
 	let mut Lines:Vec<String> = Environment
 		.iter()
 		.map(|(Key, Value)| {
@@ -35,4 +35,4 @@ pub fn Fn(Environment:&HashMap<String, String>) -> String {
 	Lines.join("\n")
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;

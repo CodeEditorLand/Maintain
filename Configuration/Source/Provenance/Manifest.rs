@@ -6,7 +6,16 @@
 //!   (`Registry::Ledger::Fn()`) and compute every entry from the current bytes
 //!   on disk; retired generator rows are skipped.
 //! - `Build_From(Root, &Ledger) -> Manifest`: the same over an explicit ledger
-//!   view.
+//!   view. Every ledger entry hashes its own declared inputs, outputs and
+//!   certificate independently, so the entries run concurrently on the shared
+//!   Maintain rayon pool through `Runtime::Pool::Ordered::Each::Fn` (bounded by
+//!   the memory-aware Maintain topology) and are collected in ledger order; the
+//!   manifest bytes are identical to a sequential pass. One `Digest::Session`
+//!   is shared by every entry, so a declared input, output, section, file,
+//!   directory or glob repeated across rows is hashed once per build; file,
+//!   directory and glob digests still delegate to `Hosted::Digest::Tree` (and
+//!   its `Hosted::Scan` subtree reuse), so the recorded manifest bytes and
+//!   digests are unchanged.
 //! - `JSON::Fn(&Manifest) -> String`: deterministic pretty JSON with a trailing
 //!   newline, field order owned by the model structs.
 //! - `Rows(&Manifest) -> Vec<Row::Type>` projects the manifest header and every
@@ -24,8 +33,9 @@
 //! - Computes digests only; semantic re-derivation stays with each generator's
 //!   own check and certificate.
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeSet;
 use ::Generator::Provenance::Model::Manifest::Struct as Manifest;
 
 fn Entry(
@@ -49,9 +59,9 @@ fn Entry(
 
 	Outputs:&[String],
 
-	Snapshot:Option<&Store::Derived::Read::Snapshot::Type>,
+	Session:&::Generator::Provenance::Digest::Session<'_>,
 ) -> ::Generator::Provenance::Model::Entry::Struct {
-	let mut Seen:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen:BBTreeSet<&str> = BBTreeSet::new();
 
 	let mut Recorded_Inputs:Vec<
 		::Generator::Provenance::Model::Digest_Row::Struct,
@@ -62,16 +72,14 @@ fn Entry(
 			continue;
 		}
 
-		Recorded_Inputs.push(::Generator::Provenance::Digest::Input_With(
-			Root, Input, Snapshot,
-		));
+		Recorded_Inputs.push(Session.Input(Input));
 	}
 
 	let mut Recorded_Outputs:Vec<
 		::Generator::Provenance::Model::Digest_Row::Struct,
 	> = Vec::new();
 
-	let mut Seen_Outputs:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen_Outputs:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Output in Outputs {
 		if !Seen_Outputs.insert(Output.as_str()) {
@@ -91,9 +99,7 @@ fn Entry(
 			continue;
 		}
 
-		Recorded_Outputs.push(::Generator::Provenance::Digest::Output_With(
-			Root, Output, Snapshot,
-		));
+		Recorded_Outputs.push(Session.Output(Output));
 	}
 
 	// A canonical `Land.Certificate/1` certificate carries the Deriver identity
@@ -164,47 +170,54 @@ pub fn Build_From(
 		false => None,
 	};
 
-	let mut Generators:Vec<::Generator::Provenance::Model::Entry::Struct> =
-		Vec::new();
+	// One digest session shared by every entry: repeated declared inputs,
+	// outputs, directories, globs and derived sections are hashed once and the
+	// session is `Sync` for the parallel entry executor below.
+	let Session =
+		::Generator::Provenance::Digest::Session::New(Root, Snapshot.as_ref());
 
-	for Row in &Ledger.Generators {
-		if Row.Status == "Retired" {
-			continue;
-		}
+	// Each entry's digests are independent file and read-only store reads, so
+	// the entries hash concurrently; the ordered executor returns them in
+	// ledger order, keeping the manifest field order and bytes deterministic.
+	let Active:Vec<&_> = Ledger
+		.Generators
+		.iter()
+		.filter(|Row| Row.Status != "Retired")
+		.collect();
 
-		Generators.push(Entry(
-			Root,
-			&Row.ID,
-			&Row.Producer,
-			&Row.Version,
-			&Row.Schema,
-			&Row.Certificate,
-			&Row.Regen,
-			&Row.Policy,
-			&Row.Inputs,
-			&Row.Outputs,
-			Snapshot.as_ref(),
-		));
-	}
+	let Generators:Vec<::Generator::Provenance::Model::Entry::Struct> =
+		::Runtime::Pool::Ordered::Each::Fn(&Active, |Row| {
+			Ok::<_, String>(Entry(
+				Root,
+				&Row.ID,
+				&Row.Producer,
+				&Row.Version,
+				&Row.Schema,
+				&Row.Certificate,
+				&Row.Regen,
+				&Row.Policy,
+				&Row.Inputs,
+				&Row.Outputs,
+				&Session,
+			))
+		})?;
 
-	let mut Artifacts:Vec<::Generator::Provenance::Model::Entry::Struct> =
-		Vec::new();
-
-	for Row in &Ledger.Artifacts {
-		Artifacts.push(Entry(
-			Root,
-			&Row.ID,
-			&Row.Producer,
-			&Row.Version,
-			&Row.Schema,
-			&Row.Certificate,
-			&Row.Regen,
-			&Row.Policy,
-			&Row.Inputs,
-			&Row.Outputs,
-			Snapshot.as_ref(),
-		));
-	}
+	let Artifacts:Vec<::Generator::Provenance::Model::Entry::Struct> =
+		::Runtime::Pool::Ordered::Each::Fn(&Ledger.Artifacts, |Row| {
+			Ok::<_, String>(Entry(
+				Root,
+				&Row.ID,
+				&Row.Producer,
+				&Row.Version,
+				&Row.Schema,
+				&Row.Certificate,
+				&Row.Regen,
+				&Row.Policy,
+				&Row.Inputs,
+				&Row.Outputs,
+				&Session,
+			))
+		})?;
 
 	Ok(Manifest {
 		Schema:Contract::Manifest_Schema.to_string(),

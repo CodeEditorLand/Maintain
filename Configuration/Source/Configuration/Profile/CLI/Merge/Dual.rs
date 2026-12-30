@@ -20,8 +20,8 @@ pub fn Fn(
 	Overrides:&[(String, String)],
 
 	Relevant:fn(&str) -> bool,
-) -> HashMap<String, String> {
-	let mut Environment = HashMap::new();
+) -> BBTreeMap<String, String> {
+	let mut Environment = BBTreeMap::new();
 
 	// Layer 1: the template defaults are the lowest priority.
 	match &Config.Templates {
@@ -70,8 +70,7 @@ pub fn Fn(
 	Environment
 }
 
-use std::collections::HashMap;
-
+use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::{Configuration, Configuration::Profile::Struct as Profile};

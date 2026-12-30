@@ -1,10 +1,10 @@
-//! # LibraryMaintain::Test::Scenario: selftests of the Rust scenario runner core
+//! # Scenario: selftests of the Rust scenario runner core
 //!
 //! ## Contract
 //!
 //! - `Parses_Every_Builtin_Scenario`: every embedded TOML definition parses
-//!   through `Test::Scenario::Builtin::All`, keeps its schema identifier and
-//!   has a non-empty step list.
+//!   through `Scenario::Builtin::All`, keeps its schema identifier and has a
+//!   non-empty step list.
 //! - `Emits_The_Scenario_Schema_Artifact`: `Schema::JSON` emits the
 //!   `land.scenario-runner.schema/1` JSON Schema with the closed action
 //!   vocabulary.
@@ -44,10 +44,28 @@
 //!   launch-environment contract; adapters are covered by the external
 //!   extracted parity harness until the build hold is lifted.
 
+#![allow(
+	non_snake_case,
+	non_camel_case_types,
+	non_upper_case_globals,
+	dead_code,
+	unused_imports,
+	unused_variables,
+	unused_assignments,
+	unused_mut,
+	clippy::single_match,
+	clippy::collapsible_match,
+	clippy::match_like_matches_macro,
+	clippy::needless_match,
+	clippy::question_mark,
+	clippy::tabs_in_doc_comments,
+	clippy::unnecessary_lazy_evaluations
+)]
+
 #[test]
 fn Parses_Every_Builtin_Scenario() {
-	let All = LibraryMaintain::Test::Scenario::Builtin::All()
-		.expect("every built-in scenario parses");
+	let All =
+		::Scenario::Builtin::All().expect("every built-in scenario parses");
 
 	assert_eq!(All.len(), 14);
 
@@ -83,10 +101,7 @@ fn Parses_Every_Builtin_Scenario() {
 	assert!(Identifiers.contains(&"conformance-package-binding"));
 
 	for Value in &All {
-		assert_eq!(
-			Value.Schema,
-			LibraryMaintain::Test::Scenario::Model::SCENARIO_SCHEMA
-		);
+		assert_eq!(Value.Schema, ::Scenario::Model::SCENARIO_SCHEMA);
 
 		assert!(!Value.Steps.is_empty());
 
@@ -96,7 +111,7 @@ fn Parses_Every_Builtin_Scenario() {
 
 #[test]
 fn Emits_The_Scenario_Schema_Artifact() {
-	let Text = LibraryMaintain::Test::Scenario::Schema::JSON();
+	let Text = ::Scenario::Schema::JSON();
 
 	let Value:serde_json::Value =
 		serde_json::from_str(&Text).expect("schema JSON parses");
@@ -141,22 +156,16 @@ fn Emits_The_Scenario_Schema_Artifact() {
 
 #[test]
 fn Runs_The_No_Launch_Selftest_Scenario() {
-	let Root = std::env::temp_dir().join("land-scenario-runner-selftest");
+	let Root =
+		TestSupport::Scratch::Dir::Fn("land-scenario-runner", "selftest");
 
-	let Overrides:BTreeMap<String, String> = BTreeMap::new();
+	let Overrides:BBTreeMap<String, String> = BBTreeMap::new();
 
-	let Result = LibraryMaintain::Test::Scenario::Runner::Run(
-		&Root,
-		"runner-selftest",
-		false,
-		&Overrides,
-	)
-	.expect("runner-selftest runs");
+	let Result =
+		::Scenario::Runner::Run(&Root, "runner-selftest", false, &Overrides)
+			.expect("runner-selftest runs");
 
-	assert_eq!(
-		Result.Report.Verdict,
-		LibraryMaintain::Test::Scenario::Report::Verdict::Pass
-	);
+	assert_eq!(Result.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
 	assert_eq!(Result.Report.Summary.Total, 4);
 
@@ -168,8 +177,7 @@ fn Runs_The_No_Launch_Selftest_Scenario() {
 
 	assert_eq!(Result.Report.Schema, "land.scenario-runner.report/1");
 
-	let Markdown =
-		LibraryMaintain::Test::Scenario::Report::Markdown(&Result.Report);
+	let Markdown = ::Scenario::Report::Markdown(&Result.Report);
 
 	assert!(Markdown.contains("# Scenario report"));
 
@@ -178,7 +186,7 @@ fn Runs_The_No_Launch_Selftest_Scenario() {
 
 #[test]
 fn Parses_The_Last_Run_Segment() {
-	let Segment = LibraryMaintain::Test::Scenario::Log::Segment::Parse(
+	let Segment = ::Scenario::Log::Segment::Parse(
 		concat!(
 			"2026-12-28 09:00:00.000 [info] Extension host with pid 1000 started\n",
 			"2026-12-28 09:00:01.000 [error] stale old run error\n",
@@ -226,15 +234,15 @@ fn Parses_The_Last_Run_Segment() {
 
 #[test]
 fn Runs_The_Typed_Assertion_Negative_Control() {
-	let Root =
-		std::env::temp_dir().join("land-scenario-runner-negative-control");
+	let Root = TestSupport::Scratch::Dir::Fn(
+		"land-scenario-runner",
+		"negative-control",
+	);
 
-	let Overrides:BTreeMap<String, String> = BTreeMap::new();
+	let Overrides:BBTreeMap<String, String> = BBTreeMap::new();
 
-	let Definition = LibraryMaintain::Test::Scenario::Builtin::Find(
-		"runner-negative-control",
-	)
-	.expect("runner-negative-control definition");
+	let Definition = ::Scenario::Builtin::Find("runner-negative-control")
+		.expect("runner-negative-control definition");
 
 	let Total = Definition.Steps.len();
 
@@ -246,7 +254,7 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 
 	let Expected_Pass = Total - Expected_Fail;
 
-	let Result = LibraryMaintain::Test::Scenario::Runner::Run(
+	let Result = ::Scenario::Runner::Run(
 		&Root,
 		"runner-negative-control",
 		false,
@@ -254,10 +262,7 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 	)
 	.expect("runner-negative-control runs");
 
-	assert_eq!(
-		Result.Report.Verdict,
-		LibraryMaintain::Test::Scenario::Report::Verdict::Pass
-	);
+	assert_eq!(Result.Report.Verdict, ::Scenario::Report::Verdict::Pass);
 
 	assert_eq!(Result.Report.Summary.Total, Total);
 
@@ -301,7 +306,8 @@ fn Runs_The_Typed_Assertion_Negative_Control() {
 
 #[test]
 fn Evaluates_Typed_Assertion_Rules() {
-	use LibraryMaintain::Test::Scenario::Assertion;
+	use bbtree::unsync::BBTreeMap;
+	use ::Scenario::Assertion;
 
 	let Actual = serde_json::json!({
 		"count": 1,
@@ -364,7 +370,7 @@ fn Evaluates_Typed_Assertion_Rules() {
 
 #[test]
 fn Exposes_The_Observer_Catalog() {
-	use LibraryMaintain::Test::Scenario::Observer;
+	use ::Scenario::Observer;
 
 	let Identifiers = Observer::Identifiers();
 
@@ -396,7 +402,7 @@ fn Exposes_The_Observer_Catalog() {
 
 #[test]
 fn Emits_The_Outcome_Schema_Artifact() {
-	let Text = LibraryMaintain::Test::Scenario::Assertion::JSON_Schema();
+	let Text = ::Scenario::Assertion::JSON_Schema();
 
 	let Value:serde_json::Value =
 		serde_json::from_str(&Text).expect("outcome schema JSON parses");
@@ -435,7 +441,7 @@ fn Emits_The_Outcome_Schema_Artifact() {
 
 #[test]
 fn Parses_The_Conformance_Scenarios() {
-	use LibraryMaintain::Test::Scenario::Builtin;
+	use ::Scenario::Builtin;
 
 	for ID in [
 		"conformance-statusbar-prettier",
@@ -496,7 +502,7 @@ fn Parses_The_Conformance_Scenarios() {
 
 #[test]
 fn Builds_And_Validates_The_Parity_Environment() {
-	use LibraryMaintain::Test::Scenario::ProductionParity::Environment;
+	use ::Scenario::ProductionParity::Environment;
 
 	let Snapshot = Environment::Build(
 		"C:\\runs\\plan\\workspace",
@@ -533,7 +539,7 @@ fn Builds_And_Validates_The_Parity_Environment() {
 			.is_err()
 	);
 
-	let mut Forbidden:BTreeMap<String, String> = BTreeMap::new();
+	let mut Forbidden:BBTreeMap<String, String> = BBTreeMap::new();
 
 	Forbidden.insert(String::from("Open"), String::from("C:\\w"));
 
@@ -550,7 +556,7 @@ fn Builds_And_Validates_The_Parity_Environment() {
 
 #[test]
 fn Builds_And_Validates_The_Conformance_Environment() {
-	use LibraryMaintain::Test::Scenario::ProductionParity::Environment;
+	use ::Scenario::ProductionParity::Environment;
 
 	let Ports = Environment::Ports { CDP:9333, REPL:5052 };
 
@@ -655,7 +661,7 @@ fn Builds_And_Validates_The_Conformance_Environment() {
 
 #[test]
 fn Composes_The_Conformance_Child_Environment() {
-	use LibraryMaintain::Test::Scenario::ProductionParity::Environment;
+	use ::Scenario::ProductionParity::Environment;
 
 	let Ports = Environment::Ports { CDP:9333, REPL:5052 };
 
@@ -731,7 +737,7 @@ fn Composes_The_Conformance_Child_Environment() {
 
 #[test]
 fn Generates_The_Conformance_Extension_Text() {
-	use LibraryMaintain::Test::Scenario::Fixture::Extension;
+	use ::Scenario::Fixture::Extension;
 
 	let Manifest:serde_json::Value =
 		serde_json::from_str(&Extension::Manifest_Text())
@@ -781,7 +787,7 @@ fn Generates_The_Conformance_Extension_Text() {
 
 #[test]
 fn Orders_The_Packaged_Conformance_Scenarios() {
-	use LibraryMaintain::Test::Scenario::{Builtin, Model::Action};
+	use ::Scenario::{Builtin, Model::Action};
 
 	let SCM = Builtin::Find("conformance-scm-git-changes")
 		.expect("scm scenario parses");
@@ -935,10 +941,11 @@ fn Orders_The_Packaged_Conformance_Scenarios() {
 
 #[test]
 fn Evaluates_Conformance_Invariants() {
-	use LibraryMaintain::Test::Scenario::Conformance;
+	use ::Scenario::Conformance;
 	use serde_json::json;
 
-	let mut Observations:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+	let mut Observations:BBTreeMap<String, serde_json::Value> =
+		BBTreeMap::new();
 
 	Observations.insert(
 		String::from("statusbar"),
@@ -1486,10 +1493,11 @@ fn Evaluates_Conformance_Invariants() {
 
 #[test]
 fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
-	use LibraryMaintain::Test::Scenario::Conformance;
+	use ::Scenario::Conformance;
 	use serde_json::json;
 
-	let mut Observations:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+	let mut Observations:BBTreeMap<String, serde_json::Value> =
+		BBTreeMap::new();
 
 	// Exact normalized accessible name: the canonical fixture passes and a
 	// wrong aria label fails even though the visible text is unchanged.
@@ -1672,7 +1680,7 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 
 	// Nested `actual` observations let package-binding negative fixtures stay
 	// inline without a launch.
-	let mut Nested:BTreeMap<String, serde_json::Value> = BTreeMap::new();
+	let mut Nested:BBTreeMap<String, serde_json::Value> = BBTreeMap::new();
 
 	Nested.insert(
 		String::from("actual"),
@@ -1709,7 +1717,7 @@ fn Evaluates_Conformance_Effect_And_Exact_Identity_Invariants() {
 
 #[test]
 fn Evaluates_ProductionParity_Binding() {
-	use LibraryMaintain::Test::Scenario::ProductionParity::Binding;
+	use ::Scenario::ProductionParity::Binding;
 	use serde_json::json;
 
 	let Package = json!({
@@ -1773,12 +1781,9 @@ fn Evaluates_ProductionParity_Binding() {
 
 #[test]
 fn Resolves_Versioned_Prettier_Manifest() {
-	use LibraryMaintain::Test::Scenario::ProductionParity::Read_Extension_Directory;
+	use ::Scenario::ProductionParity::Read_Extension_Directory;
 
-	let Root = std::env::temp_dir()
-		.join(format!("land-parity-extensions-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = TestSupport::Scratch::Dir::Fn("land-parity-extensions", "tree");
 
 	let Versioned = Root.join("esbenp.prettier-vscode-12.4.0");
 
@@ -1813,5 +1818,3 @@ fn Resolves_Versioned_Prettier_Manifest() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
-
-use std::collections::BTreeMap;

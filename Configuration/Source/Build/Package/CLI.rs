@@ -9,8 +9,9 @@
 //!   [--JSON]`.
 //! - `Stage` resolves the canonical plan and environment with
 //!   `Build::Resolution::Plan::Resolve`, then calls
-//!   `Build::Package::Stage::Stage_Package` (derive -> copy -> manifest ->
-//!   atomic `BUILD.json` + `SHA256SUMS.txt` -> verify) and prints the measured
+//!   `Build::Package::Stage::Stage_Package` (derive -> cached incremental copy
+//!   -> cached manifest/checksum emit or known-digest verify -> atomic
+//!   `BUILD.json` + `SHA256SUMS.txt` -> verify) and prints the measured
 //!   counts, hashes, verification result and written paths. It writes nothing
 //!   when the plan, source, copy or verification is refused.
 //! - `Verify` calls `Build::Package::Verify::Verify_Package`; `--JSON` prints

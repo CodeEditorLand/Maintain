@@ -15,8 +15,6 @@ pub fn Fn(Plan:&Struct) -> String {
 	)
 }
 
-use std::collections::{BTreeMap, HashMap};
-
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::Build::Contract::Decision::{

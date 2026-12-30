@@ -83,36 +83,37 @@ docs are the architecture.
 
 ## Key Modules 🗺️
 
-| Path                                                                  | Description                                                                                                                           |
-| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `Configuration/Source/CLI/Verb.rs`                                    | One verb enum with explicit command spellings                                                                                         |
-| `Configuration/Source/CLI/Root.rs`                                    | `clap` root parser named [`Maintain`][Maintain] 💪🏻                                                                                    |
-| `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                   | Exhaustive verb dispatch                                                                                                              |
-| `Configuration/Source/CLI/Run.rs`                                     | Run categories and the `Fn` re-export                                                                                                 |
-| `Configuration/Source/Policy.rs`                                      | Resolved policy                                                                                                                       |
-| `Configuration/Source/Update.rs`                                      | Dependency update planning and applying                                                                                               |
-| `Configuration/Source/Repository.rs`                                  | Closed git operation set                                                                                                              |
-| `Configuration/Source/Format.rs`                                      | Tree format passes, line-ending and Markdown-table rules                                                                              |
-| `Configuration/Source/Transfer.rs`                                    | Tree copy and repository moves                                                                                                        |
-| `Configuration/Source/Test.rs`                                        | Cargo test/check wrapper and built-output telemetry scan                                                                              |
-| `Configuration/Source/Codegen.rs`, `Element/Maintain/Codegen/Source/` | Codegen dispatch (`Engine`); generators, contract and DTO derivation in the `Codegen` leaf crate                                      |
-| `Configuration/Source/Template.rs`                                    | Template rendering                                                                                                                    |
-| `Configuration/Source/Documentation.rs`                               | Rustdoc render and verify                                                                                                             |
-| `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/`   | Behavioural IR derivation (the `Implementation` ledger in the `Implementation` leaf crate; other contexts in the `Derive` leaf crate) |
-| `Configuration/Source/Script.rs`, `Configuration/Source/Release.rs`   | Environment/release scripts and version planning                                                                                      |
-| `Configuration/Source/Knowledge.rs`                                   | Knowledge store and reconcile verbs                                                                                                   |
-| `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`        | Configuration-driven build and dev run                                                                                                |
-| `Configuration/Source/Gate.rs`                                        | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks                                               |
-| `Configuration/Source/Container.rs`                                   | Compose stack operations (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`)                                                                   |
-| `Configuration/Source/Icon.rs`                                        | App icon set generation from the shared or Reactor SVG template                                                                       |
-| `Configuration/Source/Boundary.rs`                                    | Maintenance-plane boundary gate                                                                                                       |
-| `Configuration/Source/CLI/Eliminate.rs`                               | Filesystem layer for the shared inliner                                                                                               |
-| `Configuration/Source/Build/Contract/Target/Supported.rs`             | Four supported release platforms                                                                                                      |
-| `Configuration/Source/Build/Contract/Target/Current.rs`               | Compile-time host platform                                                                                                            |
-| `Configuration/Source/Registry.rs`                                    | Typed codegen verb, derivation gate and validator registry                                                                            |
-| `Target/Knowledge.redb#DerivedImplementationState`                    | Typed implementation-state rows (`Maintain.Derive.Implementation`)                                                                    |
-| `Source/Template.rs`                                                  | Element template source                                                                                                               |
-| `Test/Assembly.rs`, `Test/Boundary.rs`                                | Assembly and boundary tests                                                                                                           |
+| Path                                                                      | Description                                                                                                                           |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `Configuration/Source/CLI/Verb.rs`                                        | One verb enum with explicit command spellings                                                                                         |
+| `Configuration/Source/CLI/Root.rs`                                        | `clap` root parser named [`Maintain`][Maintain] 💪🏻                                                                                    |
+| `Configuration/Source/CLI/Run/Contract/Dispatch.rs`                       | Exhaustive verb dispatch                                                                                                              |
+| `Configuration/Source/CLI/Run.rs`                                         | Run categories and the `Fn` re-export                                                                                                 |
+| `Configuration/Source/Policy.rs`                                          | Resolved policy                                                                                                                       |
+| `Configuration/Source/Update.rs`                                          | Dependency update planning and applying                                                                                               |
+| `Element/Maintain/Repository/Source/`                                     | Closed git operation set, remote access, upkeep and integration in the `Repository` leaf crate                                        |
+| `Element/Maintain/Format/Source/`                                         | Tree format passes, line-ending and Markdown-table rules in the `Format` leaf crate                                                   |
+| `Element/Maintain/GeneratorRegistry/Source/`                              | Pure generation-registry data tables (owners, findings, overlaps, splice-allow, generators, derivations, artifacts, inputs, CLI verbs) in the `GeneratorRegistry` leaf crate |
+| `Configuration/Source/Transfer.rs`                                        | Tree copy and repository moves                                                                                                        |
+| `Configuration/Source/Test.rs`                                            | Cargo test/check wrapper and built-output telemetry scan                                                                              |
+| `Configuration/Source/Codegen.rs`, `Element/Maintain/Codegen/Source/`     | Codegen dispatch (`Engine`); generators, contract and DTO derivation in the `Codegen` leaf crate                                      |
+| `Configuration/Source/Template.rs`                                        | Template rendering                                                                                                                    |
+| `Configuration/Source/Documentation.rs`                                   | Rustdoc render and verify                                                                                                             |
+| `Configuration/Source/Derive.rs`, `Element/Maintain/Derive/Source/`       | Behavioural IR derivation (the `Implementation` ledger in the `Implementation` leaf crate; other contexts in the `Derive` leaf crate) |
+| `Configuration/Source/Script.rs`, `Element/Maintain/Release/Source/`      | Environment scripts; version planning in the `Release` leaf crate                                                                     |
+| `Configuration/Source/Knowledge.rs`, `Element/Maintain/Knowledge/Source/` | Knowledge store and reconcile verbs; database, reader and records in the `Knowledge` leaf crate                                       |
+| `Configuration/Source/Build.rs`, `Configuration/Source/Run.rs`            | Configuration-driven build and dev run                                                                                                |
+| `Configuration/Source/Gate.rs`                                            | Shared-model gates, including the committed `EffectClaims` and `TrackModel` byte checks                                               |
+| `Configuration/Source/Container.rs`                                       | Compose stack operations (`Up`, `Down`, `ConsoleUp`, `ConsoleDown`)                                                                   |
+| `Element/Maintain/Icon/Source/`                                           | App icon set generation from the shared or Reactor SVG template in the `Icon` leaf crate                                              |
+| `Configuration/Source/Boundary.rs`                                        | Maintenance-plane boundary gate                                                                                                       |
+| `Configuration/Source/CLI/Eliminate.rs`                                   | Filesystem layer for the shared inliner                                                                                               |
+| `Configuration/Source/Build/Contract/Target/Supported.rs`                 | Four supported release platforms                                                                                                      |
+| `Configuration/Source/Build/Contract/Target/Current.rs`                   | Compile-time host platform                                                                                                            |
+| `Configuration/Source/Registry.rs`                                        | Typed codegen verb, derivation gate and validator registry                                                                            |
+| `Target/Knowledge.redb#DerivedImplementationState`                        | Typed implementation-state rows (`Maintain.Derive.Implementation`)                                                                    |
+| `Source/Template.rs`                                                      | Element template source                                                                                                               |
+| `Test/Assembly.rs`, `Test/Boundary.rs`                                    | Assembly and boundary tests                                                                                                           |
 
 ---
 
@@ -211,12 +212,15 @@ nothing, and `Profiles` is emitted by `Template::Profiles::Project` and gated by
   values or OXC-parsed authored text
 - `--DryRun` prints what the generator would write; `--Check` fails when the
   tree differs from the generated output
-- The pure data tables in `Element/Maintain/Generator/Source/Registry.rs` are
-  the generator registry: 39 generators and 197 outputs owned by
+- The pure data tables in `Element/Maintain/GeneratorRegistry/Source/Library.rs` are
+  the generator registry: 39 generators and 196 outputs owned by
   [Maintain][Maintain] 💪🏻, [Exchange][Exchange] 🔁 and [Common][Common] 🧑🏻‍🏭; they
-  also record owners, zero report-mode findings, one overlap and the splice
-  allowlist
-- `Registry::Projection::Publish` publishes the typed
+  also record owners, zero report-mode findings, an empty overlap allowlist and
+  the splice allowlist. A generator-section derivation projects its ledger row
+  from the single `Generators()` row, and a codegen verb derives its ledger id
+  from that same `Verb` link
+- `Registry::Ledger::Fn()` decodes the same `Registry::Projection::Rows()` that
+  `Registry::Projection::Publish` publishes as
   `Target/Knowledge.redb#DerivedGenerationRegistry` rows;
   [Exchange][Exchange] 🔁 reads them through `Exchange::Generation::Fn` and
   returns the typed generation summary in memory and no generated JSON exists

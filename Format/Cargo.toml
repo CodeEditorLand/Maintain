@@ -1,0 +1,39 @@
+# Format - The formatting pass leaf crate: the format context, rules, programs and typed reports.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Format - The formatting pass leaf crate: the format context, rules, programs and typed reports."
+edition.workspace = true
+license.workspace = true
+name = "Format"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Format"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Eliminate = { workspace = true }
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Runtime = { workspace = true }
+Style = { workspace = true }
+
+# --- External crates ---
+clap = { workspace = true }
+proc-macro2 = { workspace = true }
+prun = { workspace = true, features = ["Ignore"] }
+syn = { workspace = true }
+syntax = { workspace = true }

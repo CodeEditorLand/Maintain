@@ -12,7 +12,7 @@
 
 /// Inspect or repair the git repositories of the tree.
 pub fn Fn(
-	Operation:crate::Repository::Read::Command::Verb::Enum,
+	Operation:Repository::Read::Command::Verb::Enum,
 
 	DryRun:bool,
 
@@ -29,7 +29,7 @@ pub fn Fn(
 		true => LandRoot.clone(),
 
 		false => {
-			crate::Repository::Read::Locate::Open::Fn(
+			::Repository::Read::Locate::Open::Fn(
 				&std::env::current_dir()
 					.map_err(::Generator::Runtime::Error::Enum::IO)?,
 			)?
@@ -37,7 +37,7 @@ pub fn Fn(
 		},
 	};
 
-	crate::Repository::Read::Command::Run::Fn(
+	::Repository::Read::Command::Run::Fn(
 		&Scope,
 		Tree,
 		Operation,

@@ -1,0 +1,797 @@
+//! # Derive::Transport::Project::DispatchGraph: one typed dispatch row per transport entry
+//!
+//! ## Contract
+//!
+//! - `Fn(Model) -> Result<Vec<Row>, String>` projects every derived
+//!   `Transport::Manifest::Entry` into one `Row`: stable `Key` (entry id),
+//!   `Channel` (channel id or empty), `Method` (handler wire), sorted unique
+//!   `Origins`, `Owner` (plane), `Request` (payload shape name, `Name:SchemaID`
+//!   when a schema id is present, `None` when the entry carries no shape),
+//!   `Response` (`Reply` for `Request`/`ChannelCall`, `None` otherwise),
+//!   `Handler` (`Module::Function`), `Swallow` and `Timeout`.
+//! - `Swallow` evaluates `Common::IPC::Channel::Route::Swallow::Const` in its
+//!   declared order (first prefix match wins, trailing `*` ignored): `Native`
+//!   -> `SWALLOW:<Owner>`, `Discard` -> `DISCARD:<Owner>`, no match ->
+//!   `PASSTHROUGH`. This is the single provider-policy declaration, never a
+//!   second table.
+//! - The graph also carries one `Swallow/<pattern>` policy row per
+//!   `Common::IPC::Channel::Route::Swallow::Const` row, with `Method` = the
+//!   pattern, `Origins` = `["SwallowPolicy"]`, `Owner` = the policy owner and
+//!   `Swallow` = the same label the manifest rows derive. The Wind and Mountain
+//!   `SwallowMap` consumers read these rows instead of a second generated rule
+//!   table.
+//! - `Timeout` is a derived class, not a duration: `Cancellable` when the
+//!   entry's cancellation policy is supported, `NoReply` for
+//!   `Notification`/`Event`/`ChannelEvent`, `BoundedRequest` for
+//!   `Request`/`ChannelCall`.
+//! - `MUST` refuse an unclassified route: an entry whose id is not one of the
+//!   five classified families (`IPC/`, `Handler/`, `SkyEvent/`, `Reverse/`,
+//!   `Protocol/Dispatch/`) is an error, so the generator and the build gate
+//!   fail instead of emitting a row without an origin (mechanism: `Origins`
+//!   returns `Err`).
+//! - Rows are sorted by `Key`; `RenderRust` emits the Mountain projection as
+//!   packed columns (shared string pool, `u16` indices, flat origin list) with
+//!   a `const fn` builder that materialises the same `ROWS: &[Row]` constant,
+//!   and `RenderTs` emits the Wind projection as positional row arrays decoded
+//!   at load into the same `DispatchGraph` rows.
+//!
+//! ## Limits
+//!
+//! - A projection of the already-joined transport manifest model, not a new
+//!   scan: `Request`/`Response` carry the manifest's payload-shape facts, not a
+//!   generated DTO type name; `Timeout` is a class derived from the
+//!   cancellation policy and kind, not a per-route millisecond value.
+//! - Tauri `generate_handler!` command registrations (wire, handler function,
+//!   cfg gate) are not manifest entries and are not rows here.
+
+/// One typed dispatch row.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+pub struct Row {
+	/// Stable row key (transport manifest entry id).
+	pub Key:String,
+
+	/// Channel id the row belongs to, or empty.
+	pub Channel:String,
+
+	/// Handler wire / method name.
+	pub Method:String,
+
+	/// Sorted upstream origins that contributed the row.
+	pub Origins:Vec<String>,
+
+	/// Owning product plane.
+	pub Owner:String,
+
+	/// Request/payload shape label.
+	pub Request:String,
+
+	/// Response class (`Reply` or `None`).
+	pub Response:String,
+
+	/// Handler location (`Module::Function`).
+	pub Handler:String,
+
+	/// Swallow policy (`SWALLOW:<Owner>`, `DISCARD:<Owner>` or `PASSTHROUGH`).
+	pub Swallow:String,
+
+	/// Timeout class (`Cancellable`, `NoReply` or `BoundedRequest`).
+	pub Timeout:String,
+}
+
+/// Project every transport entry into one dispatch row.
+///
+/// # Errors
+///
+/// Returns a message naming the entry when its id belongs to no classified
+/// route family.
+pub fn Fn(Model:&super::Model::Struct) -> Result<Vec<Row>, String> {
+	let mut Rows:Vec<Row> = Vec::with_capacity(Model.Entries.len());
+
+	for EntryRow in &Model.Entries {
+		let Origins = Origins(EntryRow)?;
+
+		let Channel = EntryRow
+			.ChannelID
+			.as_ref()
+			.map(|Each| Each.AsStr().to_string())
+			.unwrap_or_default();
+
+		let Method = EntryRow.Handler.Wire.clone();
+
+		let Request = if EntryRow.Shape.Name.is_empty() {
+			String::from("None")
+		} else if EntryRow.Shape.SchemaID.is_empty() {
+			EntryRow.Shape.Name.clone()
+		} else {
+			format!("{}:{}", EntryRow.Shape.Name, EntryRow.Shape.SchemaID)
+		};
+
+		let Response = match EntryRow.Kind {
+			Kind::Request | Kind::ChannelCall => "Reply",
+
+			Kind::Notification | Kind::Event | Kind::ChannelEvent => "None",
+		};
+
+		Rows.push(Row {
+			Key:EntryRow.ID.clone(),
+
+			Channel,
+
+			Swallow:Swallow(&Method),
+
+			Method,
+
+			Origins,
+
+			Owner:EntryRow.Owner.AsStr().to_string(),
+
+			Request,
+
+			Response:Response.to_string(),
+
+			Handler:format!(
+				"{}::{}",
+				EntryRow.Handler.Module, EntryRow.Handler.Function
+			),
+
+			Timeout:Timeout(EntryRow).to_string(),
+		});
+	}
+
+	for &(Pattern, Kind, Owner) in Common::IPC::Channel::Route::Swallow {
+		Rows.push(Row {
+			Key:format!("Swallow/{}", Pattern),
+
+			Channel:String::new(),
+
+			Method:Pattern.to_string(),
+
+			Origins:vec![String::from("SwallowPolicy")],
+
+			Owner:Owner.to_string(),
+
+			Request:String::from("None"),
+
+			Response:String::from("None"),
+
+			Handler:String::from("Common::IPC::Channel::Route::Swallow::Const"),
+
+			Swallow:SwallowLabel(Kind, Owner),
+
+			Timeout:String::from("NoReply"),
+		});
+	}
+
+	Rows.sort_by(|Left, Right| Left.Key.cmp(&Right.Key));
+
+	Ok(Rows)
+}
+
+/// The classified origin families of a manifest entry, or an error.
+fn Origins(EntryRow:&Entry) -> Result<Vec<String>, String> {
+	let Some((_, Origin)) = [
+		("IPC/", "CommonIPC"),
+		("Handler/", "HandlerRegistry"),
+		("SkyEvent/", "SkyEvent"),
+		("Reverse/", "Reverse"),
+		("Protocol/Dispatch/", "Protocol"),
+	]
+	.iter()
+	.find(|(Prefix, _)| EntryRow.ID.starts_with(Prefix)) else {
+		return Err(format!(
+			"dispatch-graph: unclassified route `{}`: no origin family (expected IPC/, Handler/, SkyEvent/, Reverse/ or Protocol/Dispatch/)",
+			EntryRow.ID
+		));
+	};
+
+	let mut Origins:Vec<String> = vec![(*Origin).to_string()];
+
+	if EntryRow.EffectClaim.is_some() {
+		Origins.push(String::from("EffectClaim"));
+	}
+
+	match EntryRow.Shape.Source {
+		ShapeSource::None => {},
+
+		ShapeSource::Rest => Origins.push(String::from("RestShape")),
+
+		ShapeSource::Protocol => Origins.push(String::from("ProtocolShape")),
+
+		ShapeSource::Common => Origins.push(String::from("CommonShape")),
+
+		ShapeSource::Proto => Origins.push(String::from("ProtoShape")),
+	}
+
+	Origins.sort();
+
+	Origins.dedup();
+
+	Ok(Origins)
+}
+
+/// The swallow policy of one method, first prefix match in the single
+/// provider-policy declaration wins.
+fn Swallow(Method:&str) -> String {
+	for &(Pattern, Kind, Owner) in Common::IPC::Channel::Route::Swallow {
+		if !Method.starts_with(Pattern.strip_suffix('*').unwrap_or(Pattern)) {
+			continue;
+		}
+
+		return SwallowLabel(Kind, Owner);
+	}
+
+	String::from("PASSTHROUGH")
+}
+
+/// The dispatch-graph label of one provider-policy row.
+fn SwallowLabel(Kind:&str, Owner:&str) -> String {
+	match Kind {
+		"Native" => format!("SWALLOW:{Owner}"),
+
+		"Discard" => format!("DISCARD:{Owner}"),
+
+		Other => format!("{Other}:{Owner}"),
+	}
+}
+
+/// The derived timeout class of one entry.
+fn Timeout(EntryRow:&Entry) -> &'static str {
+	if EntryRow.Cancellation.Supported {
+		return "Cancellable";
+	}
+
+	match EntryRow.Kind {
+		Kind::Notification | Kind::Event | Kind::ChannelEvent => "NoReply",
+
+		Kind::Request | Kind::ChannelCall => "BoundedRequest",
+	}
+}
+
+/// Render the generated Rust dispatch projection.
+pub fn RenderRust(Rows:&[Row]) -> String {
+	let mut Text = String::new();
+
+	Text.push_str("// One typed dispatch row per transport manifest entry, derived from Rest facts,\n");
+
+	Text.push_str("// Element registries, EffectClaims, HandlerRegistry, Maintain-generated protocol and Vine RPC rows, and reverse routes.\n");
+
+	Text.push_str(
+		"// Do not edit by hand; run `Maintain Codegen Transport`.\n\n",
+	);
+
+	let _ = write!(
+		Text,
+		"/// The number of generated dispatch rows.\npub const COUNT: usize = {}usize;\n\n",
+		Rows.len()
+	);
+
+	Text.push_str("/// One typed dispatch row.\n#[derive(Clone, Copy, Debug)]\npub struct Row {\n");
+
+	Text.push_str("\t/// Stable row key (transport manifest entry id).\n\tpub Key: &'static str,\n\n");
+
+	Text.push_str("\t/// Channel id the row belongs to, or empty.\n\tpub Channel: &'static str,\n\n");
+
+	Text.push_str(
+		"\t/// Handler wire / method name.\n\tpub Method: &'static str,\n\n",
+	);
+
+	Text.push_str("\t/// Sorted upstream origins that contributed the row.\n\tpub Origins: &'static [&'static str],\n\n");
+
+	Text.push_str(
+		"\t/// Owning product plane.\n\tpub Owner: &'static str,\n\n",
+	);
+
+	Text.push_str(
+		"\t/// Request/payload shape label.\n\tpub Request: &'static str,\n\n",
+	);
+
+	Text.push_str("\t/// Response class (`Reply` or `None`).\n\tpub Response: &'static str,\n\n");
+
+	Text.push_str("\t/// Handler location (`Module::Function`).\n\tpub Handler: &'static str,\n\n");
+
+	Text.push_str("\t/// Swallow policy (`SWALLOW:<Owner>`, `DISCARD:<Owner>` or `PASSTHROUGH`).\n\tpub Swallow: &'static str,\n\n");
+
+	Text.push_str("\t/// Timeout class (`Cancellable`, `NoReply` or `BoundedRequest`).\n\tpub Timeout: &'static str,\n}\n\n");
+
+	let mut Strings:Vec<String> = vec![String::new()];
+
+	let mut Seen:BBTreeMap<String, u16> = BBTreeMap::new();
+
+	Seen.insert(String::new(), 0);
+
+	let mut Key:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Channel:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Method:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Owner:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Request:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Response:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Handler:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Swallow:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Timeout:Vec<u16> = Vec::with_capacity(Rows.len());
+
+	let mut Origin_Start:Vec<u16> = Vec::with_capacity(Rows.len() + 1);
+
+	let mut Origins:Vec<&str> = Vec::new();
+
+	let mut Origin_Count:usize = 0;
+
+	Origin_Start.push(0);
+
+	for Each in Rows {
+		Key.push(Intern(&Each.Key, &mut Strings, &mut Seen));
+
+		Channel.push(Intern(&Each.Channel, &mut Strings, &mut Seen));
+
+		Method.push(Intern(&Each.Method, &mut Strings, &mut Seen));
+
+		Owner.push(Intern(&Each.Owner, &mut Strings, &mut Seen));
+
+		Request.push(Intern(&Each.Request, &mut Strings, &mut Seen));
+
+		Response.push(Intern(&Each.Response, &mut Strings, &mut Seen));
+
+		Handler.push(Intern(&Each.Handler, &mut Strings, &mut Seen));
+
+		Swallow.push(Intern(&Each.Swallow, &mut Strings, &mut Seen));
+
+		Timeout.push(Intern(&Each.Timeout, &mut Strings, &mut Seen));
+
+		for Origin in &Each.Origins {
+			Origins.push(Origin.as_str());
+
+			Origin_Count += 1;
+		}
+
+		Origin_Start.push(u16::try_from(Origin_Count).unwrap_or_else(|_| {
+			panic!("dispatch graph origins exceed u16::MAX entries")
+		}));
+	}
+
+	let Pool:Vec<String> =
+		Strings.iter().map(|Value| RustString(Value)).collect();
+
+	Push_Array(&mut Text, "const STRINGS: &[&str]", &Pool);
+
+	for (Name, Values) in [
+		("KEY", &Key),
+		("CHANNEL", &Channel),
+		("METHOD", &Method),
+		("OWNER", &Owner),
+		("REQUEST", &Request),
+		("RESPONSE", &Response),
+		("HANDLER", &Handler),
+		("SWALLOW", &Swallow),
+		("TIMEOUT", &Timeout),
+		("ORIGIN_START", &Origin_Start),
+	] {
+		let Tokens:Vec<String> =
+			Values.iter().map(|Value| Value.to_string()).collect();
+
+		Push_Array(&mut Text, &format!("const {Name}: &[u16]"), &Tokens);
+	}
+
+	let Origin_Tokens:Vec<String> =
+		Origins.iter().map(|Origin| RustString(Origin)).collect();
+
+	Push_Array(&mut Text, "static ORIGINS: &[&str]", &Origin_Tokens);
+
+	Text.push_str(
+		"const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n",
+	);
+
+	Text.push_str(
+		"const fn Origin_Slice(Index: usize) -> &'static [&'static str] {\n\tlet Start = ORIGIN_START[Index] as usize;\n\n\tlet End = ORIGIN_START[Index + 1] as usize;\n\n\tORIGINS.split_at(Start).1.split_at(End - Start).0\n}\n\n",
+	);
+
+	Text.push_str("const fn Build_Rows() -> [Row; COUNT] {\n");
+
+	Text.push_str("\tlet mut Rows: [Row; COUNT] = [Row {\n");
+
+	Text.push_str("\t\tKey: \"\",\n\t\tChannel: \"\",\n\t\tMethod: \"\",\n\t\tOrigins: &[],\n\t\tOwner: \"\",\n\t\tRequest: \"\",\n\t\tResponse: \"\",\n\t\tHandler: \"\",\n\t\tSwallow: \"\",\n\t\tTimeout: \"\",\n\t}; COUNT];\n\n");
+
+	Text.push_str("\tlet mut Index = 0usize;\n\n");
+
+	Text.push_str("\twhile Index < COUNT {\n\t\tRows[Index] = Row {\n");
+
+	Text.push_str("\t\t\tKey: Text(STRINGS, KEY, Index),\n");
+
+	Text.push_str("\t\t\tChannel: Text(STRINGS, CHANNEL, Index),\n");
+
+	Text.push_str("\t\t\tMethod: Text(STRINGS, METHOD, Index),\n");
+
+	Text.push_str("\t\t\tOrigins: Origin_Slice(Index),\n");
+
+	Text.push_str("\t\t\tOwner: Text(STRINGS, OWNER, Index),\n");
+
+	Text.push_str("\t\t\tRequest: Text(STRINGS, REQUEST, Index),\n");
+
+	Text.push_str("\t\t\tResponse: Text(STRINGS, RESPONSE, Index),\n");
+
+	Text.push_str("\t\t\tHandler: Text(STRINGS, HANDLER, Index),\n");
+
+	Text.push_str("\t\t\tSwallow: Text(STRINGS, SWALLOW, Index),\n");
+
+	Text.push_str("\t\t\tTimeout: Text(STRINGS, TIMEOUT, Index),\n");
+
+	Text.push_str("\t\t};\n\n\t\tIndex += 1;\n\t}\n\n\tRows\n}\n\n");
+
+	Text.push_str("/// Every dispatch row, sorted by Key.\n");
+
+	Text.push_str("pub const ROWS: &[Row] = &Build_Rows();\n");
+
+	Text
+}
+
+/// Intern one string into the shared pool and return its `u16` index.
+fn Intern(
+	Value:&str,
+
+	Strings:&mut Vec<String>,
+
+	Seen:&mut BBTreeMap<String, u16>,
+) -> u16 {
+	if let Some(Index) = Seen.get(Value) {
+		return *Index;
+	}
+
+	let Index = u16::try_from(Strings.len()).unwrap_or_else(|_| {
+		panic!("dispatch graph string pool exceeds u16::MAX entries")
+	});
+
+	Strings.push(Value.to_string());
+
+	Seen.insert(Value.to_string(), Index);
+
+	Index
+}
+
+/// Append one `&[...]` array declaration with greedily packed tokens.
+fn Push_Array(Text:&mut String, Declaration:&str, Values:&[String]) {
+	Text.push_str(Declaration);
+
+	Text.push_str(" = &[\n");
+
+	let mut Line = String::from("\t");
+
+	for Value in Values {
+		if Line.len() > 1 && Line.len() + Value.len() + 2 > 100 {
+			Text.push_str(&Line);
+
+			Text.push('\n');
+
+			Line = String::from("\t");
+		}
+
+		Line.push_str(Value);
+
+		Line.push_str(", ");
+	}
+
+	if Line.len() > 1 {
+		Text.push_str(&Line);
+
+		Text.push('\n');
+	}
+
+	Text.push_str("];\n\n");
+}
+
+/// Render the generated TypeScript dispatch projection.
+pub fn RenderTs(Rows:&[Row]) -> String {
+	let mut Text = String::new();
+
+	Text.push_str(
+		"// One typed dispatch row per transport manifest entry; see\n",
+	);
+
+	Text.push_str("// Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs for the Rust projection.\n\n");
+
+	Text.push_str("export interface DispatchGraphRow {\n");
+
+	Text.push_str("\treadonly Key: string;\n\n\treadonly Channel: string;\n\n\treadonly Method: string;\n\n\treadonly Origins: readonly string[];\n\n\treadonly Owner: string;\n\n\treadonly Request: string;\n\n\treadonly Response: string;\n\n\treadonly Handler: string;\n\n\treadonly Swallow: string;\n\n\treadonly Timeout: string;\n}\n\n");
+
+	Text.push_str("type DispatchGraphRowValues = readonly [\n");
+
+	Text.push_str("\tKey: string,\n");
+
+	Text.push_str("\tChannel: string,\n");
+
+	Text.push_str("\tMethod: string,\n");
+
+	Text.push_str("\tOrigins: readonly string[],\n");
+
+	Text.push_str("\tOwner: string,\n");
+
+	Text.push_str("\tRequest: string,\n");
+
+	Text.push_str("\tResponse: string,\n");
+
+	Text.push_str("\tHandler: string,\n");
+
+	Text.push_str("\tSwallow: string,\n");
+
+	Text.push_str("\tTimeout: string,\n");
+
+	Text.push_str("];\n\n");
+
+	Text.push_str(
+		"const DispatchGraphRowValues: readonly DispatchGraphRowValues[] = [\n",
+	);
+
+	for Each in Rows {
+		let _ = write!(
+			Text,
+			"\t[{}, {}, {}, [",
+			JSON_String(&Each.Key),
+			JSON_String(&Each.Channel),
+			JSON_String(&Each.Method),
+		);
+
+		for (Index, Origin) in Each.Origins.iter().enumerate() {
+			if Index > 0 {
+				Text.push_str(", ");
+			}
+
+			let _ = write!(Text, "{}", JSON_String(Origin));
+		}
+
+		let _ = write!(
+			Text,
+			"], {}, {}, {}, {}, {}, {}],\n",
+			JSON_String(&Each.Owner),
+			JSON_String(&Each.Request),
+			JSON_String(&Each.Response),
+			JSON_String(&Each.Handler),
+			JSON_String(&Each.Swallow),
+			JSON_String(&Each.Timeout),
+		);
+	}
+
+	Text.push_str("];\n\n");
+
+	Text.push_str("const DecodeDispatchGraphRow = (Values: DispatchGraphRowValues): DispatchGraphRow => {\n");
+
+	Text.push_str("\tconst [Key, Channel, Method, Origins, Owner, Request, Response, Handler, Swallow, Timeout] = Values;\n\n");
+
+	Text.push_str("\treturn { Key, Channel, Method, Origins, Owner, Request, Response, Handler, Swallow, Timeout };\n");
+
+	Text.push_str("};\n\n");
+
+	Text.push_str("export const DispatchGraph: readonly DispatchGraphRow[] = DispatchGraphRowValues.map(DecodeDispatchGraphRow);\n");
+
+	Text
+}
+
+/// One JSON string literal for the TypeScript projection.
+fn JSON_String(Value:&str) -> String {
+	serde_json::to_string(Value).unwrap_or_else(|_| String::from("\"\""))
+}
+
+/// Escape one Rust string literal body.
+fn RustString(Text:&str) -> String {
+	let mut Out = String::with_capacity(Text.len() + 2);
+
+	Out.push('"');
+
+	for Character in Text.chars() {
+		match Character {
+			'\\' => Out.push_str("\\\\"),
+
+			'"' => Out.push_str("\\\""),
+
+			'\n' => Out.push_str("\\n"),
+
+			'\r' => Out.push_str("\\r"),
+
+			'\t' => Out.push_str("\\t"),
+
+			Other => Out.push(Other),
+		}
+	}
+
+	Out.push('"');
+
+	Out
+}
+
+#[cfg(test)]
+mod Tests {
+	use super::*;
+
+	fn EntryRow(ID:&str, Wire:&str, Kind:Kind) -> Entry {
+		Entry {
+			ID:ID.to_string(),
+
+			Kind,
+
+			Direction:Direction::ClientToHost,
+
+			Wire:Wire::TauriIPC,
+
+			Shape:ShapeRef::None(),
+
+			Proxy:None,
+
+			Handler:HandlerRef::New(
+				Wire.to_string(),
+				"Module::Sub".to_string(),
+				"Fn".to_string(),
+			),
+
+			EffectClaim:None,
+
+			ChannelID:None,
+
+			Cancellation:Cancellation::None(),
+
+			Priority:Priority::Enum::Normal,
+
+			Owner:Plane::Tauri,
+
+			Transports:vec![Wire::TauriIPC],
+		}
+	}
+
+	#[test]
+	fn Classifies_Origins_And_Refuses_An_Unknown_Route() {
+		let Known = EntryRow(
+			"IPC/configuration:get",
+			"configuration:get",
+			Kind::ChannelCall,
+		);
+
+		assert_eq!(
+			Origins(&Known).expect("classified"),
+			vec![String::from("CommonIPC")]
+		);
+
+		let Unknown = EntryRow("Mystery/route", "mystery", Kind::Request);
+
+		let Error =
+			Origins(&Unknown).expect_err("unclassified route is refused");
+
+		assert!(
+			Error.contains("unclassified route `Mystery/route`"),
+			"{Error}"
+		);
+	}
+
+	#[test]
+	fn Swallow_Follows_The_Provider_Policy_Declaration() {
+		assert_eq!(Swallow("statusbar:set"), "SWALLOW:Wind");
+
+		assert_eq!(Swallow("telemetry:event"), "DISCARD:Wind");
+
+		assert_eq!(Swallow("file:read"), "SWALLOW:Mountain");
+
+		assert_eq!(Swallow("cocoon:request"), "PASSTHROUGH");
+	}
+
+	#[test]
+	fn Swallow_Policy_Rows_Carry_The_Single_Declaration() {
+		let Model = crate::Transport::Project::Model::Struct {
+			Entries:Vec::new(),
+
+			Channels:Vec::new(),
+
+			Classified:Vec::new(),
+		};
+
+		let Rows = Fn(&Model).expect("policy rows derive");
+
+		assert_eq!(
+			Rows.len(),
+			Common::IPC::Channel::Route::Swallow.len(),
+			"one policy row per declaration row"
+		);
+
+		let Row = Rows
+			.iter()
+			.find(|Each| Each.Key == "Swallow/statusbar:set")
+			.expect("statusbar policy row");
+
+		assert_eq!(Row.Origins, vec![String::from("SwallowPolicy")]);
+
+		assert_eq!(Row.Swallow, "SWALLOW:Wind");
+	}
+
+	#[test]
+	fn Timeout_Class_Is_Derived_From_Cancellation_And_Kind() {
+		let mut Request = EntryRow("Handler/x", "x", Kind::Request);
+
+		assert_eq!(Timeout(&Request), "BoundedRequest");
+
+		Request.Cancellation = Cancellation::Operation("x:cancel");
+
+		assert_eq!(Timeout(&Request), "Cancellable");
+
+		let EventRow = EntryRow("SkyEvent/x", "x", Kind::Event);
+
+		assert_eq!(Timeout(&EventRow), "NoReply");
+	}
+
+	#[test]
+	fn Renders_Rust_And_TypeScript_Projections() {
+		let Row = Row {
+			Key:String::from("IPC/a:b"),
+
+			Channel:String::from("IPC/a"),
+
+			Method:String::from("a:b"),
+
+			Origins:vec![String::from("CommonIPC")],
+
+			Owner:String::from("Tauri"),
+
+			Request:String::from("None"),
+
+			Response:String::from("Reply"),
+
+			Handler:String::from("Module::Sub::Fn"),
+
+			Swallow:String::from("PASSTHROUGH"),
+
+			Timeout:String::from("BoundedRequest"),
+		};
+
+		let Rust = RenderRust(std::slice::from_ref(&Row));
+
+		syn::parse_file(&Rust).expect("generated Rust parses");
+
+		assert!(Rust.contains("pub const COUNT: usize = 1usize;"));
+
+		assert!(Rust.contains("const STRINGS: &[&str]"));
+
+		assert!(Rust.contains("\"IPC/a:b\""));
+
+		assert!(Rust.contains("pub const ROWS: &[Row] = &Build_Rows();"));
+
+		assert!(
+			Rust.contains("ORIGINS.split_at(Start).1.split_at(End - Start).0"),
+			"Origin_Slice must slice with const split_at"
+		);
+
+		assert!(
+			!Rust.contains("&ORIGINS["),
+			"Origin_Slice must not range-index ORIGINS in a const fn"
+		);
+
+		let Ts = RenderTs(std::slice::from_ref(&Row));
+
+		assert!(Ts.contains(
+			"const DispatchGraphRowValues: readonly DispatchGraphRowValues[] = ["
+		));
+
+		assert!(Ts.contains(
+			"export const DispatchGraph: readonly DispatchGraphRow[] = DispatchGraphRowValues.map(DecodeDispatchGraphRow);"
+		));
+
+		assert!(Ts.contains("\"IPC/a:b\""));
+	}
+}
+
+use std::fmt::Write as _;
+
+use bbtree::unsync::BBTreeMap;
+use Common::{
+	IPC::Channel::Priority,
+	Transport::Manifest::Entry::{
+		Cancellation,
+		Direction,
+		Entry,
+		HandlerRef,
+		Kind,
+		Plane,
+		ShapeRef,
+		ShapeSource,
+		Wire,
+	},
+};

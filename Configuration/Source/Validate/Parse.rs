@@ -36,8 +36,7 @@
 //!   copied or blanked byte-for-byte, so the output is valid UTF-8 and keeps
 //!   the input's byte length.
 
-use std::collections::{BTreeMap, BTreeSet};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use syn::spanned::Spanned as _;
 use Syntactic::TypeScript::{
 	Oxc::Ast::ast::{
@@ -306,8 +305,8 @@ pub fn TOML_Str(Value:Option<&toml::Value>) -> Option<String> {
 }
 
 /// The `[features]` table of a parsed Cargo manifest as name → items.
-pub fn Feature_Table(Manifest:&toml::Value) -> BTreeMap<String, Vec<String>> {
-	let mut Out:BTreeMap<String, Vec<String>> = BTreeMap::new();
+pub fn Feature_Table(Manifest:&toml::Value) -> BBTreeMap<String, Vec<String>> {
+	let mut Out:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	if let Some(Features) =
 		Manifest.get("features").and_then(toml::Value::as_table)
@@ -1286,7 +1285,7 @@ pub fn Extract_Const_Literal_Count(Source:&str) -> Result<usize, String> {
 struct Language_Arms_Visitor {
 	Arms:Vec<String>,
 
-	Seen:BTreeSet<String>,
+	Seen:BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Language_Arms_Visitor {
@@ -1324,7 +1323,7 @@ pub fn Extract_Language_Arms(Source:&str) -> Result<Vec<String>, String> {
 		.map_err(|Error| format!("Route.rs: {Error}"))?;
 
 	let mut Visitor =
-		Language_Arms_Visitor { Arms:Vec::new(), Seen:BTreeSet::new() };
+		Language_Arms_Visitor { Arms:Vec::new(), Seen:BBTreeSet::new() };
 
 	syn::visit::Visit::visit_file(&mut Visitor, &File);
 
@@ -1659,7 +1658,9 @@ pub fn Extract_Import_Meta_Environment(
 
 	let mut Visitor = Environment_Visitor {
 		Bases:Vec::new(),
+
 		Dots:Vec::new(),
+
 		Brackets:Vec::new(),
 	};
 
@@ -1932,7 +1933,7 @@ pub fn Extract_Runtime_Ts_Hits(
 }
 
 struct Tier_Unions_Visitor {
-	Unions:BTreeMap<String, BTreeSet<String>>,
+	Unions:BBTreeMap<String, BBTreeSet<String>>,
 }
 
 impl<'a> Visit<'a> for Tier_Unions_Visitor {
@@ -1949,7 +1950,7 @@ impl<'a> Visit<'a> for Tier_Unions_Visitor {
 			.and_then(|Rest| Rest.strip_suffix("Value"))
 		{
 			if !Middle.is_empty() {
-				let mut Values:BTreeSet<String> = BTreeSet::new();
+				let mut Values:BBTreeSet<String> = BBTreeSet::new();
 
 				if let TSType::TSUnionType(Union) = &It.type_annotation {
 					for Member in &Union.types {
@@ -1982,7 +1983,7 @@ impl<'a> Visit<'a> for Tier_Unions_Visitor {
 /// Parse `export type Tier<Cap>Value = "A" | "B";` unions from `Tier.ts`.
 pub fn Extract_Tier_Unions(
 	Source:&str,
-) -> Result<BTreeMap<String, BTreeSet<String>>, String> {
+) -> Result<BBTreeMap<String, BBTreeSet<String>>, String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed =
@@ -1995,7 +1996,7 @@ pub fn Extract_Tier_Unions(
 		));
 	}
 
-	let mut Visitor = Tier_Unions_Visitor { Unions:BTreeMap::new() };
+	let mut Visitor = Tier_Unions_Visitor { Unions:BBTreeMap::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Visitor);
 
@@ -2003,7 +2004,7 @@ pub fn Extract_Tier_Unions(
 }
 
 struct Tier_Defaults_Visitor {
-	Defaults:BTreeMap<String, Tier_Pick>,
+	Defaults:BBTreeMap<String, Tier_Pick>,
 }
 
 impl<'a> Visit<'a> for Tier_Defaults_Visitor {
@@ -2088,7 +2089,7 @@ impl<'a> Visit<'a> for Tier_Defaults_Visitor {
 /// Parse the `Pick<TierXValue>("X", "Default", …)` rows from `Tier.ts`.
 pub fn Extract_Tier_Defaults(
 	Source:&str,
-) -> Result<BTreeMap<String, Tier_Pick>, String> {
+) -> Result<BBTreeMap<String, Tier_Pick>, String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed =
@@ -2101,7 +2102,7 @@ pub fn Extract_Tier_Defaults(
 		));
 	}
 
-	let mut Visitor = Tier_Defaults_Visitor { Defaults:BTreeMap::new() };
+	let mut Visitor = Tier_Defaults_Visitor { Defaults:BBTreeMap::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Visitor);
 
@@ -2109,7 +2110,7 @@ pub fn Extract_Tier_Defaults(
 }
 
 struct Channel_Route_Visitor {
-	Routes:BTreeMap<String, String>,
+	Routes:BBTreeMap<String, String>,
 }
 
 impl<'a> Visit<'a> for Channel_Route_Visitor {
@@ -2160,7 +2161,7 @@ impl<'a> Visit<'a> for Channel_Route_Visitor {
 /// Parse `ChannelRouteTier` prefix → capability name from `ChannelRouteMap.ts`.
 pub fn Extract_Channel_Route_Tier(
 	Source:&str,
-) -> Result<BTreeMap<String, String>, String> {
+) -> Result<BBTreeMap<String, String>, String> {
 	let Allocator = Syntactic::TypeScript::Oxc::Allocator::default();
 
 	let Parsed = Syntactic::TypeScript::Parse::File::Fn(
@@ -2176,7 +2177,7 @@ pub fn Extract_Channel_Route_Tier(
 		));
 	}
 
-	let mut Visitor = Channel_Route_Visitor { Routes:BTreeMap::new() };
+	let mut Visitor = Channel_Route_Visitor { Routes:BBTreeMap::new() };
 
 	Syntactic::TypeScript::Traverse::Fn(&Parsed.program, &mut Visitor);
 
@@ -2576,13 +2577,13 @@ struct Runtime_Rust_Visitor {
 	/// Names bound by this file's own items or non-parser imports. A parser
 	/// crate shares names with ordinary domain types (`Style` in the syntax
 	/// highlighter), and a local binding shadows the extern crate name.
-	Local:std::collections::BTreeSet<String>,
+	Local:BBTreeSet<String>,
 
 	/// Value bindings (`let`, parameters, match arms, loops, closures) that
 	/// shadow a single-segment path in expression position, such as
 	/// `Style.Foreground` after `let Style = StyleOf(Scope)`. They do not
 	/// shadow multi-segment type/module paths like `Style::From_Crate`.
-	Values:std::collections::BTreeSet<String>,
+	Values:BBTreeSet<String>,
 }
 
 fn Is_Parser_Crate_Name(Name:&str) -> bool {
@@ -2599,7 +2600,7 @@ fn Collect_Use_Bindings(
 
 	Root:Option<&str>,
 
-	Out:&mut std::collections::BTreeSet<String>,
+	Out:&mut BBTreeSet<String>,
 ) {
 	match Tree {
 		syn::UseTree::Path(Path) => {
@@ -2641,9 +2642,9 @@ fn Collect_Use_Bindings(
 }
 
 struct Local_Binding_Visitor {
-	Names:std::collections::BTreeSet<String>,
+	Names:BBTreeSet<String>,
 
-	Values:std::collections::BTreeSet<String>,
+	Values:BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Local_Binding_Visitor {
@@ -2817,9 +2818,9 @@ pub fn Extract_Runtime_Rust_Hits(
 		.map_err(|Error| format!("runtime source: {Error}"))?;
 
 	let mut Bindings = Local_Binding_Visitor {
-		Names:std::collections::BTreeSet::new(),
+		Names:BBTreeSet::new(),
 
-		Values:std::collections::BTreeSet::new(),
+		Values:BBTreeSet::new(),
 	};
 
 	syn::visit::Visit::visit_file(&mut Bindings, &File);
@@ -2848,8 +2849,7 @@ pub fn Extract_Runtime_Rust_Hits(
 		(Each.Line, Priority)
 	});
 
-	let mut Seen:std::collections::BTreeSet<usize> =
-		std::collections::BTreeSet::new();
+	let mut Seen:BBTreeSet<usize> = BBTreeSet::new();
 
 	Hits.retain(|Each| Seen.insert(Each.Line));
 
@@ -2857,7 +2857,7 @@ pub fn Extract_Runtime_Rust_Hits(
 }
 
 struct Tauri_Plugin_Visitor {
-	Plugins:BTreeSet<String>,
+	Plugins:BBTreeSet<String>,
 }
 
 impl<'ast> syn::visit::Visit<'ast> for Tauri_Plugin_Visitor {
@@ -2876,11 +2876,11 @@ impl<'ast> syn::visit::Visit<'ast> for Tauri_Plugin_Visitor {
 }
 
 /// Collect `tauri_plugin_*` crate references from a Rust source file.
-pub fn Extract_Tauri_Plugins(Source:&str) -> Result<BTreeSet<String>, String> {
+pub fn Extract_Tauri_Plugins(Source:&str) -> Result<BBTreeSet<String>, String> {
 	let File = syn::parse_file(Source)
 		.map_err(|Error| format!("tauri plugin source: {Error}"))?;
 
-	let mut Visitor = Tauri_Plugin_Visitor { Plugins:BTreeSet::new() };
+	let mut Visitor = Tauri_Plugin_Visitor { Plugins:BBTreeSet::new() };
 
 	syn::visit::Visit::visit_file(&mut Visitor, &File);
 

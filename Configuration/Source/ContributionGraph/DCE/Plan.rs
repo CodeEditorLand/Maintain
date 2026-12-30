@@ -24,8 +24,6 @@
 //!   or browser/electron boot entry graphs, so those modules stay `Candidate`
 //!   here and are kept by Rest's guard, not by this classification.
 
-use std::collections::BTreeMap;
-
 use super::super::Model::{Graph, ModuleNode, PruneCandidate};
 
 /// Schema tag of the emitted table.
@@ -96,9 +94,9 @@ fn Required_Entries() -> Vec<&'static str> {
 		"vs/workbench/workbench.common.main.ts",
 		"vs/workbench/workbench.desktop.main.ts",
 		"vs/workbench/workbench.web.main.ts",
-		Rest::Bundle::Workbench::Entries::Browser::Const,
-		Rest::Bundle::Workbench::Entries::Electron::Const,
-		Rest::Bundle::Workbench::Entries::Sessions::Const,
+		Common::Bundle::Workbench::Entries::Browser::Const,
+		Common::Bundle::Workbench::Entries::Electron::Const,
+		Common::Bundle::Workbench::Entries::Sessions::Const,
 		"vs/editor/standalone/browser/standaloneEditor.ts",
 		"vs/workbench/api/node/extensionHostProcess.ts",
 	]
@@ -131,7 +129,7 @@ fn Classify(
 
 	Graph:&Graph,
 
-	Nodes:&BTreeMap<&str, &ModuleNode>,
+	Nodes:&BBTreeMap<&str, &ModuleNode>,
 ) -> (String, String, String) {
 	let Some(Compiled) = Compiled_Of(Module) else {
 		let Reason = match Module.starts_with("vs/") {
@@ -194,7 +192,7 @@ pub fn Canonical(Rows:&[Row]) -> String {
 
 /// Derive the liveness plan from the typed contribution graph.
 pub fn Fn(Graph:&Graph) -> Plan {
-	let Nodes:BTreeMap<&str, &ModuleNode> = Graph
+	let Nodes:BBTreeMap<&str, &ModuleNode> = Graph
 		.WorkbenchModules
 		.iter()
 		.map(|Each| (Each.Module.as_str(), Each))
@@ -212,7 +210,7 @@ pub fn Fn(Graph:&Graph) -> Plan {
 
 	let mut Rows:Vec<Row> = Vec::new();
 
-	let mut Seen:BTreeMap<&str, ()> = BTreeMap::new();
+	let mut Seen:BBTreeMap<&str, ()> = BBTreeMap::new();
 
 	for Each in Selected {
 		if Seen.insert(Each.ID.as_str(), ()).is_some() {
@@ -357,3 +355,5 @@ pub fn Validate(Plan:&Plan) -> Result<(), String> {
 }
 
 use std::fmt::Write as _;
+
+use bbtree::unsync::BBTreeMap;

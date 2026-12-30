@@ -7,7 +7,6 @@ pub(crate) fn Fn() -> Vec<(String, String)> {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };

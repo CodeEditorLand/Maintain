@@ -53,7 +53,7 @@ pub(crate) fn Fn(
 			Enum::Refused(String::from("bundle manifest has no files array"))
 		})?;
 
-	let mut Paths:BTreeSet<String> = BTreeSet::new();
+	let mut Paths:BBTreeSet<String> = BBTreeSet::new();
 
 	for Each in Files {
 		let Relative = Each
@@ -194,11 +194,9 @@ pub(crate) fn Fn(
 	Ok(Kernel::Identity::DigestBytes::Fn(Text.as_bytes()))
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet, HashMap},
-	path::{Component, Path, PathBuf},
-};
+use std::path::{Component, Path, PathBuf};
 
+use bbtree::unsync::BBTreeSet;
 use serde::{Deserialize, Serialize};
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 

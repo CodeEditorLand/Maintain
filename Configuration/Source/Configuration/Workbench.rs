@@ -32,9 +32,8 @@ pub struct Struct {
 
 	/// The feature set of each workbench type.
 	#[serde(rename = "features")]
-	pub Features:Option<HashMap<String, Feature::Struct>>,
+	pub Features:Option<BBTreeMap<String, Feature::Struct>>,
 }
 
-use std::collections::HashMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::Deserialize;

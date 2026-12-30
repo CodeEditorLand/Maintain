@@ -1,0 +1,68 @@
+//! # Documentation::Publish::Cache: recorded publish manifest metadata in the shared cache
+//!
+//! ## Contract
+//!
+//! - `Record(LandRoot, Manifest) -> bool`: stores the typed manifest under
+//!   `Hosted::Cache::Manager` namespace `maintain-documentation-publish`, slot
+//!   `<Tree>`, producer digest of the schema and source digest `Cache_Key`.
+//! - `Current(LandRoot, Manifest) -> bool`: true when the recorded entry matches
+//!   the manifest's full key identity.
+//! - `Expected(LandRoot, Tree) -> Option<Manifest>`: the previously recorded
+//!   manifest for `Tree`, even when its `Cache_Key` is stale, so verification
+//!   can prove the tree matches its recorded publish metadata.
+//!
+//! ## Limits
+//!
+//! - Best-effort advisory metadata; no second cache, JSON file or store kind.
+
+/// Cache namespace for publish manifests.
+pub const Namespace:&str = "maintain-documentation-publish";
+
+fn Key(Manifest:&Manifest::Struct) -> Result<Hosted::Cache::Key::Key, String> {
+	let Producer = Hosted::Stage::Digest_Parts(&[
+		"documentation-publish-producer/1",
+		Manifest.Schema.as_str(),
+	]);
+
+	Hosted::Cache::Key::Key::Of(
+		Namespace,
+		&Manifest.Tree,
+		&Producer,
+		&Manifest.Cache_Key,
+	)
+}
+
+/// Record one manifest in the shared cache.
+pub fn Record(LandRoot:&Path, Manifest:&Manifest::Struct) -> bool {
+	let Ok(Key) = Key(Manifest) else {
+		return false;
+	};
+
+	Hosted::Stage::Cache::Manager_Of(LandRoot).Write(&Key, Manifest).is_ok()
+}
+
+/// Whether the recorded manifest matches this manifest's full key identity.
+pub fn Current(LandRoot:&Path, Manifest:&Manifest::Struct) -> bool {
+	let Ok(Key) = Key(Manifest) else {
+		return false;
+	};
+
+	match Hosted::Stage::Cache::Manager_Of(LandRoot).Read::<Manifest::Struct>(&Key) {
+		Hosted::Cache::Manager::Read::Hit(_) => true,
+
+		_ => false,
+	}
+}
+
+/// The previously recorded manifest for one tree, if decodable.
+pub fn Expected(LandRoot:&Path, Tree:&str) -> Option<Manifest::Struct> {
+	Hosted::Stage::Cache::Manager_Of(LandRoot)
+		.Entries()
+		.into_iter()
+		.find(|Entry| Entry.Namespace == Namespace && Entry.Name == Tree)
+		.and_then(|Entry| serde_json::from_value::<Manifest::Struct>(Entry.Payload).ok())
+}
+
+use std::path::Path;
+
+use crate::Documentation::Publish::Manifest;

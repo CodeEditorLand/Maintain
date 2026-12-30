@@ -156,7 +156,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 		"cargo run -q -p Maintain -- ContributionGraph Emit",
 	);
 
-	Hosted::Derivation::Drift::Verify_With(
+	crate::Validate::Certificate::Verify_With(
 		&Hosted::Derivation::Drift::Declaration::New(Root, &Generator)
 			.With_Label("contribution graph artifact")
 			.With_Outputs(Render::Artifacts(&Input, &Outcome.Value))

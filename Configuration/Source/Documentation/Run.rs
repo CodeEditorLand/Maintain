@@ -4,7 +4,9 @@
 //!
 //! The dispatcher: one operation, the root, and the answer to whether this run
 //! may write. It resolves the covered trees once, so `Render` and `Verify`
-//! cannot disagree about which trees exist.
+//! cannot disagree about which trees exist. `Verify` selects the incremental
+//! cached verification by default and `Verify::Full::Fn` when `Full` is set
+//! (the CLI `--Full`/`--Release` flags or a release/full caller).
 //!
 //! ## Why it exists
 //!
@@ -25,18 +27,73 @@ pub fn Fn(
 	Operation:Verb::Enum,
 	Only:&[String],
 	DryRun:bool,
+	Full:bool,
 ) -> Type<()> {
 	let Targets = Scope::Resolve::Fn(LandRoot, Only)?;
 
 	match Operation {
 		Verb::Enum::Render => Render::Fn(LandRoot, &Targets, DryRun),
 
-		Verb::Enum::Verify => Verify::Fn(LandRoot, &Targets),
+		Verb::Enum::Verify => {
+			Verify_Selection(LandRoot, &Targets, Full)?;
+
+			if Only.is_empty() {
+				Verify_Cross(LandRoot)?;
+			}
+
+			Ok(())
+		},
+	}
+}
+
+/// Verify the covered trees, selecting full uncached verification when `Full`
+/// is set. Callers that only need verification (Regenerate/Validate/release)
+/// use this owner directly.
+pub fn Verify(LandRoot:&Path, Only:&[String], Full:bool) -> Type<()> {
+	let Targets = Scope::Resolve::Fn(LandRoot, Only)?;
+
+	Verify_Selection(LandRoot, &Targets, Full)?;
+
+	if Only.is_empty() {
+		Verify_Cross(LandRoot)?;
+	}
+
+	Ok(())
+}
+
+fn Verify_Cross(LandRoot:&Path) -> Type<()> {
+	let Cross = crate::Documentation::Publish::Cross::Fn(LandRoot)?;
+
+	if Cross.Passed() {
+		return Ok(());
+	}
+
+	let Details:Vec<String> = Cross
+		.Failures
+		.iter()
+		.map(|Each| format!("{}: {}", Each.Tree, Each.Cause))
+		.collect();
+
+	Err(Enum::Refused(format!(
+		"documentation: publish verification failed: {}",
+		Details.join("; ")
+	)))
+}
+
+fn Verify_Selection(
+	LandRoot:&Path,
+	Targets:&[Scope::Struct],
+	Full:bool,
+) -> Type<()> {
+	match Full {
+		true => Verify::Full::Fn(LandRoot, Targets),
+
+		false => Verify::Fn(LandRoot, Targets),
 	}
 }
 
 use std::path::Path;
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
 
 use crate::Documentation::{Render, Scope, Verb, Verify};

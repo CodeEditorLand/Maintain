@@ -176,7 +176,7 @@ pub struct Context {
 
 	/// The canonical resolved environment before shell merging, Node runtime
 	/// selection, upstream-test flags and environment-derived tier features.
-	pub Environment:HashMap<String, String>,
+	pub Environment:BBTreeMap<String, String>,
 
 	/// Whether the profile builds the Rest server tree (`Browser`/`Node`
 	/// shells, or a configured web-shaped profile).
@@ -188,7 +188,7 @@ impl Context {
 	/// and Air features into one build environment. Caller-owned layers (the
 	/// shell environment, `--Env`, Node runtime selection, test flags and
 	/// environment-derived tier features) stay outside this canonical set.
-	pub fn Publish(&self, Environment:&mut HashMap<String, String>) {
+	pub fn Publish(&self, Environment:&mut BBTreeMap<String, String>) {
 		if let Some(Row) = &self.Route {
 			for (Key, Value) in
 				crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(
@@ -508,7 +508,7 @@ fn Resolve_Generated(
 		)));
 	}
 
-	let Closure_Set:std::collections::BTreeSet<&str> =
+	let Closure_Set:BBTreeSet<&str> =
 		Closure.iter().map(String::as_str).collect();
 
 	for Feature in &Canonical_Features {
@@ -733,7 +733,7 @@ fn Resolve_Generated(
 	let Decision = crate::Build::Contract::Decision::Resolve::Fn(
 		Descriptor.Base,
 		Route_Row.as_ref(),
-		&std::collections::HashMap::new(),
+		&BBTreeMap::new(),
 	)?;
 
 	let Decision_Pairs:[(&str, String); 10] = [
@@ -814,8 +814,8 @@ fn Resolve_Generated(
 		}
 	}
 
-	let Icon = crate::Icon::Variant::Enum::From_Key(Descriptor.Icon)
-		.ok_or_else(|| {
+	let Icon =
+		::Icon::Variant::Enum::From_Key(Descriptor.Icon).ok_or_else(|| {
 			Enum::Refused(format!(
 				"build plan: {Name}: unknown descriptor icon key '{}'",
 				Descriptor.Icon
@@ -1067,16 +1067,14 @@ fn Resolve_Custom(
 			.insert(String::from("LAND_REACTOR_INDEXING"), String::from("1"));
 	}
 
-	let Icon_Key = crate::Icon::Variant::Enum::Of_Environment(&Environment)
-		.Key()
-		.to_string();
+	let Icon_Key =
+		::Icon::Variant::Enum::Of_Environment(&Environment).Key().to_string();
 
-	let Icon =
-		crate::Icon::Variant::Enum::From_Key(&Icon_Key).ok_or_else(|| {
-			Enum::Refused(format!(
-				"build plan: {Effective}: unknown icon key '{Icon_Key}'"
-			))
-		})?;
+	let Icon = ::Icon::Variant::Enum::From_Key(&Icon_Key).ok_or_else(|| {
+		Enum::Refused(format!(
+			"build plan: {Effective}: unknown icon key '{Icon_Key}'"
+		))
+	})?;
 
 	Environment.insert(String::from("IconVariant"), Icon_Key.clone());
 
@@ -1216,7 +1214,7 @@ fn Workspace_Configuration(LandRoot:&Path) -> Type<Configuration::Struct> {
 
 				Binary:None,
 
-				Profiles:HashMap::new(),
+				Profiles:BBTreeMap::new(),
 
 				Templates:None,
 
@@ -1254,7 +1252,7 @@ fn Entry_For(
 		(Some(Found), _) => Ok(Found),
 
 		(None, Some(Row)) => {
-			let mut Environment:HashMap<String, String> = HashMap::new();
+			let mut Environment:BBTreeMap<String, String> = BBTreeMap::new();
 
 			for (Key, Value) in
 				crate::Build::Resolution::Route::Output::Environment_Pairs::Fn(
@@ -1324,7 +1322,7 @@ fn Canonical_Environment(
 	Icon:&str,
 
 	Air_Features:&[String],
-) -> HashMap<String, String> {
+) -> BBTreeMap<String, String> {
 	let mut Environment = crate::Configuration::Profile::CLI::Merge::Dual::Fn(
 		Entry,
 		Configuration,
@@ -1782,7 +1780,7 @@ mod Tests {
 
 				Workbench:Some(String::from("Mountain")),
 
-				Environment:Some(std::collections::HashMap::new()),
+				Environment:Some(BBTreeMap::new()),
 
 				Features:None,
 			},
@@ -1946,8 +1944,9 @@ mod Tests {
 	}
 }
 
-use std::{collections::HashMap, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use serde::Serialize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 

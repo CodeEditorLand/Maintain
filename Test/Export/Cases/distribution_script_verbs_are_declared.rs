@@ -23,10 +23,7 @@ fn Fn() {
 		);
 	}
 
-	let Root = std::env::temp_dir()
-		.join(format!("maintain-export-updater-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = TestSupport::Scratch::Dir::Fn("maintain-export-updater", "tree");
 
 	std::fs::create_dir_all(Root.join(".vscode")).expect("config directory");
 

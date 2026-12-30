@@ -37,8 +37,9 @@
 //!
 //! - Text only; writes nothing. The engine writes artifacts.
 
-use std::{collections::BTreeMap, path::Path};
+use std::path::Path;
 
+use bbtree::unsync::BBTreeMap;
 use ::FeatureCore::Model::{
 	Core,
 	FeatureDef,
@@ -88,7 +89,7 @@ fn Array(Values:&[String]) -> String {
 }
 
 /// A `&'static [(&'static str, &'static str)]` literal.
-fn Pairs(Values:&BTreeMap<String, String>) -> String {
+fn Pairs(Values:&BBTreeMap<String, String>) -> String {
 	let mut Out = String::from("&[");
 
 	for (Index, (Key, Value)) in Values.iter().enumerate() {
@@ -166,7 +167,7 @@ pub(super) fn Compact_Profile(
 
 	Snapshot:&FeatureSnapshot,
 
-	Index_Of:&BTreeMap<String, u8>,
+	Index_Of:&BBTreeMap<String, u8>,
 ) -> (Vec<u8>, Vec<u8>) {
 	let mut Enabled:Vec<u8> = Vec::new();
 
@@ -323,7 +324,7 @@ pub fn Render_Rust(Core:&Core) -> String {
 
 	let mut Profiles = String::new();
 
-	let mut Index_Of:BTreeMap<String, u8> = BTreeMap::new();
+	let mut Index_Of:BBTreeMap<String, u8> = BBTreeMap::new();
 
 	for (Index, Def) in Core.Features.iter().enumerate() {
 		if Index > u8::MAX as usize {
@@ -867,15 +868,15 @@ pub fn Render_Runtime_TS(Core:&Core) -> String {
 
 	let mut Cargo_Feature_Values:Vec<Vec<String>> = Vec::new();
 
-	let mut Cargo_Feature_Index:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Cargo_Feature_Index:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Capability_Values:Vec<Vec<(String, String)>> = Vec::new();
 
-	let mut Capability_Index:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Capability_Index:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Feature_Values:Vec<Vec<String>> = Vec::new();
 
-	let mut Feature_Index:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Feature_Index:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	let mut Profile_Flavor = String::new();
 
@@ -1241,7 +1242,7 @@ pub fn Stamp(
 
 	Certificate.Findings = Findings;
 
-	let mut Metadata = BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("OutputSchema"),

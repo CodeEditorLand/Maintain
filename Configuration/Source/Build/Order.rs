@@ -20,7 +20,9 @@
 //!   are errors, accepted legacy findings are warnings.
 //! - An allowlisted duplicate-producer output (`Registry::Overlaps()`) written
 //!   by both producers of a read-modify-write pair does not create a producer
-//!   ordering edge; every other input/output match still does.
+//!   ordering edge; every other input/output match still does. The registry
+//!   allowlists no path: a second producer of a Rest fact input such as
+//!   `Element/Mountain/tauri.conf.json` is refused, not masked.
 //! - `MUST` derive every edge from declarations or the ownership map except
 //!   allowlisted duplicate-producer read-modify-write paths; the only authored
 //!   facts are stage input/output selectors, stage read-only flags and the
@@ -245,24 +247,33 @@ pub fn Build(Root:&Path) -> Result<Graph, String> {
 
 /// Derive the build-order graph from one ownership map.
 pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
-	let IDs:Vec<String> =
-		Map.Producers.iter().map(|Each| Each.ID.clone()).collect();
-
-	let ID_Set:BTreeSet<String> = IDs.iter().cloned().collect();
-
-	let mut Depends:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
-
-	for ID in &IDs {
-		Depends.insert(ID.clone(), BTreeSet::new());
-	}
-
-	let mut Edge_Artifacts:BTreeMap<(String, String), BTreeSet<String>> =
-		BTreeMap::new();
-
-	let Overlaps:Vec<String> = ::Generator::Registry::Overlaps()
+	let Overlaps:Vec<String> = ::GeneratorRegistry::Overlaps()
 		.iter()
 		.map(|Each| Clean_Output(Each))
 		.collect();
+
+	Build_From_Overlaps(Map, &Overlaps)
+}
+
+/// Derive the build-order graph with an explicit duplicate-producer allowlist.
+fn Build_From_Overlaps(
+	Map:&Model::Map,
+
+	Overlaps:&[String],
+) -> Result<Graph, String> {
+	let IDs:Vec<String> =
+		Map.Producers.iter().map(|Each| Each.ID.clone()).collect();
+
+	let ID_Set:BBTreeSet<String> = IDs.iter().cloned().collect();
+
+	let mut Depends:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
+
+	for ID in &IDs {
+		Depends.insert(ID.clone(), BBTreeSet::new());
+	}
+
+	let mut Edge_Artifacts:BBTreeMap<(String, String), BBTreeSet<String>> =
+		BBTreeMap::new();
 
 	for To in &Map.Producers {
 		for Raw_Input in &To.Inputs {
@@ -279,8 +290,7 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 
 				for Raw_Output in &From.Outputs {
 					if Selector_Matches(&Producer_Output(Raw_Output), &Input) {
-						if Shares_Allowlisted_Output(Raw_Output, To, &Overlaps)
-						{
+						if Shares_Allowlisted_Output(Raw_Output, To, Overlaps) {
 							continue;
 						}
 
@@ -340,11 +350,11 @@ pub fn Build_From(Map:&Model::Map) -> Result<Graph, String> {
 		});
 	}
 
-	let mut Rank_By_ID:BTreeMap<String, usize> = BTreeMap::new();
-
-	for (Index, ID) in Order.iter().enumerate() {
-		Rank_By_ID.insert(ID.clone(), Index);
-	}
+	let Rank_By_ID:BBTreeMap<String, usize> = Order
+		.iter()
+		.enumerate()
+		.map(|(Index, ID)| (ID.clone(), Index))
+		.collect();
 
 	let mut Nodes:Vec<Producer_Node> = Vec::new();
 
@@ -557,13 +567,13 @@ pub fn Sort_Producers(Graph:&Graph, Preferred:&[String]) -> Vec<String> {
 	let IDs:Vec<String> =
 		Graph.Producers.iter().map(|Each| Each.ID.clone()).collect();
 
-	let Depends:BTreeMap<String, BTreeSet<String>> = Graph
+	let Depends:BBTreeMap<String, BBTreeSet<String>> = Graph
 		.Producers
 		.iter()
 		.map(|Each| {
 			(
 				Each.ID.clone(),
-				Each.Depends_On.iter().cloned().collect::<BTreeSet<_>>(),
+				Each.Depends_On.iter().cloned().collect::<BBTreeSet<_>>(),
 			)
 		})
 		.collect();
@@ -676,7 +686,7 @@ fn Resolve_Stages(
 
 					Inputs:&[
 						"Element/Maintain/Configuration/Source/Registry.rs",
-						"Element/Maintain/Generator/Source/Registry.rs",
+						"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 					],
 
 					Outputs:&["Stage/Export/resolve"],
@@ -693,7 +703,7 @@ fn Resolve_Stages(
 					Inputs:&[
 						"Stage/Export/resolve",
 						"Element/Maintain/Configuration/Source/Registry.rs",
-						"Element/Maintain/Generator/Source/Registry.rs",
+						"Element/Maintain/GeneratorRegistry/Source/Library.rs",
 						"Element/Maintain/Configuration/Source/Registry",
 						"Dependency/Microsoft/Dependency/Editor/**",
 					],
@@ -908,10 +918,11 @@ fn Resolve_Stages(
 		Specs.push((Index, Decl, Inputs, Outputs));
 	}
 
-	let mut Depends:Vec<BTreeSet<String>> = vec![BTreeSet::new(); Specs.len()];
+	let mut Depends:Vec<BBTreeSet<String>> =
+		vec![BBTreeSet::new(); Specs.len()];
 
-	let mut Edge_Artifacts:BTreeMap<(String, String), BTreeSet<String>> =
-		BTreeMap::new();
+	let mut Edge_Artifacts:BBTreeMap<(String, String), BBTreeSet<String>> =
+		BBTreeMap::new();
 
 	for From_Index in 0..Specs.len() {
 		for To_Index in 0..Specs.len() {
@@ -956,7 +967,7 @@ fn Resolve_Stages(
 		}
 	}
 
-	let mut Ready:BTreeSet<usize> = BTreeSet::new();
+	let mut Ready:BBTreeSet<usize> = BBTreeSet::new();
 
 	for Index in 0..Specs.len() {
 		if Indegree[Index] == 0 {
@@ -1074,11 +1085,11 @@ fn Resolve_Stages(
 fn Topo_Producers(
 	IDs:&[String],
 
-	Depends:&BTreeMap<String, BTreeSet<String>>,
+	Depends:&BBTreeMap<String, BBTreeSet<String>>,
 
 	Preferred:&[String],
 ) -> (Vec<String>, Vec<String>) {
-	let ID_Set:BTreeSet<String> = IDs.iter().cloned().collect();
+	let ID_Set:BBTreeSet<String> = IDs.iter().cloned().collect();
 
 	let Position = |ID:&str| -> usize {
 		if let Some(Index) = Preferred.iter().position(|Each| Each == ID) {
@@ -1088,9 +1099,9 @@ fn Topo_Producers(
 		Preferred.len() + IDs.iter().position(|Each| Each == ID).unwrap_or(0)
 	};
 
-	let mut Indegree:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Indegree:BBTreeMap<String, usize> = BBTreeMap::new();
 
-	let mut Dependents:BTreeMap<String, Vec<String>> = BTreeMap::new();
+	let mut Dependents:BBTreeMap<String, Vec<String>> = BBTreeMap::new();
 
 	for ID in IDs {
 		Indegree.insert(ID.clone(), 0);
@@ -1114,7 +1125,7 @@ fn Topo_Producers(
 		}
 	}
 
-	let mut Ready:BTreeSet<(usize, String)> = BTreeSet::new();
+	let mut Ready:BBTreeSet<(usize, String)> = BBTreeSet::new();
 
 	for ID in IDs {
 		if Indegree.get(ID).copied().unwrap_or(0) == 0 {
@@ -1311,9 +1322,8 @@ fn Producer_Stage(Producer:&Model::Producer) -> &'static str {
 #[cfg(test)]
 mod Tests;
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::Path,
-};
+use std::path::Path;
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Ownership::Model;

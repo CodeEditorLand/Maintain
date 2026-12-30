@@ -98,7 +98,7 @@ impl Domain_Trait for Domain {
 			),
 		}];
 
-		let mut Metadata = std::collections::BTreeMap::new();
+		let mut Metadata = BBTreeMap::new();
 
 		for (Name, Value) in [
 			("Packages", Output.Packages.len()),
@@ -138,6 +138,7 @@ impl Domain_Trait for Domain {
 
 use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::{
 	Artifact,
 	Context,

@@ -1,0 +1,34 @@
+# Release - The release leaf crate: version bump, member manifests, changelog notes and release plans.
+
+[package]
+authors.workspace = true
+autobenches = false
+autobins = false
+autoexamples = false
+autotests = false
+description = "Release - The release leaf crate: version bump, member manifests, changelog notes and release plans."
+edition.workspace = true
+license.workspace = true
+name = "Release"
+publish.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+version.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+name = "Release"
+path = "Source/Library.rs"
+
+[dependencies]
+# --- Workspace crates ---
+Generator = { workspace = true }
+Hosted = { workspace = true }
+Lexeme = { workspace = true }
+Runtime = { workspace = true }
+
+# --- External crates ---
+git2 = { workspace = true }
+toml_edit = { workspace = true }

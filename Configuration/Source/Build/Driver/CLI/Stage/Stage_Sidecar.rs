@@ -7,7 +7,7 @@
 pub(crate) fn Fn(
 	Root:&std::path::Path,
 
-	Environment:&HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 ) -> Type<()> {
 	let Triple =
 		crate::Build::Contract::Target::Detect::Fn().map_err(|Cause| {
@@ -103,8 +103,9 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
+use bbtree::unsync::BBTreeMap;
 use colored::Colorize;
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 use ::Runtime::Command::Stream;

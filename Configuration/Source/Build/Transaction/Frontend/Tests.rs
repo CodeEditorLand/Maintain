@@ -2,7 +2,6 @@
 // cache
 
 use std::{
-	collections::HashMap,
 	path::{Path, PathBuf},
 	sync::{
 		Arc,
@@ -10,6 +9,8 @@ use std::{
 	},
 	time::Duration,
 };
+
+use bbtree::unsync::BBTreeMap;
 
 use super::{
 	Fingerprint,
@@ -177,8 +178,8 @@ impl Temp {
 	}
 
 	/// The stable environment of a cacheable run.
-	fn Env(&self) -> HashMap<String, String> {
-		let mut Env = HashMap::new();
+	fn Env(&self) -> BBTreeMap<String, String> {
+		let mut Env = BBTreeMap::new();
 
 		Env.insert("__INCREMENT__".to_string(), "DEVELOPMENT-test".to_string());
 
@@ -188,7 +189,7 @@ impl Temp {
 	}
 
 	/// The input fingerprint of this workspace.
-	fn Fingerprint(&self, Env:&HashMap<String, String>) -> Option<String> {
+	fn Fingerprint(&self, Env:&BBTreeMap<String, String>) -> Option<String> {
 		Fingerprint::Fn(
 			&self.Root,
 			Env,
@@ -238,7 +239,7 @@ fn Run_Stage(
 
 	Temp:&Temp,
 
-	Env:&HashMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
 	Full:&AtomicUsize,
 
@@ -310,8 +311,9 @@ fn Fingerprint_Stable_Across_Runs_And_Roots() {
 	);
 }
 
-/// Every frontend source, compiled Rest input, environment factor and the
-/// generator binary changes the fingerprint.
+/// Every frontend source, compiled Rest input and environment factor changes
+/// the fingerprint; rebuilding the generator binary with unchanged semantics
+/// does not.
 #[test]
 fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
 	let Temp = Temp::New("sensitive");
@@ -320,13 +322,14 @@ fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
 
 	let mut Last = Temp.Fingerprint(&Env).expect("fingerprint");
 
-	let mut Differs = |Name:&str, Temp:&Temp, Env:&HashMap<String, String>| {
-		let Next = Temp.Fingerprint(Env).expect("fingerprint");
+	let mut Differs =
+		|Name:&str, Temp:&Temp, Env:&BBTreeMap<String, String>| {
+			let Next = Temp.Fingerprint(Env).expect("fingerprint");
 
-		assert_ne!(Last, Next, "{Name} must invalidate the fingerprint");
+			assert_ne!(Last, Next, "{Name} must invalidate the fingerprint");
 
-		Last = Next;
-	};
+			Last = Next;
+		};
 
 	Temp.Write("Element/Sky/Source/page.astro", "page-v2\n");
 
@@ -370,9 +373,18 @@ fn Fingerprint_Tracks_Source_And_Environment_Inputs() {
 
 	Differs("Tier* env", &Temp, &Other_Tier);
 
+	// Rebuilding the generator binary with unchanged generator semantics keeps
+	// the semantic identity stable; only the semantic generator version moves
+	// it.
+	let Before_Binary = Temp.Fingerprint(&Env).expect("fingerprint");
+
 	Temp.Write("Maintain.exe", "binary-v2-longer\n");
 
-	Differs("generator binary", &Temp, &Env);
+	assert_eq!(
+		Before_Binary,
+		Temp.Fingerprint(&Env).expect("fingerprint"),
+		"a generator binary rebuild must not invalidate the semantic identity"
+	);
 }
 
 /// The explicit test-build identity changes the frontend fingerprint, and the
@@ -436,7 +448,7 @@ fn Fingerprint_Tracks_Test_Build_Identity() {
 fn Fingerprint_Refuses_Volatile_And_Incomplete_Inputs() {
 	let Temp = Temp::New("volatile");
 
-	let mut Volatile = HashMap::new();
+	let mut Volatile = BBTreeMap::new();
 
 	Volatile.insert("NODE_ENV".to_string(), "development".to_string());
 
@@ -644,7 +656,7 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 		let _ = Name;
 	};
 
-	let Run = |Env:&HashMap<String, String>| {
+	let Run = |Env:&BBTreeMap<String, String>| {
 		Fn_With(
 			&Context,
 			&Temp.Root,

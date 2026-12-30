@@ -26,15 +26,15 @@
 //!   `peerDependencies` or `optionalDependencies` in a `package.json` manifest.
 //! - `Contract::ElementForbiddenFiles::Const`: research/driver/Water artifact
 //!   files no Element may keep under its own tree (`Keys.json`,
-//!   `Classification.json`, ledgers and generated contracts); product
-//!   `Keys.rs` modules are allowed.
+//!   `Classification.json`, ledgers and generated contracts); product `Keys.rs`
+//!   modules are allowed.
 //! - `Report::Fn(LandRoot) -> Result<Summary::Struct, String>`: scans
 //!   Maintain's `Configuration/Source` and all ten leaf crate sources
 //!   (`Codegen`, `Compile`, `Derive`, `FeatureCore`, `Generator`, `Grammar`,
-//!   `Implementation`, `Intake`, `Knowledge`, `Runtime`), `Override`/`Generated`
-//!   when present, and `Cargo.toml`; skips Maintain's own `Boundary` rule files
-//!   and checks forbidden references, files, dependencies and cross-plane `pub
-//!   use` facades.
+//!   `Implementation`, `Intake`, `Knowledge`, `Runtime`),
+//!   `Override`/`Generated` when present, and `Cargo.toml`; skips Maintain's
+//!   own `Boundary` rule files and checks forbidden references, files,
+//!   dependencies and cross-plane `pub use` facades.
 //! - `Report::Summary::Passed`: no forbidden references, files, dependencies or
 //!   cross-plane facades.
 //! - `Elements::Fn(LandRoot) -> Result<Vec<ElementSummary::Struct>, String>`:

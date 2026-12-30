@@ -44,9 +44,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 
 	let mut Out = Report::Report::New("environment-registry");
 
-	let mut Names = std::collections::BTreeSet::new();
+	let mut Names = BBTreeSet::new();
 
-	let mut Symbols = std::collections::BTreeSet::new();
+	let mut Symbols = BBTreeSet::new();
 
 	let mut Registry_Errors:Vec<String> = Vec::new();
 
@@ -134,6 +134,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 #[cfg(test)]
 mod Test {
 	use std::path::{Path, PathBuf};
+
+	use bbtree::unsync::BBTreeSet;
 
 	fn Root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 

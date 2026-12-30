@@ -20,7 +20,7 @@
 //!   status and the baseline diff; availability, strategy and reachability come
 //!   from FeatureCore snapshots unchanged.
 
-use std::collections::{BTreeMap, BTreeSet};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::{
 	Contract,
@@ -105,7 +105,7 @@ fn Finding(
 	});
 }
 
-fn Join(Distinct:&BTreeSet<String>) -> String {
+fn Join(Distinct:&BBTreeSet<String>) -> String {
 	Distinct.iter().cloned().collect::<Vec<_>>().join("+")
 }
 
@@ -138,7 +138,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 	}
 
 	// --- Registry keys ------------------------------------------------------
-	let mut IDCounts:BTreeMap<&str, usize> = BTreeMap::new();
+	let mut IDCounts:BBTreeMap<&str, usize> = BBTreeMap::new();
 
 	for Row in &Source.Features {
 		*IDCounts.entry(Row.ID.as_str()).or_insert(0) += 1;
@@ -155,7 +155,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		})
 		.collect();
 
-	let mut Seen_Keys:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen_Keys:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Key in &FeatureKeys {
 		if !Seen_Keys.insert(Key.as_str()) {
@@ -172,7 +172,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 	let CapabilityKeys:Vec<String> =
 		Source.Capabilities.iter().map(|Row| Row.ID.clone()).collect();
 
-	let mut Seen_Capabilities:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen_Capabilities:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Row in &Source.Capabilities {
 		if Row.ID != format!("Tier.{}", Row.Name) {
@@ -265,7 +265,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 
 	Snapshots.sort_by(|Left, Right| Left.Profile.cmp(&Right.Profile));
 
-	let mut Seen_Profiles:BTreeSet<&str> = BTreeSet::new();
+	let mut Seen_Profiles:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Snapshot in &Snapshots {
 		if !Seen_Profiles.insert(Snapshot.Profile.as_str()) {
@@ -288,12 +288,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 	let mut Assignments:Vec<ProfileAssignment> = Vec::new();
 
 	// (Profile, Key) -> FeatureState
-	let mut FeatureStates:BTreeMap<(String, String), FeatureState> =
-		BTreeMap::new();
+	let mut FeatureStates:BBTreeMap<(String, String), FeatureState> =
+		BBTreeMap::new();
 
 	// (Profile, CapabilityKey) -> AssignmentRow
-	let mut CapabilityStates:BTreeMap<(String, String), AssignmentRow> =
-		BTreeMap::new();
+	let mut CapabilityStates:BBTreeMap<(String, String), AssignmentRow> =
+		BBTreeMap::new();
 
 	for Snapshot in &Snapshots {
 		let Plan = if Snapshot.Reactor { Plan::Reactor } else { Plan::Legacy };
@@ -305,7 +305,7 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		)
 		.map_err(|Cause| format!("profile `{}`: {Cause}", Snapshot.Profile))?;
 
-		let mut FeatureMap:BTreeMap<String, AssignmentRow> = BTreeMap::new();
+		let mut FeatureMap:BBTreeMap<String, AssignmentRow> = BBTreeMap::new();
 
 		for (Index, Row) in Snapshot.Features.iter().enumerate() {
 			let Key = FeatureKeys[Index].clone();
@@ -376,7 +376,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 			);
 		}
 
-		let mut CapabilityMap:BTreeMap<String, AssignmentRow> = BTreeMap::new();
+		let mut CapabilityMap:BBTreeMap<String, AssignmentRow> =
+			BBTreeMap::new();
 
 		for Capability in &Source.Capabilities {
 			let Key = Capability.ID.clone();
@@ -537,8 +538,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 	}
 
 	// --- Requirement closure ------------------------------------------------
-	let mut Requirement_Features:BTreeMap<String, Vec<String>> =
-		BTreeMap::new();
+	let mut Requirement_Features:BBTreeMap<String, Vec<String>> =
+		BBTreeMap::new();
 
 	for (Index, Row) in Source.Features.iter().enumerate() {
 		let Key = FeatureKeys[Index].clone();
@@ -551,8 +552,8 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 		Requirement_Features.entry(Key.clone()).or_default().push(Key);
 	}
 
-	let mut Requirement_Capabilities:BTreeMap<String, Vec<String>> =
-		BTreeMap::new();
+	let mut Requirement_Capabilities:BBTreeMap<String, Vec<String>> =
+		BBTreeMap::new();
 
 	for Row in &Source.Capabilities {
 		Requirement_Capabilities
@@ -709,17 +710,17 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 							Contract::Selection_Unavailable.to_string(),
 						)
 					} else {
-						let Availabilities:BTreeSet<String> = Available
+						let Availabilities:BBTreeSet<String> = Available
 							.iter()
 							.map(|Each| Each.Availability.clone())
 							.collect();
 
-						let Strategies:BTreeSet<String> = Available
+						let Strategies:BBTreeSet<String> = Available
 							.iter()
 							.map(|Each| Each.Strategy.clone())
 							.collect();
 
-						let Selections:BTreeSet<String> = Available
+						let Selections:BBTreeSet<String> = Available
 							.iter()
 							.map(|Each| Each.Selection.clone())
 							.collect();
@@ -940,12 +941,12 @@ pub fn Fn(Source:&Facts::Struct) -> Result<Matrix, String> {
 							Contract::Selection_Unavailable.to_string(),
 						)
 					} else {
-						let Availabilities:BTreeSet<String> = Available
+						let Availabilities:BBTreeSet<String> = Available
 							.iter()
 							.map(|Each| Each.Availability.clone())
 							.collect();
 
-						let Strategies:BTreeSet<String> = Available
+						let Strategies:BBTreeSet<String> = Available
 							.iter()
 							.map(|Each| Each.Strategy.clone())
 							.collect();

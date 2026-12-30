@@ -9,7 +9,7 @@ fn Fn() {
 	let LandRoot =
 		Root.parent().and_then(|Each| Each.parent()).expect("land root");
 
-	let Channels = ::Codegen::Sync::Registry::SkyChannel::Rows::Fn(LandRoot)
+	let Channels = ::Derive::SkyChannel::Rows::Fn(LandRoot)
 		.expect("the sky channels derive");
 
 	let Rows =

@@ -49,8 +49,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::collections::{BTreeMap, BTreeSet};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use LibraryMaintain::ServiceGraph;
 
 fn Make_Service(
@@ -101,17 +100,17 @@ fn Empty_Graph() -> ServiceGraph::Graph::Struct {
 
 		Consumers:Vec::new(),
 
-		ByModule:BTreeMap::new(),
+		ByModule:BBTreeMap::new(),
 
-		BySymbol:BTreeMap::new(),
+		BySymbol:BBTreeMap::new(),
 
-		ImportsByModule:BTreeMap::new(),
+		ImportsByModule:BBTreeMap::new(),
 
-		RefinedByModule:BTreeMap::new(),
+		RefinedByModule:BBTreeMap::new(),
 
 		Registrations:Vec::new(),
 
-		RegistrantsByID:BTreeMap::new(),
+		RegistrantsByID:BBTreeMap::new(),
 
 		Unresolved:Vec::new(),
 
@@ -182,9 +181,9 @@ fn Result_With(
 		Analysis,
 
 		Bag:ServiceGraph::Bag::Struct {
-			Declared:BTreeSet::new(),
-			AccessorKeys:BTreeSet::new(),
-			Readers:BTreeMap::new(),
+			Declared:BBTreeSet::new(),
+			AccessorKeys:BBTreeSet::new(),
+			Readers:BBTreeMap::new(),
 			Exposed:Vec::new(),
 			UndeclaredReads:Vec::new(),
 			UnpopulatedReads:Vec::new(),
@@ -194,7 +193,7 @@ fn Result_With(
 		},
 
 		Tauri:ServiceGraph::Tauri::Struct {
-			Consumers:BTreeMap::new(),
+			Consumers:BBTreeMap::new(),
 			Providers:Vec::new(),
 			MissingProviders:Vec::new(),
 			UnresolvedProviders:Vec::new(),
@@ -331,20 +330,20 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 	let ThemeService =
 		Make_Service("themeService", "IThemeService", ThemeModule, "both", 338);
 
-	let mut ByModule:BTreeMap<String, Vec<ServiceGraph::Model::Service>> =
-		BTreeMap::new();
+	let mut ByModule:BBTreeMap<String, Vec<ServiceGraph::Model::Service>> =
+		BBTreeMap::new();
 
 	ByModule.insert(ThemeModule.to_string(), vec![ThemeService.clone()]);
 
-	let mut BySymbol:BTreeMap<String, Vec<ServiceGraph::Model::Service>> =
-		BTreeMap::new();
+	let mut BySymbol:BBTreeMap<String, Vec<ServiceGraph::Model::Service>> =
+		BBTreeMap::new();
 
 	BySymbol.insert("IThemeService".to_string(), vec![ThemeService]);
 
-	let mut ImportsByModule:BTreeMap<
+	let mut ImportsByModule:BBTreeMap<
 		String,
-		BTreeMap<String, ServiceGraph::Model::ImportBinding>,
-	> = BTreeMap::new();
+		BBTreeMap<String, ServiceGraph::Model::ImportBinding>,
+	> = BBTreeMap::new();
 
 	ImportsByModule.insert(
 		CommonModule.to_string(),
@@ -362,8 +361,8 @@ fn Refined_Decorators_Resolve_Across_Modules() {
 		),
 	);
 
-	let mut RefinedByModule:BTreeMap<String, BTreeMap<String, String>> =
-		BTreeMap::new();
+	let mut RefinedByModule:BBTreeMap<String, BBTreeMap<String, String>> =
+		BBTreeMap::new();
 
 	RefinedByModule.insert(
 		CommonModule.to_string(),
@@ -736,10 +735,7 @@ fn Rust_Aliases_And_Type_Names() {
 
 #[test]
 fn Tauri_Managed_State_Types_Derived_From_Rust_Source() {
-	let Root = std::env::temp_dir()
-		.join(format!("land-service-graph-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root = TestSupport::Scratch::Dir::Fn("land-service-graph", "tree");
 
 	std::fs::create_dir_all(Root.join("state")).expect("creates fixture");
 

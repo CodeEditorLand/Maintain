@@ -1,0 +1,876 @@
+//! # Performance::Metrics::Budget: portable relative budgets over unified cache and regeneration metrics
+//!
+//! ## Contract
+//!
+//! - `Row`: one closed budget row (`ID`, `Title`, `Unit`,
+//!   `Regression_Basis_Points`, `Improvement_Basis_Points`); every threshold is
+//!   relative basis points, never an absolute time, byte or count ceiling.
+//! - `Rows()`: the one budget table covering cache effectiveness, why-rebuilt
+//!   reasons, stage timings/failures, fact scan deltas, Gate/Validate selection
+//!   savings, test suite cache misses/uncached runs/failed reruns/rebuild wall
+//!   time/executed suites and shard-parallel failures, documentation/package/
+//!   gate/validate reuse, execution lane pressure, compaction decisions and
+//!   build fan-out. A row whose verification telemetry is absent is
+//!   `Incomparable`, never a regression.
+//! - `Validate()`: structural findings for empty/duplicate IDs, empty titles or
+//!   units and non-positive tolerances.
+//! - `Measure(&Report) -> BBTreeMap<String, u64>`: extracts every metric whose
+//!   source telemetry is present in the report; a missing optional owner
+//!   (cache/fact scan/selection/execution) or an empty stage trace contributes
+//!   no value and stays `Incomparable`, never a regression.
+//! - `Evaluate(&Report, &Baseline) -> Vec<Result_Row>`: compares each measured
+//!   value with the baseline through `Hosted::Stage::Budget::Policy::Evaluate`
+//!   (single paired value, one sample each); absent baseline or measured values
+//!   yield `Evaluation: None`.
+//! - `Check(&Report, &Baseline) -> Result<(), String>`: fails only when a row is
+//!   `Regressed`, naming the metric, baseline, measured, ratio and tolerance.
+//! - `MUST` reuse `Hosted::Stage::Budget` for every comparison; no second
+//!   threshold table or host-specific claim.
+//!
+//! ## Limits
+//!
+//! - Metrics are cost-like (lower is better): counts, wall milliseconds, bytes
+//!   and basis-point ratios, so growth is a regression. Hit counts are expressed
+//!   through their complementary miss/executed counts.
+//! - A zero baseline is `Incomparable` under the shared policy; record a
+//!   non-zero baseline before relying on a row as a regression guard.
+
+/// One relative budget row over a unified metrics value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Row {
+	/// Stable budget identifier (`cache.miss-basis-points`, `stage.miss-count`, ...).
+	pub ID:&'static str,
+
+	/// Short human-readable title.
+	pub Title:&'static str,
+
+	/// Value unit (`basis-points`, `runs`, `milliseconds`, `bytes`, `entries`).
+	pub Unit:&'static str,
+
+	/// Relative growth above baseline that counts as a regression, in basis points.
+	pub Regression_Basis_Points:u32,
+
+	/// Relative decline below baseline that counts as an improvement, in basis points.
+	pub Improvement_Basis_Points:u32,
+}
+
+/// One evaluated budget row.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Result_Row {
+	/// Budget identifier.
+	pub ID:String,
+
+	/// Value unit.
+	pub Unit:String,
+
+	/// Baseline value, when both reports carried the source telemetry.
+	pub Baseline:Option<u64>,
+
+	/// Measured value, when both reports carried the source telemetry.
+	pub Measured:Option<u64>,
+
+	/// Relative evaluation through `Hosted::Stage::Budget::Policy::Evaluate`.
+	pub Evaluation:Option<Hosted::Stage::Budget::Evaluation>,
+}
+
+/// The one relative metrics budget table.
+pub fn Rows() -> &'static [Row] {
+	static ROWS:&[Row] = &[
+		Row { ID:"cache.miss-basis-points", Title:"Cache miss and skip share of decisions", Unit:"basis-points", Regression_Basis_Points:1_000, Improvement_Basis_Points:1_000 },
+		Row { ID:"cache.evicted", Title:"Cache entries evicted", Unit:"entries", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"cache.corrupt", Title:"Cache corrupt entries observed or removed", Unit:"entries", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"cache.why.cold", Title:"Stage runs rebuilt from cold", Unit:"runs", Regression_Basis_Points:1_000, Improvement_Basis_Points:1_000 },
+		Row { ID:"cache.why.input-changed", Title:"Stage runs rebuilt on input change", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"cache.why.output-missing", Title:"Stage runs rebuilt on missing output", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"cache.why.output-changed", Title:"Stage runs rebuilt on changed output", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"cache.why.generator-changed", Title:"Stage runs rebuilt on generator change", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"cache.why.configuration-changed", Title:"Stage runs rebuilt on configuration change", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"stage.miss-count", Title:"Stage cache misses", Unit:"runs", Regression_Basis_Points:1_000, Improvement_Basis_Points:1_000 },
+		Row { ID:"stage.repair-count", Title:"Stage cache repairs", Unit:"runs", Regression_Basis_Points:1_000, Improvement_Basis_Points:1_000 },
+		Row { ID:"stage.rebuild-wall-millis", Title:"Wall time of non-hit stage runs", Unit:"milliseconds", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"stage.failed-count", Title:"Failed stage runs", Unit:"runs", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"fact.index-misses", Title:"Fact scan per-file index misses", Unit:"files", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"fact.cache-errors", Title:"Fact scan cache errors", Unit:"errors", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"fact.bytes-read", Title:"Fact scan bytes read from disk", Unit:"bytes", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"fact.garbage-collected", Title:"Fact scan garbage-collected cache records", Unit:"records", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"scan.file-misses", Title:"Shared scanner file-digest cache misses", Unit:"files", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"scan.text-misses", Title:"Shared scanner text cache misses", Unit:"files", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"scan.parsed-misses", Title:"Shared scanner parsed-metadata cache misses", Unit:"files", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"scan.parsed-errors", Title:"Shared scanner parsed-metadata errors", Unit:"errors", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"scan.directory-misses", Title:"Shared scanner directory cache misses", Unit:"directories", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"scan.directory-errors", Title:"Shared scanner directory cache errors", Unit:"errors", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"scan.gc-runs", Title:"Shared scanner stale-cache collection passes", Unit:"runs", Regression_Basis_Points:1_000, Improvement_Basis_Points:1_000 },
+		Row { ID:"scan.gc-removed", Title:"Shared scanner stale cache records evicted", Unit:"records", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"scan.gc-errors", Title:"Shared scanner stale-cache collection errors", Unit:"errors", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"selection.selected-total", Title:"Selected verification checks", Unit:"checks", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"selection.outcome-executed", Title:"Gate and Validate outcomes executed without a cached pass", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"test.miss-count", Title:"Test suite cache misses", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"test.uncached-count", Title:"Test suite runs executed uncached", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"test.failed-reruns", Title:"Failed test suite runs that always rerun", Unit:"runs", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"test.rebuild-wall-millis", Title:"Wall time of non-hit test suite runs", Unit:"milliseconds", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"test.executed-count", Title:"Test suites executed without a cached pass", Unit:"suites", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"shard.failed-count", Title:"Failed shard-parallel test suite runs", Unit:"runs", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"scenario.miss-count", Title:"Scenario runner cache misses", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"scenario.uncached-count", Title:"Scenario runner runs executed uncached", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"scenario.failed-reruns", Title:"Failed scenario runs that always rerun", Unit:"runs", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"reuse.documentation-misses", Title:"Rustdoc tree cache misses", Unit:"trees", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"reuse.package-misses", Title:"Package copy cache misses", Unit:"stages", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"reuse.gate-misses", Title:"Gate outcome cache misses", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"reuse.validate-misses", Title:"Validate outcome cache misses", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"documentation.template-card-misses", Title:"Template card cache misses", Unit:"cards", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"documentation.manual-page-misses", Title:"Manual page cache misses", Unit:"pages", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"documentation.coverage-matrix-misses", Title:"Coverage matrix Fix cache misses", Unit:"runs", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"documentation.publish-failures", Title:"Documentation publish verification failures", Unit:"trees", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"execution.rejected", Title:"Execution lane admissions rejected", Unit:"tasks", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"execution.panicked-dropped", Title:"Execution tasks panicked or dropped", Unit:"tasks", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"compaction.no-progress", Title:"Compaction attempts with no progress", Unit:"attempts", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"compaction.failed", Title:"Failed compactions", Unit:"attempts", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"fanout.owners", Title:"Distinct owners in the stage trace", Unit:"owners", Regression_Basis_Points:1_000, Improvement_Basis_Points:1_000 },
+		Row { ID:"fanout.stages", Title:"Distinct stages in the stage trace", Unit:"stages", Regression_Basis_Points:1_000, Improvement_Basis_Points:1_000 },
+	];
+
+	ROWS
+}
+
+/// Structural findings of the budget table.
+pub fn Validate() -> Vec<String> {
+	let mut Findings:Vec<String> = Vec::new();
+
+	let mut Seen:BBTreeMap<&str, ()> = BBTreeMap::new();
+
+	for Row in Rows() {
+		if Row.ID.is_empty() {
+			Findings.push(String::from("empty budget id"));
+		}
+
+		if Seen.insert(Row.ID, ()).is_some() {
+			Findings.push(format!("duplicate budget id `{}`", Row.ID));
+		}
+
+		if Row.Title.is_empty() || Row.Unit.is_empty() {
+			Findings.push(format!("budget `{}` has an empty title or unit", Row.ID));
+		}
+
+		if Row.Regression_Basis_Points == 0 || Row.Improvement_Basis_Points == 0 {
+			Findings.push(format!(
+				"budget `{}` has a non-relative zero tolerance",
+				Row.ID
+			));
+		}
+	}
+
+	Findings
+}
+
+fn Stage_Sum(Report:&super::Report, Select:impl Fn(&super::Stage_Row) -> u64) -> Option<u64> {
+	if Report.Stages.is_empty() {
+		return None;
+	}
+
+	Some(Report.Stages.iter().map(|Each| Select(Each)).sum())
+}
+
+fn Stage_Prefix_Misses(Report:&super::Report, Prefix:&str) -> Option<u64> {
+	if Report.Stages.is_empty() {
+		return None;
+	}
+
+	Some(
+		Report
+			.Stages
+			.iter()
+			.filter(|Each| Each.Stage.starts_with(Prefix))
+			.map(|Each| Each.Misses)
+			.sum(),
+	)
+}
+
+fn Why_Count(Report:&super::Report, Reason:&str) -> Option<u64> {
+	if Report.Stages.is_empty() {
+		return None;
+	}
+
+	Some(
+		Report
+			.Stages
+			.iter()
+			.flat_map(|Each| Each.Why.iter())
+			.filter(|Each| Each.Reason == Reason)
+			.map(|Each| Each.Count)
+			.sum(),
+	)
+}
+
+/// The measured value of one budget ID, when its source telemetry is present.
+pub fn Value(Report:&super::Report, ID:&str) -> Option<u64> {
+	match ID {
+		"cache.miss-basis-points" => {
+			let Cache = Report.Cache.as_ref()?;
+
+			let Missed = (Cache.Misses as u128) + (Cache.Skips as u128);
+
+			let Total = (Cache.Hits as u128)
+				+ (Cache.Repairs as u128)
+				+ Missed;
+
+			if Total == 0 {
+				return Some(0);
+			}
+
+			Some((Missed * 10_000 / Total) as u64)
+		},
+
+		"cache.evicted" => Some(Report.Cache.as_ref()?.Evicted),
+
+		"cache.corrupt" => {
+			let Cache = Report.Cache.as_ref()?;
+
+			Some(Cache.Corrupt + Cache.Corrupt_Removed)
+		},
+
+		"cache.why.cold" => Why_Count(Report, "cold"),
+
+		"cache.why.input-changed" => Why_Count(Report, "input-changed"),
+
+		"cache.why.output-missing" => Why_Count(Report, "output-missing"),
+
+		"cache.why.output-changed" => Why_Count(Report, "output-changed"),
+
+		"cache.why.generator-changed" => Why_Count(Report, "generator-changed"),
+
+		"cache.why.configuration-changed" => Why_Count(Report, "configuration-changed"),
+
+		"stage.miss-count" => Stage_Sum(Report, |Each| Each.Misses),
+
+		"stage.repair-count" => Stage_Sum(Report, |Each| Each.Repairs),
+
+		"stage.rebuild-wall-millis" => {
+			Stage_Sum(Report, |Each| Each.Rebuild_Wall_Millis)
+		},
+
+		"stage.failed-count" => Stage_Sum(Report, |Each| Each.Failed),
+
+		"fact.index-misses" => {
+			Some(Report.Fact_Scan.as_ref()?.Index_Misses as u64)
+		},
+
+		"fact.cache-errors" => {
+			Some(Report.Fact_Scan.as_ref()?.Cache_Errors as u64)
+		},
+
+		"fact.bytes-read" => Some(Report.Fact_Scan.as_ref()?.Bytes_Read),
+
+		"fact.garbage-collected" => {
+			Some(Report.Fact_Scan.as_ref()?.Garbage_Collected as u64)
+		},
+
+		"scan.file-misses" => Some(Report.Scan.as_ref()?.File_Misses),
+
+		"scan.text-misses" => Some(Report.Scan.as_ref()?.Text_Misses),
+
+		"scan.parsed-misses" => Some(Report.Scan.as_ref()?.Parsed_Misses),
+
+		"scan.parsed-errors" => Some(Report.Scan.as_ref()?.Parsed_Errors),
+
+		"scan.directory-misses" => Some(Report.Scan.as_ref()?.Directory_Misses),
+
+		"scan.directory-errors" => Some(Report.Scan.as_ref()?.Directory_Errors),
+
+		"scan.gc-runs" => Some(Report.Scan.as_ref()?.Gc_Runs),
+
+		"scan.gc-removed" => Some(Report.Scan.as_ref()?.Gc_Removed),
+
+		"scan.gc-errors" => Some(Report.Scan.as_ref()?.Gc_Errors),
+
+		"selection.selected-total" => {
+			Some(Report.Selection.as_ref()?.Selection.Selected_Total as u64)
+		},
+
+		"selection.outcome-executed" => {
+			Some(Report.Selection.as_ref()?.Outcome_Executed)
+		},
+
+		"test.miss-count" => {
+			let Verification = Report.Verification.as_ref()?;
+
+			if Verification.Test_Runs == 0 {
+				return None;
+			}
+
+			Some(Verification.Test_Misses)
+		},
+
+		"test.uncached-count" => {
+			let Verification = Report.Verification.as_ref()?;
+
+			if Verification.Test_Runs == 0 {
+				return None;
+			}
+
+			Some(Verification.Test_Uncached)
+		},
+
+		"test.failed-reruns" => {
+			let Verification = Report.Verification.as_ref()?;
+
+			if Verification.Test_Runs == 0 {
+				return None;
+			}
+
+			Some(Verification.Test_Failed)
+		},
+
+		"test.rebuild-wall-millis" => {
+			let Verification = Report.Verification.as_ref()?;
+
+			if Verification.Test_Runs == 0 {
+				return None;
+			}
+
+			Some(Verification.Test_Rebuild_Wall_Millis)
+		},
+
+		"test.executed-count" => {
+			Some(Report.Verification.as_ref()?.Test.as_ref()?.Executed)
+		},
+
+		"shard.failed-count" => {
+			let Verification = Report.Verification.as_ref()?;
+
+			if Verification.Shard_Runs == 0 {
+				return None;
+			}
+
+			Some(Verification.Shard_Failed)
+		},
+
+		"scenario.miss-count" => {
+			let Verification = Report.Verification.as_ref()?;
+
+			if Verification.Scenario_Runs == 0 {
+				return None;
+			}
+
+			Some(Verification.Scenario_Misses)
+		},
+
+		"scenario.uncached-count" => {
+			let Verification = Report.Verification.as_ref()?;
+
+			if Verification.Scenario_Runs == 0 {
+				return None;
+			}
+
+			Some(Verification.Scenario_Uncached)
+		},
+
+		"scenario.failed-reruns" => {
+			let Verification = Report.Verification.as_ref()?;
+
+			if Verification.Scenario_Runs == 0 {
+				return None;
+			}
+
+			Some(Verification.Scenario_Failed)
+		},
+
+		"reuse.documentation-misses" => {
+			Stage_Prefix_Misses(Report, "Maintain.Documentation")
+		},
+
+		"reuse.package-misses" => Stage_Prefix_Misses(Report, "Maintain.Package"),
+
+		"reuse.gate-misses" => Stage_Prefix_Misses(Report, "Maintain.Gate"),
+
+		"reuse.validate-misses" => Stage_Prefix_Misses(Report, "Maintain.Validate"),
+
+		"documentation.template-card-misses" => {
+			Some(Report.Documentation.as_ref()?.Template_Card_Misses)
+		},
+
+		"documentation.manual-page-misses" => {
+			Some(Report.Documentation.as_ref()?.Manual_Page_Misses)
+		},
+
+		"documentation.coverage-matrix-misses" => {
+			Some(Report.Documentation.as_ref()?.Coverage_Matrix_Fix_Misses)
+		},
+
+		"documentation.publish-failures" => {
+			Some(Report.Documentation.as_ref()?.Publish_Failures)
+		},
+
+		"execution.rejected" => {
+			let Execution = Report.Execution.as_ref()?;
+
+			Some(
+				Execution.Interactive.Rejected
+					+ Execution.Normal.Rejected
+					+ Execution.Background.Rejected,
+			)
+		},
+
+		"execution.panicked-dropped" => {
+			let Execution = Report.Execution.as_ref()?;
+
+			let Lanes = [Execution.Interactive, Execution.Normal, Execution.Background];
+
+			Some(
+				Lanes
+					.iter()
+					.map(|Each| Each.Panicked + Each.Dropped)
+					.sum(),
+			)
+		},
+
+		"compaction.no-progress" => {
+			Some(Report.Cache.as_ref()?.Compaction_No_Progress)
+		},
+
+		"compaction.failed" => Some(Report.Cache.as_ref()?.Compaction_Failed),
+
+		"fanout.owners" => {
+			if Report.Stages.is_empty() {
+				None
+			} else {
+				Some(Report.Fanout.Owners as u64)
+			}
+		},
+
+		"fanout.stages" => {
+			if Report.Stages.is_empty() {
+				None
+			} else {
+				Some(Report.Fanout.Stages as u64)
+			}
+		},
+
+		_ => None,
+	}
+}
+
+/// Extract every present metric value from one report.
+pub fn Measure(Report:&super::Report) -> BBTreeMap<String, u64> {
+	let mut Out:BBTreeMap<String, u64> = BBTreeMap::new();
+
+	for Row in Rows() {
+		if let Some(Value) = Value(Report, Row.ID) {
+			Out.insert(Row.ID.to_string(), Value);
+		}
+	}
+
+	Out
+}
+
+/// Evaluate every budget row against a baseline report.
+pub fn Evaluate(Report:&super::Report, Baseline:&super::Report) -> Vec<Result_Row> {
+	let Measured = Measure(Report);
+
+	let Base = Measure(Baseline);
+
+	let mut Out:Vec<Result_Row> = Vec::new();
+
+	for Row in Rows() {
+		let Base_Value = Base.get(Row.ID).copied();
+
+		let Measured_Value = Measured.get(Row.ID).copied();
+
+		let Evaluation = match (Base_Value, Measured_Value) {
+			(Some(Base_Value), Some(Measured_Value)) => Some(
+				Hosted::Stage::Budget::Policy::New(
+					Row.Regression_Basis_Points,
+					Row.Improvement_Basis_Points,
+					1,
+				)
+				.Evaluate(Base_Value, Measured_Value),
+			),
+
+			_ => None,
+		};
+
+		Out.push(Result_Row {
+			ID:Row.ID.to_string(),
+
+			Unit:Row.Unit.to_string(),
+
+			Baseline:Base_Value,
+
+			Measured:Measured_Value,
+
+			Evaluation,
+		});
+	}
+
+	Out
+}
+
+/// Fail only on meaningful relative regressions; summarize every regressed row.
+pub fn Check(Report:&super::Report, Baseline:&super::Report) -> Result<(), String> {
+	let Results = Evaluate(Report, Baseline);
+
+	let Regressions:Vec<&Result_Row> = Results
+		.iter()
+		.filter(|Each| {
+			Each
+				.Evaluation
+				.as_ref()
+				.is_some_and(Hosted::Stage::Budget::Evaluation::Is_Regression)
+		})
+		.collect();
+
+	if Regressions.is_empty() {
+		return Ok(());
+	}
+
+	let mut Parts:Vec<String> = Vec::new();
+
+	for Each in Regressions.iter().take(8) {
+		let Evaluation = Each.Evaluation.as_ref().expect("regressed row has evaluation");
+
+		let Ratio = Evaluation
+			.Ratio_Basis_Points
+			.map(|Value| format!("{Value}bp"))
+			.unwrap_or_else(|| String::from("-bp"));
+
+		Parts.push(format!(
+			"{} baseline={} measured={} ratio={} tolerance={}bp",
+			Each.ID,
+			Evaluation.Baseline,
+			Evaluation.Measured,
+			Ratio,
+			Evaluation.Tolerance_Basis_Points
+		));
+	}
+
+	let Extra = Regressions.len().saturating_sub(Parts.len());
+
+	let Suffix = if Extra > 0 {
+		format!("; +{Extra} more")
+	} else {
+		String::new()
+	};
+
+	Err(format!(
+		"performance metrics regression(s): {}{Suffix}",
+		Parts.join("; ")
+	))
+}
+
+#[cfg(test)]
+mod Test {
+	use super::{Check, Evaluate, Rows, Validate, Value};
+
+	use crate::Performance::Metrics::{Build, Sample};
+
+	fn Gate(Wall:u64, Cache:Hosted::Stage::Cache_Status) -> Hosted::Stage::Record {
+		Hosted::Stage::Record {
+			Stage:String::from("Maintain.Gate"),
+
+			Owner:String::from("Element/Maintain/Configuration/Source/Gate.rs"),
+
+			Timestamp_Millis:0,
+
+			Wall_Millis:Wall,
+
+			CPU_Millis:None,
+
+			Peak_Memory_Bytes:None,
+
+			Input_Digest:None,
+
+			Output_Digest:None,
+
+			Cache,
+
+			Why_Rebuilt:Hosted::Stage::Why_Rebuilt::Cold,
+
+			Changed:false,
+
+			Success:true,
+		}
+	}
+
+	#[test]
+	fn Rows_Are_Unique_And_Relative() {
+		assert!(Validate().is_empty());
+
+		assert!(Rows().iter().all(|Each| {
+			Each.Regression_Basis_Points > 0 && Each.Improvement_Basis_Points > 0
+		}));
+	}
+
+	#[test]
+	fn Evaluate_Fails_Only_On_Relative_Regression() {
+		let Baseline = Build(&Sample {
+			Stages:vec![Gate(100, Hosted::Stage::Cache_Status::Miss)],
+
+			..Default::default()
+		});
+
+		let Within = Build(&Sample {
+			Stages:vec![Gate(110, Hosted::Stage::Cache_Status::Miss)],
+
+			..Default::default()
+		});
+
+		let Regressed = Build(&Sample {
+			Stages:vec![Gate(200, Hosted::Stage::Cache_Status::Miss)],
+
+			..Default::default()
+		});
+
+		assert!(Check(&Within, &Baseline).is_ok());
+
+		let Error = Check(&Regressed, &Baseline).unwrap_err();
+
+		assert!(Error.contains("stage.rebuild-wall-millis"), "{Error}");
+
+		let Results = Evaluate(&Regressed, &Baseline);
+
+		let Row = Results
+			.iter()
+			.find(|Each| Each.ID == "stage.rebuild-wall-millis")
+			.expect("row");
+
+		assert_eq!(Row.Baseline, Some(100));
+
+		assert_eq!(Row.Measured, Some(200));
+	}
+
+	#[test]
+	fn Missing_Telemetry_Is_Incomparable_Not_Regression() {
+		let Empty = Build(&Sample::default());
+
+		assert_eq!(Value(&Empty, "cache.miss-basis-points"), None);
+
+		assert_eq!(Value(&Empty, "fact.index-misses"), None);
+
+		assert_eq!(Value(&Empty, "stage.miss-count"), None);
+
+		assert!(Check(&Empty, &Empty).is_ok());
+
+		assert!(Evaluate(&Empty, &Empty).iter().all(|Each| {
+			Each.Evaluation.is_none()
+		}));
+	}
+
+	#[test]
+	fn Measure_Projects_Cache_Fact_Selection_And_Execution() {
+		let Sample = Sample {
+			Cache:Some(Hosted::Cache::Metrics::Snapshot {
+				Hits:3,
+				Misses:1,
+				Evicted:2,
+				..Default::default()
+			}),
+
+			Fact_Scan:Some(Hosted::FactScan::Stats::Struct {
+				Index_Misses:4,
+				Cache_Errors:1,
+				Bytes_Read:500,
+				..Default::default()
+			}),
+
+			Selection:Some(crate::Performance::Metrics::Selection {
+				Selected_Total:9,
+				..Default::default()
+			}),
+
+			Execution:Some(Hosted::Execution::Metrics::Snapshot {
+				Normal:Hosted::Execution::Metrics::LaneSnapshot {
+					Rejected:2,
+					Panicked:1,
+					..Default::default()
+				},
+
+				..Default::default()
+			}),
+
+			..Default::default()
+		};
+
+		let Report = Build(&Sample);
+
+		assert_eq!(Value(&Report, "cache.miss-basis-points"), Some(2500));
+
+		assert_eq!(Value(&Report, "cache.evicted"), Some(2));
+
+		assert_eq!(Value(&Report, "fact.index-misses"), Some(4));
+
+		assert_eq!(Value(&Report, "fact.bytes-read"), Some(500));
+
+		assert_eq!(Value(&Report, "selection.selected-total"), Some(9));
+
+		assert_eq!(Value(&Report, "execution.rejected"), Some(2));
+
+		assert_eq!(Value(&Report, "execution.panicked-dropped"), Some(1));
+	}
+
+	#[test]
+	fn Test_And_Verification_Budgets_Are_Relative_And_Incomparable_Without_Telemetry() {
+		let Empty = Build(&Sample::default());
+
+		for ID in [
+			"test.miss-count",
+			"test.uncached-count",
+			"test.failed-reruns",
+			"test.rebuild-wall-millis",
+			"test.executed-count",
+			"shard.failed-count",
+		] {
+			assert_eq!(Value(&Empty, ID), None, "{ID}");
+		}
+
+		let Row_Of = |Stage:&str,
+		              Owner:&str,
+		              Cache:Hosted::Stage::Cache_Status,
+		              Why:Hosted::Stage::Why_Rebuilt,
+		              Wall:u64|
+		 Hosted::Stage::Record {
+			Stage:Stage.to_string(),
+
+			Owner:Owner.to_string(),
+
+			Timestamp_Millis:0,
+
+			Wall_Millis:Wall,
+
+			CPU_Millis:None,
+
+			Peak_Memory_Bytes:None,
+
+			Input_Digest:None,
+
+			Output_Digest:None,
+
+			Cache,
+
+			Why_Rebuilt:Why,
+
+			Changed:false,
+
+			Success:true,
+		};
+
+		let Report = Build(&Sample {
+			Stages:vec![
+				Row_Of(
+					"Maintain.Test",
+					"Element/Maintain/Configuration/Source/Test/Impact.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Input_Changed,
+					20,
+				),
+				Row_Of(
+					"Maintain.Test",
+					"Element/Maintain/Configuration/Source/Test/Shard.rs",
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Always_Run,
+					30,
+				),
+			],
+
+			Test:Some(crate::Performance::Metrics::Test_Selection {
+				Executed:2,
+
+				..Default::default()
+			}),
+
+			..Default::default()
+		});
+
+		assert_eq!(Value(&Report, "test.miss-count"), Some(1));
+
+		assert_eq!(Value(&Report, "test.uncached-count"), Some(1));
+
+		assert_eq!(Value(&Report, "test.failed-reruns"), Some(0));
+
+		assert_eq!(Value(&Report, "test.rebuild-wall-millis"), Some(50));
+
+		assert_eq!(Value(&Report, "test.executed-count"), Some(2));
+
+		assert_eq!(Value(&Report, "shard.failed-count"), Some(0));
+
+		let Baseline = Build(&Sample {
+			Stages:vec![
+				Row_Of(
+					"Maintain.Test",
+					"Element/Maintain/Configuration/Source/Test/Impact.rs",
+					Hosted::Stage::Cache_Status::Miss,
+					Hosted::Stage::Why_Rebuilt::Input_Changed,
+					10,
+				),
+				Row_Of(
+					"Maintain.Test",
+					"Element/Maintain/Configuration/Source/Test/Shard.rs",
+					Hosted::Stage::Cache_Status::Uncached,
+					Hosted::Stage::Why_Rebuilt::Always_Run,
+					10,
+				),
+			],
+
+			Test:Some(crate::Performance::Metrics::Test_Selection {
+				Executed:1,
+
+				..Default::default()
+			}),
+
+			..Default::default()
+		});
+
+		let Results = Evaluate(&Report, &Baseline);
+
+		let Row = Results
+			.iter()
+			.find(|Each| Each.ID == "test.rebuild-wall-millis")
+			.expect("row");
+
+		assert_eq!(Row.Baseline, Some(20));
+
+		assert_eq!(Row.Measured, Some(50));
+
+		assert!(Row
+			.Evaluation
+			.as_ref()
+			.is_some_and(Hosted::Stage::Budget::Evaluation::Is_Regression));
+	}
+
+	#[test]
+	fn Documentation_Budgets_Project_Misses_And_Absent_Telemetry() {
+		let Empty = Build(&Sample::default());
+
+		for ID in [
+			"documentation.template-card-misses",
+			"documentation.manual-page-misses",
+			"documentation.coverage-matrix-misses",
+			"documentation.publish-failures",
+		] {
+			assert_eq!(Value(&Empty, ID), None, "{ID}");
+		}
+
+		let Report = Build(&Sample {
+			Documentation:Some(crate::Performance::Metrics::Documentation::Row {
+				Template_Card_Misses:2,
+				Manual_Page_Misses:3,
+				Coverage_Matrix_Fix_Misses:1,
+				Publish_Failures:1,
+				..Default::default()
+			}),
+
+			..Default::default()
+		});
+
+		assert_eq!(Value(&Report, "documentation.template-card-misses"), Some(2));
+
+		assert_eq!(Value(&Report, "documentation.manual-page-misses"), Some(3));
+
+		assert_eq!(
+			Value(&Report, "documentation.coverage-matrix-misses"),
+			Some(1)
+		);
+
+		assert_eq!(Value(&Report, "documentation.publish-failures"), Some(1));
+	}
+}
+
+use bbtree::unsync::BBTreeMap;

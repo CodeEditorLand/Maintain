@@ -1,15 +1,12 @@
 //! # Build::Transaction::Frontend::Run: skip, repair or run the frontend stage
 
 use std::{
-	collections::HashMap,
 	path::{Path, PathBuf},
-	sync::{
-		Arc,
-		OnceLock,
-		atomic::{AtomicU64, Ordering},
-	},
+	sync::{Arc, OnceLock},
 	time::Duration,
 };
+
+use bbtree::unsync::BBTreeMap;
 
 use super::{
 	Fingerprint,
@@ -33,8 +30,7 @@ fn Trace(What:&str) {
 /// First 12 hex characters of a digest, for trace lines.
 fn Short(Digest:&str) -> &str { Digest.get(..12).unwrap_or(Digest) }
 
-/// Where the marker lives and the counters shared by every stage in this
-/// process.
+/// Where the marker lives and the shared process-local counters.
 #[derive(Clone)]
 pub(crate) struct Context {
 	/// Cache directory holding the marker file.
@@ -56,17 +52,10 @@ impl Context {
 		let Workspace = Hosted::File::Workspace_Root::Fn(Root)
 			.unwrap_or_else(|| Root.to_path_buf());
 
-		let Dir = match Hosted::Environment::Read::String(
-			"LAND_REACTOR_FRONTEND_CACHE",
-		) {
-			Some(Explicit) if !Explicit.trim().is_empty() => {
-				let Given = PathBuf::from(Explicit.trim());
-
-				if Given.is_absolute() { Given } else { Workspace.join(Given) }
-			},
-
-			_ => Hosted::Cache::Shared::Root(&Workspace).join("frontend-cache"),
-		};
+		let Dir = Hosted::Cache::Layout::Resolve(
+			&Workspace,
+			Hosted::Cache::Layout::Kind::Frontend,
+		);
 
 		Self {
 			Dir,
@@ -92,75 +81,8 @@ fn Global_Counters() -> Arc<Counters> {
 	GLOBAL.get_or_init(|| Arc::new(Counters::default())).clone()
 }
 
-/// Fixed-size process counters: bounded memory regardless of cache size.
-#[derive(Default)]
-pub(crate) struct Counters {
-	Hits:AtomicU64,
-
-	Repairs:AtomicU64,
-
-	Misses:AtomicU64,
-
-	Skips:AtomicU64,
-
-	Pruned:AtomicU64,
-}
-
-/// One point-in-time copy of the counters.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Stats {
-	/// Runs skipped because the inputs, Sky pages and frontend all matched.
-	pub(crate) Hits:u64,
-
-	/// Runs where only the materialization was repeated from unchanged Sky
-	/// pages.
-	pub(crate) Repairs:u64,
-
-	/// Runs that executed the full stage because the marker was absent or
-	/// stale, or an output was missing.
-	pub(crate) Misses:u64,
-
-	/// Runs that executed the full stage without caching because the inputs
-	/// were volatile or unfingerprintable.
-	pub(crate) Skips:u64,
-
-	/// Leftover marker temp files removed.
-	pub(crate) Pruned:u64,
-}
-
-impl Counters {
-	/// Record one verified hit.
-	fn Hit(&self) { self.Hits.fetch_add(1, Ordering::Relaxed); }
-
-	/// Record one repair.
-	fn Repair(&self) { self.Repairs.fetch_add(1, Ordering::Relaxed); }
-
-	/// Record one miss.
-	fn Miss(&self) { self.Misses.fetch_add(1, Ordering::Relaxed); }
-
-	/// Record one uncacheable skip.
-	fn Skip(&self) { self.Skips.fetch_add(1, Ordering::Relaxed); }
-
-	/// Record removed temp files.
-	fn Pruned(&self, Temps:u64) {
-		self.Pruned.fetch_add(Temps, Ordering::Relaxed);
-	}
-
-	/// Copy every counter without blocking other stages.
-	pub(crate) fn Snapshot(&self) -> Stats {
-		Stats {
-			Hits:self.Hits.load(Ordering::Relaxed),
-
-			Repairs:self.Repairs.load(Ordering::Relaxed),
-
-			Misses:self.Misses.load(Ordering::Relaxed),
-
-			Skips:self.Skips.load(Ordering::Relaxed),
-
-			Pruned:self.Pruned.load(Ordering::Relaxed),
-		}
-	}
-}
+/// The shared process-local decision counters (see `Hosted::Cache::Metrics`).
+pub(crate) use Hosted::Cache::Metrics::Counters;
 
 /// Cache decision of one frontend stage run.
 struct Decision {
@@ -211,7 +133,7 @@ impl Decision {
 pub(crate) fn Fn<E>(
 	Root:&Path,
 
-	Env:&HashMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
 	Generator:Option<&Path>,
 
@@ -290,7 +212,7 @@ pub(crate) fn Fn_With<E>(
 
 	Root:&Path,
 
-	Env:&HashMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
 	Generator:Option<&Path>,
 
@@ -307,7 +229,7 @@ fn Fn_With_Decision<E>(
 
 	Root:&Path,
 
-	Env:&HashMap<String, String>,
+	Env:&BBTreeMap<String, String>,
 
 	Generator:Option<&Path>,
 
@@ -429,7 +351,7 @@ fn Fn_With_Decision<E>(
 
 			Context.Counters.Repair();
 
-			Context.Counters.Pruned(Temps + Collected);
+			Context.Counters.Pruned(0, Temps + Collected, 0);
 
 			if Temps > 0 {
 				Trace(&format!("gc: pruned {Temps} temp file(s)"));
@@ -506,7 +428,7 @@ fn Fn_With_Decision<E>(
 
 	Context.Counters.Miss();
 
-	Context.Counters.Pruned(Temps + Collected);
+	Context.Counters.Pruned(0, Temps + Collected, 0);
 
 	if Temps > 0 {
 		Trace(&format!("gc: pruned {Temps} temp file(s)"));

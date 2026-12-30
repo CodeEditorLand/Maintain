@@ -16,9 +16,6 @@ pub(crate) const Const:&[&str] = &[
 	"MainThreadWorkspaceShape/$saveAs",
 ];
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use Derive::Relay;

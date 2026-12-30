@@ -3,10 +3,11 @@
 /// A database that cannot state its schema or scope is not a Plan.
 #[test]
 fn Fn() {
-	let Root:PathBuf = std::env::temp_dir()
-		.join(format!("Maintain-Knowledge-Reader-{}", std::process::id()));
-
-	let _ = std::fs::remove_file(&Root);
+	let Root:PathBuf = TestSupport::Scratch::File::Fn(
+		"Maintain-Knowledge-Reader",
+		"store",
+		"redb",
+	);
 
 	let _ = Database::Type::Fn(&Root).expect("the database is created");
 
@@ -22,6 +23,5 @@ fn Fn() {
 use std::path::PathBuf;
 
 use Identity::Profile;
-use LibraryMaintain::Knowledge::Reader;
-use ::Knowledge::{Database, Record, Scope};
+use ::Knowledge::{Database, Reader, Record, Scope};
 use Tabular::Storage::Table;

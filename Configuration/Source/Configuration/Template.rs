@@ -19,9 +19,8 @@
 pub struct Struct {
 	/// The environment variables every profile inherits.
 	#[serde(rename = "env")]
-	pub Environment:HashMap<String, String>,
+	pub Environment:BBTreeMap<String, String>,
 }
 
-use std::collections::HashMap;
-
+use bbtree::unsync::BBTreeMap;
 use serde::Deserialize;

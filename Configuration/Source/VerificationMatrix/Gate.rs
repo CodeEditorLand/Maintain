@@ -107,6 +107,7 @@ fn Validate_Gate(Gate:&Gate_Reference, Errors:&mut Vec<String>) {
 			let Needle = format!("\"{}\"", Gate.Name);
 
 			if !(include_str!("../Gate.rs").contains(&Needle)
+				|| include_str!("../Gate/Checks.rs").contains(&Needle)
 				|| include_str!("../Gate/Derivation.rs").contains(&Needle))
 			{
 				Errors.push(format!(
@@ -183,7 +184,7 @@ fn Validate_Evidence(
 	}
 }
 
-use std::{collections::BTreeSet, path::Path};
+use std::path::Path;
 
 use super::{
 	Evaluate,
@@ -210,7 +211,7 @@ fn Validate_Probe(
 
 	Errors:&mut Vec<String>,
 ) {
-	let Definition = crate::Test::Scenario::Builtin::Find(Probe.Scenario);
+	let Definition = ::Scenario::Builtin::Find(Probe.Scenario);
 
 	match &Definition {
 		Some(Value) => {
@@ -231,7 +232,7 @@ fn Validate_Probe(
 	}
 
 	if Definition.is_some() {
-		match crate::Test::Scenario::Builtin::Text(Probe.Scenario) {
+		match ::Scenario::Builtin::Text(Probe.Scenario) {
 			Some(Text) => {
 				if !Text.contains(Probe.Token) {
 					Errors.push(format!(
@@ -277,7 +278,7 @@ fn Validate_Control(
 ) {
 	match Control.Kind {
 		Control_Kind::Scenario => {
-			match crate::Test::Scenario::Builtin::Find(Control.Reference) {
+			match ::Scenario::Builtin::Find(Control.Reference) {
 				Some(Definition) => {
 					if !Definition
 						.Steps
@@ -340,7 +341,7 @@ fn Validate_Test_Reference(
 }
 
 fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
-	let Mapped:BTreeSet<&str> = Matrix
+	let Mapped:BBTreeSet<&str> = Matrix
 		.Rows
 		.iter()
 		.flat_map(|Row| Row.Structural_Gates.iter())
@@ -359,14 +360,14 @@ fn Validate_Validator_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 }
 
 fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
-	let Probed:BTreeSet<&str> = Matrix
+	let Probed:BBTreeSet<&str> = Matrix
 		.Rows
 		.iter()
 		.flat_map(|Row| Row.Packaged_Probes.iter())
 		.map(|Probe| Probe.Scenario)
 		.collect();
 
-	for ID in crate::Test::Scenario::Builtin::Identifiers() {
+	for ID in ::Scenario::Builtin::Identifiers() {
 		if ID == "runner-selftest" || ID == "runner-negative-control" {
 			continue;
 		}
@@ -395,7 +396,7 @@ fn Validate_Scenario_Coverage(Matrix:&Matrix, Errors:&mut Vec<String>) {
 
 fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 	let Owners:Vec<&str> =
-		::Generator::Registry::Owners().iter().map(|Each| Each.Name).collect();
+		::GeneratorRegistry::Owners().iter().map(|Each| Each.Name).collect();
 
 	let Validators:Vec<&str> =
 		crate::Registry::Validators().iter().map(|Each| Each.Name).collect();
@@ -405,21 +406,21 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		.map(|Each| Each.Name)
 		.collect();
 
-	let mut Selectors:BTreeSet<&str> = BTreeSet::new();
+	let mut Selectors:BBTreeSet<&str> = BBTreeSet::new();
 
-	for Row in ::Generator::Registry::Generators() {
+	for Row in ::GeneratorRegistry::Generators() {
 		for Each in Row.Inputs.iter().chain(Row.Outputs.iter()) {
 			Selectors.insert(*Each);
 		}
 	}
 
-	for Row in ::Generator::Registry::Derivations() {
+	for Row in ::GeneratorRegistry::Derivations() {
 		for Each in Row.Ledger.Inputs.iter().chain(Row.Ledger.Outputs.iter()) {
 			Selectors.insert(*Each);
 		}
 	}
 
-	for Row in ::Generator::Registry::Other_Artifacts() {
+	for Row in ::GeneratorRegistry::Other_Artifacts() {
 		for Each in Row.Ledger.Inputs.iter().chain(Row.Ledger.Outputs.iter()) {
 			Selectors.insert(*Each);
 		}
@@ -461,7 +462,7 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		);
 	}
 
-	let mut Named:BTreeSet<&str> = BTreeSet::new();
+	let mut Named:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Row in &Matrix.Rows {
 		for Gate in Row.Structural_Gates {
@@ -471,7 +472,7 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		}
 	}
 
-	for Row in ::Generator::Registry::Generators() {
+	for Row in ::GeneratorRegistry::Generators() {
 		if !Row.Gate.is_empty()
 			&& !Validators.contains(&Row.Gate)
 			&& !Derivation_Gates.contains(&Row.Gate)
@@ -480,7 +481,7 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		}
 	}
 
-	for Row in ::Generator::Registry::Derivations() {
+	for Row in ::GeneratorRegistry::Derivations() {
 		let Gate = Row.Ledger.Gate;
 
 		if !Gate.is_empty()
@@ -491,7 +492,7 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		}
 	}
 
-	for Row in ::Generator::Registry::Other_Artifacts() {
+	for Row in ::GeneratorRegistry::Other_Artifacts() {
 		let Gate = Row.Ledger.Gate;
 
 		if !Gate.is_empty()
@@ -502,7 +503,7 @@ fn Validate_Input_Declarations(Matrix:&Matrix, Errors:&mut Vec<String>) {
 		}
 	}
 
-	let mut Declared:BTreeSet<&str> = BTreeSet::new();
+	let mut Declared:BBTreeSet<&str> = BBTreeSet::new();
 
 	for Gate in Registry::Gate_Inputs() {
 		if Gate.Name.is_empty() || !Declared.insert(Gate.Name) {
@@ -552,7 +553,7 @@ fn Validate_Declared_Inputs(
 
 	Owners:&[&str],
 
-	Selectors:&BTreeSet<&str>,
+	Selectors:&BBTreeSet<&str>,
 
 	Errors:&mut Vec<String>,
 ) {
@@ -600,4 +601,5 @@ fn Validate_Declared_Inputs(
 	}
 }
 
-use ::Generator::Registry::{Input_Declaration, Input_Kind};
+use bbtree::unsync::BBTreeSet;
+use ::GeneratorRegistry::{Input_Declaration, Input_Kind};

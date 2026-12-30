@@ -129,9 +129,6 @@ pub fn Digest(
 	Ok(Out)
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::Path;
 
 use crate::Read::Read::Fn as Read;

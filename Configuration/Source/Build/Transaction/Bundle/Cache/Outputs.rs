@@ -67,7 +67,7 @@ fn Matches_Digest(At:&Path, Digest:&str) -> bool {
 	Digest_Of(&Bytes) == Digest
 }
 
-/// Capture the validated bundle outputs as content-addressed blobs and return
+/// Capture the validated bundle outputs as content-addressed objects and return
 /// the marker for them, or `None` when the manifest or an output cannot be
 /// read or verified. The manifest text is stored as a blob under its digest so
 /// a repair can restore a missing manifest.
@@ -89,16 +89,8 @@ pub(crate) fn Capture(
 
 	let Rows = Manifest_Files(&Text)?;
 
-	let Blobs = Dir.join("blobs");
-
-	std::fs::create_dir_all(&Blobs).ok()?;
-
-	if !Blob_Matches(&Blobs.join(Manifest_Digest), Manifest_Digest) {
-		Hosted::File::WriteAtomicBytes::Fn(
-			&Blobs.join(Manifest_Digest),
-			Text.as_bytes(),
-		)
-		.ok()?;
+	if !Hosted::Cache::Object::Store(Dir, Manifest_Digest, Text.as_bytes()) {
+		return None;
 	}
 
 	let mut Files:Vec<File_Row> = Vec::with_capacity(Rows.len());
@@ -110,10 +102,8 @@ pub(crate) fn Capture(
 			return None;
 		}
 
-		let Blob = Blobs.join(&Digest);
-
-		if !Blob_Matches(&Blob, &Digest) {
-			Hosted::File::WriteAtomicBytes::Fn(&Blob, &Bytes).ok()?;
+		if !Hosted::Cache::Object::Store(Dir, &Digest, &Bytes) {
+			return None;
 		}
 
 		Files.push(File_Row { Path, Size:Bytes.len() as u64, Digest });
@@ -127,8 +117,8 @@ pub(crate) fn Capture(
 }
 
 /// Restore missing or altered bundle outputs (and the manifest) from verified
-/// content-addressed blobs. Returns the number of files written, or `None`
-/// when a required blob is missing, corrupt or cannot be written; the caller
+/// content-addressed objects. Returns the number of files written, or `None`
+/// when a required object is missing, corrupt or cannot be written; the caller
 /// then falls back to the full stage.
 pub(crate) fn Restore(
 	Dir:&Path,
@@ -139,18 +129,14 @@ pub(crate) fn Restore(
 ) -> Option<usize> {
 	std::fs::create_dir_all(Out_Directory).ok()?;
 
-	let Blobs = Dir.join("blobs");
-
 	let mut Restored = 0usize;
 
 	let Manifest_At = Out_Directory.join("manifest.json");
 
 	if !Matches_Digest(&Manifest_At, &Marker.Manifest) {
-		Hosted::File::WriteAtomicBytes::Fn(
-			&Manifest_At,
-			&Read_Verified(&Blobs.join(&Marker.Manifest), &Marker.Manifest)?,
-		)
-		.ok()?;
+		let Bytes = Hosted::Cache::Object::Read(Dir, &Marker.Manifest)?;
+
+		Hosted::File::WriteAtomicBytes::Fn(&Manifest_At, &Bytes).ok()?;
 
 		Restored += 1;
 	}
@@ -169,7 +155,7 @@ pub(crate) fn Restore(
 			continue;
 		}
 
-		let Bytes = Read_Verified(&Blobs.join(&Each.Digest), &Each.Digest)?;
+		let Bytes = Hosted::Cache::Object::Read(Dir, &Each.Digest)?;
 
 		if Bytes.len() as u64 != Each.Size {
 			return None;
@@ -183,16 +169,4 @@ pub(crate) fn Restore(
 	Some(Restored)
 }
 
-/// Whether the blob at `At` has SHA-256 `Digest`.
-fn Blob_Matches(At:&Path, Digest:&str) -> bool { Matches_Digest(At, Digest) }
 
-/// Read `At` and verify its SHA-256 is `Digest`.
-fn Read_Verified(At:&Path, Digest:&str) -> Option<Vec<u8>> {
-	let Bytes = std::fs::read(At).ok()?;
-
-	if Digest_Of(&Bytes) != Digest {
-		return None;
-	}
-
-	Some(Bytes)
-}

@@ -2,7 +2,6 @@
 // cache
 
 use std::{
-	collections::{BTreeMap, HashMap},
 	path::{Path, PathBuf},
 	sync::{
 		Arc,
@@ -10,6 +9,8 @@ use std::{
 	},
 	time::Duration,
 };
+
+use bbtree::unsync::BBTreeMap;
 
 use super::{
 	Fingerprint,
@@ -106,7 +107,7 @@ fn Sample_Request() -> Request {
 
 		Overlays:Vec::new(),
 
-		Defines:BTreeMap::new(),
+		Defines:BBTreeMap::new(),
 
 		Externals:Vec::new(),
 
@@ -117,8 +118,8 @@ fn Sample_Request() -> Request {
 }
 
 /// The stable environment of a cacheable run.
-fn Sample_Env() -> HashMap<String, String> {
-	let mut Env = HashMap::new();
+fn Sample_Env() -> BBTreeMap<String, String> {
+	let mut Env = BBTreeMap::new();
 
 	Env.insert("NODE_ENV".to_string(), "production".to_string());
 
@@ -193,8 +194,9 @@ fn Test_Context(Temp:&Temp) -> Context {
 	}
 }
 
-/// The fingerprint is stable across runs and changes with the request, the
-/// bundle-shaping environment and the Rest generator identity.
+/// The fingerprint is stable across runs and changes with the request and the
+/// bundle-shaping environment; rebuilding the generator binary does not move
+/// the semantic identity.
 #[test]
 fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
 	let Temp = Temp::New("fingerprint");
@@ -250,13 +252,15 @@ fn Fingerprint_Stable_And_Tracks_Request_Env_And_Generator() {
 		"output location"
 	);
 
+	// Rebuilding the Rest binary with unchanged bundler semantics keeps the
+	// semantic identity stable; the key carries `Fingerprint::GENERATOR`.
 	Temp.Write("Rest.exe", "rest-v2-longer\n");
 
-	assert_ne!(
+	assert_eq!(
 		First,
 		Fingerprint::Fn(&Request, OUT_REL, Some(&Generator), &Env)
 			.expect("fingerprint"),
-		"generator identity"
+		"a generator binary rebuild must not invalidate the bundle cache"
 	);
 
 	assert_eq!(None, Fingerprint::Fn(&Request, OUT_REL, None, &Env));
@@ -524,23 +528,24 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	let Full = AtomicUsize::new(0);
 
-	let Run =
-		|Req:&Request, Gen:Option<&Path>, Env_Arg:&HashMap<String, String>| {
-			Fn_With(
-				&Context,
-				Req,
-				&Out_Directory,
-				OUT_REL,
-				Gen,
-				Env_Arg,
-				|| {
-					Full.fetch_add(1, Ordering::SeqCst);
+	let Run = |Req:&Request,
+	           Gen:Option<&Path>,
+	           Env_Arg:&BBTreeMap<String, String>| {
+		Fn_With(
+			&Context,
+			Req,
+			&Out_Directory,
+			OUT_REL,
+			Gen,
+			Env_Arg,
+			|| {
+				Full.fetch_add(1, Ordering::SeqCst);
 
-					Ok::<String, String>(Write_Bundle(&Out_Directory, "v1"))
-				},
-				|| Check_Outputs(&Out_Directory),
-			)
-		};
+				Ok::<String, String>(Write_Bundle(&Out_Directory, "v1"))
+			},
+			|| Check_Outputs(&Out_Directory),
+		)
+	};
 
 	assert!(
 		Run(&Request, Some(&Generator), &Env).is_ok(),
@@ -612,17 +617,19 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 
 	assert_eq!(1, After_Repair.Hits);
 
+	// A rebuilt generator binary with unchanged bundler semantics keeps the
+	// semantic fingerprint and stays a hit; the key carries `GENERATOR`.
 	Temp.Write("Rest.exe", "rest-v2-longer\n");
 
 	assert_eq!(
 		Ok(First.clone()),
 		Run(&Request, Some(&Generator), &Env),
-		"sixth run misses on a changed generator"
+		"sixth run hits on a rebuilt generator with unchanged semantics"
 	);
 
-	assert_eq!(2, Full.load(Ordering::SeqCst));
+	assert_eq!(1, Full.load(Ordering::SeqCst));
 
-	assert_eq!(2, Context.Counters.Snapshot().Misses);
+	assert_eq!(1, Context.Counters.Snapshot().Misses);
 
 	let mut Changed = Sample_Request();
 
@@ -634,9 +641,9 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 		"seventh run misses on a changed request"
 	);
 
-	assert_eq!(3, Full.load(Ordering::SeqCst));
+	assert_eq!(2, Full.load(Ordering::SeqCst));
 
-	assert_eq!(3, Context.Counters.Snapshot().Misses);
+	assert_eq!(2, Context.Counters.Snapshot().Misses);
 
 	assert_eq!(
 		Ok(First.clone()),
@@ -644,7 +651,7 @@ fn Stage_Skips_Then_Repairs_Then_Rebuilds() {
 		"eighth run skips the cache without a generator"
 	);
 
-	assert_eq!(4, Full.load(Ordering::SeqCst));
+	assert_eq!(3, Full.load(Ordering::SeqCst));
 
 	assert_eq!(1, Context.Counters.Snapshot().Skips);
 }
@@ -711,7 +718,7 @@ fn Stage_Propagates_Errors_Without_Recording_Failures() {
 	std::fs::remove_file(Out_Directory.join("chunks/app.js"))
 		.expect("remove app");
 
-	std::fs::remove_file(Context.Dir.join("blobs").join(&App.Digest))
+	std::fs::remove_file(Context.Dir.join("objects").join(&App.Digest))
 		.expect("remove blob");
 
 	let Full = AtomicUsize::new(0);
@@ -774,7 +781,7 @@ fn Marker_Write_Prunes_Only_Stale_Temps() {
 
 	let Dir = Temp.Path("cache");
 
-	let Blobs = Dir.join("blobs");
+	let Blobs = Dir.join("objects");
 
 	std::fs::create_dir_all(&Blobs).expect("cache dirs");
 
@@ -845,7 +852,7 @@ fn Collect_Evicts_Old_Records_And_Orphan_Blobs() {
 
 	let Dir = Temp.Path("cache");
 
-	let Blobs = Dir.join("blobs");
+	let Blobs = Dir.join("objects");
 
 	std::fs::create_dir_all(&Blobs).expect("cache dirs");
 

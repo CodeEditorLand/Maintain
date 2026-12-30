@@ -45,11 +45,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use LibraryMaintain::Derivation::Catalog;
 
 fn Source_Root() -> PathBuf {
@@ -83,7 +81,7 @@ fn Relative(Root:&Path, At:&Path) -> String {
 fn Collect_Consts(
 	Stem:&str,
 	Text:&str,
-	Out:&mut BTreeMap<(String, String), String>,
+	Out:&mut BBTreeMap<(String, String), String>,
 ) {
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
@@ -132,10 +130,10 @@ fn Collect_Consts(
 /// the stem-keyed table for legacy `crate::` paths.
 fn Resolve_ID(
 	Expr:&syn::Expr,
-	Same_File:&BTreeMap<(String, String), String>,
-	All:&BTreeMap<(String, String), String>,
+	Same_File:&BBTreeMap<(String, String), String>,
+	All:&BBTreeMap<(String, String), String>,
 	Dir:&str,
-	By_Path:&BTreeMap<(String, String), String>,
+	By_Path:&BBTreeMap<(String, String), String>,
 ) -> Option<String> {
 	match Expr {
 		syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Str(Value), .. }) => {
@@ -253,7 +251,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 		));
 	}
 
-	let mut All_Consts:BTreeMap<(String, String), String> = BTreeMap::new();
+	let mut All_Consts:BBTreeMap<(String, String), String> = BBTreeMap::new();
 
 	for (Stem, _, Text) in &Texts {
 		Collect_Consts(Stem, Text, &mut All_Consts);
@@ -262,7 +260,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 	// Path-keyed constants (relative module path without `.rs`, e.g.
 	// `Ownership/Contract`) so `super::Contract::Domain_ID` resolves to the
 	// owning module instead of whichever same-stem file sorted last.
-	let mut By_Path:BTreeMap<(String, String), String> = BTreeMap::new();
+	let mut By_Path:BBTreeMap<(String, String), String> = BBTreeMap::new();
 
 	for (_, File, Text) in &Texts {
 		Collect_Consts(
@@ -272,7 +270,7 @@ fn Every_Maintain_Domain_Is_Registered() {
 		);
 	}
 
-	let Registered:BTreeSet<String> =
+	let Registered:BBTreeSet<String> =
 		Catalog::All().iter().map(|Each| Each.ID.to_string()).collect();
 
 	let mut Found:Vec<(String, String)> = Vec::new();
@@ -297,7 +295,8 @@ fn Every_Maintain_Domain_Is_Registered() {
 			},
 		};
 
-		let mut Same_File:BTreeMap<(String, String), String> = BTreeMap::new();
+		let mut Same_File:BBTreeMap<(String, String), String> =
+			BBTreeMap::new();
 
 		Collect_Consts(Stem, Text, &mut Same_File);
 

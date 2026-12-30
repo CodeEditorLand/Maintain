@@ -36,8 +36,6 @@
 //! - Static `.astro` ids are checked per document only; ids created by the
 //!   stock workbench at runtime are outside this lexical scan.
 
-use std::collections::BTreeMap;
-
 /// Runs the duplicate identity validation checks.
 pub fn Run(Options:&Options::Struct) -> Report::Report {
 	let Root = Options.Root_Path();
@@ -252,6 +250,81 @@ fn Quoted_Values(Body:&str) -> Vec<String> {
 	Out
 }
 
+/// Scan one generated bridge adapter file for channel-table identities.
+fn Scan_Bridge_File(
+	Root:&std::path::Path,
+	File:&std::path::Path,
+) -> (String, Result<usize, String>, Vec<String>) {
+	let Path = File
+		.strip_prefix(Root)
+		.unwrap_or(File)
+		.display()
+		.to_string()
+		.replace('\\', "/");
+
+	let Text = match std::fs::read_to_string(File) {
+		Ok(Text) => Text,
+
+		Err(Error) => {
+			return (Path.clone(), Err(format!("{Path}: {Error}")), Vec::new());
+		},
+	};
+
+	let Lines:Vec<&str> = Text.lines().collect();
+
+	let mut Arrays = 0usize;
+
+	let mut Problems:Vec<String> = Vec::new();
+
+	let mut Index = 0usize;
+
+	while Index < Lines.len() {
+		let Line = Lines[Index].trim_start();
+
+		if Line.starts_with("export const ")
+			&& Line.contains("Channels: readonly SkyBridgeChannelRow[] = [")
+		{
+			let Name = Line["export const ".len()..]
+				.split(':')
+				.next()
+				.unwrap_or("Channels")
+				.trim();
+
+			let mut Body = String::new();
+
+			Index += 1;
+
+			while Index < Lines.len() {
+				if Lines[Index].trim_start().starts_with(']') {
+					break;
+				}
+
+				Body.push_str(Lines[Index]);
+
+				Body.push('\n');
+
+				Index += 1;
+			}
+
+			Arrays += 1;
+
+			for Field in ["Key", "Channel", "SkyEvent", "Relay"] {
+				let Values = Field_Values(&Body, Field);
+
+				for Duplicate in Find_Duplicates(&Values) {
+					Problems.push(format!(
+						"{Path}: duplicate {Field} `{Duplicate}` in `{Name}`"
+					));
+				}
+			}
+		}
+
+		Index += 1;
+	}
+
+	(Path, Ok(Arrays), Problems)
+}
+
 /// Check every `Sky*Channels` table in the generated Sky bridge adapter family
 /// modules.
 fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
@@ -277,77 +350,32 @@ fn Check_Bridge_Channels(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	Paths.sort();
 
+	// Each bridge adapter file is independent; scan concurrently on the shared
+	// Maintain pool and fold in sorted path order below so read errors, array
+	// counts and duplicate rows keep the sequential order.
+	let Scans:Vec<(String, Result<usize, String>, Vec<String>)> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Paths, |File| {
+			Ok::<_, ::Generator::Runtime::Error::Enum>(
+				Scan_Bridge_File(Root, File),
+			)
+		})
+		.unwrap_or_else(|_| {
+			Paths.iter().map(|File| Scan_Bridge_File(Root, File)).collect()
+		});
+
 	let mut Arrays = 0usize;
 
 	let mut Problems:Vec<String> = Vec::new();
 
-	for File in Paths {
-		let Path = File
-			.strip_prefix(Root)
-			.unwrap_or(&File)
-			.display()
-			.to_string()
-			.replace('\\', "/");
+	for (_, Outcome, File_Problems) in Scans {
+		match Outcome {
+			Ok(Count) => Arrays += Count,
 
-		let Text = match std::fs::read_to_string(&File) {
-			Ok(Text) => Text,
-
-			Err(Error) => {
-				Out.Error("sky-bridge-channels", &format!("{Path}: {Error}"));
-
-				continue;
-			},
-		};
-
-		let Lines:Vec<&str> = Text.lines().collect();
-
-		let mut Index = 0usize;
-
-		while Index < Lines.len() {
-			let Line = Lines[Index].trim_start();
-
-			if Line.starts_with("export const ")
-				&& Line.contains("Channels: readonly SkyBridgeChannelRow[] = [")
-			{
-				let Name = Line["export const ".len()..]
-					.split(':')
-					.next()
-					.unwrap_or("Channels")
-					.trim();
-
-				let mut Body = String::new();
-
-				Index += 1;
-
-				while Index < Lines.len() {
-					if Lines[Index].trim_start().starts_with(']') {
-						break;
-					}
-
-					Body.push_str(Lines[Index]);
-
-					Body.push('\n');
-
-					Index += 1;
-				}
-
-				Arrays += 1;
-
-				for Field in ["Key", "Channel", "SkyEvent", "Relay"] {
-					let Values = Field_Values(&Body, Field);
-
-					for Duplicate in Find_Duplicates(&Values) {
-						Problems.push(format!(
-							"{Path}: duplicate {Field} `{Duplicate}` in `{Name}`"
-						));
-					}
-				}
-			}
-
-			Index += 1;
+			Err(Detail) => Out.Error("sky-bridge-channels", &Detail),
 		}
-	}
 
+		Problems.extend(File_Problems);
+	}
 	if Arrays == 0 {
 		Out.Error(
 			"sky-bridge-channels",
@@ -453,30 +481,78 @@ fn Check_Shell_IDs(Root:&std::path::Path, Out:&mut Report::Report) {
 
 	let Start = Root.join("Element/Sky/Source");
 
-	let Files = Walk(&Start, &Walk_Options);
+	let Files:Vec<(String, std::path::PathBuf)> =
+		Walk(&Start, &Walk_Options)
+			.into_iter()
+			.map(|File| (Relative_To(Root, &File), File))
+			.collect();
+
+	// Each static document's DOM-id scan is independent; scan concurrently on
+	// the shared Maintain pool and fold in walk order below so the scanned count
+	// and duplicate rows keep the sequential order.
+	let Scans:Vec<Option<Vec<String>>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Files, |(Relative, File)| {
+			let Scan:Option<Vec<String>> = match std::fs::read_to_string(File)
+			{
+				Ok(Text) => {
+					let IDs = Attribute_Values(&Text, "id");
+
+					Some(
+						Find_Duplicates(&IDs)
+							.into_iter()
+							.map(|Duplicate| {
+								format!(
+									"{Relative}: duplicate static DOM id `{Duplicate}`"
+								)
+							})
+							.collect(),
+					)
+				},
+
+				Err(_) => None,
+			};
+
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan)
+		})
+		.unwrap_or_else(|_| {
+			Files
+				.iter()
+				.map(|(Relative, File)| {
+					match std::fs::read_to_string(File) {
+						Ok(Text) => {
+							let IDs = Attribute_Values(&Text, "id");
+
+							Some(
+								Find_Duplicates(&IDs)
+									.into_iter()
+									.map(|Duplicate| {
+										format!(
+											"{Relative}: duplicate static DOM id `{Duplicate}`"
+										)
+									})
+									.collect(),
+							)
+						},
+
+						Err(_) => None,
+					}
+				})
+				.collect()
+		});
 
 	let mut Problems:Vec<String> = Vec::new();
 
 	let mut Scanned = 0usize;
 
-	for File in Files {
-		let Relative = Relative_To(Root, &File);
-
-		let Ok(Text) = std::fs::read_to_string(&File) else {
+	for Scan in Scans {
+		let Some(Local) = Scan else {
 			continue;
 		};
 
 		Scanned += 1;
 
-		let IDs = Attribute_Values(&Text, "id");
-
-		for Duplicate in Find_Duplicates(&IDs) {
-			Problems.push(format!(
-				"{Relative}: duplicate static DOM id `{Duplicate}`"
-			));
-		}
+		Problems.extend(Local);
 	}
-
 	if Problems.is_empty() {
 		Out.Pass(
 			"dom-shell-ids",
@@ -609,7 +685,7 @@ fn Attribute_Values(Text:&str, Attribute:&str) -> Vec<String> {
 
 /// Sorted duplicate values with their occurrence counts.
 fn Find_Duplicates(Values:&[String]) -> Vec<String> {
-	let mut Counts:BTreeMap<String, usize> = BTreeMap::new();
+	let mut Counts:BBTreeMap<String, usize> = BBTreeMap::new();
 
 	for Value in Values {
 		*Counts.entry(Value.clone()).or_insert(0) += 1;
@@ -624,6 +700,8 @@ fn Find_Duplicates(Values:&[String]) -> Vec<String> {
 
 #[cfg(test)]
 mod Tests {
+	use bbtree::unsync::BBTreeMap;
+
 	use super::{
 		Attribute_Values,
 		Field_Values,

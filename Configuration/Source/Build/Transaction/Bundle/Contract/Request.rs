@@ -49,7 +49,7 @@ pub struct Struct {
 
 	/// Build defines carried by the request.
 	#[serde(rename = "defines")]
-	pub Defines:BTreeMap<String, String>,
+	pub Defines:BBTreeMap<String, String>,
 
 	/// Module specifiers the bundle leaves external.
 	#[serde(rename = "externals")]
@@ -64,11 +64,9 @@ pub struct Struct {
 	pub Cache_Key:String,
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet, HashMap},
-	path::{Component, Path, PathBuf},
-};
+use std::path::{Component, Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use serde::{Deserialize, Serialize};
 use ::Generator::Runtime::Error::{Enum, Result::Type};
 

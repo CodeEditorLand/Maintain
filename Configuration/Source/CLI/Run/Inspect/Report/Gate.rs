@@ -2,19 +2,122 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Out>) -> Type<()>`: the `Gate` verb: Run the shared-model validation
-//!   gates.
+//! - `Fn(Out, Changed, Affected, Owner, Generator, Shard, Plan, Full, Release,
+//!   Outcomes, JSON, JSONL) -> Type<()>`: the `Gate` verb.
+//!   - Without a selection flag: run the full release gate `Gate::Fn()` (all
+//!     `Gate::Checks` rows and all derivation gates, through the shared stage
+//!     cache), then the shell and boundary checks.
+//!   - With `--Changed`, `--Affected`, `--Owner`, `--Generator` or `--Shard`:
+//!     build the deterministic `Validate::Select::Plan`, print it, and run only
+//!     the impacted checks through `Gate::Incremental::Run_Request`; selected
+//!     validators collapse into `ValidationHarnessCheck`. Unmapped changed
+//!     files fall back to the full uncached gate.
+//!   - `--Full` / `--Release`: bypass every gate cache (whole-harness and
+//!     per-check) and ignore every selection flag; run
+//!     `Gate::Incremental::Run_Full_Uncached` so every check runs fresh and the
+//!     run never narrows.
+//!   - `--Plan`: print the plan only and run no gate; an unknown owner or
+//!     generator, a git failure or a plan build failure is refused.
+//!   - `--JSON`: print the gate report through the shared
+//!     `Validate::Report::Print_With_Extras` owner with `selection`, `outcomes`,
+//!     `savings` and `full` keys; `--JSONL` prints the report JSONL, the shared
+//!     outcomes JSONL and one savings line; `--Outcomes` prints the shared
+//!     verification outcomes and a selection/cache savings summary in text.
+//!   - Shell and boundary checks always run after gate outcomes; every outcome
+//!     is written to `--Out` when present; any failed outcome is refused with
+//!     the failed names.
+//! - `MUST NOT` parse flags or decide selection policy here (mechanism: clap
+//!   owns flag spelling and `Validate::Select`/`Gate::Incremental` own
+//!   selection).
 //!
 //! ## Limits
 //!
-//! - Owns one `CLI::Verb::Enum` arm; the dispatcher is
-//!   `CLI::Run::Contract::Dispatch::Fn`.
+//! - `--Plan` is informational and returns `Ok(())`; it runs no gate and no
+//!   boundary check.
+//! - Full Gate remains available for release/final verification by omitting
+//!   every selection flag; `--Full` / `--Release` force the uncached complete
+//!   matrix, and `LAND_REACTOR_BUILD=0` disables every stage cache globally.
 
 /// Run the shared-model validation gates.
-pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
+pub fn Fn(
+	Out:Option<std::path::PathBuf>,
+
+	Changed:bool,
+
+	Affected:Vec<String>,
+
+	Owner:Vec<String>,
+
+	Generator:Vec<String>,
+
+	Shard:Vec<String>,
+
+	Plan:bool,
+
+	Full:bool,
+
+	Release:bool,
+
+	Show_Outcomes:bool,
+
+	JSON:bool,
+
+	JSONL:bool,
+) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	let mut Outcomes = crate::Gate::Fn();
+	let Force_Full = Full || Release;
+
+	let Selection_Requested = !Force_Full
+		&& (Changed
+			|| !Affected.is_empty()
+			|| !Owner.is_empty()
+			|| !Generator.is_empty()
+			|| !Shard.is_empty());
+
+	let mut Outcomes:Vec<crate::Gate::Outcome::Struct> = Vec::new();
+
+	let mut Selection:Option<crate::Validate::Select::Plan> = None;
+
+	if Selection_Requested || Plan {
+		let Request = match Force_Full {
+			true => crate::Validate::Select::Request::default(),
+
+			false => crate::Validate::Select::Request {
+				Changed,
+
+				Affected,
+
+				Owners:Owner,
+
+				Generators:Generator,
+
+				Shards:Shard,
+			},
+		};
+
+		if Plan {
+			let Selected = crate::Validate::Select::Build(&LandRoot, &Request)
+				.map_err(Enum::Refused)?;
+
+			Selected.Print(false);
+
+			return Ok(());
+		}
+
+		let Result = crate::Gate::Incremental::Run_Request(&LandRoot, &Request)
+			.map_err(Enum::Refused)?;
+
+		Result.Plan.Print(false);
+
+		Outcomes = Result.Outcomes;
+
+		Selection = Some(Result.Plan);
+	} else if Force_Full {
+		Outcomes = crate::Gate::Incremental::Run_Full_Uncached(&LandRoot);
+	} else {
+		Outcomes = crate::Gate::Fn();
+	}
 
 	Outcomes.extend(crate::Gate::Shell::Fn(&LandRoot));
 
@@ -65,8 +168,6 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 			false => Evidential::Record::Word::Enum::Enum::Fail,
 		};
 
-		::Runtime::Report::Line::Fn(Word, &[&Each.Name, &Each.Detail]);
-
 		Lines.push_str(&Evidential::Record::Text::Fn(
 			Word,
 			&[&Each.Name, &Each.Detail],
@@ -76,6 +177,106 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 
 		if !Each.Passed {
 			Failed.push(Each.Name.clone());
+		}
+	}
+
+	let Report = crate::Validate::Report::Report {
+		Name:String::from("gate"),
+
+		Results:Outcomes
+			.iter()
+			.map(|Each| crate::Validate::Report::Result {
+				Check:Each.Name.clone(),
+
+				Detail:Each.Detail.clone(),
+
+				Level:match Each.Passed {
+					true => crate::Validate::Report::Level::Pass,
+
+					false => crate::Validate::Report::Level::Error,
+				},
+			})
+			.collect(),
+	};
+
+	let Impact = match &Selection {
+		Some(Plan) => crate::Validate::Impact::Closure_From_Plan(&LandRoot, Plan),
+
+		None => crate::Validate::Impact::Closure_JSON(
+			&LandRoot,
+			&crate::Validate::Select::Request::default(),
+		),
+	}
+	.unwrap_or_else(|Why| serde_json::json!({ "error": Why }));
+
+	let Extras:Vec<(&str, serde_json::Value)> = vec![
+		("full", serde_json::json!(Force_Full)),
+		("impact", Impact),
+		(
+			"outcomes",
+			crate::Validate::Incremental::Outcomes_JSON(&LandRoot),
+		),
+		(
+			"savings",
+			crate::Validate::Incremental::Savings_JSON(
+				&LandRoot,
+				Selection.as_ref(),
+				&Hosted::Stage::Read(),
+				"Maintain.Gate",
+			),
+		),
+		(
+			"selection",
+			Selection
+				.as_ref()
+				.map(|Each| Each.To_JSON())
+				.unwrap_or(serde_json::Value::Null),
+		),
+	];
+
+	if JSON {
+		Report.Print_With_Extras(true, false, false, &Extras);
+	} else if JSONL {
+		print!("{}", Report.To_JSONL(false));
+
+		print!("{}", crate::Validate::Incremental::Outcomes_JSONL(&LandRoot));
+
+		let Savings = crate::Validate::Incremental::Savings_JSON(
+			&LandRoot,
+			Selection.as_ref(),
+			&Hosted::Stage::Read(),
+			"Maintain.Gate",
+		);
+
+		println!("{}", serde_json::json!({"kind":"savings","savings":Savings}));
+	} else {
+		for Each in &Outcomes {
+			let Word = match Each.Passed {
+				true => Evidential::Record::Word::Enum::Enum::Pass,
+
+				false => Evidential::Record::Word::Enum::Enum::Fail,
+			};
+
+			::Runtime::Report::Line::Fn(Word, &[&Each.Name, &Each.Detail]);
+		}
+
+		if Show_Outcomes {
+			crate::Validate::Incremental::Print_Outcomes(
+				&LandRoot,
+				false,
+				false,
+				false,
+			);
+
+			println!(
+				"SAVINGS {}",
+				crate::Validate::Incremental::Savings_Summary(
+					&LandRoot,
+					Selection.as_ref(),
+					&Hosted::Stage::Read(),
+					"Maintain.Gate",
+				)
+			);
 		}
 	}
 
@@ -103,5 +304,6 @@ pub fn Fn(Out:Option<std::path::PathBuf>) -> Type<()> {
 	}
 }
 
-use ::Generator::Runtime::Error::Result::Type;
+use ::Generator::Runtime::Error::{Enum, Result::Type};
+
 use ::Runtime::Root;

@@ -45,6 +45,7 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
+use bbtree::unsync::BBTreeMap;
 use Derive::FactKeys;
 
 /// A typed protocol fact carrying only the given channels.
@@ -71,7 +72,7 @@ fn Protocol_Fact(
 
 			ShapeNames:Vec::new(),
 
-			ShapeMethods:std::collections::BTreeMap::new(),
+			ShapeMethods:BBTreeMap::new(),
 
 			DollarMethods:0,
 
@@ -286,10 +287,7 @@ fn Committed_Keys_And_Certificate_Are_Fresh() {
 }
 
 fn Temp_Root(Tag:&str) -> std::path::PathBuf {
-	let Path = std::env::temp_dir()
-		.join(format!("land-factkeys-{Tag}-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Path);
+	let Path = TestSupport::Scratch::Dir::Fn("land-factkeys", Tag);
 
 	std::fs::create_dir_all(Path.join("Target"))
 		.expect("creates target directory");
@@ -310,7 +308,7 @@ fn Temp_Root(Tag:&str) -> std::path::PathBuf {
 
 			ShapeNames:Vec::new(),
 
-			ShapeMethods:std::collections::BTreeMap::new(),
+			ShapeMethods:BBTreeMap::new(),
 
 			DollarMethods:0,
 
@@ -406,12 +404,7 @@ fn Write_Is_If_Changed_And_Check_Detects_Stale() {
 
 #[test]
 fn Write_Refuses_Missing_Input() {
-	let Root = std::env::temp_dir()
-		.join(format!("land-factkeys-missing-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
-
-	std::fs::create_dir_all(&Root).expect("creates temp root");
+	let Root = TestSupport::Scratch::Dir::Fn("land-factkeys", "missing");
 
 	assert!(FactKeys::Write::Fn(&Root).is_err());
 

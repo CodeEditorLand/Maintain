@@ -36,6 +36,7 @@
 
 use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use Hosted::Derivation::{
 	Context,
 	Domain as DerivationDomain,
@@ -300,7 +301,7 @@ impl DerivationDomain for Domain {
 			),
 		}];
 
-		let mut Metadata = std::collections::BTreeMap::new();
+		let mut Metadata = BBTreeMap::new();
 
 		Metadata.insert(
 			String::from("Summary"),

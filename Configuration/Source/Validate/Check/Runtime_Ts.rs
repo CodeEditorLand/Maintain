@@ -33,6 +33,8 @@
 //! - The closure walks workspace members only; external crates are named by the
 //!   dependency edge that reaches them but their own manifests are not read.
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
 use crate::Validate::{
 	Options,
 	Parse,
@@ -161,8 +163,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		}
 	}
 
-	let mut Alias_To_Package:std::collections::BTreeMap<String, String> =
-		std::collections::BTreeMap::new();
+	let mut Alias_To_Package:BBTreeMap<String, String> = BBTreeMap::new();
 
 	if let Some(Dependencies) = Root_Cargo
 		.as_ref()
@@ -195,10 +196,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		})
 		.unwrap_or_default();
 
-	let mut Crates:std::collections::BTreeMap<
-		String,
-		(std::collections::BTreeSet<String>, String),
-	> = std::collections::BTreeMap::new();
+	let mut Crates:BBTreeMap<String, (BBTreeSet<String>, String)> =
+		BBTreeMap::new();
 
 	for Member in &Members {
 		let Manifest_Path = Root.join(Member).join("Cargo.toml");
@@ -231,8 +230,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			continue;
 		};
 
-		let mut Normal_Deps:std::collections::BTreeSet<String> =
-			std::collections::BTreeSet::new();
+		let mut Normal_Deps:BBTreeSet<String> = BBTreeSet::new();
 
 		let mut Tables:Vec<&toml::Value> = Vec::new();
 
@@ -276,11 +274,9 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			"'Mountain' not found in Cargo.toml [workspace].members",
 		);
 	} else {
-		let mut Parents:std::collections::BTreeMap<String, String> =
-			std::collections::BTreeMap::new();
+		let mut Parents:BBTreeMap<String, String> = BBTreeMap::new();
 
-		let mut Seen:std::collections::BTreeSet<String> =
-			std::collections::BTreeSet::new();
+		let mut Seen:BBTreeSet<String> = BBTreeSet::new();
 
 		Seen.insert(Start.to_string());
 

@@ -76,11 +76,7 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		Max_Bytes:None,
 	};
 
-	let mut Documents = 0usize;
-
-	let mut References = 0usize;
-
-	let mut Broken:Vec<String> = Vec::new();
+	let mut Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
 
 	for File in Walk(&Root, &Walk_Options) {
 		let Relative = Relative_To(&Root, &File);
@@ -89,66 +85,50 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			continue;
 		}
 
-		let Ok(Text) = std::fs::read_to_string(&File) else {
+		Candidates.push((Relative, File));
+	}
+
+	// Each authored document's generated-reference scan is independent; scan
+	// concurrently on the shared Maintain pool and fold in walk order below so
+	// reference totals and broken-link rows keep the sequential order.
+	let Scans:Vec<Option<(usize, Vec<String>)>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(Relative, File)| {
+			let Scan = match std::fs::read_to_string(File) {
+				Ok(Text) => Some(Scan_Document(&Root, Relative, &Text)),
+
+				Err(_) => None,
+			};
+
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Scan)
+		})
+		.unwrap_or_else(|_| {
+			Candidates
+				.iter()
+				.map(|(Relative, File)| match std::fs::read_to_string(File) {
+					Ok(Text) => Some(Scan_Document(&Root, Relative, &Text)),
+
+					Err(_) => None,
+				})
+				.collect()
+		});
+
+	let mut Documents = 0usize;
+
+	let mut References = 0usize;
+
+	let mut Broken:Vec<String> = Vec::new();
+
+	for Scan in Scans {
+		let Some((Count, Problems)) = Scan else {
 			continue;
 		};
 
 		Documents += 1;
 
-		for (Index, Line) in Text.lines().enumerate() {
-			let Line_Number = Index + 1;
+		References += Count;
 
-			for Token in Backticked_Tokens(Line) {
-				let Clean = Clean_Token(&Token);
-
-				if !Is_Generated_Reference(&Clean) {
-					continue;
-				}
-
-				if Clean.starts_with("Target/") {
-					continue;
-				}
-
-				References += 1;
-
-				if !Resolves(&Root, &Clean, &Relative) {
-					Broken.push(format!(
-						"{Relative}:{Line_Number}: `{Clean}` resolves to no existing or declared generated artifact"
-					));
-				}
-			}
-
-			for Target in Link_Targets(Line) {
-				let Clean = Clean_Token(&Target);
-
-				if !Is_Generated_Reference(&Clean)
-					|| Clean.starts_with("Target/")
-				{
-					continue;
-				}
-
-				References += 1;
-
-				let Candidate = if let Some(Rest) = Clean.strip_prefix('/') {
-					Normalize(Rest)
-				} else {
-					let Directory = Relative
-						.rsplit_once('/')
-						.map(|(Each, _)| Each)
-						.unwrap_or("");
-
-					Normalize(&format!("{Directory}/{Clean}"))
-				};
-
-				if !Exists(&Root, &Candidate) && !Is_Declared(&Candidate) {
-					Broken.push(format!(
-						"{Relative}:{Line_Number}: link `{Clean}` resolves to `{Candidate}`, which is not an existing or declared generated artifact"
-					));
-				}
-			}
-		}
+		Broken.extend(Problems);
 	}
-
 	if Broken.is_empty() {
 		Out.Pass(
 			"generated-doc-links",
@@ -167,6 +147,72 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 }
 
 /// Whether one Markdown file is an authored current document.
+/// Scan one authored document for generated-path references and broken links.
+fn Scan_Document(
+	Root:&std::path::Path,
+	Relative:&str,
+	Text:&str,
+) -> (usize, Vec<String>) {
+	let mut References = 0usize;
+
+	let mut Broken:Vec<String> = Vec::new();
+
+	for (Index, Line) in Text.lines().enumerate() {
+		let Line_Number = Index + 1;
+
+		for Token in Backticked_Tokens(Line) {
+			let Clean = Clean_Token(&Token);
+
+			if !Is_Generated_Reference(&Clean) {
+				continue;
+			}
+
+			if Clean.starts_with("Target/") {
+				continue;
+			}
+
+			References += 1;
+
+			if !Resolves(Root, &Clean, Relative) {
+				Broken.push(format!(
+					"{Relative}:{Line_Number}: `{Clean}` resolves to no existing or declared generated artifact"
+				));
+			}
+		}
+
+		for Target in Link_Targets(Line) {
+			let Clean = Clean_Token(&Target);
+
+			if !Is_Generated_Reference(&Clean)
+				|| Clean.starts_with("Target/")
+			{
+				continue;
+			}
+
+			References += 1;
+
+			let Candidate = if let Some(Rest) = Clean.strip_prefix('/') {
+				Normalize(Rest)
+			} else {
+				let Directory = Relative
+					.rsplit_once('/')
+					.map(|(Each, _)| Each)
+					.unwrap_or("");
+
+				Normalize(&format!("{Directory}/{Clean}"))
+			};
+
+			if !Exists(Root, &Candidate) && !Is_Declared(&Candidate) {
+				Broken.push(format!(
+					"{Relative}:{Line_Number}: link `{Clean}` resolves to `{Candidate}`, which is not an existing or declared generated artifact"
+				));
+			}
+		}
+	}
+
+	(References, Broken)
+}
+
 fn Is_Authored_Document(Relative:&str) -> bool {
 	let Name = Relative.rsplit('/').next().unwrap_or(Relative);
 
@@ -320,14 +366,14 @@ fn Is_Declared(Candidate:&str) -> bool {
 			|| Declared.starts_with(&format!("{Candidate}/"))
 	};
 
-	for Each in ::Generator::Registry::Generators() {
+	for Each in ::GeneratorRegistry::Generators() {
 		if Each.Outputs.iter().chain(Each.Inputs.iter()).any(|Raw| Covered(Raw))
 		{
 			return true;
 		}
 	}
 
-	for Each in ::Generator::Registry::Derivations() {
+	for Each in ::GeneratorRegistry::Derivations() {
 		if Each
 			.Ledger
 			.Outputs
@@ -339,7 +385,7 @@ fn Is_Declared(Candidate:&str) -> bool {
 		}
 	}
 
-	for Each in ::Generator::Registry::Other_Artifacts() {
+	for Each in ::GeneratorRegistry::Other_Artifacts() {
 		if Each
 			.Ledger
 			.Outputs

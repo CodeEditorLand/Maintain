@@ -55,11 +55,11 @@ use LibraryMaintain::Derivation::{Catalog, TestBuild};
 fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).join("../..") }
 
 fn Write_File(Path:&Path, Text:&str) {
-	if let Some(Parent) = Path.parent() {
-		std::fs::create_dir_all(Parent).expect("fixture parent");
-	}
+	let Parent = Path.parent().expect("fixture parent");
 
-	std::fs::write(Path, Text).expect("fixture file");
+	let Name = Path.file_name().expect("file name").to_string_lossy();
+
+	TestSupport::Scratch::Write::Fn(Parent, &Name, Text);
 }
 
 fn Copy_Tree(From:&Path, To:&Path) {
@@ -208,8 +208,10 @@ fn TestBuildContract_Derives_Real_Contract_And_Reuses() {
 
 	assert!(Problems.is_empty(), "certificate problems: {Problems:?}");
 
-	let Fresh =
-		::Generator::Provenance::Digest::Fresh_Certificate(&First.Certificate, &Root);
+	let Fresh = ::Generator::Provenance::Digest::Fresh_Certificate(
+		&First.Certificate,
+		&Root,
+	);
 
 	assert!(Fresh.is_empty(), "certificate freshness: {Fresh:?}");
 
@@ -241,10 +243,8 @@ fn TestBuildContract_Derives_Real_Contract_And_Reuses() {
 fn TestBuildContract_Rejects_Drifted_Scratch_Tree() {
 	let Root = root();
 
-	let Scratch = std::env::temp_dir()
-		.join(format!("maintain-test-build-contract-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Scratch);
+	let Scratch =
+		TestSupport::Scratch::Dir::Fn("maintain-test-build-contract", "tree");
 
 	for Relative in [
 		TestBuild::Harness_Manifest_Relative,

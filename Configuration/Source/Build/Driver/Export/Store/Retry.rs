@@ -6,7 +6,7 @@ pub(crate) fn Fn<T>(Op:impl Fn() -> Result<T, String>) -> Result<T, String> {
 	Tabular::Storage::Open::Lock::Retry::Fn(Op)
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Build::Driver::{
 	Export::{

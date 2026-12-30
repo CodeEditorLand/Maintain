@@ -5,7 +5,7 @@ pub(crate) fn Fn(Command:&[String]) -> bool {
 	crate::Build::Driver::CLI::Stage::Tauri_Command::Is(Command, "dev")
 }
 
-use std::{collections::HashMap, process::Stdio};
+use std::process::Stdio;
 
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Runtime::Report;

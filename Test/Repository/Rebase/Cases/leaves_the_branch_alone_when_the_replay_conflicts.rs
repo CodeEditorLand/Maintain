@@ -26,8 +26,7 @@ fn Fn() {
 		"their change",
 	);
 
-	LibraryMaintain::Repository::Upkeep::Mirror::Rebase::Fn(&At, true, false)
-		.expect("rebase");
+	::Repository::Upkeep::Mirror::Rebase::Fn(&At, true, false).expect("rebase");
 
 	assert_eq!(
 		crate::Support::Tip::Fn(&Handle, "Integration"),

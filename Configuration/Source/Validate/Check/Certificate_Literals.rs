@@ -7,10 +7,10 @@
 //!   `Hosted::Certificate::JSON(...)`. Certificates are built through
 //!   `Hosted::Provenance::Emit::{Draft, Attach, JSON}` so the schema, machine,
 //!   generator identity, regen command and canonical row order have one owner.
-//! - Scanned roots: Maintain (including its `Derive` and `Generator` leaf
-//!   crates), Rest, Common, Exchange, Mountain and the Store/Hosted/Eliminate
-//!   Substrate sources. Generated output, tests, fixtures, documentation,
-//!   vendored code and `Target`/`node_modules` are excluded.
+//! - Scanned roots: Maintain (including all of its leaf crates), Rest, Common,
+//!   Exchange, Mountain and the Store/Hosted/Eliminate Substrate sources.
+//!   Generated output, tests, fixtures, documentation, vendored code and
+//!   `Target`/`node_modules` are excluded.
 //! - A return type (`-> Hosted::Derivation::Certificate {`) is not a literal
 //!   and is not reported.
 //! - `MUST` report every hit, not stop at the first.
@@ -41,10 +41,18 @@ const Roots:&[&str] = &[
 	"Element/Maintain/Derive/Source",
 	"Element/Maintain/Implementation/Source",
 	"Element/Maintain/Generator/Source",
+	"Element/Maintain/GeneratorRegistry/Source",
 	"Element/Maintain/Runtime/Source",
 	"Element/Maintain/Codegen/Source",
 	"Element/Maintain/FeatureCore/Source",
+	"Element/Maintain/Format/Source",
+	"Element/Maintain/Icon/Source",
 	"Element/Maintain/Knowledge/Source",
+	"Element/Maintain/Oracle/Source",
+	"Element/Maintain/Query/Source",
+	"Element/Maintain/Release/Source",
+	"Element/Maintain/Repository/Source",
+	"Element/Maintain/Scenario/Source",
 	"Element/Rest/Configuration/Source",
 	"Element/Common/Configuration/Source",
 	"Element/Exchange/Configuration/Source",

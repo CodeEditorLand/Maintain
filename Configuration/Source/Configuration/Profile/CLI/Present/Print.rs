@@ -10,14 +10,10 @@
 //!   the shared contract.
 
 /// Print a resolved environment map.
-pub fn Fn(EnvironmentVariables:&HashMap<String, String>, Indent:&str) {
+pub fn Fn(EnvironmentVariables:&BBTreeMap<String, String>, Indent:&str) {
 	println!("\nResolved Environment:");
 
-	let mut SortedEnvironment:Vec<_> = EnvironmentVariables.iter().collect();
-
-	SortedEnvironment.sort_by_key(|(Key, _)| Key.as_str());
-
-	for (Key, Value) in SortedEnvironment {
+	for (Key, Value) in EnvironmentVariables {
 		println!(
 			"{Indent}{:<25} = {}",
 			Key,
@@ -30,4 +26,4 @@ pub fn Fn(EnvironmentVariables:&HashMap<String, String>, Indent:&str) {
 	}
 }
 
-use std::collections::HashMap;
+use bbtree::unsync::BBTreeMap;

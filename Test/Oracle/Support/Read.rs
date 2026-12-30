@@ -16,4 +16,4 @@ pub(crate) fn Fn(Text:&str) -> Oracle::Record::Report::Struct {
 
 use std::path::Path;
 
-use LibraryMaintain::Oracle;
+use Oracle;

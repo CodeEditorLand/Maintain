@@ -38,6 +38,8 @@
 //!   them is the follow-up once a crate's import count is zero. This gate keeps
 //!   new direct imports from being introduced.
 
+use bbtree::unsync::BBTreeMap;
+
 use crate::Validate::{
 	Options,
 	Report,
@@ -169,7 +171,7 @@ pub struct Counts {
 	pub Files_Allowed:usize,
 
 	/// Per-scope direct-import file counts.
-	pub Scopes:std::collections::BTreeMap<String, usize>,
+	pub Scopes:BBTreeMap<String, usize>,
 
 	/// Sample paths for files with direct imports.
 	pub Direct_Samples:Vec<String>,
@@ -318,6 +320,8 @@ pub fn Scan(Root:&std::path::Path) -> Counts {
 		Max_Bytes:None,
 	};
 
+	let mut Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Directory in Roots {
 		let Start = Root.join(Directory);
 
@@ -334,13 +338,84 @@ pub fn Scan(Root:&std::path::Path) -> Counts {
 				continue;
 			}
 
-			let Ok(Text) = Read_Text(&File) else {
-				continue;
+			Candidates.push((Relative, File));
+		}
+	}
+
+	// Each file's read and regex/token scan is independent; scan concurrently
+	// on the shared Maintain pool and merge the per-file counts in walk order
+	// below, preserving the 12-sample caps and scope counts of a sequential
+	// pass.
+	let Outcomes:Vec<Option<Counts>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(Relative, File)| {
+			let Outcome = match Read_Text(File) {
+				Ok(Text) => {
+					let mut Local = Counts::default();
+
+					Scan_Text(Relative, &Text, &mut Local);
+
+					Some(Local)
+				},
+
+				Err(_) => None,
 			};
 
-			Counts.Files_Scanned += 1;
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Outcome)
+		})
+		.unwrap_or_else(|_| {
+			Candidates
+				.iter()
+				.map(|(Relative, File)| match Read_Text(File) {
+					Ok(Text) => {
+						let mut Local = Counts::default();
 
-			Scan_Text(&Relative, &Text, &mut Counts);
+						Scan_Text(Relative, &Text, &mut Local);
+
+						Some(Local)
+					},
+
+					Err(_) => None,
+				})
+				.collect()
+		});
+
+	for Outcome in Outcomes {
+		let Some(Local) = Outcome else {
+			continue;
+		};
+
+		Counts.Files_Scanned += 1;
+
+		Counts.Direct_Import_Files += Local.Direct_Import_Files;
+
+		Counts.Direct_Import_Lines += Local.Direct_Import_Lines;
+
+		Counts.Ast_Visit_Files += Local.Ast_Visit_Files;
+
+		Counts.Qualified_Path_Lines += Local.Qualified_Path_Lines;
+
+		Counts.Facade_Files += Local.Facade_Files;
+
+		for (Scope, Count) in Local.Scopes {
+			*Counts.Scopes.entry(Scope).or_insert(0) += Count;
+		}
+
+		for Sample in Local.Direct_Samples {
+			if Counts.Direct_Samples.len() < 12 {
+				Counts.Direct_Samples.push(Sample);
+			}
+		}
+
+		for Sample in Local.Qualified_Samples {
+			if Counts.Qualified_Samples.len() < 12 {
+				Counts.Qualified_Samples.push(Sample);
+			}
+		}
+
+		for Sample in Local.Ast_Visit_Samples {
+			if Counts.Ast_Visit_Samples.len() < 12 {
+				Counts.Ast_Visit_Samples.push(Sample);
+			}
 		}
 	}
 

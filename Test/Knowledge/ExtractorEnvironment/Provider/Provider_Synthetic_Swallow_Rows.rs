@@ -5,10 +5,8 @@
 /// validates, and each maps to the swallow rule the Wind shim consumes.
 #[test]
 fn Fn() {
-	let Root = std::env::temp_dir()
-		.join(format!("maintain-provider-swallow-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Root);
+	let Root =
+		TestSupport::Scratch::Dir::Fn("maintain-provider-swallow", "tree");
 
 	let At = Root
 		.join("Element/Common/Configuration/Source/Workbench/IPC/Channel.rs");

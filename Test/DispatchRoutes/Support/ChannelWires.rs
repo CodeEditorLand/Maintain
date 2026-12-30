@@ -1,10 +1,10 @@
 //! # Test::DispatchRoutes::Support::ChannelWires: Read every wire string in `Channel.rs`'s `DefineChannels!` table.
 
 /// Read every wire string in `Channel.rs`'s `DefineChannels!` table.
-pub(crate) fn Fn(Text:&str) -> Result<BTreeSet<String>, String> {
+pub(crate) fn Fn(Text:&str) -> Result<BBTreeSet<String>, String> {
 	let File = syn::parse_file(Text).map_err(|Cause| Cause.to_string())?;
 
-	let mut Wires = BTreeSet::new();
+	let mut Wires = BBTreeSet::new();
 
 	for Item in &File.items {
 		if let Item::Macro(Each) = Item {
@@ -35,6 +35,5 @@ pub(crate) fn Fn(Text:&str) -> Result<BTreeSet<String>, String> {
 	Ok(Wires)
 }
 
-use std::collections::BTreeSet;
-
+use bbtree::unsync::BBTreeSet;
 use syn::{Item, Lit};

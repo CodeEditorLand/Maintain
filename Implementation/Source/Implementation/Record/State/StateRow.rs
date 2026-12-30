@@ -19,4 +19,4 @@ pub struct Struct {
 	pub Meaning:String,
 }
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;

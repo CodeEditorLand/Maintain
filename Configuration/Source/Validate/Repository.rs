@@ -35,10 +35,7 @@
 //!   excluded yields no files, and a missing workspace manifest excludes
 //!   nothing.
 
-use std::{
-	collections::BTreeSet,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 /// Convert a native path to forward slashes.
 pub fn To_Posix(Value:&Path) -> String {
@@ -92,21 +89,19 @@ pub fn SHA256_File(Path:&Path) -> Result<String, String> {
 }
 
 /// Sorted directory entries as `(name, is_dir, is_file)`; an absent or
-/// unreadable directory yields an empty list.
+/// unreadable directory yields an empty list through the shared
+/// `Hosted::Walk::Entries` listing.
 pub fn List_Directory(Directory:&Path) -> Vec<(String, bool, bool)> {
-	let Reader = match std::fs::read_dir(Directory) {
-		Ok(Reader) => Reader,
-
-		Err(_) => return Vec::new(),
-	};
-
 	let mut Out:Vec<(String, bool, bool)> = Vec::new();
 
-	for Entry in Reader.flatten() {
-		let Name = Entry.file_name().to_string_lossy().into_owned();
+	for Path in Hosted::Walk::Entries::Fn(Directory) {
+		let Name = Path
+			.file_name()
+			.map(|Each| Each.to_string_lossy().into_owned())
+			.unwrap_or_default();
 
-		let (Is_Directory, Is_File) = match Entry.file_type() {
-			Ok(File_Type) => (File_Type.is_dir(), File_Type.is_file()),
+		let (Is_Directory, Is_File) = match std::fs::symlink_metadata(&Path) {
+			Ok(Meta) => (Meta.is_dir(), Meta.is_file()),
 
 			Err(_) => (false, false),
 		};
@@ -154,128 +149,56 @@ pub fn Default_Ignore_Directories() -> &'static [&'static str] {
 	&["Target", "node_modules", ".git", ".turbo", ".astro", "dist", "coverage"]
 }
 
-fn Visit(
-	Directory:&Path,
+/// Recursively list files under `Start` in name-sorted depth-first order
+/// through the shared `Hosted::Scan::Files` walker.
+pub fn Walk(Start:&Path, Options:&Walk_Options<'_>) -> Vec<PathBuf> {
+	if !Is_Directory(Start) {
+		return Vec::new();
+	}
 
-	Relative_Directory:&str,
+	let (Root, Excluded) = match Hosted::File::Workspace_Root::Fn(Start) {
+		Some(Root) => {
+			let Prefix = Relative_To(&Root, Start);
 
-	Options:&Walk_Options<'_>,
+			let Excluded = Hosted::Workspace::Exclude_List(&Root);
 
-	Workspace_Prefix:&str,
+			if Hosted::Workspace::Excludes(&Excluded, &Prefix) {
+				return Vec::new();
+			}
 
-	Excluded:&[String],
+			(Some(Root), Excluded)
+		},
 
-	Found:&mut Vec<PathBuf>,
-) {
-	let Reader = match std::fs::read_dir(Directory) {
-		Ok(Reader) => Reader,
-
-		Err(_) => return,
+		None => (None, Vec::new()),
 	};
 
-	let mut Entries:Vec<(String, PathBuf, bool, bool)> = Vec::new();
+	let Scan_Options = Hosted::Scan::Options::Struct {
+		Extensions:&[],
 
-	for Entry in Reader.flatten() {
-		let Name = Entry.file_name().to_string_lossy().into_owned();
+		Suffixes:match Options.Extensions {
+			Some(Suffixes) => Suffixes,
 
-		let Path = Entry.path();
+			None => &[],
+		},
 
-		let (Is_Directory, Is_File) = match Entry.file_type() {
-			Ok(File_Type) => (File_Type.is_dir(), File_Type.is_file()),
+		Skip_Directories:Options.Ignore_Directories,
 
-			Err(_) => continue,
-		};
+		Skip_Directory_Prefix:&[],
 
-		Entries.push((Name, Path, Is_Directory, Is_File));
-	}
+		Skip_File:Options.Ignore_File,
 
-	Entries.sort_by(|A, B| A.0.cmp(&B.0));
+		Excluded:&Excluded,
 
-	for (Name, Path, Is_Directory, Is_File) in Entries {
-		let Relative_Path = match Relative_Directory.is_empty() {
-			true => Name.clone(),
+		Root:Root.as_deref(),
 
-			false => format!("{Relative_Directory}/{Name}"),
-		};
+		Max_Bytes:Options.Max_Bytes,
 
-		if Is_Directory {
-			if Options.Ignore_Directories.iter().any(|Each| *Each == Name) {
-				continue;
-			}
+		Follow_Links:false,
 
-			let Workspace_Relative = match Workspace_Prefix.is_empty() {
-				true => Relative_Path.clone(),
+		Refuse_Errors:false,
+	};
 
-				false => format!("{Workspace_Prefix}/{Relative_Path}"),
-			};
-
-			if Hosted::Workspace::Excludes(Excluded, &Workspace_Relative) {
-				continue;
-			}
-
-			Visit(
-				&Path,
-				&Relative_Path,
-				Options,
-				Workspace_Prefix,
-				Excluded,
-				Found,
-			);
-
-			continue;
-		}
-
-		if !Is_File {
-			continue;
-		}
-
-		if let Some(Extensions) = Options.Extensions {
-			if !Extensions.iter().any(|Extension| Name.ends_with(Extension)) {
-				continue;
-			}
-		}
-
-		if let Some(Ignore) = Options.Ignore_File {
-			if Ignore(&Name) {
-				continue;
-			}
-		}
-
-		if let Some(Max) = Options.Max_Bytes {
-			match std::fs::metadata(&Path) {
-				Ok(Metadata) if Metadata.len() <= Max => {},
-
-				_ => continue,
-			}
-		}
-
-		Found.push(Path);
-	}
-}
-
-/// Recursively list files under `Start` in name-sorted depth-first order.
-pub fn Walk(Start:&Path, Options:&Walk_Options<'_>) -> Vec<PathBuf> {
-	let mut Found:Vec<PathBuf> = Vec::new();
-
-	if Is_Directory(Start) {
-		let (Workspace_Prefix, Excluded) =
-			match Hosted::File::Workspace_Root::Fn(Start) {
-				Some(Root) => {
-					(
-						Relative_To(&Root, Start),
-						Hosted::Workspace::Exclude_List(&Root),
-					)
-				},
-
-				None => (String::new(), Vec::new()),
-			};
-
-		if !Hosted::Workspace::Excludes(&Excluded, &Workspace_Prefix) {
-			Visit(Start, "", Options, &Workspace_Prefix, &Excluded, &mut Found);
-		}
-	}
-
-	Found
+	Hosted::Scan::Files::Fn(Start, &Scan_Options)
 }
 
 /// 1-based line number of a byte offset in `Text`.
@@ -325,9 +248,9 @@ pub struct Diff {
 
 /// Compare two string collections; returns sorted missing and extra lists.
 pub fn Diff_Sets(Expected:&[String], Actual:&[String]) -> Diff {
-	let Expected_Set:BTreeSet<String> = Expected.iter().cloned().collect();
+	let Expected_Set:BBTreeSet<String> = Expected.iter().cloned().collect();
 
-	let Actual_Set:BTreeSet<String> = Actual.iter().cloned().collect();
+	let Actual_Set:BBTreeSet<String> = Actual.iter().cloned().collect();
 
 	Diff {
 		Missing:Expected_Set.difference(&Actual_Set).cloned().collect(),
@@ -372,4 +295,5 @@ pub fn Resolve(Root:&Path, Path:&str) -> PathBuf {
 	}
 }
 
+use bbtree::unsync::BBTreeSet;
 use serde::Serialize as _;

@@ -35,8 +35,8 @@
 //! - Test anchors are checked lexically (file exists and contains the function
 //!   or vitest title); the matrix does not execute tests.
 //! - Rows reference the existing owners (`Validate::Registry`, `Gate::Fn`,
-//!   `Test::Scenario::Builtin`, `Test::Scenario::Assertion`,
-//!   `Test::Scenario::Conformance`, `Ownership`) and duplicate none of them.
+//!   `Scenario::Builtin`, `Scenario::Assertion`, `Scenario::Conformance`,
+//!   `Ownership`) and duplicate none of them.
 
 pub mod Evaluate;
 

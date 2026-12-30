@@ -25,11 +25,9 @@
 //! - `Fingerprint` hashes the direct inputs listed in `Contract` (profile
 //!   sources, the four owning manifests and the FeatureCore source tree).
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use ::FeatureCore::{
 	Model::{
 		Capability_Def,
@@ -65,7 +63,7 @@ impl Input {
 pub fn Fn(Root:&Path) -> Result<Core, String> {
 	let Profiles:Vec<FeatureSnapshot> = Resolve::All(Root)?;
 
-	let Manifests:BTreeMap<String, Vec<String>> =
+	let Manifests:BBTreeMap<String, Vec<String>> =
 		Registry::Read_Manifests(Root)?;
 
 	let Features = Registry::Features();

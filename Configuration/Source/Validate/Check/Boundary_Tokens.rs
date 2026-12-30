@@ -211,50 +211,74 @@ fn Collect(
 		Max_Bytes:None,
 	};
 
+	let mut Candidates:Vec<(String, std::path::PathBuf)> = Vec::new();
+
 	for Base in Roots {
 		for File in Walk(&Root.join(Base), &Walk_Options) {
-			let Relative = Relative_To(Root, &File);
+			Candidates.push((Relative_To(Root, &File), File));
+		}
+	}
 
-			let Text = match std::fs::read_to_string(&File) {
-				Ok(Text) => Text,
+	// Each file's read and token scan is independent; scan concurrently on the
+	// shared Maintain pool and fold in walk order below so hit and ratchet
+	// messages keep the exact sequential order.
+	let Outcomes:Vec<Option<Vec<Hosted::Boundary::Scan::Hit>>> =
+		::Runtime::Pool::Ordered::Fn::Fn(&Candidates, |(_, File)| {
+			let Outcome = match std::fs::read_to_string(File) {
+				Ok(Text) => Some(Hosted::Boundary::Scan::Fn(&Text, Tokens)),
 
-				Err(_) => continue,
+				Err(_) => None,
 			};
 
-			*Scanned += 1;
-
-			let Hits = Hosted::Boundary::Scan::Fn(&Text, Tokens);
-
-			if Hits.is_empty() {
-				continue;
-			}
-
-			if let Some(Index) = Legacy_Files
+			Ok::<_, ::Generator::Runtime::Error::Enum>(Outcome)
+		})
+		.unwrap_or_else(|_| {
+			Candidates
 				.iter()
-				.position(|(Path, ..)| *Path == Relative.as_str())
-			{
-				Legacy_Counts[Index] += Hits.len();
+				.map(|(_, File)| match std::fs::read_to_string(File) {
+					Ok(Text) => Some(Hosted::Boundary::Scan::Fn(&Text, Tokens)),
 
-				let Expected = Legacy_Files[Index].1;
+					Err(_) => None,
+				})
+				.collect()
+		});
 
-				for Hit in Hits.iter().skip(Expected) {
-					New_Hits.push(format!(
-						"{Relative}:{}: raw `{}` exceeds the recorded legacy ratchet of {Expected} hit(s) for this file; migrate through the shared boundary runtime",
+	for ((Relative, _), Outcome) in Candidates.into_iter().zip(Outcomes) {
+		let Some(Hits) = Outcome else {
+			continue;
+		};
 
-						Hit.Line, Hit.Token
-					));
-				}
+		*Scanned += 1;
 
-				continue;
-			}
+		if Hits.is_empty() {
+			continue;
+		}
 
-			for Hit in Hits {
+		if let Some(Index) = Legacy_Files
+			.iter()
+			.position(|(Path, ..)| *Path == Relative.as_str())
+		{
+			Legacy_Counts[Index] += Hits.len();
+
+			let Expected = Legacy_Files[Index].1;
+
+			for Hit in Hits.iter().skip(Expected) {
 				New_Hits.push(format!(
-					"{Relative}:{}: raw `{}` in a protocol handler; decode through the shared boundary runtime (or mark an intentional third-party bridge line `boundary-runtime`)",
+					"{Relative}:{}: raw `{}` exceeds the recorded legacy ratchet of {Expected} hit(s) for this file; migrate through the shared boundary runtime",
 
 					Hit.Line, Hit.Token
 				));
 			}
+
+			continue;
+		}
+
+		for Hit in Hits {
+			New_Hits.push(format!(
+				"{Relative}:{}: raw `{}` in a protocol handler; decode through the shared boundary runtime (or mark an intentional third-party bridge line `boundary-runtime`)",
+
+				Hit.Line, Hit.Token
+			));
 		}
 	}
 }

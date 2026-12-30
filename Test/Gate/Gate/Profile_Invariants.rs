@@ -19,8 +19,7 @@
 //!   and the generated compile-time assertions are proved by compiling
 //!   Maintain.
 
-use std::collections::{BTreeMap, BTreeSet};
-
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use LibraryMaintain::Build::Resolution::Profile_Descriptor::{
 	Descriptor,
 	Invariants,
@@ -28,7 +27,7 @@ use LibraryMaintain::Build::Resolution::Profile_Descriptor::{
 
 fn Root() -> std::path::PathBuf { Runtime::Root::Fn::Fn().expect("Land root") }
 
-fn Features_Of(Relative:&str) -> BTreeMap<String, Vec<String>> {
+fn Features_Of(Relative:&str) -> BBTreeMap<String, Vec<String>> {
 	{
 		let Eliminated:toml::Value = toml::from_str(
 			&std::fs::read_to_string(Root().join(Relative))
@@ -169,12 +168,12 @@ fn Invalid_Combinations_Are_Refused() {
 	);
 
 	// Undeclared feature.
-	let Mountain:BTreeSet<String> = ["ReactorBackend", "RouteWindow"]
+	let Mountain:BBTreeSet<String> = ["ReactorBackend", "RouteWindow"]
 		.into_iter()
 		.map(str::to_string)
 		.collect();
 
-	let Rest:BTreeSet<String> = BTreeSet::new();
+	let Rest:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Undeclared = Production;
 

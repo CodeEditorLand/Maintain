@@ -25,4 +25,4 @@ pub struct Struct {
 	pub Guard:String,
 }
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;

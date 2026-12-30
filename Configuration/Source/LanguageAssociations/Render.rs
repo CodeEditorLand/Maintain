@@ -182,6 +182,7 @@ pub fn Rust(Output:&Output) -> String {
 
 /// Computed structural invariants of the typed tables.
 pub fn Invariants(Output:&Output) -> Vec<Hosted::Certificate::Invariant> {
+	use bbtree::unsync::BBTreeMap;
 	use Hosted::Certificate::Invariant;
 
 	let Digest_Ok = Compute::Digest_Of(Output) == Output.Digest;
@@ -305,7 +306,7 @@ pub fn Stamp(
 
 	Certificate.Invariants = Invariants(Output);
 
-	let mut Metadata = std::collections::BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("Counts"),

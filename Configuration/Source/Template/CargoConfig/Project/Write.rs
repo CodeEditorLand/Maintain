@@ -1,65 +1,79 @@
-//! # Template::CargoConfig::Project::Write: project the shared Cargo config onto the root and existing workspace Element configs
+//! # Template::CargoConfig::Project::Write: project the shared Cargo config onto the workspace root
+//!
+//! ## Contract
+//!
+//! - One target: `<LandRoot>/.cargo/config.toml`. The target is keyed by
+//!   `Hosted::Stage::Cache` with the target selector and the existing file
+//!   digest. A verified hit skips parsing, rendering and writing; a miss
+//!   renders the shared head and tail, writes write-if-changed when not
+//!   `DryRun` and records the verified file digest.
+//! - `MUST NOT` write an Element `.cargo/config.toml`: the root owns every
+//!   `[profile.dev.package.*]` table so the shared target directory holds one
+//!   artifact per crate for every working directory.
 
-/// Project the shared Cargo config onto the root and existing workspace
-/// Element configs; workspace-excluded Element trees are skipped.
+/// Project the shared Cargo config onto the workspace root
+/// `.cargo/config.toml`.
 ///
 /// # Errors
 ///
 /// Returns an error when a source cannot be parsed, an existing file cannot be
 /// read, or a write fails.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Result<bool, String> {
-	let mut Targets:Vec<(std::path::PathBuf, bool)> =
-		vec![(LandRoot.join(".cargo/config.toml"), true)];
+	let Target = LandRoot.join(".cargo/config.toml");
 
-	for Entry in Hosted::Workspace::Element_Directories(LandRoot) {
-		let Config = Entry.join(".cargo/config.toml");
+	let At = crate::Template::Stage::At(LandRoot, &Target);
 
-		if Config.is_file() {
-			Targets.push((Config, false));
-		}
+	let Manager = Hosted::Stage::Cache::Manager_Of(LandRoot);
+
+	let Existing = match std::fs::read_to_string(&Target) {
+		Ok(Each) => Some(Each),
+
+		Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => None,
+
+		Err(Cause) => {
+			return Err(format!("{}: {Cause}", Target.display()));
+		},
+	};
+
+	let Input_Digest =
+		Hosted::Stage::Digest_Parts(&["land.template-cargo-config/1", &At]);
+
+	let Slot = format!("cargo-config/{At}");
+
+	let Identity = crate::Template::Stage::Identity(
+		&Slot,
+		&crate::Template::Stage::Input("cargo-config", &At, &Input_Digest),
+	);
+
+	if let Hosted::Stage::Cache::Probe::Hit(_) =
+		crate::Template::Stage::Probe(LandRoot, &Manager, &Identity)
+	{
+		return Ok(false);
 	}
 
-	let mut Changed = false;
+	let Text = super::super::View::Text::Fn()?;
 
-	for (Target, IsRoot) in Targets {
-		let Existing = match std::fs::read_to_string(&Target) {
-			Ok(Each) => Some(Each),
-
-			Err(Cause) if Cause.kind() == std::io::ErrorKind::NotFound => None,
-
-			Err(Cause) => {
-				return Err(format!("{}: {Cause}", Target.display()));
-			},
-		};
-
-		let Hot = match Existing.as_deref() {
-			Some(Text) => super::HotOf::Fn(Text)?,
-
-			None => None,
-		};
-
-		let Hot = Hot.as_deref().unwrap_or("");
-
-		let Text = if IsRoot {
-			super::super::View::Text::Fn(Hot)?
-		} else {
-			super::super::View::Element::Fn(Hot)?
-		};
-
-		if Existing.as_deref() == Some(Text.as_str()) {
-			continue;
+	if Existing.as_deref() == Some(Text.as_str()) {
+		if !DryRun {
+			crate::Template::Stage::Record_File(
+				LandRoot, &Manager, &Identity, &At, &Target,
+			);
 		}
 
-		Changed = true;
-
-		if DryRun {
-			continue;
-		}
-
-		M!((Hosted::File::WriteChanged::Fn(&Target, &Text)) |> Context(Target.display()))?;
+		return Ok(false);
 	}
 
-	Ok(Changed)
+	if DryRun {
+		return Ok(true);
+	}
+
+	M!((Hosted::File::WriteChanged::Fn(&Target, &Text)) |> Context(Target.display()))?;
+
+	crate::Template::Stage::Record_File(
+		LandRoot, &Manager, &Identity, &At, &Target,
+	);
+
+	Ok(true)
 }
 
 use std::path::Path;

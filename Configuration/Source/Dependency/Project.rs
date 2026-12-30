@@ -31,24 +31,11 @@
 /// Relative path of the upstream Editor checkout.
 pub const EDITOR:&str = "Dependency/Microsoft/Dependency/Editor";
 
-/// One versioned Cargo dependency entry read from the root manifest.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Cargo_Entry {
-	/// The dependency key.
-	pub Name:String,
-
-	/// The Cargo table (`workspace.dependencies` or `patch.crates-io`).
-	pub Section:String,
-
-	/// The version without the leading `=`.
-	pub Version:String,
-}
-
 /// The versioned entries of `[workspace.dependencies]` and `[patch.crates-io]`.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Cargo {
 	/// The versioned entries, sorted by section then name.
-	pub Entries:Vec<Cargo_Entry>,
+	pub Entries:Vec<Crate_Pin::Struct>,
 }
 
 /// The npm package manager, Tauri CLI and Node.js pins read from the manifests.
@@ -243,8 +230,11 @@ pub fn Parse_Package_Manager(Value:&str) -> Option<(String, String)> {
 	Some((Version.to_string(), Integrity.to_string()))
 }
 
-fn Cargo_Entries(Manifest:&toml::Value, Section:&str) -> Vec<Cargo_Entry> {
-	let Table = match Section {
+fn Cargo_Entries(
+	Manifest:&toml::Value,
+	Section:Crate_Pin::Section,
+) -> Vec<Crate_Pin::Struct> {
+	let Table = match Section.As_Str() {
 		"workspace.dependencies" => Manifest
 			.get("workspace")
 			.and_then(|Each| Each.get("dependencies")),
@@ -260,7 +250,7 @@ fn Cargo_Entries(Manifest:&toml::Value, Section:&str) -> Vec<Cargo_Entry> {
 		return Vec::new();
 	};
 
-	let mut Entries:Vec<Cargo_Entry> = Vec::new();
+	let mut Entries:Vec<Crate_Pin::Struct> = Vec::new();
 
 	for (Name, Spec) in Table {
 		let Version = match Spec.as_str() {
@@ -274,10 +264,10 @@ fn Cargo_Entries(Manifest:&toml::Value, Section:&str) -> Vec<Cargo_Entry> {
 		};
 
 		if let Some(Version) = Version {
-			Entries.push(Cargo_Entry {
+			Entries.push(Crate_Pin::Struct {
 				Name:Name.clone(),
 
-				Section:Section.to_string(),
+				Section,
 
 				Version:Version_Of(&Version),
 			});
@@ -293,17 +283,25 @@ fn Cargo_Table(Root:&Path) -> Result<Cargo, String> {
 	let Manifest:toml::Value =
 		toml::from_str(&Text).map_err(|Error| format!("Cargo.toml: {Error}"))?;
 
-	let mut Entries = Cargo_Entries(&Manifest, "workspace.dependencies");
+	let mut Entries =
+		Cargo_Entries(&Manifest, Crate_Pin::Section::Workspace);
 
-	Entries.extend(Cargo_Entries(&Manifest, "patch.crates-io"));
+	Entries.extend(Cargo_Entries(&Manifest, Crate_Pin::Section::Patch));
 
 	Entries.sort_by(|Left, Right| {
 		Left.Section
-			.cmp(&Right.Section)
+			.As_Str()
+			.cmp(Right.Section.As_Str())
 			.then(Left.Name.cmp(&Right.Name))
 	});
 
 	Ok(Cargo { Entries })
+}
+
+/// The pinned Cargo crate rows projected from the root `Cargo.toml`
+/// `[workspace.dependencies]` and `[patch.crates-io]` tables.
+pub fn Cargo_Pins(Root:&Path) -> Result<Vec<Crate_Pin::Struct>, String> {
+	Ok(Cargo_Table(Root)?.Entries)
 }
 
 fn Package_Table(Root:&Path) -> Result<Package, String> {
@@ -632,7 +630,7 @@ fn Flush_Gitmodule(
 	Path:&str,
 	URL:&str,
 	Branch:&str,
-	Out:&mut BTreeMap<String, (String, String, String)>,
+	Out:&mut BBTreeMap<String, (String, String, String)>,
 ) {
 	if !Path.is_empty() {
 		Out.insert(
@@ -642,8 +640,8 @@ fn Flush_Gitmodule(
 	}
 }
 
-fn Parse_Gitmodules(Text:&str) -> BTreeMap<String, (String, String, String)> {
-	let mut Out:BTreeMap<String, (String, String, String)> = BTreeMap::new();
+fn Parse_Gitmodules(Text:&str) -> BBTreeMap<String, (String, String, String)> {
+	let mut Out:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
 
 	let mut Name = String::new();
 
@@ -833,4 +831,8 @@ mod Tests {
 	}
 }
 
-use std::{collections::BTreeMap, path::Path, process::Command};
+use std::{path::Path, process::Command};
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Dependency::Crate_Pin;

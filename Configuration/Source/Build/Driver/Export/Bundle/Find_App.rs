@@ -23,7 +23,7 @@ pub(crate) fn Fn(Path:&std::path::Path) -> Option<PathBuf> {
 	Apps.into_iter().next()
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Build::Driver::{
 	Export::{

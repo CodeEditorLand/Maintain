@@ -27,8 +27,7 @@ fn Fn() {
 
 	let Before = crate::Support::Tip::Fn(&Handle, "Current");
 
-	LibraryMaintain::Repository::Upkeep::Mirror::Rebase::Fn(&At, true, false)
-		.expect("rebase");
+	::Repository::Upkeep::Mirror::Rebase::Fn(&At, true, false).expect("rebase");
 
 	let After = crate::Support::Tip::Fn(&Handle, "Integration");
 

@@ -28,7 +28,7 @@ pub fn Fn(Text:&str) -> Vec<String> {
 	let mut Collector = Collector {
 		Keys:Vec::new(),
 
-		Seen:std::collections::BTreeSet::new(),
+		Seen:BBTreeSet::new(),
 
 		Marker:std::marker::PhantomData,
 	};
@@ -41,7 +41,7 @@ pub fn Fn(Text:&str) -> Vec<String> {
 struct Collector<'a> {
 	Keys:Vec<String>,
 
-	Seen:std::collections::BTreeSet<String>,
+	Seen:BBTreeSet<String>,
 
 	Marker:std::marker::PhantomData<&'a ()>,
 }
@@ -130,4 +130,5 @@ fn PropertyName(
 	}
 }
 
+use bbtree::unsync::BBTreeSet;
 use Syntactic::TypeScript::Traverse::Visit;

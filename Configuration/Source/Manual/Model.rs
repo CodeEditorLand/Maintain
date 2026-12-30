@@ -2,7 +2,9 @@
 
 use bbtree::unsync::BBTreeMap;
 
-/// Every build dimension the generated manual covers.
+/// Every build dimension the generated manual covers, plus the semantic
+/// metadata digest of the Registry/Ownership/WorkspaceTopology/Dependency
+/// sources that generated counts and links derive from.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Catalog {
 	pub Profiles:Vec<Profile>,
@@ -16,6 +18,10 @@ pub struct Catalog {
 	pub Icons:Vec<IconEntry>,
 
 	pub Templates:BBTreeMap<String, String>,
+
+	/// Semantic digest of the Registry, Ownership, WorkspaceTopology and
+	/// Dependency metadata sources that generated counts and links derive from.
+	pub Metadata_Digest:String,
 }
 
 /// One icon variant and the recipe it was rendered with.
@@ -29,11 +35,11 @@ pub struct IconEntry {
 
 	pub Source:String,
 
-	pub Variant:crate::Icon::Variant::Enum,
+	pub Variant:Icon::Variant::Enum,
 }
 
 /// The five preset dimensions that describe one route.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Dimensions {
 	pub Shell:String,
 
@@ -47,7 +53,7 @@ pub struct Dimensions {
 }
 
 /// One named route preset and the profiles that select it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Preset {
 	pub Name:String,
 
@@ -57,7 +63,7 @@ pub struct Preset {
 }
 
 /// One route profile and the conditions it selects.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Profile {
 	pub Name:String,
 
@@ -87,7 +93,7 @@ pub struct Profile {
 }
 
 /// One flavor overlay, or the no-overlay Default flavor.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Flavor {
 	pub Name:String,
 
@@ -107,7 +113,7 @@ pub struct Flavor {
 }
 
 /// One shell variant and its default resolution.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 pub struct Shell {
 	pub Name:String,
 

@@ -42,7 +42,7 @@ pub(crate) fn Fn(Knowledge:&std::path::Path) -> Result<(), String> {
 	}
 }
 
-use std::{collections::HashMap, path::PathBuf};
+use std::path::PathBuf;
 
 use crate::Build::Driver::{
 	Export::{

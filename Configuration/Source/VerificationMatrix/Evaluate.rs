@@ -22,7 +22,7 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 
 	let mut Coverage = Coverage::default();
 
-	let mut Seen:BTreeSet<&'static str> = BTreeSet::new();
+	let mut Seen:BBTreeSet<&'static str> = BBTreeSet::new();
 
 	for Row in Rows {
 		Coverage.Total_Rows += 1;
@@ -137,7 +137,7 @@ pub fn Derive(Rows:&[Row], Gaps:&'static [Gap]) -> Matrix {
 	Matrix { Schema, Rows:Rows.to_vec(), Coverage, Findings, Gaps }
 }
 
-use std::collections::BTreeSet;
+use bbtree::unsync::BBTreeSet;
 
 use super::Model::{
 	Coverage,

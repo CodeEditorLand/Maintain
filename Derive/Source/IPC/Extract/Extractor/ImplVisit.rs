@@ -10,7 +10,7 @@
 //! - One leaf of `Derive::IPC::Extract::Extractor`; the parent module owns the
 //!   shared contract.
 
-impl crate::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
+impl ::DeriveEditor::Editor::Parse::Visit::Trait<Operation> for Struct<'_> {
 	fn Fn(&self, Program:&ast::Program<'_>) -> Result<Operation, Vec<String>> {
 		let mut Channel:Option<String> = None;
 

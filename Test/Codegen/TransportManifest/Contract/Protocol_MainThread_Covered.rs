@@ -16,7 +16,7 @@ fn Fn() {
 
 	assert_eq!(Protocol.Gaps.len(), 3, "derived RPC gaps");
 
-	let Channels:BTreeSet<&str> = Model
+	let Channels:BBTreeSet<&str> = Model
 		.Channels
 		.iter()
 		.filter(|Each| Each.ID.AsStr().starts_with("ExtHostRPC/"))
@@ -51,10 +51,10 @@ fn Fn() {
 		}
 	}
 
-	let Handler_Shapes:BTreeSet<&str> =
+	let Handler_Shapes:BBTreeSet<&str> =
 		Protocol.Handlers.iter().map(|Each| Each.Shape.as_str()).collect();
 
-	let Method_Surfaces:BTreeSet<&str> =
+	let Method_Surfaces:BBTreeSet<&str> =
 		Protocol.Methods.iter().map(|Each| Each.Surface.as_str()).collect();
 
 	for Row in &Protocol.Methods {
@@ -86,7 +86,7 @@ fn Fn() {
 
 	assert_eq!(Routes.len(), 75, "Common Domain Route rows");
 
-	let mut Kinds:BTreeMap<&str, usize> = BTreeMap::new();
+	let mut Kinds:BBTreeMap<&str, usize> = BBTreeMap::new();
 
 	for Row in &Routes {
 		*Kinds.entry(Row.Kind.as_str()).or_default() += 1;
@@ -121,7 +121,7 @@ fn Fn() {
 		"derived MainThreadProtocol rows are published"
 	);
 
-	let mut Main_Shapes:BTreeMap<String, BTreeSet<String>> = BTreeMap::new();
+	let mut Main_Shapes:BBTreeMap<String, BBTreeSet<String>> = BBTreeMap::new();
 
 	for Row in &Main_Rows {
 		let Shape = Cell(Row, "Shape");
@@ -141,7 +141,7 @@ fn Fn() {
 
 	assert_eq!(Main_Methods, 565, "MainThreadProtocol methods");
 
-	let Dispatch:BTreeSet<(String, String)> = Protocol
+	let Dispatch:BBTreeSet<(String, String)> = Protocol
 		.Dispatch
 		.iter()
 		.map(|Each| (Each.Shape.clone(), Each.Method.clone()))
@@ -193,11 +193,11 @@ fn Cell(Row:&::Store::Derived::Row::Type, Name:&str) -> String {
 }
 
 use std::{
-	collections::{BTreeMap, BTreeSet},
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
 
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Common::{
 	IPC::{Channel as IPCChannel, SkyEvent as IPCSkyEvent},
 	Transport::Manifest::{

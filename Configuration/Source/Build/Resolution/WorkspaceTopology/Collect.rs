@@ -6,9 +6,9 @@
 //!   (packages, export maps, internal package edges, pins, tsconfig paths,
 //!   source-alias blocks, ownership inputs), discovers the Cargo workspace
 //!   members under `Substrate/` and `Element/`, projects the internal
-//!   `[workspace.dependencies]` entries, reads every member manifest for its
-//!   internal dependency edges, and runs `Audit` against the checked-in
-//!   manifests.
+//!   `[workspace.dependencies]` entries declared by the root `Cargo.toml`,
+//!   reads every member manifest for its internal dependency edges, and runs
+//!   `Audit` against the checked-in manifests.
 //! - `Audit(Root, &mut Map)`: appends one `Finding` per drift; never writes. An
 //!   ownership input classified `BuildTree` is a build output tree produced by
 //!   its owning build, so its absence on a clean checkout is not drift; the
@@ -202,7 +202,7 @@ pub fn Ownership_Inputs(
 pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 	let mut Findings:Vec<super::Model::Finding> = Vec::new();
 
-	let mut Package_Keys:BTreeSet<String> = BTreeSet::new();
+	let mut Package_Keys:BBTreeSet<String> = BBTreeSet::new();
 
 	for Package in &Map.Packages {
 		if !Package_Keys.insert(Package.Key.clone()) {
@@ -215,7 +215,7 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 		}
 	}
 
-	let mut Export_Keys:BTreeSet<(String, String)> = BTreeSet::new();
+	let mut Export_Keys:BBTreeSet<(String, String)> = BBTreeSet::new();
 
 	for Rule in &Map.Exports {
 		if !Export_Keys.insert((Rule.Package.clone(), Rule.Subpath.clone())) {
@@ -228,8 +228,8 @@ pub fn Audit(Root:&Path, Map:&mut super::Model::Map) {
 		}
 	}
 
-	let mut Dependency_Keys:BTreeSet<(String, String, String)> =
-		BTreeSet::new();
+	let mut Dependency_Keys:BBTreeSet<(String, String, String)> =
+		BBTreeSet::new();
 
 	for Edge in &Map.Dependencies {
 		if !Dependency_Keys.insert((
@@ -416,7 +416,7 @@ fn Audit_Tsconfigs(
 
 	Findings:&mut Vec<super::Model::Finding>,
 ) {
-	let mut Files:BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
+	let mut Files:BBTreeMap<String, Vec<(String, String)>> = BBTreeMap::new();
 
 	for Row in &Map.Tsconfig_Paths {
 		Files
@@ -490,8 +490,8 @@ fn Audit_Source_Aliases(
 
 	Findings:&mut Vec<super::Model::Finding>,
 ) {
-	let mut Files:BTreeMap<String, Vec<&super::Model::Source_Alias>> =
-		BTreeMap::new();
+	let mut Files:BBTreeMap<String, Vec<&super::Model::Source_Alias>> =
+		BBTreeMap::new();
 
 	for Row in &Map.Source_Aliases {
 		Files.entry(Row.File.clone()).or_default().push(Row);
@@ -649,10 +649,10 @@ fn Audit_Cargo(
 		Map.Crates.iter().map(|Each| Each.Directory.clone()).collect();
 
 	if Actual_Members != Expected_Members {
-		let Actual_Set:BTreeSet<String> =
+		let Actual_Set:BBTreeSet<String> =
 			Actual_Members.iter().cloned().collect();
 
-		let Expected_Set:BTreeSet<String> =
+		let Expected_Set:BBTreeSet<String> =
 			Expected_Members.iter().cloned().collect();
 
 		let Missing:Vec<String> =
@@ -678,8 +678,8 @@ fn Audit_Cargo(
 		);
 	}
 
-	let mut Actual_Internal:BTreeMap<String, (String, String)> =
-		BTreeMap::new();
+	let mut Actual_Internal:BBTreeMap<String, (String, String)> =
+		BBTreeMap::new();
 
 	if let Some(Dependencies) =
 		Workspace.get("dependencies").and_then(|Each| Each.as_table())
@@ -708,8 +708,8 @@ fn Audit_Cargo(
 		}
 	}
 
-	let mut Expected_Internal:BTreeMap<String, (String, String)> =
-		BTreeMap::new();
+	let mut Expected_Internal:BBTreeMap<String, (String, String)> =
+		BBTreeMap::new();
 
 	for Row in &Map.Workspace_Dependencies {
 		Expected_Internal
@@ -761,7 +761,7 @@ fn Audit_Cargo(
 		);
 	}
 
-	let Member_Directories:BTreeSet<String> =
+	let Member_Directories:BBTreeSet<String> =
 		Map.Crates.iter().map(|Each| Each.Directory.clone()).collect();
 
 	for Edge in &Map.Crate_Edges {
@@ -901,6 +901,9 @@ fn Discover_Crates(
 
 	let Excluded = Workspace.Excluded.clone();
 
+	let All_Workspace_Keys:BBTreeSet<String> =
+		Workspace.Dependencies.iter().cloned().collect();
+
 	let mut Findings:Vec<super::Model::Finding> = Vec::new();
 
 	let mut Crates:Vec<super::Model::Crate> = Vec::new();
@@ -930,7 +933,7 @@ fn Discover_Crates(
 		Vec::new();
 
 	for Each in &Crates {
-		if super::Owner::Is_Workspace_Dependency_Crate(&Each.Name) {
+		if All_Workspace_Keys.contains(&Each.Name) {
 			Dependencies.push((
 				Dependency_Group_Rank(&Each.Group),
 				super::Model::Workspace_Dependency {
@@ -949,21 +952,18 @@ fn Discover_Crates(
 	let Workspace_Dependencies:Vec<super::Model::Workspace_Dependency> =
 		Dependencies.into_iter().map(|(_, Row)| Row).collect();
 
-	let mut By_Key:BTreeMap<String, super::Model::Workspace_Dependency> =
-		BTreeMap::new();
+	let mut By_Key:BBTreeMap<String, super::Model::Workspace_Dependency> =
+		BBTreeMap::new();
 
 	for Row in &Workspace_Dependencies {
 		By_Key.insert(Row.Key.clone(), Row.clone());
 	}
 
-	let Member_Directories:BTreeSet<String> =
+	let Member_Directories:BBTreeSet<String> =
 		Crates.iter().map(|Each| Each.Directory.clone()).collect();
 
-	let Internal_Names:BTreeSet<String> =
+	let Internal_Names:BBTreeSet<String> =
 		Crates.iter().map(|Each| Each.Name.clone()).collect();
-
-	let All_Workspace_Keys:BTreeSet<String> =
-		Workspace.Dependencies.iter().cloned().collect();
 
 	let mut Edges:Vec<super::Model::Crate_Edge> = Vec::new();
 
@@ -1319,7 +1319,6 @@ fn Push(
 	});
 }
 
-use std::{
-	collections::{BTreeMap, BTreeSet},
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};

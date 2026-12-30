@@ -11,8 +11,8 @@
 //!   to the shared drift engine: the generated report and certificate, the
 //!   owned output directory and the certificate check through
 //!   `Hosted::Provenance::Emit` are verified in one place with the exact
-//!   regeneration command.
-//!   The shared `Provenance::Digest::Resolve_Certificate_Row` resolver handles
+//!   regeneration command. The shared
+//!   `Provenance::Digest::Resolve_Certificate_Row` resolver handles
 //!   generator-owned certificate input rows.
 //! - `Validate(<LandRoot>) -> Result<Matrix, String>`: derives and checks the
 //!   invariants without comparing committed files.
@@ -113,7 +113,7 @@ pub fn Check(Root:&Path) -> Result<(), String> {
 	let Input = Input::New(Root);
 
 	Found.extend(
-		Hosted::Derivation::Drift::Verify_With(
+		crate::Validate::Certificate::Verify_With(
 			&Hosted::Derivation::Drift::Declaration::New(
 				Root,
 				&Hosted::Provenance::Emit::Generator::New(

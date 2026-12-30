@@ -2,15 +2,46 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `Header`, `Policy`, `Render`, `Run`, `Scope`,
-//!   `Tree`, `Verb` and `Verify`.
-//! - `MUST` build one rustdoc tree per Rust Element and one aggregate tree for
-//!   the workspace (mechanism: `Scope` and `Render`).
+//! - `Schema index`: declares `Active`, `Header`, `Policy`, `Publish`, `Render`,
+//!   `Run`, `Scope`, `Tree`, `Verb` and `Verify`.
+//! - `MUST` build one rustdoc tree per Rust Element in its own target directory
+//!   and one cheap aggregate index tree from the per-tree outputs (mechanism:
+//!   `Scope`, `Render::Step` and `Render::Aggregate`).
+//! - `MUST` key each tree's render on content digests of its inputs and skip a
+//!   tree whose recorded output is current (mechanism: `Render::Input`,
+//!   `Render::Identity` and `Render::Step` over `Hosted::Stage::Cache`).
+//! - `MUST` key each crate and item page inside the tree's own target-dir on
+//!   its semantic source digest so only changed crates render and unchanged
+//!   crate/shared/item outputs are reused from the verified cache (mechanism:
+//!   `Render::Crate` and `Render::Item` over the per-Element
+//!   `Documentation/Rust/debug/doc-cache` manager).
+//! - `MUST` schedule only affected trees on bounded lanes capped by measured
+//!   memory while preserving each Element's separate `Documentation/Rust`
+//!   target directory (mechanism: `Render::Schedule` and `Render::Within`).
+//! - `MUST` cache passing verification outcomes per tree keyed by the tree's
+//!   input digest, active rustdoc version, `_headers` policy and verified
+//!   output files, never cache failures, and keep a full uncached verification
+//!   path for release (mechanism: `Verify::Identity`, `Verify::Fn` and
+//!   `Verify::Full::Fn` over `Validate::Incremental`).
+//! - `MUST` own one typed static publish manifest per tree (base URL mapping
+//!   `rust.documentation.editor.land` and
+//!   `rust.documentation.<element>.editor.land`, `_headers` policy digest, sorted
+//!   file/digest inventory, aggregate index links and content-addressed cache
+//!   key) and verify publish layout, headers, hashes, aggregate links and the
+//!   recorded manifest without merging per-Element trees (mechanism:
+//!   `Publish::Host`, `Publish::Manifest`, `Publish::Cache` and
+//!   `Publish::Verify` called from `Verify`).
+//! - `MUST` select full uncached verification for `--Full`/`--Release` (CLI
+//!   `Documentation` or `Run::Verify`) and emit one
+//!   `Maintain.Documentation.Verify.<tree>` stage record per tree with cache
+//!   hit/miss/uncached, why-rebuilt and success for `Performance::Metrics`
+//!   aggregation (mechanism: `CLI::Run::Generate::Documentation`, `Run::Verify`,
+//!   `Verify::Fn` and `Verify::Full::Fn`).
 //! - `MUST` pass `--target-dir` on the argv so a crate's own `Target` setting
 //!   cannot redirect output (mechanism: `Render::Build` argument list).
 //! - `MUST` compare a tree against the active nightly's rustdoc version and the
-//!   current `_headers` policy, not choose a toolchain (mechanism:
-//!   `Verify::Fn`).
+//!   current `_headers` policy, not choose a toolchain (mechanism: `Active::Fn`
+//!   and `Verify::Fn`).
 //!
 //! ## Limits
 //!
@@ -22,9 +53,13 @@
 //!
 //! Schema index: `Documentation` declares the documentation context.
 
+pub mod Active;
+
 pub mod Header;
 
 pub mod Policy;
+
+pub mod Publish;
 
 pub mod Render;
 

@@ -15,7 +15,7 @@
 /// `Rest::Fact::Upstream::EffectClaims::Fn::Fn`
 /// over the `CreateEffectForRequest` domains and `Channel.rs`, publish the
 /// typed rows into a freshly created temp knowledge store, render them through
-/// `Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn`, run the shared
+/// `MountainComposition::Fact::EffectClaims::Fn::Fn`, run the shared
 /// `Eliminate::Stage::Emit::Form::Fn` form stage and byte-compare the result
 /// with the committed file. An absent or underivable fact fails the check
 /// instead of falling back to the committed generated module.
@@ -59,7 +59,7 @@ pub fn Fn() -> Result<(), String> {
 
 		let Fact = Store;
 
-		let Text = M!((crate::Build::Transaction::Mountain::Fact::EffectClaims::Fn::Fn(
+		let Text = M!((::MountainComposition::Fact::EffectClaims::Fn::Fn(
 				&Fact,
 			)) |> Context("effect claims render"))?;
 

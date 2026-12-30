@@ -1,0 +1,361 @@
+//! # Validate::Certificate: cached Drift-based certificate verification
+//!
+//! ## Contract
+//!
+//! - One Maintain-owned wrapper over
+//!   `Hosted::Derivation::Drift::{Verify_Certificate_With,Verify_With}`: the
+//!   semantic certificate verification identity (committed certificate content,
+//!   fresh emitted certificate bytes, current input/output Merkle section roots
+//!   through `Hosted::Certificate::Current_Section_Root`, and authority/policy
+//!   vocabulary) is probed against the one shared verification ledger
+//!   (`Validate::Incremental`, Stage `Maintain.Validate.Certificate`, slot =
+//!   certificate path) before the structural, freshness, authority and
+//!   canonical-emit verification runs.
+//! - Pass-only recording: a prior pass on the exact same identity returns no
+//!   finding; a miss runs the existing Drift verifier and records only a
+//!   zero-finding result. A failed verification is never recorded, and any
+//!   changed certificate byte, fresh certificate, row digest, path, policy or
+//!   authority field changes the identity and misses.
+//! - Full/release bypass: `Validate::Incremental::Bypass_Active()`,
+//!   `LAND_CERTIFICATE_OUTCOME_RECHECK` or `LAND_GATE_OUTCOME_RECHECK`, and a
+//!   disabled shared cache (`LAND_REACTOR_BUILD=0`) all skip probing and
+//!   recording, so a full run executes the existing verifier body uncached.
+//! - Cross-run reuse: binds the shared `Hosted::Scan` persistent cache for
+//!   `Root`; parsed certificates and directory manifests persist there, and
+//!   `Hosted::Certificate`/`Digest::Session` reuse the persistent
+//!   stamp-validated file-digest owner, so unchanged rows need no byte read.
+//! - `MUST NOT` own a second cache, table or JSON artifact: the only writes
+//!   are passing markers in `Hosted::Stage::Cache` through
+//!   `Validate::Incremental`.
+//!
+//! ## Limits
+//!
+//! - The identity computation still resolves each recorded certificate row to
+//!   its current stamp/digest; the persistent scan and file-digest caches make
+//!   that a metadata check for unchanged files and directories, while a cache
+//!   hit skips the structural, freshness-comparison, authority and canonical
+//!   emit checks.
+//! - A certificate that cannot be read or parsed, or a fresh certificate that
+//!   cannot be emitted, has no cacheable identity and always runs the existing
+//!   verifier to produce its exact problem rows.
+
+use std::path::Path;
+
+/// Semantic stage id of cached certificate verification outcomes.
+pub const Stage:&str = "Maintain.Validate.Certificate";
+
+/// Environment variable forcing a certificate verification recheck.
+pub const Recheck_Environment:&str = "LAND_CERTIFICATE_OUTCOME_RECHECK";
+
+/// Whether a full/release or explicit recheck bypasses certificate outcomes.
+pub fn Force_Recheck() -> bool {
+	crate::Validate::Incremental::Bypass_Active()
+		|| !Hosted::Cache::Enabled::Fn()
+		|| Hosted::Environment::Read::Boolean(Recheck_Environment, false)
+		|| Hosted::Environment::Read::Boolean("LAND_GATE_OUTCOME_RECHECK", false)
+}
+
+struct Outcome_Cache<'a> {
+	Root:&'a Path,
+
+	Relative:&'a str,
+}
+
+fn Identity_Key(
+	Relative:&str,
+
+	Identity:&str,
+) -> Result<Hosted::Stage::Cache::Identity, String> {
+	let Name = Relative;
+
+	let Owner = Hosted::Stage::Digest_Parts(&[
+		"land.certificate-outcome-owner/1",
+		Hosted::Certificate::Schema,
+		Hosted::Certificate::Digest_Algorithm,
+		Hosted::Derivation::MachineVersion,
+	]);
+
+	let Generator = Hosted::Stage::Digest_Parts(&[
+		"land.certificate-outcome-generator/1",
+		Stage,
+		Hosted::Certificate::Schema,
+		Hosted::Certificate::Digest_Algorithm,
+	]);
+
+	let Configuration = crate::Validate::Incremental::Configuration_Digest(
+		Stage,
+		Name,
+		&[
+			("check", "certificate"),
+			("schema", Hosted::Certificate::Schema),
+		],
+	);
+
+	crate::Validate::Incremental::Identity_From_Digests(
+		&crate::Validate::Incremental::Namespace_Of(Stage),
+		Stage,
+		Name,
+		Identity,
+		&Owner,
+		&Generator,
+		&Configuration,
+	)
+}
+
+impl Hosted::Derivation::Drift::Certificate_Outcome_Cache for Outcome_Cache<'_> {
+	fn Probe(&self, Identity:&str) -> bool {
+		if Force_Recheck() {
+			return false;
+		}
+
+		let Ok(Key) = Identity_Key(self.Relative, Identity) else {
+			return false;
+		};
+
+		crate::Validate::Incremental::Probe(
+			self.Root,
+			&Key,
+			Stage,
+			self.Relative,
+		)
+		.Is_Hit()
+	}
+
+	fn Record(&self, Identity:&str) {
+		if Force_Recheck() {
+			return;
+		}
+
+		let Ok(Key) = Identity_Key(self.Relative, Identity) else {
+			return;
+		};
+
+		let _ = crate::Validate::Incremental::Record(
+			self.Root,
+			&Key,
+			Stage,
+			self.Relative,
+		);
+	}
+}
+
+/// Cached `Hosted::Derivation::Drift::Verify_Certificate_With` through the
+/// shared verification ledger and persistent scan/digest caches.
+pub fn Verify_Certificate_With<F>(
+	Root:&Path,
+
+	Relative:&str,
+
+	Fresh:&Hosted::Derivation::Certificate,
+
+	Generator:&Hosted::Provenance::Emit::Generator,
+
+	Resolve:F,
+) -> Vec<Hosted::Derivation::Drift::Finding>
+where
+	F: Fn(&Hosted::Certificate::DigestRow, &Path) -> Option<Result<(String, u64), String>>
+		+ Sync,
+{
+	Hosted::Scan::Cache::Bind(Root);
+
+	let Cache = Outcome_Cache { Root, Relative };
+
+	Hosted::Derivation::Drift::Verify_Certificate_Cached(
+		Root, Relative, Fresh, Generator, Resolve, &Cache,
+	)
+}
+
+/// Cached `Hosted::Derivation::Drift::Verify_With` for the certificate check;
+/// outputs, inputs, rows and derivation findings keep the existing verifier.
+pub fn Verify_With<F>(
+	Declaration:&Hosted::Derivation::Drift::Declaration,
+
+	Resolve:F,
+) -> Hosted::Derivation::Drift::Report
+where
+	F: Fn(&Hosted::Certificate::DigestRow, &Path) -> Option<Result<(String, u64), String>>
+		+ Sync,
+{
+	Hosted::Scan::Cache::Bind(Declaration.Root.as_path());
+
+	let Relative = Declaration.Certificate.as_deref().unwrap_or("");
+
+	let Cache = Outcome_Cache { Root:Declaration.Root.as_path(), Relative };
+
+	Hosted::Derivation::Drift::Verify_With_Cached(Declaration, Resolve, &Cache)
+}
+
+/// `Verify_Certificate_With` with the canonical tree resolver.
+pub fn Verify_Certificate(
+	Root:&Path,
+
+	Relative:&str,
+
+	Fresh:&Hosted::Derivation::Certificate,
+
+	Generator:&Hosted::Provenance::Emit::Generator,
+) -> Vec<Hosted::Derivation::Drift::Finding> {
+	Verify_Certificate_With(Root, Relative, Fresh, Generator, |_, _| None)
+}
+
+/// `Verify_With` with the canonical tree resolver.
+pub fn Verify(
+	Declaration:&Hosted::Derivation::Drift::Declaration,
+) -> Hosted::Derivation::Drift::Report {
+	Verify_With(Declaration, |_, _| None)
+}
+
+#[cfg(test)]
+mod Test {
+	use super::*;
+
+	struct Temp {
+		Root:std::path::PathBuf,
+	}
+
+	impl Temp {
+		fn Create(Label:&str) -> Self {
+			static NEXT:std::sync::atomic::AtomicUsize =
+				std::sync::atomic::AtomicUsize::new(0);
+
+			let Root = std::env::temp_dir().join(format!(
+				"land-certificate-outcome-{Label}-{}-{}",
+				std::process::id(),
+				NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+			));
+
+			let _ = std::fs::remove_dir_all(&Root);
+
+			std::fs::create_dir_all(&Root).expect("create temporary root");
+
+			Temp { Root }
+		}
+	}
+
+	impl Drop for Temp {
+		fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.Root); }
+	}
+
+	fn Certificate(Root:&Path, Input:&str) -> Hosted::Derivation::Certificate {
+		let Row = Hosted::Certificate::DigestRow::From_File(Root, Input)
+			.expect("input row");
+
+		let Input_Key =
+			Hosted::Derivation::Key::Of(&[b"certificate-test".as_slice()]);
+
+		let Key = Hosted::Derivation::Machine::Fold_Key(&Input_Key, &[]);
+
+		Hosted::Derivation::Certificate {
+			Schema:Hosted::Certificate::Schema.to_string(),
+
+			Machine:Hosted::Derivation::MachineVersion.to_string(),
+
+			Domain:String::from("Maintain.Test"),
+
+			Generator:String::from("Maintain Test"),
+
+			Version:String::from("test/1"),
+
+			Input:Input_Key,
+
+			Key,
+
+			Dependencies:Vec::new(),
+
+			Stages:Vec::new(),
+
+			Inputs:vec![Row],
+
+			Outputs:Vec::new(),
+
+			Findings:Vec::new(),
+
+			Invariants:Vec::new(),
+
+			Regen:String::from("Maintain Test"),
+
+			Policy:String::from("CheckedIn"),
+
+			Metadata:Default::default(),
+		}
+	}
+
+	#[test]
+	fn CertificateOutcomeIsReusedUntilInputOrCertificateChanges() {
+		let Temp = Temp::Create("reuse");
+
+		let Root = &Temp.Root;
+
+		std::fs::write(Root.join("Input.txt"), "one\n").expect("write input");
+
+		let Cert = Certificate(Root, "Input.txt");
+
+		let Text = Hosted::Certificate::JSON(&Cert).expect("render certificate");
+
+		std::fs::write(Root.join("Cert.json"), &Text).expect("write certificate");
+
+		let Generator = Hosted::Provenance::Emit::Generator::New(
+			"Maintain Test",
+
+			"test/1",
+
+			"Maintain.Test",
+
+			"Maintain Test",
+		);
+
+		let Resolve = |_: &Hosted::Certificate::DigestRow, _: &Path| -> Option<
+			Result<(String, u64), String>,
+		> { None };
+
+		let Check = || {
+			Verify_Certificate_With(Root, "Cert.json", &Cert, &Generator, Resolve)
+		};
+
+		assert!(Check().is_empty());
+
+		let Identity = Hosted::Derivation::Drift::Certificate_Verification_Identity(
+			Root,
+
+			"Cert.json",
+
+			&Cert,
+
+			&Generator,
+
+			&Resolve,
+		)
+		.expect("identity");
+
+		let Key = Identity_Key("Cert.json", &Identity).expect("identity key");
+
+		assert!(
+			crate::Validate::Incremental::Probe(Root, &Key, Stage, "Cert.json").Is_Hit()
+		);
+
+		// The cached pass replays with no finding and no re-verification.
+		assert!(Check().is_empty());
+
+		// A changed input row changes the section root and misses the pass.
+		std::fs::write(Root.join("Input.txt"), "changed\n").expect("change input");
+
+		let Changed = Check();
+
+		assert!(Changed.iter().any(|Each| Each.Kind == Hosted::Derivation::Drift::Kind::CertificateProblem));
+
+		// Restore the input: the original identity still hits its prior pass.
+		std::fs::write(Root.join("Input.txt"), "one\n").expect("restore input");
+
+		assert!(Check().is_empty());
+
+		// A changed committed certificate drifts from the fresh certificate and
+		// is never recorded as a pass.
+		let Mutated = Text.replace("test/1", "test/2");
+
+		std::fs::write(Root.join("Cert.json"), &Mutated).expect("mutate certificate");
+
+		let Drifted = Check();
+
+		assert!(Drifted.iter().any(|Each| Each.Kind == Hosted::Derivation::Drift::Kind::CertificateDrift));
+	}
+}

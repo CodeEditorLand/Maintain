@@ -1,10 +1,16 @@
-//! # Documentation::Render: build every rustdoc tree a pass covers
+//! # Documentation::Render: build every covered rustdoc tree incrementally
 //!
 //! ## What this is
 //!
-//! One `cargo doc --no-deps` per target, run in that target's directory with
-//! `--target-dir Documentation/Rust` on the argv, then the tree's `_headers`
-//! restored, and a pass or a failure per target.
+//! One `cargo doc --no-deps` per Element target, run in that target's
+//! directory with `--target-dir Documentation/Rust` on the argv, then the
+//! tree's `_headers` restored, and a pass or a failure per target. Each tree
+//! is keyed by the content digest of its own inputs (`Input`) through the
+//! shared content-addressed stage cache (`Step` over `Hosted::Stage::Cache`),
+//! so an unchanged tree is skipped with `Hit`/`Current` and a changed input
+//! misses with the recorded why-rebuilt reason. The aggregate tree is a cheap
+//! index page over the per-Element trees (`Aggregate`) instead of a redundant
+//! whole-workspace `cargo doc`.
 //!
 //! ## Why it exists
 //!
@@ -12,13 +18,17 @@
 //! Element, each in its own directory, with one target directory each. Doing
 //! that by hand leaves no plan to review and no record of which crate failed;
 //! doing it in one process means a failure is a line and the pass continues.
+//! Rebuilding every tree on every pass repeats work whose inputs did not
+//! change, so each tree is content-addressed and reused until its inputs,
+//! rustdoc version or `_headers` policy change.
 //!
 //! The targets are independent - one directory each, one target directory
-//! each - so the pass runs several at once, bounded well below the core count
-//! because every `cargo doc` starts compiler processes of its own. The
-//! aggregate tree is the whole workspace, which is the union of every Element
-//! tree, so it runs alone and last rather than compiling the same crates
-//! beside the trees that already do.
+//! each - so the pass plans every tree first, schedules only the affected
+//! trees on bounded blocking lanes sized by measured memory
+//! (`Within::Fn` over `Hosted::Execution::Worker`), and leaves current trees
+//! unscheduled. The aggregate tree is the whole workspace's per-Element
+//! union, so it is generated alone and last from the per-tree outputs rather
+//! than compiling the same crates again.
 //!
 //! ## What it refuses
 //!
@@ -35,15 +45,40 @@
 //! - A tree that keeps a crate the source no longer has: the output directory
 //!   is removed before the build, so a renamed or deleted crate cannot leave a
 //!   page set behind that nothing regenerates.
+//! - A stale reuse: a hit requires the full content-addressed key and the
+//!   recorded doc tree digest to be current, and the key includes the active
+//!   rustdoc version and `_headers` policy bytes.
+//! - A redundant crate render: within one target-dir each crate is keyed by its
+//!   own semantic source digest (`Crate`), only missed crates are handed to
+//!   cargo, unchanged crate and shared outputs are restored from the verified
+//!   target-dir cache, and rendered item pages are indexed per item by semantic
+//!   source digest (`Item`).
 //!
-//! Implementation detail: `Build::Fn`, `Outcome::Struct`, `Split::Fn`,
-//! `Shown::Fn` and `Clean::Fn` are the five steps of that one pass.
+//! Implementation detail: `Input`, `Identity`, `Plan`, `Step`, `Schedule`,
+//! `Within`, `Build`, `Crate`, `Item`, `Aggregate`, `Outcome`, `Split`,
+//! `Shown` and `Clean` are the steps of that one pass.
 
-mod Within;
+pub mod Aggregate;
 
-mod Aggregate;
+pub mod Crate;
 
-mod Outcome;
+pub mod Input;
+
+pub mod Item;
+
+pub mod Outcome;
+
+pub mod Plan;
+
+pub mod Schedule;
+
+pub mod Step;
+
+pub mod Within;
+
+mod Identity;
+
+pub mod Location;
 
 mod Split;
 
@@ -53,7 +88,7 @@ mod Shown;
 
 mod Clean;
 
-/// Build every covered tree, or print the plan.
+/// Build every covered tree incrementally, or print the plan.
 pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 	Report::Line(
 		Word::Note,
@@ -77,58 +112,114 @@ pub fn Fn(LandRoot:&Path, Targets:&[Scope::Struct], DryRun:bool) -> Type<()> {
 		false => {},
 	}
 
+	let Active = crate::Documentation::Active::Fn()?;
+
 	let (Elements, Alone) = crate::Documentation::Render::Split::Fn(Targets);
 
-	let Root = LandRoot.to_path_buf();
-
-	let mut Done = Pool::Blocking::Within::Fn(
-		Elements,
-		Arc::new(move |Target:&Scope::Struct| {
-			crate::Documentation::Render::Build::Fn(&Root, Target)
-		}),
-		crate::Documentation::Render::Within::Const,
+	let mut Done = crate::Documentation::Render::Schedule::Fn(
+		LandRoot,
+		&Active,
+		&Elements,
+		crate::Documentation::Render::Build::Fn,
 	)?;
 
 	match Alone {
 		Some(Target) => {
-			let Root = LandRoot.to_path_buf();
+			let Input =
+				crate::Documentation::Render::Aggregate::Input(LandRoot)?;
 
-			let mut Last = Pool::Blocking::Within::Fn(
-				vec![Target],
-				Arc::new(move |Target:&Scope::Struct| {
-					crate::Documentation::Render::Build::Fn(&Root, Target)
-				}),
-				1,
+			let Decision = crate::Documentation::Render::Step::Plan(
+				LandRoot, &Target, &Active, &Input,
 			)?;
 
-			Done.append(&mut Last);
+			let Outcome = crate::Documentation::Render::Step::Finish(
+				LandRoot,
+				&Target,
+				Decision,
+				|Build_Root, Build_Target| {
+					crate::Documentation::Render::Aggregate::Build(
+						Build_Root,
+						Build_Target,
+						&Active,
+					)
+				},
+			)?;
+
+			Done.push(Outcome);
 		},
 
 		None => {},
 	}
 
-	let (Rendered, Failed) = crate::Documentation::Render::Shown::Fn(&Done);
+	// Automatic tamper repair and bounded publish-manifest GC after the pass.
+	for Target in Targets {
+		if Done.iter().any(|Each| Each.Name == Target.Name && Each.Code == 0) {
+			let _ = crate::Documentation::Render::Repair(LandRoot, Target, &Active);
+		}
+	}
+
+	let Covered:Vec<String> = crate::Documentation::Scope::Resolve::Fn(LandRoot, &[])?
+		.iter()
+		.map(|Each| Each.Name.clone())
+		.collect();
+
+	let _ = crate::Documentation::Publish::Gc::Fn(LandRoot, &Covered);
+
+	let (Rendered, Skipped, Failed) =
+		crate::Documentation::Render::Shown::Fn(&Done);
 
 	let RenderedText = Rendered.to_string();
+
+	let SkippedText = Skipped.to_string();
 
 	let FailedText = Failed.to_string();
 
 	Report::Detail(
 		Word::Done,
-		&[&RenderedText, "rendered", &FailedText, "failed"],
+		&[
+			&RenderedText,
+			"rendered",
+			&SkippedText,
+			"skipped",
+			&FailedText,
+			"failed",
+		],
 	);
 
 	Ok(())
 }
 
-use std::{path::Path, sync::Arc};
+/// Repair one tree's publish tamper through the normal tree builder.
+pub fn Repair(
+	LandRoot:&Path,
+	Target:&Scope::Struct,
+	Active:&str,
+) -> Type<crate::Documentation::Publish::Repair::Outcome> {
+	match Target.Name == crate::Documentation::Render::Aggregate::Const {
+		true => crate::Documentation::Publish::Repair::Fn(
+			LandRoot,
+			Target,
+			|Build_Root, Build_Target| {
+				crate::Documentation::Render::Aggregate::Build(
+					Build_Root,
+					Build_Target,
+					Active,
+				)
+			},
+		),
+
+		false => crate::Documentation::Publish::Repair::Fn(
+			LandRoot,
+			Target,
+			crate::Documentation::Render::Build::Fn,
+		),
+	}
+}
+
+use std::path::Path;
 
 use Evidential::Record::Word::Enum::Enum as Word;
 use ::Generator::Runtime::Error::Result::Type;
-use ::Runtime::{
-	Command::Run,
-	Pool,
-	Report::{self, Phase},
-};
+use ::Runtime::Report::{self, Phase};
 
 use crate::Documentation::{Header, Scope, Tree};

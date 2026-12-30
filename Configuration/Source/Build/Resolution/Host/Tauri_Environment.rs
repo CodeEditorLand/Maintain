@@ -32,7 +32,7 @@
 pub fn Fn(
 	LandRoot:&Path,
 
-	Environment:&HashMap<String, String>,
+	Environment:&BBTreeMap<String, String>,
 ) -> Type<BBTreeMap<String, String>> {
 	let Resolved = ::Codegen::Product::Environment::WithProduction::Fn(
 		LandRoot,
@@ -65,7 +65,7 @@ pub fn Fn(
 	Ok(Merged)
 }
 
-use std::{collections::HashMap, path::Path};
+use std::path::Path;
 
 use bbtree::unsync::BBTreeMap;
 use ::Generator::Runtime::Error::Result::Type;

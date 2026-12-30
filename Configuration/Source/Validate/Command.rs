@@ -4,18 +4,28 @@
 //!
 //! - `Fn(Only, Strict, JSON, Quiet, Update_Baseline, Directory,
 //!   Max_Total_Bytes, Max_File_Bytes, Require, Production, Changed, Affected,
-//!   Owner, Generator, Plan) -> Type<()>`: resolves the Land root, maps the
-//!   parsed clap fields into `Options::Struct`, runs `Validate::Run_Gated`,
-//!   prints the aggregated report through `Report::Print`, and returns `Ok(())`
-//!   only when the run passed.
-//! - Change-impact selection: `--Changed`, `--Affected`, `--Owner` and
-//!   `--Generator` build a deterministic `Validate::Select::Plan` over the
-//!   existing `Registry` and `VerificationMatrix` metadata. The plan's
+//!   Owner, Generator, Shard, Plan, Full, Release, Outcomes, JSONL) -> Type<()>`:
+//!   resolves the Land root, maps the parsed clap fields into
+//!   `Options::Struct`, runs `Validate::Run_Gated`, prints the aggregated report
+//!   through `Report::Print*`, and returns `Ok(())` only when the run passed.
+//! - Change-impact selection: `--Changed`, `--Affected`, `--Owner`,
+//!   `--Generator` and `--Shard` build a deterministic `Validate::Select::Plan`
+//!   over the existing `Registry` and `VerificationMatrix` metadata. The plan's
 //!   validators become the effective `--Only` set (intersected with an explicit
 //!   `--Only`; unknown `--Only` names stay in the set so `Validate::Run` still
 //!   reports them). The plan is printed in text mode and added as the
 //!   `selection` key of the JSON report. `--Plan` prints the plan only and runs
 //!   no validator; `--Plan` without a selection filter prints the full matrix.
+//! - `--Full` / `--Release`: bypass the shared verification pass-outcome cache
+//!   (`Options.No_Cache`) and ignore every impact-selection flag so the run
+//!   never narrows; an explicit `--Only` still selects names. `--Release` also
+//!   runs the uncached `Documentation::Run::Verify` after the validators pass.
+//! - Reports: `--JSON` adds the `selection`, `outcomes`, `savings` and `full`
+//!   keys through `Validate::Report::Print_With_Extras`; `--JSONL` prints the
+//!   report's canonical JSON lines plus the shared outcomes JSONL and one
+//!   savings line; `--Outcomes` prints the shared verification outcomes and a
+//!   selection/cache savings summary in text mode. Plain text output is
+//!   unchanged when the new flags are omitted.
 //! - Without any selection flag the handler is exactly the previous full
 //!   `Maintain Validate` run; the default pipeline is untouched.
 //! - With the opt-in `Reactor` Cargo feature and `LAND_REACTOR_VALIDATE`
@@ -45,8 +55,8 @@
 ///
 /// Returns `Enum::Refused` when any selected validator has an error (or a
 /// warning under `--Strict`), when the impact selection cannot be built
-/// (unknown owner/generator, failed changed-file discovery) or the root
-/// resolution fails.
+/// (unknown owner/generator, failed changed-file discovery), when release
+/// documentation verification fails or the root resolution fails.
 pub fn Fn(
 	Only:Option<Vec<String>>,
 
@@ -76,28 +86,48 @@ pub fn Fn(
 
 	Generator:Vec<String>,
 
+	Shard:Vec<String>,
+
 	Plan:bool,
+
+	Full:bool,
+
+	Release:bool,
+
+	Outcomes:bool,
+
+	JSONL:bool,
 ) -> Type<()> {
 	let Land_Root = Root::Fn::Fn()?;
 
-	let Selection_Requested = Changed
-		|| !Affected.is_empty()
-		|| !Owner.is_empty()
-		|| !Generator.is_empty();
+	let Force_Full = Full || Release;
+
+	let Selection_Requested = !Force_Full
+		&& (Changed
+			|| !Affected.is_empty()
+			|| !Owner.is_empty()
+			|| !Generator.is_empty()
+			|| !Shard.is_empty());
 
 	let mut Selection:Option<Select::Plan> = None;
 
 	let mut Effective_Only = Only.clone();
 
 	if Selection_Requested || Plan {
-		let Request = Select::Request {
-			Changed,
+		let Request = match Force_Full {
+			true => Select::Request::default(),
 
-			Affected,
+			false => Select::Request {
+				Changed,
 
-			Owners:Owner,
+				Affected,
 
-			Generators:Generator,
+				Owners:Owner,
+
+				Generators:Generator,
+
+				Shards:Shard,
+			},
 		};
 
 		let mut Selected =
@@ -174,7 +204,7 @@ pub fn Fn(
 	}
 
 	let Options = crate::Validate::Options::Struct {
-		Root:Some(Land_Root),
+		Root:Some(Land_Root.clone()),
 
 		Strict,
 
@@ -195,26 +225,101 @@ pub fn Fn(
 		Require,
 
 		Production,
+
+		No_Cache:Force_Full,
 	};
 
 	let Report = crate::Validate::Run_Gated(&Options);
 
-	let Passed = match JSON {
-		true => {
-			let Extra =
-				Selection.as_ref().map(|Each| ("selection", Each.To_JSON()));
+	let Impact = match &Selection {
+		Some(Plan) => crate::Validate::Impact::Closure_From_Plan(&Land_Root, Plan),
 
-			Report.Print_With(true, Quiet, Strict, Extra)
-		},
+		None => crate::Validate::Impact::Closure_JSON(
+			&Land_Root,
+			&Select::Request::default(),
+		),
+	}
+	.unwrap_or_else(|Why| serde_json::json!({ "error": Why }));
 
-		false => {
-			if let Some(Selected) = &Selection {
-				Selected.Print(Quiet);
+	let Extras:Vec<(&str, serde_json::Value)> = vec![
+		(
+			"full",
+			serde_json::json!(Force_Full),
+		),
+		("impact", Impact),
+		(
+			"outcomes",
+			crate::Validate::Incremental::Outcomes_JSON(&Land_Root),
+		),
+		(
+			"savings",
+			crate::Validate::Incremental::Savings_JSON(
+				&Land_Root,
+				Selection.as_ref(),
+				&Hosted::Stage::Read(),
+				"Maintain.Validate",
+			),
+		),
+		(
+			"selection",
+			Selection
+				.as_ref()
+				.map(|Each| Each.To_JSON())
+				.unwrap_or(serde_json::Value::Null),
+		),
+	];
+
+	let Passed = if JSON {
+		Report.Print_With_Extras(true, Quiet, Strict, &Extras)
+	} else if JSONL {
+		print!("{}", Report.To_JSONL(Strict));
+
+		print!("{}", crate::Validate::Incremental::Outcomes_JSONL(&Land_Root));
+
+		let Savings = crate::Validate::Incremental::Savings_JSON(
+			&Land_Root,
+			Selection.as_ref(),
+			&Hosted::Stage::Read(),
+			"Maintain.Validate",
+		);
+
+		println!("{}", serde_json::json!({"kind":"savings","savings":Savings}));
+
+		Report.Ok(Strict)
+	} else {
+		if let Some(Selected) = &Selection {
+			Selected.Print(Quiet);
+		}
+
+		if Outcomes {
+			crate::Validate::Incremental::Print_Outcomes(
+				&Land_Root,
+				false,
+				false,
+				Quiet,
+			);
+
+			if !Quiet {
+				println!(
+					"SAVINGS {}",
+					crate::Validate::Incremental::Savings_Summary(
+						&Land_Root,
+						Selection.as_ref(),
+						&Hosted::Stage::Read(),
+						"Maintain.Validate",
+					)
+				);
 			}
+		}
 
-			Report.Print(false, Quiet, Strict)
-		},
+		Report.Print(false, Quiet, Strict)
 	};
+
+	let _ = crate::Performance::Metrics::Emit_Process(&Land_Root, None, None);
+
+	if Passed && Release {
+		crate::Documentation::Run::Verify(&Land_Root, &[], true)?;
+	}
 
 	match Passed {
 		true => Ok(()),

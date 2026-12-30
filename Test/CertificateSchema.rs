@@ -48,11 +48,9 @@
 	clippy::unnecessary_lazy_evaluations
 )]
 
-use std::{
-	collections::BTreeMap,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
+use bbtree::unsync::BBTreeMap;
 use Hosted::{
 	Certificate::{DigestRow, Invariant, Stage},
 	Derivation::{
@@ -88,7 +86,7 @@ fn Sample_Certificate() -> Certificate {
 
 	let Key_Final = Machine::Fold_Key(&Input, &Dependencies);
 
-	let mut Metadata = BTreeMap::new();
+	let mut Metadata = BBTreeMap::new();
 
 	Metadata.insert(
 		String::from("OutputSchema"),
@@ -270,10 +268,7 @@ fn Verify_Accepts_Folded_Key_And_Rejects_Tampering() {
 
 #[test]
 fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
-	let Dir = std::env::temp_dir()
-		.join(format!("land-certificate-schema-{}", std::process::id()));
-
-	let _ = std::fs::remove_dir_all(&Dir);
+	let Dir = TestSupport::Scratch::Dir::Fn("land-certificate-schema", "tree");
 
 	std::fs::create_dir_all(Dir.join("src")).expect("creates src");
 
@@ -324,7 +319,7 @@ fn Fresh_Detects_Stale_Inputs_And_Drifted_Outputs() {
 
 		Policy:String::from("CheckedIn"),
 
-		Metadata:BTreeMap::new(),
+		Metadata:BBTreeMap::new(),
 	};
 
 	assert!(Hosted::Certificate::Verify(&Cert).is_empty());

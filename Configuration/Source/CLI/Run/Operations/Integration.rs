@@ -14,7 +14,7 @@
 pub fn Fn(Apply:bool) -> Type<()> {
 	let LandRoot = Root::Fn::Fn()?;
 
-	crate::Integration::Fn::Fn(&LandRoot, Apply)
+	::Repository::Integration::Fn::Fn(&LandRoot, Apply)
 }
 
 use ::Generator::Runtime::Error::Result::Type;

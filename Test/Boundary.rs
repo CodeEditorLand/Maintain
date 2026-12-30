@@ -9,11 +9,16 @@
 //! - `Boundary::Scan::Scan_Text::Fn` reports a forbidden token in a code line,
 //!   matches only whole file-name tokens (`EnvKeys.rs` is not `Keys.rs`) and
 //!   ignores one in a `//` comment.
-//! - `Boundary::Report::Fn` scans Maintain's `Configuration/Source` and all ten
-//!   leaf crate sources (`Codegen`, `Compile`, `Derive`, `FeatureCore`,
-//!   `Generator`, `Grammar`, `Implementation`, `Intake`, `Knowledge`,
-//!   `Runtime`), skips Maintain's own `Boundary` rule files, and allows product
-//!   `Keys.rs` modules while refusing research artifacts.
+//! - `Boundary::Report::Fn` scans Maintain's `Configuration/Source` and all
+//!   seventeen leaf crate sources (`Codegen`, `Compile`, `Derive`,
+//!   `FeatureCore`, `Format`, `Generator`, `Grammar`, `Icon`, `Implementation`,
+//!   `Intake`, `Knowledge`, `Oracle`, `Query`, `Release`, `Repository`,
+//!   `Runtime`, `Scenario`), skips Maintain's own `Boundary` rule files, and
+//!   allows product `Keys.rs` modules while refusing research artifacts.
+//! - `Compile_Graph_Leaf_Crates_Stay_Below_Maintain` proves every leaf crate is
+//!   a root workspace member with a Maintain dependency, no leaf depends on
+//!   Maintain, the leaf graph is acyclic, heavy dependencies live in their leaf
+//!   owners, and Implementation no longer depends on Codegen.
 //! - `Boundary::Manifest::Deps_Of::Fn` and
 //!   `Boundary::Manifest::Package_Deps_Of::Fn` report only forbidden Cargo and
 //!   npm dependencies.

@@ -43,7 +43,9 @@ pub struct ImportBinding {
 }
 
 /// One `registerSingleton` call extracted from a workbench module.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(
+	Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub struct Call {
 	pub symbol:String,
 
@@ -53,7 +55,9 @@ pub struct Call {
 }
 
 /// One `serviceCollection.set` / `registerInstance` call.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(
+	Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize,
+)]
 pub struct CollectionCall {
 	pub symbol:String,
 
