@@ -100,6 +100,20 @@ fn Fn() {
 			let _ = fs::remove_dir_all(Doc.join("static.files"));
 		}
 
+ 		if Current_Mode == 3 {
+ 			let Legacy:Vec<String> = match Full {
+ 				true => Listed.clone(),
+
+ 				false => vec!["Alpha".to_string()],
+ 			};
+
+ 			fs::write(
+ 				Doc.join("search-index.js"),
+ 				format!("// {}", Legacy.join(",")),
+ 			)
+ 			.expect("legacy search index");
+ 		}
+
 		let Listed:Vec<String> = match (!Full && Current_Mode == 1) {
 			true => Wanted.iter().map(|Name| Name.to_string()).collect(),
 

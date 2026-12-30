@@ -26,9 +26,11 @@
 //!   WorkspaceTopology, Template, Configuration, Validate Registry, Cargo
 //!   manifest and `.config/land` changes invalidate every verification
 //!   outcome, unrelated paths return zero.
-//! - `Prune_Maintenance(Root, Max_Entries)`: prunes `maintain-test` with both
-//!   the removed test-suite path predicate and the manifest-based removed
-//!   scenario predicate (`Scenario::Cache::Active_Names` / `Removed`: built-in
+//! - `Prune_Maintenance(Root, Max_Entries)` / `Prune_Maintenance_Except(Root,
+//!   Excluded, Max_Entries)`: prune `maintain-test` (or every verification
+//!   namespace except `Excluded` for Watch/Pipeline cycles) with both the
+//!   removed test-suite path predicate and the manifest-based removed scenario
+//!   predicate (`Scenario::Cache::Active_Names` / `Removed`: built-in
 //!   identifiers plus repository scenario TOML definitions), so retired
 //!   `scenario:<ID>` rows are evicted while active scenario rows and test-suite
 //!   slots stay. `Prune` / `Prune_Except` remain scenario-agnostic so an ad-hoc
@@ -148,6 +150,37 @@ pub fn Prune_Maintenance(
 		None,
 		Max_Entries,
 		Some(Dead_Ref),
+	)
+}
+
+/// Prune every verification namespace except `Excluded` with the removed
+/// test-suite and manifest-removed-scenario dead-row predicate; used by
+/// Watch/Pipeline cycles with `Gate_Owned_Namespaces` so Gate-owned namespaces
+/// stay with `Gate::Incremental`'s targeted prune and one maintenance pass
+/// covers all other verification namespaces.
+pub fn Prune_Maintenance_Except(
+	Root:&std::path::Path,
+
+	Excluded:&[&str],
+
+	Max_Entries:usize,
+) -> Prune_Report {
+	let Active = ::Scenario::Cache::Active_Names(Root);
+
+	let Dead = |Entry:&Hosted::Cache::Entry::Entry| {
+		Removed_Suite_Path(Root, &Entry.Name)
+			|| ::Scenario::Cache::Removed(&Entry.Name, &Active)
+	};
+
+	let Dead_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Dead;
+
+	crate::Validate::Incremental::Prune_With_Dead_Except(
+		Root,
+		"",
+		None,
+		Max_Entries,
+		Some(Dead_Ref),
+		Excluded,
 	)
 }
 

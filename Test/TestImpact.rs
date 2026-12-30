@@ -2323,6 +2323,18 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 		.Write(&Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
 		.is_ok());
 
+	let Gate_Corrupt_Key = Hosted::Cache::Key::Key::Of(
+		"maintain-gate",
+		"Corrupt_Gate_Slot",
+		"producer-corrupt",
+		"source-corrupt",
+	)
+	.expect("gate corrupt key");
+
+	assert!(Manager
+		.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.is_ok());
+
 	std::fs::remove_file(Root.join("Element/Common/Source/C.ts"))
 		.expect("remove suite C file");
 
@@ -2338,6 +2350,15 @@ fn Pipeline_Prune_Verification_And_Deferred_Stages_Hooks() {
 
 	assert!(Report.Namespaces.iter().any(|Each| {
 		Each.Namespace == "maintain-test" && Each.Stage == "Maintain.Test"
+	}));
+
+	assert!(Report.Namespaces.iter().all(|Each| {
+		Each.Namespace != "maintain-gate"
+			&& Each.Namespace != "maintain-typescript-validity"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-gate" && Each.Name == "Corrupt_Gate_Slot"
 	}));
 
 	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Report);
@@ -2421,6 +2442,20 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 
 	assert!(Impact::Record(Root, &Suite, false));
 
+	let Manager = Hosted::Stage::Cache::Manager_Of(Root);
+
+	let Gate_Corrupt_Key = Hosted::Cache::Key::Key::Of(
+		"maintain-gate",
+		"Corrupt_Gate_Slot",
+		"producer-corrupt",
+		"source-corrupt",
+	)
+	.expect("gate corrupt key");
+
+	assert!(Manager
+		.Write(&Gate_Corrupt_Key, &serde_json::json!({"Schema":"corrupt"}))
+		.is_ok());
+
 	let Repo_Root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
 
 	let Selected = LibraryMaintain::Build::Watch::Map(
@@ -2489,6 +2524,10 @@ fn Watch_Bypass_Plans_Skip_Verification_Maintenance_And_Cached_Plans_Run_Once() 
 	assert!(Pruned.Namespaces.iter().all(|Each| {
 		Each.Namespace != "maintain-gate"
 			&& Each.Namespace != "maintain-typescript-validity"
+	}));
+
+	assert!(Manager.Entries().iter().any(|Each| {
+		Each.Namespace == "maintain-gate" && Each.Name == "Corrupt_Gate_Slot"
 	}));
 
 	assert_eq!(Incremental::Last_Prune().expect("last prune snapshot"), Pruned);

@@ -63,7 +63,15 @@
 //!   surfaces (ran/resumed/failed, changed, cache decision and detail) plus
 //!   `Report::Bypass` recording whether the run used the full/release bypass
 //!   (also projected as `bypass` in JSON/JSONL and
-//!   `Performance::Metrics::Pipeline_Row::Bypass`).
+//!   `Performance::Metrics::Pipeline_Row::Bypass`). Additive context fields:
+//!   `Report::Verification_Prune` carries this run's verification-ledger prune
+//!   summary when maintenance ran (full/release bypass and deferred-maintenance
+//!   runs leave it `None`), and `Report::Impact` carries the Impact closure
+//!   context when known (named `Selection` runs read the full closure from the
+//!   one `Validate::Impact` owner; affected-subset runs stay `None` unless the
+//!   caller attaches its closure with `With_Impact`). Both are projected
+//!   additively as `verification_prune`/`impact` in JSON/JSONL and as
+//!   `Performance::Metrics::Pipeline_Row::{Verification_Prune, Impact}`.
 //!   `Report` remains the per-run stage-status owner; `Report::Cache_Savings`
 //!   delegates to `Performance::Metrics::Stage_Outcome_Savings` (the shared
 //!   `Stage_Cache_Counts` aggregation) and `Report::To_JSONL` uses
@@ -80,8 +88,10 @@
 //! - `MUST NOT` run on a dry run; `Regenerate::Run::Fn` prints the plan and
 //!   returns before calling `Run`.
 //! - After a successful real run (`Run`/`Run_Full`/`Run_Stages`/
-//!   `Run_Stages_Full`) the DAG emits one
-//!   best-effort `Performance::Metrics::Emit_Pipeline(Root, &Report)` snapshot
+//!   `Run_Stages_Full`) the DAG runs its verification maintenance (unless
+//!   `Force` or deferred by `Run_Stages_Deferred`/`Run_Stages_Full_Deferred`)
+//!   before building the report, then emits one best-effort
+//!   `Performance::Metrics::Emit_Pipeline(Root, &Report)` snapshot
 //!   of this run's stage status/cache/why rows and typed savings together with
 //!   the stage ring, shared cache/compaction counters and execution lanes into
 //!   the existing `performance/metrics-report` cache slot; an emit failure
@@ -896,6 +906,18 @@ pub struct Report {
 	/// `--Full` / `--Release` adapters); forced runs never resume a checkpoint
 	/// and mark every ran stage `cache=uncached` / `why=cache-disabled`.
 	pub Bypass:bool,
+
+	/// Verification-ledger prune summary from this run's maintenance pass, when
+	/// maintenance ran (`Run`/`Run_Stages` with `Force=false`); full/release
+	/// bypass runs and deferred-maintenance callers (`Run_Stages_Deferred`)
+	/// leave this `None` because they prune nothing here.
+	pub Verification_Prune:Option<crate::Validate::Incremental::Prune_Report>,
+
+	/// Impact closure context for this run, when known: named `Selection` runs
+	/// carry the full closure from the one `Validate::Impact` owner;
+	/// affected-subset runs (`Run_Stages`) leave this `None` unless the caller
+	/// attaches its closure with `With_Impact`.
+	pub Impact:Option<crate::Validate::Impact::Closure>,
 }
 
 impl Report {
@@ -923,6 +945,25 @@ impl Report {
 	/// The outcome of one stage when it was selected.
 	pub fn Outcome(&self, Node:Stage) -> Option<&Stage_Outcome> {
 		self.Stages.iter().find(|Each| Each.Stage == Node)
+	}
+
+	/// Attach the Impact closure context supplied by the caller that selected
+	/// this run; returns the updated report for chaining.
+	pub fn With_Impact(mut self, Impact:crate::Validate::Impact::Closure) -> Self {
+		self.Impact = Some(Impact);
+
+		self
+	}
+
+	/// Attach a verification prune summary supplied by maintenance; returns the
+	/// updated report for chaining.
+	pub fn With_Verification_Prune(
+		mut self,
+		Prune:crate::Validate::Incremental::Prune_Report,
+	) -> Self {
+		self.Verification_Prune = Some(Prune);
+
+		self
 	}
 
 	/// One-line outcome summary shared by both CLI adapters.
@@ -978,11 +1019,13 @@ impl Report {
 
 		serde_json::json!({
 			"bypass": self.Bypass,
+			"impact": self.Impact.as_ref().map(|Each| Each.To_JSON()),
 			"passed": self.Passed,
 			"savings": self.Cache_Savings(),
 			"selection": self.Selection.map(|Each| Each.Label()),
 			"stages": Stages,
 			"summary": self.Summary(),
+			"verification_prune": self.Verification_Prune.as_ref().map(|Each| Each.To_JSON()),
 		})
 	}
 
@@ -1014,8 +1057,10 @@ impl Report {
 
 		let Savings = serde_json::json!({
 			"bypass": self.Bypass,
+			"impact": self.Impact.as_ref().map(|Each| Each.To_JSON()),
 			"savings": self.Cache_Savings(),
 			"summary": self.Summary(),
+			"verification_prune": self.Verification_Prune.as_ref().map(|Each| Each.To_JSON()),
 		});
 
 		if let Some(Line) =
@@ -1135,13 +1180,31 @@ pub fn Affected(_Root:&Path, Changed:&[String]) -> Result<Vec<Stage>, String> {
 }
 
 /// Prune the shared verification outcome ledger through its one generic owner
-/// (`Validate::Incremental::Prune`, every verification namespace).
+/// (`Validate::Incremental::Prune_With_Dead_Except`, every non-Gate-owned
+/// verification namespace; Gate-owned namespaces are pruned by
+/// `Gate::Incremental`). Retired `maintain-regenerate` rows whose name is not a
+/// current `Build::Pipeline::Stage::All()` checkpoint key are pruned in the
+/// same pass, so `Regenerate::Run` needs no separate stage-id prune.
 pub fn Prune_Verification(Root:&Path) -> crate::Validate::Incremental::Prune_Report {
-	crate::Validate::Incremental::Prune_Except(
+	let Active_Keys:Vec<String> = Stage::All()
+		.iter()
+		.map(|Each| Each.Checkpoint_Key().to_string())
+		.collect();
+
+	let Extra = |Entry:&Hosted::Cache::Entry::Entry| {
+		Entry.Namespace == "maintain-regenerate"
+			&& !Active_Keys.iter().any(|Each| Each == &Entry.Name)
+	};
+
+	let Extra_Ref:&dyn Fn(&Hosted::Cache::Entry::Entry) -> bool = &Extra;
+
+	crate::Validate::Incremental::Prune_With_Dead_Except(
 		Root,
-		crate::Validate::Incremental::Gate_Owned_Namespaces,
+		"",
 		None,
 		crate::Validate::Incremental::Maximum_Entries,
+		Some(Extra_Ref),
+		crate::Validate::Incremental::Gate_Owned_Namespaces,
 	)
 }
 
@@ -1161,14 +1224,29 @@ pub fn Invalidate_Verification(Root:&Path, Changed:&[String]) -> usize {
 /// runs skip maintenance entirely to preserve uncached semantics. Ordinary
 /// generated-output changes stay identity-keyed; cross-owner invalidation is
 /// only driven by `Invalidate_Verification(Root, Changed)` with actual changed
-/// paths.
-
-fn Maintain_Verification(Root:&Path, Force:bool) {
+/// paths. Returns the prune summary so the run report and metrics carry it.
+fn Maintain_Verification(
+	Root:&Path,
+	Force:bool,
+) -> Option<crate::Validate::Incremental::Prune_Report> {
 	if Force {
-		return;
+		return None;
 	}
 
-	let _ = Prune_Verification(Root);
+	Some(Prune_Verification(Root))
+}
+
+/// Full Impact closure for a named `Selection` run, read from the one
+/// `Validate::Impact` owner with the default full selection request (the same
+/// closure `Regenerate::Run` reports at CLI level). A metadata/query refusal
+/// leaves the optional report context empty instead of failing the run.
+fn Selection_Impact(Root:&Path) -> Option<crate::Validate::Impact::Closure> {
+	crate::Validate::Impact::Query_Request(
+		Root,
+		&crate::Validate::Select::Request::default(),
+	)
+	.ok()
+	.map(|Query| Query.Closure())
 }
 
 /// Run one CLI surface with the real stage bodies and semantic checkpoints.
@@ -1234,6 +1312,8 @@ fn Run_Mode(
 
 	drop(Bypass);
 
+	let Verification_Prune = Maintain_Verification(Root, Force);
+
 	let Report = Report {
 		Selection:Some(Selection_Kind),
 
@@ -1242,13 +1322,15 @@ fn Run_Mode(
 		Passed:true,
 
 		Bypass:Force,
+
+		Verification_Prune,
+
+		Impact:Selection_Impact(Root),
 	};
 
 	let _ = crate::Performance::Metrics::Emit_Pipeline(Root, &Report);
 
 	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
-
-	Maintain_Verification(Root, Force);
 
 	Ok(Report)
 }
@@ -1303,16 +1385,29 @@ fn Run_Stages_Mode(
 
 	drop(Bypass);
 
-	let Report =
-		Report { Selection:None, Stages:Outcomes, Passed:true, Bypass:Force };
+	let Verification_Prune = match Maintain {
+		true => Maintain_Verification(Root, Force),
+
+		false => None,
+	};
+
+	let Report = Report {
+		Selection:None,
+
+		Stages:Outcomes,
+
+		Passed:true,
+
+		Bypass:Force,
+
+		Verification_Prune,
+
+		Impact:None,
+	};
 
 	let _ = crate::Performance::Metrics::Emit_Pipeline(Root, &Report);
 
 	let _ = Hosted::Scan::Cache::Collect_After_Write(Root);
-
-	if Maintain {
-		Maintain_Verification(Root, Force);
-	}
 
 	Ok(Report)
 }
@@ -1430,6 +1525,10 @@ where
 		Passed:true,
 
 		Bypass:Force,
+
+		Verification_Prune:None,
+
+		Impact:None,
 	})
 }
 

@@ -306,7 +306,16 @@ fn Is_Declared_Output_Candidate(Output:&str) -> bool {
 /// Whether a root-relative generated file is a text artifact to scan.
 fn Is_Scannable_File(Output:&str) -> bool {
 	[
-		".rs", ".ts", ".tsx", ".md", ".json", ".toml", ".css", ".html", ".yaml", ".yml",
+		".rs",
+		".ts",
+		".tsx",
+		".md",
+		".json",
+		".toml",
+		".css",
+		".html",
+		".yaml",
+		".yml",
 	]
 	.iter()
 	.any(|Suffix| Output.ends_with(*Suffix))

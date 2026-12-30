@@ -343,6 +343,24 @@ fn ProjectionDerivesSortedTypedRowsAndDeterministicDigest() {
 
 	assert!(TypeScriptPackage.contains("const FindPackageRow ="));
 
+	let TypeScriptLocales = &First.Files[3].Text;
+
+	assert!(TypeScriptLocales.contains("type UpstreamLocaleRowValues ="));
+
+	assert!(TypeScriptLocales.contains("type LocaleLabelRowValues ="));
+
+	assert!(
+		TypeScriptLocales.contains(
+			"export const NLS_UPSTREAM_LOCALES: readonly UpstreamLocale[] = UpstreamLocaleRowValues.map("
+		)
+	);
+
+	assert!(
+		TypeScriptLocales.contains(
+			"export const NLS_LOCALE_LABELS: readonly LocaleLabel[] = LocaleLabelRowValues.map("
+		)
+	);
+
 	let Inputs = Projection::Input_Files(&Root).expect("input files");
 
 	assert_eq!(Inputs.len(), 4);

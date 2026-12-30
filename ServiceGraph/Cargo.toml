@@ -35,7 +35,7 @@ ValidateModel = { workspace = true }
 
 # --- External crates ---
 bbtree = { workspace = true }
+proc-macro2 = { workspace = true, features = ["span-locations"] }
 serde = { workspace = true }
 serde_json = { workspace = true }
 syn = { workspace = true }
-proc-macro2 = { workspace = true, features = ["span-locations"] }

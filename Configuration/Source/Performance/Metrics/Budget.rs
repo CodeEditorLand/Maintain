@@ -1123,7 +1123,6 @@ mod Test {
 
 		assert_eq!(Value(&Empty, "cache.gc-pruned"), None);
 	}
-}
 
 	#[test]
 	fn CacheLayoutAndGcBudgetsDetectRelativeRegression() {

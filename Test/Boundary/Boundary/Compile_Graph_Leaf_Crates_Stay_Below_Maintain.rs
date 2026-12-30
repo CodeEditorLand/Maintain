@@ -156,7 +156,7 @@ fn Fn() {
 			"root workspace dependencies must declare {Leaf}"
 		);
 
-		if Leaf != "Intake" && Leaf != "DeriveEditor" {
+		if Leaf != "Intake" && Leaf != "DeriveEditor" && Leaf != "CodegenOutput" {
 			assert!(
 				Maintain_Manifest.lines().any(|Each| {
 					Each.trim_start().starts_with(&format!("{Leaf} = "))

@@ -1142,16 +1142,14 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 		"/** One upstream build locale row from `build/lib/i18n.ts`. */\nexport type UpstreamLocale = {\n\treadonly ID: string;\n\treadonly Folder: string;\n\treadonly Translation: string;\n\treadonly Default: boolean;\n};\n\n",
 	);
 
-	Out.push_str("/** Upstream build locale rows in source order. */\n");
+	Out.push_str("type UpstreamLocaleRowValues = readonly [\n\tID: string,\n\tFolder: string,\n\tTranslation: string,\n\tDefault: boolean,\n];\n\n");
 
-	Out.push_str(
-		"export const NLS_UPSTREAM_LOCALES: readonly UpstreamLocale[] = [\n",
-	);
+	Out.push_str("const UpstreamLocaleRowValues: readonly UpstreamLocaleRowValues[] = [\n");
 
 	for Row in &Derived.Locales {
 		let _ = write!(
 			Out,
-			"\t{{ ID: {}, Folder: {}, Translation: {}, Default: {} }},\n",
+			"\t[{}, {}, {}, {}],\n",
 			TypeScript_String(&Row.ID),
 			TypeScript_String(&Row.Folder),
 			TypeScript_String(&Row.Translation),
@@ -1165,28 +1163,32 @@ pub fn Render_TypeScript_Locales(Derived:&Output) -> String {
 
 	Out.push_str("];\n\n");
 
+	Out.push_str("/** Upstream build locale rows in source order. */\n");
+
+	Out.push_str("export const NLS_UPSTREAM_LOCALES: readonly UpstreamLocale[] = UpstreamLocaleRowValues.map(\n\t([ID, Folder, Translation, Default]): UpstreamLocale => ({ ID, Folder, Translation, Default }),\n);\n\n");
+
 	Out.push_str(
 		"/** One authored locale display-label alias. */\nexport type LocaleLabel = {\n\treadonly Alias: string;\n\treadonly Label: string;\n};\n\n",
 	);
 
-	Out.push_str(
-		"/** Authored locale display-label rows, sorted by alias. */\n",
-	);
+	Out.push_str("type LocaleLabelRowValues = readonly [Alias: string, Label: string];\n\n");
 
-	Out.push_str(
-		"export const NLS_LOCALE_LABELS: readonly LocaleLabel[] = [\n",
-	);
+	Out.push_str("const LocaleLabelRowValues: readonly LocaleLabelRowValues[] = [\n");
 
 	for Row in &Derived.Labels {
 		let _ = write!(
 			Out,
-			"\t{{ Alias: {}, Label: {} }},\n",
+			"\t[{}, {}],\n",
 			TypeScript_String(&Row.Alias),
 			TypeScript_String(&Row.Label),
 		);
 	}
 
 	Out.push_str("];\n\n");
+
+	Out.push_str("/** Authored locale display-label rows, sorted by alias. */\n");
+
+	Out.push_str("export const NLS_LOCALE_LABELS: readonly LocaleLabel[] = LocaleLabelRowValues.map(\n\t([Alias, Label]): LocaleLabel => ({ Alias, Label }),\n);\n\n");
 
 	Out.push_str(
 		"/** The upstream build locale row for one id, case-insensitive. */\nexport function FindUpstreamLocale(ID: string): UpstreamLocale | undefined {\n\tconst Normalized = ID.toLowerCase();\n\treturn NLS_UPSTREAM_LOCALES.find(\n\t\t(Row) => Row.ID.toLowerCase() === Normalized,\n\t);\n}\n\n",

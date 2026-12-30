@@ -36,34 +36,40 @@
 //! - `Run(Root, &Plan, DryRun)` / `Run_With(Root, &Plan, DryRun, Stage_Run,
 //!   Verification_Run, Test_Run)`: executes only the affected work:
 //!   - writing stage work runs only for the planned stages, in DAG order,
-//!     through `Build::Pipeline::Run_Stages` with checkpoint/resume over the
-//!     shared verification ledger, or `Build::Pipeline::Run_Stages_Full` when
+//!     through `Build::Pipeline::Run_Stages_Deferred` with checkpoint/resume
+//!     over the shared verification ledger, or
+//!     `Build::Pipeline::Run_Stages_Full_Deferred` when
 //!     `Plan::Bypasses_Cache()` (full fallback or full verification selection)
-//!     so full/release cycles bypass every stage checkpoint; either path holds
-//!     the single-builder lock `Build::Transaction::Lock::Fn`; a busy lock
-//!     refuses the cycle before any stage, check or suite runs;
+//!     so full/release cycles bypass every stage checkpoint and the cycle owns
+//!     the single verification prune; either path holds the single-builder
+//!     lock `Build::Transaction::Lock::Fn`; a busy lock refuses the cycle
+//!     before any stage, check or suite runs;
 //!   - verification runs the selected gate and validator checks through
 //!     `Gate::Incremental::Run_With_Plan` on the shared `Hosted::Stage::Cache`
 //!     outcome cache; a failed outcome stops before the selected tests;
 //!     selected scenarios bypass their cache through the same
 //!     `Plan::Bypasses_Cache()` predicate;
-//!   - tests run the selected suites through `Test::Impact::Run` and never
-//!     narrow an unknown-affected change; the emitted test metrics carry the
-//!     same `Plan::Bypasses_Cache()` release/bypass flag;
+//!   - tests run the selected suites through `Test::Shard::Run` inside one
+//!     `Test::Cache::Defer_Maintenance_Scope` (the cycle owns the single
+//!     pre-run invalidation and post-run prune) and never narrow an
+//!     unknown-affected change; the emitted test metrics carry the same
+//!     `Plan::Bypasses_Cache()` release/bypass flag;
 //!   - `DryRun` writes nothing and invokes no stage, check or test executor;
 //!     the caller prints the plan with `Plan::Print`.
-//!   - verification cache maintenance runs once per cached non-dry cycle:
-//!     `Invalidate_Plan` invalidates cross-owner verification outcomes before
-//!     stages and `Prune_Plan` runs one generic prune over the verification
-//!     namespaces not owned by `Gate::Incremental` (Gate-owned namespaces are
-//!     pruned once inside Gate's targeted pass); `Plan::Bypasses_Cache()`
-//!     (Full/Release/`Full_Fallback`) skips
+//!   - verification cache maintenance runs once per cached, changed, non-dry
+//!     cycle: `Invalidate_Plan` invalidates cross-owner verification outcomes
+//!     before stages and `Prune_Plan` runs one generic prune over the
+//!     verification namespaces not owned by `Gate::Incremental` (Gate-owned
+//!     namespaces are pruned once inside Gate's targeted pass);
+//!     `Plan::Bypasses_Cache()` (Full/Release/`Full_Fallback`) skips
 //!     verification invalidation and prune entirely (scan-cache invalidation
-//!     still runs) and `DryRun` writes nothing, matching the deferred pipeline
-//!     and scenario bypass semantics;
-//!   - a non-dry-run `Run` records the compact impact-graph rows best effort
-//!     through `Validate::Impact::Persist(Root)` after the cycle; `Run_With`
-//!     keeps its injected seam and dry runs write nothing.
+//!     still runs), `DryRun` writes nothing and an unchanged plan (no changed
+//!     path) returns before any work, matching the deferred pipeline and
+//!     scenario bypass semantics;
+//!   - a non-dry, changed `Run` records the compact impact-graph rows best
+//!     effort through `Validate::Impact::Persist(Root)` after the cycle;
+//!     `Run_With` keeps its injected seam, dry runs and unchanged plans write
+//!     nothing.
 //! - `Loop`: the debounced watch scope wrapping the shared
 //!   `Hosted::Watch::Session` (over `Hosted::Debounce::Coalescer`); `Submit`
 //!   forwards events, `Arm_After` exposes the timer arm, `Pump(Generation)`
@@ -887,10 +893,9 @@ pub fn Prune_Plan(
 		return None;
 	}
 
-	Some(crate::Test::Cache::Prune_Except(
+	Some(crate::Test::Cache::Prune_Maintenance_Except(
 		Root,
 		crate::Validate::Incremental::Gate_Owned_Namespaces,
-		None,
 		crate::Test::Cache::Maximum_Entries,
 	))
 }

@@ -33,6 +33,10 @@
 //!   run records `Bypass=true`, `uncached`/`cache-disabled`, runs the body and
 //!   never overwrites the recorded checkpoint; JSON/JSONL and
 //!   `Performance::Metrics::Pipeline_Row` carry the same bypass and savings.
+//! - `Report_Projects_Verification_Prune_And_Impact_Context`: additive
+//!   `verification_prune`/`impact` context attached with
+//!   `With_Verification_Prune`/`With_Impact` projects through JSON/JSONL and
+//!   `Performance::Metrics::Pipeline_Row` without changing existing keys.
 //! - `MUST` use temporary directories only, serialize every test and every
 //!   environment mutation through one guard, and restore every variable.
 
@@ -467,6 +471,10 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 		Bypass:false,
 
+		Verification_Prune:None,
+
+		Impact:None,
+
 		Stages:vec![
 			super::Stage_Outcome {
 				Stage:Stage::OrderCheck,
@@ -545,6 +553,10 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 
 	assert_eq!(Json["bypass"], false);
 
+	assert!(Json["impact"].is_null());
+
+	assert!(Json["verification_prune"].is_null());
+
 	let Jsonl = Report.To_JSONL();
 
 	let Lines:Vec<serde_json::Value> = Jsonl
@@ -569,6 +581,12 @@ fn Report_Savings_And_JSONL_Use_Shared_Metrics_Owner() {
 	assert_eq!(Lines[3]["savings"], Savings);
 
 	assert_eq!(Lines[3]["bypass"], false);
+
+	assert!(Lines[3].get("impact").is_some());
+
+	assert!(Lines[3]["impact"].is_null());
+
+	assert!(Lines[3]["verification_prune"].is_null());
 }
 
 
@@ -599,6 +617,10 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 	.expect("initial subset run");
 
 	assert!(!First.Bypass);
+
+	assert!(First.Verification_Prune.is_none());
+
+	assert!(First.Impact.is_none());
 
 	assert_eq!(First.Ran().len(), 1);
 
@@ -657,6 +679,10 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 
 	assert!(Full.Bypass);
 
+	assert!(Full.Verification_Prune.is_none());
+
+	assert!(Full.Impact.is_none());
+
 	assert_eq!(Full.Ran().len(), 1);
 
 	let Ran = Full.Outcome(Stage::Gate).expect("full gate outcome");
@@ -703,6 +729,86 @@ fn Report_Records_Bypass_And_Resume_Across_Full_And_Incremental_Runs() {
 	assert_eq!(Row.Savings.Uncached, 1);
 
 	assert_eq!(Row.Savings.Ran, 1);
+}
+
+#[test]
+fn Report_Projects_Verification_Prune_And_Impact_Context() {
+	let Prune = crate::Validate::Incremental::Prune_Report {
+		Scanned:5,
+
+		Kept:3,
+
+		Pruned:1,
+
+		Corrupt:1,
+
+		..Default::default()
+	};
+
+	let mut Closure =
+		crate::Validate::Impact::Closure::Empty(crate::Validate::Select::Mode::Full);
+
+	Closure.Stages.push(Stage::Gate.ID().to_string());
+
+	Closure.Owners.push(String::from("Maintain"));
+
+	let Report = super::Report {
+		Selection:Some(Selection::Build),
+
+		Stages:Vec::new(),
+
+		Passed:true,
+
+		Bypass:false,
+
+		Verification_Prune:None,
+
+		Impact:None,
+	}
+	.With_Verification_Prune(Prune.clone())
+	.With_Impact(Closure.clone());
+
+	assert_eq!(Report.Verification_Prune.as_ref(), Some(&Prune));
+
+	assert_eq!(Report.Impact.as_ref(), Some(&Closure));
+
+	let Json = Report.To_JSON();
+
+	assert_eq!(Json["verification_prune"]["pruned"], 1);
+
+	assert_eq!(Json["verification_prune"]["scanned"], 5);
+
+	assert_eq!(Json["impact"]["schema"], "Land.ImpactClosure/1");
+
+	assert_eq!(Json["impact"]["stages"][0], Stage::Gate.ID());
+
+	assert_eq!(Json["impact"]["owners"][0], "Maintain");
+
+	let Lines:Vec<serde_json::Value> = Report
+		.To_JSONL()
+		.lines()
+		.map(|Each| serde_json::from_str(Each).expect("canonical json line"))
+		.collect();
+
+	assert_eq!(Lines.len(), 1);
+
+	assert_eq!(Lines[0]["kind"], "savings");
+
+	assert_eq!(Lines[0]["verification_prune"]["pruned"], 1);
+
+	assert_eq!(Lines[0]["impact"]["schema"], "Land.ImpactClosure/1");
+
+	let Row = crate::Performance::Metrics::Pipeline_Row::From_Report(&Report);
+
+	assert_eq!(Row.Verification_Prune.as_ref(), Some(&Prune));
+
+	let Impact = Row.Impact.as_ref().expect("impact row");
+
+	assert_eq!(Impact.Mode, "full");
+
+	assert_eq!(Impact.Stages, 1);
+
+	assert_eq!(Impact.Owners, 1);
 }
 
 struct Environment_Guard {

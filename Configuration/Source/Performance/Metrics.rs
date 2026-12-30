@@ -91,7 +91,9 @@
 //!   reads existing stage trace JSONL files through `Hosted::Stage::Read_Trace`.
 //! - `Pipeline_Savings` / `Stage_Outcome_Savings` / `Pipeline_Stage_Row` /
 //!   `Pipeline_Row`: the one projection of a `Build::Pipeline::Report` into
-//!   typed stage status/cache/why rows and savings (`Pipeline_Row::From_Report`);
+//!   typed stage status/cache/why rows and savings (`Pipeline_Row::From_Report`)
+//!   plus additive `Verification_Prune`/`Impact` context projected from the
+//!   pipeline report;
 //!   `Emit_Process` / `Emit_Verification` carry the stored `Pipeline` row from
 //!   `Read_Report` when their sample has none, so a later verification/test
 //!   emit never drops the pipeline rows written earlier in the same run;
@@ -398,6 +400,17 @@ pub struct Pipeline_Row {
 	#[serde(default)]
 	pub Bypass:bool,
 
+	/// Verification-ledger prune summary projected from
+	/// `Build::Pipeline::Report::Verification_Prune`, when maintenance ran in
+	/// this run.
+	#[serde(default)]
+	pub Verification_Prune:Option<crate::Validate::Incremental::Prune_Report>,
+
+	/// Impact closure counts projected from `Build::Pipeline::Report::Impact`,
+	/// when the run carried selection context.
+	#[serde(default)]
+	pub Impact:Option<Impact_Selection>,
+
 	/// One-line outcome summary.
 	pub Summary:String,
 
@@ -432,6 +445,10 @@ impl Pipeline_Row {
 			Passed:Report.Passed,
 
 			Bypass:Report.Bypass,
+
+			Verification_Prune:Report.Verification_Prune.clone(),
+
+			Impact:Report.Impact.as_ref().map(Impact_Selection::From_Closure),
 
 			Summary:Report.Summary(),
 
@@ -3718,12 +3735,33 @@ mod Test {
 			Status as Pipeline_Status,
 		};
 
+		let Prune = crate::Validate::Incremental::Prune_Report {
+			Scanned:4,
+
+			Kept:3,
+
+			Pruned:1,
+
+			..Default::default()
+		};
+
+		let mut Closure =
+			crate::Validate::Impact::Closure::Empty(crate::Validate::Select::Mode::Full);
+
+		Closure.Stages.push(Pipeline_Stage::Gate.ID().to_string());
+
+		Closure.Owners.push(String::from("Maintain"));
+
 		let Report = Pipeline_Report {
 			Selection:Some(Pipeline_Selection::Regenerate),
 
 			Passed:true,
 
 			Bypass:true,
+
+			Verification_Prune:Some(Prune.clone()),
+
+			Impact:Some(Closure),
 
 			Stages:vec![
 				Stage_Outcome {
@@ -3754,6 +3792,14 @@ mod Test {
 		assert!(Row.Passed);
 
 		assert!(Row.Bypass);
+
+		assert_eq!(Row.Verification_Prune.as_ref().map(|Each| Each.Pruned), Some(1));
+
+		assert_eq!(Row.Impact.as_ref().map(|Each| Each.Mode.as_str()), Some("full"));
+
+		assert_eq!(Row.Impact.as_ref().map(|Each| Each.Stages), Some(1));
+
+		assert_eq!(Row.Impact.as_ref().map(|Each| Each.Owners), Some(1));
 
 		assert_eq!(Row.Savings.Stages, 2);
 
@@ -3834,6 +3880,12 @@ mod Test {
 			.lines()
 			.any(|Each| Each.contains("\"kind\":\"pipeline\"")
 				&& Each.contains("\"Bypass\":true")));
+
+		assert!(Render_JSONL(&Metrics)
+			.lines()
+			.any(|Each| Each.contains("\"kind\":\"pipeline\"")
+				&& Each.contains("\"Pruned\":1")
+				&& Each.contains("\"Mode\":\"full\"")));
 	}
 
 	#[test]
@@ -4037,7 +4089,6 @@ mod Test {
 
 		let _ = std::fs::remove_dir_all(&Root);
 	}
-}
 
 #[test]
 fn Cache_Layout_Rows_Reflect_Shared_Collect_Gc() {

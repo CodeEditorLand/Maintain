@@ -83,8 +83,9 @@
 //!   `Prune_Report` reports scanned/kept/pruned/corrupt/failed entries and
 //!   reclaimed bytes, consumed cross-owner `Invalidated` counts and
 //!   per-namespace `Namespaces` rows (`Prune_Namespace_Row`: namespace, stage,
-//!   scanned, kept, pruned, corrupt, failed; per-namespace failed is currently
-//!   zero), and one `Maintain.Verify.CachePrune` stage record is emitted. It
+//!   scanned, kept, pruned, corrupt, failed, with failed counting intended
+//!   victims still present after collection), and one
+//!   `Maintain.Verify.CachePrune` stage record is emitted. It
 //!   never records a pass outcome and never fails a caller.
 //!   `Prune_With_Dead(.., Extra)` is the same pass with an owner-supplied
 //!   dead-row predicate (used by `Test::Cache` for removed test-suite paths) so

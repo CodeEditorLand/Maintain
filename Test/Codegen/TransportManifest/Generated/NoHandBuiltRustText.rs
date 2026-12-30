@@ -12,7 +12,7 @@ fn Fn() {
 		"Table.rs",
 	] {
 		let Source = Root
-			.join("Element/Maintain/CodegenOutput/Source/Output/Transport/Rust")
+			.join("Element/Maintain/CodegenTransport/Source/Output/Transport/Rust")
 			.join(Name);
 
 		let Text = std::fs::read_to_string(&Source)
@@ -34,7 +34,7 @@ fn Fn() {
 	assert!(
 		std::fs::read_to_string(
 		Root.join(
-			"Element/Maintain/CodegenOutput/Source/Output/Transport/Rust/RenderRust.rs",
+			"Element/Maintain/CodegenTransport/Source/Output/Transport/Rust/RenderRust.rs",
 		),
 	)
 	.expect("RenderRust.rs").contains("Hosted::Code::Pretty::Fn"),
