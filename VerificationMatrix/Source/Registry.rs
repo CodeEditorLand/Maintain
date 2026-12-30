@@ -586,37 +586,37 @@ pub fn Rows() -> &'static [Row] {
 
 			Statement:"Workspace package exports, dependencies, tsconfig paths, source aliases and Cargo members agree with the topology projection.",
 
-			Source:"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology.rs",
+			Source:"Element/Maintain/WorkspaceTopology/Source/Library.rs",
 
 			Structural_Gates:&[Validator("workspace-topology")],
 
 			Unit_Tests:&[
 				Test(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
 					"Relative_Path_Resolves_Source_Alias_Targets",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
 					"Splice_Replaces_Nested_JSON_Member_And_Keeps_External_Entries",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
 					"Splice_Inserts_Missing_Dependency_Member_Into_Existing_Group",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
 					"Splice_Extracts_And_Replaces_Marked_Alias_Block",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
 					"Owner_Declarations_Are_Internally_Consistent",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
 					"Projections_Match_Checked_In_Manifests_And_Aliases",
 				),
 				Test(
-					"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology/Tests.rs",
+					"Element/Maintain/WorkspaceTopology/Source/Tests.rs",
 					"Discovered_Crates_Expose_Internal_Members_And_Edges",
 				),
 				Test(

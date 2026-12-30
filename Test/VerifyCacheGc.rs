@@ -457,7 +457,7 @@ fn Prune_Heals_Corrupt_Report_Rows_Prunes_Stale_Keeps_Sections_And_Is_Bounded() 
 	for Path in [
 		"Element/Maintain/Configuration/Source/Registry.rs",
 		"Element/Maintain/Configuration/Source/Ownership/Contract.rs",
-		"Element/Maintain/Configuration/Source/Build/Resolution/WorkspaceTopology.rs",
+		"Element/Maintain/WorkspaceTopology/Source/Library.rs",
 		"Element/Maintain/Configuration/Source/Template.rs",
 		"Cargo.toml",
 		".config/land/build.toml",

@@ -880,20 +880,20 @@ fn Behaviors() -> Vec<Behavior> {
 			ID:"Maintain.WorkspaceTopology",
 
 			Domain_ID:|| {
-				crate::Build::Resolution::WorkspaceTopology::Contract::Domain_ID
+				::WorkspaceTopology::Contract::Domain_ID
 			},
 
 			Version:|| {
-				crate::Build::Resolution::WorkspaceTopology::Contract::Domain_Version
+				::WorkspaceTopology::Contract::Domain_Version
 			},
 
 			Run:|Machine, Root| {
 				let Outcome = Machine
 					.Derive::<
-						crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
+						::WorkspaceTopology::Domain::Domain,
 
 					>(
-						&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
+						&::WorkspaceTopology::Domain::Input {
 							Root:Root.to_path_buf(),
 						},
 					)?;
@@ -903,12 +903,12 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Emit:|Machine, Root| {
 				Emit_Domain::<
-					crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
+					::WorkspaceTopology::Domain::Domain,
 
 				>(
 					Root, Machine,
 
-					&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
+					&::WorkspaceTopology::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
 				)
@@ -916,12 +916,12 @@ fn Behaviors() -> Vec<Behavior> {
 
 			Check:|Machine, Root| {
 				Check_Domain::<
-					crate::Build::Resolution::WorkspaceTopology::Domain::Domain,
+					::WorkspaceTopology::Domain::Domain,
 
 				>(
 					Root, Machine,
 
-					&crate::Build::Resolution::WorkspaceTopology::Domain::Input {
+					&::WorkspaceTopology::Domain::Input {
 						Root:Root.to_path_buf(),
 					},
 				)

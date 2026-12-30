@@ -894,7 +894,7 @@ pub fn Derivation_Gates() -> &'static [Gate] {
 				Declare_File("Element/Echo/package.json"),
 			],
 
-			Run:crate::Build::Resolution::WorkspaceTopology::Check::Fn,
+			Run:::WorkspaceTopology::Check::Fn,
 		},
 		Gate {
 			Name:"ValidationHarnessCheck",
@@ -1863,7 +1863,7 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File("Element/Echo/package.json"),
 			],
 
-			Run:crate::Build::Resolution::WorkspaceTopology::Check::Validate,
+			Run:::WorkspaceTopology::Check::Validate,
 		},
 		Validator {
 			Name:"environment-registry",

@@ -5140,7 +5140,7 @@ fn ownership_flags_declared_checked_in_output_missing_on_disk() {
 #[test]
 fn workspace_topology_audit_flags_export_tsconfig_cargo_member_and_workspace_dependency_drift()
  {
-	use LibraryMaintain::Build::Resolution::WorkspaceTopology::{
+	use ::WorkspaceTopology::{
 		Check as Topology_Check,
 		Collect as Topology_Collect,
 		Contract as Topology_Contract,

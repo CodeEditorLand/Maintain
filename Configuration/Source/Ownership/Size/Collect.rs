@@ -204,7 +204,7 @@ fn Collect_Manifests(
 	Seeds:&mut BBTreeMap<(super::Model::Category, String), super::Model::Entry>,
 ) -> Result<(), String> {
 	let Topology =
-		crate::Build::Resolution::WorkspaceTopology::Collect::Build(Root)
+		::WorkspaceTopology::Collect::Build(Root)
 			.map_err(|Why| format!("size manifests: {Why}"))?;
 
 	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
@@ -212,7 +212,7 @@ fn Collect_Manifests(
 	Add_Manifest(
 		Root,
 
-		crate::Build::Resolution::WorkspaceTopology::Contract::Cargo_Manifest_Relative,
+		::WorkspaceTopology::Contract::Cargo_Manifest_Relative,
 
 		Seeds,
 

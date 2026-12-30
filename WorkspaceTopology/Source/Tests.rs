@@ -20,7 +20,8 @@ fn Repository_Root() -> PathBuf {
 	Path::new(env!("CARGO_MANIFEST_DIR"))
 		.parent()
 		.and_then(Path::parent)
-		.expect("Maintain lives two directories below the Land root")
+		.and_then(Path::parent)
+		.expect("WorkspaceTopology lives three directories below the Land root")
 		.to_path_buf()
 }
 
