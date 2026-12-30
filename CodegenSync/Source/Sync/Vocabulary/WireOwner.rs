@@ -20,6 +20,11 @@
 //!   or when a Rest stock channel is neither a Land wire domain, an
 //!   `Common::IPC::Channel::Route::Alias` key nor a typed disable row in
 //!   `Common::IPC::Channel::Route::StockChannel`.
+//! - `Native_Host_Methods(LandRoot)`: derives one row per upstream
+//!   `ICommonNativeHostService` method from the Rest `schemas` fact (interface
+//!   members plus transitive `Extends`) and the Mountain `NativeHost::Router`
+//!   `Compositional::Lookup!` routes; a method with no router arm is
+//!   `Unimplemented` and fails generation.
 //! - `MUST` derive the arm facts structurally from the Mountain dispatcher
 //!   token stream (`proc_macro2`), the handler facts from the existing
 //!   `DeriveHandler` rows, the stock channels from the Rest `channels` fact

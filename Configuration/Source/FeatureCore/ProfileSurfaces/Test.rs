@@ -1,7 +1,7 @@
 //! # FeatureCore::ProfileSurfaces::Test: unit tests for the profile-parameterized surface matrix
 
-fn Row(Capability:&str, Family:&str, Shape:&str) -> Descriptor::Struct {
-	Descriptor::Struct {
+fn Row(Capability:&str, Family:&str, Shape:&str) -> SurfaceDescriptor {
+	SurfaceDescriptor {
 		ID:format!("{Shape}.{Family}"),
 
 		Kind:Kind::Enum::HostBoundaryIPC,
@@ -124,4 +124,4 @@ use super::{Capability_Name, Matrix, Validate};
 use ::FeatureCore::Model::CapabilityRow;
 use ::FeatureCore::Registry;
 
-use Common::Surface::{Descriptor, Kind, Pattern, State};
+use Common::Surface::{Kind, Pattern, State, SurfaceDescriptor};

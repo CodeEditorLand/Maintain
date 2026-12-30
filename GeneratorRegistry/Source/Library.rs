@@ -591,6 +591,8 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/StockChannel.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Route/Tier.rs",
 				"Target/Knowledge.redb#Contract.Channel",
+				"Target/Knowledge.redb#Contract.Schema",
+				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Native/NativeHost/Router.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/Channel/Test/Support/Aliases.rs",
 				"Element/Common/Configuration/Source/Runtime/Build/Define/Table.rs",
 				"Element/Common/Configuration/Source/Workbench/IPC/ChannelStub/Table.rs",

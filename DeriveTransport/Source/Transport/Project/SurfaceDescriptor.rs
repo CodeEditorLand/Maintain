@@ -56,6 +56,9 @@ pub fn Fn(
 
 	let Wire_Owners = Wire_Owner_Map(LandRoot);
 
+	let mut Covered_Wires: std::collections::BTreeSet<String> =
+		std::collections::BTreeSet::new();
+
 	let Provenance = match Store::Upstream::FactSnapshot::Read_Manifest(&Store_Path) {
 		Ok(Manifest)
 			if !Manifest.Upstream.Version.is_empty()
@@ -150,6 +153,8 @@ pub fn Fn(
 		Row.Weight = 1;
 
 		if EntryRow.ID.starts_with("IPC/") {
+			Covered_Wires.insert(EntryRow.Handler.Wire.clone());
+
 			if let Some((Class, Detail)) = Wire_Owners.get(EntryRow.Handler.Wire.as_str()) {
 				match Class.as_str() {
 					"MountainHandler" | "MountainPrefixArm" => {
@@ -194,6 +199,68 @@ pub fn Fn(
 				}
 			}
 		}
+
+		Rows.push(Row);
+	}
+
+	// --- Upstream nativeHost methods absent from the Common channel registry:
+	// HostBoundaryIPC rows owned by the Mountain NativeHost::Router ---
+	for (Wire, Method, Class, Detail) in Native_Host_Method_Map(LandRoot) {
+		if Covered_Wires.contains(&Wire) {
+			continue;
+		}
+
+		let mut Row = Base(
+			Kind::Enum::HostBoundaryIPC,
+			Pattern::Enum::RequestResponse,
+			"NativeHost",
+			&Method,
+			&Provenance,
+		);
+
+		Row.TypeSignature = format!("NativeHost.{Method}({Wire}) -> Value");
+
+		Row.Direction = "ClientToHost".to_string();
+
+		Row.Request = "Value".to_string();
+
+		Row.Response = "Reply".to_string();
+
+		Row.Codec = "Hosted::Boundary".to_string();
+
+		Row.ReplyPolicy = "Reply".to_string();
+
+		Row.EffectPolicy = "None".to_string();
+
+		Row.Guard = "OwnerGate".to_string();
+
+		Row.SessionScope = "Session".to_string();
+
+		Row.Capability = "TierNativeHost".to_string();
+
+		Row.Tier = "Mountain".to_string();
+
+		Row.Family = "IPC".to_string();
+
+		Row.Source =
+			"Rest::Contract::Schema(ICommonNativeHostService) + NativeHost::Router"
+				.to_string();
+
+		Row.Tests = format!("wire-owner:{Detail}");
+
+		if Class == "MountainHandler" {
+			Row.Owner = "Mountain".to_string();
+			Row.State = State::Lifecycle::Enum::Implemented;
+			Row.Implementation = State::Implementation::Enum::Native;
+		} else {
+			Row.Owner = "None".to_string();
+			Row.State = State::Lifecycle::Enum::Described;
+			Row.Implementation = State::Implementation::Enum::Missing;
+		}
+
+		Row.Verification = State::Verification::Enum::Static;
+
+		Row.Weight = 1;
 
 		Rows.push(Row);
 	}
@@ -1479,7 +1546,107 @@ pub fn RenderRust(Rows:&[Descriptor::Struct]) -> String {
 
 	Out.push_str("/// Generated schema marker for the SurfaceDescriptor row family.\n#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]\npub struct GeneratedSurfaceSchema;\n\nimpl Common::Surface::Graph::Kind for GeneratedSurfaceSchema {\n\ttype Row = Common::Surface::Descriptor::Struct;\n\n\tconst Kind:Common::Surface::Graph::NodeKind::Enum = Common::Surface::Graph::NodeKind::Enum::SurfaceBoundary;\n}\n\nimpl Common::Surface::Schema::Schema for GeneratedSurfaceSchema {\n\ttype Policy = Common::Surface::Schema::Policy::Struct;\n\n\ttype Provenance = Common::Surface::Schema::Provenance::Struct;\n\n\tconst Name:&'static str = \"SurfaceDescriptor\";\n\n\tfn Columns() -> &'static [&'static str] { &[");
 	Out.push_str(&Schema_Columns);
-	Out.push_str("] }\n\n\tfn Visitors() -> &'static [&'static str] { &[\"Validate\", \"Measurement\", \"Closure\", \"Graph\"] }\n\n\tfn All() -> Vec<Self::Row> { Rows() }\n\n\tfn Count() -> usize { ROW_COUNT }\n\n\tfn Validate(Row:&Self::Row) -> Result<(), String> { Common::Surface::Validate::Descriptor(Row) }\n}\n\n/// Canonical generated node alias.\npub type GeneratedSurfaceNode = Common::Surface::Graph::Node<GeneratedSurfaceSchema>;\n");
+	Out.push_str("] }\n\n\tfn Visitors() -> &'static [&'static str] { &[\"Validate\", \"Measurement\", \"Closure\", \"Graph\"] }\n\n\tfn All() -> Vec<Self::Row> { Rows() }\n\n\tfn Count() -> usize { ROW_COUNT }\n\n\tfn Validate(Row:&Self::Row) -> Result<(), String> { Common::Surface::Validate::Descriptor(Row) }\n}\n\n/// Compatibility alias: the generated role is the generated schema.\npub type GeneratedSurfaceRole = GeneratedSurfaceSchema;\n\n/// Canonical generated instance alias.\npub type GeneratedSurfaceNode = Common::Surface::Schema::Instance<GeneratedSurfaceSchema>;\n");
+	Out
+}
+
+/// Decode the generated `NATIVE_HOST_METHODS` table from `HandlerRegistry.rs`
+/// into `(wire, method, class, detail)` rows.
+fn Native_Host_Method_Map(
+	LandRoot:&Path,
+) -> Vec<(String, String, String, String)> {
+	let mut Out:Vec<(String, String, String, String)> = Vec::new();
+
+	let Path = LandRoot.join(
+		"Element/Mountain/Configuration/Source/IPC/Generated/HandlerRegistry.rs",
+	);
+
+	let Ok(Text) = std::fs::read_to_string(&Path) else {
+		return Out;
+	};
+
+	let Ok(File) = syn::parse_file(&Text) else {
+		return Out;
+	};
+
+	let mut Strings:Vec<String> = Vec::new();
+
+	let mut Wires:Vec<u16> = Vec::new();
+
+	let mut Methods:Vec<u16> = Vec::new();
+
+	let mut Classes:Vec<u16> = Vec::new();
+
+	let mut Details:Vec<u16> = Vec::new();
+
+	for Item in &File.items {
+		let syn::Item::Const(Constant) = Item else {
+			continue;
+		};
+
+		let Name = Constant.ident.to_string();
+
+		let Expr = match &*Constant.expr {
+			syn::Expr::Reference(Each) => &*Each.expr,
+			Each => Each,
+		};
+
+		let syn::Expr::Array(Array) = Expr else {
+			continue;
+		};
+
+		match Name.as_str() {
+			"NATIVE_HOST_STRINGS" => {
+				for Each in &Array.elems {
+					if let syn::Expr::Lit(Literal) = Each {
+						if let syn::Lit::Str(Value) = &Literal.lit {
+							Strings.push(Value.value());
+						}
+					}
+				}
+			}
+			"NATIVE_HOST_WIRE"
+			| "NATIVE_HOST_METHOD"
+			| "NATIVE_HOST_CLASS"
+			| "NATIVE_HOST_DETAIL" => {
+				let mut Values:Vec<u16> = Vec::new();
+				for Each in &Array.elems {
+					if let syn::Expr::Lit(Literal) = Each {
+						if let syn::Lit::Int(Value) = &Literal.lit {
+							if let Ok(Index) = Value.base10_parse::<u16>() {
+								Values.push(Index);
+							}
+						}
+					}
+				}
+				match Name.as_str() {
+					"NATIVE_HOST_WIRE" => Wires = Values,
+					"NATIVE_HOST_METHOD" => Methods = Values,
+					"NATIVE_HOST_CLASS" => Classes = Values,
+					_ => Details = Values,
+				}
+			}
+			_ => {}
+		}
+	}
+
+	let Read = |Column:&Vec<u16>, Index:usize| -> String {
+		Column
+			.get(Index)
+			.and_then(|At| Strings.get(*At as usize))
+			.cloned()
+			.unwrap_or_default()
+	};
+
+	for Index in 0..Wires.len() {
+		Out.push((
+			Read(&Wires, Index),
+			Read(&Methods, Index),
+			Read(&Classes, Index),
+			Read(&Details, Index),
+		));
+	}
+
 	Out
 }
 
@@ -1617,12 +1784,3 @@ pub fn RenderTs(Rows:&[Descriptor::Struct]) -> String {
 		Out.push_str(&format!("\t\tWeight: {},\n\t}},\n", Row.Weight));
 	}
 	Out.push_str("];\n\n");
-	Out.push_str(&format!("export const SurfaceDescriptorCount = {};\n", Rows.len()));
-	let Columns = COLUMN_NAMES
-		.iter()
-		.map(|Name| TS_String(Name))
-		.collect::<Vec<_>>()
-		.join(", ");
-	Out.push_str(&format!("export const SurfaceDescriptorSchema = {{ Name: \"SurfaceDescriptor\", Kind: \"SurfaceBoundary\", Columns: [{Columns}] as const, Visitors: [\"Validate\", \"Measurement\", \"Closure\", \"Graph\"] as const }} as const;\n"));
-	Out
-}

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Capability_Name(Row, Capabilities) -> Option<&'static str>`: maps one
-//!   canonical `Common::Surface::Descriptor::Struct` row to the FeatureCore
+//!   canonical `Common::Surface::SurfaceDescriptor` row to the FeatureCore
 //!   capability that parameterizes it: the row's `Capability` label without the
 //!   `Tier` prefix when it names a registry capability, else the row's
 //!   `Family` or `Shape` when it names a capability; `None` means the row is
@@ -178,7 +178,7 @@ pub struct Matrix {
 /// Maps one canonical descriptor row to the FeatureCore capability that
 /// parameterizes it, or `None` when the row is profile-independent.
 pub fn Capability_Name<'a>(
-	Row:&Common::Surface::Descriptor::Struct,
+	Row:&Common::Surface::SurfaceDescriptor,
 
 	Capabilities:&'a [CapabilityRow],
 ) -> Option<&'a str> {

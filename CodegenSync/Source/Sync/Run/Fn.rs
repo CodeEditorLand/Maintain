@@ -170,6 +170,9 @@ fn Directory_Material(LandRoot:&Path, Relative:&str) -> String {
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 	let Stock_Channels = crate::Sync::Vocabulary::WireOwner::Fn::Stock_Rows(LandRoot)?;
 
+	let Native_Host_Methods =
+		crate::Sync::Vocabulary::WireOwner::Fn::Native_Host_Methods(LandRoot)?;
+
 	let Handler_Material = Emit::Skip::Digest_Material(&[
 		&Directory_Material(LandRoot, Handler::Constants::Source::Const),
 		&Emit::Skip::Digest_File(
@@ -192,6 +195,10 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 			crate::Sync::Vocabulary::WireOwner::Constants::TierBaseline,
 		),
 		&Emit::Skip::Digest_Rows("sync-stock-channels", &Stock_Channels),
+		&Emit::Skip::Digest_File(&LandRoot.join(
+			crate::Sync::Vocabulary::WireOwner::Constants::NativeHostRouter,
+		)),
+		&Emit::Skip::Digest_Rows("sync-native-host-methods", &Native_Host_Methods),
 	]);
 
 	let SkyEvent_Material = Emit::Skip::Digest_File(

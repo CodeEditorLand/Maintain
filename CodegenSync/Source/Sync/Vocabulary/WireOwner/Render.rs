@@ -121,7 +121,66 @@ pub fn Fn(Owners:&super::Rows) -> String {
 		"const fn Build_Stock_Channels() -> [StockChannel; {Count}] {{\n\tlet mut Rows: [StockChannel; {Count}] = [StockChannel {{\n\t\tChannel: \"\",\n\t\tDisposition: \"\",\n\t\tTarget: \"\",\n\t\tReason: \"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = StockChannel {{\n\t\t\tChannel: Stock_Channel_Text(STOCK_CHANNEL_STRINGS, STOCK_CHANNEL_CHANNEL, Index),\n\t\t\tDisposition: Stock_Channel_Text(STOCK_CHANNEL_STRINGS, STOCK_CHANNEL_DISPOSITION, Index),\n\t\t\tTarget: Stock_Channel_Text(STOCK_CHANNEL_STRINGS, STOCK_CHANNEL_TARGET, Index),\n\t\t\tReason: Stock_Channel_Text(STOCK_CHANNEL_STRINGS, STOCK_CHANNEL_REASON, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
 	);
 
-	Text.push_str("/// Every stock main-process channel mapping row, sorted by channel.\npub const STOCK_CHANNELS: &[StockChannel] = &Build_Stock_Channels();\n");
+	Text.push_str("/// Every stock main-process channel mapping row, sorted by channel.\npub const STOCK_CHANNELS: &[StockChannel] = &Build_Stock_Channels();\n\n");
+
+	Text.push_str("/// Upstream nativeHost method ownership: one row per ICommonNativeHostService method.\n");
+
+	let _ = write!(
+		Text,
+		"pub const NATIVE_HOST_METHOD_COUNT: usize = {}usize;\n\n",
+		Owners.NativeHost.len()
+	);
+
+	Text.push_str("/// One upstream nativeHost method owner row.\n#[allow(non_snake_case)]\n#[derive(Clone, Copy, Debug)]\npub struct NativeHostMethod {\n");
+
+	Text.push_str("\t/// The nativeHost wire string (`nativeHost:<method>`).\n\tpub Wire: &'static str,\n\n");
+
+	Text.push_str("\t/// The upstream ICommonNativeHostService method name.\n\tpub Method: &'static str,\n\n");
+
+	Text.push_str("\t/// The owner class (MountainHandler when NativeHost::Router routes the wire, else Unimplemented).\n\tpub Class: &'static str,\n\n");
+
+	Text.push_str("\t/// The owning router evidence.\n\tpub Detail: &'static str,\n}\n\n");
+
+	let mut Pool:Vec<String> = Vec::new();
+
+	let mut Wires:Vec<u16> = Vec::with_capacity(Owners.NativeHost.len());
+
+	let mut Methods:Vec<u16> = Vec::with_capacity(Owners.NativeHost.len());
+
+	let mut Classes:Vec<u16> = Vec::with_capacity(Owners.NativeHost.len());
+
+	let mut Details:Vec<u16> = Vec::with_capacity(Owners.NativeHost.len());
+
+	for Row in &Owners.NativeHost {
+		Wires.push(Intern(&mut Pool, &Row.Wire));
+
+		Methods.push(Intern(&mut Pool, &Row.Method));
+
+		Classes.push(Intern(&mut Pool, Row.Class));
+
+		Details.push(Intern(&mut Pool, &Row.Detail));
+	}
+
+	Push_Pool(&mut Text, "NATIVE_HOST_STRINGS", &Pool);
+
+	Push_Column(&mut Text, "NATIVE_HOST_WIRE", &Wires);
+
+	Push_Column(&mut Text, "NATIVE_HOST_METHOD", &Methods);
+
+	Push_Column(&mut Text, "NATIVE_HOST_CLASS", &Classes);
+
+	Push_Column(&mut Text, "NATIVE_HOST_DETAIL", &Details);
+
+	Text.push_str("const fn Native_Host_Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
+
+	let Count = Owners.NativeHost.len();
+
+	let _ = write!(
+		Text,
+		"const fn Build_Native_Host_Methods() -> [NativeHostMethod; {Count}] {{\n\tlet mut Rows: [NativeHostMethod; {Count}] = [NativeHostMethod {{\n\t\tWire: \"\",\n\t\tMethod: \"\",\n\t\tClass: \"\",\n\t\tDetail: \"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tRows[Index] = NativeHostMethod {{\n\t\t\tWire: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_WIRE, Index),\n\t\t\tMethod: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_METHOD, Index),\n\t\t\tClass: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_CLASS, Index),\n\t\t\tDetail: Native_Host_Text(NATIVE_HOST_STRINGS, NATIVE_HOST_DETAIL, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tRows\n}}\n\n"
+	);
+
+	Text.push_str("/// Every upstream nativeHost method owner row, sorted by method.\npub const NATIVE_HOST_METHODS: &[NativeHostMethod] = &Build_Native_Host_Methods();\n");
 
 	Text
 }

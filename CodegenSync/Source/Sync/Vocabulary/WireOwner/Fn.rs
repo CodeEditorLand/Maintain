@@ -698,7 +698,7 @@ fn Arms(Text:&str, Vocabulary:&BBTreeMap<String, String>) -> Type<Vec<Arm>> {
 	Ok(Out)
 }
 
-/// Collect every `Compositional::Trigger! { ... }` group in the token stream.
+/// Collect every `Compositional::Trigger!` or `Compositional::Lookup!` group in the token stream.
 fn Find_Triggers(Tokens:proc_macro2::TokenStream, Out:&mut Vec<proc_macro2::Group>) {
 	let List:Vec<proc_macro2::TokenTree> = Tokens.into_iter().collect();
 
@@ -709,7 +709,7 @@ fn Find_Triggers(Tokens:proc_macro2::TokenStream, Out:&mut Vec<proc_macro2::Grou
 			if Ident == "Compositional" && Index + 5 < List.len() {
 				let Colon_1 = matches!(&List[Index + 1], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == ':');
 				let Colon_2 = matches!(&List[Index + 2], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == ':');
-				let Trigger = matches!(&List[Index + 3], proc_macro2::TokenTree::Ident(Each) if Each == "Trigger");
+				let Trigger = matches!(&List[Index + 3], proc_macro2::TokenTree::Ident(Each) if Each == "Trigger" || Each == "Lookup");
 				let Bang = matches!(&List[Index + 4], proc_macro2::TokenTree::Punct(Each) if Each.as_char() == '!');
 
 				if Colon_1 && Colon_2 && Trigger && Bang {
@@ -968,6 +968,42 @@ mod Tests {
 		assert_eq!(Classify("terminal:create", &Handlers, &Arms, &Defaults).0, "MountainPrefixArm");
 		assert_eq!(Classify("unknown:wire", &Handlers, &Arms, &Defaults).0, "Unimplemented");
 		assert_eq!(Classify("cocoon:notify", &Handlers, &Arms, &Defaults).0, "CocoonBridge");
+	}
+
+	#[test]
+	fn Routed_Wires_Reads_Lookup_Rows() {
+		let mut Vocabulary:BBTreeMap<String, String> = BBTreeMap::new();
+
+		Vocabulary.insert(
+			String::from("Native_Host_Show_Toast"),
+			String::from("nativeHost:showToast"),
+		);
+
+		let Routed = Routed_Wires(
+			"Compositional::Lookup! { Match: command, Rows: { Store::Foundation::Vocabulary::IPC::Native_Host_Show_Toast => { Some(Ok(Value::Null)) }, \"nativeHost:hideWindow\" => { Some(Ok(Value::Null)) }, } }",
+			&Vocabulary,
+		)
+		.expect("router rows parse");
+
+		assert!(Routed.iter().any(|Each| Each == "nativeHost:showToast"));
+		assert!(Routed.iter().any(|Each| Each == "nativeHost:hideWindow"));
+		assert!(!Routed.iter().any(|Each| Each == "nativeHost:missing"));
+	}
+
+	#[test]
+	fn Native_Host_Methods_Without_Route_Are_Unimplemented() {
+		let mut Routed:BBTreeSet<String> = BBTreeSet::new();
+
+		Routed.insert(String::from("nativeHost:showToast"));
+
+		assert_eq!(
+			Native_Host_Class("nativeHost:showToast", &Routed).0,
+			"MountainHandler"
+		);
+		assert_eq!(
+			Native_Host_Class("nativeHost:missing", &Routed).0,
+			"Unimplemented"
+		);
 	}
 
 	#[test]

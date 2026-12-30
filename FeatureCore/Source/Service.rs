@@ -25,11 +25,8 @@
 //! - Pure classification only; no file reads, no writes and no budget lookup.
 //!   Operation timeouts/retries remain in `DecisionPolicy`.
 
-use Common::Surface::{Kind, Pattern, State};
 
-use crate::Model::Strategy;
-
-/// Host label: the capability's Rust host owner (`Mountain`/`Wind`/`Mist`/`Vine`).
+/// Host label: the capability's Rust host owner (`Mountain`/`Mist`/`Vine`).
 pub const Host_Rust:&str = "RustHost";
 
 /// Host label: the stock VS Code TypeScript/Node owner.
@@ -278,3 +275,8 @@ pub fn Is_Rust_Owner(Owner:&str) -> bool {
 pub fn Is_Stock_Owner(Owner:&str) -> bool {
 	matches!(Owner, "Wind" | "Sky" | "Cocoon" | "External" | "None")
 }
+
+use Common::Surface::{Kind, Pattern, State};
+
+use crate::Model::Strategy;
+
