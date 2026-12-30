@@ -1560,7 +1560,7 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				),
 				Declare_File(
-					"Element/Wind/Source/Transport/Generated/DispatchGraph.ts",
+					"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
 				),
 				Declare_File("Element/Sky/Source/Generated/Asset/Themes.ts"),
 				Declare_File("Substrate/Hosted/Source/MIME/FromExtension.rs"),

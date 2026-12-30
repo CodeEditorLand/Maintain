@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema index`: declares `ChannelServer`, `Coverage`, `Handlers`,
-//!   `Measurement`, `Model`, `Read`, `Protocol`, `Reverse`, `Root`.
+//! - `Schema index`: declares `ChannelServer`, `Coverage`, `DescriptorRows`,
+//!   `Handlers`, `Measurement`, `Model`, `Read`, `Protocol`, `Reverse`, `Root`.
 //!
 //! ## Limits
 //!
@@ -14,6 +14,9 @@ pub mod ChannelServer;
 
 #[path = "Support/Coverage.rs"]
 pub mod Coverage;
+
+#[path = "Support/DescriptorRows.rs"]
+pub mod DescriptorRows;
 
 #[path = "Support/Handlers.rs"]
 pub mod Handlers;

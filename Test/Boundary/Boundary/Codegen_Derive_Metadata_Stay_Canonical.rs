@@ -723,7 +723,7 @@ const Renderer_Identities:&[(&str, &str)] = &[
 	("CodegenSync", "Codegen::Sync::Registry::Channel::RenderCompact/1"),
 	("CodegenTerminalRegistry", "Codegen::Generator::TerminalRegistry::RenderRust/1"),
 	("CodegenTier", "Codegen::Output::Tier::Render/1"),
-	("CodegenTransport", "Codegen::Output::Transport::DispatchGraph::RenderRust/1"),
+	("CodegenTransport", "Codegen::Output::Transport::SurfaceDescriptor::RenderRust/1"),
 	("CodegenURISchemeRegistry", "Codegen::Generator::URISchemeRegistry::RenderRust/1"),
 	("CodegenValueConverters", "Codegen::Generator::ValueConverters::RenderRust/1"),
 ];

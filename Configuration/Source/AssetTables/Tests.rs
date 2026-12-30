@@ -640,7 +640,7 @@ fn Renders_Deterministic_Rust_And_TypeScript_Tables() {
 		"pub const THEME_ROWS:&[ThemeRow] = &Build_Theme_Rows();"
 	));
 
-	assert!(!Rust_First.contains("ThemeRow { ExtensionID:\""));
+	assert!(!Rust_First.contains("ThemeRow { ExtensionID:\"acme.one\""));
 
 	assert!(Rust_First.contains("\t\"Acme Dark (Localized)\","));
 

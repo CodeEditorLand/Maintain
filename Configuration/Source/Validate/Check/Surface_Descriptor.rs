@@ -95,6 +95,8 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		"Policy",
 		"ProductIdentity",
 		"EnvironmentInput",
+		"DisabledCapability",
+		"SettingsPolicy",
 	] {
 		if Measured.ByFamily.get(Family).copied().unwrap_or(0) == 0 {
 			Out.Error(
@@ -468,6 +470,14 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 		(
 			"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
 			"pub fn Rows()",
+		),
+		(
+			"Element/Mountain/Configuration/Generated/Transport/SurfaceDescriptor.rs",
+			"GRAPH_EDGES",
+		),
+		(
+			"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",
+			"SurfaceGraphEdges",
 		),
 		(
 			"Element/Wind/Source/Transport/Generated/SurfaceDescriptor.ts",

@@ -1399,6 +1399,122 @@ pub fn Fn(
 		Rows.push(Out);
 	}
 
+	// --- Menu items: one row per Store::Inventory::Menu append site ---
+	let Menu_Rows = Store::Inventory::Menu::Read(&Store_Path)
+		.map_err(|Why| format!("surface-descriptor: Menu rows: {Why}"))?;
+
+	for Each in &Menu_Rows {
+		let Member = format!(
+			"{}@{}@{}@{}",
+			Each.Command,
+			Each.Group,
+			Each.Module,
+			Each.Line.unwrap_or(0)
+		);
+
+		let mut Out = Base(
+			Kind::Enum::Contribution,
+			Pattern::Enum::Command,
+			"Menu",
+			&Member,
+			"Store::Inventory::Menu",
+		);
+
+		Out.TypeSignature = format!("Menu<{}:{}>", Each.Command, Each.Group);
+
+		Out.Direction = "ClientToHost".to_string();
+
+		Out.Codec = "Hosted::Boundary".to_string();
+
+		Out.Owner = "StockRenderer".to_string();
+
+		Out.ReplyPolicy = "Reply".to_string();
+
+		Out.EffectPolicy = "None".to_string();
+
+		Out.Guard = "OwnerGate".to_string();
+
+		Out.SessionScope = "Window".to_string();
+
+		Out.Capability = "TierMenu".to_string();
+
+		Out.Tier = "Stock".to_string();
+
+		Out.Family = "Menu".to_string();
+
+		Out.Source = "Store::Inventory::Menu".to_string();
+
+		Out.Tests = Contribution_Tests.to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Stock;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+
+	// --- Keybinding rules: one row per Store::Inventory::Keybinding rule ---
+	let Keybinding_Rows = Store::Inventory::Keybinding::Read(&Store_Path)
+		.map_err(|Why| format!("surface-descriptor: Keybinding rows: {Why}"))?;
+
+	for Each in &Keybinding_Rows {
+		let Member = format!(
+			"{}@{}@{}@{}",
+			Each.Command,
+			Each.Key,
+			Each.Module,
+			Each.Line.unwrap_or(0)
+		);
+
+		let mut Out = Base(
+			Kind::Enum::Contribution,
+			Pattern::Enum::Command,
+			"Keybinding",
+			&Member,
+			"Store::Inventory::Keybinding",
+		);
+
+		Out.TypeSignature = format!("Keybinding<{}:{}>", Each.Command, Each.Key);
+
+		Out.Direction = "ClientToHost".to_string();
+
+		Out.Codec = "Hosted::Boundary".to_string();
+
+		Out.Owner = "StockRenderer".to_string();
+
+		Out.ReplyPolicy = "Reply".to_string();
+
+		Out.EffectPolicy = "None".to_string();
+
+		Out.Guard = "OwnerGate".to_string();
+
+		Out.SessionScope = "Window".to_string();
+
+		Out.Capability = "TierKeybinding".to_string();
+
+		Out.Tier = "Stock".to_string();
+
+		Out.Family = "Keybinding".to_string();
+
+		Out.Source = "Store::Inventory::Keybinding".to_string();
+
+		Out.Tests = Contribution_Tests.to_string();
+
+		Out.State = State::Lifecycle::Enum::Described;
+
+		Out.Implementation = State::Implementation::Enum::Stock;
+
+		Out.Verification = State::Verification::Enum::Static;
+
+		Out.Weight = 1;
+
+		Rows.push(Out);
+	}
+
 	// --- Command registrations: one row per unique command id from the
 	// Store::Contract::Command fact (registration sites deduped by id) ---
 	let Command_Rows = Store::Contract::Command::Read(&Store_Path)
@@ -2239,7 +2355,7 @@ fn Tier_Capability_Of(Wire:&str) -> Option<&'static str> {
 		.next()
 		.unwrap_or("");
 
-	Common::IPC::Channel::Route::Tier::Const
+	Common::IPC::Channel::Route::Tier
 		.iter()
 		.find(|(Name, _)| *Name == Prefix)
 		.map(|(_, Capability)| *Capability)

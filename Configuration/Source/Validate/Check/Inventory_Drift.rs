@@ -1080,16 +1080,16 @@ fn Read_Quoted(Text:&str) -> Vec<String> {
 #[cfg(test)]
 mod Test {
 	use super::{
-		Read_Asset_Table_MIME_Rows, Read_Dispatch_Graph_Swallow_Rows,
-		Read_Effect_Claims_Rows,
+		Read_Asset_Table_MIME_Rows, Read_Effect_Claims_Rows,
+		Read_Surface_Descriptor_Swallow_Rows,
 	};
 
 	#[test]
-	fn Reads_Compact_And_Legacy_Dispatch_Graph_Swallow_Rows() {
-		let Compact = "const DispatchGraphStrings: readonly string[] = [\n\t\"\",\n\t\"Swallow/statusbar:set\",\n\t\"statusbar:set\",\n\t\"SWALLOW:Wind\",\n\t\"Swallow/telemetry:*\",\n\t\"telemetry:*\",\n\t\"DISCARD:Wind\",\n];\n\nconst DispatchGraphRowValues: readonly DispatchGraphRowValues[] = [\n\t[1, 0, 2, [0], 0, 0, 0, 0, 3, 0],\n\t[4, 0, 5, [0], 0, 0, 0, 0, 6, 0],\n];\n";
+	fn Reads_Surface_Descriptor_Swallow_Rows() {
+		let Descriptor = "export const SurfaceDescriptorRows: readonly SurfaceDescriptorRow[] = [\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"SWALLOW:Wind\",\n\t\tMember: \"statusbar:set\",\n\t},\n\t{\n\t\tFamily: \"SwallowPolicy\",\n\t\tGuard: \"DISCARD:Wind\",\n\t\tMember: \"telemetry:*\",\n\t},\n\t{\n\t\tFamily: \"SkyEvent\",\n\t\tGuard: \"OwnerGate\",\n\t\tMember: \"sky://ignored\",\n\t},\n];\n";
 
 		assert_eq!(
-			Read_Dispatch_Graph_Swallow_Rows(Compact),
+			Read_Surface_Descriptor_Swallow_Rows(Descriptor),
 			vec![
 				(
 					String::from("statusbar:set"),
@@ -1104,15 +1104,10 @@ mod Test {
 			]
 		);
 
-		let Legacy = "export const Rows = [\n\t{\"Key\":\"Swallow/statusbar:set\",\"Method\":\"statusbar:set\",\"Swallow\":\"SWALLOW:Wind\"},\n];\n";
-
-		assert_eq!(
-			Read_Dispatch_Graph_Swallow_Rows(Legacy),
-			vec![(
-				String::from("statusbar:set"),
-				String::from("SWALLOW"),
-				String::from("Wind")
-			)]
+		assert!(
+			Read_Surface_Descriptor_Swallow_Rows("export const Other = [];\n")
+				.is_empty(),
+			"a projection without SurfaceDescriptorRows yields no policy rows"
 		);
 	}
 	

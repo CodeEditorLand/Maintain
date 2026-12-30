@@ -2,8 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: validate
-//!   `Common::ObjectOwnership::Table::Rows`, verify every runtime registry path
+//! - `Fn(LandRoot:&Path, DryRun:bool) -> Type<bool>`: derive the ownership and
+//!   provider-registration family rows from the versioned upstream facts
+//!   (`Store::Upstream::VSCodeProtocol`/`VSCodeAPI`/`FactSnapshot`) through
+//!   `Families::Fn`, emit the generated family table projections, validate the
+//!   derived `Common::ObjectOwnership` rows, verify every runtime registry path
 //!   and symbol named by each row exists under `LandRoot`, render the typed
 //!   Rust projection
 //!   `Element/Common/Configuration/Source/Generated/ObjectOwnership.rs` and the
@@ -39,13 +42,21 @@
 
 /// Emit the Rust and TypeScript per-object ownership projections.
 pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
-	let Rows = Common::ObjectOwnership::Table::Rows;
+	let Store_Path =
+		LandRoot.join(Common::Profile::Layout::Build::StoreFile::Const);
+
+	let Derived = Families::Fn(&Store_Path).map_err(Enum::Manifest)?;
+
+	let Rows:&[Common::ObjectOwnership::Row::Row] = &Derived.Ownership;
 
 	Common::ObjectOwnership::Validate::Table(Rows).map_err(|Cause| {
 		Enum::Manifest(format!("object-ownership table: {Cause}"))
 	})?;
 
 	Verify_Runtime_Registries(LandRoot, Rows)?;
+
+	let Tables_Changed = Families::Emit(LandRoot, &Derived, DryRun)
+		.map_err(Enum::Manifest)?;
 
 	let Rust_At = LandRoot.join(
 		"Element/Common/Configuration/Source/Generated/ObjectOwnership.rs",
@@ -61,7 +72,7 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 		Rows,
 	);
 
-	::CodegenOutput::Output::Batch::Verbatim(
+	let Emitted = ::CodegenOutput::Output::Batch::Verbatim(
 		LandRoot,
 		DryRun,
 		vec![
@@ -82,7 +93,9 @@ pub fn Fn(LandRoot:&Path, DryRun:bool) -> Type<bool> {
 				Render: Box::new(|| Common::ObjectOwnership::Render::TypeScript()),
 			},
 		],
-	)
+	)?;
+
+	Ok(Emitted.Changed || Tables_Changed)
 }
 
 /// Verifies every runtime registry named by the table exists and contains its
@@ -129,6 +142,9 @@ pub fn Verify_Runtime_Registries(
 
 	Ok(())
 }
+
+#[path = "ObjectOwnership/Families.rs"]
+mod Families;
 
 use std::io::BufRead;
 

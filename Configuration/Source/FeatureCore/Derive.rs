@@ -7,7 +7,7 @@
 //!   for parity, project the registry rows to owned `FeatureDef` /
 //!   `CapabilityDef`, run `Validate::Fn`, count, digest.
 //! - `Domain` implements `Hosted::Derivation::Domain` (`Maintain.FeatureCore`,
-//!   version `feature-core/3`) so the core runs on the shared
+//!   version `feature-core/4`) so the core runs on the shared
 //!   `Hosted::Derivation::Machine`. `Artifacts` emits:
 //!   - `.config/land/generated/feature-core/Certificate.json`
 //!   - `Element/Mountain/Configuration/Generated/FeatureCore/Manifest.rs`
@@ -25,7 +25,14 @@
 //!
 //! - Does not write files itself; the engine's `Emit` writes artifacts.
 //! - `Fingerprint` hashes the direct inputs listed in `Contract` (profile
-//!   sources, the four owning manifests and the FeatureCore source tree).
+//!   sources, the four owning manifests, the FeatureCore/DeriveTransport/Common
+//!   Surface source trees) and the store family digests the SurfaceDescriptor
+//!   projection reads (Service/Channel/Command/Proxy/Schema/Event/Surface/
+//!   EffectClaim/VSCodeAPI/VSCodeDTSSurface).
+//! - `Fn` requires the derived MainThreadProtocol rows in `Target/Knowledge.redb`
+//!   (published by `Maintain Codegen MainThreadProtocol`); run `Maintain Build`
+//!   or that codegen verb before standalone `Maintain FeatureCore` on a fresh
+//!   store.
 
 use std::path::{Path, PathBuf};
 

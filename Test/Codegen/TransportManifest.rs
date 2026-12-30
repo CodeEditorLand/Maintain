@@ -37,6 +37,12 @@
 //! - `NoHandBuiltRustText`: the Rust transport renderer and its helpers build
 //!   `quote!` tokens formatted through `Hosted::Code::Pretty`, with no
 //!   `push_str`/`Hosted::Rust` text splicing.
+//! - `Policy_Rows_Covered`: the SurfaceDescriptor projection carries every
+//!   SwallowPolicy row (pattern + `SWALLOW/DISCARD:<Owner>` Guard),
+//!   SkyEvent row (Shape SkyEvent, Member = wire) and DisablePolicy row
+//!   (3 Witness + 2 Retained from Common::Disable::Policy, Implementation
+//!   Disabled, State Owned, Verification None), plus Reverse rows with proxy
+//!   Handle/Key fields; counts come from the Common owners.
 //! - `Coverage_Negative`: the row-set coverage helper rejects an empty
 //!   expectation and reports missing and extra rows (negative control).
 //! - `SurfaceGraph` (`Graph_Edges_Match_Closure_Graph_One_To_One`,

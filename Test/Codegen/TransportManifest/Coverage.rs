@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Schema index`: declares `Common_IPC_Channels_Covered`,
-//!   `Handlers_Covered`, `Manifest_Rows_Validate`, `Reverse_Routes_Covered`,
-//!   `Sky_Events_Covered`.
+//!   `Handlers_Covered`, `Manifest_Rows_Validate`, `Policy_Rows_Covered`,
+//!   `Reverse_Routes_Covered`, `Sky_Events_Covered`.
 //!
 //! ## Limits
 //!
@@ -18,6 +18,9 @@ pub mod Handlers_Covered;
 
 #[path = "Coverage/Manifest_Rows_Validate.rs"]
 pub mod Manifest_Rows_Validate;
+
+#[path = "Coverage/Policy_Rows_Covered.rs"]
+pub mod Policy_Rows_Covered;
 
 #[path = "Coverage/Reverse_Routes_Covered.rs"]
 pub mod Reverse_Routes_Covered;
