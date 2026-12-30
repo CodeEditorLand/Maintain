@@ -408,7 +408,11 @@ pub struct Pipeline_Row {
 	pub Verification_Prune:Option<crate::Validate::Incremental::Prune_Report>,
 
 	/// Impact closure counts projected from `Build::Pipeline::Report::Impact`,
-	/// when the run carried selection context.
+	/// when the run carried selection context. This is pipeline run context;
+	/// the unified `Selection.Impact` row remains owned by the caller's
+	/// `Validate::Select` plan and is never fabricated from this field (so
+	/// `selection.impact-*` budgets stay `None` for a trace-only pipeline
+	/// emit, while `Pipeline_Row.Impact` carries the closure counts).
 	#[serde(default)]
 	pub Impact:Option<Impact_Selection>,
 

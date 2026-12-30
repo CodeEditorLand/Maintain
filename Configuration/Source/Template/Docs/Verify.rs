@@ -28,7 +28,9 @@
 //!   `Codegen::Product::Environment`, `Codegen::Output::Tier` and
 //!   `Codegen::Contract`); every `Element/Maintain/`
 //!   source path mentioned in authored docs must exist in the tree (globs and
-//!   build outputs under `Element/Maintain/Target/` excluded); GitHub coverage matrix derived
+//!   build outputs under `Element/Maintain/Target/` excluded), and relative
+//!   `Configuration/Source/...` paths in `Element/Maintain/` docs must resolve
+//!   under `Element/Maintain/`; GitHub coverage matrix derived
 //!   counts through `Tools::CoverageMatrix::Verify_Path`; stale Template index,
 //!   Manual tree and CoverageMatrix `--Fix` cache markers (input digest or
 //!   recorded output mismatch) when the cache is enabled.
@@ -691,6 +693,63 @@ fn Check_Source_Paths(LandRoot:&Path, Path:&Path, Text:&str, Out:&mut Outcome) {
 				"{}: missing Maintain source path `{Token}`",
 				Path.display()
 			));
+		}
+	}
+
+	let Maintain_Root = LandRoot.join("Element/Maintain");
+
+	if Path.starts_with(&Maintain_Root) {
+		let Relative_Prefix = "Configuration/Source/";
+
+		let mut Rest = Text;
+
+		while let Some(Start) = Rest.find(Relative_Prefix) {
+			let Before = Rest[..Start].chars().next_back();
+
+			let Tail = &Rest[Start..];
+
+			let End = Tail
+				.char_indices()
+				.find(|(_, Each)| {
+					!(Each.is_ascii_alphanumeric()
+						|| matches!(Each, '_' | '.' | '/' | '-'))
+				})
+				.map(|(At, _)| At)
+				.unwrap_or(Tail.len());
+
+			let Token = Tail[..End]
+				.trim_end_matches(|Each| matches!(Each, '.' | ',' | ';' | ':' | ')'));
+
+			let After = Tail[End..].chars().next();
+
+			Rest = &Tail[End.max(1)..];
+
+			if Before.map_or(false, |Each| {
+				Each.is_ascii_alphanumeric()
+					|| matches!(Each, '_' | '.' | '/' | '-')
+			}) {
+				continue;
+			}
+
+			if After == Some('*')
+				|| After == Some('<')
+				|| After == Some('{')
+				|| Token.contains('*')
+				|| Token.contains('<')
+				|| Token.contains('>')
+				|| Token.contains('{')
+				|| Token.contains('}')
+				|| Token.contains("...")
+			{
+				continue;
+			}
+
+			if !Maintain_Root.join(Token).exists() {
+				Out.Failures.push(format!(
+					"{}: missing Maintain source path `{Token}`",
+					Path.display()
+				));
+			}
 		}
 	}
 }

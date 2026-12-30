@@ -36,10 +36,6 @@
 /// Documented contract-required whole-file reads: `(relative path, reason)`.
 pub const Allowed:&[(&str, &str)] = &[
 	(
-		"Element/Maintain/Configuration/Source/Build/Driver/CLI/Stage/Prepare.rs",
-		"stage state distinguishes a missing marker from stale marker text",
-	),
-	(
 		"Element/Maintain/Configuration/Source/Gate/Check/Surface/Mountain_Source_Generated_Check.rs",
 		"gate report distinguishes missing/unreadable from changed generated files",
 	),

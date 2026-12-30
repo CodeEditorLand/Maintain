@@ -4,7 +4,8 @@
 /// its workspace entry, no unreferenced external workspace dependency entry
 /// survives, and every Prettier plugin in `prettier.config.js` is declared in
 /// the root `package.json` `devDependencies` (and every plugin devDependency is
-/// listed in the config).
+/// listed in the config). Every Element package with a `type-check` script
+/// declares the packages its `tsconfig*.json` `compilerOptions.types` name.
 #[test]
 fn Fn() {
 	let Root = crate::Support::Land_Root::Fn();
@@ -162,6 +163,27 @@ fn Fn() {
 			.iter()
 			.any(|Each| Each.contains("prettier-plugin-extra")),
 		"extra plugin devDependency negative control was not detected: {Synthetic_Problems:?}"
+	);
+
+	let Type_Problems = Tsconfig_Type_Problems(&Root);
+
+	assert!(
+		Type_Problems.is_empty(),
+		"Element tsconfig types are not declared in package.json: {Type_Problems:?}"
+	);
+
+	let Synthetic_Types = Type_Packages(&[
+		String::from("node"),
+		String::from("@types/node"),
+		String::from("@cloudflare/workers-types/experimental"),
+		String::from("astro/client"),
+	]);
+
+	assert!(
+		Synthetic_Types.contains("@types/node")
+			&& Synthetic_Types.contains("@cloudflare/workers-types")
+			&& Synthetic_Types.contains("astro"),
+		"type package mapping negative control failed: {Synthetic_Types:?}"
 	);
 }
 
@@ -344,6 +366,128 @@ fn Plugin_Problems(Prettier:&str, Package:&serde_json::Value) -> Vec<String> {
 			Problems.push(format!(
 				"root devDependency `{Name}` is not listed in prettier.config.js plugins"
 			));
+		}
+	}
+
+	Problems.sort();
+
+	Problems
+}
+
+/// Package names named by `compilerOptions.types` entries.
+fn Type_Packages(Types:&[String]) -> BTreeSet<String> {
+	let mut Out:BTreeSet<String> = BTreeSet::new();
+
+	for Each in Types {
+		let Name = match Each.as_str() {
+			"node" => String::from("@types/node"),
+
+			Other if Other.starts_with('@') => {
+				Other.split('/').take(2).collect::<Vec<_>>().join("/")
+			},
+
+			Other => Other
+				.split('/')
+				.next()
+				.unwrap_or(Other)
+				.to_string(),
+		};
+
+		Out.insert(Name);
+	}
+
+	Out
+}
+
+/// Element packages whose `tsconfig*.json` types are not declared in their manifest.
+fn Tsconfig_Type_Problems(Root:&std::path::Path) -> Vec<String> {
+	let mut Problems:Vec<String> = Vec::new();
+
+	let Ok(Entries) = std::fs::read_dir(Root.join("Element")) else {
+		return Problems;
+	};
+
+	for Entry in Entries.filter_map(Result::ok) {
+		let Directory = Entry.path();
+
+		if !Directory.is_dir() {
+			continue;
+		}
+
+		let Ok(Package_Text) = std::fs::read_to_string(Directory.join("package.json"))
+		else {
+			continue;
+		};
+
+		let Ok(Package) = serde_json::from_str::<serde_json::Value>(&Package_Text) else {
+			continue;
+		};
+
+		let Has_Type_Check = Package
+			.get("scripts")
+			.and_then(serde_json::Value::as_object)
+			.is_some_and(|Scripts| Scripts.contains_key("type-check"));
+
+		if !Has_Type_Check {
+			continue;
+		}
+
+		let Declared:BTreeSet<String> = [
+			"dependencies",
+			"devDependencies",
+			"optionalDependencies",
+		]
+		.iter()
+		.filter_map(|Section| {
+			Package
+				.get(*Section)
+				.and_then(serde_json::Value::as_object)
+		})
+		.flat_map(|Table| Table.keys().cloned())
+		.collect();
+
+		let Ok(Files) = std::fs::read_dir(&Directory) else {
+			continue;
+		};
+
+		for File in Files.filter_map(Result::ok) {
+			let Path = File.path();
+
+			let Name = Path.file_name().and_then(|Each| Each.to_str()).unwrap_or("");
+
+			if !(Name.starts_with("tsconfig") && Name.ends_with(".json")) {
+				continue;
+			}
+
+			let Ok(Text) = std::fs::read_to_string(&Path) else {
+				continue;
+			};
+
+			let Ok(Config) = json5::from_str::<serde_json::Value>(&Text) else {
+				continue;
+			};
+
+			let Types:Vec<String> = Config
+				.get("compilerOptions")
+				.and_then(|Each| Each.get("types"))
+				.and_then(serde_json::Value::as_array)
+				.map(|Items| {
+					Items
+						.iter()
+						.filter_map(serde_json::Value::as_str)
+						.map(str::to_string)
+						.collect()
+				})
+				.unwrap_or_default();
+
+			for Needed in Type_Packages(&Types) {
+				if !Declared.contains(&Needed) {
+					Problems.push(format!(
+						"{}: `{Name}` types entry needs package `{Needed}` declared in package.json",
+						Entry.file_name().to_string_lossy()
+					));
+				}
+			}
 		}
 	}
 

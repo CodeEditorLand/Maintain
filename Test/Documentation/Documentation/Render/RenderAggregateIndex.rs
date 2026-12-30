@@ -45,6 +45,11 @@ fn Fn() {
 
 	assert_eq!(Calls.load(Ordering::SeqCst), 1);
 
+	let Expected = Publish::Cache::Expected(Root, Render::Aggregate::Const)
+		.expect("aggregate publish manifest");
+
+	Publish::Verify::Fn(Root, &Target, Some(&Expected)).expect("aggregate publish verified");
+
 	let Index = Root.join(Tree::Path).join("doc/index.html");
 
 	let Page = fs::read_to_string(&Index).expect("aggregate index");
@@ -154,6 +159,11 @@ fn Fn() {
 
 	assert!(Removed_Page.contains("https://rust.documentation.alpha.editor.land/"));
 
+	let Expected = Publish::Cache::Expected(Root, Render::Aggregate::Const)
+		.expect("removed aggregate publish manifest");
+
+	Publish::Verify::Fn(Root, &Target, Some(&Expected)).expect("removed publish verified");
+
 	let _ = fs::remove_dir_all(&At);
 }
 
@@ -163,4 +173,4 @@ use std::{
 };
 
 use Hosted::Stage::{Cache_Status, Why_Rebuilt};
-use LibraryMaintain::Documentation::{Policy, Render, Scope, Tree, Verify};
+use LibraryMaintain::Documentation::{Policy, Publish, Render, Scope, Tree, Verify};

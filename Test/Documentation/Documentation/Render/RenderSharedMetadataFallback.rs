@@ -248,6 +248,10 @@ fn Fn() {
 		.expect("legacy search index")
 		.contains("Beta"));
 
+	let Expected = Publish::Cache::Expected(Root, "Pair").expect("crate publish manifest");
+
+	Publish::Verify::Fn(Root, &Element, Some(&Expected)).expect("crate publish verified");
+
 	let _ = fs::remove_dir_all(Root);
 }
 
@@ -261,4 +265,4 @@ use std::{
 
 use ::Generator::Runtime::Error::Result::Type;
 
-use LibraryMaintain::Documentation::{Render::Crate, Scope, Tree};
+use LibraryMaintain::Documentation::{Publish, Render::Crate, Scope, Tree};

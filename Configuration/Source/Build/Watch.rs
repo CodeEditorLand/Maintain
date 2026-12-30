@@ -67,9 +67,13 @@
 //!     path) returns before any work, matching the deferred pipeline and
 //!     scenario bypass semantics;
 //!   - a non-dry, changed `Run` records the compact impact-graph rows best
-//!     effort through `Validate::Impact::Persist(Root)` after the cycle;
-//!     `Run_With` keeps its injected seam, dry runs and unchanged plans write
-//!     nothing.
+//!     effort through `Validate::Impact::Persist(Root)` after the cycle, then
+//!     attaches this cycle's prune and `Plan::Impact_Closure()` to the nested
+//!     `Pipeline` report (`With_Verification_Prune`/`With_Impact`) and
+//!     re-emits that Pipeline row before the test/verification metrics so the
+//!     stored `Pipeline_Row` and top-level `verification_prune` describe this
+//!     cycle; `Run_With` keeps its injected seam, dry runs and unchanged plans
+//!     write nothing.
 //! - `Report::To_JSON` / `Report::To_JSONL` / `Report::Print`: deterministic
 //!   projections of one cycle (summary counters, nested `pipeline` report,
 //!   selected verification outcomes, test summary and additive
@@ -1074,7 +1078,31 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 		},
 	);
 
+	let mut Outcome = Outcome;
+
 	if !DryRun && !Plan.Is_Unchanged() {
+		// Post-cycle maintenance and Pipeline context attachment run before the
+		// metrics emit so the stored Pipeline_Row and top-level
+		// Verification_Prune describe this cycle instead of the deferred stage
+		// runner's empty context. Persist/prune still run only on a successful
+		// cycle (matching the previous error path, which emits failed metrics
+		// and then returns the error).
+		if let Ok(Each) = &mut Outcome {
+			let _ = crate::Validate::Impact::Persist(Root);
+
+			Each.Verification_Prune = Prune_Plan(Root, Plan, DryRun);
+
+			if let Some(Pipeline) = Each.Pipeline.take() {
+				let mut Pipeline = Pipeline.With_Impact(Plan.Impact_Closure());
+
+				if let Some(Prune) = &Each.Verification_Prune {
+					Pipeline = Pipeline.With_Verification_Prune(Prune.clone());
+				}
+
+				Each.Pipeline = Some(Pipeline);
+			}
+		}
+
 		let Report_Summary = match &Outcome {
 			Ok(Each) => Each.Tests,
 
@@ -1088,6 +1116,15 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 				Failed:1,
 			},
 		};
+
+		// The deferred stage runner emitted a Pipeline row with no Impact/prune
+		// context; re-emit the attached row before the test/verification metrics
+		// so Preserve_Pipeline carries it into the final metrics report.
+		if let Ok(Each) = &Outcome {
+			if let Some(Pipeline) = &Each.Pipeline {
+				let _ = crate::Performance::Metrics::Emit_Pipeline(Root, Pipeline);
+			}
+		}
 
 		let Selection = crate::Performance::Metrics::Selection::From_Plan(
 			&Plan.Verification,
@@ -1106,23 +1143,7 @@ pub fn Run(Root:&Path, Plan:&Plan, DryRun:bool) -> Result<Report, String> {
 		}
 	}
 
-	let mut Outcome = Outcome?;
-
-	if !DryRun && !Plan.Is_Unchanged() {
-		let _ = crate::Validate::Impact::Persist(Root);
-
-		Outcome.Verification_Prune = Prune_Plan(Root, Plan, DryRun);
-
-		if let Some(Pipeline) = Outcome.Pipeline.take() {
-			let mut Pipeline = Pipeline.With_Impact(Plan.Impact_Closure());
-
-			if let Some(Prune) = &Outcome.Verification_Prune {
-				Pipeline = Pipeline.With_Verification_Prune(Prune.clone());
-			}
-
-			Outcome.Pipeline = Some(Pipeline);
-		}
-	}
+	let Outcome = Outcome?;
 
 	Ok(Outcome)
 }

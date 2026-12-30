@@ -9,8 +9,9 @@
 //!   reasons, stage timings/failures, fact scan deltas, Gate/Validate selection
 //!   savings and Impact closure counts, test suite cache misses/uncached runs/failed reruns/rebuild wall
 //!   time/executed suites and shard-parallel failures, documentation/package/
-//!   gate/validate reuse, execution lane pressure, compaction decisions and
-//!   build fan-out. A row whose verification telemetry is absent is
+//!   gate/validate reuse, package prune/invalidation snapshots, execution lane
+//!   pressure, compaction decisions and build fan-out. A row whose telemetry
+//!   is absent is
 //!   `Incomparable`, never a regression.
 //! - `Validate()`: structural findings for empty/duplicate IDs, empty titles or
 //!   units and non-positive tolerances.
@@ -156,6 +157,11 @@ pub fn Rows() -> &'static [Row] {
 		Row { ID:"package.copied-bytes", Title:"Package bytes copied on restage", Unit:"bytes", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
 		Row { ID:"package.copy-wall-millis", Title:"Wall time of package copy materialization", Unit:"milliseconds", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"package.stage-wall-millis", Title:"Wall time of package stage", Unit:"milliseconds", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"package.prune-pruned", Title:"Package cache entries pruned", Unit:"entries", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
+		Row { ID:"package.prune-corrupt", Title:"Package cache corrupt entries healed", Unit:"entries", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"package.prune-failed", Title:"Package cache prune evictions refused or failed", Unit:"entries", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
+		Row { ID:"package.prune-reclaimed-bytes", Title:"Package cache bytes reclaimed", Unit:"bytes", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
+		Row { ID:"package.prune-invalidated", Title:"Package cache entries invalidated by cross-owner changes", Unit:"entries", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
 		Row { ID:"execution.rejected", Title:"Execution lane admissions rejected", Unit:"tasks", Regression_Basis_Points:2_000, Improvement_Basis_Points:2_000 },
 		Row { ID:"execution.panicked-dropped", Title:"Execution tasks panicked or dropped", Unit:"tasks", Regression_Basis_Points:500, Improvement_Basis_Points:500 },
 		Row { ID:"compaction.no-progress", Title:"Compaction attempts with no progress", Unit:"attempts", Regression_Basis_Points:1_500, Improvement_Basis_Points:1_500 },
@@ -564,6 +570,20 @@ pub fn Value(Report:&super::Report, ID:&str) -> Option<u64> {
 		"package.copy-wall-millis" => Some(Report.Package.as_ref()?.Copy_Wall_Millis),
 
 		"package.stage-wall-millis" => Some(Report.Package.as_ref()?.Stage_Wall_Millis),
+
+		"package.prune-pruned" => Some(Report.Package_Prune.as_ref()?.Pruned),
+
+		"package.prune-corrupt" => Some(Report.Package_Prune.as_ref()?.Corrupt),
+
+		"package.prune-failed" => Some(Report.Package_Prune.as_ref()?.Failed),
+
+		"package.prune-reclaimed-bytes" => {
+			Some(Report.Package_Prune.as_ref()?.Reclaimed_Bytes)
+		},
+
+		"package.prune-invalidated" => {
+			Some(Report.Package_Prune.as_ref()?.Invalidated)
+		},
 
 		"execution.rejected" => {
 			let Execution = Report.Execution.as_ref()?;

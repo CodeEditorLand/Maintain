@@ -33,6 +33,8 @@ fn Fn() {
 
 	assert!(!Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit());
 
+	assert!(Publish::Cache::Expected(&At, "scratch").is_none());
+
 	let Full_Record = Hosted::Stage::Read()
 		.into_iter()
 		.rev()
@@ -48,6 +50,8 @@ fn Fn() {
 	Verify::Fn(&At, std::slice::from_ref(&Target)).expect("cached current");
 
 	assert!(Incremental::Probe(&At, &Identity, Verify::Stage, "scratch").Is_Hit());
+
+	assert!(Publish::Cache::Expected(&At, "scratch").is_some());
 
 	fs::write(Doc.join("index.html"), "<p>stale</p>").expect("stale index");
 
@@ -65,6 +69,17 @@ fn Fn() {
 
 	assert!(!Failed.Success);
 
+	fs::write(Doc.join("index.html"), format!("<p>{}</p>", Active))
+		.expect("restore index");
+
+	fs::write(Doc.join("_headers"), "/*\n  stale\n").expect("stale policy");
+
+	assert!(Verify::Full::Fn(&At, std::slice::from_ref(&Target)).is_err());
+
+	Header::Fn(&At, &At).expect("restore policy");
+
+	Verify::Full::Fn(&At, std::slice::from_ref(&Target)).expect("full current restored");
+
 	let _ = fs::remove_dir_all(&At);
 }
 
@@ -73,5 +88,5 @@ use std::{
 	path::{Path, PathBuf},
 };
 
-use LibraryMaintain::Documentation::{Header, Policy, Scope, Tree, Verify};
+use LibraryMaintain::Documentation::{Header, Policy, Publish, Scope, Tree, Verify};
 use LibraryMaintain::Validate::Incremental;

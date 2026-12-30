@@ -153,16 +153,8 @@ fn Fn() {
 		.iter()
 		.any(|Each| Each.Tree == Render::Aggregate::Const));
 
-	let Restored = Active.clone();
-
-	let Repaired = Publish::Repair::Fn(
-		&At,
-		&Aggregate,
-		move |Root:&Path, Target:&Scope::Struct| -> Type<Render::Outcome::Struct> {
-			Render::Aggregate::Build(Root, Target, &Restored)
-		},
-	)
-	.expect("repair aggregate index");
+	let Repaired = Render::Repair(&At, &Aggregate, &Active)
+		.expect("render repair aggregate index");
 
 	assert!(Repaired.Repaired);
 

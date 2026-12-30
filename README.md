@@ -638,10 +638,7 @@ Maintain/
 │       ├── Console.rs          # Live Console over the Knowledge store
 │       ├── Debug.rs            # Diagnostic dump
 │       ├── Gate.rs             # Shared-model validation gates
-│       ├── Icon.rs             # App icon set generation
-│       ├── Integration.rs      # Branch-state plan
 │       ├── Lexeme.rs           # Local lexeme
-│       ├── Oracle.rs           # Declaration surface of upstream source
 │       └── Uses.rs             # Sealed tool doors
 ├── Boundary/                   # Maintenance-plane boundary leaf crate (Check, Contract, Elements, Manifest, Report, Scan)
 ├── Container/                  # Development container leaf crate (Run, Verb)

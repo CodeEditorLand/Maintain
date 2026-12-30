@@ -9465,6 +9465,33 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 		"Element/Maintain/CodegenOutput/Source/Output/Tier",
 		"Element/Maintain/CodegenOutput/Source/Output/Transport",
 		"Element/Maintain/CodegenOutput/Source/Tier.ts",
+		"Element/Maintain/Configuration/Source/Boundary",
+		"Element/Maintain/Configuration/Source/Container",
+		"Element/Maintain/Configuration/Source/DecisionPolicy",
+		"Element/Maintain/Configuration/Source/Dependency",
+		"Element/Maintain/Configuration/Source/Fixture",
+		"Element/Maintain/Configuration/Source/Manifest",
+		"Element/Maintain/Configuration/Source/Mine",
+		"Element/Maintain/Configuration/Source/Plan",
+		"Element/Maintain/Configuration/Source/Receipt",
+		"Element/Maintain/Configuration/Source/Reconcile",
+		"Element/Maintain/Configuration/Source/Resolve",
+		"Element/Maintain/Configuration/Source/Serve",
+		"Element/Maintain/Configuration/Source/ServiceGraph",
+		"Element/Maintain/Configuration/Source/StateAuthority",
+		"Element/Maintain/Configuration/Source/Transfer",
+		"Element/Maintain/Configuration/Source/Verify",
+		"Element/Maintain/Configuration/Source/Viewer",
+		"Element/Maintain/Configuration/Source/Watch",
+		"Element/Maintain/Configuration/Source/Format",
+		"Element/Maintain/Configuration/Source/Query",
+		"Element/Maintain/Configuration/Source/Release",
+		"Element/Maintain/Configuration/Source/Repository",
+		"Element/Maintain/Configuration/Source/Derive",
+		"Element/Maintain/Configuration/Source/Validate/Report",
+		"Element/Maintain/Configuration/Source/Validate/Options",
+		"Element/Maintain/Configuration/Source/Validate/Repository",
+		"Element/Maintain/Configuration/Source/Validate/Parse",
 	];
 
 	let Is_Retired = |Path:&str| {
@@ -9477,6 +9504,14 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 
 	assert!(Is_Retired("Element/Maintain/CodegenOutput/Source/Output/Tier.rs"));
 
+	assert!(Is_Retired("Element/Maintain/Configuration/Source/Dependency/Drift.rs"));
+
+	assert!(Is_Retired("Element/Maintain/Configuration/Source/ServiceGraph/Check.rs"));
+
+	assert!(Is_Retired("Element/Maintain/Configuration/Source/Derive/Foo.rs"));
+
+	assert!(Is_Retired("Element/Maintain/Configuration/Source/Validate/Report"));
+
 	assert!(!Is_Retired("Element/Maintain/CodegenIdentity/Source/ProductIdentity.ts"));
 
 	assert!(!Is_Retired("Element/Maintain/CodegenProduct/Source/Product.rs"));
@@ -9484,6 +9519,12 @@ fn registry_metadata_paths_exist_and_have_no_retired_split_roots() {
 	assert!(!Is_Retired("Element/Maintain/CodegenDTO/Source/Generator/DTO.rs"));
 
 	assert!(!Is_Retired("Element/Maintain/CodegenTier/Source/Tier.rs"));
+
+	assert!(!Is_Retired("Element/Maintain/Dependency/Source/Drift.rs"));
+
+	assert!(!Is_Retired("Element/Maintain/ServiceGraph/Source/Check.rs"));
+
+	assert!(!Is_Retired("Element/Maintain/ValidateModel/Source/Report.rs"));
 
 	let Root = Root();
 

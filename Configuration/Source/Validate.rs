@@ -100,10 +100,11 @@ pub mod Shard;
 pub mod Proactor;
 
 /// Best-effort bounded GC over the shared verification ledger after a cached
-/// validation run: active validator rows are kept when every validator ran,
-/// removed validators and corrupt/excess rows are pruned, and certificate
-/// outcome rows are bounded. Full/Release (`No_Cache`) and bypass scopes never
-/// prune or record outcomes.
+/// validation run: one `Prune_With_Dead_Except` pass covers the Validate and
+/// Validate.Certificate namespaces; active validator rows are kept when every
+/// validator ran, removed validators and retired certificate manifest paths are
+/// pruned, and corrupt/excess rows are bounded. Full/Release (`No_Cache`) and
+/// bypass scopes never prune or record outcomes.
 pub(crate) fn Prune_Ledger(Options:&Options::Struct) {
 	if Options.No_Cache || Incremental::Bypass_Active() {
 		return;

@@ -1679,6 +1679,34 @@ pub const Cross_Owner_Prefixes:&[&str] = &[
 
 	"Element/Maintain/GeneratorRegistry",
 
+	"Element/Maintain/ValidateModel/Source",
+
+	"Element/Maintain/ValidateModel/Cargo.toml",
+
+	"Element/Maintain/Dependency/Source",
+
+	"Element/Maintain/Dependency/Cargo.toml",
+
+	"Element/Maintain/ServiceGraph/Source",
+
+	"Element/Maintain/ServiceGraph/Cargo.toml",
+
+	"Element/Maintain/CodegenDTO/Source",
+
+	"Element/Maintain/CodegenDTOModel/Source",
+
+	"Element/Maintain/CodegenTier/Source",
+
+	"Element/Maintain/CodegenTransport/Source",
+
+	"Element/Maintain/DeriveDTO/Source",
+
+	"Element/Maintain/DeriveTransport/Source",
+
+	"Element/Maintain/DeriveSkyChannel/Source",
+
+	"Element/Maintain/DeriveHandler/Source",
+
 	"Element/Maintain/Configuration/Source/Ownership",
 
 	"Element/Maintain/Configuration/Source/Ownership.rs",

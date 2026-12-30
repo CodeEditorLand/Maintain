@@ -522,6 +522,26 @@ fn DocsVerificationChecksLinksCountsAndStaleCacheMarkers() {
 	)
 	.expect("restore github readme after missing path");
 
+	let Maintain_Readme = Root.join("Element/Maintain/README.md");
+
+	std::fs::write(
+		&Maintain_Readme,
+		format!(
+			"# Maintain\n\nThe context lives at Configuration/Source/Icon.rs.\n\n[Land]: {Repo}/Land\n[Maintain]: {Repo}/Maintain\n"
+		),
+	)
+	.expect("missing relative maintain path claim");
+
+	let Error = crate::Template::Docs::Verify::Fn(Root).expect_err("missing relative maintain path");
+
+	assert!(Error.contains("missing Maintain source path"), "{Error}");
+
+	std::fs::write(
+		&Maintain_Readme,
+		format!("# Maintain\n\n[Land]: {Repo}/Land\n[Maintain]: {Repo}/Maintain\n"),
+	)
+	.expect("restore maintain readme");
+
 	let Air_Readme = Root.join("Element/Air/README.md");
 
 	std::fs::write(&Air_Readme, "# Air\n\n[Land]: https://wrong.example/Land\n[Air]: https://wrong.example/Air\n")

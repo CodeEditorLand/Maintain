@@ -45,6 +45,9 @@
 //!   ledger's generator and artifact rows plus derivation-catalog ledger
 //!   entries, sorted and deduplicated. A removed declaration is omitted so its
 //!   pass row becomes a dead verification row for the shared ledger GC.
+//!   `Removed(Name, Active)` reports certificate slot names absent from a
+//!   non-empty manifest so `Test::Cache` maintenance and `Build::Pipeline`'s
+//!   single prune can evict retired certificate rows in the same pass.
 //! - `MUST NOT` own a second cache, table or JSON artifact: the only writes
 //!   are passing markers in `Hosted::Stage::Cache` through
 //!   `Validate::Incremental`.
