@@ -5,8 +5,8 @@
 //! - `GateWiresDTOParity`: `Gate::Fn` names `DTOParity`.
 //! - `ParityPasses`: `Gate::Check::State::DTO_Parity::Fn` accepts the committed
 //!   classification, the Mapped targets and the generated outputs.
-//! - `ClassificationCounts`: the classification has Mapped 21 / Pending 65 /
-//!   Allow 26 = 112 rows, every row has its required owner/missing/reason
+//! - `ClassificationCounts`: the classification has Mapped 21 / Pending 64 /
+//!   Allow 26 = 111 rows, every row has its required owner/missing/reason
 //!   fields, and every Mountain serde derive site is covered exactly once.
 //! - `MappedTargetsResolve`: every Mapped target resolves to a declared Common
 //!   DTO item of the same kind and a valid mode.

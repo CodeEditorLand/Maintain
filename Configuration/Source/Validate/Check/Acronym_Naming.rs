@@ -54,6 +54,11 @@
 //!   Source/VSCode/**`), generated rustdoc (`Documentation`), build output
 //!   (`Target`, `dist`, `node_modules`), vendored code (`TestHarness`,
 //!   `vendor`, `Dependency`) and fixtures are not scanned.
+//! - First-party Rust source MUST NOT contain a `:::` token outside comments,
+//!   string, char and raw-string literals: `rustfmt.toml`'s
+//!   `space_after_colon = false` collapses `Field: ::Crate::Path` into invalid
+//!   `Field:::Crate::Path`. A hit is an `Error` naming every `file:line`; it is
+//!   never ratcheted.
 //! - The baseline is an explicit **removal-only** vocabulary (Schema 2):
 //!   `Words` (acronym casing), `Abbreviations` (full words), `Action_Names`
 //!   (present-tense action verbs), and `Generated_Words`,
@@ -85,6 +90,9 @@
 //!   coverage is the explicit `Action_Mappings` family, not a general English
 //!   verb classifier.
 //! - Files larger than 4 MiB are skipped as generated or vendored.
+//! - The `:::` guard is lexical, not a Rust parser: it runs on the shared
+//!   source lexer, skips comments and string/char/raw-string literals, and
+//!   regex literals in Rust source are raw strings so `(?:::Fn)` is allowed.
 //! - The baseline is vocabulary-based: once a legacy identifier is allowed, a
 //!   new occurrence of that same legacy identifier is not counted as new debt.
 //!   The validator never rewrites legacy debt; fixing a legacy identifier is
@@ -295,6 +303,10 @@ pub struct Counts {
 
 	/// Total acronym candidate occurrences (words may repeat).
 	pub Occurrences:usize,
+
+	/// Rust source sites carrying a `:::` token outside comments and literals,
+	/// keyed by repository-relative path with `file:line` samples.
+	pub Corrupted_Paths:BTreeMap<String, Vec<String>>,
 }
 
 /// One baseline vocabulary, read from the Schema 2 baseline document.
@@ -503,6 +515,20 @@ pub(crate) fn Visit_Identifiers(
 	Script:bool,
 
 	On:&mut dyn FnMut(&str, usize),
+) {
+	Walk_Source(Text, Script, On, &mut |_| {});
+}
+
+/// Walk Rust/TypeScript source bytes outside comments, strings, char and
+/// raw-string literals; report identifiers and Rust `:::` tokens with lines.
+fn Walk_Source(
+	Text:&str,
+
+	Script:bool,
+
+	On_Identifier:&mut dyn FnMut(&str, usize),
+
+	On_Triple_Colon:&mut dyn FnMut(usize),
 ) {
 	let Bytes = Text.as_bytes();
 
@@ -723,7 +749,24 @@ pub(crate) fn Visit_Identifiers(
 			let Identifier = &Text[Start..Index];
 
 			if !Is_Environment_Style(Identifier) {
-				On(Identifier, Line);
+				On_Identifier(Identifier, Line);
+			}
+
+			continue;
+		}
+
+		if !Script
+			&& Byte == b':'
+			&& Index + 2 < Len
+			&& Bytes[Index + 1] == b':'
+			&& Bytes[Index + 2] == b':'
+		{
+			On_Triple_Colon(Line);
+
+			Index += 3;
+
+			while Index < Len && Bytes[Index] == b':' {
+				Index += 1;
 			}
 
 			continue;
@@ -741,9 +784,13 @@ fn Scan_Text_With(
 	Generated:bool,
 	Counts:&mut Counts,
 ) {
-	Visit_Identifiers(
+	let Rust = Relative.ends_with(".rs");
+
+	let mut Triple_Colons:Vec<usize> = Vec::new();
+
+	Walk_Source(
 		Text,
-		!Relative.ends_with(".rs"),
+		!Rust,
 		&mut |Identifier, Line| {
 			let Improper = Find_Improper(Identifier).is_some();
 
@@ -791,7 +838,18 @@ fn Scan_Text_With(
 				}
 			}
 		},
+		&mut |Line| Triple_Colons.push(Line),
 	);
+
+	if !Generated && Rust {
+		for Line in Triple_Colons {
+			Counts
+				.Corrupted_Paths
+				.entry(Relative.to_string())
+				.or_default()
+				.push(format!("{Relative}:{Line}"));
+		}
+	}
 }
 
 /// Scan one source file's identifiers and record non-canonical words.
@@ -1123,6 +1181,17 @@ pub fn Run(Options:&Options::Struct) -> Report::Report {
 			Counts.Occurrences,
 		),
 	);
+
+	for Samples in Counts.Corrupted_Paths.values() {
+		Report.Error(
+			"invalid triple-colon token",
+
+			&format!(
+				"`:::` outside comments and literals is invalid Rust (rustfmt `space_after_colon = false` collapses `Field: ::Crate::Path`); sites: {}",
+				Sample(Samples, 8)
+			),
+		);
+	}
 
 	if Options.Update_Baseline {
 		let Existing = if Is_File(&Baseline_Path) {

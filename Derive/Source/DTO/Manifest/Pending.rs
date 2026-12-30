@@ -735,15 +735,4 @@ pub const Const:&[Struct] = &[
 
 		Owner:"Common::Terminal",
 	},
-	Struct {
-		Path:"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs",
-
-		Struct:"Struct",
-
-		Family:"IPC",
-
-		Missing:"Common IPC::DTO lacks the host environment descriptor shape (EnvironmentDescriptor).",
-
-		Owner:"Common::IPC",
-	},
 ];

@@ -10,13 +10,13 @@ fn Fn() {
 
 	assert_eq!(Manifest.Mapped.len(), 21, "Mapped rows");
 
-	assert_eq!(Manifest.Pending.len(), 65, "Pending rows");
+	assert_eq!(Manifest.Pending.len(), 64, "Pending rows");
 
 	assert_eq!(Manifest.Allow.len(), 26, "Allow rows");
 
 	let Sites = Derive::DTO::Derive::Surface::Mountain_Sites::Fn(&Root);
 
-	assert_eq!(Sites.len(), 112, "Mountain serde derive sites");
+	assert_eq!(Sites.len(), 111, "Mountain serde derive sites");
 
 	let mut Seen:BTreeSet<(String, String)> = BTreeSet::new();
 

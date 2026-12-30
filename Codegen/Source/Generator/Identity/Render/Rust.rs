@@ -6,7 +6,11 @@
 //!   `pub const` string constants mirroring the TypeScript module names
 //!   (`ProductNameShort`, `ProductURLProtocol`, ...). Optional fields are
 //!   emitted only when the product document carries them, matching the
-//!   TypeScript renderer.
+//!   TypeScript renderer. The `extensionsGallery` object is projected as the
+//!   four typed `ProductExtensionsGallery*` constants (`ServiceURL`,
+//!   `ItemURL`, `ResourceURLTemplate` and the `TrustedSignerSHA256` pin slice),
+//!   so Common's `Probe::Gallery` reads one generated projection instead of
+//!   embedding the Sky product asset.
 //! - Deterministic: the same identity yields identical text; no timestamps.
 //!
 //! ## Limits
@@ -71,6 +75,69 @@ pub fn Fn(Identity:&Struct) -> String {
 
 	if let Some(Server) = &Identity.ServerDataFolderName {
 		Constant(&mut Out, "ProductServerDataFolderName", Server);
+	}
+
+	let Gallery = Identity.ExtensionsGallery.as_ref();
+
+	fn Gallery_Text<'a>(Gallery:Option<&'a serde_json::Value>, Name:&str) -> &'a str {
+		Gallery
+			.and_then(|Value| Value.as_object())
+			.and_then(|Object| Object.get(Name))
+			.and_then(|Value| Value.as_str())
+			.unwrap_or("")
+	}
+
+	Constant(
+		&mut Out,
+		"ProductExtensionsGalleryServiceURL",
+		Gallery_Text(Gallery, "serviceUrl"),
+	);
+
+	Constant(
+		&mut Out,
+		"ProductExtensionsGalleryItemURL",
+		Gallery_Text(Gallery, "itemUrl"),
+	);
+
+	Constant(
+		&mut Out,
+		"ProductExtensionsGalleryResourceURLTemplate",
+		Gallery_Text(Gallery, "resourceUrlTemplate"),
+	);
+
+	let Pins:Vec<&str> = match Gallery
+		.and_then(|Value| Value.as_object())
+		.and_then(|Object| Object.get("trustedSignerSHA256"))
+	{
+		Some(serde_json::Value::String(Text)) => vec![Text.as_str()],
+
+		Some(serde_json::Value::Array(Items)) => Items
+			.iter()
+			.filter_map(serde_json::Value::as_str)
+			.collect(),
+
+		_ => Vec::new(),
+	};
+
+	let _ = write!(
+		Out,
+		"/// ProductExtensionsGalleryTrustedSignerSHA256 projected from Element/Sky/Public/product.json.\n"
+	);
+
+	if Pins.is_empty() {
+		Out.push_str(
+			"pub const ProductExtensionsGalleryTrustedSignerSHA256:&[&str] = &[];\n\n"
+		);
+	} else {
+		Out.push_str(
+			"pub const ProductExtensionsGalleryTrustedSignerSHA256:&[&str] = &[\n"
+		);
+
+		for Pin in &Pins {
+			let _ = writeln!(Out, "\t{:?},", Pin);
+		}
+
+		Out.push_str("];\n\n");
 	}
 
 	if Out.ends_with("\n\n") {

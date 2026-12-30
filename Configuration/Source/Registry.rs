@@ -554,7 +554,7 @@ pub fn Codegen_Verbs() -> &'static [Codegen_Verb] {
 
 			Name:"EnvironmentDescriptor",
 
-			Description:"Emit the TypeScript environment-descriptor projection from the Mountain descriptor schema and the Common path layout.",
+			Description:"Emit the TypeScript environment-descriptor projection from the Common environment-descriptor schema and the Common path layout.",
 
 			Operation_Order:Some(24),
 
@@ -1113,7 +1113,12 @@ pub fn Validators() -> &'static [Validator] {
 				Declare_File(
 					"Element/Maintain/Configuration/Source/Validate/Check/Facts.rs",
 				),
-				Declare_File("Element/Rest/Configuration/Generated"),
+				Declare_File(
+					"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
+				),
+				Declare_File(
+					"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
+				),
 				Declare_File(
 					"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				),
@@ -1917,7 +1922,7 @@ pub fn Validators() -> &'static [Validator] {
 					"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				),
 				Declare_File(
-					"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+					"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
 				),
 				Declare_File(
 					"Element/Common/Configuration/Source/ObjectOwnership",

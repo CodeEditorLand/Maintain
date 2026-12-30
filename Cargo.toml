@@ -115,8 +115,6 @@ bbtree = { workspace = true }
 chrono = { workspace = true }
 clap = { workspace = true }
 colored = { workspace = true }
-crossbeam-deque = { workspace = true }
-crossbeam-queue = { workspace = true }
 dunce = { workspace = true }
 futures-util = { workspace = true, features = ["sink"] }
 git2 = { workspace = true }

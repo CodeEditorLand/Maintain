@@ -18,8 +18,8 @@
 //!   unique `(ID, Side)` pairs (the emitter deduplicates by that pair, so one
 //!   ID may appear for `both` and `browser`), its `COUNT` must equal the row
 //!   count, and the generated runtime gateway rows in
-//!   `Element/Rest/Configuration/Generated/ContributionRegistry.rs` must carry
-//!   unique `ID` values.
+//!   `Element/Mountain/Configuration/Generated/ContributionRegistry.rs` must
+//!   carry unique `ID` values.
 //! - `MUST` report every fault; it is registered in `Validate/Check.rs` and
 //!   `Registry::Validators` and covered by the validator count pin in
 //!   `Test/Derivation/Registration.rs`.
@@ -186,7 +186,8 @@ fn Command_Catalogue(Root:&std::path::Path, Out:&mut Report::Report) {
 
 /// Checks the generated runtime gateway rows for unique command IDs.
 fn Gateway_Rows(Root:&std::path::Path, Out:&mut Report::Report) {
-	let Path = "Element/Rest/Configuration/Generated/ContributionRegistry.rs";
+	let Path =
+		Rest::Fact::Upstream::Contribution::Projection::Rust_Artifact_Path;
 
 	let Text = match std::fs::read_to_string(Root.join(Path)) {
 		Ok(Text) => Text,

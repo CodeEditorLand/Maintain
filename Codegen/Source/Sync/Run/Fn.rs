@@ -130,7 +130,7 @@ fn Emit_Decided(
 
 	Text:String,
 
-	Decision: ::Generator::Codegen::Engine::Emit::Skip::Decision,
+	Decision:Emit::Skip::Decision,
 
 	DryRun:bool,
 ) -> Type<::Generator::Codegen::Engine::Emit::Struct::Struct> {

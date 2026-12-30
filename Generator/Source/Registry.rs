@@ -2409,7 +2409,7 @@ pub fn Generators() -> &'static [Generator] {
 				"Element/Cocoon/Source/Protocol/Generated/MainThreadProtocol.ts",
 				"Element/Mountain/Test/App/FunctionalSmoke.mjs",
 				"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
-				"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+				"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
 				"Element/Mountain/Configuration/Source/Command/Registry.rs",
 				"Element/Mountain/Configuration/Source/Command/Bootstrap/Registration/RegisterNativeCommands.rs",
 				"Element/Mountain/Configuration/Source/ApplicationState/State/FeatureState/Surface/Webviews/WebviewState.rs",
@@ -2502,12 +2502,12 @@ pub fn Generators() -> &'static [Generator] {
 
 			Status:"Registered",
 
-			Model:"Mountain EnvironmentDescriptor::{Schema, Project} compiled directly and rendered through the Mountain Project::Fn over Common::Profile::Layout",
+			Model:"Common EnvironmentDescriptor::{Schema, Project} consumed through the declared Common dependency and rendered through Common Project::Fn over Common::Profile::Layout",
 
 			Inputs:&[
-				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Schema.rs",
+				"Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Schema.rs",
 				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Resolve.rs",
-				"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/EnvironmentDescriptor/Project.rs",
+				"Element/Common/Configuration/Source/Domain/EnvironmentDescriptor/Project.rs",
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/DefaultProfileID.rs",
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/DefaultProfileName.rs",
 				"Element/Common/Configuration/Source/Domain/Profile/Layout/Storage/UserDir.rs",
@@ -2523,7 +2523,7 @@ pub fn Generators() -> &'static [Generator] {
 
 			Renderer:"Raw",
 
-			Effect:"Emit the TypeScript environment-descriptor projection from the Mountain descriptor schema and Common path layout when its bytes differ",
+			Effect:"Emit the TypeScript environment-descriptor projection from the Common environment-descriptor schema and Common path layout when its bytes differ",
 
 			Gate:"CodegenCheck",
 
@@ -4067,8 +4067,8 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				],
 
 				Outputs:&[
-					"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
-					"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+					"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
+					"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
 					"Element/Sky/Source/Generated/ContributionRegistry.ts",
 					"Target/Knowledge.redb#DerivedContributionRegistry",
 					"Target/Knowledge.redb#DerivedConfigurationModel",
@@ -4102,7 +4102,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate:"",
 
 				Inputs:&[
-					"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
+					"Element/Mountain/Configuration/Generated/ConfigurationModel.rs",
 					"Element/Mountain/Configuration/Generated/Surface/Surfaces.rs",
 					"Element/Mountain/Configuration/Generated/Transport/Manifest.rs",
 					"Element/Mountain/Configuration/Generated/Transport/DispatchGraph.rs",
@@ -4145,7 +4145,7 @@ pub fn Other_Artifacts() -> &'static [Extra_Artifact] {
 				Certificate:"",
 
 				Inputs:&[
-					"Element/Rest/Configuration/Generated/ContributionRegistry.rs",
+					"Element/Mountain/Configuration/Generated/ContributionRegistry.rs",
 					"Element/Mountain/Configuration/Generated/Rest/Commands.rs",
 				],
 

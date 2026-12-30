@@ -942,7 +942,7 @@ for Outcome in Gate::Fn() {
 | `tsrs_*`                                           | In-process TypeScript type-checking (`TypeCheck`)                            |
 | `syntax`, `Syntactic`                              | The shared parser layer [Maintain][Maintain] 💪🏻 consumes                     |
 | `redb`, `bbtree`, `Store`                          | The knowledge store tables and the Console/Query features                    |
-| `rayon`, `crossbeam-deque`, `crossbeam-queue`      | Parallel passes over the tree                                                |
+| `rayon`, `Runtime`                                 | Parallel passes over the tree (`Runtime` owns the crossbeam-deque walk)      |
 | `walkdir`, `prun`, `regex`, `globset`              | Tree traversal, ignore rules and pattern matching                            |
 | `git2`, `toml`, `toml_edit`, `json5`, `plist`      | Repository operations, manifest editing and plist output                     |
 | `sha2`, `hex`                                      | Content digests and seals                                                    |

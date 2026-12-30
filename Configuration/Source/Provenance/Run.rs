@@ -141,13 +141,11 @@ fn Run_Inner(Root:&Path, Check:bool) -> Result<Outcome, String> {
 				Findings.push(Finding {
 					ID:String::from("Manifest"),
 					Kind:super::Check::Kind::ManifestStale,
-					Path:::Generator::Provenance::Contract::Manifest_Relative
-						.to_string(),
+					Path:Contract::Manifest_Relative.to_string(),
 					Detail:String::from(
 						"stored manifest rows differ from a fresh derivation",
 					),
-					Regen:::Generator::Provenance::Contract::Regen_Command
-						.to_string(),
+					Regen:Contract::Regen_Command.to_string(),
 				});
 			}
 		}
@@ -199,3 +197,5 @@ fn Run_Inner(Root:&Path, Check:bool) -> Result<Outcome, String> {
 
 /// Number of generator/artifact groups in one outcome.
 pub fn Group_Count(Outcome:&Outcome) -> usize { Groups(&Outcome.Manifest) }
+
+use ::Generator::Provenance::Contract;

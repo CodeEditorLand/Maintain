@@ -7,8 +7,11 @@
 //!   references, files, `Cargo.toml` dependencies, `package.json` dependencies
 //!   and cross-plane `pub use` facades through the shared
 //!   `Common::Boundary::Rule::{FacadeRoot, FacadeAllowed}` rule and exception
-//!   owner; local barrel re-exports are allowed. Element directories excluded
-//!   by the root `Cargo.toml` `[workspace] exclude` list are skipped.
+//!   owner; local barrel re-exports are allowed. Forbidden token hits honor
+//!   the shared `Common::Boundary::Rule::TokenAllowed` exception owner, and
+//!   each Element's own `Boundary` rule files are not scanned as product
+//!   references. Element directories excluded by the root `Cargo.toml`
+//!   `[workspace] exclude` list are skipped.
 //! - `ElementSummary::Struct`: `Passed` is true when the Element declares its
 //!   plane and carries no forbidden artifacts.
 //!
@@ -96,9 +99,7 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 			};
 
 			if ElementForbiddenFiles::Const.contains(&FileName) {
-				if !Allowed_File::Fn(Name, &Relative_Text::Fn(&Entry, &File)) {
-					Forbidden_Files.push(File.display().to_string());
-				}
+				Forbidden_Files.push(File.display().to_string());
 			}
 		}
 
@@ -114,9 +115,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 				"Test",
 			],
 		) {
-			if File.file_name().and_then(|Each| Each.to_str())
-				== Some("Boundary.rs")
-			{
+			let Relative = Relative_Text::Fn(&Entry, &File);
+
+			if Boundary_Rule_File::Fn(&Relative) {
 				continue;
 			}
 
@@ -125,11 +126,13 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 			for (Line, Token) in
 				Scan_Tokens::Fn(&Text, &ElementForbiddenTokens::Const)
 			{
+				if TokenAllowed::Fn(&Relative, Token) {
+					continue;
+				}
+
 				Forbidden_Refs
 					.push(format!("{}:{Line}: {Token}", File.display()));
 			}
-
-			let Relative = Relative_Text::Fn(&Entry, &File);
 
 			for (Line, Facade) in Facades_Of::Fn(&Text) {
 				let Allowed =
@@ -169,11 +172,11 @@ pub fn Fn(LandRoot:&Path) -> Result<Vec<ElementSummary::Struct>, String> {
 
 use std::path::Path;
 
-use Common::Boundary::Rule::{FacadeAllowed, FacadeRoot};
+use Common::Boundary::Rule::{FacadeAllowed, FacadeRoot, TokenAllowed};
 
 use super::{
 	Contract::{ElementForbiddenFiles, ElementForbiddenTokens},
 	Manifest::{Deps_Of, Package_Deps_Of},
-	Report::{Allowed_File, Relative_Text},
-	Scan::{Facades_Of, Scan_Tokens},
+	Report::Relative_Text,
+	Scan::{Boundary_Rule_File, Facades_Of, Scan_Tokens},
 };

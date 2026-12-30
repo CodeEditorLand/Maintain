@@ -227,8 +227,8 @@ fn Check_Contribution_Registry(Root:&std::path::Path, Out:&mut Report::Report) {
 /// `ConfigurationModel.rs` must equal a fresh derivation from the current
 /// contribution rows in `Target/Knowledge.redb`.
 fn Check_Configuration_Model(Root:&std::path::Path, Out:&mut Report::Report) {
-	const Relative:&str =
-		"Element/Rest/Configuration/Generated/ConfigurationModel.rs";
+	let Relative =
+		Rest::Fact::Upstream::Contribution::ConfigurationModel::Artifact_Path;
 
 	let Store = Root.join(Common::Profile::Layout::Build::StoreFile::Const);
 
@@ -353,7 +353,7 @@ mod Tests {
 		.expect("seed keybindings");
 
 		Rest::Fact::Upstream::Contribution::Projection::Write(
-			&Root.join("Element/Rest/Configuration/Generated"),
+			&Root.join("Element/Mountain/Configuration/Generated"),
 			&Root.join("Element/Sky/Source/Generated"),
 			&Store,
 			&Contributions,
@@ -361,7 +361,7 @@ mod Tests {
 		.expect("write fresh contribution registry");
 
 		Rest::Fact::Upstream::Contribution::ConfigurationModel::Write(
-			&Root.join("Element/Rest/Configuration/Generated"),
+			&Root.join("Element/Mountain/Configuration/Generated"),
 			&Store,
 			&Contributions,
 		)
@@ -397,7 +397,7 @@ mod Tests {
 
 		std::fs::write(
 			Root.join(
-				"Element/Rest/Configuration/Generated/ConfigurationModel.rs",
+				Rest::Fact::Upstream::Contribution::ConfigurationModel::Artifact_Path,
 			),
 			"stale",
 		)

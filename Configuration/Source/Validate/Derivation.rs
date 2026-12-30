@@ -644,7 +644,9 @@ impl Provider for Shared_Provider {
 /// the root cannot be resolved so callers keep their file-artifact readers.
 pub fn Shared() -> Option<Box<dyn Provider>> {
 	Some(Box::new(Shared_Provider {
-		Root:::Runtime::Root::Fn::Fn().ok()?,
+		Root:Runtime_Root::Fn::Fn().ok()?,
 		Machine:Hosted::Derivation::Machine::New(),
 	}))
 }
+
+use ::Runtime::Root as Runtime_Root;

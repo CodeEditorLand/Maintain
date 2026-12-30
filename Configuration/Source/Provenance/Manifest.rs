@@ -207,11 +207,11 @@ pub fn Build_From(
 	}
 
 	Ok(Manifest {
-		Schema:::Generator::Provenance::Contract::Manifest_Schema.to_string(),
-		Digest:::Generator::Provenance::Contract::Digest_Algorithm.to_string(),
-		Generator:::Generator::Provenance::Contract::Generator.to_string(),
+		Schema:Contract::Manifest_Schema.to_string(),
+		Digest:Contract::Digest_Algorithm.to_string(),
+		Generator:Contract::Generator.to_string(),
 		Machine:Hosted::Derivation::MachineVersion.to_string(),
-		Ledger:::Generator::Provenance::Contract::Ledger_Relative.to_string(),
+		Ledger:Contract::Ledger_Relative.to_string(),
 		Generators,
 		Artifacts,
 	})
@@ -615,3 +615,5 @@ pub fn Publish(Root:&Path) -> Result<usize, String> {
 
 	Store::Derived::Publish::Fn(&Store_Path, &Rows(&Manifest))
 }
+
+use ::Generator::Provenance::Contract;

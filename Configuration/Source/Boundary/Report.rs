@@ -3,9 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(LandRoot) -> Result<Summary::Struct, String>`: scans Maintain's
-//!   `Configuration/Source`, the `Derive`, `Generator` and `Runtime` leaf
-//!   crates' `Source` (and `Override`/`Generated` when present) and
-//!   `Cargo.toml`, checks forbidden references, files, dependencies and
+//!   `Configuration/Source` (skipping Maintain's own `Boundary` rule files and
+//!   `Boundary.rs`), every Maintain leaf crate's source (`Codegen/Source`,
+//!   `Compile/Source`, `Derive/Source`, `FeatureCore/Source`,
+//!   `Generator/Source`, `Grammar/Source`, `Implementation/Source`,
+//!   `Intake/Configuration/Source`, `Knowledge/Source`, `Runtime/Source`)
+//!   plus `Configuration/Override` and `Configuration/Generated` when present,
+//!   and `Cargo.toml`; checks forbidden references, files, dependencies and
 //!   cross-plane `pub use` facades through the shared
 //!   `Common::Boundary::Rule::{FacadeRoot, FacadeAllowed}` rule and exception
 //!   owner; local barrel re-exports are allowed.
@@ -14,8 +18,6 @@
 //! - `Crate_Root::Fn(LandRoot)`: resolves the Maintain crate root from either
 //!   LandRoot or MaintainRoot.
 //! - `Relative_Text::Fn(Root, Path)`: relative path with forward slashes.
-//! - `Allowed_File::Fn(Element, Relative)`: whether `Relative` is Maintain's
-//!   key-sorting formatter, not research keys.
 //!
 //! ## Limits
 //!
@@ -23,8 +25,6 @@
 //! - Skips `Target`, `node_modules` and `.git` while walking.
 //!
 //! Schema index: this file declares its children and owns `Fn`.
-
-pub mod Allowed_File;
 
 pub mod Crate_Root;
 
@@ -65,13 +65,16 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 
 	let Sources = [
 		Root.join("Configuration/Source"),
-		Root.join("Derive/Source"),
-		Root.join("Implementation/Source"),
-		Root.join("Generator/Source"),
-		Root.join("Runtime/Source"),
 		Root.join("Codegen/Source"),
+		Root.join("Compile/Source"),
+		Root.join("Derive/Source"),
 		Root.join("FeatureCore/Source"),
+		Root.join("Generator/Source"),
+		Root.join("Grammar/Source"),
+		Root.join("Implementation/Source"),
+		Root.join("Intake/Configuration/Source"),
 		Root.join("Knowledge/Source"),
+		Root.join("Runtime/Source"),
 		Root.join("Configuration/Override"),
 		Root.join("Configuration/Generated"),
 	];
@@ -86,7 +89,9 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 			&["rs"],
 			&["Target", "node_modules", ".git"],
 		) {
-			if File == Root.join("Configuration/Source/Boundary.rs") {
+			let Relative = Relative_Text::Fn(&Root, &File);
+
+			if Boundary_Rule_File::Fn(&Relative) {
 				continue;
 			}
 
@@ -99,8 +104,6 @@ pub fn Fn(LandRoot:&Path) -> Result<Summary::Struct, String> {
 					.Forbidden_Refs
 					.push(format!("{}:{Line}: {Token}", File.display()));
 			}
-
-			let Relative = Relative_Text::Fn(&Root, &File);
 
 			for (Line, Facade) in Facades_Of::Fn(&Text) {
 				let Allowed =
@@ -135,7 +138,6 @@ use std::path::Path;
 use Common::Boundary::Rule::{FacadeAllowed, FacadeRoot};
 
 use super::{
-	Contract::ForbiddenDeps,
 	Manifest::Deps_Of,
-	Scan::{Facades_Of, Named_Files, Scan_Text},
+	Scan::{Boundary_Rule_File, Facades_Of, Named_Files, Scan_Text},
 };

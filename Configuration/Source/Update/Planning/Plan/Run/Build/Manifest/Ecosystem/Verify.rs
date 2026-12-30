@@ -25,7 +25,7 @@ pub(crate) fn Fn(
 		CWD:LandRoot.to_path_buf(),
 		Ecosystem:Kind::Enum::NPM,
 		Label:format!("verify: {}", Resolved.Verify.Command),
-		Program:::Runtime::Shell::Resolve::Program::Fn(),
+		Program:Shell_Program::Fn(),
 	});
 }
 
@@ -49,3 +49,5 @@ use crate::{
 		},
 	},
 };
+
+use ::Runtime::Shell::Resolve::Program as Shell_Program;

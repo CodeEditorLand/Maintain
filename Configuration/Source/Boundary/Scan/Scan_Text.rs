@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Text) -> Vec<(usize, &'static str)>`: line-numbered hits of a
-//!   forbidden token in code lines; `//` comments are not facts.
+//!   forbidden token in code lines; `//` comments are not facts and a token
+//!   matches only as a whole file-name token.
 //!
 //! ## Limits
 //!

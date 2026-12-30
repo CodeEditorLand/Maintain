@@ -69,9 +69,9 @@ pub fn Fn() -> Struct {
 	Artifacts.sort_by_key(|(Order, _)| *Order);
 
 	Struct {
-		Schema:::Generator::Registry::Generation_Schema.to_string(),
+		Schema:Registry::Generation_Schema.to_string(),
 
-		Owners:::Generator::Registry::Owners()
+		Owners:Registry::Owners()
 			.iter()
 			.map(|Value| {
 				Owner::Struct {
@@ -88,7 +88,7 @@ pub fn Fn() -> Struct {
 			})
 			.collect(),
 
-		Generators:::Generator::Registry::Generators()
+		Generators:Registry::Generators()
 			.iter()
 			.map(|Value| {
 				Row::Struct {
@@ -178,7 +178,7 @@ pub fn Fn() -> Struct {
 			})
 			.collect(),
 
-		Findings:::Generator::Registry::Findings()
+		Findings:Registry::Findings()
 			.iter()
 			.map(|Value| {
 				Finding::Struct {
@@ -197,16 +197,16 @@ pub fn Fn() -> Struct {
 			})
 			.collect(),
 
-		Overlaps:::Generator::Registry::Overlaps()
+		Overlaps:Registry::Overlaps()
 			.iter()
 			.map(|Each| (*Each).to_string())
 			.collect(),
 
-		SpliceAllow:::Generator::Registry::Splice_Allow()
+		SpliceAllow:Registry::Splice_Allow()
 			.iter()
 			.map(|Each| (*Each).to_string())
 			.collect(),
 	}
 }
 
-use ::Generator::Registry::{Ledger_Row, Section};
+use ::Generator::Registry::{self, Ledger_Row, Section};
